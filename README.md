@@ -133,12 +133,12 @@ $env:WB_STORE    = "$env:MELONDS_DIR\workbench\CTRE_94fc15cb8376"           # th
 **1. Start the workbench on the game.** Leave it running; the tools below talk to it.
 
 ```
-& "$env:MELONDS_DIR\melonDS.exe" -w --api --no-record --kb "$env:WB_STORE\knowledge.db" "rom\TrackMania DS (U).nds"
+& "$env:MELONDS_DIR\melonDS.exe" --workbench-only --api --no-record --kb "$env:WB_STORE\knowledge.db" "rom\TrackMania DS (U).nds"
 ```
 
-- `-w` opens the workbench window at once (otherwise: System, "Decomp workbench...", Ctrl+Shift+W). To have
-  the game inside it and no second window, tick View, "Game screen in the workbench" and "Hide the separate
-  game window" there once; the workbench remembers both.
+- `--workbench-only` opens the workbench window with the game screen inside it, and hides the separate game
+  window (it shows for a moment at startup; closing the workbench brings it back). For this run only: the
+  View menu's settings are not changed. `-w` instead opens the workbench and keeps the game window.
 - `--api` lets the tools connect.
 - `--no-record` starts with recording off. Without it melonDS records from boot, with write history and data
   origin on as well, which slows the game and saves a session of every run. Turn recording on when there is
