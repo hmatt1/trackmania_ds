@@ -133,14 +133,19 @@ $env:WB_STORE    = "$env:MELONDS_DIR\workbench\CTRE_94fc15cb8376"           # th
 **1. Start the workbench on the game.** Leave it running; the tools below talk to it.
 
 ```
-& "$env:MELONDS_DIR\melonDS.exe" --api --record --kb "$env:WB_STORE\knowledge.db" "rom\TrackMania DS (U).nds"
+& "$env:MELONDS_DIR\melonDS.exe" -w --api --no-record --kb "$env:WB_STORE\knowledge.db" "rom\TrackMania DS (U).nds"
 ```
 
-`--api` lets the tools connect. `--kb` names the knowledge store, so the workbench and the commands below use
-the same one whichever melonDS build is started (without it: the store for this ROM under the folder of the
-`melonDS.exe` that runs, which for `build\melonDS.exe` is the same). Sessions are saved next to it.
-`--record` records from boot; without it, turn recording on in the workbench
-window (Recording menu). The workbench window opens from melonDS's menu ("Decomp workbench...").
+- `-w` opens the workbench window at once (otherwise: System, "Decomp workbench...", Ctrl+Shift+W). To have
+  the game inside it and no second window, tick View, "Game screen in the workbench" and "Hide the separate
+  game window" there once; the workbench remembers both.
+- `--api` lets the tools connect.
+- `--no-record` starts with recording off. Without it melonDS records from boot, with write history and data
+  origin on as well, which slows the game and saves a session of every run. Turn recording on when there is
+  something to record: Recording menu in the workbench, or Ctrl+Shift+R.
+- `--kb` names the knowledge store, so the workbench and the commands below use the same one whichever melonDS
+  build is started (without it: the store for this ROM under the folder of the `melonDS.exe` that runs, which
+  for `build\melonDS.exe` is the same). Sessions are saved next to it.
 
 **2. Bring the workbench up to date with `dsd-config`.** After every change to `dsd-config` (a pull, the
 matcher, a hand edit):
@@ -152,8 +157,8 @@ python -m dswb.dsd_import dsd-config -o build\dsd_import.json --apply
 It first prints a review: names of yours it would replace, functions it would remove. It takes about a
 second, and running it when nothing changed writes nothing.
 
-**3. Play.** Recording saves a session into `$env:WB_STORE\sessions` when it is turned off or the game
-closes. Different menus, tracks and modes cover different code; both overlays (2 and 3) should run.
+**3. Record while you play.** Turn recording on (Ctrl+Shift+R), play, turn it off. A session is saved into
+`$env:WB_STORE\sessions` when recording is turned off or the game closes. Different menus, tracks and modes cover different code; both overlays (2 and 3) should run.
 
 **4. Check the recordings against dsd's functions.**
 
