@@ -1,0 +1,133 @@
+diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/ltablib.c src/lib/ltablib.c
+--- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/ltablib.c	2026-11-11 23:05:17.196718446 +0100
++++ src/lib/ltablib.c	2026-11-11 23:24:25.622783498 +0100
+@@ -54,14 +54,14 @@
+ 
+ 
+ static int luaB_getn (lua_State *L) {
+-  lua_pushnumber(L, (lua_Number)aux_getn(L, 1));
++  lua_pushnumber(L, (lua_Number)aux_getn(L, 1) << 12);  /* TM: fx32 */
+   return 1;
+ }
+ 
+ 
+ static int luaB_setn (lua_State *L) {
+   luaL_checktype(L, 1, LUA_TTABLE);
+-  luaL_setn(L, 1, luaL_checkint(L, 2));
++  luaL_setn(L, 1, (int)(luaL_checknumber(L, 2) >> 12));  /* TM: fx32 */
+   return 0;
+ }
+ 
+diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/ltable.c src/ltable.c
+--- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/ltable.c	2026-11-11 23:05:17.197201576 +0100
++++ src/ltable.c	2026-11-11 23:24:25.623457763 +0100
+@@ -51,7 +51,7 @@
+ 
+ /* function to convert a lua_Number to int (with any rounding method) */
+ #ifndef lua_number2int
+-#define lua_number2int(i,n)	((i)=(int)(n))
++#define lua_number2int(i,n)	((i)=(int)((n) >> 12))
+ #endif
+ 
+ 
+@@ -120,7 +120,7 @@
+   if (ttisnumber(key)) {
+     int k;
+     lua_number2int(k, (nvalue(key)));
+-    if (cast(lua_Number, k) == nvalue(key) && k >= 1 && !toobig(k))
++    if ((cast(lua_Number, k) << 12) == nvalue(key) && k >= 1 && !toobig(k))
+       return k;
+   }
+   return -1;  /* `key' did not match some condition */
+@@ -154,7 +154,7 @@
+   int i = luaH_index(L, t, key);  /* find original element */
+   for (i++; i < t->sizearray; i++) {  /* try first array part */
+     if (!ttisnil(&t->array[i])) {  /* a non-nil value? */
+-      setnvalue(key, cast(lua_Number, i+1));
++      setnvalue(key, (cast(lua_Number, i+1) << 12));
+       setobj2s(key+1, &t->array[i]);
+       return 1;
+     }
+@@ -438,10 +438,10 @@
+   if (1 <= key && key <= t->sizearray)
+     return &t->array[key-1];
+   else {
+-    lua_Number nk = cast(lua_Number, key);
++    lua_Number nk = (cast(lua_Number, key) << 12);
+     Node *n = hashnum(t, nk);
+     do {  /* check whether `key' is somewhere in the chain */
+-      if (ttisnumber(gkey(n)) && nvalue(gkey(n)) == nk)
++      if (ttisnumber(gkey(n)) && (nvalue(gkey(n)) == nk || nvalue(gkey(n)) == (nk << 12)))  /* TM */
+         return gval(n);  /* that's it */
+       else n = n->next;
+     } while (n);
+@@ -473,7 +473,7 @@
+     case LUA_TNUMBER: {
+       int k;
+       lua_number2int(k, (nvalue(key)));
+-      if (cast(lua_Number, k) == nvalue(key))  /* is an integer index? */
++      if ((cast(lua_Number, k) << 12) == nvalue(key))  /* is an integer index? */
+         return luaH_getnum(t, k);  /* use specialized version */
+       /* else go through */
+     }
+@@ -502,7 +502,7 @@
+     return cast(TObject *, p);
+   else {
+     TObject k;
+-    setnvalue(&k, cast(lua_Number, key));
++    setnvalue(&k, (cast(lua_Number, key) << 12));
+     return newkey(L, t, &k);
+   }
+ }
+diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lvm.c src/lvm.c
+--- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lvm.c	2026-11-11 23:05:17.197287144 +0100
++++ src/lvm.c	2026-11-11 23:24:25.623582756 +0100
+@@ -28,6 +28,10 @@
+ #include "ltm.h"
+ #include "lvm.h"
+ 
++/* TM: the NitroSDK fixed-point helpers (nitro/fx/fx.h, fx_cp.h) */
++#define FX_MUL(v1, v2) ((int)(((long long)(v1) * (v2) + 0x800LL) >> 12))
++int FX_Div(int numer, int denom);
++
+ 
+ 
+ /* function to convert a lua_Number to a string */
+@@ -354,8 +358,8 @@
+     switch (op) {
+       case TM_ADD: setnvalue(ra, nvalue(b) + nvalue(c)); break;
+       case TM_SUB: setnvalue(ra, nvalue(b) - nvalue(c)); break;
+-      case TM_MUL: setnvalue(ra, nvalue(b) * nvalue(c)); break;
+-      case TM_DIV: setnvalue(ra, nvalue(b) / nvalue(c)); break;
++      case TM_MUL: setnvalue(ra, FX_MUL(nvalue(b), nvalue(c))); break;  /* TM: fx32 */
++      case TM_DIV: setnvalue(ra, FX_Div(nvalue(b), nvalue(c))); break;  /* TM: fx32 */
+       case TM_POW: {
+         const TObject *f = luaH_getstr(hvalue(gt(L)), G(L)->tmname[TM_POW]);
+         ptrdiff_t res = savestack(L, ra);
+@@ -542,7 +546,7 @@
+         TObject *rb = RKB(i);
+         TObject *rc = RKC(i);
+         if (ttisnumber(rb) && ttisnumber(rc)) {
+-          setnvalue(ra, nvalue(rb) * nvalue(rc));
++          setnvalue(ra, FX_MUL(nvalue(rb), nvalue(rc)));  /* TM: fx32 */
+         }
+         else
+           Arith(L, ra, rb, rc, TM_MUL);
+@@ -552,7 +556,7 @@
+         TObject *rb = RKB(i);
+         TObject *rc = RKC(i);
+         if (ttisnumber(rb) && ttisnumber(rc)) {
+-          setnvalue(ra, nvalue(rb) / nvalue(rc));
++          setnvalue(ra, FX_Div(nvalue(rb), nvalue(rc)));  /* TM: fx32 */
+         }
+         else
+           Arith(L, ra, rb, rc, TM_DIV);
+@@ -566,7 +570,7 @@
+         const TObject *rb = RB(i);
+         TObject temp;
+         if (tonumber(rb, &temp)) {
+-          setnvalue(ra, -nvalue(rb));
++          setnvalue(ra, -(nvalue(rb) - 1));  /* TM: as in the ROM (subs #1, negs) */
+         }
+         else {
+           setnilvalue(&temp);

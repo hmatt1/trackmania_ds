@@ -1,6 +1,13 @@
 # Inputs that are never committed: the ROM, the BIOS, SDK and middleware libraries.
 /rom/
-/src/vendor/
+/src/vendor/*
+# Lua and zlib are tracked as source: open code with the game's changes (windows/build_vendor_libs.py builds
+# the archives). Not tracked: the archives, their build folders, and lua/msl (CodeWarrior's C headers).
+!/src/vendor/lua/
+!/src/vendor/zlib/
+/src/vendor/lua/msl/
+/src/vendor/*/build/
+/src/vendor/**/*.a
 
 # Generated: the unpacked ROM, build output, backups.
 /extract/
