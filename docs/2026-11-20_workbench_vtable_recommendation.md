@@ -2,7 +2,48 @@
 
 Written 2026-11-20 as the brief for a development conversation. It says what to add to the melonDS
 workbench so it helps the TrackMania DS decomp, in what order, and what was measured to justify it.
-Nothing described here is built yet. No file in either repository was changed while writing it.
+It was written before anything was built; "Outcome" says what was built the same day. The rest is
+the brief as written.
+
+## Outcome
+
+Built on 2026-11-20 in the melonDS fork (`hmatt1/melonDS-with-decomp-tools`, branch
+`decomp-workbench`, commits `d65207f8` and `72399ca5`; details in its `tools/workbench/README.md`
+and `GAPS.md` items 18 to 27). The order changed after review: 1 and 6, then 3, 2, 5; 4 was not
+needed.
+
+| Item | Outcome |
+|---|---|
+| 1. Import `dsd-config` | `python -m dswb.dsd_import <dsd-config> -o dsd.json --apply`: 7,393 functions, 183 labels and 41,065 references in about a second; a second import writes nothing. The importer had to change too: it reloaded every cache per row (minutes for this game) and rewrote unchanged rows |
+| 6. Overlay on imported references | Done with item 1: `from_overlay` and `to_overlay` |
+| 3. Interrupts recorded as calls | Fixed. The cause was the veneer rule, since workbench commit `e9599af7` (2026-10-13). Sessions saved between then and the fix keep the wrong edges |
+| 2. Vtable report | `python -m dswb.vtables`. On the 19 sessions, main: 390 candidates, 315 indirect call sites, 267 with a target in a table; decoding the slot load before the call ties 257, reader addresses 203. 39 tables stored by 71 code addresses |
+| 5. Overlay on call edges | Session schema 2: each edge names the overlay of both ends, and session evidence goes to the overlay's own function |
+| 4. Slot address in the recorder | Not built: decoding already ties 257 of the 267 sites |
+
+Also built, from what testing showed:
+
+- **Names:** `dsd-config` owns names, sizes and modes (decided). A dsd placeholder
+  (`func_02001234`) keeps the store's name, so a name given in the workbench survives; the import
+  lists such names to copy into `symbols.txt` by hand. Unnamed functions in overlays show as
+  `func_ov003_020ffe00`, as dsd names them.
+- **Re-import:** in the ranges dsd covers, the import deletes what dsd no longer lists:
+  automatic functions, and the functions, labels and references an earlier dsd import made. A
+  person's or agent's function is kept and reported.
+- **Calls told from jumps:** Thumb code uses `bl` as a long jump. Each call edge now records
+  whether the call came back (only a return instruction counts), and `python -m dswb.dsd_check`
+  lists where recordings disagree with dsd's function list.
+- **Window:** the Cross-references and Call graph panels and `ui.capture` work when an address
+  and a panel are shown together.
+
+**Found:** `dsd_check` on a race recording: `func_0203bfaa` jumps with `bl` into
+`luaV_execute+0x4a`. The code agrees with the README's open item: `luaV_execute` is one function
+from `0x0203b7d8` to `0x0203c3e0` (size `0xc08`), and `func_0203bc58`, `func_0203bfaa` and
+`func_0203c33e` are its later parts. With that change in a copy of `symbols.txt`, a re-import
+removed the three and the check found nothing. `symbols.txt` itself is not changed.
+
+**Open:** the knowledge store holds names the workbench gives, but nothing writes them into
+`symbols.txt` yet. Getting indirect call targets into Ghidra was not designed.
 
 ## Summary
 

@@ -83,6 +83,17 @@ python windows/old_names.py                   the 14 names kept by hand: what --
 python windows/old_names.py --compare         compare names with the old project (needs it on this machine)
 ```
 
+**Workbench** (the melonDS fork, see "The workbench"; run in its folder with `tools/workbench/python` on
+`PYTHONPATH`, and `<tm>` this folder)
+
+```
+python -m dswb.dsd_import <tm>/dsd-config -o dsd.json --apply      dsd-config into the running workbench, after a review
+python -m dswb.dsd_check --dsd <tm>/dsd-config --sessions <store>/sessions
+                                                                   where the recordings disagree with dsd's functions
+python -m dswb.vtables --dsd <tm>/dsd-config --extract <tm>/extract --sessions <store>/sessions -o vtables.json
+                                                                   vtables, their slots, call sites and constructors
+```
+
 **Rarely**
 
 ```
@@ -92,6 +103,25 @@ python windows/compiler_test.py               which compiler build gives the ROM
 ```
 
 The last three need the compilers and licence file in `..\mwccarm`, which are not in the repository.
+
+## The workbench
+
+The melonDS fork at `C:\Users\Matt\Projects\melonDS` (`hmatt1/melonDS-with-decomp-tools`, branch
+`decomp-workbench`) records what the game does while it runs. Start it on the ROM with the API on
+(`melonDS.exe --api`, or the API option in Workbench settings). Its knowledge store for this game is
+`build\workbench\CTRE_94fc15cb8376\` there (`<store>` above): `knowledge.db` and `sessions\`.
+
+- **dsd-config owns names, sizes and modes.** The store gets them by import and is refreshed after every
+  change to `dsd-config`. The store holds what dsd cannot: recordings, evidence, annotations.
+- **The loop:** change `dsd-config`, `dsd_import --apply` (read its review), record while playing,
+  `dsd_check` on the sessions, fix what it finds in `dsd-config`.
+- **Naming in the window:** a function dsd has not named can be named in the workbench; the import keeps
+  that name and lists it to copy into `symbols.txt` (by hand for now). Rename a function dsd has named in
+  `symbols.txt`, not in the workbench: the import puts dsd's name back.
+- **The store was started fresh on 2026-11-20:** dsd's data (author `dsd`) and 504 vtable labels (author
+  `vtables`), no sessions. The earlier store and its 21 sessions are beside it as
+  `knowledge.db.bak-20261120` and `sessions.bak-20261120`.
+- `docs/2026-11-20_workbench_vtable_recommendation.md`: what was planned and what was built.
 
 ## State
 
@@ -196,7 +226,11 @@ running it again continues where you stopped.
   `old_names.py` adds only after the apply step has decided.
 - NitroSystem g3d: 26 of 149 functions matched, from the 2005-09-01 release while the other NitroSystem
   libraries are 2007-03-14a. Possibly the wrong version.
-- dsd cuts Lua's `luaV_execute` into four functions.
+- dsd cuts Lua's `luaV_execute` into four functions. It is one function from `0x0203b7d8` to `0x0203c3e0`
+  (size `0xc08`): `func_0203bc58`, `func_0203bfaa` and `func_0203c33e` have no prologue, are never called,
+  and the last ends with `luaV_execute`'s `add sp, #92; pop {r4-r7, pc}`. The workbench's `dsd_check` finds
+  it from a race recording (a `bl` jump from `func_0203bfaa` into `luaV_execute+0x4a`). Not changed in
+  `symbols.txt` yet: check what merging does to `delinks.txt` and the build first.
 - 4 of the 14 old names (`_dsub`, `_fsub`, `_ddiv`, `_ll_udiv`) are real library names the matcher cannot
   give, because the library has no size for those entry points.
 
