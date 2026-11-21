@@ -46,14 +46,22 @@ public class ParseAtcHeaders extends GhidraScript {
     private static final String COMPILER = "default";
     private static final String ARCHIVE = "atc-headers.gdt";
     private static final boolean WINDOWS = System.getProperty("os.name").toLowerCase().startsWith("windows");
+    // Printed first, so a console log shows which copy of the script ran. Change it with the script.
+    private static final String VERSION = "2026-11-21 (diagnostic log)";
 
     @Override
     protected void run() throws Exception {
-        println("DEBUG project dir: " + loadedProjectDir());
-        println("DEBUG SyncDsd.properties: " + new File(loadedProjectDir(), "SyncDsd.properties")
-            + " exists=" + new File(loadedProjectDir(), "SyncDsd.properties").isFile());
+        println("Parse ATC Headers, script version " + VERSION);
+        println("  script file: " + getSourceFile());
+        println("  system: " + System.getProperty("os.name") + " " + System.getProperty("os.arch")
+            + ", java " + System.getProperty("java.version") + ", runs mwccarm "
+            + (WINDOWS ? "directly" : "through tools/wibo"));
+        println("  program: " + (currentProgram == null ? "none open" : currentProgram.getName() + ", "
+            + currentProgram.getLanguageID() + ", " + currentProgram.getCompilerSpec().getCompilerSpecID()));
+        println("  Ghidra project folder: " + loadedProjectDir());
+        println("  SyncDsd.properties there: " + new File(loadedProjectDir(), "SyncDsd.properties").isFile());
         File config = loadedDsdConfig();
-        println("DEBUG config from properties: " + config);
+        println("  dsd config Sync DSD loaded: " + config);
         if (config == null || !config.getName().equals("config.yaml") || !config.isFile()) {
             printerr("Not active: Sync DSD has not loaded a config.yaml in this project.");
             return;
@@ -65,10 +73,18 @@ public class ParseAtcHeaders extends GhidraScript {
             return;
         }
         File root = manifest.getParentFile();
-        println("DEBUG manifest: " + manifest + "  root: " + root);
+        println("  manifest: " + manifest);
 
         String toml = Files.readString(manifest.toPath());
         Map<String, Map<String, List<String>>> libs = libTables(toml);
+        println("Libraries in the manifest: " + libs.size());
+        for (String lib : libs.keySet()) {
+            Map<String, List<String>> table = libs.get(lib);
+            String state = !table.containsKey("types") ? "skipped, no `types` key"
+                : List.of("false").equals(table.get("enable")) ? "skipped, enable = false"
+                : table.get("types").size() + " header(s) to parse";
+            println("  [lib." + lib + "] " + state);
+        }
 
         if (currentProgram == null) {
             printerr("Open a program first, so the parser has a data type manager.");
@@ -82,6 +98,7 @@ public class ParseAtcHeaders extends GhidraScript {
             printerr("No compiler at " + mwcc.getPath() + ". Run tools/bootstrap/get_mwcc_wibo.py first.");
             return;
         }
+        println("Compiler: " + mwcc.getPath() + " (" + mwcc.length() + " bytes)");
         // mwccarm is a Windows program: off Windows, wibo runs it.
         List<String> launcher = new ArrayList<>();
         if (!WINDOWS) {
@@ -94,6 +111,7 @@ public class ParseAtcHeaders extends GhidraScript {
                 printerr(wibo.getPath() + " is not executable. Run: chmod +x " + wibo.getPath());
                 return;
             }
+            println("wibo: " + wibo.getPath() + " (" + wibo.length() + " bytes, executable)");
             launcher.add(toolPath(root, wibo));
         }
         launcher.add(toolPath(root, mwcc));
@@ -110,9 +128,11 @@ public class ParseAtcHeaders extends GhidraScript {
             }
         }
         if (headers.isEmpty()) {
-            printerr("Nothing to parse: no [lib.*] table of " + manifest.getPath() + " gave a `types` unit.");
+            printerr("Nothing to parse: no [lib.*] table of " + manifest.getPath() + " gave a `types` unit."
+                + " If no library above has a `types` key, the manifest is older than this script: update the checkout.");
             return;
         }
+        println("Units to parse: " + headers.size() + " " + headers);
 
         File archiveFile = new File(loadedProjectDir(), ARCHIVE);
         Files.deleteIfExists(archiveFile.toPath());  // left over from a failed run
@@ -134,8 +154,15 @@ public class ParseAtcHeaders extends GhidraScript {
                 return;
             }
             archive.save();
-            println("Saved " + archiveFile.getPath());
+            println("Saved " + archiveFile.getPath() + " (" + archiveFile.length() + " bytes)");
+            logArchive(archive);
+            int before = currentProgram.getDataTypeManager().getDataTypeCount(true);
             println("Applied " + applySignatures(archive) + " function signatures");
+            int after = currentProgram.getDataTypeManager().getDataTypeCount(true);
+            println("Data types in the program: " + before + " before, " + after + " after");
+            println("Where the types are: a signature brings the types it uses into the program, under"
+                + " Data Type Manager > " + currentProgram.getName() + ". The rest stay in the archive file:"
+                + " Data Type Manager > Open File Archive > " + archiveFile.getPath());
         } finally {
             archive.close();
         }
@@ -163,6 +190,17 @@ public class ParseAtcHeaders extends GhidraScript {
             lines.add("#include <" + header + ">");
         }
         Files.write(unit.toPath(), lines);
+        // Where each header is first found, in the order mwccarm searches.
+        for (String header : table.get("types")) {
+            String found = "NOT FOUND in the include folders";
+            for (String path : paths) {
+                if (new File(new File(root, path), header).isFile()) {
+                    found = path;
+                    break;
+                }
+            }
+            println("[lib." + lib + "] " + header + ": " + found);
+        }
 
         File preprocessed = new File(loadedProjectDir(), "atc-" + lib + ".i");
         // -EP preprocesses and leaves out most #line/#pragma directives.
@@ -195,20 +233,36 @@ public class ParseAtcHeaders extends GhidraScript {
         println("[lib." + lib + "] " + String.join(" ", command));
         Process mwccarm = new ProcessBuilder(command).directory(root).redirectErrorStream(true).start();
         String mwccLog = new String(mwccarm.getInputStream().readAllBytes());
-        if (mwccarm.waitFor() != 0) {
+        int exit = mwccarm.waitFor();
+        println("[lib." + lib + "] exit code " + exit + ", output file "
+            + (preprocessed.isFile() ? preprocessed.length() + " bytes" : "not written"));
+        if (exit == 0 && !mwccLog.isBlank()) {
+            println("[lib." + lib + "] mwccarm said:\n" + mwccLog);
+        }
+        if (exit != 0) {
             printerr("[lib." + lib + "] mwccarm failed, library skipped:\n" + mwccLog);
             return null;
         }
         // Ghidra's lexer fails on the directives that survive preprocessing: the #line and
         // #pragma lines mwccarm writes at the top, and any compiler pragmas.
         List<String> kept = new ArrayList<>();
+        int all = 0;
+        int code = 0;
         for (String line : Files.readAllLines(preprocessed.toPath())) {
+            all++;
             if (!line.trim().startsWith("#")) {
                 kept.add(line);
+                if (!line.isBlank()) {
+                    code++;
+                }
             }
         }
         Files.write(preprocessed.toPath(), kept);
-        println("Preprocessed " + preprocessed.getPath());
+        println("Preprocessed " + preprocessed.getPath() + ": " + all + " lines, " + (all - kept.size())
+            + " directive lines removed, " + code + " lines of declarations");
+        if (code == 0) {
+            printerr("[lib." + lib + "] the preprocessed file has no declarations: no types will come from it.");
+        }
         return preprocessed;
     }
 
@@ -223,6 +277,21 @@ public class ParseAtcHeaders extends GhidraScript {
             .relativize(file.toPath().toAbsolutePath().normalize()).toString();
     }
 
+    // Prints how many types and function prototypes each unit put in the archive.
+    private void logArchive(DataTypeManager archive) {
+        Map<String, int[]> counts = new LinkedHashMap<>();  // unit -> {types, prototypes}
+        Iterator<DataType> all = archive.getAllDataTypes();
+        while (all.hasNext()) {
+            DataType dt = all.next();
+            String[] parts = dt.getCategoryPath().getPath().split("/");
+            int[] count = counts.computeIfAbsent(parts.length > 1 ? parts[1] : "/", k -> new int[2]);
+            count[dt instanceof FunctionDefinition ? 1 : 0]++;
+        }
+        println("In the archive: " + archive.getDataTypeCount(true) + " data types");
+        counts.forEach((unit, count) ->
+            println("  " + unit + ": " + count[0] + " types, " + count[1] + " function prototypes"));
+    }
+
     // Gives each function in the program the prototype of the archive function with the same name.
     private int applySignatures(DataTypeManager archive) throws Exception {
         Map<String, FunctionDefinition> prototypes = new HashMap<>();
@@ -233,8 +302,17 @@ public class ParseAtcHeaders extends GhidraScript {
                 prototypes.putIfAbsent(fd.getName(), fd);
             }
         }
+        int functions = 0;
+        int unnamed = 0;  // still FUN_...: no symbol name, so nothing to match
         int applied = 0;
+        Map<String, Integer> appliedPerUnit = new LinkedHashMap<>();
+        List<String> examples = new ArrayList<>();
+        List<String> failed = new ArrayList<>();
         for (Function function : currentProgram.getFunctionManager().getFunctions(true)) {
+            functions++;
+            if (function.getSymbol().getSource() == SourceType.DEFAULT) {
+                unnamed++;
+            }
             FunctionDefinition prototype = prototypes.get(function.getName());
             if (prototype == null) {
                 continue;
@@ -243,7 +321,24 @@ public class ParseAtcHeaders extends GhidraScript {
                 function.getEntryPoint(), prototype, SourceType.USER_DEFINED);
             if (cmd.applyTo(currentProgram, monitor)) {
                 applied++;
+                String[] parts = prototype.getCategoryPath().getPath().split("/");
+                appliedPerUnit.merge(parts.length > 1 ? parts[1] : "/", 1, Integer::sum);
+                if (examples.size() < 5) {
+                    examples.add(function.getEntryPoint() + " " + function.getPrototypeString(false, false));
+                }
+            } else {
+                failed.add(function.getName() + " at " + function.getEntryPoint() + ": " + cmd.getStatusMsg());
             }
+        }
+        println("Functions in the program: " + functions + ", of them without a name (FUN_...): " + unnamed);
+        println("Prototypes in the archive: " + prototypes.size());
+        println("Functions whose name has a prototype: " + (applied + failed.size())
+            + ", applied: " + applied + " " + appliedPerUnit + ", failed: " + failed.size());
+        examples.forEach(example -> println("  e.g. " + example));
+        failed.stream().limit(20).forEach(failure -> printerr("  failed: " + failure));
+        if (applied == 0 && failed.isEmpty()) {
+            printerr("No function in the program has the name of a prototype. Has Sync DSD given the"
+                + " functions their names in this program?");
         }
         return applied;
     }
