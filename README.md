@@ -46,6 +46,7 @@ tools\dsd.exe init -r extract/config.yaml -o dsd-config -b build
 python tools/bootstrap/auto_matcher.py
 python tools/bootstrap/apply_matches.py --write --partial
 python windows/old_names.py --write
+python windows/workbench_names.py --write
 python tools/configure.py
 ninja
 ninja check                                          must print build/trackmania_ds.nds: OK
@@ -80,6 +81,7 @@ python windows/romdiff.py                     where the built ROM differs from t
 python windows/mapdiff.py                     the first object whose size is off in the link
 python windows/name_evidence.py 0x02077200    what library code calls an address, and by which name
 python windows/old_names.py                   the 14 names kept by hand: what --write would do
+python windows/workbench_names.py             the names from the workbench (workbench_names.tsv): what --write would do
 python windows/old_names.py --compare         compare names with the old project (needs it on this machine)
 ```
 
@@ -87,6 +89,8 @@ python windows/old_names.py --compare         compare names with the old project
 `PYTHONPATH`, and `<tm>` this folder)
 
 ```
+python -m dswb.dsd_sync <tm>/dsd-config                            names given in the workbench into dsd-config, build check, import
+python -m dswb.dsd_sync <tm>/dsd-config --dry-run                  only show what it would write
 python -m dswb.dsd_import <tm>/dsd-config -o dsd.json --apply      dsd-config into the running workbench, after a review
 python -m dswb.dsd_check --dsd <tm>/dsd-config --sessions <store>/sessions
                                                                    where the recordings disagree with dsd's functions
@@ -115,9 +119,13 @@ The melonDS fork at `C:\Users\Matt\Projects\melonDS` (`hmatt1/melonDS-with-decom
   change to `dsd-config`. The store holds what dsd cannot: recordings, evidence, annotations.
 - **The loop:** change `dsd-config`, `dsd_import --apply` (read its review), record while playing,
   `dsd_check` on the sessions, fix what it finds in `dsd-config`.
-- **Naming in the window:** a function dsd has not named can be named in the workbench; the import keeps
-  that name and lists it to copy into `symbols.txt` (by hand for now). Rename a function dsd has named in
-  `symbols.txt`, not in the workbench: the import puts dsd's name back.
+- **Naming in the window:** name functions and data dsd has not named in the workbench, then run
+  `dsd_sync`. It writes the names into `symbols.txt` over dsd's default names, records them in
+  `workbench_names.tsv`, runs `ninja` and `ninja check` (and puts every file back if that fails), and
+  imports dsd-config again. Review with `git diff` and commit `dsd-config` and `workbench_names.tsv`.
+  A name from the workbench can be changed in the workbench and synced again. Rename a function dsd
+  named another way (the matcher, `old_names.py`) in `symbols.txt`, not in the workbench: the sync lists
+  it as a conflict and the import puts dsd's name back.
 - **The store was started fresh on 2026-11-20:** dsd's data (author `dsd`) and 504 vtable labels (author
   `vtables`), no sessions. The earlier store and its 21 sessions are beside it as
   `knowledge.db.bak-20261120` and `sessions.bak-20261120`.
@@ -247,6 +255,7 @@ tools\dsd.exe init -r extract/config.yaml -o dsd-config -b build        (overwri
 python tools/bootstrap/auto_matcher.py
 python tools/bootstrap/apply_matches.py --write --partial
 python windows/old_names.py --write
+python windows/workbench_names.py --write
 python tools/configure.py
 ninja
 ninja check
@@ -255,5 +264,6 @@ ninja check
 `ninja check` must print `build/trackmania_ds.nds: OK`. If it does not, `python windows/romdiff.py` shows the
 differing bytes and `python windows/mapdiff.py` the first object whose size is off.
 
-`old_names.py` carries its 14 names itself; the old project is not needed (only `--compare` reads it). The
+`old_names.py` carries its 14 names itself; the old project is not needed (only `--compare` reads it).
+`workbench_names.py` puts back the names in `workbench_names.tsv` (written by the workbench's `dsd_sync`). The
 Lua and zlib archives are in the repository; `python windows/build_vendor_libs.py` builds them again.

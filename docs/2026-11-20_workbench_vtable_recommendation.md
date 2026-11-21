@@ -42,8 +42,12 @@ from `0x0203b7d8` to `0x0203c3e0` (size `0xc08`), and `func_0203bc58`, `func_020
 `func_0203c33e` are its later parts. With that change in a copy of `symbols.txt`, a re-import
 removed the three and the check found nothing. `symbols.txt` itself is not changed.
 
-**Open:** the knowledge store holds names the workbench gives, but nothing writes them into
-`symbols.txt` yet. Getting indirect call targets into Ghidra was not designed.
+**Names back to dsd (2026-11-21):** `python -m dswb.dsd_sync <dsd-config>` writes names given in
+the workbench into `symbols.txt` over dsd's default names, records them in `workbench_names.tsv`,
+checks the build and imports again; `windows/workbench_names.py --write` puts them back after a
+from-scratch dsd-config (README, "The workbench"). It runs when asked, not on every rename.
+
+**Open:** getting indirect call targets into Ghidra was not designed.
 
 ## Summary
 
