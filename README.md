@@ -92,8 +92,10 @@ ninja check
 Open: the flags of the game's own code (ARM or Thumb per file, C or C++); library objects with data sections
 or static functions, which are not linked from their archives yet.
 
-The folder is a git repository (`.gitignore` keeps the ROM, the libraries and generated files out); nothing
-is committed yet.
+The folder is a git repository, pushed to the private `hmatt1/trackmania_ds` on GitHub. It holds the vendor
+libraries, headers and sources (`src/vendor`). Not in it: the ROM and the BIOS (`rom/`), generated folders
+(`extract/`, `build/`), and `tools` and `manifest`, which are links to `..
+ds_bootstrapper`.
 
 To start again from scratch:
 
