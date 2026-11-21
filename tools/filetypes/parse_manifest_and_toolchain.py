@@ -50,7 +50,10 @@ PROFILE_KEYS = {"compiler", "cflags", "dirs"}
 # whose .a files the matcher reads in place; the library is then not compiled.
 # context: headers a decomp.me context starts from (tools/decomp_me_scratch_inputs.py), e.g. the
 # library's types header; context_defines: macros its headers need under gcc, which makes the context.
-LIB_KEYS = {"enable", "include", "profile", "prebuilt", "context", "context_defines"}
+# types, types_include, types_prefix, types_defines: the headers Ghidra parses for the library's
+# types and how to preprocess them; read by tools/bootstrap/ghidra_scripts/ParseAtcHeaders.java only.
+LIB_KEYS = {"enable", "include", "profile", "prebuilt", "context", "context_defines",
+            "types", "types_include", "types_prefix", "types_defines"}
 LINKER_KEYS = {"flags", "arm9_flags"}
 TOP_LEVEL = {"rom", "build", "dsd", "source", "profile", "linker", "lib", "lib_dl", "rule"}
 

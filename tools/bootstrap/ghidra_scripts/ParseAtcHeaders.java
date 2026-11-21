@@ -1,5 +1,10 @@
-// Parses the C headers from manifest.toml [source] include into a data type archive.
-// Runs only when Sync DSD has loaded a config.yaml in this project.
+// Parses the C headers the manifest names into a data type archive, and gives the program's
+// functions their prototypes. Each [lib.NAME] table of manifest.toml with a `types` key is one unit:
+//   types          headers to parse
+//   types_include  folders for this parse only, searched before the library's `include`
+//   types_prefix   a header put in front of the unit (mwccarm -prefix), path from the project root
+//   types_defines  -D flags for this unit
+// `import` fragments are not read. Runs only when Sync DSD has loaded a config.yaml in this project.
 //@author Claude
 //@category dsd
 //@menupath Analysis.Parse ATC Headers
@@ -26,6 +31,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
@@ -38,8 +44,6 @@ public class ParseAtcHeaders extends GhidraScript {
     private static final String LANGUAGE = "ARM:LE:32:v5t";
     private static final String COMPILER = "default";
     private static final String ARCHIVE = "atc-headers.gdt";
-    private static final String PREPROCESSED = "atc-nitro.i";
-    private static final String[] ENTRY_HEADERS = { "src/vendor/NitroSDK/include/nitro.h" };
 
     @Override
     protected void run() throws Exception {
@@ -61,24 +65,8 @@ public class ParseAtcHeaders extends GhidraScript {
         File root = manifest.getParentFile();
         println("DEBUG manifest: " + manifest + "  root: " + root);
 
-        List<File> includes = new ArrayList<>();
-        for (String path : sourceIncludes(Files.readString(manifest.toPath()))) {
-            File dir = new File(root, path);
-            if (dir.isDirectory()) {
-                includes.add(dir);
-            } else {
-                printerr("Include folder missing, skipped: " + path);
-            }
-        }
-
-        println("DEBUG includes found in manifest: " + includes);
-        List<String> defines = profileDefines(Files.readString(manifest.toPath()));
-        println("DEBUG defines from [profile.nitro]: " + defines);
-        if (defines.isEmpty()) {
-            // No [profile.nitro] here: the ARM9 defines of NitroSDK's meson.build, which the headers need.
-            defines = List.of("-DSDK_CW_FORCE_EXPORT_SUPPORT", "-DSDK_TS", "-DSDK_4M", "-DSDK_ARM9", "-DSDK_CW",
-                              "-DSDK_FINALROM", "-DSDK_CODE_ARM", "-DNNS_FINALROM");
-        }
+        String toml = Files.readString(manifest.toPath());
+        Map<String, Map<String, List<String>>> libs = libTables(toml);
 
         if (currentProgram == null) {
             printerr("Open a program first, so the parser has a data type manager.");
@@ -86,43 +74,28 @@ public class ParseAtcHeaders extends GhidraScript {
         }
 
         // Ghidra's parser drops parts of NitroSDK's headers, so mwccarm (the project's own compiler,
-        // from tools/bootstrap/get_mwcc_wibo.py) expands the entry header first, with the manifest's
-        // defines and include folders. -EP preprocesses and leaves out most #line/#pragma directives.
-        File mwcc = new File(root, "tools/mwccarm/" + profileCompiler(Files.readString(manifest.toPath()))
-            + "/mwccarm.exe");
+        // from tools/bootstrap/get_mwcc_wibo.py) expands each library's headers first.
+        File mwcc = new File(root, "tools/mwccarm/" + profileCompiler(toml) + "/mwccarm.exe");
         if (!mwcc.isFile()) {
             printerr("No compiler at " + mwcc.getPath() + ". Run tools/bootstrap/get_mwcc_wibo.py first.");
             return;
         }
-        File preprocessed = new File(loadedProjectDir(), PREPROCESSED);
-        // -nostdinc: the C library headers come from the manifest's MSL include folders.
-        List<String> command = new ArrayList<>(List.of(mwcc.getPath(), "-EP", "-nostdinc", "-gccinc",
-            "-proc", "arm946e", "-enc", "SJIS",
-            "-D_MSL_SIZE_T_TYPE=unsigned int"));  // MSL says __typeof__(sizeof(0)), which Ghidra's parser cannot read
-        command.addAll(defines);
-        includes.forEach(dir -> command.add("-I" + dir.getPath()));
-        command.add(new File(root, ENTRY_HEADERS[0]).getPath());
-        command.add("-o");
-        command.add(preprocessed.getPath());
-        println("DEBUG entry header: " + new File(root, ENTRY_HEADERS[0]) + " exists=" + new File(root, ENTRY_HEADERS[0]).isFile());
-        println("DEBUG mwccarm command: " + String.join(" ", command));
-        Process mwccarm = new ProcessBuilder(command).redirectErrorStream(true).start();
-        String mwccLog = new String(mwccarm.getInputStream().readAllBytes());
-        if (mwccarm.waitFor() != 0) {
-            printerr("mwccarm failed:\n" + mwccLog);
-            return;
-        }
-        // Ghidra's lexer fails on the directives that survive preprocessing: the #line and
-        // #pragma lines mwccarm writes at the top, and any compiler pragmas.
-        List<String> kept = new ArrayList<>();
-        for (String line : Files.readAllLines(preprocessed.toPath())) {
-            if (!line.trim().startsWith("#")) {
-                kept.add(line);
+
+        List<String> headers = new ArrayList<>();
+        for (String lib : libs.keySet()) {
+            Map<String, List<String>> table = libs.get(lib);
+            if (!table.containsKey("types") || List.of("false").equals(table.get("enable"))) {
+                continue;
+            }
+            File preprocessed = preprocess(mwcc, root, lib, libs);
+            if (preprocessed != null) {
+                headers.add(preprocessed.getPath());
             }
         }
-        Files.write(preprocessed.toPath(), kept);
-        println("Preprocessed " + preprocessed.getPath());
-        List<String> headers = List.of(preprocessed.getPath());
+        if (headers.isEmpty()) {
+            printerr("Nothing to parse: no [lib.*] table of " + manifest.getPath() + " gave a `types` unit.");
+            return;
+        }
 
         File archiveFile = new File(loadedProjectDir(), ARCHIVE);
         Files.deleteIfExists(archiveFile.toPath());  // left over from a failed run
@@ -131,8 +104,8 @@ public class ParseAtcHeaders extends GhidraScript {
             CParseResults results = CParserUtils.parseHeaderFiles(
                 new DataTypeManager[] { currentProgram.getDataTypeManager() },
                 headers.toArray(new String[0]),
-                includes.stream().map(File::getPath).toArray(String[]::new),
-                defines.toArray(new String[0]),
+                new String[0],  // include folders and defines: mwccarm has used them already
+                new String[0],
                 archive,
                 LANGUAGE,
                 COMPILER,
@@ -149,6 +122,77 @@ public class ParseAtcHeaders extends GhidraScript {
         } finally {
             archive.close();
         }
+    }
+
+    // Expands one library's `types` headers with mwccarm into atc-<lib>.i in the Ghidra project
+    // folder. Null if the library could not be preprocessed; the reason is printed.
+    private File preprocess(File mwcc, File root, String lib, Map<String, Map<String, List<String>>> libs)
+            throws Exception {
+        Map<String, List<String>> table = libs.get(lib);
+
+        // This library's folders first, so its own copy of a header wins; then every other library's
+        // `include`, e.g. the MSL folders of [lib.MW] that NitroSDK's headers need.
+        List<String> paths = new ArrayList<>(table.getOrDefault("types_include", List.of()));
+        paths.addAll(table.getOrDefault("include", List.of()));
+        for (String other : libs.keySet()) {
+            if (!other.equals(lib) && !List.of("false").equals(libs.get(other).get("enable"))) {
+                paths.addAll(libs.get(other).getOrDefault("include", List.of()));
+            }
+        }
+
+        File unit = new File(loadedProjectDir(), "atc-" + lib + ".c");
+        List<String> lines = new ArrayList<>();
+        for (String header : table.get("types")) {
+            lines.add("#include <" + header + ">");
+        }
+        Files.write(unit.toPath(), lines);
+
+        File preprocessed = new File(loadedProjectDir(), "atc-" + lib + ".i");
+        // -EP preprocesses and leaves out most #line/#pragma directives.
+        // -nostdinc: the C library headers come from the manifest's MSL include folders.
+        List<String> command = new ArrayList<>(List.of(mwcc.getPath(), "-EP", "-nostdinc", "-gccinc",
+            "-proc", "arm946e", "-enc", "SJIS",
+            // MSL says __typeof__(sizeof(0)) and __typeof__((char*)0-(char*)0), which Ghidra's parser cannot read
+            "-D_MSL_SIZE_T_TYPE=unsigned int", "-D_MSL_PTRDIFF_T_TYPE=int"));
+        command.addAll(table.getOrDefault("types_defines", List.of()));
+        for (String prefix : table.getOrDefault("types_prefix", List.of())) {
+            File file = new File(root, prefix);
+            if (!file.isFile()) {
+                printerr("[lib." + lib + "] types_prefix missing, library skipped: " + prefix);
+                return null;
+            }
+            command.add("-prefix");
+            command.add(file.getPath());
+        }
+        for (String path : paths) {
+            File dir = new File(root, path);
+            if (dir.isDirectory()) {
+                command.add("-I" + dir.getPath());
+            } else {
+                printerr("[lib." + lib + "] include folder missing, skipped: " + path);
+            }
+        }
+        command.add(unit.getPath());
+        command.add("-o");
+        command.add(preprocessed.getPath());
+        println("[lib." + lib + "] " + String.join(" ", command));
+        Process mwccarm = new ProcessBuilder(command).redirectErrorStream(true).start();
+        String mwccLog = new String(mwccarm.getInputStream().readAllBytes());
+        if (mwccarm.waitFor() != 0) {
+            printerr("[lib." + lib + "] mwccarm failed, library skipped:\n" + mwccLog);
+            return null;
+        }
+        // Ghidra's lexer fails on the directives that survive preprocessing: the #line and
+        // #pragma lines mwccarm writes at the top, and any compiler pragmas.
+        List<String> kept = new ArrayList<>();
+        for (String line : Files.readAllLines(preprocessed.toPath())) {
+            if (!line.trim().startsWith("#")) {
+                kept.add(line);
+            }
+        }
+        Files.write(preprocessed.toPath(), kept);
+        println("Preprocessed " + preprocessed.getPath());
+        return preprocessed;
     }
 
     // Gives each function in the program the prototype of the archive function with the same name.
@@ -208,57 +252,45 @@ public class ParseAtcHeaders extends GhidraScript {
         return null;
     }
 
-    // The quoted paths in the include arrays of the [source] table and every [lib.*] table.
-    static List<String> sourceIncludes(String toml) {
-        List<String> paths = new ArrayList<>();
+    // Every [lib.NAME] table, in manifest order: key -> its quoted strings (an array's elements, or
+    // the one string), or the bare text of an unquoted value such as `enable = false`.
+    static Map<String, Map<String, List<String>>> libTables(String toml) {
+        Map<String, Map<String, List<String>>> libs = new LinkedHashMap<>();
+        Map<String, List<String>> table = null;
+        String key = null;
         StringBuilder value = new StringBuilder();
-        boolean inTable = false;
-        boolean inInclude = false;
         for (String raw : toml.split("\n")) {
             String line = stripComment(raw).trim();
-            if (!inInclude) {
+            if (key == null) {
                 if (line.startsWith("[")) {
-                    inTable = line.equals("[source]") || line.startsWith("[lib.");
+                    Matcher header = Pattern.compile("^\\[lib\\.([^\\]]+)\\]$").matcher(line);
+                    table = header.find() ? libs.computeIfAbsent(header.group(1), k -> new LinkedHashMap<>()) : null;
                     continue;
                 }
-                if (!inTable || !line.matches("include\\s*=.*")) {
+                Matcher assignment = Pattern.compile("^([A-Za-z0-9_-]+)\\s*=\\s*(.*)$").matcher(line);
+                if (table == null || !assignment.find()) {
                     continue;
                 }
-                inInclude = true;
+                key = assignment.group(1);
                 value.setLength(0);
-                value.append(line.substring(line.indexOf('=') + 1));
+                value.append(assignment.group(2));
             } else {
                 value.append(' ').append(line);
             }
-            if (isClosed(value)) {
+            if (!value.toString().startsWith("[") || isClosed(value)) {
+                List<String> strings = new ArrayList<>();
                 Matcher m = Pattern.compile("\"([^\"]*)\"").matcher(value);
                 while (m.find()) {
-                    paths.add(m.group(1));
+                    strings.add(m.group(1));
                 }
-                inInclude = false;
+                if (strings.isEmpty() && !value.toString().startsWith("[")) {
+                    strings.add(value.toString().trim());
+                }
+                table.put(key, strings);
+                key = null;
             }
         }
-        return paths;
-    }
-
-    // The -D flags in the cflags of [profile.nitro], the ARM9 NitroSDK profile.
-    static List<String> profileDefines(String toml) {
-        StringBuilder section = new StringBuilder();
-        boolean inSection = false;
-        for (String raw : toml.split("\n")) {
-            String line = stripComment(raw).trim();
-            if (line.startsWith("[")) {
-                inSection = line.equals("[profile.nitro]");
-            } else if (inSection) {
-                section.append(' ').append(line);
-            }
-        }
-        List<String> defines = new ArrayList<>();
-        Matcher m = Pattern.compile("\"(-D[^\"]*)\"").matcher(section);
-        while (m.find()) {
-            defines.add(m.group(1));
-        }
-        return defines;
+        return libs;
     }
 
     // The first compiler = "<dsversion>/<sp>" in the manifest, a folder under tools/mwccarm.

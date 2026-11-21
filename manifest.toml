@@ -39,6 +39,10 @@ arm7_bios = "rom/bios7.bin"
 prebuilt = ["src/vendor/NitroSDK/lib/ARM9-TS/Rom"]
 include = ["src/vendor/NitroSDK/include"]
 context = ["nitro/types.h"]
+# What Analysis > Parse ATC Headers loads into Ghidra (tools/bootstrap/ghidra_scripts/ParseAtcHeaders.java).
+# The defines are the ARM9 ones of NitroSDK's meson.build, which the headers need.
+types = ["nitro.h"]
+types_defines = ["-DSDK_CW_FORCE_EXPORT_SUPPORT", "-DSDK_TS", "-DSDK_4M", "-DSDK_ARM9", "-DSDK_CW", "-DSDK_FINALROM", "-DSDK_CODE_ARM", "-DNNS_FINALROM"]
 
 [lib.MW]
 prebuilt = ["src/vendor/mw_D"]
@@ -52,8 +56,18 @@ prebuilt = ["src/vendor/nns_E"]
 # Lua as the game links it (copied from trackmania-nds	rackmania_lua; TM_CHANGES.diff lists the game's changes).
 [lib.Lua]
 prebuilt = ["src/vendor/lua"]
+# Types for Ghidra, preprocessed as src/vendor/lua/Makefile compiles Lua: its own MSL copy, and tm_prefix.h,
+# which makes lua_Number an int (without it every struct holding a Lua value has the wrong size).
+types_include = ["src/vendor/lua/msl/common", "src/vendor/lua/msl/arm", "src/vendor/lua/include", "src/vendor/lua/src"]
+types_prefix = "src/vendor/lua/tm_prefix.h"
+types = ["lua.h", "lauxlib.h", "lualib.h", "lapi.h", "lcode.h", "ldebug.h", "ldo.h", "lfunc.h", "lgc.h", "llex.h", "lmem.h", "lobject.h", "lopcodes.h", "lparser.h", "lstate.h", "lstring.h", "ltable.h", "ltm.h", "lundump.h", "lvm.h", "lzio.h"]
 
 # zlib 1.2.2 and minizip (unzip 0.15, changed by the game's developers), built by src/vendor/zlib/build.py
 # into libz.a and libminizip.a. Copied from the old project trackmania-nds	rackmania-decomp.
 [lib.zlib]
 prebuilt = ["src/vendor/zlib"]
+# Types for Ghidra, preprocessed as src/vendor/zlib/build.py compiles zlib (Lua's MSL copy, NO_GZIP).
+types_include = ["src/vendor/lua/msl/common", "src/vendor/lua/msl/arm", "src/vendor/zlib", "src/vendor/zlib/minizip"]
+types_prefix = "src/vendor/lua/msl/arm/ansi_prefix.ARM.h"
+types_defines = ["-DNO_GZIP"]
+types = ["zlib.h", "zutil.h", "deflate.h", "inftrees.h", "inflate.h", "unzip.h"]  # inflate.h needs inftrees.h's `code`

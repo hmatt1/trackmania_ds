@@ -41,7 +41,7 @@ Next steps: open the dsd symbols in Ghidra
     and check SyncDsd.java and ParseAtcHeaders.java.
  5. Run Analysis > Sync DSD and select dsd-config/arm9/config.yaml.
  6. Run Analysis > Parse ATC Headers to load the types and function signatures
-    from the C headers in manifest.toml [source] include.
+    from the C headers the `types` keys of manifest.toml's [lib.*] tables name.
 
 If you have started Ghidra with a JDK other than 21:
  Ghidra remembers the JDK it started with in
