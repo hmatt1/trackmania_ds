@@ -237,8 +237,23 @@ running it again continues where you stopped.
 - dsd cuts Lua's `luaV_execute` into four functions. It is one function from `0x0203b7d8` to `0x0203c3e0`
   (size `0xc08`): `func_0203bc58`, `func_0203bfaa` and `func_0203c33e` have no prologue, are never called,
   and the last ends with `luaV_execute`'s `add sp, #92; pop {r4-r7, pc}`. The workbench's `dsd_check` finds
-  it from a race recording (a `bl` jump from `func_0203bfaa` into `luaV_execute+0x4a`). Not changed in
-  `symbols.txt` yet: check what merging does to `delinks.txt` and the build first.
+  it from a race recording (a `bl` jump from `func_0203bfaa` into `luaV_execute+0x4a`). `liblua.a`'s
+  `lvm.o` confirms the size (3,080 bytes), and the matcher's log has it; only the name reaches `symbols.txt`.
+  Left as it is, on purpose (tried on a copy of the project, 2026-11-21):
+  - **It is the only such split in the ROM.** `dsd init` warns 78 times about a `bl` into the middle of a
+    function. Every Thumb case but this one stays inside its own function (the compiler's long jump); the
+    others are inner entries of the ARM floating point library.
+  - **Why dsd splits it:** its parser ends the function at a pool word nothing loads (`0x0203bc50`). Two of
+    the three pieces then start inside literal pools: code resumes at `0x0203bfac` and `0x0203c344`, not at
+    `0x0203bfaa` and `0x0203c33e` (`lvm.o`'s own code and data markers say so).
+  - **`symbols.txt` cannot describe the merged function.** Size `0xc08` alone breaks the ROM by 2 bytes (a
+    `blx` at `0x0203bc7a` becomes `bl`, because dsd takes everything after the first pool for data). With
+    Thumb labels at `0x0203bc58`, `0x0203bfac` and `0x0203c344` the ROM matches again, but three of the four
+    pools are no longer marked as data, and `kind:data` symbols there do not mark them either.
+  - **`ninja check` cannot tell a right boundary from a wrong one:** labels at the wrong two addresses also
+    gave a matching ROM.
+  - A change here would also be lost in the from-scratch sequence, which runs `dsd init` again. The real fix
+    is in dsd's function parser.
 - 4 of the 14 old names (`_dsub`, `_fsub`, `_ddiv`, `_ll_udiv`) are real library names the matcher cannot
   give, because the library has no size for those entry points.
 
