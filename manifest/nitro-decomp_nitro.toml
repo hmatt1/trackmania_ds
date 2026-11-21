@@ -1,0 +1,46 @@
+# nitro-decomp/nitro. [lib_dl.<name>] is the repository tools/bootstrap/configure_libs.py clones into
+# src/lib/<url's last part>; its folder is git-ignored. [lib.<name>] and [profile.<name>]
+# are its compile section.
+# Older compiler (DS 1.2: 1.2/b56, base, sp2, sp2p3, sp3, sp4). Change the profile's `compiler`,
+# and in its `cflags`:
+#   - replace "-ipa file" with "-flag c99"        (1.2 has no -ipa: "Unknown option 'ipa'")
+#   - add "-relax_pointers" to this profile  (1.2 rejects pointers of another type without a cast)
+# Details: docs/building_libraries.md, "Switching compiler: DS 1.2".
+
+# Downloaded into src/lib/ by tools/bootstrap/configure_libs.py when that folder is missing; an
+# existing folder is never touched. Once downloaded you may delete this table: the library is
+# then used from the folder as it is (edit or track it as you like).
+[lib_dl.nitro]
+url = "https://github.com/nitro-decomp/nitro"
+
+
+# nitro-decomp/nitro (CC0): a NitroSDK decompilation. Flags are those of its tools/configure.py.
+[lib.nitro]
+context = ["nitro/types.h"]  # the decomp.me context starts from this header
+context_defines = ["NITRO_NO_ASM"]  # its headers stop gcc without it (#error in nitro/types.h)
+enable  = true
+include = ["src/lib/nitro/include",
+           "src/lib/nitro/libs/c/include",
+           "src/lib/nitro/libs/cpp/include"]
+profile = "nitro"
+
+
+[profile.nitro]
+compiler = "2.0/sp1p5"
+cflags   = ["-O4,p",
+            "-enum int",
+            "-char signed",
+            "-str reuse",
+            "-proc arm946e",
+            "-gccext,on",
+            "-fp soft",
+            "-inline noauto",
+            "-lang=c",
+            "-Cpp_exceptions off",
+            "-interworking",
+            "-ipa file",
+            "-requireprotos",
+            "-sym on",
+            "-gccinc",
+            "-msgstyle gcc"]
+dirs     = ["src/lib/nitro/src"]

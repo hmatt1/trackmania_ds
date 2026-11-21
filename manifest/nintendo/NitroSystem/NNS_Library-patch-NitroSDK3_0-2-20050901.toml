@@ -1,0 +1,14 @@
+# Nintendo NitroSystem, NNS_Library-patch-NitroSDK3_0-2-20050901, extracted as is to src/lib/nintendo/NitroSystem/NNS_Library-patch-NitroSDK3_0-2-20050901/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 0. Prebuilt ARM9 objects used for matching: 95 .o (from ARM9-TS/Rom).
+# No C sources: prebuilt libraries only (or a patch), so no profile and no compiler flags.
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+
+[lib.nintendo_NitroSystem_NNS_Library_patch_NitroSDK3_0_2_20050901]
+# The matcher reads the .a files of these folders where they are; the library is not compiled.
+# Delete `prebuilt` to compile it instead.
+prebuilt = ["src/lib/nintendo/NitroSystem/NNS_Library-patch-NitroSDK3_0-2-20050901/NitroSystem/lib/ARM9-TS/Rom",
+            # "src/lib/nintendo/NitroSystem/NNS_Library-patch-NitroSDK3_0-2-20050901/NitroSystem/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroSystem/NNS_Library-patch-NitroSDK3_0-2-20050901/NitroSystem/lib/ARM9-TS/Release",
+           ]
+include = ["src/lib/nintendo/NitroSystem/NNS_Library-patch-NitroSDK3_0-2-20050901/NitroSystem/include"]

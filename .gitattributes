@@ -1,2 +1,5 @@
 # vendor files are stored byte for byte (Shift-JIS headers, archives, mixed line ends)
 src/vendor/** -text
+# tools are stored byte for byte too (executables, and scripts that are compared with nds_bootstrapper)
+tools/** -text
+manifest/** -text

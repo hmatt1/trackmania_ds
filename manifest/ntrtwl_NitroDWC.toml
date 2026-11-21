@@ -1,0 +1,63 @@
+# Not imported by manifest.toml yet: add "manifest/ntrtwl_NitroDWC.toml" to its import list to use it.
+# Older compiler (DS 1.2: 1.2/b56, base, sp2, sp2p3, sp3, sp4). Change the profile's `compiler`,
+# and in its `cflags`:
+#   - replace "-ipa file" with "-flag c99"        (1.2 has no -ipa: "Unknown option 'ipa'")
+#   - add "-relax_pointers" to ntrtwl_* profiles  (1.2 rejects pointers of another type without a cast)
+# Details: docs/building_libraries.md, "Switching compiler: DS 1.2".
+# Tried on other ROMs: sonic_rush_adventure only, compiler 1.2/sp3 with the 1.2 rules above.
+
+# Downloaded into src/lib/ by tools/bootstrap/configure_libs.py when that folder is missing; an
+# existing folder is never touched. Once downloaded you may delete this table: the library is
+# then used from the folder as it is (edit or track it as you like).
+import = ["manifest/ntrtwl_common.toml"]  # the rule the ntrtwl libraries share, [rule.ntrtwl_common]
+
+[lib_dl.ntrtwl_NitroDWC]
+url = "https://github.com/ntrtwl/NitroDWC"
+
+# NitroDWC: ARM9 code, same flags as NitroSDK plus -D_NITRO.
+[lib.ntrtwl_NitroDWC]
+enable  = true
+include = ["src/lib/NitroDWC/include",
+           "src/lib/NitroDWC/include/gs",
+           "src/lib/NitroDWC/include/base"]
+profile = "ntrtwl_NitroDWC"
+
+
+[profile.ntrtwl_NitroDWC]
+compiler = "2.0/sp1p5"
+cflags   = ["-O4,p",
+            "-enum int",
+            "-lang c99",
+            "-char signed",
+            "-proc arm946e",
+            "-gccext,on",
+            "-fp soft",
+            "-inline on,noauto",
+            "-RTTI off",
+            "-interworking",
+            "-w off",
+            "-sym on",
+            "-nosyspath",
+            "-stdinc",
+            "-gccinc",
+            "-msgstyle gcc",
+            "-enc SJIS",
+            "-ipa file",
+            "-str reuse",
+            "-Cpp_exceptions off",
+            # The ARM9 defines of NitroSDK's meson.build: the headers need them to
+            # pick the ARM9 register map.
+            "-DSDK_CW_FORCE_EXPORT_SUPPORT",
+            "-DSDK_TS",
+            "-DSDK_4M",
+            "-DSDK_ARM9",
+            "-DSDK_CW",
+            "-DSDK_FINALROM",
+            "-DSDK_CODE_ARM",
+            "-DNNS_FINALROM",
+            # NitroDWC's define: picks the NitroSDK branch of gs/nonport.h.
+            "-D_NITRO",
+            # NitroSDK's precompiled header (meson's c_pch), read before every file.
+            # It must come last: before it, mwcc took the -D flags as file names.
+            "-prefix pch/nitro_pch.h"]
+dirs     = ["src/lib/NitroDWC"]

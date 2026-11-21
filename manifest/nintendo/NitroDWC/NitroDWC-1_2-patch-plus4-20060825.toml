@@ -1,0 +1,26 @@
+# Nintendo NitroDWC, NitroDWC-1_2-patch-plus4-20060825, extracted as is to src/lib/nintendo/NitroDWC/NitroDWC-1_2-patch-plus4-20060825/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 16. Prebuilt ARM9 objects used for matching: 215 .o (from ARM9-TS/Rom).
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_NitroDWC_1_2_patch_plus4_20060825]
+# The matcher reads the .a files of these folders where they are; the library is not compiled.
+# Delete `prebuilt` to compile it instead.
+prebuilt = ["src/lib/nintendo/NitroDWC/NitroDWC-1_2-patch-plus4-20060825/NitroDWC/lib/ARM9-TS/Rom",
+            "src/lib/nintendo/NitroDWC/NitroDWC-1_2-patch-plus4-20060825/NitroDWC/lib/gamespy/ARM9-TS/Rom",
+            # "src/lib/nintendo/NitroDWC/NitroDWC-1_2-patch-plus4-20060825/NitroDWC/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroDWC/NitroDWC-1_2-patch-plus4-20060825/NitroDWC/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroDWC/NitroDWC-1_2-patch-plus4-20060825/NitroDWC/lib/gamespy/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroDWC/NitroDWC-1_2-patch-plus4-20060825/NitroDWC/lib/gamespy/ARM9-TS/Release",
+           ]
+include = ["src/lib/nintendo/NitroDWC/NitroDWC-1_2-patch-plus4-20060825/NitroDWC/include"]
+profile = "nintendo_NitroDWC_1_2_patch_plus4_20060825"
+
+
+[profile.nintendo_NitroDWC_1_2_patch_plus4_20060825]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/NitroDWC/NitroDWC-1_2-patch-plus4-20060825/NitroDWC/build/libraries"]

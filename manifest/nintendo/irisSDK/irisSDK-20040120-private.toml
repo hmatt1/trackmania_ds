@@ -1,0 +1,7 @@
+# Nintendo irisSDK, irisSDK-20040120-private, extracted as is to src/lib/nintendo/irisSDK/irisSDK-20040120-private/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 0. Prebuilt ARM9 objects used for matching: 0 .o (from none).
+# No C sources: prebuilt libraries only (or a patch), so no profile and no compiler flags.
+
+[lib.nintendo_irisSDK_20040120_private]
+include = []

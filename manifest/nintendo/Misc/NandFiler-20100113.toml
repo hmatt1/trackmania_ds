@@ -1,0 +1,10 @@
+# Nintendo Misc, NandFiler-20100113, extracted as is to src/lib/nintendo/Misc/NandFiler-20100113/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 0. Prebuilt ARM9 objects used for matching: 0 .o (from none).
+# Only built DS programs (.srl): TwlSDK/bin/ARM9-TS/Rom/NandFiler.srl. No objects to match;
+# extract one with `dsd rom extract` and treat it like a game.
+# No C sources: prebuilt libraries only (or a patch), so no profile and no compiler flags.
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+
+[lib.nintendo_Misc_NandFiler_20100113]
+include = []

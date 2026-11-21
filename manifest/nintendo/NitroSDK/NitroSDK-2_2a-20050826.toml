@@ -1,0 +1,36 @@
+# Nintendo NitroSDK, NitroSDK-2_2a-20050826 (version 2.2.30000), extracted as is to src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 150. Prebuilt ARM9 objects used for matching: 264 .o (from ARM9-TS/Rom).
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_NitroSDK_2_2a_20050826]
+# The matcher reads the .a files of these folders where they are; the library is not compiled.
+# Delete `prebuilt` to compile it instead.
+prebuilt = ["src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/lib/ARM9-TS/Rom",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/demos/gx/UnitTours/DEMOLib/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/demos/gx/UnitTours/DEMOLib/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/demos/wm/wmDEMOlib/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/demos/wm/wmDEMOlib/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/lib/ARM9-TS/Release",
+           ]
+include = ["src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/libraries/card/common/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/libraries/ctrdg/common/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/libraries/fs/common/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/libraries/gx/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/libraries/mb/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/libraries/mi/common/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/libraries/spi/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/libraries/wbt/ARM9/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/libraries/wm/ARM9/inc",
+           "src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/libraries/wm/inc"]
+profile = "nintendo_NitroSDK_2_2a_20050826"
+
+
+[profile.nintendo_NitroSDK_2_2a_20050826]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/NitroSDK/NitroSDK-2_2a-20050826/NitroSDK-2_2a-050826/NitroSDK/build/libraries"]

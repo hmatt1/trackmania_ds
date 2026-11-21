@@ -1,0 +1,11 @@
+# Shared by the ntrtwl manifests (NitroSDK, NitroSystem, NitroWiFi, NitroDWC, libvct): each
+# imports this file, and it is merged once however many do. Not meant to be imported on its own.
+
+# fx_const.h for NitroSDK's headers (nitro/fx/fx_cp.h includes it). Its generator and
+# data are in src/lib/NitroSDK/gen/nitro/fx, as in NitroSDK's meson.build.
+[rule.ntrtwl_common]
+output      = "build/gen/nitro/fx/fx_const.h"
+inputs      = ["src/lib/NitroSDK/gen/nitro/fx/gen_fx_const.py", "src/lib/NitroSDK/gen/nitro/fx/fx_const.csv"]
+description = "GEN fx_const.h"
+command     = "python3 src/lib/NitroSDK/gen/nitro/fx/gen_fx_const.py src/lib/NitroSDK/gen/nitro/fx/fx_const.csv $out"
+lib         = ["ntrtwl_NitroSDK", "ntrtwl_NitroSDK_arm7", "ntrtwl_NitroSystem", "ntrtwl_NitroWiFi", "ntrtwl_NitroDWC", "ntrtwl_libvct"]

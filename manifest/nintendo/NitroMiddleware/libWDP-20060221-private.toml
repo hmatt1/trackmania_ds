@@ -1,0 +1,17 @@
+# Nintendo NitroMiddleware, libWDP-20060221-private, extracted as is to src/lib/nintendo/NitroMiddleware/libWDP-20060221-private/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 3. Prebuilt ARM9 objects used for matching: 0 .o (from none).
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_NitroMiddleware_libWDP_20060221_private]
+include = ["src/lib/nintendo/NitroMiddleware/libWDP-20060221-private/wdp/include"]
+profile = "nintendo_NitroMiddleware_libWDP_20060221_private"
+
+
+[profile.nintendo_NitroMiddleware_libWDP_20060221_private]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/NitroMiddleware/libWDP-20060221-private/wdp/build/libraries"]

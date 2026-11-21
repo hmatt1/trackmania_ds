@@ -1,0 +1,17 @@
+# Nintendo TwlSDK, TwlSDK-5_2-20090825_patch3 (version 5.2.30003), extracted as is to src/lib/nintendo/TwlSDK/TwlSDK-5_2-20090825_patch3/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 4. Prebuilt ARM9 objects used for matching: 0 .o (from none).
+# TWL library: the DSi build also wants -DSDK_TWL and the TWL compiler; flags below are the NitroSDK 4.2 ones.
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_TwlSDK_5_2_20090825_patch3]
+include = ["src/lib/nintendo/TwlSDK/TwlSDK-5_2-20090825_patch3/TwlSDK-5_2_patch3-20090825/TwlSDK/include"]
+profile = "nintendo_TwlSDK_5_2_20090825_patch3"
+
+
+[profile.nintendo_TwlSDK_5_2_20090825_patch3]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/TwlSDK/TwlSDK-5_2-20090825_patch3/TwlSDK-5_2_patch3-20090825/TwlSDK/build/libraries"]

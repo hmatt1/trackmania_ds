@@ -14,8 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FSEND = ROOT.parent
-sys.path.insert(0, str(FSEND / "nds_bootstrapper/tools/fleet"))
-os.chdir(FSEND / "nds_bootstrapper")
+sys.path.insert(0, str(ROOT / "tools/fleet"))
+os.chdir(ROOT)
 import sdk41_src as SRC  # noqa: E402
 
 MW = FSEND / "mwccarm"

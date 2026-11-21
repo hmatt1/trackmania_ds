@@ -1,0 +1,14 @@
+# Nintendo NitroSystem, NNS_Library-forTWL-SDK5_0FCplus5-patch-20080408-jp, extracted as is to src/lib/nintendo/NitroSystem/NNS_Library-forTWL-SDK5_0FCplus5-patch-20080408-jp/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 0. Prebuilt ARM9 objects used for matching: 95 .o (from ARM9-TS/Rom).
+# No C sources: prebuilt libraries only (or a patch), so no profile and no compiler flags.
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+
+[lib.nintendo_NitroSystem_NNS_Library_forTWL_SDK5_0FCplus5_patch_20080408_jp]
+# The matcher reads the .a files of these folders where they are; the library is not compiled.
+# Delete `prebuilt` to compile it instead.
+prebuilt = ["src/lib/nintendo/NitroSystem/NNS_Library-forTWL-SDK5_0FCplus5-patch-20080408-jp/NitroSystem_forTWL-080408-SDK5_0FCplus5-patch-jp/NitroSystem/lib/ARM9-TS/Rom",
+            # "src/lib/nintendo/NitroSystem/NNS_Library-forTWL-SDK5_0FCplus5-patch-20080408-jp/NitroSystem_forTWL-080408-SDK5_0FCplus5-patch-jp/NitroSystem/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroSystem/NNS_Library-forTWL-SDK5_0FCplus5-patch-20080408-jp/NitroSystem_forTWL-080408-SDK5_0FCplus5-patch-jp/NitroSystem/lib/ARM9-TS/Release",
+           ]
+include = []

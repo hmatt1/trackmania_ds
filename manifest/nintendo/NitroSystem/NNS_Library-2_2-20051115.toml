@@ -1,0 +1,27 @@
+# Nintendo NitroSystem, NNS_Library-2_2-20051115, extracted as is to src/lib/nintendo/NitroSystem/NNS_Library-2_2-20051115/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 96. Prebuilt ARM9 objects used for matching: 95 .o (from ARM9-TS/Rom).
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_NitroSystem_NNS_Library_2_2_20051115]
+# The matcher reads the .a files of these folders where they are; the library is not compiled.
+# Delete `prebuilt` to compile it instead.
+prebuilt = ["src/lib/nintendo/NitroSystem/NNS_Library-2_2-20051115/NitroSDK-2_2-051115/lib/ARM9-TS/Rom",
+            # "src/lib/nintendo/NitroSystem/NNS_Library-2_2-20051115/NitroSDK-2_2-051115/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroSystem/NNS_Library-2_2-20051115/NitroSDK-2_2-051115/lib/ARM9-TS/Release",
+           ]
+include = ["src/lib/nintendo/NitroSystem/NNS_Library-2_2-20051115/NitroSDK-2_2-051115/include",
+           "src/lib/nintendo/NitroSystem/NNS_Library-2_2-20051115/NitroSDK-2_2-051115/build/libraries/fnd/include",
+           "src/lib/nintendo/NitroSystem/NNS_Library-2_2-20051115/NitroSDK-2_2-051115/build/libraries/g2d/include",
+           "src/lib/nintendo/NitroSystem/NNS_Library-2_2-20051115/NitroSDK-2_2-051115/build/libraries/gfd/include",
+           "src/lib/nintendo/NitroSystem/NNS_Library-2_2-20051115/NitroSDK-2_2-051115/build/libraries/mcs/include"]
+profile = "nintendo_NitroSystem_NNS_Library_2_2_20051115"
+
+
+[profile.nintendo_NitroSystem_NNS_Library_2_2_20051115]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/NitroSystem/NNS_Library-2_2-20051115/NitroSDK-2_2-051115/build/libraries"]

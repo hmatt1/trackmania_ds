@@ -1,0 +1,12 @@
+# Nintendo DSProtect, DSProtect-1_26-20091215, extracted as is to src/lib/nintendo/DSProtect/DSProtect-1_26-20091215/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 0. Prebuilt ARM9 objects used for matching: 5 .o (from other).
+# No C sources: prebuilt libraries only (or a patch), so no profile and no compiler flags.
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+
+[lib.nintendo_DSProtect_1_26_20091215]
+# The matcher reads the .a files of these folders where they are; the library is not compiled.
+# Delete `prebuilt` to compile it instead.
+prebuilt = ["src/lib/nintendo/DSProtect/DSProtect-1_26-20091215/DSProtect-1_26-20091215/DSProtect/lib/ARM9-TS/rom"
+           ]
+include = ["src/lib/nintendo/DSProtect/DSProtect-1_26-20091215/DSProtect-1_26-20091215/DSProtect/include"]

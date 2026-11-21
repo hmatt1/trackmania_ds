@@ -1,0 +1,82 @@
+# Nintendo NitroSDK, NitroSDK-3_1-plus-spec-20060706-private (version 3.2.30001), extracted as is to src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 168. Prebuilt ARM9 objects used for matching: 301 .o (from ARM9-TS/Rom).
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_NitroSDK_3_1_plus_spec_20060706_private]
+# The matcher reads the .a files of these folders where they are; the library is not compiled.
+# Delete `prebuilt` to compile it instead.
+prebuilt = ["src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/add-ins/UVCartridge/lib/ARM9-TS/Rom",
+            "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/add-ins/wxc/lib/ARM9-TS/Rom",
+            "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/lib/ARM9-TS/Rom",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/add-ins/PictoChat/build/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/add-ins/UVCartridge/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/add-ins/UVCartridge/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/add-ins/hwr/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/add-ins/wxc/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/add-ins/wxc/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/demos/fs/libfsdemo/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/demos/gx/UnitTours/DEMOLib/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/demos/gx/UnitTours/DEMOLib/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/demos/tips/MultiLink/ext/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/demos/tips/MultiLink/main/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/demos/utest/test-1/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/demos/utest/test-2/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/demos/wm/wmDEMOlib/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/demos/wm/wmDEMOlib/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/card/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/cp/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/ctrdg/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/e3s/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/env/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/ext/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/fs/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/fx/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/gx/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/math/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/mb/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/mi/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/os/ARM9/TS-Prototype/0/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/os/ARM9/TS-Prototype/100/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/os/ARM9/TS-Prototype/200/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/os/ARM9/TS-Prototype/undefine/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/os/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/prc/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/pxi/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/rtc/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/snd/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/spi/ARM9/TS-Prototype/0/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/spi/ARM9/TS-Prototype/100/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/spi/ARM9/TS-Prototype/200/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/spi/ARM9/TS-Prototype/undefine/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/std/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/stubs/cw/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/stubs/isd/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/utest/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/wbt/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/wm/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/wvr/ARM9/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/lib/ARM9-TS/Release",
+           ]
+include = ["src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/card/common/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/mi/common/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/wm/inc",
+           "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/wm/ARM9/inc",
+           "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/std/common/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/spi/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/mb/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/wbt/ARM9/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/gx/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/fs/common/include",
+           "src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries/ctrdg/common/include"]
+profile = "nintendo_NitroSDK_3_1_plus_spec_20060706_private"
+
+
+[profile.nintendo_NitroSDK_3_1_plus_spec_20060706_private]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/NitroSDK/NitroSDK-3_1-plus-spec-20060706-private/NitroSDK-3_1-plus-spec-060706_private/build/libraries"]

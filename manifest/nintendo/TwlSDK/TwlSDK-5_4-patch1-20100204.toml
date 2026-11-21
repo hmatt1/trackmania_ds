@@ -1,0 +1,17 @@
+# Nintendo TwlSDK, TwlSDK-5_4-patch1-20100204 (version 5.4.30001), extracted as is to src/lib/nintendo/TwlSDK/TwlSDK-5_4-patch1-20100204/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 0. Prebuilt ARM9 objects used for matching: 0 .o (from other).
+# Only built DS programs (.srl): TwlSDK_5_4_patch1-20100204/TwlSDK/bin/ARM9-TS/Rom/NandFiler.srl, TwlSDK_5_4_patch1-20100204/TwlSDK/bin/ARM9-TS/Rom/TwlNmenu.srl. No objects to match;
+# extract one with `dsd rom extract` and treat it like a game.
+# No C sources: prebuilt libraries only (or a patch), so no profile and no compiler flags.
+# TWL library: the DSi build also wants -DSDK_TWL and the TWL compiler; flags below are the NitroSDK 4.2 ones.
+
+[lib.nintendo_TwlSDK_5_4_patch1_20100204]
+# The matcher reads the .a files of these folders where they are; the library is not compiled.
+# Delete `prebuilt` to compile it instead.
+prebuilt = ["src/lib/nintendo/TwlSDK/TwlSDK-5_4-patch1-20100204/TwlSDK_5_4_patch1-20100204/TwlSDK/dspcomponents/audio",
+            "src/lib/nintendo/TwlSDK/TwlSDK-5_4-patch1-20100204/TwlSDK_5_4_patch1-20100204/TwlSDK/dspcomponents/graphics",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_4-patch1-20100204/TwlSDK_5_4_patch1-20100204/TwlSDK/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_4-patch1-20100204/TwlSDK_5_4_patch1-20100204/TwlSDK/lib/ARM9-TS/Release",
+           ]
+include = ["src/lib/nintendo/TwlSDK/TwlSDK-5_4-patch1-20100204/TwlSDK_5_4_patch1-20100204/TwlSDK/include"]

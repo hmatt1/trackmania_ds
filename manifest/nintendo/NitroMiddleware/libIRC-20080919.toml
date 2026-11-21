@@ -1,0 +1,17 @@
+# Nintendo NitroMiddleware, libIRC-20080919, extracted as is to src/lib/nintendo/NitroMiddleware/libIRC-20080919/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 4. Prebuilt ARM9 objects used for matching: 0 .o (from none).
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_NitroMiddleware_libIRC_20080919]
+include = ["src/lib/nintendo/NitroMiddleware/libIRC-20080919/libIRC/irc_demo/include"]
+profile = "nintendo_NitroMiddleware_libIRC_20080919"
+
+
+[profile.nintendo_NitroMiddleware_libIRC_20080919]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/NitroMiddleware/libIRC-20080919/libIRC/irc_demo/src"]

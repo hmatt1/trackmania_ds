@@ -1,0 +1,8 @@
+# Nintendo NitroMiddleware, NNS_TXLib-1_1_0-20040423, extracted as is to src/lib/nintendo/NitroMiddleware/NNS_TXLib-1_1_0-20040423/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 0. Prebuilt ARM9 objects used for matching: 0 .o (from none).
+# No C sources: prebuilt libraries only (or a patch), so no profile and no compiler flags.
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+
+[lib.nintendo_NitroMiddleware_NNS_TXLib_1_1_0_20040423]
+include = ["src/lib/nintendo/NitroMiddleware/NNS_TXLib-1_1_0-20040423/TXLib/include"]

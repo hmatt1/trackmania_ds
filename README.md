@@ -15,8 +15,12 @@ old project `C:\Users\Matt\Projects\trackmania-nds\trackmania-decomp` was brough
 | zlib 1.2.2, minizip | `src/vendor/zlib` (`libz.a`, `libminizip.a`; `minizip/unzip.c` is the game's changed version) |
 | Compiler profile | `mwccarm` 1.2 SP3 (`manifest.toml`). It gives the ROM's bytes for all 339 Lua, zlib and `unzip.c` functions the game holds (`python windows/compiler_test.py`; 1.2 SP4 differs in 3 functions, every other build in about 290). Those are Thumb code built with `-thumb`; the flags of the game's own code are not checked yet |
 
-`tools` and `manifest` are links to `..\nds_bootstrapper`; everything else is a copy and belongs to this
-folder.
+`tools` and `manifest` are copies of `..\nds_bootstrapper`'s, taken on 2026-11-20 at its commit `4324fda`
+(they were links before). Left out of the copy: Ghidra (650 MB) and every compiler build but the one this
+game uses, `tools/mwccarm/1.2/sp3`. `tools/dsd.exe` is the ds-decomp build with the two fixes. A change made
+in `nds_bootstrapper` no longer arrives here by itself, and the other way round.
+`windows/compiler_test.py` and `windows/build_vendor_libs.py` still take the other compiler builds and the
+licence file from `..\mwccarm`.
 
 ## State
 
@@ -94,8 +98,7 @@ or static functions, which are not linked from their archives yet.
 
 The folder is a git repository, pushed to the private `hmatt1/trackmania_ds` on GitHub. It holds the vendor
 libraries, headers and sources (`src/vendor`). Not in it: the ROM and the BIOS (`rom/`), generated folders
-(`extract/`, `build/`), and `tools` and `manifest`, which are links to `..
-ds_bootstrapper`.
+(`extract/`, `build/`), and Ghidra.
 
 To start again from scratch:
 

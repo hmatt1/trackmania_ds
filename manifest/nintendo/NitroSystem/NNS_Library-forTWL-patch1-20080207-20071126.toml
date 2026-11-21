@@ -1,0 +1,17 @@
+# Nintendo NitroSystem, NNS_Library-forTWL-patch1-20080207-20071126, extracted as is to src/lib/nintendo/NitroSystem/NNS_Library-forTWL-patch1-20080207-20071126/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 1. Prebuilt ARM9 objects used for matching: 0 .o (from none).
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_NitroSystem_NNS_Library_forTWL_patch1_20080207_20071126]
+include = ["src/lib/nintendo/NitroSystem/NNS_Library-forTWL-patch1-20080207-20071126/NITRO-System-Library-071126-patch1_for_TWL-080207/NitroSystem/include"]
+profile = "nintendo_NitroSystem_NNS_Library_forTWL_patch1_20080207_20071126"
+
+
+[profile.nintendo_NitroSystem_NNS_Library_forTWL_patch1_20080207_20071126]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/NitroSystem/NNS_Library-forTWL-patch1-20080207-20071126/NITRO-System-Library-071126-patch1_for_TWL-080207/NitroSystem/build/libraries"]

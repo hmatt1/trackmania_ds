@@ -13,6 +13,6 @@
 /dsd-config.before-*/
 __pycache__/
 
-# Links to ..\nds_bootstrapper (junctions): that folder has its own repository.
-/tools
-/manifest
+# tools and manifest are copies of ..\nds_bootstrapper's, taken on 2026-11-20 at its commit 4324fda.
+# Not copied: Ghidra (650 MB) and the compiler builds other than the one this game uses (mwccarm 1.2 SP3).
+/tools/ghidra/

@@ -1,0 +1,18 @@
+# Nintendo TwlSDK, TwlSDK-5_0_0-Secure7-branch-5_0fcplus3-20080527-2304-private-jp, extracted as is to src/lib/nintendo/TwlSDK/TwlSDK-5_0_0-Secure7-branch-5_0fcplus3-20080527-2304-private-jp/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 6. Prebuilt ARM9 objects used for matching: 0 .o (from none).
+# TWL library: the DSi build also wants -DSDK_TWL and the TWL compiler; flags below are the NitroSDK 4.2 ones.
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_TwlSDK_5_0_0_Secure7_branch_5_0fcplus3_20080527_2304_private_jp]
+include = ["src/lib/nintendo/TwlSDK/TwlSDK-5_0_0-Secure7-branch-5_0fcplus3-20080527-2304-private-jp/TwlSDK-5_00fcplus3-080527-2304-private-Secure7-branch-5_0fcplus3_jp/TwlSDK/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_0_0-Secure7-branch-5_0fcplus3-20080527-2304-private-jp/TwlSDK-5_00fcplus3-080527-2304-private-Secure7-branch-5_0fcplus3_jp/TwlSDK/build/libraries/lcfg/ARM9.TWL/include"]
+profile = "nintendo_TwlSDK_5_0_0_Secure7_branch_5_0fcplus3_20080527_2304_private_jp"
+
+
+[profile.nintendo_TwlSDK_5_0_0_Secure7_branch_5_0fcplus3_20080527_2304_private_jp]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/TwlSDK/TwlSDK-5_0_0-Secure7-branch-5_0fcplus3-20080527-2304-private-jp/TwlSDK-5_00fcplus3-080527-2304-private-Secure7-branch-5_0fcplus3_jp/TwlSDK/build/libraries"]

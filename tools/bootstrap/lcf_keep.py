@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Run `dsd lcf`, then add a FORCE_ACTIVE keep list to the linker script. Called by build.ninja's `lcf` rule.
+
+    python tools/bootstrap/lcf_keep.py <lcf file> <matched_link.toml> -- <dsd> lcf --config-path <config.yaml>
+
+Why: a library object puts every function in a section of its own, and the game's linker removed the functions
+nothing refers to. The project's records (relocs.txt) do not hold every reference the original link saw, so a
+link without -nodead also removes functions the ROM has (OS_DisableProtectionUnit in TrackMania DS). With
+-nodead nothing is removed, and then only an object the game uses all of can be linked from its archive.
+The keep list names what the ROM is known to hold of the objects that are linked from their archives: every
+global function of each unit marked `complete` in build/matched_link.toml (written by apply_matches.py), or,
+for a unit with a `keep` list (an object the game uses part of, apply_matches.py --partial), the names listed.
+The linker's command line form, -force_active, crashes mwldarm 1.2 SP3, so the list goes into the script.
+Without matched_link.toml, or with no complete unit, the script is left as dsd wrote it.
+"""
+import os
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(os.path.abspath(__file__)).parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+sys.dont_write_bytecode = True
+from filetypes import elf  # noqa: E402
+
+
+def keep_names(link_path):
+    if not os.path.isfile(link_path):
+        return []
+    with open(link_path, "rb") as f:
+        objects = tomllib.load(f).get("object", [])
+    names, cache = [], {}
+    for o in objects:
+        if not o.get("complete"):
+            continue
+        if "keep" in o:  # a partly used object: only what the ROM has of it
+            names += [n for n in o["keep"] if n not in names]
+            continue
+        src = o.get("archive") or o.get("object", "").split("(")[0]
+        if src not in cache:
+            cache[src] = list(elf.read_objects(ROOT / src))
+        for ob in cache[src]:
+            if o.get("archive") and ob.member != o["member"]:
+                continue
+            for s in ob.symbols:
+                if s.bind in (1, 2) and s.type == elf.STT_FUNC and 0 < s.shndx < len(ob.sections) \
+                        and ob.sections[s.shndx].flags & elf.SHF_EXECINSTR and s.name and s.name not in names:
+                    names.append(s.name)
+    return names
+
+
+def main():
+    lcf, link_path = sys.argv[1], sys.argv[2]
+    cmd = sys.argv[sys.argv.index("--") + 1:]
+    r = subprocess.run(cmd)
+    if r.returncode:
+        return r.returncode
+    names = keep_names(link_path)
+    if not names:
+        return 0
+    text = open(lcf, encoding="latin-1").read()
+    if "FORCE_ACTIVE" in text:
+        sys.exit(f"{lcf}: has a FORCE_ACTIVE block already")
+    at = text.find("SECTIONS {")
+    if at < 0:
+        sys.exit(f"{lcf}: no SECTIONS block to put the keep list before")
+    block = "FORCE_ACTIVE {\n" + ",\n".join(f"    {n}" for n in names) + "\n}\n\n"
+    with open(lcf, "w", encoding="latin-1", newline="") as f:
+        f.write(text[:at] + block + text[at:])
+    print(f"[INFO ] keep list: {len(names)} functions of the units linked from their archives")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

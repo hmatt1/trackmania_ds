@@ -1,0 +1,21 @@
+# Nintendo Marionea, Marionea-2_77_00, extracted as is to src/lib/nintendo/Marionea/Marionea-2_77_00/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 62. Prebuilt ARM9 objects used for matching: 0 .o (from none).
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_Marionea_2_77_00]
+include = ["src/lib/nintendo/Marionea/Marionea-2_77_00/Marionea-2.77.00/ARM9/inc",
+           "src/lib/nintendo/Marionea/Marionea-2_77_00/Marionea-2.77.00/WL/inc",
+           "src/lib/nintendo/Marionea/Marionea-2_77_00/Marionea-2.77.00/common/inc"]
+profile = "nintendo_Marionea_2_77_00"
+
+
+[profile.nintendo_Marionea_2_77_00]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/Marionea/Marionea-2_77_00/Marionea-2.77.00/ARM9",
+           "src/lib/nintendo/Marionea/Marionea-2_77_00/Marionea-2.77.00/WL",
+           "src/lib/nintendo/Marionea/Marionea-2_77_00/Marionea-2.77.00/common"]

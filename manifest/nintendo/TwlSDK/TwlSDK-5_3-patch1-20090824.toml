@@ -1,0 +1,34 @@
+# Nintendo TwlSDK, TwlSDK-5_3-patch1-20090824 (version 5.3.30001), extracted as is to src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 81. Prebuilt ARM9 objects used for matching: 212 .o (from ARM9-TS/Rom).
+# TWL library: the DSi build also wants -DSDK_TWL and the TWL compiler; flags below are the NitroSDK 4.2 ones.
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_TwlSDK_5_3_patch1_20090824]
+# The matcher reads the .a files of these folders where they are; the library is not compiled.
+# Delete `prebuilt` to compile it instead.
+prebuilt = ["src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/lib/ARM9-TS/Rom",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/add-ins/irc/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/build/demos/gx/UnitTours/DEMOLib/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/build/demos/gx/UnitTours/DEMOLib/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/build/demos/wm/wmDEMOlib/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/build/demos/wm/wmDEMOlib/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/lib/ARM9-TS/Release",
+           ]
+include = ["src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/build/libraries/init/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/build/libraries/card/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/build/libraries/mi/common.TWL/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/build/libraries/mi/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/build/libraries/os/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/build/libraries/fs/common/include"]
+profile = "nintendo_TwlSDK_5_3_patch1_20090824"
+
+
+[profile.nintendo_TwlSDK_5_3_patch1_20090824]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/TwlSDK/TwlSDK-5_3-patch1-20090824/TwlSDK/build/libraries"]

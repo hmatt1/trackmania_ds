@@ -1,0 +1,243 @@
+# Not imported by manifest.toml yet: add "manifest/mw-libraries.toml" to its import list to use it.
+# Older compiler (DS 1.2: 1.2/b56, base, sp2, sp2p3, sp3, sp4). Change the profile's `compiler`,
+# and in its `cflags`:
+#   - replace "-ipa file" with "-flag c99"        (1.2 has no -ipa: "Unknown option 'ipa'")
+#   - add "-relax_pointers" to ntrtwl_* profiles only (not needed here)
+# Details: docs/building_libraries.md, "Switching compiler: DS 1.2".
+#   - mw-libraries also swaps ARM_EABI_Support_DS2.0 for ARM_EABI_Support_DS1.2 in every
+#     include and dirs path (the Runtime folder names differ there) and sets libver to ds/1.2/<x>.
+# Tried on other ROMs (compiler only): MSL_C castlevania_ooe 2.0/base, ouendan_2 and
+# sonic_rush_adventure 2.0/sp1; Runtime ouendan_2 2.0/sp1.
+
+# Downloaded into src/lib/ by tools/bootstrap/configure_libs.py when that folder is missing; an
+# existing folder is never touched. Once downloaded you may delete this table: the library is
+# then used from the folder as it is (edit or track it as you like).
+[lib_dl.mw_libraries]
+url = "https://github.com/mid-kid/mw-libraries"
+
+# mw-libraries: the Metrowerks runtime and libraries, DS 2.0 tree. Its meson refuses
+# sp1p5, so the gen_libver rule below makes the headers its meson would. Each library is
+# built several times (A_LE, Ai_LE, T_LE, each with and without -pic -pid); those variant
+# flags are not in the profiles.
+
+# libver.h, and the headers of the DS 2.0 tree that m4 makes from a .in template, for the
+# version in libver (a key of libvers or libvers_compat in mw-libraries' meson.build).
+# Change libver with the compiler of the mw_* profiles. Checked against GNU m4: the same
+# bytes for every template and every libver. See docs/building_libraries.md.
+[rule.gen_libver]
+lib         = ["mw_MSL_C", "mw_MSL_CPP", "mw_MSL_Extras", "mw_Runtime", "mw_Profiler"]
+output      = ["build/gen/libver.h",
+               "build/gen/PREFIX_NITRO.h",
+               "build/gen/ansi_prefix.ARM.h",
+               "build/gen/ctime",
+               "build/gen/mslconfig"]
+inputs      = ["src/lib/mw-libraries/tools/libver.h.in",
+               "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_C/MSL_ARM/Include/PREFIX_NITRO.h.in",
+               "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_C/MSL_ARM/Include/ansi_prefix.ARM.h.in",
+               "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_C/MSL_Common/Include/ctime.in",
+               "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_C++/MSL_Common/Include/mslconfig.in"]
+description = "GEN libver.h, m4 headers ($libver)"
+command     = "$python $script $libver src/lib/mw-libraries/meson.build $in $out"
+script      = '''
+# usage: LIBVER MESON_BUILD TEMPLATE... OUTPUT...   (one output per template)
+# Fills @NAME@ from the libvers table in meson.build (read as text), then runs the
+# m4 the templates use: define, ifelse, eval (>=), dnl and `quotes'.
+import re, sys
+
+libver, meson_build, *paths = sys.argv[1:]
+meson_text = open(meson_build).read()
+
+def meson_table(name):  # a {'key': value, ...} table, found by its name
+    body = meson_text.split(name + " = {")[1].split("}")[0]
+    return dict(re.findall(r"'([^']+)':\s*'?([^',\s]+)", body))
+
+versions = meson_table("libvers")
+libver = meson_table("libvers_compat").get(libver, libver)  # ds/2.0/sp1p7 -> ds/2.0/sp1p5
+if libver not in versions:
+    sys.exit(f"unknown libver {libver!r}")
+values = {"LIBVER": versions[libver]}
+values |= {"LIBVER_" + re.sub(r"[/.]", "_", name): number for name, number in versions.items()}
+
+def end_of_quote(text, pos):  # text[pos] is `: the index after its matching '
+    depth = 0
+    while True:
+        depth += {"`": 1, "'": -1}.get(text[pos], 0)
+        pos += 1
+        if depth == 0:
+            return pos
+
+def m4(text, macros):
+    out, pos = [], 0
+    while pos < len(text):
+        match = re.match(r"[A-Za-z_]\w*", text[pos:pos + 64])
+        word = match[0] if match else ""
+        if text[pos] == "`":
+            end = end_of_quote(text, pos)
+            out.append(text[pos + 1:end - 1])
+            pos = end
+        elif not word:
+            out.append(text[pos])
+            pos += 1
+        elif word == "dnl":  # drop the rest of the line
+            pos = text.find("\n", pos) + 1 or len(text)
+        elif word in ("define", "ifelse", "eval") and text.startswith("(", pos + len(word)):
+            args, pos = [], pos + len(word)
+            while text[pos] != ")":  # pos is at ( or ,
+                pos += 1
+                while text[pos].isspace():
+                    pos += 1
+                end, parens = pos, 0
+                while parens or text[end] not in ",)":
+                    if text[end] == "`":
+                        end = end_of_quote(text, end)
+                        continue
+                    parens += (text[end] == "(") - (text[end] == ")")
+                    end += 1
+                args.append(m4(text[pos:end], macros))
+                pos = end
+            pos += 1
+            if word == "define":
+                macros[args[0]] = args[1]
+            elif word == "eval":
+                left, right = args[0].split(">=")
+                out.append(str(int(int(left) >= int(right))))
+            else:  # ifelse(a, b, if_equal, else); the result is rescanned
+                result = args[2] if args[0] == args[1] else (args[3] if len(args) > 3 else "")
+                text, pos = result + text[pos:], 0
+        elif word in macros:  # rescanned together with the text after it, as m4 does
+            text, pos = macros[word] + text[pos + len(word):], 0
+        else:
+            out.append(word)
+            pos += len(word)
+    return "".join(out)
+
+half = len(paths) // 2
+for template, output in zip(paths[:half], paths[half:]):
+    # latin-1 and newline="" keep the bytes and CRLFs as they are
+    text = open(template, encoding="latin-1", newline="").read()
+    text = re.sub(r"@(\w+)@", lambda m: values[m[1]], text)
+    if not template.endswith("libver.h.in"):
+        text = m4(text, dict(values))
+    open(output, "w", encoding="latin-1", newline="").write(text)
+'''
+
+[rule.gen_libver.vars]
+libver = "ds/2.0/sp1p5"
+
+[lib.mw_MSL_C]
+enable  = true
+include = ["src/lib/mw-libraries/NitroSDK/include",
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_C/MSL_Common/Src",  # math.c includes math_double.c
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_C/MSL_Common_Embedded/Math/Include",
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_Extras/MSL_Common/Include",
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_C/MSL_Common/Include",
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_C/MSL_ARM/Include"]
+profile = "mw_MSL_C"
+
+
+[lib.mw_MSL_CPP]
+enable  = true
+include = ["src/lib/mw-libraries/NitroSDK/include",
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_C++/MSL_Common/Include",
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_C++/MSL_ARM/Include"]
+profile = "mw_MSL_CPP"
+
+
+[lib.mw_MSL_Extras]
+enable  = true
+include = ["src/lib/mw-libraries/NitroSDK/include",
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_Extras/MSL_Common/Include",
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_Extras/MSL_ARM/Include"]
+profile = "mw_MSL_Extras"
+
+
+[lib.mw_Runtime]
+enable  = true
+include = ["src/lib/mw-libraries/NitroSDK/include",
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/Runtime/(Runtime_Common)",
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/Runtime/(Runtime_Common)/MWRuntime",
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/Runtime/(Runtime_Common)/cxxabi",
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/Runtime/(RISC_Common)",
+           "src/lib/mw-libraries/ARM_EABI_Support_DS2.0/Runtime/Runtime_ARM/(Common_Source)"]
+profile = "mw_Runtime"
+
+
+[lib.mw_Profiler]
+enable  = true
+include = ["src/lib/mw-libraries/NitroSDK/include",
+           "src/lib/mw-libraries/ARM_EABI_Support/Profiler/Source",
+           "src/lib/mw-libraries/ARM_EABI_Support/Profiler/include"]
+profile = "mw_Profiler"
+
+
+# The DS 2.0 MSL and Runtime profiles share the base flags. -wrap:ver is left out
+# because its value depends on the version, which sp1p5 does not have.
+[profile.mw_MSL_C]
+compiler = "2.0/sp1p5"
+cflags   = ["-sym off",
+            "-opt level=4,speed",
+            "-iso_templates on",
+            "-ipa file",
+            "-I-",
+            "-include libver.h",
+            "-char signed",
+            "-Cpp_exceptions on",
+            "-include PREFIX_NITRO.h"]
+dirs     = ["src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_C"]
+
+
+[profile.mw_MSL_CPP]
+compiler = "2.0/sp1p5"
+cflags   = ["-sym off",
+            "-opt level=4,speed",
+            "-iso_templates on",
+            "-ipa file",
+            "-I-",
+            "-include libver.h",
+            "-Cpp_exceptions on"]
+dirs     = ["src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_C++"]
+
+
+[profile.mw_MSL_Extras]
+compiler = "2.0/sp1p5"
+cflags   = ["-sym off",
+            "-opt level=4,speed",
+            "-iso_templates on",
+            "-ipa file",
+            "-I-",
+            "-include libver.h",
+            "-Cpp_exceptions off",
+            "-include PREFIX_NITRO.h"]
+dirs     = ["src/lib/mw-libraries/ARM_EABI_Support_DS2.0/msl/MSL_Extras"]
+
+
+[profile.mw_Runtime]
+compiler = "2.0/sp1p5"
+cflags   = ["-sym off",
+            "-opt level=4,speed",
+            "-iso_templates on",
+            "-ipa file",
+            "-I-",
+            "-include libver.h",
+            "-Cpp_exceptions on"]
+dirs     = ["src/lib/mw-libraries/ARM_EABI_Support_DS2.0/Runtime"]
+
+
+# Profiler is ARM7 code (meson: -proc arm7tdmi, -lang c++, -opt level=0,speed).
+[profile.mw_Profiler]
+compiler = "2.0/sp1p5"
+cflags   = ["-proc arm7tdmi",
+            "-lang c++",
+            "-sym off",
+            "-opt level=0,speed",
+            "-Cpp_exceptions off",
+            "-warnings off",
+            "-char signed",
+            "-DLITTLE_ENDIAN",
+            "-I-",
+            "-include libver.h"]
+dirs     = ["src/lib/mw-libraries/ARM_EABI_Support/Profiler"]
+
+# Folders that were excluded from compiling ([source] exclude in manifest.toml):
+#   src/lib/mw-libraries/tools (host programs), ARM_EABI_Support_DS1.2 (DS 1.2 tree),
+#   ARM_EABI_Support/msl and ARM_EABI_Support/Runtime (DSi tree)

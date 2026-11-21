@@ -1,0 +1,18 @@
+# Nintendo TwlSystem, TwlSystem_IDE_BuildSample-20090209-jp, extracted as is to src/lib/nintendo/TwlSystem/TwlSystem_IDE_BuildSample-20090209-jp/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 3. Prebuilt ARM9 objects used for matching: 0 .o (from none).
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+# TWL library: the DSi build also wants -DSDK_TWL and the TWL compiler; flags below are the NitroSDK 4.2 ones.
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_TwlSystem_IDE_BuildSample_20090209_jp]
+include = ["src/lib/nintendo/TwlSystem/TwlSystem_IDE_BuildSample-20090209-jp/TwlSystem_IDE_BuildSample-20090209-jp/build/demos/IDE/IDE_Archive/include"]
+profile = "nintendo_TwlSystem_IDE_BuildSample_20090209_jp"
+
+
+[profile.nintendo_TwlSystem_IDE_BuildSample_20090209_jp]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/TwlSystem/TwlSystem_IDE_BuildSample-20090209-jp/TwlSystem_IDE_BuildSample-20090209-jp/build/demos/IDE/IDE_Archive/src"]

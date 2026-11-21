@@ -1,0 +1,60 @@
+# Nintendo's own NitroSDK 4.2 (source release NitroSDK-4_2-20071210, version 4.2.30000), extracted as is into
+# src/lib/NitroSDK-4_2-20071210/. Git-ignored with the rest of src/lib/.
+#
+# ATC's SDK is 4.2.30001 (SDK_VERSION 0x4027531): NitroSDK-4_2-patch-plus-20080118 on top of this
+# tree. That patch ships no library sources: it replaces version.h, the crt0.o files, binaries and a
+# man page, and changes 2 .c and 1 .h in build/libraries/spi and wm. Not applied here.
+#
+# Older compiler (DS 1.2: 1.2/b56, base, sp2, sp2p3, sp3, sp4). Change the profile's `compiler`,
+# and in its `cflags`:
+#   - replace "-ipa file" with "-flag c99"        (1.2 has no -ipa: "Unknown option 'ipa'")
+#   - add "-relax_pointers"                       (1.2 rejects pointers of another type without a cast)
+# Details: docs/building_libraries.md, "Switching compiler: DS 1.2".
+# Flags below are copied from manifest/ntrtwl_NitroSDK.toml; Nintendo's makefiles (common.mk in
+# build/buildtools) are the original source of them and have not been compared yet.
+
+[lib.nintendo_NitroSDK_4_2_20071210]
+context = ["nitro/types.h"]  # the decomp.me context starts from this header
+include = ["src/lib/NitroSDK-4_2-20071210/NitroSDK/include",
+           "src/lib/NitroSDK-4_2-20071210/NitroSDK/build/libraries/mb/include",
+           "src/lib/NitroSDK-4_2-20071210/NitroSDK/build/libraries/gx/include",
+           "src/lib/NitroSDK-4_2-20071210/NitroSDK/build/libraries/spi/include",
+           "src/lib/NitroSDK-4_2-20071210/NitroSDK/build/libraries/fs/common/include",
+           "src/lib/NitroSDK-4_2-20071210/NitroSDK/build/libraries/std/common/include",
+           "src/lib/NitroSDK-4_2-20071210/NitroSDK/build/libraries/ctrdg/common/include",
+           "src/lib/NitroSDK-4_2-20071210/NitroSDK/build/libraries/card/common/include",
+           "src/lib/NitroSDK-4_2-20071210/NitroSDK/build/libraries/wm/ARM9/inc",
+           "src/lib/NitroSDK-4_2-20071210/NitroSDK/build/libraries/wm/inc"]
+profile = "nintendo_NitroSDK_4_2_20071210"
+
+
+[profile.nintendo_NitroSDK_4_2_20071210]
+compiler = "2.0/sp1p5"
+cflags   = ["-O4,p",
+            "-enum int",
+            "-lang c99",
+            "-char signed",
+            "-proc arm946e",
+            "-gccext,on",
+            "-fp soft",
+            "-inline on,noauto",
+            "-RTTI off",
+            "-interworking",
+            "-w off",
+            "-sym on",
+            "-nosyspath",
+            "-stdinc",
+            "-gccinc",
+            "-msgstyle gcc",
+            "-enc SJIS",
+            "-ipa file",
+            "-str reuse",
+            "-Cpp_exceptions off",
+            "-DSDK_CW_FORCE_EXPORT_SUPPORT",
+            "-DSDK_TS",
+            "-DSDK_4M",
+            "-DSDK_ARM9",
+            "-DSDK_CW",
+            "-DSDK_FINALROM",
+            "-DSDK_CODE_ARM"]
+dirs     = ["src/lib/NitroSDK-4_2-20071210/NitroSDK/build/libraries"]

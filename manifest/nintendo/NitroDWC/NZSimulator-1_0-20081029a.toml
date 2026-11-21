@@ -1,0 +1,10 @@
+# Nintendo NitroDWC, NZSimulator-1_0-20081029a, extracted as is to src/lib/nintendo/NitroDWC/NZSimulator-1_0-20081029a/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 0. Prebuilt ARM9 objects used for matching: 0 .o (from none).
+# Only built DS programs (.srl): NZSimulator/NZSimulator.srl. No objects to match;
+# extract one with `dsd rom extract` and treat it like a game.
+# No C sources: prebuilt libraries only (or a patch), so no profile and no compiler flags.
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+
+[lib.nintendo_NitroDWC_NZSimulator_1_0_20081029a]
+include = []

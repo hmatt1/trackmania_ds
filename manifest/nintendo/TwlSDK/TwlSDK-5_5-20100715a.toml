@@ -1,0 +1,52 @@
+# Nintendo TwlSDK, TwlSDK-5_5-20100715a (version 5.5.30000), extracted as is to src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 234. Prebuilt ARM9 objects used for matching: 212 .o (from ARM9-TS/Rom).
+# TWL library: the DSi build also wants -DSDK_TWL and the TWL compiler; flags below are the NitroSDK 4.2 ones.
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_TwlSDK_5_5_20100715a]
+# The matcher reads the .a files of these folders where they are; the library is not compiled.
+# Delete `prebuilt` to compile it instead.
+prebuilt = ["src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/lib/ARM9-TS/Rom",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/demos/gx/UnitTours/DEMOLib/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/demos/gx/UnitTours/DEMOLib/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/demos/wm/wmDEMOlib/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/demos/wm/wmDEMOlib/lib/ARM9-TS/Release",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/lib/ARM9-TS/Release",
+           ]
+include = ["src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/camera/ARM9.TWL/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/card/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/ctrdg/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/dsp/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/el/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/fs/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/gx/ARM9/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/init/ARM9.TWL/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/init/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/math/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/mb/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/mi/ARM9.TWL/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/mi/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/mi/common.TWL/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/os/ARM9.TWL/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/os/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/rtc/ARM9.TWL/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/spi/ARM9/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/spi/ARM9.TWL/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/std/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/wbt/common/include",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/wm/ARM9/inc",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/wm/ARM9.TWL/common/inc",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/wm/ARM9.TWL/nwm/inc",
+           "src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries/wm/inc"]
+profile = "nintendo_TwlSDK_5_5_20100715a"
+
+
+[profile.nintendo_TwlSDK_5_5_20100715a]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/TwlSDK/TwlSDK-5_5-20100715a/TwlSDK-5_5-20100715a/TwlSDK/build/libraries"]

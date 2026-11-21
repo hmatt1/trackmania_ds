@@ -1,0 +1,23 @@
+# Nintendo NitroWXC, NitroWXC-20051011, extracted as is to src/lib/nintendo/NitroWXC/NitroWXC-20051011/
+# (git-ignored with the rest of src/lib/). Import this file in manifest.toml to use it; nothing else to switch on.
+# C sources: 5. Prebuilt ARM9 objects used for matching: 5 .o (from ARM9-TS/Rom).
+# Needs the SDK headers too: add the include path of the NitroSDK/TwlSDK version it was built against.
+#
+# Compiler flags are not set (`cflags = []`) and `compiler` is only a placeholder. Fill both in
+# to compile this library; the matcher uses the prebuilt objects and does not need them.
+
+[lib.nintendo_NitroWXC_20051011]
+# The matcher reads the .a files of these folders where they are; the library is not compiled.
+# Delete `prebuilt` to compile it instead.
+prebuilt = ["src/lib/nintendo/NitroWXC/NitroWXC-20051011/NitroSDK/add-ins/wxc/lib/ARM9-TS/Rom",
+            # "src/lib/nintendo/NitroWXC/NitroWXC-20051011/NitroSDK/add-ins/wxc/lib/ARM9-TS/Debug",
+            # "src/lib/nintendo/NitroWXC/NitroWXC-20051011/NitroSDK/add-ins/wxc/lib/ARM9-TS/Release",
+           ]
+include = ["src/lib/nintendo/NitroWXC/NitroWXC-20051011/NitroSDK/add-ins/wxc/include"]
+profile = "nintendo_NitroWXC_20051011"
+
+
+[profile.nintendo_NitroWXC_20051011]
+compiler = "2.0/sp1p5"
+cflags   = []
+dirs     = ["src/lib/nintendo/NitroWXC/NitroWXC-20051011/NitroSDK/add-ins/wxc/build/libraries"]
