@@ -22,11 +22,83 @@ in `nds_bootstrapper` no longer arrives here by itself, and the other way round.
 `windows/compiler_test.py` and `windows/build_vendor_libs.py` still take the other compiler builds and the
 licence file from `..\mwccarm`.
 
+## Commands
+
+All run in this folder, in PowerShell or Git Bash.
+
+**Once per machine**
+
+```
+python --version                    Python 3.11 or newer
+choco install ninja                 or any other way to get ninja on the PATH
+pip install textual                 only for the full-screen interactive matcher
+```
+
+**Once per clone.** The repository does not hold the ROM, the BIOS or the `build/` folder, so a clone cannot
+build until these are done:
+
+```
+mkdir rom                                            then put in it:
+                                                     rom\TrackMania DS (U).nds   SHA-1 cb3d7bc711edd63b3a079375bbab719d8f6f1ade
+                                                     rom\bios7.bin               the ARM7 BIOS, 16 KiB
+tools\dsd.exe rom extract -r "rom/TrackMania DS (U).nds" -o extract
+tools\dsd.exe init -r extract/config.yaml -o dsd-config -b build
+python tools/bootstrap/auto_matcher.py
+python tools/bootstrap/apply_matches.py --write --partial
+python windows/old_names.py --write
+python tools/configure.py
+ninja
+ninja check                                          must print build/trackmania_ds.nds: OK
+```
+
+This is the from-scratch sequence. It writes `dsd-config/` again; `git status` should then show no change
+there. It is needed after a clone because the apply step also puts the library objects into `build/`.
+
+**Every day**
+
+```
+ninja                               build build/trackmania_ds.nds (runs configure by itself when needed)
+ninja check                         compare its SHA-1 with the original
+ninja -t clean                      remove what ninja built, for a full rebuild
+```
+
+**Matching**
+
+```
+python tools/bootstrap/interactive_matcher.py           decide the open addresses, full-screen
+python tools/bootstrap/interactive_matcher.py --cli     the same with plain prompts
+python tools/bootstrap/apply_matches.py                 dry run: what apply would change (add --force on an applied config)
+python tools/bootstrap/apply_matches.py --revert        put back the files of the last --write
+```
+
+See "Next" for how to apply picks.
+
+**When something is off**
+
+```
+python windows/romdiff.py                     where the built ROM differs from the original
+python windows/mapdiff.py                     the first object whose size is off in the link
+python windows/name_evidence.py 0x02077200    what library code calls an address, and by which name
+python windows/old_names.py                   the 14 names kept by hand: what --write would do
+python windows/old_names.py --compare         compare names with the old project (needs it on this machine)
+```
+
+**Rarely**
+
+```
+python windows/build_vendor_libs.py --check   rebuild liblua.a, libz.a, libminizip.a and compare with those in place
+python windows/build_vendor_libs.py           write them
+python windows/compiler_test.py               which compiler build gives the ROM's bytes (about 5 minutes)
+```
+
+The last three need the compilers and licence file in `..\mwccarm`, which are not in the repository.
+
 ## State
 
 - **The ROM rebuilds byte for byte:** `ninja`, then `ninja check` prints `build/trackmania_ds.nds: OK`.
-- `dsd-config/`: from `dsd init`, with the auto matcher's result applied (`apply_matches.py --write`):
-  1,720 names, 223 library objects as units in `delinks.txt`. 7,393 functions: main 5,740, ITCM 85,
+- `dsd-config/`: from `dsd init`, with the auto matcher's result applied (`apply_matches.py --write --partial`):
+  1,720 names from the matcher, 29 second names, 14 names from the old project, and 223 library objects as
+  units in `delinks.txt`. 7,393 functions: main 5,740, ITCM 85,
   overlay 2 742, overlay 3 826.
 - `build/automatcher_log.toml`: 1,668 functions named: NitroSDK 794, NitroSystem 313, Lua 310,
   CodeWarrior 222, zlib and minizip 29. 70 data symbols. 24 addresses have suggestions and no sure answer.
@@ -36,22 +108,22 @@ licence file from `..\mwccarm`.
   refer to a name the build lacks (an entry point inside another function, or a variable without a
   name).
 - **The link runs without `-nodead`.** The linker removes unused functions of library objects, as the
-  game's linker did; a keep list in the linker script (`FORCE_ACTIVE`, written by the bootstrapper's
-  `lcf_keep.py` from `build/matched_link.toml`) names the functions the ROM has.
+  game's linker did; a keep list in the linker script (`FORCE_ACTIVE`, written by
+  `tools/bootstrap/lcf_keep.py` from `build/matched_link.toml`) names the functions the ROM has.
 - No game code is decompiled.
 
 ## What this build needs
 
 `tools/dsd.exe` must be the build of `C:\Users\Matt\Projects\ds-decomp` with the two fixes of 2026-11-20
-(not committed there; patch files `fsend\dsd-delink-thumb-pointer-fix.patch` and
-`fsend\dsd-init-thumb-branch-fix.patch`). Commit `92fa0f9` alone gets two things wrong for this game:
+(its commits `f6d8627` and `77f7993`; also as patch files `fsend\dsd-init-thumb-branch-fix.patch` and
+`fsend\dsd-delink-thumb-pointer-fix.patch`). The `tools/dsd.exe` in this repository is that build. Commit `92fa0f9` alone gets two things wrong for this game:
 
 - **`delink` adds 1 to every pointer to a Thumb function in another unit**, and the linker adds the Thumb
   bit again: the ROM has those pointers one too high (1,680 bytes with the matcher's units applied).
 - **`init` records a Thumb `b` that leaves its function as `arm_branch`.** Lua's `luaV_execute` is cut into
   four functions, and `relocs.txt` got `from:0x0203bc9c` and `from:0x0203bfc8`, both `kind:arm_branch
-  to:0x0203b822`; the linker then writes a 4-byte ARM branch over the 2-byte Thumb one. A `dsd init` with the fixed build no longer writes them
-  (checked: `dsd-config/` was made again from scratch with it).
+  to:0x0203b822`; the linker then writes a 4-byte ARM branch over the 2-byte Thumb one. A `dsd init`
+  with the fixed build no longer writes them (checked: `dsd-config/` was made again from scratch with it).
 
 `windows/tools.toml` only sets this machine's paths.
 
@@ -65,7 +137,7 @@ licence file from `..\mwccarm`.
   refers to an address:
   - **Real library names, confirmed by the code that calls them (9):** `_ZdlPv` (14 references), `_Znwm` (6),
     `_Znam` (6), `_ZdaPv` (3), `OSi_ThreadInfo` (14), `_dsub` (42), `_ll_udiv` (12), `_ddiv` (6), `_fsub` (1).
-  - **Names we made up for game functions (5):** `game_malloc`, `game_free`, `realloc` (stubs at
+  - **Names we made up for game functions (5):** `game_malloc`, `game_free`, `game_realloc` (stubs at
     `0x02077210`, `0x02077200`, `0x02077208` into the game's allocator), `game_str2number`, `unz_last_read`.
     The role is confirmed, the name is not the developers'.
 - **Two names for one address.** The floating point library defines two global names at the same place
@@ -86,24 +158,58 @@ licence file from `..\mwccarm`.
 
 ## Next
 
+**1. Decide the 24 open addresses** (yours to do; it is a full-screen tool):
+
 ```
-python tools/bootstrap/interactive_matcher.py          # decide the 24 open addresses
-python tools/bootstrap/apply_matches.py --write --partial   # apply the picks
-ninja
-ninja check
+python tools/bootstrap/interactive_matcher.py          # full-screen (needs `pip install textual`, installed here)
+python tools/bootstrap/interactive_matcher.py --cli    # plain prompts
 ```
 
-Open: the flags of the game's own code (ARM or Thumb per file, C or C++); library objects with data sections
-or static functions, which are not linked from their archives yet.
+It has no `--help`: any other argument starts it too. It writes only `build/interactive_matcher.toml`, and
+running it again continues where you stopped.
+
+**2. Apply the picks.** Two ways:
+
+- **From scratch (the reliable way):** run the sequence under "To start again from scratch" below. The apply
+  step reads `build/interactive_matcher.toml` by itself, and a pick can then also make its object linkable
+  from the archive. The sequence is checked without picks; with picks it has not been run yet.
+- **On the config as it is:** `python tools/bootstrap/apply_matches.py --write --partial --force`, then
+  `ninja` and `ninja check`. `--force` is needed because `symbols.txt` no longer is what the matcher read
+  (without it the step stops with "changed since the auto matcher ran"). Checked without picks: it changes
+  nothing in `dsd-config/` and the ROM still matches. A pick renames its address this way, but units that
+  are in `delinks.txt` already are not looked at again.
+
+**3. Before decompiling game code:**
+
+- **objdiff is not set up** (`configure.py` reports `objdiff` and `objdiff_cli` as not found). It is what
+  compares a compiled function with the ROM's.
+- **The flags of the game's own code are not known.** The compiler build is (1.2 SP3); whether a file is ARM
+  or Thumb, C or C++, is not. The `cflags` in `manifest.toml` are the old project's, and no game file has
+  been compiled with them.
+- A first place to start: the 57 game functions at `0x020052c8` to `0x02006dfc`, which lie among the
+  libraries (`docs/2026-11-12_findings_old_project.md`).
+
+**Open, not blocking:**
+
+- Library objects with data sections or static functions are not linked from their archives yet, and 18 more
+  refer to a name the build lacks. One of those is avoidable: `os_mutex.o` needs `OSi_ThreadInfo`, which
+  `old_names.py` adds only after the apply step has decided.
+- NitroSystem g3d: 26 of 149 functions matched, from the 2005-09-01 release while the other NitroSystem
+  libraries are 2007-03-14a. Possibly the wrong version.
+- dsd cuts Lua's `luaV_execute` into four functions.
+- 4 of the 14 old names (`_dsub`, `_fsub`, `_ddiv`, `_ll_udiv`) are real library names the matcher cannot
+  give, because the library has no size for those entry points.
 
 The folder is a git repository, pushed to the private `hmatt1/trackmania_ds` on GitHub. It holds the vendor
 libraries, headers and sources (`src/vendor`). Not in it: the ROM and the BIOS (`rom/`), generated folders
 (`extract/`, `build/`), and Ghidra.
 
-To start again from scratch:
+To start again from scratch (run in this folder; checked end to end on 2026-11-20, the result is the
+`dsd-config/` in the repository):
 
 ```
-tools/dsd init -r extract/config.yaml -o dsd-config -b build
+tools\dsd.exe rom extract -r "rom/TrackMania DS (U).nds" -o extract    (only when extract/ is missing, as after a clone)
+tools\dsd.exe init -r extract/config.yaml -o dsd-config -b build        (overwrites dsd-config/)
 python tools/bootstrap/auto_matcher.py
 python tools/bootstrap/apply_matches.py --write --partial
 python windows/old_names.py --write
@@ -111,3 +217,9 @@ python tools/configure.py
 ninja
 ninja check
 ```
+
+`ninja check` must print `build/trackmania_ds.nds: OK`. If it does not, `python windows/romdiff.py` shows the
+differing bytes and `python windows/mapdiff.py` the first object whose size is off.
+
+`old_names.py` carries its 14 names itself; the old project is not needed (only `--compare` reads it). The
+Lua and zlib archives are in the repository; `python windows/build_vendor_libs.py` builds them again.

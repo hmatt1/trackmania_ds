@@ -1,51 +1,108 @@
-"""python windows/old_names.py [--write]: names the old project (trackmania-nds\trackmania-decomp) had and this one lacks.
-Compares the symbols.txt files by address. Writes build/old_names.tsv. --write renames, in this project's
-symbols.txt, the default names at the addresses listed in HAND (names the old project made by hand)."""
-import re, sys, glob, os
+"""python windows/old_names.py [--write] [--compare]: the 14 names the matcher does not give.
+
+They come from the old project (trackmania-nds\\trackmania-decomp) and were checked on 2026-11-20 with
+windows/name_evidence.py (see README.md, "Brought over from the old project"). The list is in this file, so the
+old project is not needed.
+
+  (no option)  shows what --write would do
+  --write      renames, in dsd-config/arm9/symbols.txt, dsd's default name at each address of NAMES
+  --compare    compares the old project's symbols.txt with this one by address and writes build/old_names.tsv
+               (needs the old project at OLD)
+"""
+import glob
+import os
+import re
+import sys
+
 OLD = r"C:\Users\Matt\Projects\trackmania-nds\trackmania-decomp\dsd-config\arm9"
-NEW = r"dsd-config\arm9"
-# A name the old project had that is written otherwise here. The stub at 0x02077208 jumps into the game's own
-# allocator like game_malloc and game_free beside it; it is not MSL's realloc (windows/name_evidence.py).
-RENAME = {"realloc": "game_realloc"}
+NEW = os.path.join("dsd-config", "arm9")
 DEFAULT = re.compile(r"^(func|data|bss)_(ov\d+_|autoload_\d+_|itcm_|dtcm_)?[0-9a-f]{8}(_unk)?$|^\.L_|^_dsd")
+
+# address (main module) -> name
+NAMES = {
+    # real library names, confirmed by the library code that calls them
+    0x02028a6c: "_dsub",
+    0x02029d0c: "_fsub",
+    0x02029f84: "_ll_udiv",
+    0x0202a5b4: "_ddiv",
+    0x02077270: "_ZdaPv",           # operator delete[]
+    0x02077278: "_Znam",            # operator new[]
+    0x02077280: "_ZdlPv",           # operator delete
+    0x02077288: "_Znwm",            # operator new
+    0x020e55b4: "OSi_ThreadInfo",
+    # names made up here for game functions and data (the role is confirmed, the name is not the developers')
+    0x02077200: "game_free",        # stubs into the game's allocator; Lua, zlib and unzip.c call them
+    0x02077208: "game_realloc",     # `realloc` in the old project
+    0x02077210: "game_malloc",
+    0x0203b758: "game_str2number",  # called by Lua where stock Lua parses a number
+    0x020f35c0: "unz_last_read",    # a variable of the game's unzip.c
+}
+
+
+def apply(write):
+    path = os.path.join(NEW, "symbols.txt")
+    raw = open(path, "rb").read().decode("latin-1")
+    nl = "\r\n" if "\r\n" in raw else "\n"
+    lines = raw.split(nl)
+    used = {ln.split()[0] for ln in lines if ln.strip()}
+    done = 0
+    for addr, name in sorted(NAMES.items()):
+        hits = [i for i, ln in enumerate(lines) if re.search(rf"\baddr:0x{addr:08x}\b", ln)]
+        cur = [lines[i].split()[0] for i in hits]
+        if name in cur:
+            print(f"  {addr:#010x} {name}: already there")
+            continue
+        target = [i for i in hits if DEFAULT.match(lines[i].split()[0]) and "kind:label" not in lines[i]]
+        if len(target) != 1:
+            print(f"  {addr:#010x} {name}: NOT applied, the address has {cur or 'no symbol'}")
+            continue
+        if name in used:
+            print(f"  {addr:#010x} {name}: NOT applied, the name is used at another address")
+            continue
+        old = lines[target[0]].split()[0]
+        lines[target[0]] = name + lines[target[0]][len(old):]
+        used.add(name)
+        done += 1
+        print(f"  {addr:#010x} {old} -> {name}")
+    if write:
+        open(path, "wb").write(nl.join(lines).encode("latin-1"))
+    print(f"renamed {done} in {path}" if write else f"would rename {done} (--write to apply)")
+
+
 def read(root):
     out = {}
     for p in glob.glob(os.path.join(root, "**", "symbols.txt"), recursive=True):
         mod = os.path.relpath(os.path.dirname(p), root)
-        for i, l in enumerate(open(p, encoding="latin-1").read().splitlines()):
-            m = re.match(r"(\S+) kind:(\S+).*?\baddr:(0x[0-9a-f]+)", l)
-            if m: out[(mod, int(m.group(3), 16))] = (m.group(1), m.group(2), p, i)
+        for ln in open(p, encoding="latin-1").read().splitlines():
+            m = re.match(r"(\S+) kind:(\S+).*?\baddr:(0x[0-9a-f]+)", ln)
+            if m and "kind:label" not in ln:
+                out.setdefault((mod, int(m.group(3), 16)), (m.group(1), m.group(2)))
     return out
-old, new = read(OLD), read(NEW)
-rows = []
-for k, (name, kind, _, _) in sorted(old.items()):
-    if DEFAULT.match(name): continue
-    name = RENAME.get(name, name)
-    n = new.get(k)
-    if n is None: rows.append((k, name, kind, "", "no symbol at the address"))
-    elif n[0] == name: continue
-    elif DEFAULT.match(n[0]): rows.append((k, name, kind, n[0], "new project has a default name"))
-    else: rows.append((k, name, kind, n[0], "other name"))
-os.makedirs("build", exist_ok=True)
-with open("build/old_names.tsv", "w", encoding="utf-8", newline="\n") as f:
-    f.write("module\taddress\told_name\tkind\tnew_name\tstate\n")
-    for (mod, a), name, kind, nn, st in rows: f.write(f"{mod}\t{a:#010x}\t{name}\t{kind}\t{nn}\t{st}\n")
-from collections import Counter
-print(Counter(r[4] for r in rows))
-for r in rows:
-    if r[4] != "new project has a default name": print("  ", r[0][0], hex(r[0][1]), r[1], "|", r[3], "|", r[4])
-if "--write" in sys.argv:
-    todo = [r for r in rows if r[4] == "new project has a default name"]
-    names = {v[0] for v in new.values()}
-    by_file = {}
-    for (k, name, kind, nn, st) in todo:
-        if name in names: print("   skipped, name already used:", name); continue
-        by_file.setdefault(new[k][2], []).append((new[k][3], nn, name))
-    for p, edits in by_file.items():
-        raw = open(p, "rb").read().decode("latin-1"); nl = "\r\n" if "\r\n" in raw else "\n"
-        lines = raw.split(nl)
-        for i, nn, name in edits:
-            assert lines[i].startswith(nn + " "), lines[i]
-            lines[i] = name + lines[i][len(nn):]
-        open(p, "wb").write(nl.join(lines).encode("latin-1"))
-        print("renamed", len(edits), "in", p)
+
+
+def compare():
+    if not os.path.isdir(OLD):
+        sys.exit(f"--compare needs the old project at {OLD}")
+    old, new = read(OLD), read(NEW)
+    rows = []
+    for k, (name, kind) in sorted(old.items()):
+        if DEFAULT.match(name):
+            continue
+        n = new.get(k)
+        if n is None:
+            rows.append((k, name, kind, "", "no symbol at the address"))
+        elif n[0] != name:
+            rows.append((k, name, kind, n[0], "new project has a default name" if DEFAULT.match(n[0]) else "other name"))
+    os.makedirs("build", exist_ok=True)
+    with open("build/old_names.tsv", "w", encoding="utf-8", newline="\n") as f:
+        f.write("module\taddress\told_name\tkind\tnew_name\tstate\n")
+        for (mod, a), name, kind, nn, st in rows:
+            f.write(f"{mod}\t{a:#010x}\t{name}\t{kind}\t{nn}\t{st}\n")
+    print(f"{len(rows)} addresses where the old project's name is not this one's: build/old_names.tsv")
+
+
+if __name__ == "__main__":
+    if "--compare" in sys.argv:
+        compare()
+    else:
+        apply("--write" in sys.argv)
