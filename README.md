@@ -133,10 +133,13 @@ $env:WB_STORE    = "$env:MELONDS_DIR\workbench\CTRE_94fc15cb8376"           # th
 **1. Start the workbench on the game.** Leave it running; the tools below talk to it.
 
 ```
-& "$env:MELONDS_DIR\melonDS.exe" --api --record "rom\TrackMania DS (U).nds"
+& "$env:MELONDS_DIR\melonDS.exe" --api --record --kb "$env:WB_STORE\knowledge.db" "rom\TrackMania DS (U).nds"
 ```
 
-`--api` lets the tools connect. `--record` records from boot; without it, turn recording on in the workbench
+`--api` lets the tools connect. `--kb` names the knowledge store, so the workbench and the commands below use
+the same one whichever melonDS build is started (without it: the store for this ROM under the folder of the
+`melonDS.exe` that runs, which for `build\melonDS.exe` is the same). Sessions are saved next to it.
+`--record` records from boot; without it, turn recording on in the workbench
 window (Recording menu). The workbench window opens from melonDS's menu ("Decomp workbench...").
 
 **2. Bring the workbench up to date with `dsd-config`.** After every change to `dsd-config` (a pull, the
