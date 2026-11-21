@@ -1,0 +1,15 @@
+# Inputs that are never committed: the ROM, the BIOS, SDK and middleware libraries.
+/rom/
+/src/vendor/
+
+# Generated: the unpacked ROM, build output, backups.
+/extract/
+/build/
+/build.ninja
+/.ninja_*
+/dsd-config.before-*/
+__pycache__/
+
+# Links to ..\nds_bootstrapper (junctions): that folder has its own repository.
+/tools
+/manifest

@@ -1,0 +1,313 @@
+  setup (load, index, seeds): 1 s
+  round 1 propagate: 0.0 s, 1549 sure
+  round 1 tu_check: 0.4 s, 1549 sure
+  round 1 gap_zip: 0.0 s, 1591 sure
+  round 1 edge_zip: 0.0 s, 1610 sure
+  round 1 promote: 0.0 s, 1634 sure
+  round 1 eliminate: 0.1 s, 1657 sure
+  round 1 tu_check: 0.3 s, 1657 sure
+  round 1 lift: 0.0 s, 1657 sure
+  round 2 propagate: 0.0 s, 1660 sure
+  round 2 tu_check: 0.3 s, 1660 sure
+  round 2 gap_zip: 0.0 s, 1663 sure
+  round 2 edge_zip: 0.0 s, 1664 sure
+  round 2 promote: 0.0 s, 1664 sure
+  round 2 eliminate: 0.2 s, 1667 sure
+  round 2 tu_check: 0.3 s, 1667 sure
+  round 2 lift: 0.0 s, 1667 sure
+  round 3 propagate: 0.0 s, 1668 sure
+  round 3 tu_check: 0.3 s, 1668 sure
+  round 3 gap_zip: 0.0 s, 1668 sure
+  round 3 edge_zip: 0.0 s, 1668 sure
+  round 3 promote: 0.0 s, 1668 sure
+  round 3 eliminate: 0.1 s, 1668 sure
+  round 3 tu_check: 0.3 s, 1668 sure
+  round 3 lift: 0.0 s, 1668 sure
+  round 4 propagate: 0.0 s, 1668 sure
+  round 4 tu_check: 0.3 s, 1668 sure
+  round 4 gap_zip: 0.0 s, 1668 sure
+  round 4 edge_zip: 0.0 s, 1668 sure
+  round 4 promote: 0.0 s, 1668 sure
+  round 4 eliminate: 0.1 s, 1668 sure
+  round 4 tu_check: 0.3 s, 1668 sure
+  round 4 lift: 0.0 s, 1668 sure
+deduce: 1482 seeds, 1668 sure after 4 rounds
+  seconds per step: {'tu_check': 3, 'eliminate': 1, 'propagate': 0, 'edge_zip': 0, 'promote': 0, 'gap_zip': 0, 'lift': 0}
+  by rule: {'seed': 1463, 'call': 96, 'pointer': 19, 'zip': 64, 'eliminate': 26}
+  archives in reverse file order: []
+  by rule and evidence: {'call bytes': 62, 'call confirmed': 29, 'call derived': 5, 'eliminate bytes': 13, 'eliminate confirmed': 13, 'pointer bytes': 16, 'pointer confirmed': 3, 'seed bytes': 507, 'seed confirmed': 956, 'zip bytes': 39, 'zip confirmed': 25}
+  identical-code groups (no seed): 388
+  code at several ROM places (no seed): 8
+  seeds dropped: the same name at two places: 8
+  seeds held back (no partner): 67
+  held-back seeds confirmed: 56
+  refusals whose grounds no longer hold: 0 {}
+  refusals lifted (AM_LIFT): 0
+  refused claims turned away again: 0 times, 0 pairs
+  dropped facts whose bytes are the library's: 0 {}
+  known code named: 0 []
+  data symbols read at more than one address: 0 []
+  library span main 0x200342c-0x2088700: 136373 words, 4095 functions; unclaimed 2443 functions, 80053 words
+  matches by library: {'NitroSDK': 794, 'MW': 222, 'NitroSystem': 313, 'Lua': 310, 'zlib': 29}
+  dsd relocs.txt against the bytes, disagreeing: {}
+  matches: 1668
+
+  matches per archive and object (open = unnamed dsd functions in the span; hint = open ones with suggestions)
+  archive / object                   module  span                   lib named exact open hint
+  libos.a                                                           331   151   151    0    0
+    os_irqhandler.o                  main    0x02008be0-0x02008c54    4     1     1    0    0
+    os_irqtable.o                    main    0x02008c54-0x02008d60   10    10    10    0    0
+    os_interrupt.o                   main    0x02008d60-0x02009008   12    10    10    0    0
+    os_spinlock.o                    main    0x02009008-0x020093bc   26    18    18    0    0
+    os_thread.o                      main    0x020093bc-0x02009c44   60    26    26    0    0
+    os_context.o                     main    0x02009c44-0x02009d58    4     3     3    0    0
+    os_emulator.o                    main    0x02009d58-0x02009d78    4     2     2    0    0
+    os_message.o                     main    0x02009d78-0x02009f74    5     4     4    0    0
+    os_mutex.o                       main    0x02009f74-0x0200a164    8     7     7    0    0
+    os_cache.o                       main    0x0200a164-0x0200a228   23     7     7    0    0
+    os_init.o                        main    0x0200a228-0x0200a290    2     2     2    0    0
+    os_arena.o                       main    0x0200a290-0x0200a5dc   13     8     8    0    0
+    os_alloc.o                       main    0x0200a5dc-0x0200aa10   22     9     9    0    0
+    os_tcm.o                         main    0x0200aa10-0x0200aa24   10     1     1    0    0
+    os_protectionuni                 main    0x0200aa24-0x0200aa44    2     2     2    0    0
+    os_protectionreg                 main    0x0200aa44-0x0200aa68   29     3     3    0    0
+    os_exception.o                   main    0x0200aa68-0x0200ac7c   10     5     5    0    0
+    os_timer.o                       main    0x0200ac7c-0x0200ac98   11     1     1    0    0
+    os_tick.o                        main    0x0200ac98-0x0200ae18    7     3     3    0    0
+    os_alarm.o                       main    0x0200ae18-0x0200b214   15     8     8    0    0
+    os_valarm.o                      main    0x0200b214-0x0200b25c   18     1     1    0    0
+    os_system.o                      main    0x0200b25c-0x0200b308   11     9     9    0    0
+    os_reset.o                       main    0x0200b308-0x0200b390   10     2     2    0    0
+    os_ownerinfo.o                   main    0x0200b390-0x0200b430    4     2     2    0    0
+    os_vramexclusive                 main    0x0200b430-0x0200b4f4    4     3     3    0    0
+    os_terminate_pro                 main    0x0200b4f4-0x0200b510    3     2     2    0    0
+    os_irqhandler.o                  itcm    0x01ff8000-0x01ff81e4    4     2     2    0    0
+  libmi.a                                                            75    37    37    0    0
+    mi_wram.o                        main    0x0200b510-0x0200b520    2     1     1    0    0
+    mi_dma.o                         main    0x0200b520-0x0200ba2c   21    10    10    0    0
+    mi_dma_gxcommand                 main    0x0200ba2c-0x0200bd14    7     5     5    0    0
+    mi_memory.o                      main    0x0200bd14-0x0200c162   20    14    14    0    0
+    mi_swap.o                        main    0x0200c164-0x0200c16c    2     1     1    0    0
+    mi_dma_card.o                    main    0x0200c16c-0x0200c1e0    1     1     1    0    0
+    mi_init.o                        main    0x0200c1e0-0x0200c1f8    1     1     1    0    0
+    mi_dma.o                         itcm    0x01ff81e4-0x01ff831c   21     4     4    0    0
+  (plain .o)                                                          8     8     8    0    0
+    crt0.o                           main    0x02000800-0x02000ba0    8     8     8    0    0
+  libfx.a                                                            82    39    39    0    0
+    fx_mtx22.o                       main    0x0200342c-0x02003484    7     1     1    0    0
+    fx_mtx33.o                       main    0x02003484-0x0200395c   13     5     5    0    0
+    fx_mtx43.o                       main    0x0200395c-0x02004250   14    10    10    0    0
+    fx_mtx44.o                       main    0x02004250-0x02004c68   15     5     5    0    0
+    fx_cp.o                          main    0x02004c68-0x02004e6c   15    12    12    0    0
+    fx_vec.o                         main    0x02004e6c-0x02005120   16     5     5    0    0
+    fx_atanidx.o                     main    0x02005120-0x020052c8    2     1     1    0    0
+  libgx.a                                                           196    73    73    5    5
+    gx.o                             main    0x02006dfc-0x02007120   12     9     9    0    0
+    gxstate.o                        main    0x02007120-0x02007180    1     1     1    0    0
+    gx_vramcnt.o                     main    0x02007180-0x02007e3c   83    22    22    5    5
+    gx_bgcnt.o                       main    0x02007e3c-0x02007e90   16     2     2    0    0
+    g2.o                             main    0x02007e90-0x02007f84    5     3     3    0    0
+    g3imm.o                          main    0x02007f84-0x02007ff4    7     4     4    0    0
+    g3x.o                            main    0x02007ff4-0x02008544   21    14    14    0    0
+    gx_load2d.o                      main    0x02008544-0x020088c4   36    10    10    0    0
+    gx_load3d.o                      main    0x020088c4-0x02008b90   12     6     6    0    0
+    gxasm.o                          main    0x02008b90-0x02008be0    3     2     2    0    0
+  libsnd.a                                                           92    69    69    0    0
+    snd_interface.o                  main    0x0200c1f8-0x0200c6c0   45    31    31    0    0
+    snd_main.o                       main    0x0200c6c0-0x0200c720    3     3     3    0    0
+    snd_command.o                    main    0x0200c720-0x0200ce30   17    16    16    0    0
+    snd_alarm.o                      main    0x0200ce30-0x0200cef4    4     4     4    0    0
+    snd_work.o                       main    0x0200cef4-0x0200d1a4   11     6     6    0    0
+    snd_util.o                       main    0x0200d1a4-0x0200d214    2     1     1    0    0
+    snd_bank.o                       main    0x0200d214-0x0200d608   10     8     8    0    0
+  libpxi.a                                                            7     6     6    0    0
+    pxi_init.o                       main    0x0200d608-0x0200d614    1     1     1    0    0
+    pxi_fifo.o                       main    0x0200d614-0x0200d924    6     5     5    0    0
+  libfs.a                                                            87    61    61    0    0
+    fs_command.o                     main    0x0200d924-0x0200db10    2     2     2    0    0
+    fs_command_defau                 main    0x0200db10-0x0200e4b0   12    12    12    0    0
+    fs_archive.o                     main    0x0200e4b0-0x0200ec8c   21    14    14    0    0
+    fs_file.o                        main    0x0200ec8c-0x0200f1f4   27    14    14    0    0
+    fs_rom.o                         main    0x0200f1f4-0x0200f42c   11     7     7    0    0
+    fs_overlay.o                     main    0x0200f42c-0x0200fa58   14    12    12    0    0
+  libdgt.a                                                           12     5     5    0    0
+    hash2.o                          main    0x0200fa58-0x0200fe8c    9     4     4    0    0
+    hmac.o                           main    0x0200fe8c-0x02010044    3     1     1    0    0
+  libcp.a                                                             2     2     2    0    0
+    cp_context.o                     main    0x020102d8-0x02010354    2     2     2    0    0
+  libspi.a                                                           75    45    45    0    0
+    tp.o                             main    0x02010354-0x02010de8   22    14    14    0    0
+    pm.o                             main    0x02010de8-0x020118a4   53    31    31    0    0
+  librtc.a                                                           65    14    14    0    0
+    external.o                       main    0x020118a4-0x0201204c   35     9     9    0    0
+    internal.o                       main    0x0201204c-0x020120a4   23     4     4    0    0
+    convert.o                        main    0x020120a4-0x02012160    7     1     1    0    0
+  libcard.a                                                          76    43    43    0    0
+    card_common.o                    main    0x02012160-0x020124cc   20    13    13    0    0
+    card_spi.o                       main    0x020124cc-0x0201279c   19     1     1    0    0
+    card_backup.o                    main    0x0201279c-0x02012be8   12     8     8    0    0
+    card_rom.o                       main    0x02012be8-0x020132dc   14    12    12    0    0
+    card_request.o                   main    0x020132dc-0x020134b4    3     3     3    0    0
+    card_pullout.o                   main    0x020134b4-0x02013680    8     6     6    0    0
+  libwm.a                                                            85    56    56    0    0
+    wm_system.o                      main    0x02013680-0x02014004   22    16    16    0    0
+    wm_sync.o                        main    0x02014004-0x0201457c   13    10    10    0    0
+    wm_standard.o                    main    0x0201457c-0x02014b08   18    12    12    0    0
+    wm_mp.o                          main    0x02014b08-0x02014ec8   11     4     4    0    0
+    wm_ds.o                          main    0x02014ec8-0x02015a48   10    10    10    0    0
+    wm_etc.o                         main    0x02015a48-0x02015c28   11     4     4    0    0
+  libmb.a                                                           206   152   152    0    0
+    mb_parent.o                      main    0x02015c28-0x02016f7c   21    17    17    0    0
+    mb_child.o                       main    0x02016f7c-0x02017018   19     1     1    0    0
+    mb_fileinfo.o                    main    0x02017018-0x02017ce0   12    10    10    0    0
+    mb_common.o                      main    0x02017ce0-0x02017d64    5     2     2    0    0
+    mb_gameinfo.o                    main    0x02017d64-0x020191f8   40    34    34    0    0
+    mb_wm_base.o                     main    0x020191f8-0x0201ae98   44    27    27    0    0
+    mb_cache.o                       main    0x0201ae98-0x0201afac    4     3     3    0    0
+    mb_task.o                        main    0x0201afac-0x0201b338    7     7     7    0    0
+    mb_fake_child.o                  main    0x0201b338-0x0201c19c   27    24    24    0    0
+    mb_wm.o                          main    0x0201c19c-0x0201ca5c   17    17    17    0    0
+    mb_block.o                       main    0x0201ca5c-0x0201cf24   10    10    10    0    0
+  libctrdg.a                                                         65    32    32    0    0
+    ctrdg.o                          main    0x0201cf24-0x0201d2a8   37    12    12    0    0
+    ctrdg_proc.o                     main    0x0201d2a8-0x0201d628   10     8     8    0    0
+    ctrdg_vib.o                      main    0x0201d628-0x0201d8dc   10     9     9    0    0
+    ctrdg_task.o                     main    0x0201d8dc-0x0201da6c    8     3     3    0    0
+  libmath.a                                                           2     1     1    0    0
+    math.o                           main    0x0201da6c-0x0201dab0    2     1     1    0    0
+  MSL_C_NITRO_Ai_LE.a                                               427    91    91    1    0
+    abort_exit_arm.o                 main    0x0201dab0-0x0201dc5c    5     3     3    0    0
+    math_arm.o                       main    0x0201dc5c-0x0201dc74   97     1     1    0    0
+    alloc.o                          main    0x0201dc74-0x0201dcb8   10     2     2    0    0
+    ansi_files.o                     main    0x0201dcb8-0x0201dd24    4     1     1    0    0
+    arith.o                          main    0x0201dd24-0x0201dd3c   18     2     2    0    0
+    buffer_io.o                      main    0x0201dd3c-0x0201de08    7     3     3    0    0
+    direct_io.o                      main    0x0201de08-0x0201e204    4     2     2    0    0
+    file_io.o                        main    0x0201e204-0x0201e388    8     2     2    0    0
+    math.o                           main    0x0201e388-0x0201e3b4  147     1     1    0    0
+    mbstring.o                       main    0x0201e3b4-0x0201e4d4   16     5     5    0    0
+    mem.o                            main    0x0201e4d4-0x0201e5ec    6     6     6    0    0
+    mem_funcs.o                      main    0x0201e5ec-0x0201e698    7     1     1    0    0
+    misc_io.o                        main    0x0201e698-0x0201e69c    5     1     1    0    0
+    printf.o                         main    0x0201e69c-0x020207d0   16    13    13    0    0
+    scanf.o                          main    0x020207d0-0x020218dc   10     5     5    0    0
+    signal.o                         main    0x020218dc-0x02021a20    2     1     1    0    0
+    string.o                         main    0x02021a20-0x0202212c   18    12    12    0    0
+    strtold.o                        main    0x0202212c-0x02023570    5     3     3    0    0
+    strtoul.o                        main    0x02023584-0x02023f04    9     4     4    0    0
+    wchar_io.o                       main    0x02023f04-0x02023f78   10     1     1    0    0
+    e_pow.o                          main    0x02023f78-0x020251ac    1     1     1    0    0
+    s_copysign.o                     main    0x020251ac-0x020251d4    1     1     1    0    0
+    s_fabs.o                         main    0x020251d4-0x020251f8    1     1     1    0    0
+    s_frexp.o                        main    0x020251f8-0x020252b8    1     1     1    0    0
+    s_ldexp.o                        main    0x020252b8-0x0202559c    1     1     1    0    0
+    w_pow.o                          main    0x0202559c-0x020255a8    1     1     1    0    0
+    ansi_fp.o                        main    0x020255a8-0x02026cbc   14    14    14    1    0
+    pool_alloc.o#2                   main    0x02026cbc-0x02026cec    3     2     2    0    0
+  MSL_CPP_NITRO_Ai_LE.a                                             150    33    33    4    0
+    ios.o                            main    0x02026d90-0x02026f64   32    10    10    2    0
+    locale.o                         main    0x02026f64-0x02027bb0   46    15    15    0    0
+    msl_thread.o                     main    0x02027bb0-0x02027f9c   72     8     8    2    0
+  FP_fastI_v5t_LE.a                                                  50    49    49    3    0
+    _d_add.o                         main    0x02027f9c-0x020282b4    1     1     1    0    0
+    _d_dtof.o                        main    0x020282b4-0x020283b8    1     1     1    0    0
+    _d_dtoi.o                        main    0x020283b8-0x02028404    1     1     1    0    0
+    _d_dtou.o                        main    0x02028404-0x0202845c    1     1     1    0    0
+    _d_dtoull.o                      main    0x0202845c-0x020284e8    1     1     1    0    0
+    _d_itod.o                        main    0x020284e8-0x02028564    2     2     2    0    0
+    _d_mul.o                         main    0x02028564-0x020288c8    1     1     1    0    0
+    _d_sqrt.o                        main    0x020288c8-0x02028a54    1     1     1    0    0
+    _f_cmp.o                         main    0x02029044-0x020299d8   26    26    26    3    0
+    _f_ftod.o                        main    0x020299d8-0x02029a5c    1     1     1    0    0
+    _f_ftoi.o                        main    0x02029a5c-0x02029a90    1     1     1    0    0
+    _f_itof.o                        main    0x02029a90-0x02029b20    2     2     2    0    0
+    _f_mul.o                         main    0x02029b20-0x02029d00    1     1     1    0    0
+    _ll_div.o                        main    0x02029f90-0x0202a18c    4     3     3    0    0
+    _ll_mul.o                        main    0x0202a18c-0x0202a1ac    1     1     1    0    0
+    _s32_div_f.o                     main    0x0202a1ac-0x0202a3b8    1     1     1    0    0
+    _u32_div_f.o                     main    0x0202a3b8-0x0202a59c    1     1     1    0    0
+    ieee_status.o                    main    0x0202aaf8-0x0202ab0c    3     3     3    0    0
+  NITRO_Runtime_Ai_LE.a                                             110    49    49    4    1
+    __nitro_eabi_ini                 main    0x0202ab0c-0x0202ab18    5     1     1    0    0
+    exceptionhandler                 main    0x0202ab18-0x0202ad2c    7     7     7    0    0
+    semihosted_conso                 main    0x0202ad2c-0x0202ae00    7     6     6    0    0
+    setjmp.o                         main    0x0202ae00-0x0202ae1c    2     2     2    0    0
+    compressednumber                 main    0x0202ae1c-0x0202af4c    2     2     2    0    0
+    exceptionhandler#2               main    0x0202af4c-0x0202c3b0   20    15    15    2    1
+    staticinitialize                 main    0x0202c3b0-0x0202c430    2     2     2    0    0
+    nmwexception.o                   main    0x0202c430-0x0202c694   15     6     6    0    0
+    cxxabi_alloc.o                   main    0x0202c694-0x0202c8d0   12     4     4    2    0
+    cxxabi_rtti.o                    main    0x0202c980-0x0202c9fc   38     4     4    0    0
+  libnnsfnd.a                                                        37    26    26    0    0
+    list.o                           main    0x0202c9fc-0x0202cbd4    9     8     8    0    0
+    heapcommon.o                     main    0x0202cbd4-0x0202ccf8    6     4     4    0    0
+    frameheap.o                      main    0x0202ccf8-0x0202cfb0   16    12    12    0    0
+    archive.o                        main    0x0202cfb0-0x0202d13c    6     2     2    0    0
+  libnnsg2d.a                                                        63    38    38    1    1
+    g2d_nan_load.o                   main    0x0202d13c-0x0202d2ec    5     3     3    1    1
+    g2d_nob_load.o                   main    0x0202d2ec-0x0202d41c    5     5     5    0    0
+    g2d_ncg_load.o                   main    0x0202d41c-0x0202d49c    5     3     3    0    0
+    g2d_ncl_load.o                   main    0x0202d49c-0x0202d534    4     4     4    0    0
+    g2d_load.o                       main    0x0202d534-0x0202d5c4    2     2     2    0    0
+    g2d_animation.o                  main    0x0202d5c4-0x0202d9b4   18     9     9    0    0
+    g2d_srtcontrol.o                 main    0x0202d9b4-0x0202da50    7     5     5    0    0
+    g2d_cellanimatio                 main    0x0202da50-0x0202dbd4   10     5     5    0    0
+    g2d_celltransfer                 main    0x0202dbd4-0x0202dc10    7     2     2    0    0
+  libnnsgfd.a                                                        23    15    15    0    0
+    gfdi_linkedlistv                 main    0x0202dc30-0x0202df88    9     6     6    0    0
+    gfd_linkedlistte                 main    0x0202df88-0x0202e2d4    7     5     5    0    0
+    gfd_linkedlistpl                 main    0x0202e2d4-0x0202e488    7     4     4    0    0
+  libnnssnd.a                                                       286   208   208    0    0
+    main.o                           main    0x0202e488-0x0202e704   12     7     7    0    0
+    resource_mgr.o                   main    0x0202e704-0x0202e840    8     7     7    0    0
+    waveout.o                        main    0x0202e840-0x0202eb24    9     8     8    0    0
+    player.o                         main    0x0202eb24-0x0202f474   64    35    35    0    0
+    stream.o                         main    0x0202f474-0x0202fa94   15    15    15    0    0
+    capture.o                        main    0x0202fa94-0x02030238   19     9     9    0    0
+    sndarc.o                         main    0x02030238-0x02030ce8   40    34    34    0    0
+    heap.o                           main    0x02030ce8-0x02031088   13    12    12    0    0
+    sndarc_loader.o                  main    0x02031088-0x020319e4   26    21    21    0    0
+    sndarc_player.o                  main    0x020319e4-0x02031d08    7     5     5    0    0
+    sndarc_stream.o                  main    0x02031d08-0x0203350c   56    40    40    0    0
+    output_effect.o                  main    0x0203350c-0x02033a88   10     8     8    0    0
+    seqdata.o                        main    0x02033a88-0x02033ad0    2     2     2    0    0
+    fader.o                          main    0x02033ad0-0x02033b74    5     5     5    0    0
+  libz.a                                                             20    11    11    0    0
+    adler32.o                        main    0x02033b74-0x02033c48    1     1     1    0    0
+    inffast.o                        main    0x02033c48-0x02033fcc    1     1     1    0    0
+    inflate.o                        main    0x02033fcc-0x02034dd8   12     6     6    0    0
+    inftrees.o                       main    0x02034dd8-0x020351b8    1     1     1    0    0
+    zutil.o                          main    0x02035d28-0x02035d44    5     2     2    0    0
+  libminizip.a                                                       18    18    18    0    0
+    unzip.o                          main    0x020351b8-0x02035d28   18    18    18    0    0
+  liblua.a                                                          433   310   305    4    0
+    lapi.o                           main    0x02035d44-0x0203671c   70    57    57    0    0
+    lauxlib.o                        main    0x0203671c-0x02036f3c   43    30    30    0    0
+    lbaselib.o                       main    0x02036f3c-0x02037a6c   41    34    34    0    0
+    ldebug.o                         main    0x02037aec-0x02038594   32    26    26    0    0
+    ldo.o                            main    0x02038594-0x02038ebc   23    23    22    0    0
+    lparser.o                        main    0x02038ebc-0x02038f2c   70     1     0    0    0
+    llex.o                           main    0x02038ed4-0x02038f0c   14     1     0    0    0
+    lfunc.o                          main    0x02038ed8-0x020390da    8     8     8    0    0
+    lgc.o                            main    0x020390dc-0x02039a06   24    24    24    0    0
+    lmem.o                           main    0x02039a08-0x02039a7c    2     1     1    0    0
+    lobject.o                        main    0x02039a7c-0x02039df8    8     7     7    0    0
+    lstate.o                         main    0x02039df8-0x0203a128   13    13    13    0    0
+    lstring.o                        main    0x0203a128-0x0203a2da    5     5     5    0    0
+    ltable.o                         main    0x0203a2dc-0x0203aa46   20    20    19    0    0
+    ltablib.o                        main    0x0203aa4c-0x0203b04e   12    12    12    1    0
+    ltm.o                            main    0x0203b050-0x0203b0fc    3     3     3    0    0
+    lundump.o                        main    0x0203b0fc-0x0203b6e8   21    21    21    0    0
+    lvm.o                            main    0x0203b7d8-0x0203cd3a   19    19    18    3    0
+    lzio.o                           main    0x0203cd3c-0x0203ce30    5     5     5    0    0
+  libnnsg3d.thumb.a                                                 149    26    26    7    0
+    glbstate.o                       main    0x02085538-0x020856a8   20     3     3    3    0
+    kernel.o                         main    0x0208580c-0x02085b4c   37     8     8    4    0
+    model.o                          main    0x02085b4c-0x02085c68   44     7     7    0    0
+    maya.o                           main    0x020866a0-0x020867ac   11     1     1    0    0
+    nsbma.o                          main    0x02087f10-0x02088008    4     1     1    0    0
+    nsbta.o                          main    0x02088288-0x02088474    5     2     2    0    0
+    nsbva.o                          main    0x020884e4-0x02088520    2     1     1    0    0
+    res_struct_acces                 main    0x02088520-0x020886ce    5     2     2    0    0
+    res_struct_acces#2               main    0x020886d0-0x02088700   21     1     1    0    0
+wrote build\automatcher_log.toml

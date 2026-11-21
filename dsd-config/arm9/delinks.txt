@@ -1,0 +1,742 @@
+    .text       start:0x02000000 end:0x020d37b0 kind:code align:32
+    .exceptix   start:0x020d37b0 end:0x020d37b0 kind:rodata align:4
+    .init       start:0x020d37b0 end:0x020d438c kind:code align:4
+    .rodata     start:0x020d438c end:0x020db5ec kind:rodata align:4
+    .ctor       start:0x020db5ec end:0x020db680 kind:rodata align:4
+    .data       start:0x020db6a0 end:0x020e54c0 kind:data align:32
+    .bss        start:0x020e54c0 end:0x020ffde0 kind:bss align:32
+
+
+lib/NitroSDK/crt0/crt0.o:
+    .text       start:0x02000800 end:0x02000ba0
+
+lib/NitroSDK/libfx/fx_mtx22.o:
+    complete
+    .text       start:0x0200342c end:0x02003484
+
+lib/NitroSDK/libfx/fx_mtx33.o:
+    complete
+    .text       start:0x02003484 end:0x0200395c
+
+lib/NitroSDK/libfx/fx_mtx43.o:
+    complete
+    .text       start:0x0200395c end:0x02004250
+
+lib/NitroSDK/libfx/fx_mtx44.o:
+    complete
+    .text       start:0x02004250 end:0x02004c68
+
+lib/NitroSDK/libfx/fx_cp.o:
+    complete
+    .text       start:0x02004c68 end:0x02004e6c
+
+lib/NitroSDK/libfx/fx_vec.o:
+    complete
+    .text       start:0x02004e6c end:0x02005120
+
+lib/NitroSDK/libfx/fx_atanidx.o:
+    .text       start:0x02005120 end:0x020052c8
+
+lib/NitroSDK/libgx/gx.o:
+    .text       start:0x02006dfc end:0x02007120
+
+lib/NitroSDK/libgx/gxstate.o:
+    .text       start:0x02007120 end:0x02007180
+
+lib/NitroSDK/libgx/gx_vramcnt.o:
+    .text       start:0x02007180 end:0x02007e3c
+
+lib/NitroSDK/libgx/gx_bgcnt.o:
+    complete
+    .text       start:0x02007e3c end:0x02007e90
+
+lib/NitroSDK/libgx/g2.o:
+    complete
+    .text       start:0x02007e90 end:0x02007f84
+
+lib/NitroSDK/libgx/g3imm.o:
+    complete
+    .text       start:0x02007f84 end:0x02007ff4
+
+lib/NitroSDK/libgx/g3x.o:
+    .text       start:0x02007ff4 end:0x02008544
+
+lib/NitroSDK/libgx/gx_load2d.o:
+    .text       start:0x02008544 end:0x020088c4
+
+lib/NitroSDK/libgx/gx_load3d.o:
+    .text       start:0x020088c4 end:0x02008b90
+
+lib/NitroSDK/libgx/gxasm.o:
+    complete
+    .text       start:0x02008b90 end:0x02008be0
+
+lib/NitroSDK/libos/os_irqhandler.o:
+    .text       start:0x02008be0 end:0x02008c54
+
+lib/NitroSDK/libos/os_irqtable.o:
+    .text       start:0x02008c54 end:0x02008d60
+
+lib/NitroSDK/libos/os_interrupt.o:
+    .text       start:0x02008d60 end:0x02009008
+
+lib/NitroSDK/libos/os_spinlock.o:
+    .text       start:0x02009008 end:0x020093bc
+
+lib/NitroSDK/libos/os_thread.o:
+    .text       start:0x020093bc end:0x02009c44
+
+lib/NitroSDK/libos/os_context.o:
+    complete
+    .text       start:0x02009c44 end:0x02009d58
+
+lib/NitroSDK/libos/os_emulator.o:
+    .text       start:0x02009d58 end:0x02009d78
+
+lib/NitroSDK/libos/os_message.o:
+    complete
+    .text       start:0x02009d78 end:0x02009f74
+
+lib/NitroSDK/libos/os_mutex.o:
+    .text       start:0x02009f74 end:0x0200a164
+
+lib/NitroSDK/libos/os_cache.o:
+    .text       start:0x0200a164 end:0x0200a228
+
+lib/NitroSDK/libos/os_init.o:
+    complete
+    .text       start:0x0200a228 end:0x0200a290
+
+lib/NitroSDK/libos/os_arena.o:
+    .text       start:0x0200a290 end:0x0200a5dc
+
+lib/NitroSDK/libos/os_alloc.o:
+    .text       start:0x0200a5dc end:0x0200aa10
+
+lib/NitroSDK/libos/os_tcm.o:
+    complete
+    .text       start:0x0200aa10 end:0x0200aa24
+
+lib/NitroSDK/libos/os_protectionuni.o:
+    complete
+    .text       start:0x0200aa24 end:0x0200aa44
+
+lib/NitroSDK/libos/os_protectionreg.o:
+    complete
+    .text       start:0x0200aa44 end:0x0200aa68
+
+lib/NitroSDK/libos/os_exception.o:
+    .text       start:0x0200aa68 end:0x0200ac7c
+
+lib/NitroSDK/libos/os_timer.o:
+    .text       start:0x0200ac7c end:0x0200ac98
+
+lib/NitroSDK/libos/os_tick.o:
+    .text       start:0x0200ac98 end:0x0200ae18
+
+lib/NitroSDK/libos/os_alarm.o:
+    .text       start:0x0200ae18 end:0x0200b214
+
+lib/NitroSDK/libos/os_valarm.o:
+    .text       start:0x0200b214 end:0x0200b25c
+
+lib/NitroSDK/libos/os_system.o:
+    .text       start:0x0200b25c end:0x0200b308
+
+lib/NitroSDK/libos/os_reset.o:
+    .text       start:0x0200b308 end:0x0200b390
+
+lib/NitroSDK/libos/os_ownerinfo.o:
+    .text       start:0x0200b390 end:0x0200b430
+
+lib/NitroSDK/libos/os_vramexclusive.o:
+    .text       start:0x0200b430 end:0x0200b4f4
+
+lib/NitroSDK/libos/os_terminate_pro.o:
+    complete
+    .text       start:0x0200b4f4 end:0x0200b510
+
+lib/NitroSDK/libmi/mi_wram.o:
+    complete
+    .text       start:0x0200b510 end:0x0200b520
+
+lib/NitroSDK/libmi/mi_dma.o:
+    .text       start:0x0200b520 end:0x0200ba2c
+
+lib/NitroSDK/libmi/mi_dma_gxcommand.o:
+    .text       start:0x0200ba2c end:0x0200bd14
+
+lib/NitroSDK/libmi/mi_memory.o:
+    complete
+    .text       start:0x0200bd14 end:0x0200c164
+
+lib/NitroSDK/libmi/mi_swap.o:
+    complete
+    .text       start:0x0200c164 end:0x0200c16c
+
+lib/NitroSDK/libmi/mi_dma_card.o:
+    complete
+    .text       start:0x0200c16c end:0x0200c1e0
+
+lib/NitroSDK/libmi/mi_init.o:
+    complete
+    .text       start:0x0200c1e0 end:0x0200c1f8
+
+lib/NitroSDK/libsnd/snd_interface.o:
+    .text       start:0x0200c1f8 end:0x0200c6c0
+
+lib/NitroSDK/libsnd/snd_main.o:
+    .text       start:0x0200c6c0 end:0x0200c720
+
+lib/NitroSDK/libsnd/snd_command.o:
+    .text       start:0x0200c720 end:0x0200ce30
+
+lib/NitroSDK/libsnd/snd_alarm.o:
+    .text       start:0x0200ce30 end:0x0200cef4
+
+lib/NitroSDK/libsnd/snd_work.o:
+    .text       start:0x0200cef4 end:0x0200d1a4
+
+lib/NitroSDK/libsnd/snd_util.o:
+    .text       start:0x0200d1a4 end:0x0200d214
+
+lib/NitroSDK/libsnd/snd_bank.o:
+    complete
+    .text       start:0x0200d214 end:0x0200d608
+
+lib/NitroSDK/libpxi/pxi_init.o:
+    complete
+    .text       start:0x0200d608 end:0x0200d614
+
+lib/NitroSDK/libpxi/pxi_fifo.o:
+    .text       start:0x0200d614 end:0x0200d924
+
+lib/NitroSDK/libfs/fs_command.o:
+    complete
+    .text       start:0x0200d924 end:0x0200db10
+
+lib/NitroSDK/libfs/fs_command_defau.o:
+    .text       start:0x0200db10 end:0x0200e4b0
+
+lib/NitroSDK/libfs/fs_archive.o:
+    .text       start:0x0200e4b0 end:0x0200ec8c
+
+lib/NitroSDK/libfs/fs_file.o:
+    .text       start:0x0200ec8c end:0x0200f1f4
+
+lib/NitroSDK/libfs/fs_rom.o:
+    .text       start:0x0200f1f4 end:0x0200f42c
+
+lib/NitroSDK/libfs/fs_overlay.o:
+    .text       start:0x0200f42c end:0x0200fa58
+
+lib/NitroSDK/libdgt/hash2.o:
+    .text       start:0x0200fa58 end:0x0200fe8c
+
+lib/NitroSDK/libdgt/hmac.o:
+    complete
+    .text       start:0x0200fe8c end:0x02010044
+
+lib/NitroSDK/libcp/cp_context.o:
+    complete
+    .text       start:0x020102d8 end:0x02010354
+
+lib/NitroSDK/libspi/tp.o:
+    .text       start:0x02010354 end:0x02010de8
+
+lib/NitroSDK/libspi/pm.o:
+    .text       start:0x02010de8 end:0x020118a4
+
+lib/NitroSDK/librtc/external.o:
+    .text       start:0x020118a4 end:0x0201204c
+
+lib/NitroSDK/librtc/internal.o:
+    .text       start:0x0201204c end:0x020120a4
+
+lib/NitroSDK/librtc/convert.o:
+    .text       start:0x020120a4 end:0x02012160
+
+lib/NitroSDK/libcard/card_common.o:
+    .text       start:0x02012160 end:0x020124cc
+
+lib/NitroSDK/libcard/card_spi.o:
+    .text       start:0x020124cc end:0x0201279c
+
+lib/NitroSDK/libcard/card_backup.o:
+    .text       start:0x0201279c end:0x02012be8
+
+lib/NitroSDK/libcard/card_rom.o:
+    .text       start:0x02012be8 end:0x020132dc
+
+lib/NitroSDK/libcard/card_request.o:
+    complete
+    .text       start:0x020132dc end:0x020134b4
+
+lib/NitroSDK/libcard/card_pullout.o:
+    .text       start:0x020134b4 end:0x02013680
+
+lib/NitroSDK/libwm/wm_system.o:
+    .text       start:0x02013680 end:0x02014004
+
+lib/NitroSDK/libwm/wm_sync.o:
+    .text       start:0x02014004 end:0x0201457c
+
+lib/NitroSDK/libwm/wm_standard.o:
+    .text       start:0x0201457c end:0x02014b08
+
+lib/NitroSDK/libwm/wm_mp.o:
+    complete
+    .text       start:0x02014b08 end:0x02014ec8
+
+lib/NitroSDK/libwm/wm_ds.o:
+    complete
+    .text       start:0x02014ec8 end:0x02015a48
+
+lib/NitroSDK/libwm/wm_etc.o:
+    .text       start:0x02015a48 end:0x02015c28
+
+lib/NitroSDK/libmb/mb_parent.o:
+    .text       start:0x02015c28 end:0x02016f7c
+
+lib/NitroSDK/libmb/mb_child.o:
+    complete
+    .text       start:0x02016f7c end:0x02017018
+
+lib/NitroSDK/libmb/mb_fileinfo.o:
+    .text       start:0x02017018 end:0x02017ce0
+
+lib/NitroSDK/libmb/mb_common.o:
+    complete
+    .text       start:0x02017ce0 end:0x02017d64
+
+lib/NitroSDK/libmb/mb_gameinfo.o:
+    .text       start:0x02017d64 end:0x020191f8
+
+lib/NitroSDK/libmb/mb_wm_base.o:
+    .text       start:0x020191f8 end:0x0201ae98
+
+lib/NitroSDK/libmb/mb_cache.o:
+    complete
+    .text       start:0x0201ae98 end:0x0201afac
+
+lib/NitroSDK/libmb/mb_task.o:
+    .text       start:0x0201afac end:0x0201b338
+
+lib/NitroSDK/libmb/mb_fake_child.o:
+    .text       start:0x0201b338 end:0x0201c19c
+
+lib/NitroSDK/libmb/mb_wm.o:
+    .text       start:0x0201c19c end:0x0201ca5c
+
+lib/NitroSDK/libmb/mb_block.o:
+    .text       start:0x0201ca5c end:0x0201cf24
+
+lib/NitroSDK/libctrdg/ctrdg.o:
+    .text       start:0x0201cf24 end:0x0201d2a8
+
+lib/NitroSDK/libctrdg/ctrdg_proc.o:
+    .text       start:0x0201d2a8 end:0x0201d628
+
+lib/NitroSDK/libctrdg/ctrdg_vib.o:
+    .text       start:0x0201d628 end:0x0201d8dc
+
+lib/NitroSDK/libctrdg/ctrdg_task.o:
+    .text       start:0x0201d8dc end:0x0201da6c
+
+lib/NitroSDK/libmath/libmath-math.o:
+    complete
+    .text       start:0x0201da6c end:0x0201dab0
+
+lib/MW/MSL_C_NITRO_Ai_LE/abort_exit_arm.o:
+    .text       start:0x0201dab0 end:0x0201dc5c
+
+lib/MW/MSL_C_NITRO_Ai_LE/math_arm.o:
+    .text       start:0x0201dc5c end:0x0201dc74
+
+lib/MW/MSL_C_NITRO_Ai_LE/alloc.o:
+    complete
+    .text       start:0x0201dc74 end:0x0201dcb8
+
+lib/MW/MSL_C_NITRO_Ai_LE/ansi_files.o:
+    .text       start:0x0201dcb8 end:0x0201dd24
+
+lib/MW/MSL_C_NITRO_Ai_LE/arith.o:
+    complete
+    .text       start:0x0201dd24 end:0x0201dd3c
+
+lib/MW/MSL_C_NITRO_Ai_LE/buffer_io.o:
+    complete
+    .text       start:0x0201dd3c end:0x0201de08
+
+lib/MW/MSL_C_NITRO_Ai_LE/direct_io.o:
+    .text       start:0x0201de08 end:0x0201e204
+
+lib/MW/MSL_C_NITRO_Ai_LE/file_io.o:
+    .text       start:0x0201e204 end:0x0201e388
+
+lib/MW/MSL_C_NITRO_Ai_LE/MSL_C_NITRO_Ai_LE-math.o:
+    .text       start:0x0201e388 end:0x0201e3b4
+
+lib/MW/MSL_C_NITRO_Ai_LE/mbstring.o:
+    .text       start:0x0201e3b4 end:0x0201e4d4
+
+lib/MW/MSL_C_NITRO_Ai_LE/mem.o:
+    complete
+    .text       start:0x0201e4d4 end:0x0201e5ec
+
+lib/MW/MSL_C_NITRO_Ai_LE/mem_funcs.o:
+    complete
+    .text       start:0x0201e5ec end:0x0201e698
+
+lib/MW/MSL_C_NITRO_Ai_LE/misc_io.o:
+    .text       start:0x0201e698 end:0x0201e69c
+
+lib/MW/MSL_C_NITRO_Ai_LE/printf.o:
+    .text       start:0x0201e69c end:0x020207d0
+
+lib/MW/MSL_C_NITRO_Ai_LE/scanf.o:
+    .text       start:0x020207d0 end:0x020218dc
+
+lib/MW/MSL_C_NITRO_Ai_LE/signal.o:
+    .text       start:0x020218dc end:0x02021a20
+
+lib/MW/MSL_C_NITRO_Ai_LE/string.o:
+    .text       start:0x02021a20 end:0x0202212c
+
+lib/MW/MSL_C_NITRO_Ai_LE/strtold.o:
+    .text       start:0x0202212c end:0x02023570
+
+lib/MW/MSL_C_NITRO_Ai_LE/strtoul.o:
+    .text       start:0x02023584 end:0x02023f04
+
+lib/MW/MSL_C_NITRO_Ai_LE/wchar_io.o:
+    .text       start:0x02023f04 end:0x02023f78
+
+lib/MW/MSL_C_NITRO_Ai_LE/e_pow.o:
+    .text       start:0x02023f78 end:0x020251ac
+
+lib/MW/MSL_C_NITRO_Ai_LE/s_copysign.o:
+    complete
+    .text       start:0x020251ac end:0x020251d4
+
+lib/MW/MSL_C_NITRO_Ai_LE/s_fabs.o:
+    complete
+    .text       start:0x020251d4 end:0x020251f8
+
+lib/MW/MSL_C_NITRO_Ai_LE/s_frexp.o:
+    complete
+    .text       start:0x020251f8 end:0x020252b8
+
+lib/MW/MSL_C_NITRO_Ai_LE/s_ldexp.o:
+    complete
+    .text       start:0x020252b8 end:0x0202559c
+
+lib/MW/MSL_C_NITRO_Ai_LE/w_pow.o:
+    complete
+    .text       start:0x0202559c end:0x020255a8
+
+lib/MW/MSL_C_NITRO_Ai_LE/ansi_fp.o:
+    .text       start:0x020255a8 end:0x02026cbc
+
+lib/MW/MSL_C_NITRO_Ai_LE/pool_alloc-2.o:
+    complete
+    .text       start:0x02026cbc end:0x02026cec
+
+lib/MW/MSL_CPP_NITRO_Ai_LE/ios.o:
+    .text       start:0x02026d90 end:0x02026f64
+
+lib/MW/MSL_CPP_NITRO_Ai_LE/locale.o:
+    .text       start:0x02026f64 end:0x02027bb0
+
+lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread.o:
+    .text       start:0x02027bb0 end:0x02027f9c
+
+lib/MW/FP_fastI_v5t_LE/_d_add.o:
+    .text       start:0x02027f9c end:0x020282b4
+
+lib/MW/FP_fastI_v5t_LE/_d_dtof.o:
+    .text       start:0x020282b4 end:0x020283b8
+
+lib/MW/FP_fastI_v5t_LE/_d_dtoi.o:
+    .text       start:0x020283b8 end:0x02028404
+
+lib/MW/FP_fastI_v5t_LE/_d_dtou.o:
+    .text       start:0x02028404 end:0x0202845c
+
+lib/MW/FP_fastI_v5t_LE/_d_dtoull.o:
+    .text       start:0x0202845c end:0x020284e8
+
+lib/MW/FP_fastI_v5t_LE/_d_itod.o:
+    .text       start:0x020284e8 end:0x02028564
+
+lib/MW/FP_fastI_v5t_LE/_d_mul.o:
+    .text       start:0x02028564 end:0x020288c8
+
+lib/MW/FP_fastI_v5t_LE/_d_sqrt.o:
+    complete
+    .text       start:0x020288c8 end:0x02028a54
+
+lib/MW/FP_fastI_v5t_LE/_f_cmp.o:
+    .text       start:0x02029044 end:0x020299d8
+
+lib/MW/FP_fastI_v5t_LE/_f_ftod.o:
+    .text       start:0x020299d8 end:0x02029a5c
+
+lib/MW/FP_fastI_v5t_LE/_f_ftoi.o:
+    .text       start:0x02029a5c end:0x02029a90
+
+lib/MW/FP_fastI_v5t_LE/_f_itof.o:
+    .text       start:0x02029a90 end:0x02029b20
+
+lib/MW/FP_fastI_v5t_LE/_f_mul.o:
+    .text       start:0x02029b20 end:0x02029d00
+
+lib/MW/FP_fastI_v5t_LE/_ll_div.o:
+    .text       start:0x02029f84 end:0x0202a18c
+
+lib/MW/FP_fastI_v5t_LE/_ll_mul.o:
+    .text       start:0x0202a18c end:0x0202a1ac
+
+lib/MW/FP_fastI_v5t_LE/_s32_div_f.o:
+    complete
+    .text       start:0x0202a1ac end:0x0202a3b8
+
+lib/MW/FP_fastI_v5t_LE/_u32_div_f.o:
+    .text       start:0x0202a3b8 end:0x0202a59c
+
+lib/MW/FP_fastI_v5t_LE/ieee_status.o:
+    .text       start:0x0202aaf8 end:0x0202ab0c
+
+lib/MW/NITRO_Runtime_Ai_LE/__nitro_eabi_ini.o:
+    .text       start:0x0202ab0c end:0x0202ab18
+
+lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler.o:
+    .text       start:0x0202ab18 end:0x0202ad2c
+
+lib/MW/NITRO_Runtime_Ai_LE/semihosted_conso.o:
+    .text       start:0x0202ad2c end:0x0202ae00
+
+lib/MW/NITRO_Runtime_Ai_LE/setjmp.o:
+    complete
+    .text       start:0x0202ae00 end:0x0202ae1c
+
+lib/MW/NITRO_Runtime_Ai_LE/compressednumber.o:
+    complete
+    .text       start:0x0202ae1c end:0x0202af4c
+
+lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2.o:
+    .text       start:0x0202af4c end:0x0202c3b0
+
+lib/MW/NITRO_Runtime_Ai_LE/staticinitialize.o:
+    .text       start:0x0202c3b0 end:0x0202c430
+
+lib/MW/NITRO_Runtime_Ai_LE/nmwexception.o:
+    .text       start:0x0202c430 end:0x0202c694
+
+lib/MW/NITRO_Runtime_Ai_LE/cxxabi_alloc.o:
+    .text       start:0x0202c694 end:0x0202c8d0
+
+lib/MW/NITRO_Runtime_Ai_LE/cxxabi_rtti.o:
+    .text       start:0x0202c980 end:0x0202c9fc
+
+lib/NitroSystem/libnnsfnd/list.o:
+    .text       start:0x0202c9fc end:0x0202cbd4
+
+lib/NitroSystem/libnnsfnd/heapcommon.o:
+    .text       start:0x0202cbd4 end:0x0202ccf8
+
+lib/NitroSystem/libnnsfnd/frameheap.o:
+    .text       start:0x0202ccf8 end:0x0202cfb0
+
+lib/NitroSystem/libnnsfnd/archive.o:
+    .text       start:0x0202cfb0 end:0x0202d13c
+
+lib/NitroSystem/libnnsg2d/g2d_nan_load.o:
+    .text       start:0x0202d13c end:0x0202d2ec
+
+lib/NitroSystem/libnnsg2d/g2d_nob_load.o:
+    complete
+    .text       start:0x0202d2ec end:0x0202d41c
+
+lib/NitroSystem/libnnsg2d/g2d_ncg_load.o:
+    complete
+    .text       start:0x0202d41c end:0x0202d49c
+
+lib/NitroSystem/libnnsg2d/g2d_ncl_load.o:
+    complete
+    .text       start:0x0202d49c end:0x0202d534
+
+lib/NitroSystem/libnnsg2d/g2d_load.o:
+    complete
+    .text       start:0x0202d534 end:0x0202d5c4
+
+lib/NitroSystem/libnnsg2d/g2d_animation.o:
+    .text       start:0x0202d5c4 end:0x0202d9b4
+
+lib/NitroSystem/libnnsg2d/g2d_srtcontrol.o:
+    complete
+    .text       start:0x0202d9b4 end:0x0202da50
+
+lib/NitroSystem/libnnsg2d/g2d_cellanimatio.o:
+    .text       start:0x0202da50 end:0x0202dbd4
+
+lib/NitroSystem/libnnsg2d/g2d_celltransfer.o:
+    .text       start:0x0202dbd4 end:0x0202dc10
+
+lib/NitroSystem/libnnsgfd/gfdi_linkedlistv.o:
+    complete
+    .text       start:0x0202dc30 end:0x0202df88
+
+lib/NitroSystem/libnnsgfd/gfd_linkedlistte.o:
+    .text       start:0x0202df88 end:0x0202e2d4
+
+lib/NitroSystem/libnnsgfd/gfd_linkedlistpl.o:
+    .text       start:0x0202e2d4 end:0x0202e488
+
+lib/NitroSystem/libnnssnd/main.o:
+    .text       start:0x0202e488 end:0x0202e704
+
+lib/NitroSystem/libnnssnd/resource_mgr.o:
+    .text       start:0x0202e704 end:0x0202e840
+
+lib/NitroSystem/libnnssnd/waveout.o:
+    .text       start:0x0202e840 end:0x0202eb24
+
+lib/NitroSystem/libnnssnd/player.o:
+    .text       start:0x0202eb24 end:0x0202f474
+
+lib/NitroSystem/libnnssnd/stream.o:
+    .text       start:0x0202f474 end:0x0202fa94
+
+lib/NitroSystem/libnnssnd/capture.o:
+    .text       start:0x0202fa94 end:0x02030238
+
+lib/NitroSystem/libnnssnd/sndarc.o:
+    .text       start:0x02030238 end:0x02030ce8
+
+lib/NitroSystem/libnnssnd/heap.o:
+    .text       start:0x02030ce8 end:0x02031088
+
+lib/NitroSystem/libnnssnd/sndarc_loader.o:
+    .text       start:0x02031088 end:0x020319e4
+
+lib/NitroSystem/libnnssnd/sndarc_player.o:
+    .text       start:0x020319e4 end:0x02031d08
+
+lib/NitroSystem/libnnssnd/sndarc_stream.o:
+    .text       start:0x02031d08 end:0x0203350c
+
+lib/NitroSystem/libnnssnd/output_effect.o:
+    .text       start:0x0203350c end:0x02033a88
+
+lib/NitroSystem/libnnssnd/seqdata.o:
+    complete
+    .text       start:0x02033a88 end:0x02033ad0
+
+lib/NitroSystem/libnnssnd/fader.o:
+    complete
+    .text       start:0x02033ad0 end:0x02033b74
+
+lib/zlib/libz/adler32.o:
+    complete
+    .text       start:0x02033b74 end:0x02033c48
+
+lib/zlib/libz/inffast.o:
+    .text       start:0x02033c48 end:0x02033fcc
+
+lib/zlib/libz/inflate.o:
+    .text       start:0x02033fcc end:0x02034dd8
+
+lib/zlib/libz/inftrees.o:
+    .text       start:0x02034dd8 end:0x020351b8
+
+lib/zlib/libminizip/unzip.o:
+    .text       start:0x020351b8 end:0x02035d28
+
+lib/zlib/libz/zutil.o:
+    .text       start:0x02035d28 end:0x02035d44
+
+lib/Lua/liblua/lapi.o:
+    .text       start:0x02035d44 end:0x0203671c
+
+lib/Lua/liblua/lauxlib.o:
+    .text       start:0x0203671c end:0x02036f3c
+
+lib/Lua/liblua/lbaselib.o:
+    .text       start:0x02036f3c end:0x02037a6c
+
+lib/Lua/liblua/ldebug.o:
+    .text       start:0x02037aec end:0x02038594
+
+lib/Lua/liblua/ldo.o:
+    .text       start:0x02038594 end:0x02038ebc
+
+lib/Lua/liblua/lparser.o:
+    .text       start:0x02038ebc end:0x02038f3c
+
+lib/Lua/liblua/lgc.o:
+    complete
+    .text       start:0x020390dc end:0x02039a08
+
+lib/Lua/liblua/lmem.o:
+    .text       start:0x02039a08 end:0x02039a7c
+
+lib/Lua/liblua/lobject.o:
+    .text       start:0x02039a7c end:0x02039df8
+
+lib/Lua/liblua/lstate.o:
+    .text       start:0x02039df8 end:0x0203a128
+
+lib/Lua/liblua/lstring.o:
+    complete
+    .text       start:0x0203a128 end:0x0203a2dc
+
+lib/Lua/liblua/ltable.o:
+    .text       start:0x0203a2dc end:0x0203aa4c
+
+lib/Lua/liblua/ltablib.o:
+    .text       start:0x0203aa4c end:0x0203b050
+
+lib/Lua/liblua/ltm.o:
+    .text       start:0x0203b050 end:0x0203b0fc
+
+lib/Lua/liblua/lundump.o:
+    .text       start:0x0203b0fc end:0x0203b6e8
+
+lib/Lua/liblua/lvm.o:
+    .text       start:0x0203b7d8 end:0x0203cd3c
+
+lib/Lua/liblua/lzio.o:
+    complete
+    .text       start:0x0203cd3c end:0x0203ce30
+
+lib/NitroSystem/libnnsg3d/glbstate.o:
+    .text       start:0x02085538 end:0x020856a8
+
+lib/NitroSystem/libnnsg3d/kernel.o:
+    .text       start:0x0208580c end:0x02085b4c
+
+lib/NitroSystem/libnnsg3d/model.o:
+    complete
+    .text       start:0x02085b4c end:0x02085c68
+
+lib/NitroSystem/libnnsg3d/maya.o:
+    .text       start:0x020866a0 end:0x020867ac
+
+lib/NitroSystem/libnnsg3d/nsbma.o:
+    .text       start:0x02087f10 end:0x02088008
+
+lib/NitroSystem/libnnsg3d/nsbta.o:
+    .text       start:0x02088288 end:0x02088474
+
+lib/NitroSystem/libnnsg3d/nsbva.o:
+    complete
+    .text       start:0x020884e4 end:0x02088520
+
+lib/NitroSystem/libnnsg3d/res_struct_acces.o:
+    complete
+    .text       start:0x02088520 end:0x020886d0
+
+lib/NitroSystem/libnnsg3d/res_struct_acces-2.o:
+    complete
+    .text       start:0x020886d0 end:0x02088700

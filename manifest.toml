@@ -1,0 +1,59 @@
+manifest_ver_str = "0.1"
+import = ["windows/tools.toml"]
+
+[build]
+dir = "build"
+extract_dir = "extract"
+ninja_cpu_core_pool = -1
+
+[dsd]
+config = "dsd-config/arm9/config.yaml"
+
+[source]
+dirs = ["src"]
+exclude = ["src/vendor"]
+include = []
+
+[profile]
+default = "game"
+
+[profile.game]
+# mwccarm 1.2 SP3: the build that gives the ROM's bytes for all 339 Lua, zlib and unzip functions the game holds
+# (python windows/compiler_test.py; 1.2 SP4 differs in 3, every other build in about 290). Those are Thumb, built with
+# "-thumb"; whether the game's own code has the same flags is not checked yet.
+compiler = "1.2/sp3"
+cflags = ["-O4,p", "-enum int", "-char signed", "-proc arm946e", "-gccext,on", "-fp soft", "-inline noauto", "-str noreuse", "-str pool", "-Cpp_exceptions off", "-RTTI off", "-interworking", "-w off", "-sym on", "-gccinc", "-msgstyle gcc", "-enc SJIS", "-flag c99"]
+
+[linker]
+flags = ["-proc arm946e", "-interworking", "-map closure,unused", "-msgstyle gcc", "-nostdlib"]
+arm9_flags = ["-m Entry"]
+
+[rom]
+name = "trackmania_ds"
+long_name = "TrackMania DS (U)"
+base = "rom/TrackMania DS (U).nds"
+sha1 = "cb3d7bc711edd63b3a079375bbab719d8f6f1ade"
+arm7_bios = "rom/bios7.bin"
+
+[lib.NitroSDK]
+prebuilt = ["src/vendor/NitroSDK/lib/ARM9-TS/Rom"]
+include = ["src/vendor/NitroSDK/include"]
+context = ["nitro/types.h"]
+
+[lib.MW]
+prebuilt = ["src/vendor/mw_D"]
+include = ["src/vendor/CW for NINTENDO DS V2.0/ARM_EABI_Support/msl/MSL_C/MSL_Common/Include", "src/vendor/CW for NINTENDO DS V2.0/ARM_EABI_Support/msl/MSL_C/MSL_ARM/Include"]
+
+# Variant E adds NitroSystem, which the stock manifest does not have: both builds of each library, from the release
+# select_mw.py --nns chose for this ROM (NNS_Library-20070314a/libnnsfnd.a, NNS_Library-20070314a/libnnsfnd.thumb.a, NNS_Library-20070314a/libnnsg2d.a, NNS_Library-20070314a/libnnsg2d.thumb.a, NNS_Library-20050901/libnnsg3d.a, NNS_Library-20050901/libnnsg3d.thumb.a, NNS_Library-20070314a/libnnsgfd.a, NNS_Library-20070314a/libnnsgfd.thumb.a, NNS_Library-20070314a/libnnssnd.a, NNS_Library-20070314a/libnnssnd.thumb.a).
+[lib.NitroSystem]
+prebuilt = ["src/vendor/nns_E"]
+
+# Lua as the game links it (copied from trackmania-nds	rackmania_lua; TM_CHANGES.diff lists the game's changes).
+[lib.Lua]
+prebuilt = ["src/vendor/lua"]
+
+# zlib 1.2.2 and minizip (unzip 0.15, changed by the game's developers), built by src/vendor/zlib/build.py
+# into libz.a and libminizip.a. Copied from the old project trackmania-nds	rackmania-decomp.
+[lib.zlib]
+prebuilt = ["src/vendor/zlib"]

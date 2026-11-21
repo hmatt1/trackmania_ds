@@ -1,0 +1,113 @@
+"""python windows/build_vendor_libs.py [--check]: build liblua.a, libz.a and libminizip.a from their sources.
+
+Replaces src/vendor/lua/Makefile and src/vendor/zlib/build.py of the old project, which need Linux tools and
+arm-none-eabi-ar. Compiler and flags are theirs: mwccarm 1.2 SP3, Thumb (python windows/compiler_test.py shows
+that this build gives the ROM's bytes for all 339 functions the game holds).
+
+The allocator names. In the ROM, Lua's and zlib's calls to the allocator go to three stubs of the game
+(0x02077210, 0x02077200, 0x02077208), not to MSL's malloc and free, which are in the ROM too (0x0201dc94,
+0x0201dc74). So the developers built these files with the calls bound to other names. Here:
+  Lua    l_realloc and l_free (the macros lmem.c provides for this) call game_realloc and game_free
+  zlib   zutil.c is compiled with malloc and free defined as game_malloc and game_free
+The names game_* are ours; the code is the same byte for byte, only the name on the call differs.
+
+--check  build into build/vendor_libs only and compare every function with the archives in place.
+The archives are written by this script (plain `ar` format, members in the old archives' order, no symbol
+index: the matcher and extract_member.py read members, and the linker gets single objects).
+"""
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(os.path.abspath(__file__)).parents[1]
+FSEND = ROOT.parent
+sys.path.insert(0, os.path.join(str(ROOT), "tools"))
+from filetypes import elf  # noqa: E402
+
+MWCC = FSEND / "mwccarm/1.2/sp3/mwccarm.exe"
+ENV = dict(os.environ, LM_LICENSE_FILE=str(FSEND / "mwccarm/license.dat"))
+LUA, ZLIB = ROOT / "src/vendor/lua", ROOT / "src/vendor/zlib"
+SDK_INC = ROOT / "src/vendor/NitroSDK/include"
+BASE = "-c -O4,p -thumb -proc arm946e -interworking -fp soft -enum int -char signed -gccext,on -inline noauto " \
+       "-w off -gccinc -msgstyle gcc -str pool -Cpp_exceptions off".split()
+MSL = ["-i", str(LUA / "msl/common"), "-i", str(LUA / "msl/arm")]
+LUA_FLAGS = BASE + MSL + ["-i", str(LUA), "-prefix", "tm_prefix.h", "-i", str(LUA / "include"), "-i", str(LUA / "src")]
+Z_FLAGS = BASE + ["-lang", "c", "-DNO_GZIP"] + MSL + ["-i", str(ZLIB), "-i", str(ZLIB / "minizip"), "-prefix", "ansi_prefix.ARM.h"]
+EXTRA = {
+    "zutil.c": ["-Dmalloc=game_malloc", "-Dfree=game_free"],
+    "unzip.c": ["-DSDK_ARM9", "-DSDK_TS", "-DSDK_CW", "-DSDK_FINALROM", "-DUNZ_DTCM_EXTERN", "-i", str(SDK_INC)],
+}
+LUA_SRC = ["lapi", "lib/lauxlib", "lib/lbaselib", "lcode", "lib/ldblib", "ldebug", "ldo", "ldump", "lfunc", "lgc", "llex",
+           "lib/lmathlib", "lmem", "lib/loadlib", "lobject", "lopcodes", "lparser", "lstate", "lstring", "lib/lstrlib",
+           "ltable", "lib/ltablib", "ltests", "ltm", "lundump", "lvm", "lzio"]
+LIBS = {
+    LUA / "liblua.a": [(LUA / "src" / f"{s}.c", LUA_FLAGS) for s in LUA_SRC],
+    ZLIB / "libz.a": [(ZLIB / f"{s}.c", Z_FLAGS) for s in ("adler32", "compress", "crc32", "deflate", "gzio", "infback", "inffast",
+                                                              "inflate", "inftrees", "trees", "uncompr", "zutil")],
+    ZLIB / "libminizip.a": [(ZLIB / "minizip/unzip.c", Z_FLAGS)],
+}
+
+
+def write_ar(path, objects):
+    out = bytearray(b"!<arch>\n")
+    for o in objects:
+        body = o.read_bytes()
+        name = o.name + "/"
+        assert len(name) <= 16, name
+        out += f"{name:<16}{0:<12}{0:<6}{0:<6}{'644':<8}{len(body):<10}`\n".encode()
+        out += body + (b"\n" if len(body) & 1 else b"")
+    path.write_bytes(bytes(out))
+
+
+def funcs(path):
+    """{(member, symbol): (code bytes, [(offset, type, target name)])} of the functions of an archive."""
+    res = {}
+    for o in elf.read_objects(path):
+        for s in o.functions():
+            code = o.sections[s.shndx].data[s.value:s.value + s.size]
+            rel = sorted((r.offset - s.value, r.type, r.symbol.name) for r in o.relocs.get(s.shndx, ()) if s.value <= r.offset < s.value + s.size)
+            res[(o.member, s.name)] = (bytes(code), rel)
+    return res
+
+
+def main():
+    check = "--check" in sys.argv
+    work = ROOT / "build/vendor_libs"
+    built = {}
+    for lib, sources in LIBS.items():
+        objs = []
+        for src, flags in sources:
+            out = work / lib.stem / (src.stem + ".o")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            if out.exists():
+                out.unlink()
+            r = subprocess.run([str(MWCC), *flags, *EXTRA.get(src.name, []), str(src), "-o", str(out)], env=ENV,
+                               capture_output=True, text=True, errors="replace", cwd=src.parent)
+            if not out.exists():
+                sys.exit(f"{src.name} did not compile:\n{(r.stdout + r.stderr)[-1500:]}")
+            objs.append(out)
+        new = work / lib.name
+        write_ar(new, objs)
+        built[lib] = new
+    for lib, new in built.items():
+        a, b = funcs(lib) if lib.exists() else {}, funcs(new)
+        code = [k for k in a if k in b and a[k][0] != b[k][0]]
+        names = [(k, [(x, y) for x, y in zip(a[k][1], b[k][1]) if x != y]) for k in a if k in b and a[k][0] == b[k][0] and a[k][1] != b[k][1]]
+        print(f"{lib.name}: {len(b)} functions; against the archive in place: {len(set(a) ^ set(b))} not in both, "
+              f"{len(code)} with other code, {len(names)} with another name on a call")
+        for k in code:
+            print(f"    other code: {k[0]} {k[1]}")
+        for k, d in names:
+            print(f"    {k[0]} {k[1]}: " + ", ".join(f"{x[2]} -> {y[2]}" for x, y in d))
+        if not check:
+            backup = ROOT / "build/vendor_backup"
+            backup.mkdir(parents=True, exist_ok=True)
+            if lib.exists() and not (backup / lib.name).exists():
+                (backup / lib.name).write_bytes(lib.read_bytes())
+            lib.write_bytes(new.read_bytes())
+    print("checked only; the archives in place are unchanged" if check else "archives written (the first ones are kept in build/vendor_backup)")
+
+
+if __name__ == "__main__":
+    main()

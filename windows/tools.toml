@@ -1,0 +1,60 @@
+# tools/tools.toml of nds_bootstrapper with this machine's python, ninja and dsd (Windows).
+[tools.dependencies]
+python = "python"
+ninja  = "ninja"
+
+
+[tools.ds]
+dsd = "tools/dsd.exe"
+wibo = "tools/wibo"
+
+
+[tools.objdiff]
+objdiff     = "tools/objdiff"      # the GUI
+objdiff_cli = "tools/objdiff-cli"  # progress reports
+
+
+# The Metrowerks compiler suite (mwccarm, mwldarm): one folder per version.
+[mwcc]
+root = "tools/mwccarm"
+
+
+# Custom ninja rules, written into build.ninja as they are. The command runs
+# from the project root and reads $builddir, $mwcc_root, each tool above
+# (as $sha1, $python, ...) and its own vars, as $name. libs.toml may have
+# [rule.<name>] tables too. A rule may give `script`, Python that configure writes to
+# build/rules/<name>.py; its command runs it as $script. `output` may be a list.
+# Setup steps (downloads) are not rules: see [setup.<name>] below.
+
+
+# Setup steps, run once by tools/bootstrap/setup_tools.py, never by ninja. Each runs its
+# command (a shell command, from the project root) only when its output is missing. The
+# command reads $out, $builddir, $mwcc_root and its own vars, as $name. To get a tool
+# another way (a local zip, say), change the command.
+#
+# get_mwcc puts the compilers in $mwcc_root; its output is one compiler that must exist.
+[setup.get_mwcc]
+output      = "tools/mwccarm/2.0/sp1p5/mwccarm.exe"
+description = "DOWNLOAD mwccarm"
+command     = "mkdir -p $builddir && curl -fL -o $builddir/mwccarm.zip $url && echo '$hash  $builddir/mwccarm.zip' | sha1sum -c - && unzip -q -o $builddir/mwccarm.zip -d $builddir/unzipped && cp -r $builddir/unzipped/mwccarm/. $mwcc_root/ && rm -r $builddir/unzipped $builddir/mwccarm.zip"
+
+[setup.get_mwcc.vars]
+url  = "http://decomp.aetias.com/files/mwccarm.zip"
+hash = "129c228aa2bb89dc1b123d86f75db84b15926a9a"       # the SHA1 of the zip at url
+
+
+# wibo runs the Windows tools on Linux. The release binary is pinned by tag and
+# SHA256: release 1.2.0, whose tag points at c1a7d472 on decompals/wibo.
+[setup.get_wibo]
+output      = "tools/wibo"
+description = "DOWNLOAD wibo"
+command     = "mkdir -p $builddir && curl -fL -o $builddir/wibo.part $url && echo '$hash  $builddir/wibo.part' | sha256sum -c - && chmod +x $builddir/wibo.part && mv $builddir/wibo.part $out"
+
+[setup.get_wibo.vars]
+url  = "https://github.com/decompals/wibo/releases/download/1.2.0/wibo-i686"
+hash = "2575d3b0a2f408b2c2b0850db56f1af5d005a138394a6774eba77b6708ecc304"
+
+
+# Older compiler (DS 1.2): put its folder under [mwcc] root (tools/mwccarm/1.2/<x>) and set the
+# `compiler` of the profile that should use it; the profile's cflags change too, see the note
+# at the top of the library files in manifest/ ("-ipa file" becomes "-flag c99").
