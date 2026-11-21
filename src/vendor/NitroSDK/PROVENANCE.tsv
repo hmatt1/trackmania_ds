@@ -1,0 +1,625 @@
+# NitroSDK_4_1_30003: every object is copied whole from the SDK folder named; see tools/fleet/sdk41.py (build).
+# ROMs of the group: castlevania_order_of_ecclesia_e, exit_ds_e, final_fantasy_tactics_a2_grimoire_of_the_rift_e, mario_sonic_at_the_olympic_games_e, ninja_gaiden_dragon_sword_e, sid_meier_s_civilization_revolution_e, trackmania_ds_e, trackmania_ds_u
+# ROMs read bare (sdk41_test.py), second to those: 353
+archive	object	status	taken_from	equally_fitting	roms_showing	versions (columns holding each)	note	bare_roms_showing
+crt0.o	crt0.o	confirmed (tie)	4.2	4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2 | 4.2p1 | 4.2p3 | 4.2p9	BARE ROMS AGAINST: 2 of 353 showing it (4.0: 351, 4.2: 2, 4.2p1: 2, 4.2p3: 2, 4.2p9: 2) version word 04027530 replaced by 04017533	353
+libcard.a	card_common.o	confirmed (tie)	4.2	4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3		327
+libcard.a	card_spi.o	built from source	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	BUILT FROM SOURCE: card_spi.c revision 1.31: 4.0 plus the 32 Mb FLASH case, without the fields added in 1.33 and 1.34; mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave not seen, 4.2 (NOT CONFIRMED: fallback column) Bare ROMs: 322 show the object, 0 against the built one, 322 against 4.2	0
+libcard.a	card_backup.o	confirmed	4.0	4.0	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9		322
+libcard.a	card_rom.o	confirmed	4.2	4.2 4.2p1 4.2p9	8	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3		327
+libcard.a	card_request.o	confirmed	4.2	4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9		327
+libcard.a	card_pullout.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		327
+libcard.a	card_dhc.o	one version	4.2p3	4.2p3	0	4.2p3		0
+libcard.thumb.a	card_common.o	confirmed by bare ROMs (tie)	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3		26
+libcard.thumb.a	card_spi.o	built from source	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	BUILT FROM SOURCE: card_spi.c revision 1.31: 4.0 plus the 32 Mb FLASH case, without the fields added in 1.33 and 1.34; mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave not seen, 4.2 (NOT CONFIRMED: fallback column) Bare ROMs: 25 show the object, 0 against the built one, 25 against 4.2	0
+libcard.thumb.a	card_backup.o	confirmed by bare ROMs	4.0	4.0	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		25
+libcard.thumb.a	card_rom.o	confirmed by bare ROMs	4.2	4.2 4.2p1 4.2p9	0	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3		26
+libcard.thumb.a	card_request.o	confirmed by bare ROMs	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		26
+libcard.thumb.a	card_pullout.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		26
+libcard.thumb.a	card_dhc.o	one version	4.2p3	4.2p3	0	4.2p3		0
+libcht.a	pictocatch.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	3	4.0=4.2=4.2p1=4.2p3=4.2p9		80
+libcht.thumb.a	pictocatch.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		6
+libcp.a	cp_context.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		353
+libcp.thumb.a	cp_context.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.a	ctrdg.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		326
+libctrdg.a	ctrdg_proc.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9		326
+libctrdg.a	ctrdg_vib.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	2	4.0=4.2=4.2p1=4.2p3=4.2p9		9
+libctrdg.a	ctrdg_backup.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.a	ctrdg_flash_comm	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.a	ctrdg_flash_at29	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.a	ctrdg_flash_le26	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.a	ctrdg_flash_le39	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.a	ctrdg_flash_mx29	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.a	ctrdg_flash_mx29#2	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.a	ctrdg_sram.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.a	ctrdg_task.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		326
+libctrdg.thumb.a	ctrdg.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		27
+libctrdg.thumb.a	ctrdg_proc.o	confirmed by bare ROMs (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		27
+libctrdg.thumb.a	ctrdg_vib.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.thumb.a	ctrdg_backup.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.thumb.a	ctrdg_flash_comm	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.thumb.a	ctrdg_flash_at29	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.thumb.a	ctrdg_flash_le26	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.thumb.a	ctrdg_flash_le39	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.thumb.a	ctrdg_flash_mx29	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.thumb.a	ctrdg_flash_mx29#2	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.thumb.a	ctrdg_sram.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libctrdg.thumb.a	ctrdg_task.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		27
+libdgt.a	hash1.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	5	4.0 | 4.2=4.2p1=4.2p3=4.2p9		36
+libdgt.a	hash2.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9		113
+libdgt.a	hmac.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9		112
+libdgt.a	sha1-arm4cw.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libdgt.a	sha1s-arm4cw.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libdgt.thumb.a	hash1.o	confirmed by bare ROMs (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		9
+libdgt.thumb.a	hash2.o	confirmed by bare ROMs (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		13
+libdgt.thumb.a	hmac.o	confirmed by bare ROMs (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		13
+libdgt.thumb.a	sha1-arm4cw.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libdgt.thumb.a	sha1s-arm4cw.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libe3s.a	e3s_comm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libe3s.thumb.a	e3s_comm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libenv.a	env_system.o	not seen	4.2	4.2	0	4.0=4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libenv.thumb.a	env_system.o	not seen	4.2	4.2	0	4.0=4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libext.a	ext_scrntest.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libext.a	ext_keycontrol.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libext.thumb.a	ext_scrntest.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libext.thumb.a	ext_keycontrol.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libfs.a	fs_command.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		328
+libfs.a	fs_command_defau	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9		328
+libfs.a	fs_archive.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		328
+libfs.a	fs_file.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		328
+libfs.a	fs_rom.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9		328
+libfs.a	fs_mem.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		2
+libfs.a	fs_overlay.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		114
+libfs.thumb.a	fs_command.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		25
+libfs.thumb.a	fs_command_defau	confirmed by bare ROMs (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		25
+libfs.thumb.a	fs_archive.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		25
+libfs.thumb.a	fs_file.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		25
+libfs.thumb.a	fs_rom.o	confirmed by bare ROMs (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		25
+libfs.thumb.a	fs_mem.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libfs.thumb.a	fs_overlay.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		12
+libfx.a	fx_sincos.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libfx.a	fx_mtx22.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	3	4.0=4.2=4.2p1=4.2p3=4.2p9		63
+libfx.a	fx_mtx33.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		193
+libfx.a	fx_mtx43.o	confirmed	4.2	4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9		250
+libfx.a	fx_mtx44.o	confirmed	4.2	4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9		269
+libfx.a	fx_cp.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		309
+libfx.a	fx_vec.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		261
+libfx.a	fx_trig.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		34
+libfx.a	fx_atan.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	2	4.0=4.2=4.2p1=4.2p3=4.2p9		97
+libfx.a	fx_atanidx.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		142
+libfx.a	fx.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		8
+libfx.a	fx_asinacosidx.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		44
+libfx.thumb.a	fx_sincos.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libfx.thumb.a	fx_mtx22.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libfx.thumb.a	fx_mtx33.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		17
+libfx.thumb.a	fx_mtx43.o	confirmed by bare ROMs	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		23
+libfx.thumb.a	fx_mtx44.o	confirmed by bare ROMs	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		21
+libfx.thumb.a	fx_cp.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		26
+libfx.thumb.a	fx_vec.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		20
+libfx.thumb.a	fx_trig.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		4
+libfx.thumb.a	fx_atan.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		11
+libfx.thumb.a	fx_atanidx.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		10
+libfx.thumb.a	fx.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		8
+libfx.thumb.a	fx_asinacosidx.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		8
+libgx.a	gx.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		319
+libgx.a	gxstate.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		317
+libgx.a	gx_vramcnt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		318
+libgx.a	gx_bgcnt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	5	4.0=4.2=4.2p1=4.2p3=4.2p9		272
+libgx.a	g2.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		222
+libgx.a	g3b.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		5
+libgx.a	g3c.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	2	4.0=4.2=4.2p1=4.2p3=4.2p9		63
+libgx.a	g3imm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		7
+libgx.a	g3x.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		283
+libgx.a	g3_util.o	confirmed	4.2	4.2 4.2p1 4.2p3 4.2p9	4	4.0 | 4.2=4.2p1=4.2p3=4.2p9		193
+libgx.a	gx_load2d.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		311
+libgx.a	gx_load3d.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		274
+libgx.a	g3.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		46
+libgx.a	gxasm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		256
+libgx.thumb.a	gx.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		31
+libgx.thumb.a	gxstate.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		31
+libgx.thumb.a	gx_vramcnt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		31
+libgx.thumb.a	gx_bgcnt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		24
+libgx.thumb.a	g2.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		19
+libgx.thumb.a	g3b.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libgx.thumb.a	g3c.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		13
+libgx.thumb.a	g3imm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libgx.thumb.a	g3x.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		31
+libgx.thumb.a	g3_util.o	confirmed by bare ROMs	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		13
+libgx.thumb.a	gx_load2d.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		31
+libgx.thumb.a	gx_load3d.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		29
+libgx.thumb.a	g3.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		13
+libgx.thumb.a	gxasm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		28
+libmath.a	math.o	confirmed	4.0	4.0	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9		153
+libmath.a	dgt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	3	4.0=4.2=4.2p1=4.2p3=4.2p9		21
+libmath.a	crc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	5	4.0=4.2=4.2p1=4.2p3=4.2p9		78
+libmath.a	checksum.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	3	4.0=4.2=4.2p1=4.2p3=4.2p9		37
+libmath.a	qsort.o	confirmed	4.2	4.2 4.2p1 4.2p3 4.2p9	1	4.0 | 4.2=4.2p1=4.2p3=4.2p9		26
+libmath.a	fft.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		1
+libmath.thumb.a	math.o	confirmed by bare ROMs	4.0	4.0	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		18
+libmath.thumb.a	dgt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		9
+libmath.thumb.a	crc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		12
+libmath.thumb.a	checksum.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		4
+libmath.thumb.a	qsort.o	confirmed by bare ROMs	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		5
+libmath.thumb.a	fft.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmb.a	mb_parent.o	confirmed	4.0	4.0	7	4.0 | 4.2=4.2p1=4.2p3=4.2p9		90
+libmb.a	mb_child.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	3	4.0 | 4.2=4.2p1=4.2p3=4.2p9		51
+libmb.a	mb_fileinfo.o	confirmed	4.0	4.0	7	4.0 | 4.2=4.2p1=4.2p3=4.2p9		92
+libmb.a	mb_common.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		90
+libmb.a	mb_gameinfo.o	confirmed	4.0	4.0	7	4.0 | 4.2=4.2p1=4.2p3=4.2p9		112
+libmb.a	mb_wm_base.o	built from source	4.2	4.2 4.2p1 4.2p3 4.2p9	7	4.0 | 4.2=4.2p1=4.2p3=4.2p9	BUILT FROM SOURCE: mb_wm_base.c revision 1.17: 4.0 plus the endReq tests in MBi_ParentCallback and MBi_ChildCallback; mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave confirmed, 4.2 Bare ROMs: 93 show the object, 0 against the built one, 90 against 4.2	93
+libmb.a	mb_cache.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		90
+libmb.a	mb_task.o	confirmed	4.2	4.2 4.2p1 4.2p3 4.2p9	7	4.0 | 4.2=4.2p1=4.2p3=4.2p9		93
+libmb.a	mb_fake_child.o	confirmed	4.2	4.2 4.2p1 4.2p3 4.2p9	3	4.0 | 4.2=4.2p1=4.2p3=4.2p9		24
+libmb.a	mb_wm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	3	4.0=4.2=4.2p1=4.2p3=4.2p9		24
+libmb.a	mb_block.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		90
+libmb.thumb.a	mb_parent.o	confirmed by bare ROMs	4.0	4.0	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		13
+libmb.thumb.a	mb_child.o	confirmed by bare ROMs (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		6
+libmb.thumb.a	mb_fileinfo.o	confirmed by bare ROMs	4.0	4.0	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		13
+libmb.thumb.a	mb_common.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		13
+libmb.thumb.a	mb_gameinfo.o	confirmed by bare ROMs	4.0	4.0	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		13
+libmb.thumb.a	mb_wm_base.o	built from source	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	BUILT FROM SOURCE: mb_wm_base.c revision 1.17: 4.0 plus the endReq tests in MBi_ParentCallback and MBi_ChildCallback; mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave confirmed by bare ROMs, 4.2 Bare ROMs: 13 show the object, 0 against the built one, 13 against 4.2	13
+libmb.thumb.a	mb_cache.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		13
+libmb.thumb.a	mb_task.o	confirmed by bare ROMs	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		13
+libmb.thumb.a	mb_fake_child.o	confirmed by bare ROMs	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		4
+libmb.thumb.a	mb_wm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		4
+libmb.thumb.a	mb_block.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		13
+libmi.a	mi_wram.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.a	mi_dma.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3 | 4.2p9		327
+libmi.a	mi_dma_hblank.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.a	mi_dma_vblank.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.a	mi_dma_mainmem.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.a	mi_dma_gxcommand	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		196
+libmi.a	mi_memory.o	confirmed	4.2	4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9	BARE ROMS AGAINST: 2 of 327 showing it (4.0: 325, 4.2=4.2p1=4.2p3=4.2p9: 2)	327
+libmi.a	mi_swap.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.a	mi_uncompress.o	built from source	4.2	4.2 4.2p1 4.2p3 4.2p9	2	4.0 | 4.2=4.2p1=4.2p3=4.2p9	BUILT FROM SOURCE: mi_uncompress.c as in 4.0 (the file changed on 2007/11/02 only); mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave confirmed, 4.2 (BARE ROMS AGAINST: 2 of 92 showing it (4.0: 74, 4.2=4.2p1=4.2p3=4.2p9: 2)) Bare ROMs: 156 show the object, 2 against the built one, 144 against 4.2	92
+libmi.a	mi_byteaccess.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.a	mi_stream.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		2
+libmi.a	mi_card.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		7
+libmi.a	mi_dma_card.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		327
+libmi.a	mi_uncomp_stream	built from source	4.0	4.0	1	4.0 | 4.2=4.2p1=4.2p3=4.2p9	BUILT FROM SOURCE: mi_uncomp_stream.c as in 4.0 (the file changed on 2007/11/02 only); mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave no version fits, 4.0 (other bytes in the ROMs: MI_ReadUncompRL8 [ninja_gaiden_dragon_sword_e: fits none] BARE ROMS AGAINST: 17 of 32 showing it (4.0: 17, 4.2=4.2p1=4.2p3=4.2p9: 27)) Bare ROMs: 32 show the object, 0 against the built one, 20 against 4.0	32
+libmi.a	mi_compress.o	confirmed	4.0	4.0	1	4.0 | 4.2=4.2p1=4.2p3=4.2p9		35
+libmi.a	mi_exmemory.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.a	mi_init.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.a	mi_cache.o	one version	4.2	4.2 4.2p1 4.2p3 4.2p9	1	4.2=4.2p1=4.2p3=4.2p9		28
+libmi.thumb.a	mi_wram.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.thumb.a	mi_dma.o	confirmed by bare ROMs (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3 | 4.2p9		26
+libmi.thumb.a	mi_dma_hblank.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.thumb.a	mi_dma_vblank.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.thumb.a	mi_dma_mainmem.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.thumb.a	mi_dma_gxcommand	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		22
+libmi.thumb.a	mi_memory.o	confirmed by bare ROMs	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		26
+libmi.thumb.a	mi_swap.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.thumb.a	mi_uncompress.o	built from source	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	BUILT FROM SOURCE: mi_uncompress.c as in 4.0 (the file changed on 2007/11/02 only); mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave confirmed by bare ROMs, 4.2 Bare ROMs: 16 show the object, 0 against the built one, 15 against 4.2	7
+libmi.thumb.a	mi_byteaccess.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.thumb.a	mi_stream.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.thumb.a	mi_card.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		1
+libmi.thumb.a	mi_dma_card.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		26
+libmi.thumb.a	mi_uncomp_stream	built from source	4.0	4.0	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	BUILT FROM SOURCE: mi_uncomp_stream.c as in 4.0 (the file changed on 2007/11/02 only); mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave confirmed by bare ROMs, 4.0 Bare ROMs: 5 show the object, 0 against the built one, 0 against 4.0	5
+libmi.thumb.a	mi_compress.o	confirmed by bare ROMs	4.0	4.0	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		2
+libmi.thumb.a	mi_exmemory.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.thumb.a	mi_init.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libmi.thumb.a	mi_cache.o	one version	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.2=4.2p1=4.2p3=4.2p9		7
+libos.CALLTRACE.a	os_calltrace.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.CALLTRACE.thumb.a	os_calltrace.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.FUNCTIONCOST.a	os_functioncost.	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.FUNCTIONCOST.thumb.a	os_functioncost.	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.a	os_irqhandler.o	confirmed	4.2	4.2 4.2p1 4.2p9	7	4.0=4.2p3 | 4.2=4.2p1=4.2p9		322
+libos.a	os_irqtable.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		322
+libos.a	os_interrupt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		322
+libos.a	os_spinlock.o	confirmed	4.2	4.2 4.2p1 4.2p9	7	4.0=4.2p3 | 4.2=4.2p1=4.2p9		322
+libos.a	os_printf.o	set by run	4.2	4.0	5	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3	SET BY RUN EVIDENCE (the rule gave confirmed, 4.0): source log: os_printf.c 1.51 of 2007/04/20 (OS_VSNPrintf replaced by STD_TVSNPrintf, Note 46-18 of 4.1 PR) is 4.2 last revision; 4.0 object fitted only because its OS_VSNPrintf has the bytes of STD_TVSNPrintf	194
+libos.a	os_thread.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p9	7	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9		322
+libos.a	os_context.o	confirmed	4.2	4.2 4.2p1 4.2p9	7	4.0=4.2p3 | 4.2=4.2p1=4.2p9		322
+libos.a	os_emulator.o	confirmed by bare ROMs (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3 | 4.2p9		2
+libos.a	os_message.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		304
+libos.a	os_mutex.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		322
+libos.a	os_cache.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2p3 | 4.2=4.2p1=4.2p9		322
+libos.a	os_init.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		322
+libos.a	os_arena.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		322
+libos.a	os_alloc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		282
+libos.a	os_tcm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.a	os_protectionuni	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.a	os_protectionreg	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.a	os_exception.o	confirmed	4.2	4.2 4.2p1 4.2p9	7	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3		322
+libos.a	os_timer.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		17
+libos.a	os_tick.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		313
+libos.a	os_alarm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		215
+libos.a	os_valarm.o	confirmed	4.0	4.0	7	4.0 | 4.2=4.2p1=4.2p3=4.2p9	tie of 4.0 4.2=4.2p1=4.2p3=4.2p9 narrowed: only these fit all 322 bare ROMs showing it	322
+libos.a	os_system.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		1
+libos.a	os_profile.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.a	os_reset.o	confirmed (tie)	4.2	4.2 4.2p1 4.2p9	7	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9		322
+libos.a	os_ownerinfo.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9		257
+libos.a	os_vramexclusive	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	7	4.0=4.2=4.2p1=4.2p3=4.2p9		322
+libos.a	os_china.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos.a	os_argument.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.a	os_entropy.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	4	4.0=4.2=4.2p1=4.2p3=4.2p9		33
+libos.a	os_terminate_pro	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.a	digit_chrdata.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.a	logo_forchina_ch	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.a	logo_forchina_pa	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.a	logo_forchina_sc	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.a	notes_forchina_c	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.a	notes_forchina_s	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	os_irqhandler.o	confirmed	4.2	4.2 4.2p1 4.2p9	1	4.0=4.2p3 | 4.2=4.2p1=4.2p9		31
+libos.thumb.a	os_irqtable.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		31
+libos.thumb.a	os_interrupt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		31
+libos.thumb.a	os_spinlock.o	confirmed	4.2	4.2 4.2p1 4.2p9	1	4.0=4.2p3 | 4.2=4.2p1=4.2p9		31
+libos.thumb.a	os_printf.o	set by run	4.2	4.0	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	SET BY RUN EVIDENCE (the rule gave confirmed by bare ROMs, 4.0): source log: os_printf.c 1.51 of 2007/04/20 (OS_VSNPrintf replaced by STD_TVSNPrintf, Note 46-18 of 4.1 PR) is 4.2 last revision; 4.0 object fitted only because its OS_VSNPrintf has the bytes of STD_TVSNPrintf	16
+libos.thumb.a	os_thread.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p9	1	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9		31
+libos.thumb.a	os_context.o	confirmed	4.2	4.2 4.2p1 4.2p9	1	4.0=4.2p3 | 4.2=4.2p1=4.2p9		31
+libos.thumb.a	os_emulator.o	not seen	4.2	4.2	0	4.0=4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: column of libos.a, where it is confirmed by bare ROMs (tie)	0
+libos.thumb.a	os_message.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		28
+libos.thumb.a	os_mutex.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		31
+libos.thumb.a	os_cache.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2p3 | 4.2=4.2p1=4.2p9		31
+libos.thumb.a	os_init.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		31
+libos.thumb.a	os_arena.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		31
+libos.thumb.a	os_alloc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		31
+libos.thumb.a	os_tcm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	os_protectionuni	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	os_protectionreg	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	os_exception.o	confirmed	4.2	4.2 4.2p1 4.2p9	1	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3		31
+libos.thumb.a	os_timer.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	os_tick.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		31
+libos.thumb.a	os_alarm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		30
+libos.thumb.a	os_valarm.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0 | 4.2=4.2p1=4.2p3=4.2p9		31
+libos.thumb.a	os_system.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	os_profile.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	os_reset.o	confirmed (tie)	4.2	4.2 4.2p1 4.2p9	1	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	tie of 4.0 4.2=4.2p1 4.2p3 4.2p9 narrowed: only these fit all 31 bare ROMs showing it	31
+libos.thumb.a	os_ownerinfo.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9		25
+libos.thumb.a	os_vramexclusive	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		31
+libos.thumb.a	os_china.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos.thumb.a	os_argument.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	os_entropy.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0=4.2=4.2p1=4.2p3=4.2p9		15
+libos.thumb.a	os_terminate_pro	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	digit_chrdata.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	logo_forchina_ch	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	logo_forchina_pa	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	logo_forchina_sc	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	notes_forchina_c	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos.thumb.a	notes_forchina_s	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_irqhandler.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.a	os_irqtable.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_interrupt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_spinlock.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.a	os_printf.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3	NOT CONFIRMED: fallback column	0
+libos_TS0.a	os_thread.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.a	os_context.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.a	os_emulator.o	not seen	4.2	4.2	0	4.0=4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.a	os_message.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_mutex.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_cache.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.a	os_init.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_arena.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_alloc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_tcm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_protectionuni	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_protectionreg	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_exception.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3	NOT CONFIRMED: fallback column	0
+libos_TS0.a	os_timer.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_tick.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_alarm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_valarm.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.a	os_system.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_profile.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_reset.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.a	os_ownerinfo.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.a	os_vramexclusive	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_china.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.a	os_argument.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_entropy.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	os_terminate_pro	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	digit_chrdata.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	logo_forchina_ch	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	logo_forchina_pa	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	logo_forchina_sc	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	notes_forchina_c	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.a	notes_forchina_s	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_irqhandler.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.thumb.a	os_irqtable.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_interrupt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_spinlock.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.thumb.a	os_printf.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.thumb.a	os_thread.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.thumb.a	os_context.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.thumb.a	os_emulator.o	not seen	4.2	4.2	0	4.0=4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.thumb.a	os_message.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_mutex.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_cache.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.thumb.a	os_init.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_arena.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_alloc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_tcm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_protectionuni	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_protectionreg	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_exception.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3	NOT CONFIRMED: fallback column	0
+libos_TS0.thumb.a	os_timer.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_tick.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_alarm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_valarm.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.thumb.a	os_system.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_profile.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_reset.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.thumb.a	os_ownerinfo.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.thumb.a	os_vramexclusive	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_china.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS0.thumb.a	os_argument.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_entropy.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	os_terminate_pro	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	digit_chrdata.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	logo_forchina_ch	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	logo_forchina_pa	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	logo_forchina_sc	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	notes_forchina_c	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS0.thumb.a	notes_forchina_s	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_irqhandler.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.a	os_irqtable.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_interrupt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_spinlock.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.a	os_printf.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3	NOT CONFIRMED: fallback column	0
+libos_TS100.a	os_thread.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.a	os_context.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.a	os_emulator.o	not seen	4.2	4.2	0	4.0=4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.a	os_message.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_mutex.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_cache.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.a	os_init.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_arena.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_alloc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_tcm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_protectionuni	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_protectionreg	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_exception.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3	NOT CONFIRMED: fallback column	0
+libos_TS100.a	os_timer.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_tick.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_alarm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_valarm.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.a	os_system.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_profile.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_reset.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.a	os_ownerinfo.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.a	os_vramexclusive	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_china.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.a	os_argument.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_entropy.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	os_terminate_pro	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	digit_chrdata.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	logo_forchina_ch	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	logo_forchina_pa	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	logo_forchina_sc	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	notes_forchina_c	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.a	notes_forchina_s	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_irqhandler.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.thumb.a	os_irqtable.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_interrupt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_spinlock.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.thumb.a	os_printf.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.thumb.a	os_thread.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.thumb.a	os_context.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.thumb.a	os_emulator.o	not seen	4.2	4.2	0	4.0=4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.thumb.a	os_message.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_mutex.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_cache.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.thumb.a	os_init.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_arena.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_alloc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_tcm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_protectionuni	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_protectionreg	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_exception.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3	NOT CONFIRMED: fallback column	0
+libos_TS100.thumb.a	os_timer.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_tick.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_alarm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_valarm.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.thumb.a	os_system.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_profile.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_reset.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.thumb.a	os_ownerinfo.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.thumb.a	os_vramexclusive	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_china.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS100.thumb.a	os_argument.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_entropy.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	os_terminate_pro	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	digit_chrdata.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	logo_forchina_ch	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	logo_forchina_pa	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	logo_forchina_sc	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	notes_forchina_c	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS100.thumb.a	notes_forchina_s	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_irqhandler.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.a	os_irqtable.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_interrupt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_spinlock.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.a	os_printf.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3	NOT CONFIRMED: fallback column	0
+libos_TS200.a	os_thread.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.a	os_context.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.a	os_emulator.o	not seen	4.2	4.2	0	4.0=4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.a	os_message.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_mutex.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_cache.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.a	os_init.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_arena.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_alloc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_tcm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_protectionuni	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_protectionreg	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_exception.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3	NOT CONFIRMED: fallback column	0
+libos_TS200.a	os_timer.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_tick.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_alarm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_valarm.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.a	os_system.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_profile.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_reset.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.a	os_ownerinfo.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.a	os_vramexclusive	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_china.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.a	os_argument.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_entropy.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	os_terminate_pro	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	digit_chrdata.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	logo_forchina_ch	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	logo_forchina_pa	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	logo_forchina_sc	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	notes_forchina_c	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.a	notes_forchina_s	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_irqhandler.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.thumb.a	os_irqtable.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_interrupt.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_spinlock.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.thumb.a	os_printf.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.thumb.a	os_thread.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.thumb.a	os_context.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.thumb.a	os_emulator.o	not seen	4.2	4.2	0	4.0=4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.thumb.a	os_message.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_mutex.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_cache.o	not seen	4.2	4.2	0	4.0=4.2p3 | 4.2=4.2p1=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.thumb.a	os_init.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_arena.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_alloc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_tcm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_protectionuni	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_protectionreg	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_exception.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p9 | 4.2p3	NOT CONFIRMED: fallback column	0
+libos_TS200.thumb.a	os_timer.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_tick.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_alarm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_valarm.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.thumb.a	os_system.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_profile.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_reset.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1 | 4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.thumb.a	os_ownerinfo.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.thumb.a	os_vramexclusive	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_china.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libos_TS200.thumb.a	os_argument.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_entropy.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	os_terminate_pro	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	digit_chrdata.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	logo_forchina_ch	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	logo_forchina_pa	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	logo_forchina_sc	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	notes_forchina_c	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libos_TS200.thumb.a	notes_forchina_s	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libprc.a	prc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		3
+libprc.a	prc_algo_common.	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		13
+libprc.a	prc_algo_light.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		6
+libprc.a	prc_algo_standar	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		6
+libprc.a	prc_algo_fine.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		5
+libprc.a	prc_algo_superfi	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		8
+libprc.a	prc_resample.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		13
+libprc.thumb.a	prc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libprc.thumb.a	prc_algo_common.	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libprc.thumb.a	prc_algo_light.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libprc.thumb.a	prc_algo_standar	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libprc.thumb.a	prc_algo_fine.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libprc.thumb.a	prc_algo_superfi	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libprc.thumb.a	prc_resample.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libpxi.a	pxi_init.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libpxi.a	pxi_fifo.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		327
+libpxi.thumb.a	pxi_init.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libpxi.thumb.a	pxi_fifo.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		26
+librtc.a	external.o	confirmed	4.0	4.0	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9		253
+librtc.a	internal.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		253
+librtc.a	convert.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		255
+librtc.thumb.a	external.o	confirmed by bare ROMs	4.0	4.0	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		19
+librtc.thumb.a	internal.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		19
+librtc.thumb.a	convert.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		19
+libsnd.a	snd_interface.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		325
+libsnd.a	snd_main.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		325
+libsnd.a	snd_command.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		325
+libsnd.a	snd_alarm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		325
+libsnd.a	snd_work.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		325
+libsnd.a	snd_util.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		283
+libsnd.a	snd_bank.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		272
+libsnd.a	snd_data.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libsnd.thumb.a	snd_interface.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		26
+libsnd.thumb.a	snd_main.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		26
+libsnd.thumb.a	snd_command.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		26
+libsnd.thumb.a	snd_alarm.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		26
+libsnd.thumb.a	snd_work.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		26
+libsnd.thumb.a	snd_util.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		22
+libsnd.thumb.a	snd_bank.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		21
+libsnd.thumb.a	snd_data.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libspi.a	tp.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		325
+libspi.a	mic.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	2	4.0=4.2=4.2p1=4.2p3=4.2p9		126
+libspi.a	pm.o	built from source	4.0	4.0	8	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	BUILT FROM SOURCE: pm.c revision 1.57: 4.0 with the LCD sleep wait of 110 ms, after the LCD is switched on again; mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave confirmed, 4.0 (BARE ROMS AGAINST: 1 of 327 showing it (4.0: 1, 4.2=4.2p1=4.2p3: 326, 4.2p9: 327)) Bare ROMs: 327 show the object, 1 against the built one, 324 against 4.0	327
+libspi.thumb.a	tp.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		26
+libspi.thumb.a	mic.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		18
+libspi.thumb.a	pm.o	built from source	4.0	4.0	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	BUILT FROM SOURCE: pm.c revision 1.57: 4.0 with the LCD sleep wait of 110 ms, after the LCD is switched on again; mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave confirmed by bare ROMs, 4.0 Bare ROMs: 26 show the object, 0 against the built one, 26 against 4.0	26
+libspi_TS0.a	tp.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libspi_TS0.a	mic.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libspi_TS0.a	pm.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libspi_TS0.thumb.a	tp.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libspi_TS0.thumb.a	mic.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libspi_TS0.thumb.a	pm.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libspi_TS100.a	tp.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libspi_TS100.a	mic.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libspi_TS100.a	pm.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libspi_TS100.thumb.a	tp.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libspi_TS100.thumb.a	mic.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libspi_TS100.thumb.a	pm.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libspi_TS200.a	tp.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libspi_TS200.a	mic.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libspi_TS200.a	pm.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libspi_TS200.thumb.a	tp.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libspi_TS200.thumb.a	mic.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libspi_TS200.thumb.a	pm.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9	NOT CONFIRMED: fallback column	0
+libstd.a	std_string.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	6	4.0=4.2=4.2p1=4.2p3=4.2p9		211
+libstd.a	std_sprintf.o	one version	4.2	4.2 4.2p1 4.2p3 4.2p9	6	4.2=4.2p1=4.2p3=4.2p9		170
+libstd.a	std_unicode.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	1	4.0 | 4.2=4.2p1=4.2p3=4.2p9		15
+libstd.thumb.a	std_string.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		14
+libstd.thumb.a	std_sprintf.o	one version	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.2=4.2p1=4.2p3=4.2p9		18
+libstd.thumb.a	std_unicode.o	confirmed by bare ROMs (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		4
+libstubscw.a	interworking.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libstubscw.thumb.a	interworking.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libstubsisd.a	stubs_isd.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libstubsisd.thumb.a	stubs_isd.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libstubsistd.a	stubs_istd.o	one version	4.2p9	4.2p9	0	4.2p9		0
+libstubsistd.thumb.a	stubs_istd.o	one version	4.2p9	4.2p9	0	4.2p9		0
+libutest.a	utest_assert.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libutest.a	utest_cui.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libutest.a	utest_main.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libutest.thumb.a	utest_assert.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libutest.thumb.a	utest_cui.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libutest.thumb.a	utest_main.o	not seen	4.2	4.2	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	NOT CONFIRMED: fallback column	0
+libwbt.a	wbt_context.o	built from source	4.2	4.2 4.2p1 4.2p3 4.2p9	1	4.2=4.2p1=4.2p3=4.2p9	BUILT FROM SOURCE: wbt_context.c revision 1.4: 4.2 without the fix of WBT_CancelCommand; mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave one version, 4.2 Bare ROMs: 36 show the object, 0 against the built one, 31 against 4.2	36
+libwbt.a	wbt_api.o	one version	4.2	4.2 4.2p1 4.2p3 4.2p9	3	4.2=4.2p1=4.2p3=4.2p9		259
+libwbt.a	wbt.o	one version	4.0	4.0	0	4.0		0
+libwbt.a	wbt_command.o	one version	4.0	4.0	0	4.0		0
+libwbt.a	wbt_hook.o	one version	4.0	4.0	0	4.0		2
+libwbt.a	wbt_ui.o	one version	4.0	4.0	0	4.0		0
+libwbt.a	wbt_data.o	one version	4.0	4.0	0	4.0		0
+libwbt.thumb.a	wbt_context.o	built from source	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.2=4.2p1=4.2p3=4.2p9	BUILT FROM SOURCE: wbt_context.c revision 1.4: 4.2 without the fix of WBT_CancelCommand; mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave one version, 4.2 Bare ROMs: 10 show the object, 0 against the built one, 8 against 4.2	10
+libwbt.thumb.a	wbt_api.o	one version	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.2=4.2p1=4.2p3=4.2p9		2
+libwbt.thumb.a	wbt.o	one version	4.0	4.0	0	4.0		0
+libwbt.thumb.a	wbt_command.o	one version	4.0	4.0	0	4.0		0
+libwbt.thumb.a	wbt_hook.o	one version	4.0	4.0	0	4.0		0
+libwbt.thumb.a	wbt_ui.o	one version	4.0	4.0	0	4.0		0
+libwbt.thumb.a	wbt_data.o	one version	4.0	4.0	0	4.0		0
+libwfs.a	wfs_format.o	one version	4.2	4.2 4.2p1 4.2p3 4.2p9	1	4.2=4.2p1=4.2p3=4.2p9		27
+libwfs.a	wfs_server.o	built from source	4.2	4.2 4.2p1 4.2p3	1	4.2=4.2p1=4.2p3 | 4.2p9	BUILT FROM SOURCE: wfs_server.c revision 1.6, as in 4.2; mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave confirmed, 4.2 Bare ROMs: 27 show the object, 0 against the built one, 0 against 4.2	27
+libwfs.a	wfs_client.o	confirmed	4.2	4.2 4.2p1 4.2p3	1	4.2=4.2p1=4.2p3 | 4.2p9		22
+libwfs.a	wfs_archive.o	confirmed	4.2	4.2 4.2p1 4.2p3	1	4.2=4.2p1=4.2p3 | 4.2p9		22
+libwfs.a	wfs_thread.o	one version	4.2	4.2 4.2p1 4.2p3 4.2p9	1	4.2=4.2p1=4.2p3=4.2p9		27
+libwfs.thumb.a	wfs_format.o	one version	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.2=4.2p1=4.2p3=4.2p9		8
+libwfs.thumb.a	wfs_server.o	built from source	4.2	4.2 4.2p1 4.2p3	0	4.2=4.2p1=4.2p3 | 4.2p9	BUILT FROM SOURCE: wfs_server.c revision 1.6, as in 4.2; mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave confirmed by bare ROMs, 4.2 Bare ROMs: 8 show the object, 0 against the built one, 0 against 4.2	8
+libwfs.thumb.a	wfs_client.o	confirmed by bare ROMs	4.2	4.2 4.2p1 4.2p3	0	4.2=4.2p1=4.2p3 | 4.2p9		6
+libwfs.thumb.a	wfs_archive.o	confirmed by bare ROMs	4.2	4.2 4.2p1 4.2p3	0	4.2=4.2p1=4.2p3 | 4.2p9		6
+libwfs.thumb.a	wfs_thread.o	one version	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.2=4.2p1=4.2p3=4.2p9		8
+libwm.a	wm_system.o	confirmed (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9		166
+libwm.a	wm_sync.o	confirmed	4.2	4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9		163
+libwm.a	wm_standard.o	confirmed	4.0	4.0	8	4.0 | 4.2 | 4.2p1=4.2p3=4.2p9		164
+libwm.a	wm_mp.o	built from source	4.2	4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9	BUILT FROM SOURCE: wm_mp.c revision 1.25: 4.2 with the read of mp_maxSendSize back in WM_SetMPDataToPortEx; mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave no version fits, 4.2 (other bytes in the ROMs: WM_SetMPDataToPortEx [castlevania_order_of_ecclesia_e: fits none; exit_ds_e: fits none; final_fantasy_tactics_a2_grimoire_of_the_rift_e: fits none; mario_sonic_at_the_olympic_games_e: fits none; ninja_gaiden_dragon_sword_e: fits none; sid_meier_s_civilization_revolution_e: fits none; trackmania_ds_e: fits none; trackmania_ds_u: fits none] BARE ROMS AGAINST: 161 of 161 showing it (4.0: 159, 4.2=4.2p1=4.2p3=4.2p9: 161)) Bare ROMs: 161 show the object, 0 against the built one, 161 against 4.2	161
+libwm.a	wm_dcf.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	5	4.0=4.2=4.2p1=4.2p3=4.2p9		33
+libwm.a	wm_ds.o	set by run	4.0	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0 | 4.2=4.2p1=4.2p3=4.2p9	SET BY RUN EVIDENCE (the rule gave confirmed (tie), 4.2): matcher run: 4.0 placed 8 exact 8 derived 0; 4.2 placed 8 exact 0 derived 0	140
+libwm.a	wm_ks.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		8
+libwm.a	wm_etc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	8	4.0=4.2=4.2p1=4.2p3=4.2p9		160
+libwm.thumb.a	wm_system.o	confirmed by bare ROMs (tie)	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3 | 4.2p9		17
+libwm.thumb.a	wm_sync.o	confirmed by bare ROMs	4.2	4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9		16
+libwm.thumb.a	wm_standard.o	confirmed by bare ROMs	4.0	4.0	0	4.0 | 4.2 | 4.2p1=4.2p3=4.2p9		16
+libwm.thumb.a	wm_mp.o	built from source	4.0	4.0	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	BUILT FROM SOURCE: wm_mp.c revision 1.25: 4.2 with the read of mp_maxSendSize back in WM_SetMPDataToPortEx; mwccarm 2.0/sp1, assembly in the long form of build 127. The rule gave bare ROMs disagree, 4.0 (NOT CONFIRMED: of 17 bare ROMs showing it, against 4.0: 16, 4.2=4.2p1=4.2p3=4.2p9: 17) Bare ROMs: 17 show the object, 0 against the built one, 16 against 4.0	17
+libwm.thumb.a	wm_dcf.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		9
+libwm.thumb.a	wm_ds.o	set by run	4.0	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0 | 4.2=4.2p1=4.2p3=4.2p9	SET BY RUN EVIDENCE (the rule gave confirmed by bare ROMs (tie), 4.2): matcher run sdk41-20261120-w1: with 4.2's object the placement is not exact in every ROM that links it (13 ROMs over 8 sets); 4.0's and 4.2's have the same functions	15
+libwm.thumb.a	wm_ks.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0
+libwm.thumb.a	wm_etc.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		16
+libwvr.a	wvr.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		2
+libwvr.thumb.a	wvr.o	one version	4.2	4.0 4.2 4.2p1 4.2p3 4.2p9	0	4.0=4.2=4.2p1=4.2p3=4.2p9		0

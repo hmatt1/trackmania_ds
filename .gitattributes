@@ -1,0 +1,2 @@
+# vendor files are stored byte for byte (Shift-JIS headers, archives, mixed line ends)
+src/vendor/** -text

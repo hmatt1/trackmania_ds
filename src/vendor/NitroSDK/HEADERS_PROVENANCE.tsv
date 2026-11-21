@@ -1,0 +1,283 @@
+# NitroSDK_4_1_30003/include: recreated, not Nintendo's 4.1 headers. Built by tools/fleet/sdk41_hdr.py build
+# from the include trees of NitroSDK-4_0-070220a and NitroSDK-4_2-071210 and tools/fleet/sdk41_hdr_edits.py.
+# evidence: proven by libraries | proven by ROM | change log | guess | no difference (see sdk41_hdr_edits.py)
+header	form	revision_in_4.1	evidence	why
+nitro.h	as 4.2	1.90	proven by libraries	1.89 (2007/06/11) adds wfs.h; libwfs.a is in every 4.1 set (Note 46-21, 47-05)
+nitro/card.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/card/backup.h	as 4.0	1.15	proven by libraries	card_backup.o is confirmed as 4.0's and CARDi_AccessStatus is in no archive: 1.16 (2007/10/04) and 1.17 are 4.2's
+nitro/card/common.h	4.2 edited	1.25	proven by libraries	1.25: CARD_SetCacheFlushThreshold is in card_common.o, and the requests of 1.28 and 1.29 are not in card_backup.o (confirmed as 4.0's). That the 64 Mb types of 1.26 and 1.27 are out rests on the change log (Note 49-02 of 4.2 PR)
+nitro/card/eeprom.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/card/flash.h	as 4.0	1.6	change log	1.7 (2007/08/22) adds CARD_EraseFlashSector and the others: Note 49-01 of 4.2 PR. Inline functions only
+nitro/card/fram.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/card/pullOut.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/card/rom.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/cht.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/cht/ARM9/pictocatch.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/code16.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/code32.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/codereset.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/cp.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/cp/context.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/cp/divider.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/cp/sqrt.h	as 4.0	1.21	change log	1.22 (2007/08/24) changes an include: Note 49-28 of 4.2 PR
+nitro/ctrdg.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/ctrdg/ARM9/ctrdg_backup.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/ctrdg/ARM9/ctrdg_flash.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/ctrdg/ARM9/ctrdg_sram.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/ctrdg/ARM9/ctrdg_task.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/ctrdg/common/ctrdg_common.h	as 4.2	1.20	change log	1.20 (2007/05/09) adds the inline CTRDG_GetPhiClock: Note 46-05 of 4.1 PR. No library object holds it
+nitro/dgt/common.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/dgt/dgt.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/dtcm_begin.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/dtcm_end.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/env.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/env/env_system.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/exi.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/exi/ARM7/genPort.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/ext.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/ext/ext_keycontrol.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/ext/ext_scrntest.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/fs.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/fs/archive.h	as 4.0	1.16	change log	1.17 (2007/08/24) adds an include: Note 49-28 of 4.2 PR
+nitro/fs/file.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/fs/overlay.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/fx/fx.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/fx/fx_const.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/fx/fx_cp.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/fx/fx_mtx.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/fx/fx_mtx22.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/fx/fx_mtx33.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/fx/fx_mtx43.h	as 4.2	1.27	proven by libraries	MTX_LookAt is a function of fx_mtx43.o (confirmed as 4.2's), no longer an inline: Note 46-16
+nitro/fx/fx_mtx44.h	4.2 edited	1.20	proven by libraries	MTX_FrustumW, MTX_PerspectiveW and MTX_OrthoW are functions of fx_mtx44.o (confirmed as 4.2's). That the include of fx_const.h is what 1.21 added is a reading of the log, with no effect on code
+nitro/fx/fx_trig.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/fx/fx_vec.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx/g2.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx/g2_oam.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx/g3.h	as 4.2	1.74	change log	1.73 (2007/06/11) puts macro arguments in brackets; before 4.1 RC (2007/06/15). No code effect in the libraries
+nitro/gx/g3_util.h	as 4.0	1.11	change log	1.12 (2007/07/30) adds two includes, 1.13 the copyright year: after 4.1 final (2007/07/10), Note 49-28
+nitro/gx/g3b.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx/g3c.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx/g3imm.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx/g3x.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx/gx.h	as 4.2	1.104	guess	4.1 held 1.104 (2007/02/23, Note 46-08: GX_SetVCount refuses to advance the counter or to be called twice a frame). Its text is not held. 4.2's 1.107 is taken: it has that check plus those of Notes 49-05 and 50-02. 4.0's 1.103 has none. None of the 757 ROMs with a 4.1 word inlines GX_SetVCount
+nitro/gx/gx_bgcnt.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx/gx_capture.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx/gx_load.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx/gx_sp.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx/gx_vramcnt.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx/gxcommon.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/gx/struct_2d.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/hw/ARM7/ioreg.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM7/ioreg_EXI.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM7/ioreg_GX.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM7/ioreg_MI.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM7/ioreg_OS.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM7/ioreg_PAD.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM7/ioreg_PXI.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM7/ioreg_SND.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM7/ioreg_SPI.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM7/mmap_global.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/hw/ARM7/mmap_main.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/hw/ARM7/mmap_wram.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/hw/ARM9/ioreg.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM9/ioreg_CP.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM9/ioreg_EXI.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM9/ioreg_G2.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM9/ioreg_G2S.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM9/ioreg_G3.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM9/ioreg_G3X.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM9/ioreg_GX.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM9/ioreg_GXS.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM9/ioreg_MI.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM9/ioreg_OS.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM9/ioreg_PAD.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM9/ioreg_PXI.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/hw/ARM9/mmap_global.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/hw/ARM9/mmap_main.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/hw/ARM9/mmap_tcm.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/hw/ARM9/mmap_vram.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/hw/common/armArch.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/hw/common/lcd.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/hw/common/mmap_shared.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/init/crt0.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/ioreg.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/itcm_begin.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/itcm_end.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/math.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/math/checksum.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/math/crc.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/math/dgt.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/math/fft.h	as 4.2	1.4	change log	1.3 (2007/04/20) changes the includes only; before 4.1 PR
+nitro/math/math.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/math/qsort.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/math/rand.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mb.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mb/mb.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mb/mb_child.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mb/mb_fake_child.h	as 4.2	1.10	proven by libraries	MB_FakeSetCompareGGIDCallback is in mb_fake_child.o (confirmed as 4.2's): Note 46-11
+nitro/mb/mb_gameinfo.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/memorymap.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/memorymap_sp.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mi.h	as 4.2	1.13	proven by libraries	1.13 (2007/05/14) adds cache.h and device.h; mi_cache.o is in libmi.a: Note 46-13
+nitro/mi/allocator.h	as 4.2	1.1	change log	new in 4.1 RC (Note 47-02); one revision exists. Inline functions only, used by wfs_server.o
+nitro/mi/byteAccess.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mi/cache.h	as 4.2	1.1	proven by libraries	new in 4.1 PR (Note 46-13); one revision exists; MI_InitCache is in mi_cache.o
+nitro/mi/card.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mi/compress.h	as 4.0	1.5	proven by libraries	mi_compress.o is confirmed as 4.0's: MI_CompressLZ is a function, MI_CompressLZImpl (1.6, 2007/11/02, Note 50-01) is not there
+nitro/mi/device.h	as 4.2	1.1	change log	new in 4.1 PR (Note 46-13); one revision exists. Inline functions only
+nitro/mi/dma.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mi/endian.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mi/exMemory.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mi/init.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mi/memory.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mi/stream.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mi/swap.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mi/uncomp_stream.h	as 4.0	1.7	proven by libraries	mi_uncomp_stream.o and mi_uncompress.o are 4.0's source (sdk41_src_edits.py): the stream structure of 1.8 (2007/11/02, Note 50-01) has another layout
+nitro/mi/uncompress.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/mi/wram.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/misc.h	as 4.2	1.42	change log	1.41 and 1.42 (2007/04/20) add OSi_AbortByUnsupportedRegister; before 4.1 PR. No library object shows it
+nitro/os.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/ARM9/argument.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/ARM9/cache.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/ARM9/china.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/ARM9/protectionRegion.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/ARM9/protectionUnit.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/ARM9/tcm.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/ARM9/vramExclusive.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/alarm.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/alloc.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/arena.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/callTrace.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/context.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/emulator.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/entropy.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/exception.h	as 4.2	1.14	proven by libraries	OS_EnableUserExceptionHandlerOnDebugger is in os_exception.o (confirmed as 4.2's)
+nitro/os/common/functionCost.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/os/common/init.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/interrupt.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/message.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/mutex.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/ownerInfo.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/printf.h	as 4.2	1.22	change log	1.21 (2007/04/20) declares OS_Terminate for FINALROM; before 4.1 PR
+nitro/os/common/profile.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/reset.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/spinLock.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/system.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/systemCall.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/systemWork.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/thread.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/tick.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/timer.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/os/common/valarm.h	as 4.2	1.12	change log	1.12 (2007/05/28) renames the handler type in OSVAlarm; before 4.1 RC. The same code comes out either way (os_valarm.o is 4.0's because of os_valarm.c, not of this header)
+nitro/os_sp.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/pad.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/pad/ARM7/xyButton.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/pad/common/pad.h	as 4.0	1.10	change log	"1.11 adds an include (""fix about headerfiles"": Note 49-28 of 4.2 PR)"
+nitro/parent_begin.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/parent_end.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/platform.h	as 4.0	1.2	change log	1.3 (2007/08/22) adds an include: 4.2 PR
+nitro/prc.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/prc/algo_common.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/prc/algo_fine.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/prc/algo_light.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/prc/algo_standard.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/prc/algo_superfine.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/prc/common.h	as 4.0	1.7	change log	1.8 (2007/08/24) adds two includes: Note 49-28 of 4.2 PR
+nitro/prc/resample.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/prc/types.h	as 4.0	1.9	change log	1.10 (2007/08/24) adds an include: Note 49-28 of 4.2 PR
+nitro/pxi.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/pxi/common/compparam.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/pxi/common/fifo.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/pxi/common/init.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/pxi/common/regname.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/rtc.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/rtc/ARM9/api.h	as 4.0	1.10	proven by libraries	external.o of librtc.a is confirmed as 4.0's: RTC_GetDateTimeExByTick (1.11, 2007/07/31) is not there
+nitro/rtc/ARM9/convert.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/rtc/common/fifo.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/rtc/common/type.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/section.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/sinit.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/ARM9/interface.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/common/alarm.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/common/bank.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/common/capture.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/common/channel.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/common/command.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/common/data.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/common/exchannel.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/common/global.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/common/main.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/common/midiplayer.h	as 4.2	1.5	change log	1.4 and 1.5 (2007/05/10, 05/17) add the RPN fields; before 4.1 PR (2007/05/18). The structure is used on the ARM7 side, which was not recreated: no object tests it
+nitro/snd/common/mml.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/common/seq.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/common/util.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd/common/work.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/snd_sp.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/spec.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/specfiles/2.x/ARM9-TEG-C.lcf.template	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/specfiles/2.x/ARM9-TEG.lcf.template	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/specfiles/2.x/ARM9-TS-C.lcf.template	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/specfiles/2.x/ARM9-TS-cloneboot-C.lcf.template	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/specfiles/2.x/ARM9-TS.lcf.template	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/specfiles/ARM7-TEG.lcf	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/specfiles/ARM7-TEG.lcf.template	as 4.2		change log	the last revisions are of 2007/04/10 to 2007/07/09 (several SEARCH_SYMBOL, Note 46-19; Autoload of static initializers and MAINEX, Notes 48-02 and 48-03 of 4.1 final). Not tested by a link
+nitro/specfiles/ARM7-TEG.lsf	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/specfiles/ARM7-TS.lcf	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/specfiles/ARM7-TS.lcf.template	as 4.2		change log	the last revisions are of 2007/04/10 to 2007/07/09 (several SEARCH_SYMBOL, Note 46-19; Autoload of static initializers and MAINEX, Notes 48-02 and 48-03 of 4.1 final). Not tested by a link
+nitro/specfiles/ARM7-TS.lsf	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/specfiles/ARM9-TEG-C.lcf.template	as 4.2		change log	the last revisions are of 2007/04/10 to 2007/07/09 (several SEARCH_SYMBOL, Note 46-19; Autoload of static initializers and MAINEX, Notes 48-02 and 48-03 of 4.1 final). Not tested by a link
+nitro/specfiles/ARM9-TEG.lcf	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/specfiles/ARM9-TEG.lcf.template	as 4.2		change log	the last revisions are of 2007/04/10 to 2007/07/09 (several SEARCH_SYMBOL, Note 46-19; Autoload of static initializers and MAINEX, Notes 48-02 and 48-03 of 4.1 final). Not tested by a link
+nitro/specfiles/ARM9-TEG.lsf	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/specfiles/ARM9-TS-C.lcf.template	as 4.2		change log	the last revisions are of 2007/04/10 to 2007/07/09 (several SEARCH_SYMBOL, Note 46-19; Autoload of static initializers and MAINEX, Notes 48-02 and 48-03 of 4.1 final). Not tested by a link
+nitro/specfiles/ARM9-TS-cloneboot-C.lcf.template	as 4.2		change log	the last revisions are of 2007/04/10 to 2007/07/09 (several SEARCH_SYMBOL, Note 46-19; Autoload of static initializers and MAINEX, Notes 48-02 and 48-03 of 4.1 final). Not tested by a link
+nitro/specfiles/ARM9-TS.lcf	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/specfiles/ARM9-TS.lcf.template	as 4.2		change log	the last revisions are of 2007/04/10 to 2007/07/09 (several SEARCH_SYMBOL, Note 46-19; Autoload of static initializers and MAINEX, Notes 48-02 and 48-03 of 4.1 final). Not tested by a link
+nitro/specfiles/ARM9-TS.lsf	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/specfiles/ROM-TEG.rsf	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/specfiles/ROM-TS.rsf	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/specfiles/default.bnr	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/specfiles/mwldarm.response.template	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/specfiles/ndsld.response.template	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/spi.h	as 4.2		no difference	the same file in 4.0 and 4.2
+nitro/spi/ARM7/pm.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/spi/ARM7/spi.h	as 4.0	1.9	change log	1.10 (2007/08/22) adds an include: 4.2 PR. ARM7 side
+nitro/spi/ARM9/mic.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/spi/ARM9/pm.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/spi/ARM9/tp.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/spi/common/config.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/spi/common/pm_common.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/spi/common/type.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/spi/common/userInfo_teg.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/spi/common/userInfo_ts_0.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/spi/common/userInfo_ts_200.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/spi/common/userInfo_ts_300.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/std.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/std/string.h	as 4.2	1.14	proven by libraries	STD_TSPrintf and the three others are in std_sprintf.o: Note 46-18
+nitro/std/unicode.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/types.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/utest.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/version.h	4.2 edited		proven by ROM	major, minor and relstep are the SDK version word of the ROMs. The compiler build number 127 is what the form of the assembly routines says (SDK41_REPORT.md). GUESSES: the date is that of 4.1 final, not of patch 3; the time is 0; the linker build is 4.2's
+nitro/version_begin.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/version_end.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/vib.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/vib/vib_system.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/wbt.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/wbt/context.h	as 4.2	1.1	guess	"new in 4.1 PR. 4.1 held 1.1; 1.2 (2007/08/22, includes) and 1.3 (2007/10/04, extern ""C"", Note 49-18: no change of behaviour) are 4.2's and their text cannot be taken out without the older file. wbt_context.o of the set is built against this header"
+nitro/wfs.h	as 4.2	1.1	proven by libraries	new in 4.1 PR (Note 46-21); one revision exists; libwfs.a is in the set
+nitro/wfs/client.h	as 4.2	1.2	guess	new in 4.1 PR; wfs_client.o is confirmed as 4.2's. 1.3 (2007/08/22, includes) is 4.2's and stays in
+nitro/wfs/format.h	as 4.2	1.3	guess	new in 4.1 PR; wfs_format.o has one version. 1.4 (2007/08/22, includes) is 4.2's and stays in
+nitro/wfs/server.h	as 4.2	1.4	guess	new in 4.1 PR; WFS_ExecuteRomServerThread (1.4) is in the set's wfs_server.o. 1.5 (2007/08/22, includes) is 4.2's and stays in
+nitro/wm.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/wm/ARM9/wm_api.h	as 4.0	1.75	proven by libraries	wm_standard.o is confirmed as 4.0's: WM_EnableForListening and the three others (1.76, 2007/11/09, Note 50-17) are in no archive
+nitro/wm/common/wm.h	4.2 edited	1.171	proven by libraries	WMMPTmpParam and the mp_current fields of 1.171 are used by wm_mp.o and wm_sync.o of the set; the functions that use miscFlags (1.172) are in no archive (wm_standard.o is 4.0's). The field has the offset and size of the reserved bytes it replaced, so no object can show the name
+nitro/wram_begin.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/wram_end.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/wvr.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/wvr/ARM9/wvr.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro/wvr/common/wvr_common.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro_sp.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro_win32.h	as 4.2		no difference	the same code in 4.0 and 4.2 (comments differ)
+nitro_wl/common/version_wl.h	as 4.2		no difference	the same file in 4.0 and 4.2
