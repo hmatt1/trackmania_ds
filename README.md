@@ -85,17 +85,16 @@ python windows/workbench_names.py             the names from the workbench (work
 python windows/old_names.py --compare         compare names with the old project (needs it on this machine)
 ```
 
-**Workbench** (the melonDS fork, see "The workbench"; run in its folder with `tools/workbench/python` on
-`PYTHONPATH`, and `<tm>` this folder)
+**Workbench** (the melonDS fork; "The workbench" below has the setup and the order to run these in)
 
 ```
-python -m dswb.dsd_sync <tm>/dsd-config                            names given in the workbench into dsd-config, build check, import
-python -m dswb.dsd_sync <tm>/dsd-config --dry-run                  only show what it would write
-python -m dswb.dsd_import <tm>/dsd-config -o dsd.json --apply      dsd-config into the running workbench, after a review
-python -m dswb.dsd_check --dsd <tm>/dsd-config --sessions <store>/sessions
-                                                                   where the recordings disagree with dsd's functions
-python -m dswb.vtables --dsd <tm>/dsd-config --extract <tm>/extract --sessions <store>/sessions -o vtables.json
-                                                                   vtables, their slots, call sites and constructors
+python -m dswb.dsd_import dsd-config -o build\dsd_import.json --apply    dsd-config into the running workbench, after a review
+python -m dswb.dsd_sync dsd-config --dry-run                             names given in the workbench: what the sync would write
+python -m dswb.dsd_sync dsd-config                                       write them into dsd-config, check the build, import
+python -m dswb.dsd_check --dsd dsd-config --sessions $env:WB_STORE\sessions
+                                                                         where the recordings disagree with dsd's functions
+python -m dswb.vtables --dsd dsd-config --extract extract --sessions $env:WB_STORE\sessions -o build\vtables.json
+                                                                         vtables, their slots, call sites and constructors
 ```
 
 **Rarely**
@@ -111,25 +110,98 @@ The last three need the compilers and licence file in `..\mwccarm`, which are no
 ## The workbench
 
 The melonDS fork at `C:\Users\Matt\Projects\melonDS` (`hmatt1/melonDS-with-decomp-tools`, branch
-`decomp-workbench`) records what the game does while it runs. Start it on the ROM with the API on
-(`melonDS.exe --api`, or the API option in Workbench settings). Its knowledge store for this game is
-`build\workbench\CTRE_94fc15cb8376\` there (`<store>` above): `knowledge.db` and `sessions\`.
+`decomp-workbench`) records what the game does while it runs: which code ran, every call, which overlay was
+loaded, what wrote each byte. `dsd-config` says what the functions are; the workbench says what they do, and
+where dsd's function list is wrong.
 
-- **dsd-config owns names, sizes and modes.** The store gets them by import and is refreshed after every
-  change to `dsd-config`. The store holds what dsd cannot: recordings, evidence, annotations.
-- **The loop:** change `dsd-config`, `dsd_import --apply` (read its review), record while playing,
-  `dsd_check` on the sessions, fix what it finds in `dsd-config`.
-- **Naming in the window:** name functions and data dsd has not named in the workbench, then run
-  `dsd_sync`. It writes the names into `symbols.txt` over dsd's default names, records them in
-  `workbench_names.tsv`, runs `ninja` and `ninja check` (and puts every file back if that fails), and
-  imports dsd-config again. Review with `git diff` and commit `dsd-config` and `workbench_names.tsv`.
-  A name from the workbench can be changed in the workbench and synced again. Rename a function dsd
-  named another way (the matcher, `old_names.py`) in `symbols.txt`, not in the workbench: the sync lists
-  it as a conflict and the import puts dsd's name back.
-- **The store was started fresh on 2026-11-20:** dsd's data (author `dsd`) and 504 vtable labels (author
-  `vtables`), no sessions. The earlier store and its 21 sessions are beside it as
-  `knowledge.db.bak-20261120` and `sessions.bak-20261120`.
-- `docs/2026-11-20_workbench_vtable_recommendation.md`: what was planned and what was built.
+**Who owns what.** `dsd-config` owns names, sizes and modes: the build reads it and git tracks it. The
+workbench's knowledge store gets them by import and holds what dsd cannot: recordings, evidence, annotations.
+
+### Setup, once per PowerShell window
+
+Run in this folder. Everything below then also runs in this folder.
+
+```
+$env:PATH        = "C:\msys64\ucrt64\bin;" + $env:PATH                     # the DLLs melonDS.exe needs
+$env:PYTHONPATH  = "C:\Users\Matt\Projects\melonDS\tools\workbench\python"  # the dswb tools
+$env:MELONDS_DIR = "C:\Users\Matt\Projects\melonDS\build"                  # where the tools find the running workbench
+$env:WB_STORE    = "$env:MELONDS_DIR\workbench\CTRE_94fc15cb8376"           # this game's knowledge store and sessions
+```
+
+### The flow
+
+**1. Start the workbench on the game.** Leave it running; the tools below talk to it.
+
+```
+& "$env:MELONDS_DIR\melonDS.exe" --api --record "rom\TrackMania DS (U).nds"
+```
+
+`--api` lets the tools connect. `--record` records from boot; without it, turn recording on in the workbench
+window (Recording menu). The workbench window opens from melonDS's menu ("Decomp workbench...").
+
+**2. Bring the workbench up to date with `dsd-config`.** After every change to `dsd-config` (a pull, the
+matcher, a hand edit):
+
+```
+python -m dswb.dsd_import dsd-config -o build\dsd_import.json --apply
+```
+
+It first prints a review: names of yours it would replace, functions it would remove. It takes about a
+second, and running it when nothing changed writes nothing.
+
+**3. Play.** Recording saves a session into `$env:WB_STORE\sessions` when it is turned off or the game
+closes. Different menus, tracks and modes cover different code; both overlays (2 and 3) should run.
+
+**4. Check the recordings against dsd's functions.**
+
+```
+python -m dswb.dsd_check --dsd dsd-config --sessions $env:WB_STORE\sessions
+```
+
+Each finding is a place where what ran contradicts `symbols.txt`: a call into the middle of a function that
+came back (a function is probably missing there), a jump from one function into the middle of another (they
+are probably one), a call or code that ran in no function. It only sees code that ran, and it reports, it
+does not fix: look at the code, then edit `symbols.txt` and go to step 2. The one known finding is
+`luaV_execute` (see "Open, not blocking"); it stays.
+
+**5. Name things in the workbench, then write the names into `dsd-config`.** Name functions and data dsd has
+not named (`func_...`, `data_...`) in the workbench window. Then:
+
+```
+python -m dswb.dsd_sync dsd-config --dry-run      # what it would write
+python -m dswb.dsd_sync dsd-config                # write, build check, import
+git diff                                          # review
+git add dsd-config workbench_names.tsv
+git commit
+```
+
+The sync writes the names over dsd's default names, records them in `workbench_names.tsv`, runs `ninja` and
+`ninja check` (and puts every file back if that fails), then does step 2.
+- A name you gave in the workbench can be changed there and synced again.
+- A name dsd has from elsewhere (the matcher, `old_names.py`) is not replaced. The sync lists yours as a
+  conflict and step 2 puts dsd's name back in the workbench. Rename such a function in `symbols.txt`.
+- After `dsd-config` is made again from scratch, `python windows/workbench_names.py --write` puts the names of
+  `workbench_names.tsv` back (it is in the from-scratch sequence).
+
+**6. Find the classes.** With some sessions recorded:
+
+```
+python -m dswb.vtables --dsd dsd-config --extract extract --sessions $env:WB_STORE\sessions -o build\vtables.json
+```
+
+The report lists the vtables, the function in each slot, the constructors that store each table, tables that
+share slots (parent and child classes), and which table each indirect call went through. Add `--labels
+build\vt_labels.json` and import that file in the workbench (File, Import static analysis) to see the tables
+as `vt_<address>` labels.
+
+### State of the store
+
+Started fresh on 2026-11-20: dsd's data (author `dsd`) and 504 vtable labels (author `vtables`), no sessions.
+The earlier store and its 21 sessions are beside it as `knowledge.db.bak-20261120` and
+`sessions.bak-20261120`; delete them when they are no longer wanted.
+
+More: the fork's `tools/workbench/README.md` (every option), and
+`docs/2026-11-20_workbench_vtable_recommendation.md` (what was planned and what was built).
 
 ## State
 
