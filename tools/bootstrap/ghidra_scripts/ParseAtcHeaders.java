@@ -5,6 +5,7 @@
 //   types_prefix   a header put in front of the unit (mwccarm -prefix), path from the project root
 //   types_defines  -D flags for this unit
 // `import` fragments are not read. Runs only when Sync DSD has loaded a config.yaml in this project.
+// mwccarm.exe does the preprocessing: directly on Windows, through tools/wibo everywhere else.
 //@author Claude
 //@category dsd
 //@menupath Analysis.Parse ATC Headers
@@ -44,6 +45,7 @@ public class ParseAtcHeaders extends GhidraScript {
     private static final String LANGUAGE = "ARM:LE:32:v5t";
     private static final String COMPILER = "default";
     private static final String ARCHIVE = "atc-headers.gdt";
+    private static final boolean WINDOWS = System.getProperty("os.name").toLowerCase().startsWith("windows");
 
     @Override
     protected void run() throws Exception {
@@ -80,6 +82,21 @@ public class ParseAtcHeaders extends GhidraScript {
             printerr("No compiler at " + mwcc.getPath() + ". Run tools/bootstrap/get_mwcc_wibo.py first.");
             return;
         }
+        // mwccarm is a Windows program: off Windows, wibo runs it.
+        List<String> launcher = new ArrayList<>();
+        if (!WINDOWS) {
+            File wibo = new File(root, "tools/wibo");
+            if (!wibo.isFile()) {
+                printerr("No wibo at " + wibo.getPath() + ". Run tools/bootstrap/get_mwcc_wibo.py first.");
+                return;
+            }
+            if (!wibo.canExecute()) {
+                printerr(wibo.getPath() + " is not executable. Run: chmod +x " + wibo.getPath());
+                return;
+            }
+            launcher.add(toolPath(root, wibo));
+        }
+        launcher.add(toolPath(root, mwcc));
 
         List<String> headers = new ArrayList<>();
         for (String lib : libs.keySet()) {
@@ -87,7 +104,7 @@ public class ParseAtcHeaders extends GhidraScript {
             if (!table.containsKey("types") || List.of("false").equals(table.get("enable"))) {
                 continue;
             }
-            File preprocessed = preprocess(mwcc, root, lib, libs);
+            File preprocessed = preprocess(launcher, root, lib, libs);
             if (preprocessed != null) {
                 headers.add(preprocessed.getPath());
             }
@@ -126,8 +143,8 @@ public class ParseAtcHeaders extends GhidraScript {
 
     // Expands one library's `types` headers with mwccarm into atc-<lib>.i in the Ghidra project
     // folder. Null if the library could not be preprocessed; the reason is printed.
-    private File preprocess(File mwcc, File root, String lib, Map<String, Map<String, List<String>>> libs)
-            throws Exception {
+    private File preprocess(List<String> launcher, File root, String lib,
+            Map<String, Map<String, List<String>>> libs) throws Exception {
         Map<String, List<String>> table = libs.get(lib);
 
         // This library's folders first, so its own copy of a header wins; then every other library's
@@ -150,8 +167,8 @@ public class ParseAtcHeaders extends GhidraScript {
         File preprocessed = new File(loadedProjectDir(), "atc-" + lib + ".i");
         // -EP preprocesses and leaves out most #line/#pragma directives.
         // -nostdinc: the C library headers come from the manifest's MSL include folders.
-        List<String> command = new ArrayList<>(List.of(mwcc.getPath(), "-EP", "-nostdinc", "-gccinc",
-            "-proc", "arm946e", "-enc", "SJIS",
+        List<String> command = new ArrayList<>(launcher);
+        command.addAll(List.of("-EP", "-nostdinc", "-gccinc", "-proc", "arm946e", "-enc", "SJIS",
             // MSL says __typeof__(sizeof(0)) and __typeof__((char*)0-(char*)0), which Ghidra's parser cannot read
             "-D_MSL_SIZE_T_TYPE=unsigned int", "-D_MSL_PTRDIFF_T_TYPE=int"));
         command.addAll(table.getOrDefault("types_defines", List.of()));
@@ -162,21 +179,21 @@ public class ParseAtcHeaders extends GhidraScript {
                 return null;
             }
             command.add("-prefix");
-            command.add(file.getPath());
+            command.add(toolPath(root, file));
         }
         for (String path : paths) {
             File dir = new File(root, path);
             if (dir.isDirectory()) {
-                command.add("-I" + dir.getPath());
+                command.add("-I" + toolPath(root, dir));
             } else {
                 printerr("[lib." + lib + "] include folder missing, skipped: " + path);
             }
         }
-        command.add(unit.getPath());
+        command.add(toolPath(root, unit));
         command.add("-o");
-        command.add(preprocessed.getPath());
+        command.add(toolPath(root, preprocessed));
         println("[lib." + lib + "] " + String.join(" ", command));
-        Process mwccarm = new ProcessBuilder(command).redirectErrorStream(true).start();
+        Process mwccarm = new ProcessBuilder(command).directory(root).redirectErrorStream(true).start();
         String mwccLog = new String(mwccarm.getInputStream().readAllBytes());
         if (mwccarm.waitFor() != 0) {
             printerr("[lib." + lib + "] mwccarm failed, library skipped:\n" + mwccLog);
@@ -193,6 +210,17 @@ public class ParseAtcHeaders extends GhidraScript {
         Files.write(preprocessed.toPath(), kept);
         println("Preprocessed " + preprocessed.getPath());
         return preprocessed;
+    }
+
+    // A path as the preprocessing command names it; the command runs from the project root. On
+    // Windows the path as it is. Elsewhere relative to the root with forward slashes, the form
+    // src/vendor/lua/Makefile gives mwccarm under wibo: an absolute path there starts with "/".
+    private static String toolPath(File root, File file) {
+        if (WINDOWS) {
+            return file.getPath();
+        }
+        return root.toPath().toAbsolutePath().normalize()
+            .relativize(file.toPath().toAbsolutePath().normalize()).toString();
     }
 
     // Gives each function in the program the prototype of the archive function with the same name.
