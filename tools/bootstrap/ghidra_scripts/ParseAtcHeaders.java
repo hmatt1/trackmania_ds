@@ -47,7 +47,7 @@ public class ParseAtcHeaders extends GhidraScript {
     private static final String ARCHIVE = "atc-headers.gdt";
     private static final boolean WINDOWS = System.getProperty("os.name").toLowerCase().startsWith("windows");
     // Printed first, so a console log shows which copy of the script ran. Change it with the script.
-    private static final String VERSION = "2026-11-21 (diagnostic log)";
+    private static final String VERSION = "2026-11-22 (prefix by file name)";
 
     @Override
     protected void run() throws Exception {
@@ -216,8 +216,11 @@ public class ParseAtcHeaders extends GhidraScript {
                 printerr("[lib." + lib + "] types_prefix missing, library skipped: " + prefix);
                 return null;
             }
+            // mwccarm opens the prefix as #include "<what -prefix says>", and does not find a relative
+            // path with folders in it. So: the bare file name, and its folder first on the include path.
             command.add("-prefix");
-            command.add(toolPath(root, file));
+            command.add(file.getName());
+            command.add("-I" + toolPath(root, file.getParentFile()));
         }
         for (String path : paths) {
             File dir = new File(root, path);
@@ -236,10 +239,13 @@ public class ParseAtcHeaders extends GhidraScript {
         int exit = mwccarm.waitFor();
         println("[lib." + lib + "] exit code " + exit + ", output file "
             + (preprocessed.isFile() ? preprocessed.length() + " bytes" : "not written"));
-        if (exit == 0 && !mwccLog.isBlank()) {
+        // mwccarm -EP exits with 0 after an error such as a header it cannot open, and writes the
+        // rest of the unit: types that parse, but are wrong. Its report has a "#   Error:" line.
+        boolean errors = mwccLog.lines().anyMatch(line -> line.startsWith("#   Error:"));
+        if (exit == 0 && !errors && !mwccLog.isBlank()) {
             println("[lib." + lib + "] mwccarm said:\n" + mwccLog);
         }
-        if (exit != 0) {
+        if (exit != 0 || errors) {
             printerr("[lib." + lib + "] mwccarm failed, library skipped:\n" + mwccLog);
             return null;
         }
