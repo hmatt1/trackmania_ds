@@ -19,6 +19,7 @@ import ghidra.framework.model.Project;
 import ghidra.framework.model.ProjectData;
 import ghidra.framework.model.ProjectLocator;
 import ghidra.program.model.data.DataType;
+import ghidra.program.model.data.DataTypeConflictHandler;
 import ghidra.program.model.data.DataTypeManager;
 import ghidra.program.model.data.FileDataTypeManager;
 import ghidra.program.model.data.FunctionDefinition;
@@ -47,7 +48,7 @@ public class ParseAtcHeaders extends GhidraScript {
     private static final String ARCHIVE = "atc-headers.gdt";
     private static final boolean WINDOWS = System.getProperty("os.name").toLowerCase().startsWith("windows");
     // Printed first, so a console log shows which copy of the script ran. Change it with the script.
-    private static final String VERSION = "2026-11-22 (prefix by file name)";
+    private static final String VERSION = "2026-11-22 (replaces stale types)";
 
     @Override
     protected void run() throws Exception {
@@ -157,6 +158,7 @@ public class ParseAtcHeaders extends GhidraScript {
             println("Saved " + archiveFile.getPath() + " (" + archiveFile.length() + " bytes)");
             logArchive(archive);
             int before = currentProgram.getDataTypeManager().getDataTypeCount(true);
+            replaceStaleTypes(archive);
             println("Applied " + applySignatures(archive) + " function signatures");
             int after = currentProgram.getDataTypeManager().getDataTypeCount(true);
             println("Data types in the program: " + before + " before, " + after + " after");
@@ -281,6 +283,26 @@ public class ParseAtcHeaders extends GhidraScript {
         }
         return root.toPath().toAbsolutePath().normalize()
             .relativize(file.toPath().toAbsolutePath().normalize()).toString();
+    }
+
+    // A type an earlier run left in the program, at the same path as an archive type but with
+    // another body (the unit was preprocessed wrongly then, or its headers have changed since), is
+    // replaced by the archive's. Left alone, the new signatures would use copies named
+    // "<name>.conflict" next to the old types.
+    private void replaceStaleTypes(DataTypeManager archive) {
+        DataTypeManager program = currentProgram.getDataTypeManager();
+        List<DataType> fresh = new ArrayList<>();
+        archive.getAllDataTypes(fresh);
+        List<String> replaced = new ArrayList<>();
+        for (DataType dt : fresh) {
+            DataType old = program.getDataType(dt.getCategoryPath(), dt.getName());
+            if (old != null && !old.isEquivalent(dt)) {
+                replaced.add(dt.getPathName() + " (" + old.getLength() + " -> " + dt.getLength() + " bytes)");
+                program.resolve(dt, DataTypeConflictHandler.REPLACE_HANDLER);
+            }
+        }
+        println("Types in the program that differed from the archive, replaced: " + replaced.size());
+        replaced.stream().limit(20).forEach(name -> println("  " + name));
     }
 
     // Prints how many types and function prototypes each unit put in the archive.
