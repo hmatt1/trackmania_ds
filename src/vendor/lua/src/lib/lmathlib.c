@@ -58,6 +58,9 @@ static int math_abs (lua_State *L) {
   return 1;
 }
 
+/* TM: as in the ROM, a negative angle gives a negative index (FX_ModS32 keeps the sign
+   of the angle, and nothing masks it), so sin and cos then read before FX_SinCosTable_.
+   Keep it: a u16 cast or a check here changes the code and breaks the match. */
 static int math_sin (lua_State *L) {
   lua_Number a = FX_ModS32(luaL_checknumber(L, 1), TWO_PI);  /* TM */
   lua_pushnumber(L, FX_SinIdx((a << 16) / TWO_PI));

@@ -15,7 +15,7 @@ diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/lmathlib.c src/lib/lm
  
  #include <stdlib.h>
  #include <math.h>
-@@ -18,214 +25,80 @@
+@@ -18,214 +25,83 @@
  
  #undef PI
  #define PI (3.14159265358979323846)
@@ -67,6 +67,9 @@ diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/lmathlib.c src/lib/lm
    return 1;
  }
  
++/* TM: as in the ROM, a negative angle gives a negative index (FX_ModS32 keeps the sign
++   of the angle, and nothing masks it), so sin and cos then read before FX_SinCosTable_.
++   Keep it: a u16 cast or a check here changes the code and breaks the match. */
  static int math_sin (lua_State *L) {
 -  lua_pushnumber(L, sin(TORAD(luaL_checknumber(L, 1))));
 +  lua_Number a = FX_ModS32(luaL_checknumber(L, 1), TWO_PI);  /* TM */
@@ -264,7 +267,7 @@ diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/lmathlib.c src/lib/lm
    {NULL, NULL}
  };
  
-@@ -236,11 +109,10 @@
+@@ -236,11 +112,10 @@
  LUALIB_API int luaopen_math (lua_State *L) {
    luaL_openlib(L, LUA_MATHLIBNAME, mathlib, 0);
    lua_pushliteral(L, "pi");
