@@ -3,3 +3,5 @@ src/vendor/** -text
 # tools are stored byte for byte too (executables, and scripts that are compared with nds_bootstrapper)
 tools/** -text
 manifest/** -text
+# dsd-config is stored with LF whatever core.autocrlf a machine has: dsd writes LF, Python on Windows writes CRLF
+dsd-config/** text eol=lf
