@@ -1763,7 +1763,7 @@ LoadBlock kind:function(thumb,size=0x30) addr:0x0203b650
 ezread kind:function(thumb,size=0x16) addr:0x0203b680
 ezgetc kind:function(thumb,size=0x3a) addr:0x0203b698
 unexpectedEOZ kind:function(thumb,size=0x14) addr:0x0203b6d4
-func_0203b6e8 kind:function(thumb,size=0x70) addr:0x0203b6e8
+game_number2str kind:function(thumb,size=0x70) addr:0x0203b6e8
 game_str2number kind:function(thumb,size=0x80) addr:0x0203b758
 luaV_execute kind:function(thumb,size=0x478) addr:0x0203b7d8
 .L_0203b822 kind:label(thumb) addr:0x0203b822

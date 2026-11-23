@@ -40,7 +40,7 @@ EXTRA = {
 }
 LUA_SRC = ["lapi", "lib/lauxlib", "lib/lbaselib", "lcode", "lib/ldblib", "ldebug", "ldo", "ldump", "lfunc", "lgc", "llex",
            "lib/lmathlib", "lmem", "lib/loadlib", "lobject", "lopcodes", "lparser", "lstate", "lstring", "lib/lstrlib",
-           "ltable", "lib/ltablib", "ltests", "ltm", "lundump", "lvm", "lzio"]
+           "ltable", "lib/ltablib", "ltests", "ltm", "lundump", "tm_number", "lvm", "lzio"]
 LIBS = {
     LUA / "liblua.a": [(LUA / "src" / f"{s}.c", LUA_FLAGS) for s in LUA_SRC],
     ZLIB / "libz.a": [(ZLIB / f"{s}.c", Z_FLAGS) for s in ("adler32", "compress", "crc32", "deflate", "gzio", "infback", "inffast",

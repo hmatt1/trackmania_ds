@@ -714,6 +714,11 @@ lib/Lua/liblua/ltm.o:
 lib/Lua/liblua/lundump.o:
     .text       start:0x0203b0fc end:0x0203b6e8
 
+lib/Lua/liblua/tm_number.o:
+    complete
+    .text       start:0x0203b6e8 end:0x0203b7d8
+    .data       start:0x020dcd30 end:0x020dcd3c
+
 lib/Lua/liblua/lvm.o:
     .text       start:0x0203b7d8 end:0x0203cd3c
 

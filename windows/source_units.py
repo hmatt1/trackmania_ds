@@ -32,6 +32,19 @@ DEFAULT = re.compile(r"^(func|data|bss)_(ov\d+_|autoload_\d+_|itcm_|dtcm_)?[0-9a
 UNITS = [
     dict(
         module="main",
+        unit="lib/Lua/liblua/tm_number.o",
+        archive="src/vendor/lua/liblua.a",
+        member="tm_number.o",
+        library="liblua",
+        # the game's own file (src/vendor/lua/src/tm_number.c); .data: "-%d." and "%d." (to lvm.o's strings)
+        sections=[(".text", 0x0203b6e8, 0x0203b7d8), (".data", 0x020dcd30, 0x020dcd3c)],
+        names={
+            0x0203b6e8: "game_number2str",   # names ours; the matcher only lists them as alternatives
+            0x0203b758: "game_str2number",
+        },
+    ),
+    dict(
+        module="main",
         unit="lib/Lua/liblua/lbaselib.o",
         archive="src/vendor/lua/liblua.a",
         member="lbaselib.o",
