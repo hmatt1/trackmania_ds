@@ -1,42 +1,42 @@
   setup (load, index, seeds): 1 s
-  round 1 propagate: 0.0 s, 1549 sure
-  round 1 tu_check: 0.4 s, 1549 sure
-  round 1 gap_zip: 0.0 s, 1591 sure
-  round 1 edge_zip: 0.0 s, 1610 sure
-  round 1 promote: 0.0 s, 1634 sure
-  round 1 eliminate: 0.1 s, 1657 sure
-  round 1 tu_check: 0.3 s, 1657 sure
-  round 1 lift: 0.0 s, 1657 sure
-  round 2 propagate: 0.0 s, 1660 sure
-  round 2 tu_check: 0.3 s, 1660 sure
-  round 2 gap_zip: 0.0 s, 1663 sure
-  round 2 edge_zip: 0.0 s, 1664 sure
-  round 2 promote: 0.0 s, 1664 sure
-  round 2 eliminate: 0.2 s, 1667 sure
-  round 2 tu_check: 0.3 s, 1667 sure
-  round 2 lift: 0.0 s, 1667 sure
-  round 3 propagate: 0.0 s, 1668 sure
-  round 3 tu_check: 0.3 s, 1668 sure
-  round 3 gap_zip: 0.0 s, 1668 sure
-  round 3 edge_zip: 0.0 s, 1668 sure
-  round 3 promote: 0.0 s, 1668 sure
-  round 3 eliminate: 0.1 s, 1668 sure
-  round 3 tu_check: 0.3 s, 1668 sure
-  round 3 lift: 0.0 s, 1668 sure
-  round 4 propagate: 0.0 s, 1668 sure
-  round 4 tu_check: 0.3 s, 1668 sure
-  round 4 gap_zip: 0.0 s, 1668 sure
-  round 4 edge_zip: 0.0 s, 1668 sure
-  round 4 promote: 0.0 s, 1668 sure
-  round 4 eliminate: 0.1 s, 1668 sure
-  round 4 tu_check: 0.3 s, 1668 sure
-  round 4 lift: 0.0 s, 1668 sure
-deduce: 1482 seeds, 1668 sure after 4 rounds
-  seconds per step: {'tu_check': 3, 'eliminate': 1, 'propagate': 0, 'edge_zip': 0, 'promote': 0, 'gap_zip': 0, 'lift': 0}
-  by rule: {'seed': 1463, 'call': 96, 'pointer': 19, 'zip': 64, 'eliminate': 26}
+  round 1 propagate: 0.0 s, 1557 sure
+  round 1 tu_check: 0.2 s, 1557 sure
+  round 1 gap_zip: 0.0 s, 1601 sure
+  round 1 edge_zip: 0.0 s, 1618 sure
+  round 1 promote: 0.0 s, 1642 sure
+  round 1 eliminate: 0.1 s, 1665 sure
+  round 1 tu_check: 0.3 s, 1665 sure
+  round 1 lift: 0.0 s, 1665 sure
+  round 2 propagate: 0.0 s, 1668 sure
+  round 2 tu_check: 0.3 s, 1668 sure
+  round 2 gap_zip: 0.0 s, 1671 sure
+  round 2 edge_zip: 0.0 s, 1672 sure
+  round 2 promote: 0.0 s, 1672 sure
+  round 2 eliminate: 0.1 s, 1675 sure
+  round 2 tu_check: 0.3 s, 1675 sure
+  round 2 lift: 0.0 s, 1675 sure
+  round 3 propagate: 0.0 s, 1676 sure
+  round 3 tu_check: 0.3 s, 1676 sure
+  round 3 gap_zip: 0.0 s, 1676 sure
+  round 3 edge_zip: 0.0 s, 1676 sure
+  round 3 promote: 0.0 s, 1676 sure
+  round 3 eliminate: 0.1 s, 1676 sure
+  round 3 tu_check: 0.3 s, 1676 sure
+  round 3 lift: 0.0 s, 1676 sure
+  round 4 propagate: 0.0 s, 1676 sure
+  round 4 tu_check: 0.3 s, 1676 sure
+  round 4 gap_zip: 0.0 s, 1676 sure
+  round 4 edge_zip: 0.0 s, 1676 sure
+  round 4 promote: 0.0 s, 1676 sure
+  round 4 eliminate: 0.1 s, 1676 sure
+  round 4 tu_check: 0.3 s, 1676 sure
+  round 4 lift: 0.0 s, 1676 sure
+deduce: 1488 seeds, 1676 sure after 4 rounds
+  seconds per step: {'tu_check': 2, 'eliminate': 0, 'propagate': 0, 'edge_zip': 0, 'promote': 0, 'gap_zip': 0, 'lift': 0}
+  by rule: {'seed': 1469, 'call': 98, 'pointer': 19, 'zip': 64, 'eliminate': 26}
   archives in reverse file order: []
-  by rule and evidence: {'call bytes': 62, 'call confirmed': 29, 'call derived': 5, 'eliminate bytes': 13, 'eliminate confirmed': 13, 'pointer bytes': 16, 'pointer confirmed': 3, 'seed bytes': 507, 'seed confirmed': 956, 'zip bytes': 39, 'zip confirmed': 25}
-  identical-code groups (no seed): 388
+  by rule and evidence: {'call bytes': 63, 'call confirmed': 30, 'call derived': 5, 'eliminate bytes': 13, 'eliminate confirmed': 13, 'pointer bytes': 16, 'pointer confirmed': 3, 'seed bytes': 507, 'seed confirmed': 962, 'zip bytes': 38, 'zip confirmed': 26}
+  identical-code groups (no seed): 387
   code at several ROM places (no seed): 8
   seeds dropped: the same name at two places: 8
   seeds held back (no partner): 67
@@ -47,10 +47,10 @@ deduce: 1482 seeds, 1668 sure after 4 rounds
   dropped facts whose bytes are the library's: 0 {}
   known code named: 0 []
   data symbols read at more than one address: 0 []
-  library span main 0x200342c-0x2088700: 136373 words, 4095 functions; unclaimed 2443 functions, 80053 words
-  matches by library: {'NitroSDK': 794, 'MW': 222, 'NitroSystem': 313, 'Lua': 310, 'zlib': 29}
+  library span main 0x200342c-0x2088700: 136373 words, 4095 functions; unclaimed 2435 functions, 79946 words
+  matches by library: {'NitroSDK': 794, 'MW': 222, 'NitroSystem': 313, 'Lua': 318, 'zlib': 29}
   dsd relocs.txt against the bytes, disagreeing: {}
-  matches: 1668
+  matches: 1676
 
   matches per archive and object (open = unnamed dsd functions in the span; hint = open ones with suggestions)
   archive / object                   module  span                   lib named exact open hint
@@ -280,7 +280,7 @@ deduce: 1482 seeds, 1668 sure after 4 rounds
     zutil.o                          main    0x02035d28-0x02035d44    5     2     2    0    0
   libminizip.a                                                       18    18    18    0    0
     unzip.o                          main    0x020351b8-0x02035d28   18    18    18    0    0
-  liblua.a                                                          433   310   305    4    0
+  liblua.a                                                          441   318   313    4    0
     lapi.o                           main    0x02035d44-0x0203671c   70    57    57    0    0
     lauxlib.o                        main    0x0203671c-0x02036f3c   43    30    30    0    0
     lbaselib.o                       main    0x02036f3c-0x02037a6c   41    34    34    0    0
@@ -300,6 +300,7 @@ deduce: 1482 seeds, 1668 sure after 4 rounds
     lundump.o                        main    0x0203b0fc-0x0203b6e8   21    21    21    0    0
     lvm.o                            main    0x0203b7d8-0x0203cd3a   19    19    18    3    0
     lzio.o                           main    0x0203cd3c-0x0203ce30    5     5     5    0    0
+    lmathlib.o                       main    0x0203ce30-0x0203cfe0    8     8     8    0    0
   libnnsg3d.thumb.a                                                 149    26    26    7    0
     glbstate.o                       main    0x02085538-0x020856a8   20     3     3    3    0
     kernel.o                         main    0x0208580c-0x02085b4c   37     8     8    4    0

@@ -1,10 +1,11 @@
 """python windows/source_units.py [--write]: the library objects built from our own sources that the matcher does not
 place, linked from their archives so that `ninja check` tests them.
 
-The auto matcher's log was made from the archives as they were then. An object rewritten later from the game's code
-(Lua's lmathlib.c, 2026-11-22) is not in it, and the matcher's units carry .text only, while such an object has data
-too. So each one is listed here, with every section it has in the ROM and the names of its symbols, and this puts it
-in place. A unit dsd-config has under the same name (a matcher's .text-only one) is replaced.
+Such an object (Lua's lmathlib.c, rewritten from the game's code on 2026-11-22) has data and static functions. The
+auto matcher finds its functions in the rebuilt archive, but apply_matches.py gives every unit .text only and links no
+object with data from its archive. So each one is listed here, with every section it has in the ROM and the names of
+its symbols the matcher does not give, and this puts it in place. A unit dsd-config has under the same name (the
+matcher's .text-only one) is replaced.
 
   (no option)  shows what --write would do
   --write      in dsd-config/arm9: renames dsd's default names at the listed addresses (symbols.txt) and writes the

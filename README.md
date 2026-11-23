@@ -13,7 +13,7 @@ old project `C:\Users\Matt\Projects\trackmania-nds\trackmania-decomp` was brough
 | NitroSystem | 2007-03-14a for fnd, g2d, gfd, snd; 2005-09-01 for g3d (`src/vendor/nns_E`) |
 | Lua | `src/vendor/lua` (`liblua.a`; `TM_CHANGES.diff` lists the game's changes). `lua_Number` is an `int` holding fx32. `src/lib/lmathlib.c` is the game's fixed-point math library (abs, sin, cos, mod, sqrt, deg, rad; `math.pi` is 3.0): the ROM's code, table, strings and two variables of it are linked from `liblua.a`, so `ninja check` tests them (`windows/source_units.py` puts the unit in place) |
 | zlib 1.2.2, minizip | `src/vendor/zlib` (`libz.a`, `libminizip.a`; `minizip/unzip.c` is the game's changed version) |
-| Compiler profile | `mwccarm` 1.2 SP3 (`manifest.toml`). It gives the ROM's bytes for all 339 Lua, zlib and `unzip.c` functions the game holds (`python windows/compiler_test.py`; 1.2 SP4 differs in 3 functions, every other build in about 290). Those are Thumb code built with `-thumb`; the flags of the game's own code are not checked yet |
+| Compiler profile | `mwccarm` 1.2 SP3 (`manifest.toml`). It gives the ROM's bytes for all 347 Lua, zlib and `unzip.c` functions the game holds (`python windows/compiler_test.py`; 1.2 SP4 differs in 3 functions, every other build in about 290). Those are Thumb code built with `-thumb`; the flags of the game's own code are not checked yet |
 
 `tools` and `manifest` are copies of `..\nds_bootstrapper`'s, taken on 2026-11-20 at its commit `4324fda`
 (they were links before). Left out of the copy: Ghidra (650 MB) and every compiler build but the one this
@@ -217,11 +217,11 @@ More: the fork's `tools/workbench/README.md` (every option), and
 
 - **The ROM rebuilds byte for byte:** `ninja`, then `ninja check` prints `build/trackmania_ds.nds: OK`.
 - `dsd-config/`: from `dsd init`, with the auto matcher's result applied (`apply_matches.py --write --partial`):
-  1,720 names from the matcher, 29 second names, 14 names from the old project, and 223 library objects as
+  1,729 names from the matcher, 29 second names, 14 names from the old project, and 224 library objects as
   units in `delinks.txt`. 7,393 functions: main 5,740, ITCM 85,
   overlay 2 742, overlay 3 826.
-- `build/automatcher_log.toml`: 1,668 functions named: NitroSDK 794, NitroSystem 313, Lua 310,
-  CodeWarrior 222, zlib and minizip 29. 70 data symbols. 24 addresses have suggestions and no sure answer.
+- `build/automatcher_log.toml`: 1,676 functions named: NitroSDK 794, NitroSystem 313, Lua 318,
+  CodeWarrior 222, zlib and minizip 29. 71 data symbols. 24 addresses have suggestions and no sure answer.
 - **66 library objects are linked from their archives** (`complete` in `dsd-config/arm9/delinks.txt`): 29
   that the game uses whole and 37 it uses part of. The rest of the ROM is copied from the original.
   Not linked although placed: objects with data sections, objects with static functions (except Lua's
@@ -345,7 +345,7 @@ The folder is a git repository, pushed to the private `hmatt1/trackmania_ds` on 
 libraries, headers and sources (`src/vendor`). Not in it: the ROM and the BIOS (`rom/`), generated folders
 (`extract/`, `build/`), and Ghidra.
 
-To start again from scratch (run in this folder; checked end to end on 2026-11-20, the result is the
+To start again from scratch (run in this folder; checked end to end on 2026-11-22, the result is the
 `dsd-config/` in the repository):
 
 ```
