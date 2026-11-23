@@ -663,7 +663,10 @@ lib/Lua/liblua/lauxlib.o:
     .text       start:0x0203671c end:0x02036f3c
 
 lib/Lua/liblua/lbaselib.o:
-    .text       start:0x02036f3c end:0x02037a6c
+    complete
+    .text       start:0x02036f3c end:0x02037aec
+    .rodata     start:0x020d9e18 end:0x020d9f00
+    .data       start:0x020dc450 end:0x020dc7e8
 
 lib/Lua/liblua/ldebug.o:
     .text       start:0x02037aec end:0x02038594

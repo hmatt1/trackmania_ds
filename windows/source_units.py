@@ -32,6 +32,19 @@ DEFAULT = re.compile(r"^(func|data|bss)_(ov\d+_|autoload_\d+_|itcm_|dtcm_)?[0-9a
 UNITS = [
     dict(
         module="main",
+        unit="lib/Lua/liblua/lbaselib.o",
+        archive="src/vendor/lua/liblua.a",
+        member="lbaselib.o",
+        library="liblua",
+        # .rodata: co_funcs and base_funcs; .data: the string pool (to the next symbol)
+        sections=[(".text", 0x02036f3c, 0x02037aec), (".rodata", 0x020d9e18, 0x020d9f00),
+                  (".data", 0x020dc450, 0x020dc7e8)],
+        names={
+            0x02037a6c: "luaB_print",        # the game's print writes nothing (lbaselib.c, TM)
+        },
+    ),
+    dict(
+        module="main",
         unit="lib/Lua/liblua/lmathlib.o",
         archive="src/vendor/lua/liblua.a",
         member="lmathlib.o",
