@@ -24,11 +24,11 @@
   round 3 tu_check: 0.3 s, 1679 sure
   round 3 lift: 0.0 s, 1679 sure
   round 4 propagate: 0.0 s, 1679 sure
-  round 4 tu_check: 0.3 s, 1679 sure
+  round 4 tu_check: 0.4 s, 1679 sure
   round 4 gap_zip: 0.0 s, 1679 sure
   round 4 edge_zip: 0.0 s, 1679 sure
   round 4 promote: 0.0 s, 1679 sure
-  round 4 eliminate: 0.1 s, 1679 sure
+  round 4 eliminate: 0.2 s, 1679 sure
   round 4 tu_check: 0.3 s, 1679 sure
   round 4 lift: 0.0 s, 1679 sure
 deduce: 1495 seeds, 1679 sure after 4 rounds
@@ -39,8 +39,8 @@ deduce: 1495 seeds, 1679 sure after 4 rounds
   identical-code groups (no seed): 386
   code at several ROM places (no seed): 8
   seeds dropped: the same name at two places: 8
-  seeds held back (no partner): 68
-  held-back seeds confirmed: 57
+  seeds held back (no partner): 67
+  held-back seeds confirmed: 56
   refusals whose grounds no longer hold: 0 {}
   refusals lifted (AM_LIFT): 0
   refused claims turned away again: 0 times, 0 pairs
@@ -285,8 +285,7 @@ deduce: 1495 seeds, 1679 sure after 4 rounds
     lauxlib.o                        main    0x0203671c-0x02036f3c   41    30    30    0    0
     lbaselib.o                       main    0x02036f3c-0x02037aec   38    35    35    0    0
     ldebug.o                         main    0x02037aec-0x02038594   32    26    26    0    0
-    ldo.o                            main    0x02038594-0x02038ebc   23    23    23    0    0
-    lparser.o                        main    0x02038ebc-0x02038ed4    1     1     1    0    0
+    ldo.o                            main    0x02038594-0x02038ed4   24    24    24    0    0
     llex.o                           main    0x02038ed4-0x02038ed6    1     1     1    0    0
     lfunc.o                          main    0x02038ed8-0x020390da    8     8     8    0    0
     lgc.o                            main    0x020390dc-0x02039a06   24    24    24    0    0

@@ -31,6 +31,18 @@
 
 
 
+/*
+** TM: the game has no parser (it runs precompiled chunks only), and its luaY_parser is
+** here, the first function of this file: its string follows this file's own in the ROM
+** (a file's strings come out in reverse order of its functions), and its code follows
+** this file's code. lparser.c is left out.
+*/
+Proto *luaY_parser (lua_State *L, ZIO *z, Mbuffer *buff) {
+  lua_pushstring(L, "parser not loaded");
+  lua_error(L);
+  return NULL;
+}
+
 
 /*
 ** {======================================================

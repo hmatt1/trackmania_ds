@@ -1,89 +1,58 @@
-"""python windows/source_units.py [--write]: the library objects built from our own sources that the matcher does not
-place, linked from their archives so that `ninja check` tests them.
+"""python windows/source_units.py [--write]: link the library objects built from our own sources from their
+archives, so that `ninja check` tests every byte of them.
 
-Such an object (Lua's lmathlib.c, rewritten from the game's code on 2026-11-22) has data and static functions. The
-auto matcher finds its functions in the rebuilt archive, but apply_matches.py gives every unit .text only and links no
-object with data from its archive. So each one is listed here, with every section it has in the ROM and the names of
-its symbols the matcher does not give, and this puts it in place. A unit dsd-config has under the same name (the
-matcher's .text-only one) is replaced.
+The auto matcher places functions, and apply_matches.py gives its units .text only and links no object that has data
+or that the game uses only in part from its archive. The objects listed here (all of Lua, src/vendor/lua) are worked
+out from the object and the ROM instead:
+
+  - where each section lies: functions and global data where symbols.txt names them, the other sections where the
+    pointers of placed sections point (strings, tables, statics); sections the ROM does not have are left out (the
+    linker drops them too: functions nothing calls, their own data);
+  - each placed section is compared with the ROM (relocated words masked), and the sections of one kind must follow
+    one another as the linker puts them; else nothing is written;
+  - the unit gets every section, marked complete, in place of a unit of the same name (the matcher's .text-only one).
+    A unit with no code (lopcodes.o: a table) goes after the unit whose data comes before it.
 
   (no option)  shows what --write would do
-  --write      in dsd-config/arm9: renames dsd's default names at the listed addresses (symbols.txt) and writes the
-               unit, marked complete (delinks.txt); in build/: adds the object to matched_link.toml (the linker's keep
-               list, tools/bootstrap/lcf_keep.py) and copies it out of its archive to build/<unit>, where dsd links it
+  --write      renames dsd's default names listed in NAMES (symbols.txt), writes the units (delinks.txt), then runs
+               windows/link_units.py: the objects into build/ and their rows, with keep lists, into
+               build/matched_link.toml
 
-Run it after apply_matches.py --write (it is in README's from-scratch sequence). apply_matches.py keeps the
-matched_link.toml rows of complete units its log does not place, so a later apply on the config as it is keeps them.
-Check what an object should be with the match script of its source, then `ninja` and `ninja check`.
+Run it after apply_matches.py --write (it is in README's from-scratch sequence), and after changing a source here.
 """
 import os
 import re
+import struct
 import sys
-import tomllib
 from pathlib import Path
 
 ROOT = Path(os.path.abspath(__file__)).parents[1]
-sys.path.insert(0, str(ROOT / "tools" / "bootstrap"))
+sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "windows"))
 sys.dont_write_bytecode = True
-import extract_member  # noqa: E402
+from filetypes import elf  # noqa: E402
 
 DEFAULT = re.compile(r"^(func|data|bss)_(ov\d+_|autoload_\d+_|itcm_|dtcm_)?[0-9a-f]{8}(_unk)?$")
+SYMBOLS = ROOT / "dsd-config/arm9/symbols.txt"
+DELINKS = ROOT / "dsd-config/arm9/delinks.txt"
+ROM = ROOT / "extract/arm9/arm9.bin"
+BASE = 0x02000000
 
-UNITS = [
-    dict(
-        module="main",
-        unit="lib/Lua/liblua/tm_number.o",
-        archive="src/vendor/lua/liblua.a",
-        member="tm_number.o",
-        library="liblua",
-        # the game's own file (src/vendor/lua/src/tm_number.c); .data: "-%d." and "%d." (to lvm.o's strings)
-        sections=[(".text", 0x0203b6e8, 0x0203b7d8), (".data", 0x020dcd30, 0x020dcd3c)],
-        names={
-            0x0203b6e8: "game_number2str",   # names ours; the matcher only lists them as alternatives
-            0x0203b758: "game_str2number",
-        },
-    ),
-    dict(
-        module="main",
-        unit="lib/Lua/liblua/lbaselib.o",
-        archive="src/vendor/lua/liblua.a",
-        member="lbaselib.o",
-        library="liblua",
-        # .rodata: co_funcs and base_funcs; .data: the string pool (to the next symbol)
-        sections=[(".text", 0x02036f3c, 0x02037aec), (".rodata", 0x020d9e18, 0x020d9f00),
-                  (".data", 0x020dc450, 0x020dc7e8)],
-        names={
-            0x02037a6c: "luaB_print",        # the game's print writes nothing (lbaselib.c, TM)
-        },
-    ),
-    dict(
-        module="main",
-        unit="lib/Lua/liblua/lmathlib.o",
-        archive="src/vendor/lua/liblua.a",
-        member="lmathlib.o",
-        library="liblua",
-        # the object's sections in the ROM (each ends where the next symbol starts)
-        sections=[(".text", 0x0203ce30, 0x0203cfe0), (".rodata", 0x020da0d4, 0x020da114),
-                  (".data", 0x020dce08, 0x020dce30), (".bss", 0x020f35c4, 0x020f35cc)],
-        names={
-            0x0203ce30: "luaopen_math",
-            0x0203ce90: "math_rad",
-            0x0203ced0: "math_deg",
-            0x0203cf10: "math_sqrt",
-            0x0203cf2c: "math_mod",
-            0x0203cf58: "math_cos",
-            0x0203cf90: "math_sin",
-            0x0203cfc4: "math_abs",
-            0x020d438c: "FX_SinCosTable_",   # NitroSDK's sine and cosine table (fx_sincos), which the object reads
-            0x020f35c4: "deg_per_rad",       # the object's two statics (names ours)
-            0x020f35c8: "rad_per_deg",
-        },
-    ),
-]
+# Lua, in the game's link order; every object of liblua.a the ROM has something of (lparser.c is left out: the game's
+# luaY_parser is in ldo.c). The units of these libraries are all written here: a unit of one not listed is removed.
+LUA = ["lapi", "lauxlib", "lbaselib", "ldebug", "ldo", "llex", "lfunc", "lgc", "lmem", "lobject", "lopcodes",
+       "lstate", "lstring", "ltable", "ltablib", "ltm", "lundump", "tm_number", "lvm", "lzio", "lmathlib"]
+OWNED = ["lib/Lua/liblua/"]
+UNITS = [dict(module="main", unit=f"lib/Lua/liblua/{m}.o", archive="src/vendor/lua/liblua.a", member=f"{m}.o",
+              library="liblua") for m in LUA]
 
-SYMBOLS = {"main": ROOT / "dsd-config/arm9/symbols.txt"}
-DELINKS = {"main": ROOT / "dsd-config/arm9/delinks.txt"}
-LINK = ROOT / "build/matched_link.toml"
+# names the matcher does not give (it gives the others from the archive)
+NAMES = {
+    0x020f35c4: "deg_per_rad",       # lmathlib.c's two statics (names ours)
+    0x020f35c8: "rad_per_deg",
+    0x0203b6e8: "game_number2str",   # tm_number.c (names ours)
+    0x0203b758: "game_str2number",
+}
 
 
 def read_lines(path):
@@ -92,12 +61,11 @@ def read_lines(path):
     return raw.split(nl), nl
 
 
-def rename(u, write):
-    path = SYMBOLS[u["module"]]
-    lines, nl = read_lines(path)
+def rename(lines):
+    """Rename dsd's default names at the addresses of NAMES, in lines (symbols.txt)."""
     used = {ln.split()[0] for ln in lines if ln.strip()}
-    changed = 0
-    for addr, name in sorted(u["names"].items()):
+    n = 0
+    for addr, name in sorted(NAMES.items()):
         hits = [i for i, ln in enumerate(lines) if re.search(rf"\baddr:0x{addr:08x}\b", ln) and "kind:label" not in ln]
         cur = [lines[i].split()[0] for i in hits]
         if name in cur:
@@ -109,84 +77,188 @@ def rename(u, write):
         old = lines[target[0]].split()[0]
         lines[target[0]] = name + lines[target[0]][len(old):]
         used.add(name)
-        changed += 1
+        n += 1
         print(f"  {addr:#010x} {old} -> {name}")
-    if write and changed:
-        path.write_bytes(nl.join(lines).encode("latin-1"))
-    return changed
+    return n
 
 
-def unit_block(u, nl):
-    body = "".join(f"    {s:<11} start:0x{a:08x} end:0x{b:08x}{nl}" for s, a, b in u["sections"])
-    return f"{u['unit']}:{nl}    complete{nl}{body}"
+class Placer:
+    """Where the sections of objects lie in the ROM, from symbols.txt and the code's pointers."""
+
+    def __init__(self, lines):
+        self.rom = ROM.read_bytes()
+        self.syms, starts = {}, set()
+        self.funcs = []  # (start, end) of dsd's functions
+        for ln in lines:
+            m = re.match(r"(\S+) kind:(\S+) addr:0x([0-9a-fA-F]+)", ln)
+            if not m:
+                continue
+            a = int(m[3], 16)
+            self.syms.setdefault(m[1], a)
+            starts.add(a)
+            f = re.match(r"function\(\w+,size=0x([0-9a-fA-F]+)", m[2])
+            if f:
+                self.funcs.append((a, a + int(f[1], 16)))
+        self.starts = sorted(starts)
+
+    def rd(self, a, n):
+        return self.rom[a - BASE:a - BASE + n]
+
+    def place(self, o, stem):
+        """{section index: ROM address} of the sections the ROM has."""
+        at = {}
+        for s in o.functions() + [d for d in o.data_symbols() if d.bind != 0]:
+            a = self.syms.get(s.name, self.syms.get(f"{s.name}__{stem}"))
+            if a is not None:
+                at.setdefault(s.shndx, a - s.value)
+        grew = True
+        while grew:  # sections that placed sections point into
+            grew = False
+            for shndx, base in list(at.items()):
+                for r in o.relocs.get(shndx, []):
+                    s = r.symbol
+                    if r.type != 2 or not 0 < s.shndx < len(o.sections) or s.shndx in at:
+                        continue
+                    val = struct.unpack("<I", self.rd(base + r.offset, 4))[0]
+                    if s.type == elf.STT_FUNC:
+                        val &= ~1
+                    at[s.shndx] = val - r.addend - s.value
+                    grew = True
+        return at
+
+    def check(self, o, at):
+        """Problems: a placed section whose bytes are not the ROM's (relocated words masked)."""
+        bad = []
+        for shndx, a in at.items():
+            sec = o.sections[shndx]
+            if not sec.data:  # .bss
+                continue
+            ours = bytearray(sec.data)
+            for r in o.relocs.get(shndx, []):
+                ours[r.offset:r.offset + 4] = self.rd(a + r.offset, 4)
+            if bytes(ours) != self.rd(a, sec.size):
+                names = [s.name for s in o.symbols if s.shndx == shndx and s.name and not s.name.startswith("$")]
+                bad.append(f"{sec.name} {names[:2]} at {a:#010x}: not the ROM's bytes")
+        return bad
+
+    def ranges(self, o, at):
+        """[(section name, start, end)] of the unit, and problems."""
+        by, bad = {}, []
+        for shndx, a in at.items():
+            sec = o.sections[shndx]
+            by.setdefault(sec.name, []).append((a, a + sec.size, max(sec.align, 1)))
+        out = []
+        for name, xs in by.items():
+            xs.sort()
+            for (a0, e0, _), (a1, _, al) in zip(xs, xs[1:]):
+                if a1 != (e0 + al - 1) & ~(al - 1):
+                    bad.append(f"{name}: a section at {a1:#010x} does not follow the one ending at {e0:#010x}")
+            lo, hi = xs[0][0], xs[-1][1]
+            up = (hi + 3) & ~3  # the alignment padding after the last section, unless a symbol starts in it
+            if not any(hi <= s < up for s in self.starts):
+                hi = up
+            if name == ".text":  # no function of dsd's in the range that is not inside one of ours
+                for fa, _ in self.funcs:
+                    if lo <= fa < hi and not any(a <= fa < e for a, e, _ in xs):
+                        bad.append(f".text: dsd's function at {fa:#010x} is not part of this object")
+            out.append((name, lo, hi))
+        return sorted(out, key=lambda s: s[1]), bad
 
 
-def place_unit(u, write):
-    """Put the unit into delinks.txt, in address order among the units; a block of the same name is replaced."""
-    path = DELINKS[u["module"]]
-    raw = path.read_bytes().decode("latin-1")
-    nl = "\r\n" if "\r\n" in raw else "\n"
+def add_boundaries(lines, units):
+    """dsd sizes a data symbol to the next symbol, and refuses a unit whose last data symbol runs past its end. So
+    each data section of a unit gets a symbol at its start and its end, named as dsd names them, where none is."""
+    have = set()
+    for ln in lines:
+        m = re.match(r"\S+ kind:(\S+) addr:0x([0-9a-fA-F]+)", ln)
+        if m and not m[1].startswith("label"):
+            have.add(int(m[2], 16))
+    new = {}
+    for ss in units.values():
+        for name, a, e in ss:
+            if name != ".text":
+                for x in (a, e):
+                    if x not in have:
+                        new[x] = f"data_{x:08x} kind:{'bss' if name == '.bss' else 'data(any)'} addr:0x{x:08x}"
+    for x, line in sorted(new.items()):
+        at = next((i for i, ln in enumerate(lines)
+                   if (m := re.search(r"\baddr:0x([0-9a-fA-F]+)", ln)) and int(m[1], 16) > x), len(lines))
+        lines.insert(at, line)
+        print(f"  {line}: a unit's data starts or ends there")
+    return len(new)
+
+
+def unit_block(unit, secs, nl):
+    body = "".join(f"    {s:<11} start:0x{a:08x} end:0x{b:08x}{nl}" for s, a, b in secs)
+    return f"{unit}:{nl}    complete{nl}{body}"
+
+
+def place_units(raw, nl, units):
+    """delinks.txt with each of units ({unit: sections}) in place: replacing a unit of the same name, in address
+    order of .text; a unit with no .text right after the unit whose same section ends last before it."""
     head, sep, rest = raw.partition(nl + nl)
-    blocks = [b for b in rest.split(nl + nl) if b.strip()]
-    new = unit_block(u, nl).rstrip(nl)
-    old = [b for b in blocks if b.split(nl)[0] == u["unit"] + ":"]
-    if old and old[0].rstrip(nl) == new:
-        print(f"  {u['unit']}: already in {path.name}")
-        return False
-    blocks = [b for b in blocks if b.split(nl)[0] != u["unit"] + ":"]
-    for b in blocks:  # another unit must not lie in any of this one's ranges
-        for a, e in re.findall(r"start:0x([0-9a-fA-F]+) end:0x([0-9a-fA-F]+)", b):
-            if any(int(a, 16) < hi and lo < int(e, 16) for _, lo, hi in u["sections"]):
-                sys.exit(f"{u['unit']}: overlaps {b.split(nl)[0]} in {path}; nothing written")
+    blocks = [b.strip(nl) for b in rest.split(nl + nl) if b.strip()]
+    gone = [b.split(nl)[0][:-1] for b in blocks if b.split(nl)[0][:-1] not in units and b.startswith(tuple(OWNED))]
+    for g in gone:
+        print(f"  {g}: removed, not an object of these libraries in the ROM")
+    blocks = [b for b in blocks if b.split(nl)[0][:-1] not in units and not b.startswith(tuple(OWNED))]
 
-    def start(b):
-        m = re.search(r"start:0x([0-9a-fA-F]+)", b)
-        return int(m[1], 16) if m else 0
-    blocks.append(new)
-    blocks.sort(key=start)
-    print(f"  {u['unit']}: {'replaced' if old else 'added'} in {path.name}")
-    if write:
-        path.write_bytes((head + sep + (nl + nl).join(b.rstrip(nl) for b in blocks) + nl).encode("latin-1"))
-    return True
+    def secs(b):
+        return [(m[1], int(m[2], 16), int(m[3], 16)) for m in re.finditer(r"(\S+)\s+start:0x([0-9a-fA-F]+) end:0x([0-9a-fA-F]+)", b)]
+    for unit, ss in units.items():
+        for b in blocks:
+            for n, a, e in secs(b):
+                if any(a < hi and lo < e for _, lo, hi in ss):
+                    sys.exit(f"{unit}: overlaps {b.split(nl)[0]} ({n}); nothing written")
+    blocks += [unit_block(u, ss, nl).strip(nl) for u, ss in units.items()]
 
-
-def link_row(u):
-    return (f'[[object]]\nmodule = "{u["module"]}"\nunit = "{u["unit"]}"\nobject = "{u["archive"]}({u["member"]})"\n'
-            f'archive = "{u["archive"]}"\nmember = "{u["member"]}"\nlibrary = "{u["library"]}"\ncomplete = true\n'
-            f'functions_named = {sum(1 for a in u["names"] if any(s == ".text" and lo <= a < hi for s, lo, hi in u["sections"]))}\n')
-
-
-def place_link(u, write):
-    """Add the unit to build/matched_link.toml (replacing its row) and put the archive's object at build/<unit>."""
-    text = LINK.read_text(encoding="utf-8") if LINK.exists() else ""
-    rows = tomllib.loads(text).get("object", []) if text else []
-    if any(r.get("unit") == u["unit"] and r.get("module") == u["module"] and r.get("complete")
-           and r.get("archive") == u["archive"] and r.get("member") == u["member"] for r in rows):
-        print(f"  {u['unit']}: already in {LINK.name}")
-    else:
-        parts = [p for p in re.split(r"(?m)^(?=\[\[object\]\])", text)]
-        parts = [p for p in parts if not re.search(rf'(?m)^unit = "{re.escape(u["unit"])}"$', p)]
-        parts.append(link_row(u) + "\n")
-        print(f"  {u['unit']}: added to {LINK.name}")
-        if write:
-            LINK.parent.mkdir(parents=True, exist_ok=True)
-            LINK.write_text("".join(parts), encoding="utf-8", newline="\n")
-    out = ROOT / "build" / u["unit"]
-    print(f"  {u['unit']}: copied from {u['archive']} to {out.relative_to(ROOT)}" if write else f"  {u['unit']}: would copy from {u['archive']}")
-    if write:
-        out.parent.mkdir(parents=True, exist_ok=True)
-        extract_member.extract(str(ROOT / u["archive"]), u["member"], str(out))
+    def key(b):
+        ss = secs(b)
+        text = [a for n, a, _ in ss if n == ".text"]
+        if text:
+            return (text[0], 0)
+        n0, a0, _ = ss[0]  # no code: after the block whose same section ends last before it
+        before = [kb for kb in blocks if kb is not b for n, a, e in secs(kb) if n == n0 and e <= a0]
+        prev = max(before, key=lambda kb: max(e for n, _, e in secs(kb) if n == n0), default=None)
+        return (key(prev)[0], 1) if prev else (a0, 0)
+    blocks.sort(key=key)
+    return head + sep + nl + (nl + nl).join(blocks) + nl
 
 
 def main():
     write = "--write" in sys.argv
+    lines, snl = read_lines(SYMBOLS)
+    renamed = rename(lines)
+    placer = Placer(lines)
+    units, problems = {}, []
     for u in UNITS:
-        print(u["unit"])
-        rename(u, write)
-        place_unit(u, write)
-        place_link(u, write)
-    print("written; now ninja and ninja check" if write else "dry run: nothing written (--write to apply)")
+        o = next(x for x in elf.read_objects(ROOT / u["archive"]) if x.member == u["member"])
+        at = placer.place(o, u["member"][:-2])
+        bad = placer.check(o, at)
+        ss, bad2 = placer.ranges(o, at) if at else ([], ["nothing of it is in the ROM"])
+        if bad or bad2:
+            problems += [f"{u['unit']}: {b}" for b in bad + bad2]
+            continue
+        units[u["unit"]] = ss
+        print(f"  {u['unit']:28s} " + "  ".join(f"{n} {a:08x}-{e:08x}" for n, a, e in ss))
+    if problems:
+        print("not written:\n" + "\n".join(f"    {p}" for p in problems))
+        return 1
+    added = add_boundaries(lines, units)
+    raw, dnl = read_lines(DELINKS)
+    new = place_units(dnl.join(raw), dnl, units)
+    changed = new != dnl.join(raw)
+    if not write:
+        print(f"dry run: {renamed} names, {added} boundary symbols, delinks.txt {'would change' if changed else 'unchanged'} (--write to apply)")
+        return 0
+    if renamed or added:
+        SYMBOLS.write_bytes(snl.join(lines).encode("latin-1"))
+    if changed:
+        DELINKS.write_bytes(new.encode("latin-1"))
+    print(f"{renamed} names, {added} boundary symbols, delinks.txt {'written' if changed else 'unchanged'}; now build/:")
+    import link_units
+    return link_units.main()
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -6,20 +6,17 @@ they tell about the game, and the methods and compiler behaviour that found them
 
 ## State
 
+**All of Lua in the ROM is built from this source and linked from `liblua.a`.** Its 21 objects are `complete` units
+in `delinks.txt`, so `ninja check` tests every byte of Lua's code, tables, strings and variables; the linker map
+shows none of those bytes coming from the ROM's copy. The matcher places 321 Lua functions, all with the ROM's bytes,
+and mwccarm 1.2 SP3 gives the bytes of every Lua and zlib function it places (`windows/compiler_test.py`).
+
 | Lua source | State |
 |---|---|
-| `lapi`, `ldebug`, `lfunc`, `lgc`, `lmem`, `lobject`, `lstate`, `lstring`, `ltablib`, `ltm`, `lundump`, `lzio` | Code and data match the ROM (`ltablib` had its `TM` changes before) |
-| `lbaselib`, `lmathlib`, `ldo`, `ltable`, `lauxlib`, `lparser`, `llex`, `lvm` | Matched on 2026-11-22, see below |
-| `tm_number` (the game's own file, name ours) | Written and matched on 2026-11-22: the conversions between numbers and strings |
-
-Every Lua function in the ROM is built from this source: the matcher places 321, all with the ROM's bytes, and the
-code and data of every file match. mwccarm 1.2 SP3 gives the bytes of every Lua and zlib function the matcher places
-(`windows/compiler_test.py`).
-
-Linked from `liblua.a` (`complete` in `delinks.txt`), so that `ninja check` tests them: `lbaselib.o`, `lfunc.o`,
-`lgc.o`, `llex.o`, `lmathlib.o`, `lstring.o`, `lzio.o`, `tm_number.o`. The others are still copied from the ROM: the
-matcher's units carry `.text` only, and an object with data needs a unit with every section
-(`windows/source_units.py` writes those), or a keep list where the ROM has only some of its functions.
+| `lapi`, `ldebug`, `lfunc`, `lgc`, `lmem`, `lobject`, `lopcodes`, `lstate`, `lstring`, `ltablib`, `ltm`, `lundump`, `lzio` | Stock (`ltablib`'s `TM` changes are older); `lopcodes` is data only (`luaP_opmodes`) |
+| `lbaselib`, `lmathlib`, `ldo`, `ltable`, `lauxlib`, `llex`, `lvm` | The game's changes, see below |
+| `tm_number` | The game's own file (name ours): the conversions between numbers and strings |
+| `lparser`, `lcode`, `ldblib`, `ldump`, `loadlib`, `lstrlib` | Not in the ROM |
 
 ## The changes
 
@@ -40,8 +37,9 @@ is not used.
 
 - `lbaselib.c`: `print` writes nothing (its `fputs` calls are gone); `loadfile`, `dofile` and `require` are removed.
 - `lauxlib.c`: `luaL_loadfile` and `lua_dofile` are removed.
-- `lparser.c`, `llex.c`: no parser and no lexer. `luaY_parser` pushes `"parser not loaded"` and raises it; `luaX_init`
-  does nothing. The stock code is kept under `#if 0`.
+- No parser and no lexer: `lparser.c` is left out, and `llex.c` keeps only `luaX_init`, which does nothing (the stock
+  code of both is kept under `#if 0`). The game's `luaY_parser` is a stub in `ldo.c` that pushes `"parser not
+  loaded"` and raises it; see "How they were found" for why it is in `ldo.c`.
 - `ldo.c`: `luaD_throw` does not call `exit` after the panic function.
 
 **`tm_number.c`: the game's own number conversion.** `luaV_tostring` and `luaO_str2d` reach it through
@@ -69,6 +67,12 @@ float's bits (it calls `_f_itof` and `_fadd`). Stock code adds 1 to the number i
 - **What the matcher does and does not check.** It compares functions with the pointer words masked, so it matched
   `lbaselib`'s functions while the strings were wrong; and it places a changed function by position only, not as
   exact. `ninja check` with the object linked from its archive is the test of a whole file.
+- **Alignment tells which file a string is in.** The linker starts each object's string pool on 4 bytes; in the ROM
+  every Lua pool does, but `"parser not loaded"` sits at an odd address (`0x020dc9d9`), straight after `ldo.c`'s last
+  string. So it is one of `ldo.c`'s strings, and the stub is in `ldo.c`: a stub file of its own linked by
+  `ninja check` shifted everything after it by 3 bytes (by 0x20 once `.bss` aligned to 32). A file's strings come out
+  in the order its functions do (reverse source order), and `ldo.c`'s end with its first function's, then this one:
+  the stub is the first function of the file, and its code comes after the rest of `ldo.c`'s.
 - **A wrong match can block others.** The stock `lparser.o` and `llex.o` were each placed with one non-exact
   function, in spans that overlapped `lfunc.o`, so `lfunc.o` could not become a unit. With the stubs written, the
   matcher placed all three and `apply_matches.py` linked `llex.o` and `lfunc.o` from the archive by itself.
@@ -88,16 +92,33 @@ float's bits (it calls `_f_itof` and `_fadd`). Stock code adds 1 to the number i
   see the order they come out in (`tm_number.c` first had its two functions the wrong way round); `ninja check` with
   the object linked does. The matcher also uses source order, and listed the two functions only as alternatives
   until it was right.
-- **Each function has a section of its own,** so the linker drops unreferenced ones. An object the game uses only in
-  part needs a keep list naming the functions the ROM has, when it is linked from its archive.
+- **Each function has a section of its own,** so the linker drops unreferenced ones, data too (`lapi`'s `lua_ident`).
+  An object the game uses only in part needs a keep list naming the functions the ROM has, when it is linked from its
+  archive.
+- **CodeWarrior binds some globals as 14**, a processor-specific value (NitroSDK's `os_terminate_proc.o`): a tool
+  that counts globals as binding 1 or 2 misses them. Not local (0) is the test.
+
+## Linking an object from its archive
+
+`windows/source_units.py` works each Lua unit out from the object and the ROM, so nothing is typed by hand:
+
+- functions and global data are placed where `symbols.txt` names them; strings, tables and statics where the placed
+  sections' pointers point; what the ROM does not have is left out, as the linker leaves it out;
+- each placed section is compared with the ROM, and the sections of one kind must follow one another;
+- **dsd needs a symbol at each end of a unit's data.** It sizes a data symbol to the next symbol and refuses a unit
+  whose last data symbol runs past its end (`lapi`'s strings end where `lauxlib`'s begin, with no symbol there), so the
+  script adds a `data_XXXXXXXX` symbol at each such boundary;
+- **a unit with no code goes next to its neighbour in `delinks.txt`.** The link takes object order from the file:
+  `lopcodes.o` (a table only) goes after `lobject.o`, whose table comes before it.
+
+`windows/link_units.py` then puts every `complete` unit's object into `build/` and its row, with a keep list, into
+`build/matched_link.toml`, from `dsd-config`, `symbols.txt` and the archives alone (the archive variant by the ROM's
+bytes). Rebuilt from nothing it gives the matcher's 83 rows exactly. After a pull, it is the one step before `ninja`.
+
 
 ## Next
 
-1. Link every Lua object from `liblua.a`: `source_units.py` needs keep lists (`lapi`, `lauxlib` and `ldebug` have
-   functions the ROM does not) and section ranges found from the object and the ROM instead of typed by hand. One
-   command should also put every `complete` unit's object into `build/`, whoever made the unit: today only
-   `apply_matches.py --write` does that for the matcher's units, so a pull that adds one needs the from-scratch
-   sequence.
-2. zlib the same way (5 of its objects are not linked from the archive).
-3. Small: dsd splits 4 bytes off a function in `ltablib` (`0x0203afcc` is `add sp, #4; pop {r4-r7, pc}`); and
-   `luaV_execute` stays cut into four (README, "Open, not blocking").
+1. zlib the same way: 5 of its objects are not linked from the archive. List them in `windows/source_units.py`.
+2. Small: dsd splits 4 bytes off a function in `ltablib` (`0x0203afcc` is `add sp, #4; pop {r4-r7, pc}`), and
+   `luaV_execute` stays cut into four (README, "Open, not blocking"). Both lie inside units linked from the archive
+   now, so neither changes the build.

@@ -24,14 +24,9 @@
 
 
 /*
-** TM: the game has no parser: it runs precompiled chunks only. Its luaY_parser raises
-** an error; the rest of the stock parser below is left out.
+** TM: the game has no parser: it runs precompiled chunks only. Its luaY_parser, which
+** raises an error, is in ldo.c (see there); the stock parser below is left out.
 */
-Proto *luaY_parser (lua_State *L, ZIO *z, Mbuffer *buff) {
-  lua_pushstring(L, "parser not loaded");
-  lua_error(L);
-  return NULL;
-}
 
 #if 0  /* TM: the stock parser */
 

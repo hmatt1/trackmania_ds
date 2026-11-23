@@ -657,10 +657,14 @@ lib/zlib/libz/zutil.o:
     .text       start:0x02035d28 end:0x02035d44
 
 lib/Lua/liblua/lapi.o:
+    complete
     .text       start:0x02035d44 end:0x0203671c
+    .data       start:0x020dc380 end:0x020dc39c
 
 lib/Lua/liblua/lauxlib.o:
+    complete
     .text       start:0x0203671c end:0x02036f3c
+    .data       start:0x020dc39c end:0x020dc450
 
 lib/Lua/liblua/lbaselib.o:
     complete
@@ -669,13 +673,14 @@ lib/Lua/liblua/lbaselib.o:
     .data       start:0x020dc450 end:0x020dc7e8
 
 lib/Lua/liblua/ldebug.o:
+    complete
     .text       start:0x02037aec end:0x02038594
+    .data       start:0x020dc7e8 end:0x020dc8f8
 
 lib/Lua/liblua/ldo.o:
-    .text       start:0x02038594 end:0x02038ebc
-
-lib/Lua/liblua/lparser.o:
-    .text       start:0x02038ebc end:0x02038ed4
+    complete
+    .text       start:0x02038594 end:0x02038ed4
+    .data       start:0x020dc8f8 end:0x020dc9ec
 
 lib/Lua/liblua/llex.o:
     complete
@@ -690,29 +695,46 @@ lib/Lua/liblua/lgc.o:
     .text       start:0x020390dc end:0x02039a08
 
 lib/Lua/liblua/lmem.o:
+    complete
     .text       start:0x02039a08 end:0x02039a7c
+    .data       start:0x020dc9ec end:0x020dca14
 
 lib/Lua/liblua/lobject.o:
+    complete
     .text       start:0x02039a7c end:0x02039df8
+    .rodata     start:0x020d9f00 end:0x020da008
+    .data       start:0x020dca14 end:0x020dca2c
 
 lib/Lua/liblua/lstate.o:
+    complete
     .text       start:0x02039df8 end:0x0203a128
+    .data       start:0x020dca2c end:0x020dca40
 
 lib/Lua/liblua/lstring.o:
     complete
     .text       start:0x0203a128 end:0x0203a2dc
 
 lib/Lua/liblua/ltable.o:
+    complete
     .text       start:0x0203a2dc end:0x0203aa4c
+    .data       start:0x020dca40 end:0x020dca7c
 
 lib/Lua/liblua/ltablib.o:
+    complete
     .text       start:0x0203aa4c end:0x0203b050
+    .rodata     start:0x020da02c end:0x020da074
+    .data       start:0x020dca7c end:0x020dcaf8
 
 lib/Lua/liblua/ltm.o:
+    complete
     .text       start:0x0203b050 end:0x0203b0fc
+    .rodata     start:0x020da074 end:0x020da0d4
+    .data       start:0x020dcaf8 end:0x020dcb94
 
 lib/Lua/liblua/lundump.o:
+    complete
     .text       start:0x0203b0fc end:0x0203b6e8
+    .data       start:0x020dcb94 end:0x020dcd30
 
 lib/Lua/liblua/tm_number.o:
     complete
@@ -720,7 +742,9 @@ lib/Lua/liblua/tm_number.o:
     .data       start:0x020dcd30 end:0x020dcd3c
 
 lib/Lua/liblua/lvm.o:
+    complete
     .text       start:0x0203b7d8 end:0x0203cd3c
+    .data       start:0x020dcd3c end:0x020dce08
 
 lib/Lua/liblua/lzio.o:
     complete
@@ -763,3 +787,7 @@ lib/NitroSystem/libnnsg3d/res_struct_acces.o:
 lib/NitroSystem/libnnsg3d/res_struct_acces-2.o:
     complete
     .text       start:0x020886d0 end:0x02088700
+
+lib/Lua/liblua/lopcodes.o:
+    complete
+    .rodata     start:0x020da008 end:0x020da02c
