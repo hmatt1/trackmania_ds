@@ -516,15 +516,24 @@ def main():
         tmp.write_text(text, encoding="latin-1")
         os.replace(tmp, path)
     keep = {(x["module"], x["unit"]): x["keep"] for x in link if "keep" in x}  # of the units this run added
+    earlier = []
     if (build / "matched_link.toml").exists():   # and of earlier runs: a unit that is in delinks.txt already
         with open(build / "matched_link.toml", "rb") as f:
-            for x in tomllib.load(f).get("object", []):
-                if "keep" in x:
-                    keep.setdefault((x["module"], x["unit"]), x["keep"])
+            earlier = tomllib.load(f).get("object", [])
+        for x in earlier:
+            if "keep" in x:
+                keep.setdefault((x["module"], x["unit"]), x["keep"])
     link = placed_units(log, files)
     for x in link:
         if x["complete"] and (x["module"], x["unit"]) in keep:
             x["keep"] = keep[(x["module"], x["unit"])]
+    # A complete unit the log does not place (an object built from our sources, put in by windows/source_units.py)
+    # keeps its earlier row, so that it stays linked from its archive and on the keep list.
+    have = {(x["module"], x["unit"]) for x in link}
+    for x in earlier:
+        if x.get("complete") and (x["module"], x["unit"]) not in have and x["module"] in files and files[x["module"]][1].exists() \
+                and re.search(rf"(?m)^{re.escape(x['unit'])}:\r?\n\s+complete\s*$", files[x["module"]][1].read_text()):
+            link.append(x)
     if (build / "matched_link.toml").exists():   # --revert brings it back with the rest
         (stamp / "build").mkdir(parents=True, exist_ok=True)
         shutil.copy2(build / "matched_link.toml", stamp / "build" / "matched_link.toml")

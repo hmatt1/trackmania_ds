@@ -710,6 +710,13 @@ lib/Lua/liblua/lzio.o:
     complete
     .text       start:0x0203cd3c end:0x0203ce30
 
+lib/Lua/liblua/lmathlib.o:
+    complete
+    .text       start:0x0203ce30 end:0x0203cfe0
+    .rodata     start:0x020da0d4 end:0x020da114
+    .data       start:0x020dce08 end:0x020dce30
+    .bss        start:0x020f35c4 end:0x020f35cc
+
 lib/NitroSystem/libnnsg3d/glbstate.o:
     .text       start:0x02085538 end:0x020856a8
 

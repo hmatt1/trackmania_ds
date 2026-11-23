@@ -34,11 +34,15 @@ undefined4 func_0203cfc4(lua_State *param_1)
   would have named it `L`.
 - `undefined4` means "4 bytes, type unknown": nothing told Ghidra the return type.
 
-By its body this is `math_abs` in `src/vendor/lua/src/lib/lmathlib.c`:
+By its body this is `math_abs` in `src/vendor/lua/src/lib/lmathlib.c`. (The source was stock Lua's,
+with `fabs`, when this was written; the game's fixed-point version below has since been written and
+matches the ROM.)
 
 ```c
 static int math_abs (lua_State *L) {
-  lua_pushnumber(L, fabs(luaL_checknumber(L, 1)));
+  lua_Number n = luaL_checknumber(L, 1);  /* TM */
+  if (n < 0) n = -n;
+  lua_pushnumber(L, n);
   return 1;
 }
 ```

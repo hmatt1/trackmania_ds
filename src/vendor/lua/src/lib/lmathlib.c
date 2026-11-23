@@ -4,6 +4,13 @@
 ** See Copyright Notice in lua.h
 */
 
+/*
+** TM: the game's version. lua_Number is an int holding fx32 (tm_prefix.h), so the
+** library is rewritten on the NitroSDK fixed-point helpers and keeps only abs, sin,
+** cos, mod, sqrt, deg and rad. PI is cut to an int before it is made fx32, so math.pi
+** is exactly 3.0, and sin and cos repeat every 6.0. There is no __pow.
+*/
+
 
 #include <stdlib.h>
 #include <math.h>
@@ -18,186 +25,69 @@
 
 #undef PI
 #define PI (3.14159265358979323846)
-#define RADIANS_PER_DEGREE (PI/180.0)
 
+/* TM: the NitroSDK fixed-point helpers (nitro/fx/fx.h, fx_cp.h, fx_trig.h). FX_Mod and
+   FX_MulInline are inline functions there, and must be here: the ROM evaluates their
+   arguments right to left, as CodeWarrior does for an inline call. */
+int FX_Div(int numer, int denom);
+int FX_Inv(int denom);
+int FX_Sqrt(int x);
+int FX_ModS32(int a, int b);
+extern const short FX_SinCosTable_[];
+static inline int FX_MulInline(int v1, int v2) { return (int)(((long long)(v1) * v2 + 0x800LL) >> 12); }
+static inline int FX_Mod(int numer, int denom) { return FX_ModS32(numer, denom); }
+#define FX_SinIdx(idx) (FX_SinCosTable_[((idx) >> 4) << 1])
+#define FX_CosIdx(idx) (FX_SinCosTable_[(((idx) >> 4) << 1) + 1])
 
+/* TM: fx32 of an int */
+#define l_fx32(x) ((lua_Number)(x) << 12)
 
-/*
-** If you want Lua to operate in degrees (instead of radians),
-** define USE_DEGREES
-*/
-#ifdef USE_DEGREES
-#define FROMRAD(a)	((a)/RADIANS_PER_DEGREE)
-#define TORAD(a)	((a)*RADIANS_PER_DEGREE)
-#else
-#define FROMRAD(a)	(a)
-#define TORAD(a)	(a)
-#endif
+/* TM: a whole turn, 2*PI, with PI cut to 3 */
+#define TWO_PI (2 * l_fx32(PI))
+
+/* TM: set by luaopen_math (names ours). In this order: the compiler emits them in reverse,
+   and the ROM has deg_per_rad first. */
+static lua_Number rad_per_deg;
+static lua_Number deg_per_rad;
 
 
 static int math_abs (lua_State *L) {
-  lua_pushnumber(L, fabs(luaL_checknumber(L, 1)));
+  lua_Number n = luaL_checknumber(L, 1);  /* TM */
+  if (n < 0) n = -n;
+  lua_pushnumber(L, n);
   return 1;
 }
 
 static int math_sin (lua_State *L) {
-  lua_pushnumber(L, sin(TORAD(luaL_checknumber(L, 1))));
+  lua_Number a = FX_ModS32(luaL_checknumber(L, 1), TWO_PI);  /* TM */
+  lua_pushnumber(L, FX_SinIdx((a << 16) / TWO_PI));
   return 1;
 }
 
 static int math_cos (lua_State *L) {
-  lua_pushnumber(L, cos(TORAD(luaL_checknumber(L, 1))));
-  return 1;
-}
-
-static int math_tan (lua_State *L) {
-  lua_pushnumber(L, tan(TORAD(luaL_checknumber(L, 1))));
-  return 1;
-}
-
-static int math_asin (lua_State *L) {
-  lua_pushnumber(L, FROMRAD(asin(luaL_checknumber(L, 1))));
-  return 1;
-}
-
-static int math_acos (lua_State *L) {
-  lua_pushnumber(L, FROMRAD(acos(luaL_checknumber(L, 1))));
-  return 1;
-}
-
-static int math_atan (lua_State *L) {
-  lua_pushnumber(L, FROMRAD(atan(luaL_checknumber(L, 1))));
-  return 1;
-}
-
-static int math_atan2 (lua_State *L) {
-  lua_pushnumber(L, FROMRAD(atan2(luaL_checknumber(L, 1), luaL_checknumber(L, 2))));
-  return 1;
-}
-
-static int math_ceil (lua_State *L) {
-  lua_pushnumber(L, ceil(luaL_checknumber(L, 1)));
-  return 1;
-}
-
-static int math_floor (lua_State *L) {
-  lua_pushnumber(L, floor(luaL_checknumber(L, 1)));
+  lua_Number a = FX_ModS32(luaL_checknumber(L, 1), TWO_PI);  /* TM */
+  lua_pushnumber(L, FX_CosIdx((a << 16) / TWO_PI));
   return 1;
 }
 
 static int math_mod (lua_State *L) {
-  lua_pushnumber(L, fmod(luaL_checknumber(L, 1), luaL_checknumber(L, 2)));
+  lua_pushnumber(L, FX_Mod(luaL_checknumber(L, 1), luaL_checknumber(L, 2)));  /* TM */
   return 1;
 }
 
 static int math_sqrt (lua_State *L) {
-  lua_pushnumber(L, sqrt(luaL_checknumber(L, 1)));
-  return 1;
-}
-
-static int math_pow (lua_State *L) {
-  lua_pushnumber(L, pow(luaL_checknumber(L, 1), luaL_checknumber(L, 2)));
-  return 1;
-}
-
-static int math_log (lua_State *L) {
-  lua_pushnumber(L, log(luaL_checknumber(L, 1)));
-  return 1;
-}
-
-static int math_log10 (lua_State *L) {
-  lua_pushnumber(L, log10(luaL_checknumber(L, 1)));
-  return 1;
-}
-
-static int math_exp (lua_State *L) {
-  lua_pushnumber(L, exp(luaL_checknumber(L, 1)));
+  lua_pushnumber(L, FX_Sqrt(luaL_checknumber(L, 1)));  /* TM */
   return 1;
 }
 
 static int math_deg (lua_State *L) {
-  lua_pushnumber(L, luaL_checknumber(L, 1)/RADIANS_PER_DEGREE);
+  lua_pushnumber(L, FX_MulInline(luaL_checknumber(L, 1), deg_per_rad));  /* TM */
   return 1;
 }
 
 static int math_rad (lua_State *L) {
-  lua_pushnumber(L, luaL_checknumber(L, 1)*RADIANS_PER_DEGREE);
+  lua_pushnumber(L, FX_MulInline(luaL_checknumber(L, 1), rad_per_deg));  /* TM */
   return 1;
-}
-
-static int math_frexp (lua_State *L) {
-  int e;
-  lua_pushnumber(L, frexp(luaL_checknumber(L, 1), &e));
-  lua_pushnumber(L, e);
-  return 2;
-}
-
-static int math_ldexp (lua_State *L) {
-  lua_pushnumber(L, ldexp(luaL_checknumber(L, 1), luaL_checkint(L, 2)));
-  return 1;
-}
-
-
-
-static int math_min (lua_State *L) {
-  int n = lua_gettop(L);  /* number of arguments */
-  lua_Number dmin = luaL_checknumber(L, 1);
-  int i;
-  for (i=2; i<=n; i++) {
-    lua_Number d = luaL_checknumber(L, i);
-    if (d < dmin)
-      dmin = d;
-  }
-  lua_pushnumber(L, dmin);
-  return 1;
-}
-
-
-static int math_max (lua_State *L) {
-  int n = lua_gettop(L);  /* number of arguments */
-  lua_Number dmax = luaL_checknumber(L, 1);
-  int i;
-  for (i=2; i<=n; i++) {
-    lua_Number d = luaL_checknumber(L, i);
-    if (d > dmax)
-      dmax = d;
-  }
-  lua_pushnumber(L, dmax);
-  return 1;
-}
-
-
-static int math_random (lua_State *L) {
-  /* the `%' avoids the (rare) case of r==1, and is needed also because on
-     some systems (SunOS!) `rand()' may return a value larger than RAND_MAX */
-  lua_Number r = (lua_Number)(rand()%RAND_MAX) / (lua_Number)RAND_MAX;
-  switch (lua_gettop(L)) {  /* check number of arguments */
-    case 0: {  /* no arguments */
-      lua_pushnumber(L, r);  /* Number between 0 and 1 */
-      break;
-    }
-    case 1: {  /* only upper limit */
-      int u = luaL_checkint(L, 1);
-      luaL_argcheck(L, 1<=u, 1, "interval is empty");
-      lua_pushnumber(L, (int)floor(r*u)+1);  /* int between 1 and `u' */
-      break;
-    }
-    case 2: {  /* lower and upper limits */
-      int l = luaL_checkint(L, 1);
-      int u = luaL_checkint(L, 2);
-      luaL_argcheck(L, l<=u, 2, "interval is empty");
-      lua_pushnumber(L, (int)floor(r*(u-l+1))+l);  /* int between `l' and `u' */
-      break;
-    }
-    default: return luaL_error(L, "wrong number of arguments");
-  }
-  return 1;
-}
-
-
-static int math_randomseed (lua_State *L) {
-  srand(luaL_checkint(L, 1));
-  return 0;
 }
 
 
@@ -205,27 +95,10 @@ static const luaL_reg mathlib[] = {
   {"abs",   math_abs},
   {"sin",   math_sin},
   {"cos",   math_cos},
-  {"tan",   math_tan},
-  {"asin",  math_asin},
-  {"acos",  math_acos},
-  {"atan",  math_atan},
-  {"atan2", math_atan2},
-  {"ceil",  math_ceil},
-  {"floor", math_floor},
   {"mod",   math_mod},
-  {"frexp", math_frexp},
-  {"ldexp", math_ldexp},
   {"sqrt",  math_sqrt},
-  {"min",   math_min},
-  {"max",   math_max},
-  {"log",   math_log},
-  {"log10", math_log10},
-  {"exp",   math_exp},
   {"deg",   math_deg},
-  {"pow",   math_pow},
   {"rad",   math_rad},
-  {"random",     math_random},
-  {"randomseed", math_randomseed},
   {NULL, NULL}
 };
 
@@ -236,11 +109,10 @@ static const luaL_reg mathlib[] = {
 LUALIB_API int luaopen_math (lua_State *L) {
   luaL_openlib(L, LUA_MATHLIBNAME, mathlib, 0);
   lua_pushliteral(L, "pi");
-  lua_pushnumber(L, PI);
+  lua_pushnumber(L, l_fx32(PI));  /* TM */
   lua_settable(L, -3);
-  lua_pushliteral(L, "__pow");
-  lua_pushcfunction(L, math_pow);
-  lua_settable(L, LUA_GLOBALSINDEX);
+  rad_per_deg = FX_Div(l_fx32(PI), l_fx32(180));  /* TM */
+  deg_per_rad = FX_Inv(rad_per_deg);
   return 1;
 }
 
