@@ -642,18 +642,30 @@ lib/zlib/libz/adler32.o:
     .text       start:0x02033b74 end:0x02033c48
 
 lib/zlib/libz/inffast.o:
+    complete
     .text       start:0x02033c48 end:0x02033fcc
+    .data       start:0x020dc1bc end:0x020dc20c
 
 lib/zlib/libz/inflate.o:
+    complete
     .text       start:0x02033fcc end:0x02034dd8
+    .rodata     start:0x020d9444 end:0x020d9cec
+    .data       start:0x020dc20c end:0x020dc378
 
 lib/zlib/libz/inftrees.o:
+    complete
     .text       start:0x02034dd8 end:0x020351b8
+    .rodata     start:0x020d9cec end:0x020d9dec
 
 lib/zlib/libminizip/unzip.o:
+    complete
     .text       start:0x020351b8 end:0x02035d28
+    .rodata     start:0x020d9dec end:0x020d9e18
+    .data       start:0x020dc378 end:0x020dc380
+    .bss        start:0x020f35c0 end:0x020f35c4
 
 lib/zlib/libz/zutil.o:
+    complete
     .text       start:0x02035d28 end:0x02035d44
 
 lib/Lua/liblua/lapi.o:

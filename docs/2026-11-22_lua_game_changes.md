@@ -118,7 +118,7 @@ bytes). Rebuilt from nothing it gives the matcher's 83 rows exactly. After a pul
 
 ## Next
 
-1. zlib the same way: 5 of its objects are not linked from the archive. List them in `windows/source_units.py`.
+1. zlib: done on 2026-11-23, see `docs/2026-11-23_zlib.md`.
 2. Small: dsd splits 4 bytes off a function in `ltablib` (`0x0203afcc` is `add sp, #4; pop {r4-r7, pc}`), and
    `luaV_execute` stays cut into four (README, "Open, not blocking"). Both lie inside units linked from the archive
    now, so neither changes the build.

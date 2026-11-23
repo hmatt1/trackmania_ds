@@ -2,14 +2,15 @@
 archives, so that `ninja check` tests every byte of them.
 
 The auto matcher places functions, and apply_matches.py gives its units .text only and links no object that has data
-or that the game uses only in part from its archive. The objects listed here (all of Lua, src/vendor/lua) are worked
-out from the object and the ROM instead:
+or that the game uses only in part from its archive. The objects listed here (all of Lua, src/vendor/lua, and of zlib
+and minizip, src/vendor/zlib) are worked out from the object and the ROM instead:
 
   - where each section lies: functions and global data where symbols.txt names them, the other sections where the
     pointers of placed sections point (strings, tables, statics); sections the ROM does not have are left out (the
     linker drops them too: functions nothing calls, their own data);
   - each placed section is compared with the ROM (relocated words masked), and the sections of one kind must follow
-    one another as the linker puts them; else nothing is written;
+    one another as the linker puts them (each on 4 bytes at least); every name a placed section refers to must be in
+    a symbols.txt; else nothing is written;
   - the unit gets every section, marked complete, in place of a unit of the same name (the matcher's .text-only one).
     A unit with no code (lopcodes.o: a table) goes after the unit whose data comes before it.
 
@@ -38,13 +39,23 @@ DELINKS = ROOT / "dsd-config/arm9/delinks.txt"
 ROM = ROOT / "extract/arm9/arm9.bin"
 BASE = 0x02000000
 
-# Lua, in the game's link order; every object of liblua.a the ROM has something of (lparser.c is left out: the game's
-# luaY_parser is in ldo.c). The units of these libraries are all written here: a unit of one not listed is removed.
-LUA = ["lapi", "lauxlib", "lbaselib", "ldebug", "ldo", "llex", "lfunc", "lgc", "lmem", "lobject", "lopcodes",
-       "lstate", "lstring", "ltable", "ltablib", "ltm", "lundump", "tm_number", "lvm", "lzio", "lmathlib"]
-OWNED = ["lib/Lua/liblua/"]
-UNITS = [dict(module="main", unit=f"lib/Lua/liblua/{m}.o", archive="src/vendor/lua/liblua.a", member=f"{m}.o",
-              library="liblua") for m in LUA]
+# Per library, in the game's link order, every object the ROM has something of. The units of these libraries are all
+# written here: a unit of one of them that is not listed is removed.
+LIBS = [
+    # Lua (lparser.c is left out: the game's luaY_parser is in ldo.c)
+    dict(dir="lib/Lua/liblua/", archive="src/vendor/lua/liblua.a", library="liblua",
+         members=["lapi", "lauxlib", "lbaselib", "ldebug", "ldo", "llex", "lfunc", "lgc", "lmem", "lobject", "lopcodes",
+                  "lstate", "lstring", "ltable", "ltablib", "ltm", "lundump", "tm_number", "lvm", "lzio", "lmathlib"]),
+    # zlib 1.2.2: the game inflates only (no compress, crc32, deflate, gzio, infback, trees or uncompr)
+    dict(dir="lib/zlib/libz/", archive="src/vendor/zlib/libz.a", library="libz",
+         members=["adler32", "inffast", "inflate", "inftrees", "zutil"]),
+    # the game's minizip
+    dict(dir="lib/zlib/libminizip/", archive="src/vendor/zlib/libminizip.a", library="libminizip",
+         members=["unzip"]),
+]
+OWNED = [lib["dir"] for lib in LIBS]
+UNITS = [dict(module="main", unit=f"{lib['dir']}{m}.o", archive=lib["archive"], member=f"{m}.o", library=lib["library"])
+         for lib in LIBS for m in lib["members"]]
 
 # names the matcher does not give (it gives the others from the archive)
 NAMES = {
@@ -146,7 +157,8 @@ class Placer:
         by, bad = {}, []
         for shndx, a in at.items():
             sec = o.sections[shndx]
-            by.setdefault(sec.name, []).append((a, a + sec.size, max(sec.align, 1)))
+            # the linker starts every section on 4 bytes at least (inflate's .rodata, align 2, says so)
+            by.setdefault(sec.name, []).append((a, a + sec.size, max(sec.align, 4)))
         out = []
         for name, xs in by.items():
             xs.sort()
@@ -230,11 +242,20 @@ def main():
     lines, snl = read_lines(SYMBOLS)
     renamed = rename(lines)
     placer = Placer(lines)
+    known = {ln.split()[0] for ln in lines if ln.strip()}  # every module's names: an object may refer to DTCM's
+    for other in (ROOT / "dsd-config/arm9").rglob("symbols.txt"):
+        if other != SYMBOLS:
+            known |= {ln.split()[0] for ln in other.read_text(encoding="latin-1").splitlines() if ln.strip()}
     units, problems = {}, []
+    archives = {}
     for u in UNITS:
-        o = next(x for x in elf.read_objects(ROOT / u["archive"]) if x.member == u["member"])
+        if u["archive"] not in archives:
+            archives[u["archive"]] = list(elf.read_objects(ROOT / u["archive"]))
+        o = next(x for x in archives[u["archive"]] if x.member == u["member"])
         at = placer.place(o, u["member"][:-2])
         bad = placer.check(o, at)
+        bad += [f"refers to {n}, which no symbols.txt has" for n in sorted({r.symbol.name for sh in at
+                for r in o.relocs.get(sh, []) if r.symbol.shndx == 0 and r.symbol.name} - known)]
         ss, bad2 = placer.ranges(o, at) if at else ([], ["nothing of it is in the ROM"])
         if bad or bad2:
             problems += [f"{u['unit']}: {b}" for b in bad + bad2]

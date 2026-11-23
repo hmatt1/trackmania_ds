@@ -12,7 +12,7 @@ old project `C:\Users\Matt\Projects\trackmania-nds\trackmania-decomp` was brough
 | CodeWarrior libraries | DS 1.2 SP3 (`src/vendor/mw_D`) |
 | NitroSystem | 2007-03-14a for fnd, g2d, gfd, snd; 2005-09-01 for g3d (`src/vendor/nns_E`) |
 | Lua | `src/vendor/lua` (`liblua.a`; `TM_CHANGES.diff` lists the game's changes, each marked `TM`). All of Lua in the ROM, code and data, is built from this source and linked from `liblua.a`, so `ninja check` tests every byte of it (`windows/source_units.py` writes the units). `lua_Number` is an `int` holding fx32. The game's changes: a fixed-point math library (`lmathlib.c`; `math.pi` is 3.0); its own number conversion (`src/tm_number.c`, names ours); `print` writes nothing; no `loadfile`, `dofile`, `require`, `luaL_loadfile` or `lua_dofile`; no parser or lexer (`luaY_parser`, in `ldo.c`, raises "parser not loaded"; `luaX_init` does nothing; `lparser.c` is left out); `luaD_throw` does not call `exit`; `hashnum` hashes a number key as a `float`. Findings: `docs/2026-11-22_lua_game_changes.md` |
-| zlib 1.2.2, minizip | `src/vendor/zlib` (`libz.a`, `libminizip.a`; `minizip/unzip.c` is the game's changed version) |
+| zlib 1.2.2, minizip | `src/vendor/zlib` (`libz.a`, `libminizip.a`; `minizip/unzip.c` is the game's changed version). The game inflates only: the ROM has `adler32`, `inffast`, `inflate`, `inftrees`, `zutil` and `unzip`, all linked from their archives, so `ninja check` tests every byte of them (`windows/source_units.py`). Notes: `docs/2026-11-23_zlib.md` |
 | Compiler profile | `mwccarm` 1.2 SP3 (`manifest.toml`). It gives the ROM's bytes for all 350 Lua, zlib and `unzip.c` functions the game holds (`python windows/compiler_test.py`; 1.2 SP4 differs in 3 functions, every other build in about 290). Those are Thumb code built with `-thumb`; the flags of the game's own code are not checked yet |
 
 `tools` and `manifest` are copies of `..\nds_bootstrapper`'s, taken on 2026-11-20 at its commit `4324fda`
@@ -88,7 +88,7 @@ python windows/romdiff.py                     where the built ROM differs from t
 python windows/mapdiff.py                     the first object whose size is off in the link
 python windows/name_evidence.py 0x02077200    what library code calls an address, and by which name
 python windows/old_names.py                   the 15 names kept by hand: what --write would do
-python windows/source_units.py                the Lua units, worked out from liblua.a and the ROM: what --write would do
+python windows/source_units.py                the Lua and zlib units, worked out from their archives and the ROM: what --write would do
 python windows/workbench_names.py             the names from the workbench (workbench_names.tsv): what --write would do
 python windows/old_names.py --compare         compare names with the old project (needs it on this machine)
 ```
@@ -228,10 +228,10 @@ More: the fork's `tools/workbench/README.md` (every option), and
   overlay 2 742, overlay 3 826.
 - `build/automatcher_log.toml`: 1,679 functions named: NitroSDK 794, NitroSystem 313, Lua 321,
   CodeWarrior 222, zlib and minizip 29. 71 data symbols. 24 addresses have suggestions and no sure answer.
-- **83 library objects are linked from their archives** (`complete` in `dsd-config/arm9/delinks.txt`): 41
-  that the game uses whole and 42 it uses part of. The rest of the ROM is copied from the original.
-  Not linked although placed: objects with data sections, objects with static functions (except Lua, all of
-  which is linked: see `windows/source_units.py`), and 18 that
+- **88 library objects are linked from their archives** (`complete` in `dsd-config/arm9/delinks.txt`): 44
+  that the game uses whole and 44 it uses part of. The rest of the ROM is copied from the original.
+  Not linked although placed: objects with data sections, objects with static functions (except Lua and zlib,
+  all of which is linked: see `windows/source_units.py`), and 18 that
   refer to a name the build lacks (an entry point inside another function, or a variable without a
   name).
 - **The link runs without `-nodead`.** The linker removes unused functions of library objects, as the
@@ -319,7 +319,7 @@ running it again continues where you stopped.
 **Open, not blocking:**
 
 - Library objects with data sections or static functions are not linked from their archives yet (the matcher's
-  units carry `.text` only), except Lua's, whose units `windows/source_units.py` works out; zlib is next. 18 more
+  units carry `.text` only), except Lua's and zlib's, whose units `windows/source_units.py` works out. 18 more
   refer to a name the build lacks. One of those is avoidable: `os_mutex.o` needs `OSi_ThreadInfo`, which
   `old_names.py` adds only after the apply step has decided.
 - NitroSystem g3d: 26 of 149 functions matched, from the 2005-09-01 release while the other NitroSystem
