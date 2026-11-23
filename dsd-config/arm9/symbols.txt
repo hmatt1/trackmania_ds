@@ -1022,7 +1022,7 @@ _d_mul kind:function(arm,size=0x364) addr:0x02028564
 _dmul kind:label(arm) addr:0x02028564
 _dsqrt kind:function(arm,size=0x18c) addr:0x020288c8
 _dsub kind:function(arm,size=0x3b4) addr:0x02028a6c
-func_02028e20 kind:function(arm,size=0x21c) addr:0x02028e20
+_fadd kind:function(arm,size=0x21c) addr:0x02028e20
 func_0202903c kind:function(arm,size=0x8) addr:0x0202903c
 _f_cmp kind:function(arm,size=0x48) addr:0x02029044
 _f_cmpe kind:function(arm,size=0x40) addr:0x0202908c

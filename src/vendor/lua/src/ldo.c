@@ -73,8 +73,7 @@ void luaD_throw (lua_State *L, int errcode) {
     longjmp(L->errorJmp->b, 1);
   }
   else {
-    G(L)->panic(L);
-    exit(EXIT_FAILURE);
+    G(L)->panic(L);  /* TM: the game does not call exit after the panic function */
   }
 }
 

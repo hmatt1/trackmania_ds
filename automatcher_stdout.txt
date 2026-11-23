@@ -2,8 +2,8 @@
   round 1 propagate: 0.0 s, 1558 sure
   round 1 tu_check: 0.3 s, 1558 sure
   round 1 gap_zip: 0.0 s, 1602 sure
-  round 1 edge_zip: 0.0 s, 1619 sure
-  round 1 promote: 0.0 s, 1643 sure
+  round 1 edge_zip: 0.0 s, 1620 sure
+  round 1 promote: 0.0 s, 1644 sure
   round 1 eliminate: 0.1 s, 1666 sure
   round 1 tu_check: 0.3 s, 1666 sure
   round 1 lift: 0.0 s, 1666 sure
@@ -31,16 +31,16 @@
   round 4 eliminate: 0.1 s, 1677 sure
   round 4 tu_check: 0.3 s, 1677 sure
   round 4 lift: 0.0 s, 1677 sure
-deduce: 1489 seeds, 1677 sure after 4 rounds
+deduce: 1492 seeds, 1677 sure after 4 rounds
   seconds per step: {'tu_check': 3, 'eliminate': 1, 'propagate': 0, 'edge_zip': 0, 'promote': 0, 'gap_zip': 0, 'lift': 0}
-  by rule: {'seed': 1470, 'call': 98, 'pointer': 19, 'zip': 64, 'eliminate': 26}
+  by rule: {'seed': 1473, 'call': 95, 'pointer': 19, 'zip': 65, 'eliminate': 25}
   archives in reverse file order: []
-  by rule and evidence: {'call bytes': 63, 'call confirmed': 30, 'call derived': 5, 'eliminate bytes': 13, 'eliminate confirmed': 13, 'pointer bytes': 16, 'pointer confirmed': 3, 'seed bytes': 507, 'seed confirmed': 963, 'zip bytes': 38, 'zip confirmed': 26}
-  identical-code groups (no seed): 387
+  by rule and evidence: {'call bytes': 64, 'call confirmed': 30, 'call derived': 1, 'eliminate bytes': 13, 'eliminate confirmed': 12, 'pointer bytes': 16, 'pointer confirmed': 3, 'seed bytes': 506, 'seed confirmed': 967, 'zip bytes': 38, 'zip confirmed': 27}
+  identical-code groups (no seed): 386
   code at several ROM places (no seed): 8
   seeds dropped: the same name at two places: 8
-  seeds held back (no partner): 67
-  held-back seeds confirmed: 56
+  seeds held back (no partner): 68
+  held-back seeds confirmed: 57
   refusals whose grounds no longer hold: 0 {}
   refusals lifted (AM_LIFT): 0
   refused claims turned away again: 0 times, 0 pairs
@@ -280,21 +280,21 @@ deduce: 1489 seeds, 1677 sure after 4 rounds
     zutil.o                          main    0x02035d28-0x02035d44    5     2     2    0    0
   libminizip.a                                                       18    18    18    0    0
     unzip.o                          main    0x020351b8-0x02035d28   18    18    18    0    0
-  liblua.a                                                          438   319   314    4    0
+  liblua.a                                                          354   319   318    4    0
     lapi.o                           main    0x02035d44-0x0203671c   70    57    57    0    0
-    lauxlib.o                        main    0x0203671c-0x02036f3c   43    30    30    0    0
+    lauxlib.o                        main    0x0203671c-0x02036f3c   41    30    30    0    0
     lbaselib.o                       main    0x02036f3c-0x02037aec   38    35    35    0    0
     ldebug.o                         main    0x02037aec-0x02038594   32    26    26    0    0
-    ldo.o                            main    0x02038594-0x02038ebc   23    23    22    0    0
-    lparser.o                        main    0x02038ebc-0x02038f2c   70     1     0    0    0
-    llex.o                           main    0x02038ed4-0x02038f0c   14     1     0    0    0
+    ldo.o                            main    0x02038594-0x02038ebc   23    23    23    0    0
+    lparser.o                        main    0x02038ebc-0x02038ed4    1     1     1    0    0
+    llex.o                           main    0x02038ed4-0x02038ed6    1     1     1    0    0
     lfunc.o                          main    0x02038ed8-0x020390da    8     8     8    0    0
     lgc.o                            main    0x020390dc-0x02039a06   24    24    24    0    0
     lmem.o                           main    0x02039a08-0x02039a7c    2     1     1    0    0
     lobject.o                        main    0x02039a7c-0x02039df8    8     7     7    0    0
     lstate.o                         main    0x02039df8-0x0203a128   13    13    13    0    0
     lstring.o                        main    0x0203a128-0x0203a2da    5     5     5    0    0
-    ltable.o                         main    0x0203a2dc-0x0203aa46   20    20    19    0    0
+    ltable.o                         main    0x0203a2dc-0x0203aa4c   20    20    20    0    0
     ltablib.o                        main    0x0203aa4c-0x0203b04e   12    12    12    1    0
     ltm.o                            main    0x0203b050-0x0203b0fc    3     3     3    0    0
     lundump.o                        main    0x0203b0fc-0x0203b6e8   21    21    21    0    0

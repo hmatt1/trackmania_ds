@@ -1,3 +1,70 @@
+diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/ldo.c src/ldo.c
+--- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/ldo.c
++++ src/ldo.c
+@@ -73,8 +73,7 @@
+     longjmp(L->errorJmp->b, 1);
+   }
+   else {
+-    G(L)->panic(L);
+-    exit(EXIT_FAILURE);
++    G(L)->panic(L);  /* TM: the game does not call exit after the panic function */
+   }
+ }
+ 
+diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/lauxlib.c src/lib/lauxlib.c
+--- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/lauxlib.c
++++ src/lib/lauxlib.c
+@@ -483,36 +483,9 @@
+ }
+ 
+ 
+-LUALIB_API int luaL_loadfile (lua_State *L, const char *filename) {
+-  LoadF lf;
+-  int status, readstatus;
+-  int c;
+-  int fnameindex = lua_gettop(L) + 1;  /* index of filename on the stack */
+-  if (filename == NULL) {
+-    lua_pushliteral(L, "=stdin");
+-    lf.f = stdin;
+-  }
+-  else {
+-    lua_pushfstring(L, "@%s", filename);
+-    lf.f = fopen(filename, "r");
+-  }
+-  if (lf.f == NULL) return errfile(L, fnameindex);  /* unable to open file */
+-  c = ungetc(getc(lf.f), lf.f);
+-  if (!(isspace(c) || isprint(c)) && lf.f != stdin) {  /* binary file? */
+-    fclose(lf.f);
+-    lf.f = fopen(filename, "rb");  /* reopen in binary mode */
+-    if (lf.f == NULL) return errfile(L, fnameindex); /* unable to reopen file */
+-  }
+-  status = lua_load(L, getF, &lf, lua_tostring(L, -1));
+-  readstatus = ferror(lf.f);
+-  if (lf.f != stdin) fclose(lf.f);  /* close file (even in case of errors) */
+-  if (readstatus) {
+-    lua_settop(L, fnameindex);  /* ignore results from `lua_load' */
+-    return errfile(L, fnameindex);
+-  }
+-  lua_remove(L, fnameindex);
+-  return status;
+-}
++/* TM: the game has no luaL_loadfile (its strings are not in the ROM). getF and errfile
++   stay: nothing calls them and the linker drops their code, but errfile's string is in
++   the ROM's string pool of this file. */
+ 
+ 
+ typedef struct LoadS {
+@@ -573,9 +546,7 @@
+ }
+ 
+ 
+-LUALIB_API int lua_dofile (lua_State *L, const char *filename) {
+-  return aux_do(L, luaL_loadfile(L, filename));
+-}
++/* TM: no lua_dofile either (it called luaL_loadfile) */
+ 
+ 
+ LUALIB_API int lua_dobuffer (lua_State *L, const char *buff, size_t size,
 diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/lbaselib.c src/lib/lbaselib.c
 --- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/lbaselib.c
 +++ src/lib/lbaselib.c
@@ -390,8 +457,8 @@ diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/lmathlib.c src/lib/lm
  }
  
 diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/ltablib.c src/lib/ltablib.c
---- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/ltablib.c	2026-11-11 23:05:17.196718446 +0100
-+++ src/lib/ltablib.c	2026-11-11 23:24:25.622783498 +0100
+--- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/ltablib.c
++++ src/lib/ltablib.c
 @@ -54,14 +54,14 @@
  
  
@@ -409,9 +476,64 @@ diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lib/ltablib.c src/lib/lta
    return 0;
  }
  
+diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/llex.c src/llex.c
+--- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/llex.c
++++ src/llex.c
+@@ -18,6 +18,16 @@
+ #include "lparser.h"
+ #include "lstate.h"
+ #include "lstring.h"
++
++
++/*
++** TM: the game has no lexer (no parser either, see lparser.c). Its luaX_init does
++** nothing; the rest of the stock lexer below is left out.
++*/
++void luaX_init (lua_State *L) {
++}
++
++#if 0  /* TM: the stock lexer */
+ #include "lzio.h"
+ 
+ 
+@@ -415,3 +425,5 @@
+ }
+ 
+ #undef next
++
++#endif  /* TM: the stock lexer */
+diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lparser.c src/lparser.c
+--- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lparser.c
++++ src/lparser.c
+@@ -23,6 +23,19 @@
+ #include "lstring.h"
+ 
+ 
++/*
++** TM: the game has no parser: it runs precompiled chunks only. Its luaY_parser raises
++** an error; the rest of the stock parser below is left out.
++*/
++Proto *luaY_parser (lua_State *L, ZIO *z, Mbuffer *buff) {
++  lua_pushstring(L, "parser not loaded");
++  lua_error(L);
++  return NULL;
++}
++
++#if 0  /* TM: the stock parser */
++
++
+ 
+ 
+ #define getlocvar(fs, i)	((fs)->f->locvars[(fs)->actvar[i]])
+@@ -1331,3 +1344,5 @@
+ }
+ 
+ /* }====================================================================== */
++
++#endif  /* TM: the stock parser */
 diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/ltable.c src/ltable.c
---- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/ltable.c	2026-11-11 23:05:17.197201576 +0100
-+++ src/ltable.c	2026-11-11 23:24:25.623457763 +0100
+--- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/ltable.c
++++ src/ltable.c
 @@ -51,7 +51,7 @@
  
  /* function to convert a lua_Number to int (with any rounding method) */
@@ -421,7 +543,21 @@ diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/ltable.c src/ltable.c
  #endif
  
  
-@@ -120,7 +120,7 @@
+@@ -83,9 +83,10 @@
+ static Node *hashnum (const Table *t, lua_Number n) {
+   unsigned int a[numints];
+   int i;
+-  n += 1;  /* normalize number (avoid -0) */
+-  lua_assert(sizeof(a) <= sizeof(n));
+-  memcpy(a, &n, sizeof(a));
++  float f = n;  /* TM: the key is hashed as a float */
++  f += 1;  /* normalize number (avoid -0) */
++  lua_assert(sizeof(a) <= sizeof(f));
++  memcpy(a, &f, sizeof(a));
+   for (i = 1; i < numints; i++) a[0] += a[i];
+   return hashmod(t, cast(lu_hash, a[0]));
+ }
+@@ -120,7 +121,7 @@
    if (ttisnumber(key)) {
      int k;
      lua_number2int(k, (nvalue(key)));
@@ -430,7 +566,7 @@ diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/ltable.c src/ltable.c
        return k;
    }
    return -1;  /* `key' did not match some condition */
-@@ -154,7 +154,7 @@
+@@ -154,7 +155,7 @@
    int i = luaH_index(L, t, key);  /* find original element */
    for (i++; i < t->sizearray; i++) {  /* try first array part */
      if (!ttisnil(&t->array[i])) {  /* a non-nil value? */
@@ -439,7 +575,7 @@ diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/ltable.c src/ltable.c
        setobj2s(key+1, &t->array[i]);
        return 1;
      }
-@@ -438,10 +438,10 @@
+@@ -438,10 +439,10 @@
    if (1 <= key && key <= t->sizearray)
      return &t->array[key-1];
    else {
@@ -452,7 +588,7 @@ diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/ltable.c src/ltable.c
          return gval(n);  /* that's it */
        else n = n->next;
      } while (n);
-@@ -473,7 +473,7 @@
+@@ -473,7 +474,7 @@
      case LUA_TNUMBER: {
        int k;
        lua_number2int(k, (nvalue(key)));
@@ -461,7 +597,7 @@ diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/ltable.c src/ltable.c
          return luaH_getnum(t, k);  /* use specialized version */
        /* else go through */
      }
-@@ -502,7 +502,7 @@
+@@ -502,7 +503,7 @@
      return cast(TObject *, p);
    else {
      TObject k;
@@ -471,8 +607,8 @@ diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/ltable.c src/ltable.c
    }
  }
 diff -ru /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lvm.c src/lvm.c
---- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lvm.c	2026-11-11 23:05:17.197287144 +0100
-+++ src/lvm.c	2026-11-11 23:24:25.623582756 +0100
+--- /tmp/trackmania_ds_u/src/vendor/lua-5.0.2/src/lvm.c
++++ src/lvm.c
 @@ -28,6 +28,10 @@
  #include "ltm.h"
  #include "lvm.h"

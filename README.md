@@ -11,7 +11,7 @@ old project `C:\Users\Matt\Projects\trackmania-nds\trackmania-decomp` was brough
 | SDK headers | `src/vendor/NitroSDK/include` is a copy of the recreated 4.1.30003 headers (`NitroSDK_41_recreated\NitroSDK_4_1_30003\include`, with `specfiles`). `src/vendor/NitroSDK/HEADERS_PROVENANCE.tsv` says per file whether it is proven, taken from the change log or a guess |
 | CodeWarrior libraries | DS 1.2 SP3 (`src/vendor/mw_D`) |
 | NitroSystem | 2007-03-14a for fnd, g2d, gfd, snd; 2005-09-01 for g3d (`src/vendor/nns_E`) |
-| Lua | `src/vendor/lua` (`liblua.a`; `TM_CHANGES.diff` lists the game's changes). `lua_Number` is an `int` holding fx32. `src/lib/lmathlib.c` is the game's fixed-point math library (abs, sin, cos, mod, sqrt, deg, rad; `math.pi` is 3.0): the ROM's code, table, strings and two variables of it are linked from `liblua.a`, so `ninja check` tests them (`windows/source_units.py` puts the unit in place). `src/lib/lbaselib.c` is the game's too: `print` writes nothing, and `loadfile`, `dofile` and `require` are gone; it is linked from `liblua.a` the same way |
+| Lua | `src/vendor/lua` (`liblua.a`; `TM_CHANGES.diff` lists the game's changes). `lua_Number` is an `int` holding fx32. `src/lib/lmathlib.c` is the game's fixed-point math library (abs, sin, cos, mod, sqrt, deg, rad; `math.pi` is 3.0): the ROM's code, table, strings and two variables of it are linked from `liblua.a`, so `ninja check` tests them (`windows/source_units.py` puts the unit in place). `src/lib/lbaselib.c` is the game's too: `print` writes nothing, and `loadfile`, `dofile` and `require` are gone; it is linked from `liblua.a` the same way. The other game changes, each marked `TM`: `luaD_throw` does not call `exit` (`ldo.c`), `hashnum` hashes a number key as a `float` (`ltable.c`), there is no `luaL_loadfile` or `lua_dofile` (`lauxlib.c`), and there is no parser or lexer: `luaY_parser` raises "parser not loaded" and `luaX_init` does nothing (`lparser.c`, `llex.c`; the game runs precompiled chunks only) |
 | zlib 1.2.2, minizip | `src/vendor/zlib` (`libz.a`, `libminizip.a`; `minizip/unzip.c` is the game's changed version) |
 | Compiler profile | `mwccarm` 1.2 SP3 (`manifest.toml`). It gives the ROM's bytes for all 348 Lua, zlib and `unzip.c` functions the game holds (`python windows/compiler_test.py`; 1.2 SP4 differs in 3 functions, every other build in about 290). Those are Thumb code built with `-thumb`; the flags of the game's own code are not checked yet |
 
@@ -81,7 +81,7 @@ See "Next" for how to apply picks.
 python windows/romdiff.py                     where the built ROM differs from the original
 python windows/mapdiff.py                     the first object whose size is off in the link
 python windows/name_evidence.py 0x02077200    what library code calls an address, and by which name
-python windows/old_names.py                   the 14 names kept by hand: what --write would do
+python windows/old_names.py                   the 15 names kept by hand: what --write would do
 python windows/source_units.py                objects built from our sources (lbaselib.o, lmathlib.o): what --write would do
 python windows/workbench_names.py             the names from the workbench (workbench_names.tsv): what --write would do
 python windows/old_names.py --compare         compare names with the old project (needs it on this machine)
@@ -217,12 +217,12 @@ More: the fork's `tools/workbench/README.md` (every option), and
 
 - **The ROM rebuilds byte for byte:** `ninja`, then `ninja check` prints `build/trackmania_ds.nds: OK`.
 - `dsd-config/`: from `dsd init`, with the auto matcher's result applied (`apply_matches.py --write --partial`):
-  1,730 names from the matcher, 29 second names, 14 names from the old project, and 224 library objects as
+  1,730 names from the matcher, 29 second names, 15 names kept by hand (`old_names.py`), and 226 library objects as
   units in `delinks.txt`. 7,393 functions: main 5,740, ITCM 85,
   overlay 2 742, overlay 3 826.
 - `build/automatcher_log.toml`: 1,677 functions named: NitroSDK 794, NitroSystem 313, Lua 319,
   CodeWarrior 222, zlib and minizip 29. 71 data symbols. 24 addresses have suggestions and no sure answer.
-- **67 library objects are linked from their archives** (`complete` in `dsd-config/arm9/delinks.txt`): 30
+- **69 library objects are linked from their archives** (`complete` in `dsd-config/arm9/delinks.txt`): 32
   that the game uses whole and 37 it uses part of. The rest of the ROM is copied from the original.
   Not linked although placed: objects with data sections, objects with static functions (except Lua's
   `lbaselib.o` and `lmathlib.o`, built from our source, see `windows/source_units.py`), and 18 that
@@ -339,7 +339,8 @@ running it again continues where you stopped.
   - A change here would also be lost in the from-scratch sequence, which runs `dsd init` again. The real fix
     is in dsd's function parser.
 - 4 of the 14 old names (`_dsub`, `_fsub`, `_ddiv`, `_ll_udiv`) are real library names the matcher cannot
-  give, because the library has no size for those entry points.
+  give, because the library has no size for those entry points. So is `_fadd` (`0x02028e20`): no library
+  function has its bytes; the game's `ltable.c` calls it, and `old_names.py` keeps it.
 
 The folder is a git repository, pushed to the private `hmatt1/trackmania_ds` on GitHub. It holds the vendor
 libraries, headers and sources (`src/vendor`). Not in it: the ROM and the BIOS (`rom/`), generated folders

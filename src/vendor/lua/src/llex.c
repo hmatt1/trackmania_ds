@@ -18,6 +18,16 @@
 #include "lparser.h"
 #include "lstate.h"
 #include "lstring.h"
+
+
+/*
+** TM: the game has no lexer (no parser either, see lparser.c). Its luaX_init does
+** nothing; the rest of the stock lexer below is left out.
+*/
+void luaX_init (lua_State *L) {
+}
+
+#if 0  /* TM: the stock lexer */
 #include "lzio.h"
 
 
@@ -415,3 +425,5 @@ int luaX_lex (LexState *LS, SemInfo *seminfo) {
 }
 
 #undef next
+
+#endif  /* TM: the stock lexer */

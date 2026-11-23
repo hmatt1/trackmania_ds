@@ -675,7 +675,15 @@ lib/Lua/liblua/ldo.o:
     .text       start:0x02038594 end:0x02038ebc
 
 lib/Lua/liblua/lparser.o:
-    .text       start:0x02038ebc end:0x02038f3c
+    .text       start:0x02038ebc end:0x02038ed4
+
+lib/Lua/liblua/llex.o:
+    complete
+    .text       start:0x02038ed4 end:0x02038ed8
+
+lib/Lua/liblua/lfunc.o:
+    complete
+    .text       start:0x02038ed8 end:0x020390dc
 
 lib/Lua/liblua/lgc.o:
     complete

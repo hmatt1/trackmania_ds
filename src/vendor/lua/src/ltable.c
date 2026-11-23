@@ -83,9 +83,10 @@
 static Node *hashnum (const Table *t, lua_Number n) {
   unsigned int a[numints];
   int i;
-  n += 1;  /* normalize number (avoid -0) */
-  lua_assert(sizeof(a) <= sizeof(n));
-  memcpy(a, &n, sizeof(a));
+  float f = n;  /* TM: the key is hashed as a float */
+  f += 1;  /* normalize number (avoid -0) */
+  lua_assert(sizeof(a) <= sizeof(f));
+  memcpy(a, &f, sizeof(a));
   for (i = 1; i < numints; i++) a[0] += a[i];
   return hashmod(t, cast(lu_hash, a[0]));
 }

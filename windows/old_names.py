@@ -1,8 +1,8 @@
-"""python windows/old_names.py [--write] [--compare]: the 14 names the matcher does not give.
+"""python windows/old_names.py [--write] [--compare]: the 15 names the matcher does not give.
 
-They come from the old project (trackmania-nds\\trackmania-decomp) and were checked on 2026-11-20 with
+14 come from the old project (trackmania-nds\\trackmania-decomp) and were checked on 2026-11-20 with
 windows/name_evidence.py (see README.md, "Brought over from the old project"). The list is in this file, so the
-old project is not needed.
+old project is not needed. One is named here from the game's code: _fadd, which the game's ltable.c calls.
 
   (no option)  shows what --write would do
   --write      renames, in dsd-config/arm9/symbols.txt, dsd's default name at each address of NAMES
@@ -22,6 +22,7 @@ DEFAULT = re.compile(r"^(func|data|bss)_(ov\d+_|autoload_\d+_|itcm_|dtcm_)?[0-9a
 NAMES = {
     # real library names, confirmed by the library code that calls them
     0x02028a6c: "_dsub",
+    0x02028e20: "_fadd",            # not from the old project: the game's ltable.c (hashnum) calls it (2026-11-22)
     0x02029d0c: "_fsub",
     0x02029f84: "_ll_udiv",
     0x0202a5b4: "_ddiv",

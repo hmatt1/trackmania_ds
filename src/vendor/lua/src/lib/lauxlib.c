@@ -483,36 +483,9 @@ static int errfile (lua_State *L, int fnameindex) {
 }
 
 
-LUALIB_API int luaL_loadfile (lua_State *L, const char *filename) {
-  LoadF lf;
-  int status, readstatus;
-  int c;
-  int fnameindex = lua_gettop(L) + 1;  /* index of filename on the stack */
-  if (filename == NULL) {
-    lua_pushliteral(L, "=stdin");
-    lf.f = stdin;
-  }
-  else {
-    lua_pushfstring(L, "@%s", filename);
-    lf.f = fopen(filename, "r");
-  }
-  if (lf.f == NULL) return errfile(L, fnameindex);  /* unable to open file */
-  c = ungetc(getc(lf.f), lf.f);
-  if (!(isspace(c) || isprint(c)) && lf.f != stdin) {  /* binary file? */
-    fclose(lf.f);
-    lf.f = fopen(filename, "rb");  /* reopen in binary mode */
-    if (lf.f == NULL) return errfile(L, fnameindex); /* unable to reopen file */
-  }
-  status = lua_load(L, getF, &lf, lua_tostring(L, -1));
-  readstatus = ferror(lf.f);
-  if (lf.f != stdin) fclose(lf.f);  /* close file (even in case of errors) */
-  if (readstatus) {
-    lua_settop(L, fnameindex);  /* ignore results from `lua_load' */
-    return errfile(L, fnameindex);
-  }
-  lua_remove(L, fnameindex);
-  return status;
-}
+/* TM: the game has no luaL_loadfile (its strings are not in the ROM). getF and errfile
+   stay: nothing calls them and the linker drops their code, but errfile's string is in
+   the ROM's string pool of this file. */
 
 
 typedef struct LoadS {
@@ -573,9 +546,7 @@ static int aux_do (lua_State *L, int status) {
 }
 
 
-LUALIB_API int lua_dofile (lua_State *L, const char *filename) {
-  return aux_do(L, luaL_loadfile(L, filename));
-}
+/* TM: no lua_dofile either (it called luaL_loadfile) */
 
 
 LUALIB_API int lua_dobuffer (lua_State *L, const char *buff, size_t size,
