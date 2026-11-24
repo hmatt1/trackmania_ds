@@ -1,5 +1,7 @@
 CpuSet kind:function(thumb,size=0x4) addr:0x02000078
+SVC_CpuSet kind:label(thumb) addr:0x02000078
 WaitByLoop kind:function(thumb,size=0x4) addr:0x020000d0
+SVC_WaitByLoop kind:label(thumb) addr:0x020000d0
 GetCRC16 kind:function(thumb,size=0x4) addr:0x0200011c
 RLUnCompReadNormalWrite8bit kind:function(thumb,size=0x4) addr:0x02000188
 Mod kind:function(thumb,size=0x6) addr:0x020001f6
@@ -1081,7 +1083,8 @@ _f_mul kind:function(arm,size=0x1e0) addr:0x02029b20
 _fmul kind:label(arm) addr:0x02029b20
 _fsub kind:function(arm,size=0x278) addr:0x02029d0c
 _ll_udiv kind:function(arm,size=0x58) addr:0x02029f84
-.L_02029f90 kind:label(arm) addr:0x02029f90
+_ull_div kind:label(arm) addr:0x02029f84
+_ull_mod kind:label(arm) addr:0x02029f90
 _ll_div kind:function(arm,size=0x1b0) addr:0x02029fdc
 _ll_sdiv kind:label(arm) addr:0x02029fdc
 _ull_mul kind:function(arm,size=0x20) addr:0x0202a18c
@@ -7674,6 +7677,7 @@ cardi_common kind:bss addr:0x020e7720
 data_020e7d40 kind:bss addr:0x020e7d40
 rom_stat kind:bss addr:0x020e7d60
 data_020e7f80 kind:bss addr:0x020e7f80
+data_020e7f88 kind:bss addr:0x020e7f88
 data_020e7fa0 kind:bss addr:0x020e7fa0
 data_020e7fa8 kind:bss addr:0x020e7fa8
 data_020e7fc8 kind:bss addr:0x020e7fc8
@@ -7702,10 +7706,12 @@ data_020ee5cc kind:bss addr:0x020ee5cc
 data_020ee5d0 kind:bss addr:0x020ee5d0
 data_020ee5e4 kind:bss addr:0x020ee5e4
 CTRDGi_Work kind:bss addr:0x020ee5e8
+data_020ee5ec kind:bss addr:0x020ee5ec
 data_020ee600 kind:bss addr:0x020ee600
 data_020ee620 kind:bss addr:0x020ee620
 data_020ee624 kind:bss addr:0x020ee624
 data_020ee6e0 kind:bss addr:0x020ee6e0
+data_020ee7c8 kind:bss addr:0x020ee7c8
 data_020ee7e0 kind:bss addr:0x020ee7e0
 data_020ee7e4 kind:bss addr:0x020ee7e4
 data_020ee800 kind:bss addr:0x020ee800

@@ -92,7 +92,9 @@ lib/NitroSDK/libos/os_interrupt.o:
     .text       start:0x02008d60 end:0x02009008
 
 lib/NitroSDK/libos/os_spinlock.o:
+    complete
     .text       start:0x02009008 end:0x020093bc
+    .bss        start:0x020e558c end:0x020e5590
 
 lib/NitroSDK/libos/os_thread.o:
     .text       start:0x020093bc end:0x02009c44
@@ -167,6 +169,7 @@ lib/NitroSDK/libos/os_valarm.o:
     .bss        start:0x020e5904 end:0x020e5918
 
 lib/NitroSDK/libos/os_system.o:
+    complete
     .text       start:0x0200b25c end:0x0200b308
 
 lib/NitroSDK/libos/os_reset.o:
@@ -336,7 +339,9 @@ lib/NitroSDK/libcard/card_request.o:
     .text       start:0x020132dc end:0x020134b4
 
 lib/NitroSDK/libcard/card_pullout.o:
+    complete
     .text       start:0x020134b4 end:0x02013680
+    .bss        start:0x020e7f80 end:0x020e7f88
 
 lib/NitroSDK/libwm/wm_system.o:
     complete
@@ -417,10 +422,14 @@ lib/NitroSDK/libmb/mb_block.o:
     .bss        start:0x020ee5d0 end:0x020ee5e4
 
 lib/NitroSDK/libctrdg/ctrdg.o:
+    complete
     .text       start:0x0201cf24 end:0x0201d2a8
+    .bss        start:0x020ee5e4 end:0x020ee5ec
 
 lib/NitroSDK/libctrdg/ctrdg_proc.o:
+    complete
     .text       start:0x0201d2a8 end:0x0201d628
+    .bss        start:0x020ee600 end:0x020ee7c8
 
 lib/NitroSDK/libctrdg/ctrdg_vib.o:
     complete
@@ -489,7 +498,9 @@ lib/MW/MSL_C_NITRO_Ai_LE/misc_io.o:
     .text       start:0x0201e698 end:0x0201e69c
 
 lib/MW/MSL_C_NITRO_Ai_LE/printf.o:
+    complete
     .text       start:0x0201e69c end:0x020207d0
+    .data       start:0x020dbba4 end:0x020dbbe4
 
 lib/MW/MSL_C_NITRO_Ai_LE/scanf.o:
     complete
@@ -544,7 +555,9 @@ lib/MW/MSL_C_NITRO_Ai_LE/w_pow.o:
     .text       start:0x0202559c end:0x020255a8
 
 lib/MW/MSL_C_NITRO_Ai_LE/ansi_fp.o:
+    complete
     .text       start:0x020255a8 end:0x02026cbc
+    .data       start:0x020dbbe4 end:0x020dbd20
 
 lib/MW/MSL_C_NITRO_Ai_LE/pool_alloc-2.o:
     complete

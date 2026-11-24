@@ -227,16 +227,17 @@ More: the fork's `tools/workbench/README.md` (every option), and
   overlay 2 742, overlay 3 826.
 - `build/automatcher_log.toml`: 1,679 functions named: NitroSDK 794, NitroSystem 313, Lua 321,
   CodeWarrior 222, zlib and minizip 29. 71 data symbols. 24 addresses have suggestions and no sure answer.
-- **182 of the 227 placed library objects are linked from their archives** (`complete` in
+- **189 of the 227 placed library objects are linked from their archives** (`complete` in
   `dsd-config/arm9/delinks.txt`), with their data, strings and static functions. 88 come from
-  `apply_matches.py` (or are Lua and zlib); `windows/source_units.py` works out the other 94 and checks each
-  against the ROM. That is 170 KB of the main module's 866 KB of code (19.6%; 26.4% is library code the matcher
-  placed), and 23% of its `.rodata`, 9% of `.data`, 29% of `.bss`. The rest of the ROM is copied from the
+  `apply_matches.py` (or are Lua and zlib); `windows/source_units.py` works out the other 101 and checks each
+  against the ROM. That is 188 KB of the main module's 866 KB of code (21.7%; 26.4% is library code the matcher
+  placed), and 23% of its `.rodata`, 10% of `.data`, 29% of `.bss`. The rest of the ROM is copied from the
   original: the game's own code, ITCM, DTCM and both overlays.
-- **The 45 placed objects not linked yet**, by what `source_units.py` reports:
-  - refer to a name no `symbols.txt` has (15): `SVC_WaitByLoop` and `SVC_CpuSet` (5), linker-defined
-    `SDK_*` names (`crt0`, `os_arena`, `os_thread`, `fs_overlay`), `OS_IRQTable`, `_ull_mod` (`printf`,
-    `ansi_fp`), `__dsub_start`, `DGTi_hash2_arm4_small`, `_start_AutoloadDoneCallback`;
+- **The 38 placed objects not linked yet**, by what `source_units.py` reports:
+  - refer to a name no `symbols.txt` has (9): linker-defined `SDK_*` names (`crt0`, `os_arena`, `os_thread`,
+    `fs_overlay`), `OS_IRQTable` (`os_interrupt`), `__dsub_start` (`_d_add`), `DGTi_hash2_arm4_small`
+    (`hash2`), `_u32_div_not_0_f` (`_ll_div`), `_start_AutoloadDoneCallback` (`mb_fileinfo`: dsd refuses a
+    second name at `0x02000aac`, "multiple symbols", so the linker script has to give it);
   - C++ exception tables, `.exceptix` / `.exception` (11, CodeWarrior's runtime and MSL C++): the ROM has none,
     and with them the linker keeps functions the ROM does not have (`__init_hardware`);
   - code in ITCM or data in DTCM (6: `mi_dma`, `mi_dma_gxcommand`, `os_cache`, `os_irqhandler`,
@@ -247,8 +248,7 @@ More: the fork's `tools/workbench/README.md` (every option), and
     `crt0`'s autoload list (`docs/2026-11-12_findings_old_project.md`);
   - functions not in the library's order (4: `gx_vramcnt`, `g2d_nan_load`, `glbstate`, `kernel`): another
     build of the object, or a wrong placement;
-  - `card_backup.o`'s `.version` section, which the linker script has no line for; `_ll_div.o`, of which the
-    matcher placed nothing.
+  - `card_backup.o`'s `.version` section, which the linker script has no line for.
 - **The link runs without `-nodead`.** The linker removes unused functions of library objects, as the
   game's linker did; a keep list in the linker script (`FORCE_ACTIVE`, written by
   `tools/bootstrap/lcf_keep.py` from `build/matched_link.toml`) names the functions the ROM has.
@@ -334,7 +334,7 @@ running it again continues where you stopped.
 
 **Open, not blocking:**
 
-- 45 placed library objects are not linked from their archives yet; "State" lists why. (`os_mutex.o`, which
+- 38 placed library objects are not linked from their archives yet; "State" lists why. (`os_mutex.o`, which
   needs `OSi_ThreadInfo`, a name given by hand, is linked now: `source_units.py` runs after `carry_names.py`.)
 - NitroSystem g3d: 26 of 149 functions matched, from the 2005-09-01 release while the other NitroSystem
   libraries are 2007-03-14a. Possibly the wrong version.

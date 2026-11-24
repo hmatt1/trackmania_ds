@@ -9,7 +9,8 @@ module and address:
   - the symbol of the same kind (function, label, other) at that address gets the name; the new line's kind and
     size stay as dsd and the matcher made them;
   - where the address has no symbol of that kind, the committed line is added as it is (second names, labels);
-  - where the matcher gave another name, the committed one wins, and the change is listed.
+  - where the matcher gave another name, the committed one wins, and the change is listed. A label is the
+    exception: a label the matcher named stays, and the committed name is added beside it as a second name.
 
 A name that another address uses already is not given, and is listed.
 
@@ -70,7 +71,8 @@ def carry(path, old_lines):
             refused.append(f"{addr:#010x} {name}: the name is at {elsewhere[0]:#010x} already")
             continue
         defaults = [(i, n) for i, n in here if DEFAULT.match(n)]
-        if cls != "label" and (defaults or here):
+        # a label with a default name (.L_...) is renamed; a named label stays, and the name is added beside it
+        if defaults or (here and cls != "label"):
             i, cur = (defaults or here)[0]
             lines[i] = name + lines[i][len(cur):]
             done.append(f"{addr:#010x} {cur} -> {name}" + ("" if DEFAULT.match(cur) else "   (the matcher's name replaced)"))
