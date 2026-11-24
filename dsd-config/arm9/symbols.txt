@@ -5794,6 +5794,7 @@ data_020d84b0 kind:data(any) addr:0x020d84b0
 data_020d84c0 kind:data(any) addr:0x020d84c0
 data_020d84c2 kind:data(any) addr:0x020d84c2
 data_020d84c4 kind:data(any) addr:0x020d84c4
+data_020d8520 kind:data(any) addr:0x020d8520
 SNDi_DecibelTable kind:data(any) addr:0x020d8620
 data_020d8d20 kind:data(any) addr:0x020d8d20
 fsi_default_command kind:data(any) addr:0x020d8ff4
@@ -7637,6 +7638,7 @@ data_020e5920 kind:bss addr:0x020e5920
 data_020e5934 kind:bss addr:0x020e5934
 data_020e5954 kind:bss addr:0x020e5954
 data_020e5958 kind:bss addr:0x020e5958
+data_020e5970 kind:bss addr:0x020e5970
 data_020e5980 kind:bss addr:0x020e5980
 data_020e59a4 kind:bss addr:0x020e59a4
 data_020e59e0 kind:bss addr:0x020e59e0
@@ -7665,6 +7667,7 @@ data_020e764c kind:bss addr:0x020e764c
 data_020e7650 kind:bss addr:0x020e7650
 data_020e7674 kind:bss addr:0x020e7674
 data_020e7678 kind:bss addr:0x020e7678
+data_020e769c kind:bss addr:0x020e769c
 data_020e76a0 kind:bss addr:0x020e76a0
 data_020e76c0 kind:bss addr:0x020e76c0
 cardi_common kind:bss addr:0x020e7720
@@ -7735,6 +7738,7 @@ data_020ef1e8 kind:bss addr:0x020ef1e8
 data_020ef1ec kind:bss addr:0x020ef1ec
 data_020ef200 kind:bss addr:0x020ef200
 data_020ef204 kind:bss addr:0x020ef204
+data_020ef214 kind:bss addr:0x020ef214
 data_020ef220 kind:bss addr:0x020ef220
 data_020ef230 kind:bss addr:0x020ef230
 data_020ef23c kind:bss addr:0x020ef23c

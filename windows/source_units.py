@@ -1,16 +1,23 @@
-"""python windows/source_units.py [--write]: link the library objects built from our own sources from their
-archives, so that `ninja check` tests every byte of them.
+"""python windows/source_units.py [--write]: link library objects from their archives with their data, strings and
+static functions, so that `ninja check` tests every byte of them.
 
 The auto matcher places functions, and apply_matches.py gives its units .text only and links no object that has data
-or that the game uses only in part from its archive. The objects listed here (all of Lua, src/vendor/lua, and of zlib
-and minizip, src/vendor/zlib) are worked out from the object and the ROM instead:
+or static functions from its archive. Two sets of objects are worked out from the object and the ROM instead:
+
+  - the objects built from our own sources, listed in LIBS (all of Lua, src/vendor/lua, and of zlib and minizip,
+    src/vendor/zlib). Each must pass, else nothing is written;
+  - every other library object the matcher placed (the rows of build/matched_link.toml that apply_matches.py did not
+    link). One that fails a check keeps the unit apply_matches.py gave it, and the reason is printed.
+
+For each object:
 
   - where each section lies: functions and global data where symbols.txt names them, the other sections where the
-    pointers of placed sections point (strings, tables, statics); sections the ROM does not have are left out (the
-    linker drops them too: functions nothing calls, their own data);
+    pointers and calls of placed sections go (strings, tables, statics, static functions); sections the ROM does not
+    have are left out (the linker drops them too: functions nothing calls, their own data);
   - each placed section is compared with the ROM (relocated words masked), and the sections of one kind must follow
     one another as the linker puts them (each on 4 bytes at least); every name a placed section refers to must be in
-    a symbols.txt; else nothing is written;
+    a symbols.txt; for the other library objects also: every reference into the object from code left delinked lands
+    on a name the object defines, and the object has no section of OTHER_SECTIONS (ITCM, DTCM, exception tables);
   - the unit gets every section, marked complete, in place of a unit of the same name (the matcher's .text-only one).
     A unit with no code (lopcodes.o: a table) goes after the unit whose data comes before it.
 
@@ -93,6 +100,19 @@ def rename(lines):
     return n
 
 
+def branch_target(word, at, thumb):
+    """Where the branch instruction (word) at address at goes."""
+    if thumb:  # bl / blx: two halfwords
+        hi, lo = word & 0xffff, word >> 16
+        off = ((hi & 0x7ff) << 12) | ((lo & 0x7ff) << 1)
+        off -= (off & 0x400000) << 1
+        t = at + 4 + off
+        return t & ~3 if lo >> 11 == 0b11101 else t  # blx goes to ARM code, on 4 bytes
+    off = (word & 0xffffff) - ((word & 0x800000) << 1)
+    t = at + 8 + (off << 2)
+    return t + (((word >> 24) & 1) << 1 if word >> 28 == 0xf else 0)  # blx imm: H bit
+
+
 class Placer:
     """Where the sections of objects lie in the ROM, from symbols.txt and the code's pointers."""
 
@@ -123,17 +143,22 @@ class Placer:
             if a is not None:
                 at.setdefault(s.shndx, a - s.value)
         grew = True
-        while grew:  # sections that placed sections point into
+        while grew:  # sections that placed sections point into or call (static functions, strings, tables)
             grew = False
             for shndx, base in list(at.items()):
                 for r in o.relocs.get(shndx, []):
                     s = r.symbol
-                    if r.type != 2 or not 0 < s.shndx < len(o.sections) or s.shndx in at:
+                    if not 0 < s.shndx < len(o.sections) or s.shndx in at:
                         continue
-                    val = struct.unpack("<I", self.rd(base + r.offset, 4))[0]
-                    if s.type == elf.STT_FUNC:
-                        val &= ~1
-                    at[s.shndx] = val - r.addend - s.value
+                    word = struct.unpack("<I", self.rd(base + r.offset, 4))[0]
+                    if r.type == elf.R_ARM_ABS32:
+                        at[s.shndx] = (word & ~1 if s.type == elf.STT_FUNC else word) - r.addend - s.value
+                    elif r.type in elf.BRANCH_RELOCS:
+                        # the addend holds the pipeline's offset (-4 Thumb, -8 ARM): target = S + A + bias
+                        thumb = r.type in (elf.R_ARM_THM_CALL, elf.R_ARM_THM_XPC22)
+                        at[s.shndx] = branch_target(word, base + r.offset, thumb) - r.addend - (4 if thumb else 8) - s.value
+                    else:
+                        continue
                     grew = True
         return at
 
@@ -175,6 +200,91 @@ class Placer:
                         bad.append(f".text: dsd's function at {fa:#010x} is not part of this object")
             out.append((name, lo, hi))
         return sorted(out, key=lambda s: s[1]), bad
+
+
+LINK = ROOT / "build/matched_link.toml"
+# Sections of objects this script leaves as they are: code and data of the ITCM and DTCM modules; card_backup.o's
+# version string (the linker script has no line for it); C++ exception tables (the ROM has none, and the linker keeps
+# the functions they name, which the ROM does not all have)
+OTHER_SECTIONS = re.compile(r"^\.(itcm|dtcm)|^\.version$|^\.except")
+# Library objects that pass the checks below but that are left as they are (none yet)
+EXCLUDE = {}
+
+
+def unit_secs(text):
+    return [(m[1], int(m[2], 16), int(m[3], 16))
+            for m in re.finditer(r"(\S+)\s+start:0x([0-9a-fA-F]+) end:0x([0-9a-fA-F]+)", text)]
+
+
+def library_units(placer, known, delinks):
+    """{unit: sections} of the other library objects the matcher placed (build/matched_link.toml, written by
+    apply_matches.py) that can be linked from their archive whole: data, strings and static functions too. Each is
+    worked out and checked as the objects of LIBS are. One that fails a check is not an error here: its unit stays as
+    apply_matches.py wrote it, and the reason is printed."""
+    import tomllib
+    if not LINK.exists():
+        return {}
+    head = delinks.partition("\n\n")[0]
+    module = {n: (a, e) for n, a, e in unit_secs(head)}
+    out, skipped, objects = {}, [], {}
+    # references into the main module: (from, to, from the main module)
+    refs = []
+    for path in (ROOT / "dsd-config/arm9").rglob("relocs.txt"):
+        mine = path.parent == SYMBOLS.parent
+        for m in re.finditer(r"from:0x([0-9a-fA-F]+) kind:\S+ to:0x([0-9a-fA-F]+)(?: add:(\S+))? module:main\b",
+                             path.read_text()):
+            refs.append((int(m[1], 16), (int(m[2], 16) - (int(m[3], 0) if m[3] else 0)) & ~1, mine))
+    names_at = {}
+    for name, a in placer.syms.items():
+        names_at.setdefault(a & ~1, set()).add(name)
+    for r in tomllib.loads(LINK.read_text(encoding="utf-8")).get("object", []):
+        if r["module"] != "main" or r.get("complete") or r["unit"].startswith(tuple(OWNED)):
+            continue
+        if r["unit"] in EXCLUDE:
+            skipped.append(f"{r['unit']}: {EXCLUDE[r['unit']]}")
+            continue
+        src = r.get("archive") or r.get("object")
+        if src not in objects:
+            objects[src] = list(elf.read_objects(ROOT / src))
+        o = next((x for x in objects[src] if x.member == r["member"]), None) if r.get("archive") else objects[src][0]
+        if o is None:
+            skipped.append(f"{r['unit']}: {r['member']} is not in {src}")
+            continue
+        other = sorted({s.name for s in o.sections[1:] if s.flags & elf.SHF_ALLOC and s.size and OTHER_SECTIONS.match(s.name)})
+        if other:
+            skipped.append(f"{r['unit']}: has {', '.join(other)} (see OTHER_SECTIONS)")
+            continue
+        at = placer.place(o, r["member"][:-2])
+        bad = placer.check(o, at)
+        bad += [f"refers to {n}, which no symbols.txt has" for n in sorted({x.symbol.name for sh in at
+                for x in o.relocs.get(sh, []) if x.symbol.shndx == 0 and x.symbol.name} - known)]
+        ss, bad2 = placer.ranges(o, at) if at else ([], ["nothing of it is in the ROM"])
+        bad += bad2 + [f"{n} {a:#010x}-{e:#010x} is outside the module's {n}" for n, a, e in ss
+                       if n not in module or not module[n][0] <= a < e <= module[n][1]]
+        # code left delinked that refers into the object must land on a name the object defines: an inner entry
+        # (_u32_div_f.o's _u32_div_not_0_f is a .L_ label in the game's code) or a static would be linked elsewhere
+        inside = lambda x: any(a <= x < e for _, a, e in ss)  # noqa: E731
+        defined = {s.name for s in o.symbols if s.bind != 0 and 0 < s.shndx < len(o.sections)}
+        bad += sorted({f"code outside refers to {t_:#010x} ({'/'.join(sorted(names_at.get(t_, ['no name'])))}), "
+                       "which the object does not name" for f_, t_, mine in refs
+                       if inside(t_) and not (mine and inside(f_)) and not names_at.get(t_, set()) & defined})
+        if bad:
+            skipped.append(f"{r['unit']}: {bad[0]}" + (f" (and {len(bad) - 1} more)" if len(bad) > 1 else ""))
+            continue
+        out[r["unit"]] = ss
+        print(f"  {r['unit']:46s} " + "  ".join(f"{n} {a:08x}-{e:08x}" for n, a, e in ss))
+    # a unit whose sections overlap another unit (one not being replaced) is left out
+    blocks = [b for b in delinks.partition("\n\n")[2].split("\n\n") if b.strip()]
+    others = [(b.split("\n")[0][:-1], unit_secs(b)) for b in blocks]
+    for unit in sorted(out):
+        hit = next((u for u, ss in others + [(k, v) for k, v in out.items() if k != unit] if u != unit and
+                    any(a < e2 and a2 < e for _, a, e in out[unit] for _, a2, e2 in ss)), None)
+        if hit:
+            skipped.append(f"{unit}: overlaps {hit}")
+            del out[unit]
+    if skipped:
+        print(f"library objects left as they are ({len(skipped)}):\n" + "\n".join(f"    {s}" for s in sorted(skipped)))
+    return out
 
 
 def add_boundaries(lines, units):
@@ -265,8 +375,9 @@ def main():
     if problems:
         print("not written:\n" + "\n".join(f"    {p}" for p in problems))
         return 1
-    added = add_boundaries(lines, units)
     raw, dnl = read_lines(DELINKS)
+    units.update(library_units(placer, known, "\n".join(raw)))
+    added = add_boundaries(lines, units)
     new = place_units(dnl.join(raw), dnl, units)
     changed = new != dnl.join(raw)
     if not write:
