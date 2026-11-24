@@ -332,7 +332,10 @@ lib/NitroSDK/libcard/card_backup.o:
     .text       start:0x0201279c end:0x02012be8
 
 lib/NitroSDK/libcard/card_rom.o:
+    complete
     .text       start:0x02012be8 end:0x020132dc
+    .data       start:0x020db8a8 end:0x020db8ac
+    .bss        start:0x020e7d40 end:0x020e7f80
 
 lib/NitroSDK/libcard/card_request.o:
     complete

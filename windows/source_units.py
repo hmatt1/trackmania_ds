@@ -197,7 +197,7 @@ def library_units(placer, known, delinks):
         return {}
     head = delinks.partition("\n\n")[0]
     module = {n: (a, e) for n, a, e in unit_secs(head)}
-    out, skipped, objects = {}, [], {}
+    out, skipped, objects, inbound = {}, [], {}, {}
     # references into the main module: (from, to, from the main module)
     refs = []
     for path in (ROOT / "dsd-config/arm9").rglob("relocs.txt"):
@@ -232,18 +232,15 @@ def library_units(placer, known, delinks):
         ss, bad2 = placer.ranges(o, at) if at else ([], ["nothing of it is in the ROM"])
         bad += bad2 + [f"{n} {a:#010x}-{e:#010x} is outside the module's {n}" for n, a, e in ss
                        if n not in module or not module[n][0] <= a < e <= module[n][1]]
-        # code left delinked that refers into the object must land on a name the object defines: an inner entry
-        # (_u32_div_f.o's _u32_div_not_0_f is a .L_ label in the game's code) or a static would be linked elsewhere
-        inside = lambda x: any(a <= x < e for _, a, e in ss)  # noqa: E731
-        defined = {s.name for s in o.symbols if s.bind != 0 and 0 < s.shndx < len(o.sections)}
-        bad += sorted({f"code outside refers to {t_:#010x} ({'/'.join(sorted(names_at.get(t_, ['no name'])))}), "
-                       "which the object does not name" for f_, t_, mine in refs
-                       if inside(t_) and not (mine and inside(f_)) and not names_at.get(t_, set()) & defined})
         if bad:
             skipped.append(f"{r['unit']}: {bad[0]}" + (f" (and {len(bad) - 1} more)" if len(bad) > 1 else ""))
             continue
+        # references into the object at an address it does not name: kept for the check below
+        inside = lambda x: any(a <= x < e for _, a, e in ss)  # noqa: E731
+        defined = {s.name for s in o.symbols if s.bind != 0 and 0 < s.shndx < len(o.sections)}
+        inbound[r["unit"]] = sorted({(f_, t_, mine) for f_, t_, mine in refs
+                                     if inside(t_) and not names_at.get(t_, set()) & defined})
         out[r["unit"]] = ss
-        print(f"  {r['unit']:46s} " + "  ".join(f"{n} {a:08x}-{e:08x}" for n, a, e in ss))
     # a unit whose sections overlap another unit (one not being replaced) is left out
     blocks = [b for b in delinks.partition("\n\n")[2].split("\n\n") if b.strip()]
     others = [(b.split("\n")[0][:-1], unit_secs(b)) for b in blocks]
@@ -253,6 +250,29 @@ def library_units(placer, known, delinks):
         if hit:
             skipped.append(f"{unit}: overlaps {hit}")
             del out[unit]
+    # Code that stays delinked (copied from the ROM) and refers into an object must land on a name the object
+    # defines: an inner entry (_u32_div_f.o's _u32_div_not_0_f was a .L_ label) or a static would be linked
+    # elsewhere. A reference from a unit linked from its archive does not count: that code comes from its own
+    # object, whose relocations name what it uses. The units written here count as linked too, so the ones with
+    # such a reference are dropped until none is left.
+    linked = [unit_secs(b) for b in blocks if "\n    complete" in b]
+    while True:
+        spans = [(a, e) for ss in linked + list(out.values()) for _, a, e in ss]
+        drop = {}
+        for unit in out:
+            bad = [(f_, t_) for f_, t_, mine in inbound[unit] if not (mine and any(a <= f_ < e for a, e in spans))]
+            if bad:
+                drop[unit] = bad
+        if not drop:
+            break
+        for unit, bad in drop.items():
+            f_, t_ = bad[0]
+            skipped.append(f"{unit}: code left delinked ({f_:#010x}) refers to {t_:#010x} "
+                           f"({'/'.join(sorted(names_at.get(t_, ['no name'])))}), which the object does not name"
+                           + (f" (and {len(bad) - 1} more)" if len(bad) > 1 else ""))
+            del out[unit]
+    for unit, ss in out.items():
+        print(f"  {unit:46s} " + "  ".join(f"{n} {a:08x}-{e:08x}" for n, a, e in ss))
     if skipped:
         print(f"library objects left as they are ({len(skipped)}):\n" + "\n".join(f"    {s}" for s in sorted(skipped)))
     return out
