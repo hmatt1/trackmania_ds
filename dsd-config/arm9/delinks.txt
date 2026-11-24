@@ -670,12 +670,14 @@ lib/MW/FP_fastI_v5t_LE/ieee_status.o:
     .text       start:0x0202aaf8 end:0x0202ab0c
 
 lib/MW/NITRO_Runtime_Ai_LE/__nitro_eabi_ini.o:
+    complete
     .text       start:0x0202ab0c end:0x0202ab18
 
 lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler.o:
     .text       start:0x0202ab18 end:0x0202ad2c
 
 lib/MW/NITRO_Runtime_Ai_LE/semihosted_conso.o:
+    complete
     .text       start:0x0202ad2c end:0x0202ae00
 
 lib/MW/NITRO_Runtime_Ai_LE/setjmp.o:
@@ -693,9 +695,12 @@ lib/MW/NITRO_Runtime_Ai_LE/staticinitialize.o:
     .text       start:0x0202c3b0 end:0x0202c430
 
 lib/MW/NITRO_Runtime_Ai_LE/nmwexception.o:
+    complete
     .text       start:0x0202c430 end:0x0202c694
+    .data       start:0x020dc030 end:0x020dc038
 
 lib/MW/NITRO_Runtime_Ai_LE/cxxabi_alloc.o:
+    complete
     .text       start:0x0202c694 end:0x0202c8d0
 
 lib/MW/NITRO_Runtime_Ai_LE/cxxabi_rtti.o:

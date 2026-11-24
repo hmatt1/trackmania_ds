@@ -177,11 +177,11 @@ class Placer:
 
 LINK = ROOT / "build/matched_link.toml"
 # Sections of objects this script leaves as they are: code and data of the ITCM and DTCM modules; version strings
-# (dsd's script has no line for .version); C++ exception tables (the ROM has none, and the linker keeps the functions
-# they name, which the ROM does not all have). A section that lcf_symbols.txt places (`card_backup.o(.version) after
+# (dsd's script has no line for .version). A section that lcf_symbols.txt places (`card_backup.o(.version) after
 # crt0.o(.rodata)`) is not one of them: it stays out of the unit, and a complete unit's range must hold its bytes, or
-# they would also be copied from the ROM.
-OTHER_SECTIONS = re.compile(r"^\.(itcm|dtcm)|^\.version$|^\.except")
+# they would also be copied from the ROM. C++ exception tables (.exceptix, .exception) are not either: the ROM has
+# none, and tools/bootstrap/lcf_keep.py takes them out of the linker script, so the linker drops them.
+OTHER_SECTIONS = re.compile(r"^\.(itcm|dtcm)|^\.version$")
 # Library objects that pass the checks below but that are left as they are (none yet)
 EXCLUDE = {}
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Run `dsd lcf`, then add a FORCE_ACTIVE keep list to the linker script. Called by build.ninja's `lcf` rule.
+"""Run `dsd lcf`, then add a FORCE_ACTIVE keep list to the linker script and take out its exception tables (see
+no_exception_tables). Called by build.ninja's `lcf` rule.
 
     python tools/bootstrap/lcf_keep.py <lcf file> <matched_link.toml> -- <dsd> lcf --config-path <config.yaml>
 
@@ -11,9 +12,10 @@ The keep list names what the ROM is known to hold of the objects that are linked
 global (not local) function of each unit marked `complete` in build/matched_link.toml (written by apply_matches.py), or,
 for a unit with a `keep` list (an object the game uses part of, apply_matches.py --partial), the names listed.
 The linker's command line form, -force_active, crashes mwldarm 1.2 SP3, so the list goes into the script.
-Without matched_link.toml, or with no complete unit, the script is left as dsd wrote it.
+Without matched_link.toml, or with no complete unit, the script gets no keep list.
 """
 import os
+import re
 import subprocess
 import sys
 import tomllib
@@ -57,20 +59,36 @@ def main():
     r = subprocess.run(cmd)
     if r.returncode:
         return r.returncode
-    names = keep_names(link_path)
-    if not names:
-        return 0
     text = open(lcf, encoding="latin-1").read()
-    if "FORCE_ACTIVE" in text:
-        sys.exit(f"{lcf}: has a FORCE_ACTIVE block already")
-    at = text.find("SECTIONS {")
-    if at < 0:
-        sys.exit(f"{lcf}: no SECTIONS block to put the keep list before")
-    block = "FORCE_ACTIVE {\n" + ",\n".join(f"    {n}" for n in names) + "\n}\n\n"
+    text = no_exception_tables(lcf, text)
+    names = keep_names(link_path)
+    if names:
+        if "FORCE_ACTIVE" in text:
+            sys.exit(f"{lcf}: has a FORCE_ACTIVE block already")
+        at = text.find("SECTIONS {")
+        if at < 0:
+            sys.exit(f"{lcf}: no SECTIONS block to put the keep list before")
+        block = "FORCE_ACTIVE {\n" + ",\n".join(f"    {n}" for n in names) + "\n}\n\n"
+        text = text[:at] + block + text[at:]
     with open(lcf, "w", encoding="latin-1", newline="") as f:
-        f.write(text[:at] + block + text[at:])
-    print(f"[INFO ] keep list: {len(names)} functions of the units linked from their archives")
+        f.write(text)
+    if names:
+        print(f"[INFO ] keep list: {len(names)} functions of the units linked from their archives")
     return 0
+
+
+def no_exception_tables(lcf, text):
+    """dsd's script without .exceptix in KEEP_SECTION and without its EXCEPTION line. The ROM has no exception
+    tables (its .exceptix is empty), while CodeWarrior's runtime objects carry them: kept, they keep functions the
+    ROM does not have (__init_hardware); placed by EXCEPTION, the linker writes an index the ROM does not have. Without
+    both, the linker warns that the tables it drops are "referenced but has not been written"."""
+    text, n = re.subn(r"(KEEP_SECTION\s*\{[^}]*?),\s*\.exceptix\b", r"\1", text, count=1)
+    if not n:
+        sys.exit(f"{lcf}: no .exceptix in KEEP_SECTION (has dsd's script changed?)")
+    text, n = re.subn(r"(?m)^[ \t]*EXCEPTION[ \t]*\n", "", text)
+    if n != 1:
+        sys.exit(f"{lcf}: EXCEPTION is there {n} times, not once")
+    return text
 
 
 if __name__ == "__main__":
