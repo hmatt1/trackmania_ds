@@ -1,4 +1,5 @@
-"""python windows/carry_names.py [--write] [--from REF]: put the committed names back into dsd-config/.
+"""python windows/carry_names.py [--write] [--from REF]: put the committed names back into dsd-config/, and keep
+the references removed from relocs.txt removed.
 
 symbols.txt is where names live: add or change a name there (by hand, from Ghidra, from the workbench) and commit it.
 The from-scratch sequence (README) runs `dsd init`, which writes every symbols.txt again with dsd's default names
@@ -14,9 +15,14 @@ module and address:
 
 A name that another address uses already is not given, and is listed.
 
+relocs.txt lists the places dsd takes for pointers and calls. Sometimes it takes a number for a pointer (a table of
+values that happen to look like addresses); the fix is to delete that line and commit. `dsd init` writes the line
+again, so this step deletes every line of a relocs.txt whose `from:` address the committed file does not have.
+Committed lines that dsd no longer writes are only listed.
+
   (no option)  shows what --write would do
-  --write      writes the symbols.txt files
-  --from REF   take the names from git REF instead of HEAD
+  --write      writes the symbols.txt and relocs.txt files
+  --from REF   take the names and references from git REF instead of HEAD
 
 Run it after apply_matches.py --write, before source_units.py. Commit your names before running from scratch: names
 only in the working copy are gone once `dsd init` has run.
@@ -86,6 +92,23 @@ def carry(path, old_lines):
     return nl.join(lines), done, refused
 
 
+FROM = re.compile(r"^from:0x([0-9a-fA-F]+)\s")
+
+
+def drop_relocs(path, old_lines):
+    """The new text of path (a relocs.txt) without the lines whose from: address old_lines lacks; the lines dropped;
+    the committed lines dsd did not write."""
+    raw = path.read_bytes().decode("latin-1")
+    nl = "\r\n" if "\r\n" in raw else "\n"
+    lines = raw.split(nl)
+    keep = {int(m[1], 16) for ln in old_lines if (m := FROM.match(ln))}
+    have = {int(m[1], 16) for ln in lines if (m := FROM.match(ln))}
+    dropped = [ln for ln in lines if (m := FROM.match(ln)) and int(m[1], 16) not in keep]
+    lines = [ln for ln in lines if not ((m := FROM.match(ln)) and int(m[1], 16) not in keep)]
+    missing = [ln for ln in old_lines if (m := FROM.match(ln)) and int(m[1], 16) not in have]
+    return nl.join(lines), dropped, missing
+
+
 def main():
     write = "--write" in sys.argv
     ref = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv else "HEAD"
@@ -107,6 +130,21 @@ def main():
             path.write_bytes(text.encode("latin-1"))
     print(f"{total} names {'given back' if write else 'to give back (--write to apply)'} from {ref}"
           + (f"; {refused_all} not given" if refused_all else ""))
+    removed = 0
+    for path in sorted(CONFIG.rglob("relocs.txt")):
+        old = committed(ref, path)
+        if old is None:
+            continue
+        text, dropped, missing = drop_relocs(path, old)
+        rel = path.relative_to(ROOT).as_posix()
+        for ln in dropped:
+            print(f"  {rel}: removed (not in {ref}): {ln}")
+        for ln in missing:
+            print(f"  {rel}: in {ref} but not written by dsd: {ln}")
+        removed += len(dropped)
+        if write and dropped:
+            path.write_bytes(text.encode("latin-1"))
+    print(f"{removed} references {'removed' if write else 'to remove'} from relocs.txt")
     return 1 if refused_all else 0
 
 

@@ -462,7 +462,10 @@ lib/MW/MSL_C_NITRO_Ai_LE/alloc.o:
     .text       start:0x0201dc74 end:0x0201dcb8
 
 lib/MW/MSL_C_NITRO_Ai_LE/ansi_files.o:
+    complete
     .text       start:0x0201dcb8 end:0x0201dd24
+    .data       start:0x020db8e0 end:0x020db9c4
+    .bss        start:0x020eeea4 end:0x020ef1a4
 
 lib/MW/MSL_C_NITRO_Ai_LE/arith.o:
     complete
