@@ -45,8 +45,7 @@ tools\dsd.exe rom extract -r "rom/TrackMania DS (U).nds" -o extract
 tools\dsd.exe init -r extract/config.yaml -o dsd-config -b build
 python tools/bootstrap/auto_matcher.py
 python tools/bootstrap/apply_matches.py --write --partial
-python windows/old_names.py --write
-python windows/workbench_names.py --write
+python windows/carry_names.py --write
 python windows/source_units.py --write
 python tools/configure.py
 ninja
@@ -87,10 +86,9 @@ See "Next" for how to apply picks.
 python windows/romdiff.py                     where the built ROM differs from the original
 python windows/mapdiff.py                     the first object whose size is off in the link
 python windows/name_evidence.py 0x02077200    what library code calls an address, and by which name
-python windows/old_names.py                   the 15 names kept by hand: what --write would do
+python windows/carry_names.py                 names of the committed symbols.txt that dsd-config lacks: what --write would do
 python windows/source_units.py                the Lua and zlib units, worked out from their archives and the ROM: what --write would do
 python windows/workbench_names.py             the names from the workbench (workbench_names.tsv): what --write would do
-python windows/old_names.py --compare         compare names with the old project (needs it on this machine)
 ```
 
 **Workbench** (the melonDS fork; "The workbench" below has the setup and the order to run these in)
@@ -194,10 +192,11 @@ git commit
 The sync writes the names over dsd's default names, records them in `workbench_names.tsv`, runs `ninja` and
 `ninja check` (and puts every file back if that fails), then does step 2.
 - A name you gave in the workbench can be changed there and synced again.
-- A name dsd has from elsewhere (the matcher, `old_names.py`) is not replaced. The sync lists yours as a
+- A name dsd has from elsewhere (the matcher, or given by hand in `symbols.txt`) is not replaced. The sync lists yours as a
   conflict and step 2 puts dsd's name back in the workbench. Rename such a function in `symbols.txt`.
-- After `dsd-config` is made again from scratch, `python windows/workbench_names.py --write` puts the names of
-  `workbench_names.tsv` back (it is in the from-scratch sequence).
+- Once committed, the names are in `symbols.txt` like any other, and the from-scratch sequence gives them back
+  with the rest (`carry_names.py`). `python windows/workbench_names.py --write` can still apply
+  `workbench_names.tsv` by itself.
 
 **6. Find the classes.** With some sessions recorded:
 
@@ -223,7 +222,7 @@ More: the fork's `tools/workbench/README.md` (every option), and
 
 - **The ROM rebuilds byte for byte:** `ninja`, then `ninja check` prints `build/trackmania_ds.nds: OK`.
 - `dsd-config/`: from `dsd init`, with the auto matcher's result applied (`apply_matches.py --write --partial`):
-  1,732 names from the matcher, 29 second names, 15 names kept by hand (`old_names.py`), and 227 library objects as
+  1,732 names from the matcher, 29 second names, names given by hand (see "Names" below), and 227 library objects as
   units in `delinks.txt`. 7,393 functions: main 5,740, ITCM 85,
   overlay 2 742, overlay 3 826.
 - `build/automatcher_log.toml`: 1,679 functions named: NitroSDK 794, NitroSystem 313, Lua 321,
@@ -275,7 +274,8 @@ More: the fork's `tools/workbench/README.md` (every option), and
 ## Brought over from the old project
 
 - `rom/bios7.bin`, `src/vendor/lua`, `src/vendor/zlib`, and their tables in `manifest.toml`.
-- 14 names the old project had and the matcher does not give (`python windows/old_names.py --write`).
+- 14 names the old project had and the matcher does not give (in `symbols.txt`; until 2026-11-23 a list in
+  `windows/old_names.py`).
   Checked on 2026-11-20 with `python windows/name_evidence.py`, which reads how exactly matched library code
   refers to an address:
   - **Real library names, confirmed by the code that calls them (9):** `_ZdlPv` (14 references), `_Znwm` (6),
@@ -335,7 +335,7 @@ running it again continues where you stopped.
 **Open, not blocking:**
 
 - 45 placed library objects are not linked from their archives yet; "State" lists why. (`os_mutex.o`, which
-  needs `OSi_ThreadInfo` from `old_names.py`, is linked now: `source_units.py` runs after that step.)
+  needs `OSi_ThreadInfo`, a name given by hand, is linked now: `source_units.py` runs after `carry_names.py`.)
 - NitroSystem g3d: 26 of 149 functions matched, from the 2005-09-01 release while the other NitroSystem
   libraries are 2007-03-14a. Possibly the wrong version.
 - dsd cuts Lua's `luaV_execute` into four functions. It is one function from `0x0203b7d8` to `0x0203c3e0`
@@ -360,7 +360,7 @@ running it again continues where you stopped.
     is in dsd's function parser.
 - 4 of the 14 old names (`_dsub`, `_fsub`, `_ddiv`, `_ll_udiv`) are real library names the matcher cannot
   give, because the library has no size for those entry points. So is `_fadd` (`0x02028e20`): no library
-  function has its bytes; the game's `ltable.c` calls it, and `old_names.py` keeps it.
+  function has its bytes; the game's `ltable.c` calls it, and it is kept as a name given by hand.
 
 The folder is a git repository, pushed to the private `hmatt1/trackmania_ds` on GitHub. It holds the vendor
 libraries, headers and sources (`src/vendor`). Not in it: the ROM and the BIOS (`rom/`), generated folders
@@ -374,8 +374,7 @@ tools\dsd.exe rom extract -r "rom/TrackMania DS (U).nds" -o extract    (only whe
 tools\dsd.exe init -r extract/config.yaml -o dsd-config -b build        (overwrites dsd-config/)
 python tools/bootstrap/auto_matcher.py
 python tools/bootstrap/apply_matches.py --write --partial
-python windows/old_names.py --write
-python windows/workbench_names.py --write
+python windows/carry_names.py --write
 python windows/source_units.py --write
 python tools/configure.py
 ninja
@@ -385,6 +384,9 @@ ninja check
 `ninja check` must print `build/trackmania_ds.nds: OK`. If it does not, `python windows/romdiff.py` shows the
 differing bytes and `python windows/mapdiff.py` the first object whose size is off.
 
-`old_names.py` carries its 14 names itself; the old project is not needed (only `--compare` reads it).
-`workbench_names.py` puts back the names in `workbench_names.tsv` (written by the workbench's `dsd_sync`). The
-Lua and zlib archives are in the repository; `python windows/build_vendor_libs.py` builds them again.
+**Names.** `symbols.txt` is where names live: give or change a name there (by hand, from Ghidra, or with the
+workbench's `dsd_sync`) and commit it. `dsd init` writes `symbols.txt` again with dsd's default names, and the
+matcher gives back the library names it finds; `carry_names.py` gives back every other name from the committed
+files (git `HEAD`, or `--from <ref>`), by address. So **commit your names before running from scratch**: a name
+only in the working copy is gone after `dsd init`. On the config of 2026-11-23 it gives back 16: the 14 of the old
+project, `_fadd`, and Lua's two statics `deg_per_rad` and `rad_per_deg`. The Lua and zlib archives are in the repository; `python windows/build_vendor_libs.py` builds them again.

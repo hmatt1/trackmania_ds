@@ -22,11 +22,13 @@ For each object:
     A unit with no code (lopcodes.o: a table) goes after the unit whose data comes before it.
 
   (no option)  shows what --write would do
-  --write      renames dsd's default names listed in NAMES (symbols.txt), writes the units (delinks.txt), then runs
+  --write      writes the units (delinks.txt) and the boundary symbols they need (symbols.txt), then runs
                windows/link_units.py: the objects into build/ and their rows, with keep lists, into
                build/matched_link.toml
 
-Run it after apply_matches.py --write (it is in README's from-scratch sequence), and after changing a source here.
+It finds the objects' functions and data by the names in symbols.txt (the matcher's, and the ones windows/carry_names.py
+gives back). Run it after carry_names.py --write (it is in README's from-scratch sequence), and after changing a source
+here.
 """
 import os
 import re
@@ -40,7 +42,6 @@ sys.path.insert(0, str(ROOT / "windows"))
 sys.dont_write_bytecode = True
 from filetypes import elf  # noqa: E402
 
-DEFAULT = re.compile(r"^(func|data|bss)_(ov\d+_|autoload_\d+_|itcm_|dtcm_)?[0-9a-f]{8}(_unk)?$")
 SYMBOLS = ROOT / "dsd-config/arm9/symbols.txt"
 DELINKS = ROOT / "dsd-config/arm9/delinks.txt"
 ROM = ROOT / "extract/arm9/arm9.bin"
@@ -64,40 +65,10 @@ OWNED = [lib["dir"] for lib in LIBS]
 UNITS = [dict(module="main", unit=f"{lib['dir']}{m}.o", archive=lib["archive"], member=f"{m}.o", library=lib["library"])
          for lib in LIBS for m in lib["members"]]
 
-# names the matcher does not give (it gives the others from the archive)
-NAMES = {
-    0x020f35c4: "deg_per_rad",       # lmathlib.c's two statics (names ours)
-    0x020f35c8: "rad_per_deg",
-    0x0203b6e8: "game_number2str",   # tm_number.c (names ours)
-    0x0203b758: "game_str2number",
-}
-
-
 def read_lines(path):
     raw = path.read_bytes().decode("latin-1")
     nl = "\r\n" if "\r\n" in raw else "\n"
     return raw.split(nl), nl
-
-
-def rename(lines):
-    """Rename dsd's default names at the addresses of NAMES, in lines (symbols.txt)."""
-    used = {ln.split()[0] for ln in lines if ln.strip()}
-    n = 0
-    for addr, name in sorted(NAMES.items()):
-        hits = [i for i, ln in enumerate(lines) if re.search(rf"\baddr:0x{addr:08x}\b", ln) and "kind:label" not in ln]
-        cur = [lines[i].split()[0] for i in hits]
-        if name in cur:
-            continue
-        target = [i for i in hits if DEFAULT.match(lines[i].split()[0])]
-        if len(target) != 1 or name in used:
-            print(f"  {addr:#010x} {name}: NOT applied, " + ("the name is used elsewhere" if name in used else f"the address has {cur or 'no symbol'}"))
-            continue
-        old = lines[target[0]].split()[0]
-        lines[target[0]] = name + lines[target[0]][len(old):]
-        used.add(name)
-        n += 1
-        print(f"  {addr:#010x} {old} -> {name}")
-    return n
 
 
 def branch_target(word, at, thumb):
@@ -350,7 +321,6 @@ def place_units(raw, nl, units):
 def main():
     write = "--write" in sys.argv
     lines, snl = read_lines(SYMBOLS)
-    renamed = rename(lines)
     placer = Placer(lines)
     known = {ln.split()[0] for ln in lines if ln.strip()}  # every module's names: an object may refer to DTCM's
     for other in (ROOT / "dsd-config/arm9").rglob("symbols.txt"):
@@ -381,13 +351,13 @@ def main():
     new = place_units(dnl.join(raw), dnl, units)
     changed = new != dnl.join(raw)
     if not write:
-        print(f"dry run: {renamed} names, {added} boundary symbols, delinks.txt {'would change' if changed else 'unchanged'} (--write to apply)")
+        print(f"dry run: {added} boundary symbols, delinks.txt {'would change' if changed else 'unchanged'} (--write to apply)")
         return 0
-    if renamed or added:
+    if added:
         SYMBOLS.write_bytes(snl.join(lines).encode("latin-1"))
     if changed:
         DELINKS.write_bytes(new.encode("latin-1"))
-    print(f"{renamed} names, {added} boundary symbols, delinks.txt {'written' if changed else 'unchanged'}; now build/:")
+    print(f"{added} boundary symbols, delinks.txt {'written' if changed else 'unchanged'}; now build/:")
     import link_units
     return link_units.main()
 
