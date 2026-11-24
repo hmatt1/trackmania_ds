@@ -7689,6 +7689,7 @@ data_020e8040 kind:bss addr:0x020e8040
 data_020e8a40 kind:bss addr:0x020e8a40
 data_020e8ac0 kind:bss addr:0x020e8ac0
 data_020e8ac4 kind:bss addr:0x020e8ac4
+data_020e8ac8 kind:bss addr:0x020e8ac8
 data_020e8ae0 kind:bss addr:0x020e8ae0
 data_020e8b20 kind:bss addr:0x020e8b20
 data_020e8b28 kind:bss addr:0x020e8b28

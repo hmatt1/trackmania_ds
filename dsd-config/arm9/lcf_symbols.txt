@@ -9,3 +9,8 @@ SDK_MAIN_ARENA_LO               0x0212e780    # os_arena @ 0x0200a598
 SDK_SECTION_ARENA_EX_START      0x023e0000    # os_arena @ 0x0200a5a0
 SDK_SECTION_ARENA_ITCM_START    0x01ffffe0    # os_arena @ 0x0200a5a4
 SDK_AUTOLOAD_DTCM_START         0x027e0000    # os_irqtable @ 0x02008cd8, os_interrupt @ 0x02008ff8, os_thread @ 0x02009798, os_arena @ 0x0200a4f4
+
+# Second names. dsd looks up AutoloadCallback and OverlaySignatures by name (ds-decomp lib/src/config/module.rs) and
+# refuses two names at one address, so the SDK's names for those symbols are given here.
+_start_AutoloadDoneCallback     = AutoloadCallback     # crt0's; mb_fileinfo @ 0x020174ec reads 0x02000aac
+SDK_OVERLAY_DIGEST              = OverlaySignatures    # fs_overlay @ 0x0200f8b0 reads 0x020e5458

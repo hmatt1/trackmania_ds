@@ -8,10 +8,13 @@ Why: Nintendo's linker script defined values that some SDK objects ask for by na
 SDK_IRQ_STACKSIZE, SDK_MAIN_ARENA_LO, ...). dsd's script does not, so such an object cannot be linked from its
 archive. lcf_symbols.txt gives each name its value, as the ROM has it, one per line:
 
-    SDK_IRQ_STACKSIZE 0x400    # anything after a # is a note
+    SDK_IRQ_STACKSIZE 0x400                            # anything after a # is a note
+    _start_AutoloadDoneCallback = AutoloadCallback     # a second name for a symbol of symbols.txt
 
-The values are fixed numbers read from the ROM, not worked out from the layout the way Nintendo's script did: they
-are right while the ROM's layout is the original's. Without the file, the script is left as the next step wrote it.
+A number is a fixed value read from the ROM, not worked out from the layout the way Nintendo's script did: it is
+right while the ROM's layout is the original's. `= name` gives a symbol a second name, for where dsd needs the first
+one: it looks up AutoloadCallback and OverlaySignatures by name, and refuses two names at one address. Without the
+file, the script is left as the next step wrote it.
 windows/source_units.py reads the same file, so that it counts these names as defined.
 """
 import os
@@ -19,11 +22,13 @@ import re
 import subprocess
 import sys
 
-LINE = re.compile(r"^([A-Za-z_.$][\w.$]*)\s+(0x[0-9a-fA-F]+|\d+)$")
+NAME = r"[A-Za-z_.$][\w.$]*"
+LINE = re.compile(rf"^({NAME})\s+(?:(0x[0-9a-fA-F]+|\d+)|=\s*({NAME}))$")
 
 
 def read(path):
-    """[(name, value)] of lcf_symbols.txt; [] when there is none. A line that is not `name value` is an error."""
+    """[(name, value)] of lcf_symbols.txt, the value a number or (`= name`) another name; [] when there is none.
+    A line that is neither `name value` nor `name = name` is an error."""
     if not os.path.isfile(path):
         return []
     out = []
@@ -34,10 +39,10 @@ def read(path):
                 continue
             m = LINE.match(ln)
             if not m:
-                sys.exit(f"{path}:{i}: not `name value`: {ln}")
+                sys.exit(f"{path}:{i}: not `name value` or `name = name`: {ln}")
             if any(n == m[1] for n, _ in out):
                 sys.exit(f"{path}:{i}: {m[1]} is given twice")
-            out.append((m[1], int(m[2], 0)))
+            out.append((m[1], int(m[2], 0) if m[2] else m[3]))
     return out
 
 
@@ -58,10 +63,24 @@ def main():
         if re.search(rf"(?m)^\s*{re.escape(n)}\s*=", text):
             sys.exit(f"{lcf}: defines {n} already")
     at += len("SECTIONS {")
-    block = "\n    # " + os.path.basename(defs) + ": values Nintendo's linker script defined\n" + \
-        "".join(f"    {n} = {v:#x};\n" for n, v in names)
+    # the block's closing brace: second names go there, after every section, because the linker takes a name's
+    # value where the line stands (at the top, a name not placed yet gives 0)
+    depth, end = 1, None
+    for m in re.finditer(r"[{}]", text[at:]):
+        depth += 1 if m[0] == "{" else -1
+        if not depth:
+            end = at + m.start()
+            break
+    if end is None:
+        sys.exit(f"{lcf}: the SECTIONS block does not end")
+    note = "    # " + os.path.basename(defs) + ": {}\n"
+    numbers = [(n, v) for n, v in names if not isinstance(v, str)]
+    seconds = [(n, v) for n, v in names if isinstance(v, str)]
+    top = ("\n" + note.format("values Nintendo's linker script defined") +
+           "".join(f"    {n} = {v:#x};\n" for n, v in numbers)) if numbers else ""
+    bottom = ("\n" + note.format("second names") + "".join(f"    {n} = {v};\n" for n, v in seconds)) if seconds else ""
     with open(lcf, "w", encoding="latin-1", newline="") as f:
-        f.write(text[:at] + block + text[at:])
+        f.write(text[:at] + top + text[at:end] + bottom + text[end:])
     print(f"[INFO ] {len(names)} names of {os.path.basename(defs)} defined")
     return 0
 

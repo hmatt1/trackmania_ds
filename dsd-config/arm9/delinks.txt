@@ -288,7 +288,10 @@ lib/NitroSDK/libfs/fs_rom.o:
     .bss        start:0x020e755c end:0x020e75d0
 
 lib/NitroSDK/libfs/fs_overlay.o:
+    complete
     .text       start:0x0200f42c end:0x0200fa58
+    .rodata     start:0x020d9018 end:0x020d9058
+    .data       start:0x020db784 end:0x020db78c
 
 lib/NitroSDK/libdgt/hash2.o:
     complete
@@ -392,7 +395,11 @@ lib/NitroSDK/libmb/mb_child.o:
     .text       start:0x02016f7c end:0x02017018
 
 lib/NitroSDK/libmb/mb_fileinfo.o:
+    complete
     .text       start:0x02017018 end:0x02017ce0
+    .rodata     start:0x020d90ac end:0x020d90d0
+    .data       start:0x020db8b4 end:0x020db8bc
+    .bss        start:0x020e8ac4 end:0x020e8ac8
 
 lib/NitroSDK/libmb/mb_common.o:
     complete
