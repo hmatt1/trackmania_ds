@@ -13,7 +13,8 @@ windows/source_units.py, a hand edit):
 
   --check  only says what it would do
 
-Run it after a pull, then ninja. A unit whose object cannot be found is listed: run the from-scratch sequence then.
+Run it after a clone or a pull, then ninja. A unit whose object cannot be found is listed: run the matching sequence
+(README, "Matching") then, which writes its row.
 """
 import os
 import re
@@ -237,7 +238,7 @@ def main():
     print(f"{len(complete)} complete units; {copied} objects {'to copy' if check else 'copied'}; "
           f"matched_link.toml {'unchanged' if not changed else ('would change' if check else 'written')}")
     if missing:
-        print("no object found for (run the from-scratch sequence):\n" + "\n".join(f"    {m}" for m in missing))
+        print("no object found for (run the matching sequence, README \"Matching\"):\n" + "\n".join(f"    {m}" for m in missing))
         return 1
     return 0
 

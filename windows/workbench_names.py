@@ -1,8 +1,8 @@
 """python windows/workbench_names.py [--write]: puts the names of workbench_names.tsv back into dsd-config.
 
 The names were given in the melonDS workbench and written into dsd-config by its `python -m dswb.dsd_sync`,
-which also records them in workbench_names.tsv. A dsd-config made again from scratch (README, "To start
-again from scratch") has dsd's default names there; this puts the recorded names back without the workbench.
+which also records them in workbench_names.tsv. A dsd-config made again with `dsd init` (README, "If `dsd init`
+has to run again") has dsd's default names there; this puts the recorded names back without the workbench.
 
   (no option)  shows what --write would do
   --write      renames, in every module's symbols.txt, dsd's default name at each address of the file

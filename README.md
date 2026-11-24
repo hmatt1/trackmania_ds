@@ -42,18 +42,14 @@ mkdir rom                                            then put in it:
                                                      rom\TrackMania DS (U).nds   SHA-1 cb3d7bc711edd63b3a079375bbab719d8f6f1ade
                                                      rom\bios7.bin               the ARM7 BIOS, 16 KiB
 tools\dsd.exe rom extract -r "rom/TrackMania DS (U).nds" -o extract
-tools\dsd.exe init -r extract/config.yaml -o dsd-config -b build
-python tools/bootstrap/auto_matcher.py
-python tools/bootstrap/apply_matches.py --write --partial
-python windows/carry_names.py --write
-python windows/source_units.py --write
+python windows/link_units.py                         the library objects of the complete units into build/
 python tools/configure.py
 ninja
 ninja check                                          must print build/trackmania_ds.nds: OK
 ```
 
-This is the from-scratch sequence. It writes `dsd-config/` again; `git status` should then show no change
-there. It is needed after a clone because the apply step also puts the library objects into `build/`.
+`dsd-config/` comes from the repository as it is. It is not made again with `dsd init` (see "dsd-config is
+edited, not made again" below).
 
 **Every day**
 
@@ -74,11 +70,22 @@ python windows/link_units.py        the object of every complete unit into build
 ```
 python tools/bootstrap/interactive_matcher.py           decide the open addresses, full-screen
 python tools/bootstrap/interactive_matcher.py --cli     the same with plain prompts
-python tools/bootstrap/apply_matches.py                 dry run: what apply would change (add --force on an applied config)
+python tools/bootstrap/apply_matches.py                 dry run: what apply would change
 python tools/bootstrap/apply_matches.py --revert        put back the files of the last --write
 ```
 
-See "Next" for how to apply picks.
+To bring the matcher's result (and the picks) into `dsd-config/` as it is:
+
+```
+python tools/bootstrap/auto_matcher.py                  reads dsd-config/ as it is; names already given do not change what it finds
+python tools/bootstrap/apply_matches.py --write --partial
+python windows/source_units.py --write
+ninja
+ninja check
+```
+
+On the config of 2026-11-23 this changes nothing (checked). `apply_matches.py` stops with "changed since the auto
+matcher ran" when `symbols.txt` was edited after the matcher ran: run the matcher again, don't use `--force`.
 
 **When something is off**
 
@@ -86,7 +93,6 @@ See "Next" for how to apply picks.
 python windows/romdiff.py                     where the built ROM differs from the original
 python windows/mapdiff.py                     the first object whose size is off in the link
 python windows/name_evidence.py 0x02077200    what library code calls an address, and by which name
-python windows/carry_names.py                 committed names dsd-config lacks, removed references it has again: what --write would do
 python windows/source_units.py                the Lua and zlib units, worked out from their archives and the ROM: what --write would do
 python windows/workbench_names.py             the names from the workbench (workbench_names.tsv): what --write would do
 ```
@@ -194,9 +200,8 @@ The sync writes the names over dsd's default names, records them in `workbench_n
 - A name you gave in the workbench can be changed there and synced again.
 - A name dsd has from elsewhere (the matcher, or given by hand in `symbols.txt`) is not replaced. The sync lists yours as a
   conflict and step 2 puts dsd's name back in the workbench. Rename such a function in `symbols.txt`.
-- Once committed, the names are in `symbols.txt` like any other, and the from-scratch sequence gives them back
-  with the rest (`carry_names.py`). `python windows/workbench_names.py --write` can still apply
-  `workbench_names.tsv` by itself.
+- Once committed, the names are in `symbols.txt` like any other. `python windows/workbench_names.py --write`
+  can still apply `workbench_names.tsv` by itself.
 
 **6. Find the classes.** With some sessions recorded:
 
@@ -310,16 +315,11 @@ python tools/bootstrap/interactive_matcher.py --cli    # plain prompts
 It has no `--help`: any other argument starts it too. It writes only `build/interactive_matcher.toml`, and
 running it again continues where you stopped.
 
-**2. Apply the picks.** Two ways:
-
-- **From scratch (the reliable way):** run the sequence under "To start again from scratch" below. The apply
-  step reads `build/interactive_matcher.toml` by itself, and a pick can then also make its object linkable
-  from the archive. The sequence is checked without picks; with picks it has not been run yet.
-- **On the config as it is:** `python tools/bootstrap/apply_matches.py --write --partial --force`, then
-  `ninja` and `ninja check`. `--force` is needed because `symbols.txt` no longer is what the matcher read
-  (without it the step stops with "changed since the auto matcher ran"). Checked without picks: it changes
-  nothing in `dsd-config/` and the ROM still matches. A pick renames its address this way, but units that
-  are in `delinks.txt` already are not looked at again.
+**2. Apply the picks** with the sequence under "Matching" in "Commands". `apply_matches.py` reads
+`build/interactive_matcher.toml` by itself: a pick names its address, and an object that gets its first sure
+placement gets a unit. A unit already in `delinks.txt` is not changed by `apply_matches.py`. `source_units.py`
+looks at it again, so it can link the object from its archive once a pick names what was missing. Checked
+without picks; with picks it has not been run yet.
 
 **3. Before decompiling game code:**
 
@@ -334,7 +334,7 @@ running it again continues where you stopped.
 **Open, not blocking:**
 
 - 32 placed library objects are not linked from their archives yet; "State" lists why. (`os_mutex.o`, which
-  needs `OSi_ThreadInfo`, a name given by hand, is linked now: `source_units.py` runs after `carry_names.py`.)
+  needs `OSi_ThreadInfo`, a name given by hand in `symbols.txt`, is linked now.)
 - NitroSystem g3d: 26 of 149 functions matched, from the 2005-09-01 release while the other NitroSystem
   libraries are 2007-03-14a. Possibly the wrong version.
 - dsd cuts Lua's `luaV_execute` into four functions. It is one function from `0x0203b7d8` to `0x0203c3e0`
@@ -355,8 +355,7 @@ running it again continues where you stopped.
     pools are no longer marked as data, and `kind:data` symbols there do not mark them either.
   - **`ninja check` cannot tell a right boundary from a wrong one:** labels at the wrong two addresses also
     gave a matching ROM.
-  - A change here would also be lost in the from-scratch sequence, which runs `dsd init` again. The real fix
-    is in dsd's function parser.
+  - The real fix is in dsd's function parser.
 - 4 of the 14 old names (`_dsub`, `_fsub`, `_ddiv`, `_ll_udiv`) are real library names the matcher cannot
   give, because the library has no size for those entry points. So is `_fadd` (`0x02028e20`): no library
   function has its bytes; the game's `ltable.c` calls it, and it is kept as a name given by hand.
@@ -365,34 +364,36 @@ The folder is a git repository, pushed to the private `hmatt1/trackmania_ds` on 
 libraries, headers and sources (`src/vendor`). Not in it: the ROM and the BIOS (`rom/`), generated folders
 (`extract/`, `build/`), and Ghidra.
 
-To start again from scratch (run in this folder; checked end to end on 2026-11-22, the result is the
-`dsd-config/` in the repository):
+### dsd-config is edited, not made again
 
-```
-tools\dsd.exe rom extract -r "rom/TrackMania DS (U).nds" -o extract    (only when extract/ is missing, as after a clone)
-tools\dsd.exe init -r extract/config.yaml -o dsd-config -b build        (overwrites dsd-config/)
-python tools/bootstrap/auto_matcher.py
-python tools/bootstrap/apply_matches.py --write --partial
-python windows/carry_names.py --write
-python windows/source_units.py --write
-python tools/configure.py
-ninja
-ninja check
-```
-
-`ninja check` must print `build/trackmania_ds.nds: OK`. If it does not, `python windows/romdiff.py` shows the
-differing bytes and `python windows/mapdiff.py` the first object whose size is off.
+`dsd init` ran once (2026-11-22, with the fixed `tools/dsd.exe`). Since then the committed `dsd-config/` is
+the source: names, false references and units are changed there, by hand or by the tools above, and committed.
+Nothing runs `dsd init` on it again. Each edit is checked with `ninja check`, which must print
+`build/trackmania_ds.nds: OK`. If it does not, `python windows/romdiff.py` shows the differing bytes and
+`python windows/mapdiff.py` the first object whose size is off.
 
 **Names.** `symbols.txt` is where names live: give or change a name there (by hand, from Ghidra, or with the
-workbench's `dsd_sync`) and commit it. `dsd init` writes `symbols.txt` again with dsd's default names, and the
-matcher gives back the library names it finds; `carry_names.py` gives back every other name from the committed
-files (git `HEAD`, or `--from <ref>`), by address. So **commit your names before running from scratch**: a name
-only in the working copy is gone after `dsd init`. On the config of 2026-11-23 it gives back 23: 13 of the old
-project's 14 (the matcher gives `game_str2number`), `_fadd`, Lua's two statics `deg_per_rad` and `rad_per_deg`, and seven library names found since.
+workbench's `dsd_sync`) and commit it.
 
 **False references.** `relocs.txt` lists what dsd takes for pointers and calls. Sometimes a plain number looks like
-an address and dsd takes it for a pointer; delete that line and commit. `dsd init` writes it again, and
-`carry_names.py` deletes again every line whose `from:` address the committed `relocs.txt` does not have. Deleted so
-far: `from:0x020d74dc` (a table of numbers counting up; `0x020ef022` looked like a pointer into `ansi_files.o`).
+an address and dsd takes it for a pointer; delete that line and commit. Deleted so far: `from:0x020d74dc` (a table
+of numbers counting up; `0x020ef022` looked like a pointer into `ansi_files.o`).
+
+**If `dsd init` has to run again** (a dsd whose parser fixes `luaV_execute`, or a new config format), it is a
+one-time move, not part of the daily flow. Commit everything first: git holds the old config, and the work is
+carried across from it.
+
+```
+tools\dsd.exe init -r extract/config.yaml -o dsd-config -b build    overwrites dsd-config/ with dsd's default names
+python tools/bootstrap/auto_matcher.py
+python tools/bootstrap/apply_matches.py --write --partial
+python windows/carry_names.py --write                               the committed names (git HEAD), and the false references deleted again
+python windows/source_units.py --write
+ninja
+ninja check
+git diff dsd-config                                                 what the new dsd changed; hand edits other than names and deleted references are not carried
+```
+
+Last checked end to end on 2026-11-22 with the dsd in `tools/`: it gave back the `dsd-config/` of then, byte for byte.
 
 The Lua and zlib archives are in the repository; `python windows/build_vendor_libs.py` builds them again.

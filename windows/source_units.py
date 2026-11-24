@@ -26,9 +26,8 @@ For each object:
                windows/link_units.py: the objects into build/ and their rows, with keep lists, into
                build/matched_link.toml
 
-It finds the objects' functions and data by the names in symbols.txt (the matcher's, and the ones windows/carry_names.py
-gives back). Run it after carry_names.py --write (it is in README's from-scratch sequence), and after changing a source
-here.
+It finds the objects' functions and data by the names in symbols.txt. Run it after apply_matches.py --write (README,
+"Matching"), after giving a name that an object needs, and after changing a source here.
 """
 import os
 import re

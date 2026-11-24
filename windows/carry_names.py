@@ -1,9 +1,10 @@
 """python windows/carry_names.py [--write] [--from REF]: put the committed names back into dsd-config/, and keep
 the references removed from relocs.txt removed.
 
-symbols.txt is where names live: add or change a name there (by hand, from Ghidra, from the workbench) and commit it.
-The from-scratch sequence (README) runs `dsd init`, which writes every symbols.txt again with dsd's default names
-(func_..., data_...), and the auto matcher gives back only the library names it finds. This step gives back the rest:
+Not part of the daily flow: dsd-config/ is edited and committed, and nothing runs `dsd init` on it again. This is for
+the one-time move to a config made again with `dsd init` (a new dsd; README, "If `dsd init` has to run again"). That
+writes every symbols.txt with dsd's default names (func_..., data_...), and the auto matcher gives back only the
+library names it finds. This step gives back the rest:
 every name of the committed symbols.txt files (git REF, default HEAD) that is not one of dsd's defaults, matched by
 module and address:
 
@@ -24,8 +25,8 @@ Committed lines that dsd no longer writes are only listed.
   --write      writes the symbols.txt and relocs.txt files
   --from REF   take the names and references from git REF instead of HEAD
 
-Run it after apply_matches.py --write, before source_units.py. Commit your names before running from scratch: names
-only in the working copy are gone once `dsd init` has run.
+Run it after apply_matches.py --write, before source_units.py. Commit everything before running `dsd init`: names
+only in the working copy are gone once it has run.
 """
 import os
 import re
