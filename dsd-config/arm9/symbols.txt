@@ -27,7 +27,8 @@ init_cp15 kind:function(arm,size=0xe8) addr:0x02000ab0
 NitroStartUp kind:function(arm,size=0x4) addr:0x02000b98
 OSi_ReferSymbol kind:function(arm,size=0x4) addr:0x02000b9c
 BuildInfo kind:data(any) addr:0x02000ba0
-data_02000bc4 kind:data(any) addr:0x02000bc4
+cardi_backup_assert kind:data(any) addr:0x02000bc4
+data_02000bdc kind:data(any) addr:0x02000bdc
 NitroMain kind:function(thumb,size=0x42c) addr:0x02003000
 MTX_ScaleApply22 kind:function(arm,size=0x58) addr:0x0200342c
 MTX_Identity33_ kind:function(arm,size=0x24) addr:0x02003484

@@ -176,9 +176,11 @@ class Placer:
 
 
 LINK = ROOT / "build/matched_link.toml"
-# Sections of objects this script leaves as they are: code and data of the ITCM and DTCM modules; card_backup.o's
-# version string (the linker script has no line for it); C++ exception tables (the ROM has none, and the linker keeps
-# the functions they name, which the ROM does not all have)
+# Sections of objects this script leaves as they are: code and data of the ITCM and DTCM modules; version strings
+# (dsd's script has no line for .version); C++ exception tables (the ROM has none, and the linker keeps the functions
+# they name, which the ROM does not all have). A section that lcf_symbols.txt places (`card_backup.o(.version) after
+# crt0.o(.rodata)`) is not one of them: it stays out of the unit, and a complete unit's range must hold its bytes, or
+# they would also be copied from the ROM.
 OTHER_SECTIONS = re.compile(r"^\.(itcm|dtcm)|^\.version$|^\.except")
 # Library objects that pass the checks below but that are left as they are (none yet)
 EXCLUDE = {}
@@ -210,6 +212,10 @@ def library_units(placer, known, delinks):
     names_at = {}
     for name, a in placer.syms.items():
         names_at.setdefault(a & ~1, set()).add(name)
+    # sections lcf_symbols.txt places ("card_backup.o(.version)"), and the ranges of the complete units
+    by_lcf = {sec for k, sec, _ in lcf_symbols.read(str(LCF_SYMBOLS)) if k == "after"}
+    complete = [(a, e) for b in delinks.partition("\n\n")[2].split("\n\n") if "\n    complete" in b
+                for _, a, e in unit_secs(b)]
     for r in tomllib.loads(LINK.read_text(encoding="utf-8")).get("object", []):
         if r["module"] != "main" or r.get("complete") or r["unit"].startswith(tuple(OWNED)):
             continue
@@ -223,7 +229,9 @@ def library_units(placer, known, delinks):
         if o is None:
             skipped.append(f"{r['unit']}: {r['member']} is not in {src}")
             continue
-        other = sorted({s.name for s in o.sections[1:] if s.flags & elf.SHF_ALLOC and s.size and OTHER_SECTIONS.match(s.name)})
+        base = os.path.basename(r["unit"])
+        other = sorted({s.name for s in o.sections[1:] if s.flags & elf.SHF_ALLOC and s.size
+                        and OTHER_SECTIONS.match(s.name) and f"{base}({s.name})" not in by_lcf})
         if other:
             skipped.append(f"{r['unit']}: has {', '.join(other)} (see OTHER_SECTIONS)")
             continue
@@ -232,6 +240,11 @@ def library_units(placer, known, delinks):
         bad += [f"refers to {n}, which no symbols.txt has" for n in sorted({x.symbol.name for sh in at
                 for x in o.relocs.get(sh, []) if x.symbol.shndx == 0 and x.symbol.name} - known)]
         ss, bad2 = placer.ranges(o, at) if at else ([], ["nothing of it is in the ROM"])
+        # a section the linker script gets from lcf_symbols.txt: not in the unit, but inside a complete unit's range
+        lcf = [(n, a, e) for n, a, e in ss if f"{base}({n})" in by_lcf]
+        ss = [x for x in ss if x not in lcf]
+        bad2 += [f"{n} {a:#010x}-{e:#010x} (placed by lcf_symbols.txt) is in no complete unit's range" for n, a, e in lcf
+                 if not any(lo <= a < e <= hi for lo, hi in complete)]
         bad += bad2 + [f"{n} {a:#010x}-{e:#010x} is outside the module's {n}" for n, a, e in ss
                        if n not in module or not module[n][0] <= a < e <= module[n][1]]
         if bad:

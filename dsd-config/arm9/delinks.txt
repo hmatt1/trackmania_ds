@@ -9,7 +9,7 @@
 
 lib/NitroSDK/crt0/crt0.o:
     complete
-    .text       start:0x02000800 end:0x02000bc4
+    .text       start:0x02000800 end:0x02000bdc
 
 lib/NitroSDK/libfx/fx_mtx22.o:
     complete
@@ -341,6 +341,7 @@ lib/NitroSDK/libcard/card_spi.o:
     .text       start:0x020124cc end:0x0201279c
 
 lib/NitroSDK/libcard/card_backup.o:
+    complete
     .text       start:0x0201279c end:0x02012be8
 
 lib/NitroSDK/libcard/card_rom.o:

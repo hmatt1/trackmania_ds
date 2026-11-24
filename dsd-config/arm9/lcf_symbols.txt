@@ -28,3 +28,6 @@ SDK_STATIC_BSS_END              = ARM9_BSS_END                   # crt0 @ 0x0200
 # crt0's module parameters: Nintendo's script put crt0.o's .rodata right after its .text, in the static module's code
 # (0x02000ba0, before card_backup.o's .version string). dsd's script has no line for it, so it would not be linked.
 crt0.o(.rodata) after crt0.o(.text)
+# card_backup.o's version string, cardi_backup_assert (0x02000bc4, 0x16 bytes): Nintendo's script put every object's
+# .version there. dsd's script has no line for .version, so crt0's unit covers its bytes (to 0x02000bdc).
+card_backup.o(.version) after crt0.o(.rodata)
