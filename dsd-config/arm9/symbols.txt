@@ -1091,7 +1091,7 @@ _ull_mul kind:function(arm,size=0x20) addr:0x0202a18c
 _ll_mul kind:label(arm) addr:0x0202a18c
 _s32_div_f kind:function(arm,size=0x20c) addr:0x0202a1ac
 _u32_div_f kind:function(arm,size=0x1e4) addr:0x0202a3b8
-.L_0202a3c0 kind:label(arm) addr:0x0202a3c0
+_u32_div_not_0_f kind:label(arm) addr:0x0202a3c0
 _ddiv kind:function(arm,size=0x544) addr:0x0202a5b4
 _fp_init kind:function(arm,size=0x4) addr:0x0202aaf8
 __ieee_status kind:function(arm,size=0x8) addr:0x0202aafc

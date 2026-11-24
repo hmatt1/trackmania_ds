@@ -624,6 +624,7 @@ lib/MW/FP_fastI_v5t_LE/_f_mul.o:
     .text       start:0x02029b20 end:0x02029d00
 
 lib/MW/FP_fastI_v5t_LE/_ll_div.o:
+    complete
     .text       start:0x02029f84 end:0x0202a18c
 
 lib/MW/FP_fastI_v5t_LE/_ll_mul.o:
@@ -635,6 +636,7 @@ lib/MW/FP_fastI_v5t_LE/_s32_div_f.o:
     .text       start:0x0202a1ac end:0x0202a3b8
 
 lib/MW/FP_fastI_v5t_LE/_u32_div_f.o:
+    complete
     .text       start:0x0202a3b8 end:0x0202a59c
 
 lib/MW/FP_fastI_v5t_LE/ieee_status.o:
