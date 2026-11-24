@@ -227,16 +227,15 @@ More: the fork's `tools/workbench/README.md` (every option), and
   overlay 2 742, overlay 3 826.
 - `build/automatcher_log.toml`: 1,679 functions named: NitroSDK 794, NitroSystem 313, Lua 321,
   CodeWarrior 222, zlib and minizip 29. 71 data symbols. 24 addresses have suggestions and no sure answer.
-- **193 of the 227 placed library objects are linked from their archives** (`complete` in
+- **195 of the 227 placed library objects are linked from their archives** (`complete` in
   `dsd-config/arm9/delinks.txt`), with their data, strings and static functions. 88 come from
-  `apply_matches.py` (or are Lua and zlib); `windows/source_units.py` works out the other 105 and checks each
-  against the ROM. That is 191 KB of the main module's 866 KB of code (22.0%; 26.4% is library code the matcher
+  `apply_matches.py` (or are Lua and zlib); `windows/source_units.py` works out the other 107 and checks each
+  against the ROM. That is 193 KB of the main module's 866 KB of code (22.2%; 26.4% is library code the matcher
   placed), and 23% of its `.rodata`, 10% of `.data`, 29% of `.bss`. The rest of the ROM is copied from the
   original: the game's own code, ITCM, DTCM and both overlays.
-- **The 34 placed objects not linked yet**, by what `source_units.py` reports:
-  - refer to a name no `symbols.txt` has (8): linker-defined `SDK_*` names (`crt0`, `os_arena`, `os_thread`,
-    `fs_overlay`), `OS_IRQTable` (`os_interrupt`), `__dsub_start` (`_d_add`), `DGTi_hash2_arm4_small`
-    (`hash2`), `_start_AutoloadDoneCallback` (`mb_fileinfo`: dsd refuses a
+- **The 32 placed objects not linked yet**, by what `source_units.py` reports:
+  - refer to a name no `symbols.txt` has (6): linker-defined `SDK_*` names (`crt0`, `os_arena`, `os_thread`,
+    `fs_overlay`), `OS_IRQTable` (`os_interrupt`), `_start_AutoloadDoneCallback` (`mb_fileinfo`: dsd refuses a
     second name at `0x02000aac`, "multiple symbols", so the linker script has to give it);
   - C++ exception tables, `.exceptix` / `.exception` (11, CodeWarrior's runtime and MSL C++): the ROM has none,
     and with them the linker keeps functions the ROM does not have (`__init_hardware`);
@@ -334,7 +333,7 @@ running it again continues where you stopped.
 
 **Open, not blocking:**
 
-- 34 placed library objects are not linked from their archives yet; "State" lists why. (`os_mutex.o`, which
+- 32 placed library objects are not linked from their archives yet; "State" lists why. (`os_mutex.o`, which
   needs `OSi_ThreadInfo`, a name given by hand, is linked now: `source_units.py` runs after `carry_names.py`.)
 - NitroSystem g3d: 26 of 149 functions matched, from the 2005-09-01 release while the other NitroSystem
   libraries are 2007-03-14a. Possibly the wrong version.
@@ -388,8 +387,8 @@ differing bytes and `python windows/mapdiff.py` the first object whose size is o
 workbench's `dsd_sync`) and commit it. `dsd init` writes `symbols.txt` again with dsd's default names, and the
 matcher gives back the library names it finds; `carry_names.py` gives back every other name from the committed
 files (git `HEAD`, or `--from <ref>`), by address. So **commit your names before running from scratch**: a name
-only in the working copy is gone after `dsd init`. On the config of 2026-11-23 it gives back 21: 13 of the old
-project's 14 (the matcher gives `game_str2number`), `_fadd`, Lua's two statics `deg_per_rad` and `rad_per_deg`, and five library names found since.
+only in the working copy is gone after `dsd init`. On the config of 2026-11-23 it gives back 23: 13 of the old
+project's 14 (the matcher gives `game_str2number`), `_fadd`, Lua's two statics `deg_per_rad` and `rad_per_deg`, and seven library names found since.
 
 **False references.** `relocs.txt` lists what dsd takes for pointers and calls. Sometimes a plain number looks like
 an address and dsd takes it for a pointer; delete that line and commit. `dsd init` writes it again, and

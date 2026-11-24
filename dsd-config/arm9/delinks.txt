@@ -286,7 +286,10 @@ lib/NitroSDK/libfs/fs_overlay.o:
     .text       start:0x0200f42c end:0x0200fa58
 
 lib/NitroSDK/libdgt/hash2.o:
+    complete
     .text       start:0x0200fa58 end:0x0200fe8c
+    .rodata     start:0x020d9058 end:0x020d90ac
+    .data       start:0x020db78c end:0x020db8a8
 
 lib/NitroSDK/libdgt/hmac.o:
     complete
@@ -579,6 +582,7 @@ lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread.o:
     .text       start:0x02027bb0 end:0x02027f9c
 
 lib/MW/FP_fastI_v5t_LE/_d_add.o:
+    complete
     .text       start:0x02027f9c end:0x020282b4
 
 lib/MW/FP_fastI_v5t_LE/_d_dtof.o:
