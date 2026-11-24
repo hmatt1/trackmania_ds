@@ -232,15 +232,15 @@ More: the fork's `tools/workbench/README.md` (every option), and
   overlay 2 742, overlay 3 826.
 - `build/automatcher_log.toml`: 1,679 functions named: NitroSDK 794, NitroSystem 313, Lua 321,
   CodeWarrior 222, zlib and minizip 29. 71 data symbols. 24 addresses have suggestions and no sure answer.
-- **197 of the 227 placed library objects are linked from their archives** (`complete` in
+- **198 of the 227 placed library objects are linked from their archives** (`complete` in
   `dsd-config/arm9/delinks.txt`), with their data, strings and static functions. 88 come from
-  `apply_matches.py` (or are Lua and zlib); `windows/source_units.py` works out the other 109 and checks each
-  against the ROM. That is 196 KB of the main module's 866 KB of code (22.6%; 26.4% is library code the matcher
+  `apply_matches.py` (or are Lua and zlib); `windows/source_units.py` works out the other 110 and checks each
+  against the ROM. That is 196 KB of the main module's 866 KB of code (22.7%; 26.4% is library code the matcher
   placed), and 23% of its `.rodata`, 10% of `.data`, 31% of `.bss`. The rest of the ROM is copied from the
   original: the game's own code, ITCM, DTCM and both overlays.
-- **The 30 placed objects not linked yet**, by what `source_units.py` reports:
-  - refer to a name no `symbols.txt` has (4): linker-defined `SDK_*` names (`crt0`, `fs_overlay`; they also
-    need game and library names the config lacks: `NitroMain`, `DGT_SetOverlayTableMode`, `FS_ReadFileAsync`), `OS_IRQTable` (`os_interrupt`), `_start_AutoloadDoneCallback` (`mb_fileinfo`: dsd refuses a
+- **The 29 placed objects not linked yet**, by what `source_units.py` reports:
+  - refer to a name no `symbols.txt` has (3): linker-defined `SDK_*` names (`crt0`, `fs_overlay`; they also
+    need game and library names the config lacks: `NitroMain`, `DGT_SetOverlayTableMode`, `FS_ReadFileAsync`), `_start_AutoloadDoneCallback` (`mb_fileinfo`: dsd refuses a
     second name at `0x02000aac`, "multiple symbols", so the linker script has to give it);
   - C++ exception tables, `.exceptix` / `.exception` (11, CodeWarrior's runtime and MSL C++): the ROM has none,
     and with them the linker keeps functions the ROM does not have (`__init_hardware`);
@@ -258,7 +258,9 @@ More: the fork's `tools/workbench/README.md` (every option), and
   `tools/bootstrap/lcf_keep.py` from `build/matched_link.toml`) names the functions the ROM has.
 - **The linker script defines the values Nintendo's did** that linked objects ask for by name:
   `dsd-config/arm9/lcf_symbols.txt` (name, value read from the ROM), put into `build/arm9.lcf` by
-  `tools/bootstrap/lcf_symbols.py`; `source_units.py` counts them as defined. Six now, for `os_arena` and `os_thread`.
+  `tools/bootstrap/lcf_symbols.py`; `source_units.py` counts them as defined. Seven now, for `os_arena`, `os_thread` and
+  `os_interrupt`. `SDK_AUTOLOAD_DTCM_START` is one of them: DTCM's `symbols.txt` names `0x027e0000` `OS_IRQTable`,
+  the variable there (`os_irqtable.o`'s `.dtcm`), and `0x027e03e0` `OSi_IrqThreadQueue` (`os_irqhandler.o`'s `.dtcm.bss`).
 - No game code is decompiled.
 
 ## What this build needs
@@ -336,7 +338,7 @@ without picks; with picks it has not been run yet.
 
 **Open, not blocking:**
 
-- 30 placed library objects are not linked from their archives yet; "State" lists why. (`os_mutex.o`, which
+- 29 placed library objects are not linked from their archives yet; "State" lists why. (`os_mutex.o`, which
   needs `OSi_ThreadInfo`, a name given by hand in `symbols.txt`, is linked now.)
 - NitroSystem g3d: 26 of 149 functions matched, from the 2005-09-01 release while the other NitroSystem
   libraries are 2007-03-14a. Possibly the wrong version.

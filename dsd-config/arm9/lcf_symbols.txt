@@ -8,3 +8,4 @@ SDK_SECTION_ARENA_DTCM_START    0x027e0c20    # os_arena @ 0x0200a500 and 0x0200
 SDK_MAIN_ARENA_LO               0x0212e780    # os_arena @ 0x0200a598
 SDK_SECTION_ARENA_EX_START      0x023e0000    # os_arena @ 0x0200a5a0
 SDK_SECTION_ARENA_ITCM_START    0x01ffffe0    # os_arena @ 0x0200a5a4
+SDK_AUTOLOAD_DTCM_START         0x027e0000    # os_irqtable @ 0x02008cd8, os_interrupt @ 0x02008ff8, os_thread @ 0x02009798, os_arena @ 0x0200a4f4

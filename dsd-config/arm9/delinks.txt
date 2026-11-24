@@ -89,6 +89,7 @@ lib/NitroSDK/libos/os_irqtable.o:
     .text       start:0x02008c54 end:0x02008d60
 
 lib/NitroSDK/libos/os_interrupt.o:
+    complete
     .text       start:0x02008d60 end:0x02009008
 
 lib/NitroSDK/libos/os_spinlock.o:
