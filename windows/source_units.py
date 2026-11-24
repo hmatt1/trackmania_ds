@@ -40,9 +40,12 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "windows"))
 sys.dont_write_bytecode = True
 from filetypes import elf  # noqa: E402
+sys.path.insert(0, str(ROOT / "tools" / "bootstrap"))
+import lcf_symbols  # noqa: E402
 
 SYMBOLS = ROOT / "dsd-config/arm9/symbols.txt"
 DELINKS = ROOT / "dsd-config/arm9/delinks.txt"
+LCF_SYMBOLS = ROOT / "dsd-config/arm9/lcf_symbols.txt"
 ROM = ROOT / "extract/arm9/arm9.bin"
 BASE = 0x02000000
 
@@ -345,6 +348,8 @@ def main():
     for other in (ROOT / "dsd-config/arm9").rglob("symbols.txt"):
         if other != SYMBOLS:
             known |= {ln.split()[0] for ln in other.read_text(encoding="latin-1").splitlines() if ln.strip()}
+    # and the values the linker script defines (tools/bootstrap/lcf_symbols.py)
+    known |= {n for n, _ in lcf_symbols.read(str(LCF_SYMBOLS))}
     units, problems = {}, []
     archives = {}
     for u in UNITS:

@@ -215,14 +215,20 @@ class NinjaBuildPlan:
         n.newline()
 
         n.comment("The linker script, and the objects it links in their order.")
-        # lcf_keep.py runs dsd lcf and adds the keep list of the units linked from their archives (see its text)
+        # lcf_keep.py runs dsd lcf and adds the keep list of the units linked from their archives (see its text);
+        # lcf_symbols.py runs that, then defines the values of lcf_symbols.txt that Nintendo's script defined
         matched = f"{self.m.build_dir}/matched_link.toml"
         keep = path_relative_to_project(os.path.join(TOOLS_DIR, "bootstrap", "lcf_keep.py"))
-        n.rule("lcf", f"{self.tool('python')} {shell_quote_path(keep)} {shell_quote_path(self.dsd.lcf_file)} "
+        defs_py = path_relative_to_project(os.path.join(TOOLS_DIR, "bootstrap", "lcf_symbols.py"))
+        defs = path_relative_to_project(os.path.join(os.path.dirname(self.m.dsd_config), "lcf_symbols.txt"))
+        py = self.tool('python')
+        n.rule("lcf", f"{py} {shell_quote_path(defs_py)} {shell_quote_path(self.dsd.lcf_file)} {shell_quote_path(defs)} -- "
+                      f"{py} {shell_quote_path(keep)} {shell_quote_path(self.dsd.lcf_file)} "
                       f"{shell_quote_path(matched)} -- {dsd} lcf --config-path {cfg}", description="LCF")
         n.build([self.dsd.lcf_file, self.dsd.objects_file], "lcf",
                 [self.extract_config, *self.config_files],
-                implicit=[keep, *([matched] if os.path.isfile(matched) else [])])
+                implicit=[keep, defs_py, *([matched] if os.path.isfile(matched) else []),
+                          *([defs] if os.path.isfile(defs) else [])])
         n.newline()
 
         n.comment(f"From the linked ELF to {self.rom_out}.")

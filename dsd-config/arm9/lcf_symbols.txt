@@ -1,0 +1,10 @@
+# Values Nintendo's linker script defined and some SDK objects ask for by name. tools/bootstrap/lcf_symbols.py puts
+# them into build/arm9.lcf; windows/source_units.py counts them as defined. Each is read from the ROM: the pool word
+# where the object's code refers to the name (the address after @). Fixed numbers: right while the layout is the original's.
+
+SDK_IRQ_STACKSIZE               0x400         # os_arena @ 0x0200a4fc, os_thread @ 0x0200979c, os_interrupt @ 0x02009004
+SDK_SYS_STACKSIZE               0x0           # os_arena @ 0x0200a4f8, os_thread @ 0x0200978c
+SDK_SECTION_ARENA_DTCM_START    0x027e0c20    # os_arena @ 0x0200a500 and 0x0200a5a8, os_thread @ 0x02009794
+SDK_MAIN_ARENA_LO               0x0212e780    # os_arena @ 0x0200a598
+SDK_SECTION_ARENA_EX_START      0x023e0000    # os_arena @ 0x0200a5a0
+SDK_SECTION_ARENA_ITCM_START    0x01ffffe0    # os_arena @ 0x0200a5a4
