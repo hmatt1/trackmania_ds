@@ -8,7 +8,7 @@ nothing refers to. The project's records (relocs.txt) do not hold every referenc
 link without -nodead also removes functions the ROM has (OS_DisableProtectionUnit in TrackMania DS). With
 -nodead nothing is removed, and then only an object the game uses all of can be linked from its archive.
 The keep list names what the ROM is known to hold of the objects that are linked from their archives: every
-global function of each unit marked `complete` in build/matched_link.toml (written by apply_matches.py), or,
+global (not local) function of each unit marked `complete` in build/matched_link.toml (written by apply_matches.py), or,
 for a unit with a `keep` list (an object the game uses part of, apply_matches.py --partial), the names listed.
 The linker's command line form, -force_active, crashes mwldarm 1.2 SP3, so the list goes into the script.
 Without matched_link.toml, or with no complete unit, the script is left as dsd wrote it.
@@ -44,7 +44,8 @@ def keep_names(link_path):
             if o.get("archive") and ob.member != o["member"]:
                 continue
             for s in ob.symbols:
-                if s.bind in (1, 2) and s.type == elf.STT_FUNC and 0 < s.shndx < len(ob.sections) \
+                # global: any binding but local (CodeWarrior marks some, crt0's _start among them, with binding 14)
+                if s.bind != elf.STB_LOCAL and s.type == elf.STT_FUNC and 0 < s.shndx < len(ob.sections) \
                         and ob.sections[s.shndx].flags & elf.SHF_EXECINSTR and s.name and s.name not in names:
                     names.append(s.name)
     return names

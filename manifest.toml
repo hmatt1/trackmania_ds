@@ -26,7 +26,7 @@ cflags = ["-O4,p", "-enum int", "-char signed", "-proc arm946e", "-gccext,on", "
 
 [linker]
 flags = ["-proc arm946e", "-interworking", "-map closure,unused", "-msgstyle gcc", "-nostdlib"]
-arm9_flags = ["-m Entry"]
+arm9_flags = ["-m _start"]
 
 [rom]
 name = "trackmania_ds"

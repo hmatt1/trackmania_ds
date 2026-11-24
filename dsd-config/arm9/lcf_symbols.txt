@@ -1,7 +1,9 @@
-# Values Nintendo's linker script defined and some SDK objects ask for by name. tools/bootstrap/lcf_symbols.py puts
-# them into build/arm9.lcf; windows/source_units.py counts them as defined. Each is read from the ROM: the pool word
-# where the object's code refers to the name (the address after @). Fixed numbers: right while the layout is the original's.
+# What Nintendo's linker script had and dsd's lacks, for SDK objects linked from their archives. tools/bootstrap/
+# lcf_symbols.py puts it into build/arm9.lcf (its text describes the four kinds of line); windows/source_units.py counts
+# the names as defined.
 
+# Values, each read from the ROM: the word where the object refers to the name (the address after @). Fixed numbers:
+# right while the layout is the original's.
 SDK_IRQ_STACKSIZE               0x400         # os_arena @ 0x0200a4fc, os_thread @ 0x0200979c, os_interrupt @ 0x02009004
 SDK_SYS_STACKSIZE               0x0           # os_arena @ 0x0200a4f8, os_thread @ 0x0200978c
 SDK_SECTION_ARENA_DTCM_START    0x027e0c20    # os_arena @ 0x0200a500 and 0x0200a5a8, os_thread @ 0x02009794
@@ -9,8 +11,20 @@ SDK_MAIN_ARENA_LO               0x0212e780    # os_arena @ 0x0200a598
 SDK_SECTION_ARENA_EX_START      0x023e0000    # os_arena @ 0x0200a5a0
 SDK_SECTION_ARENA_ITCM_START    0x01ffffe0    # os_arena @ 0x0200a5a4
 SDK_AUTOLOAD_DTCM_START         0x027e0000    # os_irqtable @ 0x02008cd8, os_interrupt @ 0x02008ff8, os_thread @ 0x02009798, os_arena @ 0x0200a4f4
+# crt0's module parameters (_start_ModuleParams, dsd's BuildInfo): where the autoload blocks and their list lie. dsd's
+# ROM step writes these three words itself (checked: wrong values here give the same ROM); they are here for the link.
+SDK_AUTOLOAD_LIST               0x020ed7c0    # crt0 @ 0x02000ba0
+SDK_AUTOLOAD_LIST_END           0x020ed7d8    # crt0 @ 0x02000ba4
+SDK_AUTOLOAD_START              0x020e54c0    # crt0 @ 0x02000ba8
 
-# Second names. dsd looks up AutoloadCallback and OverlaySignatures by name (ds-decomp lib/src/config/module.rs) and
-# refuses two names at one address, so the SDK's names for those symbols are given here.
-_start_AutoloadDoneCallback     = AutoloadCallback     # crt0's; mb_fileinfo @ 0x020174ec reads 0x02000aac
-SDK_OVERLAY_DIGEST              = OverlaySignatures    # fs_overlay @ 0x0200f8b0 reads 0x020e5458
+# Second names. dsd looks up AutoloadCallback, BuildInfo and OverlaySignatures by name (ds-decomp
+# lib/src/config/module.rs; rom config reads them from the linked ELF) and refuses two names at one address.
+AutoloadCallback                = _start_AutoloadDoneCallback    # crt0's, 0x02000aac; mb_fileinfo @ 0x020174ec reads it
+BuildInfo                       = _start_ModuleParams            # crt0's .rodata, 0x02000ba0
+SDK_OVERLAY_DIGEST              = OverlaySignatures              # fs_overlay @ 0x0200f8b0 reads 0x020e5458
+SDK_STATIC_BSS_START            = ARM9_BSS_START                 # crt0 @ 0x02000bac reads 0x020e54c0; dsd's script defines ARM9_BSS_START
+SDK_STATIC_BSS_END              = ARM9_BSS_END                   # crt0 @ 0x02000bb0 reads 0x020ffde0
+
+# crt0's module parameters: Nintendo's script put crt0.o's .rodata right after its .text, in the static module's code
+# (0x02000ba0, before card_backup.o's .version string). dsd's script has no line for it, so it would not be linked.
+crt0.o(.rodata) after crt0.o(.text)

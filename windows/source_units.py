@@ -349,7 +349,7 @@ def main():
         if other != SYMBOLS:
             known |= {ln.split()[0] for ln in other.read_text(encoding="latin-1").splitlines() if ln.strip()}
     # and the values the linker script defines (tools/bootstrap/lcf_symbols.py)
-    known |= {n for n, _ in lcf_symbols.read(str(LCF_SYMBOLS))}
+    known |= lcf_symbols.defined(str(LCF_SYMBOLS))
     units, problems = {}, []
     archives = {}
     for u in UNITS:

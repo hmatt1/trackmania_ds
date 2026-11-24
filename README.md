@@ -232,36 +232,43 @@ More: the fork's `tools/workbench/README.md` (every option), and
   overlay 2 742, overlay 3 826.
 - `build/automatcher_log.toml`: 1,679 functions named: NitroSDK 794, NitroSystem 313, Lua 321,
   CodeWarrior 222, zlib and minizip 29. 71 data symbols. 24 addresses have suggestions and no sure answer.
-- **200 of the 227 placed library objects are linked from their archives** (`complete` in
+- **202 of the 227 placed library objects are linked from their archives** (`complete` in
   `dsd-config/arm9/delinks.txt`), with their data, strings and static functions. 88 come from
-  `apply_matches.py` (or are Lua and zlib); `windows/source_units.py` works out the other 112 and checks each
-  against the ROM. That is 201 KB of the main module's 866 KB of code (23.2%; 26.4% is library code the matcher
-  placed), and 24% of its `.rodata`, 11% of `.data`, 31% of `.bss`. The rest of the ROM is copied from the
+  `apply_matches.py` (or are Lua and zlib); `windows/source_units.py` works out 113 and checks each
+  against the ROM; `crt0` is marked by hand (its `.rodata` lies in the static module's code, so `source_units.py`
+  refuses it; `ninja check` checks its bytes). That is 207 KB of the main module's 866 KB of code
+  (23.9%; 26.4% is library code the matcher placed), and 24% of its `.rodata`, 11% of `.data`, 52% of `.bss`. The rest of the ROM is copied from the
   original: the game's own code, ITCM, DTCM and both overlays.
-- **The 27 placed objects not linked yet**, by what `source_units.py` reports:
-  - refer to a name no `symbols.txt` has (1): `crt0`, the linker-defined `SDK_AUTOLOAD_LIST`, `SDK_AUTOLOAD_LIST_END`,
-    `SDK_AUTOLOAD_START`, `SDK_STATIC_BSS_START` and `SDK_STATIC_BSS_END`;
+- **The 25 placed objects not linked yet**, by what `source_units.py` reports:
   - C++ exception tables, `.exceptix` / `.exception` (11, CodeWarrior's runtime and MSL C++): the ROM has none,
     and with them the linker keeps functions the ROM does not have (`__init_hardware`);
   - code in ITCM or data in DTCM (6: `mi_dma`, `mi_dma_gxcommand`, `os_cache`, `os_irqhandler`,
     `os_irqtable`, `os_reset`), which belong to another dsd module;
-  - code left delinked refers to an address inside the object that the object does not name (4; references
-    from units linked from their archives do not count): unnamed variables in `gxstate` (from `gx_vramcnt`) and
-    `mb_gameinfo`, static functions in `nsbma`, `nsbta`. `mb_gameinfo`'s are the two false records of `relocs.txt` in
-    `crt0`'s autoload list (`docs/2026-11-12_findings_old_project.md`);
+  - code left delinked refers to an address inside the object that the object does not name (3; references
+    from units linked from their archives do not count): an unnamed variable in `gxstate` (from `gx_vramcnt`),
+    static functions in `nsbma`, `nsbta`;
   - functions not in the library's order (4: `gx_vramcnt`, `g2d_nan_load`, `glbstate`, `kernel`): another
     build of the object, or a wrong placement;
   - `card_backup.o`'s `.version` section, which the linker script has no line for.
 - **The link runs without `-nodead`.** The linker removes unused functions of library objects, as the
   game's linker did; a keep list in the linker script (`FORCE_ACTIVE`, written by
   `tools/bootstrap/lcf_keep.py` from `build/matched_link.toml`) names the functions the ROM has.
-- **The linker script defines the values Nintendo's did** that linked objects ask for by name:
-  `dsd-config/arm9/lcf_symbols.txt` (name, value read from the ROM), put into `build/arm9.lcf` by
-  `tools/bootstrap/lcf_symbols.py`; `source_units.py` counts them as defined. Seven values, for `os_arena`,
-  `os_thread` and `os_interrupt`, and two second names: dsd looks up `AutoloadCallback` and `OverlaySignatures` by
-  name and refuses two names at one address, so `_start_AutoloadDoneCallback` (`mb_fileinfo`) and
-  `SDK_OVERLAY_DIGEST` (`fs_overlay`) are given there, at the end of `SECTIONS` (at the top they come out 0). `SDK_AUTOLOAD_DTCM_START` is one of them: DTCM's `symbols.txt` names `0x027e0000` `OS_IRQTable`,
-  the variable there (`os_irqtable.o`'s `.dtcm`), and `0x027e03e0` `OSi_IrqThreadQueue` (`os_irqhandler.o`'s `.dtcm.bss`).
+- **The linker script gets what Nintendo's had and dsd's lacks** (`dsd-config/arm9/lcf_symbols.txt`, put into
+  `build/arm9.lcf` by `tools/bootstrap/lcf_symbols.py`; `source_units.py` counts its names as defined):
+  - values that SDK objects ask for by name, each read from the ROM (10: `os_arena`, `os_thread`, `os_interrupt`,
+    `crt0`). `SDK_AUTOLOAD_DTCM_START` is one of them: DTCM's `symbols.txt` names `0x027e0000` `OS_IRQTable`, the
+    variable there (`os_irqtable.o`'s `.dtcm`), and `0x027e03e0` `OSi_IrqThreadQueue` (`os_irqhandler.o`'s `.dtcm.bss`);
+  - second names (5). dsd's ROM step reads `AutoloadCallback`, `BuildInfo` and `OverlaySignatures` from the linked
+    ELF by name, and dsd refuses two names at one address: `AutoloadCallback = _start_AutoloadDoneCallback` and
+    `BuildInfo = _start_ModuleParams` (both crt0's), `SDK_OVERLAY_DIGEST = OverlaySignatures` (`fs_overlay`),
+    `SDK_STATIC_BSS_START`/`_END` = dsd's `ARM9_BSS_START`/`_END` (`crt0`). They go at the end of `SECTIONS`: at the
+    top the linker gives them 0;
+  - `crt0.o(.rodata)` right after `crt0.o(.text)`, where Nintendo's script put the module parameters
+    (`0x02000ba0`); dsd's script has no line for it. Three of the values, `SDK_AUTOLOAD_*`, are words of the module
+    parameters that dsd's ROM step writes itself (wrong values there gave the same ROM); they are only for the link.
+- **SDK names for dsd's two default names:** `Entry` is `_start` and `main` is `NitroMain` in `symbols.txt` (crt0
+  defines `_start` and calls `NitroMain`; dsd uses its names only in `dsd init`), and the link's entry is `-m _start`
+  (`manifest.toml`).
 - No game code is decompiled.
 
 ## What this build needs
@@ -339,7 +346,7 @@ without picks; with picks it has not been run yet.
 
 **Open, not blocking:**
 
-- 27 placed library objects are not linked from their archives yet; "State" lists why. (`os_mutex.o`, which
+- 25 placed library objects are not linked from their archives yet; "State" lists why. (`os_mutex.o`, which
   needs `OSi_ThreadInfo`, a name given by hand in `symbols.txt`, is linked now.)
 - NitroSystem g3d: 26 of 149 functions matched, from the 2005-09-01 release while the other NitroSystem
   libraries are 2007-03-14a. Possibly the wrong version.
@@ -383,7 +390,10 @@ workbench's `dsd_sync`) and commit it.
 
 **False references.** `relocs.txt` lists what dsd takes for pointers and calls. Sometimes a plain number looks like
 an address and dsd takes it for a pointer; delete that line and commit. Deleted so far: `from:0x020d74dc` (a table
-of numbers counting up; `0x020ef022` looked like a pointer into `ansi_files.o`).
+of numbers counting up; `0x020ef022` looked like a pointer into `ansi_files.o`); `from:0x02000ba0` and
+`from:0x02000ba4` (crt0's module parameters: the autoload list, which the loaded image holds where `mb_gameinfo.o`'s
+variables later are, until `.bss` is cleared; dsd's ROM step writes these words itself); `from:0x02000b74` (`init_cp15`'s `0x027e0021`, the DTCM base with its size code for
+the CP15 register; crt0's own object has no relocation there).
 
 **If `dsd init` has to run again** (a dsd whose parser fixes `luaV_execute`, or a new config format), it is a
 one-time move, not part of the daily flow. Commit everything first: git holds the old config, and the work is

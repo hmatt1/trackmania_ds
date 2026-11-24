@@ -78,7 +78,8 @@ def library_name(path):
 
 def find_object(unit):
     """(archive, member) for lib/<manifest lib>/<library>/<name>.o, from windows/source_units.py or the manifest's
-    library folders; None when no or several objects fit."""
+    library folders; ("", path) for a plain object file there (crt0.o: lib/NitroSDK/crt0/crt0.o); None when no
+    object fits."""
     try:
         import source_units
         for u in source_units.UNITS:
@@ -97,10 +98,12 @@ def find_object(unit):
     names = [(name, 1)] + ([(m[1], int(m[2]))] if m else [])
     if name.startswith(library + "-"):  # a name two libraries share: <library>-<name>
         names.append((name[len(library) + 1:], 1))
-    hits = []
+    hits, plain = [], []
     for d in dirs:
         for dirpath, _, files in os.walk(ROOT / d):
             for f in files:
+                if f == name + ".o" and library_name(f) == library:  # an object file of its own, not in an archive
+                    plain.append(os.path.relpath(Path(dirpath) / f, ROOT).replace("\\", "/"))
                 if not f.endswith(".a") or library_name(f) != library:
                     continue
                 path = Path(dirpath) / f
@@ -117,7 +120,9 @@ def find_object(unit):
         hits = [h for h in hits if same_bytes(*h)]
     # variants with the same bytes link the same: take the plain archive (libos.a, not libos_TS100.a)
     hits.sort(key=lambda h: (len(os.path.basename(h[0])), h[0]))
-    return hits[0] if hits else None
+    if hits:
+        return hits[0]
+    return ("", sorted(plain)[0]) if len(plain) == 1 else None
 
 
 _rom = {}
@@ -187,26 +192,32 @@ def main():
                     continue
                 names = names or symbol_names(symbols)
                 archive, member = found
-                keep = keep_list(archive, member, names)
-                row = dict(module=module, unit=unit, object=f"{archive}({member})", archive=archive, member=member,
-                           library=library_name(archive), complete=True, functions_named=len(keep or []))
-                if keep is not None:
-                    row["keep"] = keep
+                if not archive:  # a plain object file: every global function is kept (lcf_keep.py), as apply_matches.py writes it
+                    path = member
+                    row = dict(module=module, unit=unit, object=path, archive="", member=os.path.basename(path),
+                               library=library_name(path), complete=True, functions_named=0)
+                    print(f"  {module} {unit}: row added ({path})")
+                else:
+                    keep = keep_list(archive, member, names)
+                    row = dict(module=module, unit=unit, object=f"{archive}({member})", archive=archive, member=member,
+                               library=library_name(archive), complete=True, functions_named=len(keep or []))
+                    if keep is not None:
+                        row["keep"] = keep
+                    print(f"  {module} {unit}: row added ({member} of {archive}, {len(keep or [])} functions kept)")
                 rows.append(row)
                 by_unit[(module, unit)] = row
                 changed = True
-                print(f"  {module} {unit}: row added ({member} of {archive}, {len(keep or [])} functions kept)")
             elif not row.get("complete"):
                 row["complete"] = True
                 changed = True
                 print(f"  {module} {unit}: row marked complete")
             if "keep" not in row and row.get("archive"):
-                # without a list lcf_keep.py keeps every global function of the object: give the list when the
-                # ROM has fewer (or ones lcf_keep.py would not count as global)
+                # without a list lcf_keep.py keeps every global (not local) function of the object: give the list
+                # when the ROM has fewer
                 names = names or symbol_names(symbols)
                 keep = keep_list(row["archive"], row["member"], names)
                 o = next(x for x in _objects[row["archive"]] if x.member == row["member"])
-                if keep is not None and sorted(keep) != sorted(s.name for s in o.functions() if s.bind in (1, 2)):
+                if keep is not None and sorted(keep) != sorted(s.name for s in o.functions() if s.bind != 0):
                     row["keep"] = keep
                     changed = True
                     print(f"  {module} {unit}: keep list of {len(keep)} functions")
