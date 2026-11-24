@@ -5,3 +5,5 @@ tools/** -text
 manifest/** -text
 # dsd-config is stored with LF whatever core.autocrlf a machine has: dsd writes LF, Python on Windows writes CRLF
 dsd-config/** text eol=lf
+# the Ghidra project is stored byte for byte (its database and the files it parsed)
+/my-ghidra-project/** -text

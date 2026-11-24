@@ -387,8 +387,9 @@ without picks; with picks it has not been run yet.
   function has its bytes; the game's `ltable.c` calls it, and it is kept as a name given by hand.
 
 The folder is a git repository, pushed to the private `hmatt1/trackmania_ds` on GitHub. It holds the vendor
-libraries, headers and sources (`src/vendor`). Not in it: the ROM and the BIOS (`rom/`), generated folders
-(`extract/`, `build/`), and Ghidra.
+libraries, headers and sources (`src/vendor`), and the Ghidra project `my-ghidra-project/` (its database holds the
+ROM's code; close Ghidra before committing it). Not in it: the ROM and the BIOS (`rom/`), generated folders
+(`extract/`, `build/`), and Ghidra itself.
 
 ### dsd-config is edited, not made again
 
