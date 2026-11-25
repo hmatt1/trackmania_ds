@@ -589,12 +589,17 @@ lib/MW/MSL_C_NITRO_Ai_LE/pool_alloc-2.o:
     .text       start:0x02026cbc end:0x02026cec
 
 lib/MW/MSL_CPP_NITRO_Ai_LE/ios.o:
-    .text       start:0x02026d90 end:0x02026f64
+    complete
+    .text       start:0x02026d74 end:0x02026f64
+    .data       start:0x020dbd20 end:0x020dbe38
 
 lib/MW/MSL_CPP_NITRO_Ai_LE/locale.o:
+    complete
     .text       start:0x02026f64 end:0x02027bb0
+    .data       start:0x020dbe38 end:0x020dbfac
 
 lib/MW/MSL_CPP_NITRO_Ai_LE/msl_thread.o:
+    complete
     .text       start:0x02027bb0 end:0x02027f9c
 
 lib/MW/FP_fastI_v5t_LE/_d_add.o:
@@ -674,6 +679,7 @@ lib/MW/NITRO_Runtime_Ai_LE/__nitro_eabi_ini.o:
     .text       start:0x0202ab0c end:0x0202ab18
 
 lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler.o:
+    complete
     .text       start:0x0202ab18 end:0x0202ad2c
 
 lib/MW/NITRO_Runtime_Ai_LE/semihosted_conso.o:
@@ -689,10 +695,14 @@ lib/MW/NITRO_Runtime_Ai_LE/compressednumber.o:
     .text       start:0x0202ae1c end:0x0202af4c
 
 lib/MW/NITRO_Runtime_Ai_LE/exceptionhandler-2.o:
+    complete
     .text       start:0x0202af4c end:0x0202c3b0
+    .data       start:0x020dbfac end:0x020dc030
 
 lib/MW/NITRO_Runtime_Ai_LE/staticinitialize.o:
+    complete
     .text       start:0x0202c3b0 end:0x0202c430
+    .bss        start:0x020ef1c4 end:0x020ef1c8
 
 lib/MW/NITRO_Runtime_Ai_LE/nmwexception.o:
     complete
@@ -704,7 +714,9 @@ lib/MW/NITRO_Runtime_Ai_LE/cxxabi_alloc.o:
     .text       start:0x0202c694 end:0x0202c8d0
 
 lib/MW/NITRO_Runtime_Ai_LE/cxxabi_rtti.o:
-    .text       start:0x0202c980 end:0x0202c9fc
+    complete
+    .text       start:0x0202c8d0 end:0x0202c9fc
+    .data       start:0x020dc038 end:0x020dc0d4
 
 lib/NitroSystem/libnnsfnd/list.o:
     complete

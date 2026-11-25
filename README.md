@@ -17,8 +17,8 @@ old project `C:\Users\Matt\Projects\trackmania-nds\trackmania-decomp` was brough
 
 `tools` and `manifest` are copies of `..\nds_bootstrapper`'s, taken on 2026-11-20 at its commit `4324fda`
 (they were links before). Left out of the copy: Ghidra (650 MB) and every compiler build but the one this
-game uses, `tools/mwccarm/1.2/sp3`. `tools/dsd.exe` is the ds-decomp build with the two fixes. A change made
-in `nds_bootstrapper` no longer arrives here by itself, and the other way round.
+game uses, `tools/mwccarm/1.2/sp3`. `tools/dsd.exe` is the ds-decomp build with three changes ("What this build
+needs"). A change made in `nds_bootstrapper` no longer arrives here by itself, and the other way round.
 `windows/compiler_test.py` and `windows/build_vendor_libs.py` still take the other compiler builds and the
 licence file from `..\mwccarm`.
 
@@ -232,45 +232,67 @@ More: the fork's `tools/workbench/README.md` (every option), and
   overlay 2 742, overlay 3 826.
 - `build/automatcher_log.toml`: 1,679 functions named: NitroSDK 794, NitroSystem 313, Lua 321,
   CodeWarrior 222, zlib and minizip 29. 71 data symbols. 24 addresses have suggestions and no sure answer.
-- **207 of the 227 placed library objects are linked from their archives** (`complete` in
+- **214 of the 227 placed library objects are linked from their archives** (`complete` in
   `dsd-config/arm9/delinks.txt`), with their data, strings and static functions. 88 come from
-  `apply_matches.py` (or are Lua and zlib); `windows/source_units.py` works out 118 and checks each
+  `apply_matches.py` (or are Lua and zlib); `windows/source_units.py` works out 125 and checks each
   against the ROM; `crt0` is marked by hand (its `.rodata` lies in the static module's code, so `source_units.py`
-  refuses it; `ninja check` checks its bytes). That is 210 KB of the main module's 866 KB of code
-  (24.2%; 26.4% is library code the matcher placed), and 24% of its `.rodata`, 11% of `.data`, 52% of `.bss`. The rest of the ROM is copied from the
+  refuses it; `ninja check` checks its bytes). That is 221 KB of the main module's 866 KB of code
+  (25.5%; 26.5% is library code the matcher placed), and 24% of its `.rodata`, 13% of `.data`, 52% of `.bss`. The rest of the ROM is copied from the
   original: the game's own code, ITCM, DTCM and both overlays.
-- **The 20 placed objects not linked yet**, by what `source_units.py` reports:
+- **The 13 placed objects not linked yet**, by what `source_units.py` reports:
   - code in ITCM or data in DTCM (6: `mi_dma`, `mi_dma_gxcommand`, `os_cache`, `os_irqhandler`,
     `os_irqtable`, `os_reset`), which belong to another dsd module;
-  - functions not in the library's order (5: `gx_vramcnt`, `g2d_nan_load`, `glbstate`, `kernel`,
-    `exceptionhandler`): another build of the object, or a wrong placement;
-  - code or data left delinked refers to an address inside the object that the object does not name (4; references
+  - functions not in the library's order (4: `gx_vramcnt`, `g2d_nan_load`, `glbstate`, `kernel`): another build of
+    the object, or a wrong placement;
+  - code or data left delinked refers to an address inside the object that the object does not name (3; references
     from units linked from their archives do not count): an unnamed variable in `gxstate` (from `gx_vramcnt`),
-    static functions in `nsbma`, `nsbta`, data of `cxxabi_rtti` (from `.data` at `0x020dbd44`);
-  - names no `symbols.txt` has (4): `ios` and `locale` need `_ZTVN3abi17__class_type_infoE` (`cxxabi_rtti`'s),
-    `staticinitialize` needs `__sinit__` (probably a value of Nintendo's linker script), `exceptionhandler-2`
-    116 names;
-  - not the ROM's bytes (1): `msl_thread`, placed at `0x02006d48`, inside the game's functions at
-    `0x020052c8`-`0x02006dfc`; probably a wrong placement.
+    static functions in `nsbma`, `nsbta`.
+- **C++ objects share copies** (linked 2026-11-24: `ios`, `locale`, `msl_thread`, `cxxabi_rtti`, `exceptionhandler`,
+  `exceptionhandler-2`, `staticinitialize`). A template, inline function, vtable or typeinfo is in every object
+  that uses it (CodeWarrior binds it 13, "multidef" in the linker's map), and the linker keeps the first copy in
+  link order. `ios.o` and `locale.o` give the ROM nothing but such copies (their own functions are not used).
+  `source_units.py` gives each copy to the first object in link order that has it, and a copy whose bytes are not
+  the ROM's belongs to someone else:
+  - **the game has its own copy of `std::__vector_common<true>::throw_length_error()`** at `0x02006d48`, built as
+    Thumb without exceptions (`printf("Error: %s\n", "vector length error")`, then `abort()`), and linked before
+    the libraries, so `msl_thread.o`'s calls go to it. `symbols.txt` names it with `multidef`: as a global the
+    linker refuses `msl_thread.o`'s copy ("Multiply-defined"), and as `weak` (binding 14) `msl_thread.o`'s copy
+    wins over it;
+  - **code points 8 bytes into a vtable** (past the offset and typeinfo words). Such a reference is
+    `to:<vtable> add:0x8` in `relocs.txt` (59 lines; dsd binds a reference to the symbol at `to:` and adds
+    `add:`), so code left delinked names the vtable the object defines;
+  - `cxxabi_rtti.o`'s data names (`_ZTVN3abi17__class_type_infoE` and the like), and `__sinit__` (crt0's static
+    constructor table, dsd's `ARM9_CTOR_START`) in `lcf_symbols.txt`. `0x0202ac0c` was `__FindExceptionTable`;
+    the library's name, which the matcher gives, is `_Z20__FindExceptionTableP13ExceptionInfoPc`.
+
+  `python windows/mapdiff.py` also compares dsd's own names (`func_...`, `.L_...`): the map writes C++ names
+  demangled, so a C++ object that grows shows at the next of them.
 - **The link runs without `-nodead`.** The linker removes unused functions of library objects, as the
   game's linker did; a keep list in the linker script (`FORCE_ACTIVE`, written by
   `tools/bootstrap/lcf_keep.py` from `build/matched_link.toml`) names the functions the ROM has.
-- **No C++ exception tables.** The ROM has none (its `.exceptix` is empty), while CodeWarrior's runtime and MSL C++
-  objects carry them. `lcf_keep.py` takes `.exceptix` out of dsd's `KEEP_SECTION` (kept, the tables keep functions
-  the ROM does not have, `__init_hardware` among them) and deletes its `EXCEPTION` line (with it, the linker writes
-  a 0x84-byte index at `0x020d37b0`). Both are needed. The link then warns that the tables it drops are
-  "referenced but has not been written" (about 10 warnings): expected. This let `__nitro_eabi_ini`,
-  `semihosted_conso`, `nmwexception` and `cxxabi_alloc` be linked from their archives.
+- **No C++ exception tables: the link runs with `-Cpp_exceptions off`** (`manifest.toml`'s linker flags, since
+  2026-11-24). The ROM has none (its `.exceptix` is empty, and none of the 25 action tables of the linked library
+  objects is anywhere in it), while CodeWarrior's runtime and MSL C++ objects carry them (every MSL C++ variant
+  does), and Nintendo's script places them (`ARM9-TS.lcf.template`: `* (.exception)`, `EXCEPTION`). With the
+  option, the linker writes no tables and does not follow their references: `locale.o`'s tables name
+  `std::exception::~exception[base]()`, which the ROM does not have, and which every mwldarm build here (1.2, 2.0,
+  DSi) links without the option and none with it. No function of the ROM is there only through a table.
+  `lcf_keep.py` also takes `.exceptix` out of dsd's `KEEP_SECTION`, as Nintendo's (which keeps only `.sinit`): kept,
+  the index entries keep functions the ROM does not have (`__init_hardware`, `std::ios_base::sync_with_stdio`).
+  Nintendo's SDK makefiles give `-Cpp_exceptions off` to the compiler only; the linker has the same option (a
+  CodeWarrior project's setting would give it to both). The link prints no warnings. This let `__nitro_eabi_ini`,
+  `semihosted_conso`, `nmwexception` and `cxxabi_alloc` be linked from their archives, and the C++ objects below.
 - **The linker script gets what Nintendo's had and dsd's lacks** (`dsd-config/arm9/lcf_symbols.txt`, put into
   `build/arm9.lcf` by `tools/bootstrap/lcf_symbols.py`; `source_units.py` counts its names as defined):
   - values that SDK objects ask for by name, each read from the ROM (10: `os_arena`, `os_thread`, `os_interrupt`,
     `crt0`). `SDK_AUTOLOAD_DTCM_START` is one of them: DTCM's `symbols.txt` names `0x027e0000` `OS_IRQTable`, the
     variable there (`os_irqtable.o`'s `.dtcm`), and `0x027e03e0` `OSi_IrqThreadQueue` (`os_irqhandler.o`'s `.dtcm.bss`);
-  - second names (5). dsd's ROM step reads `AutoloadCallback`, `BuildInfo` and `OverlaySignatures` from the linked
+  - second names (6). dsd's ROM step reads `AutoloadCallback`, `BuildInfo` and `OverlaySignatures` from the linked
     ELF by name, and dsd refuses two names at one address: `AutoloadCallback = _start_AutoloadDoneCallback` and
     `BuildInfo = _start_ModuleParams` (both crt0's), `SDK_OVERLAY_DIGEST = OverlaySignatures` (`fs_overlay`),
-    `SDK_STATIC_BSS_START`/`_END` = dsd's `ARM9_BSS_START`/`_END` (`crt0`). They go at the end of `SECTIONS`: at the
-    top the linker gives them 0;
+    `SDK_STATIC_BSS_START`/`_END` = dsd's `ARM9_BSS_START`/`_END` (`crt0`), `__sinit__ = ARM9_CTOR_START`
+    (`staticinitialize`). They go at the end of `SECTIONS`: at the top the linker gives them 0. `source_units.py`
+    also counts as defined the names of dsd's script that `relocs.txt` names (`link_time_const`);
   - `crt0.o(.rodata)` right after `crt0.o(.text)`, where Nintendo's script put the module parameters
     (`0x02000ba0`); dsd's script has no line for it. Three of the values, `SDK_AUTOLOAD_*`, are words of the module
     parameters that dsd's ROM step writes itself (wrong values there gave the same ROM); they are only for the link;
@@ -288,7 +310,15 @@ More: the fork's `tools/workbench/README.md` (every option), and
 
 `tools/dsd.exe` must be the build of `C:\Users\Matt\Projects\ds-decomp` with the two fixes of 2026-11-20
 (its commits `f6d8627` and `77f7993`; also as patch files `fsend\dsd-init-thumb-branch-fix.patch` and
-`fsend\dsd-delink-thumb-pointer-fix.patch`). The `tools/dsd.exe` in this repository is that build. Commit `92fa0f9` alone gets two things wrong for this game:
+`fsend\dsd-delink-thumb-pointer-fix.patch`) and the `multidef` scope of 2026-11-24 (its commit `52205b2`;
+`fsend\dsd-multidef-scope.patch`). The three are on ds-decomp's local `main` only. The `tools/dsd.exe` in this
+repository is that build.
+
+- **`multidef`** (new): a `symbols.txt` attribute, like `local` and `weak`, that dsd writes as ELF binding 13, the
+  binding CodeWarrior gives a template copy; `weak` is 14, which loses to a library's later copy. The game's
+  `throw_length_error` needs it ("State").
+
+Commit `92fa0f9` alone gets two things wrong for this game:
 
 - **`delink` adds 1 to every pointer to a Thumb function in another unit**, and the linker adds the Thumb
   bit again: the ROM has those pointers one too high (1,680 bytes with the matcher's units applied).
@@ -353,13 +383,18 @@ without picks; with picks it has not been run yet.
   compares a compiled function with the ROM's.
 - **The flags of the game's own code are not known.** The compiler build is (1.2 SP3); whether a file is ARM
   or Thumb, C or C++, is not. The `cflags` in `manifest.toml` are the old project's, and no game file has
-  been compiled with them.
+  been compiled with them. One clue: the game's copy of `std::__vector_common<true>::throw_length_error()`
+  (`0x02006d48`) is Thumb and built without exceptions (MSL's `__msl_error` prints and aborts), so at least that
+  file is C++ with `-thumb` and exceptions off. Compiled from MSL's source (`__vector_common<b>::throw_length_error`
+  with `_MSL_ERROR` as a print and `abort`) by 1.2 SP3 with `-thumb -Cpp_exceptions off`, it gives the ROM's bytes,
+  with or without `-O4,p`, `-gccext,on`, `-str pool`; with `-str noreuse` (in `manifest.toml`'s `cflags`) it does
+  not: two loads change order.
 - A first place to start: the 57 game functions at `0x020052c8` to `0x02006dfc`, which lie among the
   libraries (`docs/2026-11-12_findings_old_project.md`).
 
 **Open, not blocking:**
 
-- 20 placed library objects are not linked from their archives yet; "State" lists why. (`os_mutex.o`, which
+- 13 placed library objects are not linked from their archives yet; "State" lists why. (`os_mutex.o`, which
   needs `OSi_ThreadInfo`, a name given by hand in `symbols.txt`, is linked now.)
 - NitroSystem g3d: 26 of 149 functions matched, from the 2005-09-01 release while the other NitroSystem
   libraries are 2007-03-14a. Possibly the wrong version.

@@ -25,7 +25,7 @@ compiler = "1.2/sp3"
 cflags = ["-O4,p", "-enum int", "-char signed", "-proc arm946e", "-gccext,on", "-fp soft", "-inline noauto", "-str noreuse", "-str pool", "-Cpp_exceptions off", "-RTTI off", "-interworking", "-w off", "-sym on", "-gccinc", "-msgstyle gcc", "-enc SJIS", "-flag c99"]
 
 [linker]
-flags = ["-proc arm946e", "-interworking", "-map closure,unused", "-msgstyle gcc", "-nostdlib"]
+flags = ["-proc arm946e", "-interworking", "-Cpp_exceptions off", "-map closure,unused", "-msgstyle gcc", "-nostdlib"]
 arm9_flags = ["-m _start"]
 
 [rom]

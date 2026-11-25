@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Run `dsd lcf`, then add a FORCE_ACTIVE keep list to the linker script and take out its exception tables (see
-no_exception_tables). Called by build.ninja's `lcf` rule.
+"""Run `dsd lcf`, then add a FORCE_ACTIVE keep list to the linker script and take .exceptix out of its KEEP_SECTION
+(see unkeep_exception_tables). Called by build.ninja's `lcf` rule.
 
     python tools/bootstrap/lcf_keep.py <lcf file> <matched_link.toml> -- <dsd> lcf --config-path <config.yaml>
 
@@ -60,7 +60,7 @@ def main():
     if r.returncode:
         return r.returncode
     text = open(lcf, encoding="latin-1").read()
-    text = no_exception_tables(lcf, text)
+    text = unkeep_exception_tables(lcf, text)
     names = keep_names(link_path)
     if names:
         if "FORCE_ACTIVE" in text:
@@ -77,17 +77,15 @@ def main():
     return 0
 
 
-def no_exception_tables(lcf, text):
-    """dsd's script without .exceptix in KEEP_SECTION and without its EXCEPTION line. The ROM has no exception
-    tables (its .exceptix is empty), while CodeWarrior's runtime objects carry them: kept, they keep functions the
-    ROM does not have (__init_hardware); placed by EXCEPTION, the linker writes an index the ROM does not have. Without
-    both, the linker warns that the tables it drops are "referenced but has not been written"."""
+def unkeep_exception_tables(lcf, text):
+    """dsd's script without .exceptix in KEEP_SECTION, as Nintendo's (ARM9-TS.lcf.template keeps only .sinit).
+    Kept, every object's exception index entries keep their functions, which the ROM does not have
+    (__init_hardware, std::ios_base::sync_with_stdio). The ROM has no exception tables at all: the link runs with
+    -Cpp_exceptions off (manifest.toml), so the linker writes none at EXCEPTION and does not follow their references
+    (locale.o's tables name std::exception's base destructor, which the ROM does not have)."""
     text, n = re.subn(r"(KEEP_SECTION\s*\{[^}]*?),\s*\.exceptix\b", r"\1", text, count=1)
     if not n:
         sys.exit(f"{lcf}: no .exceptix in KEEP_SECTION (has dsd's script changed?)")
-    text, n = re.subn(r"(?m)^[ \t]*EXCEPTION[ \t]*\n", "", text)
-    if n != 1:
-        sys.exit(f"{lcf}: EXCEPTION is there {n} times, not once")
     return text
 
 

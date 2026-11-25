@@ -48,6 +48,7 @@ DELINKS = ROOT / "dsd-config/arm9/delinks.txt"
 LCF_SYMBOLS = ROOT / "dsd-config/arm9/lcf_symbols.txt"
 ROM = ROOT / "extract/arm9/arm9.bin"
 BASE = 0x02000000
+WEAK = (2, 13)  # STB_WEAK, and the binding MW gives a C++ template, inline function, vtable or typeinfo
 
 # Per library, in the game's link order, every object the ROM has something of. The units of these libraries are all
 # written here: a unit of one of them that is not listed is removed.
@@ -108,32 +109,61 @@ class Placer:
     def rd(self, a, n):
         return self.rom[a - BASE:a - BASE + n]
 
-    def place(self, o, stem):
-        """{section index: ROM address} of the sections the ROM has."""
-        at = {}
+    def place(self, o, stem, drop=frozenset()):
+        """{section index: ROM address} of the sections the ROM has, and {section index: ROM address} of the weak
+        sections whose copy in the ROM is another object's.
+
+        A weak section (C++: a template, an inline function, a vtable, a typeinfo; MW gives them binding 13) is in
+        every object that uses it, and the linker keeps the first copy in link order. Where the ROM's copy is not this
+        object's bytes, it is another object's (the game's throw_length_error, built as Thumb without exceptions, at
+        0x02006d48); `drop` names the ones an object earlier in the link has (library_units works that out). Neither
+        kind is placed, and nothing is found from them."""
+        at, other = {}, {}
+
+        def weak(shndx):
+            return any(s.shndx == shndx and s.bind in WEAK for s in o.symbols if s.name and not s.name.startswith("$"))
+
+        def put(shndx, a):
+            if shndx in drop:
+                other[shndx] = a
+            elif weak(shndx) and self.check(o, {shndx: a}):
+                other[shndx] = a
+            else:
+                at[shndx] = a
         for s in o.functions() + [d for d in o.data_symbols() if d.bind != 0]:
             a = self.syms.get(s.name, self.syms.get(f"{s.name}__{stem}"))
-            if a is not None:
-                at.setdefault(s.shndx, a - s.value)
+            if a is not None and s.shndx not in at and s.shndx not in other:
+                put(s.shndx, a - s.value)
         grew = True
         while grew:  # sections that placed sections point into or call (static functions, strings, tables)
             grew = False
             for shndx, base in list(at.items()):
                 for r in o.relocs.get(shndx, []):
                     s = r.symbol
-                    if not 0 < s.shndx < len(o.sections) or s.shndx in at:
+                    if not 0 < s.shndx < len(o.sections) or s.shndx in at or s.shndx in other:
                         continue
                     word = struct.unpack("<I", self.rd(base + r.offset, 4))[0]
                     if r.type == elf.R_ARM_ABS32:
-                        at[s.shndx] = (word & ~1 if s.type == elf.STT_FUNC else word) - r.addend - s.value
+                        put(s.shndx, (word & ~1 if s.type == elf.STT_FUNC else word) - r.addend - s.value)
                     elif r.type in elf.BRANCH_RELOCS:
                         # the addend holds the pipeline's offset (-4 Thumb, -8 ARM): target = S + A + bias
                         thumb = r.type in (elf.R_ARM_THM_CALL, elf.R_ARM_THM_XPC22)
-                        at[s.shndx] = branch_target(word, base + r.offset, thumb) - r.addend - (4 if thumb else 8) - s.value
+                        put(s.shndx, branch_target(word, base + r.offset, thumb) - r.addend - (4 if thumb else 8) - s.value)
                     else:
                         continue
                     grew = True
-        return at
+        return at, other
+
+    @staticmethod
+    def needs(o, at, other, known):
+        """Problems: names a placed section refers to that no symbols.txt has: undefined ones, and those of weak
+        sections whose copy is another object's (the linker must bind them to that copy, so it needs its name)."""
+        und = {r.symbol.name for sh in at for r in o.relocs.get(sh, []) if r.symbol.shndx == 0 and r.symbol.name}
+        theirs = {r.symbol.name for sh in at for r in o.relocs.get(sh, []) if r.symbol.shndx in other}
+        return ([f"refers to {n}, which no symbols.txt has" for n in sorted(und - known)]
+                + [f"refers to {n}, another object's copy at {other[s.shndx] + s.value:#010x}, which no symbols.txt "
+                   f"names so" for n in sorted(theirs - known)
+                   for s in [next(x for x in o.symbols if x.name == n and x.shndx in other)]])
 
     def check(self, o, at):
         """Problems: a placed section whose bytes are not the ROM's (relocated words masked)."""
@@ -202,13 +232,14 @@ def library_units(placer, known, delinks):
     head = delinks.partition("\n\n")[0]
     module = {n: (a, e) for n, a, e in unit_secs(head)}
     out, skipped, objects, inbound = {}, [], {}, {}
-    # references into the main module: (from, to, from the main module)
+    # references into the main module: (from, the symbol's address, from the main module). dsd binds a reference to
+    # the symbol at `to:`, and `add:` is the offset from it (a vtable's pointer is `to:<vtable> add:0x8`)
     refs = []
     for path in (ROOT / "dsd-config/arm9").rglob("relocs.txt"):
         mine = path.parent == SYMBOLS.parent
-        for m in re.finditer(r"from:0x([0-9a-fA-F]+) kind:\S+ to:0x([0-9a-fA-F]+)(?: add:(\S+))? module:main\b",
+        for m in re.finditer(r"from:0x([0-9a-fA-F]+) kind:\S+ to:0x([0-9a-fA-F]+)(?: add:\S+)? module:main\b",
                              path.read_text()):
-            refs.append((int(m[1], 16), (int(m[2], 16) - (int(m[3], 0) if m[3] else 0)) & ~1, mine))
+            refs.append((int(m[1], 16), int(m[2], 16) & ~1, mine))
     names_at = {}
     for name, a in placer.syms.items():
         names_at.setdefault(a & ~1, set()).add(name)
@@ -216,16 +247,32 @@ def library_units(placer, known, delinks):
     by_lcf = {sec for k, sec, _ in lcf_symbols.read(str(LCF_SYMBOLS)) if k == "after"}
     complete = [(a, e) for b in delinks.partition("\n\n")[2].split("\n\n") if "\n    complete" in b
                 for _, a, e in unit_secs(b)]
-    for r in tomllib.loads(LINK.read_text(encoding="utf-8")).get("object", []):
-        if r["module"] != "main" or r.get("complete") or r["unit"].startswith(tuple(OWNED)):
-            continue
-        if r["unit"] in EXCLUDE:
-            skipped.append(f"{r['unit']}: {EXCLUDE[r['unit']]}")
-            continue
+    # The rows in link order (the order of the units' code in delinks.txt). A weak section belongs to the first
+    # object in that order whose copy is in the ROM there: ios.o has std::exception's destructor, and locale.o's and
+    # msl_thread.o's copies of it are dropped. `claimed` holds the addresses of the weak sections taken so far.
+    order = {b.split("\n")[0][:-1]: min((a for n, a, _ in unit_secs(b) if n == ".text"), default=1 << 32)
+             for b in delinks.partition("\n\n")[2].split("\n\n") if b.strip()}
+    rows = [r for r in tomllib.loads(LINK.read_text(encoding="utf-8")).get("object", [])
+            if r["module"] == "main" and not r["unit"].startswith(tuple(OWNED))]
+    rows.sort(key=lambda r: order.get(r["unit"], 1 << 32))
+    claimed = {}
+
+    def claim(unit, o, at):
+        for sh, a in at.items():
+            if any(s.shndx == sh and s.bind in WEAK for s in o.symbols):
+                claimed.setdefault(a, unit)
+    for r in rows:
         src = r.get("archive") or r.get("object")
         if src not in objects:
             objects[src] = list(elf.read_objects(ROOT / src))
         o = next((x for x in objects[src] if x.member == r["member"]), None) if r.get("archive") else objects[src][0]
+        if r.get("complete"):  # linked already: its weak sections are its own
+            if o is not None:
+                claim(r["unit"], o, placer.place(o, r["member"][:-2])[0])
+            continue
+        if r["unit"] in EXCLUDE:
+            skipped.append(f"{r['unit']}: {EXCLUDE[r['unit']]}")
+            continue
         if o is None:
             skipped.append(f"{r['unit']}: {r['member']} is not in {src}")
             continue
@@ -235,10 +282,12 @@ def library_units(placer, known, delinks):
         if other:
             skipped.append(f"{r['unit']}: has {', '.join(other)} (see OTHER_SECTIONS)")
             continue
-        at = placer.place(o, r["member"][:-2])
-        bad = placer.check(o, at)
-        bad += [f"refers to {n}, which no symbols.txt has" for n in sorted({x.symbol.name for sh in at
-                for x in o.relocs.get(sh, []) if x.symbol.shndx == 0 and x.symbol.name} - known)]
+        at, theirs = placer.place(o, r["member"][:-2])
+        taken = {sh for sh, a in at.items() if claimed.get(a, r["unit"]) != r["unit"]}
+        if taken:
+            at, theirs = placer.place(o, r["member"][:-2], drop=frozenset(taken))
+        claim(r["unit"], o, at)
+        bad = placer.check(o, at) + placer.needs(o, at, theirs, known)
         ss, bad2 = placer.ranges(o, at) if at else ([], ["nothing of it is in the ROM"])
         # a section the linker script gets from lcf_symbols.txt: not in the unit, but inside a complete unit's range
         lcf = [(n, a, e) for n, a, e in ss if f"{base}({n})" in by_lcf]
@@ -361,18 +410,19 @@ def main():
     for other in (ROOT / "dsd-config/arm9").rglob("symbols.txt"):
         if other != SYMBOLS:
             known |= {ln.split()[0] for ln in other.read_text(encoding="latin-1").splitlines() if ln.strip()}
-    # and the values the linker script defines (tools/bootstrap/lcf_symbols.py)
+    # and the values the linker script defines: ours (tools/bootstrap/lcf_symbols.py), and dsd's, which relocs.txt
+    # names as link_time_const (__exception_table_start__, ARM9_CTOR_START)
     known |= lcf_symbols.defined(str(LCF_SYMBOLS))
+    for other in (ROOT / "dsd-config/arm9").rglob("relocs.txt"):
+        known |= set(re.findall(r"kind:link_time_const\(([^)]+)\)", other.read_text(encoding="latin-1")))
     units, problems = {}, []
     archives = {}
     for u in UNITS:
         if u["archive"] not in archives:
             archives[u["archive"]] = list(elf.read_objects(ROOT / u["archive"]))
         o = next(x for x in archives[u["archive"]] if x.member == u["member"])
-        at = placer.place(o, u["member"][:-2])
-        bad = placer.check(o, at)
-        bad += [f"refers to {n}, which no symbols.txt has" for n in sorted({r.symbol.name for sh in at
-                for r in o.relocs.get(sh, []) if r.symbol.shndx == 0 and r.symbol.name} - known)]
+        at, theirs = placer.place(o, u["member"][:-2])
+        bad = placer.check(o, at) + placer.needs(o, at, theirs, known)
         ss, bad2 = placer.ranges(o, at) if at else ([], ["nothing of it is in the ROM"])
         if bad or bad2:
             problems += [f"{u['unit']}: {b}" for b in bad + bad2]
