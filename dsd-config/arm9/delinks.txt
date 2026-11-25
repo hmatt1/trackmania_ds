@@ -47,9 +47,12 @@ lib/NitroSDK/libgx/gx.o:
     .bss        start:0x020e54d0 end:0x020e54d4
 
 lib/NitroSDK/libgx/gxstate.o:
+    complete
     .text       start:0x02007120 end:0x02007180
+    .bss        start:0x020e54d4 end:0x020e54f0
 
 lib/NitroSDK/libgx/gx_vramcnt.o:
+    complete
     .text       start:0x02007180 end:0x02007e3c
 
 lib/NitroSDK/libgx/gx_bgcnt.o:
@@ -736,6 +739,7 @@ lib/NitroSystem/libnnsfnd/archive.o:
     .text       start:0x0202cfb0 end:0x0202d13c
 
 lib/NitroSystem/libnnsg2d/g2d_nan_load.o:
+    complete
     .text       start:0x0202d13c end:0x0202d2ec
 
 lib/NitroSystem/libnnsg2d/g2d_nob_load.o:
@@ -986,35 +990,39 @@ lib/Lua/liblua/lmathlib.o:
     .data       start:0x020dce08 end:0x020dce30
     .bss        start:0x020f35c4 end:0x020f35cc
 
-lib/NitroSystem/libnnsg3d/glbstate.o:
-    .text       start:0x02085538 end:0x020856a8
-
 lib/NitroSystem/libnnsg3d/kernel.o:
+    complete
     .text       start:0x0208580c end:0x02085b4c
 
 lib/NitroSystem/libnnsg3d/model.o:
     complete
     .text       start:0x02085b4c end:0x02085c68
 
-lib/NitroSystem/libnnsg3d/maya.o:
+lib/NitroSystem/libnnsg3d/util.o:
     complete
-    .text       start:0x020866a0 end:0x020867ac
+    .text       start:0x02085c68 end:0x02086290
 
 lib/NitroSystem/libnnsg3d/nsbma.o:
-    .text       start:0x02087f10 end:0x02088008
+    complete
+    .text       start:0x02087e10 end:0x02088130
 
 lib/NitroSystem/libnnsg3d/nsbta.o:
-    .text       start:0x02088288 end:0x02088474
+    complete
+    .text       start:0x02088130 end:0x02088474
+
+lib/NitroSystem/libnnsg3d/nsbtp.o:
+    complete
+    .text       start:0x02088474 end:0x020884e4
 
 lib/NitroSystem/libnnsg3d/nsbva.o:
     complete
     .text       start:0x020884e4 end:0x02088520
 
-lib/NitroSystem/libnnsg3d/res_struct_acces.o:
+lib/NitroSystem/libnnsg3d/res_struct_accessor.o:
     complete
     .text       start:0x02088520 end:0x020886d0
 
-lib/NitroSystem/libnnsg3d/res_struct_acces-2.o:
+lib/NitroSystem/libnnsg3d/res_struct_accessor_anm.o:
     complete
     .text       start:0x020886d0 end:0x02088700
 

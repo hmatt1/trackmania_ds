@@ -1,0 +1,113 @@
+--- a/src/util.c
++++ b/src/util.c
+@@ -832,6 +832,85 @@
+ }
+ 
+ 
++/* TM: TrackMania DS computes InvVP directly in NNS_G3dScrPosToWorldLine using a local copy of mtx_inverse44 */
++static int mtx_inverse44_(const MtxFx44 * pSrc, MtxFx44 * pDst)
++{
++    MtxFx44 gjm;
++    int i, j, k;
++    fx64c ww;
++    fx32 w;
++
++    SDK_NULL_ASSERT(pSrc);
++    SDK_NULL_ASSERT(pDst);
++
++    MTX_Copy44(pSrc, &gjm);
++    MTX_Identity44(pDst);
++
++    for (i = 0; i < 4; ++i)
++    {
++        fx32 max = 0;
++        int swp = i;
++
++        // ---- partial pivoting -----
++        for( k = i ; k < 4 ; k++ )
++        {
++            fx32 ftmp = (gjm.m[k][i] < 0) ? -gjm.m[k][i] : gjm.m[k][i];
++
++            if ( ftmp > max )
++            {
++                max = ftmp;
++                swp = k;
++            }
++        }
++
++        // check singular matrix
++        //(or can't solve inverse matrix with this algorithm)
++        if ( max == 0 )
++        {
++            return -1;
++        }
++
++        // swap row
++        if( swp != i )
++        {
++            for ( k = 0 ; k < 4 ; k++ )
++            {
++                fx32 tmp;
++                tmp = gjm.m[i][k];
++                gjm.m[i][k] = gjm.m[swp][k];
++                gjm.m[swp][k] = tmp;
++
++                tmp = pDst->m[i][k];
++                pDst->m[i][k] = pDst->m[swp][k];
++                pDst->m[swp][k] = tmp;
++            }
++        }
++
++        // ---- pivoting end ----
++        ww = FX_InvFx64c(gjm.m[i][i]);
++        for ( j = 0 ; j < 4 ; ++j )
++        {
++            gjm.m[i][j] = FX_Mul32x64c(gjm.m[i][j], ww);
++            pDst->m[i][j] = FX_Mul32x64c(pDst->m[i][j], ww);
++        }
++        
++        for ( k = 0 ; k < 4 ; ++k )
++        {
++            if ( k == i )
++                continue;
++            
++            w = gjm.m[k][i];
++            for ( j = 0 ; j < 4 ; ++j )
++            {
++                gjm.m[k][j]   -= ((fx64)w * gjm.m[i][j]) >> FX32_SHIFT;
++                pDst->m[k][j] -= ((fx64)w * pDst->m[i][j]) >> FX32_SHIFT;
++            }
++        }
++    }
++    return 0;
++}
++
++
+ /*---------------------------------------------------------------------------*
+     NNS_G3dScrPosToWorldLine
+ 
+@@ -850,6 +929,10 @@
+     int dx, dy;
+     fx32 x, y;
+     const MtxFx44* m;
++    /* TM */
++    MtxFx44 invVP, tmp;
++    MtxFx43 invCam;
++    MtxFx44 invProj;
+     VecFx32 vNear, vFar;
+     fx64c invWNear, invWFar;
+     fx32 wNear, wFar;
+@@ -878,7 +961,12 @@
+     y = (y - FX32_HALF) * 2;
+ 
+     // Get the inverse matrix of the matrix that multiplied the projection matrix and the camera matrix
+-    m = NNS_G3dGlbGetInvVP();
++    /* TM: compute InvVP directly instead of calling NNS_G3dGlbGetInvVP() */
++    MTX_Inverse43(&NNS_G3dGlb.cameraMtx, &invCam);
++    mtx_inverse44_(&NNS_G3dGlb.projMtx, &invProj);
++    MTX_Copy43To44(&invCam, &tmp);
++    MTX_Concat44(&invProj, &tmp, &invVP);
++    m = &invVP;
+ 
+     // The point on the NEAR plane is (x, y, -FX32_ONE, FX32_ONE)
+     // The point on the FAR plane is (x, y,  FX32_ONE, FX32_ONE)

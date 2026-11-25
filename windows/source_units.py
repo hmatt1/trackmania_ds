@@ -63,6 +63,11 @@ LIBS = [
     # the game's minizip
     dict(dir="lib/zlib/libminizip/", archive="src/vendor/zlib/libminizip.a", library="libminizip",
          members=["unzip"]),
+    # NitroSystem 2007-03-14a g3d, rebuilt with mwccarm 1.2 SP3 (-thumb -DSDK_CODE_ARM -inline on,auto).
+    # anm.o, glbstate.o, maya.o and nsbca.o have data/rodata/bss in DTCM, so they stay delinked for now.
+    dict(dir="lib/NitroSystem/libnnsg3d/", archive="src/vendor/nns_E/libnnsg3d.thumb.a", library="libnnsg3d",
+         members=["kernel", "model", "util", "nsbma", "nsbta", "nsbtp", "nsbva",
+                  "res_struct_accessor", "res_struct_accessor_anm"]),
 ]
 OWNED = [lib["dir"] for lib in LIBS]
 UNITS = [dict(module="main", unit=f"{lib['dir']}{m}.o", archive=lib["archive"], member=f"{m}.o", library=lib["library"])

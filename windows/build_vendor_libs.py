@@ -27,13 +27,19 @@ from filetypes import elf  # noqa: E402
 
 MWCC = FSEND / "mwccarm/1.2/sp3/mwccarm.exe"
 ENV = dict(os.environ, LM_LICENSE_FILE=str(FSEND / "mwccarm/license.dat"))
-LUA, ZLIB = ROOT / "src/vendor/lua", ROOT / "src/vendor/zlib"
+LUA, ZLIB, NNS_G3D = ROOT / "src/vendor/lua", ROOT / "src/vendor/zlib", ROOT / "src/vendor/nns_g3d"
 SDK_INC = ROOT / "src/vendor/NitroSDK/include"
 BASE = "-c -O4,p -thumb -proc arm946e -interworking -fp soft -enum int -char signed -gccext,on -inline noauto " \
        "-w off -gccinc -msgstyle gcc -str pool -Cpp_exceptions off".split()
 MSL = ["-i", str(LUA / "msl/common"), "-i", str(LUA / "msl/arm")]
 LUA_FLAGS = BASE + MSL + ["-i", str(LUA), "-prefix", "tm_prefix.h", "-i", str(LUA / "include"), "-i", str(LUA / "src")]
 Z_FLAGS = BASE + ["-lang", "c", "-DNO_GZIP"] + MSL + ["-i", str(ZLIB), "-i", str(ZLIB / "minizip"), "-prefix", "ansi_prefix.ARM.h"]
+# NitroSystem 2007-03-14a g3d rebuilt with mwccarm 1.2 SP3 (-thumb + -DSDK_CODE_ARM + -inline on,auto).
+G3D_FLAGS = [f for f in BASE if f not in ("-inline", "noauto")] + [
+    "-inline", "on,auto",
+    "-DSDK_ARM9", "-DSDK_TS", "-DSDK_CW", "-DSDK_FINALROM", "-DSDK_CODE_ARM", "-DNNS_FINALROM",
+    "-i", str(NNS_G3D / "include"), "-i", str(SDK_INC),
+] + MSL
 EXTRA = {
     "zutil.c": ["-Dmalloc=game_malloc", "-Dfree=game_free"],
     "unzip.c": ["-DSDK_ARM9", "-DSDK_TS", "-DSDK_CW", "-DSDK_FINALROM", "-DUNZ_DTCM_EXTERN", "-i", str(SDK_INC)],
@@ -41,20 +47,35 @@ EXTRA = {
 LUA_SRC = ["lapi", "lib/lauxlib", "lib/lbaselib", "lcode", "lib/ldblib", "ldebug", "ldo", "ldump", "lfunc", "lgc", "llex",
            "lib/lmathlib", "lmem", "lib/loadlib", "lobject", "lopcodes", "lparser", "lstate", "lstring", "lib/lstrlib",
            "ltable", "lib/ltablib", "ltests", "ltm", "lundump", "tm_number", "lvm", "lzio"]
+G3D_SRC = ["kernel", "glbstate", "anm", "cgtool", "sbc", "1mat1shp", "gecom", "util", "mem", "model",
+           "binres/res_print", "binres/res_print_nsbca", "binres/res_print_nsbma", "binres/res_print_nsbta",
+           "binres/res_print_nsbtp", "binres/res_print_nsbva", "binres/res_struct",
+           "binres/res_struct_accessor", "binres/res_struct_accessor_anm",
+           "anm/nsbca", "anm/nsbma", "anm/nsbta", "anm/nsbtp", "anm/nsbva",
+           "cgtool/basic", "cgtool/maya", "cgtool/si3d", "cgtool/3dsmax", "cgtool/xsi"]
 LIBS = {
     LUA / "liblua.a": [(LUA / "src" / f"{s}.c", LUA_FLAGS) for s in LUA_SRC],
     ZLIB / "libz.a": [(ZLIB / f"{s}.c", Z_FLAGS) for s in ("adler32", "compress", "crc32", "deflate", "gzio", "infback", "inffast",
                                                               "inflate", "inftrees", "trees", "uncompr", "zutil")],
     ZLIB / "libminizip.a": [(ZLIB / "minizip/unzip.c", Z_FLAGS)],
+    ROOT / "src/vendor/nns_E/libnnsg3d.thumb.a": [(NNS_G3D / "src" / f"{s}.c", G3D_FLAGS) for s in G3D_SRC],
 }
 
 
 def write_ar(path, objects):
     out = bytearray(b"!<arch>\n")
+    longnames = bytearray()
+    offsets = {}
+    for o in objects:
+        if len(o.name) + 1 > 16:
+            offsets[o] = len(longnames)
+            longnames += (o.name + "/\n").encode()
+    if longnames:
+        out += f"{'//':<16}{0:<12}{0:<6}{0:<6}{'0':<8}{len(longnames):<10}`\n".encode()
+        out += longnames + (b"\n" if len(longnames) & 1 else b"")
     for o in objects:
         body = o.read_bytes()
-        name = o.name + "/"
-        assert len(name) <= 16, name
+        name = f"/{offsets[o]}" if o in offsets else o.name + "/"
         out += f"{name:<16}{0:<12}{0:<6}{0:<6}{'644':<8}{len(body):<10}`\n".encode()
         out += body + (b"\n" if len(body) & 1 else b"")
     path.write_bytes(bytes(out))
