@@ -87,12 +87,8 @@ NNSG3dFuncAnmMat NNS_G3dFuncAnmMatNsBmaDefault =
 //
 // Default handler of .nsbtp format (texture pattern animation)
 //
-NNSG3dFuncAnmMat NNS_G3dFuncAnmMatNsBtpDefault =
-#ifndef NNS_G3D_NSBTP_DISABLE
-    &NNSi_G3dAnmCalcNsBtp;
-#else
-    NULL;
-#endif
+/* TM: NULL-initialized in TrackMania DS (placed in DTCM .bss at 0x027e08d4) */
+NNSG3dFuncAnmMat NNS_G3dFuncAnmMatNsBtpDefault = NULL;
 
 
 //
@@ -120,12 +116,8 @@ NNSG3dFuncAnmJnt NNS_G3dFuncAnmJntNsBcaDefault =
 //
 // Default handler of .nsbva format (visibility animation)
 //
-NNSG3dFuncAnmVis NNS_G3dFuncAnmVisNsBvaDefault =
-#ifndef NNS_G3D_NSBVA_DISABLE
-    &NNSi_G3dAnmCalcNsBva;
-#else
-    NULL;
-#endif
+/* TM: NULL-initialized in TrackMania DS (placed in DTCM .bss at 0x027e08d0) */
+NNSG3dFuncAnmVis NNS_G3dFuncAnmVisNsBvaDefault = NULL;
 
 
 /*---------------------------------------------------------------------------*
@@ -134,6 +126,8 @@ NNSG3dFuncAnmVis NNS_G3dFuncAnmVisNsBvaDefault =
     Default material animation blend function
     Each animation will write data to pResult in order.
  *---------------------------------------------------------------------------*/
+/* TM: placed in ITCM (0x01ffe64c) */
+#include <nitro/itcm_begin.h>
 BOOL NNSi_G3dAnmBlendMat(NNSG3dMatAnmResult* pResult,
                          const NNSG3dAnmObj* pAnmObj,
                          u32 matID)
@@ -163,6 +157,7 @@ BOOL NNSi_G3dAnmBlendMat(NNSG3dMatAnmResult* pResult,
 
     return rval;
 }
+#include <nitro/itcm_end.h>
 
 #include <nitro/code32.h>
 static void

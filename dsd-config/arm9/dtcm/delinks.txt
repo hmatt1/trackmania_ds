@@ -1,2 +1,21 @@
     .data       start:0x027e0000 end:0x027e03e0 kind:data align:32
     .bss        start:0x027e03e0 end:0x027e0c20 kind:bss align:32
+
+dtcm/os_irqtable_dtcm.o:
+    .data       start:0x027e0000 end:0x027e0058
+
+dtcm/anm_dtcm.o:
+    .data       start:0x027e0310 end:0x027e037c
+    .bss        start:0x027e08d0 end:0x027e08d8
+
+dtcm/maya_dtcm.o:
+    .data       start:0x027e0394 end:0x027e03b4
+
+dtcm/nsbca_dtcm.o:
+    .data       start:0x027e03b4 end:0x027e03d8
+
+dtcm/os_irqhandler_dtcm.o:
+    .bss        start:0x027e03e0 end:0x027e03e8
+
+dtcm/glbstate_dtcm.o:
+    .bss        start:0x027e08d8 end:0x027e0b3c

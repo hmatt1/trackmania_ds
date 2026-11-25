@@ -26,9 +26,35 @@ SDK_STATIC_BSS_START            = ARM9_BSS_START                 # crt0 @ 0x0200
 SDK_STATIC_BSS_END              = ARM9_BSS_END                   # crt0 @ 0x02000bb0 reads 0x020ffde0
 __sinit__                       = ARM9_CTOR_START                # staticinitialize @ 0x0202c42c reads 0x020db5ec, the static constructor table
 
+# Internal NNS_G3dGlb field addresses referenced by delinked game code (glbstate.o only exports NNS_G3dGlb).
+data_027e08e0                   = NNS_G3dGlb + 0x8
+data_027e0924                   = NNS_G3dGlb + 0x4c
+data_027e0958                   = NNS_G3dGlb + 0x80
+data_027e0980                   = NNS_G3dGlb + 0xa8
+data_027e0994                   = NNS_G3dGlb + 0xbc
+data_027e09b8                   = NNS_G3dGlb + 0xe0
+data_027e09c4                   = NNS_G3dGlb + 0xec
+data_027e09d8                   = NNS_G3dGlb + 0x100
+data_027e0a08                   = NNS_G3dGlb + 0x130
+data_027e0a38                   = NNS_G3dGlb + 0x160
+data_027e0ad8                   = NNS_G3dGlb + 0x200
+
 # crt0's module parameters: Nintendo's script put crt0.o's .rodata right after its .text, in the static module's code
 # (0x02000ba0, before card_backup.o's .version string). dsd's script has no line for it, so it would not be linked.
 crt0.o(.rodata) after crt0.o(.text)
 # card_backup.o's version string, cardi_backup_assert (0x02000bc4, 0x16 bytes): Nintendo's script put every object's
 # .version there. dsd's script has no line for .version, so crt0's unit covers its bytes (to 0x02000bdc).
 card_backup.o(.version) after crt0.o(.rodata)
+
+# Multi-module ITCM / DTCM objects: dsd lcf emits (.text)/(.data)/(.bss) per module, while NitroSDK uses
+# .itcm / .dtcm / .dtcm.bss.
+replace os_irqhandler_itcm.o(.text) -> os_irqhandler.o(.itcm) in .itcm
+replace mi_dma_itcm.o(.text) -> mi_dma.o(.itcm) in .itcm
+replace os_irqtable_dtcm.o(.data) -> os_irqtable.o(.dtcm) in .dtcm
+replace os_irqhandler_dtcm.o(.bss) -> os_irqhandler.o(.dtcm.bss) in .dtcm
+replace anm_itcm.o(.text) -> anm.o(.itcm) in .itcm
+replace anm_dtcm.o(.data) -> anm.o(.data) in .dtcm
+replace anm_dtcm.o(.bss) -> anm.o(.bss) in .dtcm
+replace maya_dtcm.o(.data) -> maya.o(.data) in .dtcm
+replace nsbca_dtcm.o(.data) -> nsbca.o(.rodata) in .dtcm
+replace glbstate_dtcm.o(.bss) -> glbstate.o(.bss) in .dtcm

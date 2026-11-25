@@ -178,10 +178,15 @@ def main():
     rows = tomllib.loads(LINK.read_text(encoding="utf-8")).get("object", []) if LINK.exists() else []
     by_unit = {(r["module"], r["unit"]): r for r in rows}
     complete, missing, changed = set(), [], False
-    for module, (symbols, delinks) in module_files().items():
+    all_names = set()
+    mods = module_files()
+    for _, (sym_path, _) in mods.items():
+        if sym_path.exists():
+            all_names |= symbol_names(sym_path)
+    for module, (symbols, delinks) in mods.items():
         if not delinks.exists():
             continue
-        names = None
+        names = all_names
         for unit in complete_units(delinks):
             complete.add((module, unit))
             row = by_unit.get((module, unit))

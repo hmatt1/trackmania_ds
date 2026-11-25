@@ -1,3 +1,127 @@
+--- a/src/anm.c
++++ b/src/anm.c
+@@ -87,12 +87,8 @@
+ //
+ // Default handler of .nsbtp format (texture pattern animation)
+ //
+-NNSG3dFuncAnmMat NNS_G3dFuncAnmMatNsBtpDefault =
+-#ifndef NNS_G3D_NSBTP_DISABLE
+-    &NNSi_G3dAnmCalcNsBtp;
+-#else
+-    NULL;
+-#endif
++/* TM: NULL-initialized in TrackMania DS (placed in DTCM .bss at 0x027e08d4) */
++NNSG3dFuncAnmMat NNS_G3dFuncAnmMatNsBtpDefault = NULL;
+ 
+ 
+ //
+@@ -120,12 +116,8 @@
+ //
+ // Default handler of .nsbva format (visibility animation)
+ //
+-NNSG3dFuncAnmVis NNS_G3dFuncAnmVisNsBvaDefault =
+-#ifndef NNS_G3D_NSBVA_DISABLE
+-    &NNSi_G3dAnmCalcNsBva;
+-#else
+-    NULL;
+-#endif
++/* TM: NULL-initialized in TrackMania DS (placed in DTCM .bss at 0x027e08d0) */
++NNSG3dFuncAnmVis NNS_G3dFuncAnmVisNsBvaDefault = NULL;
+ 
+ 
+ /*---------------------------------------------------------------------------*
+@@ -134,6 +126,8 @@
+     Default material animation blend function
+     Each animation will write data to pResult in order.
+  *---------------------------------------------------------------------------*/
++/* TM: placed in ITCM (0x01ffe64c) */
++#include <nitro/itcm_begin.h>
+ BOOL NNSi_G3dAnmBlendMat(NNSG3dMatAnmResult* pResult,
+                          const NNSG3dAnmObj* pAnmObj,
+                          u32 matID)
+@@ -163,6 +157,7 @@
+ 
+     return rval;
+ }
++#include <nitro/itcm_end.h>
+ 
+ #include <nitro/code32.h>
+ static void
+--- a/src/cgtool/maya.c
++++ b/src/cgtool/maya.c
+@@ -299,22 +299,8 @@
+ }
+ 
+ 
+-//
+-// When Rotation and Scale are not applied to the texture matrix
+-//
+-static void
+-texmtxCalc_flagRS_(MtxFx44* m, const NNSG3dMatAnmResult* anm)
+-{
+-    m->_00 = FX32_ONE;
+-    m->_11 = FX32_ONE;
+-
+-    m->_01 = 0;
+-
+-    m->_30 = -(anm->transS * anm->origWidth) << 4;
+-    m->_31 =  (anm->transT * anm->origHeight) << 4;
+-
+-    m->_10 = 0;
+-}
++/* TM: texmtxCalc_flagRS_ lives in ITCM (0x01ffea34) */
++extern void texmtxCalc_flagRS_(MtxFx44* m, const NNSG3dMatAnmResult* anm);
+ 
+ 
+ //
+@@ -374,40 +360,13 @@
+ }
+ 
+ 
+-//
+-// When Translation and Rotation are not applied to the texture matrix
+-//
+-static void
+-texmtxCalc_flagTR_(MtxFx44* m, const NNSG3dMatAnmResult* anm)
+-{
+-    m->_00 = anm->scaleS;
+-    m->_11 = anm->scaleT;
+-
+-    m->_01 = 0;
+-
+-    m->_30 = 0;
+-    m->_31 = ((-2 * anm->scaleT + FX32_ONE * 2) * anm->origHeight << 3);
+-
+-    m->_10 = 0;
+-}
+-
+-
+-//
+-// When the texture matrix is unit matrix
+-//
+-static void
+-texmtxCalc_flagTRS_(MtxFx44* m, const NNSG3dMatAnmResult*)
+-{
+-    m->_00 = FX32_ONE;
+-    m->_01 = 0;
+-    m->_10 = 0;
+-    m->_11 = FX32_ONE;
+-    m->_30 = 0;
+-    m->_31 = 0;
+-}
+-
+-
+-static void
++/* TM: texmtxCalc_flagTR_ (0x01ffe9f0) and texmtxCalc_flagTRS_ (0x01ffe9cc) live in ITCM */
++extern void texmtxCalc_flagTR_(MtxFx44* m, const NNSG3dMatAnmResult* anm);
++extern void texmtxCalc_flagTRS_(MtxFx44* m, const NNSG3dMatAnmResult*);
++
++
++/* TM: non-static so delinked ITCM caller (0x01ffe8a4) can link against calcTexMtx_ in DTCM */
++void
+ (*calcTexMtx_[8])(MtxFx44*, const NNSG3dMatAnmResult*) =
+ {
+     &texmtxCalc_flag_,
 --- a/src/util.c
 +++ b/src/util.c
 @@ -832,6 +832,85 @@

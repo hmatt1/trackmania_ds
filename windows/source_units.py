@@ -70,6 +70,13 @@ LIBS = [
                   "res_struct_accessor", "res_struct_accessor_anm"]),
 ]
 OWNED = [lib["dir"] for lib in LIBS]
+# Multi-module units whose ITCM/DTCM sections are placed via lcf_symbols.txt: kept as-is by place_units().
+MULTI_MODULE = {
+    "lib/NitroSystem/libnnsg3d/anm.o",
+    "lib/NitroSystem/libnnsg3d/glbstate.o",
+    "lib/NitroSystem/libnnsg3d/maya.o",
+    "lib/NitroSystem/libnnsg3d/nsbca.o",
+}
 UNITS = [dict(module="main", unit=f"{lib['dir']}{m}.o", archive=lib["archive"], member=f"{m}.o", library=lib["library"])
          for lib in LIBS for m in lib["members"]]
 
@@ -248,8 +255,9 @@ def library_units(placer, known, delinks):
     names_at = {}
     for name, a in placer.syms.items():
         names_at.setdefault(a & ~1, set()).add(name)
-    # sections lcf_symbols.txt places ("card_backup.o(.version)"), and the ranges of the complete units
-    by_lcf = {sec for k, sec, _ in lcf_symbols.read(str(LCF_SYMBOLS)) if k == "after"}
+    # sections lcf_symbols.txt places ("card_backup.o(.version)", or replaced in .itcm/.dtcm), and the ranges of the complete units
+    by_lcf = {x[1] for x in lcf_symbols.read(str(LCF_SYMBOLS)) if x[0] == "after"} | \
+             {x[2] for x in lcf_symbols.read(str(LCF_SYMBOLS)) if x[0] == "replace"}
     complete = [(a, e) for b in delinks.partition("\n\n")[2].split("\n\n") if "\n    complete" in b
                 for _, a, e in unit_secs(b)]
     # The rows in link order (the order of the units' code in delinks.txt). A weak section belongs to the first
@@ -282,15 +290,15 @@ def library_units(placer, known, delinks):
             skipped.append(f"{r['unit']}: {r['member']} is not in {src}")
             continue
         base = os.path.basename(r["unit"])
-        other = sorted({s.name for s in o.sections[1:] if s.flags & elf.SHF_ALLOC and s.size
-                        and OTHER_SECTIONS.match(s.name) and f"{base}({s.name})" not in by_lcf})
-        if other:
-            skipped.append(f"{r['unit']}: has {', '.join(other)} (see OTHER_SECTIONS)")
-            continue
         at, theirs = placer.place(o, r["member"][:-2])
         taken = {sh for sh, a in at.items() if claimed.get(a, r["unit"]) != r["unit"]}
         if taken:
             at, theirs = placer.place(o, r["member"][:-2], drop=frozenset(taken))
+        other = sorted({o.sections[sh].name for sh in at
+                        if OTHER_SECTIONS.match(o.sections[sh].name) and f"{base}({o.sections[sh].name})" not in by_lcf})
+        if other:
+            skipped.append(f"{r['unit']}: has {', '.join(other)} (see OTHER_SECTIONS)")
+            continue
         claim(r["unit"], o, at)
         bad = placer.check(o, at) + placer.needs(o, at, theirs, known)
         ss, bad2 = placer.ranges(o, at) if at else ([], ["nothing of it is in the ROM"])
@@ -380,10 +388,12 @@ def place_units(raw, nl, units):
     order of .text; a unit with no .text right after the unit whose same section ends last before it."""
     head, sep, rest = raw.partition(nl + nl)
     blocks = [b.strip(nl) for b in rest.split(nl + nl) if b.strip()]
-    gone = [b.split(nl)[0][:-1] for b in blocks if b.split(nl)[0][:-1] not in units and b.startswith(tuple(OWNED))]
+    gone = [b.split(nl)[0][:-1] for b in blocks if b.split(nl)[0][:-1] not in units
+            and b.split(nl)[0][:-1] not in MULTI_MODULE and b.startswith(tuple(OWNED))]
     for g in gone:
         print(f"  {g}: removed, not an object of these libraries in the ROM")
-    blocks = [b for b in blocks if b.split(nl)[0][:-1] not in units and not b.startswith(tuple(OWNED))]
+    blocks = [b for b in blocks if b.split(nl)[0][:-1] not in units
+              and (b.split(nl)[0][:-1] in MULTI_MODULE or not b.startswith(tuple(OWNED)))]
 
     def secs(b):
         return [(m[1], int(m[2], 16), int(m[3], 16)) for m in re.finditer(r"(\S+)\s+start:0x([0-9a-fA-F]+) end:0x([0-9a-fA-F]+)", b)]

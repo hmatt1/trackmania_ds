@@ -87,10 +87,14 @@ lib/NitroSDK/libgx/gxasm.o:
     .text       start:0x02008b90 end:0x02008be0
 
 lib/NitroSDK/libos/os_irqhandler.o:
+    complete
     .text       start:0x02008be0 end:0x02008c54
 
 lib/NitroSDK/libos/os_irqtable.o:
+    complete
     .text       start:0x02008c54 end:0x02008d60
+    .data       start:0x020db768 end:0x020db778
+    .bss        start:0x020e552c end:0x020e558c
 
 lib/NitroSDK/libos/os_interrupt.o:
     complete
@@ -124,6 +128,7 @@ lib/NitroSDK/libos/os_mutex.o:
     .text       start:0x02009f74 end:0x0200a164
 
 lib/NitroSDK/libos/os_cache.o:
+    complete
     .text       start:0x0200a164 end:0x0200a228
 
 lib/NitroSDK/libos/os_init.o:
@@ -182,7 +187,9 @@ lib/NitroSDK/libos/os_system.o:
     .text       start:0x0200b25c end:0x0200b308
 
 lib/NitroSDK/libos/os_reset.o:
+    complete
     .text       start:0x0200b308 end:0x0200b390
+    .bss        start:0x020e5918 end:0x020e591c
 
 lib/NitroSDK/libos/os_ownerinfo.o:
     complete
@@ -202,10 +209,13 @@ lib/NitroSDK/libmi/mi_wram.o:
     .text       start:0x0200b510 end:0x0200b520
 
 lib/NitroSDK/libmi/mi_dma.o:
+    complete
     .text       start:0x0200b520 end:0x0200ba2c
 
 lib/NitroSDK/libmi/mi_dma_gxcommand.o:
+    complete
     .text       start:0x0200ba2c end:0x0200bd14
+    .bss        start:0x020e5934 end:0x020e5954
 
 lib/NitroSDK/libmi/mi_memory.o:
     complete
@@ -990,6 +1000,14 @@ lib/Lua/liblua/lmathlib.o:
     .data       start:0x020dce08 end:0x020dce30
     .bss        start:0x020f35c4 end:0x020f35cc
 
+lib/NitroSystem/libnnsg3d/anm.o:
+    complete
+    .text       start:0x020850e0 end:0x02085538
+
+lib/NitroSystem/libnnsg3d/glbstate.o:
+    complete
+    .text       start:0x02085538 end:0x0208580c
+
 lib/NitroSystem/libnnsg3d/kernel.o:
     complete
     .text       start:0x0208580c end:0x02085b4c
@@ -1001,6 +1019,14 @@ lib/NitroSystem/libnnsg3d/model.o:
 lib/NitroSystem/libnnsg3d/util.o:
     complete
     .text       start:0x02085c68 end:0x02086290
+
+lib/NitroSystem/libnnsg3d/maya.o:
+    complete
+    .text       start:0x02086290 end:0x02086844
+
+lib/NitroSystem/libnnsg3d/nsbca.o:
+    complete
+    .text       start:0x02086844 end:0x02087e10
 
 lib/NitroSystem/libnnsg3d/nsbma.o:
     complete

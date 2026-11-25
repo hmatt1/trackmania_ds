@@ -299,22 +299,8 @@ texmtxCalc_flagR_(MtxFx44* m, const NNSG3dMatAnmResult* anm)
 }
 
 
-//
-// When Rotation and Scale are not applied to the texture matrix
-//
-static void
-texmtxCalc_flagRS_(MtxFx44* m, const NNSG3dMatAnmResult* anm)
-{
-    m->_00 = FX32_ONE;
-    m->_11 = FX32_ONE;
-
-    m->_01 = 0;
-
-    m->_30 = -(anm->transS * anm->origWidth) << 4;
-    m->_31 =  (anm->transT * anm->origHeight) << 4;
-
-    m->_10 = 0;
-}
+/* TM: texmtxCalc_flagRS_ lives in ITCM (0x01ffea34) */
+extern void texmtxCalc_flagRS_(MtxFx44* m, const NNSG3dMatAnmResult* anm);
 
 
 //
@@ -374,40 +360,13 @@ texmtxCalc_flagTS_(MtxFx44* m, const NNSG3dMatAnmResult* anm)
 }
 
 
-//
-// When Translation and Rotation are not applied to the texture matrix
-//
-static void
-texmtxCalc_flagTR_(MtxFx44* m, const NNSG3dMatAnmResult* anm)
-{
-    m->_00 = anm->scaleS;
-    m->_11 = anm->scaleT;
-
-    m->_01 = 0;
-
-    m->_30 = 0;
-    m->_31 = ((-2 * anm->scaleT + FX32_ONE * 2) * anm->origHeight << 3);
-
-    m->_10 = 0;
-}
+/* TM: texmtxCalc_flagTR_ (0x01ffe9f0) and texmtxCalc_flagTRS_ (0x01ffe9cc) live in ITCM */
+extern void texmtxCalc_flagTR_(MtxFx44* m, const NNSG3dMatAnmResult* anm);
+extern void texmtxCalc_flagTRS_(MtxFx44* m, const NNSG3dMatAnmResult*);
 
 
-//
-// When the texture matrix is unit matrix
-//
-static void
-texmtxCalc_flagTRS_(MtxFx44* m, const NNSG3dMatAnmResult*)
-{
-    m->_00 = FX32_ONE;
-    m->_01 = 0;
-    m->_10 = 0;
-    m->_11 = FX32_ONE;
-    m->_30 = 0;
-    m->_31 = 0;
-}
-
-
-static void
+/* TM: non-static so delinked ITCM caller (0x01ffe8a4) can link against calcTexMtx_ in DTCM */
+void
 (*calcTexMtx_[8])(MtxFx44*, const NNSG3dMatAnmResult*) =
 {
     &texmtxCalc_flag_,
