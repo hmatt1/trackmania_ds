@@ -143,14 +143,20 @@ def same_bytes(archive, member):
     if o is None:
         return False
     placed = 0
-    for f in o.functions():
+    funcs = list(o.functions())
+    if not funcs:
+        funcs = [s for s in o.symbols if s.bind != 0 and s.type == 0 and s.size > 0
+                 and 0 < s.shndx < len(o.sections) and o.sections[s.shndx].name == ".text"]
+    for f in funcs:
         a = syms.get(f.name)
         if a is None:
             continue
-        code = bytearray(o.sections[f.shndx].data[f.value:f.value + f.size])
-        rom = image[a - 0x02000000:a - 0x02000000 + f.size]
+        sec = o.sections[f.shndx]
+        sz = min(f.size, len(sec.data) - f.value)
+        code = bytearray(sec.data[f.value:f.value + sz])
+        rom = image[a - 0x02000000:a - 0x02000000 + sz]
         for r in o.relocs.get(f.shndx, []):
-            if f.value <= r.offset < f.value + f.size:
+            if f.value <= r.offset < f.value + sz:
                 off = r.offset - f.value
                 code[off:off + 4] = rom[off:off + 4]
         if bytes(code) != rom:

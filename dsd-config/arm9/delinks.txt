@@ -317,6 +317,10 @@ lib/NitroSDK/libdgt/hmac.o:
     complete
     .text       start:0x0200fe8c end:0x02010044
 
+lib/NitroSDK/libdgt/sha1s-arm4cw.o:
+    complete
+    .text       start:0x02010044 end:0x020102d8
+
 lib/NitroSDK/libcp/cp_context.o:
     complete
     .text       start:0x020102d8 end:0x02010354
@@ -561,7 +565,7 @@ lib/MW/MSL_C_NITRO_Ai_LE/strtold.o:
 
 lib/MW/MSL_C_NITRO_Ai_LE/strtoul.o:
     complete
-    .text       start:0x02023584 end:0x02023f04
+    .text       start:0x02023570 end:0x02023f04
 
 lib/MW/MSL_C_NITRO_Ai_LE/wchar_io.o:
     complete
@@ -600,6 +604,10 @@ lib/MW/MSL_C_NITRO_Ai_LE/ansi_fp.o:
 lib/MW/MSL_C_NITRO_Ai_LE/pool_alloc-2.o:
     complete
     .text       start:0x02026cbc end:0x02026cec
+
+lib/MW/MSL_Extras_NITRO_Ai_LE/extras.o:
+    complete
+    .text       start:0x02026cec end:0x02026d74
 
 lib/MW/MSL_CPP_NITRO_Ai_LE/ios.o:
     complete
@@ -647,6 +655,14 @@ lib/MW/FP_fastI_v5t_LE/_d_sqrt.o:
     complete
     .text       start:0x020288c8 end:0x02028a54
 
+lib/MW/FP_fastI_v5t_LE/_d_sub.o:
+    complete
+    .text       start:0x02028a54 end:0x02028e20
+
+lib/MW/FP_fastI_v5t_LE/_f_add.o:
+    complete
+    .text       start:0x02028e20 end:0x02029044
+
 lib/MW/FP_fastI_v5t_LE/_f_cmp.o:
     complete
     .text       start:0x02029044 end:0x020299d8
@@ -667,6 +683,10 @@ lib/MW/FP_fastI_v5t_LE/_f_mul.o:
     complete
     .text       start:0x02029b20 end:0x02029d00
 
+lib/MW/FP_fastI_v5t_LE/_f_sub.o:
+    complete
+    .text       start:0x02029d00 end:0x02029f84
+
 lib/MW/FP_fastI_v5t_LE/_ll_div.o:
     complete
     .text       start:0x02029f84 end:0x0202a18c
@@ -682,6 +702,10 @@ lib/MW/FP_fastI_v5t_LE/_s32_div_f.o:
 lib/MW/FP_fastI_v5t_LE/_u32_div_f.o:
     complete
     .text       start:0x0202a3b8 end:0x0202a59c
+
+lib/MW/FP_fastI_v5t_LE/_d_div.o:
+    complete
+    .text       start:0x0202a59c end:0x0202aaf8
 
 lib/MW/FP_fastI_v5t_LE/ieee_status.o:
     complete
@@ -784,6 +808,16 @@ lib/NitroSystem/libnnsg2d/g2d_celltransfer.o:
     complete
     .text       start:0x0202dbd4 end:0x0202dc10
     .bss        start:0x020ef1d8 end:0x020ef1e4
+
+lib/NitroSystem/libnnsgfd/gfd_texvramman.o:
+    complete
+    .text       start:0x0202dc10 end:0x0202dc20
+    .data       start:0x020dc0d4 end:0x020dc0dc
+
+lib/NitroSystem/libnnsgfd/gfd_plttvramman.o:
+    complete
+    .text       start:0x0202dc20 end:0x0202dc30
+    .data       start:0x020dc0dc end:0x020dc0e4
 
 lib/NitroSystem/libnnsgfd/gfdi_linkedlistv.o:
     complete

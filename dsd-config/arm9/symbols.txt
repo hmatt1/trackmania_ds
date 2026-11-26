@@ -937,7 +937,7 @@ strlen kind:function(arm,size=0x1c) addr:0x02022110
 atof kind:function(arm,size=0x10) addr:0x0202212c
 strtod kind:function(arm,size=0xec) addr:0x0202213c
 __strtold kind:function(arm,size=0x1348) addr:0x02022228
-func_02023570 kind:function(arm,size=0x14) addr:0x02023570 // alternatives: atoi, atol, atoll
+atoi kind:function(arm,size=0x14) addr:0x02023570
 strtol kind:function(arm,size=0xc8) addr:0x02023584
 strtoul kind:function(arm,size=0x94) addr:0x0202364c
 __strtoull kind:function(arm,size=0x444) addr:0x020236e0
@@ -966,8 +966,8 @@ __must_round kind:function(arm,size=0x70) addr:0x02026bd0
 __count_trailing_zerol kind:function(arm,size=0x7c) addr:0x02026c40
 __sys_free kind:function(arm,size=0x18) addr:0x02026cbc
 __sys_alloc kind:function(arm,size=0x18) addr:0x02026cd4
-func_02026cec kind:function(arm,size=0xc) addr:0x02026cec
-func_02026cf8 kind:function(arm,size=0x7c) addr:0x02026cf8 // alternatives: stricmp
+strnicmp kind:function(arm,size=0xc) addr:0x02026cec
+stricmp kind:function(arm,size=0x7c) addr:0x02026cf8
 _ZNSt9exceptionD1Ev kind:function(arm,size=0x10) addr:0x02026d74
 _ZNKSt9exception4whatEv kind:function(arm,size=0xc) addr:0x02026d84
 _ZNSt9exceptionD0Ev kind:function(arm,size=0x40) addr:0x02026d90
@@ -1025,10 +1025,12 @@ _dflt kind:label(arm) addr:0x02028524
 _d_mul kind:function(arm,size=0x364) addr:0x02028564
 _dmul kind:label(arm) addr:0x02028564
 _dsqrt kind:function(arm,size=0x18c) addr:0x020288c8
-_dsub kind:function(arm,size=0x3b4) addr:0x02028a6c
+_drsb kind:function(arm,size=0x3cc) addr:0x02028a54
+_dsub kind:label(arm) addr:0x02028a6c
 __dsub_start kind:label(arm) addr:0x02028a7c
-_fadd kind:function(arm,size=0x21c) addr:0x02028e20
-func_0202903c kind:function(arm,size=0x8) addr:0x0202903c
+_f_add kind:function(arm,size=0x224) addr:0x02028e20
+_fadd kind:label(arm) addr:0x02028e20
+__fadd_start kind:label(arm) addr:0x02028e2c
 _f_cmp kind:function(arm,size=0x48) addr:0x02029044
 _f_cmpe kind:function(arm,size=0x40) addr:0x0202908c
 _f_fne kind:function(arm,size=0x3c) addr:0x020290cc
@@ -1084,7 +1086,9 @@ _f_itof kind:function(arm,size=0x48) addr:0x02029ad8
 _fflt kind:label(arm) addr:0x02029ad8
 _f_mul kind:function(arm,size=0x1e0) addr:0x02029b20
 _fmul kind:label(arm) addr:0x02029b20
-_fsub kind:function(arm,size=0x278) addr:0x02029d0c
+_frsb kind:function(arm,size=0x284) addr:0x02029d00
+_fsub kind:label(arm) addr:0x02029d0c
+__fsub_start kind:label(arm) addr:0x02029d18
 _ll_udiv kind:function(arm,size=0x58) addr:0x02029f84
 _ull_div kind:label(arm) addr:0x02029f84
 _ull_mod kind:label(arm) addr:0x02029f90
@@ -1095,7 +1099,8 @@ _ll_mul kind:label(arm) addr:0x0202a18c
 _s32_div_f kind:function(arm,size=0x20c) addr:0x0202a1ac
 _u32_div_f kind:function(arm,size=0x1e4) addr:0x0202a3b8
 _u32_div_not_0_f kind:label(arm) addr:0x0202a3c0
-_ddiv kind:function(arm,size=0x544) addr:0x0202a5b4
+_drdiv kind:function(arm,size=0x55c) addr:0x0202a59c
+_ddiv kind:label(arm) addr:0x0202a5b4
 _fp_init kind:function(arm,size=0x4) addr:0x0202aaf8
 __ieee_status kind:function(arm,size=0x8) addr:0x0202aafc
 __fp_status kind:function(arm,size=0x8) addr:0x0202ab04
@@ -1222,10 +1227,10 @@ NNS_G2dTickCellAnimation kind:function(arm,size=0x20) addr:0x0202db94
 NNS_G2dSetCellAnimationCurrentFrame kind:function(arm,size=0x20) addr:0x0202dbb4
 NNSi_G2dGetCellTransferState kind:function(arm,size=0x18) addr:0x0202dbd4
 NNS_G2dSetCellTransferStateRequested kind:function(arm,size=0x24) addr:0x0202dbec
-func_0202dc10 kind:function(arm,size=0x8) addr:0x0202dc10
-func_0202dc18 kind:function(arm,size=0x8) addr:0x0202dc18
-func_0202dc20 kind:function(arm,size=0x8) addr:0x0202dc20
-func_0202dc28 kind:function(arm,size=0x8) addr:0x0202dc28
+AllocTexVram_ kind:function(arm,size=0x8) addr:0x0202dc10 local
+FreeTexVram_ kind:function(arm,size=0x8) addr:0x0202dc18 local
+AllocPlttVram_ kind:function(arm,size=0x8) addr:0x0202dc20 local
+FreePlttVram_ kind:function(arm,size=0x8) addr:0x0202dc28 local
 NNSi_GfdInitLnkVramMan kind:function(arm,size=0xc) addr:0x0202dc30
 NNSi_GfdInitLnkVramBlockPool kind:function(arm,size=0x4c) addr:0x0202dc3c
 NNSi_GfdAddNewFreeBlock kind:function(arm,size=0x5c) addr:0x0202dc88
