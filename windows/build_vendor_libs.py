@@ -42,7 +42,7 @@ G3D_FLAGS = [f for f in BASE if f not in ("-inline", "noauto")] + [
 ] + MSL
 EXTRA = {
     "zutil.c": ["-Dmalloc=game_malloc", "-Dfree=game_free"],
-    "unzip.c": ["-DSDK_ARM9", "-DSDK_TS", "-DSDK_CW", "-DSDK_FINALROM", "-DUNZ_DTCM_EXTERN", "-i", str(SDK_INC)],
+    "unzip.c": ["-DSDK_ARM9", "-DSDK_TS", "-DSDK_CW", "-DSDK_FINALROM", "-i", str(SDK_INC)],
 }
 LUA_SRC = ["lapi", "lib/lauxlib", "lib/lbaselib", "lcode", "lib/ldblib", "ldebug", "ldo", "ldump", "lfunc", "lgc", "llex",
            "lib/lmathlib", "lmem", "lib/loadlib", "lobject", "lopcodes", "lparser", "lstate", "lstring", "lib/lstrlib",

@@ -70,3 +70,4 @@ replace glbstate_itcm.o(.text) -> glbstate.o(.itcm) in .itcm
 replace basic.o(.text) -> basic.o(.itcm) in .itcm
 replace maya_itcm.o(.text) -> maya.o(.itcm) in .itcm
 replace sbc_dtcm.o(.bss) -> sbc.o(.dtcm.bss) in .dtcm
+replace unzip_dtcm.o(.bss) -> unzip.o(.dtcm.bss) in .dtcm

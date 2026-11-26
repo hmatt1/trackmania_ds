@@ -74,6 +74,7 @@ OWNED = [lib["dir"] for lib in LIBS]
 MULTI_MODULE = {
     "lib/NitroSystem/libnnsg3d/anm.o",
     "lib/NitroSystem/libnnsg3d/basic.o",
+    "lib/NitroSystem/libnnsg3d/cgtool.o",
     "lib/NitroSystem/libnnsg3d/gecom.o",
     "lib/NitroSystem/libnnsg3d/glbstate.o",
     "lib/NitroSystem/libnnsg3d/maya.o",

@@ -39,6 +39,9 @@
  *---------------------------------------------------------------------------*/
 #include <nnsys/g3d/cgtool.h>
 
+/* TM: TrackMania DS disables Si3d in NNS_G3dGetJointScale/SendJointSRT_FuncArray */
+#define NNS_G3D_SI3D_DISABLE
+
 #include <nnsys/g3d/cgtool/basic.h>
 #include <nnsys/g3d/cgtool/maya.h>
 #include <nnsys/g3d/cgtool/si3d.h>

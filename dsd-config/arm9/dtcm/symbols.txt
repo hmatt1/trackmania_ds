@@ -36,8 +36,8 @@ NNS_G3dFuncBlendJntDefault kind:data(any) addr:0x027e0324
 NNS_G3dFuncBlendMatDefault kind:data(any) addr:0x027e0328
 NNS_G3dAnmObjInitFuncArray kind:data(any) addr:0x027e032c
 data_027e0330 kind:data(any) addr:0x027e0330
-data_027e037c kind:data(any) addr:0x027e037c
-data_027e0388 kind:data(any) addr:0x027e0388
+NNS_G3dGetJointScale_FuncArray kind:data(any) addr:0x027e037c
+NNS_G3dSendJointSRT_FuncArray kind:data(any) addr:0x027e0388
 calcTexMtx_ kind:data(any) addr:0x027e0394
 data_027e03b4 kind:data(any) addr:0x027e03b4
 data_027e03b5 kind:data(any) addr:0x027e03b5

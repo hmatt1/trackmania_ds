@@ -489,6 +489,10 @@ lib/MW/MSL_C_NITRO_Ai_LE/abort_exit_arm.o:
     .text       start:0x0201dab0 end:0x0201dc5c
     .bss        start:0x020eec74 end:0x020eed84
 
+lib/MW/MSL_C_NITRO_Ai_LE/critical_regions.o:
+    complete
+    .bss        start:0x020eed84 end:0x020eeea4
+
 lib/MW/MSL_C_NITRO_Ai_LE/math_arm.o:
     complete
     .text       start:0x0201dc5c end:0x0201dc74
@@ -502,6 +506,22 @@ lib/MW/MSL_C_NITRO_Ai_LE/ansi_files.o:
     .text       start:0x0201dcb8 end:0x0201dd24
     .data       start:0x020db8e0 end:0x020db9c4
     .bss        start:0x020eeea4 end:0x020ef1a4
+
+lib/MW/MSL_C_NITRO_Ai_LE/ctype.o:
+    complete
+    .rodata     start:0x020d90d8 end:0x020d92d8
+
+lib/MW/MSL_C_NITRO_Ai_LE/errno.o:
+    complete
+    .bss        start:0x020ef1a4 end:0x020ef1a8
+
+lib/MW/MSL_C_NITRO_Ai_LE/float.o:
+    complete
+    .data       start:0x020db9c4 end:0x020db9d4
+
+lib/MW/MSL_C_NITRO_Ai_LE/MSL_C_NITRO_Ai_LE-locale.o:
+    complete
+    .data       start:0x020db9d4 end:0x020dbba4
 
 lib/MW/MSL_C_NITRO_Ai_LE/arith.o:
     complete

@@ -138,9 +138,9 @@ typedef struct
 #include <nitro/dtcm_begin.h>
 #endif
 UNZ_DTCM char *unz_cache;       /* UNZ_CACHESIZE bytes of the zipfile */
+UNZ_DTCM int unz_cache_start;   /* position in the zipfile of the start of the cache */
 UNZ_DTCM int unz_pos;           /* position in the zipfile, set by unz_seek */
 UNZ_DTCM int unz_cache_end;     /* position in the zipfile of the end of the cache */
-UNZ_DTCM int unz_cache_start;   /* position in the zipfile of the start of the cache */
 UNZ_DTCM unz_s unz_last_opened; /* what unzOpen returned last */
 #ifndef UNZ_DTCM_EXTERN
 #include <nitro/dtcm_end.h>
