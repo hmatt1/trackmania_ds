@@ -1038,6 +1038,14 @@ lib/NitroSystem/libnnsg3d/anm.o:
     complete
     .text       start:0x020850e0 end:0x02085538
 
+lib/NitroSystem/libnnsg3d/gecom.o:
+    complete
+    .bss        start:0x020fcc60 end:0x020fcc64
+
+lib/NitroSystem/libnnsg3d/sbc.o:
+    complete
+    .bss        start:0x020fcc64 end:0x020ff964
+
 lib/NitroSystem/libnnsg3d/glbstate.o:
     complete
     .text       start:0x02085538 end:0x0208580c

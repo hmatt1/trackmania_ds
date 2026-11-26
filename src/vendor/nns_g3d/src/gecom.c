@@ -178,21 +178,28 @@ NNS_G3dGeReleaseBuffer(void)
 }
 
 
-NNS_G3D_INLINE void
+/* TM: TrackMania DS puts gecom functions in ITCM as ARM, uses fast DMA by default,
+ * omits NNS_G3dGeBuffer buffering, and uses an ITCM ARM sendNB_ loop. */
+#include <nitro/itcm_begin.h>
+#include <nitro/code32.h>
+
+static asm void
 sendNB(const void* src, void* dst, u32 szByte)
 {
-    MI_CpuSend32(src, dst, szByte);
+    add     ip, r0, r2
+@loop:
+    cmp     r0, ip
+    ldmltia r0!, {r2}
+    strlt   r2, [r1]
+    blt     @loop
+    bx      lr
 }
 
 
 /*---------------------------------------------------------------------------*
     NNS_G3dGeFlushBuffer
 
-    If the geometry engine is performing DMA transfer, this waits until the process finishes. If there is a geometry command buffer, write the buffer contents to the geometry engine.
-
-    
-    After this function ends, geometry commands can be sent directly to the geometry engine. (The G3_XXX functions in the SDK can be used safely.)
-
+    If the geometry engine is performing DMA transfer, this waits until the process finishes.
  *---------------------------------------------------------------------------*/
 void
 NNS_G3dGeFlushBuffer(void)
@@ -200,15 +207,6 @@ NNS_G3dGeFlushBuffer(void)
     if (NNS_G3dFlagGXDmaAsync)
     {
         NNS_G3dGeWaitSendDL();
-    }
-
-    if (NNS_G3dGeBuffer &&
-        NNS_G3dGeBuffer->idx > 0)
-    {
-        sendNB(&NNS_G3dGeBuffer->data[0],
-               (void*)&reg_G3X_GXFIFO,
-               NNS_G3dGeBuffer->idx << 2);
-        NNS_G3dGeBuffer->idx = 0;
     }
 }
 
@@ -265,11 +263,8 @@ simpleUnlock_(void* arg)
     *((volatile int*)arg) = 0;
 }
 
-#ifdef NNS_G3D_USE_FASTGXDMA
+/* TM: initialized to TRUE in ITCM (0x01ffe69c) */
 static BOOL NNS_G3dFlagUseFastDma = TRUE;
-#else
-static BOOL NNS_G3dFlagUseFastDma = FALSE;
-#endif
 
 
 /*---------------------------------------------------------------------------*
@@ -341,49 +336,13 @@ NNS_G3dGeSendDL(const void* src, u32 szByte)
 void
 NNS_G3dGeBufferOP_N(u32 op, const u32* args, u32 num)
 {
-    if (NNS_G3dGeBuffer)
+    if (NNS_G3dFlagGXDmaAsync)
     {
-        if (NNS_G3dFlagGXDmaAsync)
-        {
-            // Is there sufficient empty space in the buffer?
-            if (NNS_G3dGeBuffer->idx + 1 + num <= NNS_G3D_SIZE_COMBUFFER)
-            {
-                NNS_G3dGeBuffer->data[NNS_G3dGeBuffer->idx++] = op;
-                if (num > 0)
-                {
-                    MI_CpuCopyFast(args,
-                                   &NNS_G3dGeBuffer->data[NNS_G3dGeBuffer->idx],
-                                   num << 2);
-
-                    NNS_G3dGeBuffer->idx += num;
-                }
-                // Buffering complete
-                return;
-            }
-        }
-
-        // In the end, nothing has been added to the buffer
-        // Write immediately after emptying the buffer
-        if (NNS_G3dGeBuffer->idx != 0)
-        {
-            NNS_G3dGeFlushBuffer();
-        }
-        else
-        {
-            if (NNS_G3dFlagGXDmaAsync)
-            {
-                NNS_G3dGeWaitSendDL();
-            }
-        }
-    }
-    else
-    {
-        if (NNS_G3dFlagGXDmaAsync)
-        {
-            NNS_G3dGeWaitSendDL();
-        }
+        NNS_G3dGeWaitSendDL();
     }
 
     reg_G3X_GXFIFO = op;
     sendNB(args, (void*)&reg_G3X_GXFIFO, num << 2);
 }
+#include <nitro/codereset.h>
+#include <nitro/itcm_end.h>

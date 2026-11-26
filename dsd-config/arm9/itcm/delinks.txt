@@ -10,5 +10,15 @@ itcm/mi_dma_itcm.o:
 itcm/anm_itcm.o:
     .text       start:0x01ffe64c end:0x01ffe684
 
-lib/NitroSystem/libnnsg3d/gecom.o:
-    .text       start:0x01ffe6a0 end:0x01ffe8a4
+itcm/gecom_itcm.o:
+    .text       start:0x01ffe684 end:0x01ffe808
+
+itcm/glbstate_itcm.o:
+    .text       start:0x01ffe808 end:0x01ffe81c
+
+lib/NitroSystem/libnnsg3d/basic.o:
+    complete
+    .text       start:0x01ffe81c end:0x01ffe8a4
+
+itcm/maya_itcm.o:
+    .text       start:0x01ffe8a4 end:0x01ffea64

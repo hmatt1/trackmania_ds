@@ -73,9 +73,12 @@ OWNED = [lib["dir"] for lib in LIBS]
 # Multi-module units whose ITCM/DTCM sections are placed via lcf_symbols.txt: kept as-is by place_units().
 MULTI_MODULE = {
     "lib/NitroSystem/libnnsg3d/anm.o",
+    "lib/NitroSystem/libnnsg3d/basic.o",
+    "lib/NitroSystem/libnnsg3d/gecom.o",
     "lib/NitroSystem/libnnsg3d/glbstate.o",
     "lib/NitroSystem/libnnsg3d/maya.o",
     "lib/NitroSystem/libnnsg3d/nsbca.o",
+    "lib/NitroSystem/libnnsg3d/sbc.o",
 }
 UNITS = [dict(module="main", unit=f"{lib['dir']}{m}.o", archive=lib["archive"], member=f"{m}.o", library=lib["library"])
          for lib in LIBS for m in lib["members"]]

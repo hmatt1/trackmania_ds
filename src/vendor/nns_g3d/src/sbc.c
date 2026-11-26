@@ -2490,7 +2490,10 @@ NNSi_G3dFuncSbc_PRJMAP(NNSG3dRS* rs, u32 )
      Memory for the structure is allocated in the stack (DTCM) in NNS_G3dDraw.
      NNS_G3dRS is cleaned up with NULL when NNS_G3dDraw ends.
  *---------------------------------------------------------------------------*/
+/* TM: NNS_G3dRS lives in DTCM .bss (0x027e0b3c) while NNS_G3dRSOnGlb stays in main .bss (0x020fcc64) */
+#include <nitro/dtcm_begin.h>
 NNSG3dRS* NNS_G3dRS = NULL;
+#include <nitro/dtcm_end.h>
 
 
 /*---------------------------------------------------------------------------*

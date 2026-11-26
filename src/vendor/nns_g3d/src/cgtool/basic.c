@@ -41,6 +41,9 @@
 #include <nnsys/g3d/gecom.h>
 #include <nnsys/g3d/binres/res_struct.h>
 
+/* TM: placed in ITCM (0x01ffe81c-0x01ffe8a4) */
+#include <nitro/itcm_begin.h>
+
 
 /*---------------------------------------------------------------------------*
     NNSi_G3dSendJointSRTBasic
@@ -133,4 +136,5 @@ void NNSi_G3dGetJointScaleBasic(NNSG3dJntAnmResult* pResult,
     pResult->flag |= NNS_G3D_JNTANM_RESULTFLAG_SCALEEX0_ONE |
                      NNS_G3D_JNTANM_RESULTFLAG_SCALEEX1_ONE;
 }
+#include <nitro/itcm_end.h>
 

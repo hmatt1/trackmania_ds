@@ -299,8 +299,24 @@ texmtxCalc_flagR_(MtxFx44* m, const NNSG3dMatAnmResult* anm)
 }
 
 
-/* TM: texmtxCalc_flagRS_ lives in ITCM (0x01ffea34) */
-extern void texmtxCalc_flagRS_(MtxFx44* m, const NNSG3dMatAnmResult* anm);
+/* TM: texmtxCalc_flagRS_ lives in ITCM as Thumb (0x01ffea34) */
+#include <nitro/itcm_begin.h>
+#include <nitro/code16.h>
+static void
+texmtxCalc_flagRS_(MtxFx44* m, const NNSG3dMatAnmResult* anm)
+{
+    m->_00 = FX32_ONE;
+    m->_11 = FX32_ONE;
+
+    m->_01 = 0;
+
+    m->_30 = -(anm->transS * anm->origWidth) << 4;
+    m->_31 =  (anm->transT * anm->origHeight) << 4;
+
+    m->_10 = 0;
+}
+#include <nitro/code32.h>
+#include <nitro/itcm_end.h>
 
 
 //
@@ -360,13 +376,37 @@ texmtxCalc_flagTS_(MtxFx44* m, const NNSG3dMatAnmResult* anm)
 }
 
 
-/* TM: texmtxCalc_flagTR_ (0x01ffe9f0) and texmtxCalc_flagTRS_ (0x01ffe9cc) live in ITCM */
-extern void texmtxCalc_flagTR_(MtxFx44* m, const NNSG3dMatAnmResult* anm);
-extern void texmtxCalc_flagTRS_(MtxFx44* m, const NNSG3dMatAnmResult*);
+/* TM: texmtxCalc_flagTR_ (0x01ffe9f0) and texmtxCalc_flagTRS_ (0x01ffe9cc) live in ITCM as ARM */
+#include <nitro/itcm_begin.h>
+static void
+texmtxCalc_flagTR_(MtxFx44* m, const NNSG3dMatAnmResult* anm)
+{
+    m->_00 = anm->scaleS;
+    m->_11 = anm->scaleT;
+
+    m->_01 = 0;
+
+    m->_30 = 0;
+    m->_31 = ((-2 * anm->scaleT + FX32_ONE * 2) * anm->origHeight << 3);
+
+    m->_10 = 0;
+}
 
 
-/* TM: non-static so delinked ITCM caller (0x01ffe8a4) can link against calcTexMtx_ in DTCM */
-void
+static void
+texmtxCalc_flagTRS_(MtxFx44* m, const NNSG3dMatAnmResult*)
+{
+    m->_00 = FX32_ONE;
+    m->_01 = 0;
+    m->_10 = 0;
+    m->_11 = FX32_ONE;
+    m->_30 = 0;
+    m->_31 = 0;
+}
+#include <nitro/itcm_end.h>
+
+
+static void
 (*calcTexMtx_[8])(MtxFx44*, const NNSG3dMatAnmResult*) =
 {
     &texmtxCalc_flag_,
@@ -380,6 +420,38 @@ void
 };
 
 
+/* TM: magW/magH scaling helper in ITCM as ARM (0x01ffe928) */
+#include <nitro/itcm_begin.h>
+typedef struct
+{
+    u32     cmd;
+    u32     mode_tex;
+    MtxFx44 m;
+    u32     mode_pos_vec;
+}
+TexMtxData_;
+
+#pragma dont_inline on
+static void
+texmtxScale_(const NNSG3dMatAnmResult* anm, TexMtxData_* data)
+{
+    if (anm->magW != FX32_ONE)
+    {
+        data->m._00 = (fx32)((fx64)anm->magW * data->m._00 >> FX32_SHIFT);
+        data->m._01 = (fx32)((fx64)anm->magW * data->m._01 >> FX32_SHIFT);
+        data->m._30 = (fx32)((fx64)anm->magW * data->m._30 >> FX32_SHIFT);
+    }
+
+    if (anm->magH != FX32_ONE)
+    {
+        data->m._10 = (fx32)((fx64)anm->magH * data->m._10 >> FX32_SHIFT);
+        data->m._11 = (fx32)((fx64)anm->magH * data->m._11 >> FX32_SHIFT);
+        data->m._31 = (fx32)((fx64)anm->magH * data->m._31 >> FX32_SHIFT);
+    }
+}
+#pragma dont_inline reset
+
+#include <nitro/code16.h>
 /*---------------------------------------------------------------------------*
     NNSi_G3dSendTexSRTMaya
 
@@ -388,14 +460,7 @@ void
 void
 NNSi_G3dSendTexSRTMaya(const NNSG3dMatAnmResult* anm)
 {
-    struct
-    {
-        u32     cmd;
-        u32     mode_tex;
-        MtxFx44 m;
-        u32     mode_pos_vec;
-    }
-    data;
+    TexMtxData_ data;
 
     NNS_G3D_NULL_ASSERT(anm);
     NNS_G3D_ASSERT(anm->flag & (NNS_G3D_MATANM_RESULTFLAG_TEXMTX_SET |
@@ -425,21 +490,13 @@ NNSi_G3dSendTexSRTMaya(const NNSG3dMatAnmResult* anm)
                                NNS_G3D_MATANM_RESULTFLAG_TEXMTX_ROTZERO  |
                                NNS_G3D_MATANM_RESULTFLAG_TEXMTX_TRANSZERO)])(&data.m, anm);
 
-    if (anm->magW != FX32_ONE)
+    if (anm->magW != FX32_ONE || anm->magH != FX32_ONE)
     {
-        data.m._00 = (fx32)((fx64)anm->magW * data.m._00 >> FX32_SHIFT);
-        data.m._01 = (fx32)((fx64)anm->magW * data.m._01 >> FX32_SHIFT);
-        data.m._30 = (fx32)((fx64)anm->magW * data.m._30 >> FX32_SHIFT);
-    }
-
-    if (anm->magH != FX32_ONE)
-    {
-        data.m._10 = (fx32)((fx64)anm->magH * data.m._10 >> FX32_SHIFT);
-        data.m._11 = (fx32)((fx64)anm->magH * data.m._11 >> FX32_SHIFT);
-        data.m._31 = (fx32)((fx64)anm->magH * data.m._31 >> FX32_SHIFT);
+        texmtxScale_(anm, &data);
     }
 
     NNS_G3dGeBufferData_N((u32*)&data.cmd, sizeof(data) / 4);
 }
 #include <nitro/codereset.h>
+#include <nitro/itcm_end.h>
 

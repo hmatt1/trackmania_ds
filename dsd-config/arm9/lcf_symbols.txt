@@ -39,6 +39,13 @@ data_027e0a08                   = NNS_G3dGlb + 0x130
 data_027e0a38                   = NNS_G3dGlb + 0x160
 data_027e0ad8                   = NNS_G3dGlb + 0x200
 
+# Internal NNS_G3dRSOnGlb field addresses referenced by delinked game code (sbc.o only exports NNS_G3dRSOnGlb).
+data_020fda70                   = NNS_G3dRSOnGlb + 0xe0c
+data_020fda74                   = NNS_G3dRSOnGlb + 0xe10
+data_020fda78                   = NNS_G3dRSOnGlb + 0xe14
+data_020fe064                   = NNS_G3dRSOnGlb + 0x1400
+data_020fe0a4                   = NNS_G3dRSOnGlb + 0x1440
+
 # crt0's module parameters: Nintendo's script put crt0.o's .rodata right after its .text, in the static module's code
 # (0x02000ba0, before card_backup.o's .version string). dsd's script has no line for it, so it would not be linked.
 crt0.o(.rodata) after crt0.o(.text)
@@ -58,3 +65,8 @@ replace anm_dtcm.o(.bss) -> anm.o(.bss) in .dtcm
 replace maya_dtcm.o(.data) -> maya.o(.data) in .dtcm
 replace nsbca_dtcm.o(.data) -> nsbca.o(.rodata) in .dtcm
 replace glbstate_dtcm.o(.bss) -> glbstate.o(.bss) in .dtcm
+replace gecom_itcm.o(.text) -> gecom.o(.itcm) in .itcm
+replace glbstate_itcm.o(.text) -> glbstate.o(.itcm) in .itcm
+replace basic.o(.text) -> basic.o(.itcm) in .itcm
+replace maya_itcm.o(.text) -> maya.o(.itcm) in .itcm
+replace sbc_dtcm.o(.bss) -> sbc.o(.dtcm.bss) in .dtcm

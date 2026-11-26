@@ -19,3 +19,6 @@ dtcm/os_irqhandler_dtcm.o:
 
 dtcm/glbstate_dtcm.o:
     .bss        start:0x027e08d8 end:0x027e0b3c
+
+dtcm/sbc_dtcm.o:
+    .bss        start:0x027e0b3c end:0x027e0b40

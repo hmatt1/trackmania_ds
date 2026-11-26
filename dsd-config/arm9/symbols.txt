@@ -7961,7 +7961,7 @@ data_020fc430 kind:bss addr:0x020fc430
 data_020fc43c kind:bss addr:0x020fc43c
 data_020fc460 kind:bss addr:0x020fc460
 data_020fc860 kind:bss addr:0x020fc860
-data_020fcc60 kind:bss addr:0x020fcc60
+NNS_G3dFlagGXDmaAsync kind:bss addr:0x020fcc60
 NNS_G3dRSOnGlb kind:bss addr:0x020fcc64
 data_020fda70 kind:bss addr:0x020fda70
 data_020fda74 kind:bss addr:0x020fda74

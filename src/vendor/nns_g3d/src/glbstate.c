@@ -231,6 +231,15 @@ NNS_G3dGlbFlushP(void)
     //
 }
 
+/* TM: fast flush in ITCM (0x01ffe808) that skips updating NNS_G3dGlb.flag */
+#include <nitro/itcm_begin.h>
+void
+NNS_G3dGlbFlushP_TM(void)
+{
+    NNS_G3dGeBufferData_N((u32*)&NNS_G3dGlb.cmd0, 124);
+}
+#include <nitro/itcm_end.h>
+
 
 /*---------------------------------------------------------------------------*
     NNS_G3dGlbFlushVP

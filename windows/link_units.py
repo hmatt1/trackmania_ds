@@ -85,6 +85,9 @@ def find_object(unit):
         for u in source_units.UNITS:
             if u["unit"] == unit:
                 return u["archive"], u["member"]
+        for lib in source_units.LIBS:
+            if unit in source_units.MULTI_MODULE and unit.startswith(lib["dir"]):
+                return lib["archive"], os.path.basename(unit)
     except ImportError:
         pass
     parts = unit.split("/")

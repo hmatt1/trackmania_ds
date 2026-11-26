@@ -235,3 +235,181 @@
  
      // The point on the NEAR plane is (x, y, -FX32_ONE, FX32_ONE)
      // The point on the FAR plane is (x, y,  FX32_ONE, FX32_ONE)
+diff --git src/cgtool/basic.c src/cgtool/basic.c
+index ddf4599..520d52e 100644
+--- src/cgtool/basic.c
++++ src/cgtool/basic.c
+@@ -41,6 +41,9 @@
+ #include <nnsys/g3d/gecom.h>
+ #include <nnsys/g3d/binres/res_struct.h>
+ 
++/* TM: placed in ITCM (0x01ffe81c-0x01ffe8a4) */
++#include <nitro/itcm_begin.h>
++
+ 
+ /*---------------------------------------------------------------------------*
+     NNSi_G3dSendJointSRTBasic
+@@ -133,4 +136,5 @@ void NNSi_G3dGetJointScaleBasic(NNSG3dJntAnmResult* pResult,
+     pResult->flag |= NNS_G3D_JNTANM_RESULTFLAG_SCALEEX0_ONE |
+                      NNS_G3D_JNTANM_RESULTFLAG_SCALEEX1_ONE;
+ }
++#include <nitro/itcm_end.h>
+ 
+diff --git src/gecom.c src/gecom.c
+index 6d66230..62b07f0 100644
+--- src/gecom.c
++++ src/gecom.c
+@@ -178,21 +178,28 @@ NNS_G3dGeReleaseBuffer(void)
+ }
+ 
+ 
+-NNS_G3D_INLINE void
++/* TM: TrackMania DS puts gecom functions in ITCM as ARM, uses fast DMA by default,
++ * omits NNS_G3dGeBuffer buffering, and uses an ITCM ARM sendNB_ loop. */
++#include <nitro/itcm_begin.h>
++#include <nitro/code32.h>
++
++static asm void
+ sendNB(const void* src, void* dst, u32 szByte)
+ {
+-    MI_CpuSend32(src, dst, szByte);
++    add     ip, r0, r2
++@loop:
++    cmp     r0, ip
++    ldmltia r0!, {r2}
++    strlt   r2, [r1]
++    blt     @loop
++    bx      lr
+ }
+ 
+ 
+ /*---------------------------------------------------------------------------*
+     NNS_G3dGeFlushBuffer
+ 
+-    If the geometry engine is performing DMA transfer, this waits until the process finishes. If there is a geometry command buffer, write the buffer contents to the geometry engine.
+-
+-    
+-    After this function ends, geometry commands can be sent directly to the geometry engine. (The G3_XXX functions in the SDK can be used safely.)
+-
++    If the geometry engine is performing DMA transfer, this waits until the process finishes.
+  *---------------------------------------------------------------------------*/
+ void
+ NNS_G3dGeFlushBuffer(void)
+@@ -201,15 +208,6 @@ NNS_G3dGeFlushBuffer(void)
+     {
+         NNS_G3dGeWaitSendDL();
+     }
+-
+-    if (NNS_G3dGeBuffer &&
+-        NNS_G3dGeBuffer->idx > 0)
+-    {
+-        sendNB(&NNS_G3dGeBuffer->data[0],
+-               (void*)&reg_G3X_GXFIFO,
+-               NNS_G3dGeBuffer->idx << 2);
+-        NNS_G3dGeBuffer->idx = 0;
+-    }
+ }
+ 
+ 
+@@ -265,11 +263,8 @@ simpleUnlock_(void* arg)
+     *((volatile int*)arg) = 0;
+ }
+ 
+-#ifdef NNS_G3D_USE_FASTGXDMA
++/* TM: initialized to TRUE in ITCM (0x01ffe69c) */
+ static BOOL NNS_G3dFlagUseFastDma = TRUE;
+-#else
+-static BOOL NNS_G3dFlagUseFastDma = FALSE;
+-#endif
+ 
+ 
+ /*---------------------------------------------------------------------------*
+@@ -341,49 +336,13 @@ NNS_G3dGeSendDL(const void* src, u32 szByte)
+ void
+ NNS_G3dGeBufferOP_N(u32 op, const u32* args, u32 num)
+ {
+-    if (NNS_G3dGeBuffer)
+-    {
+-        if (NNS_G3dFlagGXDmaAsync)
+-        {
+-            // Is there sufficient empty space in the buffer?
+-            if (NNS_G3dGeBuffer->idx + 1 + num <= NNS_G3D_SIZE_COMBUFFER)
+-            {
+-                NNS_G3dGeBuffer->data[NNS_G3dGeBuffer->idx++] = op;
+-                if (num > 0)
+-                {
+-                    MI_CpuCopyFast(args,
+-                                   &NNS_G3dGeBuffer->data[NNS_G3dGeBuffer->idx],
+-                                   num << 2);
+-
+-                    NNS_G3dGeBuffer->idx += num;
+-                }
+-                // Buffering complete
+-                return;
+-            }
+-        }
+-
+-        // In the end, nothing has been added to the buffer
+-        // Write immediately after emptying the buffer
+-        if (NNS_G3dGeBuffer->idx != 0)
+-        {
+-            NNS_G3dGeFlushBuffer();
+-        }
+-        else
+-        {
+-            if (NNS_G3dFlagGXDmaAsync)
+-            {
+-                NNS_G3dGeWaitSendDL();
+-            }
+-        }
+-    }
+-    else
++    if (NNS_G3dFlagGXDmaAsync)
+     {
+-        if (NNS_G3dFlagGXDmaAsync)
+-        {
+-            NNS_G3dGeWaitSendDL();
+-        }
++        NNS_G3dGeWaitSendDL();
+     }
+ 
+     reg_G3X_GXFIFO = op;
+     sendNB(args, (void*)&reg_G3X_GXFIFO, num << 2);
+ }
++#include <nitro/codereset.h>
++#include <nitro/itcm_end.h>
+diff --git src/glbstate.c src/glbstate.c
+index 75ac9b9..e05da22 100644
+--- src/glbstate.c
++++ src/glbstate.c
+@@ -231,6 +231,15 @@ NNS_G3dGlbFlushP(void)
+     //
+ }
+ 
++/* TM: fast flush in ITCM (0x01ffe808) that skips updating NNS_G3dGlb.flag */
++#include <nitro/itcm_begin.h>
++void
++NNS_G3dGlbFlushP_TM(void)
++{
++    NNS_G3dGeBufferData_N((u32*)&NNS_G3dGlb.cmd0, 124);
++}
++#include <nitro/itcm_end.h>
++
+ 
+ /*---------------------------------------------------------------------------*
+     NNS_G3dGlbFlushVP
+diff --git src/sbc.c src/sbc.c
+index 345ad45..f041e33 100644
+--- src/sbc.c
++++ src/sbc.c
+@@ -2490,7 +2490,10 @@ NNSi_G3dFuncSbc_PRJMAP(NNSG3dRS* rs, u32 )
+      Memory for the structure is allocated in the stack (DTCM) in NNS_G3dDraw.
+      NNS_G3dRS is cleaned up with NULL when NNS_G3dDraw ends.
+  *---------------------------------------------------------------------------*/
++/* TM: NNS_G3dRS lives in DTCM .bss (0x027e0b3c) while NNS_G3dRSOnGlb stays in main .bss (0x020fcc64) */
++#include <nitro/dtcm_begin.h>
+ NNSG3dRS* NNS_G3dRS = NULL;
++#include <nitro/dtcm_end.h>
+ 
+ 
+ /*---------------------------------------------------------------------------*
