@@ -10,10 +10,10 @@ old project `C:\Users\Matt\Projects\trackmania-nds\trackmania-decomp` was brough
 | NitroSDK | 4.1.30003, Nintendo's build. `src/vendor/NitroSDK/lib` is a copy of the recreated set `NitroSDK_41_recreated\NitroSDK_4_1_30003` (not Nintendo's files) |
 | SDK headers | `src/vendor/NitroSDK/include` is a copy of the recreated 4.1.30003 headers (`NitroSDK_41_recreated\NitroSDK_4_1_30003\include`, with `specfiles`). `src/vendor/NitroSDK/HEADERS_PROVENANCE.tsv` says per file whether it is proven, taken from the change log or a guess |
 | CodeWarrior libraries | DS 1.2 SP3 (`src/vendor/mw_D`) |
-| NitroSystem | 2007-03-14a for fnd, g2d, gfd, snd; 2005-09-01 for g3d (`src/vendor/nns_E`) |
+| NitroSystem | 2007-03-14a for fnd, g2d, gfd, snd (`src/vendor/nns_E`); 2007-03-14a `g3d` rebuilt from source (`src/vendor/nns_g3d`, built into `src/vendor/nns_E/libnnsg3d.thumb.a` by `windows/build_vendor_libs.py`; `TM_CHANGES.diff` lists the game's changes, each marked `TM`). Built with `mwccarm` 1.2 SP3 `-O4,p -thumb -inline on,auto -DSDK_CODE_ARM`, matching all 68 `g3d` functions in the ROM byte-for-byte |
 | Lua | `src/vendor/lua` (`liblua.a`; `TM_CHANGES.diff` lists the game's changes, each marked `TM`). All of Lua in the ROM, code and data, is built from this source and linked from `liblua.a`, so `ninja check` tests every byte of it (`windows/source_units.py` writes the units). `lua_Number` is an `int` holding fx32. The game's changes: a fixed-point math library (`lmathlib.c`; `math.pi` is 3.0); its own number conversion (`src/tm_number.c`, names ours); `print` writes nothing; no `loadfile`, `dofile`, `require`, `luaL_loadfile` or `lua_dofile`; no parser or lexer (`luaY_parser`, in `ldo.c`, raises "parser not loaded"; `luaX_init` does nothing; `lparser.c` is left out); `luaD_throw` does not call `exit`; `hashnum` hashes a number key as a `float`. Findings: `docs/2026-11-22_lua_game_changes.md` |
 | zlib 1.2.2, minizip | `src/vendor/zlib` (`libz.a`, `libminizip.a`; `minizip/unzip.c` is the game's changed version). The game inflates only: the ROM has `adler32`, `inffast`, `inflate`, `inftrees`, `zutil` and `unzip`, all linked from their archives, so `ninja check` tests every byte of them (`windows/source_units.py`). Notes: `docs/2026-11-23_zlib.md` |
-| Compiler profile | `mwccarm` 1.2 SP3 (`manifest.toml`). It gives the ROM's bytes for all 350 Lua, zlib and `unzip.c` functions the game holds (`python windows/compiler_test.py`; 1.2 SP4 differs in 3 functions, every other build in about 290). Those are Thumb code built with `-thumb`; the flags of the game's own code are not checked yet |
+| Compiler profile | `mwccarm` 1.2 SP3 (`manifest.toml`). It gives the ROM's bytes for all 350 Lua, zlib and `unzip.c` functions (`python windows/compiler_test.py`; 1.2 SP4 differs in 3 functions, every other build in about 290) and all 68 `libnnsg3d` functions (`-O4,p -thumb -inline on,auto -DSDK_CODE_ARM`). The flags of the game's own code are not verified yet |
 
 `tools` and `manifest` are copies of `..\nds_bootstrapper`'s, taken on 2026-11-20 at its commit `4324fda`
 (they were links before). Left out of the copy: Ghidra (650 MB) and every compiler build but the one this
@@ -112,7 +112,7 @@ python -m dswb.vtables --dsd dsd-config --extract extract --sessions $env:WB_STO
 **Rarely**
 
 ```
-python windows/build_vendor_libs.py --check   rebuild liblua.a, libz.a, libminizip.a and compare with those in place
+python windows/build_vendor_libs.py --check   rebuild liblua.a, libz.a, libminizip.a, libnnsg3d.thumb.a and compare with those in place
 python windows/build_vendor_libs.py           write them
 python windows/compiler_test.py               which compiler build gives the ROM's bytes (about 5 minutes)
 ```
@@ -226,27 +226,30 @@ More: the fork's `tools/workbench/README.md` (every option), and
 ## State
 
 - **The ROM rebuilds byte for byte:** `ninja`, then `ninja check` prints `build/trackmania_ds.nds: OK`.
-- `dsd-config/`: from `dsd init`, with the auto matcher's result applied (`apply_matches.py --write --partial`):
-  1,732 names from the matcher, 29 second names, names given by hand (see "Names" below), and 227 library objects as
-  units in `delinks.txt`. 7,393 functions: main 5,740, ITCM 85,
-  overlay 2 742, overlay 3 826.
-- `build/automatcher_log.toml`: 1,679 functions named: NitroSDK 794, NitroSystem 313, Lua 321,
-  CodeWarrior 222, zlib and minizip 29. 71 data symbols. 24 addresses have suggestions and no sure answer.
-- **214 of the 227 placed library objects are linked from their archives** (`complete` in
-  `dsd-config/arm9/delinks.txt`), with their data, strings and static functions. 88 come from
-  `apply_matches.py` (or are Lua and zlib); `windows/source_units.py` works out 125 and checks each
-  against the ROM; `crt0` is marked by hand (its `.rodata` lies in the static module's code, so `source_units.py`
-  refuses it; `ninja check` checks its bytes). That is 221 KB of the main module's 866 KB of code
-  (25.5%; 26.5% is library code the matcher placed), and 24% of its `.rodata`, 13% of `.data`, 52% of `.bss`. The rest of the ROM is copied from the
-  original: the game's own code, ITCM, DTCM and both overlays.
-- **The 13 placed objects not linked yet**, by what `source_units.py` reports:
-  - code in ITCM or data in DTCM (6: `mi_dma`, `mi_dma_gxcommand`, `os_cache`, `os_irqhandler`,
-    `os_irqtable`, `os_reset`), which belong to another dsd module;
-  - functions not in the library's order (4: `gx_vramcnt`, `g2d_nan_load`, `glbstate`, `kernel`): another build of
-    the object, or a wrong placement;
-  - code or data left delinked refers to an address inside the object that the object does not name (3; references
-    from units linked from their archives do not count): an unnamed variable in `gxstate` (from `gx_vramcnt`),
-    static functions in `nsbma`, `nsbta`.
+- `dsd-config/`: 7,393 functions across main (5,740), ITCM (85), overlay 2 (742) and overlay 3 (826); **1,825 named
+  (24.7%)** (main 1,791, ITCM 12, overlay 2 8, overlay 3 14), and **231 library objects** as units in
+  `dsd-config/arm9/delinks.txt`.
+- **All 231 of 231 placed library objects are linked from their archives** (`complete` in
+  `dsd-config/arm9/delinks.txt`; 0 skipped by `windows/source_units.py`), with their data, strings, static
+  functions, and ITCM/DTCM sections. That covers **1,750 / 7,393 functions (23.7%)** and **234.3 KB of the main
+  module's 845.9 KB of `.text` (27.7%)**, plus **23.9%** of `.rodata`, **13.2%** of `.data`, and **52.5%** of `.bss`.
+  The rest of the ROM is copied from the original: the game's own code, remaining ITCM/DTCM, and both overlays.
+- **Multi-module ITCM / DTCM linking** (added 2026-11-25): the 7 objects whose sections span `ARM9` and
+  `ITCM`/`DTCM` — NitroSDK's `os_irqhandler.o`, `os_irqtable.o`, `mi_dma.o` and `libnnsg3d`'s `anm.o`, `glbstate.o`,
+  `maya.o`, `nsbca.o` — carve out their ITCM/DTCM ranges as placeholder delink units in
+  `dsd-config/arm9/{itcm,dtcm}/delinks.txt`. `tools/bootstrap/lcf_symbols.py` rewrites those placeholder lines in
+  `build/arm9.lcf` via `replace` rules in `dsd-config/arm9/lcf_symbols.txt` (to `.itcm`, `.dtcm`, `.dtcm.bss`,
+  `.rodata`, `.data`, `.bss`), drops the placeholder `.o` paths from `build/objects.txt`, and exposes `NNS_G3dGlb +
+  offset` aliases for internal fields referenced by delinked game code. Three more NitroSDK objects
+  (`mi_dma_gxcommand.o`, `os_cache.o`, `os_reset.o`) had only dead-stripped `.itcm` sections and link directly in
+  `ARM9`.
+- **NitroSystem `g3d` rebuilt from source** (2026-11-24/25): `src/vendor/nns_g3d` holds NitroSystem 2007-03-14a's
+  `g3d` source with the game's changes (`TM_CHANGES.diff`: `NNS_G3dScrPosToWorldLine` in `util.c` computes `InvVP`
+  directly using a local `mtx_inverse44_` instead of calling `NNS_G3dGlbGetInvVP`; `anm.c` sets
+  `NNS_G3dFuncAnmMatNsBtpDefault`/`NNS_G3dFuncAnmVisNsBvaDefault` to `NULL` and places `NNSi_G3dAnmBlendMat` in ITCM;
+  `maya.c` exports `calcTexMtx_` and leaves `texmtxCalc_flag{RS,TR,TRS}_` in ITCM). Built into
+  `src/vendor/nns_E/libnnsg3d.thumb.a` by `python windows/build_vendor_libs.py` with `mwccarm` 1.2 SP3
+  `-O4,p -thumb -inline on,auto -DSDK_CODE_ARM`, matching all 68 `g3d` functions in the ROM byte-for-byte.
 - **C++ objects share copies** (linked 2026-11-24: `ios`, `locale`, `msl_thread`, `cxxabi_rtti`, `exceptionhandler`,
   `exceptionhandler-2`, `staticinitialize`). A template, inline function, vtable or typeinfo is in every object
   that uses it (CodeWarrior binds it 13, "multidef" in the linker's map), and the linker keeps the first copy in
@@ -361,7 +364,7 @@ Commit `92fa0f9` alone gets two things wrong for this game:
 
 ## Next
 
-**1. Decide the 24 open addresses** (yours to do; it is a full-screen tool):
+**1. Decide the remaining 14 open matcher addresses** (full-screen tool):
 
 ```
 python tools/bootstrap/interactive_matcher.py          # full-screen (needs `pip install textual`, installed here)
@@ -373,31 +376,26 @@ running it again continues where you stopped.
 
 **2. Apply the picks** with the sequence under "Matching" in "Commands". `apply_matches.py` reads
 `build/interactive_matcher.toml` by itself: a pick names its address, and an object that gets its first sure
-placement gets a unit. A unit already in `delinks.txt` is not changed by `apply_matches.py`. `source_units.py`
-looks at it again, so it can link the object from its archive once a pick names what was missing. Checked
-without picks; with picks it has not been run yet.
+placement gets a unit. A unit already in `delinks.txt` is not changed by `apply_matches.py`.
 
 **3. Before decompiling game code:**
 
 - **objdiff is not set up** (`configure.py` reports `objdiff` and `objdiff_cli` as not found). It is what
   compares a compiled function with the ROM's.
-- **The flags of the game's own code are not known.** The compiler build is (1.2 SP3); whether a file is ARM
-  or Thumb, C or C++, is not. The `cflags` in `manifest.toml` are the old project's, and no game file has
-  been compiled with them. One clue: the game's copy of `std::__vector_common<true>::throw_length_error()`
-  (`0x02006d48`) is Thumb and built without exceptions (MSL's `__msl_error` prints and aborts), so at least that
-  file is C++ with `-thumb` and exceptions off. Compiled from MSL's source (`__vector_common<b>::throw_length_error`
-  with `_MSL_ERROR` as a print and `abort`) by 1.2 SP3 with `-thumb -Cpp_exceptions off`, it gives the ROM's bytes,
-  with or without `-O4,p`, `-gccext,on`, `-str pool`; with `-str noreuse` (in `manifest.toml`'s `cflags`) it does
-  not: two loads change order.
+- **The flags of the game's own code are not verified yet.** The compiler build is confirmed (1.2 SP3), and we now
+  have two strong clues:
+  - `libnnsg3d` (rebuilt by the developers from NitroSystem 2007-03-14a) matches all 68 functions with
+    `-O4,p -thumb -inline on,auto -DSDK_CODE_ARM`;
+  - the game's copy of `std::__vector_common<true>::throw_length_error()` (`0x02006d48`) is Thumb and built without
+    exceptions (`-thumb -Cpp_exceptions off`, with `-str pool` and *without* `-str noreuse`, which is still in
+    `manifest.toml`'s `cflags` and changes load order).
 - A first place to start: the 57 game functions at `0x020052c8` to `0x02006dfc`, which lie among the
   libraries (`docs/2026-11-12_findings_old_project.md`).
 
 **Open, not blocking:**
 
-- 13 placed library objects are not linked from their archives yet; "State" lists why. (`os_mutex.o`, which
-  needs `OSi_ThreadInfo`, a name given by hand in `symbols.txt`, is linked now.)
-- NitroSystem g3d: 26 of 149 functions matched, from the 2005-09-01 release while the other NitroSystem
-  libraries are 2007-03-14a. Possibly the wrong version.
+- `gecom.o` in ITCM (`0x01ffe6a0`, non-complete) and a few `maya.o` ITCM helpers (`0x01ffe8a4`–`0x01ffea64`) are
+  still delinked in ITCM.
 - dsd cuts Lua's `luaV_execute` into four functions. It is one function from `0x0203b7d8` to `0x0203c3e0`
   (size `0xc08`): `func_0203bc58`, `func_0203bfaa` and `func_0203c33e` have no prologue, are never called,
   and the last ends with `luaV_execute`'s `add sp, #92; pop {r4-r7, pc}`. The workbench's `dsd_check` finds
