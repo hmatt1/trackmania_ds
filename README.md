@@ -7,7 +7,7 @@ old project `C:\Users\Matt\Projects\trackmania-nds\trackmania-decomp` was brough
 |---|---|
 | ROM | `rom/TrackMania DS (U).nds`, game code CTRE, SHA-1 `cb3d7bc711edd63b3a079375bbab719d8f6f1ade` |
 | ARM7 BIOS | `rom/bios7.bin` |
-| NitroSDK | 4.1.30003, Nintendo's build. `src/vendor/NitroSDK/lib` is a copy of the recreated set `NitroSDK_41_recreated\NitroSDK_4_1_30003` (not Nintendo's files) |
+| NitroSDK | 4.1.30003. All 100 source-available objects TrackMania DS links are recreated in `src/vendor/NitroSDK/src` (starting from NitroSDK 4.0; `SDK41_CHANGES.diff` lists the 16 files changed to 4.1.30003) and built into `src/vendor/NitroSDK/lib/ARM9-TS/Rom` by `windows/build_sdk41.py` (`mwccarm` 2.0/sp1 + `nitro.h` PCH + `sdk41_longform`). Only `libdgt` (`hash2.o`, `hmac.o`) is binary-only |
 | SDK headers | `src/vendor/NitroSDK/include` is a copy of the recreated 4.1.30003 headers (`NitroSDK_41_recreated\NitroSDK_4_1_30003\include`, with `specfiles`). `src/vendor/NitroSDK/HEADERS_PROVENANCE.tsv` says per file whether it is proven, taken from the change log or a guess |
 | CodeWarrior libraries | DS 1.2 SP3 (`src/vendor/mw_D`) |
 | NitroSystem | 2007-03-14a for fnd, g2d, gfd, snd (`src/vendor/nns_E`); 2007-03-14a `g3d` rebuilt from source (`src/vendor/nns_g3d`, built into `src/vendor/nns_E/libnnsg3d.thumb.a` by `windows/build_vendor_libs.py`; `TM_CHANGES.diff` lists the game's changes, each marked `TM`). Built with `mwccarm` 1.2 SP3 `-O4,p -thumb -inline on,auto -DSDK_CODE_ARM`, matching all 68 `g3d` functions in the ROM byte-for-byte |
@@ -114,6 +114,8 @@ python -m dswb.vtables --dsd dsd-config --extract extract --sessions $env:WB_STO
 ```
 python windows/build_vendor_libs.py --check   rebuild liblua.a, libz.a, libminizip.a, libnnsg3d.thumb.a and compare with those in place
 python windows/build_vendor_libs.py           write them
+python windows/build_sdk41.py --check         rebuild the 100 NitroSDK 4.1.30003 objects from src/vendor/NitroSDK/src and compare
+python windows/build_sdk41.py                 write them into src/vendor/NitroSDK/lib/ARM9-TS/Rom
 python windows/compiler_test.py               which compiler build gives the ROM's bytes (about 5 minutes)
 ```
 
