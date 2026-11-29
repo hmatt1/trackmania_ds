@@ -235,12 +235,6 @@ share slots (parent and child classes), and which table each indirect call went 
 build\vt_labels.json` and import that file in the workbench (File, Import static analysis) to see the tables
 as `vt_<address>` labels.
 
-### State of the store
-
-Started fresh on 2026-11-20: dsd's data (author `dsd`) and 504 vtable labels (author `vtables`), no sessions.
-The earlier store and its 21 sessions are beside it as `knowledge.db.bak-20261120` and
-`sessions.bak-20261120`; delete them when they are no longer wanted.
-
 More: the fork's `tools/workbench/README.md` (every option), and
 `docs/2026-11-20_workbench_vtable_recommendation.md` (what was planned and what was built).
 
@@ -250,9 +244,9 @@ For how far the project is, run `objdiff-cli report generate` ("objdiff" under "
 keeps no numbers. Every library object placed in `dsd-config/arm9/delinks.txt` is linked from its archive
 (`complete`); the rest of the ROM is copied from the original.
 
-- **Multi-module ITCM / DTCM linking** (added 2026-11-25): the objects whose sections span `ARM9` and
-  `ITCM`/`DTCM` — NitroSDK's `os_irqhandler.o`, `os_irqtable.o`, `mi_dma.o` and `libnnsg3d`'s `anm.o`, `glbstate.o`,
-  `maya.o`, `nsbca.o` — carve out their ITCM/DTCM ranges as placeholder delink units in
+- **Multi-module ITCM / DTCM linking** (added 2026-11-25): an object whose sections span `ARM9` and
+  `ITCM`/`DTCM` (NitroSDK's `os_irqhandler.o`, `libnnsg3d`'s `gecom.o`, minizip's `unzip.o`, ...; the `replace` lines of
+  `dsd-config/arm9/lcf_symbols.txt` list them all) carves out its ITCM/DTCM ranges as placeholder delink units in
   `dsd-config/arm9/{itcm,dtcm}/delinks.txt`. `tools/bootstrap/lcf_symbols.py` rewrites those placeholder lines in
   `build/arm9.lcf` via `replace` rules in `dsd-config/arm9/lcf_symbols.txt` (to `.itcm`, `.dtcm`, `.dtcm.bss`,
   `.rodata`, `.data`, `.bss`), drops the placeholder `.o` paths from `build/objects.txt`, and exposes `NNS_G3dGlb +
@@ -398,8 +392,6 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
 
 **Open, not blocking:**
 
-- `gecom.o` in ITCM (`0x01ffe6a0`, non-complete) and a few `maya.o` ITCM helpers (`0x01ffe8a4`–`0x01ffea64`) are
-  still delinked in ITCM.
 - dsd cuts Lua's `luaV_execute` into four functions. It is one function from `0x0203b7d8` to `0x0203c3e0`
   (size `0xc08`): `func_0203bc58`, `func_0203bfaa` and `func_0203c33e` have no prologue, are never called,
   and the last ends with `luaV_execute`'s `add sp, #92; pop {r4-r7, pc}`. The workbench's `dsd_check` finds
