@@ -320,13 +320,19 @@ keeps no numbers. Every library object placed in `dsd-config/arm9/delinks.txt` i
 
 `tools/dsd.exe` must be the build of `C:\Users\Matt\Projects\ds-decomp` with the two fixes of 2026-11-20
 (its commits `f6d8627` and `77f7993`; also as patch files `fsend\dsd-init-thumb-branch-fix.patch` and
-`fsend\dsd-delink-thumb-pointer-fix.patch`) and the `multidef` scope of 2026-11-24 (its commit `52205b2`;
-`fsend\dsd-multidef-scope.patch`). The three are on ds-decomp's local `main` only. The `tools/dsd.exe` in this
-repository is that build.
+`fsend\dsd-delink-thumb-pointer-fix.patch`), the `multidef` scope of 2026-11-24 (its commit `52205b2`;
+`fsend\dsd-multidef-scope.patch`) and the Thumb jump table fix of 2026-11-28 (its commit `bf20d22`;
+`fsend\dsd-thumb-jump-table-copy-double.patch`). The four are on ds-decomp's local `main` only. The
+`tools/dsd.exe` in this repository is that build.
 
 - **`multidef`** (new): a `symbols.txt` attribute, like `local` and `weak`, that dsd writes as ELF binding 13, the
   binding CodeWarrior gives a template copy; `weak` is 14, which loses to a library's later copy. The game's
   `throw_length_error` needs it ("How the link matches the ROM").
+- **Thumb jump table with a copied, then doubled index** (new): mwccarm 1.2 builds Lua's `luaV_execute` switch as
+  `mov r0, r1; add r0, r0, r0; add r0, pc; ldrh ...; add pc, r0`, and dsd knew only `add r0, r1, r1` or a `mov`
+  for 8-bit items. It now finds the table's 35 targets, so it parses the whole function: `delink` marks all four
+  of its literal pools as data, and `init` makes it one function of `0xc08` (with the old build: four). Of the
+  ROM's delinked objects only `lvm.o` changes.
 
 Commit `92fa0f9` alone gets two things wrong for this game:
 
@@ -391,24 +397,12 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
 
 **Open, not blocking:**
 
-- **`luaV_execute` is one function in `symbols.txt` (since 2026-11-28), but dsd's delinked `lvm.o` is not right
-  inside it.** dsd cut it into four functions (`func_0203bc58`, `func_0203bfaa`, `func_0203c33e`): its parser
-  ends the function at a pool word nothing loads (`0x0203bc50`). It is now one function from `0x0203b7d8`, size
-  `0xc08` (`lvm.o`'s own size, 3,080 bytes), with Thumb labels where code resumes after a literal pool:
-  `0x0203bc58`, `0x0203bfac` and `0x0203c344`, the `$t` markers of `lvm.o`. Without the labels dsd takes
-  everything after the first pool for data (on 2026-11-21, when `lvm.o` was not yet linked from its archive, that
-  broke the ROM by 2 bytes: the `blx` at `0x0203bc7a` became `bl`). With them the delinked object has the ROM's
-  bytes outside its relocations, and the workbench's `dsd_check` finds nothing in the recordings. Still wrong,
-  and seen only by objdiff (98.2% for `luaV_execute`), since the ROM takes `lvm.o` from `liblua.a`:
-  - three of its four pools (`0x0203bf94`, `0x0203c324`, `0x0203c3dc`) are not marked as data, and `kind:data`
-    symbols there do not mark them either;
-  - `relocs.txt` has few of its calls (dsd's analysis stopped at the same pool), so most `bl`s in the delinked
-    object are plain offsets, not references to `luaH_getstr`, `Arith` and the others.
-
-  It was the only such split: `dsd init` warns 78 times about a `bl` into the middle of a function, and every
-  other Thumb case stays inside its own function (the compiler's long jump); the rest are inner entries of the
-  ARM floating point library. The real fix is in dsd's function parser. A `dsd init` would cut the function
-  again (`carry_names.py` keeps dsd's sizes).
+- **objdiff's strict view of `luaV_execute` still shows names that differ** (the report, which does not compare
+  relocations, gives it 100%). dsd binds a reference to the first symbol at an address, so calls go to `_ull_mul`
+  where `lvm.o` calls `_ll_mul` (one address, two names), and string loads to `data_020dcd61` and the like where
+  `lvm.o` has `@stringBase0+0x25` (one string pool). The five calls to `Arith` differ there too, for a reason not
+  found: names, addends and section names match. `luaV_execute` was cut into four functions until 2026-11-28 (see
+  "What this build needs"); it is now one, with lvm.o's 53 relocations in `relocs.txt` and `Arith` `local`.
 - 4 of the 14 old names (`_dsub`, `_fsub`, `_ddiv`, `_ll_udiv`) are real library names the matcher cannot
   give, because the library has no size for those entry points. So is `_fadd` (`0x02028e20`): no library
   function has its bytes; the game's `ltable.c` calls it, and it is kept as a name given by hand.
@@ -436,7 +430,7 @@ of numbers counting up; `0x020ef022` looked like a pointer into `ansi_files.o`);
 variables later are, until `.bss` is cleared; dsd's ROM step writes these words itself); `from:0x02000b74` (`init_cp15`'s `0x027e0021`, the DTCM base with its size code for
 the CP15 register; crt0's own object has no relocation there).
 
-**If `dsd init` has to run again** (a dsd whose parser fixes `luaV_execute`, or a new config format), it is a
+**If `dsd init` has to run again** (a new dsd or config format), it is a
 one-time move, not part of the daily flow. Commit everything first: git holds the old config, and the work is
 carried across from it.
 
