@@ -1776,11 +1776,11 @@ ezgetc kind:function(thumb,size=0x3a) addr:0x0203b698
 unexpectedEOZ kind:function(thumb,size=0x14) addr:0x0203b6d4
 game_number2str kind:function(thumb,size=0x70) addr:0x0203b6e8
 game_str2number kind:function(thumb,size=0x80) addr:0x0203b758
-luaV_execute kind:function(thumb,size=0x478) addr:0x0203b7d8
+luaV_execute kind:function(thumb,size=0xc08) addr:0x0203b7d8
 .L_0203b822 kind:label(thumb) addr:0x0203b822
-func_0203bc58 kind:function(thumb,size=0x344) addr:0x0203bc58
-func_0203bfaa kind:function(thumb,size=0x382) addr:0x0203bfaa
-func_0203c33e kind:function(thumb,size=0xa2) addr:0x0203c33e
+.L_0203bc58 kind:label(thumb) addr:0x0203bc58
+.L_0203bfac kind:label(thumb) addr:0x0203bfac
+.L_0203c344 kind:label(thumb) addr:0x0203c344
 Arith kind:function(thumb,size=0x10c) addr:0x0203c3e0
 luaV_concat kind:function(thumb,size=0x13c) addr:0x0203c4ec
 luaV_equalval kind:function(thumb,size=0xd6) addr:0x0203c628

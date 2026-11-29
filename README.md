@@ -202,8 +202,7 @@ python -m dswb.dsd_check --dsd dsd-config --sessions $env:WB_STORE\sessions
 Each finding is a place where what ran contradicts `symbols.txt`: a call into the middle of a function that
 came back (a function is probably missing there), a jump from one function into the middle of another (they
 are probably one), a call or code that ran in no function. It only sees code that ran, and it reports, it
-does not fix: look at the code, then edit `symbols.txt` and go to step 2. The one known finding is
-`luaV_execute` (see "Open, not blocking"); it stays.
+does not fix: look at the code, then edit `symbols.txt` and go to step 2.
 
 **5. Name things in the workbench, then write the names into `dsd-config`.** Name functions and data dsd has
 not named (`func_...`, `data_...`) in the workbench window. Then:
@@ -392,25 +391,24 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
 
 **Open, not blocking:**
 
-- dsd cuts Lua's `luaV_execute` into four functions. It is one function from `0x0203b7d8` to `0x0203c3e0`
-  (size `0xc08`): `func_0203bc58`, `func_0203bfaa` and `func_0203c33e` have no prologue, are never called,
-  and the last ends with `luaV_execute`'s `add sp, #92; pop {r4-r7, pc}`. The workbench's `dsd_check` finds
-  it from a race recording (a `bl` jump from `func_0203bfaa` into `luaV_execute+0x4a`). `liblua.a`'s
-  `lvm.o` confirms the size (3,080 bytes), and the matcher's log has it; only the name reaches `symbols.txt`.
-  Left as it is, on purpose (tried on a copy of the project, 2026-11-21):
-  - **It is the only such split in the ROM.** `dsd init` warns 78 times about a `bl` into the middle of a
-    function. Every Thumb case but this one stays inside its own function (the compiler's long jump); the
-    others are inner entries of the ARM floating point library.
-  - **Why dsd splits it:** its parser ends the function at a pool word nothing loads (`0x0203bc50`). Two of
-    the three pieces then start inside literal pools: code resumes at `0x0203bfac` and `0x0203c344`, not at
-    `0x0203bfaa` and `0x0203c33e` (`lvm.o`'s own code and data markers say so).
-  - **`symbols.txt` cannot describe the merged function.** Size `0xc08` alone breaks the ROM by 2 bytes (a
-    `blx` at `0x0203bc7a` becomes `bl`, because dsd takes everything after the first pool for data). With
-    Thumb labels at `0x0203bc58`, `0x0203bfac` and `0x0203c344` the ROM matches again, but three of the four
-    pools are no longer marked as data, and `kind:data` symbols there do not mark them either.
-  - **`ninja check` cannot tell a right boundary from a wrong one:** labels at the wrong two addresses also
-    gave a matching ROM.
-  - The real fix is in dsd's function parser.
+- **`luaV_execute` is one function in `symbols.txt` (since 2026-11-28), but dsd's delinked `lvm.o` is not right
+  inside it.** dsd cut it into four functions (`func_0203bc58`, `func_0203bfaa`, `func_0203c33e`): its parser
+  ends the function at a pool word nothing loads (`0x0203bc50`). It is now one function from `0x0203b7d8`, size
+  `0xc08` (`lvm.o`'s own size, 3,080 bytes), with Thumb labels where code resumes after a literal pool:
+  `0x0203bc58`, `0x0203bfac` and `0x0203c344`, the `$t` markers of `lvm.o`. Without the labels dsd takes
+  everything after the first pool for data (on 2026-11-21, when `lvm.o` was not yet linked from its archive, that
+  broke the ROM by 2 bytes: the `blx` at `0x0203bc7a` became `bl`). With them the delinked object has the ROM's
+  bytes outside its relocations, and the workbench's `dsd_check` finds nothing in the recordings. Still wrong,
+  and seen only by objdiff (98.2% for `luaV_execute`), since the ROM takes `lvm.o` from `liblua.a`:
+  - three of its four pools (`0x0203bf94`, `0x0203c324`, `0x0203c3dc`) are not marked as data, and `kind:data`
+    symbols there do not mark them either;
+  - `relocs.txt` has few of its calls (dsd's analysis stopped at the same pool), so most `bl`s in the delinked
+    object are plain offsets, not references to `luaH_getstr`, `Arith` and the others.
+
+  It was the only such split: `dsd init` warns 78 times about a `bl` into the middle of a function, and every
+  other Thumb case stays inside its own function (the compiler's long jump); the rest are inner entries of the
+  ARM floating point library. The real fix is in dsd's function parser. A `dsd init` would cut the function
+  again (`carry_names.py` keeps dsd's sizes).
 - 4 of the 14 old names (`_dsub`, `_fsub`, `_ddiv`, `_ll_udiv`) are real library names the matcher cannot
   give, because the library has no size for those entry points. So is `_fadd` (`0x02028e20`): no library
   function has its bytes; the game's `ltable.c` calls it, and it is kept as a name given by hand.
