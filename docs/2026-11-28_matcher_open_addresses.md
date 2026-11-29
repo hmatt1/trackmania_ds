@@ -1,10 +1,9 @@
 # The auto matcher's open addresses, decided (2026-11-28)
 
 `python tools/bootstrap/auto_matcher.py` on the config of 2026-11-28 leaves 24 addresses with only `plausible`
-candidates (102 candidates). All 24 are decided here. The decisions went to `build/interactive_matcher.toml`
-(14 picks, 10 rejects; `interactive_matcher.py --cli` then has 0 addresses left), which is not tracked: after a
-clone, or when `build/` is lost, the matcher shows them again, and this file says what to answer.
-`apply_matches.py --write --partial` with these decisions changes no tracked file.
+candidates (102 candidates). All 24 are decided here: the 14 picks are the names in `symbols.txt`, and the 10
+rejects keep dsd's `func_` names. `symbols.txt` is the record; this file is the evidence. (The same decisions,
+given to `apply_matches.py --write --partial`, change no tracked file.)
 
 ## Picks: library functions (14)
 

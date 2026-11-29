@@ -378,9 +378,8 @@ Commit `92fa0f9` alone gets two things wrong for this game:
 
 ## Next
 
-The auto matcher's open addresses are all decided (2026-11-28; `docs/2026-11-28_matcher_open_addresses.md` has
-each decision and its evidence). The decisions are in `build/interactive_matcher.toml`, which is not tracked; after a
-clone the interactive matcher asks again, and that file says what to answer.
+The auto matcher's open addresses are all decided, and the names are in `symbols.txt`
+(`docs/2026-11-28_matcher_open_addresses.md` has the evidence for each).
 
 **1. Before decompiling game code:**
 
