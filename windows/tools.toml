@@ -10,8 +10,8 @@ wibo = "tools/wibo"
 
 
 [tools.objdiff]
-objdiff     = "tools/objdiff"      # the GUI
-objdiff_cli = "tools/objdiff-cli"  # progress reports
+objdiff     = "objdiff"            # the GUI, on the PATH (cargo install, ~/.cargo/bin)
+objdiff_cli = "objdiff-cli"        # progress reports, on the PATH
 
 
 # The Metrowerks compiler suite (mwccarm, mwldarm): one folder per version.

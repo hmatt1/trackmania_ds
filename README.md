@@ -32,6 +32,8 @@ All run in this folder, in PowerShell or Git Bash.
 python --version                    Python 3.11 or newer
 choco install ninja                 or any other way to get ninja on the PATH
 pip install textual                 only for the full-screen interactive matcher
+objdiff, objdiff-cli                on the PATH, for comparing compiled functions with the ROM's (here 3.8.3,
+                                    in ~/.cargo/bin; windows/tools.toml finds them by name)
 ```
 
 **Once per clone.** The repository does not hold the ROM, the BIOS or the `build/` folder, so a clone cannot
@@ -86,6 +88,25 @@ ninja check
 
 On the config of 2026-11-23 this changes nothing (checked). `apply_matches.py` stops with "changed since the auto
 matcher ran" when `symbols.txt` was edited after the matcher ran: run the matcher again, don't use `--force`.
+
+**objdiff**
+
+```
+ninja objdiff.json                  objdiff's project file (not tracked), made again when dsd-config changes
+objdiff                             the GUI: open this folder as the project
+objdiff-cli report generate -o build\report.json
+                                    the progress report
+```
+
+`windows/objdiff_json.py` writes `objdiff.json` from `dsd objdiff` (287 units on 2026-11-28; objdiff rebuilds
+a unit with `ninja <base_path>`). It leaves out the `base_path` of 15 units objdiff cannot use:
+
+- the 14 ITCM/DTCM placeholder units ("Multi-module ITCM / DTCM linking" under "State"). The link does not use
+  them and they are never built;
+- `libdgt/sha1s-arm4cw`. In Nintendo's binary-only object, `DGTi_hash2_arm4_small` starts at `0x14` with the
+  size of the whole `.text` (`0x294`), and objdiff refuses it ("Symbol data out of bounds: 0x14..0x2a8").
+
+The report on 2026-11-28: 248 / 287 units complete, 1,747 / 7,395 functions matched (23.6%), 19.4% of the code.
 
 **When something is off**
 
@@ -382,8 +403,9 @@ placement gets a unit. A unit already in `delinks.txt` is not changed by `apply_
 
 **3. Before decompiling game code:**
 
-- **objdiff is not set up** (`configure.py` reports `objdiff` and `objdiff_cli` as not found). It is what
-  compares a compiled function with the ROM's.
+- **objdiff is set up** (2026-11-28; see "objdiff" under "Commands"). `objdiff` and `objdiff-cli` 3.8.3 are on
+  the PATH (`~/.cargo/bin`), and `configure.py` finds both through `windows/tools.toml`. It has nothing of the
+  game's own to compare until game code is compiled from `src/`.
 - **The flags of the game's own code are not verified yet.** The compiler build is confirmed (1.2 SP3), and we now
   have two strong clues:
   - `libnnsg3d` (rebuilt by the developers from NitroSystem 2007-03-14a) matches all 68 functions with

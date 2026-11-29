@@ -71,3 +71,13 @@ types_include = ["src/vendor/lua/msl/common", "src/vendor/lua/msl/arm", "src/ven
 types_prefix = "src/vendor/lua/msl/arm/ansi_prefix.ARM.h"
 types_defines = ["-DNO_GZIP"]
 types = ["zlib.h", "zutil.h", "deflate.h", "inftrees.h", "inflate.h", "unzip.h"]  # inflate.h needs inftrees.h's `code`
+
+# objdiff's project file: `ninja objdiff.json`, then open this folder in objdiff, or
+# `objdiff-cli report generate`. windows/objdiff_json.py writes it from `dsd objdiff`, leaving out the base
+# objects objdiff cannot use (see its text). objdiff rebuilds a unit with `ninja <base_path>` before it compares
+# it. Generated, not tracked (.gitignore).
+[rule.objdiff_json]
+output = "objdiff.json"
+description = "OBJDIFF objdiff.json"
+command = "$python windows/objdiff_json.py $dsd build/objects.txt $out"
+inputs = ["windows/objdiff_json.py", "build/objects.txt", "dsd-config/arm9/config.yaml", "dsd-config/arm9/delinks.txt", "dsd-config/arm9/itcm/delinks.txt", "dsd-config/arm9/dtcm/delinks.txt", "dsd-config/arm9/overlays/ov000/delinks.txt", "dsd-config/arm9/overlays/ov001/delinks.txt", "dsd-config/arm9/overlays/ov002/delinks.txt", "dsd-config/arm9/overlays/ov003/delinks.txt"]

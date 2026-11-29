@@ -9,6 +9,7 @@
 /extract/
 /build/
 /build.ninja
+/objdiff.json
 /.ninja_*
 /dsd-config.before-*/
 __pycache__/
