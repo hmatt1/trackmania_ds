@@ -378,21 +378,11 @@ Commit `92fa0f9` alone gets two things wrong for this game:
 
 ## Next
 
-**1. Decide the remaining 14 open matcher addresses** (full-screen tool):
+The auto matcher's open addresses are all decided (2026-11-28; `docs/2026-11-28_matcher_open_addresses.md` has
+each decision and its evidence). The decisions are in `build/interactive_matcher.toml`, which is not tracked; after a
+clone the interactive matcher asks again, and that file says what to answer.
 
-```
-python tools/bootstrap/interactive_matcher.py          # full-screen (needs `pip install textual`, installed here)
-python tools/bootstrap/interactive_matcher.py --cli    # plain prompts
-```
-
-It has no `--help`: any other argument starts it too. It writes only `build/interactive_matcher.toml`, and
-running it again continues where you stopped.
-
-**2. Apply the picks** with the sequence under "Matching" in "Commands". `apply_matches.py` reads
-`build/interactive_matcher.toml` by itself: a pick names its address, and an object that gets its first sure
-placement gets a unit. A unit already in `delinks.txt` is not changed by `apply_matches.py`.
-
-**3. Before decompiling game code:**
+**1. Before decompiling game code:**
 
 - **objdiff is set up** (2026-11-28; see "objdiff" under "Commands"). `objdiff` and `objdiff-cli` 3.8.3 are on
   the PATH (`~/.cargo/bin`), and `configure.py` finds both through `windows/tools.toml`. It has nothing of the
