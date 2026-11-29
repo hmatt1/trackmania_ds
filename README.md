@@ -98,15 +98,13 @@ objdiff-cli report generate -o build\report.json
                                     the progress report
 ```
 
-`windows/objdiff_json.py` writes `objdiff.json` from `dsd objdiff` (287 units on 2026-11-28; objdiff rebuilds
-a unit with `ninja <base_path>`). It leaves out the `base_path` of 15 units objdiff cannot use:
+`windows/objdiff_json.py` writes `objdiff.json` from `dsd objdiff` (objdiff rebuilds a unit with
+`ninja <base_path>`). It leaves out the `base_path` of the units objdiff cannot use:
 
-- the 14 ITCM/DTCM placeholder units ("Multi-module ITCM / DTCM linking" under "State"). The link does not use
+- the ITCM/DTCM placeholder units ("Multi-module ITCM / DTCM linking" under "How the link matches the ROM"). The link does not use
   them and they are never built;
 - `libdgt/sha1s-arm4cw`. In Nintendo's binary-only object, `DGTi_hash2_arm4_small` starts at `0x14` with the
   size of the whole `.text` (`0x294`), and objdiff refuses it ("Symbol data out of bounds: 0x14..0x2a8").
-
-The report on 2026-11-28: 248 / 287 units complete, 1,747 / 7,395 functions matched (23.6%), 19.4% of the code.
 
 **When something is off**
 
@@ -246,18 +244,13 @@ The earlier store and its 21 sessions are beside it as `knowledge.db.bak-2026112
 More: the fork's `tools/workbench/README.md` (every option), and
 `docs/2026-11-20_workbench_vtable_recommendation.md` (what was planned and what was built).
 
-## State
+## How the link matches the ROM
 
-- **The ROM rebuilds byte for byte:** `ninja`, then `ninja check` prints `build/trackmania_ds.nds: OK`.
-- `dsd-config/`: 7,393 functions across main (5,740), ITCM (85), overlay 2 (742) and overlay 3 (826); **1,825 named
-  (24.7%)** (main 1,791, ITCM 12, overlay 2 8, overlay 3 14), and **231 library objects** as units in
-  `dsd-config/arm9/delinks.txt`.
-- **All 231 of 231 placed library objects are linked from their archives** (`complete` in
-  `dsd-config/arm9/delinks.txt`; 0 skipped by `windows/source_units.py`), with their data, strings, static
-  functions, and ITCM/DTCM sections. That covers **1,750 / 7,393 functions (23.7%)** and **234.3 KB of the main
-  module's 845.9 KB of `.text` (27.7%)**, plus **23.9%** of `.rodata`, **13.2%** of `.data`, and **52.5%** of `.bss`.
-  The rest of the ROM is copied from the original: the game's own code, remaining ITCM/DTCM, and both overlays.
-- **Multi-module ITCM / DTCM linking** (added 2026-11-25): the 7 objects whose sections span `ARM9` and
+For how far the project is, run `objdiff-cli report generate` ("objdiff" under "Commands"); this section
+keeps no numbers. Every library object placed in `dsd-config/arm9/delinks.txt` is linked from its archive
+(`complete`); the rest of the ROM is copied from the original.
+
+- **Multi-module ITCM / DTCM linking** (added 2026-11-25): the objects whose sections span `ARM9` and
   `ITCM`/`DTCM` — NitroSDK's `os_irqhandler.o`, `os_irqtable.o`, `mi_dma.o` and `libnnsg3d`'s `anm.o`, `glbstate.o`,
   `maya.o`, `nsbca.o` — carve out their ITCM/DTCM ranges as placeholder delink units in
   `dsd-config/arm9/{itcm,dtcm}/delinks.txt`. `tools/bootstrap/lcf_symbols.py` rewrites those placeholder lines in
@@ -330,8 +323,6 @@ More: the fork's `tools/workbench/README.md` (every option), and
 - **SDK names for dsd's two default names:** `Entry` is `_start` and `main` is `NitroMain` in `symbols.txt` (crt0
   defines `_start` and calls `NitroMain`; dsd uses its names only in `dsd init`), and the link's entry is `-m _start`
   (`manifest.toml`).
-- No game code is decompiled.
-
 ## What this build needs
 
 `tools/dsd.exe` must be the build of `C:\Users\Matt\Projects\ds-decomp` with the two fixes of 2026-11-20
@@ -342,7 +333,7 @@ repository is that build.
 
 - **`multidef`** (new): a `symbols.txt` attribute, like `local` and `weak`, that dsd writes as ELF binding 13, the
   binding CodeWarrior gives a template copy; `weak` is 14, which loses to a library's later copy. The game's
-  `throw_length_error` needs it ("State").
+  `throw_length_error` needs it ("How the link matches the ROM").
 
 Commit `92fa0f9` alone gets two things wrong for this game:
 
