@@ -359,10 +359,14 @@ Commit `92fa0f9` alone gets two things wrong for this game:
   - **Names we made up for game functions (5):** `game_malloc`, `game_free`, `game_realloc` (stubs at
     `0x02077210`, `0x02077200`, `0x02077208` into the game's allocator), `game_str2number`, `unz_last_read`.
     The role is confirmed, the name is not the developers'.
-- **Two names for one address.** The floating point library defines two global names at the same place
-  (`_dadd` and `_d_add`). The matcher gives the one that carries a size (`_d_add`); library code calls the
-  other (`_dadd`, 32 references). `apply_matches.py` now adds the other names as labels (29 here), so both
-  are in `symbols.txt`.
+- **Two names for one address.** The floating point library and the SDK's SVC calls define two global names at
+  the same place (`_dadd` and `_d_add`). The matcher gives the one that carries a size (`_d_add`), and
+  `apply_matches.py` adds the other names as labels. dsd binds every reference to an address to the function
+  name, and for 26 of these functions library code calls only the other one (`_dadd` 58 times, `_d_add` never;
+  `_f2d` 133 times; `_ll_mul` 69), so since 2026-11-28 the called name is the function in `symbols.txt` and the
+  matcher's is the label. The ROM is the same either way (the archives define both); objdiff's strict view
+  (`-c functionRelocDiffs=name_address`) compares the names: with `lvm.o`'s string pool (below), 29 more
+  functions match there (2026-11-28).
 - **Was wrong in `liblua.a` and `libz.a`, fixed 2026-11-20:** their code calls `free`, `malloc` and `realloc`, and in the
   ROM those calls go to the game's stubs, not to MSL's `free` (`0x0201dc74`) and `malloc` (`0x0201dc94`),
   which are also in the ROM. The developers built Lua and zlib with other names there. The archives are
@@ -397,12 +401,14 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
 
 **Open, not blocking:**
 
-- **objdiff's strict view of `luaV_execute` still shows names that differ** (the report, which does not compare
-  relocations, gives it 100%). dsd binds a reference to the first symbol at an address, so calls go to `_ull_mul`
-  where `lvm.o` calls `_ll_mul` (one address, two names), and string loads to `data_020dcd61` and the like where
-  `lvm.o` has `@stringBase0+0x25` (one string pool). The five calls to `Arith` differ there too, for a reason not
-  found: names, addends and section names match. `luaV_execute` was cut into four functions until 2026-11-28 (see
-  "What this build needs"); it is now one, with lvm.o's 53 relocations in `relocs.txt` and `Arith` `local`.
+- **objdiff's `diff` view shows `luaV_execute`'s five calls to `Arith` as different** (its report gives 100%, also
+  with `-c functionRelocDiffs=name_address`). It is objdiff's: it takes a call whose target, symbol address plus
+  addend, lies in the calling function for a branch inside it, and a Thumb `bl`'s addend is the PC's `-4`. In
+  dsd's object `Arith` is right after `luaV_execute`, at `+0xc08`, so `0xc08 - 4` lands in it; `lvm.o` has
+  `Arith` in a section of its own. The same shows wherever a delinked function calls the one after it.
+  `luaV_execute` was cut into four functions until 2026-11-28 (see "What this build needs"); it is now one, with
+  `lvm.o`'s 53 relocations in `relocs.txt`, `Arith` `local`, and `lvm.o`'s string pool (`@stringBase0`,
+  `0x020dcd3c`, `0xc9` bytes) one symbol in `symbols.txt` that its loads reach with `add:`.
 - 4 of the 14 old names (`_dsub`, `_fsub`, `_ddiv`, `_ll_udiv`) are real library names the matcher cannot
   give, because the library has no size for those entry points. So is `_fadd` (`0x02028e20`): no library
   function has its bytes; the game's `ltable.c` calls it, and it is kept as a name given by hand.
