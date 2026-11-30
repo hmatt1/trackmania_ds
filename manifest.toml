@@ -22,7 +22,7 @@ default = "game"
 # (python windows/compiler_test.py; 1.2 SP4 differs in 3, every other build in about 290). Those are Thumb, built with
 # "-thumb"; whether the game's own code has the same flags is not checked yet.
 compiler = "1.2/sp3"
-cflags = ["-O4,p", "-enum int", "-char signed", "-proc arm946e", "-gccext,on", "-fp soft", "-inline noauto", "-str noreuse", "-str pool", "-Cpp_exceptions off", "-RTTI off", "-interworking", "-w off", "-sym on", "-gccinc", "-msgstyle gcc", "-enc SJIS", "-flag c99"]
+cflags = ["-O4,p", "-thumb", "-enum int", "-char signed", "-proc arm946e", "-gccext,on", "-fp soft", "-inline on,auto", "-str pool", "-Cpp_exceptions off", "-RTTI off", "-interworking", "-w off", "-sym on", "-gccinc", "-msgstyle gcc", "-enc SJIS", "-DSDK_TS", "-DSDK_4M", "-DSDK_ARM9", "-DSDK_CW", "-DSDK_FINALROM", "-DSDK_FX_DYNAMIC_TABLE"]
 
 [linker]
 flags = ["-proc arm946e", "-interworking", "-Cpp_exceptions off", "-map closure,unused", "-msgstyle gcc", "-nostdlib"]
@@ -46,7 +46,7 @@ types_defines = ["-DSDK_CW_FORCE_EXPORT_SUPPORT", "-DSDK_TS", "-DSDK_4M", "-DSDK
 
 [lib.MW]
 prebuilt = ["src/vendor/mw_D"]
-include = ["src/vendor/CW for NINTENDO DS V2.0/ARM_EABI_Support/msl/MSL_C/MSL_Common/Include", "src/vendor/CW for NINTENDO DS V2.0/ARM_EABI_Support/msl/MSL_C/MSL_ARM/Include"]
+include = ["src/vendor/ARM_EABI_Support_DS1.2/msl/MSL_C++/MSL_Common/Include", "src/vendor/ARM_EABI_Support_DS1.2/msl/MSL_C++/MSL_ARM/Include", "src/vendor/ARM_EABI_Support_DS1.2/msl/MSL_C/MSL_Common/Include", "src/vendor/ARM_EABI_Support_DS1.2/msl/MSL_C/MSL_ARM/Include"]
 
 # Variant E adds NitroSystem, which the stock manifest does not have: both builds of each library, from the release
 # select_mw.py --nns chose for this ROM (NNS_Library-20070314a/libnnsfnd.a, NNS_Library-20070314a/libnnsfnd.thumb.a, NNS_Library-20070314a/libnnsg2d.a, NNS_Library-20070314a/libnnsg2d.thumb.a, NNS_Library-20050901/libnnsg3d.a, NNS_Library-20050901/libnnsg3d.thumb.a, NNS_Library-20070314a/libnnsgfd.a, NNS_Library-20070314a/libnnsgfd.thumb.a, NNS_Library-20070314a/libnnssnd.a, NNS_Library-20070314a/libnnssnd.thumb.a).

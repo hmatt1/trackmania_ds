@@ -10,10 +10,11 @@ old project `C:\Users\Matt\Projects\trackmania-nds\trackmania-decomp` was brough
 | NitroSDK | 4.1.30003. All 100 source-available objects TrackMania DS links are recreated in `src/vendor/NitroSDK/src` (starting from NitroSDK 4.0; `SDK41_CHANGES.diff` lists the 16 files changed to 4.1.30003) and built into `src/vendor/NitroSDK/lib/ARM9-TS/Rom` by `windows/build_sdk41.py` (`mwccarm` 2.0/sp1 + `nitro.h` PCH + `sdk41_longform`). Only `libdgt` (`hash2.o`, `hmac.o`) is binary-only |
 | SDK headers | `src/vendor/NitroSDK/include` is a copy of the recreated 4.1.30003 headers (`NitroSDK_41_recreated\NitroSDK_4_1_30003\include`, with `specfiles`). `src/vendor/NitroSDK/HEADERS_PROVENANCE.tsv` says per file whether it is proven, taken from the change log or a guess |
 | CodeWarrior libraries | DS 1.2 SP3 (`src/vendor/mw_D`) |
+| MSL headers | `src/vendor/ARM_EABI_Support_DS1.2/msl` (MSL C and C++ of CodeWarrior for DS 1.2, `vector` revision 1.61.2.7 of 2004-04-05), the game code's include path (`manifest.toml`). With the DS 2.0 headers (`src/vendor/CW for NINTENDO DS V2.0`) 5 of the 38 functions of `src/unk_02006600.cpp` differ |
 | NitroSystem | 2007-03-14a for fnd, g2d, gfd, snd (`src/vendor/nns_E`); 2007-03-14a `g3d` rebuilt from source (`src/vendor/nns_g3d`, built into `src/vendor/nns_E/libnnsg3d.thumb.a` by `windows/build_vendor_libs.py`; `TM_CHANGES.diff` lists the game's changes, each marked `TM`). Built with `mwccarm` 1.2 SP3 `-O4,p -thumb -inline on,auto -DSDK_CODE_ARM`, matching all 68 `g3d` functions in the ROM byte-for-byte |
 | Lua | `src/vendor/lua` (`liblua.a`; `TM_CHANGES.diff` lists the game's changes, each marked `TM`). All of Lua in the ROM, code and data, is built from this source and linked from `liblua.a`, so `ninja check` tests every byte of it (`windows/source_units.py` writes the units). `lua_Number` is an `int` holding fx32. The game's changes: a fixed-point math library (`lmathlib.c`; `math.pi` is 3.0); its own number conversion (`src/tm_number.c`, names ours); `print` writes nothing; no `loadfile`, `dofile`, `require`, `luaL_loadfile` or `lua_dofile`; no parser or lexer (`luaY_parser`, in `ldo.c`, raises "parser not loaded"; `luaX_init` does nothing; `lparser.c` is left out); `luaD_throw` does not call `exit`; `hashnum` hashes a number key as a `float`. Findings: `docs/2026-11-22_lua_game_changes.md` |
 | zlib 1.2.2, minizip | `src/vendor/zlib` (`libz.a`, `libminizip.a`; `minizip/unzip.c` is the game's changed version). The game inflates only: the ROM has `adler32`, `inffast`, `inflate`, `inftrees`, `zutil` and `unzip`, all linked from their archives, so `ninja check` tests every byte of them (`windows/source_units.py`). Notes: `docs/2026-11-23_zlib.md` |
-| Compiler profile | `mwccarm` 1.2 SP3 (`manifest.toml`). It gives the ROM's bytes for all 350 Lua, zlib and `unzip.c` functions (`python windows/compiler_test.py`; 1.2 SP4 differs in 3 functions, every other build in about 290) and all 68 `libnnsg3d` functions (`-O4,p -thumb -inline on,auto -DSDK_CODE_ARM`). The flags of the game's own code are not verified yet |
+| Compiler profile | `mwccarm` 1.2 SP3 (`manifest.toml`). It gives the ROM's bytes for all 350 Lua, zlib and `unzip.c` functions (`python windows/compiler_test.py`; 1.2 SP4 differs in 3 functions, every other build in about 290) and all 68 `libnnsg3d` functions (`-O4,p -thumb -inline on,auto -DSDK_CODE_ARM`). The game's own code: `-O4,p -thumb -inline on,auto -str pool` with the SDK defines `SDK_TS SDK_4M SDK_ARM9 SDK_CW SDK_FINALROM SDK_FX_DYNAMIC_TABLE` (`manifest.toml`'s `cflags`), which give all 57 functions of `src/` (`0x020052c8` to `0x02006dfc`) |
 
 `tools` and `manifest` are copies of `..\nds_bootstrapper`'s, taken on 2026-11-20 at its commit `4324fda`
 (they were links before). Left out of the copy: Ghidra (650 MB) and every compiler build but the one this
@@ -389,15 +390,51 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
 - **objdiff is set up** (2026-11-28; see "objdiff" under "Commands"). `objdiff` and `objdiff-cli` 3.8.3 are on
   the PATH (`~/.cargo/bin`), and `configure.py` finds both through `windows/tools.toml`. It has nothing of the
   game's own to compare until game code is compiled from `src/`.
-- **The flags of the game's own code are not verified yet.** The compiler build is confirmed (1.2 SP3), and we now
-  have two strong clues:
-  - `libnnsg3d` (rebuilt by the developers from NitroSystem 2007-03-14a) matches all 68 functions with
-    `-O4,p -thumb -inline on,auto -DSDK_CODE_ARM`;
-  - the game's copy of `std::__vector_common<true>::throw_length_error()` (`0x02006d48`) is Thumb and built without
-    exceptions (`-thumb -Cpp_exceptions off`, with `-str pool` and *without* `-str noreuse`, which is still in
-    `manifest.toml`'s `cflags` and changes load order).
-- A first place to start: the 57 game functions at `0x020052c8` to `0x02006dfc`, which lie among the
-  libraries (`docs/2026-11-12_findings_old_project.md`).
+- **The game's flags** (2026-11-30): `-O4,p -thumb -inline on,auto -str pool`, with the DS 1.2 MSL headers, as
+  `manifest.toml` has them. `src/unk_02006600.cpp` (`0x02006600` to `0x02006dfc`, `.data` `0x020db6f4` to
+  `0x020db760`, `.bss` `0x020e54cc`) is the
+  first game unit built from source, `complete` in `delinks.txt`. What it showed:
+  - `-inline auto` and one translation unit: written as two files with `-inline noauto` (and the helper classes'
+    functions out of their class bodies), `loadTracks`/`loadVehicles` came out `0x128` bytes, not `0xcc`, and
+    `append_realloc`, `allocate` and the helper's destructor differed. `-str noreuse` swaps the order of
+    `throw_length_error`'s two literals;
+  - most of a game unit is copies of inline functions and `std::vector` templates (binding 13); the linker keeps
+    the first in link order, so the rest of the game calls these by their names (now in `symbols.txt`). The
+    unreferenced copies the object also has (C2/D2, `~Unk_02006a40`, ...) are removed by the link;
+  - placement `new` (`0x02006a80`) and `Unk_02006a40_Elem::addRef` (`0x02006768`) are ARM code: the source reads
+    their definitions between `nitro/code32.h` and `nitro/codereset.h`;
+  - its `.data` starts with two MSL strings (`"Memory allocation failure"`, `0x020db6f4`; `"Error: %s\n"`,
+    `0x020db710`, which the whole game's inlined `__msl_error` calls use), then its own pool (`0x020db71c`);
+    nothing before it uses them, so its copies are the first. `multidef` in `symbols.txt`, as in the object;
+  - objdiff gives the unit 100% of its code and not its string pool (`@stringBase0` against dsd's
+    `data_020db71c`; as for `lvm.o`). `ninja check` compares every byte.
+- **`0x020052c8` to `0x02006600` are two more objects** (2026-11-30), `complete` in `delinks.txt`:
+  - `src/unk_020052c8.cpp`: one empty function (`0x020052c8`, ARM) that `NitroMain` calls first. It is an object of
+    its own: the next object's functions all come after its vtable's inline copies, and nothing inline is called
+    from `NitroMain`'s object;
+  - `src/unk_020052cc.cpp` (`.data` `0x020db6a0` to `0x020db6f4`, `.bss` `0x020e54c0` to `0x020e54cc`, the first of
+    each): `Unk_02006588`, a base class (the classes with vtables at `0x020e2088`, `0x020e2e88`, ... reuse its
+    functions, and their constructors call its constructor), all ARM (`nitro/code32.h` after `<nitro.h>`). Its string `"cp%d"` (`0x020db6ec`) is not
+    in `unk_02006600.cpp`'s pool, so the two are different objects (one pool per object with `-str pool`).
+  What it showed: `<nitro.h>` needs the SDK defines (now in `cflags`, without `SDK_CODE_ARM`: with it
+  `codereset.h` switches to ARM). The game reads `FX_SinCosTable_` as `SDK_FX_DYNAMIC_TABLE` declares it (not
+  `const`), so each sine is loaded before the next call. The vtables are named at their start (`_ZTV...`,
+  `to:<vtable> add:0x8` in `relocs.txt`), as the README says for C++ objects. Ghidra's decompiles (the
+  `ghidra` MCP server) and the workbench's call stacks were the starting points.
+- **Names in `src/`** (2026-11-30): a name says what something is only where the code shows it directly; everything
+  else is a placeholder that makes no claim (`Unk_<address>` for types, `func_<address>` for functions, `vf<slot>`
+  for virtual functions, `unk_<offset>` for fields). The names that say something, and what shows it:
+  - `Unk_02053a78` (a Lua value in the registry): `luaL_ref`/`luaL_unref` (`0x020705dc`, `0x02070628`);
+    `first` is `lua_pushnil` + `lua_next` (`0x020700d0`), `next` is `lua_next` (`0x02070060`), `toString` is
+    `lua_tostring` (`0x0207059c`), `type` is set from `lua_type` (`0x02070014`, 0 for nil), `L`/`ref` are the
+    `lua_State` and the reference those use; `Unk_02060598_Obj::getGlobal` is `lua_gettable` on
+    `LUA_GLOBALSINDEX` (`0x02053a78`);
+  - `release` (`0x02044584`, `0x02044384`): decrements an entry's count, frees it at zero, sets the id to -1;
+    `addRef`/`refCount`: the count those change; `getInstance`: creates the object on the first call;
+  - `loadTracks`/`loadVehicles`, `tracks`/`vehicles`: they fill the vectors from the keys of `"tracks"` in
+    `"config/tracks"` and of `"carParams"` in `"config/vehicles"`;
+  - the MSL (`push_back`, `append_realloc`, ...) and NitroSDK names, from their headers;
+  - `RAD_TO_IDX`/`RotY`: radians (`0x6488` is 2 pi in fx32) to NitroSDK's sine table, then `MTX_RotY43_`.
 
 **Open, not blocking:**
 
