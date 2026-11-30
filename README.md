@@ -107,6 +107,25 @@ objdiff-cli report generate -o build\report.json
 - `libdgt/sha1s-arm4cw`. In Nintendo's binary-only object, `DGTi_hash2_arm4_small` starts at `0x14` with the
   size of the whole `.text` (`0x294`), and objdiff refuses it ("Symbol data out of bounds: 0x14..0x2a8").
 
+**Matching game code** (`src/`; `windows/match.py`, the loop the units in `src/` were matched with)
+
+```
+python windows/match.py compile src/unk_020052cc.cpp           the game's flags (from build.ninja) into build/match
+python windows/match.py compare build/match/unk_020052cc.o 020052cc 02006600
+                                                                each ROM function there and the object's with its bytes
+python windows/match.py diff build/match/unk_020052cc.o vf10 02005ab0
+                                                                side by side, the ROM's | the object's
+python windows/match.py variants src/unk_020052cc.cpp tries.py  try source changes without editing the file
+python windows/add_unit.py src/unk_02070014.cpp 02070014 02070678 [.data lo hi] [.bss lo hi]
+                                                                dry run: the unit for delinks.txt and the names it
+                                                                gives symbols.txt (each ROM function takes the name of
+                                                                the object's function with its bytes); --write to do it
+python windows/unit_bounds.py 02041e00 02042c00                 where objects can begin and end (==== lines): code and
+                                                                data are in the same order, so a cut needs everything
+                                                                the code before it uses (privately, vtables included)
+                                                                to lie below what the code after it uses
+```
+
 **When something is off**
 
 ```
@@ -434,7 +453,12 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - `loadTracks`/`loadVehicles`, `tracks`/`vehicles`: they fill the vectors from the keys of `"tracks"` in
     `"config/tracks"` and of `"carParams"` in `"config/vehicles"`;
   - the MSL (`push_back`, `append_realloc`, ...) and NitroSDK names, from their headers;
-  - `RAD_TO_IDX`/`RotY`: radians (`0x6488` is 2 pi in fx32) to NitroSDK's sine table, then `MTX_RotY43_`.
+  - `RAD_TO_IDX`/`RotY`: radians (`0x6488` is 2 pi in fx32) to NitroSDK's sine table, then `MTX_RotY43_`;
+  - `src/unk_02070014.cpp` (`0x02070014` to `0x02070678`, `Unk_02053a78`'s 21 functions, Thumb): each is named
+    by the Lua calls it makes (`get`/`getBool`/`getString`/`getNumber` by key or by index, `getType`, `has`,
+    `count`, `inRange`, `isNil`, `topType`); `0x020704ec` reads elements 1 to 3 into three words and keeps a
+    placeholder. Only a function defined above its caller is inlined there, and `topType` is not (its switch
+    names every Lua type).
 
 **Open, not blocking:**
 

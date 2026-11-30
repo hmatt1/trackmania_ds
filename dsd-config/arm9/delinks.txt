@@ -1070,6 +1070,10 @@ lib/Lua/liblua/lmathlib.o:
     .data       start:0x020dce08 end:0x020dce30
     .bss        start:0x020f35c4 end:0x020f35cc
 
+src/unk_02070014.o:
+    complete
+    .text       start:0x02070014 end:0x02070678
+
 lib/NitroSystem/libnnsg3d/anm.o:
     complete
     .text       start:0x020850e0 end:0x02085538
