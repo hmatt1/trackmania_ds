@@ -467,7 +467,12 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - `src/unk_0204288c.cpp` (`.data` `0x020dd35c` to `0x020dd388`): `Unk_02042aa4`, a table of `0x99` objects
     derived from `Unk_02042750`, each at the index in its `unk_04`. `0x02042b70` creates 109 of them with `new`; the
     108 constructors it calls elsewhere are named `_ZN<n>Unk_<address>C1Ev` in `symbols.txt` (an `Unk_ov003_`
-    prefix for overlay 3's). `unk_020052cc.cpp` calls its `func_020429e8` on `data_020f3634`.
+    prefix for overlay 3's). `unk_020052cc.cpp` calls its `func_020429e8` on `data_020f3634`. The classes'
+    bases are from their constructors' code: the constructor a constructor calls before it stores its vtable, or
+    the vtables it stores when that one is inlined (all through `Unk_02042750`; 6 through `Unk_02006588`, now in
+    `src/unk_02006588.h`; 11 classes in between, named after their constructors: `0x02112a20` and
+    `0x0211113c` in overlay 3 are under 66 and 41 of them, `0x020bb914` under 26). Each declares the virtual functions whose vtable
+    slots differ from its base's vtable.
   What it showed about the compiler:
   - a function defined below its caller is inlined too (`-inline auto`). `0x02042b70` calls `func_020429fc`, which
     the source keeps from being inlined with `#pragma auto_inline off` around its definition. The constructor of
