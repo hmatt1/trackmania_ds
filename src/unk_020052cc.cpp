@@ -9,6 +9,8 @@
 #include <nitro.h>
 #include <nitro/code32.h>
 
+#include "unk_02042750.h"
+
 #include <stdio.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
@@ -178,7 +180,12 @@ extern Unk_027e0bb8* data_027e0bb8;
 extern Unk_020f35d0* data_020f35d0;
 extern Unk_0203ddb0* data_020f35dc;
 extern Unk_020f361c* data_020f361c;
-extern void* data_020f3634;
+// src/unk_02042750.cpp
+struct Unk_02042aa4 {
+    void func_020429e8(int i);
+};
+
+extern Unk_02042aa4* data_020f3634;
 extern Unk_020ffc58* data_020ffc58;
 extern void* data_020ffc44;
 extern Unk_020a79ac* data_020ffca4;
@@ -215,7 +222,6 @@ void func_ov002_0211b3b0(Unk_0212e5c0* p);
 void func_ov002_02116ee4(Unk_ov002_02119484* p, int a);
 void func_0203d9a0(Unk_020f35d0* p, void* a, int b);
 void func_020cbcf0(u32 a, s32 b);
-void func_020429e8(void* p, int a);
 void func_020a759c(Unk_020a79ac* p);
 void func_02091a58(void* p, int a, int b, int c);
 }
@@ -251,26 +257,11 @@ static inline int RAD_TO_IDX(fx32 rad) {
 
 // ---- Unk_02006588 ----
 
-struct Unk_02042750 {
-    Unk_02042750(u32 a) : unk_04(a), unk_08(2), unk_0C(0), unk_0D(0) {}
-    virtual ~Unk_02042750() {}
-    virtual void vf2();
-    virtual void vf3(int arg);
-    virtual void vf4() = 0;
-    virtual void vf5() {}
-    virtual void vf6();
-
-    u32 unk_04;
-    s32 unk_08;
-    u8 unk_0C;
-    u8 unk_0D;
-};
-
 struct Unk_02006588 : Unk_02042750 {
     Unk_02006588(u32 a);
     virtual ~Unk_02006588();
     virtual void vf3(int arg);
-    virtual void vf4();
+    virtual void vf4(int arg);
     virtual void vf7() {}
     virtual void vf8(BOOL arg);
     virtual void vf9();
@@ -296,7 +287,7 @@ struct Unk_02006588 : Unk_02042750 {
     u8 unk_45;
 };
 
-Unk_02006588::Unk_02006588(u32 a) : Unk_02042750(a) {
+Unk_02006588::Unk_02006588(u32 a) : Unk_02042750(a, 2) {
     unk_10 = 100;
     unk_14 = 1;
     unk_18 = -1;
@@ -403,7 +394,7 @@ void Unk_02006588::vf8(BOOL arg) {
     func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
 }
 
-void Unk_02006588::vf4() {
+void Unk_02006588::vf4(int arg) {
     Unk_ov002_0212e598* p598 = data_ov002_0212e598;
     Unk_020e54c0* pe54c0 = data_020e54c0;
     if (unk_21) {
@@ -419,7 +410,7 @@ void Unk_02006588::vf4() {
         return;
     }
     if (p598->unk_24A4 == 0) {
-        func_020429e8(data_020f3634, 0x50);
+        data_020f3634->func_020429e8(0x50);
     }
 }
 

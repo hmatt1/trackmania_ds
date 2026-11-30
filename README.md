@@ -457,8 +457,32 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - `src/unk_02070014.cpp` (`0x02070014` to `0x02070678`, `Unk_02053a78`'s 21 functions, Thumb): each is named
     by the Lua calls it makes (`get`/`getBool`/`getString`/`getNumber` by key or by index, `getType`, `has`,
     `count`, `inRange`, `isNil`, `topType`); `0x020704ec` reads elements 1 to 3 into three words and keeps a
-    placeholder. Only a function defined above its caller is inlined there, and `topType` is not (its switch
-    names every Lua type).
+    placeholder. `topType` is not inlined (its switch names every Lua type).
+- **`0x02042750` to `0x020437a0` are three objects** (2026-11-30), `complete` in `delinks.txt`:
+  - `src/unk_02042750.cpp` (`.data` `0x020dd310` to `0x020dd334`): `Unk_02042750`'s `vf2` and `vf6`. The class
+    (`src/unk_02042750.h`, shared with `unk_020052cc.cpp`) has its vtable here, so the object starts with copies of
+    its inline destructor and `vf3` (the ROM's `0x02042760` is `vf3`'s copy, not a function of its own);
+  - `src/unk_0204279c.cpp` (`.data` `0x020dd334` to `0x020dd35c`): `Unk_02042858`, derived from it, and
+    `data_020dd334` (`1`, read by `0x020bf2a0` and others);
+  - `src/unk_0204288c.cpp` (`.data` `0x020dd35c` to `0x020dd388`): `Unk_02042aa4`, a table of `0x99` objects
+    derived from `Unk_02042750`, each at the index in its `unk_04`. `0x02042b70` creates 109 of them with `new`; the
+    108 constructors it calls elsewhere are named `_ZN<n>Unk_<address>C1Ev` in `symbols.txt` (an `Unk_ov003_`
+    prefix for overlay 3's). `unk_020052cc.cpp` calls its `func_020429e8` on `data_020f3634`.
+  What it showed about the compiler:
+  - a function defined below its caller is inlined too (`-inline auto`). `0x02042b70` calls `func_020429fc`, which
+    the source keeps from being inlined with `#pragma auto_inline off` around its definition. The constructor of
+    `Unk_02042858` is not inlined because it is in another object;
+  - an object's `.data` is sorted by size: its 4-byte globals, then its vtables, smallest first. So a 4-byte word
+    between two vtables, as `data_020dd334` is, starts an object;
+  - the copies of a vtable's inline functions are placed D1, the inline virtual functions, D0;
+  - a class whose virtual functions are all inline or pure gets its vtable only where its constructor or
+    destructor is used, for example by `delete` through a pointer to it.
+  - **0x020425e0 to 0x02042750 is not added yet.** `src/unk_020425e0.cpp` has its functions, byte for byte:
+    `Unk_02042600`'s constructor, which creates ten objects of classes derived from `Unk_02042710` and the one
+    `Unk_02042720` (`data_020ffdc8`), and the copies of the two classes' destructors. The vtable of
+    `Unk_02042710` (`0x020dd2f0`) is only emitted where something deletes one of those objects, and nothing in
+    this range does. So the object starts earlier, with `Unk_02042600`'s other functions (`0x020420f8`,
+    `0x02042568`, ...). Where after `0x02041c40` it starts is open.
 
 **Open, not blocking:**
 

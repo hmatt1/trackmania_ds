@@ -30,11 +30,15 @@ def main():
 
     obj, _ = match.compile_(ROOT / src, ROOT / "build/match")
     rom_bytes, funcs = match.rom(), match.obj_functions(obj)
+    # names the object's own code and data refer to (a vtable's D1, a called C1): of identical copies such as D1 and
+    # D2, the linker keeps the referenced one
+    used = match.obj_referenced(obj)
     renames = {}
     for a, size, name, _ in match.rom_functions(lo, hi):
         hits = [f for f in funcs if f["size"] == size and not match.bad_bytes(rom_bytes, f, a, size)]
         if not hits:
             sys.exit(f"{a:#010x} {name}: no function of the object has its bytes")
+        hits = [f for f in hits if f["name"] in used] or hits
         new = match.best_hit(hits, a, size, name)["name"]
         if new != name:
             renames[a] = (name, new)

@@ -1070,6 +1070,21 @@ lib/Lua/liblua/lmathlib.o:
     .data       start:0x020dce08 end:0x020dce30
     .bss        start:0x020f35c4 end:0x020f35cc
 
+src/unk_02042750.o:
+    complete
+    .text       start:0x02042750 end:0x0204279c
+    .data       start:0x020dd310 end:0x020dd334
+
+src/unk_0204279c.o:
+    complete
+    .text       start:0x0204279c end:0x0204288c
+    .data       start:0x020dd334 end:0x020dd35c
+
+src/unk_0204288c.o:
+    complete
+    .text       start:0x0204288c end:0x020437a0
+    .data       start:0x020dd35c end:0x020dd388
+
 src/unk_02070014.o:
     complete
     .text       start:0x02070014 end:0x02070678

@@ -97,6 +97,12 @@ def obj_functions(path):
     return out
 
 
+def obj_referenced(path):
+    """Names of the symbols the object's code and data refer to (relocations outside the debug sections)."""
+    o = next(elf.read_objects(str(path)))
+    return {r.symbol.name for i, rs in o.relocs.items() if not o.sections[i].name.startswith(".debug") for r in rs}
+
+
 def game_flags():
     """cc, flags and includes of the game's mwcc lines in build.ninja."""
     text = (ROOT / "build.ninja").read_text(encoding="latin-1")
@@ -203,7 +209,7 @@ def cmd_variants(src, spec_path):
         d.mkdir(parents=True, exist_ok=True)
         s = d / Path(src).name
         s.write_text(text)
-        obj, _ = compile_(s, d)
+        obj, _ = compile_(s, d, ["-i", str(Path(src).parent)])
         res = [f"{sym}={cmd_diff(obj, sym, addr, quiet=True)}" for sym, addr in spec["FUNCS"]]
         print(f"{name:30} " + "  ".join(res))
 
