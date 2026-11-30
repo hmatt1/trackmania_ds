@@ -477,12 +477,19 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - the copies of a vtable's inline functions are placed D1, the inline virtual functions, D0;
   - a class whose virtual functions are all inline or pure gets its vtable only where its constructor or
     destructor is used, for example by `delete` through a pointer to it.
-  - **0x020425e0 to 0x02042750 is not added yet.** `src/unk_020425e0.cpp` has its functions, byte for byte:
-    `Unk_02042600`'s constructor, which creates ten objects of classes derived from `Unk_02042710` and the one
-    `Unk_02042720` (`data_020ffdc8`), and the copies of the two classes' destructors. The vtable of
-    `Unk_02042710` (`0x020dd2f0`) is only emitted where something deletes one of those objects, and nothing in
-    this range does. So the object starts earlier, with `Unk_02042600`'s other functions (`0x020420f8`,
-    `0x02042568`, ...). Where after `0x02041c40` it starts is open.
+- **`src/unk_02041c40.cpp`** (2026-11-30; `0x02041c40` to `0x02042750`, `.data` `0x020dd2e0` to `0x020dd310`),
+  `complete`: `Unk_02042600`, which creates ten objects of classes derived from `Unk_02042710` and the one
+  `Unk_02042720` (`data_020ffdc8`). Its functions write each object's data to the object behind `data_020f362c` (its
+  vtable slots 2 to 4) through `Unk_02041e40`, and read it back through `Unk_0204228c`. Both shift every bit through
+  a register with the polynomial `0x04c11db7` and put a 16-bit word at the start of every block. It starts where the
+  object before it ends, with that object's copy of `std::allocator<...>::allocate` (`0x02041bf0`) and its
+  `"Memory allocation failure"` (`0x020dd2c4`, the end of its `.data`). What it showed:
+  - the link drops functions nothing calls, not only the C2/D2 copies. The ROM has the vtable of `Unk_02042710` and
+    its destructors' copies (`0x020425e0`, `0x02042710`), and the compiler makes them only where an object is
+    deleted through an `Unk_02042710*`. No function in the ROM does that, so the source has a destructor for
+    `Unk_02042600` that deletes the ten objects and is not called. It also puts the copies where the ROM has them,
+    around the constructor;
+  - `0x02041d50` calls `0x02041f34`, which the source keeps from being inlined there as in `src/unk_0204288c.cpp`.
 
 **Open, not blocking:**
 
