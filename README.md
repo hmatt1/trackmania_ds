@@ -540,10 +540,9 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   `Unk_020dd174`; the loading screen's sprites; and the copies of the tables' and `std::vector`'s templates the
   object needs. `unk_0204288c.cpp` and `unk_02042a10.cpp` now call `0x0203e0a8` and `0x0203e0f4` as its members;
   `unk_02043858.o`'s `.bss` range moved to `0x020f3618`. What it showed:
-  - functions are compiled in the reverse of their order in the file, and a function the compiler has not compiled
-    when it reaches a call is not inlined there. `vf0` calls each table's `getInstance`, `getUnk04` and `reserve`
-    through a static inline `reserve(n)` of the table template (`src/unk_020069b8.h`): inlined into `vf0`, its own
-    calls stay calls, and their copies come out after `vf0` in the ROM's order. `Unk_02006a40::reserve` is ARM code
+  - `vf0` calls each table's `getInstance`, `getUnk04` and `reserve` through a static inline `reserve(n)` of the
+    table template (`src/unk_020069b8.h`): inlined into `vf0`, its own calls stay calls (why is not understood:
+    `docs/2026-11-30_mwcc_compiler_behaviour.md`), and their copies come out after `vf0` in the ROM's order. `Unk_02006a40::reserve` is ARM code
     in the ROM, so the header defines it inside a `code32.h` block;
   - the compiler inlines a function that one call uses always, one that two or more calls use only while it is
     small (about 15 statements), and statements that make no code count (`((void)0)`, an `SDK_ASSERT` in a
