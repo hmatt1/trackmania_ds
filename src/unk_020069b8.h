@@ -93,31 +93,32 @@ struct Unk_02006a40 {
     }
 };
 
-struct Unk_02006a70 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    Unk_02006a70() {
-        unk_00 = 0;
-        unk_01 = 1;
-        unk_02 = 0x5c;
-    }
-};
-
-// unk_00: 0 makes names lower case; unk_01: '/' and '\\' in names become unk_02.
-struct Unk_02006a30 {
-    u8 unk_00;
-    u8 unk_01;
-    s8 unk_02;
-    Unk_02006a30() {
-        unk_00 = 0;
-        unk_01 = 1;
-        unk_02 = 0x5c;
-    }
-};
-
 template <class T>
 struct Unk_020069f8_T {
+    // Per tag (each tag's getInstance copy in src/unk_0203df5c.cpp calls its own copies of their constructors).
+    struct Unk_02006a70 {
+        u8 unk_00;
+        u8 unk_01;
+        u8 unk_02;
+        Unk_02006a70() {
+            unk_00 = 0;
+            unk_01 = 1;
+            unk_02 = 0x5c;
+        }
+    };
+
+    // Unk_02006a30's unk_00: 0 makes names lower case; unk_01: '/' and '\\' in names become unk_02.
+    struct Unk_02006a30 {
+        u8 unk_00;
+        u8 unk_01;
+        s8 unk_02;
+        Unk_02006a30() {
+            unk_00 = 0;
+            unk_01 = 1;
+            unk_02 = 0x5c;
+        }
+    };
+
     Unk_02006a70 unk_00;
     Unk_02006a40 unk_04;
     Unk_02006a30 unk_3C;
