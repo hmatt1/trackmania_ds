@@ -16,16 +16,17 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
+// src/unk_0203df5c.cpp has the class.
 struct Unk_020f35e0 {
     u8 unk_00[0x3c];
     u32 unk_3C;  // anded with Unk_02042aa4::unk_04[i]
+    void func_0203e0a8();
+    void func_0203e0f4();
 };
 
 extern Unk_020f35e0* data_020f35e0;
 
 extern "C" {
-void func_0203e0a8(Unk_020f35e0* p);
-void func_0203e0f4(Unk_020f35e0* p);
 void func_02091a74(Unk_020ffc44* p);
 }
 
@@ -231,7 +232,7 @@ void Unk_02042aa4::func_02042b70() {
     func_020429fc(new Unk_02095884);
     func_020429fc(new Unk_ov003_0211bc68);
     func_020429fc(new Unk_ov003_0211d388);
-    func_0203e0f4(data_020f35e0);
+    data_020f35e0->func_0203e0f4();
     func_020429fc(new Unk_020a85ec);
     func_020429fc(new Unk_020be9b8);
     func_020429fc(new Unk_020bef3c);
@@ -265,7 +266,7 @@ void Unk_02042aa4::func_02042b70() {
     func_020429fc(new Unk_020bf4a0);
     func_020429fc(new Unk_020bf804);
     func_020429fc(new Unk_ov002_02101cb0);
-    func_0203e0a8(data_020f35e0);
+    data_020f35e0->func_0203e0a8();
     func_020429fc(new Unk_ov003_021154b8);
     func_020429fc(new Unk_ov003_02104f90);
     func_020429fc(new Unk_ov003_02109368);

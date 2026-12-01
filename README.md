@@ -533,7 +533,39 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   its own: its 4-byte globals come after the previous unit's data, and `unk_02043858.o` sorts its 2-byte constants
   first, so they cannot be at the start of that one. It includes `<nitro/fx/fx.h>`, not `<nitro.h>`: `gx.h`'s
   `static vblank_count` would be in its `.data`.
-- **Inlining** (2026-11-30): the game's code has no `#pragma`. Two calls the compiler would inline with the game's
+- **`src/unk_0203df5c.cpp`** (2026-11-30; `0x0203df5c` to `0x0203ff90`, `.data` `0x020dd130` to `0x020dd228`,
+  `.bss` `0x020f35e0` to `0x020f3618`), `complete`, all ARM code: `Unk_020f35e0`, the singleton whose vtable slot 0
+  starts the game (loads overlays 1 and 3, reserves room in the ten tag tables, creates the other singletons, reads
+  the region from `raw:sku.bin`) and slot 1 runs the state table once per elapsed frame; its abstract base
+  `Unk_020dd174`; the loading screen's sprites; and the copies of the tables' and `std::vector`'s templates the
+  object needs. `unk_0204288c.cpp` and `unk_02042a10.cpp` now call `0x0203e0a8` and `0x0203e0f4` as its members;
+  `unk_02043858.o`'s `.bss` range moved to `0x020f3618`. What it showed:
+  - functions are compiled in the reverse of their order in the file, and a function the compiler has not compiled
+    when it reaches a call is not inlined there. `vf0` calls each table's `getInstance`, `getUnk04` and `reserve`
+    through a static inline `reserve(n)` of the table template (`src/unk_020069b8.h`): inlined into `vf0`, its own
+    calls stay calls, and their copies come out after `vf0` in the ROM's order. `Unk_02006a40::reserve` is ARM code
+    in the ROM, so the header defines it inside a `code32.h` block;
+  - the compiler inlines a function that one call uses always, one that two or more calls use only while it is
+    small (about 15 statements), and statements that make no code count (`((void)0)`, an `SDK_ASSERT` in a
+    FINALROM build). `0x0203e19c` calls the three sprite setters (`0x0203e434` ...), twice each, where they would be
+    inlined: the file has `#pragma auto_inline off` around them (14 `SDK_ASSERT`s in each give the same bytes; what
+    the original had is not known);
+  - registers: of the locals that live across calls, the one given its value last gets `r4`, the next `r5`, and a
+    value read through an inline function counts as given later than one read from the global. `0x0203e19c` reads
+    `data_020ffc5c` through `Unk_020ffc5c_get()`;
+  - the order of the deferred template copies at the object's end depends on the source's structure, not on names:
+    a class with a user constructor (here `Unk_020f3614`, whose field at `+0x18` is instead a type whose own
+    constructor zeroes it) pulls its members' destructors ahead, and `<list>` included before `<vector>` puts the
+    list's constructor ahead of the vectors' `allocate`. Where two copies have the same bytes (`D1`/`D2`, `C1`/`C2`)
+    the name in `symbols.txt` decides which one the link keeps, so it has to be the one the ROM's place shows;
+  - data order: vtables come in `.data` in the reverse of the order their inline functions' copies are emitted,
+    which follows the order the classes are defined in (the base before the file class); 4-byte globals come in the
+    reverse of their definitions, but the last one last; a template's static members in the reverse of the order the
+    file first refers to them. The tables' `s_instance` copies are in the ROM in the order of their tags, which
+    `vf0` does not give: an unused inline function refers to them in that order first.
+- **Inlining** (2026-11-30): the game's code has no `#pragma` except the one in `src/unk_0203df5c.cpp` above (the
+  size rule found there may also explain the two cases below: a source with statements that make no code). Two calls
+  the compiler would inline with the game's
   flags (`-inline on,auto`) are calls in the ROM: `0x02042b70` to `func_020429fc` (`0x14` bytes, 109 times) and
   `0x02041d50` to `0x02041f34`. What was tried, each against the ROM's bytes:
   - the compiler's limits: a small function is inlined into a caller of any size (up to 160 calls), defined before

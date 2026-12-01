@@ -21,6 +21,8 @@ struct Unk_020f362c {
 struct Unk_020ffd2c {
     u32 unk_00;
     u32 unk_04;
+    u8 unk_08[0x678];
+    Unk_020ffd2c();
 };
 
 extern Unk_020f362c* data_020f362c;

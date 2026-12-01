@@ -51,6 +51,7 @@ struct Unk_02006a40 {
 
     Unk_02006a40() : unk_30(0), unk_32(0), unk_34(0) {}
     Unk_02006a40_Elem* getElem(int index) { return &unk_24[unk_00[index]]; }
+    void reserve(u32 n);
 
     // Unk_020069f8_T<T>::func_02044d1c's and func_02044db4's work (inlined into them).
     void func_02044d1c(int id) {
@@ -93,6 +94,16 @@ struct Unk_02006a40 {
     }
 };
 
+// ARM code in the ROM (0x0203f460, in src/unk_0203df5c.cpp's object).
+#include <nitro/code32.h>
+inline void Unk_02006a40::reserve(u32 n) {
+    unk_00.reserve(n);
+    unk_18.reserve(n);
+    unk_0C.reserve(n);
+    unk_24.reserve(n);
+}
+#include <nitro/codereset.h>
+
 template <class T>
 struct Unk_020069f8_T {
     // Per tag (each tag's getInstance copy in src/unk_0203df5c.cpp calls its own copies of their constructors).
@@ -131,6 +142,8 @@ struct Unk_020069f8_T {
         return s_instance;
     }
     Unk_02006a40* getUnk04() { return &unk_04; }
+    // src/unk_0203df5c.cpp calls this; inlined there, its three calls stay calls (README, src/unk_0203df5c.cpp).
+    static void reserve(u32 n) { getInstance()->getUnk04()->reserve(n); }
     static Unk_02006a40_Elem* lookup(int id) { return getInstance()->getUnk04()->getElem(id); }
 
     // The object has these in the reverse of their order here.
