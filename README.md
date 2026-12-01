@@ -495,6 +495,32 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     `Unk_02042600` that deletes the ten objects and is not called. It also puts the copies where the ROM has them,
     around the constructor;
   - `0x02041d50` calls `0x02041f34`, which the source keeps from being inlined there as in `src/unk_0204288c.cpp`.
+- **`src/unk_02043858.cpp`** (2026-11-30; `0x02043858` to `0x02046db4`, `.data` `0x020dd390` to `0x020dd440`, an
+  empty `.bss`), `complete`: two class templates from `src/unk_020069b8.h`, explicitly instantiated for ten tag
+  types. `Unk_020069f8_T<T>` is a table of named, counted entries (a singleton; find, load, free, and a name made
+  lower case with `/` and `\` replaced); `Unk_020069b8_T<T>` holds an id into it. The classes `unk_02006600.cpp`
+  had (`Unk_020069f8`, `Unk_020069b8`, `Unk_02044310`, the table and its element) are now instances of these, from
+  the same header, and that unit still matches. The constructor of every tag's table is byte for byte the same
+  (`0x020067b0`, `0x02044860`, ...), which is what showed it is one template. The tags are named after their
+  table's `s_instance` (`0x020e54cc`, `0x020f35f0` to `0x020f3610`). The element's first field is a class of its
+  own (`Unk_02080fc4`, a name kept in the pool at `data_020fc3e0`): the function `symbols.txt` called
+  `Unk_02006a40_Elem`'s destructor (`0x02080f9c`) is that class's. What it showed:
+  - explicit instantiations come out in the reverse of their order, and a class's functions in the reverse of
+    their order in the class body (not of their definitions); the source has the tables' instantiations before
+    the handles', to get the ROM's order (handles first, tag 1 to 10, then the tables, tag 10 to 1);
+  - the compiler inlines one level: a function the source calls from an inline function is called. That is why
+    the table's `free` and `load` call `vector::at`, `size` and the element's constructor and assignment where
+    `find` inlines `getInstance`: their work is an inline function of the table (`Unk_02006a40::func_02044d1c`,
+    `func_02044db4`);
+  - members nothing calls (some tags' constructor from a name, or `0x020444e4`) are dropped by the link;
+  - the template's `s_instance` is a copy in every object that uses it (the first in link order is kept: the
+    object at `0x0203efe0` has nine, `unk_02006600.o` one). An object that has such copies needs a `.bss` range in
+    `delinks.txt` even when the link keeps none of them (here `start:0x020f3614 end:0x020f3614`);
+  - copies with the same bytes (the eight table constructors, two `size()`s) can only be told apart by their
+    place in the ROM: `add_unit.py` now prefers, among such copies, the first one in the object and never gives
+    one name twice; the constructors' names are from the tag functions next to them.
+  `0x020437a0` to `0x02043858` (four functions and `.data` `0x020dd388` to `0x020dd390`) is another object, not
+  decompiled.
 
 **Open, not blocking:**
 

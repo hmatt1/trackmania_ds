@@ -16,15 +16,9 @@
 
 #include <vector>
 
-struct lua_State;
+#include "unk_020069b8.h"
 
-// Like Unk_020069b8: an id into a table of counted entries (0x02044310 looks the string up, 0x02044384 releases).
-struct Unk_02044310 {
-    s32 id;
-    Unk_02044310(const char* str);
-    ~Unk_02044310() { release(); }
-    void release();
-};
+struct lua_State;
 
 // A Lua value held in the registry: luaL_ref on creation and assignment, luaL_unref on destruction. type is the
 // game's own code for lua_type (0x02070014; 0 is nil).
@@ -72,81 +66,6 @@ struct Unk_02060a0c {
     Unk_02060598_Ptr func_02060598(const Unk_02044310& path);
 };
 
-#include <nitro/code32.h>
-struct Unk_02006a40_Elem {
-    u32 unk_00;
-    s32 refCount;
-    ~Unk_02006a40_Elem();
-    void addRef() { refCount++; }
-};
-#include <nitro/codereset.h>
-
-struct Unk_02006a40 {
-    std::vector<s16> unk_00;
-    std::vector<s16> unk_0C;
-    std::vector<s16> unk_18;
-    std::vector<Unk_02006a40_Elem> unk_24;
-    u16 unk_30;
-    u16 unk_32;
-    u16 unk_34;
-
-    Unk_02006a40() : unk_30(0), unk_32(0), unk_34(0) {}
-    Unk_02006a40_Elem* getElem(int index) { return &unk_24[unk_00[index]]; }
-};
-
-struct Unk_02006a70 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    Unk_02006a70() {
-        unk_00 = 0;
-        unk_01 = 1;
-        unk_02 = 0x5c;
-    }
-};
-
-struct Unk_02006a30 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    Unk_02006a30() {
-        unk_00 = 0;
-        unk_01 = 1;
-        unk_02 = 0x5c;
-    }
-};
-
-struct Unk_020069f8 {
-    Unk_02006a70 unk_00;
-    Unk_02006a40 unk_04;
-    Unk_02006a30 unk_3C;
-
-    static Unk_020069f8* s_instance;
-    static Unk_020069f8* getInstance() {
-        if (s_instance == 0) {
-            s_instance = new Unk_020069f8();
-        }
-        return s_instance;
-    }
-    Unk_02006a40* getUnk04() { return &unk_04; }
-    static Unk_02006a40_Elem* lookup(int id) { return getInstance()->getUnk04()->getElem(id); }
-};
-
-// A counted reference to an entry of Unk_020069f8's table (id -1: none). The constructor (0x02044510) and
-// release (0x02044584) are in another unit; overlay 2 passes the destructor's copy here (0x020066cc) to
-// __cxa_vec_ctor/__cxa_vec_dtor.
-struct Unk_020069b8 {
-    s32 id;
-    Unk_020069b8(const char* str);
-    Unk_020069b8(const Unk_020069b8& other) : id(other.id) {
-        if (id >= 0) {
-            Unk_020069f8::lookup(id)->addRef();
-        }
-    }
-    ~Unk_020069b8() { release(); }
-    void release();
-};
-
 struct Unk_02006914 {
     std::vector<Unk_020069b8> vehicles;
     std::vector<Unk_020069b8> tracks;
@@ -156,8 +75,6 @@ struct Unk_02006914 {
     void loadVehicles();
     void loadTracks();
 };
-
-Unk_020069f8* Unk_020069f8::s_instance;
 
 // The object has the functions in the reverse of this order: loadTracks (0x02006600), loadVehicles (0x02006834),
 // ~Unk_02006914 (0x02006900), Unk_02006914 (0x02006914), each followed by the copies it first needs.

@@ -2,6 +2,7 @@
 
     python windows/add_unit.py <src.cpp> <text lo> <text hi> [.data lo hi] [.bss lo hi]   dry run: what would change
     python windows/add_unit.py ... --write
+    python windows/add_unit.py ... --rename-only [--write]   a unit already in delinks.txt: only the names
 
 The object is compiled with windows/match.py; each ROM function in lo..hi takes the name of the object's function
 with the same bytes (relocated words aside). When several have them: the name symbols.txt already has, else the one
@@ -19,8 +20,9 @@ CFG = ROOT / "dsd-config/arm9"
 
 
 def main():
-    args = [a for a in sys.argv[1:] if a != "--write"]
+    args = [a for a in sys.argv[1:] if a not in ("--write", "--rename-only")]
     write = "--write" in sys.argv
+    rename_only = "--rename-only" in sys.argv
     src, lo, hi = args[0], int(args[1], 16), int(args[2], 16)
     sections = [(".text", lo, hi)]
     rest = args[3:]
@@ -34,16 +36,35 @@ def main():
     # D2, the linker keeps the referenced one
     used = match.obj_referenced(obj)
     renames = {}
-    for a, size, name, _ in match.rom_functions(lo, hi):
-        hits = [f for f in funcs if f["size"] == size and not match.bad_bytes(rom_bytes, f, a, size)]
-        if not hits:
-            sys.exit(f"{a:#010x} {name}: no function of the object has its bytes")
-        hits = [f for f in hits if f["name"] in used] or hits
-        new = match.best_hit(hits, a, size, name)["name"]
-        if new != name:
-            renames[a] = (name, new)
+    # twice: the second time the ROM's call targets already carry the names the first pass gave them, so a copy
+    # that calls the renamed function wins over one with the same bytes that calls another
+    for _ in range(2):
+        cache = match.rom_relocs.__defaults__[0]
+        if renames and cache:
+            by_old = {old: new for old, new in renames.values()}
+            for k, v in list(cache.items()):
+                cache[k] = by_old.get(v, v)
+        taken = set()  # a name goes to one address: of copies with the same bytes, the next takes another
+        for a, size, name, _ in match.rom_functions(lo, hi):
+            hits = [f for f in funcs if f["size"] == size and not match.bad_bytes(rom_bytes, f, a, size)]
+            if not hits:
+                sys.exit(f"{a:#010x} {name}: no function of the object has its bytes")
+            hits = [f for f in hits if f["name"] in used] or hits
+            hits = [f for f in hits if f["name"] not in taken] or hits
+            new = match.best_hit(hits, a, size, name)["name"]
+            taken.add(new)
+            if new != name:
+                renames[a] = (name, new)
     for a, (old, new) in sorted(renames.items()):
         print(f"  {a:#010x} {old} -> {new}")
+
+    if rename_only:
+        if write:
+            rename_symbols(renames)
+            print("written")
+        else:
+            print("dry run; --write to change dsd-config")
+        return
 
     unit = "src/" + Path(src).stem + ".o"
     block = [f"{unit}:", "    complete"] + [f"    {s:<11} start:{l:#010x} end:{h:#010x}" for s, l, h in sections]
@@ -71,6 +92,11 @@ def main():
         return
     lines[at:at] = block + [""]
     d.write_text(nl.join(lines), encoding="latin-1", newline="")
+    rename_symbols(renames)
+    print("written")
+
+
+def rename_symbols(renames):
     p = CFG / "symbols.txt"
     sym = p.read_text(encoding="latin-1").splitlines(keepends=True)
     for i, ln in enumerate(sym):
@@ -78,7 +104,6 @@ def main():
         if m and int(m.group(3), 16) in renames and m.group(1) == renames[int(m.group(3), 16)][0]:
             sym[i] = renames[int(m.group(3), 16)][1] + ln[len(m.group(1)):]
     p.write_text("".join(sym), encoding="latin-1", newline="")
-    print("written")
 
 
 if __name__ == "__main__":

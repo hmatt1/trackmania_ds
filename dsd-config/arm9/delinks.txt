@@ -1090,6 +1090,12 @@ src/unk_0204288c.o:
     .text       start:0x0204288c end:0x020437a0
     .data       start:0x020dd35c end:0x020dd388
 
+src/unk_02043858.o:
+    complete
+    .text       start:0x02043858 end:0x02046db4
+    .data       start:0x020dd390 end:0x020dd440
+    .bss        start:0x020f3614 end:0x020f3614
+
 src/unk_02070014.o:
     complete
     .text       start:0x02070014 end:0x02070678

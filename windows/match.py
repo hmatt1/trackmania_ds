@@ -80,7 +80,14 @@ def best_hit(hits, addr, size, current):
         if f["name"] == current:
             return f
     rel = rom_relocs(addr, size)
-    return max(hits, key=lambda f: sum(1 for off, n in f["rel"].items() if rel.get(off) == n))
+    # then the name most like the current one (a class renamed: the same member of the same template)
+    import difflib
+    # (a placeholder name like func_02044ae4 says nothing: then the earliest copy in the object, whose functions
+    # are in the ROM's order)
+    placeholder = re.match(r"(func|data)_", current) is not None
+    return max(hits, key=lambda f: (sum(1 for off, n in f["rel"].items() if rel.get(off) == n),
+                                    0 if placeholder else difflib.SequenceMatcher(None, f["name"], current).ratio(),
+                                    -f["shndx"]))
 
 
 def obj_functions(path):

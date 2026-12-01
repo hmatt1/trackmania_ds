@@ -1,0 +1,180 @@
+// Tables of named, counted entries, one per tag type, and counted ids into them.
+//
+// Unk_020069f8_T<T> is a table (a singleton, created on first use) of entries with a name (Unk_02080fc4) and a
+// count; Unk_020069b8_T<T> holds an id into it (-1: none), counting the entry up while it does. Ten tag types use
+// them (src/unk_02043858.cpp has their functions). The tags are named after their table's s_instance.
+// Names are placeholders except where the code shows what a thing is: id, refCount, addRef, release, lookup.
+#ifndef UNK_020069B8_H
+#define UNK_020069B8_H
+
+#include <nitro/types.h>
+#include <string>
+#include <vector>
+
+// A name kept in a pool (data_020fc3e0); unk_00 is its offset there (0x02080fc4 .. 0x02080fc4 + 0x48).
+extern char* data_020fc3e0;
+
+struct Unk_02080fc4 {
+    u32 unk_00;
+
+    Unk_02080fc4();
+    Unk_02080fc4(const Unk_02080fc4& other);
+    ~Unk_02080fc4();
+    Unk_02080fc4& operator=(const Unk_02080fc4& other);
+    Unk_02080fc4& func_02080f4c(const char* str);
+    const char* c_str() const { return data_020fc3e0 + unk_00 + 4; }
+};
+
+// addRef is ARM code in the ROM (0x02006768); the constructor is Thumb (0x020449a4).
+#include <nitro/code32.h>
+struct Unk_02006a40_Elem {
+    Unk_02080fc4 unk_00;
+    s32 refCount;
+
+    Unk_02006a40_Elem();
+    void addRef() { refCount++; }
+};
+#include <nitro/codereset.h>
+
+inline Unk_02006a40_Elem::Unk_02006a40_Elem() : refCount(0) {}
+
+// unk_00: id -> slot, unk_0C: slot -> id, unk_18: free ids, unk_24: the entries by slot; unk_30 entries,
+// unk_32 the most there have been, unk_34 ids handed out.
+struct Unk_02006a40 {
+    std::vector<s16> unk_00;
+    std::vector<s16> unk_0C;
+    std::vector<s16> unk_18;
+    std::vector<Unk_02006a40_Elem> unk_24;
+    s16 unk_30;
+    s16 unk_32;
+    s16 unk_34;
+
+    Unk_02006a40() : unk_30(0), unk_32(0), unk_34(0) {}
+    Unk_02006a40_Elem* getElem(int index) { return &unk_24[unk_00[index]]; }
+
+    // Unk_020069f8_T<T>::func_02044d1c's and func_02044db4's work (inlined into them).
+    void func_02044d1c(int id) {
+        s16 slot = unk_00.at(id);
+        unk_30--;
+        if (slot != unk_30) {
+            s16 other = unk_0C.at(unk_30);
+            unk_24.at(slot) = unk_24.at(unk_30);
+            unk_00.at(other) = slot;
+            unk_0C.at(slot) = other;
+        }
+        unk_24.at(unk_30) = Unk_02006a40_Elem();
+        unk_18.push_back(id);
+    }
+    int func_02044db4() {
+        s16 slot = unk_30++;
+        if (unk_30 > unk_32) {
+            unk_32 = unk_30;
+        }
+        if (slot >= (int)unk_24.size()) {
+            unk_00.capacity();
+            u32 n = (slot + 8) & ~7;
+            unk_24.resize(n);
+            unk_0C.resize(n, -1);
+        }
+        int id;
+        if (unk_18.size() != 0) {
+            id = unk_18.back();
+            unk_18.pop_back();
+        } else {
+            id = unk_34++;
+            if (id >= (int)unk_00.size()) {
+                unk_00.capacity();
+                unk_00.resize((id + 8) & ~7, -1);
+            }
+        }
+        unk_00.at(id) = slot;
+        unk_0C.at(slot) = id;
+        return id;
+    }
+};
+
+struct Unk_02006a70 {
+    u8 unk_00;
+    u8 unk_01;
+    u8 unk_02;
+    Unk_02006a70() {
+        unk_00 = 0;
+        unk_01 = 1;
+        unk_02 = 0x5c;
+    }
+};
+
+// unk_00: 0 makes names lower case; unk_01: '/' and '\\' in names become unk_02.
+struct Unk_02006a30 {
+    u8 unk_00;
+    u8 unk_01;
+    s8 unk_02;
+    Unk_02006a30() {
+        unk_00 = 0;
+        unk_01 = 1;
+        unk_02 = 0x5c;
+    }
+};
+
+template <class T>
+struct Unk_020069f8_T {
+    Unk_02006a70 unk_00;
+    Unk_02006a40 unk_04;
+    Unk_02006a30 unk_3C;
+
+    static Unk_020069f8_T* s_instance;
+    static Unk_020069f8_T* getInstance() {
+        if (s_instance == 0) {
+            s_instance = new Unk_020069f8_T();
+        }
+        return s_instance;
+    }
+    Unk_02006a40* getUnk04() { return &unk_04; }
+    static Unk_02006a40_Elem* lookup(int id) { return getInstance()->getUnk04()->getElem(id); }
+
+    // The object has these in the reverse of their order here.
+    static int func_02044ea4(const char* name);
+    static int func_02044db4(const char* name);
+    static void func_02044d1c(int id);
+    static std::string func_02044c4c(const char* name);
+};
+
+template <class T>
+Unk_020069f8_T<T>* Unk_020069f8_T<T>::s_instance;
+
+template <class T>
+struct Unk_020069b8_T {
+    typedef Unk_020069f8_T<T> M;
+    s32 id;
+
+    // The object has these in the reverse of their order here.
+    void release();
+    Unk_020069b8_T(const char* str);
+    const char* func_020444e4();
+    Unk_020069b8_T& operator=(const Unk_020069b8_T& other);
+    Unk_020069b8_T& func_020443bc(const char* str);
+    Unk_020069b8_T(const Unk_020069b8_T& other) : id(other.id) {
+        if (id >= 0) {
+            M::lookup(id)->addRef();
+        }
+    }
+    ~Unk_020069b8_T() { release(); }
+};
+
+// The tag types.
+struct Unk_020e54cc;
+struct Unk_020f35f0;
+struct Unk_020f35f4;
+struct Unk_020f35f8;
+struct Unk_020f35fc;
+struct Unk_020f3600;
+struct Unk_020f3604;
+struct Unk_020f3608;
+struct Unk_020f360c;
+struct Unk_020f3610;
+
+typedef Unk_020069f8_T<Unk_020e54cc> Unk_020069f8;
+typedef Unk_020069b8_T<Unk_020e54cc> Unk_020069b8;
+typedef Unk_020069b8_T<Unk_020f3608> Unk_02044310;
+
+#endif
