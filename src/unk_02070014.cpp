@@ -1,8 +1,8 @@
 // 0x02070014..0x02070678 (.text): one translation unit, Thumb.
 //
 // Unk_02053a78 holds a Lua value in the registry (luaL_ref; luaL_unref when destroyed). Every function here is built
-// on the Lua API, and the names say which calls they make. The object has the functions in the reverse of their order
-// here; a function is inlined only where it is defined above its caller.
+// on the Lua API, and the names say which calls they make (src/unk_02053a78.h). The object has the functions in the
+// reverse of their order here.
 #include <nitro/types.h>
 
 #define LUA_NUMBER int  // the game's Lua: lua_Number is an int (src/vendor/lua/tm_prefix.h)
@@ -11,41 +11,7 @@ extern "C" {
 #include "vendor/lua/include/lauxlib.h"
 }
 
-// Three numbers in a row (0x020704ec reads elements 1, 2 and 3 of a table into it).
-struct Unk_020704ec_Result {
-    lua_Number unk_00;
-    lua_Number unk_04;
-    lua_Number unk_08;
-    Unk_020704ec_Result(lua_Number a, lua_Number b, lua_Number c) : unk_00(a), unk_04(b), unk_08(c) {}
-};
-
-struct Unk_02053a78 {
-    u32 type;   // topType(): 0 nil, 1 boolean, 2 number, 3 string, 4 table, 5 function, 6 anything else
-    lua_State* L;
-    s32 ref;
-
-    Unk_02053a78(lua_State* L, int index);
-    ~Unk_02053a78();
-    Unk_02053a78& operator=(const Unk_02053a78& rhs);
-    BOOL isNil();
-    const char* toString();
-    Unk_020704ec_Result func_020704ec();
-    int count();
-    BOOL inRange(u32 i);
-    BOOL has(const char* key);
-    u32 getType(int i);
-    Unk_02053a78 get(const Unk_02053a78& key);
-    lua_Number getNumber(int i);
-    lua_Number getNumber(const char* key);
-    const char* getString(int i);
-    const char* getString(const char* key);
-    BOOL getBool(const char* key);
-    Unk_02053a78 get(int i);
-    Unk_02053a78 get(const char* key);
-    Unk_02053a78 first();
-    Unk_02053a78 next(const Unk_02053a78& key);
-    u32 topType();
-};
+#include "unk_02053a78.h"
 
 Unk_02053a78::Unk_02053a78(lua_State* L, int index) {
     type = 6;

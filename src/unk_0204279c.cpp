@@ -8,14 +8,9 @@
 
 #include <nitro/code32.h>
 
-#include "unk_02042750.h"
+#include "unk_02042aa4.h"
+#include "unk_020ffc44.h"
 
-struct Unk_020ffc44 {
-    u8 unk_00[0x1d];
-    u8 unk_1D;
-};
-
-extern Unk_020ffc44* data_020ffc44;
 extern void* data_020ffbe0;
 
 extern "C" {
@@ -24,13 +19,6 @@ void func_0208a6dc(void* p, int a);
 void func_02091a18(Unk_020ffc44* p, int a, int b, int c);
 void func_020935ac(int a, int b, int c);
 }
-
-struct Unk_02042858 : Unk_02042750 {
-    Unk_02042858();
-    virtual ~Unk_02042858();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-};
 
 s32 data_020dd334 = 1;
 

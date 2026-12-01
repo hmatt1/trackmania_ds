@@ -478,7 +478,10 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     the source keeps from being inlined with `#pragma auto_inline off` around its definition. The constructor of
     `Unk_02042858` is not inlined because it is in another object;
   - an object's `.data` is sorted by size: its 4-byte globals, then its vtables, smallest first. So a 4-byte word
-    between two vtables, as `data_020dd334` is, starts an object;
+    between two vtables, as `data_020dd334` is, starts an object. Items of the same size are not in the order of
+    their definitions: the order depends on every name the file declares. When `unk_020052cc.cpp` started to
+    include `src/unk_02042aa4.h` (and with it `<vector>`), its three `.bss` words came out in another order, and
+    their definitions are now in the order that gives the ROM's;
   - the copies of a vtable's inline functions are placed D1, the inline virtual functions, D0;
   - a class whose virtual functions are all inline or pure gets its vtable only where its constructor or
     destructor is used, for example by `delete` through a pointer to it.

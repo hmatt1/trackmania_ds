@@ -8,6 +8,8 @@
 
 #include <nitro/code32.h>
 #include "unk_02006588.h"
+#include "unk_02042aa4.h"
+#include "unk_020ffc44.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
@@ -17,46 +19,13 @@ struct Unk_020f35e0 {
     u32 unk_3C;  // anded with Unk_02042aa4::unk_04[i]
 };
 
-struct Unk_020ffc44;
-
 extern Unk_020f35e0* data_020f35e0;
-extern Unk_020ffc44* data_020ffc44;
 
 extern "C" {
 void func_0203e0a8(Unk_020f35e0* p);
 void func_0203e0f4(Unk_020f35e0* p);
 void func_02091a74(Unk_020ffc44* p);
 }
-
-// ---- Unk_02042aa4 ----
-
-struct Unk_02042aa4 {
-    Unk_02042aa4();
-    virtual ~Unk_02042aa4();
-    void func_0204288c(u32 flags);
-    void func_020428f0(u32 flags);
-    void func_02042954(int arg);
-    void func_020429e8(int i);
-    Unk_02042750* func_020429f4(int i);
-    void func_020429fc(Unk_02042750* obj);
-    void func_02042b70();
-
-    std::vector<u32> unk_04;            // per index: the object's unk_08
-    std::vector<Unk_02042750*> unk_10;  // per index: the object
-    Unk_02042750* unk_1C;
-    Unk_02042750* unk_20;
-    s32 unk_24;
-    s32 unk_28;
-};
-
-
-// src/unk_0204279c.cpp
-struct Unk_02042858 : Unk_02042750 {
-    Unk_02042858();
-    virtual ~Unk_02042858();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-};
 
 // The classes 0x02042b70 creates (src/unk_0204279c.cpp has Unk_02042858). Each one's base is what its
 // constructor calls (or, inlined, the vtable it stores first); the ones in between are named after their

@@ -10,6 +10,8 @@
 #include <nitro/code32.h>
 
 #include "unk_02006588.h"
+#include "unk_02042aa4.h"
+#include "unk_020ffc44.h"
 
 #include <stdio.h>
 
@@ -180,19 +182,14 @@ extern Unk_027e0bb8* data_027e0bb8;
 extern Unk_020f35d0* data_020f35d0;
 extern Unk_0203ddb0* data_020f35dc;
 extern Unk_020f361c* data_020f361c;
-// src/unk_02042750.cpp
-struct Unk_02042aa4 {
-    void func_020429e8(int i);
-};
-
-extern Unk_02042aa4* data_020f3634;
 extern Unk_020ffc58* data_020ffc58;
-extern void* data_020ffc44;
 extern Unk_020a79ac* data_020ffca4;
 
-u32 data_020e54c8;
+// The object's .bss has these at 0x020e54c0, 0x020e54c4, 0x020e54c8. The compiler's order for them depends on
+// every name the file declares (not only on this order); with the headers included above, this order gives it.
 u32 data_020e54c4;
 Unk_020e54c0* data_020e54c0;
+u32 data_020e54c8;
 
 Unk_02126ee4_Entry* func_ov002_02126ee4(void* table, u32 id);
 s32 func_ov002_021150ac(Unk_ov002_0212e598* p, Unk_ov002_0212e598_Elem* elem);
@@ -223,7 +220,7 @@ void func_ov002_02116ee4(Unk_ov002_02119484* p, int a);
 void func_0203d9a0(Unk_020f35d0* p, void* a, int b);
 void func_020cbcf0(u32 a, s32 b);
 void func_020a759c(Unk_020a79ac* p);
-void func_02091a58(void* p, int a, int b, int c);
+void func_02091a58(Unk_020ffc44* p, int a, int b, int c);
 }
 
 static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {

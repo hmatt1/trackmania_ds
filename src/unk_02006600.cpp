@@ -1,10 +1,11 @@
 // 0x02006600..0x02006dfc (.text), 0x020db71c..0x020db760 (.data), 0x020e54cc (.bss): one translation unit.
 //
 // Most of its code is copies of inline functions and std::vector templates (CodeWarrior binding 13, "multidef"):
-// the linker keeps the first copy in link order, so the rest of the game calls these. The classes are written the
-// way a header would have them (everything in the class body), and the compiler's own choice of what to inline and
-// what to emit out of line gives the ROM's functions, in the ROM's order, once the linker has removed the ones
-// nothing refers to (the C2/D2 copies, Unk_02060598_Ptr's destructor, ~Unk_02006a40, ~__vec_deleter<Elem>).
+// the linker keeps the first copy in link order, so the rest of the game calls these. Its classes are the ones of
+// src/unk_020069b8.h (the table, its element and the handle, as instances of the templates there) and
+// src/unk_02053a78.h, and the compiler's own choice of what to inline and what to emit out of line gives the ROM's
+// functions, in the ROM's order, once the linker has removed the ones nothing refers to (the C2/D2 copies,
+// Unk_02060598_Ptr's destructor, ~Unk_02006a40, ~__vec_deleter<Elem>).
 // Flags: manifest.toml's cflags (-O4,p -thumb -inline on,auto -str pool).
 #include <nitro/types.h>
 
@@ -17,21 +18,7 @@
 #include <vector>
 
 #include "unk_020069b8.h"
-
-struct lua_State;
-
-// A Lua value held in the registry: luaL_ref on creation and assignment, luaL_unref on destruction. type is the
-// game's own code for lua_type (0x02070014; 0 is nil).
-struct Unk_02053a78 {
-    u32 type;
-    lua_State* L;
-    s32 ref;
-    ~Unk_02053a78();
-    Unk_02053a78 first();                       // lua_pushnil + lua_next: the first key of the table
-    Unk_02053a78 next(const Unk_02053a78& key); // lua_next: the key after key
-    Unk_02053a78& operator=(const Unk_02053a78& rhs);
-    const char* toString();                     // lua_tostring
-};
+#include "unk_02053a78.h"
 
 // A counted object (count at +4, deleted through the vtable at zero) holding a lua_State.
 struct Unk_02060598_Obj {
