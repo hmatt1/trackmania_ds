@@ -51,8 +51,18 @@ one change that flips the result was found. Then the change was carried back int
 
 - **A function called from one place is always inlined.** Tested up to 30 statements, defined before or after the
   caller.
-- **A function called from two or more places is inlined only while it is small.** Tested. With 2 or 3 calls the
-  limit is between 14 and 16 simple statements; with 109 calls between 8 and 12.
+- **A function called from two or more places is inlined only while it is small.** Tested, with one caller holding
+  all the calls. The limit looks like a cap per function plus a budget for the caller of roughly 1000 statements in
+  all:
+
+  | Calls | Inlined up to (simple statements) |
+  |---|---|
+  | 2 to 64 | 14 |
+  | 109 | 8 |
+  | 200 | 4 |
+
+  So more callers in the original (a function the link later dropped, say) would not have kept the two-line sprite
+  setters out of line.
   - Statements that make no code count toward the size: `((void)0)` (NitroSDK's `SDK_ASSERT` in a FINALROM build),
     `(void)(expr)`, `if (0) {...}`. 20 `((void)0)` or 8 `if (0)` blocks stop a two-statement function from being
     inlined at two calls.
