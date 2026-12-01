@@ -52,13 +52,20 @@ one change that flips the result was found. Then the change was carried back int
 - **A function called from one place is always inlined.** Tested up to 30 statements, defined before or after the
   caller.
 - **A function called from two or more places is inlined only while it is small.** Tested. With 2 or 3 calls the
-  limit is between 14 and 16 simple statements.
+  limit is between 14 and 16 simple statements; with 109 calls between 8 and 12.
   - Statements that make no code count toward the size: `((void)0)` (NitroSDK's `SDK_ASSERT` in a FINALROM build),
     `(void)(expr)`, `if (0) {...}`. 20 `((void)0)` or 8 `if (0)` blocks stop a two-statement function from being
     inlined at two calls.
-  - So a function the ROM calls although it is tiny probably had more source than code. That is the case for the
-    sprite setters at `0x0203e434`, `0x0203e450` and `0x0203e46c`. It may also be the case for the two calls the
-    README explains with file splits (`func_020429fc`, `0x02041f34`).
+  - Statements count, not their size: an assertion with a long condition counts as one with a short one.
+  - What folds away before the check does not count. A setter that calls an inline function switching on a
+    constant (folding to one bit operation) is still inlined, and so is one with a dead `if (0)` block of calls.
+  - So a function the ROM calls although it is tiny probably had more source than code:
+    - The sprite setters at `0x0203e434`, `0x0203e450` and `0x0203e46c` (two calls each) need 14 `SDK_ASSERT`s
+      each.
+    - `func_020429fc` (109 calls) needs 5. With them, `unk_0204288c.cpp` and `unk_02042a10.cpp` as one file match
+      the ROM too.
+    - It cannot be the case for `0x02041f34`, which has one caller in its files: a function called once is always
+      inlined, so that file split is needed.
 - **Not limits:** the caller's size (tested up to 400 statements), the number of calls of a small function (160),
   and a budget for the whole file (400 functions, each called once).
 - **Defined before or after the caller makes no difference.** Tested, also with `-inline noauto`. The help's claim
@@ -137,7 +144,11 @@ the order of their sections, so their order in the object is their order in the 
 - **Explicitly instantiated static members** become ordinary definitions, mixed in with the globals and no longer
   multidef. Tested. Do not use explicit instantiation to order them.
 - **`new T()`, where `T` has no user-declared constructor**, does not zero `T`'s scalar fields with this compiler.
-  Seen (`0x0203fcac`). A field the ROM zeroes there must have a type with a constructor of its own.
+  Seen (`0x0203fcac`).
+  - `Unk_020f3614` zeroes its `u32` at `+0x18` (a count, from how `0x0206073c` uses it) in a constructor declared
+    in the class body and defined `inline` after it.
+  - Defined in the class body, the constructor changes the order of the template copies (above). Defined after the
+    class, it does not.
 
 ## Linking details
 
@@ -155,7 +166,8 @@ the order of their sections, so their order in the object is their order in the 
   not reproduced it.
 - Why `addRef` is never inlined.
 - What the source of the sprite setters had in place of `#pragma auto_inline off` in `unk_0203df5c.cpp`. Something
-  made them bigger than their code; assertions that compile to nothing fit.
-- Whether the two calls the README explains by splitting files (`0x02042b70` to `func_020429fc`, `0x02041d50` to
-  `0x02041f34`) are instead functions with code-free statements in one file. The data allowed the splits but did not
-  require them.
+  made them bigger than their code: about 14 code-free statements each, which is a lot for a two-line setter.
+- Whether `unk_0204288c.cpp` and `unk_02042a10.cpp` are one file with 5 code-free statements in `func_020429fc`, or
+  two files. Both match.
+- What the original referred to the tables with, before `vf0`, in the order of their `s_instance` copies
+  (`func_tables` in `unk_0203df5c.cpp` stands for it). No accessor or other function in the ROM shows it.

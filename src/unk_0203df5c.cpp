@@ -382,17 +382,18 @@ struct Unk_020f3614_0C {
     u32 unk_00;
 };
 
-// A 4-byte member whose constructor zeroes it.
-struct Unk_020f3614_18 {
-    s32 unk_00;
-    Unk_020f3614_18() : unk_00(0) {}
-};
-
+// A singleton (0x0203fcac); Unk_02060a0c::func_02060598 and func_0206073c (Thumb, elsewhere) use it. unk_18 is a
+// count they raise to a new maximum. The constructor is defined outside the class: defined in it, it changes the
+// order of the object's template copies.
 struct Unk_020f3614 {
     std::vector<Unk_0203fb10> unk_00;
     std::list<Unk_020f3614_0C> unk_0C;
-    Unk_020f3614_18 unk_18;
+    u32 unk_18;
+
+    Unk_020f3614();
 };
+
+inline Unk_020f3614::Unk_020f3614() : unk_18(0) {}
 
 // A singleton of T, created on first use (0x0203fcac is T = Unk_020f3614's).
 template <class T>

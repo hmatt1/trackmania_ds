@@ -553,8 +553,8 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     value read through an inline function counts as given later than one read from the global. `0x0203e19c` reads
     `data_020ffc5c` through `Unk_020ffc5c_get()`;
   - the order of the deferred template copies at the object's end depends on the source's structure, not on names:
-    a class with a user constructor (here `Unk_020f3614`, whose field at `+0x18` is instead a type whose own
-    constructor zeroes it) pulls its members' destructors ahead, and `<list>` included before `<vector>` puts the
+    a user constructor defined in the class body (here `Unk_020f3614`'s, which is declared there and defined after
+    it) pulls its members' destructors ahead, and `<list>` included before `<vector>` puts the
     list's constructor ahead of the vectors' `allocate`. Where two copies have the same bytes (`D1`/`D2`, `C1`/`C2`)
     the name in `symbols.txt` decides which one the link keeps, so it has to be the one the ROM's place shows;
   - data order: vtables come in `.data` in the reverse of the order their inline functions' copies are emitted,
@@ -562,9 +562,16 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     reverse of their definitions, but the last one last; a template's static members in the reverse of the order the
     file first refers to them. The tables' `s_instance` copies are in the ROM in the order of their tags, which
     `vf0` does not give: an unused inline function refers to them in that order first.
-- **Inlining** (2026-11-30): the game's code has no `#pragma` except the one in `src/unk_0203df5c.cpp` above (the
-  size rule found there may also explain the two cases below: a source with statements that make no code). Two calls
-  the compiler would inline with the game's
+- **Inlining** (2026-11-30): the game's code has no `#pragma` except the one in `src/unk_0203df5c.cpp` above. The
+  size rule found there was checked against the two cases below
+  (`docs/2026-11-30_mwcc_compiler_behaviour.md`):
+  - `0x02041f34` has one caller in its two files, and a function called once is always inlined, so that split is
+    needed;
+  - `func_020429fc` is called 109 times, where the limit is 8 to 12 statements. With 5 `SDK_ASSERT`s added it is not
+    inlined, and one file `0x0204288c` to `0x020437a0` matches every function in the ROM's order. So for that pair a
+    split and one file with code-free statements both fit; the split is kept.
+
+  Two calls the compiler would inline with the game's
   flags (`-inline on,auto`) are calls in the ROM: `0x02042b70` to `func_020429fc` (`0x14` bytes, 109 times) and
   `0x02041d50` to `0x02041f34`. What was tried, each against the ROM's bytes:
   - the compiler's limits: a small function is inlined into a caller of any size (up to 160 calls), defined before
