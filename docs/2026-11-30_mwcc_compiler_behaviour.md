@@ -100,6 +100,17 @@ one change that flips the result was found. Then the change was carried back int
   - `#pragma auto_inline off` around the caller (it only affects functions not declared `inline`);
   - all 24 `mwccarm` builds held. 1.2 SP3 and SP4 give the same results, and every other build matches far fewer
     functions.
+- **The same again in `unk_0203ff90.cpp`:** `0x02040b5c` calls the copy of a player's state (`0x02040ed4`, one
+  struct assignment) four times, and the ROM keeps the calls; the three handlers that make the same assignment
+  inline it. The file has `#pragma auto_inline off` around the helper, as for the sprite setters. Seen.
+- **`memset` with a small constant size is inlined** as byte stores: `memset(name, 0, 10)` gives ten `strb` in
+  `0x02041114`; a loop does not. Seen.
+- **An inline helper's parameter types matter:** `setBit(u16* v, int i, u32 b)` gives `0x0204071c`'s code, the same
+  helper with `u16&` does not. Seen.
+- **Calls between files are what one-line functions that are never inlined mean.** `0x020416bc` to `0x02041c40`
+  are two classes whose members are one or two lines and are called, never inlined, from `0x0203ff90` to
+  `0x020416bc` and from each other; as three files every function matches, and each has a mark in `.data` (the
+  string pool, a vtable, an `allocate` string). Seen.
 - **Things that do not stop inlining:**
   - the caller and callee being in different ARM/Thumb regions: a Thumb-region function inlines into ARM code;
   - a virtual base in the class;
@@ -121,8 +132,8 @@ one change that flips the result was found. Then the change was carried back int
 ## Registers
 
 - **Locals live across calls get `r4` upwards in the reverse of the order they are given their values.** Tested.
-  The local given its value last gets `r4`. Neither the declaration order nor the number of uses matters, and the
-  `register` keyword is ignored.
+  The local given its value last gets `r4`. In straight code neither the declaration order nor the number of uses
+  matters (but see loops below), and the `register` keyword is ignored.
 - What counts as "given":
   - **A `new` expression's result** counts as given late (its temporary), so a pointer from `new` tends to get
     `r4`.
@@ -133,6 +144,20 @@ one change that flips the result was found. Then the change was carried back int
     (`if (flag && c->f())`) changes the order; with the pointer from a call or an inline getter, it does not.
 - Parameters live across the whole function get registers from the top (`r9`, `r8`, `r7` for `this`, `a`, `b`).
   Seen.
+- **Locals assigned inside loops can follow the order of their declarations instead.** Seen in `unk_0203ff90.cpp`:
+  - in `0x02040f70` both loops' locals had the ROM's registers only with every local declared at the top of the
+    function, C style, in one order (the last declared gets the lowest register); no order of assignments did it;
+  - in `0x020408d8` the same for `bit` and a vector pointer.
+  - A small test with straight code (two call results, no loop) follows the assignment order whatever the
+    declarations' order (tested). So try both when registers are swapped.
+- **A conversion counts as a later assignment.** Seen: in `0x02041170` the message pointer and its type swap
+  registers between `u32 type = *(u32*)msg;` and `int type = *(u32*)msg;` (the ROM's); no loop shape or
+  declaration order changed them.
+- **Splitting an expression into statements changes the scratch registers.** Seen: `0x020408d8` needs
+  `v = (v >> 4) & 0x7f; flags |= v << 8;`; the one-statement form swaps `r1` and `r2`.
+- **A pointer to a member struct** (`Unk_020f3618_8DC* s = &unk_8DC;`) makes the compiler load the member's offset
+  into a register and address fields from it (`ldr r2, =0x8dc; add ip, r0, r2`), where `unk_8DC.f` uses immediate
+  offsets. Seen in `0x0203ff90`.
 
 ## Order of data
 
@@ -153,6 +178,21 @@ the order of their sections, so their order in the object is their order in the 
   and its end. Strings used inside `allocator<T>::allocate` are static locals of their own, one per instance.
 - **Explicitly instantiated static members** become ordinary definitions, mixed in with the globals and no longer
   multidef. Tested. Do not use explicit instantiation to order them.
+- **A local array's initial values** (`u32 shifts[3] = {0, 8, 16};`) are an anonymous `.rodata` item, copied to the
+  stack with `ldm`/`stm`. Two of them come out in the reverse of the order their functions are compiled. Seen in
+  `unk_0203ff90.cpp`, where the ROM has the other order: a `static const` struct defined just before the
+  earlier-compiled function, and copied by the later one, comes after it. Defined at the top of the file it changed
+  the order of the file's `.data` items. A guess at what the original had.
+- **Constants for pointers to member functions** (`&Unk_020f3618::func_020407dc`) are 8-byte `.data` items (function,
+  adjustment), and an empty one is the runtime's `__ptmf_null` (`cxxabi_ptmf.o`, `0x020d9344`). Seen.
+- **Loops over a vector:** with a `u32` index and a call in the body, the compiler adds a second register for
+  `i * 4`; with an `int` index it does not (`0x02040b5c`). In `0x020407dc` a `u32 bit = 1 << i;` local did the same,
+  and writing `(1 << i)` twice did not. Seen.
+- **A struct copy shows the struct's layout:** fields copied one by one are scalars; three words copied with
+  `ldm`/`stm` are a nested struct. `Unk_020f3618_14` is three `fx32`s, a struct of three words, a word and a `u16`
+  (`ldrh`, unsigned). Seen.
+- **A message struct with a constructor** (`Msg() : type(5) {}`) stores the type before its members' constructors
+  run, which is the ROM's order in `0x02040b5c`; assigning the type after does not give it. Seen.
 - **`new T()`, where `T` has no user-declared constructor**, does not zero `T`'s scalar fields with this compiler.
   Seen (`0x0203fcac`).
   - `Unk_020f3614` zeroes its `u32` at `+0x18` (a count, from how `0x0206073c` uses it) in a constructor declared
@@ -169,6 +209,10 @@ the order of their sections, so their order in the object is their order in the 
   vtable's start in `relocs.txt`, and no symbol at the `+8` address.
 - **An object that holds multidef `.bss` copies needs a `.bss` range in `delinks.txt`**, even an empty one, at the
   place its copies would go.
+- **A class with a virtual base** has a vtable with one more word at its start (the base's offset), so its
+  constructor stores `vtable + 0xc`, and the base's part of the vtable `+ 0x20` (`Unk_020418d0`, `0x020dd29c`):
+  `add:0xc` and `add:0x20` in `relocs.txt`. The delinker wants a symbol at the vtable's start, or the string pool
+  before it seems to run into it.
 
 ## Still open
 
@@ -181,3 +225,6 @@ the order of their sections, so their order in the object is their order in the 
   two files. Both match.
 - What the original referred to the tables with, before `vf0`, in the order of their `s_instance` copies
   (`func_tables` in `unk_0203df5c.cpp` stands for it). No accessor or other function in the ROM shows it.
+- In `unk_0203ff90.cpp`: what kept `0x02040ed4` out of line (the pragma stands for it), and whether `0x0204037c`'s
+  shift table was a constant of its own (`s_shifts`) or something else that comes after `0x020404ac`'s.
+- When the declaration order and when the assignment order decides the registers (see "Registers").

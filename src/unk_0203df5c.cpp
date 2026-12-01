@@ -10,6 +10,7 @@
 #include <vector>
 #include <list>
 
+#include "unk_020065f0.h"
 #include "unk_020069b8.h"
 #include "unk_02042600.h"
 #include "unk_02042aa4.h"
@@ -45,54 +46,6 @@ extern u32 OVERLAY_2_ID[];
 extern u32 OVERLAY_3_ID[];
 }
 #define OVERLAY_ID(n) ((FSOverlayID)OVERLAY_##n##_ID)
-
-// Counted objects: the count is in a virtual base.
-struct Unk_020065f0 {
-    virtual ~Unk_020065f0() {}
-    s32 refCount;
-};
-
-// A counted pointer.
-template <class T>
-struct Unk_0203fb84_T {
-    T* ptr;
-
-    void release() {
-        if (ptr != 0) {
-            Unk_020065f0& p = *ptr;
-            p.refCount--;
-            if (p.refCount == 0) {
-                delete &p;
-            }
-        }
-    }
-    void addRef() {
-        if (ptr != 0) {
-            ptr->refCount++;
-        }
-    }
-    Unk_0203fb84_T() : ptr(0) {}
-    Unk_0203fb84_T(const Unk_0203fb84_T& other) : ptr(other.ptr) { addRef(); }
-    ~Unk_0203fb84_T() { release(); }
-    Unk_0203fb84_T& operator=(T* p) {
-        if (ptr != p) {
-            if (ptr != 0) {
-                Unk_020065f0& b = *ptr;
-                b.refCount--;
-                if (b.refCount == 0) {
-                    delete &b;
-                }
-            }
-            ptr = p;
-            if (ptr != 0) {
-                ptr->refCount++;
-            }
-        }
-        return *this;
-    }
-    T* operator->() const { return ptr; }
-    operator T*() const { return ptr; }
-};
 
 struct Unk_020538ec : virtual Unk_020065f0 {
     u8 unk_04[8];

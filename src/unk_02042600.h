@@ -112,7 +112,10 @@ struct Unk_02042710 {
 
 struct Unk_02093828 {
     Unk_02093828();
-    u8 unk_00[0x54];
+    u8 unk_00[4];
+    s32 unk_04;  // copied to Unk_020ffc58::unk_20 by 0x0204037c and 0x020404ac
+    s32 unk_08;  // copied to Unk_020ffc58::unk_24
+    u8 unk_0C[0x48];
 };
 
 struct Unk_02042720 {

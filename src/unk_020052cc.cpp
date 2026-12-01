@@ -10,6 +10,7 @@
 #include <nitro/code32.h>
 
 #include "unk_02006588.h"
+#include "unk_020065f0.h"
 #include "unk_02042aa4.h"
 #include "unk_020ffc44.h"
 
@@ -111,12 +112,6 @@ struct Unk_0212e5c0 {
     s32 unk_150;
     u8 unk_154[0xd];
     u8 unk_161;
-};
-
-// Counted objects: the count is in a virtual base.
-struct Unk_020065f0 {
-    virtual ~Unk_020065f0() {}
-    s32 refCount;
 };
 
 struct Unk_027e0bb8_9C_18 {

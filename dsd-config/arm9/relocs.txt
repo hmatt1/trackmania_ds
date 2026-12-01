@@ -6408,14 +6408,14 @@ from:0x0204184c kind:arm_call to:0x02095580 module:main
 from:0x02041888 kind:arm_call to:0x020955d8 module:main
 from:0x020418b4 kind:load to:0x020ffc5c module:main
 from:0x0204190c kind:load to:0x020db6dc add:0x8 module:main
-from:0x02041910 kind:load to:0x020dd2a8 module:main
-from:0x02041914 kind:load to:0x020dd2bc module:main
+from:0x02041910 kind:load to:0x020dd29c add:0xc module:main
+from:0x02041914 kind:load to:0x020dd29c add:0x20 module:main
 from:0x02041938 kind:arm_call_thumb to:0x02077280 module:main
-from:0x02041944 kind:load to:0x020dd2a8 module:main
-from:0x02041948 kind:load to:0x020dd2bc module:main
+from:0x02041944 kind:load to:0x020dd29c add:0xc module:main
+from:0x02041948 kind:load to:0x020dd29c add:0x20 module:main
 from:0x0204194c kind:load to:0x020db6dc add:0x8 module:main
-from:0x0204196c kind:load to:0x020dd2a8 module:main
-from:0x02041970 kind:load to:0x020dd2bc module:main
+from:0x0204196c kind:load to:0x020dd29c add:0xc module:main
+from:0x02041970 kind:load to:0x020dd29c add:0x20 module:main
 from:0x02041974 kind:load to:0x020db6dc add:0x8 module:main
 from:0x02041984 kind:arm_branch to:0x02041918 module:main
 from:0x02041994 kind:arm_branch to:0x02041950 module:main

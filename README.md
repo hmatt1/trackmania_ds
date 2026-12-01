@@ -562,7 +562,33 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     reverse of their definitions, but the last one last; a template's static members in the reverse of the order the
     file first refers to them. The tables' `s_instance` copies are in the ROM in the order of their tags, which
     `vf0` does not give: an unused inline function refers to them in that order first.
-- **Inlining** (2026-11-30): the game's code has no `#pragma` except the one in `src/unk_0203df5c.cpp` above. The
+- **`src/unk_0203ff90.cpp`, `src/unk_020416bc.cpp` and `src/unk_02041998.cpp`** (2026-11-30; `0x0203ff90` to
+  `0x020416bc`, `0x020416bc` to `0x02041998`, `0x02041998` to `0x02041c40`; `.data` `0x020dd228` to `0x020dd29c`,
+  to `0x020dd2c4`, to `0x020dd2e0`; the first also `.rodata` `0x020da114` to `0x020da12c`), `complete`, all ARM
+  code: `Unk_020f3618` (`data_020f3618`, which `Unk_020f35e0::vf0` creates), the network game's state. It keeps the
+  four players' last states (position, two direction vectors packed to 16 bits a component, flags): where
+  `data_020ffc5c`'s `func_02095580` is true the game sends all four as message 5, elsewhere its own player's as
+  message 4; their names; a table of member
+  functions by message type; and (`unk_A4`) a table `Unk_02041ab0` of `Unk_020418d0`, which sends a message and
+  waits until every player has answered it. Messages go through `data_020ffc5c` (`src/unk_020416bc.h`). A player
+  who left shows `"NetErrorLeft"`. `data_027e0bb4`, the players, is a `std::vector`. `src/unk_020065f0.h` now holds
+  the counted base and pointer that `unk_020052cc.cpp`, `unk_0203df5c.cpp` and the new files each had. What it
+  showed (more in `docs/2026-11-30_mwcc_compiler_behaviour.md`):
+  - three files: the waiting object's and the table's functions are one or two lines and never inlined, and each
+    file has a mark in `.data` (the string pool `0x020dd278`, the vtable `0x020dd29c`, the table's `allocate` string
+    `0x020dd2c4`);
+  - registers: in loops, the order of the locals' declarations (all at the top of the function, C style) decided
+    them where no order of assignments did (`0x02040f70`, `0x020408d8`); `int type = *(u32*)msg` (a conversion)
+    swaps two registers against `u32` (`0x02041170`);
+  - `0x02040b5c` calls the copy of a player's state (`0x02040ed4`) four times, where the handlers inline the same
+    assignment: a second `#pragma auto_inline off` (see "Inlining" below);
+  - the two `{0, 8, 16}` tables in `.rodata` come out in the reverse of the order their functions are compiled, and
+    the ROM has the other order: `0x0204037c` copies a `static const` (`s_shifts`) defined before `0x020404ac`. A
+    guess;
+  - the runtime's `__ptmf_null` (`0x020d9344`, an empty member function pointer) is now named in `symbols.txt`; the
+    waiting object's vtable has a virtual base, so its references are `add:0xc` and `add:0x20`.
+- **Inlining** (2026-11-30): the game's code has no `#pragma` except the ones in `src/unk_0203df5c.cpp` and
+  `src/unk_0203ff90.cpp` above. The
   size rule found there was checked against the two cases below
   (`docs/2026-11-30_mwcc_compiler_behaviour.md`):
   - `0x02041f34` has one caller in its two files, and a function called once is always inlined, so that split is

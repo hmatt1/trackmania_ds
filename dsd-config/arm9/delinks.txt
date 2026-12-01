@@ -1076,6 +1076,22 @@ src/unk_0203df5c.o:
     .data       start:0x020dd130 end:0x020dd228
     .bss        start:0x020f35e0 end:0x020f3618
 
+src/unk_0203ff90.o:
+    complete
+    .text       start:0x0203ff90 end:0x020416bc
+    .data       start:0x020dd228 end:0x020dd29c
+    .rodata     start:0x020da114 end:0x020da12c
+
+src/unk_020416bc.o:
+    complete
+    .text       start:0x020416bc end:0x02041998
+    .data       start:0x020dd29c end:0x020dd2c4
+
+src/unk_02041998.o:
+    complete
+    .text       start:0x02041998 end:0x02041c40
+    .data       start:0x020dd2c4 end:0x020dd2e0
+
 src/unk_02041c40.o:
     complete
     .text       start:0x02041c40 end:0x02041e40
