@@ -458,25 +458,27 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     by the Lua calls it makes (`get`/`getBool`/`getString`/`getNumber` by key or by index, `getType`, `has`,
     `count`, `inRange`, `isNil`, `topType`); `0x020704ec` reads elements 1 to 3 into three words and keeps a
     placeholder. `topType` is not inlined (its switch names every Lua type).
-- **`0x02042750` to `0x020437a0` are three objects** (2026-11-30), `complete` in `delinks.txt`:
+- **`0x02042750` to `0x020437a0` are four objects** (2026-11-30), `complete` in `delinks.txt`:
   - `src/unk_02042750.cpp` (`.data` `0x020dd310` to `0x020dd334`): `Unk_02042750`'s `vf2` and `vf6`. The class
     (`src/unk_02042750.h`, shared with `unk_020052cc.cpp`) has its vtable here, so the object starts with copies of
     its inline destructor and `vf3` (the ROM's `0x02042760` is `vf3`'s copy, not a function of its own);
   - `src/unk_0204279c.cpp` (`.data` `0x020dd334` to `0x020dd35c`): `Unk_02042858`, derived from it, and
     `data_020dd334` (`1`, read by `0x020bf2a0` and others);
-  - `src/unk_0204288c.cpp` (`.data` `0x020dd35c` to `0x020dd388`): `Unk_02042aa4`, a table of `0x99` objects
-    derived from `Unk_02042750`, each at the index in its `unk_04`. `0x02042b70` creates 109 of them with `new`; the
+  - `src/unk_0204288c.cpp` (`0x0204288c` to `0x02042a10`, no data) and `src/unk_02042a10.cpp` (`0x02042a10` to
+    `0x020437a0`, `.data` `0x020dd35c` to `0x020dd388`): `Unk_02042aa4` (`src/unk_02042aa4.h`), a table of `0x99`
+    objects derived from `Unk_02042750`, each at the index in its `unk_04`; the second file has its constructor,
+    destructor and vtable and `0x02042b70`, which creates 109 of them with `new`; the
     108 constructors it calls elsewhere are named `_ZN<n>Unk_<address>C1Ev` in `symbols.txt` (an `Unk_ov003_`
     prefix for overlay 3's). `unk_020052cc.cpp` calls its `func_020429e8` on `data_020f3634`. The classes'
     bases are from their constructors' code: the constructor a constructor calls before it stores its vtable, or
     the vtables it stores when that one is inlined (all through `Unk_02042750`; 6 through `Unk_02006588`, now in
     `src/unk_02006588.h`; 11 classes in between, named after their constructors: `0x02112a20` and
-    `0x0211113c` in overlay 3 are under 66 and 41 of them, `0x020bb914` under 26). Each declares the virtual functions whose vtable
-    slots differ from its base's vtable.
+    `0x0211113c` in overlay 3 are under 66 and 41 of them, `0x020bb914` under 26). Each declares the virtual
+    functions whose vtable slots differ from its base's vtable.
   What it showed about the compiler:
-  - a function defined below its caller is inlined too (`-inline auto`). `0x02042b70` calls `func_020429fc`, which
-    the source keeps from being inlined with `#pragma auto_inline off` around its definition. The constructor of
-    `Unk_02042858` is not inlined because it is in another object;
+  - a function defined below its caller is inlined too (`-inline auto`), so `0x02042b70` and `func_020429fc`, which
+    it calls 109 times, are in two files (see "Inlining" below). The constructor of `Unk_02042858` is not inlined
+    because it is in another object;
   - an object's `.data` is sorted by size: its 4-byte globals, then its vtables, smallest first. So a 4-byte word
     between two vtables, as `data_020dd334` is, starts an object. Items of the same size are not in the order of
     their definitions: the order depends on every name the file declares. When `unk_020052cc.cpp` started to
@@ -485,8 +487,9 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - the copies of a vtable's inline functions are placed D1, the inline virtual functions, D0;
   - a class whose virtual functions are all inline or pure gets its vtable only where its constructor or
     destructor is used, for example by `delete` through a pointer to it.
-- **`src/unk_02041c40.cpp`** (2026-11-30; `0x02041c40` to `0x02042750`, `.data` `0x020dd2e0` to `0x020dd310`),
-  `complete`: `Unk_02042600`, which creates ten objects of classes derived from `Unk_02042710` and the one
+- **`src/unk_02041c40.cpp` and `src/unk_02041e40.cpp`** (2026-11-30; `0x02041c40` to `0x02041e40`, no data, and
+  `0x02041e40` to `0x02042750`, `.data` `0x020dd2e0` to `0x020dd310`), `complete`: `Unk_02042600`
+  (`src/unk_02042600.h`), which creates ten objects of classes derived from `Unk_02042710` and the one
   `Unk_02042720` (`data_020ffdc8`). Its functions write each object's data to the object behind `data_020f362c` (its
   vtable slots 2 to 4) through `Unk_02041e40`, and read it back through `Unk_0204228c`. Both shift every bit through
   a register with the polynomial `0x04c11db7` and put a 16-bit word at the start of every block. It starts where the
@@ -497,7 +500,8 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     deleted through an `Unk_02042710*`. No function in the ROM does that, so the source has a destructor for
     `Unk_02042600` that deletes the ten objects and is not called. It also puts the copies where the ROM has them,
     around the constructor;
-  - `0x02041d50` calls `0x02041f34`, which the source keeps from being inlined there as in `src/unk_0204288c.cpp`.
+  - `0x02041d50` (in the first file) calls the writer's `0x02041f34` (in the second), which the compiler would
+    inline if they were in one file (see "Inlining" below).
 - **`src/unk_02043858.cpp`** (2026-11-30; `0x02043858` to `0x02046db4`, `.data` `0x020dd390` to `0x020dd440`, an
   empty `.bss`), `complete`: two class templates from `src/unk_020069b8.h`, explicitly instantiated for ten tag
   types. `Unk_020069f8_T<T>` is a table of named, counted entries (a singleton; find, load, free, and a name made
@@ -511,10 +515,11 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - explicit instantiations come out in the reverse of their order, and a class's functions in the reverse of
     their order in the class body (not of their definitions); the source has the tables' instantiations before
     the handles', to get the ROM's order (handles first, tag 1 to 10, then the tables, tag 10 to 1);
-  - the compiler inlines one level: a function the source calls from an inline function is called. That is why
-    the table's `free` and `load` call `vector::at`, `size` and the element's constructor and assignment where
-    `find` inlines `getInstance`: their work is an inline function of the table (`Unk_02006a40::func_02044d1c`,
-    `func_02044db4`);
+  - the table's `free` and `load` call `vector::at`, `size` and the element's constructor and assignment, where
+    `find` inlines `getInstance`. The source gets that by putting their work in inline functions of the table
+    (`Unk_02006a40::func_02044d1c`, `func_02044db4`). It is not a limit on how deep the compiler inlines (a test
+    file inlines a small function two levels down); likely the templates' functions are not instantiated yet when
+    `free` and `load` are compiled, which come first in the object;
   - members nothing calls (some tags' constructor from a name, or `0x020444e4`) are dropped by the link;
   - the template's `s_instance` is a copy in every object that uses it (the first in link order is kept: the
     object at `0x0203efe0` has nine, `unk_02006600.o` one). An object that has such copies needs a `.bss` range in
@@ -528,6 +533,25 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   its own: its 4-byte globals come after the previous unit's data, and `unk_02043858.o` sorts its 2-byte constants
   first, so they cannot be at the start of that one. It includes `<nitro/fx/fx.h>`, not `<nitro.h>`: `gx.h`'s
   `static vblank_count` would be in its `.data`.
+- **Inlining** (2026-11-30): the game's code has no `#pragma`. Two calls the compiler would inline with the game's
+  flags (`-inline on,auto`) are calls in the ROM: `0x02042b70` to `func_020429fc` (`0x14` bytes, 109 times) and
+  `0x02041d50` to `0x02041f34`. What was tried, each against the ROM's bytes:
+  - the compiler's limits: a small function is inlined into a caller of any size (up to 160 calls), defined before
+    or after it, directly or through another inline function, under every `-inline` setting with `auto`
+    (`deferred`, `[no]bottomup`, `level=0` to `8`); the help's statement that only `deferred` inlines a function defined
+    after its caller does not hold for this build;
+  - other builds: of the 21 `mwccarm` builds held, 1.2 SP4 gives what SP3 gives, every other one far fewer of the
+    235 functions;
+  - `-inline on` (no `auto`, the compiler's default) for the game's code: the standard library's templates are then
+    not inlined (`grow_by` into `append_realloc`, `0x02043668`, and copies in `unk_02006600.o` and
+    `unk_02043858.o`), and neither is the Lua wrapper's constructor, which the ROM has inlined into its callers
+    (`unk_02070014.o`): those need `auto`. No header has an inlining pragma;
+  - so `0x02042b70` and `func_020429fc` are in different files: the file with `0x02042b70` needs `auto` for its
+    vector templates. Both cuts the data allows give every function (`0x02042a10`, used, or `0x02042aa4`, with the
+    destructor and vtable in the first file);
+  - for `0x02041d50` both a file of its own (cut at `0x02041e40`, used, or `0x02041f34`) and `-inline on` for the
+    whole of `unk_02041c40.cpp`'s old range give every function. The cut is used, so that all the game's code builds
+    with one set of flags.
 
 **Open, not blocking:**
 

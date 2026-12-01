@@ -1,4 +1,4 @@
-// Unk_02042750: the base of the classes 0x02042b70 creates (src/unk_0204288c.cpp) and of Unk_02006588
+// Unk_02042750: the base of the classes 0x02042b70 creates (src/unk_02042a10.cpp) and of Unk_02006588
 // (src/unk_020052cc.cpp); src/unk_02042750.cpp has its vtable. No instruction-mode pragmas: the including file
 // chooses.
 #ifndef UNK_02042750_H

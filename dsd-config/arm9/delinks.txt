@@ -1072,7 +1072,11 @@ lib/Lua/liblua/lmathlib.o:
 
 src/unk_02041c40.o:
     complete
-    .text       start:0x02041c40 end:0x02042750
+    .text       start:0x02041c40 end:0x02041e40
+
+src/unk_02041e40.o:
+    complete
+    .text       start:0x02041e40 end:0x02042750
     .data       start:0x020dd2e0 end:0x020dd310
 
 src/unk_02042750.o:
@@ -1087,7 +1091,11 @@ src/unk_0204279c.o:
 
 src/unk_0204288c.o:
     complete
-    .text       start:0x0204288c end:0x020437a0
+    .text       start:0x0204288c end:0x02042a10
+
+src/unk_02042a10.o:
+    complete
+    .text       start:0x02042a10 end:0x020437a0
     .data       start:0x020dd35c end:0x020dd388
 
 src/unk_020437a0.o:

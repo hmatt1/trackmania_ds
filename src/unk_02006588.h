@@ -1,5 +1,5 @@
 // Unk_02006588: derived from Unk_02042750; src/unk_020052cc.cpp has its functions and vtable. Classes that
-// 0x02042b70 creates derive from it (src/unk_0204288c.cpp). No instruction-mode pragmas: the including file chooses.
+// 0x02042b70 creates derive from it (src/unk_02042a10.cpp). No instruction-mode pragmas: the including file chooses.
 #ifndef UNK_02006588_H
 #define UNK_02006588_H
 

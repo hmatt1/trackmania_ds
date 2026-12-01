@@ -1,6 +1,7 @@
-// Unk_02042aa4 (src/unk_0204288c.cpp) keeps 0x99 objects derived from Unk_02042750 in a table, each at the index
-// in its unk_04; Unk_02042858 (src/unk_0204279c.cpp) is the one at index 0. src/unk_020052cc.cpp calls
-// func_020429e8 on data_020f3634. No instruction-mode pragmas: the including file chooses.
+// Unk_02042aa4 (src/unk_0204288c.cpp, src/unk_02042a10.cpp) keeps 0x99 objects derived from Unk_02042750 in a
+// table, each at the index in its unk_04; Unk_02042858 (src/unk_0204279c.cpp) is the one at index 0.
+// src/unk_020052cc.cpp calls func_020429e8 on data_020f3634. No instruction-mode pragmas: the including file
+// chooses.
 #ifndef UNK_02042AA4_H
 #define UNK_02042AA4_H
 
