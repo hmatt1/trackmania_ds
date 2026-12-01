@@ -12,13 +12,20 @@
 
 // The network layer (data_020ffc5c).
 struct Unk_020ffc5c {
-    u8 unk_00;  // set when ... (Unk_020418d0 waits 0x78 frames instead of 0x3c)
+    u8 unk_00;  // set: the second backend (data_020ffadc); Unk_020418d0 then waits 0x78 frames instead of 0x3c
+    u32 unk_04;
+    u32 unk_08;
+    u32 unk_0C;  // a bit per player (second backend)
+    s32 unk_10[4];  // frames left per player (second backend; 0x438 when a message comes)
+    u32 unk_20;  // counts calls of func_02095484 while the first backend's vf30 gives 0
+    Unk_020ffc5c();
+    int func_02095370();
     BOOL func_02095580();
-    u32 func_02095428();
+    u16 func_02095428();
     BOOL func_02095484();
     void func_020953c0(int a);
     void func_020955d8(void* buf, u32 size, int a);
-    void* func_02095678(u32* size, u32* from);
+    void* func_02095678(u32* from, u32* size);
     void func_02095640();
 };
 

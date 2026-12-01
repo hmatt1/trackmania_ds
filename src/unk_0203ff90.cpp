@@ -145,7 +145,7 @@ struct Unk_020f3618_8DC {
 };
 
 struct Unk_020f3618;
-typedef BOOL (Unk_020f3618::*Unk_020f3618_Handler)(void* msg, u32 size);
+typedef BOOL (Unk_020f3618::*Unk_020f3618_Handler)(void* msg, u32 from);
 
 struct Unk_020f3618 {
     std::vector<Unk_020f3618_00> unk_00;
@@ -195,14 +195,14 @@ struct Unk_020f3618 {
     void func_020400a8();
     void func_020400b4();
     void func_020400c0();
-    BOOL func_020401ac(void* msg, u32 size);
+    BOOL func_020401ac(void* msg, u32 from);
     void func_02040250();
     void func_0204037c();
     void func_020404ac(BOOL a);
     u8 func_020406c0();
     void func_02040708();
-    BOOL func_0204071c(void* msg, u32 size);
-    BOOL func_020407dc(void* msg, u32 size);
+    BOOL func_0204071c(void* msg, u32 from);
+    BOOL func_020407dc(void* msg, u32 from);
     void func_020408d8(u32 i, Unk_027e0bb4_Elem* p);
     void func_02040b5c(u32 n);
     void func_02040f28(u32 n);
@@ -277,13 +277,13 @@ Unk_020f3618::Unk_020f3618() : unk_00(4), unk_10(0), unk_98(0x16) {
 }
 
 void Unk_020f3618::func_02041170() {
-    u32 from;
     u32 size;
+    u32 from;
     void* msg;
-    while ((msg = data_020ffc5c->func_02095678(&size, &from)) != 0) {
+    while ((msg = data_020ffc5c->func_02095678(&from, &size)) != 0) {
         int type = *(u32*)msg;
         if (unk_A4.func_020419dc(type)) {
-            unk_A4.func_020419c0(type, msg, size);
+            unk_A4.func_020419c0(type, msg, from);
         }
         data_020ffc5c->func_02095640();
     }
@@ -359,8 +359,8 @@ void Unk_020f3618::func_020410d0() {
 }
 
 void Unk_020f3618::func_02040f70(u32 n) {
-    u32 from;
     u32 size;
+    u32 from;
     BOOL more;
     int type;
     void* msg;
@@ -370,18 +370,18 @@ void Unk_020f3618::func_02040f70(u32 n) {
     Unk_027e0bb4_Elem* p;
     u32 j;
     u32 bit;
-    msg = data_020ffc5c->func_02095678(&size, &from);
+    msg = data_020ffc5c->func_02095678(&from, &size);
     if (msg != 0) {
         do {
             type = *(u32*)msg;
             more = FALSE;
             if (unk_98[type] != 0) {
-                more = (this->*unk_98[type])(msg, size);
+                more = (this->*unk_98[type])(msg, from);
             } else if (unk_A4.func_020419dc(type)) {
-                more = unk_A4.func_020419c0(type, msg, size);
+                more = unk_A4.func_020419c0(type, msg, from);
             }
             data_020ffc5c->func_02095640();
-        } while (more && (msg = data_020ffc5c->func_02095678(&size, &from)) != 0);
+        } while (more && (msg = data_020ffc5c->func_02095678(&from, &size)) != 0);
     }
     players = data_027e0bb4;
     j0 = 0;
@@ -554,7 +554,7 @@ void Unk_020f3618::func_020408d8(u32 i, Unk_027e0bb4_Elem* p) {
     unk_95 |= bit;
 }
 
-BOOL Unk_020f3618::func_020407dc(void* m, u32 size) {
+BOOL Unk_020f3618::func_020407dc(void* m, u32 from) {
     Unk_020f3618_Msg5* msg = (Unk_020f3618_Msg5*)m;
     unk_94 = msg->unk_84;
     for (u32 i = 0; i < 4; i++) {

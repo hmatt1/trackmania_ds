@@ -116,10 +116,21 @@ python windows/match.py compare build/match/unk_020052cc.o 020052cc 02006600
 python windows/match.py diff build/match/unk_020052cc.o vf10 02005ab0
                                                                 side by side, the ROM's | the object's
 python windows/match.py variants src/unk_020052cc.cpp tries.py  try source changes without editing the file
+                                                                (also header edits, every order of a block of
+                                                                declarations with PERMUTE, --best N)
 python windows/add_unit.py src/unk_02070014.cpp 02070014 02070678 [.data lo hi] [.bss lo hi]
                                                                 dry run: the unit for delinks.txt and the names it
                                                                 gives symbols.txt (each ROM function takes the name of
                                                                 the object's function with its bytes); --write to do it
+python windows/place_names.py build/src/unk_02046e5c.o 02046e5c 02053314 [-w]
+                                                                name by place instead, simulating the link (for units
+                                                                with many copies that have the same bytes)
+python windows/extern_names.py build/src/unk_02046e5c.o [--write]
+                                                                the names the object uses for other files' functions
+                                                                and data, put on dsd's placeholders ("Undefined" links)
+python windows/data_refs.py unk_02046e5c.o 020dd440 020dd8e8 ... [--write]
+                                                                after a link: what other code refers to in the unit's
+                                                                data ranges; references into an item become add:
 python windows/unit_bounds.py 02041e00 02042c00                 where objects can begin and end (==== lines): code and
                                                                 data are in the same order, so a cut needs everything
                                                                 the code before it uses (privately, vtables included)
@@ -587,6 +598,40 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     guess;
   - the runtime's `__ptmf_null` (`0x020d9344`, an empty member function pointer) is now named in `symbols.txt`; the
     waiting object's vtable has a virtual base, so its references are `add:0xc` and `add:0x20`.
+- **`src/unk_02046e5c.cpp` and `src/unk_02046e5c.h`** (2026-12-01; `.text` `0x02046e5c` to `0x02053314`, 466
+  functions, Thumb except `vf6`/`vf7`; `.init` `0x020d37dc`; `.rodata` `0x020da12c` to `0x020da154`; `.ctor`
+  `0x020db5f0`; `.data` `0x020dd440` to `0x020dd8e8`; `.bss` `0x020f56c0` to `0x020f56e8`; DTCM `.bss`
+  `0x027e04a4` to `0x027e0504`), `complete`: `Unk_020dd464`, the 0xb80-byte graphics and text manager NitroMain
+  creates (singleton `data_020e54c4`; 83 vtable slots, of which its abstract base `Unk_020dd5c8` declares 79 pure),
+  with VRAM/BG modes, glyphs, palettes, lights and fog; ten resource tables (`Unk_0204c114_T`, one class per table,
+  `getInstance` in `Unk_02050174_T`), which load models and animations from `"graphics/"` files through counted
+  objects; about 210 MSL template copies. Matched by six parallel workers by address range, then merged. Shared
+  headers gained the counted pointer's `T*` constructor and copy assignment (`src/unk_020065f0.h`) and four id
+  members (`src/unk_020069b8.h`). `0x02046db4`/`0x02046e28` (`std::operator+`, `string::replace`, copies other files
+  call) stay a gap: in `unk_02043858.o` they come out before its last template copies, not after. What it showed
+  (details in `docs/2026-11-30_mwcc_compiler_behaviour.md`):
+  - inlining a body is all or nothing for its calls: one call that stays a call (here `getInstance`) keeps every
+    call in that body a call. The tables' `get` ends `return Handle(k, flag, e.unk_0C);` for that reason;
+  - template copies come out in the order their classes are first instantiated; unused hook functions
+    (`func_tables`, `func_u32`, `func_classes`) give the ROM's order, a guess at what the original source did;
+  - data items are sorted by size with an unstable heapsort, which explains the shuffles of equal-size items; the
+    order of the nine zero temporaries needs an unused `func_tables_standin`;
+  - enum-typed local arrays stay in memory (`vf2`); `0x020498cc` needed its callee's second argument;
+  - the unit's ITCM code (vtable slot 10, `0x01ff8484`, the HBlank handler, `std::sort`'s loop) is not decompiled:
+    it links from the ROM, `func_01ff897c_standin` (dropped by the link) makes the template copies it uses, and
+    `std::sort`'s `shuffle` at `0x020dd724` is named in `symbols.txt` so the ITCM code keeps it;
+  - the root class is a class template (the destructor copies' order needs it);
+  - linking: `windows/extern_names.py` names the outside things the object refers to; identical copies are named
+    by their place (the object's order equals the ROM's), and data other files reach (X's vtable, an `allocate`
+    string, a table's `s_instance`) is named as the object names it.
+- **`src/unk_02095370.cpp`** (2026-12-01; `0x02095370` to `0x020957d0`, no data), `complete`, ARM: the message layer
+  `Unk_020ffc5c` (`data_020ffc5c`) that `unk_0203ff90.cpp` sends and receives through, now declared in full in
+  `src/unk_020416bc.h`. It has two backends: while `unk_00` is 0 every call goes through the vtable of the object
+  behind `data_020f35ec`; while it is set, through small functions on `data_020ffadc` (`0x0208a048`..), with a bit and
+  a frame counter per player kept here. The receive function's first out-parameter is the sender's player number
+  (`unk_0203ff90.cpp` had the two names swapped), and it writes the length as a halfword into a word. What it showed:
+  the backend calls take the send call's fourth argument along (it stays in `r3`), and `func_02095484` inlines
+  `func_02095370`.
 - **Inlining** (2026-11-30): the game's code has no `#pragma` except the ones in `src/unk_0203df5c.cpp` and
   `src/unk_0203ff90.cpp` above. The
   size rule found there was checked against the two cases below

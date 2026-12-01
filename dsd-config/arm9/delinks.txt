@@ -1131,9 +1131,22 @@ src/unk_02043858.o:
     .data       start:0x020dd390 end:0x020dd440
     .bss        start:0x020f3618 end:0x020f3618
 
+src/unk_02046e5c.o:
+    complete
+    .text       start:0x02046e5c end:0x02053314
+    .init       start:0x020d37dc end:0x020d3814
+    .rodata     start:0x020da12c end:0x020da154
+    .ctor       start:0x020db5f0 end:0x020db5f4
+    .data       start:0x020dd440 end:0x020dd8e8
+    .bss        start:0x020f56c0 end:0x020f56e8
+
 src/unk_02070014.o:
     complete
     .text       start:0x02070014 end:0x02070678
+
+src/unk_02095370.o:
+    complete
+    .text       start:0x02095370 end:0x020957d0
 
 lib/NitroSystem/libnnsg3d/anm.o:
     complete

@@ -35,6 +35,12 @@ one change that flips the result was found. Then the change was carried back int
     A class without one (whose fields with constructors still get them) does not.
   - **Include order counts:** `<list>` included before `<vector>` puts the list's constructor ahead of the vectors'
     `allocate` copies; `<vector>` first puts it after them.
+- **Template copies come out in the order their classes are instantiated:** a class's members in declaration
+  order, then further rounds for what those need. Seen in `0x02046e5c` (2026-12-01), tested in small files. Moving
+  a class's first use (an unused function that only names it, or `sizeof`) moves all its copies; that is how the
+  tables' `getInstance` copies and vector groups got the ROM's order (`func_tables`, `func_u32`, `func_classes`).
+- **The root, base and X destructor copies** of `0x02046e5c` come out base D1, base D0, root D0, X D1, root D1 only
+  when the root is a class template and the base declares no destructor. Seen; no non-template arrangement did it.
 - **Copies of a vtable's inline functions** come out D1, the inline virtual functions, then D0, and a class whose
   virtual functions are all inline or pure gets its vtable only where its constructor or destructor is used (for
   example a `delete` through a pointer to it). Seen.
@@ -83,8 +89,15 @@ one change that flips the result was found. Then the change was carried back int
 - **Out-of-class template members** (defined outside the class body, not declared `inline`) are not inlined into
   the function that first uses them; they are instantiated later. Tested on `unk_0203df5c.cpp`. Explicitly
   instantiating them makes small ones (`getUnk04`) available for inlining but not `getInstance`.
+- **Inlining a function's body is all or nothing for the calls in it.** Seen many times in the unit at
+  `0x02046e5c` (2026-12-01): when a function is inlined and any one call in its body stays a call (`getInstance`,
+  an extern function, a template member not yet generated), none of the calls in that body are inlined, including
+  the ones before it. A body whose calls can all be inlined is inlined completely. This is what made the tables'
+  `get` (9 copies) match: its last steps sit in one inline handle constructor together with `getInstance()`, so the
+  pointer's constructor, `load` and the pointer's `operator=` stay calls, as in the ROM. It explains the rule below
+  too.
 - **Inside an inlined function, a call that fails to inline also stops the calls made on its result.** Tested
-  once, on `unk_0203df5c.cpp`; the rule is not understood.
+  once, on `unk_0203df5c.cpp`; a case of the rule above.
   - `vf0` calls the static helper `Unk_020069f8_T<T>::reserve(n)`, which does
     `getInstance()->getUnk04()->reserve(n)`. The helper is inlined; `getInstance` is not, and `getUnk04` and
     `reserve` stay calls too.
@@ -155,6 +168,15 @@ one change that flips the result was found. Then the change was carried back int
   declaration order changed them.
 - **Splitting an expression into statements changes the scratch registers.** Seen: `0x020408d8` needs
   `v = (v >> 4) & 0x7f; flags |= v << 8;`; the one-statement form swaps `r1` and `r2`.
+- **Local arrays of `int`, `u32` or `u16` that are indexed only by constants are split into scalars;** arrays of an
+  enum type are not. Seen in `vf2` of `0x02046e5c`, whose `GXBGScrSizeText scrSize[2][4]` and `GXBGScrBase
+  scrBase[2][4]` stay in memory as in the ROM; nothing else (dead pointers, `(void)&a`, structs) kept int arrays
+  whole.
+- **The compiler reuses a register that already holds 0** instead of loading 0 again, so a redundant `x = 0;`
+  changes later allocation (seen, `vf2`).
+- **A missing call argument shows as a register puzzle.** `0x020498cc` was one register off until the callee was
+  declared with its second argument: the value then goes straight to `r1`. Check the callee's use of `r1`..`r3`
+  before trying source shapes.
 - **A pointer to a member struct** (`Unk_020f3618_8DC* s = &unk_8DC;`) makes the compiler load the member's offset
   into a register and address fields from it (`ldr r2, =0x8dc; add ip, r0, r2`), where `unk_8DC.f` uses immediate
   offsets. Seen in `0x0203ff90`.
@@ -164,10 +186,22 @@ one change that flips the result was found. Then the change was carried back int
 Each global, vtable and string is a section of its own in the object (all at offset 0). The linker places them in
 the order of their sections, so their order in the object is their order in the ROM.
 
-- **4-byte globals defined in a file:** the reverse of their order of definition, except that the last one stays
-  last. Tested for 4, 5, 8, 10 and 11 globals. With the headers of `unk_0203df5c.cpp` four definitions come out in a
-  different fixed shuffle (defining `e4 ec e0 e8` gives `e0 e4 e8 ec`), so try every order when it does not fit
-  (`unk_020052cc.cpp` needed the same).
+- **Data items are sorted by size, smallest first, with an unstable heapsort.** Tested (2026-12-01, small files and
+  the unit at `0x02046e5c`):
+  - The compiler collects one batch of data objects made while the file is compiled: globals, statics,
+    temporaries (a constant passed by `const&`), local-array initializers and vtables, of every section. The list is
+    newest first and is sorted by size alone with MSL's `qsort`, a heapsort. The deferred template phase makes
+    later batches (class template statics, `allocate` strings).
+  - Items of equal size come out in a permutation that depends on every item in the batch. With only equal sizes
+    it is `n-2, ..., 1, 0, n-1` in creation order: "the reverse of their order of definition, except that the last
+    one stays last".
+  - Adding or moving any item reshuffles them. That was the "fixed shuffle" of `unk_0203df5c.cpp`'s four globals:
+    with that file's other items in the batch (two `0xffff` halfwords, two 16-byte tables, a vtable), a simulator of
+    the sort predicts all 24 definition orders. When an order does not fit, try the definition orders, or change
+    when the items are created.
+  - In `0x02046e5c` the nine zero temporaries of the tables' list inserts are created in the order the functions
+    that first need them are compiled; the ROM's order needed an unused function that uses the tables in a fixed
+    order first (`func_tables_standin`, a guess at an unknown cause).
 - **A class template's static members** (`s_instance`): the reverse of the order in which the file first refers to
   them. Tested. An unused inline function that refers to them is enough; it makes no code.
 - **Vtables:** the reverse of the order in which their inline functions' copies are emitted, which follows the
@@ -214,10 +248,21 @@ the order of their sections, so their order in the object is their order in the 
   `add:0xc` and `add:0x20` in `relocs.txt`. The delinker wants a symbol at the vtable's start, or the string pool
   before it seems to run into it.
 
+- **The link drops data nothing refers to** (the map lists them as "Unreferenced symbols"), like functions. A data
+  item only the ITCM or another object refers to survives only if `symbols.txt` names it as the object does; a
+  function-local static of a template (`std::sort`'s `shuffle`, `allocate`'s string) is multidef (binding 13) and
+  can be named so.
+- **Gap objects' sections have byte alignment,** so a unit's `.data` range must end where its object's last item
+  ends (padded to 4); padding before the next object's data belongs to the gap.
+- **DTCM `.bss`, `.init` and `.ctor` of a game unit:** a static object in DTCM (`dtcm_begin.h`) gives a
+  `.dtcm.bss` section (placeholder unit in `dtcm/delinks.txt` plus a `replace` line in `lcf_symbols.txt`), and its
+  constructor a `__sinit_<file>` in `.init` with a pointer in `.ctor`; both are ranges of the unit in
+  `delinks.txt`.
+
 ## Still open
 
-- Why a call inside an inlined template helper stays a call (the `getInstance` case above). Small test files have
-  not reproduced it.
+- ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining
+  a body is all or nothing for its calls (see "Inlining").
 - Why `addRef` is never inlined.
 - What the source of the sprite setters had in place of `#pragma auto_inline off` in `unk_0203df5c.cpp`. Something
   made them bigger than their code: about 14 code-free statements each, which is a lot for a two-line setter.

@@ -8,6 +8,7 @@
 #define UNK_020069B8_H
 
 #include <nitro/types.h>
+#include <string.h>
 #include <string>
 #include <vector>
 
@@ -23,6 +24,8 @@ struct Unk_02080fc4 {
     Unk_02080fc4& operator=(const Unk_02080fc4& other);
     Unk_02080fc4& func_02080f4c(const char* str);
     const char* c_str() const { return data_020fc3e0 + unk_00 + 4; }
+    // The name's length (0x0204d244 is a copy).
+    int func_0204d244() const { return strlen(data_020fc3e0 + unk_00 + 4); }
 };
 
 // addRef is ARM code in the ROM (0x02006768); the constructor is Thumb (0x020449a4).
@@ -164,6 +167,20 @@ struct Unk_020069b8_T {
     // The object has these in the reverse of their order here.
     void release();
     Unk_020069b8_T(const char* str);
+    // An empty id (the entries of the tables' vectors).
+    Unk_020069b8_T() : id(-1) {}
+    // 0x0204d294, 0x0204d4cc (copies).
+    bool func_0204d294() const { return id >= 0; }
+    // The entry's index in the tables (0x020473bc, 0x0204b76c, 0x02047bf4 are copies).
+    u32 func_020473bc() const { return id + 1; }
+    // The id names an entry with a name (0x02047380, 0x0204779c, 0x0204b774, 0x02047bb8 are copies).
+    BOOL func_02047380() const {
+        BOOL r = FALSE;
+        if (func_0204d294() && M::lookup(id)->unk_00.func_0204d244() > 0) {
+            r = TRUE;
+        }
+        return r;
+    }
     const char* func_020444e4();
     Unk_020069b8_T& operator=(const Unk_020069b8_T& other);
     Unk_020069b8_T& func_020443bc(const char* str);

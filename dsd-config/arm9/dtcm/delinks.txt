@@ -24,6 +24,9 @@ dtcm/os_irqhandler_dtcm.o:
 dtcm/unzip_dtcm.o:
     .bss        start:0x027e03e8 end:0x027e0480
 
+dtcm/unk_02046e5c_dtcm.o:
+    .bss        start:0x027e04a4 end:0x027e0504
+
 dtcm/glbstate_dtcm.o:
     .bss        start:0x027e08d8 end:0x027e0b3c
 

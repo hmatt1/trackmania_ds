@@ -7,9 +7,10 @@
         (relocated words not compared, so names do not matter); then the object's functions that match nothing
     python windows/match.py diff <obj.o> <symbol or part of it> <rom addr>
         side by side: the ROM's instructions | the object's ("!!" where they differ)
-    python windows/match.py variants <src.cpp> <variants.py>
+    python windows/match.py variants <src.cpp> <variants.py> [--best N]
         compile source variants without touching the file and count each function's differing rows; variants.py
-        defines VARIANTS = {"name": [(old, new), ...]} and FUNCS = [(symbol, "0xaddr"), ...]
+        defines VARIANTS = {"name": [(old, new) or (header, old, new), ...]}, PERMUTE = {"name": "lines"} (every
+        order of those lines, e.g. declarations) and FUNCS = [(symbol, "0xaddr"), ...]; see cmd_variants
 
 objdump: $OBJDUMP, arm-none-eabi-objdump on the PATH, or the GNU Arm Embedded Toolchain 10 2021.10 install.
 """
@@ -110,6 +111,12 @@ def obj_referenced(path):
     return {r.symbol.name for i, rs in o.relocs.items() if not o.sections[i].name.startswith(".debug") for r in rs}
 
 
+def obj_undefined(path):
+    """Names the object refers to and does not define (its undefined symbols)."""
+    o = next(elf.read_objects(str(path)))
+    return {s.name for s in o.symbols if s.name and s.shndx == 0}
+
+
 def game_flags():
     """cc, flags and includes of the game's mwcc lines in build.ninja."""
     text = (ROOT / "build.ninja").read_text(encoding="latin-1")
@@ -200,25 +207,63 @@ def cmd_diff(obj, sub, addr, quiet=False):
     return bad
 
 
-def cmd_variants(src, spec_path):
+def cmd_variants(src, spec_path, best=None):
+    """VARIANTS = {"name": [(old, new), ...]}: textual replacements in src; a 3-tuple (header, old, new) edits a copy
+    of that header (a path relative to the repo, e.g. "src/unk_020069b8.h"), put next to the variant, which the
+    compiler finds first. PERMUTE = {"name": "one line per declaration"}: one variant per order of those lines (the
+    block must occur in src once; at most 5040 orders). FUNCS = [(symbol part, "0xaddr"), ...]. With --best N only
+    the N variants with the fewest differing rows (summed over FUNCS) are printed, best first."""
+    import itertools
     spec = runpy.run_path(spec_path)
     base = Path(src).read_text()
     work = ROOT / "build/match/variants"
-    for name, reps in spec["VARIANTS"].items():
-        text = base
-        missing = [old for old, _ in reps if old not in text]
-        if missing:
-            print(f"{name:30} not applied: '{missing[0][:40]}' not found")
+    variants = dict(spec.get("VARIANTS", {}))
+    for pname, block in spec.get("PERMUTE", {}).items():
+        block = block.strip("\n")
+        lines = block.split("\n")
+        for k, perm in enumerate(itertools.permutations(lines)):
+            if k >= 5040:
+                break
+            variants[f"{pname}{k}"] = [(block, "\n".join(perm))]
+    results = []
+    for name, reps in variants.items():
+        text, headers, missing = base, {}, None
+        for r in reps:
+            if len(r) == 3:
+                h, old, new = r
+                ht = headers.get(h) or (ROOT / h).read_text()
+                if old not in ht:
+                    missing = old
+                    break
+                headers[h] = ht.replace(old, new)
+            else:
+                old, new = r
+                if old not in text:
+                    missing = old
+                    break
+                text = text.replace(old, new)
+        if missing is not None:
+            print(f"{name:30} not applied: '{missing[:40]}' not found")
             continue
-        for old, new in reps:
-            text = text.replace(old, new)
         d = work / re.sub(r"\W", "_", name)
         d.mkdir(parents=True, exist_ok=True)
+        for h, ht in headers.items():
+            (d / Path(h).name).write_text(ht)
         s = d / Path(src).name
         s.write_text(text)
-        obj, _ = compile_(s, d, ["-i", str(Path(src).parent)])
-        res = [f"{sym}={cmd_diff(obj, sym, addr, quiet=True)}" for sym, addr in spec["FUNCS"]]
-        print(f"{name:30} " + "  ".join(res))
+        try:
+            obj, _ = compile_(s, d, ["-i", str(d), "-i", str(Path(src).parent), "-i", "src"])
+        except SystemExit as e:
+            print(f"{name:30} compile error: {str(e)[:80]}")
+            continue
+        rows = [cmd_diff(obj, sym, addr, quiet=True) for sym, addr in spec["FUNCS"]]
+        line = f"{name:30} " + "  ".join(f"{sym}={n}" for (sym, _), n in zip(spec["FUNCS"], rows))
+        if best is None:
+            print(line, flush=True)
+        results.append((sum(n if isinstance(n, int) else 10**6 for n in rows), line))
+    if best is not None:
+        for _, line in sorted(results)[:best]:
+            print(line)
 
 
 def main():
@@ -227,7 +272,14 @@ def main():
     cmd, args = sys.argv[1], sys.argv[2:]
     if cmd == "compile":
         out = args[1] if len(args) > 1 and not args[1].startswith("-") else ROOT / "build/match"
-        extra = [a for a in args[1:] if a.startswith("-")]
+        extra, rest = [], args[1:]
+        while rest:
+            a = rest.pop(0)
+            if a.startswith("-"):
+                extra.append(a)
+                # an option's value (-i <dir>, -D <name>) follows it as the next argument
+                if a in ("-i", "-I", "-D", "-U", "-ir") and rest:
+                    extra.append(rest.pop(0))
         obj, msg = compile_(args[0], out, extra)
         print(msg or obj)
     elif cmd == "compare":
@@ -235,7 +287,8 @@ def main():
     elif cmd == "diff":
         cmd_diff(args[0], args[1], args[2])
     else:
-        cmd_variants(args[0], args[1])
+        best = int(args[args.index("--best") + 1]) if "--best" in args else None
+        cmd_variants(args[0], args[1], best)
 
 
 if __name__ == "__main__":

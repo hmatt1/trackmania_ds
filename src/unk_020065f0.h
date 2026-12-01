@@ -33,7 +33,18 @@ struct Unk_0203fb84_T {
     }
     Unk_0203fb84_T() : ptr(0) {}
     Unk_0203fb84_T(const Unk_0203fb84_T& other) : ptr(other.ptr) { addRef(); }
+    // From a plain pointer (unk_02046e5c.cpp: the manager's constructor sets unk_730..unk_738 so).
+    Unk_0203fb84_T(T* p) : ptr(p) { addRef(); }
     ~Unk_0203fb84_T() { release(); }
+    // Assignment from another counted pointer (0x02047164, 0x02047588, 0x020479a4, 0x0204cd68).
+    Unk_0203fb84_T& operator=(const Unk_0203fb84_T& other) {
+        if (ptr != other.ptr) {
+            release();
+            ptr = other.ptr;
+            addRef();
+        }
+        return *this;
+    }
     Unk_0203fb84_T& operator=(T* p) {
         if (ptr != p) {
             if (ptr != 0) {
