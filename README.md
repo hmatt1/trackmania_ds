@@ -519,8 +519,12 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - copies with the same bytes (the eight table constructors, two `size()`s) can only be told apart by their
     place in the ROM: `add_unit.py` now prefers, among such copies, the first one in the object and never gives
     one name twice; the constructors' names are from the tag functions next to them.
-  `0x020437a0` to `0x02043858` (four functions and `.data` `0x020dd388` to `0x020dd390`) is another object, not
-  decompiled.
+- **`src/unk_020437a0.cpp`** (2026-11-30; `0x020437a0` to `0x02043858`, `.data` `0x020dd388` to `0x020dd390`),
+  `complete`: four small functions (an fx32 added to or taken from a field, two getters that are in vtables of
+  classes defined elsewhere, a setter of three DTCM globals) and two globals other objects read. It is an object of
+  its own: its 4-byte globals come after the previous unit's data, and `unk_02043858.o` sorts its 2-byte constants
+  first, so they cannot be at the start of that one. It includes `<nitro/fx/fx.h>`, not `<nitro.h>`: `gx.h`'s
+  `static vblank_count` would be in its `.data`.
 
 **Open, not blocking:**
 
