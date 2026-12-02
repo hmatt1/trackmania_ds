@@ -53,11 +53,7 @@ struct Unk_0207a648 {
 };
 
 // ---- the counted objects at 0x730, 0x734, 0x738 (made by func_020499d8; named after their constructors) ----
-struct Unk_0207179c : virtual Unk_020065f0 {
-    Unk_0207179c();
-    u8 unk_04[0x30];
-    u32 unk_34;
-};
+struct Unk_0207179c;  // src/unk_0207179c.h
 // The font: +0x18 its tiles, +0x20 the main and sub screens' tile numbers by glyph.
 struct Unk_02071cc4_18 {
     u8 unk_00[0x14];
@@ -393,6 +389,7 @@ static inline void func_tables() {
 // The tables' objects (only what this unit uses), named after their loaders.
 #include "unk_02054d08.h"
 #include "unk_020711d4.h"
+#include "unk_0207179c.h"
 struct Unk_0207a1c8 : Unk_0204ce98_T<Unk_020f3610> {
     u8 unk_09[0xb];
     Unk_0204701c_Data* unk_14;
