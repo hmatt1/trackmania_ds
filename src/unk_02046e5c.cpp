@@ -94,7 +94,6 @@ void func_020782bc(Unk_0207841c* p, s32 i);
 void func_02077ae0(Unk_02077d68* p, Unk_02071cc4* q, u16 n);
 void func_020714c8(Unk_0207179c* p, int a, int b);
 void func_0207197c(Unk_02071cc4* p, u32 a);
-void func_02070f2c(Unk_020711d4* p, u32 a);
 void func_02077290(int a);
 void func_02077944(Unk_02077d68* p);
 void func_02077d18(Unk_02077d68* p);
@@ -1687,10 +1686,10 @@ void Unk_020dd464::func_020499d8() {
     unk_738 = new Unk_020711d4();
     func_020714c8(unk_730, 0x20, 0x20);
     func_0207197c(unk_734, data_020ddfd8);
-    func_02070f2c(unk_738, data_020ddfd4);
+    unk_738->func_02070f2c(data_020ddfd4);
     unk_73C = unk_730->unk_34;
     unk_740 = unk_734->unk_18->unk_14;
-    unk_744 = unk_738->unk_18->unk_0C;
+    unk_744 = (u32)unk_738->unk_18->unk_0C;
     MI_CpuClearFast(data_020f46c0, sizeof(data_020f46c0));
     MI_CpuClearFast(data_020f36c0, sizeof(data_020f36c0));
 }
@@ -1705,7 +1704,7 @@ void Unk_020dd464::func_020498cc() {
     for (int j = 0; j < 2; j++) {
         s32 n = func_02078394(&unk_294[j], unk_738, 7, 0);
         if (n != -1) {
-            unk_738->unk_20[j].unk_20 = n;
+            unk_738->unk_24[j][7] = n;
             unk_688[j][n] = 7;
             unk_608[j][7] = 1;
             func_020782bc(&unk_294[j], n);
@@ -2389,7 +2388,7 @@ void Unk_020dd464::vf67(u32 a, int b, const Unk_020069b8_T<Unk_020f3600>& id, u8
     BOOL fail = TRUE;
     OSIntrMode state;  // declared here: with the declaration at its assignment the stack slots of p and state swap
     Unk_0204c114_T<Unk_020f56e0>::Handle h = Unk_0204c114_T<Unk_020f56e0>::Single::getInstance()->func_0204c114(id, 0);
-    Unk_02070e28* p = static_cast<Unk_02070e28*>(h.p.ptr);
+    Unk_020711d4* p = static_cast<Unk_020711d4*>(h.p.ptr);
     if (p != 0) {
         if (same && p != 0 && p->unk_18 != 0) {
             state = OS_DisableInterrupts();
@@ -2639,7 +2638,7 @@ BOOL Unk_020dd464::vf70(const Unk_020069b8_T<Unk_020f3610>& id, void* dst, int s
 BOOL Unk_020dd464::vf71(const Unk_020069b8_T<Unk_020f3600>& id, void* dst, int start, int count) {
     Unk_0204c114_T<Unk_020f56e0>::Handle h = Unk_0204c114_T<Unk_020f56e0>::Single::getInstance()->func_0204c114(id, 0);
     if (h.p.ptr != 0) {
-        MIi_CpuCopy16(static_cast<Unk_02070e28*>(h.p.ptr)->unk_18->unk_0C + start, dst, count * 2);
+        MIi_CpuCopy16(static_cast<Unk_020711d4*>(h.p.ptr)->unk_18->unk_0C + start, dst, count * 2);
         return TRUE;
     }
     return FALSE;

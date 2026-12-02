@@ -71,23 +71,7 @@ struct Unk_02071cc4 : virtual Unk_020065f0 {
     u16* unk_20[2];
     u8 unk_28[0x1008];
 };
-struct Unk_020711d4_18 {
-    u8 unk_00[0xc];
-    u32 unk_0C;
-};
-struct Unk_020711d4_20 {
-    u8 unk_00[0x20];
-    s32 unk_20;
-    u8 unk_24[0x1c];
-};
-struct Unk_020711d4 : virtual Unk_020065f0 {
-    Unk_020711d4();
-    u8 unk_04[0x14];
-    Unk_020711d4_18* unk_18;
-    u8 unk_1C[4];
-    Unk_020711d4_20 unk_20[2];
-    u8 unk_A0[4];
-};
+struct Unk_020711d4;  // src/unk_020711d4.h
 
 // Made by vf2 from the pool data_020ffc18 (0x30 bytes, deleted through a virtual destructor).
 struct Unk_020918c4 {
@@ -407,17 +391,8 @@ static inline void func_tables() {
 
 
 // The tables' objects (only what this unit uses), named after their loaders.
-struct Unk_0204701c_Data {
-    u8 unk_00[0xc];
-    u16* unk_0C;
-};
 #include "unk_02054d08.h"
-struct Unk_02070e28 : Unk_0204ce98_T<Unk_020f3600> {
-    u8 unk_09[0xf];
-    Unk_0204701c_Data* unk_18;
-    u8 unk_1C[4];
-    s32 unk_20;
-};
+#include "unk_020711d4.h"
 struct Unk_0207a1c8 : Unk_0204ce98_T<Unk_020f3610> {
     u8 unk_09[0xb];
     Unk_0204701c_Data* unk_14;
