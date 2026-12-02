@@ -106,10 +106,10 @@ struct Unk_02084368 {
 extern "C" Unk_020fbef4 data_020fc428;
 #include "unk_02070894.h"
 inline Unk_02084368* Unk_02070894::getUnk0C() {
-    Unk_02084368* p = unk_0C;
+    Unk_02084368* p = (Unk_02084368*)unk_0C;  // the base's unk_0C holds what the graphics manager made
     if (p == 0) {
         p = new (data_020fc428) Unk_02084368(&unk_14, this);
-        unk_0C = p;
+        unk_0C = (Unk_020dd5b8*)p;
     }
     return p;
 }

@@ -992,7 +992,7 @@ void Unk_020dd464::func_01ff897c() {
                     }
                 }
             } else if (e->unk_04 == 2) {
-                Unk_02084368* q = ((Unk_02070894*)e)->unk_0C;
+                Unk_02084368* q = (Unk_02084368*)((Unk_02070894*)e)->unk_0C;
                 if (q != 0 && q->unk_38 != -1) {
                     func_02083018(q);
                 }
@@ -1018,7 +1018,7 @@ void Unk_020dd464::func_01ff897c() {
     func_020696e8();
     for (u32 i = 0; i < 8; i++) {
         if (unk_87C[i]) {
-            func_01ffd97c(unk_87C[i]->unk_0C);
+            func_01ffd97c((Unk_02084368*)unk_87C[i]->unk_0C);
         }
     }
     func_02049140();
@@ -2018,11 +2018,11 @@ void Unk_020dd464::vf50(Unk_02070894** objs, u32 n, int mode, u8 flag) {
         G3_SwapBuffers(GX_SORTMODE_MANUAL, GX_BUFFERMODE_W);
         for (u32 i = 0; i < n; i++) {
             if (unk_87C[i]) {
-                Unk_02084368* q = unk_87C[i]->unk_0C;
+                Unk_02084368* q = (Unk_02084368*)unk_87C[i]->unk_0C;
                 if (q == 0) {
                     q = new (data_020fc428) Unk_02084368(&unk_87C[i]->unk_14, unk_87C[i]);
                 }
-                unk_87C[i]->unk_0C = q;
+                unk_87C[i]->unk_0C = (Unk_020dd5b8*)q;
                 func_01ffd97c(q);
             }
         }
@@ -2184,7 +2184,7 @@ void Unk_020dd464::vf51(int i, u16 v) {
     if (i >= 0 && i < sizeof(unk_87C) / sizeof(unk_87C[0])) {
         Unk_02070894* o = unk_87C[i];
         if (o != 0) {
-            Unk_02084368* q = o->unk_0C;
+            Unk_02084368* q = (Unk_02084368*)o->unk_0C;
             if (q != 0) {
                 o->unk_4E_6 = 0;
                 o->unk_46 = v;
