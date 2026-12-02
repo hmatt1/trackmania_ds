@@ -390,3 +390,10 @@ the order of their sections, so their order in the object is their order in the 
 - In `unk_0203ff90.cpp`: what kept `0x02040ed4` out of line (the pragma stands for it), and whether `0x0204037c`'s
   shift table was a constant of its own (`s_shifts`) or something else that comes after `0x020404ac`'s.
 - When the declaration order and when the assignment order decides the registers (see "Registers").
+
+**Volatile reads stay at their statements (2026-12-02, `0x0205e334` vf7).** A plain read into a local used once is
+sunk into its use, so the register pressure at that point is lower than the source suggests. When the ROM loads two
+values before a constant address it then combines them with (`ldr ta; ldr tb; ldr =table`), and the allocation only
+fits with both live at once, reading them volatile reproduces it: the loads stay where they are written, and the
+extra live values change which arguments are moved to callee-saved registers at entry. Dummy assignments (`x = x | 0`)
+do not do this: they are removed first.

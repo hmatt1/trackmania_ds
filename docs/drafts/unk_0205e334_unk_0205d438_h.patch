@@ -1,5 +1,5 @@
 diff --git a/src/unk_0205d438.h b/src/unk_0205d438.h
-index 7762798..799c39a 100644
+index 7762798..a27dc65 100644
 --- a/src/unk_0205d438.h
 +++ b/src/unk_0205d438.h
 @@ -13,10 +13,28 @@
@@ -54,7 +54,7 @@ index 7762798..799c39a 100644
  // list. vf0 and vf1 are pure.
  struct Unk_020de838 : virtual Unk_020065f0 {
 -    u8 unk_04[0xC];
-+    u32 unk_04;  // the type: 0 sphere, 1 box, 2 Unk_0206e6c4, 3 plane (src/unk_0205e334.cpp's table)
++    volatile u32 unk_04;  // the type: 0 sphere, 1 box, 2 Unk_0206e6c4, 3 plane (src/unk_0205e334.cpp's table)
 +    u32 unk_08;  // tested against the masks of src/unk_0205e334.cpp's queries
 +    u32 unk_0C;
      MtxFx43 unk_10;

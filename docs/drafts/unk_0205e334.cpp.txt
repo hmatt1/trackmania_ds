@@ -101,15 +101,15 @@ Unk_020de838* Unk_020deacc::vf6(const Unk_020069b8_T<Unk_020f35f0>& k, u32 a, u3
     return p;
 }
 
-// REVISIT: vf7 is 8 rows off. The index as one dimension with `ta = ta * 4` gives the ROM's allocation (hit moved to
-// r2 and b to r5 at entry, &e kept in r6, the flag read after the null test), but the ROM's arithmetic is the
-// two-dimensional one (table + ta * 32, then + tb * 8, the types read before the table's address). Every
-// two-dimensional form keeps hit in r3 (27 rows). See docs/2026-12-02_object_0205e334_notes.md.
+// REVISIT: the shapes' type (Unk_020de838::unk_04) is declared volatile only for this function: read volatile, the
+// two types are loaded at their statements, before the table's address, as in the ROM, and that register pressure
+// gives the ROM's allocation (b moved to r5, hit to r2 at entry). With plain reads the loads are sunk into the
+// index and hit stays in r3 (27 rows); every other shape tried is in docs/2026-12-02_object_0205e334_notes.md.
+// Reading only this function's two loads through `*(volatile u32*)&` gives the same code.
 static inline BOOL Unk_0205e334_test(Unk_020de838* a, Unk_020de838* b, Unk_0205d438_Hit* hit) {
     u32 ta = a->unk_04;
     u32 tb = b->unk_04;
-    ta = ta * 4;
-    Unk_020f5734* e = &data_020f5734[0][ta + tb];
+    Unk_020f5734* e = &data_020f5734[ta][tb];
     if (e->unk_00 != 0) {
         bool n = e->unk_04 == 0;
         Unk_020de838* p = n ? a : b;
