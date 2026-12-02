@@ -2,8 +2,8 @@
 //
 // Unk_02060598_Obj's functions (src/unk_02060598.h): a lua_State with the base, table and math libraries, and a
 // list of objects deleted when it closes. The object's functions come in the reverse of their order here, then the
-// copies of std::list's functions; its .data is the vtable and its string pool ("Memory allocation failure", from
-// the list's allocation through MSL's __msl_error).
+// copies of std::list's functions; its .data is the vtable and the string "Memory allocation failure", a
+// function-local static of the list's allocator::allocate (its copy of the MSL code that reports a failed new).
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
 
