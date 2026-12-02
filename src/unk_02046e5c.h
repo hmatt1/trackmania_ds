@@ -427,26 +427,14 @@ typedef s32 Unk_020dd464_608[16];
 // Palette numbers by colour, main and sub screen (0x78c[2][4]).
 typedef s32 Unk_020dd464_78C[4];
 
-// vf80's argument and what it makes (0x78 bytes from the pool data_020fbf64; the constructor is ARM code at
-// 0x020738a0).
-struct Unk_02046f04;
+// vf80's argument (the draw list's elements of type 1) and what it makes for it (0x78 bytes from the pool
+// data_020fbf64; the constructor is ARM code at 0x020738a0).
+#include "unk_020559dc.h"
 struct Unk_020738a0 {
     u8 unk_00[0x8];
     s32 unk_08;  // the id it was made for (the frame code remakes it when the element's unk_1C differs)
     u8 unk_0C[0x6c];
-    Unk_020738a0(Unk_020069b8_T<Unk_020f35f0> id, Unk_02046f04* p);
-};
-// The draw list's elements of type 1 (Unk_02057a08_Elem::unk_04).
-struct Unk_02046f04 {
-    u8 unk_00[0xc];
-    Unk_020738a0* unk_0C;
-    u8 unk_10[0xc];
-    Unk_020069b8_T<Unk_020f35f0> unk_1C;
-    u8 unk_20[0x66];
-    u8 unk_86_0 : 5;  // bit fields are allocated from bit 0 up
-    u8 unk_86_5 : 1;
-    u8 unk_86_6 : 1;
-    u8 unk_86_7 : 1;
+    Unk_020738a0(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p);
 };
 
 // vf74's argument and what it makes (0xe0 bytes from the pool data_020fc3b4; the constructor is ARM code at
@@ -611,7 +599,7 @@ struct Unk_020dd5c8 : Unk_020dd714_T<Unk_020dd5c8> {
     virtual u8 vf77() = 0;
     virtual void vf78(u8 v) = 0;
     virtual void vf79(const Unk_020069b8_T<Unk_020f35f0>& id) = 0;
-    virtual void vf80(Unk_02046f04* p) = 0;
+    virtual void vf80(elVisual3d* p) = 0;
 };
 
 struct Unk_020dd464 : Unk_020dd5c8 {
@@ -802,7 +790,7 @@ struct Unk_020dd464 : Unk_020dd5c8 {
     virtual u8 vf77();
     virtual void vf78(u8 v);
     virtual void vf79(const Unk_020069b8_T<Unk_020f35f0>& id);
-    virtual void vf80(Unk_02046f04* p);
+    virtual void vf80(elVisual3d* p);
     virtual u8 vf81();
     virtual u8 vf82();
     void func_01ff8484(Unk_020538ec* c, Unk_02057d90* v);

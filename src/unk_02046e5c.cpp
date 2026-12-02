@@ -290,11 +290,7 @@ struct Unk_020dd5b8 {
 };
 
 // What func_0204ab30 and the ITCM frame code walk (data_020f5724, made by func_02058424): unk_14 is the next one.
-struct Unk_02057a08_Elem : virtual Unk_020065f0 {
-    u32 unk_04;
-    u8 unk_08[4];
-    Unk_020dd5b8* unk_0C;
-    u8 unk_10;
+struct Unk_02057a08_Elem : Unk_020578d4 {
     Unk_0203fb84_T<Unk_02057a08_Elem> unk_14;
     Unk_0203fb84_T<Unk_02057a08_Elem> func_0204d558();
 };
@@ -1090,18 +1086,18 @@ void Unk_020dd464::func_01ff897c() {
                 u32 type = e->unk_04;
                 if (type == 1 && unk_748 != 7) {
                     int done = 0;
-                    BOOL first = ((Unk_02046f04*)e)->unk_86_5;
+                    BOOL first = ((elVisual3d*)e)->unk_86_5;
                     Unk_02057a08_Elem* c = e;
                     while (c != 0 && done == 0) {
-                        Unk_02046f04* e1 = (Unk_02046f04*)c;
-                        Unk_020738a0* obj = e1->unk_0C;
+                        elVisual3d* e1 = (elVisual3d*)c;
+                        Unk_020738a0* obj = (Unk_020738a0*)e1->unk_0C;
                         if (obj != 0 && obj->unk_08 != e1->unk_1C.id) {
                             delete (Unk_020dd5b8*)obj;
                             obj = 0;
                         }
                         if (obj == 0) {
                             obj = new (data_020fbf64) Unk_020738a0(e1->unk_1C, e1);
-                            e1->unk_0C = obj;
+                            e1->unk_0C = (Unk_020dd5b8*)obj;
                         }
                         if (c->unk_10) {
                             done = func_01ffa9b4(obj, unk_010, unk_008, !first);
@@ -2812,10 +2808,10 @@ void Unk_020dd464::vf79(const Unk_020069b8_T<Unk_020f35f0>& id) {
     }
 }
 
-void Unk_020dd464::vf80(Unk_02046f04* p) {
+void Unk_020dd464::vf80(elVisual3d* p) {
     if (p != 0 && p->unk_0C == 0) {
         Unk_020738a0* q = new (data_020fbf64) Unk_020738a0(p->unk_1C, p);
-        p->unk_0C = q;
+        p->unk_0C = (Unk_020dd5b8*)q;
     }
 }
 
