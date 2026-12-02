@@ -448,23 +448,8 @@ struct Unk_02080778 {
     u8 unk_00[0xe0];
     Unk_02080778(void* a, Unk_02047bfc* p);
 };
-// The draw list's elements of type 3: unk_0C is an Unk_02089b20 when unk_6D_7, else an Unk_02080778; unk_34 the BG
-// layer (4.. the sub screen's).
-struct Unk_02047bfc {
-    u8 unk_00[0xc];
-    Unk_02080778* unk_0C;
-    u8 unk_10;
-    u8 unk_11[0x23];
-    u32 unk_34;
-    u8 unk_38[0x35];
-    u8 unk_6D_0 : 2;  // bit fields are allocated from bit 0 up
-    u8 unk_6D_2 : 1;
-    u8 unk_6D_3 : 1;
-    u8 unk_6D_4 : 1;
-    u8 unk_6D_5 : 1;
-    u8 unk_6D_6 : 1;
-    u8 unk_6D_7 : 1;
-};
+// The draw list's elements of type 3 (src/unk_02047bfc.h).
+#include "unk_02047bfc.h"
 // Elements of type 4.
 struct Unk_02057a08_E4 {
     u8 unk_00[0x34];

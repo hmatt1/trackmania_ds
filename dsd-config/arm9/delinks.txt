@@ -1288,6 +1288,14 @@ src/unk_02070678.o:
     .data       start:0x020dfd5c end:0x020dfdd0
     .bss        start:0x020fbee8 end:0x020fbf20
 
+src/unk_02070a04.o:
+    complete
+    .text       start:0x02070a04 end:0x02070d3c
+    .init       start:0x020d3ae8 end:0x020d3b30
+    .ctor       start:0x020db60c end:0x020db610
+    .data       start:0x020dfdd0 end:0x020dfe40
+    .bss        start:0x020fbf20 end:0x020fbf58
+
 src/unk_02095370.o:
     complete
     .text       start:0x02095370 end:0x020957d0
