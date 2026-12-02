@@ -35,18 +35,31 @@ base's, vf3 `0x0206dd28` (mesh `0x0206ad28`), vf4 `0x0206dce8` (mesh `0x0206b10c
 (ITCM). `0x0206dd68` (mesh `0x0206abc0`) is a non-virtual member overlay 2 calls (`0x02108bfc`); `0x0206daa8` is
 `func_0206daa8` (src/unk_0205e334.cpp's vf6 calls it: mesh `0x0206b3dc`).
 
-## State of the draft (46 of 51 functions match)
+## State of the draft (51 of 53 functions match, counting vf9 and func_01ffa424 in ITCM)
 
-Matching: `func_0206daa8`, vf3, vf4, vf5, `func_0206dd68`, D0, D1, the entry's constructor and destructor, and all the
-table and vector copies from `0x0206ea50` to `0x0206fe1c` except two (below), and the thunks.
+Note: `windows/match.py diff` shows the ROM in the left column. The first two runs read it the other way round, so
+their remarks on which side does what (vf8's limit, the constructor's r7/r8) were swapped; the row counts hold.
+
+Matching: everything in `.text` but the constructor, and vf9 in ITCM. What the third run found:
+- **The edges and the start are passed by value.** `func_01ffa424` takes `Unk_02069814_Vtx e1, e2, d` by value
+  (the vertex type has a user copy constructor, so the caller builds a temporary and passes its address). vf0 and
+  vf9 compute them in registers or locals and copy them into the argument temporaries (`e1` at the lowest address,
+  then `e2`, then `d`) just before the call; with pointers to locals the frame and the slots are wrong.
+- **vf9** (`0x01ff9d5c`): written from Ghidra. It needed: the first loop through references (`Seg& s = (*segs)[i];
+  Entry& e = unk_58[i];`) and `e.unk_2C = (u32)(s.unk_1C != 0 ? &h : 0)`; per triangle the references `a`, `b`
+  then `e1` (x, y, z), then `c` and `e2`; in the inner loop `d` as a local copy of the start minus
+  `v[tri->unk_00]` (`Unk_0206daa8_sub`, x, z, y); the hit list through `s.unk_1C->` each time (no local pointer);
+  the distance in a local before the three products; and each loop with its own counter (`for (u32 i...)`, `j`,
+  `l`): with one counter shared by the first and the last loop, its stack slot comes after the edges'.
+- **vf0**: the same shape: `Vtx& a`, `Vtx d` (z, y, x), `Vtx& b`, `e1` (z, y, x), `Vtx& c`, `e2` (z, x, y), the call
+  with them by value; the distance in a local (`fx32 dist = best.unk_00;`) before the products.
+- **vf8**: the limit is loaded after the `n == 0` test (the ROM's preheader) and kept in r4: `u32 i = 0; if (i < n)
+  { fx32 lim = data_020fbdec; do { ... i++; t++; } while (i < n); }`. A `for` loads it before the test (11 rows).
 
 | Function | Rows | State |
 |---|---|---|
-| constructor `0x0206e6c4` | 4 | Only r7/r8 swapped in the materials loop: the ROM has the material's address in r8 and its pointer in r7. Tried (first run): a pointer instead of a reference, the pointer in a local first or after, index forms, the helper's argument orders, a reference to the id, the helper taking the material: all 4 or 7 rows. Second run (with the Thumb wrappers): `mats[i]` twice (7), a `Mat*` (4), no `p` local (4), the helper's body written out in the loop (220: the wrappers are then inlined), the helper taking the material (4), `p` first (4), the element through `at()` twice (22), the id by value (73), `p` declared before the material in the loop (4) or at the top in either order (8) |
-| vf8 `0x0206dab8` | 11 | Only where the limit is loaded: the ROM loads `data_020fbdec` after copying `cols[0]` and before the `n == 0` branch (in the guard block); ours loads it after the branch. Needed so far: the colours as a `Unk_020f5728_Col` array built by a four-value constructor, `int k = 0; d->unk_00 = cols[k++];` (the ROM makes `k` from `i`'s zero), the three vertex references before the test, the limit in a local (the ROM keeps it in r4 and spills the zero). Second run: the limit's local declared or assigned after the copy, before or after `i`, `for (lim = ..., i = 0; ...)`, a `while` loop: 11 or 18 rows; the global read directly in the test: 63; a local inside the loop: 113 |
-| vf0 `0x0206dda8` | 299 | The frame is the ROM's (`0xa4`), the call to `0x01ffa424` at the ROM's place. Found: locals declared at the top (`ph`, `best_i`, the mesh, `n`, normals, triangles), `n = data_020fbe2c.size()` assigned *first* (spilled scalars get their slots in the order they are first assigned, not declared: `n` at `sp+20` before the normals and triangles), the `if (ph != 0) {...} else return TRUE;` shape, and `d` as three scalars `dz`, `dy`, `dx` (in that order: `sp+32..40`) copied into the vector just before the call, which puts `t * 6` (the triangle's and the normals' common offset) in r4 as in the ROM. Left: the ROM keeps `e1`/`e2`'s components in registers and stores them just before the call (as scalars `e1x`... copied in: 324 rows, the frame changes); `seg` and `hit` are in r8/r7 in the ROM (r7/r6 here); its tail (the hit's point as `dir * dist + start`, the counted pointer to `this`, the material index) is not compared yet |
-| `0x0206e96c`, `0x0206e9b8`, `0x0206e9c0`, `0x0206ea4c` | 0 | Solved (second run): the four Thumb copies are non-template inline wrappers defined before `code32.h` (`Unk_020de838_size`, `_resize`, `_at`, `_set`), called from the helper. Every template copy takes the mode at the end of the file, so they cannot be the vector's own copies |
-| `0x0206f110`, `0x0206f234` | - | Not made by the draft: copies for `vector<Unk_0205d438_Hit>` (`0x0206f194` calls `__vec_deleter<Unk_0205d438_Hit>`), which other objects call (`0x020a13b0`..). Probably vf9's (ITCM) |
+| constructor `0x0206e6c4` | 4 | The ROM has the material's address in r8 and its pointer in r7; ours the other way round. Third run, all 4 rows or worse: a `while` loop, a reference for the id, a local copy of `p` in the helper, `this` cast, `int i`/`u16 i` (70), a pointer walking the materials (90). |
+| `func_01ffa424` (ITCM) | 213 | See below. |
 
 ## `func_01ffa424` (ITCM, the segment against one triangle): a draft, 213 differing rows
 
@@ -68,7 +81,7 @@ In the draft's ITCM block. What is known from the ROM:
 
 ## What is needed to link it
 
-1. vf9 (ITCM `0x01ff9d5c`) from source, or a stand-in that makes the `vector<Unk_0205d438_Hit>` copies; ITCM placeholder
+1. ~~vf9 from source.~~ Done (the `vector<Unk_0205d438_Hit>` copies come with it). The ITCM placeholder
    `itcm/unk_0206daa8_itcm.o` and `replace` lines (`.itcm`), as for `unk_02046e5c`.
 2. ~~The Thumb copies' mode.~~ Solved: non-template wrappers read in Thumb (above).
 3. `.init`/`.ctor`/`.data`/`.bss` in `delinks.txt`; the pools as globals (their constructor is inline: `Unk_020fbef4(n,

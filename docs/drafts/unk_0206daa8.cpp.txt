@@ -50,8 +50,18 @@ static inline void Unk_020de838_add(Unk_020de838* s, const Unk_02069814_Id& id, 
 
 // The segment against one triangle (ITCM, another part of this object): the triangle as its first point's edges e1,
 // e2 and the segment's start from it d; the hit when there is one and hit is not 0.
-extern "C" BOOL func_01ffa424(const Unk_0205d438_Seg* seg, const VecFx32* e1, const VecFx32* e2, const VecFx32* d,
-                              Unk_0205d438_Hit* hit);
+// The triangle's two edges and the segment's start from its first point are passed by value: the callers (vf0, vf9)
+// build each in a register or a local and copy it into a temporary just before the call, which a pointer to a local
+// does not give (the vertex type's user copy constructor makes the copy a call argument's temporary).
+extern "C" BOOL func_01ffa424(const Unk_0205d438_Seg* seg, Unk_02069814_Vtx e1, Unk_02069814_Vtx e2,
+                              Unk_02069814_Vtx d, Unk_0205d438_Hit* hit);
+static inline Unk_02069814_Vtx Unk_0206daa8_sub(const Unk_0205d438_Vec& p, const Unk_02069814_Vtx& a) {
+    Unk_02069814_Vtx r;
+    r.x = p.x - a.x;
+    r.z = p.z - a.z;
+    r.y = p.y - a.y;
+    return r;
+}
 
 // What vf8 draws within (FX32_CONST(100), set by the static initializer).
 // REVISIT: the initializer through an inline function is a guess: the ROM sets it in the static initializer (0x64000),
@@ -118,28 +128,22 @@ BOOL Unk_0206e6c4::vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit) {
         for (u32 i = 0; i < n; i++) {
             u32 t = data_020fbe2c[i];
             Unk_02069814_Tri* tri = &tris[t];
-            Unk_02069814_Vtx* a = &v[tri->unk_00];
-            fx32 z = a->z;
-            fx32 x = a->x;
-            fx32 y = a->y;
-            fx32 dz = seg->unk_00.z - z;
-            fx32 dy = seg->unk_00.y - y;
-            Unk_02069814_Vtx* b = &v[tri->unk_02];
-            Unk_02069814_Vtx* c = &v[tri->unk_04];
-            fx32 dx = seg->unk_00.x - x;
-            VecFx32 e1;
-            VecFx32 e2;
-            VecFx32 d;
-            e1.x = b->x - x;
-            e1.y = b->y - y;
-            e2.y = c->y - y;
-            e2.x = c->x - x;
-            e1.z = b->z - z;
-            e2.z = c->z - z;
-            d.x = dx;
-            d.y = dy;
-            d.z = dz;
-            if (func_01ffa424(seg, &e1, &e2, &d, ph)) {
+            Unk_02069814_Vtx& a = v[tri->unk_00];
+            Unk_02069814_Vtx d;
+            d.z = seg->unk_00.z - a.z;
+            d.y = seg->unk_00.y - a.y;
+            d.x = seg->unk_00.x - a.x;
+            Unk_02069814_Vtx& b = v[tri->unk_02];
+            Unk_02069814_Vtx e1;
+            e1.z = b.z - a.z;
+            e1.y = b.y - a.y;
+            e1.x = b.x - a.x;
+            Unk_02069814_Vtx& c = v[tri->unk_04];
+            Unk_02069814_Vtx e2;
+            e2.z = c.z - a.z;
+            e2.x = c.x - a.x;
+            e2.y = c.y - a.y;
+            if (func_01ffa424(seg, e1, e2, d, ph)) {
                 if (ph != 0) {
                     if ((s32)best_i < 0 || h.unk_00 < best.unk_00) {
                         best.unk_00 = h.unk_00;
@@ -158,9 +162,10 @@ BOOL Unk_0206e6c4::vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit) {
             hit->unk_14 = best.unk_14;
             hit->unk_04 = 0;
             hit->unk_08 = seg->unk_0C;
-            hit->unk_08.x = FX_MulInline(hit->unk_08.x, best.unk_00);
-            hit->unk_08.y = FX_MulInline(hit->unk_08.y, best.unk_00);
-            hit->unk_08.z = FX_MulInline(hit->unk_08.z, best.unk_00);
+            fx32 dist = best.unk_00;
+            hit->unk_08.x = FX_MulInline(hit->unk_08.x, dist);
+            hit->unk_08.y = FX_MulInline(hit->unk_08.y, dist);
+            hit->unk_08.z = FX_MulInline(hit->unk_08.z, dist);
             hit->unk_08.x += seg->unk_00.x;
             hit->unk_08.y += seg->unk_00.y;
             hit->unk_08.z += seg->unk_00.z;
@@ -215,9 +220,13 @@ void Unk_0206e6c4::vf8(u32 a, u32 b) {
     };
     int k = 0;
     d->unk_00 = cols[k++];
-    u32 i;
-    fx32 lim;
-    for (i = 0, lim = data_020fbdec; i < n; i++, t++) {
+    // REVISIT: the guard and the do-while only give the ROM's place for the limit's load (after the n == 0 test, kept
+    // in a register through the loop); a for loop loads it before the test (11 differing rows). The original may have
+    // had another loop shape.
+    u32 i = 0;
+    if (i < n) {
+    fx32 lim = data_020fbdec;
+    do {
         Unk_02069814_Vtx& a0 = v[t->unk_00];
         Unk_02069814_Vtx& a1 = v[t->unk_02];
         Unk_02069814_Vtx& a2 = v[t->unk_04];
@@ -229,6 +238,9 @@ void Unk_0206e6c4::vf8(u32 a, u32 b) {
                 k = 0;
             }
         }
+        i++;
+        t++;
+    } while (i < n);
     }
     if (b) {
         m->func_0206b42c(p);
@@ -240,8 +252,7 @@ extern "C" void func_0206daa8(Unk_0206e6c4* p, u32 a, u32 b, u32 c) {
 }
 
 // ======== ITCM (0x01ff9d5c .. 0x01ffa7c0) ========
-// REVISIT: not linked yet. vf9 (0x01ff9d5c, ARM, 0x6c8; it makes the vector<Unk_0205d438_Hit> copies 0x0206f110 and
-// 0x0206f194) is not written. func_01ffa424 is a draft (213 differing rows, docs/2026-12-02_object_0206daa8_notes.md).
+// REVISIT: not linked yet: func_01ffa424 is a draft (213 differing rows, docs/2026-12-02_object_0206daa8_notes.md).
 #include <nitro/itcm_begin.h>
 
 // The segment against one triangle (its edges e1, e2 and the segment's start from its first point d): the
@@ -252,8 +263,11 @@ static inline fx32 Unk_cross(fx32 a1, fx32 b2, fx32 a2, fx32 b1) {
     return (fx32)(((fx64)a1 * b2 - (fx64)a2 * b1 + 0x800) >> FX32_SHIFT);
 }
 
-BOOL func_01ffa424(const Unk_0205d438_Seg* seg, const VecFx32* e1, const VecFx32* e2, const VecFx32* d,
-                              Unk_0205d438_Hit* hit) {
+BOOL func_01ffa424(const Unk_0205d438_Seg* seg, Unk_02069814_Vtx e1_, Unk_02069814_Vtx e2_,
+                              Unk_02069814_Vtx d_, Unk_0205d438_Hit* hit) {
+    const VecFx32* e1 = &e1_;
+    const VecFx32* e2 = &e2_;
+    const VecFx32* d = &d_;
     VecFx32 n;
     VEC_CrossProduct(e1, e2, &n);
     fx64 det = (fx64)seg->unk_0C.x * n.x + (fx64)seg->unk_0C.y * n.y + (fx64)seg->unk_0C.z * n.z;
@@ -289,6 +303,87 @@ BOOL func_01ffa424(const Unk_0205d438_Seg* seg, const VecFx32* e1, const VecFx32
         }
     }
     return FALSE;
+}
+
+BOOL Unk_0206e6c4::vf9(std::vector<Unk_020deacc_Seg>* segs, VecFx32* lo, VecFx32* hi) {
+    BOOL ret = FALSE;
+    Unk_020df9c0* m = Unk_0206e6c4_mesh(this);
+    u32 n = segs->size();
+    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->unk_08 && n != 0) {
+        data_020fbe2c.clear();
+        func_01ff99c0(m, lo, hi, &data_020fbe2c);
+        Unk_0205d438_Hit h;
+        for (u32 i = 0; i < n; i++) {
+            Unk_020deacc_Seg& s = (*segs)[i];
+            Unk_0206e6c4_58& e = unk_58[i];
+            e.unk_00 = -1;
+            e.unk_2C = (u32)(s.unk_1C != 0 ? &h : 0);
+        }
+        u32 nt = data_020fbe2c.size();
+        Unk_02069814_Vtx* v = &*m->unk_14.begin();
+        s16* nrm = &*m->unk_F4.begin();
+        Unk_02069814_Tri* tris = &*m->unk_2C.begin();
+        for (u32 k = 0; k < nt; k++) {
+            u32 t = data_020fbe2c[k];
+            Unk_02069814_Tri* tri = &tris[t];
+            Unk_02069814_Vtx& a = v[tri->unk_00];
+            Unk_02069814_Vtx& b = v[tri->unk_02];
+            Unk_02069814_Vtx e1;
+            e1.x = b.x - a.x;
+            e1.y = b.y - a.y;
+            e1.z = b.z - a.z;
+            Unk_02069814_Vtx& c = v[tri->unk_04];
+            Unk_02069814_Vtx e2;
+            e2.x = c.x - a.x;
+            e2.y = c.y - a.y;
+            e2.z = c.z - a.z;
+            for (u32 j = 0; j < n; j++) {
+                Unk_020deacc_Seg& s = (*segs)[j];
+                Unk_0206e6c4_58& e = unk_58[j];
+                Unk_02069814_Vtx d = Unk_0206daa8_sub(s.unk_00.unk_00, v[tri->unk_00]);
+                if (func_01ffa424(&s.unk_00, e1, e2, d, (Unk_0205d438_Hit*)e.unk_2C)) {
+                    if (e.unk_2C != 0 && ((s32)e.unk_00 < 0 || h.unk_00 < e.unk_04.unk_00)) {
+                        e.unk_00 = k;
+                        e.unk_04.unk_00 = h.unk_00;
+                        e.unk_04.unk_14.x = nrm[t * 3];
+                        e.unk_04.unk_14.y = nrm[t * 3 + 1];
+                        e.unk_04.unk_14.z = nrm[t * 3 + 2];
+                    }
+                    ret = TRUE;
+                }
+            }
+        }
+        if (ret) {
+            for (u32 l = 0; l < n; l++) {
+                Unk_020deacc_Seg& s = (*segs)[l];
+                Unk_0206e6c4_58& e = unk_58[l];
+                if ((s32)e.unk_00 >= 0) {
+                    u32 j = s.unk_1C->size();
+                    s.unk_1C->resize(j + 1);
+                    Unk_0205d438_Hit& o = (*s.unk_1C)[j];
+                    o.unk_00 = e.unk_04.unk_00;
+                    o.unk_14 = e.unk_04.unk_14;
+                    o.unk_04 = 0;
+                    o.unk_08 = s.unk_00.unk_0C;
+                    fx32 dist = e.unk_04.unk_00;
+                    o.unk_08.x = FX_MulInline(o.unk_08.x, dist);
+                    o.unk_08.y = FX_MulInline(o.unk_08.y, dist);
+                    o.unk_08.z = FX_MulInline(o.unk_08.z, dist);
+                    o.unk_08.x += s.unk_00.unk_00.x;
+                    o.unk_08.y += s.unk_00.unk_00.y;
+                    o.unk_08.z += s.unk_00.unk_00.z;
+                    o.unk_24 = this;
+                    if (unk_44.size() == 0) {
+                        o.unk_20 = -1;
+                    } else {
+                        o.unk_20 = m->unk_44[data_020fbe2c[e.unk_00]];
+                    }
+                }
+            }
+        }
+    }
+    data_020fbe2c.clear();
+    return ret;
 }
 
 #include <nitro/itcm_end.h>
