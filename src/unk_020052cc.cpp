@@ -129,6 +129,8 @@ extern Unk_020a79ac* data_020ffca4;
 
 // The object's .bss has these at 0x020e54c0, 0x020e54c4, 0x020e54c8. The compiler's order for them depends on
 // every name the file declares (not only on this order); with the headers included above, this order gives it.
+// REVISIT: why these three come out in this order is not understood. If a header change moves them in .bss,
+// reorder these three definitions first.
 Unk_020dd5c8* data_020e54c4;  // the graphics manager (src/unk_02046e5c.cpp)
 Unk_020e54c0* data_020e54c0;
 u32 data_020e54c8;

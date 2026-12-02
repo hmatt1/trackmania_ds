@@ -12,6 +12,8 @@ extern "C" Unk_020e54c0* data_020e54c0;
 
 // Vtable 0x020dd970: the destructors only. A class template: as a plain class its destructor's two copies come in
 // the other order (src/unk_02053314.cpp has the order).
+// REVISIT: the template is only known to give the ROM's order of the destructor copies; check whether the original
+// had a template base (other classes deriving from it would show it).
 template <class T>
 struct Unk_020dd970_T {
     Unk_020dd970_T() { data_020e54c0 = static_cast<T*>(this); }

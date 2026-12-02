@@ -379,6 +379,8 @@ T* Unk_02050174_T<T>::getInstance() {
 // come in this order and their s_instance (.bss data_020f56c0..data_020f56e4) in the reverse. The singleton is a
 // class of its own because the tables' vector code (0x0204e8cc..) comes in another order (that of the tables'
 // classes). This unused function (no code) stands for whatever referred to them so in the original.
+// REVISIT: stand-in (no code), like func_tables_0203df5c in src/unk_0203df5c.cpp. Also check whether the
+// separate singleton class is the original's design or only a way to get the two orders.
 static inline void func_tables() {
     (void)Unk_02050174_T<Unk_0204c114_T<Unk_020f56e4> >::s_instance;
     (void)Unk_02050174_T<Unk_0204c114_T<Unk_020f56e0> >::s_instance;
@@ -503,6 +505,7 @@ struct Unk_020486a8_A {
 // (0x0204e844), then Unk_020f56e0's table (0x0204e8cc.., needed by Unk_027e04b0 below), then the manager's other
 // vectors. Nothing in this unit needs std::vector<u32> before the manager does; this unused function (no code)
 // stands for what did (a header, probably).
+// REVISIT: stand-in for whatever first needed std::vector<u32> in the original (a header?).
 static inline void func_u32() { (void)sizeof(std::vector<u32>); }
 
 // Three palette transfers (DTCM, 0x027e04b0): 0x02047ffc runs those with unk_00 == 0x200 (copies unk_10 bytes from

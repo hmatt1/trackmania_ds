@@ -776,6 +776,8 @@ BOOL Unk_020dd464::vf31(const Unk_020069b8_T<Unk_020f35f0>& k) {
     Unk_0204c114_T<Unk_020f56d4>::func_0204d050_b(k);
     char path[256];
     // Through a pointer: strcpy with the literal itself is expanded inline, the ROM calls it.
+    // REVISIT: the pointer is only there to keep strcpy a call. The original may have had the directory
+    // elsewhere (a constant, a macro, a member) or used another copy function.
     const char* const dir = "graphics/";
     strcpy(path, dir);
     strcat(path, const_cast<Unk_020069b8_T<Unk_020f35f0>&>(k).func_020444e4());
@@ -795,6 +797,8 @@ BOOL Unk_020dd464::vf32(const Unk_020069b8_T<Unk_020f3604>& k) {
     Unk_0204c114_T<Unk_020f56d0>::func_0204d050_b(k);
     char path[256];
     // Through a pointer: strcpy with the literal itself is expanded inline, the ROM calls it.
+    // REVISIT: the pointer is only there to keep strcpy a call. The original may have had the directory
+    // elsewhere (a constant, a macro, a member) or used another copy function.
     const char* const dir = "graphics/";
     strcpy(path, dir);
     strcat(path, const_cast<Unk_020069b8_T<Unk_020f3604>&>(k).func_020444e4());
@@ -990,6 +994,8 @@ extern "C" void func_01ff95a0(void) {
 
 // The end of the frame: each of unk_018 and unk_024 passed on and emptied (as inline functions: written in
 // the frame code, the vectors' clear() temporaries get other stack slots).
+// REVISIT: the helpers exist only for the stack layout. The original may have had a member function or a
+// shared helper of the vector type here.
 static inline void Unk_flush018(Unk_020dd464* m) {
     if (m->unk_018.size() != 0) {
         for (u32* q = &*m->unk_018.begin(); q != &*m->unk_018.end(); q++) {
@@ -1108,6 +1114,9 @@ void Unk_020dd464::func_01ff897c() {
                         unk_060[0] = (u32)e;
                         func_01ffb7c0(unk_010, &((Unk_020538ec*)unk_008)->unk_28, &unk_060);
                     } else {
+                        // REVISIT: unk_03C is a vector<u32> holding element pointers, and the pun gives the
+                        // ROM's code (the element is stored, then passed by address). Its real element type is
+                        // probably a pointer; see the std::vector<u32> stand-in in unk_02046e5c.h.
                         unk_03C.push_back(*(u32*)&e);
                     }
                 } else if (type == 2) {
@@ -1229,6 +1238,8 @@ void Unk_020dd464::func_01ff897c() {
 
 #include <nitro/codereset.h>
 
+// REVISIT: these two helpers are shaped to reproduce the ROM's code (the radians step separate, so the sine's and
+// the cosine's copies each test the sign). The original probably had a game or SDK macro for degrees to an index.
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi).
 static inline int Unk_radToIdx(fx32 rad) {
     BOOL neg = rad < 0;

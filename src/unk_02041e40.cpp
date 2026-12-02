@@ -35,6 +35,8 @@ Unk_02042600::Unk_02042600() : unk_01(0), unk_02(0) {
 
 // Nothing calls this, so the link drops it; it is here because the ROM has what it makes the compiler emit: the
 // vtable of Unk_02042710 with copies of its destructors (0x020425e0, 0x02042710), placed around the constructor.
+// REVISIT: the body is a guess. The link removed the original's, so only the copies it makes the compiler emit
+// are checked; any body that asks for the same copies matches.
 Unk_02042600::~Unk_02042600() {
     for (u32 i = 0; i < 10; i++) {
         delete unk_04[i].unk_00;

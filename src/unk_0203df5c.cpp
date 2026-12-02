@@ -32,6 +32,8 @@
 // has them in the order of the tags' names (0x020f35f0 to 0x020f3610): the original referred to the tables in
 // this order before Unk_020f35e0::vf0, which refers to them in another. This unused function (the compiler emits
 // no code for it) stands for whatever did.
+// REVISIT: stand-in (no code). Find what in the original referred to the tables in this order first, probably
+// a function the link removed or one in another object's inline code.
 static inline void func_tables_0203df5c() {
     Unk_020069f8_T<Unk_020f3610>::getInstance();
     Unk_020069f8_T<Unk_020f360c>::getInstance();
@@ -272,6 +274,8 @@ void Unk_020f35e0::func_0203e490(BOOL a, Unk_02057d90* b, Unk_02057d90* c) {
 // 0x0203e19c calls these, twice each, where the compiler would inline them: it inlines a function that more than one
 // call uses only while the function is small, and statements that make no code count (with 14 SDK_ASSERTs each,
 // these are not inlined either). What made the original's bigger is not known; the pragma stands for it.
+// REVISIT: the pragma stands for whatever made these functions too big to inline in the original (asserts in a
+// debug macro? more statements?); remove it when found.
 #pragma auto_inline off
 void Unk_02070894::func_0203e46c(const H& h) {
     unk_14 = h;

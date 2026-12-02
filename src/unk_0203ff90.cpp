@@ -248,6 +248,7 @@ void Unk_020f3618::func_02040f28(u32 n) {
 
 // 0x02040b5c calls this four times and the ROM keeps the calls, so it was bigger in the source than in the code, or
 // not open to inlining; see the notes on 0x0203e434 in unk_0203df5c.cpp.
+// REVISIT: as in unk_0203df5c.cpp, the pragma stands for what kept this from being inlined.
 #pragma auto_inline off
 static Unk_020f3618_14* func_02040ed4(Unk_020f3618_14* dst, const Unk_020f3618_14* src) {
     *dst = *src;
@@ -439,6 +440,8 @@ u8 Unk_020f3618::func_020406c0() {
 struct Unk_020da120 {
     u32 v[3];
 };
+// REVISIT: guessed shape (a file-level constant, so .rodata comes out in the ROM's order); the original may have had
+// a local array in both functions.
 static const Unk_020da120 s_shifts = {{0, 8, 16}};
 
 void Unk_020f3618::func_020404ac(BOOL a) {
