@@ -64,15 +64,7 @@ extern u32 OVERLAY_3_ID[];
 
 struct Unk_020fbef4;
 
-// A file (0x020dd150 is its vtable, with no functions of its own but the destructor).
-struct Unk_020dd150 {
-    virtual ~Unk_020dd150() {}
-    virtual BOOL vf2() = 0;
-    virtual s32 vf3(void* buf, s32 size) = 0;
-    virtual void vf4() = 0;
-    virtual void vf5() = 0;
-    virtual s32 vf6() = 0;
-};
+#include "unk_020dd150.h"
 
 struct Unk_020f35e8 {
     u8 unk_00[4];

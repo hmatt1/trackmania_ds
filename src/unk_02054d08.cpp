@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "unk_02046e5c.h"
+#include "unk_020dd150.h"
 #include "unk_020f5720.h"
 
 extern "C" int stricmp(const char* a, const char* b);
@@ -156,16 +157,6 @@ void NNS_G3dMdlSetMdlAmb(NNSG3dResMdl* pMdl, u32 matID, GXRgb col);
 void NNS_G3dMdlSetMdlSpec(NNSG3dResMdl* pMdl, u32 matID, GXRgb col);
 void NNS_G3dMdlSetMdlDiff(NNSG3dResMdl* pMdl, u32 matID, GXRgb col);
 }
-
-// The file system's files (src/unk_0203df5c.cpp).
-struct Unk_020dd150 {
-    virtual ~Unk_020dd150() {}
-    virtual BOOL vf2() = 0;
-    virtual s32 vf3(void* buf, s32 size) = 0;
-    virtual void vf4() = 0;
-    virtual void vf5() = 0;
-    virtual s32 vf6() = 0;
-};
 
 // Singletons made on first use (Unk_020fc150 as in src/unk_02046e5c.cpp).
 struct Unk_020fc150 {

@@ -12,6 +12,7 @@
 #include "unk_0203df5c.h"
 #include "unk_0208a344.h"
 #include "unk_020f5720.h"
+#include "unk_020f5724.h"
 #include "unk_020f5728.h"
 
 #include <nitro.h>
@@ -284,10 +285,7 @@ static inline Unk_020f5728* getUnk_020f5728() {
     return data_020f5728;
 }
 
-// X (vtable 0x020dd5b8): only a virtual destructor.
-struct Unk_020dd5b8 {
-    virtual ~Unk_020dd5b8() {}
-};
+#include "unk_020dd5b8.h"
 
 // What func_0204ab30 and the ITCM frame code walk (data_020f5724, made by func_02058424): unk_14 is the next one.
 struct Unk_02057a08_Elem : Unk_020578d4 {
@@ -296,10 +294,6 @@ struct Unk_02057a08_Elem : Unk_020578d4 {
 };
 struct Unk_02057d90;  // src/unk_0203df5c.h
 extern "C" Unk_02057a08_Elem** func_02057a0c(Unk_02057d90* p);
-struct Unk_020f5724 {
-    std::vector<Unk_02057d90*> unk_00;
-    Unk_020f5724();  // 0x02058424
-};
 extern "C" Unk_020f5724* data_020f5724;
 
 // Defined here, in DTCM: the static initializer (__sinit_020d37dc) constructs them (0x0205330c) and registers

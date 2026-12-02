@@ -9,7 +9,7 @@
 
 #include "unk_020065f0.h"
 
-struct Unk_020dd5b8;  // src/unk_02046e5c.cpp: only a virtual destructor
+struct Unk_020dd5b8;  // src/unk_020dd5b8.h
 
 // A pool of blocks of one size (func_0207a784 takes a block, func_0207a6e4 gives one back): unk_00 the number of
 // blocks, unk_04 its name (the pooled class's: "elVisual3d", ...). Each one is a global its class's file defines.

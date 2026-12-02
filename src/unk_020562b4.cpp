@@ -10,21 +10,12 @@
 #include <string.h>
 
 #include "unk_02046e5c.h"
+#include "unk_020dd150.h"
 #include "unk_020f5720.h"
 
 #include <stdio.h>
 
 #define LUA_SIGNATURE "Lua"  // lua.h
-
-// The file system's files (src/unk_0203df5c.cpp).
-struct Unk_020dd150 {
-    virtual ~Unk_020dd150() {}
-    virtual BOOL vf2() = 0;
-    virtual s32 vf3(void* buf, s32 size) = 0;
-    virtual void vf4() = 0;
-    virtual void vf5() = 0;
-    virtual s32 vf6() = 0;
-};
 
 struct Unk_020de088 : Unk_020ddadc_T<Unk_020f3608> {
     char* unk_14;

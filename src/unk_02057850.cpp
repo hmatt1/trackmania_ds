@@ -7,11 +7,7 @@
 #include <nitro.h>
 
 #include "unk_020578d4.h"
-
-// X (src/unk_02046e5c.cpp): only a virtual destructor.
-struct Unk_020dd5b8 {
-    virtual ~Unk_020dd5b8() {}
-};
+#include "unk_020dd5b8.h"
 
 Unk_020578d4::Unk_020578d4() : unk_04(0), unk_08(0), unk_0C(0), unk_10(1) {}
 

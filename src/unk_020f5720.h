@@ -1,11 +1,11 @@
-// data_020f5720: opens files by path (vf0, giving an Unk_020dd150, defined in src/unk_0203df5c.cpp) and tells
+// data_020f5720: opens files by path (vf0, giving an Unk_020dd150) and tells
 // whether one exists (vf1); vf8 takes an id (src/unk_02054d08.cpp). Only its vtable is known.
 #ifndef UNK_020F5720_H
 #define UNK_020F5720_H
 
 #include <nitro/types.h>
 
-struct Unk_020dd150;
+struct Unk_020dd150;  // src/unk_020dd150.h
 
 struct Unk_020f5720 {
     virtual Unk_020dd150* vf0(const char* path, int mode);
