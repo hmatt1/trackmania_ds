@@ -342,12 +342,33 @@ one change that flips the result was found. Then the change was carried back int
 - **A static function called directly is inlined** even when it is also a callback elsewhere; the ROM's call to
   `0x02069be4` needed `#pragma auto_inline off` around its definition (a function-pointer local called once gives
   the same code).
-- **Struct slots in `0x0206b42c` are not in declaration order** (open): the ROM has `lo` (sp+40), `hi` (52), the
-  cell sizes as an `fx64[3]` (64), the origin (88), then the two line ends `a` (100) and `b` (112); with that
-  declaration order the draft puts the origin (touched first) first. An inline helper holding `a`/`b` made it worse.
-- **Register swaps not explained by use counts** (open, `0x0206a1c4`): the ROM's zero constant is in r7 and a group
-  of lengths/pointers/indices in r6, the draft the other way round, with identical instructions. Declaration order,
-  `register`, explicit length variables, a zero variable, loop shapes and the double constants' order did not move it.
+- **Small aggregates are scalarized unless their address reaches a real call** (fourth run, test files): a
+  `VecFx32`, a `fx32[3]` or a `fx64[3]` local whose members are only read and written becomes separate scalars, even
+  with whole-struct copies (`a = lo`), with pointers to it passed to an inline function, with inline member functions
+  (`lo.add(o)`), with references to it in inline operators, or with many aggregates in one function. Aggregates whose
+  address goes to a call (`use(&a, &b)`) stay in memory, after every scalar, in **declaration order** (not the order
+  they are touched or their addresses taken). Locals of a class with a user copy constructor
+  (`Unk_02069814_Vtx`) were kept in memory in `0x0206b42c`, but in the order the code first touches them, mixed with
+  spills.
+- **Struct slots in `0x0206b42c`** (open): the ROM has `lo` (sp+40), `hi` (52), the cell sizes as an `fx64[3]` (64),
+  the origin (88), then the two line ends `a` (100) and `b` (112): that is declaration order, so in the original all
+  six are aggregates whose address the compiler sees as taken, while its code takes the address only of `a` and `b`
+  (the one call). Not reproduced: the shapes above, nested blocks, dead early stores, inline helpers with pointer
+  parameters. With `lo`, `hi`, the origin and the cell vector as `Unk_02069814_Vtx` (user copy constructor, `lo = c
+  + o`), the frame is the ROM's `0x7c` and the cell products spill to the ROM's sp+4/sp+12, but the origin and the
+  sizes come first.
+- **A 64-bit rounding add can lose its low half** (`0x0206b42c`'s first z product: `bl _ll_mul; movs r0, #0; adcs
+  r1, r0`): the constant's zero high word was put in the low result's register after the add, and the add was then
+  removed as dead (Thumb `movs` sets flags, so the compiler counts the `adds`' flags as overwritten). Every source
+  form tried for the expression (`+ 0x80000000LL`, `(1LL << 31)`, `(u32)`, used at once, through a helper, an
+  aggregate) keeps the add in a test file, so it depends on the registers free at that point, not on the expression.
+- **Register swaps by use count, calibrated** (open, `0x0206a1c4`): the ROM's zero constant is in r7 and a group of
+  lengths/pointers/indices in r6, the draft the other way round, with identical instructions. Dropping the two uses
+  of the zero by the double constants' low words (`* 4096.0 + 0.5`) is enough to flip them to the ROM's registers,
+  so the ROM's zero has about two uses fewer than the draft's, relative to the group. Reusing one source variable for
+  the lengths and all three indices does not add up its uses (each definition is a value of its own); nor did `' '`
+  or `(char)0` constants, `!x` for `x == 0`, `0u`, `4096.0L`, `* FX32_ONE`, `do`/`for` loops, an end pointer or
+  `int` length in the copy helper, or the pointers declared at the top (all 32 rows).
 
 ## Order of data
 
