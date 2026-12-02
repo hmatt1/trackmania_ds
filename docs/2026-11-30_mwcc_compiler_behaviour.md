@@ -384,6 +384,25 @@ one change that flips the result was found. Then the change was carried back int
   or `(char)0` constants, `!x` for `x == 0`, `0u`, `4096.0L`, `* FX32_ONE`, `do`/`for` loops, an end pointer or
   `int` length in the copy helper, or the pointers declared at the top (all 32 rows).
 
+### Found with the object at `0x0206daa8`
+
+- **A class with a user copy constructor passed by value** is passed as the address of a temporary the caller makes.
+  The caller builds the value (in registers or a local) and copies it into the temporary just before the call; the
+  temporaries of one call sit in argument order (the first lowest). When the ROM stores a vector's three words
+  right before a call and passes their address, and a pointer to a local gives another frame, try the parameter by
+  value (`func_01ffa424`'s edges and start, called from vf0 and vf9).
+- **Each loop its own counter.** One counter shared by two loops is one variable: its stack slot is ordered by its
+  first definition, so it comes before (or after) values defined between the loops. Separate `for (u32 i...)`
+  counters give each loop's counter its own place (vf9's last loop).
+- **A value read once into a local** (`fx32 dist = e.unk_00;`) before a run of statements that store through other
+  pointers keeps it in one register; read each time, it is loaded again after every store (the hit's three products).
+- **A loop-invariant load the ROM places after the loop's guard** (in the preheader, kept in a register through the
+  loop) comes from `if (i < n) { T x = ...; do { ... } while (i < n); }`; a `for` loop with the load in its init or
+  before it loads it before the test (vf8's limit).
+- **Declaring a variable outside a loop moves its register**: an earlier-declared value gets a higher callee-saved
+  register than the loop's own values (the constructor: `p` before the loop goes from r8 to r9). Inside the loop the
+  declaration order did not matter.
+
 ## Order of data
 
 Each global, vtable and string is a section of its own in the object (all at offset 0). The linker places them in

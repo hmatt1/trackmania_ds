@@ -58,8 +58,8 @@ Matching: everything in `.text` but the constructor, and vf9 in ITCM. What the t
 
 | Function | Rows | State |
 |---|---|---|
-| constructor `0x0206e6c4` | 4 | The ROM has the material's address in r8 and its pointer in r7; ours the other way round. Third run, all 4 rows or worse: a `while` loop, a reference for the id, a local copy of `p` in the helper, `this` cast, `int i`/`u16 i` (70), a pointer walking the materials (90). |
-| `func_01ffa424` (ITCM) | 213 | See below. |
+| constructor `0x0206e6c4` | 4 | The ROM has the material's address in r8 and its pointer in r7; ours the other way round. Third run, all 4 rows unless noted: a `while` loop, a reference for the id, a local copy of `p` in the helper, `this` cast, the helper's parameters in every order, a `Mat*` with and without a `p` local, the counter, the material and `p` declared outside the loop in every order; `int i`/`u16 i` (70), a pointer walking the materials (90), `p` declared before the loop with `for (u32 i...)` (8: `p` goes to r9, `i` to r8). |
+| `func_01ffa424` (ITCM) | 203 | See below. |
 
 ## `func_01ffa424` (ITCM, the segment against one triangle): a draft, 213 differing rows
 
@@ -78,6 +78,28 @@ In the draft's ITCM block. What is known from the ROM:
   `umull` with sign terms there). With them: 217 rows; without `d`'s locals: 213.
 - Left: the order of the loads of `d` and `e2` (the ROM: `d.x`, `e2.y`, `e2.z`, `e2.x`, `d.z`, and `d.y` only after
   `dir`'s spills), `v`'s grouping, the frame (`0x54` against `0x4c`).
+
+Third run (ROM on the left of `match.py diff`): the edges and the start are now by-value parameters (above); the
+body reads them through `const VecFx32*` aliases. The difference is register allocation from the first instruction:
+
+| Value | ROM | draft |
+|---|---|---|
+| `d` | r4 | r7 |
+| `seg` | r5 | r4 |
+| `e2` | r7 | r5 |
+| `e1` | `[sp]` | `[sp]` |
+| `ndet` low, high | sl, `[sp, #4]` | `[sp, #4]`, `[sp, #8]` |
+| the constant 0 | r9 | sl |
+| `sz` low | `[sp, #24]` | r9 |
+| `sy`, `sx`, `sz` | `[sp, #8]`, `[sp, #16]`, `[sp, #24]` (each with its sign word) | `sy`, `sx` spilled, `sz` low in r9 |
+
+Tried (rows): `sy, sz, sx` declared in that order (203, kept); `sy, sx, sz` (213); every order of the `q` and `r`
+statements (212 at best); the `dir` locals after `q` (207 to 217) or declared at the top and assigned later (217);
+`v` with `dir` as the first operand of each product (224); `d`'s components cached in locals (213); `w` before
+`lim` (213); `lim` as `len * ndet` (227); the aliases as references, as `Vtx*`, declared `d` first (213); a pointer to
+`dir` (216); the parameters read directly instead of through the aliases: only `d` matters (direct: 250, `seg`
+spilled to the stack). The next idea: what gives `ndet`'s low word a register and spills `sz` (a use of `ndet` the
+draft lacks, or `sz` with fewer uses), and why `d` comes before `seg`.
 
 ## What is needed to link it
 

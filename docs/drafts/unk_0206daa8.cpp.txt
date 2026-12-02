@@ -252,7 +252,7 @@ extern "C" void func_0206daa8(Unk_0206e6c4* p, u32 a, u32 b, u32 c) {
 }
 
 // ======== ITCM (0x01ff9d5c .. 0x01ffa7c0) ========
-// REVISIT: not linked yet: func_01ffa424 is a draft (213 differing rows, docs/2026-12-02_object_0206daa8_notes.md).
+// REVISIT: not linked yet: func_01ffa424 is a draft (203 differing rows, docs/2026-12-02_object_0206daa8_notes.md).
 #include <nitro/itcm_begin.h>
 
 // The segment against one triangle (its edges e1, e2 and the segment's start from its first point d): the
@@ -278,9 +278,9 @@ BOOL func_01ffa424(const Unk_0205d438_Seg* seg, Unk_02069814_Vtx e1_, Unk_020698
         return FALSE;
     }
     CP_SetDiv64_64((u64)1 << 56, (u64)ndet);
-    fx64 sx = seg->unk_0C.x;
     fx64 sy = seg->unk_0C.y;
     fx64 sz = seg->unk_0C.z;
+    fx64 sx = seg->unk_0C.x;
     fx32 qz = Unk_cross(d->x, e2->y, d->y, e2->x);
     fx32 qx = Unk_cross(d->y, e2->z, d->z, e2->y);
     fx32 qy = Unk_cross(d->z, e2->x, d->x, e2->z);
