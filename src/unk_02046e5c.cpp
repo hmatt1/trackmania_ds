@@ -10,6 +10,8 @@
 // The unit's ITCM code (vtable slot 10 at 0x01ff842c, 0x01ff8484, the HBlank handler, the sort helpers' user) is not
 // in this file: the link takes it from the ROM, and func_01ff897c_standin stands for the template copies it makes.
 #include "unk_02046e5c.h"
+#include "unk_020f5720.h"
+#include "unk_020f5728.h"
 
 #include <nitro.h>
 #include <stdarg.h>
@@ -236,13 +238,8 @@ struct Unk_020fc1b4 {
     u8 unk_00[0xcc];
     Unk_020fc1b4();  // 0x0207cef8
 };
-struct Unk_020f5728 {
-    u8 unk_00[0x40];
-    Unk_020f5728();
-};
 extern "C" Unk_020fc150* data_020fc150;
 extern "C" Unk_020fc1b4* data_020fc1b4;
-extern Unk_020f5728* data_020f5728;
 
 static inline Unk_020fc150* getUnk_020fc150() {
     if (data_020fc150 == 0) {
@@ -277,24 +274,17 @@ struct Unk_02057a08_Elem : virtual Unk_020065f0 {
     Unk_0203fb84_T<Unk_02057a08_Elem> unk_14;
     Unk_0203fb84_T<Unk_02057a08_Elem> func_0204d558();
 };
-struct Unk_02057a08;
-extern "C" Unk_02057a08_Elem** func_02057a0c(Unk_02057a08* p);
-extern "C" u32 func_02057a08(Unk_02057a08* p);
+struct Unk_02057d90;  // src/unk_0203df5c.h
+extern "C" Unk_02057a08_Elem** func_02057a0c(Unk_02057d90* p);
+extern "C" u32 func_02057a08(Unk_02057d90* p);
 struct Unk_020f5724_00 {
-    Unk_02057a08* unk_00;
+    Unk_02057d90* unk_00;
 };
 struct Unk_020f5724 {
     std::vector<Unk_020f5724_00> unk_00;
     Unk_020f5724();  // 0x02058424
 };
 extern "C" Unk_020f5724* data_020f5724;
-
-struct Unk_020dd150;
-struct Unk_020f5720 {
-    virtual Unk_020dd150* vf0(const char* path, int mode);
-    virtual BOOL vf1(const char* path);
-};
-extern "C" Unk_020f5720* data_020f5720;
 
 // Defined here, in DTCM: the static initializer (__sinit_020d37dc) constructs them (0x0205330c) and registers
 // their destructor (0x020532b8, element 0x020532d4) with the chain object at 0x027e04a4.
@@ -422,7 +412,7 @@ inline Unk_0204cc20_T<T>::Unk_0204cc20_T(const typename Table::Key& k, bool flag
 // ======== the root, the abstract base and X (their constructors are inlined into the manager's) ========
 
 template <class T>
-inline Unk_020dd714_T<T>::Unk_020dd714_T() { data_020e54c4 = this; }
+inline Unk_020dd714_T<T>::Unk_020dd714_T() { data_020e54c4 = static_cast<T*>(this); }
 template <class T>
 inline Unk_020dd714_T<T>::~Unk_020dd714_T() { data_020e54c4 = 0; }
 inline Unk_020dd5c8::Unk_020dd5c8() : unk_04(0), unk_05(0) {}
@@ -961,7 +951,7 @@ void Unk_020dd464::func_0204ab30() {
     }
     Unk_020f5724* p = data_020f5724;
     for (std::vector<Unk_020f5724_00>::iterator it = p->unk_00.begin(); it != p->unk_00.end(); it++) {
-        Unk_02057a08* q = it->unk_00;
+        Unk_02057d90* q = it->unk_00;
         Unk_02057a08_Elem** arr = func_02057a0c(q);
         u32 n = func_02057a08(q);
         for (u32 i = 0; i < n; i++) {
@@ -1789,7 +1779,7 @@ void Unk_020dd464::vf46(u32 a, s32 b, BOOL sub) {
     }
 }
 
-void Unk_020dd464::vf50(Unk_020dd464_87C** objs, u32 n, int mode, u8 flag) {
+void Unk_020dd464::vf50(Unk_02070894** objs, u32 n, int mode, u8 flag) {
     for (u32 i = 0; i < n; i++) {
         unk_87C[i] = objs[i];
     }
@@ -1806,7 +1796,7 @@ void Unk_020dd464::vf50(Unk_020dd464_87C** objs, u32 n, int mode, u8 flag) {
             if (unk_87C[i]) {
                 Unk_02084368* q = unk_87C[i]->unk_0C;
                 if (q == 0) {
-                    q = new (data_020fc428) Unk_02084368(unk_87C[i]->unk_14, unk_87C[i]);
+                    q = new (data_020fc428) Unk_02084368(&unk_87C[i]->unk_14, unk_87C[i]);
                 }
                 unk_87C[i]->unk_0C = q;
                 func_01ffd97c(q);
@@ -1968,11 +1958,11 @@ void Unk_020dd464::vf50(Unk_020dd464_87C** objs, u32 n, int mode, u8 flag) {
 
 void Unk_020dd464::vf51(int i, u16 v) {
     if (i >= 0 && i < sizeof(unk_87C) / sizeof(unk_87C[0])) {
-        Unk_020dd464_87C* o = unk_87C[i];
+        Unk_02070894* o = unk_87C[i];
         if (o != 0) {
             Unk_02084368* q = o->unk_0C;
             if (q != 0) {
-                o->unk_4E &= ~0x40;
+                o->unk_4E_6 = 0;
                 o->unk_46 = v;
                 func_01ffd97c(q);
             }
@@ -1998,7 +1988,7 @@ BOOL Unk_020dd464::vf54(const Unk_020069b8_T<Unk_020f35f0>& k, VecFx32* out) {
     return FALSE;
 }
 
-void Unk_020dd464::vf55(Unk_020dd464_87C* obj, u32 a) {
+void Unk_020dd464::vf55(Unk_02070894* obj, u32 a) {
     if (unk_8EC != 0) {
         func_02082070(obj->getUnk0C(), a, unk_8EC, unk_8E8);
         unk_900 = 1;
@@ -2102,11 +2092,11 @@ void Unk_020dd464::func_02048714() {
     }
 }
 
-void Unk_020dd464::vf59(Unk_020486a8_A* a, Unk_020dd464_87C* b, u32 c, u8 d) {
+void Unk_020dd464::vf59(Unk_020486a8_A* a, Unk_02070894* b, u32 c, u8 d) {
     func_02088bc4(a->getUnk0C(), b->getUnk0C(), c, d);
 }
 
-void Unk_020dd464::vf60(Unk_020dd464_87C* obj, u32 a, u32 b) {
+void Unk_020dd464::vf60(Unk_02070894* obj, u32 a, u32 b) {
     Unk_02084368* q = obj->getUnk0C();
     if (unk_904[obj->unk_4C] != 0) {
         func_020913ac(unk_904[obj->unk_4C], q, a, b);
@@ -2469,7 +2459,7 @@ u32 Unk_020dd464::vf3() { return unk_748; }
 // Stands for the unit's ITCM frame code (func_01ff897c, not decompiled yet): it pushes 0x87c objects onto unk_054
 // and unk_048 and sorts unk_048 (std::sort, 0x01ff95f4 in ITCM). The copies it needs are in this object's .text
 // (0x0204eb3c, 0x02050bbc, 0x02050d08, 0x02050404..0x02050830). Nothing calls it; the link drops it.
-void func_01ff897c_standin(Unk_020dd464* m, Unk_020dd464_87C* o) {
+void func_01ff897c_standin(Unk_020dd464* m, Unk_02070894* o) {
     m->unk_054.push_back(o);
     std::sort(m->unk_048.begin(), m->unk_048.end());
 }

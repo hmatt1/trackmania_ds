@@ -8,6 +8,7 @@
 #define UNK_02042600_H
 
 #include <nitro/types.h>
+#include <string.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -170,5 +171,7 @@ struct Unk_02042600 {
     BOOL func_02041c78();
     BOOL func_02041c40();
 };
+
+extern "C" Unk_02042600* data_020f361c;
 
 #endif

@@ -1,0 +1,47 @@
+// data_027e0bb4: the players (a vector of Unk_027e0bb4_Elem, whose functions are in overlay 2).
+#ifndef UNK_027E0BB4_H
+#define UNK_027E0BB4_H
+
+#include <nitro/types.h>
+
+#include <vector>
+
+struct Unk_027e0bb4_4C {
+    u8 unk_000[0x28c];
+    s32 unk_28C;
+    u8 unk_290[4];
+    u8 unk_294;
+    u8 unk_295;
+};
+
+struct Unk_027e0bb4_Elem {
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    u8 unk_04[0x48];
+    Unk_027e0bb4_4C* unk_4C;
+    u8 unk_50[8];
+    u32 unk_58;
+    u8 unk_5C[0x4c];
+    s32 unk_A8;
+    u8 unk_AC;
+    u8 unk_AD;
+};
+
+struct Unk_027e0bb4 {
+    std::vector<Unk_027e0bb4_Elem*> unk_00;
+};
+
+extern "C" {
+extern Unk_027e0bb4* data_027e0bb4;
+
+Unk_027e0bb4_Elem* func_ov002_02120074(Unk_027e0bb4* p);
+}
+
+#endif

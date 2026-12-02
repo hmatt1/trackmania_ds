@@ -1,0 +1,95 @@
+// Unk_020f35e0 (data_020f35e0): the singleton src/unk_0203df5c.cpp has the functions of, with its base and the
+// classes of its members. The inline functions here (and the template copies the classes need) are ARM code in the
+// ROM: the classes are read in ARM mode.
+#ifndef UNK_0203DF5C_H
+#define UNK_0203DF5C_H
+
+#include <nitro/types.h>
+
+#include "unk_020065f0.h"
+#include "unk_020069b8.h"
+
+#include <nitro/code32.h>
+
+struct Unk_020538ec : virtual Unk_020065f0 {
+    u8 unk_04[8];
+    u32 unk_0C;
+    u8 unk_10[0x54];
+    Unk_020538ec();
+};
+
+struct Unk_02057d90 : virtual Unk_020065f0 {
+    u8 unk_04[0x24];
+    Unk_0203fb84_T<Unk_020538ec> unk_28;
+    u8 unk_2C;
+    Unk_02057d90(const Unk_020069b8_T<Unk_020f35f8>& name, int a, u32 b);
+    void setUnk28(Unk_020538ec* p) { unk_28 = p; }
+};
+
+struct Unk_0205d3d4 {
+    u8 unk_00[0x14];
+    Unk_0205d3d4();
+    ~Unk_0205d3d4();
+};
+
+struct Unk_0205d338 {
+    u32 unk_00;
+};
+
+struct Unk_020f35e4 {
+    s32 unk_00;
+};
+
+// The abstract base of Unk_020f35e0 (0x020dd174 is its vtable). It is defined before Unk_020dd150: the order of
+// the two classes decides the order of their vtables in .data and of their functions' copies.
+struct Unk_020dd174 {
+    virtual void vf0() = 0;
+    virtual void vf1(u32 frames) = 0;
+    virtual Unk_020f35e4* vf2() { return 0; }
+    virtual u8 vf3() = 0;
+    virtual ~Unk_020dd174() {}
+};
+
+struct Unk_020f35e0 : Unk_020dd174 {
+    Unk_0203fb84_T<Unk_02057d90> unk_04;
+    Unk_0203fb84_T<Unk_02057d90> unk_08;
+    Unk_0205d3d4 unk_0C;
+    Unk_0205d338 unk_20;
+    s32 unk_24;
+    u32 unk_28;
+    u32 unk_2C;
+    u8 unk_30;
+    u32 unk_34;
+    u32 unk_38;
+    u32 unk_3C;  // 1: overlay 3 is loaded, 2: overlay 2 is (anded with Unk_02042aa4::unk_04[i])
+    s32 unk_40;  // from raw:sku.bin: 0 "eu", 1 "us"
+    u8 unk_44;
+
+    Unk_020f35e0() : unk_24(0), unk_28(0), unk_30(0), unk_34(0), unk_38(0), unk_40(0), unk_44(0) {
+        unk_40 = 1;
+        func_0203e164();
+    }
+    virtual void vf0();
+    virtual void vf1(u32 frames);
+    virtual Unk_020f35e4* vf2();
+    virtual u8 vf3() { return unk_44; }
+    virtual ~Unk_020f35e0();
+
+    static Unk_020f35e0* getInstance();
+
+    void func_0203df64();
+    s32 func_0203e0a0();
+    void func_0203e0a8();
+    void func_0203e0f4();
+    void func_0203e140();
+    void func_0203e164();
+    void func_0203e19c(BOOL show, int a, u8 b);
+    void func_0203e490(BOOL a, Unk_02057d90* b, Unk_02057d90* c);
+    void func_0203e970();
+};
+
+extern "C" Unk_020f35e0* data_020f35e0;
+
+#include <nitro/codereset.h>
+
+#endif

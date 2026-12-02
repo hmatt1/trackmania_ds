@@ -90,35 +90,21 @@ struct Unk_020918c4 {
     u8 unk_04[0x2c];
 };
 
-// The objects the 0x87c pointers hold (also vf55/vf59/vf60's arguments): +0x0c is made on first use.
+// What Unk_02070894::getUnk0C makes.
 struct Unk_02084368 {
     Unk_02084368(void* a, void* b);
     u8 unk_00[0x50];
 };
 extern "C" Unk_020fbef4 data_020fc428;
-struct Unk_020dd464_87C : virtual Unk_020065f0 {
-    u8 unk_04[0x8];
-    Unk_02084368* unk_0C;
-    u8 unk_10[0x4];
-    u8 unk_14[0x32];
-    u16 unk_46;
-    u8 unk_48[2];
-    u8 unk_4A;
-    u8 unk_4B;
-    u8 unk_4C;
-    u8 unk_4D;
-    u8 unk_4E;
-
-    int getUnk4A() const { return unk_4A; }
-    Unk_02084368* getUnk0C() {
-        Unk_02084368* p = unk_0C;
-        if (p == 0) {
-            p = new (data_020fc428) Unk_02084368(unk_14, this);
-            unk_0C = p;
-        }
-        return p;
+#include "unk_02070894.h"
+inline Unk_02084368* Unk_02070894::getUnk0C() {
+    Unk_02084368* p = unk_0C;
+    if (p == 0) {
+        p = new (data_020fc428) Unk_02084368(&unk_14, this);
+        unk_0C = p;
     }
-};
+    return p;
+}
 
 // Four fx32 (colours: 0x02049b78 turns one into a GXRgb dividing each by 0x84); the constructor makes each 1.0.
 struct Unk_020dd464_7B8 {
@@ -154,8 +140,8 @@ struct Unk_020dd464_A34 {
 // constructor (the swaps keep their temporary on the stack) and the compare through an int (signed compare); with a
 // plain struct or a u8 compare they differ.
 struct Unk_020dd464_48 {
-    Unk_020dd464_87C* unk_00;
-    Unk_020dd464_48(Unk_020dd464_87C* p) : unk_00(p) {}
+    Unk_02070894* unk_00;
+    Unk_020dd464_48(Unk_02070894* p) : unk_00(p) {}
     bool operator<(const Unk_020dd464_48& o) const { return unk_00->getUnk4A() < o.unk_00->getUnk4A(); }
 };
 
@@ -484,7 +470,7 @@ struct Unk_027e04b0 {
 };
 template <class T> struct Unk_020dd714_T;
 struct Unk_020dd5c8;
-extern Unk_020dd714_T<Unk_020dd5c8>* data_020e54c4;
+extern "C" Unk_020dd5c8* data_020e54c4;
 
 template <class T>
 struct Unk_020dd714_T {
@@ -544,17 +530,17 @@ struct Unk_020dd5c8 : Unk_020dd714_T<Unk_020dd5c8> {
     virtual void vf47(u8 a, u8 b) = 0;
     virtual void vf48(u32 i, u8 a, Unk_020dd464_7B8 b, Unk_020dd464_7B8 c, Unk_020dd464_7B8 d) = 0;
     virtual void vf49(u32 a, Unk_020dd464_7B8 color, s32 b, int c) = 0;
-    virtual void vf50(Unk_020dd464_87C** objs, u32 n, int mode, u8 flag) = 0;
+    virtual void vf50(Unk_02070894** objs, u32 n, int mode, u8 flag) = 0;
     virtual void vf51(int i, u16 v) = 0;
     virtual void vf52(const Unk_020069b8_T<Unk_020f35f0>& k, int b) = 0;
     virtual void vf53() = 0;
     virtual BOOL vf54(const Unk_020069b8_T<Unk_020f35f0>& k, VecFx32* out) = 0;
-    virtual void vf55(Unk_020dd464_87C* obj, u32 a) = 0;
+    virtual void vf55(Unk_02070894* obj, u32 a) = 0;
     virtual void vf56(const VecFx32* pos) = 0;
     virtual void vf57(const VecFx32* a, const VecFx32* b) = 0;
     virtual void vf58() = 0;
-    virtual void vf59(Unk_020486a8_A* a, Unk_020dd464_87C* b, u32 c, u8 d) = 0;
-    virtual void vf60(Unk_020dd464_87C* obj, u32 a, u32 b) = 0;
+    virtual void vf59(Unk_020486a8_A* a, Unk_02070894* b, u32 c, u8 d) = 0;
+    virtual void vf60(Unk_02070894* obj, u32 a, u32 b) = 0;
     virtual void vf61(int i) = 0;
     virtual void vf62(const VecFx32* pos, u32 a, int i) = 0;
     virtual void vf63(u32 a, u32 b, int i) = 0;
@@ -642,7 +628,7 @@ struct Unk_020dd464 : Unk_020dd5c8 {
     Unk_020dd464_7B8 unk_7F8[4];
     Unk_020dd464_7B8 unk_838[4];
     u8 unk_878[4];
-    Unk_0203fb84_T<Unk_020dd464_87C> unk_87C[8];
+    Unk_0203fb84_T<Unk_02070894> unk_87C[8];
     s32 unk_89C;
     u16 unk_8A0;
     u8 unk_8A2[0x2];
@@ -735,17 +721,17 @@ struct Unk_020dd464 : Unk_020dd5c8 {
     virtual void vf47(u8 a, u8 b);
     virtual void vf48(u32 i, u8 a, Unk_020dd464_7B8 b, Unk_020dd464_7B8 c, Unk_020dd464_7B8 d);
     virtual void vf49(u32 a, Unk_020dd464_7B8 color, s32 b, int c);
-    virtual void vf50(Unk_020dd464_87C** objs, u32 n, int mode, u8 flag);
+    virtual void vf50(Unk_02070894** objs, u32 n, int mode, u8 flag);
     virtual void vf51(int i, u16 v);
     virtual void vf52(const Unk_020069b8_T<Unk_020f35f0>& k, int b);
     virtual void vf53();
     virtual BOOL vf54(const Unk_020069b8_T<Unk_020f35f0>& k, VecFx32* out);
-    virtual void vf55(Unk_020dd464_87C* obj, u32 a);
+    virtual void vf55(Unk_02070894* obj, u32 a);
     virtual void vf56(const VecFx32* pos);
     virtual void vf57(const VecFx32* a, const VecFx32* b);
     virtual void vf58();
-    virtual void vf59(Unk_020486a8_A* a, Unk_020dd464_87C* b, u32 c, u8 d);
-    virtual void vf60(Unk_020dd464_87C* obj, u32 a, u32 b);
+    virtual void vf59(Unk_020486a8_A* a, Unk_02070894* b, u32 c, u8 d);
+    virtual void vf60(Unk_02070894* obj, u32 a, u32 b);
     virtual void vf61(int i);
     virtual void vf62(const VecFx32* pos, u32 a, int i);
     virtual void vf63(u32 a, u32 b, int i);

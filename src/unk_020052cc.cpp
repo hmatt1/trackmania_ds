@@ -7,12 +7,20 @@
 // it (not const, so each value is loaded before the next call).
 // Names here are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
+
+#include "unk_02042600.h"
+
 #include <nitro/code32.h>
 
 #include "unk_02006588.h"
 #include "unk_020065f0.h"
+#include "unk_020e54c0.h"
+#include "unk_020f35d0.h"
 #include "unk_02042aa4.h"
 #include "unk_020ffc44.h"
+#include "unk_020ffc58.h"
+#include "unk_027e0bb4.h"
+#include "unk_ov002_0212e5c0.h"
 
 #include <stdio.h>
 
@@ -54,64 +62,6 @@ struct Unk_ov002_0212e598 {
 struct Unk_ov002_0211015c_Obj {
     u8 unk_00[0xf8];
     u8 unk_F8;
-};
-
-struct Unk_02120074_Obj {
-    virtual void vf0();
-    virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-};
-
-struct Unk_020e54c0 {
-    virtual void vf0();
-    virtual void vf1();
-    virtual BOOL vf2(int arg);
-    virtual void vf3();
-    virtual BOOL vf4(int arg);
-};
-
-struct Unk_020ffc58 {
-    u8 unk_00[0x10];
-    s32 unk_10;
-    u8 unk_14[0xc];
-    s32 unk_20;
-};
-
-struct Unk_020f361c_Entry {
-    u32 unk_00;
-    u32 unk_04;
-    u32 unk_08;
-    u32 unk_0C;
-};
-
-// 16-byte records; the byte at +2 (an index, times 3) is in the first one.
-union Unk_020f361c {
-    struct {
-        u8 unk_00[2];
-        u8 unk_02;
-    } header;
-    Unk_020f361c_Entry entries[1];
-};
-
-struct Unk_020f35d0 {
-    u8 unk_00[0x14];
-    u8 unk_14[0xc];
-    u8 unk_20[0xc];
-    void func_0203d16c(void* a);
-};
-
-struct Unk_0212e5c0 {
-    u8 unk_000[0x128];
-    u8 unk_128[0x28];
-    s32 unk_150;
-    u8 unk_154[0xd];
-    u8 unk_161;
 };
 
 struct Unk_027e0bb8_9C_18 {
@@ -165,24 +115,21 @@ struct Unk_ov002_02119484 {
     Unk_ov002_02119484();
 };
 
+struct Unk_020dd5c8;
+
 extern "C" {
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern void* data_ov002_0212e678;
-extern Unk_0212e5c0* data_ov002_0212e5c0;
 extern void* data_ov002_0212e518;
 extern Unk_ov002_02119484* data_ov002_0212e5bc;
 extern void* data_027e0bac;
-extern void* data_027e0bb4;
 extern Unk_027e0bb8* data_027e0bb8;
-extern Unk_020f35d0* data_020f35d0;
 extern Unk_0203ddb0* data_020f35dc;
-extern Unk_020f361c* data_020f361c;
-extern Unk_020ffc58* data_020ffc58;
 extern Unk_020a79ac* data_020ffca4;
 
 // The object's .bss has these at 0x020e54c0, 0x020e54c4, 0x020e54c8. The compiler's order for them depends on
 // every name the file declares (not only on this order); with the headers included above, this order gives it.
-u32 data_020e54c4;
+Unk_020dd5c8* data_020e54c4;  // the graphics manager (src/unk_02046e5c.cpp)
 Unk_020e54c0* data_020e54c0;
 u32 data_020e54c8;
 
@@ -192,10 +139,9 @@ void func_ov002_02120bf4(Unk_027e0bb8* p, VecFx32* a, VecFx32* b);
 void func_ov002_0210e8a0(void* p);
 void func_ov002_0210e8c4(void* p);
 void func_ov002_0210eb60(void* p);
-void func_ov002_021201e0(void* p);
-void func_ov002_021200f8(void* p);
-Unk_02120074_Obj* func_ov002_02120074(void* p);
-void func_ov002_02111758(Unk_02120074_Obj* p, int idx, int arg);
+void func_ov002_021201e0(Unk_027e0bb4* p);
+void func_ov002_021200f8(Unk_027e0bb4* p);
+void func_ov002_02111758(Unk_027e0bb4_Elem* p, int idx, int arg);
 Unk_ov002_0212e598_Elem* func_ov002_02113e48(Unk_ov002_0212e598* p);
 void func_ov002_02113d18(Unk_ov002_0212e598* p);
 void func_ov002_02113844(Unk_ov002_0212e598* p);
@@ -213,7 +159,7 @@ void func_ov002_0211b66c(Unk_0212e5c0* p);
 void func_ov002_0211b3b0(Unk_0212e5c0* p);
 void func_ov002_02116ee4(Unk_ov002_02119484* p, int a);
 void func_0203d9a0(Unk_020f35d0* p, void* a, int b);
-void func_020cbcf0(u32 a, s32 b);
+void func_020cbcf0(Unk_02042710* obj, s32 b);
 void func_020a759c(Unk_020a79ac* p);
 void func_02091a58(Unk_020ffc44* p, int a, int b, int c);
 }
@@ -296,7 +242,7 @@ void Unk_02006588::vf3(int arg) {
 
 void Unk_02006588::vf8(BOOL arg) {
     Unk_ov002_0212e598* p598 = data_ov002_0212e598;
-    void* p0bb4 = data_027e0bb4;
+    Unk_027e0bb4* p0bb4 = data_027e0bb4;
     p598->unk_0058 = this;
     Unk_020ffc58* pffc58 = data_020ffc58;
     if (unk_21) {
@@ -526,8 +472,8 @@ void Unk_02006588::func_020056b0() {
         func_ov002_0210eb60(p->unk_128);
         func_ov002_0210e8a0(p->unk_128);
         func_ov002_021201e0(data_027e0bb4);
-        Unk_020f361c* q = data_020f361c;
-        func_020cbcf0(q->entries[q->header.unk_02 * 3 + 2].unk_04, data_020ffc58->unk_10);
+        Unk_02042600* q = data_020f361c;
+        func_020cbcf0(q->unk_04[q->unk_02 * 3 + 2].unk_00, data_020ffc58->unk_10);
         if (unk_18 != 3) {
             Unk_020f35d0* q2 = data_020f35d0;
             q2->func_0203d16c(Unk_0203ddb0_getInstance()->unk_04);

@@ -10,19 +10,10 @@
 #include "unk_02006588.h"
 #include "unk_02042aa4.h"
 #include "unk_020ffc44.h"
+#include "unk_0203df5c.h"
 #include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
-
-// src/unk_0203df5c.cpp has the class.
-struct Unk_020f35e0 {
-    u8 unk_00[0x3c];
-    u32 unk_3C;  // anded with Unk_02042aa4::unk_04[i]
-    void func_0203e0a8();
-    void func_0203e0f4();
-};
-
-extern Unk_020f35e0* data_020f35e0;
 
 extern "C" {
 void func_02091a74(Unk_020ffc44* p);

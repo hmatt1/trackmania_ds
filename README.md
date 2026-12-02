@@ -632,6 +632,25 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   (`unk_0203ff90.cpp` had the two names swapped), and it writes the length as a halfword into a word. What it showed:
   the backend calls take the send call's fourth argument along (it stays in `r3`), and `func_02095484` inlines
   `func_02095370`.
+- **Shared headers** (2026-12-01): the objects several files use are declared once, in a header named after the
+  object (`src/unk_020e54c0.h`, `unk_020f35d0.h`, `unk_020f35ec.h`, `unk_020f5720.h`, `unk_020f5728.h`,
+  `unk_020ffadc.h`, `unk_020ffbe0.h`, `unk_020ffc58.h`, `unk_027e0bb4.h`, `unk_ov002_0212e5c0.h`,
+  `unk_02070894.h`) or after the unit that defines it (`unk_0203df5c.h`: `Unk_020f35e0`; `unk_0203ff90.h`:
+  `Unk_020f3618`), in place of each file's own partial copy. Merging the copies showed:
+  - `Unk_020dd464_87C` (the graphics manager's objects) is `Unk_02070894`, the objects `Unk_020f35e0` shows; the
+    overlay's `Unk_02120074_Obj` is the player class `Unk_027e0bb4_Elem`; `data_020f361c` is the save tables
+    `Unk_02042600` (`unk_020052cc.cpp` read it as a union of 16-byte records); `data_020e54c4` is the graphics
+    manager (`Unk_020dd5c8*`; `unk_020052cc.cpp` had a `u32`); `func_02057a08`'s argument is an `Unk_02057d90`;
+  - `func_0203e19c`'s last argument is a `u8`: the graphics manager's `vf50` takes it as one, and the ROM passes it
+    on without masking;
+  - a header read before a unit's `nitro/code32.h` makes its inline functions (and the template copies its classes
+    need) Thumb: `unk_0203df5c.h` puts its classes in a `code32.h` block, and `unk_0203df5c.cpp` includes
+    `unk_02046e5c.h` where `Unk_02070894` was defined, after its `code32.h`;
+  - `Unk_020f3614` (`unk_0203df5c.cpp`, singleton `0x0203fcac`) has the layout of the resource-table template
+    `Unk_0204c114_T` (`unk_02046e5c.h`) for the tag `Unk_020f3608`. Not merged yet: that renames its template
+    copies;
+  - `ninja` does not rebuild a unit when only a header it includes changes: after editing a header, touch the
+    `.cpp` files (`touch src/*.cpp`) before `ninja check`.
 - **Inlining** (2026-11-30): the game's code has no `#pragma` except the ones in `src/unk_0203df5c.cpp` and
   `src/unk_0203ff90.cpp` above. The
   size rule found there was checked against the two cases below

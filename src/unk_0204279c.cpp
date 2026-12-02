@@ -9,13 +9,10 @@
 #include <nitro/code32.h>
 
 #include "unk_02042aa4.h"
+#include "unk_020ffbe0.h"
 #include "unk_020ffc44.h"
 
-extern void* data_020ffbe0;
-
 extern "C" {
-int func_0208a2b0(void* p);
-void func_0208a6dc(void* p, int a);
 void func_02091a18(Unk_020ffc44* p, int a, int b, int c);
 void func_020935ac(int a, int b, int c);
 }
@@ -36,7 +33,7 @@ void Unk_02042858::vf4(int arg) {
     if (data_020ffc44->unk_1D) {
         return;
     }
-    void* p = data_020ffbe0;
+    Unk_020ffbe0* p = data_020ffbe0;
     func_0208a6dc(p, func_0208a2b0(p));
     func_020935ac(0, 3, 1);
 }
