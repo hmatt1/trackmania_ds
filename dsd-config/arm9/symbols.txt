@@ -2927,11 +2927,11 @@ _ZN12Unk_0205ca80D1Ev kind:function(thumb,size=0x2) addr:0x0205ca7c
 _ZN12Unk_0205ca80C1Ev kind:function(thumb,size=0x2) addr:0x0205ca80
 _ZNSt13__vec_deleterI17Unk_020de370_AttrSaIS0_EE6appendEmRKS0_N10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x66) addr:0x0205ca84
 _ZNSt13__vec_deleterI17Unk_020de370_AttrSaIS0_EE16construct_at_endEmRKS0_N10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x3a) addr:0x0205caec
-func_0205cb28 kind:function(thumb,size=0x4e) addr:0x0205cb28
+_ZN12Unk_0205cc8813func_0205cb28EPS_ kind:function(thumb,size=0x4e) addr:0x0205cb28
 _ZN12Unk_0205cc8813func_0205cb78EPS_S0_ kind:function(thumb,size=0x60) addr:0x0205cb78
-func_0205cbd8 kind:function(thumb,size=0x38) addr:0x0205cbd8
-func_0205cc10 kind:function(thumb,size=0x40) addr:0x0205cc10
-func_0205cc50 kind:function(thumb,size=0x38) addr:0x0205cc50
+_ZN12Unk_0205cc88D2Ev kind:function(thumb,size=0x38) addr:0x0205cbd8
+_ZN12Unk_0205cc88D0Ev kind:function(thumb,size=0x40) addr:0x0205cc10
+_ZN12Unk_0205cc88D1Ev kind:function(thumb,size=0x38) addr:0x0205cc50
 _ZN12Unk_0205cc88C2Ev kind:function(thumb,size=0x14) addr:0x0205cc88
 func_0205cc9c kind:function(thumb,size=0x4) addr:0x0205cc9c
 func_0205cca0 kind:function(thumb,size=0x78) addr:0x0205cca0
@@ -6514,7 +6514,7 @@ data_020de630 kind:data(any) addr:0x020de630
 data_020de632 kind:data(any) addr:0x020de632
 data_020de634 kind:data(any) addr:0x020de634
 _ZTV12Unk_0205cc88 kind:data(any) addr:0x020de6b8
-data_020de6d0 kind:data(any) addr:0x020de6d0
+data_020de6c8 kind:data(any) addr:0x020de6c8
 data_020de6f4 kind:data(any) addr:0x020de6f4
 data_020de704 kind:data(any) addr:0x020de704
 data_020de714 kind:data(any) addr:0x020de714
