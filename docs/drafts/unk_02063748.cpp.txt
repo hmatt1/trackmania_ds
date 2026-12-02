@@ -61,6 +61,7 @@ struct Unk_02063748_E {
 };
 
 typedef Unk_027e050c_T<Unk_02063748_E, 64> Unk_02063748_Pool;
+template void Unk_027e050c_T<Unk_02063748_E, 64>::func_02064440(u32, int (*)(Unk_02063748_E*, Unk_02063748_E*));
 
 // An id as the handle the functions take.
 static inline u32 Unk_02063748_handle(Unk_02063748_Id id) {
@@ -368,10 +369,15 @@ u32 Unk_020dee90::vf4(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z, s32
     if (!unk_08.func_02062b80()) {
         return data_020f35d8->vf22();
     }
+    // REVISIT: zz (and reading it back from v.z) only so z gets a stack slot of its own before v, after x's and
+    // y's homes, as in the ROM (a plain copy is propagated away). The original may have passed the position some
+    // other way (three fields of a struct?).
+    fx32 zz = z;
     VecFx32 v;
     v.x = x;
     v.y = y;
-    v.z = z;
+    v.z = zz;
+    zz = v.z;
     MTX_MultVec43(&v, &unk_D0C, &v);
     s32 d = VEC_Mag(&v) >> FX32_SHIFT;
     if (!flag && d >= max) {
@@ -383,7 +389,7 @@ u32 Unk_020dee90::vf4(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z, s32
     }
     e->unk_08.x = x;
     e->unk_08.y = y;
-    e->unk_08.z = z;
+    e->unk_08.z = zz;
     e->unk_14 = name;
     e->unk_18 = min;
     e->unk_1C = max;
@@ -489,7 +495,11 @@ u32 Unk_020dee90::vf8(u32 h, int fade) {
     *(u32*)&id = h;
     if (id.type == 3) {
         s32 slot = id.slot;
-        Unk_02063748_E& e = *unk_08.func_node(slot);
+        // REVISIT: the offset first, then added to the pool's address, in two statements, only so the
+        // multiplication comes before the pool's address as in the ROM (unk_08.nodes[slot] computes the address first).
+        Unk_02063748_E* p = (Unk_02063748_E*)(slot * sizeof(Unk_02063748_E));
+        p = (Unk_02063748_E*)((u32)&unk_08 + (u32)p);
+        Unk_02063748_E& e = *p;
         if (data_020f35d8->vf21(e.unk_24)) {
             e.unk_24 = data_020f35d8->vf12(e.unk_24, fade);
             unk_04--;

@@ -219,9 +219,11 @@ struct Unk_027e050c_T {
     BOOL func_02062b9c(u32 list, u32 i);
     u32 func_02062bc0(u32 i);
     u32 func_02064664(u32 i);
-    // Slot i (src/unk_02063748.cpp: through this, i * size is worked out before the pool's address).
-    T* func_node(u32 i) { return &nodes[i]; }
     BOOL func_02062bc8(u32 i);
+    // Slot i. REVISIT: as a byte offset only for func_02064440's compare (docs/drafts/unk_02063748.cpp.txt): the
+    // ROM keeps i * size in a stack slot across the call and reuses it for nodes[i].next; &nodes[i] keeps the
+    // address instead. The original may have had an accessor of another shape.
+    T* func_at(u32 i) { return (T*)((u8*)nodes + i * sizeof(T)); }
 };
 
 template <class T, int N>
@@ -329,8 +331,10 @@ void Unk_027e050c_T<T, N>::func_02064440(u32 list, int (*cmp)(T* a, T* b)) {
     if (func_02062bc8(list)) {
         return;
     }
-    hprev = &nodes[list].prev;
-    head = &nodes[list];
+    // REVISIT: not matching yet (docs/2026-12-02_object_02063748_notes.md): the ROM loads nodes[list].prev
+    // through this + 4 before it works out head.
+    hprev = (u32*)((u8*)&nodes[0].prev + list * sizeof(T));
+    head = func_at(list);
     if (nodes[list].next == nodes[list].prev) {
         return;
     }
@@ -372,7 +376,7 @@ void Unk_027e050c_T<T, N>::func_02064440(u32 list, int (*cmp)(T* a, T* b)) {
                     if (p == oldhead) {
                         p = N;
                     }
-                } else if (cmp(func_node(p), func_node(q)) <= 0) {
+                } else if (cmp(func_at(p), func_at(q)) <= 0) {
                     e = p;
                     p = nodes[p].next;
                     psize--;
@@ -400,14 +404,14 @@ void Unk_027e050c_T<T, N>::func_02064440(u32 list, int (*cmp)(T* a, T* b)) {
         nodes[tail].next = first;
         nodes[first].prev = tail;
         if (nmerges <= 1) {
-            head->next = first;
-            *hprev = tail;
-            nodes[first].prev = list;
-            nodes[tail].next = list;
-            return;
+            break;
         }
         insize *= 2;
     }
+    head->next = first;
+    *hprev = tail;
+    nodes[first].prev = list;
+    nodes[tail].next = list;
 }
 
 typedef Unk_027e050c_T<Unk_027e050c_E, 32> Unk_027e050c;
