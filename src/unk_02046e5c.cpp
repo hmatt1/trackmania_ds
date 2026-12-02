@@ -296,11 +296,8 @@ struct Unk_02057a08_Elem : Unk_020578d4 {
 };
 struct Unk_02057d90;  // src/unk_0203df5c.h
 extern "C" Unk_02057a08_Elem** func_02057a0c(Unk_02057d90* p);
-struct Unk_020f5724_00 {
-    Unk_02057d90* unk_00;
-};
 struct Unk_020f5724 {
-    std::vector<Unk_020f5724_00> unk_00;
+    std::vector<Unk_02057d90*> unk_00;
     Unk_020f5724();  // 0x02058424
 };
 extern "C" Unk_020f5724* data_020f5724;
@@ -1032,8 +1029,8 @@ void Unk_020dd464::func_01ff897c() {
         data_020f5724 = new Unk_020f5724();
     }
     Unk_020f5724* p = data_020f5724;
-    for (std::vector<Unk_020f5724_00>::iterator it = p->unk_00.begin(); it != p->unk_00.end(); it++) {
-        Unk_02057d90* layer = it->unk_00;
+    for (std::vector<Unk_02057d90*>::iterator it = p->unk_00.begin(); it != p->unk_00.end(); it++) {
+        Unk_02057d90* layer = *it;
         if (!layer->unk_2C) {
             continue;
         }
@@ -1330,8 +1327,8 @@ void Unk_020dd464::func_0204ab30() {
         data_020f5724 = new Unk_020f5724();
     }
     Unk_020f5724* p = data_020f5724;
-    for (std::vector<Unk_020f5724_00>::iterator it = p->unk_00.begin(); it != p->unk_00.end(); it++) {
-        Unk_02057d90* q = it->unk_00;
+    for (std::vector<Unk_02057d90*>::iterator it = p->unk_00.begin(); it != p->unk_00.end(); it++) {
+        Unk_02057d90* q = *it;
         Unk_02057a08_Elem** arr = func_02057a0c(q);
         u32 n = func_02057a08(q);
         for (u32 i = 0; i < n; i++) {

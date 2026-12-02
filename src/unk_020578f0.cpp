@@ -15,12 +15,10 @@ struct Unk_020dd5b8 {
     virtual ~Unk_020dd5b8() {}
 };
 
-// The list of layers (data_020f5724, made on first use; src/unk_02046e5c.cpp walks unk_00).
-struct Unk_020f5724_00 {
-    Unk_02057d90* unk_00;
-};
+// The list of layers (data_020f5724, made on first use; src/unk_02058368.cpp has its functions, src/unk_02046e5c.cpp
+// walks unk_00).
 struct Unk_020f5724 {
-    std::vector<Unk_020f5724_00> unk_00;
+    std::vector<Unk_02057d90*> unk_00;
     Unk_020f5724();  // 0x02058424
     void func_02058368(Unk_02057d90* p);
     void func_020583c8(Unk_02057d90* p);
