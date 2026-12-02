@@ -4,6 +4,9 @@
 dtcm/os_irqtable_dtcm.o:
     .data       start:0x027e0000 end:0x027e0058
 
+dtcm/unk_02063748_dtcm.o:
+    .data       start:0x027e0060 end:0x027e0128
+
 dtcm/anm_dtcm.o:
     .data       start:0x027e0310 end:0x027e037c
     .bss        start:0x027e08d0 end:0x027e08d8

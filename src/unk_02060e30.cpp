@@ -1,7 +1,5 @@
 // 0x02060e30..0x02063748 (.text), 0x020d3880..0x020d3890 (.init), 0x020db5fc..0x020db600 (.ctor),
 // 0x020ded30..0x020dee88 (.data), DTCM 0x027e050c..0x027e088c (.bss): one translation unit, Thumb.
-// REVISIT: the 8 zero bytes after this object's string pool (0x020dee88..0x020dee90) are the header of the next
-// object's first vtable (0x020dee90, docs/2026-12-02_object_02063748_notes.md); drop this note when it links.
 //
 // The sound object behind data_020f35d8: NitroSystem's sound archive, heap and players, with the names of the
 // archive's sequences, sequence archives, streams and wave archives (four vectors of name and number, and one of

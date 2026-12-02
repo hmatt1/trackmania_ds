@@ -220,10 +220,6 @@ struct Unk_027e050c_T {
     u32 func_02062bc0(u32 i);
     u32 func_02064664(u32 i);
     BOOL func_02062bc8(u32 i);
-    // Slot i. REVISIT: as a byte offset only for func_02064440's compare (docs/drafts/unk_02063748.cpp.txt): the
-    // ROM keeps i * size in a stack slot across the call and reuses it for nodes[i].next; &nodes[i] keeps the
-    // address instead. The original may have had an accessor of another shape.
-    T* func_at(u32 i) { return (T*)((u8*)nodes + i * sizeof(T)); }
 };
 
 template <class T, int N>
@@ -328,17 +324,24 @@ void Unk_027e050c_T<T, N>::func_02064440(u32 list, int (*cmp)(T* a, T* b)) {
     u32 psize;
     u32 e;
     u32 k;
+    u32 pv;
     if (func_02062bc8(list)) {
         return;
     }
-    // REVISIT: not matching yet (docs/2026-12-02_object_02063748_notes.md): the ROM loads nodes[list].prev
-    // through this + 4 before it works out head.
+    // REVISIT: the compare's arguments below are byte offsets written out: the ROM keeps p * size in a stack slot
+    // across the call and reuses it for nodes[p].next (&nodes[p] keeps the address instead), and an inline accessor
+    // for them makes this function a later round of copies (after the pool's other members; the ROM has it first,
+    // so its func_02062bc8 stays a call). The original may have had a macro.
+    // REVISIT: hprev as a byte offset from nodes[0].prev, the list's prev read through it into pv before head is
+    // worked out, and pv used again below: only this gives the ROM's first statements (it loads prev through
+    // this + 4 and the offset, then head). The original may have had other locals or an accessor here.
     hprev = (u32*)((u8*)&nodes[0].prev + list * sizeof(T));
-    head = func_at(list);
-    if (nodes[list].next == nodes[list].prev) {
+    pv = *hprev;
+    head = &nodes[list];
+    if (head->next == pv) {
         return;
     }
-    nodes[nodes[list].next].prev = nodes[list].prev;
+    nodes[nodes[list].next].prev = pv;
     nodes[head->prev].next = head->next;
     insize = 1;
     first = head->next;
@@ -376,7 +379,7 @@ void Unk_027e050c_T<T, N>::func_02064440(u32 list, int (*cmp)(T* a, T* b)) {
                     if (p == oldhead) {
                         p = N;
                     }
-                } else if (cmp(func_at(p), func_at(q)) <= 0) {
+                } else if (cmp((T*)((u8*)nodes + p * sizeof(T)), (T*)((u8*)nodes + q * sizeof(T))) <= 0) {
                     e = p;
                     p = nodes[p].next;
                     psize--;

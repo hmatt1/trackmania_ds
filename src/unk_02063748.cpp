@@ -13,6 +13,21 @@
 
 // The object has no -1 temporaries (src/unk_020069b8.h).
 #define UNK_020069B8_NO_FUNC_02044DB4
+
+// ---- Unk_020def2c_T (vtable 0x020def2c): keeps data_020f35d4 pointing at the object while it lives ----
+// REVISIT: defined before the sound object's headers (so before the pool's template) only because that gives the
+// ROM's order of the copies (its D1 after the pool's first members), as Unk_020dee2c_T in src/unk_027e050c.h; where
+// the original had it is not known.
+
+struct Unk_020f35d4;
+extern Unk_020f35d4* data_020f35d4;
+
+template <class T>
+struct Unk_020def2c_T {
+    Unk_020def2c_T() { data_020f35d4 = (T*)this; }
+    virtual ~Unk_020def2c_T() { data_020f35d4 = 0; }
+};
+
 #include "unk_020ded30.h"
 
 // The sound object (data_020f35d8 is the same object through its interface).
@@ -61,23 +76,13 @@ struct Unk_02063748_E {
 };
 
 typedef Unk_027e050c_T<Unk_02063748_E, 64> Unk_02063748_Pool;
-template void Unk_027e050c_T<Unk_02063748_E, 64>::func_02064440(u32, int (*)(Unk_02063748_E*, Unk_02063748_E*));
 
 // An id as the handle the functions take.
+// REVISIT: func_0206400c passes its ids to vf8 through this, by value, only because the ROM copies the id to a
+// stack temporary for each call; the original may have stored handles, not ids.
 static inline u32 Unk_02063748_handle(Unk_02063748_Id id) {
     return *(u32*)&id;
 }
-
-// ---- Unk_020def2c_T (vtable 0x020def2c): keeps data_020f35d4 pointing at the object while it lives ----
-
-struct Unk_020f35d4;
-extern Unk_020f35d4* data_020f35d4;
-
-template <class T>
-struct Unk_020def2c_T {
-    Unk_020def2c_T() { data_020f35d4 = (T*)this; }
-    virtual ~Unk_020def2c_T() { data_020f35d4 = 0; }
-};
 
 // ---- Unk_020f35d4 (vtable 0x020deee0), on Unk_020def2c_T ----
 

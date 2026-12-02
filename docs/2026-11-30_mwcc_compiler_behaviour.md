@@ -39,6 +39,13 @@ one change that flips the result was found. Then the change was carried back int
   order, then further rounds for what those need. Seen in `0x02046e5c` (2026-12-01), tested in small files. Moving
   a class's first use (an unused function that only names it, or `sizeof`) moves all its copies; that is how the
   tables' `getInstance` copies and vector groups got the ROM's order (`func_tables`, `func_u32`, `func_classes`).
+- **A template member that calls an inline function of its own (an in-class accessor, or a free inline template)
+  goes to a later round**, after the class's other members and the copies they need, and a member that is
+  generated later can inline the members already generated. The world sounds' list sort (`0x02064440`, 2026-12-02)
+  is first of the pool's members in the ROM and calls `func_02062bc8` out of line; with its compare's arguments
+  through an accessor it came after `func_02062bc8` and inlined it, and an explicit instantiation (which makes it an
+  ordinary function among the file's own) gave the code but not the place. With the byte offsets written out in
+  the call it is in round one, first, and the call stays. Seen; tested on the object.
 - **The root, base and X destructor copies** of `0x02046e5c` come out base D1, base D0, root D0, X D1, root D1 only
   when the root is a class template and the base declares no destructor. Seen; no non-template arrangement did it.
 - **Copies of a vtable's inline functions** come out D1, the inline virtual functions, then D0, and a class whose
