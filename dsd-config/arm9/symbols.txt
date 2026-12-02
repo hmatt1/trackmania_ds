@@ -3816,8 +3816,8 @@ _ZN12Unk_020e061c3vf2Ev kind:function(thumb,size=0x2) addr:0x020772cc
 _ZN12Unk_020e061c3vf1Ev kind:function(thumb,size=0x2) addr:0x020772d0
 _ZN12Unk_020e061c3vf0Ev kind:function(thumb,size=0x2) addr:0x020772d4
 func_020772d8 kind:function(thumb,size=0x6c) addr:0x020772d8
-func_02077344 kind:function(thumb,size=0xc) addr:0x02077344
-func_02077350 kind:function(thumb,size=0x14) addr:0x02077350
+_ZN12Unk_020e063cD1Ev kind:function(thumb,size=0xc) addr:0x02077344
+_ZN12Unk_020e063cD0Ev kind:function(thumb,size=0x14) addr:0x02077350
 func_02077364 kind:function(thumb,size=0x2) addr:0x02077364
 func_02077368 kind:function(thumb,size=0x4) addr:0x02077368
 func_0207736c kind:function(thumb,size=0x4) addr:0x0207736c
@@ -6689,7 +6689,7 @@ _ZTV9dsRawFile kind:data(any) addr:0x020e05ec
 data_020e0610 kind:data(any) addr:0x020e0610
 _ZTV12Unk_020e061c kind:data(any) addr:0x020e061c
 _ZTV12Unk_020e063c kind:data(any) addr:0x020e063c
-data_020e064c kind:data(any) addr:0x020e064c
+data_020e065c kind:data(any) addr:0x020e065c
 data_020e0660 kind:data(any) addr:0x020e0660
 data_020e0678 kind:data(any) addr:0x020e0678
 data_020e068c kind:data(any) addr:0x020e068c

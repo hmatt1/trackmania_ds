@@ -15,11 +15,13 @@ void* func_0207d550(u32 size);
 void func_0207d02c(int a);
 }
 
-// vtable 0x020e063c: two slots, both pure; its destructor is not virtual (the derived one's stores this vtable).
+// vtable 0x020e063c: four pure slots and the destructor (its copies 0x02077344, 0x02077350 come last).
 struct Unk_020e063c {
     virtual void vf0() = 0;
     virtual void vf1() = 0;
-    ~Unk_020e063c() {}
+    virtual void vf2() = 0;
+    virtual void vf3() = 0;
+    virtual ~Unk_020e063c() {}
 };
 
 // vtable 0x020e061c.
