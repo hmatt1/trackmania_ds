@@ -100,10 +100,13 @@ objdiff-cli report generate -o build\report.json
 ```
 
 `windows/objdiff_json.py` writes `objdiff.json` from `dsd objdiff` (objdiff rebuilds a unit with
-`ninja <base_path>`). It leaves out the `base_path` of the units objdiff cannot use:
+`ninja <base_path>`). The ITCM/DTCM placeholder units ("Multi-module ITCM / DTCM linking" under "How the link
+matches the ROM") are never built: each gets as `base_path` the linked object its `replace` lines in
+`lcf_symbols.txt` name (`itcm/unk_02046e5c_itcm` → `build/src/unk_02046e5c.o`, `itcm/gecom_itcm` →
+`gecom.o`, ...), and is `complete`. objdiff pairs the functions by name, so the report counts the ITCM code of
+those objects (all 16 placeholders at 100%). It leaves out the `base_path` of the units objdiff cannot use:
 
-- the ITCM/DTCM placeholder units ("Multi-module ITCM / DTCM linking" under "How the link matches the ROM"). The link does not use
-  them and they are never built;
+- an object the link does not use (not in `build/objects.txt`);
 - `libdgt/sha1s-arm4cw`. In Nintendo's binary-only object, `DGTi_hash2_arm4_small` starts at `0x14` with the
   size of the whole `.text` (`0x294`), and objdiff refuses it ("Symbol data out of bounds: 0x14..0x2a8").
 
