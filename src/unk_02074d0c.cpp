@@ -1,4 +1,4 @@
-// 0x02074d0c..0x02075508 (.text), 0x020e03b8..0x020e04dc (.data): one translation unit, Thumb.
+// 0x02074d0c..0x02075508 (.text), 0x020e03b8..0x020e04bc (.data): one translation unit, Thumb.
 //
 // Unk_020e03b8: objects kept by name (a std::map from names to objects it owns, deleted when replaced, removed or
 // when it goes); only overlay 2 uses it. The object's functions come in the reverse of their order here, then the
@@ -10,9 +10,11 @@
 #include <vector>
 
 // What it keeps (vtable 0x020e03c8): objects deleted through their virtual destructor, whose copies are this
-// object's.
+// object's. The vtable has a third slot holding 0, which is how this compiler fills a pure virtual function's slot
+// (as in 0x020debe8's); overlay 2's classes derived from it fill it.
 struct Unk_020e03b8_V {
     virtual ~Unk_020e03b8_V() {}
+    virtual void vf2() = 0;
 };
 
 struct Unk_020e03b8 {
