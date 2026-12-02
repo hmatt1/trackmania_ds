@@ -1,6 +1,6 @@
 // 0x0206472c..0x02068b48 (.text), .data 0x020def34..(vtables, the size tables, the strings), .bss 0x020f57c0..0x020fbde8:
-// one translation unit, Thumb. DRAFT: all 135 functions match; the link still needs two function orders
-// (docs/2026-12-02_object_0206472c_notes.md, "What still stops the link").
+// one translation unit, Thumb. DRAFT: all 135 functions match; linked, only the iterator's three copies are out of
+// order (docs/2026-12-02_object_0206472c_notes.md, "What still stops the link").
 //
 // The object behind data_020f35ec: the game's wireless layer (WM and multiboot, parent and child, as NitroSDK's
 // wireless helper demo code does it, made a class). Unk_020df4ec_T keeps data_020f35ec pointing at it, the
@@ -241,28 +241,66 @@ struct Unk_020def3c : Unk_020f35ec {
     static Unk_020def3c* s_instance;
 
     Unk_020def3c();
-    virtual ~Unk_020def3c();
+    // REVISIT: the order of these declarations is only for the function order. The 16 small overriders below are
+    // defined `inline` (after the class), and the destructor and vf44..vf49 in the class, so all of them are the
+    // vtable's copies, which come out in the order the class body declares them (not slot order): vf2 .. vf9,
+    // D1, vf44..vf49, D0, as at 0x0206472c..0x02064a88. An overrider's slot comes from the interface, so the
+    // declaration order does not change the vtable.
     virtual BOOL vf2();
     virtual BOOL vf3();
     virtual BOOL vf4();
-    virtual BOOL vf5();
-    virtual BOOL vf6();
-    virtual u32 vf7(u32 max, u32 parentSize, u32 childSize);
-    virtual void vf8(u32 ggid);
-    virtual u32 vf9();
-    virtual void vf10(const char* name, const char* intro);
-    virtual void vf11(const u16* name, const u16* intro);
-    virtual BOOL vf12(const char* path);
     virtual BOOL vf13(u32 flags, int size, const char* name, const void* data, u32 dataSize);
     virtual BOOL vf14(u32 flags, int size, const char* name, const void* data, u32 dataSize);
     virtual BOOL vf15();
     virtual BOOL vf16();
+    virtual s32 vf22();
+    virtual u32 vf31();
+    virtual u32 vf32();
+    virtual u32 vf33();
+    virtual BOOL vf38();
+    virtual u8 vf41();
+    virtual u32 vf34();
+    virtual u8 vf43();
+    virtual u32 vf9();
+    virtual ~Unk_020def3c() {
+            while (unk_EE8.unk_04 != 0) {
+            if (unk_EE8.unk_04 != 0) {
+                if (unk_EE8.unk_0C == -1) {
+                    unk_EE8.unk_0C = unk_EE8.unk_08;
+                }
+                s16 n = unk_EE8.unk_10.unk_08[unk_EE8.unk_08];
+                if (n == -1) {
+                    n = unk_EE8.unk_0C;
+                }
+                if (unk_EE8.unk_04 == 1) {
+                    unk_EE8.unk_0A = n;
+                }
+                unk_EE8.unk_10.unk_08[unk_EE8.unk_08] = -1;
+                unk_EE8.unk_10.unk_04[unk_EE8.unk_08] = -1;
+                unk_EE8.unk_10.unk_04[n] = -1;
+                if (unk_EE8.unk_04 != 1) {
+                    unk_EE8.unk_10.unk_08[unk_EE8.unk_0A] = unk_EE8.unk_0C;
+                }
+                unk_EE8.unk_08 = n;
+                unk_EE8.unk_04--;
+            }
+        }
+        delete[] unk_EE8.unk_10.unk_00;
+        delete[] unk_EE8.unk_10.unk_04;
+        delete[] unk_EE8.unk_10.unk_08;
+    }
+    virtual BOOL vf5();
+    virtual BOOL vf6();
+    virtual u32 vf7(u32 max, u32 parentSize, u32 childSize);
+    virtual void vf8(u32 ggid);
+    virtual void vf10(const char* name, const char* intro);
+    virtual void vf11(const u16* name, const u16* intro);
+    virtual BOOL vf12(const char* path);
     virtual u32 vf17();
     virtual void vf18();
     virtual int vf19(const void* data, u16 size, int a);
     virtual void* vf20(u32* aid);
     virtual void vf21();
-    virtual s32 vf22();
     virtual BOOL vf23();
     virtual BOOL vf24();
     virtual BOOL vf25();
@@ -271,25 +309,18 @@ struct Unk_020def3c : Unk_020f35ec {
     virtual BOOL vf28(u32 i);
     virtual BOOL vf29();
     virtual s32 vf30();
-    virtual u32 vf31();
-    virtual u32 vf32();
-    virtual u32 vf33();
-    virtual u32 vf34();
     virtual BOOL vf35(int i, char* buf, u32 size);
     virtual u32 vf36(int i, void* buf, u32 size);
     virtual BOOL vf37(int i);
-    virtual BOOL vf38();
     virtual int vf39();
     virtual u32 vf40();
-    virtual u8 vf41();
     virtual void vf42(u32 v);
-    virtual u8 vf43();
-    virtual void vf44();
-    virtual void vf45();
-    virtual void vf46();
-    virtual void vf47();
-    virtual void vf48();
-    virtual BOOL vf49();
+    virtual void vf44() {}
+    virtual void vf45() {}
+    virtual void vf46() {}
+    virtual void vf47() {}
+    virtual void vf48() {}
+    virtual BOOL vf49() { return TRUE; }
 
     void func_02064a88(u32 state, void* arg);
     void func_02064b6c(u32 state, void* arg);
@@ -3052,59 +3083,25 @@ void Unk_020def3c::func_02064a88(u32 state, void* arg) {
     }
 }
 
-Unk_020def3c::~Unk_020def3c() {
-        while (unk_EE8.unk_04 != 0) {
-        if (unk_EE8.unk_04 != 0) {
-            if (unk_EE8.unk_0C == -1) {
-                unk_EE8.unk_0C = unk_EE8.unk_08;
-            }
-            s16 n = unk_EE8.unk_10.unk_08[unk_EE8.unk_08];
-            if (n == -1) {
-                n = unk_EE8.unk_0C;
-            }
-            if (unk_EE8.unk_04 == 1) {
-                unk_EE8.unk_0A = n;
-            }
-            unk_EE8.unk_10.unk_08[unk_EE8.unk_08] = -1;
-            unk_EE8.unk_10.unk_04[unk_EE8.unk_08] = -1;
-            unk_EE8.unk_10.unk_04[n] = -1;
-            if (unk_EE8.unk_04 != 1) {
-                unk_EE8.unk_10.unk_08[unk_EE8.unk_0A] = unk_EE8.unk_0C;
-            }
-            unk_EE8.unk_08 = n;
-            unk_EE8.unk_04--;
-        }
-    }
-    delete[] unk_EE8.unk_10.unk_00;
-    delete[] unk_EE8.unk_10.unk_04;
-    delete[] unk_EE8.unk_10.unk_08;
-}
 
-BOOL Unk_020def3c::vf49() { return TRUE; }
-void Unk_020def3c::vf48() {}
-void Unk_020def3c::vf47() {}
-void Unk_020def3c::vf46() {}
-void Unk_020def3c::vf45() {}
-void Unk_020def3c::vf44() {}
+inline u32 Unk_020def3c::vf9() { return unk_DF4; }
+inline u8 Unk_020def3c::vf43() { return unk_EC5; }
+inline u32 Unk_020def3c::vf34() { return unk_F1A; }
+inline u8 Unk_020def3c::vf41() { return unk_E54[unk_DBC]; }
 
-u32 Unk_020def3c::vf9() { return unk_DF4; }
-u8 Unk_020def3c::vf43() { return unk_EC5; }
-u32 Unk_020def3c::vf34() { return unk_F1A; }
-u8 Unk_020def3c::vf41() { return unk_E54[unk_DBC]; }
-
-BOOL Unk_020def3c::vf38() {
+inline BOOL Unk_020def3c::vf38() {
     if (unk_E04 != 0) {
         return TRUE;
     }
     return FALSE;
 }
 
-u32 Unk_020def3c::vf33() { return 0xc; }
-u32 Unk_020def3c::vf32() { return 0x10; }
-u32 Unk_020def3c::vf31() { return 0x10; }
-s32 Unk_020def3c::vf22() { return unk_F04; }
+inline u32 Unk_020def3c::vf33() { return 0xc; }
+inline u32 Unk_020def3c::vf32() { return 0x10; }
+inline u32 Unk_020def3c::vf31() { return 0x10; }
+inline s32 Unk_020def3c::vf22() { return unk_F04; }
 
-BOOL Unk_020def3c::vf16() {
+inline BOOL Unk_020def3c::vf16() {
     BOOL ret = FALSE;
     if (unk_DE8 != 3) {
         BOOL b = TRUE;
@@ -3118,18 +3115,18 @@ BOOL Unk_020def3c::vf16() {
     return ret;
 }
 
-BOOL Unk_020def3c::vf15() {
+inline BOOL Unk_020def3c::vf15() {
     if (unk_DE8 != 3 && unk_DE4 == 1) {
         return TRUE;
     }
     return FALSE;
 }
 
-BOOL Unk_020def3c::vf14(u32 flags, int size, const char* name, const void* data, u32 dataSize) {
+inline BOOL Unk_020def3c::vf14(u32 flags, int size, const char* name, const void* data, u32 dataSize) {
     return func_020660a0(flags, size, name, data, dataSize);
 }
 
-BOOL Unk_020def3c::vf13(u32 flags, int size, const char* name, const void* data, u32 dataSize) {
+inline BOOL Unk_020def3c::vf13(u32 flags, int size, const char* name, const void* data, u32 dataSize) {
     if (vf17() != 3) {
         return FALSE;
     }
@@ -3163,9 +3160,9 @@ done:
     return TRUE;
 }
 
-BOOL Unk_020def3c::vf4() { return TRUE; }
-BOOL Unk_020def3c::vf3() { return FALSE; }
-BOOL Unk_020def3c::vf2() { return TRUE; }
+inline BOOL Unk_020def3c::vf4() { return TRUE; }
+inline BOOL Unk_020def3c::vf3() { return FALSE; }
+inline BOOL Unk_020def3c::vf2() { return TRUE; }
 
 // REVISIT: stand-in. Nothing refers to the state names (no table of them is in the ROM), but the string pool
 // has them first; arrays the link removes give the pool's bytes. Probably the SDK demo's debug name tables.

@@ -48,6 +48,12 @@ one change that flips the result was found. Then the change was carried back int
   the call it is in round one, first, and the call stays. Seen; tested on the object.
 - **The root, base and X destructor copies** of `0x02046e5c` come out base D1, base D0, root D0, X D1, root D1 only
   when the root is a class template and the base declares no destructor. Seen; no non-template arrangement did it.
+- **A vtable's copies come out in the order the class body declares the functions**, not in slot order. An
+  overrider's slot comes from the base, so declaring overriders in another order moves their copies and leaves the
+  vtable alone. In `0x0206472c` the 16 small overriders, `D1`, the new vf44..vf49 and `D0` come out vf2, vf3, vf4,
+  vf13, ..., vf9, `D1`, vf44..vf49, `D0` once all of them are inline (the 16 defined `inline` after the class, in
+  the class-body order of their declarations; the destructor at its declaration; `D0` last). For a class without a
+  base, declaration order is slot order, so its copies always come in slot order. Tested on the object (2026-12-02).
 - **Copies of a vtable's inline functions** come out D1, the inline virtual functions, then D0, and a class whose
   virtual functions are all inline or pure gets its vtable only where its constructor or destructor is used (for
   example a `delete` through a pointer to it). Seen.
