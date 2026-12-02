@@ -198,6 +198,15 @@ one change that flips the result was found. Then the change was carried back int
   declaration order; with the points as `VecFx32`-like structs no declaration order gives it (scalars `step`, `t`
   first), with `fx32 p0x, p0y, p0z; fx32 step; ...` it is exact, and making `step` an array of one moved it after
   the structs.
+  **An inline function's parameters and locals are slotted after the calling function's own declared locals**
+  (they are made when the call is expanded), in parameter order. In `0x0205e334`'s vf17 temporaries that the ROM
+  slots before `n` (`u32 n = unk_04.size();`, declared first) had to be declared at the top of the function
+  (`fx32 y0, z0, y2, z2;` before `n`) and assigned where they are computed; as a helper's parameters they came
+  after `n`.
+- **Which of two pointers a load goes through changes the register assignment.** In `0x0205e334`'s vf17 the shape
+  and `c = &shape->unk_50` were in r5/r4 against the ROM's r4/r5 until one field was read through `c` (`c->x`)
+  instead of the shape (`p->unk_50.x`): the allocator colours by uses, so moving one use moves the assignment.
+  Try this before reordering declarations, which did not change it.
 - **A function that returns a class by value returns nothing in `r0`** (the caller passes the buffer), where a
   constructor returns `this`. Two ROM functions that copy-construct a name and store a word, without `adds r0, r4`
   at the end, were `E make(const N&, V) { return E(n, v); }` (plain functions, not templates: a function template's

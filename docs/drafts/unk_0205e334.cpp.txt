@@ -324,6 +324,8 @@ static inline void Unk_0205e334_row(fx32* r, fx32 x, fx32 y, fx32 z) {
 void Unk_020deacc::vf17(u32 a, u32 b) {
     u32 i;
     Unk_020f5728* d;
+    fx32 y0, z0, y2, z2;
+    fx32 x0, x2;
     u32 n = unk_04.size();
     if (data_020f5728 == 0) {
         data_020f5728 = new Unk_020f5728();
@@ -342,29 +344,29 @@ void Unk_020deacc::vf17(u32 a, u32 b) {
             Unk_020de978* p = (Unk_020de978*)s;
             const VecFx32* c = &p->unk_50;
             MtxFx43 m;
+            z0 = -c[2].z;
+            y0 = -c[2].y;
+            x0 = -c[2].x;
             {
-                fx32 z = -c[2].z;
-                fx32 y = -c[2].y;
-                fx32 x = -c[2].x;
                 fx32 w = c[1].x * 2;
-                m._00 = FX_MUL(x, w);
-                m._01 = FX_MUL(y, w);
-                m._02 = FX_MUL(z, w);
+                m._00 = FX_MUL(x0, w);
+                m._01 = FX_MUL(y0, w);
+                m._02 = FX_MUL(z0, w);
             }
             {
                 fx32 w = c[1].y * 2;
                 Unk_0205e334_row(&m._10, FX_MUL(c[3].x, w), FX_MUL(c[3].y, w), FX_MUL(c[3].z, w));
             }
+            z2 = -c[4].z;
+            y2 = -c[4].y;
+            x2 = -c[4].x;
             {
-                fx32 z = -c[4].z;
-                fx32 y = -c[4].y;
-                fx32 x = -c[4].x;
                 fx32 w = c[1].z * 2;
-                m._20 = FX_MUL(x, w);
-                m._21 = FX_MUL(y, w);
-                m._22 = FX_MUL(z, w);
+                m._20 = FX_MUL(x2, w);
+                m._21 = FX_MUL(y2, w);
+                m._22 = FX_MUL(z2, w);
             }
-            m._30 = p->unk_50.x;
+            m._30 = c->x;
             m._31 = c->y;
             m._32 = c->z;
             d->func_0205af28(&m);
