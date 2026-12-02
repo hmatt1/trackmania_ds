@@ -267,6 +267,12 @@ one change that flips the result was found. Then the change was carried back int
     connect callbacks' allocation size: `u32 r = (recv + 0x3f) & ~0x3f;` and then `s + r + 0x20` evaluates the
     rounding together with the call's other arguments, `u32 r = recv; r = (r + 0x3f) & ~0x3f;` computes it first,
     as the ROM does.
+  - **A register loaded right before a call and not touched again until the call is an argument.** In
+    `0x0205e334`'s vf12 the ROM loads the pair table's flag into r3 just before calling through the table; the
+    source's call had three arguments, so the compiler put the flag elsewhere and every register after it moved (40
+    rows that no shape of the body changed). Passing the flag as a fourth argument matched it at once. When a
+    function's registers will not move, check the calls' argument counts against the ROM first (r0..r3 set before a
+    `bl`/`blx`, even when the value looks like it was only loaded for a test).
   - **Callee-saved registers go by use count: the most used value gets the lowest register** (r5 after `this` in
     r4). In `0x02064c38` (the wireless layer, fourth run) the ROM has `bit` r5, `arg` r6, `aid` r7; declaration
     order, parameter types, copies and `static` changed nothing, while adding two dummy uses of `arg` moved it a

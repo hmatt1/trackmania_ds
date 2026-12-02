@@ -17,7 +17,7 @@ typedef Unk_0205d438_Hit Unk_020deacc_Hit;
 // A pair test of data_020f5734 (by the two shapes' types): unk_00 tests the pair, with the two shapes swapped when
 // unk_04 is set. NitroMain's object fills three of the sixteen (sphere against sphere, box and Unk_0206e6c4).
 struct Unk_020f5734 {
-    BOOL (*unk_00)(Unk_020de838* a, Unk_020de838* b, Unk_0205d438_Hit* hit);
+    BOOL (*unk_00)(Unk_020de838* a, Unk_020de838* b, Unk_0205d438_Hit* hit, u8 swap);
     u8 unk_04;
     Unk_020f5734() {}
 };
