@@ -411,14 +411,7 @@ struct Unk_0207a1c8 : Unk_0204ce98_T<Unk_020f3610> {
     u8 unk_09[0xb];
     Unk_0204701c_Data* unk_14;
 };
-struct Unk_020598f8 : Unk_0204ce98_T<Unk_020f35f0> {
-    u8 unk_0C[0x14];
-    std::vector<Unk_020069b8_T<Unk_020f35f0> > unk_20;
-    u8 unk_2C[0x30];
-    std::string unk_5C;
-    u8 unk_68[4];
-    u8 unk_6C;
-};
+#include "unk_020598f8.h"
 
 typedef Unk_0204cc20_T<Unk_020f56d4> Unk_020dd464_B74;
 

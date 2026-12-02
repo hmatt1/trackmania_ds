@@ -47,6 +47,7 @@ src/unk_020052c8.o:
 src/unk_020052cc.o:
     complete
     .text       start:0x020052cc end:0x02006600
+    .rodata     start:0x020d8490 end:0x020d84b0
     .data       start:0x020db6a0 end:0x020db6f4
     .bss        start:0x020e54c0 end:0x020e54cc
 
@@ -1191,6 +1192,11 @@ src/unk_020578f0.o:
 src/unk_02058368.o:
     complete
     .text       start:0x02058368 end:0x02058474
+
+src/unk_02058474.o:
+    complete
+    .text       start:0x02058474 end:0x0205ae14
+    .data       start:0x020de268 end:0x020de4f0
 
 src/unk_0205ae14.o:
     complete

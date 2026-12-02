@@ -6,6 +6,11 @@
 // The angles are radians in fx32 (0x6488 is 2 pi); the sine table is read as NitroSDK's SDK_FX_DYNAMIC_TABLE declares
 // it (not const, so each value is loaded before the next call).
 // Names here are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// REVISIT: <algorithm> first only for the order of its two nibble tables (count_trailing_zero's, then
+// count_leading_zero's, .rodata 0x020d8490): this object is the first in link order with them, so its copies are the
+// ones the ROM keeps, and with <algorithm> read later they come the other way round. What the original included is
+// not known.
+#include <algorithm>
 #include <nitro.h>
 
 #include "unk_02042600.h"
@@ -129,11 +134,11 @@ extern Unk_020a79ac* data_020ffca4;
 
 // The object's .bss has these at 0x020e54c0, 0x020e54c4, 0x020e54c8. The compiler's order for them depends on
 // every name the file declares (not only on this order); with the headers included above, this order gives it.
-// REVISIT: why these three come out in this order is not understood. If a header change moves them in .bss,
-// reorder these three definitions first.
+// REVISIT: why these three come out in this order is not understood (with <algorithm> included first they had to
+// be reversed). If a header change moves them in .bss, reorder these three definitions first.
+u32 data_020e54c8;
 Unk_020dd5c8* data_020e54c4;  // the graphics manager (src/unk_02046e5c.cpp)
 Unk_020e54c0* data_020e54c0;
-u32 data_020e54c8;
 
 Unk_02126ee4_Entry* func_ov002_02126ee4(void* table, u32 id);
 s32 func_ov002_021150ac(Unk_ov002_0212e598* p, Unk_ov002_0212e598_Elem* elem);
