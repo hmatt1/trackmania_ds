@@ -10460,11 +10460,11 @@ from:0x020577ee kind:thumb_call_arm to:0x0202a18c module:main
 from:0x0205780e kind:thumb_call_arm to:0x0202a18c module:main
 from:0x0205781e kind:thumb_call_arm to:0x0202a18c module:main
 from:0x02057892 kind:thumb_call to:0x02077280 module:main
-from:0x0205789c kind:load to:0x020de1f4 module:main
-from:0x020578a0 kind:load to:0x020de208 module:main
+from:0x0205789c kind:load to:0x020de1e8 add:0xc module:main
+from:0x020578a0 kind:load to:0x020de1e8 add:0x20 module:main
 from:0x020578a4 kind:load to:0x020db6dc add:0x8 module:main
-from:0x020578c8 kind:load to:0x020de1f4 module:main
-from:0x020578cc kind:load to:0x020de208 module:main
+from:0x020578c8 kind:load to:0x020de1e8 add:0xc module:main
+from:0x020578cc kind:load to:0x020de1e8 add:0x20 module:main
 from:0x020578d0 kind:load to:0x020db6dc add:0x8 module:main
 from:0x02057c28 kind:thumb_call to:0x02057eb8 module:main
 from:0x02057c82 kind:thumb_call to:0x02057e14 module:main

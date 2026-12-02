@@ -6456,8 +6456,7 @@ data_020de1c4 kind:data(any) addr:0x020de1c4
 data_020de1d3 kind:data(any) addr:0x020de1d3
 data_020de1e4 kind:data(any) addr:0x020de1e4
 _ZTV12Unk_020578d4 kind:data(any) addr:0x020de1e8
-data_020de1f4 kind:data(any) addr:0x020de1f4
-data_020de208 kind:data(any) addr:0x020de208
+_ZTV12Unk_02057d90 kind:data(any) addr:0x020de210
 data_020de21c kind:data(any) addr:0x020de21c
 data_020de230 kind:data(any) addr:0x020de230
 data_020de238 kind:data(any) addr:0x020de238
