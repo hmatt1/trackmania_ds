@@ -1,0 +1,415 @@
+// The sound object's types (src/unk_02060e30.cpp) up to its pool of play slots: the NitroSystem sound functions it
+// calls, the play ids and slots, Unk_020dee2c_T, and the pool template Unk_027e050c_T, which
+// src/unk_02063748.cpp uses too. The text stands where it stood in src/unk_02060e30.cpp (the order of the
+// templates decides the order of their copies there).
+#ifndef UNK_027E050C_H
+#define UNK_027E050C_H
+
+#include <nitro.h>
+#include <vector>
+
+#include "unk_020069b8.h"
+
+#define Unk_MIN(a, b) ((a) < (b) ? (a) : (b))
+#define Unk_MAX(a, b) ((a) > (b) ? (a) : (b))
+
+
+// ---- NitroSystem sound (nnsys/snd), the parts used here ----
+
+struct NNSSndHandle {
+    void* player;
+};
+struct NNSSndStrmHandle {
+    void* player;
+};
+static inline BOOL NNS_SndHandleIsValid(const NNSSndHandle* handle) { return handle->player != NULL; }
+static inline BOOL NNS_SndStrmHandleIsValid(const NNSSndStrmHandle* handle) { return handle->player != NULL; }
+typedef struct NNSSndWaveOut* NNSSndWaveOutHandle;
+typedef struct NNSSndHeap* NNSSndHeapHandle;
+struct NNSSndArc;
+
+struct NNSSndArcSeqInfo {
+    u32 fileId;
+    u16 bankNo;
+    u8 volume;
+    u8 channelPrio;
+    u8 playerPrio;
+    u8 playerNo;
+    u16 reserved;
+};
+struct NNSSndArcSeqArcInfo {
+    u32 fileId;
+};
+struct NNSSndArcBankInfo {
+    u32 fileId;
+    u16 waveArcNo[4];
+};
+struct NNSSndArcWaveArcInfo {
+    u32 fileId : 24;
+    u32 flags : 8;
+};
+struct NNSSndArcPlayerInfo {
+    u8 seqMax;
+    u8 padding;
+    u16 allocChBitFlag;
+    u32 heapSize;
+};
+struct NNSSndArcStrmInfo {
+    u32 fileId;
+    u8 volume;
+    u8 playerPrio;
+    u8 playerNo;
+    u8 reserved[5];
+};
+struct NNSSndArcStrmPlayerInfo {
+    u8 numChannels;
+    u8 reserved;
+    u8 chNoList[2];
+};
+struct NNSSndSeqParam {
+    u16 bankNo;
+};
+// A sequence archive's table entry (12 bytes): the sequence's offset, then its parameters.
+struct Unk_02060e30_SeqArcSeq {
+    u32 unk_00;
+    u16 bankNo;
+    u8 unk_06[6];
+};
+struct Unk_02060e30_SeqArc {
+    u8 unk_00[0x1c];
+    u32 count;
+    Unk_02060e30_SeqArcSeq seqs[1];
+};
+
+extern "C" {
+void NNS_SndInit(void);
+void NNS_SndMain(void);
+BOOL NNS_SndUpdateDriverInfo(void);
+NNSSndHeapHandle NNS_SndHeapCreate(void* startAddress, u32 size);
+void NNS_SndHeapDestroy(NNSSndHeapHandle heap);
+void NNS_SndHeapClear(NNSSndHeapHandle heap);
+int NNS_SndHeapSaveState(NNSSndHeapHandle heap);
+void NNS_SndHeapLoadState(NNSSndHeapHandle heap, int level);
+u32 NNS_SndHeapGetSize(NNSSndHeapHandle heap);
+u32 NNS_SndHeapGetFreeSize(NNSSndHeapHandle heap);
+BOOL NNS_SndCaptureStartOutputEffect(void* buffer_p, u32 bufSize, int type);
+void NNS_SndCaptureStopOutputEffect(void);
+void NNS_SndCaptureChangeOutputEffect(int type);
+void NNS_SndPlayerStopSeq(NNSSndHandle* handle, int fadeFrame);
+void NNS_SndPlayerPause(NNSSndHandle* handle, BOOL flag);
+void NNS_SndPlayerSetTempoRatio(NNSSndHandle* handle, int ratio);
+void NNS_SndPlayerMoveVolume(NNSSndHandle* handle, int targetVolume, int frames);
+void NNS_SndPlayerSetPlayerPriority(NNSSndHandle* handle, int priority);
+void NNS_SndPlayerSetTrackVolume(NNSSndHandle* handle, u16 trackBitMask, int volume);
+void NNS_SndPlayerSetTrackPitch(NNSSndHandle* handle, u16 trackBitMask, int pitch);
+void NNS_SndPlayerSetTrackPan(NNSSndHandle* handle, u16 trackBitMask, int pan);
+BOOL NNS_SndPlayerReadDriverPlayerInfo(NNSSndHandle* handle, SNDPlayerInfo* info);
+BOOL NNS_SndPlayerReadDriverTrackInfo(NNSSndHandle* handle, int trackNo, SNDTrackInfo* info);
+void NNS_SndHandleInit(NNSSndHandle* handle);
+void NNS_SndHandleReleaseSeq(NNSSndHandle* handle);
+void NNS_SndArcInitOnMemory(NNSSndArc* arc, void* data);
+BOOL NNS_SndArcInitWithResult(NNSSndArc* arc, const char* filePath, NNSSndHeapHandle heap, BOOL symbolLoadFlag);
+const NNSSndSeqParam* NNS_SndArcGetSeqParam(int seqNo);
+const NNSSndArcSeqInfo* NNS_SndArcGetSeqInfo(int seqNo);
+const NNSSndArcSeqArcInfo* NNS_SndArcGetSeqArcInfo(int seqNo);
+const NNSSndArcBankInfo* NNS_SndArcGetBankInfo(int bankNo);
+const NNSSndArcWaveArcInfo* NNS_SndArcGetWaveArcInfo(int waveArcNo);
+const NNSSndArcStrmInfo* NNS_SndArcGetStrmInfo(int strmNo);
+const NNSSndArcPlayerInfo* NNS_SndArcGetPlayerInfo(int playerNo);
+const NNSSndArcStrmPlayerInfo* NNS_SndArcGetStrmPlayerInfo(int playerNo);
+u32 NNS_SndArcGetSeqCount(void);
+u32 NNS_SndArcGetSeqArcCount(void);
+u32 NNS_SndArcGetBankCount(void);
+u32 NNS_SndArcGetWaveArcCount(void);
+u32 NNS_SndArcGetStrmCount(void);
+u32 NNS_SndArcGetSeqArcSeqCount(int seqArcNo);
+u32 NNS_SndArcGetFileSize(u32 fileId);
+void* NNS_SndArcGetFileAddress(u32 fileId);
+const char* NNS_SndArcGetSeqSymbol(int seqNo);
+const char* NNS_SndArcGetSeqArcSymbol(int seqArcNo);
+const char* NNS_SndArcGetStrmSymbol(int strmNo);
+const char* NNS_SndArcGetWaveArcSymbol(int waveArcNo);
+const char* NNS_SndArcGetSeqArcIdxSymbol(int seqArcNo, int index);
+BOOL NNS_SndArcLoadSeq(int seqNo, NNSSndHeapHandle heap);
+BOOL NNS_SndArcLoadSeqArc(int seqArcNo, NNSSndHeapHandle heap);
+BOOL NNS_SndArcLoadBank(int bankNo, NNSSndHeapHandle heap);
+BOOL NNS_SndArcPlayerSetup(NNSSndHeapHandle heap);
+BOOL NNS_SndArcPlayerStartSeq(NNSSndHandle* handle, int seqNo);
+BOOL NNS_SndArcPlayerStartSeqArc(NNSSndHandle* handle, int seqArcNo, int index);
+void NNS_SndArcStrmInit(u32 threadPrio, NNSSndHeapHandle heap);
+BOOL NNS_SndArcStrmSetupPlayer(NNSSndHeapHandle heap);
+BOOL NNS_SndArcStrmStart(NNSSndStrmHandle* handle, int strmNo, u32 offset);
+void NNS_SndArcStrmStop(NNSSndStrmHandle* handle, int fadeFrame);
+void NNS_SndArcStrmMoveVolume(NNSSndStrmHandle* handle, int volume, int frames);
+void NNS_SndArcStrmSetChannelVolume(NNSSndStrmHandle* handle, int chNo, int volume);
+void NNS_SndArcStrmSetChannelPan(NNSSndStrmHandle* handle, int chNo, int pan);
+u32 NNS_SndArcStrmGetCurrentPlayingPos(NNSSndStrmHandle* handle);
+void NNS_SndStrmHandleInit(NNSSndStrmHandle* handle);
+NNSSndWaveOutHandle NNS_SndWaveOutAllocChannel(int chNo);
+void NNS_SndWaveOutFreeChannel(NNSSndWaveOutHandle handle);
+BOOL NNS_SndWaveOutStart(NNSSndWaveOutHandle handle, int format, const void* dataaddr, BOOL loopFlag,
+                         int loopStartSample, int samples, int sampleRate, int volume, int speed, int pan);
+void NNS_SndWaveOutStop(NNSSndWaveOutHandle handle);
+void NNS_SndWaveOutSetVolume(NNSSndWaveOutHandle handle, int volume);
+void NNS_SndWaveOutSetSpeed(NNSSndWaveOutHandle handle, int speed);
+void NNS_SndWaveOutSetPan(NNSSndWaveOutHandle handle, int pan);
+BOOL NNS_SndWaveOutIsPlaying(NNSSndWaveOutHandle handle);
+}
+
+// Seconds (fx32) to frames: * 60, rounded.
+static inline int Unk_02060e30_frames(fx32 t) {
+    return FX_Whole(FX_MulInline(t, FX32_CONST(60)));
+}
+
+// ---- the play slots ----
+
+// A play's id: a serial number, its slot in the pool and the kind of play (1 sequence of an archive, 2 sequence,
+// 3 stream, 5 wave).
+struct Unk_02060e30_Id {
+    s32 serial : 20;
+    s32 slot : 8;
+    s32 type : 4;
+
+    bool operator==(const Unk_02060e30_Id& o) const { return *(u32*)this == *(u32*)&o; }
+};
+
+// A play slot (0x1c bytes): its links in the pool's lists, then the play.
+struct Unk_027e050c_E {
+    u32 next;
+    u32 prev;
+    Unk_02060e30_Id unk_00;
+    union {
+        NNSSndHandle seq;
+        NNSSndStrmHandle strm;
+        NNSSndWaveOutHandle wave;
+    } unk_04;
+    s8 unk_08;  // volume set
+    s8 unk_09;  // volume wanted
+    s8 unk_0A;  // pan set
+    s8 unk_0B;  // pan wanted
+    s32 unk_0C_0 : 1;  // paused
+    s32 unk_0C_1 : 1;  // stopping
+    u32 unk_10;  // the frame it started on
+};
+
+// ---- Unk_020dee2c_T (vtable 0x020dee2c): keeps data_020f35d8 pointing at the object while it lives ----
+// REVISIT: defined before the pool's template (and the pool's func_02062f64/func_02062fb8 declared first in it) only
+// because that gives the ROM's order of the template copies (the base's D1 after the pool's first members, those two
+// after the vectors' copies); where the original had them is not known.
+
+struct Unk_020f35d8;
+extern Unk_020f35d8* data_020f35d8;
+
+template <class T>
+struct Unk_020dee2c_T {
+    Unk_020dee2c_T() { data_020f35d8 = (T*)this; }
+    virtual ~Unk_020dee2c_T() { data_020f35d8 = 0; }
+};
+
+// A pool of N slots in two lists, slot 0 heading the free ones and slot 1 the used ones.
+template <class T, int N>
+struct Unk_027e050c_T {
+    T nodes[N];
+
+    BOOL func_02062f64(u32 i);
+    BOOL func_02062fb8(u32 list, u32 i);
+    void func_02064440(u32 list, int (*cmp)(T* a, T* b));
+    Unk_027e050c_T();
+    BOOL func_02062b80();
+    BOOL func_02062b9c(u32 list, u32 i);
+    u32 func_02062bc0(u32 i);
+    u32 func_02064664(u32 i);
+    // Slot i (src/unk_02063748.cpp: through this, i * size is worked out before the pool's address).
+    T* func_node(u32 i) { return &nodes[i]; }
+    BOOL func_02062bc8(u32 i);
+};
+
+template <class T, int N>
+Unk_027e050c_T<T, N>::Unk_027e050c_T() {
+    T& used = nodes[1];
+    used.prev = 1;
+    used.next = used.prev;
+    for (u32 i = 2; i < N; i++) {
+        nodes[i].next = i + 1;
+        nodes[i].prev = i - 1;
+    }
+    nodes[0].next = 2;
+    nodes[0].prev = N - 1;
+    nodes[2].prev = 0;
+    nodes[N - 1].next = 0;
+}
+
+template <class T, int N>
+BOOL Unk_027e050c_T<T, N>::func_02062b80() {
+    if (func_02062bc8(0) == 0) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+template <class T, int N>
+BOOL Unk_027e050c_T<T, N>::func_02062b9c(u32 list, u32 i) {
+    if (func_02062f64(i)) {
+        return func_02062fb8(list, i);
+    }
+    return FALSE;
+}
+
+template <class T, int N>
+u32 Unk_027e050c_T<T, N>::func_02062bc0(u32 i) {
+    return nodes[i].next;
+}
+
+template <class T, int N>
+BOOL Unk_027e050c_T<T, N>::func_02062bc8(u32 i) {
+    if (i == nodes[i].next) {
+        return TRUE;
+    }
+    return FALSE;
+}
+
+template <class T, int N>
+BOOL Unk_027e050c_T<T, N>::func_02062f64(u32 i) {
+    if (i < 2) {
+        return FALSE;
+    }
+    if (i >= N) {
+        return FALSE;
+    }
+    u32 prev = nodes[i].prev;
+    u32 next = nodes[i].next;
+    if (prev >= N || next >= N) {
+        return FALSE;
+    }
+    nodes[prev].next = next;
+    nodes[next].prev = prev;
+    nodes[i].prev = N;
+    nodes[i].next = nodes[i].prev;
+    return TRUE;
+}
+
+template <class T, int N>
+BOOL Unk_027e050c_T<T, N>::func_02062fb8(u32 list, u32 i) {
+    if (nodes[i].next != N) {
+        return FALSE;
+    }
+    if (nodes[i].prev != N) {
+        return FALSE;
+    }
+    nodes[nodes[list].next].prev = i;
+    nodes[i].next = nodes[list].next;
+    nodes[i].prev = list;
+    nodes[list].next = i;
+    return TRUE;
+}
+
+// The previous slot in i's list (src/unk_02063748.cpp's pool).
+template <class T, int N>
+u32 Unk_027e050c_T<T, N>::func_02064664(u32 i) {
+    return nodes[i].prev;
+}
+
+// Sorts the list headed by slot `list` by cmp (a merge sort of the circular list, run lengths doubling until one
+// pass merges once; src/unk_02063748.cpp's pool).
+template <class T, int N>
+void Unk_027e050c_T<T, N>::func_02064440(u32 list, int (*cmp)(T* a, T* b)) {
+    u32 insize;
+    u32 first;
+    u32 tail;
+    u32 oldhead;
+    u32 nmerges;
+    u32 qsize;
+    u32* hprev;
+    T* head;
+    u32 p;
+    u32 q;
+    u32 psize;
+    u32 e;
+    u32 k;
+    if (func_02062bc8(list)) {
+        return;
+    }
+    hprev = &nodes[list].prev;
+    head = &nodes[list];
+    if (nodes[list].next == nodes[list].prev) {
+        return;
+    }
+    nodes[nodes[list].next].prev = nodes[list].prev;
+    nodes[head->prev].next = head->next;
+    insize = 1;
+    first = head->next;
+    for (;;) {
+        p = first;
+        oldhead = p;
+        first = N;
+        tail = N;
+        nmerges = 0;
+        while (p != N) {
+            nmerges++;
+            q = p;
+            psize = 0;
+            for (k = 0; k < insize; k++) {
+                psize++;
+                q = nodes[q].next;
+                if (q == oldhead) {
+                    q = N;
+                    break;
+                }
+            }
+            qsize = insize;
+            while (psize > 0 || (qsize > 0 && q != N)) {
+                if (psize == 0) {
+                    e = q;
+                    q = nodes[q].next;
+                    qsize--;
+                    if (q == oldhead) {
+                        q = N;
+                    }
+                } else if (qsize == 0 || q == N) {
+                    e = p;
+                    p = nodes[p].next;
+                    psize--;
+                    if (p == oldhead) {
+                        p = N;
+                    }
+                } else if (cmp(func_node(p), func_node(q)) <= 0) {
+                    e = p;
+                    p = nodes[p].next;
+                    psize--;
+                    if (p == oldhead) {
+                        p = N;
+                    }
+                } else {
+                    e = q;
+                    q = nodes[q].next;
+                    qsize--;
+                    if (q == oldhead) {
+                        q = N;
+                    }
+                }
+                if (tail != N) {
+                    nodes[tail].next = e;
+                } else {
+                    first = e;
+                }
+                nodes[e].prev = tail;
+                tail = e;
+            }
+            p = q;
+        }
+        nodes[tail].next = first;
+        nodes[first].prev = tail;
+        if (nmerges <= 1) {
+            head->next = first;
+            *hprev = tail;
+            nodes[first].prev = list;
+            nodes[tail].next = list;
+            return;
+        }
+        insize *= 2;
+    }
+}
+
+typedef Unk_027e050c_T<Unk_027e050c_E, 32> Unk_027e050c;
+
+#endif
