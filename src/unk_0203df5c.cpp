@@ -80,7 +80,6 @@ extern "C" {
 extern Unk_020ffcac* data_020ffcac;
 void func_0205d388(Unk_0205d3d4* p, u32 tick);
 void func_0205d338(Unk_0205d338* p, u32 tick);
-void func_0205b1e0(Unk_020f5728* p);
 }
 
 // 0x0203e19c reads data_020ffc5c through a function: a local loaded straight from the global gets another register.
@@ -214,7 +213,7 @@ void Unk_020f35e0::vf1(u32 frames) {
         if (data_020f5728 == 0) {
             data_020f5728 = new Unk_020f5728();
         }
-        func_0205b1e0(data_020f5728);
+        data_020f5728->func_0205b1e0();
         data_020f3634->func_02042954(frames - n + 1);
         unk_28++;
         frames = 1;
