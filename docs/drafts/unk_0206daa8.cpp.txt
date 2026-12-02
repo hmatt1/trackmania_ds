@@ -19,17 +19,29 @@ typedef Unk_0204c114_T<Unk_020f57b8> Unk_020f57b8_Table;
 #include "unk_020df9c0.h"
 #include "unk_020f5728.h"
 
-// A material's entry added to a shape's list. Thumb, like the headers: the vector's functions it uses are made
-// Thumb here and stay calls in the ARM constructor (an ARM function does not inline Thumb ones).
-// REVISIT: the helper is a guess from that: the original may have had it in a header (src/unk_0205d438.h, read in
-// Thumb) as a member of Unk_020de838. Unk_020de838_E's counted pointer is a material's value table (Unk_020dfa24),
-// not a shape.
+// The vector's size, resize and element, and the counted pointer's assignment, as non-template functions read in
+// Thumb: the ROM has these four as Thumb copies (0x0206ea4c, 0x0206e9c0, 0x0206e9b8, 0x0206e96c) while the vector's
+// other copies are ARM, and every template copy takes the mode at the end of the file (docs/2026-11-30_mwcc_
+// compiler_behaviour.md, "ARM and Thumb").
+// REVISIT: the wrappers are a guess at what the original had (non-template members of a class read in Thumb, such as
+// a vector class of the shapes' header, would do the same); their names are ours.
+inline u32 Unk_020de838_size(const std::vector<Unk_020de838_E>& v) { return v.size(); }
+inline void Unk_020de838_resize(std::vector<Unk_020de838_E>& v, u32 n) { v.resize(n); }
+inline Unk_020de838_E& Unk_020de838_at(std::vector<Unk_020de838_E>& v, u32 i) { return v[i]; }
+inline Unk_0203fb84_T<Unk_020de838>& Unk_020de838_set(Unk_0203fb84_T<Unk_020de838>& r, Unk_020de838* p) {
+    return r = p;
+}
+
+// A material's entry added to a shape's list. Inlined into the constructor, its four calls stay calls (a body is
+// inlined all or nothing for its calls).
+// REVISIT: the helper is a guess: the original may have had it as a member of Unk_020de838 in src/unk_0205d438.h.
+// Unk_020de838_E's counted pointer is a material's value table (Unk_020dfa24), not a shape.
 static inline void Unk_020de838_add(Unk_020de838* s, const Unk_02069814_Id& id, Unk_020de838* p) {
-    u32 n = s->unk_44.size();
-    s->unk_44.resize(n + 1);
-    Unk_020de838_E& e = s->unk_44[n];
+    u32 n = Unk_020de838_size(s->unk_44);
+    Unk_020de838_resize(s->unk_44, n + 1);
+    Unk_020de838_E& e = Unk_020de838_at(s->unk_44, n);
     e.unk_00 = id;
-    e.unk_04 = p;
+    Unk_020de838_set(e.unk_04, p);
 }
 
 #include <nitro/code32.h>

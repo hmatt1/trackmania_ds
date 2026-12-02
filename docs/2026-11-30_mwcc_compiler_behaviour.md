@@ -168,6 +168,15 @@ one change that flips the result was found. Then the change was carried back int
 
 - **A non-template function is compiled in the mode where its definition stands.** Seen. An in-class function
   defined after `#include <nitro/codereset.h>` (Thumb) is emitted as Thumb even when the caller is ARM.
+- **Every template copy is compiled in the mode in effect at the end of the file.** Tested (2026-12-02, small files
+  with `windows/cw_try.py`): `std::vector` members inline or not, a class template's in-class and out-of-class
+  members, used or address-taken from ARM or Thumb functions, with the headers read in Thumb: the copies are all ARM
+  when the file ends inside `code32.h`, all Thumb when it ends after `codereset.h`. An ITCM block in between changes
+  nothing. So one object cannot have Thumb and ARM copies of the same template. Where the ROM has both, the Thumb
+  ones are non-template functions read in Thumb whose bodies are the template code inlined. In the object at
+  `0x0206daa8` (ARM, its vectors' `append`/`grow_by` ARM), `resize`, `operator[]` and `size` of a vector and a
+  counted pointer's `operator=(T*)` are Thumb: four non-template inline wrappers defined before `code32.h`
+  (`Unk_020de838_resize(v, n) { v.resize(n); }`, ...) give exactly the ROM's four Thumb copies.
 - **A template's functions are compiled in the mode of the place they are instantiated from.** Seen. The tables'
   `getInstance` copies are ARM in `unk_0203df5c.o` and Thumb in `unk_02006600.o`, from the same header.
 - `codereset.h` does `#pragma thumb on` in this build (`SDK_CODE_THUMB`), not a return to the mode before.
