@@ -21,30 +21,7 @@
 #include "unk_02053a78.h"
 #include "unk_02060598.h"
 
-struct Unk_02060598_Ptr {
-    Unk_02060598_Obj* ptr;
-    ~Unk_02060598_Ptr() {
-        Unk_02060598_Obj* p = ptr;
-        if (p != 0) {
-            p->refCount--;
-            if (p->refCount == 0) {
-                delete p;
-            }
-        }
-    }
-};
-
-struct Unk_02060a0c {
-    static Unk_02060a0c* s_instance;
-    Unk_02060a0c();
-    static Unk_02060a0c* getInstance() {
-        if (s_instance == 0) {
-            s_instance = new Unk_02060a0c();
-        }
-        return s_instance;
-    }
-    Unk_02060598_Ptr func_02060598(const Unk_02044310& path);
-};
+#include "unk_02060a0c.h"
 
 struct Unk_02006914 {
     std::vector<Unk_020069b8> vehicles;

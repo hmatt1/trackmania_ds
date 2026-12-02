@@ -290,6 +290,17 @@ struct Unk_0204c114_T {
             }
         }
     }
+    // The same on this table (src/unk_02060598.cpp): inlined, its calls stay calls.
+    // REVISIT: a member twin of func_0204d050_b only because 0x02060598 uses the table it already has (no second
+    // getInstance) while what it calls stays out of line; the original may have had func_0204d050_b call this.
+    void func_0204d050_c(const Key& k) {
+        if (k.func_02047380()) {
+            u32 i = k.func_020473bc();
+            if (i < unk_00.size()) {
+                unk_00.at(i).func_0204b0c4();
+            }
+        }
+    }
     // 0x0204d208, 0x0204d490
     BOOL func_0204d208(const Key& k) {
         BOOL ok = TRUE;
