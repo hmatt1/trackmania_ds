@@ -65,8 +65,6 @@ void func_01ff95a0(void);
 int func_01ffa9b4(Unk_020738a0* p, u32 frame, u32 camera, BOOL a);
 void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v);
 void func_01ffc744(Unk_020fc150* p);
-void func_020689e8(void);
-void func_02067a7c(void);
 void func_02091624(Unk_020918c4* p);
 void func_0207ebf8(u32 a);
 void func_02089010(u32 a);
@@ -116,6 +114,13 @@ void func_02053e08(Unk_0204ce98_T<Unk_020f35f0>* p);
 }
 
 void func_0204383c(s32 a, s32 b, s32 c);
+
+// The wireless layer (src/unk_0206472c.cpp): func_020689e8 gets or makes it, and the frame code calls its
+// per-frame step. A view with that one member.
+struct Unk_020def3c {
+    void func_02067a7c();
+};
+Unk_020def3c* func_020689e8();
 
 #include "nns_g3d_glb.h"
 
@@ -1035,8 +1040,7 @@ void Unk_020dd464::func_01ff897c() {
     unk_774 = G3X_GetVtxListRamCount();
     OS_WaitVBlankIntr();
     func_01ffc744(getUnk_020fc150());
-    func_020689e8();
-    func_02067a7c();
+    func_020689e8()->func_02067a7c();
     if (unk_7B4) {
         GX_SetCapture(GX_CAPTURE_SIZE_256x192, GX_CAPTURE_MODE_AB, GX_CAPTURE_SRCA_2D3D, GX_CAPTURE_SRCB_VRAM_0x00000,
                       GX_CAPTURE_DEST_VRAM_C_0x00000, unk_7B5, unk_7B6);

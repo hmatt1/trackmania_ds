@@ -20,10 +20,12 @@ struct Unk_0204382c {
     u8 func_0204382c();
 };
 
-struct Unk_02043830 {
+// The wireless layer's class (src/unk_0206472c.cpp): its vtable slot 17 is this object's function. A view with
+// the one field it reads.
+struct Unk_020def3c {
     u8 unk_000[0xde8];
     u32 unk_DE8;
-    u32 func_02043830();
+    u32 vf17();
 };
 
 struct Unk_020437a0 {
@@ -41,7 +43,7 @@ void func_0204383c(s32 a, s32 b, s32 c) {
     data_027e0494 = a;
 }
 
-u32 Unk_02043830::func_02043830() {
+u32 Unk_020def3c::vf17() {
     return unk_DE8;
 }
 

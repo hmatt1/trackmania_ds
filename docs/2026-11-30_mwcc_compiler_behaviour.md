@@ -257,9 +257,25 @@ one change that flips the result was found. Then the change was carried back int
     connect callbacks' allocation size: `u32 r = (recv + 0x3f) & ~0x3f;` and then `s + r + 0x20` evaluates the
     rounding together with the call's other arguments, `u32 r = recv; r = (r + 0x3f) & ~0x3f;` computes it first,
     as the ROM does.
-  - **Rotated `aid`/`arg`/`bit` registers are not fixed by declaration order.** In `0x02064c38` the ROM has
-    `bit` in r5, `arg` in r6 and `aid` in r7 where ours has r5, r7, r6 the other way round; declaring `bit`
-    first, copying a parameter to a local, or the type of `bit` changed nothing. Still open.
+  - **Callee-saved registers go by use count: the most used value gets the lowest register** (r5 after `this` in
+    r4). In `0x02064c38` (the wireless layer, fourth run) the ROM has `bit` r5, `arg` r6, `aid` r7; declaration
+    order, parameter types, copies and `static` changed nothing, while adding two dummy uses of `arg` moved it a
+    register down and removing one use of `aid` moved `aid` up. The fix was to take uses off `aid`: the slot lookup
+    `(aid & 0xff) == 0x7f ? 0x7f : unk_E54[aid & 0xff]` as an inline member `slotOf(u8 a)` (its parameter is a
+    value of its own). When registers rotate and nothing else differs, count each value's uses in the ROM's code and
+    look for a helper that would hold some of them.
+  - **`new T[n]` calls `__cxa_vec_new` when `T` has a user `operator=`** (even with no constructor or destructor); the
+    ROM's plain `operator new[](n * sizeof(T))` call came from raw storage (`(T*)new u8[n * sizeof(T)]`), as a
+    container that constructs in place would allocate.
+  - **An inline member that returns a class by value keeps that class's constructor a call** under the all-or-nothing
+    rule: the wireless layer's list `erase` returning `Iterator(next, &arr)` gave the ROM's out-of-line iterator
+    constructor call; written in the caller, the constructor was inlined.
+  - **Static initialisers run in definition order**, and a global with a constructor makes the object's `__sinit`
+    (the pools' `unk_count = 0; unk_mask = 0;`). In the size sort, two equal-size globals came out in definition
+    order wherever they were defined, so a ROM that constructs one first but places it second has them in different
+    sizes (or something else not yet found).
+  - **`.bss` ordered by size can show two names are one object**: `data_020f5a80` (4) and `data_020f5a84` (0xc0) sat
+    between two 0xc0 items in the ROM, which a size sort only gives for one 0xc4 item.
 
 ## Order of data
 

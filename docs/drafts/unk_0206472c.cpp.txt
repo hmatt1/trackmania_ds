@@ -1,5 +1,6 @@
 // 0x0206472c..0x02068b48 (.text), .data 0x020def34..(vtables, the size tables, the strings), .bss 0x020f57c0..0x020fbde8:
-// one translation unit, Thumb. DRAFT.
+// one translation unit, Thumb. DRAFT: all 135 functions match; the link still needs two function orders
+// (docs/2026-12-02_object_0206472c_notes.md, "What still stops the link").
 //
 // The object behind data_020f35ec: the game's wireless layer (WM and multiboot, parent and child, as NitroSDK's
 // wireless helper demo code does it, made a class). Unk_020df4ec_T keeps data_020f35ec pointing at it, the
@@ -18,63 +19,7 @@ extern "C" u32 func_0208a390(const char* s);
 extern "C" void func_0208a398(char* s);
 extern "C" OSHeapHandle data_020fc0c0;
 
-struct Unk_020f35ec;
-extern "C" Unk_020f35ec* data_020f35ec;
-
-// ---- the base: keeps data_020f35ec ----
-
-template <class T>
-struct Unk_020df4ec_T {
-    Unk_020df4ec_T() { data_020f35ec = (T*)this; }
-    virtual ~Unk_020df4ec_T() { data_020f35ec = 0; }
-};
-
-// ---- the interface (vtable 0x020df434) ----
-
-struct Unk_020f35ec : Unk_020df4ec_T<Unk_020f35ec> {
-    virtual BOOL vf2() = 0;
-    virtual BOOL vf3() = 0;
-    virtual BOOL vf4() = 0;
-    virtual BOOL vf5() = 0;
-    virtual BOOL vf6() = 0;
-    virtual u32 vf7(u32 max, u32 parentSize, u32 childSize) = 0;
-    virtual void vf8(u32 ggid) = 0;
-    virtual u32 vf9() = 0;
-    virtual void vf10(const char* name, const char* intro) = 0;
-    virtual void vf11(const u16* name, const u16* intro) = 0;
-    virtual BOOL vf12(const char* path) = 0;
-    virtual BOOL vf13(u32 flags, int size, const char* name, const void* data, u32 dataSize) = 0;
-    virtual BOOL vf14(u32 flags, int size, const char* name, const void* data, u32 dataSize) = 0;
-    virtual BOOL vf15() = 0;
-    virtual BOOL vf16() = 0;
-    virtual u32 func_02043830() = 0;
-    virtual void vf18() = 0;
-    virtual int vf19(const void* data, u16 size, int a) = 0;
-    virtual void* vf20(u32* aid) = 0;
-    virtual void vf21() = 0;
-    virtual s32 vf22() = 0;
-    virtual BOOL vf23() = 0;
-    virtual BOOL vf24() = 0;
-    virtual BOOL vf25() = 0;
-    virtual void vf26() = 0;
-    virtual void vf27() = 0;
-    virtual BOOL vf28(u32 i) = 0;
-    virtual BOOL vf29() { return 0; }
-    virtual s32 vf30() { return 0; }
-    virtual u32 vf31() = 0;
-    virtual u32 vf32() = 0;
-    virtual u32 vf33() = 0;
-    virtual u16 vf34() = 0;
-    virtual BOOL vf35(int i, char* buf, u32 size) = 0;
-    virtual u32 vf36(int i, void* buf, u32 size) = 0;
-    virtual BOOL vf37(int i) = 0;
-    virtual BOOL vf38() = 0;
-    virtual int vf39() = 0;
-    virtual u32 vf40() = 0;
-    virtual u8 vf41() = 0;
-    virtual void vf42(u32 v) = 0;
-    virtual u8 vf43() = 0;
-};
+#include "unk_020f35ec.h"
 
 // ---- the received messages' list ----
 
@@ -120,12 +65,51 @@ struct Unk_0206472c_List {
     s16 unk_0C;
     Unk_0206472c_Arr unk_10;
 
-    Unk_0206472c_List() : unk_00(0), unk_04(0), unk_08(0), unk_0A(0), unk_0C(0) {
-        unk_10.unk_00 = 0;
-        unk_10.unk_04 = 0;
-        unk_10.unk_08 = 0;
+    // REVISIT: through a local pointer only so that the class's constructor fills the list through a pointer to
+    // it, as the ROM does (0x02067db4); with the members written directly it stores at this + a literal each.
+    Unk_0206472c_List() {
+        Unk_0206472c_List* l = this;
+        l->unk_00 = 0;
+        l->unk_04 = 0;
+        l->unk_08 = 0;
+        l->unk_0A = 0;
+        l->unk_0C = 0;
+        l->unk_10.unk_00 = 0;
+        l->unk_10.unk_04 = 0;
+        l->unk_10.unk_08 = 0;
     }
     s16 func_020685f8(int skip);
+    Unk_020df420 erase(s16 i) {
+        if (unk_0C == -1) {
+            unk_0C = i;
+            unk_10.unk_08[unk_0A] = unk_0C;
+        }
+        if (i == unk_0A && unk_04 > 1) {
+            unk_0A = unk_10.unk_04[i];
+        }
+        s16 prev = unk_10.unk_04[i];
+        s16 next = unk_10.unk_08[i];
+        unk_10.unk_04[i] = -1;
+        unk_10.unk_08[i] = -1;
+        if (i == unk_08) {
+            unk_08 = next;
+            if (unk_08 == -1) {
+                unk_08 = unk_0C;
+            }
+            if (unk_04 == 1) {
+                unk_0A = unk_08;
+            }
+            unk_10.unk_04[unk_08] = -1;
+        }
+        if (prev != -1) {
+            unk_10.unk_08[prev] = next;
+        }
+        if (next != -1) {
+            unk_10.unk_04[next] = prev;
+        }
+        unk_04--;
+        return Unk_020df420(next, &unk_10);
+    }
     void push_back(const Unk_0206472c_Msg& m) {
         if (unk_04 != unk_00) {
             Unk_0206472c_Msg* n = new (&unk_10.unk_00[unk_0C]) Unk_0206472c_Msg(m);
@@ -150,6 +134,10 @@ struct Unk_0206472c_Pool {
     u32 unk_00[N][0x80];
     u32 unk_mask;
     s32 unk_count;
+    Unk_0206472c_Pool() {
+        unk_count = 0;
+        unk_mask = 0;
+    }
 };
 
 // ---- the class (vtable 0x020def3c) ----
@@ -269,7 +257,7 @@ struct Unk_020def3c : Unk_020f35ec {
     virtual BOOL vf14(u32 flags, int size, const char* name, const void* data, u32 dataSize);
     virtual BOOL vf15();
     virtual BOOL vf16();
-    virtual u32 func_02043830();
+    virtual u32 vf17();
     virtual void vf18();
     virtual int vf19(const void* data, u16 size, int a);
     virtual void* vf20(u32* aid);
@@ -286,7 +274,7 @@ struct Unk_020def3c : Unk_020f35ec {
     virtual u32 vf31();
     virtual u32 vf32();
     virtual u32 vf33();
-    virtual u16 vf34();
+    virtual u32 vf34();
     virtual BOOL vf35(int i, char* buf, u32 size);
     virtual u32 vf36(int i, void* buf, u32 size);
     virtual BOOL vf37(int i);
@@ -306,6 +294,7 @@ struct Unk_020def3c : Unk_020f35ec {
     void func_02064a88(u32 state, void* arg);
     void func_02064b6c(u32 state, void* arg);
     void func_02064c38(u16 aid, u32 state, void* arg);
+    inline u32 slotOf(u8 a);
     void func_02065094();
     BOOL func_02065164(MBGameRegistry* reg);
     BOOL func_02065204();
@@ -365,23 +354,63 @@ WMParentParam data_020f5860 ATTRIBUTE_ALIGN(32);
 Unk_020f58a0 data_020f58a0 ATTRIBUTE_ALIGN(32);
 WMBssDesc data_020f5900 ATTRIBUTE_ALIGN(32);
 WMBssDesc data_020f59c0 ATTRIBUTE_ALIGN(32);
-u32 data_020f5a80;
-char data_020f5a84[16][12];
+// A mask of the slots with a name, then the 16 names. REVISIT: one object only because .bss is ordered by size
+// and the ROM's order fits one 0xc4-byte item, not a word and a 0xc0 array.
+struct Unk_020f5a80 {
+    u32 unk_00;
+    char unk_04[16][12];
+};
+Unk_020f5a80 data_020f5a80;
 u8 data_020f5b44[0x11c];
 u16 data_020f5c60[0x100] ATTRIBUTE_ALIGN(32);
 u8 data_020f5e60[0x200] ATTRIBUTE_ALIGN(32);
 WMDataSet data_020f6060 ATTRIBUTE_ALIGN(32);
 WMDataSharingInfo data_020f6260 ATTRIBUTE_ALIGN(32);
+// REVISIT: one word bigger than data_020f85a0 only for .bss's order. The ROM constructs this pool first
+// (__sinit_020d3890) but places it after data_020f85a0; with equal sizes the one defined first always comes first
+// (no definition order, linkage or extern declaration changed it), so the two differ in size. Nothing reads the
+// extra word. What the original's difference was is not known.
+struct Unk_020f95c0 : Unk_0206472c_Pool<8> {
+    u32 unk_1008;
+};
+Unk_020f95c0 data_020f95c0 ATTRIBUTE_ALIGN(32);
 Unk_0206472c_Pool<6> data_020f6a80 ATTRIBUTE_ALIGN(32);
 u8 data_020f76a0[WM_SYSTEM_BUF_SIZE] ATTRIBUTE_ALIGN(32);
 Unk_0206472c_Pool<8> data_020f85a0 ATTRIBUTE_ALIGN(32);
-Unk_0206472c_Pool<8> data_020f95c0 ATTRIBUTE_ALIGN(32);
 Unk_0206472c_Pool<12> data_020fa5e0 ATTRIBUTE_ALIGN(32);
 
 // The tables vf13 and vf14 take a size from (index 0x57 keeps the one vf7 set).
-extern const u32 data_020df004[];
-extern const u32 data_020df160[];
-extern const u32 data_020df2bc[];
+// vf13/vf14's tables, indexed by their size argument.
+u32 data_020df004[0x57] = {
+    0x1, 0x2, 0x2, 0x3, 0x3, 0x3, 0x3, 0x4, 0x4, 0x4, 0x4, 0x4,
+    0x5, 0x5, 0x5, 0x5, 0x5, 0x5, 0x6, 0x6, 0x6, 0x6, 0x6, 0x6,
+    0x7, 0x7, 0x7, 0x7, 0x7, 0x7, 0x7, 0x8, 0x8, 0x8, 0x8, 0x8,
+    0x8, 0x8, 0x9, 0x9, 0x9, 0x9, 0x9, 0x9, 0x9, 0xa, 0xa, 0xa,
+    0xa, 0xa, 0xa, 0xa, 0xa, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb, 0xb,
+    0xb, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xc, 0xd, 0xd, 0xd,
+    0xd, 0xd, 0xd, 0xd, 0xe, 0xe, 0xe, 0xe, 0xe, 0xe, 0xf, 0xf,
+    0xf, 0xf, 0xf,
+};
+u32 data_020df160[0x57] = {
+    0x200, 0x200, 0x1c0, 0x200, 0x1c0, 0x180, 0x140, 0x200, 0x1c0, 0x180, 0x140, 0x100,
+    0x200, 0x1c0, 0x180, 0x140, 0x100, 0xc0, 0x200, 0x1c0, 0x180, 0x140, 0x100, 0xc0,
+    0x200, 0x1c0, 0x180, 0x140, 0x100, 0xc0, 0x80, 0x200, 0x1c0, 0x180, 0x140, 0x100,
+    0xc0, 0x80, 0x200, 0x1c0, 0x180, 0x140, 0x100, 0xc0, 0x80, 0x200, 0x1c0, 0x180,
+    0x140, 0x100, 0xc0, 0x80, 0x40, 0x200, 0x1c0, 0x180, 0x140, 0x100, 0xc0, 0x80,
+    0x40, 0x200, 0x1c0, 0x180, 0x140, 0x100, 0xc0, 0x80, 0x40, 0x1c0, 0x180, 0x140,
+    0x100, 0xc0, 0x80, 0x40, 0x180, 0x140, 0x100, 0xc0, 0x80, 0x40, 0x140, 0x100,
+    0xc0, 0x80, 0x40,
+};
+u32 data_020df2bc[0x57] = {
+    0x200, 0x142, 0x162, 0xc2, 0xd8, 0xee, 0x102, 0x82, 0x92, 0xa2, 0xb2, 0xc2,
+    0x5c, 0x6a, 0x76, 0x82, 0x90, 0x9c, 0x42, 0x4e, 0x58, 0x62, 0x6e, 0x78,
+    0x30, 0x3a, 0x42, 0x4c, 0x56, 0x5e, 0x68, 0x22, 0x2a, 0x32, 0x3a, 0x42,
+    0x4a, 0x52, 0x18, 0x20, 0x26, 0x2e, 0x34, 0x3c, 0x42, 0x10, 0x16, 0x1c,
+    0x22, 0x2a, 0x30, 0x36, 0x3c, 0x8, 0xe, 0x14, 0x1a, 0x20, 0x26, 0x2c,
+    0x32, 0x2, 0x8, 0xe, 0x12, 0x18, 0x1e, 0x22, 0x28, 0x2, 0x8, 0xc,
+    0x12, 0x16, 0x1c, 0x20, 0x2, 0x8, 0xc, 0x10, 0x16, 0x1a, 0x2, 0x8,
+    0xc, 0x10, 0x14,
+};
 
 // ---- the object's functions, from the last in the ROM ----
 
@@ -624,8 +653,8 @@ void Unk_020def3c::func_02068274(WMPortRecvCallback* cb) {
     if (cb->errcode == WM_ERRCODE_SUCCESS && cb->state == WM_STATECODE_PORT_RECV) {
         OSIntrMode e = OS_DisableInterrupts();
         Unk_0206472c_Msg m;
-        m.unk_04 = cb->aid;
         m.unk_05 = 0;
+        m.unk_04 = cb->aid;
         m.unk_06 = cb->port;
         u32* buf;
         for (int i = 0; i < 12; i++) {
@@ -645,47 +674,23 @@ void Unk_020def3c::func_02068274(WMPortRecvCallback* cb) {
                         unk_EE8.push_back(m);
         } else if (cb->port == 0xe) {
                                 s16 i = unk_EE8.unk_08;
+                Unk_0206472c_Arr* a = &unk_EE8.unk_10;
                 while (i != unk_EE8.unk_0C) {
-                    Unk_0206472c_Msg* p = &unk_EE8.unk_10.unk_00[i];
+                    Unk_0206472c_Msg* p = &a->unk_00[i];
                     if (p->unk_06 == 4 && p->unk_05 == 0) {
+                        u32* b = p->unk_00;
                         u32 k = 0;
                         for (u32* q = data_020fa5e0.unk_00[0]; q < data_020fa5e0.unk_00[12]; q += 0x80) {
-                            if (q == p->unk_00) {
+                            if (q == b) {
                                 data_020fa5e0.unk_mask &= ~(1 << k);
                                 data_020fa5e0.unk_count--;
                                 break;
                             }
                             k++;
                         }
-                        if (unk_EE8.unk_0C == -1) {
-                            unk_EE8.unk_0C = i;
-                            unk_EE8.unk_10.unk_08[unk_EE8.unk_0A] = unk_EE8.unk_0C;
-                        }
-                        if (i == unk_EE8.unk_0A && unk_EE8.unk_04 > 1) {
-                            unk_EE8.unk_0A = unk_EE8.unk_10.unk_04[i];
-                        }
-                        s16 prev = unk_EE8.unk_10.unk_04[i];
-                        s16 next = unk_EE8.unk_10.unk_08[i];
-                        unk_EE8.unk_10.unk_04[i] = -1;
-                        unk_EE8.unk_10.unk_08[i] = -1;
-                        if (i == unk_EE8.unk_08) {
-                            unk_EE8.unk_08 = next;
-                            if (unk_EE8.unk_08 == -1) {
-                                unk_EE8.unk_08 = unk_EE8.unk_0C;
-                            }
-                            if (unk_EE8.unk_04 == 1) {
-                                unk_EE8.unk_0A = unk_EE8.unk_08;
-                            }
-                            unk_EE8.unk_10.unk_04[unk_EE8.unk_08] = -1;
-                        }
-                        if (prev != -1) {
-                            unk_EE8.unk_10.unk_08[prev] = next;
-                        }
-                        if (next != -1) {
-                            unk_EE8.unk_10.unk_04[next] = prev;
-                        }
-                        unk_EE8.unk_04--;
-                        Unk_020df420 it(next, &unk_EE8.unk_10);
+                        Unk_020df420 it = unk_EE8.erase(i);
+                        i = it.unk_04;
+                        a = it.unk_08;
                         for (int j = 0; j < 12; j++) {
                             u32 bit = 1 << j;
                             if ((data_020fa5e0.unk_mask & bit) == 0) {
@@ -703,9 +708,8 @@ void Unk_020def3c::func_02068274(WMPortRecvCallback* cb) {
                             unk_EE8.push_back(m);
                             break;
                         }
-                        i = it.unk_04;
                     } else {
-                        i = unk_EE8.unk_10.unk_08[i];
+                        i = a->unk_08[i];
                     }
                 }
         }
@@ -862,7 +866,9 @@ Unk_020def3c::Unk_020def3c() {
     delete[] unk_EE8.unk_10.unk_00;
     delete[] unk_EE8.unk_10.unk_04;
     delete[] unk_EE8.unk_10.unk_08;
-    unk_EE8.unk_10.unk_00 = new Unk_0206472c_Msg[24];
+    // REVISIT: raw bytes, not new Msg[24] (which calls __cxa_vec_new: the message has an operator=); the push
+    // constructs in place, so the original container probably allocated raw storage.
+    unk_EE8.unk_10.unk_00 = (Unk_0206472c_Msg*)new u8[24 * sizeof(Unk_0206472c_Msg)];
     unk_EE8.unk_10.unk_04 = new s16[24];
     unk_EE8.unk_10.unk_08 = new s16[24];
     for (u32 i = 0; i < 24; i++) {
@@ -874,7 +880,7 @@ Unk_020def3c::Unk_020def3c() {
     unk_EE8.unk_08 = 0;
     unk_EE8.unk_0C = unk_EE8.unk_08;
     unk_EE8.unk_0A = unk_EE8.unk_0C;
-    vf8(0x400318);
+    vf8(0);
     unk_14 = 0;
     unk_1C = 0x58;
     unk_DE0 = -1;
@@ -1002,7 +1008,7 @@ void Unk_020def3c::func_02067a7c() {
         break;
     case 2:
         func_02066b64();
-        if (func_02043830() == 0) {
+        if (vf17() == 0) {
             Unk_0206472c_Parent* p = unk_30;
             for (u32 i = 0; i < 16; p++, i++) {
                 if (p->unk_00 != 0 && p->unk_08 != 0x7fffffff && --p->unk_08 == 0) {
@@ -1027,12 +1033,12 @@ void Unk_020def3c::func_02067a7c() {
 
 static void func_02067a44(void* arg) {
     Unk_020def3c* p = Unk_020def3c::s_instance;
-    if (p->func_02043830() != 3) {
+    if (p->vf17() != 3) {
         p->vf18();
         do {
             OS_WaitVBlankIntr();
             p->func_02067a7c();
-        } while (p->func_02043830() != 3);
+        } while (p->vf17() != 3);
     }
 }
 
@@ -1089,8 +1095,8 @@ void Unk_020def3c::func_0206788c(WMStartMPCallback* cb) {
                 if (len > 11) {
                     len = 11;
                 }
-                unk_10(data_020f58a0.unk_04, len, data_020f5a84[0]);
-                data_020f5a80 = 1;
+                unk_10(data_020f58a0.unk_04, len, data_020f5a80.unk_04[0]);
+                data_020f5a80.unk_00 = 1;
                 unk_DB0 = 1;
                 if (unk_DBA != 0 && WM_StartDataSharing(&data_020f6260, 0xd, (1 << (unk_18 + 1)) - 1, unk_DBA, TRUE) ==
                                         WM_ERRCODE_SUCCESS) {
@@ -1659,10 +1665,6 @@ static void func_02066af8(void* arg) {
     p->unk_EC6[0] = 0;
 }
 
-static void func_02066a94(void* arg) {
-    WM_End(func_02066af8);
-}
-
 static void func_02066aa4(void* arg) {
     WMCallback* cb = (WMCallback*)arg;
     Unk_020def3c* p;
@@ -1673,6 +1675,10 @@ static void func_02066aa4(void* arg) {
     } else {
         p->unk_F2C = 1;
     }
+}
+
+static void func_02066a94(void* arg) {
+    WM_End(func_02066af8);
 }
 
 static void func_02066a48(void* arg) {
@@ -2044,7 +2050,7 @@ void Unk_020def3c::func_0206617c() {
 }
 
 BOOL Unk_020def3c::func_020660a0(u32 flags, int size, const char* name, const void* data, u32 dataSize) {
-    if (func_02043830() != 3) {
+    if (vf17() != 3) {
         return FALSE;
     }
     BOOL ok;
@@ -2155,8 +2161,8 @@ found:
     if (p->unk_30[i].unk_00 == 0) {
         OS_Terminate();
     }
-    MI_CpuCopy8(p->unk_30[i].unk_CC, data_020f5a84[i], 0xc);
-    data_020f5a80 |= 1 << i;
+    MI_CpuCopy8(p->unk_30[i].unk_CC, data_020f5a80.unk_04[i], 0xc);
+    data_020f5a80.unk_00 |= 1 << i;
     p->unk_DB0 = 1;
     return TRUE;
 }
@@ -2207,8 +2213,8 @@ found:
     u16 len = ((u16*)cb->ssid)[0];
     unk_10(name, Unk_clamp11(len), unk_30[i].unk_CC);
     unk_30[i].unk_00 = 1;
-    unk_10(name, Unk_clamp11(len), data_020f5a84[i]);
-    data_020f5a80 |= 1 << i;
+    unk_10(name, Unk_clamp11(len), data_020f5a80.unk_04[i]);
+    data_020f5a80.unk_00 |= 1 << i;
     unk_DB0 = 1;
     return TRUE;
 }
@@ -2350,7 +2356,7 @@ int Unk_020def3c::vf39() {
     switch (mode) {
     case 2:
     case 3:
-        if (func_02043830() == 1) {
+        if (vf17() == 1) {
             return 1;
         }
         return 0;
@@ -2761,6 +2767,19 @@ void Unk_020def3c::func_02065094() {
     unk_F44 = 4;
 }
 
+// REVISIT: an inline helper only because its u8 parameter takes these uses off aid: with them in
+// func_02064c38 itself aid has more uses than arg and bit and gets r5 (the allocator gives the most used the lowest
+// register); the ROM has bit r5, arg r6, aid r7.
+inline u32 Unk_020def3c::slotOf(u8 a) {
+    u32 slot;
+    if (a == 0x7f) {
+        slot = 0x7f;
+    } else {
+        slot = unk_E54[a];
+    }
+    return slot;
+}
+
 void Unk_020def3c::func_02064c38(u16 aid, u32 state, void* arg) {
     u32 b = 1;
     b <<= aid;
@@ -2850,12 +2869,7 @@ void Unk_020def3c::func_02064c38(u16 aid, u32 state, void* arg) {
             return;
         }
         if (arg != 0) {
-            u32 slot;
-            if ((aid & 0xff) == 0x7f) {
-                slot = 0x7f;
-            } else {
-                slot = unk_E54[aid & 0xff];
-            }
+            u32 slot = slotOf(aid);
             MBUserInfo* user = (MBUserInfo*)arg;
             u8 len = user->nameLength;
             if (len > 11) {
@@ -3075,7 +3089,7 @@ void Unk_020def3c::vf44() {}
 
 u32 Unk_020def3c::vf9() { return unk_DF4; }
 u8 Unk_020def3c::vf43() { return unk_EC5; }
-u16 Unk_020def3c::vf34() { return unk_F1A; }
+u32 Unk_020def3c::vf34() { return unk_F1A; }
 u8 Unk_020def3c::vf41() { return unk_E54[unk_DBC]; }
 
 BOOL Unk_020def3c::vf38() {
@@ -3116,7 +3130,7 @@ BOOL Unk_020def3c::vf14(u32 flags, int size, const char* name, const void* data,
 }
 
 BOOL Unk_020def3c::vf13(u32 flags, int size, const char* name, const void* data, u32 dataSize) {
-    if (func_02043830() != 3) {
+    if (vf17() != 3) {
         return FALSE;
     }
     BOOL ok;
@@ -3152,3 +3166,47 @@ done:
 BOOL Unk_020def3c::vf4() { return TRUE; }
 BOOL Unk_020def3c::vf3() { return FALSE; }
 BOOL Unk_020def3c::vf2() { return TRUE; }
+
+// REVISIT: stand-in. Nothing refers to the state names (no table of them is in the ROM), but the string pool
+// has them first; arrays the link removes give the pool's bytes. Probably the SDK demo's debug name tables.
+const char* Unk_0206472c_pstate[] = {
+    "MB_COMM_PSTATE_NONE",
+    "MB_COMM_PSTATE_INIT_COMPLETE",
+    "MB_COMM_PSTATE_CONNECTED",
+    "MB_COMM_PSTATE_DISCONNECTED",
+    "MB_COMM_PSTATE_KICKED",
+    "MB_COMM_PSTATE_REQ_ACCEPTED",
+    "MB_COMM_PSTATE_SEND_PROCEED",
+    "MB_COMM_PSTATE_SEND_COMPLETE",
+    "MB_COMM_PSTATE_BOOT_REQUEST",
+    "MB_COMM_PSTATE_BOOT_STARTABLE",
+    "MB_COMM_PSTATE_REQUESTED",
+    "MB_COMM_PSTATE_MEMBER_FULL",
+    "MB_COMM_PSTATE_END",
+    "MB_COMM_PSTATE_ERROR",
+    "MB_COMM_PSTATE_WAIT_TO_SEND",
+};
+
+const char* Unk_0206472c_cstate[] = {
+    "MB_COMM_CSTATE_NONE",
+    "MB_COMM_CSTATE_INIT_COMPLETE",
+    "MB_COMM_CSTATE_CONNECT",
+    "MB_COMM_CSTATE_CONNECT_FAILED",
+    "MB_COMM_CSTATE_DISCONNECTED_BY_PARENT",
+    "MB_COMM_CSTATE_REQ_ENABLE",
+    "MB_COMM_CSTATE_REQ_REFUSED",
+    "MB_COMM_CSTATE_DLINFO_ACCEPTED",
+    "MB_COMM_CSTATE_RECV_PROCEED",
+    "MB_COMM_CSTATE_RECV_COMPLETE",
+    "MB_COMM_CSTATE_BOOTREQ_ACCEPTED",
+    "MB_COMM_CSTATE_BOOT_READY",
+    "MB_COMM_CSTATE_CANCELLED",
+    "MB_COMM_CSTATE_AUTHENTICATION_FAILED",
+    "MB_COMM_CSTATE_MEMBER_FULL",
+    "MB_COMM_CSTATE_GAMEINFO_VALIDATED",
+    "MB_COMM_CSTATE_GAMEINFO_INVALIDATED",
+    "MB_COMM_CSTATE_GAMEINFO_LOST",
+    "MB_COMM_CSTATE_GAMEINFO_LIST_FULL",
+    "MB_COMM_CSTATE_ERROR",
+    "MB_COMM_CSTATE_FAKE_END",
+};
