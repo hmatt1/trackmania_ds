@@ -1,14 +1,13 @@
 // 0x02046e5c..0x02053314 (.text; game code up to 0x0204e844, then template copies), 0x020d37dc (.init, __sinit),
 // 0x020da12c..0x020da154 (.rodata), 0x020db5f0 (.ctor), 0x020dd440..0x020dd8e8 (.data), 0x020f56c0..0x020f56e8
-// (.bss), DTCM 0x027e04a4..0x027e0504: one translation unit, Thumb except vf6/vf7 (ARM). The functions stand in the
-// reverse of their order in the ROM.
+// (.bss), DTCM 0x027e04a4..0x027e0504, ITCM 0x01ff842c..0x01ff9748 (.itcm) and 0x01ffff20..0x01ffff58 (.itcm.bss):
+// one translation unit, Thumb except vf6/vf7 and two ITCM functions (ARM). The functions stand in the reverse of
+// their order in the ROM.
 //
 // Unk_020dd464 (0xb80 bytes, created by NitroMain, singleton pointer data_020e54c4) is the 2D/3D graphics and text
 // manager: VRAM and BG modes (vf2), fonts and glyphs (func_0204e580 maps characters to glyphs), palettes, lights,
 // fog, and the ten resource tables (Unk_0204c114_T, one per table instance, keyed by an Unk_020069b8_T id) that load
 // models and animations from "graphics/" files. Its abstract base Unk_020dd5c8 has 79 pure virtual functions.
-// The unit's ITCM code (vtable slot 10 at 0x01ff842c, 0x01ff8484, the HBlank handler, the sort helpers' user) is not
-// in this file: the link takes it from the ROM, and func_01ff897c_standin stands for the template copies it makes.
 #include "unk_02046e5c.h"
 #include "unk_0203df5c.h"
 #include "unk_0208a344.h"
@@ -32,6 +31,9 @@ const u32 Unk_020da150_T<T>::n = 0x80;
 
 // ======== outside things ========
 
+struct Unk_020fc150;
+struct Unk_020fc1b4;
+
 extern "C" {
 // pools (func_0207a784 takes a block, func_0207a6e4 gives one back)
 extern Unk_020fbef4 data_020fbf2c;
@@ -54,10 +56,26 @@ extern u32 data_027e08b0[2];
 extern u32 data_027e089c;
 extern u32 data_027e08a0;
 extern s32 data_027e005c;
+extern u8 data_027e049c;  // the mirror flag (unk_05), for another object's ITCM code
 
 void func_01ffe5a8(void);
 void func_01ffe380(int a);
 void func_01ff95a0(void);
+int func_01ffa9b4(Unk_020738a0* p, u32 frame, u32 camera, BOOL a);
+void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v);
+void func_01ffc744(Unk_020fc150* p);
+void func_020689e8(void);
+void func_02067a7c(void);
+void func_02091624(Unk_020918c4* p);
+void func_0207ebf8(u32 a);
+void func_02089010(u32 a);
+void func_02083018(Unk_02084368* p);
+void func_0208953c(Unk_02089b20* p);
+void func_02089244(Unk_02089b20* p);
+void func_0207f000(Unk_02080778* p);
+void func_020696e8(void);
+BOOL func_0207cd60(Unk_020fc1b4* p);
+void func_0207cd10(Unk_020fc1b4* p);
 int func_02077294(void);
 u8* func_0208a398(char* s);
 void func_0207fe4c(Unk_02080778* p, u8 i, u16 v);
@@ -652,100 +670,29 @@ void func_0204d804(GXRgb color, int x, int y, int w, int h) {
     G3_End();
 }
 
-// ======== ITCM (0x01ff842c ..) ========
-// The unit's ITCM code is vf10 (vtable slot 10), 0x01ff8484 (projection and camera, ARM), the frame code 0x01ff897c
-// (ARM), the HBlank copy 0x01ff95a0 and std::sort's loop 0x01ff95f4, up to 0x01ff9748. vf10 and 0x01ff8484 are here;
-// the rest links from the ROM after them (itcm/delinks.txt). The functions before 0x01ff842c (0x01ff831c,
-// NitroMain's VBlank handler, and its DMA callback) are another object's. The block stands before func_0204d574:
-// 0x01ff8484's statics must be created before that function's three vector constants for .rodata's order
-// (docs/2026-12-01_func_01ff8484.md).
-#include <nitro/itcm_begin.h>
 
-// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi).
-static inline int Unk_radToIdx(fx32 rad) {
-    BOOL neg = rad < 0;
-    if (neg) {
-        rad = -rad;
-    }
-    rad = FX_ModS32(rad, 0x6488);
-    if (neg) {
-        rad = 0x6488 - rad;
-    }
-    return rad * 0xffff / 0x6488;
+// Stand-in (nothing calls it; the link drops it) for code outside this file's matched functions that loaded
+// entries of the tables before vf31..vf38 did. It only fixes the order of the nine zero temporaries in .data
+// (0x020dd440..0x020dd460): the compiler sorts each batch of data objects by size with MSL's heapsort, so
+// equal-sized items come out in an order set by when each was created; func_0204c04c<T> creates table T's
+// temporary when the first function needing it is compiled. The ROM's order (e0 e4 d0 d4 c0 cc d8 c4 dc) comes
+// from this creation order (d8 dc e4 c4 e0 cc d0 d4 c0) with this file's other data: the permutation depends on
+// every item's size and place, so adding or moving a data item changes which order is needed. The heapsort
+// compares sizes only, so the permutation of these slots can be read off one compile and inverted. Where it stands
+// matters too: anywhere from the root's section to here it gives .rodata's three vectors (func_0204d574's) the ROM's
+// order.
+void func_tables_standin(const Unk_020069b8_T<Unk_020f35f0>& a, const Unk_020069b8_T<Unk_020f3604>& b,
+                         const Unk_020069b8_T<Unk_020f3600>& c, const Unk_020069b8_T<Unk_020f3610>& d) {
+    Unk_0204c114_T<Unk_020f56d8>::Single::getInstance()->func_0204c114(c, 0);
+    Unk_0204c114_T<Unk_020f56dc>::Single::getInstance()->func_0204c114(d, 0);
+    Unk_0204c114_T<Unk_020f56e4>::Single::getInstance()->func_0204c114(c, 0);
+    Unk_0204c114_T<Unk_020f56c4>::Single::getInstance()->func_0204c114(d, 0);
+    Unk_0204c114_T<Unk_020f56e0>::Single::getInstance()->func_0204c114(c, 0);
+    Unk_0204c114_T<Unk_020f56cc>::Single::getInstance()->func_0204c114(a, 0);
+    Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c114(b, 0);
+    Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(a, 0);
+    Unk_0204c114_T<Unk_020f56c0>::Single::getInstance()->func_0204c114(d, 0);
 }
-
-// An angle in fx32 degrees (0x47: pi / 180).
-static inline int Unk_degToIdx(fx32 deg) {
-    fx32 rad = (fx32)(((fx64)deg * 0x47 + 0x800) >> 12);
-    return Unk_radToIdx(rad);
-}
-
-struct Unk_01ffff28 {
-    MtxFx43 m;
-    Unk_01ffff28() {}
-};
-
-#include <nitro/code32.h>
-
-void Unk_020dd464::func_01ff8484(Unk_020538ec* c, Unk_02057d90* v) {
-    NNS_G3dGlbPerspectiveW(c->unk_5C, c->unk_60, c->unk_04, c->unk_08, c->unk_0C, FX32_ONE);
-    MtxFx43 m;
-    MI_CpuCopyFast(&c->unk_28, &m, sizeof(MtxFx43));
-    if (unk_05) {
-        static bool s_init;
-        static Unk_01ffff28 s_mirror;
-        if (!s_init) {
-            MTX_Identity43(&s_mirror.m);
-            s_mirror.m._00 = FX_Mul(s_mirror.m._00, -0xfff);
-            s_mirror.m._01 = FX_Mul(s_mirror.m._01, -0xfff);
-            s_mirror.m._02 = FX_Mul(s_mirror.m._02, -0xfff);
-            s_init = true;
-        }
-        MTX_Concat43(&m, &s_mirror.m, &m);
-    }
-    const VecFx32* pos = (const VecFx32*)&m._30;
-    const VecFx32* up = (const VecFx32*)&m._10;
-    VecFx32 target = {m._30 + m._20, m._31 + m._21, m._32 + m._22};
-    NNS_G3dGlbLookAt(pos, up, (const VecFx32*)(u32)&target);
-    if (v == 0) {
-        return;
-    }
-    s32 half = c->unk_58 / 2;
-    fx32 dy = v->unk_20 - v->unk_18;
-    fx32 dx = v->unk_1C - v->unk_14;
-    fx32 t = FX_Mul(dy == 0 ? 0 : FX_Div(dx, dy), half);
-    MtxFx43 r;
-    VecFx32 w[2];
-    w[0].x = FX32_ONE;
-    w[0].y = 0;
-    w[0].z = 0;
-    MTX_RotY43(&r, FX_SinIdx(Unk_degToIdx(t)), FX_CosIdx(Unk_degToIdx(t)));
-    MTX_MultVec43(&w[0], &r, &w[0]);
-    w[1].x = -0xfff;
-    w[1].y = 0;
-    w[1].z = 0;
-    MTX_RotY43(&r, FX_SinIdx(Unk_degToIdx(-t)), FX_CosIdx(Unk_degToIdx(-t)));
-    MTX_MultVec43(&w[1], &r, &w[1]);
-    MI_CpuCopyFast(&c->unk_28, &r, sizeof(MtxFx43));
-    r._30 = 0;
-    r._31 = 0;
-    r._32 = 0;
-    int i;
-    VecFx32* p;
-    for (i = 0, p = w; i < 2; i++, p++) {
-        MTX_MultVec43(p, &r, p);
-        c->unk_10[i] = *p;
-    }
-}
-
-#include <nitro/codereset.h>
-
-void Unk_020dd464::vf10(int i, const VecFx32* a, const Unk_020dd464_7B8* b) {
-    NNS_G3dGlbLightVector((GXLightId)i, (fx16)a->x, (fx16)a->y, (fx16)a->z);
-    NNS_G3dGlbLightColor((GXLightId)i, GX_RGB(b->unk_00 / 0x84, b->unk_04 / 0x84, b->unk_08 / 0x84));
-}
-
-#include <nitro/itcm_end.h>
 
 void Unk_020dd464::func_0204d574() {
     MtxFx33 rot;
@@ -818,26 +765,6 @@ BOOL Unk_020dd464::vf7(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar) {
 // func_0204c1d4, func_0204d208/func_0204d138 in func_0204c114, func_0204d050_a/_b/_c in vf32/vf31); that is what
 // makes the copies of the small functions (size, capacity, the pointer's members, ...) and keeps strcpy a call.
 
-// Stand-in (nothing calls it; the link drops it) for code outside this file's matched functions that loaded
-// entries of the tables before vf31..vf38 did. It only fixes the order of the nine zero temporaries in .data
-// (0x020dd440..0x020dd460): the compiler sorts each batch of data objects by size with MSL's heapsort, so
-// equal-sized items come out in an order set by when each was created; func_0204c04c<T> creates table T's
-// temporary when the first function needing it is compiled. The ROM's order (e0 e4 d0 d4 c0 cc d8 c4 dc) comes
-// from this creation order (c0 c4 cc dc e0 e4 d8 d0 d4) with this file's other data: the permutation depends on
-// every item's size and place, so adding a data item (the ITCM statics) changes which order is needed. The heapsort
-// compares sizes only, so the permutation of these slots can be read off one compile and inverted.
-void func_tables_standin(const Unk_020069b8_T<Unk_020f35f0>& a, const Unk_020069b8_T<Unk_020f3604>& b,
-                         const Unk_020069b8_T<Unk_020f3600>& c, const Unk_020069b8_T<Unk_020f3610>& d) {
-    Unk_0204c114_T<Unk_020f56c0>::Single::getInstance()->func_0204c114(d, 0);
-    Unk_0204c114_T<Unk_020f56c4>::Single::getInstance()->func_0204c114(d, 0);
-    Unk_0204c114_T<Unk_020f56cc>::Single::getInstance()->func_0204c114(a, 0);
-    Unk_0204c114_T<Unk_020f56dc>::Single::getInstance()->func_0204c114(d, 0);
-    Unk_0204c114_T<Unk_020f56e0>::Single::getInstance()->func_0204c114(c, 0);
-    Unk_0204c114_T<Unk_020f56e4>::Single::getInstance()->func_0204c114(c, 0);
-    Unk_0204c114_T<Unk_020f56d8>::Single::getInstance()->func_0204c114(c, 0);
-    Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c114(b, 0);
-    Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(a, 0);
-}
 
 BOOL Unk_020dd464::vf31(const Unk_020069b8_T<Unk_020f35f0>& k) {
     if (Unk_0204c114_T<Unk_020f56d4>::func_0204d050_a(k)) {
@@ -1032,6 +959,358 @@ Unk_0207841c* Unk_020dd464::func_0204abe0(int i) {
 Unk_0207a648* Unk_020dd464::func_0204abd0(int i) {
     return &unk_710[i];
 }
+
+// ======== ITCM (0x01ff842c .. 0x01ff9748) ========
+// vf10 (vtable slot 10), 0x01ff8484 (projection and camera, ARM), the frame code 0x01ff897c (ARM), the HBlank handler
+// 0x01ff95a0 and std::sort's copy 0x01ff95f4 (instantiated here, so in .itcm, Thumb). The functions before
+// 0x01ff842c (0x01ff831c, NitroMain's VBlank handler, and its DMA callback) are another object's. Where the block
+// stands decides where the inline functions' copies it shares with .text code go: a copy is in the section of the
+// first function that needs it and comes after the last one: anywhere from vf34 to here, the copies the frame
+// code shares with .text code (Unk_020069b8_T<Unk_020f35f0>'s, Unk_020dd5b8's destructor) are .text ones placed
+// after func_0204ab30 and vf80, as in the ROM. See docs/2026-12-01_func_01ff8484.md.
+#include <nitro/itcm_begin.h>
+
+// The HBlank handler (vf2 sets it): the palette transfers due at or before this line.
+extern "C" void func_01ff95a0(void) {
+    int line = GX_GetVCount();
+    if (line < 192) {
+        for (u32 i = 0; i < 3; i++) {
+            Unk_027e04b0& e = data_027e04b0[i];
+            if (line >= e.unk_00 && e.unk_14 == 0) {
+                MIi_CpuCopy16(e.unk_04, e.unk_08, e.unk_10);
+                e.unk_14 = 1;
+            }
+        }
+    }
+    OS_SetIrqCheckFlag(OS_IE_H_BLANK);
+}
+
+// The end of the frame: each of unk_018 and unk_024 passed on and emptied (as inline functions: written in
+// the frame code, the vectors' clear() temporaries get other stack slots).
+static inline void Unk_flush018(Unk_020dd464* m) {
+    if (m->unk_018.size() != 0) {
+        for (u32* q = &*m->unk_018.begin(); q != &*m->unk_018.end(); q++) {
+            func_0207ebf8(*q);
+        }
+        m->unk_018.clear();
+    }
+}
+static inline void Unk_flush024(Unk_020dd464* m) {
+    if (m->unk_024.size() != 0) {
+        for (u32* q = &*m->unk_024.begin(); q != &*m->unk_024.end(); q++) {
+            func_02089010(*q);
+        }
+        m->unk_024.clear();
+    }
+}
+
+#include <nitro/code32.h>
+
+// The frame: 3D state, then each layer of data_020f5724 with its camera and viewport and its objects by type,
+// the 2D objects sorted, then the buffers swapped and the blends and the capture set for the next frame.
+void Unk_020dd464::func_01ff897c() {
+    G3X_AlphaTest(FALSE, 0);
+    G3X_AlphaBlend(TRUE);
+    G3X_EdgeMarking(FALSE);
+    G3X_Reset();
+    G3X_SetFog(unk_8A4, GX_FOGBLEND_COLOR_ALPHA, (GXFogSlope)unk_89C, unk_8A0);
+    NNS_G3dGlbFlushP();
+    if (!unk_04) {
+        unk_010++;
+    }
+    data_027e049c = unk_05;
+    func_01ffe5a8();
+    if (unk_768) {
+        func_0204d574();
+    }
+    if (data_020f5724 == 0) {
+        data_020f5724 = new Unk_020f5724();
+    }
+    Unk_020f5724* p = data_020f5724;
+    for (std::vector<Unk_020f5724_00>::iterator it = p->unk_00.begin(); it != p->unk_00.end(); it++) {
+        Unk_02057d90* layer = it->unk_00;
+        if (!layer->unk_2C) {
+            continue;
+        }
+        unk_008 = (u32)layer->unk_28.ptr;
+        if (unk_008) {
+            func_01ff8484((Unk_020538ec*)unk_008, layer);
+        }
+        NNS_G3dGlb.prmViewPort = layer->unk_14 | (layer->unk_18 << 8) | (layer->unk_1C << 16) | (layer->unk_20 << 24);
+        Unk_02057a08_Elem** arr = func_02057a0c(layer);
+        u32 n = func_02057a08(layer);
+        for (u32 i = 0; i < n; i++) {
+            Unk_02057a08_Elem* e = arr[i];
+            if (e == 0 || e->unk_04 != 3 || e->unk_10) {
+                continue;
+            }
+            Unk_02047bfc* e3 = (Unk_02047bfc*)e;
+            if (e3->unk_6D_5 != 1) {
+                continue;
+            }
+            if (e->unk_0C) {
+                u32 bg = e3->unk_34;
+                if (bg <= 3) {
+                    u32 planes = GX_GetVisiblePlane();
+                    u32 bit = 1 << bg;
+                    if (planes & bit) {
+                        GX_SetVisiblePlane(planes & ~bit);
+                    }
+                } else {
+                    u32 planes = GXS_GetVisiblePlane();
+                    u32 bit = 1 << (bg - 4);
+                    if (planes & bit) {
+                        GXS_SetVisiblePlane(planes & ~bit);
+                    }
+                }
+                if (!e3->unk_6D_7) {
+                    delete e->unk_0C;
+                    e->unk_0C = 0;
+                } else if (e->unk_0C) {
+                    func_0208953c((Unk_02089b20*)e->unk_0C);
+                }
+            }
+            e3->unk_6D_5 = e->unk_10;
+        }
+        for (u32 i = 0; i < n; i++) {
+            Unk_02057a08_Elem* e = arr[i];
+            if (e == 0) {
+                continue;
+            }
+            if (e->unk_10) {
+                u32 type = e->unk_04;
+                if (type == 1 && unk_748 != 7) {
+                    int done = 0;
+                    BOOL first = ((Unk_02046f04*)e)->unk_86_5;
+                    Unk_02057a08_Elem* c = e;
+                    while (c != 0 && done == 0) {
+                        Unk_02046f04* e1 = (Unk_02046f04*)c;
+                        Unk_020738a0* obj = e1->unk_0C;
+                        if (obj != 0 && obj->unk_08 != e1->unk_1C.id) {
+                            delete (Unk_020dd5b8*)obj;
+                            obj = 0;
+                        }
+                        if (obj == 0) {
+                            obj = new (data_020fbf64) Unk_020738a0(e1->unk_1C, e1);
+                            e1->unk_0C = obj;
+                        }
+                        if (c->unk_10) {
+                            done = func_01ffa9b4(obj, unk_010, unk_008, !first);
+                        }
+                        first = FALSE;
+                        c = c->func_0204d558();
+                    }
+                } else if (type == 4 && unk_748 != 7) {
+                    if (((Unk_02057a08_E4*)e)->unk_34) {
+                        unk_060[0] = (u32)e;
+                        func_01ffb7c0(unk_010, &((Unk_020538ec*)unk_008)->unk_28, &unk_060);
+                    } else {
+                        unk_03C.push_back(*(u32*)&e);
+                    }
+                } else if (type == 2) {
+                    Unk_02070894* o = (Unk_02070894*)e;
+                    if (o->unk_4A == 0) {
+                        unk_054.push_back(o);
+                    } else {
+                        unk_048.push_back(o);
+                    }
+                } else if (type == 3) {
+                    Unk_02047bfc* e3 = (Unk_02047bfc*)e;
+                    if (e3->unk_6D_7) {
+                        Unk_02089b20* q = (Unk_02089b20*)e3->unk_0C;
+                        if (q == 0) {
+                            if (!e3->unk_6D_2) {
+                                continue;
+                            }
+                            q = new (data_020ff9b0) Unk_02089b20(e3->unk_38, e3, 0);
+                            e3->unk_0C = (Unk_02080778*)q;
+                        }
+                        func_02089244(q);
+                    } else {
+                        Unk_02080778* q = e3->unk_0C;
+                        if (q == 0) {
+                            if (!e3->unk_6D_2) {
+                                continue;
+                            }
+                            q = new (data_020fc3b4) Unk_02080778(e3->unk_38, e3);
+                            e3->unk_0C = q;
+                        }
+                        func_0207f000(q);
+                    }
+                }
+            } else if (e->unk_04 == 2) {
+                Unk_02084368* q = ((Unk_02070894*)e)->unk_0C;
+                if (q != 0 && q->unk_38 != -1) {
+                    func_02083018(q);
+                }
+            }
+        }
+        if (unk_048.size() != 0 || unk_054.size() != 0) {
+            std::sort(unk_048.begin(), unk_048.end());
+            for (int k = 0; k < 2; k++) {
+                std::vector<Unk_020dd464_48>& v = k == 0 ? unk_048 : unk_054;
+                u32 m = v.size();
+                for (int j = 0; j < m; j++) {
+                    func_01ffd97c(v[j].unk_00->getUnk0C());
+                }
+            }
+            unk_048.clear();
+            unk_054.clear();
+        }
+        if (unk_008 && unk_03C.size() != 0) {
+            func_01ffb7c0(unk_010, &((Unk_020538ec*)unk_008)->unk_28, &unk_03C);
+            unk_03C.clear();
+        }
+    }
+    func_020696e8();
+    for (u32 i = 0; i < 8; i++) {
+        if (unk_87C[i]) {
+            func_01ffd97c(unk_87C[i]->unk_0C);
+        }
+    }
+    func_02049140();
+    if (func_0207cd60(getUnk_020fc1b4())) {
+        func_0207cd60(getUnk_020fc1b4());
+    }
+    unk_784 = G3X_IsListRamOverflow() != 0;
+    unk_785 = G3X_IsLineBufferUnderflow() != 0;
+    if (unk_785) {
+        unk_788 = 0;
+    } else {
+        unk_788++;
+    }
+    if (unk_788 > 60) {
+        unk_788 = 60;
+    }
+    G3_SwapBuffers(unk_00C ? GX_SORTMODE_MANUAL : GX_SORTMODE_AUTO, GX_BUFFERMODE_W);
+    unk_770 = G3X_GetPolygonListRamCount();
+    unk_774 = G3X_GetVtxListRamCount();
+    OS_WaitVBlankIntr();
+    func_01ffc744(getUnk_020fc150());
+    func_020689e8();
+    func_02067a7c();
+    if (unk_7B4) {
+        GX_SetCapture(GX_CAPTURE_SIZE_256x192, GX_CAPTURE_MODE_AB, GX_CAPTURE_SRCA_2D3D, GX_CAPTURE_SRCB_VRAM_0x00000,
+                      GX_CAPTURE_DEST_VRAM_C_0x00000, unk_7B5, unk_7B6);
+    }
+    if (unk_8A8[0].unk_10) {
+        G2_SetBlendAlpha(unk_8A8[0].unk_00, unk_8A8[0].unk_04, unk_8A8[0].unk_08, unk_8A8[0].unk_0C);
+    }
+    if (unk_8A8[1].unk_10) {
+        G2S_SetBlendAlpha(unk_8A8[1].unk_00, unk_8A8[1].unk_04, unk_8A8[1].unk_08, unk_8A8[1].unk_0C);
+    }
+    if (unk_8A8[0].unk_11) {
+        G2_SetBlendBrightness(unk_8A8[0].unk_00, unk_8A8[0].unk_04);
+    }
+    if (unk_8A8[1].unk_11) {
+        G2S_SetBlendBrightness(unk_8A8[1].unk_00, unk_8A8[1].unk_04);
+    }
+    unk_8A8[0].unk_10 = 0;
+    unk_8A8[1].unk_10 = 0;
+    unk_8A8[0].unk_11 = 0;
+    unk_8A8[1].unk_11 = 0;
+    if (unk_900) {
+        func_02048714();
+    }
+    if (unk_904[0]) {
+        func_02091624(unk_904[0]);
+    }
+    if (unk_904[1]) {
+        func_02091624(unk_904[1]);
+    }
+    func_0207cd10(getUnk_020fc1b4());
+    Unk_flush018(this);
+    Unk_flush024(this);
+    func_01ffe380(unk_90E);
+}
+
+#include <nitro/codereset.h>
+
+// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi).
+static inline int Unk_radToIdx(fx32 rad) {
+    BOOL neg = rad < 0;
+    if (neg) {
+        rad = -rad;
+    }
+    rad = FX_ModS32(rad, 0x6488);
+    if (neg) {
+        rad = 0x6488 - rad;
+    }
+    return rad * 0xffff / 0x6488;
+}
+
+// An angle in fx32 degrees (0x47: pi / 180).
+static inline int Unk_degToIdx(fx32 deg) {
+    fx32 rad = (fx32)(((fx64)deg * 0x47 + 0x800) >> 12);
+    return Unk_radToIdx(rad);
+}
+
+struct Unk_01ffff28 {
+    MtxFx43 m;
+    Unk_01ffff28() {}
+};
+
+#include <nitro/code32.h>
+
+void Unk_020dd464::func_01ff8484(Unk_020538ec* c, Unk_02057d90* v) {
+    NNS_G3dGlbPerspectiveW(c->unk_5C, c->unk_60, c->unk_04, c->unk_08, c->unk_0C, FX32_ONE);
+    MtxFx43 m;
+    MI_CpuCopyFast(&c->unk_28, &m, sizeof(MtxFx43));
+    if (unk_05) {
+        static bool s_init;
+        static Unk_01ffff28 s_mirror;
+        if (!s_init) {
+            MTX_Identity43(&s_mirror.m);
+            s_mirror.m._00 = FX_Mul(s_mirror.m._00, -0xfff);
+            s_mirror.m._01 = FX_Mul(s_mirror.m._01, -0xfff);
+            s_mirror.m._02 = FX_Mul(s_mirror.m._02, -0xfff);
+            s_init = true;
+        }
+        MTX_Concat43(&m, &s_mirror.m, &m);
+    }
+    const VecFx32* pos = (const VecFx32*)&m._30;
+    const VecFx32* up = (const VecFx32*)&m._10;
+    VecFx32 target = {m._30 + m._20, m._31 + m._21, m._32 + m._22};
+    NNS_G3dGlbLookAt(pos, up, (const VecFx32*)(u32)&target);
+    if (v == 0) {
+        return;
+    }
+    s32 half = c->unk_58 / 2;
+    fx32 dy = v->unk_20 - v->unk_18;
+    fx32 dx = v->unk_1C - v->unk_14;
+    fx32 t = FX_Mul(dy == 0 ? 0 : FX_Div(dx, dy), half);
+    MtxFx43 r;
+    VecFx32 w[2];
+    w[0].x = FX32_ONE;
+    w[0].y = 0;
+    w[0].z = 0;
+    MTX_RotY43(&r, FX_SinIdx(Unk_degToIdx(t)), FX_CosIdx(Unk_degToIdx(t)));
+    MTX_MultVec43(&w[0], &r, &w[0]);
+    w[1].x = -0xfff;
+    w[1].y = 0;
+    w[1].z = 0;
+    MTX_RotY43(&r, FX_SinIdx(Unk_degToIdx(-t)), FX_CosIdx(Unk_degToIdx(-t)));
+    MTX_MultVec43(&w[1], &r, &w[1]);
+    MI_CpuCopyFast(&c->unk_28, &r, sizeof(MtxFx43));
+    r._30 = 0;
+    r._31 = 0;
+    r._32 = 0;
+    int i;
+    VecFx32* p;
+    for (i = 0, p = w; i < 2; i++, p++) {
+        MTX_MultVec43(p, &r, p);
+        c->unk_10[i] = *p;
+    }
+}
+
+#include <nitro/codereset.h>
+
+void Unk_020dd464::vf10(int i, const VecFx32* a, const Unk_020dd464_7B8* b) {
+    NNS_G3dGlbLightVector((GXLightId)i, (fx16)a->x, (fx16)a->y, (fx16)a->z);
+    NNS_G3dGlbLightColor((GXLightId)i, GX_RGB(b->unk_00 / 0x84, b->unk_04 / 0x84, b->unk_08 / 0x84));
+}
+
+#include <nitro/itcm_end.h>
 
 void Unk_020dd464::func_0204ab30() {
     if (data_020f5724 == 0) {
@@ -2544,14 +2823,7 @@ void Unk_020dd464::vf8(u8 v) { unk_00C = v; }
 u8 Unk_020dd464::vf5() { return unk_90F; }
 u32 Unk_020dd464::vf3() { return unk_748; }
 
-// Stands for the unit's ITCM frame code (func_01ff897c, not decompiled yet): it pushes 0x87c objects onto unk_054
-// and unk_048 and sorts unk_048 (std::sort, 0x01ff95f4 in ITCM). The copies it needs are in this object's .text
-// (0x0204eb3c, 0x02050bbc, 0x02050d08, 0x02050404..0x02050830). Nothing calls it; the link drops it.
-void func_01ff897c_standin(Unk_020dd464* m, Unk_02070894* o) {
-    m->unk_054.push_back(o);
-    std::sort(m->unk_048.begin(), m->unk_048.end());
-}
-
 // 0x02046db4 (std::operator+(const string&, const char*)) and 0x02046e28 (string::replace) are not this unit's:
 // instantiating them here brings do_replace/reserve and their strings into this pool, which the ROM's (0x020dd894)
 // does not have. They are src/unk_02043858.cpp's last copies.
+

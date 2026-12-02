@@ -99,7 +99,9 @@ struct Unk_020918c4 {
 // What Unk_02070894::getUnk0C makes.
 struct Unk_02084368 {
     Unk_02084368(void* a, void* b);
-    u8 unk_00[0x50];
+    u8 unk_00[0x38];
+    s32 unk_38;  // -1: the ITCM frame code does not call func_02083018 for it
+    u8 unk_3C[0x14];
 };
 extern "C" Unk_020fbef4 data_020fc428;
 #include "unk_02070894.h"
@@ -430,14 +432,22 @@ typedef s32 Unk_020dd464_78C[4];
 // 0x020738a0).
 struct Unk_02046f04;
 struct Unk_020738a0 {
-    u8 unk_00[0x78];
+    u8 unk_00[0x8];
+    s32 unk_08;  // the id it was made for (the frame code remakes it when the element's unk_1C differs)
+    u8 unk_0C[0x6c];
     Unk_020738a0(Unk_020069b8_T<Unk_020f35f0> id, Unk_02046f04* p);
 };
+// The draw list's elements of type 1 (Unk_02057a08_Elem::unk_04).
 struct Unk_02046f04 {
     u8 unk_00[0xc];
     Unk_020738a0* unk_0C;
     u8 unk_10[0xc];
     Unk_020069b8_T<Unk_020f35f0> unk_1C;
+    u8 unk_20[0x66];
+    u8 unk_86_0 : 5;  // bit fields are allocated from bit 0 up
+    u8 unk_86_5 : 1;
+    u8 unk_86_6 : 1;
+    u8 unk_86_7 : 1;
 };
 
 // vf74's argument and what it makes (0xe0 bytes from the pool data_020fc3b4; the constructor is ARM code at
@@ -447,11 +457,27 @@ struct Unk_02080778 {
     u8 unk_00[0xe0];
     Unk_02080778(void* a, Unk_02047bfc* p);
 };
+// The draw list's elements of type 3: unk_0C is an Unk_02089b20 when unk_6D_7, else an Unk_02080778; unk_34 the BG
+// layer (4.. the sub screen's).
 struct Unk_02047bfc {
     u8 unk_00[0xc];
     Unk_02080778* unk_0C;
-    u8 unk_10[0x28];
-    u8 unk_38[4];
+    u8 unk_10;
+    u8 unk_11[0x23];
+    u32 unk_34;
+    u8 unk_38[0x35];
+    u8 unk_6D_0 : 2;  // bit fields are allocated from bit 0 up
+    u8 unk_6D_2 : 1;
+    u8 unk_6D_3 : 1;
+    u8 unk_6D_4 : 1;
+    u8 unk_6D_5 : 1;
+    u8 unk_6D_6 : 1;
+    u8 unk_6D_7 : 1;
+};
+// Elements of type 4.
+struct Unk_02057a08_E4 {
+    u8 unk_00[0x34];
+    u8 unk_34;
 };
 
 // vf59's first argument: +0x0c made on first use, from +0x38.
@@ -485,7 +511,7 @@ static inline void func_u32() { (void)sizeof(std::vector<u32>); }
 // Three palette transfers (DTCM, 0x027e04b0): 0x02047ffc runs those with unk_00 == 0x200 (copies unk_10 bytes from
 // unk_04 to unk_08 and sets unk_14).
 struct Unk_027e04b0 {
-    u32 unk_00;
+    s32 unk_00;
     void* unk_04;
     u16* unk_08;
     s32 unk_0C;
@@ -780,6 +806,7 @@ struct Unk_020dd464 : Unk_020dd5c8 {
     virtual u8 vf81();
     virtual u8 vf82();
     void func_01ff8484(Unk_020538ec* c, Unk_02057d90* v);
+    void func_01ff897c();
     u8 func_02047d24(int i);
     void func_02047d30();
     void func_02047ffc();

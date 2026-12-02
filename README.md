@@ -621,9 +621,9 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - data items are sorted by size with an unstable heapsort, which explains the shuffles of equal-size items; the
     order of the nine zero temporaries needs an unused `func_tables_standin`;
   - enum-typed local arrays stay in memory (`vf2`); `0x020498cc` needed its callee's second argument;
-  - the unit's ITCM code (vtable slot 10, `0x01ff8484`, the HBlank handler, `std::sort`'s loop) is not decompiled:
-    it links from the ROM, `func_01ff897c_standin` (dropped by the link) makes the template copies it uses, and
-    `std::sort`'s `shuffle` at `0x020dd724` is named in `symbols.txt` so the ITCM code keeps it;
+  - the unit's ITCM code (vtable slot 10, `0x01ff8484`, the HBlank handler, `std::sort`'s loop) was not decompiled
+    then: it linked from the ROM, with `func_01ff897c_standin` making its template copies (built from source since,
+    see "Accuracy"); `std::sort`'s `shuffle` at `0x020dd724` is named in `symbols.txt` so the ITCM code keeps it;
   - the root class is a class template (the destructor copies' order needs it);
   - linking: `windows/extern_names.py` names the outside things the object refers to; identical copies are named
     by their place (the object's order equals the ROM's), and data other files reach (X's vtable, an `allocate`
@@ -682,20 +682,30 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - five functions and globals declared in two files each are declared once (`unk_020ffc44.h`,
     `unk_02046e5c.h`, and two new headers, `unk_0208a344.h` and `unk_020935ac.h`); `func_0208a344` returns its
     buffer;
-  - `unk_02046e5c`'s ITCM code is `0x01ff842c` to `0x01ff9748` (`vf10`, `0x01ff8484`, the frame code `0x01ff897c`,
-    the HBlank copy `0x01ff95a0`, `std::sort`'s loop `0x01ff95f4`); `0x01ff831c` (the VBlank handler `NitroMain`
-    sets, with its globals at `0x027e0480`..) and its DMA callback `0x01ff8428` are another object's. `vf10` is
-    built from source (`#include <nitro/itcm_begin.h>`: the object's `.itcm`, placed by a `replace` line in
-    `lcf_symbols.txt` over the placeholder `itcm/unk_02046e5c_itcm.o`). `0x01ff8484` (the camera setup) is built from
-    source too (`docs/2026-12-01_func_01ff8484.md`: what each part of its source is for; `docs/tests/` the test
-    that found the one cast it needs); its statics are the placeholder's `.bss` (`0x01ffff20`..`0x01ffff58`, a second
-    `replace` line). The frame code and the rest still link from the ROM after it. Adding its three statics to the
-    file's data reshuffled equal-sized data items: the ITCM block stands before `func_0204d574` (for `.rodata`'s
-    three vectors) and `func_tables_standin` creates the nine temporaries in a new order, read off one compile (the
-    sort compares sizes only, so the permutation of a set of equal-sized slots is fixed and can be inverted).
-    From `0x01ff8484`'s code: `Unk_020538ec` is a camera (aspect, near, far, field of view, the camera matrix) and
-    `Unk_02057d90` a layer with a viewport; its function-local statics are `.itcm.bss` (`0x01ffff20`: a flag, a
-    guard, a matrix). `windows/match.py` reads ITCM functions too (`itcm.bin`, `itcm/symbols.txt`);
+  - `unk_02046e5c`'s ITCM code, `0x01ff842c` to `0x01ff9748`, is built from source: `vf10`, `0x01ff8484` (the camera
+    setup), the frame code `0x01ff897c` (`Unk_020dd464::func_01ff897c`, which `NitroMain` calls each frame), the HBlank
+    handler `0x01ff95a0` and `std::sort`'s copy `0x01ff95f4`; its function-local statics are `.itcm.bss`
+    (`0x01ffff20`..`0x01ffff58`: a flag, a guard, a matrix). `#include <nitro/itcm_begin.h>` gives the object an
+    `.itcm` and an `.itcm.bss`, which two `replace` lines in `lcf_symbols.txt` put over the placeholder
+    `itcm/unk_02046e5c_itcm.o`. `0x01ff831c` (the VBlank handler `NitroMain` sets, with its globals at
+    `0x027e0480`..) and its DMA callback `0x01ff8428` are another object's. The stand-in `func_01ff897c_standin` is
+    gone. `docs/2026-12-01_func_01ff8484.md` has what each part of the source is for; in short:
+    - `0x01ff8484` needs `(const VecFx32*)(u32)&target` for the look-at target (`docs/tests/` has the test that
+      found it), two inline functions for degrees to a sine/cosine index, and `dy` before `dx`;
+    - the frame code reads the next element through the counted pointer's `operator T*()` (`.ptr` loses a reload),
+      its bit fields are declared from bit 0 up (the compiler allocates them so), and the two loops at its end are
+      inline functions (in the body, `clear()`'s temporaries take other stack slots);
+    - an inline function's out-of-line copy is in the section of the first function that needs it and comes after
+      the last one. The ITCM block stands after `vf34` and before `func_0204ab30`, so that the copies the frame code
+      shares with `.text` code stay `.text` ones where the ROM has them; `std::sort` is first instantiated there,
+      so its copy is `.itcm` (Thumb: the header was read in Thumb);
+    - the statics reshuffled equal-sized data: `func_tables_standin` stands before `func_0204d574` (for
+      `.rodata`'s three vectors) and creates the nine temporaries in a new order, read off one compile (the sort
+      compares sizes only, so the permutation of a set of equal-sized slots is fixed and can be inverted).
+    From `0x01ff8484`'s and the frame code's code: `Unk_020538ec` is a camera (aspect, near, far, field of view, the
+    camera matrix), `Unk_02057d90` a layer with a viewport, and the layer's elements have four types (1 models,
+    2 `Unk_02070894`, 3 BG-backed objects, 4). `windows/match.py` reads ITCM functions too (`itcm.bin`,
+    `itcm/symbols.txt`);
   - `__arraydtor$<n>` (`0x020532b8`) is named by the compiler with a counter that changes when the file does:
     after editing `unk_02046e5c.cpp`, take the number from `build/src/unk_02046e5c.o`.
 - **Inlining** (2026-11-30): the game's code has no `#pragma` except the ones in `src/unk_0203df5c.cpp` and
