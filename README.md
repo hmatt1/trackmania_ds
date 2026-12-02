@@ -118,6 +118,9 @@ python windows/match.py diff build/match/unk_020052cc.o vf10 02005ab0
 python windows/match.py variants src/unk_020052cc.cpp tries.py  try source changes without editing the file
                                                                 (also header edits, every order of a block of
                                                                 declarations with PERMUTE, --best N)
+python windows/cw_try.py docs/tests/lookat_target_reload.cpp test
+                                                                a test file with the game's flags: the code of its
+                                                                functions (what a source shape compiles to)
 python windows/add_unit.py src/unk_02070014.cpp 02070014 02070678 [.data lo hi] [.bss lo hi]
                                                                 dry run: the unit for delinks.txt and the names it
                                                                 gives symbols.txt (each ROM function takes the name of
@@ -683,7 +686,13 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     the HBlank copy `0x01ff95a0`, `std::sort`'s loop `0x01ff95f4`); `0x01ff831c` (the VBlank handler `NitroMain`
     sets, with its globals at `0x027e0480`..) and its DMA callback `0x01ff8428` are another object's. `vf10` is
     built from source (`#include <nitro/itcm_begin.h>`: the object's `.itcm`, placed by a `replace` line in
-    `lcf_symbols.txt` over the placeholder `itcm/unk_02046e5c_itcm.o`); the rest still links from the ROM after it.
+    `lcf_symbols.txt` over the placeholder `itcm/unk_02046e5c_itcm.o`). `0x01ff8484` (the camera setup) is built from
+    source too (`docs/2026-12-01_func_01ff8484.md`: what each part of its source is for; `docs/tests/` the test
+    that found the one cast it needs); its statics are the placeholder's `.bss` (`0x01ffff20`..`0x01ffff58`, a second
+    `replace` line). The frame code and the rest still link from the ROM after it. Adding its three statics to the
+    file's data reshuffled equal-sized data items: the ITCM block stands before `func_0204d574` (for `.rodata`'s
+    three vectors) and `func_tables_standin` creates the nine temporaries in a new order, read off one compile (the
+    sort compares sizes only, so the permutation of a set of equal-sized slots is fixed and can be inverted).
     From `0x01ff8484`'s code: `Unk_020538ec` is a camera (aspect, near, far, field of view, the camera matrix) and
     `Unk_02057d90` a layer with a viewport; its function-local statics are `.itcm.bss` (`0x01ffff20`: a flag, a
     guard, a matrix). `windows/match.py` reads ITCM functions too (`itcm.bin`, `itcm/symbols.txt`);

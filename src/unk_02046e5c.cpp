@@ -10,6 +10,7 @@
 // The unit's ITCM code (vtable slot 10 at 0x01ff842c, 0x01ff8484, the HBlank handler, the sort helpers' user) is not
 // in this file: the link takes it from the ROM, and func_01ff897c_standin stands for the template copies it makes.
 #include "unk_02046e5c.h"
+#include "unk_0203df5c.h"
 #include "unk_0208a344.h"
 #include "unk_020f5720.h"
 #include "unk_020f5728.h"
@@ -149,6 +150,11 @@ static inline void NNS_G3dGlbLookAt(const VecFx32* camPos, const VecFx32* camUp,
     NNS_G3dGlb.camTarget = *target;
     MTX_LookAt(camPos, camUp, target, &NNS_G3dGlb.cameraMtx);
     NNS_G3dGlb.flag &= ~(0x08 | 0x80 | 0x20 | 0x40);
+}
+
+static inline void NNS_G3dGlbPerspectiveW(fx32 fovySin, fx32 fovyCos, fx32 aspect, fx32 n, fx32 f, fx32 scaleW) {
+    MTX_PerspectiveW(fovySin, fovyCos, aspect, n, f, scaleW, &NNS_G3dGlb.projMtx);
+    NNS_G3dGlb.flag &= ~(0x10 | 0x40);
 }
 
 static inline void NNS_G3dGlbOrthoW(fx32 t, fx32 b, fx32 l, fx32 r, fx32 n, fx32 f, fx32 scaleW) {
@@ -646,6 +652,101 @@ void func_0204d804(GXRgb color, int x, int y, int w, int h) {
     G3_End();
 }
 
+// ======== ITCM (0x01ff842c ..) ========
+// The unit's ITCM code is vf10 (vtable slot 10), 0x01ff8484 (projection and camera, ARM), the frame code 0x01ff897c
+// (ARM), the HBlank copy 0x01ff95a0 and std::sort's loop 0x01ff95f4, up to 0x01ff9748. vf10 and 0x01ff8484 are here;
+// the rest links from the ROM after them (itcm/delinks.txt). The functions before 0x01ff842c (0x01ff831c,
+// NitroMain's VBlank handler, and its DMA callback) are another object's. The block stands before func_0204d574:
+// 0x01ff8484's statics must be created before that function's three vector constants for .rodata's order
+// (docs/2026-12-01_func_01ff8484.md).
+#include <nitro/itcm_begin.h>
+
+// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi).
+static inline int Unk_radToIdx(fx32 rad) {
+    BOOL neg = rad < 0;
+    if (neg) {
+        rad = -rad;
+    }
+    rad = FX_ModS32(rad, 0x6488);
+    if (neg) {
+        rad = 0x6488 - rad;
+    }
+    return rad * 0xffff / 0x6488;
+}
+
+// An angle in fx32 degrees (0x47: pi / 180).
+static inline int Unk_degToIdx(fx32 deg) {
+    fx32 rad = (fx32)(((fx64)deg * 0x47 + 0x800) >> 12);
+    return Unk_radToIdx(rad);
+}
+
+struct Unk_01ffff28 {
+    MtxFx43 m;
+    Unk_01ffff28() {}
+};
+
+#include <nitro/code32.h>
+
+void Unk_020dd464::func_01ff8484(Unk_020538ec* c, Unk_02057d90* v) {
+    NNS_G3dGlbPerspectiveW(c->unk_5C, c->unk_60, c->unk_04, c->unk_08, c->unk_0C, FX32_ONE);
+    MtxFx43 m;
+    MI_CpuCopyFast(&c->unk_28, &m, sizeof(MtxFx43));
+    if (unk_05) {
+        static bool s_init;
+        static Unk_01ffff28 s_mirror;
+        if (!s_init) {
+            MTX_Identity43(&s_mirror.m);
+            s_mirror.m._00 = FX_Mul(s_mirror.m._00, -0xfff);
+            s_mirror.m._01 = FX_Mul(s_mirror.m._01, -0xfff);
+            s_mirror.m._02 = FX_Mul(s_mirror.m._02, -0xfff);
+            s_init = true;
+        }
+        MTX_Concat43(&m, &s_mirror.m, &m);
+    }
+    const VecFx32* pos = (const VecFx32*)&m._30;
+    const VecFx32* up = (const VecFx32*)&m._10;
+    VecFx32 target = {m._30 + m._20, m._31 + m._21, m._32 + m._22};
+    NNS_G3dGlbLookAt(pos, up, (const VecFx32*)(u32)&target);
+    if (v == 0) {
+        return;
+    }
+    s32 half = c->unk_58 / 2;
+    fx32 dy = v->unk_20 - v->unk_18;
+    fx32 dx = v->unk_1C - v->unk_14;
+    fx32 t = FX_Mul(dy == 0 ? 0 : FX_Div(dx, dy), half);
+    MtxFx43 r;
+    VecFx32 w[2];
+    w[0].x = FX32_ONE;
+    w[0].y = 0;
+    w[0].z = 0;
+    MTX_RotY43(&r, FX_SinIdx(Unk_degToIdx(t)), FX_CosIdx(Unk_degToIdx(t)));
+    MTX_MultVec43(&w[0], &r, &w[0]);
+    w[1].x = -0xfff;
+    w[1].y = 0;
+    w[1].z = 0;
+    MTX_RotY43(&r, FX_SinIdx(Unk_degToIdx(-t)), FX_CosIdx(Unk_degToIdx(-t)));
+    MTX_MultVec43(&w[1], &r, &w[1]);
+    MI_CpuCopyFast(&c->unk_28, &r, sizeof(MtxFx43));
+    r._30 = 0;
+    r._31 = 0;
+    r._32 = 0;
+    int i;
+    VecFx32* p;
+    for (i = 0, p = w; i < 2; i++, p++) {
+        MTX_MultVec43(p, &r, p);
+        c->unk_10[i] = *p;
+    }
+}
+
+#include <nitro/codereset.h>
+
+void Unk_020dd464::vf10(int i, const VecFx32* a, const Unk_020dd464_7B8* b) {
+    NNS_G3dGlbLightVector((GXLightId)i, (fx16)a->x, (fx16)a->y, (fx16)a->z);
+    NNS_G3dGlbLightColor((GXLightId)i, GX_RGB(b->unk_00 / 0x84, b->unk_04 / 0x84, b->unk_08 / 0x84));
+}
+
+#include <nitro/itcm_end.h>
+
 void Unk_020dd464::func_0204d574() {
     MtxFx33 rot;
     MTX_Identity33(&rot);
@@ -721,19 +822,21 @@ BOOL Unk_020dd464::vf7(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar) {
 // entries of the tables before vf31..vf38 did. It only fixes the order of the nine zero temporaries in .data
 // (0x020dd440..0x020dd460): the compiler sorts each batch of data objects by size with MSL's heapsort, so
 // equal-sized items come out in an order set by when each was created; func_0204c04c<T> creates table T's
-// temporary when the first function needing it is compiled. This creation order (dc d8 cc e0 d0 e4 c0 d4 c4)
-// is the only one that gives the ROM's e0 e4 d0 d4 c0 cc d8 c4 dc with this file's other data (G/R/CHANGES.md).
+// temporary when the first function needing it is compiled. The ROM's order (e0 e4 d0 d4 c0 cc d8 c4 dc) comes
+// from this creation order (c0 c4 cc dc e0 e4 d8 d0 d4) with this file's other data: the permutation depends on
+// every item's size and place, so adding a data item (the ITCM statics) changes which order is needed. The heapsort
+// compares sizes only, so the permutation of these slots can be read off one compile and inverted.
 void func_tables_standin(const Unk_020069b8_T<Unk_020f35f0>& a, const Unk_020069b8_T<Unk_020f3604>& b,
                          const Unk_020069b8_T<Unk_020f3600>& c, const Unk_020069b8_T<Unk_020f3610>& d) {
-    Unk_0204c114_T<Unk_020f56dc>::Single::getInstance()->func_0204c114(d, 0);
-    Unk_0204c114_T<Unk_020f56d8>::Single::getInstance()->func_0204c114(c, 0);
-    Unk_0204c114_T<Unk_020f56cc>::Single::getInstance()->func_0204c114(a, 0);
-    Unk_0204c114_T<Unk_020f56e0>::Single::getInstance()->func_0204c114(c, 0);
-    Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c114(b, 0);
-    Unk_0204c114_T<Unk_020f56e4>::Single::getInstance()->func_0204c114(c, 0);
     Unk_0204c114_T<Unk_020f56c0>::Single::getInstance()->func_0204c114(d, 0);
-    Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(a, 0);
     Unk_0204c114_T<Unk_020f56c4>::Single::getInstance()->func_0204c114(d, 0);
+    Unk_0204c114_T<Unk_020f56cc>::Single::getInstance()->func_0204c114(a, 0);
+    Unk_0204c114_T<Unk_020f56dc>::Single::getInstance()->func_0204c114(d, 0);
+    Unk_0204c114_T<Unk_020f56e0>::Single::getInstance()->func_0204c114(c, 0);
+    Unk_0204c114_T<Unk_020f56e4>::Single::getInstance()->func_0204c114(c, 0);
+    Unk_0204c114_T<Unk_020f56d8>::Single::getInstance()->func_0204c114(c, 0);
+    Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c114(b, 0);
+    Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(a, 0);
 }
 
 BOOL Unk_020dd464::vf31(const Unk_020069b8_T<Unk_020f35f0>& k) {
@@ -2452,17 +2555,3 @@ void func_01ff897c_standin(Unk_020dd464* m, Unk_02070894* o) {
 // 0x02046db4 (std::operator+(const string&, const char*)) and 0x02046e28 (string::replace) are not this unit's:
 // instantiating them here brings do_replace/reserve and their strings into this pool, which the ROM's (0x020dd894)
 // does not have. They are src/unk_02043858.cpp's last copies.
-
-// ======== ITCM (0x01ff842c ..) ========
-// The unit's ITCM code is vf10 (vtable slot 10), 0x01ff8484 (projection and camera, ARM), the frame code 0x01ff897c
-// (ARM), the HBlank copy 0x01ff95a0 and std::sort's loop 0x01ff95f4, up to 0x01ff9748. Only vf10 is here so far: the
-// rest links from the ROM after it (itcm/delinks.txt). The functions before 0x01ff842c (0x01ff831c, NitroMain's
-// VBlank handler, and its DMA callback) are another object's.
-#include <nitro/itcm_begin.h>
-
-void Unk_020dd464::vf10(int i, const VecFx32* a, const Unk_020dd464_7B8* b) {
-    NNS_G3dGlbLightVector((GXLightId)i, (fx16)a->x, (fx16)a->y, (fx16)a->z);
-    NNS_G3dGlbLightColor((GXLightId)i, GX_RGB(b->unk_00 / 0x84, b->unk_04 / 0x84, b->unk_08 / 0x84));
-}
-
-#include <nitro/itcm_end.h>
