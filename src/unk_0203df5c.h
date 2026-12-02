@@ -25,6 +25,7 @@ struct Unk_020538ec : virtual Unk_020065f0 {
     fx32 unk_5C;
     fx32 unk_60;
     Unk_020538ec();
+    void func_0205383c(s32 v);
 };
 
 // A layer of things to draw (func_02057a0c, func_02057a08: its objects and their count) with its camera (unk_28)

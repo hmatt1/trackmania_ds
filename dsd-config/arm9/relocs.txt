@@ -9796,15 +9796,15 @@ from:0x02053964 kind:thumb_call_arm to:0x0202a1ac module:main
 from:0x02053986 kind:thumb_call_arm to:0x02004e30 module:main
 from:0x02053998 kind:thumb_call_arm to:0x0202a1ac module:main
 from:0x020539b0 kind:load to:0x020db6dc add:0x8 module:main
-from:0x020539b4 kind:load to:0x020dd98c module:main
-from:0x020539b8 kind:load to:0x020dd9a0 module:main
+from:0x020539b4 kind:load to:0x020dd980 add:0xc module:main
+from:0x020539b8 kind:load to:0x020dd980 add:0x20 module:main
 from:0x020539dc kind:load to:0x020d438c module:main
 from:0x020539f0 kind:thumb_call to:0x02077280 module:main
-from:0x020539f8 kind:load to:0x020dd98c module:main
-from:0x020539fc kind:load to:0x020dd9a0 module:main
+from:0x020539f8 kind:load to:0x020dd980 add:0xc module:main
+from:0x020539fc kind:load to:0x020dd980 add:0x20 module:main
 from:0x02053a00 kind:load to:0x020db6dc add:0x8 module:main
-from:0x02053a14 kind:load to:0x020dd98c module:main
-from:0x02053a18 kind:load to:0x020dd9a0 module:main
+from:0x02053a14 kind:load to:0x020dd980 add:0xc module:main
+from:0x02053a18 kind:load to:0x020dd980 add:0x20 module:main
 from:0x02053a1c kind:load to:0x020db6dc add:0x8 module:main
 from:0x02053a40 kind:load to:0x020539e1 module:main
 from:0x02053a64 kind:load to:0x02053a05 module:main
