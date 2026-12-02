@@ -7,8 +7,12 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
+#include <vector>
+
 #include "unk_020065f0.h"
 #include "unk_020069b8.h"
+
+struct Unk_020578d4;  // src/unk_020578d4.h
 
 #include <nitro/code32.h>
 
@@ -28,18 +32,25 @@ struct Unk_020538ec : virtual Unk_020065f0 {
     void func_0205383c(s32 v);
 };
 
-// A layer of things to draw (func_02057a0c, func_02057a08: its objects and their count) with its camera (unk_28)
-// and viewport (unk_14..unk_20: x1, y1, x2, y2; the ITCM frame code puts them in NNS_G3dGlb.prmViewPort).
+// A layer of things to draw: unk_04 its elements (func_02057a0c, func_02057a08: their array and count; func_020578f0
+// sorts them by their unk_08), with its camera (unk_28) and viewport (unk_14..unk_20: x1, y1, x2, y2; the ITCM frame
+// code puts them in NNS_G3dGlb.prmViewPort). Every layer is in data_020f5724's list. src/unk_020578f0.cpp has its
+// functions.
 struct Unk_02057d90 : virtual Unk_020065f0 {
-    u8 unk_04[0x10];
+    std::vector<Unk_0203fb84_T<Unk_020578d4> > unk_04;
+    s32 unk_10;
     s32 unk_14;
     s32 unk_18;
     s32 unk_1C;
     s32 unk_20;
-    u8 unk_24[4];
+    s32 unk_24;
     Unk_0203fb84_T<Unk_020538ec> unk_28;
     u8 unk_2C;
     Unk_02057d90(const Unk_020069b8_T<Unk_020f35f8>& name, int a, u32 b);
+    virtual ~Unk_02057d90();
+    void func_020578f0();
+    void func_02057a10(Unk_020578d4* e);
+    void func_02057ba4(Unk_020578d4* e);
     void setUnk28(Unk_020538ec* p) { unk_28 = p; }
 };
 

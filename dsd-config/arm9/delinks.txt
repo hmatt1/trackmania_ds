@@ -1183,6 +1183,11 @@ src/unk_02057850.o:
     .text       start:0x02057850 end:0x020578f0
     .data       start:0x020de1e8 end:0x020de210
 
+src/unk_020578f0.o:
+    complete
+    .text       start:0x020578f0 end:0x02058368
+    .data       start:0x020de210 end:0x020de268
+
 src/unk_02070014.o:
     complete
     .text       start:0x02070014 end:0x02070678
