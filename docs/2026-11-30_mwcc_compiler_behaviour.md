@@ -54,6 +54,10 @@ one change that flips the result was found. Then the change was carried back int
   vf13, ..., vf9, `D1`, vf44..vf49, `D0` once all of them are inline (the 16 defined `inline` after the class, in
   the class-body order of their declarations; the destructor at its declaration; `D0` last). For a class without a
   base, declaration order is slot order, so its copies always come in slot order. Tested on the object (2026-12-02).
+  More precisely, the order is that of each **name's first declaration** in the class body: a non-virtual overload
+  declared before the virtual functions (never defined; `const Msg* vf2() const;` before `vf0`) puts that name's
+  virtual function first without changing the slots. That gave the wireless layer's iterator its ROM order vf2,
+  vf0, vf1 (vtable `0x020df420`, slots vf0, vf1, vf2), which no base, template or stand-in did (2026-12-02).
 - **Copies of a vtable's inline functions** come out D1, the inline virtual functions, then D0, and a class whose
   virtual functions are all inline or pure gets its vtable only where its constructor or destructor is used (for
   example a `delete` through a pointer to it). Seen.

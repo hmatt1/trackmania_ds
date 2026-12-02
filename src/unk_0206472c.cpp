@@ -1,6 +1,5 @@
 // 0x0206472c..0x02068b48 (.text), .data 0x020def34..(vtables, the size tables, the strings), .bss 0x020f57c0..0x020fbde8:
-// one translation unit, Thumb. DRAFT: all 135 functions match; linked, only the iterator's three copies are out of
-// order (docs/2026-12-02_object_0206472c_notes.md, "What still stops the link").
+// one translation unit, Thumb.
 //
 // The object behind data_020f35ec: the game's wireless layer (WM and multiboot, parent and child, as NitroSDK's
 // wireless helper demo code does it, made a class). Unk_020df4ec_T keeps data_020f35ec pointing at it, the
@@ -43,6 +42,10 @@ struct Unk_020df420 {
     s16 unk_04;
     Unk_0206472c_Arr* unk_08;
     Unk_020df420(s16 i, Unk_0206472c_Arr* a);
+    // REVISIT: declared (never defined) only so that vf2's copy comes out before vf0's and vf1's, as in the ROM:
+    // a vtable's copies come out in the order the class body first declares each name. The original probably had
+    // a const overload of this accessor.
+    const Unk_0206472c_Msg* vf2() const;
     virtual Unk_020df420 vf0(int) {
         unk_04 = unk_08->unk_08[unk_04];
         return Unk_020df420(unk_08->unk_08[unk_04], unk_08);
@@ -174,6 +177,8 @@ struct Unk_020def3c : Unk_020f35ec {
     u32 unk_20;
     u32 unk_24;
     u32 unk_28;
+    // REVISIT: volatile, and the (void)unk_2C; reads before some stores, only for the ROM's dead loads before
+    // those stores; what the original had is not known.
     volatile s32 unk_2C;
     Unk_0206472c_Parent unk_30[16];
     u32 unk_DB0;
@@ -564,6 +569,7 @@ found:
     OS_RestoreInterrupts(e);
     if (buf != 0) {
         MI_CpuCopy8(data, buf, size);
+        // REVISIT: the ports as (u16) constants only so the argument is passed without a truncation.
         if (WM_SetMPDataToPortEx(func_02068930, 0, (u16*)buf, size, 0xffff, a == 0 ? (u16)0xe : (u16)4, 2) !=
             WM_ERRCODE_OPERATING) {
             e = OS_DisableInterrupts();
@@ -873,6 +879,7 @@ static void func_02065fd4(const u16* name, u16 len, char* out);
 Unk_020def3c::Unk_020def3c() {
     s_instance = this;
     unk_0C = func_02067d68;
+    // REVISIT: the cast (func_02065fd4 takes a u32 length) only for the ROM's code at its uses.
     unk_10 = (void (*)(const u16*, u32, char*))func_02065fd4;
     OSOwnerInfo info;
     OS_GetOwnerInfo(&info);
@@ -1033,7 +1040,7 @@ void Unk_020def3c::func_02067a7c() {
         case 0x10:
             func_02066da8();
             break;
-        case 0:
+        case 0:  // REVISIT: empty, only for the ROM's switch layout
             break;
         }
         break;
@@ -2522,7 +2529,7 @@ void Unk_020def3c::func_02065680() {
             func_020653f0();
         }
         break;
-    case 0:
+    case 0:  // REVISIT: empty, only for the ROM's switch layout
         break;
     }
     if (unk_E34 != 0) {
@@ -3025,7 +3032,7 @@ void Unk_020def3c::func_02064b6c(u32 state, void* arg) {
         (void)unk_2C;
         unk_2C = 3;
         break;
-    case 0:
+    case 0:  // REVISIT: empty cases only so the switch gets the ROM's jump table
     case 1:
     case 2:
         break;
