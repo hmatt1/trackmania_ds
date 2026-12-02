@@ -78,8 +78,6 @@ struct Unk_020ffcac {
 
 extern "C" {
 extern Unk_020ffcac* data_020ffcac;
-void func_0205d388(Unk_0205d3d4* p, u32 tick);
-void func_0205d338(Unk_0205d338* p, u32 tick);
 }
 
 // 0x0203e19c reads data_020ffc5c through a function: a local loaded straight from the global gets another register.
@@ -336,8 +334,8 @@ void Unk_020f35e0::func_0203e164() {
 }
 
 void Unk_020f35e0::func_0203e140() {
-    func_0205d388(&unk_0C, unk_38);
-    func_0205d338(&unk_20, unk_34);
+    unk_0C.func_0205d388(unk_38);
+    unk_20.func_0205d338(unk_34);
 }
 
 void Unk_020f35e0::func_0203e0f4() {

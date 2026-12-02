@@ -11,6 +11,7 @@
 
 #include "unk_020065f0.h"
 #include "unk_020069b8.h"
+#include "unk_0205d1ac.h"
 
 struct Unk_020578d4;  // src/unk_020578d4.h
 
@@ -54,15 +55,6 @@ struct Unk_02057d90 : virtual Unk_020065f0 {
     void setUnk28(Unk_020538ec* p) { unk_28 = p; }
 };
 
-struct Unk_0205d3d4 {
-    u8 unk_00[0x14];
-    Unk_0205d3d4();
-    ~Unk_0205d3d4();
-};
-
-struct Unk_0205d338 {
-    u32 unk_00;
-};
 
 struct Unk_020f35e4 {
     s32 unk_00;
@@ -93,7 +85,7 @@ struct Unk_020f35e0 : Unk_020dd174 {
     s32 unk_40;  // from raw:sku.bin: 0 "eu", 1 "us"
     u8 unk_44;
 
-    Unk_020f35e0() : unk_24(0), unk_28(0), unk_30(0), unk_34(0), unk_38(0), unk_40(0), unk_44(0) {
+    Unk_020f35e0() : unk_0C(0), unk_24(0), unk_28(0), unk_30(0), unk_34(0), unk_38(0), unk_40(0), unk_44(0) {
         unk_40 = 1;
         func_0203e164();
     }
