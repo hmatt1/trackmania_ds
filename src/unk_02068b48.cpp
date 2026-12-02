@@ -53,7 +53,7 @@ static inline int Unk_radToIdx(fx32 rad) {
     return rad * 0xffff / 0x6488;
 }
 
-void func_020696e8(void) {
+extern "C" void func_020696e8(void) {
     Unk_020f5728* d = Unk_020f5728_get();
     if (d->unk_1C.size() != 0 || d->unk_10.size() != 0 || d->unk_28.size() != 0 || d->unk_34.size() != 0) {
         if (data_027e04a0->unk_008 != 0) {
@@ -116,12 +116,25 @@ void func_02069528(void) {
     }
 }
 
+// A vector into three scalars, z first.
+static inline void Unk_set(fx32& x, fx32& y, fx32& z, const Unk_020598f8_Vec& v) {
+    z = v.z;
+    y = v.y;
+    x = v.x;
+}
+
+// REVISIT: the points are scalars (fx32 p0x, ...): the compiler gives the stack slots of scalars first, in the order
+// of their declarations, and those of structs after them, so with vectors p0, step, a0, a1 and t come out in other
+// slots. a0 and a1 are declared z, y, x, the vectors go into them through Unk_set, and each sum has the sine's term
+// on the left; only that gives the ROM's slots and operand order. The original may have had its own vector type or
+// macros working on components.
 void func_02069074(const VecFx32* c, const VecFx32* a, const VecFx32* b, const Unk_020f5728_Col* col) {
     int i;
-    Unk_020598f8_Vec p0;
+    fx32 p0x, p0y, p0z;
     fx32 step;
-    Unk_020598f8_Vec a0;
-    Unk_020598f8_Vec a1;
+    fx32 a0z, a0y, a0x;
+    fx32 a1z, a1y, a1x;
+    fx32 t;
     if (col->unk_0C == 0) {
         return;
     }
@@ -139,15 +152,14 @@ void func_02069074(const VecFx32* c, const VecFx32* a, const VecFx32* b, const U
     Unk_020598f8_Vec ua = *a * FX_Inv(s);
     Unk_020598f8_Vec ub = *b * FX_Inv(s);
     step = FX_Div(0x6488, 15);
-    fx32 t;
     for (i = 0, t = 0; i < 15; i++) {
         fx32 t1 = t + step;
-        a0 = ua * FX_CosIdx(Unk_radToIdx(t));
-        p0 = a0 + ub * FX_SinIdx(Unk_radToIdx(t));
-        a1 = ua * FX_CosIdx(Unk_radToIdx(t1));
-        Unk_020598f8_Vec p1 = a1 + ub * FX_SinIdx(Unk_radToIdx(t1));
-        G3_Vtx((fx16)p0.x, (fx16)p0.y, (fx16)p0.z);
-        G3_Vtx((fx16)p0.x, (fx16)p0.y, (fx16)p0.z);
+        Unk_set(a0x, a0y, a0z, ua * FX_CosIdx(Unk_radToIdx(t)));
+        Unk_set(p0x, p0y, p0z, ub * FX_SinIdx(Unk_radToIdx(t)) + Unk_020598f8_Vec(a0x, a0y, a0z));
+        Unk_set(a1x, a1y, a1z, ua * FX_CosIdx(Unk_radToIdx(t1)));
+        Unk_020598f8_Vec p1 = ub * FX_SinIdx(Unk_radToIdx(t1)) + Unk_020598f8_Vec(a1x, a1y, a1z);
+        G3_Vtx((fx16)p0x, (fx16)p0y, (fx16)p0z);
+        G3_Vtx((fx16)p0x, (fx16)p0y, (fx16)p0z);
         G3_Vtx((fx16)p1.x, (fx16)p1.y, (fx16)p1.z);
         t += step;
     }

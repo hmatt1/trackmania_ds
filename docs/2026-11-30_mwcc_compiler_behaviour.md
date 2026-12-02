@@ -186,6 +186,11 @@ one change that flips the result was found. Then the change was carried back int
   sound object (`0x02060e30`, 2026-12-02): `vf12` and `func_02062520` matched only with every spilled local declared
   at the top, C style, in the ROM's slot order, and with the helper's call written out (`FX_Whole(FX_MulInline(..))`)
   where its value had to sit between others. Scoping blocks and the order of assignments did not move them.
+  **This holds for scalars only: structs (and arrays, even of one element) get their slots after every scalar.**
+  In the debug drawing (`0x02068b48`, `func_02069074`) the ROM has `i`, three words, `step`, six words, `t` in
+  declaration order; with the points as `VecFx32`-like structs no declaration order gives it (scalars `step`, `t`
+  first), with `fx32 p0x, p0y, p0z; fx32 step; ...` it is exact, and making `step` an array of one moved it after
+  the structs.
 - **A function that returns a class by value returns nothing in `r0`** (the caller passes the buffer), where a
   constructor returns `this`. Two ROM functions that copy-construct a name and store a word, without `adds r0, r4`
   at the end, were `E make(const N&, V) { return E(n, v); }` (plain functions, not templates: a function template's
