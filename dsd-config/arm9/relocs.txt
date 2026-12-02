@@ -9753,31 +9753,31 @@ from:0x020536f6 kind:thumb_call_arm to:0x020106e0 module:main
 from:0x02053716 kind:thumb_call to:0x02077270 module:main
 from:0x0205371c kind:thumb_call to:0x02077270 module:main
 from:0x02053730 kind:thumb_call to:0x02077280 module:main
-from:0x02053738 kind:load to:0x020dd8f0 module:main
-from:0x0205373c kind:load to:0x020dd934 module:main
-from:0x02053740 kind:load to:0x020dd978 module:main
+from:0x02053738 kind:load to:0x020dd8e8 add:0x8 module:main
+from:0x0205373c kind:load to:0x020dd92c add:0x8 module:main
+from:0x02053740 kind:load to:0x020dd970 add:0x8 module:main
 from:0x02053744 kind:load to:0x020e54c0 module:main
 from:0x02053752 kind:thumb_call to:0x02077270 module:main
 from:0x02053758 kind:thumb_call to:0x02077270 module:main
-from:0x02053770 kind:load to:0x020dd8f0 module:main
-from:0x02053774 kind:load to:0x020dd934 module:main
-from:0x02053778 kind:load to:0x020dd978 module:main
+from:0x02053770 kind:load to:0x020dd8e8 add:0x8 module:main
+from:0x02053774 kind:load to:0x020dd92c add:0x8 module:main
+from:0x02053778 kind:load to:0x020dd970 add:0x8 module:main
 from:0x0205377c kind:load to:0x020e54c0 module:main
-from:0x020537b4 kind:load to:0x020dd978 module:main
+from:0x020537b4 kind:load to:0x020dd970 add:0x8 module:main
 from:0x020537b8 kind:load to:0x020e54c0 module:main
-from:0x020537bc kind:load to:0x020dd934 module:main
-from:0x020537c0 kind:load to:0x020dd8f0 module:main
-from:0x020537d4 kind:load to:0x020dd934 module:main
-from:0x020537d8 kind:load to:0x020dd978 module:main
+from:0x020537bc kind:load to:0x020dd92c add:0x8 module:main
+from:0x020537c0 kind:load to:0x020dd8e8 add:0x8 module:main
+from:0x020537d4 kind:load to:0x020dd92c add:0x8 module:main
+from:0x020537d8 kind:load to:0x020dd970 add:0x8 module:main
 from:0x020537dc kind:load to:0x020e54c0 module:main
 from:0x020537f2 kind:thumb_call to:0x02077280 module:main
-from:0x020537fc kind:load to:0x020dd934 module:main
-from:0x02053800 kind:load to:0x020dd978 module:main
+from:0x020537fc kind:load to:0x020dd92c add:0x8 module:main
+from:0x02053800 kind:load to:0x020dd970 add:0x8 module:main
 from:0x02053804 kind:load to:0x020e54c0 module:main
 from:0x02053816 kind:thumb_call to:0x02077280 module:main
-from:0x02053820 kind:load to:0x020dd978 module:main
+from:0x02053820 kind:load to:0x020dd970 add:0x8 module:main
 from:0x02053824 kind:load to:0x020e54c0 module:main
-from:0x02053834 kind:load to:0x020dd978 module:main
+from:0x02053834 kind:load to:0x020dd970 add:0x8 module:main
 from:0x02053838 kind:load to:0x020e54c0 module:main
 from:0x02053846 kind:thumb_call_arm to:0x0202a1ac module:main
 from:0x02053850 kind:thumb_call_arm to:0x0202a18c module:main
