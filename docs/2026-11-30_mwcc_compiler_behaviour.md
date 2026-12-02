@@ -181,6 +181,17 @@ one change that flips the result was found. Then the change was carried back int
   into a register and address fields from it (`ldr r2, =0x8dc; add ip, r0, r2`), where `unk_8DC.f` uses immediate
   offsets. Seen in `0x0203ff90`.
 
+- **Spilled locals get stack slots in the order of their declarations, the first declared at the lowest
+  address; a value an inline helper returns (`int f = helper(x);`) takes its slot after all of them.** Seen in the
+  sound object (`0x02060e30`, 2026-12-02): `vf12` and `func_02062520` matched only with every spilled local declared
+  at the top, C style, in the ROM's slot order, and with the helper's call written out (`FX_Whole(FX_MulInline(..))`)
+  where its value had to sit between others. Scoping blocks and the order of assignments did not move them.
+- **A function that returns a class by value returns nothing in `r0`** (the caller passes the buffer), where a
+  constructor returns `this`. Two ROM functions that copy-construct a name and store a word, without `adds r0, r4`
+  at the end, were `E make(const N&, V) { return E(n, v); }` (plain functions, not templates: a function template's
+  copies go with the other template copies at the end); the entry's constructor is inlined in them and the name's
+  copy constructor stays a call. Seen in the sound object.
+
 ## Order of data
 
 Each global, vtable and string is a section of its own in the object (all at offset 0). The linker places them in

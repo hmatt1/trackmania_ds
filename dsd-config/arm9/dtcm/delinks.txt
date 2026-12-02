@@ -27,6 +27,9 @@ dtcm/unzip_dtcm.o:
 dtcm/unk_02046e5c_dtcm.o:
     .bss        start:0x027e04a4 end:0x027e0504
 
+dtcm/unk_02060e30_dtcm.o:
+    .bss        start:0x027e050c end:0x027e088c
+
 dtcm/glbstate_dtcm.o:
     .bss        start:0x027e08d8 end:0x027e0b3c
 

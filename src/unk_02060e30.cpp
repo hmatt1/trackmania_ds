@@ -1,5 +1,7 @@
 // 0x02060e30..0x02063748 (.text), 0x020d3880..0x020d3890 (.init), 0x020db5fc..0x020db600 (.ctor),
-// 0x020ded30..0x020dee90 (.data), DTCM 0x027e050c..0x027e088c (.bss): one translation unit, Thumb.
+// 0x020ded30..0x020dee88 (.data), DTCM 0x027e050c..0x027e088c (.bss): one translation unit, Thumb.
+// REVISIT: the ROM has 8 zero bytes after this object's string pool (0x020dee88..0x020dee90) that it does not make;
+// they are left to the next object's range. Padding, or this object's data?
 //
 // The sound object behind data_020f35d8: NitroSystem's sound archive, heap and players, with the names of the
 // archive's sequences, sequence archives, streams and wave archives (four vectors of name and number, and one of
@@ -196,18 +198,32 @@ struct Unk_027e050c_E {
     u32 unk_10;  // the frame it started on
 };
 
+// ---- Unk_020dee2c_T (vtable 0x020dee2c): keeps data_020f35d8 pointing at the object while it lives ----
+// REVISIT: defined before the pool's template (and the pool's func_02062f64/func_02062fb8 declared first in it) only
+// because that gives the ROM's order of the template copies (the base's D1 after the pool's first members, those two
+// after the vectors' copies); where the original had them is not known.
+
+struct Unk_020f35d8;
+extern Unk_020f35d8* data_020f35d8;
+
+template <class T>
+struct Unk_020dee2c_T {
+    Unk_020dee2c_T() { data_020f35d8 = (T*)this; }
+    virtual ~Unk_020dee2c_T() { data_020f35d8 = 0; }
+};
+
 // A pool of N slots in two lists, slot 0 heading the free ones and slot 1 the used ones.
 template <class T, int N>
 struct Unk_027e050c_T {
     T nodes[N];
 
+    BOOL func_02062f64(u32 i);
+    BOOL func_02062fb8(u32 list, u32 i);
     Unk_027e050c_T();
     BOOL func_02062b80();
     BOOL func_02062b9c(u32 list, u32 i);
     u32 func_02062bc0(u32 i);
     BOOL func_02062bc8(u32 i);
-    BOOL func_02062f64(u32 i);
-    BOOL func_02062fb8(u32 list, u32 i);
 };
 
 template <class T, int N>
@@ -315,26 +331,18 @@ struct Unk_02060e30_Seq {
 struct Unk_02060e30_E8 {
     Unk_02060e30_Name unk_00;
     Unk_02060e30_No unk_04;
-    Unk_02060e30_E8(const Unk_02060e30_Name& name, Unk_02060e30_No no);
+    Unk_02060e30_E8(const Unk_02060e30_Name& name, Unk_02060e30_No no) : unk_00(name), unk_04(no) {}
 };
 
 // A sequence archive's sequence by name (12 bytes).
 struct Unk_02060e30_E12 {
     Unk_02060e30_Name unk_00;
     Unk_02060e30_Seq unk_04;
-    Unk_02060e30_E12(const Unk_02060e30_Name& name, Unk_02060e30_Seq seq);
+    Unk_02060e30_E12(const Unk_02060e30_Name& name, Unk_02060e30_Seq seq) : unk_00(name), unk_04(seq) {}
 };
 
-// ---- Unk_020dee2c_T and Unk_020f35d8 (vtables 0x020dee2c, 0x020dedb0) ----
 
-struct Unk_020f35d8;
-extern Unk_020f35d8* data_020f35d8;
-
-template <class T>
-struct Unk_020dee2c_T {
-    Unk_020dee2c_T() { data_020f35d8 = (T*)this; }
-    virtual ~Unk_020dee2c_T() { data_020f35d8 = 0; }
-};
+// ---- Unk_020f35d8 (vtable 0x020dedb0), on Unk_020dee2c_T (above) ----
 
 struct Unk_020f35d8 : Unk_020dee2c_T<Unk_020f35d8> {
     virtual BOOL vf2(const char* path, u32 size) = 0;
@@ -457,12 +465,19 @@ struct Unk_020ded30 : Unk_020f35d8 {
             data_027e050c.func_02062b9c(0, i);
         }
     }
-    // The slot of an id that is still the slot's.
-    BOOL isLive(u32 h) {
+    // Frees the slot of an id that is still the slot's.
+    void freeIfLive(u32 h) {
         Unk_02060e30_Id id;
-    *(u32*)&id = h;
+        *(u32*)&id = h;
         u32 i = id.slot;
-        return i != 0xfe && (int)i < 0x20 && data_027e050c.nodes[i].unk_00.serial == id.serial;
+        if (i != 0xfe && (int)i < 0x20) {
+            // REVISIT: the entry's address as a byte offset only so the offset is computed before the pool's
+            // address, as in the ROM (nodes[i] loads the pool first); the original may have had a pool accessor.
+            Unk_027e050c_E& n = *(Unk_027e050c_E*)((u8*)data_027e050c.nodes + i * sizeof(Unk_027e050c_E));
+            if (n.unk_00.serial == id.serial) {
+                freeSlot(i);
+            }
+        }
     }
 };
 
@@ -508,11 +523,11 @@ u32 Unk_020ded30::func_02062778(u32 seqArcNo, u8 bankFlag, u8 waveArcFlag) {
     u32 size = NNS_SndArcGetFileSize(info->fileId);
     int level = NNS_SndHeapSaveState(unk_9C);
     if (NNS_SndArcLoadSeqArc(seqArcNo, unk_9C)) {
-        Unk_02060e30_SeqArcSeq* s =
-            ((Unk_02060e30_SeqArc*)NNS_SndArcGetFileAddress(NNS_SndArcGetSeqArcInfo(seqArcNo)->fileId))->seqs;
+        Unk_02060e30_SeqArc* arc =
+            (Unk_02060e30_SeqArc*)NNS_SndArcGetFileAddress(NNS_SndArcGetSeqArcInfo(seqArcNo)->fileId);
         int n = NNS_SndArcGetSeqArcSeqCount(seqArcNo);
-        for (int i = 0; i < n; i++, s++) {
-            u32 bank = s->bankNo;
+        for (int i = 0; i < n; i++) {
+            u32 bank = arc->seqs[i].bankNo;
             u8 f = unk_C8[bank];
             if ((f & 5) == 0) {
                 unk_C8[bank] = f | bankFlag;
@@ -541,21 +556,16 @@ u32 Unk_020ded30::func_02062778(u32 seqArcNo, u8 bankFlag, u8 waveArcFlag) {
 }
 
 u32 Unk_020ded30::func_02062520(const char* path) {
+    u32 seqMax;
     u32 size;
-    if (path == 0) {
-        size = 0;
-        for (u32 i = 0; i < NNS_SndArcGetSeqCount(); i++) {
-            const NNSSndArcSeqInfo* info = NNS_SndArcGetSeqInfo(i);
-            if (info != 0) {
-                const NNSSndArcPlayerInfo* p = NNS_SndArcGetPlayerInfo(info->playerNo);
-                u32 s = p->heapSize * p->seqMax;
-                if (s > size) {
-                    size = s;
-                }
-            }
-        }
-    } else {
-        void* mem = new u8[0x20000];
+    void* mem;
+    u32 i;
+    u32 arcs;
+    const NNSSndArcSeqInfo* info;
+    u32 seq;
+    size = 0;
+    if (path != 0) {
+        mem = new u8[0x20000];
         unk_C8 = 0;
         unk_9C = NNS_SndHeapCreate(mem, 0x20000);
         u32 used;
@@ -574,17 +584,16 @@ u32 Unk_020ded30::func_02062520(const char* path) {
             }
             used = NNS_SndHeapGetSize(unk_9C) - NNS_SndHeapGetFreeSize(unk_9C);
         }
-        if (used == 0) {
-            size = 0;
-        } else {
-            u32 seqMax = 0;
-            for (u32 i = 0; i < NNS_SndArcGetSeqCount(); i++) {
-                const NNSSndArcSeqInfo* info = NNS_SndArcGetSeqInfo(i);
+        size += used;
+        if (size != 0) {
+            seqMax = 0;
+            for (i = 0; i < NNS_SndArcGetSeqCount(); i++) {
+                info = NNS_SndArcGetSeqInfo(i);
                 u32 s;
                 if (info == 0) {
                     s = 0;
                 } else {
-                    u32 seq = NNS_SndArcGetFileSize(info->fileId);
+                    seq = NNS_SndArcGetFileSize(info->fileId);
                     const NNSSndArcBankInfo* b = NNS_SndArcGetBankInfo(info->bankNo);
                     u32 bank = NNS_SndArcGetFileSize(b->fileId);
                     for (int j = 0; j < 4; j++) {
@@ -592,23 +601,23 @@ u32 Unk_020ded30::func_02062520(const char* path) {
                             bank += NNS_SndArcGetFileSize(NNS_SndArcGetWaveArcInfo(b->waveArcNo[j])->fileId);
                         }
                     }
+                    seq += bank;
                     const NNSSndArcPlayerInfo* p = NNS_SndArcGetPlayerInfo(info->playerNo);
-                    s = seq + bank + p->heapSize * p->seqMax;
+                    s = seq + p->seqMax * p->heapSize;
                 }
-                if (s >= seqMax) {
+                if (seqMax <= s) {
                     seqMax = s;
                 }
             }
-            u32 arcs;
-            if (NNS_SndArcGetSeqArcCount() == 0) {
+            if (NNS_SndArcGetSeqArcCount() < 1) {
                 arcs = 0;
             } else {
                 arcs = func_02062778(0, 1, 2);
-                if (NNS_SndArcGetSeqArcCount() > 1) {
+                if (NNS_SndArcGetSeqArcCount() >= 2) {
                     u32 max = 0;
                     for (u32 i = 1; i < NNS_SndArcGetSeqArcCount(); i++) {
                         u32 s = func_02062778(i, 4, 8);
-                        if (s >= max) {
+                        if (max <= s) {
                             max = s;
                         }
                         for (int k = 0; k < unk_CC; k++) {
@@ -618,7 +627,7 @@ u32 Unk_020ded30::func_02062520(const char* path) {
                     arcs += max;
                 }
             }
-            size = used + seqMax + arcs;
+            size += seqMax + arcs;
             if (unk_9C != 0) {
                 NNS_SndHeapDestroy(unk_9C);
                 unk_9C = 0;
@@ -629,6 +638,19 @@ u32 Unk_020ded30::func_02062520(const char* path) {
             }
         }
         delete[] (u8*)mem;
+    } else {
+        u32 max = 0;
+        for (u32 i = 0; i < NNS_SndArcGetSeqCount(); i++) {
+            const NNSSndArcSeqInfo* info = NNS_SndArcGetSeqInfo(i);
+            if (info != 0) {
+                const NNSSndArcPlayerInfo* p = NNS_SndArcGetPlayerInfo(info->playerNo);
+                u32 s = p->seqMax * p->heapSize;
+                if (s > max) {
+                    max = s;
+                }
+            }
+        }
+        size += max;
     }
     return size + 0x2000;
 }
@@ -742,7 +764,13 @@ BOOL Unk_020ded30::vf3(void* data, u32 size) {
     return TRUE;
 }
 
-Unk_02060e30_E8::Unk_02060e30_E8(const Unk_02060e30_Name& name, Unk_02060e30_No no) : unk_00(name), unk_04(no) {}
+// An entry made by value (returned through the caller's buffer, so it returns nothing, where a constructor returns
+// this). The entry's constructor is inlined here and the name's copy constructor stays a call, as in the ROM.
+// REVISIT: what the original wrote is not known (a function like std::make_pair, whose MSL version takes both
+// arguments by value?); 0x02061fc0 is the same for the 12-byte entry.
+Unk_02060e30_E8 Unk_02060e30_makeE8(const Unk_02060e30_Name& name, Unk_02060e30_No no) {
+    return Unk_02060e30_E8(name, no);
+}
 
 void Unk_020ded30::func_020620c8(Unk_020ded30* self, std::vector<Unk_02060e30_E8>* v, u32 (*count)(),
                                  const char* (*symbol)(int)) {
@@ -752,7 +780,7 @@ void Unk_020ded30::func_020620c8(Unk_020ded30* self, std::vector<Unk_02060e30_E8
         Unk_02060e30_Name name(symbol(i));
         // REVISIT: the number is passed as a struct copied from the counter itself (the ROM keeps i in memory and
         // copies it with ldmia); what the original's type and expression were is not known.
-        v->push_back(Unk_02060e30_E8(name, *(Unk_02060e30_No*)&i));
+        v->push_back(Unk_02060e30_makeE8(name, *(Unk_02060e30_No*)&i));
     }
 }
 
@@ -772,10 +800,9 @@ void Unk_020ded30::vf4() {
     }
 }
 
-// REVISIT: the ROM calls the name's copy constructor here, as in Unk_02060e30_E8's; compiled after func_020620c8
-// (which makes the copy constructor's copy) it is inlined, so inlining is off for this one. Why the original did not
-// inline it is not known.
-Unk_02060e30_E12::Unk_02060e30_E12(const Unk_02060e30_Name& name, Unk_02060e30_Seq seq) : unk_00(name), unk_04(seq) {}
+Unk_02060e30_E12 Unk_02060e30_makeE12(const Unk_02060e30_Name& name, Unk_02060e30_Seq seq) {
+    return Unk_02060e30_E12(name, seq);
+}
 
 void Unk_020ded30::func_02061e08(u32 seqArcNo) {
     if (unk_C4 == 0) {
@@ -783,26 +810,29 @@ void Unk_020ded30::func_02061e08(u32 seqArcNo) {
         if (!NNS_SndArcLoadSeqArc(seqArcNo, unk_9C)) {
             OS_Terminate();
         }
-        Unk_02060e30_SeqArcSeq* s =
-            ((Unk_02060e30_SeqArc*)NNS_SndArcGetFileAddress(NNS_SndArcGetSeqArcInfo(seqArcNo)->fileId))->seqs;
+        Unk_02060e30_SeqArc* arc =
+            (Unk_02060e30_SeqArc*)NNS_SndArcGetFileAddress(NNS_SndArcGetSeqArcInfo(seqArcNo)->fileId);
         int n = NNS_SndArcGetSeqArcSeqCount(seqArcNo);
         u32 last = 0xffffffff;
-        for (int i = 0; i < n; i++, s++) {
+        for (int i = 0; i < n; i++) {
+            Unk_02060e30_SeqArcSeq* s = &arc->seqs[i];
             const char* sym = NNS_SndArcGetSeqArcIdxSymbol(seqArcNo, i);
             if (*sym != 0) {
-                Unk_02060e30_Name name(sym);
-                Unk_02060e30_Seq seq;
-                seq.unk_00 = seqArcNo;
-                seq.unk_02 = i;
-                seq.unk_04 = unk_A8;
-                unk_100.push_back(Unk_02060e30_E12(name, seq));
+                {
+                    Unk_02060e30_Seq seq;
+                    seq.unk_00 = seqArcNo;
+                    seq.unk_02 = i;
+                    seq.unk_04 = unk_A8;
+                    Unk_02060e30_Name name(sym);
+                    unk_100.push_back(Unk_02060e30_makeE12(name, seq));
+                }
                 if (s->unk_00 != 0xffffffff) {
                     u32 bank = s->bankNo;
                     if (bank != last) {
-                        last = bank;
                         if (NNS_SndArcGetFileAddress(NNS_SndArcGetBankInfo(bank)->fileId) == 0) {
                             NNS_SndArcLoadBank(bank, unk_9C);
                         }
+                        last = bank;
                     }
                 }
             }
@@ -896,15 +926,13 @@ u32 Unk_020ded30::vf8(const Unk_02060e30_Name& name) {
         return vf22();
     }
     Unk_02060e30_E12& s = unk_100[i];
-    if (NNS_SndArcPlayerStartSeqArc(&e->unk_04.seq, s.unk_04.unk_00, s.unk_04.unk_02)) {
+    if (!NNS_SndArcPlayerStartSeqArc(&e->unk_04.seq, s.unk_04.unk_00, s.unk_04.unk_02)) {
+        freeIfLive(*(u32*)&e->unk_00);
+        return vf22();
+    }
         vf17(*(u32*)&e->unk_00, 0x7f);
         e->unk_10 = unk_110;
         return *(u32*)&e->unk_00;
-    }
-    if (isLive(*(u32*)&e->unk_00)) {
-        freeSlot(e->unk_00.slot);
-    }
-    return vf22();
 }
 
 u32 Unk_020ded30::vf9(const Unk_02060e30_Name& name, u8 b, int fade) {
@@ -941,7 +969,10 @@ u32 Unk_020ded30::vf10(const Unk_02060e30_Name& name, int fade) {
     if (e == 0) {
         return vf22();
     }
-    if (NNS_SndArcPlayerStartSeq(&e->unk_04.seq, seqNo)) {
+    if (!NNS_SndArcPlayerStartSeq(&e->unk_04.seq, seqNo)) {
+        freeIfLive(*(u32*)&e->unk_00);
+        return vf22();
+    }
         vf17(*(u32*)&e->unk_00, 0x7f);
         if (fade > 0) {
             NNS_SndPlayerMoveVolume(&e->unk_04.seq, 0x7f, Unk_02060e30_frames(fade));
@@ -949,56 +980,60 @@ u32 Unk_020ded30::vf10(const Unk_02060e30_Name& name, int fade) {
         NNS_SndPlayerSetPlayerPriority(&e->unk_04.seq, 0x7f);
         e->unk_10 = unk_110;
         return *(u32*)&e->unk_00;
-    }
-    if (isLive(*(u32*)&e->unk_00)) {
-        freeSlot(e->unk_00.slot);
-    }
-    return vf22();
 }
 
+// The locals declared at the top in this order and the frames written out (not Unk_02060e30_frames) give the ROM's
+// stack slots: spilled locals take slots in declaration order, a helper's result after all of them (as in
+// func_02062520).
 void Unk_020ded30::vf12(u32 h, int fade) {
     if (!vf21(h)) {
         vf22();
         return;
     }
+    NNSSndHandle* h2;
+    u16 tracks;
+    int t;
+    int frames;
+    Unk_027e050c_E* e;
+    u32 i;
     Unk_02060e30_Id id;
     *(u32*)&id = h;
-    int frames = Unk_02060e30_frames(fade);
-    u32 i = id.slot;
-    Unk_027e050c_E& e = data_027e050c.nodes[i];
+    frames = FX_Whole(FX_MulInline(fade, FX32_CONST(60)));
+    i = id.slot;
+    e = &data_027e050c.nodes[id.slot];
     if (id.type == 3) {
-        NNS_SndArcStrmStop(&e.unk_04.strm, frames);
+        NNS_SndArcStrmStop(&e->unk_04.strm, frames);
     } else if (id.type == 5) {
-        NNS_SndWaveOutStop(e.unk_04.wave);
-        NNS_SndWaveOutFreeChannel(e.unk_04.wave);
+        NNS_SndWaveOutStop(e->unk_04.wave);
+        NNS_SndWaveOutFreeChannel(e->unk_04.wave);
     } else {
-        if (unk_110 - e.unk_10 < 8) {
-            e.unk_0C_1 = 1;
+        if (unk_110 - e->unk_10 < 8) {
+            e->unk_0C_1 = 1;
             vf22();
             return;
         }
-        e.unk_0C_1 = 0;
-        e.unk_10 = 0;
-        NNSSndHandle* h = &e.unk_04.seq;
+        e->unk_0C_1 = 0;
+        e->unk_10 = 0;
+        h2 = &e->unk_04.seq;
         SNDPlayerInfo info;
-        NNS_SndPlayerReadDriverPlayerInfo(h, &info);
+        NNS_SndPlayerReadDriverPlayerInfo(h2, &info);
         if (info.activeFlag) {
-            u32 tracks = info.trackBitMask;
-            for (int t = 0; tracks != 0; t++, tracks >>= 1) {
+            tracks = info.trackBitMask;
+            for (t = 0; tracks != 0; t++, tracks >>= 1) {
                 SNDTrackInfo track;
-                if ((tracks & 1) && NNS_SndPlayerReadDriverTrackInfo(h, t, &track)) {
+                if ((tracks & 1) && NNS_SndPlayerReadDriverTrackInfo(h2, t, &track)) {
                     for (int c = 0; c < track.chCount; c++) {
                         SND_StopUnlockedChannel(1 << track.channel[c], 0);
                     }
                 }
             }
         }
-        NNS_SndPlayerStopSeq(h, frames);
+        NNS_SndPlayerStopSeq(h2, frames);
     }
     if (fade == 0) {
         freeSlot(i);
     }
-    e.unk_00.slot = 0xfe;
+    e->unk_00.slot = 0xfe;
     vf22();
 }
 
@@ -1254,12 +1289,11 @@ void Unk_020ded30::vf29() {
     NNS_SndUpdateDriverInfo();
     if (unk_9C != 0) {
         unk_110++;
-        u32 next = data_027e050c.func_02062bc0(1);
-        while (next != 1) {
-            u32 i = next;
+        u32 next;
+        for (u32 i = data_027e050c.func_02062bc0(1); i != 1; i = next) {
             Unk_027e050c_E& e = data_027e050c.nodes[i];
             next = data_027e050c.nodes[i].next;
-            if (e.unk_0C_1 && unk_110 - e.unk_10 > 7) {
+            if (e.unk_0C_1 && unk_110 - e.unk_10 >= 8) {
                 vf12(*(u32*)&e.unk_00, 0);
             } else if (!e.unk_0C_0) {
                 if (e.unk_00.type == 3) {
