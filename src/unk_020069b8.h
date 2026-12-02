@@ -69,6 +69,9 @@ struct Unk_02006a40 {
         unk_24.at(unk_30) = Unk_02006a40_Elem();
         unk_18.push_back(id);
     }
+    // Its two -1 temporaries are data of every object that reads this header; a file whose object in the ROM has
+    // none defines UNK_020069B8_NO_FUNC_02044DB4 first (src/unk_0205d438.cpp).
+#ifndef UNK_020069B8_NO_FUNC_02044DB4
     int func_02044db4() {
         s16 slot = unk_30++;
         if (unk_30 > unk_32) {
@@ -95,6 +98,7 @@ struct Unk_02006a40 {
         unk_0C.at(slot) = id;
         return id;
     }
+#endif
 };
 
 // ARM code in the ROM (0x0203f460, in src/unk_0203df5c.cpp's object).

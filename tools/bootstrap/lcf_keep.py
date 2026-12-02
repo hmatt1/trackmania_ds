@@ -53,6 +53,24 @@ def keep_names(link_path):
     return names
 
 
+def game_keep_names(cmd):
+    """The names of keep.txt next to dsd's config.yaml: functions of the game's own units (src/) that nothing in the
+    ROM refers to but the ROM has, such as the destructors of classes no code constructs (their vtables are kept
+    with them). One name per line; # starts a comment."""
+    cfg = cmd[cmd.index("--config-path") + 1] if "--config-path" in cmd else None
+    if cfg is None:
+        return []
+    path = os.path.join(os.path.dirname(cfg), "keep.txt")
+    if not os.path.isfile(path):
+        return []
+    names = []
+    for line in open(path, encoding="utf-8"):
+        line = line.split("#", 1)[0].strip()
+        if line:
+            names.append(line)
+    return names
+
+
 def main():
     lcf, link_path = sys.argv[1], sys.argv[2]
     cmd = sys.argv[sys.argv.index("--") + 1:]
@@ -62,6 +80,7 @@ def main():
     text = open(lcf, encoding="latin-1").read()
     text = unkeep_exception_tables(lcf, text)
     names = keep_names(link_path)
+    names += [n for n in game_keep_names(cmd) if n not in names]
     if names:
         if "FORCE_ACTIVE" in text:
             sys.exit(f"{lcf}: has a FORCE_ACTIVE block already")

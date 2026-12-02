@@ -202,6 +202,11 @@ the order of their sections, so their order in the object is their order in the 
   - In `0x02046e5c` the nine zero temporaries of the tables' list inserts are created in the order the functions
     that first need them are compiled; the ROM's order needed an unused function that uses the tables in a fixed
     order first (`func_tables_standin`, a guess at an unknown cause).
+  - With virtual bases (`src/unk_0205d438.cpp`, 2026-12-02): each class whose vtable the file makes adds, in this
+    order, its vtable, the construction vtables of its bases, then its VTT; the classes come in the reverse of
+    their order of definition, and a base without virtual functions of its own after them. A simulator of the sort
+    fitted all 24 orders of four such classes, and inverting it gave the class order the ROM needed (and showed
+    that the ROM's batch had fewer header items than ours: see `UNK_020069B8_NO_FUNC_02044DB4`).
 - **A class template's static members** (`s_instance`): the reverse of the order in which the file first refers to
   them. Tested. An unused inline function that refers to them is enough; it makes no code.
 - **Vtables:** the reverse of the order in which their inline functions' copies are emitted, which follows the

@@ -321,7 +321,9 @@ keeps no numbers. Every library object placed in `dsd-config/arm9/delinks.txt` i
   demangled, so a C++ object that grows shows at the next of them.
 - **The link runs without `-nodead`.** The linker removes unused functions of library objects, as the
   game's linker did; a keep list in the linker script (`FORCE_ACTIVE`, written by
-  `tools/bootstrap/lcf_keep.py` from `build/matched_link.toml`) names the functions the ROM has.
+  `tools/bootstrap/lcf_keep.py` from `build/matched_link.toml`) names the functions the ROM has. Game code
+  (`src/`) is kept by what refers to it; `dsd-config/arm9/keep.txt` adds the functions of game units nothing in the
+  ROM refers to (the destructors of `src/unk_0205d438.cpp`'s classes, which no code constructs).
 - **No C++ exception tables: the link runs with `-Cpp_exceptions off`** (`manifest.toml`'s linker flags, since
   2026-11-24). The ROM has none (its `.exceptix` is empty, and none of the 25 action tables of the linked library
   objects is anywhere in it), while CodeWarrior's runtime and MSL C++ objects carry them (every MSL C++ variant

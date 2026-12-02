@@ -1,0 +1,12 @@
+# Functions of the game's own units (src/) that the ROM has although nothing in it refers to them. The link (without
+# -nodead) would remove them; tools/bootstrap/lcf_keep.py puts these names in the linker script's FORCE_ACTIVE list.
+# One name per line.
+
+# src/unk_0205d438.cpp: no code in the ROM constructs these classes (their derived classes' constructors use
+# construction vtables of their own), so only these destructors keep the vtables, VTTs and virtual functions.
+_ZN12Unk_020de8f8D0Ev
+_ZN12Unk_020de978D0Ev
+_ZN12Unk_020de838D0Ev
+_ZN12Unk_020dea7cD0Ev
+_ZN12Unk_020de8b8D0Ev
+_ZN12Unk_020dea38D0Ev
