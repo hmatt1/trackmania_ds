@@ -84,6 +84,7 @@ struct Unk_0206472c_Msg {
     u8 unk_04;
     u8 unk_05;
     u16 unk_06;
+    Unk_0206472c_Msg& operator=(const Unk_0206472c_Msg& o);
 };
 
 struct Unk_0206472c_Arr {
@@ -96,7 +97,7 @@ struct Unk_0206472c_Arr {
 struct Unk_020df420 {
     s16 unk_04;
     Unk_0206472c_Arr* unk_08;
-    Unk_020df420(s16 i, Unk_0206472c_Arr* a) : unk_04(i), unk_08(a) {}
+    Unk_020df420(s16 i, Unk_0206472c_Arr* a);
     virtual Unk_020df420 vf0(int) {
         unk_04 = unk_08->unk_08[unk_04];
         return Unk_020df420(unk_08->unk_08[unk_04], unk_08);
@@ -125,6 +126,22 @@ struct Unk_0206472c_List {
         unk_10.unk_08 = 0;
     }
     s16 func_020685f8(int skip);
+    void push_back(const Unk_0206472c_Msg& m) {
+        if (unk_04 != unk_00) {
+            Unk_0206472c_Msg* n = new (&unk_10.unk_00[unk_0C]) Unk_0206472c_Msg(m);
+            *n = m;
+            if (unk_04 != 0) {
+                unk_10.unk_04[unk_0C] = unk_0A;
+            } else {
+                unk_10.unk_04[unk_0C] = -1;
+            }
+            unk_10.unk_08[unk_0A] = unk_0C;
+            unk_0A = unk_0C;
+            unk_0C = func_020685f8(unk_0C);
+            unk_10.unk_08[unk_0A] = unk_0C;
+            unk_04++;
+        }
+    }
 };
 
 // A pool of N buffers of 0x200 bytes, with a mask of the used ones and their count.
@@ -584,6 +601,14 @@ found:
     return ret;
 }
 
+Unk_0206472c_Msg& Unk_0206472c_Msg::operator=(const Unk_0206472c_Msg& o) {
+    unk_00 = o.unk_00;
+    unk_04 = o.unk_04;
+    unk_05 = o.unk_05;
+    unk_06 = o.unk_06;
+    return *this;
+}
+
 s16 Unk_0206472c_List::func_020685f8(int skip) {
     for (u32 i = 0; i < unk_00; i++) {
         if (unk_10.unk_08[i] == -1 && unk_10.unk_04[i] == -1 && i != skip) {
@@ -592,6 +617,8 @@ s16 Unk_0206472c_List::func_020685f8(int skip) {
     }
     return -1;
 }
+
+Unk_020df420::Unk_020df420(s16 i, Unk_0206472c_Arr* a) : unk_04(i), unk_08(a) {}
 
 void Unk_020def3c::func_02068274(WMPortRecvCallback* cb) {
     if (cb->errcode == WM_ERRCODE_SUCCESS && cb->state == WM_STATECODE_PORT_RECV) {
@@ -613,8 +640,10 @@ void Unk_020def3c::func_02068274(WMPortRecvCallback* cb) {
         buf = 0;
     found:
         m.unk_00 = buf;
-        if (m.unk_00 == 0) {
-            if (cb->port == 0xe) {
+        if (m.unk_00 != 0) {
+            MI_CpuCopy8(cb->data, m.unk_00, cb->length);
+                        unk_EE8.push_back(m);
+        } else if (cb->port == 0xe) {
                                 s16 i = unk_EE8.unk_08;
                 while (i != unk_EE8.unk_0C) {
                     Unk_0206472c_Msg* p = &unk_EE8.unk_10.unk_00[i];
@@ -671,20 +700,7 @@ void Unk_020def3c::func_02068274(WMPortRecvCallback* cb) {
                         m.unk_00 = buf;
                         if (m.unk_00 != 0) {
                             MI_CpuCopy8(cb->data, m.unk_00, cb->length);
-                            if (unk_EE8.unk_04 != unk_EE8.unk_00) {
-                                Unk_0206472c_Msg* n = new (&unk_EE8.unk_10.unk_00[unk_EE8.unk_0C]) Unk_0206472c_Msg(m);
-                                *n = m;
-                                if (unk_EE8.unk_04 == 0) {
-                                    unk_EE8.unk_10.unk_04[unk_EE8.unk_0C] = -1;
-                                } else {
-                                    unk_EE8.unk_10.unk_04[unk_EE8.unk_0C] = unk_EE8.unk_0A;
-                                }
-                                unk_EE8.unk_10.unk_08[unk_EE8.unk_0A] = unk_EE8.unk_0C;
-                                unk_EE8.unk_0A = unk_EE8.unk_0C;
-                                unk_EE8.unk_0C = unk_EE8.func_020685f8(unk_EE8.unk_0C);
-                                unk_EE8.unk_10.unk_08[unk_EE8.unk_0A] = unk_EE8.unk_0C;
-                                unk_EE8.unk_04++;
-                            }
+                            unk_EE8.push_back(m);
                             break;
                         }
                         i = it.unk_04;
@@ -692,23 +708,6 @@ void Unk_020def3c::func_02068274(WMPortRecvCallback* cb) {
                         i = unk_EE8.unk_10.unk_08[i];
                     }
                 }
-            }
-        } else {
-            MI_CpuCopy8(cb->data, m.unk_00, cb->length);
-                        if (unk_EE8.unk_04 != unk_EE8.unk_00) {
-                Unk_0206472c_Msg* n = new (&unk_EE8.unk_10.unk_00[unk_EE8.unk_0C]) Unk_0206472c_Msg(m);
-                *n = m;
-                if (unk_EE8.unk_04 == 0) {
-                    unk_EE8.unk_10.unk_04[unk_EE8.unk_0C] = -1;
-                } else {
-                    unk_EE8.unk_10.unk_04[unk_EE8.unk_0C] = unk_EE8.unk_0A;
-                }
-                unk_EE8.unk_10.unk_08[unk_EE8.unk_0A] = unk_EE8.unk_0C;
-                unk_EE8.unk_0A = unk_EE8.unk_0C;
-                unk_EE8.unk_0C = unk_EE8.func_020685f8(unk_EE8.unk_0C);
-                unk_EE8.unk_10.unk_08[unk_EE8.unk_0A] = unk_EE8.unk_0C;
-                unk_EE8.unk_04++;
-            }
         }
         OS_RestoreInterrupts(e);
     }
@@ -997,13 +996,15 @@ void Unk_020def3c::func_02067a7c() {
         case 0x10:
             func_02066da8();
             break;
+        case 0:
+            break;
         }
         break;
     case 2:
         func_02066b64();
         if (func_02043830() == 0) {
             Unk_0206472c_Parent* p = unk_30;
-            for (u32 i = 0; i < 16; i++, p++) {
+            for (u32 i = 0; i < 16; p++, i++) {
                 if (p->unk_00 != 0 && p->unk_08 != 0x7fffffff && --p->unk_08 == 0) {
                     p->unk_00 = 0;
                 }
@@ -1117,30 +1118,36 @@ void Unk_020def3c::func_0206765c(WMStartParentCallback* cb) {
     if (cb->errcode != WM_ERRCODE_SUCCESS) {
         err = TRUE;
     } else {
-        u16 state = cb->state;
-        if (state == WM_STATECODE_PARENT_START) {
+        switch (cb->state) {
+        case WM_STATECODE_PARENT_START: {
             unk_F20 = 2;
             unk_F16 = 1;
             unk_F18 = 1;
             unk_F1A = 1;
             unk_DBC = 0;
-            u32 send = WM_GetMPSendBufferSize();
-            u32 recv = WM_GetMPReceiveBufferSize();
+            u16 send = WM_GetMPSendBufferSize();
+            u16 recv = WM_GetMPReceiveBufferSize();
             if (unk_F08 != 0) {
                 OS_FreeToHeap(OS_ARENA_MAIN, data_020fc0c0, unk_F08);
                 unk_F10 = 0;
                 unk_F0C = unk_F10;
                 unk_F08 = (void*)unk_F0C;
             }
-            u32 s = ((send & 0xffff) + 0x3f) & ~0x3f;
-            unk_F08 = OS_AllocFromHeap(OS_ARENA_MAIN, data_020fc0c0, s + (((recv & 0xffff) + 0x3f) & ~0x3f) + 0x20);
+            u32 s = (send + 0x3f) & ~0x3f;
+            // REVISIT: the receive size copied, then rounded in place: only so it is computed before the call's
+            // other arguments, as in the ROM (a single expression or a one-use local is evaluated with them).
+            u32 r = recv;
+            r = (r + 0x3f) & ~0x3f;
+            unk_F08 = OS_AllocFromHeap(OS_ARENA_MAIN, data_020fc0c0, s + (r + 0x20));
             unk_F0C = ((u32)unk_F08 + 0x1f) & ~0x1f;
             unk_F10 = unk_F0C + s;
-            if (WM_StartMPEx(func_02067974, (u16*)unk_F10, (u16)recv, (u16*)unk_F0C, (u16)send, 1, 0, FALSE, FALSE,
+            if (WM_StartMPEx(func_02067974, (u16*)unk_F10, recv, (u16*)unk_F0C, send, 1, 0, FALSE, FALSE,
                              FALSE, FALSE) != WM_ERRCODE_OPERATING) {
                 err = TRUE;
             }
-        } else if (state == WM_STATECODE_CONNECTED) {
+            break;
+        }
+        case WM_STATECODE_CONNECTED:
             unk_F16 |= 1 << cb->aid;
             if (unk_F1C != 0 && !unk_F1C(cb)) {
                 unk_F16 &= ~(1 << cb->aid);
@@ -1148,15 +1155,17 @@ void Unk_020def3c::func_0206765c(WMStartParentCallback* cb) {
                     err = TRUE;
                 }
             }
-        } else if (state == WM_STATECODE_DISCONNECTED) {
+            break;
+        case WM_STATECODE_DISCONNECTED: {
             unk_F16 &= ~(1 << cb->aid);
             unk_F18 &= ~(1 << cb->aid);
             unk_F1A &= ~(1 << unk_E54[cb->aid]);
             unk_DDC |= 1 << unk_E54[cb->aid];
             unk_30[cb->aid].unk_00 = 0;
-            u32 slot = unk_E54[cb->aid & 0xff];
+            u8 aid = cb->aid;
+            u8 slot = unk_E54[aid];
             unk_E44[slot] = 0x7f;
-            unk_E54[cb->aid & 0xff] = 0x7f;
+            unk_E54[aid] = 0x7f;
             MI_CpuFill8(unk_E65[slot], 0, 6);
             if (unk_F1A & 0xfffe) {
                 struct {
@@ -1167,6 +1176,8 @@ void Unk_020def3c::func_0206765c(WMStartParentCallback* cb) {
                 r.mask = unk_F1A;
                 func_02068660(&r, 8, 0xffff);
             }
+            break;
+        }
         }
     }
     if (err) {
@@ -1378,9 +1389,6 @@ void Unk_020def3c::func_02067138() {
 
 void Unk_020def3c::func_02066e98() {
     switch (unk_F44) {
-    case 0:
-        func_02067334();
-        break;
     case 1: {
         data_020f5820.romFilePathp = 0;
         if (unk_EC6[0] != 0) {
@@ -1487,6 +1495,9 @@ void Unk_020def3c::func_02066e98() {
         unk_F24 = 1;
         unk_F44 = 6;
         MB_EndToIdle();
+        break;
+    case 0:
+        func_02067334();
         break;
     }
 }
@@ -1741,32 +1752,41 @@ void Unk_020def3c::func_020667c4(WMStartConnectCallback* cb) {
     if (cb->errcode != WM_ERRCODE_SUCCESS) {
         err = TRUE;
     } else {
-        u16 state = cb->state;
-        if (state == WM_STATECODE_CONNECTED) {
+        switch (cb->state) {
+        case WM_STATECODE_CONNECTED: {
             unk_F2C = 4;
             unk_DBC = cb->aid;
             unk_F16 = 1;
             unk_F1A = 1;
-            u32 send = WM_GetMPSendBufferSize();
-            u32 recv = WM_GetMPReceiveBufferSize();
+            u16 send = WM_GetMPSendBufferSize();
+            u16 recv = WM_GetMPReceiveBufferSize();
             if (unk_F08 != 0) {
                 OS_FreeToHeap(OS_ARENA_MAIN, data_020fc0c0, unk_F08);
                 unk_F10 = 0;
                 unk_F0C = unk_F10;
                 unk_F08 = (void*)unk_F0C;
             }
-            u32 s = ((send & 0xffff) + 0x3f) & ~0x3f;
-            unk_F08 = OS_AllocFromHeap(OS_ARENA_MAIN, data_020fc0c0, s + (((recv & 0xffff) + 0x3f) & ~0x3f) + 0x20);
+            u32 s = (send + 0x3f) & ~0x3f;
+            // REVISIT: the receive size copied, then rounded in place: only so it is computed before the call's
+            // other arguments, as in the ROM (a single expression or a one-use local is evaluated with them).
+            u32 r = recv;
+            r = (r + 0x3f) & ~0x3f;
+            unk_F08 = OS_AllocFromHeap(OS_ARENA_MAIN, data_020fc0c0, s + (r + 0x20));
             unk_F0C = ((u32)unk_F08 + 0x1f) & ~0x1f;
             unk_F10 = unk_F0C + s;
-            if (WM_StartMPEx(func_020669f0, (u16*)unk_F10, (u16)recv, (u16*)unk_F0C, (u16)send, 1, 0, FALSE, FALSE,
+            if (WM_StartMPEx(func_020669f0, (u16*)unk_F10, recv, (u16*)unk_F0C, send, 1, 0, FALSE, FALSE,
                              FALSE, FALSE) != WM_ERRCODE_OPERATING) {
                 err = TRUE;
             }
-        } else if (state != WM_STATECODE_BEACON_LOST && state == WM_STATECODE_DISCONNECTED) {
+            break;
+        }
+        case WM_STATECODE_BEACON_LOST:
+            break;
+        case WM_STATECODE_DISCONNECTED:
             unk_DC0.b8 = 1;
             unk_F30 = 4;
             vf18();
+            break;
         }
     }
     if (err) {
@@ -2141,6 +2161,13 @@ found:
     return TRUE;
 }
 
+static inline u16 Unk_clamp11(u16 n) {
+    if (n > 11) {
+        n = 11;
+    }
+    return n;
+}
+
 BOOL Unk_020def3c::func_02065da8(WMStartParentCallback* cb) {
     if (unk_DC8.b0) {
         return FALSE;
@@ -2171,21 +2198,16 @@ found:
         if (i == 0x7f) {
             return FALSE;
         }
-        unk_E65[i][0] = cb->macAddress[0];
-        unk_E65[i][1] = cb->macAddress[1];
-        unk_E65[i][2] = cb->macAddress[2];
-        unk_E65[i][3] = cb->macAddress[3];
-        unk_E65[i][4] = cb->macAddress[4];
-        unk_E65[i][5] = cb->macAddress[5];
+        WM_CopyBssid(cb->macAddress, unk_E65[i]);
     }
     u8 aid = cb->aid;
     unk_E44[i] = aid;
     unk_E54[aid] = i;
     u16* name = (u16*)(cb->ssid + 2);
     u16 len = ((u16*)cb->ssid)[0];
-    unk_10(name, len > 11 ? 11 : len, unk_30[i].unk_CC);
+    unk_10(name, Unk_clamp11(len), unk_30[i].unk_CC);
     unk_30[i].unk_00 = 1;
-    unk_10(name, len > 11 ? 11 : len, data_020f5a84[i]);
+    unk_10(name, Unk_clamp11(len), data_020f5a84[i]);
     data_020f5a80 |= 1 << i;
     unk_DB0 = 1;
     return TRUE;
@@ -2377,7 +2399,7 @@ void Unk_020def3c::func_02065848() {
     unk_2C = 3;
     unk_DC0.b2 = 0;
     unk_DC0.b1 = 0;
-    const MBParentBssDesc* src = MB_GetMultiBootParentBssDesc();
+    const u8* src = MB_GetMultiBootDownloadParameter();
     if (src != 0) {
         unk_30[0].unk_00 = 1;
         MI_CpuCopy8(src, unk_30[0].unk_CC, 0xc);
@@ -2426,17 +2448,23 @@ void Unk_020def3c::func_02065680() {
         break;
     case 0xb:
         if (unk_F30 == 3) {
-            if (--unk_DCC == 0) {
-                unk_F30 = 1;
-                func_020663f0();
-            } else {
+            if (--unk_DCC != 0) {
                 unk_08 = 2;
                 if (WM_Reset(func_02066a48) != WM_ERRCODE_OPERATING) {
                     unk_F30 = 1;
                     func_020663f0();
                 }
+            } else {
+                unk_F30 = 1;
+                func_020663f0();
             }
         }
+        break;
+    case 0xe:
+        OS_CancelAlarm(&unk_E08);
+        unk_E34 = 0;
+        vf47();
+        unk_08 = 0xc;
         break;
     case 0xc:
         if (unk_DC0.b2) {
@@ -2451,19 +2479,13 @@ void Unk_020def3c::func_02065680() {
         if (unk_DC0.b2) {
             unk_DC0.b2 = 0;
             func_020663f0();
-        } else if (unk_F30 == 0) {
-            if (unk_DBA != 0) {
-                func_020653f0();
-            }
-        } else {
+        } else if (unk_F30 != 0) {
             func_020663f0();
+        } else if (unk_DBA != 0) {
+            func_020653f0();
         }
         break;
-    case 0xe:
-        OS_CancelAlarm(&unk_E08);
-        unk_E34 = 0;
-        vf47();
-        unk_08 = 0xc;
+    case 0:
         break;
     }
     if (unk_E34 != 0) {
@@ -2607,6 +2629,12 @@ s32 Unk_020def3c::vf30() {
     return 0;
 }
 
+// REVISIT: the pool reset reads the list's count again at each use (the ROM reloads it after every store), while
+// the destructor's identical loop does not; a volatile read here only. What the original wrote is unknown.
+static inline u32 Unk_count(Unk_0206472c_List& l) {
+    return *(volatile u32*)&l.unk_04;
+}
+
 void Unk_020def3c::func_020652d8() {
     OSIntrMode e = OS_DisableInterrupts();
     data_020f95c0.unk_count = 0;
@@ -2617,8 +2645,8 @@ void Unk_020def3c::func_020652d8() {
     data_020f85a0.unk_mask = 0;
     data_020fa5e0.unk_count = 0;
     data_020fa5e0.unk_mask = 0;
-        while (unk_EE8.unk_04 != 0) {
-        if (unk_EE8.unk_04 != 0) {
+        while (Unk_count(unk_EE8) != 0) {
+        if (Unk_count(unk_EE8) != 0) {
             if (unk_EE8.unk_0C == -1) {
                 unk_EE8.unk_0C = unk_EE8.unk_08;
             }
@@ -2626,17 +2654,17 @@ void Unk_020def3c::func_020652d8() {
             if (n == -1) {
                 n = unk_EE8.unk_0C;
             }
-            if (unk_EE8.unk_04 == 1) {
+            if (Unk_count(unk_EE8) == 1) {
                 unk_EE8.unk_0A = n;
             }
             unk_EE8.unk_10.unk_08[unk_EE8.unk_08] = -1;
             unk_EE8.unk_10.unk_04[unk_EE8.unk_08] = -1;
             unk_EE8.unk_10.unk_04[n] = -1;
-            if (unk_EE8.unk_04 != 1) {
+            if (Unk_count(unk_EE8) != 1) {
                 unk_EE8.unk_10.unk_08[unk_EE8.unk_0A] = unk_EE8.unk_0C;
             }
             unk_EE8.unk_08 = n;
-            unk_EE8.unk_04--;
+            unk_EE8.unk_04 = Unk_count(unk_EE8) - 1;
         }
     }
     unk_F04 = 0;
@@ -2734,15 +2762,17 @@ void Unk_020def3c::func_02065094() {
 }
 
 void Unk_020def3c::func_02064c38(u16 aid, u32 state, void* arg) {
-    u16 bit = 1 << aid;
+    u32 b = 1;
+    b <<= aid;
+    u16 bit = b;
     switch (state) {
     case MB_COMM_PSTATE_CONNECTED:
         if (unk_F44 == 2) {
             OSIntrMode e = OS_DisableInterrupts();
             unk_F38 |= bit;
             OS_RestoreInterrupts(e);
-            u32 i;
-            for (i = 1; i < 16; i = (i + 1) & 0xff) {
+            u8 i;
+            for (i = 1; i < 16; i++) {
                 if (unk_E44[i] == 0x7f) {
                     goto found;
                 }
@@ -2751,21 +2781,17 @@ void Unk_020def3c::func_02064c38(u16 aid, u32 state, void* arg) {
         found:
             if (i != 0x7f) {
                 WMStartParentCallback* cb = (WMStartParentCallback*)arg;
-                unk_E44[i] = aid;
-                unk_E54[aid & 0xff] = i;
-                unk_E65[i][0] = cb->macAddress[0];
-                unk_E65[i][1] = cb->macAddress[1];
-                unk_E65[i][2] = cb->macAddress[2];
-                unk_E65[i][3] = cb->macAddress[3];
-                unk_E65[i][4] = cb->macAddress[4];
-                unk_E65[i][5] = cb->macAddress[5];
+                u8 a = aid;
+                unk_E44[i] = a;
+                unk_E54[a] = i;
+                WM_CopyBssid(cb->macAddress, unk_E65[i]);
                 return;
             }
         }
         break;
     case MB_COMM_PSTATE_DISCONNECTED:
-        if ((bit & unk_F38 & unk_F42) == 0) {
-            u16 m = ~bit;
+        if ((unk_F38 & unk_F42 & bit) == 0) {
+            u16 m = ~b;
             OSIntrMode e = OS_DisableInterrupts();
             unk_F38 &= m;
             unk_F3A &= m;
@@ -2775,32 +2801,20 @@ void Unk_020def3c::func_02064c38(u16 aid, u32 state, void* arg) {
             unk_F42 &= m;
             OS_RestoreInterrupts(e);
             unk_30[aid].unk_00 = 0;
-            u32 slot = unk_E54[aid & 0xff];
+            u8 a = aid;
+            u8 slot = unk_E54[a];
             unk_E44[slot] = 0x7f;
-            unk_E54[aid & 0xff] = 0x7f;
+            unk_E54[a] = 0x7f;
             MI_CpuFill8(unk_E65[slot], 0, 6);
             return;
         }
         break;
-    case MB_COMM_PSTATE_SEND_COMPLETE:
-        unk_F3E &= ~bit;
-        unk_F40 |= bit;
-        break;
-    case MB_COMM_PSTATE_BOOT_STARTABLE: {
-        unk_F40 &= ~bit;
-        unk_F42 |= bit;
-        if (unk_F38 == unk_F42) {
-            MB_EndToIdle();
-            return;
-        }
-        break;
-    }
     case MB_COMM_PSTATE_REQUESTED:
         if (unk_F44 != 2) {
             if (!MB_CommResponseRequest(aid, MB_COMM_RESPONSE_REQUEST_KICK)) {
                 MB_DisconnectChild(aid);
             }
-            u16 m = ~bit;
+            u16 m = ~b;
             OSIntrMode e = OS_DisableInterrupts();
             unk_F38 &= m;
             unk_F3A &= m;
@@ -2809,15 +2823,16 @@ void Unk_020def3c::func_02064c38(u16 aid, u32 state, void* arg) {
             unk_F40 &= m;
             unk_F42 &= m;
             OS_RestoreInterrupts(e);
-            u32 slot = unk_E54[aid & 0xff];
+            u8 a = aid;
+            u8 slot = unk_E54[a];
             unk_E44[slot] = 0x7f;
-            unk_E54[aid & 0xff] = 0x7f;
+            unk_E54[a] = 0x7f;
             MI_CpuFill8(unk_E65[slot], 0, 6);
             return;
         }
         unk_F3A |= bit;
         if (!MB_CommResponseRequest(aid, MB_COMM_RESPONSE_REQUEST_ACCEPT)) {
-            u16 m = ~bit;
+            u16 m = ~b;
             OSIntrMode e = OS_DisableInterrupts();
             unk_F38 &= m;
             unk_F3A &= m;
@@ -2827,9 +2842,10 @@ void Unk_020def3c::func_02064c38(u16 aid, u32 state, void* arg) {
             unk_F42 &= m;
             OS_RestoreInterrupts(e);
             MB_DisconnectChild(aid);
-            u32 slot = unk_E54[aid & 0xff];
+            u8 a = aid;
+            u8 slot = unk_E54[a];
             unk_E44[slot] = 0x7f;
-            unk_E54[aid & 0xff] = 0x7f;
+            unk_E54[a] = 0x7f;
             MI_CpuFill8(unk_E65[slot], 0, 6);
             return;
         }
@@ -2850,6 +2866,46 @@ void Unk_020def3c::func_02064c38(u16 aid, u32 state, void* arg) {
             return;
         }
         break;
+    case MB_COMM_PSTATE_WAIT_TO_SEND: {
+        unk_F3A &= ~bit;
+        unk_F3C |= bit;
+        if (!MB_CommResponseRequest(aid, MB_COMM_RESPONSE_REQUEST_DOWNLOAD)) {
+            u16 m = ~b;
+            OSIntrMode e = OS_DisableInterrupts();
+            unk_F38 &= m;
+            unk_F3A &= m;
+            unk_F3C &= m;
+            unk_F3E &= m;
+            unk_F40 &= m;
+            unk_F42 &= m;
+            OS_RestoreInterrupts(e);
+            MB_DisconnectChild(aid);
+            u8 a = aid;
+            u8 slot = unk_E54[a];
+            unk_E44[slot] = 0x7f;
+            unk_E54[a] = 0x7f;
+            MI_CpuFill8(unk_E65[slot], 0, 6);
+            return;
+        }
+        OSIntrMode e = OS_DisableInterrupts();
+        unk_F3C &= ~bit;
+        unk_F3E |= bit;
+        OS_RestoreInterrupts(e);
+        return;
+    }
+    case MB_COMM_PSTATE_SEND_COMPLETE:
+        unk_F3E &= ~bit;
+        unk_F40 |= bit;
+        break;
+    case MB_COMM_PSTATE_BOOT_STARTABLE: {
+        unk_F40 &= ~bit;
+        unk_F42 |= bit;
+        if (unk_F38 == unk_F42) {
+            MB_EndToIdle();
+            return;
+        }
+        break;
+    }
     case MB_COMM_PSTATE_END: {
         if (unk_F44 == 4) {
             unk_F44 = 5;
@@ -2867,53 +2923,17 @@ void Unk_020def3c::func_02064c38(u16 aid, u32 state, void* arg) {
         }
         break;
     }
-    case MB_COMM_PSTATE_ERROR: {
-        u16 err = *(u16*)arg;
-        if (err < 9) {
-            if (err > 7) {
-                return;
-            }
-            if (err > 2) {
-                return;
-            }
-            if (err == 0) {
-                return;
-            }
-            if (err != 1 && err != 2) {
-                return;
-            }
-        } else if (err != 9) {
-            return;
+    case MB_COMM_PSTATE_ERROR:
+        switch (((MBErrorStatus*)arg)->errcode) {
+        case 1:
+        case 2:
+        case 9:
+            unk_F44 = 7;
+            break;
+        case 8:
+            break;
         }
-        unk_F44 = 7;
         break;
-    }
-    case MB_COMM_PSTATE_WAIT_TO_SEND: {
-        unk_F3A &= ~bit;
-        unk_F3C |= bit;
-        if (MB_CommResponseRequest(aid, MB_COMM_RESPONSE_REQUEST_DOWNLOAD)) {
-            OSIntrMode e = OS_DisableInterrupts();
-            unk_F3C &= ~bit;
-            unk_F3E |= bit;
-            OS_RestoreInterrupts(e);
-            return;
-        }
-        u16 m = ~bit;
-        OSIntrMode e = OS_DisableInterrupts();
-        unk_F38 &= m;
-        unk_F3A &= m;
-        unk_F3C &= m;
-        unk_F3E &= m;
-        unk_F40 &= m;
-        unk_F42 &= m;
-        OS_RestoreInterrupts(e);
-        MB_DisconnectChild(aid);
-        u32 slot = unk_E54[aid & 0xff];
-        unk_E44[slot] = 0x7f;
-        unk_E54[aid & 0xff] = 0x7f;
-        MI_CpuFill8(unk_E65[slot], 0, 6);
-        return;
-    }
     }
 }
 

@@ -138,6 +138,11 @@ one change that flips the result was found. Then the change was carried back int
   - a class template with a static helper;
   - an argument that is a temporary with a destructor;
   - the `register` keyword.
+- **Writing code as an inline member brings the all-or-nothing rule with it.** The wireless layer's message list
+  push, written out in `0x02068274`, inlined placement `new` and the message's assignment; as an inline
+  `push_back` whose body also calls the list's find-free function (which stays a call), placement `new`, the
+  assignment (`0x0206864c`) and find-free all stay calls, as in the ROM. A user-declared memberwise `operator=`
+  gives the ROM's out-of-line copy `0x0206864c`; the implicit copy constructor stays a two-word copy.
 
 ## ARM and Thumb
 
@@ -237,6 +242,24 @@ one change that flips the result was found. Then the change was carried back int
   - **A dead load before a store** (`ldr r0, [r4, #44]; movs r0, #13; str r0, [r4, #44]`) is a volatile read:
     `volatile s32 unk_2C;` plus `(void)unk_2C;` before the store. A volatile member alone reloads on every read but
     stores without reading.
+  - **Empty cases change a switch's whole shape, not only its jump table** (the wireless layer, third run,
+    2026-12-02). `0x02065680`'s jump table starts at 0 in the ROM (`cmp #14`), ours at the lowest case
+    (`subs #10; cmp #4`) until an empty `case 0: break;` was added. `0x02067a7c`'s inner switch on cases 1, 3, 8,
+    15, 16 came out as a jump table for 1..8 under a pivot of 15; with an empty `case 0:` the compiler chose a
+    binary search with pivot 8 and no table, as in the ROM. Where the ROM's tree or table looks wrong for the
+    cases, try one empty case at each value near the lowest.
+  - **A `switch` on a `u16` compares signed** (`bgt`/`blt`: the value is promoted to `int`), while an `if` chain on
+    the same `u16` compares unsigned (`bhi`/`bcs`). The multiboot error code in `0x02064c38` is a switch.
+  - **NitroSDK's small inlines are worth trying wherever the ROM's shape is odd.** `WM_CopyBssid` (six byte copies
+    that reload the source) and `MB_GetMultiBootDownloadParameter()` (whose pointer is the literal `0x027ffbe0`,
+    not `HW_WM_BOOT_BUF + 2`) each solved a function that no hand-written form had matched.
+  - **A local used once is folded into its use; one assigned twice is computed where it is assigned.** The
+    connect callbacks' allocation size: `u32 r = (recv + 0x3f) & ~0x3f;` and then `s + r + 0x20` evaluates the
+    rounding together with the call's other arguments, `u32 r = recv; r = (r + 0x3f) & ~0x3f;` computes it first,
+    as the ROM does.
+  - **Rotated `aid`/`arg`/`bit` registers are not fixed by declaration order.** In `0x02064c38` the ROM has
+    `bit` in r5, `arg` in r6 and `aid` in r7 where ours has r5, r7, r6 the other way round; declaring `bit`
+    first, copying a parameter to a local, or the type of `bit` changed nothing. Still open.
 
 ## Order of data
 
