@@ -92,7 +92,6 @@ void func_02084470(s32* a, s32* b, s32* c);
 s32 func_02078394(Unk_0207841c* p, Unk_020711d4* q, int i, int b);
 void func_020782bc(Unk_0207841c* p, s32 i);
 void func_02077ae0(Unk_02077d68* p, Unk_02071cc4* q, u16 n);
-void func_0207197c(Unk_02071cc4* p, u32 a);
 void func_02077290(int a);
 void func_02077944(Unk_02077d68* p);
 void func_02077d18(Unk_02077d68* p);
@@ -1684,7 +1683,7 @@ void Unk_020dd464::func_020499d8() {
     unk_734 = new Unk_02071cc4();
     unk_738 = new Unk_020711d4();
     unk_730->func_020714c8(0x20, 0x20);
-    func_0207197c(unk_734, data_020ddfd8);
+    unk_734->func_0207197c((void*)data_020ddfd8);
     unk_738->func_02070f2c(data_020ddfd4);
     unk_73C = (u32)unk_730->unk_18.unk_1C;
     unk_740 = unk_734->unk_18->unk_14;
