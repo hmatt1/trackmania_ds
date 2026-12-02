@@ -182,6 +182,10 @@ struct Unk_020069b8_T {
         return r;
     }
     const char* func_020444e4();
+    // Compares the ids (0x0205be40 and 0x0205c5a4 compare through these: written out, the compiler orders the loads
+    // otherwise).
+    bool operator==(const Unk_020069b8_T& other) const { return id == other.id; }
+    bool operator!=(const Unk_020069b8_T& other) const { return id != other.id; }
     Unk_020069b8_T& operator=(const Unk_020069b8_T& other);
     Unk_020069b8_T& func_020443bc(const char* str);
     Unk_020069b8_T(const Unk_020069b8_T& other) : id(other.id) {
