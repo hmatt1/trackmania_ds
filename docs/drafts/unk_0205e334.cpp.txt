@@ -245,7 +245,8 @@ BOOL Unk_020deacc::vf12(Unk_020de838* s, Unk_0205d438_Hit* hit, u32 mask, u32 ex
     Unk_0203fb84_T<Unk_020de838>* p = &unk_04[0];
     BOOL ret = FALSE;
     u32 t = s->unk_04;
-    for (u32 i = 0; i < n; i++) {
+    u32 i;
+    for (i = 0; i < n; i++) {
         Unk_020de838* o = p->ptr;
         if ((o->unk_08 & mask) != 0 && (o->unk_08 & exclude) == 0 && s != o) {
             Unk_020f5734& e = data_020f5734[t][o->unk_04];
@@ -254,10 +255,11 @@ BOOL Unk_020deacc::vf12(Unk_020de838* s, Unk_0205d438_Hit* hit, u32 mask, u32 ex
                 Unk_020de838* x = b ? s : o;
                 Unk_020de838* y = b ? o : s;
                 if (e.unk_00(x, y, hit)) {
-                    if (hit == 0) {
+                    if (hit != 0) {
+                        ret = TRUE;
+                    } else {
                         return TRUE;
                     }
-                    ret = TRUE;
                 }
             }
         }
@@ -302,39 +304,69 @@ void Unk_020deacc::vf16() {
     Unk_020f57b8_Table::func_releaseAll();
 }
 
+struct Unk_0205e334_V {
+    Unk_0205e334_V(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
+    fx32 x, y, z;
+};
+
+static inline void Unk_0205e334_scale(fx32* r, fx32 w, fx32 x, fx32 y, fx32 z) {
+    r[0] = FX_MUL(x, w);
+    r[1] = FX_MUL(y, w);
+    r[2] = FX_MUL(z, w);
+}
+
+static inline void Unk_0205e334_row(fx32* r, fx32 x, fx32 y, fx32 z) {
+    r[0] = x;
+    r[1] = y;
+    r[2] = z;
+}
+
 void Unk_020deacc::vf17(u32 a, u32 b) {
+    u32 i;
+    Unk_020f5728* d;
     u32 n = unk_04.size();
     if (data_020f5728 == 0) {
         data_020f5728 = new Unk_020f5728();
     }
-    Unk_020f5728* d = data_020f5728;
-    for (u32 i = 0; i < n; i++) {
+    d = data_020f5728;
+    for (i = 0; i < n; i++) {
         Unk_020de838* s = unk_04[i].ptr;
         d->unk_00 = Unk_020f5728_Col();
         switch (s->unk_04) {
         case 0: {
-            Unk_020de8f8* p = (Unk_020de8f8*)s;
-            d->func_0205afc0(&p->unk_50, p->unk_5C);
+            const VecFx32* c = &((Unk_020de8f8*)s)->unk_50;
+            d->func_0205afc0(c, ((const fx32*)c)[3]);
             break;
         }
         case 1: {
             Unk_020de978* p = (Unk_020de978*)s;
+            const VecFx32* c = &p->unk_50;
             MtxFx43 m;
-            fx32 w = p->unk_5C.x * 2;
-            m._00 = FX_MulInline(-p->unk_68[0].x, w);
-            m._01 = FX_MulInline(-p->unk_68[0].y, w);
-            m._02 = FX_MulInline(-p->unk_68[0].z, w);
-            w = p->unk_5C.y * 2;
-            m._10 = FX_MulInline(p->unk_68[1].x, w);
-            m._11 = FX_MulInline(p->unk_68[1].y, w);
-            m._12 = FX_MulInline(p->unk_68[1].z, w);
-            w = p->unk_5C.z * 2;
-            m._20 = FX_MulInline(-p->unk_68[2].x, w);
-            m._21 = FX_MulInline(-p->unk_68[2].y, w);
-            m._22 = FX_MulInline(-p->unk_68[2].z, w);
+            {
+                fx32 z = -c[2].z;
+                fx32 y = -c[2].y;
+                fx32 x = -c[2].x;
+                fx32 w = c[1].x * 2;
+                m._00 = FX_MUL(x, w);
+                m._01 = FX_MUL(y, w);
+                m._02 = FX_MUL(z, w);
+            }
+            {
+                fx32 w = c[1].y * 2;
+                Unk_0205e334_row(&m._10, FX_MUL(c[3].x, w), FX_MUL(c[3].y, w), FX_MUL(c[3].z, w));
+            }
+            {
+                fx32 z = -c[4].z;
+                fx32 y = -c[4].y;
+                fx32 x = -c[4].x;
+                fx32 w = c[1].z * 2;
+                m._20 = FX_MUL(x, w);
+                m._21 = FX_MUL(y, w);
+                m._22 = FX_MUL(z, w);
+            }
             m._30 = p->unk_50.x;
-            m._31 = p->unk_50.y;
-            m._32 = p->unk_50.z;
+            m._31 = c->y;
+            m._32 = c->z;
             d->func_0205af28(&m);
             break;
         }
