@@ -22,6 +22,8 @@ struct Unk_020f5728_Col {
     fx32 unk_0C;
 
     Unk_020f5728_Col() : unk_00(FX32_ONE), unk_04(FX32_ONE), unk_08(FX32_ONE), unk_0C(FX32_ONE) {}
+    // src/unk_0206daa8.cpp's colours.
+    Unk_020f5728_Col(fx32 a, fx32 b, fx32 c, fx32 d) : unk_00(a), unk_04(b), unk_08(c), unk_0C(d) {}
     Unk_020f5728_Col(const Unk_020f5728_Col& o) : unk_00(o.unk_00), unk_04(o.unk_04), unk_08(o.unk_08), unk_0C(o.unk_0C) {}
 };
 

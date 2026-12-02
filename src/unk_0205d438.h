@@ -173,6 +173,8 @@ struct Unk_020de8b8 : Unk_020dea7c {
 // REVISIT: vf2..vf5 have the same code as Unk_020de838's but are functions of their own (0x0205d984..0x0205d9bc), so
 // the class overrides them; written out again here. A macro or a template the original shared would explain it.
 struct Unk_020dea38 : Unk_020de838 {
+    // src/unk_0206daa8.cpp's shape of type 2 (inlined there).
+    Unk_020dea38(u32 type, u32 mask) : Unk_020de838(type, mask) {}
     virtual ~Unk_020dea38() {}
     virtual BOOL vf1(const VecFx32* p);
     virtual void vf2(MtxFx43* m);

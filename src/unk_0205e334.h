@@ -29,15 +29,32 @@ struct Unk_020deacc_Seg {
     std::vector<Unk_0205d438_Hit>* unk_1C;
 };
 
-// The shape of type 2 (0x2a0 bytes, from the pool data_020fbebc): its functions are another object's.
+// What the shape of type 2 keeps in unk_58 (0x30 bytes): a hit among two words.
+struct Unk_0206e6c4_58 {
+    u32 unk_00;
+    Unk_0205d438_Hit unk_04;
+    u32 unk_2C;
+};
+
+extern "C" Unk_020fbef4 data_020fbebc;
+
+// The shape of type 2 (0x2a0 bytes, from the pool data_020fbebc; src/unk_0206daa8.cpp): a collision mesh of the 12th
+// table (unk_54, by the name unk_50) and twelve hits.
 struct Unk_0206e6c4 : Unk_020dea38 {
-    u8 unk_50[0x248];
+    Unk_020069b8_T<Unk_020f35f0> unk_50;
+    Unk_0204cc20_T<Unk_020f57b8> unk_54;
+    Unk_0206e6c4_58 unk_58[12];
 
     Unk_0206e6c4(Unk_020069b8_T<Unk_020f35f0> k, u32 v);
     virtual ~Unk_0206e6c4();
     virtual BOOL vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit);
+    virtual void vf3(u32 a, u32 b);
+    virtual void vf4(u32 a, u32 b);
+    virtual void vf5(u32 a, u32 b, u32 c);
     virtual void vf8(u32 a, u32 b);
     virtual BOOL vf9(std::vector<Unk_020deacc_Seg>* segs, VecFx32* lo, VecFx32* hi);
+    void func_0206dd68(u32 a, u32 b);
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fbebc, p, size, size); }
 };
 
 // The base keeps its s_instance (0x020f57b4, the object's .bss) pointing at the object while it lives (vtable

@@ -1,0 +1,225 @@
+// 0x0206daa8..0x0206fe2c (.text), 0x020d38bc..0x020d3a9c (.init), 0x020dfbdc..0x020dfd5c (.data), 0x020fbdec..0x020fbee8
+// (.bss): one translation unit, ARM (its header-defined inline copies Thumb).
+//
+// Unk_0206e6c4, the shape of type 2 (src/unk_0205d438.h's Unk_020dea38 over a collision mesh of the 12th table,
+// src/unk_020df9c0.h): made in its pool by src/unk_0205e334.cpp's vf5/vf6, it tests a segment against the mesh's
+// triangles near it (vf0), passes the matrix calls on to the mesh and draws the triangles near a point (vf8). Its vf9
+// is ITCM code (0x01ff9d5c, another part of this object). The object also defines the four shapes' pools and the
+// triangle list vf0 fills (data_020fbe2c).
+// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// DRAFT (docs/drafts): not built; see docs/2026-12-02_object_0206daa8_notes.md.
+#include <nitro.h>
+#include <string.h>
+
+#include "unk_02046e5c.h"
+// The 12th table (its other functions are in the objects at 0x0205e334 and 0x02069814).
+UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
+typedef Unk_0204c114_T<Unk_020f57b8> Unk_020f57b8_Table;
+#include "unk_0205e334.h"
+#include "unk_020df9c0.h"
+#include "unk_020f5728.h"
+
+// A material's entry added to a shape's list. Thumb, like the headers: the vector's functions it uses are made
+// Thumb here and stay calls in the ARM constructor (an ARM function does not inline Thumb ones).
+// REVISIT: the helper is a guess from that: the original may have had it in a header (src/unk_0205d438.h, read in
+// Thumb) as a member of Unk_020de838. Unk_020de838_E's counted pointer is a material's value table (Unk_020dfa24),
+// not a shape.
+static inline void Unk_020de838_add(Unk_020de838* s, const Unk_02069814_Id& id, Unk_020de838* p) {
+    u32 n = s->unk_44.size();
+    s->unk_44.resize(n + 1);
+    Unk_020de838_E& e = s->unk_44[n];
+    e.unk_00 = id;
+    e.unk_04 = p;
+}
+
+#include <nitro/code32.h>
+
+#include "unk_0204c114_impl.h"
+
+// The segment against one triangle (ITCM, another part of this object): the triangle as its first point's edges e1,
+// e2 and the segment's start from it d; the hit when there is one and hit is not 0.
+extern "C" BOOL func_01ffa424(const Unk_0205d438_Seg* seg, const VecFx32* e1, const VecFx32* e2, const VecFx32* d,
+                              Unk_0205d438_Hit* hit);
+
+// What vf8 draws within (FX32_CONST(100), set by the static initializer).
+// REVISIT: the initializer through an inline function is a guess: the ROM sets it in the static initializer (0x64000),
+// which a constant does not give (it goes to .data), and vf8 loads it once before its loop, which a class object
+// (whose address the initializer takes) does not give.
+static inline fx32 Unk_0206daa8_lim() { return FX32_CONST(100); }
+static fx32 data_020fbdec = Unk_0206daa8_lim();
+
+// The triangles vf0 tests (the mesh's segment query fills it).
+extern "C" std::vector<u32> data_020fbe2c;
+
+// The shapes' pools.
+extern "C" Unk_020fbef4 data_020fbe38;
+extern "C" Unk_020fbef4 data_020fbe64;
+extern "C" Unk_020fbef4 data_020fbe90;
+extern "C" Unk_020fbef4 data_020fbebc;
+Unk_020fbef4 data_020fbe38(8, "dsSpherePrimitive");
+Unk_020fbef4 data_020fbe64(8, "dsBox3dPrimitive");
+Unk_020fbef4 data_020fbe90(2, "dsPlane3dPrimitive");
+Unk_020fbef4 data_020fbebc(4, "dsTrimeshPrimitive");
+std::vector<u32> data_020fbe2c;
+
+static inline Unk_020f5728* Unk_020f5728_get() {
+    if (data_020f5728 == 0) {
+        data_020f5728 = new Unk_020f5728();
+    }
+    return data_020f5728;
+}
+
+static inline Unk_020df9c0* Unk_0206e6c4_mesh(Unk_0206e6c4* s) { return (Unk_020df9c0*)s->unk_54.p.ptr; }
+
+Unk_0206e6c4::Unk_0206e6c4(Unk_020069b8_T<Unk_020f35f0> k, u32 v) : Unk_020dea38(2, v), unk_50(k) {
+    unk_54 = Unk_020f57b8_Table::Single::getInstance()->func_0204c114(unk_50, 0);
+    std::vector<Unk_02069814_Mat>& mats = Unk_0206e6c4_mesh(this)->unk_50;
+    u32 n = mats.size();
+    for (u32 i = 0; i < n; i++) {
+        Unk_02069814_Mat& mat = mats[i];
+        Unk_020de838* p = (Unk_020de838*)(void*)mat.unk_04.ptr;
+        Unk_020de838_add(this, mat.unk_00, p);
+    }
+}
+
+Unk_0206e6c4::~Unk_0206e6c4() {}
+
+BOOL Unk_0206e6c4::vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit) {
+    Unk_0205d438_Hit* ph;
+    u32 best_i;
+    Unk_020df9c0* m;
+    u32 n;
+    s16* nrm;
+    Unk_02069814_Tri* tris;
+    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->unk_08) {
+        m = Unk_0206e6c4_mesh(this);
+        data_020fbe2c.clear();
+        m->func_0206b83c((const Unk_02069814_Seg*)seg, &data_020fbe2c);
+        Unk_02069814_Vtx* v = &*m->unk_14.begin();
+        nrm = &*m->unk_F4.begin();
+        tris = &*m->unk_2C.begin();
+        best_i = (u32)-1;
+        Unk_0205d438_Hit h;
+        n = data_020fbe2c.size();
+        Unk_0205d438_Hit best;
+        ph = hit != 0 ? &h : 0;
+        for (u32 i = 0; i < n; i++) {
+            u32 t = data_020fbe2c[i];
+            Unk_02069814_Tri* tri = &tris[t];
+            Unk_02069814_Vtx* a = &v[tri->unk_00];
+            fx32 z = a->z;
+            fx32 x = a->x;
+            fx32 y = a->y;
+            VecFx32 e1;
+            VecFx32 e2;
+            VecFx32 d;
+            d.z = seg->unk_00.z - z;
+            d.y = seg->unk_00.y - y;
+            Unk_02069814_Vtx* b = &v[tri->unk_02];
+            Unk_02069814_Vtx* c = &v[tri->unk_04];
+            d.x = seg->unk_00.x - x;
+            e1.x = b->x - x;
+            e1.y = b->y - y;
+            e2.y = c->y - y;
+            e2.x = c->x - x;
+            e1.z = b->z - z;
+            e2.z = c->z - z;
+            if (func_01ffa424(seg, &e1, &e2, &d, ph)) {
+                if (ph != 0) {
+                    if ((s32)best_i < 0 || h.unk_00 < best.unk_00) {
+                        best.unk_00 = h.unk_00;
+                        best.unk_14.x = nrm[t * 3];
+                        best.unk_14.y = nrm[t * 3 + 1];
+                        best.unk_14.z = nrm[t * 3 + 2];
+                        best_i = i;
+                    }
+                } else {
+                    return TRUE;
+                }
+            }
+        }
+        if ((s32)best_i >= 0) {
+            hit->unk_00 = best.unk_00;
+            hit->unk_14 = best.unk_14;
+            hit->unk_04 = 0;
+            hit->unk_08 = seg->unk_0C;
+            hit->unk_08.x = FX_MulInline(hit->unk_08.x, best.unk_00);
+            hit->unk_08.y = FX_MulInline(hit->unk_08.y, best.unk_00);
+            hit->unk_08.z = FX_MulInline(hit->unk_08.z, best.unk_00);
+            hit->unk_08.x += seg->unk_00.x;
+            hit->unk_08.y += seg->unk_00.y;
+            hit->unk_08.z += seg->unk_00.z;
+            hit->unk_24 = this;
+            if (unk_44.size() == 0) {
+                hit->unk_20 = -1;
+            } else {
+                hit->unk_20 = m->unk_44[data_020fbe2c[best_i]];
+            }
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+void Unk_0206e6c4::func_0206dd68(u32 a, u32 b) {
+    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->unk_08) {
+        Unk_0206e6c4_mesh(this)->func_0206abc0((const MtxFx43*)a, (const MtxFx43*)b);
+    }
+}
+
+void Unk_0206e6c4::vf3(u32 a, u32 b) {
+    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->unk_08) {
+        Unk_0206e6c4_mesh(this)->func_0206ad28((const MtxFx43*)a, (const MtxFx43*)b);
+    }
+}
+
+void Unk_0206e6c4::vf4(u32 a, u32 b) {
+    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->unk_08) {
+        Unk_0206e6c4_mesh(this)->func_0206b10c();
+    }
+}
+
+void Unk_0206e6c4::vf5(u32 a, u32 b, u32 c) {
+    if (unk_54.p.ptr != 0 && unk_54.p.ptr != 0 && unk_54.p.ptr->unk_08) {
+        Unk_0206e6c4_mesh(this)->func_0206b07c(a, b, c);
+    }
+}
+
+void Unk_0206e6c4::vf8(u32 a, u32 b) {
+    const VecFx32* p = (const VecFx32*)a;
+    Unk_020df9c0* m = Unk_0206e6c4_mesh(this);
+    u16 n = m->unk_2C.size();
+    Unk_02069814_Tri* t = &*m->unk_2C.begin();
+    Unk_02069814_Vtx* v = &*m->unk_14.begin();
+    Unk_020f5728* d = Unk_020f5728_get();
+    Unk_020f5728_Col cols[4] = {
+        Unk_020f5728_Col(FX32_CONST(0.45), FX32_CONST(0.45), FX32_CONST(0.45), FX32_ONE),
+        Unk_020f5728_Col(FX32_CONST(0.35), FX32_CONST(0.35), FX32_CONST(0.35), FX32_ONE),
+        Unk_020f5728_Col(FX32_CONST(0.3), FX32_CONST(0.3), FX32_CONST(0.3), FX32_ONE),
+        Unk_020f5728_Col(FX32_CONST(0.4), FX32_CONST(0.4), FX32_CONST(0.4), FX32_ONE),
+    };
+    int k = 0;
+    d->unk_00 = cols[k++];
+    u32 i;
+    fx32 lim;
+    for (i = 0, lim = data_020fbdec; i < n; i++, t++) {
+        Unk_02069814_Vtx& a0 = v[t->unk_00];
+        Unk_02069814_Vtx& a1 = v[t->unk_02];
+        Unk_02069814_Vtx& a2 = v[t->unk_04];
+        if (MATH_ABS(p->x - a0.x) <= lim && MATH_ABS(p->y - a0.y) <= lim && MATH_ABS(p->z - a0.z) <= lim) {
+            d->func_0205ae14(&a0, &a1, &a2);
+            d->unk_00 = cols[k];
+            k++;
+            if (k > 3) {
+                k = 0;
+            }
+        }
+    }
+    if (b) {
+        m->func_0206b42c(p);
+    }
+}
+
+extern "C" void func_0206daa8(Unk_0206e6c4* p, u32 a, u32 b, u32 c) {
+    Unk_0206e6c4_mesh(p)->func_0206b3dc(a, b, c);
+}
