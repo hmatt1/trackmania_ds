@@ -212,6 +212,31 @@ one change that flips the result was found. Then the change was carried back int
   at the end, were `E make(const N&, V) { return E(n, v); }` (plain functions, not templates: a function template's
   copies go with the other template copies at the end); the entry's constructor is inlined in them and the name's
   copy constructor stays a call. Seen in the sound object.
+- **Seen in the wireless layer's draft (`0x0206472c`, 2026-12-02), each fixed a function there:**
+  - **A loop's end written as one past the array (`p < pool.unk_00[N]`) and as the next member
+    (`p < &pool.unk_mask`) give different code** although the address is the same: with the member, the compiler
+    reuses the end register for the mask store in the loop; with `unk_00[N]` it loads the literal again, as the ROM
+    does. Expressions are CSE'd by form, not by value.
+  - **A field read in a loop's test is not hoisted when the loop stores to memory** (even on the path that breaks
+    out): the ROM's hoisted `cb->data` needed `u32* d = (u32*)cb->data;` before the loop.
+  - **`1 << i` written in each test, not through a `u32 bit = 1 << i;` local, changed the register order** of a
+    two-mask counting loop.
+  - **Switch: a jump table needs enough cases in the range.** A `switch` on 3, 4, 6, 11, 14, 19, 20 gave a compare
+    tree; the ROM's jump table (0..20) came with `case 0: case 1: case 2: break;` added. **The case blocks are
+    emitted in source order**, so the ROM's block order is the source's case order (also in `0x02066230`, where
+    `case 8` had to follow `case 10`).
+  - **`if (a == 2 || a == 3)` becomes a range test** (`subs; cmp #1; bhi`); the ROM's two compares came from
+    `switch (a) { case 2: case 3: ... }` (or a `goto`).
+  - **A narrow argument is passed without truncation only when the compiler knows its range:** a ternary of two
+    constants passed to a `u16` parameter is truncated (`lsls/lsrs`) unless the constants are `(u16)` casts; a `u16`
+    local passed to a `u32` parameter is not. The ROM's untruncated `unk_10` calls needed the function pointer's
+    parameter as `u32` and the `u16` callback cast to it.
+  - **A byte-compare chain materializes a `BOOL` only when the source does** (`BOOL same; if (...) same = TRUE; else
+    same = FALSE; if (same) ...`), and indexing the row through a pointer local (`u8* m = arr[i];`) gives
+    `base + i * 6` with small offsets where `arr[i][k]` gives `this + i * 6` with a literal per offset.
+  - **A dead load before a store** (`ldr r0, [r4, #44]; movs r0, #13; str r0, [r4, #44]`) is a volatile read:
+    `volatile s32 unk_2C;` plus `(void)unk_2C;` before the store. A volatile member alone reloads on every read but
+    stores without reading.
 
 ## Order of data
 
