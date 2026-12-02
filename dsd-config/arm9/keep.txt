@@ -2,15 +2,5 @@
 # -nodead) would remove them; tools/bootstrap/lcf_keep.py puts these names in the linker script's FORCE_ACTIVE list.
 # One name per line.
 
-# src/unk_0205d438.cpp: no code in the ROM constructs these classes (their derived classes' constructors use
-# construction vtables of their own), so only these destructors keep the vtables, VTTs and virtual functions.
-# REVISIT: overlays 2 and 3 do not refer to these destructors or their vtables (checked against their relocs.txt).
-# The ROM's references to the vtables are from the derived classes' VTTs: 0x020deb6c and 0x020debcc (the object at
-# 0x0205e334, docs/2026-12-02_object_0205e334_notes.md) and 0x020e0cf8 (a later object). Once those objects link,
-# try removing these lines.
-_ZN12Unk_020de8f8D0Ev
-_ZN12Unk_020de978D0Ev
-_ZN12Unk_020de838D0Ev
-_ZN12Unk_020dea7cD0Ev
-_ZN12Unk_020de8b8D0Ev
-_ZN12Unk_020dea38D0Ev
+# (Empty since 0x0205e334 links: the shapes' destructors of src/unk_0205d438.cpp, listed here before, are kept by the
+# derived classes' VTTs in src/unk_0205e334.cpp and the box's VTT at 0x020e0cf4.)

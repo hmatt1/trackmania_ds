@@ -1,15 +1,23 @@
 // 0x0205e334..0x02060598 (.text), 0x020d3860..0x020d3880 (.init), 0x020db5f8 (.ctor), 0x020deacc..0x020decf8
 // (.data), 0x020f5734..0x020f57bc (.bss): one translation unit, Thumb.
 //
-// Unk_020deacc (src/unk_0205e334.h), the object behind data_020f57b4: the shapes of src/unk_0205d438.h made in their
-// pools (vf2..vf6), tested in pairs by type through data_020f5734 (vf7, vf12), against segments (vf8, and vf10/vf11
-// for the segments of a frame) and drawn through data_020f5728 (vf17). The object's functions come in the reverse of
-// their order here, after the copies of the inline functions its vtable needs.
+// Unk_020deacc (src/unk_0205e334.h), the object behind 0x020f57b4 (Unk_020dec44_T<Unk_020debe8>::s_instance): the
+// shapes of src/unk_0205d438.h made in their pools (vf2..vf6), tested in pairs by type through data_020f5734 (vf7,
+// vf12), against segments (vf8, and vf10/vf11 for the segments of a frame) and drawn through data_020f5728 (vf17). The
+// object's functions come in the reverse of their order here, after the copies of the inline functions its vtable
+// needs.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
 #include <string.h>
 
 #include "unk_02046e5c.h"
+// The 12th table (src/unk_02046e5c.h): its s_instance is this object's 0x020f57b8.
+UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
+typedef Unk_0204c114_T<Unk_020f57b8> Unk_020f57b8_Table;
+// REVISIT: stand-in (no code, no data). Template copies come out in the order their classes are instantiated, and
+// the ROM has the table's vector code (0x0205f55c..) before the shapes' vector's; naming the class here, before
+// unk_0205e334.h, does that. What instantiated it first in the original is not known (a header?).
+enum { Unk_0205e334_tablesize = sizeof(Unk_020f57b8_Table) };
 #include "unk_0205e334.h"
 #include "unk_020f5728.h"
 
@@ -26,25 +34,24 @@ extern "C" Unk_020fbef4 data_020fbe90;
 extern "C" Unk_020fbef4 data_020fbebc;
 extern "C" std::vector<u32> data_020fbe2c;
 
-// The 12th table (src/unk_02046e5c.h): its s_instance is this object's data_020f57b8.
-UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
-typedef Unk_0204c114_T<Unk_020f57b8> Unk_020f57b8_Table;
 
 Unk_020f5734 data_020f5734[4][4];
-Unk_020debe8* data_020f57b4;
 
 // ---- the shapes made here: a plane, a sphere (vtables 0x020deb28, 0x020deb88) and a box (another object's) ----
 
-struct Unk_020deb28 : Unk_020de8b8 {
-    Unk_020deb28(const VecFx32* n, fx32 d, u32 mask, s32 v) : Unk_020de8b8(n, d, mask, v) {}
-    virtual ~Unk_020deb28();
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fbe90, p, size, size); }
-};
-
+// REVISIT: the sphere's class is defined before the plane's, and both destructors inline in the class, only for
+// the ROM's order: their destructor copies (0x0205f4ac..) come sphere then plane, after the interface's, and the
+// thunks (0x020604a8..) likewise. With out-of-class destructors they came after the interface's in the other order.
 struct Unk_020deb88 : Unk_020de8f8 {
     Unk_020deb88(fx32 r, u32 mask) : Unk_020de8f8(r, mask) {}
-    virtual ~Unk_020deb88();
+    virtual ~Unk_020deb88() {}
     static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fbe38, p, size, size); }
+};
+
+struct Unk_020deb28 : Unk_020de8b8 {
+    Unk_020deb28(const VecFx32* n, fx32 d, u32 mask, s32 v) : Unk_020de8b8(n, d, mask, v) {}
+    virtual ~Unk_020deb28() {}
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fbe90, p, size, size); }
 };
 
 struct Unk_020e0d14 : Unk_020de978 {
@@ -53,9 +60,6 @@ struct Unk_020e0d14 : Unk_020de978 {
     virtual BOOL vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit);
 };
 
-Unk_020deb28::~Unk_020deb28() {}
-
-Unk_020deb88::~Unk_020deb88() {}
 
 // ---- Unk_020deacc ----
 
@@ -104,7 +108,8 @@ Unk_020de838* Unk_020deacc::vf6(const Unk_020069b8_T<Unk_020f35f0>& k, u32 a, u3
 // REVISIT: the shapes' type (Unk_020de838::unk_04) is declared volatile only for this function: read volatile, the
 // two types are loaded at their statements, before the table's address, as in the ROM, and that register pressure
 // gives the ROM's allocation (b moved to r5, hit to r2 at entry). With plain reads the loads are sunk into the
-// index and hit stays in r3 (27 rows); every other shape tried is in docs/2026-12-02_object_0205e334_notes.md.
+// index and hit stays in r3 (27 rows); about 570 other shapes (two-dimensional and flat indexings, row pointers,
+// dummy assignments, pragmas) gave 6 to 33 rows.
 // Reading only this function's two loads through `*(volatile u32*)&` gives the same code.
 static inline BOOL Unk_0205e334_test(Unk_020de838* a, Unk_020de838* b, Unk_0205d438_Hit* hit) {
     u32 ta = a->unk_04;
@@ -303,6 +308,7 @@ void Unk_020deacc::vf15() {
     unk_04.clear();
     Unk_020f57b8_Table::func_releaseAll();
     Unk_020f57b8_Table* t = Unk_020f57b8_Table::Single::getInstance();
+    // REVISIT: an empty walk of the table's list: the ROM's loop has no body left (a debug print compiled out?).
     for (std::list<Unk_020f3614_0C>::iterator it = t->unk_0C.begin(); it != t->unk_0C.end(); ++it) {
     }
 }
@@ -331,6 +337,7 @@ static inline void Unk_0205e334_row(fx32* r, fx32 x, fx32 y, fx32 z) {
 void Unk_020deacc::vf17(u32 a, u32 b) {
     u32 i;
     Unk_020f5728* d;
+    // REVISIT: the rows' values as scalars declared up here (not in their case) only for the ROM's stack slots.
     fx32 y0, z0, y2, z2;
     fx32 x0, x2;
     u32 n = unk_04.size();
@@ -353,6 +360,8 @@ void Unk_020deacc::vf17(u32 a, u32 b) {
             MtxFx43 m;
             z0 = -c[2].z;
             y0 = -c[2].y;
+            // REVISIT: x0/x2 assigned twice (copy, then negate) only so the negation is computed at its statement,
+            // before the half size is loaded, as in the ROM; `x0 = -c[2].x` folds it into the product.
             x0 = c[2].x;
             x0 = -x0;
             {

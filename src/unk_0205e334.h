@@ -1,7 +1,7 @@
-// The object of src/unk_0205e334.cpp (0x0205e334..0x02060598): Unk_020deacc, the one object behind data_020f57b4
+// The object of src/unk_0205e334.cpp (0x0205e334..0x02060598): Unk_020deacc, the one object behind 0x020f57b4
 // (NitroMain makes it), which holds the counted shapes of src/unk_0205d438.h, tests segments and shapes against
 // them through a table of pair tests by type (data_020f5734), makes the shapes in their pools and draws them through
-// data_020f5728. Other code reaches it through data_020f57b4 and the interface Unk_020debe8.
+// data_020f5728. Other code reaches it through that pointer (0x020f57b4) and the interface Unk_020debe8.
 #ifndef UNK_0205E334_H
 #define UNK_0205E334_H
 
@@ -40,19 +40,26 @@ struct Unk_0206e6c4 : Unk_020dea38 {
     virtual BOOL vf9(std::vector<Unk_020deacc_Seg>* segs, VecFx32* lo, VecFx32* hi);
 };
 
-class Unk_020debe8;
-extern Unk_020debe8* data_020f57b4;
-
-// The base keeps data_020f57b4 pointing at the object while it lives (vtable 0x020dec44).
+// The base keeps its s_instance (0x020f57b4, the object's .bss) pointing at the object while it lives (vtable
+// 0x020dec44).
+// REVISIT: a guess that the pointer is the template's static member: as a plain global it is sorted with the file's
+// other data and comes before the pair-test table, as a class template static it comes after it, as in the ROM.
+// The backup object's base (src/unk_0205cc9c.cpp, data_020f362c) may be the same.
 template <class T>
 struct Unk_020dec44_T {
-    Unk_020dec44_T() { data_020f57b4 = (T*)this; }
-    virtual ~Unk_020dec44_T() { data_020f57b4 = 0; }
+    static T* s_instance;
+    Unk_020dec44_T() { s_instance = (T*)this; }
+    virtual ~Unk_020dec44_T() { s_instance = 0; }
 };
+template <class T>
+T* Unk_020dec44_T<T>::s_instance;
 
 // The interface (vtable 0x020debe8: slots 2..20 pure).
 class Unk_020debe8 : public Unk_020dec44_T<Unk_020debe8> {
 public:
+    // REVISIT: declared (inline) only for the order of the destructor copies (0x0205f4ac..: the base's D0, then
+    // this class's D1, D0); left implicit, they came after the shapes'.
+    virtual ~Unk_020debe8() {}
     virtual Unk_020de838* vf2(fx32 r, u32 mask) = 0;
     virtual Unk_020de838* vf3(const VecFx32* half, u32 mask) = 0;
     virtual Unk_020de838* vf4(const VecFx32* n, fx32 d, u32 mask, s32 v) = 0;

@@ -58,6 +58,11 @@ one change that flips the result was found. Then the change was carried back int
   declared before the virtual functions (never defined; `const Msg* vf2() const;` before `vf0`) puts that name's
   virtual function first without changing the slots. That gave the wireless layer's iterator its ROM order vf2,
   vf0, vf1 (vtable `0x020df420`, slots vf0, vf1, vf2), which no base, template or stand-in did (2026-12-02).
+- **Destructor copies of several classes** come out in the order of the classes' definitions when each class
+  declares its destructor inline in the class body: in `0x0205e334` the base template's D0, the interface's D1, D0
+  (its destructor declared `virtual ~X() {}`, not left implicit), then the sphere's and the plane's (defined in that
+  order, destructors inline), then the base's D1. With the derived destructors defined out of class, or the
+  interface's implicit, they came in other orders. Tested on the object (2026-12-02).
 - **Copies of a vtable's inline functions** come out D1, the inline virtual functions, then D0, and a class whose
   virtual functions are all inline or pure gets its vtable only where its constructor or destructor is used (for
   example a `delete` through a pointer to it). Seen.
@@ -69,6 +74,11 @@ one change that flips the result was found. Then the change was carried back int
     its D2.
   - A temporary built from `T(const char*)` calls C1.
   - A name in `symbols.txt` that points at the other copy makes the linker keep both, with extra bytes in the ROM.
+  - Copies of different classes can have the same bytes too (`~__vec_deleter` D2 of `vector<u16>` and of a vector
+    of structs: both only free the buffer). The ROM's names for such copies are a guess; in `0x0205e334` the object
+    has the copies in another order than the names said, and the ROM still matched: an earlier object's `vector<u16>`
+    D2 is kept and this object's slot holds its own Seg vector's D2. `symbols.txt` takes the names the link gives.
+    Seen (2026-12-02).
 
 ## Inlining (`-inline on,auto`)
 
@@ -321,6 +331,10 @@ the order of their sections, so their order in the object is their order in the 
     that the ROM's batch had fewer header items than ours: see `UNK_020069B8_NO_FUNC_02044DB4`).
 - **A class template's static members** (`s_instance`): the reverse of the order in which the file first refers to
   them. Tested. An unused inline function that refers to them is enough; it makes no code.
+- **A global that has to come after a bigger one** (smallest first) cannot be in the same batch: in `0x0205e334`
+  the ROM has the 0x80-byte pair table, then the object's 4-byte pointer, then a template's `s_instance`. The pointer
+  as the base class template's static member (`Unk_020dec44_T<T>::s_instance`) puts it in the template batch after
+  the table. Tested on the object (2026-12-02).
 - **Vtables:** the reverse of the order in which their inline functions' copies are emitted, which follows the
   order the classes are defined in. Tested on `unk_0203df5c.cpp`: defining the base class before the file class
   put the file class's vtable first, as in the ROM.

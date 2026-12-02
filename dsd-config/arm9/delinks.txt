@@ -1233,6 +1233,14 @@ src/unk_0205d438.o:
     .text       start:0x0205d438 end:0x0205e334
     .data       start:0x020de760 end:0x020deacc
 
+src/unk_0205e334.o:
+    complete
+    .text       start:0x0205e334 end:0x02060598
+    .init       start:0x020d3860 end:0x020d3880
+    .ctor       start:0x020db5f8 end:0x020db5fc
+    .data       start:0x020deacc end:0x020decf8
+    .bss        start:0x020f5734 end:0x020f57bc
+
 src/unk_02060598.o:
     complete
     .text       start:0x02060598 end:0x02060e30
