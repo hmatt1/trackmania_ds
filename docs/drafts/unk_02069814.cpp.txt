@@ -214,9 +214,15 @@ void Unk_020df9c0::func_0206b83c(const Unk_02069814_Seg* p, std::vector<u32>* ou
         a.x = (fx32)((unk_5C.unk_24[0] * a.x + 0x80000000LL) >> 32);
         a.y = (fx32)((unk_5C.unk_24[1] * a.y + 0x80000000LL) >> 32);
         a.z = (fx32)((unk_5C.unk_24[2] * a.z + 0x80000000LL) >> 32);
-        // REVISIT: 5 rows off: the ROM copies e onto its own slot member by member (ldr/str x, y, z); this copy loads
-        // all three first. Something copied e into a variable that shares its slot.
-        e = Unk_02069814_Vtx(e);
+        // REVISIT: e copied onto itself member by member through a reference, only because the ROM has that copy
+        // (ldr/str x, y, z on e's own slot). `e = e` with a member-wise operator= gives the same; the original may
+        // have had an inline helper (out, in) called with e twice.
+        {
+            const Unk_02069814_Vtx& r = e;
+            e.x = r.x;
+            e.y = r.y;
+            e.z = r.z;
+        }
         e.x -= unk_5C.unk_0C.x;
         e.y -= unk_5C.unk_0C.y;
         e.z -= unk_5C.unk_0C.z;
@@ -354,12 +360,11 @@ void Unk_020df9c0::func_0206b42c(const VecFx32* p) {
         b.y += unk_5C.unk_54[1];
     }
     a.x = lo.x;
-    b.x = lo.x;
     for (s32 x = x0; x <= x1; x++) {
-        a.y = lo.y;
-        b.y = hi.y;
         a.z = lo.z;
         b.z = lo.z;
+        a.y = lo.y;
+        b.y = hi.y;
         for (s32 z = z0; z <= z1; z++) {
             d->func_0205b12c(&a, &b);
             a.z += unk_5C.unk_54[2];
@@ -678,56 +683,62 @@ void Unk_020df9c0::func_02069ca8(const u32* dims) {
             max.z = v.z;
         }
     }
-    max.x -= min.x;
-    max.y -= min.y;
-    max.z -= min.z;
+    Unk_02069814_Vtx size = max - min;
     fx64c inv = FX_InvFx64c(0x64000);
-    fx32 mx = (fx32)(((fx64)inv * max.x + 0x80000000LL) >> 32);
-    fx32 my = (fx32)(((fx64)inv * max.y + 0x80000000LL) >> 32);
-    fx32 mz = (fx32)(((fx64)inv * max.z + 0x80000000LL) >> 32);
+    fx32 mx = (fx32)(((fx64)inv * size.x + 0x80000000LL) >> 32);
+    fx32 my = (fx32)(((fx64)inv * size.y + 0x80000000LL) >> 32);
+    fx32 mz = (fx32)(((fx64)inv * size.z + 0x80000000LL) >> 32);
     min.x -= mx;
     min.y -= my;
     min.z -= mz;
-    max.x += mx * 2;
-    max.y += my * 2;
-    max.z += mz * 2;
-    func_0207ea1c(&unk_5C, dims, &min, &max);
+    size.x += mx * 2;
+    size.y += my * 2;
+    size.z += mz * 2;
+    func_0207ea1c(&unk_5C, dims, &min, &size);
     // The vertices in grid space (a cell is FX32_ONE).
     std::vector<Unk_02069814_Vtx> g;
     g.resize(n);
     for (u32 i = 0; i < n; i++) {
-        g[i].x = unk_14[i].x;
-        g[i].y = unk_14[i].y;
-        g[i].z = unk_14[i].z;
-        g[i].x -= unk_5C.unk_0C.x;
-        g[i].y -= unk_5C.unk_0C.y;
-        g[i].z -= unk_5C.unk_0C.z;
-        g[i].x = (fx32)((unk_5C.unk_24[0] * g[i].x + 0x80000000LL) >> 32);
-        g[i].y = (fx32)((unk_5C.unk_24[1] * g[i].y + 0x80000000LL) >> 32);
-        g[i].z = (fx32)((unk_5C.unk_24[2] * g[i].z + 0x80000000LL) >> 32);
+        const Unk_02069814_Vtx& s = unk_14[i];
+        Unk_02069814_Vtx& p = g[i];
+        p = s;
+        p.x -= unk_5C.unk_0C.x;
+        p.y -= unk_5C.unk_0C.y;
+        p.z -= unk_5C.unk_0C.z;
+        p.x = (fx32)((unk_5C.unk_24[0] * p.x + 0x80000000LL) >> 32);
+        p.y = (fx32)((unk_5C.unk_24[1] * p.y + 0x80000000LL) >> 32);
+        p.z = (fx32)((unk_5C.unk_24[2] * p.z + 0x80000000LL) >> 32);
     }
     // Each triangle into the cells of its bounding box that it touches.
     u32 nt = unk_2C.size();
-    for (u32 t = 0; t < nt; t++) {
+    // REVISIT: the counter set before a guard that repeats the loop's test, only because the ROM tests `t < nt`
+    // twice with t already stored; the original's loop shape is not known.
+    u32 t = 0;
+    if (t < nt)
+    for (; t < nt; t++) {
         Unk_02069814_Tri& tr = unk_2C[t];
         data_020fbde8 = t;
         Unk_02069814_Vtx tri[3];
         tri[0] = g[tr.unk_00];
         tri[1] = g[tr.unk_02];
         tri[2] = g[tr.unk_04];
+        VecFx32 corner;
         s32 c[3][3];
-        for (int k = 0; k < 3; k++) {
-            c[k][0] = tri[k].x >> FX32_SHIFT;
-            c[k][1] = tri[k].y >> FX32_SHIFT;
-            c[k][2] = tri[k].z >> FX32_SHIFT;
-        }
+        c[0][0] = tri[0].x >> FX32_SHIFT;
+        c[0][1] = tri[0].y >> FX32_SHIFT;
+        c[0][2] = tri[0].z >> FX32_SHIFT;
+        c[1][0] = tri[1].x >> FX32_SHIFT;
+        c[1][1] = tri[1].y >> FX32_SHIFT;
+        c[1][2] = tri[1].z >> FX32_SHIFT;
+        c[2][0] = tri[2].x >> FX32_SHIFT;
+        c[2][1] = tri[2].y >> FX32_SHIFT;
+        c[2][2] = tri[2].z >> FX32_SHIFT;
         u32 x0 = std::min(c[0][0], std::min(c[1][0], c[2][0]));
         u32 y0 = std::min(c[0][1], std::min(c[1][1], c[2][1]));
         u32 z0 = std::min(c[0][2], std::min(c[1][2], c[2][2]));
         u32 x1 = std::max(c[0][0], std::max(c[1][0], c[2][0]));
         u32 y1 = std::max(c[0][1], std::max(c[1][1], c[2][1]));
         u32 z1 = std::max(c[0][2], std::max(c[1][2], c[2][2]));
-        VecFx32 corner;
         for (u32 x = x0; x <= x1; x++) {
             corner.x = (x << FX32_SHIFT) + FX32_HALF;
             for (u32 y = y0; y <= y1; y++) {
@@ -747,6 +758,9 @@ void Unk_020df9c0::func_02069ca8(const u32* dims) {
     }
 }
 
+// REVISIT: the ROM calls this from func_02069ca8 (and passes no pointer to it), so something kept it out of line;
+// the pragma stands for it.
+#pragma auto_inline off
 static BOOL func_02069be4(u32* cell, Unk_020df9c0* o) {
     u16 k = (u16)o->unk_BC.size();
     o->unk_BC.resize(k + 1);
@@ -762,6 +776,7 @@ static BOOL func_02069be4(u32* cell, Unk_020df9c0* o) {
     o->unk_C8[c] = k;
     return TRUE;
 }
+#pragma auto_inline reset
 
 static BOOL func_02069b0c(u32* cell, Unk_020df9c0* o) {
     u32* d = o->unk_5C.unk_00;

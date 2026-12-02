@@ -324,6 +324,30 @@ one change that flips the result was found. Then the change was carried back int
 - **mwcc has C99 variable-length arrays under `#pragma c99 on`**, also in C++: `char buf[len + 1];` gives the ROM's
   `sp` adjustment with an 8-byte header (`__alloca` does not).
 - **A bool field stored from a `bool` local** is normalised again unless the field is a `u8`.
+- **A copy onto itself through a reference keeps every load and store** (third run, `0x0206b83c`): `const T& r = e;
+  e.x = r.x; e.y = r.y; e.z = r.z;` (or `e = e` with a member-wise `operator=`) gives `ldr/str` x, y, z on `e`'s own
+  slot, because the reference might alias. `e = T(e)` makes a temporary and loads all three first; placement `new`
+  with the copy constructor does neither.
+- **A small loop over an array is not unrolled** (`for (k < 3) c[k][0] = t[k].x >> 12; ...`): its counter is one more
+  spilled scalar, which moves every later scalar slot by 4. Written out as nine statements, the values are also
+  forwarded from the loads that filled `t` (the ROM's register copies), as in `0x02069ca8`.
+- **A loop's test twice in a row** (`cmp; bhi; b end; cmp; bhi; b end`, with the counter stored first) is
+  `u32 t = 0; if (t < nt) for (; t < nt; t++)`. `if (nt != 0)` before the `for` stores the counter after the first
+  test.
+- **A struct local whose address is never taken lives in registers through a loop**: the ROM's bounds loop keeps
+  `max` in r2/r5/r6, which `Vtx size = max - min;` (a copy, then `-=`) then stores; `max` itself passed by address
+  stays on the stack.
+- **`const T& s = src[i]; T& p = dst[i]; p = s;`** loads `dst.begin()` once per round and indexes both with the
+  same offset register, as the ROM's grid-space loop; `dst[i] = src[i]` reloads `begin` for each member.
+- **A static function called directly is inlined** even when it is also a callback elsewhere; the ROM's call to
+  `0x02069be4` needed `#pragma auto_inline off` around its definition (a function-pointer local called once gives
+  the same code).
+- **Struct slots in `0x0206b42c` are not in declaration order** (open): the ROM has `lo` (sp+40), `hi` (52), the
+  cell sizes as an `fx64[3]` (64), the origin (88), then the two line ends `a` (100) and `b` (112); with that
+  declaration order the draft puts the origin (touched first) first. An inline helper holding `a`/`b` made it worse.
+- **Register swaps not explained by use counts** (open, `0x0206a1c4`): the ROM's zero constant is in r7 and a group
+  of lengths/pointers/indices in r6, the draft the other way round, with identical instructions. Declaration order,
+  `register`, explicit length variables, a zero variable, loop shapes and the double constants' order did not move it.
 
 ## Order of data
 
