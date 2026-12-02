@@ -19,14 +19,7 @@
 
 #include "unk_020069b8.h"
 #include "unk_02053a78.h"
-
-// A counted object (count at +4, deleted through the vtable at zero) holding a lua_State.
-struct Unk_02060598_Obj {
-    virtual ~Unk_02060598_Obj();
-    s32 refCount;
-    lua_State* L;
-    Unk_02053a78 getGlobal(const char* name);   // lua_gettable(L, LUA_GLOBALSINDEX)
-};
+#include "unk_02060598.h"
 
 struct Unk_02060598_Ptr {
     Unk_02060598_Obj* ptr;
