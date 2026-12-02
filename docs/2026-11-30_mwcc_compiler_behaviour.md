@@ -66,6 +66,10 @@ one change that flips the result was found. Then the change was carried back int
 - **Copies of a vtable's inline functions** come out D1, the inline virtual functions, then D0, and a class whose
   virtual functions are all inline or pure gets its vtable only where its constructor or destructor is used (for
   example a `delete` through a pointer to it). Seen.
+- **D0/D1 copies of a virtual destructor with no constructor anywhere in the object** belong to the class of the
+  objects the code stores and deletes (its destructor declared inline in its class), not to their base class: in
+  block 2's resource objects the copies come with the stored class's vtable, which only its `delete` asks for. Seen
+  (2026-12-02, `0x02070678`..`0x02071d9c`).
 - **The linker keeps object order and drops** functions nothing calls, and, of copies with the same name (ELF binding
   13, "multidef"), every one after the first in link order. Seen.
 - **Which of two identical copies the link keeps** is decided by name. Seen. D1 and D2 have the same bytes, and so do
@@ -489,6 +493,13 @@ the order of their sections, so their order in the object is their order in the 
   `.dtcm.bss` section (placeholder unit in `dtcm/delinks.txt` plus a `replace` line in `lcf_symbols.txt`), and its
   constructor a `__sinit_<file>` in `.init` with a pointer in `.ctor`; both are ranges of the unit in
   `delinks.txt`.
+
+## Constants
+
+- **A NitroSystem block kind is compared as the word its four bytes make**, little-endian: the screen loader's
+  `"SCRN"` test is `0x4e524353` (`'N' 'R' 'C' 'S'` from the top), not the multi-character constant `'SCRN'`, which
+  mwcc packs the other way round. Written as the hexadecimal word (or a macro building it from the bytes), the
+  compare's literal is the ROM's. Seen (2026-12-02, `0x0207139c`).
 
 ## Still open
 
