@@ -1,0 +1,546 @@
+// 0x02069814..0x0206daa8 (.text), 0x020df910..0x020dfbe0 (.data), 0x020fbde8 (.bss): one translation unit, Thumb.
+//
+// Unk_020df9c0, the objects of the 12th table (Unk_020f57b8, tag Unk_020f35f0): a collision mesh loaded from
+// "graphics/<name>.hzc" (the name without a trailing "_dup"): vertices (unk_14, a copy in unk_20), triangles
+// (unk_2C), a material index per triangle (unk_44) and the materials (unk_50: a name and a table of typed values
+// parsed from "type(name)=value, ..."), the triangles' normals (unk_E8, and as s16 in unk_F4), and a uniform grid
+// (unk_5C: cell counts, origin, sizes) whose cells (unk_C8) list their triangles (unk_BC). The object's functions
+// come in the reverse of their order here, then the copies.
+// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// DRAFT (docs/drafts): not built; see docs/2026-12-02_object_02069814_notes.md.
+#include <nitro.h>
+#include <stdlib.h>
+#include <string.h>
+#include <string>
+#include <vector>
+
+#include "unk_02046e5c.h"
+#include "unk_020dd150.h"
+#include "unk_020f5720.h"
+#include "unk_020f5728.h"
+
+// The 12th table (its other functions are in the object at 0x0205e334).
+UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
+
+typedef Unk_020069b8_T<Unk_020f35fc> Unk_02069814_Id;
+
+// A typed value of a material's table: the name's id and the value.
+template <class V>
+struct Unk_02069814_Entry {
+    Unk_02069814_Id unk_00;
+    V unk_04;
+};
+
+typedef std::vector<Unk_02069814_Entry<fx32> > Unk_02069814_Floats;
+typedef std::vector<Unk_02069814_Entry<bool> > Unk_02069814_Bools;
+typedef std::vector<Unk_02069814_Entry<std::string> > Unk_02069814_Strings;
+
+// A material's values (0x30 bytes, vtable 0x020dfa24): "float", "bool" and "string" values by name.
+struct Unk_020dfa24 : virtual Unk_020065f0 {
+    Unk_02069814_Floats unk_04;
+    Unk_02069814_Bools unk_10;
+    Unk_02069814_Strings unk_1C;
+
+    virtual ~Unk_020dfa24() {}
+
+    int func_0206a640(const Unk_02069814_Id& k, const Unk_02069814_Floats& v);
+    int func_0206a5a8(const Unk_02069814_Id& k, const Unk_02069814_Bools& v);
+    int func_0206a510(const Unk_02069814_Id& k, const Unk_02069814_Strings& v);
+};
+
+// A triangle: three vertex indices.
+struct Unk_02069814_Tri {
+    u16 unk_00;
+    u16 unk_02;
+    u16 unk_04;
+};
+
+// A cell's list entry: a triangle and the next entry (0xffff: none).
+struct Unk_02069814_Link {
+    u16 unk_00;
+    u16 unk_02;
+};
+
+// A material: its name and its values.
+struct Unk_02069814_Mat {
+    Unk_02069814_Id unk_00;
+    Unk_0203fb84_T<Unk_020dfa24> unk_04;
+};
+
+// The grid (func_0207ea1c sets it up).
+struct Unk_02069814_Grid {
+    u32 unk_00[3];
+    VecFx32 unk_0C;
+    u8 unk_18[0xc];
+    fx64 unk_24[3];
+    fx64 unk_3C[3];
+    u32 unk_54[3];
+};
+
+extern "C" void func_0207ea1c(Unk_02069814_Grid* g, const u32* dims, const VecFx32* min, const VecFx32* size);
+extern "C" BOOL func_02079064(const VecFx32* p, const VecFx32* tri);
+
+struct Unk_020df9c0 : Unk_020ddadc_T<Unk_020f35f0> {
+    std::vector<VecFx32> unk_14;
+    std::vector<VecFx32> unk_20;
+    std::vector<Unk_02069814_Tri> unk_2C;
+    std::vector<VecFx32> unk_38;
+    std::vector<s16> unk_44;
+    std::vector<Unk_02069814_Mat> unk_50;
+    Unk_02069814_Grid unk_5C;
+    std::vector<Unk_02069814_Link> unk_BC;
+    u16* unk_C8;
+    std::vector<u32>* unk_CC;
+    std::vector<VecFx32> unk_D0;
+    std::vector<VecFx32> unk_DC;
+    std::vector<VecFx32> unk_E8;
+    std::vector<s16> unk_F4;
+    MtxFx43 unk_100;
+    u8 unk_130;
+
+    Unk_020df9c0();
+    virtual ~Unk_020df9c0();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual BOOL vf7(const char* name);
+    virtual void vf10();
+
+    void func_02069824();
+    void func_02069ca8(const u32* dims);
+    void func_0206a1c4(Unk_020dfa24* t, const char* s);
+    BOOL func_0206a668(const u16* hdr, Unk_020dd150* f);
+    void func_0206a928();
+    void func_0206abc0(const MtxFx43* m, const MtxFx43* keep);
+    void func_0206ad28(const MtxFx43* m, const MtxFx43* keep);
+    void func_0206b07c(u32 x, u32 y, u32 z);
+    void func_0206b108();
+    void func_0206b10c();
+    void func_0206b3dc(u32 x, u32 y, u32 z);
+};
+
+// The triangle being added to the cells (func_02069ca8 sets it for func_02069be4).
+static u16 data_020fbde8;
+
+// The tables' objects' destructor (declared in src/unk_02046e5c.h) and the base's slots, as in src/unk_02055e14.cpp.
+template <class Tag>
+inline Unk_0204ce98_T<Tag>::~Unk_0204ce98_T() {}
+
+template <class Tag>
+BOOL Unk_020ddadc_T<Tag>::vf1() { return TRUE; }
+
+template <class Tag>
+BOOL Unk_020ddadc_T<Tag>::vf6() { return unk_10; }
+
+Unk_0203fb84_T<Unk_0204ce98_T<Unk_020f35f0> > Unk_020f57b8::create(const Unk_020069b8_T<Unk_020f35f0>& k, BOOL) {
+    Unk_0203fb84_T<Unk_020df9c0> p = new Unk_020df9c0();
+    BOOL ok = p->vf7(const_cast<Unk_020069b8_T<Unk_020f35f0>&>(k).func_020444e4());
+    p->unk_10 = 0;
+    if (ok) {
+        Unk_020df9c0* o = p.ptr;
+        o->unk_08 = 1;
+        o->vf4();
+    }
+    return p.ptr;
+}
+
+void Unk_020df9c0::func_0206b3dc(u32 x, u32 y, u32 z) {
+    if (unk_C8 == 0) {
+        u32 n = x * y * z;
+        unk_C8 = new u16[n];
+        memset(unk_C8, -1, n * 2);
+        u32 dims[3];
+        dims[0] = x;
+        dims[1] = y;
+        dims[2] = z;
+        func_02069ca8(dims);
+    }
+}
+
+Unk_020df9c0::Unk_020df9c0() : unk_C8(0), unk_130(0) {
+    MTX_Identity43(&unk_100);
+}
+
+Unk_020df9c0::~Unk_020df9c0() {
+    if (unk_C8 != 0) {
+        delete[] unk_C8;
+        unk_C8 = 0;
+    }
+}
+
+#pragma auto_inline off
+// REVISIT: the ROM calls these empty functions (from func_0206b07c and func_0206ad28); the pragma stands for
+// whatever kept them out of line.
+void Unk_020df9c0::func_0206b10c() {}
+
+void Unk_020df9c0::func_0206b108() {}
+#pragma auto_inline reset
+
+void Unk_020df9c0::func_0206b07c(u32 x, u32 y, u32 z) {
+    func_0206b108();
+    func_0206a928();
+    if (unk_C8 != 0) {
+        delete[] unk_C8;
+        unk_C8 = 0;
+    }
+    unk_BC.clear();
+    func_0206b3dc(x, y, z);
+}
+
+BOOL Unk_020df9c0::vf7(const char* name) {
+    u32 len = strlen(name);
+    char* buf = (char*)__alloca(len + 1);
+    memset(buf, 0, len + 1);
+    if (strcmp(name + len - 4, "_dup") == 0) {
+        len -= 5;
+    }
+    strncpy(buf, name, len);
+    std::string path("graphics/");
+    path.append(buf);
+    path.append(".hzc");
+    Unk_020dd150* f = data_020f5720->vf0(path.c_str(), 1);
+    BOOL ret = FALSE;
+    u16 hdr[4];
+    if (f->vf2() && f->vf3(hdr, 8) && hdr[0] == 0x10c) {
+        unk_14.resize(hdr[1]);
+        unk_20.reserve(hdr[1]);
+        if (f->vf3(&unk_14[0], hdr[1] * sizeof(VecFx32))) {
+            unk_2C.resize(hdr[2]);
+            if (f->vf3(&unk_2C[0], hdr[2] * sizeof(Unk_02069814_Tri))) {
+                func_02069824();
+                s32 ncells = 0;
+                f->vf3(&ncells, 4);
+                if (ncells != 0) {
+                    unk_C8 = new u16[ncells];
+                    f->vf3(unk_C8, ncells * 2);
+                    u32 dims[3];
+                    VecFx32 min;
+                    VecFx32 size;
+                    f->vf3(dims, 0xc);
+                    f->vf3(&min, 0xc);
+                    f->vf3(&size, 0xc);
+                    func_0207ea1c(&unk_5C, dims, &min, &size);
+                    u32 nlinks = 0;
+                    f->vf3(&nlinks, 4);
+                    unk_BC.resize(nlinks);
+                    f->vf3(&unk_BC[0], nlinks * 4);
+                }
+                func_0206a668(hdr, f);
+                ret = TRUE;
+            }
+        }
+    }
+    delete f;
+    return ret;
+}
+
+void Unk_020df9c0::func_0206ad28(const MtxFx43* m, const MtxFx43* keep) {
+    u32 n = unk_14.size();
+    for (u32 i = 0; i < n; i++) {
+        MTX_MultVec43(&unk_14[i], m, &unk_14[i]);
+    }
+    func_0206b108();
+    func_0206a928();
+    MI_CpuCopyFast(keep, &unk_100, sizeof(MtxFx43));
+    unk_130 = 1;
+}
+
+void Unk_020df9c0::func_0206abc0(const MtxFx43* m, const MtxFx43* keep) {
+    u32 n = unk_14.size();
+    if (unk_20.size() == 0) {
+        for (u32 i = 0; i < n; i++) {
+            unk_20.push_back(unk_14[i]);
+        }
+    } else {
+        unk_14.clear();
+        unk_14.reserve(unk_20.size());
+        for (u32 i = 0; i < n; i++) {
+            unk_14.push_back(unk_20[i]);
+        }
+    }
+    func_0206ad28(m, keep);
+}
+
+void Unk_020df9c0::func_0206a928() {
+    unk_E8.clear();
+    unk_F4.clear();
+    u32 n = unk_2C.size();
+    unk_F4.reserve(n * 3);
+    for (u32 i = 0; i < n; i++) {
+        Unk_02069814_Tri& t = unk_2C[i];
+        VecFx32& a = unk_14[t.unk_00];
+        VecFx32& b = unk_14[t.unk_02];
+        VecFx32& c = unk_14[t.unk_04];
+        VecFx32 ab;
+        VecFx32 ac;
+        VecFx32 nrm;
+        ab.x = b.x - a.x;
+        ab.y = b.y - a.y;
+        ab.z = b.z - a.z;
+        ac.x = c.x - a.x;
+        ac.y = c.y - a.y;
+        ac.z = c.z - a.z;
+        VEC_CrossProduct(&ab, &ac, &nrm);
+        if (nrm.x == 0 && nrm.y == 0 && nrm.z == 0) {
+            nrm.x = 0;
+            nrm.y = 0;
+            nrm.z = FX32_ONE;
+        } else {
+            VEC_Normalize(&nrm, &nrm);
+        }
+        unk_F4.push_back((s16)nrm.x);
+        unk_F4.push_back((s16)nrm.y);
+        unk_F4.push_back((s16)nrm.z);
+    }
+}
+
+BOOL Unk_020df9c0::func_0206a668(const u16* hdr, Unk_020dd150* f) {
+    if (hdr[3] != 0) {
+        unk_44.resize(hdr[2]);
+        if (f->vf3(&unk_44[0], hdr[2] * 2)) {
+            std::string name;
+            std::string values;
+            unk_50.resize(hdr[3]);
+            for (u32 i = 0; i < hdr[3]; i++) {
+                Unk_02069814_Mat& m = unk_50[i];
+                m.unk_04 = new Unk_020dfa24();
+                Unk_020dfa24* t = m.unk_04.ptr;
+                s16 len;
+                f->vf3(&len, 2);
+                name.resize(len);
+                if (len != 0) {
+                    f->vf3(&name.at(0), len);
+                }
+                f->vf3(&len, 2);
+                values.resize(len);
+                if (len != 0) {
+                    f->vf3(&values.at(0), len);
+                }
+                m.unk_00.func_020443bc(name.c_str());
+                func_0206a1c4(t, values.c_str());
+            }
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+#pragma auto_inline off
+// REVISIT: the pragma stands for whatever kept these small functions out of line in the original.
+int Unk_020dfa24::func_0206a640(const Unk_02069814_Id& k, const Unk_02069814_Floats& v) {
+    for (u32 i = 0; i < v.size(); i++) {
+        if (k.id == v[i].unk_00.id) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static u32 Unk_size(const Unk_02069814_Floats& v) { return v.size(); }
+static void Unk_resize(Unk_02069814_Floats& v, u32 n) { v.resize(n); }
+static Unk_02069814_Entry<fx32>* Unk_at(Unk_02069814_Floats& v, u32 i) { return &v[i]; }
+
+int Unk_020dfa24::func_0206a5a8(const Unk_02069814_Id& k, const Unk_02069814_Bools& v) {
+    for (u32 i = 0; i < v.size(); i++) {
+        if (k.id == v[i].unk_00.id) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static u32 Unk_size(const Unk_02069814_Bools& v) { return v.size(); }
+static void Unk_resize(Unk_02069814_Bools& v, u32 n) { v.resize(n); }
+static Unk_02069814_Entry<bool>* Unk_at(Unk_02069814_Bools& v, u32 i) { return &v[i]; }
+
+int Unk_020dfa24::func_0206a510(const Unk_02069814_Id& k, const Unk_02069814_Strings& v) {
+    for (u32 i = 0; i < v.size(); i++) {
+        if (k.id == v[i].unk_00.id) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+static u32 Unk_size(const Unk_02069814_Strings& v) { return v.size(); }
+static void Unk_resize(Unk_02069814_Strings& v, u32 n) { v.resize(n); }
+static Unk_02069814_Entry<std::string>* Unk_at(Unk_02069814_Strings& v, u32 i) { return &v[i]; }
+static void Unk_assign(std::string& s, const char* p) { s = p; }
+#pragma auto_inline reset
+
+void Unk_020df9c0::func_0206a1c4(Unk_020dfa24* t, const char* s) {
+    std::string type;
+    std::string name;
+    std::string value;
+    while (*s != 0) {
+        const char* p = strchr(s, '(');
+        type.assign(s, p - s);
+        p++;
+        const char* q = strchr(p, ')');
+        name.assign(p, q - p);
+        q += 2;
+        s = strchr(q, ',');
+        if (s == 0) {
+            s = q + strlen(q);
+        }
+        value.assign(q, s - q);
+        if (*s != 0) {
+            s++;
+        }
+        if (type.compare("float") == 0) {
+            Unk_02069814_Id k(name.c_str());
+            fx32 v = (fx32)(atof(value.c_str()) * 4096.0 + 0.5);
+            int i = t->func_0206a640(k, t->unk_04);
+            if (i < 0) {
+                i = Unk_size(t->unk_04);
+                Unk_resize(t->unk_04, i + 1);
+                Unk_at(t->unk_04, i)->unk_00 = k;
+            }
+            Unk_at(t->unk_04, i)->unk_04 = v;
+        } else if (type.compare("bool") == 0) {
+            Unk_02069814_Id k(name.c_str());
+            int b = value.compare("true");
+            int i = t->func_0206a5a8(k, t->unk_10);
+            if (i < 0) {
+                i = Unk_size(t->unk_10);
+                Unk_resize(t->unk_10, i + 1);
+                Unk_at(t->unk_10, i)->unk_00 = k;
+            }
+            Unk_at(t->unk_10, i)->unk_04 = b == 0;
+        } else if (type.compare("string") == 0) {
+            Unk_02069814_Id k(name.c_str());
+            const char* v = value.c_str();
+            int i = t->func_0206a510(k, t->unk_1C);
+            if (i < 0) {
+                i = Unk_size(t->unk_1C);
+                Unk_resize(t->unk_1C, i + 1);
+                Unk_at(t->unk_1C, i)->unk_00 = k;
+            }
+            Unk_assign(Unk_at(t->unk_1C, i)->unk_04, v);
+        }
+    }
+}
+
+void Unk_020df9c0::func_02069ca8(const u32* dims) {
+    u32 n = unk_14.size();
+    VecFx32 min = unk_14[0];
+    VecFx32 max = unk_14[0];
+    for (u32 i = 1; i < n; i++) {
+        VecFx32& v = unk_14[i];
+        if (v.x < min.x) {
+            min.x = v.x;
+        } else if (v.x > max.x) {
+            max.x = v.x;
+        }
+        if (v.y < min.y) {
+            min.y = v.y;
+        } else if (v.y > max.y) {
+            max.y = v.y;
+        }
+        if (v.z < min.z) {
+            min.z = v.z;
+        } else if (v.z > max.z) {
+            max.z = v.z;
+        }
+    }
+    max.x -= min.x;
+    max.y -= min.y;
+    max.z -= min.z;
+    fx64c inv = FX_InvFx64c(0x64000);
+    fx32 mx = (fx32)(((fx64)inv * max.x + 0x80000000LL) >> 32);
+    fx32 my = (fx32)(((fx64)inv * max.y + 0x80000000LL) >> 32);
+    fx32 mz = (fx32)(((fx64)inv * max.z + 0x80000000LL) >> 32);
+    min.x -= mx;
+    min.y -= my;
+    min.z -= mz;
+    max.x += mx * 2;
+    max.y += my * 2;
+    max.z += mz * 2;
+    func_0207ea1c(&unk_5C, dims, &min, &max);
+    std::vector<VecFx32> g;
+    g.resize(n);
+    for (u32 i = 0; i < n; i++) {
+        g[i] = unk_14[i];
+        g[i].x -= unk_5C.unk_0C.x;
+        g[i].y -= unk_5C.unk_0C.y;
+        g[i].z -= unk_5C.unk_0C.z;
+        g[i].x = (fx32)((unk_5C.unk_24[0] * g[i].x + 0x80000000LL) >> 32);
+        g[i].y = (fx32)((unk_5C.unk_24[1] * g[i].y + 0x80000000LL) >> 32);
+        g[i].z = (fx32)((unk_5C.unk_24[2] * g[i].z + 0x80000000LL) >> 32);
+    }
+    // REVISIT: the cell loops and the triangle test (func_02079064 with the cell's corner) are not written yet.
+}
+
+static BOOL func_02069be4(u32* cell, Unk_020df9c0* o) {
+    u16 k = (u16)o->unk_BC.size();
+    o->unk_BC.resize(k + 1);
+    u32 c = cell[0] + o->unk_5C.unk_00[0] * cell[1] + o->unk_5C.unk_00[1] * o->unk_5C.unk_00[0] * cell[2];
+    o->unk_BC[k].unk_00 = data_020fbde8;
+    o->unk_BC[k].unk_02 = o->unk_C8[c];
+    o->unk_C8[c] = k;
+    return TRUE;
+}
+
+static BOOL func_02069b0c(u32* cell, Unk_020df9c0* o) {
+    u32 nx = o->unk_5C.unk_00[0];
+    if (cell[0] < nx && cell[1] < o->unk_5C.unk_00[1] && cell[2] < o->unk_5C.unk_00[2]) {
+        u32 e = o->unk_C8[cell[0] + nx * cell[1] + o->unk_5C.unk_00[1] * nx * cell[2]];
+        u32 n = o->unk_CC->size();
+        while (e != 0xffff) {
+            Unk_02069814_Link* l = &o->unk_BC[e];
+            u32 i;
+            for (i = 0; i < n; i++) {
+                if (l->unk_00 == (*o->unk_CC)[i]) {
+                    break;
+                }
+            }
+            if (i >= n) {
+                o->unk_CC->push_back(l->unk_00);
+                n++;
+            }
+            e = l->unk_02;
+        }
+    }
+    return TRUE;
+}
+
+void Unk_020df9c0::func_02069824() {
+    u32 n = unk_2C.size();
+    unk_E8.reserve(n);
+    unk_F4.reserve(n * 3);
+    for (u32 i = 0; i < n; i++) {
+        Unk_02069814_Tri& t = unk_2C[i];
+        VecFx32& a = unk_14[t.unk_00];
+        VecFx32& b = unk_14[t.unk_02];
+        VecFx32& c = unk_14[t.unk_04];
+        VecFx32 ab;
+        VecFx32 ac;
+        VecFx32 nrm;
+        ab.x = b.x - a.x;
+        ab.y = b.y - a.y;
+        ab.z = b.z - a.z;
+        ac.x = c.x - a.x;
+        ac.y = c.y - a.y;
+        ac.z = c.z - a.z;
+        VEC_CrossProduct(&ab, &ac, &nrm);
+        unk_E8.push_back(nrm);
+        if (nrm.x == 0 && nrm.y == 0 && nrm.z == 0) {
+            nrm.x = 0;
+            nrm.y = 0;
+            nrm.z = FX32_ONE;
+        } else {
+            VEC_Normalize(&nrm, &nrm);
+        }
+        unk_F4.push_back((s16)nrm.x);
+        unk_F4.push_back((s16)nrm.y);
+        unk_F4.push_back((s16)nrm.z);
+    }
+}
+
+void Unk_020df9c0::vf10() {}
+
+void Unk_020df9c0::vf4() {}
+
+void Unk_020df9c0::vf3() {}
+
+void Unk_020df9c0::vf2() {}
