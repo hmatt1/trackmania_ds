@@ -303,6 +303,28 @@ one change that flips the result was found. Then the change was carried back int
   - **`.bss` ordered by size can show two names are one object**: `data_020f5a80` (4) and `data_020f5a84` (0xc0) sat
     between two 0xc0 items in the ROM, which a size sort only gives for one 0xc4 item.
 
+### Found with the `.hzc` object (`0x02069814`)
+
+- **`match.py diff`'s left column is the ROM, the right one the object.** (The earlier notes for this object had the
+  finds' reload the wrong way round: the ROM hoists `v.size()` and the draft reloaded it.)
+- **mwcc factors a common multiplier out of one expression**: `c0 + c1 * nx + c2 * (nx * ny)` comes out as
+  `c0 + nx * (c1 + ny * c2)` in every one-expression form, an inline index function included. Splitting it into
+  statements (`c = c0; i = c1 * nx; i += c2 * (nx * ny); c += i;`) keeps the ROM's products. A pointer moved by the
+  index in its own statement (`cells += c; e = *cells;`) is read where it is written, not at the use.
+- **A size read into a local before a loop** (`u32 n = v.size(); for (i < n)`) is what gives the ROM's hoisted
+  load; `i < v.size()` in the condition reloads it here.
+- **`int i` stops strength reduction** of `v[i]` / `begin()[base + i]` loops (the ROM's per-round multiply and
+  `begin` reload); `u32 i` gave a walking pointer and a spilled counter.
+- **A class with a user copy constructor changes `std::vector`'s copies**: its `append`/`reallocate_copy` take the
+  non-trivial path (an element at a time, the size bumped each round) and `push_back` null-checks the placement
+  `new`. Locals of that class copied from vector elements are member-by-member copies, which is what the ROM's
+  normals code (`Vtx a = unk_14[t.unk_00]; Vtx ab = b - a;`) needed.
+- **`std::string::replace(0, n, s, n)` then `resize(n)`** is the ROM's inline "copy n chars" (`do_replace` and
+  `resize` calls).
+- **mwcc has C99 variable-length arrays under `#pragma c99 on`**, also in C++: `char buf[len + 1];` gives the ROM's
+  `sp` adjustment with an 8-byte header (`__alloca` does not).
+- **A bool field stored from a `bool` local** is normalised again unless the field is a `u8`.
+
 ## Order of data
 
 Each global, vtable and string is a section of its own in the object (all at offset 0). The linker places them in
