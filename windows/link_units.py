@@ -14,7 +14,8 @@ windows/source_units.py, a hand edit):
   --check  only says what it would do
 
 Run it after a clone or a pull, then ninja. A unit whose object cannot be found is listed: run the matching sequence
-(README, "Matching") then, which writes its row.
+(README, "Matching") then, which writes its row. A unit with a source file in src/ (the game's own code) is left to
+ninja, which compiles it to build/<unit>.
 """
 import os
 import re
@@ -69,6 +70,18 @@ def complete_units(delinks):
 
 def symbol_names(symbols):
     return {ln.split()[0] for ln in symbols.read_text(encoding="latin-1").splitlines() if ln.strip()}
+
+
+SOURCE_EXTS = (".c", ".cpp", ".cp", ".s")
+
+
+def built_from_source(unit):
+    """True for a unit that ninja compiles from src/ (src/unk_02006600.o from src/unk_02006600.cpp): it needs no
+    library object and no row; its object is build/<unit>, written by ninja."""
+    if not unit.startswith("src/") or unit.startswith("src/lib/"):
+        return False
+    stem = ROOT / unit[:-2]
+    return any(stem.with_suffix(e).exists() for e in SOURCE_EXTS)
 
 
 def library_name(path):
@@ -198,6 +211,8 @@ def main():
         names = all_names
         for unit in complete_units(delinks):
             complete.add((module, unit))
+            if built_from_source(unit):
+                continue
             row = by_unit.get((module, unit))
             if row is None:
                 found = find_object(unit)
