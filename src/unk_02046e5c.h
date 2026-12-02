@@ -168,6 +168,7 @@ struct Unk_020f3614_0C {
 template <class Tag>
 struct Unk_0204ce98_T : virtual Unk_020065f0 {
     typedef Unk_020069b8_T<Tag> Id;
+    Unk_0204ce98_T() : unk_08(0) {}
     virtual ~Unk_0204ce98_T();
     virtual void vf2() = 0;
     virtual void vf3() = 0;
@@ -397,11 +398,7 @@ struct Unk_0204701c_Data {
     u8 unk_00[0xc];
     u16* unk_0C;
 };
-struct NNSG3dResMdlSet;
-struct Unk_02054d08 : Unk_0204ce98_T<Unk_020f35f0> {
-    u8 unk_09[0x27];
-    NNSG3dResMdlSet* unk_30;  // vf54
-};
+#include "unk_02054d08.h"
 struct Unk_02070e28 : Unk_0204ce98_T<Unk_020f3600> {
     u8 unk_09[0xf];
     Unk_0204701c_Data* unk_18;
