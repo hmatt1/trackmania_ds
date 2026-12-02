@@ -11,11 +11,8 @@
 #include "unk_02042aa4.h"
 #include "unk_020ffbe0.h"
 #include "unk_020ffc44.h"
+#include "unk_020935ac.h"
 
-extern "C" {
-void func_02091a18(Unk_020ffc44* p, int a, int b, int c);
-void func_020935ac(int a, int b, int c);
-}
 
 s32 data_020dd334 = 1;
 

@@ -26,19 +26,6 @@ SDK_STATIC_BSS_START            = ARM9_BSS_START                 # crt0 @ 0x0200
 SDK_STATIC_BSS_END              = ARM9_BSS_END                   # crt0 @ 0x02000bb0 reads 0x020ffde0
 __sinit__                       = ARM9_CTOR_START                # staticinitialize @ 0x0202c42c reads 0x020db5ec, the static constructor table
 
-# Internal NNS_G3dGlb field addresses referenced by delinked game code (glbstate.o only exports NNS_G3dGlb).
-data_027e08e0                   = NNS_G3dGlb + 0x8
-data_027e0924                   = NNS_G3dGlb + 0x4c
-data_027e0958                   = NNS_G3dGlb + 0x80
-data_027e0980                   = NNS_G3dGlb + 0xa8
-data_027e0994                   = NNS_G3dGlb + 0xbc
-data_027e09b8                   = NNS_G3dGlb + 0xe0
-data_027e09c4                   = NNS_G3dGlb + 0xec
-data_027e09d8                   = NNS_G3dGlb + 0x100
-data_027e0a08                   = NNS_G3dGlb + 0x130
-data_027e0a38                   = NNS_G3dGlb + 0x160
-data_027e0ad8                   = NNS_G3dGlb + 0x200
-
 # Internal NNS_G3dRSOnGlb field addresses referenced by delinked game code (sbc.o only exports NNS_G3dRSOnGlb).
 data_020fda70                   = NNS_G3dRSOnGlb + 0xe0c
 data_020fda74                   = NNS_G3dRSOnGlb + 0xe10
@@ -72,3 +59,4 @@ replace maya_itcm.o(.text) -> maya.o(.itcm) in .itcm
 replace sbc_dtcm.o(.bss) -> sbc.o(.dtcm.bss) in .dtcm
 replace unzip_dtcm.o(.bss) -> unzip.o(.dtcm.bss) in .dtcm
 replace unk_02046e5c_dtcm.o(.bss) -> unk_02046e5c.o(.dtcm.bss) in .dtcm
+replace unk_02046e5c_itcm.o(.text) -> unk_02046e5c.o(.itcm) in .itcm

@@ -161,7 +161,6 @@ void func_ov002_02116ee4(Unk_ov002_02119484* p, int a);
 void func_0203d9a0(Unk_020f35d0* p, void* a, int b);
 void func_020cbcf0(Unk_02042710* obj, s32 b);
 void func_020a759c(Unk_020a79ac* p);
-void func_02091a58(Unk_020ffc44* p, int a, int b, int c);
 }
 
 static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {

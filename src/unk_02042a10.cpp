@@ -17,10 +17,6 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-extern "C" {
-void func_02091a74(Unk_020ffc44* p);
-}
-
 // The classes 0x02042b70 creates (src/unk_0204279c.cpp has Unk_02042858). Each one's base is what its
 // constructor calls (or, inlined, the vtable it stores first); the ones in between are named after their
 // constructors. A class declares the virtual functions of Unk_02042750 whose vtable slots differ from its base's

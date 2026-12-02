@@ -18,6 +18,8 @@
 #include "unk_020416bc.h"
 #include "unk_02042600.h"
 #include "unk_02042aa4.h"
+#include "unk_0208a344.h"
+#include "unk_020935ac.h"
 #include "unk_020ffbe0.h"
 #include "unk_020ffc58.h"
 #include "unk_ov002_0212e5c0.h"
@@ -46,14 +48,11 @@ void func_ov002_02111d54(Unk_027e0bb4_Elem* p, void* pos);
 Unk_ov002_021108fc* func_ov002_021108fc(Unk_027e0bb4_Elem* p);
 void func_ov002_02111f44(Unk_027e0bb4_Elem* p, u32 n);
 void func_ov002_02111d04(Unk_027e0bb4_Elem* p);
-void func_0208a344(char* buf, u32 size, const char* fmt, ...);
 void func_020b1e1c(void* p, const char* text, int a, int b);
-void func_0208a388(char* dst, const char* src);
 void func_020d199c(Unk_02042720* p, s32 a, Unk_02093828* out);
 void func_020d0ec8(Unk_02042720* p, void* a, Unk_02093828* out);
 void func_02094c5c(Unk_020ffc58* p, u32 i, s32 a, u32 b);
 void func_02094c78(Unk_020ffc58* p, int a, u32 b, u32 c, int d);
-void func_020935ac(int a, int b, int c);
 }
 
 // Message 4: one player's state.

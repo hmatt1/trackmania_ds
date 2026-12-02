@@ -15,10 +15,6 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-extern "C" {
-void func_02091a74(Unk_020ffc44* p);
-}
-
 void Unk_02042aa4::func_020429fc(Unk_02042750* obj) {
     unk_10[obj->unk_04] = obj;
     unk_04[obj->unk_04] = obj->unk_08;

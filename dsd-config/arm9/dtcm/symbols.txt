@@ -79,17 +79,6 @@ data_027e08c4 kind:bss addr:0x027e08c4
 NNS_G3dFuncAnmVisNsBvaDefault kind:bss addr:0x027e08d0
 NNS_G3dFuncAnmMatNsBtpDefault kind:bss addr:0x027e08d4
 NNS_G3dGlb kind:bss addr:0x027e08d8
-data_027e08e0 kind:bss addr:0x027e08e0
-data_027e0924 kind:bss addr:0x027e0924
-data_027e0958 kind:bss addr:0x027e0958
-data_027e0980 kind:bss addr:0x027e0980
-data_027e0994 kind:bss addr:0x027e0994
-data_027e09b8 kind:bss addr:0x027e09b8
-data_027e09c4 kind:bss addr:0x027e09c4
-data_027e09d8 kind:bss addr:0x027e09d8
-data_027e0a08 kind:bss addr:0x027e0a08
-data_027e0a38 kind:bss addr:0x027e0a38
-data_027e0ad8 kind:bss addr:0x027e0ad8
 NNS_G3dRS kind:bss addr:0x027e0b3c
 data_027e0b40 kind:bss addr:0x027e0b40
 data_027e0b44 kind:bss addr:0x027e0b44

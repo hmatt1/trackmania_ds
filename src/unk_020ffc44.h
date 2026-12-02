@@ -12,4 +12,10 @@ struct Unk_020ffc44 {
 
 extern Unk_020ffc44* data_020ffc44;
 
+extern "C" {
+void func_02091a18(Unk_020ffc44* p, int a, int b, int c);
+void func_02091a58(Unk_020ffc44* p, int a, int b, int c);
+void func_02091a74(Unk_020ffc44* p);
+}
+
 #endif

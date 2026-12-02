@@ -20,6 +20,12 @@ inline void* operator new(size_t size, Unk_020fbef4& pool) {
     return func_0207a784(&pool, size, size);
 }
 
+extern "C" Unk_020fbef4 data_020fbef4;  // the pool of Unk_02070894 objects
+
+struct Unk_02057d90;  // src/unk_0203df5c.h
+struct Unk_020538ec;  // src/unk_0203df5c.h
+extern "C" u32 func_02057a08(Unk_02057d90* p);
+
 // ---- element types defined elsewhere (their constructors/destructors are other files' functions) ----
 
 // Palettes (0x06c: OBJ, 0x294: BG; [0] main, [1] sub): +0x108 the palette copy.
@@ -346,6 +352,25 @@ UNK_0204C114_TABLE(Unk_020f56e0, Unk_020f3600)  // func_02070e28
 UNK_0204C114_TABLE(Unk_020f56d0, Unk_020f3604)  // func_02055fa0
 UNK_0204C114_TABLE(Unk_020f56d4, Unk_020f35f0)  // func_02054d08
 UNK_0204C114_TABLE(Unk_020f56cc, Unk_020f35f0)  // func_020598f8
+// The 11th table, the startup unit's (src/unk_0203df5c.cpp: getInstance 0x0203fcac, ARM; s_instance 0x020f3614).
+// Unk_02060a0c::func_02060598 and func_0206073c (Thumb, elsewhere) use it.
+UNK_0204C114_TABLE(Unk_020f3614, Unk_020f3608)
+
+// The singleton, the tables' constructor (defined outside the class: defined in it, it changes the order of the
+// startup unit's template copies).
+template <class T>
+T* Unk_02050174_T<T>::s_instance;
+
+template <class T>
+inline Unk_0204c114_T<T>::Unk_0204c114_T() : unk_18(0) {}
+
+template <class T>
+T* Unk_02050174_T<T>::getInstance() {
+    if (s_instance == 0) {
+        s_instance = new T();
+    }
+    return s_instance;
+}
 
 // The tables' singletons are first referred to in this order: their getInstance copies (0x02050174..0x0205036c)
 // come in this order and their s_instance (.bss data_020f56c0..data_020f56e4) in the reverse. The singleton is a
@@ -754,7 +779,7 @@ struct Unk_020dd464 : Unk_020dd5c8 {
     virtual void vf80(Unk_02046f04* p);
     virtual u8 vf81();
     virtual u8 vf82();
-    void func_01ff8484(u32 a, void* b);
+    void func_01ff8484(Unk_020538ec* c, Unk_02057d90* v);
     u8 func_02047d24(int i);
     void func_02047d30();
     void func_02047ffc();

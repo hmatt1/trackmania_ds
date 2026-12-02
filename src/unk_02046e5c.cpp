@@ -10,6 +10,7 @@
 // The unit's ITCM code (vtable slot 10 at 0x01ff842c, 0x01ff8484, the HBlank handler, the sort helpers' user) is not
 // in this file: the link takes it from the ROM, and func_01ff897c_standin stands for the template copies it makes.
 #include "unk_02046e5c.h"
+#include "unk_0208a344.h"
 #include "unk_020f5720.h"
 #include "unk_020f5728.h"
 
@@ -32,7 +33,6 @@ const u32 Unk_020da150_T<T>::n = 0x80;
 
 extern "C" {
 // pools (func_0207a784 takes a block, func_0207a6e4 gives one back)
-extern Unk_020fbef4 data_020fbef4;
 extern Unk_020fbef4 data_020fbf2c;
 extern Unk_020fbef4 data_020f56f4;
 extern Unk_020fbef4 data_020ff974;
@@ -43,8 +43,6 @@ extern Unk_020fbef4 data_020fbf64;
 extern Unk_020fbef4 data_020fc160;
 extern Unk_020fbef4 data_020ffc18;
 void func_0207a6e4(Unk_020fbef4* pool, void* p, u32 size, u32 b);
-// snprintf into a buffer (calls vsnprintf; the game's own, 0x0208a344)
-void func_0208a344(char* buf, u32 size, const char* fmt, ...);
 
 extern u8 data_020f3640[128];
 extern u16 data_020f36c0[64][32];
@@ -138,6 +136,8 @@ void NNS_G3dInit(void);
 void NNS_G3dGlbFlushP(void);
 void NNS_G3dGlbSetBaseTrans(const VecFx32* pTrans);
 void NNS_G3dGlbSetBaseScale(const VecFx32* pScale);
+void NNS_G3dGlbLightVector(GXLightId lightID, fx16 x, fx16 y, fx16 z);
+void NNS_G3dGlbLightColor(GXLightId lightID, GXRgb rgb);
 void NNS_G3dGeFlushBuffer(void);
 int NNS_G3dScrPosToWorldLine(int px, int py, VecFx32* pNear, VecFx32* pFar);
 int NNS_G3dWorldPosToScrPos(const VecFx32* pWorld, int* px, int* py);
@@ -276,7 +276,6 @@ struct Unk_02057a08_Elem : virtual Unk_020065f0 {
 };
 struct Unk_02057d90;  // src/unk_0203df5c.h
 extern "C" Unk_02057a08_Elem** func_02057a0c(Unk_02057d90* p);
-extern "C" u32 func_02057a08(Unk_02057d90* p);
 struct Unk_020f5724_00 {
     Unk_02057d90* unk_00;
 };
@@ -308,20 +307,6 @@ static inline void func_classes() {
 }
 
 // ======== the tables' template members ========
-
-template <class T>
-T* Unk_02050174_T<T>::s_instance;
-
-template <class T>
-inline Unk_0204c114_T<T>::Unk_0204c114_T() : unk_18(0) {}
-
-template <class T>
-T* Unk_02050174_T<T>::getInstance() {
-    if (s_instance == 0) {
-        s_instance = new T();
-    }
-    return s_instance;
-}
 
 // The handle is made by its (key, flag, pointer) constructor: inlined here, that constructor holds a call that
 // stays a call (getInstance), so none of its calls are inlined (p's constructor, func_0204c1d4, p's operator=), as in
@@ -716,12 +701,12 @@ Unk_0203fb84_T<Unk_02057a08_Elem> Unk_02057a08_Elem::func_0204d558() { return un
 #include <nitro/code32.h>
 
 BOOL Unk_020dd464::vf6(u32 a, const VecFx32* pWorld, int* px, int* py) {
-    func_01ff8484(a, 0);
+    func_01ff8484((Unk_020538ec*)a, 0);
     return NNS_G3dWorldPosToScrPos(pWorld, px, py) == 0;
 }
 
 BOOL Unk_020dd464::vf7(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar) {
-    func_01ff8484(a, 0);
+    func_01ff8484((Unk_020538ec*)a, 0);
     return NNS_G3dScrPosToWorldLine(px, py, pNear, pFar) == 0;
 }
 
@@ -2466,4 +2451,18 @@ void func_01ff897c_standin(Unk_020dd464* m, Unk_02070894* o) {
 
 // 0x02046db4 (std::operator+(const string&, const char*)) and 0x02046e28 (string::replace) are not this unit's:
 // instantiating them here brings do_replace/reserve and their strings into this pool, which the ROM's (0x020dd894)
-// does not have; unk_02043858's pool (0x020dd390..) does.
+// does not have. They are src/unk_02043858.cpp's last copies.
+
+// ======== ITCM (0x01ff842c ..) ========
+// The unit's ITCM code is vf10 (vtable slot 10), 0x01ff8484 (projection and camera, ARM), the frame code 0x01ff897c
+// (ARM), the HBlank copy 0x01ff95a0 and std::sort's loop 0x01ff95f4, up to 0x01ff9748. Only vf10 is here so far: the
+// rest links from the ROM after it (itcm/delinks.txt). The functions before 0x01ff842c (0x01ff831c, NitroMain's
+// VBlank handler, and its DMA callback) are another object's.
+#include <nitro/itcm_begin.h>
+
+void Unk_020dd464::vf10(int i, const VecFx32* a, const Unk_020dd464_7B8* b) {
+    NNS_G3dGlbLightVector((GXLightId)i, (fx16)a->x, (fx16)a->y, (fx16)a->z);
+    NNS_G3dGlbLightColor((GXLightId)i, GX_RGB(b->unk_00 / 0x84, b->unk_04 / 0x84, b->unk_08 / 0x84));
+}
+
+#include <nitro/itcm_end.h>

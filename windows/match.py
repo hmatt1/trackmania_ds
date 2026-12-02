@@ -38,13 +38,36 @@ def objdump():
     sys.exit("arm-none-eabi-objdump not found; set OBJDUMP")
 
 
+ITCM_BASE = 0x01ff8000
+
+
+class _Rom:
+    """arm9.bin, indexed as `addr - ROM_BASE`; a slice below 0 (ITCM, 0x01ff8000..) reads itcm.bin."""
+    def __init__(self):
+        self.main = (ROOT / "extract/arm9/arm9.bin").read_bytes()
+        self.itcm = (ROOT / "extract/arm9/itcm.bin").read_bytes()
+
+    def __getitem__(self, k):
+        if isinstance(k, slice) and k.start is not None and k.start < 0:
+            off = ROM_BASE - ITCM_BASE
+            return self.itcm[k.start + off: k.stop + off]
+        return self.main[k]
+
+
 def rom():
-    return (ROOT / "extract/arm9/arm9.bin").read_bytes()
+    return _Rom()
+
+
+SYMBOL_FILES = ("dsd-config/arm9/symbols.txt", "dsd-config/arm9/itcm/symbols.txt")
+
+
+def _symbol_lines():
+    return [ln for f in SYMBOL_FILES for ln in (ROOT / f).read_text(encoding="latin-1").splitlines()]
 
 
 def rom_functions(lo=0, hi=1 << 32):
     out = []
-    for ln in (ROOT / "dsd-config/arm9/symbols.txt").read_text(encoding="latin-1").splitlines():
+    for ln in _symbol_lines():
         m = re.match(r"(\S+) kind:function\((\w+),size=0x([0-9a-f]+)\) addr:0x([0-9a-f]+)", ln)
         if m and lo <= int(m.group(4), 16) < hi:
             out.append((int(m.group(4), 16), int(m.group(3), 16), m.group(1), m.group(2)))
@@ -53,7 +76,7 @@ def rom_functions(lo=0, hi=1 << 32):
 
 def symbol_names():
     out = {}
-    for ln in (ROOT / "dsd-config/arm9/symbols.txt").read_text(encoding="latin-1").splitlines():
+    for ln in _symbol_lines():
         m = re.match(r"(\S+) kind:.* addr:0x([0-9a-f]+)", ln)
         if m:
             out.setdefault(int(m.group(2), 16), m.group(1))
@@ -64,7 +87,7 @@ def rom_relocs(addr, size, _cache={}):
     """{offset in the function: target name} from relocs.txt (a call's or a load's target)."""
     if not _cache:
         names = symbol_names()
-        files = [ROOT / "dsd-config/arm9/relocs.txt"] + sorted((ROOT / "dsd-config/arm9/overlays").glob("*/relocs.txt"))
+        files = [ROOT / "dsd-config/arm9/relocs.txt", ROOT / "dsd-config/arm9/itcm/relocs.txt"] + sorted((ROOT / "dsd-config/arm9/overlays").glob("*/relocs.txt"))
         for f in files:
             for ln in f.read_text(encoding="latin-1").splitlines():
                 m = re.match(r"from:0x([0-9a-f]+) kind:\w+ to:0x([0-9a-f]+)", ln)

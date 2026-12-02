@@ -5,21 +5,37 @@
 #define UNK_0203DF5C_H
 
 #include <nitro/types.h>
+#include <nitro/fx/fx.h>
 
 #include "unk_020065f0.h"
 #include "unk_020069b8.h"
 
 #include <nitro/code32.h>
 
+// A camera: the ITCM code (Unk_020dd464::func_01ff8484) makes the projection from unk_04..unk_0C, unk_5C/unk_60
+// (MTX_PerspectiveW's aspect, near, far, sine and cosine of the field of view) and the view from unk_28 (rows 1 and 3
+// are the up vector and the position, row 2 + row 3 the target), and writes unk_10 from unk_58 and a layer's slope.
 struct Unk_020538ec : virtual Unk_020065f0 {
-    u8 unk_04[8];
-    u32 unk_0C;
-    u8 unk_10[0x54];
+    fx32 unk_04;
+    fx32 unk_08;
+    fx32 unk_0C;
+    VecFx32 unk_10[2];
+    MtxFx43 unk_28;
+    s32 unk_58;
+    fx32 unk_5C;
+    fx32 unk_60;
     Unk_020538ec();
 };
 
+// A layer of things to draw (func_02057a0c, func_02057a08: its objects and their count) with its camera (unk_28)
+// and viewport (unk_14..unk_20: x1, y1, x2, y2; the ITCM frame code puts them in NNS_G3dGlb.prmViewPort).
 struct Unk_02057d90 : virtual Unk_020065f0 {
-    u8 unk_04[0x24];
+    u8 unk_04[0x10];
+    s32 unk_14;
+    s32 unk_18;
+    s32 unk_1C;
+    s32 unk_20;
+    u8 unk_24[4];
     Unk_0203fb84_T<Unk_020538ec> unk_28;
     u8 unk_2C;
     Unk_02057d90(const Unk_020069b8_T<Unk_020f35f8>& name, int a, u32 b);

@@ -229,7 +229,7 @@ the order of their sections, so their order in the object is their order in the 
   run, which is the ROM's order in `0x02040b5c`; assigning the type after does not give it. Seen.
 - **`new T()`, where `T` has no user-declared constructor**, does not zero `T`'s scalar fields with this compiler.
   Seen (`0x0203fcac`).
-  - `Unk_020f3614` zeroes its `u32` at `+0x18` (a count, from how `0x0206073c` uses it) in a constructor declared
+  - `Unk_020f3614` (now the resource table `Unk_0204c114_T<Unk_020f3614>`) zeroes its `u32` at `+0x18` (a count, from how `0x0206073c` uses it) in a constructor declared
     in the class body and defined `inline` after it.
   - Defined in the class body, the constructor changes the order of the template copies (above). Defined after the
     class, it does not.

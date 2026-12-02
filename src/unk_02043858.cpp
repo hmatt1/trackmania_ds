@@ -1,4 +1,4 @@
-// 0x02043858..0x02046db4 (.text), 0x020dd390..0x020dd440 (.data): one translation unit, Thumb.
+// 0x02043858..0x02046e5c (.text), 0x020dd390..0x020dd440 (.data): one translation unit, Thumb.
 //
 // The functions of Unk_020069b8_T<T> and Unk_020069f8_T<T> (src/unk_020069b8.h), instantiated for ten tag types,
 // and the std::vector and std::string functions they need. The linker drops what nothing calls (some tags' handles
@@ -160,3 +160,44 @@ template struct Unk_020069b8_T<Unk_020f35f0>;
 template struct Unk_020069b8_T<Unk_020f3604>;
 template struct Unk_020069b8_T<Unk_020f3610>;
 template struct Unk_020069b8_T<Unk_020f3600>;
+
+// ======== 0x02046db4, 0x02046e28 ========
+// std::operator+(const string&, const char*) (0x02046db4) and string::replace(pos, n, const string&) (0x02046e28)
+// are this object's last template copies; code elsewhere calls them (overlay 2's func_ov002_021096e8 and
+// func_ov002_02128f0c, and func_020589f0). Nothing here calls them, so what asked for them in the original is not
+// known. A stand-in: the compiler makes the copies a function needs after those already asked for, one round per
+// level of copies, and the ROM has these after the vectors' last copies (erase_at_end, 0x02046d8c), operator+ a
+// round before replace. Two chains of unused template functions ask for them at those depths (4 and 5; one less
+// for either gives another order). The link drops the chains and func_strings_standin: nothing calls them.
+#pragma dont_inline on
+template <int N, class T>
+struct Unk_plus_T {
+    static void f(std::string& a, const std::string& b);
+};
+template <int N, class T>
+void Unk_plus_T<N, T>::f(std::string& a, const std::string& b) { Unk_plus_T<N - 1, T>::f(a, b); }
+template <class T>
+struct Unk_plus_T<0, T> {
+    static void f(std::string& a, const std::string& b);
+};
+template <class T>
+void Unk_plus_T<0, T>::f(std::string& a, const std::string& b) { b + ""; }
+
+template <int N, class T>
+struct Unk_replace_T {
+    static void f(std::string& a, const std::string& b);
+};
+template <int N, class T>
+void Unk_replace_T<N, T>::f(std::string& a, const std::string& b) { Unk_replace_T<N - 1, T>::f(a, b); }
+template <class T>
+struct Unk_replace_T<0, T> {
+    static void f(std::string& a, const std::string& b);
+};
+template <class T>
+void Unk_replace_T<0, T>::f(std::string& a, const std::string& b) { a.replace(0, 0, b); }
+
+void func_strings_standin(std::string& a, const std::string& b) {
+    Unk_plus_T<4, int>::f(a, b);
+    Unk_replace_T<5, int>::f(a, b);
+}
+#pragma dont_inline reset

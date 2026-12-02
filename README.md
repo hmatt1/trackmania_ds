@@ -513,7 +513,7 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     around the constructor;
   - `0x02041d50` (in the first file) calls the writer's `0x02041f34` (in the second), which the compiler would
     inline if they were in one file (see "Inlining" below).
-- **`src/unk_02043858.cpp`** (2026-11-30; `0x02043858` to `0x02046db4`, `.data` `0x020dd390` to `0x020dd440`, an
+- **`src/unk_02043858.cpp`** (2026-11-30; `0x02043858` to `0x02046db4` (`0x02046e5c` since "Accuracy"), `.data` `0x020dd390` to `0x020dd440`, an
   empty `.bss`), `complete`: two class templates from `src/unk_020069b8.h`, explicitly instantiated for ten tag
   types. `Unk_020069f8_T<T>` is a table of named, counted entries (a singleton; find, load, free, and a name made
   lower case with `/` and `\` replaced); `Unk_020069b8_T<T>` holds an id into it. The classes `unk_02006600.cpp`
@@ -564,8 +564,8 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
     value read through an inline function counts as given later than one read from the global. `0x0203e19c` reads
     `data_020ffc5c` through `Unk_020ffc5c_get()`;
   - the order of the deferred template copies at the object's end depends on the source's structure, not on names:
-    a user constructor defined in the class body (here `Unk_020f3614`'s, which is declared there and defined after
-    it) pulls its members' destructors ahead, and `<list>` included before `<vector>` puts the
+    a user constructor defined in the class body (here the resource table's, `Unk_0204c114_T<Unk_020f3614>`, which is
+    declared there and defined after it) pulls its members' destructors ahead, and `<list>` included before `<vector>` puts the
     list's constructor ahead of the vectors' `allocate`. Where two copies have the same bytes (`D1`/`D2`, `C1`/`C2`)
     the name in `symbols.txt` decides which one the link keeps, so it has to be the one the ROM's place shows;
   - data order: vtables come in `.data` in the reverse of the order their inline functions' copies are emitted,
@@ -608,7 +608,8 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   objects; about 210 MSL template copies. Matched by six parallel workers by address range, then merged. Shared
   headers gained the counted pointer's `T*` constructor and copy assignment (`src/unk_020065f0.h`) and four id
   members (`src/unk_020069b8.h`). `0x02046db4`/`0x02046e28` (`std::operator+`, `string::replace`, copies other files
-  call) stay a gap: in `unk_02043858.o` they come out before its last template copies, not after. What it showed
+  call) stayed a gap: in `unk_02043858.o` they came out before its last template copies, not after (now placed,
+  see "Accuracy"). What it showed
   (details in `docs/2026-11-30_mwcc_compiler_behaviour.md`):
   - inlining a body is all or nothing for its calls: one call that stays a call (here `getInstance`) keeps every
     call in that body a call. The tables' `get` ends `return Handle(k, flag, e.unk_0C);` for that reason;
@@ -646,13 +647,48 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - a header read before a unit's `nitro/code32.h` makes its inline functions (and the template copies its classes
     need) Thumb: `unk_0203df5c.h` puts its classes in a `code32.h` block, and `unk_0203df5c.cpp` includes
     `unk_02046e5c.h` where `Unk_02070894` was defined, after its `code32.h`;
-  - `Unk_020f3614` (`unk_0203df5c.cpp`, singleton `0x0203fcac`) has the layout of the resource-table template
-    `Unk_0204c114_T` (`unk_02046e5c.h`) for the tag `Unk_020f3608`. Not merged yet: that renames its template
-    copies;
+  - `Unk_020f3614` (`unk_0203df5c.cpp`, singleton `0x0203fcac`) is an 11th resource table:
+    `Unk_0204c114_T<Unk_020f3614>` (tag `Unk_020f3608`; merged later, see "Accuracy" below);
   - `ninja` did not rebuild a unit when only a header it includes changed. On Windows it does now:
     `tools/configure.py` compiles with `-MD -gccdep`, mwccarm writes the headers each unit reads to
     `build/src/<unit>.d` (the object is the same), and ninja keeps them (`ninja -t deps <object>`). Under wibo it
     stays off (the paths would be Windows ones), so there, touch the `.cpp` files after editing a header.
+- **Accuracy** (2026-12-01):
+  - names: `symbols.txt` now gives every address in the source units the name the link gives it (checked by
+    comparing each entry with `build/arm9.o`). It had `0x020463d8`/`0x02046688` under the tag `Unk_020f3604` where
+    their code is `Unk_020f3600`'s (they use its `s_instance` and constructor), `0x02046d8c` as `__vec_deleter<...,
+    allocator>` where it is `allocator&`, `data_` names for nine `s_instance`s, thirteen `allocate` strings,
+    `Unk_020da150_T<int>::n` and `s_shifts`, an MSL string under the old untemplated `Unk_020069b8`, and three
+    entries that are a vtable + 8 (now `_ZTV12Unk_020dd464`, `_ZTV12Unk_020dd5c8`, `_ZTV14Unk_020dd714_TI...E`,
+    referred to with `add:0x8`). The eleven `data_027e0...` inside `NNS_G3dGlb` are gone: `relocs.txt` refers to
+    `NNS_G3dGlb` plus the offset, and `lcf_symbols.txt` no longer needs them;
+  - `relocs.txt`: the overlay numbers in `unk_0203df5c`'s pools are `kind:overlay_id` (the object has
+    `OVERLAY_n_ID` there), and a `bl` inside `vf2` (to `0x0204ab0a`) no longer has a relocation (the compiler
+    resolves it);
+  - objdiff: what is left of its differences in the source units is the compiler's own names (`@stringBase0` plus
+    an offset, `@1234`) and a bug of objdiff 3.8.3 (a Thumb `bl` to the function right after the caller counts as a
+    branch inside it). With the fix (`arm-branch-pc-bias` of hmatt1/objdiff, `..\objdiff-thumb-bl-repro`) every
+    source unit is 100% in the report;
+  - `Unk_020f3614` is the resource table `Unk_0204c114_T<Unk_020f3614>` (tag `Unk_020f3608`): its entries are
+    `Unk_0204d0f4_T`, its singleton `Unk_02050174_T` (`0x0203fcac`, ARM here). The template's constructor,
+    `s_instance` and `getInstance` moved to `unk_02046e5c.h`; nine names in `symbols.txt` changed with it;
+  - `0x02046db4`/`0x02046e28` (`std::operator+`, `string::replace`) are `unk_02043858.o`'s last copies. Nothing in
+    the unit calls them, so the source asks for them with a stand-in: copies come out a round at a time (those a
+    copy needs after those already asked for), and two chains of unused template functions, 4 and 5 deep, ask for
+    `operator+` and then `replace` after the vectors' last copies. Fewer levels give another order;
+  - five functions and globals declared in two files each are declared once (`unk_020ffc44.h`,
+    `unk_02046e5c.h`, and two new headers, `unk_0208a344.h` and `unk_020935ac.h`); `func_0208a344` returns its
+    buffer;
+  - `unk_02046e5c`'s ITCM code is `0x01ff842c` to `0x01ff9748` (`vf10`, `0x01ff8484`, the frame code `0x01ff897c`,
+    the HBlank copy `0x01ff95a0`, `std::sort`'s loop `0x01ff95f4`); `0x01ff831c` (the VBlank handler `NitroMain`
+    sets, with its globals at `0x027e0480`..) and its DMA callback `0x01ff8428` are another object's. `vf10` is
+    built from source (`#include <nitro/itcm_begin.h>`: the object's `.itcm`, placed by a `replace` line in
+    `lcf_symbols.txt` over the placeholder `itcm/unk_02046e5c_itcm.o`); the rest still links from the ROM after it.
+    From `0x01ff8484`'s code: `Unk_020538ec` is a camera (aspect, near, far, field of view, the camera matrix) and
+    `Unk_02057d90` a layer with a viewport; its function-local statics are `.itcm.bss` (`0x01ffff20`: a flag, a
+    guard, a matrix). `windows/match.py` reads ITCM functions too (`itcm.bin`, `itcm/symbols.txt`);
+  - `__arraydtor$<n>` (`0x020532b8`) is named by the compiler with a counter that changes when the file does:
+    after editing `unk_02046e5c.cpp`, take the number from `build/src/unk_02046e5c.o`.
 - **Inlining** (2026-11-30): the game's code has no `#pragma` except the ones in `src/unk_0203df5c.cpp` and
   `src/unk_0203ff90.cpp` above. The
   size rule found there was checked against the two cases below

@@ -84,9 +84,6 @@ struct Unk_020ffcac {
 
 extern "C" {
 extern Unk_020ffcac* data_020ffcac;
-extern Unk_020fbef4 data_020fbef4;
-
-u32 func_02057a08(Unk_02057d90* p);
 void func_0205d388(Unk_0205d3d4* p, u32 tick);
 void func_0205d338(Unk_0205d338* p, u32 tick);
 void func_0205b1e0(Unk_020f5728* p);
@@ -95,48 +92,6 @@ void func_0205b1e0(Unk_020f5728* p);
 // 0x0203e19c reads data_020ffc5c through a function: a local loaded straight from the global gets another register.
 static inline Unk_020ffc5c* Unk_020ffc5c_get() {
     return data_020ffc5c;
-}
-
-// ---- the 16-byte entries of Unk_020f3614's vector ----
-
-struct Unk_0203fb10_0C : virtual Unk_020065f0 {};
-
-struct Unk_0203fb10 {
-    u32 unk_00;
-    Unk_020069b8_T<Unk_020f3608> unk_04;
-    u32 unk_08;
-    Unk_0203fb84_T<Unk_0203fb10_0C> unk_0C;
-};
-
-// A singleton (0x0203fcac); Unk_02060a0c::func_02060598 and func_0206073c (Thumb, elsewhere) use it. unk_18 is a
-// count they raise to a new maximum. The constructor is defined outside the class: defined in it, it changes the
-// order of the object's template copies.
-struct Unk_020f3614 {
-    std::vector<Unk_0203fb10> unk_00;
-    std::list<Unk_020f3614_0C> unk_0C;
-    u32 unk_18;
-
-    Unk_020f3614();
-};
-
-inline Unk_020f3614::Unk_020f3614() : unk_18(0) {}
-
-// A singleton of T, created on first use (0x0203fcac is T = Unk_020f3614's).
-template <class T>
-struct Unk_0203fcac_T {
-    static T* s_instance;
-    static T* getInstance();
-};
-
-template <class T>
-T* Unk_0203fcac_T<T>::s_instance;
-
-template <class T>
-T* Unk_0203fcac_T<T>::getInstance() {
-    if (s_instance == 0) {
-        s_instance = new T();
-    }
-    return s_instance;
 }
 
 // The object's .bss has these at 0x020f35e0, 0x020f35e4, 0x020f35e8, 0x020f35ec; the compiler puts globals in
@@ -173,7 +128,7 @@ void Unk_020f35e0::vf0() {
     Unk_020069f8_T<Unk_020f360c>::reserve(0xe0);
     Unk_020069f8_T<Unk_020f35f0>::reserve(0x180);
     Unk_020069f8_T<Unk_020f3604>::reserve(0x20);
-    Unk_0203fcac_T<Unk_020f3614>::getInstance()->unk_00.reserve(0x20);
+    Unk_0204c114_T<Unk_020f3614>::reserve(0x20);
     if (data_020f5728 == 0) {
         data_020f5728 = new Unk_020f5728();
     }
