@@ -34,14 +34,16 @@ struct Unk_020e061c : Unk_020e063c {
 
 extern "C" Unk_020e061c* data_020ffc48;
 
-// REVISIT: defined in this order only for the ROM's .bss order (0x020fc0bc..0x020fc0d0): six items of one size,
-// which the compiler's size sort permutes in a fixed way (read off one compile and inverted). Whether any of them
-// was static in the original is not known (data_020fc0c0 is used elsewhere).
+// REVISIT: defined in this order only for the ROM's .bss order (0x020fc0bc..0x020fc0d0). The compiler gives each
+// item a section of its own, and their order follows no simple rule of the definition order (the nitro.h inline's
+// unused vblank_count$N, dropped by the link, takes part too): this is the one order of the 720 that gives the ROM's,
+// found by compiling all of them. Whether any of them was static in the original is not known (data_020fc0c0 is
+// used elsewhere).
 extern "C" {
-u32 data_020fc0d0;
 Unk_020e061c data_020fc0cc;
 u32 data_020fc0c8;
 u8* data_020fc0c4;
+u32 data_020fc0d0;
 u32 data_020fc0bc;
 OSHeapHandle data_020fc0c0;  // the main arena's heap (src/unk_0206472c.cpp uses it)
 }

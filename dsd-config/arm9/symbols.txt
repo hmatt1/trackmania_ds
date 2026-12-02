@@ -3799,8 +3799,8 @@ _ZN9dsRawFile13func_020770d4EPKc kind:function(thumb,size=0x60) addr:0x020770d4
 _ZN9dsRawFileD0Ev kind:function(thumb,size=0x34) addr:0x02077134
 _ZN9dsRawFileD1Ev kind:function(thumb,size=0x24) addr:0x02077168
 _ZN9dsRawFileC1EPKc kind:function(thumb,size=0x44) addr:0x0207718c
-func_020771d0 kind:function(thumb,size=0x14) addr:0x020771d0
-func_020771e4 kind:function(thumb,size=0x1c) addr:0x020771e4
+_ZN12Unk_020e061cD1Ev kind:function(thumb,size=0x14) addr:0x020771d0
+_ZN12Unk_020e061cD0Ev kind:function(thumb,size=0x1c) addr:0x020771e4
 game_free kind:function(thumb,size=0x8) addr:0x02077200
 game_realloc kind:function(thumb,size=0x8) addr:0x02077208
 game_malloc kind:function(thumb,size=0x8) addr:0x02077210
@@ -3811,10 +3811,10 @@ _ZdlPv kind:function(thumb,size=0x8) addr:0x02077280
 _Znwm kind:function(thumb,size=0x8) addr:0x02077288
 func_02077290 kind:function(thumb,size=0x2) addr:0x02077290
 func_02077294 kind:function(thumb,size=0x2c) addr:0x02077294
-func_020772c0 kind:function(thumb,size=0xc) addr:0x020772c0
-func_020772cc kind:function(thumb,size=0x2) addr:0x020772cc
-func_020772d0 kind:function(thumb,size=0x2) addr:0x020772d0
-func_020772d4 kind:function(thumb,size=0x2) addr:0x020772d4
+_ZN12Unk_020e061c3vf3Ev kind:function(thumb,size=0xc) addr:0x020772c0
+_ZN12Unk_020e061c3vf2Ev kind:function(thumb,size=0x2) addr:0x020772cc
+_ZN12Unk_020e061c3vf1Ev kind:function(thumb,size=0x2) addr:0x020772d0
+_ZN12Unk_020e061c3vf0Ev kind:function(thumb,size=0x2) addr:0x020772d4
 func_020772d8 kind:function(thumb,size=0x6c) addr:0x020772d8
 func_02077344 kind:function(thumb,size=0xc) addr:0x02077344
 func_02077350 kind:function(thumb,size=0x14) addr:0x02077350
@@ -5771,7 +5771,7 @@ __sinit_unk_02070a04.cpp kind:function(thumb,size=0x48) addr:0x020d3ae8
 __sinit_020d3b30 kind:function(arm,size=0x74) addr:0x020d3b30
 __sinit_unk_02076d24.cpp kind:function(thumb,size=0x48) addr:0x020d3ba4
 __sinit_unk_02076fec.cpp kind:function(thumb,size=0x48) addr:0x020d3bec
-__sinit_020d3c34 kind:function(thumb,size=0x34) addr:0x020d3c34
+__sinit_unk_020771d0.cpp kind:function(thumb,size=0x34) addr:0x020d3c34
 __sinit_020d3c68 kind:function(thumb,size=0x48) addr:0x020d3c68
 __sinit_020d3cb0 kind:function(arm,size=0x70) addr:0x020d3cb0
 __sinit_020d3d20 kind:function(thumb,size=0x48) addr:0x020d3d20
@@ -6687,9 +6687,9 @@ _ZTV12dsPackedFile kind:data(any) addr:0x020e05b8
 data_020e05dc kind:data(any) addr:0x020e05dc
 _ZTV9dsRawFile kind:data(any) addr:0x020e05ec
 data_020e0610 kind:data(any) addr:0x020e0610
-data_020e061c kind:data(any) addr:0x020e061c
-data_020e0624 kind:data(any) addr:0x020e0624
-data_020e0644 kind:data(any) addr:0x020e0644
+_ZTV12Unk_020e061c kind:data(any) addr:0x020e061c
+_ZTV12Unk_020e063c kind:data(any) addr:0x020e063c
+data_020e064c kind:data(any) addr:0x020e064c
 data_020e0660 kind:data(any) addr:0x020e0660
 data_020e0678 kind:data(any) addr:0x020e0678
 data_020e068c kind:data(any) addr:0x020e068c
