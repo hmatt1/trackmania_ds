@@ -232,6 +232,11 @@ one change that flips the result was found. Then the change was carried back int
   declaration order; with the points as `VecFx32`-like structs no declaration order gives it (scalars `step`, `t`
   first), with `fx32 p0x, p0y, p0z; fx32 step; ...` it is exact, and making `step` an array of one moved it after
   the structs.
+  **But the assignment order moved one in `0x0206daa8`'s vf0** (2026-12-02, draft): with `ph`, `best_i`, the mesh,
+  `n`, the normals, the triangles declared at the top in that order and `n` assigned after the two pointers, `n`
+  took the slot after them (`sp+28`); assigning `n` first gave the ROM's `sp+20` (322 to 295 rows). All six are
+  assigned inside the same `if` block, after a call; the sound object's locals were not. Which of the two decides
+  in general is open.
   **An inline function's parameters and locals are slotted after the calling function's own declared locals**
   (they are made when the call is expanded), in parameter order. In `0x0205e334`'s vf17 temporaries that the ROM
   slots before `n` (`u32 n = unk_04.size();`, declared first) had to be declared at the top of the function

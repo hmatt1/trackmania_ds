@@ -42,11 +42,29 @@ table and vector copies from `0x0206ea50` to `0x0206fe1c` except two (below), an
 
 | Function | Rows | State |
 |---|---|---|
-| constructor `0x0206e6c4` | 4 | Only r7/r8 swapped in the materials loop: the ROM has the material's address in r8 and its pointer in r7. Tried: a pointer instead of a reference, the pointer in a local first or after, index forms, the helper's argument orders, a reference to the id, the helper taking the material: all 4 or 7 rows |
-| vf8 `0x0206dab8` | 11 | Only where the limit is loaded: the ROM loads `data_020fbdec` after the loop's `n == 0` test (in the preheader); every form tried loads it before (`for (i = 0, lim = ...)` is the closest). Needed so far: the colours as a `Unk_020f5728_Col` array built by a four-value constructor, `int k = 0; d->unk_00 = cols[k++];` (the ROM makes `k` from `i`'s zero), the three vertex references before the test, the limit in a local (the ROM keeps it in r4 and spills the zero) |
-| vf0 `0x0206dda8` | 322 | The frame is the ROM's (`0xa4`), the call to `0x01ffa424` is at the ROM's place. Found: locals declared at the top in the ROM's slot order (`ph`, `best_i`, the mesh, `n`, normals, triangles), the `if (ph != 0) {...} else return TRUE;` shape. Left: the ROM keeps `hit` in r7 (ours spills it), computes `d.z`, `d.y`, `d.x` into scalars spilled at `sp+32..40` and stores all three vectors just before the call; its tail (the hit's point as `dir * dist + start`, the counted pointer to `this`, the material index) is not compared yet |
+| constructor `0x0206e6c4` | 4 | Only r7/r8 swapped in the materials loop: the ROM has the material's address in r8 and its pointer in r7. Tried (first run): a pointer instead of a reference, the pointer in a local first or after, index forms, the helper's argument orders, a reference to the id, the helper taking the material: all 4 or 7 rows. Second run (with the Thumb wrappers): `mats[i]` twice (7), a `Mat*` (4), no `p` local (4), the helper's body written out in the loop (220: the wrappers are then inlined), the helper taking the material (4), `p` first (4), the element through `at()` twice (22), the id by value (73), `p` declared before the material in the loop (4) or at the top in either order (8) |
+| vf8 `0x0206dab8` | 11 | Only where the limit is loaded: the ROM loads `data_020fbdec` after copying `cols[0]` and before the `n == 0` branch (in the guard block); ours loads it after the branch. Needed so far: the colours as a `Unk_020f5728_Col` array built by a four-value constructor, `int k = 0; d->unk_00 = cols[k++];` (the ROM makes `k` from `i`'s zero), the three vertex references before the test, the limit in a local (the ROM keeps it in r4 and spills the zero). Second run: the limit's local declared or assigned after the copy, before or after `i`, `for (lim = ..., i = 0; ...)`, a `while` loop: 11 or 18 rows; the global read directly in the test: 63; a local inside the loop: 113 |
+| vf0 `0x0206dda8` | 299 | The frame is the ROM's (`0xa4`), the call to `0x01ffa424` at the ROM's place. Found: locals declared at the top (`ph`, `best_i`, the mesh, `n`, normals, triangles), `n = data_020fbe2c.size()` assigned *first* (spilled scalars get their slots in the order they are first assigned, not declared: `n` at `sp+20` before the normals and triangles), the `if (ph != 0) {...} else return TRUE;` shape, and `d` as three scalars `dz`, `dy`, `dx` (in that order: `sp+32..40`) copied into the vector just before the call, which puts `t * 6` (the triangle's and the normals' common offset) in r4 as in the ROM. Left: the ROM keeps `e1`/`e2`'s components in registers and stores them just before the call (as scalars `e1x`... copied in: 324 rows, the frame changes); `seg` and `hit` are in r8/r7 in the ROM (r7/r6 here); its tail (the hit's point as `dir * dist + start`, the counted pointer to `this`, the material index) is not compared yet |
 | `0x0206e96c`, `0x0206e9b8`, `0x0206e9c0`, `0x0206ea4c` | 0 | Solved (second run): the four Thumb copies are non-template inline wrappers defined before `code32.h` (`Unk_020de838_size`, `_resize`, `_at`, `_set`), called from the helper. Every template copy takes the mode at the end of the file, so they cannot be the vector's own copies |
 | `0x0206f110`, `0x0206f234` | - | Not made by the draft: copies for `vector<Unk_0205d438_Hit>` (`0x0206f194` calls `__vec_deleter<Unk_0205d438_Hit>`), which other objects call (`0x020a13b0`..). Probably vf9's (ITCM) |
+
+## `func_01ffa424` (ITCM, the segment against one triangle): a draft, 213 differing rows
+
+In the draft's ITCM block. What is known from the ROM:
+- `VEC_CrossProduct(e1, e2, &n)`, then `det = dir . n` as `(fx64)dir.x * n.x + (fx64)dir.y * n.y + (fx64)dir.z * n.z`:
+  the ROM's products have `dir` as the first operand and come out y, x, z (mwcc emits `(A + B) + C` as B, A, C). The
+  same for `w = d . n`.
+- the test is an `if (det < -16) ndet = -det; else return FALSE;` (the ROM's `return FALSE` block sits between the
+  test and the rest; `if (det >= -16) return FALSE;` puts it at the end): 227 to 209 rows.
+- the divider is started right after (`CP_SetDiv64_64((u64)1 << 56, ndet)`) and read at the end after `CP_WaitDiv()`:
+  the distance is `(w * quotient) >> 44`.
+- `q = d x e2` (z, x, y), `u = -(dir . q)`; `r = e1 x d` (z, x, y), `v = -(dir . r)`, the hit when `u >= 0`, `v >= 0`,
+  `u + v <= ndet` and `|w| <= ndet * seg->unk_18 >> 12`.
+- the ROM's frame is 24 bytes bigger than a plain draft's: `dir`'s three components are 64-bit locals (`fx64 sx =
+  seg->unk_0C.x;`...), spilled with their sign words and multiplied as full 64-bit values in `v` (Ghidra shows
+  `umull` with sign terms there). With them: 217 rows; without `d`'s locals: 213.
+- Left: the order of the loads of `d` and `e2` (the ROM: `d.x`, `e2.y`, `e2.z`, `e2.x`, `d.z`, and `d.y` only after
+  `dir`'s spills), `v`'s grouping, the frame (`0x54` against `0x4c`).
 
 ## What is needed to link it
 

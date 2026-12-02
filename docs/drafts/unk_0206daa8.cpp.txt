@@ -107,12 +107,12 @@ BOOL Unk_0206e6c4::vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit) {
         m = Unk_0206e6c4_mesh(this);
         data_020fbe2c.clear();
         m->func_0206b83c((const Unk_02069814_Seg*)seg, &data_020fbe2c);
+        n = data_020fbe2c.size();
         Unk_02069814_Vtx* v = &*m->unk_14.begin();
         nrm = &*m->unk_F4.begin();
         tris = &*m->unk_2C.begin();
         best_i = (u32)-1;
         Unk_0205d438_Hit h;
-        n = data_020fbe2c.size();
         Unk_0205d438_Hit best;
         ph = hit != 0 ? &h : 0;
         for (u32 i = 0; i < n; i++) {
@@ -122,20 +122,23 @@ BOOL Unk_0206e6c4::vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit) {
             fx32 z = a->z;
             fx32 x = a->x;
             fx32 y = a->y;
+            fx32 dz = seg->unk_00.z - z;
+            fx32 dy = seg->unk_00.y - y;
+            Unk_02069814_Vtx* b = &v[tri->unk_02];
+            Unk_02069814_Vtx* c = &v[tri->unk_04];
+            fx32 dx = seg->unk_00.x - x;
             VecFx32 e1;
             VecFx32 e2;
             VecFx32 d;
-            d.z = seg->unk_00.z - z;
-            d.y = seg->unk_00.y - y;
-            Unk_02069814_Vtx* b = &v[tri->unk_02];
-            Unk_02069814_Vtx* c = &v[tri->unk_04];
-            d.x = seg->unk_00.x - x;
             e1.x = b->x - x;
             e1.y = b->y - y;
             e2.y = c->y - y;
             e2.x = c->x - x;
             e1.z = b->z - z;
             e2.z = c->z - z;
+            d.x = dx;
+            d.y = dy;
+            d.z = dz;
             if (func_01ffa424(seg, &e1, &e2, &d, ph)) {
                 if (ph != 0) {
                     if ((s32)best_i < 0 || h.unk_00 < best.unk_00) {
@@ -235,3 +238,57 @@ void Unk_0206e6c4::vf8(u32 a, u32 b) {
 extern "C" void func_0206daa8(Unk_0206e6c4* p, u32 a, u32 b, u32 c) {
     Unk_0206e6c4_mesh(p)->func_0206b3dc(a, b, c);
 }
+
+// ======== ITCM (0x01ff9d5c .. 0x01ffa7c0) ========
+// REVISIT: not linked yet. vf9 (0x01ff9d5c, ARM, 0x6c8; it makes the vector<Unk_0205d438_Hit> copies 0x0206f110 and
+// 0x0206f194) is not written. func_01ffa424 is a draft (213 differing rows, docs/2026-12-02_object_0206daa8_notes.md).
+#include <nitro/itcm_begin.h>
+
+// The segment against one triangle (its edges e1, e2 and the segment's start from its first point d): the
+// determinant against the segment's direction, the two barycentric tests, the distance within the segment's length;
+// the hit's distance from the hardware divider (1 << 56 over the determinant), started early and read at the end.
+// (a x b) with each product's rounding, as fx32.
+static inline fx32 Unk_cross(fx32 a1, fx32 b2, fx32 a2, fx32 b1) {
+    return (fx32)(((fx64)a1 * b2 - (fx64)a2 * b1 + 0x800) >> FX32_SHIFT);
+}
+
+BOOL func_01ffa424(const Unk_0205d438_Seg* seg, const VecFx32* e1, const VecFx32* e2, const VecFx32* d,
+                              Unk_0205d438_Hit* hit) {
+    VecFx32 n;
+    VEC_CrossProduct(e1, e2, &n);
+    fx64 det = (fx64)seg->unk_0C.x * n.x + (fx64)seg->unk_0C.y * n.y + (fx64)seg->unk_0C.z * n.z;
+    fx64 ndet;
+    if (det < -16) {
+        ndet = -det;
+    } else {
+        return FALSE;
+    }
+    CP_SetDiv64_64((u64)1 << 56, (u64)ndet);
+    fx64 sx = seg->unk_0C.x;
+    fx64 sy = seg->unk_0C.y;
+    fx64 sz = seg->unk_0C.z;
+    fx32 qz = Unk_cross(d->x, e2->y, d->y, e2->x);
+    fx32 qx = Unk_cross(d->y, e2->z, d->z, e2->y);
+    fx32 qy = Unk_cross(d->z, e2->x, d->x, e2->z);
+    fx64 u = -(sx * qx + sy * qy + sz * qz);
+    if (u >= 0) {
+        fx32 rz = Unk_cross(e1->x, d->y, e1->y, d->x);
+        fx32 rx = Unk_cross(e1->y, d->z, e1->z, d->y);
+        fx32 ry = Unk_cross(e1->z, d->x, e1->x, d->z);
+        fx64 v = -(rz * sz + (rx * sx + ry * sy));
+        if (v >= 0 && u + v <= ndet) {
+            fx64 lim = (ndet * seg->unk_18) >> FX32_SHIFT;
+            fx64 w = (fx64)d->x * n.x + (fx64)d->y * n.y + (fx64)d->z * n.z;
+            if (w >= -lim && w <= lim) {
+                if (hit != 0) {
+                    CP_WaitDiv();
+                    hit->unk_00 = (fx32)((w * CP_GetDivResult64()) >> 44);
+                }
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
+#include <nitro/itcm_end.h>
