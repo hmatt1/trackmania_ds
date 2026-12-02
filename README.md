@@ -649,8 +649,10 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
   - `Unk_020f3614` (`unk_0203df5c.cpp`, singleton `0x0203fcac`) has the layout of the resource-table template
     `Unk_0204c114_T` (`unk_02046e5c.h`) for the tag `Unk_020f3608`. Not merged yet: that renames its template
     copies;
-  - `ninja` does not rebuild a unit when only a header it includes changes: after editing a header, touch the
-    `.cpp` files (`touch src/*.cpp`) before `ninja check`.
+  - `ninja` did not rebuild a unit when only a header it includes changed. On Windows it does now:
+    `tools/configure.py` compiles with `-MD -gccdep`, mwccarm writes the headers each unit reads to
+    `build/src/<unit>.d` (the object is the same), and ninja keeps them (`ninja -t deps <object>`). Under wibo it
+    stays off (the paths would be Windows ones), so there, touch the `.cpp` files after editing a header.
 - **Inlining** (2026-11-30): the game's code has no `#pragma` except the ones in `src/unk_0203df5c.cpp` and
   `src/unk_0203ff90.cpp` above. The
   size rule found there was checked against the two cases below

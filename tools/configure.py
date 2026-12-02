@@ -247,8 +247,16 @@ class NinjaBuildPlan:
         n.comment("Compile a C file with mwccarm, run through wibo on Linux.")
         n.comment("A library's source sees its own include folders first, then every imported library's, then the project's; the game's "
                   "sees every imported library's, then the project's.")
-        n.rule("mwcc", f"{self.exe()}$cc $cflags $includes -c $in -o $basedir/",
-               description="MWCC $in", pool=self.cpu_pool)
+        # On Windows mwccarm also writes the headers each source includes (-MD -gccdep: a gcc-style
+        # <object>.d next to the object), and ninja rebuilds the object when one of them changes. Under
+        # wibo it would write Windows paths, which ninja would never find, so there it stays off.
+        if os.name == "nt":
+            n.comment("-MD -gccdep: the headers it includes, in $basedir/<name>.d, for ninja to rebuild on.")
+            n.rule("mwcc", f"{self.exe()}$cc $cflags $includes -MD -gccdep -c $in -o $basedir/",
+                   description="MWCC $in", pool=self.cpu_pool, depfile="$out_d", deps="gcc")
+        else:
+            n.rule("mwcc", f"{self.exe()}$cc $cflags $includes -c $in -o $basedir/",
+                   description="MWCC $in", pool=self.cpu_pool)
         for src in sources:
             p = self.m.profile_for(src)
             own = self.m.profile_include_dirs.get(p.name)
@@ -259,7 +267,8 @@ class NinjaBuildPlan:
                     variables={"cc": shell_quote_path(cc),
                                "cflags": join_compiler_flags([*p.cflags, f"-lang={c_or_cpp_language_flag(src)}"]),
                                "includes": " ".join(f"-i {shell_quote_path(d)}" for d in dirs),
-                               "basedir": shell_quote_path(os.path.dirname(base))})
+                               "basedir": shell_quote_path(os.path.dirname(base)),
+                               "out_d": shell_quote_path(base + ".d")})
             objects.append(base + ".o")
         n.newline()
         return objects
