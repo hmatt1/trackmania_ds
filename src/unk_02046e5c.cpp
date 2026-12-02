@@ -681,6 +681,9 @@ void func_0204d804(GXRgb color, int x, int y, int w, int h) {
 // compares sizes only, so the permutation of these slots can be read off one compile and inverted. Where it stands
 // matters too: anywhere from the root's section to here it gives .rodata's three vectors (func_0204d574's) the ROM's
 // order.
+// REVISIT: stand-in. Which original functions created these temporaries first is not known (unused functions of
+// this object the link removed, most likely). Try the overlays' callers of the tables' functions; when found,
+// replace this and re-check .data 0x020dd440..0x020dd460.
 void func_tables_standin(const Unk_020069b8_T<Unk_020f35f0>& a, const Unk_020069b8_T<Unk_020f3604>& b,
                          const Unk_020069b8_T<Unk_020f3600>& c, const Unk_020069b8_T<Unk_020f3610>& d) {
     Unk_0204c114_T<Unk_020f56d8>::Single::getInstance()->func_0204c114(c, 0);
@@ -1271,6 +1274,9 @@ void Unk_020dd464::func_01ff8484(Unk_020538ec* c, Unk_02057d90* v) {
     const VecFx32* pos = (const VecFx32*)&m._30;
     const VecFx32* up = (const VecFx32*)&m._10;
     VecFx32 target = {m._30 + m._20, m._31 + m._21, m._32 + m._22};
+    // REVISIT: the cast through u32 only makes the compiler reload target, as the ROM does; what the original wrote
+    // is not known (a macro or function taking the address as an integer?). docs/tests/lookat_target_reload.cpp
+    // has the shapes tried.
     NNS_G3dGlbLookAt(pos, up, (const VecFx32*)(u32)&target);
     if (v == 0) {
         return;

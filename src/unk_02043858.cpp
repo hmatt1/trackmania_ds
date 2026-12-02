@@ -169,6 +169,9 @@ template struct Unk_020069b8_T<Unk_020f3600>;
 // level of copies, and the ROM has these after the vectors' last copies (erase_at_end, 0x02046d8c), operator+ a
 // round before replace. Two chains of unused template functions ask for them at those depths (4 and 5; one less
 // for either gives another order). The link drops the chains and func_strings_standin: nothing calls them.
+// REVISIT: stand-in. Find what in the original asked for operator+ and replace (a function the link removed, or
+// one in a header); the callers elsewhere (func_020589f0, overlay 2's 0x021096e8, 0x02128f0c) may show it. Replace
+// the two chains with it when found.
 #pragma dont_inline on
 template <int N, class T>
 struct Unk_plus_T {

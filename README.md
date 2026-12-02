@@ -60,6 +60,9 @@ edited, not made again" below).
 ninja                               build build/trackmania_ds.nds (runs configure by itself when needed)
 ninja check                         compare its SHA-1 with the original
 ninja -t clean                      remove what ninja built, for a full rebuild
+grep -rn "REVISIT:" src --include=*.cpp --include=*.h
+                                    what to come back to in the game's source: stand-ins, shapes only there to
+                                    match, guessed types and object boundaries (src/vendor has none)
 ```
 
 After a pull that changes `dsd-config/` (a unit linked from its archive added or changed), put `build/` in step first:

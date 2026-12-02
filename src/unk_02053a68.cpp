@@ -23,6 +23,8 @@ static int func_02053a68(lua_State* L);
 // which come first in the link). Nothing here calls them, so the function that asked for them in the original is
 // not in the ROM: its link removed it, as it removes the unused functions of every object. This one asks for them;
 // anywhere in the file it gives the copies the ROM's order.
+// REVISIT: stand-in. The original function that used unk_18's erase and push_back was removed by the link; overlay
+// 2's callers (0x0211e7ec, 0x0211e830) may show what it did. Replace this with it when found.
 void func_list_standin(Unk_02060598_Obj* o, Unk_02060598_Item* p) {
     o->unk_18.erase(o->unk_18.begin());
     o->unk_18.push_back(p);
