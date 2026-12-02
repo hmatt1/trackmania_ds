@@ -1,0 +1,128 @@
+// 0x020771d0..0x02077344 (.text), 0x020d3c34..0x020d3c68 (.init), 0x020db61c (.ctor), 0x020e061c..0x020e064c
+// (.data), 0x020fc0bc..0x020fc0e0 (.bss): one translation unit, Thumb.
+//
+// The game's allocation: operator new and delete and the allocators the libraries call (game_malloc, game_realloc
+// and game_free: the names are this project's, see windows/build_vendor_libs.py) on the heap at 0x0207d080..
+// (another object), a block taken from the main arena once (func_02077218), the main arena's heap (func_020772d8)
+// and data_020fc0cc, an object whose four virtual functions do little. The object's functions come in the
+// reverse of their order here.
+#include <nitro.h>
+
+extern "C" {
+void func_0207d080(void* p);
+void* func_0207d058(void* p, u32 size);
+void* func_0207d550(u32 size);
+void func_0207d02c(int a);
+}
+
+// vtable 0x020e063c: two slots, both pure; its destructor is not virtual (the derived one's stores this vtable).
+struct Unk_020e063c {
+    virtual void vf0() = 0;
+    virtual void vf1() = 0;
+    ~Unk_020e063c() {}
+};
+
+// vtable 0x020e061c.
+struct Unk_020e061c : Unk_020e063c {
+    Unk_020e061c();
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual ~Unk_020e061c() {}
+};
+
+extern "C" Unk_020e061c* data_020ffc48;
+
+// REVISIT: defined in this order only for the ROM's .bss order (0x020fc0bc..0x020fc0d0): six items of one size,
+// which the compiler's size sort permutes in a fixed way (read off one compile and inverted). Whether any of them
+// was static in the original is not known (data_020fc0c0 is used elsewhere).
+extern "C" {
+u32 data_020fc0d0;
+Unk_020e061c data_020fc0cc;
+u32 data_020fc0c8;
+u8* data_020fc0c4;
+u32 data_020fc0bc;
+OSHeapHandle data_020fc0c0;  // the main arena's heap (src/unk_0206472c.cpp uses it)
+}
+
+inline Unk_020e061c::Unk_020e061c() {
+    data_020ffc48 = this;
+}
+
+extern "C" void func_020772d8(void) {
+    void* lo = (void*)(((u32)OS_GetArenaLo(OS_ARENA_MAIN) + 0x1f) & ~0x1f);
+    void* hi = (void*)((u32)OS_GetArenaHi(OS_ARENA_MAIN) & ~0x1f);
+    data_020fc0c8 = (u32)hi - (u32)lo;
+    lo = OS_InitAlloc(OS_ARENA_MAIN, lo, hi, 1);
+    OS_SetArenaLo(OS_ARENA_MAIN, lo);
+    data_020fc0c0 = OS_CreateHeap(OS_ARENA_MAIN, lo, hi);
+    if (data_020fc0c0 < 0) {
+        OS_Terminate();
+    }
+    data_020fc0c0 = OS_SetCurrentHeap(OS_ARENA_MAIN, data_020fc0c0);
+}
+
+void Unk_020e061c::vf0() {}
+
+void Unk_020e061c::vf1() {}
+
+void Unk_020e061c::vf2() {}
+
+void Unk_020e061c::vf3() {
+    func_0207d02c(0);
+}
+
+// What func_0207d01c returns (0x28 bytes; copied as 8-byte pairs, so 8-aligned).
+struct Unk_0207d01c_Info {
+    u32 unk_00[7];
+    u32 unk_1C;
+    u64 unk_20;
+};
+
+extern "C" Unk_0207d01c_Info func_0207d01c(void);
+
+extern "C" int func_02077294(void) {
+    Unk_0207d01c_Info a = func_0207d01c();
+    return data_020fc0d0 - a.unk_1C;
+}
+
+extern "C" void func_02077290(int a) {}
+
+void* operator new(size_t size) {
+    return func_0207d550(size);
+}
+
+void operator delete(void* p) {
+    func_0207d080(p);
+}
+
+void* operator new[](size_t size) {
+    return func_0207d550(size);
+}
+
+void operator delete[](void* p) {
+    func_0207d080(p);
+}
+
+extern "C" void* func_02077218(u32 size) {
+    u32 off = data_020fc0bc;
+    if (data_020fc0c4 == 0) {
+        data_020fc0d0 = OS_GetMaxFreeSize(OS_ARENA_MAIN, data_020fc0c0) - 0x800;
+        data_020fc0c4 = (u8*)OS_AllocFromHeap(OS_ARENA_MAIN, data_020fc0c0, data_020fc0d0);
+    }
+    data_020fc0bc += size;
+    return data_020fc0c4 + off;
+}
+
+extern "C" void* game_malloc(u32 size) {
+    return func_0207d550(size);
+}
+
+extern "C" void* game_realloc(void* p, u32 size) {
+    return func_0207d058(p, size);
+}
+
+extern "C" void game_free(void* p) {
+    func_0207d080(p);
+}

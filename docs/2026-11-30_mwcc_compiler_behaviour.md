@@ -494,6 +494,14 @@ the order of their sections, so their order in the object is their order in the 
   constructor a `__sinit_<file>` in `.init` with a pointer in `.ctor`; both are ranges of the unit in
   `delinks.txt`.
 
+- **A pure virtual function's vtable slot holds 0** (no `__cxa_pure_virtual`). A vtable that seems to end in a stray
+  zero word is a class with one more, pure, slot: the registry's kept class (`0x020e03c8`) has a third slot, and
+  without it its `.data` came out 4 bytes short and the whole link moved. Seen (2026-12-02, `0x02074d0c`).
+- **A copy of a template member that an unlinked object holds under a placeholder name** (`func_0206c464`, the
+  `.hzc` object's `string::compare(pos, n, s, n)`) is not recognised as the same function: the link keeps the new
+  object's copy too and the ROM grows. Name the placeholder with the copy's mangled name and `multidef`. Seen
+  (2026-12-02).
+
 ## Constants
 
 - **A NitroSystem block kind is compared as the word its four bytes make**, little-endian: the screen loader's
