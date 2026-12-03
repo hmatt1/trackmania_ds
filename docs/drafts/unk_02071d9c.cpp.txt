@@ -1,0 +1,567 @@
+// DRAFT (not built; docs/2026-12-02_object_02071d9c_notes.md has the state): the object at 0x02071d9c..0x02074d0c,
+// dsVisual3dContext (Unk_020738a0, pool data_020fbf64 named "dsVisual3dContext"). Compile it from src/ with
+// `python windows/match.py compile` and compare with `match.py compare <obj> 0x02071d9c 0x02074d0c`.
+// REVISIT: the file ends in ARM (no codereset.h after code32.h): with it, the vector copies come out Thumb and do
+// not match. The Thumb functions (0x02071d9c.., 0x02072608, 0x02072fb4, 0x02073338, 0x02073d20) still come out Thumb.
+// REVISIT: unk_02046e5c.h has a view of Unk_020738a0; the draft renames it with a #define while including the
+// header. Replace the view with this class when the object links.
+#include <nitro.h>
+#include <string.h>
+#include <vector>
+#include <new>
+
+#define Unk_020738a0 Unk_020738a0_View
+#include "unk_02046e5c.h"
+#undef Unk_020738a0
+#include "unk_0204c114_impl.h"
+#include "unk_020598f8.h"
+#include "unk_020dd5b8.h"
+
+extern "C" int stricmp(const char* a, const char* b);
+
+// ---- NitroSystem G3D, the parts used here (nnsys/g3d/kernel.h, sbc.h) ----
+struct NNSG3dResFileHeader {
+    u32 signature;
+    u16 byteOrder;
+    u16 version;
+    u32 fileSize;
+    u16 headerSize;
+    u16 dataBlocks;
+};
+
+struct NNSG3dResDataBlockHeader {
+    u32 kind;
+    u32 size;
+};
+
+struct NNSG3dResMdlInfo {
+    u8 sbcType;
+    u8 scalingRule;
+    u8 texMtxMode;
+    u8 numNode;
+    u8 numMat;
+    u8 numShp;
+    u8 firstUnusedMtxStackID;
+    u8 dummy_;
+    fx32 posScale;
+    fx32 invPosScale;
+    u16 numVertex;
+    u16 numPolygon;
+    u16 numTriangle;
+    u16 numQuad;
+    fx16 boxX, boxY, boxZ;
+    fx16 boxW, boxH, boxD;
+    fx32 boxPosScale;
+    fx32 boxInvPosScale;
+};
+
+struct NNSG3dResMdl {
+    u32 size;
+    u32 ofsSbc;
+    u32 ofsMat;
+    u32 ofsShp;
+    u32 ofsEvpMtx;
+    NNSG3dResMdlInfo info;
+};
+
+struct NNSG3dResDictEntryHeader {
+    u16 sizeUnit;
+    u16 ofsName;
+    u8 data[4];
+};
+
+struct NNSG3dResDict {
+    u8 revision;
+    u8 numEntry;
+    u16 sizeDictBlk;
+    u16 dummy_;
+    u16 ofsEntry;
+};
+
+struct NNSG3dResName {
+    u32 val[4];
+};
+
+struct NNSG3dResMdlSet {
+    NNSG3dResDataBlockHeader header;
+    NNSG3dResDict dict;
+};
+
+struct NNSG3dResMat {
+    u16 ofsDictTexToMatList;
+    u16 ofsDictPlttToMatList;
+    NNSG3dResDict dict;
+};
+
+struct NNSG3dResMatData {
+    u16 itemTag;
+    u16 size;
+    u32 diffAmb;
+    u32 specEmi;
+    u32 polyAttr;
+    u32 polyAttrMask;
+    u32 texImageParam;
+    u32 texImageParamMask;
+    u16 texPlttBase;
+    u16 flag;
+    u16 origWidth, origHeight;
+    fx32 magW;
+    fx32 magH;
+};
+
+struct NNSG3dResDictTexToMatIdxData {
+    u16 offset;
+    u8 numIdx;
+    u8 flag;
+};
+
+struct NNSG3dResDictPlttToMatIdxData {
+    u16 offset;
+    u8 numIdx;
+    u8 flag;
+};
+
+struct NNSG3dAnmObj;
+struct NNSG3dRS_;
+typedef void (*NNSG3dSbcCallBackFunc)(NNSG3dRS_*);
+struct NNSG3dRenderObj {
+    u32 flag;
+    NNSG3dResMdl* resMdl;
+    NNSG3dAnmObj* anmMat;
+    void* funcBlendMat;
+    NNSG3dAnmObj* anmJnt;
+    void* funcBlendJnt;
+    NNSG3dAnmObj* anmVis;
+    void* funcBlendVis;
+    NNSG3dSbcCallBackFunc cbFunc;
+    u8 cbCmd;
+    u8 cbTiming;
+    u16 dummy_;
+    NNSG3dSbcCallBackFunc cbInitFunc;
+    void* ptrUser;
+    u8* ptrUserSbc;
+    void* recJntAnm;
+    void* recMatAnm;
+    u32 hintMatAnmExist[2];
+    u32 hintJntAnmExist[2];
+    u32 hintVisAnmExist[2];
+};
+struct NNSG3dJntAnmResult {
+    u32 flag;
+    VecFx32 scale;
+    VecFx32 scaleEx0;
+    VecFx32 scaleEx1;
+    MtxFx33 rot;
+    VecFx32 trans;
+};
+struct NNSG3dRS_ {
+    u8* c;
+    NNSG3dRenderObj* pRenderObj;
+    u32 flag;
+    NNSG3dSbcCallBackFunc cbVecFunc[32];
+    u8 cbVecTiming[32];
+    u8 currentNode;
+    u8 currentMat;
+    u8 currentNodeDesc;
+    u8 dummy_;
+    void* pMatAnmResult;
+    NNSG3dJntAnmResult* pJntAnmResult;
+};
+typedef NNSG3dRS_ NNSG3dRS;
+extern "C" {
+void NNS_G3dRenderObjInit(NNSG3dRenderObj* pRenderObj, NNSG3dResMdl* pResMdl);
+void NNS_G3dRenderObjAddAnmObj(NNSG3dRenderObj* pRenderObj, NNSG3dAnmObj* pAnmObj);
+void NNS_G3dRenderObjRemoveAnmObj(NNSG3dRenderObj* pRenderObj, NNSG3dAnmObj* pAnmObj);
+void NNS_G3dRenderObjSetCallBack(NNSG3dRenderObj* pRenderObj, NNSG3dSbcCallBackFunc func, u8* cmd, u8 cbCmd,
+                                 int cbTiming);
+void NNS_G3dRenderObjResetCallBack(NNSG3dRenderObj* pRenderObj);
+u32 NNS_G3dAnmObjCalcSizeRequired(const void* pAnm, const NNSG3dResMdl* pMdl);
+void NNS_G3dAnmObjInit(NNSG3dAnmObj* pAnmObj, void* pResAnm, const NNSG3dResMdl* pResMdl, const void* pResTex);
+void* NNS_G3dGetAnmByIdx(const void* pRes, u32 idx);
+void NNS_G3dGeBufferOP_N(u32 op, const u32* args, u32 num);
+void func_020548b4(Unk_02054d08* m);
+void func_020548cc(Unk_02054d08* m);
+}
+
+static inline const NNSG3dResName* Unk_nodeName(const NNSG3dResMdl* mdl, int idx) {
+    const NNSG3dResDict* dict = (const NNSG3dResDict*)((u8*)mdl + 0x40);
+    NNSG3dResDictEntryHeader* hdr = (NNSG3dResDictEntryHeader*)((u8*)dict + dict->ofsEntry);
+    return (const NNSG3dResName*)((u8*)hdr + hdr->ofsName + idx * sizeof(NNSG3dResName));
+}
+
+static inline const NNSG3dResName* Unk_matName(const NNSG3dResMdl* mdl, u32 idx) {
+    const NNSG3dResMat* mat = (const NNSG3dResMat*)((u8*)mdl + mdl->ofsMat);
+    NNSG3dResDictEntryHeader* hdr = (NNSG3dResDictEntryHeader*)((u8*)&mat->dict + mat->dict.ofsEntry);
+    return (const NNSG3dResName*)((u8*)hdr + hdr->ofsName + idx * sizeof(NNSG3dResName));
+}
+
+// What elVisual3d::unk_18 points to when the model has lights or a "matt" material.
+struct Unk_020738a0_Src {
+    u8 unk_00[0x1c];
+    Unk_020069b8_T<Unk_020f35f0> unk_1C;
+    u32 unk_20;
+    u32 unk_24;
+};
+
+extern "C" int func_01ffb49c(NNSG3dRS_* rs);
+
+// ---- the lights' objects (vtable 0x020e02e8: only a virtual destructor) ----
+struct Unk_020e02e8 {
+    virtual ~Unk_020e02e8() {}
+};
+struct Unk_02088ba8 : Unk_020e02e8 {
+    u8 unk_04[8];
+    Unk_02088ba8(int kind, u16 color);
+};
+struct Unk_0208a1fc : Unk_020e02e8 {
+    u32 unk_04;
+    Unk_0208a1fc(u32 v);
+};
+
+// What the DTCM global 0x027e0894 points to while a context draws.
+struct Unk_027e0894 {
+    virtual BOOL vf0(const NNSG3dResName* name, int node, MtxFx33* rot) = 0;
+};
+extern "C" Unk_027e0894* data_027e0894;
+
+struct Unk_020fc150 {
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    u8 unk_0C[0x24];
+    Unk_020fc150();
+    u32 func_02078464(u32 size);
+    void func_02078450(u32 p);
+};
+extern "C" Unk_020fc150* data_020fc150;
+static inline Unk_020fc150* getUnk_020fc150() {
+    if (data_020fc150 == 0) {
+        data_020fc150 = new Unk_020fc150();
+    }
+    return data_020fc150;
+}
+
+// An animation set (unk_10): its animations by key.
+struct Unk_020738a0_Anm {
+    u32 unk_00;
+    Unk_020069b8_T<Unk_020f3604> unk_04;
+};
+struct Unk_020738a0_AnmSet {
+    u32 unk_00;
+    NNSG3dSbcCallBackFunc unk_04;
+    std::vector<Unk_020738a0_Anm*> unk_08;
+    u8 unk_14;
+};
+
+Unk_020fbef4 data_020fbf64(0x145, "dsVisual3dContext");
+
+typedef Unk_0204cc20_T<Unk_020f56d4> Unk_020738a0_MdlH;
+typedef Unk_0204cc20_T<Unk_020f56cc> Unk_020738a0_PvsH;
+typedef Unk_0204cc20_T<Unk_020f56d0> Unk_020738a0_AnmH;
+
+// A vector with a copy constructor of its own (its copy is 0x02056f54, Thumb, in an earlier object).
+// REVISIT: guessed type. Entry's copy (0x02073238) calls 0x02056f54 for unk_70; a plain VecFx32 is copied inline.
+// It may be the vector class of the math range 0x020567e0..0x02057850 (not decompiled).
+struct Unk_020738a0_Vec : VecFx32 {
+    Unk_020738a0_Vec() {}
+    Unk_020738a0_Vec(const Unk_020738a0_Vec& o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+    }
+};
+
+// One model of the context (0x80 bytes).
+struct Unk_020738a0_Entry {
+    Unk_020069b8_T<Unk_020f35f0> unk_00;
+    NNSG3dRenderObj unk_04;
+    NNSG3dResMdl* unk_58;
+    Unk_020738a0_MdlH unk_5C;
+    std::vector<u32> unk_60;
+    u8 unk_6C;
+    u8 unk_6D;
+    Unk_020738a0_Vec unk_70;
+    fx32 unk_7C;
+
+    Unk_020738a0_Entry(Unk_020069b8_T<Unk_020f35f0> id) : unk_00(id), unk_58(0), unk_6C(0), unk_6D(0), unk_7C(0) {}
+};
+
+struct Unk_020738a0 : Unk_020dd5b8 {
+    Unk_020738a0_PvsH unk_04;
+    Unk_020069b8_T<Unk_020f35f0> unk_08;
+    elVisual3d* unk_0C;
+    Unk_020738a0_AnmSet* unk_10;
+    NNSG3dSbcCallBackFunc unk_14;
+    std::vector<u32> unk_18;
+    std::vector<u32> unk_24;
+    std::vector<Unk_020738a0_AnmH> unk_30;
+    std::vector<Unk_020738a0_Entry> unk_3C;
+    Unk_020738a0_MdlH unk_48;
+    Unk_020738a0_MdlH unk_4C;
+    Unk_02054d08* unk_50;
+    s32 unk_54;
+    u32 unk_58;
+    u16* unk_5C;
+    u16 unk_60;
+    u16 unk_62;
+    u32 unk_64;
+    std::vector<Unk_020e02e8*> unk_68;
+    u8 unk_74;
+    u8 unk_75;
+    u8 unk_76;
+
+    Unk_020738a0(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p);
+    virtual ~Unk_020738a0();
+    void func_02071e04();
+    void func_0207223c();
+    void func_02072384(u32 i);
+    void func_0207261c(u32 i);
+    void func_02072fdc(const Unk_020069b8_T<Unk_020f35f0>& id);
+
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fbf64, p, size, size); }
+};
+
+static inline void Unk_geScale(fx32 x, fx32 y, fx32 z) {
+    u32 a[3];
+    a[0] = x;
+    a[1] = y;
+    a[2] = z;
+    NNS_G3dGeBufferOP_N(0x1b, a, 3);
+}
+
+#include <nitro/code32.h>
+
+// An animation object made in a buffer of its size and added to a model's render object.
+struct Unk_020738a0_AnmObj {
+    Unk_020738a0_AnmObj(void* anm, NNSG3dResMdl* mdl, NNSG3dRenderObj* ro) {
+        NNS_G3dAnmObjInit((NNSG3dAnmObj*)this, anm, mdl, 0);
+        NNS_G3dRenderObjAddAnmObj(ro, (NNSG3dAnmObj*)this);
+    }
+};
+
+Unk_020738a0::Unk_020738a0(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p)
+    : unk_08(id), unk_0C(p), unk_10(0), unk_14(0), unk_50(0), unk_54(-1), unk_58(0), unk_5C(0), unk_60(0),
+      unk_62(0xffff), unk_64(0), unk_74(0), unk_75(0), unk_76(0) {
+    Unk_020738a0_PvsH h = Unk_0204c114_T<Unk_020f56cc>::Single::getInstance()->func_0204c114(id, 0);
+    if (h.func_isLoaded()) {
+        unk_04 = h;
+        unk_76 = 1;
+        Unk_020598f8* pvs = (Unk_020598f8*)unk_04.p.ptr;
+        if (pvs->unk_6C) {
+            Unk_020069b8_T<Unk_020f35f0> k(pvs->unk_5C.c_str());
+            unk_48 = Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(k, 0);
+        }
+        // REVISIT: the vector through a reference only so that the loop walks it by a byte offset, as the ROM does.
+        std::vector<Unk_020069b8_T<Unk_020f35f0> >& v = pvs->unk_20;
+        u32 n = v.size();
+        for (u32 i = 0; i < n; i++) {
+            func_02072fdc(v[i]);
+        }
+    } else {
+        unk_3C.reserve(1);
+        func_02072fdc(id);
+        func_0207261c(0);
+    }
+}
+
+Unk_020738a0::~Unk_020738a0() {
+    u32 n = unk_3C.size();
+    for (u32 i = 0; i < n; i++) {
+        func_02072384(i);
+    }
+    if (unk_58 != 0) {
+        getUnk_020fc150()->func_02078450(unk_58);
+    }
+    delete[] unk_5C;
+    func_0207223c();
+}
+
+void Unk_020738a0::func_02072fdc(const Unk_020069b8_T<Unk_020f35f0>& id) {
+    unk_3C.push_back(Unk_020738a0_Entry(id));
+}
+
+void Unk_020738a0::func_0207261c(u32 i) {
+    Unk_020738a0_Entry& e = unk_3C[i];
+    Unk_020738a0_MdlH h = Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(e.unk_00, 1);
+    Unk_02054d08* m = (Unk_02054d08*)h.p.ptr;
+    if (m != 0 && h.p.ptr != 0 && h.p.ptr->unk_08 != 0) {
+        NNSG3dRenderObj* ro = &e.unk_04;
+        e.unk_5C = h;
+        func_020548b4(m);
+        e.unk_58 = m->unk_20;
+        e.unk_6C = 1;
+        e.unk_7C = m->unk_58;
+        fx32 y = m->unk_60;
+        fx32 z = m->unk_64;
+        e.unk_70.x = m->unk_5C;
+        e.unk_70.y = y;
+        e.unk_70.z = z;
+        NNS_G3dRenderObjInit(ro, m->unk_20);
+        u32 n = 0;
+        if (m->unk_45) {
+            n = m->func_02053f00((const NNSG3dResFileHeader*)m->unk_3C);
+        }
+        if (m->unk_45) {
+            for (u32 j = 0; j < n; j++) {
+                void* anm = NNS_G3dGetAnmByIdx(m->unk_3C, j);
+                NNSG3dResMdl* mdl = m->unk_20;
+                Unk_020738a0_AnmObj* o = new (operator new[](NNS_G3dAnmObjCalcSizeRequired(anm, mdl)))
+                    Unk_020738a0_AnmObj(anm, mdl, ro);
+                if (o != 0) {
+                    e.unk_60.push_back((u32)o);
+                }
+            }
+        }
+        n = 0;
+        if (m->unk_46) {
+            n = m->func_02053f00((const NNSG3dResFileHeader*)m->unk_40);
+        }
+        if (m->unk_46) {
+            for (u32 j = 0; j < n; j++) {
+                void* anm = NNS_G3dGetAnmByIdx(m->unk_40, j);
+                NNSG3dResMdl* mdl = m->unk_20;
+                Unk_020738a0_AnmObj* o = new (operator new[](NNS_G3dAnmObjCalcSizeRequired(anm, mdl)))
+                    Unk_020738a0_AnmObj(anm, mdl, ro);
+                if (o != 0) {
+                    e.unk_60.push_back((u32)o);
+                }
+            }
+        }
+        Unk_020738a0_Src* src = (Unk_020738a0_Src*)unk_0C->unk_18.ptr;
+        if (src != 0) {
+            NNS_G3dRenderObjSetCallBack(ro, (NNSG3dSbcCallBackFunc)func_01ffb49c, 0, 4, 0);
+            unk_68.resize(e.unk_58->info.numMat);
+            for (u32 k = 0; k < e.unk_58->info.numMat; k++) {
+                const char* name = (const char*)Unk_matName(e.unk_58, k);
+                if (stricmp(name, "blight") == 0) {
+                    unk_68[k] = new Unk_02088ba8(0, 0x1f);
+                } else if (stricmp(name, "rlight") == 0) {
+                    unk_68[k] = new Unk_02088ba8(1, 0x7fff);
+                } else if (stricmp(name, "hlight") == 0) {
+                    unk_68[k] = new Unk_02088ba8(2, 0x7fff);
+                } else if (stricmp(name, "StartRed") == 0) {
+                    unk_68[k] = new Unk_02088ba8(0, 0x1f);
+                } else if (stricmp(name, "StartAmber") == 0) {
+                    unk_68[k] = new Unk_02088ba8(1, 0x3ef);
+                } else if (stricmp(name, "StartGreen") == 0) {
+                    unk_68[k] = new Unk_02088ba8(2, 0x3e0);
+                } else if (stricmp(name, "matt") == 0) {
+                    unk_50 = m;
+                    Unk_020738a0_Src* t = (Unk_020738a0_Src*)unk_0C->unk_18.ptr;
+                    if (t->unk_1C.id >= 0) {
+                        unk_4C = Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(t->unk_1C, 0);
+                        if (unk_4C.func_isLoaded()) {
+                            unk_50 = (Unk_02054d08*)unk_4C.p.ptr;
+                        }
+                    }
+                    if (((Unk_020738a0_Src*)unk_0C->unk_18.ptr)->unk_24 == 0) {
+                        unk_60 = unk_50->func_02053ea4() >> 1;
+                        if (unk_60 != 0) {
+                            unk_5C = new u16[unk_60];
+                            unk_58 = getUnk_020fc150()->func_02078464(unk_60 * 2);
+                            ((Unk_020738a0_Src*)unk_0C->unk_18.ptr)->unk_24 = unk_58;
+                            unk_68[k] = new Unk_0208a1fc(unk_58);
+                        }
+                    } else {
+                        unk_68[k] = new Unk_0208a1fc(((Unk_020738a0_Src*)unk_0C->unk_18.ptr)->unk_24);
+                    }
+                } else {
+                    unk_68[k] = 0;
+                }
+            }
+            unk_74 = 1;
+        }
+        unk_64 = m->unk_20->info.numNode;
+    } else if (h.p.ptr == 0 || !h.p.ptr->vf6()) {
+        e.unk_6D = 1;
+    }
+}
+
+void Unk_020738a0::func_02072384(u32 i) {
+    Unk_020738a0_Entry& e = unk_3C[i];
+    u32 n = e.unk_60.size();
+    for (u32 j = 0; j < n; j++) {
+        delete[] (u8*)e.unk_60.begin()[j];
+    }
+    e.unk_60.clear();
+    if (e.unk_5C.p.ptr != 0 && e.unk_5C.p.ptr != 0 && e.unk_5C.p.ptr->unk_08 != 0) {
+        func_020548cc((Unk_02054d08*)e.unk_5C.p.ptr);
+    }
+    e.unk_5C.func_0204c9d0_a();
+    e.unk_58 = 0;
+    e.unk_6C = 0;
+    e.unk_7C = 0;
+    unk_64 = 0;
+    unk_50 = 0;
+    unk_4C.func_0204c9d0_a();
+    for (u32 j = 0; j < unk_68.size(); j++) {
+        delete unk_68[j];
+    }
+    unk_68.clear();
+}
+
+static int func_0207230c(NNSG3dRS* rs) {
+    NNSG3dResMdl* mdl = rs->pRenderObj->resMdl;
+    int id = (rs->flag & 0x10) ? rs->currentNodeDesc : -1;
+    if (data_027e0894->vf0(Unk_nodeName(mdl, id), id, &rs->pJntAnmResult->rot)) {
+        rs->cbVecFunc[6] = 0;
+        rs->cbVecTiming[6] = 0;
+    }
+    return 0;
+}
+
+void Unk_020738a0::func_0207223c() {
+    NNSG3dRenderObj* ro = &unk_3C[0].unk_04;
+    u32 n = unk_18.size();
+    for (u32 i = 0; i < n; i++) {
+        if (unk_18[i] != 0) {
+            NNS_G3dRenderObjRemoveAnmObj(ro, (NNSG3dAnmObj*)unk_18.begin()[i]);
+            delete[] (u8*)unk_18[i];
+        }
+    }
+    unk_30.clear();
+    unk_18.clear();
+    unk_24.clear();
+    unk_10 = 0;
+}
+
+void Unk_020738a0::func_02071e04() {
+    if (unk_3C.size() == 0) {
+        return;
+    }
+    Unk_02054d08* m = (Unk_02054d08*)unk_3C[0].unk_5C.p.ptr;
+    if (m == 0) {
+        return;
+    }
+    if (m != 0 && m->vf6()) {
+        return;
+    }
+    u32 n = unk_10->unk_08.size();
+    for (u32 i = unk_18.size(); i < n; i++) {
+        Unk_020738a0_Anm* a = unk_10->unk_08.at(i);
+        Unk_020738a0_AnmH h = Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c114(a->unk_04, 0);
+        if (h.p.ptr != 0 && m != 0 && h.func_isLoaded()) {
+            NNSG3dRenderObj* ro = &unk_3C[0].unk_04;
+            void* anm = ((void**)h.p.ptr)[5];
+            NNSG3dResMdl* mdl = m->unk_20;
+            Unk_020738a0_AnmObj* o = new (operator new[](NNS_G3dAnmObjCalcSizeRequired(anm, mdl)))
+                Unk_020738a0_AnmObj(anm, mdl, ro);
+            unk_30.push_back(h);
+            unk_18.push_back((u32)o);
+            unk_24.push_back(-1);
+        } else {
+            unk_18.push_back(0);
+        }
+    }
+    NNSG3dRenderObj* ro = &unk_3C[0].unk_04;
+    if (unk_14 != 0 && unk_10->unk_04 == 0) {
+        NNS_G3dRenderObjResetCallBack(ro);
+    }
+    if (unk_10->unk_04 != 0) {
+        NNS_G3dRenderObjSetCallBack(ro, (NNSG3dSbcCallBackFunc)func_0207230c, 0, 6, 0);
+    }
+    unk_14 = unk_10->unk_04;
+    unk_10->unk_14 = 0;
+}
+
+
