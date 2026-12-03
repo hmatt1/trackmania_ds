@@ -584,3 +584,19 @@ values before a constant address it then combines them with (`ldr ta; ldr tb; ld
 fits with both live at once, reading them volatile reproduces it: the loads stay where they are written, and the
 extra live values change which arguments are moved to callee-saved registers at entry. Dummy assignments (`x = x | 0`)
 do not do this: they are removed first.
+
+## Found in dsVisual3dContext (`0x02071d9c`, draft)
+
+- **Indexed loops over vectors: the element type decides strength reduction.** `vector<T*>` and `vector<s32>` are
+  walked by a byte offset that steps by 4 (`ldr rX, [base, off]`, `add off, off, #4`); `vector<u32>` is indexed with a
+  scaled register (`ldr rX, [base, i, lsl #2]`). An `int` counter keeps the scaled form even for pointers.
+- **`movs rA, r0; moveq rA, rZero` after an allocation** is an inline helper that returns 0 early on a null result
+  (`if (p == 0) return 0; ...; return p;`). Placement `new`, a ternary, a class `operator new` and a plain `if (p)`
+  give `movs; beq` only. When the zero is spilled it is `ldreq rA, [sp, #n]`.
+- **`continue` duplicates the scope's destructors**: a loop body with `continue` before a local with a destructor
+  goes out of scope gets one copy of the destructor at the `continue` and one at the end.
+- **Reading fields through a pointer local** (`const VecFx32* p = (const VecFx32*)&obj->x; ... p->y, p->z`) keeps the
+  base in a register and reads the later fields off it; reading `obj->y` directly folds the offsets.
+- **Where later-round template copies go**: with the file ending inside an ITCM section (`itcm_begin.h` with no
+  `itcm_end.h`), the copies instantiated at the end of the file are `.itcm`; with `itcm_end.h` they are `.text`. The
+  ROM's dsVisual3dContext has only some of them in ITCM, so the rule is finer than this (not solved).

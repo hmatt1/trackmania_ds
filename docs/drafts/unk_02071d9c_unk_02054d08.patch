@@ -1,0 +1,26 @@
+diff --git a/src/unk_02054d08.cpp b/src/unk_02054d08.cpp
+index 9b2bba1..1ecbccb 100644
+--- a/src/unk_02054d08.cpp
++++ b/src/unk_02054d08.cpp
+@@ -580,7 +580,7 @@ u32 Unk_02054d08::func_02053ea4() {
+     return 0;
+ }
+ 
+-BOOL Unk_02054d08::func_02053ea0() { return FALSE; }
++BOOL Unk_02054d08::func_02053ea0(u8 a, u32 b, u16* c, u16 n) { return FALSE; }
+ 
+ // REVISIT: vf7 is its only caller and the compiler would inline it there; the ROM calls it. The pragma stands for
+ // whatever kept it out of line in the original (as in unk_0203df5c.cpp).
+diff --git a/src/unk_02054d08.h b/src/unk_02054d08.h
+index 0d71957..0eb25ae 100644
+--- a/src/unk_02054d08.h
++++ b/src/unk_02054d08.h
+@@ -84,7 +84,7 @@ struct Unk_02054d08 : Unk_020ddadc_T<Unk_020f35f0> {
+     virtual BOOL vf1();
+     virtual void vf10();
+ 
+-    BOOL func_02053ea0();
++    BOOL func_02053ea0(u8 a, u32 b, u16* c, u16 n);
+     u32 func_02053ea4();
+     void* func_02053efc();
+     u8 func_02053f00(const NNSG3dResFileHeader* file);
