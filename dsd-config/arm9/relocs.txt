@@ -15065,11 +15065,11 @@ from:0x0207a8f0 kind:thumb_call_arm to:0x02009f8c module:main
 from:0x0207a924 kind:load to:0x02009a80 module:main
 from:0x0207a940 kind:thumb_call_arm to:0x020097bc module:main
 from:0x0207a954 kind:load to:0x0207a905 module:main
-from:0x0207a960 kind:load to:0x020e0c80 module:main
+from:0x0207a960 kind:load to:0x020e0c78 add:0x8 module:main
 from:0x0207a96c kind:thumb_call to:0x02077280 module:main
-from:0x0207a974 kind:load to:0x020e0c80 module:main
-from:0x0207a980 kind:load to:0x020e0c80 module:main
-from:0x0207a990 kind:load to:0x020e0c80 module:main
+from:0x0207a974 kind:load to:0x020e0c78 add:0x8 module:main
+from:0x0207a980 kind:load to:0x020e0c78 add:0x8 module:main
+from:0x0207a990 kind:load to:0x020e0c78 add:0x8 module:main
 from:0x0207a9ac kind:load to:0x020e0c94 module:main
 from:0x0207a9b0 kind:load to:0x020e0cc0 module:main
 from:0x0207a9b4 kind:load to:0x020e0cec module:main
