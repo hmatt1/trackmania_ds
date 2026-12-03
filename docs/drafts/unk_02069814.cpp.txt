@@ -156,21 +156,47 @@ void Unk_020df9c0::func_0206b42c(const VecFx32* p) {
     d->unk_00.unk_04 = FX32_ONE;
     d->unk_00.unk_08 = FX32_ONE;
     d->unk_00.unk_0C = FX32_ONE;
-    fx32 gx = p->x;
-    fx32 gy = p->y;
-    fx32 gz = p->z;
-    fx32 ox = unk_5C.unk_0C.x;
-    gx -= ox;
-    fx32 oy = unk_5C.unk_0C.y;
-    gy -= oy;
-    fx32 oz = unk_5C.unk_0C.z;
-    gz -= oz;
+    // Declared in the ROM's slot order (y0 sp+16, x0 sp+20, gz sp+24, z0 sp+28, x1 sp+32, y1 sp+36).
+    s32 y0;
+    s32 x0;
+    fx32 gx;
+    fx32 gy;
+    fx32 gz;
+    s32 z0;
+    s32 x1;
+    s32 y1;
+    s32 z1;
+    // The ROM keeps these six in memory, contiguous at sp+40..sp+124 in this order, whatever order the code uses
+    // them in: one object (the line's ends' addresses go to func_0205b12c, so it stays in memory as a whole). As
+    // separate locals the compiler keeps them in registers or gives them slots in the order of first use.
+    // REVISIT: one anonymous local object only for that layout; the original may have had a class (a grid drawer?)
+    // with these members, or a struct of the grid's header.
+    struct {
+        VecFx32 lo;
+        VecFx32 hi;
+        fx64 sz[3];
+        VecFx32 o;
+        VecFx32 a;
+        VecFx32 b;
+    } f;
+    gx = p->x;
+    gy = p->y;
+    gz = p->z;
+    f.o.x = unk_5C.unk_0C.x;
+    gx -= f.o.x;
+    f.o.y = unk_5C.unk_0C.y;
+    gy -= f.o.y;
+    f.o.z = unk_5C.unk_0C.z;
+    gz -= f.o.z;
     gx = (fx32)((unk_5C.unk_24[0] * gx + 0x80000000LL) >> 32);
     gy = (fx32)((unk_5C.unk_24[1] * gy + 0x80000000LL) >> 32);
     gz = (fx32)((unk_5C.unk_24[2] * gz + 0x80000000LL) >> 32);
-    s32 x0 = (gx >> FX32_SHIFT) - 3;
-    s32 y0 = (gy >> FX32_SHIFT) - 3;
-    s32 z0 = (gz >> FX32_SHIFT) - 3;
+    x0 = gx >> FX32_SHIFT;
+    y0 = gy >> FX32_SHIFT;
+    z0 = gz >> FX32_SHIFT;
+    x0 -= 3;
+    y0 -= 3;
+    z0 -= 3;
     if (x0 < 0) {
         x0 = 0;
     }
@@ -180,9 +206,9 @@ void Unk_020df9c0::func_0206b42c(const VecFx32* p) {
     if (z0 < 0) {
         z0 = 0;
     }
-    s32 x1 = x0 + 6;
-    s32 y1 = y0 + 6;
-    s32 z1 = z0 + 6;
+    x1 = x0 + 6;
+    y1 = y0 + 6;
+    z1 = z0 + 6;
     s32* n = (s32*)unk_5C.unk_00;
     if (x1 > n[0]) {
         x1 = n[0];
@@ -193,52 +219,76 @@ void Unk_020df9c0::func_0206b42c(const VecFx32* p) {
     if (z1 > n[2]) {
         z1 = n[2];
     }
-    VecFx32 lo;
-    VecFx32 hi;
-    lo.x = (fx32)((unk_5C.unk_3C[0] * (x0 << FX32_SHIFT) + 0x80000000LL) >> 32) + ox;
-    lo.y = (fx32)((unk_5C.unk_3C[1] * (y0 << FX32_SHIFT) + 0x80000000LL) >> 32) + oy;
-    lo.z = (fx32)((unk_5C.unk_3C[2] * (z0 << FX32_SHIFT) + 0x80000000LL) >> 32) + oz;
-    hi.x = (fx32)((unk_5C.unk_3C[0] * (x1 << FX32_SHIFT) + 0x80000000LL) >> 32) + ox;
-    hi.y = (fx32)((unk_5C.unk_3C[1] * (y1 << FX32_SHIFT) + 0x80000000LL) >> 32) + oy;
-    hi.z = (fx32)((unk_5C.unk_3C[2] * (z1 << FX32_SHIFT) + 0x80000000LL) >> 32) + oz;
-    VecFx32 a;
-    VecFx32 b;
-    a.y = lo.y;
-    b.y = lo.y;
-    for (s32 y = y0; y <= y1; y++) {
-        a.x = lo.x;
-        b.x = lo.x;
-        a.z = lo.z;
-        b.z = hi.z;
-        for (s32 x = x0; x <= x1; x++) {
-            d->func_0205b12c(&a, &b);
-            a.x += unk_5C.unk_54[0];
-            b.x += unk_5C.unk_54[0];
+    // The sizes are copied a word at a time and read back from memory for each product (the ROM's ldr/str pairs,
+    // then ldr of both words before _ll_mul).
+    // REVISIT: the word copies and the volatile reads only give that; what the original wrote is not known (a
+    // memcpy-like inline, or a class with its own copy).
+    ((u32*)f.sz)[0] = ((u32*)unk_5C.unk_3C)[0];
+    ((u32*)f.sz)[1] = ((u32*)unk_5C.unk_3C)[1];
+    fx32 px = (fx32)((*(volatile fx64*)&f.sz[0] * (x0 << FX32_SHIFT) + 0x80000000LL) >> 32);
+    ((u32*)f.sz)[2] = ((u32*)unk_5C.unk_3C)[2];
+    ((u32*)f.sz)[3] = ((u32*)unk_5C.unk_3C)[3];
+    fx32 py = (fx32)((*(volatile fx64*)&f.sz[1] * (y0 << FX32_SHIFT) + 0x80000000LL) >> 32);
+    ((u32*)f.sz)[4] = ((u32*)unk_5C.unk_3C)[4];
+    ((u32*)f.sz)[5] = ((u32*)unk_5C.unk_3C)[5];
+    fx32 pz = (fx32)((*(volatile fx64*)&f.sz[2] * (z0 << FX32_SHIFT) + 0x80000000LL) >> 32);
+    // REVISIT: 4 rows left here and at hi.x: the ROM reloads the spilled product into r2 before it loads o.x into r0
+    // (adds r0, r2, r0); every shape tried loads o.x first (docs/2026-12-02_object_02069814_notes.md).
+    f.lo.x = f.o.x + px;
+    f.lo.y = py + f.o.y;
+    f.lo.z = pz + f.o.z;
+    fx32 qx = (fx32)((*(volatile fx64*)&f.sz[0] * (x1 << FX32_SHIFT) + 0x80000000LL) >> 32);
+    fx32 qy = (fx32)((*(volatile fx64*)&f.sz[1] * (y1 << FX32_SHIFT) + 0x80000000LL) >> 32);
+    fx32 qz = (fx32)((*(volatile fx64*)&f.sz[2] * (z1 << FX32_SHIFT) + 0x80000000LL) >> 32);
+    f.hi.x = f.o.x + qx;
+    f.hi.y = qy + f.o.y;
+    f.hi.z = qz + f.o.z;
+    u32* step = unk_5C.unk_54;
+    // a = lo, b = hi read back from memory (the ROM does not reuse hi's values still in registers).
+    // REVISIT: volatile reads only for that; the original's copy is not known (a class assignment?).
+    f.a.x = *(volatile fx32*)&f.lo.x;
+    f.a.y = *(volatile fx32*)&f.lo.y;
+    f.a.z = *(volatile fx32*)&f.lo.z;
+    f.b.x = *(volatile fx32*)&f.hi.x;
+    f.b.y = *(volatile fx32*)&f.hi.y;
+    f.b.z = *(volatile fx32*)&f.hi.z;
+    f.a.y = f.lo.y;
+    f.b.y = f.lo.y;
+    for (; y0 <= y1; y0++) {
+        f.a.x = f.lo.x;
+        f.b.x = f.lo.x;
+        f.a.z = f.lo.z;
+        f.b.z = f.hi.z;
+        for (s32 i = x0; i <= x1; i++) {
+            d->func_0205b12c(&f.a, &f.b);
+            f.a.x += step[0];
+            f.b.x += step[0];
         }
-        a.x = lo.x;
-        b.x = hi.x;
-        b.z = lo.z;
-        for (s32 z = z0; z <= z1; z++) {
-            d->func_0205b12c(&a, &b);
-            a.z += unk_5C.unk_54[2];
-            b.z += unk_5C.unk_54[2];
+        f.b.z = f.lo.z;
+        f.a.x = f.lo.x;
+        f.b.x = f.hi.x;
+        for (s32 i = z0; i <= z1; i++) {
+            d->func_0205b12c(&f.a, &f.b);
+            f.a.z += step[2];
+            f.b.z += step[2];
         }
-        a.y += unk_5C.unk_54[1];
-        b.y += unk_5C.unk_54[1];
+        f.a.y += step[1];
+        f.b.y += step[1];
     }
-    a.x = lo.x;
-    for (s32 x = x0; x <= x1; x++) {
-        a.z = lo.z;
-        b.z = lo.z;
-        a.y = lo.y;
-        b.y = hi.y;
-        for (s32 z = z0; z <= z1; z++) {
-            d->func_0205b12c(&a, &b);
-            a.z += unk_5C.unk_54[2];
-            b.z += unk_5C.unk_54[2];
+    f.a.x = f.lo.x;
+    f.b.x = f.lo.x;
+    f.a.y = f.lo.y;
+    f.b.y = f.hi.y;
+    for (; x0 <= x1; x0++) {
+        f.a.z = f.lo.z;
+        f.b.z = f.lo.z;
+        for (s32 i = z0; i <= z1; i++) {
+            d->func_0205b12c(&f.a, &f.b);
+            f.a.z += step[2];
+            f.b.z += step[2];
         }
-        a.x += unk_5C.unk_54[0];
-        b.x += unk_5C.unk_54[0];
+        f.a.x += step[0];
+        f.b.x += step[0];
     }
 }
 

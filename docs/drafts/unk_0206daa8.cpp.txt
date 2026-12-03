@@ -36,12 +36,17 @@ inline Unk_0203fb84_T<Unk_020de838>& Unk_020de838_set(Unk_0203fb84_T<Unk_020de83
 // inlined all or nothing for its calls).
 // REVISIT: the helper is a guess: the original may have had it as a member of Unk_020de838 in src/unk_0205d438.h.
 // Unk_020de838_E's counted pointer is a material's value table (Unk_020dfa24), not a shape.
-static inline void Unk_020de838_add(Unk_020de838* s, const Unk_02069814_Id& id, Unk_020de838* p) {
+// The table is passed as the material's counted pointer, converted by its operator T*() at the call: with the pointer
+// read into a local first (or the parameter a shape pointer), the material's address and the table's pointer take
+// each other's registers (r7/r8).
+// REVISIT: the parameter as Unk_020dfa24* and the cast in the body follow the entry's guessed counted-pointer type
+// (src/unk_0205d438.h): with the entry's pointer as Unk_0203fb84_T<Unk_020dfa24> the cast would go.
+static inline void Unk_020de838_add(Unk_020de838* s, const Unk_02069814_Id& id, Unk_020dfa24* p) {
     u32 n = Unk_020de838_size(s->unk_44);
     Unk_020de838_resize(s->unk_44, n + 1);
     Unk_020de838_E& e = Unk_020de838_at(s->unk_44, n);
     e.unk_00 = id;
-    Unk_020de838_set(e.unk_04, p);
+    Unk_020de838_set(e.unk_04, (Unk_020de838*)(void*)p);
 }
 
 #include <nitro/code32.h>
@@ -99,8 +104,7 @@ Unk_0206e6c4::Unk_0206e6c4(Unk_020069b8_T<Unk_020f35f0> k, u32 v) : Unk_020dea38
     u32 n = mats.size();
     for (u32 i = 0; i < n; i++) {
         Unk_02069814_Mat& mat = mats[i];
-        Unk_020de838* p = (Unk_020de838*)(void*)mat.unk_04.ptr;
-        Unk_020de838_add(this, mat.unk_00, p);
+        Unk_020de838_add(this, mat.unk_00, mat.unk_04);
     }
 }
 
@@ -252,7 +256,7 @@ extern "C" void func_0206daa8(Unk_0206e6c4* p, u32 a, u32 b, u32 c) {
 }
 
 // ======== ITCM (0x01ff9d5c .. 0x01ffa7c0) ========
-// REVISIT: not linked yet: func_01ffa424 is a draft (203 differing rows, docs/2026-12-02_object_0206daa8_notes.md).
+// REVISIT: not linked yet: func_01ffa424 is a draft (199 differing rows, docs/2026-12-02_object_0206daa8_notes.md).
 #include <nitro/itcm_begin.h>
 
 // The segment against one triangle (its edges e1, e2 and the segment's start from its first point d): the
@@ -279,8 +283,8 @@ BOOL func_01ffa424(const Unk_0205d438_Seg* seg, Unk_02069814_Vtx e1_, Unk_020698
     }
     CP_SetDiv64_64((u64)1 << 56, (u64)ndet);
     fx64 sy = seg->unk_0C.y;
-    fx64 sz = seg->unk_0C.z;
     fx64 sx = seg->unk_0C.x;
+    fx64 sz = seg->unk_0C.z;
     fx32 qz = Unk_cross(d->x, e2->y, d->y, e2->x);
     fx32 qx = Unk_cross(d->y, e2->z, d->z, e2->y);
     fx32 qy = Unk_cross(d->z, e2->x, d->x, e2->z);
@@ -289,13 +293,18 @@ BOOL func_01ffa424(const Unk_0205d438_Seg* seg, Unk_02069814_Vtx e1_, Unk_020698
         fx32 rz = Unk_cross(e1->x, d->y, e1->y, d->x);
         fx32 rx = Unk_cross(e1->y, d->z, e1->z, d->y);
         fx32 ry = Unk_cross(e1->z, d->x, e1->x, d->z);
-        fx64 v = -(rz * sz + (rx * sx + ry * sy));
+        fx64 v = -(sz * rz + (sx * rx + ry * sy));
         if (v >= 0 && u + v <= ndet) {
-            fx64 lim = (ndet * seg->unk_18) >> FX32_SHIFT;
-            fx64 w = (fx64)d->x * n.x + (fx64)d->y * n.y + (fx64)d->z * n.z;
+            // The length first: the ROM's umull/mla take it as the first operand.
+            fx64 lim = ((fx64)seg->unk_18 * ndet) >> FX32_SHIFT;
+            // Through the parameter, not the alias: the ROM loads d's components again here (through d's register,
+            // r4) instead of keeping the ones the cross products loaded; with the alias they are reused.
+            // REVISIT: two ways of reading d (alias and parameter) only to get that reload; what the original wrote
+            // is not known (another type's view of d, or the cross products through an inline taking a reference).
+            fx64 w = (fx64)d_.x * n.x + (fx64)d_.y * n.y + (fx64)d_.z * n.z;
             if (w >= -lim && w <= lim) {
                 if (hit != 0) {
-                    CP_WaitDiv();
+                    // CP_GetDivResult64 waits itself (one wait loop, as in the ROM).
                     hit->unk_00 = (fx32)((w * CP_GetDivResult64()) >> 44);
                 }
                 return TRUE;
