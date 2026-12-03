@@ -599,4 +599,9 @@ do not do this: they are removed first.
   base in a register and reads the later fields off it; reading `obj->y` directly folds the offsets.
 - **Where later-round template copies go**: with the file ending inside an ITCM section (`itcm_begin.h` with no
   `itcm_end.h`), the copies instantiated at the end of the file are `.itcm`; with `itcm_end.h` they are `.text`. The
-  ROM's dsVisual3dContext has only some of them in ITCM, so the rule is finer than this (not solved).
+  ROM's dsVisual3dContext has only some of them in ITCM, so the rule is finer than this.
+- **The copies a function needs are written at the next declaration after it, in the section in effect there.**
+  In dsVisual3dContext the vector push_back group `0x02071e04` needs is `.itcm` (after `0x01ffa9b4`) when nothing
+  but `itcm_begin.h` stands between `0x02071e04` and `0x01ffa9b4`, and `.text` (right after `0x02071e04`) when a struct
+  definition or the ITCM arrays stand between them. So an ITCM function's neighbours in the source decide which
+  `.text` function's copies land in ITCM. Tested on the object (2026-12-02, third run).

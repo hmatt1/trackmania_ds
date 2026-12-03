@@ -18,6 +18,7 @@
 #include "unk_020dd5b8.h"
 #include "nns_g3d_glb.h"
 #include "unk_0203df5c.h"
+#include "unk_020fc150.h"
 
 extern "C" int stricmp(const char* a, const char* b);
 
@@ -248,22 +249,6 @@ struct Unk_027e0894 {
     virtual BOOL vf0(const NNSG3dResName* name, int node, MtxFx33* rot) = 0;
 };
 
-struct Unk_020fc150 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    u8 unk_0C[0x24];
-    Unk_020fc150();
-    u32 func_02078464(u32 size);
-    void func_02078450(u32 p);
-};
-extern "C" Unk_020fc150* data_020fc150;
-static inline Unk_020fc150* getUnk_020fc150() {
-    if (data_020fc150 == 0) {
-        data_020fc150 = new Unk_020fc150();
-    }
-    return data_020fc150;
-}
 
 // An animation set (unk_10): its animations by key.
 struct Unk_020738a0_Anm {
@@ -397,9 +382,9 @@ static inline void NNS_G3dGeScale(fx32 x, fx32 y, fx32 z) {
 }
 
 #include <nitro/dtcm_begin.h>
-Unk_020738a0* data_027e0890;
-Unk_027e0894* data_027e0894;
 Unk_020e02e8* data_027e0898;
+Unk_027e0894* data_027e0894;
+Unk_020738a0* data_027e0890;
 #include <nitro/dtcm_end.h>
 
 int func_01ffa7c0(Unk_020738a0* c, elVisual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a);
@@ -425,6 +410,7 @@ static inline NNSG3dAnmObj* Unk_newAnmObj(void* anm, NNSG3dResMdl* mdl, NNSG3dRe
     return o;
 }
 
+extern "C" int func_01ffb448(NNSG3dRS_* rs);
 Unk_020738a0::Unk_020738a0(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p)
     : unk_08(id), unk_0C(p), unk_10(0), unk_14(0), unk_50(0), unk_54(-1), unk_58(0), unk_5C(0), unk_60(0),
       unk_62(0xffff), unk_64(0), unk_74(0), unk_75(0), unk_76(0) {
@@ -611,6 +597,77 @@ void Unk_020738a0::func_0207223c() {
     unk_10 = 0;
 }
 
+// ======== ITCM (0x01ffa7c0 .. 0x01ffb7c0) ========
+
+extern "C" {
+Unk_0203fb84_T<Unk_020738a0_AnmSet> func_0203cfe0(elVisual3d* v);
+int func_01ffd518(NNSG3dRenderObj* ro, u32 camera, elVisual3d* v, VecFx32* center, fx32 radius, BOOL a);
+void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+void NNS_G3dAnmObjEnableID(NNSG3dAnmObj* pAnmObj, int id);
+void NNS_G3dAnmObjDisableID(NNSG3dAnmObj* pAnmObj, int id);
+void NNS_G3dGlbFlushP_TM(void);
+void NNS_G3dGeSendDL(const void* pDL, u32 size);
+extern MtxFx43 data_027e0b44;
+extern MtxFx43 data_027e0b74;
+extern Unk_020738a0_Src* data_027e0b40;
+}
+extern "C" Unk_020dd464* data_027e04a0;
+
+// An animation resource's header (frames at +4, the loop flag in +8's bit 0).
+struct Unk_020738a0_AnmRes {
+    u32 unk_00;
+    u16 numFrame;
+    u16 unk_06;
+    u32 flag;
+};
+
+
+#include <nitro/itcm_begin.h>
+static u32 data_01ffff58[16];
+static u32 data_01ffff98[16];
+
+// A model's first material and first shape, drawn with the model's position scale (NNS_G3dDraw1Mat1Shp, cut down).
+static inline void Unk_draw1Mat1Shp(const NNSG3dResMdl* mdl) {
+    if (mdl->info.posScale != FX32_ONE) {
+        NNS_G3dGeScale(mdl->info.posScale, mdl->info.posScale, mdl->info.posScale);
+    }
+    const NNSG3dResMatData* mat = NNS_G3dGetMatDataByIdx(NNS_G3dGetMat(mdl), 0);
+    u32 cmd[4];
+    cmd[0] = 0x293130;
+    cmd[1] = mat->diffAmb;
+    cmd[2] = mat->specEmi;
+    cmd[3] = mat->polyAttr;
+    NNS_G3dGeBufferData_N(cmd, 4);
+    const NNSG3dResShpData* shp = NNS_G3dGetShpDataByIdx(NNS_G3dGetShp(mdl), 0);
+    NNS_G3dGeSendDL((u8*)shp + shp->ofsDL, shp->sizeDL);
+    if (mdl->info.invPosScale != FX32_ONE) {
+        NNS_G3dGeScale(mdl->info.invPosScale, mdl->info.invPosScale, mdl->info.invPosScale);
+    }
+}
+
+// The material callback (0x0207261c sets it): the material's light object, if it has one.
+extern "C" void func_01ffb49c(NNSG3dRS* rs) {
+    int id = (rs->flag & 8) ? rs->currentMat : -1;
+    Unk_020e02e8* l = data_027e0890->unk_68[id];
+    if (l != 0) {
+        data_027e0898 = l;
+        l->vf2(rs);
+        rs->cbVecFunc[5] = (NNSG3dSbcCallBackFunc)func_01ffb448;
+        rs->cbVecTiming[5] = 1;
+    } else {
+        data_027e0898 = l;
+        rs->cbVecFunc[5] = 0;
+        rs->cbVecTiming[5] = 0;
+    }
+}
+
+// The shape callback the material callback sets: the light object draws the shape.
+extern "C" int func_01ffb448(NNSG3dRS* rs) {
+    data_027e0898->vf3(rs->c[1], NNS_G3dGetShpDataByIdx(rs->pResShp, rs->c[1]));
+    return 1;
+}
+
+#include <nitro/itcm_end.h>
 void Unk_020738a0::func_02071e04() {
     if (unk_3C.size() == 0) {
         return;
@@ -651,55 +708,8 @@ void Unk_020738a0::func_02071e04() {
     unk_10->unk_14 = 0;
 }
 
-// ======== ITCM (0x01ffa7c0 .. 0x01ffb7c0) ========
-
-extern "C" {
-Unk_0203fb84_T<Unk_020738a0_AnmSet> func_0203cfe0(elVisual3d* v);
-int func_01ffd518(NNSG3dRenderObj* ro, u32 camera, elVisual3d* v, VecFx32* center, fx32 radius, BOOL a);
-void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
-void NNS_G3dAnmObjEnableID(NNSG3dAnmObj* pAnmObj, int id);
-void NNS_G3dAnmObjDisableID(NNSG3dAnmObj* pAnmObj, int id);
-void NNS_G3dGlbFlushP_TM(void);
-void NNS_G3dGeSendDL(const void* pDL, u32 size);
-extern MtxFx43 data_027e0b44;
-extern MtxFx43 data_027e0b74;
-extern Unk_020738a0_Src* data_027e0b40;
-}
-extern "C" Unk_020dd464* data_027e04a0;
-
-// An animation resource's header (frames at +4, the loop flag in +8's bit 0).
-struct Unk_020738a0_AnmRes {
-    u32 unk_00;
-    u16 numFrame;
-    u16 unk_06;
-    u32 flag;
-};
-
 #include <nitro/itcm_begin.h>
-
-static u32 data_01ffff58[16];
-static u32 data_01ffff98[16];
-
-// A model's first material and first shape, drawn with the model's position scale (NNS_G3dDraw1Mat1Shp, cut down).
-static inline void Unk_draw1Mat1Shp(const NNSG3dResMdl* mdl) {
-    if (mdl->info.posScale != FX32_ONE) {
-        NNS_G3dGeScale(mdl->info.posScale, mdl->info.posScale, mdl->info.posScale);
-    }
-    const NNSG3dResMatData* mat = NNS_G3dGetMatDataByIdx(NNS_G3dGetMat(mdl), 0);
-    u32 cmd[4];
-    cmd[0] = 0x293130;
-    cmd[1] = mat->diffAmb;
-    cmd[2] = mat->specEmi;
-    cmd[3] = mat->polyAttr;
-    NNS_G3dGeBufferData_N(cmd, 4);
-    const NNSG3dResShpData* shp = NNS_G3dGetShpDataByIdx(NNS_G3dGetShp(mdl), 0);
-    NNS_G3dGeSendDL((u8*)shp + shp->ofsDL, shp->sizeDL);
-    if (mdl->info.invPosScale != FX32_ONE) {
-        NNS_G3dGeScale(mdl->info.invPosScale, mdl->info.invPosScale, mdl->info.invPosScale);
-    }
-}
-
-int func_01ffa9b4(Unk_020738a0* c, u32 frame, u32 camera, BOOL a) {
+extern "C" int func_01ffa9b4(Unk_020738a0* c, u32 frame, u32 camera, BOOL a) {
     int ret = 0;
     Unk_020738a0_AnmSet* set = func_0203cfe0(c->unk_0C);
     if (c->unk_10 != set || (set != 0 && set->unk_14)) {
@@ -912,24 +922,4 @@ int func_01ffa7c0(Unk_020738a0* c, elVisual3d* v, u32 camera, VecFx32* center, f
     return 0;
 }
 
-// The shape callback the material callback sets: the light object draws the shape.
-extern "C" int func_01ffb448(NNSG3dRS* rs) {
-    data_027e0898->vf3(rs->c[1], NNS_G3dGetShpDataByIdx(rs->pResShp, rs->c[1]));
-    return 1;
-}
-
-// The material callback (0x0207261c sets it): the material's light object, if it has one.
-extern "C" void func_01ffb49c(NNSG3dRS* rs) {
-    int id = (rs->flag & 8) ? rs->currentMat : -1;
-    Unk_020e02e8* l = data_027e0890->unk_68[id];
-    if (l != 0) {
-        data_027e0898 = l;
-        l->vf2(rs);
-        rs->cbVecFunc[5] = (NNSG3dSbcCallBackFunc)func_01ffb448;
-        rs->cbVecTiming[5] = 1;
-    } else {
-        data_027e0898 = l;
-        rs->cbVecFunc[5] = 0;
-        rs->cbVecTiming[5] = 0;
-    }
-}
+#include <nitro/itcm_end.h>
