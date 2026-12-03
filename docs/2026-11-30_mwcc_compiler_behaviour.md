@@ -606,6 +606,17 @@ do not do this: they are removed first.
   definition or the ITCM arrays stand between them. So an ITCM function's neighbours in the source decide which
   `.text` function's copies land in ITCM. Tested on the object (2026-12-02, third run).
 
+- **A parameter moved at entry to the register an argument uses (`mov r3, r0`) is that argument.** dsVisual3dContext's
+  shape callback keeps `rs` in r3 up to a `blx`: the virtual call takes `rs` as its third argument. No shape of a
+  two-argument call reproduces the move (2026-12-02, fourth run).
+- **A zero stored in a branch and also left in r0 is the return value.** The material callback's null branch stores
+  one `moveq r0, #0` three times and returns it: the function returns 0 there (and 1 on the other path), so the
+  shared zero is the return register. Stored as `l` (known 0) or as literal zeros without the return, the zero takes
+  another register.
+- **`vector::at`'s copy comes out first of the end-of-file template instances whenever a plain function of the file
+  calls it**, whatever calls it elsewhere; through a non-inline function template it comes out much later. Tested
+  on dsVisual3dContext (fourth run).
+
 ## Found in the texture manager and the palette slots (2026-12-02)
 
 - **Compare slot vectors as pointers.** `(T*)v[i] == p` gives the ROM's `cmp` operand order; the same compare done

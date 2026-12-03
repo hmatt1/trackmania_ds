@@ -223,25 +223,25 @@ struct Unk_020738a0_Src {
     u32 unk_24;
 };
 
-extern "C" void func_01ffb49c(NNSG3dRS_* rs);
+extern "C" int func_01ffb49c(NNSG3dRS_* rs);
 
 // ---- the lights' objects (vtable 0x020e02e8: only a virtual destructor) ----
 struct Unk_020e02e8 {
     virtual ~Unk_020e02e8() {}
     virtual void vf2(NNSG3dRS_* rs) = 0;
-    virtual void vf3(u32 idx, const void* shp) = 0;
+    virtual void vf3(u32 idx, const void* shp, NNSG3dRS_* rs) = 0;
 };
 struct Unk_02088ba8 : Unk_020e02e8 {
     u8 unk_04[8];
     Unk_02088ba8(int kind, u16 color);
     virtual void vf2(NNSG3dRS_* rs);
-    virtual void vf3(u32 idx, const void* shp);
+    virtual void vf3(u32 idx, const void* shp, NNSG3dRS_* rs);
 };
 struct Unk_0208a1fc : Unk_020e02e8 {
     u32 unk_04;
     Unk_0208a1fc(u32 v);
     virtual void vf2(NNSG3dRS_* rs);
-    virtual void vf3(u32 idx, const void* shp);
+    virtual void vf3(u32 idx, const void* shp, NNSG3dRS_* rs);
 };
 
 // What the DTCM global 0x027e0894 points to while a context draws.
@@ -646,7 +646,7 @@ static inline void Unk_draw1Mat1Shp(const NNSG3dResMdl* mdl) {
 }
 
 // The material callback (0x0207261c sets it): the material's light object, if it has one.
-extern "C" void func_01ffb49c(NNSG3dRS* rs) {
+extern "C" int func_01ffb49c(NNSG3dRS* rs) {
     int id = (rs->flag & 8) ? rs->currentMat : -1;
     Unk_020e02e8* l = data_027e0890->unk_68[id];
     if (l != 0) {
@@ -654,20 +654,33 @@ extern "C" void func_01ffb49c(NNSG3dRS* rs) {
         l->vf2(rs);
         rs->cbVecFunc[5] = (NNSG3dSbcCallBackFunc)func_01ffb448;
         rs->cbVecTiming[5] = 1;
+        return 1;
     } else {
-        data_027e0898 = l;
+        data_027e0898 = 0;
         rs->cbVecFunc[5] = 0;
         rs->cbVecTiming[5] = 0;
+        return 0;
     }
 }
 
 // The shape callback the material callback sets: the light object draws the shape.
+// vf3 takes rs as a third argument: the ROM keeps rs in r3 up to the call.
 extern "C" int func_01ffb448(NNSG3dRS* rs) {
-    data_027e0898->vf3(rs->c[1], NNS_G3dGetShpDataByIdx(rs->pResShp, rs->c[1]));
+    data_027e0898->vf3(rs->c[1], NNS_G3dGetShpDataByIdx(rs->pResShp, rs->c[1]), (NNSG3dRS_*)rs);
     return 1;
 }
 
 #include <nitro/itcm_end.h>
+// Stand-in (nothing calls it; the link drops it). The object's two 4-byte .data temporaries are sorted by size only,
+// so their order comes from the order they are created: func_0204c04c<Unk_020f56d0>'s 0 (0x020e02d4) has to exist
+// before func_02071e04's -1 (0x020e02d0). Created by func_0204bf70_a<Unk_020f56d0> at the end of the file, it comes
+// second and the two swap.
+// REVISIT: stand-in. Find what in the original used the animation table's func_0204c04c before func_02071e04 (a
+// function the link removed?).
+void func_tmp_standin(const Unk_0204c114_T<Unk_020f56d0>::Key& k) {
+    Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c04c(k);
+}
+
 void Unk_020738a0::func_02071e04() {
     if (unk_3C.size() == 0) {
         return;

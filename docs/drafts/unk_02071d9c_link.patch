@@ -1,5 +1,5 @@
 diff --git a/dsd-config/arm9/delinks.txt b/dsd-config/arm9/delinks.txt
-index 9617e42..9246375 100644
+index 98f1dc8..1a526bc 100644
 --- a/dsd-config/arm9/delinks.txt
 +++ b/dsd-config/arm9/delinks.txt
 @@ -1311,6 +1311,14 @@ src/unk_0207185c.o:
@@ -32,7 +32,7 @@ index 5e94cc4..7acc2a0 100644
      .bss        start:0x027e08d8 end:0x027e0b3c
  
 diff --git a/dsd-config/arm9/itcm/delinks.txt b/dsd-config/arm9/itcm/delinks.txt
-index d506890..8ad7795 100644
+index 57b9ff6..f34db14 100644
 --- a/dsd-config/arm9/itcm/delinks.txt
 +++ b/dsd-config/arm9/itcm/delinks.txt
 @@ -11,6 +11,10 @@ itcm/unk_02046e5c_itcm.o:
@@ -43,8 +43,8 @@ index d506890..8ad7795 100644
 +    .text       start:0x01ffa7c0 end:0x01ffb7c0
 +    .bss        start:0x01ffff58 end:0x01ffffd8
 +
- itcm/anm_itcm.o:
-     .text       start:0x01ffe64c end:0x01ffe684
+ itcm/unk_02078434_itcm.o:
+     .text       start:0x01ffc744 end:0x01ffc950
  
 diff --git a/dsd-config/arm9/itcm/symbols.txt b/dsd-config/arm9/itcm/symbols.txt
 index 871927f..26122e0 100644
@@ -56,10 +56,10 @@ index 871927f..26122e0 100644
  data_01ffff98 kind:bss addr:0x01ffff98
 +data_01ffffd8 kind:bss addr:0x01ffffd8
 diff --git a/dsd-config/arm9/lcf_symbols.txt b/dsd-config/arm9/lcf_symbols.txt
-index ccfde36..c3e8e5a 100644
+index 362905b..6573f8e 100644
 --- a/dsd-config/arm9/lcf_symbols.txt
 +++ b/dsd-config/arm9/lcf_symbols.txt
-@@ -62,4 +62,7 @@ replace unk_02046e5c_dtcm.o(.bss) -> unk_02046e5c.o(.dtcm.bss) in .dtcm
+@@ -62,5 +62,8 @@ replace unk_02046e5c_dtcm.o(.bss) -> unk_02046e5c.o(.dtcm.bss) in .dtcm
  replace unk_02046e5c_itcm.o(.text) -> unk_02046e5c.o(.itcm) in .itcm
  replace unk_02046e5c_itcm.o(.bss) -> unk_02046e5c.o(.itcm.bss) in .itcm
  replace unk_02060e30_dtcm.o(.bss) -> unk_02060e30.o(.dtcm.bss) in .dtcm
@@ -67,8 +67,9 @@ index ccfde36..c3e8e5a 100644
 +replace unk_02071d9c_itcm.o(.text) -> unk_02071d9c.o(.itcm) in .itcm
 +replace unk_02071d9c_itcm.o(.bss) -> unk_02071d9c.o(.itcm.bss) in .itcm
  replace unk_02063748_dtcm.o(.data) -> unk_02063748.o(.dtcm) in .dtcm
+ replace unk_02078434_itcm.o(.text) -> unk_02078434.o(.itcm) in .itcm
 diff --git a/dsd-config/arm9/relocs.txt b/dsd-config/arm9/relocs.txt
-index 6bbcaea..21b477e 100644
+index 87f5ac7..ec7cb6e 100644
 --- a/dsd-config/arm9/relocs.txt
 +++ b/dsd-config/arm9/relocs.txt
 @@ -13946,7 +13946,7 @@ from:0x02072420 kind:arm_call_thumb to:0x0204edd4 module:main
@@ -139,7 +140,7 @@ index 6bbcaea..21b477e 100644
  from:0x0208a2ac kind:load to:0x020f3630 module:main
  from:0x0208a340 kind:load to:0x020f3630 module:main
 diff --git a/dsd-config/arm9/symbols.txt b/dsd-config/arm9/symbols.txt
-index 7fcd22b..0851725 100644
+index 8fdf8fd..211c80b 100644
 --- a/dsd-config/arm9/symbols.txt
 +++ b/dsd-config/arm9/symbols.txt
 @@ -2637,7 +2637,7 @@ _ZN12Unk_02054d083vf4Ev kind:function(thumb,size=0x2) addr:0x02053e00
@@ -284,17 +285,6 @@ index 7fcd22b..0851725 100644
  _ZN12Unk_020e03b813func_02074d0cEPKc kind:function(thumb,size=0x38) addr:0x02074d0c
  _ZN14Unk_020e03b8_VD0Ev kind:function(thumb,size=0x14) addr:0x02074d44
  _ZN12Unk_020e03b813func_02074d58EPKcP14Unk_020e03b8_V kind:function(thumb,size=0x5a) addr:0x02074d58
-@@ -3860,8 +3860,8 @@ func_020783e0 kind:function(thumb,size=0x3c) addr:0x020783e0
- _ZN12Unk_0207841cD1Ev kind:function(thumb,size=0x2) addr:0x0207841c
- _ZN12Unk_0207841cC1Ev kind:function(thumb,size=0x14) addr:0x02078420
- _ZN12Unk_020fc15013func_02078434Ev kind:function(thumb,size=0x1c) addr:0x02078434
--func_02078450 kind:function(thumb,size=0x14) addr:0x02078450
--func_02078464 kind:function(thumb,size=0x18) addr:0x02078464
-+_ZN12Unk_020fc15013func_02078450Em kind:function(thumb,size=0x14) addr:0x02078450
-+_ZN12Unk_020fc15013func_02078464Em kind:function(thumb,size=0x18) addr:0x02078464
- _ZN12Unk_020fc15013func_0207847cEPvPKci kind:function(thumb,size=0xac) addr:0x0207847c
- _ZN12Unk_020fc15013func_02078528EP12Unk_02054d08PSt6vectorI14Unk_0203fb84_TI12Unk_02078664ESaIS5_EE kind:function(thumb,size=0x13c) addr:0x02078528
- _ZN12Unk_020fc15013func_02078664EP12Unk_02054d08PK13NNSG3dResName kind:function(thumb,size=0xe2) addr:0x02078664
 @@ -4192,7 +4192,7 @@ _ZN12Unk_02088b08C1Eiii kind:function(thumb,size=0x5c) addr:0x02088b08
  func_02088b64 kind:function(thumb,size=0x14) addr:0x02088b64
  func_02088b78 kind:function(thumb,size=0x1c) addr:0x02088b78
@@ -325,7 +315,7 @@ index 7fcd22b..0851725 100644
  data_020e031c kind:data(any) addr:0x020e031c
  data_020e0338 kind:data(any) addr:0x020e0338
 diff --git a/src/unk_02054d08.cpp b/src/unk_02054d08.cpp
-index c6844fa..5c2f653 100644
+index 09dee5e..3c4895a 100644
 --- a/src/unk_02054d08.cpp
 +++ b/src/unk_02054d08.cpp
 @@ -541,7 +541,7 @@ u32 Unk_02054d08::func_02053ea4() {
@@ -338,10 +328,10 @@ index c6844fa..5c2f653 100644
  // REVISIT: vf7 is its only caller and the compiler would inline it there; the ROM calls it. The pragma stands for
  // whatever kept it out of line in the original (as in unk_0203df5c.cpp).
 diff --git a/src/unk_02054d08.h b/src/unk_02054d08.h
-index 8d01a9f..1e79b92 100644
+index 3fecdd8..791ff37 100644
 --- a/src/unk_02054d08.h
 +++ b/src/unk_02054d08.h
-@@ -118,7 +118,7 @@ struct Unk_02054d08 : Unk_020ddadc_T<Unk_020f35f0> {
+@@ -119,7 +119,7 @@ struct Unk_02054d08 : Unk_020ddadc_T<Unk_020f35f0> {
      virtual BOOL vf1();
      virtual void vf10();
  
