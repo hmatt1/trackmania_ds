@@ -179,26 +179,13 @@ static inline NNSG3dResMdlInfo* NNS_G3dGetMdlInfo(const NNSG3dResMdl* mdl) {
 }
 
 // Singletons made on first use.
-struct Unk_020fc150 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    u8 unk_0C[0x24];
-    Unk_020fc150();  // 0x02078b88
-};
+#include "unk_020fc150.h"
 struct Unk_020fc1b4 {
     u8 unk_00[0xcc];
     Unk_020fc1b4();  // 0x0207cef8
 };
-extern "C" Unk_020fc150* data_020fc150;
 extern "C" Unk_020fc1b4* data_020fc1b4;
 
-static inline Unk_020fc150* getUnk_020fc150() {
-    if (data_020fc150 == 0) {
-        data_020fc150 = new Unk_020fc150();
-    }
-    return data_020fc150;
-}
 static inline Unk_020fc1b4* getUnk_020fc1b4() {
     if (data_020fc1b4 == 0) {
         data_020fc1b4 = new Unk_020fc1b4();
