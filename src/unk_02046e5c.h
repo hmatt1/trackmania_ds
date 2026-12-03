@@ -34,11 +34,8 @@ extern "C" u32 func_02057a08(Unk_02057d90* p);
 // Character areas (0x4bc[6]).
 #include "unk_02077d68.h"
 
-struct Unk_0207a648 {
-    Unk_0207a648();
-    ~Unk_0207a648();
-    u8 unk_00[0x10];
-};
+// OBJ VRAM allocators (0x710[2]).
+#include "unk_0207a648.h"
 
 // ---- the counted objects at 0x730, 0x734, 0x738 (made by func_020499d8; named after their constructors) ----
 struct Unk_0207179c;  // src/unk_0207179c.h
