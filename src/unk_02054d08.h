@@ -24,8 +24,9 @@ struct Unk_020ddbbc {
 // Made by src/unk_02078434.cpp from the pool data_020fc160 (0x44-byte blocks): unk_08 the texture's name, unk_18
 // its palette's ("<name>_pl"), unk_28/unk_2C the texture's two dictionary words, unk_30/unk_34 its texture and
 // palette VRAM keys, unk_38 the texture's size, unk_3C the palette's size, unk_3E/unk_40 the palette dictionary's
-// two halfwords. Its destructor gives its VRAM back (Unk_020fc150::func_0207880c).
-struct Unk_02078664 : Unk_020065f0 {
+// two halfwords. Its destructor gives its VRAM back (Unk_020fc150::func_0207880c). The name: the pool is named
+// "dsTexture", its blocks are sizeof(dsTexture), and only this class's D0 frees to it (as elVisual3d's pool).
+struct dsTexture : Unk_020065f0 {
     u32 unk_08[4];
     union {
         u32 unk_18[4];
@@ -40,8 +41,8 @@ struct Unk_02078664 : Unk_020065f0 {
     u16 unk_3E;
     u16 unk_40;
 
-    Unk_02078664() : unk_28(0), unk_2C(0), unk_30(0), unk_34(0), unk_38(0), unk_3C(0), unk_3E(0), unk_40(0) {}
-    virtual ~Unk_02078664();
+    dsTexture() : unk_28(0), unk_2C(0), unk_30(0), unk_34(0), unk_38(0), unk_3C(0), unk_3E(0), unk_40(0) {}
+    virtual ~dsTexture();
     static void* operator new(size_t size);
     static void operator delete(void* p, size_t size);
 };
@@ -50,8 +51,8 @@ struct Unk_02078664 : Unk_020065f0 {
 // temporaries in Unk_02054d08::func_02053f14's first loop and Unk_020fc150::func_02078528 do (Unk_0203fb84_T keeps
 // it, as the vectors' copies need). Which type the original pushed (or what made it read ptr again) is not known.
 struct Unk_02053f14_Ref {
-    Unk_02078664* ptr;
-    Unk_02053f14_Ref(Unk_02078664* p) : ptr(p) {
+    dsTexture* ptr;
+    Unk_02053f14_Ref(dsTexture* p) : ptr(p) {
         if (ptr != 0) {
             ptr->refCount++;
         }
@@ -83,7 +84,7 @@ struct Unk_020ddadc_T : Unk_0204ce98_T<Tag>, Unk_020ddbbc {
 // A model (.nsbmd, with .nsbta and .nsbma when there are such files): unk_30 its model set, unk_34 its textures
 // (the file's second block, unk_38 bytes), unk_14 the textures bound to it.
 struct Unk_02054d08 : Unk_020ddadc_T<Unk_020f35f0> {
-    std::vector<Unk_0203fb84_T<Unk_02078664> > unk_14;
+    std::vector<Unk_0203fb84_T<dsTexture> > unk_14;
     NNSG3dResMdl* unk_20;
     u32 unk_24;
     s32 unk_28;

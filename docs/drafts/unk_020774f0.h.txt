@@ -15,7 +15,7 @@ struct dsParticleContext : Unk_020dd5b8 {
     typedef Unk_0204c114_T<Unk_020f56d4> Table;
 
     Unk_02054d08* unk_04;  // the model, while its textures are bound (func_020548b4)
-    Unk_02078664* unk_08;  // the texture
+    dsTexture* unk_08;  // the texture
     Table::Handle unk_0C;
     s32 unk_10;  // GXTexFmt
     s32 unk_14;  // GXTexSizeS

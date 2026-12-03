@@ -605,3 +605,26 @@ do not do this: they are removed first.
   but `itcm_begin.h` stands between `0x02071e04` and `0x01ffa9b4`, and `.text` (right after `0x02071e04`) when a struct
   definition or the ITCM arrays stand between them. So an ITCM function's neighbours in the source decide which
   `.text` function's copies land in ITCM. Tested on the object (2026-12-02, third run).
+
+## Found in the texture manager and the palette slots (2026-12-02)
+
+- **Compare slot vectors as pointers.** `(T*)v[i] == p` gives the ROM's `cmp` operand order; the same compare done
+  as `u32` swaps the operands.
+- **A `BOOL` helper materializes 0/1.** Four-word name compares written as a condition (a macro, `a[0] == b[0] && ...`)
+  branch straight on each compare; through a function returning `BOOL` the result is built as 0/1 first.
+- **An inline accessor's locals take the last stack slots** (NitroSystem's `NNS_G3dGetResNameByIdx` and
+  `NNS_G3dGetResDataByIdx`: their header pointer is the inline's local).
+- **The ROM's add of zero** (`movs rX, #0` reloaded from the stack, then `adds`) came from accumulating onto a spilled
+  constant: `sz += s; sz += s >> 1;`.
+- **`clear()` and `resize(0)` differ.** `resize(0)` tests the size first; `clear()` does not.
+- **A value computed before a stack argument is stored is a variable assigned twice.** In `func_02078394` the ROM
+  computes the palette address (`q->unk_18->unk_0C + i * 16`) before it stores the fifth argument: written
+  `src = q->unk_18->unk_0C; src += i * 16;` it is computed at its statement; assigned once, it is folded into the
+  call and computed after the store.
+- **Where an increment goes decides a register.** In `func_0207847c` `idx = ...; dict = ...; idx++;` keeps the
+  dictionary in a scratch register and gives the entry header the dead `tex`'s callee-saved one; `idx = ... + 1`
+  before `dict` does the reverse.
+- **A name-pointer local and the count read in the loop test** (`for (j = 0; j < tex->dict.numEntry; j++) { const
+  u32* v = NNS_G3dGetResNameByIdx(&tex->dict, j)->val; ... }`) give `func_02078664` the ROM's spilled count and
+  register-held header; with the count in a local, or the accessor inside the compare, the two swap. Each change
+  alone did nothing (40 or 44 rows): only the pair matches.

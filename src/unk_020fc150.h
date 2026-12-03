@@ -11,13 +11,13 @@
 #include "unk_020065f0.h"
 
 struct Unk_02054d08;  // src/unk_02054d08.h
-struct Unk_02078664;  // src/unk_02054d08.h
+struct dsTexture;  // src/unk_02054d08.h
 struct NNSG3dResName;
 
 // A queued load (0x18 bytes): the texture and the model whose file has its data (0: unk_08/unk_0C point at it),
 // the palette's VRAM address (in 8-byte units) and size, and whether it is still to load.
 struct Unk_020fc150_Load {
-    Unk_02078664* unk_00;
+    dsTexture* unk_00;
     Unk_02054d08* unk_04;
     void* unk_08;
     void* unk_0C;
@@ -33,7 +33,7 @@ struct Unk_020fc150 {
     s32 unk_04;
     s32 unk_08;
     std::vector<Unk_020fc150_Load> unk_0C;  // the load queue
-    std::vector<u32> unk_18;                // 0x60 slots: the textures made (Unk_02078664*)
+    std::vector<u32> unk_18;                // 0x60 slots: the textures made (dsTexture*)
     std::vector<u32> unk_24;                // the registered models (Unk_02054d08*)
 
     Unk_020fc150();
@@ -41,11 +41,11 @@ struct Unk_020fc150 {
     void func_02078450(u32 key);
     u32 func_02078464(u32 size);
     u32 func_0207847c(void* tex, const char* name, int fmt);
-    void func_02078528(Unk_02054d08* o, std::vector<Unk_0203fb84_T<Unk_02078664> >* v);
-    Unk_02078664* func_02078664(Unk_02054d08* o, const NNSG3dResName* name);
+    void func_02078528(Unk_02054d08* o, std::vector<Unk_0203fb84_T<dsTexture> >* v);
+    dsTexture* func_02078664(Unk_02054d08* o, const NNSG3dResName* name);
     void func_02078748(Unk_02054d08* o);
-    void func_0207880c(Unk_02078664* t);
-    Unk_02078664* func_020788a4(Unk_02054d08* o, void* tex, int i);
+    void func_0207880c(dsTexture* t);
+    dsTexture* func_020788a4(Unk_02054d08* o, void* tex, int i);
 };
 
 extern "C" Unk_020fc150* data_020fc150;

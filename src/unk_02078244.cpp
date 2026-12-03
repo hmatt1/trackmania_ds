@@ -36,7 +36,10 @@ s32 func_02078394(Unk_0207841c* p, Unk_020711d4* q, int i, u8 b) {
             return k;
         }
     }
-    const u16* src = q->unk_18->unk_0C + i * 16;
+    // REVISIT: assigned in two statements only so the address is computed before the byte argument is stored
+    // (a local assigned once is folded into the call); the original may have had another shape.
+    const u16* src = q->unk_18->unk_0C;
+    src += i * 16;
     return func_02078308(p, q, i, src, b);
 }
 
