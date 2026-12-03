@@ -33,6 +33,9 @@ dtcm/unk_02046e5c_dtcm.o:
 dtcm/unk_02060e30_dtcm.o:
     .bss        start:0x027e050c end:0x027e088c
 
+dtcm/unk_02071d9c_dtcm.o:
+    .bss        start:0x027e0890 end:0x027e089c
+
 dtcm/glbstate_dtcm.o:
     .bss        start:0x027e08d8 end:0x027e0b3c
 

@@ -1,10 +1,15 @@
-// DRAFT (not built; docs/2026-12-02_object_02071d9c_notes.md has the state): the object at 0x02071d9c..0x02074d0c,
-// dsVisual3dContext (Unk_020738a0, pool data_020fbf64 named "dsVisual3dContext"). Compile it from src/ with
-// `python windows/match.py compile` and compare with `match.py compare <obj> 0x02071d9c 0x02074d0c`.
+// 0x02071d9c..0x02074d0c (.text), 0x01ffa7c0..0x01ffb7c0 (.itcm), 0x01ffff58..0x01ffffd8 (.itcm.bss), 0x027e0890..
+// 0x027e089c (DTCM .bss), 0x020d3b30 (.init), 0x020db610 (.ctor), 0x020e02d0..0x020e03b8 (.data), 0x020fbf58..
+// 0x020fbf90 (.bss): one translation unit, ARM (the six NitroSystem accessors at 0x02071d9c.. and a few copies Thumb).
+//
+// Unk_020738a0, the 3D context of an elVisual3d (0x78 bytes from the pool data_020fbf64 named "dsVisual3dContext"):
+// its model, animations, lights and the ITCM drawing the frame code calls (func_01ffa9b4). The functions come in
+// the reverse of their order here; the ITCM block is split around func_02071e04 so that the copies each part needs
+// land in the ROM's section (docs/2026-11-30_mwcc_compiler_behaviour.md).
 // REVISIT: the file ends in ARM (no codereset.h after code32.h): with it, the vector copies come out Thumb and do
 // not match. The Thumb functions (0x02071d9c.., 0x02072608, 0x02072fb4, 0x02073338, 0x02073d20) still come out Thumb.
-// REVISIT: unk_02046e5c.h has a view of Unk_020738a0; the draft renames it with a #define while including the
-// header. Replace the view with this class when the object links.
+// REVISIT: unk_02046e5c.h has a view of Unk_020738a0 (what the frame code uses); this file renames it with a #define
+// while including the header. The class needs the G3D structs defined here, so it is not in a shared header yet.
 #include <nitro.h>
 #include <string.h>
 #include <vector>
@@ -266,6 +271,23 @@ struct Unk_020738a0_AnmSet : virtual Unk_020065f0 {
     std::vector<Unk_020738a0_Anm*> unk_08;
     u8 unk_14;
 };
+
+// REVISIT: the animation list's at() (0x0207421c) is this class's at, not vector::at: the ROM has it among the copies
+// made late (after Entry's move_construct_to_end, like the tables' getInstance), where vector<T*>::at's copy comes
+// first of all. The inline ref() with the cast to the vector's reference keeps the callers' load of the element
+// after the next call, as vector<T*>::at's own cast does. What the original wrote here is not known (a container
+// class template of its own with a static at?).
+template <class V>
+struct Unk_AtT {
+    static u32& at(V& v, u32 i);
+    static typename V::reference ref(V& v, u32 i) { return typename V::reference(at(v, i)); }
+};
+template <class V>
+u32& Unk_AtT<V>::at(V& v, u32 i) {
+    if (i >= v.size())
+        std::__msl_error("vector::at index out of range");
+    return (u32&)v[i];
+}
 
 Unk_020fbef4 data_020fbf64(0x145, "dsVisual3dContext");
 
@@ -694,7 +716,7 @@ void Unk_020738a0::func_02071e04() {
     }
     u32 n = unk_10->unk_08.size();
     for (u32 i = unk_18.size(); i < n;) {
-        Unk_020738a0_Anm* a = unk_10->unk_08.at(i);
+        Unk_020738a0_Anm* a = Unk_AtT<std::vector<Unk_020738a0_Anm*> >::ref(unk_10->unk_08, i);
         Unk_020738a0_AnmH h = Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c114(a->unk_04, 0);
         if (!(h.p.ptr != 0 && m != 0 && h.func_isLoaded())) {
             unk_18.push_back(0);
@@ -740,7 +762,7 @@ extern "C" int func_01ffa9b4(Unk_020738a0* c, u32 frame, u32 camera, BOOL a) {
             NNSG3dAnmObj* o;
             if (i < c->unk_18.size() && (o = c->unk_18[i]) != 0) {
                 u32 j;
-                Unk_020738a0_Anm* an = c->unk_10->unk_08.at(i);
+                Unk_020738a0_Anm* an = Unk_AtT<std::vector<Unk_020738a0_Anm*> >::ref(c->unk_10->unk_08, i);
                 fx32 ratio = an->unk_08;
                 if (!an->unk_18) {
                     ratio = 0;

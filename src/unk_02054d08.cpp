@@ -541,7 +541,7 @@ u32 Unk_02054d08::func_02053ea4() {
     return 0;
 }
 
-BOOL Unk_02054d08::func_02053ea0() { return FALSE; }
+BOOL Unk_02054d08::func_02053ea0(u8 a, u32 b, u16* c, u16 n) { return FALSE; }
 
 // REVISIT: vf7 is its only caller and the compiler would inline it there; the ROM calls it. The pragma stands for
 // whatever kept it out of line in the original (as in unk_0203df5c.cpp).

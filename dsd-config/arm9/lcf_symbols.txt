@@ -62,5 +62,8 @@ replace unk_02046e5c_dtcm.o(.bss) -> unk_02046e5c.o(.dtcm.bss) in .dtcm
 replace unk_02046e5c_itcm.o(.text) -> unk_02046e5c.o(.itcm) in .itcm
 replace unk_02046e5c_itcm.o(.bss) -> unk_02046e5c.o(.itcm.bss) in .itcm
 replace unk_02060e30_dtcm.o(.bss) -> unk_02060e30.o(.dtcm.bss) in .dtcm
+replace unk_02071d9c_dtcm.o(.bss) -> unk_02071d9c.o(.dtcm.bss) in .dtcm
+replace unk_02071d9c_itcm.o(.text) -> unk_02071d9c.o(.itcm) in .itcm
+replace unk_02071d9c_itcm.o(.bss) -> unk_02071d9c.o(.itcm.bss) in .itcm
 replace unk_02063748_dtcm.o(.data) -> unk_02063748.o(.dtcm) in .dtcm
 replace unk_02078434_itcm.o(.text) -> unk_02078434.o(.itcm) in .itcm
