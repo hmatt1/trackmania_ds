@@ -469,6 +469,12 @@ the order of their sections, so their order in the object is their order in the 
   - Defined in the class body, the constructor changes the order of the template copies (above). Defined after the
     class, it does not.
 
+- **When the creation order can't be read off, search the definition orders.** In the allocation object
+  (`src/unk_020771d0.cpp`, 2026-12-02) six 4-byte `.bss` globals came out in orders that are not one fixed
+  permutation of their definition order, even counting the unused `vblank_count$N` a `nitro.h` inline adds to the
+  batch (the link drops it). With six items there are only 720 orders: compiling all of them (scratchpad
+  `alloc_search.py`, about 30 s with 8 compiles at a time) found the one that gives the ROM's.
+
 ## Linking details
 
 - **`FS_LOAD_OVERLAY`-style overlay numbers** are addresses of symbols, so they are loaded from the literal pool,
