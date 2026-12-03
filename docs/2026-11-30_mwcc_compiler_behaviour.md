@@ -652,7 +652,6 @@ do not do this: they are removed first.
   register-held header; with the count in a local, or the accessor inside the compare, the two swap. Each change
   alone did nothing (40 or 44 rows): only the pair matches.
 
-<<<<<<< HEAD
 ## Found in the 2D map context (2026-12-02)
 
 - **A field pair read through a pointer local.** When the ROM loads the first word of a two-word field from
@@ -666,7 +665,6 @@ do not do this: they are removed first.
   folded into the element addresses.
 - **A branch order:** `if (x != 0) {A} else {B}` puts A first (`beq` to B); several of this object's functions test
   the wide screen and the extended palette this way.
-=======
 
 ## Found in the OBJ VRAM allocator and the particles' drawing (2026-12-02)
 
@@ -685,4 +683,3 @@ do not do this: they are removed first.
   spilled), moving declarations to the top of the loop body in any order, or splitting declaration from assignment,
   gives the same code: the slots follow the values' first definitions in the code, not the declarations, there.
   (In the smaller functions of this file and others, declaration order did decide.)
->>>>>>> origin/main
