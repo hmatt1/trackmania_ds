@@ -1,5 +1,5 @@
 // 0x020774f0..0x0207789c (.text), 0x01ffb7c0..0x01ffc744 (.itcm), 0x020d3cb0..0x020d3d20 (.init), 0x020db624
-// (.ctor), 0x020db3f0..0x020db3fc (.rodata), 0x020e06d0..0x020e0740 (.data), 0x020fc118..0x020fc150 (.bss): one
+// (.ctor), 0x020db3f0..0x020db3fc (.rodata), 0x020e06d0..0x020e0724 (.data), 0x020fc118..0x020fc150 (.bss): one
 // translation unit, Thumb, then ARM from the ITCM part on (the static initializer and the template copies are ARM).
 //
 // dsParticleContext (src/unk_020774f0.h) and the particles' drawing (func_01ffb7c0, which the ITCM frame code calls

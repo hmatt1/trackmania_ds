@@ -2585,7 +2585,7 @@ _ZNSt13__vec_deleterI14Unk_0204d0f4_TI12Unk_020f56ccERSaIS2_EE12erase_at_endEmN1
 _ZNSt13__vec_deleterI14Unk_0204cc20_TI12Unk_020f56d4ERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x28) addr:0x020531f8
 _ZNSt13__vec_deleterI14Unk_0204d0f4_TI12Unk_020f56d4ERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x4c) addr:0x02053220
 _ZNSt13__vec_deleterI14Unk_0204d0f4_TI12Unk_020f56e0ERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x4c) addr:0x0205326c
-__arraydtor$15100 kind:function(thumb,size=0x1c) addr:0x020532b8
+__arraydtor$15113 kind:function(thumb,size=0x1c) addr:0x020532b8
 _ZN12Unk_027e04b0D1Ev kind:function(thumb,size=0x38) addr:0x020532d4
 _ZN12Unk_027e04b0C1Ev kind:function(thumb,size=0x6) addr:0x0205330c
 _ZN12Unk_020537804vf11Ev kind:function(thumb,size=0x4) addr:0x02053314 // alternatives: NNSi_SndSeqArcGetSeqCount
@@ -3841,16 +3841,16 @@ func_02077b94 kind:function(thumb,size=0x184) addr:0x02077b94
 func_02077d18 kind:function(thumb,size=0x4e) addr:0x02077d18
 _ZN12Unk_02077d68D1Ev kind:function(thumb,size=0x58) addr:0x02077d68
 _ZN12Unk_02077d68C1Ev kind:function(thumb,size=0x24) addr:0x02077dc0
-func_02077de4 kind:function(thumb,size=0x2c) addr:0x02077de4
-func_02077e10 kind:function(thumb,size=0x5a) addr:0x02077e10
-func_02077e6c kind:function(thumb,size=0x46) addr:0x02077e6c
-func_02077eb4 kind:function(thumb,size=0x7e) addr:0x02077eb4
-func_02077f34 kind:function(thumb,size=0x17c) addr:0x02077f34
-func_020780b0 kind:function(thumb,size=0x84) addr:0x020780b0
-func_02078134 kind:function(thumb,size=0x58) addr:0x02078134
-func_0207818c kind:function(thumb,size=0x28) addr:0x0207818c
-func_020781b4 kind:function(thumb,size=0x48) addr:0x020781b4
-func_020781fc kind:function(thumb,size=0x46) addr:0x020781fc
+_ZNSt13__vec_deleterI14Unk_0203fb84_TI12Unk_02071cc4ESaIS2_EE2atEm kind:function(thumb,size=0x2c) addr:0x02077de4
+_ZNSt13__vec_deleterI14Unk_0203fb84_TI12Unk_02071cc4ESaIS2_EED2Ev kind:function(thumb,size=0x5a) addr:0x02077e10
+_ZNSt13__vec_deleterI14Unk_0203fb84_TI12Unk_02071cc4ESaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x46) addr:0x02077e6c
+_ZNSt13__vec_deleterI14Unk_0203fb84_TI12Unk_02071cc4ESaIS2_EE6appendEmRKS2_N10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x7e) addr:0x02077eb4
+_ZNSt13__vec_deleterI14Unk_0203fb84_TI12Unk_02071cc4ESaIS2_EE14append_reallocEmRKS2_ kind:function(thumb,size=0x17c) addr:0x02077f34
+_ZNSt13__vec_deleterI14Unk_0203fb84_TI12Unk_02071cc4ESaIS2_EE7grow_byEm kind:function(thumb,size=0x84) addr:0x020780b0
+_ZNSt20__vec_deleter_helperI14Unk_0203fb84_TI12Unk_02071cc4ERSaIS2_EED1Ev kind:function(thumb,size=0x58) addr:0x02078134
+_ZNSt13__vec_deleterI14Unk_0203fb84_TI12Unk_02071cc4ERSaIS2_EE5clearEv kind:function(thumb,size=0x28) addr:0x0207818c
+_ZNSt13__vec_deleterI14Unk_0203fb84_TI12Unk_02071cc4ERSaIS2_EE8allocateEmN10Metrowerks8int2typeILi1EEE kind:function(thumb,size=0x48) addr:0x020781b4
+_ZNSt13__vec_deleterI14Unk_0203fb84_TI12Unk_02071cc4ERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x46) addr:0x020781fc
 func_02078244 kind:function(thumb,size=0x78) addr:0x02078244
 func_020782bc kind:function(thumb,size=0x4c) addr:0x020782bc
 func_02078308 kind:function(thumb,size=0x8c) addr:0x02078308
@@ -6695,9 +6695,10 @@ data_020e06bc kind:data(any) addr:0x020e06bc
 data_020e06d0 kind:data(any) addr:0x020e06d0
 data_020e06d8 kind:data(any) addr:0x020e06d8
 data_020e0712 kind:data(any) addr:0x020e0712
-data_020e0724 kind:data(any) addr:0x020e0724
+_ZZNSt9allocatorI14Unk_0203fb84_TI12Unk_02071cc4EE8allocateEmPKvEs kind:data(any) addr:0x020e0724 multidef
 data_020e0740 kind:data(any) addr:0x020e0740
 data_020e075e kind:data(any) addr:0x020e075e
+data_020e0774 kind:data(any) addr:0x020e0774
 data_020e077c kind:data(any) addr:0x020e077c
 data_020e0784 kind:data(any) addr:0x020e0784
 data_020e07a0 kind:data(any) addr:0x020e07a0
