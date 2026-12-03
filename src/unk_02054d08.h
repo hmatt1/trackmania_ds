@@ -113,7 +113,7 @@ struct Unk_02054d08 : Unk_020ddadc_T<Unk_020f35f0> {
     virtual BOOL vf1();
     virtual void vf10();
 
-    BOOL func_02053ea0();
+    BOOL func_02053ea0(u8 a, u32 b, u16* c, u16 n);
     u32 func_02053ea4();
     void* func_02053efc();
     u8 func_02053f00(const NNSG3dResFileHeader* file);

@@ -381,13 +381,13 @@ typedef s32 Unk_020dd464_608[16];
 typedef s32 Unk_020dd464_78C[4];
 
 // vf80's argument (the draw list's elements of type 1) and what it makes for it (0x78 bytes from the pool
-// data_020fbf64; the constructor is ARM code at 0x020738a0).
+// data_020fbf64; the constructor is ARM code at 0x020738a0). A view: the class is in src/unk_02071d9c.cpp.
 #include "unk_020559dc.h"
-struct Unk_020738a0 {
+struct dsVisual3dContext {
     u8 unk_00[0x8];
     s32 unk_08;  // the id it was made for (the frame code remakes it when the element's unk_1C differs)
     u8 unk_0C[0x6c];
-    Unk_020738a0(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p);
+    dsVisual3dContext(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p);
 };
 
 // vf74's argument and what it makes (0xe0 bytes from the pool data_020fc3b4; the constructor is ARM code at

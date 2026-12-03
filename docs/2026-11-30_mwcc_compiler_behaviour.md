@@ -585,6 +585,50 @@ fits with both live at once, reading them volatile reproduces it: the loads stay
 extra live values change which arguments are moved to callee-saved registers at entry. Dummy assignments (`x = x | 0`)
 do not do this: they are removed first.
 
+## Found in dsVisual3dContext (`0x02071d9c`)
+
+- **Indexed loops over vectors: the element type decides strength reduction.** `vector<T*>` and `vector<s32>` are
+  walked by a byte offset that steps by 4 (`ldr rX, [base, off]`, `add off, off, #4`); `vector<u32>` is indexed with a
+  scaled register (`ldr rX, [base, i, lsl #2]`). An `int` counter keeps the scaled form even for pointers.
+- **`movs rA, r0; moveq rA, rZero` after an allocation** is an inline helper that returns 0 early on a null result
+  (`if (p == 0) return 0; ...; return p;`). Placement `new`, a ternary, a class `operator new` and a plain `if (p)`
+  give `movs; beq` only. When the zero is spilled it is `ldreq rA, [sp, #n]`.
+- **`continue` duplicates the scope's destructors**: a loop body with `continue` before a local with a destructor
+  goes out of scope gets one copy of the destructor at the `continue` and one at the end.
+- **Reading fields through a pointer local** (`const VecFx32* p = (const VecFx32*)&obj->x; ... p->y, p->z`) keeps the
+  base in a register and reads the later fields off it; reading `obj->y` directly folds the offsets.
+- **Where later-round template copies go**: with the file ending inside an ITCM section (`itcm_begin.h` with no
+  `itcm_end.h`), the copies instantiated at the end of the file are `.itcm`; with `itcm_end.h` they are `.text`. The
+  ROM's dsVisual3dContext has only some of them in ITCM, so the rule is finer than this.
+- **The copies a function needs are written at the next declaration after it, in the section in effect there.**
+  In dsVisual3dContext the vector push_back group `0x02071e04` needs is `.itcm` (after `0x01ffa9b4`) when nothing
+  but `itcm_begin.h` stands between `0x02071e04` and `0x01ffa9b4`, and `.text` (right after `0x02071e04`) when a struct
+  definition or the ITCM arrays stand between them. So an ITCM function's neighbours in the source decide which
+  `.text` function's copies land in ITCM. Tested on the object (2026-12-02, third run).
+
+- **A parameter moved at entry to the register an argument uses (`mov r3, r0`) is that argument.** dsVisual3dContext's
+  shape callback keeps `rs` in r3 up to a `blx`: the virtual call takes `rs` as its third argument. No shape of a
+  two-argument call reproduces the move (2026-12-02, fourth run).
+- **A zero stored in a branch and also left in r0 is the return value.** The material callback's null branch stores
+  one `moveq r0, #0` three times and returns it: the function returns 0 there (and 1 on the other path), so the
+  shared zero is the return register. Stored as `l` (known 0) or as literal zeros without the return, the zero takes
+  another register.
+- **`vector::at`'s copy comes out first of the end-of-file template instances whenever a plain function of the file
+  calls it**, whatever calls it elsewhere; through a non-inline function template it comes out much later. Tested
+  on dsVisual3dContext (fourth run).
+- **A static member function of a class template comes out with the copies made late, a plain template member
+  with the first.** In dsVisual3dContext `vector<T*>::at`'s copy (`__vec_deleter<u32>::at`) always came out first of
+  the end-of-file copies, but a static member function of a class template declared in the file (like the tables'
+  `getInstance`) comes out after Entry's `move_construct_to_end`, where the ROM has the animation list's at
+  (`0x0207421c`). Whatever order the callers have in the source, the position stays. Its body has to be the at code
+  itself (`if (i >= v.size()) __msl_error(...); return v[i];`): calling `v.at(i)` makes it a 12-byte stub with
+  `at`'s copy after it.
+- **An inline cast to a reference keeps the element's load late.** `vector<T*>::at` is `reference(base::at(n))`: the
+  caller keeps the returned address and loads the element after the next call (`mov r5, r0` ... `ldr r2, [r5]`). A
+  function returning `T*&` (or a C cast at the call) gives an immediate `ldr r5, [r0]`; an inline wrapper with the
+  same functional cast (`typename V::reference(at(v, i))` over a function returning `u32&`) gives the ROM's code
+  (dsVisual3dContext, fifth run, 2026-12-02).
+
 ## Found in the texture manager and the palette slots (2026-12-02)
 
 - **Compare slot vectors as pointers.** `(T*)v[i] == p` gives the ROM's `cmp` operand order; the same compare done
