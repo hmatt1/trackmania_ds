@@ -173,6 +173,20 @@ extern "C" BOOL func_01ffc658(dsParticleContext* c, BOOL trns) {
     return TRUE;
 }
 
+struct Unk_PV {
+    fx32 x, y, z;
+    Unk_PV(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
+};
+static inline Unk_PV Unk_scale(const VecFx32& a, fx32 s) {
+    return Unk_PV(FX_MUL(a.x, s), FX_MUL(a.y, s), FX_MUL(a.z, s));
+}
+static inline Unk_PV Unk_rot(const Unk_PV& a, const Unk_PV& b, fx32 c, fx32 s) {
+    return Unk_PV(FX_MUL(a.x, c) - FX_MUL(b.x, s), FX_MUL(a.y, c) - FX_MUL(b.y, s), FX_MUL(a.z, c) - FX_MUL(b.z, s));
+}
+static inline Unk_PV Unk_rot2(const Unk_PV& a, const Unk_PV& b, fx32 c, fx32 s) {
+    return Unk_PV(FX_MUL(a.x, c) + FX_MUL(b.x, s), FX_MUL(a.y, c) + FX_MUL(b.y, s), FX_MUL(a.z, c) + FX_MUL(b.z, s));
+}
+
 extern "C" void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v) {
     VecFx32 scale = {FX32_ONE, FX32_ONE, FX32_ONE};
     VecFx32 trans = {0, 0, 0};
@@ -207,13 +221,23 @@ extern "C" void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v) {
 
     u32 alpha = 0xff;
     u8 polyid = 0xff;
-    u32 n = v->size();
+    std::vector<elVisualParticle*>& pv = *(std::vector<elVisualParticle*>*)v;
+    u32 n = pv.size();
     for (u32 i = 0; i < n; i++) {
-        BOOL begun = FALSE;
-        elVisualParticle* e = (elVisualParticle*)(*v)[i];
-        Unk_02077374_Sys* s = func_02077374(e);
+        BOOL begun;
+        elVisualParticle* e;
+        dsParticleContext* c;
+        u32 np;
+        BOOL tex;
+        Unk_02077374_P** pp;
+        u32 j;
+        fx32 s0, s1, t0, t1;
+        Unk_02077374_Sys* s;
+        begun = FALSE;
+        e = pv[i];
+        s = func_02077374(e);
         if (s != 0 && e->unk_10 && !s->vf4()) {
-            dsParticleContext* c = (dsParticleContext*)e->unk_0C;
+            c = (dsParticleContext*)e->unk_0C;
             if (c != 0 && c->unk_1C.id != e->unk_14.id) {
                 delete c;
                 c = 0;
@@ -223,7 +247,7 @@ extern "C" void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v) {
                 e->unk_0C = c;
             }
             s->vf0(frame);
-            u32 np = s->unk_08;
+            np = s->unk_08;
             if (np != 0) {
                 G3_MaterialColorDiffAmb(0, 0, FALSE);
                 G3_MaterialColorSpecEmi(0, 0, FALSE);
@@ -234,14 +258,15 @@ extern "C" void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v) {
                     G3_Translate(-e->unk_1C, e->unk_20, e->unk_24);
                 }
                 G3_Scale(e->unk_28, e->unk_2C, e->unk_30);
-                BOOL tex = func_01ffc658(c, FALSE);
-                for (u32 j = 0; j < np; j++) {
-                    Unk_02077374_P* p = &s->unk_04[j];
+                tex = func_01ffc658(c, FALSE);
+                pp = &s->unk_04;
+                for (j = 0; j < np; j++) {
+                    Unk_02077374_P* p = &(*pp)[j];
                     if (p->visible) {
-                        fx32 s0 = 0;
-                        fx32 s1 = 0;
-                        fx32 t0 = 0;
-                        fx32 t1 = 0;
+                        s0 = 0;
+                        s1 = 0;
+                        t0 = 0;
+                        t1 = 0;
                         if (tex) {
                             s0 = FX_MUL(p->u0, c->unk_20);
                             t0 = FX_MUL(p->v0, c->unk_24);
@@ -265,18 +290,16 @@ extern "C" void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v) {
                             fx32 sn = FX_SinIdx(Unk_radToIdx(p->angle));
                             fx32 cs = FX_CosIdx(Unk_radToIdx(p->angle));
                             sz = p->size;
-                            fx32 rx = FX_MUL(r.x, sz);
-                            fx32 ry = FX_MUL(r.y, sz);
-                            fx32 rz = FX_MUL(r.z, sz);
-                            fx32 ux = FX_MUL(u.x, sz);
-                            fx32 uy = FX_MUL(u.y, sz);
-                            fx32 uz = FX_MUL(u.z, sz);
-                            axx = FX_MUL(rx, cs) - FX_MUL(ux, sn);
-                            axy = FX_MUL(ry, cs) - FX_MUL(uy, sn);
-                            axz = FX_MUL(rz, cs) - FX_MUL(uz, sn);
-                            bxx = FX_MUL(ux, cs) + FX_MUL(rx, sn);
-                            bxy = FX_MUL(uy, cs) + FX_MUL(ry, sn);
-                            bxz = FX_MUL(uz, cs) + FX_MUL(rz, sn);
+                            Unk_PV U = Unk_scale(u, sz);
+                            Unk_PV R = Unk_scale(r, sz);
+                            Unk_PV B = Unk_rot2(U, R, cs, sn);
+                            Unk_PV A = Unk_rot(R, U, cs, sn);
+                            axx = A.x;
+                            axy = A.y;
+                            axz = A.z;
+                            bxx = B.x;
+                            bxy = B.y;
+                            bxz = B.z;
                         } else {
                             sz = p->size;
                             axx = FX_MUL(r.x, sz);

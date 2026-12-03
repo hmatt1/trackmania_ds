@@ -651,3 +651,22 @@ do not do this: they are removed first.
   u32* v = NNS_G3dGetResNameByIdx(&tex->dict, j)->val; ... }`) give `func_02078664` the ROM's spilled count and
   register-held header; with the count in a local, or the accessor inside the compare, the two swap. Each change
   alone did nothing (40 or 44 rows): only the pair matches.
+
+
+## Found in the OBJ VRAM allocator and the particles' drawing (2026-12-02)
+
+- **An address shared with a load is computed where the load is.** `v = map[i]; if (v < 0xfff) {...} else { u16* q
+  = &map[i]; ...}`: the compiler shares `map + i * 2` between the load and `q` and computes `q` before the
+  `v < 0xfff` test (spilling it there). Writing `q` through another expression that has the same value
+  (`&p->unk_00[i]`, where `map` is a copy of `p->unk_00`) keeps them apart, and `q` is computed in the `else`, as in
+  the ROM's `0x0207a4f8`. All the usual same-expression spellings (`map + i`, `(u16*)((u8*)map + i * 2)`,
+  `(u32)map + ...`, `q = map; q += i;`) are normalised to one and shared.
+- **`r++, j++` against `j++, r++`** in a `for` increment is not normalised away when the two are in different
+  registers: it orders the two `adds`.
+- **A `vector<u32>` read as `vector<T*>`** (`*(std::vector<T*>*)v`) gives the byte-offset loop (`ldr r1, [r2, r1]`,
+  the offset spilled) the ROM's `func_01ffb7c0` has; the `u32` vector indexes with `lsl #2`. Same rule as
+  `dsVisual3dContext`'s.
+- **Spill slots are not always in declaration order.** In `func_01ffb7c0` (a large ARM function with most values
+  spilled), moving declarations to the top of the loop body in any order, or splitting declaration from assignment,
+  gives the same code: the slots follow the values' first definitions in the code, not the declarations, there.
+  (In the smaller functions of this file and others, declaration order did decide.)
