@@ -160,11 +160,7 @@ void NNS_G3dMdlSetMdlDiff(NNSG3dResMdl* pMdl, u32 matID, GXRgb col);
 
 // Singletons made on first use.
 #include "unk_020fc150.h"
-struct Unk_020fc1b0 {
-    u8 unk_00[0x1c];
-    Unk_020fc1b0();  // 0x0207bfa0
-    void func_0207bdbc(Unk_020ddbbc* p);
-};
+#include "unk_020fc1b0.h"
 extern "C" Unk_020fc1b0* data_020fc1b0;
 extern "C" Unk_020dd464* data_027e04a0;
 

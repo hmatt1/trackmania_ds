@@ -8,6 +8,9 @@
 
 #include <nitro/types.h>
 
+#include "unk_0207a8fc.h"
+#include "unk_0207a984.h"
+
 struct Unk_020dd150;  // src/unk_020dd150.h
 
 // The file system's interface (vtable 0x020e0548: all pure).
@@ -28,29 +31,6 @@ struct Unk_020e0548 {
     // REVISIT: declared (not virtual) because the ROM's destructor stores this class's vtable last, which the
     // implicit destructor does not do.
     ~Unk_020e0548() {}
-};
-
-// A thread (its functions 0x0207a8.., another object): constructed with its priority, it runs run().
-struct Unk_0207a984 {
-    u8 unk_04[0x1c04];
-    u8 unk_1C08[0xc0];  // its OSThread
-
-    Unk_0207a984(u32 prio);
-    virtual ~Unk_0207a984();
-    virtual void run() = 0;
-    void func_0207a928();
-    void func_0207a918();
-};
-
-// A mutex (0x0207a8.., another object).
-struct Unk_0207a8fc {
-    u8 unk_00[0x18];  // an OSMutex
-    u32 unk_18;
-
-    Unk_0207a8fc();
-    ~Unk_0207a8fc();
-    void func_0207a8d8();  // lock
-    void func_0207a8c4();  // unlock
 };
 
 // Holds a mutex locked while it lives.
