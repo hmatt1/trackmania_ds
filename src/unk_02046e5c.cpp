@@ -89,15 +89,7 @@ void func_02082070(Unk_02084368* a, u32 b, u16* c, u8* d);
 void func_01ffd97c(Unk_02084368* a);
 void func_02084470(s32* a, s32* b, s32* c);
 
-s32 func_02078394(Unk_0207841c* p, Unk_020711d4* q, int i, int b);
-void func_020782bc(Unk_0207841c* p, s32 i);
-void func_02077ae0(Unk_02077d68* p, Unk_02071cc4* q, u16 n);
 void func_02077290(int a);
-void func_02077944(Unk_02077d68* p);
-void func_02077d18(Unk_02077d68* p);
-void func_02077b94(Unk_02077d68* p, int engine, void* vram, u32 size, int a, int b);
-void func_020783d4(Unk_0207841c* p);
-void func_020783e0(Unk_0207841c* p, void* pltt);
 void func_0207a5f0(Unk_0207a648* p);
 void func_0207a600(Unk_0207a648* p, void* vram, u32 size, int engine);
 u32 NNS_GfdGetLnkTexVramManagerWorkSize(u32 numMemBlk);

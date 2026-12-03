@@ -28,23 +28,11 @@ extern "C" u32 func_02057a08(Unk_02057d90* p);
 
 // ---- element types defined elsewhere (their constructors/destructors are other files' functions) ----
 
-// Palettes (0x06c: OBJ, 0x294: BG; [0] main, [1] sub): +0x108 the palette copy.
-struct Unk_0207841c {
-    Unk_0207841c();
-    ~Unk_0207841c();
-    u8 unk_000[0x108];
-    u16* unk_108;
-    u8 unk_10C[8];
-};
+// Palettes (0x06c: OBJ, 0x294: BG; [0] main, [1] sub).
+#include "unk_0207841c.h"
 
-// Character areas (0x4bc[6]): +0x20 where the characters are.
-struct Unk_02077d68 {
-    Unk_02077d68();
-    ~Unk_02077d68();
-    u8 unk_00[0x20];
-    u8* unk_20;
-    u8 unk_24[0xc];
-};
+// Character areas (0x4bc[6]).
+#include "unk_02077d68.h"
 
 struct Unk_0207a648 {
     Unk_0207a648();
