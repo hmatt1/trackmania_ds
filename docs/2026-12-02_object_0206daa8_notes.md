@@ -35,7 +35,7 @@ base's, vf3 `0x0206dd28` (mesh `0x0206ad28`), vf4 `0x0206dce8` (mesh `0x0206b10c
 (ITCM). `0x0206dd68` (mesh `0x0206abc0`) is a non-virtual member overlay 2 calls (`0x02108bfc`); `0x0206daa8` is
 `func_0206daa8` (src/unk_0205e334.cpp's vf6 calls it: mesh `0x0206b3dc`).
 
-## State of the draft (51 of 53 functions match, counting vf9 and func_01ffa424 in ITCM)
+## State of the draft (52 of 53 functions match, counting vf9 and func_01ffa424 in ITCM)
 
 Note: `windows/match.py diff` shows the ROM in the left column. The first two runs read it the other way round, so
 their remarks on which side does what (vf8's limit, the constructor's r7/r8) were swapped; the row counts hold.
@@ -109,3 +109,28 @@ draft lacks, or `sz` with fewer uses), and why `d` comes before `seg`.
 3. `.init`/`.ctor`/`.data`/`.bss` in `delinks.txt`; the pools as globals (their constructor is inline: `Unk_020fbef4(n,
    name)`), `data_020fbe2c` defined last (static constructors run in definition order); the limit's initializer
    through an inline function (a constant goes to `.data`).
+
+## Register pass (2026-12-02, worktree `regalloc`): 52 of 53
+
+- **The constructor matches.** The material's counted pointer is passed straight to the add helper, whose parameter
+  is `Unk_020dfa24*` (the material's table type), so the conversion is the counted pointer's `operator T*()` at the
+  call: `Unk_020de838_add(this, mat.unk_00, mat.unk_04);`. With the pointer read into a local first (`p =
+  mat.unk_04.ptr`), or the parameter a shape pointer, the material's address and the pointer swap r7/r8 (about 25
+  shapes in the earlier runs, all 4 rows; found by a variant sweep, `ctor2.py` in the run's scratchpad).
+- **`func_01ffa424`: 203 -> 199 rows, closer in structure** (the row count went down to 153 on the way, then up
+  when `d` got the ROM's register; the 199 version is kept because its first 40 rows and the `w` part follow the
+  ROM):
+  - one wait on the divider: `CP_GetDivResult64()` waits itself; with `CP_WaitDiv()` before it there were two wait
+    loops (the ROM has one);
+  - the 64-bit products' operand order is readable from the ROM's `umull lo, hi, x, y; mla x*y_hi; mla x_hi*y`
+    (`x` first): `lim = ((fx64)seg->unk_18 * ndet) >> 12`, `v = -(sz * rz + (sx * rx + ry * sy))`;
+  - `w` reads `d` through the parameter (`d_.x`), the crosses through the alias `d`: the ROM loads `d`'s
+    components again for `w` through `d`'s register (r4) instead of keeping them; with the same expression they are
+    reused. With this, `d` r4 and `seg` r5 are the ROM's, the frame is `0x54` and `ndet`'s low word is in sl;
+  - left: `e2` is in fp, the ROM's r7. In the ROM all three of `e2`'s components are loaded right after `d.x`, so
+    `e2` dies and `d.z` takes its register (r7); ours loads `e2.x`/`e2.z` later, so `e2` lives on. Tried without
+    effect (199 or worse): every order of the `q`, `r` and dir statements (216 combinations), the cross helper's
+    parameter order (24), statement-level temporaries in the helper, the crosses as an inline writing a vector
+    (12), components read into locals first (42), `e1`/`e2` through the parameters or references (17), the forms
+    of the `u`/`v`/`ndet` tests (16), `ndet` as `det` negated in place, `w`/`lim` written earlier (sunk) (40), dot
+    products through inline helpers (18).

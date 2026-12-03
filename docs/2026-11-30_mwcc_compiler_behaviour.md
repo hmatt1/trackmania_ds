@@ -403,6 +403,30 @@ one change that flips the result was found. Then the change was carried back int
   register than the loop's own values (the constructor: `p` before the loop goes from r8 to r9). Inside the loop the
   declaration order did not matter.
 
+### Found in the register pass (2026-12-02, `0x0206daa8` and `0x02069814`)
+
+- **A conversion at the call is not the same as a local read first.** The constructor's r7/r8 swap went away with
+  the counted pointer passed straight to a plain-pointer parameter (`operator T*()` at the call) instead of
+  `T* p = ptr.ptr;` before it.
+- **`CP_GetDivResult64()` waits on the divider itself**; a `CP_WaitDiv()` before it gives a second wait loop.
+- **A 64-bit multiply shows its operand order:** `x * y` is `umull lo, hi, x_lo, y_lo; mla hi, x_lo, y_hi, hi;
+  mla hi, x_hi, y_lo, hi`, so the ROM's code says which operand was written first (`(fx64)len * ndet`, `sz * rz`).
+- **Reading the same memory through two expressions** (an alias pointer `d = &d_` and the parameter `d_`) makes
+  the second set load again instead of reusing the first set's registers: the ROM's reload of `d` for the last
+  dot product, with `d` then in r4. Casts to other pointer types of the same expression do not do this.
+- **Normalised away (no effect at all on these functions):** the order of independent statements, the order of an
+  inline helper's parameters, alias declarations, component locals (`fx32 ex = e2->x;`), `!x` against `x == 0`,
+  `ndet = -det` against negating `det` in place, statement-level temporaries inside an inline helper.
+- **Aggregates in memory get their slots in the order of first use; the members of one local object keep their
+  declaration order.** A contiguous run of the ROM's stack slots holding several vectors (sp+40..sp+124 in the
+  `.hzc` debug drawing: `lo`, `hi`, sizes, origin, the line's ends) that does not follow the code's order of use is
+  one local struct (its address, or a member's, reaching a real call keeps all of it in memory).
+- **A store to the stack followed at once by a load of the same word** is a memory local, not a spill; reading it
+  back `volatile` reproduces the reload (the `.hzc` debug drawing's sizes and its `a = lo; b = hi;`).
+- **The dropped low rounding add after `_ll_mul`** (`movs r0, #0; adcs r1, r0` with no `adds` before it) came from
+  the zero landing in r0, the dead low word's register. In the debug drawing that happened once the three
+  `>> 12` were computed before the three `- 3` (`x0 = g >> 12; ...; x0 -= 3;`).
+
 ## Order of data
 
 Each global, vtable and string is a section of its own in the object (all at offset 0). The linker places them in
