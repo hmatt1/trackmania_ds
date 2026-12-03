@@ -427,6 +427,30 @@ one change that flips the result was found. Then the change was carried back int
   the zero landing in r0, the dead low word's register. In the debug drawing that happened once the three
   `>> 12` were computed before the three `- 3` (`x0 = g >> 12; ...; x0 -= 3;`).
 
+### Found in the register pass, round 2 (2026-12-02)
+
+- **Which value gets the lower callee-saved register is decided by weighted use counts, and the margin can be one
+  use.** In the `.hzc` parser (`0x0206a1c4`) the zero constant takes r6 and the lengths/pointer/indices r7; the ROM
+  has them the other way. Removing any one *unconditional* use of the zero (a `replace` position, a `resize` fill, the
+  `if (*s)` test) flips both to the ROM's; adding one use of `v` (the value pointer) or of the float branch's index
+  flips them too. Uses inside the `if`/`else` branches (the bool's `false` store, the double constants' zero low
+  words) do not flip it: conditional uses weigh less than the loop body's. (Probe method: change a use, look only at
+  which register `movs rN, #0` gets.)
+- **Variable identity does not matter, live ranges do:** one `int n` for all three lengths and the three indices
+  gives the same code as separate variables (mwcc splits a variable into its webs). Zero written as `0`, `0u`,
+  `'\0'`, `char()`, `(u32)0`, `size_type()` is the same web.
+- **A spill reload is placed right before the instruction that uses it, after the statement's memory reads.** With
+  `px` spilled across calls and `f.o` in memory, `f.lo.x = px + f.o.x` and `f.o.x + px` both load `f.o.x` first;
+  an inline helper taking the two (either parameter order, by value or by reference) is coalesced and changes
+  nothing. Two *spilled* operands reload in operand order: with the origin as a separate `VecFx32 o` (scalarized,
+  its components spilled) `px + o.x` reloads `px` then `o.x`, the ROM's order. But such an aggregate's home slot is
+  the first in the frame (sp+40), before the memory aggregates, whatever the declaration order.
+- **`#pragma scheduling off/on/<cpu>`, `peephole off`, `opt_lifetimes`, `opt_propagation`, `opt_strength_reduction`,
+  `opt_loop_invariants`, `opt_dead_assignments off` change nothing in the ARM segment test** (`func_01ffa424`), at the
+  function or the top of the file; `optimization_level 1`, `optimize_for_size`, `opt_common_subs off` and
+  `global_optimizer off` change a lot. The ARM load order (`d.x, e2.y, e2.z, e2.x, d.z`) does not follow the source:
+  component locals declared in any order before the products give the same code.
+
 ## Order of data
 
 Each global, vtable and string is a section of its own in the object (all at offset 0). The linker places them in

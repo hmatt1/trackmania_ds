@@ -134,3 +134,17 @@ draft lacks, or `sz` with fewer uses), and why `d` comes before `seg`.
     (12), components read into locals first (42), `e1`/`e2` through the parameters or references (17), the forms
     of the `u`/`v`/`ndet` tests (16), `ndet` as `det` negated in place, `w`/`lim` written earlier (sunk) (40), dot
     products through inline helpers (18).
+
+## Register pass, round 2 (2026-12-02, worktree `regalloc`): still 52 of 53, `func_01ffa424` 199 rows
+
+- The ROM's start loads `d.x, e2.y, e2.z, e2.x, d.z` and only then the direction; ours loads `e2.x`/`e2.z` late, so
+  `e2` lives on and takes fp. Component locals declared before the direction in every order of the five (48
+  variants, `ra2/sg1.py`) give 200: the load order does not follow the source.
+- The cross product's expression forms (8: the `+ 0x800` placed first or last, the casts on either operand, two
+  statements, `(fx64)(FX32_ONE >> 1)`) times the 6 orders of `qz`/`qx`/`qy`: 199 at best (`sg2.py`).
+- Optimizer pragmas at the function or file top (`sg3.py`, `sg3b.py`): `scheduling off/on/<cpu>`, `peephole off`,
+  `opt_lifetimes`/`opt_propagation`/`opt_strength_reduction`/`opt_loop_invariants`/`opt_dead_assignments off`:
+  no change (199); `optimization_level 1`, `optimize_for_size`, `opt_common_subs off`, `global_optimizer off`: worse.
+- Next idea: the ROM's `e2` dying early means its three loads are one statement or one inline's argument list in
+  the original (a cross product helper taking the two vectors' components as `(a, b)` references, or
+  `VEC_CrossProduct`-like with `e2` copied into a local `VecFx32` first and that copy's members used).
