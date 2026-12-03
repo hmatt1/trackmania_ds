@@ -73,8 +73,6 @@ void func_0208953c(Unk_02089b20* p);
 void func_02089244(Unk_02089b20* p);
 void func_0207f000(Unk_02080778* p);
 void func_020696e8(void);
-BOOL func_0207cd60(Unk_020fc1b4* p);
-void func_0207cd10(Unk_020fc1b4* p);
 int func_02077294(void);
 u8* func_0208a398(char* s);
 void func_0207fe4c(Unk_02080778* p, u8 i, u16 v);
@@ -180,11 +178,7 @@ static inline NNSG3dResMdlInfo* NNS_G3dGetMdlInfo(const NNSG3dResMdl* mdl) {
 
 // Singletons made on first use.
 #include "unk_020fc150.h"
-struct Unk_020fc1b4 {
-    u8 unk_00[0xcc];
-    Unk_020fc1b4();  // 0x0207cef8
-};
-extern "C" Unk_020fc1b4* data_020fc1b4;
+#include "unk_020fc1b4.h"
 
 static inline Unk_020fc1b4* getUnk_020fc1b4() {
     if (data_020fc1b4 == 0) {
@@ -998,8 +992,8 @@ void Unk_020dd464::func_01ff897c() {
         }
     }
     func_02049140();
-    if (func_0207cd60(getUnk_020fc1b4())) {
-        func_0207cd60(getUnk_020fc1b4());
+    if (getUnk_020fc1b4()->func_0207cd60()) {
+        getUnk_020fc1b4()->func_0207cd60();
     }
     unk_784 = G3X_IsListRamOverflow() != 0;
     unk_785 = G3X_IsLineBufferUnderflow() != 0;
@@ -1046,7 +1040,7 @@ void Unk_020dd464::func_01ff897c() {
     if (unk_904[1]) {
         func_02091624(unk_904[1]);
     }
-    func_0207cd10(getUnk_020fc1b4());
+    getUnk_020fc1b4()->func_0207cd10();
     Unk_flush018(this);
     Unk_flush024(this);
     func_01ffe380(unk_90E);

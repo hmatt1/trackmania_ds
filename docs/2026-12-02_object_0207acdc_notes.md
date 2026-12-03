@@ -22,15 +22,15 @@ What lies between the owner settings (`src/unk_0207a998.cpp`, ends `0x0207acdc`)
 - `0x0207bd74`/`0x0207bd98`: D1/D0 of a small class with vtable `0x020e0d4c` (header `0x020e0d44`).
 - The `.hzc` mesh it walks is the parked `0x02069814` object's (`src/unk_020df9c0.h` has the types).
 
-## `0x0207c090`..`0x0207d01c`: `Unk_020fc1b4`, the 2D objects (`.data` `0x020e0d68`..`0x020e0df4`?)
+## `0x0207c090`..`0x0207cce0`: a pair test of the collision shapes (no data)
 
-- The graphics manager calls `func_0207cd60` (`BOOL`) and `func_0207cd10` on `getUnk_020fc1b4()`
-  (`src/unk_02046e5c.cpp`); the constructor is `0x0207cef8` (`_ZN12Unk_020fc1b4C1Ev`, `.bss` `0x020fc1b8`..).
-- Large Thumb functions first: `0x0207c090` (`0x568`, no caller: a virtual function), `0x0207c5f8` (`0x10e`),
-  `0x0207c708` (`0x23c`), `0x0207c944` (`0x21c`), `0x0207cb60`, `0x0207cc00`; then small virtual functions and
-  destructors with vtables `0x020e0d70`, `0x020e0d9c`, `0x020e0dc8` (three levels, as the singleton bases of
-  `src/unk_0207a998.cpp` and `src/unk_0205cc9c.cpp`).
-- About 3.9 KB: a run of its own.
+- `0x0207c090` (`0x568`) is in the shapes' manager's pair-test table (`src/unk_0205e334.cpp`,
+  `data_020f5734[0][1]`): it transforms the first shape's position into the second's frame (three 3x3 products by
+  `_ll_mul`), tests through `0x0207c5f8`, and fills a `Unk_0205d438_Hit` (point, normal, counted shape at `+0x24`,
+  index at `+0x20`), pushed with `0x0205ea80`. `0x0207c5f8`..`0x0207cc00` are its helpers (called only from it).
+  Not started.
+
+## `0x0207cce0`..`0x0207d01c`: `Unk_020fc1b4` (linked: `src/unk_0207cce0.cpp`)
 
 ## After `0x0207d01c`
 
