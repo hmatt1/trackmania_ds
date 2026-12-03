@@ -384,7 +384,7 @@ one change that flips the result was found. Then the change was carried back int
   lengths/pointers/indices in r6, the draft the other way round, with identical instructions. Dropping the two uses
   of the zero by the double constants' low words (`* 4096.0 + 0.5`) is enough to flip them to the ROM's registers,
   so the ROM's zero has about two uses fewer than the draft's, relative to the group. Reusing one source variable for
-  the lengths and all three indices does not add up its uses (each definition is a value of its own); nor did `' '`
+  the lengths and all three indices does not add up its uses (each definition is a value of its own); nor did `'\0'`
   or `(char)0` constants, `!x` for `x == 0`, `0u`, `4096.0L`, `* FX32_ONE`, `do`/`for` loops, an end pointer or
   `int` length in the copy helper, or the pointers declared at the top (all 32 rows).
 
