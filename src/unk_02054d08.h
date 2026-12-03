@@ -10,13 +10,7 @@ struct NNSG3dResMdlSet;
 struct NNSG3dResMdl;
 struct NNSG3dResFileHeader;
 
-// A second base with two pure slots (vtable 0x020ddbbc: both 0). Unk_020fc1b0 holds such objects (func_0207bdbc
-// removes one).
-struct Unk_020ddbbc {
-    virtual void vf0() = 0;
-    virtual BOOL vf1() = 0;
-    ~Unk_020ddbbc() {}
-};
+#include "unk_020ddbbc.h"
 
 // What Unk_020fc150's func_02078664 and func_020788a4 give (a counted object: unk_04 is its count): unk_08 and
 // unk_18 are compared with the names of a model's texture and palette dictionaries, and give the materials'
