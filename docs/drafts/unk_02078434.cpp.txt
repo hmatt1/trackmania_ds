@@ -313,8 +313,9 @@ u32 Unk_020fc150::func_0207847c(void* p, const char* name, int fmt) {
     int idx = NNS_G3dGetResDictIdxByName(Unk_plttDict(tex), (const NNSG3dResName*)name) + 1;
     NNSG3dResDict* dict = Unk_plttDict(tex);
     if (idx < dict->numEntry) {
+        NNSG3dResDictEntryHeader* hdr = (NNSG3dResDictEntryHeader*)((u8*)dict + dict->ofsEntry);
         u16 a = d[0];
-        u16 b = *(u16*)NNS_G3dGetResDataByIdx(dict, idx);
+        u16 b = *(u16*)(&hdr->data[0] + hdr->sizeUnit * idx);
         if (b > a) {
             return (u16)((b - a) * 8);
         }
