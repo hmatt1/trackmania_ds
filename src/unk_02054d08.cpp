@@ -158,35 +158,16 @@ void NNS_G3dMdlSetMdlSpec(NNSG3dResMdl* pMdl, u32 matID, GXRgb col);
 void NNS_G3dMdlSetMdlDiff(NNSG3dResMdl* pMdl, u32 matID, GXRgb col);
 }
 
-// Singletons made on first use (Unk_020fc150 as in src/unk_02046e5c.cpp).
-struct Unk_020fc150 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    u8 unk_0C[0x24];
-    Unk_020fc150();  // 0x02078b88
-    void func_02078434();
-    u32 func_0207847c(void* tex, const char* name, int a);
-    void func_02078528(Unk_02054d08* o, std::vector<Unk_0203fb84_T<Unk_02078664> >* v);
-    Unk_02078664* func_02078664(Unk_02054d08* o, const NNSG3dResName* name);
-    void func_02078748(Unk_02054d08* o);
-    Unk_02078664* func_020788a4(Unk_02054d08* o, void* tex, int i);
-};
+// Singletons made on first use.
+#include "unk_020fc150.h"
 struct Unk_020fc1b0 {
     u8 unk_00[0x1c];
     Unk_020fc1b0();  // 0x0207bfa0
     void func_0207bdbc(Unk_020ddbbc* p);
 };
-extern "C" Unk_020fc150* data_020fc150;
 extern "C" Unk_020fc1b0* data_020fc1b0;
 extern "C" Unk_020dd464* data_027e04a0;
 
-static inline Unk_020fc150* getUnk_020fc150() {
-    if (data_020fc150 == 0) {
-        data_020fc150 = new Unk_020fc150();
-    }
-    return data_020fc150;
-}
 static inline Unk_020fc1b0* getUnk_020fc1b0() {
     if (data_020fc1b0 == 0) {
         data_020fc1b0 = new Unk_020fc1b0();
@@ -448,26 +429,6 @@ void Unk_02054d08::func_020543ac() {
         }
     }
 }
-
-// REVISIT: a counted pointer like Unk_0203fb84_T whose release reads ptr again after the count's decrement, as the
-// temporary in func_02053f14's first loop does (Unk_0203fb84_T keeps it, as the vector's copies here need). Which
-// type the original pushed (or what made it read ptr again) is not known.
-struct Unk_02053f14_Ref {
-    Unk_02078664* ptr;
-    Unk_02053f14_Ref(Unk_02078664* p) : ptr(p) {
-        if (ptr != 0) {
-            ptr->refCount++;
-        }
-    }
-    ~Unk_02053f14_Ref() {
-        if (ptr != 0) {
-            ptr->refCount--;
-            if (ptr->refCount == 0) {
-                delete static_cast<Unk_020065f0*>(ptr);
-            }
-        }
-    }
-};
 
 BOOL Unk_02054d08::func_02053f14() {
     if (unk_55 != 0) {

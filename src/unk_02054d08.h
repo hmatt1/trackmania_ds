@@ -21,15 +21,49 @@ struct Unk_020ddbbc {
 // What Unk_020fc150's func_02078664 and func_020788a4 give (a counted object: unk_04 is its count): unk_08 and
 // unk_18 are compared with the names of a model's texture and palette dictionaries, and give the materials'
 // texture parameters (unk_28, unk_2C: width and height, unk_30) and palette base (unk_34, unk_40 bit 0).
+// Made by src/unk_02078434.cpp from the pool data_020fc160 (0x44-byte blocks): unk_08 the texture's name, unk_18
+// its palette's ("<name>_pl"), unk_28/unk_2C the texture's two dictionary words, unk_30/unk_34 its texture and
+// palette VRAM keys, unk_38 the texture's size, unk_3C the palette's size, unk_3E/unk_40 the palette dictionary's
+// two halfwords. Its destructor gives its VRAM back (Unk_020fc150::func_0207880c).
 struct Unk_02078664 : Unk_020065f0 {
     u32 unk_08[4];
-    u32 unk_18[4];
+    union {
+        u32 unk_18[4];
+        char unk_18c[16];  // REVISIT: one name read as words and as characters; what the original declared is not known
+    };
     u32 unk_28;
     u32 unk_2C;
     u32 unk_30;
     u32 unk_34;
-    u8 unk_38[8];
+    u32 unk_38;
+    u16 unk_3C;
+    u16 unk_3E;
     u16 unk_40;
+
+    Unk_02078664() : unk_28(0), unk_2C(0), unk_30(0), unk_34(0), unk_38(0), unk_3C(0), unk_3E(0), unk_40(0) {}
+    virtual ~Unk_02078664();
+    static void* operator new(size_t size);
+    static void operator delete(void* p, size_t size);
+};
+
+// REVISIT: a counted pointer like Unk_0203fb84_T whose release reads ptr again after the count's decrement, as the
+// temporaries in Unk_02054d08::func_02053f14's first loop and Unk_020fc150::func_02078528 do (Unk_0203fb84_T keeps
+// it, as the vectors' copies need). Which type the original pushed (or what made it read ptr again) is not known.
+struct Unk_02053f14_Ref {
+    Unk_02078664* ptr;
+    Unk_02053f14_Ref(Unk_02078664* p) : ptr(p) {
+        if (ptr != 0) {
+            ptr->refCount++;
+        }
+    }
+    ~Unk_02053f14_Ref() {
+        if (ptr != 0) {
+            ptr->refCount--;
+            if (ptr->refCount == 0) {
+                delete static_cast<Unk_020065f0*>(ptr);
+            }
+        }
+    }
 };
 
 // The base of Unk_02054d08 (vtable 0x020ddadc for this tag). A class template: the object at 0x02055e14 has the
