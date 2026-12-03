@@ -12,7 +12,8 @@
 #include <string>
 #include <vector>
 
-// A name kept in a pool (data_020fc3e0); unk_00 is its offset there (0x02080fc4 .. 0x02080fc4 + 0x48).
+// A name kept in a pool (data_020fc3e0, 0x4000 bytes made on first use); unk_00 is its offset there, 0 for none
+// (src/unk_02080cf4.cpp has the functions).
 extern char* data_020fc3e0;
 
 struct Unk_02080fc4 {
@@ -23,6 +24,9 @@ struct Unk_02080fc4 {
     ~Unk_02080fc4();
     Unk_02080fc4& operator=(const Unk_02080fc4& other);
     Unk_02080fc4& func_02080f4c(const char* str);
+    void func_02080cf4();
+    void func_02080dd8(u32* b, const char* str, u32 need);
+    void func_02080e9c(const char* str);
     const char* c_str() const { return data_020fc3e0 + unk_00 + 4; }
     // The name's length (0x0204d244 is a copy).
     int func_0204d244() const { return strlen(data_020fc3e0 + unk_00 + 4); }
