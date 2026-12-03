@@ -1,22 +1,12 @@
+// 0x0207a4c0..0x0207a668: the OBJ VRAM allocators (Unk_0207a648, src/unk_0207a648.h). func_0207a4f8 takes n
+// 32-byte units (halved or quartered by data_027e08b0's mode for the engine) and returns the first one's index, or
+// 0xffff; func_0207a4c0 gives a block back. The object has no data. Its functions come in the reverse of their
+// order here.
 #include <nitro.h>
 
-extern u32 data_027e08b0[2];
+#include "unk_0207a648.h"
 
-struct Unk_0207a648 {
-    Unk_0207a648();
-    ~Unk_0207a648();
-    u16* unk_00;
-    u32 unk_04;
-    u16 unk_08;
-    int unk_0C;
-};
-
-extern "C" {
-void func_0207a4c0(Unk_0207a648* p, u32 i);
-u16 func_0207a4f8(Unk_0207a648* p, u32 n);
-void func_0207a5f0(Unk_0207a648* p);
-void func_0207a600(Unk_0207a648* p, void* vram, u32 size, int engine);
-}
+extern u32 data_027e08b0[2];  // a mode per engine (1: half the units, 2: a quarter), set by the graphics manager
 
 Unk_0207a648::Unk_0207a648() : unk_00(0), unk_04(0), unk_0C(0) {}
 
@@ -61,11 +51,16 @@ u16 func_0207a4f8(Unk_0207a648* p, u32 n) {
         if (v < 0xfff) {
             i = i + v - 1;
         } else {
-            u16* q = &map[i];
+            // REVISIT: the block's address through p->unk_00 (twice) where the test reads map: with &map[i] the
+            // compiler shares the address with v's load and computes it before the v < 0xfff test, the ROM after.
+            // Also j declared before r, and r++ before j++, for the ROM's registers. What the original wrote is not
+            // known (an iterator over the units?).
+            u16* q = &p->unk_00[i];
             if (v == 0xf000) {
                 BOOL ok = TRUE;
-                u16* r = q;
-                for (u32 j = 0; j < n; j++, r++) {
+                u32 j = 0;
+                u16* r = &p->unk_00[i];
+                for (; j < n; r++, j++) {
                     if (*r != 0xf000) {
                         ok = FALSE;
                     }

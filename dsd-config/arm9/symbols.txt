@@ -2585,7 +2585,7 @@ _ZNSt13__vec_deleterI14Unk_0204d0f4_TI12Unk_020f56ccERSaIS2_EE12erase_at_endEmN1
 _ZNSt13__vec_deleterI14Unk_0204cc20_TI12Unk_020f56d4ERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x28) addr:0x020531f8
 _ZNSt13__vec_deleterI14Unk_0204d0f4_TI12Unk_020f56d4ERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x4c) addr:0x02053220
 _ZNSt13__vec_deleterI14Unk_0204d0f4_TI12Unk_020f56e0ERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE kind:function(thumb,size=0x4c) addr:0x0205326c
-__arraydtor$15174 kind:function(thumb,size=0x1c) addr:0x020532b8
+__arraydtor$15183 kind:function(thumb,size=0x1c) addr:0x020532b8
 _ZN12Unk_027e04b0D1Ev kind:function(thumb,size=0x38) addr:0x020532d4
 _ZN12Unk_027e04b0C1Ev kind:function(thumb,size=0x6) addr:0x0205330c
 _ZN12Unk_020537804vf11Ev kind:function(thumb,size=0x4) addr:0x02053314 // alternatives: NNSi_SndSeqArcGetSeqCount
