@@ -57,7 +57,7 @@ extern "C" void func_020775f8(dsParticleContext* c) {
     Unk_02054d08* m = c->unk_04;
     if (m != 0 && c->unk_0C.func_isLoaded()) {
         func_020548b4(c->unk_04);
-        std::vector<Unk_0203fb84_T<Unk_02078664> >& v = c->unk_04->unk_14;
+        std::vector<Unk_0203fb84_T<dsTexture> >& v = c->unk_04->unk_14;
         if (v.size() != 0) {
             u32 best = 0;
             s16 w = 0;
@@ -159,7 +159,7 @@ extern "C" BOOL func_01ffc658(dsParticleContext* c, BOOL trns) {
     if (!c->unk_28) {
         func_020775f8(c);
     }
-    Unk_02078664* t = c->unk_08;
+    dsTexture* t = c->unk_08;
     if (t == 0 || c->unk_20 == 0 || c->unk_24 == 0) {
         G3_TexImageParam(GX_TEXFMT_NONE, GX_TEXGEN_NONE, GX_TEXSIZE_S8, GX_TEXSIZE_T8, GX_TEXREPEAT_ST, GX_TEXFLIP_NONE,
                          GX_TEXPLTTCOLOR0_USE, 0);

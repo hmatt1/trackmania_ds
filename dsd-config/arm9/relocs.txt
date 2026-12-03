@@ -14755,7 +14755,7 @@ from:0x02078a2e kind:thumb_call to:0x0207847c module:main
 from:0x02078b42 kind:thumb_call to:0x02078cbc module:main
 from:0x02078b6c kind:load to:0x020fc160 module:main
 from:0x02078b70 kind:load to:0x020db6dc add:0x8 module:main
-from:0x02078b74 kind:load to:0x020e077c module:main
+from:0x02078b74 kind:load to:0x020e0774 add:0x8 module:main
 from:0x02078b80 kind:load to:0x020dc0d4 module:main
 from:0x02078b84 kind:load to:0x020dc0dc module:main
 from:0x02078bbc kind:thumb_call to:0x02078ce0 module:main
@@ -14765,14 +14765,14 @@ from:0x02078c3e kind:thumb_call to:0x02077288 module:main
 from:0x02078c46 kind:thumb_call to:0x02078b88 module:main
 from:0x02078c54 kind:thumb_call to:0x0207880c module:main
 from:0x02078c64 kind:thumb_call to:0x0207a6e4 module:main
-from:0x02078c6c kind:load to:0x020e077c module:main
+from:0x02078c6c kind:load to:0x020e0774 add:0x8 module:main
 from:0x02078c70 kind:load to:0x020fc150 module:main
 from:0x02078c74 kind:load to:0x020db6dc add:0x8 module:main
 from:0x02078c78 kind:load to:0x020fc160 module:main
 from:0x02078c8e kind:thumb_call to:0x02077288 module:main
 from:0x02078c96 kind:thumb_call to:0x02078b88 module:main
 from:0x02078ca4 kind:thumb_call to:0x0207880c module:main
-from:0x02078cb0 kind:load to:0x020e077c module:main
+from:0x02078cb0 kind:load to:0x020e0774 add:0x8 module:main
 from:0x02078cb4 kind:load to:0x020fc150 module:main
 from:0x02078cb8 kind:load to:0x020db6dc add:0x8 module:main
 from:0x02078ccc kind:thumb_call to:0x02078f2c module:main
@@ -25090,8 +25090,8 @@ from:0x020d3d18 kind:load to:0x02055d45 module:main
 from:0x020d3d1c kind:load to:0x020fc118 module:main
 from:0x020d3d4c kind:load to:0x020fc160 module:main
 from:0x020d3d50 kind:load to:0x020e07b4 module:main
-from:0x020d3d54 kind:load to:0x020fc168 module:main
-from:0x020d3d58 kind:load to:0x020fc174 module:main
+from:0x020d3d54 kind:load to:0x020fc160 add:0x8 module:main
+from:0x020d3d58 kind:load to:0x020fc160 add:0x14 module:main
 from:0x020d3d5c kind:load to:0x02055d45 module:main
 from:0x020d3d60 kind:load to:0x020fc154 module:main
 from:0x020d3d64 kind:load to:0x0202c61c module:main

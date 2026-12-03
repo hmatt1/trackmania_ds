@@ -1,7 +1,7 @@
 // 0x02078434..0x02079064 (.text), 0x01ffc744..0x01ffc950 (.itcm), 0x020d3d20..0x020d3d68 (.init), 0x020db628
 // (.ctor), 0x020e0774..0x020e07c0 (.data), 0x020fc150..0x020fc18c (.bss): one translation unit, Thumb.
 //
-// Unk_020fc150, the texture manager (src/unk_020fc150.h), and the textures it makes (Unk_02078664, from the pool
+// Unk_020fc150, the texture manager (src/unk_020fc150.h), and the textures it makes (dsTexture, from the pool
 // data_020fc160). The functions come in the reverse of their order here, then the copies of the load queue's
 // vector.
 #include <nitro.h>
@@ -89,10 +89,10 @@ Unk_020fc150* data_020fc150;
 Unk_020fbef4 data_020fc160(0x60, "dsTexture");
 }
 
-inline void* Unk_02078664::operator new(size_t size) { return func_0207a784(&data_020fc160, size, size); }
-inline void Unk_02078664::operator delete(void* p, size_t size) { func_0207a6e4(&data_020fc160, p, size, size); }
+inline void* dsTexture::operator new(size_t size) { return func_0207a784(&data_020fc160, size, size); }
+inline void dsTexture::operator delete(void* p, size_t size) { func_0207a6e4(&data_020fc160, p, size, size); }
 
-Unk_02078664::~Unk_02078664() { getUnk_020fc150()->func_0207880c(this); }
+dsTexture::~dsTexture() { getUnk_020fc150()->func_0207880c(this); }
 
 Unk_020fc150::Unk_020fc150() : unk_00(0), unk_04(0), unk_08(0) {
     unk_0C.reserve(0x50);
@@ -103,20 +103,20 @@ Unk_020fc150::Unk_020fc150() : unk_00(0), unk_04(0), unk_08(0) {
     }
 }
 
-Unk_02078664* Unk_020fc150::func_020788a4(Unk_02054d08* o, void* p, int i) {
+dsTexture* Unk_020fc150::func_020788a4(Unk_02054d08* o, void* p, int i) {
     NNSG3dResTex* tex = (NNSG3dResTex*)p;
     u32 fmt;
     const NNSG3dResName* name = NNS_G3dGetResNameByIdx(&tex->dict, i);
     for (u32 k = 0; k < 0x60; k++) {
         if (unk_18[k] != 0) {
-            Unk_02078664* t = (Unk_02078664*)unk_18[k];
+            dsTexture* t = (dsTexture*)unk_18[k];
             if (UNK_NAME_EQ(t->unk_08, name->val)) {
                 return t;
             }
         }
     }
     u32* data = (u32*)NNS_G3dGetResDataByIdx(&tex->dict, i);
-    Unk_02078664* t = new Unk_02078664;
+    dsTexture* t = new dsTexture;
     t->unk_28 = data[0];
     t->unk_2C = data[1];
     MI_CpuCopy8(name, t->unk_08, 0x10);
@@ -198,7 +198,7 @@ Unk_02078664* Unk_020fc150::func_020788a4(Unk_02054d08* o, void* p, int i) {
     return t;
 }
 
-void Unk_020fc150::func_0207880c(Unk_02078664* t) {
+void Unk_020fc150::func_0207880c(dsTexture* t) {
     if (((t->unk_28 & 0x1c000000) >> 26) == 5) {
         unk_04 -= t->unk_38;
     } else {
@@ -212,8 +212,9 @@ void Unk_020fc150::func_0207880c(Unk_02078664* t) {
         (*NNS_GfdDefaultFuncFreePlttVram)(t->unk_34);
     }
     for (u32 i = 0; i < 0x60; i++) {
-        if ((Unk_02078664*)unk_18[i] == t) {
+        if ((dsTexture*)unk_18[i] == t) {
             unk_18[i] = 0;
+            // REVISIT: the loop is left by setting the index past the end, as the ROM's code does (a `break` gives other code).
             i = 0x60;
         }
     }
@@ -245,19 +246,20 @@ void Unk_020fc150::func_02078748(Unk_02054d08* o) {
     }
 }
 
-Unk_02078664* Unk_020fc150::func_02078664(Unk_02054d08* o, const NNSG3dResName* name) {
+dsTexture* Unk_020fc150::func_02078664(Unk_02054d08* o, const NNSG3dResName* name) {
     u32 n;
     u32 i;
     NNSG3dResTex* tex;
-    u32 cnt;
     u32 j;
     n = unk_24.size();
     for (i = 0; i < n; i++) {
         tex = (NNSG3dResTex*)((Unk_02054d08*)unk_24[i])->func_02053efc();
         if (tex != 0) {
-            cnt = tex->dict.numEntry;
-            for (j = 0; j < cnt; j++) {
-                if (UNK_NAME_EQ(name->val, NNS_G3dGetResNameByIdx(&tex->dict, j)->val)) {
+            for (j = 0; j < tex->dict.numEntry; j++) {
+                // REVISIT: the name pointer as a local, with the count read in the loop test, only together give the ROM's
+                // spilled count; the original's shape is unknown.
+                const u32* v = NNS_G3dGetResNameByIdx(&tex->dict, j)->val;
+                if (UNK_NAME_EQ(name->val, v)) {
                     return func_020788a4((Unk_02054d08*)unk_24[i], tex, j);
                 }
             }
@@ -265,7 +267,7 @@ Unk_02078664* Unk_020fc150::func_02078664(Unk_02054d08* o, const NNSG3dResName* 
     }
     for (u32 k = 0; k < 0x60; k++) {
         if (unk_18[k] != 0) {
-            Unk_02078664* t = (Unk_02078664*)unk_18[k];
+            dsTexture* t = (dsTexture*)unk_18[k];
             if (UNK_NAME_EQ(t->unk_08, name->val)) {
                 return t;
             }
@@ -274,7 +276,9 @@ Unk_02078664* Unk_020fc150::func_02078664(Unk_02054d08* o, const NNSG3dResName* 
     return 0;
 }
 
-void Unk_020fc150::func_02078528(Unk_02054d08* o, std::vector<Unk_0203fb84_T<Unk_02078664> >* v) {
+void Unk_020fc150::func_02078528(Unk_02054d08* o, std::vector<Unk_0203fb84_T<dsTexture> >* v) {
+    // REVISIT: unk_24 is a vector<u32> holding model pointers; the pun gives the ROM's push (its real element type
+    // is probably a pointer).
     unk_24.push_back(*(u32*)&o);
     if (data_027e04a0->func_020485b0()) {
         NNSG3dResTex* tex = (NNSG3dResTex*)o->func_02053efc();
@@ -282,7 +286,7 @@ void Unk_020fc150::func_02078528(Unk_02054d08* o, std::vector<Unk_0203fb84_T<Unk
             v->reserve(tex->dict.numEntry);
             for (u32 i = 0; i < tex->dict.numEntry; i++) {
                 Unk_02053f14_Ref r(func_020788a4(o, tex, i));
-                v->push_back(reinterpret_cast<const Unk_0203fb84_T<Unk_02078664>&>(r));
+                v->push_back(reinterpret_cast<const Unk_0203fb84_T<dsTexture>&>(r));
             }
         }
     }
@@ -310,8 +314,11 @@ u32 Unk_020fc150::func_0207847c(void* p, const char* name, int fmt) {
         return 8;
     }
     u16 size = NNS_G3dPlttGetRequiredSize(tex);
-    int idx = NNS_G3dGetResDictIdxByName(Unk_plttDict(tex), (const NNSG3dResName*)name) + 1;
+    int idx = NNS_G3dGetResDictIdxByName(Unk_plttDict(tex), (const NNSG3dResName*)name);
     NNSG3dResDict* dict = Unk_plttDict(tex);
+    // REVISIT: incremented after the dictionary is computed only for the ROM's registers (with `+ 1` on the call
+    // the dictionary takes the dead tex's register).
+    idx++;
     if (idx < dict->numEntry) {
         NNSG3dResDictEntryHeader* hdr = (NNSG3dResDictEntryHeader*)((u8*)dict + dict->ofsEntry);
         u16 a = d[0];
@@ -344,11 +351,13 @@ extern "C" void func_01ffc744(Unk_020fc150* p) {
         if (v <= 240 && v >= 180) {
             GX_BeginLoadTex();
             GX_BeginLoadTexPltt();
+            // REVISIT: declared before `loaded` only because that order gives t, loaded and e the ROM's callee-saved
+            // registers; the original's declarations are unknown.
             BOOL left = FALSE;
             u32 loaded = 0;
             u32 n = p->unk_0C.size();
             for (u32 i = 0; i < n; i++) {
-                Unk_02078664* t;
+                dsTexture* t;
                 Unk_020fc150_Load* e = &p->unk_0C[i];
                 if (e->unk_14 != 0 && (t = e->unk_00) != 0) {
                     u32 param = t->unk_28;
