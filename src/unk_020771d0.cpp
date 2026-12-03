@@ -2,17 +2,19 @@
 // (.data), 0x020fc0bc..0x020fc0e0 (.bss): one translation unit, Thumb.
 //
 // The game's allocation: operator new and delete and the allocators the libraries call (game_malloc, game_realloc
-// and game_free: the names are this project's, see windows/build_vendor_libs.py) on the heap at 0x0207d080..
-// (another object), a block taken from the main arena once (func_02077218), the main arena's heap (func_020772d8)
+// and game_free: the names are this project's, see windows/build_vendor_libs.py) on dlmalloc 2.8.3's heap
+// (src/vendor/dlmalloc, its own object), which grows by func_02077218 (its MORECORE: a block taken from the main
+// arena once), the main arena's heap (func_020772d8)
 // and data_020fc0cc, an object whose four virtual functions do little. The object's functions come in the
 // reverse of their order here.
 #include <nitro.h>
 
+// dlmalloc 2.8.3 with USE_DL_PREFIX (src/vendor/dlmalloc/tm_dlconf.h).
 extern "C" {
-void func_0207d080(void* p);
-void* func_0207d058(void* p, u32 size);
-void* func_0207d550(u32 size);
-void func_0207d02c(int a);
+void dlfree(void* p);
+void* dlrealloc(void* p, size_t size);
+void* dlmalloc(size_t size);
+int dlmalloc_trim(size_t pad);
 }
 
 // vtable 0x020e063c: four pure slots and the destructor (its copies 0x02077344, 0x02077350 come last).
@@ -74,39 +76,40 @@ void Unk_020e061c::vf1() {}
 void Unk_020e061c::vf2() {}
 
 void Unk_020e061c::vf3() {
-    func_0207d02c(0);
+    dlmalloc_trim(0);
 }
 
-// What func_0207d01c returns (0x28 bytes; copied as 8-byte pairs, so 8-aligned).
+// What dlmallinfo returns: dlmalloc's struct mallinfo (ten size_t; unk_1C is uordblks). Declared here as 0x28 bytes
+// copied as 8-byte pairs, so 8-aligned, which is the copy the ROM has.
 struct Unk_0207d01c_Info {
     u32 unk_00[7];
     u32 unk_1C;
     u64 unk_20;
 };
 
-extern "C" Unk_0207d01c_Info func_0207d01c(void);
+extern "C" Unk_0207d01c_Info dlmallinfo(void);
 
 extern "C" int func_02077294(void) {
-    Unk_0207d01c_Info a = func_0207d01c();
+    Unk_0207d01c_Info a = dlmallinfo();
     return data_020fc0d0 - a.unk_1C;
 }
 
 extern "C" void func_02077290(int a) {}
 
 void* operator new(size_t size) {
-    return func_0207d550(size);
+    return dlmalloc(size);
 }
 
 void operator delete(void* p) {
-    func_0207d080(p);
+    dlfree(p);
 }
 
 void* operator new[](size_t size) {
-    return func_0207d550(size);
+    return dlmalloc(size);
 }
 
 void operator delete[](void* p) {
-    func_0207d080(p);
+    dlfree(p);
 }
 
 extern "C" void* func_02077218(u32 size) {
@@ -120,13 +123,13 @@ extern "C" void* func_02077218(u32 size) {
 }
 
 extern "C" void* game_malloc(u32 size) {
-    return func_0207d550(size);
+    return dlmalloc(size);
 }
 
 extern "C" void* game_realloc(void* p, u32 size) {
-    return func_0207d058(p, size);
+    return dlrealloc(p, size);
 }
 
 extern "C" void game_free(void* p) {
-    func_0207d080(p);
+    dlfree(p);
 }

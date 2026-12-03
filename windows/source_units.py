@@ -4,8 +4,8 @@ static functions, so that `ninja check` tests every byte of them.
 The auto matcher places functions, and apply_matches.py gives its units .text only and links no object that has data
 or static functions from its archive. Two sets of objects are worked out from the object and the ROM instead:
 
-  - the objects built from our own sources, listed in LIBS (all of Lua, src/vendor/lua, and of zlib and minizip,
-    src/vendor/zlib). Each must pass, else nothing is written;
+  - the objects built from our own sources, listed in LIBS (all of Lua, src/vendor/lua, of zlib and minizip,
+    src/vendor/zlib, and dlmalloc, src/vendor/dlmalloc). Each must pass, else nothing is written;
   - every other library object the matcher placed (the rows of build/matched_link.toml that apply_matches.py did not
     link). One that fails a check keeps the unit apply_matches.py gave it, and the reason is printed.
 
@@ -68,6 +68,9 @@ LIBS = [
     dict(dir="lib/NitroSystem/libnnsg3d/", archive="src/vendor/nns_E/libnnsg3d.thumb.a", library="libnnsg3d",
          members=["kernel", "model", "util", "nsbma", "nsbta", "nsbtp", "nsbva",
                   "res_struct_accessor", "res_struct_accessor_anm"]),
+    # dlmalloc 2.8.3 (malloc.c unchanged; the game's settings in tm_dlconf.h), the heap game_malloc and operator new use
+    dict(dir="lib/dlmalloc/libdlmalloc/", archive="src/vendor/dlmalloc/libdlmalloc.a", library="libdlmalloc",
+         members=["malloc"]),
 ]
 OWNED = [lib["dir"] for lib in LIBS]
 # Multi-module units whose ITCM/DTCM sections are placed via lcf_symbols.txt: kept as-is by place_units().

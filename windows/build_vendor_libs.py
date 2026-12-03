@@ -1,4 +1,5 @@
-"""python windows/build_vendor_libs.py [--check]: build liblua.a, libz.a and libminizip.a from their sources.
+"""python windows/build_vendor_libs.py [--check]: build liblua.a, libz.a, libminizip.a, libnnsg3d.thumb.a and
+libdlmalloc.a from their sources.
 
 Replaces src/vendor/lua/Makefile and src/vendor/zlib/build.py of the old project, which need Linux tools and
 arm-none-eabi-ar. Compiler and flags are theirs: mwccarm 1.2 SP3, Thumb (python windows/compiler_test.py shows
@@ -28,6 +29,7 @@ from filetypes import elf  # noqa: E402
 MWCC = FSEND / "mwccarm/1.2/sp3/mwccarm.exe"
 ENV = dict(os.environ, LM_LICENSE_FILE=str(FSEND / "mwccarm/license.dat"))
 LUA, ZLIB, NNS_G3D = ROOT / "src/vendor/lua", ROOT / "src/vendor/zlib", ROOT / "src/vendor/nns_g3d"
+DLMALLOC = ROOT / "src/vendor/dlmalloc"
 SDK_INC = ROOT / "src/vendor/NitroSDK/include"
 BASE = "-c -O4,p -thumb -proc arm946e -interworking -fp soft -enum int -char signed -gccext,on -inline noauto " \
        "-w off -gccinc -msgstyle gcc -str pool -Cpp_exceptions off".split()
@@ -40,6 +42,10 @@ G3D_FLAGS = [f for f in BASE if f not in ("-inline", "noauto")] + [
     "-DSDK_ARM9", "-DSDK_TS", "-DSDK_CW", "-DSDK_FINALROM", "-DSDK_CODE_ARM", "-DNNS_FINALROM",
     "-i", str(NNS_G3D / "include"), "-i", str(SDK_INC),
 ] + MSL
+# dlmalloc 2.8.3 (malloc.c unchanged, the game's settings in tm_dlconf.h): the zlib flags, but -inline on,auto, which
+# inlines the small static helpers (init_mparams, init_top, ...) as the ROM has them.
+DL_FLAGS = [f for f in BASE if f not in ("-inline", "noauto")] + ["-inline", "on,auto", "-lang", "c"] + MSL + [
+    "-i", str(DLMALLOC), "-prefix", "tm_prefix.h"]
 EXTRA = {
     "zutil.c": ["-Dmalloc=game_malloc", "-Dfree=game_free"],
     "unzip.c": ["-DSDK_ARM9", "-DSDK_TS", "-DSDK_CW", "-DSDK_FINALROM", "-i", str(SDK_INC)],
@@ -59,6 +65,7 @@ LIBS = {
                                                               "inflate", "inftrees", "trees", "uncompr", "zutil")],
     ZLIB / "libminizip.a": [(ZLIB / "minizip/unzip.c", Z_FLAGS)],
     ROOT / "src/vendor/nns_E/libnnsg3d.thumb.a": [(NNS_G3D / "src" / f"{s}.c", G3D_FLAGS) for s in G3D_SRC],
+    DLMALLOC / "libdlmalloc.a": [(DLMALLOC / "malloc.c", DL_FLAGS)],
 }
 
 
