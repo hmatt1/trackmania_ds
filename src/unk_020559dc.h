@@ -1,6 +1,6 @@
 // elVisual3d: the layer elements of type 1 (0x90 bytes, from the pool data_020f56f4, which its file names
 // "elVisual3d" and makes room for 0x136 of). src/unk_020559dc.cpp has its functions; the ITCM frame code draws it
-// through unk_0C (an Unk_020738a0 it makes for unk_1C) and walks unk_14.
+// through unk_0C (a dsVisual3dContext it makes for unk_1C) and walks unk_14.
 #ifndef UNK_020559DC_H
 #define UNK_020559DC_H
 

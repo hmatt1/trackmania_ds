@@ -62,7 +62,7 @@ extern u8 data_027e049c;  // the mirror flag (unk_05), for another object's ITCM
 void func_01ffe5a8(void);
 void func_01ffe380(int a);
 void func_01ff95a0(void);
-int func_01ffa9b4(Unk_020738a0* p, u32 frame, u32 camera, BOOL a);
+int func_01ffa9b4(dsVisual3dContext* p, u32 frame, u32 camera, BOOL a);
 void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v);
 void func_01ffc744(Unk_020fc150* p);
 void func_02091624(Unk_020918c4* p);
@@ -911,13 +911,13 @@ void Unk_020dd464::func_01ff897c() {
                     Unk_02057a08_Elem* c = e;
                     while (c != 0 && done == 0) {
                         elVisual3d* e1 = (elVisual3d*)c;
-                        Unk_020738a0* obj = (Unk_020738a0*)e1->unk_0C;
+                        dsVisual3dContext* obj = (dsVisual3dContext*)e1->unk_0C;
                         if (obj != 0 && obj->unk_08 != e1->unk_1C.id) {
                             delete (Unk_020dd5b8*)obj;
                             obj = 0;
                         }
                         if (obj == 0) {
-                            obj = new (data_020fbf64) Unk_020738a0(e1->unk_1C, e1);
+                            obj = new (data_020fbf64) dsVisual3dContext(e1->unk_1C, e1);
                             e1->unk_0C = (Unk_020dd5b8*)obj;
                         }
                         if (c->unk_10) {
@@ -2630,7 +2630,7 @@ void Unk_020dd464::vf79(const Unk_020069b8_T<Unk_020f35f0>& id) {
 
 void Unk_020dd464::vf80(elVisual3d* p) {
     if (p != 0 && p->unk_0C == 0) {
-        Unk_020738a0* q = new (data_020fbf64) Unk_020738a0(p->unk_1C, p);
+        dsVisual3dContext* q = new (data_020fbf64) dsVisual3dContext(p->unk_1C, p);
         p->unk_0C = (Unk_020dd5b8*)q;
     }
 }

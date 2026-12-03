@@ -2,22 +2,23 @@
 // 0x027e089c (DTCM .bss), 0x020d3b30 (.init), 0x020db610 (.ctor), 0x020e02d0..0x020e03b8 (.data), 0x020fbf58..
 // 0x020fbf90 (.bss): one translation unit, ARM (the six NitroSystem accessors at 0x02071d9c.. and a few copies Thumb).
 //
-// Unk_020738a0, the 3D context of an elVisual3d (0x78 bytes from the pool data_020fbf64 named "dsVisual3dContext"):
-// its model, animations, lights and the ITCM drawing the frame code calls (func_01ffa9b4). The functions come in
-// the reverse of their order here; the ITCM block is split around func_02071e04 so that the copies each part needs
-// land in the ROM's section (docs/2026-11-30_mwcc_compiler_behaviour.md).
+// dsVisual3dContext, the 3D context of an elVisual3d (0x78 bytes from the pool data_020fbf64, named
+// "dsVisual3dContext"): its model, animations, lights and the ITCM drawing the frame code calls (func_01ffa9b4).
+// The functions come in the reverse of their order here; the ITCM block is split around func_02071e04 so that the
+// copies each part needs land in the ROM's section (docs/2026-11-30_mwcc_compiler_behaviour.md).
 // REVISIT: the file ends in ARM (no codereset.h after code32.h): with it, the vector copies come out Thumb and do
 // not match. The Thumb functions (0x02071d9c.., 0x02072608, 0x02072fb4, 0x02073338, 0x02073d20) still come out Thumb.
-// REVISIT: unk_02046e5c.h has a view of Unk_020738a0 (what the frame code uses); this file renames it with a #define
-// while including the header. The class needs the G3D structs defined here, so it is not in a shared header yet.
+// REVISIT: unk_02046e5c.h has a view of dsVisual3dContext (what the frame code uses); this file renames it with a
+// #define while including the header. The class needs the G3D structs defined here, so it is not in a shared
+// header yet.
 #include <nitro.h>
 #include <string.h>
 #include <vector>
 #include <new>
 
-#define Unk_020738a0 Unk_020738a0_View
+#define dsVisual3dContext dsVisual3dContext_View
 #include "unk_02046e5c.h"
-#undef Unk_020738a0
+#undef dsVisual3dContext
 #include "unk_0204c114_impl.h"
 #include "unk_020598f8.h"
 #include "unk_020dd5b8.h"
@@ -322,7 +323,7 @@ struct Unk_020738a0_Entry {
     Unk_020738a0_Entry(Unk_020069b8_T<Unk_020f35f0> id) : unk_00(id), unk_58(0), unk_6C(0), unk_6D(0), unk_7C(0) {}
 };
 
-struct Unk_020738a0 : Unk_020dd5b8 {
+struct dsVisual3dContext : Unk_020dd5b8 {
     Unk_020738a0_PvsH unk_04;
     Unk_020069b8_T<Unk_020f35f0> unk_08;
     elVisual3d* unk_0C;
@@ -346,8 +347,8 @@ struct Unk_020738a0 : Unk_020dd5b8 {
     u8 unk_75;
     u8 unk_76;
 
-    Unk_020738a0(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p);
-    virtual ~Unk_020738a0();
+    dsVisual3dContext(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p);
+    virtual ~dsVisual3dContext();
     void func_02071e04();
     void func_0207223c();
     void func_02072384(u32 i);
@@ -406,10 +407,10 @@ static inline void NNS_G3dGeScale(fx32 x, fx32 y, fx32 z) {
 #include <nitro/dtcm_begin.h>
 Unk_020e02e8* data_027e0898;
 Unk_027e0894* data_027e0894;
-Unk_020738a0* data_027e0890;
+dsVisual3dContext* data_027e0890;
 #include <nitro/dtcm_end.h>
 
-int func_01ffa7c0(Unk_020738a0* c, elVisual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a);
+int func_01ffa7c0(dsVisual3dContext* c, elVisual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a);
 
 static inline void Unk_geScale(fx32 x, fx32 y, fx32 z) {
     u32 a[3];
@@ -433,7 +434,7 @@ static inline NNSG3dAnmObj* Unk_newAnmObj(void* anm, NNSG3dResMdl* mdl, NNSG3dRe
 }
 
 extern "C" int func_01ffb448(NNSG3dRS_* rs);
-Unk_020738a0::Unk_020738a0(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p)
+dsVisual3dContext::dsVisual3dContext(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p)
     : unk_08(id), unk_0C(p), unk_10(0), unk_14(0), unk_50(0), unk_54(-1), unk_58(0), unk_5C(0), unk_60(0),
       unk_62(0xffff), unk_64(0), unk_74(0), unk_75(0), unk_76(0) {
     Unk_020738a0_PvsH h = Unk_0204c114_T<Unk_020f56cc>::Single::getInstance()->func_0204c114(id, 0);
@@ -458,7 +459,7 @@ Unk_020738a0::Unk_020738a0(Unk_020069b8_T<Unk_020f35f0> id, elVisual3d* p)
     }
 }
 
-Unk_020738a0::~Unk_020738a0() {
+dsVisual3dContext::~dsVisual3dContext() {
     u32 n = unk_3C.size();
     for (u32 i = 0; i < n; i++) {
         func_02072384(i);
@@ -470,11 +471,11 @@ Unk_020738a0::~Unk_020738a0() {
     func_0207223c();
 }
 
-void Unk_020738a0::func_02072fdc(const Unk_020069b8_T<Unk_020f35f0>& id) {
+void dsVisual3dContext::func_02072fdc(const Unk_020069b8_T<Unk_020f35f0>& id) {
     unk_3C.push_back(Unk_020738a0_Entry(id));
 }
 
-void Unk_020738a0::func_0207261c(u32 i) {
+void dsVisual3dContext::func_0207261c(u32 i) {
     Unk_020738a0_Entry& e = unk_3C[i];
     Unk_020738a0_MdlH h = Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(e.unk_00, 1);
     Unk_02054d08* m = (Unk_02054d08*)h.p.ptr;
@@ -571,7 +572,7 @@ void Unk_020738a0::func_0207261c(u32 i) {
     }
 }
 
-void Unk_020738a0::func_02072384(u32 i) {
+void dsVisual3dContext::func_02072384(u32 i) {
     Unk_020738a0_Entry& e = unk_3C[i];
     u32 n = e.unk_60.size();
     for (u32 j = 0; j < n; j++) {
@@ -604,7 +605,7 @@ static int func_0207230c(NNSG3dRS* rs) {
     return 0;
 }
 
-void Unk_020738a0::func_0207223c() {
+void dsVisual3dContext::func_0207223c() {
     NNSG3dRenderObj* ro = &unk_3C[0].unk_04;
     u32 n = unk_18.size();
     for (u32 i = 0; i < n; i++) {
@@ -703,7 +704,7 @@ void func_tmp_standin(const Unk_0204c114_T<Unk_020f56d0>::Key& k) {
     Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c04c(k);
 }
 
-void Unk_020738a0::func_02071e04() {
+void dsVisual3dContext::func_02071e04() {
     if (unk_3C.size() == 0) {
         return;
     }
@@ -744,7 +745,7 @@ void Unk_020738a0::func_02071e04() {
 }
 
 #include <nitro/itcm_begin.h>
-extern "C" int func_01ffa9b4(Unk_020738a0* c, u32 frame, u32 camera, BOOL a) {
+extern "C" int func_01ffa9b4(dsVisual3dContext* c, u32 frame, u32 camera, BOOL a) {
     int ret = 0;
     Unk_020738a0_AnmSet* set = func_0203cfe0(c->unk_0C);
     if (c->unk_10 != set || (set != 0 && set->unk_14)) {
@@ -939,7 +940,7 @@ extern "C" int func_01ffa9b4(Unk_020738a0* c, u32 frame, u32 camera, BOOL a) {
 }
 
 // The "matt" model: drawn twice, as the shadow volume's back faces and then its front faces.
-int func_01ffa7c0(Unk_020738a0* c, elVisual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a) {
+int func_01ffa7c0(dsVisual3dContext* c, elVisual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a) {
     if (c->unk_3C[0].unk_58 == 0) {
         return 0;
     }
