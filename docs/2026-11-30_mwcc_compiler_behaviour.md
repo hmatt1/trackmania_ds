@@ -651,3 +651,17 @@ do not do this: they are removed first.
   u32* v = NNS_G3dGetResNameByIdx(&tex->dict, j)->val; ... }`) give `func_02078664` the ROM's spilled count and
   register-held header; with the count in a local, or the accessor inside the compare, the two swap. Each change
   alone did nothing (40 or 44 rows): only the pair matches.
+
+## Found in the 2D map context (2026-12-02)
+
+- **A field pair read through a pointer local.** When the ROM loads the first word of a two-word field from
+  `base + off` and the second through `add rX, base, #off` / `ldr [rX, #4]`, the source read both through a pointer
+  to them (`P* q = (P*)&e->unk_14; x = q->unk_00; y = q->unk_04;`); a struct copy or direct field reads give two
+  `base + off` loads. A store back the same way needs a second pointer local, not the first one kept live.
+- **A null-checked pointer copy.** `if (h.p.ptr != 0) x = (T*)h.p.ptr; else x = 0;` keeps the ROM's
+  `cmp; strne; moveq; streq`; a `static_cast` or `?:` with a zero offset is folded to a plain store.
+- **An array base computed after a loop's guard** came from a byte-offset address written inside the loop
+  (`(T*)((u8*)p + off)`); `p->arr` or `&p->arr[0]` (inside or outside the loop) is computed before the guard or
+  folded into the element addresses.
+- **A branch order:** `if (x != 0) {A} else {B}` puts A first (`beq` to B); several of this object's functions test
+  the wide screen and the extended palette this way.
