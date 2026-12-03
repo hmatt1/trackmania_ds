@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "unk_020dd150.h"
+#include "unk_0207ea1c.h"
 
 typedef Unk_020069b8_T<Unk_020f35fc> Unk_02069814_Id;
 
@@ -74,17 +75,6 @@ struct Unk_02069814_Mat {
     Unk_0203fb84_T<Unk_020dfa24> unk_04;
 };
 
-// The grid (func_0207ea1c sets it up).
-struct Unk_02069814_Grid {
-    u32 unk_00[3];
-    VecFx32 unk_0C;
-    u8 unk_18[0xc];
-    fx64 unk_24[3];
-    fx64 unk_3C[3];
-    u32 unk_54[3];
-};
-
-extern "C" void func_0207ea1c(Unk_02069814_Grid* g, const u32* dims, const VecFx32* min, const VecFx32* size);
 extern "C" BOOL func_02079064(const VecFx32* p, const VecFx32* tri);
 
 struct Unk_020df9c0;
