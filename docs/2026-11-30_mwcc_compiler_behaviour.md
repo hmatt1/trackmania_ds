@@ -368,25 +368,17 @@ one change that flips the result was found. Then the change was carried back int
   they are touched or their addresses taken). Locals of a class with a user copy constructor
   (`Unk_02069814_Vtx`) were kept in memory in `0x0206b42c`, but in the order the code first touches them, mixed with
   spills.
-- **Struct slots in `0x0206b42c`** (open): the ROM has `lo` (sp+40), `hi` (52), the cell sizes as an `fx64[3]` (64),
-  the origin (88), then the two line ends `a` (100) and `b` (112): that is declaration order, so in the original all
-  six are aggregates whose address the compiler sees as taken, while its code takes the address only of `a` and `b`
-  (the one call). Not reproduced: the shapes above, nested blocks, dead early stores, inline helpers with pointer
-  parameters. With `lo`, `hi`, the origin and the cell vector as `Unk_02069814_Vtx` (user copy constructor, `lo = c
-  + o`), the frame is the ROM's `0x7c` and the cell products spill to the ROM's sp+4/sp+12, but the origin and the
-  sizes come first.
+- **Struct slots in `0x0206b42c`** (solved 2026-12-03 — see the `.hzc` resolution at the end of this file): the ROM's
+  `sz` (`sp+64`) and `o` (`sp+88`) were not addressed locals or a `struct { ... } f;` — they were CSE-spilled
+  temporaries from reading `unk_5C.unk_3C[0..2]` and `unk_5C.unk_0C.x/.y/.z` directly.
 - **A 64-bit rounding add can lose its low half** (`0x0206b42c`'s first z product: `bl _ll_mul; movs r0, #0; adcs
   r1, r0`): the constant's zero high word was put in the low result's register after the add, and the add was then
   removed as dead (Thumb `movs` sets flags, so the compiler counts the `adds`' flags as overwritten). Every source
   form tried for the expression (`+ 0x80000000LL`, `(1LL << 31)`, `(u32)`, used at once, through a helper, an
   aggregate) keeps the add in a test file, so it depends on the registers free at that point, not on the expression.
-- **Register swaps by use count, calibrated** (open, `0x0206a1c4`): the ROM's zero constant is in r7 and a group of
-  lengths/pointers/indices in r6, the draft the other way round, with identical instructions. Dropping the two uses
-  of the zero by the double constants' low words (`* 4096.0 + 0.5`) is enough to flip them to the ROM's registers,
-  so the ROM's zero has about two uses fewer than the draft's, relative to the group. Reusing one source variable for
-  the lengths and all three indices does not add up its uses (each definition is a value of its own); nor did `'\0'`
-  or `(char)0` constants, `!x` for `x == 0`, `0u`, `4096.0L`, `* FX32_ONE`, `do`/`for` loops, an end pointer or
-  `int` length in the copy helper, or the pointers declared at the top (all 32 rows).
+- **Register swaps by use count, calibrated** (solved 2026-12-03, `0x0206a1c4`): copying the parameter `const char* str`
+  into a local `const char* s = str;` flipped `r6`/`r7` to the ROM's assignment (32 → 0 rows). Earlier probes had shown
+  the tie was within ~1–2 uses of the zero constant.
 
 ### Found with the object at `0x0206daa8`
 
@@ -422,11 +414,10 @@ one change that flips the result was found. Then the change was carried back int
   inline helper's parameters, alias declarations, component locals (`fx32 ex = e2->x;`), `!x` against `x == 0`,
   `ndet = -det` against negating `det` in place, statement-level temporaries inside an inline helper.
 - **Aggregates in memory get their slots in the order of first use; the members of one local object keep their
-  declaration order.** A contiguous run of the ROM's stack slots holding several vectors (sp+40..sp+124 in the
-  `.hzc` debug drawing: `lo`, `hi`, sizes, origin, the line's ends) that does not follow the code's order of use is
-  one local struct (its address, or a member's, reaching a real call keeps all of it in memory).
-- **A store to the stack followed at once by a load of the same word** is a memory local, not a spill; reading it
-  back `volatile` reproduces the reload (the `.hzc` debug drawing's sizes and its `a = lo; b = hi;`).
+  declaration order.** (Note: in the `.hzc` debug drawing `0x0206b42c`, the real cause of `lo, hi, sz, o, a, b` was
+  CSE spills of `unk_5C.unk_3C` / `unk_5C.unk_0C` rather than one local struct — see below.)
+- **A store to the stack followed at once by a load of the same word** can be a CSE-spilled 64-bit load (e.g.
+  `unk_5C.unk_3C[i]` before `_ll_mul`) or a whole-struct copy (`a = lo; b = hi;`), not only a `volatile` read.
 - **The dropped low rounding add after `_ll_mul`** (`movs r0, #0; adcs r1, r0` with no `adds` before it) came from
   the zero landing in r0, the dead low word's register. In the debug drawing that happened once the three
   `>> 12` were computed before the three `- 3` (`x0 = g >> 12; ...; x0 -= 3;`).
@@ -683,3 +674,32 @@ do not do this: they are removed first.
   spilled), moving declarations to the top of the loop body in any order, or splitting declaration from assignment,
   gives the same code: the slots follow the values' first definitions in the code, not the declarations, there.
   (In the smaller functions of this file and others, declaration order did decide.)
+
+## Found finishing `.hzc` (`0x02069814`) and `0x0207eacc` (2026-12-03)
+
+- **CSE-spilled member reads look like stack-copied structs (`0x0206b42c`).** When the ROM stores a struct's fields
+  from `this` to the stack as they are first used (`ldr r2, [r5, #104]; str r2, [sp, #88]; subs r2, r3, r2`), or
+  copies an `fx64` member word-by-word to the stack and immediately reloads it before `_ll_mul`, do not reach for an
+  anonymous local struct or `volatile` reads: `mwccarm` CSEs repeated non-aliased member reads
+  (`unk_5C.unk_0C.x/.y/.z`, `unk_5C.unk_3C[0..2]`) into spilled temporaries automatically. Those CSE temporaries land
+  after unaddressed local structs (`lo`, `hi`) and before addressed locals (`a`, `b`), and because they are spilled
+  virtual registers (not explicit `LOAD` nodes), `ADD` with another spilled operand reloads operand 1 before operand 2
+  (`ldr r2, [sp, #12]; ldr r0, [sp, #88]; adds r0, r2, r0`).
+- **`lo.x = mul; lo.y = mul; lo.z = mul; lo.x += o.x; ...` prevents folding `+=` into the first `_ll_mul`.** Writing
+  `lo.x = mul + o.x` or `px = mul; lo.x = px + o.x` lets `mwccarm` sink `px` into `lo.x` before `py` and `pz`.
+  Splitting into three assignments followed by three `+=` keeps all three multiplies before all three adds and
+  reproduces the 64-bit `px`/`qx` spills.
+- **Whole-struct assignment (`a = lo; b = hi;`) copies word-by-word from memory without reusing registers.** No
+  `volatile` reads are needed when the ROM reloads `hi` from the stack right after storing it.
+- **Copying a pointer parameter into a local (`const char* s = str;`) can break a callee-saved register tie.** In
+  `func_0206a1c4` (32 → 0 rows) this flipped `r6`/`r7` between the zero constant and the length/index group.
+- **2D tile-map context (`0x0207eacc`):** declaring `int n = 0;` before `Unk_02047bfc* e = p->unk_DC;` fixed
+  `func_0207fd98` (27 → 0 rows); declaring `u16` locals (`c, k, t, cur`) before `row`/`n`, sharing `k` across
+  narrow/wide branches, and reading `scr->unk_1C` via `*(u16* volatile*)` to prevent hoisting matched `func_0207f288`
+  (275 → 0 rows).
+- **Linking gotchas with newly linked C++ TUs (`0x02069814`):**
+  - Explicit template instantiations in earlier TUs (`src/unk_02043858.cpp`) emit both `C1` and `C2`; if `symbols.txt`
+    named an uncalled constructor `C2` (`0x020446e4`), linking the first C++ caller of `C1` causes `mwld` to keep both
+    and shifts `.text` (`+0x74`). Rename the `symbols.txt` entry to `C1`.
+  - An unrenamed template symbol in a newly linked TU that an overlay calls (`func_0206c058` from `ov002`) can emit an
+    8-byte veneer at the end of the overlay's `.text`, shifting the overlay's `.rodata`/`.data`/`.bss` (`+0x20`).

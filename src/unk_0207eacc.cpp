@@ -206,8 +206,8 @@ void func_0207fe4c(Unk_02080778* p, int i, u16 v) {
 }
 
 BOOL func_0207fd98(Unk_02080778* p) {
-    Unk_02047bfc* e = p->unk_DC;
     int n = 0;
+    Unk_02047bfc* e = p->unk_DC;
     Unk_02080778_P* q = (Unk_02080778_P*)&e->unk_14;
     s32 x = q->unk_00;
     s32 y = q->unk_04;
@@ -455,53 +455,58 @@ void func_0207f288(Unk_02080778* p, Unk_0207179c_18* scr, int sx, int sy, int dx
     u32 sw = (u32)scr->unk_04 >> 3;
     u32 sh = (u32)scr->unk_08 >> 3;
     int skip = sw - w;
-    u16 flip = p->unk_D7 ? 0x400 : 0;
+    // REVISIT: volatile load keeps scr->unk_1C hoisted before the wide-screen branch as in the ROM.
+    u16* src = *(u16* volatile*)&scr->unk_1C;
+    int flip = p->unk_D7 ? 0x400 : 0;
     u32 pal = p->unk_DC->unk_6C;
-    u16* src = (u16*)scr->unk_1C;
-    u32 wide = scr->unk_0C;
-    if (wide) {
-        sx = sy * sw + sx * 2;
-    } else {
-        sx = sy * sw + sx;
-    }
-    src += sx;
-    if (wide) {
+    if (scr->unk_0C != 0) {
+        src += sy * sw + sx * 2;
         skip *= 2;
+    } else {
+        src += sy * sw + sx;
     }
     if (h != 0) {
-        u32 n = sw * sh;
+        u16 c, k, t, cur;
         int row = dy << 5;
+        u32 n = sw * sh;
         do {
             for (int x = dx; x < dx + w; x++) {
                 if (scr->unk_0C == 0) {
-                    u16 k;
                     if (flip != 0) {
-                        k = x < 32 && dy < 24 ? (31 - x) + row : 0x340;
+                        int tmp;
+                        if (x > 31 || dy > 23) {
+                            tmp = 0x340;
+                        } else {
+                            tmp = (31 - x) + row;
+                        }
+                        k = tmp;
                     } else {
                         k = x < 32 ? x + row : dy + 0x340;
                     }
-                    u16 cur = p->unk_50[k];
-                    u16 t = *src++;
+                    t = *src++;
+                    cur = p->unk_50[k];
                     if (t != cur) {
                         u16 ti = t & 0x3ff;
-                        u16 c = p->unk_18->unk_20[p->unk_38][ti];
-                        if (c != 0xffff) {
-                            p->unk_5C->unk_04[c]++;
-                        } else {
+                        c = p->unk_18->unk_20[p->unk_38][ti];
+                        if (c == 0xffff) {
                             c = func_02077ae0(p->unk_5C, p->unk_18, ti);
+                        } else {
+                            p->unk_5C->unk_04[c]++;
                         }
                         if (cur != 0xffff) {
                             func_02077a34(p->unk_5C, cur & 0x3ff, 1);
                         }
                         if (pal == 0xff && !p->unk_D8) {
-                            p->unk_50[k] = c | ((t & 0xc00 ^ flip) | (p->unk_1C->unk_24[p->unk_38][t >> 12] & 0xf) << 12);
+                            u32 m = p->unk_1C->unk_24[p->unk_38][t >> 12] & 0xf;
+                            p->unk_50[k] = c | ((t & 0xc00 ^ flip) | m << 12);
                         } else {
-                            u32 m = p->unk_D8 ? 0 : (t >> 12) + pal & 0xf;
+                            int pi = t >> 12;
+                            u32 m = p->unk_D8 ? 0 : pi + pal & 0xf;
                             p->unk_50[k] = c | ((t & 0xc00 ^ flip) | m << 12);
                         }
                     }
                 } else {
-                    u16 k = (x < 32 ? x + row : dy + 0x340) * 2;
+                    k = (x < 32 ? x + row : dy + 0x340) * 2;
                     int k1 = k + 1;
                     u16 t = src[0];
                     u16 cur = p->unk_50[k1];

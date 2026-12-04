@@ -1,6 +1,5 @@
-// The collision mesh of the 12th table (the object at 0x02069814, docs/drafts/unk_02069814.cpp.txt; not linked yet):
-// Unk_020df9c0 and its parts. The shape of type 2 (src/unk_0206daa8.cpp) reads it. Include after
-// src/unk_02046e5c.h (which has no include guard).
+// The collision mesh of the 12th table (src/unk_02069814.cpp): Unk_020df9c0 and its parts. The shape of type 2
+// (src/unk_0206daa8.cpp) reads it. Include after src/unk_02046e5c.h (which has no include guard).
 #ifndef UNK_020DF9C0_H
 #define UNK_020DF9C0_H
 
@@ -97,15 +96,15 @@ struct Unk_020df9c0 : Unk_020ddadc_T<Unk_020f35f0> {
     std::vector<Unk_02069814_Vtx> unk_14;
     std::vector<Unk_02069814_Vtx> unk_20;
     std::vector<Unk_02069814_Tri> unk_2C;
-    std::vector<VecFx32> unk_38;
+    std::vector<Unk_02069814_Vtx> unk_38;
     std::vector<s16> unk_44;
     std::vector<Unk_02069814_Mat> unk_50;
     Unk_02069814_Grid unk_5C;
     std::vector<Unk_02069814_Link> unk_BC;
     u16* unk_C8;
     std::vector<u32>* unk_CC;
-    std::vector<VecFx32> unk_D0;
-    std::vector<VecFx32> unk_DC;
+    std::vector<Unk_02069814_Vtx> unk_D0;
+    std::vector<Unk_02069814_Vtx> unk_DC;
     std::vector<Unk_02069814_Vtx> unk_E8;
     std::vector<s16> unk_F4;
     MtxFx43 unk_100;
@@ -128,7 +127,7 @@ struct Unk_020df9c0 : Unk_020ddadc_T<Unk_020f35f0> {
     void func_0206ad28(const MtxFx43* m, const MtxFx43* keep);
     void func_0206b07c(u32 x, u32 y, u32 z);
     void func_0206b108();
-    void func_0206b10c();
+    BOOL func_0206b10c();
     void func_0206b3dc(u32 x, u32 y, u32 z);
     void func_0206b42c(const VecFx32* p);
     void func_0206b73c(const Unk_02069814_Sphere* p, std::vector<u32>* out);
