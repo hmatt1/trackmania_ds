@@ -67,3 +67,4 @@ replace unk_02071d9c_itcm.o(.text) -> unk_02071d9c.o(.itcm) in .itcm
 replace unk_02071d9c_itcm.o(.bss) -> unk_02071d9c.o(.itcm.bss) in .itcm
 replace unk_02063748_dtcm.o(.data) -> unk_02063748.o(.dtcm) in .dtcm
 replace unk_02078434_itcm.o(.text) -> unk_02078434.o(.itcm) in .itcm
+replace unk_0206daa8_itcm.o(.text) -> unk_0206daa8.o(.itcm) in .itcm

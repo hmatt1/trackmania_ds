@@ -127,7 +127,7 @@ struct Unk_020df9c0 : Unk_020ddadc_T<Unk_020f35f0> {
     void func_0206ad28(const MtxFx43* m, const MtxFx43* keep);
     void func_0206b07c(u32 x, u32 y, u32 z);
     void func_0206b108();
-    BOOL func_0206b10c();
+    BOOL func_0206b10c(u32 a, u32 b);
     void func_0206b3dc(u32 x, u32 y, u32 z);
     void func_0206b42c(const VecFx32* p);
     void func_0206b73c(const Unk_02069814_Sphere* p, std::vector<u32>* out);

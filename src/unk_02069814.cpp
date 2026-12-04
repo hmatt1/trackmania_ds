@@ -288,7 +288,7 @@ Unk_020df9c0::~Unk_020df9c0() {
 #pragma auto_inline off
 // REVISIT: the ROM calls these empty functions (from func_0206b07c and func_0206ad28); the pragma stands for
 // whatever kept them out of line.
-BOOL Unk_020df9c0::func_0206b10c() { return FALSE; }
+BOOL Unk_020df9c0::func_0206b10c(u32, u32) { return FALSE; }
 
 void Unk_020df9c0::func_0206b108() {}
 #pragma auto_inline reset
