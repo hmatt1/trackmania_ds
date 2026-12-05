@@ -703,3 +703,21 @@ do not do this: they are removed first.
     and shifts `.text` (`+0x74`). Rename the `symbols.txt` entry to `C1`.
   - An unrenamed template symbol in a newly linked TU that an overlay calls (`func_0206c058` from `ov002`) can emit an
     8-byte veneer at the end of the overlay's `.text`, shifting the overlay's `.rodata`/`.data`/`.bss` (`+0x20`).
+
+## Found finishing `0x0206daa8` and `0x020774f0` (`dsParticleContext`) (2026-12-05)
+
+- **Member vs. non-member vector operators + struct locals (`func_01ffb7c0`):** A `VecFx32`-derived class (`PVec`) with
+  **member** `operator*`, `operator+`, and `operator-` returning `PVec(x, y, z)` evaluates the left operand before the
+  right operand and each constructor's arguments right-to-left (`z, y, x`). Declaring `PVec A, B;` (instead of 6
+  separate `fx32` locals) lets `mwccarm` match the exact 2D billboard rotation schedule (`U.z, U.y, U.x` before
+  `FX_CosIdx`, interleaved `R*cs`/`R*sn`, `A` in `x, y, z`, `U.z*cs`/`U.y*cs`/`U.x*cs` before `B.x, B.y, B.z`) with
+  exact frame `0x134` and 0 diffs across all 934 instructions.
+- **Struct locals vs. scalars affect spill-slot ordering (`func_01ffb7c0`):** Changing `fx32 x0..z1` to `VecFx32 v0, v1;`
+  moved `s` from `sp+80` to `sp+68` (before `v0.z, v1.y, v1.z` at `sp+72..80`) even though `v0, v1` are fully
+  scalarized.
+- **Preventing CSE on identical `FX_MUL` calls while keeping operand order (`func_01ffb7c0`):** Using the `s16` field
+  directly (`FX_MUL(B.x, p->stretch)`) in one set and a `fx32` local (`FX_MUL(B.x, st)`) in the other prevents CSE
+  without swapping the `smull` operands.
+- **Hoisting first 64-bit products and letting `mwccarm` CSE member reads (`func_01ffa424`):** Computing `p1 = d.x * e2.y;
+  p2 = d.z * e2.y;` and `r1 = e1.x * d.y; ...` before subtracting, and reading `(fx64)seg->unk_0C.*` directly instead of
+  caching in locals, matched `func_01ffa424` cleanly with zero `volatile`.

@@ -1376,6 +1376,15 @@ src/unk_02077390.o:
     .data       start:0x020e065c end:0x020e06d0
     .bss        start:0x020fc0e0 end:0x020fc118
 
+src/unk_020774f0.o:
+    complete
+    .text       start:0x020774f0 end:0x0207789c
+    .init       start:0x020d3cb0 end:0x020d3d20
+    .ctor       start:0x020db624 end:0x020db628
+    .rodata     start:0x020db3f0 end:0x020db3fc
+    .data       start:0x020e06d0 end:0x020e0724
+    .bss        start:0x020fc118 end:0x020fc150
+
 src/unk_0207789c.o:
     complete
     .text       start:0x0207789c end:0x02078244
