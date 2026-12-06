@@ -24,6 +24,9 @@ itcm/unk_020774f0_itcm.o:
 itcm/unk_02078434_itcm.o:
     .text       start:0x01ffc744 end:0x01ffc950
 
+itcm/unk_0207ea1c_itcm.o:
+    .text       start:0x01ffc950 end:0x01ffcc58
+
 itcm/sbc_tm_itcm.o:
     .text       start:0x01ffcc58 end:0x01ffd97c
 

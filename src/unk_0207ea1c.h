@@ -16,4 +16,9 @@ struct Unk_02069814_Grid {
 
 extern "C" void func_0207ea1c(Unk_02069814_Grid* g, const u32* dims, const VecFx32* min, const VecFx32* size);
 
+// ITCM (0x01ffc950): the cells along a segment, calling back for each (src/unk_0207ea1c.cpp).
+struct Unk_020df9c0;
+extern "C" BOOL func_01ffc950(const VecFx32* a, const VecFx32* b, BOOL (*cb)(u32* cell, Unk_020df9c0* o),
+                              Unk_020df9c0* o);
+
 #endif

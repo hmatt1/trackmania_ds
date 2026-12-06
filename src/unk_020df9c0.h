@@ -87,11 +87,9 @@ struct Unk_02069814_Seg {
     VecFx32 unk_0C;
     fx32 unk_18;
 };
-// The ITCM queries (another object's): the grid's cells in a box, and along a segment (calling back for each cell).
+// The ITCM query (another object's): the grid's cells in a box. The one along a segment is func_01ffc950
+// (src/unk_0207ea1c.h).
 extern "C" void func_01ff99c0(Unk_020df9c0* o, const VecFx32* lo, const VecFx32* hi, std::vector<u32>* out);
-extern "C" void func_01ffc950(const VecFx32* a, const VecFx32* b, BOOL (*cb)(u32* cell, Unk_020df9c0* o),
-                              Unk_020df9c0* o);
-
 struct Unk_020df9c0 : Unk_020ddadc_T<Unk_020f35f0> {
     std::vector<Unk_02069814_Vtx> unk_14;
     std::vector<Unk_02069814_Vtx> unk_20;
