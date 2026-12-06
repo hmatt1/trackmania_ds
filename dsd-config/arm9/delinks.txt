@@ -1071,6 +1071,28 @@ lib/Lua/liblua/lmathlib.o:
     .data       start:0x020dce08 end:0x020dce30
     .bss        start:0x020f35c4 end:0x020f35cc
 
+src/unk_0203cfe0.o:
+    complete
+    .text       start:0x0203cfe0 end:0x0203d010
+
+src/unk_0203d010.o:
+    complete
+    .text       start:0x0203d010 end:0x0203d16c
+    .data       start:0x020dce30 end:0x020dcf7c
+    .bss        start:0x020f35cc end:0x020f35d0
+
+src/unk_0203d16c.o:
+    complete
+    .text       start:0x0203d16c end:0x0203ddb0
+    .data       start:0x020dcf7c end:0x020dcff8
+    .bss        start:0x020f35d0 end:0x020f35dc
+
+src/unk_0203ddb0.o:
+    complete
+    .text       start:0x0203ddb0 end:0x0203df5c
+    .data       start:0x020dcff8 end:0x020dd130
+    .bss        start:0x020f35dc end:0x020f35e0
+
 src/unk_0203df5c.o:
     complete
     .text       start:0x0203df5c end:0x0203ff90
@@ -1174,10 +1196,19 @@ src/unk_02055e14.o:
     .text       start:0x02055e14 end:0x020562b4
     .data       start:0x020dddd8 end:0x020ddfd4
 
+src/unk_020da154.o:
+    complete
+    .rodata     start:0x020da154 end:0x020db3bc
+    .data       start:0x020ddfd4 end:0x020ddfdc
+
 src/unk_020562b4.o:
     complete
     .text       start:0x020562b4 end:0x020567e0
     .data       start:0x020ddfdc end:0x020de1e8
+
+src/unk_020567e0.o:
+    complete
+    .text       start:0x020567e0 end:0x02057850
 
 src/unk_02057850.o:
     complete

@@ -70,6 +70,8 @@ struct Unk_020dd174 {
     virtual ~Unk_020dd174() {}
 };
 
+#include <nitro/codereset.h>
+
 struct Unk_020f35e0 : Unk_020dd174 {
     Unk_0203fb84_T<Unk_02057d90> unk_04;
     Unk_0203fb84_T<Unk_02057d90> unk_08;
@@ -85,14 +87,11 @@ struct Unk_020f35e0 : Unk_020dd174 {
     s32 unk_40;  // from raw:sku.bin: 0 "eu", 1 "us"
     u8 unk_44;
 
-    Unk_020f35e0() : unk_0C(0), unk_24(0), unk_28(0), unk_30(0), unk_34(0), unk_38(0), unk_40(0), unk_44(0) {
-        unk_40 = 1;
-        func_0203e164();
-    }
+    Unk_020f35e0();
     virtual void vf0();
     virtual void vf1(u32 frames);
     virtual Unk_020f35e4* vf2();
-    virtual u8 vf3() { return unk_44; }
+    virtual u8 vf3();
     virtual ~Unk_020f35e0();
 
     static Unk_020f35e0* getInstance();
@@ -106,10 +105,25 @@ struct Unk_020f35e0 : Unk_020dd174 {
     void func_0203e19c(BOOL show, int a, u8 b);
     void func_0203e490(BOOL a, Unk_02057d90* b, Unk_02057d90* c);
     void func_0203e970();
+
+    Unk_0203fb84_T<Unk_02057d90> func_0203dc64(s32 idx);
 };
 
 extern "C" Unk_020f35e0* data_020f35e0;
 
+#include <nitro/code32.h>
+inline Unk_020f35e0::Unk_020f35e0()
+    : unk_0C(0), unk_24(0), unk_28(0), unk_30(0), unk_34(0), unk_38(0), unk_40(0), unk_44(0) {
+    unk_40 = 1;
+    func_0203e164();
+}
+inline u8 Unk_020f35e0::vf3() { return unk_44; }
+inline Unk_0203fb84_T<Unk_02057d90> Unk_020f35e0::func_0203dc64(s32 idx) {
+    if (idx != 0) {
+        return unk_08;
+    }
+    return unk_04;
+}
 #include <nitro/codereset.h>
 
 #endif
