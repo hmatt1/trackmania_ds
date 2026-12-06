@@ -1528,6 +1528,13 @@ src/unk_02080cf4.o:
     .text       start:0x02080cf4 end:0x0208100c
     .bss        start:0x020fc3e0 end:0x020fc3e4
 
+src/unk_020fc3f0.o:
+    complete
+    .init       start:0x020d3e08 end:0x020d3e54
+    .ctor       start:0x020db634 end:0x020db638
+    .data       start:0x020e0e2c end:0x020e0e3c
+    .bss        start:0x020fc3e4 end:0x020fc41c
+
 lib/NitroSystem/libnnsg3d/sbc_tm.o:
     complete
     .text       start:0x0208100c end:0x02081fd0
