@@ -5,10 +5,8 @@
 // data_020fc0ec (made by the static initializer, the pool's destructor registered for the end; the pool's
 // destructor copy the link keeps is src/unk_020559dc.cpp's). The object's functions come in the reverse of their
 // order here, then the virtual base thunks.
-// REVISIT: suspected boundary. The five functions before it (0x02077364..0x02077390: four empty or return-0
-// virtual functions of a base whose vtables are 0x020e1ca0.., and a function returning unk_18 that ITCM's
-// func_01ffb7c0 calls) are left copied from the ROM; they may be this object's copies (if func_01ffb7c0, the
-// particles' drawing, is in this file) or another object's.
+// Its first function in the ROM is func_02077374 (0x02077374), which returns a copy of unk_18 and which ITCM's
+// func_01ffb7c0 calls. The four small functions before that are src/unk_02077364.cpp's.
 #include <nitro.h>
 
 #include "unk_02077390.h"
@@ -22,3 +20,7 @@ elVisualParticle::elVisualParticle()
 }
 
 elVisualParticle::~elVisualParticle() {}
+
+Unk_0203fb84_T<Unk_02077374_Sys> func_02077374(elVisualParticle* e) {
+    return e->unk_18;
+}

@@ -34,34 +34,4 @@ struct dsParticleContext : Unk_020dd5b8 {
 
 extern "C" void func_020775f8(dsParticleContext* c);
 
-// A particle (0x22 bytes) of the particle system an elVisualParticle points to.
-struct Unk_02077374_P {
-    s16 x, y, z;
-    s16 u0, v0, u1, v1;  // texture coordinates, in texels / 0x1000 of the texture
-    s16 size;
-    s16 angle;  // fx32 radians
-    GXRgb color;
-    u8 visible;
-    u8 trail;  // drawn from (px, py, pz) to the position
-    s16 px, py, pz;
-    u8 stretched;
-    s16 stretch;
-    u8 alpha;
-    u8 polyid;
-};
-
-// The particle system (elVisualParticle::unk_18, a counted object).
-struct Unk_02077374_Sys : virtual Unk_020065f0 {
-    Unk_02077374_P* unk_04;
-    u32 unk_08;
-    virtual void vf0(u32 frame) = 0;
-    virtual BOOL vf1() = 0;
-    virtual BOOL vf2() = 0;
-    virtual void vf3(VecFx32* right, VecFx32* up) = 0;
-    virtual BOOL vf4() = 0;
-};
-
-// elVisualParticle's unk_18 (another object's copy, 0x02077374).
-extern "C" Unk_0203fb84_T<Unk_02077374_Sys> func_02077374(elVisualParticle* e);
-
 #endif
