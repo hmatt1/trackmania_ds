@@ -151,6 +151,13 @@
 #include <nnsys/g3d/util.h>
 
 
+/* TM: the ROM has two things of this object, NNS_G3dRS and NNS_G3dRSOnGlb, where the library's objects are. The
+   SBC functions and their table are the game's own copy, sbc_tm.c, which is linked with the game's objects and
+   defines the same names. The game's linker took this object from the archive for the two variables; this build
+   links objects, which may not define a name twice, so windows/build_vendor_libs.py builds this file with
+   TM_SBC_GLOBALS_ONLY. */
+#ifndef TM_SBC_GLOBALS_ONLY
+
 static void
 G3dDrawInternal_Loop_(NNSG3dRS* pRS)
 {
@@ -2478,6 +2485,8 @@ NNSi_G3dFuncSbc_PRJMAP(NNSG3dRS* rs, u32 )
 
 
 
+#endif /* TM_SBC_GLOBALS_ONLY */
+
 ////////////////////////////////////////////////////////////////////////////////
 //
 // Global Variables
@@ -2504,6 +2513,8 @@ NNSG3dRS* NNS_G3dRS = NULL;
  *---------------------------------------------------------------------------*/
 NNSG3dRSOnGlb NNS_G3dRSOnGlb;
 
+
+#ifndef TM_SBC_GLOBALS_ONLY
 
 /*---------------------------------------------------------------------------*
     NNS_G3dFuncSbcTable
@@ -2553,3 +2564,5 @@ NNSG3dFuncSbc_MatInternal NNS_G3dFuncSbcMatTable[NNS_G3D_SIZE_MAT_VTBL_NUM] =
 {
     &NNSi_G3dFuncSbc_MAT_InternalDefault
 };
+
+#endif /* TM_SBC_GLOBALS_ONLY */

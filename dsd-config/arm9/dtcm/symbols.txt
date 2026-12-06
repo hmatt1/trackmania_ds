@@ -21,7 +21,7 @@ data_027e01c0 kind:data(any) addr:0x027e01c0
 data_027e01c8 kind:data(any) addr:0x027e01c8
 data_027e01ec kind:data(any) addr:0x027e01ec
 data_027e01f8 kind:data(any) addr:0x027e01f8
-data_027e0204 kind:data(any) addr:0x027e0204
+NNS_G3dFuncSbcTable kind:data(any) addr:0x027e0204
 data_027e0284 kind:data(any) addr:0x027e0284
 data_027e0288 kind:data(any) addr:0x027e0288
 data_027e028c kind:data(any) addr:0x027e028c

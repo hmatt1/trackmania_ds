@@ -83,6 +83,7 @@ MULTI_MODULE = {
     "lib/NitroSystem/libnnsg3d/maya.o",
     "lib/NitroSystem/libnnsg3d/nsbca.o",
     "lib/NitroSystem/libnnsg3d/sbc.o",
+    "lib/NitroSystem/libnnsg3d/sbc_tm.o",
 }
 UNITS = [dict(module="main", unit=f"{lib['dir']}{m}.o", archive=lib["archive"], member=f"{m}.o", library=lib["library"])
          for lib in LIBS for m in lib["members"]]

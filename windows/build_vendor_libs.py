@@ -49,11 +49,15 @@ DL_FLAGS = [f for f in BASE if f not in ("-inline", "noauto")] + ["-inline", "on
 EXTRA = {
     "zutil.c": ["-Dmalloc=game_malloc", "-Dfree=game_free"],
     "unzip.c": ["-DSDK_ARM9", "-DSDK_TS", "-DSDK_CW", "-DSDK_FINALROM", "-i", str(SDK_INC)],
+    # the game's copy of sbc.c (ARM code; linked in the game's order, not with the library's objects)
+    "sbc_tm.c": ["-nothumb"],
+    # of the library's sbc.o the ROM has NNS_G3dRS and NNS_G3dRSOnGlb only (see the TM note in sbc.c)
+    "sbc.c": ["-DTM_SBC_GLOBALS_ONLY"],
 }
 LUA_SRC = ["lapi", "lib/lauxlib", "lib/lbaselib", "lcode", "lib/ldblib", "ldebug", "ldo", "ldump", "lfunc", "lgc", "llex",
            "lib/lmathlib", "lmem", "lib/loadlib", "lobject", "lopcodes", "lparser", "lstate", "lstring", "lib/lstrlib",
            "ltable", "lib/ltablib", "ltests", "ltm", "lundump", "tm_number", "lvm", "lzio"]
-G3D_SRC = ["kernel", "glbstate", "anm", "cgtool", "sbc", "1mat1shp", "gecom", "util", "mem", "model",
+G3D_SRC = ["kernel", "glbstate", "anm", "cgtool", "sbc", "sbc_tm", "1mat1shp", "gecom", "util", "mem", "model",
            "binres/res_print", "binres/res_print_nsbca", "binres/res_print_nsbma", "binres/res_print_nsbta",
            "binres/res_print_nsbtp", "binres/res_print_nsbva", "binres/res_struct",
            "binres/res_struct_accessor", "binres/res_struct_accessor_anm",
