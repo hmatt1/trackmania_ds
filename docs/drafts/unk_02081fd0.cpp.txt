@@ -1,0 +1,517 @@
+// DRAFT, not linked (docs/2026-12-05_object_02081fd0_notes.md has the state function by function).
+// 0x02081fd0..0x020850e0 (.text, ARM), ITCM 0x01ffd97c..0x01ffe64c, .init 0x020d3e54, .data 0x020e0e84,
+// .bss 0x020fc41c..0x020fcc60, DTCM 0x027e0284..0x027e0310 and 0x027e08a8..0x027e08d0: the pool
+// "dsVisual2dSpriteContextFast" (data_020fc428) and its class Unk_02084368, what Unk_02070894::getUnk0C makes for a
+// layer element of type 2.
+// Not written: func_02082070, func_020824a4 (.text) and func_01ffdab4 (ITCM). Not matching: func_02082eec,
+// func_02081ff4. To compile it as src/unk_02081fd0.cpp, src/unk_02046e5c.h needs the UNK_02084368_FULL guard the
+// notes show.
+#include <nitro.h>
+#include <string.h>
+
+#include <vector>
+#include <list>
+
+#include "unk_020065f0.h"
+#include "unk_020069b8.h"
+
+#include <nitro/code32.h>
+
+// REVISIT: the light Unk_02084368 of unk_02046e5c.h and this file's whole class are two declarations of one class;
+// the guard hides the light one here. The class belongs in a header of its own.
+#define UNK_02084368_FULL
+#include "unk_02046e5c.h"
+#include "unk_0204c114_impl.h"
+#include "unk_020dd5b8.h"
+
+extern "C" {
+extern Unk_020dd464* data_027e04a0;
+extern u32 data_027e089c;
+extern u32 data_027e08a0;
+}
+
+// The tables' objects, as far as this file reads them (their classes are in src/unk_02079684.cpp,
+// src/unk_02079b60.cpp, src/unk_02079e90.cpp and src/unk_0207a1a4.cpp).
+struct NNSG2dCellData;
+struct NNSG2dCellDataWithBR;
+struct NNSG2dCellVramTransferData {
+    u32 srcDataOffset;
+    u32 szByte;
+};
+struct NNSG2dVramTransferData {
+    u32 szByteMax;
+    NNSG2dCellVramTransferData* pCellTransferDataArray;
+};
+struct NNSG2dCellDataBank {
+    u16 numCells;
+    u16 cellBankAttr;
+    NNSG2dCellDataWithBR* pCellDataArrayHead;
+    u32 mappingMode;
+    NNSG2dVramTransferData* pVramTransferData;
+};
+static inline const NNSG2dCellVramTransferData* NNSi_G2dGetCellVramTransferData(const NNSG2dCellDataBank* pCellBank,
+                                                                                u16 cellIdx) {
+    const NNSG2dVramTransferData* pTransferData = pCellBank->pVramTransferData;
+    return &pTransferData->pCellTransferDataArray[cellIdx];
+}
+struct NNSG2dCharacterData {
+    u8 unk_00[0x14];
+    u8* pRawData;
+};
+extern "C" const NNSG2dCellData* NNS_G2dGetCellDataByIdx(const NNSG2dCellDataBank* pCellData, u16 idx);
+
+// REVISIT: local views of the cells and char objects (classes of src/unk_02079b60.cpp and src/unk_02079e90.cpp);
+// they should come from those files' headers.
+struct Unk_02084368_Cells {
+    u8 unk_00[0x14];
+    u32 unk_14;
+    NNSG2dCellDataBank* unk_18;
+};
+struct Unk_02084368_Char {
+    u8 unk_00[0x14];
+    NNSG2dCharacterData* unk_14;
+};
+
+// NitroSystem G2D's cell data (nnsys/g2d/fmt/g2d_Cell_data.h; that include path is not in the build), the parts
+// used here.
+struct NNSG2dCellData {
+    u16 numOAMAttrs;
+    u16 cellAttr;
+    void* pOamAttrArray;
+};
+struct NNSG2dCellBoundingRectS16 {
+    s16 maxX;
+    s16 maxY;
+    s16 minX;
+    s16 minY;
+};
+struct NNSG2dCellDataWithBR {
+    NNSG2dCellData cellData;
+    NNSG2dCellBoundingRectS16 boundingRect;
+};
+static inline BOOL NNS_G2dCellHasBR(const NNSG2dCellData* pCell) { return (BOOL)((pCell->cellAttr >> 11) & 0x1); }
+
+struct Unk_02084368 : Unk_020dd5b8 {
+    typedef Unk_0204ce98_T<Unk_020f3610> Obj;
+
+    Unk_0204cc20_T<Unk_020f56c8> unk_04;  // "animation"
+    Unk_0204cc20_T<Unk_020f56c4> unk_08;  // "cells"
+    Unk_0204cc20_T<Unk_020f56c0> unk_0C;  // "char"
+    Unk_0204cc20_T<Unk_020f56dc> unk_10;  // "palette"
+    Obj* unk_14;
+    Unk_02084368_Cells* unk_18;
+    Unk_02084368_Char* unk_1C;
+    Obj* unk_20;
+    Unk_0207a648* unk_24;
+    Unk_0207841c* unk_28;
+    void* unk_2C;
+    s32 unk_30;
+    s32 unk_34;
+    u32 unk_38;
+    u16 unk_3C;
+    u16 unk_3E;
+    u16 unk_40;
+    u16 unk_42;
+    u16 unk_44;
+    u16 unk_46;
+    u8 unk_48;
+    u8 unk_49 : 8;
+    u8 unk_4A : 8;
+    u8 unk_4B_0 : 1;
+    Unk_02070894* unk_4C;
+
+    Unk_02084368(void* a, void* b);
+    virtual ~Unk_02084368();
+    void func_01ffd97c();
+    void func_01ffdab4();
+    void func_020824a4();
+    NNSG2dCellDataWithBR* func_02081fd0();
+    void func_02081ff4(u8** a, u32* b);
+    BOOL func_02082eec(const NNSG2dCellData* cell);
+    void func_02083018();
+    void func_020830b8(u32 n);
+    void func_02083178();
+    void func_02083734();
+    void func_02083930();
+    void func_02083b2c();
+    void func_02083d10(const char* s);
+
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fc428, p, size, size); }
+};
+
+Unk_020fbef4 data_020fc428(0x118, "dsVisual2dSpriteContextFast");
+
+struct Unk_027e08b8_E {
+    void* unk_00;
+    void* unk_04;
+    u32 unk_08;
+};
+
+extern "C" {
+extern u32 data_027e0284;
+extern u32 data_027e0288;
+extern u16 data_027e028c[4][4];
+extern u16 data_027e02ac[4][4];
+extern u32 data_027e08a8;
+extern u32 data_027e08ac;
+extern u32 data_027e08b0[2];
+}
+
+#include <nitro/dtcm_begin.h>
+u32 data_027e0284 = (u32)-1;
+u32 data_027e0288 = (u32)-1;
+u16 data_027e028c[4][4] = {{8, 16, 32, 64}, {16, 32, 32, 64}, {8, 8, 16, 32}, {0, 0, 0, 0}};
+u16 data_027e02ac[4][4] = {{8, 16, 32, 64}, {8, 8, 16, 32}, {16, 32, 32, 64}, {0, 0, 0, 0}};
+std::vector<Unk_027e08b8_E> data_027e08b8;
+u32 data_027e08ac;
+u32 data_027e08b0[2];
+u32 data_027e08a8;
+#include <nitro/dtcm_end.h>
+
+GXOamAttr data_020fc460[128] ATTRIBUTE_ALIGN(32);
+GXOamAttr data_020fc860[128] ATTRIBUTE_ALIGN(32);
+
+extern "C" void func_02084470(void** a, void** b, u32* c) {
+    if (!data_027e08b8.empty()) {
+        Unk_027e08b8_E& e = data_027e08b8[0];
+        *a = e.unk_00;
+        *b = e.unk_04;
+        *c = e.unk_08;
+    } else {
+        *c = 0;
+        *b = (void*)*c;
+        *a = *b;
+    }
+}
+
+Unk_02084368::Unk_02084368(void* a, void* b)
+    : unk_14(0), unk_18(0), unk_1C(0), unk_20(0), unk_2C(0), unk_30(-1), unk_34(-1), unk_38(-1), unk_3C(0xffff),
+      unk_3E(0xffff), unk_40(0xffff), unk_42(0xffff), unk_44(0xffff), unk_46(0), unk_49(0xff), unk_4A(0xff), unk_4B_0(0),
+      unk_4C((Unk_02070894*)b) {
+    func_02083b2c();
+    func_02083930();
+    func_02083734();
+    if (unk_4C->unk_4E_6) {
+        func_02083178();
+    }
+    if (unk_4C->unk_4E_0 && unk_18 != 0) {
+        unk_4C->unk_40 = unk_18->unk_18->numCells;
+    }
+}
+
+Unk_02084368::~Unk_02084368() {
+    ::operator delete(unk_2C);
+    func_02083018();
+    if (unk_4B_0 && unk_48 != 0 && data_027e089c == 1) {
+        data_027e089c = 0;
+    } else if (unk_4B_0 && data_027e08a0 == 1) {
+        data_027e08a0 = 0;
+    }
+}
+
+// REVISIT: the ROM's function only walks the four flags and calls func_020444e4 for the first one set; the result
+// is unused. The OS_Printf lines (format guessed, nothing in the ROM shows it) stand for debug output the FINALROM
+// build strips: without such code-free statements the function is inlined into its four callers.
+void Unk_02084368::func_02083d10(const char* s) {
+    Unk_02070894* o = unk_4C;
+    if (o == 0) {
+        return;
+    }
+    if (o->unk_4E_0) {
+        const char* name = o->unk_14.func_020444e4();
+        OS_Printf("%s %s\n", s, name);
+        return;
+    }
+    if (o->unk_4E_2) {
+        const char* name = o->unk_1C.func_020444e4();
+        OS_Printf("%s %s\n", s, name);
+        return;
+    }
+    if (o->unk_4E_3) {
+        const char* name = o->unk_20.func_020444e4();
+        OS_Printf("%s %s\n", s, name);
+        return;
+    }
+    if (o->unk_4E_1) {
+        const char* name = o->unk_18.func_020444e4();
+        OS_Printf("%s %s\n", s, name);
+    }
+}
+
+void Unk_02084368::func_02083b2c() {
+    Unk_02070894* o = unk_4C;
+    if (!o->unk_4E_1) {
+        func_02083d10("palette");
+        return;
+    }
+    unk_10 = Unk_0204c114_T<Unk_020f56dc>::Single::getInstance()->func_0204c114(o->unk_18, 0);
+    if (unk_10.p != 0) {
+        unk_20 = unk_10.p;
+        return;
+    }
+    func_02083d10("palette");
+}
+
+void Unk_02084368::func_02083930() {
+    Unk_02070894* o = unk_4C;
+    if (!o->unk_4E_2) {
+        func_02083d10("char");
+        return;
+    }
+    unk_0C = Unk_0204c114_T<Unk_020f56c0>::Single::getInstance()->func_0204c114(o->unk_1C, 0);
+    if (unk_0C.p == 0 || !(unk_0C.p.ptr != 0 && unk_0C.p.ptr->unk_08)) {
+        func_02083d10("char");
+        return;
+    }
+    unk_1C = (Unk_02084368_Char*)(Obj*)unk_0C.p;
+}
+
+void Unk_02084368::func_02083734() {
+    Unk_02070894* o = unk_4C;
+    if (!o->unk_4E_0) {
+        func_02083d10("cells");
+        return;
+    }
+    unk_08 = Unk_0204c114_T<Unk_020f56c4>::Single::getInstance()->func_0204c114(o->unk_14, 0);
+    if (unk_08.p == 0 || !(unk_08.p.ptr != 0 && unk_08.p.ptr->unk_08)) {
+        func_02083d10("cells");
+        return;
+    }
+    unk_18 = (Unk_02084368_Cells*)(Obj*)unk_08.p;
+}
+
+void Unk_02084368::func_02083178() {
+    Unk_02070894* o = unk_4C;
+    if (!o->unk_4E_3) {
+        func_02083d10("animation");
+        return;
+    }
+    unk_04 = Unk_0204c114_T<Unk_020f56c8>::Single::getInstance()->func_0204c114(o->unk_20, 0);
+    if (unk_04.p != 0) {
+        unk_14 = unk_04.p;
+        return;
+    }
+    func_02083d10("animation");
+}
+
+void Unk_02084368::func_020830b8(u32 n) {
+    if (unk_1C == 0) {
+        return;
+    }
+    if (unk_18 == 0) {
+        return;
+    }
+    unk_48 = unk_4C->unk_4C;
+    unk_24 = data_027e04a0->func_0204abd0(unk_48);
+    unk_28 = data_027e04a0->func_0204abe0(unk_48);
+    if (n == 0) {
+        n = unk_18->unk_14;
+    }
+    u16 i = func_0207a4f8(unk_24, n);
+    if (i == 0xffff) {
+        return;
+    }
+    unk_38 = i * (32 << data_027e08b0[unk_48]);
+    unk_46 = n;
+}
+
+void Unk_02084368::func_02083018() {
+    if (unk_1C == 0) {
+        return;
+    }
+    if (unk_18 == 0) {
+        return;
+    }
+    // REVISIT: six code-free statements so the function is not inlined into the destructor and func_02082eec (the
+    // ROM calls it); what the source had here (asserts, debug output) is unknown, and so is the least count needed.
+    SDK_ASSERT(unk_4C);
+    SDK_ASSERT(unk_4C);
+    SDK_ASSERT(unk_4C);
+    SDK_ASSERT(unk_4C);
+    SDK_ASSERT(unk_4C);
+    SDK_ASSERT(unk_4C);
+    unk_4C->unk_38 = 0;
+    unk_4C->unk_3C = 0;
+    if (unk_38 != (u32)-1 && unk_38 != 0xffff) {
+        func_0207a4c0(unk_24, (u16)(unk_38 >> (data_027e08b0[unk_48] + 5)));
+    }
+    unk_46 = 0;
+    unk_38 = -1;
+    unk_40 = 0xffff;
+    unk_42 = 0xffff;
+    unk_44 = 0xffff;
+}
+
+// NOT MATCHING: same instructions, other registers (ROM: br r2, y r5, x r6, scale r7, sx r4, sy lr, x1 r3, x0 ip,
+// y1 r1, y0 r2). 5000 sampled orders of the nine declarations give 25 differing rows at best.
+BOOL Unk_02084368::func_02082eec(const NNSG2dCellData* cell) {
+    if (!NNS_G2dCellHasBR(cell)) {
+        return FALSE;
+    }
+    Unk_02070894* o = unk_4C;
+    const NNSG2dCellBoundingRectS16* br = &((const NNSG2dCellDataWithBR*)cell)->boundingRect;
+    s32 y = o->unk_30 >> FX32_SHIFT;
+    s32 x = o->unk_2C >> FX32_SHIFT;
+    const fx32* scale = &o->unk_24;
+    fx32 sx = scale[0];
+    fx32 sy = scale[1];
+    s16 x0;
+    s16 x1;
+    s16 y0;
+    s16 y1;
+    if (!(o->unk_4B & 1)) {
+        x1 = br->maxX;
+        x0 = br->minX;
+    } else {
+        x0 = -br->maxX;
+        x1 = -br->minX;
+    }
+    if (!(o->unk_4B & 2)) {
+        y1 = br->maxY;
+        y0 = br->minY;
+    } else {
+        y0 = -br->maxY;
+        y1 = -br->minY;
+    }
+    BOOL out = FALSE;
+    if (x + ((x0 * sx) >> FX32_SHIFT) >= 256) {
+        out = TRUE;
+    } else if (((x1 * sx) >> FX32_SHIFT) + x < 0) {
+        out = TRUE;
+    } else if (y + ((y0 * sy) >> FX32_SHIFT) >= 192) {
+        out = TRUE;
+    } else if (((y1 * sy) >> FX32_SHIFT) + y < 0) {
+        out = TRUE;
+    }
+    if (out) {
+        if (unk_38 != (u32)-1) {
+            func_02083018();
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
+
+// NOT MATCHING: 5 rows, r2 and r3 swapped between the transfer array and the entry.
+void Unk_02084368::func_02081ff4(u8** a, u32* b) {
+    s32 i = unk_4C->unk_46;
+    if (i == -1) {
+        return;
+    }
+    if (unk_18 == 0) {
+        return;
+    }
+    NNSG2dCellDataBank* bank = unk_18->unk_18;
+    NNS_G2dGetCellDataByIdx(bank, i);
+    const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
+    u32 offset = t->srcDataOffset;
+    u8* data = unk_1C->unk_14->pRawData;
+    u32 size = t->szByte;
+    *a = (u8*)(offset + (u32)data);
+    *b = size;
+}
+
+NNSG2dCellDataWithBR* Unk_02084368::func_02081fd0() {
+    if (unk_18 == 0) {
+        return 0;
+    }
+    return &unk_18->unk_18->pCellDataArrayHead[unk_4C->unk_46];
+}
+
+// ---- ITCM ----
+extern "C" {
+void func_01ffe5a8(void);
+void func_01ffe380(int a);
+void func_01ffd97c(Unk_02084368* p);
+}
+
+#include <nitro/itcm_begin.h>
+
+void func_01ffe5a8(void) {
+    if (data_027e0288 == (u32)-1) {
+        data_027e08b8.reserve(192);
+        MI_DmaFill32(3, data_020fc860, 192, sizeof(data_020fc860));
+        MI_DmaFill32(3, data_020fc460, 192, sizeof(data_020fc460));
+    }
+    data_027e0288 = 0;
+    data_027e0284 = 0;
+    data_027e08ac = 0;
+    data_027e08a8 = 0;
+}
+
+static void func_01ffe5a4(void* arg) {}
+
+void func_01ffe380(int a) {
+    DC_FlushRange(data_020fc860, sizeof(data_020fc860));
+    DC_FlushRange(data_020fc460, sizeof(data_020fc460));
+    if (data_027e0288 > 127) {
+        data_027e0288 = 127;
+    }
+    if (data_027e0284 > 127) {
+        data_027e0284 = 127;
+    }
+    if (data_027e08ac != 0) {
+        u32 n = data_027e0288;
+        u32 m = (data_027e08ac & 31) << 2;
+        if (n <= m) {
+            n = m;
+        }
+        MI_DmaFill32(3, &data_020fc860[n], 192, (128 - n) * sizeof(GXOamAttr));
+    } else {
+        MI_DmaFill32(3, &data_020fc860[data_027e0288], 192, (128 - data_027e0288) * sizeof(GXOamAttr));
+    }
+    if (data_027e08a8 != 0) {
+        u32 n = data_027e0284;
+        u32 m = (data_027e08a8 & 31) << 2;
+        if (n <= m) {
+            n = m;
+        }
+        MI_DmaFill32(3, &data_020fc460[n], 192, (128 - n) * sizeof(GXOamAttr));
+    } else {
+        MI_DmaFill32(3, &data_020fc460[data_027e0284], 192, (128 - data_027e0284) * sizeof(GXOamAttr));
+    }
+    int line = GX_GetVCount();
+    if (a != 0 && line > 0 && line < 192) {
+        OS_WaitVBlankIntr();
+    }
+    GX_LoadOAM(data_020fc860, 0, sizeof(data_020fc860));
+    GXS_LoadOAM(data_020fc460, 0, sizeof(data_020fc460));
+    u32 n = data_027e08b8.size();
+    for (u32 i = 0; i < n; i++) {
+        Unk_027e08b8_E& e = data_027e08b8[i];
+        DC_FlushRange(e.unk_00, e.unk_08);
+        MI_DmaCopy16Async(3, e.unk_00, e.unk_04, e.unk_08, func_01ffe5a4, 0);
+    }
+    line = GX_GetVCount();
+    data_027e08b8.clear();
+}
+
+void Unk_02084368::func_01ffd97c() {
+    Unk_02070894* o = unk_4C;
+    if (!o->unk_4E_6 && !o->unk_4E_5 && !o->unk_4E_4 && unk_40 == o->unk_46) {
+        const s32* pos = &o->unk_2C;
+        if (pos[0] == unk_30 && pos[1] == unk_34 && unk_4A == o->unk_4B && unk_49 == o->unk_4D) {
+            u32 n = unk_48 != 0 ? data_027e0284 : data_027e0288;
+            if (n == unk_3C) {
+                if (unk_48 != 0) {
+                    data_027e0284 += unk_3E;
+                } else {
+                    data_027e0288 += unk_3E;
+                }
+                return;
+            }
+        }
+    }
+    if (o->unk_4E_6) {
+        func_020824a4();
+        return;
+    }
+    func_01ffdab4();
+    const s32* pos = &unk_4C->unk_2C;
+    unk_30 = pos[0];
+    unk_34 = pos[1];
+    unk_4A = unk_4C->unk_4B;
+    unk_49 = unk_4C->unk_4D;
+}
+
+#include <nitro/itcm_end.h>
