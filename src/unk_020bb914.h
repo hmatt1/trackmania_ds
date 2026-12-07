@@ -1,0 +1,92 @@
+// Unk_020bb914: the base of 26 of the classes 0x02042b70 creates (src/unk_02042a10.cpp declares it only as far as
+// that file needs). Its constructor is 0x020bb914 and its vtable 0x020e3124 (28 slots); its own functions are Thumb
+// code in 0x020ba5b4..0x020bd574, still copied from the ROM, and its small virtual functions are ARM code at
+// 0x020b8b00..0x020b8b68. The derived classes' files (src/unk_020c5718.cpp, ...) declare what they override.
+// Slots and parameters are what the derived classes' code shows; names are placeholders.
+#ifndef UNK_020BB914_H
+#define UNK_020BB914_H
+
+#include <nitro/types.h>
+
+#include "unk_02042750.h"
+#include "unk_0208a960.h"
+
+// A 0x48-byte item (0x020bb9d0 is its constructor): unk_00 the text of the name (data_020ffbe0's), then the three
+// values given.
+struct Unk_020bb9d0 {
+    const char* unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    u8 unk_0C;
+    s32 unk_10;
+    s32 unk_14;
+    u8 unk_18;
+    u8 unk_19[0x28 - 0x19];
+    u32 unk_28[8];
+
+    Unk_020bb9d0(const char* name, s32 a, s32 b, u8 c);
+};
+
+// The items (unk_64): a vector of Unk_020bb9d0 (begin, size, capacity).
+// REVISIT: 0x020b9448 is a std::vector<Unk_020bb9d0>::push_back copy in the base's object; it is declared as a plain
+// function so that the derived classes' files make no copies of their own.
+struct Unk_020bb914_Items {
+    Unk_020bb9d0* unk_00;
+    u32 unk_04;
+    u32 unk_08;
+};
+extern "C" void func_020b9448(Unk_020bb914_Items* items, const Unk_020bb9d0* item);
+
+// What vf15 fills in.
+struct Unk_020bb914_15 {
+    u32 unk_00;
+    s32 unk_04;
+    u8 unk_08;
+    s32 unk_0C;
+    s32 unk_10;
+    u32 unk_14;
+    fx32 unk_18;
+    fx32 unk_1C;
+};
+
+// What vf26's first parameter points to (a counted object).
+struct Unk_020bb914_26 : Unk_020065f0 {};
+
+struct Unk_020bb914 : Unk_02042750 {
+    u32 unk_10;  // the item the pad is on (0x020b8b6c)
+    s32 unk_14;
+    u8 unk_18[0x64 - 0x18];
+    Unk_020bb914_Items unk_64;
+    u8 unk_70[0xb4 - 0x70];
+
+    Unk_020bb914(u32 index);
+    virtual ~Unk_020bb914();
+    virtual void vf2(u32 flags);
+    virtual void vf3(int arg);
+    virtual void vf4(int arg);
+    virtual void vf5(int arg);
+    virtual void vf6(u32 flags);
+    virtual void vf7();
+    virtual void vf8();
+    virtual BOOL vf9(u32 i);
+    virtual BOOL vf10();
+    virtual void vf11();
+    virtual void vf12();
+    virtual void vf13();
+    virtual void vf14();
+    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) = 0;
+    virtual void vf16();
+    virtual void vf17(u32 i);
+    virtual void vf18();
+    virtual BOOL vf19();
+    virtual BOOL vf20();
+    virtual const char* vf21();
+    virtual const char* vf22();
+    virtual const char* vf23();
+    virtual const char* vf24();
+    virtual void vf25();
+    virtual void vf26(Unk_Ptr<Unk_020bb914_26> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void vf27();
+};
+
+#endif
