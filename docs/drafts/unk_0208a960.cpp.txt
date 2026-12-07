@@ -1,0 +1,300 @@
+// DRAFT (docs/drafts/unk_0208a960.cpp.txt): the text object from 0x0208a960. Not linked yet.
+#include <nitro.h>
+#include <string.h>
+#include <vector>
+#include <new>
+
+#include "unk_020065f0.h"
+#include "unk_020069b8.h"
+#include "unk_02070894.h"
+#include "unk_020dd5b8.h"
+#include "unk_020ded30.h"
+
+extern "C" {
+u32 func_0208a390(const char* s);
+}
+
+// What src/unk_0203d16c.cpp keeps behind data_020ffc08; unk_20 says whether sounds are played.
+struct Unk_020ffc08 {
+    u8 unk_00[0x20];
+    u8 unk_20;
+};
+extern Unk_020ffc08* data_020ffc08;
+
+typedef Unk_020069b8_T<Unk_020f3610> Unk_H;
+
+// A font (vtable 0x020e10d8): two resources, the width of each character (plus one) and the cell of each character
+// (0xff: none).
+struct Unk_0208afe0 : Unk_020065f0 {
+    Unk_H unk_08;
+    Unk_H unk_0C;
+    u32 unk_10;
+    u8 unk_14[0x100];
+    u8 unk_114[0x100];
+
+    Unk_0208afe0(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, bool upper, const u8* widths, const u8* cells);
+    virtual ~Unk_0208afe0() {}
+    void copy(int to, int from) {
+        unk_114[to] = unk_114[from];
+        unk_14[to] = unk_14[from];
+    }
+};
+
+// One character of a text (24 bytes).
+struct Unk_0208b3b8 {
+    s32 unk_00;
+    s32 unk_04;
+    Unk_H unk_08;
+    Unk_0203fb84_T<Unk_02070894> unk_0C;
+    s8 unk_10;
+    u8 unk_11;
+    u8 unk_12;
+    u8 unk_13;
+    u8 unk_14;
+    u8 unk_15;
+};
+
+// A node of the texts' tree (vtable 0x020e1174).
+struct Unk_0208e034 : Unk_020065f0 {
+    u32 unk_08;
+    s32 unk_0C;
+    u32 unk_10;
+    u32 unk_14;
+    u32 unk_18;
+    Unk_0208e034* unk_1C;
+    fx32 unk_20;
+    fx32 unk_24;
+    fx32 unk_28;
+    fx32 unk_2C;
+    u32 unk_30;
+    u32 unk_34;
+    u32 unk_38;
+    u32 unk_3C;
+    u32 unk_40;
+    Unk_0203fb84_T<Unk_02070894> unk_44;
+    u32 unk_48;
+    s8 unk_4C;
+    u8 unk_4D;
+    u8 unk_4E;
+    u8 unk_4F;
+    u8 unk_50;
+    u8 unk_51;
+    u8 unk_52;
+    u8 unk_53;
+    u8 unk_54;
+    u8 unk_55;
+    u8 unk_56;
+    u32 unk_58;
+    u32 unk_5C;
+    u32 unk_60;
+    u32 unk_64;
+    u32 unk_68;
+    u32 unk_6C;
+    Unk_02060e30_Name unk_70;
+    Unk_02060e30_Name unk_74;
+    s32 unk_78;
+    std::vector<Unk_0208e034*> unk_7C;
+    std::vector<Unk_0208b3b8> unk_88;
+
+    Unk_0208e034(fx32 x, fx32 y, u32 c, u32 d, u32 e);
+    virtual ~Unk_0208e034();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5() {}
+    void func_0208b8f0(int s);
+    void func_0208b974();
+    void func_0208baf0();
+    void func_0208bba0();
+    void func_0208bc50();
+    void func_0208bd00();
+};
+
+extern s32 data_020ffbe4;
+s32 data_020ffbe4;
+
+Unk_0208e034::Unk_0208e034(fx32 x, fx32 y, u32 c, u32 d, u32 e)
+    : unk_08(e), unk_0C(0), unk_10(0), unk_14(0), unk_18(3), unk_1C(0), unk_20(x), unk_24(y), unk_28(0), unk_2C(0),
+      unk_30(c), unk_34(d), unk_38(0), unk_3C(0), unk_40(0), unk_48(0), unk_4C(-1), unk_4D(0), unk_4E(0), unk_4F(1),
+      unk_50(1), unk_51(1), unk_52(1), unk_53(1), unk_54(1), unk_55(0), unk_56(1), unk_58(0), unk_5C(0), unk_60(0),
+      unk_64(0), unk_68(0), unk_6C(0), unk_78(1) {
+    unk_88.reserve(8);
+    data_020ffbe4++;
+}
+
+Unk_0208e034::~Unk_0208e034() {
+    for (std::vector<Unk_0208e034*>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
+        (*it)->unk_1C = 0;
+    }
+    data_020ffbe4--;
+}
+
+void Unk_0208e034::vf4() {
+    if (unk_70.id >= 0 && data_020ffc08->unk_20 != 0) {
+        for (int i = 0; i < unk_78; i++) {
+            data_020f35d8->vf8(unk_70);
+        }
+    }
+    func_0208b8f0(3);
+}
+
+void Unk_0208e034::func_0208b8f0(int s) {
+    if (s == unk_0C) {
+        return;
+    }
+    unk_0C = s;
+    switch (unk_0C) {
+    case 0:
+        func_0208bc50();
+        break;
+    case 1:
+        func_0208bba0();
+        break;
+    case 3:
+        func_0208baf0();
+        break;
+    }
+    Unk_0208e034* p = unk_1C;
+    if (p == 0) {
+        return;
+    }
+    if (s == 1 || (s == 3 && unk_51 != 0)) {
+        for (std::vector<Unk_0208e034*>::iterator it = p->unk_7C.begin(); it != p->unk_7C.end(); it++) {
+            Unk_0208e034* c = *it;
+            if (c != this && c->unk_0C == 1) {
+                c->func_0208b8f0(0);
+            }
+        }
+    }
+}
+
+// A sprite's position.
+static inline void Unk_setPos(Unk_02070894* p, s32 x, s32 y) {
+    p->unk_2C = x;
+    p->unk_30 = y;
+}
+
+void Unk_0208e034::func_0208b974() {
+    Unk_0208e034* p = unk_1C;
+    fx32 px = p != 0 ? p->unk_28 : 0;
+    fx32 py = p != 0 ? p->unk_2C : 0;
+    unk_28 = px + unk_20;
+    unk_2C = py + unk_24;
+    for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {
+        Unk_0203fb84_T<Unk_02070894> s = g->unk_0C;
+        if (s == 0) {
+            continue;
+        }
+        s32 x;
+        s32 y;
+        y = unk_2C + g->unk_04;
+        x = unk_28 + g->unk_00;
+        if (unk_4E != 0) {
+            if (y >= 0xc0000 && s->unk_4C == 0) {
+                s->unk_4C = 1;
+                Unk_setPos(s, x, y - 0xc0000);
+                delete s->unk_0C;
+                s->unk_0C = 0;
+            } else if (y < 0xc0000 && s->unk_4C == 1) {
+                s->unk_4C = 0;
+                Unk_setPos(s, x, y);
+                delete s->unk_0C;
+                s->unk_0C = 0;
+            } else if (y >= 0xc0000) {
+                Unk_setPos(s, x, y - 0xc0000);
+            } else {
+                Unk_setPos(s, x, y);
+            }
+        } else {
+            Unk_setPos(s, x, y);
+        }
+    }
+    for (std::vector<Unk_0208e034*>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
+        (*it)->func_0208b974();
+    }
+}
+
+// The sprites' cells for a state: unk_11 (0), unk_12 (1), unk_13 (3), unk_14; unk_15 says which of the sprite's two
+// cell fields it goes to.
+#define UNK_SET_CELLS(name, field)                                                                                   \
+    void Unk_0208e034::name() {                                                                                      \
+        for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {                       \
+            Unk_02070894* s = g->unk_0C.ptr;                                                                         \
+            if (s != 0) {                                                                                            \
+                if (g->unk_15 != 0) {                                                                                \
+                    u8 v = g->field;                                                                                 \
+                    s->unk_4E_6 = 1;                                                                                 \
+                    s->unk_42 = v;                                                                                   \
+                } else {                                                                                             \
+                    u8 v = g->field;                                                                                 \
+                    s->unk_4E_6 = 0;                                                                                 \
+                    s->unk_46 = v;                                                                                   \
+                }                                                                                                    \
+                g->unk_0C.ptr->unk_10 = unk_4F != 0 && g->field != 0xff;                                             \
+            }                                                                                                        \
+        }                                                                                                            \
+        for (std::vector<Unk_0208e034*>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {                   \
+            (*it)->name();                                                                                           \
+        }                                                                                                            \
+    }
+
+UNK_SET_CELLS(func_0208baf0, unk_13)
+UNK_SET_CELLS(func_0208bba0, unk_12)
+UNK_SET_CELLS(func_0208bc50, unk_11)
+UNK_SET_CELLS(func_0208bd00, unk_14)
+
+Unk_0208afe0::Unk_0208afe0(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, bool upper, const u8* widths,
+                           const u8* cells)
+    : unk_08(a), unk_0C(b), unk_10(c) {
+    for (u32 i = 0; i < 0x100; i++) {
+        unk_14[i] = widths[i] + 1;
+    }
+    memcpy(unk_114, cells, 0x100);
+    unk_14[' '] = space >> 12;
+    if (upper) {
+        for (int i = 'a'; i <= 'z'; i++) {
+            unk_114[i] = unk_114[i - 0x20];
+            unk_14[i] = unk_14[i - 0x20];
+        }
+        copy(0xe4, 0xc4);
+        copy(0xeb, 0xcb);
+        copy(0xef, 0xcf);
+        copy(0xf6, 0xd6);
+        copy(0xfc, 0xdc);
+        copy(0xe0, 0xc0);
+        copy(0xe8, 0xc8);
+        copy(0xec, 0xcc);
+        copy(0xf2, 0xd2);
+        copy(0xf9, 0xd9);
+        copy(0xe1, 0xc1);
+        copy(0xe9, 0xc9);
+        copy(0xed, 0xcd);
+        copy(0xf3, 0xd3);
+        copy(0xfa, 0xda);
+        copy(0xe2, 0xc2);
+        copy(0xea, 0xca);
+        copy(0xee, 0xce);
+        copy(0xf4, 0xd4);
+        copy(0xfb, 0xdb);
+    }
+}
+
+// A character's width in fx32.
+static inline s32 Unk_fx(u8 w) { return (s32)(0.5 + (double)(w << 12)); }
+
+extern "C" s32 func_0208a960(Unk_0208afe0* f, const char* s) {
+    s32 w = 0;
+    while ((u8)*s != 0) {
+        u8 c = *s++;
+        if (f->unk_114[c] == 0xff) {
+            if (c == ' ') {
+                w += Unk_fx(f->unk_14[' ']);
+            } else if (c != '\n') {
+                w += Unk_fx(f->unk_14['1']);
+            }
+        } else {
+            w += Unk_fx(f->unk_14[c]);
+        }
+    }
+    return w;
+}
