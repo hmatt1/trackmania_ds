@@ -17614,12 +17614,12 @@ from:0x02095844 kind:load to:0x020f35d0 module:main
 from:0x0209584c kind:load to:0x020ffbe0 module:main
 from:0x02095850 kind:load to:0x020f3634 module:main
 from:0x02095860 kind:thumb_call to:0x02077280 module:main
-from:0x02095868 kind:load to:0x020e162c module:main
+from:0x02095868 kind:load to:0x020e1624 add:0x8 module:main
 from:0x0209586c kind:load to:0x020dd310 add:0x8 module:main
-from:0x0209587c kind:load to:0x020e162c module:main
+from:0x0209587c kind:load to:0x020e1624 add:0x8 module:main
 from:0x02095880 kind:load to:0x020dd310 add:0x8 module:main
 from:0x0209589c kind:load to:0x020dd310 add:0x8 module:main
-from:0x020958a0 kind:load to:0x020e162c module:main
+from:0x020958a0 kind:load to:0x020e1624 add:0x8 module:main
 from:0x02095928 kind:thumb_call_arm to:0x020275cc module:main
 from:0x02095948 kind:thumb_call_arm to:0x02022110 module:main
 from:0x02095960 kind:thumb_call_arm to:0x02021e50 module:main

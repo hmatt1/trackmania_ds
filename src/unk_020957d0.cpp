@@ -1,0 +1,63 @@
+// 0x020957d0..0x020958a4 (.text), 0x020e1624..0x020e1648 (.data): one translation unit, Thumb except vf4.
+//
+// Unk_02095884, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 3). The functions come in
+// the reverse of their order here.
+// Names are placeholders except where the code shows what a thing is.
+#include <nitro/types.h>
+#include <nitro/fx/fx.h>
+
+#include "unk_02042750.h"
+#include "unk_02042aa4.h"
+#include "unk_02042600.h"
+#include "unk_020f35d0.h"
+#include "unk_020ffbe0.h"
+#include "unk_020935ac.h"
+
+// ---- what the unit uses from elsewhere ----
+
+extern "C" void func_0203d324(Unk_020f35d0* self, u8 enable, fx32 fadeSeconds, s32 track);
+extern "C" void func_0209763c(int a, int b, int c, int d);
+
+// What the save tables' entry 3 * unk_02 points to (src/unk_02091efc.cpp reads the same record).
+struct Unk_020957d4_Rec {
+    u8 unk_00[0x23];
+    u8 unk_23;
+};
+
+// ---- the unit ----
+
+struct Unk_02095884 : Unk_02042750 {
+    Unk_02095884();
+    virtual ~Unk_02095884();
+    virtual void vf3(int arg);
+    virtual void vf4(int arg);
+};
+
+Unk_02095884::Unk_02095884() : Unk_02042750(3, -1) {
+}
+
+Unk_02095884::~Unk_02095884() {
+}
+
+void Unk_02095884::vf3(int arg) {
+    if (arg == 0x23) {
+        func_0209763c(3, 0, 1, 3);
+    } else if (arg == 0x55) {
+        Unk_02042600* tables = data_020f361c;
+        if (tables->unk_01 != 0) {
+            Unk_020957d4_Rec* rec = (Unk_020957d4_Rec*)tables->unk_04[tables->unk_02 * 3].unk_00;
+            func_0203d324(data_020f35d0, rec->unk_23, 0xc00, 1);
+        }
+        if (data_020ffbe0->unk_00 != data_020ffbe0->unk_0C) {
+            func_020935ac(0, 2, 1);
+        } else {
+            data_020f3634->func_020429e8(2);
+        }
+    }
+}
+
+// REVISIT: vf4 is ARM code in the ROM (the rest is Thumb); why the original had it in a code32 block is not known.
+#include <nitro/code32.h>
+void Unk_02095884::vf4(int arg) {
+}
+#include <nitro/codereset.h>
