@@ -61,7 +61,7 @@ int Unk_02042720::func_020d1af4() {
     return error;
 }
 
-u32 Unk_02042720::func_020d1ad8() {
+int Unk_02042720::func_020d1ad8() {
     return func_020b529c(data_020f361c->unk_04[9].unk_00);
 }
 

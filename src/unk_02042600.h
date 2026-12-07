@@ -177,7 +177,7 @@ struct Unk_02042720 {
     s32 func_020d1a30(int a);
     BOOL func_020d1a80();
     u32 func_020d1ab0();
-    u32 func_020d1ad8();
+    int func_020d1ad8();
     int func_020d1af4();
 
     u8 unk_004[0x21c];
