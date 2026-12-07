@@ -17,7 +17,7 @@ struct Unk_02006588 : Unk_02042750 {
     virtual void vf4(int arg);
     virtual void vf7() {}
     virtual void vf8(BOOL arg);
-    virtual void vf9();
+    virtual void vf9(int arg);
     virtual void vf10(int index, int arg);
     virtual BOOL vf11() { return TRUE; }
     virtual void vf12() {}
@@ -32,6 +32,7 @@ struct Unk_02006588 : Unk_02042750 {
     u8 unk_20;
     u8 unk_21;
     u8 unk_22;
+    u8 unk_23;  // Unk_020b104c::vf11 returns it (src/unk_020986dc.cpp)
     VecFx32 unk_24;
     VecFx32 unk_30;
     s32 unk_3C;

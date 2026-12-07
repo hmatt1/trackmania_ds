@@ -328,7 +328,7 @@ void Unk_02006588::vf4(int arg) {
     }
 }
 
-void Unk_02006588::vf9() {
+void Unk_02006588::vf9(int arg) {
     Unk_ov002_0212e598_Elem* elem = func_ov002_02113e48(data_ov002_0212e598);
     if (elem != 0 && !func_ov002_02106bc0(elem)) {
         if (unk_40 == data_ov002_0212e598->unk_2498) {
