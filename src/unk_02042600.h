@@ -33,10 +33,6 @@ extern Unk_020ffd2c* data_020ffd2c;
 struct Unk_02042720;
 extern Unk_02042720* data_020ffdc8;
 
-extern "C" {
-int func_020d147c(Unk_02042720* p);
-int func_020d1af4(Unk_02042720* p);
-}
 
 // ---- Unk_02041e40, Unk_0204228c ----
 
@@ -150,13 +146,47 @@ struct Unk_02093828 {
     u8 unk_52;
 };
 
+// The table of 60 records (Unk_02093828) and two save buffers (src/unk_020d0da0.cpp, all ARM code). The records are
+// read back from a buffer's bits (unk_1800: the bit position); the buffers go through Unk_02041e40 / Unk_0204228c to
+// 0xd00 + slot * 0x1fc of the object behind data_020f362c (0x8500 + slot * 0x1fc: the second copy).
 struct Unk_02042720 {
     Unk_02042720() : unk_444(0) {}
     virtual ~Unk_02042720() {}
 
-    u8 unk_004[0x440];
+    // n bits from buf at unk_1800, the first one lowest.
+    u32 readBits(const u8* buf, u32 n) {
+        u32 v = 0;
+        for (u32 i = 0; i < n; i++) {
+            v |= ((buf[unk_1800 >> 3] & (1u << (unk_1800 & 7))) >> (unk_1800 & 7)) << i;
+            unk_1800++;
+        }
+        return v;
+    }
+
+    u32 func_020d0da0(const u8* buf);
+    void func_020d0ec8(const u8* buf, Unk_02093828* out);
+    void func_020d1434(u8* dst, const u8* src);
+    void func_020d145c(int a);
+    int func_020d147c();
+    int func_020d1584();
+    void func_020d174c(int a, u32 n, const u8* src);
+    u8* func_020d17bc(int a, u16* size, s32* error, u8 second);
+    u8* func_020d18e8(int a, u16* size, s32* error);
+    void func_020d199c(int a, Unk_02093828* out);
+    u8 func_020d19e0(int a);
+    s32 func_020d1a30(int a);
+    BOOL func_020d1a80();
+    u32 func_020d1ab0();
+    u32 func_020d1ad8();
+    int func_020d1af4();
+
+    u8 unk_004[0x21c];
+    u8 unk_220[0x21c];
+    u32 unk_43C;
+    u32 unk_440;
     u8 unk_444;
-    u8 unk_445[0xb];
+    u32 unk_448;
+    u16 unk_44C;
     Unk_02093828 unk_450[60];
     u32 unk_1800;
 };

@@ -12,8 +12,6 @@
 
 struct Unk_020ffd2c;
 extern "C" BOOL func_020bc484(Unk_020ffd2c* p, int n);
-// REVISIT: C linkage only until the object at 0x020d0da0 (ARM) is linked and gives it its C++ name.
-extern "C" void func_020d199c(Unk_02042720* p, s32 a, Unk_02093828* out);
 
 // The mapping of a mode to 0..4 every function taking a mode starts with.
 static inline int modeIndex(int mode) {
@@ -363,7 +361,7 @@ u8 Unk_020cc8b0::func_020cbed0(int mode, u32 a, u32 b) {
         return 99;
     }
     Unk_02093828 r;
-    func_020d199c(data_020ffdc8, b, &r);
+    data_020ffdc8->func_020d199c(b, &r);
     return r.unk_02;
 }
 

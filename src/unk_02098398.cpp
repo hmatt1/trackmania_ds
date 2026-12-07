@@ -18,7 +18,6 @@
 
 // ---- what the unit uses from elsewhere ----
 
-extern "C" void* func_020d18e8(Unk_02042720* p, s32 a, u16* size, s32* error);
 extern "C" void func_02097604(s32 error, int b, int c, int d);
 extern "C" void func_0203d350(Unk_020f35d0* self);
 
@@ -74,7 +73,7 @@ void Unk_020986b8::vf3(int arg) {
         unk_10 = 1;
         u16 size = 0;
         s32 error;
-        void* src = func_020d18e8(data_020ffdc8, data_020ffc58->unk_2C, &size, &error);
+        void* src = data_020ffdc8->func_020d18e8(data_020ffc58->unk_2C, &size, &error);
         if (error) {
             data_020f35d0->unk_2C[1] = 1;
             func_0203d350(data_020f35d0);

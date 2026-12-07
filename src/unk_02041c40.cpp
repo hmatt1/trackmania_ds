@@ -10,7 +10,7 @@
 #include "unk_02042600.h"
 
 int Unk_02042600::func_02041d50() {
-    if (func_020d147c(data_020ffdc8) == 1) {
+    if (data_020ffdc8->func_020d147c() == 1) {
         return 1;
     }
     if (data_020ffd2c->unk_04 != 0) {

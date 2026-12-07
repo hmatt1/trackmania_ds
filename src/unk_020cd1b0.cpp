@@ -47,8 +47,6 @@ Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
-int func_020d1ab0(Unk_02042720* p);
-void func_020d199c(Unk_02042720* p, s32 a, Unk_02093828* out);
 void func_020bd718(const char* s);
 void func_020bd744(int a);
 void func_020bd6c0(const char* s);
@@ -165,7 +163,7 @@ void Unk_020cdb4c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         char date[0x100];
         if (unk_BC == 0) {
             Unk_02093828 r;
-            func_020d199c(data_020ffdc8, unk_C0, &r);
+            data_020ffdc8->func_020d199c(unk_C0, &r);
             func_0208a344(blocks, 0x100, "%s (%u %s)", r.unk_14, r.unk_03, func_0208a4a4(t, func_0208a4c8(t, "CustomDataBlocks")));
             unk_C8 = func_02090fa4(m, blocks, data_020ffda0.x, data_020ffda0.y, 0, 2, 0, 0xfc000);
             env = r.unk_04;
@@ -235,7 +233,7 @@ void Unk_020cdb4c::func_020cd380(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> 
     char blocks[0x100];
     char avail[0x100];
     func_0208a344(blocks, 0x100, "%s (%d %s)", data_ov002_0212e598->unk_18, n, func_020cdb4c_text("CustomDataBlocks"));
-    int count = func_020d1ab0(data_020ffdc8);
+    int count = data_020ffdc8->func_020d1ab0();
     func_0208a344(avail, 0x100, "%s %d", func_020cdb4c_text("CustomDataAvailableBlocks"), count);
     a.ptr->func_0209073c(func_02090fa4(data_020ffc08, blocks, data_020ffdc0.x, data_020ffdc0.y, 0, 2, 0, 0xfc000));
     a.ptr->func_0209073c(func_02090fa4(data_020ffc08, avail, data_020ffdb8.x, data_020ffdb8.y, 0, 2, 0, 0xfc000));

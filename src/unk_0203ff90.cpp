@@ -49,8 +49,6 @@ Unk_ov002_021108fc* func_ov002_021108fc(Unk_027e0bb4_Elem* p);
 void func_ov002_02111f44(Unk_027e0bb4_Elem* p, u32 n);
 void func_ov002_02111d04(Unk_027e0bb4_Elem* p);
 void func_020b1e1c(void* p, const char* text, int a, int b);
-void func_020d199c(Unk_02042720* p, s32 a, Unk_02093828* out);
-void func_020d0ec8(Unk_02042720* p, void* a, Unk_02093828* out);
 void func_02094c5c(Unk_020ffc58* p, u32 i, s32 a, u32 b);
 void func_02094c78(Unk_020ffc58* p, int a, u32 b, u32 c, int d);
 }
@@ -461,7 +459,7 @@ void Unk_020f3618::func_020404ac(BOOL a) {
         } else {
             Unk_02042720* d = data_020ffdc8;
             Unk_02093828 r;
-            func_020d199c(d, unk_914[unk_928], &r);
+            d->func_020d199c(unk_914[unk_928], &r);
             s->unk_20 = r.unk_04;
             s->unk_24 = r.unk_08;
         }
@@ -499,9 +497,9 @@ void Unk_020f3618::func_0204037c() {
     if (s->unk_28 == 6) {
         Unk_02093828 r;
         if (unk_0C == 0 || unk_B7 == 0) {
-            func_020d199c(data_020ffdc8, unk_914[unk_928], &r);
+            data_020ffdc8->func_020d199c(unk_914[unk_928], &r);
         } else {
-            func_020d0ec8(data_020ffdc8, data_020f3618->unk_D8, &r);
+            data_020ffdc8->func_020d0ec8(data_020f3618->unk_D8, &r);
         }
         s->unk_20 = r.unk_04;
         s->unk_24 = r.unk_08;

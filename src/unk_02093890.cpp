@@ -33,7 +33,6 @@ struct Unk_020942c0_Rec {
 extern "C" {
 int func_020bd234(Unk_020ffd2c* p, int a, s32 b, u8 c, s32 d);
 s32 func_020af8a8(Unk_020942c0_Rec* p, s32 a);
-void func_020d199c(Unk_02042720* p, s32 a, Unk_02093828* out);
 }
 
 // ---- Unk_020ffc58 ----
@@ -205,7 +204,7 @@ extern "C" void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s3
             }
         } else if (a != -1) {
             Unk_02093828 r;
-            func_020d199c(data_020ffdc8, a, &r);
+            data_020ffdc8->func_020d199c(a, &r);
             d = r.unk_08;
             c = r.unk_04;
         }

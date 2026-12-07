@@ -217,7 +217,7 @@ int Unk_02042600::func_020420f8() {
             unk_04[i].unk_00->unk_04 = 0;
         }
     }
-    return func_020d1af4(data_020ffdc8);
+    return data_020ffdc8->func_020d1af4();
 }
 
 #include <nitro/code32.h>

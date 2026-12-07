@@ -21,7 +21,6 @@
 
 extern "C" Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                                        fx32 width);
-extern "C" int func_020d1584(Unk_02042720* p);
 extern Unk_020f35d8* data_020f35d8;
 
 // ---- the unit ----
@@ -133,7 +132,7 @@ void Unk_02097e6c::vf4(int arg) {
             unk_20 = 2;
             return;
         case 2:
-            unk_28 = func_020d1584(data_020ffdc8);
+            unk_28 = data_020ffdc8->func_020d1584();
             if (unk_28 == 0) {
                 unk_28 = tables->func_02041d50();
             }
