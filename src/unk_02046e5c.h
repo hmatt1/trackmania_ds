@@ -528,7 +528,7 @@ struct Unk_020dd5c8 : Unk_020dd714_T<Unk_020dd5c8> {
     virtual void vf48(u32 i, u8 a, Unk_020dd464_7B8 b, Unk_020dd464_7B8 c, Unk_020dd464_7B8 d) = 0;
     virtual void vf49(u32 a, Unk_020dd464_7B8 color, s32 b, int c) = 0;
     virtual void vf50(Unk_02070894** objs, u32 n, int mode, u8 flag) = 0;
-    virtual void vf51(int i, u16 v) = 0;
+    virtual void vf51(int i, s32 v) = 0;  // v is stored as a u16; 0x02095fec passes it untruncated
     virtual void vf52(const Unk_020069b8_T<Unk_020f35f0>& k, int b) = 0;
     virtual void vf53() = 0;
     virtual BOOL vf54(const Unk_020069b8_T<Unk_020f35f0>& k, VecFx32* out) = 0;
@@ -719,7 +719,7 @@ struct Unk_020dd464 : Unk_020dd5c8 {
     virtual void vf48(u32 i, u8 a, Unk_020dd464_7B8 b, Unk_020dd464_7B8 c, Unk_020dd464_7B8 d);
     virtual void vf49(u32 a, Unk_020dd464_7B8 color, s32 b, int c);
     virtual void vf50(Unk_02070894** objs, u32 n, int mode, u8 flag);
-    virtual void vf51(int i, u16 v);
+    virtual void vf51(int i, s32 v);
     virtual void vf52(const Unk_020069b8_T<Unk_020f35f0>& k, int b);
     virtual void vf53();
     virtual BOOL vf54(const Unk_020069b8_T<Unk_020f35f0>& k, VecFx32* out);

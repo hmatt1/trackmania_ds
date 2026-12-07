@@ -2150,7 +2150,7 @@ void Unk_020dd464::vf50(Unk_02070894** objs, u32 n, int mode, u8 flag) {
     }
 }
 
-void Unk_020dd464::vf51(int i, u16 v) {
+void Unk_020dd464::vf51(int i, s32 v) {
     if (i >= 0 && i < sizeof(unk_87C) / sizeof(unk_87C[0])) {
         Unk_02070894* o = unk_87C[i];
         if (o != 0) {

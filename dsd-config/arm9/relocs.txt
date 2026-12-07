@@ -17927,14 +17927,14 @@ from:0x0209712c kind:load to:0x020f35ec module:main
 from:0x0209713c kind:thumb_call to:0x020971c4 module:main
 from:0x02097144 kind:thumb_call_arm to:0x020275a4 module:main
 from:0x0209714e kind:thumb_call to:0x02077280 module:main
-from:0x02097158 kind:load to:0x020e1650 module:main
+from:0x02097158 kind:load to:0x020e1648 add:0x8 module:main
 from:0x0209715c kind:load to:0x020dd310 add:0x8 module:main
 from:0x0209716c kind:thumb_call to:0x020971c4 module:main
 from:0x02097174 kind:thumb_call_arm to:0x020275a4 module:main
-from:0x02097180 kind:load to:0x020e1650 module:main
+from:0x02097180 kind:load to:0x020e1648 add:0x8 module:main
 from:0x02097184 kind:load to:0x020dd310 add:0x8 module:main
 from:0x020971bc kind:load to:0x020dd310 add:0x8 module:main
-from:0x020971c0 kind:load to:0x020e1650 module:main
+from:0x020971c0 kind:load to:0x020e1648 add:0x8 module:main
 from:0x020971e4 kind:thumb_call to:0x02097258 module:main
 from:0x020971ee kind:thumb_call to:0x02077280 module:main
 from:0x0209720c kind:thumb_call to:0x02097454 module:main
