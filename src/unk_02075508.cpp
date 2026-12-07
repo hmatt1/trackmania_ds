@@ -37,17 +37,7 @@ inline void* operator new(size_t size, Unk_020fbef4& pool) {
     return func_0207a784(&pool, size, size);
 }
 
-// A file in memory (0x1c bytes; its functions are another object's).
-struct Unk_0208a190 : Unk_020dd150 {
-    u8 unk_0C[0x10];
-    Unk_0208a190(void* buf, u32 size, int a);
-    virtual ~Unk_0208a190();
-    virtual BOOL vf2();
-    virtual s32 vf3(void* buf, s32 size);
-    virtual s32 vf4();
-    virtual void vf5();
-    virtual s32 vf6();
-};
+#include "unk_0208a190.h"
 
 static u8 data_020fbf94;  // set while unzOpen runs
 static Unk_020f5720* data_020fbf98;
@@ -382,7 +372,7 @@ void Unk_020f5720::func_0207583c() {
     }
 }
 
-void Unk_020f5720::run() {
+int Unk_020f5720::run() {
     for (;;) {
         func_0207586c();
         while (unk_1CCC.unk_04 != 0) {

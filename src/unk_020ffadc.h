@@ -1,15 +1,23 @@
-// data_020ffadc: the object behind the network layer's second backend (see src/unk_02095370.cpp). Its functions
-// (0x0208a048..0x0208a064, each a few bytes) are elsewhere; the network layer also reads two of its bytes.
+// data_020ffadc: the object behind the network layer's second backend (see src/unk_02095370.cpp), a thread
+// (0x2c78 bytes, priority 16) that NitroMain makes. Its functions (src/unk_0208a048.cpp: 0x0208a048..0x0208a06c,
+// each a few bytes) do nothing; the network layer also reads two of its bytes.
 #ifndef UNK_020FFADC_H
 #define UNK_020FFADC_H
 
 #include <nitro/types.h>
 
-struct Unk_020ffadc {
-    u8 unk_0000[0x2b53];
+#include "unk_0207a984.h"
+
+struct Unk_020ffadc : Unk_0207a984 {
+    u8 unk_1CC8[0x2b53 - 0x1cc8];
     u8 unk_2B53;
     u8 unk_2B54;
     u8 unk_2B55;
+    u8 unk_2B56[0x2c78 - 0x2b56];
+
+    Unk_020ffadc();
+    virtual ~Unk_020ffadc();
+    virtual int run();
 };
 
 extern "C" {
@@ -23,6 +31,7 @@ u32 func_0208a058(Unk_020ffadc* p);
 void func_0208a05c(Unk_020ffadc* p);
 void func_0208a060(Unk_020ffadc* p);
 void func_0208a064(Unk_020ffadc* p);
+void func_0208a06c(Unk_020ffadc* p);
 }
 
 #endif

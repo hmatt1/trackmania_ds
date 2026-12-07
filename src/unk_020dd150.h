@@ -16,7 +16,7 @@ struct Unk_020dd150 {
     virtual ~Unk_020dd150() {}
     virtual BOOL vf2() = 0;  // open
     virtual s32 vf3(void* buf, s32 size) = 0;  // read
-    virtual s32 vf4() = 0;
+    virtual s32 vf4(const void* buf, u32 size) = 0;  // write
     virtual void vf5() = 0;  // close
     virtual s32 vf6() = 0;  // size
 };

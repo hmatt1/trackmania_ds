@@ -13,7 +13,7 @@ struct Unk_0207a984 {
 
     Unk_0207a984(u32 prio);
     virtual ~Unk_0207a984();
-    virtual void run() = 0;
+    virtual int run() = 0;  // the network object's (src/unk_0208a048.cpp) returns 0
     void func_0207a928();
     void func_0207a918();
 };

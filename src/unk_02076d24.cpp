@@ -115,7 +115,7 @@ s32 dsPackedFile::vf6() {
     return getSize();
 }
 
-s32 dsPackedFile::vf4() {
+s32 dsPackedFile::vf4(const void* buf, u32 size) {
     return 0;
 }
 

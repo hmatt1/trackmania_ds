@@ -21,7 +21,7 @@ struct dsPackedFile : Unk_020dd150 {
     virtual ~dsPackedFile();
     virtual BOOL vf2();
     virtual s32 vf3(void* buf, s32 size);
-    virtual s32 vf4();
+    virtual s32 vf4(const void* buf, u32 size);
     virtual void vf5();
     virtual s32 vf6();
 

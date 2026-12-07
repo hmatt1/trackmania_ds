@@ -441,7 +441,7 @@ struct Unk_020f5720 : Unk_020e0548, Unk_0207a984 {
     Unk_020f5720();
     // REVISIT: run() is declared before the destructor for the vtable's order (run, then D1, D0, after the
     // interface's slots); where the original declared them is not known.
-    virtual void run();
+    virtual int run();
     virtual ~Unk_020f5720();
     static void func_02076560();  // creates the file system and starts its thread
     virtual Unk_020dd150* vf0(const char* path, int mode);

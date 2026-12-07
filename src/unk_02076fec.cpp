@@ -60,7 +60,7 @@ s32 dsRawFile::vf6() {
     return getLength();
 }
 
-s32 dsRawFile::vf4() {
+s32 dsRawFile::vf4(const void* buf, u32 size) {
     return -1;
 }
 
