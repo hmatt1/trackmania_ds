@@ -18030,12 +18030,12 @@ from:0x02097da8 kind:load to:0x020f361c module:main
 from:0x02097dac kind:load to:0x020f35e0 module:main
 from:0x02097db0 kind:load to:0x020e1af0 module:main
 from:0x02097e02 kind:thumb_call to:0x02077280 module:main
-from:0x02097e0c kind:load to:0x020e1a98 module:main
+from:0x02097e0c kind:load to:0x020e1a90 add:0x8 module:main
 from:0x02097e10 kind:load to:0x020dd310 add:0x8 module:main
-from:0x02097e64 kind:load to:0x020e1a98 module:main
+from:0x02097e64 kind:load to:0x020e1a90 add:0x8 module:main
 from:0x02097e68 kind:load to:0x020dd310 add:0x8 module:main
 from:0x02097ea8 kind:load to:0x020dd310 add:0x8 module:main
-from:0x02097eac kind:load to:0x020e1a98 module:main
+from:0x02097eac kind:load to:0x020e1a90 add:0x8 module:main
 from:0x02097ebc kind:load to:0x020e1b04 module:main
 from:0x02097ed8 kind:arm_call_thumb to:0x02077280 module:main
 from:0x02097ee4 kind:load to:0x020e1b04 module:main

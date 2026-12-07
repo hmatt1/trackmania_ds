@@ -17,6 +17,7 @@ struct Unk_020f362c {
     virtual u32 vf2();
     virtual u32 vf3(u32 a, void* buf, u32 n);
     virtual int vf4(u32 a, void* buf, u32 n);
+    virtual void vf5(u8 v);
 };
 
 struct Unk_020ffd2c {
