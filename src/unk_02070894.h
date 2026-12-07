@@ -56,6 +56,16 @@ struct Unk_02070894 : Unk_020578d4 {
     void func_0203e450(const H& h);
     void func_0203e46c(const H& h);
     int getUnk4A() const { return unk_4A; }
+    // REVISIT: inline setters, from the order of the stores in src/unk_020cdfec.cpp (the values are read before the
+    // object is); their real form is not known.
+    void setUnk2C(s32 a, s32 b) {
+        unk_2C = a;
+        unk_30 = b;
+    }
+    void setUnk46(u16 v) {
+        unk_4E_6 = 0;
+        unk_46 = v;
+    }
     Unk_02084368* getUnk0C();
 
     static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fbef4, p, size, size); }
