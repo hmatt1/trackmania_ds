@@ -13,6 +13,7 @@
 #include "unk_020ded30.h"
 #include "unk_020e54c0.h"
 #include "unk_020ffbe0.h"
+#include "unk_0208a344.h"
 
 extern "C" {
 u32 func_0208a390(const char* s);
@@ -330,6 +331,9 @@ Unk_0208e034::~Unk_0208e034() {
     data_020ffbe4--;
 }
 
+// REVISIT: the ROM calls vf4, vf3, 0x0208c494 and the text node's 0x0208fd64 from the choice node (0x020e11c4)
+// where this compiler would inline them; the pragma stands for whatever kept them out of line in the original.
+#pragma auto_inline off
 void Unk_0208e034::vf4() {
     if (unk_70.id >= 0 && data_020ffc08->unk_20 != 0) {
         for (int i = 0; i < unk_78; i++) {
@@ -338,6 +342,7 @@ void Unk_0208e034::vf4() {
     }
     func_0208b8f0(3);
 }
+#pragma auto_inline reset
 
 void Unk_0208e034::func_0208b8f0(int s) {
     if (s == unk_0C) {
@@ -576,6 +581,7 @@ bool Unk_0208e034::func_0208c328(u32 id) {
     return false;
 }
 
+#pragma auto_inline off
 void Unk_0208e034::func_0208c494(u8 v) {
     unk_4D = v;
     for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {
@@ -584,6 +590,7 @@ void Unk_0208e034::func_0208c494(u8 v) {
         }
     }
 }
+#pragma auto_inline reset
 
 void Unk_0208e034::func_0208c4d8(u8 v) {
     if (unk_4F == v) {
@@ -742,6 +749,7 @@ fx32 func_0208e1f4(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir) {
 }
 
 
+#pragma auto_inline off
 void Unk_0208e034::vf3(u32 key) {
     switch (unk_14) {
     case 0:
@@ -755,6 +763,7 @@ void Unk_0208e034::vf3(u32 key) {
         break;
     }
 }
+#pragma auto_inline reset
 
 s32 Unk_0208e034::vf2() {
     if (unk_6C > 0) {
@@ -1144,10 +1153,12 @@ void Unk_0208fd8c::func_0208fbfc(const char* s) {
     unk_4C = old;
 }
 
+#pragma auto_inline off
 void Unk_0208fd8c::func_0208fd64(const char* name) {
     Unk_020ffbe0* t = data_020ffbe0;
     func_0208fbfc(func_0208a4a4(t, func_0208a4c8(t, name)));
 }
+#pragma auto_inline reset
 
 Unk_0208fd8c::Unk_0208fd8c(const char* s, fx32 x, fx32 y, const Unk_0203fb84_T<Unk_0208afe0>& font, s32 halign,
                            s32 valign, fx32 width)
@@ -1375,4 +1386,142 @@ Unk_02090a08::Unk_02090a08(Unk_0203fb84_T<Unk_02057d90> layer, s32 mode)
 Unk_02090a08::Unk_02090a08() : unk_10(0), unk_18(1), unk_19(1), unk_1C(0), unk_20(0), unk_24(-1) {
     unk_08 = new Unk_0208e034(0, 0, 0, 0, -1);
     unk_08->unk_4C = 100;
+}
+
+// One choice of a choice node: a string of its own (deleted with the node) or a text number of data_020ffbe0.
+struct Unk_0208eeec_Entry {
+    u8 unk_00;
+    u32 unk_04;
+};
+
+// A node to choose one of several texts with the pad's left and right (vtable 0x020e11c4): the choices unk_94, the
+// one shown unk_A0 (drawn by the text node unk_A8; unk_A4 a second text node), the arrows unk_AC (left) and unk_B0
+// (right).
+struct Unk_0208f1e8 : Unk_0208e034 {
+    std::vector<Unk_0208eeec_Entry> unk_94;
+    u32 unk_A0;
+    Unk_Ptr<Unk_0208fd8c> unk_A4;
+    Unk_Ptr<Unk_0208fd8c> unk_A8;
+    Unk_Ptr<Unk_0208e034> unk_AC;
+    Unk_Ptr<Unk_0208e034> unk_B0;
+    u8 unk_B4;
+    u8 unk_B5;
+    u8 unk_B6;
+    u8 unk_B7;
+
+    virtual ~Unk_0208f1e8();
+    virtual s32 vf2();
+    virtual void vf3(u32 key);
+    virtual void vf4();
+    const char* getText() const {
+        const Unk_0208eeec_Entry& e = unk_94[unk_A0];
+        const char* s = (const char*)e.unk_04;
+        if (e.unk_00 != 0) {
+            s = func_0208a4a4(data_020ffbe0, e.unk_04);
+        }
+        return s;
+    }
+    void show() {
+        const char* t = getText();
+        unk_A8->func_0208fbfc(t);
+        unk_A8->func_0208c494(unk_53 != 0 ? 0 : unk_B7);
+    }
+    void func_0208e9e0();
+    void func_0208e9fc(bool a, u8 b);
+    void func_0208ea54(u32 i);
+    void func_0208eeec(const char* s);
+    void func_0208ef8c(const char* name);
+    void func_0208f024(const char* name);
+};
+
+void Unk_0208f1e8::func_0208e9e0() {
+    unk_AC->func_0208c4d8(0);
+    unk_B0->func_0208c4d8(0);
+}
+
+void Unk_0208f1e8::func_0208e9fc(bool a, u8 b) {
+    u8 v = a == 0;
+    func_0208c008(v);
+    unk_50 = v;
+    unk_51 = v;
+    if (!a) {
+        b = 0;
+    }
+    unk_B7 = b;
+    unk_A4->func_0208c494(unk_B7);
+    unk_A8->func_0208c494(unk_B7);
+}
+
+void Unk_0208f1e8::func_0208ea54(u32 i) {
+    unk_A0 = i;
+    show();
+}
+
+void Unk_0208f1e8::vf4() {
+    Unk_0208e034::vf4();
+    // REVISIT: the ROM tests unk_B6 after the call and does nothing either way.
+    if (unk_B6 != 0) {
+        return;
+    }
+}
+
+void Unk_0208f1e8::vf3(u32 key) {
+    if (unk_53 != 0 && key == 0x20) {
+        if (unk_94.size() == 0) {
+            return;
+        }
+        if (unk_A0 == 0) {
+            unk_A0 = unk_94.size() - 1;
+        } else {
+            unk_A0 = unk_A0 - 1;
+        }
+        show();
+        unk_AC->vf4();
+    } else if (unk_53 != 0 && key == 0x10) {
+        if (unk_94.size() == 0) {
+            return;
+        }
+        if (unk_A0 == unk_94.size() - 1) {
+            unk_A0 = 0;
+        } else {
+            unk_A0 = unk_A0 + 1;
+        }
+        show();
+        unk_B0->vf4();
+    } else {
+        Unk_0208e034::vf3(key);
+    }
+}
+
+void Unk_0208f1e8::func_0208eeec(const char* s) {
+    u32 len = func_0208a390(s);
+    Unk_0208eeec_Entry e;
+    e.unk_00 = 0;
+    char* c = new char[len + 1];
+    e.unk_04 = (u32)c;
+    func_0208a388(c, s);
+    unk_94.push_back(e);
+    if (unk_94.size() == 1) {
+        unk_A8->func_0208fbfc(s);
+    }
+}
+
+void Unk_0208f1e8::func_0208ef8c(const char* name) {
+    Unk_0208eeec_Entry e;
+    e.unk_00 = 1;
+    e.unk_04 = func_0208a4c8(data_020ffbe0, name);
+    unk_94.push_back(e);
+    if (unk_94.size() == 1) {
+        unk_A8->func_0208fd64(name);
+    }
+}
+
+void Unk_0208f1e8::func_0208f024(const char* name) { unk_A4->func_0208fd64(name); }
+
+Unk_0208f1e8::~Unk_0208f1e8() {
+    for (std::vector<Unk_0208eeec_Entry>::iterator it = unk_94.begin(); it != unk_94.end(); it++) {
+        if (it->unk_00 == 0) {
+            delete[] (char*)it->unk_04;
+        }
+    }
 }
