@@ -40,3 +40,37 @@ From the low address, one object at a time, as for blocks 1 to 3. The first obje
 | `0x020958a4`..`0x020971c4` | Thumb | the scene/track loader (`".hzc"`, `"graphics"`, `"scenes"`, `"2dmaps"`), `Unk_02097188` |
 | `0x020971c4`..`0x02097eb0` | Thumb | the save screen (`"savescreen"`, `"Saving"`, `"Deleting"`, `"ErrorSaveFailed"`), `Unk_02097e6c` |
 | `0x02097eb0`.. | ARM | |
+
+## The bulk: `0x0209d598`..`0x020c4f64` (map, 2026-12-08)
+
+`windows/unit_bounds.py` offers no cut after `0x0209d984` (the vtable rule: vtables refer to functions all over the
+range), so the map below cuts after each class constructor instead, the end mark the survey found for state
+classes. A piece can still hold more than one object (several constructors' classes in one file, or a file whose
+constructor is not last). "data" is the range of `0x020d....`/`0x020e....` addresses the piece's code loads,
+shared strings included, so it is wider than the piece's own `.data`. Sizes in bytes, A/T the count of ARM and
+Thumb functions, "largest" the biggest function.
+
+| range | size | A/T | largest | data loaded | ends with | strings it loads |
+|---|---|---|---|---|---|---|
+| `0x0209d598`..`0x0209d984` | `0x3ec` | 6/0 | `0x12c` | none | | six ARM functions, each its own cut |
+| `0x0209d984`..`0x0209da74` | `0xf0` | 3/0 | `0x90` | `0x020e1c40` | `Unk_020ffc60` C1 | |
+| `0x0209da74`..`0x020a759c` | `0x9b28` | 166/0 | `0xa24` (`0x020a35c0`; also `0x020a0a74` `0x974`, `0x020a17c0` `0x9d0`, `0x020a25a8` `0x870`, `0x020a3fe4` `0x9bc`) | `0x020dd388`..`0x020e2070` | `Unk_027e0ba4` C1 | `"network/font"`, `"desert"`, `"rally"`; includes the particle classes with virtual bases `0x0209f470`..`0x0209f8cc` and the class with constructor `0x0209f3d8` |
+| `0x020a759c`..`0x020a7a0c` | `0x470` | 11/0 | `0x1a8` | `0x020e207c`..`0x020e2080` | `Unk_020a79ac` C1 | |
+| `0x020a7a0c`..`0x020a863c` | `0xc30` | 10/0 | `0x730` | `0x020e208c`..`0x020e20bc` | `Unk_020a85ec` C1 | |
+| `0x020a863c`..`0x020a952c` | `0xef0` | 1/15 | `0x7dc` | `0x020e20c8`..`0x020e247d` | `Unk_020ffca8` C1 | `"config/vehicles"`, `"carParams"`, `"SideFriction"` |
+| `0x020a952c`..`0x020aa68c` | `0x1160` | 5/39 | `0x264` | `0x020e20d0`..`0x020e2960` | `Unk_027e0ba8` C1 | `"tree::insert length error"` |
+| `0x020aa68c`..`0x020af860` | `0x51d4` | 40/13 | `0x2a1c` (`0x020ace10`; also `0x020aaf88` `0xb14`, `0x020abe68` `0x8ac`) | `0x020e2990`..`0x020e2bdc` | `Unk_020ffcac` C1 | `"config/cameras"`, `"cameras"`, `"Chase1Height"` |
+| `0x020af860`..`0x020b00e8` | `0x888` | 23/0 | `0x290` | `0x020e2e04`..`0x020e2e18` | `Unk_020b00a4` C1 | |
+| `0x020b00e8`..`0x020b1070` | `0xf88` | 9/12 | `0x4cc` | `0x020db4d8`..`0x020e2e8c` | `Unk_020b104c` C1 | |
+| `0x020b1070`..`0x020b3a74` | `0x2a04` | 24/30 | `0x810` (`0x020b31e4`) | `0x020db504`..`0x020e2fac` | `Unk_020b39f4` C1 | `"HUD/cell/HUD_UI_palette"`, `"HUD/cell/HUD_Small"`, `"TargetText"` |
+| `0x020b3a74`..`0x020b536c` | `0x18f8` | 28/11 | `0x34c` | `0x020e2fb4`..`0x020e3020` | `Unk_020b5344` C1 | |
+| `0x020b536c`..`0x020b8b00` | `0x3794` | 30/17 | `0xacc` (`0x020b6408`) | `0x020e3024`..`0x020e30f0` | `Unk_020b8ad0` C1 | `"HotSeatPlayer"`, `"HUD/Cell/updownsprites"` |
+| `0x020b8b00`..`0x020bba1c` | `0x2f1c` | 19/32 | `0x928` (`Unk_020bb914::vf25`) | `0x020db554`..`0x020e3224` | `Unk_020bb9d0` C1 | the base `Unk_020bb914` (`src/unk_020bb914.h`) is here; `"hud/screen/pausebottomsc"`, `"FE/Cell/FrontEnd"` |
+| `0x020bba1c`..`0x020bd5f8` | `0x1bdc` | 0/47 | `0x270` | `0x020db574`..`0x020e33bc` | `Unk_020ffd2c` C1 | `"config/SkinShop"`, `"config/TrackShop"` |
+| `0x020bd5f8`..`0x020bdbf0` | `0x5f8` | 19/0 | `0x20c` | `0x020e33f8`..`0x020e34de` | `Unk_020bdba4` C1 | `"Editor/Screen/help_all"`, `"YesButtonText"`; vtable `0x020e33f8` |
+| `0x020bdbf0`..`0x020c2230` | `0x4640` | 8/87 | `0x5e4` | `0x020db5ac`..`0x020e3c23` | `Unk_020be9b8`, `Unk_020bef3c`, `Unk_020bf250`, `Unk_020bf4a0`, `Unk_020bf780`, `Unk_020bf804`, `Unk_020bfb78`, `Unk_020bfee4`, `Unk_020c2218` C1 | the race result screens (`"NetClientResult"`, `"HotSeatWinner"`, `"NextRaceButton"`, ...). Eight vtables of `0x78` bytes (`0x020e3508`..`0x020e38c8`, `Unk_020bb914`'s 28 slots) and their base's at `0x020e38c8`, then one string pool (`0x020e39c5`..) that the code of all of them loads: one translation unit, about 95 functions |
+| `0x020c2230`..`0x020c45f8` | `0x23c8` | 4/10 | `0x10de` (`0x020c30b8`) | `0x020db5bc`..`0x020e3d0d` | `Unk_020c4580` C1 | `"Editor/cell/EditorTop"`, `"%.2d:%.2d:%.2d"` |
+| `0x020c45f8`..`0x020c4f64` | `0x96c` | 11/0 | `0x614` | `0x020db5d8`..`0x020e3ecf` | `Unk_020c4f0c` C1 | `"Validate1StartPiece"`, `"ValidateOnly1Start"` |
+
+Skipped for now (a function over about `0x800` bytes): `0x0209da74`..`0x020a759c`, `0x020aa68c`..`0x020af860`,
+`0x020b1070`..`0x020b3a74`, `0x020b536c`..`0x020b8b00`, `0x020b8b00`..`0x020bba1c`, `0x020c2230`..`0x020c45f8`.
