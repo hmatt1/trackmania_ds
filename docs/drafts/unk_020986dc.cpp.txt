@@ -527,7 +527,11 @@ static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
 // REVISIT: an inline taking the piece gives the ROM's order (the piece read before the table); its name is a
 // placeholder for overlay 2's 0x02126e44.
 static inline BOOL Unk_0210a098_isE44(Unk_0210a098* p) {
-    return func_ov002_02126e44(data_ov002_0212e678, p->unk_00);
+    u32 id = 0;
+    for (int i = 0; i < 1; i++) {
+        id = p->unk_00;
+    }
+    return func_ov002_02126e44(data_ov002_0212e678, id);
 }
 
 // How high a piece can go (fx32).
@@ -1404,7 +1408,13 @@ void Unk_0209d25c::vf3(int arg) {
     unk_64 = 0;
     unk_68 = 0;
     Unk_027e0bac* items = data_027e0bac;
-    s32 v = Unk_0209d25c_recValue(g->unk_20);
+    // REVISIT: the loop is a stand-in for whatever control flow put the index's load first (compiler notes,
+    // "Argument before the object").
+    s32 idx = 0;
+    for (int i = 0; i < 1; i++) {
+        idx = g->unk_20;
+    }
+    s32 v = Unk_0209d25c_recValue(idx);
     unk_6C = 2;
     if (v == 0) {
         unk_6C = 1;
@@ -2174,8 +2184,13 @@ void Unk_0209d25c::func_02099054() {
     MIi_CpuCopyFast(&data_020f35e0->func_0203dc64(0)->unk_28->unk_28, unk_AC, 0x30);
     unk_54->vf13();
     Unk_027e0bac* items = data_027e0bac;
-    // REVISIT: the ROM loads data_020ffc58->unk_20 before the record (and keeps the 3 for unk_6C); not reproduced yet.
-    s32 v = ((Unk_02098704_Rec*)data_020f361c->unk_04[data_020f361c->unk_02 * 3].unk_00)->unk_14[data_020ffc58->unk_20];
+    // REVISIT: the loop is a stand-in for whatever control flow put the index's load first (compiler notes,
+    // "Argument before the object").
+    s32 idx = 0;
+    for (int i = 0; i < 1; i++) {
+        idx = data_020ffc58->unk_20;
+    }
+    s32 v = Unk_0209d25c_recValue(idx);
     unk_6C = 2;
     if (v == 0) {
         unk_6C = 1;
@@ -2286,7 +2301,15 @@ void Unk_0209d25c::func_02098b48(int mode) {
     Unk_ov002_0212e240* ui = data_ov002_0212e240;
     switch (mode) {
     case 1:
-        func_ov002_0210ae80(unk_58, (u8)ui->unk_12C);
+        {
+            // REVISIT: the loop is a stand-in for whatever control flow put the argument's load first (compiler
+            // notes, "Argument before the object").
+            int v = 0;
+            for (int i = 0; i < 1; i++) {
+                v = ui->unk_12C;
+            }
+            func_ov002_0210ae80(unk_58, (u8)v);
+        }
         func_ov002_021039a0(ui, 0);
         if (unk_A8 != 1) {
             unk_108 = 0;

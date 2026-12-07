@@ -747,6 +747,23 @@ In both keyboard calls the ROM's order came only from the two together: a non-vi
 alone leaves 6 rows. Both are REVISIT stand-ins; the original probably had an inline getter of the language with a
 real test in it (for instance one that maps a missing language to a default) that the optimiser could fold here.
 
+The loop stand-in works for plain loads too: wrapping the load the ROM does first in `for (int i = 0; i < 1;
+i++) { v = ...; }` and passing `v` matched four functions of the puzzle editor (draft `unk_020986dc`): a call's
+second argument loaded before its first (0x02098b48), and an array index loaded before the array's base
+(0x02099054, vf3). Put the loop around the value that comes first, not the other one (around the other: 4 rows
+instead of 0 in 0x02099b7c).
+
+## Copies: memcpy against the implicit copy (2026-12-08)
+
+An inlined `memcpy` of a constant size computes the destination address first; the implicit member-by-member copy
+(`*this = other`, or the default copy assignment) computes the source first. For a char array member that the ROM
+copies with the destination in the first register, write `memcpy(a, other.a, sizeof(a))` (0x02093718, linked).
+
+## A local index assigned twice (2026-12-08)
+
+`c[j + off]` in a loop lets mwcc hoist `c + off` out of the loop (an extra register). `u32 k = j; k += off; c[k]`
+keeps the ROM's `add ip, j, off; ldrb [c, ip]` on every pass (0x02088bc4's first loop); `u32 k = j + off` does not.
+
 ## Stack slots: where a value goes (2026-12-08)
 
 Worked out on the network race texts (`0x020c6010`'s `func_020c6694`), the choice node's constructor and touch
