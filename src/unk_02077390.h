@@ -68,6 +68,7 @@ struct elVisualParticle : Unk_020578d4 {
     elVisualParticle();
     virtual ~elVisualParticle();
 
+    static void* operator new(size_t size) { return func_0207a784(&data_020fc0ec, size, size); }
     static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fc0ec, p, size, size); }
 };
 
