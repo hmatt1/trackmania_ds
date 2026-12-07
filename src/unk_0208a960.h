@@ -243,13 +243,15 @@ struct Unk_0208bdb0_V {
     virtual bool vf2(Unk_Ptr<Unk_0208e034> node) = 0;
 };
 
+// The two visitors leave their destructors implicit: declared `virtual ~X() {}` the copies at the end of
+// src/unk_0208fe88.o come out class by class (base D1, D0, then each class's vf2 and D0), not the ROM's D0, D0, base
+// D1, D0, vf2, vf2.
 // Moves each node it visits by (unk_04, unk_08) over unk_0C frames (vtable 0x020e1264).
 struct Unk_02090bcc_V : Unk_0208bdb0_V {
     fx32 unk_04;
     fx32 unk_08;
     int unk_0C;
     Unk_02090bcc_V(fx32 x, fx32 y, int time) : unk_04(x), unk_08(y), unk_0C(time) {}
-    virtual ~Unk_02090bcc_V() {}
     virtual bool vf2(Unk_Ptr<Unk_0208e034> node) {
         node->func_0208c7ec(node->unk_20.x + unk_04, node->unk_20.y + unk_08, unk_0C);
         return true;
@@ -263,7 +265,6 @@ struct Unk_02090be8_V : Unk_0208bdb0_V {
     fx32 unk_08;
     int unk_0C;
     Unk_02090be8_V(fx32 x, fx32 y, int time) : unk_04(x), unk_08(y), unk_0C(time) {}
-    virtual ~Unk_02090be8_V() {}
     virtual bool vf2(Unk_Ptr<Unk_0208e034> node) {
         fx32 y = node->unk_20.y;
         fx32 x = node->unk_20.x;
