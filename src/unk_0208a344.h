@@ -1,4 +1,4 @@
-// String functions of another object: 0x0208a344 formats into a buffer (vsnprintf; returns the buffer) and
+// String functions of src/unk_0208a21c.cpp: 0x0208a344 formats into a buffer (vsnprintf; returns the buffer) and
 // 0x0208a388 copies a string.
 #ifndef UNK_0208A344_H
 #define UNK_0208A344_H
