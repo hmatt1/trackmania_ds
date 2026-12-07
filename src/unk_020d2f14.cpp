@@ -28,7 +28,7 @@ struct Unk_020aca90 : Unk_0208e034 {
     virtual ~Unk_020aca90();
     virtual void vf6(s32 language);
     virtual void vf7();
-    // REVISIT: an inline wrapper for the order of vf8's loads (the argument before the object).
+    // REVISIT: a non-virtual wrapper; with Unk_020ffbe0_getUnk00() it gives the ROM's order of vf8's loads.
     void func_vf6(s32 language) { vf6(language); }
 };
 
@@ -49,7 +49,6 @@ Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 // REVISIT: the keyboard's functions (0x020b06f4, 0x020b07c0; 0x020cb6e4 makes its node, ARM)
 void func_020b06f4(Unk_020aca90* p, int v);
 char func_020b07c0(Unk_020aca90* p, s32 key);
-Unk_Ptr<Unk_0208e034> func_020cb6e4(Unk_020aca90* p);
 
 // the message box (overlay 3, Thumb)
 void func_ov003_0211b558(const char* s);
@@ -60,6 +59,8 @@ void func_ov003_0211b68c(int v);
 void func_ov003_0211b6c4(const char* s);
 void func_ov003_0211b6fc(int v);
 }
+// 0x020cb6e4 (ARM, src/unk_020caeec.cpp) makes the keyboard's node.
+Unk_Ptr<Unk_0208e034> func_020cb6e4(Unk_020aca90* p);
 
 // ---- the unit ----
 
@@ -140,7 +141,7 @@ void Unk_020d3744::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         a.ptr->func_0209073c(func_0208f868(title.ptr));
     }
     unk_88 = func_020aca90(data_020ffcac, 0);
-    unk_88->func_vf6(data_020ffbe0->unk_00);
+    unk_88->func_vf6(Unk_020ffbe0_getUnk00());
     b.ptr->func_0209073c(func_020cb6e4(unk_88.ptr));
     unk_58 = func_02090fa4(m, (char*)unk_64, data_020ffdcc.x, data_020ffdcc.y, 2, 1, 0, 0xfc000);
     if (!one) {

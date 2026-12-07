@@ -24971,11 +24971,11 @@ from:0x020d360c kind:thumb_call to:0x02112250 module:overlay(3)
 from:0x020d361c kind:load to:0x020e54c4 module:main
 from:0x020d36a2 kind:thumb_call to:0x02112880 module:overlay(3)
 from:0x020d36a8 kind:thumb_call to:0x02077280 module:main
-from:0x020d36b0 kind:load to:0x020e535c module:main
+from:0x020d36b0 kind:load to:0x020e5354 add:0x8 module:main
 from:0x020d3736 kind:thumb_call to:0x02112880 module:overlay(3)
-from:0x020d3740 kind:load to:0x020e535c module:main
+from:0x020d3740 kind:load to:0x020e5354 add:0x8 module:main
 from:0x020d374a kind:thumb_call to:0x02112a20 module:overlay(3)
-from:0x020d37ac kind:load to:0x020e535c module:main
+from:0x020d37ac kind:load to:0x020e5354 add:0x8 module:main
 from:0x020d37c0 kind:arm_call to:0x02004ca4 module:main
 from:0x020d37d4 kind:load to:0x020dd38c module:main
 from:0x020d37d8 kind:load to:0x020f3638 module:main
