@@ -597,7 +597,7 @@ void Unk_020f3618::func_0204006c() {
     data_020ffc5c->func_020955d8(&unk_8DC, sizeof(unk_8DC), 0);
 }
 
-u32 Unk_020f3618::func_02040064() {
+s32 Unk_020f3618::func_02040064() {
     return 0x258000;
 }
 

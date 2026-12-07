@@ -1,7 +1,3 @@
-// Draft of src/unk_020c6010.cpp (0x020c6010..0x020c70c0, .data 0x020e4218..0x020e42b0): Unk_020c6ffc. 14 of 15
-// functions match; func_020c6694 (0x850 bytes) matches except for the order of its six spill slots (24 rows). See
-// docs/2026-12-07_object_020c6010_notes.md for the header changes it needs and the symbol renames.
-
 // 0x020c6010..0x020c70c0 (.text), 0x020e4218..0x020e42b0 (.data): one translation unit, ARM code (the class's
 // small functions, between nitro/code32.h and nitro/codereset.h) then Thumb code.
 //
@@ -99,15 +95,20 @@ struct Unk_020c6ffc {
         unk_158.func_0210e8e0(unk_1FC);
         unk_158.func_0210eb34(unk_1F9);
     }
-    void updatePoints() {
-        const char* name = unk_1FC == 0 ? "PointsLimitText2" : "PointsLimitText";
-        Unk_020ffbe0* t = data_020ffbe0;
-        const char* fmt = func_0208a4a4(t, func_0208a4c8(t, name));
-        char buf[128];
-        func_0208a344(buf, sizeof(buf), fmt, unk_200, unk_1FC);
-        unk_1BC->func_0208fbfc(buf);
-    }
+    void updatePoints();
 };
+
+// Defined out of the class body: its strings then open the unit's one string pool (0x020e4218), as in the ROM;
+// in the body they get pools of their own. The calls inline it, and the link drops the unreferenced copy.
+void Unk_020c6ffc::updatePoints() {
+    const char* name = unk_1FC == 0 ? "PointsLimitText2" : "PointsLimitText";
+    Unk_020ffbe0* t = data_020ffbe0;
+    const char* fmt = func_0208a4a4(t, func_0208a4c8(t, name));
+    char buf[128];
+    func_0208a344(buf, sizeof(buf), fmt, unk_200, unk_1FC);
+    unk_1BC->func_0208fbfc(buf);
+}
+
 
 // The font for a text: `font` if the text fits in it, else `smaller`.
 static inline const char* Unk_020c6010_text(const char* name) {
@@ -115,6 +116,9 @@ static inline const char* Unk_020c6010_text(const char* name) {
     return func_0208a4a4(t, func_0208a4c8(t, name));
 }
 
+// REVISIT: the font set read through an inline getter: its value then takes the last spill slot (sp+44), as in the
+// ROM's func_020c6694; read directly it is slotted with the declared locals.
+static inline Unk_020ffc08* Unk_020c6010_fonts() { return data_020ffc08; }
 static inline s32 Unk_020c6010_width(const Unk_Ptr<Unk_0208afe0>& f, const char* s) {
     return func_0208a960(f.ptr, s);
 }
@@ -133,9 +137,8 @@ Unk_020c6ffc::~Unk_020c6ffc() {
 
 void Unk_020c6ffc::func_020c6694(s32 count, u8 points, s32 limit) {
     fx32 step;
-    fx32 y;
     Unk_020ffc08* fonts;
-    fonts = data_020ffc08;
+    fonts = Unk_020c6010_fonts();
     Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
     unk_00 = new Unk_02090a08(layer, 0);
     unk_04 = new Unk_02090a08(layer, 1);
@@ -144,25 +147,29 @@ void Unk_020c6ffc::func_020c6694(s32 count, u8 points, s32 limit) {
     Unk_Vec2 pos;
     pos.x = 0xaa000;
     pos.y = 0x64000;
-    y = 0x60000;
+    // REVISIT: the names' position as a struct: its y is then slotted after the scalar locals and temporaries
+    // (sp+40), as in the ROM; as a plain fx32 it takes the slot after step.
+    Unk_Vec2 namePos;
+    namePos.x = 0x1a000;
+    namePos.y = 0x60000;
     step = 0x14000;
     if (unk_1D4 == 2) {
         pos.y += 0xe000;
-        y += 0xe000;
+        namePos.y += 0xe000;
         step = 0x20000;
     } else if (unk_1D4 == 3) {
         pos.y += 0x8000;
-        y += 0x8000;
+        namePos.y += 0x8000;
         step = 0x16000;
     }
     for (int i = 0; i < unk_1D4; i++) {
         unk_08[i].func_0210ed60(pos, 1, 0, 0, 0, 1);
         unk_08[i].func_0210e918(1);
-        unk_1AC[i] = func_02090fa4(fonts, data_020f3618->func_02041104(i)->unk_00, 0x1a000, y, 0, 0, 0, 0xfc000);
+        unk_1AC[i] = func_02090fa4(fonts, data_020f3618->func_02041104(i)->unk_00, namePos.x, namePos.y, 0, 0, 0, 0xfc000);
         unk_1AC[i]->func_0208c494(i == func_ov002_02120074(data_027e0bb4)->unk_50 ? 4 : 0);
         unk_04->func_0209073c(func_0208f868(unk_1AC[i].ptr));
         pos.y += step;
-        y += step;
+        namePos.y += step;
     }
     for (int i = 0; i < unk_1D4; i++) {
         unk_1D8[i] = 0;

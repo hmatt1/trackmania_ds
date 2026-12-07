@@ -92,7 +92,7 @@ struct Unk_020f3618 {
     Unk_020f3618();
     BOOL func_0203ff90(s32* out);
     void func_02040044();
-    static u32 func_02040064();
+    s32 func_02040064();
     void func_0204006c();
     void func_0204009c();
     void func_020400a8();

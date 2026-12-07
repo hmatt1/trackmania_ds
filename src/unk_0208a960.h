@@ -240,7 +240,7 @@ struct Unk_0208e034 : Unk_020065f0 {
     Unk_Ptr<Unk_0208e034> func_0208c1d4();
     bool func_0208c2a8(Unk_Ptr<Unk_0208e034> target);
     bool func_0208c328(u32 id);
-    void func_0208c494(u8 v);
+    void func_0208c494(int v);
     void func_0208c4d8(u8 v);
     // Moving (0x0208c6b4, out of line in the walk).
     bool isMoving() const { return unk_58 != 0 || unk_5C != 0; }

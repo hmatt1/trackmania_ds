@@ -26,7 +26,8 @@ struct Unk_027e0bb4_Elem {
     virtual void vf8();
     u8 unk_04[0x48];
     Unk_027e0bb4_4C* unk_4C;
-    u8 unk_50[8];
+    s32 unk_50;
+    u8 unk_54[4];
     u32 unk_58;
     u8 unk_5C[0x4c];
     s32 unk_A8;
