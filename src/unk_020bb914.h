@@ -82,8 +82,8 @@ struct Unk_020bb914 : Unk_02042750 {
     virtual void vf16();
     virtual void vf17(u32 i);
     virtual void vf18();
-    virtual BOOL vf19();
-    virtual BOOL vf20();
+    virtual const char* vf19();  // the base returns 0
+    virtual const char* vf20();  // the base returns 0
     virtual const char* vf21();
     virtual const char* vf22();
     virtual const char* vf23();
