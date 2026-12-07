@@ -18,7 +18,11 @@
 // REVISIT: the fields are what src/unk_020c5d20.cpp and src/unk_020d2f14.cpp use.
 struct Unk_ov003_02112a20 : Unk_02042750 {
     s32 unk_10;
-    u8 unk_14[0x40 - 0x14];
+    s32 unk_14;
+    s32 unk_18;
+    s32 unk_1C;
+    u8 unk_20;
+    u8 unk_21[0x40 - 0x21];
     Unk_Ptr<Unk_02090a08> unk_40;
     Unk_Ptr<Unk_02090a08> unk_44;
     u8 unk_48[0x58 - 0x48];
@@ -30,7 +34,7 @@ struct Unk_ov003_02112a20 : Unk_02042750 {
     virtual void vf4(int arg);
     virtual void vf5(int arg);
     virtual void vf6(u32 flags);
-    virtual void vf7();
+    virtual void vf7(int arg);  // 0x020d058c passes its argument on; 0x0211043c does not read it
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual void vf9() {}                // 0x020c5d9c
     virtual const char* vf10();
@@ -39,17 +43,25 @@ struct Unk_ov003_02112a20 : Unk_02042750 {
     virtual void vf13(s32 a, int b, int c, int d, int e);
     virtual void vf14();
 
-    // REVISIT: inline ARM functions (copies at 0x020d0714 and 0x020d06f4 in the object at 0x020cf7e8, not linked
-    // yet), declared here without their bodies so that no other unit makes a copy.
+    // Inline ARM functions: their copies are 0x020d0714 and 0x020d06f4 in src/unk_020cf7e8.cpp, which defines
+    // UNK_OV003_0211FBB0_GETTERS.
+    // REVISIT: the other units see them without their bodies, so that they make no copies of them.
+#ifdef UNK_OV003_0211FBB0_GETTERS
+    Unk_Ptr<Unk_02090a08> func_020d0714() { return unk_40; }
+    Unk_Ptr<Unk_02090a08> func_020d06f4() { return unk_44; }
+#else
     Unk_Ptr<Unk_02090a08> func_020d0714();
     Unk_Ptr<Unk_02090a08> func_020d06f4();
+#endif
 };
 
-// constructor 0x0211113c
+// constructor 0x0211113c, destructor 0x02110f34
 struct Unk_ov003_0211113c : Unk_ov003_02112a20 {
+    Unk_ov003_0211113c(u32 index);
+    ~Unk_ov003_0211113c();
     virtual void vf3(int arg);
     virtual void vf5(int arg);
-    virtual void vf7();
+    virtual void vf7(int arg);
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual void vf13(s32 a, int b, int c, int d, int e);
     virtual void vf15();
@@ -59,7 +71,7 @@ struct Unk_ov003_0211113c : Unk_ov003_02112a20 {
     virtual void vf19() {}  // 0x020c5d8c
     virtual void vf20() {}  // 0x020c5d90
     virtual void vf21() {}  // 0x020cf98c
-    virtual void vf22();
+    virtual void vf22(int i);
     virtual BOOL vf23(int i) { return TRUE; }  // 0x020cf990
     virtual BOOL vf24() { return TRUE; }       // 0x020c5d94
     virtual void vf25() = 0;
@@ -72,7 +84,8 @@ struct Unk_ov003_0211113c : Unk_ov003_02112a20 {
 struct Unk_ov003_0211fbb0_Item {
     u8 unk_00[0x10];
     s32 unk_10;
-    u8 unk_14[0x3c - 0x14];
+    s32 unk_14;
+    u8 unk_18[0x3c - 0x18];
 };
 
 struct Unk_ov003_0211fbb0 : Unk_ov003_0211113c {
@@ -89,9 +102,33 @@ struct Unk_ov003_0211fbb0 : Unk_ov003_0211113c {
     virtual void vf5(int arg);
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual void vf21();
-    virtual void vf22();
+    virtual void vf22(int i);
     virtual void vf25();
     virtual int vf27() = 0;
+    virtual void vf28();
+};
+
+// constructor 0x02118444 (its argument is the index, as Unk_02042750's); its destructor is inline (the overlay's
+// copy is at 0x02117fd0). vf27 is inline: its first copy is 0x020cf980 in src/unk_020cf7e8.cpp.
+// REVISIT: the fields are what src/unk_020cf7e8.cpp uses; those below 0xe8 are probably Unk_ov003_0211113c's (the
+// overlay's functions of that class read unk_5C and unk_64), as Unk_ov003_0211fbb0's are.
+struct Unk_ov003_02118444 : Unk_ov003_0211113c {
+    u8 unk_58[0x5c - 0x58];
+    s32 unk_5C;
+    u8 unk_60[0x64 - 0x60];
+    Unk_ov003_0211fbb0_Item* unk_64;
+    u8 unk_68[0x88 - 0x68];
+    s32 unk_88;
+    u8 unk_8C[0xe8 - 0x8c];
+
+    Unk_ov003_02118444(u32 index);
+    ~Unk_ov003_02118444() {}
+    virtual void vf5(int arg);
+    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* vf10();
+    virtual const char* vf11();
+    virtual void vf25();
+    virtual const char* vf27() { return "ShopMenuTitle"; }
     virtual void vf28();
 };
 

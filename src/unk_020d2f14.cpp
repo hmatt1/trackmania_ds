@@ -83,7 +83,7 @@ struct Unk_020d3744 : Unk_ov003_02112a20 {
     virtual ~Unk_020d3744();
     virtual void vf3(int arg);
     virtual void vf5(int arg);
-    virtual void vf7();
+    virtual void vf7(int arg);
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual const char* vf10();
     virtual const char* vf11();
@@ -152,7 +152,7 @@ void Unk_020d3744::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-void Unk_020d3744::vf7() {
+void Unk_020d3744::vf7(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 key = func_020d06f4().ptr->func_020901f8();
     switch (key) {
