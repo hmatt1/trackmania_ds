@@ -12,6 +12,7 @@
 #include "unk_020dd5b8.h"
 #include "unk_020ded30.h"
 #include "unk_020e54c0.h"
+#include "unk_020ffbe0.h"
 
 extern "C" {
 u32 func_0208a390(const char* s);
@@ -55,6 +56,14 @@ struct Unk_Vec2 {
         y = o.y;
         return *this;
     }
+};
+
+// A size (copied as a whole).
+struct Unk_Size {
+    fx32 x;
+    fx32 y;
+    Unk_Size() {}
+    Unk_Size(fx32 x_, fx32 y_) : x(x_), y(y_) {}
 };
 
 // One character of a text (24 bytes).
@@ -115,6 +124,18 @@ struct Unk_Ptr {
         }
         return *this;
     }
+    Unk_Ptr& operator=(T* p) {
+        if (ptr != p) {
+            if (ptr != 0) {
+                Unk_release(ptr);
+            }
+            ptr = p;
+            if (ptr != 0) {
+                Unk_addRef(ptr);
+            }
+        }
+        return *this;
+    }
     T* operator->() const { return ptr; }
     bool operator==(const Unk_Ptr& o) const { return ptr == o.ptr; }
 };
@@ -141,8 +162,7 @@ struct Unk_0208e034 : Unk_020065f0 {
     Unk_Vec2 unk_20;
     fx32 unk_28;
     fx32 unk_2C;
-    fx32 unk_30;
-    fx32 unk_34;
+    Unk_Size unk_30;
     u32 unk_38;
     u32 unk_3C;
     u32 unk_40;
@@ -195,6 +215,7 @@ struct Unk_0208e034 : Unk_020065f0 {
     bool isMoving() const { return unk_58 != 0 || unk_5C != 0; }
     bool func_0208c558();
     void func_0208c6d4();
+    void setPos(fx32 x, fx32 y);
     void func_0208c7bc(fx32 x, fx32 y);
     void func_0208c7ec(fx32 x, fx32 y, int time);
     // Can be moved to with the pad (0x0208c898).
@@ -212,16 +233,90 @@ struct Unk_0208e034 : Unk_020065f0 {
 
 // A visitor of the tree's nodes (0x0208bdb0): false from vf2 stops the walk.
 struct Unk_0208bdb0_V {
-    virtual ~Unk_0208bdb0_V();
-    virtual bool vf2(Unk_Ptr<Unk_0208e034> node);
+    virtual ~Unk_0208bdb0_V() {}
+    virtual bool vf2(Unk_Ptr<Unk_0208e034> node) = 0;
 };
+
+// Moves each node it visits by (unk_04, unk_08) over unk_0C frames (vtable 0x020e1264).
+struct Unk_02090bcc_V : Unk_0208bdb0_V {
+    fx32 unk_04;
+    fx32 unk_08;
+    int unk_0C;
+    Unk_02090bcc_V(fx32 x, fx32 y, int time) : unk_04(x), unk_08(y), unk_0C(time) {}
+    virtual ~Unk_02090bcc_V() {}
+    virtual bool vf2(Unk_Ptr<Unk_0208e034> node) {
+        node->func_0208c7ec(node->unk_20.x + unk_04, node->unk_20.y + unk_08, unk_0C);
+        return true;
+    }
+};
+
+// Puts each node it visits at (unk_04, unk_08) from where it is and moves it back over unk_0C frames (vtable
+// 0x020e1250).
+struct Unk_02090be8_V : Unk_0208bdb0_V {
+    fx32 unk_04;
+    fx32 unk_08;
+    int unk_0C;
+    Unk_02090be8_V(fx32 x, fx32 y, int time) : unk_04(x), unk_08(y), unk_0C(time) {}
+    virtual ~Unk_02090be8_V() {}
+    virtual bool vf2(Unk_Ptr<Unk_0208e034> node) {
+        fx32 y = node->unk_20.y;
+        fx32 x = node->unk_20.x;
+        node->func_0208c7bc(x + unk_04, y + unk_08);
+        node->func_0208c7ec(x, y, unk_0C);
+        return true;
+    }
+};
+
+// The texts' tree with its input (vtable 0x020e1240): unk_08 the root, unk_0C the layer, unk_14 the node the pad is
+// on, unk_1C the key held and unk_20 its repeat count, unk_24 the node touched; unk_28..unk_34 the nodes shown for
+// the keys 0x20, 0x10, 0x40 and 0x80.
+struct Unk_02090a08 : Unk_020065f0 {
+    Unk_Ptr<Unk_0208e034> unk_08;
+    Unk_0203fb84_T<Unk_02057d90> unk_0C;
+    s32 unk_10;
+    Unk_Ptr<Unk_0208e034> unk_14;
+    u8 unk_18;
+    u8 unk_19;
+    u32 unk_1C;
+    s32 unk_20;
+    s32 unk_24;
+    Unk_Ptr<Unk_0208e034> unk_28;
+    Unk_Ptr<Unk_0208e034> unk_2C;
+    Unk_Ptr<Unk_0208e034> unk_30;
+    Unk_Ptr<Unk_0208e034> unk_34;
+
+    Unk_02090a08(Unk_0203fb84_T<Unk_02057d90> layer, s32 mode);
+    Unk_02090a08();
+    virtual ~Unk_02090a08();
+    void func_0208fe88(Unk_Ptr<Unk_0208e034> node);
+    void func_0208ff9c(const Unk_Ptr<Unk_0208e034>& node);
+    void func_0208fff8(const Unk_Ptr<Unk_0208e034>& node);
+    void func_02090054(u8 v);
+    Unk_Ptr<Unk_0208e034> func_02090060(u32 id);
+    void func_0209006c(Unk_Ptr<Unk_0208e034> node);
+    bool func_020900a8(u32 id);
+    void func_020900b4();
+    void func_02090120(int time);
+    void func_02090190(int time);
+    s32 func_020901f8();
+    void func_02090460(u8 v);
+    void func_0209046c();
+    void func_02090508(Unk_0203fb84_T<Unk_02057d90> layer, s32 mode);
+    void func_0209059c();
+    void func_020905a8(Unk_Ptr<Unk_0208e034> node);
+    void func_0209073c(Unk_Ptr<Unk_0208e034> node);
+    void func_02090820(fx32 x, fx32 y);
+};
+
+// Defined before the nodes' moves so that they stay calls (the ROM's source has them later in the file).
+void Unk_02090a08::func_02090820(fx32 x, fx32 y) { unk_08->func_0208c7bc(-x, -y); }
 
 extern s32 data_020ffbe4;
 s32 data_020ffbe4;
 
 Unk_0208e034::Unk_0208e034(fx32 x, fx32 y, u32 c, u32 d, u32 e)
     : unk_08(e), unk_0C(0), unk_10(0), unk_14(0), unk_18(3), unk_1C(0), unk_20(x, y), unk_28(0), unk_2C(0),
-      unk_30(c), unk_34(d), unk_38(0), unk_3C(0), unk_40(0), unk_48(0), unk_4C(-1), unk_4D(0), unk_4E(0), unk_4F(1),
+      unk_30(c, d), unk_38(0), unk_3C(0), unk_40(0), unk_48(0), unk_4C(-1), unk_4D(0), unk_4E(0), unk_4F(1),
       unk_50(1), unk_51(1), unk_52(1), unk_53(1), unk_54(1), unk_55(0), unk_56(1), unk_58(0), unk_5C(0), unk_60(0),
       unk_64(0), unk_68(0), unk_6C(0), unk_78(1) {
     unk_88.reserve(8);
@@ -527,7 +622,10 @@ void Unk_0208e034::func_0208c6d4() {
     }
 }
 
-void Unk_0208e034::func_0208c7bc(fx32 x, fx32 y) {
+// REVISIT: the ROM calls 0x0208c7bc from the walk, the tree and the visitors but has its body inlined in 0x0208c7ec;
+// here an inline helper holds the body and the pragma keeps 0x0208c7bc and 0x0208c7ec (called by the visitors) from
+// being inlined (what did that in the original is not known).
+inline void Unk_0208e034::setPos(fx32 x, fx32 y) {
     Unk_0208e034* p = unk_1C;
     fx32 px = p != 0 ? p->unk_20.x : 0;
     fx32 py = p != 0 ? p->unk_20.y : 0;
@@ -539,9 +637,12 @@ void Unk_0208e034::func_0208c7bc(fx32 x, fx32 y) {
     func_0208b974();
 }
 
+#pragma auto_inline off
+void Unk_0208e034::func_0208c7bc(fx32 x, fx32 y) { setPos(x, y); }
+
 void Unk_0208e034::func_0208c7ec(fx32 x, fx32 y, int time) {
     if (time == 0) {
-        func_0208c7bc(x, y);
+        setPos(x, y);
         return;
     }
     unk_60 = x;
@@ -553,6 +654,7 @@ void Unk_0208e034::func_0208c7ec(fx32 x, fx32 y, int time) {
     unk_5C = (fx32)t == 0 ? 0 : FX_Div(dy, (fx32)t);
     unk_6C = unk_68;
 }
+#pragma auto_inline reset
 
 // One direction of 0x0208c898: the nearest sibling on that side (NEAR: it is on that side of this node, BEST: nearer
 // than the best so far), else, if the node wraps (unk_52), the farthest one on the other side (WRAP).
@@ -704,7 +806,7 @@ s32 Unk_0208e034::vf2() {
                 in->vf10(0, &x, &y);
                 x <<= 12;
                 y <<= 12;
-                if (x >= unk_28 && x <= unk_28 + unk_30 && y >= unk_2C && y <= unk_2C + unk_34) {
+                if (x >= unk_28 && x <= unk_28 + unk_30.x && y >= unk_2C && y <= unk_2C + unk_30.y) {
                     vf4();
                     result = unk_08;
                     unk_10 = 2;
@@ -742,7 +844,7 @@ s32 Unk_0208e034::vf2() {
                 in->vf10(0, &x, &y);
                 x <<= 12;
                 y <<= 12;
-                if (x < unk_28 || x > unk_28 + unk_30 || y < unk_2C || y > unk_2C + unk_34) {
+                if (x < unk_28 || x > unk_28 + unk_30.x || y < unk_2C || y > unk_2C + unk_30.y) {
                     release = true;
                 } else {
                     result = unk_08;
@@ -860,7 +962,7 @@ void Unk_0208e034::func_0208dda4(Unk_Ptr<Unk_0208e034> child) {
 
 // Lays the string out with the font into glyphs, from (x0, y0), wrapping at width; halign/valign: 0 left/top,
 // 1 centre, 2 right/bottom. size gets the text's width and height.
-extern "C" void func_0208a9fc(Unk_Vec2* size, Unk_0208afe0* f, const char* s, std::vector<Unk_0208b3b8>& glyphs,
+extern "C" void func_0208a9fc(Unk_Size* size, Unk_0208afe0* f, const char* s, std::vector<Unk_0208b3b8>& glyphs,
                               fx32 x0, fx32 y0, int halign, int valign, fx32 width) {
     u32 len = func_0208a390(s);
     glyphs.resize(len);
@@ -1004,4 +1106,273 @@ extern "C" void func_0208a9fc(Unk_Vec2* size, Unk_0208afe0* f, const char* s, st
             glyphs[k].unk_00.y += vshift;
         }
     }
+}
+
+// A text node (vtable 0x020e1220): the text laid out with the font unk_94, aligned by unk_98/unk_9C, wrapped at unk_A0.
+struct Unk_0208fd8c : Unk_0208e034 {
+    Unk_0203fb84_T<Unk_0208afe0> unk_94;
+    s32 unk_98;
+    s32 unk_9C;
+    fx32 unk_A0;
+
+    Unk_0208fd8c(const char* s, fx32 x, fx32 y, const Unk_0203fb84_T<Unk_0208afe0>& font, s32 halign, s32 valign,
+                 fx32 width);
+    virtual ~Unk_0208fd8c() {}
+    void func_0208fbfc(const char* s);
+    void func_0208fd64(const char* name);
+};
+
+void Unk_0208fd8c::func_0208fbfc(const char* s) {
+    Unk_0203fb84_T<Unk_02057d90> layer = unk_44;
+    Unk_Size size;
+    if (layer.ptr != 0) {
+        func_0208d81c(layer);
+    }
+    func_0208a9fc(&size, unk_94.ptr, s, unk_88, 0, 0, unk_98, unk_9C, unk_A0);
+    unk_30 = Unk_Size(size.x, size.y);
+    s32 depth = 0;
+    for (Unk_0208e034* p = unk_1C; p != 0; p = p->unk_1C) {
+        depth += p->unk_4C;
+    }
+    s8 old = unk_4C;
+    unk_4C = old + (5 - depth);
+    if (layer.ptr != 0) {
+        func_0208d99c(layer, unk_48, unk_4E);
+        unk_4F = unk_4F == 0;
+        func_0208c4d8(unk_4F == 0);
+    }
+    unk_4C = old;
+}
+
+void Unk_0208fd8c::func_0208fd64(const char* name) {
+    Unk_020ffbe0* t = data_020ffbe0;
+    func_0208fbfc(func_0208a4a4(t, func_0208a4c8(t, name)));
+}
+
+Unk_0208fd8c::Unk_0208fd8c(const char* s, fx32 x, fx32 y, const Unk_0203fb84_T<Unk_0208afe0>& font, s32 halign,
+                           s32 valign, fx32 width)
+    : Unk_0208e034(x, y, 0, 0, -1), unk_94(font), unk_98(halign), unk_9C(valign), unk_A0(width) {
+    unk_50 = 0;
+    unk_51 = 0;
+    Unk_Size size;
+    func_0208a9fc(&size, font.ptr, s, unk_88, 0, 0, halign, valign, width);
+    unk_30 = Unk_Size(size.x, size.y);
+}
+
+void Unk_02090a08::func_0208fe88(Unk_Ptr<Unk_0208e034> node) {
+    if (unk_10 == 0) {
+        node->func_0208d99c(unk_0C, 0, 0);
+    } else if (unk_10 == 1) {
+        node->func_0208d99c(unk_0C, 1, 0);
+    } else {
+        node->func_0208d99c(unk_0C, 0, 1);
+    }
+}
+
+void Unk_02090a08::func_0208ff9c(const Unk_Ptr<Unk_0208e034>& node) {
+    unk_34 = node;
+    node->unk_08 = -5;
+    node->unk_70 = Unk_02060e30_Name();
+}
+
+void Unk_02090a08::func_0208fff8(const Unk_Ptr<Unk_0208e034>& node) {
+    unk_30 = node;
+    node->unk_08 = -4;
+    node->unk_70 = Unk_02060e30_Name();
+}
+
+void Unk_02090a08::func_02090054(u8 v) {
+    unk_18 = v;
+    unk_08->func_0208c008(v);
+}
+
+Unk_Ptr<Unk_0208e034> Unk_02090a08::func_02090060(u32 id) { return unk_08->func_0208c0fc(id); }
+
+void Unk_02090a08::func_0209006c(Unk_Ptr<Unk_0208e034> node) { unk_08->func_0208c2a8(node); }
+
+bool Unk_02090a08::func_020900a8(u32 id) { return unk_08->func_0208c328(id); }
+
+void Unk_02090a08::func_020900b4() {
+    unk_08->func_0208c6d4();
+    {
+        Unk_02090bcc_V v(0x100000, 0, 0);
+        unk_08->func_0208bdb0(0x10000000, &v);
+    }
+    {
+        Unk_02090bcc_V v(-0xfffff, 0, 0);
+        unk_08->func_0208bdb0(0x20000000, &v);
+    }
+}
+
+void Unk_02090a08::func_02090120(int time) {
+    unk_08->func_0208c6d4();
+    {
+        Unk_02090bcc_V v(-0xfffff, 0, time);
+        unk_08->func_0208bdb0(0x10000000, &v);
+    }
+    {
+        Unk_02090bcc_V v(0x100000, 0, time);
+        unk_08->func_0208bdb0(0x20000000, &v);
+    }
+}
+
+void Unk_02090a08::func_02090190(int time) {
+    {
+        Unk_02090be8_V v(-0xfffff, 0, time);
+        unk_08->func_0208bdb0(0x10000000, &v);
+    }
+    {
+        Unk_02090be8_V v(0x100000, 0, time);
+        unk_08->func_0208bdb0(0x20000000, &v);
+    }
+}
+
+#define UNK_KEY(key, node)                                                                                            \
+    if (in->vf2(key)) {                                                                                               \
+        unk_1C = key;                                                                                                 \
+        unk_20 = 20;                                                                                                  \
+        unk_14->vf3(unk_1C);                                                                                          \
+        if (node.ptr != 0) {                                                                                          \
+            node->func_0208baf0();                                                                                    \
+        }                                                                                                             \
+    } else if (node.ptr != 0) {                                                                                       \
+        node->func_0208bc50();                                                                                        \
+    }
+
+s32 Unk_02090a08::func_020901f8() {
+    s32 result = unk_08->vf2();
+    u8 held = 0;
+    if (result != -1 && unk_14.ptr != 0) {
+        if (result == -2) {
+            result = -1;
+            unk_1C = 0x20;
+            held = unk_18;
+        } else if (result == -3) {
+            result = -1;
+            unk_1C = 0x10;
+            held = unk_18;
+        } else if (result == -4) {
+            result = -1;
+            unk_1C = 0x40;
+            held = unk_18;
+        } else if (result == -5) {
+            result = -1;
+            unk_1C = 0x80;
+            held = unk_18;
+        }
+        if (held != 0 && unk_20 == 0) {
+            unk_20 = 21;
+            unk_14->vf3(unk_1C);
+        }
+    }
+    if (unk_18 != 0) {
+        unk_14 = unk_08->func_0208c1d4();
+    }
+    if (unk_14.ptr != 0 && unk_18 != 0) {
+        Unk_020e54c0* in = data_020e54c0;
+        if (unk_1C != 0) {
+            if (in->vf2(unk_1C) || held != 0) {
+                if (--unk_20 == 0) {
+                    unk_14->vf3(unk_1C);
+                    unk_20 = 10;
+                }
+            } else {
+                unk_1C = 0;
+                unk_20 = 0;
+            }
+        } else {
+            UNK_KEY(0x40, unk_30)
+            UNK_KEY(0x80, unk_34)
+            UNK_KEY(0x20, unk_28)
+            UNK_KEY(0x10, unk_2C)
+        }
+    }
+    if (result != -1) {
+        if (unk_24 != result) {
+            unk_20 = 20;
+            unk_24 = result;
+        } else if (--unk_20 == 0) {
+            Unk_Ptr<Unk_0208e034> node = func_02090060(result);
+            node->vf4();
+            unk_20 = 10;
+        } else {
+            result = -1;
+        }
+    } else {
+        unk_24 = -1;
+    }
+    return result;
+}
+
+void Unk_02090a08::func_02090460(u8 v) { unk_08->func_0208c4d8(v); }
+
+void Unk_02090a08::func_0209046c() {
+    if (unk_0C.ptr != 0) {
+        unk_08->func_0208d81c(unk_0C);
+    }
+    unk_0C = (Unk_02057d90*)0;
+    unk_1C = 0;
+    unk_20 = 0;
+    unk_24 = -1;
+}
+
+void Unk_02090a08::func_02090508(Unk_0203fb84_T<Unk_02057d90> layer, s32 mode) {
+    func_0209046c();
+    unk_0C = layer;
+    unk_10 = mode;
+    func_0208fe88(unk_08);
+    unk_1C = 0;
+    unk_20 = 0;
+    unk_24 = -1;
+}
+
+void Unk_02090a08::func_0209059c() { unk_08->func_0208dc98(); }
+
+void Unk_02090a08::func_020905a8(Unk_Ptr<Unk_0208e034> node) {
+    unk_08->func_0208dd30(node);
+    if (unk_0C.ptr != 0) {
+        node->func_0208d81c(unk_0C);
+    }
+    if (node == unk_14) {
+        unk_14 = (Unk_0208e034*)0;
+    }
+    if (node == unk_28) {
+        unk_28 = (Unk_0208e034*)0;
+    }
+    if (node == unk_2C) {
+        unk_2C = (Unk_0208e034*)0;
+    }
+    if (node == unk_30) {
+        unk_30 = (Unk_0208e034*)0;
+    }
+    if (node == unk_34) {
+        unk_34 = (Unk_0208e034*)0;
+    }
+}
+
+void Unk_02090a08::func_0209073c(Unk_Ptr<Unk_0208e034> node) {
+    unk_08->func_0208dda4(node);
+    if (unk_0C.ptr != 0) {
+        func_0208fe88(node);
+    }
+    if (node->unk_51 != 0) {
+        Unk_0208e034* selected = unk_08->func_0208c1d4().ptr;
+        if (selected == 0) {
+            unk_08->func_0208c2a8(node);
+        }
+    }
+}
+
+Unk_02090a08::~Unk_02090a08() { func_0209046c(); }
+
+Unk_02090a08::Unk_02090a08(Unk_0203fb84_T<Unk_02057d90> layer, s32 mode)
+    : unk_10(mode), unk_18(1), unk_1C(0), unk_20(0), unk_24(-1) {
+    unk_08 = new Unk_0208e034(0, 0, 0, 0, -1);
+    unk_08->unk_4C = 100;
+    func_02090508(layer, mode);
+}
+
+Unk_02090a08::Unk_02090a08() : unk_10(0), unk_18(1), unk_19(1), unk_1C(0), unk_20(0), unk_24(-1) {
+    unk_08 = new Unk_0208e034(0, 0, 0, 0, -1);
+    unk_08->unk_4C = 100;
 }
