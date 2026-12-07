@@ -307,7 +307,9 @@ void func_02089010(Unk_02089b20* p) {
 static inline bool Unk_isEmpty(const u8* c, u32 off) {
     bool empty = true;
     for (int j = 0; j < 32 && empty; j++) {
-        if (c[j + off] != 0) {
+        u32 k = j;
+        k += off;
+        if (c[k] != 0) {
             empty = false;
         }
     }
