@@ -42,7 +42,8 @@ struct Unk_0207179c;  // src/unk_0207179c.h
 struct Unk_02071cc4;  // the font: src/unk_02071cc4.h
 struct Unk_020711d4;  // src/unk_020711d4.h
 
-// Made by vf2 from the pool data_020ffc18 (0x30 bytes, deleted through a virtual destructor).
+// Made by vf2 from the pool data_020ffc18 (0x30 bytes, deleted through a virtual destructor). A light view of the
+// class of src/unk_020918c4.h (the bitmap BG of each screen).
 struct Unk_020918c4 {
     Unk_020918c4(int a);
     virtual ~Unk_020918c4();
