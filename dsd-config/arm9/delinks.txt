@@ -1619,12 +1619,17 @@ src/unk_02091efc.o:
     complete
     .text       start:0x02091efc end:0x02092e38
     .data       start:0x020e13c0 end:0x020e1450
-    .bss        start:0x020ffc54 end:0x020ffc54
 
 src/unk_02092e38.o:
     complete
     .text       start:0x02092e38 end:0x0209342c
     .data       start:0x020e1450 end:0x020e146c
+
+src/unk_0209342c.o:
+    complete
+    .text       start:0x0209342c end:0x020935ac
+    .data       start:0x020e146c end:0x020e1490
+    .bss        start:0x020ffc54 end:0x020ffc58
 
 src/unk_02095370.o:
     complete
