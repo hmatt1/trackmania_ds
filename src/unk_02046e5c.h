@@ -180,6 +180,16 @@ struct Unk_0204d0f4_T {
             unk_04.release();
         }
     }
+    // 0x020930c0 (src/unk_02092e38.cpp): func_0204b0c4's first half, telling whether the object is gone.
+    BOOL func_020930c0() {
+        if (unk_0C != 0 && unk_00 == 0) {
+            std::list<Unk_020f3614_0C>::iterator it = unk_08;
+            Table* t = Table::Single::getInstance();
+            t->unk_0C.erase(it);
+            unk_0C = 0;
+        }
+        return unk_0C == 0;
+    }
     void func_0204bf70_a(bool flag);
 };
 
@@ -231,6 +241,18 @@ struct Unk_0204c114_T {
             std::list<Unk_020f3614_0C>::iterator prev = it;
             --prev;
             t->unk_00.at(it->unk_00).func_0204b0c4();
+            it = prev;
+        }
+    }
+    // The same through func_020930c0 (src/unk_02092e38.cpp).
+    // REVISIT: a twin of func_releaseAll; whether the original had one function with the other's body is not known.
+    static void func_releaseAll_b() {
+        Unk_0204c114_T* t = Single::getInstance();
+        std::list<Unk_020f3614_0C>::iterator it = --t->unk_0C.end();
+        while (it != t->unk_0C.end()) {
+            std::list<Unk_020f3614_0C>::iterator prev = it;
+            --prev;
+            t->unk_00.at(it->unk_00).func_020930c0();
             it = prev;
         }
     }
