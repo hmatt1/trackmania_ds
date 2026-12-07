@@ -18085,12 +18085,12 @@ from:0x02098678 kind:load to:0x020ffdc8 module:main
 from:0x0209867c kind:load to:0x020ffc58 module:main
 from:0x02098680 kind:load to:0x020f35d0 module:main
 from:0x02098694 kind:thumb_call to:0x02077280 module:main
-from:0x0209869c kind:load to:0x020e1b74 module:main
+from:0x0209869c kind:load to:0x020e1b6c add:0x8 module:main
 from:0x020986a0 kind:load to:0x020dd310 add:0x8 module:main
-from:0x020986b0 kind:load to:0x020e1b74 module:main
+from:0x020986b0 kind:load to:0x020e1b6c add:0x8 module:main
 from:0x020986b4 kind:load to:0x020dd310 add:0x8 module:main
 from:0x020986d4 kind:load to:0x020dd310 add:0x8 module:main
-from:0x020986d8 kind:load to:0x020e1b74 module:main
+from:0x020986d8 kind:load to:0x020e1b6c add:0x8 module:main
 from:0x02098730 kind:thumb_call to:0x0208a388 module:main
 from:0x02098772 kind:thumb_call to:0x0208a4c8 module:main
 from:0x0209877a kind:thumb_call to:0x0208a4a4 module:main
