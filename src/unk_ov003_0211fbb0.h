@@ -14,8 +14,17 @@
 
 #include "unk_02042750.h"
 
-// constructor 0x02112a20
+// constructor 0x02112a20 (its argument is the index, as Unk_02042750's), destructor 0x02112880.
+// REVISIT: the fields are what src/unk_020c5d20.cpp and src/unk_020d2f14.cpp use.
 struct Unk_ov003_02112a20 : Unk_02042750 {
+    s32 unk_10;
+    u8 unk_14[0x40 - 0x14];
+    Unk_Ptr<Unk_02090a08> unk_40;
+    Unk_Ptr<Unk_02090a08> unk_44;
+    u8 unk_48[0x58 - 0x48];
+
+    Unk_ov003_02112a20(u32 index);
+    virtual ~Unk_ov003_02112a20();
     virtual void vf2(u32 flags);
     virtual void vf3(int arg);
     virtual void vf4(int arg);
@@ -27,8 +36,13 @@ struct Unk_ov003_02112a20 : Unk_02042750 {
     virtual const char* vf10();
     virtual const char* vf11();
     virtual BOOL vf12() { return TRUE; }  // 0x020c5da0
-    virtual void vf13();
+    virtual void vf13(s32 a, int b, int c, int d, int e);
     virtual void vf14();
+
+    // REVISIT: inline ARM functions (copies at 0x020d0714 and 0x020d06f4 in the object at 0x020cf7e8, not linked
+    // yet), declared here without their bodies so that no other unit makes a copy.
+    Unk_Ptr<Unk_02090a08> func_020d0714();
+    Unk_Ptr<Unk_02090a08> func_020d06f4();
 };
 
 // constructor 0x0211113c
@@ -37,7 +51,7 @@ struct Unk_ov003_0211113c : Unk_ov003_02112a20 {
     virtual void vf5(int arg);
     virtual void vf7();
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf13();
+    virtual void vf13(s32 a, int b, int c, int d, int e);
     virtual void vf15();
     virtual void vf16() {}  // 0x020c5d80
     virtual void vf17() {}  // 0x020c5d84
@@ -53,8 +67,8 @@ struct Unk_ov003_0211113c : Unk_ov003_02112a20 {
 };
 
 // constructor 0x0211fbb0 (its argument is the index, as Unk_02042750's), destructor 0x0211f900.
-// REVISIT: the fields are what src/unk_020c5d20.cpp uses: unk_10 (Unk_02042750's first field after unk_0D), the
-// items at 0x64 (0x3c bytes each, the s32 at 0x10 an index into data_020ffdc8's records), 0x80 and 0xe8.
+// REVISIT: the fields are what src/unk_020c5d20.cpp uses: the items at 0x64 (0x3c bytes each, the s32 at 0x10 an
+// index into data_020ffdc8's records), 0x80 and 0xe8.
 struct Unk_ov003_0211fbb0_Item {
     u8 unk_00[0x10];
     s32 unk_10;
@@ -62,8 +76,7 @@ struct Unk_ov003_0211fbb0_Item {
 };
 
 struct Unk_ov003_0211fbb0 : Unk_ov003_0211113c {
-    s32 unk_10;
-    u8 unk_14[0x64 - 0x14];
+    u8 unk_58[0x64 - 0x58];
     Unk_ov003_0211fbb0_Item* unk_64;
     u8 unk_68[0x80 - 0x68];
     s32 unk_80;
