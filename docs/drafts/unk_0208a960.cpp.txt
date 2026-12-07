@@ -1,160 +1,4 @@
-// DRAFT (docs/drafts/unk_0208a960.cpp.txt): the text object from 0x0208a960. Not linked yet.
-#include <nitro.h>
-#include <string.h>
-#include <algorithm>
-#include <vector>
-#include <new>
-
-#include "unk_020065f0.h"
-#include "unk_0203df5c.h"
-#include "unk_020069b8.h"
-#include "unk_02070894.h"
-#include "unk_020dd5b8.h"
-#include "unk_020ded30.h"
-#include "unk_020e54c0.h"
-#include "unk_020ffbe0.h"
-#include "unk_0208a344.h"
-
-extern "C" {
-u32 func_0208a390(const char* s);
-}
-
-// What src/unk_0203d16c.cpp keeps behind data_020ffc08; unk_20 says whether sounds are played.
-// unk_2C is the name of the sound the choice node's parts play.
-struct Unk_020ffc08 {
-    u8 unk_00[0x20];
-    u8 unk_20;
-    u8 unk_21[0xB];
-    Unk_020069b8_T<Unk_020f360c> unk_2C;
-};
-extern Unk_020ffc08* data_020ffc08;
-
-typedef Unk_020069b8_T<Unk_020f3610> Unk_H;
-
-// A font (vtable 0x020e10d8): two resources, the width of each character (plus one) and the cell of each character
-// (0xff: none).
-struct Unk_0208afe0 : Unk_020065f0 {
-    Unk_H unk_08;
-    Unk_H unk_0C;
-    fx32 unk_10;
-    u8 unk_14[0x100];
-    u8 unk_114[0x100];
-
-    Unk_0208afe0(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, bool upper, const u8* widths, const u8* cells);
-    virtual ~Unk_0208afe0() {}
-    void copy(int to, int from) {
-        unk_114[to] = unk_114[from];
-        unk_14[to] = unk_14[from];
-    }
-};
-
-// A 2D vector (fx32).
-struct Unk_Vec2 {
-    fx32 x;
-    fx32 y;
-    Unk_Vec2() {}
-    Unk_Vec2(fx32 x_, fx32 y_) : x(x_), y(y_) {}
-    Unk_Vec2(const Unk_Vec2& o) : x(o.x), y(o.y) {}
-    Unk_Vec2& operator=(const Unk_Vec2& o) {
-        x = o.x;
-        y = o.y;
-        return *this;
-    }
-};
-
-// A size (copied as a whole).
-struct Unk_Size {
-    fx32 x;
-    fx32 y;
-    Unk_Size() {}
-    Unk_Size(fx32 x_, fx32 y_) : x(x_), y(y_) {}
-};
-
-// One character of a text (24 bytes).
-struct Unk_0208b3b8 {
-    Unk_Vec2 unk_00;
-    Unk_H unk_08;
-    Unk_0203fb84_T<Unk_02070894> unk_0C;
-    s8 unk_10;
-    u8 unk_11;
-    u8 unk_12;
-    u8 unk_13;
-    u8 unk_14;
-    u8 unk_15;
-};
-
-// REVISIT: a counted pointer to the nodes whose count changes go through two compact inline functions: the walks
-// inlined into themselves (0x0208bdb0) call them out of line one level down (0x0208c000, 0x0208bfe0) and the pointer's
-// own constructor and destructor (0x0208bfc8, 0x0208bfa4) a level further. Its real name and home are not known.
-template <class T>
-inline void Unk_addRef(T* p) {
-    p->refCount++;
-}
-template <class T>
-inline void Unk_release(T* p) {
-    p->refCount--;
-    if (p->refCount == 0) {
-        delete p;
-    }
-}
-template <class T>
-struct Unk_Ptr {
-    T* ptr;
-    Unk_Ptr() : ptr(0) {}
-    Unk_Ptr(T* p) : ptr(p) {
-        if (ptr != 0) {
-            Unk_addRef(ptr);
-        }
-    }
-    Unk_Ptr(const Unk_Ptr& o) : ptr(o.ptr) {
-        if (ptr != 0) {
-            Unk_addRef(ptr);
-        }
-    }
-    ~Unk_Ptr() {
-        if (ptr != 0) {
-            Unk_release(ptr);
-        }
-    }
-    Unk_Ptr& operator=(const Unk_Ptr& o) {
-        if (ptr != o.ptr) {
-            if (ptr != 0) {
-                Unk_release(ptr);
-            }
-            ptr = o.ptr;
-            if (ptr != 0) {
-                Unk_addRef(ptr);
-            }
-        }
-        return *this;
-    }
-    Unk_Ptr& operator=(T* p) {
-        if (ptr != p) {
-            if (ptr != 0) {
-                Unk_release(ptr);
-            }
-            ptr = p;
-            if (ptr != 0) {
-                Unk_addRef(ptr);
-            }
-        }
-        return *this;
-    }
-    T* operator->() const { return ptr; }
-    bool operator==(const Unk_Ptr& o) const { return ptr == o.ptr; }
-};
-
-// REVISIT: 0x0208f868 makes a counted pointer from a pointer to a derived class (the choice node's constructor
-// adds its text nodes so); not a constructor, as it does not return the object. Its real form is not known.
-template <class T, class U>
-Unk_Ptr<T> Unk_ptrFrom(U* p) {
-    return Unk_Ptr<T>(p);
-}
-
-// The children vector's element: a counted pointer (0x0208dda4 counts the child it adds); the walks inlined into
-// themselves call its operator-> one level down (0x0208bf94, after the iterator's operator* 0x0208bf98).
-struct Unk_0208e034;
-typedef Unk_Ptr<Unk_0208e034> Unk_0208e034_Link;
+#include "unk_0208a960.h"
 
 // The four directions of the pad: down, right, left, up (y grows down the screen).
 static Unk_Vec2 data_020ffbe8(0, FX32_ONE);
@@ -162,165 +6,6 @@ static Unk_Vec2 data_020ffbf0(FX32_ONE, 0);
 static Unk_Vec2 data_020ffbf8(-0xfff, 0);
 static Unk_Vec2 data_020ffc00(0, -0xfff);
 
-// A node of the texts' tree (vtable 0x020e1174).
-struct Unk_0208e034 : Unk_020065f0 {
-    u32 unk_08;
-    s32 unk_0C;
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    Unk_0208e034* unk_1C;
-    Unk_Vec2 unk_20;
-    fx32 unk_28;
-    fx32 unk_2C;
-    Unk_Size unk_30;
-    u32 unk_38;
-    u32 unk_3C;
-    u32 unk_40;
-    Unk_0203fb84_T<Unk_02057d90> unk_44;
-    u32 unk_48;
-    s8 unk_4C;
-    u8 unk_4D;
-    u8 unk_4E;
-    u8 unk_4F;
-    u8 unk_50;
-    u8 unk_51;
-    u8 unk_52;
-    u8 unk_53;
-    u8 unk_54;
-    u8 unk_55;
-    u8 unk_56;
-    fx32 unk_58;
-    fx32 unk_5C;
-    fx32 unk_60;
-    fx32 unk_64;
-    s32 unk_68;
-    s32 unk_6C;
-    Unk_02060e30_Name unk_70;
-    Unk_02060e30_Name unk_74;
-    s32 unk_78;
-    std::vector<Unk_0208e034_Link> unk_7C;
-    std::vector<Unk_0208b3b8> unk_88;
-
-    Unk_0208e034(fx32 x, fx32 y, u32 c, u32 d, u32 e);
-    virtual ~Unk_0208e034();
-    virtual s32 vf2();
-    virtual void vf3(u32 key);
-    virtual void vf4();
-    virtual void vf5() {}
-    void func_0208b8f0(int s);
-    void func_0208b974();
-    void func_0208baf0();
-    void func_0208bba0();
-    void func_0208bc50();
-    void func_0208bd00();
-    bool func_0208bdb0(u32 mask, struct Unk_0208bdb0_V* v);
-    void func_0208c008(u8 v);
-    Unk_Ptr<Unk_0208e034> func_0208c0fc(u32 id);
-    Unk_Ptr<Unk_0208e034> func_0208c1d4();
-    bool func_0208c2a8(Unk_Ptr<Unk_0208e034> target);
-    bool func_0208c328(u32 id);
-    void func_0208c494(u8 v);
-    void func_0208c4d8(u8 v);
-    // Moving (0x0208c6b4, out of line in the walk).
-    bool isMoving() const { return unk_58 != 0 || unk_5C != 0; }
-    bool func_0208c558();
-    void func_0208c6d4();
-    void setPos(fx32 x, fx32 y);
-    void func_0208c7bc(fx32 x, fx32 y);
-    void func_0208c7ec(fx32 x, fx32 y, int time);
-    // Can be moved to with the pad (0x0208c898).
-    bool isSelectable() const { return unk_4F != 0 && unk_50 != 0 && unk_51 != 0 && unk_53 != 0; }
-    void func_0208c898(u32 key);
-    void func_0208ce90(u32 key);
-    Unk_Vec2 getPos() const { return Unk_Vec2(unk_20.x, unk_20.y); }
-    void func_0208d81c(Unk_0203fb84_T<Unk_02057d90> layer);
-    void func_0208d99c(Unk_0203fb84_T<Unk_02057d90> layer, s32 a, u8 b);
-    void func_0208db68(const Unk_0208b3b8& g);
-    void func_0208dc98();
-    void func_0208dd30(Unk_Ptr<Unk_0208e034> child);
-    void func_0208dda4(Unk_Ptr<Unk_0208e034> child);
-};
-
-// A visitor of the tree's nodes (0x0208bdb0): false from vf2 stops the walk.
-struct Unk_0208bdb0_V {
-    virtual ~Unk_0208bdb0_V() {}
-    virtual bool vf2(Unk_Ptr<Unk_0208e034> node) = 0;
-};
-
-// Moves each node it visits by (unk_04, unk_08) over unk_0C frames (vtable 0x020e1264).
-struct Unk_02090bcc_V : Unk_0208bdb0_V {
-    fx32 unk_04;
-    fx32 unk_08;
-    int unk_0C;
-    Unk_02090bcc_V(fx32 x, fx32 y, int time) : unk_04(x), unk_08(y), unk_0C(time) {}
-    virtual ~Unk_02090bcc_V() {}
-    virtual bool vf2(Unk_Ptr<Unk_0208e034> node) {
-        node->func_0208c7ec(node->unk_20.x + unk_04, node->unk_20.y + unk_08, unk_0C);
-        return true;
-    }
-};
-
-// Puts each node it visits at (unk_04, unk_08) from where it is and moves it back over unk_0C frames (vtable
-// 0x020e1250).
-struct Unk_02090be8_V : Unk_0208bdb0_V {
-    fx32 unk_04;
-    fx32 unk_08;
-    int unk_0C;
-    Unk_02090be8_V(fx32 x, fx32 y, int time) : unk_04(x), unk_08(y), unk_0C(time) {}
-    virtual ~Unk_02090be8_V() {}
-    virtual bool vf2(Unk_Ptr<Unk_0208e034> node) {
-        fx32 y = node->unk_20.y;
-        fx32 x = node->unk_20.x;
-        node->func_0208c7bc(x + unk_04, y + unk_08);
-        node->func_0208c7ec(x, y, unk_0C);
-        return true;
-    }
-};
-
-// The texts' tree with its input (vtable 0x020e1240): unk_08 the root, unk_0C the layer, unk_14 the node the pad is
-// on, unk_1C the key held and unk_20 its repeat count, unk_24 the node touched; unk_28..unk_34 the nodes shown for
-// the keys 0x20, 0x10, 0x40 and 0x80.
-struct Unk_02090a08 : Unk_020065f0 {
-    Unk_Ptr<Unk_0208e034> unk_08;
-    Unk_0203fb84_T<Unk_02057d90> unk_0C;
-    s32 unk_10;
-    Unk_Ptr<Unk_0208e034> unk_14;
-    u8 unk_18;
-    u8 unk_19;
-    u32 unk_1C;
-    s32 unk_20;
-    s32 unk_24;
-    Unk_Ptr<Unk_0208e034> unk_28;
-    Unk_Ptr<Unk_0208e034> unk_2C;
-    Unk_Ptr<Unk_0208e034> unk_30;
-    Unk_Ptr<Unk_0208e034> unk_34;
-
-    Unk_02090a08(Unk_0203fb84_T<Unk_02057d90> layer, s32 mode);
-    Unk_02090a08();
-    virtual ~Unk_02090a08();
-    void func_0208fe88(Unk_Ptr<Unk_0208e034> node);
-    void func_0208ff9c(const Unk_Ptr<Unk_0208e034>& node);
-    void func_0208fff8(const Unk_Ptr<Unk_0208e034>& node);
-    void func_02090054(u8 v);
-    Unk_Ptr<Unk_0208e034> func_02090060(u32 id);
-    void func_0209006c(Unk_Ptr<Unk_0208e034> node);
-    bool func_020900a8(u32 id);
-    void func_020900b4();
-    void func_02090120(int time);
-    void func_02090190(int time);
-    s32 func_020901f8();
-    void func_02090460(u8 v);
-    void func_0209046c();
-    void func_02090508(Unk_0203fb84_T<Unk_02057d90> layer, s32 mode);
-    void func_0209059c();
-    void func_020905a8(Unk_Ptr<Unk_0208e034> node);
-    void func_0209073c(Unk_Ptr<Unk_0208e034> node);
-    void func_02090820(fx32 x, fx32 y);
-};
-
-// Defined before the nodes' moves so that they stay calls (the ROM's source has them later in the file).
-void Unk_02090a08::func_02090820(fx32 x, fx32 y) { unk_08->func_0208c7bc(-x, -y); }
 
 extern s32 data_020ffbe4;
 s32 data_020ffbe4;
@@ -343,7 +28,6 @@ Unk_0208e034::~Unk_0208e034() {
 
 // REVISIT: the ROM calls vf4, vf3, 0x0208c494 and the text node's 0x0208fd64 from the choice node (0x020e11c4)
 // where this compiler would inline them; the pragma stands for whatever kept them out of line in the original.
-#pragma auto_inline off
 void Unk_0208e034::vf4() {
     if (unk_70.id >= 0 && data_020ffc08->unk_20 != 0) {
         for (int i = 0; i < unk_78; i++) {
@@ -352,7 +36,6 @@ void Unk_0208e034::vf4() {
     }
     func_0208b8f0(3);
 }
-#pragma auto_inline reset
 
 void Unk_0208e034::func_0208b8f0(int s) {
     if (s == unk_0C) {
@@ -522,7 +205,7 @@ bool Unk_0208e034::func_0208bdb0(u32 mask, Unk_0208bdb0_V* v) {
     if ((unk_40 & mask) != 0 && !v->vf2(this)) {
         return false;
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
+    for (std::vector<Unk_0208e034_Link>::const_iterator it = unk_7C.begin(); it != unk_7C.end(); ++it) {
         if (!(*it)->func_0208bdb0(mask, v)) {
             return false;
         }
@@ -532,7 +215,7 @@ bool Unk_0208e034::func_0208bdb0(u32 mask, Unk_0208bdb0_V* v) {
 
 void Unk_0208e034::func_0208c008(u8 v) {
     unk_53 = v;
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
+    for (std::vector<Unk_0208e034_Link>::const_iterator it = unk_7C.begin(); it != unk_7C.end(); ++it) {
         (*it)->func_0208c008(v);
     }
 }
@@ -583,7 +266,7 @@ bool Unk_0208e034::func_0208c328(u32 id) {
         func_0208b8f0(1);
         return true;
     }
-    for (std::vector<Unk_0208e034_Link>::const_iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
+    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); ++it) {
         if ((*it)->func_0208c328(id)) {
             return true;
         }
@@ -591,7 +274,6 @@ bool Unk_0208e034::func_0208c328(u32 id) {
     return false;
 }
 
-#pragma auto_inline off
 void Unk_0208e034::func_0208c494(u8 v) {
     unk_4D = v;
     for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {
@@ -600,7 +282,6 @@ void Unk_0208e034::func_0208c494(u8 v) {
         }
     }
 }
-#pragma auto_inline reset
 
 void Unk_0208e034::func_0208c4d8(u8 v) {
     if (unk_4F == v) {
@@ -622,7 +303,7 @@ bool Unk_0208e034::func_0208c558() {
     if (isMoving()) {
         return true;
     }
-    for (std::vector<Unk_0208e034_Link>::const_iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
+    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); ++it) {
         if ((*it)->func_0208c558()) {
             return true;
         }
@@ -634,7 +315,7 @@ void Unk_0208e034::func_0208c6d4() {
     if (isMoving() || unk_6C != 0) {
         func_0208c7bc(unk_60, unk_64);
     }
-    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
+    for (std::vector<Unk_0208e034_Link>::const_iterator it = unk_7C.begin(); it != unk_7C.end(); ++it) {
         (*it)->func_0208c6d4();
     }
 }
@@ -642,7 +323,7 @@ void Unk_0208e034::func_0208c6d4() {
 // REVISIT: the ROM calls 0x0208c7bc from the walk, the tree and the visitors but has its body inlined in 0x0208c7ec;
 // here an inline helper holds the body and the pragma keeps 0x0208c7bc and 0x0208c7ec (called by the visitors) from
 // being inlined (what did that in the original is not known).
-inline void Unk_0208e034::setPos(fx32 x, fx32 y) {
+void Unk_0208e034::func_0208c7bc(fx32 x, fx32 y) {
     Unk_0208e034* p = unk_1C;
     fx32 px = p != 0 ? p->unk_20.x : 0;
     fx32 py = p != 0 ? p->unk_20.y : 0;
@@ -654,12 +335,10 @@ inline void Unk_0208e034::setPos(fx32 x, fx32 y) {
     func_0208b974();
 }
 
-#pragma auto_inline off
-void Unk_0208e034::func_0208c7bc(fx32 x, fx32 y) { setPos(x, y); }
 
 void Unk_0208e034::func_0208c7ec(fx32 x, fx32 y, int time) {
     if (time == 0) {
-        setPos(x, y);
+        func_0208c7bc(x, y);
         return;
     }
     unk_60 = x;
@@ -671,7 +350,6 @@ void Unk_0208e034::func_0208c7ec(fx32 x, fx32 y, int time) {
     unk_5C = (fx32)t == 0 ? 0 : FX_Div(dy, (fx32)t);
     unk_6C = unk_68;
 }
-#pragma auto_inline reset
 
 // One direction of 0x0208c898: the nearest sibling on that side (NEAR: it is on that side of this node, BEST: nearer
 // than the best so far), else, if the node wraps (unk_52), the farthest one on the other side (WRAP).
@@ -759,7 +437,6 @@ fx32 func_0208e1f4(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir) {
 }
 
 
-#pragma auto_inline off
 void Unk_0208e034::vf3(u32 key) {
     switch (unk_14) {
     case 0:
@@ -773,7 +450,6 @@ void Unk_0208e034::vf3(u32 key) {
         break;
     }
 }
-#pragma auto_inline reset
 
 s32 Unk_0208e034::vf2() {
     if (unk_6C > 0) {
@@ -1125,575 +801,5 @@ extern "C" void func_0208a9fc(Unk_Size* size, Unk_0208afe0* f, const char* s, st
             glyphs[k].unk_00.y += vshift;
         }
     }
-}
-
-// A text node (vtable 0x020e1220): the text laid out with the font unk_94, aligned by unk_98/unk_9C, wrapped at unk_A0.
-struct Unk_0208fd8c : Unk_0208e034 {
-    Unk_Ptr<Unk_0208afe0> unk_94;
-    s32 unk_98;
-    s32 unk_9C;
-    fx32 unk_A0;
-
-    Unk_0208fd8c(const char* s, fx32 x, fx32 y, const Unk_Ptr<Unk_0208afe0>& font, s32 halign, s32 valign,
-                 fx32 width);
-    virtual ~Unk_0208fd8c() {}
-    void func_0208fbfc(const char* s);
-    void func_0208fd64(const char* name);
-};
-
-void Unk_0208fd8c::func_0208fbfc(const char* s) {
-    Unk_0203fb84_T<Unk_02057d90> layer = unk_44;
-    Unk_Size size;
-    if (layer.ptr != 0) {
-        func_0208d81c(layer);
-    }
-    func_0208a9fc(&size, unk_94.ptr, s, unk_88, 0, 0, unk_98, unk_9C, unk_A0);
-    unk_30 = Unk_Size(size.x, size.y);
-    s32 depth = 0;
-    for (Unk_0208e034* p = unk_1C; p != 0; p = p->unk_1C) {
-        depth += p->unk_4C;
-    }
-    s8 old = unk_4C;
-    unk_4C = old + (5 - depth);
-    if (layer.ptr != 0) {
-        func_0208d99c(layer, unk_48, unk_4E);
-        unk_4F = unk_4F == 0;
-        func_0208c4d8(unk_4F == 0);
-    }
-    unk_4C = old;
-}
-
-#pragma auto_inline off
-void Unk_0208fd8c::func_0208fd64(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    func_0208fbfc(func_0208a4a4(t, func_0208a4c8(t, name)));
-}
-#pragma auto_inline reset
-
-#pragma auto_inline off
-// REVISIT: as above, a call from the choice node's constructor.
-Unk_0208fd8c::Unk_0208fd8c(const char* s, fx32 x, fx32 y, const Unk_Ptr<Unk_0208afe0>& font, s32 halign,
-                           s32 valign, fx32 width)
-    : Unk_0208e034(x, y, 0, 0, -1), unk_94(font), unk_98(halign), unk_9C(valign), unk_A0(width) {
-    unk_50 = 0;
-    unk_51 = 0;
-    Unk_Size size;
-    func_0208a9fc(&size, font.ptr, s, unk_88, 0, 0, halign, valign, width);
-    unk_30 = Unk_Size(size.x, size.y);
-}
-#pragma auto_inline reset
-
-void Unk_02090a08::func_0208fe88(Unk_Ptr<Unk_0208e034> node) {
-    if (unk_10 == 0) {
-        node->func_0208d99c(unk_0C, 0, 0);
-    } else if (unk_10 == 1) {
-        node->func_0208d99c(unk_0C, 1, 0);
-    } else {
-        node->func_0208d99c(unk_0C, 0, 1);
-    }
-}
-
-void Unk_02090a08::func_0208ff9c(const Unk_Ptr<Unk_0208e034>& node) {
-    unk_34 = node;
-    node->unk_08 = -5;
-    node->unk_70 = Unk_02060e30_Name();
-}
-
-void Unk_02090a08::func_0208fff8(const Unk_Ptr<Unk_0208e034>& node) {
-    unk_30 = node;
-    node->unk_08 = -4;
-    node->unk_70 = Unk_02060e30_Name();
-}
-
-void Unk_02090a08::func_02090054(u8 v) {
-    unk_18 = v;
-    unk_08->func_0208c008(v);
-}
-
-Unk_Ptr<Unk_0208e034> Unk_02090a08::func_02090060(u32 id) { return unk_08->func_0208c0fc(id); }
-
-void Unk_02090a08::func_0209006c(Unk_Ptr<Unk_0208e034> node) { unk_08->func_0208c2a8(node); }
-
-bool Unk_02090a08::func_020900a8(u32 id) { return unk_08->func_0208c328(id); }
-
-void Unk_02090a08::func_020900b4() {
-    unk_08->func_0208c6d4();
-    {
-        Unk_02090bcc_V v(0x100000, 0, 0);
-        unk_08->func_0208bdb0(0x10000000, &v);
-    }
-    {
-        Unk_02090bcc_V v(-0xfffff, 0, 0);
-        unk_08->func_0208bdb0(0x20000000, &v);
-    }
-}
-
-void Unk_02090a08::func_02090120(int time) {
-    unk_08->func_0208c6d4();
-    {
-        Unk_02090bcc_V v(-0xfffff, 0, time);
-        unk_08->func_0208bdb0(0x10000000, &v);
-    }
-    {
-        Unk_02090bcc_V v(0x100000, 0, time);
-        unk_08->func_0208bdb0(0x20000000, &v);
-    }
-}
-
-void Unk_02090a08::func_02090190(int time) {
-    {
-        Unk_02090be8_V v(-0xfffff, 0, time);
-        unk_08->func_0208bdb0(0x10000000, &v);
-    }
-    {
-        Unk_02090be8_V v(0x100000, 0, time);
-        unk_08->func_0208bdb0(0x20000000, &v);
-    }
-}
-
-#define UNK_KEY(key, node)                                                                                            \
-    if (in->vf2(key)) {                                                                                               \
-        unk_1C = key;                                                                                                 \
-        unk_20 = 20;                                                                                                  \
-        unk_14->vf3(unk_1C);                                                                                          \
-        if (node.ptr != 0) {                                                                                          \
-            node->func_0208baf0();                                                                                    \
-        }                                                                                                             \
-    } else if (node.ptr != 0) {                                                                                       \
-        node->func_0208bc50();                                                                                        \
-    }
-
-s32 Unk_02090a08::func_020901f8() {
-    s32 result = unk_08->vf2();
-    u8 held = 0;
-    if (result != -1 && unk_14.ptr != 0) {
-        if (result == -2) {
-            result = -1;
-            unk_1C = 0x20;
-            held = unk_18;
-        } else if (result == -3) {
-            result = -1;
-            unk_1C = 0x10;
-            held = unk_18;
-        } else if (result == -4) {
-            result = -1;
-            unk_1C = 0x40;
-            held = unk_18;
-        } else if (result == -5) {
-            result = -1;
-            unk_1C = 0x80;
-            held = unk_18;
-        }
-        if (held != 0 && unk_20 == 0) {
-            unk_20 = 21;
-            unk_14->vf3(unk_1C);
-        }
-    }
-    if (unk_18 != 0) {
-        unk_14 = unk_08->func_0208c1d4();
-    }
-    if (unk_14.ptr != 0 && unk_18 != 0) {
-        Unk_020e54c0* in = data_020e54c0;
-        if (unk_1C != 0) {
-            if (in->vf2(unk_1C) || held != 0) {
-                if (--unk_20 == 0) {
-                    unk_14->vf3(unk_1C);
-                    unk_20 = 10;
-                }
-            } else {
-                unk_1C = 0;
-                unk_20 = 0;
-            }
-        } else {
-            UNK_KEY(0x40, unk_30)
-            UNK_KEY(0x80, unk_34)
-            UNK_KEY(0x20, unk_28)
-            UNK_KEY(0x10, unk_2C)
-        }
-    }
-    if (result != -1) {
-        if (unk_24 != result) {
-            unk_20 = 20;
-            unk_24 = result;
-        } else if (--unk_20 == 0) {
-            Unk_Ptr<Unk_0208e034> node = func_02090060(result);
-            node->vf4();
-            unk_20 = 10;
-        } else {
-            result = -1;
-        }
-    } else {
-        unk_24 = -1;
-    }
-    return result;
-}
-
-void Unk_02090a08::func_02090460(u8 v) { unk_08->func_0208c4d8(v); }
-
-void Unk_02090a08::func_0209046c() {
-    if (unk_0C.ptr != 0) {
-        unk_08->func_0208d81c(unk_0C);
-    }
-    unk_0C = (Unk_02057d90*)0;
-    unk_1C = 0;
-    unk_20 = 0;
-    unk_24 = -1;
-}
-
-void Unk_02090a08::func_02090508(Unk_0203fb84_T<Unk_02057d90> layer, s32 mode) {
-    func_0209046c();
-    unk_0C = layer;
-    unk_10 = mode;
-    func_0208fe88(unk_08);
-    unk_1C = 0;
-    unk_20 = 0;
-    unk_24 = -1;
-}
-
-void Unk_02090a08::func_0209059c() { unk_08->func_0208dc98(); }
-
-void Unk_02090a08::func_020905a8(Unk_Ptr<Unk_0208e034> node) {
-    unk_08->func_0208dd30(node);
-    if (unk_0C.ptr != 0) {
-        node->func_0208d81c(unk_0C);
-    }
-    if (node == unk_14) {
-        unk_14 = (Unk_0208e034*)0;
-    }
-    if (node == unk_28) {
-        unk_28 = (Unk_0208e034*)0;
-    }
-    if (node == unk_2C) {
-        unk_2C = (Unk_0208e034*)0;
-    }
-    if (node == unk_30) {
-        unk_30 = (Unk_0208e034*)0;
-    }
-    if (node == unk_34) {
-        unk_34 = (Unk_0208e034*)0;
-    }
-}
-
-void Unk_02090a08::func_0209073c(Unk_Ptr<Unk_0208e034> node) {
-    unk_08->func_0208dda4(node);
-    if (unk_0C.ptr != 0) {
-        func_0208fe88(node);
-    }
-    if (node->unk_51 != 0) {
-        Unk_0208e034* selected = unk_08->func_0208c1d4().ptr;
-        if (selected == 0) {
-            unk_08->func_0208c2a8(node);
-        }
-    }
-}
-
-Unk_02090a08::~Unk_02090a08() { func_0209046c(); }
-
-Unk_02090a08::Unk_02090a08(Unk_0203fb84_T<Unk_02057d90> layer, s32 mode)
-    : unk_10(mode), unk_18(1), unk_1C(0), unk_20(0), unk_24(-1) {
-    unk_08 = new Unk_0208e034(0, 0, 0, 0, -1);
-    unk_08->unk_4C = 100;
-    func_02090508(layer, mode);
-}
-
-Unk_02090a08::Unk_02090a08() : unk_10(0), unk_18(1), unk_19(1), unk_1C(0), unk_20(0), unk_24(-1) {
-    unk_08 = new Unk_0208e034(0, 0, 0, 0, -1);
-    unk_08->unk_4C = 100;
-}
-
-// One choice of a choice node: a string of its own (deleted with the node) or a text number of data_020ffbe0.
-struct Unk_0208eeec_Entry {
-    u8 unk_00;
-    u32 unk_04;
-};
-
-// A node to choose one of several texts with the pad's left and right (vtable 0x020e11c4): the choices unk_94, the
-// one shown unk_A0 (drawn by the text node unk_A8; unk_A4 a second text node), the arrows unk_AC (left) and unk_B0
-// (right).
-struct Unk_0208f1e8 : Unk_0208e034 {
-    std::vector<Unk_0208eeec_Entry> unk_94;
-    u32 unk_A0;
-    Unk_Ptr<Unk_0208fd8c> unk_A4;
-    Unk_Ptr<Unk_0208fd8c> unk_A8;
-    Unk_Ptr<Unk_0208e034> unk_AC;
-    Unk_Ptr<Unk_0208e034> unk_B0;
-    u8 unk_B4;
-    u8 unk_B5;
-    u8 unk_B6;
-    u8 unk_B7;
-
-    Unk_0208f1e8(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compact);
-    virtual ~Unk_0208f1e8();
-    virtual s32 vf2();
-    virtual void vf3(u32 key);
-    virtual void vf4();
-    const char* getText() const {
-        const Unk_0208eeec_Entry& e = unk_94[unk_A0];
-        const char* s = (const char*)e.unk_04;
-        if (e.unk_00 != 0) {
-            s = func_0208a4a4(data_020ffbe0, e.unk_04);
-        }
-        return s;
-    }
-    void show() {
-        const char* t = getText();
-        unk_A8->func_0208fbfc(t);
-        unk_A8->func_0208c494(unk_53 != 0 ? 0 : unk_B7);
-    }
-    void func_0208e9e0();
-    void func_0208e9fc(bool a, u8 b);
-    void func_0208ea54(u32 i);
-    void func_0208eeec(const char* s);
-    void func_0208ef8c(const char* name);
-    void func_0208f024(const char* name);
-};
-
-void Unk_0208f1e8::func_0208e9e0() {
-    unk_AC->func_0208c4d8(0);
-    unk_B0->func_0208c4d8(0);
-}
-
-void Unk_0208f1e8::func_0208e9fc(bool a, u8 b) {
-    u8 v = a == 0;
-    func_0208c008(v);
-    unk_50 = v;
-    unk_51 = v;
-    if (!a) {
-        b = 0;
-    }
-    unk_B7 = b;
-    unk_A4->func_0208c494(unk_B7);
-    unk_A8->func_0208c494(unk_B7);
-}
-
-void Unk_0208f1e8::func_0208ea54(u32 i) {
-    unk_A0 = i;
-    show();
-}
-
-void Unk_0208f1e8::vf4() {
-    Unk_0208e034::vf4();
-    // REVISIT: the ROM tests unk_B6 after the call and does nothing either way.
-    if (unk_B6 != 0) {
-        return;
-    }
-}
-
-void Unk_0208f1e8::vf3(u32 key) {
-    if (unk_53 != 0 && key == 0x20) {
-        if (unk_94.size() == 0) {
-            return;
-        }
-        if (unk_A0 == 0) {
-            unk_A0 = unk_94.size() - 1;
-        } else {
-            unk_A0 = unk_A0 - 1;
-        }
-        show();
-        unk_AC->vf4();
-    } else if (unk_53 != 0 && key == 0x10) {
-        if (unk_94.size() == 0) {
-            return;
-        }
-        if (unk_A0 == unk_94.size() - 1) {
-            unk_A0 = 0;
-        } else {
-            unk_A0 = unk_A0 + 1;
-        }
-        show();
-        unk_B0->vf4();
-    } else {
-        Unk_0208e034::vf3(key);
-    }
-}
-
-void Unk_0208f1e8::func_0208eeec(const char* s) {
-    u32 len = func_0208a390(s);
-    Unk_0208eeec_Entry e;
-    e.unk_00 = 0;
-    char* c = new char[len + 1];
-    e.unk_04 = (u32)c;
-    func_0208a388(c, s);
-    unk_94.push_back(e);
-    if (unk_94.size() == 1) {
-        unk_A8->func_0208fbfc(s);
-    }
-}
-
-void Unk_0208f1e8::func_0208ef8c(const char* name) {
-    Unk_0208eeec_Entry e;
-    e.unk_00 = 1;
-    e.unk_04 = func_0208a4c8(data_020ffbe0, name);
-    unk_94.push_back(e);
-    if (unk_94.size() == 1) {
-        unk_A8->func_0208fd64(name);
-    }
-}
-
-void Unk_0208f1e8::func_0208f024(const char* name) { unk_A4->func_0208fd64(name); }
-
-Unk_0208f1e8::~Unk_0208f1e8() {
-    for (std::vector<Unk_0208eeec_Entry>::iterator it = unk_94.begin(); it != unk_94.end(); it++) {
-        if (it->unk_00 == 0) {
-            delete[] (char*)it->unk_04;
-        }
-    }
-}
-
-s32 Unk_0208f1e8::vf2() {
-    unk_B6 = unk_0C == 1;
-    s32 result = Unk_0208e034::vf2();
-    if (unk_53 == 0) {
-        unk_AC->func_0208c4d8(0);
-        unk_B0->func_0208c4d8(0);
-        return result;
-    }
-    s32 touched = result;
-    Unk_Ptr<Unk_0208e034> selected = func_0208c1d4();
-    bool active = true;
-    bool onAny = true;
-    bool onThis = true;
-    if (selected.ptr != this && selected.ptr != unk_AC.ptr) {
-        onThis = false;
-    }
-    if (!onThis && selected.ptr != unk_B0.ptr) {
-        onAny = false;
-    }
-    if (!onAny && result != (s32)unk_08) {
-        active = false;
-    }
-    if (result == 1008) {
-        if (unk_B5 == 0 && unk_94.size() != 0) {
-            if (unk_A0 == 0) {
-                unk_A0 = unk_94.size() - 1;
-            } else {
-                unk_A0 = unk_A0 - 1;
-            }
-            show();
-            unk_AC->vf4();
-        }
-        unk_B4 = 1;
-        unk_AC->func_0208baf0();
-        active = true;
-        unk_B5 = 1;
-        result = unk_08;
-    } else if (result == 1009) {
-        if (unk_B5 == 0 && unk_94.size() != 0) {
-            if (unk_A0 == unk_94.size() - 1) {
-                unk_A0 = 0;
-            } else {
-                unk_A0 = unk_A0 + 1;
-            }
-            show();
-            unk_B0->vf4();
-        }
-        unk_B4 = 0;
-        unk_B0->func_0208baf0();
-        active = true;
-        unk_B5 = 1;
-        result = unk_08;
-    } else {
-        if (unk_B5 != 0) {
-            active = true;
-            func_0208c2a8(Unk_Ptr<Unk_0208e034>(this));
-            unk_B5 = 0;
-        }
-        unk_B4 = 0;
-    }
-    if (active) {
-        Unk_020e54c0* in = data_020e54c0;
-        if (in->vf2(0x20)) {
-            unk_AC->func_0208baf0();
-        } else if (touched != 1008) {
-            unk_AC->func_0208bc50();
-        }
-        if (in->vf2(0x10)) {
-            unk_B0->func_0208baf0();
-        } else if (touched != 1009) {
-            unk_B0->func_0208bc50();
-        }
-        unk_AC->func_0208c4d8(1);
-        unk_B0->func_0208c4d8(1);
-    } else {
-        unk_AC->func_0208c4d8(0);
-        unk_B0->func_0208c4d8(0);
-    }
-    return result;
-}
-
-// In the next object (from 0x02090c14): 0x020910a4 gives font i of data_020ffc08, 0x02091090 entry i of a table of
-// 16-byte entries (unk_04: a width), 0x02090de8 makes a node of a kind at a position with an id and keys.
-struct Unk_02091090_Entry {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
-    u32 unk_08;
-    u32 unk_0C;
-};
-extern "C" {
-Unk_Ptr<Unk_0208afe0> func_020910a4(Unk_020ffc08* m, int i);
-Unk_02091090_Entry* func_02091090(Unk_020ffc08* m, u32 i);
-Unk_0208e034* func_02090de8(Unk_020ffc08* m, int kind, u32 id, u32 keys, const Unk_Vec2& pos);
-}
-
-Unk_0208f1e8::Unk_0208f1e8(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compact)
-    : Unk_0208e034(x, y, width, 0x20000, id), unk_A0(0), unk_B4(0), unk_B5(0), unk_B6(0), unk_B7(1) {
-    unk_94.reserve(count);
-    int leftKind;
-    int rightKind;
-    fx32 arrow;
-    Unk_020ffc08* m = data_020ffc08;
-    unk_50 = 1;
-    unk_51 = 1;
-    unk_74 = m->unk_2C;
-    Unk_Ptr<Unk_0208afe0> font = func_020910a4(m, 0);
-    fx32 lineHeight = font->unk_10;
-    s32 textX;
-    Unk_Vec2 leftPos;
-    Unk_Vec2 rightPos;
-    if (compact) {
-        unk_30.y = 0xf000;
-        arrow = (fx32)(0.5 + (double)(func_02091090(m, 20)->unk_04 << 12));
-        textX = width / 2 - arrow;
-        leftPos.x = -width / 2 + textX;
-        leftPos.y = 0x4000;
-        rightPos.x = textX * 2;
-        rightPos.y = 0x4000;
-        leftKind = 19;
-        rightKind = 20;
-        unk_A4 = new Unk_0208fd8c("", textX, lineHeight, font.ptr, 1, 0, width);
-        unk_A8 = new Unk_0208fd8c("", textX, lineHeight, font.ptr, 1, 0, width);
-        unk_30.x -= arrow * 2;
-    } else {
-        arrow = (fx32)(0.5 + (double)(func_02091090(m, 20)->unk_04 << 12));
-        textX = width / 2 - arrow;
-        leftPos.x = -width / 2 + textX;
-        leftPos.y = 0xa000;
-        rightPos.x = textX * 2;
-        rightPos.y = 0xa000;
-        leftKind = 19;
-        rightKind = 20;
-        unk_A4 = new Unk_0208fd8c("", textX, lineHeight, font.ptr, 1, 0, width);
-        unk_A8 = new Unk_0208fd8c("", textX, lineHeight * 2, font.ptr, 1, 0, width);
-        unk_30.x -= arrow * 2;
-    }
-    unk_20.x -= textX;
-    func_0208dda4(Unk_ptrFrom<Unk_0208e034>(unk_A4.ptr));
-    func_0208dda4(Unk_ptrFrom<Unk_0208e034>(unk_A8.ptr));
-    unk_AC = func_02090de8(m, leftKind, 1008, 0, leftPos);
-    unk_AC->unk_50 = 0;
-    unk_AC->unk_51 = 0;
-    unk_AC->unk_40 = 0x10000000;
-    unk_AC->unk_70 = m->unk_2C;
-    unk_AC->unk_74 = Unk_02060e30_Name();
-    func_0208dda4(unk_AC);
-    unk_B0 = func_02090de8(m, rightKind, 1009, 0, rightPos);
-    unk_B0->unk_50 = 0;
-    unk_B0->unk_51 = 0;
-    unk_B0->unk_40 = 0x20000000;
-    unk_B0->unk_70 = m->unk_2C;
-    unk_B0->unk_74 = Unk_02060e30_Name();
-    func_0208dda4(unk_B0);
 }
 
