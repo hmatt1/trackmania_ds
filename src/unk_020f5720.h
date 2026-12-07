@@ -42,25 +42,39 @@ struct Unk_02075508_Lock {
     ~Unk_02075508_Lock() { unk_00->func_0207a8c4(); }
 };
 
-// What the zip's index file holds (0x2c bytes; its functions 0x02088894.., another object).
-struct Unk_02088b08 {
-    u32* unk_00;
-    u8 unk_04[8];
-    u32* unk_0C;
-    u8 unk_10[8];
-    u32* unk_18;
-    u8 unk_1C[8];
-    u8 unk_24[8];
+// An entry of the zip index's tree (8 bytes; the constructor is 0x02088b64).
+struct Unk_02088b08_E {
+    u16 unk_00;  // the name's offset in the names (unk_18), its low 16 bits; bit 16 is bit 15 of unk_06
+    u16 unk_02;  // the next entry at the same level, 0xffff for none
+    u16 unk_04;  // the first entry below this one, 0xffff for none
+    u16 unk_06;  // bits 0..14: an index into unk_0C
 
-    Unk_02088b08(int w, int h, int d);
-    ~Unk_02088b08() {
-        delete[] unk_18;
-        unk_18 = 0;
-        delete[] unk_0C;
-        unk_0C = 0;
+    Unk_02088b08_E() : unk_00(0), unk_02(0xffff), unk_04(0xffff), unk_06(0xffff) {}
+};
+
+// An array the zip index holds: its entries, a count (0 when made) and the number it was made for.
+template <class T>
+struct Unk_02088b08_A {
+    T* unk_00;
+    u32 unk_04;
+    u32 unk_08;
+
+    Unk_02088b08_A(int n) : unk_00(0), unk_04(0), unk_08(n) { unk_00 = new T[n]; }
+    ~Unk_02088b08_A() {
         delete[] unk_00;
         unk_00 = 0;
     }
+};
+
+// What the zip's index file holds (0x2c bytes; its functions 0x02088894..0x02088b78, src/unk_02088894.cpp): the
+// tree's entries, a table of words, the names, and the root entry.
+struct Unk_02088b08 {
+    Unk_02088b08_A<Unk_02088b08_E> unk_00;
+    Unk_02088b08_A<u32> unk_0C;
+    Unk_02088b08_A<char> unk_18;
+    Unk_02088b08_E unk_24;
+
+    Unk_02088b08(int w, int h, int d);
     void func_02088894(int d);
     void func_02088898(int h);
     void func_0208889c(int w);

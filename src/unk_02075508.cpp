@@ -249,7 +249,7 @@ void Unk_020f5720::func_02075f38(const char* zip, const char* dat, const char* b
             dsRawFile g(bin);
             if (g.unk_09) {
                 Unk_02088b08* x = unk_1D50;
-                g.vf3(x->unk_24, x->func_020888a4());
+                g.vf3(&x->unk_24, x->func_020888a4());
                 g.vf3(unk_1D50->func_020888b0(), w * unk_1D50->func_020888a4());
                 g.vf3(unk_1D50->func_020888ac(), h * unk_1D50->func_020888a0());
                 g.vf3(unk_1D50->func_020888a8(), d);
