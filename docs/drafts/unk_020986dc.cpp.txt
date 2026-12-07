@@ -24,12 +24,51 @@
 #include "unk_02046e5c.h"
 #include "unk_0208a344.h"
 #include "unk_020f35d0.h"
+#include "unk_020935ac.h"
+#include "unk_020f5728.h"
 #include "unk_020ffbe0.h"
 #include "unk_020ffc44.h"
 #include "unk_020ffc58.h"
 #include "unk_027e0bb4.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
+
+// A point.
+// REVISIT: guessed, as Unk_020598f8_Vec in src/unk_020598f8.h: a vector class whose constructor takes the components
+// (evaluated z, y, x) gives the constructor's member order and the eye's sums in func_020996a8; the original's vector
+// type is not known.
+struct Unk_0209d25c_Vec : VecFx32 {
+    Unk_0209d25c_Vec() {}
+    Unk_0209d25c_Vec(fx32 x_, fx32 y_, fx32 z_) {
+        x = x_;
+        y = y_;
+        z = z_;
+    }
+    Unk_0209d25c_Vec(const Unk_0209d25c_Vec& o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+    }
+    Unk_0209d25c_Vec& operator+=(const Unk_0209d25c_Vec& o) {
+        x += o.x;
+        y += o.y;
+        z += o.z;
+        return *this;
+    }
+};
+
+inline Unk_0209d25c_Vec operator+(const Unk_0209d25c_Vec& a, const Unk_0209d25c_Vec& b) {
+    return Unk_0209d25c_Vec(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+inline Unk_0209d25c_Vec operator-(const Unk_0209d25c_Vec& a, const Unk_0209d25c_Vec& b) {
+    return Unk_0209d25c_Vec(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+inline Unk_0209d25c_Vec operator-(const Unk_0209d25c_Vec& a) {
+    return Unk_0209d25c_Vec(-a.x, -a.y, -a.z);
+}
+
 
 struct Unk_020e061c_I {
     virtual void vf0(int a);
@@ -63,10 +102,12 @@ struct Unk_020dec44_T {
 
 // The sound names' table (src/unk_0203ddb0.cpp).
 struct Unk_0203ddb0 {
-    u8 unk_00[0x24];
+    u8 unk_00[0x1c];
+    u8 unk_1C[8];
     u8 unk_24[8];
     u8 unk_2C[0xc];
-    u8 unk_38[0x68 - 0x38];
+    u8 unk_38[8];
+    u8 unk_40[0x68 - 0x40];
     Unk_0203ddb0();
 };
 
@@ -75,11 +116,16 @@ struct Unk_0210a098 {
     s32 unk_00;
     u32 unk_04;
     u8 unk_08[0x20];
-    VecFx32 unk_28;
+    Unk_0209d25c_Vec unk_28;
     fx32 unk_34;
     s32 unk_38;
-    u8 unk_3C[0x10];
+    u8 unk_3C[4];
+    Unk_0209d25c_Vec unk_40;
     VecFx32 unk_4C;
+
+    // REVISIT: inline getters (the ROM takes the fields' addresses before it reads them); names are placeholders.
+    const Unk_0209d25c_Vec& getUnk28() const { return unk_28; }
+    const Unk_0209d25c_Vec& getUnk40() const { return unk_40; }
     u8 unk_58[0x44];
     u8 unk_9C;
     u8 unk_9D;
@@ -120,8 +166,20 @@ struct Unk_ov002_0212e598 {
     s32 unk_24B0;
 };
 
+struct Unk_ov002_0212e240_8_8 {
+    u8 unk_00[0x4f];
+    u8 unk_4F;
+};
+
+struct Unk_ov002_0212e240_8 {
+    u8 unk_00[8];
+    Unk_ov002_0212e240_8_8* unk_08;
+};
+
 struct Unk_ov002_0212e240 {
-    u8 unk_000[0x12c];
+    u8 unk_000[8];
+    Unk_ov002_0212e240_8* unk_008;
+    u8 unk_00C[0x12c - 0xc];
     s32 unk_12C;
 
     ~Unk_ov002_0212e240();
@@ -149,6 +207,7 @@ struct Unk_027e0bac_Item {
 };
 
 struct Unk_027e0bac;
+struct Unk_027e0bb8;
 struct Unk_ov002_02119484 {
     u8 unk_00[0x318];
     Unk_ov002_02119484();
@@ -183,7 +242,8 @@ struct Unk_02098704_Name {
 // What unk_54 points to (another of the classes 0x02042b70 creates); only what this file reads.
 // Its fields start in Unk_02006588's tail padding (0x46).
 struct Unk_0209d25c_54 : Unk_02006588 {
-    u8 unk_46[0x13];
+    u8 unk_46;
+    u8 unk_47[0x12];
     u8 unk_59;
 
     virtual void vf13();
@@ -191,8 +251,11 @@ struct Unk_0209d25c_54 : Unk_02006588 {
 
 // unk_128's object; only what this file reads.
 struct Unk_0209d25c_128 : virtual Unk_020065f0 {
-    u8 unk_04[0x15];
+    u8 unk_04[0x14];
+    u8 unk_18;
     u8 unk_19;
+    u8 unk_1A[2];
+    VecFx32 unk_1C;
 };
 
 
@@ -217,6 +280,7 @@ extern Unk_020e061c_I* data_020ffc48;
 extern Unk_0203ddb0* data_020f35dc;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern Unk_027e0bac* data_027e0bac;
+extern Unk_027e0bb8* data_027e0bb8;
 extern Unk_ov002_02119484* data_ov002_0212e5bc;
 extern Unk_020dd464* data_027e04a0;
 extern Unk_ov002_0212e240* data_ov002_0212e240;
@@ -345,8 +409,17 @@ Unk_0210a098* func_ov002_02125414(void* grid, VecFx32* pos);
 BOOL func_ov002_02124d00(void* grid);
 void func_ov002_021096e8(Unk_0210a098* p, VecFx32* pos);
 void func_ov002_02103554(Unk_ov002_0212e240* ui, Unk_0210a098* p);
+void func_ov002_02109394(Unk_0210a098* p, int dir);
 void func_ov002_02123db0(Unk_0209d25c_54* p, int a, VecFx32* pos, u8 rot);
-void func_ov002_021247a8(Unk_ov002_0212e674* grid);
+void func_ov002_021247a8(Unk_ov002_0212e674* grid, int a);
+void func_ov002_02103fbc(Unk_ov002_0212e240* ui);
+void func_ov002_0211dc4c(Unk_027e0bac* p, int index, int a);
+void func_ov002_02115c18(Unk_ov002_0212e598* p);
+void func_ov002_02118028(Unk_ov002_02119484* p);
+void func_ov002_02103e24(Unk_ov002_0212e240* ui, int a);
+void func_ov002_0212647c(Unk_ov002_0212e674* grid);
+void func_ov002_02121ee4(Unk_027e0bb8* p);
+BOOL func_ov002_02105c3c(Unk_ov002_0212e240* ui, int a);
 Unk_027e0bac_Item* func_ov002_0211dc34(Unk_027e0bac* p, int index);
 void func_ov002_0211dc3c(Unk_027e0bac* p, s32 a, s32 b);
 void func_ov002_02116ee4(Unk_ov002_02119484* p, int a);
@@ -384,24 +457,6 @@ static inline fx32 Unk_0210a098_maxHeight(Unk_0210a098* p) {
 extern "C" void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 extern "C" void func_ov002_02105b08(Unk_ov002_0212e240* p, fx32 t);
 
-// A point.
-// REVISIT: guessed, as Unk_020598f8_Vec in src/unk_020598f8.h: a vector class whose constructor takes the components
-// (evaluated z, y, x) gives the constructor's member order and the eye's sums in func_020996a8; the original's vector
-// type is not known.
-struct Unk_0209d25c_Vec : VecFx32 {
-    Unk_0209d25c_Vec() {}
-    Unk_0209d25c_Vec(fx32 x_, fx32 y_, fx32 z_) {
-        x = x_;
-        y = y_;
-        z = z_;
-    }
-    Unk_0209d25c_Vec(const Unk_0209d25c_Vec& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
-    }
-};
-
 // ---- the unit ----
 
 struct Unk_0209d25c : Unk_02006588 {
@@ -431,9 +486,7 @@ struct Unk_0209d25c : Unk_02006588 {
     u8 unk_E6;
     u8 unk_E7;
     u8 unk_E8;
-    s32 unk_EC;
-    s32 unk_F0;
-    s32 unk_F4;
+    Unk_0209d25c_Vec unk_EC;
     u8 unk_F8;
     u8 unk_F9;
     u8 unk_FA;
@@ -448,7 +501,7 @@ struct Unk_0209d25c : Unk_02006588 {
     u8 unk_11D;
     u8 unk_11E;
     u8 unk_11F;
-    u8 unk_120[4];
+    s32 unk_120;
     u8 unk_124;
     Unk_0203fb84_T<Unk_0209d25c_128> unk_128;
     Unk_0203fb84_T<Unk_020578d4> unk_12C;
@@ -464,10 +517,10 @@ struct Unk_0209d25c : Unk_02006588 {
     virtual void vf10(int index, int arg);
     virtual BOOL vf11();
 
-    void func_0209a834();
+    void func_0209a834(int arg);
     BOOL func_0209a6ec(Unk_0210a098* p);
     void func_0209a588(fx32 h, s32* outX, s32* outZ);
-    void func_0209a0a8();
+    void func_0209a0a8(int dir);
     BOOL func_02099d98(int a);
     BOOL func_02099b7c();
     BOOL func_020999e0();
@@ -511,6 +564,83 @@ Unk_0203fb84_T<Unk_0209d25c_94> Unk_0209d25c_e598Elem::func_0209d150() {
 }
 #include <nitro/codereset.h>
 
+void Unk_0209d25c::vf4(int arg) {
+    unk_120++;
+    if (unk_FA) {
+        if (data_020ffc44->unk_1D) {
+            return;
+        }
+        if (unk_FB) {
+            func_ov002_02103fbc(data_ov002_0212e240);
+        }
+        if (unk_FC) {
+            func_ov002_02103f2c(data_ov002_0212e240);
+        }
+        if (unk_100 == 5) {
+            data_020f35d0->unk_2C[1] = 1;
+            func_020935ac(0, 5, 1);
+            return;
+        }
+        data_020f3634->func_020429e8(unk_100);
+        return;
+    }
+    if (unk_E5) {
+        unk_E5 = unk_54->unk_46 == 0;
+        if (!unk_E5 || unk_E6) {
+        unk_E5 = 0;
+        unk_E6 = 0;
+        if (unk_54->unk_59) {
+            Unk_02093828* rec = &data_ov002_0212e598->unk_0004;
+            s32 v = data_020ffc58->unk_18;
+            if (rec->unk_10 == 0 || v < rec->unk_10) {
+                rec->func_02093648(v);
+            }
+        }
+        func_ov002_02120074(data_027e0bb4)->vf4(0);
+        func_ov002_021247a8(data_ov002_0212e674, 1);
+        MIi_CpuCopyFast(unk_AC, func_ov002_0211dc34(data_027e0bac, 5)->vf8(), 0x30);
+        func_ov002_0211dc4c(data_027e0bac, 5, 1);
+        func_ov002_02115c18(data_ov002_0212e598);
+        func_ov002_02118028(Unk_ov002_02119484_getInstance());
+        func_ov002_02103e24(data_ov002_0212e240, 1);
+        func_020996a8(1);
+        // REVISIT: the ROM gives this first temporary the second stack slot (sp+4) and the next one sp+0.
+        MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
+        func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 0);
+        Unk_020dd464* gm = data_027e04a0;
+        if (gm->unk_008 != 0) {
+            gm->func_01ff8484((Unk_020538ec*)gm->unk_008, 0);
+        }
+        m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
+        func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 1);
+        func_02098b48(3);
+        } else {
+            unk_54->vf4(arg);
+        }
+        return;
+    }
+    func_ov002_0212647c(data_ov002_0212e674);
+    func_ov002_02121ee4(data_027e0bb8);
+    if (!func_ov002_02105c3c(data_ov002_0212e240, arg)) {
+        func_0209a834(arg);
+    }
+    MtxFx43 m;
+    MTX_Identity43(&m);
+    m._31 = -0x4fff;
+    if (data_020f5728 == 0) {
+        data_020f5728 = new Unk_020f5728();
+    }
+    data_020f5728->func_0205af28(&m);
+    Unk_ov002_0212e240* ui = data_ov002_0212e240;
+    if (ui->unk_008 != 0 && ui->unk_008->unk_08->unk_4F) {
+        unk_128->unk_18 = 1;
+        Unk_0209d25c_128* c = unk_128;
+        c->unk_1C.x = unk_9C.x;
+        c->unk_1C.y = unk_9C.y;
+        c->unk_1C.z = unk_9C.z;
+    }
+}
+
 void Unk_0209d25c::vf6(u32 flags) {
     if (unk_58 != 0) {
         delete unk_58;
@@ -540,9 +670,9 @@ void Unk_0209d25c::vf8(BOOL arg) {
     if (unk_E5 == 0) {
         unk_108 = 0;
         unk_10C = 0;
-        unk_EC = 0;
-        unk_F0 = 0;
-        unk_F4 = 0;
+        unk_EC.x = 0;
+        unk_EC.y = 0;
+        unk_EC.z = 0;
         unk_E8 = 0;
         func_ov002_0212547c(data_ov002_0212e674);
         func_ov002_0210a774(unk_58);
@@ -566,6 +696,120 @@ void Unk_0209d25c::vf9(int arg) {
     if (unk_E4 || unk_54->unk_59) {
         unk_54->vf9(arg);
     }
+}
+
+// The squared length.
+// REVISIT: an inline for the ROM's stack slots; the name is a placeholder.
+static inline fx32 Unk_0209d25c_lenSq(Unk_0209d25c_Vec v) {
+    fx32 y = v.y;
+    fx32 x = v.x;
+    fx32 z = v.z;
+    return (fx32)(((fx64)x * x + (fx64)y * y + (fx64)z * z + 0x800) >> 12);
+}
+
+void Unk_0209d25c::func_0209a0a8(int dir) {
+    Unk_0210a098* p = unk_108;
+    if (p == 0) {
+        p = unk_104;
+    }
+    if (p == 0) {
+        return;
+    }
+    Unk_0209d25c_Vec pos;
+    pos = p->getUnk28();
+    Unk_0209d25c_Vec off(unk_EC);
+    void* grid = data_ov002_0212e674;
+    void* table = data_ov002_0212e678;
+    BOOL square = TRUE;
+    BOOL wide = FALSE;
+    if (p->unk_00 != -1) {
+        Unk_02126f2c_Info* info = func_ov002_02126f2c(table, func_ov002_02126ee4(table, p->unk_00)->unk_04);
+        square = info->unk_08 == info->unk_0A;
+        wide = info->unk_0A > info->unk_08;
+    }
+    if (!square) {
+        u8 rot = p->unk_9C;
+        if (wide) {
+            if (rot == 0 || rot == 3) {
+                Unk_0209d25c_Vec v = p->getUnk28() + p->getUnk40();
+                func_ov002_021096e8(p, &v);
+            } else {
+                Unk_0209d25c_Vec v = p->getUnk28() - p->getUnk40();
+                func_ov002_021096e8(p, &v);
+            }
+        } else if (rot <= 1) {
+            Unk_0209d25c_Vec v = p->getUnk28() + p->getUnk40();
+            func_ov002_021096e8(p, &v);
+        } else {
+            Unk_0209d25c_Vec v = p->getUnk28() - p->getUnk40();
+            func_ov002_021096e8(p, &v);
+        }
+    }
+    func_ov002_02109394(p, dir);
+    if (!square) {
+        u8 rot = p->unk_9C;
+        if (wide) {
+            if (rot == 3 || rot == 0) {
+                Unk_0209d25c_Vec v = p->getUnk28() - p->getUnk40();
+                func_ov002_021096e8(p, &v);
+            } else {
+                Unk_0209d25c_Vec v = p->getUnk28() + p->getUnk40();
+                func_ov002_021096e8(p, &v);
+            }
+        } else if (rot == 2 || rot == 3) {
+            Unk_0209d25c_Vec v = p->getUnk28() + p->getUnk40();
+            func_ov002_021096e8(p, &v);
+        } else {
+            Unk_0209d25c_Vec v = p->getUnk28() - p->getUnk40();
+            func_ov002_021096e8(p, &v);
+        }
+        if (Unk_0209d25c_lenSq(unk_EC) != 0) {
+            if (unk_108 != 0) {
+                const Unk_0209d25c_Vec& pp = p->getUnk28();
+                fx32 px = pp.x;
+                fx32 pz = pp.z;
+                s32 gx;
+                s32 gz;
+                func_0209a588(pp.y, &gx, &gz);
+                unk_EC.x = px - (fx32)((double)(gx << 12) + 0.5);
+                unk_EC.y = 0;
+                unk_EC.z = pz - (fx32)((double)(gz << 12) + 0.5);
+            } else if (rot == 0 || rot == 3) {
+                unk_EC = p->getUnk40();
+            } else {
+                unk_EC = -p->getUnk40();
+            }
+        }
+    }
+    if (!func_ov002_02125124(grid, p)) {
+        Unk_020f35d0* snd = data_020f35d0;
+        snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_1C);
+        func_ov002_02109394(p, dir == 0);
+        if (square) {
+            return;
+        }
+        func_ov002_021096e8(p, &pos);
+        unk_EC = off;
+        return;
+    }
+    if (!square) {
+        unk_9C = p->getUnk28();
+    }
+    if (unk_11F == 0 && unk_108 != 0) {
+        if (!func_02099864()) {
+            func_ov002_021090bc(unk_108, unk_11C, &unk_110);
+            unk_9C = unk_108->unk_28;
+            unk_EC = off;
+            Unk_020f35d0* snd = data_020f35d0;
+            snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_2C);
+            return;
+        }
+        unk_124 = 1;
+        data_ov002_0212e598->unk_0004.func_02093648(0);
+        data_ov002_0212e598->unk_0004.func_020935fc(0xff);
+    }
+    Unk_020f35d0* snd = data_020f35d0;
+    snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_40);
 }
 
 BOOL Unk_0209d25c::func_0209a6ec(Unk_0210a098* p) {
@@ -830,7 +1074,7 @@ BOOL Unk_0209d25c::func_02099864() {
         data_ov002_0212e598->unk_0004.func_02093648(0);
         data_ov002_0212e598->unk_0004.func_020935fc(0xff);
     } else {
-        *(VecFx32*)&unk_9C = unk_108->unk_28;  // REVISIT: a plain VecFx32 copy, as the ROM's
+        unk_9C = unk_108->unk_28;
     }
     return ok;
 }
@@ -964,9 +1208,8 @@ void Unk_0209d25c::func_02099054() {
         unk_E7 = 0;
         unk_54->unk_59 = 0;
         if (unk_104 != 0) {
-            // REVISIT: the ROM adds to pos.y through its address (reloading it); not reproduced yet.
             Unk_0209d25c_Vec pos(unk_9C);
-            pos.y += 0x2000;
+            ((fx32*)&pos)[1] += 0x2000;  // REVISIT: indexed so the ROM's reload of pos.y comes out
             func_ov002_02123db0(unk_54, 1, &pos, unk_104->unk_9C);
             delete unk_104;
             unk_104 = 0;
@@ -985,7 +1228,7 @@ void Unk_0209d25c::func_02099054() {
     }
     unk_108 = 0;
     unk_10C = 0;
-    func_ov002_021247a8(data_ov002_0212e674);
+    func_ov002_021247a8(data_ov002_0212e674, 0);
     func_ov002_02103fdc(data_ov002_0212e240);
     data_027e04a0->func_01ff897c();
     data_020e54c4->vf40();
@@ -997,6 +1240,7 @@ void Unk_0209d25c::func_02099054() {
     MIi_CpuCopyFast(&data_020f35e0->func_0203dc64(0)->unk_28->unk_28, unk_AC, 0x30);
     unk_54->vf13();
     Unk_027e0bac* items = data_027e0bac;
+    // REVISIT: the ROM loads data_020ffc58->unk_20 before the record (and keeps the 3 for unk_6C); not reproduced yet.
     s32 v = ((Unk_02098704_Rec*)data_020f361c->unk_04[data_020f361c->unk_02 * 3].unk_00)->unk_14[data_020ffc58->unk_20];
     unk_6C = 2;
     if (v == 0) {
@@ -1113,9 +1357,9 @@ void Unk_0209d25c::func_02098b48(int mode) {
         if (unk_A8 != 1) {
             unk_108 = 0;
             unk_10C = 0;
-            unk_EC = 0;
-            unk_F0 = 0;
-            unk_F4 = 0;
+            unk_EC.x = 0;
+            unk_EC.y = 0;
+            unk_EC.z = 0;
             unk_A8 = 1;
             func_ov002_0210373c(ui, unk_A8);
         }
@@ -1144,9 +1388,9 @@ void Unk_0209d25c::func_02098b48(int mode) {
         }
         break;
     case 3:
-        unk_EC = 0;
-        unk_F0 = 0;
-        unk_F4 = 0;
+        unk_EC.x = 0;
+        unk_EC.y = 0;
+        unk_EC.z = 0;
         if (unk_A8 == 3) {
             unk_108 = 0;
             unk_10C = 0;
@@ -1174,9 +1418,9 @@ void Unk_0209d25c::func_02098ad8() {
 
 void Unk_0209d25c::func_02098994(u32 id, BOOL keep) {
     if (id == 0) {
-        unk_EC = 0;
-        unk_F0 = 0;
-        unk_F4 = 0;
+        unk_EC.x = 0;
+        unk_EC.y = 0;
+        unk_EC.z = 0;
         if (unk_104 != 0) {
             delete unk_104;
             unk_104 = 0;
@@ -1214,8 +1458,8 @@ void Unk_0209d25c::func_02098994(u32 id, BOOL keep) {
 
 BOOL Unk_0209d25c::func_02098820(s32 x, s32 y) {
     if (unk_104 != 0) {
-        x -= func_02098820_round(FX_Div(unk_EC, FX32_CONST(32)));
-        y -= func_02098820_round(FX_Div(unk_F4, FX32_CONST(32)));
+        x -= func_02098820_round(FX_Div(unk_EC.x, FX32_CONST(32)));
+        y -= func_02098820_round(FX_Div(unk_EC.z, FX32_CONST(32)));
     }
     if (x < 0 || x >= 20 || y < 0 || y >= 20) {
         return FALSE;
