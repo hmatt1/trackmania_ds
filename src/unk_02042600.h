@@ -71,7 +71,7 @@ struct Unk_02041e40 {
     BOOL func_02041e40();
     void func_02041f34(u32 value, u32 n);
     void func_02041fcc(u8 value, u32 n);
-    template <class T> void func_020cc4f4(const T* p, u32 n);  // ARM, defined below
+    void func_020cc4f4(const void* p, u32 n);  // ARM: src/unk_020cb8b8.cpp
 };
 
 struct Unk_0204228c {
@@ -95,32 +95,12 @@ struct Unk_0204228c {
     void func_0204245c(u32 size, u16 a, u32 b, u32 c, u32 d);
     void func_02042354();
     u32 func_0204228c(u32 n);
-    template <class T> void func_020cc728(u32 n, T* p);  // ARM, defined below
+    void func_020cc728(u32 n, void* p);  // ARM: src/unk_020cb8b8.cpp
 };
 
 // ---- Unk_02042720 and the objects of Unk_02042600 (vtables 0x020dd2e0, 0x020dd2f0) ----
 
 #include <nitro/code32.h>
-
-// n bytes, 8 bits each (0x020cc4f4, 0x020cc728: ARM copies, called and not inlined by src/unk_020cb8b8.cpp, and called
-// by the object at 0x020d0da0 too).
-// REVISIT: templates (and auto_inline off) only so they stay calls and are copies every user shares; the original
-// shape is not known.
-#pragma auto_inline off
-template <class T> void Unk_02041e40::func_020cc4f4(const T* p, u32 n) {
-    const u8* q = (const u8*)p;
-    for (u32 i = 0; i < n; i++) {
-        func_02041fcc(q[i], 8);
-    }
-}
-
-template <class T> void Unk_0204228c::func_020cc728(u32 n, T* p) {
-    u8* q = (u8*)p;
-    for (u32 i = 0; i < n; i++) {
-        q[i] = func_0204228c(8);
-    }
-}
-#pragma auto_inline reset
 
 // Its vtable has four empty (pure) slots after the destructors; the classes built on it fill them.
 struct Unk_02042710 {

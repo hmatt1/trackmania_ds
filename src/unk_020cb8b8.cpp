@@ -77,10 +77,17 @@ void Unk_020cc8b0::vf2() {
     unk_470 = 0;
 }
 
-// REVISIT: explicit instantiations in ARM mode give the ROM's ARM copies where it has them (see src/unk_02042600.h).
+// Unk_0204228c's and Unk_02041e40's n bytes, 8 bits each: ARM code between vf2, vf3 and vf4 (the object at
+// 0x020d0da0 calls them too).
+// REVISIT: auto_inline off only so vf3 and vf4 call them, as the ROM does; how the original kept them out is not known.
 #include <nitro/code32.h>
 #pragma auto_inline off
-template void Unk_0204228c::func_020cc728<s32>(u32 n, s32* p);
+void Unk_0204228c::func_020cc728(u32 n, void* p) {
+    u8* q = (u8*)p;
+    for (u32 i = 0; i < n; i++) {
+        q[i] = func_0204228c(8);
+    }
+}
 #pragma auto_inline reset
 #include <nitro/codereset.h>
 
@@ -130,7 +137,12 @@ void Unk_020cc8b0::vf3(Unk_0204228c* r) {
 
 #include <nitro/code32.h>
 #pragma auto_inline off
-template void Unk_02041e40::func_020cc4f4<s32>(const s32* p, u32 n);
+void Unk_02041e40::func_020cc4f4(const void* p, u32 n) {
+    const u8* q = (const u8*)p;
+    for (u32 i = 0; i < n; i++) {
+        func_02041fcc(q[i], 8);
+    }
+}
 #pragma auto_inline reset
 #include <nitro/codereset.h>
 
