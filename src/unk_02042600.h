@@ -102,6 +102,8 @@ struct Unk_0204228c {
 
 // Its vtable has four empty (pure) slots after the destructors; the classes built on it fill them.
 struct Unk_02042710 {
+    // From the derived constructors (src/unk_020c59f8.cpp): unk_04 0, unk_05 1.
+    Unk_02042710() : unk_04(0), unk_05(1) {}
     virtual ~Unk_02042710() {}
     virtual void vf2() = 0;
     virtual void vf3(Unk_0204228c* r) = 0;
@@ -171,7 +173,25 @@ struct Unk_02042720 {
 
 UNK_02042710_CLASS(Unk_020b00a4, 0xa8);
 UNK_02042710_CLASS(Unk_020cc8b0, 0x474);
-UNK_02042710_CLASS(Unk_020c5cdc, 0x128);
+
+// Three tables of flags (3 x 64, 48 and 49 bytes), saved and loaded one bit each; src/unk_020c59f8.cpp.
+struct Unk_020c5cdc : Unk_02042710 {
+    Unk_020c5cdc();
+    virtual void vf2();
+    virtual void vf3(Unk_0204228c* r);
+    virtual void vf4(Unk_02041e40* w);
+    virtual u32 vf5();
+    u8 func_020c5aa0(u32 i, u32 j);
+    void func_020c5a88(u32 i, u32 j, u8 v);
+    u8 func_020c5a7c(u32 i);
+    void func_020c5a68(u32 i, u8 v);
+    u8 func_020c5a5c(u32 i);
+    void func_020c5a48(u32 i, u8 v);
+
+    u8 unk_06[3][64];
+    u8 unk_C6[48];
+    u8 unk_F6[49];
+};
 UNK_02042710_CLASS(Unk_020b5344, 0x80);
 
 struct Unk_02042600_Entry {
