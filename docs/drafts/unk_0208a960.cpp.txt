@@ -439,7 +439,7 @@ void Unk_0208e034::func_0208c4d8(u8 v) {
     }
 }
 
-void Unk_0208e034::func_0208c494(u8 v) {
+void Unk_0208e034::func_0208c494(int v) {
     unk_4D = v;
     for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {
         if (g->unk_0C.ptr != 0) {
@@ -606,7 +606,7 @@ void Unk_0208e034::vf4() {
 }
 
 
-Unk_0208afe0::Unk_0208afe0(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, bool upper, const u8* widths,
+Unk_0208afe0::Unk_0208afe0(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, BOOL upper, const u8* widths,
                            const u8* cells)
     : unk_08(a), unk_0C(b), unk_10(c) {
     for (u32 i = 0; i < 0x100; i++) {

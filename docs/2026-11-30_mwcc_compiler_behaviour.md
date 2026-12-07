@@ -746,3 +746,58 @@ In both keyboard calls the ROM's order came only from the two together: a non-vi
 (`func_vf6(s32 l) { vf6(l); }`) called with the loop getter `Unk_020ffbe0_getUnk00()` (src/unk_020ffbe0.h). Either one
 alone leaves 6 rows. Both are REVISIT stand-ins; the original probably had an inline getter of the language with a
 real test in it (for instance one that maps a missing language to a default) that the optimiser could fold here.
+
+## Stack slots: where a value goes (2026-12-08)
+
+Worked out on the network race texts (`0x020c6010`'s `func_020c6694`), the choice node's constructor and touch
+handler (`0x0208f1e8`, `0x0208ebf4`) and the puzzle editor's `0x0209a834` and `vf4` (draft
+`docs/drafts/unk_020986dc.cpp.txt`). Thumb, `-O4,p`. Lowest address first, spilled values are slotted in groups:
+
+1. **Declared scalar locals**, in declaration order (function scope first, then inner blocks in source order).
+2. **Temporaries the parser makes**, in creation order: a `new` expression's flags, a by-value result of a call
+   (`f()->g` where `f` returns a counted pointer).
+3. **Struct locals and their fields**, even when the struct is scalarized: named locals of the function body in
+   source order, then the struct locals of inline functions in the order they are expanded.
+4. **The value an inline helper returns** (`int v = helper();`): last.
+
+What moves a value from one group to another:
+
+- **A scalar into group 3: make it a field of a local struct.** `Unk_Vec2 namePos; namePos.y = ...` instead of
+  `fx32 y` put the HUD's names' y after the temporaries (sp+40); `struct { void* p; } grid;` put 0x0209a834's grid
+  after the inner blocks' scalars (sp+36). Code is otherwise the same.
+- **A scalar into group 4: read it through an inline getter.** `fonts = Unk_020c6010_fonts();` (returning a global)
+  took the HUD's last slot (sp+44); `fx32 lineHeight = Unk_0208f1e8_height(font);` took the choice constructor's
+  last slot before the font. A constant routed through a getter is folded and does not move.
+- **An inline helper's struct local into the body's group: write the helper out at its call site.** 0x0209a834's
+  `moveNewPiece` vector (sp+168, after the three `pickPiece` vectors) went to sp+132 when the helper's two lines were
+  written in a block at the call site. Declared at function scope it went first (sp+108), too early.
+- **A temporary into group 3: name it in an inner block.** In 0x0209bf40 two by-value results of
+  `func_0203dc64(0)` were slotted in creation order (sp+0, sp+4); the ROM has them the other way. Naming the second
+  (`{ Unk_0203fb84_T<..> c = data_020f35e0->func_0203dc64(0); m = &c->unk_28->unk_28; }`) gave the ROM's order.
+- **One variable used in two branches is one slot.** Giving the choice constructor's else branch its own `arrowB`
+  in its block kept it early (sp+28) while the getter moved the line height last; with one `arrow` the getter
+  pushed it after the temporaries.
+
+Ruled out (no change to the slots): declaration order of struct locals against scalars, the order of assignments
+(in these functions), binding the temporary to a `const&` (`const Vec& v = a - b;`), passing it by value to a
+helper, scoping `grid` or the input in an inner block, a `volatile` copy of a parameter (gets a slot, but at its
+own place and stored after the other arguments; for 0x0208a9fc's font, homed at entry at sp+132 in the ROM, still
+open).
+
+Also found linking these:
+
+- **String literals of an in-class member function get their own pools.** `updatePoints` defined in the class body
+  gave two `.data` pools (0x10, 0x11 bytes plus alignment); the ROM has one 0x97-byte `@stringBase0`. Defined out of
+  the class body (still auto-inlined at its calls) its strings join the unit's pool and the link drops the unused
+  out-of-line copy. A wrong pool size moves `ARM9_BSS_START` (ALIGN(32)) and every overlay with it: diff the linker
+  maps for the first moved `.data` symbol.
+- **Template copies in unlinked gap code must be `multidef`** in `symbols.txt` when a new object emits the same weak
+  copy (`Unk_Ptr<Unk_0208fd8c>`'s constructor and destructor), or mwld reports "Multiply-defined".
+- **`delete p` on a class with an inline virtual destructor emits the class's D1/D0 and vtable in that unit.** The
+  choice node's object releases `Unk_Ptr<Unk_0208fd8c>` and, linked before the text node's object, its copies were
+  kept. Deleting through the base (`delete static_cast<Unk_020065f0*>(p)`, same code as the destructor is virtual)
+  stops it. An out-of-line destructor instead emits D0 before D1 (the ROM has D1, D0).
+- **Two counted-pointer shapes release differently.** `Unk_Ptr`'s release (`p->refCount--; if (p->refCount == 0)`)
+  reloads the pointer from a local's slot after the store; `Unk_0203fb84_T`'s (`Unk_020065f0& p = *ptr`) does not.
+  The same function's result is released one way in one unit and the other way in another (0x0208c1d4: tree vs
+  choice node), so the choice node declares it under its linked name returning `Unk_0203fb84_T` (REVISIT).

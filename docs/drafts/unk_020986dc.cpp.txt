@@ -611,7 +611,6 @@ struct Unk_0209d25c : Unk_02006588 {
     void func_0209a834(u32 arg);
     Unk_0210a098* pickPiece();
     void lookAtPiece();
-    void moveNewPiece();
     BOOL func_0209a6ec(Unk_0210a098* p);
     void func_0209a588(fx32 h, s32* outX, s32* outZ);
     void func_0209a0a8(int dir);
@@ -744,15 +743,6 @@ inline void Unk_0209d25c::lookAtPiece() {
     }
 }
 
-// Moves the new piece (unk_104) to the cursor less unk_EC.
-// REVISIT: an inline; the name is a placeholder.
-inline void Unk_0209d25c::moveNewPiece() {
-    if (unk_104 != 0) {
-        Unk_0209d25c_Vec v = unk_9C - unk_EC;
-        func_ov002_021096e8(unk_104, &v);
-    }
-}
-
 void Unk_0209d25c::func_0209a834(u32 arg) {
     BOOL moved;
     BOOL place;
@@ -761,14 +751,16 @@ void Unk_0209d25c::func_0209a834(u32 arg) {
     Unk_ov002_0212e240* ui;
     fx32 dt;
     fx32 speed;
-    void* grid;
+    // REVISIT: the grid as a struct's field: it is then slotted after the scalars of the inner blocks (sp+36), as in
+    // the ROM; as a plain pointer it takes the first slot.
+    struct { void* p; } grid;
     Unk_020e54c0* in;
     s32 x;
     s32 y;
     s32 gx;
     s32 gz;
     in = data_020e54c0;
-    grid = data_ov002_0212e674;
+    grid.p = data_ov002_0212e674;
     snd = data_020f35d0;
     ui = data_ov002_0212e240;
     moved = TRUE;
@@ -912,7 +904,7 @@ void Unk_0209d25c::func_0209a834(u32 arg) {
         unk_EC.z = 0;
     }
     if (unk_9C.x == Unk_toFx(gx) && unk_9C.z == Unk_toFx(gz) &&
-        (unk_A8 != 0 || func_ov002_02125360(grid, &unk_9C)) && (unk_A8 != 2 || unk_11F)) {
+        (unk_A8 != 0 || func_ov002_02125360(grid.p, &unk_9C)) && (unk_A8 != 2 || unk_11F)) {
         goto done;
     }
     {
@@ -923,7 +915,7 @@ void Unk_0209d25c::func_0209a834(u32 arg) {
         unk_9C.x = Unk_toFx(gx);
         unk_9C.z = Unk_toFx(gz);
         if (unk_A8 == 0) {
-            if (func_ov002_02124d00(grid)) {
+            if (func_ov002_02124d00(grid.p)) {
                 goto done;
             }
             if (data_020ffc58->unk_20 == 2) {
@@ -978,17 +970,17 @@ void Unk_0209d25c::func_0209a834(u32 arg) {
     if (unk_A8 != 2) {
         goto done;
     }
-    if (!func_ov002_02125360(grid, &unk_9C)) {
+    if (!func_ov002_02125360(grid.p, &unk_9C)) {
         goto done;
     }
     {
-        Unk_0210a098* q = func_ov002_02125414(grid, &unk_9C);
+        Unk_0210a098* q = func_ov002_02125414(grid.p, &unk_9C);
         if (q->unk_9F) {
             goto done;
         }
         func_ov002_021034cc(data_ov002_0212e240, q);
     }
-    func_ov002_02125c80(grid, &unk_9C, 1, 0);
+    func_ov002_02125c80(grid.p, &unk_9C, 1, 0);
     unk_124 = 1;
     data_ov002_0212e598->unk_0004.func_02093648(0);
     data_ov002_0212e598->unk_0004.func_020935fc(0xff);
@@ -1182,10 +1174,16 @@ done:
         func_020996a8(1);
     }
     if (place && unk_104 != 0) {
-        moveNewPiece();
+        // REVISIT: the new piece's move written out here (not an inline helper): its vector is then a block local of
+        // this function, slotted before the pieces' search vectors that the inline pickPiece adds (sp+132), as in the
+        // ROM. The second test is the ROM's.
+        if (unk_104 != 0) {
+            Unk_0209d25c_Vec v = unk_9C - unk_EC;
+            func_ov002_021096e8(unk_104, &v);
+        }
     }
     if (in->vf4(0x2000)) {
-        func_ov002_0212a4fc(data_ov002_0212e778, grid, &data_ov002_0212e598->unk_0004);
+        func_ov002_0212a4fc(data_ov002_0212e778, grid.p, &data_ov002_0212e598->unk_0004);
     }
     MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
     func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 0);
@@ -1536,14 +1534,18 @@ void Unk_0209d25c::vf4(int arg) {
         func_ov002_02118028(Unk_ov002_02119484_getInstance());
         func_ov002_02103e24(data_ov002_0212e240, 1);
         func_020996a8(1);
-        // REVISIT: the ROM gives this first temporary the second stack slot (sp+4) and the next one sp+0.
+        // REVISIT: the second camera pointer as a named local of an inner block: it then takes sp+0 and the first
+        // call's temporary sp+4, as in the ROM; as two temporaries they are slotted in creation order.
         MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
         func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 0);
         Unk_020dd464* gm = data_027e04a0;
         if (gm->unk_008 != 0) {
             gm->func_01ff8484((Unk_020538ec*)gm->unk_008, 0);
         }
-        m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
+        {
+        Unk_0203fb84_T<Unk_02057d90> c = data_020f35e0->func_0203dc64(0);
+        m = &c->unk_28->unk_28;
+        }
         func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 1);
         func_02098b48(3);
         } else {
