@@ -40,8 +40,8 @@ struct Unk_020c59d4 : Unk_020bb914 {
 };
 
 // REVISIT: the string comes from an inline function: the ROM has it in a pool of its own (aligned, after the vtable),
-// as an inline function's strings are, not in the file's pool. The object before (0x020c4f64) has the same string
-// the same way, so it may be a shared header's.
+// as an inline function's strings are, not in the file's pool. Unk_020c4f0c's object (before 0x020c4f64) has the
+// same string the same way, so it may be a shared header's.
 inline const char* func_editorTop() {
     return "Editor/cell/EditorTop";
 }

@@ -39,7 +39,9 @@ struct Unk_027e0bb4_Elem {
 // 0x244 bytes; its constructor and destructor are overlay 2's (src/unk_02091efc.cpp creates it).
 struct Unk_027e0bb4 {
     std::vector<Unk_027e0bb4_Elem*> unk_00;
-    u8 unk_0C[0x28];
+    u8 unk_0C[0x1c];
+    u32 unk_28;  // how many 0x02120068 counts
+    u8 unk_2C[8];
     s32 unk_34;
     u8 unk_38[0x244 - 0x38];
 
@@ -51,6 +53,7 @@ extern "C" {
 extern Unk_027e0bb4* data_027e0bb4;
 
 Unk_027e0bb4_Elem* func_ov002_02120074(Unk_027e0bb4* p);
+Unk_027e0bb4_Elem* func_ov002_02120068(Unk_027e0bb4* p, u32 i);
 }
 
 #endif

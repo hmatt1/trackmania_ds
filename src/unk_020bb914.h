@@ -12,7 +12,7 @@
 #include "unk_0208a960.h"
 
 // A 0x48-byte item (0x020bb9d0 is its constructor): unk_00 the text of the name (data_020ffbe0's), then the three
-// values given.
+// values given. Unk_020c56ec (src/unk_020c4f64.cpp) sets the fields from unk_18 on.
 struct Unk_020bb9d0 {
     const char* unk_00;
     s32 unk_04;
@@ -21,8 +21,13 @@ struct Unk_020bb9d0 {
     s32 unk_10;
     s32 unk_14;
     u8 unk_18;
-    u8 unk_19[0x28 - 0x19];
-    u32 unk_28[8];
+    char unk_19[0x28 - 0x19];
+    fx32 unk_28;
+    s32 unk_2C;
+    s32 unk_30;
+    fx32 unk_34;
+    fx32 unk_38;
+    u8 unk_3C[0x48 - 0x3c];
 
     Unk_020bb9d0(const char* name, s32 a, s32 b, u8 c);
 };
