@@ -1,14 +1,17 @@
 // DRAFT (docs/drafts/unk_0208a960.cpp.txt): the text object from 0x0208a960. Not linked yet.
 #include <nitro.h>
 #include <string.h>
+#include <algorithm>
 #include <vector>
 #include <new>
 
 #include "unk_020065f0.h"
+#include "unk_0203df5c.h"
 #include "unk_020069b8.h"
 #include "unk_02070894.h"
 #include "unk_020dd5b8.h"
 #include "unk_020ded30.h"
+#include "unk_020e54c0.h"
 
 extern "C" {
 u32 func_0208a390(const char* s);
@@ -40,10 +43,17 @@ struct Unk_0208afe0 : Unk_020065f0 {
     }
 };
 
+// A 2D vector (fx32).
+struct Unk_Vec2 {
+    fx32 x;
+    fx32 y;
+    Unk_Vec2(fx32 x_, fx32 y_) : x(x_), y(y_) {}
+    Unk_Vec2(const Unk_Vec2& o) : x(o.x), y(o.y) {}
+};
+
 // One character of a text (24 bytes).
 struct Unk_0208b3b8 {
-    s32 unk_00;
-    s32 unk_04;
+    Unk_Vec2 unk_00;
     Unk_H unk_08;
     Unk_0203fb84_T<Unk_02070894> unk_0C;
     s8 unk_10;
@@ -99,29 +109,14 @@ struct Unk_Ptr {
         }
         return *this;
     }
+    T* operator->() const { return ptr; }
+    bool operator==(const Unk_Ptr& o) const { return ptr == o.ptr; }
 };
 
-// REVISIT: the children vector's element: the walks inlined into themselves call a function one level down that only
-// reads the element's pointer (0x0208bf94, after the iterator's operator* 0x0208bf98), so the element is a class with
-// an operator->. Its real name and whatever else it holds are not known.
+// The children vector's element: a counted pointer (0x0208dda4 counts the child it adds); the walks inlined into
+// themselves call its operator-> one level down (0x0208bf94, after the iterator's operator* 0x0208bf98).
 struct Unk_0208e034;
-struct Unk_0208e034_Link {
-    Unk_0208e034* ptr;
-    Unk_0208e034* operator->() const { return ptr; }
-};
-
-// A 2D vector (fx32).
-struct Unk_Vec2 {
-    fx32 x;
-    fx32 y;
-    Unk_Vec2(fx32 x_, fx32 y_) : x(x_), y(y_) {}
-    Unk_Vec2(const Unk_Vec2& o) {
-        fx32 b = o.y;
-        fx32 a = o.x;
-        x = a;
-        y = b;
-    }
-};
+typedef Unk_Ptr<Unk_0208e034> Unk_0208e034_Link;
 
 // The four directions of the pad: down, right, left, up (y grows down the screen).
 static Unk_Vec2 data_020ffbe8(0, FX32_ONE);
@@ -140,12 +135,12 @@ struct Unk_0208e034 : Unk_020065f0 {
     Unk_Vec2 unk_20;
     fx32 unk_28;
     fx32 unk_2C;
-    u32 unk_30;
-    u32 unk_34;
+    fx32 unk_30;
+    fx32 unk_34;
     u32 unk_38;
     u32 unk_3C;
     u32 unk_40;
-    Unk_0203fb84_T<Unk_02070894> unk_44;
+    Unk_0203fb84_T<Unk_02057d90> unk_44;
     u32 unk_48;
     s8 unk_4C;
     u8 unk_4D;
@@ -158,12 +153,12 @@ struct Unk_0208e034 : Unk_020065f0 {
     u8 unk_54;
     u8 unk_55;
     u8 unk_56;
-    u32 unk_58;
-    u32 unk_5C;
-    u32 unk_60;
-    u32 unk_64;
-    u32 unk_68;
-    u32 unk_6C;
+    fx32 unk_58;
+    fx32 unk_5C;
+    fx32 unk_60;
+    fx32 unk_64;
+    s32 unk_68;
+    s32 unk_6C;
     Unk_02060e30_Name unk_70;
     Unk_02060e30_Name unk_74;
     s32 unk_78;
@@ -172,8 +167,8 @@ struct Unk_0208e034 : Unk_020065f0 {
 
     Unk_0208e034(fx32 x, fx32 y, u32 c, u32 d, u32 e);
     virtual ~Unk_0208e034();
-    virtual void vf2();
-    virtual void vf3();
+    virtual s32 vf2();
+    virtual void vf3(u32 key);
     virtual void vf4();
     virtual void vf5() {}
     void func_0208b8f0(int s);
@@ -200,6 +195,13 @@ struct Unk_0208e034 : Unk_020065f0 {
     bool isSelectable() const { return unk_4F != 0 && unk_50 != 0 && unk_51 != 0 && unk_53 != 0; }
     void func_0208c898(u32 key);
     void func_0208ce90(u32 key);
+    Unk_Vec2 getPos() const { return Unk_Vec2(unk_20.x, unk_20.y); }
+    void func_0208d81c(Unk_0203fb84_T<Unk_02057d90> layer);
+    void func_0208d99c(Unk_0203fb84_T<Unk_02057d90> layer, s32 a, u8 b);
+    void func_0208db68(const Unk_0208b3b8& g);
+    void func_0208dc98();
+    void func_0208dd30(Unk_Ptr<Unk_0208e034> child);
+    void func_0208dda4(Unk_Ptr<Unk_0208e034> child);
 };
 
 // A visitor of the tree's nodes (0x0208bdb0): false from vf2 stops the walk.
@@ -266,6 +268,9 @@ void Unk_0208e034::func_0208b8f0(int s) {
     }
 }
 
+// Makes the character's sprite (in the next object).
+extern "C" void func_02090cd4(Unk_0208b3b8* g);
+
 // A sprite's position.
 static inline void Unk_setPos(Unk_02070894* p, s32 x, s32 y) {
     p->unk_2C = x;
@@ -285,8 +290,8 @@ void Unk_0208e034::func_0208b974() {
         }
         s32 x;
         s32 y;
-        y = unk_2C + g->unk_04;
-        x = unk_28 + g->unk_00;
+        y = unk_2C + g->unk_00.y;
+        x = unk_28 + g->unk_00.x;
         if (unk_4E != 0) {
             if (y >= 0xc0000 && s->unk_4C == 0) {
                 s->unk_4C = 1;
@@ -575,7 +580,7 @@ fx32 func_0208e1f4(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir);
 
 // One direction of 0x0208ce90: the sibling on that side nearest by func_0208e1f4, else, if the node wraps, the one
 // nearest to (WX, WY) by WDIR.
-#define UNK_NAV2(f, NEAR, dir, WX, WY, wdir)                                                                             {                                                                                                                        fx32 bd = 0x7fffffff;                                                                                                std::vector<Unk_0208e034_Link>::iterator it;                                                                         for (it = sib.begin(); it != sib.end(); it++) {                                                                          Unk_0208e034* c = it->ptr;                                                                                           if (c != this && c->isSelectable() && c->f NEAR f) {                                                                     fx32 d = func_0208e1f4(unk_20, c->unk_20, dir);                               if (d < bd) {                                                                                                            best = c;                                                                                                            bd = d;                                                                                                          }                                                                                                                }                                                                                                                }                                                                                                                    if (best == this && unk_52 != 0) {                                                                                       fx32 wd = 0x7fffffff;                                                                                                for (it = sib.begin(); it != sib.end(); it++) {                                                                          Unk_0208e034* c = it->ptr;                                                                                           if (c != this && c->isSelectable()) {                                                                                    fx32 d = func_0208e1f4(Unk_Vec2(WX, WY), c->unk_20, wdir);                                      if (d < wd) {                                                                                                            best = c;                                                                                                            wd = d;                                                                                                          }                                                                                                                }                                                                                                                }                                                                                                                }                                                                                                                    if (f == best->f) {                                                                                                      best = this;                                                                                                     }                                                                                                                }
+#define UNK_NAV2(f, NEAR, dir, WX, WY, wdir)                                                                             {                                                                                                                        fx32 bd = 0x7fffffff;                                                                                                std::vector<Unk_0208e034_Link>::iterator it;                                                                         for (it = sib.begin(); it != sib.end(); it++) {                                                                          Unk_0208e034* c = it->ptr;                                                                                           if (c != this && c->isSelectable() && c->f NEAR f) {                                                                     fx32 d = func_0208e1f4(getPos(), c->getPos(), dir);                               if (d < bd) {                                                                                                            best = c;                                                                                                            bd = d;                                                                                                          }                                                                                                                }                                                                                                                }                                                                                                                    if (best == this && unk_52 != 0) {                                                                                       fx32 wd = 0x7fffffff;                                                                                                for (it = sib.begin(); it != sib.end(); it++) {                                                                          Unk_0208e034* c = it->ptr;                                                                                           if (c != this && c->isSelectable()) {                                                                                    fx32 d = func_0208e1f4(Unk_Vec2(WX, WY), c->getPos(), wdir);                                      if (d < wd) {                                                                                                            best = c;                                                                                                            wd = d;                                                                                                          }                                                                                                                }                                                                                                                }                                                                                                                }                                                                                                                    if (f == best->f) {                                                                                                      best = this;                                                                                                     }                                                                                                                }
 
 // REVISIT: the wrapping searches look from the far edge in the direction away from the nodes (and up's from
 // (unk_24, 192)), so they find nothing; written as the ROM has them.
@@ -628,3 +633,221 @@ fx32 func_0208e1f4(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir) {
     return (((FX32_ONE - dot) >> 9) + 1) * (len >> FX32_SHIFT);
 }
 
+
+void Unk_0208e034::vf3(u32 key) {
+    switch (unk_14) {
+    case 0:
+        func_0208ce90(key);
+        break;
+    case 1:
+        func_0208c898(key);
+        break;
+    default:
+        func_0208ce90(key);
+        break;
+    }
+}
+
+s32 Unk_0208e034::vf2() {
+    if (unk_6C > 0) {
+        unk_6C--;
+    }
+    if (unk_6C <= 0) {
+        bool moved = false;
+        if (unk_58 != 0) {
+            unk_20.x += unk_58;
+            if ((unk_58 > 0 && unk_20.x >= unk_60) || (unk_58 < 0 && unk_20.x <= unk_60)) {
+                unk_20.x = unk_60;
+                unk_58 = 0;
+            }
+            moved = true;
+        }
+        if (unk_5C != 0) {
+            unk_20.y += unk_5C;
+            if ((unk_5C > 0 && unk_20.y >= unk_64) || (unk_5C < 0 && unk_20.y <= unk_64)) {
+                unk_20.y = unk_64;
+                unk_5C = 0;
+            }
+            moved = true;
+        }
+        if (moved) {
+            func_0208b974();
+        }
+    }
+    s32 result = -1;
+    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
+        s32 r = (*it)->vf2();
+        if (r != -1) {
+            result = r;
+        }
+    }
+    if (unk_4F == 0) {
+        return result;
+    }
+    if (unk_53 == 0) {
+        return result;
+    }
+    bool release = false;
+    if (result == -1 && unk_08 != -1) {
+        Unk_020e54c0* in = data_020e54c0;
+        switch (unk_10) {
+        case 0: {
+            if (unk_54 != 0 && in->vf12()) {
+                s32 x;
+                s32 y;
+                in->vf10(0, &x, &y);
+                x <<= 12;
+                y <<= 12;
+                if (x >= unk_28 && x <= unk_28 + unk_30 && y >= unk_2C && y <= unk_2C + unk_34) {
+                    vf4();
+                    result = unk_08;
+                    unk_10 = 2;
+                }
+            }
+            u32 keys = unk_38;
+            for (u32 bit = 1; keys != 0; bit <<= 1) {
+                if ((keys & bit) != 0) {
+                    if (in->vf4(bit)) {
+                        vf4();
+                        result = unk_08;
+                        unk_10 = 1;
+                        unk_3C = bit;
+                        break;
+                    }
+                    keys &= ~bit;
+                }
+            }
+            break;
+        }
+        case 1:
+            if (!in->vf2(unk_3C)) {
+                func_0208b8f0(unk_51 != 0 ? 1 : 0);
+                unk_10 = 0;
+            } else if (unk_55 != 0) {
+                result = unk_08;
+            }
+            break;
+        case 2: {
+            if (!in->vf9()) {
+                release = true;
+            } else {
+                s32 x;
+                s32 y;
+                in->vf10(0, &x, &y);
+                x <<= 12;
+                y <<= 12;
+                if (x < unk_28 || x > unk_28 + unk_30 || y < unk_2C || y > unk_2C + unk_34) {
+                    release = true;
+                } else {
+                    result = unk_08;
+                    func_0208b8f0(3);
+                }
+            }
+            if (release) {
+                func_0208b8f0(unk_51 != 0 ? 1 : 0);
+                unk_10 = 0;
+            }
+            break;
+        }
+        }
+    } else if (unk_0C != 0 && result != -1) {
+        func_0208b8f0(0);
+    }
+    return result;
+}
+
+// Takes the sprites of this node and the nodes below off the layer.
+void Unk_0208e034::func_0208d81c(Unk_0203fb84_T<Unk_02057d90> layer) {
+    for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {
+        Unk_0203fb84_T<Unk_02070894> s = g->unk_0C;
+        if (s != 0) {
+            layer->func_02057a10(s);
+            g->unk_0C = 0;
+        }
+    }
+    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
+        (*it)->func_0208d81c(layer);
+    }
+    unk_0C = 0;
+    unk_4E = 0;
+    unk_44 = 0;
+    unk_10 = 0;
+    vf5();
+}
+
+// Puts the sprites of this node and the nodes below on the layer.
+void Unk_0208e034::func_0208d99c(Unk_0203fb84_T<Unk_02057d90> layer, s32 a, u8 b) {
+    s32 depth = unk_4C;
+    for (Unk_0208e034* p = unk_1C; p != 0; p = p->unk_1C) {
+        depth += p->unk_4C;
+    }
+    fx32 x = unk_28;
+    fx32 y = unk_2C;
+    for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {
+        if (g->unk_0C == 0) {
+            func_02090cd4(&*g);
+            g->unk_0C->unk_4D = unk_4D;
+        }
+        Unk_0203fb84_T<Unk_02070894> s = g->unk_0C;
+        s->unk_4A = depth - g->unk_10;
+        Unk_setPos(s, x + g->unk_00.x, y + g->unk_00.y);
+        s->unk_4C = a;
+        layer->func_02057ba4(s);
+        if (s->unk_46 != 0xff) {
+            s->unk_10 = unk_4F;
+        }
+    }
+    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
+        (*it)->func_0208d99c(layer, a, b);
+    }
+    switch (unk_0C) {
+    case 0:
+        break;
+    case 1:
+        func_0208bba0();
+        break;
+    case 3:
+        unk_0C = 0;
+        func_0208bc50();
+        break;
+    }
+    unk_4E = b;
+    unk_44 = layer;
+    unk_48 = a;
+    unk_10 = 0;
+}
+
+void Unk_0208e034::func_0208db68(const Unk_0208b3b8& g) {
+    unk_88.push_back(g);
+}
+
+// Lets go of all the children.
+void Unk_0208e034::func_0208dc98() {
+    for (std::vector<Unk_0208e034_Link>::iterator it = unk_7C.begin(); it != unk_7C.end(); it++) {
+        if (unk_44 != 0) {
+            (*it)->func_0208d81c(unk_44);
+        }
+        (*it)->unk_1C = 0;
+    }
+    unk_7C.clear();
+}
+
+void Unk_0208e034::func_0208dd30(Unk_Ptr<Unk_0208e034> child) {
+    std::vector<Unk_0208e034_Link>::iterator it = std::find(unk_7C.begin(), unk_7C.end(), child);
+    if (it != unk_7C.end()) {
+        unk_7C.erase(it);
+    }
+    child->unk_1C = 0;
+    child->func_0208b974();
+}
+
+void Unk_0208e034::func_0208dda4(Unk_Ptr<Unk_0208e034> child) {
+    unk_7C.push_back(child);
+    child->unk_1C = this;
+    child->unk_28 = unk_28 + child->unk_20.x;
+    child->unk_2C = unk_2C + child->unk_20.y;
+    child->func_0208b974();
+    if (unk_44 != 0) {
+        child->func_0208d99c(unk_44, unk_48, unk_4E);
+    }
+}
