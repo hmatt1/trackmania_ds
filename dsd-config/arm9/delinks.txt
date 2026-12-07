@@ -1591,6 +1591,12 @@ src/unk_0208fe88.o:
     .text       start:0x0208fe88 end:0x02090c14
     .data       start:0x020e1238 end:0x020e1284
 
+src/unk_02090c14.o:
+    complete
+    .text       start:0x02090c14 end:0x020912f8
+    .data       start:0x020e1284 end:0x020e1300
+    .bss        start:0x020ffc08 end:0x020ffc0c
+
 src/unk_02095370.o:
     complete
     .text       start:0x02095370 end:0x020957d0

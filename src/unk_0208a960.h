@@ -1,4 +1,5 @@
-// DRAFT (docs/drafts/unk_0208a960.cpp.txt): the text object from 0x0208a960. Not linked yet.
+// The texts' classes: the text objects from 0x0208a960 (A and B are drafts in docs/drafts; the text node and the
+// tree are linked) and the font set (src/unk_02090c14.cpp).
 #include <nitro.h>
 #include <string.h>
 #include <algorithm>
@@ -19,16 +20,6 @@ extern "C" {
 u32 func_0208a390(const char* s);
 }
 
-// What src/unk_0203d16c.cpp keeps behind data_020ffc08; unk_20 says whether sounds are played.
-// unk_2C is the name of the sound the choice node's parts play.
-struct Unk_020ffc08 {
-    u8 unk_00[0x20];
-    u8 unk_20;
-    u8 unk_21[0xB];
-    Unk_020069b8_T<Unk_020f360c> unk_2C;
-};
-extern Unk_020ffc08* data_020ffc08;
-
 typedef Unk_020069b8_T<Unk_020f3610> Unk_H;
 
 // A font (vtable 0x020e10d8): two resources, the width of each character (plus one) and the cell of each character
@@ -40,7 +31,8 @@ struct Unk_0208afe0 : Unk_020065f0 {
     u8 unk_14[0x100];
     u8 unk_114[0x100];
 
-    Unk_0208afe0(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, bool upper, const u8* widths, const u8* cells);
+    // upper: src/unk_02090c14.cpp passes getBool's BOOL on as it is (the draft of A still has bool there).
+    Unk_0208afe0(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, BOOL upper, const u8* widths, const u8* cells);
     virtual ~Unk_0208afe0() {}
     void copy(int to, int from) {
         unk_114[to] = unk_114[from];
@@ -150,6 +142,38 @@ template <class T, class U>
 Unk_Ptr<T> Unk_ptrFrom(U* p) {
     return Unk_Ptr<T>(p);
 }
+
+// One entry of the table the font set keeps (16 bytes): a sprite resource, its size in pixels, four cells and a
+// depth (src/unk_02090c14.cpp copies them into a character).
+struct Unk_02091090_Entry {
+    Unk_H unk_00;
+    u16 unk_04;
+    u16 unk_06;
+    u8 unk_08;
+    u8 unk_09;
+    u8 unk_0A;
+    u8 unk_0B;
+    u8 unk_0C;
+    s8 unk_0D;
+    u8 unk_0E[2];
+};
+
+// The font set behind data_020ffc08 (src/unk_02090c14.cpp; NitroMain creates it): a sprite resource, five fonts
+// read from a script, the table of entries, and three sound names (src/unk_0203d16c.cpp sets them); unk_20 says
+// whether sounds are played, unk_2C is the name of the sound the choice node's parts play.
+struct Unk_020ffc08 {
+    Unk_H unk_00;
+    Unk_Ptr<Unk_0208afe0> unk_04[5];
+    Unk_02091090_Entry* unk_18;
+    u32 unk_1C;
+    u8 unk_20;
+    Unk_020069b8_T<Unk_020f360c> unk_24;
+    Unk_020069b8_T<Unk_020f360c> unk_28;
+    Unk_020069b8_T<Unk_020f360c> unk_2C;
+
+    Unk_020ffc08();
+};
+extern Unk_020ffc08* data_020ffc08;
 
 // The children vector's element: a counted pointer (0x0208dda4 counts the child it adds); the walks inlined into
 // themselves call its operator-> one level down (0x0208bf94, after the iterator's operator* 0x0208bf98).
