@@ -666,17 +666,19 @@ void Unk_02084368::func_020824a4() {
     oam = (const u16*)cell->pOamAttrArray;
     if (flip != 0) {
 /*P:bbox*/
+        const u16* q;
+        s32 j;
+        s16 minY;
         s16 minX;
         s16 maxY;
         s16 maxX;
-        s16 minY;
-        s32 j;
 /*E:bbox*/
+        minY = 255;
         minX = 255;
         maxY = -255;
         maxX = -255;
-        minY = 255;
-        for (j = 0; j < n; j++) {
+        q = oam;
+        for (j = 0; j < n; j++, q += 3) {
 /*P:bbl*/
             u16 a0;
             u16 a1;
@@ -686,8 +688,8 @@ void Unk_02084368::func_020824a4() {
             s16 y;
             s32 h;
 /*E:bbl*/
-            a0 = oam[j * 3];
-            a1 = oam[j * 3 + 1];
+            a0 = q[0];
+            a1 = q[1];
             y = a0 & 0xff;
             if (y & 0x80) {
                 y |= 0xff00;
@@ -968,7 +970,6 @@ void Unk_02084368::func_01ffdab4() {
     u32 offset;
     s16 y;
     s32 i;
-    BOOL flag;
     s16 x;
     NNSG2dCellDataBank* bank2;
     NNSG2dCellDataBank* bank;
@@ -976,7 +977,6 @@ void Unk_02084368::func_01ffdab4() {
     NNSG2dCharacterData* chr;
     const s32* pos;
     const u16* oam;
-    u32 tileBase;
     GXOamAttr* buf;
     u32 k;
     const NNSG2dCellData* cell;
@@ -989,7 +989,6 @@ void Unk_02084368::func_01ffdab4() {
     const NNSG2dCellDataWithBR* cb;
     u32* loaded;
     Unk_02070894* o2;
-    s16 minX;
     const fx32* scale1;
     s32 w;
     s32 h;
@@ -1001,19 +1000,22 @@ void Unk_02084368::func_01ffdab4() {
     s32 bwd;
     s16 by;
     s32 bht;
+    BOOL flag;
+    s32 flip;
     u32 aff;
-    s16 maxX;
-    s16 minY;
-    s16 maxY;
+    u32 tileBase;
     s16 sy;
-    s16 bw;
     s16 sx;
+    s32 j;
+    s16 bw;
     s16 bh;
     u16 prioBits;
     u32 pal;
     u16 chr2;
-    s32 flip;
-    s32 j;
+    s16 minY;
+    s16 maxX;
+    s16 maxY;
+    s16 minX;
 /*E:top*/
     i = unk_4C->unk_46;
     if (i == -1) {
@@ -1108,10 +1110,10 @@ void Unk_02084368::func_01ffdab4() {
     tileBase = unk_38 >> (data_027e08b0[unk_48] + 5);
     oam = (const u16*)cell->pOamAttrArray;
     if (flip != 0) {
-        minX = 255;
-        maxY = -255;
-        maxX = -255;
         minY = 255;
+        minX = 255;
+        maxX = -255;
+        maxY = -255;
         for (j = 0; j < n; j++) {
             a0 = oam[j * 3];
             a1 = oam[j * 3 + 1];
