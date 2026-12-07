@@ -71,6 +71,7 @@ struct Unk_02041e40 {
     BOOL func_02041e40();
     void func_02041f34(u32 value, u32 n);
     void func_02041fcc(u8 value, u32 n);
+    template <class T> void func_020cc4f4(const T* p, u32 n);  // ARM, defined below
 };
 
 struct Unk_0204228c {
@@ -94,11 +95,32 @@ struct Unk_0204228c {
     void func_0204245c(u32 size, u16 a, u32 b, u32 c, u32 d);
     void func_02042354();
     u32 func_0204228c(u32 n);
+    template <class T> void func_020cc728(u32 n, T* p);  // ARM, defined below
 };
 
 // ---- Unk_02042720 and the objects of Unk_02042600 (vtables 0x020dd2e0, 0x020dd2f0) ----
 
 #include <nitro/code32.h>
+
+// n bytes, 8 bits each (0x020cc4f4, 0x020cc728: ARM copies, called and not inlined by src/unk_020cb8b8.cpp, and called
+// by the object at 0x020d0da0 too).
+// REVISIT: templates (and auto_inline off) only so they stay calls and are copies every user shares; the original
+// shape is not known.
+#pragma auto_inline off
+template <class T> void Unk_02041e40::func_020cc4f4(const T* p, u32 n) {
+    const u8* q = (const u8*)p;
+    for (u32 i = 0; i < n; i++) {
+        func_02041fcc(q[i], 8);
+    }
+}
+
+template <class T> void Unk_0204228c::func_020cc728(u32 n, T* p) {
+    u8* q = (u8*)p;
+    for (u32 i = 0; i < n; i++) {
+        q[i] = func_0204228c(8);
+    }
+}
+#pragma auto_inline reset
 
 // Its vtable has four empty (pure) slots after the destructors; the classes built on it fill them.
 struct Unk_02042710 {
@@ -172,7 +194,65 @@ struct Unk_02042720 {
     }
 
 UNK_02042710_CLASS(Unk_020b00a4, 0xa8);
-UNK_02042710_CLASS(Unk_020cc8b0, 0x474);
+// The third save table (src/unk_020cb8b8.cpp). The 15-entry tables are indexed a * 3 + b (a < 5, b < 3), the 90-entry
+// ones b * 15 + a * 5 + c; "mode" arguments go through one mapping to 0..4 (src/unk_020cb8b8.cpp).
+struct Unk_020cc8b0 : Unk_02042710 {
+    Unk_020cc8b0();
+    virtual void vf2();
+    virtual void vf3(Unk_0204228c* r);
+    virtual void vf4(Unk_02041e40* w);
+    virtual u32 vf5();
+    void func_020cb8f0(u32 kind, u32 n, u32* p3, u32* p4, u8* p5);
+    void func_020cb994();
+    void func_020cb9ac();
+    void func_020cb9c0();
+    u32 func_020cb9d4();
+    void func_020cba28(u32 i);
+    BOOL func_020cba44(u32 kind, u32* p3, u32* p4, u8* p5);
+    u32 func_020cbb68();
+    BOOL func_020cbc14();
+    void func_020cbc9c(int mode);
+    void func_020cbcf0(int mode);
+    void func_020cbd44(int mode);
+    void func_020cbd98(int mode, s32 v);
+    BOOL func_020cbdf4(u32 a, u32 b, s32 v);
+    s32 func_020cbe50(u32 a, u32 b);
+    BOOL func_020cbe6c(int mode, u32 a, u32 b, u8 v);
+    u8 func_020cbed0(int mode, u32 a, u32 b);
+    BOOL func_020cbf18(u32 a, u32 b, u32 c, s32 v);
+    s32 func_020cbf78(u32 a, u32 b, u8 c);
+    u8 func_020cbfa8(int mode, u32 a, u32 b, u8 c);
+    u32 func_020cc070(u32 a, int mode, u32 b, u32 c, u8 d);
+    u32 func_020cc164(u32 a, int mode);
+    u32 func_020cc1c0(u32 v);
+    u32 func_020cc200(u32 v, u32 kind);
+    u32 func_020cc2a4(u32 kind);
+
+    s32 unk_08[5];
+    u32 unk_1C[3];
+    u32 unk_28[5];
+    u32 unk_3C[3];
+    u32 unk_48;
+    u32 unk_4C;
+    u32 unk_50;
+    u32 unk_54;
+    u32 unk_58;
+    u32 unk_5C[3][4];
+    s32 unk_8C[90];
+    u8 unk_1F4[15];
+    s32 unk_204[15];
+    u8 unk_240[90];
+    u8 unk_29A[15];
+    u8 unk_2A9[15];
+    u16 unk_2B8[90];
+    u16 unk_36C[15];
+    u16 unk_38A[15];
+    u16 unk_3A8[90];
+    u8 unk_45C;
+    u32 unk_460[3];
+    u32 unk_46C;
+    u32 unk_470;
+};
 
 // Three tables of flags (3 x 64, 48 and 49 bytes), saved and loaded one bit each; src/unk_020c59f8.cpp.
 struct Unk_020c5cdc : Unk_02042710 {

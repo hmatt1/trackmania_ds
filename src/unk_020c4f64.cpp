@@ -32,7 +32,6 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
 // real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208fd8c* p);
 Unk_0208e034* func_020acabc(Unk_020ffcac* p, const char* s);
-void func_020cbf78(Unk_02042710* p, s32 a, s32 b, u8 c);
 void func_01fffa74(Unk_ov002_0212e598* p);
 
 void func_ov002_0211ad24(s32* a, s32* b, s32* c);
@@ -143,7 +142,7 @@ inline void func_020c5174_inline(Unk_02042600* m, Unk_020ffc58* s, s32* out) {
     s32 b = s->unk_28;
     s32 c = s->unk_2C;
     *out = 0;
-    func_020cbf78(e, a, b, c);
+    ((Unk_020cc8b0*)e)->func_020cbf78(a, b, c);
 }
 
 void Unk_020c56ec::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
