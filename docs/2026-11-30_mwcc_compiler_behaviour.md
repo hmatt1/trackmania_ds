@@ -721,3 +721,28 @@ do not do this: they are removed first.
 - **Hoisting first 64-bit products and letting `mwccarm` CSE member reads (`func_01ffa424`):** Computing `p1 = d.x * e2.y;
   p2 = d.z * e2.y;` and `r1 = e1.x * d.y; ...` before subtracting, and reading `(fx64)seg->unk_0C.*` directly instead of
   caching in locals, matched `func_01ffa424` cleanly with zero `volatile`.
+
+## Argument before the object (2026-12-08)
+
+For a virtual call `p->vf(arg)`, mwcc 1.2 SP3 (Thumb) loads the object pointer `p` first and the argument second,
+whatever the argument's form. Ruled out in test files (`windows/cw_try.py`) and in the two functions that need the
+other order (Unk_020cb834::vf26 at 0x020cb3ec+0xee, the name entry screen's vf8 at 0x020d33bc+0x104): a local for the
+argument (anywhere: top, before or after the assignment, in a block), a local for the object, `p.ptr->`,
+`(*p).`/`operator*`, `operator->`/`get()` on a counted pointer, a reference to the global, a `const s32&` parameter,
+an enum parameter or cast, `u16`/`(s32)(u32)` casts, `+ 0`, a comma, `*&`, array/`(*g).`/`*(s32*)g` forms, a field at
+another offset or in a base or nested struct, a global object instead of a pointer, static member and static inline
+getters, inline getters with a local or `(void)0`, getters defined below their use (with and without `inline`), a
+default argument, a pointer to member function, an inline helper taking the arguments in either order, a
+`volatile` pointer, chaining the call to the assignment.
+
+Two things put the argument first:
+- **a call in the argument** (the call result is made first, as in the `create` functions of the tag tables);
+- **control flow in the argument, even if the optimiser removes it later.** `g ? g->x : 0` and an inline
+  `for (int i = 0; i < 1; i++) { return g->x; }` both load the argument before the object. A one-statement
+  `do { } while (0)` does not (folded before the order is fixed). A struct passed by value also goes first, but
+  through a stack copy.
+
+In both keyboard calls the ROM's order came only from the two together: a non-virtual inline wrapper on the keyboard
+(`func_vf6(s32 l) { vf6(l); }`) called with the loop getter `Unk_020ffbe0_getUnk00()` (src/unk_020ffbe0.h). Either one
+alone leaves 6 rows. Both are REVISIT stand-ins; the original probably had an inline getter of the language with a
+real test in it (for instance one that maps a missing language to a default) that the optimiser could fold here.

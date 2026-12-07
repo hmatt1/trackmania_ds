@@ -24027,11 +24027,11 @@ from:0x020cb6e0 kind:load to:0x020ffc58 module:main
 from:0x020cb704 kind:load to:0x020badbd module:main
 from:0x020cb78e kind:thumb_call to:0x020bb4e4 module:main
 from:0x020cb794 kind:thumb_call to:0x02077280 module:main
-from:0x020cb79c kind:load to:0x020e46bc module:main
+from:0x020cb79c kind:load to:0x020e46b4 add:0x8 module:main
 from:0x020cb826 kind:thumb_call to:0x020bb4e4 module:main
-from:0x020cb830 kind:load to:0x020e46bc module:main
+from:0x020cb830 kind:load to:0x020e46b4 add:0x8 module:main
 from:0x020cb83a kind:thumb_call to:0x020bb914 module:main
-from:0x020cb8b4 kind:load to:0x020e46bc module:main
+from:0x020cb8b4 kind:load to:0x020e46b4 add:0x8 module:main
 from:0x020cb8c4 kind:load to:0x020e47ac add:0x8 module:main
 from:0x020cb8c8 kind:load to:0x020dd2f0 add:0x8 module:main
 from:0x020cb8d8 kind:thumb_call to:0x02077280 module:main

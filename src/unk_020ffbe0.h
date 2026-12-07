@@ -40,4 +40,16 @@ void func_0208a6e0(Unk_020ffbe0* p);
 void func_0208a728(Unk_020ffbe0* p, int part);
 }
 
+// data_020ffbe0->unk_00 as a call's argument, evaluated before the call's object pointer.
+// REVISIT: the loop is a stand-in. mwcc evaluates a call's arguments before its object pointer only when an argument
+// has control flow in it (even control flow the optimiser removes later); a plain `p->vf6(data_020ffbe0->unk_00)`
+// loads `p` first. The ROM's keyboard calls (0x020cb3ec+0xee, 0x020d33bc+0x104) load the language first. What the
+// original wrote is not known (docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object").
+static inline s32 Unk_020ffbe0_getUnk00() {
+    for (int i = 0; i < 1; i++) {
+        return data_020ffbe0->unk_00;
+    }
+    return 0;
+}
+
 #endif

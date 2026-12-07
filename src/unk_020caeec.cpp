@@ -33,6 +33,8 @@ struct Unk_020aca90 : Unk_0208e034 {
     virtual ~Unk_020aca90();
     virtual void vf6(s32 lang);
     virtual void vf7();
+    // REVISIT: a non-virtual wrapper; with Unk_020ffbe0_getUnk00() it gives the ROM's order of vf26's loads.
+    void func_vf6(s32 lang) { vf6(lang); }
 };
 
 extern "C" {
@@ -50,8 +52,6 @@ char func_020b07c0(Unk_020aca90* p, s32 key);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
-int func_020d1ad8(Unk_02042720* p);
-void func_020d199c(Unk_02042720* p, s32 a, Unk_02093828* out);
 int func_0208a368(const char* a, const char* b);
 }
 
@@ -59,12 +59,6 @@ int func_0208a368(const char* a, const char* b);
 
 #include <nitro/code32.h>
 
-// REVISIT: 0x020cb6e4, the counted pointer to a node from the keyboard's: the ARM copy of what 0x0208f868 is in
-// Thumb (Unk_ptrFrom in src/unk_0208a960.h); defined here for its mode. Its real form is not known.
-template <class T, class U>
-Unk_Ptr<T> func_020cb6e4(U* p) {
-    return Unk_Ptr<T>(p);
-}
 
 struct Unk_020cb834 : Unk_020bb914 {
     Unk_Ptr<Unk_0208fd8c> unk_B4;  // the name's text node
@@ -97,9 +91,9 @@ struct Unk_020cb834 : Unk_020bb914 {
     static void func_020caf6c(const char* name);
 };
 
-template Unk_Ptr<Unk_0208e034> func_020cb6e4<Unk_0208e034, Unk_020aca90>(Unk_020aca90* p);
-
 #include <nitro/codereset.h>
+
+Unk_Ptr<Unk_0208e034> func_020cb6e4(Unk_020aca90* p);
 
 inline Unk_020cb834* func_020cb834_get() {
     return (Unk_020cb834*)data_020f3634->func_020429f4(0x74);
@@ -122,6 +116,14 @@ void Unk_020cb834::vf3(int arg) {
     Unk_020bb914::vf3(arg);
 }
 
+#include <nitro/code32.h>
+// REVISIT: 0x020cb6e4, the counted pointer to a node from the keyboard's: the ARM copy of what 0x0208f868 is in
+// Thumb (Unk_ptrFrom in src/unk_0208a960.h). Its real form and owner are not known; src/unk_020d2f14.cpp calls it.
+Unk_Ptr<Unk_0208e034> func_020cb6e4(Unk_020aca90* p) {
+    return Unk_Ptr<Unk_0208e034>(p);
+}
+#include <nitro/codereset.h>
+
 void Unk_020cb834::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020aca90* keys;
     Unk_0208fd8c* text;
@@ -143,8 +145,8 @@ void Unk_020cb834::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
     keys = func_020aca90(data_020ffcac, 0);
     unk_E4 = keys;
-    unk_E4->vf6(data_020ffbe0->unk_00);
-    b.ptr->func_0209073c(func_020cb6e4<Unk_0208e034>(unk_E4.ptr));
+    unk_E4->func_vf6(Unk_020ffbe0_getUnk00());
+    b.ptr->func_0209073c(func_020cb6e4(unk_E4.ptr));
     text = func_02090fa4(m, (char*)unk_C0, data_020ffd98.x, data_020ffd98.y, 2, 1, 0, 0xfc000);
     unk_B4 = text;
     if (!single) {
@@ -284,8 +286,8 @@ BOOL Unk_020cb834::vf9(u32 i) {
     if (!unk_E1 || func_0208a368((char*)unk_C0, (char*)unk_CB) != 0) {
         Unk_02093828 r;
         Unk_02042720* d = data_020ffdc8;
-        for (int k = 0; k < func_020d1ad8(d); k++) {
-            func_020d199c(d, k, &r);
+        for (int k = 0; k < d->func_020d1ad8(); k++) {
+            d->func_020d199c(k, &r);
             if (func_0208a368((char*)unk_C0, r.unk_14) == 0) {
                 vf7(0x75, 2, 0, 0, 1);
                 return FALSE;

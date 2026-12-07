@@ -1,4 +1,9 @@
-# 0x020caeec..0x020cb8b8: Unk_020cb834 (not linked)
+# 0x020caeec..0x020cb8b8: Unk_020cb834 (linked 2026-12-08, src/unk_020caeec.cpp)
+
+Linked: vf26's call order came from the keyboard wrapper `func_vf6` plus the loop getter `Unk_020ffbe0_getUnk00()`
+(docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object"). 0x020cb6e4 is now a plain ARM function
+`func_020cb6e4(Unk_020aca90*)` defined between vf3 and vf26 (the explicit template instantiation came out at the
+end of the object). What follows is the history.
 
 Draft: docs/drafts/unk_020caeec.cpp.txt, a full source for src/unk_020caeec.cpp (.data 0x020e46b4..0x020e47ac: the
 vtable at 0x020e46b4, the four screen names, "FileNameEntryTitle"). Of the 18 functions, 17 match with
