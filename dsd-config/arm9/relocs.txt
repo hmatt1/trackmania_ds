@@ -24368,11 +24368,11 @@ from:0x020ce8b8 kind:load to:0x0204e579 module:main
 from:0x020ce8bc kind:load to:0x020e4cf8 module:main
 from:0x020ce8c0 kind:load to:0x020e54c4 module:main
 from:0x020ce8d4 kind:arm_call_thumb to:0x020bb4e4 module:main
-from:0x020ce8e0 kind:load to:0x020e4d38 module:main
+from:0x020ce8e0 kind:load to:0x020e4d30 add:0x8 module:main
 from:0x020ce8f0 kind:load to:0x020e4da8 module:main
 from:0x020ce904 kind:arm_call_thumb to:0x020bb4e4 module:main
 from:0x020ce90c kind:arm_call_thumb to:0x02077280 module:main
-from:0x020ce918 kind:load to:0x020e4d38 module:main
+from:0x020ce918 kind:load to:0x020e4d30 add:0x8 module:main
 from:0x020ce926 kind:thumb_call to:0x020429f4 module:main
 from:0x020ce934 kind:thumb_call to:0x0208a4c8 module:main
 from:0x020ce93c kind:thumb_call to:0x0208a4a4 module:main
@@ -24409,7 +24409,7 @@ from:0x020cecd4 kind:load to:0x0212e240 module:overlay(2)
 from:0x020cecec kind:thumb_call to:0x020bab1c module:main
 from:0x020ced28 kind:thumb_call to:0x020badbc module:main
 from:0x020ced3e kind:thumb_call to:0x020bb914 module:main
-from:0x020ced70 kind:load to:0x020e4d38 module:main
+from:0x020ced70 kind:load to:0x020e4d30 add:0x8 module:main
 from:0x020ced9c kind:arm_call_thumb to:0x020bb4e4 module:main
 from:0x020ceda8 kind:load to:0x020e4dc0 add:0x8 module:main
 from:0x020cedbc kind:arm_call_thumb to:0x020bb4e4 module:main
