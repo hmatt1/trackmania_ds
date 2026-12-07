@@ -1,0 +1,86 @@
+// 0x02088b78..0x02088bc4 (.text), 0x01ffea64..0x01ffeb1c (ITCM), 0x020d3ef8..0x020d3f40 (.init), 0x020db63c (.ctor),
+// 0x020e0f80..0x020e0fa8 (.data), 0x020ff968..0x020ff9a0 (.bss): one translation unit, Thumb, its ITCM code ARM.
+//
+// Unk_02088ba8, one of dsVisual3dContext's light objects (src/unk_02071d9c.cpp makes them with a kind 0..2 and a
+// colour): vf2 sets a material's polygon ID (49 - kind) and alpha (the byte at kind + 4 of data_027e0b40) and both
+// material colours to the colour, vf3 sends a shape's display list when that byte is not 0. And the pool
+// "elVisualShader" (16 blocks), made by the static initializer; nothing here takes blocks from it.
+#include <nitro.h>
+
+#include "unk_020578d4.h"
+
+// REVISIT: the name as a global array, not a string literal: the ROM has it before the vtable, as the size sort
+// of the object's data puts a 15-byte item, where the string pool would come after it.
+char data_020e0f80[] = "elVisualShader";
+Unk_020fbef4 data_020ff974(0x10, data_020e0f80);
+
+// The parts of NitroSystem's G3D types these functions use.
+struct Unk_02088ba8_MatAnmResult {
+    u32 flag;
+    u32 prmMatColor0;
+    u32 prmMatColor1;
+    u32 prmPolygonAttr;
+};
+struct NNSG3dRS_ {
+    u8 unk_00[0xb0];
+    Unk_02088ba8_MatAnmResult* pMatAnmResult;
+};
+struct Unk_02088ba8_Shp {
+    u8 unk_00[8];
+    u32 ofsDL;
+    u32 sizeDL;
+};
+
+// What data_027e0b40 points to (src/unk_02071d9c.cpp sets it while a model is drawn): a byte per light kind at +4.
+struct Unk_027e0b40 {
+    u8 unk_00[4];
+    s8 unk_04[3];
+};
+
+extern "C" {
+void NNS_G3dGeSendDL(const void* pDL, u32 size);
+extern Unk_027e0b40* data_027e0b40;
+}
+
+// The lights' base (vtable 0x020e02e8, src/unk_02071d9c.cpp).
+struct Unk_020e02e8 {
+    virtual ~Unk_020e02e8() {}
+    virtual void vf2(NNSG3dRS_* rs) = 0;
+    virtual void vf3(u32 idx, const void* shp, NNSG3dRS_* rs) = 0;
+};
+
+struct Unk_02088ba8 : Unk_020e02e8 {
+    int unk_04;
+    u32 unk_08;
+    Unk_02088ba8(int kind, u16 color);
+    virtual ~Unk_02088ba8();
+    virtual void vf2(NNSG3dRS_* rs);
+    virtual void vf3(u32 idx, const void* shp, NNSG3dRS_* rs);
+};
+
+Unk_02088ba8::Unk_02088ba8(int kind, u16 color) : unk_04(kind), unk_08(color | (color << 16)) {}
+
+Unk_02088ba8::~Unk_02088ba8() {}
+
+#include <nitro/itcm_begin.h>
+#include <nitro/code32.h>
+
+void Unk_02088ba8::vf2(NNSG3dRS_* rs) {
+    Unk_02088ba8_MatAnmResult* m = rs->pMatAnmResult;
+    s8 a = data_027e0b40->unk_04[unk_04];
+    m->prmPolygonAttr &= 0xc0e0ffff;
+    m->prmPolygonAttr |= ((49 - unk_04) << 24) & 0x3f000000;
+    m->prmPolygonAttr |= (a << 16) & 0x1f0000;
+    m->prmMatColor0 = unk_08;
+    m->prmMatColor1 = unk_08;
+}
+
+void Unk_02088ba8::vf3(u32 idx, const void* shp, NNSG3dRS_* rs) {
+    if (data_027e0b40->unk_04[unk_04] != 0) {
+        const Unk_02088ba8_Shp* s = (const Unk_02088ba8_Shp*)shp;
+        NNS_G3dGeSendDL((const u8*)s + s->ofsDL, s->sizeDL);
+    }
+}
+
+#include <nitro/codereset.h>
+#include <nitro/itcm_end.h>

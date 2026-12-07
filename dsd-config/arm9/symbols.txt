@@ -4190,8 +4190,8 @@ _ZN12Unk_02088b0813func_020888b4EmPv kind:function(thumb,size=0x194) addr:0x0208
 _ZN12Unk_02088b0813func_02088a48EPKc kind:function(thumb,size=0xc0) addr:0x02088a48
 _ZN12Unk_02088b08C1Eiii kind:function(thumb,size=0x5c) addr:0x02088b08
 _ZN14Unk_02088b08_EC1Ev kind:function(thumb,size=0x14) addr:0x02088b64
-func_02088b78 kind:function(thumb,size=0x1c) addr:0x02088b78
-func_02088b94 kind:function(thumb,size=0x14) addr:0x02088b94
+_ZN12Unk_02088ba8D0Ev kind:function(thumb,size=0x1c) addr:0x02088b78
+_ZN12Unk_02088ba8D1Ev kind:function(thumb,size=0x14) addr:0x02088b94
 _ZN12Unk_02088ba8C1Eit kind:function(thumb,size=0x1c) addr:0x02088ba8
 func_02088bc4 kind:function(arm,size=0x44c) addr:0x02088bc4
 func_02089010 kind:function(arm,size=0x234) addr:0x02089010
@@ -5779,7 +5779,7 @@ __sinit_unk_02079064.cpp kind:function(thumb,size=0x30) addr:0x020d3d68
 __sinit_unk_0207eacc.cpp kind:function(arm,size=0x70) addr:0x020d3d98
 __sinit_unk_020fc3f0.cpp kind:function(thumb,size=0x4c) addr:0x020d3e08
 __sinit_020d3e54 kind:function(arm,size=0xa4) addr:0x020d3e54
-__sinit_020d3ef8 kind:function(thumb,size=0x48) addr:0x020d3ef8
+__sinit_unk_02088b78.cpp kind:function(thumb,size=0x48) addr:0x020d3ef8
 __sinit_020d3f40 kind:function(arm,size=0x4) addr:0x020d3f40
 __sinit_020d3f44 kind:function(arm,size=0x70) addr:0x020d3f44
 __sinit_020d3fb4 kind:function(thumb,size=0x20) addr:0x020d3fb4
@@ -6765,7 +6765,8 @@ _ZTV12Unk_020e0f38 kind:data(any) addr:0x020e0f38
 _ZTV14Unk_020e0f4c_TI12Unk_020e0f38E kind:data(any) addr:0x020e0f4c
 data_020e0f5c kind:data(any) addr:0x020e0f5c
 data_020e0f80 kind:data(any) addr:0x020e0f80
-data_020e0f98 kind:data(any) addr:0x020e0f98
+_ZTV12Unk_02088ba8 kind:data(any) addr:0x020e0f90
+data_020e0fa8 kind:data(any) addr:0x020e0fa8
 data_020e0fb0 kind:data(any) addr:0x020e0fb0
 data_020e0fde kind:data(any) addr:0x020e0fde
 data_020e0fea kind:data(any) addr:0x020e0fea
@@ -7827,8 +7828,6 @@ data_020fe0a4 kind:bss addr:0x020fe0a4
 data_020ff964 kind:bss addr:0x020ff964
 data_020ff968 kind:bss addr:0x020ff968
 data_020ff974 kind:bss addr:0x020ff974
-data_020ff97c kind:bss addr:0x020ff97c
-data_020ff988 kind:bss addr:0x020ff988
 data_020ff9a0 kind:bss addr:0x020ff9a0
 data_020ff9a4 kind:bss addr:0x020ff9a4
 data_020ff9b0 kind:bss addr:0x020ff9b0
