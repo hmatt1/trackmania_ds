@@ -111,12 +111,38 @@ struct Unk_02042710 {
     u8 unk_05;
 };
 
+// Its functions are at 0x020935fc..0x02093890 (draft: docs/drafts/unk_020935ac.cpp.txt).
 struct Unk_02093828 {
     Unk_02093828();
-    u8 unk_00[4];
+    void func_02093808(u8 a, u8 b, s32 c, s32 d, s32 e);
+    void func_02093718(const Unk_02093828& other);
+    BOOL func_020936dc();
+    void func_0209368c();
+    void func_02093648(s32 v);
+    void func_020935fc(u8 v);
+
+    u8 unk_00;
+    u8 unk_01;
+    u8 unk_02;
+    u8 unk_03;
     s32 unk_04;  // copied to Unk_020ffc58::unk_20 by 0x0204037c and 0x020404ac
     s32 unk_08;  // copied to Unk_020ffc58::unk_24
-    u8 unk_0C[0x48];
+    s32 unk_0C;
+    s32 unk_10;
+    char unk_14[12];
+    char unk_20[12];
+    u32 unk_2C;  // 0x0209368c: the date (data_020f3630's vf6: year, month, day)
+    u32 unk_30;
+    u32 unk_34;
+    u32 unk_38;  // 0x0209368c: the time (vf7: hour, minute, second)
+    u32 unk_3C;
+    u32 unk_40;
+    s32 unk_44;
+    s32 unk_48;
+    s32 unk_4C;
+    u8 unk_50;
+    u8 unk_51;
+    u8 unk_52;
 };
 
 struct Unk_02042720 {
