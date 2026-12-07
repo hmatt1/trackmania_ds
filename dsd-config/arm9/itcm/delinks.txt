@@ -48,3 +48,6 @@ itcm/maya_itcm.o:
 
 itcm/unk_02088b78_itcm.o:
     .text       start:0x01ffea64 end:0x01ffeb1c
+
+itcm/unk_0208a1b4_itcm.o:
+    .text       start:0x01ffeb1c end:0x01ffeb58

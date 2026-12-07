@@ -1,0 +1,63 @@
+// 0x0208a1b4..0x0208a21c (.text), 0x01ffeb1c..0x01ffeb58 (ITCM), 0x020e1044..0x020e105c (.data): one translation
+// unit, ARM.
+//
+// Unk_0208a1fc, dsVisual3dContext's light object for a "matt" material (src/unk_02071d9c.cpp makes it with a
+// value): vf2 sets the material's palette parameter to half the value, vf3 sends a shape's display list and
+// sets bit 6 of the render state's flag.
+#include <nitro.h>
+
+#include <nitro/code32.h>
+
+// The parts of NitroSystem's G3D types these functions use.
+struct Unk_0208a1fc_MatAnmResult {
+    u32 flag;
+    u32 prmMatColor0;
+    u32 prmMatColor1;
+    u32 prmPolygonAttr;
+    u32 prmTexImage;
+    u32 prmTexPltt;
+};
+struct NNSG3dRS_ {
+    u8 unk_00[8];
+    u32 flag;
+    u8 unk_0C[0xa4];
+    Unk_0208a1fc_MatAnmResult* pMatAnmResult;
+};
+struct Unk_0208a1fc_Shp {
+    u8 unk_00[8];
+    u32 ofsDL;
+    u32 sizeDL;
+};
+
+extern "C" void NNS_G3dGeSendDL(const void* pDL, u32 size);
+
+// The lights' base (vtable 0x020e02e8, src/unk_02071d9c.cpp).
+struct Unk_020e02e8 {
+    virtual ~Unk_020e02e8() {}
+    virtual void vf2(NNSG3dRS_* rs) = 0;
+    virtual void vf3(u32 idx, const void* shp, NNSG3dRS_* rs) = 0;
+};
+
+struct Unk_0208a1fc : Unk_020e02e8 {
+    u32 unk_04;
+    Unk_0208a1fc(u32 v);
+    virtual ~Unk_0208a1fc();
+    virtual void vf2(NNSG3dRS_* rs);
+    virtual void vf3(u32 idx, const void* shp, NNSG3dRS_* rs);
+};
+
+Unk_0208a1fc::Unk_0208a1fc(u32 v) : unk_04(v) {}
+
+Unk_0208a1fc::~Unk_0208a1fc() {}
+
+#include <nitro/itcm_begin.h>
+
+void Unk_0208a1fc::vf2(NNSG3dRS_* rs) { rs->pMatAnmResult->prmTexPltt = unk_04 >> 1; }
+
+void Unk_0208a1fc::vf3(u32 idx, const void* shp, NNSG3dRS_* rs) {
+    const Unk_0208a1fc_Shp* s = (const Unk_0208a1fc_Shp*)shp;
+    NNS_G3dGeSendDL((const u8*)s + s->ofsDL, s->sizeDL);
+    rs->flag |= 0x40;
+}
+
+#include <nitro/itcm_end.h>

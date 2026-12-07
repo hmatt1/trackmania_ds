@@ -16373,12 +16373,12 @@ from:0x0208a18c kind:load to:0x020dd150 add:0x8 module:main
 from:0x0208a1ac kind:load to:0x020dd150 add:0x8 module:main
 from:0x0208a1b0 kind:load to:0x020e1020 add:0x8 module:main
 from:0x0208a1cc kind:arm_call_thumb to:0x02077280 module:main
-from:0x0208a1d8 kind:load to:0x020e104c module:main
+from:0x0208a1d8 kind:load to:0x020e1044 add:0x8 module:main
 from:0x0208a1dc kind:load to:0x020e02e8 add:0x8 module:main
-from:0x0208a1f4 kind:load to:0x020e104c module:main
+from:0x0208a1f4 kind:load to:0x020e1044 add:0x8 module:main
 from:0x0208a1f8 kind:load to:0x020e02e8 add:0x8 module:main
 from:0x0208a214 kind:load to:0x020e02e8 add:0x8 module:main
-from:0x0208a218 kind:load to:0x020e104c module:main
+from:0x0208a218 kind:load to:0x020e1044 add:0x8 module:main
 from:0x0208a2ac kind:load to:0x020f3630 module:main
 from:0x0208a340 kind:load to:0x020f3630 module:main
 from:0x0208a356 kind:thumb_call_arm to:0x0201e700 module:main
