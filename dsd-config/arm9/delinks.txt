@@ -1610,6 +1610,11 @@ src/unk_02091904.o:
     .text       start:0x02091904 end:0x02091b64
     .bss        start:0x020ffc44 end:0x020ffc48
 
+src/unk_02091d48.o:
+    complete
+    .text       start:0x02091d48 end:0x02091efc
+    .data       start:0x020e137c end:0x020e13c0
+
 src/unk_02095370.o:
     complete
     .text       start:0x02095370 end:0x020957d0

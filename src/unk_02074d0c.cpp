@@ -32,9 +32,15 @@ struct Unk_020e03b8 {
 // Stand-in (nothing calls it; the link drops it and the vector code it asks for): the object's string pool starts
 // with "vector::at index out of range" and has "vector length error" after the tree's strings, so the original
 // used a vector here.
-// REVISIT: stand-in. What in the original used the vector (a function the link removed?) is not known.
+// REVISIT: stand-in. What in the original used the vector (a function the link removed?) is not known. Its element
+// is a type of its own so that its copies (vector::at and the rest) are no other object's: a vector<u32>'s at
+// would be linked here in place of src/unk_02091d48.cpp's.
+struct Unk_02074d0c_Standin {
+    u32 unk_00;
+};
+
 void func_02074d0c_standin() {
-    std::vector<u32> v;
+    std::vector<Unk_02074d0c_Standin> v;
     v.at(0);
     v.reserve(1);
 }
