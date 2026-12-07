@@ -71,6 +71,51 @@ struct Unk_02084368_Char {
     u8 unk_00[0x14];
     NNSG2dCharacterData* unk_14;
 };
+struct NNSG2dPaletteData {
+    u32 fmt;
+    BOOL bExtendedPlt;
+    u32 szByte;
+    u8* pRawData;
+};
+struct Unk_02084368_Pal {
+    u8 unk_00[0x14];
+    NNSG2dPaletteData* unk_14;
+};
+// NitroSystem G2D's animations (nnsys/g2d/fmt/g2d_Anim_data.h, g2d_Animation.h, g2d_CellAnimation.h), the parts
+// used here.
+struct NNSG2dAnimSequence {
+    u16 numFrames;
+};
+struct NNSG2dAnimBankData {
+    u16 numSequences;
+};
+struct NNSG2dAnimController {
+    u8 unk_00[0x1c];
+    const NNSG2dAnimSequence* pAnimSequence;
+    u8 unk_20[0x10];
+};
+struct NNSG2dCellAnimation {
+    NNSG2dAnimController animCtrl;
+    const NNSG2dCellData* pCurrentCell;
+    const NNSG2dCellDataBank* pCellDataBank;
+    u32 cellTransferStateHandle;
+    u8 srtCtrl[0x1c];
+};
+extern "C" {
+const NNSG2dAnimSequence* NNS_G2dGetAnimSequenceByIdx(const NNSG2dAnimBankData* pAnimBank, u16 idx);
+void* NNS_G2dGetAnimCtrlCurrentElement(NNSG2dAnimController* pAnimCtrl);
+void NNS_G2dInitCellAnimation(NNSG2dCellAnimation* pCellAnim, const NNSG2dAnimSequence* pAnimSeq,
+                              const NNSG2dCellDataBank* pCellDataBank);
+void NNS_G2dTickCellAnimation(NNSG2dCellAnimation* pCellAnim, fx32 frames);
+void NNS_G2dSetCellAnimationCurrentFrame(NNSG2dCellAnimation* pCellAnim, u16 frameIndex);
+}
+static inline BOOL NNS_G2dCellDataBankHasVramTransferData(const NNSG2dCellDataBank* pCellBank) {
+    return (BOOL)(pCellBank->pVramTransferData != NULL);
+}
+struct Unk_02084368_Anim {
+    u8 unk_00[0x14];
+    NNSG2dAnimBankData* unk_14;
+};
 
 // NitroSystem G2D's cell data (nnsys/g2d/fmt/g2d_Cell_data.h; that include path is not in the build), the parts
 // used here.
@@ -104,7 +149,7 @@ struct Unk_02084368 : Unk_020dd5b8 {
     Obj* unk_20;
     Unk_0207a648* unk_24;
     Unk_0207841c* unk_28;
-    void* unk_2C;
+    NNSG2dCellAnimation* unk_2C;
     s32 unk_30;
     s32 unk_34;
     u32 unk_38;
@@ -127,6 +172,7 @@ struct Unk_02084368 : Unk_020dd5b8 {
     void func_020824a4();
     NNSG2dCellDataWithBR* func_02081fd0();
     void func_02081ff4(u8** a, u32* b);
+    void func_02082070(const fx32* b, u16* c, u8* d);
     BOOL func_02082eec(const NNSG2dCellData* cell);
     void func_02083018();
     void func_020830b8(u32 n);
@@ -150,8 +196,8 @@ struct Unk_027e08b8_E {
 extern "C" {
 extern u32 data_027e0284;
 extern u32 data_027e0288;
-extern u16 data_027e028c[4][4];
-extern u16 data_027e02ac[4][4];
+extern s16 data_027e028c[16];
+extern s16 data_027e02ac[16];
 extern u32 data_027e08a8;
 extern u32 data_027e08ac;
 extern u32 data_027e08b0[2];
@@ -160,13 +206,23 @@ extern u32 data_027e08b0[2];
 #include <nitro/dtcm_begin.h>
 u32 data_027e0284 = (u32)-1;
 u32 data_027e0288 = (u32)-1;
-u16 data_027e028c[4][4] = {{8, 16, 32, 64}, {16, 32, 32, 64}, {8, 8, 16, 32}, {0, 0, 0, 0}};
-u16 data_027e02ac[4][4] = {{8, 16, 32, 64}, {8, 8, 16, 32}, {16, 32, 32, 64}, {0, 0, 0, 0}};
+s16 data_027e028c[16] = {8, 16, 32, 64, 16, 32, 32, 64, 8, 8, 16, 32, 0, 0, 0, 0};
+s16 data_027e02ac[16] = {8, 16, 32, 64, 8, 8, 16, 32, 16, 32, 32, 64, 0, 0, 0, 0};
 std::vector<Unk_027e08b8_E> data_027e08b8;
 u32 data_027e08ac;
 u32 data_027e08b0[2];
 u32 data_027e08a8;
 #include <nitro/dtcm_end.h>
+
+static void func_01ffe5a4(void* arg);
+
+static inline void func_push(void* src, void* dst, u32 size) {
+    Unk_027e08b8_E e;
+    e.unk_04 = dst;
+    e.unk_00 = src;
+    e.unk_08 = size;
+    data_027e08b8.push_back(e);
+}
 
 GXOamAttr data_020fc460[128] ATTRIBUTE_ALIGN(32);
 GXOamAttr data_020fc860[128] ATTRIBUTE_ALIGN(32);
@@ -301,6 +357,14 @@ void Unk_02084368::func_020830b8(u32 n) {
     if (unk_18 == 0) {
         return;
     }
+    // REVISIT: code-free statements so the function is not inlined into func_020824a4 and func_01ffdab4 (the ROM
+    // calls it), as in func_02083018; what the source had here is unknown.
+    SDK_ASSERT(unk_4C);
+    SDK_ASSERT(unk_4C);
+    SDK_ASSERT(unk_4C);
+    SDK_ASSERT(unk_4C);
+    SDK_ASSERT(unk_4C);
+    SDK_ASSERT(unk_4C);
     unk_48 = unk_4C->unk_4C;
     unk_24 = data_027e04a0->func_0204abd0(unk_48);
     unk_28 = data_027e04a0->func_0204abe0(unk_48);
@@ -342,23 +406,32 @@ void Unk_02084368::func_02083018() {
     unk_44 = 0xffff;
 }
 
-// NOT MATCHING: same instructions, other registers (ROM: br r2, y r5, x r6, scale r7, sx r4, sy lr, x1 r3, x0 ip,
-// y1 r1, y0 r2). 5000 sampled orders of the nine declarations give 25 differing rows at best.
+// BEGIN func_02082eec
 BOOL Unk_02084368::func_02082eec(const NNSG2dCellData* cell) {
     if (!NNS_G2dCellHasBR(cell)) {
         return FALSE;
     }
-    Unk_02070894* o = unk_4C;
-    const NNSG2dCellBoundingRectS16* br = &((const NNSG2dCellDataWithBR*)cell)->boundingRect;
-    s32 y = o->unk_30 >> FX32_SHIFT;
-    s32 x = o->unk_2C >> FX32_SHIFT;
-    const fx32* scale = &o->unk_24;
-    fx32 sx = scale[0];
-    fx32 sy = scale[1];
+    Unk_02070894* o;
+    const NNSG2dCellBoundingRectS16* br;
+    s32 x;
+    const fx32* scale;
+    s32 y;
+    fx32 sx;
+    BOOL out;
+    s32 t;
+    s32 t2;
+    fx32 sy;
     s16 x0;
     s16 x1;
     s16 y0;
     s16 y1;
+    o = unk_4C;
+    br = &((const NNSG2dCellDataWithBR*)cell)->boundingRect;
+    x = o->unk_2C >> FX32_SHIFT;
+    y = o->unk_30 >> FX32_SHIFT;
+    scale = &o->unk_24;
+    sx = scale[0];
+    sy = scale[1];
     if (!(o->unk_4B & 1)) {
         x1 = br->maxX;
         x0 = br->minX;
@@ -373,15 +446,21 @@ BOOL Unk_02084368::func_02082eec(const NNSG2dCellData* cell) {
         y0 = -br->maxY;
         y1 = -br->minY;
     }
-    BOOL out = FALSE;
+    out = FALSE;
     if (x + ((x0 * sx) >> FX32_SHIFT) >= 256) {
         out = TRUE;
-    } else if (((x1 * sx) >> FX32_SHIFT) + x < 0) {
-        out = TRUE;
-    } else if (y + ((y0 * sy) >> FX32_SHIFT) >= 192) {
-        out = TRUE;
-    } else if (((y1 * sy) >> FX32_SHIFT) + y < 0) {
-        out = TRUE;
+    } else {
+        t = (x1 * sx) >> FX32_SHIFT;
+        if (t + x < 0) {
+            out = TRUE;
+        } else if (y + ((y0 * sy) >> FX32_SHIFT) >= 192) {
+            out = TRUE;
+        } else {
+            t2 = (y1 * sy) >> FX32_SHIFT;
+            if (t2 + y < 0) {
+                out = TRUE;
+            }
+        }
     }
     if (out) {
         if (unk_38 != (u32)-1) {
@@ -391,9 +470,273 @@ BOOL Unk_02084368::func_02082eec(const NNSG2dCellData* cell) {
     }
     return FALSE;
 }
+// END func_02082eec
 
+// BEGIN func_02081ff4
 // NOT MATCHING: 5 rows, r2 and r3 swapped between the transfer array and the entry.
 void Unk_02084368::func_02081ff4(u8** a, u32* b) {
+    s32 i = unk_4C->unk_46;
+    if (i == -1) {
+        return;
+    }
+    if (unk_18 == 0) {
+        return;
+    }
+/*VB*/    NNSG2dCellDataBank* bank = unk_18->unk_18;
+    NNS_G2dGetCellDataByIdx(bank, i);
+    const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
+    u32 offset = t->srcDataOffset;
+    u8* data = unk_1C->unk_14->pRawData;
+    u32 size = t->szByte;
+    *a = (u8*)(offset + (u32)data);
+    *b = size;
+}
+/*VE*/
+// END func_02081ff4
+// BEGIN func_020824a4
+void Unk_02084368::func_020824a4() {
+    s32 seq = unk_4C->unk_42;
+    if (seq == -1) {
+        return;
+    }
+    if (unk_18 == 0) {
+        return;
+    }
+    if (unk_14 == 0) {
+        return;
+    }
+    NNSG2dAnimBankData* anims = ((Unk_02084368_Anim*)unk_14)->unk_14;
+    if (unk_4C->unk_4E_7) {
+        if (unk_2C->pCurrentCell != 0) {
+            NNS_G2dSetCellAnimationCurrentFrame(unk_2C, 0);
+        }
+        unk_4C->unk_4E_7 = 0;
+    }
+    if (seq != unk_42) {
+        if (seq > anims->numSequences || seq < 0) {
+            Unk_02070894* o = unk_4C;
+            o->unk_4E_6 = 1;
+            o->unk_42 = 0xffff;
+            unk_42 = 0xffff;
+            if (unk_38 != (u32)-1) {
+                func_02083018();
+            }
+        } else {
+            NNSG2dCellDataBank* bank = unk_18->unk_18;
+            if (unk_2C == 0) {
+                unk_2C = new NNSG2dCellAnimation;
+            }
+            NNS_G2dInitCellAnimation(unk_2C, NNS_G2dGetAnimSequenceByIdx(anims, seq), bank);
+            if (func_02082eec(unk_2C->pCurrentCell) == TRUE) {
+                return;
+            }
+            if (unk_4C->unk_46 != -1) {
+                func_02083018();
+                unk_4C->unk_46 = 0xffff;
+                unk_40 = 0xffff;
+            }
+            if (unk_38 == (u32)-1) {
+                func_020830b8(0);
+            }
+            s32 maxW = 0;
+            s32 maxH = 0;
+            s32 nf = unk_2C->animCtrl.pAnimSequence->numFrames;
+            const fx32* scale = &unk_4C->unk_24;
+            for (s32 f = 0; f < nf; f++) {
+                NNS_G2dSetCellAnimationCurrentFrame(unk_2C, f);
+                const NNSG2dCellDataWithBR* cb = (const NNSG2dCellDataWithBR*)unk_2C->pCurrentCell;
+                s32 w = scale[0] * (cb->boundingRect.maxX - cb->boundingRect.minX);
+                s32 h = scale[1] * (cb->boundingRect.maxY - cb->boundingRect.minY);
+                if (w > maxW) {
+                    maxW = w;
+                }
+                if (h > maxH) {
+                    maxH = h;
+                }
+                u32* loaded = unk_48 != 0 ? &data_027e089c : &data_027e08a0;
+                if (*loaded == 0) {
+                    *loaded = 1;
+                    unk_4B_0 = 1;
+                    func_02078244(unk_28, 1);
+                    MIi_CpuCopy16(((Unk_02084368_Pal*)unk_20)->unk_14->pRawData, unk_28->unk_108, 512);
+                    break;
+                }
+            }
+            NNS_G2dSetCellAnimationCurrentFrame(unk_2C, 0);
+            unk_42 = seq;
+        }
+    }
+    if (func_02082eec(unk_2C->pCurrentCell) == TRUE) {
+        func_02083018();
+        unk_42 = 0xffff;
+        return;
+    }
+    NNSG2dCellDataBank* bank = unk_18->unk_18;
+    if (NNS_G2dCellDataBankHasVramTransferData(bank)) {
+        const u16* el = (const u16*)NNS_G2dGetAnimCtrlCurrentElement(&unk_2C->animCtrl);
+        if (*el != unk_44) {
+            const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, *el);
+            Unk_027e08b8_E e;
+            e.unk_00 = (void*)((u32)unk_1C->unk_14->pRawData + t->srcDataOffset);
+            e.unk_04 = (void*)(unk_38 + (unk_48 != 0 ? 0x6600000 : 0x6400000));
+            e.unk_08 = t->szByte;
+            data_027e08b8.push_back(e);
+            unk_44 = *el;
+            if (unk_42 != -1) {
+                const NNSG2dCellDataWithBR* cb = (const NNSG2dCellDataWithBR*)unk_2C->pCurrentCell;
+                const fx32* scale = &unk_4C->unk_24;
+                unk_4C->unk_38 = scale[0] * (cb->boundingRect.maxX - cb->boundingRect.minX);
+                unk_4C->unk_3C = scale[1] * (cb->boundingRect.maxY - cb->boundingRect.minY);
+            }
+        }
+    }
+    BOOL flag = TRUE;
+    Unk_02070894* o = unk_4C;
+    if (!o->unk_4E_5 && !o->unk_4E_4) {
+        flag = FALSE;
+    }
+    const s32* pos = &o->unk_2C;
+    s32 flip = o->unk_4B;
+    GXOamAttr* buf;
+    if (unk_48 != 0) {
+        buf = data_020fc460;
+    } else {
+        buf = data_020fc860;
+    }
+    u32 k = unk_48 != 0 ? data_027e0284 : data_027e0288;
+    u32 aff = (unk_48 != 0 ? data_027e08a8 : data_027e08ac) & 31;
+    if (unk_48 != 0) {
+        data_027e0284++;
+    } else {
+        data_027e0288++;
+    }
+    unk_3E = 1;
+    unk_3C = k;
+    unk_49 = unk_4C->unk_4D;
+    if (k < 128) {
+    const NNSG2dCellData* cell = unk_2C->pCurrentCell;
+    s32 prio = (unk_4C->unk_4A >> 6) & 3;
+    s16 sy = pos[1] >> FX32_SHIFT;
+    s16 sx = pos[0] >> FX32_SHIFT;
+    u16 n = cell->numOAMAttrs;
+    s16 bw = 0;
+    s16 bh = 0;
+    u16 prioBits = prio << 10;
+    u32 tileBase = unk_38 >> (data_027e08b0[unk_48] + 5);
+    const u16* oam = (const u16*)cell->pOamAttrArray;
+    if (flip != 0) {
+        s16 minX = 255;
+        s16 maxY = -255;
+        s16 maxX = -255;
+        s16 minY = 255;
+        const u16* q = oam;
+        for (s32 j = 0; j < n; j++) {
+            u16 a0 = q[0];
+            u16 a1 = q[1];
+            q += 3;
+            s16 y = a0 & 0xff;
+            if (y & 0x80) {
+                y |= 0xff00;
+            }
+            s16 x = a1 & 0x1ff;
+            if (x & 0x100) {
+                x |= 0xfe00;
+            }
+            s32 idx = (a1 >> 14) | ((a0 & 0xc000) >> 12);
+            if (x < minX) {
+                minX = x;
+            }
+            if (x + data_027e028c[idx] > maxX) {
+                maxX = x + data_027e028c[idx];
+            }
+            if (y < minY) {
+                minY = y;
+            }
+            if (y + data_027e02ac[idx] > maxY) {
+                maxY = y + data_027e02ac[idx];
+            }
+        }
+        bw = maxX - minX;
+        bh = maxY - minY;
+    }
+    s32 fh = flip & 1;
+    s32 fv = flip & 2;
+    while (n != 0 && k < 127) {
+        u32 pal = ((unk_4C->unk_4D + (oam[2] >> 12)) << 12) & 0xf000;
+        u16 chr = (oam[2] & 0x3ff) >> data_027e08b0[unk_48];
+        s16 y = oam[0] & 0xff;
+        s16 x = oam[1] & 0x1ff;
+        if (y & 0x80) {
+            y |= 0xff00;
+        }
+        if (x & 0x100) {
+            x |= 0xfe00;
+        }
+        if (!flag) {
+            if (fh) {
+                x = bw - x - data_027e028c[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
+            }
+            if (fv) {
+                y = bh - y - data_027e02ac[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
+            }
+        }
+        s16 yy = sy + y;
+        if (yy > 192 || yy + data_027e02ac[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)] < 0) {
+            y = -(sy - 192);
+        }
+        buf[k].attr0 = (oam[0] & 0xfe00) | ((sy + y) & 0xff);
+        buf[k].attr1 = (oam[1] & 0xfe00) | ((sx + x) & 0x1ff);
+        buf[k].attr2 = pal | prioBits | ((tileBase + chr) & 0x3ff);
+        if (flag) {
+            buf[k].attr0 |= 0x300;
+            buf[k].attr1 |= (aff & 31) << 9;
+        } else {
+            if (fh) {
+                buf[k].attr1 ^= 0x1000;
+            }
+            if (fv) {
+                buf[k].attr1 ^= 0x2000;
+            }
+        }
+        n--;
+        if (n != 0) {
+            if (unk_48 != 0) {
+                data_027e0284 = data_027e0284 + 1;
+            } else {
+                data_027e0288 = data_027e0288 + 1;
+            }
+            k++;
+            oam += 3;
+            unk_3E++;
+        }
+    }
+    if (flag) {
+    MtxFx22 mtx;
+    const fx32* scale = &unk_4C->unk_24;
+    fx16 sinv = FX_SinIdx(unk_4C->unk_34);
+    fx16 cosv = FX_CosIdx(unk_4C->unk_34);
+    mtx._00 = cosv;
+    mtx._01 = sinv;
+    mtx._10 = -sinv;
+    mtx._11 = cosv;
+    GXOamAffine* af = (GXOamAffine*)&(unk_48 != 0 ? data_020fc460 : data_020fc860)[aff * 4];
+    fx32 iy = scale[1] == 0 ? 0 : FX_Div(FX32_ONE, scale[1]);
+    fx32 ix = scale[0] == 0 ? 0 : FX_Div(FX32_ONE, scale[0]);
+    MTX_ScaleApply22(&mtx, &mtx, ix, iy);
+    G2_SetOBJAffine(af, &mtx);
+    if (unk_48 != 0) {
+        data_027e08a8++;
+    } else {
+        data_027e08ac++;
+    }
+    }
+    }
+    NNS_G2dTickCellAnimation(unk_2C, FX32_ONE);
+}
+// END func_020824a4
+
+// BEGIN func_02082070
+void Unk_02084368::func_02082070(const fx32* b, u16* c, u8* d) {
     s32 i = unk_4C->unk_46;
     if (i == -1) {
         return;
@@ -404,12 +747,88 @@ void Unk_02084368::func_02081ff4(u8** a, u32* b) {
     NNSG2dCellDataBank* bank = unk_18->unk_18;
     NNS_G2dGetCellDataByIdx(bank, i);
     const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
-    u32 offset = t->srcDataOffset;
-    u8* data = unk_1C->unk_14->pRawData;
-    u32 size = t->szByte;
-    *a = (u8*)(offset + (u32)data);
-    *b = size;
+    u8* src = (u8*)(t->srcDataOffset + (u32)unk_1C->unk_14->pRawData);
+    MIi_CpuCopy16(((Unk_02084368_Pal*)unk_20)->unk_14->pRawData + 2, (void*)0x05000402, 0x1fe);
+    BOOL flag = TRUE;
+    Unk_02070894* o = unk_4C;
+    if (!o->unk_4E_5 && !o->unk_4E_4) {
+        flag = FALSE;
+    }
+    u8 flip = o->unk_4B;
+    const NNSG2dCellData* cell = &unk_18->unk_18->pCellDataArrayHead[i].cellData;
+    const u16* oam;
+    u16 n;
+    n = cell->numOAMAttrs;
+    oam = (const u16*)cell->pOamAttrArray;
+    while (n != 0) {
+        s32 w;
+        s32 h;
+        s16 y;
+        s16 x;
+        s32 idx;
+        idx = (oam[1] >> 14) | ((oam[0] & 0xc000) >> 12);
+        y = (oam[0] & 0x1ff) - 256;
+        w = data_027e028c[idx];
+        h = data_027e02ac[idx];
+        x = oam[1] & 0x1ff;
+        if (y & 0x100) {
+            y |= 0xfe00;
+        }
+        if (x & 0x100) {
+            x |= 0xfe00;
+        }
+        s32 col;
+        s32 m;
+        s16 ty;
+        u8* tile;
+        s32 px;
+        s32 py;
+        s32 pal = oam[2] >> 12;
+        if (!flag) {
+            if (flip & 1) {
+                x = -(x + w);
+            }
+            if (flip & 2) {
+                y = -(y + h);
+            }
+        }
+        s16 tx = x / 8;
+        ty = y / 8;
+        s32 bx = b[0] >> FX32_SHIFT;
+        s32 by = b[1] >> FX32_SHIFT;
+        tx += bx / 8;
+        ty += 32;
+        ty += by / 8;
+        for (s32 j = 0; j < h / 8; j++) {
+            for (col = 0; col < w / 8; col++) {
+                px = col + tx;
+                if (px >= 0 && j + ty >= 0 && px < 64 && j + ty < 64) {
+                    py = ty + j;
+                    s32 base = 0;
+                    if (px > 31 && py > 31) {
+                        base = 0xc00;
+                    } else if (px > 31) {
+                        base = 0x400;
+                    } else if (py > 31) {
+                        base = 0x800;
+                    }
+                    m = base + px % 32 + (py % 32) * 32;
+                    tile = (u8*)((u32)src + j * (w / 8) * 32);
+                    tile += col * 32;
+                    DC_FlushRange(tile, 32);
+                    MI_DmaCopy16Async(3, tile, d + m * 32, 32, func_01ffe5a4, 0);
+                    c[m] = pal << 12;
+                }
+            }
+        }
+        n--;
+        if (n != 0) {
+            oam += 3;
+            src += (w / 8) * ((h / 8) * 32);
+        }
+    }
 }
+// END func_02082070
 
 NNSG2dCellDataWithBR* Unk_02084368::func_02081fd0() {
     if (unk_18 == 0) {
@@ -485,6 +904,275 @@ void func_01ffe380(int a) {
     line = GX_GetVCount();
     data_027e08b8.clear();
 }
+
+// BEGIN func_01ffdab4
+void Unk_02084368::func_01ffdab4() {
+/*P:top*/
+    s32 i;
+    NNSG2dCellDataBank* bank;
+    BOOL flag;
+    Unk_02070894* o;
+    const s32* pos;
+    s32 flip;
+    GXOamAttr* buf;
+    u32 k;
+    u32 aff;
+    u32 tileBase;
+    const NNSG2dCellData* cell;
+    u16 prioBits;
+    const u16* oam;
+    s16 sx;
+    s32 prio;
+    s16 bw;
+    s16 sy;
+    u16 n;
+    s16 bh;
+    s32 fh;
+    s32 fv;
+/*E:top*/
+    i = unk_4C->unk_46;
+    if (i == -1) {
+        return;
+    }
+    if (unk_18 == 0) {
+        return;
+    }
+    bank = unk_18->unk_18;
+    if (func_02082eec(NNS_G2dGetCellDataByIdx(bank, i)) == TRUE) {
+        return;
+    }
+    if (i != unk_40) {
+        if (i > bank->numCells || i < 0) {
+            if (unk_38 != (u32)-1) {
+                func_02083018();
+            }
+            Unk_02070894* o1 = unk_4C;
+            o1->unk_4E_6 = 0;
+            o1->unk_46 = 0xffff;
+            unk_40 = 0xffff;
+        } else {
+/*P:head*/
+            NNSG2dCharacterData* chr;
+            NNSG2dCellDataBank* bank2;
+            const NNSG2dCellVramTransferData* t;
+            u32 size;
+            u32 nTiles;
+            u32 offset;
+            const NNSG2dCellDataWithBR* cb;
+            u32* loaded;
+            Unk_02070894* o2;
+            const fx32* scale;
+            s32 w;
+            s32 h;
+/*E:head*/
+            bank2 = unk_18->unk_18;
+            chr = unk_1C->unk_14;
+            if (unk_4C->unk_42 != 0xffff) {
+                func_02083018();
+                unk_4C->unk_42 = 0xffff;
+                unk_42 = 0xffff;
+            }
+            t = NNSi_G2dGetCellVramTransferData(bank2, i);
+            size = t->szByte;
+            nTiles = size >> 5;
+            offset = t->srcDataOffset;
+            if (nTiles != unk_46) {
+                func_02083018();
+            }
+            if (unk_38 == (u32)-1) {
+                func_020830b8(nTiles);
+            }
+            if (unk_38 == (u32)-1) {
+                return;
+            }
+            func_push((void*)(offset + (u32)chr->pRawData), (void*)((unk_48 << 21) + 0x6400000 + unk_38), size);
+            cb = &bank2->pCellDataArrayHead[i];
+            loaded = unk_48 != 0 ? &data_027e089c : &data_027e08a0;
+            if (*loaded == 0) {
+                *loaded = 1;
+                unk_4B_0 = 1;
+                func_02078244(unk_28, 1);
+                MIi_CpuCopy16(((Unk_02084368_Pal*)unk_20)->unk_14->pRawData, unk_28->unk_108, 512);
+            }
+            o2 = unk_4C;
+            scale = &o2->unk_24;
+            w = scale[0] * (cb->boundingRect.maxX - cb->boundingRect.minX);
+            h = scale[1] * (cb->boundingRect.maxY - cb->boundingRect.minY);
+            o2->unk_38 = w;
+            unk_4C->unk_3C = h;
+            unk_40 = i;
+        }
+    }
+    flag = TRUE;
+    o = unk_4C;
+    if (!o->unk_4E_5 && !o->unk_4E_4) {
+        flag = FALSE;
+    }
+    pos = &o->unk_2C;
+    flip = o->unk_4B;
+    if (unk_48 != 0) {
+        buf = data_020fc460;
+    } else {
+        buf = data_020fc860;
+    }
+    k = unk_48 != 0 ? data_027e0284 : data_027e0288;
+    aff = (unk_48 != 0 ? data_027e08a8 : data_027e08ac) & 31;
+    if (unk_48 != 0) {
+        data_027e0284++;
+    } else {
+        data_027e0288++;
+    }
+    unk_3E = 1;
+    unk_3C = k;
+    if (k >= 128) {
+        return;
+    }
+    cell = &unk_18->unk_18->pCellDataArrayHead[unk_40].cellData;
+    prio = (unk_4C->unk_4A >> 6) & 3;
+    sy = pos[1] >> FX32_SHIFT;
+    sx = pos[0] >> FX32_SHIFT;
+    n = cell->numOAMAttrs;
+    bw = 0;
+    bh = 0;
+    prioBits = prio << 10;
+    tileBase = unk_38 >> (data_027e08b0[unk_48] + 5);
+    oam = (const u16*)cell->pOamAttrArray;
+    if (flip != 0) {
+/*P:bbox*/
+        s16 minX;
+        s16 maxY;
+        s16 maxX;
+        s16 minY;
+        const u16* q;
+        s32 j;
+/*E:bbox*/
+        minX = 255;
+        maxY = -255;
+        maxX = -255;
+        minY = 255;
+        q = oam;
+        for (j = 0; j < n; j++) {
+/*P:bbl*/
+            s16 y;
+            u16 a0;
+            u16 a1;
+            s16 x;
+            s32 idx;
+            s32 w;
+            s32 h;
+/*E:bbl*/
+            a0 = q[0];
+            a1 = q[1];
+            q += 3;
+            y = a0 & 0xff;
+            if (y & 0x80) {
+                y |= 0xff00;
+            }
+            x = a1 & 0x1ff;
+            if (x & 0x100) {
+                x |= 0xfe00;
+            }
+            idx = (a1 >> 14) | ((a0 & 0xc000) >> 12);
+            w = data_027e028c[idx];
+            h = data_027e02ac[idx];
+            if (x < minX) {
+                minX = x;
+            }
+            if (x + w > maxX) {
+                maxX = x + w;
+            }
+            if (y < minY) {
+                minY = y;
+            }
+            if (y + h > maxY) {
+                maxY = y + h;
+            }
+        }
+        bw = maxX - minX;
+        bh = maxY - minY;
+    }
+    fh = flip & 1;
+    fv = flip & 2;
+    while (n != 0 && k < 127) {
+/*P:loop*/
+        u16 chr;
+        u32 pal;
+        s16 y;
+        s16 x;
+        s16 yy;
+/*E:loop*/
+        pal = ((unk_4C->unk_4D + (oam[2] >> 12)) << 12) & 0xf000;
+        chr = (oam[2] & 0x3ff) >> data_027e08b0[unk_48];
+        y = oam[0] & 0xff;
+        x = oam[1] & 0x1ff;
+        if (y & 0x80) {
+            y |= 0xff00;
+        }
+        if (x & 0x100) {
+            x |= 0xfe00;
+        }
+        if (!flag) {
+            if (fh) {
+                x = bw - x - data_027e028c[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
+            }
+            if (fv) {
+                y = bh - y - data_027e02ac[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
+            }
+        }
+        yy = sy + y;
+        if (yy > 192 || yy + data_027e02ac[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)] < 0) {
+            y = -(sy - 192);
+        }
+        buf[k].attr0 = (oam[0] & 0xfe00) | ((sy + y) & 0xff);
+        buf[k].attr1 = (oam[1] & 0xfe00) | ((sx + x) & 0x1ff);
+        buf[k].attr2 = pal | prioBits | ((tileBase + chr) & 0x3ff);
+        if (flag) {
+            buf[k].attr0 |= 0x300;
+            buf[k].attr1 |= (aff & 31) << 9;
+        } else {
+            if (fh) {
+                buf[k].attr1 ^= 0x1000;
+            }
+            if (fv) {
+                buf[k].attr1 ^= 0x2000;
+            }
+        }
+        n--;
+        if (n != 0) {
+            if (unk_48 != 0) {
+                data_027e0284 = data_027e0284 + 1;
+            } else {
+                data_027e0288 = data_027e0288 + 1;
+            }
+            k++;
+            oam += 3;
+            unk_3E++;
+        }
+    }
+    if (!flag) {
+        return;
+    }
+    MtxFx22 mtx;
+    const fx32* scale = &unk_4C->unk_24;
+    GXOamAttr* base = unk_48 != 0 ? data_020fc460 : data_020fc860;
+    fx16 sinv = FX_SinIdx(unk_4C->unk_34);
+    fx16 cosv = FX_CosIdx(unk_4C->unk_34);
+    mtx._00 = cosv;
+    mtx._01 = sinv;
+    mtx._10 = -sinv;
+    mtx._11 = cosv;
+    GXOamAffine* af = (GXOamAffine*)&base[aff * 4];
+    fx32 iy = scale[1] == 0 ? 0 : FX_Div(FX32_ONE, scale[1]);
+    fx32 ix = scale[0] == 0 ? 0 : FX_Div(FX32_ONE, scale[0]);
+    MTX_ScaleApply22(&mtx, &mtx, ix, iy);
+    G2_SetOBJAffine(af, &mtx);
+    if (unk_48 != 0) {
+        data_027e08a8++;
+    } else {
+        data_027e08ac++;
+    }
+}
+// END func_01ffdab4
 
 void Unk_02084368::func_01ffd97c() {
     Unk_02070894* o = unk_4C;
