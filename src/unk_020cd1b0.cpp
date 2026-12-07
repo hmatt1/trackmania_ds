@@ -1,0 +1,242 @@
+// 0x020cd1b0..0x020cdb94 (.text), 0x020e4a2c..0x020e4c68 (.data): one translation unit, Thumb code except for the
+// class's inline functions (ARM: the class is defined between nitro/code32.h and nitro/codereset.h).
+//
+// Unk_020cdb4c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x77), derived from
+// Unk_020bb914 (src/unk_020bb914.h). Its vf15 adds two items ("CustomDataDeleteButton", "CustomDataOverwriteButton");
+// its vf26 adds the title "CustomDataOverwriteTitle", the texts func_020cd380 makes ("CustomDataBlocks" with the count
+// overlay 2 keeps, "CustomDataAvailableBlocks" with func_020d1ab0's count) and, once func_020cd4c8 has set it up, the
+// texts of one saved entry (its "CustomDataBlocks", "CustomDataLastUpdate" with the date and time, and its
+// environment and "RaceMode"). vf9 sets the texts of the base object's question ("CustomDataDeleteConfirm",
+// "CustomDataOverwriteConfirm"). The copies of its inline functions come first (D1, the inline virtual functions,
+// D0), then its functions in the reverse of their order here.
+// Names are placeholders except where the code shows what a thing is.
+#include <nitro/types.h>
+#include <nitro/fx/fx.h>
+
+#include "unk_020bb914.h"
+#include "unk_02042aa4.h"
+#include "unk_02042600.h"
+#include "unk_0203df5c.h"
+
+// ---- what the unit uses from elsewhere (dsd's names) ----
+
+struct Unk_020ffcac;
+// Overlay 2's: a count at 0x2170 (taken as a u16).
+struct Unk_ov002_0212e674 {
+    u8 unk_0000[0x2170];
+    u32 unk_2170;
+};
+// Overlay 2's: a name at 0x18.
+struct Unk_ov002_0212e598_cd1b0 {
+    u8 unk_00[0x18];
+    char unk_18[1];
+};
+extern "C" {
+extern Unk_020ffcac* data_020ffcac;
+extern Unk_ov002_0212e674* data_ov002_0212e674;
+extern Unk_ov002_0212e598_cd1b0* data_ov002_0212e598;
+extern Unk_Vec2 data_020ffda0;
+extern Unk_Vec2 data_020ffda8;
+extern Unk_Vec2 data_020ffdb0;
+extern Unk_Vec2 data_020ffdb8;
+extern Unk_Vec2 data_020ffdc0;
+
+Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+                            fx32 width);
+Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+// REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
+// real form is not known.
+Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+int func_020d1ab0(Unk_02042720* p);
+void func_020d199c(Unk_02042720* p, s32 a, Unk_02093828* out);
+void func_020bd718(const char* s);
+void func_020bd744(int a);
+void func_020bd6c0(const char* s);
+void func_020bd6f4(int a);
+void func_020bd768(s32 a, s32 b);
+void func_020bd640(int a);
+void func_020bd664(int a, int b);
+}
+
+// ---- the unit ----
+
+#include <nitro/code32.h>
+
+struct Unk_020cdb4c : Unk_020bb914 {
+    s32 unk_B4;
+    u8 unk_B8;
+    s32 unk_BC;
+    s32 unk_C0;
+    u8 unk_C4;
+    Unk_Ptr<Unk_0208fd8c> unk_C8;
+    Unk_Ptr<Unk_0208fd8c> unk_CC;
+    Unk_Ptr<Unk_0208fd8c> unk_D0;
+
+    Unk_020cdb4c();
+    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    virtual ~Unk_020cdb4c() {}
+    virtual void vf3(int arg);
+    virtual void vf5(int arg);
+    virtual BOOL vf9(u32 i);
+    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual const char* vf19() { return "Editor/Screen/PauseTopBG"; }
+    virtual const char* vf20() { return "Editor/Screen/help_all"; }
+    virtual const char* vf21() { return "hud/screen/pausebottomscreen"; }
+    virtual const char* vf22() { return "hud/screen/hud_palette8bit"; }
+    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+
+    void func_020cd380(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    static void func_020cd4c8(s32 a, s32 b);
+    static void func_020cd4f4(u8 v);
+    static s32 func_020cd50c();
+};
+
+#include <nitro/codereset.h>
+
+// A text by its name (data_020ffbe0's), as src/unk_02090c14.cpp's func_02091010 reads it.
+inline const char* func_020cdb4c_text(const char* name) {
+    Unk_020ffbe0* t = data_020ffbe0;
+    return func_0208a4a4(t, func_0208a4c8(t, name));
+}
+
+// REVISIT: a stand-in for the string pool, as in src/unk_020c5718.cpp: the ROM's pool ends with "vector length
+// error" (most likely from a std::vector<Unk_020bb9d0>::push_back copy the link dropped).
+const char* func_020cd1b0_standin() {
+    return "vector length error";
+}
+
+Unk_020cdb4c::Unk_020cdb4c() : Unk_020bb914(0x77), unk_B4(2), unk_B8(1), unk_C4(0) {
+    unk_7C = 1;
+}
+
+void Unk_020cdb4c::vf3(int arg) {
+    Unk_020bb914::vf3(arg);
+}
+
+void Unk_020cdb4c::vf5(int arg) {
+    unk_C8 = 0;
+    unk_D0 = 0;
+    unk_CC = 0;
+    unk_C4 = 0;
+    Unk_020bb914::vf5(arg);
+}
+
+BOOL Unk_020cdb4c::vf9(u32 i) {
+    unk_B4 = i;
+    switch (unk_B4) {
+    case 0:
+        func_020bd718("CustomDataOverwriteTitle");
+        func_020bd744(1);
+        func_020bd6c0("CustomDataDeleteConfirm");
+        func_020bd6f4(1);
+        func_020bd768(unk_14, unk_14);
+        func_020bd640(1);
+        func_020bd664(1, 1);
+        break;
+    case 1:
+        func_020bd718("CustomDataOverwriteTitle");
+        func_020bd744(1);
+        func_020bd6c0("CustomDataOverwriteConfirm");
+        func_020bd6f4(1);
+        func_020bd768(unk_14, unk_14);
+        func_020bd640(1);
+        func_020bd664(1, 1);
+        break;
+    }
+    return TRUE;
+}
+
+void Unk_020cdb4c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    s32 day;
+    s32 month;
+    Unk_020ffc08* m;
+    const char* mode;
+    Unk_020bb914::vf26(a, b);
+    // REVISIT: the title is held by the other counted pointer (src/unk_020065f0.h): its release does not reload it.
+    Unk_0203fb84_T<Unk_0208e034> title = func_020acbd8(data_020ffcac, "CustomDataOverwriteTitle");
+    title.ptr->func_0208c7bc(0xf7000, 0x28000);
+    a.ptr->func_0209073c(func_0208f868(title.ptr));
+    func_020cd380(a, b);
+    if (unk_C4 != 0) {
+        m = data_020ffc08;
+        Unk_020ffbe0* t = data_020ffbe0;
+        s32 env = 3;
+        char blocks[0x100];
+        char date[0x100];
+        if (unk_BC == 0) {
+            Unk_02093828 r;
+            func_020d199c(data_020ffdc8, unk_C0, &r);
+            func_0208a344(blocks, 0x100, "%s (%u %s)", r.unk_14, r.unk_03, func_0208a4a4(t, func_0208a4c8(t, "CustomDataBlocks")));
+            unk_C8 = func_02090fa4(m, blocks, data_020ffda0.x, data_020ffda0.y, 0, 2, 0, 0xfc000);
+            env = r.unk_04;
+            day = r.unk_34;
+            month = r.unk_30;
+            if (data_020f35e0->func_0203e0a0() == 1) {
+                day = r.unk_30;
+                month = r.unk_34;
+            }
+            func_0208a344(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
+                          func_0208a4a4(t, func_0208a4c8(t, "CustomDataLastUpdate")), day, month, r.unk_2C, r.unk_38,
+                          r.unk_3C);
+        } else if (unk_BC != 1) {
+            return;
+        }
+        const char* envName;
+        if (env == 0) {
+            envName = "StadiumEnvironment";
+        } else if (env == 1) {
+            envName = "DesertEnvironment";
+        } else {
+            envName = "RallyEnvironment";
+        }
+        // REVISIT: the name in a local gives the ROM's order (its address loaded before t is passed).
+        const char* modeName = "RaceMode";
+        char envText[0x100];
+        mode = func_0208a4a4(t, func_0208a4c8(t, modeName));
+        func_0208a344(envText, 0x100, "%s >> %s", func_0208a4a4(t, func_0208a4c8(t, envName)), mode);
+        unk_D0 = func_02090fa4(m, date, data_020ffda8.x, data_020ffda8.y, 0, 2, 0, 0xfc000);
+        unk_CC = func_02090fa4(m, envText, data_020ffdb0.x, data_020ffdb0.y, 0, 2, 0, 0xfc000);
+        if (unk_C8.ptr != 0) {
+            a.ptr->func_0209073c(func_0208f868(unk_C8.ptr));
+        }
+        a.ptr->func_0209073c(func_0208f868(unk_D0.ptr));
+        a.ptr->func_0209073c(func_0208f868(unk_CC.ptr));
+    }
+}
+
+void Unk_020cdb4c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+    p->unk_10 = 2;
+    p->unk_18 = 0x3b000;
+    p->unk_1C = 0x1a000;
+    p->unk_04 = unk_14;
+    p->unk_08 = 1;
+    p->unk_0C = 2;
+    func_020b9448(items, &Unk_020bb9d0("CustomDataDeleteButton", 0x51, 2, 0));
+    func_020b9448(items, &Unk_020bb9d0("CustomDataOverwriteButton", unk_B8 ? 0x51 : 0x98, 2, 0));
+}
+
+s32 Unk_020cdb4c::func_020cd50c() {
+    return ((Unk_020cdb4c*)data_020f3634->func_020429f4(0x77))->unk_B4;
+}
+
+void Unk_020cdb4c::func_020cd4f4(u8 v) {
+    ((Unk_020cdb4c*)data_020f3634->func_020429f4(0x77))->unk_B8 = v;
+}
+
+void Unk_020cdb4c::func_020cd4c8(s32 a, s32 b) {
+    Unk_020cdb4c* p = (Unk_020cdb4c*)data_020f3634->func_020429f4(0x77);
+    p->unk_BC = a;
+    p->unk_C0 = b;
+    p->unk_C4 = 1;
+}
+
+void Unk_020cdb4c::func_020cd380(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    u16 n = data_ov002_0212e674->unk_2170;
+    char blocks[0x100];
+    char avail[0x100];
+    func_0208a344(blocks, 0x100, "%s (%d %s)", data_ov002_0212e598->unk_18, n, func_020cdb4c_text("CustomDataBlocks"));
+    int count = func_020d1ab0(data_020ffdc8);
+    func_0208a344(avail, 0x100, "%s %d", func_020cdb4c_text("CustomDataAvailableBlocks"), count);
+    a.ptr->func_0209073c(func_02090fa4(data_020ffc08, blocks, data_020ffdc0.x, data_020ffdc0.y, 0, 2, 0, 0xfc000));
+    a.ptr->func_0209073c(func_02090fa4(data_020ffc08, avail, data_020ffdb8.x, data_020ffdb8.y, 0, 2, 0, 0xfc000));
+}
