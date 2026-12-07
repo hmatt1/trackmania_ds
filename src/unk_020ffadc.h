@@ -13,7 +13,9 @@ struct Unk_020ffadc : Unk_0207a984 {
     u8 unk_2B53;
     u8 unk_2B54;
     u8 unk_2B55;
-    u8 unk_2B56[0x2c78 - 0x2b56];
+    u8 unk_2B56[2];
+    u32 unk_2B58;  // 0x02095320 tests bits of it, inverted in the low 16
+    u8 unk_2B5C[0x2c78 - 0x2b5c];
 
     Unk_020ffadc();
     virtual ~Unk_020ffadc();
