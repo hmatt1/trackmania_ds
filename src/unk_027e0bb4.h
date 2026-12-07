@@ -19,7 +19,7 @@ struct Unk_027e0bb4_Elem {
     virtual void vf1();
     virtual void vf2();
     virtual void vf3();
-    virtual void vf4();
+    virtual void vf4(int a);
     virtual void vf5();
     virtual void vf6();
     virtual void vf7();

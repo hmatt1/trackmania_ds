@@ -10,7 +10,9 @@ struct Unk_020ffc58 {
     u32 unk_08;
     u8 unk_0C[4];
     s32 unk_10;
-    u8 unk_14[0xc];
+    u8 unk_14[4];
+    s32 unk_18;  // src/unk_020986dc.cpp sets it
+    u8 unk_1C[4];
     s32 unk_20;
     s32 unk_24;
     s32 unk_28;
