@@ -4170,14 +4170,14 @@ NNSi_G3dAnmObjInitNsBva kind:function(thumb,size=0x3c) addr:0x020884e4
 NNS_G3dGetResDictIdxByName kind:function(thumb,size=0xca) addr:0x02088520
 NNS_G3dGetResDataByName kind:function(thumb,size=0xe2) addr:0x020885ec
 NNS_G3dGetAnmByIdx kind:function(thumb,size=0x30) addr:0x020886d0
-func_02088700 kind:function(thumb,size=0x4) addr:0x02088700
-func_02088704 kind:function(thumb,size=0x38) addr:0x02088704
-func_0208873c kind:function(thumb,size=0x34) addr:0x0208873c
-func_02088770 kind:function(thumb,size=0xac) addr:0x02088770
-func_0208881c kind:function(thumb,size=0x1c) addr:0x0208881c
-func_02088838 kind:function(thumb,size=0x28) addr:0x02088838
-func_02088860 kind:function(thumb,size=0x20) addr:0x02088860
-func_02088880 kind:function(thumb,size=0x14) addr:0x02088880
+_ZN12Unk_020f35e83vf2Ev kind:function(thumb,size=0x4) addr:0x02088700
+_ZN12Unk_020f35e8D0Ev kind:function(thumb,size=0x38) addr:0x02088704
+_ZN12Unk_020f35e8D1Ev kind:function(thumb,size=0x34) addr:0x0208873c
+_ZN12Unk_020f35e8C1Ev kind:function(thumb,size=0xac) addr:0x02088770
+_ZN12Unk_020e0f38D1Ev kind:function(thumb,size=0x1c) addr:0x0208881c
+_ZN12Unk_020e0f38D0Ev kind:function(thumb,size=0x28) addr:0x02088838
+_ZN14Unk_020e0f4c_TI12Unk_020e0f38ED0Ev kind:function(thumb,size=0x20) addr:0x02088860
+_ZN14Unk_020e0f4c_TI12Unk_020e0f38ED1Ev kind:function(thumb,size=0x14) addr:0x02088880
 _ZN12Unk_02088b0813func_02088894Ei kind:function(thumb,size=0x4) addr:0x02088894
 _ZN12Unk_02088b0813func_02088898Ei kind:function(thumb,size=0x4) addr:0x02088898
 _ZN12Unk_02088b0813func_0208889cEi kind:function(thumb,size=0x4) addr:0x0208889c // alternatives: OS_SetAlarmTag
@@ -6760,11 +6760,10 @@ data_020e0ec9 kind:data(any) addr:0x020e0ec9
 data_020e0eef kind:data(any) addr:0x020e0eef
 data_020e0f03 kind:data(any) addr:0x020e0f03
 data_020e0f20 kind:data(any) addr:0x020e0f20
-data_020e0f2c kind:data(any) addr:0x020e0f2c
-data_020e0f40 kind:data(any) addr:0x020e0f40
-data_020e0f54 kind:data(any) addr:0x020e0f54
+_ZTV12Unk_020f35e8 kind:data(any) addr:0x020e0f24
+_ZTV12Unk_020e0f38 kind:data(any) addr:0x020e0f38
+_ZTV14Unk_020e0f4c_TI12Unk_020e0f38E kind:data(any) addr:0x020e0f4c
 data_020e0f5c kind:data(any) addr:0x020e0f5c
-data_020e0f6e kind:data(any) addr:0x020e0f6e
 data_020e0f80 kind:data(any) addr:0x020e0f80
 data_020e0f98 kind:data(any) addr:0x020e0f98
 data_020e0fb0 kind:data(any) addr:0x020e0fb0

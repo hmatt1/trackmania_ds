@@ -1540,6 +1540,11 @@ lib/NitroSystem/libnnsg3d/sbc_tm.o:
     .text       start:0x0208100c end:0x02081fd0
     .data       start:0x020e0e3c end:0x020e0e84
 
+src/unk_02088700.o:
+    complete
+    .text       start:0x02088700 end:0x02088894
+    .data       start:0x020e0f20 end:0x020e0f80
+
 src/unk_02095370.o:
     complete
     .text       start:0x02095370 end:0x020957d0
