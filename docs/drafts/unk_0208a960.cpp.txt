@@ -20,9 +20,12 @@ u32 func_0208a390(const char* s);
 }
 
 // What src/unk_0203d16c.cpp keeps behind data_020ffc08; unk_20 says whether sounds are played.
+// unk_2C is the name of the sound the choice node's parts play.
 struct Unk_020ffc08 {
     u8 unk_00[0x20];
     u8 unk_20;
+    u8 unk_21[0xB];
+    Unk_020069b8_T<Unk_020f360c> unk_2C;
 };
 extern Unk_020ffc08* data_020ffc08;
 
@@ -80,7 +83,7 @@ struct Unk_0208b3b8 {
     u8 unk_15;
 };
 
-// REVISIT: a counted pointer to the nodes whose count changes go through two small inline functions: the walks
+// REVISIT: a counted pointer to the nodes whose count changes go through two compact inline functions: the walks
 // inlined into themselves (0x0208bdb0) call them out of line one level down (0x0208c000, 0x0208bfe0) and the pointer's
 // own constructor and destructor (0x0208bfc8, 0x0208bfa4) a level further. Its real name and home are not known.
 template <class T>
@@ -140,6 +143,13 @@ struct Unk_Ptr {
     T* operator->() const { return ptr; }
     bool operator==(const Unk_Ptr& o) const { return ptr == o.ptr; }
 };
+
+// REVISIT: 0x0208f868 makes a counted pointer from a pointer to a derived class (the choice node's constructor
+// adds its text nodes so); not a constructor, as it does not return the object. Its real form is not known.
+template <class T, class U>
+Unk_Ptr<T> Unk_ptrFrom(U* p) {
+    return Unk_Ptr<T>(p);
+}
 
 // The children vector's element: a counted pointer (0x0208dda4 counts the child it adds); the walks inlined into
 // themselves call its operator-> one level down (0x0208bf94, after the iterator's operator* 0x0208bf98).
@@ -725,7 +735,7 @@ void Unk_0208e034::func_0208ce90(u32 key) {
 
 // How far b is from a in the direction dir: the distance, weighted by the angle; 0x7fffffff when b is behind.
 // REVISIT: the asserts make no code; they keep the function from being inlined into 0x0208ce90's eight calls, as the
-// ROM has it (see the README's "Inlining": a function called more than once is inlined only while small). What made it
+// ROM has it (see the README's "Inlining": a function called more than once is inlined only while compact). What made it
 // a call in the original is not known.
 fx32 func_0208e1f4(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir) {
     SDK_ASSERT(&a.x != 0);
@@ -1119,12 +1129,12 @@ extern "C" void func_0208a9fc(Unk_Size* size, Unk_0208afe0* f, const char* s, st
 
 // A text node (vtable 0x020e1220): the text laid out with the font unk_94, aligned by unk_98/unk_9C, wrapped at unk_A0.
 struct Unk_0208fd8c : Unk_0208e034 {
-    Unk_0203fb84_T<Unk_0208afe0> unk_94;
+    Unk_Ptr<Unk_0208afe0> unk_94;
     s32 unk_98;
     s32 unk_9C;
     fx32 unk_A0;
 
-    Unk_0208fd8c(const char* s, fx32 x, fx32 y, const Unk_0203fb84_T<Unk_0208afe0>& font, s32 halign, s32 valign,
+    Unk_0208fd8c(const char* s, fx32 x, fx32 y, const Unk_Ptr<Unk_0208afe0>& font, s32 halign, s32 valign,
                  fx32 width);
     virtual ~Unk_0208fd8c() {}
     void func_0208fbfc(const char* s);
@@ -1160,7 +1170,9 @@ void Unk_0208fd8c::func_0208fd64(const char* name) {
 }
 #pragma auto_inline reset
 
-Unk_0208fd8c::Unk_0208fd8c(const char* s, fx32 x, fx32 y, const Unk_0203fb84_T<Unk_0208afe0>& font, s32 halign,
+#pragma auto_inline off
+// REVISIT: as above, a call from the choice node's constructor.
+Unk_0208fd8c::Unk_0208fd8c(const char* s, fx32 x, fx32 y, const Unk_Ptr<Unk_0208afe0>& font, s32 halign,
                            s32 valign, fx32 width)
     : Unk_0208e034(x, y, 0, 0, -1), unk_94(font), unk_98(halign), unk_9C(valign), unk_A0(width) {
     unk_50 = 0;
@@ -1169,6 +1181,7 @@ Unk_0208fd8c::Unk_0208fd8c(const char* s, fx32 x, fx32 y, const Unk_0203fb84_T<U
     func_0208a9fc(&size, font.ptr, s, unk_88, 0, 0, halign, valign, width);
     unk_30 = Unk_Size(size.x, size.y);
 }
+#pragma auto_inline reset
 
 void Unk_02090a08::func_0208fe88(Unk_Ptr<Unk_0208e034> node) {
     if (unk_10 == 0) {
@@ -1409,6 +1422,7 @@ struct Unk_0208f1e8 : Unk_0208e034 {
     u8 unk_B6;
     u8 unk_B7;
 
+    Unk_0208f1e8(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compact);
     virtual ~Unk_0208f1e8();
     virtual s32 vf2();
     virtual void vf3(u32 key);
@@ -1606,3 +1620,80 @@ s32 Unk_0208f1e8::vf2() {
     }
     return result;
 }
+
+// In the next object (from 0x02090c14): 0x020910a4 gives font i of data_020ffc08, 0x02091090 entry i of a table of
+// 16-byte entries (unk_04: a width), 0x02090de8 makes a node of a kind at a position with an id and keys.
+struct Unk_02091090_Entry {
+    u16 unk_00;
+    u16 unk_02;
+    u16 unk_04;
+    u16 unk_06;
+    u32 unk_08;
+    u32 unk_0C;
+};
+extern "C" {
+Unk_Ptr<Unk_0208afe0> func_020910a4(Unk_020ffc08* m, int i);
+Unk_02091090_Entry* func_02091090(Unk_020ffc08* m, u32 i);
+Unk_0208e034* func_02090de8(Unk_020ffc08* m, int kind, u32 id, u32 keys, const Unk_Vec2& pos);
+}
+
+Unk_0208f1e8::Unk_0208f1e8(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compact)
+    : Unk_0208e034(x, y, width, 0x20000, id), unk_A0(0), unk_B4(0), unk_B5(0), unk_B6(0), unk_B7(1) {
+    unk_94.reserve(count);
+    int leftKind;
+    int rightKind;
+    fx32 arrow;
+    Unk_020ffc08* m = data_020ffc08;
+    unk_50 = 1;
+    unk_51 = 1;
+    unk_74 = m->unk_2C;
+    Unk_Ptr<Unk_0208afe0> font = func_020910a4(m, 0);
+    fx32 lineHeight = font->unk_10;
+    s32 textX;
+    Unk_Vec2 leftPos;
+    Unk_Vec2 rightPos;
+    if (compact) {
+        unk_30.y = 0xf000;
+        arrow = (fx32)(0.5 + (double)(func_02091090(m, 20)->unk_04 << 12));
+        textX = width / 2 - arrow;
+        leftPos.x = -width / 2 + textX;
+        leftPos.y = 0x4000;
+        rightPos.x = textX * 2;
+        rightPos.y = 0x4000;
+        leftKind = 19;
+        rightKind = 20;
+        unk_A4 = new Unk_0208fd8c("", textX, lineHeight, font.ptr, 1, 0, width);
+        unk_A8 = new Unk_0208fd8c("", textX, lineHeight, font.ptr, 1, 0, width);
+        unk_30.x -= arrow * 2;
+    } else {
+        arrow = (fx32)(0.5 + (double)(func_02091090(m, 20)->unk_04 << 12));
+        textX = width / 2 - arrow;
+        leftPos.x = -width / 2 + textX;
+        leftPos.y = 0xa000;
+        rightPos.x = textX * 2;
+        rightPos.y = 0xa000;
+        leftKind = 19;
+        rightKind = 20;
+        unk_A4 = new Unk_0208fd8c("", textX, lineHeight, font.ptr, 1, 0, width);
+        unk_A8 = new Unk_0208fd8c("", textX, lineHeight * 2, font.ptr, 1, 0, width);
+        unk_30.x -= arrow * 2;
+    }
+    unk_20.x -= textX;
+    func_0208dda4(Unk_ptrFrom<Unk_0208e034>(unk_A4.ptr));
+    func_0208dda4(Unk_ptrFrom<Unk_0208e034>(unk_A8.ptr));
+    unk_AC = func_02090de8(m, leftKind, 1008, 0, leftPos);
+    unk_AC->unk_50 = 0;
+    unk_AC->unk_51 = 0;
+    unk_AC->unk_40 = 0x10000000;
+    unk_AC->unk_70 = m->unk_2C;
+    unk_AC->unk_74 = Unk_02060e30_Name();
+    func_0208dda4(unk_AC);
+    unk_B0 = func_02090de8(m, rightKind, 1009, 0, rightPos);
+    unk_B0->unk_50 = 0;
+    unk_B0->unk_51 = 0;
+    unk_B0->unk_40 = 0x20000000;
+    unk_B0->unk_70 = m->unk_2C;
+    unk_B0->unk_74 = Unk_02060e30_Name();
+    func_0208dda4(unk_B0);
+}
+
