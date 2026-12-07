@@ -1525,3 +1525,84 @@ Unk_0208f1e8::~Unk_0208f1e8() {
         }
     }
 }
+
+s32 Unk_0208f1e8::vf2() {
+    unk_B6 = unk_0C == 1;
+    s32 result = Unk_0208e034::vf2();
+    if (unk_53 == 0) {
+        unk_AC->func_0208c4d8(0);
+        unk_B0->func_0208c4d8(0);
+        return result;
+    }
+    s32 touched = result;
+    Unk_Ptr<Unk_0208e034> selected = func_0208c1d4();
+    bool active = true;
+    bool onAny = true;
+    bool onThis = true;
+    if (selected.ptr != this && selected.ptr != unk_AC.ptr) {
+        onThis = false;
+    }
+    if (!onThis && selected.ptr != unk_B0.ptr) {
+        onAny = false;
+    }
+    if (!onAny && result != (s32)unk_08) {
+        active = false;
+    }
+    if (result == 1008) {
+        if (unk_B5 == 0 && unk_94.size() != 0) {
+            if (unk_A0 == 0) {
+                unk_A0 = unk_94.size() - 1;
+            } else {
+                unk_A0 = unk_A0 - 1;
+            }
+            show();
+            unk_AC->vf4();
+        }
+        unk_B4 = 1;
+        unk_AC->func_0208baf0();
+        active = true;
+        unk_B5 = 1;
+        result = unk_08;
+    } else if (result == 1009) {
+        if (unk_B5 == 0 && unk_94.size() != 0) {
+            if (unk_A0 == unk_94.size() - 1) {
+                unk_A0 = 0;
+            } else {
+                unk_A0 = unk_A0 + 1;
+            }
+            show();
+            unk_B0->vf4();
+        }
+        unk_B4 = 0;
+        unk_B0->func_0208baf0();
+        active = true;
+        unk_B5 = 1;
+        result = unk_08;
+    } else {
+        if (unk_B5 != 0) {
+            active = true;
+            func_0208c2a8(Unk_Ptr<Unk_0208e034>(this));
+            unk_B5 = 0;
+        }
+        unk_B4 = 0;
+    }
+    if (active) {
+        Unk_020e54c0* in = data_020e54c0;
+        if (in->vf2(0x20)) {
+            unk_AC->func_0208baf0();
+        } else if (touched != 1008) {
+            unk_AC->func_0208bc50();
+        }
+        if (in->vf2(0x10)) {
+            unk_B0->func_0208baf0();
+        } else if (touched != 1009) {
+            unk_B0->func_0208bc50();
+        }
+        unk_AC->func_0208c4d8(1);
+        unk_B0->func_0208c4d8(1);
+    } else {
+        unk_AC->func_0208c4d8(0);
+        unk_B0->func_0208c4d8(0);
+    }
+    return result;
+}
