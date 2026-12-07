@@ -1674,6 +1674,11 @@ src/unk_02098398.o:
     .text       start:0x02098398 end:0x020986dc
     .data       start:0x020e1b6c end:0x020e1b90
 
+src/unk_0209d39c.o:
+    complete
+    .text       start:0x0209d39c end:0x0209d598
+    .data       start:0x020e1c24 end:0x020e1c40
+
 lib/NitroSystem/libnnsg3d/anm.o:
     complete
     .text       start:0x020850e0 end:0x02085538
