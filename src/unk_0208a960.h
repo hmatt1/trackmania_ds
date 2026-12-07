@@ -86,7 +86,9 @@ template <class T>
 inline void Unk_release(T* p) {
     p->refCount--;
     if (p->refCount == 0) {
-        delete p;
+        // Through the base: deleting the derived class would make each unit emit its inline destructors (the
+        // choice node's object, linked before the text node's, would keep its copies).
+        delete static_cast<Unk_020065f0*>(p);
     }
 }
 template <class T>
@@ -138,6 +140,7 @@ struct Unk_Ptr {
 
 // REVISIT: 0x0208f868 makes a counted pointer from a pointer to a derived class (the choice node's constructor
 // adds its text nodes so); not a constructor, as it does not return the object. Its real form is not known.
+// The linked copy is func_0208f868 in src/unk_0208e9e0.cpp (C linkage, the name the other units call).
 template <class T, class U>
 Unk_Ptr<T> Unk_ptrFrom(U* p) {
     return Unk_Ptr<T>(p);
@@ -394,7 +397,8 @@ struct Unk_0208f1e8 : Unk_0208e034 {
     void show() {
         const char* t = getText();
         unk_A8->func_0208fbfc(t);
-        unk_A8->func_0208c494(unk_53 != 0 ? 0 : unk_B7);
+        // REVISIT: func_0208c494 takes an int (the HUD passes 4 or 0 untruncated); here the ROM truncates to u8.
+        unk_A8->func_0208c494((u8)(unk_53 != 0 ? 0 : unk_B7));
     }
     void func_0208e9e0();
     void func_0208e9fc(bool a, u8 b);
