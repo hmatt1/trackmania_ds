@@ -54,15 +54,14 @@ struct Unk_020bb914_15 {
     fx32 unk_1C;
 };
 
-// What vf26's first parameter points to (a counted object).
-struct Unk_020bb914_26 : Unk_020065f0 {};
-
 struct Unk_020bb914 : Unk_02042750 {
     u32 unk_10;  // the item the pad is on (0x020b8b6c)
     s32 unk_14;
     u8 unk_18[0x64 - 0x18];
     Unk_020bb914_Items unk_64;
-    u8 unk_70[0xb4 - 0x70];
+    u8 unk_70[0x7c - 0x70];
+    u8 unk_7C;
+    u8 unk_7D[0xb4 - 0x7d];
 
     Unk_020bb914(u32 index);
     virtual ~Unk_020bb914();
@@ -71,7 +70,7 @@ struct Unk_020bb914 : Unk_02042750 {
     virtual void vf4(int arg);
     virtual void vf5(int arg);
     virtual void vf6(u32 flags);
-    virtual void vf7();
+    virtual void vf7(u32 a, s32 b, s32 c, s32 d, s32 e);
     virtual void vf8();
     virtual BOOL vf9(u32 i);
     virtual BOOL vf10();
@@ -89,8 +88,12 @@ struct Unk_020bb914 : Unk_02042750 {
     virtual const char* vf22();
     virtual const char* vf23();
     virtual const char* vf24();
-    virtual void vf25();
-    virtual void vf26(Unk_Ptr<Unk_020bb914_26> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void vf25(int arg);
+    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+
+    // ARM, in the base's object: they return the counted pointers at 0x80 and 0x84.
+    Unk_Ptr<Unk_02090a08> func_020ba594();
+    Unk_Ptr<Unk_02090a08> func_020b9428();
     virtual void vf27();
 };
 

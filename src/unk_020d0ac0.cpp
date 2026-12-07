@@ -36,7 +36,7 @@ struct Unk_020d0d7c : Unk_020bb914 {
     virtual BOOL vf10();
     virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
     virtual const char* vf23();
-    virtual void vf26(Unk_Ptr<Unk_020bb914_26> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 };
 
 // REVISIT: the string comes from an inline function, as in src/unk_020c5718.cpp (named for this file, so that the
@@ -64,7 +64,7 @@ void Unk_020d0d7c::vf4(int arg) {
     Unk_020bb914::vf4(arg);
 }
 
-void Unk_020d0d7c::vf26(Unk_Ptr<Unk_020bb914_26> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020d0d7c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020bb914::vf26(a, b);
     b.ptr->func_0209073c(func_02091010(data_020ffc08, "QueryClearAll", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
 }

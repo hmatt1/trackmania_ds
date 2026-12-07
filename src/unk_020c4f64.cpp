@@ -58,7 +58,7 @@ struct Unk_020c56ec : Unk_020bb914 {
     virtual void vf4(int arg);
     virtual void vf5(int arg);
     virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
-    virtual void vf26(Unk_Ptr<Unk_020bb914_26> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual void vf28(const char* name, s32 a, fx32 time, Unk_020bb914_Items* items);
 
     void func_020c4fac(fx32 time, char* buf);
@@ -123,16 +123,15 @@ void Unk_020c56ec::vf4(int arg) {
     Unk_020bb914::vf4(arg);
 }
 
-void Unk_020c56ec::vf26(Unk_Ptr<Unk_020bb914_26> a, Unk_Ptr<Unk_02090a08> b) {
+void Unk_020c56ec::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020bb914::vf26(a, b);
     // REVISIT: the title is held by the other counted pointer (src/unk_020065f0.h): its release does not reload it.
     Unk_0203fb84_T<Unk_0208fd8c> title = func_02091010(data_020ffc08, "SelectGhostTitle", 0xf7000, 0x28000, 2, 2, 2, 0xfc000);
-    // REVISIT: the ROM calls 0x0209073c on a (src/unk_020c5718.cpp on b); the base's parameter types are guesses.
-    ((Unk_02090a08*)a.ptr)->func_0209073c(func_0208f868(title.ptr));
+    a.ptr->func_0209073c(func_0208f868(title.ptr));
     char text[30];
     char text2[11];
     func_ov002_0211a9fc(text, sizeof(text), text2, sizeof(text2));
-    ((Unk_02090a08*)a.ptr)->func_0209073c(func_020acabc(data_020ffcac, text));
+    a.ptr->func_0209073c(func_020acabc(data_020ffcac, text));
     b.ptr->func_020900a8(unk_B4);
 }
 
