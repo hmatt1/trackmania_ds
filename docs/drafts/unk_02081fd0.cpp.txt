@@ -982,6 +982,7 @@ void Unk_02084368::func_01ffdab4() {
     const NNSG2dCellData* cell;
     s32 prio;
     u16 n;
+    const u16* q;
     s32 fh;
     s32 fv;
     const NNSG2dCellVramTransferData* t;
@@ -1114,9 +1115,10 @@ void Unk_02084368::func_01ffdab4() {
         minX = 255;
         maxX = -255;
         maxY = -255;
-        for (j = 0; j < n; j++) {
-            a0 = oam[j * 3];
-            a1 = oam[j * 3 + 1];
+        q = oam;
+        for (j = 0; j < n; j++, q += 3) {
+            a0 = q[0];
+            a1 = q[1];
             by = a0 & 0xff;
             if (by & 0x80) {
                 by |= 0xff00;
