@@ -5,13 +5,20 @@
 
 #include <nitro/types.h>
 
+// 0x710 bytes; its constructor and vf0, vf1 and destructor are overlay 2's (src/unk_02091efc.cpp creates it).
 struct Unk_0212e5c0 {
-    u8 unk_000[0x3c];
+    virtual void vf0();
+    virtual void vf1();
+    virtual ~Unk_0212e5c0();
+    u8 unk_004[0x38];
     u8 unk_03C[0x128 - 0x3c];
     u8 unk_128[0x28];
     s32 unk_150;
     u8 unk_154[0xd];
     u8 unk_161;
+    u8 unk_162[0x710 - 0x162];
+
+    Unk_0212e5c0();
 };
 
 extern "C" Unk_0212e5c0* data_ov002_0212e5c0;

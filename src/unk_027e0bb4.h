@@ -32,10 +32,19 @@ struct Unk_027e0bb4_Elem {
     s32 unk_A8;
     u8 unk_AC;
     u8 unk_AD;
+    u8 unk_AE[6];
+    void* unk_B4;
 };
 
+// 0x244 bytes; its constructor and destructor are overlay 2's (src/unk_02091efc.cpp creates it).
 struct Unk_027e0bb4 {
     std::vector<Unk_027e0bb4_Elem*> unk_00;
+    u8 unk_0C[0x28];
+    s32 unk_34;
+    u8 unk_38[0x244 - 0x38];
+
+    Unk_027e0bb4();
+    ~Unk_027e0bb4();
 };
 
 extern "C" {
