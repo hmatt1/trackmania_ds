@@ -20619,12 +20619,12 @@ from:0x020aff4c kind:arm_call to:0x0204228c module:main
 from:0x020aff70 kind:arm_call to:0x0204228c module:main
 from:0x020aff94 kind:load to:0x020f3620 module:main
 from:0x020b0074 kind:arm_call_thumb to:0x02077280 module:main
-from:0x020b0080 kind:load to:0x020e2e04 module:main
+from:0x020b0080 kind:load to:0x020e2dfc add:0x8 module:main
 from:0x020b0084 kind:load to:0x020dd2f0 add:0x8 module:main
-from:0x020b009c kind:load to:0x020e2e04 module:main
+from:0x020b009c kind:load to:0x020e2dfc add:0x8 module:main
 from:0x020b00a0 kind:load to:0x020dd2f0 add:0x8 module:main
 from:0x020b00e0 kind:load to:0x020dd2f0 add:0x8 module:main
-from:0x020b00e4 kind:load to:0x020e2e04 module:main
+from:0x020b00e4 kind:load to:0x020e2dfc add:0x8 module:main
 from:0x020b00f8 kind:arm_call_thumb to:0x0208de7c module:main
 from:0x020b0104 kind:load to:0x020e2e3c module:main
 from:0x020b0118 kind:arm_call_thumb to:0x0208de7c module:main

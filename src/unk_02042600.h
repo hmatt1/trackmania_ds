@@ -203,7 +203,34 @@ struct Unk_02042720 {
         u8 unk_08[(size) - 8];                      \
     }
 
-UNK_02042710_CLASS(Unk_020b00a4, 0xa8);
+// The first save table (src/unk_020af860.cpp): vf5 gives 22; overlay code reads and sets the fields through the
+// plain functions there.
+struct Unk_020b00a4 : Unk_02042710 {
+    Unk_020b00a4();
+    virtual ~Unk_020b00a4();
+    virtual void vf2();
+    virtual void vf3(Unk_0204228c* r);
+    virtual void vf4(Unk_02041e40* w);
+    virtual u32 vf5();
+
+    u8 unk_06;
+    s32 unk_08;  // 3 bits; 7 is kept as -1
+    u8 unk_0C;
+    u8 unk_0D;
+    u8 unk_0E;
+    u8 unk_0F;
+    u8 unk_10;
+    s32 unk_14[3];
+    u8 unk_20[8];  // unk_26, unk_27 are not saved
+    s32 unk_28;    // 2 bits; 3 is kept as 0
+    u8 unk_2C;
+    char unk_2D[11];     // a text of up to 10 characters
+    char unk_38[8][11];  // eight more
+    u8 unk_90;
+    s32 unk_94;
+    s32 unk_98[3];
+    s32 unk_A4;
+};
 // The third save table (src/unk_020cb8b8.cpp). The 15-entry tables are indexed a * 3 + b (a < 5, b < 3), the 90-entry
 // ones b * 15 + a * 5 + c; "mode" arguments go through one mapping to 0..4 (src/unk_020cb8b8.cpp).
 struct Unk_020cc8b0 : Unk_02042710 {
