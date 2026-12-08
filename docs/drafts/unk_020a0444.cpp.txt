@@ -145,6 +145,101 @@ void Unk_020a58ac::func_020a5024() {
     unk_300 = func_020a0350_div(unk_220, unk_238);
 }
 
+static inline Unk_020738a0_Vec func_020a49a0_scale(const Unk_020738a0_Vec& v, fx32 k) {
+    return Unk_020738a0_Vec(FX_Mul(v.x, k), FX_Mul(v.y, k), FX_Mul(v.z, k));
+}
+
+// 0x020a49a0 (step 4 of func_020a5320): on the ground, side and forward friction (row 0 against unk_224, row 2
+// against unk_220, each capped) and the driving friction slow unk_228; unk_10C..unk_114 decay; the up vector unk_3A0
+// follows the wheels' contact normals; gravity (unk_038 down) leans along it on surfaces 9 and 10 as unk_234 rises.
+// REVISIT: 16 rows off, registers only: the ROM has the lean's x in r1 and y in r2, this the other way round. Tried:
+// scalars, assignments in either order, a lerp helper, a lean vector, the operands of each * and + swapped, r declared
+// first, ?: clamps.
+void Unk_020a58ac::func_020a49a0() {
+    if (unk_104) {
+        fx32 lim;
+        if (unk_234 < 0x2000) {
+            lim = 0x1f4000;
+        } else {
+            lim = FX_Mul(unk_018.unk_00, FX32_ONE - unk_2E4);
+        }
+        lim = FX_Mul(lim, 0x44);
+        fx32 f;
+        if (unk_224 < -lim) {
+        } else if (unk_224 < lim) {
+            lim = -unk_224;
+        } else {
+            lim = -lim;
+        }
+        f = lim;
+        Unk_020738a0_Vec a(FX_Mul(unk_0D4.row0.x, f), FX_Mul(unk_0D4.row0.y, f), FX_Mul(unk_0D4.row0.z, f));
+        unk_228 += a.x;
+        unk_22C += a.y;
+        unk_230 += a.z;
+        lim = FX_Mul(func_020a4f4c(), 0x44);
+        if (unk_220 < -lim) {
+        } else if (unk_220 < lim) {
+            lim = -unk_220;
+        } else {
+            lim = -lim;
+        }
+        f = lim;
+        Unk_020738a0_Vec b(FX_Mul(unk_0D4.row2.x, f), FX_Mul(unk_0D4.row2.y, f), FX_Mul(unk_0D4.row2.z, f));
+        unk_228 += b.x;
+        unk_22C += b.y;
+        unk_230 += b.z;
+        fx32 k = FX_Mul(unk_018.unk_10, 0x44);
+        Unk_020738a0_Vec c = func_020a49a0_scale(*(const Unk_020738a0_Vec*)&unk_228, k);
+        unk_228 -= c.x;
+        unk_22C -= c.y;
+        unk_230 -= c.z;
+    }
+    unk_10C = FX_Mul(unk_10C, 0xf33);
+    unk_110 = FX_Mul(unk_110, 0xf33);
+    unk_114 = FX_Mul(unk_114, 0xf33);
+    Unk_020738a0_Vec n(*(const Unk_020738a0_Vec*)&unk_3A0);
+    int count = 0;
+    for (int i = 0; i < 4; i++) {
+        Unk_020a58ac_244* w = unk_244[i];
+        if (w->unk_00) {
+            if (count == 0) {
+                n = w->unk_04;
+            } else {
+                n += w->unk_04;
+            }
+            count++;
+        }
+    }
+    if (count == 0) {
+        unk_330 = 0;
+        unk_334++;
+    } else {
+        unk_330++;
+        unk_334 = 0;
+    }
+    n.normalize();
+    *(Unk_020738a0_Vec*)&unk_3A0 = n;
+    fx32 grav = unk_038;
+    fx32 gx = FX_Mul(FX_Mul(n.x, grav), 0xc00);
+    fx32 gy = FX_Mul(FX_Mul(n.y, grav), 0xc00);
+    fx32 gz = FX_Mul(FX_Mul(n.z, grav), 0xc00);
+    fx32 t = unk_234 - 0x2000;
+    if (t > 0x14000) {
+        t = 0x14000;
+    }
+    if (t < 0) {
+        t = 0;
+    }
+    fx32 r = FX_Div(t, 0x14000);
+    if (!unk_36A && !unk_36B) {
+        r = 0;
+    }
+    Unk_020738a0_Vec g((r * gx) >> FX32_SHIFT, grav + ((r * (gy - grav)) >> FX32_SHIFT), (r * gz) >> FX32_SHIFT);
+    unk_228 += FX_Mul(g.x, 0x44);
+    unk_22C += FX_Mul(g.y, 0x44);
+    unk_230 += FX_Mul(g.z, 0x44);
+}
+
 // 0x020a4f4c (called from 0x020a49a0).
 fx32 Unk_020a58ac::func_020a4f4c() {
     Unk_020a58ac_308* o = unk_308;
