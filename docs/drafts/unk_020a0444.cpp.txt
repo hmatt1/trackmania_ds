@@ -281,6 +281,123 @@ fx32 Unk_020a58ac::func_020a4f4c() {
     return r + FX_MulInline(a, t);
 }
 
+extern "C" fx32 data_020f3638;  // the frame time
+
+// 0x020a3fe4, OK (step 5 of func_020a5320): steering and the move. On the ground, the steering unk_250 spins the body about
+// row 1 (by the speed unk_220 and a factor going from the slow to the fast steering of the surface numbers as the speed
+// goes from unk_040 to unk_044); a drift (unk_3D8) builds while steering hard and pushes along row 2. The spin unk_264
+// turns the matrix and the speed plus the push unk_10C moves it (unless both are small); upside down the car rests on
+// the ground found above (unk_3F0, 0x020a17c0), and the position is kept inside the track's bounds (unk_36C).
+// What made it match: axis and rot declared first (the stack has them below the operator* result), the angle's
+// magnitude in a local, and the absolute values as MATH_ABS each time (the ROM takes |unk_250| twice).
+#define V3(f) (*(Unk_020738a0_Vec*)&(f))
+void Unk_020a58ac::func_020a3fe4() {
+    Unk_020738a0_Vec axis;
+    MtxFx43 rot;
+    if (unk_104 && unk_238 > 0) {
+        fx32 k = FX32_ONE;
+        if (unk_238 != 0) {
+            fx32 s = unk_300;
+            if (unk_2E8 == 0) {
+                s = FX_Mul(s, unk_054);
+            }
+            fx32 t = func_020a0350_div(s - unk_040, unk_044 - unk_040);
+            if (t < 0) {
+                t = 0;
+            } else if (t >= FX32_ONE) {
+                t = FX32_ONE;
+            }
+            t = FX32_ONE - t;
+            t = FX_Mul(t, t);
+            k = unk_018.unk_08 + FX_Mul(unk_018.unk_04 - unk_018.unk_08, FX32_ONE - t);
+        }
+        fx32 a = FX_Mul(FX_Mul(FX_Mul(unk_250, k), unk_220), 0x44);
+        Unk_020738a0_Vec w = func_020a49a0_scale(unk_0D4.row1, a);
+        unk_264 -= w.x;
+        unk_268 -= w.y;
+        unk_26C -= w.z;
+    }
+    fx32 d = MATH_ABS(FX_Mul(unk_224, data_020f3638));
+    fx32 h = FX32_ONE - MATH_ABS(unk_250);
+    if (h < 0xe66) {
+        unk_3D8 += FX_Mul(d, MATH_ABS(unk_250));
+    }
+    if (unk_2E8 > 0x19a) {
+        Unk_020738a0_Vec m = FX_Mul(FX_Mul(unk_3D8, unk_3DC), h) * unk_0D4.row2;
+        unk_228 += m.x;
+        unk_22C += m.y;
+        unk_230 += m.z;
+    }
+    unk_3D8 = FX_Mul(unk_3D8, unk_3E0);
+    Unk_020738a0_Vec v(unk_228 + unk_10C, unk_22C + unk_110, unk_230 + unk_114);
+    if (unk_3F9 || (unk_2E8 == 0 && v.dot(v) < 0x19a)) {
+        v.x = 0;
+        v.y = 0;
+        v.z = 0;
+    } else {
+        axis = V3(unk_264);
+        axis.normalize();
+        fx32 mag = VEC_Mag(&V3(unk_264));
+        fx32 ang = FX_Mul(-mag, 0x44);
+        MTX_RotAxis43(&rot, &axis, FX_SinIdx(func_020a25a8_radToIdx(ang)), FX_CosIdx(func_020a25a8_radToIdx(ang)));
+        MTX_Concat33((const MtxFx33*)&unk_0D4, (const MtxFx33*)&rot, (MtxFx33*)&unk_0D4);
+    }
+    unk_0D4.row3.x += FX_Mul(v.x, 0x44);
+    unk_0D4.row3.y += FX_Mul(v.y, 0x44);
+    unk_0D4.row3.z += FX_Mul(v.z, 0x44);
+    unk_3F9 = 0;
+    if (unk_0D4.row1.y < 0 && unk_3EC) {
+        if (unk_0D4.row3.y < unk_3F0) {
+            unk_0D4.row3.y = unk_3F0;
+            unk_22C = 0;
+            unk_228 = FX_Mul(unk_228, 0x59a);
+            unk_230 = FX_Mul(unk_230, 0x59a);
+            unk_264 = FX_Mul(unk_264, 0x733);
+            unk_268 = FX_Mul(unk_268, 0x733);
+            unk_26C = FX_Mul(unk_26C, 0x733);
+            unk_10C = FX_Mul(unk_10C, 0x733);
+            unk_110 = FX_Mul(unk_110, 0x733);
+            unk_114 = FX_Mul(unk_114, 0x733);
+            unk_3F9 = 1;
+        }
+    } else if (unk_0D4.row3.y < -0xccc) {
+        unk_22C = 0;
+        unk_0D4.row3.y = -0x7ff;
+    }
+    unk_36C = 0;
+    if (unk_0D4.row3.x < -0x2ffff) {
+        unk_0D4.row3.x = -0x2ffff;
+        unk_228 = FX_Mul(unk_228, 0xf85);
+        unk_22C = FX_Mul(unk_22C, 0xf85);
+        unk_230 = FX_Mul(unk_230, 0xf85);
+        unk_36C = 1;
+    }
+    if (unk_0D4.row3.x > 0x290000) {
+        unk_0D4.row3.x = 0x290000;
+        unk_228 = FX_Mul(unk_228, 0xf85);
+        unk_22C = FX_Mul(unk_22C, 0xf85);
+        unk_230 = FX_Mul(unk_230, 0xf85);
+        unk_36C = 1;
+    }
+    if (unk_0D4.row3.z < -0x2ffff) {
+        unk_0D4.row3.z = -0x2ffff;
+        unk_228 = FX_Mul(unk_228, 0xf85);
+        unk_22C = FX_Mul(unk_22C, 0xf85);
+        unk_230 = FX_Mul(unk_230, 0xf85);
+        unk_36C = 1;
+    }
+    if (unk_0D4.row3.z > 0x290000) {
+        unk_0D4.row3.z = 0x290000;
+        unk_228 = FX_Mul(unk_228, 0xf85);
+        unk_22C = FX_Mul(unk_22C, 0xf85);
+        unk_230 = FX_Mul(unk_230, 0xf85);
+        unk_36C = 1;
+    }
+    unk_234 = VEC_Mag(&V3(unk_228));
+    unk_3D4 += FX_Mul(unk_250 - unk_3D4, unk_3D0);
+}
+#undef V3
+
 // 0x020a35c0 (step 8 of func_020a5320, between the two 0x01fff404 loops): the wheels that touch push the body. Each
 // one's force (its contact normal times its compression unk_28) adds to the force F (scaled by unk_060, unk_05C,
 // unk_060) and, at its point (scaled by unk_068, unk_06C, turned by the matrix), to the torque T. The spin (unk_264)
