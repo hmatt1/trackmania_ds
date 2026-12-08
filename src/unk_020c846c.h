@@ -17,10 +17,11 @@
 #include "unk_020bb914.h"
 #include "unk_02042600.h"
 
-// The object at data_ov002_0212e240 (overlay 2); unk_150 is set to the entry chosen (src/unk_020b1070.cpp has the
-// rest of what is known of it).
+// The object at data_ov002_0212e240 (overlay 2); the screens set unk_14C and unk_150 to the entry chosen
+// (src/unk_020b1070.cpp has the rest of what is known of it).
 struct Unk_020c846c_ov002 {
-    u8 unk_00[0x150];
+    u8 unk_00[0x14c];
+    s32 unk_14C;
     s32 unk_150;
 };
 extern "C" Unk_020c846c_ov002* data_ov002_0212e240;
