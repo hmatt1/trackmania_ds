@@ -1076,18 +1076,21 @@ void Unk_020a58ac::func_020a13e8(int i, const Unk_020738a0_Vec& to, const Unk_02
     if (unk_3F4 > 6) {
         return;
     }
-    // REVISIT: 13 rows off. The ROM copies from as y, z, x (here z, y, x) and holds b.x and b.y in each other's
-    // registers. The copy c (a held in registers over the second call) and len stored after FX_InvFx64c are what
-    // brought it from 64 rows to 13.
+    // REVISIT: 8 rows off, registers only: the ROM holds b.x and b.z (and the x and z differences) in each other's
+    // registers. Store orders, locals for b and c, and a Vec for the difference don't change it. The copy c (a held
+    // in registers over the second call), len stored after FX_InvFx64c, fy and fz read first (the ROM loads y, z,
+    // x) and the unk_00 stores in y, z, x order are what brought it from 64 rows to 8.
     Unk_0205d438_Seg seg;
-    Unk_020738a0_Vec a(from.x, from.y, from.z);
+    fx32 fy = from.y;
+    fx32 fz = from.z;
+    Unk_020738a0_Vec a(from.x, fy, fz);
     MTX_MultVec43(&a, (const MtxFx43*)&unk_0D4, &a);
     Unk_020738a0_Vec c(a);
     Unk_020738a0_Vec b(to);
     MTX_MultVec43(&b, (const MtxFx43*)&unk_0D4, &b);
-    seg.unk_00.x = b.x;
     seg.unk_00.y = b.y;
     seg.unk_00.z = b.z;
+    seg.unk_00.x = b.x;
     seg.unk_0C.x = c.x - b.x;
     seg.unk_0C.y = c.y - b.y;
     seg.unk_0C.z = c.z - b.z;
