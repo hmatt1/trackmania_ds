@@ -552,9 +552,8 @@ Unk_0209f3d8* Unk_020b39f4::func_020b273c() {
     for (int i = 0; i < unk_64.size(); i++) {
         s32 j = order[i].unk_00;
         if (j != unk_4C) {
-            Unk_020b39f4_Rec& r = unk_64[j];
-            if (r.unk_00.ptr != 0 && r.unk_04 != 0) {
-                return unk_64[j].unk_00.ptr;
+            if (unk_64[j].unk_00.ptr && unk_64[j].unk_04) {
+                return unk_64[j].unk_00.get();
             }
         }
     }
