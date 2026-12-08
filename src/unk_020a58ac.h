@@ -297,7 +297,9 @@ struct Unk_020a58ac {
     void func_020a0444();
     void func_020a17c0();
     void func_020a25a8();
+    void func_020a2238(const Unk_020069b8& id);
     void func_020a2e18(const Unk_020069b8& id);
+    void func_020a2f1c();
     void func_020a32a4();
     void func_020a35c0();
     void func_020a3fe4();

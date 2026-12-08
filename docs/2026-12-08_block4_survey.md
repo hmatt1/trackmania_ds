@@ -136,3 +136,7 @@ Still open in the run:
   and three classes with a virtual base (constructors `0x0209f5b8`, `0x0209f7ec`, `0x020a0210`, called from overlay 2;
   ITCM functions in their vtables), pool `"network/font"`.
 - `0x0209e1e4`..`0x0209f470`: the class with constructor `0x0209f3d8`.
+
+Done 2026-12-09: `0x020a5320`..`0x020a6050` is `src/unk_020a58ac.cpp` (Unk_020a58ac, layout in `src/unk_020a58ac.h`),
+linked. The physics functions before it are mapped in `docs/2026-12-09_object_020a0330_notes.md`: probably one
+translation unit with it, `0x020a0350`..`0x020a6050` (`0x020a0330`/`0x020a0340` are the previous object's thunks).

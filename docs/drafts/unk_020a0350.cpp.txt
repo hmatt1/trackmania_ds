@@ -1,0 +1,77 @@
+// Draft (2026-12-09): the small functions of 0x020a0350..0x020a5320, the physics functions on Unk_020a58ac
+// (src/unk_020a58ac.h). Not linked; see docs/2026-12-09_object_020a0330_notes.md. Each function here was checked
+// with `match.py compare` on a copy of this file in build/match/draft/ (`-i src`); "OK" in the comment means its
+// bytes match the ROM's (call targets not checked).
+//
+// Probably the start of the same translation unit as src/unk_020a58ac.cpp (one string pool, 0x020a5ca4 among that
+// object's late template copies), so these would end up in that file, after func_020a5320.
+#include <nitro.h>
+
+#define UNK_020069B8_NO_FUNC_02044DB4
+#include "unk_020a58ac.h"
+
+#include <nitro/code32.h>
+
+// 0x020a0350, OK.
+void Unk_020a58ac_244::func_020a0350() {
+    unk_28 = 0;
+    unk_2C = 0;
+    unk_00 = 0;
+    unk_04 = 0;
+    unk_08 = 0;
+    unk_0C = 0;
+    unk_38 = 0;
+    unk_44 = 0;
+}
+
+// 0x020a0378, OK (empty, kept out of line).
+Unk_020a58ac_244::~Unk_020a58ac_244() {}
+
+// 0x020a03fc, OK (called from overlay 2).
+void func_020a03fc(Unk_020a58ac* p) {
+    p->unk_369 = 0;
+}
+
+// 0x020a0408, OK (called from overlay 2).
+void func_020a0408(Unk_020a58ac* p, u8 v) {
+    p->unk_315 = v;
+}
+
+// 0x020a0410, OK (called from the ITCM code 0x01fff580).
+s32 func_020a0410(Unk_020a58ac* p, int i) {
+    return p->unk_244[i]->unk_44;
+}
+
+// 0x020a2e18, OK: the constructor's last step.
+void Unk_020a58ac::func_020a2e18(const Unk_020069b8& id) {
+    func_020a2238(id);
+    func_020a2f1c();
+    unk_218 = FX_Inv(unk_030);
+    unk_21C = FX_Inv(unk_034);
+}
+
+// Three words and a byte (0x020a0420 copies one to unk_2E8..unk_2F4).
+struct Unk_020a58ac_2E8 {
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
+    u8 unk_0C;
+};
+
+// 0x020a0420, OK (called from overlay 2).
+void func_020a0420(Unk_020a58ac* p, const Unk_020a58ac_2E8* s) {
+    p->unk_2E8 = s->unk_00;
+    p->unk_2EC = s->unk_04;
+    p->unk_2F0 = s->unk_08;
+    p->unk_2F4 = s->unk_0C;
+}
+
+// 0x020a2190, OK (called from 0x020a17c0 and 0x020a5024): a - b.
+Unk_020738a0_Vec func_020a2190(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
+    return Unk_020738a0_Vec(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+// 0x020a21d0, OK (called from 0x020a17c0 and 0x020a5024): v scaled by s.
+Unk_020738a0_Vec func_020a21d0(const Unk_020738a0_Vec& v, fx32 s) {
+    return Unk_020738a0_Vec(FX_MulInline(v.x, s), FX_MulInline(v.y, s), FX_MulInline(v.z, s));
+}
