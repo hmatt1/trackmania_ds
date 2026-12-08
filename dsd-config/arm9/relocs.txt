@@ -19505,9 +19505,9 @@ from:0x020a7310 kind:load to:0x020e2050 module:main
 from:0x020a7314 kind:load to:0x020e2048 module:main
 from:0x020a7514 kind:load to:0x020e54c0 module:main
 from:0x020a7548 kind:arm_call_thumb to:0x02077280 module:main
-from:0x020a7554 kind:load to:0x020e206c module:main
-from:0x020a7564 kind:load to:0x020e206c module:main
-from:0x020a7598 kind:load to:0x020e206c module:main
+from:0x020a7554 kind:load to:0x020e2064 add:0x8 module:main
+from:0x020a7564 kind:load to:0x020e2064 add:0x8 module:main
+from:0x020a7598 kind:load to:0x020e2064 add:0x8 module:main
 from:0x020a75cc kind:load to:0x020f361c module:main
 from:0x020a7610 kind:load to:0x020ffc50 module:main
 from:0x020a76bc kind:load to:0x020ffc50 module:main
