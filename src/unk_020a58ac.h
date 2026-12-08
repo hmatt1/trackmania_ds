@@ -159,8 +159,12 @@ struct Unk_020a58ac_308 {
     s32 unk_54;
     u8 unk_58[0x6c - 0x58];
     fx32 unk_6C;
+    u8 unk_70[0x78 - 0x70];
 
+    Unk_020a58ac_308(const struct Unk_020ffca8_Car* car);
     ~Unk_020a58ac_308();
+    void func_02112eac(const struct Unk_020ffca8_Car* car);
+    s32 func_0211265c();
     void func_021127e0(fx32 a, fx32 b, fx32 c);
     void func_02112b08();
 };
@@ -194,18 +198,10 @@ struct Unk_020a58ac {
     s32 unk_08C;
     s32 unk_090;
     s32 unk_094;
-    s32 unk_098;
-    s32 unk_09C;
-    s32 unk_0A0;
-    s32 unk_0A4;
-    s32 unk_0A8;
-    s32 unk_0AC;
-    s32 unk_0B0;
-    s32 unk_0B4;
-    s32 unk_0B8;
-    s32 unk_0BC;
-    s32 unk_0C0;
-    s32 unk_0C4;
+    Unk_020738a0_Vec unk_098;  // the front wheel (left side; the right one is the same with x negated)
+    Unk_020738a0_Vec unk_0A4;  // the rear wheel
+    Unk_020738a0_Vec unk_0B0;
+    Unk_020738a0_Vec unk_0BC;
     s32 unk_0C8;
     s32 unk_0CC;
     s32 unk_0D0;
@@ -305,7 +301,11 @@ struct Unk_020a58ac {
     u8 unk_36A;
     u8 unk_36B;
     u8 unk_36C;
-    u8 unk_36D[0x3a0 - 0x36d];
+    u8 unk_36D[0x370 - 0x36d];
+    Unk_020738a0_Vec unk_370;  // the chassis' right front corner
+    Unk_020738a0_Vec unk_37C;  // left front
+    Unk_020738a0_Vec unk_388;  // right rear
+    Unk_020738a0_Vec unk_394;  // left rear
     s32 unk_3A0;
     fx32 unk_3A4;
     s32 unk_3A8;

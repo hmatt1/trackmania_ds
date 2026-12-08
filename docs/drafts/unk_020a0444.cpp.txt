@@ -12,6 +12,7 @@
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_020a58ac.h"
 #include "unk_020e54c0.h"
+#include "unk_020ffca8_car.h"
 
 // The collision world's interface (src/unk_0205e334.h); only its slot 10 is called here.
 struct Unk_020debe8 {
@@ -39,6 +40,12 @@ static inline fx32 func_020a0350_div(fx32 a, fx32 b) {
 }
 
 extern "C" s32 data_020dd388;
+
+// The vehicles' settings (src/unk_020a863c.cpp); only func_020a87f4 is called here.
+struct Unk_020ffca8 {
+    const Unk_020ffca8_Car* func_020a87f4(const Unk_020069b8& name);
+};
+extern Unk_020ffca8* data_020ffca8;
 
 // Defined later in the file (lower addresses): called, not inlined, by the functions above them.
 Unk_020738a0_Vec func_020a2190(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b);
@@ -181,25 +188,21 @@ static inline void deleteAll(std::vector<T*>& v) {
 
 // 0x020a2f1c, OK (the constructor's step, 0x020a2e18): the four wheels made again. unk_098, unk_0A4, unk_0B0 and unk_0BC
 // are vectors (two pairs of points: front and back?), the other side's the same with x negated.
-// REVISIT: the header still has them as words (the constructor's initialiser list sets them one by one); the casts
-// stand for vector fields.
-#define VEC_AT(f) (*(const Unk_020738a0_Vec*)&(f))
 void Unk_020a58ac::func_020a2f1c() {
     deleteAll(unk_244);
-    Unk_020738a0_Vec b0(VEC_AT(unk_0B0));
-    Unk_020738a0_Vec b1(VEC_AT(unk_0BC));
-    Unk_020738a0_Vec a0(VEC_AT(unk_098));
-    Unk_020738a0_Vec a1(VEC_AT(unk_0A4));
+    Unk_020738a0_Vec b0(unk_0B0);
+    Unk_020738a0_Vec b1(unk_0BC);
+    Unk_020738a0_Vec a0(unk_098);
+    Unk_020738a0_Vec a1(unk_0A4);
     b0.x = -b0.x;
     b1.x = -b1.x;
     a0.x = -a0.x;
     a1.x = -a1.x;
-    unk_244.push_back(new Unk_020a58ac_244(VEC_AT(unk_098), VEC_AT(unk_0B0), unk_0C8, unk_030, unk_0CC, unk_0D0));
+    unk_244.push_back(new Unk_020a58ac_244(unk_098, unk_0B0, unk_0C8, unk_030, unk_0CC, unk_0D0));
     unk_244.push_back(new Unk_020a58ac_244(a0, b0, unk_0C8, unk_030, unk_0CC, unk_0D0));
-    unk_244.push_back(new Unk_020a58ac_244(VEC_AT(unk_0A4), VEC_AT(unk_0BC), unk_0C8, unk_034, unk_0CC, unk_0D0));
+    unk_244.push_back(new Unk_020a58ac_244(unk_0A4, unk_0BC, unk_0C8, unk_034, unk_0CC, unk_0D0));
     unk_244.push_back(new Unk_020a58ac_244(a1, b1, unk_0C8, unk_034, unk_0CC, unk_0D0));
 }
-#undef VEC_AT
 
 // 0x020a2e48, OK (called from overlay 2): the matrix from m, the motion fields cleared.
 void Unk_020a58ac::func_020a2e48(const MtxFx43* m, BOOL update) {
@@ -248,6 +251,88 @@ void Unk_020a58ac::func_020a2e18(const Unk_020069b8& id) {
     func_020a2f1c();
     unk_218 = FX_Inv(unk_030);
     unk_21C = FX_Inv(unk_034);
+}
+
+// 0x020a2238, OK (the constructor's step, 0x020a2e18): the vehicle's numbers (Unk_020ffca8_Car) copied in; overlay 2's
+// object made or given them; the left wheels' and corners' x negated for the right side.
+void Unk_020a58ac::func_020a2238(const Unk_020069b8& id) {
+    if (unk_3FA) {
+        unk_038 = -0x257ff;
+    } else if (unk_3FB) {
+        unk_038 = -0x2cfff;
+    } else {
+        unk_038 = -0x29fff;
+    }
+    unk_0CC = -0x199;
+    unk_0D0 = 0x19a;
+    unk_058 = FX32_HALF;
+    const Unk_020ffca8_Car* c = data_020ffca8->func_020a87f4(id);
+    unk_030 = c->frontRadius;
+    unk_034 = c->rearRadius;
+    unk_040 = c->steerEffectSpeedFraction1;
+    unk_044 = c->steerEffectSpeedFraction2;
+    unk_050 = c->steerWhenFast;
+    unk_054 = c->steerSpeedMultiplier;
+    unk_05C = c->suspensionForceLinearY;
+    unk_060 = c->suspensionForceLinearXZ;
+    unk_064 = c->suspensionFrictionLinear;
+    unk_068 = c->suspensionForceRoll;
+    unk_06C = c->suspensionForcePitch;
+    unk_070 = c->angularFrictionYAir;
+    unk_07C = c->angularFrictionXZAir;
+    unk_080 = c->angularFrictionXZGround;
+    unk_074 = c->angularFrictionYHandbrake;
+    unk_088 = c->collisionElasticity;
+    unk_08C = c->selfRightingTorque;
+    unk_090 = c->handbrakeFriction;
+    unk_094 = c->brakeFriction;
+    unk_0C8 = c->wheelTravelPhys;
+    unk_0CC = c->wheelTravelVisualMin;
+    unk_0D0 = c->wheelTravelVisualMax;
+    unk_098 = c->frontWheel;
+    unk_0A4 = c->rearWheel;
+    unk_0B0 = unk_098;
+    unk_0BC = unk_0A4;
+    unk_370 = c->chassisExtentRightFront;
+    unk_37C = c->chassisExtentRightFront;
+    unk_388 = c->chassisExtentRightRear;
+    unk_394 = c->chassisExtentRightRear;
+    unk_37C.x = -unk_37C.x;
+    unk_394.x = -unk_394.x;
+    unk_3B0 = c->bodyRollMultiplier;
+    unk_3B4 = c->bodyRollMax;
+    unk_3B8 = c->centreOfGravityInZ;
+    unk_3BC = c->speedBoostTorque;
+    unk_3C0 = c->speedTrapTorque;
+    unk_344 = c->airTurnFactor;
+    unk_33C = c->airTurnDecay;
+    unk_348 = c->airBrakeFactor;
+    unk_34C = c->airDragFactor;
+    unk_310 = FX_Mul(c->gearSpeed[0], FX32_HALF);
+    unk_2C8 = c->steerRate;
+    unk_25C = c->steerSpring;
+    unk_260 = c->steerFriction;
+    unk_254 = c->useSpringSteering;
+    unk_3DC = c->driftForwardMultiplier;
+    unk_3E0 = c->driftEnergyDecay;
+    unk_3E4 = c->powerSlideIncrement;
+    unk_3E8 = c->powerSlideDecrement;
+    if (unk_308 == 0) {
+        unk_308 = new Unk_020a58ac_308(c);
+    } else {
+        unk_308->func_02112eac(c);
+    }
+    unk_238 = unk_308->func_0211265c();
+    unk_3C4 = c->steerBrakeFriction;
+    unk_3C8 = c->steerBrakeFrictionLow;
+    unk_3CC = c->steerBrakeFrictionHigh;
+    unk_3D0 = c->steerBrakeRamp;
+    unk_000.unk_00 = c->sideFriction;
+    unk_000.unk_04 = c->steerWhenFast;
+    unk_000.unk_08 = c->steerWhenSlow;
+    unk_000.unk_0C = c->angularFrictionYGround;
+    unk_000.unk_10 = c->normalDrivingFriction;
+    unk_018 = unk_000;
 }
 
 // 0x020a21d0, OK (called from 0x020a17c0 and 0x020a5024): v scaled by s.

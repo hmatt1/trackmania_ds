@@ -27,8 +27,8 @@ void func_020a5ca4_standin(Unk_020738a0_Vec* d, fx32 s, const Unk_020738a0_Vec& 
 Unk_020a58ac::Unk_020a58ac(const Unk_020069b8& id)
     : unk_030(0), unk_034(0), unk_038(0), unk_040(0), unk_044(0), unk_050(0), unk_054(FX32_ONE), unk_058(0),
       unk_05C(0), unk_060(0), unk_064(0), unk_068(0), unk_06C(0), unk_070(0), unk_074(0), unk_07C(0), unk_080(0),
-      unk_084(0), unk_088(0), unk_08C(0), unk_090(0), unk_094(0), unk_098(0), unk_09C(0), unk_0A0(0), unk_0A4(0),
-      unk_0A8(0), unk_0AC(0), unk_0B0(0), unk_0B4(0), unk_0B8(0), unk_0BC(0), unk_0C0(0), unk_0C4(0), unk_0C8(0),
+      unk_084(0), unk_088(0), unk_08C(0), unk_090(0), unk_094(0), unk_098(0, 0, 0), unk_0A4(0, 0, 0),
+      unk_0B0(0, 0, 0), unk_0BC(0, 0, 0), unk_0C8(0),
       unk_0CC(0), unk_0D0(0), unk_104(0), unk_10C(0), unk_110(0), unk_114(0), unk_118(0), unk_11C(0), unk_120(0),
       unk_124(0), unk_128(0), unk_12C(0), unk_130(0), unk_134(0), unk_138(0), unk_13C(0), unk_140(1), unk_144(0),
       unk_148(0), unk_14C(0), unk_150(0), unk_218(FX32_ONE), unk_21C(FX32_ONE), unk_220(0), unk_224(0), unk_228(0),
