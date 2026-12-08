@@ -309,7 +309,17 @@ struct Unk_020c5cdc : Unk_02042710 {
     u8 unk_C6[48];
     u8 unk_F6[49];
 };
-UNK_02042710_CLASS(Unk_020b5344, 0x80);
+// The fourth save table (src/unk_020b5208.cpp): 60 slots of 10 bits; data_020f361c->unk_04[9]. vf5 gives 410.
+struct Unk_020b5344 : Unk_02042710 {
+    Unk_020b5344();
+    virtual ~Unk_020b5344();
+    virtual void vf2();
+    virtual void vf3(Unk_0204228c* r);
+    virtual void vf4(Unk_02041e40* w);
+    virtual u32 vf5();
+
+    u16 unk_06[60];
+};
 
 struct Unk_02042600_Entry {
     Unk_02042710* unk_00;

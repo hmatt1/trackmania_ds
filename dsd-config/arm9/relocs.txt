@@ -21159,12 +21159,12 @@ from:0x020b52ca kind:thumb_call_arm to:0x02041f34 module:main
 from:0x020b52ec kind:thumb_call_arm to:0x0204228c module:main
 from:0x020b530a kind:thumb_call_arm to:0x0201e56c module:main
 from:0x020b5320 kind:thumb_call to:0x02077280 module:main
-from:0x020b5328 kind:load to:0x020e300c module:main
+from:0x020b5328 kind:load to:0x020e3004 add:0x8 module:main
 from:0x020b532c kind:load to:0x020dd2f0 add:0x8 module:main
-from:0x020b533c kind:load to:0x020e300c module:main
+from:0x020b533c kind:load to:0x020e3004 add:0x8 module:main
 from:0x020b5340 kind:load to:0x020dd2f0 add:0x8 module:main
 from:0x020b5364 kind:load to:0x020dd2f0 add:0x8 module:main
-from:0x020b5368 kind:load to:0x020e300c module:main
+from:0x020b5368 kind:load to:0x020e3004 add:0x8 module:main
 from:0x020b5388 kind:arm_call to:0x02028524 module:main
 from:0x020b539c kind:arm_call to:0x02027f9c module:main
 from:0x020b53a0 kind:arm_call to:0x020283b8 module:main
