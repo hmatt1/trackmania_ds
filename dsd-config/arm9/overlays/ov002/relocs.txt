@@ -5102,8 +5102,8 @@ from:0x0212c698 kind:arm_call to:0x0202c61c module:main
 from:0x0212c6b4 kind:load to:0x020ffca0 module:main
 from:0x0212c6b8 kind:load to:0x020ffc70 module:main
 from:0x0212c6bc kind:load to:0x0212da60 module:overlay(2)
-from:0x0212c6c0 kind:load to:0x020ffc78 module:main
-from:0x0212c6c4 kind:load to:0x020ffc84 module:main
+from:0x0212c6c0 kind:load to:0x020ffc70 add:0x8 module:main
+from:0x0212c6c4 kind:load to:0x020ffc70 add:0x14 module:main
 from:0x0212c6c8 kind:load to:0x02055d45 module:main
 from:0x0212c6cc kind:load to:0x0212e5dc module:overlay(2)
 from:0x0212c6d0 kind:load to:0x0212e660 module:overlay(2)

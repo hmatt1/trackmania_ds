@@ -9,26 +9,10 @@
 // The functions come in the reverse of their order here. Names are placeholders.
 #include <nitro.h>
 
+#include "unk_020a6a88.h"
 #include "unk_020f5728.h"
 
 extern "C" BOOL func_02056f64(MtxFx43* m);
-
-struct Unk_020a6a88 {
-    fx32 unk_04;
-    VecFx32 unk_08;
-    VecFx32 unk_14;
-    fx32 unk_20;
-    MtxFx43 unk_24;
-    fx32 unk_54[8];
-
-    Unk_020a6a88(const MtxFx43* m);
-    virtual void vf0(const MtxFx43* m);
-    void func_020a674c(const MtxFx43* m);
-    void func_020a68b4(const VecFx32* v);
-    void func_020a68d0();
-    BOOL func_020a68d4(const VecFx32* v, int i);
-    void func_020a6a18(int i, const VecFx32* v);
-};
 
 #include <nitro/code32.h>
 
@@ -52,7 +36,7 @@ void Unk_020a6a88::func_020a6a18(int i, const VecFx32* v) {
     unk_54[i] = s;
 }
 
-BOOL Unk_020a6a88::func_020a68d4(const VecFx32* v, int i) {
+BOOL Unk_020a6a88::func_020a68d4(const VecFx32* v, int i, u8* unused) {
     fx32 d = unk_20 + (fx32)(((fx64)unk_14.x * v->x + (fx64)unk_14.y * v->y + (fx64)unk_14.z * v->z + 0x800) >>
                              FX32_SHIFT);
     fx32 s = 0;
