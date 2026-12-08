@@ -1,0 +1,278 @@
+// 0x020b00e8..0x020b0cb0 (.text), 0x020db480..0x020db504 (.rodata), 0x020e2e1c..0x020e2e84 (.data),
+// 0x020ffd00..0x020ffd1c (.bss), __sinit 0x020d4194: one translation unit, Thumb code except where marked.
+//
+// The on-screen keyboard (Unk_020aca90, vtable 0x020e2e54; data_020ffcac's func_020aca90 gives it): a node of the
+// texts' tree (src/unk_0208a960.h) with 41 keys (Unk_020b0130, vtable 0x020e2e34), each a node holding the text of
+// its character; the layout (unk_144) is one of three strings of 41 characters (by the language: data_020e2e1c), the
+// third the accented letters vf7 switches to. unk_140 is the node moved onto a key when it is pressed (shown for 10
+// frames, unk_14C), unk_13C and the local nodes of ids 0x100..0x102 are the three other keys, unk_138 the text on the
+// accent key.
+// The functions are in the reverse of their order here. Names are placeholders except where the code shows what a
+// thing is.
+#include "unk_0208a960.h"
+#include "unk_020ded30.h"
+
+// ---- what the unit uses from elsewhere (dsd's names) ----
+
+struct Unk_0203ddb0 {
+    u8 unk_00[0x28];
+    Unk_02060e30_Name unk_28;
+    Unk_02060e30_Name unk_2C;
+    u8 unk_30[4];
+    Unk_02060e30_Name unk_34;
+    u8 unk_38[0x30];
+
+    Unk_0203ddb0();
+};
+extern Unk_0203ddb0* data_020f35dc;
+
+static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
+    if (data_020f35dc == 0) {
+        data_020f35dc = new Unk_0203ddb0();
+    }
+    return data_020f35dc;
+}
+
+extern "C" {
+u8* func_0208a398(char* s);
+Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
+Unk_0208e034* func_02090de8(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+                            fx32 width);
+// REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208e9e0.cpp); its real form is
+// not known.
+Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208fd8c* p);
+}
+
+// ---- the unit ----
+
+// A key: a node of 0x18 by 0x18 with the key's number as its id.
+// REVISIT: defined in ARM code only because that gives the ROM's ARM destructors (0x020b00e8, 0x020b0108).
+#include <nitro/code32.h>
+struct Unk_020b0130 : Unk_0208e034 {
+    Unk_020b0130(fx32 x, fx32 y, u32 id) : Unk_0208e034(x, y, 0x18000, 0x18000, id) {
+        unk_70 = data_020ffc08->unk_24;
+        unk_74 = data_020ffc08->unk_2C;
+        unk_38 = 0;
+        unk_50 = 1;
+        unk_51 = 1;
+    }
+    virtual ~Unk_020b0130() {}
+    virtual void vf4();
+};
+#include <nitro/codereset.h>
+
+struct Unk_020aca90 : Unk_0208e034 {
+    Unk_Ptr<Unk_0208fd8c> unk_94[41];
+    Unk_Ptr<Unk_0208fd8c> unk_138;
+    Unk_Ptr<Unk_0208e034> unk_13C;
+    Unk_Ptr<Unk_0208e034> unk_140;
+    const u8* unk_144;
+    u8 unk_148;
+    s32 unk_14C;
+
+    Unk_020aca90();
+    virtual ~Unk_020aca90();
+    virtual s32 vf2();
+    virtual void vf6(s32 language);
+    virtual void vf7();
+    void func_020b020c(s32 language);
+};
+
+static const u8 data_020db480[] = "0123456789QWERTYUIOPASDFGHJKL'!ZXCVBNM,.?";
+static const u8 data_020db4ac[] = "0123456789AZERTYUIOPQSDFGHJKLM!WXCVBN',.?";
+static const u8 data_020db4d8[] = "          \xc1\xc0\xc2\xc4\xc9\xc8\xca\xcb  \xcd\xcc\xce\xcf\xd3\xd2\xd4\xd6   "
+                                  "\xda\xd9\xdb\xdc\xc7\xd1\xdf\xbf\xa1 ";
+
+static const u8* data_020e2e1c[] = {data_020db480, data_020db480, data_020db4ac,
+                                    data_020db480, data_020db4ac, data_020db480};
+
+// REVISIT: this order of definition gives the ROM's order of the .bss items and of their initialisation.
+static Unk_Vec2 data_020ffd14(0xcc000, 0x1e000);
+static u8 data_020ffd00;
+static Unk_Vec2 data_020ffd0c(0x1a000, 0x72000);
+static Unk_Vec2 data_020ffd04(0x48000, 0x72000);
+
+Unk_020aca90::Unk_020aca90() : Unk_0208e034(0, 0, 0, 0, 0), unk_140(0) {
+    unk_144 = data_020db480;
+    unk_148 = 0;
+    unk_14C = 0;
+    func_020b020c(0);
+    data_020ffd00 = 0;
+}
+
+Unk_020aca90::~Unk_020aca90() {
+    unk_138 = 0;
+    unk_13C = 0;
+    unk_140 = 0;
+    for (u32 i = 0; i < 41; i++) {
+        unk_94[i] = 0;
+    }
+}
+
+s32 Unk_020aca90::vf2() {
+    if (unk_14C > 0) {
+        unk_14C--;
+        if (unk_14C <= 0) {
+            unk_14C = 0;
+            unk_140->func_0208c4d8(0);
+        }
+    }
+    return Unk_0208e034::vf2();
+}
+
+void Unk_020aca90::vf6(s32 language) {
+    if (language >= 0 && language <= 6) {
+        unk_144 = data_020e2e1c[language];
+        if (unk_148 != 0) {
+            char s[2];
+            s[1] = 0;
+            for (u32 i = 0; i < 41; i++) {
+                s[0] = unk_144[i];
+                unk_94[i]->func_0208fbfc(s);
+            }
+            if (unk_144 == data_020db4d8) {
+                unk_138->func_0208fbfc("A 1");
+            } else {
+                unk_138->func_0208fbfc("\xc4 \xca");
+            }
+        }
+    }
+}
+
+void Unk_020aca90::vf7() {
+    if (unk_144 == data_020db4d8) {
+        unk_144 = data_020e2e1c[data_020ffbe0->unk_00];
+    } else {
+        unk_144 = data_020db4d8;
+    }
+    char s[2];
+    s[1] = 0;
+    for (u32 i = 0; i < 41; i++) {
+        s[0] = unk_144[i];
+        unk_94[i]->func_0208fbfc(s);
+    }
+    if (unk_144 == data_020db4d8) {
+        unk_138->func_0208fbfc("A 1");
+    } else {
+        unk_138->func_0208fbfc("\xc4 \xca");
+    }
+}
+
+extern "C" u8 func_020b07c0(Unk_020aca90* p, s32 key) { return p->unk_144[key]; }
+
+// Every character of s (made upper case) that is on no layout becomes '?'.
+extern "C" void func_020b0750(char* s) {
+    func_0208a398(s);
+    u32 n = func_0208a390(s);
+    for (u32 i = 0; i < n; i++) {
+        BOOL found = FALSE;
+        for (u32 j = 0; j < 41; j++) {
+            if (data_020db480[j] == (u8)s[i]) {
+                found = TRUE;
+                break;
+            }
+        }
+        if (!found) {
+            for (u32 j = 0; j < 41; j++) {
+                if (data_020db4d8[j] == (u8)s[i]) {
+                    found = TRUE;
+                    break;
+                }
+            }
+        }
+        if (!found) {
+            s[i] = '?';
+        }
+    }
+}
+
+extern "C" void func_020b06f4(Unk_020aca90* p, int v) {
+    Unk_0203ddb0* sfx = Unk_0203ddb0_getInstance();
+    data_020ffd00 = v;
+    if (v != 0) {
+        p->unk_13C->unk_70 = sfx->unk_2C;
+    } else {
+        p->unk_13C->unk_70 = sfx->unk_34;
+    }
+}
+
+#include <nitro/code32.h>
+// REVISIT: the counted pointer to the node from a key's (ARM); its real form is not known (see func_0208f868).
+Unk_Ptr<Unk_0208e034> func_020b06d8(Unk_020b0130* p) { return Unk_Ptr<Unk_0208e034>(p); }
+#include <nitro/codereset.h>
+
+void Unk_020aca90::func_020b020c(s32 language) {
+    // REVISIT: declared first and set after the sound object only because that gives the ROM's stack slots.
+    Unk_02060e30_Name* s34;
+    Unk_020ffc08* m = data_020ffc08;
+    Unk_0203ddb0* sfx = Unk_0203ddb0_getInstance();
+    s34 = &sfx->unk_34;
+    vf6(language);
+    Unk_Vec2 pos(0xc000, 0x1e000);
+    unk_140 = func_02090e0c(m, 126, pos);
+    unk_140->func_0208c4d8(0);
+    func_0208dda4(unk_140);
+    for (u32 i = 0; i < 41; i++) {
+        char s[2];
+        s[1] = 0;
+        s[0] = unk_144[i];
+        unk_94[i] = func_02090fa4(m, s, 0x8000, 0x9000, 0, 1, 1, 0xfc000);
+        Unk_Ptr<Unk_020b0130> key(new Unk_020b0130(pos.x, pos.y, i));
+        key->func_0208dda4(func_0208f868(unk_94[i].ptr));
+        func_0208dda4(func_020b06d8(key.ptr));
+        pos.x += 0x13000;
+        if (i == 9) {
+            pos.x = 0x15000;
+            pos.y += 0x14000;
+        } else if (i == 19) {
+            pos.x = 0x1f000;
+            pos.y += 0x14000;
+        } else if (i == 29) {
+            pos.x = 0x15000;
+            pos.y += 0x14000;
+        }
+    }
+    Unk_Ptr<Unk_0208e034> n(func_02090de8(m, 127, 0x102, 0, data_020ffd14));
+    n->unk_70 = sfx->unk_28;
+    func_0208dda4(n);
+    unk_13C = func_02090de8(m, 128, 0x100, 0, data_020ffd04);
+    unk_13C->unk_70 = *s34;
+    func_0208dda4(unk_13C);
+    n = func_02090de8(m, 129, 0x101, 0, data_020ffd0c);
+    n->unk_70 = *s34;
+    unk_138 = func_02090fa4(m, "\xc4 \xca", 0x6000, 0xe000, 0, 0, 0, 0xfc000);
+    n->func_0208dda4(func_0208f868(unk_138.ptr));
+    func_0208dda4(n);
+    unk_148 = 1;
+}
+
+void Unk_020b0130::vf4() {
+    Unk_0203ddb0* sfx = Unk_0203ddb0_getInstance();
+    u8 locked = data_020ffd00;
+    if (locked == 0 && unk_70.id >= 0 && data_020ffc08->unk_20 != 0) {
+        for (int i = 0; i < unk_78; i++) {
+            data_020f35d8->vf8(unk_70);
+        }
+    } else if (locked != 0 && unk_70.id >= 0 && data_020ffc08->unk_20 != 0) {
+        for (int i = 0; i < unk_78; i++) {
+            data_020f35d8->vf8(sfx->unk_2C);
+        }
+    }
+    func_0208b8f0(3);
+    Unk_0208e034* p = unk_1C;
+    if (p != 0) {
+        // REVISIT: the second test of the parent is in the ROM; a checked cast of the original's, not known.
+        Unk_020aca90* kb = (Unk_020aca90*)p;
+        if (kb != 0) {
+            kb->unk_140->func_0208c7bc(unk_20.x, unk_20.y);
+            kb->unk_140->func_0208c4d8(1);
+            kb->unk_14C = 10;
+        }
+    }
+}
+
+// REVISIT: an unused function (the link drops it) only because it gives the ROM's order of the two strings ("A 1"
+// first); the functions are compiled in the reverse of their order here and the strings pooled as they are met, so
+// something compiled before the keyboard's build function used "A 1". What it was is not known.
+static const char* func_020b00e8_unused() { return "A 1"; }
