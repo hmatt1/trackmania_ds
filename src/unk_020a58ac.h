@@ -161,6 +161,7 @@ struct Unk_020a58ac_308 {
     fx32 unk_6C;
 
     ~Unk_020a58ac_308();
+    void func_021127e0(fx32 a, fx32 b, fx32 c);
     void func_02112b08();
 };
 
@@ -290,9 +291,15 @@ struct Unk_020a58ac {
     s32 unk_330;
     s32 unk_334;
     u8 unk_338;
-    s32 unk_33C;
-    s32 unk_340;
-    u8 unk_344[0x368 - 0x344];
+    u8 unk_339;
+    u8 unk_33A;
+    fx32 unk_33C;
+    fx32 unk_340;
+    fx32 unk_344;
+    fx32 unk_348;
+    fx32 unk_34C;
+    Unk_020738a0_Vec unk_350;  // unk_228 when func_020a0444 started
+    Unk_020738a0_Vec unk_35C;  // row 2 then
     u8 unk_368;
     u8 unk_369;
     u8 unk_36A;
