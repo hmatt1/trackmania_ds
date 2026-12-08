@@ -656,13 +656,12 @@ void Unk_020a58ac::func_020a2e18(const Unk_020069b8& id) {
     unk_21C = FX_Inv(unk_034);
 }
 
-// 0x020a25a8 (step 9 of func_020a5320, and 0x020a2e48): the wheels turned (by the speed; the rear ones by overlay 2's
+// 0x020a25a8, OK (step 9 of func_020a5320, and 0x020a2e48): the wheels turned (by the speed; the rear ones by overlay 2's
 // spin when it is faster) and their surface noted; then, with overlay 2's object (unk_304), each wheel's matrix: the
 // body's rows, the wheel's place, its roll (unk_38), the front ones' steering (unk_2F8), and in the desert the tilt
 // (unk_3AC: one side's wheels raised along row 1 and the matrix turned about row 2).
-// REVISIT: 8 rows off, stack slots only: the ROM spills spin after the cosine and -speed (sp + 20), this before them
-// (sp + 12). The slots follow the order of declaration (contact declared first moved it to sp + 8 as in the ROM); spin
-// read in the loop is not hoisted, nor through a local pointer.
+// The spills' stack slots follow the order the variables are declared in: contact, the roll's cosine, -speed and spin
+// (a temporary goes after them all, so the cosine and -speed are named locals to get their slots).
 void Unk_020a58ac::func_020a25a8() {
     unk_2F8 = 0;
     unk_2F8 = FX_Mul(unk_250, unk_058);
@@ -676,13 +675,15 @@ void Unk_020a58ac::func_020a25a8() {
         MTX_RotAxis43(&tilt, axis, FX_SinIdx(func_020a25a8_radToIdx(b)), FX_CosIdx(func_020a25a8_radToIdx(b)));
     }
     u8 contact;
-    fx32 spin = unk_308->unk_3C;
+    fx32 cs;
     fx32 speed = unk_220;
+    fx32 nspeed = -speed;
+    fx32 spin = unk_308->unk_3C;
     for (int i = 0; i < 4; i++) {
         std::vector<Unk_0205d438_Hit>& hits = unk_154[i];
         if (i < 2) {
             unk_244[i]->func_01fff25c(speed);
-        } else if ((spin < 0 ? -spin : spin) > (speed < 0 ? -speed : speed)) {
+        } else if ((spin < 0 ? -spin : spin) > (speed < 0 ? nspeed : speed)) {
             unk_244[i]->func_01fff25c(spin);
         } else {
             unk_244[i]->func_01fff25c(speed);
@@ -702,7 +703,8 @@ void Unk_020a58ac::func_020a25a8() {
             m.row3 = p;
             MtxFx43 roll;
             fx32 c = unk_244[i]->unk_38;
-            MTX_RotX43(&roll, FX_SinIdx(func_020a25a8_radToIdx(c)), FX_CosIdx(func_020a25a8_radToIdx(c)));
+            cs = FX_CosIdx(func_020a25a8_radToIdx(c));
+            MTX_RotX43(&roll, FX_SinIdx(func_020a25a8_radToIdx(c)), cs);
             if (unk_3FA) {
                 fx32 t = unk_3AC;
                 if (t > 0 && (i == 0 || i == 2)) {
