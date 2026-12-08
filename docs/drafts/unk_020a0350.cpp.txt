@@ -10,16 +10,39 @@
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include "unk_020a58ac.h"
 
+// The collision world's interface (src/unk_0205e334.h); only its slot 10 is called here.
+struct Unk_020debe8 {
+    virtual ~Unk_020debe8();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10(const Unk_0205d438_Seg* seg, std::vector<Unk_0205d438_Hit>* hits);
+};
+template <class T>
+struct Unk_020dec44_T {
+    static T* s_instance;
+};
+
 #include <nitro/code32.h>
+
+// a / b, 0 when b is 0 (both read before the test).
+static inline fx32 func_020a0350_div(fx32 a, fx32 b) {
+    return b == 0 ? 0 : FX_Div(a, b);
+}
 
 // 0x020a0350, OK.
 void Unk_020a58ac_244::func_020a0350() {
     unk_28 = 0;
     unk_2C = 0;
     unk_00 = 0;
-    unk_04 = 0;
-    unk_08 = 0;
-    unk_0C = 0;
+    unk_04.x = 0;
+    unk_04.y = 0;
+    unk_04.z = 0;
     unk_38 = 0;
     unk_44 = 0;
 }
@@ -66,6 +89,8 @@ void func_020a0420(Unk_020a58ac* p, const Unk_020a58ac_2E8* s) {
     p->unk_2F4 = s->unk_0C;
 }
 
+extern "C" s32 data_020dd388;
+
 // 0x020a2190, OK (called from 0x020a17c0 and 0x020a5024): a - b.
 Unk_020738a0_Vec func_020a2190(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
     return Unk_020738a0_Vec(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -74,4 +99,205 @@ Unk_020738a0_Vec func_020a2190(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec
 // 0x020a21d0, OK (called from 0x020a17c0 and 0x020a5024): v scaled by s.
 Unk_020738a0_Vec func_020a21d0(const Unk_020738a0_Vec& v, fx32 s) {
     return Unk_020738a0_Vec(FX_MulInline(v.x, s), FX_MulInline(v.y, s), FX_MulInline(v.z, s));
+}
+
+// 0x020a037c, OK: Unk_020a58ac_244's constructor (0x020a2f1c makes the four with new).
+Unk_020a58ac_244::Unk_020a58ac_244(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b, s32 v30, s32 v34, s32 v3C,
+                                   s32 v40)
+    : unk_00(0), unk_04(0, 0, 0), unk_10(a), unk_1C(b), unk_28(0), unk_2C(0), unk_30(v30),
+      unk_34(v34), unk_38(0), unk_3C(v3C), unk_40(v40), unk_44(0) {}
+
+// 0x020a2e48, OK (called from overlay 2): the matrix from m, the motion fields cleared.
+void Unk_020a58ac::func_020a2e48(const MtxFx43* m, BOOL update) {
+    MI_CpuCopyFast(m, &unk_0D4, sizeof(unk_0D4));
+    MI_CpuCopyFast(&unk_0D4, &unk_298, sizeof(unk_298));
+    unk_280 = 0;
+    unk_104 = 1;
+    unk_10C = 0;
+    unk_110 = 0;
+    unk_114 = 0;
+    unk_118 = 0;
+    unk_11C = 0;
+    unk_120 = 0;
+    unk_124 = 0;
+    unk_128 = 0;
+    unk_12C = 0;
+    unk_130 = 0;
+    unk_134 = 0;
+    unk_138 = 0;
+    unk_220 = 0;
+    unk_224 = 0;
+    unk_228 = 0;
+    unk_22C = 0;
+    unk_230 = 0;
+    unk_264 = 0;
+    unk_268 = 0;
+    unk_26C = 0;
+    unk_270 = 0;
+    unk_278 = 0;
+    unk_27C = 1;
+    unk_284 = 0;
+    unk_288 = 0;
+    unk_28C = 0;
+    unk_290 = 0;
+    unk_294 = 0;
+    unk_2E4 = 0;
+    unk_3F9 = 0;
+    if (update) {
+        func_020a25a8();
+    }
+}
+
+// 0x020a4f4c (called from 0x020a49a0).
+fx32 Unk_020a58ac::func_020a4f4c() {
+    Unk_020a58ac_308* o = unk_308;
+    fx32 r = 0;
+    if (o->unk_4C > 0) {
+        r = FX_MulInline(o->unk_4C, unk_094);
+    }
+    if (o->unk_54 == 0 || unk_2E8 == 0) {
+        r += o->unk_6C;
+    }
+    fx32 a = FX_MulInline(MATH_ABS(unk_3D4), unk_3C4);
+    s32 n = unk_234 - unk_3C8;
+    s32 d = unk_3CC - unk_3C8;
+    if (n < 0) {
+        n = 0;
+    }
+    if (n > d) {
+        n = d;
+    }
+    fx32 t = d == 0 ? 0 : FX_Div(n, d);
+    return r + FX_MulInline(a, t);
+}
+
+// 0x020a1550, OK (called from 0x020a17c0): w from the first hit of a list (none: not touching).
+u8 Unk_020a58ac::func_020a1550(Unk_020a58ac_244* w, const std::vector<Unk_0205d438_Hit>& hits) {
+    if (hits.empty()) {
+        w->unk_00 = 0;
+        w->unk_28 = w->unk_34 - 0x1332;
+        return 0;
+    }
+    const Unk_0205d438_Hit& h = hits[0];
+    s32 depth = 0x1800 - h.unk_00;
+    w->unk_28 = depth;
+    w->unk_2C = depth;
+    w->unk_00 = depth > 0;
+    w->unk_04.x = h.unk_14.x;
+    w->unk_04.y = h.unk_14.y;
+    w->unk_04.z = h.unk_14.z;
+    w->func_01fff404();
+    if (w->unk_00) {
+        unk_104 = 1;
+    }
+    return w->unk_00;
+}
+
+// 0x020a15f0 (called from 0x020a17c0): the ray down from w (along -row1), its hits into *hits.
+void Unk_020a58ac::func_020a15f0(Unk_020a58ac_244* w, std::vector<Unk_0205d438_Hit>* hits) {
+    Unk_020738a0_Vec p = w->func_01fff308(unk_0D4);
+    Unk_0205d438_Seg seg;
+    seg.unk_00.x = p.x - FX_Mul(unk_0D4.row1.x, w->unk_34) + FX_Mul(unk_0D4.row1.x, 0x1800);
+    seg.unk_00.y = p.y - FX_Mul(unk_0D4.row1.y, w->unk_34) + FX_Mul(unk_0D4.row1.y, 0x1800);
+    seg.unk_00.z = p.z - FX_Mul(unk_0D4.row1.z, w->unk_34) + FX_Mul(unk_0D4.row1.z, 0x1800);
+    if (seg.unk_00.y < 20) {
+        seg.unk_00.y = 20;
+    }
+    seg.unk_0C.x = -unk_0D4.row1.x;
+    seg.unk_0C.y = -unk_0D4.row1.y;
+    seg.unk_0C.z = -unk_0D4.row1.z;
+    seg.unk_18 = 0x1800 + 0x1332;
+    hits->clear();
+    Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, hits);
+}
+
+// 0x020a13e8 (called from 0x020a17c0): the segment from..to (both in the object's space, moved by the matrix), its
+// hits into unk_1B4[i].
+void Unk_020a58ac::func_020a13e8(int i, const Unk_020738a0_Vec& to, const Unk_020738a0_Vec& from) {
+    if (unk_36A) {
+        return;
+    }
+    if (unk_3F4 > 6) {
+        return;
+    }
+    // REVISIT: 13 rows off. The ROM copies from as y, z, x (here z, y, x) and holds b.x and b.y in each other's
+    // registers. The copy c (a held in registers over the second call) and len stored after FX_InvFx64c are what
+    // brought it from 64 rows to 13.
+    Unk_0205d438_Seg seg;
+    Unk_020738a0_Vec a(from.x, from.y, from.z);
+    MTX_MultVec43(&a, (const MtxFx43*)&unk_0D4, &a);
+    Unk_020738a0_Vec c(a);
+    Unk_020738a0_Vec b(to);
+    MTX_MultVec43(&b, (const MtxFx43*)&unk_0D4, &b);
+    seg.unk_00.x = b.x;
+    seg.unk_00.y = b.y;
+    seg.unk_00.z = b.z;
+    seg.unk_0C.x = c.x - b.x;
+    seg.unk_0C.y = c.y - b.y;
+    seg.unk_0C.z = c.z - b.z;
+    fx32 len = VEC_Mag((const VecFx32*)&seg.unk_0C);
+    fx64c inv = FX_InvFx64c(len);
+    seg.unk_18 = len;
+    seg.unk_0C.x = FX_Mul32x64c(seg.unk_0C.x, inv);
+    seg.unk_0C.y = FX_Mul32x64c(seg.unk_0C.y, inv);
+    seg.unk_0C.z = FX_Mul32x64c(seg.unk_0C.z, inv);
+    Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, &unk_1B4[i]);
+}
+
+// v without its part along n (n is a unit vector; v itself when n is zero).
+// Inlined into its callers (0x020a5024, 0x020a17c0), the calls inside it are not: the copy constructor, dot,
+// 0x020a21d0 and 0x020a2190 stay calls. The compiler does not inline a call inside a function it inlines, which is
+// probably also why func_020a5320 calls normalize, cross and operator= (src/unk_020a58ac.h's never_inline).
+static inline Unk_020738a0_Vec func_020a5024_project(const Unk_020738a0_Vec& v, const Unk_020738a0_Vec& n) {
+    if (n.x == 0 && n.y == 0 && n.z == 0) {
+        return v;
+    }
+    return func_020a2190(v, func_020a21d0(n, n.dot(v)));
+}
+
+// 0x020a5024, OK (step 3 of func_020a5320): the wheels' contact normals averaged; row 2 projected on that plane pushes
+// unk_228; then unk_23C, unk_240, unk_2E4 and unk_300.
+void Unk_020a58ac::func_020a5024() {
+    Unk_020738a0_Vec n(0, 0, 0);
+    int count = 0;
+    for (int i = 0; i < 4; i++) {
+        Unk_020a58ac_244* w = unk_244[i];
+        if (w->unk_00) {
+            const Unk_020738a0_Vec& c = w->unk_04;
+            n.x += c.x;
+            n.y += c.y;
+            n.z += c.z;
+            count++;
+        }
+    }
+    // REVISIT: normalize is inlined here, but the header's normalize is never_inline (func_020a5320 calls it).
+    if (n.x == 0 && n.y == 0 && n.z == 0) {
+        n.x = 0;
+        n.y = 0;
+        n.z = FX32_ONE;
+    } else {
+        VEC_Normalize(&n, &n);
+    }
+    if (count != 0) {
+        Unk_020738a0_Vec t = func_020a5024_project(unk_0D4.row2, n);
+        fx32 k = FX_Mul(FX_Mul(unk_328, unk_308->unk_40), 0x44);
+        Unk_020738a0_Vec f(FX_Mul(t.x, k), FX_Mul(t.y, k), FX_Mul(t.z, k));
+        unk_228 += f.x;
+        unk_22C += f.y;
+        unk_230 += f.z;
+    }
+    unk_23C += FX_Mul(unk_220, unk_218 / data_020dd388);
+    unk_240 += FX_Mul(unk_220, unk_21C / data_020dd388);
+    if (unk_2EC != 0 && unk_308->unk_34 != -1 && MATH_ABS(unk_2F0) > 0x800) {
+        unk_2E4 += unk_3E4;
+        if (unk_2E4 > 0xf9a) {
+            unk_2E4 = 0xf9a;
+        }
+    } else if (unk_2E4 > 0) {
+        unk_2E4 -= unk_3E8;
+        if (unk_2E4 < 0) {
+            unk_2E4 = 0;
+        }
+    }
+    unk_300 = func_020a0350_div(unk_220, unk_238);
 }

@@ -38,6 +38,15 @@ struct Unk_020738a0_Vec : VecFx32 {
         y = o.y;
         z = o.z;
     }
+    Unk_020738a0_Vec& operator+=(const Unk_020738a0_Vec& o) {
+        x += o.x;
+        y += o.y;
+        z += o.z;
+        return *this;
+    }
+    fx32 dot(const Unk_020738a0_Vec& o) const {
+        return FX32_CAST(((s64)x * o.x + (s64)y * o.y + (s64)z * o.z + 0x800LL) >> FX32_SHIFT);
+    }
     Unk_020738a0_Vec& operator=(const Unk_020738a0_Vec& o) NEVER_INLINE;
     Unk_020738a0_Vec& normalize() NEVER_INLINE;
     Unk_020738a0_Vec cross(const Unk_020738a0_Vec& b) const NEVER_INLINE;
@@ -103,11 +112,9 @@ struct Unk_020a58ac_00 {
 // empty).
 struct Unk_020a58ac_244 {
     u8 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    VecFx32 unk_10;
-    VecFx32 unk_1C;
+    Unk_020738a0_Vec unk_04;  // the contact normal (0x020a1550 copies the hit's)
+    Unk_020738a0_Vec unk_10;
+    Unk_020738a0_Vec unk_1C;
     s32 unk_28;
     s32 unk_2C;
     s32 unk_30;
@@ -117,13 +124,26 @@ struct Unk_020a58ac_244 {
     s32 unk_40;
     s32 unk_44;
 
+    Unk_020a58ac_244(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b, s32 v30, s32 v34, s32 v3C, s32 v40);
     ~Unk_020a58ac_244();
     void func_020a0350();
+    Unk_020738a0_Vec func_01fff308(const Unk_020a58ac_Mtx& m);
     void func_01fff404();
 };
 
 // Overlay 2's object at unk_308 (its destructor 0x02112ef8).
 struct Unk_020a58ac_308 {
+    u8 unk_00[0x34];
+    s32 unk_34;
+    u8 unk_38[0x40 - 0x38];
+    fx32 unk_40;
+    u8 unk_44[0x4c - 0x44];
+    fx32 unk_4C;
+    s32 unk_50;
+    s32 unk_54;
+    u8 unk_58[0x6c - 0x58];
+    fx32 unk_6C;
+
     ~Unk_020a58ac_308();
     void func_02112b08();
 };
@@ -278,7 +298,10 @@ struct Unk_020a58ac {
     s32 unk_3D0;
     s32 unk_3D4;
     s32 unk_3D8;
-    u8 unk_3DC[0x3ec - 0x3dc];
+    s32 unk_3DC;
+    s32 unk_3E0;
+    s32 unk_3E4;
+    s32 unk_3E8;
     u8 unk_3EC;
     s32 unk_3F0;
     s32 unk_3F4;
@@ -295,15 +318,20 @@ struct Unk_020a58ac {
     // 0x020a0350..0x020a5320 (not decompiled yet).
     void func_020a074c();
     void func_020a0444();
+    void func_020a13e8(int i, const Unk_020738a0_Vec& to, const Unk_020738a0_Vec& from);
+    u8 func_020a1550(Unk_020a58ac_244* w, const std::vector<Unk_0205d438_Hit>& hits);
+    void func_020a15f0(Unk_020a58ac_244* w, std::vector<Unk_0205d438_Hit>* hits);
     void func_020a17c0();
     void func_020a25a8();
     void func_020a2238(const Unk_020069b8& id);
     void func_020a2e18(const Unk_020069b8& id);
+    void func_020a2e48(const MtxFx43* m, BOOL update);
     void func_020a2f1c();
     void func_020a32a4();
     void func_020a35c0();
     void func_020a3fe4();
     void func_020a49a0();
+    fx32 func_020a4f4c();
     void func_020a5024();
 };
 
