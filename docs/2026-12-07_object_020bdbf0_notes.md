@@ -65,7 +65,7 @@ generated (implicit) at a Thumb place.
 
 ## State per function
 
-92 functions; 91 match (`match.py compare` on the draft at the last commit). Everything is written. The base's helpers need `#pragma auto_inline off` (REVISIT in the draft): the ROM calls even the
+92 functions; all 92 match (`match.py compare` on the draft at the last commit). Everything is written. The base's helpers need `#pragma auto_inline off` (REVISIT in the draft): the ROM calls even the
 ones with one caller. The MSL copies (`0x020c151c`..`0x020c2014`) come from `std::vector<Unk_020bdbf0_Rank>` and
 `std::sort` with `Rank::operator<` (by time while `unk_10` is set, else by `unk_00` descending). vf26 sets `unk_10`
 to `!idle`, so the ranking is by points in the idle state and by time otherwise.
@@ -79,15 +79,12 @@ Solved:
   one `Unk_Vec2` (REVISIT stand-in: two fx32 locals give other slots); and the winner check reads `v[0].unk_08`
   into a local after taking the local player's pointer (`me->unk_50` is loaded after `v[0]`).
 
-Open:
-
-- `0x020c06c4` (the medal for a time against the record): the ROM copies `Unk_02093828` (from 0x04 on, member by
-  member, both branches in separate stack copies, 180 bytes of frame) and reads the times from the copy; the draft's
-  copy is optimised down (first members dropped, frame 92). Tried: a POD or non-POD stand-in from 0x04, a copy
-  returned from an inline (calls the out-of-line copy constructor, though the frame then matches), references,
-  function-scope copies, `R r; r = src;` (keeps the stack copy but adds the constructor's stores and copies bytes
-  0..3, which the ROM does not), a vtable or a user copy constructor/assignment that skips bytes 0..3 (optimised
-  down again), an inline user copy constructor used through return by value (out-of-line call again).
+- `0x020c06c4` (the medal for a time against the record): the ROM copies the record member by member into the
+  stack (both branches, separate copies, 180 bytes of frame) and drops only bytes 0..3. The compiler drops the copies
+  of the scalar members before the first aggregate member, so the REVISIT stand-in `Unk_020c06c4_Rec` wraps
+  `unk_04` in a one-member struct, and a declared constructor keeps the copy member by member (without one it is a
+  block copy). `bronze` is declared before `pl` but set after it (register order), and the last count test goes
+  through a local `k = 0` (a constant `> 0` becomes `!= 0`; the ROM has `bls`).
 
 | ROM | kind | state |
 |---|---|---|
@@ -156,7 +153,7 @@ Open:
 | `020c04d0` | 0x134 t | matches |
 | `020c0604` | 0x60 t | matches |
 | `020c0664` | 0x60 t | matches |
-| `020c06c4` | 0x1d8 t | open |
+| `020c06c4` | 0x1d8 t | matches |
 | `020c089c` | 0x78 t | matches |
 | `020c0914` | 0xe8 t | matches |
 | `020c09fc` | 0x98 t | matches |

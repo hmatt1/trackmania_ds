@@ -835,3 +835,11 @@ Also found linking these:
 - **Copying a struct into a local**: `R r = src;` is optimised down to the members read; `R r; r = src;` keeps the
   member-by-member copy on the stack (with the default constructor's stores first, and bytes the ROM may skip).
   A copy returned from an inline calls the out-of-line copy constructor.
+- **A struct copy into a local drops the scalar members before the first aggregate member** when they are not read
+  from the copy (the medal function 0x020c06c4: bytes 0..3 dropped, words 4..0x10 kept because the ROM's record
+  starts an aggregate at 4). A class with a declared constructor is copied member by member; a POD of the same
+  layout is a block copy (`ldmia`/`stmia`).
+- **An unsigned `x > 0` against a literal becomes `x != 0` (`beq`).** The ROM's `cmp #0; bls` needs the 0 in a
+  local (`s32 k = 0; if (x > k)`).
+- **Declaration order picks callee-saved registers; statement order picks load order.** `s32 b; T* p = ...; b = K;`
+  gave the ROM's `p` in r4 and `b` in r5 with `p` loaded first.
