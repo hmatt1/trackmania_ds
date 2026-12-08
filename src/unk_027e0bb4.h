@@ -17,6 +17,8 @@ struct Unk_027e0bb4_4C {
 struct Unk_027e0bb4_D4 {
     u8 unk_00[0x16];
     u8 unk_16;
+    u8 unk_17[0xb0 - 0x17];
+    s32 unk_B0;  // a time the race result screens (src/unk_020bdbf0.cpp) compare
 };
 
 struct Unk_027e0bb4_Elem {

@@ -65,16 +65,23 @@ generated (implicit) at a Thumb place.
 
 ## State per function
 
-92 functions; `match.py compare` on the draft (state of the last commit). The section order of what is written so
-far is the ROM's (derived D1/D0, base D1/D0, ARM inline virtuals, then each class's functions and constructor).
+92 functions; 89 match (`match.py compare` on the draft at the last commit). Everything is written but
+`0x020be3cc`. The base's helpers need `#pragma auto_inline off` (REVISIT in the draft): the ROM calls even the
+ones with one caller. The MSL copies (`0x020c151c`..`0x020c2014`) come from `std::vector<Unk_020bdbf0_Rank>` and
+`std::sort` with `Rank::operator<` (by time while `unk_10` is set, else by `unk_00` descending).
 
 Open:
 
 - `0x020bef98` (Unk_020bf250::vf9): 7 rows; the ROM loads `unk_928` with a register offset and reloads the offset
   for the store, where the draft forms the address once. Not found yet (tried a dozen forms).
-- `0x020be3cc` (Unk_020be9b8::vf26, 0x5e4) and the base's helpers `0x020bff34`..`0x020c1248`: not written.
-- `0x020c151c`..`0x020c2014`: MSL template copies (a `std::sort` of 20-byte records with its static pivot counter
-  `data_020e3938`, a `std::vector` of them); not written.
+- `0x020c06c4` (the medal for a time against the record): the ROM copies `Unk_02093828` (from 0x04 on, member by
+  member, both branches in separate stack copies, 180 bytes of frame) and reads the times from the copy; the draft's
+  copy is optimised down (first members dropped, frame 92). Tried: a POD or non-POD stand-in from 0x04, a copy
+  returned from an inline (calls the out-of-line copy constructor, though the frame then matches), references,
+  function-scope copies.
+- `0x020be3cc` (Unk_020be9b8::vf26, 0x5e4): not written. It awards points per place (`data_020db5ac` {0,4,6,10}
+  indexed by 0x020c04d0's medal, added to `unk_92C[i]` of data_020f3618), sorts a Rank vector by them, and lays out
+  four rows (counter `unk_1E4[i]`, name text `unk_1D4[i]`, points text `unk_1C4[i]`).
 
 | ROM | kind | state |
 |---|---|---|
@@ -135,38 +142,38 @@ Open:
 | `020bfbcc` | 0x200 t | matches |
 | `020bfdcc` | 0x118 t | matches |
 | `020bfee4` | 0x50 t | matches |
-| `020bff34` | 0xec t | open |
-| `020c0020` | 0xfc t | open |
-| `020c011c` | 0x144 t | open |
-| `020c0260` | 0x90 t | open |
-| `020c02f0` | 0x1e0 t | open |
-| `020c04d0` | 0x134 t | open |
-| `020c0604` | 0x60 t | open |
-| `020c0664` | 0x60 t | open |
+| `020bff34` | 0xec t | matches |
+| `020c0020` | 0xfc t | matches |
+| `020c011c` | 0x144 t | matches |
+| `020c0260` | 0x90 t | matches |
+| `020c02f0` | 0x1e0 t | matches |
+| `020c04d0` | 0x134 t | matches |
+| `020c0604` | 0x60 t | matches |
+| `020c0664` | 0x60 t | matches |
 | `020c06c4` | 0x1d8 t | open |
-| `020c089c` | 0x78 t | open |
-| `020c0914` | 0xe8 t | open |
-| `020c09fc` | 0x98 t | open |
-| `020c0a94` | 0x90 t | open |
-| `020c0b24` | 0x3a0 t | open |
-| `020c0ec4` | 0x384 t | open |
-| `020c1248` | 0x1b0 t | open |
+| `020c089c` | 0x78 t | matches |
+| `020c0914` | 0xe8 t | matches |
+| `020c09fc` | 0x98 t | matches |
+| `020c0a94` | 0x90 t | matches |
+| `020c0b24` | 0x3a0 t | matches |
+| `020c0ec4` | 0x384 t | matches |
+| `020c1248` | 0x1b0 t | matches |
 | `020c13f8` | 0x24 t | matches |
 | `020c141c` | 0xac t | matches |
 | `020c14c8` | 0x54 t | matches |
-| `020c151c` | 0x18c t | open |
-| `020c16a8` | 0x24 t | open |
-| `020c16cc` | 0x62 t | open |
-| `020c1730` | 0x1f2 t | open |
-| `020c1924` | 0x28c t | open |
-| `020c1bb0` | 0x6 t | open |
-| `020c1bb8` | 0x56 t | open |
-| `020c1c10` | 0x10 t | open |
-| `020c1c20` | 0x8 t | open |
-| `020c1c28` | 0x32 t | open |
-| `020c1c5c` | 0x4 t | open |
-| `020c1c60` | 0x8 t | open |
-| `020c1c68` | 0x28e t | open |
-| `020c1ef8` | 0x32 t | open |
-| `020c1f2c` | 0xe6 t | open |
-| `020c2014` | 0x40 t | open |
+| `020c151c` | 0x18c t | matches |
+| `020c16a8` | 0x24 t | matches |
+| `020c16cc` | 0x62 t | matches |
+| `020c1730` | 0x1f2 t | matches |
+| `020c1924` | 0x28c t | matches |
+| `020c1bb0` | 0x6 t | matches |
+| `020c1bb8` | 0x56 t | matches |
+| `020c1c10` | 0x10 t | matches |
+| `020c1c20` | 0x8 t | matches |
+| `020c1c28` | 0x32 t | matches |
+| `020c1c5c` | 0x4 t | matches |
+| `020c1c60` | 0x8 t | matches |
+| `020c1c68` | 0x28e t | matches |
+| `020c1ef8` | 0x32 t | matches |
+| `020c1f2c` | 0xe6 t | matches |
+| `020c2014` | 0x40 t | matches |

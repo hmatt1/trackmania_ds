@@ -16,7 +16,8 @@ struct Unk_0212e5c0 {
     s32 unk_150;
     u8 unk_154[0xd];
     u8 unk_161;
-    u8 unk_162[0x710 - 0x162];
+    u8 unk_162[0x264 - 0x162];
+    u8 unk_264[0x710 - 0x264];  // an object whose 0x04 0x020b7f80 reads (src/unk_020bdbf0.cpp)
 
     Unk_0212e5c0();
 };
