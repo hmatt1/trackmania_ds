@@ -818,3 +818,20 @@ Also found linking these:
   reloads the pointer from a local's slot after the store; `Unk_0203fb84_T`'s (`Unk_020065f0& p = *ptr`) does not.
   The same function's result is released one way in one unit and the other way in another (0x0208c1d4: tree vs
   choice node), so the choice node declares it under its linked name returning `Unk_0203fb84_T` (REVISIT).
+
+## Found finishing the race result screens (`0x020bdbf0`) (2026-12-07)
+
+- **A store after an `if` that only increments stays a separate store.** `if (i == 0) { n++; } g->f = n;` gives the
+  ROM's `bne` over one `adds` and an unconditional store that reloads the field offset (register-offset `ldr`/`str`).
+  Writing the store inside the `if` makes the compiler form the field address once (0x020bef98).
+- **`!b` stored to a field can read like `b ? i : 1`.** Materialising `!idle` the compiler stores the register that
+  holds a known 0 (here the loop counter `r5`, which is 0 on entry) in the true case, so the ROM looks like it stores
+  `i`. Writing `idle ? i : 1` gives a register select and a smaller frame; `!idle` gives the spilled temporary
+  (0x020be3cc, `sp+28`).
+- **Two locals that are always set together can be one struct.** Two `fx32` row positions assigned in the same
+  statements took other slots than the ROM; one `Unk_Vec2` (REVISIT stand-in) put them in the struct group.
+- **A comparison's load order follows the statement split.** `me = f()->unk_50; if (v[0].x == me)` loads `unk_50`
+  first; the ROM (`v[0]` first) is `p = f(); w = v[0].x; if (w == p->unk_50)`.
+- **Copying a struct into a local**: `R r = src;` is optimised down to the members read; `R r; r = src;` keeps the
+  member-by-member copy on the stack (with the default constructor's stores first, and bytes the ROM may skip).
+  A copy returned from an inline calls the out-of-line copy constructor.

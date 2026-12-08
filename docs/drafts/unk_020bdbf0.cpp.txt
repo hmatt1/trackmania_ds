@@ -1233,8 +1233,9 @@ BOOL Unk_020bf250::vf9(u32 i) {
     Unk_020f3618* g = data_020f3618;
     s32 n = g->unk_928;
     if (i == 0) {
-        g->unk_928 = ++n;
+        n++;
     }
+    g->unk_928 = n;
     data_020ffc58->unk_2C = g->unk_914[n];
     g->func_0204037c();
     return TRUE;
@@ -1355,16 +1356,17 @@ void Unk_020be9b8::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffc08* m = data_020ffc08;
     s32 n = data_027e0bb4->unk_00.size();
     Unk_Vec2 pos(0xaa000, 0x3e000);
-    fx32 nameY = 0x3c000;
-    fx32 pointsY = nameY;
+    // REVISIT: the name and points rows' y positions (x = name, y = points) as one
+    // Unk_Vec2; two fx32 locals give the wrong stack slots.
+    Unk_Vec2 ys(0x3c000, 0x3c000);
     fx32 step = 0x14000;
     if (n == 2) {
         pos.y += 0xe000;
-        pointsY = nameY += 0xe000;
+        ys.y = ys.x += 0xe000;
         step = 0x20000;
     } else if (n == 3) {
         pos.y += 0x8000;
-        pointsY = nameY += 0x8000;
+        ys.y = ys.x += 0x8000;
         step = 0x16000;
     }
     Unk_020f3618* g = data_020f3618;
@@ -1379,7 +1381,7 @@ void Unk_020be9b8::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
     std::vector<Unk_020bdbf0_Rank> v(n);
     for (s32 i = 0; i < n; i++) {
-        v[i].unk_10 = idle ? i : 1;
+        v[i].unk_10 = !idle;
         v[i].unk_00 = g->unk_92C[i];
         v[i].unk_08 = i;
         v[i].unk_0C = Unk_020bdbf0_hud(data_ov002_0212e5c0)->func_020c63a8(i);
@@ -1409,19 +1411,19 @@ void Unk_020be9b8::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
                 len--;
                 *p = 0;
             }
-            unk_1D4[k] = func_02090fa4(m, buf, 0x1a000, nameY, 0, 0, 0, 0xfc000);
+            unk_1D4[k] = func_02090fa4(m, buf, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
             s32 points = g->unk_92C[player];
             func_0208a344(buf, sizeof(buf), Unk_020bdbf0_text("PointsResult"), points);
-            unk_1C4[k] = func_02090fa4(m, buf, 0xf2000, pointsY, 0, 2, 0, 0xfc000);
+            unk_1C4[k] = func_02090fa4(m, buf, 0xf2000, ys.y, 0, 2, 0, 0xfc000);
             b.ptr->func_0209073c(func_0208f868(unk_1C4[k].ptr));
         } else {
-            unk_1D4[k] = func_02090fa4(m, g->func_02041104(player)->unk_00, 0x1a000, nameY, 0, 0, 0, 0xfc000);
+            unk_1D4[k] = func_02090fa4(m, g->func_02041104(player)->unk_00, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
         }
         unk_1D4[k].ptr->func_0208c494(player == func_ov002_02120074(data_027e0bb4)->unk_50 ? 4 : 0);
         b.ptr->func_0209073c(func_0208f868(unk_1D4[k].ptr));
         pos.y += step;
-        nameY += step;
-        pointsY += step;
+        ys.x += step;
+        ys.y += step;
     }
     if (idle) {
         s32 out = -2;
@@ -1431,8 +1433,9 @@ void Unk_020be9b8::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
     Unk_020cc8b0* rec = (Unk_020cc8b0*)data_020f361c->unk_04[data_020f361c->unk_02 * 3 + 2].unk_00;
     rec->func_020cbd98(data_020ffc58->unk_10, data_ov002_0212e5c0->unk_150);
-    s32 me = func_ov002_02120074(data_027e0bb4)->unk_50;
-    if (v[0].unk_08 == me) {
+    Unk_027e0bb4_Elem* me = func_ov002_02120074(data_027e0bb4);
+    s32 w = v[0].unk_08;
+    if (w == me->unk_50) {
         rec->func_020cb9c0();
     } else {
         rec->func_020cb9ac();

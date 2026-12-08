@@ -65,23 +65,29 @@ generated (implicit) at a Thumb place.
 
 ## State per function
 
-92 functions; 89 match (`match.py compare` on the draft at the last commit). Everything is written. The base's helpers need `#pragma auto_inline off` (REVISIT in the draft): the ROM calls even the
+92 functions; 91 match (`match.py compare` on the draft at the last commit). Everything is written. The base's helpers need `#pragma auto_inline off` (REVISIT in the draft): the ROM calls even the
 ones with one caller. The MSL copies (`0x020c151c`..`0x020c2014`) come from `std::vector<Unk_020bdbf0_Rank>` and
-`std::sort` with `Rank::operator<` (by time while `unk_10` is set, else by `unk_00` descending).
+`std::sort` with `Rank::operator<` (by time while `unk_10` is set, else by `unk_00` descending). vf26 sets `unk_10`
+to `!idle`, so the ranking is by points in the idle state and by time otherwise.
+
+Solved:
+
+- `0x020bef98` (Unk_020bf250::vf9): the ROM's store of `unk_928` is unconditional; only the `n++` sits in the
+  `if`. With the store inside the `if` the compiler forms the field address once (7 rows).
+- `0x020be3cc` (Unk_020be9b8::vf26): three changes. `unk_10 = !idle` (the draft had `idle ? i : 1`; the ROM's
+  `str r5` for the idle case is the 0 of `i` the compiler reuses, which read like `i`); the two row y positions as
+  one `Unk_Vec2` (REVISIT stand-in: two fx32 locals give other slots); and the winner check reads `v[0].unk_08`
+  into a local after taking the local player's pointer (`me->unk_50` is loaded after `v[0]`).
 
 Open:
 
-- `0x020bef98` (Unk_020bf250::vf9): 7 rows; the ROM loads `unk_928` with a register offset and reloads the offset
-  for the store, where the draft forms the address once. Not found yet (tried a dozen forms).
 - `0x020c06c4` (the medal for a time against the record): the ROM copies `Unk_02093828` (from 0x04 on, member by
   member, both branches in separate stack copies, 180 bytes of frame) and reads the times from the copy; the draft's
   copy is optimised down (first members dropped, frame 92). Tried: a POD or non-POD stand-in from 0x04, a copy
   returned from an inline (calls the out-of-line copy constructor, though the frame then matches), references,
-  function-scope copies.
-- `0x020be3cc` (Unk_020be9b8::vf26, 0x5e4): written, 4 bytes short. Same code but for the stack: the ROM's frame
-  is 8 bytes bigger (244): it spills the `unk_10` value of the rank loop (`idle ? i : 1`) to `sp+28` and keeps the
-  0 of `func_020910a4(m, 0)` apart from the 0 of the width test (`sp+80`/`sp+84`), where the draft shares one. Tried:
-  the flag as a function-scope variable (s32/u8, `?:`/`if`), a `0u` argument, a `bool` condition.
+  function-scope copies, `R r; r = src;` (keeps the stack copy but adds the constructor's stores and copies bytes
+  0..3, which the ROM does not), a vtable or a user copy constructor/assignment that skips bytes 0..3 (optimised
+  down again), an inline user copy constructor used through return by value (out-of-line call again).
 
 | ROM | kind | state |
 |---|---|---|
@@ -113,7 +119,7 @@ Open:
 | `020be284` | 0x7c t | matches |
 | `020be300` | 0x34 t | matches |
 | `020be334` | 0x98 t | matches |
-| `020be3cc` | 0x5e4 t | open |
+| `020be3cc` | 0x5e4 t | matches |
 | `020be9b0` | 0x6 t | matches |
 | `020be9b8` | 0xa8 t | matches |
 | `020bea60` | 0x6c t | matches |
@@ -123,7 +129,7 @@ Open:
 | `020bec90` | 0x1bc t | matches |
 | `020bee4c` | 0xf0 t | matches |
 | `020bef3c` | 0x5c t | matches |
-| `020bef98` | 0x40 t | open |
+| `020bef98` | 0x40 t | matches |
 | `020befd8` | 0xb4 t | matches |
 | `020bf08c` | 0x1c4 t | matches |
 | `020bf250` | 0x50 t | matches |
