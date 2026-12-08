@@ -95,3 +95,24 @@ and Lua reads like the track list's (`src/unk_02093890.cpp`).
 
 Done 2026-12-09: `0x020a863c`..`0x020aa35c` is `src/unk_020a863c.cpp`, linked (`docs/2026-12-09_object_020a863c_notes.md`).
 `Unk_027e0ba8` (`0x020aa35c`..`0x020aac48`, 14 functions with its `std::vector` copies) is linked: `src/unk_020aa35c.cpp`, notes in `docs/2026-12-09_object_020aa35c_notes.md`. It is a `std::vector` of pairs, not a `std::map`.
+
+## The long ARM run `0x0209e1e4`..`0x020a759c` (map, 2026-12-07)
+
+Cut at the `.data` marks (vtables, string pools) and the constructors; `.data` ranges from the ROM bytes and
+`relocs.txt`. Vtables have the two-word header (`_ZTV` at the first word, code refers to `+8`).
+
+| code | data | what |
+|---|---|---|
+| `0x0209e1e4`..`0x0209f470` | `0x020e1c74`..`0x020e1c84` (vtable, 2 slots) | a class with constructor `0x0209f3d8`; big functions `0x0209e470`, `0x0209e9b8` |
+| `0x0209f470`..`0x020a0330` | `0x020e1c84`..`0x020e1e68` (VTTs, construction vtables, pool `"network/font"`) | three classes with a virtual base (ITCM functions in their vtables) |
+| `0x020a0330`..`0x020a5320` | pool `0x020e1e68`..`0x020e1f24` (`"SURFACE_Tarmac"`, ...; one base load at `0x020a2e14`) | the big functions `0x020a0a74`, `0x020a17c0`, `0x020a25a8`, `0x020a35c0`, `0x020a3fe4` |
+| `0x020a5320`..`0x020a6050` | pool `0x020e1f24`..`0x020e1f48` (`"desert"`, `"rally"`, `"vector length error"`) | `Unk_020a58ac`; ends with `std::vector` copies of a 0x28-byte element (`0x020a5c90`..) |
+| `0x020a6050`..`0x020a6218` | vtable `0x020e1f48`..`0x020e1f80` (12 slots, some pure) | class A: `std::string` at 4, two `MtxFx43` at `0x10`/`0x40`; constructor `0x020a6154` |
+| `0x020a6218`..`0x020a65c8` | vtable `0x020e1f80`..`0x020e1f8c` (1 slot) | class B, constructor `0x020a64d8` (`VEC_Mag` of a matrix's rows) |
+| `0x020a65c8`..`0x020a6acc` | vtable `0x020e1f8c`..`0x020e1f98` (1 slot) | class C, constructor `0x020a6a88` |
+| `0x020a6acc`..`0x020a6b5c` | none | eight small functions called once each from the next object (so another file) |
+| `0x020a6b5c`..`0x020a725c` | vtables `0x020e1f98` (3 slots), `0x020e1fac` (12 slots, derived from A), pool `0x020e1fe4`..`0x020e2040` (`"CameraName"`, `"CamMode"`, `"NewFOV"`, `"LERPDuration"`, ...) | class D (constructor `0x020a6f64`, called from overlay 2), class E (built in D's vf2 `0x020a6c24`) |
+| `0x020a725c`..`0x020a7318` | vtable `0x020e2040`..`0x020e2050`, pool `"Misc/Marker/Marker"` to `0x020e2064` | class F, constructor `0x020a72a4` |
+| `0x020a7318`..`0x020a759c` | vtable `0x020e2064`..`0x020e2074` | eight empty functions (overlay 2 calls them), `Unk_027e0ba4` |
+
+Many functions here are called only from overlay 2 (`0x0211e9e8`..`0x0211f1ec`).
