@@ -167,12 +167,11 @@ static inline Unk_020738a0_Vec func_020a49a0_scale(const Unk_020738a0_Vec& v, fx
     return Unk_020738a0_Vec(FX_Mul(v.x, k), FX_Mul(v.y, k), FX_Mul(v.z, k));
 }
 
-// 0x020a49a0 (step 4 of func_020a5320): on the ground, side and forward friction (row 0 against unk_224, row 2
+// 0x020a49a0, OK (step 4 of func_020a5320): on the ground, side and forward friction (row 0 against unk_224, row 2
 // against unk_220, each capped) and the driving friction slow unk_228; unk_10C..unk_114 decay; the up vector unk_3A0
 // follows the wheels' contact normals; gravity (unk_038 down) leans along it on surfaces 9 and 10 as unk_234 rises.
-// REVISIT: 16 rows off, registers only: the ROM has the lean's x in r1 and y in r2, this the other way round. Tried:
-// scalars, assignments in either order, a lerp helper, a lean vector, the operands of each * and + swapped, r declared
-// first, ?: clamps.
+// The lean g is (gx, gy - grav, gz) scaled in place by r, with grav added back to y (a constructor from the scaled
+// values gave the lean's x and y each other's registers).
 void Unk_020a58ac::func_020a49a0() {
     if (unk_104) {
         fx32 lim;
@@ -252,7 +251,10 @@ void Unk_020a58ac::func_020a49a0() {
     if (!unk_36A && !unk_36B) {
         r = 0;
     }
-    Unk_020738a0_Vec g((r * gx) >> FX32_SHIFT, grav + ((r * (gy - grav)) >> FX32_SHIFT), (r * gz) >> FX32_SHIFT);
+    Unk_020738a0_Vec g(gx, gy - grav, gz);
+    g.x = (r * g.x) >> FX32_SHIFT;
+    g.y = grav + ((r * g.y) >> FX32_SHIFT);
+    g.z = (r * g.z) >> FX32_SHIFT;
     unk_228 += FX_Mul(g.x, 0x44);
     unk_22C += FX_Mul(g.y, 0x44);
     unk_230 += FX_Mul(g.z, 0x44);
