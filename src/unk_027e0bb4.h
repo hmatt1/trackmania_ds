@@ -40,7 +40,9 @@ struct Unk_027e0bb4_Elem {
     s32 unk_50;
     u8 unk_54[4];
     u32 unk_58;
-    u8 unk_5C[0x4c];
+    u8 unk_5C[0x44];
+    s32 unk_A0;  // fx32; src/unk_020b1454.cpp shows it times 3.6
+    u8 unk_A4[4];
     s32 unk_A8;
     u8 unk_AC;
     u8 unk_AD;
