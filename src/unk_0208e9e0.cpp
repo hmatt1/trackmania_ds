@@ -19,7 +19,7 @@ extern "C" Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208fd8c* p) {
 // as in the ROM; read directly it is slotted with the declared locals.
 static inline fx32 Unk_0208f1e8_height(const Unk_Ptr<Unk_0208afe0>& f) { return f->unk_10; }
 
-Unk_0208f1e8::Unk_0208f1e8(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compact)
+Unk_0208f1e8::Unk_0208f1e8(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compact, fx32 unused)
     : Unk_0208e034(x, y, width, 0x20000, id), unk_A0(0), unk_B4(0), unk_B5(0), unk_B6(0), unk_B7(1) {
     unk_94.reserve(count);
     int leftKind;
@@ -249,7 +249,7 @@ void Unk_0208f1e8::func_0208e9fc(bool a, u8 b) {
     unk_A8->func_0208c494(unk_B7);
 }
 
-void Unk_0208f1e8::func_0208e9e0() {
+void Unk_0208f1e8::func_0208e9e0(int unused) {
     unk_AC->func_0208c4d8(0);
     unk_B0->func_0208c4d8(0);
 }

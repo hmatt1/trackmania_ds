@@ -396,7 +396,9 @@ struct Unk_0208f1e8 : Unk_0208e034 {
     u8 unk_B6;
     u8 unk_B7;
 
-    Unk_0208f1e8(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compact);
+    // REVISIT: the editor (src/unk_020c2230.cpp) passes a seventh value (its x again) that the constructor does not
+    // read.
+    Unk_0208f1e8(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compact, fx32 unused);
     virtual ~Unk_0208f1e8();
     virtual s32 vf2();
     virtual void vf3(u32 key);
@@ -415,7 +417,8 @@ struct Unk_0208f1e8 : Unk_0208e034 {
         // REVISIT: func_0208c494 takes an int (the HUD passes 4 or 0 untruncated); here the ROM truncates to u8.
         unk_A8->func_0208c494((u8)(unk_53 != 0 ? 0 : unk_B7));
     }
-    void func_0208e9e0();
+    // REVISIT: the editor (src/unk_020c2230.cpp) passes it a 0 it does not read.
+    void func_0208e9e0(int unused);
     void func_0208e9fc(bool a, u8 b);
     void func_0208ea54(u32 i);
     void func_0208eeec(const char* s);
