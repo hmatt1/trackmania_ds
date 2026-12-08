@@ -6,10 +6,6 @@ extern "C" {
 Unk_Ptr<Unk_0208afe0> func_020910a4(Unk_020ffc08* m, int i);
 Unk_02091090_Entry* func_02091090(Unk_020ffc08* m, u32 i);
 Unk_0208e034* func_02090de8(Unk_020ffc08* m, int kind, u32 id, u32 keys, const Unk_Vec2& pos);
-// REVISIT: Unk_0208e034::func_0208c1d4 (src/unk_0208a960.h) under its linked name, returning the other counted
-// pointer (src/unk_020065f0.h): vf2 keeps the result in a local whose release does not reload it, which Unk_Ptr's
-// does, while the tree (src/unk_0208fe88.cpp) needs Unk_Ptr's. Same as src/unk_020ce8c4.cpp's func_020b9428.
-Unk_0203fb84_T<Unk_0208e034> _ZN12Unk_0208e03413func_0208c1d4Ev(Unk_0208e034* self);
 }
 
 // REVISIT: 0x0208f868 makes the counted pointer to the node from a text node's (Unk_ptrFrom in src/unk_0208a960.h); it
@@ -127,14 +123,14 @@ s32 Unk_0208f1e8::vf2() {
         return result;
     }
     s32 touched = result;
-    Unk_0203fb84_T<Unk_0208e034> selected = _ZN12Unk_0208e03413func_0208c1d4Ev(this);
+    Unk_Ptr<Unk_0208e034> selected = func_0208c1d4();
     bool active = true;
     bool onAny = true;
     bool onThis = true;
-    if (selected.ptr != this && selected.ptr != unk_AC.ptr) {
+    if (selected.get() != this && selected.get() != unk_AC.ptr) {
         onThis = false;
     }
-    if (!onThis && selected.ptr != unk_B0.ptr) {
+    if (!onThis && selected.get() != unk_B0.ptr) {
         onAny = false;
     }
     if (!onAny && result != (s32)unk_08) {

@@ -33,10 +33,6 @@ Unk_0208e034* func_020acd98(Unk_020ffcac* p, int i);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
-// REVISIT: Unk_020bb914::func_020b9428 (src/unk_020bb914.h) under its linked name, returning the other counted pointer
-// (src/unk_020065f0.h): vf25 keeps the result in a local whose release does not reload it, which Unk_Ptr's does,
-// while the other classes' vf25 need Unk_Ptr; the real type is not known.
-Unk_0203fb84_T<Unk_02090a08> _ZN12Unk_020bb91413func_020b9428Ev(Unk_020bb914* self);
 }
 
 // ---- the unit ----
@@ -117,8 +113,8 @@ void Unk_020ced38::vf4(int arg) {
 
 void Unk_020ced38::vf25(int arg) {
     func_020ba594().ptr->func_020901f8();
-    Unk_0203fb84_T<Unk_02090a08> p = _ZN12Unk_020bb91413func_020b9428Ev(this);
-    s32 r = p.ptr->func_020901f8();
+    Unk_Ptr<Unk_02090a08> p = func_020b9428();
+    s32 r = p->func_020901f8();
     if (r == 1000) {
         s32 next = unk_4BC;
         if (next == 0x98) {
@@ -136,13 +132,12 @@ void Unk_020ced38::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffcac* c = data_020ffcac;
     Unk_020ffc08* m = data_020ffc08;
     if (unk_B4) {
-        // REVISIT: the title is held by the other counted pointer (src/unk_020065f0.h): its release does not reload it.
-        Unk_0203fb84_T<Unk_0208e034> title = func_020acbd8(c, unk_B5);
+        Unk_Ptr<Unk_0208e034> title = func_020acbd8(c, unk_B5);
         if (unk_1B5) {
-            title.ptr->func_0208c7bc(0xf7000, 0x38000);
+            title->func_0208c7bc(0xf7000, 0x38000);
             a.ptr->func_0209073c(func_020acaec(data_020ffcac, unk_1B6));
         }
-        a.ptr->func_0209073c(func_0208f868(title.ptr));
+        a.ptr->func_0209073c(func_0208f868(title.get()));
     }
     if (unk_2B6) {
         b.ptr->func_0209073c(func_02090fa4(m, unk_2B7, 0xf7000, 0x28000, 1, 2, 1, 0xf2000));

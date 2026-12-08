@@ -815,9 +815,16 @@ Also found linking these:
   kept. Deleting through the base (`delete static_cast<Unk_020065f0*>(p)`, same code as the destructor is virtual)
   stops it. An out-of-line destructor instead emits D0 before D1 (the ROM has D1, D0).
 - **Two counted-pointer shapes release differently.** `Unk_Ptr`'s release (`p->refCount--; if (p->refCount == 0)`)
-  reloads the pointer from a local's slot after the store; `Unk_0203fb84_T`'s (`Unk_020065f0& p = *ptr`) does not.
-  The same function's result is released one way in one unit and the other way in another (0x0208c1d4: tree vs
-  choice node), so the choice node declares it under its linked name returning `Unk_0203fb84_T` (REVISIT).
+  can reload the pointer from the local's slot after the store; `Unk_0203fb84_T`'s (`Unk_020065f0& p = *ptr`) never
+  does. Which `Unk_Ptr` does was worked out on 2026-12-08 (test files, `cw_try.py`), and it is not the type:
+  - a **named local** whose pointer is read at least once through an **inline member function** (`t->f()`,
+    `t.get()`, a conversion `operator T*()`) is released without the reload;
+  - a named local read only through the field (`t.ptr->f()`, `t.ptr != x`, `use(t.ptr)`) or not read at all reloads;
+  - a **temporary** (`f().ptr->g()`, `f()->g()`) always reloads;
+  - a local copy-constructed from a member (`Unk_Ptr<T> t = h->a; t.ptr->g()`) does not reload.
+  So one `Unk_Ptr` gives both patterns: write `t->` / `t.get()` where the ROM keeps the pointer, `.ptr` or a temporary
+  where it reloads. This replaced the per-file aliases returning `Unk_0203fb84_T` (`func_0208c1d4` in the choice
+  node, `func_020b9428` in `unk_020ce8c4.cpp`) and the `Unk_0203fb84_T` titles of four screens.
 
 ## Found finishing the race result screens (`0x020bdbf0`) (2026-12-07)
 

@@ -150,10 +150,9 @@ void Unk_020cdb4c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffc08* m;
     const char* mode;
     Unk_020bb914::vf26(a, b);
-    // REVISIT: the title is held by the other counted pointer (src/unk_020065f0.h): its release does not reload it.
-    Unk_0203fb84_T<Unk_0208e034> title = func_020acbd8(data_020ffcac, "CustomDataOverwriteTitle");
-    title.ptr->func_0208c7bc(0xf7000, 0x28000);
-    a.ptr->func_0209073c(func_0208f868(title.ptr));
+    Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "CustomDataOverwriteTitle");
+    title->func_0208c7bc(0xf7000, 0x28000);
+    a.ptr->func_0209073c(func_0208f868(title.get()));
     func_020cd380(a, b);
     if (unk_C4 != 0) {
         m = data_020ffc08;

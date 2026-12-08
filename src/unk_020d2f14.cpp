@@ -136,9 +136,8 @@ void Unk_020d3744::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         one = TRUE;
     }
     if (!one) {
-        // REVISIT: the title is held by the other counted pointer (src/unk_020065f0.h): its release does not reload it.
-        Unk_0203fb84_T<Unk_0208e034> title = func_020acbd8(data_020ffcac, "NetShareEntryTitle");
-        a.ptr->func_0209073c(func_0208f868(title.ptr));
+        Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "NetShareEntryTitle");
+        a.ptr->func_0209073c(func_0208f868(title.get()));
     }
     unk_88 = func_020aca90(data_020ffcac, 0);
     unk_88->func_vf6(Unk_020ffbe0_getUnk00());

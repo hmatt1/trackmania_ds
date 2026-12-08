@@ -137,6 +137,9 @@ struct Unk_Ptr {
         return *this;
     }
     T* operator->() const { return ptr; }
+    // A named local read only through `.ptr` is released with the pointer re-read from its slot; one read at least once
+    // through an inline member (operator->, get) keeps it in a register (docs/2026-11-30_mwcc_compiler_behaviour.md).
+    T* get() const { return ptr; }
     bool operator==(const Unk_Ptr& o) const { return ptr == o.ptr; }
 };
 

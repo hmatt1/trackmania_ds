@@ -124,9 +124,8 @@ void Unk_020c56ec::vf4(int arg) {
 
 void Unk_020c56ec::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020bb914::vf26(a, b);
-    // REVISIT: the title is held by the other counted pointer (src/unk_020065f0.h): its release does not reload it.
-    Unk_0203fb84_T<Unk_0208fd8c> title = func_02091010(data_020ffc08, "SelectGhostTitle", 0xf7000, 0x28000, 2, 2, 2, 0xfc000);
-    a.ptr->func_0209073c(func_0208f868(title.ptr));
+    Unk_Ptr<Unk_0208fd8c> title = func_02091010(data_020ffc08, "SelectGhostTitle", 0xf7000, 0x28000, 2, 2, 2, 0xfc000);
+    a.ptr->func_0209073c(func_0208f868(title.get()));
     char text[30];
     char text2[11];
     func_ov002_0211a9fc(text, sizeof(text), text2, sizeof(text2));
