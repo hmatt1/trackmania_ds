@@ -157,6 +157,8 @@ struct Unk_020a58ac_304 {
     u8 unk_280[0x28c - 0x280];
     fx32 unk_28C;
     fx32 unk_290;
+    u8 unk_294[0x2b8 - 0x294];
+    fx32 unk_2B8;  // 0x020a35c0 gives it the tilt unk_3AC
 
     void func_0210bfb8(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
     void func_0210c00c(int i, const MtxFx43* m);

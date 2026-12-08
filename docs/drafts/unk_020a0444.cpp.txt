@@ -281,6 +281,139 @@ fx32 Unk_020a58ac::func_020a4f4c() {
     return r + FX_MulInline(a, t);
 }
 
+// 0x020a35c0 (step 8 of func_020a5320, between the two 0x01fff404 loops): the wheels that touch push the body. Each
+// one's force (its contact normal times its compression unk_28) adds to the force F (scaled by unk_060, unk_05C,
+// unk_060) and, at its point (scaled by unk_068, unk_06C, turned by the matrix), to the torque T. The spin (unk_264)
+// is damped in the body's space (about y by the angular friction on the ground, unk_070 in the air; about x and z by
+// unk_080), and its roll part tilts unk_3AC (desert), clamped to unk_3B4 and given to overlay 2's object. In the air,
+// row 0 times unk_3B8 rights the car. The speed along row 1 is damped by unk_064 per wheel; F and T over a frame
+// (0x44) go into unk_228 and unk_264, both capped. unk_280, unk_284, unk_11C and the drift sum unk_28C follow.
+// REVISIT: 11 rows off, registers only (fp, sl and r9 rotated in T += f.cross(r)). What got it this far: f and r copied
+// then scaled field by field, ang as an if, g declared before s (its stack slot comes first), s copied with the copy
+// constructor, row 1 bound to a reference after the second MTX_MultVec33 and T += g before the dot, and the drift as
+// a Vec of the differences added field by field.
+#define V3(f) (*(Unk_020738a0_Vec*)&(f))
+void Unk_020a58ac::func_020a35c0() {
+    Unk_020738a0_Vec F(0, 0, 0);
+    Unk_020738a0_Vec T(0, 0, 0);
+    int count = 0;
+    for (int i = 0; i < (int)unk_244.size(); i++) {
+        Unk_020a58ac_244* w = unk_244[i];
+        if (w->unk_00 && !unk_3F9) {
+            Unk_020738a0_Vec f(w->unk_04);
+            f.x = FX_Mul(f.x, w->unk_28);
+            f.y = FX_Mul(f.y, w->unk_28);
+            f.z = FX_Mul(f.z, w->unk_28);
+            count++;
+            F.x += FX_Mul(f.x, unk_060);
+            F.y += FX_Mul(f.y, unk_05C);
+            F.z += FX_Mul(f.z, unk_060);
+            Unk_020738a0_Vec r(w->unk_1C);
+            r.x = FX_Mul(r.x, unk_068);
+            r.z = FX_Mul(r.z, unk_06C);
+            MTX_MultVec33(&r, (const MtxFx33*)&unk_0D4, &r);
+            T += f.cross(r);
+        }
+    }
+    fx32 ang = unk_070;
+    if (unk_104) {
+        ang = unk_018.unk_0C;
+    }
+    MtxFx43 m;
+    MI_CpuCopyFast(&unk_0D4, &m, sizeof(MtxFx43));
+    m._30 = 0;
+    m._31 = 0;
+    m._32 = 0;
+    MTX_Inverse43(&m, &m);
+    Unk_020738a0_Vec g;
+    Unk_020738a0_Vec s(V3(unk_264));
+    MTX_MultVec43(&s, &m, &s);
+    g = Unk_020738a0_Vec(0, 0, 0);
+    g.y = -FX_Mul(s.y, ang);
+    g.x = -FX_Mul(s.x, unk_080);
+    g.z = -FX_Mul(s.z, unk_080);
+    unk_3AC += FX_Mul(FX_Mul(unk_234, unk_3B0), g.y) >> 7;
+    if (unk_0D4.row1.y < 0x9c3) {
+        unk_3AC = FX_Mul(unk_3AC, 0xe66);
+    }
+    unk_3AC = FX_Mul(unk_3AC, 0xccd);
+    if (unk_3AC > unk_3B4) {
+        unk_3AC = unk_3B4;
+    } else if (unk_3AC < -unk_3B4) {
+        unk_3AC = -unk_3B4;
+    }
+    unk_304->unk_2B8 = unk_3AC;
+    if (!unk_104 && unk_334 > 4) {
+        if (unk_0D4.row1.y >= 0xf29) {
+            T.x -= FX_Mul(unk_0D4.row0.x, unk_3B8);
+            T.y -= FX_Mul(unk_0D4.row0.y, unk_3B8);
+            T.z -= FX_Mul(unk_0D4.row0.z, unk_3B8);
+        } else if (unk_0D4.row1.y > 0) {
+            fx32 k = FX_Mul(unk_3B8, unk_0D4.row1.y >> 2);
+            T.x -= FX_Mul(unk_0D4.row0.x, k);
+            T.y -= FX_Mul(unk_0D4.row0.y, k);
+            T.z -= FX_Mul(unk_0D4.row0.z, k);
+        }
+    }
+    MTX_MultVec33(&g, (const MtxFx33*)&unk_0D4, &g);
+    T += g;
+    const Unk_020738a0_Vec& up = unk_0D4.row1;
+    fx32 v = V3(unk_228).dot(up);
+    if (count > 0) {
+        fx32 k = FX_Mul(v, unk_064 * count);
+        F.x -= FX_Mul(up.x, k);
+        F.y -= FX_Mul(up.y, k);
+        F.z -= FX_Mul(up.z, k);
+    }
+    unk_228 += FX_Mul(F.x, 0x44);
+    unk_22C += FX_Mul(F.y, 0x44);
+    unk_230 += FX_Mul(F.z, 0x44);
+    unk_264 += FX_Mul(T.x, 0x44);
+    unk_268 += FX_Mul(T.y, 0x44);
+    unk_26C += FX_Mul(T.z, 0x44);
+    fx32 cap = 0x40000;
+    fx32 speed = VEC_Mag(&V3(unk_228));
+    if (unk_3FA) {
+        cap = 0x30000;
+    }
+    if ((unk_36A || unk_36B) && speed > cap) {
+        V3(unk_228).normalize();
+        unk_228 = FX_Mul(unk_228, cap);
+        unk_22C = FX_Mul(unk_22C, cap);
+        unk_230 = FX_Mul(unk_230, cap);
+    }
+    if (VEC_Mag(&V3(unk_264)) > 0xf000) {
+        V3(unk_264).normalize();
+        unk_264 = FX_Mul(unk_264, 0xf000);
+        unk_268 = FX_Mul(unk_268, 0xf000);
+        unk_26C = FX_Mul(unk_26C, 0xf000);
+    }
+    if (unk_0D4.row1.y > 0) {
+        unk_280 = unk_274;
+    }
+    if (count != 2 && count != 1) {
+        unk_284 = unk_274;
+    }
+    if (unk_118) {
+        unk_11C = 0;
+    } else {
+        unk_11C += 0x44;
+    }
+    if (unk_11C < 0x19a && unk_288 < 0x119a) {
+        Unk_020738a0_Vec d(unk_0D4.row3.x - unk_298.row3.x, unk_0D4.row3.y - unk_298.row3.y, unk_0D4.row3.z - unk_298.row3.z);
+        unk_28C += d.x;
+        unk_290 += d.y;
+        unk_294 += d.z;
+        unk_288 += 0x44;
+    } else {
+        unk_28C = 0;
+        unk_290 = 0;
+        unk_294 = 0;
+        unk_288 = 0;
+    }
+}
+#undef V3
+
 // 0x020a32a4, OK (step 2 of func_020a5320): unk_250 follows unk_2F0 (at unk_2C8 per second, or, while unk_254 is set, as
 // a spring: unk_258 its speed, unk_25C and unk_260 stiffness and damping); unk_220 and unk_224 the speed along rows 2
 // and 0; unk_31C chosen from the flags and passed on to overlay 2's object; unk_250 kept in -0xfff..0x1000.
