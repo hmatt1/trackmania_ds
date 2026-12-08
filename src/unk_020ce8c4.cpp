@@ -87,7 +87,7 @@ inline Unk_020ced38* func_020ced38_get() {
 
 Unk_020ced38::Unk_020ced38()
     : Unk_020bb914(0x97), unk_B4(0), unk_1B5(0), unk_2B6(0), unk_3B7(0), unk_4B8(0), unk_4BC(0x98), unk_4C0(0) {
-    unk_18[0] = 1;
+    unk_18 = 1;
 }
 
 void Unk_020ced38::vf3(int arg) {

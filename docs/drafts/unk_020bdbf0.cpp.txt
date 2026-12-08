@@ -1,0 +1,828 @@
+// 0x020bdbf0..0x020c2054 (.text), 0x020e3500..0x020e3b78 (.data), 0x020db5ac..0x020db5bc (.rodata): one translation
+// unit, Thumb code but the base's destructor and three classes' inline virtuals (ARM).
+//
+// The race result screens: eight classes 0x02042b70 creates (indexes 0x2b..0x32), derived from one abstract base
+// (Unk_020e38c0, named for its vtable; its constructor is inlined into theirs), itself derived from Unk_020bb914
+// (src/unk_020bb914.h). See docs/2026-12-07_object_020bdbf0_notes.md.
+// Names are placeholders except where the code shows what a thing is.
+#include <nitro/types.h>
+#include <nitro/fx/fx.h>
+
+#include "unk_020065f0.h"
+#include "unk_0203ff90.h"
+#include "unk_0208a344.h"
+#include "unk_020ffbe0.h"
+#include "unk_020bb914.h"
+#include "unk_020f35d0.h"
+#include "unk_020f35ec.h"
+#include "unk_02042600.h"
+#include "unk_02042aa4.h"
+#include "unk_020ffc58.h"
+#include "unk_027e0bb4.h"
+#include "unk_ov002_0212e5c0.h"
+
+// ---- what the unit uses from elsewhere (dsd's names) ----
+
+struct Unk_ov002_0212e598_58 {
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4(int arg);
+};
+
+struct Unk_ov002_0212e598 {
+    u8 unk_0000[0x58];
+    Unk_ov002_0212e598_58* unk_0058;
+    u8 unk_005C[0x24a4 - 0x5c];
+    s32 unk_24A4;
+};
+
+struct Unk_ov002_02119484 {
+    u8 unk_00[0x318];
+    Unk_ov002_02119484();
+};
+
+struct Unk_020a79ac {
+    u8 unk_00[0x48];
+    Unk_020a79ac();
+};
+
+// The class with constructor 0x0209f3d8 (src/unk_0209d598.cpp); only its base is needed here.
+struct Unk_0209f3d8 : Unk_020065f0 {};
+
+// src/unk_0209d598.cpp.
+struct Unk_020ffc60 {
+    u8 unk_00[0x14];
+    Unk_Ptr<Unk_0209f3d8> unk_14;
+
+    void func_0209d690(BOOL keep, BOOL b);
+    void func_0209d5dc();
+};
+
+// The object of index 0x56 (one of the classes 0x02042b70 creates); only the byte set here is known.
+struct Unk_020bdbf0_56 {
+    u8 unk_00[0xe6];
+    u8 unk_E6;
+};
+
+// What a save record's object (data_020f361c's) keeps at 0x38: names of 11 characters.
+struct Unk_020bdbf0_Names {
+    u8 unk_00[0x38];
+    char unk_38[1][11];
+};
+
+extern "C" {
+extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern Unk_020ffc08* data_020ffc08;
+
+void func_01fffa74(Unk_ov002_0212e598* p, int arg);
+
+s32 func_020b25d8(Unk_02042750* p);
+Unk_Ptr<Unk_0208afe0> func_020910a4(Unk_020ffc08* m, int i);
+Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+                            fx32 width);
+Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+                            fx32 width);
+// REVISIT: as in src/unk_020c6010.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
+Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
+extern Unk_020ffc60* data_020ffc60;
+extern u8 data_020dd334;
+extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern Unk_020a79ac* data_020ffca4;
+
+void func_020a75d0(Unk_020a79ac* p);
+void func_ov002_02118028(Unk_ov002_02119484* p);
+void func_ov002_0211ab18(Unk_0212e5c0* p, int a, int b, int c);
+
+BOOL func_020bd234(Unk_020ffd2c* p, s32 mode, s32 a, s32 b, s32 c);
+BOOL func_02093b8c(Unk_020ffc58* p);
+void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
+void func_0209e46c(Unk_0209f3d8* p);
+void func_ov002_02115c18(Unk_ov002_0212e598* p);
+void func_ov002_02115bec(Unk_ov002_0212e598* p, s32 a);
+void func_ov002_02115bac(Unk_ov002_0212e598* p);
+void func_ov002_021144d8(Unk_ov002_0212e598* p, int a);
+}
+
+// A counter of overlay 2's (84 bytes; as in src/unk_020c6010.cpp).
+struct Unk_ov002_0210f04c {
+    u8 unk_00[0x54];
+
+    Unk_ov002_0210f04c();
+    ~Unk_ov002_0210f04c();
+    void func_0210e8e0(s32 v);
+    void func_0210e918(int v);
+    void func_0210eb34(u8 show);
+    void func_0210ec5c();
+    void func_0210ed60(const Unk_Vec2& pos, int a, int b, int c, int d, int e);
+};
+
+// ---- the unit ----
+
+#include <nitro/code32.h>
+
+struct Unk_020e38c0 : Unk_020bb914 {
+    u8 unk_B4;
+    u8 unk_B5;
+    s32 unk_B8;
+    Unk_ov002_0210f04c unk_BC;
+    Unk_ov002_0210f04c unk_110;
+    Unk_ov002_0210f04c unk_164;
+
+    Unk_020e38c0(u32 index) : Unk_020bb914(index), unk_B4(1), unk_B8(-1) {}
+    void func_020bff34(Unk_Ptr<Unk_02090a08> a, BOOL b, const char* name);
+    virtual ~Unk_020e38c0() {}
+    virtual void vf3(int arg);
+    virtual void vf5(int arg);
+    virtual void vf25(int arg);
+    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+};
+
+struct Unk_020bfee4 : Unk_020e38c0 {
+    Unk_020bfee4();
+    virtual void vf5(int arg);
+    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+};
+
+struct Unk_020bfb78 : Unk_020e38c0 {
+    Unk_020bfb78();
+    virtual void vf5(int arg);
+    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual const char* vf23() { return "HUD/cell/HUD_UI_palette"; }
+};
+
+struct Unk_020bf780 : Unk_020e38c0 {
+    Unk_020bf780();
+    virtual void vf5(int arg);
+    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+};
+
+struct Unk_020bf4a0 : Unk_020e38c0 {
+    Unk_020bf4a0();
+    virtual void vf5(int arg);
+    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+};
+
+struct Unk_020bf804 : Unk_020e38c0 {
+    Unk_020bf804();
+    virtual void vf11();
+    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual const char* vf21() { return 0; }
+    virtual const char* vf22() { return 0; }
+};
+
+struct Unk_020bf250 : Unk_020e38c0 {
+    Unk_020bf250();
+    virtual BOOL vf9(u32 i);
+    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+};
+
+struct Unk_020bef3c : Unk_020e38c0 {
+    u8 unk_1B8[0xc];
+    Unk_Ptr<Unk_0208fd8c> unk_1C4;
+
+    Unk_020bef3c();
+    virtual void vf4(int arg);
+    virtual BOOL vf9(u32 i);
+    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void vf25(int arg);
+    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void vf27();
+};
+
+struct Unk_020be9b8 : Unk_020e38c0 {
+    u8 unk_1B8[0xc];
+    Unk_Ptr<Unk_0208fd8c> unk_1C4[4];
+    Unk_Ptr<Unk_0208fd8c> unk_1D4[4];
+    Unk_ov002_0210f04c unk_1E4[4];
+
+    Unk_020be9b8();
+    void func_020be184();
+    virtual void vf4(int arg);
+    virtual void vf11();
+    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual const char* vf21() { return "hud/screen/singlemulticardendofracebottombg"; }
+    virtual const char* vf22() { return "hud/screen/hud_palette8bit"; }
+    virtual void vf25(int arg);
+    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void vf27();
+};
+
+#include <nitro/codereset.h>
+
+// Whether a later entry of the table `mode` (of the progression tables, src/unk_020bc444.cpp) than i is still open
+// for `kind` (5 and 6 have none); i is left at it.
+static inline BOOL Unk_020bdbf0_nextIn(Unk_020ffd2c* t, s32 mode, s32 kind, u32& i) {
+    if (kind != 5 && kind != 6) {
+        for (i++; i < 3; i++) {
+            if (!func_020bd234(t, mode, kind, i, 0)) {
+                return TRUE;
+            }
+        }
+        return FALSE;
+    }
+    return FALSE;
+}
+
+static inline BOOL Unk_020bdbf0_nextRace(Unk_020ffd2c* t, Unk_020ffc58* s, s32 kind, u32& i) {
+    if (kind != 6) {
+        for (i++; i < 5; i++) {
+            if (!func_020bd234(t, 1, kind, i, s->unk_20)) {
+                return TRUE;
+            }
+        }
+        return FALSE;
+    }
+    return FALSE;
+}
+
+static inline const char* Unk_020bdbf0_text(const char* name) {
+    Unk_020ffbe0* t = data_020ffbe0;
+    return func_0208a4a4(t, func_0208a4c8(t, name));
+}
+
+// The next player of a hot seat game (data_020f3618's unk_914, unk_928).
+static inline void Unk_020bdbf0_nextPlayer(Unk_020f3618* g) {
+    s32 n = g->unk_928 + 1;
+    if (n >= 5) {
+        n = 0;
+    }
+    if (data_020ffc58->unk_28 == 6) {
+        data_020f35d0->unk_2C[1] = 1;
+    }
+    g->unk_928 = n;
+    data_020ffc58->unk_2C = g->unk_914[n];
+    g->func_0204037c();
+}
+
+static inline void Unk_020bdbf0_wait(Unk_020bb914* self, Unk_020f3618* g) {
+    if (g->unk_B8 != 0) {
+        data_020f35d0->unk_2C[1] = 1;
+        self->vf7(61, 2, 1, 0, 1);
+    } else {
+        s32 a = 39;
+        if (data_020ffc58->unk_28 == 6) {
+            a = 62;
+            data_020f35d0->unk_2C[1] = 1;
+        }
+        self->vf7(a, 2, 1, 1, 1);
+    }
+}
+
+static inline void Unk_020bdbf0_end(Unk_020bb914* self) {
+    if (!data_020ffc5c->func_02095484()) {
+        data_020f35d0->unk_2C[1] = 1;
+        Unk_020f3618* g = data_020f3618;
+        g->unk_B3 = 0;
+        g->unk_B8 = 0;
+        g->unk_B7 = 0;
+        self->vf7(60, 2, 1, 2, 1);
+    }
+}
+
+// ---- the base ----
+
+void Unk_020e38c0::func_020bff34(Unk_Ptr<Unk_02090a08> a, BOOL b, const char* name) {}
+
+void Unk_020e38c0::vf3(int arg) {
+    if (data_020ffca4 == 0) {
+        data_020ffca4 = new Unk_020a79ac();
+    }
+    func_020a75d0(data_020ffca4);
+    func_ov002_0211ab18(data_ov002_0212e5c0, 1, 0, 1);
+    Unk_020bb914::vf3(arg);
+    unk_B5 = 0;
+}
+
+void Unk_020e38c0::vf5(int arg) {
+    unk_BC.func_0210eb34(0);
+    unk_BC.func_0210ec5c();
+    unk_110.func_0210eb34(0);
+    unk_110.func_0210ec5c();
+    unk_164.func_0210eb34(0);
+    unk_164.func_0210ec5c();
+    if (unk_B5 != 0) {
+        unk_B4 = 0;
+    } else {
+        unk_B4 = 1;
+    }
+    if (arg != 82) {
+        if (data_ov002_0212e5bc == 0) {
+            data_ov002_0212e5bc = new Unk_ov002_02119484();
+        }
+        func_ov002_02118028(data_ov002_0212e5bc);
+    }
+    func_ov002_0211ab18(data_ov002_0212e5c0, 0, 1, 1);
+    Unk_020bb914::vf5(arg);
+}
+
+void Unk_020e38c0::vf25(int arg) {
+    data_ov002_0212e598->unk_0058->vf4(arg);
+    Unk_020bb914::vf25(arg);
+}
+void Unk_020e38c0::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
+
+// ---- Unk_020bfee4 ----
+
+Unk_020bfee4::Unk_020bfee4() : Unk_020e38c0(0x2b) {}
+void Unk_020bfee4::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+    func_ov002_02115c18(data_ov002_0212e598);
+    Unk_020ffc58* s = data_020ffc58;
+    s32 kind = s->unk_28;
+    u32 i = s->unk_2C;
+    s32 next = Unk_020bdbf0_nextRace(data_020ffd2c, s, kind, i) ? 87 : 152;
+    s32 change = kind == 6 ? 104 : 100;
+    s32 retry = kind == 6 ? 87 : 88;
+    func_020b9448(items, &Unk_020bb9d0("RetryButton", retry, 2, 0));
+    func_020b9448(items, &Unk_020bb9d0("NextRaceButton", next, 2, 1));
+    func_020b9448(items, &Unk_020bb9d0("ChangeTrackButton", change, 2, 1));
+    func_020b9448(items, &Unk_020bb9d0("ViewReplayButton", 87, 0, 0));
+    func_020b9448(items, &Unk_020bb9d0("MainMenuButton", 5, 2, 1));
+    p->unk_10 = 5;
+    p->unk_18 = FX32_CONST(20);
+    p->unk_1C = FX32_CONST(29);
+}
+
+void Unk_020bfee4::vf5(int arg) {
+    Unk_027e0bb4* pl = data_027e0bb4;
+    Unk_ov002_0212e598* r = data_ov002_0212e598;
+    func_ov002_02115c18(r);
+    if (unk_B8 < pl->unk_28) {
+        func_ov002_02120068(pl, unk_B8)->vf4(0);
+    }
+    func_ov002_02120074(pl)->vf4(1);
+    r->unk_24A4 = 0;
+    func_ov002_02115bec(r, 0);
+    switch (unk_10) {
+    case 0:
+        {
+            Unk_020ffc60* m = data_020ffc60;
+            m->unk_14 = (Unk_0209f3d8*)0;
+        }
+        data_020ffc60->func_0209d5dc();
+        func_ov002_02115bac(r);
+        func_ov002_021144d8(r, 1);
+        break;
+    case 1: {
+        // REVISIT: declared first for the ROM's registers.
+        u32 i;
+        s32 kind;
+        Unk_020ffc58* s = data_020ffc58;
+        kind = s->unk_28;
+        i = s->unk_2C;
+        if (Unk_020bdbf0_nextRace(data_020ffd2c, s, kind, i)) {
+            func_020942c0(s, 1, i, kind, s->unk_20, 3);
+            data_020ffc60->func_0209d690(0, 0);
+        }
+        break;
+    }
+    case 3:
+        unk_B8 = 3;
+        pl->unk_00[0]->vf4(0);
+        func_ov002_02120068(pl, unk_B8)->vf8();
+        func_ov002_02120068(pl, unk_B8)->vf4(1);
+        func_ov002_02120074(pl)->vf4(0);
+        r->unk_24A4 = 2;
+        func_ov002_02115bec(r, unk_B8 + 1);
+        func_ov002_02115bac(r);
+        unk_B5 = 1;
+        break;
+    case 5:
+        if (data_020dd334 != 0) {
+            Unk_Ptr<Unk_0209f3d8> q = data_020ffc60->unk_14;
+            if (q.ptr != 0) {
+                func_0209e46c(q.ptr);
+            }
+        }
+        break;
+    default:
+        if (data_020dd334 != 0) {
+            data_020ffc60->func_0209d5dc();
+        }
+        break;
+    }
+    Unk_020e38c0::vf5(arg);
+}
+
+// ---- Unk_020bfb78 ----
+
+Unk_020bfb78::Unk_020bfb78() : Unk_020e38c0(0x2c) {
+    unk_18 = 1;
+}
+void Unk_020bfb78::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+    func_ov002_02115c18(data_ov002_0212e598);
+    data_020ffc60->func_0209d690(1, 0);
+    Unk_020ffc58* s = data_020ffc58;
+    s32 kind = s->unk_28;
+    u32 i = s->unk_2C;
+    s32 next = Unk_020bdbf0_nextIn(data_020ffd2c, 7, kind, i) ? 86 : 152;
+    func_020b9448(items, &Unk_020bb9d0("NextPuzzleButton", next, 2, 1));
+    func_020b9448(items, &Unk_020bb9d0("ModifyPuzzleButton", 86, 2, 0));
+    func_020b9448(items, &Unk_020bb9d0("ChangeTrackButton", 101, 2, 1));
+    func_020b9448(items, &Unk_020bb9d0("ViewReplayButton", 86, 2, 0));
+    func_020b9448(items, &Unk_020bb9d0("MainMenuButton", 5, 2, 1));
+    p->unk_10 = 5;
+    p->unk_18 = FX32_CONST(20);
+    p->unk_1C = FX32_CONST(29);
+}
+
+void Unk_020bfb78::vf5(int arg) {
+    data_ov002_0212e598->unk_24A4 = 0;
+    Unk_027e0bb4* pl = data_027e0bb4;
+    Unk_ov002_0212e598* r = data_ov002_0212e598;
+    if (unk_B8 < pl->unk_28) {
+        func_ov002_02120068(pl, unk_B8)->vf4(0);
+    }
+    switch (unk_10) {
+    case 0: {
+        ((Unk_020bdbf0_56*)data_020f3634->func_020429f4(0x56))->unk_E6 = 1;
+        Unk_020ffc58* s = data_020ffc58;
+        s32 kind = s->unk_28;
+        u32 i = s->unk_2C;
+        if (Unk_020bdbf0_nextIn(data_020ffd2c, 7, kind, i)) {
+            func_020942c0(s, 7, i, kind, 3, 3);
+        }
+        data_020ffc60->func_0209d690(0, 0);
+        func_ov002_02115bec(r, 0);
+        {
+            Unk_020ffc60* m = data_020ffc60;
+            m->unk_14 = (Unk_0209f3d8*)0;
+        }
+        data_020ffc60->func_0209d5dc();
+        break;
+    }
+    case 1:
+        {
+            Unk_020ffc60* m = data_020ffc60;
+            m->unk_14 = (Unk_0209f3d8*)0;
+        }
+        if (unk_B8 < pl->unk_28) {
+            func_ov002_02120068(pl, unk_B8)->vf4(0);
+        }
+        func_ov002_02120074(pl)->vf4(1);
+        func_ov002_02120068(pl, 0)->vf8();
+        func_ov002_02115bec(r, 0);
+        break;
+    case 3: {
+        Unk_ov002_0212e598* r2 = data_ov002_0212e598;
+        unk_B8 = 0;
+        pl->unk_00[0]->vf4(0);
+        func_ov002_02120068(pl, unk_B8)->vf8();
+        func_ov002_02120068(pl, unk_B8)->vf4(1);
+        func_ov002_02120074(pl)->vf4(0);
+        r2->unk_24A4 = 2;
+        func_ov002_02115bec(r2, unk_B8 + 1);
+        func_ov002_02115bac(r2);
+        unk_B5 = 1;
+        break;
+    }
+    }
+    Unk_020e38c0::vf5(arg);
+}
+
+// ---- Unk_020bf804 ----
+
+Unk_020bf804::Unk_020bf804() : Unk_020e38c0(0x2d) {
+    unk_1B = 1;
+}
+void Unk_020bf804::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+    func_ov002_02115c18(data_ov002_0212e598);
+    p->unk_08 = 0;
+}
+
+void Unk_020bf804::vf11() {
+    vf7(0x56, 2, 0, 0, 1);
+}
+
+// ---- Unk_020bf780 ----
+
+Unk_020bf780::Unk_020bf780() : Unk_020e38c0(0x2e) {}
+void Unk_020bf780::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+    func_ov002_02115c18(data_ov002_0212e598);
+    Unk_020ffc58* s = data_020ffc58;
+    s32 kind = s->unk_28;
+    u32 i = s->unk_2C;
+    s32 next = Unk_020bdbf0_nextIn(data_020ffd2c, 8, kind, i) ? 90 : 152;
+    s32 change = kind == 6 ? 104 : 102;
+    func_020b9448(items, &Unk_020bb9d0("RetryButton", 90, 2, 0));
+    func_020b9448(items, &Unk_020bb9d0("NextPlatformButton", next, 2, 1));
+    func_020b9448(items, &Unk_020bb9d0("ChangeTrackButton", change, 2, 1));
+    func_020b9448(items, &Unk_020bb9d0("ViewReplayButton", 90, 0, 0));
+    func_020b9448(items, &Unk_020bb9d0("MainMenuButton", 5, 2, 1));
+    p->unk_10 = 5;
+    p->unk_18 = FX32_CONST(20);
+    p->unk_1C = FX32_CONST(29);
+}
+
+void Unk_020bf780::vf5(int arg) {
+    Unk_027e0bb4* pl = data_027e0bb4;
+    if (unk_B8 < pl->unk_28) {
+        func_ov002_02120068(pl, unk_B8)->vf4(0);
+    }
+    func_ov002_02120074(pl)->vf4(1);
+    Unk_ov002_0212e598* r = data_ov002_0212e598;
+    r->unk_24A4 = 0;
+    func_ov002_02115bec(r, 0);
+    switch (unk_10) {
+    case 0:
+        func_ov002_02115bac(r);
+        func_ov002_021144d8(r, 1);
+        break;
+    case 1: {
+        Unk_020ffc58* s = data_020ffc58;
+        s32 kind = s->unk_28;
+        u32 i = s->unk_2C;
+        if (Unk_020bdbf0_nextIn(data_020ffd2c, 8, kind, i)) {
+            func_020942c0(s, 8, i, kind, 3, 3);
+        }
+        Unk_020ffc60* m = data_020ffc60;
+        m->unk_14 = (Unk_0209f3d8*)0;
+        data_020ffc60->func_0209d5dc();
+        break;
+    }
+    case 3:
+        unk_B8 = 0;
+        func_ov002_02120074(pl)->vf4(0);
+        func_ov002_02120068(pl, unk_B8)->vf8();
+        func_ov002_02120068(pl, unk_B8)->vf4(1);
+        r->unk_24A4 = 2;
+        func_ov002_02115bec(r, unk_B8 + 1);
+        func_ov002_02115bac(r);
+        unk_B5 = 1;
+        break;
+    }
+    Unk_020e38c0::vf5(arg);
+}
+
+// ---- Unk_020bf4a0 ----
+
+Unk_020bf4a0::Unk_020bf4a0() : Unk_020e38c0(0x2f) {}
+void Unk_020bf4a0::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+    func_ov002_02115c18(data_ov002_0212e598);
+    func_020b9448(items, &Unk_020bb9d0("RetryButton", 89, 2, 0));
+    if (func_02093b8c(data_020ffc58)) {
+        func_020b9448(items, &Unk_020bb9d0("NextRaceButton", 89, 2, 1));
+    } else {
+        func_020b9448(items, &Unk_020bb9d0("NextRaceButton", 82, 0, 0));
+    }
+    func_020b9448(items, &Unk_020bb9d0("ViewReplayButton", 89, 0, 0));
+    func_020b9448(items, &Unk_020bb9d0("MainMenuButton", 5, 2, 1));
+    p->unk_10 = 4;
+    p->unk_18 = FX32_CONST(18);
+    p->unk_1C = FX32_CONST(30);
+}
+
+void Unk_020bf4a0::vf5(int arg) {
+    Unk_027e0bb4* pl = data_027e0bb4;
+    Unk_ov002_0212e598* r = data_ov002_0212e598;
+    if (arg == 82) {
+        r->unk_24A4 = 1;
+    } else {
+        if (unk_B8 < pl->unk_28) {
+            func_ov002_02120068(pl, unk_B8)->vf4(0);
+        }
+        func_ov002_02120074(pl)->vf4(1);
+        r->unk_24A4 = 0;
+        func_ov002_02115bec(r, 0);
+    }
+    switch (unk_10) {
+    case 0:
+        {
+            Unk_020ffc60* m = data_020ffc60;
+            m->unk_14 = (Unk_0209f3d8*)0;
+        }
+        data_020ffc60->func_0209d5dc();
+        func_ov002_02115bac(r);
+        func_ov002_021144d8(r, 1);
+        break;
+    case 1:
+        if (data_020dd334 != 0) {
+            data_020ffc60->func_0209d5dc();
+        }
+        break;
+    case 2:
+        unk_B8 = 3;
+        pl->unk_00[0]->vf4(0);
+        func_ov002_02120068(pl, unk_B8)->vf8();
+        func_ov002_02120068(pl, unk_B8)->vf4(1);
+        r->unk_24A4 = 2;
+        func_ov002_02115bec(r, unk_B8 + 1);
+        func_ov002_02115bac(r);
+        unk_B5 = 1;
+        break;
+    }
+    Unk_020e38c0::vf5(arg);
+}
+
+// ---- Unk_020bf250 ----
+
+Unk_020bf250::Unk_020bf250() : Unk_020e38c0(0x30) {}
+void Unk_020bf250::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    Unk_020e38c0::vf26(a, b);
+    Unk_02042750* o = data_020f3634->func_020429f4(0x29);
+    if (o != 0) {
+        s32 w = func_020b25d8(o);
+        char buf[256];
+        if (w == -1) {
+            func_0208a344(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatDraw"));
+        } else {
+            Unk_020bdbf0_Names* n = (Unk_020bdbf0_Names*)data_020f361c->unk_04[data_020f361c->unk_02 * 3].unk_00;
+            func_0208a344(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), n->unk_38[w]);
+        }
+        BOOL big = func_0208a960(func_020910a4(data_020ffc08, 2).ptr, buf) > 0xf2000;
+        Unk_Ptr<Unk_0208fd8c> t(func_02090fa4(data_020ffc08, buf, 0xf7000, 0x40000, big ? 2 : 1, 2, 0, 0xfc000));
+        a.ptr->func_0209073c(func_0208f868(t.ptr));
+    }
+}
+
+void Unk_020bf250::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+    Unk_020f3618* g = data_020f3618;
+    s32 n = g->unk_928;
+    if (n == 4 || g->unk_914[++n] == -1) {
+        func_020b9448(items, &Unk_020bb9d0("HotSeatNext", 152, 2, 1));
+    } else {
+        func_020b9448(items, &Unk_020bb9d0("HotSeatNext", 41, 2, 1));
+    }
+    func_020b9448(items, &Unk_020bb9d0("HotSeatRevenge", 41, 2, 1));
+    func_020b9448(items, &Unk_020bb9d0("HotSeatMain", 5, 2, 1));
+    p->unk_10 = 3;
+    p->unk_18 = FX32_CONST(40);
+    p->unk_1C = FX32_CONST(40);
+}
+
+BOOL Unk_020bf250::vf9(u32 i) {
+    Unk_020f3618* g = data_020f3618;
+    s32 n = g->unk_928;
+    if (i == 0) {
+        g->unk_928 = ++n;
+    }
+    data_020ffc58->unk_2C = g->unk_914[n];
+    g->func_0204037c();
+    return TRUE;
+}
+
+// ---- Unk_020bef3c ----
+
+Unk_020bef3c::Unk_020bef3c() : Unk_020e38c0(0x32) {}
+void Unk_020bef3c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+    if (data_020ffc5c->func_02095580()) {
+        Unk_020f3618* g = data_020f3618;
+        s32 a = 39;
+        if (data_020ffc58->unk_28 == 6) {
+            a = 62;
+        }
+        s32 n = g->unk_928;
+        s32 out = 0;
+        if (n == 4 || g->unk_914[++n] == -1 || g->func_0203ff90(&out)) {
+            func_020b9448(items, &Unk_020bb9d0("NextRaceButton", 152, 2, 1));
+        } else if (g->unk_B8 != 0) {
+            func_020b9448(items, &Unk_020bb9d0("NextRaceButton", 61, 2, 1));
+        } else {
+            func_020b9448(items, &Unk_020bb9d0("NextRaceButton", a, 2, 1));
+        }
+        func_020b9448(items, &Unk_020bb9d0("MainMenuButton", 5, 2, 1));
+        p->unk_10 = 2;
+        p->unk_18 = FX32_CONST(40);
+        p->unk_1C = FX32_CONST(40);
+    } else {
+        p->unk_10 = 0;
+    }
+}
+
+// The number of players (src/unk_027e0bb4.h); as an int, the loop's compare is signed.
+static inline int Unk_020bdbf0_players(Unk_027e0bb4* p) {
+    return p->unk_00.size();
+}
+
+static inline BOOL Unk_020bdbf0_isIdle(Unk_020f3618* g) {
+    BOOL r = TRUE;
+    u8 s = g->unk_8DC.unk_0F;
+    if (s != 0 && s != 2) {
+        r = FALSE;
+    }
+    return r;
+}
+
+void Unk_020bef3c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    Unk_020e38c0::vf26(a, b);
+    if (!data_020ffc5c->func_02095580()) {
+        unk_1C4 = func_02091010(data_020ffc08, "NetClientResult", 0x80000, 0x5a000, 1, 1, 0, 0xfc000);
+        b.ptr->func_0209073c(func_0208f868(unk_1C4.ptr));
+        if (unk_24 != 0) {
+            unk_24->func_0208c4d8(0);
+        }
+    }
+    if (unk_28 != 0) {
+        unk_28->func_0208c4d8(0);
+    }
+    Unk_020f3618* g = data_020f3618;
+    if (Unk_020bdbf0_isIdle(g)) {
+        s32 out = -2;
+        if (g->func_0203ff90(&out)) {
+            func_020bff34(a, out < 0, out >= 0 ? g->func_02041104(out)->unk_00 : "");
+        }
+    }
+}
+
+void Unk_020bef3c::vf27() {
+    unk_1C4 = (Unk_0208fd8c*)0;
+}
+
+void Unk_020bef3c::vf4(int arg) {
+    Unk_020f3618* g = data_020f3618;
+    g->func_02040f70(arg);
+    func_01fffa74(data_ov002_0212e598, arg);
+    g->func_02040f28(arg);
+    Unk_020bb914::vf4(arg);
+}
+
+void Unk_020bef3c::vf25(int arg) {
+    Unk_020bb914::vf25(arg);
+    if (!data_020ffc5c->func_02095580()) {
+        Unk_020f3618* g = data_020f3618;
+        if (g->unk_14[0].unk_18 & 0x80000000) {
+            Unk_020bdbf0_nextPlayer(g);
+            Unk_020bdbf0_wait(this, g);
+        } else if (g->unk_14[0].unk_18 & 0x40000000) {
+            if (data_020f35ec->vf6()) {
+                vf7(63, 2, 1, 2, 1);
+            } else {
+                vf7(5, 2, 1, 2, 1);
+            }
+        }
+    }
+    Unk_020bdbf0_end(this);
+}
+
+BOOL Unk_020bef3c::vf9(u32 i) {
+    Unk_020f3618* g = data_020f3618;
+    if (i == 1) {
+        g->func_020400b4();
+    } else {
+        g->func_020400a8();
+        Unk_020bdbf0_nextPlayer(data_020f3618);
+    }
+    return TRUE;
+}
+
+// ---- Unk_020be9b8 ----
+
+Unk_020be9b8::Unk_020be9b8() : Unk_020e38c0(0x31) {}
+void Unk_020be9b8::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+    p->unk_10 = 0;
+}
+void Unk_020be9b8::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
+void Unk_020be9b8::vf27() {
+    for (int i = 0; i < 4; i++) {
+        unk_1C4[i] = (Unk_0208fd8c*)0;
+        unk_1D4[i] = (Unk_0208fd8c*)0;
+        unk_1E4[i].func_0210ec5c();
+    }
+}
+
+void Unk_020be9b8::vf4(int arg) {
+    Unk_020f3618* g = data_020f3618;
+    g->func_02040f70(arg);
+    func_01fffa74(data_ov002_0212e598, arg);
+    g->func_02040f28(arg);
+    Unk_020bb914::vf4(arg);
+}
+
+void Unk_020be9b8::vf25(int arg) {
+    Unk_020bb914::vf25(arg);
+    if (!data_020ffc5c->func_02095580()) {
+        if (data_020f3618->unk_14[0].unk_18 & 0x20000000) {
+            func_020be184();
+        }
+    }
+    Unk_020bdbf0_end(this);
+}
+
+void Unk_020be9b8::vf11() {
+    data_020f3618->func_0204009c();
+    func_020be184();
+}
+
+void Unk_020be9b8::func_020be184() {
+    Unk_020f3618* g = data_020f3618;
+    Unk_020f3618_8DC* e = &g->unk_8DC;
+    if (e->unk_0F == 0) {
+        s32 need = e->unk_10 * 10;
+        BOOL found = FALSE;
+        for (int i = 0; i < Unk_020bdbf0_players(data_027e0bb4); i++) {
+            if (g->unk_92C[i] >= need) {
+                found = TRUE;
+            }
+        }
+        if (found) {
+            g->func_02040044();
+            vf7(50, 0, 0, 0, 1);
+        } else {
+            Unk_020bdbf0_wait(this, g);
+        }
+    } else {
+        vf7(50, 0, 0, 0, 1);
+    }
+}

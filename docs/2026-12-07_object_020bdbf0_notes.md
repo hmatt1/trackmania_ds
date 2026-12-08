@@ -1,0 +1,172 @@
+# The race result screens (`0x020bdbf0`..`0x020c2054`)
+
+Mapped 2026-12-07. Not linked yet; the draft is `docs/drafts/unk_020bdbf0.cpp.txt` (compile it as
+`src/unk_020bdbf0.cpp` with `windows/match.py compile`, then `compare ... 020bdbf0 020c2054`).
+
+## Bounds
+
+The survey's range `0x020bdbf0`..`0x020c2230` holds two objects:
+
+- **`0x020bdbf0`..`0x020c2054`, this one**: Thumb with some ARM copies, `.data` `0x020e3500`..`0x020e3b78`, `.rodata`
+  `0x020db5ac`..`0x020db5bc` (a 16-byte table `{0, 4, 6, 10}`), no `.bss` of its own.
+- `0x020c2054`..`0x020c2230`: the clear-all query screen `Unk_020c2218` (index 0x6a), its own vtable (`0x020e3b78`) and
+  string pool. Linked separately (`src/unk_020c2054.cpp`).
+
+`.data`, in order: the nine vtables (`0x020e3500`..`0x020e3938`, 0x78 bytes each, 28 slots of `Unk_020bb914`), a 4-byte
+`-4` (`data_020e3938`), `"Memory allocation failure"` (`0x020e393c`, an `allocate` string, so the file has a
+`std::vector` or tree template copy that allocates), then one string pool `0x020e3958`..`0x020e3b77` ending with
+`"vector length error"`.
+
+## Classes
+
+All derive from one abstract base (named here `Unk_020e38c0` after its vtable; slot 15 is pure), which derives from
+`Unk_020bb914` (`src/unk_020bb914.h`). The base adds (its constructor is inlined into each derived constructor):
+
+| offset | what |
+|---|---|
+| `0xB4` | `u8`, set to 1 by the constructor; vf5 toggles it from `0xB5` |
+| `0xB5` | `u8`, cleared by vf3 |
+| `0xB8` | `s32`, set to -1 |
+| `0xBC`, `0x110`, `0x164` | three of overlay 2's 0x54-byte counters (`Unk_ov002_0210f04c`, constructor 0x0210f04c, destructor 0x0210efa0; declared in `src/unk_020c6010.cpp`) |
+
+Derived classes, in address order (the constructor ends each class's functions; vtable start is the `_ZTV` address):
+
+| class (ctor) | index | vtable | D1 / D0 | own virtuals |
+|---|---|---|---|---|
+| `Unk_020be9b8` | 0x31 | `0x020e36e0` | `0x020bdfd0` / `0x020be04c` | vf4 `be300`, vf11 `be26c`, vf15 `be9b0`, vf21 `be16c` (ARM), vf22 `be178` (ARM), vf25 `be284`, vf26 `be3cc` (0x5e4), vf27 `be334`; helper `be184` (vf11, vf25) |
+| `Unk_020bef3c` | 0x32 | `0x020e3758` | `0x020bdf08` / `0x020bdf68` | vf4 `bec1c`, vf9 `bea60`, vf15 `bee4c`, vf25 `beacc`, vf26 `bec90`, vf27 `bec50` |
+| `Unk_020bf250` | 0x30 | `0x020e3500` | `0x020bde84` / `0x020bdec4` | vf9 `bef98`, vf15 `befd8`, vf26 `bf08c` |
+| `Unk_020bf4a0` | 0x2f | `0x020e3668` | `0x020bdd7c` / `0x020bddbc` | vf5 `bf2a0`, vf15 `bf3dc` |
+| `Unk_020bf780` | 0x2e | `0x020e37d0` | `0x020bdcf8` / `0x020bdd38` | vf5 `bf4f0`, vf15 `bf66c` |
+| `Unk_020bf804` | 0x2d | `0x020e3578` | `0x020bde00` / `0x020bde40` | vf11 `bf7d0`, vf15 `bf7ec`, vf21 `be15c` (ARM, 0), vf22 `be164` (ARM, 0) |
+| `Unk_020bfb78` | 0x2c | `0x020e35f0` | `0x020bdc74` / `0x020bdcb4` | vf5 `bf858`, vf15 `bfa60`, vf23 `be150` (ARM, `"HUD/cell/HUD_UI_palette"`) |
+| `Unk_020bfee4` | 0x2b | `0x020e3848` | `0x020bdbf0` / `0x020bdc30` | vf5 `bfbcc`, vf15 `bfdcc` |
+| base `Unk_020e38c0` | — | `0x020e38c0` | `0x020be0d0` / `0x020be10c` (ARM) | vf3 `c14c8`, vf5 `c141c`, vf25 `c13f8`, vf26 `c1248` |
+
+The base's other functions (`0x020bff34`..`0x020c13f8`) are called only from this object: `bff34` (from be3cc,
+bec90), `c0020` (from vf26), `c0ec4` (from vf26) and what it calls (`c011c`, `c0260`, `c02f0`, `c089c` with `c04d0`,
+`c0604`, `c0664`, `c06c4`, then `c0914`, `c09fc`, `c0a94`, `c0b24`). `0x020c151c`..`0x020c2054` look like a
+tree's template code (`c151c` calls itself; `c16a8`, `c16cc` and `c151c` are called from be3cc and `c04d0`), with
+small helpers `c1bb0`..`c1f2c` and `c2014`.
+
+Notable strings: `"NetClientResult"`, `"NextRaceButton"`, `"MainMenuButton"`, `"HotSeat*"`, `"RetryButton"`,
+`"ViewReplayButton"`, `"NextPlatformButton"`, `"ChangeTrackButton"`, `"NextPuzzleButton"`, `"ModifyPuzzleButton"`,
+`"Difficulty*"`, `"PuzzleMode"`, `"PlatformMode"`, `"UnlockRaces"`, `"UnlockChallenges"`, `"%uc"`, `"%u"`,
+`"AuthorMedalAwarded"`, `"%d"`, `"RaceResultsTitle"`, `"PointsResult"`.
+
+## Order of the object's code
+
+D1/D0 of the eight derived classes first (Thumb: bfee4's, bfb78's, bf780's, bf4a0's, bf804's, bf250's, bef3c's,
+be9b8's), then the base's D1/D0 (ARM), then the ARM inline virtuals (bfb78 vf23, bf804 vf21/vf22, be9b8 vf21/vf22),
+then each class's functions ending with its constructor (be9b8, bef3c, bf250, bf4a0, bf780, bf804, bfb78, bfee4),
+then the base's functions, then the template copies. The ARM copies mean the class bodies are read in ARM mode
+(as for the keyboard's key class, `src/unk_020b00e8.cpp`); the derived D1/D0 being Thumb means their destructors are
+generated (implicit) at a Thumb place.
+
+## State per function
+
+92 functions; `match.py compare` on the draft (state of the last commit). The section order of what is written so
+far is the ROM's (derived D1/D0, base D1/D0, ARM inline virtuals, then each class's functions and constructor).
+
+Open:
+
+- `0x020bef98` (Unk_020bf250::vf9): 7 rows; the ROM loads `unk_928` with a register offset and reloads the offset
+  for the store, where the draft forms the address once. Not found yet (tried a dozen forms).
+- `0x020be3cc` (Unk_020be9b8::vf26, 0x5e4) and the base's helpers `0x020bff34`..`0x020c1248`: not written.
+- `0x020c151c`..`0x020c2014`: MSL template copies (a `std::sort` of 20-byte records with its static pivot counter
+  `data_020e3938`, a `std::vector` of them); not written.
+
+| ROM | kind | state |
+|---|---|---|
+| `020bdbf0` | 0x40 t | matches |
+| `020bdc30` | 0x44 t | matches |
+| `020bdc74` | 0x40 t | matches |
+| `020bdcb4` | 0x44 t | matches |
+| `020bdcf8` | 0x40 t | matches |
+| `020bdd38` | 0x44 t | matches |
+| `020bdd7c` | 0x40 t | matches |
+| `020bddbc` | 0x44 t | matches |
+| `020bde00` | 0x40 t | matches |
+| `020bde40` | 0x44 t | matches |
+| `020bde84` | 0x40 t | matches |
+| `020bdec4` | 0x44 t | matches |
+| `020bdf08` | 0x60 t | matches |
+| `020bdf68` | 0x68 t | matches |
+| `020bdfd0` | 0x7c t | matches |
+| `020be04c` | 0x84 t | matches |
+| `020be0d0` | 0x3c a | matches |
+| `020be10c` | 0x44 a | matches |
+| `020be150` | 0xc a | matches |
+| `020be15c` | 0x8 a | matches |
+| `020be164` | 0x8 a | matches |
+| `020be16c` | 0xc a | matches |
+| `020be178` | 0xc a | matches |
+| `020be184` | 0xe8 t | matches |
+| `020be26c` | 0x18 t | matches |
+| `020be284` | 0x7c t | matches |
+| `020be300` | 0x34 t | matches |
+| `020be334` | 0x98 t | matches |
+| `020be3cc` | 0x5e4 t | open |
+| `020be9b0` | 0x6 t | matches |
+| `020be9b8` | 0xa8 t | matches |
+| `020bea60` | 0x6c t | matches |
+| `020beacc` | 0x150 t | matches |
+| `020bec1c` | 0x34 t | matches |
+| `020bec50` | 0x40 t | matches |
+| `020bec90` | 0x1bc t | matches |
+| `020bee4c` | 0xf0 t | matches |
+| `020bef3c` | 0x5c t | matches |
+| `020bef98` | 0x40 t | open |
+| `020befd8` | 0xb4 t | matches |
+| `020bf08c` | 0x1c4 t | matches |
+| `020bf250` | 0x50 t | matches |
+| `020bf2a0` | 0x13c t | matches |
+| `020bf3dc` | 0xc4 t | matches |
+| `020bf4a0` | 0x50 t | matches |
+| `020bf4f0` | 0x17c t | matches |
+| `020bf66c` | 0x114 t | matches |
+| `020bf780` | 0x50 t | matches |
+| `020bf7d0` | 0x1a t | matches |
+| `020bf7ec` | 0x18 t | matches |
+| `020bf804` | 0x54 t | matches |
+| `020bf858` | 0x208 t | matches |
+| `020bfa60` | 0x118 t | matches |
+| `020bfb78` | 0x54 t | matches |
+| `020bfbcc` | 0x200 t | matches |
+| `020bfdcc` | 0x118 t | matches |
+| `020bfee4` | 0x50 t | matches |
+| `020bff34` | 0xec t | open |
+| `020c0020` | 0xfc t | open |
+| `020c011c` | 0x144 t | open |
+| `020c0260` | 0x90 t | open |
+| `020c02f0` | 0x1e0 t | open |
+| `020c04d0` | 0x134 t | open |
+| `020c0604` | 0x60 t | open |
+| `020c0664` | 0x60 t | open |
+| `020c06c4` | 0x1d8 t | open |
+| `020c089c` | 0x78 t | open |
+| `020c0914` | 0xe8 t | open |
+| `020c09fc` | 0x98 t | open |
+| `020c0a94` | 0x90 t | open |
+| `020c0b24` | 0x3a0 t | open |
+| `020c0ec4` | 0x384 t | open |
+| `020c1248` | 0x1b0 t | open |
+| `020c13f8` | 0x24 t | matches |
+| `020c141c` | 0xac t | matches |
+| `020c14c8` | 0x54 t | matches |
+| `020c151c` | 0x18c t | open |
+| `020c16a8` | 0x24 t | open |
+| `020c16cc` | 0x62 t | open |
+| `020c1730` | 0x1f2 t | open |
+| `020c1924` | 0x28c t | open |
+| `020c1bb0` | 0x6 t | open |
+| `020c1bb8` | 0x56 t | open |
+| `020c1c10` | 0x10 t | open |
+| `020c1c20` | 0x8 t | open |
+| `020c1c28` | 0x32 t | open |
+| `020c1c5c` | 0x4 t | open |
+| `020c1c60` | 0x8 t | open |
+| `020c1c68` | 0x28e t | open |
+| `020c1ef8` | 0x32 t | open |
+| `020c1f2c` | 0xe6 t | open |
+| `020c2014` | 0x40 t | open |

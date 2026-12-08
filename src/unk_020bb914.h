@@ -57,7 +57,13 @@ struct Unk_020bb914_15 {
 struct Unk_020bb914 : Unk_02042750 {
     u32 unk_10;  // the item the pad is on (0x020b8b6c)
     s32 unk_14;
-    u8 unk_18[0x64 - 0x18];
+    u8 unk_18;
+    u8 unk_19[0x1b - 0x19];
+    u8 unk_1B;
+    u8 unk_1C[0x24 - 0x1c];
+    Unk_0208e034* unk_24;  // the race result screens (src/unk_020bdbf0.cpp) hide them (0x0208c4d8)
+    Unk_0208e034* unk_28;
+    u8 unk_2C[0x64 - 0x2c];
     Unk_020bb914_Items unk_64;
     u8 unk_70[0x7c - 0x70];
     u8 unk_7C;
