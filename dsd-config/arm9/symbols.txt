@@ -5463,12 +5463,12 @@ func_020c8120 kind:function(thumb,size=0x174) addr:0x020c8120
 _ZN12Unk_020c846c3vf5Ei kind:function(thumb,size=0x164) addr:0x020c8294
 _ZN12Unk_020c846c3vf3Ei kind:function(thumb,size=0x74) addr:0x020c83f8
 _ZN12Unk_020c846cC2Em kind:function(thumb,size=0x90) addr:0x020c846c
-_ZSt4sortISt15__wrap_iteratorISt6vectorI12Unk_020bb9d0SaIS2_EEPS2_EPFbS2_S2_EEvT_S9_T0_ kind:function(thumb,size=0xa10) addr:0x020c84fc
+_ZSt4sortISt15__wrap_iteratorISt6vectorI12Unk_020bb9d0SaIS2_EEPS2_EPFbRKS2_S8_EEvT_SL_T0_ kind:function(thumb,size=0xa10) addr:0x020c84fc
 .L_020c8518 kind:label(thumb) addr:0x020c8518
 .L_020c8ef6 kind:label(thumb) addr:0x020c8ef6
 func_020c8f0c kind:function(thumb,size=0x106) addr:0x020c8f0c
 func_020c9014 kind:function(thumb,size=0x4) addr:0x020c9014
-_ZSt4sortISt16reverse_iteratorISt15__wrap_iteratorISt6vectorI12Unk_020bb9d0SaIS3_EEPS3_EEPFbS3_S3_EEvT_SL_T0_ kind:function(thumb,size=0xaa0) addr:0x020c9018
+_ZSt4sortISt16reverse_iteratorISt15__wrap_iteratorISt6vectorI12Unk_020bb9d0SaIS3_EEPS3_EEPFbRKS3_SK_EEvT_SN_T0_ kind:function(thumb,size=0xaa0) addr:0x020c9018
 .L_020c9036 kind:label(thumb) addr:0x020c9036
 .L_020c9a98 kind:label(thumb) addr:0x020c9a98
 func_020c9ab8 kind:function(thumb,size=0xe) addr:0x020c9ab8

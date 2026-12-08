@@ -13,6 +13,22 @@
 
 // A 0x48-byte item (0x020bb9d0 is its constructor): unk_00 the text of the name (data_020ffbe0's), then the three
 // values given. Unk_020c56ec (src/unk_020c4f64.cpp) sets the fields from unk_18 on.
+// REVISIT: the item's own text as a struct, as the ROM copies it with a byte loop in member order.
+struct Unk_020bb9d0_Text {
+    char unk_00[12];
+    operator char*() { return unk_00; }
+// REVISIT: the copy constructors only for docs/drafts/unk_020c70c0.cpp.txt, where std::sort's copies call the item's
+// out of line (0x020ca1d8); the ROM's swap (0x020c8f0c) is still not matched with them.
+#ifdef UNK_020BB9D0_COPY
+    Unk_020bb9d0_Text() {}
+    Unk_020bb9d0_Text(const Unk_020bb9d0_Text& o) {
+        for (int i = 0; i < 12; i++) {
+            unk_00[i] = o.unk_00[i];
+        }
+    }
+#endif
+};
+
 struct Unk_020bb9d0 {
     const char* unk_00;
     s32 unk_04;
@@ -21,7 +37,7 @@ struct Unk_020bb9d0 {
     s32 unk_10;
     s32 unk_14;
     u8 unk_18;
-    char unk_19[12];
+    Unk_020bb9d0_Text unk_19;
     fx32 unk_28;
     s32 unk_2C;
     s32 unk_30;
@@ -34,6 +50,12 @@ struct Unk_020bb9d0 {
     Unk_020bb9d0(const char* name, s32 a, s32 b, u8 c);
     // 0x020bb9a0: the same with the text itself. REVISIT: the parameter's type only has to differ from the name's.
     Unk_020bb9d0(char* text, s32 a, s32 b, u8 c);
+#ifdef UNK_020BB9D0_COPY
+    Unk_020bb9d0(const Unk_020bb9d0& o)
+        : unk_00(o.unk_00), unk_04(o.unk_04), unk_08(o.unk_08), unk_0C(o.unk_0C), unk_10(o.unk_10), unk_14(o.unk_14),
+          unk_18(o.unk_18), unk_19(o.unk_19), unk_28(o.unk_28), unk_2C(o.unk_2C), unk_30(o.unk_30), unk_34(o.unk_34), unk_38(o.unk_38),
+          unk_3C(o.unk_3C), unk_40(o.unk_40), unk_44(o.unk_44) {}
+#endif
 };
 
 // The items (unk_64): a vector of Unk_020bb9d0 (begin, size, capacity).
@@ -45,6 +67,14 @@ struct Unk_020bb914_Items {
     u32 unk_08;
 };
 extern "C" void func_020b9448(Unk_020bb914_Items* items, const Unk_020bb9d0* item);
+
+// REVISIT: unk_70 for the derived files: a std::vector of 12-byte entries (begin, size, capacity) as a plain struct,
+// as unk_64 is.
+struct Unk_020bb914_Vec {
+    void* unk_00;
+    u32 unk_04;
+    u32 unk_08;
+};
 
 // What vf15 fills in (the base keeps it at 0x2C; vf26 sets the defaults before calling vf15).
 struct Unk_020bb914_15 {
@@ -79,7 +109,7 @@ struct Unk_020bb914 : Unk_02042750 {
     Unk_0208e034* unk_28;
     u8 unk_2C[0x64 - 0x2c];
     Unk_020bb914_Items unk_64;
-    u8 unk_70[0x7c - 0x70];
+    Unk_020bb914_Vec unk_70;  // a vector of 12-byte entries (the items' nodes); Unk_020c846c reads its size
     u8 unk_7C;
     u8 unk_7D[0xb4 - 0x7d];
 #else

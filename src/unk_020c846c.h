@@ -19,6 +19,11 @@
 
 // The object at data_ov002_0212e240 (overlay 2); the screens set unk_14C and unk_150 to the entry chosen
 // (src/unk_020b1070.cpp has the rest of what is known of it).
+// A saved entry's name. REVISIT: its real type is not known; a struct, as the ROM copies it with a byte loop.
+struct Unk_020c846c_Name {
+    char unk_00[12];
+};
+
 struct Unk_020c846c_ov002 {
     u8 unk_00[0x14c];
     s32 unk_14C;
@@ -26,19 +31,19 @@ struct Unk_020c846c_ov002 {
 };
 extern "C" Unk_020c846c_ov002* data_ov002_0212e240;
 
-// The two orders the items are sorted by (0x020c7480, 0x020c7548), on copies of the items.
-// REVISIT: by value, as the ROM's sort copies make a copy of each item for a compare; C names, as their real names are
-// not known.
+// The two orders the items are sorted by (0x020c7480: the saved dates, newest first; 0x020c7548: the names).
+// REVISIT: C names, as their real names are not known.
 extern "C" {
-bool func_020c7480(Unk_020bb9d0 a, Unk_020bb9d0 b);
-bool func_020c7548(Unk_020bb9d0 a, Unk_020bb9d0 b);
+bool func_020c7480(const Unk_020bb9d0& a, const Unk_020bb9d0& b);
+bool func_020c7548(const Unk_020bb9d0& a, const Unk_020bb9d0& b);
 }
 
-typedef bool (*Unk_020c846c_Cmp)(Unk_020bb9d0 a, Unk_020bb9d0 b);
+typedef bool (*Unk_020c846c_Cmp)(const Unk_020bb9d0& a, const Unk_020bb9d0& b);
 typedef std::vector<Unk_020bb9d0> Unk_020c846c_Vec;
 
 // REVISIT: std::sort's copies are made in the base's object (0x020c84fc, 0x020c9018); the derived classes' files only
 // call them. Declaring the two specialisations keeps them from making copies of their own.
+#ifndef UNK_020C846C_OWN
 namespace std {
 template <>
 void sort<Unk_020c846c_Vec::iterator, Unk_020c846c_Cmp>(Unk_020c846c_Vec::iterator first,
@@ -48,13 +53,14 @@ void sort<Unk_020c846c_Vec::reverse_iterator, Unk_020c846c_Cmp>(Unk_020c846c_Vec
                                                                Unk_020c846c_Vec::reverse_iterator last,
                                                                Unk_020c846c_Cmp cmp);
 }  // namespace std
+#endif
 
 #include <nitro/code32.h>
 
 struct Unk_020c846c : Unk_020bb914 {
     u8 unk_B4;
     s32 unk_B8;  // the order of the items (vf15)
-    u32 unk_BC;
+    s32 unk_BC;
     s32 unk_C0;  // the entry chosen (vf9)
     s32 unk_C4;
     s32 unk_C8;
@@ -70,7 +76,7 @@ struct Unk_020c846c : Unk_020bb914 {
     u32 unk_F0;
     Unk_0203fb84_T<Unk_02057d90> unk_F4;
     Unk_0203fb84_T<Unk_02057d90> unk_F8;
-    char unk_FC[60][12];  // the entries' names
+    Unk_020c846c_Name unk_FC[60];  // the entries' names
 
     Unk_020c846c(u32 index);
     virtual ~Unk_020c846c() {}
