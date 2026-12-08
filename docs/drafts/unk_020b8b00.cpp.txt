@@ -5,6 +5,7 @@
 // its own functions (Thumb, with ARM getters) in the reverse of their order here, then the std::vector copies of its
 // two vectors (0x020bba1c..0x020bc444).
 // Names are placeholders except where the code shows what a thing is.
+#define UNK_020BB914_OWN 1
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
@@ -33,7 +34,6 @@ struct Unk_020bb914_70 {
 };
 
 // REVISIT: the full layout, only for this object (src/unk_020bb914.h keeps byte arrays for the derived files).
-#define UNK_020BB914_OWN 1
 #define UNK_020BB914_OWN_FIELDS                                                                                      \
     Unk_Ptr<Unk_0208e034> unk_1C;                                                                                    \
     Unk_Ptr<Unk_0208e034> unk_20;                                                                                    \
@@ -103,6 +103,7 @@ Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int 
                             fx32 width);
 Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
 void func_02090c38(Unk_0208b3b8* g, const Unk_02091090_Entry* e);
+void func_020b8be4(Unk_020bb914* p);
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 }
 
@@ -363,6 +364,135 @@ void Unk_020bb914::vf7(u32 a, s32 b, s32 c, s32 d, s32 e) {
     unk_94 = 1;
 }
 
+// REVISIT: the number of a menu's selected node (-1: none); a helper for the temporary's place on the stack.
+static inline s32 Unk_selectedOf(Unk_02090a08* m) {
+    Unk_Ptr<Unk_0208e034> p = m->func_020ba574();
+    return p.ptr != 0 ? (s32)p.ptr->unk_08 : -1;
+}
+
+void Unk_020bb914::vf25(int arg) {
+    func_020ba594().ptr->func_020901f8();
+    Unk_0203fb84_T<Unk_02090a08> t = func_020b9428();
+    u32 old = unk_10;
+    s32 sel = Unk_selectedOf(t.ptr);
+    if (sel >= 0 && sel < unk_64.size()) {
+        unk_10 = sel;
+    }
+    s32 r = t.ptr->func_020901f8();
+    switch (r) {
+    case 1000:
+        if (unk_64.size() == 0) {
+            vf11();
+        } else {
+            Unk_020bb9d0* e = &unk_64[unk_10];
+            if (e->unk_04 != 152) {
+                if (!vf9(unk_10)) {
+                    break;
+                }
+                s32 kind = 0;
+                if (e->unk_0C) {
+                    switch (e->unk_04) {
+                    case 5:
+                    case 100:
+                    case 101:
+                    case 102:
+                    case 104:
+                        kind = 2;
+                        break;
+                    default:
+                        kind = 1;
+                        break;
+                    }
+                }
+                vf7(e->unk_04, e->unk_08, 0, kind, 1);
+                return;
+            } else {
+                vf11();
+            }
+        }
+        break;
+    case 1001:
+        if (vf10()) {
+            vf7(unk_2C.unk_04, unk_2C.unk_0C, 0, 0, 1);
+        }
+        break;
+    case 1006:
+        unk_10--;
+        if ((s32)unk_10 < 0) {
+            unk_10 = unk_64.size() - 1;
+        }
+        t.ptr->func_020900a8(unk_10);
+        break;
+    case 1007:
+        unk_10++;
+        if (unk_10 >= unk_64.size()) {
+            unk_10 = 0;
+        }
+        t.ptr->func_020900a8(unk_10);
+        break;
+    default:
+        if (r >= 0 && r < unk_64.size()) {
+            vf17(r);
+        } else {
+            vf14();
+        }
+        break;
+    }
+    u32 n = unk_2C.unk_10;
+    if (unk_64.size() > n) {
+        BOOL moved = FALSE;
+        fx32 step = (0x90000 - unk_2C.unk_18) / n;
+        if (unk_2C.unk_1C != 0) {
+            step = unk_2C.unk_1C;
+        }
+        if (sel == unk_70[n - 1].unk_00.ptr->unk_08 &&
+            unk_70[unk_70.size() - 1].unk_00.ptr->unk_08 < unk_64.size() - 1) {
+            func_020b9428().ptr->func_020905a8(unk_70[0].unk_00);
+            for (u32 j = 1; j < unk_70.size(); j++) {
+                unk_70[j].unk_00.ptr->unk_68 = 0;
+                s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->unk_30.x;
+                unk_70[j].unk_00.ptr->func_0208c7ec(unk_2C.unk_20 - w, unk_2C.unk_18 + (j - 1) * step, 4);
+                unk_70[j - 1] = unk_70[j];
+                unk_70[j - 1].unk_08.ptr->func_0208c4d8(1);
+            }
+            Unk_Vec2 pos(unk_2C.unk_20, unk_2C.unk_18 + (unk_2C.unk_10 - 1) * step);
+            Unk_020bb914_70 e = func_020b8f50(unk_70[unk_2C.unk_10 - 2].unk_00.ptr->unk_08 + 1, &pos);
+            e.unk_08.ptr->func_0208c4d8(0);
+            func_020b9428().ptr->func_0209073c(e.unk_00);
+            unk_70[unk_2C.unk_10 - 1] = e;
+            moved = TRUE;
+        }
+        if (sel == unk_70[0].unk_00.ptr->unk_08 && sel > 0) {
+            func_020b9428().ptr->func_020905a8(unk_70[unk_70.size() - 1].unk_00);
+            for (s32 j = unk_70.size() - 2; j >= 0; j--) {
+                unk_70[j].unk_00.ptr->unk_68 = 0;
+                s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->unk_30.x;
+                unk_70[j].unk_00.ptr->func_0208c7ec(unk_2C.unk_20 - w, unk_2C.unk_18 + (j + 1) * step, 4);
+                unk_70[j + 1] = unk_70[j];
+                unk_70[j + 1].unk_08.ptr->func_0208c4d8(1);
+            }
+            unk_70[unk_70.size() - 1].unk_08.ptr->func_0208c4d8(0);
+            Unk_Vec2 pos(unk_2C.unk_20, unk_2C.unk_18);
+            Unk_020bb914_70 e = func_020b8f50(unk_70[1].unk_00.ptr->unk_08 - 1, &pos);
+            func_020b9428().ptr->func_0209073c(e.unk_00);
+            unk_70[0] = e;
+            moved = TRUE;
+        }
+        if (moved) {
+            s32 k = 0;
+            for (u32 j = 0; j < unk_70.size(); j++) {
+                unk_70[j].unk_00.ptr->unk_68 = k;
+                k += 4;
+            }
+        }
+    }
+    if (old != unk_10) {
+        func_020b9bb8();
+        vf8(unk_10);
+    }
+    func_020b8be4(this);
+}
+
 void Unk_020bb914::func_020b9bb8() {
     if (unk_1C.ptr != 0) {
         if (unk_70.size() != 0 && unk_10 != 0) {
@@ -490,7 +620,7 @@ void func_020b9448(Unk_020bb914_Items* items, const Unk_020bb9d0* item) {
 
 
 void Unk_020bb914::func_020b92c4() {
-    Unk_Ptr<Unk_02090a08> t = func_020b9428();
+    Unk_0203fb84_T<Unk_02090a08> t = func_020b9428();
     for (u32 i = 0; i < unk_70.size(); i++) {
         t.ptr->func_020905a8(unk_70[i].unk_00);
         unk_70[i] = Unk_020bb914_70();
@@ -501,15 +631,14 @@ void Unk_020bb914::func_020b92c4() {
 }
 
 void Unk_020bb914::vf16(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    u32 n;
     fx32 y = unk_2C.unk_18;
     s32 k = 0;
-    u32 n = unk_2C.unk_10;
+    n = unk_2C.unk_10;
     if (unk_64.size() <= n) {
         n = unk_64.size();
     }
-    if (n > unk_70.capacity()) {
-        unk_70.reserve(n);
-    }
+    unk_70.reserve(n);
     fx32 step = (0x90000 - unk_2C.unk_18) / unk_2C.unk_10;
     if (unk_2C.unk_1C != 0) {
         step = unk_2C.unk_1C;

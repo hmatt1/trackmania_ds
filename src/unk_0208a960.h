@@ -342,7 +342,17 @@ struct Unk_02090a08 : Unk_020065f0 {
     void func_020905a8(Unk_Ptr<Unk_0208e034> node);
     void func_0209073c(Unk_Ptr<Unk_0208e034> node);
     void func_02090820(fx32 x, fx32 y);
+#ifdef UNK_020BB914_OWN
+    // REVISIT: an ARM copy in the base screen's object (0x020ba574); in-class there only, under code32.
+#include <nitro/code32.h>
+    Unk_Ptr<Unk_0208e034> func_020ba574() { return unk_14; }
+#else
+    Unk_Ptr<Unk_0208e034> func_020ba574();
+#endif
 };
+#ifdef UNK_020BB914_OWN
+#include <nitro/codereset.h>
+#endif
 
 extern "C" s32 func_0208a960(Unk_0208afe0* f, const char* s);
 extern "C" void func_0208a9fc(Unk_Size* size, Unk_0208afe0* f, const char* s, std::vector<Unk_0208b3b8>& glyphs,

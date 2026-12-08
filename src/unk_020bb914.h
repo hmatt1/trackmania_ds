@@ -96,7 +96,7 @@ struct Unk_020bb914 : Unk_02042750 {
     virtual void vf6(u32 flags);
     virtual void vf7(u32 a, s32 b, s32 c, s32 d, s32 e);
 #ifndef UNK_020BB914_OWN
-    virtual void vf8();
+    virtual void vf8(u32 i);
     virtual BOOL vf9(u32 i);
     virtual BOOL vf10();
     virtual void vf11();
@@ -107,7 +107,7 @@ struct Unk_020bb914 : Unk_02042750 {
     // REVISIT: the base's small virtual functions are ARM copies at the start of its object (0x020b8b00..), the
     // copies of a vtable's inline functions; each of vf21..vf24 has a string pool of its own, as in-class functions
     // do. Defined in the class body only for the base's object, so the derived classes' files make no copies.
-    virtual void vf8() {}
+    virtual void vf8(u32 i) {}
     virtual BOOL vf9(u32 i) { return 1; }
     virtual BOOL vf10() { return 1; }
     virtual void vf11() {}
@@ -145,7 +145,7 @@ struct Unk_020bb914 : Unk_02042750 {
 #else
     // REVISIT: inline (ARM copies after their first callers).
     Unk_Ptr<Unk_02090a08> func_020ba594() { return unk_80; }
-    Unk_Ptr<Unk_02090a08> func_020b9428() { return unk_84; }
+    Unk_0203fb84_T<Unk_02090a08> func_020b9428() { return unk_84.ptr; }
 #endif
     // vf6 calls it with the two counted pointers (0x80, 0x84) as vf2 calls vf26.
 #ifndef UNK_020BB914_OWN
