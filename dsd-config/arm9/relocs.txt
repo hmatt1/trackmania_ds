@@ -20792,13 +20792,13 @@ from:0x020b13b8 kind:load to:0x020ffc60 module:main
 from:0x020b13c4 kind:load to:0x02006160 module:main
 from:0x020b13d8 kind:arm_call to:0x02124204 module:overlay(2)
 from:0x020b13e0 kind:arm_call_thumb to:0x02077280 module:main
-from:0x020b13ec kind:load to:0x020e2ec8 module:main
+from:0x020b13ec kind:load to:0x020e2ec0 add:0x8 module:main
 from:0x020b1400 kind:arm_call to:0x02124204 module:overlay(2)
-from:0x020b140c kind:load to:0x020e2ec8 module:main
+from:0x020b140c kind:load to:0x020e2ec0 add:0x8 module:main
 from:0x020b141c kind:arm_call to:0x021242c0 module:overlay(2)
 from:0x020b1434 kind:arm_call to:0x0211b50c module:overlay(2)
 from:0x020b143c kind:arm_call to:0x0211b320 module:overlay(2)
-from:0x020b144c kind:load to:0x020e2ec8 module:main
+from:0x020b144c kind:load to:0x020e2ec0 add:0x8 module:main
 from:0x020b1450 kind:load to:0x0212e5c0 module:overlay(2)
 from:0x020b146a kind:thumb_call_arm to:0x02115bf8 module:overlay(2)
 from:0x020b1482 kind:thumb_call_arm to:0x0202a18c module:main
