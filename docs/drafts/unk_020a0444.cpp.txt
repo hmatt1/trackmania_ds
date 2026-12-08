@@ -83,6 +83,7 @@ extern "C" {
 extern Unk_020a79ac* data_020ffca4;
 extern Unk_0203ddb0* data_020f35dc;
 extern Unk_027e0bac* data_027e0bac;
+void func_020a7614(Unk_020a79ac* p, s32 a);
 void func_020a76c8(Unk_020a79ac* p);
 void func_020a78cc(Unk_020a79ac* p, s32 a);
 void func_020a78ec(Unk_020a79ac* p, s32 a);
@@ -681,6 +682,114 @@ void Unk_020a58ac::func_020a13e8(int i, const Unk_020738a0_Vec& to, const Unk_02
     seg.unk_0C.z = FX_Mul32x64c(seg.unk_0C.z, inv);
     Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, &unk_1B4[i]);
 }
+
+// 0x020a0a74 (called from 0x020a17c0 for each wheel): the wheel's first hit in unk_1B4[i] pushes the body back. The
+// wheel's point p moved by this frame's and last frame's matrices gives its velocity; the impulse along the hit's
+// normal (with the collision elasticity unk_088, a mass of 10 and an inertia of 2) goes to unk_120 and unk_32C; after
+// 8 frames in the air a spin (unk_12C); the normal less 3/4 of the lever arm, flattened and scaled by the depth, to
+// unk_10C; the hit's point and normal to unk_148 and unk_13C; a rumble; the list is cleared.
+// REVISIT: far off (windows/normdiff.py: 333, 217 with --noregs; frame 148 bytes, the ROM's 164). Found so far: a - b
+// is taken before FX_Inv, x then y then z; the lever arm r is built z, y, x (a 3-argument constructor); the moved point
+// a is copied out of its MTX_MultVec43 temporary (the ROM keeps it in registers across the second call). Not found: the
+// ROM's r x n uses full 64 x 64 multiplies (umull and two mla) with the signs of r and n spilled at the start; s64
+// locals give smull, as Vec::cross does.
+#define V3(f) (*(Unk_020738a0_Vec*)&(f))
+static inline Unk_020738a0_Vec func_020a0a74_mul(const Unk_020738a0_Vec& v, const Unk_020a58ac_Mtx& m) {
+    Unk_020738a0_Vec r = v;
+    MTX_MultVec43(&r, (const MtxFx43*)&m, &r);
+    return r;
+}
+void Unk_020a58ac::func_020a0a74(int i, const Unk_020738a0_Vec& p) {
+    if (unk_36A) {
+        return;
+    }
+    if (unk_3F4 > 6) {
+        return;
+    }
+    if (unk_1B4[i].size() == 0) {
+        return;
+    }
+    const Unk_0205d438_Hit& h = unk_1B4[i][0];
+    Unk_020738a0_Vec ta = p;
+    MTX_MultVec43(&ta, (const MtxFx43*)&unk_0D4, &ta);
+    Unk_020738a0_Vec a = ta;
+    Unk_020738a0_Vec tb = p;
+    MTX_MultVec43(&tb, (const MtxFx43*)&unk_298, &tb);
+    Unk_020738a0_Vec d;
+    d.x = a.x - tb.x;
+    d.y = a.y - tb.y;
+    d.z = a.z - tb.z;
+    fx32 inv = FX_Inv(0x44);
+    Unk_020738a0_Vec v(FX_Mul(d.x, inv), FX_Mul(d.y, inv), FX_Mul(d.z, inv));
+    Unk_020738a0_Vec r(a.x - unk_0D4.row3.x, a.y - unk_0D4.row3.y, a.z - unk_0D4.row3.z);
+#define n (*(const Unk_020738a0_Vec*)&h.unk_14)
+    fx32 vn = v.dot(n);
+    if (vn >= 0) {
+        vn = 0;
+    }
+    fx32 imp = FX_Mul(-(unk_088 + FX32_ONE), vn);
+    s64 rx = r.x;
+    s64 ry = r.y;
+    s64 rz = r.z;
+    s64 nx = n.x;
+    s64 ny = n.y;
+    s64 nz = n.z;
+    Unk_020738a0_Vec c;
+    c.x = (fx32)((ry * nz - rz * ny + 0x800) >> FX32_SHIFT);
+    c.y = (fx32)((rz * nx - rx * nz + 0x800) >> FX32_SHIFT);
+    c.z = (fx32)((rx * ny - ry * nx + 0x800) >> FX32_SHIFT);
+    fx32 j = func_020a0350_div(imp, FX_Inv(0xa000) + FX_Div(c.dot(c), 0x1ffe));
+    Unk_020738a0_Vec J(FX_Mul(n.x, j), FX_Mul(n.y + FX32_ONE, j), FX_Mul(n.z, j));
+    J.y = FX_Mul(J.y, n.y);
+    if (unk_334 > 8) {
+        Unk_020738a0_Vec t = r;
+        t.normalize();
+        t.y = -t.y;
+        t.x = -t.x;
+        t.z = -t.z;
+        t.y = FX_Mul(t.y, 0x333);
+        Unk_020738a0_Vec u = t.cross(n);
+        fx32 k = (0x3000 - h.unk_00) / 2;
+        if (k < 0) {
+            k = 0;
+        }
+        k = FX_Mul(k, 0x3c000);
+        u.x = FX_Mul(u.x, k);
+        u.y = FX_Mul(u.y, k);
+        u.z = FX_Mul(u.z, k);
+        fx32 s = FX_Mul(n.y, 0x19a);
+        if (s < 0) {
+            s = -s;
+        }
+        u.x = FX_Mul(u.x, s);
+        u.z = FX_Mul(u.z, s);
+        if (!unk_3FB) {
+            u.y = -u.y;
+        }
+        V3(unk_12C) += u;
+        unk_32C += VEC_Mag(&u);
+    }
+    fx32 f = FX_Div(FX32_ONE, 0xa000);
+    Unk_020738a0_Vec g(FX_Mul(J.x, f), FX_Mul(J.y, f), FX_Mul(J.z, f));
+    V3(unk_120) += g;
+    V3(unk_148) = *(const Unk_020738a0_Vec*)&h.unk_08;
+    Unk_020738a0_Vec w(n.x - FX_Mul(r.x, 0xc00), n.y - FX_Mul(r.y, 0xc00), n.z - FX_Mul(r.z, 0xc00));
+    w.normalize();
+    w.y = 0;
+    fx32 q = FX_Mul(h.unk_00, 0x4400);
+    w.x = FX_Mul(w.x, q);
+    w.y = FX_Mul(w.y, q);
+    w.z = FX_Mul(w.z, q);
+    V3(unk_10C) += w;
+    V3(unk_13C) += n;
+    unk_138++;
+    func_020a7614(Unk_020a79ac_getInstance(), unk_300);
+    unk_1B4[i].clear();
+    unk_30C = 1;
+    unk_32C += VEC_Mag(&J);
+}
+#undef n
+#undef V3
 
 // 0x020a074c, OK (step 1 of func_020a5320): the surface most wheels are on (unk_244[i]->unk_44; -1 none) scales the
 // vehicle's surface numbers (unk_000 into unk_018); surfaces 4, 7, 8, 9 and 10 under any wheel set flags (rumble,

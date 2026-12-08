@@ -359,6 +359,7 @@ struct Unk_020a58ac {
     u8 func_020a1550(Unk_020a58ac_244* w, const std::vector<Unk_0205d438_Hit>& hits);
     void func_020a15f0(Unk_020a58ac_244* w, std::vector<Unk_0205d438_Hit>* hits);
     void func_020a17c0();
+    void func_020a0a74(int i, const Unk_020738a0_Vec& p);
     void func_020a25a8();
     void func_020a2238(const Unk_020069b8& id);
     void func_020a2e18(const Unk_020069b8& id);
