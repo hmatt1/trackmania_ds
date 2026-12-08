@@ -57,7 +57,9 @@ struct Unk_027e0bb4 {
     u32 unk_28;  // how many 0x02120068 counts
     u8 unk_2C[8];
     s32 unk_34;
-    u8 unk_38[0x244 - 0x38];
+    u8 unk_38[0x23c - 0x38];
+    s32 unk_23C;  // compared with an index by src/unk_020aa35c.cpp
+    u8 unk_240[4];
 
     Unk_027e0bb4();
     ~Unk_027e0bb4();
