@@ -82,7 +82,7 @@ struct Unk_020c846c : Unk_020bb914 {
         unk_D4 = 1;
         return 1;
     }
-    virtual void vf14();
+    virtual void vf14(s32 r);
     virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
     virtual void vf18();
     virtual const char* vf19() { return "Editor/Screen/PauseTopBG"; }

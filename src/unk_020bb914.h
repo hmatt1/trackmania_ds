@@ -102,7 +102,7 @@ struct Unk_020bb914 : Unk_02042750 {
     virtual void vf11();
     virtual void vf12();
     virtual void vf13();
-    virtual void vf14();
+    virtual void vf14(s32 r);  // r: what the tree's func_020901f8 returned (not an item)
 #else
     // REVISIT: the base's small virtual functions are ARM copies at the start of its object (0x020b8b00..), the
     // copies of a vtable's inline functions; each of vf21..vf24 has a string pool of its own, as in-class functions
@@ -113,7 +113,7 @@ struct Unk_020bb914 : Unk_02042750 {
     virtual void vf11() {}
     virtual void vf12() {}
     virtual void vf13() {}
-    virtual void vf14() {}
+    virtual void vf14(s32 r) {}
 #endif
     virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) = 0;
     virtual void vf16(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);

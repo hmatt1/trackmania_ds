@@ -442,7 +442,7 @@ void Unk_020bb914::vf25(int arg) {
         if (r >= 0 && r < unk_64.size()) {
             vf17(r);
         } else {
-            vf14();
+            vf14(r);
         }
         break;
     }
