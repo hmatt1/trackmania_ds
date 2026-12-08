@@ -20,10 +20,72 @@ struct Unk_020f362c {
     virtual void vf5(u8 v);
 };
 
+// The tables of the game's progression and shops (src/unk_020bc444.cpp reads them from the scripts
+// "config/<name>"): the platform (unk_08) and puzzle (unk_1AC) levels, 15 each (a * 3 + b), the races (unk_44, 90),
+// the three lists of blocks (unk_1E8, counts unk_4E8), the tracks (unk_4F4) and skins (unk_5B8) of the shops.
+// unk_04 holds flags (0x020bc444 sets one; bits 1, 2 and 3 are tested).
+struct Unk_020ffd2c_Platform {
+    u8 unk_00;  // its index
+    u8 unk_01;  // its difficulty (an index into "practice", "easy", ... "custom"; 7 none)
+    u8 unk_02[6];
+    s16 unk_08;
+};
+struct Unk_020ffd2c_Race {
+    u8 unk_00;  // its index
+    u8 unk_01;  // its difficulty
+    u8 unk_02;
+    u8 unk_03[3];
+    s16 unk_06;
+};
+struct Unk_020ffd2c_Puzzle {
+    u8 unk_00;  // its index
+    u8 unk_01;  // its difficulty
+    u8 unk_02[3];
+    s32 unk_08;
+    s32 unk_0C;
+    s32 unk_10;
+    s16 unk_14;
+};
+struct Unk_020ffd2c_Block {
+    s16 unk_00;
+    u8 unk_02;
+    u8 unk_03;
+    u8 unk_04;
+    char* unk_08;
+    s32 unk_0C;
+    s32 unk_10;
+    s32 unk_14;
+    s32 unk_18;
+};
+struct Unk_020ffd2c_Track {
+    u8 unk_00;
+    s16 unk_02;
+    s32 unk_04;
+    s32 unk_08;
+    u8 unk_0C;
+    u8 unk_0D;
+    char* unk_10;
+};
+struct Unk_020ffd2c_Skin {
+    u8 unk_00;
+    s16 unk_02;
+    s32 unk_04;
+    u8 unk_08;
+    u8 unk_09;
+    char* unk_0C;
+};
 struct Unk_020ffd2c {
-    u32 unk_00;
+    u8 unk_00;
     u32 unk_04;
-    u8 unk_08[0x678];
+    Unk_020ffd2c_Platform* unk_08[15];
+    Unk_020ffd2c_Race* unk_44[90];
+    Unk_020ffd2c_Puzzle* unk_1AC[15];
+    Unk_020ffd2c_Block* unk_1E8[3][64];
+    u32 unk_4E8[3];
+    Unk_020ffd2c_Track* unk_4F4[48];
+    u32 unk_5B4;
+    Unk_020ffd2c_Skin* unk_5B8[49];
+    u32 unk_67C;
     Unk_020ffd2c();
 };
 
