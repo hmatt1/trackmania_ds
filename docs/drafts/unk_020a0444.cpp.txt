@@ -41,6 +41,22 @@ static inline fx32 func_020a0350_div(fx32 a, fx32 b) {
 
 extern "C" s32 data_020dd388;
 
+// .data 0x020e1e68 (0x333): the cap of the wheels' turn that 0x020a25a8 gives overlay 2's object.
+fx32 data_020e1e68 = 0x333;
+
+// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi); src/unk_02046e5c.cpp has the same helper.
+static inline int func_020a25a8_radToIdx(fx32 rad) {
+    BOOL neg = rad < 0 ? TRUE : FALSE;
+    if (neg) {
+        rad = -rad;
+    }
+    rad = FX_ModS32(rad, 0x6488);
+    if (neg) {
+        rad = 0x6488 - rad;
+    }
+    return rad * 0xffff / 0x6488;
+}
+
 // The vehicles' settings (src/unk_020a863c.cpp); only func_020a87f4 is called here.
 struct Unk_020ffca8 {
     BOOL func_020a863c(int i, Unk_020ffca8_Surface* out);
@@ -386,6 +402,119 @@ void Unk_020a58ac::func_020a2e18(const Unk_020069b8& id) {
     func_020a2f1c();
     unk_218 = FX_Inv(unk_030);
     unk_21C = FX_Inv(unk_034);
+}
+
+// 0x020a25a8 (step 9 of func_020a5320, and 0x020a2e48): the wheels turned (by the speed; the rear ones by overlay 2's
+// spin when it is faster) and their surface noted; then, with overlay 2's object (unk_304), each wheel's matrix: the
+// body's rows, the wheel's place, its roll (unk_38), the front ones' steering (unk_2F8), and in the desert the tilt
+// (unk_3AC: one side's wheels raised along row 1 and the matrix turned about row 2).
+// REVISIT: 8 rows off, stack slots only: the ROM spills spin after the cosine and -speed (sp + 20), this before them
+// (sp + 12). The slots follow the order of declaration (contact declared first moved it to sp + 8 as in the ROM); spin
+// read in the loop is not hoisted, nor through a local pointer.
+void Unk_020a58ac::func_020a25a8() {
+    unk_2F8 = 0;
+    unk_2F8 = FX_Mul(unk_250, unk_058);
+    MtxFx43 steer;
+    fx32 a = unk_2F8;
+    MTX_RotY43(&steer, FX_SinIdx(func_020a25a8_radToIdx(a)), FX_CosIdx(func_020a25a8_radToIdx(a)));
+    MtxFx43 tilt;
+    if (unk_3FA) {
+        fx32 b = unk_3AC;
+        const VecFx32* axis = &unk_0D4.row2;
+        MTX_RotAxis43(&tilt, axis, FX_SinIdx(func_020a25a8_radToIdx(b)), FX_CosIdx(func_020a25a8_radToIdx(b)));
+    }
+    u8 contact;
+    fx32 spin = unk_308->unk_3C;
+    fx32 speed = unk_220;
+    for (int i = 0; i < 4; i++) {
+        std::vector<Unk_0205d438_Hit>& hits = unk_154[i];
+        if (i < 2) {
+            unk_244[i]->func_01fff25c(speed);
+        } else if ((spin < 0 ? -spin : spin) > (speed < 0 ? -speed : speed)) {
+            unk_244[i]->func_01fff25c(spin);
+        } else {
+            unk_244[i]->func_01fff25c(speed);
+        }
+        s32 surf = 0;
+        if (hits.size() != 0) {
+            surf = hits[0].unk_20;
+        }
+        unk_244[i]->unk_44 = surf;
+        if (unk_304 != 0 && unk_314) {
+            Unk_020738a0_Vec p = unk_244[i]->func_01fff384(unk_0D4);
+            contact = unk_244[i]->unk_00;
+            Unk_020a58ac_Mtx m;
+            m.row0 = unk_0D4.row0;
+            m.row1 = unk_0D4.row1;
+            m.row2 = unk_0D4.row2;
+            m.row3 = p;
+            MtxFx43 roll;
+            fx32 c = unk_244[i]->unk_38;
+            MTX_RotX43(&roll, FX_SinIdx(func_020a25a8_radToIdx(c)), FX_CosIdx(func_020a25a8_radToIdx(c)));
+            if (unk_3FA) {
+                fx32 t = unk_3AC;
+                if (t > 0 && (i == 0 || i == 2)) {
+                    if (t > 0x333) {
+                        contact = 0;
+                    }
+                    fx32 k = FX_Mul(t, 0x1333);
+                    Unk_020738a0_Vec r = unk_0D4.row1;
+                    Unk_020738a0_Vec d(FX_Mul(r.x, k), FX_Mul(r.y, k), FX_Mul(r.z, k));
+                    m.row3 += d;
+                    MTX_Concat33((MtxFx33*)&m, (MtxFx33*)&tilt, (MtxFx33*)&m);
+                } else if (t < 0 && (i == 1 || i == 3)) {
+                    if (t < -0x333) {
+                        contact = 0;
+                    }
+                    fx32 k = FX_Mul(-t, 0x1333);
+                    Unk_020738a0_Vec r = unk_0D4.row1;
+                    Unk_020738a0_Vec d(FX_Mul(r.x, k), FX_Mul(r.y, k), FX_Mul(r.z, k));
+                    m.row3 += d;
+                    MTX_Concat33((MtxFx33*)&m, (MtxFx33*)&tilt, (MtxFx33*)&m);
+                }
+            }
+            if (i >= 2) {
+                Unk_020a58ac_244*& wheel = unk_244[i];
+                s32 surface = hits.size() == 0 ? -1 : hits[0].unk_20;
+                MtxFx43 w;
+                MI_CpuCopyFast(&roll, &w, sizeof(MtxFx43));
+                MTX_Concat43(&w, (MtxFx43*)&m, &w);
+                unk_304->func_0210bfb8(i, &w, contact, surface, wheel->func_01fff35c());
+            } else {
+                Unk_020a58ac_244*& wheel = unk_244[i];
+                s32 surface = hits.size() == 0 ? -1 : hits[0].unk_20;
+                MtxFx43 w;
+                MtxFx43 rs;
+                MI_CpuCopyFast(&roll, &rs, sizeof(MtxFx43));
+                MTX_Concat43(&rs, &steer, &rs);
+                MI_CpuCopyFast(&rs, &w, sizeof(MtxFx43));
+                MTX_Concat43(&w, (MtxFx43*)&m, &w);
+                unk_304->func_0210bfb8(i, &w, contact, surface, wheel->func_01fff35c());
+            }
+            if (i >= 2) {
+                unk_304->func_0210c00c(i, (MtxFx43*)&m);
+            } else {
+                MtxFx43 w;
+                MI_CpuCopyFast(&steer, &w, sizeof(MtxFx43));
+                MTX_Concat43(&w, (MtxFx43*)&m, &w);
+                unk_304->func_0210c00c(i, &w);
+            }
+        }
+    }
+    if (unk_304 == 0) {
+        return;
+    }
+    fx32 turn = func_020a0350_div(FX_Mul(speed, 0x44), unk_244[0]->unk_34);
+    fx32 v;
+    if (turn < -data_020e1e68) {
+        v = -data_020e1e68;
+    } else if (turn < data_020e1e68) {
+        v = turn;
+    } else {
+        v = data_020e1e68;
+    }
+    unk_304->unk_28C = v;
+    unk_304->unk_290 = unk_250;
 }
 
 // 0x020a2238, OK (the constructor's step, 0x020a2e18): the vehicle's numbers (Unk_020ffca8_Car) copied in; overlay 2's

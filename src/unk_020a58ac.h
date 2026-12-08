@@ -143,15 +143,29 @@ struct Unk_020a58ac_244 {
     Unk_020a58ac_244(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b, s32 v30, s32 v34, s32 v3C, s32 v40);
     ~Unk_020a58ac_244();
     void func_020a0350();
+    void func_01fff25c(fx32 speed);
     Unk_020738a0_Vec func_01fff308(const Unk_020a58ac_Mtx& m);
+    s32 func_01fff35c();  // unk_28 kept between unk_3C and unk_40
+    Unk_020738a0_Vec func_01fff384(const Unk_020a58ac_Mtx& m);
     void func_01fff404();
+};
+
+// Overlay 2's object at unk_304: the wheels' and the car's models? (0x020a25a8 gives it each wheel's matrix.)
+struct Unk_020a58ac_304 {
+    u8 unk_00[0x28c];
+    fx32 unk_28C;
+    fx32 unk_290;
+
+    void func_0210bfb8(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
+    void func_0210c00c(int i, const MtxFx43* m);
 };
 
 // Overlay 2's object at unk_308 (its destructor 0x02112ef8).
 struct Unk_020a58ac_308 {
     u8 unk_00[0x34];
     s32 unk_34;
-    u8 unk_38[0x40 - 0x38];
+    u8 unk_38[0x3c - 0x38];
+    fx32 unk_3C;  // the rear wheels' spin (0x020a25a8 turns them by it when it is faster than the car)
     fx32 unk_40;
     u8 unk_44[0x4c - 0x44];
     fx32 unk_4C;
@@ -272,7 +286,7 @@ struct Unk_020a58ac {
     s32 unk_2F8;
     s32 unk_2FC;  // func_020a5320 counts it up
     s32 unk_300;
-    s32 unk_304;
+    Unk_020a58ac_304* unk_304;
     Unk_020a58ac_308* unk_308;
     u8 unk_30C;
     s32 unk_310;
