@@ -1,0 +1,109 @@
+// DRAFT (docs/drafts/unk_020b8b00.cpp.txt; notes docs/2026-12-08_object_020b8b00_notes.md): not linked.
+//
+// 0x020b8b00..0x020bc444 (.text), .rodata 0x020db554..0x020db574, .data 0x020e3124..0x020e324c: the object of the
+// base screen class Unk_020bb914 (src/unk_020bb914.h). Its small virtual functions are ARM copies at the start, then
+// its own functions (Thumb, with three ARM getters) in the reverse of their order here, then the std::vector copies of
+// its two vectors (0x020bba1c..0x020bc444).
+// Names are placeholders except where the code shows what a thing is.
+#include <nitro/types.h>
+#include <nitro/fx/fx.h>
+
+#include <vector>
+
+#include "unk_0203df5c.h"
+#include "unk_020578d4.h"
+
+struct Unk_020bb9d0;
+
+// REVISIT: the full layout, only for this object (src/unk_020bb914.h keeps byte arrays for the derived files).
+#define UNK_020BB914_OWN 1
+#define UNK_020BB914_OWN_FIELDS                                                                                      \
+    std::vector<Unk_020bb9d0> unk_64;                                                                                \
+    std::vector<u32> unk_70; /* REVISIT: element type unknown */                                                     \
+    u8 unk_7C;                                                                                                       \
+    Unk_Ptr<Unk_02090a08> unk_80;                                                                                    \
+    Unk_Ptr<Unk_02090a08> unk_84;                                                                                    \
+    Unk_0203fb84_T<Unk_02057d90> unk_88;                                                                             \
+    Unk_0203fb84_T<Unk_02057d90> unk_8C;                                                                             \
+    u32 unk_90;                                                                                                      \
+    u32 unk_94;                                                                                                      \
+    u8 unk_98;                                                                                                       \
+    s32 unk_9C;                                                                                                      \
+    u32 unk_A0;                                                                                                      \
+    u8 unk_A4;                                                                                                       \
+    s32 unk_A8;                                                                                                      \
+    s32 unk_AC;                                                                                                      \
+    Unk_0203fb84_T<Unk_020578d4> unk_B0;
+
+#include "unk_0208a960.h"
+#include "unk_02042750.h"
+
+// REVISIT: the class is read in ARM mode, which makes its in-class virtual functions ARM copies (0x020b8b00..).
+#include <nitro/code32.h>
+#include "unk_020bb914.h"
+#include <nitro/codereset.h>
+
+extern "C" {
+extern const u16 data_020db554[16];
+}
+
+// ---- the unit ----
+
+// The palette colours cycled by func_020b8be4 (.rodata 0x020db554).
+// REVISIT: defined here as a guess; the ROM's table is 16 halfwords.
+
+Unk_020bb914::Unk_020bb914(u32 index)
+    : Unk_02042750(index, 2), unk_10(0), unk_14(0x98), unk_18(0), unk_19(0), unk_1A(0), unk_1B(0), unk_1C(0),
+      unk_20(0), unk_24(0), unk_28(0), unk_7C(0), unk_94(0), unk_98(0), unk_9C(0x98), unk_A0(0), unk_A4(0) {}
+
+// 0x020b8be4: every fourth call steps the cycle (unk_AC, 0..15) and writes three of its colours to the BG palette
+// (sub screen when unk_19 is set).
+void func_020b8be4(Unk_020bb914* p) {
+    p->unk_A8++;
+    if (p->unk_A8 >= 4) {
+        p->unk_AC++;
+        if (p->unk_AC >= 16) {
+            p->unk_AC = 0;
+        }
+        s32 a = p->unk_AC;
+        s32 b = a;
+        for (int i = 0; i < 3; i++) {
+            if (--a < 0) {
+                a = 15;
+            }
+            if (++b >= 16) {
+                b = 0;
+            }
+        }
+        u16* pal = p->unk_19 != 0 ? (u16*)0x5000200 : (u16*)0x5000600;
+        pal[0xda / 2] = data_020db554[b];
+        pal[0xdc / 2] = data_020db554[p->unk_AC];
+        pal[0xde / 2] = data_020db554[a];
+        p->unk_A8 = 0;
+    }
+}
+
+void Unk_020bb914::vf17(u32 i) {
+    if (i < unk_64.size()) {
+        unk_10 = i;
+        Unk_020bb9d0* e = &unk_64.begin()[i];
+        if (e->unk_04 != 0x98 && vf9(i)) {
+            s32 mode = 0;
+            if (e->unk_0C != 0) {
+                switch (e->unk_04) {
+                case 5:
+                case 100:
+                case 101:
+                case 102:
+                case 104:
+                    mode = 2;
+                    break;
+                default:
+                    mode = 1;
+                    break;
+                }
+            }
+            vf7(e->unk_04, e->unk_08, 0, mode, 1);
+        }
+    }
+}

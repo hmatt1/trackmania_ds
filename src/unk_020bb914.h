@@ -61,14 +61,20 @@ struct Unk_020bb914 : Unk_02042750 {
     u8 unk_19;
     u8 unk_1A;  // set by the race result screens (src/unk_020bdbf0.cpp) for a new record
     u8 unk_1B;
-    u8 unk_1C[0x24 - 0x1c];
+    u32 unk_1C;
+    u32 unk_20;
     Unk_0208e034* unk_24;  // the race result screens (src/unk_020bdbf0.cpp) hide them (0x0208c4d8)
     Unk_0208e034* unk_28;
     u8 unk_2C[0x64 - 0x2c];
+#ifndef UNK_020BB914_OWN
     Unk_020bb914_Items unk_64;
     u8 unk_70[0x7c - 0x70];
     u8 unk_7C;
     u8 unk_7D[0xb4 - 0x7d];
+#else
+    // The base's own object (draft docs/drafts/unk_020b8b00.cpp.txt) sees the full layout; the same bytes.
+    UNK_020BB914_OWN_FIELDS
+#endif
 
     Unk_020bb914(u32 index);
     virtual ~Unk_020bb914();
@@ -78,6 +84,7 @@ struct Unk_020bb914 : Unk_02042750 {
     virtual void vf5(int arg);
     virtual void vf6(u32 flags);
     virtual void vf7(u32 a, s32 b, s32 c, s32 d, s32 e);
+#ifndef UNK_020BB914_OWN
     virtual void vf8();
     virtual BOOL vf9(u32 i);
     virtual BOOL vf10();
@@ -85,9 +92,23 @@ struct Unk_020bb914 : Unk_02042750 {
     virtual void vf12();
     virtual void vf13();
     virtual void vf14();
+#else
+    // REVISIT: the base's small virtual functions are ARM copies at the start of its object (0x020b8b00..), the
+    // copies of a vtable's inline functions; each of vf21..vf24 has a string pool of its own, as in-class functions
+    // do. Defined in the class body only for the base's object (which reads this header in ARM mode), so the derived
+    // classes' files make no copies.
+    virtual void vf8() {}
+    virtual BOOL vf9(u32 i) { return 1; }
+    virtual BOOL vf10() { return 1; }
+    virtual void vf11() {}
+    virtual void vf12() {}
+    virtual void vf13() {}
+    virtual void vf14() {}
+#endif
     virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) = 0;
     virtual void vf16();
     virtual void vf17(u32 i);
+#ifndef UNK_020BB914_OWN
     virtual void vf18();
     virtual const char* vf19();  // the base returns 0
     virtual const char* vf20();  // the base returns 0
@@ -95,13 +116,26 @@ struct Unk_020bb914 : Unk_02042750 {
     virtual const char* vf22();
     virtual const char* vf23();
     virtual const char* vf24();
+#else
+    virtual void vf18() {}
+    virtual const char* vf19() { return 0; }
+    virtual const char* vf20() { return 0; }
+    virtual const char* vf21() { return "hud/screen/pausebottomscreen"; }
+    virtual const char* vf22() { return "hud/screen/hud_palette8bit"; }
+    virtual const char* vf23() { return "FE/Cell/FrontEnd"; }
+    virtual const char* vf24() { return "FE/Cell/FrontEnd"; }
+#endif
     virtual void vf25(int arg);
     virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 
     // ARM, in the base's object: they return the counted pointers at 0x80 and 0x84.
     Unk_Ptr<Unk_02090a08> func_020ba594();
     Unk_Ptr<Unk_02090a08> func_020b9428();
+#ifndef UNK_020BB914_OWN
     virtual void vf27();
+#else
+    virtual void vf27() {}
+#endif
 };
 
 #endif

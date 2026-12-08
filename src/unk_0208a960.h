@@ -1,5 +1,7 @@
 // The texts' classes: the text objects from 0x0208a960 (A and B are drafts in docs/drafts; the text node and the
 // tree are linked) and the font set (src/unk_02090c14.cpp).
+#ifndef UNK_0208A960_H
+#define UNK_0208A960_H
 #include <nitro.h>
 #include <string.h>
 #include <algorithm>
@@ -407,3 +409,5 @@ struct Unk_0208f1e8 : Unk_0208e034 {
     void func_0208ef8c(const char* name);
     void func_0208f024(const char* name);
 };
+
+#endif
