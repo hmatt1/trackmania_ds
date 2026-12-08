@@ -174,20 +174,7 @@ void Unk_020a58ac::func_020a5320() {
     for (int i = 0; i < 4; i++) {
         unk_244[i]->func_01fff404();
     }
-    switch (unk_2E0) {
-    case 0:
-        unk_0D4.row2.normalize();
-        break;
-    case 1:
-        unk_0D4.row0 = unk_0D4.row1.cross(unk_0D4.row2);
-        break;
-    case 2:
-        unk_0D4.row0.normalize();
-        break;
-    case 3:
-        unk_0D4.row1 = unk_0D4.row2.cross(unk_0D4.row0);
-        break;
-    }
+    unk_0D4.fixRow(unk_2E0);
     unk_2E0 = (unk_2E0 + 1) & 3;
     func_020a25a8();
     MI_CpuCopyFast(&unk_0D4, &unk_298, sizeof(Unk_020a58ac_Mtx));

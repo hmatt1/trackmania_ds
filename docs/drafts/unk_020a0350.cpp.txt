@@ -247,7 +247,7 @@ void Unk_020a58ac::func_020a13e8(int i, const Unk_020738a0_Vec& to, const Unk_02
 // v without its part along n (n is a unit vector; v itself when n is zero).
 // Inlined into its callers (0x020a5024, 0x020a17c0), the calls inside it are not: the copy constructor, dot,
 // 0x020a21d0 and 0x020a2190 stay calls. The compiler does not inline a call inside a function it inlines, which is
-// probably also why func_020a5320 calls normalize, cross and operator= (src/unk_020a58ac.h's never_inline).
+// also why func_020a5320 calls normalize, cross and operator= (Unk_020a58ac_Mtx::fixRow).
 static inline Unk_020738a0_Vec func_020a5024_project(const Unk_020738a0_Vec& v, const Unk_020738a0_Vec& n) {
     if (n.x == 0 && n.y == 0 && n.z == 0) {
         return v;
@@ -270,14 +270,7 @@ void Unk_020a58ac::func_020a5024() {
             count++;
         }
     }
-    // REVISIT: normalize is inlined here, but the header's normalize is never_inline (func_020a5320 calls it).
-    if (n.x == 0 && n.y == 0 && n.z == 0) {
-        n.x = 0;
-        n.y = 0;
-        n.z = FX32_ONE;
-    } else {
-        VEC_Normalize(&n, &n);
-    }
+    n.normalize();
     if (count != 0) {
         Unk_020738a0_Vec t = func_020a5024_project(unk_0D4.row2, n);
         fx32 k = FX_Mul(FX_Mul(unk_328, unk_308->unk_40), 0x44);

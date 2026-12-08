@@ -20,10 +20,8 @@
 #include "unk_0205d1ac.h"
 #include "unk_0205d438.h"
 
-// REVISIT: Unk_020a58ac::func_020a5320 calls normalize, cross and operator= (the copies 0x02056f20, 0x020a5478,
-// 0x020a545c) where the compiler inlines them, whatever the number of calls or (code-free) statements; never_inline
-// stands for whatever kept them out of line there. (#pragma dont_inline takes effect for the whole file.)
-#define NEVER_INLINE __attribute__((never_inline))
+// normalize, cross and operator= are called, not inlined, in func_020a5320: the compiler does not inline a call made
+// inside a function it inlines (Unk_020a58ac_Mtx::fixRow there; docs/2026-12-09_object_020a0330_notes.md).
 
 // The game's vector (src/unk_020567e0.cpp has the same class; its normalize is the copy the link keeps).
 struct Unk_020738a0_Vec : VecFx32 {
@@ -47,9 +45,9 @@ struct Unk_020738a0_Vec : VecFx32 {
     fx32 dot(const Unk_020738a0_Vec& o) const {
         return FX32_CAST(((s64)x * o.x + (s64)y * o.y + (s64)z * o.z + 0x800LL) >> FX32_SHIFT);
     }
-    Unk_020738a0_Vec& operator=(const Unk_020738a0_Vec& o) NEVER_INLINE;
-    Unk_020738a0_Vec& normalize() NEVER_INLINE;
-    Unk_020738a0_Vec cross(const Unk_020738a0_Vec& b) const NEVER_INLINE;
+    Unk_020738a0_Vec& operator=(const Unk_020738a0_Vec& o);
+    Unk_020738a0_Vec& normalize();
+    Unk_020738a0_Vec cross(const Unk_020738a0_Vec& b) const;
 };
 
 // ARM code in the ROM (copies after func_020a5320; the normalize the link keeps is src/unk_020567e0.cpp's, Thumb).
@@ -95,6 +93,24 @@ struct Unk_020a58ac_Mtx {
     Unk_020738a0_Vec row1;
     Unk_020738a0_Vec row2;
     Unk_020738a0_Vec row3;
+
+    // One of the first three rows made again from the other two (func_020a5320, a different one each frame).
+    void fixRow(s32 i) {
+        switch (i) {
+        case 0:
+            row2.normalize();
+            break;
+        case 1:
+            row0 = row1.cross(row2);
+            break;
+        case 2:
+            row0.normalize();
+            break;
+        case 3:
+            row1 = row2.cross(row0);
+            break;
+        }
+    }
 };
 
 // Five words and a byte; func_020a5528 copies unk_00 to unk_18.
