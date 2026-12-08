@@ -372,7 +372,7 @@ static inline s32 Unk_selectedOf(Unk_02090a08* m) {
 
 void Unk_020bb914::vf25(int arg) {
     func_020ba594().ptr->func_020901f8();
-    Unk_0203fb84_T<Unk_02090a08> t = func_020b9428();
+    Unk_Ptr<Unk_02090a08> t = func_020b9428();  // REVISIT: the ROM releases it without reloading (as Unk_0203fb84_T does); temporaries of the same getter reload
     u32 old = unk_10;
     s32 sel = Unk_selectedOf(t.ptr);
     if (sel >= 0 && sel < unk_64.size()) {
@@ -620,7 +620,7 @@ void func_020b9448(Unk_020bb914_Items* items, const Unk_020bb9d0* item) {
 
 
 void Unk_020bb914::func_020b92c4() {
-    Unk_0203fb84_T<Unk_02090a08> t = func_020b9428();
+    Unk_Ptr<Unk_02090a08> t = func_020b9428();  // REVISIT: the ROM releases it without reloading (as Unk_0203fb84_T does); temporaries of the same getter reload
     for (u32 i = 0; i < unk_70.size(); i++) {
         t.ptr->func_020905a8(unk_70[i].unk_00);
         unk_70[i] = Unk_020bb914_70();

@@ -145,7 +145,7 @@ struct Unk_020bb914 : Unk_02042750 {
 #else
     // REVISIT: inline (ARM copies after their first callers).
     Unk_Ptr<Unk_02090a08> func_020ba594() { return unk_80; }
-    Unk_0203fb84_T<Unk_02090a08> func_020b9428() { return unk_84.ptr; }
+    Unk_Ptr<Unk_02090a08> func_020b9428() { return unk_84; }
 #endif
     // vf6 calls it with the two counted pointers (0x80, 0x84) as vf2 calls vf26.
 #ifndef UNK_020BB914_OWN
