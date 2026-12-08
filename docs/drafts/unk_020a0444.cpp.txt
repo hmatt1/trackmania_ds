@@ -1121,8 +1121,11 @@ void Unk_020a58ac::func_020a13e8(int i, const Unk_020738a0_Vec& to, const Unk_02
 // REVISIT: far off (windows/normdiff.py: 333, 217 with --noregs; frame 148 bytes, the ROM's 164). Found so far: a - b
 // is taken before FX_Inv, x then y then z; the lever arm r is built z, y, x (a 3-argument constructor); the moved point
 // a is copied out of its MTX_MultVec43 temporary (the ROM keeps it in registers across the second call). Not found: the
-// ROM's r x n uses full 64 x 64 multiplies (umull and two mla) with the signs of r and n spilled at the start; s64
-// locals give smull, as Vec::cross does.
+// ROM's r x n uses full 64 x 64 multiplies (umull and two mla) with the signs of r and n spilled at the start. Found:
+// the ROM sign-extends n (y, x, z) before v.dot(n), which multiplies v by those s64 values with smull and smlal; it
+// sign-extends r after imp (whose 64-bit product is spilled before rounding). With s64 n declared before the dot and
+// the dot written on them, the cross does use umull and mla, but the frame grows to 188 or 196 bytes and normdiff gets
+// worse (239 to 276 with --noregs), so this draft keeps the s64 locals after imp.
 #define V3(f) (*(Unk_020738a0_Vec*)&(f))
 static inline Unk_020738a0_Vec func_020a0a74_mul(const Unk_020738a0_Vec& v, const Unk_020a58ac_Mtx& m) {
     Unk_020738a0_Vec r = v;
