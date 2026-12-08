@@ -468,6 +468,10 @@ void Unk_020b7068::func_020b554c(s32 v) {
 }
 
 void Unk_020b7068::func_020b536c(int i) {
+    // REVISIT: y and q declared first, C style: a long-lived local declared at the top takes a higher callee-saved
+    // register than one declared where it is assigned (row r7, q r8, y r9 as in the ROM).
+    fx32 y;
+    Unk_Vec2* q;
     s32 w;
     if (unk_1AC != 0) {
         fx32 a = (fx32)((unk_1AC << FX32_SHIFT) + 0.5);
@@ -502,8 +506,8 @@ void Unk_020b7068::func_020b536c(int i) {
     Unk_02070894* b = unk_190[row].ptr;
     // REVISIT: the position read and written through pointers to the two words (the ROM's add #44 / ldr [rX, #4]).
     Unk_Vec2* p = (Unk_Vec2*)&a->unk_2C;
-    Unk_Vec2* q = (Unk_Vec2*)&b->unk_2C;
-    fx32 y = p->y;
+    q = (Unk_Vec2*)&b->unk_2C;
+    y = p->y;
     q->x = p->x + (fx32)((hi << 15) + 0.5);
     q->y = y;
     unk_190[row]->unk_4D = i == unk_1B4 ? 2 : 0;
