@@ -277,6 +277,15 @@ void Unk_020bb914::func_020ba7d4() {
     unk_8C = (Unk_02047bfc*)0;
 }
 
+// REVISIT: the save's track read first (a one-pass loop makes it a load the compiler places before the other side of
+// the comparison; docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object").
+static inline s32 Unk_020ffc58_getUnk20() {
+    for (int i = 0; i < 1; i++) {
+        return data_020ffc58->unk_20;
+    }
+    return 0;
+}
+
 void Unk_020bb914::vf4(int arg) {
     Unk_020f35d0* g = data_020f35d0;
     func_0203dae4(g);
@@ -307,8 +316,7 @@ void Unk_020bb914::vf4(int arg) {
         BOOL b = TRUE;
         BOOL a = TRUE;
         s32 mode;
-        // REVISIT: the ROM loads the save value first but compares the other way round (cmp r6, r0).
-        if (data_020ffc58->unk_20 == data_ov002_0212e598->unk_08 && unk_9C != 89) {
+        if (Unk_020ffc58_getUnk20() == data_ov002_0212e598->unk_08 && unk_9C != 89) {
             a = FALSE;
         }
         if (!a && unk_9C != 39) {
@@ -372,13 +380,13 @@ static inline s32 Unk_selectedOf(Unk_02090a08* m) {
 
 void Unk_020bb914::vf25(int arg) {
     func_020ba594().ptr->func_020901f8();
-    Unk_Ptr<Unk_02090a08> t = func_020b9428();  // REVISIT: the ROM releases it without reloading (as Unk_0203fb84_T does); temporaries of the same getter reload
+    Unk_Ptr<Unk_02090a08> t = func_020b9428();
     u32 old = unk_10;
-    s32 sel = Unk_selectedOf(t.ptr);
+    s32 sel = Unk_selectedOf(t.get());
     if (sel >= 0 && sel < unk_64.size()) {
         unk_10 = sel;
     }
-    s32 r = t.ptr->func_020901f8();
+    s32 r = t->func_020901f8();
     switch (r) {
     case 1000:
         if (unk_64.size() == 0) {
@@ -421,14 +429,14 @@ void Unk_020bb914::vf25(int arg) {
         if ((s32)unk_10 < 0) {
             unk_10 = unk_64.size() - 1;
         }
-        t.ptr->func_020900a8(unk_10);
+        t->func_020900a8(unk_10);
         break;
     case 1007:
         unk_10++;
         if (unk_10 >= unk_64.size()) {
             unk_10 = 0;
         }
-        t.ptr->func_020900a8(unk_10);
+        t->func_020900a8(unk_10);
         break;
     default:
         if (r >= 0 && r < unk_64.size()) {
@@ -620,9 +628,12 @@ void func_020b9448(Unk_020bb914_Items* items, const Unk_020bb9d0* item) {
 
 
 void Unk_020bb914::func_020b92c4() {
-    Unk_Ptr<Unk_02090a08> t = func_020b9428();  // REVISIT: the ROM releases it without reloading (as Unk_0203fb84_T does); temporaries of the same getter reload
+    Unk_Ptr<Unk_02090a08> t = func_020b9428();
     for (u32 i = 0; i < unk_70.size(); i++) {
-        t.ptr->func_020905a8(unk_70[i].unk_00);
+        t->func_020905a8(unk_70[i].unk_00);
+        // REVISIT: the ROM builds the empty element once before the loop (zeros from i), folds the fields' self-test
+        // to `!= 0` and never destroys it; a temporary here, a named local inside or before the loop, per-field
+        // resets and user-declared ctor/dtor on the element all construct and destroy it each time (notes).
         unk_70[i] = Unk_020bb914_70();
     }
     unk_70.clear();
