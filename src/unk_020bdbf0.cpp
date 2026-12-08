@@ -267,7 +267,7 @@ struct Unk_020bef3c : Unk_020e38c0 {
     virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
     virtual void vf25(int arg);
     virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf27();
+    virtual void vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 };
 
 struct Unk_020be9b8 : Unk_020e38c0 {
@@ -284,7 +284,7 @@ struct Unk_020be9b8 : Unk_020e38c0 {
     virtual const char* vf22() { return "hud/screen/hud_palette8bit"; }
     virtual void vf25(int arg);
     virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf27();
+    virtual void vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 };
 
 #include <nitro/codereset.h>
@@ -1333,7 +1333,7 @@ void Unk_020bef3c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
 }
 
-void Unk_020bef3c::vf27() {
+void Unk_020bef3c::vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_1C4 = (Unk_0208fd8c*)0;
 }
 
@@ -1478,7 +1478,7 @@ void Unk_020be9b8::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         unk_28->func_0208c4d8(0);
     }
 }
-void Unk_020be9b8::vf27() {
+void Unk_020be9b8::vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     for (int i = 0; i < 4; i++) {
         unk_1C4[i] = (Unk_0208fd8c*)0;
         unk_1D4[i] = (Unk_0208fd8c*)0;

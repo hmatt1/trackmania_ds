@@ -21,15 +21,19 @@ struct Unk_020bb9d0 {
     s32 unk_10;
     s32 unk_14;
     u8 unk_18;
-    char unk_19[0x28 - 0x19];
+    char unk_19[12];
     fx32 unk_28;
     s32 unk_2C;
     s32 unk_30;
     fx32 unk_34;
     fx32 unk_38;
-    u8 unk_3C[0x48 - 0x3c];
+    s32 unk_3C;
+    s32 unk_40;
+    s32 unk_44;
 
     Unk_020bb9d0(const char* name, s32 a, s32 b, u8 c);
+    // 0x020bb9a0: the same with the text itself. REVISIT: the parameter's type only has to differ from the name's.
+    Unk_020bb9d0(char* text, s32 a, s32 b, u8 c);
 };
 
 // The items (unk_64): a vector of Unk_020bb9d0 (begin, size, capacity).
@@ -61,12 +65,12 @@ struct Unk_020bb914 : Unk_02042750 {
     u8 unk_19;
     u8 unk_1A;  // set by the race result screens (src/unk_020bdbf0.cpp) for a new record
     u8 unk_1B;
+#ifndef UNK_020BB914_OWN
     u32 unk_1C;
     u32 unk_20;
     Unk_0208e034* unk_24;  // the race result screens (src/unk_020bdbf0.cpp) hide them (0x0208c4d8)
     Unk_0208e034* unk_28;
     u8 unk_2C[0x64 - 0x2c];
-#ifndef UNK_020BB914_OWN
     Unk_020bb914_Items unk_64;
     u8 unk_70[0x7c - 0x70];
     u8 unk_7C;
@@ -95,8 +99,7 @@ struct Unk_020bb914 : Unk_02042750 {
 #else
     // REVISIT: the base's small virtual functions are ARM copies at the start of its object (0x020b8b00..), the
     // copies of a vtable's inline functions; each of vf21..vf24 has a string pool of its own, as in-class functions
-    // do. Defined in the class body only for the base's object (which reads this header in ARM mode), so the derived
-    // classes' files make no copies.
+    // do. Defined in the class body only for the base's object, so the derived classes' files make no copies.
     virtual void vf8() {}
     virtual BOOL vf9(u32 i) { return 1; }
     virtual BOOL vf10() { return 1; }
@@ -129,13 +132,26 @@ struct Unk_020bb914 : Unk_02042750 {
     virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 
     // ARM, in the base's object: they return the counted pointers at 0x80 and 0x84.
+#ifndef UNK_020BB914_OWN
     Unk_Ptr<Unk_02090a08> func_020ba594();
     Unk_Ptr<Unk_02090a08> func_020b9428();
-#ifndef UNK_020BB914_OWN
-    virtual void vf27();
 #else
-    virtual void vf27() {}
+    // REVISIT: inline (ARM copies after their first callers).
+    Unk_Ptr<Unk_02090a08> func_020ba594() { return unk_80; }
+    Unk_Ptr<Unk_02090a08> func_020b9428() { return unk_84; }
+#endif
+    // vf6 calls it with the two counted pointers (0x80, 0x84) as vf2 calls vf26.
+#ifndef UNK_020BB914_OWN
+    virtual void vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+#else
+    virtual void vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
+    // REVISIT: the in-class functions' bodies are read at the end of the class, in the mode in effect there: ARM,
+    // for the copies at 0x020b8b00. The members' templates were instantiated above, in the file's mode.
+#include <nitro/code32.h>
 #endif
 };
+#ifdef UNK_020BB914_OWN
+#include <nitro/codereset.h>
+#endif
 
 #endif

@@ -2,8 +2,8 @@
 //
 // 0x020b8b00..0x020bc444 (.text), .rodata 0x020db554..0x020db574, .data 0x020e3124..0x020e324c: the object of the
 // base screen class Unk_020bb914 (src/unk_020bb914.h). Its small virtual functions are ARM copies at the start, then
-// its own functions (Thumb, with three ARM getters) in the reverse of their order here, then the std::vector copies of
-// its two vectors (0x020bba1c..0x020bc444).
+// its own functions (Thumb, with ARM getters) in the reverse of their order here, then the std::vector copies of its
+// two vectors (0x020bba1c..0x020bc444).
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -12,19 +12,41 @@
 
 #include "unk_0203df5c.h"
 #include "unk_020578d4.h"
+#include "unk_02047bfc.h"
+#include "unk_0208a960.h"
+#include "unk_02042750.h"
+#include "unk_020f35d0.h"
+#include "unk_020ffc44.h"
+#include "unk_020ffc58.h"
+#include "unk_02042aa4.h"
+#include "unk_020935ac.h"
+#include "unk_020ffbe0.h"
 
 struct Unk_020bb9d0;
+
+// A 12-byte element of the second vector: three counted pointers. REVISIT: their types are guesses (refCount at 4,
+// deleted through the vtable).
+struct Unk_020bb914_70 {
+    Unk_Ptr<Unk_0208e034> unk_00;
+    Unk_Ptr<Unk_0208e034> unk_04;
+    Unk_Ptr<Unk_0208e034> unk_08;
+};
 
 // REVISIT: the full layout, only for this object (src/unk_020bb914.h keeps byte arrays for the derived files).
 #define UNK_020BB914_OWN 1
 #define UNK_020BB914_OWN_FIELDS                                                                                      \
+    Unk_Ptr<Unk_0208e034> unk_1C;                                                                                    \
+    Unk_Ptr<Unk_0208e034> unk_20;                                                                                    \
+    Unk_Ptr<Unk_0208e034> unk_24; /* the race result screens hide them (0x0208c4d8) */                               \
+    Unk_Ptr<Unk_0208e034> unk_28;                                                                                    \
+    u8 unk_2C[0x64 - 0x2c];                                                                                          \
     std::vector<Unk_020bb9d0> unk_64;                                                                                \
-    std::vector<u32> unk_70; /* REVISIT: element type unknown */                                                     \
+    std::vector<Unk_020bb914_70> unk_70;                                                                             \
     u8 unk_7C;                                                                                                       \
     Unk_Ptr<Unk_02090a08> unk_80;                                                                                    \
     Unk_Ptr<Unk_02090a08> unk_84;                                                                                    \
-    Unk_0203fb84_T<Unk_02057d90> unk_88;                                                                             \
-    Unk_0203fb84_T<Unk_02057d90> unk_8C;                                                                             \
+    Unk_0203fb84_T<Unk_02047bfc> unk_88;                                                                             \
+    Unk_0203fb84_T<Unk_02047bfc> unk_8C;                                                                             \
     u32 unk_90;                                                                                                      \
     u32 unk_94;                                                                                                      \
     u8 unk_98;                                                                                                       \
@@ -33,28 +55,233 @@ struct Unk_020bb9d0;
     u8 unk_A4;                                                                                                       \
     s32 unk_A8;                                                                                                      \
     s32 unk_AC;                                                                                                      \
-    Unk_0203fb84_T<Unk_020578d4> unk_B0;
+    Unk_0203fb84_T<Unk_02057d90> unk_B0;                                                                             \
+                                                                                                                     \
+    void func_020ba7d4();                                                                                            \
+    void func_020ba8c8(int side);
 
-#include "unk_0208a960.h"
-#include "unk_02042750.h"
-
-// REVISIT: the class is read in ARM mode, which makes its in-class virtual functions ARM copies (0x020b8b00..).
-#include <nitro/code32.h>
 #include "unk_020bb914.h"
-#include <nitro/codereset.h>
+
+// ---- what the unit uses from elsewhere (dsd's names) ----
+
+struct Unk_ov002_0212e598 {
+    u8 unk_00[8];
+    s32 unk_08;
+};
+
+struct Unk_ov002_02119484 {
+    u8 unk_00[0x318];
+    Unk_ov002_02119484();
+};
 
 extern "C" {
-extern const u16 data_020db554[16];
+extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern Unk_020f35e0* data_020f35e0;
+
+void func_ov002_02116eb4(Unk_ov002_02119484* p, s32 id);
+void func_0203da28(Unk_020f35d0* p, s32 id);
+void func_0203dae4(Unk_020f35d0* p);
+void func_0209763c(s32 a, s32 b, s32 c, s32 d);
+}
+
+// The pool's new (src/unk_02046e5c.h has the same).
+inline void* operator new(size_t size, Unk_020fbef4& pool) {
+    return func_0207a784(&pool, size, size);
 }
 
 // ---- the unit ----
 
-// The palette colours cycled by func_020b8be4 (.rodata 0x020db554).
-// REVISIT: defined here as a guess; the ROM's table is 16 halfwords.
+// The colours func_020b8be4 cycles through (.rodata 0x020db554).
+static const u16 data_020db554[16] = {0x7c00, 0x7c80, 0x7d00, 0x7d80, 0x7e00, 0x7e80, 0x7f00, 0x7f80,
+                                      0x7fe0, 0x7f80, 0x7f00, 0x7e80, 0x7e00, 0x7d80, 0x7d00, 0x7c80};
+
+// The text of a name.
+static inline const char* Unk_textOf(const char* name) {
+    Unk_020ffbe0* t = data_020ffbe0;
+    return func_0208a4a4(t, func_0208a4c8(t, name));
+}
+
+Unk_020bb9d0::Unk_020bb9d0(const char* name, s32 a, s32 b, u8 c)
+    : unk_00(Unk_textOf(name)), unk_04(a), unk_08(b), unk_0C(c),
+      unk_10(-1), unk_14(0), unk_18(0), unk_28(0), unk_2C(0), unk_30(0), unk_34(0), unk_38(0), unk_3C(0), unk_40(0),
+      unk_44(0) {}
+
+Unk_020bb9d0::Unk_020bb9d0(char* text, s32 a, s32 b, u8 c)
+    : unk_00(text), unk_04(a), unk_08(b), unk_0C(c), unk_10(-1), unk_14(0), unk_18(0), unk_28(0), unk_2C(0),
+      unk_30(0), unk_34(0), unk_38(0), unk_3C(0), unk_40(0), unk_44(0) {}
 
 Unk_020bb914::Unk_020bb914(u32 index)
-    : Unk_02042750(index, 2), unk_10(0), unk_14(0x98), unk_18(0), unk_19(0), unk_1A(0), unk_1B(0), unk_1C(0),
-      unk_20(0), unk_24(0), unk_28(0), unk_7C(0), unk_94(0), unk_98(0), unk_9C(0x98), unk_A0(0), unk_A4(0) {}
+    : Unk_02042750(index, 2), unk_10(0), unk_14(0x98), unk_18(0), unk_19(0), unk_1A(0), unk_1B(0), unk_7C(0),
+      unk_94(0), unk_98(0), unk_9C(0x98), unk_A0(0), unk_A4(0) {}
+
+Unk_020bb914::~Unk_020bb914() {}
+
+void Unk_020bb914::vf2(u32 flags) {
+    Unk_02042750::vf2(flags);
+    if ((flags & 2) && unk_98) {
+        func_020ba8c8(0);
+        unk_80 = new Unk_02090a08();
+        unk_84 = new Unk_02090a08();
+        vf26(unk_80, unk_84);
+    }
+}
+
+void Unk_020bb914::vf6(u32 flags) {
+    Unk_02042750::vf6(flags);
+    if ((flags & 2) && unk_98) {
+        vf27(unk_80, unk_84);
+        func_020ba7d4();
+        unk_80 = (Unk_02090a08*)0;
+        unk_84 = (Unk_02090a08*)0;
+    }
+}
+
+#include <nitro/code32.h>
+// Sets an element's second picture and a flag (ARM).
+// REVISIT: not inlined in the ROM; auto_inline off keeps it out of line.
+#pragma auto_inline off
+void func_020baafc(Unk_02047bfc* e, const Unk_02047bfc::H& h) {
+    e->unk_40 = h;
+    e->unk_6D_4 = 1;
+}
+#pragma auto_inline reset
+#include <nitro/codereset.h>
+
+void Unk_020bb914::func_020ba8c8(int side) {
+    if (unk_88.ptr == 0 && vf21() && vf22()) {
+        Unk_02047bfc::H h;
+        unk_88 = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(vf21()));
+        func_020baafc(unk_88.ptr, Unk_02047bfc::H(vf22()));
+        if (side == 0) {
+            unk_88.ptr->unk_34 = 6;
+        } else {
+            unk_88.ptr->unk_34 = 2;
+        }
+        unk_88.ptr->func_02070a04(0, 1);
+        unk_88.ptr->unk_10 = 1;
+        unk_B0.ptr->func_02057ba4(unk_88.ptr);
+    }
+    if (unk_8C.ptr == 0 && vf19() && vf20()) {
+        Unk_02047bfc::H h;
+        unk_8C = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(vf19()));
+        func_020baafc(unk_8C.ptr, Unk_02047bfc::H(vf20()));
+        if (side == 0) {
+            unk_8C.ptr->unk_34 = 2;
+        } else {
+            unk_8C.ptr->unk_34 = 6;
+        }
+        unk_8C.ptr->func_02070a04(0, 1);
+        unk_8C.ptr->unk_10 = 1;
+        unk_B0.ptr->func_02057ba4(unk_8C.ptr);
+    }
+}
+
+void Unk_020bb914::func_020ba7d4() {
+    Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
+    if (unk_88.ptr != 0) {
+        layer.ptr->func_02057a10(unk_88.ptr);
+    }
+    unk_88 = (Unk_02047bfc*)0;
+    if (unk_8C.ptr != 0) {
+        layer.ptr->func_02057a10(unk_8C.ptr);
+    }
+    unk_8C = (Unk_02047bfc*)0;
+}
+
+void Unk_020bb914::vf4(int arg) {
+    Unk_020f35d0* g = data_020f35d0;
+    func_0203dae4(g);
+    switch (unk_94) {
+    case 0:
+        vf25(arg);
+        return;
+    case 1:
+        break;
+    default:
+        return;
+    }
+    unk_80.ptr->func_020901f8();
+    unk_84.ptr->func_020901f8();
+    // REVISIT: the two fades' "running" words (0x1C, 0x28) through the header's byte arrays.
+    if (data_020ffc44->unk_1D != 0 || *(s32*)&g->unk_14[8] != 0 || *(s32*)&g->unk_20[8] != 0 ||
+        unk_80.ptr->unk_08.ptr->func_0208c558() || unk_84.ptr->unk_08.ptr->func_0208c558()) {
+        return;
+    }
+    switch (unk_A0) {
+    case 0:
+        data_020f3634->func_020429e8(unk_9C);
+        break;
+    case 1: {
+        // REVISIT: four flags set up front and cleared one after the other (an || chain gives other code).
+        BOOL d = TRUE;
+        BOOL c = TRUE;
+        BOOL b = TRUE;
+        BOOL a = TRUE;
+        s32 mode;
+        // REVISIT: the ROM loads the save value first but compares the other way round (cmp r6, r0).
+        if (data_020ffc58->unk_20 == data_ov002_0212e598->unk_08 && unk_9C != 89) {
+            a = FALSE;
+        }
+        if (!a && unk_9C != 39) {
+            b = FALSE;
+        }
+        if (!b && unk_9C != 86) {
+            c = FALSE;
+        }
+        if (!c && unk_9C != 90) {
+            d = FALSE;
+        }
+        data_020f35d0->unk_2C[1] = d;
+        mode = 1;
+        if (unk_9C == 62) {
+            mode = 3;
+            data_020f35d0->unk_2C[1] = 1;
+        }
+        if (unk_1A) {
+            unk_1A = 0;
+            func_0209763c(unk_9C, 1, 1, mode);
+        } else {
+            func_020935ac(mode, unk_9C, 1);
+        }
+        break;
+    }
+    case 2:
+        data_020f35d0->unk_2C[1] = 1;
+        if (unk_1A) {
+            unk_1A = 0;
+            func_0209763c(unk_9C, 1, 1, 0);
+        } else {
+            func_020935ac(0, unk_9C, 1);
+        }
+        break;
+    }
+}
+
+void Unk_020bb914::vf7(u32 a, s32 b, s32 c, s32 d, s32 e) {
+    if (b == 2) {
+        func_02091a18(data_020ffc44, 63, 63, 246);
+    } else if (b == 1) {
+        func_02091a38(data_020ffc44, 63, 63, 246);
+    }
+    if (c != 0 || (b == 2 && d == 1 && (a == 86 || a == 90 || a == 39))) {
+        if (data_ov002_0212e5bc == 0) {
+            data_ov002_0212e5bc = new Unk_ov002_02119484();
+        }
+        func_ov002_02116eb4(data_ov002_0212e5bc, 0x333);
+        func_0203da28(data_020f35d0, 0x333);
+    }
+    unk_9C = a;
+    unk_A0 = d;
+    unk_94 = 1;
+}
+
+// 0x020b9448: adds an item (the derived classes' vf15 call it).
+// REVISIT: a plain function around push_back; the derived files see the vector as Unk_020bb914_Items.
+void func_020b9448(Unk_020bb914_Items* items, const Unk_020bb9d0* item) {
+    ((std::vector<Unk_020bb9d0>*)items)->push_back(*item);
+}
+
 
 // 0x020b8be4: every fourth call steps the cycle (unk_AC, 0..15) and writes three of its colours to the BG palette
 // (sub screen when unk_19 is set).
