@@ -1737,6 +1737,28 @@ src/unk_020b1070.o:
     .text       start:0x020b1070 end:0x020b1454
     .data       start:0x020e2ec0 end:0x020e2f00
 
+src/unk_020b1454.o:
+    complete
+    .text       start:0x020b1454 end:0x020b179c
+    .rodata     start:0x020db504 end:0x020db52c
+    .data       start:0x020e2f00 end:0x020e2f34
+
+src/unk_020b179c.o:
+    complete
+    .text       start:0x020b179c end:0x020b1e1c
+    .rodata     start:0x020db52c end:0x020db554
+    .data       start:0x020e2f34 end:0x020e2f60
+
+src/unk_020b1e1c.o:
+    complete
+    .text       start:0x020b1e1c end:0x020b223c
+    .data       start:0x020e2f60 end:0x020e2f64
+
+src/unk_020b223c.o:
+    complete
+    .text       start:0x020b223c end:0x020b2570
+    .data       start:0x020e2f64 end:0x020e2f78
+
 src/unk_020b5208.o:
     complete
     .text       start:0x020b5208 end:0x020b536c

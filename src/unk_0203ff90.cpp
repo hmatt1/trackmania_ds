@@ -42,13 +42,17 @@ struct Unk_ov002_021108fc {
 
 #include "unk_027e0bb4.h"
 
+// REVISIT: src/unk_020b1454.h has the class; only its member is declared here (that header's includes are big).
+struct Unk_020b2228 {
+    void func_020b1e1c(const char* text, u8 flag, s32 frames);
+};
+
 extern "C" {
 
 void func_ov002_02111d54(Unk_027e0bb4_Elem* p, void* pos);
 Unk_ov002_021108fc* func_ov002_021108fc(Unk_027e0bb4_Elem* p);
 void func_ov002_02111f44(Unk_027e0bb4_Elem* p, u32 n);
 void func_ov002_02111d04(Unk_027e0bb4_Elem* p);
-void func_020b1e1c(void* p, const char* text, int a, int b);
 void func_02094c5c(Unk_020ffc58* p, u32 i, s32 a, u32 b);
 void func_02094c78(Unk_020ffc58* p, int a, u32 b, u32 c, int d);
 }
@@ -534,7 +538,7 @@ void Unk_020f3618::func_02040250() {
                     Unk_020ffbe0* loc = data_020ffbe0;
                     const char* fmt = func_0208a4a4(loc, func_0208a4c8(loc, "NetErrorLeft"));
                     func_0208a344(buf, sizeof(buf), fmt, name);
-                    func_020b1e1c(data_ov002_0212e5c0->unk_03C, buf, 0, 0xb4);
+                    ((Unk_020b2228*)data_ov002_0212e5c0->unk_03C)->func_020b1e1c(buf, 0, 0xb4);
                 }
                 if (!data_020ffc5c->func_02095484()) {
                     data_020ffc5c->func_020953c0(0);

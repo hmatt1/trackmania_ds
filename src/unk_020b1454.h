@@ -1,5 +1,6 @@
-// The race object's HUD parts of src/unk_020b1454.cpp (data_ov002_0212e5c0 + 0x04, 0x2c, 0x3c and 0x1ac). No
-// instruction-mode pragmas: the including file chooses.
+// The race object's HUD parts (data_ov002_0212e5c0 + 0x2c, 0x04, 0x3c and 0x1ac): src/unk_020b1454.cpp,
+// src/unk_020b179c.cpp, src/unk_020b1e1c.cpp and src/unk_020b223c.cpp. No instruction-mode pragmas: the including
+// file chooses.
 #ifndef UNK_020B1454_H
 #define UNK_020B1454_H
 
