@@ -67,18 +67,6 @@ struct Unk_020738a0_Vec : VecFx32 {
 
 #include "unk_020ffca8_car.h"
 
-// One surface's numbers (24 bytes); unk_14 is set once the script has them.
-struct Unk_020ffca8_Surface {
-    fx32 sideFriction;
-    fx32 steerWhenFast;
-    fx32 steerWhenSlow;
-    fx32 angularFrictionYGround;
-    fx32 normalDrivingFriction;
-    u8 unk_14;
-    Unk_020ffca8_Surface() : sideFriction(0), steerWhenFast(0), steerWhenSlow(0), angularFrictionYGround(0),
-                             normalDrivingFriction(0), unk_14(0) {}
-};
-
 // REVISIT: only the destructor of these two vectors is in the file; the element type is not known.
 struct Unk_020ffca8_2AC {
     u32 unk_00;

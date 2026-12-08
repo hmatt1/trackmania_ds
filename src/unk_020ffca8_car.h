@@ -1,5 +1,5 @@
-// Unk_020ffca8_Car: one vehicle's numbers from the script "config/vehicles" (src/unk_020a863c.cpp reads them,
-// Unk_020a58ac::func_020a2238 copies them into the vehicle's physics object).
+// Unk_020ffca8_Car and Unk_020ffca8_Surface: one vehicle's and one surface's numbers from the script
+// "config/vehicles" (src/unk_020a863c.cpp reads them; Unk_020a58ac::func_020a2238 and func_020a074c use them).
 // Include after the file's own Unk_020738a0_Vec (the files that use it each have their own copy of that class).
 #ifndef UNK_020FFCA8_CAR_H
 #define UNK_020FFCA8_CAR_H
@@ -74,6 +74,18 @@ struct Unk_020ffca8_Car {
     fx32 driftEnergyDecay;
     fx32 powerSlideIncrement;
     fx32 powerSlideDecrement;
+};
+
+// One surface's numbers (24 bytes); unk_14 is set once the script has them.
+struct Unk_020ffca8_Surface {
+    fx32 sideFriction;
+    fx32 steerWhenFast;
+    fx32 steerWhenSlow;
+    fx32 angularFrictionYGround;
+    fx32 normalDrivingFriction;
+    u8 unk_14;
+    Unk_020ffca8_Surface() : sideFriction(0), steerWhenFast(0), steerWhenSlow(0), angularFrictionYGround(0),
+                             normalDrivingFriction(0), unk_14(0) {}
 };
 
 #endif
