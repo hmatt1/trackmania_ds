@@ -152,7 +152,9 @@ struct Unk_020a58ac_244 {
 
 // Overlay 2's object at unk_304: the wheels' and the car's models? (0x020a25a8 gives it each wheel's matrix.)
 struct Unk_020a58ac_304 {
-    u8 unk_00[0x28c];
+    u8 unk_00[0x27c];
+    fx32 unk_27C;  // 0x020a17c0 raises the corners' segments by half of it
+    u8 unk_280[0x28c - 0x280];
     fx32 unk_28C;
     fx32 unk_290;
 
@@ -243,7 +245,7 @@ struct Unk_020a58ac {
     s32 unk_150;
     std::vector<Unk_0205d438_Hit> unk_154[8];
     std::vector<Unk_0205d438_Hit> unk_1B4[8];
-    s32 unk_214;
+    u8 unk_214;  // set by 0x020a17c0 when the wheels touch down
     fx32 unk_218;
     fx32 unk_21C;
     s32 unk_220;
