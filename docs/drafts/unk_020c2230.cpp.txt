@@ -134,19 +134,6 @@ static inline void Unk_020c4580_count(u8 n, char* buf) {
     }
 }
 
-static inline s32 Unk_selectedOf(Unk_02090a08* m) {
-    Unk_Ptr<Unk_0208e034> p = m->func_020ba574();
-    return p.ptr != 0 ? (s32)p.ptr->unk_08 : -1;
-}
-
-static inline s32 Unk_020c4580_id(Unk_Ptr<Unk_0208e034> n) {
-    return n.ptr != 0 ? n->unk_08 : -1;
-}
-
-static inline s32 Unk_020c4580_idr(const Unk_Ptr<Unk_0208e034>& n) {
-    return n.ptr != 0 ? n->unk_08 : -1;
-}
-
 Unk_020c4580::Unk_020c4580() : Unk_020bb914(0x6d), unk_B4(0) {}
 
 void Unk_020c4580::vf5(int arg) {
@@ -189,6 +176,8 @@ void Unk_020c4580::vf4(int arg) {
     func_ov002_02105bac(data_ov002_0212e240);
     Unk_020bb914::vf4(arg);
     s32 id;
+    // REVISIT: 9 rows differ here: the ROM keeps the selected node's pointer in r0 (and so reloads it once in the
+    // release), this gives r1. No form of the read tried so far changes it (see the notes).
     {
         Unk_Ptr<Unk_02090a08> t = func_020b9428();
         Unk_Ptr<Unk_0208e034> n = t.ptr->func_020ba574();
