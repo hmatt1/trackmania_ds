@@ -1,0 +1,143 @@
+// 0x020b0cb0..0x020b1070 (.text), 0x020e2e8c..0x020e2ec0 (.data): one translation unit, ARM.
+//
+// Unk_020b104c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x59), on Unk_02006588
+// (src/unk_020052cc.cpp). vf3 takes states 47, 35 and 88; vf4 watches data_ov002_0212e598's unk_24A4 (1 or 2) and
+// counts unk_10 down from 100 before going to state 47. The functions come in the reverse of their order here.
+// Names are placeholders except where the code shows what a thing is.
+#include <nitro/types.h>
+
+#include "unk_02042750.h"
+#include "unk_02006588.h"
+#include "unk_02042aa4.h"
+#include "unk_020e54c0.h"
+#include "unk_027e0bb4.h"
+#include "unk_ov002_0212e5c0.h"
+
+#include <nitro/code32.h>
+
+// ---- what the unit uses from elsewhere ----
+
+struct Unk_ov002_0212e598_58 {
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4(int arg);
+};
+
+// Overlay 2's object at data_ov002_0212e598; only what this file reads.
+struct Unk_ov002_0212e598 {
+    u8 unk_0000[0x58];
+    Unk_ov002_0212e598_58* unk_0058;
+    u8 unk_005C[0x24a4 - 0x5c];
+    s32 unk_24A4;
+};
+
+extern "C" {
+extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern void* data_027e0bac;
+extern void* data_020ffc60;
+
+void func_01fffa74(Unk_ov002_0212e598* p, int arg);
+void func_0209d79c(void* p, int a, int b);
+void func_ov002_0211b320(Unk_0212e5c0* p);
+void func_ov002_0211b3b0(Unk_0212e5c0* p);
+void func_ov002_02115bac(Unk_ov002_0212e598* p);
+void func_ov002_021201e0(Unk_027e0bb4* p);
+void func_ov002_0211d9b0(void* p, int a);
+void func_ov002_0211dc4c(void* p, int a, int b);
+}
+
+// ---- the unit ----
+
+struct Unk_020b104c : Unk_02006588 {
+    u8 unk_46;
+
+    Unk_020b104c();
+    virtual ~Unk_020b104c() {}
+    virtual void vf3(int arg);
+    virtual void vf4(int arg);
+    virtual BOOL vf11();
+};
+
+Unk_020b104c::Unk_020b104c() : Unk_02006588(0x59) {
+}
+
+void Unk_020b104c::vf3(int arg) {
+    unk_10 = 100;
+    unk_23 = 1;
+    unk_46 = 0;
+    if (arg == 47) {
+        vf8(TRUE);
+        func_ov002_0211b3b0(data_ov002_0212e5c0);
+    } else if (arg == 35) {
+        Unk_02006588::vf3(arg);
+        func_ov002_0211b320(data_ov002_0212e5c0);
+        data_020f3634->func_020429e8(88);
+        u8 saved = unk_14;
+        unk_14 = 0;
+        data_ov002_0212e598->unk_0058->vf4(0);
+        unk_14 = saved;
+    } else if (arg == 88) {
+        func_ov002_0211b3b0(data_ov002_0212e5c0);
+        func_0209d79c(data_020ffc60, 0, 0);
+    }
+}
+
+void Unk_020b104c::vf4(int arg) {
+    Unk_ov002_0212e598* p = data_ov002_0212e598;
+    func_01fffa74(p, arg);
+    if (p->unk_24A4 == 1) {
+        Unk_027e0bb4_Elem* e = func_ov002_02120068(data_027e0bb4, 3);
+        if (e->unk_D4->unk_16) {
+            e->vf8();
+            func_ov002_02115bac(p);
+            func_ov002_021201e0(data_027e0bb4);
+        }
+        Unk_02006588::vf4(arg);
+        return;
+    }
+    if (p->unk_24A4 == 2) {
+        Unk_020e54c0* in = data_020e54c0;
+        if (in->vf4(unk_22 ? 0x400 : 0x40)) {
+            func_ov002_02120068(data_027e0bb4, 3)->vf8();
+            func_ov002_02115bac(p);
+            vf8(TRUE);
+            return;
+        }
+        if (in->vf4(8)) {
+            unk_21 = 0;
+            func_ov002_0211b320(data_ov002_0212e5c0);
+            data_020f3634->func_020429e8(47);
+            return;
+        }
+    }
+    if (unk_14) {
+        func_020056b0();
+    }
+    if (unk_21) {
+        Unk_0212e5c0* race = data_ov002_0212e5c0;
+        if (!unk_46) {
+            Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
+            e->vf6();
+            e->vf10(race->unk_150);
+            unk_46 = 1;
+            void* q = data_027e0bac;
+            func_ov002_0211d9b0(q, 0);
+            func_ov002_0211dc4c(q, 4, 0);
+        }
+        unk_23 = 0;
+        unk_10 -= arg;
+        if (unk_10 <= 0 && data_020f3634->unk_1C == this) {
+            unk_23 = 1;
+            func_ov002_0211b320(data_ov002_0212e5c0);
+            data_020f3634->func_020429e8(47);
+            unk_21 = 0;
+        }
+    }
+    Unk_02006588::vf4(arg);
+}
+
+BOOL Unk_020b104c::vf11() {
+    return unk_23;
+}

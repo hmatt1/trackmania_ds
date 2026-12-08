@@ -32,7 +32,7 @@ struct Unk_02006588 : Unk_02042750 {
     u8 unk_20;
     u8 unk_21;
     u8 unk_22;
-    u8 unk_23;  // Unk_020b104c::vf11 returns it (src/unk_020986dc.cpp)
+    u8 unk_23;  // Unk_020b104c::vf11 returns it (src/unk_020b0cb0.cpp)
     VecFx32 unk_24;
     VecFx32 unk_30;
     s32 unk_3C;
