@@ -1030,16 +1030,26 @@ void Unk_020a58ac::func_020a17c0() {
 // 0x020a15f0 (called from 0x020a17c0): the ray down from w (along -row1), its hits into *hits.
 void Unk_020a58ac::func_020a15f0(Unk_020a58ac_244* w, std::vector<Unk_0205d438_Hit>* hits) {
     Unk_020738a0_Vec p = w->func_01fff308(unk_0D4);
-    Unk_0205d438_Seg seg;
-    seg.unk_00.x = p.x - FX_Mul(unk_0D4.row1.x, w->unk_34) + FX_Mul(unk_0D4.row1.x, 0x1800);
-    seg.unk_00.y = p.y - FX_Mul(unk_0D4.row1.y, w->unk_34) + FX_Mul(unk_0D4.row1.y, 0x1800);
-    seg.unk_00.z = p.z - FX_Mul(unk_0D4.row1.z, w->unk_34) + FX_Mul(unk_0D4.row1.z, 0x1800);
-    if (seg.unk_00.y < 20) {
-        seg.unk_00.y = 20;
+    // REVISIT: about 100 rows off, all scheduling and registers (normdiff 49, from 124). The ROM computes all of a
+    // before s and loads p.y and p.z early (spilled at fp+12 and fp+16: its frame is 76 bytes, here 68). Vector
+    // helpers taking a Vec by value, copies of p and the clamp on seg instead of s were all further off.
+    Unk_020738a0_Vec a(p.x - FX_Mul(unk_0D4.row1.x, w->unk_34), p.y - FX_Mul(unk_0D4.row1.y, w->unk_34),
+                       p.z - FX_Mul(unk_0D4.row1.z, w->unk_34));
+    Unk_020738a0_Vec s;
+    s.x = a.x + FX_Mul(unk_0D4.row1.x, 0x1800);
+    s.y = a.y + FX_Mul(unk_0D4.row1.y, 0x1800);
+    s.z = a.z + FX_Mul(unk_0D4.row1.z, 0x1800);
+    if (s.y < 20) {
+        s.y = 20;
     }
-    seg.unk_0C.x = -unk_0D4.row1.x;
-    seg.unk_0C.y = -unk_0D4.row1.y;
-    seg.unk_0C.z = -unk_0D4.row1.z;
+    Unk_0205d438_Seg seg;
+    seg.unk_00.x = s.x;
+    seg.unk_00.y = s.y;
+    seg.unk_00.z = s.z;
+    Unk_020738a0_Vec d(-unk_0D4.row1.x, -unk_0D4.row1.y, -unk_0D4.row1.z);
+    seg.unk_0C.x = d.x;
+    seg.unk_0C.y = d.y;
+    seg.unk_0C.z = d.z;
     seg.unk_18 = 0x1800 + 0x1332;
     hits->clear();
     Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, hits);
