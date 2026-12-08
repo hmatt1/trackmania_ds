@@ -37,3 +37,5 @@ order correctly; only 0x020d0ec8's 1-bit read differs). Tried with `match.py var
 `(buf[p >> 3] >> (p & 7)) & 1`: 289). In the ROM each of the three values reuses the register of the operand that
 dies there in a different order (AND into the constant 1's register, the position + 1 into the position's, OR into
 the AND's); that looks like virtual-register numbering, i.e. the order the front end creates temporaries.
+
+2026-12-07 register pass: still 5 with the `&` operands swapped (`(1u << s) & buf[...]`), `v = x | v`, both, a `(u32)` cast on the byte, `*(buf + k)`; `v +=` 22. See the compiler notes, "Callee-saved registers: declaration scope and the parameter group" (the scratch registers follow the front end's temporaries).

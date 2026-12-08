@@ -865,3 +865,44 @@ Also found linking these:
   test written out reads it once (`Unk_02053a78::isNilType`, the vehicle settings' surface loop).
 - **`<vector>` included before `<map>`** put the vector class's template copies before the maps' destructors
   (0x020a863c); with `<map>` first the maps' `__tree_deleter` destructors came first.
+
+## Callee-saved registers: declaration scope and the parameter group (2026-12-07)
+
+A focused pass on the parked register swaps (the hot seat panel 0x020b536c, the validate screen's vf26 0x020c4750,
+the editor's vf4 0x020c41c0, the record reader 0x020d0ec8, the sprite's 0x02081ff4). Small files with
+`windows/cw_try.py` (ARM: `#include <nitro/code32.h>`) and `match.py variants` on the drafts.
+
+Found:
+
+- **A long-lived local declared at the top of the function without an initializer (C style) takes a higher
+  callee-saved register than the same local declared where it is assigned.** The hot seat panel's
+  `func_020b536c` had row r9, `this + row * 4` r7 and `13 - hi` r8 where the ROM has r7, r8, r9 (all 720 orders of
+  the mid-function declarations had been tried). Declaring `fx32 y;` (the old y, assigned near the end) at the top
+  gave 13 rows; adding `Unk_Vec2* q;` (assigned near the end) at the top too gave 0. Orders y-q-w, q-y-w and w-q-y
+  of the three top declarations match; the other three leave 3 rows. So when a value that is assigned late has to
+  sit above values assigned earlier, declare it (or a short-lived local in the same chain) at the top. The two
+  values that moved are the ones with few uses: the top declaration does not move a heavily used local.
+- **The parameters form a group whose inner order stays fixed (first parameter highest), and each local goes above
+  or below that group as a whole.** Tests (`D::f(P a, P b)`, a local `G* m = gm` passed to calls in `k == n` blocks,
+  a `u8 i` index):
+  - `m` used in two blocks: `m` r8 above `this` r7, `a` r6, `b` r5, `i` r4 (the validate screen's ROM pattern);
+  - `m` used in three or more blocks: `this` r8, `a` r7, `b` r6, `m` r5, `i` r4 (what the draft gives);
+  - a third block that uses only `m` puts `m` at r4 and `i` (two blocks) at r8; one that uses only `b` or calls
+    something else does not move anything.
+  - More uses of `m` inside the blocks (two calls per block), fewer uses of `b`, the order of `a` and `b` at the
+    base call, or more blocks change nothing once `m` is below.
+  So the switch is the number of blocks (statements under separate conditions) that use the local, not its use
+  count; with only two locals and no `i`, `m` stays below the parameters even in two blocks.
+
+Ruled out (no change in the small files or the drafts):
+
+- For moving a local above the parameters: declaring it at the top without an initializer and assigning it at
+  several later points, `register`, `const` (`G* const m`), a reference to the global, a copy of `this`, a copy of
+  the local per block or for the later blocks (`G* m2 = m`), a block scope around the uses, the global's store
+  before/after the local's load, `int`/`u32` index, the index declared first, the global as `G* const` (the load is
+  then repeated in each block, not kept).
+- For the scratch registers r0..r3 (the editor's vf4: a counted pointer's value in r0 against r1; the record reader's
+  1-bit read: which dying operand's register each result takes): operand order of `&` and `|`, `v = x | v`, `(u32)`
+  casts, `*(buf + k)`, nested blocks for the two counted pointers, `(*p).f`, `!p ? -1 : ...`, `?:` on `.ptr`,
+  `get()` in the test, an `(s32)` cast on the field. These come from the order the front end numbers its temporaries
+  (and, for vf4, which load of the pointer the release reuses), not from the colouring of named values.

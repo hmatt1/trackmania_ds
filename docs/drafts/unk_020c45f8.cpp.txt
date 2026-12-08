@@ -2,6 +2,11 @@
 // registers: the ROM keeps this in r7 and the data_020ffc08 local in r8, a in r6, b in r5; this source gives this r8,
 // m r5, a r7, b r6 (41 rows). Tried without effect: the order of the three locals (m, i, the 0x0212e240 store), u8 i
 // as int (313 rows), no local m (313), m const, a copy of this, an inline helper per text (271).
+// 2026-12-07 register pass (docs/2026-11-30_mwcc_compiler_behaviour.md, "Callee-saved registers: declaration
+// scope and the parameter group"): m has to go above the parameter group (this, a, b), which small files give only
+// when m is used in at most two of the blocks. Still 41 with: m declared at the top and assigned at five later
+// points, register, a reference, a copy of m for the later blocks, a block around the texts, a member or free
+// inline helper taking m (311, 271).
 // Linking notes: .rodata 0x020db5d8..0x020db5ec (the heights, last of .rodata) and .data 0x020e3e18..0x020e3f18 are
 // this unit's; 0x020c45f8 is an ARM counted-pointer destructor that overlay 2 takes the address of (0x020ffe38, ...),
 // so it needs a name of its own (the stand-in func_020c45f8 at the end of this file); the unit's own copies of
