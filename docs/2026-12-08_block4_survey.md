@@ -116,3 +116,23 @@ Cut at the `.data` marks (vtables, string pools) and the constructors; `.data` r
 | `0x020a7318`..`0x020a759c` | vtable `0x020e2064`..`0x020e2074` | eight empty functions (overlay 2 calls them), `Unk_027e0ba4` |
 
 Many functions here are called only from overlay 2 (`0x0211e9e8`..`0x0211f1ec`).
+
+Done 2026-12-07: `0x020a6050`..`0x020a759c` is linked as seven units: `src/unk_020a6050.cpp` (Unk_020a6154),
+`src/unk_020a6218.cpp` (Unk_020a64d8), `src/unk_020a65c8.cpp` (Unk_020a6a88), `src/unk_020a6acc.cpp` (Unk_020a6b1c),
+`src/unk_020a6b5c.cpp` (gaTrigger and Unk_020a6f64, with the `__sinit` at `0x020d4054`), `src/unk_020a7228.cpp`
+(Unk_020a72a4, derived from overlay 2's Unk_ov002_0210f624) and `src/unk_020a7318.cpp` (Unk_027e0ba4).
+
+Still open in the run:
+
+- `0x020a5320`..`0x020a6050`: Unk_020a58ac (0x3fc bytes, made by the vehicle settings' `func_020a876c`). Its
+  `func_020a5320` calls the big functions of `0x020a0330`..`0x020a5320` in turn (they take the object); the
+  constructor (`0x020a58ac`, 0x3e4 bytes) sets about a hundred fields, two arrays of eight `std::vector`s of a
+  0x28-byte element (at `0x154` and `0x1b4`, `__cxa_vec_ctor`, each reserved to 4; the element ends with a counted
+  pointer to a class with a virtual base), an Unk_0205d3d4 at `0x2cc`, a handle at `0x318`, and compares its
+  argument with the ids of `"desert"` and `"rally"` (bytes `0x3fa`/`0x3fb`). `func_020a5528` resets it. Its layout
+  is the first thing to write (a header shared with the next file).
+- `0x020a0330`..`0x020a5320`: the physics functions (`"SURFACE_*"` pool), all on Unk_020a58ac.
+- `0x0209f470`..`0x020a0330`: a base class (`0x0209f470`..`0x0209f714`, also used by vtable `0x020e5338` elsewhere)
+  and three classes with a virtual base (constructors `0x0209f5b8`, `0x0209f7ec`, `0x020a0210`, called from overlay 2;
+  ITCM functions in their vtables), pool `"network/font"`.
+- `0x0209e1e4`..`0x0209f470`: the class with constructor `0x0209f3d8`.

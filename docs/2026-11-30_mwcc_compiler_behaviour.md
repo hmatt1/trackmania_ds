@@ -906,3 +906,18 @@ Ruled out (no change in the small files or the drafts):
   casts, `*(buf + k)`, nested blocks for the two counted pointers, `(*p).f`, `!p ? -1 : ...`, `?:` on `.ptr`,
   `get()` in the test, an `(s32)` cast on the field. These come from the order the front end numbers its temporaries
   (and, for vf4, which load of the pointer the release reuses), not from the colouring of named values.
+
+## Found in the long ARM run's small objects (`0x020a6050`..`0x020a759c`, 2026-12-07)
+
+- **A guarded `__sinit` is a class template's static member.** gaTrigger's pool (`src/unk_020a6b5c.cpp`,
+  `0x020d4054`) is initialised under a guard word (`data_020ffca0`), and overlay 2's `__sinit` repeats the same guarded
+  initialisation: a template static (`Unk_020a6b5c_Pool<T>::s_pool`) gives both the guard and the multidef pool. Its
+  string goes in the unit's pool only when written in the initializer itself; from an inline function it becomes a
+  data item of its own (`_ZZ...Es`).
+- **`.bss` order chain, pool, byte, guard.** The 1-byte static that the ROM has after the 0x2c-byte pool came first
+  as a plain static member (the size sort); as another class template's static member it comes after the pool and
+  before the guard. Seen.
+- **A halfword read and masked before a store** (`ldrh; and ~0xffff; orr 0xffff; strh` in `0x020a6154`) is not a
+  16-bit bit field (mwcc stores those whole) but the mask written out on a `u16`: `x = (x & ~0xffff) | 0xffff`.
+- **A `u8` bit-field setter that takes a `u8`** gives `and r1, #1` only; with a `u32` parameter mwcc adds
+  `and r1, #255` first (`0x020a60ec`).
