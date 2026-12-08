@@ -33,7 +33,9 @@ struct Unk_027e0bb4_Elem {
     virtual void vf8();
     virtual void vf9();
     virtual void vf10(s32 a);
-    u8 unk_04[0x48];
+    u8 unk_04[4];
+    s32 unk_08;
+    u8 unk_0C[0x40];
     Unk_027e0bb4_4C* unk_4C;
     s32 unk_50;
     u8 unk_54[4];

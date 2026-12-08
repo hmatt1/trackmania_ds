@@ -17,7 +17,10 @@ struct Unk_020ffc58 {
     s32 unk_24;
     s32 unk_28;
     s32 unk_2C;
-    u8 unk_30[0x98 - 0x30];
+    s32 unk_30;
+    s32 unk_34;
+    s32 unk_38;  // the players (the in-race HUD, src/unk_020b2570.cpp)
+    u8 unk_3C[0x98 - 0x3c];
 
     Unk_020ffc58();
 };
