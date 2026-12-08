@@ -4824,8 +4824,8 @@ func_020a7704 kind:function(arm,size=0x1a8) addr:0x020a7704
 func_020a78ac kind:function(arm,size=0x20) addr:0x020a78ac
 func_020a78cc kind:function(arm,size=0x20) addr:0x020a78cc
 func_020a78ec kind:function(arm,size=0x20) addr:0x020a78ec
-func_020a790c kind:function(arm,size=0x54) addr:0x020a790c
-func_020a7960 kind:function(arm,size=0x4c) addr:0x020a7960
+_ZN12Unk_020a79acD0Ev kind:function(arm,size=0x54) addr:0x020a790c
+_ZN12Unk_020a79acD1Ev kind:function(arm,size=0x4c) addr:0x020a7960
 _ZN12Unk_020a79acC1Ev kind:function(arm,size=0x60) addr:0x020a79ac
 func_020a7a0c kind:function(arm,size=0x20) addr:0x020a7a0c
 func_020a7a2c kind:function(arm,size=0x8) addr:0x020a7a2c
@@ -6988,7 +6988,6 @@ data_020e2036 kind:data(any) addr:0x020e2036
 data_020e2048 kind:data(any) addr:0x020e2048
 data_020e2050 kind:data(any) addr:0x020e2050
 data_020e206c kind:data(any) addr:0x020e206c
-data_020e207c kind:data(any) addr:0x020e207c
 data_020e208c kind:data(any) addr:0x020e208c
 data_020e20c8 kind:data(any) addr:0x020e20c8
 data_020e20d0 kind:data(any) addr:0x020e20d0
@@ -7921,3 +7920,6 @@ _ZTVSt13bad_exception kind:data(any) addr:0x020dbfec
 _ZTVSt9type_info kind:data(any) addr:0x020dc068
 OSi_IdleThreadStack kind:data(any) addr:0x020e5744
 ctrdg_task_stack kind:data(any) addr:0x020ee874
+
+_ZTV12Unk_020a79ac kind:data(any) addr:0x020e2074
+data_020e2084 kind:data(any) addr:0x020e2084

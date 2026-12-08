@@ -19517,11 +19517,11 @@ from:0x020a78c0 kind:arm_call to:0x020a7704 module:main
 from:0x020a78e0 kind:arm_call to:0x020a7704 module:main
 from:0x020a7900 kind:arm_call to:0x020a7704 module:main
 from:0x020a794c kind:arm_call_thumb to:0x02077280 module:main
-from:0x020a7958 kind:load to:0x020e207c module:main
+from:0x020a7958 kind:load to:0x020e2074 add:0x8 module:main
 from:0x020a795c kind:load to:0x020ffc50 module:main
-from:0x020a79a4 kind:load to:0x020e207c module:main
+from:0x020a79a4 kind:load to:0x020e2074 add:0x8 module:main
 from:0x020a79a8 kind:load to:0x020ffc50 module:main
-from:0x020a7a00 kind:load to:0x020e207c module:main
+from:0x020a7a00 kind:load to:0x020e2074 add:0x8 module:main
 from:0x020a7a1c kind:arm_call to:0x02006524 module:main
 from:0x020a7a28 kind:load to:0x020e208c module:main
 from:0x020a7a44 kind:arm_call to:0x02006524 module:main
