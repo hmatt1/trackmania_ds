@@ -19396,7 +19396,7 @@ from:0x020a68a8 kind:arm_call_thumb to:0x02056f64 module:main
 from:0x020a6958 kind:arm_call to:0x020050a4 module:main
 from:0x020a698c kind:arm_call to:0x020040a8 module:main
 from:0x020a6aa0 kind:arm_call to:0x020a674c module:main
-from:0x020a6ac8 kind:load to:0x020e1f94 module:main
+from:0x020a6ac8 kind:load to:0x020e1f8c add:0x8 module:main
 from:0x020a6b18 kind:load to:0x02044691 module:main
 from:0x020a6b50 kind:arm_call to:0x020a6104 module:main
 from:0x020a6b70 kind:arm_call_thumb to:0x02044758 module:main
