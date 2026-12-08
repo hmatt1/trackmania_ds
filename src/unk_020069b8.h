@@ -194,6 +194,8 @@ struct Unk_020069b8_T {
     // otherwise).
     bool operator==(const Unk_020069b8_T& other) const { return id == other.id; }
     bool operator!=(const Unk_020069b8_T& other) const { return id != other.id; }
+    // The vehicle settings' std::map keyed by these orders them by id (src/unk_020a863c.cpp).
+    bool operator<(const Unk_020069b8_T& other) const { return id < other.id; }
     Unk_020069b8_T& operator=(const Unk_020069b8_T& other);
     Unk_020069b8_T& func_020443bc(const char* str);
     Unk_020069b8_T(const Unk_020069b8_T& other) : id(other.id) {

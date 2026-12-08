@@ -42,6 +42,9 @@ struct Unk_02053a78 {
     Unk_02053a78 first();                       // lua_pushnil + lua_next: the first key of the table
     Unk_02053a78 next(const Unk_02053a78& key); // lua_next: the key after key
     u32 topType();
+    // REVISIT: a stand-in name. An inline test returning bool: src/unk_020a863c.cpp's surface loop needs it (written
+    // out, or returning BOOL, the compiler reads type once where the ROM reads it twice).
+    bool isNilType() const { return type == 0; }
 };
 
 #endif
