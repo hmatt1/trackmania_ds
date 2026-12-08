@@ -1,0 +1,100 @@
+// Unk_020c846c: the base of the three screens after it (vtables 0x020e4444, 0x020e44e0, 0x020e45ec), derived from
+// Unk_020bb914 (src/unk_020bb914.h). Its object is 0x020c70c0..0x020ca350 (.data 0x020e42b0..0x020e4440), still a
+// draft: its inline functions are ARM copies at the start (0x020c70c0..0x020c7480), its own functions Thumb, then
+// the copies of std::sort for its items (0x020c84fc..0x020ca350). Its vtable has two slots more than the base's:
+// vf28 (shows an item's details in the three text nodes unk_D8..unk_E0) and vf29.
+// The items are saved entries of data_020ffdc8 (Unk_02042720): func_020c767c adds entry i with its name copied to
+// unk_FC[i]; vf9 keeps the entry chosen in unk_C0. unk_B8 picks one of three orders for the items (vf15).
+// Names are placeholders except where the code shows what a thing is.
+#ifndef UNK_020C846C_H
+#define UNK_020C846C_H
+
+#include <nitro/types.h>
+#include <vector>
+#include <algorithm>
+#include <iterator>
+
+#include "unk_020bb914.h"
+#include "unk_02042600.h"
+
+// The object at data_ov002_0212e240 (overlay 2); unk_150 is set to the entry chosen (src/unk_020b1070.cpp has the
+// rest of what is known of it).
+struct Unk_020c846c_ov002 {
+    u8 unk_00[0x150];
+    s32 unk_150;
+};
+extern "C" Unk_020c846c_ov002* data_ov002_0212e240;
+
+// The two orders the items are sorted by (0x020c7480, 0x020c7548), on copies of the items.
+// REVISIT: by value, as the ROM's sort copies make a copy of each item for a compare; C names, as their real names are
+// not known.
+extern "C" {
+bool func_020c7480(Unk_020bb9d0 a, Unk_020bb9d0 b);
+bool func_020c7548(Unk_020bb9d0 a, Unk_020bb9d0 b);
+}
+
+typedef bool (*Unk_020c846c_Cmp)(Unk_020bb9d0 a, Unk_020bb9d0 b);
+typedef std::vector<Unk_020bb9d0> Unk_020c846c_Vec;
+
+// REVISIT: std::sort's copies are made in the base's object (0x020c84fc, 0x020c9018); the derived classes' files only
+// call them. Declaring the two specialisations keeps them from making copies of their own.
+namespace std {
+template <>
+void sort<Unk_020c846c_Vec::iterator, Unk_020c846c_Cmp>(Unk_020c846c_Vec::iterator first,
+                                                       Unk_020c846c_Vec::iterator last, Unk_020c846c_Cmp cmp);
+template <>
+void sort<Unk_020c846c_Vec::reverse_iterator, Unk_020c846c_Cmp>(Unk_020c846c_Vec::reverse_iterator first,
+                                                               Unk_020c846c_Vec::reverse_iterator last,
+                                                               Unk_020c846c_Cmp cmp);
+}  // namespace std
+
+#include <nitro/code32.h>
+
+struct Unk_020c846c : Unk_020bb914 {
+    u8 unk_B4;
+    s32 unk_B8;  // the order of the items (vf15)
+    u32 unk_BC;
+    s32 unk_C0;  // the entry chosen (vf9)
+    s32 unk_C4;
+    s32 unk_C8;
+    s32 unk_CC;
+    s32 unk_D0;
+    u8 unk_D4;
+    Unk_Ptr<Unk_0208fd8c> unk_D8;
+    Unk_Ptr<Unk_0208fd8c> unk_DC;
+    Unk_Ptr<Unk_0208fd8c> unk_E0;
+    Unk_Ptr<Unk_0208e034> unk_E4;
+    Unk_Ptr<Unk_0208e034> unk_E8;
+    u8 unk_EC;
+    u32 unk_F0;
+    Unk_0203fb84_T<Unk_02057d90> unk_F4;
+    Unk_0203fb84_T<Unk_02057d90> unk_F8;
+    char unk_FC[60][12];  // the entries' names
+
+    Unk_020c846c(u32 index);
+    virtual ~Unk_020c846c() {}
+    virtual void vf3(int arg);
+    virtual void vf5(int arg);
+    virtual void vf8(u32 i);
+    virtual BOOL vf9(u32 i);
+    virtual BOOL vf10() {
+        unk_D4 = 1;
+        return 1;
+    }
+    virtual void vf14();
+    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void vf18();
+    virtual const char* vf19() { return "Editor/Screen/PauseTopBG"; }
+    virtual const char* vf20() { return "Editor/Screen/help_all"; }
+    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual void vf28(u32 i);
+    virtual s32 vf29() { return 0; }
+
+    void func_020c767c(Unk_020bb914_Items* items, int kind, int i);
+    void func_020c8048();
+    void func_020c8120();
+};
+
+#include <nitro/codereset.h>
+
+#endif
