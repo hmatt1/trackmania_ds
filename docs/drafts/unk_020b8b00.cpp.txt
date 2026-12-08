@@ -21,6 +21,7 @@
 #include "unk_02042aa4.h"
 #include "unk_020935ac.h"
 #include "unk_020ffbe0.h"
+#include "unk_02046e5c.h"
 
 struct Unk_020bb9d0;
 
@@ -85,12 +86,13 @@ void func_0203dae4(Unk_020f35d0* p);
 void func_0209763c(s32 a, s32 b, s32 c, s32 d);
 }
 
-// The pool's new (src/unk_02046e5c.h has the same).
-inline void* operator new(size_t size, Unk_020fbef4& pool) {
-    return func_0207a784(&pool, size, size);
-}
-
 // ---- the unit ----
+
+// Gives a vector's memory back. REVISIT: a guess at a helper; its copies are with the vector's (0x020bba1c, 0x020bba3c).
+template <class T>
+void Unk_freeVector(std::vector<T>& v) {
+    std::vector<T>().swap(v);
+}
 
 // The colours func_020b8be4 cycles through (.rodata 0x020db554).
 static const u16 data_020db554[16] = {0x7c00, 0x7c80, 0x7d00, 0x7d80, 0x7e00, 0x7e80, 0x7f00, 0x7f80,
@@ -124,6 +126,71 @@ void Unk_020bb914::vf2(u32 flags) {
         unk_80 = new Unk_02090a08();
         unk_84 = new Unk_02090a08();
         vf26(unk_80, unk_84);
+    }
+}
+
+void Unk_020bb914::vf3(int arg) {
+    if (arg != 81 && arg != 117) {
+        unk_14 = arg;
+    }
+    if (unk_7C) {
+        func_02091a58(data_020ffc44, 63, 63, 246);
+    } else {
+        func_02091a58(data_020ffc44, 1, 2, 0x4cd);
+    }
+    unk_B0 = data_020f35e0->func_0203dc64(0);
+    if (arg == 86 || unk_18) {
+        data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>(vf23()), 1);
+        data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>(vf24()), 0);
+    }
+    if (unk_98) {
+        unk_80.ptr->func_02090508(unk_B0, 0);
+        unk_84.ptr->func_02090508(unk_B0, 1);
+    } else {
+        s32 mode = data_020ffc58->unk_10;
+        if (mode == 6 || mode == 7) {
+            unk_19 = 1;
+            func_020ba8c8(1);
+            unk_84 = new Unk_02090a08(unk_B0, 0);
+            unk_80 = new Unk_02090a08(unk_B0, 1);
+        } else {
+            unk_19 = 0;
+            func_020ba8c8(0);
+            unk_80 = new Unk_02090a08(unk_B0, 0);
+            unk_84 = new Unk_02090a08(unk_B0, 1);
+        }
+        vf26(unk_80, unk_84);
+    }
+    unk_94 = 0;
+    unk_9C = 0x98;
+    unk_A8 = 0;
+    unk_AC = 0;
+}
+
+void Unk_020bb914::vf5(int arg) {
+    if (unk_98) {
+        unk_80.ptr->func_020900b4();
+        unk_84.ptr->func_020900b4();
+        unk_80.ptr->func_0209046c();
+        unk_84.ptr->func_0209046c();
+    } else {
+        vf27(unk_80, unk_84);
+        func_020ba7d4();
+        unk_80 = (Unk_02090a08*)0;
+        unk_84 = (Unk_02090a08*)0;
+    }
+    unk_64.clear();
+    Unk_freeVector(unk_64);
+    unk_70.clear();
+    Unk_freeVector(unk_70);
+    unk_1C = (Unk_0208e034*)0;
+    unk_20 = (Unk_0208e034*)0;
+    unk_24 = (Unk_0208e034*)0;
+    unk_28 = (Unk_0208e034*)0;
+    unk_B0 = (Unk_02057d90*)0;
+    if (arg == 86) {
+        data_020e54c4->vf73(0);
+        data_020e54c4->vf73(1);
     }
 }
 
