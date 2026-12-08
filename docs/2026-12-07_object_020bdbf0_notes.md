@@ -65,8 +65,7 @@ generated (implicit) at a Thumb place.
 
 ## State per function
 
-92 functions; 89 match (`match.py compare` on the draft at the last commit). Everything is written but
-`0x020be3cc`. The base's helpers need `#pragma auto_inline off` (REVISIT in the draft): the ROM calls even the
+92 functions; 89 match (`match.py compare` on the draft at the last commit). Everything is written. The base's helpers need `#pragma auto_inline off` (REVISIT in the draft): the ROM calls even the
 ones with one caller. The MSL copies (`0x020c151c`..`0x020c2014`) come from `std::vector<Unk_020bdbf0_Rank>` and
 `std::sort` with `Rank::operator<` (by time while `unk_10` is set, else by `unk_00` descending).
 
@@ -79,9 +78,10 @@ Open:
   copy is optimised down (first members dropped, frame 92). Tried: a POD or non-POD stand-in from 0x04, a copy
   returned from an inline (calls the out-of-line copy constructor, though the frame then matches), references,
   function-scope copies.
-- `0x020be3cc` (Unk_020be9b8::vf26, 0x5e4): not written. It awards points per place (`data_020db5ac` {0,4,6,10}
-  indexed by 0x020c04d0's medal, added to `unk_92C[i]` of data_020f3618), sorts a Rank vector by them, and lays out
-  four rows (counter `unk_1E4[i]`, name text `unk_1D4[i]`, points text `unk_1C4[i]`).
+- `0x020be3cc` (Unk_020be9b8::vf26, 0x5e4): written, 4 bytes short. Same code but for the stack: the ROM's frame
+  is 8 bytes bigger (244): it spills the `unk_10` value of the rank loop (`idle ? i : 1`) to `sp+28` and keeps the
+  0 of `func_020910a4(m, 0)` apart from the 0 of the width test (`sp+80`/`sp+84`), where the draft shares one. Tried:
+  the flag as a function-scope variable (s32/u8, `?:`/`if`), a `0u` argument, a `bool` condition.
 
 | ROM | kind | state |
 |---|---|---|
