@@ -46,16 +46,23 @@ struct Unk_020bb914_Items {
 };
 extern "C" void func_020b9448(Unk_020bb914_Items* items, const Unk_020bb9d0* item);
 
-// What vf15 fills in.
+// What vf15 fills in (the base keeps it at 0x2C; vf26 sets the defaults before calling vf15).
 struct Unk_020bb914_15 {
-    u32 unk_00;
+    s32 unk_00;  // a text's number (-1: none), shown as the title
     s32 unk_04;
     u8 unk_08;
     s32 unk_0C;
-    s32 unk_10;
-    u32 unk_14;
-    fx32 unk_18;
-    fx32 unk_1C;
+    u32 unk_10;  // how many items are shown at once
+    u8 unk_14;
+    fx32 unk_18;  // the first item's y
+    fx32 unk_1C;  // the step between items (0: the height left divided by unk_10)
+    fx32 unk_20;
+    u8 unk_24;
+    u8 unk_25;
+    s32 unk_28;
+    s32 unk_2C;
+    fx32 unk_30;
+    fx32 unk_34;
 };
 
 struct Unk_020bb914 : Unk_02042750 {
@@ -109,7 +116,7 @@ struct Unk_020bb914 : Unk_02042750 {
     virtual void vf14() {}
 #endif
     virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) = 0;
-    virtual void vf16();
+    virtual void vf16(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual void vf17(u32 i);
 #ifndef UNK_020BB914_OWN
     virtual void vf18();

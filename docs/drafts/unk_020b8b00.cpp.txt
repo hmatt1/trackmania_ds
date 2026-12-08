@@ -25,11 +25,10 @@
 
 struct Unk_020bb9d0;
 
-// A 12-byte element of the second vector: three counted pointers. REVISIT: their types are guesses (refCount at 4,
-// deleted through the vtable).
+// A 12-byte element of the second vector (one per item shown, func_020b8f50): three nodes of the texts' tree.
 struct Unk_020bb914_70 {
-    Unk_Ptr<Unk_0208e034> unk_00;
-    Unk_Ptr<Unk_0208e034> unk_04;
+    Unk_Ptr<Unk_0208e034> unk_00;  // the item's node
+    Unk_Ptr<Unk_0208fd8c> unk_04;  // its text
     Unk_Ptr<Unk_0208e034> unk_08;
 };
 
@@ -40,7 +39,7 @@ struct Unk_020bb914_70 {
     Unk_Ptr<Unk_0208e034> unk_20;                                                                                    \
     Unk_Ptr<Unk_0208e034> unk_24; /* the race result screens hide them (0x0208c4d8) */                               \
     Unk_Ptr<Unk_0208e034> unk_28;                                                                                    \
-    u8 unk_2C[0x64 - 0x2c];                                                                                          \
+    Unk_020bb914_15 unk_2C;                                                                                          \
     std::vector<Unk_020bb9d0> unk_64;                                                                                \
     std::vector<Unk_020bb914_70> unk_70;                                                                             \
     u8 unk_7C;                                                                                                       \
@@ -59,7 +58,12 @@ struct Unk_020bb914_70 {
     Unk_0203fb84_T<Unk_02057d90> unk_B0;                                                                             \
                                                                                                                      \
     void func_020ba7d4();                                                                                            \
-    void func_020ba8c8(int side);
+    void func_020ba8c8(int side);                                                                                    \
+    void func_020b9bb8();                                                                                            \
+    void func_020b952c(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);                                            \
+    void func_020b92c4();                                                                                            \
+    Unk_020bb914_70 func_020b8f50(u32 i, const Unk_Vec2* pos);                                                       \
+    void func_020b8c88(Unk_020bb914_70* r, u32 i);
 
 #include "unk_020bb914.h"
 
@@ -84,6 +88,22 @@ void func_ov002_02116eb4(Unk_ov002_02119484* p, s32 id);
 void func_0203da28(Unk_020f35d0* p, s32 id);
 void func_0203dae4(Unk_020f35d0* p);
 void func_0209763c(s32 a, s32 b, s32 c, s32 d);
+
+struct Unk_020ffcac;
+extern Unk_020ffcac* data_020ffcac;
+extern Unk_Vec2 data_020ffd24;
+Unk_0208e034* func_020acb1c(Unk_020ffcac* p, const char* s);
+Unk_0208e034* func_020accc0(Unk_020ffcac* p, int i);
+Unk_0208e034* func_020accf4(Unk_020ffcac* p, int i);
+Unk_0208e034* func_020acd98(Unk_020ffcac* p, int i);
+Unk_0208e034* func_020acddc(Unk_020ffcac* p, int i);
+Unk_Ptr<Unk_0208afe0> func_020910a4(Unk_020ffc08* m, int i);
+Unk_02091090_Entry* func_02091090(Unk_020ffc08* m, u32 i);
+Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+                            fx32 width);
+Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
+void func_02090c38(Unk_0208b3b8* g, const Unk_02091090_Entry* e);
+Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 }
 
 // ---- the unit ----
@@ -343,12 +363,227 @@ void Unk_020bb914::vf7(u32 a, s32 b, s32 c, s32 d, s32 e) {
     unk_94 = 1;
 }
 
+void Unk_020bb914::func_020b9bb8() {
+    if (unk_1C.ptr != 0) {
+        if (unk_70.size() != 0 && unk_10 != 0) {
+            func_02090c38(&unk_1C.ptr->unk_88[0], func_02091090(data_020ffc08, 38));
+        } else {
+            func_02090c38(&unk_1C.ptr->unk_88[0], func_02091090(data_020ffc08, 40));
+        }
+    }
+    if (unk_20.ptr != 0) {
+        if (unk_70.size() != 0 && unk_10 < unk_64.size() - 1) {
+            func_02090c38(&unk_20.ptr->unk_88[0], func_02091090(data_020ffc08, 39));
+        } else {
+            func_02090c38(&unk_20.ptr->unk_88[0], func_02091090(data_020ffc08, 41));
+        }
+    }
+}
+
+void Unk_020bb914::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    unk_2C.unk_00 = -1;
+    unk_2C.unk_04 = 152;
+    unk_2C.unk_08 = 0;
+    unk_2C.unk_0C = 0;
+    unk_2C.unk_10 = 4;
+    unk_2C.unk_14 = 1;
+    unk_2C.unk_18 = 0x14000;
+    unk_2C.unk_1C = 0;
+    unk_2C.unk_20 = 0xf7000;
+    unk_2C.unk_28 = 0;
+    unk_2C.unk_2C = 2;
+    unk_2C.unk_30 = 0;
+    unk_2C.unk_34 = 0;
+    unk_2C.unk_24 = 1;
+    unk_2C.unk_25 = 0;
+    unk_64.clear();
+    vf15((Unk_020bb914_Items*)&unk_64, &unk_2C);
+    Unk_020ffbe0* t = data_020ffbe0;
+    Unk_020ffc08* m;
+    Unk_020ffcac* c = data_020ffcac;
+    m = data_020ffc08;
+    if (unk_2C.unk_00 != -1) {
+        a.ptr->func_0209073c(func_020acb1c(c, func_0208a4a4(t, unk_2C.unk_00)));
+    }
+    if (unk_2C.unk_25) {
+        unk_90 = 1;
+    } else {
+        unk_90 = 1;
+        s32 maxH = 0;
+        for (u32 i = 0; i < unk_64.size(); i++) {
+            Unk_Ptr<Unk_0208fd8c> n = func_02090fa4(m, unk_64[i].unk_00, unk_2C.unk_30, unk_2C.unk_34, unk_90,
+                                                    unk_2C.unk_2C, 1, 0xd0000);
+            if (n.ptr->unk_30.y > maxH) {
+                maxH = n.ptr->unk_30.y;
+            }
+        }
+        BOOL big = maxH > func_020910a4(m, unk_90).ptr->unk_10 * 2;
+        if (big) {
+            unk_90 = 1;
+        }
+    }
+    func_020b952c(a, b);
+    vf18();
+    vf16(a, b);
+    if (unk_70.size() != 0 && unk_10 != 0) {
+        unk_1C = func_020accf4(c, 38);
+    } else {
+        unk_1C = func_020accf4(c, 40);
+    }
+    unk_1C.ptr->func_0208c7bc(0x78000, 0x12000);
+    unk_1C.ptr->unk_70 = m->unk_2C;
+    b.ptr->func_0209073c(unk_1C);
+    if (unk_10 < unk_64.size() - 1 && unk_64.size() > unk_2C.unk_10) {
+        unk_20 = func_020accc0(c, 39);
+    } else {
+        unk_20 = func_020accc0(c, 41);
+    }
+    unk_20.ptr->func_0208c7bc(0x78000, 0x94000);
+    unk_20.ptr->unk_70 = m->unk_2C;
+    b.ptr->func_0209073c(unk_20);
+    if (unk_2C.unk_14 && unk_64.size() <= unk_2C.unk_10) {
+        unk_1C.ptr->func_0208c4d8(0);
+        unk_20.ptr->func_0208c4d8(0);
+    }
+    // REVISIT: the ROM passes copies (the fields' real type may differ from the parameters').
+    b.ptr->func_0208fff8(Unk_Ptr<Unk_0208e034>(unk_1C));
+    b.ptr->func_0208ff9c(Unk_Ptr<Unk_0208e034>(unk_20));
+    unk_10 = 0;
+}
+
+void Unk_020bb914::func_020b952c(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    Unk_020ffcac* c = data_020ffcac;
+    Unk_020ffc58* s = data_020ffc58;
+    switch (s->unk_10) {
+    case 6:
+    case 7:
+        if (unk_1B) {
+            unk_24 = func_020acddc(c, 24);
+        } else {
+            unk_24 = func_020acddc(c, 23);
+        }
+        break;
+    default:
+        unk_24 = func_020acddc(c, 140);
+        break;
+    }
+    b.ptr->func_0209073c(unk_24);
+    if (unk_2C.unk_08 && unk_2C.unk_04 != 152) {
+        switch (s->unk_10) {
+        case 6:
+        case 7:
+            unk_28 = func_020acd98(c, 25);
+            break;
+        default:
+            unk_28 = func_020acd98(c, 141);
+            break;
+        }
+        b.ptr->func_0209073c(unk_28);
+    }
+}
+
 // 0x020b9448: adds an item (the derived classes' vf15 call it).
 // REVISIT: a plain function around push_back; the derived files see the vector as Unk_020bb914_Items.
 void func_020b9448(Unk_020bb914_Items* items, const Unk_020bb9d0* item) {
     ((std::vector<Unk_020bb9d0>*)items)->push_back(*item);
 }
 
+
+void Unk_020bb914::func_020b92c4() {
+    Unk_Ptr<Unk_02090a08> t = func_020b9428();
+    for (u32 i = 0; i < unk_70.size(); i++) {
+        t.ptr->func_020905a8(unk_70[i].unk_00);
+        unk_70[i] = Unk_020bb914_70();
+    }
+    unk_70.clear();
+    unk_64.clear();
+    unk_10 = 0;
+}
+
+void Unk_020bb914::vf16(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    fx32 y = unk_2C.unk_18;
+    s32 k = 0;
+    u32 n = unk_2C.unk_10;
+    if (unk_64.size() <= n) {
+        n = unk_64.size();
+    }
+    if (n > unk_70.capacity()) {
+        unk_70.reserve(n);
+    }
+    fx32 step = (0x90000 - unk_2C.unk_18) / unk_2C.unk_10;
+    if (unk_2C.unk_1C != 0) {
+        step = unk_2C.unk_1C;
+    }
+    for (u32 i = 0; i < n; i++) {
+        Unk_Vec2 pos;
+        pos.x = unk_2C.unk_20;
+        pos.y = y;
+        Unk_020bb914_70 r = func_020b8f50(i, &pos);
+        r.unk_00.ptr->unk_68 = k;
+        b.ptr->func_0209073c(r.unk_00);
+        unk_70.push_back(r);
+        if (i == n - 1) {
+            r.unk_08.ptr->func_0208c4d8(0);
+        }
+        y += step;
+        k += 4;
+    }
+}
+
+Unk_020bb914_70 Unk_020bb914::func_020b8f50(u32 i, const Unk_Vec2* pos) {
+    Unk_020bb914_70 r;
+    Unk_020bb9d0* e = &unk_64[i];
+    Unk_020ffc08* m = data_020ffc08;
+    s32 h = func_020910a4(m, unk_90).ptr->unk_10;
+    r.unk_04 = func_02090fa4(m, e->unk_00, 0, h / 2, unk_90, 0, 1, 0x100000);
+    if (e->unk_04 == 152 || e->unk_04 == 149) {
+        r.unk_04.ptr->func_0208c494(1);
+    }
+    s32 w = func_0208f868(r.unk_04.ptr).ptr->unk_30.x;
+    r.unk_00 = new Unk_0208e034(pos->x - w, pos->y, w, h + 0x2000, i);
+    r.unk_00.ptr->func_0208dda4(func_0208f868(r.unk_04.ptr));
+    r.unk_00.ptr->unk_14 = 1;
+    r.unk_00.ptr->unk_18 = 2;
+    r.unk_00.ptr->unk_74 = m->unk_2C;
+    r.unk_00.ptr->unk_70 = m->unk_24;
+    r.unk_00.ptr->unk_52 = unk_64.size() <= unk_2C.unk_10 && unk_2C.unk_14 == 1;
+    func_020b8c88(&r, i);
+    return r;
+}
+
+void Unk_020bb914::func_020b8c88(Unk_020bb914_70* r, u32 i) {
+    s32 half;
+    fx32 y;
+    fx32 x0;
+    Unk_020ffc08* m = data_020ffc08;
+    Unk_020bb9d0* e = &unk_64[i];
+    half = func_020910a4(m, unk_90).ptr->unk_10 / 2;
+    x0 = r->unk_00.ptr->unk_20.x;
+    y = unk_2C.unk_1C - (unk_2C.unk_1C - func_020910a4(data_020ffc08, unk_90).ptr->unk_10) / 2 - 0x1000;
+    s32 w = r->unk_00.ptr->unk_30.x;
+    r->unk_08 = func_02090e0c(
+        data_020ffc08, 148,
+        Unk_Vec2((0x100000 - unk_2C.unk_20) + (w - (fx32)((func_02091090(data_020ffc08, 148)->unk_04 << 12) + 0.5)), y));
+    r->unk_00.ptr->func_0208dda4(r->unk_08);
+    r->unk_00.ptr->func_0208dda4(func_02090e0c(m, 130, data_020ffd24));
+    if (e->unk_30 != 0) {
+        r->unk_00.ptr->func_0208dda4(
+            func_02090e0c(m, e->unk_30, Unk_Vec2(e->unk_34 - r->unk_00.ptr->getPos().x, e->unk_38)));
+    }
+    if (e->unk_3C != 0) {
+        r->unk_00.ptr->func_0208dda4(
+            func_02090e0c(m, e->unk_3C, Unk_Vec2(e->unk_40 - r->unk_00.ptr->getPos().x, e->unk_44)));
+    }
+    if (e->unk_18) {
+        // REVISIT: released as Unk_0203fb84_T does (no reload), not as Unk_Ptr.
+        Unk_0203fb84_T<Unk_0208fd8c> t =
+            func_02090fa4(data_020ffc08, e->unk_19, e->unk_28 - x0, half + e->unk_2C, 1, 0, 1, 0x100000);
+        if (e->unk_04 == 152 || e->unk_04 == 149) {
+            t.ptr->func_0208c494(1);
+        }
+        r->unk_00.ptr->func_0208dda4(func_0208f868(t.ptr));
+    }
+}
 
 // 0x020b8be4: every fourth call steps the cycle (unk_AC, 0..15) and writes three of its colours to the BG palette
 // (sub screen when unk_19 is set).
