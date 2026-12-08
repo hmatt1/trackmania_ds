@@ -42,13 +42,14 @@ extern Unk_020ffc58* data_020ffc58;
 const char* func_02094bdc(Unk_020ffc58* p, s32 n);
 }
 
-// REVISIT: the objects 0x0209e1e4..0x020a759c makes (0x3fc bytes); only what this file uses.
+// src/unk_020a58ac.h's object (0x3fc bytes); only what this file uses (that header's Unk_020738a0_Vec differs from
+// this file's).
 struct Unk_020a58ac {
     u8 unk_000[0x315];
     u8 unk_315;
     u8 unk_316[0x3fc - 0x316];
 
-    Unk_020a58ac(int a);
+    Unk_020a58ac(const Unk_020069b8& id);
     ~Unk_020a58ac();
     void func_020a5320();
 };
@@ -182,7 +183,7 @@ struct Unk_020ffca8 {
     virtual ~Unk_020ffca8();
     void func_020a8828();
     const Unk_020ffca8_Car* func_020a87f4(const Unk_020069b8& name);
-    Unk_020a58ac* func_020a876c(int a);
+    Unk_020a58ac* func_020a876c(const Unk_020069b8& id);
     void func_020a8700(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear, fx32* frontRadius,
                        fx32* rearRadius);
     void func_020a869c();
@@ -383,8 +384,8 @@ const Unk_020ffca8_Car* Unk_020ffca8::func_020a87f4(const Unk_020069b8& name) {
     return &unk_28;
 }
 
-Unk_020a58ac* Unk_020ffca8::func_020a876c(int a) {
-    unk_174.push_back(new Unk_020a58ac(a));
+Unk_020a58ac* Unk_020ffca8::func_020a876c(const Unk_020069b8& id) {
+    unk_174.push_back(new Unk_020a58ac(id));
     return unk_174.back();
 }
 
