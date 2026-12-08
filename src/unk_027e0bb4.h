@@ -44,6 +44,8 @@ struct Unk_027e0bb4_Elem {
     void* unk_B4;
     u8 unk_B8[0x1c];
     Unk_027e0bb4_D4* unk_D4;
+    u8 unk_D8[0xe];
+    u8 unk_E6;
 };
 
 // 0x244 bytes; its constructor and destructor are overlay 2's (src/unk_02091efc.cpp creates it).

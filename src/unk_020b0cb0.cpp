@@ -33,13 +33,17 @@ struct Unk_ov002_0212e598 {
     s32 unk_24A4;
 };
 
+// src/unk_0209d598.cpp.
+struct Unk_020ffc60 {
+    void func_0209d79c(int a, int b);
+};
+
 extern "C" {
+extern Unk_020ffc60* data_020ffc60;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern void* data_027e0bac;
-extern void* data_020ffc60;
 
 void func_01fffa74(Unk_ov002_0212e598* p, int arg);
-void func_0209d79c(void* p, int a, int b);
 void func_ov002_0211b320(Unk_0212e5c0* p);
 void func_ov002_0211b3b0(Unk_0212e5c0* p);
 void func_ov002_02115bac(Unk_ov002_0212e598* p);
@@ -80,7 +84,7 @@ void Unk_020b104c::vf3(int arg) {
         unk_14 = saved;
     } else if (arg == 88) {
         func_ov002_0211b3b0(data_ov002_0212e5c0);
-        func_0209d79c(data_020ffc60, 0, 0);
+        data_020ffc60->func_0209d79c(0, 0);
     }
 }
 

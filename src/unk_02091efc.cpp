@@ -132,10 +132,12 @@ struct Unk_020ffca8 {
     Unk_020ffca8();
 };
 
+// src/unk_0209d598.cpp.
 struct Unk_020ffc60 {
     u8 unk_00[0x18];
     Unk_020ffc60();
     ~Unk_020ffc60();
+    void func_0209d984();
 };
 
 struct Unk_020a79ac {
@@ -212,7 +214,6 @@ void func_0203d930(Unk_020f35d0* self);
 void func_02093d14(Unk_020ffc58* p);
 const char* func_02094bdc(Unk_020ffc58* p, s32 n);
 void func_02094c14(Unk_020ffc58* p);
-void func_0209d984(Unk_020ffc60* p);
 void func_020a7338(Unk_027e0ba4* p, int a, int b);
 void func_020a7518(Unk_027e0ba4* p);
 void func_020a75d0(Unk_020a79ac* p);
@@ -339,7 +340,7 @@ void Unk_02092da0::vf0() {
         data_020ffc60 = new Unk_020ffc60();
     }
     if (list->unk_10 != 2 && list->unk_10 != 4 && list->unk_10 != 5) {
-        func_0209d984(data_020ffc60);
+        data_020ffc60->func_0209d984();
     }
     if (data_027e0bb4 == 0) {
         data_027e0bb4 = new Unk_027e0bb4();
