@@ -20,6 +20,7 @@
 #include "unk_020ffc58.h"
 #include "unk_027e0bb4.h"
 #include "unk_ov002_0212e5c0.h"
+#include "unk_020b7f00.h"
 
 #include <algorithm>
 #include <vector>
@@ -98,7 +99,6 @@ extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern Unk_020ffc08* data_020ffc08;
 extern Unk_027e0bac* data_027e0bac;
 
-s32 func_020b7f80(void* p);
 u32 func_020bce00(Unk_020ffd2c* p);
 void func_ov002_021201e0(Unk_027e0bb4* p);
 Unk_027e0bac_Part* func_ov002_0211dc34(Unk_027e0bac* p, int i);
@@ -419,7 +419,7 @@ void Unk_020e38c0::func_020c0ec4(Unk_Ptr<Unk_02090a08> a) {
     Unk_020ffc08* m = data_020ffc08;
     if (unk_B4) {
         unk_1C0 = func_020c0260();
-        unk_1BC = func_020b7f80(data_ov002_0212e5c0->unk_264);
+        unk_1BC = ((Unk_020b86ec*)data_ov002_0212e5c0->unk_264)->func_020b7f80();
         unk_1B8 = data_ov002_0212e5c0->unk_150;
     }
     s32 medal = func_020c089c();
@@ -846,7 +846,7 @@ void Unk_020e38c0::func_020c011c() {
     Unk_020cc8b0* rec = (Unk_020cc8b0*)data_020f361c->unk_04[data_020f361c->unk_02 * 3 + 2].unk_00;
     s32 mode = s->unk_10;
     if (mode == 8) {
-        s32 v = func_020b7f80(data_ov002_0212e5c0->unk_264);
+        s32 v = ((Unk_020b86ec*)data_ov002_0212e5c0->unk_264)->func_020b7f80();
         rec->func_020cbc9c(mode);
         rec->func_020cbd98(mode, data_ov002_0212e5c0->unk_150);
         if (rec->func_020cbe6c(mode, s->unk_28, (u8)s->unk_2C, v)) {
@@ -873,7 +873,7 @@ void Unk_020e38c0::func_020c011c() {
                     best = TRUE;
                 }
             } else {
-                u8 v = func_020b7f80(data_ov002_0212e5c0->unk_264);
+                u8 v = ((Unk_020b86ec*)data_ov002_0212e5c0->unk_264)->func_020b7f80();
                 if (e->unk_02 == 255 || e->unk_02 > v) {
                     e->func_020935fc(v);
                 }
