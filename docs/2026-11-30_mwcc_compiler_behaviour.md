@@ -850,3 +850,18 @@ Also found linking these:
   local (`s32 k = 0; if (x > k)`).
 - **Declaration order picks callee-saved registers; statement order picks load order.** `s32 b; T* p = ...; b = K;`
   gave the ROM's `p` in r4 and `b` in r5 with `p` loaded first.
+- **std::string's copies have two mangled names, and the ROM's calls pick one.** mwcc names `reserve` and
+  `do_replace` either `_ZNSs...` or in the long form `_ZNSt12basic_stringIcSt11char_traitsIcESaIcEE...`, and the
+  ROM has a copy of each under each name (`_ZNSs7reserveEm` 0x020273a0 / long 0x02059ca8, `do_replace` 0x02027744 /
+  long 0x02055164). Small files (2026-12-09): a default-constructed local (`std::string u;`) anywhere in the file
+  makes both long; `s = "x"` / `s += "x"` / `insert(0, "x")` make `do_replace` long only; `std::string w(p)` and the
+  copy constructor alone give the short names. The vehicle settings (`0x020a863c`) needed an unused
+  `{ std::string u; }` stand-in for its tree's `insert_node_at` to call the long copies.
+- **Two units with `std::map<K, int>` and `std::map<K, T*>` share template copies** (both are stored as
+  `pair<const K, unsigned long>`), and the link keeps only the first unit's. An enum mapped type keeps its own
+  names; the vehicle settings' surface map is `std::map<std::string, enum>` for that (`unk_02074d0c.o` has the
+  pointer map).
+- **An inline accessor returning `bool` can read a field twice in a loop guard** where one returning `BOOL` or the
+  test written out reads it once (`Unk_02053a78::isNilType`, the vehicle settings' surface loop).
+- **`<vector>` included before `<map>`** put the vector class's template copies before the maps' destructors
+  (0x020a863c); with `<map>` first the maps' `__tree_deleter` destructors came first.

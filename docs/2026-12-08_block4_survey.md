@@ -92,3 +92,6 @@ Functions still copied from the ROM (not in a complete unit), from `symbols.txt`
 
 The vehicle settings are the most tractable: Thumb, one big function, the rest mostly `std::map`/`vector` template code
 and Lua reads like the track list's (`src/unk_02093890.cpp`).
+
+Done 2026-12-09: `0x020a863c`..`0x020aa35c` is `src/unk_020a863c.cpp`, linked (`docs/2026-12-09_object_020a863c_notes.md`).
+`Unk_027e0ba8` (`0x020aa35c`..`0x020aa68c`, 5 functions) is still gap code.

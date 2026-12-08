@@ -11,9 +11,10 @@
 #include <nitro/fx/fx.h>
 #include <nitro/fx/fx_cp.h>
 
+// <vector> before <map>: the vectors' template copies come out before the maps' destructors, as in the ROM.
 #include <string>
-#include <map>
 #include <vector>
+#include <map>
 
 #include "unk_020069b8.h"
 #include "unk_02053a78.h"
@@ -149,6 +150,19 @@ struct Unk_020ffca8_2AC {
     u32 unk_00;
 };
 
+// The indices of unk_180 the surface names map to. An enum: the ROM's copies of std::map<std::string, ...>'s
+// templates are this file's own (with an int they would be std::map<std::string, unsigned long>'s, which
+// src/unk_02074d0c.cpp also has, and the link would keep one copy).
+enum Unk_020ffca8_SurfaceType {
+    SURFACE_TARMAC,
+    SURFACE_GRASS,
+    SURFACE_GRAVEL,
+    SURFACE_SAND,
+    SURFACE_RUMBLE,
+    SURFACE_DIRT,
+    SURFACE_WOOD
+};
+
 struct Unk_020ffca8 {
     std::map<Unk_020069b8, int> unk_04;          // vehicle name -> index in unk_10
     std::vector<Unk_020ffca8_Car> unk_10;
@@ -178,7 +192,7 @@ struct Unk_020ffca8 {
 // REVISIT: a stand-in nothing uses (the link leaves it out): the strings of a debug page the ROM no longer has
 // code for, in the string pool's order.
 static const char* s_debug_strings[] = {
-    "  %d   ", "  %s   ", "  Page: %d - %s", "  ", " %s", "  %d", "                                    ", "*",
+    "  %d   ", "  %s   ", "  Page: %d - %s", "  ", "  %s", "  %d", "                                    ", "*",
     "Side Friction", "Steer Fraction 1", "Steer Fraction 2", "Steer When Slow", "Steer When Fast",
     "Steer Multiplier", "Susp Linear Y", "Susp Linear XZ", "Susp Friction", "Susp Force Roll", "Susp Force Pitch",
     "Steer Brake Friction", "Steer Brake Friction L", "Steer Brake Friction H", "Steer Brake Ramp",
@@ -190,7 +204,13 @@ static const char* s_debug_strings[] = {
     "SideFriction", "SteerFast", "SteerSlow", "AngularY", "DrivingFriction",
 };
 
-// REVISIT: a stand-in nothing calls (the link leaves it out). The ROM's std::map<std::string, int> lookups inline
+// REVISIT: a stand-in nothing calls (the link leaves it out). With a default-constructed std::string in the file,
+// mwcc names the copies of string::reserve and string::do_replace in their long form
+// (_ZNSt12basic_stringIcSt11char_traitsIcESaIcEE...), and the ROM's insert_node_at calls those (0x02059ca8,
+// 0x02055164), not the short-named _ZNSs copies (0x020273a0, 0x02027744). The debug page's code may have had it.
+static void Unk_020a863c_string_names() { std::string u; }
+
+// REVISIT: a stand-in nothing calls (the link leaves it out). The ROM's std::map<std::string, ...> lookups inline
 // string::pointer_size (const), which needs a function using it compiled before them; the debug page's code may
 // have been that.
 static int Unk_020a863c_standin(const std::string& s) {
@@ -331,17 +351,17 @@ void Unk_020ffca8::func_020a8828() {
     }
 
     Unk_02053a78 surfaceTable = script->getGlobal("surfaceParams");
-    std::map<std::string, int> surfaces;
-    surfaces["Tarmac"] = 0;
-    surfaces["Grass"] = 1;
-    surfaces["Gravel"] = 2;
-    surfaces["Sand"] = 3;
-    surfaces["Rumble"] = 4;
-    surfaces["Dirt"] = 5;
-    surfaces["Wood"] = 6;
+    std::map<std::string, Unk_020ffca8_SurfaceType> surfaces;
+    surfaces["Tarmac"] = SURFACE_TARMAC;
+    surfaces["Grass"] = SURFACE_GRASS;
+    surfaces["Gravel"] = SURFACE_GRAVEL;
+    surfaces["Sand"] = SURFACE_SAND;
+    surfaces["Rumble"] = SURFACE_RUMBLE;
+    surfaces["Dirt"] = SURFACE_DIRT;
+    surfaces["Wood"] = SURFACE_WOOD;
     for (Unk_02053a78 key = surfaceTable.first(); !key.isNilType(); key = surfaceTable.next(key)) {
         Unk_02053a78 v = surfaceTable.get(key);
-        std::map<std::string, int>::iterator it = surfaces.find(std::string(key.toString()));
+        std::map<std::string, Unk_020ffca8_SurfaceType>::iterator it = surfaces.find(std::string(key.toString()));
         if (it != surfaces.end()) {
             int i = it->second;
             unk_180[i].sideFriction = v.getNumber("SideFriction");
