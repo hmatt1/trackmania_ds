@@ -1,7 +1,7 @@
 # The race result screens (`0x020bdbf0`..`0x020c2054`)
 
-Mapped 2026-12-07. Not linked yet; the draft is `docs/drafts/unk_020bdbf0.cpp.txt` (compile it as
-`src/unk_020bdbf0.cpp` with `windows/match.py compile`, then `compare ... 020bdbf0 020c2054`).
+Mapped 2026-12-07. Linked 2026-12-07 as `src/unk_020bdbf0.cpp` (all 92 functions; the draft is removed).
+The vtables are `_ZTV12<class>` in `symbols.txt`, loaded with `add:0x8` in `relocs.txt`.
 
 ## Bounds
 
@@ -65,7 +65,7 @@ generated (implicit) at a Thumb place.
 
 ## State per function
 
-92 functions; all 92 match (`match.py compare` on the draft at the last commit). Everything is written. The base's helpers need `#pragma auto_inline off` (REVISIT in the draft): the ROM calls even the
+92 functions; all 92 match . Everything is written. The base's helpers need `#pragma auto_inline off` (REVISIT in the draft): the ROM calls even the
 ones with one caller. The MSL copies (`0x020c151c`..`0x020c2014`) come from `std::vector<Unk_020bdbf0_Rank>` and
 `std::sort` with `Rank::operator<` (by time while `unk_10` is set, else by `unk_00` descending). vf26 sets `unk_10`
 to `!idle`, so the ranking is by points in the idle state and by time otherwise.

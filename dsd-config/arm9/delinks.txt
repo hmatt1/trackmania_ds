@@ -1739,6 +1739,12 @@ src/unk_020bd5f8.o:
     .text       start:0x020bd5f8 end:0x020bdbf0
     .data       start:0x020e33f0 end:0x020e3500
 
+src/unk_020bdbf0.o:
+    complete
+    .text       start:0x020bdbf0 end:0x020c2054
+    .rodata     start:0x020db5ac end:0x020db5bc
+    .data       start:0x020e3500 end:0x020e3b78
+
 src/unk_020c2054.o:
     complete
     .text       start:0x020c2054 end:0x020c2230
