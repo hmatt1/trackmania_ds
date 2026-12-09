@@ -8,8 +8,8 @@
 // most fields; func_020a5320 is the per-frame step, which calls the physics steps (func_020a074c .. func_020a25a8).
 // See docs/2026-12-09_object_020a0330_notes.md.
 //
-// Two functions do not match yet: 0x020a0a74 and 0x020a13e8 are linked as the ROM's instructions (`asm` bodies in
-// src/asm/unk_020a58ac/, made by windows/asm_func.py); their C drafts are under NONMATCHING
+// One function does not match yet: 0x020a0a74 is linked as the ROM's instructions (an `asm` body in
+// src/asm/unk_020a58ac/, made by windows/asm_func.py); its C draft is under NONMATCHING
 // (`python windows/match.py compile src/unk_020a58ac.cpp <dir> -DNONMATCHING`).
 #include <nitro.h>
 
@@ -139,7 +139,6 @@ extern "C" {
 void _Znwm();
 void _ZN12Unk_020a79acC1Ev();
 void _ZNSt13__vec_deleterI16Unk_0205d438_HitSaIS0_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE();
-void _ZN14Unk_020dec44_TI12Unk_020debe8E10s_instanceE();
 }
 
 
@@ -158,9 +157,9 @@ static const char* s_surfaceNames[] = {
 // off makes the compiler write the functions deferred so far, then that one, then the template copies those needed
 // (tested). The copies must stay at the end, after the constructor: the run written early (0x020a074c, 0x020a0444)
 // needs none, but a break after 0x020a2f1c or 0x020a3fe4 would move vector<unsigned long>'s copies or operator*
-// forward (and change how vec_deleter<Hit>::allocate compiles). So everything after the asm functions is one run, and
-// 0x020a17c0, 0x020a15f0 and 0x020a1550, which come right after them in the ROM, are the last functions of the file.
-// Once both match, the source goes back to one order. The NONMATCHING build leaves the pragmas out.
+// forward (and change how vec_deleter<Hit>::allocate compiles). So everything after the asm function is one run, and
+// 0x020a17c0, 0x020a15f0, 0x020a1550 and 0x020a13e8, which come right after it in the ROM, are the last functions of
+// the file. Once it matches, the source goes back to one order. The NONMATCHING build leaves the pragmas out.
 
 // 0x020a074c, OK (step 1 of func_020a5320): the surface most wheels are on (unk_244[i]->unk_44; -1 none) scales the
 // vehicle's surface numbers (unk_000 into unk_018); surfaces 4, 7, 8, 9 and 10 under any wheel set flags (rumble,
@@ -426,47 +425,6 @@ asm void Unk_020a58ac::func_020a0a74(int i, const Unk_020738a0_Vec& p) {
 }
 #endif
 
-// 0x020a13e8 (called from 0x020a17c0): the segment from..to (both in the object's space, moved by the matrix), its
-// hits into unk_1B4[i].
-#ifdef NONMATCHING
-void Unk_020a58ac::func_020a13e8(int i, const Unk_020738a0_Vec& to, const Unk_020738a0_Vec& from) {
-    if (unk_36A) {
-        return;
-    }
-    if (unk_3F4 > 6) {
-        return;
-    }
-    // REVISIT: 2 rows off: the ROM stores seg.unk_0C.z before seg.unk_0C.y. The copy c (a held in registers over the
-    // second call), len stored after FX_InvFx64c, fy and fz read first (the ROM loads y, z, x) and these store orders
-    // brought it from 64 rows to 2. Every order of the six stores (also through references, an inline helper taking
-    // seg, b and c, or locals for b's and c's fields) leaves those two swapped or makes it worse.
-    Unk_0205d438_Seg seg;
-    fx32 fy = from.y;
-    fx32 fz = from.z;
-    Unk_020738a0_Vec a(from.x, fy, fz);
-    MTX_MultVec43(&a, (const MtxFx43*)&unk_0D4, &a);
-    Unk_020738a0_Vec c(a);
-    Unk_020738a0_Vec b(to);
-    MTX_MultVec43(&b, (const MtxFx43*)&unk_0D4, &b);
-    seg.unk_00.y = b.y;
-    seg.unk_00.x = b.x;
-    seg.unk_00.z = b.z;
-    seg.unk_0C.z = c.z - b.z;
-    seg.unk_0C.y = c.y - b.y;
-    seg.unk_0C.x = c.x - b.x;
-    fx32 len = VEC_Mag((const VecFx32*)&seg.unk_0C);
-    fx64c inv = FX_InvFx64c(len);
-    seg.unk_18 = len;
-    seg.unk_0C.x = FX_Mul32x64c(seg.unk_0C.x, inv);
-    seg.unk_0C.y = FX_Mul32x64c(seg.unk_0C.y, inv);
-    seg.unk_0C.z = FX_Mul32x64c(seg.unk_0C.z, inv);
-    Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, &unk_1B4[i]);
-}
-#else
-asm void Unk_020a58ac::func_020a13e8(int i, const Unk_020738a0_Vec& to, const Unk_020738a0_Vec& from) {
-#include "asm/unk_020a58ac/func_020a13e8.inc"
-}
-#endif
 #ifndef NONMATCHING
 #pragma defer_codegen reset
 #endif
@@ -1582,4 +1540,41 @@ u8 Unk_020a58ac::func_020a1550(Unk_020a58ac_244* w, const std::vector<Unk_0205d4
         unk_104 = 1;
     }
     return w->unk_00;
+}
+
+// 0x020a13e8, OK (called from 0x020a17c0): the segment from..to (both in the object's space, moved by the matrix), its
+// hits into unk_1B4[i]. What matching needed: the copy c (a held in registers over the second call), the difference
+// taken in place in c (z, y, x) before its fields are stored, len stored after FX_InvFx64c, fy and fz read first (the
+// ROM loads y, z, x) and the unk_00 stores in y, x, z order.
+void Unk_020a58ac::func_020a13e8(int i, const Unk_020738a0_Vec& to, const Unk_020738a0_Vec& from) {
+    if (unk_36A) {
+        return;
+    }
+    if (unk_3F4 > 6) {
+        return;
+    }
+    Unk_0205d438_Seg seg;
+    fx32 fy = from.y;
+    fx32 fz = from.z;
+    Unk_020738a0_Vec a(from.x, fy, fz);
+    MTX_MultVec43(&a, (const MtxFx43*)&unk_0D4, &a);
+    Unk_020738a0_Vec c(a);
+    Unk_020738a0_Vec b(to);
+    MTX_MultVec43(&b, (const MtxFx43*)&unk_0D4, &b);
+    seg.unk_00.y = b.y;
+    seg.unk_00.x = b.x;
+    seg.unk_00.z = b.z;
+    c.z -= b.z;
+    c.y -= b.y;
+    c.x -= b.x;
+    seg.unk_0C.x = c.x;
+    seg.unk_0C.y = c.y;
+    seg.unk_0C.z = c.z;
+    fx32 len = VEC_Mag((const VecFx32*)&seg.unk_0C);
+    fx64c inv = FX_InvFx64c(len);
+    seg.unk_18 = len;
+    seg.unk_0C.x = FX_Mul32x64c(seg.unk_0C.x, inv);
+    seg.unk_0C.y = FX_Mul32x64c(seg.unk_0C.y, inv);
+    seg.unk_0C.z = FX_Mul32x64c(seg.unk_0C.z, inv);
+    Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, &unk_1B4[i]);
 }
