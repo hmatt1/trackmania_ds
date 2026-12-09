@@ -583,6 +583,9 @@ the order of their sections, so their order in the object is their order in the 
   (z, y, x) before the multiplies (x, y, z). `V d = a - b; d *= k;` interleaves each subtraction with its multiply.
 - **A vector built with the constructor** (`V up(0, FX32_ONE, 0)`) is three stores; an aggregate initialiser
   (`VecFx32 up = {...}`) is an `ldm`/`stm` copy from `.rodata`.
+- **Not everywhere:** in `0x020a0a74`'s draft, `u *= k` and `w *= q` in place of the three field-by-field multiplies
+  took normdiff (`--noregs`) from 30 to 50..143; that function was written field by field. In `0x020986dc`'s unit,
+  `v.lenSq()` and `(far - near) * t` then `+= near` matched two more functions (see its notes).
 - **A zero word just before a unit's vtable** can be the previous unit's: a pure virtual last slot of the base class
   (see "A pure virtual function's vtable slot holds 0" above), here Unk_020e1afc's vf11 at 0x020e1b30.
 

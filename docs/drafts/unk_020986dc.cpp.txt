@@ -53,10 +53,24 @@ struct Unk_0209d25c_Vec : VecFx32 {
         y = o.y;
         z = o.z;
     }
+    // dot and lenSq as in the game's vector (src/unk_020567e0.cpp): 0x0209a0a8's `unk_EC.lenSq()` copies the
+    // components to the stack y before x, as the ROM does.
+    fx32 dot(const Unk_0209d25c_Vec& o) const {
+        return FX32_CAST(((s64)x * o.x + (s64)y * o.y + (s64)z * o.z + 0x800LL) >> FX32_SHIFT);
+    }
+    fx32 lenSq() const {
+        return dot(*this);
+    }
     Unk_0209d25c_Vec& operator-=(const Unk_0209d25c_Vec& o) {
         x -= o.x;
         y -= o.y;
         z -= o.z;
+        return *this;
+    }
+    Unk_0209d25c_Vec& operator*=(fx32 s) {
+        x = (fx32)(((fx64)x * s + 0x800) >> 12);
+        y = (fx32)(((fx64)y * s + 0x800) >> 12);
+        z = (fx32)(((fx64)z * s + 0x800) >> 12);
         return *this;
     }
     Unk_0209d25c_Vec& operator+=(const Unk_0209d25c_Vec& o) {
@@ -73,6 +87,17 @@ inline Unk_0209d25c_Vec operator+(const Unk_0209d25c_Vec& a, const Unk_0209d25c_
 
 inline Unk_0209d25c_Vec operator-(const Unk_0209d25c_Vec& a, const Unk_0209d25c_Vec& b) {
     return Unk_0209d25c_Vec(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+// REVISIT: guessed: built by the constructor (arguments evaluated z, y, x). With fx64c, 0x0209a588's
+// `hit = (far - near) * t; hit += near;` matches; with fx32, 0x020994c8's lerp comes closest (normdiff 65 -> 43).
+inline Unk_0209d25c_Vec operator*(const Unk_0209d25c_Vec& a, fx32 s) {
+    return Unk_0209d25c_Vec((fx32)(((fx64)a.x * s + 0x800) >> 12), (fx32)(((fx64)a.y * s + 0x800) >> 12),
+                            (fx32)(((fx64)a.z * s + 0x800) >> 12));
+}
+
+inline Unk_0209d25c_Vec operator*(const Unk_0209d25c_Vec& a, fx64c t) {
+    return Unk_0209d25c_Vec(FX_Mul32x64cInline(a.x, t), FX_Mul32x64cInline(a.y, t), FX_Mul32x64cInline(a.z, t));
 }
 
 inline Unk_0209d25c_Vec operator-(const Unk_0209d25c_Vec& a) {
@@ -1642,15 +1667,6 @@ void Unk_0209d25c::vf9(int arg) {
     }
 }
 
-// The squared length.
-// REVISIT: an inline for the ROM's stack slots; the name is a placeholder.
-static inline fx32 Unk_0209d25c_lenSq(Unk_0209d25c_Vec v) {
-    fx32 y = v.y;
-    fx32 x = v.x;
-    fx32 z = v.z;
-    return (fx32)(((fx64)x * x + (fx64)y * y + (fx64)z * z + 0x800) >> 12);
-}
-
 void Unk_0209d25c::func_0209a0a8(int dir) {
     Unk_0210a098* p = unk_108;
     if (p == 0) {
@@ -1707,7 +1723,7 @@ void Unk_0209d25c::func_0209a0a8(int dir) {
             Unk_0209d25c_Vec v = p->getUnk28() - p->getUnk40();
             func_ov002_021096e8(p, &v);
         }
-        if (Unk_0209d25c_lenSq(unk_EC) != 0) {
+        if (unk_EC.lenSq() != 0) {
             if (unk_108 != 0) {
                 const Unk_0209d25c_Vec& pp = p->getUnk28();
                 fx32 px = pp.x;
@@ -1802,16 +1818,14 @@ BOOL Unk_0209d25c::func_0209a6ec(Unk_0210a098* p) {
 
 void Unk_0209d25c::func_0209a588(fx32 h, s32* outX, s32* outZ) {
     Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
-    VecFx32 nearPos;
-    VecFx32 farPos;
+    Unk_0209d25c_Vec nearPos;
+    Unk_0209d25c_Vec farPos;
     data_020e54c4->vf7((u32)cam, unk_88, unk_8C, &nearPos, &farPos);
     fx64c t = FX_DivFx64c(nearPos.y - h, nearPos.y - farPos.y);
-    fx32 nz = nearPos.z;
-    fx32 nx = nearPos.x;
-    fx32 mz = FX_Mul32x64cInline(farPos.z - nz, t);
-    fx32 mx = FX_Mul32x64cInline(farPos.x - nx, t);
-    s32 x = func_02098820_round(nx + mx);
-    s32 z = func_02098820_round(nz + mz);
+    Unk_0209d25c_Vec hit = (farPos - nearPos) * t;
+    hit += nearPos;
+    s32 x = func_02098820_round(hit.x);
+    s32 z = func_02098820_round(hit.z);
     x += x >= 0 ? 16 : -16;
     z += z >= 0 ? 16 : -16;
     *outX = x / 32 * 32;
@@ -2059,7 +2073,7 @@ void Unk_0209d25c::func_020996a8(int a) {
 }
 
 void Unk_0209d25c::func_020994c8(MtxFx43* m) {
-    VecFx32 p;
+    Unk_0209d25c_Vec p;
     p.x = m->_30;
     p.y = m->_31;
     p.z = m->_32;
@@ -2069,25 +2083,33 @@ void Unk_0209d25c::func_020994c8(MtxFx43* m) {
     r = Unk_ratio(Unk_toFx(168) - unk_70.y, p.y - unk_70.y);
     if (r > 0 && r < 0x1000) {
         t = r;
-        p = Unk_0209d25c_Vec(Unk_lerp(unk_70.x, p.x, t), Unk_lerp(unk_70.y, p.y, t), Unk_lerp(unk_70.z, p.z, t));
+        Unk_0209d25c_Vec d = p - unk_70;
+        d *= t;
+        p = unk_70 + d;
     }
 
     r = Unk_ratio(Unk_toFx(-128) - unk_70.x, p.x - unk_70.x);
     if (r > 0 && r < 0x1000) {
         t = r;
-        p = Unk_0209d25c_Vec(Unk_lerp(unk_70.x, p.x, t), Unk_lerp(unk_70.y, p.y, t), Unk_lerp(unk_70.z, p.z, t));
+        Unk_0209d25c_Vec d = p - unk_70;
+        d *= t;
+        p = unk_70 + d;
     }
 
     r = Unk_ratio(Unk_toFx(704) - unk_70.x, p.x - unk_70.x);
     if (r > 0 && r < 0x1000) {
         t = r;
-        p = Unk_0209d25c_Vec(Unk_lerp(unk_70.x, p.x, t), Unk_lerp(unk_70.y, p.y, t), Unk_lerp(unk_70.z, p.z, t));
+        Unk_0209d25c_Vec d = p - unk_70;
+        d *= t;
+        p = unk_70 + d;
     }
 
     r = Unk_ratio(Unk_toFx(-128) - unk_70.z, p.z - unk_70.z);
     if (r > 0 && r < 0x1000) {
         t = r;
-        p = Unk_0209d25c_Vec(Unk_lerp(unk_70.x, p.x, t), Unk_lerp(unk_70.y, p.y, t), Unk_lerp(unk_70.z, p.z, t));
+        Unk_0209d25c_Vec d = p - unk_70;
+        d *= t;
+        p = unk_70 + d;
     }
 
     r = Unk_ratio(Unk_toFx(704) - unk_70.z, p.z - unk_70.z);
