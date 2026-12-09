@@ -400,7 +400,7 @@ void func_0209763c(s32 next, s32 job, BOOL now, s32 how);
 Unk_02126ee4_Entry* func_ov002_02126ee4(void* table, u32 id);
 Unk_02126f2c_Info* func_ov002_02126f2c(void* table, u32 id);
 BOOL func_ov002_02126e44(void* table, u32 id);
-u32 func_ov002_02126efc(void* table);
+u32 func_ov002_02126efc(void* table, s32 index);
 void func_ov002_021039a0(Unk_ov002_0212e240* p, int a);
 void func_ov002_0210373c(Unk_ov002_0212e240* p, s32 mode);
 void func_ov002_02103fdc(Unk_ov002_0212e240* p);
@@ -2455,13 +2455,16 @@ BOOL Unk_0209d25c::func_02098820(s32 x, s32 y) {
         return TRUE;
     }
     u32 id = 0;
-    u8 rot = 0;
+    s32 rot = 0;
     if (mode == 1) {
         if (unk_104 != 0) {
             id = unk_104->unk_04;
             rot = unk_104->unk_9C;
-        } else if (data_ov002_0212e240->unk_12C) {
-            id = func_ov002_02126efc(data_ov002_0212e678);
+        } else {
+            s32 sel = data_ov002_0212e240->unk_12C;
+            if (sel != 0) {
+                id = func_ov002_02126efc(data_ov002_0212e678, sel);
+            }
         }
     } else if (unk_108 != 0) {
         id = unk_108->unk_04;
@@ -2469,8 +2472,8 @@ BOOL Unk_0209d25c::func_02098820(s32 x, s32 y) {
     }
     Unk_02126f2c_Info* info = func_ov002_02126f2c(data_ov002_0212e678, id);
     rot &= 1;
-    u8 w = rot ? info->unk_0A : info->unk_08;
-    u8 h = rot ? info->unk_08 : info->unk_0A;
+    s32 w = rot ? info->unk_0A : info->unk_08;
+    s32 h = rot ? info->unk_08 : info->unk_0A;
     if (x - (w - 1) >= 0 && y < 20 - (h - 1)) {
         return TRUE;
     }
