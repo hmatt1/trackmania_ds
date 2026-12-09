@@ -49,9 +49,10 @@ def main():
         rf = f.parent / "relocs.txt"
         if rf.exists():
             for ln in rf.read_text(encoding="latin-1").splitlines():
-                m = re.match(r"from:0x([0-9a-f]+) kind:\S+ to:0x([0-9a-f]+)(?: add:(\S+))? module:(\w+)", ln)
+                m = re.match(r"from:0x([0-9a-f]+) kind:\S+ to:0x([0-9a-f]+)(?: add:(\S+))? module:(\w+)(?:\((\d+)\))?", ln)
                 if m:
-                    tmod = {"itcm": "itcm", "dtcm": "dtcm", "main": "main"}.get(m.group(4), m.group(4))
+                    # module:overlay(2) is the symbols of overlays/ov002
+                    tmod = f"ov{int(m.group(5)):03d}" if m.group(5) else m.group(4)
                     relocs[(mod, int(m.group(1), 16))] = (tmod, int(m.group(2), 16), m.group(3))
     defined = {f["name"] for f in match.obj_functions(obj)}
     undefined = match.obj_undefined(obj)
