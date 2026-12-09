@@ -238,8 +238,10 @@ def cmd_diff(obj, sub, addr, quiet=False):
     lines = [f"{f['name']}  object {f['size']:#x}  ROM {size:#x} ({mode})"]
     for off in sorted(set(a) | set(b)):
         ra, rb_ = a.get(off, ("", "")), b.get(off, ("", ""))
-        masked = any(k <= off < k + 4 or off <= k < off + 4 for k in f["rel"])
-        same = ra[0] == rb_[0] or masked
+        # the row's own bytes, relocated ones not compared (a Thumb movs right before a bl is a row of its own)
+        n = max(len(ra[0].replace(" ", "")), len(rb_[0].replace(" ", ""))) // 2 or 2
+        same = ra[0] == rb_[0] or all(i in f["mask"] or i >= len(f["data"]) or i >= len(rb) or f["data"][i] == rb[i]
+                                      for i in range(off, off + n))
         bad += not same
         note = f"  [{f['rel'][off][:30]}]" if off in f["rel"] else ""
         lines.append(f"{'  ' if same else '!!'} {off:4x}  {ra[1]:38} | {rb_[1]:38}{note}")

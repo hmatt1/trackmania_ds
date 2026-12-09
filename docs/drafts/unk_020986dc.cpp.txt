@@ -331,6 +331,7 @@ struct Unk_0209d25c_128 : virtual Unk_020065f0 {
     u8 unk_19;
     u8 unk_1A[2];
     VecFx32 unk_1C;
+    u8 unk_28[8]; // not used here; vf3 allocates 0x38 bytes
 };
 
 
@@ -2280,8 +2281,14 @@ void Unk_0209d25c::func_02098dd0(s32 slot, BOOL b) {
     rec->func_0209368c();
     rec->unk_04 = list->unk_20;
     rec->unk_08 = list->unk_24;
-    Unk_02098704_Name* dst = (Unk_02098704_Name*)rec->unk_20;
-    *dst = *(Unk_02098704_Name*)func_02098704_name();
+    // REVISIT: the ROM reads the profile table, then makes the destination, then indexes the table; the loop is the
+    // stand-in that orders it (docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object").
+    Unk_02042600* t = data_020f361c;
+    Unk_02098704_Name* dst;
+    for (int i = 0; i < 1; i++) {
+        dst = (Unk_02098704_Name*)rec->unk_20;
+    }
+    *dst = *(Unk_02098704_Name*)((Unk_02098704_Rec*)t->unk_04[t->unk_02 * 3].unk_00)->unk_2D;
     void* r = func_ov002_02129c60(data_ov002_0212e778, rec, data_ov002_0212e674, buf, 0x250);
     func_020cb994(data_020f361c->unk_04[data_020f361c->unk_02 * 3 + 2].unk_00);
     unk_124 = 0;
