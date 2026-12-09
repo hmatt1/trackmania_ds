@@ -8,9 +8,9 @@
 // most fields; func_020a5320 is the per-frame step, which calls the physics steps (func_020a074c .. func_020a25a8).
 // See docs/2026-12-09_object_020a0330_notes.md.
 //
-// Four functions do not match yet: 0x020a0a74, 0x020a13e8, 0x020a15f0 and 0x020a17c0 are linked as the ROM's
-// instructions (`asm` bodies in src/asm/unk_020a58ac/, made by windows/asm_func.py); their C drafts are under
-// NONMATCHING (`python windows/match.py compile src/unk_020a58ac.cpp <dir> -DNONMATCHING`).
+// Three functions do not match yet: 0x020a0a74, 0x020a13e8 and 0x020a15f0 are linked as the ROM's instructions (`asm`
+// bodies in src/asm/unk_020a58ac/, made by windows/asm_func.py); their C drafts are under NONMATCHING
+// (`python windows/match.py compile src/unk_020a58ac.cpp <dir> -DNONMATCHING`).
 #include <nitro.h>
 
 // The object has no data of src/unk_020069b8.h's func_02044db4.
@@ -29,7 +29,7 @@ struct Unk_020debe8 {
     virtual void vf6();
     virtual void vf7();
     virtual void vf8();
-    virtual void vf9(int a);
+    virtual void vf9(u32 mask, u32 exclude);
     virtual void vf10(const Unk_0205d438_Seg* seg, std::vector<Unk_0205d438_Hit>* hits);
     virtual void vf11();
 };
@@ -141,10 +141,6 @@ void _ZN12Unk_020a79acC1Ev();
 void _ZNSt13__vec_deleterI16Unk_0205d438_HitSaIS0_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE();
 void _ZN14Unk_020dec44_TI12Unk_020debe8E10s_instanceE();
 void func_01fff308();
-void _ZmlIlE16Unk_020738a0_VecT_RKS0_();
-void _s32_div_f();
-void _ZN16Unk_020738a0_VecC1ERKS_();
-void _ZNK16Unk_020738a0_Vec3dotERKS_();
 }
 
 
@@ -163,8 +159,10 @@ static const char* s_surfaceNames[] = {
 // off makes the compiler write the functions deferred so far, then that one, then the template copies those needed
 // (tested). The copies must stay at the end, after the constructor: the runs written early (0x020a0444, 0x020a074c,
 // 0x020a1550) need none, but a break after 0x020a2f1c or 0x020a3fe4 would move vector<unsigned long>'s copies or
-// operator* forward (and change how vec_deleter<Hit>::allocate compiles). Once all four match, the runs join and the
-// source goes back to one order. The NONMATCHING build leaves the pragmas out.
+// operator* forward (and change how vec_deleter<Hit>::allocate compiles). 0x020a17c0 is the last function of the
+// file, so that it is written first of the last run: in an `off` run a C function is written only when the next
+// definition is parsed, and that comes after `reset`. Once all three match, the runs join and the source goes back to
+// one order. The NONMATCHING build leaves the pragmas out.
 
 // 0x020a074c, OK (step 1 of func_020a5320): the surface most wheels are on (unk_244[i]->unk_44; -1 none) scales the
 // vehicle's surface numbers (unk_000 into unk_018); surfaces 4, 7, 8, 9 and 10 under any wheel set flags (rumble,
@@ -440,10 +438,10 @@ void Unk_020a58ac::func_020a13e8(int i, const Unk_020738a0_Vec& to, const Unk_02
     if (unk_3F4 > 6) {
         return;
     }
-    // REVISIT: 8 rows off, registers only: the ROM holds b.x and b.z (and the x and z differences) in each other's
-    // registers. Store orders, locals for b and c, and a Vec for the difference don't change it. The copy c (a held
-    // in registers over the second call), len stored after FX_InvFx64c, fy and fz read first (the ROM loads y, z,
-    // x) and the unk_00 stores in y, z, x order are what brought it from 64 rows to 8.
+    // REVISIT: 2 rows off: the ROM stores seg.unk_0C.z before seg.unk_0C.y. The copy c (a held in registers over the
+    // second call), len stored after FX_InvFx64c, fy and fz read first (the ROM loads y, z, x) and these store orders
+    // brought it from 64 rows to 2. Every order of the six stores (also through references, an inline helper taking
+    // seg, b and c, or locals for b's and c's fields) leaves those two swapped or makes it worse.
     Unk_0205d438_Seg seg;
     fx32 fy = from.y;
     fx32 fz = from.z;
@@ -453,11 +451,11 @@ void Unk_020a58ac::func_020a13e8(int i, const Unk_020738a0_Vec& to, const Unk_02
     Unk_020738a0_Vec b(to);
     MTX_MultVec43(&b, (const MtxFx43*)&unk_0D4, &b);
     seg.unk_00.y = b.y;
-    seg.unk_00.z = b.z;
     seg.unk_00.x = b.x;
-    seg.unk_0C.x = c.x - b.x;
-    seg.unk_0C.y = c.y - b.y;
+    seg.unk_00.z = b.z;
     seg.unk_0C.z = c.z - b.z;
+    seg.unk_0C.y = c.y - b.y;
+    seg.unk_0C.x = c.x - b.x;
     fx32 len = VEC_Mag((const VecFx32*)&seg.unk_0C);
     fx64c inv = FX_InvFx64c(len);
     seg.unk_18 = len;
@@ -535,173 +533,6 @@ asm void Unk_020a58ac::func_020a15f0(Unk_020a58ac_244* w, std::vector<Unk_0205d4
 }
 #endif
 
-// 0x020a17c0 (step 7 of func_020a5320): the wheels' rays and contacts. Each wheel's ray down (0x020a15f0) and the
-// four chassis corners' segments up to the roof height (0x020a13e8) are cast; while upside down a ray along row 1
-// (unk_1B4[4]: the ground under the roof, unk_3F0), on surfaces 9 and 10 one along -row 1 (unk_1B4[5]: pulls unk_228
-// toward the surface by the depth). The wheels are set from their rays (0x020a1550), each corner's contact pushes the
-// body (0x020a0a74); the averaged contact normal takes its part out of unk_228, the impulses (unk_120, unk_12C) are
-// added to unk_228 and unk_264 over their count, and the speed is damped.
-// REVISIT: 29 rows off, registers only, all before the first call to 0x020a13e8: the ROM keeps the zero in r2 (here
-// r1) and the up vector's constant in r0 (here r2). What got it this far: (int) on the loops' size(), the scaled
-// vectors added field by field (V3(...) += takes the field's address), 0x020a49a0's scale helper for n * 15, the
-// negated row 1 through a Vec temporary, and the depth's absolute value as a ?: in the call to operator*. The test of
-// k is dead code the ROM keeps (k is never 0).
-#ifdef NONMATCHING
-void Unk_020a58ac::func_020a17c0() {
-    unk_12C = 0;
-    unk_130 = 0;
-    unk_134 = 0;
-    unk_120 = 0;
-    unk_124 = 0;
-    unk_128 = 0;
-    unk_13C = 0;
-    unk_140 = 0;
-    unk_144 = 0;
-    unk_138 = 0;
-    unk_148 = 0;
-    unk_14C = 0;
-    unk_150 = 0;
-    Unk_020debe8* world = Unk_020dec44_T<Unk_020debe8>::s_instance;
-    world->vf9(1);
-    u8 wasOnGround = unk_104;
-    unk_118 = 0;
-    unk_104 = 0;
-    unk_214 = 0;
-    for (int i = 0; i < (int)unk_244.size(); i++) {
-        func_020a15f0(unk_244[i], &unk_154[i]);
-    }
-    Unk_020738a0_Vec up(0, unk_098.y + FX_Mul(FX_Mul(unk_304->unk_27C, FX32_HALF), 0xae1), 0);
-    Unk_020738a0_Vec c0(unk_37C);
-    Unk_020738a0_Vec c1(unk_370);
-    Unk_020738a0_Vec c2(unk_394);
-    Unk_020738a0_Vec c3(unk_388);
-    func_020a13e8(0, up, c0);
-    func_020a13e8(1, up, c1);
-    func_020a13e8(2, up, c2);
-    func_020a13e8(3, up, c3);
-    if (unk_0D4.row1.y >= 0) {
-        unk_3EC = 0;
-    } else {
-        unk_3EC = 1;
-        Unk_0205d438_Seg seg;
-        seg.unk_00.x = unk_0D4.row3.x;
-        seg.unk_00.y = unk_0D4.row3.y;
-        seg.unk_00.z = unk_0D4.row3.z;
-        seg.unk_0C.x = unk_0D4.row1.x;
-        seg.unk_0C.y = unk_0D4.row1.y;
-        seg.unk_0C.z = unk_0D4.row1.z;
-        seg.unk_18 = 0x2000;
-        Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, &unk_1B4[4]);
-    }
-    if (unk_36A || unk_36B) {
-        unk_3F8 = 1;
-        Unk_0205d438_Seg seg;
-        seg.unk_00.x = unk_0D4.row3.x;
-        seg.unk_00.y = unk_0D4.row3.y;
-        seg.unk_00.z = unk_0D4.row3.z;
-        Unk_020738a0_Vec d(-unk_0D4.row1.x, -unk_0D4.row1.y, -unk_0D4.row1.z);
-        seg.unk_0C.x = d.x;
-        seg.unk_0C.y = d.y;
-        seg.unk_0C.z = d.z;
-        seg.unk_18 = FX32_ONE;
-        Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, &unk_1B4[5]);
-    }
-    world->vf11();
-    int touching = 0;
-    for (int i = 0; i < (int)unk_244.size(); i++) {
-        u8 c = func_020a1550(unk_244[i], unk_154[i]);
-        unk_106[i] = c;
-        if (c) {
-            touching++;
-        }
-    }
-    unk_105 = touching == 4;
-    unk_214 = !wasOnGround && unk_104;
-    unk_30C = 0;
-    unk_32C = 0;
-    func_020a0a74(0, c0);
-    func_020a0a74(1, c1);
-    func_020a0a74(2, c2);
-    func_020a0a74(3, c3);
-    if (unk_3EC) {
-        if (unk_1B4[4].size() != 0) {
-            unk_3F0 = unk_1B4[4][0].unk_08.y + FX32_ONE;
-        } else {
-            unk_3EC = 0;
-        }
-        unk_1B4[4].clear();
-    }
-    if (unk_3F8) {
-        if (unk_1B4[5].size() != 0) {
-            fx32 t = unk_234 - FX32_ONE;
-            if (t > 0x5000) {
-                t = 0x5000;
-            }
-            if (t < 0) {
-                t = 0;
-            }
-            const Unk_0205d438_Hit& h = unk_1B4[5][0];
-            t = FX_Mul(FX_Div(t, 0x5000), 0x2000);
-            Unk_020738a0_Vec m = (h.unk_00 < 0 ? -h.unk_00 : h.unk_00) * Unk_020738a0_Vec(-h.unk_14.x, -h.unk_14.y, -h.unk_14.z);
-            Unk_020738a0_Vec a(FX_Mul(m.x, t), FX_Mul(m.y, t), FX_Mul(m.z, t));
-            unk_228 += a.x;
-            unk_22C += a.y;
-            unk_230 += a.z;
-        }
-        unk_3F8 = 0;
-        unk_1B4[5].clear();
-    }
-    if (unk_138 <= 0) {
-        return;
-    }
-    unk_13C /= unk_138;
-    unk_140 /= unk_138;
-    unk_144 /= unk_138;
-    V3(unk_228) = func_020a5024_project(V3(unk_228), V3(unk_13C));
-    if (unk_3F9) {
-        return;
-    }
-    fx32 inv = FX_Inv((fx32)(unk_138 * FX32_ONE + 0.5));
-    Unk_020738a0_Vec a(FX_Mul(unk_120, inv), FX_Mul(unk_124, inv), FX_Mul(unk_128, inv));
-    unk_228 += a.x;
-    unk_22C += a.y;
-    unk_230 += a.z;
-    inv = FX_Inv((fx32)(unk_138 * FX32_ONE + 0.5));
-    Unk_020738a0_Vec b(FX_Mul(unk_12C, inv), FX_Mul(unk_130, inv), FX_Mul(unk_134, inv));
-    unk_264 += b.x;
-    unk_268 += b.y;
-    unk_26C += b.z;
-    Unk_020738a0_Vec n(V3(unk_120));
-    n.normalize();
-    if (unk_3FA && unk_330 < 16 && n.y > 0xe3d && n.y < 0xfae) {
-        Unk_020738a0_Vec c = func_020a49a0_scale(n, 0xf000);
-        unk_228 += c.x;
-        unk_22C += c.y;
-        unk_230 += c.z;
-    }
-    fx32 k = n.y < unk_3FA ? 0xe66 : 0xf33;
-    if (k != 0) {
-        if (unk_3FA) {
-            unk_228 = FX_Mul(unk_228, 0xef6);
-            unk_230 = FX_Mul(unk_230, 0xef6);
-        } else {
-            unk_228 = FX_Mul(unk_228, 0xef6);
-            unk_22C = FX_Mul(unk_22C, 0xef6);
-            unk_230 = FX_Mul(unk_230, 0xef6);
-        }
-        unk_320 -= 0x400;
-        if (unk_320 < 0) {
-            unk_320 = 0;
-        }
-    } else {
-        unk_22C = FX_Mul(unk_22C, 0xacd);
-    }
-}
-#else
-asm void Unk_020a58ac::func_020a17c0() {
-#include "asm/unk_020a58ac/func_020a17c0.inc"
-}
-#endif
 #ifndef NONMATCHING
 #pragma defer_codegen reset
 #endif
@@ -1606,4 +1437,166 @@ Unk_020738a0_Vec func_020a21d0(const Unk_020738a0_Vec& v, fx32 s) {
 // 0x020a2190, OK (called from 0x020a17c0 and 0x020a5024): a - b.
 Unk_020738a0_Vec func_020a2190(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
     return Unk_020738a0_Vec(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+// 0x020a17c0 (step 7 of func_020a5320): the wheels' rays and contacts. Each wheel's ray down (0x020a15f0) and the
+// four chassis corners' segments up to the roof height (0x020a13e8) are cast; while upside down a ray along row 1
+// (unk_1B4[4]: the ground under the roof, unk_3F0), on surfaces 9 and 10 one along -row 1 (unk_1B4[5]: pulls unk_228
+// toward the surface by the depth). The wheels are set from their rays (0x020a1550), each corner's contact pushes the
+// body (0x020a0a74); the averaged contact normal takes its part out of unk_228, the impulses (unk_120, unk_12C) are
+// added to unk_228 and unk_264 over their count, and the speed is damped.
+// Matching needed: vf9's second argument (the zero stays in r2 for it), the roof height in a local added before
+// unk_098.y, (int) on the loops' size(), the scaled vectors added field by field (V3(...) += takes the field's
+// address), 0x020a49a0's scale helper for n * 15, the negated row 1 through a Vec temporary, and the depth's absolute
+// value as a ?: in the call to operator*. The test of k is dead code the ROM keeps (k is never 0).
+void Unk_020a58ac::func_020a17c0() {
+    unk_12C = 0;
+    unk_130 = 0;
+    unk_134 = 0;
+    unk_120 = 0;
+    unk_124 = 0;
+    unk_128 = 0;
+    unk_13C = 0;
+    unk_140 = 0;
+    unk_144 = 0;
+    unk_138 = 0;
+    unk_148 = 0;
+    unk_14C = 0;
+    unk_150 = 0;
+    Unk_020debe8* world = Unk_020dec44_T<Unk_020debe8>::s_instance;
+    world->vf9(1, 0);
+    u8 wasOnGround = unk_104;
+    unk_118 = 0;
+    unk_104 = 0;
+    unk_214 = 0;
+    for (int i = 0; i < (int)unk_244.size(); i++) {
+        func_020a15f0(unk_244[i], &unk_154[i]);
+    }
+    fx32 h = FX_Mul(FX_Mul(unk_304->unk_27C, FX32_HALF), 0xae1);
+    Unk_020738a0_Vec up(0, h + unk_098.y, 0);
+    Unk_020738a0_Vec c0(unk_37C);
+    Unk_020738a0_Vec c1(unk_370);
+    Unk_020738a0_Vec c2(unk_394);
+    Unk_020738a0_Vec c3(unk_388);
+    func_020a13e8(0, up, c0);
+    func_020a13e8(1, up, c1);
+    func_020a13e8(2, up, c2);
+    func_020a13e8(3, up, c3);
+    if (unk_0D4.row1.y >= 0) {
+        unk_3EC = 0;
+    } else {
+        unk_3EC = 1;
+        Unk_0205d438_Seg seg;
+        seg.unk_00.x = unk_0D4.row3.x;
+        seg.unk_00.y = unk_0D4.row3.y;
+        seg.unk_00.z = unk_0D4.row3.z;
+        seg.unk_0C.x = unk_0D4.row1.x;
+        seg.unk_0C.y = unk_0D4.row1.y;
+        seg.unk_0C.z = unk_0D4.row1.z;
+        seg.unk_18 = 0x2000;
+        Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, &unk_1B4[4]);
+    }
+    if (unk_36A || unk_36B) {
+        unk_3F8 = 1;
+        Unk_0205d438_Seg seg;
+        seg.unk_00.x = unk_0D4.row3.x;
+        seg.unk_00.y = unk_0D4.row3.y;
+        seg.unk_00.z = unk_0D4.row3.z;
+        Unk_020738a0_Vec d(-unk_0D4.row1.x, -unk_0D4.row1.y, -unk_0D4.row1.z);
+        seg.unk_0C.x = d.x;
+        seg.unk_0C.y = d.y;
+        seg.unk_0C.z = d.z;
+        seg.unk_18 = FX32_ONE;
+        Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, &unk_1B4[5]);
+    }
+    world->vf11();
+    int touching = 0;
+    for (int i = 0; i < (int)unk_244.size(); i++) {
+        u8 c = func_020a1550(unk_244[i], unk_154[i]);
+        unk_106[i] = c;
+        if (c) {
+            touching++;
+        }
+    }
+    unk_105 = touching == 4;
+    unk_214 = !wasOnGround && unk_104;
+    unk_30C = 0;
+    unk_32C = 0;
+    func_020a0a74(0, c0);
+    func_020a0a74(1, c1);
+    func_020a0a74(2, c2);
+    func_020a0a74(3, c3);
+    if (unk_3EC) {
+        if (unk_1B4[4].size() != 0) {
+            unk_3F0 = unk_1B4[4][0].unk_08.y + FX32_ONE;
+        } else {
+            unk_3EC = 0;
+        }
+        unk_1B4[4].clear();
+    }
+    if (unk_3F8) {
+        if (unk_1B4[5].size() != 0) {
+            fx32 t = unk_234 - FX32_ONE;
+            if (t > 0x5000) {
+                t = 0x5000;
+            }
+            if (t < 0) {
+                t = 0;
+            }
+            const Unk_0205d438_Hit& h = unk_1B4[5][0];
+            t = FX_Mul(FX_Div(t, 0x5000), 0x2000);
+            Unk_020738a0_Vec m = (h.unk_00 < 0 ? -h.unk_00 : h.unk_00) * Unk_020738a0_Vec(-h.unk_14.x, -h.unk_14.y, -h.unk_14.z);
+            Unk_020738a0_Vec a(FX_Mul(m.x, t), FX_Mul(m.y, t), FX_Mul(m.z, t));
+            unk_228 += a.x;
+            unk_22C += a.y;
+            unk_230 += a.z;
+        }
+        unk_3F8 = 0;
+        unk_1B4[5].clear();
+    }
+    if (unk_138 <= 0) {
+        return;
+    }
+    unk_13C /= unk_138;
+    unk_140 /= unk_138;
+    unk_144 /= unk_138;
+    V3(unk_228) = func_020a5024_project(V3(unk_228), V3(unk_13C));
+    if (unk_3F9) {
+        return;
+    }
+    fx32 inv = FX_Inv((fx32)(unk_138 * FX32_ONE + 0.5));
+    Unk_020738a0_Vec a(FX_Mul(unk_120, inv), FX_Mul(unk_124, inv), FX_Mul(unk_128, inv));
+    unk_228 += a.x;
+    unk_22C += a.y;
+    unk_230 += a.z;
+    inv = FX_Inv((fx32)(unk_138 * FX32_ONE + 0.5));
+    Unk_020738a0_Vec b(FX_Mul(unk_12C, inv), FX_Mul(unk_130, inv), FX_Mul(unk_134, inv));
+    unk_264 += b.x;
+    unk_268 += b.y;
+    unk_26C += b.z;
+    Unk_020738a0_Vec n(V3(unk_120));
+    n.normalize();
+    if (unk_3FA && unk_330 < 16 && n.y > 0xe3d && n.y < 0xfae) {
+        Unk_020738a0_Vec c = func_020a49a0_scale(n, 0xf000);
+        unk_228 += c.x;
+        unk_22C += c.y;
+        unk_230 += c.z;
+    }
+    fx32 k = n.y < unk_3FA ? 0xe66 : 0xf33;
+    if (k != 0) {
+        if (unk_3FA) {
+            unk_228 = FX_Mul(unk_228, 0xef6);
+            unk_230 = FX_Mul(unk_230, 0xef6);
+        } else {
+            unk_228 = FX_Mul(unk_228, 0xef6);
+            unk_22C = FX_Mul(unk_22C, 0xef6);
+            unk_230 = FX_Mul(unk_230, 0xef6);
+        }
+        unk_320 -= 0x400;
+        if (unk_320 < 0) {
+            unk_320 = 0;
+        }
+    } else {
+        unk_22C = FX_Mul(unk_22C, 0xacd);
+    }
 }
