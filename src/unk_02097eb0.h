@@ -40,6 +40,8 @@ struct Unk_020e1afc {
     virtual MtxFx43* vf8();
     virtual fx32 vf9();
     virtual void vf10(const Unk_020e1afc* other);
+    // Pure: the vtable's last slot holds 0 (0x020e1b30); Unk_020e1b34 (src/unk_02098040.cpp) returns 0 from it.
+    virtual int vf11() = 0;
     fx32 func_02098018();
 };
 

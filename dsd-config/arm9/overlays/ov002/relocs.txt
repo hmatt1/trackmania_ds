@@ -3355,7 +3355,7 @@ from:0x0211e0c8 kind:thumb_call_arm to:0x0200395c module:main
 from:0x0211e0e0 kind:thumb_call to:0x0211dc74 module:overlay(2)
 from:0x0211e0fc kind:load to:0x020e1afc add:0x8 module:main
 from:0x0211e104 kind:load to:0x020e2b84 module:main
-from:0x0211e108 kind:load to:0x020e1b3c module:main
+from:0x0211e108 kind:load to:0x020e1b34 add:0x8 module:main
 from:0x0211e10c kind:load to:0x0212dd30 module:overlay(2)
 from:0x0211e178 kind:arm_call to:0x0200395c module:main
 from:0x0211e184 kind:load to:0x020e1afc add:0x8 module:main

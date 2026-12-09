@@ -572,6 +572,20 @@ the order of their sections, so their order in the object is their order in the 
   mwcc packs the other way round. Written as the hexadecimal word (or a macro building it from the bytes), the
   compare's literal is the ROM's. Seen (2026-12-02, `0x0207139c`).
 
+## The game's vector class decides the order (2026-12-09, `0x0209809c`)
+
+- **Use the game's vector class (`Unk_020738a0_Vec`, with its user copy constructor) for vector arithmetic.**
+  With free operators on `VecFx32`, explicit scalar statements or `fx64` locals, mwcc folds single-use values into
+  the stores and picks its own order (y, z, x in one try); nothing tried changed that (normdiff 150..190 of 182
+  instructions). With the class, the members as that type and a copy (`V damping(unk_68);`) at the top, the ROM's
+  early loads, 64-bit spill pairs and frame came out at once.
+- **`(a - b) * k` in one statement, both operators returning a constructor call,** gives all the subtractions
+  (z, y, x) before the multiplies (x, y, z). `V d = a - b; d *= k;` interleaves each subtraction with its multiply.
+- **A vector built with the constructor** (`V up(0, FX32_ONE, 0)`) is three stores; an aggregate initialiser
+  (`VecFx32 up = {...}`) is an `ldm`/`stm` copy from `.rodata`.
+- **A zero word just before a unit's vtable** can be the previous unit's: a pure virtual last slot of the base class
+  (see "A pure virtual function's vtable slot holds 0" above), here Unk_020e1afc's vf11 at 0x020e1b30.
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining

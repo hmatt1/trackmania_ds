@@ -18041,10 +18041,10 @@ from:0x02097ed8 kind:arm_call_thumb to:0x02077280 module:main
 from:0x02097ee4 kind:load to:0x020e1afc add:0x8 module:main
 from:0x02097f04 kind:arm_call to:0x0200be38 module:main
 from:0x02097ff0 kind:load to:0x020f3638 module:main
-from:0x02098054 kind:load to:0x020e1b3c module:main
+from:0x02098054 kind:load to:0x020e1b34 add:0x8 module:main
 from:0x02098058 kind:load to:0x020e1afc add:0x8 module:main
 from:0x02098074 kind:arm_call_thumb to:0x02077280 module:main
-from:0x02098080 kind:load to:0x020e1b3c module:main
+from:0x02098080 kind:load to:0x020e1b34 add:0x8 module:main
 from:0x02098084 kind:load to:0x020e1afc add:0x8 module:main
 from:0x02098098 kind:load to:0x02097ff8 module:main
 from:0x020980b0 kind:arm_call to:0x02097f50 module:main
