@@ -339,10 +339,13 @@ void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, 
         for (u32 k = 0; k < size >> 5; k++) {
             if (used[k]) {
                 u8* buf = &data_020ff9dc[data_020ff9a0 * 32];
+                // REVISIT: a copy of chr so the loop loads it once (chr's address is taken, so read directly it is
+                // reloaded on every pass, and the ROM's spill of the second 0 and its frame do not come out).
+                u8* src = chr;
                 int m = 0;
                 int j = 0;
                 for (; m < 64; m += 2) {
-                    u8 v = chr[j];
+                    u8 v = src[j];
                     j++;
                     int lo = v & 0xf;
                     int hi = (v >> 4) & 0xf;
@@ -380,18 +383,24 @@ void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, 
             ox |= 0xfe00;
         }
         for (int ry = 0; ry < h / 8; ry++) {
-            for (int rx = 0; rx < w / 8; rx++) {
-                u8 v = 0;
-                if (used[c]) {
-                    v = slot;
-                    slot++;
-                }
-                int yy = (oy >> 3) + (ty + ry);
-                int xx = (ox >> 3) + (tx + rx);
-                if (xx >= 0 && xx < 32 && yy >= 0 && yy < 32) {
-                    p->unk_50[xx + yy * 32] = v;
-                }
-                c++;
+            // REVISIT: a guarded do/while for the ROM's single test of w / 8 before yy; as a for loop the test
+            // comes out twice (8 bytes more).
+            int rx = 0;
+            if (rx < w / 8) {
+                do {
+                    u8 v = 0;
+                    if (used[c]) {
+                        v = slot;
+                        slot++;
+                    }
+                    int yy = (oy >> 3) + (ty + ry);
+                    int xx = (ox >> 3) + (tx + rx);
+                    if (xx >= 0 && xx < 32 && yy >= 0 && yy < 32) {
+                        p->unk_50[xx + yy * 32] = v;
+                    }
+                    c++;
+                    rx++;
+                } while (rx < w / 8);
             }
         }
     }
