@@ -1,4 +1,4 @@
-// 0x020986dc..0x0209d370 (.text), 0x020db3fc..0x020db45c (.rodata), 0x020e1b90..0x020e1c24 (.data): one translation
+// 0x020986dc..0x0209d39c (.text), 0x020db3fc..0x020db45c (.rodata), 0x020e1b90..0x020e1c24 (.data): one translation
 // unit, Thumb with three ARM functions (inside code32.h blocks).
 //
 // Unk_0209d25c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x56), derived from

@@ -7,13 +7,9 @@
 // 0x56. The class's inline functions come first (D1, vf15, vf23, D0), then the others in the reverse of their order
 // here.
 //
-// REVISIT: 0x020c45f8, the 0x48 bytes before D1, is still copied from the ROM (func_020c45f8 in the dsd gap). It is
-// an ARM copy of a counted pointer's destructor, at the place where this object emits its own copy of
-// Unk_Ptr<Unk_0208fd8c>'s (the array's, right before D1). Nothing in the main module refers to it: D1 and C1 give
-// __cxa_vec_cleanup and __cxa_vec_ctor the Thumb copies (0x0208f844, 0x020b0ca8), and overlay 3 registers three
-// global pointers with 0x020c45f8 (0x020ffe38, 0x020ffe94, 0x0210049c). By name the link keeps only the first copy
-// (the Thumb one), so the ROM's linker kept this one for another reason, or it has another name; not known. See
-// docs/2026-12-09_object_020c45f8_notes.md.
+// The file is named after 0x020c45f8, where the unit was thought to start: that function, the 0x48 bytes before D1,
+// is the last one of the object before this (the editor's settings, docs/drafts/unk_020c2230.cpp.txt):
+// Unk_Ptr<Unk_0208f1e8>'s destructor, emitted after that class's constructor.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>

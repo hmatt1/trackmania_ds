@@ -95,8 +95,8 @@ and Lua reads like the track list's (`src/unk_02093890.cpp`).
 
 Done 2026-12-09: `0x020a863c`..`0x020aa35c` is `src/unk_020a863c.cpp`, linked (`docs/2026-12-09_object_020a863c_notes.md`).
 `Unk_027e0ba8` (`0x020aa35c`..`0x020aac48`, 14 functions with its `std::vector` copies) is linked: `src/unk_020aa35c.cpp`, notes in `docs/2026-12-09_object_020aa35c_notes.md`. It is a `std::vector` of pairs, not a `std::map`.
-`0x020c4640`..`0x020c4f64` (the track check screen `Unk_020c4f0c`) is `src/unk_020c45f8.cpp`, linked; `0x020c45f8`, the 0x48 bytes before it, stays in the gap (`docs/2026-12-09_object_020c45f8_notes.md`).
-The editor's settings (`0x020c2230`..`0x020c45f8`) is a draft at 13 of 14: vf4 is 9 rows off (`docs/2026-12-09_object_020c2230_notes.md`).
+`0x020c4640`..`0x020c4f64` (the track check screen `Unk_020c4f0c`) is `src/unk_020c45f8.cpp`, linked (`docs/2026-12-09_object_020c45f8_notes.md`). `0x020c45f8`, the 0x48 bytes before it, is the last function of the editor's settings object, not this unit's first.
+The editor's settings (`0x020c2230`..`0x020c4640`, 15 functions with that one) is a draft at 14 of 15: vf4 is 9 rows off (`docs/2026-12-09_object_020c2230_notes.md`).
 
 ## The long ARM run `0x0209e1e4`..`0x020a759c` (map, 2026-12-07)
 

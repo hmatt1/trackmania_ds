@@ -1,4 +1,4 @@
-// 0x020c2230..0x020c45f8 (.text), 0x020db5bc..0x020db5d8 (.rodata), 0x020e3c48..0x020e3e18 (.data): one translation
+// 0x020c2230..0x020c4640 (.text), 0x020db5bc..0x020db5d8 (.rodata), 0x020e3c48..0x020e3e18 (.data): one translation
 // unit, Thumb code with ARM copies of its inline functions.
 //
 // Unk_020c4580, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6d), derived from
@@ -8,6 +8,7 @@
 // vf4 moves the times by 0x19a (a tenth of a second) or the counts by one as the arrows are pressed, and vf5 writes
 // them back to overlay 2's settings (data_ov002_0212e598's unk_0004). The copies of its inline functions come first
 // (D1, vf23, D0), then its functions in the reverse of their order here.
+// The object's last function, after C1, is Unk_Ptr<Unk_0208f1e8>'s destructor (0x020c45f8, ARM; overlay 3 uses it).
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -49,7 +50,7 @@ Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208fd8c* p);
 
 Unk_ov002_0212e598_Elem* func_ov002_021253b8(Unk_ov002_0212e674* p);
 BOOL func_ov002_02106bc0(Unk_ov002_0212e598_Elem* elem);
-void func_ov002_02105bac(Unk_ov002_0212e240* p);
+void func_ov002_02105bac(Unk_ov002_0212e240* p, int arg);  // as src/unk_020c45f8.cpp calls it
 }
 
 // ---- the unit ----
@@ -173,7 +174,7 @@ BOOL Unk_020c4580::vf10() {
 }
 
 void Unk_020c4580::vf4(int arg) {
-    func_ov002_02105bac(data_ov002_0212e240);
+    func_ov002_02105bac(data_ov002_0212e240, arg);
     Unk_020bb914::vf4(arg);
     s32 id;
     // REVISIT: 9 rows differ here: the ROM keeps the selected node's pointer in r0 (and so reloads it once in the

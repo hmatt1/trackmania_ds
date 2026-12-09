@@ -637,7 +637,12 @@ the order of their sections, so their order in the object is their order in the 
 - **Where inline functions and template instances land in an object** (link order; the object's sections are in
   that order). The class's in-class functions come first, in declaration order with D0 last (D1, vf15, vf23, D0),
   then the out-of-line functions in the reverse of the file's order. Around them:
-  - the destructor that a member array's cleanup needs (referred to by D1's generated code): right before D1;
+  - the copies of the members' destructors and constructors (a counted pointer's, also the one a member array's
+    cleanup takes the address of): right after the class's destructor and right after its constructor. After the
+    constructor that makes them the **last** functions of the object, and when only an overlay refers to one, it
+    looks like the next object's first function: `0x0209d370` (`Unk_0203fb84_T<Unk_0209d25c_128>`'s destructor,
+    the puzzle editor's, overlay 2 uses it) and `0x020c45f8` (`Unk_Ptr<Unk_0208f1e8>`'s, the editor's settings',
+    overlay 3 uses it) were both taken for the start of the unit after;
   - a plain inline function: right after the function that first refers to it (after D1 when that is the in-class
     destructor), or after D0 when its body comes later in the file than the reference;
   - a template instance first used in an out-of-line function: right before that function; first used in an
@@ -647,9 +652,11 @@ the order of their sections, so their order in the object is their order in the 
   the code is the same, the vtable is one slot longer and the data after it moves. Compare the object's vtable
   size (`objdump -t`, `_ZTV...`) with the ROM's before linking.
 - **`compare` pairs by bytes, so a copy of an inline function can be "OK" under a name that belongs elsewhere.**
-  The ROM's `0x020c45f8` has the bytes of four counted-pointer destructors the object emits; which one it is, and
-  why the ROM kept it next to the Thumb copy the code uses, is open (`docs/2026-12-09_object_020c45f8_notes.md`).
-  A copy nothing in the unit refers to can stay in the gap: start the unit's `.text` after it.
+  The ROM's `0x020c45f8` has the bytes of four counted-pointer destructors the next object emits, and
+  `add_unit.py` gave it the first of them. The link tells which names are wrong: by name it keeps the first copy
+  of a multidef function in link order and drops the rest, also one that nothing referred to until then, so a
+  name an earlier unit emits makes a copy appear there and the ROM move. A function at a unit's edge that only
+  overlays refer to: look for it in the section order of the objects on both sides (`match.obj_functions`).
 
 ## Still open
 
