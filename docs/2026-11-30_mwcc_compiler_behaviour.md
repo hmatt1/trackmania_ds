@@ -626,6 +626,31 @@ the order of their sections, so their order in the object is their order in the 
   independent instructions, look for dead work that one of them still had during CSE, and take the address of the
   variable that carries it.
 
+## Found linking the track check screen (`0x020c4640`, 2026-12-09)
+
+- **A pointer local that has to sit above the parameters' registers can be the field of a local struct.** Seen,
+  `0x020c4750` (vf26): a global's pointer loaded once and passed to a call in each of five `if` blocks. As a plain
+  local it takes r5, below `this`/`a`/`b` (r8, r7, r6), as the 2026-12-07 rule says for three or more blocks. As
+  `struct { T* m; } s = {global};` (or `T* m[1]`) it takes r8 and the parameters r7, r6, r5: the ROM's. The code is
+  otherwise the same; a wrapper class with a constructor does not do it. The same trick moved a scalar's stack slot
+  in `0x02099d98`.
+- **Where inline functions and template instances land in an object** (link order; the object's sections are in
+  that order). The class's in-class functions come first, in declaration order with D0 last (D1, vf15, vf23, D0),
+  then the out-of-line functions in the reverse of the file's order. Around them:
+  - the destructor that a member array's cleanup needs (referred to by D1's generated code): right before D1;
+  - a plain inline function: right after the function that first refers to it (after D1 when that is the in-class
+    destructor), or after D0 when its body comes later in the file than the reference;
+  - a template instance first used in an out-of-line function: right before that function; first used in an
+    in-class body, or by the destructor of a template base or member: at the end of the object (it is made when the
+    class is completed).
+- **An override with other parameters is a new virtual function**, and nothing in `match.py compare` shows it:
+  the code is the same, the vtable is one slot longer and the data after it moves. Compare the object's vtable
+  size (`objdump -t`, `_ZTV...`) with the ROM's before linking.
+- **`compare` pairs by bytes, so a copy of an inline function can be "OK" under a name that belongs elsewhere.**
+  The ROM's `0x020c45f8` has the bytes of four counted-pointer destructors the object emits; which one it is, and
+  why the ROM kept it next to the Thumb copy the code uses, is open (`docs/2026-12-09_object_020c45f8_notes.md`).
+  A copy nothing in the unit refers to can stay in the gap: start the unit's `.text` after it.
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining

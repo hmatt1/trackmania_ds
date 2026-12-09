@@ -1,19 +1,19 @@
-// DRAFT (2026-12-09): 11 of 11 functions match (match.py compare); not linked yet. vf26 (0x020c4750) was 41 rows of
-// registers off until the font set's pointer became a field of a local struct (see the REVISIT there). What had been
-// tried on the plain local without effect: the order of the three locals, u8 i as int, no local, const, register, a
-// reference, a copy of this, a copy for the later blocks, a block around the texts, the declaration at the top with
-// five assignments; an inline helper taking it is not inlined (the function becomes a call).
-// Linking notes: .rodata 0x020db5d8..0x020db5ec (the heights, last of .rodata) and .data 0x020e3e18..0x020e3f18 are
-// this unit's; 0x020c45f8 is an ARM counted-pointer destructor that overlay 2 takes the address of (0x020ffe38, ...),
-// so it needs a name of its own (the stand-in func_020c45f8 at the end of this file); the unit's own copies of
-// Unk_Ptr<Unk_0208fd8c>'s C1/D1 are dropped by the link (the thumb copies 0x020b0ca8, 0x0208f844 come first).
-// 0x020c45f8..0x020c4f64 (.text), 0x020db5d8..0x020db5ec (.rodata), 0x020e3e18..0x020e3f18 (.data): one translation
+// 0x020c4640..0x020c4f64 (.text), 0x020db5d8..0x020db5ec (.rodata), 0x020e3e18..0x020e3f18 (.data): one translation
 // unit, all ARM code.
 //
 // Unk_020c4f0c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6e), derived from
 // Unk_020bb914 (src/unk_020bb914.h): its vf3 checks the track (the overlay-2 object at 0x0212e598) and, when
 // something is missing, its vf26 shows one of the texts "Validate1StartPiece", ...; otherwise it goes on to index
-// 0x56. The functions come in the reverse of their order here, after the destructor's copies.
+// 0x56. The class's inline functions come first (D1, vf15, vf23, D0), then the others in the reverse of their order
+// here.
+//
+// REVISIT: 0x020c45f8, the 0x48 bytes before D1, is still copied from the ROM (func_020c45f8 in the dsd gap). It is
+// an ARM copy of a counted pointer's destructor, at the place where this object emits its own copy of
+// Unk_Ptr<Unk_0208fd8c>'s (the array's, right before D1). Nothing in the main module refers to it: D1 and C1 give
+// __cxa_vec_cleanup and __cxa_vec_ctor the Thumb copies (0x0208f844, 0x020b0ca8), and overlay 3 registers three
+// global pointers with 0x020c45f8 (0x020ffe38, 0x020ffe94, 0x0210049c). By name the link keeps only the first copy
+// (the Thumb one), so the ROM's linker kept this one for another reason, or it has another name; not known. See
+// docs/2026-12-09_object_020c45f8_notes.md.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -58,26 +58,23 @@ extern "C" const fx32 data_020db5d8[5] = {0x36000, 0x56000, 0x76000, 0x99000, 0x
 
 // ---- the unit ----
 
+
 struct Unk_020c4f0c : Unk_020bb914 {
     s32 unk_B4;  // what is missing (1: nothing)
     Unk_Ptr<Unk_0208fd8c> unk_B8[3];
 
     Unk_020c4f0c();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
+    // Inline, in this order: their copies are the start of the object (D1, vf15, vf23, D0).
     virtual ~Unk_020c4f0c() {}
     virtual void vf3(int arg);
     virtual void vf11();
-    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p);
-    virtual const char* vf23();
+    virtual void vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {}
+    virtual const char* vf23() { return "Editor/cell/EditorTop"; }
     virtual void vf25(int arg);
     virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf27();
+    virtual void vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 };
-
-// REVISIT: the string comes from an inline function, as in src/unk_020ced8c.cpp (its own pool, aligned).
-inline const char* func_020c4f0c_name() {
-    return "Editor/cell/EditorTop";
-}
 
 Unk_020c4f0c::Unk_020c4f0c() : Unk_020bb914(0x6e), unk_B4(0) {}
 
@@ -168,24 +165,8 @@ void Unk_020c4f0c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020bb914::vf26(a, b);
 }
 
-void Unk_020c4f0c::vf27() {
+void Unk_020c4f0c::vf27(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     for (int i = 0; i < 3; i++) {
         unk_B8[i] = (Unk_0208fd8c*)0;
     }
-}
-
-const char* Unk_020c4f0c::vf23() {
-    return func_020c4f0c_name();
-}
-
-void Unk_020c4f0c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {}
-
-// REVISIT: a counted pointer's destructor (ARM), the first function of the object; overlay 2 takes its address
-// (0x020ffe38, ...), so it is a copy of its own, not one of Unk_Ptr<Unk_0208fd8c>'s. Which instance it is, is not
-// known; a plain function with the same code stands in.
-extern "C" Unk_Ptr<Unk_0208fd8c>* func_020c45f8(Unk_Ptr<Unk_0208fd8c>* p) {
-    if (p->ptr != 0) {
-        Unk_release(p->ptr);
-    }
-    return p;
 }
