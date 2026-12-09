@@ -16283,7 +16283,7 @@ from:0x020897b4 kind:arm_call_thumb to:0x0205021c module:main
 from:0x020897c0 kind:arm_call_thumb to:0x0204f704 module:main
 from:0x0208983c kind:arm_call_thumb to:0x02043a20 module:main
 from:0x02089858 kind:arm_call_thumb to:0x0207a6e4 module:main
-from:0x02089868 kind:load to:0x020e0fb0 module:main
+from:0x02089868 kind:load to:0x020e0fa8 add:0x8 module:main
 from:0x02089870 kind:load to:0x020dd5b8 add:0x8 module:main
 from:0x02089874 kind:load to:0x020ff9b0 module:main
 from:0x020898a0 kind:arm_call to:0x0200bd14 module:main
@@ -16297,7 +16297,7 @@ from:0x020899f0 kind:arm_call_thumb to:0x0204f918 module:main
 from:0x02089a74 kind:arm_call_thumb to:0x0205021c module:main
 from:0x02089a80 kind:arm_call_thumb to:0x0204f704 module:main
 from:0x02089afc kind:arm_call_thumb to:0x02043a20 module:main
-from:0x02089b14 kind:load to:0x020e0fb0 module:main
+from:0x02089b14 kind:load to:0x020e0fa8 add:0x8 module:main
 from:0x02089b1c kind:load to:0x020dd5b8 add:0x8 module:main
 from:0x02089bcc kind:arm_call_thumb to:0x0205021c module:main
 from:0x02089be0 kind:arm_call_thumb to:0x0204c76c module:main
@@ -16353,7 +16353,7 @@ from:0x02089f58 kind:arm_call_thumb to:0x020501ac module:main
 from:0x02089f64 kind:arm_call_thumb to:0x0204eaec module:main
 from:0x0208a028 kind:arm_call to:0x020892a0 module:main
 from:0x0208a038 kind:load to:0x020dd5b8 add:0x8 module:main
-from:0x0208a03c kind:load to:0x020e0fb0 module:main
+from:0x0208a03c kind:load to:0x020e0fa8 add:0x8 module:main
 from:0x0208a078 kind:thumb_call to:0x0207a958 module:main
 from:0x0208a07e kind:thumb_call to:0x02077280 module:main
 from:0x0208a088 kind:load to:0x020e100c add:0x8 module:main
@@ -25194,7 +25194,6 @@ from:0x020d435c kind:load to:0x020ffda8 module:main
 from:0x020d4364 kind:load to:0x020ffdc0 module:main
 from:0x020d436c kind:load to:0x020ffdb8 module:main
 from:0x020d4384 kind:load to:0x020ffdcc module:main
-from:0x020d523c kind:load to:0x020e0fde module:main
 from:0x020d8ff4 kind:load to:0x0200dc54 module:main
 from:0x020d8ff8 kind:load to:0x0200dc80 module:main
 from:0x020d8ffc kind:load to:0x0200dcac module:main

@@ -1033,3 +1033,27 @@ Ruled out (no change in the small files or the drafts):
   16-bit bit field (mwcc stores those whole) but the mask written out on a `u16`: `x = (x & ~0xffff) | 0xffff`.
 - **A `u8` bit-field setter that takes a `u8`** gives `and r1, #1` only; with a `u32` parameter mwcc adds
   `and r1, #255` first (`0x020a60ec`).
+
+## Found finishing the affine 2D map context (`0x02088bc4`, 2026-12-09)
+
+All four are register swaps in one ARM function (`func_02088bc4`) that no declaration or statement order moved.
+
+- **A second counter the ROM steps beside the loop's own can be the compiler's.** `for (m = 0; m < 64; m += 2)` with
+  `src[m / 2]` gives a counter for `m / 2` (strength reduction) in the ROM's register; the same counter written in
+  the source (`j++`) is coloured as a variable of the source and swapped registers with the loop's temporaries.
+  Where the ROM has two counters with a fixed ratio, try writing one as an expression of the other.
+- **A copy of an inline function's pointer parameter, declared after the function's other local,** takes the lower
+  callee-saved register (`bool empty = true; const u8* c = c_;`: c r4, empty r6; without the copy, or with it
+  declared first, the other way round).
+- **Arguments written in an inline function's call against locals of the caller.** `setTile(p, x_expr, y_expr, v)`
+  and `int yy = y_expr; int xx = x_expr; if (...)` give the same instructions with other registers for the values
+  around them (a strength-reduced pointer and the loop-invariant parts of the two expressions).
+- **A guarded `do`/`while` stand-in can cost elsewhere.** It removed a doubled loop test (third pass of this
+  object) but kept a table's address in a register from the top of the outer loop; once the body's store went
+  through the inline function, the plain `for` had a single test and the ROM's registers. When a stand-in fixes
+  the size but leaves registers, go back to the plain form after each other change.
+- **Count differing rows by region of a long function** when running variants: a change that fixes one loop
+  completely can leave the total almost unchanged, and reads as "no effect" in a single number.
+- **A word of a data table can be taken for a pointer by dsd** (`relocs.txt`: a sine table entry `0x020e0fde`
+  pointing into a string pool). It links right while the target is in a gap object and comes out 0 once the
+  target is in a linked unit; remove the relocation and its symbol.

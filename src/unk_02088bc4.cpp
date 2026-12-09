@@ -1,7 +1,6 @@
-// DRAFT, not linked (docs/2026-12-07_object_02088bc4_notes.md has the state function by function).
-// 7 of its 8 functions match (and its .init, .data and .bss line up); func_02088bc4 does not.
-// 0x02088bc4..0x0208a048 (.text), 0x020d3f40..0x020d3fb4 (.init), 0x020db640..0x020db648 (.ctor),
-// 0x020e0fa8..0x020e100c (.data), 0x020ff9a0..0x020ffadc (.bss): one translation unit, ARM.
+// 0x02088bc4..0x0208a048 (.text), 0x020d3f44..0x020d3fb4 (.init), 0x020db644..0x020db648 (.ctor),
+// 0x020e0fa8..0x020e100c (.data), 0x020ff9a0..0x020ffadc (.bss): one translation unit, ARM
+// (docs/2026-12-07_object_02088bc4_notes.md).
 //
 // Unk_02089b20, the affine 2D map context of a layer element of type 3 (0x80 bytes from the pool data_020ff9b0,
 // named "dsVisual2dTileMapContextAffine"): the element's 32x32 affine screen (unk_50, one byte a tile) whose
@@ -303,9 +302,21 @@ void func_02089010(Unk_02089b20* p) {
     G2S_SetBG2Affine(&m, c.unk_00, c.unk_04, d.unk_00, d.unk_04);
 }
 
+// Sets a tile of the screen as placed, if it is inside.
+// REVISIT: an inline function for func_02088bc4's cell loop: with xx and yy as locals of the loop its inner `for`
+// tests w / 8 twice (8 bytes more than the ROM).
+static inline void Unk_setTile(Unk_02089b20* p, int xx, int yy, u8 v) {
+    if (xx >= 0 && xx < 32 && yy >= 0 && yy < 32) {
+        p->unk_50[xx + yy * 32] = v;
+    }
+}
+
 // Whether a 4-bit character (32 bytes at off) is all 0.
-static inline bool Unk_isEmpty(const u8* c, u32 off) {
+// REVISIT: the copy of the parameter after `empty` gives the characters r4 and the flag r6, as in the ROM (without
+// it they swap); the index assigned twice keeps `c + off` from being hoisted out of the loop.
+static inline bool Unk_isEmpty(const u8* c_, u32 off) {
     bool empty = true;
+    const u8* c = c_;
     for (int j = 0; j < 32 && empty; j++) {
         u32 k = j;
         k += off;
@@ -333,7 +344,8 @@ void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, 
     u8* sp = &p->unk_78[id];
     u8 slot = *sp;
     if (slot == 0xff) {
-        u8* vram = p->unk_58->unk_20 + p->unk_74 * 64;
+        u8* vram = p->unk_58->unk_20;
+        vram += p->unk_74 * 64;
         slot = p->unk_74;
         *sp = slot;
         for (u32 k = 0; k < size >> 5; k++) {
@@ -341,12 +353,10 @@ void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, 
                 u8* buf = &data_020ff9dc[data_020ff9a0 * 32];
                 // REVISIT: a copy of chr so the loop loads it once (chr's address is taken, so read directly it is
                 // reloaded on every pass, and the ROM's spill of the second 0 and its frame do not come out).
+                // The source index is m / 2, not a counter of its own.
                 u8* src = chr;
-                int m = 0;
-                int j = 0;
-                for (; m < 64; m += 2) {
-                    u8 v = src[j];
-                    j++;
+                for (int m = 0; m < 64; m += 2) {
+                    u8 v = src[m / 2];
                     int lo = v & 0xf;
                     int hi = (v >> 4) & 0xf;
                     buf[m] = lo | (lo ? 0x90 : 0);
@@ -367,15 +377,14 @@ void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, 
         }
     }
     Unk_02088bc4_Cell* cell = func_02081fd0(s);
-    const Unk_02088bc4_Oam* oam = cell->pOamAttrArrayHead;
-    u16 n = cell->numOAMAttrs;
+    const u16* oam = (const u16*)cell->pOamAttrArrayHead;
     int c = 0;
-    for (; n != 0; n--, oam++) {
-        s16 oy = oam->attr0 & 0xff;
-        int k = (oam->attr0 & 0xc000) >> 12 | oam->attr1 >> 14;
+    for (u16 n = cell->numOAMAttrs; n != 0; n--, oam += 3) {
+        int k = (oam[1] >> 14) | ((oam[0] & 0xc000) >> 12);
         int w = data_027e028c[k];
         int h = data_027e02ac[k];
-        s16 ox = oam->attr1 & 0x1ff;
+        s16 oy = oam[0] & 0xff;
+        s16 ox = oam[1] & 0x1ff;
         if (oy & 0x80) {
             oy |= 0xff00;
         }
@@ -383,24 +392,14 @@ void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, 
             ox |= 0xfe00;
         }
         for (int ry = 0; ry < h / 8; ry++) {
-            // REVISIT: a guarded do/while for the ROM's single test of w / 8 before yy; as a for loop the test
-            // comes out twice (8 bytes more).
-            int rx = 0;
-            if (rx < w / 8) {
-                do {
-                    u8 v = 0;
-                    if (used[c]) {
-                        v = slot;
-                        slot++;
-                    }
-                    int yy = (oy >> 3) + (ty + ry);
-                    int xx = (ox >> 3) + (tx + rx);
-                    if (xx >= 0 && xx < 32 && yy >= 0 && yy < 32) {
-                        p->unk_50[xx + yy * 32] = v;
-                    }
-                    c++;
-                    rx++;
-                } while (rx < w / 8);
+            for (int rx = 0; rx < w / 8; rx++) {
+                u8 v = 0;
+                if (used[c]) {
+                    v = slot;
+                    slot++;
+                }
+                Unk_setTile(p, (ox >> 3) + (tx + rx), (oy >> 3) + (ty + ry), v);
+                c++;
             }
         }
     }

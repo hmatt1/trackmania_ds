@@ -4198,8 +4198,8 @@ func_02089010 kind:function(arm,size=0x234) addr:0x02089010
 func_02089244 kind:function(arm,size=0x5c) addr:0x02089244
 func_020892a0 kind:function(arm,size=0x29c) addr:0x020892a0
 func_0208953c kind:function(arm,size=0x7c) addr:0x0208953c
-func_020895b8 kind:function(arm,size=0x2c0) addr:0x020895b8
-func_02089878 kind:function(arm,size=0x2a8) addr:0x02089878
+_ZN12Unk_02089b20D0Ev kind:function(arm,size=0x2c0) addr:0x020895b8
+_ZN12Unk_02089b20D1Ev kind:function(arm,size=0x2a8) addr:0x02089878
 _ZN12Unk_02089b20C1EPvS0_i kind:function(arm,size=0x528) addr:0x02089b20
 func_0208a048 kind:function(thumb,size=0x4) addr:0x0208a048
 func_0208a04c kind:function(thumb,size=0x4) addr:0x0208a04c
@@ -6757,9 +6757,7 @@ _ZTV14Unk_020e0f4c_TI12Unk_020e0f38E kind:data(any) addr:0x020e0f4c
 data_020e0f5c kind:data(any) addr:0x020e0f5c
 data_020e0f80 kind:data(any) addr:0x020e0f80
 _ZTV12Unk_02088ba8 kind:data(any) addr:0x020e0f90
-data_020e0fa8 kind:data(any) addr:0x020e0fa8
-data_020e0fb0 kind:data(any) addr:0x020e0fb0
-data_020e0fde kind:data(any) addr:0x020e0fde
+_ZTV12Unk_02089b20 kind:data(any) addr:0x020e0fa8
 data_020e0fea kind:data(any) addr:0x020e0fea
 _ZTV12Unk_020ffadc kind:data(any) addr:0x020e100c
 _ZTV12Unk_0208a190 kind:data(any) addr:0x020e1020
