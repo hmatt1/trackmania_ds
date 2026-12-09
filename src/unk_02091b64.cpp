@@ -1,25 +1,26 @@
-// DRAFT, not linked (docs/2026-12-07_object_02091b64_notes.md). Every function matches on its own; the order of
-// the bases' destructor copies in .text and of the three vtables in .data does not.
-// 0x02091b64..0x02091d48 (.text), 0x020e1334..0x020e137c (.data), 0x020ffc4c..0x020ffc54 (.bss): one translation
-// unit, Thumb.
+// 0x02091b64..0x02091d48 (.text), 0x020e1334..0x020e137c (.data: three vtables), 0x020ffc4c..0x020ffc54 (.bss): one
+// translation unit, Thumb.
 //
 // The Rumble Pak (NitroSDK's VIB library): Unk_02091c98, which NitroMain makes (data_020ffc4c) and starts
 // (func_02091c1c), on an interface Unk_02091cd0 whose base keeps the instance in data_020ffc50. The functions
-// come in the reverse of their order here, then the copies of the bases' destructors.
+// come in the reverse of their order here, then the copies of the middle class's and the base's destructors.
+// See docs/2026-12-07_object_02091b64_notes.md.
 #include <nitro.h>
 
-struct Unk_02091d34;
 struct Unk_02091c98;
 
 extern "C" {
 extern Unk_02091c98* data_020ffc4c;
-extern Unk_02091d34* data_020ffc50;
+extern void* data_020ffc50;
 }
 
 // The interface's base: the instance is kept while it lives.
-struct Unk_02091d34 {
+// REVISIT: a class template only for the order of the destructor copies (middle D1, D0, then the base's D0, D1)
+// and of the vtables (derived, middle, base); probably a singleton template, with data_020ffc50 its T* static
+// member. T is unused here.
+template <class T> struct Unk_02091d34 {
     Unk_02091d34() { data_020ffc50 = this; }
-    virtual ~Unk_02091d34();
+    virtual ~Unk_02091d34() { data_020ffc50 = 0; }
 };
 
 // A rumble: pulses of on and off times, a rest after them and how many times to repeat them (0: no end), in the
@@ -34,9 +35,8 @@ struct Unk_02091cd0_Pulses {
     u32 unk_38;  // rest
 };
 
-// The interface.
-struct Unk_02091cd0 : Unk_02091d34 {
-    virtual ~Unk_02091cd0() {}
+// The interface. No destructor of its own: with a user-declared one its copies come after the base's.
+struct Unk_02091cd0 : Unk_02091d34<Unk_02091cd0> {
     virtual void vf2(const Unk_02091cd0_Pulses* p) = 0;  // starts a rumble
     virtual void vf3() = 0;                               // stops it
     virtual u8 vf4() = 0;                                 // a Rumble Pak is in
@@ -63,11 +63,10 @@ struct Unk_02091c98 : Unk_02091cd0 {
 
 // Defined in this order for their order in .bss.
 extern "C" {
-Unk_02091d34* data_020ffc50;
+void* data_020ffc50;
 Unk_02091c98* data_020ffc4c;
 }
 
-Unk_02091d34::~Unk_02091d34() { data_020ffc50 = 0; }
 
 Unk_02091c98::Unk_02091c98() {
     unk_04 = 0;
