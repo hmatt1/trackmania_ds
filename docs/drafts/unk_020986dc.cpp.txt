@@ -2480,7 +2480,7 @@ BOOL Unk_0209d25c::func_02098820(s32 x, s32 y) {
 void Unk_0209d25c::func_02098704() {
     Unk_020ffc58* list = data_020ffc58;
     Unk_ov002_0212e598* p = data_ov002_0212e598;
-    if (p->unk_0004.unk_20[0] == 0) {
+    if ((u8)p->unk_0004.unk_20[0] == 0) {
         func_0208a388(p->unk_0004.unk_20, func_02098704_name());
     }
     const char* env;
@@ -2494,12 +2494,12 @@ void Unk_0209d25c::func_02098704() {
     s32 i = 1;
     BOOL done = FALSE;
     char buf[0x100];
-    Unk_02093828 rec;
     do {
         Unk_020ffbe0* texts = data_020ffbe0;
         func_0208a344(buf, 0x100, "%s%d", func_0208a4a4(texts, func_0208a4c8(texts, env)), i);
         func_0208a398(buf);
         Unk_02042720* save = data_020ffdc8;
+        Unk_02093828 rec;
         BOOL used;
         s32 j = 0;
         if (func_020d1ad8(save) > 0) {
