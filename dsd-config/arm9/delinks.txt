@@ -1699,8 +1699,8 @@ src/unk_020a0350.o:
 
 src/unk_020a58ac.o:
     complete
-    .text       start:0x020a5320 end:0x020a6050
-    .data       start:0x020e1f24 end:0x020e1f48
+    .text       start:0x020a0444 end:0x020a6050
+    .data       start:0x020e1e68 end:0x020e1f48
 
 src/unk_020a6050.o:
     complete
