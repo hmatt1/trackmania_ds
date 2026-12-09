@@ -260,7 +260,8 @@ void Unk_020a58ac::func_020a49a0() {
     unk_230 += FX_Mul(g.z, 0x44);
 }
 
-// 0x020a4f4c (called from 0x020a49a0).
+// 0x020a4f4c, OK (called from 0x020a49a0): the forward friction's cap. d (the range of unk_234) computed before the
+// product is what puts |unk_3D4| in lr.
 fx32 Unk_020a58ac::func_020a4f4c() {
     Unk_020a58ac_308* o = unk_308;
     fx32 r = 0;
@@ -270,9 +271,9 @@ fx32 Unk_020a58ac::func_020a4f4c() {
     if (o->unk_54 == 0 || unk_2E8 == 0) {
         r += o->unk_6C;
     }
+    s32 d = unk_3CC - unk_3C8;
     fx32 a = FX_MulInline(MATH_ABS(unk_3D4), unk_3C4);
     s32 n = unk_234 - unk_3C8;
-    s32 d = unk_3CC - unk_3C8;
     if (n < 0) {
         n = 0;
     }
