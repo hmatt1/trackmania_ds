@@ -317,8 +317,12 @@ struct Unk_0209d25c_54 : Unk_02006588 {
 };
 
 // The two kinds of unk_54 (0x5c bytes each); the names are their constructors' addresses.
+// Its vf11 (0x020986fc) is this file's code in the ROM, the rest of it overlay 2's (src/unk_ov002_0212426c.h; the
+// destructor declared here keeps its vtable out of this object).
 struct Unk_ov002_0212426c : Unk_0209d25c_54 {
     Unk_ov002_0212426c();
+    virtual ~Unk_ov002_0212426c();
+    virtual BOOL vf11();
 };
 
 struct Unk_020b1410 : Unk_0209d25c_54 {
@@ -367,12 +371,19 @@ struct Unk_0209d25c_e598Elem {
 
 struct Unk_ov002_0212e5c0;
 
+// Static functions of two menu classes (src/unk_020ced8c.cpp, src/unk_020ca6cc.cpp); only what this file calls.
+struct Unk_020cf070 {
+    static s32 func_020cede0();
+};
+
+struct Unk_020cabfc {
+    static u8 func_020ca7bc();
+};
+
 extern "C" {
 extern Unk_020e061c_I* data_020ffc48;
 extern Unk_ov002_0212e5c0* data_ov002_0212e5c0;
 extern u8 data_ov002_0212e244;
-int func_020cede0();
-BOOL func_020ca7bc();
 void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
 const char* func_02094bb4(Unk_020ffc58* p);
 void func_ov002_0211d9b0(Unk_027e0bac* p, int a);
@@ -396,14 +407,9 @@ extern Unk_ov002_0212e674* data_ov002_0212e674;
 extern void* data_ov002_0212e678;
 extern void* data_ov002_0212e778;
 
-s32 func_020d1ad8(Unk_02042720* p);
 int func_0208a368(const char* a, const char* b);
 char* func_0208a398(char* str);
 void func_ov002_0212547c(void* p, int a);
-void func_020d199c(Unk_02042720* p, s32 a, Unk_02093828* out);
-void* func_020d18e8(Unk_02042720* p, s32 a, u16* size, s32* error);
-void func_020d174c(Unk_02042720* p, s32 a, void* data, void* buf);
-void func_020cb994(Unk_02042710* p);
 void func_0203da28(Unk_020f35d0* p, fx32 seconds);
 void func_02097604(s32 error, BOOL now, s32 next, s32 how);
 void func_0209763c(s32 next, s32 job, BOOL now, s32 how);
@@ -708,8 +714,10 @@ Unk_0203fb84_T<Unk_0209d25c_94> Unk_0209d25c_e598Elem::func_0209d150() {
 #include <nitro/codereset.h>
 
 // .rodata 0x020db3fc: the key masks read by 0x0209a834, two layouts chosen by unk_11E (values from arm9.bin).
-// REVISIT: the table's symbol and section placement are not settled; the slot meanings are unknown.
-static const u32 Unk_0209d25c_keys[2][12] = {
+// REVISIT: the name is ours and the slot meanings are unknown.
+// Not static: overlay 2 reads it too (0x02105af8, 0x02105fc4, 0x02106364 load 0x020db424, its [0][10]).
+extern const u32 Unk_0209d25c_keys[2][12];
+const u32 Unk_0209d25c_keys[2][12] = {
     {0x80, 0x40, 0x20, 0x10, 8, 0, 0, 4, 0, 0, 0x200, 0x100},
     {2, 0x400, 0x800, 1, 8, 0, 0, 4, 0, 0, 0x100, 0x200},
 };
@@ -784,6 +792,455 @@ inline void Unk_0209d25c::lookAtPiece() {
     }
 }
 
+
+void Unk_0209d25c::vf3(int arg) {
+    unk_FA = 0;
+    Unk_020ffc58* g = data_020ffc58;
+    if (arg == 0x70) {
+        Unk_ov002_0212e240* ui = data_ov002_0212e240;
+        func_ov002_02101e68(ui, 0x15, 0);
+        func_ov002_02103e24(ui, 1);
+        if (ui->unk_150 >= 0) {
+            func_020942c0(g, 6, ui->unk_150, 6, 3, 3);
+            data_020f35d0->unk_2C[1] = 1;
+            func_020935ac(1, 0x56, 1);
+            return;
+        }
+        func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
+        return;
+    }
+    func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
+    if (arg == 0x6f) {
+        if (Unk_020cf070::func_020cede0() == 0) {
+            unk_F9 = 1;
+            next(0x71, 1, 1);
+        } else if (Unk_020cf070::func_020cede0() == 1) {
+            unk_F9 = 0;
+            next(0x70, 1, 1);
+        } else if (Unk_020cf070::func_020cede0() == 2) {
+            Unk_ov002_0212e240* ui = data_ov002_0212e240;
+            unk_F9 = 0;
+            func_ov002_02101e68(ui, 0x15, 0);
+            func_ov002_02103e24(ui, 1);
+        }
+        return;
+    }
+    if (arg == 0x50 || arg == 0x56) {
+        if (!unk_E4 && unk_E6) {
+            unk_54->unk_46 = 1;
+        }
+        if (unk_E5) {
+            return;
+        }
+        func_ov002_02103e24(data_ov002_0212e240, 1);
+        return;
+    }
+    data_ov002_0212e244 = 1;
+    if (arg == 0x55) {
+        Unk_ov002_0212e240* ui = data_ov002_0212e240;
+        if (!unk_F8) {
+            func_020996a8(1);
+            func_ov002_02101e68(ui, 0x15, 0);
+            func_ov002_02103e24(ui, 1);
+            if (!unk_F9) {
+                return;
+            }
+            unk_F9 = 0;
+            next(0x70, 1, 1);
+            return;
+        }
+        next(5, 1, 1);
+        return;
+    }
+    if (arg == 0x71) {
+        Unk_ov002_0212e240* ui = data_ov002_0212e240;
+        if (!unk_F8) {
+            if (ui->unk_14C >= 0) {
+                func_02098dd0((u8)ui->unk_14C, 1);
+                ui->unk_14C = -1;
+                return;
+            }
+            func_020996a8(1);
+            func_ov002_02101e68(ui, 0x15, 0);
+            func_ov002_02103e24(ui, 1);
+            if (!unk_F9) {
+                return;
+            }
+            unk_F9 = 0;
+            if (Unk_020cabfc::func_020ca7bc()) {
+                return;
+            }
+            next(0x70, 1, 1);
+            return;
+        }
+        if (Unk_020cabfc::func_020ca7bc()) {
+            next(0x6b, 1, 1);
+            return;
+        }
+        if (ui->unk_14C >= 0) {
+            func_02098dd0((u8)ui->unk_14C, 1);
+            ui->unk_14C = -1;
+            return;
+        }
+        next(5, 1, 1);
+        return;
+    }
+    if (arg == 0x6a) {
+        Unk_ov002_0212e240* ui = data_ov002_0212e240;
+        if (ui->unk_148) {
+            vf8(1);
+            func_02098704();
+        }
+        func_ov002_02101e68(ui, 0x15, 0);
+        func_ov002_02103e24(ui, 1);
+        return;
+    }
+    if (arg == 0x6d) {
+        func_ov002_02103e24(data_ov002_0212e240, 1);
+        return;
+    }
+    if (arg == 0x97) {
+        func_ov002_02103e24(data_ov002_0212e240, 1);
+        return;
+    }
+    if (arg == 0x6e) {
+        Unk_ov002_0212e240* ui = data_ov002_0212e240;
+        if (ui->unk_149) {
+            func_02099054();
+            return;
+        }
+        func_ov002_02101e68(ui, 0x15, 0);
+        func_ov002_02103e24(ui, 1);
+        return;
+    }
+    if (arg == 0x2c) {
+        Unk_027e0bb4_Elem* it = func_ov002_02120074(data_027e0bb4);
+        if (data_ov002_0212e598->unk_24A4 == 2) {
+            it->vf4(0);
+            unk_E5 = 0;
+            unk_54->unk_46 = 0;
+            func_02099054();
+            return;
+        }
+        it->vf8();
+        for (s32 i = 0; i < (s32)data_027e0bb4->unk_00.size(); i++) {
+            data_027e0bb4->unk_00[i]->vf4(0);
+        }
+        func_ov002_0211d9b0(data_027e0bac, 0);
+        func_ov002_0211dc4c(data_027e0bac, 5, 1);
+        func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
+        Unk_ov002_0212e5c0* q = data_ov002_0212e5c0;
+        func_ov002_0211b50c(q);
+        func_ov002_0211b320(q);
+        unk_54->unk_46 = 1;
+        return;
+    }
+    if (arg == 0x2d) {
+        Unk_027e0bb4_Elem* it = func_ov002_02120074(data_027e0bb4);
+        it->vf8();
+        it->vf4(0);
+        func_ov002_0211d9b0(data_027e0bac, 0);
+        func_ov002_0211dc4c(data_027e0bac, 5, 1);
+        func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
+        Unk_ov002_0212e5c0* q = data_ov002_0212e5c0;
+        func_ov002_0211b50c(q);
+        func_ov002_0211b320(q);
+        unk_54->unk_46 = 1;
+        return;
+    }
+    if (arg == 0x6b) {
+        Unk_ov002_0212e240* ui = data_ov002_0212e240;
+        switch (((Unk_0209d25c_Dlg*)data_020f3634->func_020429f4(0x6b))->unk_B4) {
+        case 0:
+            unk_F8 = 1;
+            next(0x71, 1, 1);
+            return;
+        case 1:
+            next(5, 1, 1);
+            return;
+        case 2:
+            func_ov002_02101e68(ui, 0x15, 0);
+            func_ov002_02103e24(ui, 1);
+            return;
+        }
+        return;
+    }
+    if (arg == 0x6c) {
+        Unk_ov002_0212e240* ui = data_ov002_0212e240;
+        switch (((Unk_0209d25c_Dlg*)data_020f3634->func_020429f4(0x6c))->unk_B4) {
+        case 1:
+            next(5, 1, 1);
+            return;
+        case 0:
+        case 2:
+            func_ov002_02101e68(ui, 0x15, 0);
+            func_ov002_02103e24(ui, 1);
+            return;
+        }
+        return;
+    }
+    data_020e54c4->vf4(1);
+    unk_11E = ((Unk_02098704_Rec*)data_020f361c->unk_04[data_020f361c->unk_02 * 3].unk_00)->unk_0C == 0;
+    unk_E4 = g->unk_10 == 7;
+    Unk_ov002_0212e674_getInstance();
+    unk_54 = 0;
+    unk_A8 = 4;
+    unk_DC = 0;
+    unk_DD = 0;
+    unk_E0 = 0;
+    unk_E5 = 0;
+    unk_E6 = 0;
+    unk_E7 = 0;
+    unk_11D = 0;
+    unk_F8 = 0;
+    unk_108 = 0;
+    unk_10C = 0;
+    unk_104 = 0;
+    unk_E8 = 0;
+    unk_70.x = 0x140000;
+    unk_70.y = 0;
+    unk_70.z = 0x140000;
+    unk_9C.x = 0x140000;
+    unk_9C.y = 0x59a;
+    unk_9C.z = 0x140000;
+    unk_5C = 0x5f000;
+    unk_60 = 0xc000;
+    unk_64 = 0;
+    unk_68 = 0;
+    Unk_027e0bac* items = data_027e0bac;
+    // REVISIT: the loop is a stand-in for whatever control flow put the index's load first (compiler notes,
+    // "Argument before the object").
+    s32 idx = 0;
+    for (int i = 0; i < 1; i++) {
+        idx = g->unk_20;
+    }
+    s32 v = Unk_0209d25c_recValue(idx);
+    unk_6C = 2;
+    if (v == 0) {
+        unk_6C = 1;
+    } else if (v == 1) {
+        unk_6C = 3;
+    }
+    unk_128 = new Unk_0209d25c_128(this);
+    unk_12C = new elVisualParticle();
+    // REVISIT: unk_128 is the particle's system; read through casts.
+    Unk_02077374_Sys* sys = (Unk_02077374_Sys*)unk_128.ptr;
+    elVisualParticle* part = (elVisualParticle*)unk_12C.ptr;
+    part->unk_18 = sys;
+    // REVISIT: the ROM sets unk_28..unk_30 as one vector (through its address).
+    *(Unk_0209d25c_Vec*)&((elVisualParticle*)unk_12C.ptr)->unk_28 = Unk_0209d25c_Vec(0x1000, 0x1000, 0x1000);
+    unk_12C->unk_10 = 1;
+    unk_12C->unk_08 = 4;
+    ((elVisualParticle*)unk_12C.ptr)->unk_34 = 1;
+    data_020f35e0->func_0203dc64(0)->func_02057ba4(unk_12C.ptr);
+    data_020f35e0->func_0203dc64(0)->func_020578f0();
+    Unk_02093828* rec = &data_ov002_0212e598->unk_0004;
+    rec->func_02093808(1, 0, g->unk_20, g->unk_24, 2);
+    rec->unk_01 = 0;
+    func_ov002_0211b320(data_ov002_0212e5c0);
+    if (!unk_E4) {
+        unk_54 = new Unk_ov002_0212426c();
+    } else {
+        unk_54 = new Unk_020b1410();
+    }
+    for (s32 i = 0; i < (s32)data_027e0bb4->unk_00.size(); i++) {
+        data_027e0bb4->unk_00[i]->vf4(0);
+    }
+    Unk_ov002_0212e240_getInstance();
+    data_ov002_0212e240->unk_000 = this;
+    func_ov002_02104000(data_ov002_0212e240);
+    if (unk_58 != 0) {
+        func_ov002_0210a774(unk_58);
+    } else {
+        unk_58 = new Unk_0209d25c_58();
+    }
+    func_02098b48(3);
+    unk_11F = data_020e54c0->vf9();
+    func_ov002_0211dc4c(items, 5, 1);
+    func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
+    func_020996a8(1);
+    unk_124 = 0;
+    std::vector<u32> list;
+    if (unk_E4) {
+        func_ov002_0211b318(data_ov002_0212e5c0);
+        char name[200];
+        snprintf(name, 200, "puz/%s/%d", func_02094bb4(g), g->unk_2C);
+        func_ov002_0212a9d8(data_ov002_0212e778, rec, name, &list);
+        func_ov002_0212632c(data_ov002_0212e674, &list, 1);
+        func_ov002_02123d88(unk_54);
+        Unk_0209d25c_toCamera(1);
+        Unk_0209d25c_e598Elem* e = func_ov002_02113e48(data_ov002_0212e598);
+        if (e != 0) {
+            func_ov002_02120d64(data_027e0bb8, e->func_0209d150().ptr);
+            unk_9C = e->getUnk28();
+            Unk_0210a098* p = unk_108;
+            if (p == 0) {
+                p = unk_104;
+            }
+            if (p != 0) {
+                const VecFx32& c = p->getUnk4C();
+                unk_70.x = (fx32)(((fx64)c.x * FX32_CONST(32) + 0x800) >> 12);
+                unk_70.y = (fx32)(((fx64)c.y * FX32_CONST(8) + 0x800) >> 12);
+                unk_70.z = (fx32)(((fx64)c.z * FX32_CONST(32) + 0x800) >> 12);
+            } else {
+                unk_70.x = unk_9C.x;
+                unk_70.y = unk_9C.y;
+                unk_70.z = unk_9C.z;
+            }
+            func_020996a8(1);
+        }
+    } else if (g->unk_2C < 0) {
+        char name[50];
+        snprintf(name, 50, "tracks/prebuild%d", g->unk_20);
+        func_ov002_0212a9d8(data_ov002_0212e778, rec, name, &list);
+        func_ov002_0212632c(data_ov002_0212e674, &list, 0);
+        func_ov002_02123d88(unk_54);
+        Unk_0209d25c_toCamera(1);
+        func_02098704();
+    } else {
+        func_02098cf0(g->unk_2C);
+    }
+    func_020996a8(1);
+    Unk_0209d25c_toCamera(0);
+}
+
+void Unk_0209d25c::vf5(int arg) {
+}
+
+void Unk_0209d25c::vf6(u32 flags) {
+    if (unk_58 != 0) {
+        delete unk_58;
+    }
+    unk_58 = 0;
+    if (unk_54 != 0) {
+        delete unk_54;
+    }
+    unk_54 = 0;
+    if (unk_104 != 0) {
+        delete unk_104;
+    }
+    unk_104 = 0;
+    data_020f35e0->func_0203dc64(0)->func_02057a10(unk_12C);
+    unk_12C = 0;
+    unk_128 = 0;
+    delete data_ov002_0212e674;
+    data_ov002_0212e674 = 0;
+    delete data_ov002_0212e240;
+    data_ov002_0212e240 = 0;
+}
+
+void Unk_0209d25c::vf8(BOOL arg) {
+    if (unk_E5 == 0) {
+        unk_108 = 0;
+        unk_10C = 0;
+        unk_EC.x = 0;
+        unk_EC.y = 0;
+        unk_EC.z = 0;
+        unk_E8 = 0;
+        func_ov002_0212547c(data_ov002_0212e674, 0);
+        func_ov002_0210a774(unk_58);
+        unk_124 = 1;
+        data_ov002_0212e598->unk_0004.func_02093648(0);
+        data_ov002_0212e598->unk_0004.func_020935fc(0xff);
+        data_020e54c4->vf40();
+        Unk_020dec44_T<Unk_020debe8>::s_instance->vf16();
+        return;
+    }
+    unk_54->vf8(arg);
+}
+
+void Unk_0209d25c::vf10(int index, int arg) {
+    if (unk_E4 || unk_54->unk_59) {
+        unk_54->vf10(index, arg);
+    }
+}
+
+void Unk_0209d25c::vf9(int arg) {
+    if (unk_E4 || unk_54->unk_59) {
+        unk_54->vf9(arg);
+    }
+}
+
+void Unk_0209d25c::vf4(int arg) {
+    unk_120++;
+    if (unk_FA) {
+        if (data_020ffc44->unk_1D) {
+            return;
+        }
+        if (unk_FB) {
+            func_ov002_02103fbc(data_ov002_0212e240);
+        }
+        if (unk_FC) {
+            func_ov002_02103f2c(data_ov002_0212e240);
+        }
+        if (unk_100 == 5) {
+            data_020f35d0->unk_2C[1] = 1;
+            func_020935ac(0, 5, 1);
+            return;
+        }
+        data_020f3634->func_020429e8(unk_100);
+        return;
+    }
+    if (unk_E5) {
+        unk_E5 = unk_54->unk_46 == 0;
+        if (!unk_E5 || unk_E6) {
+        unk_E5 = 0;
+        unk_E6 = 0;
+        if (unk_54->unk_59) {
+            Unk_02093828* rec = &data_ov002_0212e598->unk_0004;
+            s32 v = data_020ffc58->unk_18;
+            if (rec->unk_10 == 0 || v < rec->unk_10) {
+                rec->func_02093648(v);
+            }
+        }
+        func_ov002_02120074(data_027e0bb4)->vf4(0);
+        func_ov002_021247a8(data_ov002_0212e674, 1);
+        MIi_CpuCopyFast(unk_AC, func_ov002_0211dc34(data_027e0bac, 5)->vf8(), 0x30);
+        func_ov002_0211dc4c(data_027e0bac, 5, 1);
+        func_ov002_02115c18(data_ov002_0212e598);
+        func_ov002_02118028(Unk_ov002_02119484_getInstance());
+        func_ov002_02103e24(data_ov002_0212e240, 1);
+        func_020996a8(1);
+        // REVISIT: the second camera pointer as a named local of an inner block: it then takes sp+0 and the first
+        // call's temporary sp+4, as in the ROM; as two temporaries they are slotted in creation order.
+        MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
+        func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 0);
+        Unk_020dd464* gm = data_027e04a0;
+        if (gm->unk_008 != 0) {
+            gm->func_01ff8484((Unk_020538ec*)gm->unk_008, 0);
+        }
+        {
+        Unk_0203fb84_T<Unk_02057d90> c = data_020f35e0->func_0203dc64(0);
+        m = &c->unk_28->unk_28;
+        }
+        func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 1);
+        func_02098b48(3);
+        } else {
+            unk_54->vf4(arg);
+        }
+        return;
+    }
+    func_ov002_0212647c(data_ov002_0212e674);
+    func_ov002_02121ee4(data_027e0bb8);
+    if (!func_ov002_02105c3c(data_ov002_0212e240, arg)) {
+        func_0209a834(arg);
+    }
+    MtxFx43 m;
+    MTX_Identity43(&m);
+    m._31 = -0x4fff;
+    if (data_020f5728 == 0) {
+        data_020f5728 = new Unk_020f5728();
+    }
+    data_020f5728->func_0205af28(&m);
+    Unk_ov002_0212e240* ui = data_ov002_0212e240;
+    if (ui->unk_008 != 0 && ui->unk_008->unk_08->unk_4F) {
+        unk_128->unk_18 = 1;
+        Unk_0209d25c_128* c = unk_128;
+        c->unk_1C.x = unk_9C.x;
+        c->unk_1C.y = unk_9C.y;
+        c->unk_1C.z = unk_9C.z;
+    }
+}
 void Unk_0209d25c::func_0209a834(u32 arg) {
     BOOL moved;
     BOOL place;
@@ -1230,453 +1687,64 @@ done:
     func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 0);
 }
 
-void Unk_0209d25c::vf3(int arg) {
-    unk_FA = 0;
-    Unk_020ffc58* g = data_020ffc58;
-    if (arg == 0x70) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
-        func_ov002_02101e68(ui, 0x15, 0);
-        func_ov002_02103e24(ui, 1);
-        if (ui->unk_150 >= 0) {
-            func_020942c0(g, 6, ui->unk_150, 6, 3, 3);
-            data_020f35d0->unk_2C[1] = 1;
-            func_020935ac(1, 0x56, 1);
-            return;
-        }
-        func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
-        return;
-    }
-    func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
-    if (arg == 0x6f) {
-        if (func_020cede0() == 0) {
-            unk_F9 = 1;
-            next(0x71, 1, 1);
-        } else if (func_020cede0() == 1) {
-            unk_F9 = 0;
-            next(0x70, 1, 1);
-        } else if (func_020cede0() == 2) {
-            Unk_ov002_0212e240* ui = data_ov002_0212e240;
-            unk_F9 = 0;
-            func_ov002_02101e68(ui, 0x15, 0);
-            func_ov002_02103e24(ui, 1);
-        }
-        return;
-    }
-    if (arg == 0x50 || arg == 0x56) {
-        if (!unk_E4 && unk_E6) {
-            unk_54->unk_46 = 1;
-        }
-        if (unk_E5) {
-            return;
-        }
-        func_ov002_02103e24(data_ov002_0212e240, 1);
-        return;
-    }
-    data_ov002_0212e244 = 1;
-    if (arg == 0x55) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
-        if (!unk_F8) {
-            func_020996a8(1);
-            func_ov002_02101e68(ui, 0x15, 0);
-            func_ov002_02103e24(ui, 1);
-            if (!unk_F9) {
-                return;
-            }
-            unk_F9 = 0;
-            next(0x70, 1, 1);
-            return;
-        }
-        next(5, 1, 1);
-        return;
-    }
-    if (arg == 0x71) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
-        if (!unk_F8) {
-            if (ui->unk_14C >= 0) {
-                func_02098dd0((u8)ui->unk_14C, 1);
-                ui->unk_14C = -1;
-                return;
-            }
-            func_020996a8(1);
-            func_ov002_02101e68(ui, 0x15, 0);
-            func_ov002_02103e24(ui, 1);
-            if (!unk_F9) {
-                return;
-            }
-            unk_F9 = 0;
-            if (func_020ca7bc()) {
-                return;
-            }
-            next(0x70, 1, 1);
-            return;
-        }
-        if (func_020ca7bc()) {
-            next(0x6b, 1, 1);
-            return;
-        }
-        if (ui->unk_14C >= 0) {
-            func_02098dd0((u8)ui->unk_14C, 1);
-            ui->unk_14C = -1;
-            return;
-        }
-        next(5, 1, 1);
-        return;
-    }
-    if (arg == 0x6a) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
-        if (ui->unk_148) {
-            vf8(1);
-            func_02098704();
-        }
-        func_ov002_02101e68(ui, 0x15, 0);
-        func_ov002_02103e24(ui, 1);
-        return;
-    }
-    if (arg == 0x6d) {
-        func_ov002_02103e24(data_ov002_0212e240, 1);
-        return;
-    }
-    if (arg == 0x97) {
-        func_ov002_02103e24(data_ov002_0212e240, 1);
-        return;
-    }
-    if (arg == 0x6e) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
-        if (ui->unk_149) {
-            func_02099054();
-            return;
-        }
-        func_ov002_02101e68(ui, 0x15, 0);
-        func_ov002_02103e24(ui, 1);
-        return;
-    }
-    if (arg == 0x2c) {
-        Unk_027e0bb4_Elem* it = func_ov002_02120074(data_027e0bb4);
-        if (data_ov002_0212e598->unk_24A4 == 2) {
-            it->vf4(0);
-            unk_E5 = 0;
-            unk_54->unk_46 = 0;
-            func_02099054();
-            return;
-        }
-        it->vf8();
-        for (s32 i = 0; i < (s32)data_027e0bb4->unk_00.size(); i++) {
-            data_027e0bb4->unk_00[i]->vf4(0);
-        }
-        func_ov002_0211d9b0(data_027e0bac, 0);
-        func_ov002_0211dc4c(data_027e0bac, 5, 1);
-        func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
-        Unk_ov002_0212e5c0* q = data_ov002_0212e5c0;
-        func_ov002_0211b50c(q);
-        func_ov002_0211b320(q);
-        unk_54->unk_46 = 1;
-        return;
-    }
-    if (arg == 0x2d) {
-        Unk_027e0bb4_Elem* it = func_ov002_02120074(data_027e0bb4);
-        it->vf8();
-        it->vf4(0);
-        func_ov002_0211d9b0(data_027e0bac, 0);
-        func_ov002_0211dc4c(data_027e0bac, 5, 1);
-        func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
-        Unk_ov002_0212e5c0* q = data_ov002_0212e5c0;
-        func_ov002_0211b50c(q);
-        func_ov002_0211b320(q);
-        unk_54->unk_46 = 1;
-        return;
-    }
-    if (arg == 0x6b) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
-        switch (((Unk_0209d25c_Dlg*)data_020f3634->func_020429f4(0x6b))->unk_B4) {
-        case 0:
-            unk_F8 = 1;
-            next(0x71, 1, 1);
-            return;
-        case 1:
-            next(5, 1, 1);
-            return;
-        case 2:
-            func_ov002_02101e68(ui, 0x15, 0);
-            func_ov002_02103e24(ui, 1);
-            return;
-        }
-        return;
-    }
-    if (arg == 0x6c) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
-        switch (((Unk_0209d25c_Dlg*)data_020f3634->func_020429f4(0x6c))->unk_B4) {
-        case 1:
-            next(5, 1, 1);
-            return;
-        case 0:
-        case 2:
-            func_ov002_02101e68(ui, 0x15, 0);
-            func_ov002_02103e24(ui, 1);
-            return;
-        }
-        return;
-    }
-    data_020e54c4->vf4(1);
-    unk_11E = ((Unk_02098704_Rec*)data_020f361c->unk_04[data_020f361c->unk_02 * 3].unk_00)->unk_0C == 0;
-    unk_E4 = g->unk_10 == 7;
-    Unk_ov002_0212e674_getInstance();
-    unk_54 = 0;
-    unk_A8 = 4;
-    unk_DC = 0;
-    unk_DD = 0;
-    unk_E0 = 0;
-    unk_E5 = 0;
-    unk_E6 = 0;
-    unk_E7 = 0;
-    unk_11D = 0;
-    unk_F8 = 0;
-    unk_108 = 0;
-    unk_10C = 0;
-    unk_104 = 0;
-    unk_E8 = 0;
-    unk_70.x = 0x140000;
-    unk_70.y = 0;
-    unk_70.z = 0x140000;
-    unk_9C.x = 0x140000;
-    unk_9C.y = 0x59a;
-    unk_9C.z = 0x140000;
-    unk_5C = 0x5f000;
-    unk_60 = 0xc000;
-    unk_64 = 0;
-    unk_68 = 0;
-    Unk_027e0bac* items = data_027e0bac;
-    // REVISIT: the loop is a stand-in for whatever control flow put the index's load first (compiler notes,
-    // "Argument before the object").
-    s32 idx = 0;
-    for (int i = 0; i < 1; i++) {
-        idx = g->unk_20;
-    }
-    s32 v = Unk_0209d25c_recValue(idx);
-    unk_6C = 2;
-    if (v == 0) {
-        unk_6C = 1;
-    } else if (v == 1) {
-        unk_6C = 3;
-    }
-    unk_128 = new Unk_0209d25c_128(this);
-    unk_12C = new elVisualParticle();
-    // REVISIT: unk_128 is the particle's system; read through casts.
-    Unk_02077374_Sys* sys = (Unk_02077374_Sys*)unk_128.ptr;
-    elVisualParticle* part = (elVisualParticle*)unk_12C.ptr;
-    part->unk_18 = sys;
-    // REVISIT: the ROM sets unk_28..unk_30 as one vector (through its address).
-    *(Unk_0209d25c_Vec*)&((elVisualParticle*)unk_12C.ptr)->unk_28 = Unk_0209d25c_Vec(0x1000, 0x1000, 0x1000);
-    unk_12C->unk_10 = 1;
-    unk_12C->unk_08 = 4;
-    ((elVisualParticle*)unk_12C.ptr)->unk_34 = 1;
-    data_020f35e0->func_0203dc64(0)->func_02057ba4(unk_12C.ptr);
-    data_020f35e0->func_0203dc64(0)->func_020578f0();
-    Unk_02093828* rec = &data_ov002_0212e598->unk_0004;
-    rec->func_02093808(1, 0, g->unk_20, g->unk_24, 2);
-    rec->unk_01 = 0;
-    func_ov002_0211b320(data_ov002_0212e5c0);
-    if (!unk_E4) {
-        unk_54 = new Unk_ov002_0212426c();
-    } else {
-        unk_54 = new Unk_020b1410();
-    }
-    for (s32 i = 0; i < (s32)data_027e0bb4->unk_00.size(); i++) {
-        data_027e0bb4->unk_00[i]->vf4(0);
-    }
-    Unk_ov002_0212e240_getInstance();
-    data_ov002_0212e240->unk_000 = this;
-    func_ov002_02104000(data_ov002_0212e240);
-    if (unk_58 != 0) {
-        func_ov002_0210a774(unk_58);
-    } else {
-        unk_58 = new Unk_0209d25c_58();
-    }
-    func_02098b48(3);
-    unk_11F = data_020e54c0->vf9();
-    func_ov002_0211dc4c(items, 5, 1);
-    func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
-    func_020996a8(1);
-    unk_124 = 0;
-    std::vector<u32> list;
-    if (unk_E4) {
-        func_ov002_0211b318(data_ov002_0212e5c0);
-        char name[200];
-        snprintf(name, 200, "puz/%s/%d", func_02094bb4(g), g->unk_2C);
-        func_ov002_0212a9d8(data_ov002_0212e778, rec, name, &list);
-        func_ov002_0212632c(data_ov002_0212e674, &list, 1);
-        func_ov002_02123d88(unk_54);
-        Unk_0209d25c_toCamera(1);
-        Unk_0209d25c_e598Elem* e = func_ov002_02113e48(data_ov002_0212e598);
-        if (e != 0) {
-            func_ov002_02120d64(data_027e0bb8, e->func_0209d150().ptr);
-            unk_9C = e->getUnk28();
-            Unk_0210a098* p = unk_108;
-            if (p == 0) {
-                p = unk_104;
-            }
-            if (p != 0) {
-                const VecFx32& c = p->getUnk4C();
-                unk_70.x = (fx32)(((fx64)c.x * FX32_CONST(32) + 0x800) >> 12);
-                unk_70.y = (fx32)(((fx64)c.y * FX32_CONST(8) + 0x800) >> 12);
-                unk_70.z = (fx32)(((fx64)c.z * FX32_CONST(32) + 0x800) >> 12);
-            } else {
-                unk_70.x = unk_9C.x;
-                unk_70.y = unk_9C.y;
-                unk_70.z = unk_9C.z;
-            }
-            func_020996a8(1);
-        }
-    } else if (g->unk_2C < 0) {
-        char name[50];
-        snprintf(name, 50, "tracks/prebuild%d", g->unk_20);
-        func_ov002_0212a9d8(data_ov002_0212e778, rec, name, &list);
-        func_ov002_0212632c(data_ov002_0212e674, &list, 0);
-        func_ov002_02123d88(unk_54);
-        Unk_0209d25c_toCamera(1);
-        func_02098704();
-    } else {
-        func_02098cf0(g->unk_2C);
-    }
-    func_020996a8(1);
-    Unk_0209d25c_toCamera(0);
-}
-
-void Unk_0209d25c::vf4(int arg) {
-    unk_120++;
-    if (unk_FA) {
-        if (data_020ffc44->unk_1D) {
-            return;
-        }
-        if (unk_FB) {
-            func_ov002_02103fbc(data_ov002_0212e240);
-        }
-        if (unk_FC) {
-            func_ov002_02103f2c(data_ov002_0212e240);
-        }
-        if (unk_100 == 5) {
-            data_020f35d0->unk_2C[1] = 1;
-            func_020935ac(0, 5, 1);
-            return;
-        }
-        data_020f3634->func_020429e8(unk_100);
-        return;
-    }
-    if (unk_E5) {
-        unk_E5 = unk_54->unk_46 == 0;
-        if (!unk_E5 || unk_E6) {
-        unk_E5 = 0;
-        unk_E6 = 0;
-        if (unk_54->unk_59) {
-            Unk_02093828* rec = &data_ov002_0212e598->unk_0004;
-            s32 v = data_020ffc58->unk_18;
-            if (rec->unk_10 == 0 || v < rec->unk_10) {
-                rec->func_02093648(v);
-            }
-        }
-        func_ov002_02120074(data_027e0bb4)->vf4(0);
-        func_ov002_021247a8(data_ov002_0212e674, 1);
-        MIi_CpuCopyFast(unk_AC, func_ov002_0211dc34(data_027e0bac, 5)->vf8(), 0x30);
-        func_ov002_0211dc4c(data_027e0bac, 5, 1);
-        func_ov002_02115c18(data_ov002_0212e598);
-        func_ov002_02118028(Unk_ov002_02119484_getInstance());
-        func_ov002_02103e24(data_ov002_0212e240, 1);
-        func_020996a8(1);
-        // REVISIT: the second camera pointer as a named local of an inner block: it then takes sp+0 and the first
-        // call's temporary sp+4, as in the ROM; as two temporaries they are slotted in creation order.
-        MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
-        func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 0);
-        Unk_020dd464* gm = data_027e04a0;
-        if (gm->unk_008 != 0) {
-            gm->func_01ff8484((Unk_020538ec*)gm->unk_008, 0);
-        }
-        {
-        Unk_0203fb84_T<Unk_02057d90> c = data_020f35e0->func_0203dc64(0);
-        m = &c->unk_28->unk_28;
-        }
-        func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 1);
-        func_02098b48(3);
-        } else {
-            unk_54->vf4(arg);
-        }
-        return;
-    }
-    func_ov002_0212647c(data_ov002_0212e674);
-    func_ov002_02121ee4(data_027e0bb8);
-    if (!func_ov002_02105c3c(data_ov002_0212e240, arg)) {
-        func_0209a834(arg);
-    }
-    MtxFx43 m;
-    MTX_Identity43(&m);
-    m._31 = -0x4fff;
-    if (data_020f5728 == 0) {
-        data_020f5728 = new Unk_020f5728();
-    }
-    data_020f5728->func_0205af28(&m);
+BOOL Unk_0209d25c::func_0209a6ec(Unk_0210a098* p) {
+    s32 k;
+    BOOL ok;
+    Unk_020f35d0* snd = data_020f35d0;
+    void* grid = data_ov002_0212e674;
     Unk_ov002_0212e240* ui = data_ov002_0212e240;
-    if (ui->unk_008 != 0 && ui->unk_008->unk_08->unk_4F) {
-        unk_128->unk_18 = 1;
-        Unk_0209d25c_128* c = unk_128;
-        c->unk_1C.x = unk_9C.x;
-        c->unk_1C.y = unk_9C.y;
-        c->unk_1C.z = unk_9C.z;
+    if (func_ov002_02124d00(grid)) {
+        return FALSE;
     }
+    if (!func_ov002_02125124(grid, p)) {
+        return FALSE;
+    }
+    if (unk_E4 && func_ov002_02124d94(grid, p)) {
+        return FALSE;
+    }
+    k = func_ov002_0212574c(grid);
+    ok = TRUE;
+    if (func_ov002_02124f30(grid, p)) {
+        for (Unk_0210a098* q = func_ov002_02124f30(grid, p); q != 0; q = func_ov002_02124f30(grid, p)) {
+            if (q->unk_9F) {
+                ok = FALSE;
+                break;
+            }
+            func_ov002_021034cc(ui, q);
+            if (!func_ov002_02125788(grid, q, 1, k)) {
+                break;
+            }
+        }
+    }
+    if (ok) {
+        func_ov002_02125cf8(grid, p, 1, k);
+        snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_38);
+        func_ov002_02103554(ui, p);
+        func_ov002_021039a0(ui, 1);
+        func_02098b48(3);
+    } else {
+        return FALSE;
+    }
+    unk_124 = 1;
+    data_ov002_0212e598->unk_0004.func_02093648(0);
+    data_ov002_0212e598->unk_0004.func_020935fc(0xff);
+    return TRUE;
 }
 
-void Unk_0209d25c::vf6(u32 flags) {
-    if (unk_58 != 0) {
-        delete unk_58;
-    }
-    unk_58 = 0;
-    if (unk_54 != 0) {
-        delete unk_54;
-    }
-    unk_54 = 0;
-    if (unk_104 != 0) {
-        delete unk_104;
-    }
-    unk_104 = 0;
-    data_020f35e0->func_0203dc64(0)->func_02057a10(unk_12C);
-    unk_12C = 0;
-    unk_128 = 0;
-    delete data_ov002_0212e674;
-    data_ov002_0212e674 = 0;
-    delete data_ov002_0212e240;
-    data_ov002_0212e240 = 0;
-}
-
-void Unk_0209d25c::vf5(int arg) {
-}
-
-void Unk_0209d25c::vf8(BOOL arg) {
-    if (unk_E5 == 0) {
-        unk_108 = 0;
-        unk_10C = 0;
-        unk_EC.x = 0;
-        unk_EC.y = 0;
-        unk_EC.z = 0;
-        unk_E8 = 0;
-        func_ov002_0212547c(data_ov002_0212e674, 0);
-        func_ov002_0210a774(unk_58);
-        unk_124 = 1;
-        data_ov002_0212e598->unk_0004.func_02093648(0);
-        data_ov002_0212e598->unk_0004.func_020935fc(0xff);
-        data_020e54c4->vf40();
-        Unk_020dec44_T<Unk_020debe8>::s_instance->vf16();
-        return;
-    }
-    unk_54->vf8(arg);
-}
-
-void Unk_0209d25c::vf10(int index, int arg) {
-    if (unk_E4 || unk_54->unk_59) {
-        unk_54->vf10(index, arg);
-    }
-}
-
-void Unk_0209d25c::vf9(int arg) {
-    if (unk_E4 || unk_54->unk_59) {
-        unk_54->vf9(arg);
-    }
+void Unk_0209d25c::func_0209a588(fx32 h, s32* outX, s32* outZ) {
+    Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
+    Unk_0209d25c_Vec nearPos;
+    Unk_0209d25c_Vec farPos;
+    data_020e54c4->vf7((u32)cam, unk_88, unk_8C, &nearPos, &farPos);
+    fx64c t = FX_DivFx64c(nearPos.y - h, nearPos.y - farPos.y);
+    Unk_0209d25c_Vec hit = (farPos - nearPos) * t;
+    hit += nearPos;
+    s32 x = func_02098820_round(hit.x);
+    s32 z = func_02098820_round(hit.z);
+    x += x >= 0 ? 16 : -16;
+    z += z >= 0 ? 16 : -16;
+    *outX = x / 32 * 32;
+    *outZ = z / 32 * 32;
 }
 
 void Unk_0209d25c::func_0209a0a8(int dir) {
@@ -1782,66 +1850,6 @@ void Unk_0209d25c::func_0209a0a8(int dir) {
     }
     Unk_020f35d0* snd = data_020f35d0;
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_40);
-}
-
-BOOL Unk_0209d25c::func_0209a6ec(Unk_0210a098* p) {
-    s32 k;
-    BOOL ok;
-    Unk_020f35d0* snd = data_020f35d0;
-    void* grid = data_ov002_0212e674;
-    Unk_ov002_0212e240* ui = data_ov002_0212e240;
-    if (func_ov002_02124d00(grid)) {
-        return FALSE;
-    }
-    if (!func_ov002_02125124(grid, p)) {
-        return FALSE;
-    }
-    if (unk_E4 && func_ov002_02124d94(grid, p)) {
-        return FALSE;
-    }
-    k = func_ov002_0212574c(grid);
-    ok = TRUE;
-    if (func_ov002_02124f30(grid, p)) {
-        for (Unk_0210a098* q = func_ov002_02124f30(grid, p); q != 0; q = func_ov002_02124f30(grid, p)) {
-            if (q->unk_9F) {
-                ok = FALSE;
-                break;
-            }
-            func_ov002_021034cc(ui, q);
-            if (!func_ov002_02125788(grid, q, 1, k)) {
-                break;
-            }
-        }
-    }
-    if (ok) {
-        func_ov002_02125cf8(grid, p, 1, k);
-        snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_38);
-        func_ov002_02103554(ui, p);
-        func_ov002_021039a0(ui, 1);
-        func_02098b48(3);
-    } else {
-        return FALSE;
-    }
-    unk_124 = 1;
-    data_ov002_0212e598->unk_0004.func_02093648(0);
-    data_ov002_0212e598->unk_0004.func_020935fc(0xff);
-    return TRUE;
-}
-
-void Unk_0209d25c::func_0209a588(fx32 h, s32* outX, s32* outZ) {
-    Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
-    Unk_0209d25c_Vec nearPos;
-    Unk_0209d25c_Vec farPos;
-    data_020e54c4->vf7((u32)cam, unk_88, unk_8C, &nearPos, &farPos);
-    fx64c t = FX_DivFx64c(nearPos.y - h, nearPos.y - farPos.y);
-    Unk_0209d25c_Vec hit = (farPos - nearPos) * t;
-    hit += nearPos;
-    s32 x = func_02098820_round(hit.x);
-    s32 z = func_02098820_round(hit.z);
-    x += x >= 0 ? 16 : -16;
-    z += z >= 0 ? 16 : -16;
-    *outX = x / 32 * 32;
-    *outZ = z / 32 * 32;
 }
 
 // Unk_0210a098_isE44 with the table the caller already holds (0x02099d98).
@@ -2205,6 +2213,16 @@ void Unk_0209d25c::func_02099304() {
     func_020996a8(1);
 }
 
+void Unk_0209d25c::func_020992bc() {
+    if (unk_104 != 0) {
+        delete unk_104;
+        unk_104 = 0;
+    }
+    unk_E7 = 1;
+    func_02098b48(1);
+    data_020ffc48->vf3();
+}
+
 void Unk_0209d25c::func_02099054() {
     Unk_ov002_0212e598* p598 = data_ov002_0212e598;
     if (unk_E7) {
@@ -2265,16 +2283,6 @@ void Unk_0209d25c::func_02099054() {
     unk_E5 = !unk_E5;
 }
 
-void Unk_0209d25c::func_020992bc() {
-    if (unk_104 != 0) {
-        delete unk_104;
-        unk_104 = 0;
-    }
-    unk_E7 = 1;
-    func_02098b48(1);
-    data_020ffc48->vf3();
-}
-
 void Unk_0209d25c::func_02098ff8() {
     func_ov002_02123d88(unk_54);
     MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
@@ -2311,7 +2319,7 @@ void Unk_0209d25c::func_02098e98(s32 next, BOOL a, BOOL b) {
 void Unk_0209d25c::func_02098dd0(s32 slot, BOOL b) {
     u8 buf[0x250];
     Unk_02042720* save = data_020ffdc8;
-    func_020d1ad8(save);
+    save->func_020d1ad8();
     Unk_020ffc58* list = data_020ffc58;
     Unk_02093828* rec = &data_ov002_0212e598->unk_0004;
     rec->func_0209368c();
@@ -2326,9 +2334,9 @@ void Unk_0209d25c::func_02098dd0(s32 slot, BOOL b) {
     }
     *dst = *(Unk_02098704_Name*)((Unk_02098704_Rec*)t->unk_04[t->unk_02 * 3].unk_00)->unk_2D;
     void* r = func_ov002_02129c60(data_ov002_0212e778, rec, data_ov002_0212e674, buf, 0x250);
-    func_020cb994(data_020f361c->unk_04[data_020f361c->unk_02 * 3 + 2].unk_00);
+    ((Unk_020cc8b0*)data_020f361c->unk_04[data_020f361c->unk_02 * 3 + 2].unk_00)->func_020cb994();
     unk_124 = 0;
-    func_020d174c(save, slot, r, buf);
+    save->func_020d174c(slot, (u32)r, buf);
     if (b) {
         func_0209763c(0x56, 2, 1, 3);
     }
@@ -2339,7 +2347,7 @@ void Unk_0209d25c::func_02098cf0(s32 slot) {
     Unk_02042720* save = data_020ffdc8;
     u16 size;
     s32 error;
-    void* data = func_020d18e8(save, slot, &size, &error);
+    void* data = save->func_020d18e8(slot, &size, &error);
     if (error) {
         func_ov002_02103fdc(data_ov002_0212e240);
         func_0203da28(data_020f35d0, 0);
@@ -2350,7 +2358,7 @@ void Unk_0209d25c::func_02098cf0(s32 slot) {
     std::vector<u32> v;
     Unk_02093828* rec = &data_ov002_0212e598->unk_0004;
     func_ov002_021297f0(data_ov002_0212e778, rec, data, size, &v);
-    func_020d199c(save, slot, rec);
+    save->func_020d199c(slot, rec);
     func_ov002_0212632c(data_ov002_0212e674, &v, 0);
     unk_124 = 0;
 }
@@ -2541,15 +2549,15 @@ void Unk_0209d25c::func_02098704() {
         Unk_02093828 rec;
         BOOL used;
         s32 j = 0;
-        if (func_020d1ad8(save) > 0) {
+        if (save->func_020d1ad8() > 0) {
             do {
-                func_020d199c(save, j, &rec);
+                save->func_020d199c(j, &rec);
                 if (func_0208a368(rec.unk_14, buf) == 0) {
                     used = TRUE;
                     goto found;
                 }
                 j++;
-            } while (j < func_020d1ad8(save));
+            } while (j < save->func_020d1ad8());
         }
         used = FALSE;
     found:
@@ -2562,12 +2570,8 @@ void Unk_0209d25c::func_02098704() {
 }
 
 #include <nitro/code32.h>
-// REVISIT: Unk_020b104c's vf11 (its vtable's slot, 0x020e2ef4) is this file's code in the ROM; the class it belongs
-// to here is a guess.
-struct Unk_020b104c : Unk_02006588 {
-    virtual BOOL vf11();
-};
-BOOL Unk_020b104c::vf11() {
+// Overlay 2's vtable (0x0212dcd8) and Unk_020b1410's (0x020e2ec8, src/unk_020b1070.cpp) have this in their vf11 slots.
+BOOL Unk_ov002_0212426c::vf11() {
     return unk_23;
 }
 

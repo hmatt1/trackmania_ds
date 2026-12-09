@@ -840,7 +840,7 @@ keeps the ROM's `add ip, j, off; ldrb [c, ip]` on every pass (0x02088bc4's first
 
 Worked out on the network race texts (`0x020c6010`'s `func_020c6694`), the choice node's constructor and touch
 handler (`0x0208f1e8`, `0x0208ebf4`) and the puzzle editor's `0x0209a834` and `vf4` (draft
-`docs/drafts/unk_020986dc.cpp.txt`). Thumb, `-O4,p`. Lowest address first, spilled values are slotted in groups:
+`src/unk_020986dc.cpp`). Thumb, `-O4,p`. Lowest address first, spilled values are slotted in groups:
 
 1. **Declared scalar locals**, in declaration order (function scope first, then inner blocks in source order).
 2. **Temporaries the parser makes**, in creation order: a `new` expression's flags, a by-value result of a call
