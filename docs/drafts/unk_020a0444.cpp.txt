@@ -407,11 +407,18 @@ void Unk_020a58ac::func_020a3fe4() {
 // unk_080), and its roll part tilts unk_3AC (desert), clamped to unk_3B4 and given to overlay 2's object. In the air,
 // row 0 times unk_3B8 rights the car. The speed along row 1 is damped by unk_064 per wheel; F and T over a frame
 // (0x44) go into unk_228 and unk_264, both capped. unk_280, unk_284, unk_11C and the drift sum unk_28C follow.
-// REVISIT: 11 rows off, registers only (fp, sl and r9 rotated in T += f.cross(r)). What got it this far: f and r copied
-// then scaled field by field, ang as an if, g declared before s (its stack slot comes first), s copied with the copy
-// constructor, row 1 bound to a reference after the second MTX_MultVec33 and T += g before the dot, and the drift as
-// a Vec of the differences added field by field.
+// OK. What made it match: f and r copied then scaled field by field, ang as an if, g declared before s (its stack slot
+// comes first), s copied with the copy constructor, row 1 bound to a reference after the second MTX_MultVec33, T += g
+// before the dot, the drift as a Vec of the differences added field by field, and the torque added by
+// func_020a35c0_addCross (T += f.cross(r) rotates fp, sl and r9; binding the cross to a const reference first leaves
+// the last field's add scheduled late).
 #define V3(f) (*(Unk_020738a0_Vec*)&(f))
+// d += a x b, field by field.
+static inline void func_020a35c0_addCross(Unk_020738a0_Vec& d, const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
+    d.x += FX32_CAST(((s64)a.y * b.z - (s64)a.z * b.y + 0x800LL) >> FX32_SHIFT);
+    d.y += FX32_CAST(((s64)a.z * b.x - (s64)a.x * b.z + 0x800LL) >> FX32_SHIFT);
+    d.z += FX32_CAST(((s64)a.x * b.y - (s64)a.y * b.x + 0x800LL) >> FX32_SHIFT);
+}
 void Unk_020a58ac::func_020a35c0() {
     Unk_020738a0_Vec F(0, 0, 0);
     Unk_020738a0_Vec T(0, 0, 0);
@@ -431,7 +438,7 @@ void Unk_020a58ac::func_020a35c0() {
             r.x = FX_Mul(r.x, unk_068);
             r.z = FX_Mul(r.z, unk_06C);
             MTX_MultVec33(&r, (const MtxFx33*)&unk_0D4, &r);
-            T += f.cross(r);
+            func_020a35c0_addCross(T, f, r);
         }
     }
     fx32 ang = unk_070;
