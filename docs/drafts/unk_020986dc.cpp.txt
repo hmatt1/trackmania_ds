@@ -100,6 +100,17 @@ inline Unk_0209d25c_Vec operator*(const Unk_0209d25c_Vec& a, fx64c t) {
     return Unk_0209d25c_Vec(FX_Mul32x64cInline(a.x, t), FX_Mul32x64cInline(a.y, t), FX_Mul32x64cInline(a.z, t));
 }
 
+// a - b for 0x020994c8's lerps.
+// REVISIT: a stand-in. The ROM makes each lerp's z difference first, then x, each right after its load of unk_70,
+// before the first product; only copies passed by value and changed in place, z first, give that order (operator-
+// and `-=` give x first or leave the differences to the products).
+inline Unk_0209d25c_Vec Unk_0209d25c_diff(Unk_0209d25c_Vec a, Unk_0209d25c_Vec b) {
+    a.z -= b.z;
+    a.y -= b.y;
+    a.x -= b.x;
+    return a;
+}
+
 inline Unk_0209d25c_Vec operator-(const Unk_0209d25c_Vec& a) {
     return Unk_0209d25c_Vec(-a.x, -a.y, -a.z);
 }
@@ -2084,33 +2095,29 @@ void Unk_0209d25c::func_020994c8(MtxFx43* m) {
     r = Unk_ratio(Unk_toFx(168) - unk_70.y, p.y - unk_70.y);
     if (r > 0 && r < 0x1000) {
         t = r;
-        Unk_0209d25c_Vec d = p - unk_70;
-        d *= t;
-        p = unk_70 + d;
+        Unk_0209d25c_Vec d = Unk_0209d25c_diff(p, unk_70);
+        p = unk_70 + d * t;
     }
 
     r = Unk_ratio(Unk_toFx(-128) - unk_70.x, p.x - unk_70.x);
     if (r > 0 && r < 0x1000) {
         t = r;
-        Unk_0209d25c_Vec d = p - unk_70;
-        d *= t;
-        p = unk_70 + d;
+        Unk_0209d25c_Vec d = Unk_0209d25c_diff(p, unk_70);
+        p = unk_70 + d * t;
     }
 
     r = Unk_ratio(Unk_toFx(704) - unk_70.x, p.x - unk_70.x);
     if (r > 0 && r < 0x1000) {
         t = r;
-        Unk_0209d25c_Vec d = p - unk_70;
-        d *= t;
-        p = unk_70 + d;
+        Unk_0209d25c_Vec d = Unk_0209d25c_diff(p, unk_70);
+        p = unk_70 + d * t;
     }
 
     r = Unk_ratio(Unk_toFx(-128) - unk_70.z, p.z - unk_70.z);
     if (r > 0 && r < 0x1000) {
         t = r;
-        Unk_0209d25c_Vec d = p - unk_70;
-        d *= t;
-        p = unk_70 + d;
+        Unk_0209d25c_Vec d = Unk_0209d25c_diff(p, unk_70);
+        p = unk_70 + d * t;
     }
 
     r = Unk_ratio(Unk_toFx(704) - unk_70.z, p.z - unk_70.z);
