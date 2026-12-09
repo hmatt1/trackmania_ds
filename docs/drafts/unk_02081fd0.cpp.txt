@@ -3,9 +3,8 @@
 // .bss 0x020fc41c..0x020fcc60, DTCM 0x027e0284..0x027e0310 and 0x027e08a8..0x027e08d0: the pool
 // "dsVisual2dSpriteContextFast" (data_020fc428) and its class Unk_02084368, what Unk_02070894::getUnk0C makes for a
 // layer element of type 2.
-// Not written: func_02082070, func_020824a4 (.text) and func_01ffdab4 (ITCM). Not matching: func_02082eec,
-// func_02081ff4. To compile it as src/unk_02081fd0.cpp, src/unk_02046e5c.h needs the UNK_02084368_FULL guard the
-// notes show.
+// All written; not matching: func_02081ff4, func_020824a4 (.text) and func_01ffdab4 (ITCM). It compiles as
+// src/unk_02081fd0.cpp (src/unk_02046e5c.h hides its light Unk_02084368 under UNK_02084368_FULL).
 #include <nitro.h>
 #include <string.h>
 
@@ -481,27 +480,6 @@ BOOL Unk_02084368::func_02082eec(const NNSG2dCellData* cell) {
 }
 // END func_02082eec
 
-// BEGIN func_02081ff4
-// NOT MATCHING: 5 rows, r2 and r3 swapped between the transfer array and the entry.
-void Unk_02084368::func_02081ff4(u8** a, u32* b) {
-    s32 i = unk_4C->unk_46;
-    if (i == -1) {
-        return;
-    }
-    if (unk_18 == 0) {
-        return;
-    }
-/*VB*/    NNSG2dCellDataBank* bank = unk_18->unk_18;
-    NNS_G2dGetCellDataByIdx(bank, i);
-    const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
-    u32 offset = t->srcDataOffset;
-    u8* data = unk_1C->unk_14->pRawData;
-    u32 size = t->szByte;
-    *a = (u8*)(offset + (u32)data);
-    *b = size;
-}
-/*VE*/
-// END func_02081ff4
 // BEGIN func_020824a4
 void Unk_02084368::func_020824a4() {
 /*P:top*/
@@ -888,6 +866,28 @@ void Unk_02084368::func_02082070(const fx32* b, u16* c, u8* d) {
     }
 }
 // END func_02082070
+
+// BEGIN func_02081ff4
+// NOT MATCHING: 5 rows, r2 and r3 swapped between the transfer array and the entry.
+void Unk_02084368::func_02081ff4(u8** a, u32* b) {
+    s32 i = unk_4C->unk_46;
+    if (i == -1) {
+        return;
+    }
+    if (unk_18 == 0) {
+        return;
+    }
+/*VB*/    NNSG2dCellDataBank* bank = unk_18->unk_18;
+    NNS_G2dGetCellDataByIdx(bank, i);
+    const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
+    u32 offset = t->srcDataOffset;
+    u8* data = unk_1C->unk_14->pRawData;
+    u32 size = t->szByte;
+    *a = (u8*)(offset + (u32)data);
+    *b = size;
+}
+/*VE*/
+// END func_02081ff4
 
 NNSG2dCellDataWithBR* Unk_02084368::func_02081fd0() {
     if (unk_18 == 0) {

@@ -50,15 +50,21 @@ struct Unk_020918c4 {
     u8 unk_04[0x2c];
 };
 
-// What Unk_02070894::getUnk0C makes.
+// What Unk_02070894::getUnk0C makes. src/unk_02081fd0.cpp has the whole class and defines UNK_02084368_FULL.
+// REVISIT: the two declarations of one class; it belongs in a header of its own.
+#ifndef UNK_02084368_FULL
 struct Unk_02084368 {
     Unk_02084368(void* a, void* b);
     u8 unk_00[0x38];
     s32 unk_38;  // -1: the ITCM frame code does not call func_02083018 for it
     u8 unk_3C[0x14];
 };
+#else
+struct Unk_02084368;
+#endif
 extern "C" Unk_020fbef4 data_020fc428;
 #include "unk_02070894.h"
+#ifndef UNK_02084368_FULL
 inline Unk_02084368* Unk_02070894::getUnk0C() {
     Unk_02084368* p = (Unk_02084368*)unk_0C;  // the base's unk_0C holds what the graphics manager made
     if (p == 0) {
@@ -67,6 +73,7 @@ inline Unk_02084368* Unk_02070894::getUnk0C() {
     }
     return p;
 }
+#endif
 
 // Four fx32 (colours: 0x02049b78 turns one into a GXRgb dividing each by 0x84); the constructor makes each 1.0.
 struct Unk_020dd464_7B8 {

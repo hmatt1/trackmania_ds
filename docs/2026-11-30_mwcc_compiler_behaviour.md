@@ -70,6 +70,24 @@ one change that flips the result was found. Then the change was carried back int
   objects the code stores and deletes (its destructor declared inline in its class), not to their base class: in
   block 2's resource objects the copies come with the stored class's vtable, which only its `delete` asks for. Seen
   (2026-12-02, `0x02070678`..`0x02071d9c`).
+- **A vtable's copies follow the class's key function (its first virtual function not defined in the class) when
+  that function is written at once**: an `asm` function, or any function defined under `#pragma defer_codegen off`.
+  When the key function is deferred, as in a file that is all C, they come first in the last write, at the end of
+  the file, so they lead the object. Tested on `unk_020b2570` (2026-12-08): with vf3 as an `asm` stand-in, D1, vf11
+  and D0 came right after it (with or without the pragma around it); with vf3 in C but defined before an earlier
+  `defer_codegen off`, they still came first in the last write, after that flush. So an object whose ROM starts with
+  its vtable's copies (`unk_020b2570`, `unk_020986dc`) cannot have an `asm` stand-in anywhere after them: every
+  stand-in after the first function needs a flush before it, and the copies then land behind the key function or
+  behind that flush. Such an object links only when its functions all match. Also tested, no way round it:
+  - A C function whose body is one `asm {}` block is deferred like any C function, but the compiler wraps the block
+    in its own prologue and epilogue (registers saved from what the block uses, no `r11` frame).
+  - Copies an unused function asks for come right after it, but a direct call (`p->X::vf11()`, `p->X::~X()`) is
+    inlined even under `dont_inline on`, `inline_depth(0)`, `never_inline on` or `optimization_level 0` around
+    the caller; only `delete p` brought out a copy (D0).
+  - The destructor declared out of class and defined first under `defer_codegen off` comes out as D2, D0, D1, and
+    vf11 still follows vf3.
+- **`#pragma scheduling` is not accepted** ("illegal #pragma"); `#pragma debuglisting on` is accepted and does
+  nothing, since the release compiler's listing function is an empty stub (`0x004e8c50` in 1.2/sp3).
 - **The linker keeps object order and drops** functions nothing calls, and, of copies with the same name (ELF binding
   13, "multidef"), every one after the first in link order. Seen.
 - **Which of two identical copies the link keeps** is decided by name. Seen. D1 and D2 have the same bytes, and so do

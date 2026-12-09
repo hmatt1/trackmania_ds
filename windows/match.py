@@ -87,13 +87,32 @@ def rom_relocs(addr, size, _cache={}):
     """{offset in the function: target name} from relocs.txt (a call's or a load's target)."""
     if not _cache:
         names = symbol_names()
+        # a target in DTCM or an overlay is named from that module's symbols (overlays share addresses)
+        module_names = {}
+
+        def names_of(module):
+            if module in ("main", "itcm", "overlays"):
+                return names
+            if module not in module_names:
+                m = re.match(r"overlay\((\d+)\)", module)
+                f = ROOT / ("dsd-config/arm9/overlays/ov%03d/symbols.txt" % int(m.group(1)) if m
+                            else f"dsd-config/arm9/{module}/symbols.txt")
+                d = {}
+                if f.exists():
+                    for ln in f.read_text(encoding="latin-1").splitlines():
+                        mm = re.match(r"(\S+) kind:.* addr:0x([0-9a-f]+)", ln)
+                        if mm:
+                            d.setdefault(int(mm.group(2), 16), mm.group(1))
+                module_names[module] = d
+            return module_names[module]
         files = [ROOT / "dsd-config/arm9/relocs.txt", ROOT / "dsd-config/arm9/itcm/relocs.txt"] + sorted((ROOT / "dsd-config/arm9/overlays").glob("*/relocs.txt"))
         for f in files:
             for ln in f.read_text(encoding="latin-1").splitlines():
-                m = re.match(r"from:0x([0-9a-f]+) kind:\w+ to:0x([0-9a-f]+)", ln)
+                m = re.match(r"from:0x([0-9a-f]+) kind:\w+ to:0x([0-9a-f]+)(?: module:(\S+))?", ln)
                 if m:
                     to = int(m.group(2), 16)
-                    _cache[int(m.group(1), 16)] = names.get(to, names.get(to & ~1, hex(to)))
+                    nm = names_of(m.group(3) or "main")
+                    _cache[int(m.group(1), 16)] = nm.get(to, nm.get(to & ~1, hex(to)))
     return {fr - addr: n for fr, n in _cache.items() if addr <= fr < addr + size}
 
 
