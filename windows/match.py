@@ -292,6 +292,10 @@ def cmd_variants(src, spec_path, best=None):
         d = work / re.sub(r"\W", "_", name)
         d.mkdir(parents=True, exist_ok=True)
         for h, ht in headers.items():
+            # A header that includes the edited one finds its own directory's copy first, so its siblings come too.
+            for sib in (ROOT / h).parent.glob("*.h"):
+                if sib.name not in {Path(x).name for x in headers}:
+                    shutil.copyfile(sib, d / sib.name)
             (d / Path(h).name).write_text(ht)
         s = d / Path(src).name
         s.write_text(text)
