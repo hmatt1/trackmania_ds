@@ -1844,6 +1844,16 @@ void Unk_0209d25c::func_0209a588(fx32 h, s32* outX, s32* outZ) {
     *outZ = z / 32 * 32;
 }
 
+// Unk_0210a098_isE44 with the table the caller already holds (0x02099d98).
+// REVISIT: the same stand-in: the one-trip loop makes the piece's id before the table is loaded.
+static inline BOOL Unk_0210a098_isE44In(void* table, Unk_0210a098* p) {
+    u32 id = 0;
+    for (int i = 0; i < 1; i++) {
+        id = p->unk_00;
+    }
+    return func_ov002_02126e44(table, id);
+}
+
 BOOL Unk_0209d25c::func_02099d98(int up) {
     BOOL moved = FALSE;
     Unk_0210a098* q = unk_108;
@@ -1851,11 +1861,21 @@ BOOL Unk_0209d25c::func_02099d98(int up) {
         Unk_0209d25c_Vec pos(unk_9C);
         Unk_0209d25c_Vec target(unk_70);
         fx32 dist = unk_60;
-        void* table = data_ov002_0212e678;
-        Unk_02126ee4_Entry* e = func_ov002_02126ee4(table, q->unk_00);
+        // REVISIT: stand-ins. The table pointer as a field of a local struct takes its stack slot after the two
+        // vectors (sp+40), as in the ROM; as a plain local it sits right after `dist`. The one-trip loop makes
+        // the id before the table is loaded, which keeps `q` in r0 through the copies above.
+        struct {
+            void* p;
+        } table;
+        table.p = data_ov002_0212e678;
+        u32 id;
+        for (int i = 0; i < 1; i++) {
+            id = q->unk_00;
+        }
+        Unk_02126ee4_Entry* e = func_ov002_02126ee4(table.p, id);
         if (up) {
             fx32 lim = Unk_0210a098_maxHeight(unk_108);
-            if (func_ov002_02124d00(data_ov002_0212e674) && func_ov002_02126e44(table, unk_108->unk_00)) {
+            if (func_ov002_02124d00(data_ov002_0212e674) && Unk_0210a098_isE44In(table.p, unk_108)) {
                 lim = 0;
             }
             if (unk_9C.y < lim) {
