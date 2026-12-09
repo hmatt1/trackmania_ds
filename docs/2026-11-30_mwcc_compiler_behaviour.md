@@ -933,6 +933,10 @@ Also found linking these:
   So one `Unk_Ptr` gives both patterns: write `t->` / `t.get()` where the ROM keeps the pointer, `.ptr` or a temporary
   where it reloads. This replaced the per-file aliases returning `Unk_0203fb84_T` (`func_0208c1d4` in the choice
   node, `func_020b9428` in `unk_020ce8c4.cpp`) and the `Unk_0203fb84_T` titles of four screens.
+  **Open (2026-12-09):** a third pattern, at ten sites of the ROM (list in `docs/2026-12-09_object_020c2230_notes.md`):
+  a named local read just before its release, with no call in between, is tested and counted through the first load
+  and decremented through a second. No source shape gives it under any 1.2 build; every 2.0 and dsi build gives it
+  for `Unk_0203fb84_T`'s shape. It is what keeps `unk_020c2230`, `unk_0208a960` and `unk_020b8b00` from linking.
 
 ## Found finishing the race result screens (`0x020bdbf0`) (2026-12-07)
 
