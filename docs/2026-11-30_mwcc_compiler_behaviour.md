@@ -845,6 +845,10 @@ Two things put the argument first:
   `for (int i = 0; i < 1; i++) { return g->x; }` both load the argument before the object. A one-statement
   `do { } while (0)` does not (folded before the order is fixed). A struct passed by value also goes first, but
   through a stack copy.
+  Which control flow counts (`0x020986dc`, 2026-12-09): only a loop. `while (1) { x = g->x; break; }` and an inline
+  that loops to a bound passed as 1 work like the `for`; `for (;;) { ...; break; }`, `switch (0) { default: }`,
+  `if (1)`, `1 ? g->x : 0`, a `goto` to the next line and an inline `i < 1 ? a[i] : 0` with a constant index do not
+  (folded before the order is fixed).
 
 In both keyboard calls the ROM's order came only from the two together: a non-virtual inline wrapper on the keyboard
 (`func_vf6(s32 l) { vf6(l); }`) called with the loop getter `Unk_020ffbe0_getUnk00()` (src/unk_020ffbe0.h). Either one
