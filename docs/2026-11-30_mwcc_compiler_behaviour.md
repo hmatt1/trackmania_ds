@@ -614,6 +614,17 @@ the order of their sections, so their order in the object is their order in the 
   the slot after the first scalar whatever the declaration order.
 - **`match.py diff` and `variants` count rows at equal offsets**, so a draft a few bytes short or long reads as
   ~200 rows however close it is. Check the size on the first line, and align the listings to count.
+- **A local whose address is taken keeps its stores for one round of dead-code removal, and common
+  subexpressions are found in between.** Seen, `0x020994c8`: four `p = c + d * t` on a vector, the x and y results
+  dead in the last two. With `d` a plain local both have one product, `(fx64)d.z * t`, converting `d.z` then `t`
+  (`asrs r1, r0, #31; asrs r3, r2, #31`). With `d` bound to a reference (`const V& d = diff(p, c);`), or a dead
+  pointer, reference or whole-struct copy made of it, the dead stores into the last `d` live one round longer and
+  keep the previous lerp's x and y products; that lerp's conversion of `t` is then shared by three products and
+  stays a value of its own, computed first (`asrs r3, r2, #31; asrs r1, r0, #31`), after the dead ones are
+  removed. The effect is per variable and does not depend on where in the function the address is taken: the
+  same on `p` changes every lerp. So when two copies of the same source differ only in the order of two
+  independent instructions, look for dead work that one of them still had during CSE, and take the address of the
+  variable that carries it.
 
 ## Still open
 

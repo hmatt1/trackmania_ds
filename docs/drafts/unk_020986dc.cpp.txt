@@ -2119,28 +2119,33 @@ void Unk_0209d25c::func_020994c8(MtxFx43* m) {
     r = Unk_ratio(Unk_toFx(168) - unk_70.y, p.y);
     if (r > 0 && r < 0x1000) {
         t = r;
-        Unk_0209d25c_Vec d = Unk_0209d25c_diff(p, unk_70);
+        // The difference is bound to a reference in all four lerps: with its address taken, the stores into it
+        // survive the first round of dead-code removal, so the third lerp still has the x and y products the
+        // fourth one's difference reads when the sign word of t is made a shared value (the ROM's `asrs r3, r2`
+        // before `asrs r1, r0` there). The fourth lerp's own x and y products are dead at once. As a plain local
+        // both lerps have the fourth's order.
+        const Unk_0209d25c_Vec& d = Unk_0209d25c_diff(p, unk_70);
         p = unk_70 + d * t;
     }
 
     r = Unk_ratio(Unk_toFx(-128) - unk_70.x, p.x - unk_70.x);
     if (r > 0 && r < 0x1000) {
         t = r;
-        Unk_0209d25c_Vec d = Unk_0209d25c_diff(p, unk_70);
+        const Unk_0209d25c_Vec& d = Unk_0209d25c_diff(p, unk_70);
         p = unk_70 + d * t;
     }
 
     r = Unk_ratio(Unk_toFx(704) - unk_70.x, p.x - unk_70.x);
     if (r > 0 && r < 0x1000) {
         t = r;
-        Unk_0209d25c_Vec d = Unk_0209d25c_diff(p, unk_70);
+        const Unk_0209d25c_Vec& d = Unk_0209d25c_diff(p, unk_70);
         p = unk_70 + d * t;
     }
 
     r = Unk_ratio(Unk_toFx(-128) - unk_70.z, p.z - unk_70.z);
     if (r > 0 && r < 0x1000) {
         t = r;
-        Unk_0209d25c_Vec d = Unk_0209d25c_diff(p, unk_70);
+        const Unk_0209d25c_Vec& d = Unk_0209d25c_diff(p, unk_70);
         p = unk_70 + d * t;
     }
 
