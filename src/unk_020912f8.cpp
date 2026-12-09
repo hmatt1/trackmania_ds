@@ -20,20 +20,21 @@ struct NNSG2dPaletteData {
     void* pRawData;
 };
 
-// REVISIT: a view of the sprite context Unk_02084368 (docs/drafts/unk_02081fd0.cpp.txt, not linked yet), the parts
+// REVISIT: a view of the sprite context Unk_02084368 (src/unk_02081fd0.cpp), the parts
 // read here; func_02081fd0 and func_02081ff4 are its member functions there.
 struct Unk_020918c4_Pal {
     u8 unk_00[0x14];
     NNSG2dPaletteData* unk_14;
 };
-struct Unk_020918c4_Sprite {
+struct Unk_02084368 {
+    NNSG2dCellData* func_02081fd0();
+    void func_02081ff4(u8** chr, u32* size);
     u8 unk_00[0x20];
     Unk_020918c4_Pal* unk_20;
 };
+typedef Unk_02084368 Unk_020918c4_Sprite;
 
 extern "C" {
-NNSG2dCellData* func_02081fd0(Unk_020918c4_Sprite* q);
-void func_02081ff4(Unk_020918c4_Sprite* q, u8** chr, u32* size);
 
 // The OBJ sizes in pixels, by shape << 2 | size (src/unk_02081fd0's, in DTCM).
 extern s16 data_027e028c[16];
@@ -163,8 +164,8 @@ void func_020915f4(Unk_020918c4* p) {
 void func_020913ac(Unk_020918c4* p, Unk_020918c4_Sprite* q, const VecFx32* pos, int pal) {
     u8* chr = 0;
     u32 size = 0;
-    func_02081ff4(q, &chr, &size);
-    NNSG2dCellData* cell = func_02081fd0(q);
+    q->func_02081ff4(&chr, &size);
+    NNSG2dCellData* cell = q->func_02081fd0();
     const u16* oam = (const u16*)cell->pOamAttrArray;
     for (u16 n = cell->numOAMAttrs; n != 0; n--, oam += 3) {
         int idx = (oam[1] >> 14) | ((oam[0] & 0xc000) >> 12);

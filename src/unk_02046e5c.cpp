@@ -68,7 +68,6 @@ void func_01ffc744(Unk_020fc150* p);
 void func_02091624(Unk_020918c4* p);
 void func_0207ebf8(u32 a);
 void func_02089010(u32 a);
-void func_02083018(Unk_02084368* p);
 void func_0208953c(Unk_02089b20* p);
 void func_02089244(Unk_02089b20* p);
 void func_0207f000(Unk_02080778* p);
@@ -83,8 +82,6 @@ void func_02091354(Unk_020918c4* p, int x, int y, u32 a);
 void func_020915f4(Unk_020918c4* p);
 void func_020913ac(Unk_020918c4* p, Unk_02084368* q, u32 a, u32 b);
 void func_02088bc4(Unk_02089b20* a, Unk_02084368* b, u32 c, u8 d);
-void func_02082070(Unk_02084368* a, u32 b, u16* c, u8* d);
-void func_01ffd97c(Unk_02084368* a);
 void func_02084470(s32* a, s32* b, s32* c);
 
 void func_02077290(int a);
@@ -964,7 +961,7 @@ void Unk_020dd464::func_01ff897c() {
             } else if (e->unk_04 == 2) {
                 Unk_02084368* q = (Unk_02084368*)((Unk_02070894*)e)->unk_0C;
                 if (q != 0 && q->unk_38 != -1) {
-                    func_02083018(q);
+                    q->func_02083018();
                 }
             }
         }
@@ -974,7 +971,7 @@ void Unk_020dd464::func_01ff897c() {
                 std::vector<Unk_020dd464_48>& v = k == 0 ? unk_048 : unk_054;
                 u32 m = v.size();
                 for (int j = 0; j < m; j++) {
-                    func_01ffd97c(v[j].unk_00->getUnk0C());
+                    v[j].unk_00->getUnk0C()->func_01ffd97c();
                 }
             }
             unk_048.clear();
@@ -988,7 +985,7 @@ void Unk_020dd464::func_01ff897c() {
     func_020696e8();
     for (u32 i = 0; i < 8; i++) {
         if (unk_87C[i]) {
-            func_01ffd97c((Unk_02084368*)unk_87C[i]->unk_0C);
+            ((Unk_02084368*)unk_87C[i]->unk_0C)->func_01ffd97c();
         }
     }
     func_02049140();
@@ -1993,7 +1990,7 @@ void Unk_020dd464::vf50(Unk_02070894** objs, u32 n, int mode, u8 flag) {
                     q = new (data_020fc428) Unk_02084368(&unk_87C[i]->unk_14, unk_87C[i]);
                 }
                 unk_87C[i]->unk_0C = (Unk_020dd5b8*)q;
-                func_01ffd97c(q);
+                q->func_01ffd97c();
             }
         }
         s32 a = 0;
@@ -2158,7 +2155,7 @@ void Unk_020dd464::vf51(int i, s32 v) {
             if (q != 0) {
                 o->unk_4E_6 = 0;
                 o->unk_46 = v;
-                func_01ffd97c(q);
+                q->func_01ffd97c();
             }
         }
     }
@@ -2184,7 +2181,7 @@ BOOL Unk_020dd464::vf54(const Unk_020069b8_T<Unk_020f35f0>& k, VecFx32* out) {
 
 void Unk_020dd464::vf55(Unk_02070894* obj, u32 a) {
     if (unk_8EC != 0) {
-        func_02082070(obj->getUnk0C(), a, unk_8EC, unk_8E8);
+        obj->getUnk0C()->func_02082070((const fx32*)a, unk_8EC, unk_8E8);
         unk_900 = 1;
     }
 }

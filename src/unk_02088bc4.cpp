@@ -83,8 +83,6 @@ void func_02089010(Unk_02089b20* p);
 void func_02089244(Unk_02089b20* p);
 void func_020892a0(Unk_02089b20* p, int bg);
 void func_0208953c(Unk_02089b20* p);
-void func_02081ff4(Unk_02084368* s, u8** chr, u32* size);
-Unk_02088bc4_Cell* func_02081fd0(Unk_02084368* s);
 extern s16 data_027e028c[16];
 extern s16 data_027e02ac[16];
 }
@@ -332,7 +330,7 @@ void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, 
     u8 ty = (pos->unk_04 >> 12) / 8;
     u8* chr = 0;
     u32 size = 0;
-    func_02081ff4(s, &chr, &size);
+    s->func_02081ff4(&chr, &size);
     u8 used[0x40];
     for (u32 i = 0; i < size; i += 32) {
         if (Unk_isEmpty(chr, i)) {
@@ -376,7 +374,7 @@ void func_02088bc4(Unk_02089b20* p, Unk_02084368* s, const Unk_02047bfc_V* pos, 
             chr += 32;
         }
     }
-    Unk_02088bc4_Cell* cell = func_02081fd0(s);
+    Unk_02088bc4_Cell* cell = (Unk_02088bc4_Cell*)s->func_02081fd0();
     const u16* oam = (const u16*)cell->pOamAttrArrayHead;
     int c = 0;
     for (u16 n = cell->numOAMAttrs; n != 0; n--, oam += 3) {

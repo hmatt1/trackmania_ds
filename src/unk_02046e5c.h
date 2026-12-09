@@ -55,6 +55,11 @@ struct Unk_020918c4 {
 #ifndef UNK_02084368_FULL
 struct Unk_02084368 {
     Unk_02084368(void* a, void* b);
+    void* func_02081fd0();  // the cell (NNSG2dCellData) of the element's cell index
+    void func_02081ff4(u8** chr, u32* size);
+    void func_02083018();
+    void func_02082070(const fx32* b, u16* c, u8* d);
+    void func_01ffd97c();  // ITCM
     u8 unk_00[0x38];
     s32 unk_38;  // -1: the ITCM frame code does not call func_02083018 for it
     u8 unk_3C[0x14];

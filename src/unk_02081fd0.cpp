@@ -1,10 +1,10 @@
-// DRAFT, not linked (docs/2026-12-05_object_02081fd0_notes.md has the state function by function).
 // 0x02081fd0..0x020850e0 (.text, ARM), ITCM 0x01ffd97c..0x01ffe64c, .init 0x020d3e54, .data 0x020e0e84,
 // .bss 0x020fc41c..0x020fcc60, DTCM 0x027e0284..0x027e0310 and 0x027e08a8..0x027e08d0: the pool
 // "dsVisual2dSpriteContextFast" (data_020fc428) and its class Unk_02084368, what Unk_02070894::getUnk0C makes for a
-// layer element of type 2.
-// All written; not matching: func_02081ff4, func_020824a4 (.text) and func_01ffdab4 (ITCM). It compiles as
-// src/unk_02081fd0.cpp (src/unk_02046e5c.h hides its light Unk_02084368 under UNK_02084368_FULL).
+// layer element of type 2 (docs/2026-12-05_object_02081fd0_notes.md).
+// Linked. 49 of its 51 functions are C that matches; func_02081ff4 and func_020824a4 are `asm` stand-ins
+// (src/asm/unk_02081fd0/, made by windows/asm_func.py), each 5 rows off as C; their C drafts are under NONMATCHING
+// (`python windows/match.py compile src/unk_02081fd0.cpp build/match/nm -DNONMATCHING`).
 #include <nitro.h>
 #include <string.h>
 
@@ -206,16 +206,19 @@ extern u32 data_027e08b0[2];
 }
 
 #include <nitro/dtcm_begin.h>
-// REVISIT: defined first so that its static destructor record (the same size, 0xc) comes after it in .dtcm.bss, as
-// in the ROM; defined after the tables it came before the record. What the original's order was is not known.
-std::vector<Unk_027e08b8_E> data_027e08b8;
-u32 data_027e0284 = (u32)-1;
+// REVISIT: the order of these definitions is a searched one. Items of one size come out in an order that depends on
+// the order and number of the definitions (and on where the first `defer_codegen off` flush falls), not simply the
+// source's: with the vector last, .dtcm is 0x027e0284, 0x027e0288, the two tables, and .dtcm.bss is 0x027e08a8,
+// 0x027e08ac, 0x027e08b0, the vector and then its destructor record, as in the ROM. What the original's order was is
+// not known; check it again when the asm stand-ins go.
 u32 data_027e0288 = (u32)-1;
+u32 data_027e0284 = (u32)-1;
 s16 data_027e028c[16] = {8, 16, 32, 64, 16, 32, 32, 64, 8, 8, 16, 32, 0, 0, 0, 0};
 s16 data_027e02ac[16] = {8, 16, 32, 64, 8, 8, 16, 32, 16, 32, 32, 64, 0, 0, 0, 0};
 u32 data_027e08ac;
 u32 data_027e08b0[2];
 u32 data_027e08a8;
+std::vector<Unk_027e08b8_E> data_027e08b8;
 #include <nitro/dtcm_end.h>
 
 static void func_01ffe5a4(void* arg);
@@ -234,6 +237,457 @@ static inline void func_push(void* src, void* dst, u32 size) {
 
 GXOamAttr data_020fc460[128] ATTRIBUTE_ALIGN(32);
 GXOamAttr data_020fc860[128] ATTRIBUTE_ALIGN(32);
+
+// The .text functions, lowest address first. func_02081ff4 and func_020824a4 are `asm` stand-ins (see below), and an
+// asm function is written to the object at once while C functions wait for the end of the file and come out in
+// reverse order. So the file starts with the four lowest functions in the ROM's order, with `#pragma defer_codegen off`
+// before each stand-in (it writes the C function before it first); everything after is highest address first. When
+// both match, these four go to the end of the .text part in reverse order (after func_02082eec) and the pragmas go.
+// Under NONMATCHING the pragmas are left out and the C drafts are compiled:
+// `python windows/match.py compile src/unk_02081fd0.cpp build/match/nm -DNONMATCHING`.
+#ifndef NONMATCHING
+extern "C" {
+void _Znwm();
+void _ZNSt13__vec_deleterI14Unk_027e08b8_ESaIS0_EE13sub_push_backERKS0_N10Metrowerks8int2typeILi1EEE();
+}
+#endif
+NNSG2dCellDataWithBR* Unk_02084368::func_02081fd0() {
+    if (unk_18 == 0) {
+        return 0;
+    }
+    return &unk_18->unk_18->pCellDataArrayHead[unk_4C->unk_46];
+}
+
+#ifndef NONMATCHING
+#pragma defer_codegen off
+#endif
+
+// REVISIT: asm stand-in (src/asm/unk_02081fd0/func_02081ff4.inc, the ROM's instructions). The C draft is 5 rows off:
+// the ROM has the transfer array in r3 and the entry in r2, the draft the other way round. No source shape changed
+// that (docs/2026-12-05_object_02081fd0_notes.md lists what was tried).
+#ifdef NONMATCHING
+void Unk_02084368::func_02081ff4(u8** a, u32* b) {
+    s32 i = unk_4C->unk_46;
+    if (i == -1) {
+        return;
+    }
+    if (unk_18 == 0) {
+        return;
+    }
+    NNSG2dCellDataBank* bank = unk_18->unk_18;
+    NNS_G2dGetCellDataByIdx(bank, i);
+    const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
+    u32 offset = t->srcDataOffset;
+    u8* data = unk_1C->unk_14->pRawData;
+    u32 size = t->szByte;
+    *a = (u8*)(offset + (u32)data);
+    *b = size;
+}
+#else
+asm void Unk_02084368::func_02081ff4(u8** a, u32* b) {
+#include "asm/unk_02081fd0/func_02081ff4.inc"
+}
+#endif
+
+#ifndef NONMATCHING
+#pragma defer_codegen reset
+#endif
+
+void Unk_02084368::func_02082070(const fx32* b, u16* c, u8* d) {
+    s32 i = unk_4C->unk_46;
+    if (i == -1) {
+        return;
+    }
+    if (unk_18 == 0) {
+        return;
+    }
+    NNSG2dCellDataBank* bank = unk_18->unk_18;
+    NNS_G2dGetCellDataByIdx(bank, i);
+    const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
+    u8* src = (u8*)(t->srcDataOffset + (u32)unk_1C->unk_14->pRawData);
+    MIi_CpuCopy16(((Unk_02084368_Pal*)unk_20)->unk_14->pRawData + 2, (void*)0x05000402, 0x1fe);
+    BOOL flag = TRUE;
+    Unk_02070894* o = unk_4C;
+    if (!o->unk_4E_5 && !o->unk_4E_4) {
+        flag = FALSE;
+    }
+    u8 flip = o->unk_4B;
+    const NNSG2dCellData* cell = &unk_18->unk_18->pCellDataArrayHead[i].cellData;
+    const u16* oam;
+    u16 n;
+    n = cell->numOAMAttrs;
+    oam = (const u16*)cell->pOamAttrArray;
+    while (n != 0) {
+        s32 w;
+        s32 h;
+        s16 y;
+        s16 x;
+        s32 idx;
+        idx = (oam[1] >> 14) | ((oam[0] & 0xc000) >> 12);
+        y = (oam[0] & 0x1ff) - 256;
+        w = data_027e028c[idx];
+        h = data_027e02ac[idx];
+        x = oam[1] & 0x1ff;
+        if (y & 0x100) {
+            y |= 0xfe00;
+        }
+        if (x & 0x100) {
+            x |= 0xfe00;
+        }
+        s32 col;
+        s32 m;
+        s16 ty;
+        u8* tile;
+        s32 px;
+        s32 py;
+        s32 pal = oam[2] >> 12;
+        if (!flag) {
+            if (flip & 1) {
+                x = -(x + w);
+            }
+            if (flip & 2) {
+                y = -(y + h);
+            }
+        }
+        s16 tx = x / 8;
+        ty = y / 8;
+        s32 bx = b[0] >> FX32_SHIFT;
+        s32 by = b[1] >> FX32_SHIFT;
+        tx += bx / 8;
+        ty += 32;
+        ty += by / 8;
+        for (s32 j = 0; j < h / 8; j++) {
+            for (col = 0; col < w / 8; col++) {
+                px = col + tx;
+                if (px >= 0 && j + ty >= 0 && px < 64 && j + ty < 64) {
+                    py = ty + j;
+                    s32 base = 0;
+                    if (px > 31 && py > 31) {
+                        base = 0xc00;
+                    } else if (px > 31) {
+                        base = 0x400;
+                    } else if (py > 31) {
+                        base = 0x800;
+                    }
+                    m = base + px % 32 + (py % 32) * 32;
+                    tile = (u8*)((u32)src + j * (w / 8) * 32);
+                    tile += col * 32;
+                    DC_FlushRange(tile, 32);
+                    MI_DmaCopy16Async(3, tile, d + m * 32, 32, func_01ffe5a4, 0);
+                    c[m] = pal << 12;
+                }
+            }
+        }
+        n--;
+        if (n != 0) {
+            oam += 3;
+            src += (w / 8) * ((h / 8) * 32);
+        }
+    }
+}
+
+#ifndef NONMATCHING
+#pragma defer_codegen off
+#endif
+
+// REVISIT: asm stand-in (src/asm/unk_02081fd0/func_020824a4.inc, the ROM's instructions). The C draft is 5 rows off,
+// at 0x320..0x330: the ROM selects the OBJ VRAM base (0x6600000 / 0x6400000) into r0 before loading unk_38 into r1,
+// the draft loads unk_38 into r0 and selects into r5 (docs/2026-12-05_object_02081fd0_notes.md).
+#ifdef NONMATCHING
+void Unk_02084368::func_020824a4() {
+    const u16* oam;
+    BOOL flag;
+    const u16* el;
+    s32 flip;
+    u32 aff;
+    u32 tileBase;
+    s32 prio;
+    const NNSG2dCellData* cell;
+    s16 sy;
+    NNSG2dCellDataBank* bank;
+    s16 y;
+    s16 sx;
+    s16 x;
+    s16 bw;
+    s16 yy;
+    u32 k;
+    Unk_02070894* o;
+    s16 bh;
+    u16 prioBits;
+    GXOamAttr* buf;
+    u16 n;
+    s32 fh;
+    s32 fv;
+    NNSG2dAnimBankData* anims;
+    u32 pal;
+    u16 chr;
+    const s32* pos;
+    const u16* q;
+    s32 j;
+    u16 a0;
+    u16 a1;
+    s16 by;
+    s32 idx;
+    s32 bwd;
+    s16 bx;
+    s32 bht;
+    s32 seq = unk_4C->unk_42;
+    if (seq == -1) {
+        return;
+    }
+    if (unk_18 == 0) {
+        return;
+    }
+    if (unk_14 == 0) {
+        return;
+    }
+    anims = ((Unk_02084368_Anim*)unk_14)->unk_14;
+    if (unk_4C->unk_4E_7) {
+        if (unk_2C->pCurrentCell != 0) {
+            NNS_G2dSetCellAnimationCurrentFrame(unk_2C, 0);
+        }
+        unk_4C->unk_4E_7 = 0;
+    }
+    if (seq != unk_42) {
+        if (seq > anims->numSequences || seq < 0) {
+            Unk_02070894* o = unk_4C;
+            o->unk_4E_6 = 1;
+            o->unk_42 = 0xffff;
+            unk_42 = 0xffff;
+            if (unk_38 != (u32)-1) {
+                func_02083018();
+            }
+        } else {
+            NNSG2dCellDataBank* bank1 = unk_18->unk_18;
+            if (unk_2C == 0) {
+                unk_2C = new NNSG2dCellAnimation;
+            }
+            NNS_G2dInitCellAnimation(unk_2C, NNS_G2dGetAnimSequenceByIdx(anims, seq), bank1);
+            if (func_02082eec(unk_2C->pCurrentCell) == TRUE) {
+                return;
+            }
+            if (unk_4C->unk_46 != -1) {
+                func_02083018();
+                unk_4C->unk_46 = 0xffff;
+                unk_40 = 0xffff;
+            }
+            if (unk_38 == (u32)-1) {
+                func_020830b8(0);
+            }
+            s32 maxW = 0;
+            s32 maxH = 0;
+            u16 nf = func_numFrames(unk_2C);
+            const fx32* scale = &unk_4C->unk_24;
+            for (s32 f = 0; f < nf; f++) {
+                NNS_G2dSetCellAnimationCurrentFrame(unk_2C, f);
+                const NNSG2dCellDataWithBR* cb = (const NNSG2dCellDataWithBR*)unk_2C->pCurrentCell;
+                s32 w = scale[0] * (cb->boundingRect.maxX - cb->boundingRect.minX);
+                s32 h = scale[1] * (cb->boundingRect.maxY - cb->boundingRect.minY);
+                if (w > maxW) {
+                    maxW = w;
+                }
+                if (h > maxH) {
+                    maxH = h;
+                }
+                u32* loaded = unk_48 != 0 ? &data_027e089c : &data_027e08a0;
+                if (*loaded == 0) {
+                    *loaded = 1;
+                    unk_4B_0 = 1;
+                    func_02078244(unk_28, 1);
+                    MIi_CpuCopy16(((Unk_02084368_Pal*)unk_20)->unk_14->pRawData, unk_28->unk_108, 512);
+                    break;
+                }
+            }
+            NNS_G2dSetCellAnimationCurrentFrame(unk_2C, 0);
+            unk_42 = seq;
+        }
+    }
+    if (func_02082eec(unk_2C->pCurrentCell) == TRUE) {
+        func_02083018();
+        unk_42 = 0xffff;
+        return;
+    }
+    bank = unk_18->unk_18;
+    if (NNS_G2dCellDataBankHasVramTransferData(bank)) {
+        el = (const u16*)NNS_G2dGetAnimCtrlCurrentElement(&unk_2C->animCtrl);
+        if (*el != unk_44) {
+            const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, *el);
+            void* srcp = (void*)((u32)unk_1C->unk_14->pRawData + t->srcDataOffset);
+            func_push(srcp, (void*)(unk_38 + (unk_48 != 0 ? 0x6600000 : 0x6400000)), t->szByte);
+            unk_44 = *el;
+            if (unk_42 != -1) {
+                const NNSG2dCellDataWithBR* cb = (const NNSG2dCellDataWithBR*)unk_2C->pCurrentCell;
+                Unk_02070894* o2 = unk_4C;
+                const fx32* scale = &o2->unk_24;
+                s32 w = scale[0] * (cb->boundingRect.maxX - cb->boundingRect.minX);
+                s32 h = scale[1] * (cb->boundingRect.maxY - cb->boundingRect.minY);
+                o2->unk_38 = w;
+                unk_4C->unk_3C = h;
+            }
+        }
+    }
+
+    flag = TRUE;
+    if (!unk_4C->unk_4E_5 && !unk_4C->unk_4E_4) {
+        flag = FALSE;
+    }
+    pos = &unk_4C->unk_2C;
+    flip = unk_4C->unk_4B;
+    if (unk_48 != 0) {
+        buf = data_020fc460;
+    } else {
+        buf = data_020fc860;
+    }
+    k = unk_48 != 0 ? data_027e0284 : data_027e0288;
+    aff = (unk_48 != 0 ? data_027e08a8 : data_027e08ac) & 31;
+    if (unk_48 != 0) {
+        data_027e0284++;
+    } else {
+        data_027e0288++;
+    }
+    unk_3E = 1;
+    unk_3C = k;
+    unk_49 = unk_4C->unk_4D;
+    if (k < 128) {
+    prio = (unk_4C->unk_4A >> 6) & 3;
+    cell = unk_2C->pCurrentCell;
+    tileBase = unk_38 >> (data_027e08b0[unk_48] + 5);
+    oam = (const u16*)cell->pOamAttrArray;
+    sy = pos[1] >> FX32_SHIFT;
+    n = cell->numOAMAttrs;
+    bw = 0;
+    sx = pos[0] >> FX32_SHIFT;
+    bh = 0;
+    prioBits = prio << 10;
+    if (flip != 0) {
+        s16 minY;
+        s16 minX;
+        s16 maxY;
+        s16 maxX;
+        minY = 255;
+        minX = 255;
+        maxY = -255;
+        maxX = -255;
+        q = oam;
+        for (j = 0; j < n; j++, q += 3) {
+            a0 = q[0];
+            a1 = q[1];
+            by = a0 & 0xff;
+            bx = a1 & 0x1ff;
+            if (by & 0x80) {
+                by |= 0xff00;
+            }
+            if (bx & 0x100) {
+                bx |= 0xfe00;
+            }
+            idx = (a1 >> 14) | ((a0 & 0xc000) >> 12);
+            bwd = data_027e028c[idx];
+            bht = data_027e02ac[idx];
+            if (bx < minX) {
+                minX = bx;
+            }
+            if (bx + bwd > maxX) {
+                maxX = bx + bwd;
+            }
+            if (by < minY) {
+                minY = by;
+            }
+            if (by + bht > maxY) {
+                maxY = by + bht;
+            }
+        }
+        bw = maxX - minX;
+        bh = maxY - minY;
+    }
+    fh = flip & 1;
+    fv = flip & 2;
+    while (n != 0 && k < 127) {
+        pal = ((unk_4C->unk_4D + (oam[2] >> 12)) << 12) & 0xf000;
+        chr = (oam[2] & 0x3ff) >> data_027e08b0[unk_48];
+        y = oam[0] & 0xff;
+        x = oam[1] & 0x1ff;
+        if (y & 0x80) {
+            y |= 0xff00;
+        }
+        if (x & 0x100) {
+            x |= 0xfe00;
+        }
+        if (!flag) {
+            if (fh) {
+                x = bw - x - data_027e028c[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
+            }
+            if (fv) {
+                y = bh - y - data_027e02ac[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
+            }
+        }
+        yy = sy + y;
+        if (yy > 192 || yy + data_027e02ac[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)] < 0) {
+            y = -(sy - 192);
+        }
+        buf[k].attr0 = (oam[0] & 0xfe00) | ((sy + y) & 0xff);
+        buf[k].attr1 = (oam[1] & 0xfe00) | ((sx + x) & 0x1ff);
+        buf[k].attr2 = pal | prioBits | ((tileBase + chr) & 0x3ff);
+        if (flag) {
+            buf[k].attr0 |= 0x300;
+            buf[k].attr1 |= (aff & 31) << 9;
+        } else {
+            if (fh) {
+                buf[k].attr1 ^= 0x1000;
+            }
+            if (fv) {
+                buf[k].attr1 ^= 0x2000;
+            }
+        }
+        n--;
+        if (n != 0) {
+            if (unk_48 != 0) {
+                data_027e0284 = data_027e0284 + 1;
+            } else {
+                data_027e0288 = data_027e0288 + 1;
+            }
+            k++;
+            oam += 3;
+            unk_3E++;
+        }
+    }
+    if (flag) {
+    // REVISIT: searched shape (af declared first, the element through a local, the sine stored before the cosine is
+    // read); it gives the ROM's registers in the tail, in func_020824a4 too.
+    MtxFx22 mtx;
+    GXOamAffine* af;
+    Unk_02070894* o3 = unk_4C;
+    const fx32* scale = &o3->unk_24;
+    u16 rot = o3->unk_34;
+    GXOamAttr* base = unk_48 != 0 ? data_020fc460 : data_020fc860;
+    fx16 sinv = FX_SinIdx(rot);
+    mtx._01 = sinv;
+    fx16 cosv = FX_CosIdx(rot);
+    mtx._00 = cosv;
+    mtx._10 = -sinv;
+    mtx._11 = cosv;
+    af = (GXOamAffine*)&base[aff * 4];
+    fx32 iy = scale[1] == 0 ? 0 : FX_Div(FX32_ONE, scale[1]);
+    fx32 ix = scale[0] == 0 ? 0 : FX_Div(FX32_ONE, scale[0]);
+    MTX_ScaleApply22(&mtx, &mtx, ix, iy);
+    G2_SetOBJAffine(af, &mtx);
+    if (unk_48 != 0) {
+        data_027e08a8++;
+    } else {
+        data_027e08ac++;
+    }
+    }
+    }
+    NNS_G2dTickCellAnimation(unk_2C, FX32_ONE);
+}
+#else
+asm void Unk_02084368::func_020824a4() {
+#include "asm/unk_02081fd0/func_020824a4.inc"
+}
+#endif
+
+#ifndef NONMATCHING
+#pragma defer_codegen reset
+#endif
 
 extern "C" void func_02084470(void** a, void** b, u32* c) {
     if (!data_027e08b8.empty()) {
@@ -414,7 +868,6 @@ void Unk_02084368::func_02083018() {
     unk_44 = 0xffff;
 }
 
-// BEGIN func_02082eec
 BOOL Unk_02084368::func_02082eec(const NNSG2dCellData* cell) {
     if (!NNS_G2dCellHasBR(cell)) {
         return FALSE;
@@ -477,423 +930,6 @@ BOOL Unk_02084368::func_02082eec(const NNSG2dCellData* cell) {
         return TRUE;
     }
     return FALSE;
-}
-// END func_02082eec
-
-// BEGIN func_020824a4
-void Unk_02084368::func_020824a4() {
-/*P:top*/
-    const u16* oam;
-    BOOL flag;
-    const u16* el;
-    s32 flip;
-    u32 aff;
-    u32 tileBase;
-    s32 prio;
-    const NNSG2dCellData* cell;
-    s16 sy;
-    NNSG2dCellDataBank* bank;
-    s16 y;
-    s16 sx;
-    s16 x;
-    s16 bw;
-    s16 yy;
-    u32 k;
-    Unk_02070894* o;
-    s16 bh;
-    u16 prioBits;
-    GXOamAttr* buf;
-    u16 n;
-    s32 fh;
-    s32 fv;
-    NNSG2dAnimBankData* anims;
-    u32 pal;
-    u16 chr;
-    const s32* pos;
-/*E:top*/
-    s32 seq = unk_4C->unk_42;
-    if (seq == -1) {
-        return;
-    }
-    if (unk_18 == 0) {
-        return;
-    }
-    if (unk_14 == 0) {
-        return;
-    }
-    anims = ((Unk_02084368_Anim*)unk_14)->unk_14;
-    if (unk_4C->unk_4E_7) {
-        if (unk_2C->pCurrentCell != 0) {
-            NNS_G2dSetCellAnimationCurrentFrame(unk_2C, 0);
-        }
-        unk_4C->unk_4E_7 = 0;
-    }
-    if (seq != unk_42) {
-        if (seq > anims->numSequences || seq < 0) {
-            Unk_02070894* o = unk_4C;
-            o->unk_4E_6 = 1;
-            o->unk_42 = 0xffff;
-            unk_42 = 0xffff;
-            if (unk_38 != (u32)-1) {
-                func_02083018();
-            }
-        } else {
-            NNSG2dCellDataBank* bank1 = unk_18->unk_18;
-            if (unk_2C == 0) {
-                unk_2C = new NNSG2dCellAnimation;
-            }
-            NNS_G2dInitCellAnimation(unk_2C, NNS_G2dGetAnimSequenceByIdx(anims, seq), bank1);
-            if (func_02082eec(unk_2C->pCurrentCell) == TRUE) {
-                return;
-            }
-            if (unk_4C->unk_46 != -1) {
-                func_02083018();
-                unk_4C->unk_46 = 0xffff;
-                unk_40 = 0xffff;
-            }
-            if (unk_38 == (u32)-1) {
-                func_020830b8(0);
-            }
-            s32 maxW = 0;
-            s32 maxH = 0;
-            u16 nf = func_numFrames(unk_2C);
-            const fx32* scale = &unk_4C->unk_24;
-            for (s32 f = 0; f < nf; f++) {
-                NNS_G2dSetCellAnimationCurrentFrame(unk_2C, f);
-                const NNSG2dCellDataWithBR* cb = (const NNSG2dCellDataWithBR*)unk_2C->pCurrentCell;
-                s32 w = scale[0] * (cb->boundingRect.maxX - cb->boundingRect.minX);
-                s32 h = scale[1] * (cb->boundingRect.maxY - cb->boundingRect.minY);
-                if (w > maxW) {
-                    maxW = w;
-                }
-                if (h > maxH) {
-                    maxH = h;
-                }
-                u32* loaded = unk_48 != 0 ? &data_027e089c : &data_027e08a0;
-                if (*loaded == 0) {
-                    *loaded = 1;
-                    unk_4B_0 = 1;
-                    func_02078244(unk_28, 1);
-                    MIi_CpuCopy16(((Unk_02084368_Pal*)unk_20)->unk_14->pRawData, unk_28->unk_108, 512);
-                    break;
-                }
-            }
-            NNS_G2dSetCellAnimationCurrentFrame(unk_2C, 0);
-            unk_42 = seq;
-        }
-    }
-    if (func_02082eec(unk_2C->pCurrentCell) == TRUE) {
-        func_02083018();
-        unk_42 = 0xffff;
-        return;
-    }
-    bank = unk_18->unk_18;
-    if (NNS_G2dCellDataBankHasVramTransferData(bank)) {
-        el = (const u16*)NNS_G2dGetAnimCtrlCurrentElement(&unk_2C->animCtrl);
-        if (*el != unk_44) {
-            const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, *el);
-            void* srcp = (void*)((u32)unk_1C->unk_14->pRawData + t->srcDataOffset);
-            func_push(srcp, (void*)(unk_38 + (unk_48 != 0 ? 0x6600000 : 0x6400000)), t->szByte);
-            unk_44 = *el;
-            if (unk_42 != -1) {
-                const NNSG2dCellDataWithBR* cb = (const NNSG2dCellDataWithBR*)unk_2C->pCurrentCell;
-                Unk_02070894* o2 = unk_4C;
-                const fx32* scale = &o2->unk_24;
-                s32 w = scale[0] * (cb->boundingRect.maxX - cb->boundingRect.minX);
-                s32 h = scale[1] * (cb->boundingRect.maxY - cb->boundingRect.minY);
-                o2->unk_38 = w;
-                unk_4C->unk_3C = h;
-            }
-        }
-    }
-/*P:mid*/
-
-/*E:mid*/
-    flag = TRUE;
-    o = unk_4C;
-    if (!o->unk_4E_5 && !o->unk_4E_4) {
-        flag = FALSE;
-    }
-    pos = &o->unk_2C;
-    flip = o->unk_4B;
-    if (unk_48 != 0) {
-        buf = data_020fc460;
-    } else {
-        buf = data_020fc860;
-    }
-    k = unk_48 != 0 ? data_027e0284 : data_027e0288;
-    aff = (unk_48 != 0 ? data_027e08a8 : data_027e08ac) & 31;
-    if (unk_48 != 0) {
-        data_027e0284++;
-    } else {
-        data_027e0288++;
-    }
-    unk_3E = 1;
-    unk_3C = k;
-    unk_49 = unk_4C->unk_4D;
-    if (k < 128) {
-    prio = (unk_4C->unk_4A >> 6) & 3;
-    cell = unk_2C->pCurrentCell;
-    tileBase = unk_38 >> (data_027e08b0[unk_48] + 5);
-    prioBits = prio << 10;
-    sy = pos[1] >> FX32_SHIFT;
-    n = cell->numOAMAttrs;
-    bw = 0;
-    sx = pos[0] >> FX32_SHIFT;
-    bh = 0;
-    oam = (const u16*)cell->pOamAttrArray;
-    if (flip != 0) {
-/*P:bbox*/
-        const u16* q;
-        s32 j;
-        s16 minY;
-        s16 minX;
-        s16 maxY;
-        s16 maxX;
-/*E:bbox*/
-        minY = 255;
-        minX = 255;
-        maxY = -255;
-        maxX = -255;
-        q = oam;
-        for (j = 0; j < n; j++, q += 3) {
-/*P:bbl*/
-            u16 a0;
-            u16 a1;
-            s16 x;
-            s32 idx;
-            s32 w;
-            s16 y;
-            s32 h;
-/*E:bbl*/
-            a0 = q[0];
-            a1 = q[1];
-            y = a0 & 0xff;
-            if (y & 0x80) {
-                y |= 0xff00;
-            }
-            x = a1 & 0x1ff;
-            if (x & 0x100) {
-                x |= 0xfe00;
-            }
-            idx = (a1 >> 14) | ((a0 & 0xc000) >> 12);
-            w = data_027e028c[idx];
-            h = data_027e02ac[idx];
-            if (x < minX) {
-                minX = x;
-            }
-            if (x + w > maxX) {
-                maxX = x + w;
-            }
-            if (y < minY) {
-                minY = y;
-            }
-            if (y + h > maxY) {
-                maxY = y + h;
-            }
-        }
-        bw = maxX - minX;
-        bh = maxY - minY;
-    }
-    fh = flip & 1;
-    fv = flip & 2;
-    while (n != 0 && k < 127) {
-        pal = ((unk_4C->unk_4D + (oam[2] >> 12)) << 12) & 0xf000;
-        chr = (oam[2] & 0x3ff) >> data_027e08b0[unk_48];
-        y = oam[0] & 0xff;
-        x = oam[1] & 0x1ff;
-        if (y & 0x80) {
-            y |= 0xff00;
-        }
-        if (x & 0x100) {
-            x |= 0xfe00;
-        }
-        if (!flag) {
-            if (fh) {
-                x = bw - x - data_027e028c[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
-            }
-            if (fv) {
-                y = bh - y - data_027e02ac[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)];
-            }
-        }
-        yy = sy + y;
-        if (yy > 192 || yy + data_027e02ac[(oam[1] >> 14) | ((oam[0] & 0xc000) >> 12)] < 0) {
-            y = -(sy - 192);
-        }
-        buf[k].attr0 = (oam[0] & 0xfe00) | ((sy + y) & 0xff);
-        buf[k].attr1 = (oam[1] & 0xfe00) | ((sx + x) & 0x1ff);
-        buf[k].attr2 = pal | prioBits | ((tileBase + chr) & 0x3ff);
-        if (flag) {
-            buf[k].attr0 |= 0x300;
-            buf[k].attr1 |= (aff & 31) << 9;
-        } else {
-            if (fh) {
-                buf[k].attr1 ^= 0x1000;
-            }
-            if (fv) {
-                buf[k].attr1 ^= 0x2000;
-            }
-        }
-        n--;
-        if (n != 0) {
-            if (unk_48 != 0) {
-                data_027e0284 = data_027e0284 + 1;
-            } else {
-                data_027e0288 = data_027e0288 + 1;
-            }
-            k++;
-            oam += 3;
-            unk_3E++;
-        }
-    }
-    if (flag) {
-    MtxFx22 mtx;
-    GXOamAttr* base = unk_48 != 0 ? data_020fc460 : data_020fc860;
-    GXOamAffine* af = (GXOamAffine*)&base[aff * 4];
-    const fx32* scale = &unk_4C->unk_24;
-    fx16 sinv = FX_SinIdx(unk_4C->unk_34);
-    fx16 cosv = FX_CosIdx(unk_4C->unk_34);
-    mtx._00 = cosv;
-    mtx._01 = sinv;
-    mtx._10 = -sinv;
-    mtx._11 = cosv;
-    fx32 iy = scale[1] == 0 ? 0 : FX_Div(FX32_ONE, scale[1]);
-    fx32 ix = scale[0] == 0 ? 0 : FX_Div(FX32_ONE, scale[0]);
-    MTX_ScaleApply22(&mtx, &mtx, ix, iy);
-    G2_SetOBJAffine(af, &mtx);
-    if (unk_48 != 0) {
-        data_027e08a8++;
-    } else {
-        data_027e08ac++;
-    }
-    }
-    }
-    NNS_G2dTickCellAnimation(unk_2C, FX32_ONE);
-}
-// END func_020824a4
-
-// BEGIN func_02082070
-void Unk_02084368::func_02082070(const fx32* b, u16* c, u8* d) {
-    s32 i = unk_4C->unk_46;
-    if (i == -1) {
-        return;
-    }
-    if (unk_18 == 0) {
-        return;
-    }
-    NNSG2dCellDataBank* bank = unk_18->unk_18;
-    NNS_G2dGetCellDataByIdx(bank, i);
-    const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
-    u8* src = (u8*)(t->srcDataOffset + (u32)unk_1C->unk_14->pRawData);
-    MIi_CpuCopy16(((Unk_02084368_Pal*)unk_20)->unk_14->pRawData + 2, (void*)0x05000402, 0x1fe);
-    BOOL flag = TRUE;
-    Unk_02070894* o = unk_4C;
-    if (!o->unk_4E_5 && !o->unk_4E_4) {
-        flag = FALSE;
-    }
-    u8 flip = o->unk_4B;
-    const NNSG2dCellData* cell = &unk_18->unk_18->pCellDataArrayHead[i].cellData;
-    const u16* oam;
-    u16 n;
-    n = cell->numOAMAttrs;
-    oam = (const u16*)cell->pOamAttrArray;
-    while (n != 0) {
-        s32 w;
-        s32 h;
-        s16 y;
-        s16 x;
-        s32 idx;
-        idx = (oam[1] >> 14) | ((oam[0] & 0xc000) >> 12);
-        y = (oam[0] & 0x1ff) - 256;
-        w = data_027e028c[idx];
-        h = data_027e02ac[idx];
-        x = oam[1] & 0x1ff;
-        if (y & 0x100) {
-            y |= 0xfe00;
-        }
-        if (x & 0x100) {
-            x |= 0xfe00;
-        }
-        s32 col;
-        s32 m;
-        s16 ty;
-        u8* tile;
-        s32 px;
-        s32 py;
-        s32 pal = oam[2] >> 12;
-        if (!flag) {
-            if (flip & 1) {
-                x = -(x + w);
-            }
-            if (flip & 2) {
-                y = -(y + h);
-            }
-        }
-        s16 tx = x / 8;
-        ty = y / 8;
-        s32 bx = b[0] >> FX32_SHIFT;
-        s32 by = b[1] >> FX32_SHIFT;
-        tx += bx / 8;
-        ty += 32;
-        ty += by / 8;
-        for (s32 j = 0; j < h / 8; j++) {
-            for (col = 0; col < w / 8; col++) {
-                px = col + tx;
-                if (px >= 0 && j + ty >= 0 && px < 64 && j + ty < 64) {
-                    py = ty + j;
-                    s32 base = 0;
-                    if (px > 31 && py > 31) {
-                        base = 0xc00;
-                    } else if (px > 31) {
-                        base = 0x400;
-                    } else if (py > 31) {
-                        base = 0x800;
-                    }
-                    m = base + px % 32 + (py % 32) * 32;
-                    tile = (u8*)((u32)src + j * (w / 8) * 32);
-                    tile += col * 32;
-                    DC_FlushRange(tile, 32);
-                    MI_DmaCopy16Async(3, tile, d + m * 32, 32, func_01ffe5a4, 0);
-                    c[m] = pal << 12;
-                }
-            }
-        }
-        n--;
-        if (n != 0) {
-            oam += 3;
-            src += (w / 8) * ((h / 8) * 32);
-        }
-    }
-}
-// END func_02082070
-
-// BEGIN func_02081ff4
-// NOT MATCHING: 5 rows, r2 and r3 swapped between the transfer array and the entry.
-void Unk_02084368::func_02081ff4(u8** a, u32* b) {
-    s32 i = unk_4C->unk_46;
-    if (i == -1) {
-        return;
-    }
-    if (unk_18 == 0) {
-        return;
-    }
-/*VB*/    NNSG2dCellDataBank* bank = unk_18->unk_18;
-    NNS_G2dGetCellDataByIdx(bank, i);
-    const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
-    u32 offset = t->srcDataOffset;
-    u8* data = unk_1C->unk_14->pRawData;
-    u32 size = t->szByte;
-    *a = (u8*)(offset + (u32)data);
-    *b = size;
-}
-/*VE*/
-// END func_02081ff4
-
-NNSG2dCellDataWithBR* Unk_02084368::func_02081fd0() {
-    if (unk_18 == 0) {
-        return 0;
-    }
-    return &unk_18->unk_18->pCellDataArrayHead[unk_4C->unk_46];
 }
 
 // ---- ITCM ----
@@ -964,9 +1000,7 @@ void func_01ffe380(int a) {
     data_027e08b8.clear();
 }
 
-// BEGIN func_01ffdab4
 void Unk_02084368::func_01ffdab4() {
-/*P:top*/
     u32 offset;
     s16 y;
     s32 i;
@@ -996,10 +1030,10 @@ void Unk_02084368::func_01ffdab4() {
     s16 yy;
     u16 a0;
     u16 a1;
-    s16 bx;
+    s16 by;
     s32 idx;
     s32 bwd;
-    s16 by;
+    s16 bx;
     s32 bht;
     BOOL flag;
     s32 flip;
@@ -1014,10 +1048,9 @@ void Unk_02084368::func_01ffdab4() {
     u32 pal;
     u16 chr2;
     s16 minY;
-    s16 maxX;
     s16 maxY;
+    s16 maxX;
     s16 minX;
-/*E:top*/
     i = unk_4C->unk_46;
     if (i == -1) {
         return;
@@ -1046,7 +1079,11 @@ void Unk_02084368::func_01ffdab4() {
                 unk_4C->unk_42 = 0xffff;
                 unk_42 = 0xffff;
             }
-            t = NNSi_G2dGetCellVramTransferData(bank2, i);
+            // REVISIT: the index through a local assigned twice gives the ROM's registers (array r1, index r2); written
+            // in the subscript they are swapped. What the source had is not known.
+            u32 kk = i;
+            kk = (u16)kk;
+            t = &bank2->pVramTransferData->pCellTransferDataArray[kk];
             size = t->szByte;
             nTiles = size >> 5;
             offset = t->srcDataOffset;
@@ -1100,30 +1137,34 @@ void Unk_02084368::func_01ffdab4() {
     if (k >= 128) {
         return;
     }
-    cell = &unk_18->unk_18->pCellDataArrayHead[unk_40].cellData;
+    // REVISIT: the pointer assigned twice gives the ROM's registers (unk_40 r6, the array r7); `&array[unk_40]` in one
+    // expression swaps them.
+    cb = unk_18->unk_18->pCellDataArrayHead;
+    cb += unk_40;
+    cell = &cb->cellData;
+    oam = (const u16*)cell->pOamAttrArray;
     prio = (unk_4C->unk_4A >> 6) & 3;
     sy = pos[1] >> FX32_SHIFT;
     sx = pos[0] >> FX32_SHIFT;
     n = cell->numOAMAttrs;
     bw = 0;
-    bh = 0;
     prioBits = prio << 10;
     tileBase = unk_38 >> (data_027e08b0[unk_48] + 5);
-    oam = (const u16*)cell->pOamAttrArray;
+    bh = 0;
     if (flip != 0) {
         minY = 255;
         minX = 255;
-        maxX = -255;
         maxY = -255;
+        maxX = -255;
         q = oam;
         for (j = 0; j < n; j++, q += 3) {
             a0 = q[0];
             a1 = q[1];
             by = a0 & 0xff;
+            bx = a1 & 0x1ff;
             if (by & 0x80) {
                 by |= 0xff00;
             }
-            bx = a1 & 0x1ff;
             if (bx & 0x100) {
                 bx |= 0xfe00;
             }
@@ -1200,16 +1241,21 @@ void Unk_02084368::func_01ffdab4() {
     if (!flag) {
         return;
     }
+    // REVISIT: searched shape (af declared first, the element through a local, the sine stored before the cosine is
+    // read); it gives the ROM's registers in the tail, in func_020824a4 too.
     MtxFx22 mtx;
+    GXOamAffine* af;
+    Unk_02070894* o3 = unk_4C;
+    const fx32* scale = &o3->unk_24;
+    u16 rot = o3->unk_34;
     GXOamAttr* base = unk_48 != 0 ? data_020fc460 : data_020fc860;
-    GXOamAffine* af = (GXOamAffine*)&base[aff * 4];
-    const fx32* scale = &unk_4C->unk_24;
-    fx16 sinv = FX_SinIdx(unk_4C->unk_34);
-    fx16 cosv = FX_CosIdx(unk_4C->unk_34);
-    mtx._00 = cosv;
+    fx16 sinv = FX_SinIdx(rot);
     mtx._01 = sinv;
+    fx16 cosv = FX_CosIdx(rot);
+    mtx._00 = cosv;
     mtx._10 = -sinv;
     mtx._11 = cosv;
+    af = (GXOamAffine*)&base[aff * 4];
     fx32 iy = scale[1] == 0 ? 0 : FX_Div(FX32_ONE, scale[1]);
     fx32 ix = scale[0] == 0 ? 0 : FX_Div(FX32_ONE, scale[0]);
     MTX_ScaleApply22(&mtx, &mtx, ix, iy);
@@ -1220,7 +1266,6 @@ void Unk_02084368::func_01ffdab4() {
         data_027e08ac++;
     }
 }
-// END func_01ffdab4
 
 void Unk_02084368::func_01ffd97c() {
     Unk_02070894* o = unk_4C;

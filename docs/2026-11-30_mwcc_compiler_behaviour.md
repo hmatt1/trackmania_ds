@@ -1057,3 +1057,37 @@ All four are register swaps in one ARM function (`func_02088bc4`) that no declar
 - **A word of a data table can be taken for a pointer by dsd** (`relocs.txt`: a sine table entry `0x020e0fde`
   pointing into a string pool). It links right while the target is in a gap object and comes out 0 once the
   target is in a linked unit; remove the relocation and its symbol.
+
+## Found finishing the 2D sprite context (`0x02081fd0`, 2026-12-09)
+
+Register swaps in two long ARM functions with the same bounds loop and tail (`0x020824a4`, ITCM `0x01ffdab4`); found
+with `windows/regions.py` (rows differing per region, variants in parallel, hill-climbing on one region's count).
+
+- **A variable assigned twice is coloured differently from the same value written as one expression.**
+  `p = array; p += index;` against `p = &array[index]`, and `u32 k = i; k = (u16)k; t = &array[k];` against
+  `&array[(u16)i]`: the same instructions with the two registers swapped. Try it where a base and an index are
+  mirrored.
+- **Declaration order of a pair of locals at function top decides which gets the higher register, but only for some
+  pairs.** y declared before x fixed the x / y (and maxX / maxY) mirror; the order of the two attribute halfwords
+  (a0, a1) changed nothing in any position. Their mirror went with the statement order instead: both masks first
+  (`y = a0 & 0xff; x = a1 & 0x1ff;`), then both sign extensions.
+- **Locals of an inner block against the function's top block.** Moving the loop's locals to the top block (and
+  leaving the four spilled minima and maxima in the inner block) changed the loop's registers; the same names in
+  the same relative order inside the block did not.
+- **The order of independent setup statements before a loop** decides the registers of the loop's invariants. It is
+  worth a hill-climb (swap two statements, keep if the region's count does not rise); the total row count hid it.
+- **A local for a member pointer (`o = unk_4C`) against reading the member each time**: 24 rows in a block of flag
+  tests. The ROM's had no local there, and had one in the tail (`o3 = unk_4C; scale = &o3->unk_24; rot = o3->unk_34`).
+- **Storing a call's result before the next call** (`s = FX_SinIdx(r); m._01 = s; c = FX_CosIdx(r); m._00 = c;`)
+  against both reads and then the stores: other registers for the two values.
+- **Normalised away, no effect on registers** (several hundred variants each): operand order of `+` and `|`,
+  the form of a condition (`!= 0`, `? :` swapped with the condition inverted), casts and integer types of
+  temporaries, the field order and parameter order of an inline helper that fills a struct, a one-pass loop around
+  a value.
+- **`#pragma defer_codegen off` changes the order of same-sized data items** as well as of functions: the flush
+  writes the data defined so far. After adding asm stand-ins, compare the object's section order for `.dtcm`,
+  `.dtcm.bss`, `.data` and `.bss` again (`readelf -S` and `-s`); the order of equal-sized items follows neither the
+  source nor its reverse, so search the definitions' order.
+- **Other units' calls to a newly linked unit's members.** Units linked earlier call them as C functions under the
+  placeholder names (`func_<addr>(obj, ...)`); once `add_unit.py` gives the functions their mangled names those
+  calls are undefined. Declare the members in the callers' view of the class and call them as members (same code).

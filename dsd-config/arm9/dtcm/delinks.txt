@@ -11,6 +11,10 @@ dtcm/sbc_tm_dtcm.o:
     .data       start:0x027e0128 end:0x027e0284
     .bss        start:0x027e08a4 end:0x027e08a8
 
+dtcm/unk_02081fd0_dtcm.o:
+    .data       start:0x027e0284 end:0x027e0310
+    .bss        start:0x027e08a8 end:0x027e08d0
+
 dtcm/anm_dtcm.o:
     .data       start:0x027e0310 end:0x027e037c
     .bss        start:0x027e08d0 end:0x027e08d8

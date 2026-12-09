@@ -30,6 +30,9 @@ itcm/unk_0207ea1c_itcm.o:
 itcm/sbc_tm_itcm.o:
     .text       start:0x01ffcc58 end:0x01ffd97c
 
+itcm/unk_02081fd0_itcm.o:
+    .text       start:0x01ffd97c end:0x01ffe64c
+
 itcm/anm_itcm.o:
     .text       start:0x01ffe64c end:0x01ffe684
 
