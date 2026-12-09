@@ -315,18 +315,19 @@ void Unk_020a58ac::func_020a0444() {
 // normal (with the collision elasticity unk_088, a mass of 10 and an inertia of 2) goes to unk_120 and unk_32C; after
 // 8 frames in the air a spin (unk_12C); the normal less 3/4 of the lever arm, flattened and scaled by the depth, to
 // unk_10C; the hit's point and normal to unk_148 and unk_13C; a rumble; the list is cleared.
-// REVISIT: far off (windows/normdiff.py: 333, 217 with --noregs; frame 148 bytes, the ROM's 164). Found so far: a - b
-// is taken before FX_Inv, x then y then z; the lever arm r is built z, y, x (a 3-argument constructor); the moved point
-// a is copied out of its MTX_MultVec43 temporary (the ROM keeps it in registers across the second call). Not found: the
-// ROM's r x n uses full 64 x 64 multiplies (umull and two mla) with the signs of r and n spilled at the start. Found:
-// the ROM sign-extends n (y, x, z) before v.dot(n), which multiplies v by those s64 values with smull and smlal; it
-// sign-extends r after imp (whose 64-bit product is spilled before rounding). With s64 n declared before the dot and
-// the dot written on them, the cross does use umull and mla, but the frame grows to 188 or 196 bytes and normdiff gets
-// worse (239 to 276 with --noregs), so this draft keeps the s64 locals after imp.
-static inline Unk_020738a0_Vec func_020a0a74_mul(const Unk_020738a0_Vec& v, const Unk_020a58ac_Mtx& m) {
-    Unk_020738a0_Vec r = v;
-    MTX_MultVec43(&r, (const MtxFx43*)&m, &r);
-    return r;
+// REVISIT: close (windows/normdiff.py: 65, 30 with --noregs; frame 164 bytes as in the ROM). Found: the moved points
+// through an inline helper with an out parameter (its temporaries then get the last stack slots, after J, t, u and w);
+// r a copy of a with row 3 taken off in place (x, z, y); the lever arm and the normal as s64 locals (rz, ry, rx then
+// nx, nz, ny) before the dot, so the cross is a full 64 x 64 multiply; imp after the cross; FX_Div(c.dot(c)) then
+// FX_Inv into locals, added inverse first; J's fields multiplied by f into a Vec added field by field; w a copy of n
+// with the lever arm taken off in place; unk_12C, unk_10C and unk_13C added field by field. Not found: the ROM builds
+// r z, y, x and sign-extends r after imp's product (every source that does so moves this to r7 and spills 24 more
+// bytes, unless `-(unk_088 + 1)` is a local, which gives other differences: normdiff about 210), and it multiplies J's
+// fields y, z, x with x rounded and stored first.
+static inline void func_020a0a74_mulo(Unk_020738a0_Vec& out, const Unk_020738a0_Vec& v, const Unk_020a58ac_Mtx& m) {
+    Unk_020738a0_Vec t = v;
+    MTX_MultVec43(&t, (const MtxFx43*)&m, &t);
+    out = t;
 }
 #ifdef NONMATCHING
 void Unk_020a58ac::func_020a0a74(int i, const Unk_020738a0_Vec& p) {
@@ -340,35 +341,39 @@ void Unk_020a58ac::func_020a0a74(int i, const Unk_020738a0_Vec& p) {
         return;
     }
     const Unk_0205d438_Hit& h = unk_1B4[i][0];
-    Unk_020738a0_Vec ta = p;
-    MTX_MultVec43(&ta, (const MtxFx43*)&unk_0D4, &ta);
-    Unk_020738a0_Vec a = ta;
-    Unk_020738a0_Vec tb = p;
-    MTX_MultVec43(&tb, (const MtxFx43*)&unk_298, &tb);
+    Unk_020738a0_Vec a;
+    func_020a0a74_mulo(a, p, unk_0D4);
+    Unk_020738a0_Vec b;
+    func_020a0a74_mulo(b, p, unk_298);
     Unk_020738a0_Vec d;
-    d.x = a.x - tb.x;
-    d.y = a.y - tb.y;
-    d.z = a.z - tb.z;
+    d.x = a.x - b.x;
+    d.y = a.y - b.y;
+    d.z = a.z - b.z;
+#define n (*(const Unk_020738a0_Vec*)&h.unk_14)
     fx32 inv = FX_Inv(0x44);
     Unk_020738a0_Vec v(FX_Mul(d.x, inv), FX_Mul(d.y, inv), FX_Mul(d.z, inv));
-    Unk_020738a0_Vec r(a.x - unk_0D4.row3.x, a.y - unk_0D4.row3.y, a.z - unk_0D4.row3.z);
-#define n (*(const Unk_020738a0_Vec*)&h.unk_14)
+    Unk_020738a0_Vec r(a);
+    r.x -= unk_0D4.row3.x;
+    r.z -= unk_0D4.row3.z;
+    r.y -= unk_0D4.row3.y;
+    s64 rz = r.z;
+    s64 ry = r.y;
+    s64 rx = r.x;
+    s64 nx = n.x;
+    s64 nz = n.z;
+    s64 ny = n.y;
     fx32 vn = v.dot(n);
     if (vn >= 0) {
         vn = 0;
     }
-    fx32 imp = FX_Mul(-(unk_088 + FX32_ONE), vn);
-    s64 rx = r.x;
-    s64 ry = r.y;
-    s64 rz = r.z;
-    s64 nx = n.x;
-    s64 ny = n.y;
-    s64 nz = n.z;
     Unk_020738a0_Vec c;
     c.x = (fx32)((ry * nz - rz * ny + 0x800) >> FX32_SHIFT);
     c.y = (fx32)((rz * nx - rx * nz + 0x800) >> FX32_SHIFT);
     c.z = (fx32)((rx * ny - ry * nx + 0x800) >> FX32_SHIFT);
-    fx32 j = func_020a0350_div(imp, FX_Inv(0xa000) + FX_Div(c.dot(c), 0x1ffe));
+    fx32 imp = FX_Mul(-(unk_088 + FX32_ONE), vn);
+    fx32 cc = FX_Div(c.dot(c), 0x1ffe);
+    fx32 im = FX_Inv(0xa000);
+    fx32 j = func_020a0350_div(imp, im + cc);
     Unk_020738a0_Vec J(FX_Mul(n.x, j), FX_Mul(n.y + FX32_ONE, j), FX_Mul(n.z, j));
     J.y = FX_Mul(J.y, n.y);
     if (unk_334 > 8) {
@@ -396,22 +401,35 @@ void Unk_020a58ac::func_020a0a74(int i, const Unk_020738a0_Vec& p) {
         if (!unk_3FB) {
             u.y = -u.y;
         }
-        V3(unk_12C) += u;
+        unk_12C += u.x;
+        unk_130 += u.y;
+        unk_134 += u.z;
         unk_32C += VEC_Mag(&u);
     }
     fx32 f = FX_Div(FX32_ONE, 0xa000);
     Unk_020738a0_Vec g(FX_Mul(J.x, f), FX_Mul(J.y, f), FX_Mul(J.z, f));
-    V3(unk_120) += g;
-    V3(unk_148) = *(const Unk_020738a0_Vec*)&h.unk_08;
-    Unk_020738a0_Vec w(n.x - FX_Mul(r.x, 0xc00), n.y - FX_Mul(r.y, 0xc00), n.z - FX_Mul(r.z, 0xc00));
+    unk_120 += g.x;
+    unk_124 += g.y;
+    unk_128 += g.z;
+    unk_148 = h.unk_08.x;
+    unk_14C = h.unk_08.y;
+    unk_150 = h.unk_08.z;
+    Unk_020738a0_Vec w(n);
+    w.x -= FX_Mul(r.x, 0xc00);
+    w.y -= FX_Mul(r.y, 0xc00);
+    w.z -= FX_Mul(r.z, 0xc00);
     w.normalize();
     w.y = 0;
     fx32 q = FX_Mul(h.unk_00, 0x4400);
     w.x = FX_Mul(w.x, q);
     w.y = FX_Mul(w.y, q);
     w.z = FX_Mul(w.z, q);
-    V3(unk_10C) += w;
-    V3(unk_13C) += n;
+    unk_10C += w.x;
+    unk_110 += w.y;
+    unk_114 += w.z;
+    unk_13C += n.x;
+    unk_140 += n.y;
+    unk_144 += n.z;
     unk_138++;
     func_020a7614(Unk_020a79ac_getInstance(), unk_300);
     unk_1B4[i].clear();
