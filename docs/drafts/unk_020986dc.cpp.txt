@@ -2112,7 +2112,11 @@ void Unk_0209d25c::func_020994c8(MtxFx43* m) {
     fx32 t = 0;
     fx32 r;
 
-    r = Unk_ratio(Unk_toFx(168) - unk_70.y, p.y - unk_70.y);
+    // REVISIT: a stand-in. p.y is not read again after this test (the lerps' y work is dead), so subtracting in
+    // place changes nothing the function does; it is what makes mwcc load p.y with p.x and p.z at the top, keep
+    // the denominator in r6 and spill unk_70.y, as the ROM does. `p.y - unk_70.y` as the argument: 16 more rows.
+    p.y -= unk_70.y;
+    r = Unk_ratio(Unk_toFx(168) - unk_70.y, p.y);
     if (r > 0 && r < 0x1000) {
         t = r;
         Unk_0209d25c_Vec d = Unk_0209d25c_diff(p, unk_70);

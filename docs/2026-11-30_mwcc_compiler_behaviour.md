@@ -589,6 +589,32 @@ the order of their sections, so their order in the object is their order in the 
 - **A zero word just before a unit's vtable** can be the previous unit's: a pure virtual last slot of the base class
   (see "A pure virtual function's vtable slot holds 0" above), here Unk_020e1afc's vf11 at 0x020e1b30.
 
+## Found finishing `0x020986dc`'s unit (2026-12-09)
+
+- **An object with a constructor declared inside a loop body makes mwcc hoist the loop's constants and spill
+  them.** Seen, `0x02098704`: with `Unk_02093828 rec;` inside the `do` loop the 0 and 1 of `j = 0`,
+  `used = TRUE/FALSE`, `done = TRUE` are stored to four stack slots before the loop and loaded where they are
+  used; with `rec` declared before the loop they are `movs` in place. Where the ROM calls the constructor says
+  which.
+- **A constant or a value in an argument register for no visible reason: read the next callee first.** Three
+  functions of this unit were register puzzles for two sessions and were each one missing argument: a shared 0
+  in r1 was the second argument of the next call (`0x0209c274`), a value "kept in r1" with an id pushed to r2 was
+  the second argument of a call in the other branch (`0x02098820`). Store shapes, declaration orders and
+  wrappers all compiled to the same bytes meanwhile. (The six-temporaries behaviour found on the way is real in
+  a small file but was not the cause: a constant shared by six or more stores through address temporaries is
+  coloured before them, with five or fewer after them.)
+- **Single-use values are computed where they are used; values changed in place are computed where they are
+  written.** Tested in the unit (about 700 variants of `0x020994c8`'s lerp). `d = a - b` built by the
+  constructor loads `b`'s members in argument order (z, y, x) but subtracts at the first use of each member; a
+  copy changed in place (`r -= b`, `a.z -= b.z`) subtracts at once, in statement order. A helper taking the
+  vectors by value and changing its copy is the way to get a chosen order. The same holds for a scalar:
+  `p.y -= c; f(p.y)` loads p.y where p is initialised, `f(p.y - c)` loads it at the call.
+- **A scalar local that has to sit after the vectors on the stack** can be the field of a local struct or an
+  array of one (`0x02099d98`, the table pointer at sp+40 after two spilled vectors); as a plain local it took
+  the slot after the first scalar whatever the declaration order.
+- **`match.py diff` and `variants` count rows at equal offsets**, so a draft a few bytes short or long reads as
+  ~200 rows however close it is. Check the size on the first line, and align the listings to count.
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining
