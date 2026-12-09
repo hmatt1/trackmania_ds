@@ -8,8 +8,8 @@
 // most fields; func_020a5320 is the per-frame step, which calls the physics steps (func_020a074c .. func_020a25a8).
 // See docs/2026-12-09_object_020a0330_notes.md.
 //
-// Three functions do not match yet: 0x020a0a74, 0x020a13e8 and 0x020a15f0 are linked as the ROM's instructions (`asm`
-// bodies in src/asm/unk_020a58ac/, made by windows/asm_func.py); their C drafts are under NONMATCHING
+// Two functions do not match yet: 0x020a0a74 and 0x020a13e8 are linked as the ROM's instructions (`asm` bodies in
+// src/asm/unk_020a58ac/, made by windows/asm_func.py); their C drafts are under NONMATCHING
 // (`python windows/match.py compile src/unk_020a58ac.cpp <dir> -DNONMATCHING`).
 #include <nitro.h>
 
@@ -140,7 +140,6 @@ void _Znwm();
 void _ZN12Unk_020a79acC1Ev();
 void _ZNSt13__vec_deleterI16Unk_0205d438_HitSaIS0_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE();
 void _ZN14Unk_020dec44_TI12Unk_020debe8E10s_instanceE();
-void func_01fff308();
 }
 
 
@@ -157,12 +156,11 @@ static const char* s_surfaceNames[] = {
 // the source is in runs: each run of C functions highest address first, as the original, and the runs and asm
 // functions in the ROM's order, with `#pragma defer_codegen off` around the asm ones. A function defined while it is
 // off makes the compiler write the functions deferred so far, then that one, then the template copies those needed
-// (tested). The copies must stay at the end, after the constructor: the runs written early (0x020a0444, 0x020a074c,
-// 0x020a1550) need none, but a break after 0x020a2f1c or 0x020a3fe4 would move vector<unsigned long>'s copies or
-// operator* forward (and change how vec_deleter<Hit>::allocate compiles). 0x020a17c0 is the last function of the
-// file, so that it is written first of the last run: in an `off` run a C function is written only when the next
-// definition is parsed, and that comes after `reset`. Once all three match, the runs join and the source goes back to
-// one order. The NONMATCHING build leaves the pragmas out.
+// (tested). The copies must stay at the end, after the constructor: the run written early (0x020a074c, 0x020a0444)
+// needs none, but a break after 0x020a2f1c or 0x020a3fe4 would move vector<unsigned long>'s copies or operator*
+// forward (and change how vec_deleter<Hit>::allocate compiles). So everything after the asm functions is one run, and
+// 0x020a17c0, 0x020a15f0 and 0x020a1550, which come right after them in the ROM, are the last functions of the file.
+// Once both match, the source goes back to one order. The NONMATCHING build leaves the pragmas out.
 
 // 0x020a074c, OK (step 1 of func_020a5320): the surface most wheels are on (unk_244[i]->unk_44; -1 none) scales the
 // vehicle's surface numbers (unk_000 into unk_018); surfaces 4, 7, 8, 9 and 10 under any wheel set flags (rumble,
@@ -473,69 +471,6 @@ asm void Unk_020a58ac::func_020a13e8(int i, const Unk_020738a0_Vec& to, const Un
 #pragma defer_codegen reset
 #endif
 
-// 0x020a1550, OK (called from 0x020a17c0): w from the first hit of a list (none: not touching).
-u8 Unk_020a58ac::func_020a1550(Unk_020a58ac_244* w, const std::vector<Unk_0205d438_Hit>& hits) {
-    if (hits.empty()) {
-        w->unk_00 = 0;
-        w->unk_28 = w->unk_34 - 0x1332;
-        return 0;
-    }
-    const Unk_0205d438_Hit& h = hits[0];
-    s32 depth = 0x1800 - h.unk_00;
-    w->unk_28 = depth;
-    w->unk_2C = depth;
-    w->unk_00 = depth > 0;
-    w->unk_04.x = h.unk_14.x;
-    w->unk_04.y = h.unk_14.y;
-    w->unk_04.z = h.unk_14.z;
-    w->func_01fff404();
-    if (w->unk_00) {
-        unk_104 = 1;
-    }
-    return w->unk_00;
-}
-
-#ifndef NONMATCHING
-#pragma defer_codegen off
-#endif
-
-// 0x020a15f0 (called from 0x020a17c0): the ray down from w (along -row1), its hits into *hits.
-#ifdef NONMATCHING
-void Unk_020a58ac::func_020a15f0(Unk_020a58ac_244* w, std::vector<Unk_0205d438_Hit>* hits) {
-    Unk_020738a0_Vec p = w->func_01fff308(unk_0D4);
-    // REVISIT: about 100 rows off, all scheduling and registers (normdiff 49, from 124). The ROM computes all of a
-    // before s and loads p.y and p.z early (spilled at fp+12 and fp+16: its frame is 76 bytes, here 68). Vector
-    // helpers taking a Vec by value, copies of p and the clamp on seg instead of s were all further off.
-    Unk_020738a0_Vec a(p.x - FX_Mul(unk_0D4.row1.x, w->unk_34), p.y - FX_Mul(unk_0D4.row1.y, w->unk_34),
-                       p.z - FX_Mul(unk_0D4.row1.z, w->unk_34));
-    Unk_020738a0_Vec s;
-    s.x = a.x + FX_Mul(unk_0D4.row1.x, 0x1800);
-    s.y = a.y + FX_Mul(unk_0D4.row1.y, 0x1800);
-    s.z = a.z + FX_Mul(unk_0D4.row1.z, 0x1800);
-    if (s.y < 20) {
-        s.y = 20;
-    }
-    Unk_0205d438_Seg seg;
-    seg.unk_00.x = s.x;
-    seg.unk_00.y = s.y;
-    seg.unk_00.z = s.z;
-    Unk_020738a0_Vec d(-unk_0D4.row1.x, -unk_0D4.row1.y, -unk_0D4.row1.z);
-    seg.unk_0C.x = d.x;
-    seg.unk_0C.y = d.y;
-    seg.unk_0C.z = d.z;
-    seg.unk_18 = 0x1800 + 0x1332;
-    hits->clear();
-    Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, hits);
-}
-#else
-asm void Unk_020a58ac::func_020a15f0(Unk_020a58ac_244* w, std::vector<Unk_0205d438_Hit>* hits) {
-#include "asm/unk_020a58ac/func_020a15f0.inc"
-}
-#endif
-
-#ifndef NONMATCHING
-#pragma defer_codegen reset
-#endif
 
 Unk_020a58ac::Unk_020a58ac(const Unk_020069b8& id)
     : unk_030(0), unk_034(0), unk_038(0), unk_040(0), unk_044(0), unk_050(0), unk_054(FX32_ONE), unk_058(0),
@@ -1599,4 +1534,52 @@ void Unk_020a58ac::func_020a17c0() {
     } else {
         unk_22C = FX_Mul(unk_22C, 0xacd);
     }
+}
+
+// 0x020a15f0, OK (called from 0x020a17c0): the ray down from w (along -row1), its hits into *hits. s is a copy of
+// a with the fields added in place (a Vec made from the sums computes a and s field by field).
+void Unk_020a58ac::func_020a15f0(Unk_020a58ac_244* w, std::vector<Unk_0205d438_Hit>* hits) {
+    Unk_020738a0_Vec p = w->func_01fff308(unk_0D4);
+    Unk_020738a0_Vec a(p.x - FX_Mul(unk_0D4.row1.x, w->unk_34), p.y - FX_Mul(unk_0D4.row1.y, w->unk_34),
+                       p.z - FX_Mul(unk_0D4.row1.z, w->unk_34));
+    Unk_020738a0_Vec s(a);
+    s.x += FX_Mul(unk_0D4.row1.x, 0x1800);
+    s.y += FX_Mul(unk_0D4.row1.y, 0x1800);
+    s.z += FX_Mul(unk_0D4.row1.z, 0x1800);
+    if (s.y < 20) {
+        s.y = 20;
+    }
+    Unk_0205d438_Seg seg;
+    seg.unk_00.x = s.x;
+    seg.unk_00.y = s.y;
+    seg.unk_00.z = s.z;
+    Unk_020738a0_Vec d(-unk_0D4.row1.x, -unk_0D4.row1.y, -unk_0D4.row1.z);
+    seg.unk_0C.x = d.x;
+    seg.unk_0C.y = d.y;
+    seg.unk_0C.z = d.z;
+    seg.unk_18 = 0x1800 + 0x1332;
+    hits->clear();
+    Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, hits);
+}
+
+// 0x020a1550, OK (called from 0x020a17c0): w from the first hit of a list (none: not touching).
+u8 Unk_020a58ac::func_020a1550(Unk_020a58ac_244* w, const std::vector<Unk_0205d438_Hit>& hits) {
+    if (hits.empty()) {
+        w->unk_00 = 0;
+        w->unk_28 = w->unk_34 - 0x1332;
+        return 0;
+    }
+    const Unk_0205d438_Hit& h = hits[0];
+    s32 depth = 0x1800 - h.unk_00;
+    w->unk_28 = depth;
+    w->unk_2C = depth;
+    w->unk_00 = depth > 0;
+    w->unk_04.x = h.unk_14.x;
+    w->unk_04.y = h.unk_14.y;
+    w->unk_04.z = h.unk_14.z;
+    w->func_01fff404();
+    if (w->unk_00) {
+        unk_104 = 1;
+    }
+    return w->unk_00;
 }
