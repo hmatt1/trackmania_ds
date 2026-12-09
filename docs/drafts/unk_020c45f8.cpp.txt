@@ -1,12 +1,8 @@
-// DRAFT (2026-12-08): 10 of 11 functions match (match.py compare); vf26 (0x020c4750, 0x614) differs only in
-// registers: the ROM keeps this in r7 and the data_020ffc08 local in r8, a in r6, b in r5; this source gives this r8,
-// m r5, a r7, b r6 (41 rows). Tried without effect: the order of the three locals (m, i, the 0x0212e240 store), u8 i
-// as int (313 rows), no local m (313), m const, a copy of this, an inline helper per text (271).
-// 2026-12-07 register pass (docs/2026-11-30_mwcc_compiler_behaviour.md, "Callee-saved registers: declaration
-// scope and the parameter group"): m has to go above the parameter group (this, a, b), which small files give only
-// when m is used in at most two of the blocks. Still 41 with: m declared at the top and assigned at five later
-// points, register, a reference, a copy of m for the later blocks, a block around the texts, a member or free
-// inline helper taking m (311, 271).
+// DRAFT (2026-12-09): 11 of 11 functions match (match.py compare); not linked yet. vf26 (0x020c4750) was 41 rows of
+// registers off until the font set's pointer became a field of a local struct (see the REVISIT there). What had been
+// tried on the plain local without effect: the order of the three locals, u8 i as int, no local, const, register, a
+// reference, a copy of this, a copy for the later blocks, a block around the texts, the declaration at the top with
+// five assignments; an inline helper taking it is not inlined (the function becomes a call).
 // Linking notes: .rodata 0x020db5d8..0x020db5ec (the heights, last of .rodata) and .data 0x020e3e18..0x020e3f18 are
 // this unit's; 0x020c45f8 is an ARM counted-pointer destructor that overlay 2 takes the address of (0x020ffe38, ...),
 // so it needs a name of its own (the stand-in func_020c45f8 at the end of this file); the unit's own copies of
@@ -136,31 +132,36 @@ void Unk_020c4f0c::vf11() {
 }
 
 void Unk_020c4f0c::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_020ffc08* m = data_020ffc08;
+    // REVISIT: the font set's pointer is a field of a local struct (a one-element array does the same): as a plain
+    // local, used in five blocks, it takes a register below the parameters' (r5), and the ROM has it above (r8).
+    // What the original held it in is not known.
+    struct {
+        Unk_020ffc08* m;
+    } s = {data_020ffc08};
     data_ov002_0212e240->unk_149 = 0;
     u8 i = 0;
     if (unk_B4 == 2) {
-        unk_B8[i] = func_02091010(m, "Validate1StartPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        unk_B8[i] = func_02091010(s.m, "Validate1StartPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
         b.ptr->func_0209073c(func_0208f868(unk_B8[i].ptr));
         i++;
     }
     if (unk_B4 == 3) {
-        unk_B8[i] = func_02091010(m, "ValidateOnly1Start", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        unk_B8[i] = func_02091010(s.m, "ValidateOnly1Start", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
         b.ptr->func_0209073c(func_0208f868(unk_B8[i].ptr));
         i++;
     }
     if (unk_B4 == 4) {
-        unk_B8[i] = func_02091010(m, "Validate1FinishPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        unk_B8[i] = func_02091010(s.m, "Validate1FinishPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
         b.ptr->func_0209073c(func_0208f868(unk_B8[i].ptr));
         i++;
     }
     if (unk_B4 == 5) {
-        unk_B8[i] = func_02091010(m, "Validate1MultilapNoStartFinish", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        unk_B8[i] = func_02091010(s.m, "Validate1MultilapNoStartFinish", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
         b.ptr->func_0209073c(func_0208f868(unk_B8[i].ptr));
         i++;
     }
     if (unk_B4 == 6) {
-        unk_B8[i] = func_02091010(m, "ValidateCheckpoint", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        unk_B8[i] = func_02091010(s.m, "ValidateCheckpoint", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
         b.ptr->func_0209073c(func_0208f868(unk_B8[i].ptr));
         i++;
     }
