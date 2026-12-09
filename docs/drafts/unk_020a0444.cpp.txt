@@ -5,7 +5,7 @@
 //
 // Probably the start of the same translation unit as src/unk_020a58ac.cpp (one string pool, 0x020a5ca4 among that
 // object's late template copies), so these would end up in that file, after func_020a5320. The functions below
-// 0x020a0444 (Unk_020a58ac_244's) are another file, docs/drafts/unk_020a0350.cpp.txt: 0x020a2f1c calls that class's
+// 0x020a0444 (Unk_020a58ac_244's) are another file, src/unk_020a0350.cpp: 0x020a2f1c calls that class's
 // constructor and empty destructor, which the compiler would have inlined from the same file.
 #include <nitro.h>
 
