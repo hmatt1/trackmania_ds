@@ -388,7 +388,7 @@ extern void* data_ov002_0212e778;
 s32 func_020d1ad8(Unk_02042720* p);
 int func_0208a368(const char* a, const char* b);
 char* func_0208a398(char* str);
-void func_ov002_0212547c(void* p);
+void func_ov002_0212547c(void* p, int a);
 void func_020d199c(Unk_02042720* p, s32 a, Unk_02093828* out);
 void* func_020d18e8(Unk_02042720* p, s32 a, u16* size, s32* error);
 void func_020d174c(Unk_02042720* p, s32 a, void* data, void* buf);
@@ -1644,7 +1644,7 @@ void Unk_0209d25c::vf8(BOOL arg) {
         unk_EC.y = 0;
         unk_EC.z = 0;
         unk_E8 = 0;
-        func_ov002_0212547c(data_ov002_0212e674);
+        func_ov002_0212547c(data_ov002_0212e674, 0);
         func_ov002_0210a774(unk_58);
         unk_124 = 1;
         data_ov002_0212e598->unk_0004.func_02093648(0);
