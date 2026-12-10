@@ -6,6 +6,7 @@
 // data_027e0bb4's unk_34 or unk_23C; func_020aa418 then calls 0x0210c45c on every entry. The functions come in the
 // reverse of their order here, then the copies of std::vector's templates and the unit's string pool ("Memory
 // allocation failure", "vector length error"). Names are placeholders except where the code shows what a thing is.
+// DTCM .bss 0x027e0ba8: data_027e0ba8 itself (2026-12-10, docs/2026-12-10_dtcm_notes.md).
 #include <nitro/types.h>
 
 #include <vector>
@@ -51,6 +52,13 @@ struct Unk_027e0ba8 {
     void func_020aa418();
     void func_020aa35c();
 };
+
+// The one Unk_027e0ba8 (src/unk_02091efc.cpp makes and deletes it), in DTCM.
+// REVISIT: that this object defines it is read from the DTCM order, not shown: each singleton pointer of
+// 0x027e0ba4..0x027e0c04 stands where its class's file stands in the link (docs/2026-12-10_dtcm_notes.md).
+#include <nitro/dtcm_begin.h>
+Unk_027e0ba8* data_027e0ba8;
+#include <nitro/dtcm_end.h>
 
 Unk_027e0ba8::Unk_027e0ba8() : unk_0C(0) {
     unk_00.reserve(8);
