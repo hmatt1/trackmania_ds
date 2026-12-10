@@ -50,6 +50,17 @@ struct Unk_ov003_0210c230 : Unk_ov003_0211fbb0 {
 
 #include <nitro/codereset.h>
 
+// Inherited from Unk_ov003_0211fbb0's original header (same 5 positions as src/unk_ov003_0211ec74.cpp, unused here);
+// produces __sinit_ov003_021219fc (0x021219fc..0x02121a54) and .bss 0x02126e10..0x02126e38.
+static Unk_Vec2 data_ov003_02126e28(FX32_CONST(88), FX32_CONST(163));
+static Unk_Vec2 data_ov003_02126e20(FX32_CONST(115), FX32_CONST(163));
+// REVISIT: unused statics (dropped by the link) steer the size sort's heapsort to the ROM's .bss order.
+static int Unk_ov003_0210c0b0_unused0[2];
+static Unk_Vec2 data_ov003_02126e18(FX32_CONST(138), FX32_CONST(163));
+static Unk_Vec2 data_ov003_02126e30(FX32_CONST(128), FX32_CONST(163));
+static Unk_Vec2 data_ov003_02126e10(FX32_CONST(152), FX32_CONST(163));
+static int Unk_ov003_0210c0b0_unused1[4];
+
 Unk_ov003_0210c230::Unk_ov003_0210c230() : Unk_ov003_0211fbb0(0x48), unk_3DC(0) {
     unk_E8 = 0;
 }
