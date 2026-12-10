@@ -3814,13 +3814,13 @@ from:0x021191e0 kind:thumb_call to:0x020bcd98 module:main
 from:0x02119204 kind:load to:0x020ffd2c module:main
 from:0x02119218 kind:thumb_call to:0x02110f34 module:overlay(3)
 from:0x0211921e kind:thumb_call to:0x02077280 module:main
-from:0x02119228 kind:load to:0x02125a0c module:overlay(3)
+from:0x02119228 kind:load to:0x02125a04 add:0x8 module:overlay(3)
 from:0x0211922c kind:load to:0x02125508 add:0x8 module:overlay(3)
 from:0x0211923c kind:thumb_call to:0x02110f34 module:overlay(3)
-from:0x02119244 kind:load to:0x02125a0c module:overlay(3)
+from:0x02119244 kind:load to:0x02125a04 add:0x8 module:overlay(3)
 from:0x02119248 kind:load to:0x02125508 add:0x8 module:overlay(3)
 from:0x02119252 kind:thumb_call to:0x02118444 module:overlay(3)
-from:0x02119260 kind:load to:0x02125a0c module:overlay(3)
+from:0x02119260 kind:load to:0x02125a04 add:0x8 module:overlay(3)
 from:0x02119270 kind:thumb_call_arm to:0x0211bd18 module:overlay(3)
 from:0x0211927c kind:thumb_call to:0x0209763c module:main
 from:0x02119298 kind:load to:0x027e0c00 module:dtcm
@@ -3830,13 +3830,13 @@ from:0x021192f0 kind:thumb_call to:0x020bcd98 module:main
 from:0x02119314 kind:load to:0x020ffd2c module:main
 from:0x02119328 kind:thumb_call to:0x02110f34 module:overlay(3)
 from:0x0211932e kind:thumb_call to:0x02077280 module:main
-from:0x02119338 kind:load to:0x02125a88 module:overlay(3)
+from:0x02119338 kind:load to:0x02125a80 add:0x8 module:overlay(3)
 from:0x0211933c kind:load to:0x02125508 add:0x8 module:overlay(3)
 from:0x0211934c kind:thumb_call to:0x02110f34 module:overlay(3)
-from:0x02119354 kind:load to:0x02125a88 module:overlay(3)
+from:0x02119354 kind:load to:0x02125a80 add:0x8 module:overlay(3)
 from:0x02119358 kind:load to:0x02125508 add:0x8 module:overlay(3)
 from:0x02119362 kind:thumb_call to:0x02118444 module:overlay(3)
-from:0x02119370 kind:load to:0x02125a88 module:overlay(3)
+from:0x02119370 kind:load to:0x02125a80 add:0x8 module:overlay(3)
 from:0x02119384 kind:arm_call_thumb to:0x02110f34 module:overlay(3)
 from:0x02119390 kind:load to:0x02125b38 add:0x8 module:overlay(3)
 from:0x0211939c kind:load to:0x02125d38 module:overlay(3)
