@@ -10,6 +10,7 @@
 
 #include "unk_020065f0.h"
 #include "unk_0203ff90.h"
+#include "unk_0209f3d8.h"
 #include "unk_0208a344.h"
 #include "unk_020ffbe0.h"
 #include "unk_020bb914.h"
@@ -52,9 +53,6 @@ struct Unk_020a79ac {
     u8 unk_00[0x48];
     Unk_020a79ac();
 };
-
-// The class with constructor 0x0209f3d8 (src/unk_0209d598.cpp); only its base is needed here.
-struct Unk_0209f3d8 : Unk_020065f0 {};
 
 // src/unk_0209d598.cpp.
 struct Unk_020ffc60 {
@@ -133,7 +131,6 @@ void func_ov002_0211ab18(Unk_0212e5c0* p, int a, int b, int c);
 BOOL func_020bd234(Unk_020ffd2c* p, s32 mode, s32 a, s32 b, s32 c);
 BOOL func_02093b8c(Unk_020ffc58* p);
 void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
-void func_0209e46c(Unk_0209f3d8* p);
 void func_ov002_02115c18(Unk_ov002_0212e598* p);
 void func_ov002_02115bec(Unk_ov002_0212e598* p, s32 a);
 void func_ov002_02115bac(Unk_ov002_0212e598* p);
@@ -973,7 +970,7 @@ void Unk_020bfee4::vf5(int arg) {
         if (data_020dd334 != 0) {
             Unk_Ptr<Unk_0209f3d8> q = data_020ffc60->unk_14;
             if (q.ptr != 0) {
-                func_0209e46c(q.ptr);
+                q.ptr->func_0209e46c();
             }
         }
         break;

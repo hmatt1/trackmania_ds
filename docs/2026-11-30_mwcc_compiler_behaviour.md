@@ -700,6 +700,35 @@ the order of their sections, so their order in the object is their order in the 
 - **`memcpy` of a constant size reuses a multiplier as its count**: `memcpy(a[i].name, src, 12)` with 12-byte
   elements is `movs r2, #12; muls r1, r2; ...; subs r2, #1` in the ROM.
 
+## Found with the recording `Unk_0209f3d8` (`0x0209e1e4`, 2026-12-10)
+
+- **A flag byte kept in a `u8` local takes a late register; in a `u32` it takes `r0`.** Seen in `0x0209e470` and
+  `0x0209e9b8`: `u8 flags = buf[pos];` put the flags in `ip` or `r5` and moved every value of the function one
+  register down; `u32 flags` gave the ROM's `r0` (and `orrgt r5, r5, #1` without the `and #255` after it).
+- **`x = a[i]; i++;` and `x = a[i++];` are different code** when `a` and `i` are fields: the first loads `a`, adds,
+  loads the byte and stores `i`; the second stores `i + 1` before it loads `a`. The same for a pointer
+  (`u8* head = &buf[pos]; pos++;`): with `pos++` inside, `buf` is loaded after the store and reused by the next
+  statement, where the ROM loads it again.
+- **`const u8* p = buf + pos;` then `p[0] | (p[1] << 8)`** loads `buf` before `pos` and keeps `p` in a register of
+  its own; `buf[pos] | (buf[pos + 1] << 8)` loads `pos` first and shares a register. All of `buf[pos + i]`,
+  `(buf + pos)[i]`, `*(buf + pos + i)` and `(&buf[pos])[i]` give the second form.
+- **A cast of a member's address** (`(*(Mtx*)&unk_1C).row1.x += x`) costs an `add rN, this, #offset` and accesses
+  through it; indexing the member itself (`unk_1C.m[1][0] += x`) does not.
+- **`abs` as a macro and as an inline function differ** when the value is used again later: after
+  `ABS(d.x) < K && ...` failed, a second `ABS(d.x)` reuses the register the first loaded; with an inline function
+  the second test loads `d.x` again (the ROM, `0x0209ee00`).
+- **A local for a pointer read from another object** (`Car* c = e->unk_4C;`) against the expression repeated
+  (`e->unk_4C->...`, which is loaded once anyway) permutes three scratch registers of the block.
+- **The place of a statement decides which instruction fills a load's delay slot.** `a = c->x >> 6; b = c->y >> 3;
+  if (unk != a) ...` loads both fields first; `a = c->x >> 6; if (unk != a) ...; b = c->y >> 3;` gives the ROM's
+  order, with the constant of the loop that follows (`mov r7, #255`) moved up between the first load and its shift.
+- **The game's vector class is not everywhere** (see "The game's vector class decides the order"): the cross
+  product in `0x0209e470` has the ROM's load order only as NitroSDK's `VEC_CrossProduct` body in an inline function
+  taking pointers (x, y, z computed into locals, then stored); the class's `cross`, a free function taking
+  references and explicit statements all load in another order. The differences of two rows in `0x0209e9b8` do
+  come from the class (`V d = t->row1 - m->row1;`, z, y, x loaded first).
+- **`delete f;` tests for null itself**; an `if (f != 0)` around it is a second test in the code.
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining

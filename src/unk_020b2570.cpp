@@ -15,6 +15,7 @@
 #include "unk_02042aa4.h"
 #include "unk_020065f0.h"
 #include "unk_0208a960.h"
+#include "unk_0209f3d8.h"
 #include "unk_020e54c0.h"
 #include "unk_020ffc58.h"
 #include "unk_027e0bb4.h"
@@ -26,17 +27,6 @@
 #include <nitro/code32.h>
 
 // ---- what the unit uses from elsewhere ----
-
-// The ghosts' class (constructor 0x0209f3d8, src/unk_0209d598.cpp); only what this file uses.
-struct Unk_0209f3d8 : Unk_020065f0 {
-    u8 unk_08[0x17 - 8];
-    u8 unk_17;
-    u8 unk_18[0x94 - 0x18];
-    s32 unk_94;
-    s32 unk_98;
-    u8 unk_9C[0xb8 - 0x9c];
-    u8 unk_B8;
-};
 
 // src/unk_0209d598.cpp.
 struct Unk_020ffc60 {
@@ -93,10 +83,6 @@ extern Unk_027e0bb8* data_027e0bb8;
 extern void* data_027e0bac;
 
 void func_01fffa74(Unk_ov002_0212e598* p, int arg);
-void func_0209f148(Unk_0209f3d8* p, int a, int b, int c);
-void func_0209f2bc(Unk_0209f3d8* p);
-void func_0209f2c8(Unk_0209f3d8* p);
-void func_0209f2e4(Unk_0209f3d8* p);
 void func_ov002_0210bdfc(Unk_027e0bb4_4C* p, s32 v);
 void func_ov002_0210e894(Unk_ov002_0210f04c* p);
 void func_ov002_0210e8ac(Unk_ov002_0210f04c* p);
@@ -396,9 +382,9 @@ void Unk_020b39f4::vf8(BOOL arg) {
             Unk_027e0bb4_Elem* e = func_ov002_02120068(data_027e0bb4, i);
             if (e->unk_AC && e->unk_D4 != 0) {
                 Unk_0209f3d8* g = Unk_020b39f4_ghost(e)->unk_D4.ptr;
-                func_0209f2e4(g);
-                func_0209f148(Unk_020b39f4_ghost(e)->unk_D4.ptr, 1, 0, 0);
-                func_0209f2bc(Unk_020b39f4_ghost(e)->unk_D4.ptr);
+                g->func_0209f2e4();
+                Unk_020b39f4_ghost(e)->unk_D4.ptr->func_0209f148(1, 0, 0);
+                Unk_020b39f4_ghost(e)->unk_D4.ptr->func_0209f2bc();
             }
         }
     }
@@ -433,7 +419,7 @@ void Unk_020b39f4::vf4(int arg) {
             for (int i = 0; i < 3; i++) {
                 Unk_027e0bb4_Elem* e = func_ov002_02120068(data_027e0bb4, i);
                 if (e->unk_AC && e->unk_D4 != 0) {
-                    func_0209f2c8(Unk_020b39f4_ghost(e)->unk_D4.ptr);
+                    Unk_020b39f4_ghost(e)->unk_D4.ptr->func_0209f2c8();
                 }
             }
         }

@@ -19021,14 +19021,14 @@ from:0x0209f32c kind:arm_call to:0x0200395c module:main
 from:0x0209f368 kind:arm_call_thumb to:0x02077270 module:main
 from:0x0209f370 kind:arm_call to:0x02027c38 module:main
 from:0x0209f380 kind:arm_call_thumb to:0x02077280 module:main
-from:0x0209f38c kind:load to:0x020e1c7c module:main
+from:0x0209f38c kind:load to:0x020e1c74 add:0x8 module:main
 from:0x0209f390 kind:load to:0x020db6dc add:0x8 module:main
 from:0x0209f3b4 kind:arm_call_thumb to:0x02077270 module:main
 from:0x0209f3bc kind:arm_call to:0x02027c38 module:main
-from:0x0209f3d0 kind:load to:0x020e1c7c module:main
+from:0x0209f3d0 kind:load to:0x020e1c74 add:0x8 module:main
 from:0x0209f3d4 kind:load to:0x020db6dc add:0x8 module:main
 from:0x0209f464 kind:load to:0x020db6dc add:0x8 module:main
-from:0x0209f468 kind:load to:0x020e1c7c module:main
+from:0x0209f468 kind:load to:0x020e1c74 add:0x8 module:main
 from:0x0209f46c kind:load to:0x020e1c40 module:main
 from:0x0209f48c kind:arm_call to:0x0209f6a0 module:main
 from:0x0209f49c kind:arm_call_thumb to:0x02077280 module:main
