@@ -1512,3 +1512,21 @@ the expression, its operands and its locals over three passes had left it at 5.
   (definition order with one, then rotated); two before gave another order; static or global made no difference.
   The ROM's order was not among them with the initialiser's definition order, so they were left to the ROM, as in
   `src/unk_020aca90.cpp`.
+
+## Found with the sprite context's last stand-in (`0x02081ff4`, 2026-12-10)
+
+Scratch registers of a base pointer and an element pointer made from it (`arr` and `&arr[i]`, both live while the
+element's fields are read), with a sum of two loaded values after them. Tested in a stand-alone file with ~1,900
+shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
+
+- **A named pointer assigned once to the element** (`const T* t = &arr[i];`, or the result of an inline returning
+  it) gets its register after the base's: the base takes the register of the value it was loaded from, the element
+  the next one, whatever the rest of the function looks like.
+- **Without such a name** (the fields read as `arr[i].f` and `arr[i].g`, or the pointer assigned twice:
+  `t = arr; t += i;`) the order of the two follows the operand order of the later `add` of two other values:
+  `add rD, rX, rY` with X the value coloured second. Swapping that sum's operands swaps both pairs at once.
+- The first operand of an emitted `add` of two loaded values is the one coloured second (`offset + data` gives
+  data the lower register). Pointer arithmetic is put pointer first before this (`int + ptr` comes out as
+  `ptr + int`).
+- No shape gave the element first together with the sum's first operand coloured second, which is what the ROM's
+  `0x02081ff4` has; that function is still an `asm` stand-in.
