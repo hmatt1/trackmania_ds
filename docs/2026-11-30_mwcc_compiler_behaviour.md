@@ -789,6 +789,20 @@ the order of their sections, so their order in the object is their order in the 
   expression put the two values in r1/r2 swapped against the ROM; three statements through a `u32` local
   (`v = reg; v &= 0x0fff; v |= x << 12; reg = (u16)v;`) gave the ROM's registers.
 
+## Found with the template copies at `0x020958a4` (2026-12-10)
+
+- **An object can survive as template copies alone.** 0x020958a4..0x02095904 is three copies
+  (`Unk_Ptr<?>`'s destructor, `Unk_Ptr<Unk_0208e034>`'s constructor, `std::string::swap`) and nothing else: the
+  first copies of those names in link order, kept because later objects and overlays call them, while the
+  object's own functions and data were dropped. Reproduced with steering code: a function calling
+  `std::string::swap` first in the file, then a class with an `Unk_Ptr<X>` and an array of `Unk_Ptr<Y>` whose
+  constructor (out of line) is followed by the copies of `Unk_Ptr<X>`'s destructor and `Unk_Ptr<Y>`'s constructor;
+  the class's functions, the function and the copies with earlier names are dropped by the link
+  (`docs/2026-12-10_object_020958a4_notes.md`).
+- **`std::string::swap` is out of line** (MSL `basic_string::swap`, a template member): `a.swap(b)` makes a copy
+  (0x32 bytes Thumb, `if (this != &str)` then the 12-byte rep swapped as a struct) after the class's copies, and
+  the call stays a call.
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining

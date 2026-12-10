@@ -127,8 +127,6 @@ void func_ov002_02116030(Unk_ov002_0212e598* p);
 void func_ov002_0212a500(Unk_ov002_0212e778* p, s32 n, const char* env, const char* mode,
                          std::vector<Unk_0212a500_Str>* files, u8 a, void* b, void* c);
 void func_ov002_02126f50(Unk_ov002_0212e678* p);
-// Swaps two strings' 12 bytes (0x020958d0, in the small object at 0x020958a4..0x02095904, not linked yet).
-void func_020958d0(std::string* a, std::string* b);
 }
 
 // ---- the unit ----
@@ -383,7 +381,7 @@ void Unk_02097188::vf5(int arg) {
     }
     unk_40 = 0;
     std::string s;
-    func_020958d0(&unk_20, &s);
+    unk_20.swap(s);  // std::string::swap: the copy kept is src/unk_020958a4.cpp's (0x020958d0)
     std::vector<std::string> v;
     v.swap(unk_2C);
     func_02091904(data_020ffc44, 0x1000, 0x1000, 0x3f, 0x3f);
