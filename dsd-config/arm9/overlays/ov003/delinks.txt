@@ -20,3 +20,8 @@ src/unk_ov003_02100674.o:
     complete
     .text       start:0x02100674 end:0x02100824
     .data       start:0x02121e6c end:0x02121f80
+
+src/unk_ov003_02100824.o:
+    complete
+    .text       start:0x02100824 end:0x02100a00
+    .data       start:0x02121f80 end:0x021220a0
