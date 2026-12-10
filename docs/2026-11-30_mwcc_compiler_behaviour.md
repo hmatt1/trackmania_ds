@@ -1975,3 +1975,48 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **A local declared first can take a saved register it does not need**: `u32 kind = x & 7;` (not live across a
   call) declared before three pointers that are kept a saved register and pushed one more; declared after them it
   stayed in a scratch register.
+
+## The `.bss` order is the size sort's heapsort (the text node `0x0208b8a4`, 2026-12-10)
+
+- **The "hash-like" order of equal-sized statics is the size sort of "Order of data", nothing else.** The file's
+  data items (`.data`, `.bss`, `.rodata` together) are collected in creation order, put in a list newest first and
+  sorted by size with MSL's `qsort`, a heapsort that is not stable; the object's sections come out in the sorted
+  order. Every item in the batch moves the equal-sized ones, which is why the order changed with any data object
+  added and with the include order, and not with names, uses or `extern` declarations (they make no item). The
+  "rotating ring" of `src/unk_0208b8a4.cpp`, the "C, A, B, D" of the vehicle select and the ten vectors of
+  `src/unk_020aca90.cpp` are all this. A simulator of the sort predicted every compile tried (the vehicle select as committed, and
+  eight variants of the other two files with unused statics of several sizes at several places), section for
+  section.
+- **What is in the batch**, from those fits: the header items in include order (`<nitro.h>`'s `vblank_count$N`, 4;
+  `<algorithm>`'s two nibble tables, 16 each, `count_leading_zero_nibble` first; `<string>`'s two 2-byte `.data`
+  items `@N`), then the file's own data in definition order (an `extern` declaration or an in-class declaration of a
+  static member makes nothing; the definition makes the item), and the vtable of a class whose key function the
+  file defines, made where that function is. Vtables of classes with only inline virtuals, template statics and
+  `allocate`'s strings come in later batches; the string pool is not an item. Unused statics are items too (the
+  link drops them afterwards), so they are the tool for steering.
+- **Method.** (1) Compile the file and list its data sections in section-index order with their sizes (`readelf -S
+  -s`). (2) Write down the creation order (headers, then the definitions); if unsure, fit it: try the candidates in a
+  simulator and keep those that reproduce the compile, then compile two or three variants with unused statics of
+  odd sizes at known places (`static char p[12];`) and keep the candidate that predicts them all. (3) Search unused
+  statics (sizes 1, 2, 3, 4, 6, 8, 12, 16, 24, 32 stand for every relation to the sizes present; places between the
+  items whose order matters) for the ROM's order; exhaustive for up to three or four, random beyond. The simulator is
+  MSL's `qsort` on the list newest first, comparing sizes only:
+
+  ```
+  r = n; l = n/2 + 1;                       /* 1-based */
+  for (;;) {
+      if (l > 1) l--; else { swap(t[l], t[r]); if (--r == 1) return; }
+      j = l;
+      while (2*j <= r) {
+          i = j; j *= 2;
+          if (j < r && size(t[j]) < size(t[j+1])) j++;
+          if (size(t[i]) < size(t[j])) swap(t[i], t[j]); else break;
+      }
+  }
+  ```
+
+  With only equal sizes it gives `n-2, ..., 1, 0, n-1` in creation order, the rule above.
+- **The text node's four vectors** (`src/unk_0208b8a4.cpp`): batch `vblank_count`, the two nibble tables, the two
+  `<string>` items, bf8, bf0, c00, be8, `data_020ffbe4`, the node's vtable (0x20). Two unused 4-byte statics right
+  after the first vector give the ROM's be8, bf0, bf8, c00; the search found that any two items there do it. Linked
+  with the `.init` and `.ctor` (REVISIT on the two ints).

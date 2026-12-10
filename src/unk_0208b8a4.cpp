@@ -1,23 +1,22 @@
-// 0x0208b8a4..0x0208e9e0 (.text), 0x020e1174..0x020e11c4 (.data), 0x020ffbe4..0x020ffbe8 (.bss; the rest of the
-// object's .bss, 0x020ffbe8..0x020ffc08, and its initialiser __sinit_020d3fd4 are left to the ROM, see the REVISIT
-// below): one translation unit, Thumb. The text tree node (Unk_0208e034), with the copies of its vectors
-// and its string pool (0x020e11b0). The font and the layout before it are src/unk_0208a960.cpp.
+// 0x0208b8a4..0x0208e9e0 (.text), 0x020d3fd4..0x020d400c (.init), 0x020db64c..0x020db650 (.ctor),
+// 0x020e1174..0x020e11c4 (.data), 0x020ffbe4..0x020ffc08 (.bss): one translation unit, Thumb. The text tree node
+// (Unk_0208e034), with the copies of its vectors and its string pool (0x020e11b0). The font and the layout before it
+// are src/unk_0208a960.cpp.
 #include "unk_0208a960.h"
 
 // The four directions of the pad: data_020ffbe8 down, data_020ffbf0 right, data_020ffbf8 left, data_020ffc00 up (y
 // grows down the screen).
-// REVISIT: this object's, with its static initialiser (0x020d3fd4..0x020d400c, `.ctor` 0x020db64c), which sets
-// them to (-0xfff, 0), (0x1000, 0), (0, -0xfff), (0, 0x1000) in the order bf8, bf0, c00, be8. Defined here in that
-// order (static Unk_Vec2 data_020ffbf8(-0xfff, 0); ...) they initialise as the ROM's but come out in another .bss
-// order (bf8, be8, bf0, c00, where the ROM has be8, bf0, bf8, c00). Unused statics before or after them rotate the
-// order (none gives the ROM's), static or global makes no difference; as in src/unk_020aca90.cpp, they are left to
-// the ROM's .bss and .init for now.
-extern "C" {
-extern Unk_Vec2 data_020ffbe8;
-extern Unk_Vec2 data_020ffbf0;
-extern Unk_Vec2 data_020ffbf8;
-extern Unk_Vec2 data_020ffc00;
-}
+// Defined in the order the static initialiser (0x020d3fd4) sets them.
+// REVISIT: the two unused ints only steer the .bss order (the ROM's be8, bf0, bf8, c00): the compiler sorts the file's
+// data by size with an unstable heapsort, so equal-sized items come out in an order that depends on every item made
+// before and after them (docs/2026-11-30_mwcc_compiler_behaviour.md). They stand in for whatever else the original
+// file defined; nothing refers to them and the link drops them.
+static Unk_Vec2 data_020ffbf8(-0xfff, 0);
+static int Unk_0208b8a4_unused0;
+static int Unk_0208b8a4_unused1;
+static Unk_Vec2 data_020ffbf0(0x1000, 0);
+static Unk_Vec2 data_020ffc00(0, -0xfff);
+static Unk_Vec2 data_020ffbe8(0, 0x1000);
 
 extern s32 data_020ffbe4;
 
