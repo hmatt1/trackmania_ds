@@ -156,6 +156,8 @@ Done 2026-12-10: `0x0209f8cc`..`0x020a0350` is `src/unk_0209f8cc.cpp` (Unk_020a0
 
 Done 2026-12-10: `0x020aac48`..`0x020aacb0`, the first object of the cameras (`0x020aac48`..`0x020af860`; five objects: this one, the cameras at `0x020aacb0`, `0x020abbc8` and `0x020ac838`, the sprite table `Unk_020ffcac` at `0x020aca90`), is `src/unk_020aac48.cpp` (Unk_020aac9c, a part of an overlay 2 class like gaTrigger's Unk_020a6b1c), linked, 8 of 8 (`docs/2026-12-10_object_020aac48_notes.md`).
 
+Done 2026-12-10: `0x020aacb0`..`0x020abbc8` is `src/unk_020aacb0.cpp` and `src/unk_020aba9c.cpp` (Unk_020abae4, the camera of kind 1, "Chase1"; class in `src/unk_020aacb0.h`), linked without vf7 `0x020aaf88` (a draft, 186 instructions off: `docs/drafts/unk_020aacb0_vf7.cpp.txt`), 7 of 8 (`docs/2026-12-10_object_020aacb0_notes.md`).
+
 Done 2026-12-10: `0x020abbc8`..`0x020ac838` is `src/unk_020abbc8.cpp` and `src/unk_020ac714.cpp` (Unk_020ac75c, the camera of kind 2, "Chase2"; class in `src/unk_020abbc8.h`), linked without vf7 `0x020abe68` (a draft, 80 instructions off: `docs/drafts/unk_020abbc8_vf7.cpp.txt`), 7 of 8 (`docs/2026-12-10_object_020abbc8_notes.md`).
 
 Done 2026-12-10: `0x020ac838`..`0x020aca90` is `src/unk_020ac838.cpp` (Unk_020e2b7c, the camera of kind 4), linked, 6 of 6 (`docs/2026-12-10_object_020ac838_notes.md`).
