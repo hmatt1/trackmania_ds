@@ -1,0 +1,256 @@
+// Draft of func_01fff43c (ITCM 0x01fff43c..0x01fffa74, ARM, 0x638), meant as src/unk_01fff43c.cpp, an ITCM-only unit
+// (listed in dsd-config/arm9/itcm/delinks.txt as `src/unk_01fff43c.o: complete .text start:0x01fff43c
+// end:0x01fffa74` plus `replace unk_01fff43c.o(.text) -> unk_01fff43c.o(.itcm) in .itcm` in lcf_symbols.txt, like
+// basic.o). 2026-12-10, not linked.
+//
+// It also needs src/unk_020a58ac.h's Unk_020a58ac_308 to have `s32 unk_44;` (it has `u8 unk_44[8]`; split it into
+// `s32 unk_44; u8 unk_48[4];`, same layout).
+//
+// State: 41 rows off (python windows/match.py diff build/match/unk_01fff43c.o func_01fff43c 01fff43c), all in one
+// block, 0x3dc..0x48c: the scaled velocity `dv` ((unk_148 - position) * 0x5000 as 64-bit products). Same
+// instructions, other registers: the ROM materialises the constant's high word 0 first (ip) and 0x5000 late (r3);
+// this draft has 0x5000 first (lr) and 0 later (r6), and the products land in other registers. Size, frame,
+// every other instruction match.
+// Tried without effect on that block (all 41..49): the three products in all 6 orders, s first, the helper as
+// operator* (either side), constructor/in-place/out-pointer forms, by-value argument, s as s64/fx32/const local/
+// static const/FX32_CONST(5), the differences as s64 or fx32 locals, the vector through a car local or references,
+// the random number before dv, extra blocks.
+// What got it from 341 to 41 (kept here): the smoothing with cur/tgt locals; `distance` as an inline helper (puts
+// its vector's slot after the others) taking the player's position through an inline getter (the ROM reads it
+// through a pointer); field-by-field operator-; the car read again (p->unk_B4) for each use instead of a local;
+// u and n copied from the car's fields as vectors; the scale as an inline helper on a temporary difference; the
+// random number in a local `r` (otherwise its `& 3` is scheduled late and the function is 4 bytes longer).
+
+// 0x01fff43c..0x01fffa74 (ITCM): one function, func_01fff43c, the only part of its translation unit in the arm9
+// binary. All ARM code.
+//
+// It is slot 9 of overlay 2's vtable at 0x0212d370 (a player of data_027e0bb4, src/unk_027e0bb4.h: the vehicle at
+// unk_B4, the player's index at unk_50) and ends with the call to the base class's slot 9 (0x02110954). The rest of
+// the class's code is overlay 2's (0x021118xx, not delinked), so this file has only the ITCM part.
+// Names are placeholders except where the code shows what a thing is.
+#include <nitro.h>
+
+#define UNK_020069B8_NO_FUNC_02044DB4
+#include "unk_020a58ac.h"
+#include "unk_0205d1ac.h"
+
+#include <nitro/code32.h>
+
+// The players (src/unk_027e0bb4.h); only unk_34 is read here.
+// REVISIT: a view of Unk_027e0bb4 (its header is not included: its Unk_027e0bb4_Elem has no room for the fields
+// this function uses).
+struct Unk_01fff43c_Players {
+    u8 unk_00[0x34];
+    s32 unk_34;  // the index of the player on this console (compared with the player's unk_50)
+};
+
+// Overlay 2's object at the player's unk_4C (src/unk_027e0bb4.h's Unk_027e0bb4_4C).
+struct Unk_01fff43c_4C {
+    u8 unk_000[0x26c];
+    s32 unk_26C;
+    s32 unk_270;
+    u8 unk_274[0x284 - 0x274];
+    fx32 unk_284;
+    s32 unk_288;
+};
+
+// What overlay 2's 0x021108fc returns; only its position (unk_24) is read.
+struct Unk_01fff43c_Target {
+    u8 unk_00[0x24];
+    Unk_020738a0_Vec unk_24;
+};
+
+// The player, overlay 2's class with the vtable 0x0212d370 (derived from Unk_027e0bb4_Elem).
+// REVISIT: only the fields this function uses; 0x00 is the vtable.
+struct Unk_ov002_0212d370 {
+    u8 unk_00[0x4c];
+    Unk_01fff43c_4C* unk_4C;
+    s32 unk_50;
+    u8 unk_54[0x88 - 0x54];
+    Unk_020738a0_Vec unk_88;
+    u8 unk_94[0xa0 - 0x94];
+    fx32 unk_A0;
+    u8 unk_A4[0xb4 - 0xa4];
+    Unk_020a58ac* unk_B4;
+    u8 unk_B8[0xc0 - 0xb8];
+    u8 unk_C0;
+    u8 unk_C1;
+    u8 unk_C2[0xcc - 0xc2];
+    fx32 unk_CC;
+    u8 unk_D0[0xd8 - 0xd0];
+    fx32 unk_D8;
+    u8 unk_DC[0xe5 - 0xdc];
+    u8 unk_E5;
+    u8 unk_E6[0xec - 0xe6];
+    u8 unk_EC;
+    fx32 unk_F0;
+    s32 unk_F4;
+};
+
+// Overlay 2's object data_ov002_0212e5bc (0x318 bytes, made on first use).
+struct Unk_ov002_02119484 {
+    u8 unk_00[0x318];
+    Unk_ov002_02119484();
+};
+
+// The Rumble Pak's requests (src/unk_020a759c.cpp), made on first use.
+struct Unk_020a79ac {
+    u8 unk_00[0x48];
+    Unk_020a79ac();
+};
+
+// One of data_027e0bac's items (overlay 2's 0x0211dc34 gives them); only unk_84 is written here.
+struct Unk_01fff43c_Item {
+    u8 unk_00[0x84];
+    u8 unk_84;
+};
+struct Unk_027e0bac;
+
+struct Unk_020f35e0_View {
+    u8 unk_00[0x20];
+    Unk_0205d338 unk_20;  // a random number generator
+};
+
+extern "C" {
+extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern Unk_01fff43c_Players* data_027e0bb4;
+extern Unk_020a79ac* data_020ffca4;
+extern Unk_020f35e0_View* data_020f35e0;
+extern fx32 data_020f3638;  // the frame time
+extern Unk_027e0bac* data_027e0bac;
+
+s32 func_020a0410(Unk_020a58ac* p, int i);
+void func_020a7614(Unk_020a79ac* p, s32 a);
+void func_020a78ac(Unk_020a79ac* p, s32 a);
+void func_ov002_021118b4(Unk_ov002_0212d370* p);
+void func_ov002_02110bd8(Unk_ov002_0212d370* p, Unk_020a58ac_Mtx* m);
+void func_ov002_02110954(Unk_ov002_0212d370* p, s32 a);
+Unk_01fff43c_Target* func_ov002_021108fc(Unk_ov002_0212d370* p);
+void func_ov002_0210cbcc(Unk_01fff43c_4C* p, BOOL b);
+void func_ov002_0210cb80(Unk_01fff43c_4C* p, BOOL b);
+void func_ov002_02117d08(Unk_ov002_02119484* p, BOOL a, BOOL b, BOOL c);
+void func_ov002_02116f7c(Unk_ov002_02119484* p);
+void func_ov002_02116ffc(Unk_ov002_02119484* p, s32 r, VecFx32* v, fx32 a, fx32 dot);
+Unk_01fff43c_Item* func_ov002_0211dc34(Unk_027e0bac* p, int i);
+s32 func_ov002_0211dc30(Unk_027e0bac* p);
+void func_ov002_0211d9b0(Unk_027e0bac* p, int a);
+void func_ov002_0211dc3c(Unk_027e0bac* p, s32 a, s32 b);
+}
+
+static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
+    if (data_ov002_0212e5bc == 0) {
+        data_ov002_0212e5bc = new Unk_ov002_02119484();
+    }
+    return data_ov002_0212e5bc;
+}
+
+static inline Unk_020a79ac* Unk_020a79ac_getInstance() {
+    if (data_020ffca4 == 0) {
+        data_020ffca4 = new Unk_020a79ac();
+    }
+    return data_020ffca4;
+}
+
+#define V3(f) (*(Unk_020738a0_Vec*)&(f))
+
+static inline Unk_020738a0_Vec operator-(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
+    Unk_020738a0_Vec d;
+    d.x = a.x - b.x;
+    d.y = a.y - b.y;
+    d.z = a.z - b.z;
+    return d;
+}
+
+static inline fx32 Unk_01fff43c_distance(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
+    Unk_020738a0_Vec d(a.x - b.x, a.y - b.y, a.z - b.z);
+    return VEC_Mag(&d);
+}
+
+static inline Unk_020738a0_Vec Unk_01fff43c_scale(const Unk_020738a0_Vec& v, s64 s) {
+    Unk_020738a0_Vec r;
+    r.x = (fx32)((v.x * s + 0x800) >> FX32_SHIFT);
+    r.y = (fx32)((v.y * s + 0x800) >> FX32_SHIFT);
+    r.z = (fx32)((v.z * s + 0x800) >> FX32_SHIFT);
+    return r;
+}
+
+static inline const Unk_020738a0_Vec& Unk_01fff43c_pos(const Unk_ov002_0212d370* p) {
+    return p->unk_88;
+}
+
+#include <nitro/itcm_begin.h>
+
+// 0x01fff43c: vtable slot 9 of the player class (0x0212d370).
+// REVISIT: a virtual member function; written as a function on a pointer because only the fields used are known.
+extern "C" void func_01fff43c(Unk_ov002_0212d370* p, s32 a) {
+    p->unk_E5 = 0;
+    Unk_01fff43c_4C* m = p->unk_4C;
+    Unk_ov002_02119484* o = Unk_ov002_02119484_getInstance();
+    Unk_01fff43c_Players* players = data_027e0bb4;
+    func_ov002_021118b4(p);
+    func_ov002_02110bd8(p, &p->unk_B4->unk_0D4);
+    Unk_020a58ac_308* s = p->unk_B4->unk_308;
+    m->unk_288 = s->unk_34;
+    fx32 cur = m->unk_284;
+    fx32 tgt = s->unk_44;
+    fx32 k = cur > tgt ? 0x4cd : 0x19a;
+    m->unk_284 = cur + FX_Mul(tgt - cur, k);
+    func_ov002_0210cbcc(m, (p->unk_C1 && s->unk_34 >= 0) || (p->unk_C0 && s->unk_34 < 0));
+    func_ov002_0210cb80(m, s->unk_34 < 0);
+    m->unk_26C = p->unk_B4->unk_220;
+    m->unk_270 = p->unk_B4->unk_224;
+    if (players->unk_34 == p->unk_50) {
+        s32 w2 = func_020a0410(p->unk_B4, 2);
+        s32 w3 = func_020a0410(p->unk_B4, 3);
+        BOOL b = w2 == 0 || w3 == 0;
+        BOOL c = w2 != 0 || w3 != 0;
+        s32 v = p->unk_B4->unk_224;
+        BOOL fast = v > 0x1666 || v < -0x1665;
+        func_ov002_02117d08(o, fast && p->unk_B4->unk_104, b, c);
+        if (fast && p->unk_B4->unk_104) {
+            func_020a78ac(Unk_020a79ac_getInstance(), v);
+        }
+        if (p->unk_A0 > p->unk_D8) {
+            p->unk_D8 = p->unk_A0;
+        }
+        if (p->unk_B4->unk_36C && p->unk_B4->unk_234 > 0x2000 && p->unk_CC <= 0) {
+            if (Unk_01fff43c_distance(Unk_01fff43c_pos(p), func_ov002_021108fc(p)->unk_24) > 50) {
+                func_020a7614(Unk_020a79ac_getInstance(), 0x14000);
+                func_ov002_02116f7c(o);
+                p->unk_CC = 0x800;
+            }
+        } else if (p->unk_B4->unk_30C && p->unk_CC <= 0) {
+            Unk_020738a0_Vec u(V3(p->unk_B4->unk_13C));
+            u.normalize();
+            Unk_020738a0_Vec n(V3(p->unk_B4->unk_228));
+            n.normalize();
+            Unk_020738a0_Vec dv = Unk_01fff43c_scale(V3(p->unk_B4->unk_148) - p->unk_B4->unk_0D4.row3, 0x5000);
+            s32 r = data_020f35e0->unk_20.func_0205d2ac() & 3;
+            func_ov002_02116ffc(o, r, &dv, p->unk_A0, u.dot(n));
+            p->unk_CC = 0x800;
+        }
+    }
+    if (p->unk_CC > 0) {
+        p->unk_CC -= data_020f3638;
+    }
+    Unk_027e0bac* items = data_027e0bac;
+    if (p->unk_B4 != 0 && p->unk_B4->unk_36A && !p->unk_EC) {
+        func_ov002_0211dc34(items, 3)->unk_84 = 1;
+        p->unk_F4 = func_ov002_0211dc30(items);
+        func_ov002_0211d9b0(items, 0);
+        func_ov002_0211dc3c(items, 3, 0x1800);
+        p->unk_EC = 1;
+        p->unk_F0 = 0x333;
+    } else if (p->unk_EC && !p->unk_B4->unk_36A) {
+        p->unk_F0 -= data_020f3638;
+        if (p->unk_F0 < 0) {
+            p->unk_EC = 0;
+            func_ov002_0211d9b0(items, 1);
+            func_ov002_0211dc3c(items, p->unk_F4, 0x20cd);
+            func_ov002_0211dc34(items, 3)->unk_84 = 0;
+        }
+    }
+    func_ov002_02110954(p, a);
+}
+
+#include <nitro/itcm_end.h>
