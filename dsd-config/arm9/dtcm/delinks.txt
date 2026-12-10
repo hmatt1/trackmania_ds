@@ -44,7 +44,7 @@ dtcm/unk_02046e5c_dtcm.o:
     .bss        start:0x027e04a4 end:0x027e0504
 
 dtcm/unk_02060e30_dtcm.o:
-    .bss        start:0x027e050c end:0x027e088c
+    .bss        start:0x027e0508 end:0x027e088c
 
 dtcm/unk_02071d9c_dtcm.o:
     .bss        start:0x027e0890 end:0x027e089c

@@ -1,5 +1,6 @@
 // 0x02060e30..0x02063748 (.text), 0x020d3880..0x020d3890 (.init), 0x020db5fc..0x020db600 (.ctor),
-// 0x020ded30..0x020dee88 (.data), DTCM 0x027e050c..0x027e088c (.bss): one translation unit, Thumb.
+// 0x020ded30..0x020dee88 (.data), DTCM 0x027e0508..0x027e088c (.bss; 0x027e0508 since 2026-12-10,
+// docs/2026-12-10_dtcm_notes.md): one translation unit, Thumb.
 //
 // The sound object behind data_020f35d8: NitroSystem's sound archive, heap and players, with the names of the
 // archive's sequences, sequence archives, streams and wave archives (four vectors of name and number, and one of
@@ -22,6 +23,14 @@ Unk_027e050c data_027e050c;
 #include <nitro/dtcm_end.h>
 
 #include "unk_020ded30.h"
+
+// The Unk_020ded30 NitroMain makes (src/unk_02003000.cpp, 0x020033a0); src/unk_02063748.cpp reads it.
+// REVISIT: that this object defines it is read from the DTCM order, not shown: it stands right before this
+// object's pool; NitroMain's other DTCM pointers stand with their classes' files too
+// (docs/2026-12-10_dtcm_notes.md).
+#include <nitro/dtcm_begin.h>
+Unk_020ded30* data_027e0508;
+#include <nitro/dtcm_end.h>
 
 Unk_020ded30::Unk_020ded30() : unk_10C(0), unk_110(0) {
     NNS_SndInit();
