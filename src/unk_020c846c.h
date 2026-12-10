@@ -1,8 +1,8 @@
 // Unk_020c846c: the base of the three screens after it (vtables 0x020e4444, 0x020e44e0, 0x020e45ec), derived from
-// Unk_020bb914 (src/unk_020bb914.h). Its object is 0x020c70c0..0x020ca350 (.data 0x020e42b0..0x020e4440), still a
-// draft: its inline functions are ARM copies at the start (0x020c70c0..0x020c7480), its own functions Thumb, then
-// the copies of std::sort for its items (0x020c84fc..0x020ca350). Its vtable has two slots more than the base's:
-// vf28 (shows an item's details in the three text nodes unk_D8..unk_E0) and vf29.
+// Unk_020bb914 (src/unk_020bb914.h). Its object is src/unk_020c70c0.cpp (0x020c70c0..0x020ca350, .data
+// 0x020e42b0..0x020e443c): its inline functions are ARM copies at the start (0x020c70c0..0x020c7480), its own functions
+// Thumb, then the copies of std::sort for its items (0x020c84fc..0x020ca350). Its vtable has two slots more than the
+// base's: vf28 (shows an item's details in the three text nodes unk_D8..unk_E0) and vf29.
 // The items are saved entries of data_020ffdc8 (Unk_02042720): func_020c767c adds entry i with its name copied to
 // unk_FC[i]; vf9 keeps the entry chosen in unk_C0. unk_B8 picks one of three orders for the items (vf15).
 // Names are placeholders except where the code shows what a thing is.
@@ -32,13 +32,14 @@ struct Unk_020c846c_ov002 {
 extern "C" Unk_020c846c_ov002* data_ov002_0212e240;
 
 // The two orders the items are sorted by (0x020c7480: the saved dates, newest first; 0x020c7548: the names).
-// REVISIT: C names, as their real names are not known.
+// They take the items by value: the ROM's std::sort copies make a copy of both items for every call (the item is
+// passed as the address of a temporary, see src/unk_020bb914.h). REVISIT: C names, as their real names are not known.
 extern "C" {
-bool func_020c7480(const Unk_020bb9d0& a, const Unk_020bb9d0& b);
-bool func_020c7548(const Unk_020bb9d0& a, const Unk_020bb9d0& b);
+bool func_020c7480(Unk_020bb9d0 a, Unk_020bb9d0 b);
+bool func_020c7548(Unk_020bb9d0 a, Unk_020bb9d0 b);
 }
 
-typedef bool (*Unk_020c846c_Cmp)(const Unk_020bb9d0& a, const Unk_020bb9d0& b);
+typedef bool (*Unk_020c846c_Cmp)(Unk_020bb9d0 a, Unk_020bb9d0 b);
 typedef std::vector<Unk_020bb9d0> Unk_020c846c_Vec;
 
 // REVISIT: std::sort's copies are made in the base's object (0x020c84fc, 0x020c9018); the derived classes' files only
@@ -98,6 +99,9 @@ struct Unk_020c846c : Unk_020bb914 {
     virtual s32 vf29() { return 0; }
 
     void func_020c767c(Unk_020bb914_Items* items, int kind, int i);
+    // REVISIT: a guess. func_020c767c forms the name's address twice (once to fill it, once for the item); read
+    // through a const accessor the second is not merged with the first.
+    char* nameOf(int i) const { return (char*)unk_FC[i].unk_00; }
     void func_020c8048();
     void func_020c8120();
 };

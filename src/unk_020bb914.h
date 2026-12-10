@@ -17,22 +17,32 @@
 struct Unk_020bb9d0_Text {
     char unk_00[12];
     operator char*() { return unk_00; }
-// REVISIT: the copy constructors only for docs/drafts/unk_020c70c0.cpp.txt, where std::sort's copies call the item's
-// out of line (0x020ca1d8); the ROM's swap (0x020c8f0c) is still not matched with them.
-#ifdef UNK_020BB9D0_COPY
-    Unk_020bb9d0_Text() {}
-    Unk_020bb9d0_Text(const Unk_020bb9d0_Text& o) {
-        for (int i = 0; i < 12; i++) {
-            unk_00[i] = o.unk_00[i];
-        }
-    }
-#endif
+};
+
+// REVISIT: stand-ins for src/unk_020c70c0.cpp's std::sort copies (only under UNK_020BB9D0_COPY; the other files
+// see two s32; docs/2026-12-07_object_020c70c0_notes.md). The ROM copies an item member by member with a generated
+// copy constructor (0x020ca1d8 is its out-of-line copy), passes items by value as the address of a temporary, and
+// std::swap (0x020c8f0c) keeps only word 0 of its temporary in a register. That needs an aggregate without a copy
+// constructor right after unk_00 and a member with a user copy constructor anywhere after it; which members they
+// really are, and their types, is not known.
+struct Unk_020bb9d0_04 {
+    s32 unk_00;
+};
+struct Unk_020bb9d0_08 {
+    s32 unk_00;
+    Unk_020bb9d0_08() {}
+    Unk_020bb9d0_08(const Unk_020bb9d0_08& o) : unk_00(o.unk_00) {}
 };
 
 struct Unk_020bb9d0 {
     const char* unk_00;
+#ifdef UNK_020BB9D0_COPY
+    Unk_020bb9d0_04 unk_04;
+    Unk_020bb9d0_08 unk_08;
+#else
     s32 unk_04;
     s32 unk_08;
+#endif
     u8 unk_0C;
     s32 unk_10;
     s32 unk_14;
@@ -50,12 +60,6 @@ struct Unk_020bb9d0 {
     Unk_020bb9d0(const char* name, s32 a, s32 b, u8 c);
     // 0x020bb9a0: the same with the text itself. REVISIT: the parameter's type only has to differ from the name's.
     Unk_020bb9d0(char* text, s32 a, s32 b, u8 c);
-#ifdef UNK_020BB9D0_COPY
-    Unk_020bb9d0(const Unk_020bb9d0& o)
-        : unk_00(o.unk_00), unk_04(o.unk_04), unk_08(o.unk_08), unk_0C(o.unk_0C), unk_10(o.unk_10), unk_14(o.unk_14),
-          unk_18(o.unk_18), unk_19(o.unk_19), unk_28(o.unk_28), unk_2C(o.unk_2C), unk_30(o.unk_30), unk_34(o.unk_34), unk_38(o.unk_38),
-          unk_3C(o.unk_3C), unk_40(o.unk_40), unk_44(o.unk_44) {}
-#endif
 };
 
 // The items (unk_64): a vector of Unk_020bb9d0 (begin, size, capacity).

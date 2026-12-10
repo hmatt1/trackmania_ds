@@ -1,12 +1,14 @@
-// Draft of src/unk_020c70c0.cpp (0x020c70c0..0x020ca350, .data 0x020e42b0..0x020e443c): Unk_020c846c, the base of
+// Unk_020c846c (0x020c70c0..0x020ca350, .data 0x020e42b0..0x020e443c), linked: the base of
 // the save and load screens (src/unk_020ca350.cpp, src/unk_020ca6cc.cpp, src/unk_020cac14.cpp); see
 // docs/2026-12-07_object_020c70c0_notes.md.
 //
 // One translation unit: the class's inline functions are ARM copies first (src/unk_020c846c.h defines the class between
 // nitro/code32.h and nitro/codereset.h: D1, vf10, vf19, vf20, vf29, D0), then its Thumb functions in the reverse of their
-// order here, then the copies of std::sort for its items (with plain and with reverse iterators).
+// order here, then the copies of std::sort for its items (with plain and with reverse iterators). The two orders take
+// their items by value; UNK_020BB9D0_COPY gives the item the member types the ROM's copies need (src/unk_020bb914.h).
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
+#include <string.h>
 #include <nitro/fx/fx.h>
 
 #define UNK_020C846C_OWN
@@ -51,6 +53,12 @@ inline const char* func_020c846c_text(const char* name) {
 }
 
 // ---- the unit ----
+
+// REVISIT: a stand-in for the string pool, as in src/unk_020c5718.cpp: the ROM's pool ends with "vector length
+// error" (most likely from a std::vector<Unk_020bb9d0>::push_back copy the link dropped).
+const char* func_020c70c0_standin() {
+    return "vector length error";
+}
 
 Unk_020c846c::Unk_020c846c(u32 index)
     : Unk_020bb914(index), unk_B4(0), unk_B8(0), unk_BC(0), unk_C0(-1), unk_C4(2), unk_C8(0x74), unk_CC(0x77),
@@ -290,13 +298,19 @@ void Unk_020c846c::func_020c767c(Unk_020bb914_Items* items, int kind, int i) {
     if (kind == 0) {
         flags = ((1 << d->func_020d1a30(i)) << 2) | 1;
     } else if (kind == 1) {
-        flags = ((1 << data_020ffc58->unk_20) << 2) | 2;
+        // REVISIT: the one-pass loop stands for whatever made the ROM load the environment before the 1 (see "Argument
+        // before the object" in docs/2026-11-30_mwcc_compiler_behaviour.md).
+        s32 env;
+        for (int k = 0; k < 1; k++) {
+            env = data_020ffc58->unk_20;
+        }
+        flags = ((1 << env) << 2) | 2;
     }
     if ((unk_BC & flags) == 0 && kind == 0) {
         Unk_02093828 r;
         d->func_020d199c(i, &r);
-        unk_FC[i] = *(Unk_020c846c_Name*)r.unk_14;  // REVISIT: the record's name as the same struct
-        Unk_020bb9d0 item(unk_FC[i].unk_00, unk_CC, 2, 0);
+        memcpy(unk_FC[i].unk_00, r.unk_14, 12);
+        Unk_020bb9d0 item(nameOf(i), unk_CC, 2, 0);
         item.unk_10 = i;
         item.unk_14 = flags;
         item.unk_34 = 0x14000;
@@ -337,14 +351,14 @@ void Unk_020c846c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     }
 }
 
-bool func_020c7548(const Unk_020bb9d0& a, const Unk_020bb9d0& b) {
+bool func_020c7548(Unk_020bb9d0 a, Unk_020bb9d0 b) {
     if (func_0208a368(a.unk_00, b.unk_00) < 0) {
         return 1;
     }
     return 0;
 }
 
-bool func_020c7480(const Unk_020bb9d0& a, const Unk_020bb9d0& b) {
+bool func_020c7480(Unk_020bb9d0 a, Unk_020bb9d0 b) {
     Unk_02042720* d = data_020ffdc8;
     Unk_02093828 ra;
     d->func_020d199c(a.unk_10, &ra);

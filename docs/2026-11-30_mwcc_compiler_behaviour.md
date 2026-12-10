@@ -659,6 +659,32 @@ the order of their sections, so their order in the object is their order in the 
   name an earlier unit emits makes a copy appear there and the ROM move. A function at a unit's edge that only
   overlays refer to: look for it in the section order of the objects on both sides (`match.obj_functions`).
 
+## Found finishing the save/load screens' base (`0x020c70c0`, 2026-12-09)
+
+- **A template copy three times the draft's size with a huge frame: check for parameters by value.** `std::sort`
+  with a comparator was 0xa10 bytes with a 1268-byte frame in the ROM against 0x294 in the draft. The comparator
+  takes its two items by value; the item has a non-trivial copy constructor, so each call copies both to
+  temporaries and passes their addresses. The comparator's own code reads through pointers either way, so it
+  matches as `const T&` too and says nothing. Tiny iterator functions the ROM keeps out of line (`operator=`,
+  `++`, `!=`) are a second sign (probably the copies make the helpers too big to inline them).
+- **A generated copy constructor is recognisable**: member by member in declaration order, a `char[12]` inside a
+  struct member as a pointer loop that counts down from 12 (`ldrb; adds; strb; adds; subs; cmp #0; bne`). A loop
+  written in a copy constructor indexes upward (`ldrsb [base, i]; cmp i, #12; blt`). It is generated member by
+  member (and the class passed by address) when any member has a user copy constructor; it can stay out of line.
+- **Member-by-member copies into a local: the scalar members before the first aggregate member are kept in
+  registers or spill slots, the rest are stored in the local.** In `std::swap`'s `T tmp(a); a = b; b = tmp;` the
+  ROM keeps word 0 in a register and stores the other 15 members (frame = the item plus 4). With the first
+  aggregate (a 12-char struct) at 0x19 seven scalars were spilled; with a one-word struct at 0x04 only word 0
+  is. A member with a user copy constructor does not count as that aggregate: placed before it, every member is
+  stored. Same family as "A struct copy into a local drops the scalar members before the first aggregate member"
+  (race result screens). When a copy keeps the first few words in registers, the member after them is a struct.
+- **A const inline accessor is a different form from a non-const one** (method 1 of the hot seat race again):
+  `nameOf(i) const` gave a second `base + i * 12` from the kept product where `unk_FC[i]`, a reference, a pointer
+  local and a non-const accessor all shared the first address, and it moved `this` and a parameter to the ROM's
+  registers on the way (`0x020c767c`).
+- **`memcpy` of a constant size reuses a multiplier as its count**: `memcpy(a[i].name, src, 12)` with 12-byte
+  elements is `movs r2, #12; muls r1, r2; ...; subs r2, #1` in the ROM.
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining
