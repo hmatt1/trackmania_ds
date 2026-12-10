@@ -158,10 +158,10 @@ void Unk_020c4580::vf4(int arg) {
     Unk_020bb914::vf4(arg);
     s32 id;
     // The selected node's id. The node is released right after its pointer was read: the ROM decrements through a
-    // second read of the pointer and tests the count through the first (Unk_Ptr's destructor, src/unk_0208a960.h).
+    // second read of the pointer and tests the count through the first (Unk_020ba574_Ptr, src/unk_0208a960.h).
     {
         Unk_Ptr<Unk_02090a08> t = func_020b9428();
-        Unk_Ptr<Unk_0208e034> n = t.ptr->func_020ba574();
+        Unk_020ba574_Ptr<Unk_0208e034> n = t.ptr->func_020ba574();
         id = n.ptr != 0 ? n->unk_08 : -1;
     }
     Unk_02093828* g = &data_ov002_0212e598->unk_0004;

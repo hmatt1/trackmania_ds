@@ -40,9 +40,6 @@ Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 int func_0208a368(const char* a, const char* b);
 u32 func_02057a08(Unk_02057d90* p);
 Unk_0203fb84_T<Unk_020578d4>* func_02057a0c(Unk_02057d90* p);
-// The base's (docs/drafts/unk_020b8b00.cpp.txt), not declared for the derived files.
-void func_020b92c4(Unk_020bb914* p);
-void func_020b9bb8(Unk_020bb914* p);
 }
 
 // A text by its name (data_020ffbe0's).
@@ -175,10 +172,10 @@ void Unk_020c846c::vf14(s32 r) {
         } else if (unk_B8 == 2) {
             func_02090c38(&unk_E4->unk_88[0], func_02091090(data_020ffc08, 0x9e));
         }
-        func_020b92c4(this);
+        func_020b92c4();
         vf15(&unk_64, (Unk_020bb914_15*)unk_2C);
         vf16(func_020ba594(), func_020b9428());
-        func_020b9bb8(this);
+        func_020b9bb8();
         vf18();
         vf28(unk_10);
         break;
@@ -207,10 +204,10 @@ void Unk_020c846c::vf14(s32 r) {
             } else if (k == 3) {
                 func_02090c38(&unk_E8->unk_88[0], func_02091090(data_020ffc08, 0x96));
             }
-            func_020b92c4(this);
+            func_020b92c4();
             vf15(&unk_64, (Unk_020bb914_15*)unk_2C);
             vf16(func_020ba594(), func_020b9428());
-            func_020b9bb8(this);
+            func_020b9bb8();
             vf18();
             vf28(unk_10);
         }

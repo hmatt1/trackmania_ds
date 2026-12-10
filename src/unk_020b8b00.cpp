@@ -1,4 +1,4 @@
-// DRAFT (docs/drafts/unk_020b8b00.cpp.txt; notes docs/2026-12-08_object_020b8b00_notes.md): not linked.
+// Notes: docs/2026-12-08_object_020b8b00_notes.md.
 //
 // 0x020b8b00..0x020bc444 (.text), .rodata 0x020db554..0x020db574, .data 0x020e3124..0x020e324c: the object of the
 // base screen class Unk_020bb914 (src/unk_020bb914.h). Its small virtual functions are ARM copies at the start, then
@@ -54,9 +54,7 @@ struct Unk_020bb914_70;  // the second vector's element (src/unk_020bb914.h)
                                                                                                                      \
     void func_020ba7d4();                                                                                            \
     void func_020ba8c8(int side);                                                                                    \
-    void func_020b9bb8();                                                                                            \
     void func_020b952c(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);                                            \
-    void func_020b92c4();                                                                                            \
     Unk_020bb914_70 func_020b8f50(u32 i, const Unk_Vec2* pos);                                                       \
     void func_020b8c88(Unk_020bb914_70* r, u32 i);
 
@@ -144,6 +142,16 @@ void Unk_020bb914::vf2(u32 flags) {
     }
 }
 
+void Unk_020bb914::vf6(u32 flags) {
+    Unk_02042750::vf6(flags);
+    if ((flags & 2) && unk_98) {
+        vf27(unk_80, unk_84);
+        func_020ba7d4();
+        unk_80 = (Unk_02090a08*)0;
+        unk_84 = (Unk_02090a08*)0;
+    }
+}
+
 void Unk_020bb914::vf3(int arg) {
     if (arg != 81 && arg != 117) {
         unk_14 = arg;
@@ -206,16 +214,6 @@ void Unk_020bb914::vf5(int arg) {
     if (arg == 86) {
         data_020e54c4->vf73(0);
         data_020e54c4->vf73(1);
-    }
-}
-
-void Unk_020bb914::vf6(u32 flags) {
-    Unk_02042750::vf6(flags);
-    if ((flags & 2) && unk_98) {
-        vf27(unk_80, unk_84);
-        func_020ba7d4();
-        unk_80 = (Unk_02090a08*)0;
-        unk_84 = (Unk_02090a08*)0;
     }
 }
 
@@ -368,7 +366,7 @@ void Unk_020bb914::vf7(u32 a, s32 b, s32 c, s32 d, s32 e) {
 
 // REVISIT: the number of a menu's selected node (-1: none); a helper for the temporary's place on the stack.
 static inline s32 Unk_selectedOf(Unk_02090a08* m) {
-    Unk_Ptr<Unk_0208e034> p = m->func_020ba574();
+    Unk_020ba574_Ptr<Unk_0208e034> p = m->func_020ba574();
     return p.ptr != 0 ? (s32)p.ptr->unk_08 : -1;
 }
 
@@ -457,16 +455,17 @@ void Unk_020bb914::vf25(int arg) {
                 unk_70[j - 1] = unk_70[j];
                 unk_70[j - 1].unk_08.ptr->func_0208c4d8(1);
             }
-            Unk_Vec2 pos(unk_2C.unk_20, unk_2C.unk_18 + (unk_2C.unk_10 - 1) * step);
-            Unk_020bb914_70 e = func_020b8f50(unk_70[unk_2C.unk_10 - 2].unk_00.ptr->unk_08 + 1, &pos);
+            Unk_020bb914_70 e = func_020b8f50(unk_70[unk_2C.unk_10 - 2].unk_00.ptr->unk_08 + 1,
+                                              &Unk_Vec2(unk_2C.unk_20, unk_2C.unk_18 + (unk_2C.unk_10 - 1) * step));
             e.unk_08.ptr->func_0208c4d8(0);
             func_020b9428().ptr->func_0209073c(e.unk_00);
             unk_70[unk_2C.unk_10 - 1] = e;
             moved = TRUE;
         }
-        if (sel == unk_70[0].unk_00.ptr->unk_08 && sel > 0) {
+        s32 first = unk_70[0].unk_00.ptr->unk_08;
+        if (sel == first && first > 0) {
             func_020b9428().ptr->func_020905a8(unk_70[unk_70.size() - 1].unk_00);
-            for (s32 j = unk_70.size() - 2; j >= 0; j--) {
+            for (int j = unk_70.size() - 2; j >= 0; j--) {
                 unk_70[j].unk_00.ptr->unk_68 = 0;
                 s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->unk_30.x;
                 unk_70[j].unk_00.ptr->func_0208c7ec(unk_2C.unk_20 - w, unk_2C.unk_18 + (j + 1) * step, 4);
@@ -474,8 +473,7 @@ void Unk_020bb914::vf25(int arg) {
                 unk_70[j + 1].unk_08.ptr->func_0208c4d8(1);
             }
             unk_70[unk_70.size() - 1].unk_08.ptr->func_0208c4d8(0);
-            Unk_Vec2 pos(unk_2C.unk_20, unk_2C.unk_18);
-            Unk_020bb914_70 e = func_020b8f50(unk_70[1].unk_00.ptr->unk_08 - 1, &pos);
+            Unk_020bb914_70 e = func_020b8f50(unk_70[1].unk_00.ptr->unk_08 - 1, &Unk_Vec2(unk_2C.unk_20, unk_2C.unk_18));
             func_020b9428().ptr->func_0209073c(e.unk_00);
             unk_70[0] = e;
             moved = TRUE;
@@ -616,8 +614,9 @@ void Unk_020bb914::func_020b952c(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> 
 
 // 0x020b9448 is std::vector<Unk_020bb9d0>::push_back: the derived classes' vf15 call it, and the link keeps this
 // object's copy for all of them.
-// REVISIT: nothing in this object's known code calls push_back, so this unused function stands in for whatever made
-// the copy here (it places the copy and its helpers, 0x020b9448..0x020b9528, between the neighbours).
+// REVISIT: nothing in this object's code in the ROM calls push_back, so this unused function stands in for whatever
+// made the copy here (it places the copy and its helpers, 0x020b9448..0x020b9528, between the neighbours). The link
+// drops it, as the ROM's link would have dropped an unused function of the original, so it is not in the ROM.
 void func_020b9448_standin(Unk_020bb914_Items* items, const Unk_020bb9d0* item) {
     items->push_back(*item);
 }
@@ -627,10 +626,9 @@ void Unk_020bb914::func_020b92c4() {
     Unk_Ptr<Unk_02090a08> t = func_020b9428();
     for (u32 i = 0; i < unk_70.size(); i++) {
         t->func_020905a8(unk_70[i].unk_00);
-        // REVISIT: the ROM builds the empty element once before the loop (zeros from i), folds the fields' self-test
-        // to `!= 0` and never destroys it; a temporary here, a named local inside or before the loop, per-field
-        // resets and user-declared ctor/dtor on the element all construct and destroy it each time (notes).
-        unk_70[i] = Unk_020bb914_70();
+        unk_70[i].unk_00 = 0;
+        unk_70[i].unk_04 = 0;
+        unk_70[i].unk_08 = 0;
     }
     unk_70.clear();
     unk_64.clear();

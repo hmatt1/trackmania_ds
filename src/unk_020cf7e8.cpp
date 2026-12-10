@@ -60,12 +60,6 @@ struct Unk_020bce94_Rec {
     s32 unk_18;
 };
 
-// REVISIT: a stand-in, as Unk_02097188_NcgrKey in src/unk_02095904.cpp: the ROM builds the backgrounds' keys
-// through the key's base-object constructor (C2, 0x020439ac).
-struct Unk_020cf7e8_BgKey : Unk_020069b8_T<Unk_020f3600> {
-    Unk_020cf7e8_BgKey(const char* str) : Unk_020069b8_T<Unk_020f3600>(str) {}
-};
-
 extern "C" {
 extern Unk_027e0bfc* data_027e0bfc;
 
@@ -233,7 +227,7 @@ void Unk_020d0734::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 void Unk_020d0734::vf3(int arg) {
     Unk_ov003_0211113c::vf3(arg);
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
-    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C, Unk_020cf7e8_BgKey(data_020e4ef8), 6);
+    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C, Unk_020069b8_T<Unk_020f3600>(data_020e4ef8), 6);
     switch (arg) {
     case 121:
     case 122:
@@ -245,7 +239,7 @@ void Unk_020d0734::vf3(int arg) {
     g->vf78(1);
     Unk_setClear(g, 0x1000, 0x1000, 0x1000, 0);
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_04);
-    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_04, Unk_020cf7e8_BgKey(data_020e4ef4), 3);
+    func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_04, Unk_020069b8_T<Unk_020f3600>(data_020e4ef4), 3);
     Unk_020dd464_7B8 a(0x47b, 0x47b, 0x47b, 0x1000);
     Unk_020dd464_7B8 b(0x852, 0x852, 0x852, 0x1000);
     Unk_020dd464_7B8 c;

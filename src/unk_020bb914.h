@@ -104,7 +104,7 @@ struct Unk_020bb914 : Unk_02042750 {
     u8 unk_7C;
     u8 unk_7D[0xb4 - 0x7d];
 #else
-    // The base's own object (draft docs/drafts/unk_020b8b00.cpp.txt) sees the full layout; the same bytes.
+    // The base's own object (src/unk_020b8b00.cpp) sees the full layout; the same bytes.
     UNK_020BB914_OWN_FIELDS
 #endif
 
@@ -158,6 +158,9 @@ struct Unk_020bb914 : Unk_02042750 {
 #endif
     virtual void vf25(int arg);
     virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+
+    void func_020b9bb8();  // Unk_020c846c::vf14 calls the two (src/unk_020c70c0.cpp)
+    void func_020b92c4();
 
     // ARM, in the base's object: they return the counted pointers at 0x80 and 0x84.
 #ifndef UNK_020BB914_OWN

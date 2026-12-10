@@ -93,20 +93,6 @@ inline void Unk_release(T* p) {
         delete static_cast<Unk_020065f0*>(p);
     }
 }
-// REVISIT: the destructor's release. The count is decremented through the pointer's slot read again as a base pointer,
-// and tested (and the object deleted) through the value passed in. That is what the ROM does where a named local is
-// released right after its pointer was read, with no call in between (the editor's vf4 0x020c41f6, the base screen's
-// vf25 0x020b9ca4): the test and the count go through the first read, the decrement through a second one. Everywhere
-// else it compiles as the one-argument form does. The cast is what keeps the second read apart; what the original
-// had there (a base class holding a Unk_020065f0*, a helper taking the slot) is not known. The assignments keep the
-// one-argument form: with this one a member's slot address becomes a value of its own (0x020910bc grows).
-template <class T>
-inline void Unk_release(T* p, Unk_020065f0** slot) {
-    (*slot)->refCount--;
-    if (p->refCount == 0) {
-        delete static_cast<Unk_020065f0*>(p);
-    }
-}
 template <class T>
 struct Unk_Ptr {
     T* ptr;
@@ -123,7 +109,7 @@ struct Unk_Ptr {
     }
     ~Unk_Ptr() {
         if (ptr != 0) {
-            Unk_release(ptr, (Unk_020065f0**)&ptr);
+            Unk_release(ptr);
         }
     }
     Unk_Ptr& operator=(const Unk_Ptr& o) {
@@ -155,6 +141,37 @@ struct Unk_Ptr {
     // through an inline member (operator->, get) keeps it in a register (docs/2026-11-30_mwcc_compiler_behaviour.md).
     T* get() const { return ptr; }
     bool operator==(const Unk_Ptr& o) const { return ptr == o.ptr; }
+};
+
+// REVISIT: what Unk_02090a08::func_020ba574 returns (the node the pad is on): a counted pointer whose destructor
+// decrements the count through the pointer's slot read again as a base pointer, and tests it (and deletes the object)
+// through the value passed in. Both callers (the base screen's vf25 0x020b9ca4, the editor's settings' vf4
+// 0x020c41f6) read the node's id and release it at once, and there the ROM tests and counts through the first read
+// of the pointer and decrements through a second. Unk_Ptr's own release reads the pointer once there; no way of
+// writing it with the pointer's own type gives the ROM's two reads, the cast does. As Unk_Ptr's destructor the same
+// release loses the ROM's code where a temporary is released after a call (0x020b8c88), so it is a type of its own.
+// What the original had (a base class holding a Unk_020065f0*, a helper taking the slot) is not known.
+template <class T>
+inline void Unk_release(T* p, Unk_020065f0** slot) {
+    (*slot)->refCount--;
+    if (p->refCount == 0) {
+        delete static_cast<Unk_020065f0*>(p);
+    }
+}
+template <class T>
+struct Unk_020ba574_Ptr {
+    T* ptr;
+    Unk_020ba574_Ptr(const Unk_Ptr<T>& o) : ptr(o.ptr) {
+        if (ptr != 0) {
+            Unk_addRef(ptr);
+        }
+    }
+    ~Unk_020ba574_Ptr() {
+        if (ptr != 0) {
+            Unk_release(ptr, (Unk_020065f0**)&ptr);
+        }
+    }
+    T* operator->() const { return ptr; }
 };
 
 // REVISIT: 0x0208f868 makes a counted pointer from a pointer to a derived class (the choice node's constructor
@@ -362,9 +379,9 @@ struct Unk_02090a08 : Unk_020065f0 {
 #ifdef UNK_020BB914_OWN
     // REVISIT: an ARM copy in the base screen's object (0x020ba574); in-class there only, under code32.
 #include <nitro/code32.h>
-    Unk_Ptr<Unk_0208e034> func_020ba574() { return unk_14; }
+    Unk_020ba574_Ptr<Unk_0208e034> func_020ba574() { return unk_14; }
 #else
-    Unk_Ptr<Unk_0208e034> func_020ba574();
+    Unk_020ba574_Ptr<Unk_0208e034> func_020ba574();
 #endif
 };
 #ifdef UNK_020BB914_OWN

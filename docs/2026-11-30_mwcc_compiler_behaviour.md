@@ -979,8 +979,13 @@ Also found linking these:
   `docs/2026-12-09_object_020c2230_notes.md`): a named local read just before its release, with no call in between,
   is tested and counted through the first load and decremented through a second. It comes from a decrement that
   reads the pointer's slot through a cast pointer while the test and the delete use the value:
-  `Unk_release(ptr, (Unk_020065f0**)&ptr)` with `(*slot)->refCount--; if (p->refCount == 0) delete p;`
-  (`Unk_Ptr`'s destructor, `src/unk_0208a960.h`). The same shape leaves the two patterns above as they were.
+  `Unk_release(ptr, (Unk_020065f0**)&ptr)` with `(*slot)->refCount--; if (p->refCount == 0) delete p;`.
+  The same shape leaves the two patterns above as they were, but it is not `Unk_Ptr`'s destructor: there it adds a
+  load where a temporary is released after a call (`f(a, b).ptr->x / 2`: the ROM tests, decrements and re-reads
+  through one load, this shape loads the slot once more for the decrement). About 670 destructor shapes with a cast
+  read gave either the two reads at a named local or the one read at such a temporary, never both. The release is
+  the destructor of a type of its own (`Unk_020ba574_Ptr`, `src/unk_0208a960.h`), returned by the one function two
+  of the ten sites call; what tells the ten sites from the rest in the original is not known.
 - **Reads of one slot are merged whatever the source calls them, unless one goes through a cast pointer.** `ptr`,
   `get()`, `operator->`, `T*& r = ptr`, a local copy, a helper's parameter: 5,400 destructor shapes built from these
   gave ten load patterns, and within a pattern the form of the decrement changed nothing. A read as
@@ -992,7 +997,7 @@ Also found linking these:
   if (p->refCount == 0) delete p;`) `p` is a variable everywhere and the locals that are not read lose their reload
   after the store; as a parameter of an inline release function (`rel(ptr, (Base**)&ptr)`) the value is still
   re-read where the ROM re-reads it. In `operator=` the slot's address then becomes a value of its own for a member
-  (`m->unk_04[i] = new ...` in `0x020910bc`: 12 bytes more), so only the destructor has it.
+  (`m->unk_04[i] = new ...` in `0x020910bc`: 12 bytes more), so only a destructor can have it.
 
 ## Found finishing the race result screens (`0x020bdbf0`) (2026-12-07)
 
@@ -1214,6 +1219,26 @@ One ARM function, 109 rows off in registers and scheduling with the same size; n
   one's first.
 - **`match.py compare` passed a call to the wrong function** (`func_0208a344` for `snprintf`, same arguments): only
   the ROM compare shows a call target.
+
+## Found linking the base screen (`0x020b8b00`, 2026-12-09)
+
+- **mwld drops an unreferenced function but keeps the template copies it instantiated.** The base screen's object
+  holds `std::vector<T>::push_back` and its helpers between two of its functions with no caller in the object. An
+  unused plain function calling `push_back` at that place in the source reproduces the copies where the ROM has
+  them and is itself dropped by the link (the unit is `complete` and the ROM matches). `inline`, `static inline` or
+  an explicit instantiation make no copies; `static` is emitted like the plain function.
+- **Three per-row assignments, not one.** `v[i].a = 0; v[i].b = 0; v[i].c = 0;` on counted-pointer members (each
+  `operator=(T*)`, the element looked up again each time) is what the ROM has in `0x020b92c4`; a reference to the
+  element or one assignment of an empty row gives other code.
+- **An `int` counter stops the strength reduction** of `(j + 1) * step` in a descending loop (`0x020b9c4c`); `u32`
+  and `s32` (long) counters are reduced.
+- **Two functions with the same bytes need the right names, or the link is short.** `add_unit.py` names a ROM
+  function after an object function with its bytes; for two template destructors with the same code
+  (`Unk_0203fb84_T<A>`, `Unk_0203fb84_T<B>`) it took the name another address already had, and the link kept one
+  copy for both. The object's section order tells which is which. The same for C1/C2: a constructor called for
+  temporaries is C1, and with C2 in symbols.txt the link keeps both copies.
+- **`match.py compare` does not check the order of functions**: four functions in the wrong order in the source
+  all matched; the ROM compare showed it.
 
 ## Found finishing the record reader (`0x020d0da0`, 2026-12-09)
 

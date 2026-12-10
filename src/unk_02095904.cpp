@@ -133,13 +133,6 @@ void func_020958d0(std::string* a, std::string* b);
 
 // ---- the unit ----
 
-// REVISIT: a stand-in. The ROM builds the ".ncgr" name's key through the key's base-object constructor (C2, the only
-// copy at 0x020439ac, which 0x020ba914 and 0x020d00fa call too), as for a base class; a class deriving from the key
-// gives that call.
-struct Unk_02097188_NcgrKey : Unk_020069b8_T<Unk_020f3600> {
-    Unk_02097188_NcgrKey(const char* str) : Unk_020069b8_T<Unk_020f3600>(str) {}
-};
-
 // The messages (types 17, 18, 19): unk_04's top four bits are a kind, its low 24 bits a value.
 struct Unk_02097188_Msg {
     s32 unk_00;
@@ -541,7 +534,7 @@ void Unk_02097188::func_020959f4(Unk_02097188_Msg* msg, u32 from) {
         Unk_0204c114_T<Unk_020f3614>::Single::getInstance()->func_0204c114(
             Unk_020069b8_T<Unk_020f3608>(unk_20.c_str()), 0);
     } else if (ncgr) {
-        data_020e54c4->vf36(Unk_02097188_NcgrKey(unk_20.c_str()), 0);
+        data_020e54c4->vf36(Unk_020069b8_T<Unk_020f3600>(unk_20.c_str()), 0);
     } else {
         data_020e54c4->vf33(Unk_020069b8_T<Unk_020f35f0>(unk_20.c_str()), 0);
     }
