@@ -238,9 +238,9 @@ Overlay 2:
 |---|---|---|
 | `0x021019d8`..`0x02101cd0` | quick race end screen `Unk_ov002_02101cb0`, `.data` `0x0212c870`..`0x0212c9c0` | done (`src/unk_ov002_021019d8.cpp`) |
 | `0x020ffe00`..`0x021019d8` | pause screen `Unk_ov002_0210199c`, `.data` `0x0212c740`..`0x0212c870` | done (`src/unk_ov002_020ffe00.cpp`) |
-| `0x02110888`..`0x021108dc` | one ARM function (`0x54`) | next |
-| `0x021108dc`..`0x02110e78` | vtable `0x0212d2c8`, 20 ARM functions | |
-| `0x02110e78`..`0x02111758` | ghosts (`"ghosts/%s/%s/%d/%s.bin"`), vtable `0x0212d30c` | |
+| `0x02110888`..`0x021108dc` | one ARM function (`0x54`): slot 1 of an iterator vtable (`0x0212d280`) in `0x0210f770`'s `.data`; part of `0x0210f770`..`0x021108dc` | not an object of its own (`docs/2026-12-10_object_ov002_021108dc_notes.md`) |
+| `0x021108dc`..`0x02110e78` | players' base class `Unk_ov002_02110e00`, `.data` `0x0212d2c8`..`0x0212d30c` | done (`src/unk_ov002_021108dc.cpp`) |
+| `0x02110e78`..`0x02111758` | ghosts (`"ghosts/%s/%s/%d/%s.bin"`), vtable `0x0212d30c` | next |
 | `0x02111758`..`0x02111d04` | vtable `0x0212d368`, 15 ARM functions | |
 
 Then the HUD (`0x02123a10`..`0x02124314`), triggers (`0x0211e7ac`), cull index and cameras (`0x0211eba4`..

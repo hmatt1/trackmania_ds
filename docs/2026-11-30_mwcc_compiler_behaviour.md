@@ -1599,3 +1599,19 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   order tells which sense the condition was written in: `if (x || !y) call(); else ok = FALSE;` and its negation
   give the same tests but swap the blocks (the pause screen's network wait, and `if (g) {...} else check = TRUE;`
   in its vf25).
+
+## Found with overlay 2's players' base class (`0x021108dc`, 2026-12-10)
+
+- **A vector built by a constructor with three arguments evaluates them last to first when they are calls.**
+  `return V(FX_Mul(a.x, k), FX_Mul(a.y, k), FX_Mul(a.z, k));` computed z first; `V r; r.x = ...; r.y = ...;
+  r.z = ...; return r;` gave the ROM's x, y, z. With plain subtractions (`V(a.x - b.x, ...)`) the constructor form
+  is the one that matched (loads x, z, y, all before the stores).
+- **A cast view of a member read through an inline function returning a reference is not folded as a macro is**:
+  `*(const V*)m.m[3]` in a macro gives `ldr rX, [rM, #0x24]`; the same in `inline const V& Pos(const MtxFx43& m)`
+  adds `add rY, rM, #0x24` and loads from it.
+- **A small member function taking a pointer, inlined where it is called with `&member`, does not fold that pointer
+  as the code written with the member does**; the ROM's three copies were written out.
+- **`a[n - 1]` folds the `- 1` into the load's offset** (`ldr [rA, rN, lsl #2]` with the offset 4 less);
+  `s32 i = n - 1; a[i]` keeps `sub rN, rN, #1` (as `a[(u32)(n - 1)]` does).
+- **A destructor defined out of the class, in an all-C file, comes out as D2, D0, D1** where it is defined (as under
+  `defer_codegen off`, above); the D2 copy is kept when other objects call it.

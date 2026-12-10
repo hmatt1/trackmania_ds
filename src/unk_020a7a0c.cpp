@@ -19,6 +19,7 @@
 #include "unk_020ffc44.h"
 #include "unk_027e0bb4.h"
 #include "unk_ov002_0212e5c0.h"
+#include "unk_ov002_02110e00.h"
 
 #include <nitro/code32.h>
 
@@ -350,8 +351,9 @@ void Unk_020a85ec::vf12() {
     unk_5D = 1;
 }
 
-// REVISIT: an empty function overlay 2's vtables (0x0212d2e8..0x0212d3cc) point at; what it is is unknown.
-extern "C" void func_020a7b40() {
+// The players' base class's vf6 (src/unk_ov002_02110e00.h): its vtable and its derived classes' (overlay 2,
+// 0x0212d2e8..0x0212d3cc) point here.
+void Unk_ov002_02110e00::vf6() {
 }
 
 void Unk_020a85ec::func_020a7a5c() {

@@ -19,6 +19,7 @@
 #include "unk_020ffc44.h"
 #include "unk_027e0bb4.h"
 #include "unk_ov002_0212e5c0.h"
+#include "unk_ov002_02110e00.h"
 
 #include <nitro/code32.h>
 
@@ -177,8 +178,9 @@ struct Unk_027e0bb8 {
     ~Unk_027e0bb8();
 };
 
-struct Unk_02092458_Obj {
-    u8 unk_00[0xd0];
+// A player: one of the classes derived from the players' base class (src/unk_ov002_02110e00.h).
+struct Unk_02092458_Obj : Unk_ov002_02110e00 {
+    u8 unk_B4[0xd0 - 0xb4];
     s32 unk_D0;
 };
 
@@ -217,8 +219,6 @@ void func_02094c14(Unk_020ffc58* p);
 void func_020a7338(Unk_027e0ba4* p, int a, int b);
 void func_020a7518(Unk_027e0ba4* p);
 void func_020a75d0(Unk_020a79ac* p);
-void func_ov002_02110d34(Unk_02092458_Obj* p, const char* str);
-void func_ov002_02110d44(Unk_02092458_Obj* p, const Unk_020069b8_T<Unk_020e54cc>& name, s32 a);
 void func_ov002_02115bec(Unk_ov002_0212e598* p, s32 a);
 void func_ov002_02115c74(Unk_ov002_0212e598* p);
 void func_ov002_02116030(Unk_ov002_0212e598* p);
@@ -352,22 +352,22 @@ void Unk_02092da0::vf0() {
         switch (e.unk_00) {
         case 0: {
             Unk_02092458_Obj* o = func_ov002_0211feec(players);
-            func_ov002_02110d44(o, Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
-            func_ov002_02110d34(o, "");
+            o->func_ov002_02110d44(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
+            o->func_ov002_02110d34("");
             last = e.unk_08;
             break;
         }
         case 1: {
             Unk_02092458_Obj* o = func_ov002_0211fb90(players, e.unk_0C == -1 ? TRUE : FALSE);
-            func_ov002_02110d44(o, Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
-            func_ov002_02110d34(o, "");
+            o->func_ov002_02110d44(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
+            o->func_ov002_02110d34("");
             o->unk_D0 = e.unk_0C;
             break;
         }
         case 2: {
             Unk_02092458_Obj* o = func_ov002_0211fd7c(players);
-            func_ov002_02110d44(o, Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
-            func_ov002_02110d34(o, "");
+            o->func_ov002_02110d44(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
+            o->func_ov002_02110d34("");
             break;
         }
         }

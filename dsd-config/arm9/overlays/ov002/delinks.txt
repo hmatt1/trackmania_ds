@@ -14,3 +14,8 @@ src/unk_ov002_021019d8.o:
     complete
     .text       start:0x021019d8 end:0x02101cd0
     .data       start:0x0212c870 end:0x0212c9c0
+
+src/unk_ov002_021108dc.o:
+    complete
+    .text       start:0x021108dc end:0x02110e78
+    .data       start:0x0212d2c8 end:0x0212d30c
