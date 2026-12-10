@@ -1803,3 +1803,8 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   bcs`, `f() < price` gave `cmp r4, r0; bls`).
 - **A global passed with a virtual call's result** (`g(data_x, vf27())`) is loaded after the call; assigned to a
   local first (`m = data_x;`) it is loaded before it, as in the ROM.
+
+## Found with overlay 3's shop environment menu (`0x02119374`, 2026-12-10)
+
+- **`sub rX, #lo; cmp rX, #n; bhi` on an `int` is `(u32)(x - lo) <= n` in the source**: `x >= lo && x <= hi` gave
+  two signed compares (`blt`, `bgt`), a `switch` of the nine values a jump table.

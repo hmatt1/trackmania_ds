@@ -279,6 +279,7 @@ Overlay 3:
 | `0x0210c654`..`0x0210c80c` | statistics (results) menu, vtable `0x0212444c`, `Unk_ov003_0210c7f4` | done (`src/unk_ov003_0210c654.cpp`) |
 | `0x02117e0c`..`0x02117fd0` | delete data menu, vtable `0x021253fc`, `Unk_ov003_02117fb8` | done (`src/unk_ov003_02117e0c.cpp`) |
 | `0x02117fd0`..`0x02118458` | the shop lists' base class `Unk_ov003_02118444` (vf28 adds a thing to buy), `.data` `0x02125508`..`0x02125634` | done (`src/unk_ov003_02117fd0.cpp`) |
+| `0x02119374`..`0x021196dc` | the shop's environment menu: base `Unk_ov003_02125b38` and `Unk_ov003_02119414`/`021193f4`/`021193d4` (with the `0x40` pairs and the nine ARM vf27..vf29 copies up to `0x021196dc`), `.data` `0x02125b38`..`0x02125e04` | done (`src/unk_ov003_02119374.cpp`) |
 
 Then the other `GenericSixButtonBottomBG` menus (options `0x021097d4`, multiplayer `0x02104afc`, results
 `0x0210c654`, delete data `0x02117e0c`, ...), which are the same shape. Flagged: `0x02101a04`..`0x0210367c` (records
