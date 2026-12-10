@@ -1900,3 +1900,18 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   search, an `if`/`else if` chain puts the -1 block first (`0x0210dba8`).
 - **A local's place in the source moves its constant load**: `fx32 y = FX32_CONST(60);` declared before two
   pointer locals was loaded after them; declared after them, first (as the ROM, whose pool has it third).
+
+## Found with overlay 3's car viewer (`0x0210de84`, 2026-12-10)
+
+- **A class's out-of-class destructor and constructor give D2, D0, D1 and C1, C2 copies with the same bytes; which
+  name `symbols.txt` gives decides which copy the link keeps.** The derived class's constructor and destructor (the
+  next object) call the base-object copies, so the ROM's constructor `0x0210e594` is C2 and the first destructor
+  `0x0210e43c` D2 (`0x0210e524`, in the vtable, is D1). add_unit names both destructors D1 and the constructor C1;
+  renamed by hand. The xMAP shows `[base]` for both.
+- **The string pool keeps the `basic_string` error strings of the inline `std::string` functions** (`do_replace`,
+  pulled in by `std::string::operator=(const char*)`), though the link drops those weak functions: the ROM's
+  `.data` has them after the unit's own strings (`0x021249c2`).
+- **Two more temporaries put after the caller's own by inline helpers** (as in `0x0210ce54`): a clear colour passed
+  to the graphics manager's vf9 and a light colour to its vf10, written in the function, took the slots below
+  `vf48`'s three colours; in inline functions (as `src/unk_020cf7e8.cpp`'s `Unk_setClear`, `Unk_setLight`) they
+  took the ROM's (`0x0210e260`).

@@ -169,6 +169,11 @@ src/unk_ov003_0210c80c.o:
     .data       start:0x02124598 end:0x02124984
     .bss        start:0x02126e38 end:0x02126e40
 
+src/unk_ov003_0210de84.o:
+    complete
+    .text       start:0x0210de84 end:0x0210e5d0
+    .data       start:0x02124984 end:0x021249f8
+
 src/unk_ov003_02117e0c.o:
     complete
     .text       start:0x02117e0c end:0x02117fd0
