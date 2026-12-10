@@ -400,7 +400,17 @@ keeps no numbers. Every library object placed in `dsd-config/arm9/delinks.txt` i
   with gap objects (`_dsd_gap@ov002_<n>.o`) for the rest. Nothing in `tools/configure.py` or the link needed changing;
   the matching tools needed `--ov N` (above). Overlays 2 and 3 both load at `0x020ffe00`, so an address alone does
   not say which one it is: `relocs.txt` says it with `module:overlay(2)`, `symbols.txt` names carry `ov002_`, and the
-  tools read one overlay's files at a time; `src/unk_ov002_021019d8.cpp` is the first unit.
+  tools read one overlay's files at a time. What the first unit (`src/unk_ov002_021019d8.cpp`,
+  `docs/2026-12-10_object_ov002_021019d8_notes.md`) showed:
+  - the unit's files are named `src/unk_ov00N_<address>.cpp`: the linker script names objects by file name only,
+    and the main module's units are `unk_<address>`;
+  - a vtable the unit owns needs a symbol at its start in the overlay's `symbols.txt` (`_ZTV<n>Unk_ov002_<ctor>`,
+    else dsd's placeholder before it runs into the unit's range) and code that loads vtable + 8 becomes
+    `to:<vtable> add:0x8 module:overlay(2)` in `relocs.txt` (dsd says so when it is missing);
+  - copies of templates and inline functions the main module already has (`std::vector` `push_back`, ...) are bound
+    13 in the overlay's object too, and the link keeps the main module's: the overlay's code calls `0x020b9448` as in
+    the ROM. Copies only overlay code has would be the overlay's own;
+  - `ninja check` compares the overlay files too (they are in the ROM), and `romdiff.py` names the overlay.
   Overlay 2 is the race and the editor, overlay 3 the front end (`docs/2026-12-10_overlays_survey.md`).
 - **SDK names for dsd's two default names:** `Entry` is `_start` and `main` is `NitroMain` in `symbols.txt` (crt0
   defines `_start` and calls `NitroMain`; dsd uses its names only in `dsd init`), and the link's entry is `-m _start`
