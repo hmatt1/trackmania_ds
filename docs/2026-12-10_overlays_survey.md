@@ -221,8 +221,8 @@ loaded). A/T counts ARM and Thumb functions, "largest" the biggest function. A p
 | `0x0211b4c4`..`0x0211bb2c` | `0x668` | 3/18 | `0x29c` | `0x02126400`..`0x0212643c` | `0x021263f8` | 'FrontEnd/Screen/GenericBlankButtonBG' |
 | `0x0211bb2c`..`0x0211bc88` | `0x15c` | 0/6 | `0x104` | `0x0212646c`..`0x0212646c` | `0x02126464` |  |
 | `0x0211bc88`..`0x0211bf74` | `0x2ec` | 27/4 | `0xb0` | `0x02126490`..`0x0212657e` | `0x02126488` | 'FrontEnd/Screen/GenericSixButtonBottomBG', 'FrontEnd/Screen/SunsetTopBG', 'DaytimeMenuTitle', 'DaytimeSunriseButton' |
-| `0x0211bf74`..`0x0211c68c` | `0x718` | 0/8 | `0x35c` | `0x021265b0`..`0x02126687` | `0x021265a8` | 'LBNintendo/Screen/LBNintendo', 'Focus/Screen/FocusSplash', 'Focus/Screen/Nadeo', 'Firebrand/Screen/Firebrand' |
-| `0x0211c68c`..`0x0211d3f4` | `0xd68` | 0/19 | `0x290` | `0x021265cc`..`0x02126885` | `0x021266bc` | 'Memory allocation failure', 'vector length error', 'CheatUnlockMsgTracks', 'CheatUnlockMsgBlocks' |
+| `0x0211bf74`..`0x0211c938` (corrected: the vector's MSL copies to `0x0211c938` are this object's) | `0x9c4` | 0/14 | `0x35c` | `0x021265b0`..`0x02126687` | `0x021265a8` | 'LBNintendo/Screen/LBNintendo', 'Focus/Screen/FocusSplash', 'Focus/Screen/Nadeo', 'Firebrand/Screen/Firebrand' |
+| `0x0211c938`..`0x0211d3f4` (corrected, see above) | `0xabc` | 0/13 | `0x290` | `0x021265cc`..`0x02126885` | `0x021266bc` | 'Memory allocation failure', 'vector length error', 'CheatUnlockMsgTracks', 'CheatUnlockMsgBlocks' |
 | `0x0211d3f4`..`0x0211d59c` | `0x1a8` | 2/0 | `0xd8` |  |  |  |
 | `0x0211d59c`..`0x0211e1fc` | `0xc60` | 0/8 | `0x30c` | `0x021268a4`..`0x021269ab` |  | 'cars/%s/%d/lod%dshop', 'cars/%s/%d/lod%d', 'cars/%s/lwheel' |
 | `0x0211e1fc`..`0x0211e68c` | `0x490` | 4/6 | `0x1f4` | `0x02126a00`..`0x02126ae4` | `0x021269f8` | 'FrontEnd/Screen/ProfileTopBG', 'FrontEnd/Screen/GenericSixButtonBottomBG', '[%uc]', 'ProfilePlayButton' |
@@ -305,6 +305,7 @@ Overlay 3:
 | `0x0211bb2c`..`0x0211bc88` | `Unk_ov003_0211bc68` (derived from `Unk_02042750`: applies a language change, then `0x90`), `.data` `0x02126464`..`0x02126488` | done (`src/unk_ov003_0211bb2c.cpp`) |
 | `0x0211bc88`..`0x0211bd7c` | the menu state `Unk_027e0c00` (`data_027e0c00`): its accessors and constructor, ARM, no data | done (`src/unk_ov003_0211bc88.cpp`) |
 | `0x0211bd7c`..`0x0211bf74` | time of day menu `Unk_ov003_0211bf5c`, `.data` `0x02126488`..`0x021265a8` | done (`src/unk_ov003_0211bd7c.cpp`) |
+| `0x0211bf74`..`0x0211c938` | the splash screens `Unk_ov003_0211c330` (a `std::vector` of records filled by region; the vector's MSL copies `0x0211c68c`..`0x0211c938` follow the constructor), `.data` `0x021265a8`..`0x021266bc` (vtable, "Memory allocation failure", the string pool to "vector length error") | done (`src/unk_ov003_0211bf74.cpp`) |
 
 Then the other `GenericSixButtonBottomBG` menus (options `0x021097d4`, multiplayer `0x02104afc`, results
 `0x0210c654`, delete data `0x02117e0c`, ...), which are the same shape. Flagged: `0x02101a04`..`0x0210367c` (records

@@ -4581,11 +4581,11 @@ from:0x0211d244 kind:thumb_call to:0x02112250 module:overlay(3)
 from:0x0211d260 kind:load to:0x020e54c4 module:main
 from:0x0211d2e6 kind:thumb_call to:0x02112880 module:overlay(3)
 from:0x0211d2ec kind:thumb_call to:0x02077280 module:main
-from:0x0211d2f4 kind:load to:0x021266c4 module:overlay(3)
+from:0x0211d2f4 kind:load to:0x021266bc add:0x8 module:overlay(3)
 from:0x0211d37a kind:thumb_call to:0x02112880 module:overlay(3)
-from:0x0211d384 kind:load to:0x021266c4 module:overlay(3)
+from:0x0211d384 kind:load to:0x021266bc add:0x8 module:overlay(3)
 from:0x0211d38e kind:thumb_call to:0x02112a20 module:overlay(3)
-from:0x0211d3f0 kind:load to:0x021266c4 module:overlay(3)
+from:0x0211d3f0 kind:load to:0x021266bc add:0x8 module:overlay(3)
 from:0x0211d408 kind:arm_call_thumb to:0x02044584 module:main
 from:0x0211d410 kind:arm_call_thumb to:0x0200695c module:main
 from:0x0211d418 kind:arm_call to:0x020275a4 module:main
