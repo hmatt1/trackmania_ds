@@ -92,7 +92,7 @@ struct Unk_ov003_0211113c : Unk_ov003_02112a20 {
     virtual void vf7(int arg);
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual void vf13(s32 a, int b, int c, int d, int e);
-    virtual void vf15();
+    virtual void vf15(int i);  // 0x0210fbc8: makes item i the current one (unk_5C)
     virtual void vf16() {}  // 0x020c5d80
     virtual void vf17() {}  // 0x020c5d84
     virtual void vf18() {}  // 0x020c5d88

@@ -265,6 +265,7 @@ Overlay 3:
 | `0x02100674`..`0x02100824` | shop menu, vtable `0x02121e6c` | done (`src/unk_ov003_02100674.cpp`) |
 | `0x02100824`..`0x02100a00` | editor menu, vtable `0x02121f80` | done (`src/unk_ov003_02100824.cpp`) |
 | `0x02100a00`..`0x02100c3c` | profile menu, vtable `0x021220a0` | done (`src/unk_ov003_02100a00.cpp`) |
+| `0x02100c3c`..`0x021013f8` | environment menu: base `Unk_ov003_021221d8` and `Unk_ov003_02100c9c`/`cc4`/`cec`/`d14`, `.data` `0x021221d8`..`0x02122688`, `__sinit` `0x02121900`, `.bss` `0x02126de0` | done (`src/unk_ov003_02100c3c.cpp`) |
 | `0x02104afc`..`0x02104d2c` | multiplayer menu, vtable `0x02123394`, `Unk_ov003_02104d14` | done (`src/unk_ov003_02104afc.cpp`) |
 | `0x021097d4`..`0x02109ad4` | options menu, vtable `0x02123b50`, `Unk_ov003_02109ab4` | done but vf3 `0x02109a40` (split: `src/unk_ov003_021097d4.cpp`, `src/unk_ov003_02109ab4.cpp`; draft 1 row off) |
 | `0x0210c654`..`0x0210c80c` | statistics (results) menu, vtable `0x0212444c`, `Unk_ov003_0210c7f4` | done (`src/unk_ov003_0210c654.cpp`) |

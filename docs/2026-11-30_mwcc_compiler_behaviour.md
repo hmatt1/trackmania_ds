@@ -1729,3 +1729,14 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   with `r1` loaded first has not been reproduced (overlay 3's `0x02109a40`).
 - **A field of a derived class lands where the base's declared fields end**: an incomplete base (here
   `Unk_ov003_0211113c`, `0x58` of `0xe8` bytes) needs the derived class to pad.
+
+## Found with overlay 3's environment menu (`0x02100c3c`, 2026-12-10)
+
+- **Classes with no key function (every virtual inline) get their copies after all of the file's functions, class
+  by class in definition order, and per class D1, D0 first; their out-of-class inline functions defined in an ARM
+  block come after every class's D1/D0** (four classes derived from one base: four Thumb D1/D0 pairs, then the
+  four classes' ARM vf27/vf28). Their vtables come after the base's, in the reverse order (the last class's first).
+- **A file `static` of a class with a user constructor (`static Unk_Vec2 v(FX32_CONST(6), FX32_CONST(19));`) is
+  built by the file's `__sinit`** (`.init`, a `.ctor` word, `.bss`), two stores of the constants.
+- **`&T(...)` (the address of a temporary) is accepted** and gives a stack temporary built before the call's other
+  arguments' calls (overlay 3's `func_ov003_02111978(..., &Unk_Vec2(...))`).

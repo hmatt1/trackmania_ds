@@ -31,6 +31,14 @@ src/unk_ov003_02100a00.o:
     .text       start:0x02100a00 end:0x02100c3c
     .data       start:0x021220a0 end:0x021221d8
 
+src/unk_ov003_02100c3c.o:
+    complete
+    .text       start:0x02100c3c end:0x021013f8
+    .init       start:0x02121900 end:0x02121918
+    .ctor       start:0x02121c14 end:0x02121c18
+    .data       start:0x021221d8 end:0x02122688
+    .bss        start:0x02126de0 end:0x02126de8
+
 src/unk_ov003_02104afc.o:
     complete
     .text       start:0x02104afc end:0x02104d2c
