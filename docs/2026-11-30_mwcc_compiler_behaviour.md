@@ -1942,3 +1942,12 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   ROM's order); `v.swap(none)` swaps the order of the loads and stores.
 - **A vector copied onto itself (`ldr [sp, #8]; str [sp, #8]` for each word) after `MTX_MultVec43(&v, &m, &v)`** came
   from `v = v;`; what the original wrote is not known.
+
+## Found with overlay 3's hot seat game setup (`0x02115fec`, 2026-12-10)
+
+- **A value and its remainder in one register come from one variable**: `s32 r = rand() & 0x7fff; ... r %= n;`
+  kept both in `r6`, as the ROM; `s32 k = r % n;` gave `k` its own register and moved the others round
+  (`0x02116574`).
+- **A flag used only in an inner loop took the slot below an outer pointer only when declared first in the
+  function** (`BOOL found;` at the top, assigned in the loop); declared in the loop's block it took the slot above.
+  The same in the difficulty helper (`0x021162f4`): `BOOL found;` before the pointer and count, assigned after.
