@@ -2045,3 +2045,11 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **A size read before an increment**: `u32 size = v.size(); if (++i >= size)` gives the ROM's `ldr size` before
   `ldr/add/str i` and `cmp i, size`; `if (v.size() <= ++i)` reads in the same order but compares the other way
   round (`cmp size, i; bhi`).
+
+## Found with overlay 3's shop skin lists (`0x0211d3f4`, 2026-12-10)
+
+- **An inline helper's argument is evaluated before the helper's body**: a look-at helper taking the target's height
+  as an argument loaded it before the `up` vector's stores; reading it inside the helper (`data[self->unk_E8].y`)
+  put the load after them, as in the ROM (`0x0211d634`).
+- **Both forms of emptying a vector by swap occur in the ROM**: here `unk_108.swap(local)` (zero stored into the
+  member before the member's word goes to the local) where the vehicle select needed `local.swap(unk_40)`.

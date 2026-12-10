@@ -46,9 +46,13 @@ struct Unk_020d0734 {
     void func_020cfb40();
 };
 
-// REVISIT: the lists 0x81..0x83 (overlay 3's 0x02118bf0, 0x02118df8, 0x02119000); their base's function
-// 0x0211d634 (Thumb) is not linked yet, so it keeps dsd's C name.
-struct Unk_ov003_0211d634;
+// The lists 0x81..0x83 (overlay 3's 0x02118bf0, 0x02118df8, 0x02119000): their base's function this unit calls
+// (shows the skin asked for and turns the camera, src/unk_ov003_0211d3f4.cpp).
+// REVISIT: only that function; the class is src/unk_ov003_0211e1b0.h, not included here (it would bring <string> and
+// <vector> into this unit).
+struct Unk_ov003_0211e1b0 {
+    void func_0211d634();
+};
 
 extern "C" {
 extern Unk_020ffcac* data_020ffcac;
@@ -66,8 +70,6 @@ s32 func_ov003_0211bd10(Unk_027e0c00* o);
 
 // data_027e0bfc's functions (overlay 3, ARM)
 void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b8_T<Unk_020f3600>& key, int n);
-
-void func_ov003_0211d634(Unk_ov003_0211d634* p);
 }
 
 // ---- the unit ----
@@ -110,11 +112,11 @@ void Unk_ov003_0211a490::vf7(int arg) {
     if (unk_58) {
         s32 back = unk_10;
         if (back == 0x81) {
-            func_ov003_0211d634((Unk_ov003_0211d634*)data_020f3634->func_020429f4(0x81));
+            ((Unk_ov003_0211e1b0*)data_020f3634->func_020429f4(0x81))->func_0211d634();
         } else if (back == 0x82) {
-            func_ov003_0211d634((Unk_ov003_0211d634*)data_020f3634->func_020429f4(0x82));
+            ((Unk_ov003_0211e1b0*)data_020f3634->func_020429f4(0x82))->func_0211d634();
         } else if (back == 0x83) {
-            func_ov003_0211d634((Unk_ov003_0211d634*)data_020f3634->func_020429f4(0x83));
+            ((Unk_ov003_0211e1b0*)data_020f3634->func_020429f4(0x83))->func_0211d634();
         } else if (back == 0x7e) {
             ((Unk_020d0734*)data_020f3634->func_020429f4(0x7e))->func_020cfb40();
         } else if (back == 0x7f) {
