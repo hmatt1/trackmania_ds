@@ -1860,8 +1860,10 @@ src/unk_020ac838.o:
 src/unk_020aca90.o:
     complete
     .text       start:0x020aca90 end:0x020af860
+    .init       start:0x020d40f4 end:0x020d4194
+    .ctor       start:0x020db658 end:0x020db65c
     .data       start:0x020e2bb4 end:0x020e2dfc
-    .bss        start:0x020ffcac end:0x020ffcb0
+    .bss        start:0x020ffcac end:0x020ffd00
 
 src/unk_020af860.o:
     complete

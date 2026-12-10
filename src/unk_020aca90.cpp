@@ -1,6 +1,6 @@
-// 0x020aca90..0x020af860 (.text), 0x020e2bb4..0x020e2dfc (.data: the string pool), 0x020ffcac..0x020ffcb0 (.bss):
-// one translation unit, Thumb except func_020ace10. The object also has the static initialiser 0x020d40f4 (.init)
-// and the .bss after data_020ffcac up to 0x020ffd00, left to the ROM (see the REVISIT at the positions).
+// 0x020aca90..0x020af860 (.text), 0x020d40f4..0x020d4194 (.init), 0x020db658..0x020db65c (.ctor),
+// 0x020e2bb4..0x020e2dfc (.data: the string pool), 0x020ffcac..0x020ffd00 (.bss): one translation unit, Thumb except
+// func_020ace10.
 //
 // Unk_020ffcac (data_020ffcac; src/unk_0203df5c.cpp creates it): the table of the interface's sprites, 162 entries
 // (Unk_020af860: a cell resource, a size and the cells of four states) that func_020ace10 fills and hands to the font
@@ -71,23 +71,32 @@ extern "C" {
 Unk_020ffcac* data_020ffcac;
 }
 
-// The places of the texts and buttons.
-// REVISIT: this object's, with its static initialiser (0x020d40f4..0x020d4194, `.ctor` 0x020db658): ten Unk_Vec2s
-// defined in the order ce0, cd0, cd8, cb0, cf8, cb8, ce8, cc0, cf0, cc8 (the order the initialiser sets them; each
-// before the first function that uses it, which puts cd8 and cb0 among the unused ones there). Defined here in that
-// order they initialise as the ROM's but come out in another .bss order (cf8, cc8, cb8, cd0, ce0, cd8, ce8, cf0,
-// cb0, cc0), which moved with every unused static added before them and with nothing else tried; so they are left
-// to the ROM's .bss and .init for now.
-extern "C" {
-extern Unk_Vec2 data_020ffcb8;
-extern Unk_Vec2 data_020ffcc0;
-extern Unk_Vec2 data_020ffcc8;
-extern Unk_Vec2 data_020ffcd0;
-extern Unk_Vec2 data_020ffce0;
-extern Unk_Vec2 data_020ffce8;
-extern Unk_Vec2 data_020ffcf0;
-extern Unk_Vec2 data_020ffcf8;
-}
+// The places of the texts and buttons, in the order the static initialiser (0x020d40f4) sets them (cb0 and cd8 are
+// used by no function here).
+// REVISIT: the eight unused statics among them only steer the .bss order to the ROM's (cb0, cb8, .., cf8): the
+// compiler sorts the file's data by size with an unstable heapsort, so the ten equal-sized vectors come out in an
+// order that depends on every item made before and after them (docs/2026-11-30_mwcc_compiler_behaviour.md). Without
+// them the order is cf8, cc8, cb8, cd0, ce0, cd8, ce8, cf0, cb0, cc0; a search of the sort found no way with fewer
+// than eight items. They stand in for whatever else the original file had (other headers' items, other data);
+// nothing refers to them and the link drops them.
+static Unk_Vec2 data_020ffce0(FX32_CONST(208), FX32_CONST(162));
+static Unk_Vec2 data_020ffcd0(0, FX32_CONST(162));
+static Unk_Vec2 data_020ffcd8(FX32_CONST(240), 0);
+static Unk_Vec2 data_020ffcb0(0, 0);
+static int Unk_020aca90_unused0;
+static int Unk_020aca90_unused1[2];
+static int Unk_020aca90_unused2[2];
+static Unk_Vec2 data_020ffcf8(0, 0);
+static int Unk_020aca90_unused3[8];
+static int Unk_020aca90_unused4[2];
+static int Unk_020aca90_unused5[2];
+static int Unk_020aca90_unused6;
+static Unk_Vec2 data_020ffcb8(FX32_CONST(209), 0);
+static int Unk_020aca90_unused7[2];
+static Unk_Vec2 data_020ffce8(0, FX32_CONST(4));
+static Unk_Vec2 data_020ffcc0(0, FX32_CONST(134));
+static Unk_Vec2 data_020ffcf0(FX32_CONST(247), FX32_CONST(70));
+static Unk_Vec2 data_020ffcc8(FX32_CONST(247), FX32_CONST(78));
 
 Unk_020ffcac::Unk_020ffcac() {
     func_020ace10();

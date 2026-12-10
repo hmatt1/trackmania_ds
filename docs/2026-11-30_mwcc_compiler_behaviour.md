@@ -2020,3 +2020,10 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   `<string>` items, bf8, bf0, c00, be8, `data_020ffbe4`, the node's vtable (0x20). Two unused 4-byte statics right
   after the first vector give the ROM's be8, bf0, bf8, c00; the search found that any two items there do it. Linked
   with the `.init` and `.ctor` (REVISIT on the two ints).
+- **The sprite table's ten vectors** (`src/unk_020aca90.cpp`): batch `vblank_count`, the nibble tables, the
+  `<string>` items, `data_020ffcac`, the ten vectors. Small searches found nothing (exhaustive up to four unused
+  statics after the headers, up to six with five sizes, the three header orders, `data_020ffcac` moved); annealing
+  over the number, sizes and places of unused statics found eight the fewest: an `int`, two `int[2]` after the
+  fourth vector, an `int[8]`, two `int[2]`, an `int` after the fifth, an `int[2]` after the sixth. Linked with those
+  (REVISIT). Ten equal items need far more steering than four: the more equal-sized items, the fewer of their orders
+  a few extra items reach.
