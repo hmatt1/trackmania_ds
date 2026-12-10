@@ -115,7 +115,9 @@ struct Unk_ov003_0211113c : Unk_ov003_02112a20 {
 // vector is probably Unk_ov003_0211113c's), 0x80 and 0xe8.
 
 struct Unk_ov003_0211fbb0 : Unk_ov003_0211113c {
-    u8 unk_58[0x64 - 0x58];
+    u8 unk_58[0x5c - 0x58];
+    s32 unk_5C;  // the current item (as Unk_ov003_02118444's)
+    u8 unk_60[0x64 - 0x60];
     Unk_020d1c4c* unk_64;
     u8 unk_68[0x80 - 0x68];
     s32 unk_80;
