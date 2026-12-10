@@ -243,6 +243,7 @@ Overlay 2:
 | `0x02110e78`..`0x02111758` | ghost player `Unk_ov002_0211171c`, `.data` `0x0212d30c`..`0x0212d368` | done but vf9 (`src/unk_ov002_02110e78.cpp`, `src/unk_ov002_0211149c.cpp`; vf9 draft in `docs/drafts/`) |
 | `0x02111758`..`0x02111d04` | driving player `Unk_ov002_02111c84` (vf9 is ITCM `0x01fff43c`), `.data` `0x0212d368`..`0x0212d3ac` | done (`src/unk_ov002_02111758.cpp`) |
 | `0x02111d04`..`0x021125a8` | network player `Unk_ov002_02112538`, `.data` `0x0212d3ac`..`0x0212d3f0` | done but `func_ov002_02111f44` (`src/unk_ov002_02111d04.cpp`, `src/unk_ov002_021123b0.cpp`; draft in `docs/drafts/`) |
+| `0x02123a88`..`0x02124314` | test-drive HUD `Unk_ov002_0212426c` (not `0x02123a10`: `0x021239c8`..`0x02123a88` is the FOV trigger handler), `.data` `0x0212dcd0`..`0x0212dd28` | done (`src/unk_ov002_02123a88.cpp`) |
 
 Then the HUD (`0x02123a10`..`0x02124314`), triggers (`0x0211e7ac`), cull index and cameras (`0x0211eba4`..
 `0x0211fa40`, with `__sinit` `0x0212c550`), the tiny classes (`0x021275d8`..`0x02128448`, one file),
