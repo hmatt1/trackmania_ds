@@ -1240,6 +1240,26 @@ One ARM function, 109 rows off in registers and scheduling with the same size; n
 - **`match.py compare` does not check the order of functions**: four functions in the wrong order in the source
   all matched; the ROM compare showed it.
 
+## Found in the texts' tree (`0x0208a960`, 2026-12-09)
+
+- **One variable set twice gets two stack slots, the second one late.** Two searches in a row, each with its best
+  distance (`bd = MAX; loop; if (...) { bd = MAX; loop; }`): written with one variable, the compiler splits it and
+  gives the second range a slot after the locals whose slots come last (here the loops' iterators); written with two
+  variables, the second one's slot follows the first one's. Where the ROM has a scalar's slot past the memory locals,
+  look for a variable that is reused.
+- **The cast read works in an assignment too, in a type of its own.** `best = this` on a local counted pointer
+  (compare, test for null, decrement, test the count): with the decrement through the slot read again as a base
+  pointer the first read stays in r0 and the second goes to r2, as the ROM has it; with the pointer's own type the
+  two registers come out the other way round. In the shared pointer class the same assignment breaks another
+  function, as the destructor did (`Unk_020ba574_Ptr`).
+- **A `bool` parameter on the stack is read as a byte; a `BOOL` as a word.** `ldrb` of a stack argument in the
+  callee with no truncation in the caller: `bool` all the way (the caller's local and the function it comes from).
+- **An `int` parameter stored to two byte fields is truncated once at the top**; a `u8` parameter is not truncated
+  in the callee at all. A caller passing `x ? 4 : 0` to a `u8` parameter truncates; `x ? (u8)4 : (u8)0` does not.
+- **An unused function is a way to instantiate a template copy that nothing calls** (`reserve()` for
+  `reallocate_copy` and `allocate`), with no effect on how the other copies are inlined; an explicit instantiation
+  changes them. See also the base screen's push_back.
+
 ## Found finishing the record reader (`0x020d0da0`, 2026-12-09)
 
 One ARM function (`0x020d0ec8`), 5 rows off in the scratch registers of one inlined 1-bit read; about 60 rewrites of

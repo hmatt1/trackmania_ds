@@ -33,8 +33,9 @@ struct Unk_0208afe0 : Unk_020065f0 {
     u8 unk_14[0x100];
     u8 unk_114[0x100];
 
-    // upper: src/unk_02090c14.cpp passes getBool's BOOL on as it is (the draft of A still has bool there).
-    Unk_0208afe0(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, BOOL upper, const u8* widths, const u8* cells);
+    // upper: a bool (the constructor reads a byte, 0x0208b03a); src/unk_02090c14.cpp passes getBool's bool on as it
+    // is.
+    Unk_0208afe0(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, bool upper, const u8* widths, const u8* cells);
     virtual ~Unk_0208afe0() {}
     void copy(int to, int from) {
         unk_114[to] = unk_114[from];
@@ -279,7 +280,11 @@ struct Unk_0208e034 : Unk_020065f0 {
     Unk_Ptr<Unk_0208e034> func_0208c1d4();
     bool func_0208c2a8(Unk_Ptr<Unk_0208e034> target);
     bool func_0208c328(u32 id);
-    void func_0208c494(int v);
+    // v: a byte. 0x0208c494 stores it twice with no truncation of its own, so the callers truncate (a u8 parameter).
+    // REVISIT: the HUD's callers pass `x ? 4 : 0` with no truncation, which a u8 parameter gives only for
+    // `x ? (u8)4 : (u8)0`; a one-byte enum (#pragma enumsalwaysint off) with enumerators for 4 and 0 gives the same
+    // code in callee and callers, but nothing else in the game shows such enums.
+    void func_0208c494(u8 v);
     void func_0208c4d8(u8 v);
     // Moving (0x0208c6b4, out of line in the walk).
     bool isMoving() const { return unk_58 != 0 || unk_5C != 0; }
@@ -445,8 +450,7 @@ struct Unk_0208f1e8 : Unk_0208e034 {
     void show() {
         const char* t = getText();
         unk_A8->func_0208fbfc(t);
-        // REVISIT: func_0208c494 takes an int (the HUD passes 4 or 0 untruncated); here the ROM truncates to u8.
-        unk_A8->func_0208c494((u8)(unk_53 != 0 ? 0 : unk_B7));
+        unk_A8->func_0208c494(unk_53 != 0 ? 0 : unk_B7);
     }
     // REVISIT: the editor (src/unk_020c2230.cpp) passes it a 0 it does not read.
     void func_0208e9e0(int unused);

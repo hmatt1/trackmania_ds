@@ -36,7 +36,7 @@ struct Unk_02053a78 {
     int getNumber(const char* key);
     const char* getString(int i);
     const char* getString(const char* key);
-    BOOL getBool(const char* key);
+    bool getBool(const char* key);
     Unk_02053a78 get(int i);
     Unk_02053a78 get(const char* key);
     Unk_02053a78 first();                       // lua_pushnil + lua_next: the first key of the table

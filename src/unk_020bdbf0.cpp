@@ -1427,7 +1427,7 @@ void Unk_020be9b8::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         } else {
             unk_1D4[k] = func_02090fa4(m, g->func_02041104(player)->unk_00, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
         }
-        unk_1D4[k].ptr->func_0208c494(player == func_ov002_02120074(data_027e0bb4)->unk_50 ? 4 : 0);
+        unk_1D4[k].ptr->func_0208c494(player == func_ov002_02120074(data_027e0bb4)->unk_50 ? (u8)4 : (u8)0);
         b.ptr->func_0209073c(func_0208f868(unk_1D4[k].ptr));
         pos.y += step;
         ys.x += step;

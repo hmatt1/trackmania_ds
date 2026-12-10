@@ -330,7 +330,7 @@ void Unk_020b7068::func_020b5b8c(int sel) {
     for (; first < last; first++) {
         unk_23C[row] = v[first].unk_04;
         unk_21C[v[first].unk_04] = row;
-        unk_15C[row]->func_0208c494(sel == v[first].unk_04 ? 4 : 0);
+        unk_15C[row]->func_0208c494(sel == v[first].unk_04 ? (u8)4 : (u8)0);
         unk_15C[row]->func_0208c4d8(1);
         char buf[64];
         func_0208a388(buf, rec->unk_38[v[first].unk_04]);

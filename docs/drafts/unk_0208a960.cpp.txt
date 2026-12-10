@@ -46,13 +46,67 @@ static inline void Unk_setPos(Unk_02070894* p, s32 x, s32 y) {
 
 // One direction of 0x0208c898: the nearest sibling on that side (NEAR: it is on that side of this node, BEST: nearer
 // than the best so far), else, if the node wraps (unk_52), the farthest one on the other side (WRAP).
-#define UNK_NAV(f, init, NEAR, BEST, WRAP)                                                                               {                                                                                                                        fx32 v = init;                                                                                                       std::vector<Unk_0208e034_Link>::iterator it;                                                                         for (it = sib.begin(); it != sib.end(); it++) {                                                                          Unk_0208e034* c = it->ptr;                                                                                           if (c != this && c->isSelectable() && c->f NEAR f && c->f BEST v) {                                                      best = c;                                                                                                            v = c->f;                                                                                                        }                                                                                                                }                                                                                                                    if (best == this && unk_52 != 0) {                                                                                       v = f;                                                                                                               for (it = sib.begin(); it != sib.end(); it++) {                                                                          Unk_0208e034* c = it->ptr;                                                                                           if (c != this && c->isSelectable() && c->f WRAP v) {                                                                     best = c;                                                                                                            v = c->f;                                                                                                        }                                                                                                                }                                                                                                                }                                                                                                                    if (f == best->f) {                                                                                                      best = this;                                                                                                     }                                                                                                                }
+#define UNK_NAV(f, init, NEAR, BEST, WRAP)                                                                             \
+    {                                                                                                                  \
+        fx32 v = init;                                                                                                 \
+        std::vector<Unk_0208e034_Link>::iterator it;                                                                   \
+        for (it = sib.begin(); it != sib.end(); it++) {                                                                \
+            Unk_0208e034* c = it->ptr;                                                                                 \
+            if (c != this && c->isSelectable() && c->f NEAR f && c->f BEST v) {                                        \
+                best = c;                                                                                              \
+                v = c->f;                                                                                              \
+            }                                                                                                          \
+        }                                                                                                              \
+        if (best == this && unk_52 != 0) {                                                                             \
+            v = f;                                                                                                     \
+            for (it = sib.begin(); it != sib.end(); it++) {                                                            \
+                Unk_0208e034* c = it->ptr;                                                                             \
+                if (c != this && c->isSelectable() && c->f WRAP v) {                                                   \
+                    best = c;                                                                                          \
+                    v = c->f;                                                                                          \
+                }                                                                                                      \
+            }                                                                                                          \
+        }                                                                                                              \
+        if (f == best->f) {                                                                                            \
+            best = this;                                                                                               \
+        }                                                                                                              \
+    }
 
 fx32 func_0208e1f4(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir);
 
 // One direction of 0x0208ce90: the sibling on that side nearest by func_0208e1f4, else, if the node wraps, the one
 // nearest to (WX, WY) by WDIR.
-#define UNK_NAV2(f, NEAR, dir, WX, WY, wdir)                                                                             {                                                                                                                        fx32 bd = 0x7fffffff;                                                                                                std::vector<Unk_0208e034_Link>::iterator it;                                                                         for (it = sib.begin(); it != sib.end(); it++) {                                                                          Unk_0208e034* c = it->ptr;                                                                                           if (c != this && c->isSelectable() && c->f NEAR f) {                                                                     fx32 d = func_0208e1f4(getPos(), c->getPos(), dir);                               if (d < bd) {                                                                                                            best = c;                                                                                                            bd = d;                                                                                                          }                                                                                                                }                                                                                                                }                                                                                                                    if (best == this && unk_52 != 0) {                                                                                       fx32 wd = 0x7fffffff;                                                                                                for (it = sib.begin(); it != sib.end(); it++) {                                                                          Unk_0208e034* c = it->ptr;                                                                                           if (c != this && c->isSelectable()) {                                                                                    fx32 d = func_0208e1f4(Unk_Vec2(WX, WY), c->getPos(), wdir);                                      if (d < wd) {                                                                                                            best = c;                                                                                                            wd = d;                                                                                                          }                                                                                                                }                                                                                                                }                                                                                                                }                                                                                                                    if (f == best->f) {                                                                                                      best = this;                                                                                                     }                                                                                                                }
+#define UNK_NAV2(f, NEAR, dir, WX, WY, wdir)                                                                           \
+    {                                                                                                                  \
+        fx32 bd = 0x7fffffff;                                                                                          \
+        std::vector<Unk_0208e034_Link>::iterator it;                                                                   \
+        for (it = sib.begin(); it != sib.end(); it++) {                                                                \
+            Unk_0208e034* c = it->ptr;                                                                                 \
+            if (c != this && c->isSelectable() && c->f NEAR f) {                                                       \
+                fx32 d = func_0208e1f4(getPos(), c->getPos(), dir);                                                    \
+                if (d < bd) {                                                                                          \
+                    best = c;                                                                                          \
+                    bd = d;                                                                                            \
+                }                                                                                                      \
+            }                                                                                                          \
+        }                                                                                                              \
+        if (best == this && unk_52 != 0) {                                                                             \
+            bd = 0x7fffffff;                                                                                           \
+            for (it = sib.begin(); it != sib.end(); it++) {                                                            \
+                Unk_0208e034* c = it->ptr;                                                                             \
+                if (c != this && c->isSelectable()) {                                                                  \
+                    fx32 d = func_0208e1f4(Unk_Vec2(WX, WY), c->getPos(), wdir);                                       \
+                    if (d < bd) {                                                                                      \
+                        best = c;                                                                                      \
+                        bd = d;                                                                                        \
+                    }                                                                                                  \
+                }                                                                                                      \
+            }                                                                                                          \
+        }                                                                                                              \
+        if (f == best->f) {                                                                                            \
+            best = this;                                                                                               \
+        }                                                                                                              \
+    }
 
 
 extern s32 data_020ffbe4;
@@ -322,6 +376,54 @@ void Unk_0208e034::vf3(u32 key) {
     }
 }
 
+// REVISIT: 0x0208e4bc and 0x0208e8a4 are the children vector's reallocate_copy and its allocate, which nothing in
+// the ROM calls: what reserve() leaves out of line. This unused function stands in for whatever called reserve() in
+// the original; the link drops it (as func_020b9448_standin's in src/unk_020b8b00.cpp). Its place in the file is
+// not checked yet: match.py compare does not check the order of functions.
+void func_0208e4bc_standin(std::vector<Unk_0208e034_Link>* v, u32 n) {
+    v->reserve(n);
+}
+
+// REVISIT: the pad navigation's nearest node (`best` in 0x0208c898 and 0x0208ce90). A counted pointer as
+// Unk_0203fb84_T, but its assignment from a plain pointer decrements the old node's count through the slot read again
+// as a base pointer and tests it (and deletes) through the value read before: at the eight `best = this` of the two
+// functions the ROM holds the pointer in r0 for the compares and loads it again into r2 for the decrement, and
+// Unk_0203fb84_T's own assignment gives the two registers the other way round. In Unk_0203fb84_T's assignment the
+// same release breaks 0x0208d81c, so it is a type of its own; what the original had is not known (see
+// Unk_020ba574_Ptr, src/unk_0208a960.h, for the same release in a destructor).
+template <class T>
+struct Unk_0208c898_T {
+    T* ptr;
+    Unk_0208c898_T(T* p) : ptr(p) {
+        if (ptr != 0) {
+            ptr->refCount++;
+        }
+    }
+    ~Unk_0208c898_T() {
+        if (ptr != 0) {
+            Unk_020065f0& p = *ptr;
+            p.refCount--;
+            if (p.refCount == 0) {
+                delete &p;
+            }
+        }
+    }
+    Unk_0208c898_T& operator=(T* p) {
+        if (ptr != p) {
+            if (ptr != 0) {
+                Unk_release(ptr, (Unk_020065f0**)&ptr);
+            }
+            ptr = p;
+            if (ptr != 0) {
+                ptr->refCount++;
+            }
+        }
+        return *this;
+    }
+    T* operator->() const { return ptr; }
+    operator T*() const { return ptr; }
+};
+
 // REVISIT: the wrapping searches look from the far edge in the direction away from the nodes (and up's from
 // (unk_24, 192)), so they find nothing; written as the ROM has them.
 void Unk_0208e034::func_0208ce90(u32 key) {
@@ -329,7 +431,7 @@ void Unk_0208e034::func_0208ce90(u32 key) {
         return;
     }
     std::vector<Unk_0208e034_Link>& sib = unk_1C->unk_7C;
-    Unk_0203fb84_T<Unk_0208e034> best(this);
+    Unk_0208c898_T<Unk_0208e034> best(this);
     if (key == 0x40) {
         UNK_NAV2(unk_20.y, <, data_020ffc00, unk_20.y, 0xc0000, data_020ffbe8)
     } else if (key == 0x80) {
@@ -353,7 +455,7 @@ void Unk_0208e034::func_0208c898(u32 key) {
         return;
     }
     std::vector<Unk_0208e034_Link>& sib = unk_1C->unk_7C;
-    Unk_0203fb84_T<Unk_0208e034> best(this);
+    Unk_0208c898_T<Unk_0208e034> best(this);
     if ((unk_18 & 2) != 0 && key == 0x40) {
         UNK_NAV(unk_20.y, 0, <, >, >)
     } else if ((unk_18 & 2) != 0 && key == 0x80) {
@@ -439,7 +541,7 @@ void Unk_0208e034::func_0208c4d8(u8 v) {
     }
 }
 
-void Unk_0208e034::func_0208c494(int v) {
+void Unk_0208e034::func_0208c494(u8 v) {
     unk_4D = v;
     for (std::vector<Unk_0208b3b8>::iterator g = unk_88.begin(); g != unk_88.end(); g++) {
         if (g->unk_0C.ptr != 0) {
@@ -606,7 +708,7 @@ void Unk_0208e034::vf4() {
 }
 
 
-Unk_0208afe0::Unk_0208afe0(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, BOOL upper, const u8* widths,
+Unk_0208afe0::Unk_0208afe0(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, bool upper, const u8* widths,
                            const u8* cells)
     : unk_08(a), unk_0C(b), unk_10(c) {
     for (u32 i = 0; i < 0x100; i++) {

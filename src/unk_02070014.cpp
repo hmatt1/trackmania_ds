@@ -142,7 +142,7 @@ const char* Unk_02053a78::getString(const char* key) {
     return s;
 }
 
-BOOL Unk_02053a78::getBool(const char* key) {
+bool Unk_02053a78::getBool(const char* key) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_pushstring(L, key);
     lua_gettable(L, -2);

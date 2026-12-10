@@ -53,7 +53,7 @@ void func_020910bc(Unk_020ffc08* m, const Unk_02044310& path, const Unk_H& h, Un
         Unk_H res(font.getString(data_020e1290));
         fx32 height = font.getNumber(data_020e128c);
         fx32 space = font.getNumber(data_020e1284);
-        BOOL upper = font.getBool(data_020e1294);
+        bool upper = font.getBool(data_020e1294);
         u8 widths[0x100];
         u8 cells[0x100];
         memset(widths, 0, sizeof(widths));

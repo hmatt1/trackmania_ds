@@ -166,7 +166,7 @@ void Unk_020c6ffc::func_020c6694(s32 count, u8 points, s32 limit) {
         unk_08[i].func_0210ed60(pos, 1, 0, 0, 0, 1);
         unk_08[i].func_0210e918(1);
         unk_1AC[i] = func_02090fa4(fonts, data_020f3618->func_02041104(i)->unk_00, namePos.x, namePos.y, 0, 0, 0, 0xfc000);
-        unk_1AC[i]->func_0208c494(i == func_ov002_02120074(data_027e0bb4)->unk_50 ? 4 : 0);
+        unk_1AC[i]->func_0208c494(i == func_ov002_02120074(data_027e0bb4)->unk_50 ? (u8)4 : (u8)0);
         unk_04->func_0209073c(func_0208f868(unk_1AC[i].ptr));
         pos.y += step;
         namePos.y += step;
