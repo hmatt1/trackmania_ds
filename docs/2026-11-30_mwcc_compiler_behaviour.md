@@ -1837,3 +1837,10 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **The destructor's copies before the inline ARM copies (D1, D0, vf10, vf11) come from an implicit destructor**
   (none declared; the base's is virtual). An in-class `virtual ~X() {}` gives D1, vf10, vf11, D0 (the time of day
   menu's order); an out-of-line one D0 before D1 (and a D2 the link drops).
+
+## Found with overlay 3's sound menu (`0x0210a828`, 2026-12-10)
+
+- **A value mapped by a `switch` whose cases assign a local (`int m = 1; switch (v) { case 1: m = 2; break; case 2:
+  m = 3; break; }`) compiles to a chain with each body after its test** (`cmp #1; bne; movs #2; b; cmp #2; bne;
+  movs #3`); the same as `if (v == 1) m = 2; else if (v == 2) m = 3;` gave the tests first (`cmp; beq; cmp; beq; b`)
+  and the bodies after them. So here the `switch` is the one that looks like an `if` chain (overlay 3's `0x0210aae0`).
