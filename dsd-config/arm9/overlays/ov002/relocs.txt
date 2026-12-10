@@ -2136,11 +2136,11 @@ from:0x02111654 kind:load to:0x020ffc60 module:main
 from:0x02111658 kind:load to:0x020ffca8 module:main
 from:0x021116a8 kind:arm_call to:0x02110d68 module:overlay(2)
 from:0x021116b0 kind:arm_call_thumb to:0x02077280 module:main
-from:0x021116bc kind:load to:0x0212d314 module:overlay(2)
+from:0x021116bc kind:load to:0x0212d30c add:0x8 module:overlay(2)
 from:0x0211170c kind:arm_call to:0x02110d68 module:overlay(2)
-from:0x02111718 kind:load to:0x0212d314 module:overlay(2)
+from:0x02111718 kind:load to:0x0212d30c add:0x8 module:overlay(2)
 from:0x02111724 kind:arm_call to:0x02110e00 module:overlay(2)
-from:0x02111754 kind:load to:0x0212d314 module:overlay(2)
+from:0x02111754 kind:load to:0x0212d30c add:0x8 module:overlay(2)
 from:0x02111770 kind:arm_call to:0x020a03fc module:main
 from:0x02111790 kind:arm_call_thumb to:0x02077288 module:main
 from:0x0211179c kind:arm_call to:0x0203ddb0 module:main

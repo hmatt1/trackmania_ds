@@ -1615,3 +1615,17 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   `s32 i = n - 1; a[i]` keeps `sub rN, rN, #1` (as `a[(u32)(n - 1)]` does).
 - **A destructor defined out of the class, in an all-C file, comes out as D2, D0, D1** where it is defined (as under
   `defer_codegen off`, above); the D2 copy is kept when other objects call it.
+
+## Found with overlay 2's ghost player (`0x02110e78`, 2026-12-10)
+
+- **A member read through a const inline accessor is not merged with an earlier plain read across calls.**
+  `if (unk_D0 != -1 && ...) { ...calls...; f(s, unk_D0); }` keeps `unk_D0` in a callee-saved register from the
+  test; `f(s, getD0())` with `s32 getD0() const { return unk_D0; }` loads it again after the calls, as the ROM does.
+- **`MTX_Copy43` is `MI_Copy48B` in our SDK headers**; the ROM's matrix copies in overlay 2 are
+  `MIi_CpuCopyFast(src, dst, 0x30)`, i.e. `MI_CpuCopyFast(&a, &b, sizeof(MtxFx43))`.
+- **`Unk_Ptr = other.unk_14` keeps the source slot's address; `= other.unk_14.ptr` (`operator=(T*)`) loads the
+  value once** and stores that register.
+- **Members in a constructor's initialiser list are stored in declaration order, around a member's own constructor;
+  written in the body they come after every member constructor** (an `Unk_Ptr` member's 0 then comes first).
+- **A field written through a cast view (`(*(VecFx32*)m.m[3]).y += k`) is loaded again; through the matrix's own
+  field (`m.m[3][1] += k`) the value just stored is used.**

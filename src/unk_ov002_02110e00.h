@@ -47,7 +47,7 @@ struct Unk_ov002_02110e00 {
     virtual void vf6();
     virtual void vf7();
     virtual void vf8();
-    virtual void vf9();
+    virtual void vf9(int a);  // a: passed on by the ghosts' vf9, not used here
     virtual void vf10(u32 a);
     virtual s32 vf11();
     virtual void vf12();

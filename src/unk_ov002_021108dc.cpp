@@ -181,7 +181,7 @@ void Unk_ov002_02110e00::vf8() {
     func_ov002_021100e0(data_ov002_0212e518, unk_50, (VecFx32*)unk_64.m[3]);
 }
 
-void Unk_ov002_02110e00::vf9() {
+void Unk_ov002_02110e00::vf9(int a) {
     Unk_ov002_02110e00_Car* car = unk_4C;
     if (!car) {
         return;
