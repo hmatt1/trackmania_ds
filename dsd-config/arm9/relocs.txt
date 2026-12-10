@@ -19094,13 +19094,13 @@ from:0x020a0038 kind:arm_call to:0x020050a4 module:main
 from:0x020a013c kind:load to:0x020f35e0 module:main
 from:0x020a0188 kind:arm_call to:0x0209f6a0 module:main
 from:0x020a0198 kind:arm_call_thumb to:0x02077280 module:main
-from:0x020a01a4 kind:load to:0x020e1dec module:main
-from:0x020a01a8 kind:load to:0x020e1e14 module:main
+from:0x020a01a4 kind:load to:0x020e1de0 add:0xc module:main
+from:0x020a01a8 kind:load to:0x020e1de0 add:0x34 module:main
 from:0x020a01ac kind:load to:0x020e1dd0 module:main
 from:0x020a01b0 kind:load to:0x020db6dc add:0x8 module:main
 from:0x020a01ec kind:arm_call to:0x0209f6a0 module:main
-from:0x020a0200 kind:load to:0x020e1dec module:main
-from:0x020a0204 kind:load to:0x020e1e14 module:main
+from:0x020a0200 kind:load to:0x020e1de0 add:0xc module:main
+from:0x020a0204 kind:load to:0x020e1de0 add:0x34 module:main
 from:0x020a0208 kind:load to:0x020e1dd0 module:main
 from:0x020a020c kind:load to:0x020db6dc add:0x8 module:main
 from:0x020a027c kind:arm_call_thumb to:0x0208a390 module:main
@@ -19108,8 +19108,8 @@ from:0x020a02e0 kind:arm_call_thumb to:0x02043e64 module:main
 from:0x020a0304 kind:arm_call_thumb to:0x02043ed8 module:main
 from:0x020a0314 kind:load to:0x020db6dc add:0x8 module:main
 from:0x020a0318 kind:load to:0x020e1dd0 module:main
-from:0x020a031c kind:load to:0x020e1dec module:main
-from:0x020a0320 kind:load to:0x020e1e14 module:main
+from:0x020a031c kind:load to:0x020e1de0 add:0xc module:main
+from:0x020a0320 kind:load to:0x020e1de0 add:0x34 module:main
 from:0x020a0324 kind:load to:0x020f3630 module:main
 from:0x020a0328 kind:load to:0x020e1e58 module:main
 from:0x020a032c kind:load to:0x020e54c4 module:main
@@ -26960,10 +26960,10 @@ from:0x020e1db4 kind:load to:0x0209f4b4 module:main
 from:0x020e1db8 kind:load to:0x0209f470 module:main
 from:0x020e1dc8 kind:load to:0x0209f6f4 module:main
 from:0x020e1dcc kind:load to:0x0209f6e4 module:main
-from:0x020e1dd0 kind:load to:0x020e1dec module:main
+from:0x020e1dd0 kind:load to:0x020e1de0 add:0xc module:main
 from:0x020e1dd4 kind:load to:0x020e1e1c add:0xc module:main
 from:0x020e1dd8 kind:load to:0x020e1e1c add:0x34 module:main
-from:0x020e1ddc kind:load to:0x020e1e14 module:main
+from:0x020e1ddc kind:load to:0x020e1de0 add:0x34 module:main
 from:0x020e1dec kind:load to:0x020a0000 module:main
 from:0x020e1df0 kind:load to:0x0209f8e0 module:main
 from:0x020e1df4 kind:load to:0x02077369 module:main

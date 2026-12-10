@@ -749,6 +749,24 @@ the order of their sections, so their order in the object is their order in the 
   `.rodata` items are in the order of the declarations except that here `up` (declared before `target`) came
   after it.
 
+## Found with the text particle system `Unk_020a0210` (`0x0209f8cc`, 2026-12-10)
+
+- **The order of the declarations of locals decides registers and stack slots**, also for variables that are
+  only assigned much later. `0x0209f8e8` (0x718 bytes, 31 locals) had the ROM's operations with the locals declared
+  at first use, but 417 of 454 rows differed and it was 12 bytes short. Declaring them at the top and moving
+  them: the loop counter `i` first gave the ROM's size and all but 79 rows (seen here, not tested further: the
+  corners, declared last, have `r4` to `r7` and the steps declared before them `r8` to `r10`); the pointer and the first value of the last loop
+  before the 12 corner variables gave them the first two stack slots. A search that moves one declaration at a
+  time and counts differing rows finds this in a few hundred compiles (a throwaway script; `match.py variants`
+  with `PERMUTE` does the same for a small block).
+- **A fixed-point multiply by an unsigned constant is a 64-by-64-bit multiply**: `FX_MUL(x, 0x8cdu)` gives
+  `umull` and two `mla` (one with the constant's high word, 0, taken from whatever register holds 0, here the
+  loop counter), and the literal is loaded again for each use. A signed constant gives `smull`.
+- **Three statements in the order z, y, x** are needed where the ROM computes them so (`hz`, `hy`, `hx`): the
+  compiler keeps the order of independent multiplies.
+- **`(fx32)(0.5 + n * FX32_ONE)` with an integer `n`** calls `_dflt`, `_dadd` (the constant first: its low word 0
+  is kept in a stack slot) and `_dfix`.
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining

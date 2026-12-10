@@ -151,3 +151,5 @@ Done 2026-12-10: `0x0209e1e4`..`0x0209f470` is `src/unk_0209e1e4.cpp` (Unk_0209f
 Done 2026-12-10: `0x0209f470`..`0x0209f724` with ITCM `0x01ffeb58`..`0x01ffeddc` is `src/unk_0209f470.cpp` (Unk_0209f5b8, a particle system drawing 5 by 5 quads, and the link's copies of `Unk_02077374_Sys`'s destructors and vtable), linked, 13 of 13 (`docs/2026-12-10_object_0209f470_notes.md`).
 
 Done 2026-12-10: `0x0209f724`..`0x0209f8cc` with ITCM `0x01ffeddc`..`0x01fff258` is `src/unk_0209f724.cpp` (Unk_0209f7ec, a particle system drawing up to four quads under an orthographic projection), linked, 11 of 11 (`docs/2026-12-10_object_0209f724_notes.md`).
+
+Done 2026-12-10: `0x0209f8cc`..`0x020a0350` is `src/unk_0209f8cc.cpp` (Unk_020a0210, the twin of Unk_020cf6a8 that draws its text one quad for each character), linked, 10 of 10 (`docs/2026-12-10_object_0209f8cc_notes.md`). The range `0x0209e1e4`..`0x020a0350` is all from source.
