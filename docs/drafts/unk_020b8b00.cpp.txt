@@ -534,7 +534,7 @@ void Unk_020bb914::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_2C.unk_24 = 1;
     unk_2C.unk_25 = 0;
     unk_64.clear();
-    vf15((Unk_020bb914_Items*)&unk_64, &unk_2C);
+    vf15(&unk_64, &unk_2C);
     Unk_020ffbe0* t = data_020ffbe0;
     Unk_020ffc08* m;
     Unk_020ffcac* c = data_020ffcac;
@@ -619,10 +619,12 @@ void Unk_020bb914::func_020b952c(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> 
     }
 }
 
-// 0x020b9448: adds an item (the derived classes' vf15 call it).
-// REVISIT: a plain function around push_back; the derived files see the vector as Unk_020bb914_Items.
-void func_020b9448(Unk_020bb914_Items* items, const Unk_020bb9d0* item) {
-    ((std::vector<Unk_020bb9d0>*)items)->push_back(*item);
+// 0x020b9448 is std::vector<Unk_020bb9d0>::push_back: the derived classes' vf15 call it, and the link keeps this
+// object's copy for all of them.
+// REVISIT: nothing in this object's known code calls push_back, so this unused function stands in for whatever made
+// the copy here (it places the copy and its helpers, 0x020b9448..0x020b9528, between the neighbours).
+void func_020b9448_standin(Unk_020bb914_Items* items, const Unk_020bb9d0* item) {
+    items->push_back(*item);
 }
 
 

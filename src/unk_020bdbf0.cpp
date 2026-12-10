@@ -915,11 +915,11 @@ void Unk_020bfee4::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     s32 next = Unk_020bdbf0_nextRace(data_020ffd2c, s, kind, i) ? 87 : 152;
     s32 change = kind == 6 ? 104 : 100;
     s32 retry = kind == 6 ? 87 : 88;
-    func_020b9448(items, &Unk_020bb9d0("RetryButton", retry, 2, 0));
-    func_020b9448(items, &Unk_020bb9d0("NextRaceButton", next, 2, 1));
-    func_020b9448(items, &Unk_020bb9d0("ChangeTrackButton", change, 2, 1));
-    func_020b9448(items, &Unk_020bb9d0("ViewReplayButton", 87, 0, 0));
-    func_020b9448(items, &Unk_020bb9d0("MainMenuButton", 5, 2, 1));
+    items->push_back(Unk_020bb9d0("RetryButton", retry, 2, 0));
+    items->push_back(Unk_020bb9d0("NextRaceButton", next, 2, 1));
+    items->push_back(Unk_020bb9d0("ChangeTrackButton", change, 2, 1));
+    items->push_back(Unk_020bb9d0("ViewReplayButton", 87, 0, 0));
+    items->push_back(Unk_020bb9d0("MainMenuButton", 5, 2, 1));
     p->unk_10 = 5;
     p->unk_18 = FX32_CONST(20);
     p->unk_1C = FX32_CONST(29);
@@ -998,11 +998,11 @@ void Unk_020bfb78::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     s32 kind = s->unk_28;
     u32 i = s->unk_2C;
     s32 next = Unk_020bdbf0_nextIn(data_020ffd2c, 7, kind, i) ? 86 : 152;
-    func_020b9448(items, &Unk_020bb9d0("NextPuzzleButton", next, 2, 1));
-    func_020b9448(items, &Unk_020bb9d0("ModifyPuzzleButton", 86, 2, 0));
-    func_020b9448(items, &Unk_020bb9d0("ChangeTrackButton", 101, 2, 1));
-    func_020b9448(items, &Unk_020bb9d0("ViewReplayButton", 86, 2, 0));
-    func_020b9448(items, &Unk_020bb9d0("MainMenuButton", 5, 2, 1));
+    items->push_back(Unk_020bb9d0("NextPuzzleButton", next, 2, 1));
+    items->push_back(Unk_020bb9d0("ModifyPuzzleButton", 86, 2, 0));
+    items->push_back(Unk_020bb9d0("ChangeTrackButton", 101, 2, 1));
+    items->push_back(Unk_020bb9d0("ViewReplayButton", 86, 2, 0));
+    items->push_back(Unk_020bb9d0("MainMenuButton", 5, 2, 1));
     p->unk_10 = 5;
     p->unk_18 = FX32_CONST(20);
     p->unk_1C = FX32_CONST(29);
@@ -1086,11 +1086,11 @@ void Unk_020bf780::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     u32 i = s->unk_2C;
     s32 next = Unk_020bdbf0_nextIn(data_020ffd2c, 8, kind, i) ? 90 : 152;
     s32 change = kind == 6 ? 104 : 102;
-    func_020b9448(items, &Unk_020bb9d0("RetryButton", 90, 2, 0));
-    func_020b9448(items, &Unk_020bb9d0("NextPlatformButton", next, 2, 1));
-    func_020b9448(items, &Unk_020bb9d0("ChangeTrackButton", change, 2, 1));
-    func_020b9448(items, &Unk_020bb9d0("ViewReplayButton", 90, 0, 0));
-    func_020b9448(items, &Unk_020bb9d0("MainMenuButton", 5, 2, 1));
+    items->push_back(Unk_020bb9d0("RetryButton", 90, 2, 0));
+    items->push_back(Unk_020bb9d0("NextPlatformButton", next, 2, 1));
+    items->push_back(Unk_020bb9d0("ChangeTrackButton", change, 2, 1));
+    items->push_back(Unk_020bb9d0("ViewReplayButton", 90, 0, 0));
+    items->push_back(Unk_020bb9d0("MainMenuButton", 5, 2, 1));
     p->unk_10 = 5;
     p->unk_18 = FX32_CONST(20);
     p->unk_1C = FX32_CONST(29);
@@ -1141,14 +1141,14 @@ void Unk_020bf780::vf5(int arg) {
 Unk_020bf4a0::Unk_020bf4a0() : Unk_020e38c0(0x2f) {}
 void Unk_020bf4a0::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(data_ov002_0212e598);
-    func_020b9448(items, &Unk_020bb9d0("RetryButton", 89, 2, 0));
+    items->push_back(Unk_020bb9d0("RetryButton", 89, 2, 0));
     if (func_02093b8c(data_020ffc58)) {
-        func_020b9448(items, &Unk_020bb9d0("NextRaceButton", 89, 2, 1));
+        items->push_back(Unk_020bb9d0("NextRaceButton", 89, 2, 1));
     } else {
-        func_020b9448(items, &Unk_020bb9d0("NextRaceButton", 82, 0, 0));
+        items->push_back(Unk_020bb9d0("NextRaceButton", 82, 0, 0));
     }
-    func_020b9448(items, &Unk_020bb9d0("ViewReplayButton", 89, 0, 0));
-    func_020b9448(items, &Unk_020bb9d0("MainMenuButton", 5, 2, 1));
+    items->push_back(Unk_020bb9d0("ViewReplayButton", 89, 0, 0));
+    items->push_back(Unk_020bb9d0("MainMenuButton", 5, 2, 1));
     p->unk_10 = 4;
     p->unk_18 = FX32_CONST(18);
     p->unk_1C = FX32_CONST(30);
@@ -1226,12 +1226,12 @@ void Unk_020bf250::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     Unk_020f3618* g = data_020f3618;
     s32 n = g->unk_928;
     if (n == 4 || g->unk_914[++n] == -1) {
-        func_020b9448(items, &Unk_020bb9d0("HotSeatNext", 152, 2, 1));
+        items->push_back(Unk_020bb9d0("HotSeatNext", 152, 2, 1));
     } else {
-        func_020b9448(items, &Unk_020bb9d0("HotSeatNext", 41, 2, 1));
+        items->push_back(Unk_020bb9d0("HotSeatNext", 41, 2, 1));
     }
-    func_020b9448(items, &Unk_020bb9d0("HotSeatRevenge", 41, 2, 1));
-    func_020b9448(items, &Unk_020bb9d0("HotSeatMain", 5, 2, 1));
+    items->push_back(Unk_020bb9d0("HotSeatRevenge", 41, 2, 1));
+    items->push_back(Unk_020bb9d0("HotSeatMain", 5, 2, 1));
     p->unk_10 = 3;
     p->unk_18 = FX32_CONST(40);
     p->unk_1C = FX32_CONST(40);
@@ -1262,13 +1262,13 @@ void Unk_020bef3c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
         s32 n = g->unk_928;
         s32 out = 0;
         if (n == 4 || g->unk_914[++n] == -1 || g->func_0203ff90(&out)) {
-            func_020b9448(items, &Unk_020bb9d0("NextRaceButton", 152, 2, 1));
+            items->push_back(Unk_020bb9d0("NextRaceButton", 152, 2, 1));
         } else if (g->unk_B8 != 0) {
-            func_020b9448(items, &Unk_020bb9d0("NextRaceButton", 61, 2, 1));
+            items->push_back(Unk_020bb9d0("NextRaceButton", 61, 2, 1));
         } else {
-            func_020b9448(items, &Unk_020bb9d0("NextRaceButton", a, 2, 1));
+            items->push_back(Unk_020bb9d0("NextRaceButton", a, 2, 1));
         }
-        func_020b9448(items, &Unk_020bb9d0("MainMenuButton", 5, 2, 1));
+        items->push_back(Unk_020bb9d0("MainMenuButton", 5, 2, 1));
         p->unk_10 = 2;
         p->unk_18 = FX32_CONST(40);
         p->unk_1C = FX32_CONST(40);

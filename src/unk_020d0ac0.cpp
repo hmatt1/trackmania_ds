@@ -45,13 +45,6 @@ inline const char* func_020d0b08_name() {
     return "Editor/cell/EditorTop";
 }
 
-// REVISIT: a stand-in for the string pool: the ROM's pool ends with "vector length error", which in the original came
-// most likely from a std::vector<Unk_020bb9d0>::push_back copy (vf15's calls) that the link dropped. Nothing calls
-// this, so the link drops it too; defined first, it is compiled last and its string comes last in the pool.
-const char* func_020d0ac0_standin() {
-    return "vector length error";
-}
-
 Unk_020d0d7c::Unk_020d0d7c() : Unk_020bb914(0x6c) {}
 
 void Unk_020d0d7c::vf3(int arg) {
@@ -76,8 +69,8 @@ void Unk_020d0d7c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_10 = 2;
     p->unk_18 = FX32_CONST(100);
     p->unk_1C = FX32_CONST(30);
-    func_020b9448(items, &Unk_020bb9d0("NoButtonText", unk_14, 2, 0));
-    func_020b9448(items, &Unk_020bb9d0("YesButtonText", unk_14, 2, 0));
+    items->push_back(Unk_020bb9d0("NoButtonText", unk_14, 2, 0));
+    items->push_back(Unk_020bb9d0("YesButtonText", unk_14, 2, 0));
 }
 
 BOOL Unk_020d0d7c::vf9(u32 i) {

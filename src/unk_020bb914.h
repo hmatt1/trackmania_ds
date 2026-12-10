@@ -8,6 +8,8 @@
 
 #include <nitro/types.h>
 
+#include <vector>
+
 #include "unk_02042750.h"
 #include "unk_0208a960.h"
 
@@ -50,18 +52,13 @@ struct Unk_020bb9d0 {
     Unk_020bb9d0(char* text, s32 a, s32 b, u8 c);
 };
 
-// The items (unk_64): a vector of Unk_020bb9d0 (begin, size, capacity).
-// REVISIT: 0x020b9448 is a std::vector<Unk_020bb9d0>::push_back copy in the base's object; it is declared as a plain
-// function so that the derived classes' files make no copies of their own.
-struct Unk_020bb914_Items {
-    Unk_020bb9d0* unk_00;
-    u32 unk_04;
-    u32 unk_08;
-};
-extern "C" void func_020b9448(Unk_020bb914_Items* items, const Unk_020bb9d0* item);
+// The items (unk_64). The derived classes' files call push_back on it (their vf15): each object gets its own copies
+// of the vector's functions, which the link drops for the base's (0x020b9448 and what it calls), and with them the
+// "vector length error" that ends each of those files' strings.
+typedef std::vector<Unk_020bb9d0> Unk_020bb914_Items;
 
-// REVISIT: unk_70 for the derived files: a std::vector of 12-byte entries (begin, size, capacity) as a plain struct,
-// as unk_64 is.
+// REVISIT: unk_70 for the derived files: a std::vector of 12-byte entries (begin, size, capacity) as a plain struct.
+// unk_64 was one too until 2026-12-09; this one has not been tried as the vector.
 struct Unk_020bb914_Vec {
     void* unk_00;
     u32 unk_04;

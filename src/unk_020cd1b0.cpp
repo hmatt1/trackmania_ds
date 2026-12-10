@@ -97,12 +97,6 @@ inline const char* func_020cdb4c_text(const char* name) {
     return func_0208a4a4(t, func_0208a4c8(t, name));
 }
 
-// REVISIT: a stand-in for the string pool, as in src/unk_020c5718.cpp: the ROM's pool ends with "vector length
-// error" (most likely from a std::vector<Unk_020bb9d0>::push_back copy the link dropped).
-const char* func_020cd1b0_standin() {
-    return "vector length error";
-}
-
 Unk_020cdb4c::Unk_020cdb4c() : Unk_020bb914(0x77), unk_B4(2), unk_B8(1), unk_C4(0) {
     unk_7C = 1;
 }
@@ -208,8 +202,8 @@ void Unk_020cdb4c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_04 = unk_14;
     p->unk_08 = 1;
     p->unk_0C = 2;
-    func_020b9448(items, &Unk_020bb9d0("CustomDataDeleteButton", 0x51, 2, 0));
-    func_020b9448(items, &Unk_020bb9d0("CustomDataOverwriteButton", unk_B8 ? 0x51 : 0x98, 2, 0));
+    items->push_back(Unk_020bb9d0("CustomDataDeleteButton", 0x51, 2, 0));
+    items->push_back(Unk_020bb9d0("CustomDataOverwriteButton", unk_B8 ? 0x51 : 0x98, 2, 0));
 }
 
 s32 Unk_020cdb4c::func_020cd50c() {

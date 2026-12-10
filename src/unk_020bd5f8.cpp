@@ -55,13 +55,6 @@ static inline Unk_020bdba4* Unk_020bdba4_get() {
     return (Unk_020bdba4*)data_020f3634->func_020429f4(0x51);
 }
 
-// REVISIT: a stand-in for the string pool, as in src/unk_020ced8c.cpp: the ROM's pool ends with "vector length
-// error", most likely from a std::vector<Unk_020bb9d0>::push_back copy (vf15's calls) that the link dropped. Nothing
-// calls this, so the link drops it too; defined first, it is compiled last and its string comes last in the pool.
-const char* func_020bd5f8_standin() {
-    return "vector length error";
-}
-
 extern "C" {
 void func_020bd640(u8 a);
 void func_020bd664(u8 a, u8 b);
@@ -116,8 +109,8 @@ void Unk_020bdba4::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     if (no == 152) {
         no = unk_14;
     }
-    func_020b9448(items, &Unk_020bb9d0("YesButtonText", yes, unk_2B7 != 0 ? 2 : 0, 0));
-    func_020b9448(items, &Unk_020bb9d0("NoButtonText", no, unk_2B8 != 0 ? 2 : 0, 0));
+    items->push_back(Unk_020bb9d0("YesButtonText", yes, unk_2B7 != 0 ? 2 : 0, 0));
+    items->push_back(Unk_020bb9d0("NoButtonText", no, unk_2B8 != 0 ? 2 : 0, 0));
     p->unk_04 = no;
     p->unk_0C = unk_2B8 != 0 ? 2 : 0;
     p->unk_08 = 1;

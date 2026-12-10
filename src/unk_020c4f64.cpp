@@ -63,12 +63,6 @@ struct Unk_020c56ec : Unk_020bb914 {
     void func_020c4fac(fx32 time, char* buf);
 };
 
-// REVISIT: a stand-in for the string pool, as in src/unk_020c5718.cpp: the ROM's pool ends with "vector length
-// error" (most likely from a std::vector<Unk_020bb9d0>::push_back copy the link dropped).
-const char* func_020c4f64_standin() {
-    return "vector length error";
-}
-
 Unk_020c56ec::Unk_020c56ec() : Unk_020bb914(0x58), unk_B4(0) {}
 
 void Unk_020c56ec::vf3(int arg) {
@@ -179,7 +173,7 @@ void Unk_020c56ec::vf28(const char* name, s32 a, fx32 time, Unk_020bb914_Items* 
     } else {
         item.unk_18 = 1;
     }
-    func_020b9448(items, &item);
+    items->push_back(item);
 }
 
 void Unk_020c56ec::func_020c4fac(fx32 time, char* buf) {

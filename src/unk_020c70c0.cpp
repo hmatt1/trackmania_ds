@@ -53,12 +53,6 @@ inline const char* func_020c846c_text(const char* name) {
 
 // ---- the unit ----
 
-// REVISIT: a stand-in for the string pool, as in src/unk_020c5718.cpp: the ROM's pool ends with "vector length
-// error" (most likely from a std::vector<Unk_020bb9d0>::push_back copy the link dropped).
-const char* func_020c70c0_standin() {
-    return "vector length error";
-}
-
 Unk_020c846c::Unk_020c846c(u32 index)
     : Unk_020bb914(index), unk_B4(0), unk_B8(0), unk_BC(0), unk_C0(-1), unk_C4(2), unk_C8(0x74), unk_CC(0x77),
       unk_D0(0x98), unk_D4(0), unk_EC(1) {
@@ -128,11 +122,11 @@ BOOL Unk_020c846c::vf9(u32 i) {
     if (unk_B4 != 0 && i == 0) {
         unk_C0 = vf29();
     } else {
-        unk_C0 = unk_64.unk_00[i].unk_10;
+        unk_C0 = unk_64[i].unk_10;
     }
     if (unk_B4 != 0 && i == 0) {
         unk_C4 = 2;
-    } else if ((unk_64.unk_00[i].unk_14 & 3) == 1) {
+    } else if ((unk_64[i].unk_14 & 3) == 1) {
         unk_C4 = 0;
     } else {
         unk_C4 = 1;
@@ -230,7 +224,7 @@ void Unk_020c846c::vf8(u32 i) {
 
 void Unk_020c846c::vf18() {
     if (unk_24 != 0) {
-        if (unk_64.unk_04 == 0) {
+        if (unk_64.size() == 0) {
             unk_24->func_0208bd00();
             unk_24->unk_53 = 0;
         } else {
@@ -241,13 +235,15 @@ void Unk_020c846c::vf18() {
 }
 
 void Unk_020c846c::vf28(u32 i) {
-    if (unk_64.unk_04 == 0 || unk_70.unk_04 == 0 || i >= unk_64.unk_04 || (unk_B4 != 0 && i == 0)) {
+    if (unk_64.size() == 0 || unk_70.unk_04 == 0 || i >= unk_64.size() || (unk_B4 != 0 && i == 0)) {
         unk_D8->func_0208fbfc("");
         unk_E0->func_0208fbfc("");
         unk_DC->func_0208fbfc("");
         return;
     }
-    Unk_020bb9d0* e = &unk_64.unk_00[i];
+    // REVISIT: `&unk_64[i]` takes other registers for `this` and `i` (16 bytes in 5 runs); `&unk_64.front() + i`
+    // matches too.
+    Unk_020bb9d0* e = &unk_64[0] + i;
     Unk_020ffbe0* t = data_020ffbe0;
     u32 kind = (e->unk_14 >> 2) & 7;
     u8 platform = 0;
@@ -314,7 +310,7 @@ void Unk_020c846c::func_020c767c(Unk_020bb914_Items* items, int kind, int i) {
         item.unk_14 = flags;
         item.unk_34.x = 0x14000;
         item.unk_34.y = 0;
-        func_020b9448(items, &item);
+        items->push_back(item);
     }
 }
 
@@ -327,7 +323,7 @@ void Unk_020c846c::vf15(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_0C = 2;
     p->unk_08 = 1;
     if (unk_B4 != 0) {
-        func_020b9448(items, &Unk_020bb9d0("CustomDataBlankSlot", unk_C8, 2, 0));
+        items->push_back(Unk_020bb9d0("CustomDataBlankSlot", unk_C8, 2, 0));
     }
     s32 n = data_020ffdc8->func_020d1ad8();
     for (s32 i = 0; i < n; i++) {
