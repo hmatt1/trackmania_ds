@@ -243,6 +243,7 @@ Overlay 2:
 | `0x02110e78`..`0x02111758` | ghost player `Unk_ov002_0211171c`, `.data` `0x0212d30c`..`0x0212d368` | done but vf9 (`src/unk_ov002_02110e78.cpp`, `src/unk_ov002_0211149c.cpp`; vf9 draft in `docs/drafts/`) |
 | `0x02111758`..`0x02111d04` | driving player `Unk_ov002_02111c84` (vf9 is ITCM `0x01fff43c`), `.data` `0x0212d368`..`0x0212d3ac` | done (`src/unk_ov002_02111758.cpp`) |
 | `0x02111d04`..`0x021125a8` | network player `Unk_ov002_02112538`, `.data` `0x0212d3ac`..`0x0212d3f0` | done but `func_ov002_02111f44` (`src/unk_ov002_02111d04.cpp`, `src/unk_ov002_021123b0.cpp`; draft in `docs/drafts/`) |
+| `0x0211f2e4`..`0x0211fa40` | fixed camera `Unk_ov002_0211f8b4` (camera kind 3, `"config/cameras"` bumper settings), `.data` `0x0212da6c`..`0x0212db20` | done (`src/unk_ov002_0211f2e4.cpp`) |
 | `0x02123a88`..`0x02124314` | test-drive HUD `Unk_ov002_0212426c` (not `0x02123a10`: `0x021239c8`..`0x02123a88` is the FOV trigger handler), `.data` `0x0212dcd0`..`0x0212dd28` | done (`src/unk_ov002_02123a88.cpp`) |
 | `0x0211e7ac`..`0x0211f2e4` | trigger kinds `Unk_027e0bb0` (DTCM `0x027e0bb0`), the finish line and box handlers and their plane and box triggers, one unit (not three; the cameras `0x0211f2e4`..`0x0211fa40` are another), `.data` `0x0212d92c`..`0x0212da6c`, `__sinit` `0x0212c550`, `.bss` `0x0212e5dc`..`0x0212e668` | done (`src/unk_ov002_0211e7ac.cpp`) |
 

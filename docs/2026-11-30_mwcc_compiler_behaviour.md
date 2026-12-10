@@ -1674,3 +1674,14 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   order (position, then rows 0, 2, 1) came only from writing them in that order.
 - **An unused parameter in the callee is not a reason to leave it out**: a call that keeps `r1` (`ldr r2,
   [r0, #128]!` for a virtual) means the caller passes an argument; main's declarations gained the parameters.
+
+## Found with overlay 2's fixed camera (`0x0211f2e4`, 2026-12-10)
+
+- **A temporary's destructor runs after a copy made in the same expression**: `*(T*)&field = v.get("k").conv();`
+  copies the result, then destroys the `get` temporary; `T r = v.get("k").conv(); field.x = r.x; ...` destroys it
+  first.
+- **Stack slots follow declaration order, outer scope first, then inner scopes, then temporaries**; to get the ROM's
+  slots in overlay 2's camera vf7 the locals were declared at the top in slot order.
+- **A struct copy through a user constructor (`dst = Vec(src)`) loads all three fields before storing**; a plain
+  `dst = src` or three assignments interleave loads and stores.
+- **An inline virtual comes between D1 and D0; defined out of the class (last in the file) it comes after D0.**
