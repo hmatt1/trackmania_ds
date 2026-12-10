@@ -1768,3 +1768,12 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   dont_inline on` around its definition keeps it out.
 - **`switch` with `case 1:` before `case 0:`** compares in ascending order but lays out the bodies in source order
   (`0x021046c0`); an `if`/`else if` chain on the same values lays them out the other way.
+
+## Found with overlay 3's single card play menu (`0x02104fa8`, 2026-12-10)
+
+- **ARM functions come out in the reverse of their order in the file too**, like Thumb ones (a file in `code32`
+  to its end: constructor, vf25, vf23 in the source give vf23, vf25, constructor).
+- **The implicit destructor is made at the end of the file, in the mode there**: a `codereset` at the end of an
+  ARM file makes its copies Thumb.
+- **A loop over a vector by `u32` index is strength-reduced (`i * 60` becomes a running offset); by `int` it is
+  not** (the ROM's `0x021050e4` multiplies in every pass).

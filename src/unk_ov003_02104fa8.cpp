@@ -1,0 +1,81 @@
+// Overlay 3, 0x02104fa8..0x02105194 (.text), 0x02123588..0x02123690 (.data): one translation unit, all ARM code.
+//
+// The single card play menu ("MultiCardTitle"): Unk_ov003_02105170 (index 0x36), derived from Unk_ov003_0211113c
+// (src/unk_ov003_0211fbb0.h). Its vf25 makes two items, "ButtonCreateGame" and "ButtonJoinGame" (both to screen
+// 0x35, each with its unk_30..unk_38 set as the multiplayer menu's third item), back to the multiplayer menu (0x34);
+// vf23 tells screen 0x35 which (unk_5C: 2 create, 1 join) and clears the network layer's unk_00. Like the
+// multiplayer menu (src/unk_ov003_02104afc.cpp) it declares no destructor: the implicit one's copies (D1, D0) come
+// first, then the copies of vf10 and vf11, then its functions in the reverse of their order here (ARM code too).
+// See docs/2026-12-10_object_ov003_02104fa8_notes.md. Names are placeholders except where the code shows what a thing
+// is.
+#include <nitro/types.h>
+#include <nitro/fx/fx.h>
+
+#include "unk_0208a960.h"
+#include "unk_02042aa4.h"
+#include "unk_020416bc.h"
+#include "unk_020ffbe0.h"
+
+#include <nitro/code32.h>
+#include "unk_ov003_0211fbb0.h"
+
+// ---- what the unit uses from elsewhere (dsd's names) ----
+
+// REVISIT: screen 0x35 (the single card play screen); only its unk_5C is known (as in src/unk_ov003_02104afc.cpp).
+struct Unk_ov003_02105170_35 {
+    u8 unk_00[0x5c];
+    s32 unk_5C;
+};
+
+// ---- the unit ----
+
+struct Unk_ov003_02105170 : Unk_ov003_0211113c {
+    Unk_ov003_02105170();
+    virtual const char* vf10();
+    virtual const char* vf11();
+    virtual BOOL vf23(int i);
+    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+};
+
+Unk_ov003_02105170::Unk_ov003_02105170() : Unk_ov003_0211113c(0x36) {}
+
+void Unk_ov003_02105170::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    items->push_back(Unk_020d1c4c("ButtonCreateGame", 0x35, 0, 0, 0, 0));
+    items->push_back(Unk_020d1c4c("ButtonJoinGame", 0x35, 0, 0, 0, 0));
+    for (int i = 0; i < items->size(); i++) {
+        // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to unk_34).
+        u32* v = &(*items)[i].unk_34;
+        v[0] = 0x5000;
+        v[1] = 0x2000;
+        (*items)[i].unk_30 = 1;
+    }
+    Unk_020ffbe0* t = data_020ffbe0;
+    p->unk_00 = func_0208a4c8(t, "MultiCardTitle");
+    p->unk_04 = 0x34;
+    p->unk_08 = 1;
+    p->unk_0C = 0;
+    p->unk_14 = 1;
+    p->unk_18 = FX32_CONST(7);
+    p->unk_1C = FX32_CONST(26);
+}
+
+BOOL Unk_ov003_02105170::vf23(int i) {
+    Unk_ov003_02105170_35* s = (Unk_ov003_02105170_35*)data_020f3634->func_020429f4(0x35);
+    if (i == 1) {
+        s->unk_5C = 1;
+    } else if (i == 0) {
+        s->unk_5C = 2;
+    }
+    data_020ffc5c->unk_00 = 0;
+    return TRUE;
+}
+
+inline const char* Unk_ov003_02105170::vf11() {
+    return "FrontEnd/Screen/GenericSixButtonBottomBG";
+}
+
+inline const char* Unk_ov003_02105170::vf10() {
+    return "Frontend/Screen/MultiPlayerTopBG";
+}
+
+// No codereset: the implicit destructor is made at the end of the file, in the mode there.
