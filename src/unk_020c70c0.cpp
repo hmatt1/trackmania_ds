@@ -235,7 +235,7 @@ void Unk_020c846c::vf18() {
 }
 
 void Unk_020c846c::vf28(u32 i) {
-    if (unk_64.size() == 0 || unk_70.unk_04 == 0 || i >= unk_64.size() || (unk_B4 != 0 && i == 0)) {
+    if (unk_64.size() == 0 || unk_70.size() == 0 || i >= unk_64.size() || (unk_B4 != 0 && i == 0)) {
         unk_D8->func_0208fbfc("");
         unk_E0->func_0208fbfc("");
         unk_DC->func_0208fbfc("");

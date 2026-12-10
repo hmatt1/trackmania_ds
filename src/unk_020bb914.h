@@ -57,12 +57,14 @@ struct Unk_020bb9d0 {
 // "vector length error" that ends each of those files' strings.
 typedef std::vector<Unk_020bb9d0> Unk_020bb914_Items;
 
-// REVISIT: unk_70 for the derived files: a std::vector of 12-byte entries (begin, size, capacity) as a plain struct.
-// unk_64 was one too until 2026-12-09; this one has not been tried as the vector.
-struct Unk_020bb914_Vec {
-    void* unk_00;
-    u32 unk_04;
-    u32 unk_08;
+// A 12-byte element of the second vector (unk_70; one per item shown, 0x020b8f50 makes it): three nodes of the
+// texts' tree.
+struct Unk_0208e034;
+struct Unk_0208fd8c;
+struct Unk_020bb914_70 {
+    Unk_Ptr<Unk_0208e034> unk_00;  // the item's node
+    Unk_Ptr<Unk_0208fd8c> unk_04;  // its text
+    Unk_Ptr<Unk_0208e034> unk_08;
 };
 
 // What vf15 fills in (the base keeps it at 0x2C; vf26 sets the defaults before calling vf15).
@@ -98,7 +100,7 @@ struct Unk_020bb914 : Unk_02042750 {
     Unk_0208e034* unk_28;
     u8 unk_2C[0x64 - 0x2c];
     Unk_020bb914_Items unk_64;
-    Unk_020bb914_Vec unk_70;  // a vector of 12-byte entries (the items' nodes); Unk_020c846c reads its size
+    std::vector<Unk_020bb914_70> unk_70;  // the nodes of the items shown; Unk_020c846c reads its size
     u8 unk_7C;
     u8 unk_7D[0xb4 - 0x7d];
 #else

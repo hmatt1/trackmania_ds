@@ -26,12 +26,7 @@
 
 struct Unk_020bb9d0;
 
-// A 12-byte element of the second vector (one per item shown, func_020b8f50): three nodes of the texts' tree.
-struct Unk_020bb914_70 {
-    Unk_Ptr<Unk_0208e034> unk_00;  // the item's node
-    Unk_Ptr<Unk_0208fd8c> unk_04;  // its text
-    Unk_Ptr<Unk_0208e034> unk_08;
-};
+struct Unk_020bb914_70;  // the second vector's element (src/unk_020bb914.h)
 
 // REVISIT: the full layout, only for this object (src/unk_020bb914.h keeps byte arrays for the derived files).
 #define UNK_020BB914_OWN_FIELDS                                                                                      \
