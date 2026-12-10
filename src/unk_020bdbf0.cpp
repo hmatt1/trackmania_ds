@@ -114,7 +114,6 @@ extern Unk_Vec2 data_020ffd38;
 extern Unk_Vec2 data_020ffd40;
 extern Unk_Vec2 data_020ffd48;
 
-s32 func_020b25d8(Unk_02042750* p);
 Unk_Ptr<Unk_0208afe0> func_020910a4(Unk_020ffc08* m, int i);
 Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -1222,6 +1221,11 @@ void Unk_020bf4a0::vf5(int arg) {
     Unk_020e38c0::vf5(arg);
 }
 
+// REVISIT: a view of the hot seat race (class index 0x29, src/unk_020b2570.cpp): only the member this file calls.
+struct Unk_020b39f4 {
+    s32 func_020b25d8();  // the winner's index, -1 for a draw
+};
+
 // ---- Unk_020bf250 ----
 
 Unk_020bf250::Unk_020bf250() : Unk_020e38c0(0x30) {}
@@ -1229,7 +1233,7 @@ void Unk_020bf250::vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020e38c0::vf26(a, b);
     Unk_02042750* o = data_020f3634->func_020429f4(0x29);
     if (o != 0) {
-        s32 w = func_020b25d8(o);
+        s32 w = ((Unk_020b39f4*)o)->func_020b25d8();
         char buf[256];
         if (w == -1) {
             func_0208a344(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatDraw"));

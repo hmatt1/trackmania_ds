@@ -188,11 +188,15 @@ struct Unk_020b39f4 : Unk_02006588 {
     virtual void vf8(BOOL arg);
     virtual BOOL vf11() { return unk_61; }
 
+    // A player's best ghost and best time. 0x020b273c reads the ghost twice and forms the record's address for
+    // the time on its own; only the two reads through separate inline accessors give that.
+    Unk_0209f3d8* ghostOf(int j) const { return unk_64[j].unk_00.ptr; }
+    s32 bestOf(int j) const { return unk_64[j].unk_04; }
+
     void func_020b28b8();
     Unk_0209f3d8* func_020b273c();
+    s32 func_020b25d8();
 };
-
-extern "C" s32 func_020b25d8(Unk_020b39f4* p);
 
 Unk_020b39f4::Unk_020b39f4()
     : Unk_02006588(0x29), unk_48(0), unk_4C(0), unk_50(0), unk_58(0), unk_5C(1), unk_5D(0), unk_5E(0), unk_5F(0),
@@ -203,6 +207,9 @@ Unk_020b39f4::Unk_020b39f4()
 }
 
 void Unk_020b39f4::vf3(int arg) {
+    // The buffers' loop index is declared here, before s: as a local of the loop the settings take r4 and arg r5,
+    // the other way round from the ROM (docs/2026-11-30_mwcc_compiler_behaviour.md, "Found finishing the hot seat race").
+    int i;
     Unk_020ffc58* s;
     if (arg == 0x50 && unk_5D) {
         func_ov002_0211ab18(data_ov002_0212e5c0, 1, 0, 1);
@@ -227,7 +234,7 @@ void Unk_020b39f4::vf3(int arg) {
             } else if (s->unk_38 >= 4) {
                 unk_70 -= 0x4000;
             }
-            for (int i = 0; i < s->unk_38; i++) {
+            for (i = 0; i < s->unk_38; i++) {
                 unk_74[i] = new u8[unk_70];
             }
         }
@@ -552,21 +559,22 @@ Unk_0209f3d8* Unk_020b39f4::func_020b273c() {
     for (int i = 0; i < unk_64.size(); i++) {
         s32 j = order[i].unk_00;
         if (j != unk_4C) {
-            if (unk_64[j].unk_00.ptr && unk_64[j].unk_04) {
-                return unk_64[j].unk_00.get();
+            if (ghostOf(j) && bestOf(j)) {
+                return ghostOf(j);
             }
         }
     }
     return 0;
 }
 
-s32 func_020b25d8(Unk_020b39f4* p) {
+// The winner: the player with the best time (-1: nobody has one). The result screen (src/unk_020bdbf0.cpp) calls it.
+s32 Unk_020b39f4::func_020b25d8() {
     std::vector<Unk_020b39f4_Entry> order;
-    for (int i = 0; i < p->unk_64.size(); i++) {
-        order.push_back(Unk_020b39f4_Entry(i, p->unk_64[i].unk_04));
+    for (int i = 0; i < unk_64.size(); i++) {
+        order.push_back(Unk_020b39f4_Entry(i, unk_64[i].unk_04));
     }
     std::sort(order.begin(), order.end());
-    for (int i = 0; i < p->unk_64.size(); i++) {
+    for (int i = 0; i < unk_64.size(); i++) {
         s32 t = order[i].unk_04;
         if (t != 0 && t != 0x7fffffff) {
             return order[i].unk_00;

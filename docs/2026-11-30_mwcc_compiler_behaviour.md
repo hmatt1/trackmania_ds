@@ -78,7 +78,8 @@ one change that flips the result was found. Then the change was carried back int
   `defer_codegen off`, they still came first in the last write, after that flush. So an object whose ROM starts with
   its vtable's copies (`unk_020b2570`, `unk_020986dc`) cannot have an `asm` stand-in anywhere after them: every
   stand-in after the first function needs a flush before it, and the copies then land behind the key function or
-  behind that flush. Such an object links only when its functions all match. Also tested, no way round it:
+  behind that flush. Such an object links only when its functions all match (`unk_020b2570` did, 2026-12-09).
+  Also tested, no way round it:
   - A C function whose body is one `asm {}` block is deferred like any C function, but the compiler wraps the block
     in its own prologue and epilogue (registers saved from what the block uses, no `r11` frame).
   - Copies an unused function asks for come right after it, but a direct call (`p->X::vf11()`, `p->X::~X()`) is
@@ -1091,3 +1092,24 @@ with `windows/regions.py` (rows differing per region, variants in parallel, hill
 - **Other units' calls to a newly linked unit's members.** Units linked earlier call them as C functions under the
   placeholder names (`func_<addr>(obj, ...)`); once `add_unit.py` gives the functions their mangled names those
   calls are undefined. Declare the members in the callers' view of the class and call them as members (same code).
+
+## Found finishing the hot seat race (`0x020b2570`, 2026-12-09)
+
+- **A loop index declared at function top (`int i;` first, then `for (i = 0; ...)`) against the loop's own `int i`
+  moves the registers of other values**, here a parameter and a pointer loaded near the loop (r4 and r5 swapped, 19
+  rows in vf3 at `0x020b31e4`), with the loop's own code unchanged. Only the one loop whose bound is read through
+  that pointer and whose body has a call needed it; the declaration has to come before the pointer's. Try it per
+  loop: sharing the index with the first loop as well undid it, with two others it cost rows, with two it changed
+  nothing.
+- **Finding which statement decides a register: cut the function down.** Compile the function with one block or
+  statement removed at a time and print the register of the value in question (the first `mov rN, r1` for a
+  parameter). The removals that flip it name the values involved; here they were a loop's bound and a `resize`
+  count, neither of them one of the two swapped values. Several hundred rewrites of the swapped values themselves
+  (copies, casts, declaration places, helpers) had changed nothing.
+- **Reads of one record through different inline accessors are not merged.** Three reads of `v[j]` written the same
+  way share the address and fold a repeated load. Through two inline member functions of the enclosing class
+  (`ghostOf(j)`, `bestOf(j)`, each `return v[j].field;`), each accessor's reads share with each other only: the
+  ROM's `ldr [base, off]`, `add base, off`, `ldr [.., #4]`, `ldr [base, off]` (`0x020b273c`). One accessor and one
+  read written out folds the load again; three different forms swap the base and offset registers. Where the ROM
+  reloads a field it could have kept, or forms an address it already has, look for a small accessor on the class.
+
