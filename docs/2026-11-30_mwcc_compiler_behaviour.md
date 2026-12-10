@@ -1786,3 +1786,9 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   did not move them behind it.
 - **Thumb overrides that only call the base's (`X::vf3(arg) { Base::vf3(arg); }`) are tail calls through a
   register** (`ldr r3, =Base::vf3+1; bx r3`, 8 bytes).
+
+## Found with overlay 3's data share confirmation (`0x0210c258`, 2026-12-10)
+
+- **Two local arrays, one initialised (`char name[100] = "PlayerNameHere";`) and one not (`char msg[255];`), got
+  their stack places in the reverse of their declarations**: the ROM's `name` at `sp + 28`, `msg` at `sp + 128` came
+  from declaring `msg` first. Seen once; whether the initialiser is what puts it first is not known.
