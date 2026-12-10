@@ -1639,3 +1639,17 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   `str r1, [r2, #n]`); four assignments store at `[sp, #n]` directly.**
 - **Two reads written in one order can come out with swapped registers**: `s32 last = unk_D0; s32 now = g->x;` and
   the reverse give the same instructions with r2/r3 exchanged. The ROM's assignment follows the order written.
+
+## Found with overlay 2's network player (`0x02111d04`, 2026-12-10)
+
+- **A bit test passed as a `BOOL` argument needs `!= 0` to come out as `movne r1, #1; moveq r1, #0`**;
+  `(f >> 27) & 1` as the argument is passed as the masked value.
+- **A field read once into a local and tested twice is loaded once** (`u32 f = s->unk_18;`); written twice as
+  `s->unk_18` it is loaded for each use. A `u16` read written before it is loaded first.
+- **A struct-valued vector expression (`Vec t = o + (d - o) * k`) loads `o`'s fields in its own order (y before x
+  here); three scalar locals `fx32 ox = o.x; fx32 oy = o.y; fx32 oz = o.z;` load x, y, z as written.** Writing
+  the current position as a whole struct copy brings in `ldm`/`stm`; reading it through a `const VecFx32&` into
+  scalars gives three `ldr`s.
+- **Three independent easing lines (`p = c + (o + (((x - c) - o) * k >> 12))`) are scheduled by the compiler,
+  not by their order in the source:** every order of the three lines, of the stores and of the loads gave the same
+  or worse code in overlay 2's `func_ov002_02111f44`, where the ROM finishes y's line before x's. Not solved.

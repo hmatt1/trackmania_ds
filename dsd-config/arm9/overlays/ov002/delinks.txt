@@ -33,3 +33,12 @@ src/unk_ov002_02111758.o:
     complete
     .text       start:0x02111758 end:0x02111d04
     .data       start:0x0212d368 end:0x0212d3ac
+
+src/unk_ov002_02111d04.o:
+    complete
+    .text       start:0x02111d04 end:0x02111f44
+
+src/unk_ov002_021123b0.o:
+    complete
+    .text       start:0x021123b0 end:0x021125a8
+    .data       start:0x0212d3ac end:0x0212d3f0

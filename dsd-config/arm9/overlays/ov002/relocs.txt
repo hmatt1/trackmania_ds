@@ -2223,11 +2223,11 @@ from:0x021124e0 kind:arm_call_thumb to:0x020a8700 module:main
 from:0x021124ec kind:load to:0x020ffca8 module:main
 from:0x02112500 kind:arm_call to:0x02110d68 module:overlay(2)
 from:0x02112508 kind:arm_call_thumb to:0x02077280 module:main
-from:0x02112514 kind:load to:0x0212d3b4 module:overlay(2)
+from:0x02112514 kind:load to:0x0212d3ac add:0x8 module:overlay(2)
 from:0x02112528 kind:arm_call to:0x02110d68 module:overlay(2)
-from:0x02112534 kind:load to:0x0212d3b4 module:overlay(2)
+from:0x02112534 kind:load to:0x0212d3ac add:0x8 module:overlay(2)
 from:0x02112540 kind:arm_call to:0x02110e00 module:overlay(2)
-from:0x021125a4 kind:load to:0x0212d3b4 module:overlay(2)
+from:0x021125a4 kind:load to:0x0212d3ac add:0x8 module:overlay(2)
 from:0x021126e8 kind:arm_call to:0x02004c68 module:main
 from:0x02112740 kind:arm_call to:0x02004c68 module:main
 from:0x0211278c kind:arm_call to:0x02004c68 module:main

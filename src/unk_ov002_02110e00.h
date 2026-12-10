@@ -14,9 +14,12 @@
 // base class uses.
 // REVISIT: a view; the class has a vtable and many more members.
 struct Unk_ov002_02110e00_Car {
-    u8 unk_000[0x88];
+    u8 unk_000[0x84];
+    s32 unk_084;      // set: the network player does not turn its wheels (src/unk_ov002_02111d04.cpp)
     MtxFx43 unk_088;  // its transform
-    u8 unk_0B8[0x2d0 - 0xb8];
+    u8 unk_0B8[0x2b4 - 0xb8];
+    s32 unk_2B4;  // the wheels' angle, set by the network player
+    u8 unk_2B8[0x2d0 - 0x2b8];
     VecFx32 unk_2D0;  // how far the last transform moved it
 };
 
