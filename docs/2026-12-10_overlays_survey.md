@@ -306,6 +306,7 @@ Overlay 3:
 | `0x0211bc88`..`0x0211bd7c` | the menu state `Unk_027e0c00` (`data_027e0c00`): its accessors and constructor, ARM, no data | done (`src/unk_ov003_0211bc88.cpp`) |
 | `0x0211bd7c`..`0x0211bf74` | time of day menu `Unk_ov003_0211bf5c`, `.data` `0x02126488`..`0x021265a8` | done (`src/unk_ov003_0211bd7c.cpp`) |
 | `0x0211bf74`..`0x0211c938` | the splash screens `Unk_ov003_0211c330` (a `std::vector` of records filled by region; the vector's MSL copies `0x0211c68c`..`0x0211c938` follow the constructor), `.data` `0x021265a8`..`0x021266bc` (vtable, "Memory allocation failure", the string pool to "vector length error") | done (`src/unk_ov003_0211bf74.cpp`) |
+| `0x0211c938`..`0x0211d3f4` | the name entry `Unk_ov003_0211d388` (index 8, the twin of the editor's `src/unk_020caeec.cpp`; the cheat names; the three C accessors `0x0211cbc8`/`cbe4`/`cbfc`), `.init` `0x02121b44`..`0x02121b5c`, `.ctor` `0x02121c40`..`0x02121c44`, `.data` `0x021266bc`..`0x021268a4`, `.bss` `0x02126e90`..`0x02126e98` | done (`src/unk_ov003_0211c938.cpp`) |
 
 Then the other `GenericSixButtonBottomBG` menus (options `0x021097d4`, multiplayer `0x02104afc`, results
 `0x0210c654`, delete data `0x02117e0c`, ...), which are the same shape. Flagged: `0x02101a04`..`0x0210367c` (records
