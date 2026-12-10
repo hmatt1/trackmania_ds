@@ -1786,11 +1786,11 @@ from:0x0210a6de kind:thumb_call to:0x0208ea54 module:main
 from:0x0210a6e8 kind:load to:0x020f361c module:main
 from:0x0210a766 kind:thumb_call to:0x02112880 module:overlay(3)
 from:0x0210a76c kind:thumb_call to:0x02077280 module:main
-from:0x0210a774 kind:load to:0x02123dcc module:overlay(3)
+from:0x0210a774 kind:load to:0x02123dc4 add:0x8 module:overlay(3)
 from:0x0210a7f2 kind:thumb_call to:0x02112880 module:overlay(3)
-from:0x0210a7fc kind:load to:0x02123dcc module:overlay(3)
+from:0x0210a7fc kind:load to:0x02123dc4 add:0x8 module:overlay(3)
 from:0x0210a806 kind:thumb_call to:0x02112a20 module:overlay(3)
-from:0x0210a824 kind:load to:0x02123dcc module:overlay(3)
+from:0x0210a824 kind:load to:0x02123dc4 add:0x8 module:overlay(3)
 from:0x0210a830 kind:load to:0x02123f3c module:overlay(3)
 from:0x0210a83c kind:load to:0x02123f58 module:overlay(3)
 from:0x0210a888 kind:thumb_call to:0x020acbd8 module:main
