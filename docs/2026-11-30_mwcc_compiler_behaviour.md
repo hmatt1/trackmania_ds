@@ -1951,3 +1951,11 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **A flag used only in an inner loop took the slot below an outer pointer only when declared first in the
   function** (`BOOL found;` at the top, assigned in the loop); declared in the loop's block it took the slot above.
   The same in the difficulty helper (`0x021162f4`): `BOOL found;` before the pointer and count, assigned after.
+
+## Found with overlay 3's hot seat player count (`0x02117010`, 2026-12-10)
+
+- **An array index converted to `u32` keeps the address out of strength reduction**: in a loop over `int i`,
+  `p->a[i]` (`char a[8][11]`) became a running pointer (`+= 11`) while the ROM multiplies in every pass
+  (`ldr i; movs #11; muls; adds base`); `p->a[(u32)i]`, or an inline accessor taking `u32`, gives the ROM's code.
+  The same loop's `this->b[i]` (`Unk_Ptr b[8]`) is reduced in the ROM (`this` += 4). `u8`, `s8`, `s16` casts,
+  `volatile` and computing `p` in the loop did not give it.
