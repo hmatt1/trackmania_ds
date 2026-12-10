@@ -65,13 +65,6 @@ static const char* Unk_ov003_021037c0_title(Unk_027e0c00* o);
 
 // REVISIT: named after its vtable (its constructor is inline in the three derived classes' constructors).
 struct Unk_ov003_02122c64 : Unk_ov003_0211113c {
-    // REVISIT: Unk_ov003_0211113c's fields from 0x58 (the current item at 0x5c, the items at 0x64), not in its
-    // header; the other classes derived from it pad the same way.
-    u8 unk_58[0x5c - 0x58];
-    s32 unk_5C;
-    u8 unk_60[0x64 - 0x60];
-    Unk_020d1c4c* unk_64;
-    u8 unk_68[0xe8 - 0x68];
     u8 unk_E8;  // the sixth difficulty ("DifficultyInsaneButton") is offered
 
     Unk_ov003_02122c64(u32 index) : Unk_ov003_0211113c(index), unk_E8(0) {}

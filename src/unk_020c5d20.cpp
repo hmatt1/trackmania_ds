@@ -113,7 +113,7 @@ void Unk_020c5ff8::vf3(int arg) {
     Unk_ov003_0211fbb0::vf3(arg);
     if ((arg != 103 && arg != 92) || arg == 104) {
         unk_10 = 92;
-        unk_80 = unk_10;
+        unk_7C.unk_04 = unk_10;
     }
 }
 

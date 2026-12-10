@@ -110,8 +110,37 @@ struct Unk_ov003_0211113c_25 {
     fx32 unk_3C;
 };
 
-// constructor 0x0211113c, destructor 0x02110f34
+// A 12-byte element of the base's second vector (unk_70; one per item shown, 0x0210f76c makes it): three nodes of the
+// texts' tree, as the main module's Unk_020bb914_70.
+struct Unk_0208e034;
+struct Unk_0208fd8c;
+struct Unk_ov003_0211113c_70 {
+    Unk_Ptr<Unk_0208e034> unk_00;  // the item's node
+    Unk_Ptr<Unk_0208fd8c> unk_04;  // its text
+    Unk_Ptr<Unk_0208e034> unk_08;
+};
+
+// constructor 0x0211113c, destructor 0x02110f34. The second half of the main module's Unk_020bb914 (src/unk_020bb914.h:
+// the fields from 0x58 here are its unk_10, unk_64.., unk_2C, unk_90, unk_1C..unk_28).
 struct Unk_ov003_0211113c : Unk_ov003_02112a20 {
+    u8 unk_58;   // vf8 measures the widest item's text (unk_D0)
+    s32 unk_5C;  // the current item (vf15)
+    s32 unk_60;  // the item vf8 starts on (Unk_ov003_02118444's vf5 keeps the chosen one there)
+    Unk_ov003_0211113c_Items unk_64;
+    std::vector<Unk_ov003_0211113c_70> unk_70;  // the nodes of the items shown
+    Unk_ov003_0211113c_25 unk_7C;               // what vf25 fills in
+    s32 unk_BC;  // the items' font (vf8: 1); vf13 compares it with 3
+    Unk_Ptr<Unk_0208e034> unk_C0;  // vf8's sprites 0x17 and 0x19 (the twin's unk_24, unk_28)
+    Unk_Ptr<Unk_0208e034> unk_C4;
+    Unk_Ptr<Unk_0208e034> unk_C8;  // the arrows up and down (the twin's unk_1C, unk_20)
+    Unk_Ptr<Unk_0208e034> unk_CC;
+    s32 unk_D0;  // the widest item's text (vf8, when unk_58 is set)
+    s32 unk_D4;
+    s32 unk_D8;
+    s32 unk_DC;
+    s32 unk_E0;
+    s32 unk_E4;
+
     Unk_ov003_0211113c(u32 index);
     ~Unk_ov003_0211113c();
     virtual void vf3(int arg);
@@ -145,22 +174,7 @@ struct Unk_ov003_0211fbb0_Name {
 // (src/unk_020c846c.h); its own object is src/unk_ov003_0211ec74.cpp. Constructor 0x0211fbb0 (its argument is the
 // index, as Unk_02042750's), destructor 0x0211f900. The items are sorted by name, by name backwards or by date
 // (unk_EC, vf21's key 0x1f4) and filtered by environment (unk_F0, key 0x1f6); vf28 shows the chosen one's details.
-// REVISIT: the fields below 0xe8 are Unk_ov003_0211113c's (its vf8 passes unk_64 and unk_7C to vf25; this class's
-// constructor and destructor do not construct or destroy the item vector at 0x64).
 struct Unk_ov003_0211fbb0 : Unk_ov003_0211113c {
-    u8 unk_58[0x5c - 0x58];
-    s32 unk_5C;  // the current item (as Unk_ov003_02118444's)
-    u8 unk_60[0x64 - 0x60];
-    Unk_020d1c4c* unk_64;  // REVISIT: the item vector's first word (the base's Unk_ov003_0211113c_Items, below)
-    u32 unk_68;
-    u8 unk_6C[0x74 - 0x6c];
-    u32 unk_74;  // REVISIT: the size of the items' nodes (a vector at 0x70, as Unk_020c846c's unk_70)
-    u8 unk_78[0x7c - 0x78];
-    // REVISIT: what vf25 fills in (an Unk_ov003_0211113c_25 at 0x7c); src/unk_020c5d20.cpp and
-    // src/unk_ov003_0210c0b0.cpp set its unk_04 (unk_80).
-    u8 unk_7C[0x80 - 0x7c];
-    s32 unk_80;
-    u8 unk_84[0xe8 - 0x84];
     u8 unk_E8;  // only the tracks whose record's func_020936dc is true
     s32 unk_EC;  // the order: 0 by name, 1 by name backwards, 2 by date
     s32 unk_F0;  // the environments left out (bits 2..4)
@@ -184,25 +198,14 @@ struct Unk_ov003_0211fbb0 : Unk_ov003_0211113c {
     virtual void vf28(u32 i);
 
     void func_0211ee2c(Unk_ov003_0211113c_Items* items, int kind, int i);
-    // REVISIT: the base's item vector at 0x64, seen through the first word.
-    Unk_ov003_0211113c_Items* items() { return (Unk_ov003_0211113c_Items*)&unk_64; }
     // REVISIT: a guess, as Unk_020c846c::nameOf.
     char* nameOf(int i) const { return (char*)unk_F4[i].unk_00; }
 };
 
 // constructor 0x02118444 (its argument is the index, as Unk_02042750's); its destructor is inline (the overlay's
 // copy is at 0x02117fd0). vf27 is inline: its first copy is 0x020cf980 in src/unk_020cf7e8.cpp.
-// REVISIT: the fields are what src/unk_020cf7e8.cpp uses; those below 0xe8 are probably Unk_ov003_0211113c's (the
-// overlay's functions of that class read unk_5C and unk_64), as Unk_ov003_0211fbb0's are.
+// Its vf5 keeps the item chosen when leaving for 0x79 or 0x7a in the base's unk_60 (else 0).
 struct Unk_ov003_02118444 : Unk_ov003_0211113c {
-    u8 unk_58[0x5c - 0x58];
-    s32 unk_5C;
-    s32 unk_60;  // vf5: the item chosen when leaving for 0x79 or 0x7a, else 0
-    Unk_020d1c4c* unk_64;
-    u8 unk_68[0x88 - 0x68];
-    s32 unk_88;
-    u8 unk_8C[0xe8 - 0x8c];
-
     Unk_ov003_02118444(u32 index);
     ~Unk_ov003_02118444() {}
     virtual void vf5(int arg);

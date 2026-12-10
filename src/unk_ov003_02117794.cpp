@@ -39,8 +39,6 @@ void func_020af948(Unk_020b00a4* p, const char* s);
 // ---- the unit ----
 
 struct Unk_ov003_02117dd8 : Unk_ov003_0211113c {
-    // REVISIT: Unk_ov003_0211113c's fields from 0x58, not in its header.
-    u8 unk_58[0xe8 - 0x58];
     s32 unk_E8;  // the screen to go back to
     u8 unk_EC;   // the first question was answered
     s32 unk_F0;  // what to delete: 1, 2 the profile unk_F4, 3 the custom tracks, 4 all

@@ -187,7 +187,7 @@ void Unk_ov003_0211e1b0::vf4(int arg) {
 
 void Unk_ov003_0211e1b0::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_ov003_02118444::vf8(a, b);
-    unk_88 = 2;
+    unk_7C.unk_0C = 2;
 }
 
 void Unk_ov003_0211e1b0::vf3(int arg) {

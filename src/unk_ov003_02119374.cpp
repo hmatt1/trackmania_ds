@@ -40,12 +40,6 @@ void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
 
 // REVISIT: named after its vtable (its constructor is inline in the three derived classes' constructors).
 struct Unk_ov003_02125b38 : Unk_ov003_0211113c {
-    // REVISIT: Unk_ov003_0211113c's fields from 0x58 (the current item at 0x5c), not in its header; the other classes
-    // derived from it pad the same way.
-    u8 unk_58[0x5c - 0x58];
-    s32 unk_5C;
-    u8 unk_60[0xe8 - 0x60];
-
     Unk_ov003_02125b38(u32 index) : Unk_ov003_0211113c(index) {}
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_ov003_02125b38() {}

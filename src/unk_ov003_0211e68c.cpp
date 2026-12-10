@@ -80,22 +80,7 @@ void func_ov003_02111978(Unk_ov003_02112a20* p, Unk_Ptr<Unk_02090a08> b, u32 x, 
 
 // ---- the unit ----
 
-// REVISIT: an element of Unk_ov003_0211113c's vector at 0x70 (an item's nodes), from vf8's reads only.
-struct Unk_ov003_0211ec54_Row {
-    Unk_0208e034* unk_00;
-    Unk_0208e034* unk_04;
-    Unk_0208e034* unk_08;
-};
-
 struct Unk_ov003_0211ec54 : Unk_ov003_0211113c {
-    // REVISIT: Unk_ov003_0211113c's fields from 0x58 (the current item at 0x5c, the items' nodes at 0x70 with their
-    // count at 0x74), not in its header.
-    u8 unk_58[0x5c - 0x58];
-    s32 unk_5C;
-    u8 unk_60[0x70 - 0x60];
-    Unk_ov003_0211ec54_Row* unk_70;
-    u32 unk_74;
-    u8 unk_78[0xe8 - 0x78];
     // REVISIT: not used by this object's code.
     u8 unk_E8[0x3e8 - 0xe8];
     s32 unk_3E8;  // the screen it was entered from
@@ -167,14 +152,14 @@ void Unk_ov003_0211ec54::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
 void Unk_ov003_0211ec54::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_ov003_0211113c::vf8(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "ProfileSelectMenuTitle"));
-    for (int i = 0; i < unk_74; i++) {
-        Unk_0208e034* n0 = unk_70[(u32)i].unk_00;
+    for (int i = 0; i < unk_70.size(); i++) {
+        Unk_0208e034* n0 = unk_70[(u32)i].unk_00.ptr;
         n0->unk_30.x = FX32_CONST(256);
         n0->unk_30.y = FX32_CONST(50);
         unk_70[(u32)i].unk_00->func_0208c7bc(0, UNK_OV003_0211E68C_FX(i * 52 + 4));
         fx32 w = unk_70[(u32)i].unk_04->unk_30.x;
-        unk_70[(u32)i].unk_04->func_0208c7bc(FX32_CONST(247) - w,
-                                             unk_70[(u32)i].unk_04->unk_30.y + UNK_OV003_0211E68C_FX(i * 52));
+        fx32 y = unk_70[(u32)i].unk_04->unk_30.y;
+        unk_70[(u32)i].unk_04->func_0208c7bc(FX32_CONST(247) - w, y + UNK_OV003_0211E68C_FX(i * 52));
         unk_70[(u32)i].unk_08->func_0208c7bc(FX32_CONST(219) - w, UNK_OV003_0211E68C_FX(i * 52) + FX32_CONST(9));
     }
 }

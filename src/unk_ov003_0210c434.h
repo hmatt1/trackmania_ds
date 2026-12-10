@@ -15,9 +15,6 @@
 #include "unk_ov003_0211fbb0.h"
 
 struct Unk_ov003_0210c434 : Unk_ov003_0211113c {
-    // REVISIT: Unk_ov003_0211113c's fields from 0x58, not in its header; the other classes derived from it pad the
-    // same way.
-    u8 unk_58[0xe8 - 0x58];
     s32 unk_E8;        // the record number of the track (its item's unk_10)
     s32 unk_EC;        // its item's unk_14
     char unk_F0[0x100];  // the track's name

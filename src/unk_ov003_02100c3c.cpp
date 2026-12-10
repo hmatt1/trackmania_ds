@@ -63,13 +63,6 @@ void func_ov003_02111978(Unk_ov003_02112a20* p, Unk_Ptr<Unk_02090a08> b, u32 x, 
 
 // REVISIT: named after its vtable (its constructor is inline in the four derived classes' constructors).
 struct Unk_ov003_021221d8 : Unk_ov003_0211113c {
-    // REVISIT: Unk_ov003_0211113c's fields from 0x58 (the current item at 0x5c, the items at 0x64), not in its
-    // header; the other classes derived from it pad the same way.
-    u8 unk_58[0x5c - 0x58];
-    s32 unk_5C;
-    u8 unk_60[0x64 - 0x60];
-    Unk_020d1c4c* unk_64;
-    u8 unk_68[0xe8 - 0x68];
     u8 unk_E8;
 
     Unk_ov003_021221d8(u32 index) : Unk_ov003_0211113c(index), unk_E8(0) {}

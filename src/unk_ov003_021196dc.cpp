@@ -83,8 +83,6 @@ void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b
 // ---- the unit ----
 
 struct Unk_ov003_02119e20 : Unk_ov003_0211113c {
-    // REVISIT: Unk_ov003_0211113c's fields from 0x58, not in its header.
-    u8 unk_58[0xe8 - 0x58];
     s32 unk_E8;        // the thing's number
     u32 unk_EC;        // its kind (the low 3 bits): 0 a track, 1 a block, 2 a skin
     char unk_F0[256];  // its name

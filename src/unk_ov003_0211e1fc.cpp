@@ -50,9 +50,6 @@ void func_ov003_02111978(Unk_ov003_02112a20* p, Unk_Ptr<Unk_02090a08> b, u32 x, 
 // ---- the unit ----
 
 struct Unk_ov003_0211e66c : Unk_ov003_0211113c {
-    // REVISIT: Unk_ov003_0211113c's fields from 0x58, not in its header; the other classes derived from it pad the
-    // same way.
-    u8 unk_58[0xe8 - 0x58];
     u8 unk_E8;  // the profile shown
 
     Unk_ov003_0211e66c();

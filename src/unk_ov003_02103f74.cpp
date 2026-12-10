@@ -50,13 +50,6 @@ void func_ov003_0211b6fc(int v);
 // ---- the unit ----
 
 struct Unk_ov003_02104344 : Unk_ov003_0211113c {
-    // REVISIT: Unk_ov003_0211113c's fields from 0x58 (the current item at 0x5c, the items at 0x64), not in its
-    // header; the other classes derived from it pad the same way.
-    u8 unk_58[0x5c - 0x58];
-    s32 unk_5C;
-    u8 unk_60[0x64 - 0x60];
-    Unk_020d1c4c* unk_64;
-
     Unk_ov003_02104344();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_ov003_02104344() {}

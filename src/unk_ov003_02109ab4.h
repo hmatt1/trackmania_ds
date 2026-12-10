@@ -15,9 +15,6 @@
 #include "unk_ov003_0211fbb0.h"
 
 struct Unk_ov003_02109ab4 : Unk_ov003_0211113c {
-    // REVISIT: Unk_ov003_0211113c's fields from 0x58 (the item vector at 0x64, the layout record at 0x7c, ...), not in
-    // its header; the other classes derived from it pad the same way.
-    u8 unk_58[0xe8 - 0x58];
     s32 unk_E8;  // the language when the language select (screen 7) was entered (-1 none)
 
     Unk_ov003_02109ab4();

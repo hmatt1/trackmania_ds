@@ -133,7 +133,7 @@ void Unk_ov003_0211fbb0::vf21(s32 r) {
             func_02090c38(&unk_3D4->unk_88[0], func_02091090(data_020ffc08, 0x9e));
         }
         func_ov003_0210fb18(this);
-        vf25(items(), (Unk_ov003_0211113c_25*)unk_7C);
+        vf25(&unk_64, &unk_7C);
         vf26(func_020d0714(), func_020d06f4());
         func_ov003_021103a0(this);
         func_ov003_02110324(this);
@@ -164,7 +164,7 @@ void Unk_ov003_0211fbb0::vf21(s32 r) {
             func_02090c38(&unk_3D8->unk_88[0], func_02091090(data_020ffc08, 0x96));
         }
         func_ov003_0210fb18(this);
-        vf25(items(), (Unk_ov003_0211113c_25*)unk_7C);
+        vf25(&unk_64, &unk_7C);
         vf26(func_020d0714(), func_020d06f4());
         func_ov003_021103a0(this);
         func_ov003_02110324(this);
@@ -179,7 +179,7 @@ void Unk_ov003_0211fbb0::vf22(int i) {
 }
 
 void Unk_ov003_0211fbb0::vf28(u32 i) {
-    if (unk_68 == 0 || unk_74 == 0 || i >= unk_68) {
+    if (unk_64.size() == 0 || unk_70.size() == 0 || i >= unk_64.size()) {
         unk_3C4->func_0208fbfc("");
         unk_3CC->func_0208fbfc("");
         unk_3C8->func_0208fbfc("");

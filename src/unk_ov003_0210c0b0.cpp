@@ -60,7 +60,7 @@ void Unk_ov003_0210c230::vf3(int arg) {
     unk_3DC = arg == 0x46;
     Unk_ov003_0211fbb0::vf3(arg);
     unk_10 = 0x38;
-    unk_80 = unk_10;
+    unk_7C.unk_04 = unk_10;
 }
 
 void Unk_ov003_0210c230::vf5(int arg) {
