@@ -290,6 +290,7 @@ Overlay 3:
 | `0x0210c80c`..`0x0210de84` | the statistics pages: base `Unk_ov003_0210dd30` and `Unk_ov003_0210c894`/`0210c874`/`0210c854`/`0210c834` (indexes `0x89`..`0x8c`; with the `0x40` pairs and the eight ARM vf15/vf16 copies up to `0x0210de84`, so the survey's cuts at `0x0210dd84`, `0x0210ddc4`, `0x0210de04`, `0x0210de44` are one object), `.init` `0x02121a54`..`0x02121a6c`, `.ctor` `0x02121c28`..`0x02121c2c`, `.data` `0x02124598`..`0x02124984`, `.bss` `0x02126e38`..`0x02126e40` | done (`src/unk_ov003_0210c80c.cpp`) |
 | `0x0210de84`..`0x0210e5d0` | the car viewer `Unk_ov003_0210e594`, the vehicle select's base (loads `"cars/%s/%d/lod%d"` into an elVisual3d; vf7/vf8 ARM copies first), `.data` `0x02124984`..`0x021249f8` (the vtable, the strings and the `basic_string` error strings of the inline `std::string` functions), no `.bss`/`.init` | done (`src/unk_ov003_0210de84.cpp`) |
 | `0x0210e5d0`..`0x0210f570` | the vehicle select `Unk_ov003_0210f504` (on the car viewer, whose class is now `src/unk_ov003_0210e594.h`), `.init` `0x02121a6c`..`0x02121abc`, `.ctor` `0x02121c2c`..`0x02121c30`, `.data` `0x021249f8`..`0x02124ac0`, `.bss` `0x02126e40`..`0x02126e60` | done (`src/unk_ov003_0210e5d0.cpp`) |
+| `0x0210f570`..`0x02111904` | the list screens' base `Unk_ov003_0211113c` (the twin of the second half of the main module's `Unk_020bb914`, with its vector template copies; the survey's cut at `0x021111b4` is wrong), `.init` `0x02121abc`..`0x02121aec`, `.ctor` `0x02121c30`..`0x02121c34`, `.data` `0x02124ac0`..`0x02124b64`, `.bss` `0x02126e60`..`0x02126e70` | done (`src/unk_ov003_0210f570.cpp`) |
 | `0x02115570`..`0x02115fec` | the backgrounds' cross-fader `Unk_027e0bfc` (`data_027e0bfc`), ARM, `.data` `0x02124dd8`..`0x02124de8` (vtable) | draft: 8/11 match, `0x02115570`/`0x02115794` one row, `0x02115b94` registers (`docs/drafts/unk_ov003_02115570.cpp.txt`) |
 | `0x02115fec`..`0x02117010` | the network game's setup (named the hot seat's at first; the hot seat's is `0x0211a4b4`) `Unk_ov003_02116fe4` (index `0x37`: mode, time limit/points, environment, difficulty, order), `.rodata` `0x021218bc`..`0x021218d0`, `.data` `0x02124de8`..`0x0212514c` | done (`src/unk_ov003_02115fec.cpp`) |
 | `0x02117010`..`0x02117794` | the hot seat's player count and names `Unk_ov003_02117748` (index `0x3a`), `.rodata` `0x021218d0`..`0x021218d4`, `.data` `0x0212514c`..`0x02125284` | done (`src/unk_ov003_02117010.cpp`) |
@@ -323,9 +324,7 @@ and times: one object with `.data` `0x02122688`..`0x02122c64`, and probably the 
 row `0x021013b8`..`0x02101a04`, is not an object of its own: it holds the D1/D0 of `Unk_ov003_021019ec`, the copies
 of the base's inline functions and two derived constructors, while the base's constructor `0x02103314` and the
 derived classes' D1/D0 `0x02103560`..`0x021037c0` are at the other end, and all four vtables `0x02122688`..`0x02122898`
-precede the pool that `0x02101a04`..`0x021037c0` uses), `0x02105194`..`0x02106eec` (`0x02105f9c`, `0xed4`), `0x0210f570`..`0x02111904` (the base class
-`Unk_ov003_0211113c` with `0x0211043c` and its vector template copies; the cut at `0x021111b4` was wrong, and
-`0x02111904`..`0x02112aa8`, `Unk_ov003_02112a20`, is done), `0x02112d68`..`0x02115570`
+precede the pool that `0x02101a04`..`0x021037c0` uses), `0x02105194`..`0x02106eec` (`0x02105f9c`, `0xed4`), `0x02112d68`..`0x02115570`
 (download play, `0x12d8`). (`0x0211fc08`..`0x021217ec`, flagged as two sorts with no vtable, is the `std::sort`
 copies of the object before it, `0x0211ec74`: done with it.)
 

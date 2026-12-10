@@ -40,9 +40,9 @@ Unk_02091090_Entry* func_02091090(Unk_020ffc08* m, u32 i);
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 int func_0208a368(const char* a, const char* b);
 
-// REVISIT: non-virtual functions of Unk_ov003_0211113c (its object, Thumb, not linked yet); their real form is not
-// known. What vf21 calls around vf25 and vf26 to fill the items again (as Unk_020c846c::vf14's func_020b92c4,
-// func_020b9bb8).
+// Non-virtual functions of Unk_ov003_0211113c (src/unk_ov003_0210f570.cpp, which declares them the same way). What
+// vf21 calls around vf25 and vf26 to fill the items again (as Unk_020c846c::vf14's func_020b92c4, func_020b9bb8).
+// REVISIT: C names; their real names (and whether they are members) are not known.
 void func_ov003_0210fb18(Unk_ov003_0211113c* p);
 void func_ov003_021103a0(Unk_ov003_0211113c* p);
 void func_ov003_02110324(Unk_ov003_0211113c* p);

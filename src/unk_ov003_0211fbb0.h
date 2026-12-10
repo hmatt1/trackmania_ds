@@ -106,8 +106,7 @@ struct Unk_ov003_0211113c_25 {
     s32 unk_2C;
     fx32 unk_30;
     fx32 unk_34;
-    fx32 unk_38;
-    fx32 unk_3C;
+    Unk_Vec2 unk_38;  // where each item's sprite 0x82 goes (vf8: data_ov003_02126e68)
 };
 
 // A 12-byte element of the base's second vector (unk_70; one per item shown, 0x0210f76c makes it): three nodes of the

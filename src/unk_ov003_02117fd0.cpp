@@ -99,8 +99,8 @@ void Unk_ov003_02118444::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
     p->unk_18 = 0x21000;
     p->unk_1C = 0x1a000;
     p->unk_14 = 0;
-    p->unk_38 = -0x19fff;
-    p->unk_3C = 0x1000;
+    p->unk_38.x = -0x19fff;
+    p->unk_38.y = 0x1000;
 }
 
 void Unk_ov003_02118444::vf5(int arg) {

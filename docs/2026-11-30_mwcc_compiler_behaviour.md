@@ -2097,3 +2097,16 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   0 first and does the whole assignment (compare, release, add); the ROM's plain store and add come from
   `Unk_Ptr<T> t = f();` at the first assignment.
 
+## Found with overlay 3's list screens' base (`0x0210f570`, 2026-12-10)
+
+- **A 0/1 compared with 1**: the ROM's `cmp #0; bne; movs #1; b; movs #0; cmp r1, #1; bne` (the arrows'
+  `func_ov003_02110324`) came only from `a == 0 || (b == 0 ? 1 : 0) == 1`; `!b`, `b != 0`, a `BOOL` local and the
+  ternary without the `== 1` all tested `b` directly.
+- **A 0/1 argument made with branches**: the ROM's `ldrb; cmp #0; beq; movs r0, #1; b; movs r0, #0; str` came from
+  `s32 mode = 0; if (x != 0) mode = 1;` passed on; `x != 0` as the argument preloads 0 and sets 1 conditionally.
+- **Stack slots follow the order of declaration**: two locals that live across calls (a loop counter and a cached
+  global) took each other's slots (`sp+24`/`sp+28`) until the counter was declared first, at the top of the
+  function, and used by both loops (`u32 i;` then `for (i = 0; ...)`). Declaring it in the block or after the
+  others did not do it.
+- **`if (x != a && x != b) { ...; return; } else { other(); }`** gave the ROM's order (the test of `a` jumping to
+  the `else` at the end); `if (x == a || x == b) other(); else if (...)` put `other()` first.
