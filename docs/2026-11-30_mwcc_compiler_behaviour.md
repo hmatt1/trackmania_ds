@@ -1777,3 +1777,12 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   ARM file makes its copies Thumb.
 - **A loop over a vector by `u32` index is strength-reduced (`i * 60` becomes a running offset); by `int` it is
   not** (the ROM's `0x021050e4` multiplies in every pass).
+
+## Found with overlay 3's share menu (`0x0210c44c`, 2026-12-10)
+
+- **The copies of a class's in-class inline virtual functions come out in the order of their declarations in the
+  class**, not in slot order: a new virtual function declared first (its slot is still after the base's) puts its
+  copy ahead of the overriding vf10's and vf11's (`0x0210c44c`). Defining vf10 and vf11 out of the class at the end
+  did not move them behind it.
+- **Thumb overrides that only call the base's (`X::vf3(arg) { Base::vf3(arg); }`) are tail calls through a
+  register** (`ldr r3, =Base::vf3+1; bx r3`, 8 bytes).
