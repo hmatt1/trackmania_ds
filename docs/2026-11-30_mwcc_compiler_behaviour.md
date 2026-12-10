@@ -2027,3 +2027,21 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   fourth vector, an `int[8]`, two `int[2]`, an `int` after the fifth, an `int[2]` after the sixth. Linked with those
   (REVISIT). Ten equal items need far more steering than four: the more equal-sized items, the fewer of their orders
   a few extra items reach.
+
+## Found with overlay 3's splash screens and name entry (`0x0211bf74`, `0x0211c938`, 2026-12-10)
+
+- **`push_back(T(...))` of a struct with a constructor builds the temporary in place**; a `static inline` helper
+  that returns the struct (members assigned one by one) built it elsewhere on the stack and copied it (the splash
+  screens' constructor, 0x35c against 0x3e0). A constructor does not make the struct non-trivially copyable: the
+  vector still takes the `int2type<1>` code and inlines the fast path.
+- **A vector's out-of-class members follow the file's last regular function** even in a Thumb file whose functions
+  are in reverse order: the splash screens' `sub_push_back`/`append_realloc`/`grow_by`/`allocate` copies sit after
+  the constructor (the first function of the file), so an object can end well past its last class function.
+- **The static type of a pointer can decide two spilled locals' stack slots.** In `func_0211bf74` the graphics
+  manager's pointer (spilled, used three times) and the video player's (spilled, two calls) came out with their
+  slots swapped whatever the declaration order, block scope, inline helpers or references; calling the second call
+  (vf4) through the header's `Unk_020f363c*` instead of a view struct cast once (the first call, vf2, needs the
+  view for its extra arguments) gave the ROM's slots. Seen once, not tested further.
+- **A size read before an increment**: `u32 size = v.size(); if (++i >= size)` gives the ROM's `ldr size` before
+  `ldr/add/str i` and `cmp i, size`; `if (v.size() <= ++i)` reads in the same order but compares the other way
+  round (`cmp size, i; bhi`).
