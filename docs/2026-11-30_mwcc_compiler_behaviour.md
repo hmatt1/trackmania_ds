@@ -1915,3 +1915,14 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   to the graphics manager's vf9 and a light colour to its vf10, written in the function, took the slots below
   `vf48`'s three colours; in inline functions (as `src/unk_020cf7e8.cpp`'s `Unk_setClear`, `Unk_setLight`) they
   took the ROM's (`0x0210e260`).
+
+## Found with overlay 3's race starter (`0x02112aa8`, 2026-12-10)
+
+- **Stack slots of spilled locals follow their declarations**: three `s32` results the ROM keeps below three
+  pointers (`sp+8..` before `sp+20..`) took the slots after them while declared after them; declared first
+  (uninitialised, assigned after the pointers' loads, one of them used only in an inner block), they took the ROM's
+  slots, and the code is unchanged (`0x02112af4`).
+- **A `switch`'s bodies follow the source order, not the case values'**: the jump table is the same either way; the
+  ROM's bodies in the order 1, 7, 8, 3, and in a second switch (cases 2, 4, 5) the 4/5 body before the 2 one (the
+  compare chain `cmp #2; beq` to the end; `cmp #4; beq; cmp #5; bne`). `if (m == 2) ... else if (m == 4 || m == 5)`
+  puts the 2 body first.

@@ -461,10 +461,10 @@ _ZN18Unk_ov003_02112a20D2Ev kind:function(thumb,size=0x88) addr:0x02112880
 func_ov003_02112908 kind:function(thumb,size=0x90) addr:0x02112908
 func_ov003_02112998 kind:function(thumb,size=0x88) addr:0x02112998
 _ZN18Unk_ov003_02112a20C2Em kind:function(thumb,size=0x88) addr:0x02112a20
-func_ov003_02112aa8 kind:function(arm,size=0x1c) addr:0x02112aa8
-func_ov003_02112ac4 kind:function(arm,size=0x4) addr:0x02112ac4
-func_ov003_02112ac8 kind:function(arm,size=0x2c) addr:0x02112ac8
-func_ov003_02112af4 kind:function(thumb,size=0x254) addr:0x02112af4
+_ZN18Unk_ov003_02112d48D1Ev kind:function(arm,size=0x1c) addr:0x02112aa8
+_ZN18Unk_ov003_02112d483vf4Ei kind:function(arm,size=0x4) addr:0x02112ac4
+_ZN18Unk_ov003_02112d48D0Ev kind:function(arm,size=0x2c) addr:0x02112ac8
+_ZN18Unk_ov003_02112d483vf3Ei kind:function(thumb,size=0x254) addr:0x02112af4
 _ZN18Unk_ov003_02112d48C1Ev kind:function(thumb,size=0x20) addr:0x02112d48
 func_ov003_02112d68 kind:function(thumb,size=0x118) addr:0x02112d68
 func_ov003_02112e80 kind:function(thumb,size=0x11c) addr:0x02112e80
@@ -1227,7 +1227,9 @@ data_ov003_02124bc9 kind:data(any) addr:0x02124bc9
 data_ov003_02124be6 kind:data(any) addr:0x02124be6
 data_ov003_02124c05 kind:data(any) addr:0x02124c05
 data_ov003_02124c24 kind:data(any) addr:0x02124c24
+_ZTV18Unk_ov003_02112d48 kind:data(any) addr:0x02124c28
 data_ov003_02124c30 kind:data(any) addr:0x02124c30
+_ZTV18Unk_ov003_02112d68 kind:data(any) addr:0x02124c4c
 data_ov003_02124c54 kind:data(any) addr:0x02124c54
 data_ov003_02124c90 kind:data(any) addr:0x02124c90
 data_ov003_02124cb4 kind:data(any) addr:0x02124cb4
