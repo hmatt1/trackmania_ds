@@ -243,7 +243,7 @@ extern "C" void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v) {
                 e->unk_0C = c;
             }
             s->vf0(frame);
-            np = s->unk_08;
+            np = s->unk_04.size();
             if (np != 0) {
                 G3_MaterialColorDiffAmb(0, 0, FALSE);
                 G3_MaterialColorSpecEmi(0, 0, FALSE);
@@ -255,7 +255,8 @@ extern "C" void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v) {
                 }
                 G3_Scale(e->unk_28, e->unk_2C, e->unk_30);
                 tex = func_01ffc658(c, FALSE);
-                pp = &s->unk_04;
+                // REVISIT: the vector's data pointer, read again for every particle through its address.
+                pp = (Unk_02077374_P**)&s->unk_04;
                 for (j = 0; j < np; j++) {
                     Unk_02077374_P* p = &(*pp)[j];
                     if (p->visible) {

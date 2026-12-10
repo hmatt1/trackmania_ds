@@ -1278,3 +1278,32 @@ the expression, its operands and its locals over three passes had left it at 5.
 - **The cut-down method also tells when the statement is not the place to look.** With each statement of the
   function removed in turn, only the removal of the read before it changed the 1-bit read's registers: nothing
   about `out->unk_01 = ...` or what follows it decides them, so the variants had to be on the helper.
+
+## Found with the particle system `Unk_020cf6a8` (`0x020cf094`, 2026-12-09)
+
+- **A construction vtable is named after the base, the virtual base and the offset, not the derived class**
+  (`_ZTV16Unk_02077374_Sys__12Unk_020065f0_at_40`), and is a shared copy (binding 13). Two classes that have the
+  same base with the virtual base at the same offset use one copy, the first in link order; a VTT that points into
+  another object's data is that, not a sign of one translation unit.
+- **Every vtable of a class with a virtual base brings the VTT and the construction vtables, and those the copies of
+  the base's inline destructor and of its members' destructors.** A stand-in that makes such a vtable to get copies
+  of inline virtual functions also defines those destructors, and as the first in link order they are the ones a
+  later object's calls bind to. To get copies of inline functions and nothing else, call them with the class's name
+  (`p->Class::vf()`) under `#pragma dont_inline on`; the pragma has to be on where the functions are defined (before
+  the header's `#include`). The copies come out in the reverse of the order of their first use.
+- **Defining a virtual function out of line puts the vtable where the first such function (in the class body's
+  order) is defined**, with the inline destructor's copies. A class whose first declared non-inline virtual
+  function is not defined in the file gets no vtable there.
+- **Copies of inline virtual functions come out per vtable**: those only a base's construction vtable uses first
+  (in the class body's order), those the derived class's own vtable still uses after them.
+- **`FX_MUL(FX_MUL(a, k), w)` written with the macro multiplies as `smull lo, hi, w, t` into `t`'s register; through
+  an inline function (or with the inner product in a named local) it is `smull new, hi, t, w`.** The order of the
+  macro's two arguments makes no difference. A named local for each inner product changes the registers of the
+  whole function; the inline function does not.
+- **A `u8` shifted right by one is `asr` (it is an `int` by then); divided by 2 it is `lsr`**, and still converted
+  to double as signed (`_dflt`).
+- **Loads through a pointer stay before a later store to a register address, pure arithmetic does not.** Where the
+  ROM reads three fields, then writes an I/O register, then multiplies, the reads are before the write in the
+  source; where a sum appears late in the ROM although an early statement could have made it, declaring all the
+  values (`b = a + r; d = a - u; c = b - u`, x, y, z each) before the first statement that uses any of them gave the
+  ROM's order and registers, and declaring them after it did not.

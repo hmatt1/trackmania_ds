@@ -32,25 +32,20 @@ struct Unk_02077374_P {
 
 // The particle system (elVisualParticle::unk_18, a counted object): vtables 0x020e1cdc, 0x020e1d18 (slots vf0..vf4,
 // then the destructors 0x0209f4b4 and 0x0209f470).
-// REVISIT: the split into a pure interface and a class that overrides vf3, vf2, vf1, vf4 in this order is a guess
-// from the order of the four functions' copies in the ROM (0x02077364: vf3, vf2, vf1, vf4; a vtable's copies come
-// in the order the class body declares them, and the slots in the base's order). The destructors at 0x0209f470
-// destroy a 0x10-byte member at +4 (func_0209f6a0) with the virtual base at +0x14, so the fields below are not the
-// whole layout; the destructor is left implicit until that object is decompiled.
-struct Unk_02077374_If : virtual Unk_020065f0 {
+// vf0 is pure and vf1 to vf4 are inline: their copies (0x02077364: vf3, vf2, vf1, vf4, Thumb) are
+// src/unk_02077364.cpp's, and the class's own vtable is not next to them but in the object at 0x0209f470 (not
+// decompiled yet), with the destructor's copies (0x0209f4b4, 0x0209f470, ARM) and the vector's destructor
+// (0x0209f6a0). The destructor is implicit: the classes derived from it have its code inline
+// (src/unk_020cf094.cpp). There is no interface class under it: a derived class's constructor stores no vtable
+// between the virtual base's and the construction vtable's.
+struct Unk_02077374_Sys : virtual Unk_020065f0 {
+    std::vector<Unk_02077374_P> unk_04;  // the particles
+    u32 unk_10;
+    Unk_02077374_Sys() : unk_10(0) {}
     virtual void vf0(u32 frame) = 0;
-    virtual BOOL vf1() = 0;
-    virtual BOOL vf2() = 0;
-    virtual void vf3(VecFx32* right, VecFx32* up) = 0;
-    virtual BOOL vf4() = 0;
-};
-
-struct Unk_02077374_Sys : Unk_02077374_If {
-    Unk_02077374_P* unk_04;
-    u32 unk_08;
-    virtual void vf3(VecFx32* right, VecFx32* up) {}  // 0x02077364
-    virtual BOOL vf2() { return FALSE; }  // 0x02077368
     virtual BOOL vf1() { return FALSE; }  // 0x0207736c
+    virtual BOOL vf2() { return FALSE; }  // 0x02077368
+    virtual void vf3(VecFx32* right, VecFx32* up) {}  // 0x02077364
     virtual BOOL vf4() { return FALSE; }  // 0x02077370
 };
 
