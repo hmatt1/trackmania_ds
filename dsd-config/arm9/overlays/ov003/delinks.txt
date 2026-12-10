@@ -224,6 +224,11 @@ src/unk_ov003_021196dc.o:
     .text       start:0x021196dc end:0x02119e44
     .data       start:0x02125e04 end:0x02125f50
 
+src/unk_ov003_02119e44.o:
+    complete
+    .text       start:0x02119e44 end:0x0211a4b4
+    .data       start:0x02125f50 end:0x02126040
+
 src/unk_ov003_0211bc88.o:
     complete
     .text       start:0x0211bc88 end:0x0211bd7c
