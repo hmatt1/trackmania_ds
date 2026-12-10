@@ -276,6 +276,7 @@ Overlay 3:
 | `0x02104afc`..`0x02104d2c` | multiplayer menu, vtable `0x02123394`, `Unk_ov003_02104d14` | done (`src/unk_ov003_02104afc.cpp`) |
 | `0x02104d2c`..`0x02104fa8` | network error screen `Unk_ov003_02104f90`, `.data` `0x021234c0`..`0x02123588` | done (`src/unk_ov003_02104d2c.cpp`) |
 | `0x02104fa8`..`0x02105194` | single card play menu (create/join game) `Unk_ov003_02105170`, all ARM, `.data` `0x02123588`..`0x02123690` | done (`src/unk_ov003_02104fa8.cpp`) |
+| `0x02105194`..`0x02106f30` | the multiplayer records screen `Unk_ov003_02106e70` (index `0x4b`; vf8 `0x02105f9c` sets the opponents' count to 0, so only `"NoMPRec"` shows), ARM D1/D0/vf10/vf11 first, the vector's `~__vec_deleter` `0x02106eec` last (not the send track's), `.data` `0x02123690`..`0x021237b0`, no `.bss`/`.init` (`0x02121b18` is not its) | done (`src/unk_ov003_02105194.cpp`) |
 | `0x02106f30`..`0x0210844c` | send track, receiving side `Unk_ov003_021083cc` (not from `0x02106eec`: that ARM template copy is `0x02105194`..`0x02106eec`'s), `.data` `0x021237b0`..`0x021238a0`, `.bss` `0x02126e08` | done (`src/unk_ov003_02106f30.cpp`) |
 | `0x0210844c`..`0x02109098` | send track, sending side `Unk_ov003_02109074`, `.data` `0x021238a0`..`0x02123984`, `.bss` `0x02126e0c` (the share host menu's record) | done (`src/unk_ov003_0210844c.cpp`) |
 | `0x021097d4`..`0x02109ad4` | options menu, vtable `0x02123b50`, `Unk_ov003_02109ab4` | done but vf3 `0x02109a40` (split: `src/unk_ov003_021097d4.cpp`, `src/unk_ov003_02109ab4.cpp`; draft 1 row off) |
@@ -319,8 +320,8 @@ Overlay 3:
 | `0x0211ec74`..`0x021217ec` | the saved tracks' list `Unk_ov003_0211fbb0` (base of the load challenge screen and the share host menu; the twin of `Unk_020c846c`), with its `std::sort` copies `0x0211fc08`..`0x021217ec` (not a separate object), `.init` `0x02121b74`, `.ctor` `0x02121c48`, `.data` `0x02126c74`..`0x02126de0`, `.bss` `0x02126ea0`..`0x02126f00` | done (`src/unk_ov003_0211ec74.cpp`) |
 
 Then the other `GenericSixButtonBottomBG` menus (options `0x021097d4`, multiplayer `0x02104afc`, results
-`0x0210c654`, delete data `0x02117e0c`, ...), which are the same shape. Flagged: `0x02105194`..`0x02106eec` (`0x02105f9c`, `0xed4`), `0x02112d68`..`0x02115570`
-(download play, `0x12d8`). (`0x0211fc08`..`0x021217ec`, flagged as two sorts with no vtable, is the `std::sort`
+`0x0210c654`, delete data `0x02117e0c`, ...), which are the same shape. Flagged: `0x02112d68`..`0x02115570`
+(download play, `0x12d8`); `0x02105194`..`0x02106f30` (`0x02105f9c`, `0xed4`), flagged too, is done. (`0x0211fc08`..`0x021217ec`, flagged as two sorts with no vtable, is the `std::sort`
 copies of the object before it, `0x0211ec74`: done with it.)
 
 ### What the main menu `0x021004ac` needs

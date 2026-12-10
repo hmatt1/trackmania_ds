@@ -2135,3 +2135,19 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **The `.bss` order of three `Unk_Vec2` statics** (`.init` order df8, df0, de8; ROM de8, df0, df8): two unused
   `static int[4]` after the first gave it, as the size-sort simulator predicted for every header order that
   reproduced the plain compile (de8, df8, df0); the simulator found no single unused static that does.
+
+## Found with overlay 3's multiplayer records screen (`0x02105194`, 2026-12-10)
+
+- **A field stored and then tested is loaded again, and the dead branch stays**: `unk_68 = 0; unk_64 = -1; if (unk_68
+  > 0) {...} else {...}` stores 0, stores -1, loads `unk_68` and compiles both branches (`0x02105f9c`, a `0xed4`
+  function of which only the `else` runs). The same reload after `unk_64 = i;` in `0x0210597c`. Seen.
+- **A Thumb branch too far for `b` is a `bl`**: vf8's `else` block, placed after the function's return, is reached
+  by `bl` from `0x02106032` (dsd's `.L_02106dba`; Ghidra decompiles it as a call). Seen.
+- **`"vector length error"` at the end of a pool needs a vector function that can grow**: here nothing in the ROM
+  fills the vector, and an unused function with a `push_back` (dropped by the link with its template copies and
+  `allocate`'s strings) gave the pool's last string. Seen.
+- **A counted pointer copy-initialised from a call (`Unk_Ptr<T> t = f();`) or direct-initialised (`Unk_Ptr<T>
+  t(f());`) can differ in its release**: in a block of its own, used once through `.ptr`, the copy-initialised one
+  read the pointer again from its slot for the second test; the direct form (also `.get()` or `operator->` with the
+  copy form) kept it in the register, as the ROM. The function's other `t`, assigned many times, matches
+  copy-initialised. Seen once.
