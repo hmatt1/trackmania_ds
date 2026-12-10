@@ -1831,3 +1831,9 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **Two inline virtual functions defined out of the class at the end (ARM), in the reverse of the ROM's order**
   (vf11 then vf10) gave vf10's copy first and its string first; defined vf10 then vf11 the copies were still vf10's
   first but the strings vf11's first.
+
+## Found with overlay 3's single card play wait screen (`0x02109098`, 2026-12-10)
+
+- **The destructor's copies before the inline ARM copies (D1, D0, vf10, vf11) come from an implicit destructor**
+  (none declared; the base's is virtual). An in-class `virtual ~X() {}` gives D1, vf10, vf11, D0 (the time of day
+  menu's order); an out-of-line one D0 before D1 (and a D2 the link drops).
