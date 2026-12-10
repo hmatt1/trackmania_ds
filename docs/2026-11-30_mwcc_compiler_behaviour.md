@@ -1874,3 +1874,29 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   `n->unk_30 = Unk_Size(w, h)` (or a named struct) the compiler kept a pointer to the field and an extra stack slot;
   `fx32 h;` declared before the counted pointer, `h = ...; T* p = n.ptr; p->x = w; p->y = h;` gave the ROM's
   (`h` in the stack slot below the pointer's, the pointer loaded once after the first conversion).
+
+## Found with overlay 3's statistics pages (`0x0210c80c`, 2026-12-10)
+
+- **A constant index kept as a run-time `movs rX, #4; lsls rX, rX, #2` (and the product spilled for a second array
+  read) came from an enum-typed local**: `E i = E4; a[i] ... b[i]`. An `int`/`u32` local, `const`, `static const`,
+  an enumerator used directly, a mapping inline function, `(int)4.0`, a 64-bit local and a two-assignment local are
+  all folded into the loads' offsets (`ldr [rec, #24]`). An `if` assigning the same constant on both paths also
+  keeps the shift, but leaves a dead compare. A literal bound to a `const int&` parameter loads the value from a
+  pool constant instead (`0x0210c8b8`).
+- **A `switch` with a far case that shares the default's body** (`case 0xffff: default:`) gives the ROM's
+  `cmp r0, #2; bhi` range test, then the case compares, then `ldr r1, =0xffff; cmp r0, r1; b default` (a compare
+  whose result nothing reads).
+- **Strings pool in the order the functions are generated, the last defined first; an inline function's strings
+  where it is expanded.** A static (not `inline`) function defined after its callers (declared before them) is
+  generated before them, auto-inlined into them (`-inline auto`) and then dropped, but its strings stay first in the
+  pool: two `switch`es of names written as such functions at the end of the file put their strings at the start of
+  the pool, as in the ROM. A static function defined before its caller is generated after it and stays a call.
+- **Locals of an inline helper come after the caller's temporaries on the stack**: three out-parameters (`u32`,
+  `u32`, `u8`) declared in the function body took the slots below the temporaries in every order; moved, with the
+  call that fills them, into an inline function, they took the ROM's places (the byte below the temporaries, the
+  two words above them; `0x0210ce54`).
+- **`if (r != -1) { switch (r) { ... } } else { ... }`** gives the ROM's test of -1 first with its block placed
+  last and a linear chain of compares for the three cases; a `switch` with `case -1` among them gives a binary
+  search, an `if`/`else if` chain puts the -1 block first (`0x0210dba8`).
+- **A local's place in the source moves its constant load**: `fx32 y = FX32_CONST(60);` declared before two
+  pointer locals was loaded after them; declared after them, first (as the ROM, whose pool has it third).
