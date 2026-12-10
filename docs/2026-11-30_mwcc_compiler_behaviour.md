@@ -729,6 +729,17 @@ the order of their sections, so their order in the object is their order in the 
   come from the class (`V d = t->row1 - m->row1;`, z, y, x loaded first).
 - **`delete f;` tests for null itself**; an `if (f != 0)` around it is a second test in the code.
 
+## Found with the particle system `Unk_0209f5b8` (`0x0209f470`, 2026-12-10)
+
+- **`x -= K;` subtracts a literal, `x - K` in an expression adds its negative.** In `0x01ffeb58`,
+  `h = (y - 0x2666) >> 2` (and every form of it: an inline function, a `const` local, unsigned, `+ -0x2666`) gives
+  `ldr r0, =0xffffd99a; add r0, r4, r0`. The ROM's `ldr r0, =0x2666; sub r0, r4, r0; movs r4, r0, asr #2` comes
+  from `h -= 0x2666; h >>= 2;`, and `h` has to be the variable that already held `y` (a second variable takes
+  another register and moves the six that follow).
+- **Four words copied as "load all, then store all"** (`0x0209f5b8`) come from an inline function returning the
+  struct by value (`unk_14 = p->get();`). Assigning the member, a reference to it, a copy constructor, a local copy
+  or a `set(r, g, b, a)` all give load/store pairs.
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining

@@ -4678,15 +4678,15 @@ _ZN12Unk_0209f3d8D1Ev kind:function(arm,size=0x44) addr:0x0209f394
 _ZN12Unk_0209f3d8C1Ev kind:function(arm,size=0x98) addr:0x0209f3d8
 _ZN16Unk_02077374_SysD0Ev kind:function(arm,size=0x44) addr:0x0209f470 multidef
 _ZN16Unk_02077374_SysD1Ev kind:function(arm,size=0x3c) addr:0x0209f4b4 multidef
-func_0209f4f0 kind:function(arm,size=0x8) addr:0x0209f4f0
-func_0209f4f8 kind:function(arm,size=0x64) addr:0x0209f4f8
-func_0209f55c kind:function(arm,size=0x5c) addr:0x0209f55c
-func_0209f5b8 kind:function(arm,size=0xe8) addr:0x0209f5b8
+_ZN12Unk_0209f5b83vf1Ev kind:function(arm,size=0x8) addr:0x0209f4f0
+_ZN12Unk_0209f5b8D0Ev kind:function(arm,size=0x64) addr:0x0209f4f8
+_ZN12Unk_0209f5b8D1Ev kind:function(arm,size=0x5c) addr:0x0209f55c
+_ZN12Unk_0209f5b8C1EPKc kind:function(arm,size=0xe8) addr:0x0209f5b8
 _ZNSt13__vec_deleterI14Unk_02077374_PSaIS0_EED2Ev kind:function(arm,size=0x44) addr:0x0209f6a0 multidef
 _ZTv0_n12_N16Unk_02077374_SysD0Ev kind:function(arm,size=0x10) addr:0x0209f6e4 multidef
 _ZTv0_n12_N16Unk_02077374_SysD1Ev kind:function(arm,size=0x10) addr:0x0209f6f4 multidef
-func_0209f704 kind:function(arm,size=0x10) addr:0x0209f704
-func_0209f714 kind:function(arm,size=0x10) addr:0x0209f714
+_ZTv0_n12_N12Unk_0209f5b8D0Ev kind:function(arm,size=0x10) addr:0x0209f704
+_ZTv0_n12_N12Unk_0209f5b8D1Ev kind:function(arm,size=0x10) addr:0x0209f714
 func_0209f724 kind:function(arm,size=0x8) addr:0x0209f724
 func_0209f72c kind:function(arm,size=0x64) addr:0x0209f72c
 func_0209f790 kind:function(arm,size=0x5c) addr:0x0209f790
@@ -6933,13 +6933,10 @@ data_020e1c30 kind:data(any) addr:0x020e1c30
 data_020e1c40 kind:data(any) addr:0x020e1c40
 data_020e1c44 kind:data(any) addr:0x020e1c44
 data_020e1c60 kind:data(any) addr:0x020e1c60
-data_020e1c84 kind:data(any) addr:0x020e1c84
-data_020e1ca0 kind:data(any) addr:0x020e1ca0
-data_020e1cc8 kind:data(any) addr:0x020e1cc8
-data_020e1cdc kind:data(any) addr:0x020e1cdc
-data_020e1d04 kind:data(any) addr:0x020e1d04
-data_020e1d18 kind:data(any) addr:0x020e1d18
-data_020e1d40 kind:data(any) addr:0x020e1d40
+_ZTT12Unk_0209f5b8 kind:data(any) addr:0x020e1c84
+_ZTV12Unk_0209f5b8 kind:data(any) addr:0x020e1c94
+_ZTV16Unk_02077374_Sys__12Unk_020065f0_at_36 kind:data(any) addr:0x020e1cd0
+_ZTV16Unk_02077374_Sys kind:data(any) addr:0x020e1d0c
 data_020e1d48 kind:data(any) addr:0x020e1d48
 data_020e1d64 kind:data(any) addr:0x020e1d64
 data_020e1d8c kind:data(any) addr:0x020e1d8c
