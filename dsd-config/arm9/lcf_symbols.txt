@@ -71,6 +71,7 @@ replace unk_02003000_dtcm.o(.bss) -> unk_02003000.o(.dtcm.bss) in .dtcm
 replace unk_02046e5c_dtcm.o(.bss) -> unk_02046e5c.o(.dtcm.bss) in .dtcm
 replace unk_02046e5c_itcm.o(.text) -> unk_02046e5c.o(.itcm) in .itcm
 replace unk_02046e5c_itcm.o(.bss) -> unk_02046e5c.o(.itcm.bss) in .itcm
+replace unk_020567e0_itcm.o(.text) -> unk_020567e0.o(.itcm) in .itcm
 replace unk_02060e30_dtcm.o(.bss) -> unk_02060e30.o(.dtcm.bss) in .dtcm
 replace unk_02071d9c_dtcm.o(.bss) -> unk_02071d9c.o(.dtcm.bss) in .dtcm
 replace unk_02071d9c_itcm.o(.text) -> unk_02071d9c.o(.itcm) in .itcm

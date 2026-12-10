@@ -14,6 +14,9 @@ itcm/unk_02046e5c_itcm.o:
     .text       start:0x01ff842c end:0x01ff9748
     .bss        start:0x01ffff20 end:0x01ffff58
 
+itcm/unk_020567e0_itcm.o:
+    .text       start:0x01ff9748 end:0x01ff9950
+
 itcm/unk_0206daa8_itcm.o:
     .text       start:0x01ff9d5c end:0x01ffa7c0
 

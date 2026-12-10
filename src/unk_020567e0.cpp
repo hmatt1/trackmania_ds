@@ -1,8 +1,9 @@
-// 0x020567e0..0x02057850 (.text): one translation unit, Thumb (no .rodata/.data/.bss).
+// 0x020567e0..0x02057850 (.text), 0x01ff9748..0x01ff9950 (.itcm): one translation unit, Thumb (no .rodata/.data/.bss).
 // 3D fixed-point matrix/vector math utilities:
 // - func_02057654: build 4x3 basis matrix from pos, dir, up
 // - func_02056f64: invert 4x3 matrix with pre-scaling
 // - func_020567e0: interpolate two 4x3 matrices with scale interpolation and Gram-Schmidt orthonormalization
+// - func_01ff9748 (ITCM): func_02057654 for a point to look at (row 2 from pos towards target)
 
 #include <nitro.h>
 
@@ -228,3 +229,19 @@ extern "C" void func_020567e0(Unk_020567e0_Mtx* dst, const Unk_020567e0_Mtx* a, 
     dst->row2 = row2;
     dst->row3 = row3;
 }
+
+// ======== ITCM (0x01ff9748 .. 0x01ff9950) ========
+// func_02057654's twin for a point to look at: row 2 is the direction from pos to target.
+#include <nitro/itcm_begin.h>
+
+extern "C" void func_01ff9748(Unk_020567e0_Mtx* dst, const Unk_020738a0_Vec* pos, const Unk_020738a0_Vec* target,
+                              const Unk_020738a0_Vec* up) {
+    dst->row2 = *target - *pos;
+    dst->row2.normalize();
+    crossProduct(*up, dst->row2, dst->row0);
+    dst->row0.normalize();
+    crossProduct(dst->row2, dst->row0, dst->row1);
+    dst->row3 = *pos;
+}
+
+#include <nitro/itcm_end.h>
