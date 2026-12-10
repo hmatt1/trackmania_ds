@@ -1,4 +1,5 @@
-// 0x02053314..0x0205383c (.text), 0x020dd8e8..0x020dd980 (.data): one translation unit, Thumb.
+// 0x02053314..0x0205383c (.text), 0x020dd8e8..0x020dd980 (.data), DTCM 0x027e0504 (.bss, since 2026-12-10,
+// docs/2026-12-10_dtcm_notes.md): one translation unit, Thumb.
 //
 // Unk_02053780 implements Unk_020e54c0 (src/unk_020e54c0.h; NitroMain makes it, 0x020030ee, and calls
 // func_020536c0): the buttons from PAD_Read (unk_04 this frame, unk_06 the last, unk_08 buttons held back until
@@ -41,6 +42,14 @@ struct Unk_02053780 : Unk_020e54c0 {
     virtual void vf14();
     BOOL func_020536c0();
 };
+
+// The Unk_02053780 NitroMain makes (src/unk_02003000.cpp, 0x0200338c).
+// REVISIT: that this object defines it is read from the DTCM order, not shown: it stands between
+// unk_02046e5c's .dtcm.bss and unk_02060e30's, and this object is the one right after unk_02046e5c.o; NitroMain's
+// other DTCM pointers stand with their classes' files too (docs/2026-12-10_dtcm_notes.md).
+#include <nitro/dtcm_begin.h>
+Unk_02053780* data_027e0504;
+#include <nitro/dtcm_end.h>
 
 Unk_02053780::Unk_02053780()
     : unk_04(0), unk_06(0), unk_08(0), unk_0C(0), unk_10(0), unk_14(0), unk_18(0), unk_1C(0), unk_20(0), unk_21(0),
