@@ -1808,3 +1808,17 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 
 - **`sub rX, #lo; cmp rX, #n; bhi` on an `int` is `(u32)(x - lo) <= n` in the source**: `x >= lo && x <= hi` gave
   two signed compares (`blt`, `bgt`), a `switch` of the nine values a jump table.
+
+## Found with overlay 3's send track (`0x02106f30`, 2026-12-10)
+
+- **A string that the pool has ahead of the strings of the file's later functions comes from a function defined
+  after them and inlined.** The ROM pool starts with `"NetShareClientWait"` (used only by vf7 and vf8), then `""` and
+  `"%s - %s"` from helpers that come before vf7 in the code (so after it in the file). vf7's block that uses it,
+  moved to a `static` function defined at the end of the file (declared before vf7, inlined into it), put it first
+  with no change to the code; the out-of-line copy is dropped by the link.
+- **Two byte-copy loops of a struct assignment and of `memcpy` differ in the registers**: `a = *(T*)buf` loads the
+  source into r3 and the destination into r2; `memcpy(&a, buf, sizeof a)` the other way round (r3 the destination),
+  as vf7's ROM has. Same loop otherwise.
+- **An array element written at each use (`unk_10C[i]`) rather than through a pointer (`u32* p = &unk_10C[i]`)**
+  computes `i << 2` before the literal load of the member's offset, as the ROM does; the pointer form computed it
+  after and cost 2 bytes.

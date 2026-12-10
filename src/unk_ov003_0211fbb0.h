@@ -23,7 +23,13 @@ struct Unk_ov003_02112a20 : Unk_02042750 {
     s32 unk_18;
     s32 unk_1C;
     u8 unk_20;
-    u8 unk_21[0x40 - 0x21];
+    u8 unk_21[0x2f - 0x21];
+    // REVISIT: flags the screens set (src/unk_ov003_02106f30.cpp); what they do is not known.
+    u8 unk_2F;
+    u8 unk_30;
+    u8 unk_31;
+    u8 unk_32;
+    u8 unk_33[0x40 - 0x33];
     Unk_Ptr<Unk_02090a08> unk_40;
     Unk_Ptr<Unk_02090a08> unk_44;
     u8 unk_48[0x58 - 0x48];
