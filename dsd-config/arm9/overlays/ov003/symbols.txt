@@ -23,12 +23,12 @@ _ZN18Unk_ov003_0210065c3vf3Ei kind:function(thumb,size=0x8) addr:0x02100624
 _ZN18Unk_ov003_0210065cD0Ev kind:function(thumb,size=0x1c) addr:0x0210062c
 _ZN18Unk_ov003_0210065cD1Ev kind:function(thumb,size=0x14) addr:0x02100648
 _ZN18Unk_ov003_0210065cC1Ev kind:function(thumb,size=0x18) addr:0x0210065c
-func_ov003_02100674 kind:function(arm,size=0x20) addr:0x02100674
-func_ov003_02100694 kind:function(arm,size=0xc) addr:0x02100694
-func_ov003_021006a0 kind:function(arm,size=0xc) addr:0x021006a0
-func_ov003_021006ac kind:function(arm,size=0x28) addr:0x021006ac
-func_ov003_021006d4 kind:function(thumb,size=0x88) addr:0x021006d4
-func_ov003_0210075c kind:function(thumb,size=0xb0) addr:0x0210075c
+_ZN18Unk_ov003_0210080cD1Ev kind:function(arm,size=0x20) addr:0x02100674
+_ZN18Unk_ov003_0210080c4vf10Ev kind:function(arm,size=0xc) addr:0x02100694
+_ZN18Unk_ov003_0210080c4vf11Ev kind:function(arm,size=0xc) addr:0x021006a0
+_ZN18Unk_ov003_0210080cD0Ev kind:function(arm,size=0x28) addr:0x021006ac
+_ZN18Unk_ov003_0210080c4vf25EPSt6vectorI12Unk_020d1c4cSaIS1_EEP21Unk_ov003_0211113c_25 kind:function(thumb,size=0x88) addr:0x021006d4
+_ZN18Unk_ov003_0210080c3vf8E7Unk_PtrI12Unk_02090a08ES2_ kind:function(thumb,size=0xb0) addr:0x0210075c
 _ZN18Unk_ov003_0210080cC1Ev kind:function(thumb,size=0x18) addr:0x0210080c
 func_ov003_02100824 kind:function(arm,size=0x20) addr:0x02100824
 func_ov003_02100844 kind:function(arm,size=0xc) addr:0x02100844
@@ -880,7 +880,7 @@ data_ov003_02121f2c kind:data(any) addr:0x02121f2c
 data_ov003_02121f3c kind:data(any) addr:0x02121f3c
 data_ov003_02121f4d kind:data(any) addr:0x02121f4d
 data_ov003_02121f5e kind:data(any) addr:0x02121f5e
-data_ov003_02121f88 kind:data(any) addr:0x02121f88
+_ZTV18Unk_ov003_021009e8 kind:data(any) addr:0x02121f80
 data_ov003_02121ff4 kind:data(any) addr:0x02121ff4
 data_ov003_02122010 kind:data(any) addr:0x02122010
 data_ov003_0212203c kind:data(any) addr:0x0212203c
