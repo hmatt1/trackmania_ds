@@ -803,6 +803,14 @@ the order of their sections, so their order in the object is their order in the 
   (0x32 bytes Thumb, `if (this != &str)` then the 12-byte rep swapped as a struct) after the class's copies, and
   the call stays a call.
 
+## Found with the layers' ITCM sort round (`0x01ff9950`, 2026-12-10)
+
+- **`v[i]` and `v[i + 1]` in a loop over `i` become `i * 4` and `+ 4` offsets; a separate `u32 j = i + 1;` gives a
+  shift of its own** (`adds r0, r4, #1; lsls r1, r0, #2`), and the address `&v[j]` is formed once and reused.
+  Seen (Thumb). Where `j` is assigned decides the loop's first two instructions: `j` before anything of `v[i]` is
+  read gives `adds` (j) before `ldr` (begin); reading `v[i]`'s key into a local (or taking a reference to `v[i]`)
+  first gives the `ldr` first. Assigning `j` inside the condition (`v[j = i + 1]`) does not move it.
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining

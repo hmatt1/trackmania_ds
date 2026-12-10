@@ -52,6 +52,7 @@ struct Unk_02057d90 : virtual Unk_020065f0 {
     void func_020578f0();
     void func_02057a10(Unk_020578d4* e);
     void func_02057ba4(Unk_020578d4* e);
+    void func_01ff9950();  // ITCM, src/unk_020578f0.cpp
     void setUnk28(Unk_020538ec* p) { unk_28 = p; }
 };
 

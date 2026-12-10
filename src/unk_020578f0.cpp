@@ -1,8 +1,9 @@
-// 0x020578f0..0x02058368 (.text), 0x020de210..0x020de268 (.data): one translation unit, Thumb.
+// 0x020578f0..0x02058368 (.text), 0x020de210..0x020de268 (.data), 0x01ff9950..0x01ff99c0 (.itcm): one translation unit,
+// Thumb.
 //
 // The layers' functions (Unk_02057d90, src/unk_0203df5c.h): the constructor (the layer enters data_020f5724's list
 // and reserves room for b elements), the destructor, adding and removing an element, the elements' array and
-// count, and sorting them by their unk_08. The object's functions come in the reverse of their order here, then the
+// count, and sorting them by their unk_08 (all at once, or one odd-even round a call in ITCM). The object's functions come in the reverse of their order here, then the
 // copies of the element vector's code and the virtual base thunks.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
@@ -79,3 +80,42 @@ void Unk_02057d90::func_020578f0() {
         }
     } while (swapped);
 }
+
+// ======== ITCM (0x01ff9950 .. 0x01ff99c0) ========
+// One round of an odd-even sort of the elements by unk_08 (overlay 2 calls it, 0x02114ecc): the even pairs when
+// bit 0 of unk_24 is clear, the odd ones (from the middle) when it is set; the bit flips each call.
+#include <nitro/itcm_begin.h>
+
+void Unk_02057d90::func_01ff9950() {
+    u32 n = unk_04.size();
+    if (n == 0) {
+        return;
+    }
+    u32 i = 0;
+    int end = n - 1;
+    if (unk_24 & 1) {
+        i = n >> 1;
+        if (i != 0) {
+            i--;
+        }
+    } else {
+        end = n >> 1;
+        if (end > 1) {
+            end++;
+        }
+    }
+    for (; i < end; i++) {
+        // REVISIT: the element's key read into a local before j is computed gives the ROM's order of the loop's
+        // first two instructions (j first: they swap); what the source had is not known.
+        u8 key = unk_04[i]->unk_08;
+        u32 j = i + 1;
+        if (key > unk_04[j]->unk_08) {
+            Unk_020578d4* t = unk_04[i].ptr;
+            unk_04[i].ptr = unk_04[j].ptr;
+            unk_04[j].ptr = t;
+        }
+    }
+    unk_24 ^= 1;
+}
+
+#include <nitro/itcm_end.h>
