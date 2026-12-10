@@ -155,3 +155,5 @@ Done 2026-12-10: `0x0209f724`..`0x0209f8cc` with ITCM `0x01ffeddc`..`0x01fff258`
 Done 2026-12-10: `0x0209f8cc`..`0x020a0350` is `src/unk_0209f8cc.cpp` (Unk_020a0210, the twin of Unk_020cf6a8 that draws its text one quad for each character), linked, 10 of 10 (`docs/2026-12-10_object_0209f8cc_notes.md`). The range `0x0209e1e4`..`0x020a0350` is all from source.
 
 Done 2026-12-10: `0x020aac48`..`0x020aacb0`, the first object of the cameras (`0x020aac48`..`0x020af860`; five objects: this one, the cameras at `0x020aacb0`, `0x020abbc8` and `0x020ac838`, the sprite table `Unk_020ffcac` at `0x020aca90`), is `src/unk_020aac48.cpp` (Unk_020aac9c, a part of an overlay 2 class like gaTrigger's Unk_020a6b1c), linked, 8 of 8 (`docs/2026-12-10_object_020aac48_notes.md`).
+
+Done 2026-12-10: `0x020ac838`..`0x020aca90` is `src/unk_020ac838.cpp` (Unk_020e2b7c, the camera of kind 4), linked, 6 of 6 (`docs/2026-12-10_object_020ac838_notes.md`).
