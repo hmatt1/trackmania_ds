@@ -57,14 +57,23 @@ pointer in its class's file (`// REVISIT:` there: read from the order, not shown
 |---|---|---|---|
 | `.data` `0x027e03d8..0x027e03e0` | none: padding | zero; nothing refers to it; `nsbca.o`'s `.rodata` (the 36-byte rotation index table) ends at `0x027e03d8` and the template aligns the block's end to 32 (`0x3e0` = 31 * 32) | no (dsd's gap object holds the zeros) |
 | `.bss` `0x027e049c..0x027e04a4` | `unk_02046e5c.o` | `0x027e049c` (u8) is the mirror flag its frame code (`func_01ff897c`, ITCM) sets from `Unk_020dd464::unk_05`; `0x027e04a0` is NitroMain's `Unk_020dd464*`, its class's file. Sizes 1, 4, then the object's own 12 (destructor chain) and 0x54: the size sort's order. Not NitroMain's (its u8 would come before its words) | yes; the nine 4-byte zero temporaries in `.data` (`0x020dd440..0x020dd460`) reshuffled and `func_tables_standin`'s order was inverted again in one step |
-| `.bss` `0x027e0504..0x027e0508` | `unk_02053314.o` | `Unk_02053780*` (NitroMain's): its class's file, the object right after `unk_02046e5c.o`; `0x027e0508` is `unk_02060e30.o`'s (below), and the objects between (`unk_0205383c` .. `unk_02060598`) show no tie to it | yes |
+| `.bss` `0x027e0504..0x027e0508` | `unk_02053314.o` | `Unk_02053780*` (NitroMain's): its class's file, the object right after `unk_02046e5c.o`; `0x027e0508` is `unk_02060e30.o`'s (below). NitroMain is its only user, so nothing ties it to another object between the two | yes |
 | `.bss` `0x027e0508..0x027e050c` | `unk_02060e30.o` | `Unk_020ded30*` (NitroMain's, `unk_02063748.cpp` reads it): its class's file; a 4-byte item before the object's 0x380-byte pool, as the size sort puts it | yes |
 | `.bss` `0x027e088c..0x027e0890` | `unk_02063748.o` | `Unk_020dee90*` (NitroMain's): its class's file, the object right after `unk_02060e30.o`, whose pool ends at `0x027e088c`; nothing between the two objects | yes (a 4-byte item next to the DTCM `.data` arrays; no other item moved) |
-| `.bss` `0x027e089c..0x027e08a4` | | | |
-| `.bss` `0x027e0b40..0x027e0ba4` | | | |
+| `.bss` `0x027e089c..0x027e08a4` | not decided: an object between `unk_02071d9c.o` and `sbc_tm.o` in the link (`unk_02071d9c` .. `unk_020fc3f0`), or an overlay object placed there | two u32 per-engine flags (`089c` sub, `08a0` main): a whole OBJ palette taken, 1 by a 2D sprite context (`unk_02081fd0.cpp`, with `func_02078244(slots, 1)`), 2 by the graphics manager's `vf72` (an `.nclr` from the table `Unk_020f56dc`), 0 when given back. Not `unk_02081fd0.o`'s (`sbc_tm.o`'s `0x027e08a4` stands between). Candidates by topic: `unk_02078244.o` (`Unk_0207841c`, the palette slots), `unk_0207a1a4.o` (the `.nclr` objects), `unk_0207a4c0.o` (OBJ VRAM allocators); by place: `unk_02071d9c.o` (3D context; its three words come right before). Nothing in the code shows which | no |
+| `.bss` `0x027e0b40..0x027e0ba4` | not decided: an object after `libnnsg3d`'s `sbc.o` and before `unk_020a7318.o` in the link (`unk_02088700` .. `unk_020a7228`, or an overlay object placed there) | `0b40` (4: the model source the 3D context's ITCM draw code sets; the light objects' ITCM code, `unk_02088b78.o`, reads its bytes), `0b44` and `0b74` (two `MtxFx43`, 0x30 each, the 3D context's ITCM draw code's): sizes 4, 0x30, 0x30, one object's size-sorted `.bss`. Not `unk_02071d9c.o`'s (before `libnnsg3d`). `unk_02088b78.o` is the only object in range that refers to any of them | no |
 | `.bss` `0x027e0ba4` | `unk_020a7318.o` | table above | yes |
 | `.bss` `0x027e0ba8` | `unk_020aa35c.o` | table above | yes |
 | `.bss` `0x027e0bac..0x027e0bbc` | four overlay 2 objects | table above | no: overlay 2 is not built from source |
 | `.bss` `0x027e0bbc..0x027e0bfc` | an overlay 3 object | `__sinit_ov003_02121970` (overlay 3's `.init`) constructs all eight; `func_ov003_0210469c` passes them as positions to `func_02090de8` | no: overlay 3 is not built from source |
 | `.bss` `0x027e0bfc..0x027e0c04` | overlay 3 objects | table above | no |
 | `.bss` `0x027e0c04..0x027e0c20` | none: padding | `0x027e0c00` is a pointer; the template aligns the block's end to 32 (`0xc20` = 97 * 32), and `SDK_SECTION_ARENA_DTCM_START` is `0x027e0c20` | no |
+
+## For the next worker
+
+- Overlay 2 and 3 objects own `0x027e0bac..0x027e0c04`. When those overlays are built from source, their objects
+  need `.dtcm.bss` placeholders in `dsd-config/arm9/dtcm/delinks.txt` and `replace` lines, as the static module's.
+- `0x027e089c..0x027e08a4` and `0x027e0b40..0x027e0ba4` stay gap objects until something shows their objects: a
+  string, a recording of who writes them first, or the original layout of the light objects' and palette code.
+- Adding a data item to a unit reshuffles its equal-sized items (the size sort): in `unk_02046e5c.cpp`
+  `func_tables_standin`'s order had to be inverted again; in the other five units nothing moved.

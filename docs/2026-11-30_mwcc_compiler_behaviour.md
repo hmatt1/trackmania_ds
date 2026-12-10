@@ -840,6 +840,19 @@ the order of their sections, so their order in the object is their order in the 
 - **A random number masked as an argument** (`f(o, rng() & 3, ...)`) had its `and` scheduled after the following
   argument loads; in a local `r` before the call the `and` follows the call at once, as in the ROM (`0x01fff43c`).
 
+## Found with the rest of DTCM (2026-12-10)
+
+- **DTCM holds every object's `.dtcm`/`.dtcm.bss` in link order, the overlays' objects included.** The lsf's
+  `Object * (.dtcm)` matches overlay objects too, so an overlay object's DTCM globals land in the static module's
+  DTCM at that object's place in the link (overlay 3's `__sinit_ov003_02121970` constructs eight `Unk_Vec2`s at
+  `0x027e0bbc..0x027e0bfc`). The game's link order mixes overlay objects in with the static module's.
+- **A singleton pointer is defined in its class's file**, not in the file that creates it: NitroMain's four DTCM
+  pointers and the eight `unk_02091efc.cpp`/`unk_02092e38.cpp` create stand in DTCM in the order of their classes'
+  constructors across the static module and overlays 2 and 3 (`docs/2026-12-10_dtcm_notes.md`). Seen, not shown.
+- **Inverting the size sort's permutation again works in one step**: two DTCM items (1 and 4 bytes) added to
+  `unk_02046e5c.cpp` moved its nine 4-byte `.data` temporaries; the slot map read from `romdiff.py`'s nine
+  differing pool words, applied to `func_tables_standin`'s call order, gave the ROM's order at the first build.
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining
