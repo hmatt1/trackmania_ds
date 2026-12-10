@@ -297,6 +297,7 @@ Overlay 3:
 | `0x02112aa8`..`0x02112d68` | the race starter `Unk_ov003_02112d48` (screen `0x5b`: vf3 starts the race the menu state `data_027e0c00` describes), ARM D1/vf4/D0 copies first, `.data` `0x02124c28`..`0x02124c4c` (the vtable only) | done (`src/unk_ov003_02112aa8.cpp`) |
 | `0x02117e0c`..`0x02117fd0` | delete data menu, vtable `0x021253fc`, `Unk_ov003_02117fb8` | done (`src/unk_ov003_02117e0c.cpp`) |
 | `0x02117fd0`..`0x02118458` | the shop lists' base class `Unk_ov003_02118444` (vf28 adds a thing to buy), `.data` `0x02125508`..`0x02125634` | done (`src/unk_ov003_02117fd0.cpp`) |
+| `0x02118458`..`0x021189d4` | the shop's block lists `Unk_ov003_021189b4`/`021187ec`/`02118624` (indices `0x7e`..`0x80`, on the main module's `Unk_020d0734`; one object, not the three pieces of the table above), `.data` `0x02125634`..`0x021257e4` | done (`src/unk_ov003_02118458.cpp`) |
 | `0x02119374`..`0x021196dc` | the shop's environment menu: base `Unk_ov003_02125b38` and `Unk_ov003_02119414`/`021193f4`/`021193d4` (with the `0x40` pairs and the nine ARM vf27..vf29 copies up to `0x021196dc`), `.data` `0x02125b38`..`0x02125e04` | done (`src/unk_ov003_02119374.cpp`) |
 | `0x021196dc`..`0x02119e44` | the shop's purchase confirmation `Unk_ov003_02119e20` (index `0x79`, all ARM), `.data` `0x02125e04`..`0x02125f50` | done (`src/unk_ov003_021196dc.cpp`) |
 | `0x02119e44`..`0x0211a4b4` | the shop's not enough coins screen `Unk_ov003_0211a490` (index `0x7a`, all ARM), `.data` `0x02125f50`..`0x02126040` | done (`src/unk_ov003_02119e44.cpp`) |
