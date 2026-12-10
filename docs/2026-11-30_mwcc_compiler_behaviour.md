@@ -767,6 +767,28 @@ the order of their sections, so their order in the object is their order in the 
 - **`(fx32)(0.5 + n * FX32_ONE)` with an integer `n`** calls `_dflt`, `_dadd` (the constant first: its low word 0
   is kept in a stack slot) and `_dfix`.
 
+## Found with NitroMain (`0x02003000`, 2026-12-10)
+
+- **`#include <algorithm>` gives an object MSL's two nibble tables** (`.rodata`, 16 bytes each, multidef:
+  `count_leading_zero_nibble`, `count_trailing_zero_nibble`, function-local statics of inline functions), used or
+  not; `<vector>`, `<list>` and `<string>` include it, and so do the game headers that use them. The link keeps the
+  first object's copy, so the first game object in link order that includes `<algorithm>` supplies 0x020d8490.
+  The two tables' order is decided by the object's whole data (the size sort; equal sizes): `<nitro.h>` +
+  `<algorithm>` alone gives leading, trailing, with `int x = 1; int y;` added trailing, leading. In NitroMain's
+  object no include order or data order gave the ROM's trailing, leading; the object did not include them.
+- **The size sort's permutation includes every data item of the object** (`.data`, `.bss`, `.dtcm`, `.dtcm.bss`
+  together, and header items such as `GX_SetVCount`'s `static vu32 vblank_count` and two 2-byte `.data` items of
+  the SDK headers). Dropping headers changed the `.dtcm.bss` order of the same definitions; inverting the
+  permutation from one compile (as above) gave the ROM's order again in one step.
+- **Calling an inline virtual function by name through a derived pointer emits a copy** of the inline definition
+  (`_ZN12Unk_020f35e03vf3Ev`, 8 bytes, ARM) in the calling object; the call itself is still virtual. Calling it
+  through the base class pointer did not.
+- **A global read twice in one expression context is loaded once**, also across `MI_DmaCopy16Async`'s argument
+  setup; the ROM loads `data_027e0494` again for the address after the `!= 0` test. `volatile` gives the reload.
+- **A read-modify-write of a halfword register** (`*(vu16*)(HW_OAM + 4)`, keep 0x0fff, or in `level << 12`) as one
+  expression put the two values in r1/r2 swapped against the ROM; three statements through a `u32` local
+  (`v = reg; v &= 0x0fff; v |= x << 12; reg = (u16)v;`) gave the ROM's registers.
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining
