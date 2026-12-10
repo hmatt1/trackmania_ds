@@ -1706,3 +1706,14 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **A destructor declared in the class and defined empty out of it (all-C file) comes out D0, D1 (D2 dropped)
   where it is defined**, Thumb, between the functions defined around it; with the inline destructor the screens
   usually have, D1/D0 are ARM copies at the object's start.
+
+## Found with overlay 3's statistics menu (`0x0210c654`, 2026-12-10)
+
+- **Copies of a declared inline destructor come D1, the inline virtual functions, D0; an implicit destructor's
+  come D1, D0, then the inline virtual functions.** Where the inline functions are defined does not change it. So
+  `D1 D0 vf10 vf11` at an object's start means the class declares no destructor.
+- **`#include <nitro/code32.h>` inside a class body does not make its in-class inline functions ARM**: they follow
+  the mode the class is read in. For Thumb D1/D0 with ARM vf10/vf11, the class is read in Thumb mode and vf10/vf11
+  are `inline` functions defined out of the class in an ARM block.
+- **The strings of out-of-class inline functions come in the reverse of their definition order** (each its own
+  4-aligned item): define vf11 before vf10 to get vf10's string first.
