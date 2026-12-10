@@ -1120,6 +1120,23 @@ with `windows/regions.py` (rows differing per region, variants in parallel, hill
   placeholder names (`func_<addr>(obj, ...)`); once `add_unit.py` gives the functions their mangled names those
   calls are undefined. Declare the members in the callers' view of the class and call them as members (same code).
 
+### The DMA destination of `0x020824a4` (2026-12-09, later)
+
+- **An inline function that updates its parameter in place is not the same to the allocator as one that returns the
+  sum.** `static inline void* f(u8 sub, u32 offset) { offset += sub != 0 ? A : B; return (void*)offset; }` called
+  as `f(unk_48, unk_38)` gives the ROM's `movne r0, #A; ldr r1, [unk_38]; moveq r0, #B; add r0, r1, r0`: the
+  selected constant in the register the sum ends in. `return (void*)(offset + (sub != 0 ? A : B));` in the same
+  helper has the two registers swapped (4 rows), the expression written in the call has the constant in a
+  callee-saved register (5 rows), and the in-place update of a local for the constant (`d += offset`) leaves the
+  `add`'s operands swapped (1 row). Which of the two values is the one updated decides the operand order of the
+  `add`: the updated one comes first. The same statements on a local of the caller are something else again (13
+  rows). Where a select and a loaded value are added and the registers are mirrored, try a helper whose parameter
+  is updated in place, both ways round, before varying the expression.
+- **Removing one of two `asm` stand-ins did not change the data order here**: with the second
+  `#pragma defer_codegen off` flush gone and the two C functions moved to the end of the `.text` part, the
+  same-sized `.dtcm` and `.dtcm.bss` items came out as before. Compare anyway; the first flush is the one that
+  moved them.
+
 ## Found finishing the hot seat race (`0x020b2570`, 2026-12-09)
 
 - **A loop index declared at function top (`int i;` first, then `for (i = 0; ...)`) against the loop's own `int i`
