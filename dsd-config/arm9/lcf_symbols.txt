@@ -94,3 +94,4 @@ replace sbc_tm_dtcm.o(.bss) -> sbc_tm.o(.dtcm.bss) in .dtcm
 replace unk_02081fd0_itcm.o(.text) -> unk_02081fd0.o(.itcm) in .itcm
 replace unk_02081fd0_dtcm.o(.data) -> unk_02081fd0.o(.dtcm) in .dtcm
 replace unk_02081fd0_dtcm.o(.bss) -> unk_02081fd0.o(.dtcm.bss) in .dtcm
+replace unk_020a7318_dtcm.o(.bss) -> unk_020a7318.o(.dtcm.bss) in .dtcm

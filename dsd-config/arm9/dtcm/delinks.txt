@@ -53,3 +53,6 @@ dtcm/glbstate_dtcm.o:
 
 dtcm/sbc_dtcm.o:
     .bss        start:0x027e0b3c end:0x027e0b40
+
+dtcm/unk_020a7318_dtcm.o:
+    .bss        start:0x027e0ba4 end:0x027e0ba8

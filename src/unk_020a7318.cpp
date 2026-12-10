@@ -4,6 +4,7 @@
 // modes (func_020a7338) and three bytes it sets from them each frame through data_020e54c0's vf2 (func_020a743c,
 // called from ITCM). The eight empty functions before it are called only from overlay 2; their parameters are not
 // known. The functions come in the reverse of their order here. Names are placeholders.
+// DTCM .bss 0x027e0ba4: data_027e0ba4 itself (2026-12-10, docs/2026-12-10_dtcm_notes.md).
 #include <nitro/types.h>
 
 #include "unk_020e54c0.h"
@@ -28,6 +29,13 @@ struct Unk_027e0ba4 {
     Unk_027e0ba4();
     virtual ~Unk_027e0ba4();
 };
+
+// The one Unk_027e0ba4 (src/unk_02091efc.cpp makes and deletes it), in DTCM.
+// REVISIT: that this object defines it is read from the DTCM order, not shown: each singleton pointer of
+// 0x027e0ba4..0x027e0c04 stands where its class's file stands in the link (docs/2026-12-10_dtcm_notes.md).
+#include <nitro/dtcm_begin.h>
+Unk_027e0ba4* data_027e0ba4;
+#include <nitro/dtcm_end.h>
 
 extern "C" {
 void func_020a7318(void);
