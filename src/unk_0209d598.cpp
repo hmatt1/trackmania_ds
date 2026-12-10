@@ -54,6 +54,8 @@ Unk_Ptr<Unk_0209f3d8> Unk_020ffc60::func_0209d858() {
     return unk_00.back();
 }
 
+// REVISIT: `a` is declared int and passed on as the buffer through a cast; its real type (and so this function's
+// mangled name) is probably a pointer.
 void Unk_020ffc60::func_0209d79c(int a, int b) {
     if (unk_10.ptr == 0) {
         unk_10 = new Unk_0209f3d8();
