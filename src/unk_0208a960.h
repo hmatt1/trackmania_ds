@@ -78,6 +78,11 @@ struct Unk_0208b3b8 {
     u8 unk_15;
 };
 
+// REVISIT: names the glyph vector before the node's members do: its out-of-class members are then instantiated, and
+// emitted, before the children vector's, as in the ROM (0x0208e2ec..0x0208e3c8 before 0x0208e404..). What in the
+// original header did that is not known.
+enum { Unk_0208b3b8_vecSize = sizeof(std::vector<Unk_0208b3b8>) };
+
 // REVISIT: a counted pointer to the nodes whose count changes go through two compact inline functions: the walks
 // inlined into themselves (0x0208bdb0) call them out of line one level down (0x0208c000, 0x0208bfe0) and the pointer's
 // own constructor and destructor (0x0208bfc8, 0x0208bfa4) a level further. Its real name and home are not known.
@@ -288,7 +293,8 @@ struct Unk_0208e034 : Unk_020065f0 {
     void func_0208c4d8(u8 v);
     // Moving (0x0208c6b4, out of line in the walk).
     bool isMoving() const { return unk_58 != 0 || unk_5C != 0; }
-    bool func_0208c558();
+    // const: the copies after it in the ROM (0x0208c680..0x0208c6d0) are the const vector's and const_iterator's.
+    bool func_0208c558() const;
     void func_0208c6d4();
     void func_0208c7bc(fx32 x, fx32 y);
     void func_0208c7ec(fx32 x, fx32 y, int time);

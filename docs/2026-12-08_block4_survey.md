@@ -163,3 +163,5 @@ Done 2026-12-10: `0x020abbc8`..`0x020ac838` is `src/unk_020abbc8.cpp` and `src/u
 Done 2026-12-10: `0x020ac838`..`0x020aca90` is `src/unk_020ac838.cpp` (Unk_020e2b7c, the camera of kind 4), linked, 6 of 6 (`docs/2026-12-10_object_020ac838_notes.md`).
 
 Done 2026-12-10: `0x020aca90`..`0x020af860` is `src/unk_020aca90.cpp` (Unk_020ffcac, the interface's sprite table, and the functions making texts and buttons at fixed places), linked, 14 of 14, with `.data` and `data_020ffcac`; its static initialiser `0x020d40f4` and the `.bss` `0x020ffcb0`..`0x020ffd00` are still the ROM's (`docs/2026-12-10_object_020aca90_notes.md`). The cameras' range `0x020aac48`..`0x020af860` is all linked except the two chase cameras' vf7s (drafts).
+
+Done 2026-12-10: `0x0208a960`..`0x0208e9e0` (A of the texts' tree) is two objects, `src/unk_0208a960.cpp` (the font Unk_0208afe0 and the text layout, `0x0208a960`..`0x0208b8a4`) and `src/unk_0208b8a4.cpp` (the tree node Unk_0208e034, `0x0208b8a4`..`0x0208e9e0`), linked, 111 of 111; the pad directions `0x020ffbe8`..`0x020ffc08` and their initialiser `0x020d3fd4` are still the ROM's (`docs/2026-12-07_object_0208a960_notes.md`).

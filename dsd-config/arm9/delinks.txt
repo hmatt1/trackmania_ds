@@ -1597,6 +1597,17 @@ src/unk_0208a21c.o:
     .data       start:0x020e105c end:0x020e10d8
     .bss        start:0x020ffbe0 end:0x020ffbe4
 
+src/unk_0208a960.o:
+    complete
+    .text       start:0x0208a960 end:0x0208b8a4
+    .data       start:0x020e10d8 end:0x020e1174
+
+src/unk_0208b8a4.o:
+    complete
+    .text       start:0x0208b8a4 end:0x0208e9e0
+    .data       start:0x020e1174 end:0x020e11c4
+    .bss        start:0x020ffbe4 end:0x020ffbe8
+
 src/unk_0208e9e0.o:
     complete
     .text       start:0x0208e9e0 end:0x0208fbfc

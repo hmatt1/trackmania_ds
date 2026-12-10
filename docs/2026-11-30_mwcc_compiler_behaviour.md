@@ -1445,3 +1445,34 @@ the expression, its operands and its locals over three passes had left it at 5.
 - **A destructor copy placed before the constructor** (`0x020af82c`, then the constructor `0x020af838`): an inline
   destructor first needed by the constructor's `__cxa_vec_ctor` comes out after it; defined out of line right after
   the constructor, it comes before it.
+
+## Found linking the fonts and the text node (`0x0208a960`, 2026-12-10)
+
+- **A one-line inline function and the same expression as a macro give other register allocation.** The layout
+  (`0x0208a9fc`) converts each character's width with `(s32)(0.5 + (double)(w << 12))`. As a `static inline`
+  function the font pointer stays in r6 for the whole function; as a `#define` it is spilled to the frame's last
+  slot and reloaded at each of about 17 uses, the ROM's code and 180-byte frame. Seen; nothing else moved it
+  (volatile, a local copy, a wrapper struct, reads through a cast pointer).
+- **Where a scalar is declared moves its slot, even with no code between.** `BOOL place;` before `u32 len = ...`
+  rather than inside the loop, and `u32 k;` declared before `s32 vshift = 0;`, each put the slot where the ROM has
+  it. Seen in `0x0208a9fc`.
+- **Templates are generated at the end of the file, under the pragma state there.** `#pragma auto_inline off` as
+  the file's last line changed only the template copies (`~__vec_deleter` then called `erase_at_end`). Tested.
+- **Whether `allocator<T>::deallocate` is inlined into `~__vec_deleter_helper<T, allocator&>` depends on what else
+  the file instantiates:** inlined when the file also instantiates `deallocate<T>` or `~__vec_deleter<T, allocator>`
+  in any other way (`reserve`, `~vector`, `delete`, an explicit call; in any order), a call when `resize` is the
+  only user. Tested in small files (`0x0208b768`). A function the ROM keeps as a call while the draft inlines it, in a
+  template copy, can mean the code that instantiates it more is in another object.
+- **A member made `const` can be the source of a byte-identical group of copies.** `0x0208c558` walks the children
+  with a `const_iterator` of a const vector; the const `begin`/`end`/`__pointer2iterator` and the const-const
+  `==`/`!=` are copies of their own, after it. With the non-const walk `compare` passed (the bytes are the
+  non-const copies'), and the link dropped the group. Tested.
+- **A class named by `sizeof` before another class's members name it instantiates first.** The node class has the
+  children vector before the glyph vector; the ROM's template batch has the glyph vector's members first. An
+  `enum { x = sizeof(std::vector<Glyph>) };` right after the glyph's struct puts them first. Tested
+  (src/unk_0208a960.h).
+- **`.bss` order of four 8-byte statics with constructors is a rotation of a ring.** In `src/unk_0208b8a4.cpp`
+  (`data_020ffbe8`..`data_020ffc00`), adding unused `u8`/`u32` statics after them rotated the four by one per static
+  (definition order with one, then rotated); two before gave another order; static or global made no difference.
+  The ROM's order was not among them with the initialiser's definition order, so they were left to the ROM, as in
+  `src/unk_020aca90.cpp`.
