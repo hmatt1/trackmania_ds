@@ -10,19 +10,21 @@
 #include <nitro/types.h>
 #include <vector>
 
-// REVISIT: the copy is member by member (three words, a byte, three words, a byte, ten bytes in a loop, five
-// words), so the class has a copy constructor of its own or a member that has one; which is not known. The wrapper
-// on the first word is a stand-in for it. The members' types are from the copy's widths and the constructor's
-// stores only.
-struct Unk_020d1c4c_W {
-    u32 v;
-    Unk_020d1c4c_W() {}
-    Unk_020d1c4c_W(const Unk_020d1c4c_W& o) : v(o.v) {}
-};
+#include "unk_vec2.h"
 
+// What an item leads to (the constructor's second value: the main menu's 0x5c, 0x67, ...). An enumeration, as the
+// main module's twin Unk_020bb9d0_04 (src/unk_020bb914.h): overlay 3's std::swap of two items (0x02120548,
+// src/unk_ov003_0211ec74.cpp) keeps only word 0 of its temporary in a register, which a non-integer member at 0x04
+// gives. REVISIT: no enumerator's name is known.
+enum Unk_020d1c4c_04 { Unk_020d1c4c_04_0 };
+
+// The copy is member by member (three words, a byte, three words, a byte, ten bytes in a loop, five words), so a
+// member has a user copy constructor: as in the main module's twin Unk_020bb9d0, the positions are the game's vector
+// class, which has one. REVISIT: that both positions are Unk_Vec2 is not shown by the code (one is enough). The other
+// members' types are from the copy's widths and the constructor's stores only.
 struct Unk_020d1c4c {
-    Unk_020d1c4c_W unk_00;  // the text (0x021111e0: the name's text through data_020ffbe0)
-    u32 unk_04;             // what the item leads to (the main menu's 0x5c, 0x67, ...)
+    u32 unk_00;  // the text (0x021111e0: the name's text through data_020ffbe0)
+    Unk_020d1c4c_04 unk_04;  // what the item leads to
     u32 unk_08;
     u8 unk_0C;
     s32 unk_10;  // an index into data_020ffdc8's records (src/unk_020c5d20.cpp)
@@ -30,11 +32,9 @@ struct Unk_020d1c4c {
     u32 unk_18;
     u8 unk_1C;
     u8 unk_1D[10];
-    u32 unk_28;
-    u32 unk_2C;
-    u32 unk_30;
-    u32 unk_34;
-    u32 unk_38;
+    Unk_Vec2 unk_28;  // the item's text's place (src/unk_ov003_02117fd0.cpp)
+    u32 unk_30;       // a sprite's number (src/unk_ov003_02100c3c.cpp)
+    Unk_Vec2 unk_34;  // and its place
 
     // 0x021111e0 (overlay 3, Thumb): unk_14, unk_1C and unk_28..unk_38 are set to 0.
     Unk_020d1c4c(const char* name, u32 a, u32 b, u32 c, u8 d, s32 e);

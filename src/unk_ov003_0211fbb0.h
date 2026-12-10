@@ -112,38 +112,69 @@ struct Unk_ov003_0211113c : Unk_ov003_02112a20 {
     virtual void vf18() {}  // 0x020c5d88
     virtual void vf19() {}  // 0x020c5d8c
     virtual void vf20() {}  // 0x020c5d90
-    virtual void vf21() {}  // 0x020cf98c
+    // A key's code (0x1f4..0x1f6) from the bottom screen's nodes (Unk_ov003_0211fbb0's sort and filter buttons).
+    virtual void vf21(s32 r) {}  // 0x020cf98c
     virtual void vf22(int i) {}                // 0x021004c4
     virtual BOOL vf23(int i) { return TRUE; }  // 0x020cf990
     virtual BOOL vf24() { return TRUE; }       // 0x020c5d94
     virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) = 0;
-    virtual void vf26();
+    // 0x0210f948: makes the items' nodes (Unk_ov003_0211fbb0::vf21 calls it again after sorting).
+    virtual void vf26(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
 };
 
-// constructor 0x0211fbb0 (its argument is the index, as Unk_02042750's), destructor 0x0211f900.
-// REVISIT: the fields are what src/unk_020c5d20.cpp uses: the items at 0x64 (the item vector's first element; the
-// vector is probably Unk_ov003_0211113c's), 0x80 and 0xe8.
+// A saved track's name (12 bytes, copied with a byte loop). REVISIT: its real type is not known (as
+// src/unk_020c846c.h's Unk_020c846c_Name).
+struct Unk_ov003_0211fbb0_Name {
+    char unk_00[12];
+};
 
+// The list of the saved tracks (data_020ffdc8's records), the twin of the main module's Unk_020c846c
+// (src/unk_020c846c.h); its own object is src/unk_ov003_0211ec74.cpp. Constructor 0x0211fbb0 (its argument is the
+// index, as Unk_02042750's), destructor 0x0211f900. The items are sorted by name, by name backwards or by date
+// (unk_EC, vf21's key 0x1f4) and filtered by environment (unk_F0, key 0x1f6); vf28 shows the chosen one's details.
+// REVISIT: the fields below 0xe8 are Unk_ov003_0211113c's (its vf8 passes unk_64 and unk_7C to vf25; this class's
+// constructor and destructor do not construct or destroy the item vector at 0x64).
 struct Unk_ov003_0211fbb0 : Unk_ov003_0211113c {
     u8 unk_58[0x5c - 0x58];
     s32 unk_5C;  // the current item (as Unk_ov003_02118444's)
     u8 unk_60[0x64 - 0x60];
-    Unk_020d1c4c* unk_64;
-    u8 unk_68[0x80 - 0x68];
+    Unk_020d1c4c* unk_64;  // REVISIT: the item vector's first word (the base's Unk_ov003_0211113c_Items, below)
+    u32 unk_68;
+    u8 unk_6C[0x74 - 0x6c];
+    u32 unk_74;  // REVISIT: the size of the items' nodes (a vector at 0x70, as Unk_020c846c's unk_70)
+    u8 unk_78[0x7c - 0x78];
+    // REVISIT: what vf25 fills in (an Unk_ov003_0211113c_25 at 0x7c); src/unk_020c5d20.cpp and
+    // src/unk_ov003_0210c0b0.cpp set its unk_04 (unk_80).
+    u8 unk_7C[0x80 - 0x7c];
     s32 unk_80;
     u8 unk_84[0xe8 - 0x84];
-    u8 unk_E8;
+    u8 unk_E8;  // only the tracks whose record's func_020936dc is true
+    s32 unk_EC;  // the order: 0 by name, 1 by name backwards, 2 by date
+    s32 unk_F0;  // the environments left out (bits 2..4)
+    Unk_ov003_0211fbb0_Name unk_F4[60];  // the tracks' names
+    Unk_Ptr<Unk_0208fd8c> unk_3C4;  // the chosen track's name
+    Unk_Ptr<Unk_0208fd8c> unk_3C8;  // its environment and mode
+    Unk_Ptr<Unk_0208fd8c> unk_3CC;  // its date
+    Unk_Ptr<Unk_0208fd8c> unk_3D0;  // its blocks
+    Unk_Ptr<Unk_0208e034> unk_3D4;  // the order's button (key 0x1f4)
+    Unk_Ptr<Unk_0208e034> unk_3D8;  // the environment filter's button (key 0x1f6)
 
     Unk_ov003_0211fbb0(u32 index);
     virtual ~Unk_ov003_0211fbb0();
     virtual void vf3(int arg);
     virtual void vf5(int arg);
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf21();
+    virtual void vf21(s32 r);
     virtual void vf22(int i);
     virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual int vf27() = 0;
-    virtual void vf28();
+    virtual void vf28(u32 i);
+
+    void func_0211ee2c(Unk_ov003_0211113c_Items* items, int kind, int i);
+    // REVISIT: the base's item vector at 0x64, seen through the first word.
+    Unk_ov003_0211113c_Items* items() { return (Unk_ov003_0211113c_Items*)&unk_64; }
+    // REVISIT: a guess, as Unk_020c846c::nameOf.
+    char* nameOf(int i) const { return (char*)unk_F4[i].unk_00; }
 };
 
 // constructor 0x02118444 (its argument is the index, as Unk_02042750's); its destructor is inline (the overlay's

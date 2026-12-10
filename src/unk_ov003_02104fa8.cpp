@@ -43,10 +43,10 @@ void Unk_ov003_02105170::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
     items->push_back(Unk_020d1c4c("ButtonCreateGame", 0x35, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("ButtonJoinGame", 0x35, 0, 0, 0, 0));
     for (int i = 0; i < items->size(); i++) {
-        // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to unk_34).
-        u32* v = &(*items)[i].unk_34;
-        v[0] = 0x5000;
-        v[1] = 0x2000;
+        // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the Unk_Vec2 unk_34).
+        Unk_Vec2* v = &(*items)[i].unk_34;
+        v->x = 0x5000;
+        v->y = 0x2000;
         (*items)[i].unk_30 = 1;
     }
     Unk_020ffbe0* t = data_020ffbe0;

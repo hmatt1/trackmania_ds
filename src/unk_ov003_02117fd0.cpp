@@ -109,7 +109,7 @@ void Unk_ov003_02118444::vf5(int arg) {
         Unk_020d1c4c* it = &unk_64[unk_5C];
         // REVISIT: the item's text word read as the name.
         ((Unk_ov003_02119e20*)data_020f3634->func_020429f4(0x79))
-            ->func_ov003_021196f4(it->unk_10, it->unk_14, (const char*)it->unk_00.v);
+            ->func_ov003_021196f4(it->unk_10, it->unk_14, (const char*)it->unk_00);
     } else if (arg == 0x7a) {
         unk_60 = unk_5C;
     } else {
@@ -158,8 +158,8 @@ void Unk_ov003_02118444::vf28(Unk_ov003_0211113c_Items* items, u32 kind, s32 i) 
     char text[12];
     func_0208a344(text, 10, "%dc", price);
     func_0208a388((char*)item.unk_1D, text);
-    item.unk_28 = 0x5000;
-    item.unk_2C = 0;
+    item.unk_28.x = 0x5000;
+    item.unk_28.y = 0;
     item.unk_1C = 1;
     items->push_back(item);
 }

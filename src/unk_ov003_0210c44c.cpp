@@ -70,14 +70,14 @@ void Unk_ov003_0210c63c::vf5(int arg) {
 void Unk_ov003_0210c63c::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("ButtonSend", 0x46, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("ButtonReceive", 0x47, 0, 0, 0, 0));
-    // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to unk_34).
-    u32* v = &(*items)[0].unk_34;
-    v[0] = 0x5000;
-    v[1] = 0x2000;
+    // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the Unk_Vec2 unk_34).
+    Unk_Vec2* v = &(*items)[0].unk_34;
+    v->x = 0x5000;
+    v->y = 0x2000;
     (*items)[0].unk_30 = 1;
     v = &(*items)[1].unk_34;
-    v[0] = 0x5000;
-    v[1] = 0x2000;
+    v->x = 0x5000;
+    v->y = 0x2000;
     (*items)[1].unk_30 = 1;
     if (func_ov003_0211bd30(data_027e0c00) == 2) {
         unk_10 = 0x67;

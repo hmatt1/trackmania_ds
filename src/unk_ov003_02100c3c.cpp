@@ -151,8 +151,8 @@ void Unk_ov003_021221d8::func_021010f8(Unk_ov003_0211113c_Items* items, int env,
         } else if (w & 8) {
             item.unk_30 = 0x85;
         }
-        item.unk_34 = data_ov003_02126de0.x;
-        item.unk_38 = data_ov003_02126de0.y;
+        item.unk_34.x = data_ov003_02126de0.x;
+        item.unk_34.y = data_ov003_02126de0.y;
     }
     items->push_back(item);
 }
@@ -177,14 +177,14 @@ void Unk_ov003_021221d8::vf15(int i) {
     Unk_ov003_0211113c::vf15(i);
     Unk_020d1c4c* it = &unk_64[i];
     if (it->unk_04 == 0x95) {
-        vf29(it->unk_00.v, i);
+        vf29(it->unk_00, i);
     }
 }
 
 void Unk_ov003_021221d8::vf16() {
     Unk_020d1c4c* it = &unk_64[unk_5C];
     if (it->unk_04 == 0x95) {
-        vf29(it->unk_00.v, unk_5C);
+        vf29(it->unk_00, unk_5C);
     }
 }
 

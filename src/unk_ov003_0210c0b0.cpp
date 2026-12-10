@@ -36,8 +36,6 @@ extern s32 data_ov003_02126e0c;
 // ---- the unit ----
 
 struct Unk_ov003_0210c230 : Unk_ov003_0211fbb0 {
-    // REVISIT: Unk_ov003_0211fbb0's fields after unk_E8 (it clears 0x3c4..0x3d8), not in its header.
-    u8 unk_E9[0x3dc - 0xe9];
     u8 unk_3DC;  // entered from screen 0x46
 
     Unk_ov003_0210c230();
@@ -70,7 +68,7 @@ void Unk_ov003_0210c230::vf5(int arg) {
         Unk_020d1c4c* it = &unk_64[unk_5C];
         // REVISIT: the item's text word read as the name.
         ((Unk_ov003_0210c434*)data_020f3634->func_020429f4(0x49))
-            ->func_ov003_0210c270(it->unk_10, it->unk_14, (const char*)it->unk_00.v);
+            ->func_ov003_0210c270(it->unk_10, it->unk_14, (const char*)it->unk_00);
         data_ov003_02126e0c = it->unk_10;
     }
     Unk_ov003_0211fbb0::vf5(arg);

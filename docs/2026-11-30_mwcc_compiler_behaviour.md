@@ -2071,3 +2071,16 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **A subexpression written twice is computed once, where it is first needed**: `(profile + 1) * 52` in two
   conversions came after the call's argument copies, as in the ROM; a variable assigned before put the multiply
   first.
+
+## Found with overlay 3's saved tracks' list (`0x0211ec74`, 2026-12-10)
+
+- **`std::swap`'s register rule holds with the copy constructor's member late**: a user copy constructor on word 0
+  (a one-word wrapper) stored word 0 to the temporary too (`push {r4, r5}`, `sub sp, #64`); a plain word at `0x00`,
+  an enum at `0x04` and the member with the copy constructor (`Unk_Vec2`) at `0x28` kept word 0 in a register as the
+  ROM (`push {r4-r6}`, `sub sp, #60`), as with the main module's twin item. The out-of-line copy constructor and the
+  inlined push_back copies are the same either way, so only `std::swap` tells.
+- **A template copy's object goes with the file that uses it**: functions that look like a separate object with no
+  vtable or strings (here two `std::sort` copies and their helpers after the destructors and constructor) are the
+  template phase of the object before; its `.data` holds their `shuffle` statics.
+- **dsd and the last `.bss` symbol**: with no symbol after it, dsd gives the last symbol the room up to the
+  section's end, so the last object's `.bss` range has to end there (`0x02126f00`), not at the symbol's own end.

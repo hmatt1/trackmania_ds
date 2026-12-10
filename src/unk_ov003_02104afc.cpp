@@ -74,11 +74,11 @@ void Unk_ov003_02104d14::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113
     items->push_back(Unk_020d1c4c("ButtonMultiCardPlay", 0x36, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("ButtonSingleCardPlay", 0x35, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("ButtonShare", 0x38, 0, 0, 0, 0));
-    // REVISIT: both stored through one pointer to unk_34; unk_34/unk_38 may be one member (a pair, e.g. a size or an
-    // offset), set by an inline function.
-    u32* v = &(*items)[2].unk_34;
-    v[0] = 0x5000;
-    v[1] = 0x2000;
+    // REVISIT: both stored through one pointer to unk_34 (an Unk_Vec2, src/unk_020d1c4c.h); perhaps set by an inline
+    // function.
+    Unk_Vec2* v = &(*items)[2].unk_34;
+    v->x = 0x5000;
+    v->y = 0x2000;
     (*items)[2].unk_30 = 1;
     p->unk_04 = 5;
     p->unk_08 = 1;
