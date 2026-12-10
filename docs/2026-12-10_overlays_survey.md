@@ -282,6 +282,7 @@ Overlay 3:
 | `0x0210a0f0`..`0x0210a828` | display options menu `Unk_ov003_0210a800` (cameras, opponents' names), `.rodata` `0x02121814`..`0x02121824`, `.data` `0x02123dc4`..`0x02123ef8` | done (`src/unk_ov003_0210a0f0.cpp`) |
 | `0x0210a828`..`0x0210abf0` | sound menu `Unk_ov003_0210abd0` (sound mode), `.rodata` `0x02121824`..`0x02121838`, `.data` `0x02123ef8`..`0x02123fd8` | done (`src/unk_ov003_0210a828.cpp`) |
 | `0x0210abf0`..`0x0210afb4` | credits `Unk_ov003_0210af94` (scrolling texts from `"config/credits"`), on the base `Unk_ov003_0210c048` (`src/unk_ov003_0210c048.h`), `.data` `0x02123fd8`..`0x02124100` | done (`src/unk_ov003_0210abf0.cpp`) |
+| `0x0210afb4`..`0x0210c0b0` | the credits' base class `Unk_ov003_0210c048` (scrolling texts; its last function `0x0210c084` is a template copy), `.data` `0x02124100`..`0x02124170` | done (`src/unk_ov003_0210afb4.cpp`) |
 | `0x0210c0b0`..`0x0210c258` | share host menu (tracks to send) `Unk_ov003_0210c230`, `.data` `0x02124170`..`0x02124248` (`0x0210c084` is the object before's) | done (`src/unk_ov003_0210c0b0.cpp`) |
 | `0x0210c258`..`0x0210c44c` | data share confirmation `Unk_ov003_0210c434` (`src/unk_ov003_0210c434.h`), `.rodata` `0x02121838`..`0x0212189c`, `.data` `0x02124248`..`0x02124348` | done (`src/unk_ov003_0210c258.cpp`) |
 | `0x0210c44c`..`0x0210c654` | share menu (send/receive) `Unk_ov003_0210c63c`, `.data` `0x02124348`..`0x0212444c` | done (`src/unk_ov003_0210c44c.cpp`) |

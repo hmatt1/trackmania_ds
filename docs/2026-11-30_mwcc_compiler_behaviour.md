@@ -1864,3 +1864,13 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **A class's destructor that inlines its base's inline destructor calls the members' destructors** (Thumb, copies
   by name), where the base's own ARM copy inlines them: the derived class's D0/D1 (`0x0210aee0`, `0x0210af3c`) store
   the two vtables and then call seven member destructors.
+
+## Found with overlay 3's credits' base class (`0x0210afb4`, 2026-12-10)
+
+- **Two values read in a loop, the node's field minus a member, came out with the registers swapped while the node
+  was a named local first**: `Unk_0208e034* t = v[i].ptr; now = t->y - unk_5C;` loaded the node, then `unk_5C`;
+  `now = v[i]->y - unk_5C; before = v[i]->y - old; t = v[i].ptr;` loaded `unk_5C` first, as the ROM (`0x0210ba24`).
+- **Two fields stored from two double conversions (`_dflt`, `_dadd`, `_dfix`) through one register**: with
+  `n->unk_30 = Unk_Size(w, h)` (or a named struct) the compiler kept a pointer to the field and an extra stack slot;
+  `fx32 h;` declared before the counted pointer, `h = ...; T* p = n.ptr; p->x = w; p->y = h;` gave the ROM's
+  (`h` in the stack slot below the pointer's, the pointer loaded once after the first conversion).

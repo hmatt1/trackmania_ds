@@ -135,6 +135,11 @@ src/unk_ov003_0210abf0.o:
     .text       start:0x0210abf0 end:0x0210afb4
     .data       start:0x02123fd8 end:0x02124100
 
+src/unk_ov003_0210afb4.o:
+    complete
+    .text       start:0x0210afb4 end:0x0210c0b0
+    .data       start:0x02124100 end:0x02124170
+
 src/unk_ov003_0210c0b0.o:
     complete
     .text       start:0x0210c0b0 end:0x0210c258
