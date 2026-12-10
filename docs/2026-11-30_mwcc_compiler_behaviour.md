@@ -2053,3 +2053,13 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   put the load after them, as in the ROM (`0x0211d634`).
 - **Both forms of emptying a vector by swap occur in the ROM**: here `unk_108.swap(local)` (zero stored into the
   member before the member's word goes to the local) where the vehicle select needed `local.swap(unk_40)`.
+
+## Found with overlay 3's profile menu (`0x0211e1fc`, 2026-12-10)
+
+- **A constant argument can share its register with the same constant elsewhere in the call**: in
+  `rec(q->unk_02 * 3 + 2)->func_020cc2a4(3)` the `3` is loaded into `r1` once, for the multiply and as the
+  argument, so the call seems to have no argument (Ghidra drops it). When a call's argument register is not loaded
+  before the call, look for a value an earlier instruction already put there.
+- **An initialiser and a declaration order are separate levers**: in a small loop helper the registers followed the
+  declaration order (`found`, `i`, `cur`) and the instruction order the statements (`cur = ...` before
+  `found = -1`); `s32 found; u8 i; u8 cur = q->unk_02; found = -1;` gave both.
