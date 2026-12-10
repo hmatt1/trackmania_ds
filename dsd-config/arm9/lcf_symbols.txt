@@ -74,6 +74,7 @@ replace sbc_tm_itcm.o(.text) -> sbc_tm.o(.itcm) in .itcm
 replace unk_02088b78_itcm.o(.text) -> unk_02088b78.o(.itcm) in .itcm
 replace unk_0208a1b4_itcm.o(.text) -> unk_0208a1b4.o(.itcm) in .itcm
 replace unk_0209f470_itcm.o(.text) -> unk_0209f470.o(.itcm) in .itcm
+replace unk_0209f724_itcm.o(.text) -> unk_0209f724.o(.itcm) in .itcm
 replace sbc_tm_dtcm.o(.data) -> sbc_tm.o(.dtcm) in .dtcm
 replace sbc_tm_dtcm.o(.bss) -> sbc_tm.o(.dtcm.bss) in .dtcm
 replace unk_02081fd0_itcm.o(.text) -> unk_02081fd0.o(.itcm) in .itcm

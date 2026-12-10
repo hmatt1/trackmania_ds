@@ -4687,12 +4687,12 @@ _ZTv0_n12_N16Unk_02077374_SysD0Ev kind:function(arm,size=0x10) addr:0x0209f6e4 m
 _ZTv0_n12_N16Unk_02077374_SysD1Ev kind:function(arm,size=0x10) addr:0x0209f6f4 multidef
 _ZTv0_n12_N12Unk_0209f5b8D0Ev kind:function(arm,size=0x10) addr:0x0209f704
 _ZTv0_n12_N12Unk_0209f5b8D1Ev kind:function(arm,size=0x10) addr:0x0209f714
-func_0209f724 kind:function(arm,size=0x8) addr:0x0209f724
-func_0209f72c kind:function(arm,size=0x64) addr:0x0209f72c
-func_0209f790 kind:function(arm,size=0x5c) addr:0x0209f790
-func_0209f7ec kind:function(arm,size=0xc0) addr:0x0209f7ec
-func_0209f8ac kind:function(arm,size=0x10) addr:0x0209f8ac
-func_0209f8bc kind:function(arm,size=0x10) addr:0x0209f8bc
+_ZN12Unk_0209f7ec3vf1Ev kind:function(arm,size=0x8) addr:0x0209f724
+_ZN12Unk_0209f7ecD0Ev kind:function(arm,size=0x64) addr:0x0209f72c
+_ZN12Unk_0209f7ecD1Ev kind:function(arm,size=0x5c) addr:0x0209f790
+_ZN12Unk_0209f7ecC1EPKc kind:function(arm,size=0xc0) addr:0x0209f7ec
+_ZTv0_n12_N12Unk_0209f7ecD0Ev kind:function(arm,size=0x10) addr:0x0209f8ac
+_ZTv0_n12_N12Unk_0209f7ecD1Ev kind:function(arm,size=0x10) addr:0x0209f8bc
 func_0209f8cc kind:function(arm,size=0x14) addr:0x0209f8cc
 func_0209f8e0 kind:function(arm,size=0x8) addr:0x0209f8e0
 func_0209f8e8 kind:function(arm,size=0x718) addr:0x0209f8e8
@@ -6937,11 +6937,9 @@ _ZTT12Unk_0209f5b8 kind:data(any) addr:0x020e1c84
 _ZTV12Unk_0209f5b8 kind:data(any) addr:0x020e1c94
 _ZTV16Unk_02077374_Sys__12Unk_020065f0_at_36 kind:data(any) addr:0x020e1cd0
 _ZTV16Unk_02077374_Sys kind:data(any) addr:0x020e1d0c
-data_020e1d48 kind:data(any) addr:0x020e1d48
-data_020e1d64 kind:data(any) addr:0x020e1d64
-data_020e1d8c kind:data(any) addr:0x020e1d8c
-data_020e1da0 kind:data(any) addr:0x020e1da0
-data_020e1dc8 kind:data(any) addr:0x020e1dc8
+_ZTT12Unk_0209f7ec kind:data(any) addr:0x020e1d48
+_ZTV12Unk_0209f7ec kind:data(any) addr:0x020e1d58
+_ZTV16Unk_02077374_Sys__12Unk_020065f0_at_28 kind:data(any) addr:0x020e1d94
 data_020e1dd0 kind:data(any) addr:0x020e1dd0
 data_020e1dec kind:data(any) addr:0x020e1dec
 data_020e1e14 kind:data(any) addr:0x020e1e14

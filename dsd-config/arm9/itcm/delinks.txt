@@ -57,3 +57,6 @@ itcm/unk_0208a1b4_itcm.o:
 
 itcm/unk_0209f470_itcm.o:
     .text       start:0x01ffeb58 end:0x01ffeddc
+
+itcm/unk_0209f724_itcm.o:
+    .text       start:0x01ffeddc end:0x01fff258

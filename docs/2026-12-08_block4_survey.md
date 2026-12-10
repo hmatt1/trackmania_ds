@@ -149,3 +149,5 @@ translation unit with it, `0x020a0350`..`0x020a6050` (`0x020a0330`/`0x020a0340` 
 Done 2026-12-10: `0x0209e1e4`..`0x0209f470` is `src/unk_0209e1e4.cpp` (Unk_0209f3d8, a recording of the car's matrix; class in `src/unk_0209f3d8.h`), linked, 14 of 14 functions (`docs/2026-12-10_object_0209e1e4_notes.md`).
 
 Done 2026-12-10: `0x0209f470`..`0x0209f724` with ITCM `0x01ffeb58`..`0x01ffeddc` is `src/unk_0209f470.cpp` (Unk_0209f5b8, a particle system drawing 5 by 5 quads, and the link's copies of `Unk_02077374_Sys`'s destructors and vtable), linked, 13 of 13 (`docs/2026-12-10_object_0209f470_notes.md`).
+
+Done 2026-12-10: `0x0209f724`..`0x0209f8cc` with ITCM `0x01ffeddc`..`0x01fff258` is `src/unk_0209f724.cpp` (Unk_0209f7ec, a particle system drawing up to four quads under an orthographic projection), linked, 11 of 11 (`docs/2026-12-10_object_0209f724_notes.md`).

@@ -740,6 +740,15 @@ the order of their sections, so their order in the object is their order in the 
   struct by value (`unk_14 = p->get();`). Assigning the member, a reference to it, a copy constructor, a local copy
   or a `set(r, g, b, a)` all give load/store pairs.
 
+## Found with the particle system `Unk_0209f7ec` (`0x0209f724`, 2026-12-10)
+
+- **`VecFx32 v = {0, 0, 0};` is not a copy from `.rodata`**: an all-zero aggregate is `add r0, sp, #N; mov r1, #0;
+  str r1, [r0]; str r1, [r0, #4]; str r1, [r0, #8]`, and `r0` is then the argument of the call that follows.
+  Member assignments, `VEC_Set`, an inline function and a constructor give `str r0, [sp, #N]` three times and
+  `add r0, sp, #N` after. An aggregate with a non-zero value is copied from `.rodata` (`ldmia`/`stmia`), and the
+  `.rodata` items are in the order of the declarations except that here `up` (declared before `target`) came
+  after it.
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining
