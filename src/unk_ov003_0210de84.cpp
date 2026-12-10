@@ -22,6 +22,7 @@
 #include "unk_020f35d0.h"
 #include "unk_020ffc44.h"
 #include "unk_02042750.h"
+#include "unk_ov003_0210e594.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -49,34 +50,6 @@ static inline void Unk_ov003_0210e594_setLight(Unk_020dd5c8* g, int i, const Vec
     Unk_020dd464_7B8 color;
     g->vf10(i, dir, &color);
 }
-
-struct Unk_ov003_0210e594 : Unk_02042750 {
-    u32 unk_10;                            // the graphics manager's vf3 before vf3, given back by vf5
-    Unk_0203fb84_T<elVisual3d> unk_14;     // the car's model
-    Unk_0203fb84_T<Unk_02057d90> unk_18;   // the layer it is on
-    std::string unk_1C;                    // its path
-    Unk_020069b8 unk_28;                   // the car's name
-    s32 unk_2C;
-    s32 unk_30;
-    s32 unk_34;
-    u8 unk_38[4];
-    u8 unk_3C;
-    u8 unk_3D;  // a car is asked for: loaded by vf4 when the fade is over
-    u8 unk_3E;  // the next car is the first (loaded at once)
-    u8 unk_3F;  // vf3 has called the graphics manager's vf40 (func_0210dfc0 does not)
-
-    Unk_ov003_0210e594(u32 index);
-    virtual ~Unk_ov003_0210e594();
-    virtual void vf3(int arg);
-    virtual void vf4(int arg);
-    virtual void vf5(int arg);
-    virtual void vf7();
-    virtual void vf8();
-
-    void func_0210de8c(BOOL fade);
-    void func_0210df58(const Unk_020069b8& name, s32 a, s32 b);
-    void func_0210dfc0(Unk_020069b8& name, s32 a, s32 b);
-};
 
 Unk_ov003_0210e594::Unk_ov003_0210e594(u32 index) : Unk_02042750(index, 1) {
     unk_3F = 0;

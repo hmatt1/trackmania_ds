@@ -1926,3 +1926,19 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   ROM's bodies in the order 1, 7, 8, 3, and in a second switch (cases 2, 4, 5) the 4/5 body before the 2 one (the
   compare chain `cmp #2; beq` to the end; `cmp #4; beq; cmp #5; bne`). `if (m == 2) ... else if (m == 4 || m == 5)`
   puts the 2 body first.
+
+## Found with overlay 3's vehicle select (`0x0210e5d0`, 2026-12-10)
+
+- **The `.bss` order of a file's statics is not their definition order and does not follow their names or uses**:
+  four `static Unk_Vec2` built by the `__sinit` in definition order A, B, C, D came out C, A, B, D in `.bss` (and in
+  the DWARF) for every order of the four, every pair of names and with no uses. Adding another data object (an
+  unused `static int`, the position of an initialised pointer among them, the order of the includes) changes it
+  unpredictably, extern declarations and `static const int`s do not. The ROM's order came from two unused `static
+  int`s between them (the link drops unreferenced statics, as it drops `gx.h`'s `vblank_count`). Found by search
+  (`build/match/perm`); probably a hash of the objects in the compiler.
+- **A `switch` with `case -1: break;` gives `cmp r0, #-1; bgt` then `cmp r0, #-1; b <end>` before the jump table's
+  range test** (`0x0210e8bc`); without it the range test comes first.
+- **`std::vector<T> none; none.swap(v);` loads `v`'s three words and stores the zeros into `v` word by word** (the
+  ROM's order); `v.swap(none)` swaps the order of the loads and stores.
+- **A vector copied onto itself (`ldr [sp, #8]; str [sp, #8]` for each word) after `MTX_MultVec43(&v, &m, &v)`** came
+  from `v = v;`; what the original wrote is not known.
