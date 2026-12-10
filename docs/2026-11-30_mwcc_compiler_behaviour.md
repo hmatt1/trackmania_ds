@@ -1959,3 +1959,10 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   (`ldr i; movs #11; muls; adds base`); `p->a[(u32)i]`, or an inline accessor taking `u32`, gives the ROM's code.
   The same loop's `this->b[i]` (`Unk_Ptr b[8]`) is reduced in the ROM (`this` += 4). `u8`, `s8`, `s16` casts,
   `volatile` and computing `p` in the loop did not give it.
+
+## Found with overlay 3's delete data screen (`0x02117794`, 2026-12-10)
+
+- **Each expansion of an inline function gets its own stack places for its locals**: a `static inline` helper with
+  `char name[11] = {0};` expanded three times in one function (once on its own, twice in loops) gave three 11-byte
+  buffers and the ROM's 60-byte frame; the same code written out in the function shared fewer places (44 bytes). A
+  frame bigger than the function's own locals explain is a sign of inlined helpers.

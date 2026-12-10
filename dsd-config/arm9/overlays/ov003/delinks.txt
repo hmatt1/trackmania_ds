@@ -199,6 +199,11 @@ src/unk_ov003_02117010.o:
     .rodata     start:0x021218d0 end:0x021218d4
     .data       start:0x0212514c end:0x02125284
 
+src/unk_ov003_02117794.o:
+    complete
+    .text       start:0x02117794 end:0x02117e0c
+    .data       start:0x02125284 end:0x021253fc
+
 src/unk_ov003_02117e0c.o:
     complete
     .text       start:0x02117e0c end:0x02117fd0
