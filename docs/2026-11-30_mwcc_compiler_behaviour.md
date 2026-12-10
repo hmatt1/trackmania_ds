@@ -1307,3 +1307,22 @@ the expression, its operands and its locals over three passes had left it at 5.
   source; where a sum appears late in the ROM although an early statement could have made it, declaring all the
   values (`b = a + r; d = a - u; c = b - u`, x, y, z each) before the first statement that uses any of them gave the
   ROM's order and registers, and declaring them after it did not.
+
+## Found with the item vector's copies (`0x020d1bdc`, 2026-12-09)
+
+- **An object can be in the ROM as nothing but template copies and its string pool.** `0x020d1bdc`..`0x020d1ff8` is
+  `vector<T>::push_back` with its copies, kept because overlay 3 calls them and this object is the first in link
+  order with them; its own functions are gone, and their strings are still there because the pool is one symbol and
+  `allocate` uses "vector length error" from it. Strings nothing refers to, between an `allocate` string and MSL's
+  messages, are such an object's.
+- **Where a template function's string lands in the pool.** A string in an in-class (inline) member gets a symbol
+  of its own; in an out-of-class member it joins the pool when that member is compiled. A member the file's own
+  functions use is compiled right after the inline copies those functions need, before the vector's out-of-class
+  members (`sub_push_back(.., int2type<0>)`, `append_realloc`, ..., `throw_length_error`), and a chain of such
+  members through several class templates is followed at once (depth first), so nesting does not delay it. A member
+  first needed by a late copy (here an element's inline destructor, first expanded in the helper's destructor) is
+  compiled after `throw_length_error`, and its string comes after "vector length error". An explicit
+  specialization's member is an ordinary function and is compiled with the file's own.
+- **A single call of `push_back` is inlined** into its caller; two calls leave the copy out of line.
+- **A struct with a member that has a copy constructor is copied member by member** (arrays in a byte loop) and
+  takes MSL's `int2type<0>` vector code; a plain struct is copied as a block and takes the `int2type<1>` code.
