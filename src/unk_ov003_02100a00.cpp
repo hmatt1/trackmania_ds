@@ -1,0 +1,94 @@
+// Overlay 3, 0x02100a00..0x02100c3c (.text), 0x021220a0..0x021221d8 (.data): one translation unit, Thumb code but the
+// copies of the inline functions (ARM).
+//
+// Unk_ov003_02100c24, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x87), derived from
+// Unk_ov003_0211113c (src/unk_ov003_0211fbb0.h): the profile menu. Its vf25 makes four items ("ProfileNameButton"
+// leading to 8, "ProfileVehicleButton" 0x8f, "ProfileStatisticsButton" 0x88, "ProfileSwitchButton" 0x90), five shown,
+// the first at y 7, step 26, back to screen 5 (the main menu); its vf8 adds the title "ProfileMenuTitle"; its vf24
+// refuses to leave while the save tables' func_02041c40 is true (a message, screen 0x55); its vf5, leaving for the
+// name entry (8), hands the current profile's name to func_ov003_0211cbfc. The object starts with the copies of its
+// inline functions (D1, vf10, vf11, D0), then its Thumb functions in the reverse of their order here.
+// See docs/2026-12-10_object_ov003_02100a00_notes.md. Names are placeholders except where the code shows what a thing
+// is.
+#include <nitro/types.h>
+#include <nitro/fx/fx.h>
+
+#include "unk_0208a960.h"
+#include "unk_02042600.h"
+
+#include <nitro/code32.h>
+#include "unk_ov003_0211fbb0.h"
+
+// ---- what the unit uses from elsewhere (dsd's names) ----
+
+// REVISIT: the object in the save tables' entry 3 * unk_02 (the current profile's); only that its bytes from 0x2d
+// are what func_ov003_0211cbfc takes is known.
+struct Unk_ov003_02100bfc_Profile {
+    u8 unk_00[0x2d];
+    char unk_2D[1];
+};
+
+struct Unk_020ffcac;
+extern "C" {
+extern Unk_020ffcac* data_020ffcac;
+
+Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
+void func_0209763c(int a, int b, int c, int d);
+
+// overlay 3 (Thumb)
+void func_ov003_0211cbfc(char* name);
+}
+
+// ---- the unit ----
+
+struct Unk_ov003_02100c24 : Unk_ov003_0211113c {
+    Unk_ov003_02100c24();
+    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    virtual ~Unk_ov003_02100c24() {}
+    virtual void vf5(int arg);
+    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* vf10() { return "FrontEnd/Screen/ProfileTopBG"; }
+    virtual const char* vf11() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
+    virtual BOOL vf24();
+    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+};
+
+#include <nitro/codereset.h>
+
+Unk_ov003_02100c24::Unk_ov003_02100c24() : Unk_ov003_0211113c(0x87) {}
+
+void Unk_ov003_02100c24::vf5(int arg) {
+    Unk_ov003_0211113c::vf5(arg);
+    if (arg == 8) {
+        Unk_02042600* q = data_020f361c;
+        func_ov003_0211cbfc(((Unk_ov003_02100bfc_Profile*)q->unk_04[q->unk_02 * 3].unk_00)->unk_2D);
+    }
+}
+
+void Unk_ov003_02100c24::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    items->push_back(Unk_020d1c4c("ProfileNameButton", 8, 0, 0, 0, 0));
+    items->push_back(Unk_020d1c4c("ProfileVehicleButton", 0x8f, 2, 0, 0, 0));
+    items->push_back(Unk_020d1c4c("ProfileStatisticsButton", 0x88, 0, 0, 0, 0));
+    items->push_back(Unk_020d1c4c("ProfileSwitchButton", 0x90, 0, 0, 0, 0));
+    p->unk_04 = 5;
+    p->unk_08 = 1;
+    p->unk_0C = 0;
+    p->unk_10 = 5;
+    p->unk_18 = FX32_CONST(7);
+    p->unk_1C = FX32_CONST(26);
+    p->unk_14 = 1;
+}
+
+void Unk_ov003_02100c24::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    Unk_ov003_0211113c::vf8(a, b);
+    a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "ProfileMenuTitle"));
+}
+
+BOOL Unk_ov003_02100c24::vf24() {
+    if (data_020f361c->func_02041c40()) {
+        func_0209763c(5, 1, 0, 3);
+        vf13(0x55, 2, 0, 0, 1);
+        return FALSE;
+    }
+    return TRUE;
+}
