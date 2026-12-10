@@ -316,8 +316,13 @@ Overlay 3:
 | `0x0211ec74`..`0x021217ec` | the saved tracks' list `Unk_ov003_0211fbb0` (base of the load challenge screen and the share host menu; the twin of `Unk_020c846c`), with its `std::sort` copies `0x0211fc08`..`0x021217ec` (not a separate object), `.init` `0x02121b74`, `.ctor` `0x02121c48`, `.data` `0x02126c74`..`0x02126de0`, `.bss` `0x02126ea0`..`0x02126f00` | done (`src/unk_ov003_0211ec74.cpp`) |
 
 Then the other `GenericSixButtonBottomBG` menus (options `0x021097d4`, multiplayer `0x02104afc`, results
-`0x0210c654`, delete data `0x02117e0c`, ...), which are the same shape. Flagged: `0x02101a04`..`0x0210367c` (records
-and times, 24 Thumb functions), `0x02105194`..`0x02106eec` (`0x02105f9c`, `0xed4`), `0x0210f570`..`0x021111b4` and
+`0x0210c654`, delete data `0x02117e0c`, ...), which are the same shape. Flagged: `0x021013f8`..`0x021037c0` (records
+and times: one object with `.data` `0x02122688`..`0x02122c64`, and probably the unclaimed `.init`
+`0x02121918`..`0x02121958` and `.bss` `0x02126de8`..`0x02126e00` (not checked); its head `0x021013f8`..`0x02101a04`, the survey's
+row `0x021013b8`..`0x02101a04`, is not an object of its own: it holds the D1/D0 of `Unk_ov003_021019ec`, the copies
+of the base's inline functions and two derived constructors, while the base's constructor `0x02103314` and the
+derived classes' D1/D0 `0x02103560`..`0x021037c0` are at the other end, and all four vtables `0x02122688`..`0x02122898`
+precede the pool that `0x02101a04`..`0x021037c0` uses), `0x02105194`..`0x02106eec` (`0x02105f9c`, `0xed4`), `0x0210f570`..`0x021111b4` and
 `0x021111b4`..`0x02112aa8` (the base classes `Unk_ov003_0211113c` and `Unk_ov003_02112a20`, with `0x0211043c`;
 everything derives from them, so their headers get settled as the menus are done), `0x02112d68`..`0x02115570`
 (download play, `0x12d8`). (`0x0211fc08`..`0x021217ec`, flagged as two sorts with no vtable, is the `std::sort`
