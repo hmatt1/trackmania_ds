@@ -44,7 +44,7 @@ void Unk_020e1afc::vf5(BOOL on) {
 void Unk_020e1afc::vf6() {
 }
 
-void Unk_020e1afc::vf7(const Unk_020e1afc_Target* target, int a, int b) {
+void Unk_020e1afc::vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag) {
     if (unk_10 != 0) {
         unk_0C += FX_Mul(data_020f3638, unk_10);
         if (unk_0C <= 0) {

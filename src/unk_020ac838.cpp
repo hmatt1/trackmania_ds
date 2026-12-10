@@ -60,7 +60,7 @@ struct Unk_020e2b7c : Unk_020e1afc {
     virtual ~Unk_020e2b7c() {}
     virtual void vf5(BOOL on);
     virtual void vf6();
-    virtual void vf7(const Unk_020e1afc_Target* target, int a, int b);
+    virtual void vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag);
     virtual int vf11();
 };
 
@@ -75,8 +75,8 @@ void Unk_020e2b7c::vf6() {
     unk_AC = 1;
 }
 
-void Unk_020e2b7c::vf7(const Unk_020e1afc_Target* target, int a, int b) {
-    Unk_020e1afc::vf7(target, a, 0);
+void Unk_020e2b7c::vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag) {
+    Unk_020e1afc::vf7(target, vel, 0);
     if (unk_98 > 0) {
         unk_98 -= data_020f3638;
     } else {

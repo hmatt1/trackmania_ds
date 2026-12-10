@@ -67,7 +67,7 @@ struct Unk_020e1b34 : Unk_020e1afc {
     virtual ~Unk_020e1b34() {}
     virtual void vf5(BOOL on);
     virtual void vf6();
-    virtual void vf7(const Unk_020e1afc_Target* target, int a, int b);
+    virtual void vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag);
     virtual int vf11();
 };
 
@@ -78,8 +78,8 @@ void Unk_020e1b34::vf6() {
     unk_68.z = 0;
 }
 
-void Unk_020e1b34::vf7(const Unk_020e1afc_Target* target, int a, int b) {
-    Unk_020e1afc::vf7(target, a, 0);
+void Unk_020e1b34::vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag) {
+    Unk_020e1afc::vf7(target, vel, 0);
     Unk_020738a0_Vec damping(unk_68);
     Unk_020738a0_Vec force = (target->unk_24 - unk_74) * FX32_CONST(450);
     damping *= FX32_CONST(20);
