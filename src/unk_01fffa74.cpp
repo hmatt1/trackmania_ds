@@ -1,0 +1,265 @@
+// 0x01fffa74..0x01ffff04 (ITCM): one function, func_01fffa74, the only part of its translation unit in the arm9
+// binary. All ARM code.
+//
+// func_01fffa74 is a function of overlay 2's race object (data_ov002_0212e598; the main code's callers
+// src/unk_020a7a0c.cpp, src/unk_020b0cb0.cpp, src/unk_020b1070.cpp, src/unk_020b2570.cpp, src/unk_020b870c.cpp
+// declare it as `func_01fffa74(Unk_ov002_0212e598* p, int arg)`): a frame of the race (pause, restart and the
+// third button, then the players, the camera, the HUD). It calls that object's 0x021144d8 and 0x021150e4; the rest
+// of the object's code is overlay 2's (not delinked), so this file has only the ITCM part.
+// Names are placeholders except where the code shows what a thing is.
+#include <nitro.h>
+
+#include "unk_02042600.h"
+#include "unk_02042aa4.h"
+#include "unk_020f35d0.h"
+#include "unk_020ffc44.h"
+#include "unk_020ffc58.h"
+
+#include <nitro/code32.h>
+
+// The object at the race object's unk_58 (src/unk_02006588.h's Unk_02006588); only what is used here.
+struct Unk_01fffa74_58 {
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual BOOL vf11();
+    u8 unk_04[0x40 - 0x04];
+    u32 unk_40;
+};
+
+// One of the race object's unk_60 entries; only unk_00 is read.
+struct Unk_01fffa74_60 {
+    u32 unk_00;
+};
+
+// The race object (data_ov002_0212e598, overlay 2); only the fields used here.
+struct Unk_ov002_0212e598 {
+    u8 unk_0000[0x58];
+    Unk_01fffa74_58* unk_0058;
+    u8 unk_005C[4];
+    Unk_01fffa74_60* unk_0060[(0x23a0 - 0x60) / 4];
+    void* unk_23A0[5];
+    u8 unk_23B4[0x2490 - 0x23b4];
+    s32 unk_2490;
+    u8 unk_2494[0x249c - 0x2494];
+    s32 unk_249C;
+    u8 unk_24A0[4];
+    s32 unk_24A4;
+    u8 unk_24A8[0x24b0 - 0x24a8];
+    s32 unk_24B0;
+    s32 unk_24B4;
+    s32 unk_24B8;  // the buttons of the three actions
+    s32 unk_24BC;
+    s32 unk_24C0;
+};
+
+// A player (src/unk_027e0bb4.h's Unk_027e0bb4_Elem); only what is used here.
+struct Unk_01fffa74_Player {
+    virtual void vf0();
+    virtual void vf1();
+    virtual void vf2();
+    virtual void vf3();
+    virtual void vf4();
+    virtual void vf5();
+    virtual void vf6();
+    virtual void vf7();
+    virtual void vf8();
+    virtual void vf9();
+    virtual void vf10();
+    virtual s32 vf11();
+    u8 unk_04[0x94 - 0x04];
+    VecFx32 unk_94;
+};
+
+// The players (src/unk_027e0bb4.h's Unk_027e0bb4).
+struct Unk_01fffa74_Players {
+    Unk_01fffa74_Player** unk_00;  // a std::vector's start
+    u8 unk_04[0x34 - 0x04];
+    s32 unk_34;  // the index of the player on this console
+};
+
+// The buttons (src/unk_020e54c0.h's Unk_020e54c0); vf4 says whether a button was pressed.
+struct Unk_01fffa74_Keys {
+    virtual void vf0();
+    virtual void vf1();
+    virtual BOOL vf2(int arg);
+    virtual void vf3(int arg);
+    virtual BOOL vf4(int arg);
+};
+
+// What overlay 2's 0x021108fc returns; only its position (unk_24) is used.
+struct Unk_01fffa74_Target {
+    u8 unk_00[0x24];
+    VecFx32 unk_24;
+};
+
+struct Unk_020b86ec {
+    u8 unk_00[0x30];
+    void func_020b7f84(s32 v);
+};
+
+// The HUD (src/unk_ov002_0212e5c0.h's Unk_0212e5c0); unk_264 is an Unk_020b86ec.
+struct Unk_01fffa74_Hud {
+    u8 unk_000[0x264];
+    Unk_020b86ec unk_264;
+};
+
+struct Unk_ov002_02119484 {
+    u8 unk_00[0x318];
+    Unk_ov002_02119484();
+};
+
+struct Unk_020ffc60 {
+    void func_0209d5a0();
+};
+struct Unk_020ffca8 {
+    void func_020a869c();
+};
+struct Unk_027e0ba8 {
+    void func_020aa418();
+};
+struct Unk_027e0ba4;
+
+extern "C" {
+extern Unk_01fffa74_Keys* data_020e54c0;
+extern Unk_01fffa74_Players* data_027e0bb4;
+extern void* data_027e0bac;
+extern Unk_01fffa74_Hud* data_ov002_0212e5c0;
+extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern Unk_027e0ba4* data_027e0ba4;
+extern Unk_020ffc60* data_020ffc60;
+extern Unk_020ffca8* data_020ffca8;
+extern void* data_ov002_0212e518;
+extern void* data_027e0bb8;
+extern void* data_ov002_0212e670;
+extern Unk_027e0ba8* data_027e0ba8;
+
+void func_02097604(s32 error, int b, int c, int d);
+void func_0203dae4(Unk_020f35d0* p);
+void func_020a743c(Unk_027e0ba4* p);
+s32 func_ov002_0211dc30(void* p);
+void func_ov002_02108b6c(void* p, int a);
+void func_ov002_021144d8(Unk_ov002_0212e598* p, BOOL a);
+void func_ov002_02116f0c(Unk_ov002_02119484* p);
+void func_ov002_02120084(Unk_01fffa74_Players* p, int arg);
+Unk_01fffa74_Target* func_ov002_021108fc(Unk_01fffa74_Player* p);
+void func_ov002_021150e4(Unk_ov002_0212e598* p, VecFx32* a, VecFx32* b);
+void func_ov002_0210fdb4(void* p);
+void func_ov002_0211dcf8(void* p, Unk_01fffa74_Target* t, VecFx32* v, s32 a);
+void func_ov002_02121ee4(void* p);
+void func_ov002_021231bc(void* p);
+void func_ov002_0211b924(Unk_01fffa74_Hud* p, int arg);
+}
+
+static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
+    if (data_ov002_0212e5bc == 0) {
+        data_ov002_0212e5bc = new Unk_ov002_02119484();
+    }
+    return data_ov002_0212e5bc;
+}
+
+// The five objects at unk_23A0 let go.
+static inline void Unk_01fffa74_clear(Unk_ov002_0212e598* p) {
+    for (u8 i = 0; i < 5; i++) {
+        if (p->unk_23A0[i] != 0) {
+            func_ov002_02108b6c(p->unk_23A0[i], 0);
+            p->unk_23A0[i] = 0;
+        }
+    }
+}
+
+// REVISIT: only for the ROM's registers (the player read straight from the vector takes r9, the ROM has it in r8);
+// what the original called is not known (overlay 2's 0x02120068 is the out-of-line getter).
+static inline Unk_01fffa74_Player* Unk_01fffa74_player(Unk_01fffa74_Players* players, s32 i) {
+    return players->unk_00[i];
+}
+
+#include <nitro/itcm_begin.h>
+
+// 0x01fffa74: the race's frame. REVISIT: a member function of the race object, written on a pointer because only
+// the fields used are known.
+extern "C" void func_01fffa74(Unk_ov002_0212e598* p, int arg) {
+    if (p->unk_2490 != 0) {
+        func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+        func_02097604(p->unk_2490, 0, 5, 0);
+        data_020f3634->func_020429e8(0x55);
+        data_020f35d0->unk_2C[1] = 1;
+        return;
+    }
+    s32 idx = p->unk_24B4;
+    Unk_01fffa74_Keys* keys = data_020e54c0;
+    Unk_01fffa74_Players* players = data_027e0bb4;
+    if (idx < 0) {
+        idx = players->unk_34;
+    }
+    // REVISIT: the HUD read after the player and data_020f3634 only for the ROM's registers.
+    Unk_01fffa74_Player* pl = Unk_01fffa74_player(players, idx);
+    Unk_02042aa4* st = data_020f3634;
+    Unk_01fffa74_Hud* hud = data_ov002_0212e5c0;
+    if (func_ov002_0211dc30(data_027e0bac)) {
+        u32 s = st->unk_1C->unk_04;
+        if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && p->unk_24A4 != 2 && p->unk_0058 != 0 &&
+            p->unk_0058->vf11()) {
+            if (keys->vf4(p->unk_24B8)) {
+                if (p->unk_0058->unk_40 != 0) {
+                    p->unk_24B0++;
+                } else {
+                    p->unk_24B0 = 0;
+                }
+                BOOL b = FALSE;
+                if (data_020ffc58->unk_20 == 0 && p->unk_0058->unk_40 == 1) {
+                    // REVISIT: the entry read twice (the compiler loads it once): with a u8 local the two
+                    // compares become one range check. What the original wrote is not known.
+                    if ((u8)p->unk_0060[p->unk_249C]->unk_00 == 0x81 ||
+                        (u8)p->unk_0060[p->unk_249C]->unk_00 == 0x80) {
+                        b = TRUE;
+                    }
+                    if (b) {
+                        p->unk_24B0 = 0;
+                    }
+                }
+                hud->unk_264.func_020b7f84(p->unk_24B0);
+                Unk_01fffa74_clear(p);
+                func_ov002_021144d8(p, b);
+            }
+            if (keys->vf4(p->unk_24BC)) {
+                p->unk_24B0 = 0;
+                hud->unk_264.func_020b7f84(p->unk_24B0);
+                Unk_01fffa74_clear(p);
+                func_ov002_021144d8(p, TRUE);
+                s32 mode = data_020ffc58->unk_10;
+                if (mode == 8 || mode == 7 || mode == 1 || mode == 3) {
+                    Unk_02042600* q = data_020f361c;
+                    ((Unk_020cc8b0*)q->unk_04[q->unk_02 * 3 + 2].unk_00)->func_020cbd44(mode);
+                }
+            }
+            if (keys->vf4(p->unk_24C0)) {
+                func_ov002_02116f0c(Unk_ov002_02119484_getInstance());
+            }
+        }
+    }
+    func_020a743c(data_027e0ba4);
+    data_020ffc60->func_0209d5a0();
+    data_020ffca8->func_020a869c();
+    func_ov002_02120084(players, arg);
+    func_ov002_021150e4(p, &func_ov002_021108fc(pl)->unk_24, &pl->unk_94);
+    func_ov002_0210fdb4(data_ov002_0212e518);
+    // REVISIT: in a local so that it is read before the calls in the arguments, as in the ROM.
+    void* items = data_027e0bac;
+    func_ov002_0211dcf8(items, func_ov002_021108fc(pl), &pl->unk_94, pl->vf11());
+    func_ov002_02121ee4(data_027e0bb8);
+    func_ov002_021231bc(data_ov002_0212e670);
+    func_0203dae4(data_020f35d0);
+    data_027e0ba8->func_020aa418();
+    func_ov002_0211b924(hud, arg);
+}
+
+#include <nitro/itcm_end.h>

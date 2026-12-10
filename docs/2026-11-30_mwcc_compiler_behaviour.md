@@ -822,6 +822,24 @@ the order of their sections, so their order in the object is their order in the 
   needed; locals `lo`, `v`, `hi` (in the ROM's load order) and the `if`/`else if`/`else` assigning a fourth local
   give the ROM's code (a nested `?:` on the same locals puts the inner result in v's register, 2 rows).
 
+## Found with the race frame (`0x01fffa74`, 2026-12-10)
+
+- **`c == K || c == K - 1` on a small local becomes a range check** (`add`, `cmp #1`, `movls`). The ROM's two
+  compares came from reading the value twice in the condition (`(u8)e->f == 0x81 || (u8)e->f == 0x80`; the load is
+  still done once). A switch with the two cases compares the lower value first.
+- **A constant already in a register is reused for a store**: `BOOL b = FALSE;` declared before an `if`/`else`
+  whose `else` stores 0 made that store use b's register; declared after the `if`/`else` the store had its own
+  `mov #0` (the ROM's), and b's `mov #0` is still scheduled before the branch.
+- **A global argument after call arguments is loaded after the calls** (`f(g, h(x), k())` loads g last); the ROM
+  loading it first came from a local read before the statement.
+- **An inline getter changed which callee-saved register a value got** (`pl = get(players, i)` against
+  `players->unk_00[i]`, r8 against r9, the inlined loop's counter taking the other).
+- **`&s->field` of a by-reference vector**: reading `a.x - b.x` etc. through a `const Vec&` whose referent is a
+  field keeps `add rN, base, #off` and indexed loads only when the reference comes from an inline getter's return
+  (`0x01fff43c` draft); passing `p->unk_88` directly folds the offsets into the loads.
+- **A random number masked as an argument** (`f(o, rng() & 3, ...)`) had its `and` scheduled after the following
+  argument loads; in a local `r` before the call the `and` follows the call at once, as in the ROM (`0x01fff43c`).
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining
