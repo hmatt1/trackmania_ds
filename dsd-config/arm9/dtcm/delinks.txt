@@ -41,7 +41,7 @@ dtcm/unzip_dtcm.o:
     .bss        start:0x027e03e8 end:0x027e0480
 
 dtcm/unk_02046e5c_dtcm.o:
-    .bss        start:0x027e04a4 end:0x027e0504
+    .bss        start:0x027e049c end:0x027e0504
 
 dtcm/unk_02053314_dtcm.o:
     .bss        start:0x027e0504 end:0x027e0508

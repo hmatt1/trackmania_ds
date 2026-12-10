@@ -56,7 +56,7 @@ pointer in its class's file (`// REVISIT:` there: read from the order, not shown
 | Range | Owner | Evidence | Linked |
 |---|---|---|---|
 | `.data` `0x027e03d8..0x027e03e0` | none: padding | zero; nothing refers to it; `nsbca.o`'s `.rodata` (the 36-byte rotation index table) ends at `0x027e03d8` and the template aligns the block's end to 32 (`0x3e0` = 31 * 32) | no (dsd's gap object holds the zeros) |
-| `.bss` `0x027e049c..0x027e04a4` | | | |
+| `.bss` `0x027e049c..0x027e04a4` | `unk_02046e5c.o` | `0x027e049c` (u8) is the mirror flag its frame code (`func_01ff897c`, ITCM) sets from `Unk_020dd464::unk_05`; `0x027e04a0` is NitroMain's `Unk_020dd464*`, its class's file. Sizes 1, 4, then the object's own 12 (destructor chain) and 0x54: the size sort's order. Not NitroMain's (its u8 would come before its words) | yes; the nine 4-byte zero temporaries in `.data` (`0x020dd440..0x020dd460`) reshuffled and `func_tables_standin`'s order was inverted again in one step |
 | `.bss` `0x027e0504..0x027e0508` | `unk_02053314.o` | `Unk_02053780*` (NitroMain's): its class's file, the object right after `unk_02046e5c.o`; `0x027e0508` is `unk_02060e30.o`'s (below), and the objects between (`unk_0205383c` .. `unk_02060598`) show no tie to it | yes |
 | `.bss` `0x027e0508..0x027e050c` | `unk_02060e30.o` | `Unk_020ded30*` (NitroMain's, `unk_02063748.cpp` reads it): its class's file; a 4-byte item before the object's 0x380-byte pool, as the size sort puts it | yes |
 | `.bss` `0x027e088c..0x027e0890` | `unk_02063748.o` | `Unk_020dee90*` (NitroMain's): its class's file, the object right after `unk_02060e30.o`, whose pool ends at `0x027e088c`; nothing between the two objects | yes (a 4-byte item next to the DTCM `.data` arrays; no other item moved) |

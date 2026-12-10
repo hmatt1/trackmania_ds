@@ -1,6 +1,6 @@
 // 0x02046e5c..0x02053314 (.text; game code up to 0x0204e844, then template copies), 0x020d37dc (.init, __sinit),
 // 0x020da12c..0x020da154 (.rodata), 0x020db5f0 (.ctor), 0x020dd440..0x020dd8e8 (.data), 0x020f56c0..0x020f56e8
-// (.bss), DTCM 0x027e04a4..0x027e0504, ITCM 0x01ff842c..0x01ff9748 (.itcm) and 0x01ffff20..0x01ffff58 (.itcm.bss):
+// (.bss), DTCM 0x027e049c..0x027e0504, ITCM 0x01ff842c..0x01ff9748 (.itcm) and 0x01ffff20..0x01ffff58 (.itcm.bss):
 // one translation unit, Thumb except vf6/vf7 and two ITCM functions (ARM). The functions stand in the reverse of
 // their order in the ROM.
 //
@@ -57,7 +57,6 @@ extern u32 data_027e08b0[2];
 extern u32 data_027e089c;
 extern u32 data_027e08a0;
 extern s32 data_027e005c;
-extern u8 data_027e049c;  // the mirror flag (unk_05), for another object's ITCM code
 
 void func_01ffe5a8(void);
 void func_01ffe380(int a);
@@ -202,10 +201,17 @@ extern "C" Unk_02057a08_Elem** func_02057a0c(Unk_02057d90* p);
 extern "C" Unk_020f5724* data_020f5724;
 
 // Defined here, in DTCM: the static initializer (__sinit_020d37dc) constructs them (0x0205330c) and registers
-// their destructor (0x020532b8, element 0x020532d4) with the chain object at 0x027e04a4.
+// their destructor (0x020532b8, element 0x020532d4) with the chain object at 0x027e04a4. Before them (the size
+// sort: 1, 4, 12, 0x54 bytes) the mirror flag the frame code sets from unk_05 (sbc_tm.c's billboards and
+// unk_020774f0.cpp's particles read it) and NitroMain's pointer to the graphics manager (0x027e04a0, read all over
+// the game). REVISIT: that these two are this object's is read from their place and use (2026-12-10,
+// docs/2026-12-10_dtcm_notes.md), not shown.
 #include <nitro/dtcm_begin.h>
 extern "C" Unk_027e04b0 data_027e04b0[3];
 Unk_027e04b0 data_027e04b0[3];
+u8 data_027e049c;  // the mirror flag (unk_05)
+extern "C" Unk_020dd464* data_027e04a0;
+Unk_020dd464* data_027e04a0;
 #include <nitro/dtcm_end.h>
 
 // The tables' vector code (0x0204e8cc..0x020500b0) comes in the order the file first needs their classes:
@@ -484,7 +490,8 @@ void func_0204d804(GXRgb color, int x, int y, int w, int h) {
 // (0x020dd440..0x020dd460): the compiler sorts each batch of data objects by size with MSL's heapsort, so
 // equal-sized items come out in an order set by when each was created; func_0204c04c<T> creates table T's
 // temporary when the first function needing it is compiled. The ROM's order (e0 e4 d0 d4 c0 cc d8 c4 dc) comes
-// from this creation order (d8 dc e4 c4 e0 cc d0 d4 c0) with this file's other data: the permutation depends on
+// from this creation order (dc c4 e4 e0 d4 c0 d8 d0 cc) with this file's other data (it was d8 dc e4 c4 e0 cc d0 d4
+// c0 before the DTCM data_027e049c and data_027e04a0 joined the batch, 2026-12-10): the permutation depends on
 // every item's size and place, so adding or moving a data item changes which order is needed. The heapsort
 // compares sizes only, so the permutation of these slots can be read off one compile and inverted. Where it stands
 // matters too: anywhere from the root's section to here it gives .rodata's three vectors (func_0204d574's) the ROM's
@@ -494,15 +501,15 @@ void func_0204d804(GXRgb color, int x, int y, int w, int h) {
 // replace this and re-check .data 0x020dd440..0x020dd460.
 void func_tables_standin(const Unk_020069b8_T<Unk_020f35f0>& a, const Unk_020069b8_T<Unk_020f3604>& b,
                          const Unk_020069b8_T<Unk_020f3600>& c, const Unk_020069b8_T<Unk_020f3610>& d) {
-    Unk_0204c114_T<Unk_020f56d8>::Single::getInstance()->func_0204c114(c, 0);
     Unk_0204c114_T<Unk_020f56dc>::Single::getInstance()->func_0204c114(d, 0);
-    Unk_0204c114_T<Unk_020f56e4>::Single::getInstance()->func_0204c114(c, 0);
     Unk_0204c114_T<Unk_020f56c4>::Single::getInstance()->func_0204c114(d, 0);
+    Unk_0204c114_T<Unk_020f56e4>::Single::getInstance()->func_0204c114(c, 0);
     Unk_0204c114_T<Unk_020f56e0>::Single::getInstance()->func_0204c114(c, 0);
-    Unk_0204c114_T<Unk_020f56cc>::Single::getInstance()->func_0204c114(a, 0);
-    Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c114(b, 0);
     Unk_0204c114_T<Unk_020f56d4>::Single::getInstance()->func_0204c114(a, 0);
     Unk_0204c114_T<Unk_020f56c0>::Single::getInstance()->func_0204c114(d, 0);
+    Unk_0204c114_T<Unk_020f56d8>::Single::getInstance()->func_0204c114(c, 0);
+    Unk_0204c114_T<Unk_020f56d0>::Single::getInstance()->func_0204c114(b, 0);
+    Unk_0204c114_T<Unk_020f56cc>::Single::getInstance()->func_0204c114(a, 0);
 }
 
 void Unk_020dd464::func_0204d574() {

@@ -13,7 +13,8 @@
 // six 0x800-byte blocks, steps the level in sprite 0's palette number up to 14 and down to 0, flags a closed lid,
 // and calls the graphics manager's palette copies (func_02047ffc).
 // 0x027e049c..0x027e04a4 (data_027e049c, data_027e04a0) come next in DTCM .bss but are not this object's: .bss is
-// sorted by size, and in one object with data_027e0480 the u8 data_027e049c would come before the six words.
+// sorted by size, and in one object with data_027e0480 the u8 data_027e049c would come before the six words. They
+// are src/unk_02046e5c.cpp's (2026-12-10).
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
 #include <new>

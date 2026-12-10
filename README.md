@@ -635,7 +635,7 @@ The auto matcher's open addresses are all decided, and the names are in `symbols
 - **`src/unk_02046e5c.cpp` and `src/unk_02046e5c.h`** (2026-12-01; `.text` `0x02046e5c` to `0x02053314`, 466
   functions, Thumb except `vf6`/`vf7`; `.init` `0x020d37dc`; `.rodata` `0x020da12c` to `0x020da154`; `.ctor`
   `0x020db5f0`; `.data` `0x020dd440` to `0x020dd8e8`; `.bss` `0x020f56c0` to `0x020f56e8`; DTCM `.bss`
-  `0x027e04a4` to `0x027e0504`), `complete`: `Unk_020dd464`, the 0xb80-byte graphics and text manager NitroMain
+  `0x027e049c` to `0x027e0504`, the first 8 bytes since 2026-12-10), `complete`: `Unk_020dd464`, the 0xb80-byte graphics and text manager NitroMain
   creates (singleton `data_020e54c4`; 83 vtable slots, of which its abstract base `Unk_020dd5c8` declares 79 pure),
   with VRAM/BG modes, glyphs, palettes, lights and fog; ten resource tables (`Unk_0204c114_T`, one class per table,
   `getInstance` in `Unk_02050174_T`), which load models and animations from `"graphics/"` files through counted
