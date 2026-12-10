@@ -261,7 +261,7 @@ Overlay 3:
 | range | what | state |
 |---|---|---|
 | `0x020ffe00`..`0x021004ac` | hot seat challenge screen, vtable `0x02121c60`, `Unk_ov003_02100468` | done (`src/unk_ov003_020ffe00.cpp`) |
-| `0x021004ac`..`0x02100674` | main menu (`"ConceptTopBG"`, six buttons), `Unk_ov003_0210065c`, `.data` `0x02121d48`..`0x02121e6c` | tried, see below |
+| `0x021004ac`..`0x02100674` | main menu (`"ConceptTopBG"`, six buttons), `Unk_ov003_0210065c`, `.data` `0x02121d48`..`0x02121e6c` | done (`src/unk_ov003_021004ac.cpp`) |
 | `0x02100674`..`0x02100824` | shop menu, vtable `0x02121e6c` | |
 | `0x02100824`..`0x02100a00` | editor menu, vtable `0x02121f80` | |
 | `0x02100a00`..`0x02100c3c` | profile menu, vtable `0x021220a0` | |
@@ -274,6 +274,9 @@ everything derives from them, so their headers get settled as the menus are done
 (download play, `0x12d8`), `0x0211fc08`..`0x021217ec` (two sorts, `0x940`/`0x980`, no vtable).
 
 ### What the main menu `0x021004ac` needs
+
+Done (2026-12-10): `vf25` takes `(Unk_ov003_0211113c_Items*, Unk_ov003_0211113c_25*)` and the item is `Unk_020d1c4c`
+in `src/unk_020d1c4c.h` (`docs/2026-12-10_object_ov003_021004ac_notes.md`). What was found before:
 
 Its slots: D1 `0x02100648`, D0 `0x0210062c` (Thumb: the destructor is not inline), vf3 `0x02100624`, vf5
 `0x02100608`, vf7 `0x02100600`, vf10/vf11 ARM inline (`"FrontEnd/Screen/ConceptTopBG"`,

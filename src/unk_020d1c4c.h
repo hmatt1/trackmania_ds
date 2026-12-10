@@ -1,0 +1,43 @@
+// Unk_020d1c4c: the item of overlay 3's menu screens (0x3c bytes), what Unk_ov003_0211113c::vf25 pushes into the
+// screen's item vector (unk_64). std::vector<Unk_020d1c4c>::push_back and its copies are in the main module
+// (src/unk_020d1bdc.cpp, 0x020d1bdc..; overlay 3 calls them from 67 places); its constructor is overlay 3's
+// 0x021111e0. The type is named after the allocator's construct (0x020d1c4c), the copy.
+// No instruction-mode pragmas: the including file chooses.
+// Names are placeholders except where the code shows what a thing is.
+#ifndef UNK_020D1C4C_H
+#define UNK_020D1C4C_H
+
+#include <nitro/types.h>
+#include <vector>
+
+// REVISIT: the copy is member by member (three words, a byte, three words, a byte, ten bytes in a loop, five
+// words), so the class has a copy constructor of its own or a member that has one; which is not known. The wrapper
+// on the first word is a stand-in for it. The members' types are from the copy's widths and the constructor's
+// stores only.
+struct Unk_020d1c4c_W {
+    u32 v;
+    Unk_020d1c4c_W() {}
+    Unk_020d1c4c_W(const Unk_020d1c4c_W& o) : v(o.v) {}
+};
+
+struct Unk_020d1c4c {
+    Unk_020d1c4c_W unk_00;  // the text (0x021111e0: the name's text through data_020ffbe0)
+    u32 unk_04;             // what the item leads to (the main menu's 0x5c, 0x67, ...)
+    u32 unk_08;
+    u8 unk_0C;
+    s32 unk_10;  // an index into data_020ffdc8's records (src/unk_020c5d20.cpp)
+    s32 unk_14;
+    u32 unk_18;
+    u8 unk_1C;
+    u8 unk_1D[10];
+    u32 unk_28;
+    u32 unk_2C;
+    u32 unk_30;
+    u32 unk_34;
+    u32 unk_38;
+
+    // 0x021111e0 (overlay 3, Thumb): unk_14, unk_1C and unk_28..unk_38 are set to 0.
+    Unk_020d1c4c(const char* name, u32 a, u32 b, u32 c, u8 d, s32 e);
+};
+
+#endif

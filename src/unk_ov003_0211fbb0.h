@@ -13,6 +13,7 @@
 #include <nitro/types.h>
 
 #include "unk_02042750.h"
+#include "unk_020d1c4c.h"
 
 // constructor 0x02112a20 (its argument is the index, as Unk_02042750's), destructor 0x02112880.
 // REVISIT: the fields are what src/unk_020c5d20.cpp and src/unk_020d2f14.cpp use.
@@ -55,6 +56,33 @@ struct Unk_ov003_02112a20 : Unk_02042750 {
 #endif
 };
 
+// The items (Unk_ov003_0211113c's unk_64) that vf25 fills; the derived classes' files call push_back on it, whose
+// copies the link takes from the main module (src/unk_020d1bdc.cpp).
+typedef std::vector<Unk_020d1c4c> Unk_ov003_0211113c_Items;
+
+// What vf25 fills in (the base keeps it at 0x7C; its vf8, 0x0210fc7c, sets the defaults before calling vf25), as
+// Unk_020bb914_15 in overlay 2.
+// REVISIT: the fields after unk_1C are named from vf8's stores only.
+struct Unk_ov003_0211113c_25 {
+    s32 unk_00;  // a text's number (-1: none)
+    s32 unk_04;
+    u8 unk_08;
+    s32 unk_0C;
+    u32 unk_10;  // how many items are shown at once (vf8: 4)
+    u8 unk_14;
+    fx32 unk_18;  // the first item's y
+    fx32 unk_1C;  // the step between items
+    fx32 unk_20;
+    u8 unk_24;
+    u8 unk_25;
+    s32 unk_28;
+    s32 unk_2C;
+    fx32 unk_30;
+    fx32 unk_34;
+    fx32 unk_38;
+    fx32 unk_3C;
+};
+
 // constructor 0x0211113c, destructor 0x02110f34
 struct Unk_ov003_0211113c : Unk_ov003_02112a20 {
     Unk_ov003_0211113c(u32 index);
@@ -71,26 +99,20 @@ struct Unk_ov003_0211113c : Unk_ov003_02112a20 {
     virtual void vf19() {}  // 0x020c5d8c
     virtual void vf20() {}  // 0x020c5d90
     virtual void vf21() {}  // 0x020cf98c
-    virtual void vf22(int i);
+    virtual void vf22(int i) {}                // 0x021004c4
     virtual BOOL vf23(int i) { return TRUE; }  // 0x020cf990
     virtual BOOL vf24() { return TRUE; }       // 0x020c5d94
-    virtual void vf25() = 0;
+    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) = 0;
     virtual void vf26();
 };
 
 // constructor 0x0211fbb0 (its argument is the index, as Unk_02042750's), destructor 0x0211f900.
-// REVISIT: the fields are what src/unk_020c5d20.cpp uses: the items at 0x64 (0x3c bytes each, the s32 at 0x10 an
-// index into data_020ffdc8's records), 0x80 and 0xe8.
-struct Unk_ov003_0211fbb0_Item {
-    u8 unk_00[0x10];
-    s32 unk_10;
-    s32 unk_14;
-    u8 unk_18[0x3c - 0x18];
-};
+// REVISIT: the fields are what src/unk_020c5d20.cpp uses: the items at 0x64 (the item vector's first element; the
+// vector is probably Unk_ov003_0211113c's), 0x80 and 0xe8.
 
 struct Unk_ov003_0211fbb0 : Unk_ov003_0211113c {
     u8 unk_58[0x64 - 0x58];
-    Unk_ov003_0211fbb0_Item* unk_64;
+    Unk_020d1c4c* unk_64;
     u8 unk_68[0x80 - 0x68];
     s32 unk_80;
     u8 unk_84[0xe8 - 0x84];
@@ -103,7 +125,7 @@ struct Unk_ov003_0211fbb0 : Unk_ov003_0211113c {
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual void vf21();
     virtual void vf22(int i);
-    virtual void vf25();
+    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual int vf27() = 0;
     virtual void vf28();
 };
@@ -116,7 +138,7 @@ struct Unk_ov003_02118444 : Unk_ov003_0211113c {
     u8 unk_58[0x5c - 0x58];
     s32 unk_5C;
     u8 unk_60[0x64 - 0x60];
-    Unk_ov003_0211fbb0_Item* unk_64;
+    Unk_020d1c4c* unk_64;
     u8 unk_68[0x88 - 0x68];
     s32 unk_88;
     u8 unk_8C[0xe8 - 0x8c];
@@ -127,7 +149,7 @@ struct Unk_ov003_02118444 : Unk_ov003_0211113c {
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual const char* vf10();
     virtual const char* vf11();
-    virtual void vf25();
+    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual const char* vf27() { return "ShopMenuTitle"; }
     virtual void vf28();
 };

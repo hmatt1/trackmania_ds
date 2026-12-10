@@ -123,7 +123,7 @@ void Unk_020c5ff8::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 }
 
 BOOL Unk_020c5ff8::vf23(int i) {
-    Unk_ov003_0211fbb0_Item* it = &unk_64[i];
+    Unk_020d1c4c* it = &unk_64[i];
     data_020ffc58->unk_2C = it->unk_10;
     Unk_02093828 rec;
     data_020ffdc8->func_020d199c(it->unk_10, &rec);

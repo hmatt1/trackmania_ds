@@ -1696,3 +1696,13 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   `Unk_Ptr<T>::Unk_Ptr()` at `0x021004a4`, 6 bytes of Thumb.
 - **Two keys tested in an `if`/`else if` and in a `switch` give different code**; the ROM's `cmp`, `beq`, `cmp`,
   `beq`, `b` (cases in order, then the shared tail) is the `switch` with `break`s.
+
+## Found with overlay 3's main menu (`0x021004ac`, 2026-12-10)
+
+- **A base's inline virtual function gets its copy in the first overlay object whose vtable needs it and that the
+  main module has no copy of**: `Unk_ov003_0211113c::vf22` (empty) is `0x021004c4` in the main menu's object, after
+  its own vf10/vf11 copies; the base's other inline copies (vf16..vf20, vf24, vf9, vf12) are emitted there too and
+  dropped for the main module's.
+- **A destructor declared in the class and defined empty out of it (all-C file) comes out D0, D1 (D2 dropped)
+  where it is defined**, Thumb, between the functions defined around it; with the inline destructor the screens
+  usually have, D1/D0 are ARM copies at the object's start.

@@ -10,3 +10,8 @@ src/unk_ov003_020ffe00.o:
     .text       start:0x020ffe00 end:0x021004ac
     .rodata     start:0x021217ec end:0x02121800
     .data       start:0x02121c60 end:0x02121d48
+
+src/unk_ov003_021004ac.o:
+    complete
+    .text       start:0x021004ac end:0x02100674
+    .data       start:0x02121d48 end:0x02121e6c

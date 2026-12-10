@@ -1,0 +1,101 @@
+// Overlay 3, 0x021004ac..0x02100674 (.text), 0x02121d48..0x02121e6c (.data): one translation unit, Thumb code but the
+// copies of the inline functions (ARM).
+//
+// Unk_ov003_0210065c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 5), derived from
+// Unk_ov003_0211113c (src/unk_ov003_0211fbb0.h): the main menu. Its vf25 makes six items ("SoloButton" leading to
+// 0x5c, "EditorButton" 0x67, "NetworkButton" 0x34, "ShopButton" 0x78, "ProfileButton" 0x87, "OptionsButton" 6), all
+// six shown, the first at y 7, step 26; its vf23 writes the item chosen (1..6) to the menu state data_027e0c00. The
+// object starts with the copies of its inline functions (vf10, vf11) and of its base's vf22, then its Thumb functions
+// in the reverse of their order here.
+// See docs/2026-12-10_object_ov003_021004ac_notes.md. Names are placeholders except where the code shows what a thing
+// is.
+#include <nitro/types.h>
+#include <nitro/fx/fx.h>
+
+#include "unk_0208a960.h"
+#include "unk_02046e5c.h"
+
+#include <nitro/code32.h>
+#include "unk_ov003_0211fbb0.h"
+
+// ---- what the unit uses from elsewhere (dsd's names) ----
+
+struct Unk_027e0c00;
+extern "C" {
+extern Unk_027e0c00* data_027e0c00;
+
+// data_027e0c00's functions (overlay 3, ARM)
+void func_ov003_0211bd38(Unk_027e0c00* o, int v);
+}
+
+// ---- the unit ----
+
+struct Unk_ov003_0210065c : Unk_ov003_0211113c {
+    Unk_ov003_0210065c();
+    virtual ~Unk_ov003_0210065c();
+    virtual void vf3(int arg);
+    virtual void vf5(int arg);
+    virtual void vf7(int arg);
+    virtual const char* vf10() { return "FrontEnd/Screen/ConceptTopBG"; }
+    virtual const char* vf11() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
+    virtual BOOL vf23(int i);
+    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+};
+
+#include <nitro/codereset.h>
+
+Unk_ov003_0210065c::Unk_ov003_0210065c() : Unk_ov003_0211113c(5) {}
+
+Unk_ov003_0210065c::~Unk_ov003_0210065c() {}
+
+void Unk_ov003_0210065c::vf3(int arg) {
+    Unk_ov003_0211113c::vf3(arg);
+}
+
+void Unk_ov003_0210065c::vf5(int arg) {
+    Unk_ov003_0211113c::vf5(arg);
+    data_020e54c4->vf44();
+}
+
+void Unk_ov003_0210065c::vf7(int arg) {
+    Unk_ov003_0211113c::vf7(arg);
+}
+
+void Unk_ov003_0210065c::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    items->push_back(Unk_020d1c4c("SoloButton", 0x5c, 0, 0, 0, 0));
+    items->push_back(Unk_020d1c4c("EditorButton", 0x67, 0, 0, 0, 0));
+    items->push_back(Unk_020d1c4c("NetworkButton", 0x34, 0, 0, 0, 0));
+    items->push_back(Unk_020d1c4c("ShopButton", 0x78, 0, 0, 0, 0));
+    items->push_back(Unk_020d1c4c("ProfileButton", 0x87, 0, 0, 0, 0));
+    items->push_back(Unk_020d1c4c("OptionsButton", 6, 0, 0, 0, 0));
+    p->unk_10 = 6;
+    p->unk_18 = FX32_CONST(7);
+    p->unk_1C = FX32_CONST(26);
+}
+
+BOOL Unk_ov003_0210065c::vf23(int i) {
+    Unk_027e0c00* o = data_027e0c00;
+    switch (i) {
+    case 0:
+        func_ov003_0211bd38(o, 1);
+        break;
+    case 1:
+        func_ov003_0211bd38(o, 2);
+        break;
+    case 2:
+        func_ov003_0211bd38(o, 3);
+        break;
+    case 3:
+        func_ov003_0211bd38(o, 4);
+        break;
+    case 4:
+        func_ov003_0211bd38(o, 5);
+        break;
+    case 5:
+        func_ov003_0211bd38(o, 6);
+        break;
+    default:
+        return FALSE;
+    }
+    return TRUE;
+}

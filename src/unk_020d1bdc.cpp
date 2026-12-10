@@ -16,33 +16,9 @@
 
 #include <vector>
 
-// The vector's element, 0x3c bytes. Probably the screens' item (Unk_ov003_0211fbb0_Item in
-// src/unk_ov003_0211fbb0.h, also 0x3c bytes; not checked: overlay 3's callers were not read).
-// REVISIT: the copy is member by member (three words, a byte, three words, a byte, ten bytes in a loop, five
-// words), so the class has a copy constructor of its own or a member that has one; which is not known. The wrapper
-// on the first word is a stand-in for it. The members' types are from the copy's widths only.
-struct Unk_020d1c4c_W {
-    u32 v;
-    Unk_020d1c4c_W() {}
-    Unk_020d1c4c_W(const Unk_020d1c4c_W& o) : v(o.v) {}
-};
+#include "unk_020d1c4c.h"
 
-struct Unk_020d1c4c {
-    Unk_020d1c4c_W unk_00;
-    u32 unk_04;
-    u32 unk_08;
-    u8 unk_0C;
-    u32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u8 unk_1C;
-    u8 unk_1D[10];
-    u32 unk_28;
-    u32 unk_2C;
-    u32 unk_30;
-    u32 unk_34;
-    u32 unk_38;
-};
+// The vector's element: src/unk_020d1c4c.h.
 
 // ---- the stand-in (REVISIT, see the top) ----
 
