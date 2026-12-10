@@ -1822,3 +1822,12 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **An array element written at each use (`unk_10C[i]`) rather than through a pointer (`u32* p = &unk_10C[i]`)**
   computes `i << 2` before the literal load of the member's offset, as the ROM does; the pointer form computed it
   after and cost 2 bytes.
+
+## Found with overlay 3's send track, sending side (`0x0210844c`, 2026-12-10)
+
+- **The late inlined helper for the pool order, seen again**: `"NetShareComplete"` (one use, in vf7's state 5) is
+  pooled ahead of vf7's other string `"NetShareActive"` (state 4, earlier in the code). A `static` function at the
+  end of the file holding state 5's block, inlined into vf7, gave it with the same code.
+- **Two inline virtual functions defined out of the class at the end (ARM), in the reverse of the ROM's order**
+  (vf11 then vf10) gave vf10's copy first and its string first; defined vf10 then vf11 the copies were still vf10's
+  first but the strings vf11's first.

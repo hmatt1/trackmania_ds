@@ -80,6 +80,12 @@ src/unk_ov003_02106f30.o:
     .data       start:0x021237b0 end:0x021238a0
     .bss        start:0x02126e08 end:0x02126e0c
 
+src/unk_ov003_0210844c.o:
+    complete
+    .text       start:0x0210844c end:0x02109098
+    .data       start:0x021238a0 end:0x02123984
+    .bss        start:0x02126e0c end:0x02126e10
+
 src/unk_ov003_021097d4.o:
     complete
     .text       start:0x021097d4 end:0x02109a40
