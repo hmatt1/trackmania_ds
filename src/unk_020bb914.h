@@ -19,43 +19,31 @@ struct Unk_020bb9d0_Text {
     operator char*() { return unk_00; }
 };
 
-// REVISIT: stand-ins for src/unk_020c70c0.cpp's std::sort copies (only under UNK_020BB9D0_COPY; the other files
-// see two s32; docs/2026-12-07_object_020c70c0_notes.md). The ROM copies an item member by member with a generated
-// copy constructor (0x020ca1d8 is its out-of-line copy), passes items by value as the address of a temporary, and
-// std::swap (0x020c8f0c) keeps only word 0 of its temporary in a register. That needs an aggregate without a copy
-// constructor right after unk_00 and a member with a user copy constructor anywhere after it; which members they
-// really are, and their types, is not known.
-struct Unk_020bb9d0_04 {
-    s32 unk_00;
-};
-struct Unk_020bb9d0_08 {
-    s32 unk_00;
-    Unk_020bb9d0_08() {}
-    Unk_020bb9d0_08(const Unk_020bb9d0_08& o) : unk_00(o.unk_00) {}
-};
+// What an item leads to (the constructor's second value): compared with 5, 100..104, 149 and 152 by the base and
+// handed to vf7 as the next screen's number. It is an enumeration: the ROM's std::swap of two items (0x020c8f0c,
+// src/unk_020c70c0.cpp) keeps only word 0 of its temporary in a register, which an enum at 0x04 gives and s32, u32,
+// int, a pointer or fx32 there do not (docs/2026-12-07_object_020c70c0_notes.md, "The item's member types").
+// REVISIT: no enumerator's name is known, so the values stay numbers and the constructor casts.
+enum Unk_020bb9d0_04 { Unk_020bb9d0_04_0 };
 
 struct Unk_020bb9d0 {
     const char* unk_00;
-#ifdef UNK_020BB9D0_COPY
     Unk_020bb9d0_04 unk_04;
-    Unk_020bb9d0_08 unk_08;
-#else
-    s32 unk_04;
-    s32 unk_08;
-#endif
+    s32 unk_08;  // 1 or 2: which sound vf7 plays
     u8 unk_0C;
     s32 unk_10;
     s32 unk_14;
     u8 unk_18;
     Unk_020bb9d0_Text unk_19;
-    fx32 unk_28;
-    s32 unk_2C;
-    s32 unk_30;
-    fx32 unk_34;
-    fx32 unk_38;
-    s32 unk_3C;
-    s32 unk_40;
-    s32 unk_44;
+    // The ROM copies an item member by member with a generated copy constructor (0x020ca1d8 out of line; inlined in
+    // the base's push_back copies 0x020b94b8 and 0x020bbedc) and passes items by value as the address of a temporary:
+    // some member has a user copy constructor. The positions are the game's vector class, which has one.
+    // REVISIT: any one of the three as Unk_Vec2 gives the ROM's code; that all three are is not shown by the code.
+    Unk_Vec2 unk_28;  // where the item's own text (unk_19) goes
+    s32 unk_30;       // a sprite's number (0: none)
+    Unk_Vec2 unk_34;  // and its place
+    s32 unk_3C;       // a second sprite
+    Unk_Vec2 unk_40;
 
     Unk_020bb9d0(const char* name, s32 a, s32 b, u8 c);
     // 0x020bb9a0: the same with the text itself. REVISIT: the parameter's type only has to differ from the name's.

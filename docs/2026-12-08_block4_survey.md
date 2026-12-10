@@ -86,7 +86,7 @@ Functions still copied from the ROM (not in a complete unit), from `symbols.txt`
 | `0x020aa68c`..`0x020af860` | cameras (`"config/cameras"`) | 53 (40/13) | `0x51d4` | `0x020ace10` `0x2a1c`, `0x020aaf88` `0xb14`, `0x020abe68` `0x8ac` | `Unk_020ffcac` |
 | `0x020b1070`..`0x020b5208` | in-race HUD and the template copies only it calls | 81 (51/30) | `0x4186` | `0x020b31e4` `0x810`, `0x020b29d0` `0x584` | `Unk_020b39f4` |
 | `0x020b536c`..`0x020b8b00` | HotSeat (`"HotSeatPlayer"`) | 47 (30/17) | `0x3792` | `0x020b6408` `0xacc`, `0x020b81cc` `0x470` | `Unk_020b8ad0` |
-| `0x020b8b00`..`0x020bc444` | the base screen `Unk_020bb914` (draft, 64 of 73) | 73 (19/54) | `0x3928` | `0x020b9c4c` `0x928` | `Unk_020bb9d0` |
+| `0x020b8b00`..`0x020bc444` | the base screen `Unk_020bb914` (draft, 71 of 73) | 73 (19/54) | `0x3928` | `0x020b9c4c` `0x928` | `Unk_020bb9d0` |
 | `0x020c2230`..`0x020c45f8` | the editor (`"Editor/cell/EditorTop"`) | 14 (4/10) | `0x23be` | `0x020c30b8` `0x10de` | `Unk_020c4580` |
 | `0x020c70c0`..`0x020caeec` | pause screen and the Thumb run after it | 68 (21/47) | `0x3e12` | `0x020c9018` `0xaa0`, `0x020c84fc` `0xa10` | `Unk_020ca698`, `Unk_020cabfc`, `Unk_020caecc` |
 

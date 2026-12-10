@@ -678,6 +678,20 @@ the order of their sections, so their order in the object is their order in the 
   is. A member with a user copy constructor does not count as that aggregate: placed before it, every member is
   stored. Same family as "A struct copy into a local drops the scalar members before the first aggregate member"
   (race result screens). When a copy keeps the first few words in registers, the member after them is a struct.
+- **An enum member counts as that "first aggregate"; an integer, a pointer or `fx32` does not** (2026-12-09,
+  later). With `enum E unk_04` after the pointer at 0 the swap keeps word 0 alone in a register, as the ROM does;
+  `s32`, `u32`, `int`, `void*` and `fx32` there do not give it. A union, a 32-bit bit-field struct, `s32[1]` and a struct
+  with only an `operator=` behave like the enum; a one-word struct with a constructor does not. So where a copy
+  keeps the first words in registers and the next member is read as a number, try an enum before a wrapper
+  struct. The same holds for the record copy of the race result screens (`Unk_020c06c4_Rec`, 0x020c06c4).
+- **`std::vector<T>::push_back` with its helpers left as calls is a T that is not trivially copyable.** The base
+  screen's push_back (0x020b9448) calls `capacity`, `end`, `construct` and `sub_push_back`; with a trivially
+  copyable element mwcc inlines them all. `construct` then holds the generated member-by-member copy behind the
+  placement new's null check (0x020b94b8), and `construct_at_end` has it in its loop (0x020bbedc). Check the
+  element's members for a class with a user copy constructor before reaching for `#pragma inline_depth`.
+- **Variants of a header: every header on the include path between the source and it must be copied too.** A
+  quoted include is looked up beside the including file first, so a modified header beside the variant's source is
+  not seen when another header in src/ includes it; the run then reports the unchanged result for every variant.
 - **A const inline accessor is a different form from a non-const one** (method 1 of the hot seat race again):
   `nameOf(i) const` gave a second `base + i * 12` from the kept product where `unk_FC[i]`, a reference, a pointer
   local and a non-const accessor all shared the first address, and it moved `this` and a parameter to the ROM's

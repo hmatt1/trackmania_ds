@@ -5,14 +5,13 @@
 // One translation unit: the class's inline functions are ARM copies first (src/unk_020c846c.h defines the class between
 // nitro/code32.h and nitro/codereset.h: D1, vf10, vf19, vf20, vf29, D0), then its Thumb functions in the reverse of their
 // order here, then the copies of std::sort for its items (with plain and with reverse iterators). The two orders take
-// their items by value; UNK_020BB9D0_COPY gives the item the member types the ROM's copies need (src/unk_020bb914.h).
+// their items by value (the item's member types, src/unk_020bb914.h, are what the ROM's copies need).
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <string.h>
 #include <nitro/fx/fx.h>
 
 #define UNK_020C846C_OWN
-#define UNK_020BB9D0_COPY
 #include "unk_020c846c.h"
 #include "unk_0203df5c.h"
 #include "unk_020578d4.h"
@@ -313,8 +312,8 @@ void Unk_020c846c::func_020c767c(Unk_020bb914_Items* items, int kind, int i) {
         Unk_020bb9d0 item(nameOf(i), unk_CC, 2, 0);
         item.unk_10 = i;
         item.unk_14 = flags;
-        item.unk_34 = 0x14000;
-        item.unk_38 = 0;
+        item.unk_34.x = 0x14000;
+        item.unk_34.y = 0;
         func_020b9448(items, &item);
     }
 }

@@ -33,7 +33,7 @@ extern "C" Unk_020c846c_ov002* data_ov002_0212e240;
 
 // The two orders the items are sorted by (0x020c7480: the saved dates, newest first; 0x020c7548: the names).
 // They take the items by value: the ROM's std::sort copies make a copy of both items for every call (the item is
-// passed as the address of a temporary, see src/unk_020bb914.h). REVISIT: C names, as their real names are not known.
+// passed as the address of a temporary: it has a generated, non-trivial copy constructor, see src/unk_020bb914.h). REVISIT: C names, as their real names are not known.
 extern "C" {
 bool func_020c7480(Unk_020bb9d0 a, Unk_020bb9d0 b);
 bool func_020c7548(Unk_020bb9d0 a, Unk_020bb9d0 b);

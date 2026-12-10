@@ -168,12 +168,12 @@ void Unk_020c56ec::vf28(const char* name, s32 a, fx32 time, Unk_020bb914_Items* 
     char buf[12];
     Unk_020bb9d0 item(name, b, 0, 0);
     item.unk_30 = a;
-    item.unk_34 = FX32_CONST(20);
-    item.unk_38 = FX32_CONST(19);
+    item.unk_34.x = FX32_CONST(20);
+    item.unk_34.y = FX32_CONST(19);
     func_020c4fac(time, buf);
     func_0208a388(item.unk_19, buf);
-    item.unk_28 = FX32_CONST(46);
-    item.unk_2C = 0;
+    item.unk_28.x = FX32_CONST(46);
+    item.unk_28.y = 0;
     if (a == 145 || a == 0) {
         item.unk_18 = 0;
     } else {

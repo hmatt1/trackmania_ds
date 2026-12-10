@@ -126,13 +126,12 @@ static inline const char* Unk_textOf(const char* name) {
 }
 
 Unk_020bb9d0::Unk_020bb9d0(const char* name, s32 a, s32 b, u8 c)
-    : unk_00(Unk_textOf(name)), unk_04(a), unk_08(b), unk_0C(c),
-      unk_10(-1), unk_14(0), unk_18(0), unk_28(0), unk_2C(0), unk_30(0), unk_34(0), unk_38(0), unk_3C(0), unk_40(0),
-      unk_44(0) {}
+    : unk_00(Unk_textOf(name)), unk_04((Unk_020bb9d0_04)a), unk_08(b), unk_0C(c),
+      unk_10(-1), unk_14(0), unk_18(0), unk_28(0, 0), unk_30(0), unk_34(0, 0), unk_3C(0), unk_40(0, 0) {}
 
 Unk_020bb9d0::Unk_020bb9d0(char* text, s32 a, s32 b, u8 c)
-    : unk_00(text), unk_04(a), unk_08(b), unk_0C(c), unk_10(-1), unk_14(0), unk_18(0), unk_28(0), unk_2C(0),
-      unk_30(0), unk_34(0), unk_38(0), unk_3C(0), unk_40(0), unk_44(0) {}
+    : unk_00(text), unk_04((Unk_020bb9d0_04)a), unk_08(b), unk_0C(c), unk_10(-1), unk_14(0), unk_18(0), unk_28(0, 0),
+      unk_30(0), unk_34(0, 0), unk_3C(0), unk_40(0, 0) {}
 
 Unk_020bb914::Unk_020bb914(u32 index)
     : Unk_02042750(index, 2), unk_10(0), unk_14(0x98), unk_18(0), unk_19(0), unk_1A(0), unk_1B(0), unk_7C(0),
@@ -708,16 +707,16 @@ void Unk_020bb914::func_020b8c88(Unk_020bb914_70* r, u32 i) {
     r->unk_00.ptr->func_0208dda4(func_02090e0c(m, 130, data_020ffd24));
     if (e->unk_30 != 0) {
         r->unk_00.ptr->func_0208dda4(
-            func_02090e0c(m, e->unk_30, Unk_Vec2(e->unk_34 - r->unk_00.ptr->getPos().x, e->unk_38)));
+            func_02090e0c(m, e->unk_30, Unk_Vec2(e->unk_34.x - r->unk_00.ptr->getPos().x, e->unk_34.y)));
     }
     if (e->unk_3C != 0) {
         r->unk_00.ptr->func_0208dda4(
-            func_02090e0c(m, e->unk_3C, Unk_Vec2(e->unk_40 - r->unk_00.ptr->getPos().x, e->unk_44)));
+            func_02090e0c(m, e->unk_3C, Unk_Vec2(e->unk_40.x - r->unk_00.ptr->getPos().x, e->unk_40.y)));
     }
     if (e->unk_18) {
         // REVISIT: released as Unk_0203fb84_T does (no reload), not as Unk_Ptr.
         Unk_0203fb84_T<Unk_0208fd8c> t =
-            func_02090fa4(data_020ffc08, e->unk_19, e->unk_28 - x0, half + e->unk_2C, 1, 0, 1, 0x100000);
+            func_02090fa4(data_020ffc08, e->unk_19, e->unk_28.x - x0, half + e->unk_28.y, 1, 0, 1, 0x100000);
         if (e->unk_04 == 152 || e->unk_04 == 149) {
             t.ptr->func_0208c494(1);
         }
