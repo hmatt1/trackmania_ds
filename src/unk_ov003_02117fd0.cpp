@@ -1,0 +1,165 @@
+// Overlay 3, 0x02117fd0..0x02118458 (.text), 0x02125508..0x02125634 (.data): one translation unit, Thumb code but the
+// copies of the inline functions (ARM).
+//
+// The shop's lists' base class Unk_ov003_02118444 (src/unk_ov003_0211fbb0.h), derived from Unk_ov003_0211113c: the
+// main module's Unk_020d0734 (src/unk_020cf7e8.cpp) and overlay 3's three lists after this object derive from it. Its
+// vf28 adds one thing to buy (kind 0 a track, 1 a block of the current environment, 2 a skin; data_020ffd2c's
+// records) as an item with its price ("%dc") leading to 0x79 (buy), 0x7a (too dear) or 0x98 (already owned); its vf25
+// sets the layout (four rows, back to 0x78); its vf8 shows the environment's title, vf27's text and the coins
+// ("%uc"); its vf5 gives the chosen item to screen 0x79 and keeps which one it was (unk_60).
+// The object starts with the copies of the inline functions (D1, vf10, vf11, D0), then its Thumb functions in the
+// reverse of their order here.
+// See docs/2026-12-10_object_ov003_02117fd0_notes.md. Names are placeholders except where the code shows what a thing
+// is.
+#include <nitro/types.h>
+#include <nitro/fx/fx.h>
+
+#include "unk_0208a960.h"
+#include "unk_0208a344.h"
+#include "unk_02042600.h"
+#include "unk_02042aa4.h"
+
+#define UNK_OV003_02118444_INLINES
+#include <nitro/code32.h>
+#include "unk_ov003_0211fbb0.h"
+#include <nitro/codereset.h>
+
+// ---- what the unit uses from elsewhere (dsd's names) ----
+
+struct Unk_020ffcac;
+struct Unk_027e0c00;
+extern "C" {
+extern Unk_020ffcac* data_020ffcac;
+extern Unk_027e0c00* data_027e0c00;
+
+Unk_0208e034* func_020acd60(Unk_020ffcac* p, u32 kind);
+Unk_0208e034* func_020acd28(Unk_020ffcac* p, u32 kind);
+Unk_0208e034* func_020acaec(Unk_020ffcac* p, const char* s);
+Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+                            fx32 width);
+Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+                            fx32 width);
+
+// data_020ffd2c's records by number: a track, a block of an environment, a skin
+Unk_020ffd2c_Track* func_020bcd98(Unk_020ffd2c* s, s32 i);
+Unk_020ffd2c_Block* func_020bce94(Unk_020ffd2c* s, s32 env, s32 i);
+Unk_020ffd2c_Skin* func_020bcd48(Unk_020ffd2c* s, s32 i);
+
+// data_027e0c00's functions (overlay 3, ARM)
+s32 func_ov003_0211bd10(Unk_027e0c00* o);
+}
+
+// Screen 0x79 (the object 0x02119694, ARM).
+// REVISIT: only the function this unit calls (it stores a and b at 0xe8, 0xec and copies the name to 0xf0).
+struct Unk_ov003_02119e20 : Unk_ov003_0211113c {
+    void func_ov003_021196f4(s32 a, s32 b, const char* name);
+};
+
+// ---- the unit ----
+
+// The save tables' third record of the current profile (the coins).
+static inline Unk_020cc8b0* Unk_ov003_02117fd0_coins() {
+    Unk_02042600* q = data_020f361c;
+    return (Unk_020cc8b0*)q->unk_04[q->unk_02 * 3 + 2].unk_00;
+}
+
+Unk_ov003_02118444::Unk_ov003_02118444(u32 index) : Unk_ov003_0211113c(index) {}
+
+void Unk_ov003_02118444::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    Unk_ov003_0211113c::vf8(a, b);
+    Unk_020ffcac* m = data_020ffcac;
+    b.ptr->func_0209073c(func_020acd60(m, 0));
+    b.ptr->func_0209073c(func_020acd28(m, 0));
+    const char* title;
+    switch (func_ov003_0211bd10(data_027e0c00)) {
+    case 0:
+        title = "EnvironmentStadiumTitle";
+        break;
+    case 1:
+        title = "EnvironmentDesertTitle";
+        break;
+    case 2:
+        title = "EnvironmentRallyTitle";
+        break;
+    }
+    a.ptr->func_0209073c(func_02091010(data_020ffc08, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
+    m = data_020ffcac;
+    a.ptr->func_0209073c(func_020acaec(m, vf27()));
+    char coins[12];
+    func_0208a344(coins, 10, "%uc", Unk_ov003_02117fd0_coins()->func_020cc2a4(3));
+    b.ptr->func_0209073c(func_02090fa4(data_020ffc08, coins, 0x80000, 0xb8000, 1, 1, 2, 0xfc000));
+}
+
+void Unk_ov003_02118444::vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    p->unk_04 = 0x78;
+    p->unk_08 = 1;
+    p->unk_0C = 0;
+    p->unk_10 = 4;
+    p->unk_20 = 0xf8000;
+    p->unk_18 = 0x21000;
+    p->unk_1C = 0x1a000;
+    p->unk_14 = 0;
+    p->unk_38 = -0x19fff;
+    p->unk_3C = 0x1000;
+}
+
+void Unk_ov003_02118444::vf5(int arg) {
+    if (arg == 0x79) {
+        unk_60 = unk_5C;
+        Unk_020d1c4c* it = &unk_64[unk_5C];
+        // REVISIT: the item's text word read as the name.
+        ((Unk_ov003_02119e20*)data_020f3634->func_020429f4(0x79))
+            ->func_ov003_021196f4(it->unk_10, it->unk_14, (const char*)it->unk_00.v);
+    } else if (arg == 0x7a) {
+        unk_60 = unk_5C;
+    } else {
+        unk_60 = 0;
+    }
+    Unk_ov003_0211113c::vf5(arg);
+}
+
+void Unk_ov003_02118444::vf28(Unk_ov003_0211113c_Items* items, u32 kind, s32 i) {
+    Unk_020cc8b0* coins = Unk_ov003_02117fd0_coins();
+    Unk_020ffd2c* s = data_020ffd2c;
+    u32 env = 0;
+    u32 price = 0;
+    u8 owned = 0;
+    const char* name;
+    if (kind == 0) {
+        env = func_020bcd98(s, i)->unk_00;
+        price = (u16)func_020bcd98(s, i)->unk_02;
+        owned = func_020bcd98(s, i)->unk_0D;
+        name = func_020bcd98(s, i)->unk_10;
+    } else if (kind == 1) {
+        Unk_020ffd2c_Block* b = func_020bce94(s, func_ov003_0211bd10(data_027e0c00), i);
+        env = b->unk_04;
+        price = (u16)b->unk_00;
+        owned = b->unk_03;
+        name = b->unk_08;
+    } else if (kind == 2) {
+        if (func_020bcd48(s, i)->unk_08 == 1) {
+            return;
+        }
+        env = func_020bcd48(s, i)->unk_00;
+        price = (u16)func_020bcd48(s, i)->unk_02;
+        owned = func_020bcd48(s, i)->unk_09;
+        name = func_020bcd48(s, i)->unk_0C;
+    }
+    u32 id = (env << 3) | kind;
+    s32 next = 0x79;
+    if (owned != 0) {
+        next = 0x98;
+    } else if (price > coins->func_020cc2a4(3)) {
+        next = 0x7a;
+    }
+    Unk_020d1c4c item(name, next, 0, 0, 0, 0);
+    item.unk_10 = i;
+    item.unk_14 = id;
+    char text[12];
+    func_0208a344(text, 10, "%dc", price);
+    func_0208a388((char*)item.unk_1D, text);
+    item.unk_28 = 0x5000;
+    item.unk_2C = 0;
+    item.unk_1C = 1;
+    items->push_back(item);
+}

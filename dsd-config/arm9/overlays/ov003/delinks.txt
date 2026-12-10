@@ -108,3 +108,8 @@ src/unk_ov003_02117e0c.o:
     complete
     .text       start:0x02117e0c end:0x02117fd0
     .data       start:0x021253fc end:0x02125508
+
+src/unk_ov003_02117fd0.o:
+    complete
+    .text       start:0x02117fd0 end:0x02118458
+    .data       start:0x02125508 end:0x02125634

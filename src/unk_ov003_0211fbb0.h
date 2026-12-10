@@ -143,7 +143,7 @@ struct Unk_ov003_0211fbb0 : Unk_ov003_0211113c {
 struct Unk_ov003_02118444 : Unk_ov003_0211113c {
     u8 unk_58[0x5c - 0x58];
     s32 unk_5C;
-    u8 unk_60[0x64 - 0x60];
+    s32 unk_60;  // vf5: the item chosen when leaving for 0x79 or 0x7a, else 0
     Unk_020d1c4c* unk_64;
     u8 unk_68[0x88 - 0x68];
     s32 unk_88;
@@ -153,11 +153,21 @@ struct Unk_ov003_02118444 : Unk_ov003_0211113c {
     ~Unk_ov003_02118444() {}
     virtual void vf5(int arg);
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    // Inline: their ARM copies are 0x02117ff0 and 0x02117ffc, in the class's own object (src/unk_ov003_02117fd0.cpp,
+    // which defines UNK_OV003_02118444_INLINES).
+    // REVISIT: the other units see them without their bodies, so that they make no copies of them.
+#ifdef UNK_OV003_02118444_INLINES
+    virtual const char* vf10() { return "FrontEnd/Screen/ShopTopScreenBG"; }
+    virtual const char* vf11() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
+#else
     virtual const char* vf10();
     virtual const char* vf11();
+#endif
     virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual const char* vf27() { return "ShopMenuTitle"; }
-    virtual void vf28();
+    // Adds the item i of kind 0 (data_020ffd2c's tracks), 1 (the blocks of the current environment) or 2 (the skins)
+    // to the items, with its price; the derived classes' vf25 call it for each.
+    virtual void vf28(Unk_ov003_0211113c_Items* items, u32 kind, s32 i);
 };
 
 #endif

@@ -1792,3 +1792,14 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **Two local arrays, one initialised (`char name[100] = "PlayerNameHere";`) and one not (`char msg[255];`), got
   their stack places in the reverse of their declarations**: the ROM's `name` at `sp + 28`, `msg` at `sp + 128` came
   from declaring `msg` first. Seen once; whether the initialiser is what puts it first is not known.
+
+## Found with overlay 3's shop lists' base (`0x02117fd0`, 2026-12-10)
+
+- **A value computed long before its use and kept in a stack slot is a named local computed there.** The ROM made
+  `env << 3 | kind` right after reading a record (stored once after the shift and again after the `orr`) and used
+  it only after a constructor call much later; written at the use it was computed there, as `u32 id = ...;` before
+  the next statements it matched.
+- **A call result compared with a local: the operand order follows the source** (`price > f()` gave `cmp r0, r4;
+  bcs`, `f() < price` gave `cmp r4, r0; bls`).
+- **A global passed with a virtual call's result** (`g(data_x, vf27())`) is loaded after the call; assigned to a
+  local first (`m = data_x;`) it is loaded before it, as in the ROM.
