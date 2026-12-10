@@ -4968,14 +4968,14 @@ from:0x0211f746 kind:thumb_call to:0x0209073c module:main
 from:0x0211f8c8 kind:thumb_call to:0x02110dc8 module:overlay(3)
 from:0x0211f8ec kind:thumb_call to:0x02110f08 module:overlay(3)
 from:0x0211f9be kind:thumb_call to:0x02110f34 module:overlay(3)
-from:0x0211f9c8 kind:load to:0x02126c7c module:overlay(3)
+from:0x0211f9c8 kind:load to:0x02126c74 add:0x8 module:overlay(3)
 from:0x0211faa2 kind:thumb_call to:0x02110f34 module:overlay(3)
 from:0x0211faa8 kind:thumb_call to:0x02077280 module:main
-from:0x0211fab0 kind:load to:0x02126c7c module:overlay(3)
+from:0x0211fab0 kind:load to:0x02126c74 add:0x8 module:overlay(3)
 from:0x0211fb8a kind:thumb_call to:0x02110f34 module:overlay(3)
-from:0x0211fb94 kind:load to:0x02126c7c module:overlay(3)
+from:0x0211fb94 kind:load to:0x02126c74 add:0x8 module:overlay(3)
 from:0x0211fbb4 kind:thumb_call to:0x0211113c module:overlay(3)
-from:0x0211fbec kind:load to:0x02126c7c module:overlay(3)
+from:0x0211fbec kind:load to:0x02126c74 add:0x8 module:overlay(3)
 from:0x0211fc2c kind:thumb_call_arm to:0x0202a1ac module:main
 from:0x0211fc36 kind:thumb_call to:0x02120530 module:overlay(3)
 from:0x0211fc4e kind:thumb_call to:0x021216f4 module:overlay(3)

@@ -2063,3 +2063,11 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **An initialiser and a declaration order are separate levers**: in a small loop helper the registers followed the
   declaration order (`found`, `i`, `cur`) and the instruction order the statements (`cur = ...` before
   `found = -1`); `s32 found; u8 i; u8 cur = q->unk_02; found = -1;` gave both.
+
+## Found with overlay 3's profile select (`0x0211e68c`, 2026-12-10)
+
+- **The `(u32)` index cast needs the `int` counter too**: `for (int i...)` with `v[(u32)i]` (12-byte elements)
+  multiplies in every pass as the ROM; `int i` with `v[i]`, or `u32 i`, gave a running offset.
+- **A subexpression written twice is computed once, where it is first needed**: `(profile + 1) * 52` in two
+  conversions came after the call's argument copies, as in the ROM; a variable assigned before put the multiply
+  first.

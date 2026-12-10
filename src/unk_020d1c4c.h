@@ -38,6 +38,9 @@ struct Unk_020d1c4c {
 
     // 0x021111e0 (overlay 3, Thumb): unk_14, unk_1C and unk_28..unk_38 are set to 0.
     Unk_020d1c4c(const char* name, u32 a, u32 b, u32 c, u8 d, s32 e);
+    // 0x021111b4 (overlay 3, Thumb): as above with name stored as it is (the profile select's profile names).
+    // REVISIT: the overload's parameter type (char*) is a stand-in.
+    Unk_020d1c4c(char* name, u32 a, u32 b, u32 c, u8 d, s32 e);
 };
 
 #endif

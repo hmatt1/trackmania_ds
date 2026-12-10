@@ -309,6 +309,7 @@ Overlay 3:
 | `0x0211c938`..`0x0211d3f4` | the name entry `Unk_ov003_0211d388` (index 8, the twin of the editor's `src/unk_020caeec.cpp`; the cheat names; the three C accessors `0x0211cbc8`/`cbe4`/`cbfc`), `.init` `0x02121b44`..`0x02121b5c`, `.ctor` `0x02121c40`..`0x02121c44`, `.data` `0x021266bc`..`0x021268a4`, `.bss` `0x02126e90`..`0x02126e98` | done (`src/unk_ov003_0211c938.cpp`) |
 | `0x0211d3f4`..`0x0211e1fc` | the shop's skin lists' class `Unk_ov003_0211e1b0` (`src/unk_ov003_0211e1b0.h`; the lists `0x81`..`0x83` derive from it; the twin of the main module's `Unk_020d0734`), ARM D1/D0 first, `.rodata` `0x021218e8`..`0x02121900`, `.data` `0x021268a4`..`0x021269f8` | done (`src/unk_ov003_0211d3f4.cpp`) |
 | `0x0211e1fc`..`0x0211e68c` | the profile menu `Unk_ov003_0211e66c` (index `0x91`), ARM D1/vf10/vf11/D0 first, `.init` `0x02121b5c`, `.ctor` `0x02121c44`, `.data` `0x021269f8`..`0x02126b0c`, `.bss` `0x02126e98`..`0x02126ea0` | done (`src/unk_ov003_0211e1fc.cpp`) |
+| `0x0211e68c`..`0x0211ec74` | the profile select `Unk_ov003_0211ec54` (index `0x90`), ARM D1/vf10/vf11/D0 first, `.data` `0x02126b0c`..`0x02126c74` | done (`src/unk_ov003_0211e68c.cpp`) |
 
 Then the other `GenericSixButtonBottomBG` menus (options `0x021097d4`, multiplayer `0x02104afc`, results
 `0x0210c654`, delete data `0x02117e0c`, ...), which are the same shape. Flagged: `0x02101a04`..`0x0210367c` (records
