@@ -1589,3 +1589,13 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   `ptr + int`).
 - No shape gave the element first together with the sum's first operand coloured second, which is what the ROM's
   `0x02081ff4` has; that function is still an `asm` stand-in.
+
+## Found with overlay 2's pause screen (`0x020ffe00`, 2026-12-10)
+
+- **`a == 7 || a == 6` becomes a range test, `a != 7 && a != 6` does not.** For two adjacent constants the `||` of
+  equalities compiled to `sub r0, r0, #6; cmp r0, #1; bhi`, while the ROM's `cmp #7; beq; cmp #6; beq` came from
+  the negated `&&` form with the branches swapped (`docs/2026-12-10_object_ov002_020ffe00_notes.md`, vf26).
+- **An `if` with a call on one side and a flag store on the other keeps source order of the blocks**, so the ROM's
+  order tells which sense the condition was written in: `if (x || !y) call(); else ok = FALSE;` and its negation
+  give the same tests but swap the blocks (the pause screen's network wait, and `if (g) {...} else check = TRUE;`
+  in its vf25).

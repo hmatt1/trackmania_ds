@@ -19,7 +19,10 @@ struct Unk_0212e5c0 {
     u8 unk_162[0x264 - 0x162];
     // An Unk_020b86ec (src/unk_020b7f00.h), 0x30 bytes. REVISIT: kept as bytes: including that header here (it
     // needs src/unk_0208a960.h) changed the code of src/unk_020052cc.cpp, which includes this one in ARM mode.
-    u8 unk_264[0x710 - 0x264];
+    u8 unk_264[0x6f0 - 0x264];
+    u8 unk_6F0;  // read by overlay 2's pause screen (src/unk_ov002_020ffe00.cpp)
+    u8 unk_6F1;
+    u8 unk_6F2[0x710 - 0x6f2];
 
     Unk_0212e5c0();
 };
