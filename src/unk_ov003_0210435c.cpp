@@ -1,0 +1,275 @@
+// Overlay 3, 0x0210435c..0x02104afc (.text), 0x021219fc..0x02121a88 (.init), 0x02121c24..0x02121c28 (.ctor),
+// 0x0212324c..0x02123394 (.data), DTCM .bss 0x027e0bbc..0x027e0bfc: one translation unit, Thumb code but the copies
+// of the inline functions (ARM).
+//
+// The language select screen: Unk_ov003_02104ae0 (index 7), derived from Unk_ov003_02112a20
+// (src/unk_ov003_0211fbb0.h). unk_58 is the language chosen, as the screen's index (0 English, 1 French, 2 German,
+// 3 Italian, 4 Spanish; the US region offers English, French and Spanish), from the current profile's language
+// (Unk_020b00a4::unk_08) or else the texts' (func_02104364). vf8 adds the buttons (func_02090de8, kind 0x84) at the
+// places in DTCM (the US region's three, the others' five), vf7 follows the selected one, shows its language's top
+// background (vf10) and, on 1000 (confirm), sets the language (func_021043cc) and leaves.
+// See docs/2026-12-10_object_ov003_0210435c_notes.md. Names are placeholders except where the code shows what a thing
+// is.
+#include <nitro/types.h>
+#include <nitro/fx/fx.h>
+
+#include "unk_0208a960.h"
+#include "unk_0203df5c.h"
+#include "unk_02042600.h"
+#include "unk_020ffbe0.h"
+
+#include <nitro/code32.h>
+#include "unk_ov003_0211fbb0.h"
+
+// ---- what the unit uses from elsewhere (dsd's names) ----
+
+// REVISIT: only what is used here (src/unk_02092e38.cpp creates it), as in src/unk_020cf7e8.cpp.
+struct Unk_027e0bfc_Bg {
+    u8 unk_00[0x08];
+    s32 unk_08;
+    u8 unk_0C[0x18 - 0x0C];
+};
+
+struct Unk_027e0bfc {
+    u8 unk_00[0x04];
+    Unk_027e0bfc_Bg unk_04;
+    Unk_027e0bfc_Bg unk_1C;
+    u8 unk_34[0x38 - 0x34];
+};
+
+struct Unk_020ffcac;
+struct Unk_020ffc08;
+extern "C" {
+extern Unk_020ffcac* data_020ffcac;
+extern Unk_020ffc08* data_020ffc08;
+extern Unk_027e0bfc* data_027e0bfc;
+
+Unk_0208e034* func_020acddc(Unk_020ffcac* p, u32 kind);
+Unk_0208e034* func_020acd98(Unk_020ffcac* p, u32 kind);
+Unk_0208e034* func_02090de8(Unk_020ffc08* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
+void func_020afa38(Unk_020b00a4* p, s32 v);
+
+// data_027e0bfc's (overlay 3, ARM)
+void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b8_T<Unk_020f3600>& key, int n);
+}
+
+// ---- the unit ----
+
+struct Unk_ov003_02104ae0 : Unk_ov003_02112a20 {
+    s32 unk_58;  // the language chosen (0 English, 1 French, 2 German, 3 Italian, 4 Spanish)
+    s32 unk_5C;  // frames until the bottom screen is shown again
+    s32 unk_60;  // vf3's argument
+
+    Unk_ov003_02104ae0();
+    virtual ~Unk_ov003_02104ae0();
+    virtual void vf3(int arg);
+    virtual void vf7(int arg);
+    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* vf10();
+    virtual const char* vf11();
+    // REVISIT: a slot of this class's own (Unk_ov003_02112a20 has 15); what it is is not known.
+    virtual BOOL vf15() { return FALSE; }
+
+    BOOL func_021043cc(int i);
+    void showLanguage();
+    s32 func_02104364();
+};
+
+#include <nitro/codereset.h>
+
+// The buttons' places: the US region's (English, French, Spanish) and the others' (English, French, German,
+// Italian, Spanish), in DTCM.
+// REVISIT: arrays, for their order (the others' are constructed first, but placed after the US region's).
+#include <nitro/dtcm_begin.h>
+static Unk_Vec2 data_027e0bd4[5] = {
+    Unk_Vec2(FX32_CONST(16), FX32_CONST(30)),   Unk_Vec2(FX32_CONST(100), FX32_CONST(30)),
+    Unk_Vec2(FX32_CONST(58), FX32_CONST(91)),  Unk_Vec2(FX32_CONST(184), FX32_CONST(30)),
+    Unk_Vec2(FX32_CONST(142), FX32_CONST(91)),
+};
+static Unk_Vec2 data_027e0bbc[3] = {
+    Unk_Vec2(FX32_CONST(16), FX32_CONST(40)),
+    Unk_Vec2(FX32_CONST(100), FX32_CONST(78)),
+    Unk_Vec2(FX32_CONST(184), FX32_CONST(40)),
+};
+#include <nitro/dtcm_end.h>
+
+// The selected node's id (-1: none), the node released at once (as in src/unk_020c2230.cpp).
+// REVISIT: an inline helper (vf7's only call), for the node's stack place (after vf7's temporaries); its real form
+// is not known.
+static inline s32 Unk_ov003_0210435c_id(Unk_02090a08* tree) {
+    Unk_020ba574_Ptr<Unk_0208e034> n = tree->func_020ba574();
+    return n.ptr != 0 ? n->unk_08 : -1;
+}
+
+// Shows the chosen language on the bottom screen's tree and its top background (unless a background is still
+// loading), and hides the bottom screen's buttons for six frames (vf7 shows them again).
+// REVISIT: inline (vf7 and vf8 end the same way); its name and real form are not known.
+inline void Unk_ov003_02104ae0::showLanguage() {
+    func_020d06f4()->func_020900a8(unk_58);
+    if (data_027e0bfc->unk_04.unk_08 <= 0 && data_027e0bfc->unk_1C.unk_08 <= 0) {
+        func_ov003_02115794(data_027e0bfc, &data_027e0bfc->unk_04, Unk_020069b8_T<Unk_020f3600>(vf10()), 6);
+    }
+    unk_5C = 6;
+    func_020d06f4()->func_02090054(0);
+}
+
+Unk_ov003_02104ae0::Unk_ov003_02104ae0() : Unk_ov003_02112a20(7) {
+    unk_58 = -1;
+}
+
+Unk_ov003_02104ae0::~Unk_ov003_02104ae0() {}
+
+void Unk_ov003_02104ae0::vf3(int arg) {
+    unk_60 = arg;
+    unk_58 = func_02104364();
+    Unk_ov003_02112a20::vf3(arg);
+}
+
+void Unk_ov003_02104ae0::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    Unk_ov003_02112a20::vf8(a, b);
+    b.ptr->func_0209073c(func_020acddc(data_020ffcac, 0x17));
+    if (unk_60 != 1) {
+        b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
+    }
+    switch (data_020f35e0->func_0203e0a0()) {
+    case 1:
+        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 0, 0, data_027e0bbc[0]));
+        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 1, 0, data_027e0bbc[1]));
+        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 4, 0, data_027e0bbc[2]));
+        break;
+    case 0:
+        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 0, 0, data_027e0bd4[0]));
+        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 1, 0, data_027e0bd4[1]));
+        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 2, 0, data_027e0bd4[2]));
+        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 3, 0, data_027e0bd4[3]));
+        b.ptr->func_0209073c(func_02090de8(data_020ffc08, 0x84, 4, 0, data_027e0bd4[4]));
+        break;
+    }
+    b.ptr->func_020900a8(unk_58);
+    showLanguage();
+}
+
+void Unk_ov003_02104ae0::vf7(int arg) {
+    func_020d0714().ptr->func_020901f8();
+    Unk_Ptr<Unk_02090a08> b = func_020d06f4();
+    if (unk_5C != 0 && --unk_5C == 0) {
+        b->func_02090054(1);
+    }
+    s32 old = unk_58;
+    s32 id = Unk_ov003_0210435c_id(b.ptr);
+    if (id >= 0 && id < 5) {
+        unk_58 = id;
+    }
+    if (unk_58 != old) {
+        showLanguage();
+    }
+    switch (b->func_020901f8()) {
+    case 1000:
+        func_021043cc(unk_58);
+        vf13(unk_10, 2, data_020ffbe0->unk_00 != data_020ffbe0->unk_0C, 0, 1);
+        break;
+    case 1001:
+        vf13(unk_10, 0, 0, 0, 1);
+        break;
+    }
+}
+
+const char* Unk_ov003_02104ae0::vf10() {
+    if (data_020f35e0->func_0203e0a0() == 1) {
+        switch (unk_58) {
+        case 0:
+            return "FrontEnd/Screen/EnglishUSTopBG";
+        case 1:
+            return "FrontEnd/Screen/FrenchTopBG";
+        case 4:
+            return "FrontEnd/Screen/SpanishTopBG";
+        }
+        return "FrontEnd/Screen/EnglishUKTopBG";
+    }
+    switch (unk_58) {
+    case 0:
+        return "FrontEnd/Screen/EnglishUKTopBG";
+    case 1:
+        return "FrontEnd/Screen/FrenchTopBG";
+    case 2:
+        return "FrontEnd/Screen/GermanTopBG";
+    case 3:
+        return "FrontEnd/Screen/ItalianTopBG";
+    case 4:
+        return "FrontEnd/Screen/SpanishTopBG";
+    }
+    return "FrontEnd/Screen/EnglishUKTopBG";
+}
+
+const char* Unk_ov003_02104ae0::vf11() {
+    if (data_020f35e0->func_0203e0a0() == 1) {
+        return "FrontEnd/Screen/LanguageSelectUSBottomBG";
+    }
+    return "FrontEnd/Screen/LanguageSelectBottomBG";
+}
+
+// Sets the language for the screen's index i (the texts' and the current profile's).
+BOOL Unk_ov003_02104ae0::func_021043cc(int i) {
+    s32 lang;
+    switch (i) {
+    case 0:
+        if (data_020f35e0->func_0203e0a0() == 1) {
+            lang = 1;
+        } else {
+            lang = 0;
+        }
+        break;
+    case 1:
+        lang = 2;
+        break;
+    case 3:
+        lang = 3;
+        break;
+    case 2:
+        lang = 4;
+        break;
+    case 4:
+        lang = 5;
+        break;
+    default:
+        lang = 0;
+        break;
+    }
+    func_0208a6dc(data_020ffbe0, lang);
+    Unk_02042600* q = data_020f361c;
+    if (q->unk_01 != 0) {
+        func_020afa38((Unk_020b00a4*)q->unk_04[q->unk_02 * 3].unk_00, lang);
+    }
+    return TRUE;
+}
+
+// The screen's index of the current profile's language, or else the texts'.
+// REVISIT: kept out of vf3 (its only caller here) with dont_inline; the original perhaps had another caller.
+#pragma dont_inline on
+s32 Unk_ov003_02104ae0::func_02104364() {
+    s32 lang = -1;
+    Unk_02042600* q = data_020f361c;
+    if (q->unk_01 != 0) {
+        lang = ((Unk_020b00a4*)q->unk_04[q->unk_02 * 3].unk_00)->unk_08;
+    }
+    if (lang < 0) {
+        lang = data_020ffbe0->unk_00;
+    }
+    if (lang < 0) {
+        lang = 0;
+    }
+    switch (lang) {
+    case 0:
+        return 0;
+    case 2:
+        return 1;
+    case 4:
+        return 2;
+    case 3:
+        return 3;
+    case 5:
+        return 4;
+    }
+    return 0;
+}
+#pragma dont_inline reset

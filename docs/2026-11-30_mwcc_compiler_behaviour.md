@@ -1750,3 +1750,21 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   expansion is compiled; a `static` (not inline) helper defined after every function, which both callers still
   inline, has its strings first among the ordinary functions', and its unreferenced copy is dropped by the link.
   An inline member function (external linkage) gives each string its own 4-aligned item instead.
+
+## Found with overlay 3's language select (`0x0210435c`, 2026-12-10)
+
+- **Stack places: the named locals first, in the order of their declarations (blocks included), then the
+  temporaries in the order they appear, then the locals and temporaries of the inline functions, in the order of
+  their calls.** Seen in vf7 (`0x021044ec`): `b` (named) 8, a temporary 12, a node named in an inline helper 16, the
+  temporaries of a second inline helper 20, 24, 28. Named in a block of vf7 the node took 12.
+- **A `Unk_020ba574_Ptr` temporary is released with its pointer read again from the slot**, even when the
+  expression just read it; a named local's release reuses the register (the ROM's form at `0x02104548`). A helper
+  taking it by `const&` or a member function on the temporary gives the reloads too; one taking it by value is not
+  inlined.
+- **Two file-static arrays in DTCM (`#pragma section DTCM`) are two `.dtcm.bss` sections, in the reverse of their
+  definitions**; the `__sinit` constructs them in the order of their definitions.
+- **A function called once is not always inlined**: a non-static member with a `switch` called from vf7 stayed a
+  call; a similar one (also a `switch`) called from the 3-statement vf3 was inlined, static or not. `#pragma
+  dont_inline on` around its definition keeps it out.
+- **`switch` with `case 1:` before `case 0:`** compares in ascending order but lays out the bodies in source order
+  (`0x021046c0`); an `if`/`else if` chain on the same values lays them out the other way.

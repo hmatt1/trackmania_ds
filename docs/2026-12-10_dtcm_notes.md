@@ -65,7 +65,7 @@ pointer in its class's file (`// REVISIT:` there: read from the order, not shown
 | `.bss` `0x027e0ba4` | `unk_020a7318.o` | table above | yes |
 | `.bss` `0x027e0ba8` | `unk_020aa35c.o` | table above | yes |
 | `.bss` `0x027e0bac..0x027e0bbc` | four overlay 2 objects | table above | no: overlay 2 is not built from source |
-| `.bss` `0x027e0bbc..0x027e0bfc` | an overlay 3 object | `__sinit_ov003_02121970` (overlay 3's `.init`) constructs all eight; `func_ov003_0210469c` passes them as positions to `func_02090de8` | no: overlay 3 is not built from source |
+| `.bss` `0x027e0bbc..0x027e0bfc` | `unk_ov003_0210435c.o` (the language select) | `__sinit_ov003_02121970` (overlay 3's `.init`) constructs all eight; `func_ov003_0210469c` (its vf8) passes them as positions to `func_02090de8` | yes (2026-12-10): two arrays, the US region's three and the others' five (`docs/2026-12-10_object_ov003_0210435c_notes.md`) |
 | `.bss` `0x027e0bfc..0x027e0c04` | overlay 3 objects | table above | no |
 | `.bss` `0x027e0c04..0x027e0c20` | none: padding | `0x027e0c00` is a pointer; the template aligns the block's end to 32 (`0xc20` = 97 * 32), and `SDK_SECTION_ARENA_DTCM_START` is `0x027e0c20` | no |
 

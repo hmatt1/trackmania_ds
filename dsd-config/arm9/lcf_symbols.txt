@@ -99,3 +99,4 @@ replace unk_020aa35c_dtcm.o(.bss) -> unk_020aa35c.o(.dtcm.bss) in .dtcm
 replace unk_02063748_dtcm.o(.bss) -> unk_02063748.o(.dtcm.bss) in .dtcm
 replace unk_02053314_dtcm.o(.bss) -> unk_02053314.o(.dtcm.bss) in .dtcm
 replace unk_ov002_0211e7ac_dtcm.o(.bss) -> unk_ov002_0211e7ac.o(.dtcm.bss) in .dtcm
+replace unk_ov003_0210435c_dtcm.o(.bss) -> unk_ov003_0210435c.o(.dtcm.bss) in .dtcm

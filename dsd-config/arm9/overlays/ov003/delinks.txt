@@ -52,6 +52,13 @@ src/unk_ov003_02103f74.o:
     .text       start:0x02103f74 end:0x0210435c
     .data       start:0x021230d4 end:0x0212324c
 
+src/unk_ov003_0210435c.o:
+    complete
+    .text       start:0x0210435c end:0x02104afc
+    .init       start:0x02121970 end:0x021219fc
+    .ctor       start:0x02121c20 end:0x02121c24
+    .data       start:0x0212324c end:0x02123394
+
 src/unk_ov003_02104afc.o:
     complete
     .text       start:0x02104afc end:0x02104d2c

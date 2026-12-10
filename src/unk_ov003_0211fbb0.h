@@ -36,7 +36,9 @@ struct Unk_ov003_02112a20 : Unk_02042750 {
     virtual void vf5(int arg);
     virtual void vf6(u32 flags);
     virtual void vf7(int arg);  // 0x020d058c passes its argument on; 0x0211043c does not read it
-    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    // Inline (empty): its copy is overlay 3's 0x02104a90, in the language select's object (0x0210435c), which calls
+    // it first; the callers do not inline it.
+    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
     virtual void vf9() {}                // 0x020c5d9c
     // The top and bottom backgrounds' names (none here): inline, their copies are overlay 3's 0x02101954 and
     // 0x021093b0, in the objects 0x021013f8 and 0x02109380 that need them first.
