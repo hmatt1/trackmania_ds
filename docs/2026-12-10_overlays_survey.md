@@ -298,6 +298,7 @@ Overlay 3:
 | `0x02117e0c`..`0x02117fd0` | delete data menu, vtable `0x021253fc`, `Unk_ov003_02117fb8` | done (`src/unk_ov003_02117e0c.cpp`) |
 | `0x02117fd0`..`0x02118458` | the shop lists' base class `Unk_ov003_02118444` (vf28 adds a thing to buy), `.data` `0x02125508`..`0x02125634` | done (`src/unk_ov003_02117fd0.cpp`) |
 | `0x02119374`..`0x021196dc` | the shop's environment menu: base `Unk_ov003_02125b38` and `Unk_ov003_02119414`/`021193f4`/`021193d4` (with the `0x40` pairs and the nine ARM vf27..vf29 copies up to `0x021196dc`), `.data` `0x02125b38`..`0x02125e04` | done (`src/unk_ov003_02119374.cpp`) |
+| `0x021196dc`..`0x02119e44` | the shop's purchase confirmation `Unk_ov003_02119e20` (index `0x79`, all ARM), `.data` `0x02125e04`..`0x02125f50` | done (`src/unk_ov003_021196dc.cpp`) |
 | `0x0211bc88`..`0x0211bd7c` | the menu state `Unk_027e0c00` (`data_027e0c00`): its accessors and constructor, ARM, no data | done (`src/unk_ov003_0211bc88.cpp`) |
 | `0x0211bd7c`..`0x0211bf74` | time of day menu `Unk_ov003_0211bf5c`, `.data` `0x02126488`..`0x021265a8` | done (`src/unk_ov003_0211bd7c.cpp`) |
 

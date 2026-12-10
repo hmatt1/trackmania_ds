@@ -1966,3 +1966,12 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   `char name[11] = {0};` expanded three times in one function (once on its own, twice in loops) gave three 11-byte
   buffers and the ROM's 60-byte frame; the same code written out in the function shared fewer places (44 bytes). A
   frame bigger than the function's own locals explain is a sign of inlined helpers.
+
+## Found with overlay 3's shop purchase confirmation (`0x021196dc`, 2026-12-10)
+
+- **ARM `switch` over a few close values becomes a jump table** (`sub; cmp; addls pc, pc, r0, lsl #2`) even with
+  six cases; the ROM's chain of `cmp`/`bne` in source order is an if/else-if chain. With three cases on `0..2` the
+  `switch` became a compare tree, again not the ROM's chain.
+- **A local declared first can take a saved register it does not need**: `u32 kind = x & 7;` (not live across a
+  call) declared before three pointers that are kept a saved register and pushed one more; declared after them it
+  stayed in a scratch register.

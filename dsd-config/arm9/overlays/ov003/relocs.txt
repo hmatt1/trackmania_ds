@@ -4015,11 +4015,11 @@ from:0x0211a440 kind:load to:0x02126013 module:overlay(3)
 from:0x0211a444 kind:load to:0x027e0bfc module:dtcm
 from:0x0211a458 kind:arm_call_thumb to:0x02112880 module:overlay(3)
 from:0x0211a460 kind:arm_call_thumb to:0x02077280 module:main
-from:0x0211a46c kind:load to:0x02125f58 module:overlay(3)
+from:0x0211a46c kind:load to:0x02125f50 add:0x8 module:overlay(3)
 from:0x0211a480 kind:arm_call_thumb to:0x02112880 module:overlay(3)
-from:0x0211a48c kind:load to:0x02125f58 module:overlay(3)
+from:0x0211a48c kind:load to:0x02125f50 add:0x8 module:overlay(3)
 from:0x0211a49c kind:arm_call_thumb to:0x02112a20 module:overlay(3)
-from:0x0211a4b0 kind:load to:0x02125f58 module:overlay(3)
+from:0x0211a4b0 kind:load to:0x02125f50 add:0x8 module:overlay(3)
 from:0x0211a4bc kind:load to:0x02126088 module:overlay(3)
 from:0x0211a4c8 kind:load to:0x021260a8 module:overlay(3)
 from:0x0211a4ea kind:thumb_call to:0x02077288 module:main
