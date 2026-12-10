@@ -60,6 +60,8 @@ All game code.
 - **Tiny classes in overlay 2.** `0x021275d8`..`0x02128448`: 56 ARM functions of `0x3c`..`0x4c` bytes, each
   the only slot of a vtable (`0x0212dd6c`..`0x0212e000`, 12 bytes apart), with their other slots' functions at
   `0x021284e0`..`0x02128960`. Probably one file (one class per track piece kind); not cut finer here.
+  Correction (2026-12-10): 57 classes (from `0x02127598`), the ARM inline copies of the Thumb unit with
+  `_ZN18Unk_ov002_0212e678C1Ev` (`0x02126e44`..); see `docs/2026-12-10_object_ov002_021275d8_notes.md`.
 - **Small static helpers after the constructor.** A function only the constructor refers to can come after it
   (`0x021004a4`, 6 bytes, Thumb, stored by `0x02100468`): a static function defined first in the file is emitted
   last. Such a function belongs to the object before it (ov003's hot seat screen ends at `0x021004ac`).
