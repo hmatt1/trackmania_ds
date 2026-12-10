@@ -8,7 +8,7 @@
 // here.
 //
 // The file is named after 0x020c45f8, where the unit was thought to start: that function, the 0x48 bytes before D1,
-// is the last one of the object before this (the editor's settings, docs/drafts/unk_020c2230.cpp.txt):
+// is the last one of the object before this (the editor's settings, src/unk_020c2230.cpp):
 // Unk_Ptr<Unk_0208f1e8>'s destructor, emitted after that class's constructor.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>

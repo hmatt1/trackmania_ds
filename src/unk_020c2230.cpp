@@ -15,7 +15,7 @@
 
 #include "unk_020bb914.h"
 #include "unk_02042600.h"
-#include "unk_0208a344.h"
+#include <cstdio>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -109,31 +109,11 @@ static inline void Unk_020c4580_setMode(u8* p) {
     g->unk_24A9 = b != 1;
 }
 
-// minutes:seconds:hundredths, as 0x020c4fac (src/unk_020c4f64.cpp) without the sign.
-static inline void Unk_020c4580_time(fx32 time, char* buf) {
-    if (time < 0) {
-        time = 0;
-    } else if (time >= 0x176ffd7) {
-        time = 0x176ffd7;
-    }
-    if (time == 0) {
-        func_0208a344(buf, 10, "--:--:--");
-    } else {
-        s32 seconds = time >> FX32_SHIFT;
-        fx32 frac = time - (seconds << FX32_SHIFT);
-        s32 minutes = seconds / 60;
-        seconds -= minutes * 60;
-        func_0208a344(buf, 10, "%.2d:%.2d:%.2d", minutes, seconds, FX_MulInline(frac, FX32_CONST(100)) >> FX32_SHIFT);
-    }
-}
-
-static inline void Unk_020c4580_count(u8 n, char* buf) {
-    if (n == 0xff) {
-        func_0208a344(buf, 4, "--");
-    } else {
-        func_0208a344(buf, 4, "%d", n);
-    }
-}
+// The three values' texts; both are inlined into func_020c291c. They are defined at the end of the file, the counts'
+// last: the string pool has "--" and "%d" before "--:--:--", and it is filled in the order the functions are
+// compiled, the file's last first.
+static void Unk_020c4580_count(u8 n, char* buf);
+static void Unk_020c4580_time(fx32 time, char* buf);
 
 Unk_020c4580::Unk_020c4580() : Unk_020bb914(0x6d), unk_B4(0) {}
 
@@ -177,8 +157,8 @@ void Unk_020c4580::vf4(int arg) {
     func_ov002_02105bac(data_ov002_0212e240, arg);
     Unk_020bb914::vf4(arg);
     s32 id;
-    // REVISIT: 9 rows differ here: the ROM keeps the selected node's pointer in r0 (and so reloads it once in the
-    // release), this gives r1. No form of the read tried so far changes it (see the notes).
+    // The selected node's id. The node is released right after its pointer was read: the ROM decrements through a
+    // second read of the pointer and tests the count through the first (Unk_Ptr's destructor, src/unk_0208a960.h).
     {
         Unk_Ptr<Unk_02090a08> t = func_020b9428();
         Unk_Ptr<Unk_0208e034> n = t.ptr->func_020ba574();
@@ -552,5 +532,31 @@ void Unk_020c4580::func_020c291c() {
         unk_D4->func_0208ea54(1);
         unk_D8->func_0208ea54(1);
         break;
+    }
+}
+
+// minutes:seconds:hundredths, as 0x020c4fac (src/unk_020c4f64.cpp) without the sign.
+static void Unk_020c4580_time(fx32 time, char* buf) {
+    if (time < 0) {
+        time = 0;
+    } else if (time >= 0x176ffd7) {
+        time = 0x176ffd7;
+    }
+    if (time == 0) {
+        snprintf(buf, 10, "--:--:--");
+    } else {
+        s32 seconds = time >> FX32_SHIFT;
+        fx32 frac = time - (seconds << FX32_SHIFT);
+        s32 minutes = seconds / 60;
+        seconds -= minutes * 60;
+        snprintf(buf, 10, "%.2d:%.2d:%.2d", minutes, seconds, FX_MulInline(frac, FX32_CONST(100)) >> FX32_SHIFT);
+    }
+}
+
+static void Unk_020c4580_count(u8 n, char* buf) {
+    if (n == 0xff) {
+        snprintf(buf, 4, "--");
+    } else {
+        snprintf(buf, 4, "%d", n);
     }
 }

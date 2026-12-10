@@ -93,6 +93,20 @@ inline void Unk_release(T* p) {
         delete static_cast<Unk_020065f0*>(p);
     }
 }
+// REVISIT: the destructor's release. The count is decremented through the pointer's slot read again as a base pointer,
+// and tested (and the object deleted) through the value passed in. That is what the ROM does where a named local is
+// released right after its pointer was read, with no call in between (the editor's vf4 0x020c41f6, the base screen's
+// vf25 0x020b9ca4): the test and the count go through the first read, the decrement through a second one. Everywhere
+// else it compiles as the one-argument form does. The cast is what keeps the second read apart; what the original
+// had there (a base class holding a Unk_020065f0*, a helper taking the slot) is not known. The assignments keep the
+// one-argument form: with this one a member's slot address becomes a value of its own (0x020910bc grows).
+template <class T>
+inline void Unk_release(T* p, Unk_020065f0** slot) {
+    (*slot)->refCount--;
+    if (p->refCount == 0) {
+        delete static_cast<Unk_020065f0*>(p);
+    }
+}
 template <class T>
 struct Unk_Ptr {
     T* ptr;
@@ -109,7 +123,7 @@ struct Unk_Ptr {
     }
     ~Unk_Ptr() {
         if (ptr != 0) {
-            Unk_release(ptr);
+            Unk_release(ptr, (Unk_020065f0**)&ptr);
         }
     }
     Unk_Ptr& operator=(const Unk_Ptr& o) {

@@ -975,10 +975,24 @@ Also found linking these:
   So one `Unk_Ptr` gives both patterns: write `t->` / `t.get()` where the ROM keeps the pointer, `.ptr` or a temporary
   where it reloads. This replaced the per-file aliases returning `Unk_0203fb84_T` (`func_0208c1d4` in the choice
   node, `func_020b9428` in `unk_020ce8c4.cpp`) and the `Unk_0203fb84_T` titles of four screens.
-  **Open (2026-12-09):** a third pattern, at ten sites of the ROM (list in `docs/2026-12-09_object_020c2230_notes.md`):
-  a named local read just before its release, with no call in between, is tested and counted through the first load
-  and decremented through a second. No source shape gives it under any 1.2 build; every 2.0 and dsi build gives it
-  for `Unk_0203fb84_T`'s shape. It is what keeps `unk_020c2230`, `unk_0208a960` and `unk_020b8b00` from linking.
+  **A third pattern (solved 2026-12-09)**, at ten sites of the ROM (list in
+  `docs/2026-12-09_object_020c2230_notes.md`): a named local read just before its release, with no call in between,
+  is tested and counted through the first load and decremented through a second. It comes from a decrement that
+  reads the pointer's slot through a cast pointer while the test and the delete use the value:
+  `Unk_release(ptr, (Unk_020065f0**)&ptr)` with `(*slot)->refCount--; if (p->refCount == 0) delete p;`
+  (`Unk_Ptr`'s destructor, `src/unk_0208a960.h`). The same shape leaves the two patterns above as they were.
+- **Reads of one slot are merged whatever the source calls them, unless one goes through a cast pointer.** `ptr`,
+  `get()`, `operator->`, `T*& r = ptr`, a local copy, a helper's parameter: 5,400 destructor shapes built from these
+  gave ten load patterns, and within a pattern the form of the decrement changed nothing. A read as
+  `*(Base**)&ptr`, `(Base*&)ptr` or `*(Base**)this` is a load of its own and is not replaced by a value already in a
+  register; a union member of the other type or a `static_cast` of the value is merged like the rest. Where the ROM
+  loads a slot again that it still holds in a register, with no store or call in between, look for a cast of the
+  slot's address (a base class's view of a member, a helper taking the slot as another type).
+- **Where the cast read is written matters.** Directly in the destructor (`T* p = ptr; (*(Base**)&ptr)->refCount--;
+  if (p->refCount == 0) delete p;`) `p` is a variable everywhere and the locals that are not read lose their reload
+  after the store; as a parameter of an inline release function (`rel(ptr, (Base**)&ptr)`) the value is still
+  re-read where the ROM re-reads it. In `operator=` the slot's address then becomes a value of its own for a member
+  (`m->unk_04[i] = new ...` in `0x020910bc`: 12 bytes more), so only the destructor has it.
 
 ## Found finishing the race result screens (`0x020bdbf0`) (2026-12-07)
 
@@ -1189,6 +1203,17 @@ One ARM function, 109 rows off in registers and scheduling with the same size; n
 - **Where a statement stands against an inline call's stores decides more than its form in ARM code**: the `if`
   clamp before the first sprite's setter was 112 rows, after it 33; the hundredths as two statements
   (`h = FX_Mul(..); h >>= 12;`) 122.
+
+## Found linking the editor's settings (`0x020c2230`, 2026-12-09)
+
+- **The string pool is filled in the order the functions are compiled (the file's last first), and an inline
+  function's strings when it is first expanded**, not where it is defined. Two helpers used by the file's last
+  function, the first one's strings after the second one's in the ROM: swapping their definitions before the user
+  changed nothing (`static inline` or `static`), swapping the uses changed the code. Defined after the user (plain
+  `static`, declared before it, still inlined) their strings are pooled when they are compiled themselves, the last
+  one's first.
+- **`match.py compare` passed a call to the wrong function** (`func_0208a344` for `snprintf`, same arguments): only
+  the ROM compare shows a call target.
 
 ## Found finishing the record reader (`0x020d0da0`, 2026-12-09)
 
