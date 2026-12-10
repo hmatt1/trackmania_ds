@@ -1,8 +1,5 @@
-// 0x020ce248..0x020ce8c4 (.text), 0x020e4cf4..0x020e4d30 (.data): one translation unit with 0x020cdfec, Thumb code
-// except for the four ARM functions at its start (defined last here, between nitro/code32.h and nitro/codereset.h).
-// REVISIT: 0x020cdfec (func_020cdfec, the first of them) does not match yet and is left out of the unit; its draft is
-// docs/drafts/unk_020cdfec.cpp.txt (docs/2026-12-07_object_020cdfec_notes.md). Put it back at the end of this file
-// and start the unit at 0x020cdfec once it matches.
+// 0x020cdfec..0x020ce8c4 (.text), 0x020e4cf4..0x020e4d30 (.data): one translation unit, Thumb code except for the
+// four ARM functions at its start (defined last here, between nitro/code32.h and nitro/codereset.h).
 //
 // Unk_020ce7e4: a time shown with nine sprites (Unk_02070894) of the cell "HUD/Cell/SplitTimeSprites", only used by
 // overlay 2's code. unk_00[1], [2] are the minutes' digits, [4], [5] the seconds', [7], [8] the hundredths', [3] and
@@ -226,6 +223,35 @@ void Unk_020ce7e4::func_020ce248(fx32 t) {
     unk_2C = t;
     if (unk_44 == 0) {
         func_020cdfec();
+    }
+}
+
+void Unk_020ce7e4::func_020cdfec() {
+    fx32 time = unk_2C;
+    if (time < 0) {
+        time = 0;
+    } else if (time >= 0x176ffd7) {
+        time = 0x176ffd7;
+    }
+    s32 seconds = time >> FX32_SHIFT;
+    time -= seconds << FX32_SHIFT;
+    s32 minutes = seconds / 60;
+    seconds -= minutes * 60;
+    s32 hundredths = FX_Mul(time, FX32_CONST(100)) >> FX32_SHIFT;
+    unk_00[0]->setUnk46(unk_3C);
+    unk_00[1]->setUnk46(unk_34 + (minutes / 10 >= 10 ? 9 : minutes / 10));
+    unk_00[2]->setUnk46(unk_34 + minutes % 10);
+    unk_00[3]->setUnk46(unk_38);
+    unk_00[4]->setUnk46(unk_34 + seconds / 10);
+    unk_00[5]->setUnk46(unk_34 + seconds % 10);
+    unk_00[6]->setUnk46(unk_38);
+    unk_00[7]->setUnk46(unk_34 + hundredths / 10);
+    unk_00[8]->setUnk46(unk_34 + hundredths % 10);
+    for (int i = 0; i < 9; i++) {
+        unk_00[i]->unk_4D = unk_4C;
+    }
+    if (unk_00[0].ptr != 0) {
+        unk_00[0]->unk_10 = (unk_40 && unk_3C != 37) ? 1 : 0;
     }
 }
 

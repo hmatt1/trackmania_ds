@@ -1139,3 +1139,20 @@ with `windows/regions.py` (rows differing per region, variants in parallel, hill
   read written out folds the load again; three different forms swap the base and offset registers. Where the ROM
   reloads a field it could have kept, or forms an address it already has, look for a small accessor on the class.
 
+
+## Found finishing the split time sprites (`0x020cdfec`, 2026-12-09)
+
+One ARM function, 109 rows off in registers and scheduling with the same size; no register lever was needed.
+
+- **Look for a matched function that does the same computation and copy its statements before trying levers.** The
+  time text's function (`0x020c4fac`, src/unk_020c4f64.cpp) clamps and splits a time the same way; its statements
+  (`seconds = time >> 12; time -= seconds << 12; minutes = seconds / 60; seconds -= minutes * 60;` then the
+  hundredths) took the draft from 109 rows to 33. The draft had a variable for each part (`whole`, `mins`, `secs`,
+  the fraction inside the `FX_Mul`) and a local for each digit: a variable that is updated in place
+  (`time -= ...`, `seconds -= ...`) is not the same to the allocator and the ARM scheduler as a new one holding
+  the same value, and 120 orders of the digit locals had not shown it.
+- **A clamp in a conditional expression against an `if` on a local:** `a + (m / 10 >= 10 ? 9 : m / 10)` gives the
+  ROM's code; `d = m / 10; if (d >= 10) d = 9;` leaves 33 rows (same size), and `MATH_MIN(m / 10, 9)` 2 rows.
+- **Where a statement stands against an inline call's stores decides more than its form in ARM code**: the `if`
+  clamp before the first sprite's setter was 112 rows, after it 33; the hundredths as two statements
+  (`h = FX_Mul(..); h >>= 12;`) 122.
