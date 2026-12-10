@@ -161,3 +161,5 @@ Done 2026-12-10: `0x020aacb0`..`0x020abbc8` is `src/unk_020aacb0.cpp` and `src/u
 Done 2026-12-10: `0x020abbc8`..`0x020ac838` is `src/unk_020abbc8.cpp` and `src/unk_020ac714.cpp` (Unk_020ac75c, the camera of kind 2, "Chase2"; class in `src/unk_020abbc8.h`), linked without vf7 `0x020abe68` (a draft, 80 instructions off: `docs/drafts/unk_020abbc8_vf7.cpp.txt`), 7 of 8 (`docs/2026-12-10_object_020abbc8_notes.md`).
 
 Done 2026-12-10: `0x020ac838`..`0x020aca90` is `src/unk_020ac838.cpp` (Unk_020e2b7c, the camera of kind 4), linked, 6 of 6 (`docs/2026-12-10_object_020ac838_notes.md`).
+
+Done 2026-12-10: `0x020aca90`..`0x020af860` is `src/unk_020aca90.cpp` (Unk_020ffcac, the interface's sprite table, and the functions making texts and buttons at fixed places), linked, 14 of 14, with `.data` and `data_020ffcac`; its static initialiser `0x020d40f4` and the `.bss` `0x020ffcb0`..`0x020ffd00` are still the ROM's (`docs/2026-12-10_object_020aca90_notes.md`). The cameras' range `0x020aac48`..`0x020af860` is all linked except the two chase cameras' vf7s (drafts).

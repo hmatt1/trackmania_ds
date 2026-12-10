@@ -1417,3 +1417,31 @@ the expression, its operands and its locals over three passes had left it at 5.
   with `_ZTV<base>__<vbase>_at_<n>`, its copy is kept and refers to the base's D0, D1 and their thunks; if the
   ROM's copies of those are in an object not yet from source, give them their names with `multidef`, or the link
   takes the first source object's copies and everything after it moves.
+
+## Found with the cameras and the sprite table (`0x020aac48`..`0x020af860`, 2026-12-10)
+
+- **Temporaries get their stack slots after all named locals**, whatever their place in the code. In
+  `0x020ace10` a cell name used for one entry only sits after the 26 function-scope names in the frame (sp+0x64,
+  where the names are at sp+4..0x60): written as a temporary (`set(e[0], Unk_H(""), ...)`, destroyed at the end of
+  the statement) it gets the ROM's slot; as a named local in a `{ }` block it takes the first slot. Likewise in
+  `0x020abe68` the axis and up vectors only fit the frame as temporaries (`&V(0, FX32_ONE, 0)`, which mwcc
+  accepts), after a negated vector the code makes before them.
+- **Inline constructor of a base class: initializer list first, then the body.** `Unk_020e1afc(s32 kind)`'s ROM
+  order (04, 08, 0C, 10, 14..1C, 20..34, then `MTX_Identity43`) needs only the first four in the initializer list
+  and the rest assigned in the body; with `unk_14()` or all of them in the list, the zeros of 20..34 came before
+  14..1C.
+- **A unit can be linked around one unmatched function in its middle**: two files, the first with the `.data`
+  (vtable and strings). The vtable goes with the class's key function, so declare a function the first file defines
+  (here `vf6`) before the destructor in the class, and define the destructor in the second file; the second file
+  then writes no vtable and no copies of the inline virtuals. A header holding the class must be included after
+  `<nitro/code32.h>` for ARM inline functions, with `<nitro.h>` and the base's header included before
+  `code32.h` (an SDK header resets the mode).
+- **The `.bss` order of ten 8-byte statics with constructors** (`Unk_Vec2`, src/unk_020aca90.cpp) did not follow
+  their definition order or its reverse, and stayed the same when they were renamed, declared first in another
+  order (`extern`), or each defined before the function using it. Adding one unused static before them (any size:
+  `u8`, `u16` and `u32` gave the same order; an `Unk_Vec2` another) reordered them all. The initialiser keeps the
+  definition order, so a ROM's `.init` fixes that order and its `.bss` order then depends on something else in the
+  file not yet found. Left to the ROM there.
+- **A destructor copy placed before the constructor** (`0x020af82c`, then the constructor `0x020af838`): an inline
+  destructor first needed by the constructor's `__cxa_vec_ctor` comes out after it; defined out of line right after
+  the constructor, it comes before it.
