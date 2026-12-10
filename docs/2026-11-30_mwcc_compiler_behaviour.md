@@ -1045,6 +1045,7 @@ Ruled out (no change in the small files or the drafts):
   casts, `*(buf + k)`, nested blocks for the two counted pointers, `(*p).f`, `!p ? -1 : ...`, `?:` on `.ptr`,
   `get()` in the test, an `(s32)` cast on the field. These come from the order the front end numbers its temporaries
   (and, for vf4, which load of the pointer the release reuses), not from the colouring of named values.
+  (2026-12-09: the record reader's was a second inline function; see "Found finishing the record reader".)
 
 ## Found in the long ARM run's small objects (`0x020a6050`..`0x020a759c`, 2026-12-07)
 
@@ -1156,3 +1157,22 @@ One ARM function, 109 rows off in registers and scheduling with the same size; n
 - **Where a statement stands against an inline call's stores decides more than its form in ARM code**: the `if`
   clamp before the first sprite's setter was 112 rows, after it 33; the hundredths as two statements
   (`h = FX_Mul(..); h >>= 12;`) 122.
+
+## Found finishing the record reader (`0x020d0da0`, 2026-12-09)
+
+One ARM function (`0x020d0ec8`), 5 rows off in the scratch registers of one inlined 1-bit read; about 60 rewrites of
+the expression, its operands and its locals over three passes had left it at 5.
+
+- **An inline function that calls a second inline function is not the same to the allocator as the same expression
+  written in it.** `readBits` with `v |= readBit(buf) << i;` in its loop, and `readBit` holding the bit's expression
+  and the position's increment, gives the ROM's scratch registers where the loop is unrolled for one bit; with the
+  expression in the loop the results take each other's registers. The loops that are not unrolled (8 bits) are the
+  same either way, so 20 of the 21 reads said nothing about it. Where an inlined helper matches everywhere but in
+  one folded or unrolled use, try splitting it into two inline functions at the natural seam (one item / n items)
+  before varying the expression.
+- **Calling the inner function directly is something else again** (`readBit(buf)` for the one bit: 16 rows). The
+  ROM's `orr r1, r3, r1, lsr r9` with r3 = 0 shows the outer function's `v = 0`: an OR with a zero in a register
+  is the trace of an unrolled accumulating loop.
+- **The cut-down method also tells when the statement is not the place to look.** With each statement of the
+  function removed in turn, only the removal of the read before it changed the 1-bit read's registers: nothing
+  about `out->unk_01 = ...` or what follows it decides them, so the variants had to be on the helper.

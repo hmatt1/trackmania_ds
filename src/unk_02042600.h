@@ -215,12 +215,19 @@ struct Unk_02042720 {
     Unk_02042720() : unk_444(0) {}
     virtual ~Unk_02042720() {}
 
+    // One bit from buf at unk_1800. readBits goes through it: with the bit's expression written in readBits' loop the
+    // 1-bit read of 0x020d0ec8 takes other scratch registers.
+    u32 readBit(const u8* buf) {
+        u32 b = (buf[unk_1800 >> 3] & (1u << (unk_1800 & 7))) >> (unk_1800 & 7);
+        unk_1800++;
+        return b;
+    }
+
     // n bits from buf at unk_1800, the first one lowest.
     u32 readBits(const u8* buf, u32 n) {
         u32 v = 0;
         for (u32 i = 0; i < n; i++) {
-            v |= ((buf[unk_1800 >> 3] & (1u << (unk_1800 & 7))) >> (unk_1800 & 7)) << i;
-            unk_1800++;
+            v |= readBit(buf) << i;
         }
         return v;
     }

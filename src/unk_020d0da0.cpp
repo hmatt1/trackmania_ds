@@ -1,6 +1,4 @@
-// 0x020d0da0..0x020d1bdc (.text): one translation unit, all ARM code. Linked as 0x020d1434..0x020d1bdc: its first two
-// functions, 0x020d0da0 and 0x020d0ec8 (the record reader), are still in the dsd gap under their C++ names (draft:
-// docs/drafts/unk_020d0da0.cpp.txt, notes: docs/2026-12-07_object_020d0da0_notes.md).
+// 0x020d0da0..0x020d1bdc (.text): one translation unit, all ARM code.
 //
 // Unk_02042720 (src/unk_02042600.h, data_020ffdc8): 60 records (Unk_02093828) and two save buffers. The slot table at
 // data_020f361c->unk_04[9] (Unk_020b5344) gives a record's index and a buffer's size. The functions come in the
@@ -25,7 +23,7 @@ u32 func_020b529c(Unk_02042710* p);
 
 // ---- the unit ----
 
-// REVISIT: the ROM inlines none of the unit's functions into another (only the inline readBits); auto_inline off is a
+// REVISIT: the ROM inlines none of the unit's functions into another (only the inline readBits and readBit); auto_inline off is a
 // stand-in for whatever kept them apart.
 #pragma auto_inline off
 
@@ -198,6 +196,43 @@ void Unk_02042720::func_020d1434(u8* dst, const u8* src) {
     for (int j = 0; j < 24; j += 2) {
         dst[j] = src[i++];
     }
+}
+
+void Unk_02042720::func_020d0ec8(const u8* buf, Unk_02093828* out) {
+    unk_1800 = 0;
+    for (int i = 0; i < 12; i++) {
+        out->unk_14[i] = readBits(buf, 8);
+        out->unk_20[i] = readBits(buf, 8);
+    }
+    out->unk_14[11] = 0;
+    out->unk_20[11] = 0;
+    out->unk_00 = readBits(buf, 8);
+    out->unk_01 = readBits(buf, 1);
+    out->unk_02 = readBits(buf, 8);
+    out->unk_04 = readBits(buf, 2);
+    out->unk_08 = readBits(buf, 2);
+    out->unk_0C = readBits(buf, 4);
+    out->unk_2C = readBits(buf, 7);
+    out->unk_30 = readBits(buf, 4);
+    out->unk_34 = readBits(buf, 5);
+    out->unk_38 = readBits(buf, 5);
+    out->unk_3C = readBits(buf, 6);
+    out->unk_40 = readBits(buf, 6);
+    out->unk_10 = func_020d0da0(buf);
+    out->unk_44 = func_020d0da0(buf);
+    out->unk_48 = func_020d0da0(buf);
+    out->unk_4C = func_020d0da0(buf);
+    out->unk_50 = readBits(buf, 8);
+    out->unk_51 = readBits(buf, 8);
+    out->unk_52 = readBits(buf, 8);
+    out->unk_03 = readBits(buf, 7);
+}
+
+u32 Unk_02042720::func_020d0da0(const u8* buf) {
+    u32 v = readBits(buf, 8) << 24;
+    v |= readBits(buf, 8) << 16;
+    v |= readBits(buf, 8) << 8;
+    return v | readBits(buf, 8);
 }
 
 #pragma auto_inline reset

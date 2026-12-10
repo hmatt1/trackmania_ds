@@ -1999,7 +1999,7 @@ src/unk_020d0ac0.o:
 
 src/unk_020d0da0.o:
     complete
-    .text       start:0x020d1434 end:0x020d1bdc
+    .text       start:0x020d0da0 end:0x020d1bdc
 
 src/unk_020d2f14.o:
     complete
