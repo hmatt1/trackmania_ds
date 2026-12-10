@@ -23,7 +23,11 @@ struct Unk_ov003_02112a20 : Unk_02042750 {
     s32 unk_18;
     s32 unk_1C;
     u8 unk_20;
-    u8 unk_21[0x2f - 0x21];
+    u8 unk_21[0x24 - 0x21];
+    // REVISIT: set by the network warning's vf3 (src/unk_ov003_02109380.cpp) before the base's; fx32 values.
+    fx32 unk_24;
+    fx32 unk_28;
+    u8 unk_2C[0x2f - 0x2c];
     // REVISIT: flags the screens set (src/unk_ov003_02106f30.cpp); what they do is not known.
     u8 unk_2F;
     u8 unk_30;

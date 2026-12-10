@@ -237,13 +237,13 @@ _ZN18Unk_ov003_021093683vf9Ev kind:function(thumb,size=0x2) addr:0x021091a8
 _ZN18Unk_ov003_021093683vf7Ei kind:function(thumb,size=0x9c) addr:0x021091ac
 _ZN18Unk_ov003_021093683vf8E7Unk_PtrI12Unk_02090a08ES2_ kind:function(thumb,size=0x120) addr:0x02109248
 _ZN18Unk_ov003_02109368C1Ev kind:function(thumb,size=0x18) addr:0x02109368
-func_ov003_02109380 kind:function(thumb,size=0x14) addr:0x02109380
-func_ov003_02109394 kind:function(thumb,size=0x1c) addr:0x02109394
+_ZN18Unk_ov003_0210963cD1Ev kind:function(thumb,size=0x14) addr:0x02109380
+_ZN18Unk_ov003_0210963cD0Ev kind:function(thumb,size=0x1c) addr:0x02109394
 _ZN18Unk_ov003_02112a204vf11Ev kind:function(arm,size=0x8) addr:0x021093b0 multidef
-func_ov003_021093b8 kind:function(thumb,size=0x108) addr:0x021093b8
-func_ov003_021094c0 kind:function(thumb,size=0x8) addr:0x021094c0
-func_ov003_021094c8 kind:function(thumb,size=0x48) addr:0x021094c8
-func_ov003_02109510 kind:function(thumb,size=0x12c) addr:0x02109510
+_ZN18Unk_ov003_0210963c3vf7Ei kind:function(thumb,size=0x108) addr:0x021093b8
+_ZN18Unk_ov003_0210963c3vf5Ei kind:function(thumb,size=0x8) addr:0x021094c0
+_ZN18Unk_ov003_0210963c3vf3Ei kind:function(thumb,size=0x48) addr:0x021094c8
+_ZN18Unk_ov003_0210963c3vf8E7Unk_PtrI12Unk_02090a08ES2_ kind:function(thumb,size=0x12c) addr:0x02109510
 _ZN18Unk_ov003_0210963cC1Ev kind:function(thumb,size=0x20) addr:0x0210963c
 func_ov003_0210965c kind:function(thumb,size=0x14) addr:0x0210965c
 func_ov003_02109670 kind:function(thumb,size=0x1c) addr:0x02109670
@@ -1086,7 +1086,7 @@ data_ov003_02123a23 kind:data(any) addr:0x02123a23
 _ZTV18Unk_ov003_0210963c kind:data(any) addr:0x02123a30
 data_ov003_02123a74 kind:data(any) addr:0x02123a74
 data_ov003_02123a88 kind:data(any) addr:0x02123a88
-data_ov003_02123a9c kind:data(any) addr:0x02123a9c
+_ZTV18Unk_ov003_021097bc kind:data(any) addr:0x02123a94
 data_ov003_02123ad8 kind:data(any) addr:0x02123ad8
 data_ov003_02123afc kind:data(any) addr:0x02123afc
 data_ov003_02123b24 kind:data(any) addr:0x02123b24
