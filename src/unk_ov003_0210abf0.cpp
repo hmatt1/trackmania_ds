@@ -1,0 +1,119 @@
+// Overlay 3, 0x0210abf0..0x0210afb4 (.text), 0x02123fd8..0x02124100 (.data): one translation unit, Thumb code but the
+// copies of the inline functions (ARM).
+//
+// The credits: Unk_ov003_0210af94 (index 0x53), derived from Unk_ov003_0210c048 (src/unk_ov003_0210c048.h), a screen
+// of texts that scroll up. vf15 makes the texts from the script "config/credits" (its table "credits": per line a
+// text, whether it is a text number, and the font); an empty line is a gap. vf25 (the end) fades the screens out
+// and vf4 then goes back to vf17's state (5).
+// The object starts with the copies of the class's inline functions and of the base's vf16, vf23 and vf24 (ARM),
+// then its Thumb functions in the reverse of their order here.
+// See docs/2026-12-10_object_ov003_0210abf0_notes.md. Names are placeholders except where the code shows what a thing
+// is.
+#include <nitro/types.h>
+#include <nitro/fx/fx.h>
+
+#include "unk_0208a960.h"
+#include "unk_020069b8.h"
+#include "unk_02053a78.h"
+#include "unk_02060598.h"
+#include "unk_02060a0c.h"
+#include "unk_020ffbe0.h"
+#include "unk_020ffc44.h"
+#include "unk_02042aa4.h"
+#include "unk_02047bfc.h"
+
+#include <nitro/code32.h>
+#include "unk_ov003_0210c048.h"
+
+// ---- the unit ----
+
+// REVISIT: unk_88 is set by vf25 and cleared when vf4 leaves.
+struct Unk_ov003_0210af94 : Unk_ov003_0210c048 {
+    u8 unk_88;  // fading out to leave
+
+    Unk_ov003_0210af94();
+    virtual ~Unk_ov003_0210af94();
+    virtual int vf26() { return 0; }
+    virtual s32 vf17() { return unk_10; }
+    virtual const char* vf19() { return "FrontEnd/Screen/CreditsTopBG"; }
+    virtual const char* vf18() { return "FrontEnd/Screen/TileMapOverlayBG"; }
+    virtual const char* vf20() { return "FrontEnd/Screen/CreditsBottomBG"; }
+    virtual const char* vf21() { return "FE/Cell/FrontEnd"; }
+    virtual const char* vf22() { return "CreditsTitle"; }
+    virtual void vf4(int arg);
+    virtual void vf15(std::vector<Unk_0208e034_Link>* texts);
+    virtual void vf25();
+};
+
+#include <nitro/codereset.h>
+
+// REVISIT: a counted pointer to a text node, as Unk_Ptr<Unk_0208e034> but released as Unk_020ba574_Ptr is (the count
+// decremented through the slot read again, tested through the value read before), as vf15's ROM has it; vf15 passes
+// it to push_back as the Unk_Ptr it is laid out as. With Unk_Ptr the release uses one register. What the original had
+// is not known.
+struct Unk_ov003_0210abf0_Text {
+    Unk_0208e034* ptr;
+    Unk_ov003_0210abf0_Text(Unk_0208e034* p) : ptr(p) {
+        if (ptr != 0) {
+            Unk_addRef(ptr);
+        }
+    }
+    ~Unk_ov003_0210abf0_Text() {
+        if (ptr != 0) {
+            Unk_release(ptr, (Unk_020065f0**)&ptr);
+        }
+    }
+    Unk_0208e034* operator->() const { return ptr; }
+};
+
+extern "C" Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign,
+                                       s32 valign, fx32 width);
+
+Unk_ov003_0210af94::Unk_ov003_0210af94() : Unk_ov003_0210c048(0x53), unk_88(0) {}
+
+Unk_ov003_0210af94::~Unk_ov003_0210af94() {}
+
+void Unk_ov003_0210af94::vf4(int arg) {
+    if (unk_88 != 0) {
+        if (data_020ffc44->unk_1D == 0) {
+            Unk_02042aa4* m = data_020f3634;
+            m->func_020429e8(vf17());
+            unk_88 = 0;
+        }
+    } else {
+        Unk_ov003_02112a20::vf4(arg);
+    }
+}
+
+void Unk_ov003_0210af94::vf15(std::vector<Unk_0208e034_Link>* texts) {
+    Unk_020ffc08* m = data_020ffc08;
+    Unk_020ffbe0* t = data_020ffbe0;
+    texts->reserve(320);
+    fx32 y = FX32_CONST(352);
+    Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310("config/credits"));
+    Unk_02053a78 credits = script->getGlobal("credits");
+    for (Unk_02053a78 key = credits.first(); key.type != 0; key = credits.next(key)) {
+        Unk_02053a78 line = credits.get(key);
+        const char* s = line.getString(0);
+        if (s == NULL || *s == '\0') {
+            y += FX32_CONST(32);
+            continue;
+        }
+        s32 isId = line.getNumber(1);
+        s32 font = line.getNumber(2) >> FX32_SHIFT;
+        if ((isId >> FX32_SHIFT) != 0) {
+            s = func_0208a4a4(t, func_0208a4c8(t, s));
+        }
+        // REVISIT: the ROM reads the byte unsigned here (ldrb), signed in the test above.
+        if (*(const u8*)s != 0) {
+            Unk_ov003_0210abf0_Text text = func_02090fa4(m, s, FX32_CONST(128), y, font, 1, 0, FX32_CONST(252));
+            texts->push_back(*(const Unk_0208e034_Link*)&text);
+            y += text->unk_30.y + FX32_ONE;
+        }
+    }
+}
+
+void Unk_ov003_0210af94::vf25() {
+    func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
+    unk_88 = 1;
+}

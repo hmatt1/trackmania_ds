@@ -183,7 +183,7 @@ loaded). A/T counts ARM and Thumb functions, "largest" the biggest function. A p
 | `0x0210a0f0`..`0x0210a828` | `0x738` | 2/8 | `0x3a6` | `0x02123dcc`..`0x02123ee6` | `0x02123dc4` | 'FrontEnd/Screen/DisplayTopBG', 'FrontEnd/Screen/GenericBlankButtonBG', 'DisplayOptionsMenuTitle', 'StadiumCamera' |
 | `0x0210a828`..`0x0210abf0` | `0x3c8` | 2/8 | `0x1b0` | `0x02123f00`..`0x02123fc1` | `0x02123ef8` | 'FrontEnd/Screen/SoundTopBG', 'FrontEnd/Screen/GenericBlankButtonBG', 'AudioMenuTitle', 'SoundModePrefix' |
 | `0x0210abf0`..`0x0210afb4` | `0x3c4` | 10/6 | `0x22c` | `0x02123fe0`..`0x021240e3` | `0x02123fd8` | 'FrontEnd/Screen/CreditsTopBG', 'FrontEnd/Screen/TileMapOverlayBG', 'FrontEnd/Screen/CreditsBottomBG', 'FE/Cell/FrontEnd' |
-| `0x0210afb4`..`0x0210c084` | `0x10d0` | 3/7 | `0x3e8` |  |  |  |
+| `0x0210afb4`..`0x0210c084` | `0x10d0` | 3/7 | `0x3e8` | (the credits' base class `Unk_ov003_0210c048`; `0x0210c084`, its last template copy, too) | `0x02124100` |  |
 | `0x0210c084`..`0x0210c258` | `0x1d4` | 2/8 | `0xb0` | `0x02124178`..`0x02124234` | `0x02124170` | 'FrontEnd/Screen/NetworkTopBG', 'FrontEnd/Screen/ShopFourButtonBottomBG', 'NetShareHostTitle' |
 | `0x0210c258`..`0x0210c44c` | `0x1f4` | 2/7 | `0x118` | `0x02124250`..`0x0212431b` | `0x02124248` | 'FrontEnd/Screen/DataShareTopBG', 'FrontEnd/Screen/GenericBlankTopBG', 'YesButtonText', 'NoButtonText' |
 | `0x0210c44c`..`0x0210c654` | `0x208` | 3/9 | `0xd4` | `0x02124350`..`0x02124427` | `0x02124348` | 'Frontend/Screen/MultiPlayerTopBG', 'FrontEnd/Screen/GenericSixButtonBottomBG', 'ButtonShare', 'ButtonSend' |
@@ -281,6 +281,7 @@ Overlay 3:
 | `0x02109ad4`..`0x0210a0f0` | control options menu `Unk_ov003_0210a0b8` (hand, rumble), `.rodata` `0x0212180c`..`0x02121814`, `.data` `0x02123cc4`..`0x02123dc4` | done (`src/unk_ov003_02109ad4.cpp`) |
 | `0x0210a0f0`..`0x0210a828` | display options menu `Unk_ov003_0210a800` (cameras, opponents' names), `.rodata` `0x02121814`..`0x02121824`, `.data` `0x02123dc4`..`0x02123ef8` | done (`src/unk_ov003_0210a0f0.cpp`) |
 | `0x0210a828`..`0x0210abf0` | sound menu `Unk_ov003_0210abd0` (sound mode), `.rodata` `0x02121824`..`0x02121838`, `.data` `0x02123ef8`..`0x02123fd8` | done (`src/unk_ov003_0210a828.cpp`) |
+| `0x0210abf0`..`0x0210afb4` | credits `Unk_ov003_0210af94` (scrolling texts from `"config/credits"`), on the base `Unk_ov003_0210c048` (`src/unk_ov003_0210c048.h`), `.data` `0x02123fd8`..`0x02124100` | done (`src/unk_ov003_0210abf0.cpp`) |
 | `0x0210c0b0`..`0x0210c258` | share host menu (tracks to send) `Unk_ov003_0210c230`, `.data` `0x02124170`..`0x02124248` (`0x0210c084` is the object before's) | done (`src/unk_ov003_0210c0b0.cpp`) |
 | `0x0210c258`..`0x0210c44c` | data share confirmation `Unk_ov003_0210c434` (`src/unk_ov003_0210c434.h`), `.rodata` `0x02121838`..`0x0212189c`, `.data` `0x02124248`..`0x02124348` | done (`src/unk_ov003_0210c258.cpp`) |
 | `0x0210c44c`..`0x0210c654` | share menu (send/receive) `Unk_ov003_0210c63c`, `.data` `0x02124348`..`0x0212444c` | done (`src/unk_ov003_0210c44c.cpp`) |

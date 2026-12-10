@@ -1841,6 +1841,26 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 ## Found with overlay 3's sound menu (`0x0210a828`, 2026-12-10)
 
 - **A value mapped by a `switch` whose cases assign a local (`int m = 1; switch (v) { case 1: m = 2; break; case 2:
-  m = 3; break; }`) compiles to a chain with each body after its test** (`cmp #1; bne; movs #2; b; cmp #2; bne;
-  movs #3`); the same as `if (v == 1) m = 2; else if (v == 2) m = 3;` gave the tests first (`cmp; beq; cmp; beq; b`)
-  and the bodies after them. So here the `switch` is the one that looks like an `if` chain (overlay 3's `0x0210aae0`).
+  m = 3; break; }`) compiles to the tests first, then the bodies** (`cmp #1; beq; cmp #2; beq; b`, as the hot seat
+  screen's `switch`); `if (v == 1) m = 2; else if (v == 2) m = 3;` on the same local gave each body after its test
+  (`cmp #1; bne; movs #2; b; cmp #2; bne; movs #3`). Overlay 3's `0x0210aae0` has the first.
+- (`match.py diff` shows the ROM on the left and the object on the right; the header line names the object's size
+  first.)
+
+## Found with overlay 3's credits (`0x0210abf0`, 2026-12-10)
+
+- **`v->reserve(n)` with a constant inlines to one test (`cap < n`, then `reallocate_copy`)**; a test written before
+  it as well (`if (v->capacity() < n) v->reserve(n);`) is not folded: it gives two tests of the same field.
+- **`continue` out of a loop body with a named local destroys it on that path** (its destructor's call is repeated
+  there, then a branch to the loop's step); an `if`/`else` over the rest of the body shares the destructor's call
+  at the end of the body.
+- **The same `*s != 0` test compiled `ldrsb` at one place and `ldrb` at another in the ROM** (`0x0210ac6c`); the
+  second came from a `const u8*` read.
+- **A named counted pointer whose destructor releases through `Unk_release(ptr, (Unk_020065f0**)&ptr)` and that is
+  read through `operator->` gives the ROM's mixed release** (test with the register holding the value read for the
+  last use, the count decremented through the slot read again, the count tested through the first register). With
+  `Unk_Ptr` (one-argument release) one register serves all; read through `.ptr`, no reload at all; as a temporary
+  bound in a helper's argument, every use reloads.
+- **A class's destructor that inlines its base's inline destructor calls the members' destructors** (Thumb, copies
+  by name), where the base's own ARM copy inlines them: the derived class's D0/D1 (`0x0210aee0`, `0x0210af3c`) store
+  the two vtables and then call seven member destructors.
