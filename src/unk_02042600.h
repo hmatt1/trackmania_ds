@@ -174,6 +174,12 @@ struct Unk_02042710 {
     u8 unk_05;
 };
 
+// The type of the record's unk_04. It is an enumeration: where the ROM copies a record member by member into a local
+// (0x020c06c4, src/unk_020bdbf0.cpp) it drops only the copies of bytes 0..3, which an enum at 4 gives and s32 does
+// not (docs/2026-12-07_object_020bdbf0_notes.md, 0x020c06c4).
+// REVISIT: no enumerator's name is known, so the values stay numbers and assignments from numbers cast.
+enum Unk_02093828_04 { Unk_02093828_04_0 };
+
 // Its functions are at 0x020935fc..0x02093890 (draft: docs/drafts/unk_020935ac.cpp.txt).
 struct Unk_02093828 {
     Unk_02093828();
@@ -188,7 +194,7 @@ struct Unk_02093828 {
     u8 unk_01;
     u8 unk_02;
     u8 unk_03;
-    s32 unk_04;  // copied to Unk_020ffc58::unk_20 by 0x0204037c and 0x020404ac
+    Unk_02093828_04 unk_04;  // copied to Unk_020ffc58::unk_20 by 0x0204037c and 0x020404ac
     s32 unk_08;  // copied to Unk_020ffc58::unk_24
     s32 unk_0C;
     s32 unk_10;

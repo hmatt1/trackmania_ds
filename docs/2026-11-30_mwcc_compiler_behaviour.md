@@ -683,7 +683,8 @@ the order of their sections, so their order in the object is their order in the 
   `s32`, `u32`, `int`, `void*` and `fx32` there do not give it. A union, a 32-bit bit-field struct, `s32[1]` and a struct
   with only an `operator=` behave like the enum; a one-word struct with a constructor does not. So where a copy
   keeps the first words in registers and the next member is read as a number, try an enum before a wrapper
-  struct. The same holds for the record copy of the race result screens (`Unk_020c06c4_Rec`, 0x020c06c4).
+  struct. The same holds for the record copy of the race result screens (0x020c06c4): `Unk_02093828::unk_04` as an enum
+  replaced the stand-in record that wrapped it in a struct.
 - **`std::vector<T>::push_back` with its helpers left as calls is a T that is not trivially copyable.** The base
   screen's push_back (0x020b9448) calls `capacity`, `end`, `construct` and `sub_push_back`; with a trivially
   copyable element mwcc inlines them all. `construct` then holds the generated member-by-member copy behind the

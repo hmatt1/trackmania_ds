@@ -83,7 +83,10 @@ Solved:
   stack (both branches, separate copies, 180 bytes of frame) and drops only bytes 0..3. The compiler drops the copies
   of the scalar members before the first aggregate member, so the REVISIT stand-in `Unk_020c06c4_Rec` wraps
   `unk_04` in a one-member struct, and a declared constructor keeps the copy member by member (without one it is a
-  block copy). `bronze` is declared before `pl` but set after it (register order), and the last count test goes
+  block copy). 2026-12-09: the stand-in is gone. `Unk_02093828::unk_04` is an enum (`Unk_02093828_04`,
+  src/unk_02042600.h), which starts the kept part of the copy at 4 as the one-member struct did, and the record
+  already has a declared constructor; the function copies the real record (`Unk_02093828 r =
+  data_ov002_0212e598->unk_0004;`) and matches. `bronze` is declared before `pl` but set after it (register order), and the last count test goes
   through a local `k = 0` (a constant `> 0` becomes `!= 0`; the ROM has `bls`).
 
 | ROM | kind | state |

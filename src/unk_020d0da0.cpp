@@ -209,7 +209,7 @@ void Unk_02042720::func_020d0ec8(const u8* buf, Unk_02093828* out) {
     out->unk_00 = readBits(buf, 8);
     out->unk_01 = readBits(buf, 1);
     out->unk_02 = readBits(buf, 8);
-    out->unk_04 = readBits(buf, 2);
+    out->unk_04 = (Unk_02093828_04)readBits(buf, 2);
     out->unk_08 = readBits(buf, 2);
     out->unk_0C = readBits(buf, 4);
     out->unk_2C = readBits(buf, 7);

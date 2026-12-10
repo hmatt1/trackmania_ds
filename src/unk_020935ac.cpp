@@ -40,7 +40,7 @@ struct Unk_02093554 : Unk_02042750 {
 // ---- the unit ----
 
 Unk_02093828::Unk_02093828()
-    : unk_00(1), unk_01(0), unk_02(0xff), unk_03(0), unk_04(0), unk_08(1), unk_0C(0), unk_10(0), unk_2C(0),
+    : unk_00(1), unk_01(0), unk_02(0xff), unk_03(0), unk_04((Unk_02093828_04)0), unk_08(1), unk_0C(0), unk_10(0), unk_2C(0),
       unk_30(0), unk_34(0), unk_38(0), unk_3C(0), unk_40(0), unk_44(0), unk_48(0), unk_4C(0), unk_50(0xff),
       unk_51(0xff), unk_52(0xff) {
     unk_14[0] = 0;
@@ -50,7 +50,7 @@ Unk_02093828::Unk_02093828()
 void Unk_02093828::func_02093808(u8 a, u8 b, s32 c, s32 d, s32 e) {
     unk_00 = a;
     unk_03 = b;
-    unk_04 = c;
+    unk_04 = (Unk_02093828_04)c;
     unk_08 = d;
     unk_0C = e;
 }

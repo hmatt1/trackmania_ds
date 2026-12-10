@@ -2323,7 +2323,7 @@ void Unk_0209d25c::func_02098dd0(s32 slot, BOOL b) {
     Unk_020ffc58* list = data_020ffc58;
     Unk_02093828* rec = &data_ov002_0212e598->unk_0004;
     rec->func_0209368c();
-    rec->unk_04 = list->unk_20;
+    rec->unk_04 = (Unk_02093828_04)list->unk_20;
     rec->unk_08 = list->unk_24;
     // REVISIT: the ROM reads the profile table, then makes the destination, then indexes the table; the loop is the
     // stand-in that orders it (docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object").
