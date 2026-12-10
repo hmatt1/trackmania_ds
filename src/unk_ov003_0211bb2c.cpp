@@ -1,0 +1,103 @@
+// Overlay 3, 0x0211bb2c..0x0211bc88 (.text), 0x02126464..0x02126488 (.data): one translation unit, Thumb.
+//
+// Unk_ov003_0211bc68, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp), derived from Unk_02042750
+// directly. Its vf3 runs when it is entered: from 2 it applies the language chosen (the texts' func_0208a6dc), then,
+// while the language shown differs from the language read (data_020ffbe0's unk_00 and unk_0C), it calls
+// func_020935ac(0, 1, 1), else it goes on to 0x90 (or back to 7 when func_0208a21c says no); from 7 the same test;
+// from 0x23 (and from 0x91, which sets unk_0E) it takes both of the cross-fader's backgrounds off and calls
+// func_0209763c(5, 1, 1, 3). The functions come in the reverse of their order here.
+// See docs/2026-12-10_object_ov003_0211bb2c_notes.md. Names are placeholders except where the code shows what a thing
+// is.
+#include <nitro/types.h>
+
+#include "unk_02042750.h"
+#include "unk_02042aa4.h"
+#include "unk_020ffbe0.h"
+#include "unk_020935ac.h"
+
+// ---- what the unit uses from elsewhere (dsd's names) ----
+
+// REVISIT: the cross-fader data_027e0bfc (overlay 3, draft docs/drafts/unk_ov003_02115570.cpp.txt), only what this
+// unit uses: its two parts' backgrounds (0x18 bytes each).
+struct Unk_027e0bfc_Bg {
+    u8 unk_00[0x18];
+};
+struct Unk_027e0bfc {
+    virtual ~Unk_027e0bfc();
+    Unk_027e0bfc_Bg unk_04[2];
+};
+
+extern "C" {
+extern Unk_027e0bfc* data_027e0bfc;
+
+// the cross-fader's: takes a part's backgrounds off the layer
+void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg);
+void func_0209763c(int a, int b, int c, int d);
+}
+
+// ---- the unit ----
+
+struct Unk_ov003_0211bc68 : Unk_02042750 {
+    u8 unk_0E;  // entered from 0x91
+
+    Unk_ov003_0211bc68();
+    virtual ~Unk_ov003_0211bc68();
+    virtual void vf3(int arg);
+    virtual void vf4(int arg);
+    virtual void vf5(int arg);
+};
+
+// Takes both of the cross-fader's backgrounds off.
+static inline void Unk_ov003_0211bb2c_clear() {
+    Unk_027e0bfc* f = data_027e0bfc;
+    func_ov003_021159f8(f, &f->unk_04[0]);
+    func_ov003_021159f8(f, &f->unk_04[1]);
+}
+
+Unk_ov003_0211bc68::Unk_ov003_0211bc68() : Unk_02042750(1, 1), unk_0E(0) {}
+
+Unk_ov003_0211bc68::~Unk_ov003_0211bc68() {}
+
+void Unk_ov003_0211bc68::vf3(int arg) {
+    if (arg == 2) {
+        unk_0E = 0;
+        Unk_020ffbe0* t = data_020ffbe0;
+        if (!func_0208a21c(t)) {
+            data_020f3634->func_020429e8(7);
+            return;
+        }
+        func_0208a6dc(t, func_0208a2b0(t));
+        if (t->unk_00 != t->unk_0C) {
+            func_020935ac(0, 1, 1);
+            return;
+        }
+        data_020f3634->func_020429e8(0x90);
+    } else if (arg == 7) {
+        Unk_020ffbe0* t = data_020ffbe0;
+        if (t->unk_00 != t->unk_0C) {
+            func_020935ac(0, 1, 1);
+            return;
+        }
+        data_020f3634->func_020429e8(0x90);
+    } else if (arg == 0x23) {
+        if (unk_0E) {
+            Unk_ov003_0211bb2c_clear();
+            func_0209763c(5, 1, 1, 3);
+            return;
+        }
+        data_020f3634->func_020429e8(0x90);
+    } else if (arg == 0x91) {
+        unk_0E = 1;
+        Unk_020ffbe0* t = data_020ffbe0;
+        if (t->unk_00 != t->unk_0C) {
+            func_020935ac(0, 1, 1);
+            return;
+        }
+        Unk_ov003_0211bb2c_clear();
+        func_0209763c(5, 1, 1, 3);
+    }
+}
+
+void Unk_ov003_0211bc68::vf4(int arg) {}
+
+void Unk_ov003_0211bc68::vf5(int arg) {}

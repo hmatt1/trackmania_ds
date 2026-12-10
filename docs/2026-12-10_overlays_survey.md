@@ -302,6 +302,7 @@ Overlay 3:
 | `0x02119e44`..`0x0211a4b4` | the shop's not enough coins screen `Unk_ov003_0211a490` (index `0x7a`, all ARM), `.data` `0x02125f50`..`0x02126040` | done (`src/unk_ov003_02119e44.cpp`) |
 | `0x0211a4b4`..`0x0211b4c4` | the hot seat's game setup `Unk_ov003_0211b498` (index `0x39`: tries or time attack, limit, environment, difficulty, order; key 1000 to the player count `0x3a`), `.rodata` `0x021218d4`..`0x021218e8`, `.data` `0x02126040`..`0x021263f8` (so `0x02115fec`, index `0x37`, is the network game's setup) | done (`src/unk_ov003_0211a4b4.cpp`) |
 | `0x0211b4c4`..`0x0211bb2c` | the message screen `Unk_ov003_0211badc` (index `0x96`) and the fourteen C setters other screens fill it with, `.init` `0x02121b2c`..`0x02121b44`, `.ctor` `0x02121c3c`..`0x02121c40`, `.data` `0x021263f8`..`0x02126464`, `.bss` `0x02126e88`..`0x02126e90` | done (`src/unk_ov003_0211b4c4.cpp`) |
+| `0x0211bb2c`..`0x0211bc88` | `Unk_ov003_0211bc68` (derived from `Unk_02042750`: applies a language change, then `0x90`), `.data` `0x02126464`..`0x02126488` | done (`src/unk_ov003_0211bb2c.cpp`) |
 | `0x0211bc88`..`0x0211bd7c` | the menu state `Unk_027e0c00` (`data_027e0c00`): its accessors and constructor, ARM, no data | done (`src/unk_ov003_0211bc88.cpp`) |
 | `0x0211bd7c`..`0x0211bf74` | time of day menu `Unk_ov003_0211bf5c`, `.data` `0x02126488`..`0x021265a8` | done (`src/unk_ov003_0211bd7c.cpp`) |
 
