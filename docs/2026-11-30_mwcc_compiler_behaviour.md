@@ -811,6 +811,17 @@ the order of their sections, so their order in the object is their order in the 
   read gives `adds` (j) before `ldr` (begin); reading `v[i]`'s key into a local (or taking a reference to `v[i]`)
   first gives the `ldr` first. Assigning `j` inside the condition (`v[j = i + 1]`) does not move it.
 
+## Found with the wheels' ITCM methods (`0x01fff258`, 2026-12-10)
+
+- **Returning a named local by value writes the caller's slot directly** (named return value): `Vec v(unk_1C);
+  MTX_MultVec43(&v, &m, &v); return v;` built v in the return slot and tail-called `MTX_MultVec43` (0x2c bytes).
+  The ROM's `func_01fff308`/`func_01fff384` make v in a 16-byte frame and copy it out after the call; copying into
+  a second local first (`Vec r(v); return r;`) gives that.
+- **Three fields loaded before a two-step clamp:** the ROM's `func_01fff35c` loads all three fields first and builds
+  the result in the first one's register. Plain `if` chains on the fields load the upper bound only when it is
+  needed; locals `lo`, `v`, `hi` (in the ROM's load order) and the `if`/`else if`/`else` assigning a fourth local
+  give the ROM's code (a nested `?:` on the same locals puts the inner result in v's register, 2 rows).
+
 ## Still open
 
 - ~~Why a call inside an inlined template helper stays a call (the `getInstance` case above).~~ Answered: inlining
