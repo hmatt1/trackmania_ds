@@ -279,6 +279,7 @@ Overlay 3:
 | `0x0210844c`..`0x02109098` | send track, sending side `Unk_ov003_02109074`, `.data` `0x021238a0`..`0x02123984`, `.bss` `0x02126e0c` (the share host menu's record) | done (`src/unk_ov003_0210844c.cpp`) |
 | `0x021097d4`..`0x02109ad4` | options menu, vtable `0x02123b50`, `Unk_ov003_02109ab4` | done but vf3 `0x02109a40` (split: `src/unk_ov003_021097d4.cpp`, `src/unk_ov003_02109ab4.cpp`; draft 1 row off) |
 | `0x02109ad4`..`0x0210a0f0` | control options menu `Unk_ov003_0210a0b8` (hand, rumble), `.rodata` `0x0212180c`..`0x02121814`, `.data` `0x02123cc4`..`0x02123dc4` | done (`src/unk_ov003_02109ad4.cpp`) |
+| `0x0210a0f0`..`0x0210a828` | display options menu `Unk_ov003_0210a800` (cameras, opponents' names), `.rodata` `0x02121814`..`0x02121824`, `.data` `0x02123dc4`..`0x02123ef8` | done (`src/unk_ov003_0210a0f0.cpp`) |
 | `0x0210c0b0`..`0x0210c258` | share host menu (tracks to send) `Unk_ov003_0210c230`, `.data` `0x02124170`..`0x02124248` (`0x0210c084` is the object before's) | done (`src/unk_ov003_0210c0b0.cpp`) |
 | `0x0210c258`..`0x0210c44c` | data share confirmation `Unk_ov003_0210c434` (`src/unk_ov003_0210c434.h`), `.rodata` `0x02121838`..`0x0212189c`, `.data` `0x02124248`..`0x02124348` | done (`src/unk_ov003_0210c258.cpp`) |
 | `0x0210c44c`..`0x0210c654` | share menu (send/receive) `Unk_ov003_0210c63c`, `.data` `0x02124348`..`0x0212444c` | done (`src/unk_ov003_0210c44c.cpp`) |

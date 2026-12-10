@@ -1829,11 +1829,11 @@ from:0x0210ab58 kind:thumb_call to:0x0208ea54 module:main
 from:0x0210ab60 kind:load to:0x020f361c module:main
 from:0x0210ab8a kind:thumb_call to:0x02112880 module:overlay(3)
 from:0x0210ab90 kind:thumb_call to:0x02077280 module:main
-from:0x0210ab98 kind:load to:0x02123f00 module:overlay(3)
+from:0x0210ab98 kind:load to:0x02123ef8 add:0x8 module:overlay(3)
 from:0x0210abc2 kind:thumb_call to:0x02112880 module:overlay(3)
-from:0x0210abcc kind:load to:0x02123f00 module:overlay(3)
+from:0x0210abcc kind:load to:0x02123ef8 add:0x8 module:overlay(3)
 from:0x0210abd6 kind:thumb_call to:0x02112a20 module:overlay(3)
-from:0x0210abec kind:load to:0x02123f00 module:overlay(3)
+from:0x0210abec kind:load to:0x02123ef8 add:0x8 module:overlay(3)
 from:0x0210ac08 kind:load to:0x0212404c module:overlay(3)
 from:0x0210ac14 kind:load to:0x0212406c module:overlay(3)
 from:0x0210ac20 kind:load to:0x02124090 module:overlay(3)
