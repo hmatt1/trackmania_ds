@@ -2820,15 +2820,15 @@ from:0x0211279e kind:thumb_call to:0x02090ae0 module:main
 from:0x021127d4 kind:thumb_call to:0x02077288 module:main
 from:0x021127de kind:thumb_call to:0x02090ae0 module:main
 from:0x02112878 kind:thumb_call to:0x02111ccc module:overlay(3)
-from:0x02112900 kind:load to:0x02124b7c module:overlay(3)
+from:0x02112900 kind:load to:0x02124b74 add:0x8 module:overlay(3)
 from:0x02112904 kind:load to:0x020dd310 add:0x8 module:main
 from:0x02112986 kind:thumb_call to:0x02077280 module:main
-from:0x02112990 kind:load to:0x02124b7c module:overlay(3)
+from:0x02112990 kind:load to:0x02124b74 add:0x8 module:overlay(3)
 from:0x02112994 kind:load to:0x020dd310 add:0x8 module:main
-from:0x02112a18 kind:load to:0x02124b7c module:overlay(3)
+from:0x02112a18 kind:load to:0x02124b74 add:0x8 module:overlay(3)
 from:0x02112a1c kind:load to:0x020dd310 add:0x8 module:main
 from:0x02112a9c kind:load to:0x020dd310 add:0x8 module:main
-from:0x02112aa0 kind:load to:0x02124b7c module:overlay(3)
+from:0x02112aa0 kind:load to:0x02124b74 add:0x8 module:overlay(3)
 from:0x02112aa4 kind:load to:0x02126e78 module:overlay(3)
 from:0x02112abc kind:load to:0x02124c30 module:overlay(3)
 from:0x02112ac0 kind:load to:0x020dd310 add:0x8 module:main

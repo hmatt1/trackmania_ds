@@ -69,7 +69,7 @@ struct Unk_ov003_02100468 : Unk_ov003_02112a20 {
     virtual void vf5(int arg);
     virtual void vf7(int arg);
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf9();
+    virtual void vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual const char* vf10() { return "Frontend/Screen/HotSeatTopBG"; }
     virtual const char* vf11() { return "Frontend/Screen/GenericBlankButtonBG"; }
 
@@ -176,7 +176,7 @@ void Unk_ov003_02100468::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     b.ptr->func_0209073c(func_020acd98(data_020ffcac, 25));
 }
 
-void Unk_ov003_02100468::vf9() {
+void Unk_ov003_02100468::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     for (int i = 0; i < 5; i++) {
         unk_64[i] = (Unk_0208f1e8*)0;
     }

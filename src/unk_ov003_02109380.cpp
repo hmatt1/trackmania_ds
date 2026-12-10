@@ -62,11 +62,11 @@ void Unk_ov003_0210963c::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 
 void Unk_ov003_0210963c::vf3(int arg) {
     if (arg == 0x43) {
-        unk_24 = FX32_CONST(120);
-        unk_28 = FX32_CONST(148);
+        unk_24.x = FX32_CONST(120);
+        unk_24.y = FX32_CONST(148);
     } else {
-        unk_24 = FX32_CONST(120);
-        unk_28 = FX32_CONST(171);
+        unk_24.x = FX32_CONST(120);
+        unk_24.y = FX32_CONST(171);
     }
     Unk_ov003_02112a20::vf3(arg);
     unk_5C = data_020ffc5c->func_02095428();

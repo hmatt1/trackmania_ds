@@ -51,7 +51,7 @@ struct Unk_ov003_0210abd0 : Unk_ov003_02112a20 {
     virtual void vf5(int arg);
     virtual void vf7(int arg);
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf9();
+    virtual void vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual const char* vf10();
     virtual const char* vf11();
 };
@@ -121,7 +121,7 @@ void Unk_ov003_0210abd0::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
 }
 
-void Unk_ov003_0210abd0::vf9() {
+void Unk_ov003_0210abd0::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_5C = (Unk_0208f1e8*)0;
 }
 

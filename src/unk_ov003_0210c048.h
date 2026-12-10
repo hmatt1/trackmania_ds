@@ -35,7 +35,7 @@ struct Unk_ov003_0210c048 : Unk_ov003_02112a20 {
     virtual void vf5(int arg);
     virtual void vf7(int arg);
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf9();
+    virtual void vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual void vf15(std::vector<Unk_0208e034_Link>* texts) = 0;  // makes the texts
     virtual BOOL vf16() { return FALSE; }                         // the arrows are shown
     virtual s32 vf17() = 0;                                       // the state to go back to (node 1001, vf7)

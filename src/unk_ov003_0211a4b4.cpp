@@ -86,7 +86,7 @@ struct Unk_ov003_0211b498 : Unk_ov003_02112a20 {
     virtual void vf5(int arg);
     virtual void vf7(int arg);
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf9();
+    virtual void vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual const char* vf10() { return "Frontend/Screen/HotSeatTopBG"; }
     virtual const char* vf11() { return "Frontend/Screen/GenericBlankButtonBG"; }
     // REVISIT: a slot of its own (no other class of overlay 3 has a 16th); nothing is known to call it.
@@ -362,7 +362,7 @@ void Unk_ov003_0211b498::vf7(int arg) {
     func_ov003_02111908(this);
 }
 
-void Unk_ov003_0211b498::vf9() {
+void Unk_ov003_0211b498::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_58 = (Unk_0208f1e8*)0;
     unk_5C = (Unk_0208f1e8*)0;
     unk_60 = (Unk_0208f1e8*)0;

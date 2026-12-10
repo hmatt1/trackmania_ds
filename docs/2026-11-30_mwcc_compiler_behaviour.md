@@ -2084,3 +2084,16 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   template phase of the object before; its `.data` holds their `shuffle` statics.
 - **dsd and the last `.bss` symbol**: with no symbol after it, dsd gives the last symbol the room up to the
   section's end, so the last object's `.bss` range has to end there (`0x02126f00`), not at the symbol's own end.
+
+## Found with overlay 3's screens' base (`0x02111904`, 2026-12-10)
+
+- **`a + c1 - b - c2` folds the two constants**: `px + FX32_CONST(43) - w - FX32_CONST(2)` loaded one literal
+  (`px + 41`); the ROM adds `0x2b000`, subtracts `w`, then subtracts `0x2000`. A cast round the first part,
+  `(fx32)(px + c1 - w) - c2`, keeps them apart (so does `- 0x2000u`).
+- **A `switch` on two values gives test, body, test, body**: `switch (v) { case 0: ...; break; case 1: ...; break; }`
+  gave the ROM's `cmp #0; bne; body 0; b end; cmp #1; bne end; body 1`; `if (v == 0) ... else if (v == 1)` (nested
+  or not) put both tests first. (With three or more cases see the earlier notes.)
+- **A counted pointer declared empty and assigned later keeps the null store**: `Unk_Ptr<T> t; ... t = f();` stores
+  0 first and does the whole assignment (compare, release, add); the ROM's plain store and add come from
+  `Unk_Ptr<T> t = f();` at the first assignment.
+

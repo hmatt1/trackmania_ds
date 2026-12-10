@@ -223,7 +223,7 @@ void Unk_ov003_0210c048::vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     layer->func_02057ba4(unk_74);
 }
 
-void Unk_ov003_0210c048::vf9() {
+void Unk_ov003_0210c048::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
     if (unk_6C.ptr != 0) {
         layer->func_02057a10(unk_6C);

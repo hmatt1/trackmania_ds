@@ -92,8 +92,8 @@ All game code.
   | 3 | `0x02121a54` | `0x18` | `0x02126e38` | `0x0210da24` |
   | 3 | `0x02121a6c` | `0x50` | `0x02126e40`..`0x02126e58` | `0x0210f380` (vehicle select) |
   | 3 | `0x02121abc` | `0x30` | `0x02126e60`, `0x02126e68` | `0x0210f764`, `0x0210ffdc` |
-  | 3 | `0x02121aec` | `0x2c` | `0x02126e70`, `0x02126e78` | `0x02112aa4` |
-  | 3 | `0x02121b18` | `0x14` | `0x02126e80` | none in `.text` |
+  | 3 | `0x02121aec` | `0x2c` | `0x02126e70`, `0x02126e78` | `0x02112aa4` (the screens' base `0x02111904`, done) |
+  | 3 | `0x02121b18` | `0x14` | `0x02126e80` | none in `.text` (`(222, 0)`; an object between `0x02112aa8` and `0x0211b9b0`, not the bases': `docs/2026-12-10_object_ov003_02111904_notes.md`) |
   | 3 | `0x02121b2c` | `0x18` | `0x02126e88` | `0x0211b9b0` |
   | 3 | `0x02121b44` | `0x18` | `0x02126e90` | `0x0211d21c` |
   | 3 | `0x02121b5c` | `0x18` | `0x02126e98` | `0x0211e464` |
@@ -294,6 +294,7 @@ Overlay 3:
 | `0x02115fec`..`0x02117010` | the network game's setup (named the hot seat's at first; the hot seat's is `0x0211a4b4`) `Unk_ov003_02116fe4` (index `0x37`: mode, time limit/points, environment, difficulty, order), `.rodata` `0x021218bc`..`0x021218d0`, `.data` `0x02124de8`..`0x0212514c` | done (`src/unk_ov003_02115fec.cpp`) |
 | `0x02117010`..`0x02117794` | the hot seat's player count and names `Unk_ov003_02117748` (index `0x3a`), `.rodata` `0x021218d0`..`0x021218d4`, `.data` `0x0212514c`..`0x02125284` | done (`src/unk_ov003_02117010.cpp`) |
 | `0x02117794`..`0x02117e0c` | the delete data screen `Unk_ov003_02117dd8` (index `0xd`: asks twice, deletes a profile, the custom tracks or all; `func_ov003_021177f4` sets what), `.data` `0x02125284`..`0x021253fc` | done (`src/unk_ov003_02117794.cpp`) |
+| `0x02111904`..`0x02112aa8` | the screens' base `Unk_ov003_02112a20` (the twin of the first half of the main module's `Unk_020bb914`; the survey's cut at `0x021111b4` is wrong: `0x0210f570`..`0x02111904` is `Unk_ov003_0211113c` with its vector template copies), ARM vf7 copy first, `.rodata` `0x0212189c`..`0x021218bc`, `.init` `0x02121aec`..`0x02121b18`, `.ctor` `0x02121c34`..`0x02121c38`, `.data` `0x02124b64`..`0x02124c28`, `.bss` `0x02126e70`..`0x02126e80` | done (`src/unk_ov003_02111904.cpp`) |
 | `0x02112aa8`..`0x02112d68` | the race starter `Unk_ov003_02112d48` (screen `0x5b`: vf3 starts the race the menu state `data_027e0c00` describes), ARM D1/vf4/D0 copies first, `.data` `0x02124c28`..`0x02124c4c` (the vtable only) | done (`src/unk_ov003_02112aa8.cpp`) |
 | `0x02117e0c`..`0x02117fd0` | delete data menu, vtable `0x021253fc`, `Unk_ov003_02117fb8` | done (`src/unk_ov003_02117e0c.cpp`) |
 | `0x02117fd0`..`0x02118458` | the shop lists' base class `Unk_ov003_02118444` (vf28 adds a thing to buy), `.data` `0x02125508`..`0x02125634` | done (`src/unk_ov003_02117fd0.cpp`) |
@@ -322,9 +323,9 @@ and times: one object with `.data` `0x02122688`..`0x02122c64`, and probably the 
 row `0x021013b8`..`0x02101a04`, is not an object of its own: it holds the D1/D0 of `Unk_ov003_021019ec`, the copies
 of the base's inline functions and two derived constructors, while the base's constructor `0x02103314` and the
 derived classes' D1/D0 `0x02103560`..`0x021037c0` are at the other end, and all four vtables `0x02122688`..`0x02122898`
-precede the pool that `0x02101a04`..`0x021037c0` uses), `0x02105194`..`0x02106eec` (`0x02105f9c`, `0xed4`), `0x0210f570`..`0x021111b4` and
-`0x021111b4`..`0x02112aa8` (the base classes `Unk_ov003_0211113c` and `Unk_ov003_02112a20`, with `0x0211043c`;
-everything derives from them, so their headers get settled as the menus are done), `0x02112d68`..`0x02115570`
+precede the pool that `0x02101a04`..`0x021037c0` uses), `0x02105194`..`0x02106eec` (`0x02105f9c`, `0xed4`), `0x0210f570`..`0x02111904` (the base class
+`Unk_ov003_0211113c` with `0x0211043c` and its vector template copies; the cut at `0x021111b4` was wrong, and
+`0x02111904`..`0x02112aa8`, `Unk_ov003_02112a20`, is done), `0x02112d68`..`0x02115570`
 (download play, `0x12d8`). (`0x0211fc08`..`0x021217ec`, flagged as two sorts with no vtable, is the `std::sort`
 copies of the object before it, `0x0211ec74`: done with it.)
 

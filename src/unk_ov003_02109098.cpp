@@ -51,7 +51,7 @@ struct Unk_ov003_02109368 : Unk_ov003_02112a20 {
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
     virtual void vf7(int arg);
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf9();
+    virtual void vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual const char* vf10();
     virtual const char* vf11();
 
@@ -84,7 +84,7 @@ void Unk_ov003_02109368::vf7(int arg) {
     func_021090e0();
 }
 
-void Unk_ov003_02109368::vf9() {}
+void Unk_ov003_02109368::vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
 
 // Takes the host's settings (message 2) from the wireless layer, at most one a frame.
 void Unk_ov003_02109368::func_021090e0() {

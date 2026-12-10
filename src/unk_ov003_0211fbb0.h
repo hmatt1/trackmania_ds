@@ -15,28 +15,36 @@
 #include "unk_02042750.h"
 #include "unk_020d1c4c.h"
 
-// constructor 0x02112a20 (its argument is the index, as Unk_02042750's), destructor 0x02112880.
-// REVISIT: the fields are what src/unk_020c5d20.cpp and src/unk_020d2f14.cpp use.
+// constructor 0x02112a20 (its argument is the index, as Unk_02042750's), destructors 0x02112880 (D2) and 0x02112998
+// (D1). Its own object is src/unk_ov003_02111904.cpp (docs/2026-12-10_object_ov003_02111904_notes.md); the twin of
+// the first half of the main module's Unk_020bb914 (src/unk_020bb914.h).
 struct Unk_ov003_02112a20 : Unk_02042750 {
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-    u8 unk_20;
-    u8 unk_21[0x24 - 0x21];
-    // REVISIT: set by the network warning's vf3 (src/unk_ov003_02109380.cpp) before the base's; fx32 values.
-    fx32 unk_24;
-    fx32 unk_28;
-    u8 unk_2C[0x2f - 0x2c];
-    // REVISIT: flags the screens set (src/unk_ov003_02106f30.cpp); what they do is not known.
-    u8 unk_2F;
-    u8 unk_30;
-    u8 unk_31;
-    u8 unk_32;
-    u8 unk_33[0x40 - 0x33];
+    s32 unk_10;  // the screen it was entered from (vf3's argument; 0x98 by the constructor)
+    s32 unk_14;  // 1 once vf13 chose the next screen (vf4 then waits for the fades)
+    s32 unk_18;  // how vf4 goes on (vf13's d): 0 through data_020f3634, 1 and 2 through func_020935ac
+    s32 unk_1C;  // the next screen (vf13's a)
+    u8 unk_20;   // vf4 calls vf14 (the top backgrounds' cycle) each frame
+    u8 unk_21;   // the two menus are kept between vf5 and vf3 (vf2/vf6 make and free them)
+    // The back button's place (0x02111ccc); the constructor copies data_ov003_02126e78 (120, 172).
+    // REVISIT: set by the network warning's vf3 (src/unk_ov003_02109380.cpp) before the base's.
+    Unk_Vec2 unk_24;
+    u8 unk_2C;  // the back button's palette (its sprite entry's byte 9; added to the network layer's in vf4)
+    u8 unk_2D;  // the back button goes in the second menu
+    u8 unk_2E;  // the back button's kind (7 or 15 against 3 or 11)
+    // REVISIT: flags the screens set (src/unk_ov003_02106f30.cpp); what they do is partly known.
+    u8 unk_2F;  // the back button also without the network layer's func_02095484
+    u8 unk_30;  // copied to the back button's sprite (vf4)
+    u8 unk_31;  // a second sprite (0xa1) in the second menu
+    u8 unk_32;  // the second sprite is shown
+    s32 unk_34;  // the second sprite's frame counter (vf4)
+    s32 unk_38;  // vf14's frame counter
+    s32 unk_3C;  // vf14's top background (0..2, data_ov003_02124b68)
     Unk_Ptr<Unk_02090a08> unk_40;
     Unk_Ptr<Unk_02090a08> unk_44;
-    u8 unk_48[0x58 - 0x48];
+    Unk_Ptr<Unk_0208e034> unk_48;  // the back button
+    Unk_Ptr<Unk_0208e034> unk_4C;  // the second sprite
+    s32 unk_50;  // the palette cycle's counter and position (func_ov003_02111908)
+    s32 unk_54;
 
     Unk_ov003_02112a20(u32 index);
     virtual ~Unk_ov003_02112a20();
@@ -45,18 +53,23 @@ struct Unk_ov003_02112a20 : Unk_02042750 {
     virtual void vf4(int arg);
     virtual void vf5(int arg);
     virtual void vf6(u32 flags);
-    virtual void vf7(int arg);  // 0x020d058c passes its argument on; 0x0211043c does not read it
+    // Inline (empty): its ARM copy 0x02111904 leads the class's own object (every derived class overrides it).
+    // 0x020d058c passes its argument on; 0x0211043c does not read it.
+    virtual void vf7(int arg) {}
     // Inline (empty): its copy is overlay 3's 0x02104a90, in the language select's object (0x0210435c), which calls
     // it first; the callers do not inline it.
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
-    virtual void vf9() {}                // 0x020c5d9c
+    // Inline (empty): 0x020c5d9c. Frees what vf8 made in the two menus (vf5, vf6; the twin's vf27).
+    virtual void vf9(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
     // The top and bottom backgrounds' names (none here): inline, their copies are overlay 3's 0x02101954 and
     // 0x021093b0, in the objects 0x021013f8 and 0x02109380 that need them first.
     virtual const char* vf10() { return NULL; }
     virtual const char* vf11() { return NULL; }
-    virtual BOOL vf12() { return TRUE; }  // 0x020c5da0
-    virtual void vf13(s32 a, int b, int c, int d, int e);
-    virtual void vf14();
+    virtual s32 vf12() { return 1; }  // 0x020c5da0: the music track vf3 starts when none plays
+    // Chooses the next screen a (vf4 goes there once the fades are done) and how (d); b picks the fade (2 out, 1 in),
+    // e fades the two menus out too.
+    virtual void vf13(s32 a, int b, int c, int d, u8 e);
+    virtual void vf14();  // the top backgrounds' cycle (data_ov003_02124b68, through the cross-fader)
 
     // Inline ARM functions: their copies are 0x020d0714 and 0x020d06f4 in src/unk_020cf7e8.cpp, which defines
     // UNK_OV003_0211FBB0_GETTERS.
@@ -105,7 +118,7 @@ struct Unk_ov003_0211113c : Unk_ov003_02112a20 {
     virtual void vf5(int arg);
     virtual void vf7(int arg);
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
-    virtual void vf13(s32 a, int b, int c, int d, int e);
+    virtual void vf13(s32 a, int b, int c, int d, u8 e);
     virtual void vf15(int i);  // 0x0210fbc8: makes item i the current one (unk_5C)
     virtual void vf16() {}  // 0x020c5d80
     virtual void vf17() {}  // 0x020c5d84
