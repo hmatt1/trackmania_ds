@@ -4338,12 +4338,12 @@ from:0x0211bc2c kind:load to:0x020ffbe0 module:main
 from:0x0211bc30 kind:load to:0x020f3634 module:main
 from:0x0211bc34 kind:load to:0x027e0bfc module:dtcm
 from:0x0211bc44 kind:thumb_call to:0x02077280 module:main
-from:0x0211bc4c kind:load to:0x0212646c module:overlay(3)
+from:0x0211bc4c kind:load to:0x02126464 add:0x8 module:overlay(3)
 from:0x0211bc50 kind:load to:0x020dd310 add:0x8 module:main
-from:0x0211bc60 kind:load to:0x0212646c module:overlay(3)
+from:0x0211bc60 kind:load to:0x02126464 add:0x8 module:overlay(3)
 from:0x0211bc64 kind:load to:0x020dd310 add:0x8 module:main
 from:0x0211bc80 kind:load to:0x020dd310 add:0x8 module:main
-from:0x0211bc84 kind:load to:0x0212646c module:overlay(3)
+from:0x0211bc84 kind:load to:0x02126464 add:0x8 module:overlay(3)
 from:0x0211bd8c kind:arm_call_thumb to:0x02110f34 module:overlay(3)
 from:0x0211bd98 kind:load to:0x02126488 add:0x8 module:overlay(3)
 from:0x0211bda4 kind:load to:0x021264fc module:overlay(3)

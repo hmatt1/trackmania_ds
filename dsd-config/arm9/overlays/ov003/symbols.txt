@@ -665,9 +665,9 @@ _ZN18Unk_ov003_0211b4983vf3Ei kind:function(thumb,size=0x168) addr:0x0211b1ac
 _ZN18Unk_ov003_0211b498D0Ev kind:function(thumb,size=0xc4) addr:0x0211b314
 _ZN18Unk_ov003_0211b498D1Ev kind:function(thumb,size=0xc0) addr:0x0211b3d8
 _ZN18Unk_ov003_0211b498C1Ev kind:function(thumb,size=0x2c) addr:0x0211b498
-func_ov003_0211b4c4 kind:function(arm,size=0x20) addr:0x0211b4c4
-func_ov003_0211b4e4 kind:function(arm,size=0xc) addr:0x0211b4e4
-func_ov003_0211b4f0 kind:function(arm,size=0x28) addr:0x0211b4f0
+_ZN18Unk_ov003_0211badcD1Ev kind:function(arm,size=0x20) addr:0x0211b4c4
+_ZN18Unk_ov003_0211badc4vf11Ev kind:function(arm,size=0xc) addr:0x0211b4e4
+_ZN18Unk_ov003_0211badcD0Ev kind:function(arm,size=0x28) addr:0x0211b4f0
 func_ov003_0211b518 kind:function(thumb,size=0x1c) addr:0x0211b518
 func_ov003_0211b534 kind:function(thumb,size=0x24) addr:0x0211b534
 func_ov003_0211b558 kind:function(thumb,size=0x3c) addr:0x0211b558
@@ -682,9 +682,9 @@ func_ov003_0211b6a8 kind:function(thumb,size=0x1c) addr:0x0211b6a8
 func_ov003_0211b6c4 kind:function(thumb,size=0x38) addr:0x0211b6c4
 func_ov003_0211b6fc kind:function(thumb,size=0x18) addr:0x0211b6fc
 func_ov003_0211b714 kind:function(thumb,size=0x2c) addr:0x0211b714
-func_ov003_0211b740 kind:function(thumb,size=0x29c) addr:0x0211b740
-func_ov003_0211b9dc kind:function(thumb,size=0xbc) addr:0x0211b9dc
-func_ov003_0211ba98 kind:function(thumb,size=0x44) addr:0x0211ba98
+_ZN18Unk_ov003_0211badc3vf8E7Unk_PtrI12Unk_02090a08ES2_ kind:function(thumb,size=0x29c) addr:0x0211b740
+_ZN18Unk_ov003_0211badc3vf7Ei kind:function(thumb,size=0xbc) addr:0x0211b9dc
+_ZN18Unk_ov003_0211badc3vf5Ei kind:function(thumb,size=0x44) addr:0x0211ba98
 _ZN18Unk_ov003_0211badcC1Ev kind:function(thumb,size=0x50) addr:0x0211badc
 func_ov003_0211bb2c kind:function(thumb,size=0x2) addr:0x0211bb2c
 func_ov003_0211bb30 kind:function(thumb,size=0x2) addr:0x0211bb30
@@ -1415,9 +1415,8 @@ data_ov003_021263c2 kind:data(any) addr:0x021263c2
 data_ov003_021263d5 kind:data(any) addr:0x021263d5
 data_ov003_021263e8 kind:data(any) addr:0x021263e8
 _ZTV18Unk_ov003_0211badc kind:data(any) addr:0x021263f8
-data_ov003_02126400 kind:data(any) addr:0x02126400
 data_ov003_0212643c kind:data(any) addr:0x0212643c
-data_ov003_0212646c kind:data(any) addr:0x0212646c
+_ZTV18Unk_ov003_0211bc68 kind:data(any) addr:0x02126464
 _ZTV18Unk_ov003_0211bf5c kind:data(any) addr:0x02126488
 data_ov003_021264fc kind:data(any) addr:0x021264fc
 data_ov003_02126528 kind:data(any) addr:0x02126528
