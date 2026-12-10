@@ -85,7 +85,7 @@ All game code.
   | 2 | `0x0212c550` | `0x1a8` A | `0x0212e5dc`.. | `0x0211ecb8`..`0x0211f2e0` (cull index, cameras) |
   | 2 | `0x0212c6f8` | `0x20` T | `0x0212e668`, `0x0212e66c` | none in `.text` |
   | 3 | `0x02121900` | `0x18` | `0x02126de0` | `0x02101254` (environment) |
-  | 3 | `0x02121918` | `0x40` | `0x02126de8`..`0x02126df8` | `0x02101d20`..`0x02103014` (records) |
+  | 3 | `0x02121918` | `0x40` | `0x02126de8`..`0x02126df8` | `0x02101d20`..`0x02103014` (records, `src/unk_ov003_021013f8.cpp`) |
   | 3 | `0x02121958` | `0x18` | `0x02126e00` | `0x02103dc4` |
   | 3 | `0x02121970` | `0x8c` | (main module or DTCM only) | |
   | 3 | `0x021219fc` | `0x58` | `0x02126e10`..`0x02126e30` | none in `.text` |
@@ -269,6 +269,7 @@ Overlay 3:
 | `0x02100824`..`0x02100a00` | editor menu, vtable `0x02121f80` | done (`src/unk_ov003_02100824.cpp`) |
 | `0x02100a00`..`0x02100c3c` | profile menu, vtable `0x021220a0` | done (`src/unk_ov003_02100a00.cpp`) |
 | `0x02100c3c`..`0x021013f8` | environment menu: base `Unk_ov003_021221d8` and `Unk_ov003_02100c9c`/`cc4`/`cec`/`d14`, `.data` `0x021221d8`..`0x02122688`, `__sinit` `0x02121900`, `.bss` `0x02126de0` | done (`src/unk_ov003_02100c3c.cpp`) |
+| `0x021013f8`..`0x021037c0` | records screens: base `Unk_ov003_02103314` (vtable `0x0212270c`) and `Unk_ov003_021019ec`/`02101990`/`02101978` (vtables `0x02122688`, `0x02122814`, `0x02122790`), `.data` `0x02122688`..`0x02122c64`, `__sinit` `0x02121918`, `.ctor` `0x02121c18`, `.bss` `0x02126de8`..`0x02126e00` | done (`src/unk_ov003_021013f8.cpp`) |
 | `0x021037c0`..`0x02103f74` | game mode difficulty menu: base `Unk_ov003_02122c64` and `Unk_ov003_02103864`/`0210383c`/`02103814`, `.data` `0x02122c64`..`0x021230d4`, `__sinit` `0x02121958`, `.bss` `0x02126e00` (`0x0210367c`..`0x021037c0` belong to the records object) | done (`src/unk_ov003_021037c0.cpp`) |
 | `0x02103f74`..`0x0210435c` | solo menu `Unk_ov003_02104344`, `.data` `0x021230d4`..`0x0212324c` | done (`src/unk_ov003_02103f74.cpp`) |
 | `0x0210435c`..`0x02104afc` | language select `Unk_ov003_02104ae0`, `.data` `0x0212324c`..`0x02123394`, `__sinit` `0x02121970`, DTCM `0x027e0bbc`..`0x027e0bfc` | done (`src/unk_ov003_0210435c.cpp`) |
@@ -318,13 +319,7 @@ Overlay 3:
 | `0x0211ec74`..`0x021217ec` | the saved tracks' list `Unk_ov003_0211fbb0` (base of the load challenge screen and the share host menu; the twin of `Unk_020c846c`), with its `std::sort` copies `0x0211fc08`..`0x021217ec` (not a separate object), `.init` `0x02121b74`, `.ctor` `0x02121c48`, `.data` `0x02126c74`..`0x02126de0`, `.bss` `0x02126ea0`..`0x02126f00` | done (`src/unk_ov003_0211ec74.cpp`) |
 
 Then the other `GenericSixButtonBottomBG` menus (options `0x021097d4`, multiplayer `0x02104afc`, results
-`0x0210c654`, delete data `0x02117e0c`, ...), which are the same shape. Flagged: `0x021013f8`..`0x021037c0` (records
-and times: one object with `.data` `0x02122688`..`0x02122c64`, and probably the unclaimed `.init`
-`0x02121918`..`0x02121958` and `.bss` `0x02126de8`..`0x02126e00` (not checked); its head `0x021013f8`..`0x02101a04`, the survey's
-row `0x021013b8`..`0x02101a04`, is not an object of its own: it holds the D1/D0 of `Unk_ov003_021019ec`, the copies
-of the base's inline functions and two derived constructors, while the base's constructor `0x02103314` and the
-derived classes' D1/D0 `0x02103560`..`0x021037c0` are at the other end, and all four vtables `0x02122688`..`0x02122898`
-precede the pool that `0x02101a04`..`0x021037c0` uses), `0x02105194`..`0x02106eec` (`0x02105f9c`, `0xed4`), `0x02112d68`..`0x02115570`
+`0x0210c654`, delete data `0x02117e0c`, ...), which are the same shape. Flagged: `0x02105194`..`0x02106eec` (`0x02105f9c`, `0xed4`), `0x02112d68`..`0x02115570`
 (download play, `0x12d8`). (`0x0211fc08`..`0x021217ec`, flagged as two sorts with no vtable, is the `std::sort`
 copies of the object before it, `0x0211ec74`: done with it.)
 

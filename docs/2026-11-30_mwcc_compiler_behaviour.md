@@ -2110,3 +2110,28 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   others did not do it.
 - **`if (x != a && x != b) { ...; return; } else { other(); }`** gave the ROM's order (the test of `a` jumping to
   the `else` at the end); `if (x == a || x == b) other(); else if (...)` put `other()` first.
+
+## Found with overlay 3's records screens (`0x021013f8`, 2026-12-10)
+
+- **The ARM copies of a class's inline virtual functions come out in the class's declaration order**, whatever the
+  order of the out-of-class `inline` definitions: the ROM's vf28 before vf11 (base) and vf27 before vf10 (two derived
+  classes) needed those declarations swapped in the class bodies. The vtable is unchanged (the slots are the base's).
+- **The same address written alike is computed once; written two ways, only the shared part is.** Three uses of a
+  member row `unk_E8[i]` (`char[5][30]`) gave one value kept in a register; the ROM forms `this + 0xe8` at each use
+  and shares only `i * 30` (with `this` kept, a global spilled instead). Writing the first use as
+  `(char*)unk_E8 + i * 30` and the others as `unk_E8[i]` gave it; a local, a const accessor, a wrapper struct with an
+  accessor, `int` or `u16` indexes, other declaration orders all kept the one value.
+- **A global passed with a call to a member function of the same class is loaded after the call**
+  (`f(data_x, func_y())`, as for a virtual call's result): the ROM's load before the call, kept on the stack, came
+  from `T* c = data_x; f(c, func_y());` (the table read again for each title, two locals).
+- **A pointer read from a global into a struct of one** (`struct { T* p; } m; m.p = data_x;`) took the stack slot
+  after the temporaries of eight `Unk_Ptr` assignments (`p` of the inline `operator=(T*)`), as in the ROM; as a plain
+  local, `const`, declared after `x`/`y` or through a reference, it stayed before them.
+- **`(u8)i` passed to an `int` parameter narrows at each call**; with a `u8` parameter the narrowed value was made
+  once and spilled, which moved every later slot by 4 (three calls of the ghosts' time reader).
+- **Stack slots by declaration order, again**: `vf30`'s three spilled values (`o`, a `const char*` chosen by a
+  `switch` and `g`) matched only with the six locals declared C style at the top in one of the orders a search of
+  the 720 found (the `switch`'s pointer before `g`).
+- **The `.bss` order of three `Unk_Vec2` statics** (`.init` order df8, df0, de8; ROM de8, df0, df8): two unused
+  `static int[4]` after the first gave it, as the size-sort simulator predicted for every header order that
+  reproduced the plain compile (de8, df8, df0); the simulator found no single unused static that does.
