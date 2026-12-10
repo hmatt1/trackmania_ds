@@ -9,7 +9,7 @@
 
 lib/NitroSDK/crt0/crt0.o:
     complete
-    .text       start:0x02000800 end:0x02000bdc
+    .text       start:0x02000800 end:0x02003000
 
 lib/NitroSDK/libfx/fx_mtx22.o:
     complete

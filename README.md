@@ -363,9 +363,21 @@ keeps no numbers. Every library object placed in `dsd-config/arm9/delinks.txt` i
     parameters that dsd's ROM step writes itself (wrong values there gave the same ROM); they are only for the link;
   - `card_backup.o(.version)` right after `crt0.o(.rodata)`: its version string `cardi_backup_assert`
     (`0x02000bc4`, 22 bytes), where Nintendo's script put every object's `.version`. A unit can only have the
-    sections of `delinks.txt`'s header, so crt0's unit covers those bytes (it ends at `0x02000bdc`, not
-    `0x02000bc4`), and `data_02000bdc` in `symbols.txt` ends the string for dsd. `source_units.py` takes a section
-    placed here out of the unit and checks that a complete unit covers it.
+    sections of `delinks.txt`'s header, so crt0's unit covers those bytes (and the zeros after them, below), and
+    `data_02000bdc` in `symbols.txt` ends the string for dsd. `source_units.py` takes a section placed here out of
+    the unit and checks that a complete unit covers it;
+  - the zeros `0x02000bdc`..`0x02003000` (2026-12-10): the game was linked with NitroSDK's clone boot script,
+    `ARM9-TS-cloneboot-C.lcf.template` (`src/vendor/NitroSDK/include/nitro/specfiles`, also in `2.x/`), the only
+    template with this layout. It keeps the static module's first 4 KB for "Common A" (libsyscall, crt0,
+    `.version`), the next 8 KB for `* (.parent)` (code under `nitro/parent_begin.h`; this game has none, so the area
+    is zero) and starts `OBJECT(NitroMain,*)` 12 KB in (`.= SDK_STATIC_START + 4 * 1024;`,
+    `.= SDK_STATIC_START + 12 * 1024;`). `.data` agrees: the `-C` templates (`ARM9-TS-C`, `ARM9-TS-cloneboot-C`)
+    reserve the overlay table's digest (20 bytes, `data_020e5444`) and one per overlay (`OverlaySignatures`,
+    `0x020e5458`..`SDK_OVERLAY_DIGEST_END` `0x020e54a8`, 4 * 20), all zero in the ROM; `ARM9-TS.lcf.template` has
+    none. (Download Play itself sends `files/download*.srl`, a separate child program.) `lcf_symbols.txt` gives the
+    two statements with `ARM9_TEXT_START` (dsd's name for `SDK_STATIC_START`) after the `.version` line, a line kind
+    of its own (`. = <expression> after <line>`, put after that line in file order), and crt0's unit covers the zeros
+    (it ends at `0x02003000`), so dsd makes no gap object for them.
 - **SDK names for dsd's two default names:** `Entry` is `_start` and `main` is `NitroMain` in `symbols.txt` (crt0
   defines `_start` and calls `NitroMain`; dsd uses its names only in `dsd init`), and the link's entry is `-m _start`
   (`manifest.toml`).

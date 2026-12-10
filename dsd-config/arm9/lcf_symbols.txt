@@ -1,5 +1,5 @@
 # What Nintendo's linker script had and dsd's lacks, for SDK objects linked from their archives. tools/bootstrap/
-# lcf_symbols.py puts it into build/arm9.lcf (its text describes the four kinds of line); windows/source_units.py counts
+# lcf_symbols.py puts it into build/arm9.lcf (its text describes the five kinds of line); windows/source_units.py counts
 # the names as defined.
 
 # Values, each read from the ROM: the word where the object refers to the name (the address after @). Fixed numbers:
@@ -37,8 +37,15 @@ data_020fe0a4                   = NNS_G3dRSOnGlb + 0x1440
 # (0x02000ba0, before card_backup.o's .version string). dsd's script has no line for it, so it would not be linked.
 crt0.o(.rodata) after crt0.o(.text)
 # card_backup.o's version string, cardi_backup_assert (0x02000bc4, 0x16 bytes): Nintendo's script put every object's
-# .version there. dsd's script has no line for .version, so crt0's unit covers its bytes (to 0x02000bdc).
+# .version there. dsd's script has no line for .version, so crt0's unit covers its bytes.
 card_backup.o(.version) after crt0.o(.rodata)
+# The zeros 0x02000bdc..0x02003000: the game was linked with NitroSDK's ARM9-TS-cloneboot-C.lcf.template (the
+# overlay digests at 0x020e5444/0x020e5458 are a -C template's too). It keeps the static module's first 4 KB for
+# "Common A" (libsyscall, crt0, .version), the next 8 KB for `* (.parent)` (empty in this game) and starts
+# OBJECT(NitroMain,*) 12 KB in: `.= SDK_STATIC_START + 4 * 1024;` and `.= SDK_STATIC_START + 12 * 1024;`. dsd's
+# ARM9_TEXT_START is SDK_STATIC_START (0x02000000). crt0's unit covers the zeros (to 0x02003000), so dsd makes no gap.
+. = ARM9_TEXT_START + 4 * 1024 after card_backup.o(.version)
+. = ARM9_TEXT_START + 12 * 1024 after card_backup.o(.version)
 
 # Multi-module ITCM / DTCM objects: dsd lcf emits (.text)/(.data)/(.bss) per module, while NitroSDK uses
 # .itcm / .dtcm / .dtcm.bss.

@@ -12,6 +12,9 @@ such an object cannot be linked from its archive. lcf_symbols.txt has one item p
     AutoloadCallback = _start_AutoloadDoneCallback
                                                 a second name for a symbol
     crt0.o(.rodata) after crt0.o(.text)         a section placed right after a line of dsd's script
+    . = ARM9_TEXT_START + 12 * 1024 after card_backup.o(.version)
+                                                a location counter statement right after a line of dsd's
+                                                script, and after the statements before it there
 
 A number is a fixed value read from the ROM, not worked out from the layout the way Nintendo's script did: it is
 right while the ROM's layout is the original's. `= name` gives a symbol a second name, for where dsd needs one name
@@ -29,6 +32,7 @@ NAME = r"[A-Za-z_.$][\w.$]*"
 SECTION = r"[\w.$-]+\(\.[\w.]+\)"
 BLOCK = r"\.[\w.]+"
 LINES = [
+    ("location", re.compile(rf"^\.\s*=\s*(\S.*?)\s+after\s+({SECTION})$")),
     ("value", re.compile(rf"^({NAME})\s+(0x[0-9a-fA-F]+|\d+)$")),
     ("second", re.compile(rf"^({NAME})\s*=\s*({NAME}(?:\s*\+\s*0x[0-9a-fA-F]+)?)$")),
     ("after", re.compile(rf"^({SECTION})\s+after\s+({SECTION})$")),
@@ -38,7 +42,8 @@ LINES = [
 
 def read(path):
     """[(kind, ...)] of lcf_symbols.txt, in file order: ("value", name, number), ("second", name, other name),
-    ("after", section line, the line it follows), ("replace", old, new, block). [] when there is no file. A line of
+    ("after", section line, the line it follows), ("replace", old, new, block), ("location", expression, the line
+    it follows). [] when there is no file. A line of
     none of these forms, or a name defined twice, is an error."""
     if not os.path.isfile(path):
         return []
@@ -50,7 +55,7 @@ def read(path):
                 continue
             kind, m = next(((k, r.match(ln)) for k, r in LINES if r.match(ln)), (None, None))
             if not m:
-                sys.exit(f"{path}:{i}: not one of `name value`, `name = name`, `a(.s) after b(.s)`, `replace a(.s) -> b(.s) in .blk`: {ln}")
+                sys.exit(f"{path}:{i}: not one of `name value`, `name = name`, `a(.s) after b(.s)`, `replace a(.s) -> b(.s) in .blk`, `. = expr after b(.s)`: {ln}")
             if kind == "replace":
                 item = (kind, m[1], m[2], m[3])
             else:
@@ -146,6 +151,18 @@ def main():
         m = hits[0]
         text = text[:m.end()] + f"{m[1]}{sec}\n" + text[m.end():]
 
+    # location counter statements, each after its line of dsd's script (and after the statements put there before it)
+    placed = {}
+    for _, expr, anchor in [x for x in items if x[0] == "location"]:
+        hits = list(re.finditer(rf"(?m)^([ \t]*){re.escape(anchor)}[ \t]*\n", text))
+        if len(hits) != 1:
+            sys.exit(f"{lcf}: {anchor} is there {len(hits)} times, not once")
+        m = hits[0]
+        at = m.end() + placed.get(anchor, 0)
+        line = f"{m[1]}. = {expr};\n"
+        text = text[:at] + line + text[at:]
+        placed[anchor] = placed.get(anchor, 0) + len(line)
+
     # values at the top of SECTIONS, second names at its end
     at = text.find("SECTIONS {")
     if at < 0:
@@ -169,7 +186,8 @@ def main():
     extra = f", {len(replaces)} replaced" if replaces else ""
     extra += f", {dropped} duplicate objects dropped" if dropped else ""
     print(f"[INFO ] {os.path.basename(defs)}: {len(numbers)} values, {len(seconds)} second names, "
-          f"{sum(x[0] == 'after' for x in items)} sections placed{extra}")
+          f"{sum(x[0] == 'after' for x in items)} sections placed, "
+          f"{sum(x[0] == 'location' for x in items)} location statements{extra}")
     return 0
 
 
