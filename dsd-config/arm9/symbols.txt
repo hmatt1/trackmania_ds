@@ -4676,15 +4676,15 @@ func_0209f2e4 kind:function(arm,size=0x64) addr:0x0209f2e4
 func_0209f348 kind:function(arm,size=0x4c) addr:0x0209f348
 func_0209f394 kind:function(arm,size=0x44) addr:0x0209f394
 _ZN12Unk_0209f3d8C1Ev kind:function(arm,size=0x98) addr:0x0209f3d8
-func_0209f470 kind:function(arm,size=0x44) addr:0x0209f470
-func_0209f4b4 kind:function(arm,size=0x3c) addr:0x0209f4b4
+_ZN16Unk_02077374_SysD0Ev kind:function(arm,size=0x44) addr:0x0209f470 multidef
+_ZN16Unk_02077374_SysD1Ev kind:function(arm,size=0x3c) addr:0x0209f4b4 multidef
 func_0209f4f0 kind:function(arm,size=0x8) addr:0x0209f4f0
 func_0209f4f8 kind:function(arm,size=0x64) addr:0x0209f4f8
 func_0209f55c kind:function(arm,size=0x5c) addr:0x0209f55c
 func_0209f5b8 kind:function(arm,size=0xe8) addr:0x0209f5b8
 _ZNSt13__vec_deleterI14Unk_02077374_PSaIS0_EED2Ev kind:function(arm,size=0x44) addr:0x0209f6a0 multidef
-func_0209f6e4 kind:function(arm,size=0x10) addr:0x0209f6e4
-func_0209f6f4 kind:function(arm,size=0x10) addr:0x0209f6f4
+_ZTv0_n12_N16Unk_02077374_SysD0Ev kind:function(arm,size=0x10) addr:0x0209f6e4 multidef
+_ZTv0_n12_N16Unk_02077374_SysD1Ev kind:function(arm,size=0x10) addr:0x0209f6f4 multidef
 func_0209f704 kind:function(arm,size=0x10) addr:0x0209f704
 func_0209f714 kind:function(arm,size=0x10) addr:0x0209f714
 func_0209f724 kind:function(arm,size=0x8) addr:0x0209f724
@@ -5732,19 +5732,19 @@ _ZNSt20__vec_deleter_helperI12Unk_020d1c4cRSaIS0_EE16construct_at_endEmRKS0_N10M
 _ZNSt13__vec_deleterI12Unk_020d1c4cSaIS0_EE7grow_byEm kind:function(thumb,size=0x84) addr:0x020d1f00
 _ZNSt20__vec_deleter_helperI12Unk_020d1c4cRSaIS0_EED1Ev kind:function(thumb,size=0x26) addr:0x020d1f84
 _ZNSt13__vec_deleterI12Unk_020d1c4cRSaIS0_EE8allocateEmN10Metrowerks8int2typeILi1EEE kind:function(thumb,size=0x4c) addr:0x020d1fac
-func_020d1ff8 kind:function(arm,size=0x4) addr:0x020d1ff8
-func_020d1ffc kind:function(arm,size=0x8) addr:0x020d1ffc
-func_020d2004 kind:function(arm,size=0x64) addr:0x020d2004
-func_020d2068 kind:function(arm,size=0x5c) addr:0x020d2068
-func_020d20c4 kind:function(arm,size=0x1c4) addr:0x020d20c4
-func_020d2288 kind:function(arm,size=0x258) addr:0x020d2288
-func_020d24e0 kind:function(arm,size=0x13c) addr:0x020d24e0
-func_020d261c kind:function(arm,size=0x2f0) addr:0x020d261c
-func_020d290c kind:function(arm,size=0x4c4) addr:0x020d290c
-func_020d2dd0 kind:function(arm,size=0xa0) addr:0x020d2dd0
+_ZN16Unk_0209d25c_1283vf0Em kind:function(arm,size=0x4) addr:0x020d1ff8
+_ZN16Unk_0209d25c_1283vf1Ev kind:function(arm,size=0x8) addr:0x020d1ffc
+_ZN16Unk_0209d25c_128D0Ev kind:function(arm,size=0x64) addr:0x020d2004
+_ZN16Unk_0209d25c_128D1Ev kind:function(arm,size=0x5c) addr:0x020d2068
+_ZN16Unk_0209d25c_12813func_020d20c4Ev kind:function(arm,size=0x1c4) addr:0x020d20c4
+_ZN16Unk_0209d25c_12813func_020d2288Ev kind:function(arm,size=0x258) addr:0x020d2288
+_ZN16Unk_0209d25c_12813func_020d24e0Ei kind:function(arm,size=0x13c) addr:0x020d24e0
+_ZN16Unk_0209d25c_12813func_020d261cEP12Unk_0210a098 kind:function(arm,size=0x2f0) addr:0x020d261c
+_ZN16Unk_0209d25c_12813func_020d290cEv kind:function(arm,size=0x4c4) addr:0x020d290c
+_ZN16Unk_0209d25c_1283vf3EP7VecFx32S1_ kind:function(arm,size=0xa0) addr:0x020d2dd0
 _ZN16Unk_0209d25c_128C1EP12Unk_0209d25c kind:function(arm,size=0x84) addr:0x020d2e70
-func_020d2ef4 kind:function(arm,size=0x10) addr:0x020d2ef4
-func_020d2f04 kind:function(arm,size=0x10) addr:0x020d2f04
+_ZTv0_n12_N16Unk_0209d25c_128D0Ev kind:function(arm,size=0x10) addr:0x020d2ef4
+_ZTv0_n12_N16Unk_0209d25c_128D1Ev kind:function(arm,size=0x10) addr:0x020d2f04
 _ZN12Unk_020d374413func_020d2f14Ev kind:function(thumb,size=0xf8) addr:0x020d2f14
 _ZN12Unk_020d374413func_020d300cEPKc kind:function(thumb,size=0x50) addr:0x020d300c
 _ZN12Unk_020d374413func_020d305cEv kind:function(thumb,size=0x1c) addr:0x020d305c
@@ -7459,11 +7459,9 @@ data_020e514d kind:data(any) addr:0x020e514d
 data_020e515b kind:data(any) addr:0x020e515b
 _ZZNSt9allocatorI12Unk_020d1c4cE8allocateEmPKvEs kind:data(any) addr:0x020e5180 multidef
 data_020e5295 kind:data(any) addr:0x020e5295
-data_020e52cc kind:data(any) addr:0x020e52cc
-data_020e52e8 kind:data(any) addr:0x020e52e8
-data_020e5310 kind:data(any) addr:0x020e5310
-data_020e5324 kind:data(any) addr:0x020e5324
-data_020e534c kind:data(any) addr:0x020e534c
+_ZTT16Unk_0209d25c_128 kind:data(any) addr:0x020e52cc
+_ZTV16Unk_0209d25c_128 kind:data(any) addr:0x020e52dc
+_ZTV16Unk_02077374_Sys__12Unk_020065f0_at_48 kind:data(any) addr:0x020e5318 multidef
 _ZTV12Unk_020d3744 kind:data(any) addr:0x020e5354
 data_020e5398 kind:data(any) addr:0x020e5398
 data_020e53b5 kind:data(any) addr:0x020e53b5

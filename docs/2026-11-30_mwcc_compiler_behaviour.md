@@ -1326,3 +1326,27 @@ the expression, its operands and its locals over three passes had left it at 5.
 - **A single call of `push_back` is inlined** into its caller; two calls leave the copy out of line.
 - **A struct with a member that has a copy constructor is copied member by member** (arrays in a byte loop) and
   takes MSL's `int2type<0>` vector code; a plain struct is copied as a block and takes the `int2type<1>` code.
+
+## Found with the box particle system (`0x020d1ff8`, 2026-12-09)
+
+- **A constant store floats up to an earlier statement unless something pins the statement before it.** In a row of
+  a matrix written as `t = conversion; m._20 = 0; m._21 = 0; m._22 = (t * k + 0x800) >> 12`, a single-use `t` made
+  from a register is moved down to its use, the zero stores then follow the previous row directly and share its
+  `mov r0, #0`. They stay in place (a new `mov r2, #0` after the first two instructions of the 64-bit shift) when
+  the conversion reads memory, or when `t` is **one variable assigned again for each row** (`fx64 t = ..; ..; t =
+  ..; ..; t = ..`), which is what matched. A separate temporary per row, `fx32` temporaries, an inline row setter
+  and all orders of the three statements were tried and do not give it. Zeros written after the store of the
+  value come after the whole shift, with `mov r0, #0`.
+- **A global read through an inline function takes the lowest callee-saved register** where the same read into a
+  plain local takes the highest (`void* g = getter();` against `void* g = global;`, with the load in the same
+  place). All orders of the top declarations, `const`, a copy before the use and an integer type did not move it.
+- **`(fx16)` of a double made from a loop counter**: the ROM's `lsl #16; asr #16; lsl #16; lsr #16` needs the
+  conversion in an inline function returning `int`; written in place, the second pair folds. Each `for` needs its
+  own `s16 i` for the registers.
+- **A `double` local keeps `_dfix` at run time**; a literal, a `const double` or `FX32_CONST` of a literal folds.
+- **`GXRgb c = ok ? a : b;` adds `lsl #16; lsr #16`**; `if (ok) c = a; else c = b;` gives `ldrne`/`ldreq` and no
+  narrowing.
+- **A construction vtable's object needs the base's destructors named.** When a unit is the first in link order
+  with `_ZTV<base>__<vbase>_at_<n>`, its copy is kept and refers to the base's D0, D1 and their thunks; if the
+  ROM's copies of those are in an object not yet from source, give them their names with `multidef`, or the link
+  takes the first source object's copies and everything after it moves.

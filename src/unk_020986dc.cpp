@@ -33,6 +33,7 @@
 #include "unk_02042750.h"
 #include "unk_02077390.h"
 #include "unk_020ffc58.h"
+#include "unk_020d1ff8.h"
 #include "unk_027e0bb4.h"
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
@@ -336,18 +337,7 @@ struct Unk_0209d25c_Dlg : Unk_02042750 {
     s32 unk_B4;
 };
 
-// unk_128's object; only what this file reads.
-struct Unk_0209d25c;
-struct Unk_0209d25c_128 : virtual Unk_020065f0 {
-    Unk_0209d25c_128(Unk_0209d25c* owner);
-
-    u8 unk_04[0x14];
-    u8 unk_18;
-    u8 unk_19;
-    u8 unk_1A[2];
-    VecFx32 unk_1C;
-    u8 unk_28[8]; // not used here; vf3 allocates 0x38 bytes
-};
+// unk_128's object is Unk_0209d25c_128 (unk_020d1ff8.h).
 
 
 // What Unk_0209d25c_e598Elem::unk_94 points to.
