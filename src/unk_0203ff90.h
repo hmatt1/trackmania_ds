@@ -38,7 +38,7 @@ struct Unk_020f3618_00 {
 struct Unk_020f3618_8DC {
     s32 unk_00;
     u16 unk_04;
-    u8 unk_06[9];
+    s8 unk_06[9];
     u8 unk_0F;
     u8 unk_10;
     u8 unk_11;

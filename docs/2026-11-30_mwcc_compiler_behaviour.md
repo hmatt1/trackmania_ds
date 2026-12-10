@@ -1685,3 +1685,14 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **A struct copy through a user constructor (`dst = Vec(src)`) loads all three fields before storing**; a plain
   `dst = src` or three assignments interleave loads and stores.
 - **An inline virtual comes between D1 and D0; defined out of the class (last in the file) it comes after D0.**
+
+## Found with overlay 3's hot seat challenge screen (`0x020ffe00`, 2026-12-10)
+
+- **`-1` stored into an `s8` in a loop is made once before the loop (`mvn rX, rZero`) and kept in a stack slot**;
+  the same store into a `u8` is a `movs r0, #255` at each store. A spilled `mvn` of a register holding 0 before a
+  loop is the sign of a signed byte (overlay 3's `0x0210037c`, `Unk_020f3618_8DC::unk_06`).
+- **An array of class members with a constructor gets `__cxa_vec_ctor` with a copy of the element's default
+  constructor**, emitted with the template copies after the file's own functions (after the class's constructor):
+  `Unk_Ptr<T>::Unk_Ptr()` at `0x021004a4`, 6 bytes of Thumb.
+- **Two keys tested in an `if`/`else if` and in a `switch` give different code**; the ROM's `cmp`, `beq`, `cmp`,
+  `beq`, `b` (cases in order, then the shared tail) is the `switch` with `break`s.
