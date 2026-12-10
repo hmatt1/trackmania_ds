@@ -25,10 +25,12 @@ struct Unk_020a72a4 : Unk_ov002_0210f624 {
     Unk_020a72a4(Unk_020a6154* a, int b, int c);
     virtual ~Unk_020a72a4();
     void func_020a7228();
-    void func_020a7234();
-    void func_020a7250();
-    void func_020a7254();
-    void func_020a7258();
+    // REVISIT: the parameters are read from overlay 2's box trigger, which passes its matrix and the index of the
+    // point; these functions do not use them.
+    void func_020a7234(const MtxFx43* m);
+    void func_020a7250(int i);
+    void func_020a7254(int i);
+    void func_020a7258(int i);
 };
 
 #include <nitro/code32.h>
@@ -41,13 +43,13 @@ Unk_020a72a4::Unk_020a72a4(Unk_020a6154* a, int b, int c)
 
 Unk_020a72a4::~Unk_020a72a4() {}
 
-void Unk_020a72a4::func_020a7258() {}
+void Unk_020a72a4::func_020a7258(int i) {}
 
-void Unk_020a72a4::func_020a7254() {}
+void Unk_020a72a4::func_020a7254(int i) {}
 
-void Unk_020a72a4::func_020a7250() {}
+void Unk_020a72a4::func_020a7250(int i) {}
 
-void Unk_020a72a4::func_020a7234() {
+void Unk_020a72a4::func_020a7234(const MtxFx43* m) {
     func_0210f128();
     unk_0C->func_020a60ec(1);
 }

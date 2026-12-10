@@ -63,3 +63,6 @@ dtcm/unk_020a7318_dtcm.o:
 
 dtcm/unk_020aa35c_dtcm.o:
     .bss        start:0x027e0ba8 end:0x027e0bac
+
+dtcm/unk_ov002_0211e7ac_dtcm.o:
+    .bss        start:0x027e0bb0 end:0x027e0bb4

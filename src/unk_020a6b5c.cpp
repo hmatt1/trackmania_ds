@@ -78,7 +78,7 @@ struct gaTrigger : Unk_020a6154 {
         Unk_020a6154::vf3(m);
         unk_F4.func_020a6acc(m);
     }
-    virtual void vf4() { unk_80.func_020a68d0(); }
+    virtual void vf4(fx32 s) { unk_80.func_020a68d0(); }
     virtual void vf5(int i, const VecFx32* v) {
         unk_80.func_020a6a18(i, v);
         unk_78 &= ~(1 << i);

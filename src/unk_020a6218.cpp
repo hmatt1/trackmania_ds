@@ -19,8 +19,9 @@ struct Unk_020a64d8 {
     fx32 unk_6C;
 
     Unk_020a64d8(const MtxFx43* m);
-    virtual void vf0();
-    void func_020a6278();
+    // REVISIT: the parameters are read from overlay 2's box trigger, which passes a matrix to both; neither uses it.
+    virtual void vf0(const MtxFx43* unused);
+    void func_020a6278(const MtxFx43* m);
     void func_020a627c(fx32 s);
     void func_020a63a8(const VecFx32* v);
     BOOL func_020a63fc(const VecFx32* v, int unused, u8* out);
@@ -74,9 +75,9 @@ void Unk_020a64d8::func_020a627c(fx32 s) {
     func_02056f64(&unk_34);
 }
 
-void Unk_020a64d8::func_020a6278() {}
+void Unk_020a64d8::func_020a6278(const MtxFx43* m) {}
 
-void Unk_020a64d8::vf0() {
+void Unk_020a64d8::vf0(const MtxFx43* unused) {
     MtxFx43 m;
     MI_CpuCopyFast(&unk_04, &m, sizeof(MtxFx43));
     if (data_020f5728 == 0) {

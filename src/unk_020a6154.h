@@ -25,7 +25,8 @@ struct Unk_020a6154 {
     virtual ~Unk_020a6154();
     virtual void vf2(const VecFx32* v);
     virtual void vf3(const MtxFx43* m);
-    virtual void vf4() = 0;
+    // REVISIT: the parameter is read from the box trigger's (overlay 2), which passes it on to a scale.
+    virtual void vf4(fx32 s) = 0;
     virtual void vf5(int i, const VecFx32* v) = 0;
     virtual void vf6(int i, const VecFx32* v) = 0;
     virtual void vf7() = 0;

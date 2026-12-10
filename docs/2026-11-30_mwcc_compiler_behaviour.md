@@ -1653,3 +1653,24 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 - **Three independent easing lines (`p = c + (o + (((x - c) - o) * k >> 12))`) are scheduled by the compiler,
   not by their order in the source:** every order of the three lines, of the stores and of the loads gave the same
   or worse code in overlay 2's `func_ov002_02111f44`, where the ROM finishes y's line before x's. Not solved.
+
+## Found with overlay 2's trigger kinds (`0x0211e7ac`, 2026-12-10)
+
+- **A class template's members come out after all of the unit's own functions, and its D0 is deferred further:**
+  in overlay 2's triggers each class's D1..vf11 come together after the unit's functions and the two D0s come
+  last, in reverse (the second class's first). In the D0 `std::string`'s destructor is inlined; in the D1 (and in
+  a plain class's D0, which comes right after its vf11) it is called. Written as a class template with a dummy
+  parameter the ROM's order and code come out.
+- **Templates' static data members with dynamic initialisers are emitted per template, in the reverse of the
+  order the templates are defined in**; for each, the destructor-chain entry, then the variable, then the
+  template's other static members used, and the guards after all of them. Within one template the instances
+  follow the order of the functions that use them. Main's pool used by an overlay still gets its chain entry
+  (local) in the overlay; the pool and its guard are main's.
+- **The strings of an inline function with external linkage are separate data items, one per string per
+  instance**; in a `static inline` function they are pooled in `@stringBase0` and one literal serves both
+  uses of the same string. Four separate copies of one string in the ROM's `.data` came from a function template
+  used with two types.
+- **Nine stores from four argument pointers into a local matrix are scheduled by the order written**: the ROM's
+  order (position, then rows 0, 2, 1) came only from writing them in that order.
+- **An unused parameter in the callee is not a reason to leave it out**: a call that keeps `r1` (`ldr r2,
+  [r0, #128]!` for a virtual) means the caller passes an argument; main's declarations gained the parameters.
