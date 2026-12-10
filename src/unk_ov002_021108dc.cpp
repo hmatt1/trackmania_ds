@@ -133,7 +133,7 @@ void Unk_ov002_02110e00::vf3() {
     unk_4C = 0;
 }
 
-void Unk_ov002_02110e00::vf4(int a) {
+void Unk_ov002_02110e00::vf4(u8 a) {
     unk_AC = a;
     func_ov002_0210c270(unk_4C, a);
 }

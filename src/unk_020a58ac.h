@@ -166,7 +166,9 @@ struct Unk_020a58ac_304 {
 
 // Overlay 2's object at unk_308 (its destructor 0x02112ef8).
 struct Unk_020a58ac_308 {
-    u8 unk_00[0x34];
+    u8 unk_00[0x10];
+    u8 unk_10;  // set: overlay 2's player does not call 0x021127c0
+    u8 unk_11[0x34 - 0x11];
     s32 unk_34;
     u8 unk_38[0x3c - 0x38];
     fx32 unk_3C;  // the rear wheels' spin (0x020a25a8 turns them by it when it is faster than the car)

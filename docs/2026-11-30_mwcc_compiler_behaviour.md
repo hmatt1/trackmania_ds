@@ -1629,3 +1629,13 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   written in the body they come after every member constructor** (an `Unk_Ptr` member's 0 then comes first).
 - **A field written through a cast view (`(*(VecFx32*)m.m[3]).y += k`) is loaded again; through the matrix's own
   field (`m.m[3][1] += k`) the value just stored is used.**
+
+## Found with overlay 2's driving player (`0x02111758`, 2026-12-10)
+
+- **An `int` argument passed on to a `u8` parameter is masked (`and r1, r4, #255`); a `u8` parameter passed on is
+  not.** Where the ROM passes a virtual's argument unmasked to a `u8` parameter, the virtual itself takes `u8`
+  (overlay 2's players' vf4).
+- **A local struct zeroed with `= {0, ...}` is stored through a pointer register (`add r2, sp, #0` then
+  `str r1, [r2, #n]`); four assignments store at `[sp, #n]` directly.**
+- **Two reads written in one order can come out with swapped registers**: `s32 last = unk_D0; s32 now = g->x;` and
+  the reverse give the same instructions with r2/r3 exchanged. The ROM's assignment follows the order written.

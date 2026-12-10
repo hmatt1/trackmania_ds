@@ -241,7 +241,7 @@ Overlay 2:
 | `0x02110888`..`0x021108dc` | one ARM function (`0x54`): slot 1 of an iterator vtable (`0x0212d280`) in `0x0210f770`'s `.data`; part of `0x0210f770`..`0x021108dc` | not an object of its own (`docs/2026-12-10_object_ov002_021108dc_notes.md`) |
 | `0x021108dc`..`0x02110e78` | players' base class `Unk_ov002_02110e00`, `.data` `0x0212d2c8`..`0x0212d30c` | done (`src/unk_ov002_021108dc.cpp`) |
 | `0x02110e78`..`0x02111758` | ghost player `Unk_ov002_0211171c`, `.data` `0x0212d30c`..`0x0212d368` | done but vf9 (`src/unk_ov002_02110e78.cpp`, `src/unk_ov002_0211149c.cpp`; vf9 draft in `docs/drafts/`) |
-| `0x02111758`..`0x02111d04` | vtable `0x0212d368`, 15 ARM functions | next |
+| `0x02111758`..`0x02111d04` | driving player `Unk_ov002_02111c84` (vf9 is ITCM `0x01fff43c`), `.data` `0x0212d368`..`0x0212d3ac` | done (`src/unk_ov002_02111758.cpp`) |
 
 Then the HUD (`0x02123a10`..`0x02124314`), triggers (`0x0211e7ac`), cull index and cameras (`0x0211eba4`..
 `0x0211fa40`, with `__sinit` `0x0212c550`), the tiny classes (`0x021275d8`..`0x02128448`, one file),

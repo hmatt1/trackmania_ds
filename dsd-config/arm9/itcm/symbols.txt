@@ -81,7 +81,7 @@ _ZN16Unk_020a58ac_24413func_01fff308ERK16Unk_020a58ac_Mtx kind:function(arm,size
 _ZN16Unk_020a58ac_24413func_01fff35cEv kind:function(arm,size=0x28) addr:0x01fff35c
 _ZN16Unk_020a58ac_24413func_01fff384ERK16Unk_020a58ac_Mtx kind:function(arm,size=0x80) addr:0x01fff384
 _ZN16Unk_020a58ac_24413func_01fff404Ev kind:function(arm,size=0x38) addr:0x01fff404
-func_01fff43c kind:function(arm,size=0x638) addr:0x01fff43c
+_ZN18Unk_ov002_02111c843vf9Ei kind:function(arm,size=0x638) addr:0x01fff43c
 func_01fffa74 kind:function(arm,size=0x490) addr:0x01fffa74
 data_01ffff20 kind:bss addr:0x01ffff20
 data_01ffff24 kind:bss addr:0x01ffff24

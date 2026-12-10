@@ -2196,12 +2196,12 @@ from:0x02111c20 kind:arm_call to:0x020a5320 module:main
 from:0x02111c38 kind:load to:0x020ffca8 module:main
 from:0x02111c4c kind:arm_call to:0x02110d68 module:overlay(2)
 from:0x02111c54 kind:arm_call_thumb to:0x02077280 module:main
-from:0x02111c60 kind:load to:0x0212d370 module:overlay(2)
+from:0x02111c60 kind:load to:0x0212d368 add:0x8 module:overlay(2)
 from:0x02111c74 kind:arm_call to:0x02110d68 module:overlay(2)
-from:0x02111c80 kind:load to:0x0212d370 module:overlay(2)
+from:0x02111c80 kind:load to:0x0212d368 add:0x8 module:overlay(2)
 from:0x02111c8c kind:arm_call to:0x02110e00 module:overlay(2)
 from:0x02111cf4 kind:arm_call_thumb to:0x0205d338 module:main
-from:0x02111d00 kind:load to:0x0212d370 module:overlay(2)
+from:0x02111d00 kind:load to:0x0212d368 add:0x8 module:overlay(2)
 from:0x02111d14 kind:arm_call to:0x0200395c module:main
 from:0x02111d3c kind:arm_call to:0x02110bd8 module:overlay(2)
 from:0x02111fd8 kind:arm_call to:0x021108fc module:overlay(2)

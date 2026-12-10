@@ -70,7 +70,7 @@ void Unk_ov002_0211171c::vf2() {
     data_020ffca8->func_020a8700(unk_04, &unk_B8, &unk_C4, &a, &b);
 }
 
-void Unk_ov002_0211171c::vf4(int a) {
+void Unk_ov002_0211171c::vf4(u8 a) {
     Unk_ov002_02110e00::vf4(a);
     func_ov002_0210c270(unk_4C, a);
 }

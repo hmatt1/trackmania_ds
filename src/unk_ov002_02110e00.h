@@ -42,7 +42,7 @@ struct Unk_ov002_02110e00 {
     virtual ~Unk_ov002_02110e00();
     virtual void vf2();
     virtual void vf3();
-    virtual void vf4(int a);
+    virtual void vf4(u8 a);  // a byte: the overlay passes it on without masking it
     virtual void vf5();
     virtual void vf6();
     virtual void vf7();

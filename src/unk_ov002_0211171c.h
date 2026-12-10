@@ -23,7 +23,7 @@ struct Unk_ov002_0211171c : Unk_ov002_02110e00 {
     Unk_ov002_0211171c(s32 a);
     virtual ~Unk_ov002_0211171c();
     virtual void vf2();
-    virtual void vf4(int a);
+    virtual void vf4(u8 a);
     virtual void vf5();
     virtual void vf8();
     virtual void vf9(int a);
