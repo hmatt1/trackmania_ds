@@ -32,8 +32,9 @@ struct Unk_02077374_P {
 
 // The particle system (elVisualParticle::unk_18, a counted object): vtables 0x020e1cdc, 0x020e1d18 (slots vf0..vf4,
 // then the destructors 0x0209f4b4 and 0x0209f470).
-// vf0 is pure and vf1 to vf4 are inline: their copies (0x02077364: vf3, vf2, vf1, vf4, Thumb) are
-// src/unk_02077364.cpp's, and the class's own vtable (0x020e1d0c) is not next to them but in src/unk_0209f470.cpp,
+// vf0 is pure and vf1 to vf4 are inline: their copies (0x02077364: vf3, vf2, vf1, vf4, Thumb) are at the start of
+// src/unk_02077390.cpp's object (from virtual calls in a function the link dropped), and the class's own vtable
+// (0x020e1d0c) is not next to them but in src/unk_0209f470.cpp,
 // the first object in link order with a class derived from it, with the destructor's copies (0x0209f4b4,
 // 0x0209f470, ARM) and the vector's destructor (0x0209f6a0).
 // The destructor is implicit: the classes derived from it have its code inline

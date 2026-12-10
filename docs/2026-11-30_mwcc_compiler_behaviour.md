@@ -1399,6 +1399,15 @@ the expression, its operands and its locals over three passes had left it at 5.
   function is not defined in the file gets no vtable there.
 - **Copies of inline virtual functions come out per vtable**: those only a base's construction vtable uses first
   (in the class body's order), those the derived class's own vtable still uses after them.
+- **A virtual call through a pointer to the class that defines the inline virtual function also emits its copy**
+  (2026-12-10), right after the calling function, several in the reverse of the order of their first use; the call
+  itself stays virtual (`ldr; ldr; blx`). Tested in Thumb: `p->vf1()` with `p` a `Unk_02077374_Sys*`, a call on a
+  local object of a derived class and a call right after `new` each gave the copy and no vtable or destructor. So
+  copies of inline virtual functions with no vtable next to them (0x02077364) can be the trace of virtual calls in a
+  function the link dropped, and every later object that calls them makes copies the link drops again (the ITCM
+  drawing's, ARM, in src/unk_020774f0.cpp). Compare the note above on `Unk_020f35e0::vf3` (a copy through a derived
+  pointer, none through the base pointer): there the function is declared in the base and the inline definition is
+  the derived class's.
 - **`FX_MUL(FX_MUL(a, k), w)` written with the macro multiplies as `smull lo, hi, w, t` into `t`'s register; through
   an inline function (or with the inner product in a named local) it is `smull new, hi, t, w`.** The order of the
   macro's two arguments makes no difference. A named local for each inner product changes the registers of the
