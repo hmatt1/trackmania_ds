@@ -147,11 +147,27 @@ python windows/unit_bounds.py 02041e00 02042c00                 where objects ca
                                                                 to lie below what the code after it uses
 ```
 
+In overlay 2 or 3, give `--ov 2` (or `--ov 3`) to `match.py`, `add_unit.py`, `place_names.py`, `unit_bounds.py` and
+`data_refs.py`: they then read the overlay's bytes (`extract/arm9_overlays/ov00N.bin`, from `0x020ffe00`) and its
+`symbols.txt`/`relocs.txt` next to the main module's, and write the overlay's files. The two overlays load at the same
+address, so a tool works on one of them at a time ("Overlay units" below).
+
+```
+python windows/match.py --ov 2 compare build/match/unk_ov002_021019d8.o 021019d8 02101cd0
+python windows/add_unit.py --ov 2 src/unk_ov002_021019d8.cpp 021019d8 02101cd0 .data 0212c870 0212c9c0
+                                                                the unit goes at the end of
+                                                                dsd-config/arm9/overlays/ov002/delinks.txt (or before the
+                                                                overlay's first unit after it)
+python windows/unit_bounds.py --ov 3 020ffe00 02101a04          the cuts in overlay 3's code
+```
+
 **When something is off**
 
 ```
-python windows/romdiff.py                     where the built ROM differs from the original
-python windows/mapdiff.py                     the first object whose size is off in the link
+python windows/romdiff.py                     where the built ROM differs from the original (each run with its module:
+                                              arm9 or ov002/ov003 and the RAM address)
+python windows/mapdiff.py                     the first object whose size is off in the link (main, ITCM and each
+                                              overlay compared on their own)
 python windows/name_evidence.py 0x02077200    what library code calls an address, and by which name
 python windows/source_units.py                the Lua and zlib units, worked out from their archives and the ROM: what --write would do
 python windows/workbench_names.py             the names from the workbench (workbench_names.tsv): what --write would do
@@ -378,6 +394,14 @@ keeps no numbers. Every library object placed in `dsd-config/arm9/delinks.txt` i
     two statements with `ARM9_TEXT_START` (dsd's name for `SDK_STATIC_START`) after the `.version` line, a line kind
     of its own (`. = <expression> after <line>`, put after that line in file order), and crt0's unit covers the zeros
     (it ends at `0x02003000`), so dsd makes no gap object for them.
+- **Overlay units** (2026-12-10): dsd delinks and links an overlay's units as it does the main module's: a unit in
+  `dsd-config/arm9/overlays/ov00N/delinks.txt` (`complete`, with the sections of the overlay's header it owns) is
+  compiled from `src/` and placed by `dsd lcf` in the `.ov00N` block of `build/arm9.lcf`, in `delinks.txt`'s order,
+  with gap objects (`_dsd_gap@ov002_<n>.o`) for the rest. Nothing in `tools/configure.py` or the link needed changing;
+  the matching tools needed `--ov N` (above). Overlays 2 and 3 both load at `0x020ffe00`, so an address alone does
+  not say which one it is: `relocs.txt` says it with `module:overlay(2)`, `symbols.txt` names carry `ov002_`, and the
+  tools read one overlay's files at a time; `src/unk_ov002_021019d8.cpp` is the first unit.
+  Overlay 2 is the race and the editor, overlay 3 the front end (`docs/2026-12-10_overlays_survey.md`).
 - **SDK names for dsd's two default names:** `Entry` is `_start` and `main` is `NitroMain` in `symbols.txt` (crt0
   defines `_start` and calls `NitroMain`; dsd uses its names only in `dsd init`), and the link's entry is `-m _start`
   (`manifest.toml`).

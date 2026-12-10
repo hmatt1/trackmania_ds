@@ -13,6 +13,10 @@
         order of those lines, e.g. declarations) and FUNCS = [(symbol, "0xaddr"), ...]; see cmd_variants
 
 objdump: $OBJDUMP, arm-none-eabi-objdump on the PATH, or the GNU Arm Embedded Toolchain 10 2021.10 install.
+
+--ov N (any command, and the tools that import this one: add_unit.py, place_names.py, unit_bounds.py, data_refs.py)
+works on overlay N: its bytes (extract/arm9_overlays/ovNNN.bin from 0x020ffe00), its symbols.txt and relocs.txt next
+to the main module's. Overlays 2 and 3 share their addresses, so one of them is chosen, never both.
 """
 import os
 import re
@@ -39,18 +43,42 @@ def objdump():
 
 
 ITCM_BASE = 0x01ff8000
+OV_BASE = 0x020ffe00   # where overlays 2 and 3 load (0 and 1 are empty)
+OVERLAY = None         # the overlay the tools work on (--ov N); None: the main module
+
+
+def take_overlay_arg(argv=None):
+    """Remove `--ov N` from argv (sys.argv by default) and work on overlay N from then on."""
+    global OVERLAY
+    argv = sys.argv if argv is None else argv
+    if "--ov" in argv:
+        i = argv.index("--ov")
+        OVERLAY = int(argv[i + 1], 0)
+        del argv[i:i + 2]
+    return OVERLAY
+
+
+def cfg_dir():
+    """The dsd-config folder of the module worked on: dsd-config/arm9, or dsd-config/arm9/overlays/ovNNN."""
+    base = ROOT / "dsd-config/arm9"
+    return base if OVERLAY is None else base / f"overlays/ov{OVERLAY:03d}"
 
 
 class _Rom:
-    """arm9.bin, indexed as `addr - ROM_BASE`; a slice below 0 (ITCM, 0x01ff8000..) reads itcm.bin."""
+    """arm9.bin, indexed as `addr - ROM_BASE`; a slice below 0 (ITCM, 0x01ff8000..) reads itcm.bin, one from
+    OV_BASE up the overlay chosen with --ov."""
     def __init__(self):
         self.main = (ROOT / "extract/arm9/arm9.bin").read_bytes()
         self.itcm = (ROOT / "extract/arm9/itcm.bin").read_bytes()
+        self.ov = (ROOT / f"extract/arm9_overlays/ov{OVERLAY:03d}.bin").read_bytes() if OVERLAY is not None else b""
 
     def __getitem__(self, k):
         if isinstance(k, slice) and k.start is not None and k.start < 0:
             off = ROM_BASE - ITCM_BASE
             return self.itcm[k.start + off: k.stop + off]
+        if OVERLAY is not None and isinstance(k, slice) and k.start is not None and k.start >= OV_BASE - ROM_BASE:
+            off = OV_BASE - ROM_BASE
+            return self.ov[k.start - off: k.stop - off]
         return self.main[k]
 
 
@@ -61,8 +89,20 @@ def rom():
 SYMBOL_FILES = ("dsd-config/arm9/symbols.txt", "dsd-config/arm9/itcm/symbols.txt")
 
 
+def symbol_files():
+    """The main module's and the ITCM's symbols.txt, and the chosen overlay's."""
+    return [ROOT / f for f in SYMBOL_FILES] + ([cfg_dir() / "symbols.txt"] if OVERLAY is not None else [])
+
+
+def relocs_files():
+    """relocs.txt of the main module and the ITCM, and of every overlay, or only the chosen one (their addresses
+    overlap)."""
+    ov = sorted((ROOT / "dsd-config/arm9/overlays").glob("*/relocs.txt")) if OVERLAY is None else [cfg_dir() / "relocs.txt"]
+    return [ROOT / "dsd-config/arm9/relocs.txt", ROOT / "dsd-config/arm9/itcm/relocs.txt"] + ov
+
+
 def _symbol_lines():
-    return [ln for f in SYMBOL_FILES for ln in (ROOT / f).read_text(encoding="latin-1").splitlines()]
+    return [ln for f in symbol_files() for ln in f.read_text(encoding="latin-1").splitlines()]
 
 
 def rom_functions(lo=0, hi=1 << 32):
@@ -105,8 +145,7 @@ def rom_relocs(addr, size, _cache={}):
                             d.setdefault(int(mm.group(2), 16), mm.group(1))
                 module_names[module] = d
             return module_names[module]
-        files = [ROOT / "dsd-config/arm9/relocs.txt", ROOT / "dsd-config/arm9/itcm/relocs.txt"] + sorted((ROOT / "dsd-config/arm9/overlays").glob("*/relocs.txt"))
-        for f in files:
+        for f in relocs_files():
             for ln in f.read_text(encoding="latin-1").splitlines():
                 m = re.match(r"from:0x([0-9a-f]+) kind:\w+ to:0x([0-9a-f]+)(?: module:(\S+))?", ln)
                 if m:
@@ -315,6 +354,7 @@ def cmd_variants(src, spec_path, best=None):
 
 
 def main():
+    take_overlay_arg()
     if len(sys.argv) < 2 or sys.argv[1] not in ("compile", "compare", "diff", "variants"):
         sys.exit(__doc__)
     cmd, args = sys.argv[1], sys.argv[2:]

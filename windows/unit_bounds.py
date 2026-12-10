@@ -1,6 +1,7 @@
 """Where the objects in a stretch of ARM9 code can begin and end.
 
     python windows/unit_bounds.py <text lo> <text hi> [--window 0x4000]
+    python windows/unit_bounds.py --ov 2 <text lo> <text hi>       in overlay 2 (its sections, bytes and symbols)
 
 The linker places the objects' code and their data in the same order, so between two objects every data address
 the first one's code uses lies below every address the second one's uses. Only "private" data counts: an address
@@ -17,7 +18,10 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CFG = ROOT / "dsd-config/arm9"
+sys.path.insert(0, str(ROOT / "windows"))
+import match  # noqa: E402
+match.take_overlay_arg()
+CFG = match.cfg_dir()   # dsd-config/arm9, or the overlay's folder with --ov
 
 
 def module_sections():
@@ -41,7 +45,7 @@ def main():
     lo, hi = int(args[0], 16), int(args[1], 16)
     secs = module_sections()
     data_ranges = [secs[s] for s in (".rodata", ".data", ".bss") if s in secs]
-    rom = (ROOT / "extract/arm9/arm9.bin").read_bytes()
+    rom = match.rom()
 
     funcs = []
     for ln in (CFG / "symbols.txt").read_text(encoding="latin-1").splitlines():
@@ -61,12 +65,18 @@ def main():
     users = defaultdict(set)     # data address -> code addresses using it (any module)
     refs = defaultdict(set)      # function in lo..hi -> data addresses
     slots = defaultdict(set)     # function in lo..hi -> data words pointing at it
-    files = [CFG / "relocs.txt"] + sorted((CFG / "overlays").glob("*/relocs.txt"))
+    # with --ov: the main module's relocations into the overlay and the overlay's own (overlays share addresses)
+    files = [ROOT / "dsd-config/arm9/relocs.txt"] + (sorted((CFG / "overlays").glob("*/relocs.txt"))
+                                                      if match.OVERLAY is None else [CFG / "relocs.txt"])
     for f in files:
         for ln in f.read_text(encoding="latin-1").splitlines():
             m = re.match(r"from:0x([0-9a-f]+) kind:\w+ to:0x([0-9a-f]+)(?: add:0x([0-9a-f]+))?", ln)
             if not m:
                 continue
+            mo = re.search(r"module:(\w+)(?:\((\d+)\))?", ln)
+            into_ov = bool(mo and mo.group(2) is not None and int(mo.group(2)) == match.OVERLAY)
+            if match.OVERLAY is not None and f.parent != CFG and not into_ov:
+                continue   # the main module's relocations count only where they point into this overlay
             fr, to = int(m.group(1), 16), int(m.group(2), 16) + int(m.group(3) or "0", 16)
             if any(a <= fr < b for a, b in data_ranges) and any(a <= (to & ~1) < b for a, b in code_ranges):
                 pointers[fr] = to & ~1
@@ -122,7 +132,7 @@ def main():
         suf[i] = cur
 
     def text_at(d):
-        b = rom[d - 0x02000000: d - 0x02000000 + 24] if d - 0x02000000 < len(rom) else b""
+        b = rom[d - 0x02000000: d - 0x02000000 + 24]
         s = b.split(b"\0")[0]
         return f' "{s.decode("latin-1")}"' if len(s) >= 3 and all(32 <= c < 127 for c in s) else ""
 

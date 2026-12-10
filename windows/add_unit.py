@@ -3,10 +3,12 @@
     python windows/add_unit.py <src.cpp> <text lo> <text hi> [.data lo hi] [.bss lo hi]   dry run: what would change
     python windows/add_unit.py ... --write
     python windows/add_unit.py ... --rename-only [--write]   a unit already in delinks.txt: only the names
+    python windows/add_unit.py --ov 2 src/unk_ov002_0210xxxx.cpp ...   a unit of overlay 2: its delinks.txt and symbols.txt
 
 The object is compiled with windows/match.py; each ROM function in lo..hi takes the name of the object's function
 with the same bytes (relocated words aside). When several have them: the name symbols.txt already has, else the one
-whose relocations name the ROM's targets (relocs.txt). A ROM function no object function matches stops it. The unit goes into delinks.txt before the first unit that starts after it.
+whose relocations name the ROM's targets (relocs.txt). A ROM function no object function matches stops it. The unit goes into delinks.txt before the first unit that starts after it (at the end when there is none, as in an
+overlay's delinks.txt with no units yet).
 """
 import re
 import sys
@@ -16,7 +18,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import match  # noqa: E402
 
 ROOT = match.ROOT
-CFG = ROOT / "dsd-config/arm9"
+match.take_overlay_arg()
+CFG = match.cfg_dir()
 
 
 def main():
@@ -85,12 +88,20 @@ def main():
                         at = i
                     break
     if at is None:
-        sys.exit("no unit after it in delinks.txt")
-    print(f"  delinks.txt: {unit} before line {at + 1}: {lines[at]}")
+        # no unit after it: at the end, after the last line that is not empty
+        at = len(lines)
+        while at and not lines[at - 1].strip():
+            at -= 1
+        block = [""] + block
+        tail = []
+        print(f"  {CFG.relative_to(ROOT) / 'delinks.txt'}: {unit} at the end")
+    else:
+        tail = [""]
+        print(f"  {CFG.relative_to(ROOT) / 'delinks.txt'}: {unit} before line {at + 1}: {lines[at]}")
     if not write:
         print("dry run; --write to change dsd-config")
         return
-    lines[at:at] = block + [""]
+    lines[at:at] = block + tail
     d.write_text(nl.join(lines), encoding="latin-1", newline="")
     rename_symbols(renames)
     print("written")

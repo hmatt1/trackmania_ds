@@ -2,6 +2,8 @@
 
     python windows/data_refs.py <unit.o name> <lo> <hi> [<lo> <hi> ...]       report
     python windows/data_refs.py ... --write                                    also fix relocs.txt / symbols.txt
+    python windows/data_refs.py --ov 2 <unit.o name> <lo> <hi> ...            a unit of overlay 2 (references
+                                                                               written module:overlay(2))
 
 Code outside the unit (gap objects, ITCM, overlays) reaches the unit's data by the names in symbols.txt. The link
 drops data nothing refers to, so an item only outside code uses disappears unless symbols.txt names it as the
@@ -17,7 +19,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CFG = ROOT / "dsd-config/arm9"
+sys.path.insert(0, str(ROOT / "windows"))
+import match  # noqa: E402
+match.take_overlay_arg()
+CFG = match.cfg_dir()   # dsd-config/arm9, or the overlay's folder with --ov
+MODULE = "main" if match.OVERLAY is None else rf"overlay\({match.OVERLAY}\)"
 
 
 def main():
@@ -50,11 +56,14 @@ def main():
             t = re.search(r"\.text\s+start:0x([0-9a-f]+) end:0x([0-9a-f]+)", m.group(2))
             text_lo = (int(t.group(1), 16), int(t.group(2), 16)) if t else None
     fixes = []
-    files = [CFG / "relocs.txt"] + sorted(CFG.glob("*/relocs.txt")) + sorted((CFG / "overlays").glob("*/relocs.txt"))
+    arm9 = ROOT / "dsd-config/arm9"
+    # with --ov: the main module's, ITCM's and DTCM's relocations and the overlay's own (overlays share addresses)
+    files = [arm9 / "relocs.txt"] + sorted(arm9.glob("*/relocs.txt")) + (
+        sorted((arm9 / "overlays").glob("*/relocs.txt")) if match.OVERLAY is None else [CFG / "relocs.txt"])
     for f in files:
-        main_mod = f.parent.name == "arm9"
+        main_mod = f.parent == CFG
         for ln in f.read_text(encoding="latin-1").splitlines():
-            m = re.match(r"from:0x([0-9a-f]+) kind:\S+ to:0x([0-9a-f]+)(?: add:0x([0-9a-f]+))? module:main", ln)
+            m = re.match(r"from:0x([0-9a-f]+) kind:\S+ to:0x([0-9a-f]+)(?: add:0x([0-9a-f]+))? module:" + MODULE + "$", ln)
             if not m:
                 continue
             fr, to = int(m.group(1), 16), int(m.group(2), 16)

@@ -2,6 +2,7 @@
 
     python windows/place_names.py <obj.o> <lo> <hi>           report
     python windows/place_names.py <obj.o> <lo> <hi> -w        also rename in dsd-config/arm9/symbols.txt
+    python windows/place_names.py --ov 2 <obj.o> <lo> <hi>    a unit of overlay 2 (its symbols.txt and relocs.txt)
     (-d also prints the data each relocation reaches)
 
 add_unit.py names each ROM function after an object function with the same bytes; where several functions have the
@@ -17,6 +18,8 @@ import sys, re, bisect
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import match
+match.take_overlay_arg()
+CFG = match.cfg_dir()
 args = [a for a in sys.argv[1:] if not a.startswith("-")]
 obj = args[0]
 lo = int(args[1], 16) if len(args) > 1 else 0x02046e5c
@@ -26,17 +29,23 @@ funcs = match.obj_functions(obj)
 roms = match.rom_functions(lo, hi)
 names = match.symbol_names()
 addr_of = {}
-for ln in (match.ROOT / "dsd-config/arm9/symbols.txt").read_text(encoding="latin-1").splitlines():
+for ln in (match.ROOT / "dsd-config/arm9/symbols.txt").read_text(encoding="latin-1").splitlines() + (
+        (CFG / "symbols.txt").read_text(encoding="latin-1").splitlines() if match.OVERLAY is not None else []):
     m = re.match(r"(\S+) kind:.* addr:0x([0-9a-f]+)", ln)
     if m: addr_of.setdefault(m.group(1), int(m.group(2), 16))
 relraw = {}
 relkind_load = set()
 extsrc = []
-for fp in [match.ROOT / "dsd-config/arm9/relocs.txt"] + list((match.ROOT / "dsd-config/arm9").glob("*/relocs.txt")) + list((match.ROOT / "dsd-config/arm9/overlays").glob("*/relocs.txt")):
-    main = fp.parent.name == "arm9"
+# the module's own relocations, and the others' (ITCM, DTCM, the overlays, or with --ov the main module's and that
+# overlay's: overlays share their addresses)
+ovs = list((match.ROOT / "dsd-config/arm9/overlays").glob("*/relocs.txt")) if match.OVERLAY is None else [CFG / "relocs.txt"]
+for fp in [match.ROOT / "dsd-config/arm9/relocs.txt"] + list((match.ROOT / "dsd-config/arm9").glob("*/relocs.txt")) + ovs:
+    main = fp.parent == CFG
     for ln in fp.read_text(encoding="latin-1").splitlines():
         m = re.match(r"from:0x([0-9a-f]+) kind:(\w+) to:0x([0-9a-f]+)(?: add:0x([0-9a-f]+))?", ln)
         if not m: continue
+        mo = re.search(r"module:overlay\((\d+)\)", ln)
+        if not main and mo and int(mo.group(1)) != match.OVERLAY: continue   # into another overlay: not this module's
         if main:
             relraw[int(m.group(1), 16)] = int(m.group(3), 16)
             if m.group(2) == "load": relkind_load.add(int(m.group(1), 16))
@@ -129,7 +138,7 @@ print(f"placed {len(o2r)} of {len(roms)}, reloc problems {nbad}")
 if "-d" in sys.argv:
     for kk, v in sorted(datamap.items(), key=lambda x: x[1]): print(f"  {v:08x} {kk}")
 if "-w" in sys.argv:
-    p = match.ROOT / "dsd-config/arm9/symbols.txt"
+    p = CFG / "symbols.txt"
     t = p.read_text(encoding="latin-1")
     want = {roms[i][0]: funcs[k]["name"] for k, i in o2r.items()}
     # names that will move: free them first
