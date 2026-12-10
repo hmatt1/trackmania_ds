@@ -266,6 +266,7 @@ Overlay 3:
 | `0x02100824`..`0x02100a00` | editor menu, vtable `0x02121f80` | done (`src/unk_ov003_02100824.cpp`) |
 | `0x02100a00`..`0x02100c3c` | profile menu, vtable `0x021220a0` | done (`src/unk_ov003_02100a00.cpp`) |
 | `0x0210c654`..`0x0210c80c` | statistics (results) menu, vtable `0x0212444c`, `Unk_ov003_0210c7f4` | done (`src/unk_ov003_0210c654.cpp`) |
+| `0x02117e0c`..`0x02117fd0` | delete data menu, vtable `0x021253fc`, `Unk_ov003_02117fb8` | done (`src/unk_ov003_02117e0c.cpp`) |
 
 Then the other `GenericSixButtonBottomBG` menus (options `0x021097d4`, multiplayer `0x02104afc`, results
 `0x0210c654`, delete data `0x02117e0c`, ...), which are the same shape. Flagged: `0x02101a04`..`0x0210367c` (records
