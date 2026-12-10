@@ -38,8 +38,10 @@ struct Unk_ov003_02112a20 : Unk_02042750 {
     virtual void vf7(int arg);  // 0x020d058c passes its argument on; 0x0211043c does not read it
     virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual void vf9() {}                // 0x020c5d9c
-    virtual const char* vf10();
-    virtual const char* vf11();
+    // The top and bottom backgrounds' names (none here): inline, their copies are overlay 3's 0x02101954 and
+    // 0x021093b0, in the objects 0x021013f8 and 0x02109380 that need them first.
+    virtual const char* vf10() { return NULL; }
+    virtual const char* vf11() { return NULL; }
     virtual BOOL vf12() { return TRUE; }  // 0x020c5da0
     virtual void vf13(s32 a, int b, int c, int d, int e);
     virtual void vf14();

@@ -1740,3 +1740,13 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   built by the file's `__sinit`** (`.init`, a `.ctor` word, `.bss`), two stores of the constants.
 - **`&T(...)` (the address of a temporary) is accepted** and gives a stack temporary built before the call's other
   arguments' calls (overlay 3's `func_ov003_02111978(..., &Unk_Vec2(...))`).
+
+## Found with overlay 3's game mode difficulty menu (`0x021037c0`, 2026-12-10)
+
+- **The string pool's order: the strings of the inline functions compiled out of line (virtual ones, for the
+  vtables), the last defined first, then those of the other functions, the last defined first** (the same order as
+  their code). The derived classes' vf10s (defined last, out of the classes) open the pool, the base's in-class vf11
+  follows, then vf29's (the last ordinary function). A `static inline` helper's strings are pooled where its first
+  expansion is compiled; a `static` (not inline) helper defined after every function, which both callers still
+  inline, has its strings first among the ordinary functions', and its unreferenced copy is dropped by the link.
+  An inline member function (external linkage) gives each string its own 4-aligned item instead.
