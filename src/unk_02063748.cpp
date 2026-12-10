@@ -1,5 +1,5 @@
-// 0x02063748..0x0206472c (.text), 0x020dee88..0x020def34 (.data), DTCM 0x027e0060..0x027e0128 (.data): one
-// translation unit, Thumb.
+// 0x02063748..0x0206472c (.text), 0x020dee88..0x020def34 (.data), DTCM 0x027e0060..0x027e0128 (.data) and
+// 0x027e088c (.bss, since 2026-12-10, docs/2026-12-10_dtcm_notes.md): one translation unit, Thumb.
 //
 // The object behind data_020f35d4: 64 sounds placed in the world, each played through the sound object
 // (data_020f35d8, src/unk_02060e30.cpp) with its volume and pan worked out each frame from where it is relative to
@@ -170,6 +170,11 @@ u16 data_027e00a4[65] = {
     0x0d67, 0x0d53, 0x0d3f, 0x0d2b, 0x0d15, 0x0d02, 0x0ced, 0x0cd9, 0x0cc3, 0x0caf, 0x0c9a, 0x0c85, 0x0c6f,
     0x0c59, 0x0c44, 0x0c2e, 0x0c18, 0x0c02, 0x0bed, 0x0bd7, 0x0bc0, 0x0baa, 0x0b93, 0x0b7e, 0x0b67, 0x0b50,
 };
+// The Unk_020dee90 NitroMain makes (src/unk_02003000.cpp, 0x020033a8) and calls each frame.
+// REVISIT: that this object defines it is read from the DTCM order, not shown: it stands right after
+// unk_02060e30's .dtcm.bss, where this object's would; NitroMain's other DTCM pointers stand with their classes'
+// files too (docs/2026-12-10_dtcm_notes.md).
+Unk_020dee90* data_027e088c;
 #include <nitro/dtcm_end.h>
 
 Unk_02063748_E::Unk_02063748_E() : unk_18(0), unk_1C(0), unk_20(0), unk_24(0) {
