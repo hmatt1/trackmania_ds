@@ -1,0 +1,23 @@
+// Draft of Unk_ov003_02109ab4::vf3 (overlay 3, 0x02109a40, Thumb, 0x74 bytes), the options menu
+// (src/unk_ov003_02109ab4.h). Left out of src/unk_ov003_021097d4.cpp / src/unk_ov003_02109ab4.cpp, which are split
+// around it. One row off: the ROM loads the language first and compares `cmp r0 (unk_E8), r1 (language)`; this
+// compiles to the same loads but `cmp r1, r0`. Written `unk_E8 != data_020ffbe0->unk_00` the loads come in the other
+// order (6 rows). Tried without success: nested ifs, a local for either side, `==` with return or an empty branch,
+// casts, u32/int/long types for unk_E8, inline getters for either side, a switch.
+//
+// Needs (besides the unit's includes): "unk_02046e5c.h" (data_020e54c4), "unk_020935ac.h" (func_020935ac),
+// "unk_020f35d0.h" (data_020f35d0) and
+//   extern "C" void func_0203d184(Unk_020f35d0* self, s32 track, fx32 fadeSeconds);  // src/unk_0203d16c.cpp
+// Remove `vf5 first` in the class once this matches (vf3 is then the key function, emitted in one file again).
+
+void Unk_ov003_02109ab4::vf3(int arg) {
+    data_020e54c4->vf44();
+    Unk_ov003_0211113c::vf3(arg);
+    if (arg == 0x23) {
+        func_0203d184(data_020f35d0, 1, FX32_CONST(0.75));
+    } else if (arg == 0x55) {
+        func_020935ac(0, 6, 1);
+    } else if (arg == 7 && data_020ffbe0->unk_00 != unk_E8) {
+        func_0209763c(6, 1, 1, 3);
+    }
+}

@@ -1717,3 +1717,15 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   are `inline` functions defined out of the class in an ARM block.
 - **The strings of out-of-class inline functions come in the reverse of their definition order** (each its own
   4-aligned item): define vf11 before vf10 to get vf10's string first.
+
+## Found with overlay 3's options menu (`0x021097d4`, 2026-12-10)
+
+- **The vtable and the copies of the inline functions are emitted with the key function** (the first non-inline
+  virtual function declared in the class). A file without it emits neither. To split an object around a virtual
+  function that does not match, declare another of the file's virtual functions first; the vtable's layout follows
+  the base's slots, not the declaration order.
+- **`a != b` (two word loads): MWCC loads `a` first and emits `cmp a, b`**, whatever the operands' shapes (a member at
+  `this + 0xe8`, a global's field, an inline getter's result, which is evaluated after a plain load). So `cmp r0, r1`
+  with `r1` loaded first has not been reproduced (overlay 3's `0x02109a40`).
+- **A field of a derived class lands where the base's declared fields end**: an incomplete base (here
+  `Unk_ov003_0211113c`, `0x58` of `0xe8` bytes) needs the derived class to pad.
