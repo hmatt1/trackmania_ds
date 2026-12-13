@@ -54,6 +54,21 @@ src/unk_ov002_0211fa40.o:
     .text       start:0x0211fa40 end:0x02120bf4
     .data       start:0x0212db20 end:0x0212db24
 
+src/unk_ov002_021231bc.o:
+    complete
+    .text       start:0x021231bc end:0x021236e0
+    .data       start:0x0212dc8c end:0x0212dcb8
+    .bss        start:0x0212e670 end:0x0212e674
+
+src/unk_ov002_021236e0.o:
+    complete
+    .text       start:0x021236e0 end:0x021239c8
+
+src/unk_ov002_021239c8.o:
+    complete
+    .text       start:0x021239c8 end:0x02123a88
+    .data       start:0x0212dcb8 end:0x0212dcd0
+
 src/unk_ov002_02123a88.o:
     complete
     .text       start:0x02123a88 end:0x02124314
