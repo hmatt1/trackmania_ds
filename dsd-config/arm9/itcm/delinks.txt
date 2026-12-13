@@ -20,6 +20,9 @@ itcm/unk_020567e0_itcm.o:
 itcm/unk_020578f0_itcm.o:
     .text       start:0x01ff9950 end:0x01ff99c0
 
+itcm/unk_02069814_itcm.o:
+    .text       start:0x01ff99c0 end:0x01ff9d5c
+
 itcm/unk_0206daa8_itcm.o:
     .text       start:0x01ff9d5c end:0x01ffa7c0
 
@@ -72,6 +75,10 @@ itcm/unk_0209f724_itcm.o:
 
 itcm/unk_020a0350_itcm.o:
     .text       start:0x01fff258 end:0x01fff43c
+
+src/unk_01fff43c.o:
+    complete
+    .text       start:0x01fff43c end:0x01fffa74
 
 src/unk_01fffa74.o:
     complete

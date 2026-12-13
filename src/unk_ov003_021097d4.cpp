@@ -1,15 +1,13 @@
-// Overlay 3, 0x021097d4..0x02109a40 (.text), 0x02123b50..0x02123cc4 (.data): one translation unit, Thumb code but the
-// copies of the inline functions (ARM). The first part of the options menu's object (src/unk_ov003_02109ab4.h): the
-// constructor is src/unk_ov003_02109ab4.cpp, and vf3 (0x02109a40) between them is still the ROM's code (its draft,
-// one row off, is docs/drafts/unk_ov003_021097d4_vf3.cpp.txt).
+// Overlay 3, 0x021097d4..0x02109ad4 (.text), 0x02123b50..0x02123cc4 (.data): one translation unit, Thumb code but the
+// copies of the inline functions (ARM).
 //
-// The options menu: its vf25 makes six items ("OptionsLangSelectButton" leading to 7, "OptionsControlOptionsButton" 10,
-// "OptionsDisplayOptionsButton" 0xb, "OptionsSoundButton" 9, "OptionsCreditsButton" 0x53, "DeleteCustomButton" 0xd),
-// six shown, the first at y 7, step 26, back to screen 5 (the main menu); its vf8 adds the title "OptionsMenuTitle";
-// its vf24 refuses to leave while the save tables' func_02041c40 is true, as the profile menu's. Leaving for the
-// language select (7) it keeps the language (unk_E8); leaving for the delete data screen (0xd) it tells it what to
-// delete. The object starts with the copies of its inline functions (D1, vf10, vf11, D0), then its Thumb functions in
-// the reverse of their order here.
+// The options menu (Unk_ov003_02109ab4, 0xec bytes, screen 6): its vf25 makes six items ("OptionsLangSelectButton"
+// leading to 7, "OptionsControlOptionsButton" 10, "OptionsDisplayOptionsButton" 0xb, "OptionsSoundButton" 9,
+// "OptionsCreditsButton" 0x53, "DeleteCustomButton" 0xd), six shown, the first at y 7, step 26, back to screen 5 (the
+// main menu); its vf8 adds the title "OptionsMenuTitle"; its vf24 refuses to leave while the save tables' func_02041c40
+// is true, as the profile menu's. Leaving for the language select (7) it keeps the language (unk_E8); leaving for the
+// delete data screen (0xd) it tells it what to delete. The object starts with the copies of its inline functions (D1,
+// vf10, vf11, D0), then its Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_021097d4_notes.md. Names are placeholders except where the code shows what a thing
 // is.
 #include <nitro/types.h>
@@ -17,9 +15,30 @@
 
 #include "unk_0208a960.h"
 #include "unk_02042600.h"
+#include "unk_02046e5c.h"
+#include "unk_020935ac.h"
+#include "unk_020f35d0.h"
 #include "unk_020ffbe0.h"
 
-#include "unk_ov003_02109ab4.h"
+#include <nitro/code32.h>
+#include "unk_ov003_0211fbb0.h"
+
+struct Unk_ov003_02109ab4 : Unk_ov003_0211113c {
+    s32 unk_E8;  // the language when the language select (screen 7) was entered (-1 none)
+
+    Unk_ov003_02109ab4();
+    // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
+    virtual ~Unk_ov003_02109ab4() {}
+    virtual void vf3(int arg);
+    virtual void vf5(int arg);
+    virtual void vf8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
+    virtual const char* vf10() { return "FrontEnd/Screen/OptionsTopScreenBG"; }
+    virtual const char* vf11() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
+    virtual BOOL vf24();
+    virtual void vf25(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+};
+
+#include <nitro/codereset.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
@@ -27,6 +46,7 @@ struct Unk_020ffcac;
 extern "C" {
 extern Unk_020ffcac* data_020ffcac;
 
+void func_0203d184(Unk_020f35d0* self, s32 track, fx32 fadeSeconds);
 Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
 void func_0209763c(int a, int b, int c, int d);
 
@@ -36,6 +56,24 @@ void func_ov003_021177f4(s32 a, u8 b);
 }
 
 // ---- the unit ----
+
+Unk_ov003_02109ab4::Unk_ov003_02109ab4() : Unk_ov003_0211113c(6), unk_E8(-1) {}
+
+void Unk_ov003_02109ab4::vf3(int arg) {
+    data_020e54c4->vf44();
+    Unk_ov003_0211113c::vf3(arg);
+    if (arg == 0x23) {
+        func_0203d184(data_020f35d0, 1, FX32_CONST(0.75));
+    } else if (arg == 0x55) {
+        func_020935ac(0, 6, 1);
+    } else if (arg == 7) {
+        // REVISIT: volatile load forces MWCC to load data_020ffbe0->unk_00 into r1 before unk_E8 into r0 (`cmp r0, r1`).
+        s32 lang = *(volatile s32*)&data_020ffbe0->unk_00;
+        if (unk_E8 != lang) {
+            func_0209763c(6, 1, 1, 3);
+        }
+    }
+}
 
 void Unk_ov003_02109ab4::vf5(int arg) {
     Unk_ov003_0211113c::vf5(arg);

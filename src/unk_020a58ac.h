@@ -173,7 +173,8 @@ struct Unk_020a58ac_308 {
     u8 unk_38[0x3c - 0x38];
     fx32 unk_3C;  // the rear wheels' spin (0x020a25a8 turns them by it when it is faster than the car)
     fx32 unk_40;
-    u8 unk_44[0x4c - 0x44];
+    s32 unk_44;
+    u8 unk_48[0x4c - 0x48];
     fx32 unk_4C;
     s32 unk_50;
     s32 unk_54;

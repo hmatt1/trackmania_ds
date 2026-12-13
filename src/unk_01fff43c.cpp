@@ -1,26 +1,3 @@
-// Draft of func_01fff43c (ITCM 0x01fff43c..0x01fffa74, ARM, 0x638), meant as src/unk_01fff43c.cpp, an ITCM-only unit
-// (listed in dsd-config/arm9/itcm/delinks.txt as `src/unk_01fff43c.o: complete .text start:0x01fff43c
-// end:0x01fffa74` plus `replace unk_01fff43c.o(.text) -> unk_01fff43c.o(.itcm) in .itcm` in lcf_symbols.txt, like
-// basic.o). 2026-12-10, not linked.
-//
-// It also needs src/unk_020a58ac.h's Unk_020a58ac_308 to have `s32 unk_44;` (it has `u8 unk_44[8]`; split it into
-// `s32 unk_44; u8 unk_48[4];`, same layout).
-//
-// State: 41 rows off (python windows/match.py diff build/match/unk_01fff43c.o func_01fff43c 01fff43c), all in one
-// block, 0x3dc..0x48c: the scaled velocity `dv` ((unk_148 - position) * 0x5000 as 64-bit products). Same
-// instructions, other registers: the ROM materialises the constant's high word 0 first (ip) and 0x5000 late (r3);
-// this draft has 0x5000 first (lr) and 0 later (r6), and the products land in other registers. Size, frame,
-// every other instruction match.
-// Tried without effect on that block (all 41..49): the three products in all 6 orders, s first, the helper as
-// operator* (either side), constructor/in-place/out-pointer forms, by-value argument, s as s64/fx32/const local/
-// static const/FX32_CONST(5), the differences as s64 or fx32 locals, the vector through a car local or references,
-// the random number before dv, extra blocks.
-// What got it from 341 to 41 (kept here): the smoothing with cur/tgt locals; `distance` as an inline helper (puts
-// its vector's slot after the others) taking the player's position through an inline getter (the ROM reads it
-// through a pointer); field-by-field operator-; the car read again (p->unk_B4) for each use instead of a local;
-// u and n copied from the car's fields as vectors; the scale as an inline helper on a temporary difference; the
-// random number in a local `r` (otherwise its `& 3` is scheduled late and the function is 4 bytes longer).
-
 // 0x01fff43c..0x01fffa74 (ITCM): one function, func_01fff43c, the only part of its translation unit in the arm9
 // binary. All ARM code.
 //
@@ -119,12 +96,12 @@ extern Unk_020f35e0_View* data_020f35e0;
 extern fx32 data_020f3638;  // the frame time
 extern Unk_027e0bac* data_027e0bac;
 
-s32 func_020a0410(Unk_020a58ac* p, int i);
+s32 _Z13func_020a0410P12Unk_020a58aci(Unk_020a58ac* p, int i);
 void func_020a7614(Unk_020a79ac* p, s32 a);
 void func_020a78ac(Unk_020a79ac* p, s32 a);
-void func_ov002_021118b4(Unk_ov002_0212d370* p);
-void func_ov002_02110bd8(Unk_ov002_0212d370* p, Unk_020a58ac_Mtx* m);
-void func_ov002_02110954(Unk_ov002_0212d370* p, s32 a);
+void _ZN18Unk_ov002_02111c8419func_ov002_021118b4Ev(Unk_ov002_0212d370* p);
+void _ZN18Unk_ov002_02110e0019func_ov002_02110bd8EPK7MtxFx43(Unk_ov002_0212d370* p, Unk_020a58ac_Mtx* m);
+void _ZN18Unk_ov002_02110e003vf9Ei(Unk_ov002_0212d370* p, s32 a);
 Unk_01fff43c_Target* func_ov002_021108fc(Unk_ov002_0212d370* p);
 void func_ov002_0210cbcc(Unk_01fff43c_4C* p, BOOL b);
 void func_ov002_0210cb80(Unk_01fff43c_4C* p, BOOL b);
@@ -151,27 +128,22 @@ static inline Unk_020a79ac* Unk_020a79ac_getInstance() {
     return data_020ffca4;
 }
 
-#define V3(f) (*(Unk_020738a0_Vec*)&(f))
+struct Unk_01fff43c_Vec : Unk_020738a0_Vec {
+    Unk_01fff43c_Vec() {}
+    Unk_01fff43c_Vec(fx32 x_, fx32 y_, fx32 z_) : Unk_020738a0_Vec(x_, y_, z_) {}
+    Unk_01fff43c_Vec operator-(const VecFx32& o) const {
+        return Unk_01fff43c_Vec(x - o.x, y - o.y, z - o.z);
+    }
+    Unk_01fff43c_Vec operator*(fx32 s) const {
+        return Unk_01fff43c_Vec(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
+    }
+};
 
-static inline Unk_020738a0_Vec operator-(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
-    Unk_020738a0_Vec d;
-    d.x = a.x - b.x;
-    d.y = a.y - b.y;
-    d.z = a.z - b.z;
-    return d;
-}
+#define V3(f) (*(Unk_020738a0_Vec*)&(f))
 
 static inline fx32 Unk_01fff43c_distance(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
     Unk_020738a0_Vec d(a.x - b.x, a.y - b.y, a.z - b.z);
     return VEC_Mag(&d);
-}
-
-static inline Unk_020738a0_Vec Unk_01fff43c_scale(const Unk_020738a0_Vec& v, s64 s) {
-    Unk_020738a0_Vec r;
-    r.x = (fx32)((v.x * s + 0x800) >> FX32_SHIFT);
-    r.y = (fx32)((v.y * s + 0x800) >> FX32_SHIFT);
-    r.z = (fx32)((v.z * s + 0x800) >> FX32_SHIFT);
-    return r;
 }
 
 static inline const Unk_020738a0_Vec& Unk_01fff43c_pos(const Unk_ov002_0212d370* p) {
@@ -180,15 +152,15 @@ static inline const Unk_020738a0_Vec& Unk_01fff43c_pos(const Unk_ov002_0212d370*
 
 #include <nitro/itcm_begin.h>
 
-// 0x01fff43c: vtable slot 9 of the player class (0x0212d370).
-// REVISIT: a virtual member function; written as a function on a pointer because only the fields used are known.
-extern "C" void func_01fff43c(Unk_ov002_0212d370* p, s32 a) {
+// 0x01fff43c: vtable slot 9 of the player class (Unk_ov002_02111c84, vtable 0x0212d370).
+// REVISIT: a virtual member function; written as extern "C" with its mangled name because only the fields used are known.
+extern "C" void _ZN18Unk_ov002_02111c843vf9Ei(Unk_ov002_0212d370* p, s32 a) {
     p->unk_E5 = 0;
     Unk_01fff43c_4C* m = p->unk_4C;
     Unk_ov002_02119484* o = Unk_ov002_02119484_getInstance();
     Unk_01fff43c_Players* players = data_027e0bb4;
-    func_ov002_021118b4(p);
-    func_ov002_02110bd8(p, &p->unk_B4->unk_0D4);
+    _ZN18Unk_ov002_02111c8419func_ov002_021118b4Ev(p);
+    _ZN18Unk_ov002_02110e0019func_ov002_02110bd8EPK7MtxFx43(p, &p->unk_B4->unk_0D4);
     Unk_020a58ac_308* s = p->unk_B4->unk_308;
     m->unk_288 = s->unk_34;
     fx32 cur = m->unk_284;
@@ -200,8 +172,8 @@ extern "C" void func_01fff43c(Unk_ov002_0212d370* p, s32 a) {
     m->unk_26C = p->unk_B4->unk_220;
     m->unk_270 = p->unk_B4->unk_224;
     if (players->unk_34 == p->unk_50) {
-        s32 w2 = func_020a0410(p->unk_B4, 2);
-        s32 w3 = func_020a0410(p->unk_B4, 3);
+        s32 w2 = _Z13func_020a0410P12Unk_020a58aci(p->unk_B4, 2);
+        s32 w3 = _Z13func_020a0410P12Unk_020a58aci(p->unk_B4, 3);
         BOOL b = w2 == 0 || w3 == 0;
         BOOL c = w2 != 0 || w3 != 0;
         s32 v = p->unk_B4->unk_224;
@@ -224,7 +196,7 @@ extern "C" void func_01fff43c(Unk_ov002_0212d370* p, s32 a) {
             u.normalize();
             Unk_020738a0_Vec n(V3(p->unk_B4->unk_228));
             n.normalize();
-            Unk_020738a0_Vec dv = Unk_01fff43c_scale(V3(p->unk_B4->unk_148) - p->unk_B4->unk_0D4.row3, 0x5000);
+            Unk_01fff43c_Vec dv = (*(Unk_01fff43c_Vec*)&p->unk_B4->unk_148 - p->unk_B4->unk_0D4.row3) * 0x5000;
             s32 r = data_020f35e0->unk_20.func_0205d2ac() & 3;
             func_ov002_02116ffc(o, r, &dv, p->unk_A0, u.dot(n));
             p->unk_CC = 0x800;
@@ -250,7 +222,7 @@ extern "C" void func_01fff43c(Unk_ov002_0212d370* p, s32 a) {
             func_ov002_0211dc34(items, 3)->unk_84 = 0;
         }
     }
-    func_ov002_02110954(p, a);
+    _ZN18Unk_ov002_02110e003vf9Ei(p, a);
 }
 
 #include <nitro/itcm_end.h>

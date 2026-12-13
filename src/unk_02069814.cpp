@@ -730,3 +730,152 @@ void Unk_020df9c0::vf4() {}
 void Unk_020df9c0::vf3() {}
 
 void Unk_020df9c0::vf2() {}
+
+// ======== ITCM (0x01ff99c0 .. 0x01ff9d5c) ========
+// The box query: the triangles of the grid's cells that the box lo..hi (taken through unk_100 when unk_130 is set)
+// touches, each added to out once. Without the grid, every triangle (as func_0206b73c).
+#include <nitro/itcm_begin.h>
+
+// REVISIT: inline wrapper puts resize's inner int2type temporary after push_back's (0x73 vs 0x72), as in the ROM.
+static inline void func_01ff99c0_resize(std::vector<u32>* v, u32 m) { v->resize(m); }
+
+extern "C" void func_01ff99c0(Unk_020df9c0* o, const VecFx32* lo_, const VecFx32* hi_, std::vector<u32>* out) {
+    if (o->unk_C8 != 0) {
+        Unk_02069814_Vtx lo;
+        lo.x = lo_->x;
+        lo.y = lo_->y;
+        lo.z = lo_->z;
+        Unk_02069814_Vtx hi;
+        hi.x = hi_->x;
+        hi.y = hi_->y;
+        hi.z = hi_->z;
+        if (o->unk_130) {
+            MTX_MultVec43(&lo, &o->unk_100, &lo);
+            MTX_MultVec43(&hi, &o->unk_100, &hi);
+            if (lo.x > hi.x) {
+                fx32 t = lo.x;
+                lo.x = hi.x;
+                hi.x = t;
+            }
+            if (lo.y > hi.y) {
+                fx32 t = lo.y;
+                lo.y = hi.y;
+                hi.y = t;
+            }
+            if (lo.z > hi.z) {
+                fx32 t = lo.z;
+                lo.z = hi.z;
+                hi.z = t;
+            }
+        }
+        Unk_02069814_Vtx a = lo;
+        a.x -= o->unk_5C.unk_0C.x;
+        a.y -= o->unk_5C.unk_0C.y;
+        a.z -= o->unk_5C.unk_0C.z;
+        a.x = (fx32)((o->unk_5C.unk_24[0] * a.x + 0x80000000LL) >> 32);
+        a.y = (fx32)((o->unk_5C.unk_24[1] * a.y + 0x80000000LL) >> 32);
+        a.z = (fx32)((o->unk_5C.unk_24[2] * a.z + 0x80000000LL) >> 32);
+        Unk_02069814_Vtx b = hi;
+        b.x -= o->unk_5C.unk_0C.x;
+        b.y -= o->unk_5C.unk_0C.y;
+        b.z -= o->unk_5C.unk_0C.z;
+        b.x = (fx32)((o->unk_5C.unk_24[0] * b.x + 0x80000000LL) >> 32);
+        b.y = (fx32)((o->unk_5C.unk_24[1] * b.y + 0x80000000LL) >> 32);
+        b.z = (fx32)((o->unk_5C.unk_24[2] * b.z + 0x80000000LL) >> 32);
+        // The box's cells: c0 the low corner's, c1 the high corner's.
+        s32 c0[3];
+        s32 c1[3];
+        // REVISIT: only c[2] is used (z, the innermost loop's cell); as an array member it gets the ROM's stack slot
+        // (after c0 and c1; a scalar comes before a's and b's members). What the original had is not known.
+        s32 c[3];
+        c0[0] = a.x >> FX32_SHIFT;
+        c0[1] = a.y >> FX32_SHIFT;
+        c0[2] = a.z >> FX32_SHIFT;
+        c1[0] = b.x >> FX32_SHIFT;
+        c1[1] = b.y >> FX32_SHIFT;
+        c1[2] = b.z >> FX32_SHIFT;
+        u32 n = out->size();
+        s32* d = (s32*)o->unk_5C.unk_00;
+        if (c0[0] < 0) {
+            c0[0] = 0;
+        }
+        if (c0[0] >= d[0]) {
+            c0[0] = d[0] - 1;
+        }
+        if (c0[1] < 0) {
+            c0[1] = 0;
+        }
+        if (c0[1] >= d[1]) {
+            c0[1] = d[1] - 1;
+        }
+        if (c0[2] < 0) {
+            c0[2] = 0;
+        }
+        if (c0[2] >= d[2]) {
+            c0[2] = d[2] - 1;
+        }
+        if (c1[0] < 0) {
+            c1[0] = 0;
+        }
+        if (c1[0] >= d[0]) {
+            c1[0] = d[0] - 1;
+        }
+        if (c1[1] < 0) {
+            c1[1] = 0;
+        }
+        if (c1[1] >= d[1]) {
+            c1[1] = d[1] - 1;
+        }
+        if (c1[2] < 0) {
+            c1[2] = 0;
+        }
+        if (c1[2] >= d[2]) {
+            c1[2] = d[2] - 1;
+        }
+        for (; c0[1] <= c1[1]; c0[1]++) {
+            for (s32 x = c0[0]; x <= c1[0]; x++) {
+                c[2] = c0[2];
+                if (c[2] <= c1[2]) {
+                    for (; c[2] <= c1[2]; c[2]++) {
+                        u32 nx = o->unk_5C.unk_00[0];
+                        u16* cells = o->unk_C8;
+                        u32 i = c0[1] * nx;
+                        i += c[2] * (nx * o->unk_5C.unk_00[1]);
+                        u32 k = x;
+                        k += i;
+                        cells += k;
+                        u32 e = *cells;
+                        while (e != 0xffff) {
+                            Unk_02069814_Link* l = &o->unk_BC[e];
+                            u32 j;
+                            for (j = 0; j < n; j++) {
+                                if (l->unk_00 == (*out)[j]) {
+                                    break;
+                                }
+                            }
+                            if (j >= n) {
+                                out->push_back(l->unk_00);
+                                n++;
+                            }
+                            e = l->unk_02;
+                        }
+                    }
+                }
+            }
+        }
+        return;
+    }
+    // Without the grid: every triangle.
+    // REVISIT: the new size assigned in two statements and the store through begin() only for the ROM's order (as in
+    // func_0206b73c).
+    u32 base = out->size();
+    u32 n = o->unk_2C.size();
+    u32 m = base;
+    m += n;
+    func_01ff99c0_resize(out, m);
+    for (u32 i = 0; i < n; i++) {
+        out->begin()[base + i] = i;
+    }
+}
+
+#include <nitro/itcm_end.h>

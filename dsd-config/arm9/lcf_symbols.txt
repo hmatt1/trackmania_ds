@@ -73,6 +73,7 @@ replace unk_02046e5c_itcm.o(.text) -> unk_02046e5c.o(.itcm) in .itcm
 replace unk_02046e5c_itcm.o(.bss) -> unk_02046e5c.o(.itcm.bss) in .itcm
 replace unk_020567e0_itcm.o(.text) -> unk_020567e0.o(.itcm) in .itcm
 replace unk_020578f0_itcm.o(.text) -> unk_020578f0.o(.itcm) in .itcm
+replace unk_02069814_itcm.o(.text) -> unk_02069814.o(.itcm) in .itcm
 replace unk_02060e30_dtcm.o(.bss) -> unk_02060e30.o(.dtcm.bss) in .dtcm
 replace unk_02071d9c_dtcm.o(.bss) -> unk_02071d9c.o(.dtcm.bss) in .dtcm
 replace unk_02071d9c_itcm.o(.text) -> unk_02071d9c.o(.itcm) in .itcm
@@ -88,6 +89,7 @@ replace unk_0208a1b4_itcm.o(.text) -> unk_0208a1b4.o(.itcm) in .itcm
 replace unk_0209f470_itcm.o(.text) -> unk_0209f470.o(.itcm) in .itcm
 replace unk_0209f724_itcm.o(.text) -> unk_0209f724.o(.itcm) in .itcm
 replace unk_020a0350_itcm.o(.text) -> unk_020a0350.o(.itcm) in .itcm
+replace unk_01fff43c.o(.text) -> unk_01fff43c.o(.itcm) in .itcm
 replace unk_01fffa74.o(.text) -> unk_01fffa74.o(.itcm) in .itcm
 replace sbc_tm_dtcm.o(.data) -> sbc_tm.o(.dtcm) in .dtcm
 replace sbc_tm_dtcm.o(.bss) -> sbc_tm.o(.dtcm.bss) in .dtcm

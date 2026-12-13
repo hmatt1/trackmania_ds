@@ -1,16 +1,4 @@
-// 0x020abbc8..0x020abe68 (.text), 0x020e2aac..0x020e2b7c (.data: the vtable, the string pool): ARM.
-//
-// Unk_020ac75c (src/unk_020abbc8.h), the camera of kind 2 (src/unk_02097eb0.h; overlay 2's Unk_027e0bac makes it):
-// a chase camera. Its settings are read from the script "config/cameras": the table in "cameras" whose key is the name
-// func_02094c00(data_020ffc58) gives holds "Chase2Height", "Chase2Distance", ...; the fields are named after their
-// keys. vf7 (0x020abe68, between this object and src/unk_020ac714.cpp, still the ROM's code; its draft is
-// docs/drafts/unk_020abbc8_vf7.cpp.txt) turns the camera's forward row (unk_74) toward the car's, keeps the distance
-// (unk_80) between "Chase2Distance" and that times "Chase2DistanceMultiplier" by the car's speed, swings the camera
-// round (unk_84, up to pi) after a second of driving backward, and raises it (unk_A0) after the car has been in the
-// air.
-// REVISIT: this file and src/unk_020ac714.cpp are one object in the ROM (0x020abbc8..0x020ac838), split around vf7.
-// The functions come in the reverse of their order here, after the copies of the class's inline functions. Names
-// are placeholders except where the code shows what a thing is.
+// 0x020abbc8..0x020ac838 (.text, ARM), 0x020e2aac..0x020e2b7c (.data): Unk_020ac75c, the camera of kind 2 (Chase2).
 #include <nitro.h>
 
 #include "unk_02097eb0.h"
@@ -22,14 +10,240 @@
 
 #include <nitro/code32.h>
 
-// Here so that the class's inline functions are ARM.
-#include "unk_020abbc8.h"
-
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-extern "C" const char* func_02094c00(Unk_020ffc58* p);
+extern "C" {
+const char* func_02094c00(Unk_020ffc58* p);
+void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+}
 
 // ---- the unit ----
+
+// The game's vector (src/unk_020a58ac.h and src/unk_02098040.cpp have the same class).
+// REVISIT: the operators are guessed (as in src/unk_02098040.cpp): built by the constructor, whose arguments are
+// evaluated z, y, x.
+struct Unk_020738a0_Vec : VecFx32 {
+    Unk_020738a0_Vec() {}
+    Unk_020738a0_Vec(fx32 x_, fx32 y_, fx32 z_) {
+        x = x_;
+        y = y_;
+        z = z_;
+    }
+    Unk_020738a0_Vec(const Unk_020738a0_Vec& o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+    }
+    Unk_020738a0_Vec& operator=(const Unk_020738a0_Vec& o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+        return *this;
+    }
+    Unk_020738a0_Vec& operator+=(const Unk_020738a0_Vec& o) {
+        x += o.x;
+        y += o.y;
+        z += o.z;
+        return *this;
+    }
+    Unk_020738a0_Vec& operator*=(fx32 s) {
+        x = FX_MulInline(x, s);
+        y = FX_MulInline(y, s);
+        z = FX_MulInline(z, s);
+        return *this;
+    }
+    Unk_020738a0_Vec operator*(fx32 s) const {
+        return Unk_020738a0_Vec(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
+    }
+    Unk_020738a0_Vec operator/(fx32 d) const {
+        return *this * FX_Inv(d);
+    }
+    Unk_020738a0_Vec operator-() const {
+        return Unk_020738a0_Vec(-x, -y, -z);
+    }
+    fx32 dot(const Unk_020738a0_Vec& o) const {
+        return FX32_CAST(((s64)x * o.x + (s64)y * o.y + (s64)z * o.z + 0x800LL) >> FX32_SHIFT);
+    }
+    Unk_020738a0_Vec& normalize() {
+        if (x == 0 && y == 0 && z == 0) {
+            x = 0;
+            y = 0;
+            z = FX32_ONE;
+        } else {
+            VEC_Normalize(this, this);
+        }
+        return *this;
+    }
+};
+
+typedef Unk_020738a0_Vec V;
+
+static inline V operator-(const VecFx32& a, const VecFx32& b) {
+    return V(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+static inline V operator+(const VecFx32& a, const VecFx32& b) {
+    return V(a.x + b.x, a.y + b.y, a.z + b.z);
+}
+
+// A row of the target matrix as the game's vector.
+#define ROW(v) (*(const V*)&(v))
+
+// An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_0205383c.cpp.
+static inline int Unk_radToIdx(fx32 rad) {
+    bool neg = rad < 0;
+    if (neg) {
+        rad = -rad;
+    }
+    rad = FX_ModS32(rad, 0x6488);
+    if (neg) {
+        rad = 0x6488 - rad;
+    }
+    return rad * 0xffff / 0x6488;
+}
+
+struct Unk_020ac75c : Unk_020e1afc {
+    u8 unk_68;  // set once unk_74 has been taken from the car
+    fx32 height;
+    fx32 distance;
+    V unk_74;  // the forward row, following the car's
+    fx32 unk_80;  // the distance
+    fx32 unk_84;  // the swing round the up axis (0..pi)
+    s32 unk_88;
+    s32 unk_8C;
+    fx32 directionDamp;
+    fx32 directionDampInAir;
+    fx32 distanceMultiplier;
+    fx32 lookAtOffset;
+    fx32 unk_A0;  // how far the camera is raised
+    s32 unk_A4;  // frames in the air (0..200)
+    s32 unk_A8;  // frames driving backward
+    u8 unk_AC;  // set while driving backward
+
+    Unk_020ac75c();
+    virtual int vf11() { return 1; }
+    virtual int vf3() { return 1; }
+    virtual ~Unk_020ac75c();
+    virtual void vf6();
+    virtual void vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag);
+    void func_020abbd8();
+};
+
+Unk_020ac75c::Unk_020ac75c() : Unk_020e1afc(2) {
+    unk_68 = 0;
+    height = 0x2a00;
+    distance = 0x6333;
+    directionDamp = 0xa000;
+    directionDampInAir = 0x9b000;
+    distanceMultiplier = 0x1266;
+    lookAtOffset = 0x4800;
+    unk_A0 = 0;
+    unk_A8 = 0;
+    unk_2C = 0x32000;
+    func_020abbd8();
+    vf6();
+}
+
+Unk_020ac75c::~Unk_020ac75c() {}
+
+void Unk_020ac75c::vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag) {
+    Unk_020e1afc::vf7(target, vel, flag);
+    if (!unk_68) {
+        unk_74 = ROW(target->unk_18);
+        unk_68 = 1;
+    }
+    V step = (ROW(target->unk_18) - unk_74) / (flag ? directionDampInAir : directionDamp);
+    unk_74 = unk_74 + step;
+    unk_74.normalize();
+    if (unk_74.dot(ROW(target->unk_18)) < 0) {
+        unk_74 = ROW(target->unk_00).dot(unk_74) < 0 ? -ROW(target->unk_00) : ROW(target->unk_00);
+    }
+    fx32 mag = VEC_Mag(vel);
+    fx32 d = distance + FX_MUL(mag, 0x19au);
+    fx32 max = FX_MulInline(distance, distanceMultiplier);
+    if (d > max) {
+        d = max;
+    }
+    unk_80 += FX_MulInline(d - unk_80, 0x100);
+    fx32 fwd = ((const V*)vel)->dot(ROW(target->unk_18));
+    if (unk_AC && fwd > 0x266) {
+        unk_AC = 0;
+    } else if (!unk_AC && fwd < -0x28cc) {
+        unk_AC = 1;
+    }
+    if (unk_AC) {
+        unk_A8++;
+    } else {
+        unk_A8 = 0;
+    }
+    if (unk_A8 > 60) {
+        unk_84 += 0x98;
+    } else {
+        unk_84 -= 0x98;
+    }
+    if (unk_84 < 0) {
+        unk_84 = 0;
+    }
+    if (unk_84 > 0x3244) {
+        unk_84 = 0x3244;
+    }
+    if (vf2()) {
+        MtxFx43 rot;
+        fx32 ang = unk_84;
+        MTX_RotAxis43(&rot, &V(0, FX32_ONE, 0), FX_SinIdx(Unk_radToIdx(ang)), FX_CosIdx(Unk_radToIdx(ang)));
+        V a = unk_74 * -unk_80;
+        MTX_MultVec33(&a, (MtxFx33*)&rot, &a);
+        fx32 ay = a.y;
+        ay += height;
+        V pos = ROW(target->unk_24) + V(a.x, ay, a.z);
+        V b = unk_74 * lookAtOffset;
+        MTX_MultVec33(&b, (MtxFx33*)&rot, &b);
+        V look = pos + b;
+        if (look.y < 0x59a) {
+            look.y = 0x59a;
+        }
+        if (pos.y < 0xd9a) {
+            V d1 = look - pos;
+            fx32 len = VEC_Mag(&d1);
+            V n1(look.x - pos.x, look.y - 0xd9a, look.z - pos.z);
+            n1.normalize();
+            n1 *= len;
+            pos = look - n1;
+        }
+        if (flag == 1 && unk_A4 > 45 && pos.y - height / 2 < target->unk_24.y) {
+            unk_A0 += 0x150;
+        } else {
+            unk_A0 -= 0x10a;
+        }
+        if (unk_A0 < 0) {
+            unk_A0 = 0;
+        }
+        if (unk_A0 > 0x2400) {
+            unk_A0 = 0x2400;
+        }
+        if (unk_A0 != 0) {
+            V d2 = look - pos;
+            fx32 len = VEC_Mag(&d2);
+            fx32 py = pos.y;
+            py += unk_A0;
+            V n2(look.x - pos.x, look.y - py, look.z - pos.z);
+            n2.normalize();
+            n2 *= len;
+        }
+        func_01ff9748(&unk_38, &pos, &look, &V(0, FX32_ONE, 0));
+    }
+    if (flag) {
+        unk_A4++;
+    } else {
+        unk_A4--;
+    }
+    if (unk_A4 < 0) {
+        unk_A4 = 0;
+    }
+    if (unk_A4 > 200) {
+        unk_A4 = 200;
+    }
+}
 
 void Unk_020ac75c::vf6() {
     Unk_020e1afc::vf6();

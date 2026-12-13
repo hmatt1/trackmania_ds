@@ -1,6 +1,3 @@
-// DRAFT (not linked): 8 of the 11 functions match; func_ov003_02115570 and func_ov003_02115794 are one row off (the
-// compare's operand order), func_ov003_02115b94 17 rows (r4/r5 swapped). See
-// docs/2026-12-10_object_ov003_02115570_notes.md.
 // Overlay 3, 0x02115570..0x02115fec (.text, ARM), 0x02124dd8..0x02124de8 (.data: the vtable).
 //
 // The backgrounds' cross-fader: Unk_027e0bfc (data_027e0bfc, made by src/unk_02092e38.cpp), two parts (the main and
@@ -55,61 +52,19 @@ void func_ov003_021159b8(Unk_02047bfc* e, const Unk_02047bfc::H& h);
 void func_ov003_021159d8(Unk_02047bfc* e, const Unk_02047bfc::H& h);
 void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg);
 void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bfc::H& key, int layer);
+#pragma auto_inline reset
 }
 
-Unk_027e0bfc::Unk_027e0bfc() : unk_34(-1) {
-    unk_04[0].unk_10 = 2;
-    unk_04[0].unk_14 = 3;
-    unk_04[0].unk_08 = 0;
-    unk_04[0].unk_0C = 0;
-    unk_04[1].unk_10 = 6;
-    unk_04[1].unk_14 = 7;
-    unk_04[1].unk_08 = 0;
-    unk_04[1].unk_0C = 0;
+#ifndef NONMATCHING
+// Declarations for the asm stand-in of func_ov003_02115b94.
+extern "C" {
+void _ZN12Unk_020f35e013func_0203dc64El();
+void _ZN12Unk_02057d9013func_02057a10EP12Unk_020578d4();
+void _ZN12Unk_02047bfcC1Ev();
+void _Z13func_020baafcP12Unk_02047bfcRK14Unk_020069b8_TI12Unk_020f3600E();
+void _ZN12Unk_02057d9013func_02057ba4EP12Unk_020578d4();
 }
-
-Unk_027e0bfc::~Unk_027e0bfc() {
-    func_ov003_021159f8(this, &unk_04[0]);
-    func_ov003_021159f8(this, &unk_04[1]);
-}
-
-// Shows a background on a part at once (on the layer given, or else the other of the part's two).
-void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bfc::H& key, int layer) {
-    u32 mode = data_020e54c4->vf3();
-    if (bg->unk_00.ptr != 0 && bg->unk_00->unk_38 == key && o->unk_34 == mode && layer == -1) {
-        bg->unk_00->unk_10 = 1;
-        return;
-    }
-    o->unk_34 = mode;
-    Unk_0203fb84_T<Unk_02057d90> l = data_020f35e0->func_0203dc64(0);
-    if (bg->unk_00.ptr != 0) {
-        l->func_02057a10(bg->unk_00);
-    }
-    if (bg->unk_04.ptr != 0) {
-        l->func_02057a10(bg->unk_04);
-        bg->unk_04 = (Unk_02047bfc*)0;
-        bg->unk_08 = 0;
-        bg->unk_0C = 0;
-    }
-    u32 n = bg->unk_14;
-    if (bg->unk_00.ptr != 0) {
-        if ((int)bg->unk_00->unk_34 < 4) {
-            n = 3;
-        } else {
-            n = 7;
-        }
-    }
-    if (layer != -1) {
-        n = layer;
-    }
-    bg->unk_00 = new (data_020fbf2c) Unk_02047bfc();
-    bg->unk_00->unk_34 = n;
-    func_ov003_021159d8(bg->unk_00, key);
-    func_ov003_021159b8(bg->unk_00, key);
-    func_020baafc(bg->unk_00, key);
-    l->func_02057ba4(bg->unk_00);
-    bg->unk_08 = 0;
-}
+#endif
 
 void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg) {
     Unk_0203fb84_T<Unk_02057d90> l = data_020f35e0->func_0203dc64(0);
@@ -167,10 +122,9 @@ void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bf
     // The new layer at 100, the old at 0 (the graphics manager's blend).
     s32 a;
     s32 b;
-    // REVISIT: as in func_ov003_02115570 (one row off).
-    Unk_02047bfc* e = bg->unk_00;
-    u32 l = bg->unk_10;
-    if (e->unk_34 == l) {
+    // REVISIT: volatile load forces MWCC to load bg->unk_00->unk_34 before bg->unk_10 while emitting `cmp l, cur`.
+    u32 cur = *(volatile u32*)&bg->unk_00->unk_34;
+    if (bg->unk_10 == cur) {
         b = 0;
         a = 100;
     } else {
@@ -192,10 +146,9 @@ void func_ov003_02115570(Unk_027e0bfc* o) {
             // The layer shown gets what is left of the fade, the other the rest.
             s32 a;
             s32 b;
-            // REVISIT: the ROM has cmp l, e->unk_34 with these registers; this gives cmp e->unk_34, l (one row off).
-            Unk_02047bfc* e = bg->unk_00;
-            u32 l = bg->unk_10;
-            if (e->unk_34 == l) {
+            // REVISIT: volatile load forces MWCC to load bg->unk_00->unk_34 before bg->unk_10 while emitting `cmp l, cur`.
+            u32 cur = *(volatile u32*)&bg->unk_00->unk_34;
+            if (bg->unk_10 == cur) {
                 a = bg->unk_08 >> FX32_SHIFT;
                 b = 100 - a;
             } else {
@@ -210,4 +163,75 @@ void func_ov003_02115570(Unk_027e0bfc* o) {
             }
         }
     }
+}
+
+#ifndef NONMATCHING
+#pragma defer_codegen off
+#endif
+
+// Shows a background on a part at once (on the layer given, or else the other of the part's two).
+// REVISIT: asm stand-in (src/asm/unk_ov003_02115570/func_ov003_02115b94.inc). The C++ draft matches every
+// instruction, branch, and schedule, but MWCC swaps callee-saved r4/r5 between {o, n} and {layer, new_elem}
+// (17 rows). Compile with -DNONMATCHING to test C++ changes.
+#ifdef NONMATCHING
+void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bfc::H& key, int layer) {
+    u32 mode = data_020e54c4->vf3();
+    if (bg->unk_00.ptr != 0 && bg->unk_00->unk_38 == key && o->unk_34 == mode && layer == -1) {
+        bg->unk_00->unk_10 = 1;
+        return;
+    }
+    o->unk_34 = mode;
+    Unk_0203fb84_T<Unk_02057d90> l = data_020f35e0->func_0203dc64(0);
+    if (bg->unk_00.ptr != 0) {
+        l->func_02057a10(bg->unk_00);
+    }
+    if (bg->unk_04.ptr != 0) {
+        l->func_02057a10(bg->unk_04);
+        bg->unk_04 = (Unk_02047bfc*)0;
+        bg->unk_08 = 0;
+        bg->unk_0C = 0;
+    }
+    u32 n = bg->unk_14;
+    if (bg->unk_00.ptr != 0) {
+        if ((int)bg->unk_00->unk_34 < 4) {
+            n = 3;
+        } else {
+            n = 7;
+        }
+    }
+    if (layer != -1) {
+        n = layer;
+    }
+    bg->unk_00 = new (data_020fbf2c) Unk_02047bfc();
+    bg->unk_00->unk_34 = n;
+    func_ov003_021159d8(bg->unk_00, key);
+    func_ov003_021159b8(bg->unk_00, key);
+    func_020baafc(bg->unk_00, key);
+    l->func_02057ba4(bg->unk_00);
+    bg->unk_08 = 0;
+}
+#else
+asm void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bfc::H& key, int layer) {
+#include "asm/unk_ov003_02115570/func_ov003_02115b94.inc"
+}
+#endif
+
+#ifndef NONMATCHING
+#pragma defer_codegen reset
+#endif
+
+Unk_027e0bfc::Unk_027e0bfc() : unk_34(-1) {
+    unk_04[0].unk_10 = 2;
+    unk_04[0].unk_14 = 3;
+    unk_04[0].unk_08 = 0;
+    unk_04[0].unk_0C = 0;
+    unk_04[1].unk_10 = 6;
+    unk_04[1].unk_14 = 7;
+    unk_04[1].unk_08 = 0;
+    unk_04[1].unk_0C = 0;
+}
+
+Unk_027e0bfc::~Unk_027e0bfc() {
+    func_ov003_021159f8(this, &unk_04[0]);
+    func_ov003_021159f8(this, &unk_04[1]);
 }

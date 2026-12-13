@@ -118,12 +118,8 @@ src/unk_ov003_0210965c.o:
 
 src/unk_ov003_021097d4.o:
     complete
-    .text       start:0x021097d4 end:0x02109a40
+    .text       start:0x021097d4 end:0x02109ad4
     .data       start:0x02123b50 end:0x02123cc4
-
-src/unk_ov003_02109ab4.o:
-    complete
-    .text       start:0x02109ab4 end:0x02109ad4
 
 src/unk_ov003_02109ad4.o:
     complete
@@ -227,6 +223,11 @@ src/unk_ov003_02112d68.o:
     .ctor       start:0x02121c38 end:0x02121c3c
     .data       start:0x02124c4c end:0x02124dd8
     .bss        start:0x02126e80 end:0x02126e88
+
+src/unk_ov003_02115570.o:
+    complete
+    .text       start:0x02115570 end:0x02115fec
+    .data       start:0x02124dd8 end:0x02124de8
 
 src/unk_ov003_02115fec.o:
     complete
