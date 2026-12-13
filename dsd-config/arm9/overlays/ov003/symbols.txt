@@ -1246,6 +1246,7 @@ data_ov003_02124d44 kind:data(any) addr:0x02124d44
 data_ov003_02124d52 kind:data(any) addr:0x02124d52
 data_ov003_02124d61 kind:data(any) addr:0x02124d61
 data_ov003_02124d6f kind:data(any) addr:0x02124d6f
+_ZTV12Unk_027e0bfc kind:data(any) addr:0x02124dd8
 data_ov003_02124de0 kind:data(any) addr:0x02124de0
 _ZTV18Unk_ov003_02116fe4 kind:data(any) addr:0x02124de8
 data_ov003_02124e2c kind:data(any) addr:0x02124e2c

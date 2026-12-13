@@ -220,6 +220,14 @@ src/unk_ov003_02112aa8.o:
     .text       start:0x02112aa8 end:0x02112d68
     .data       start:0x02124c28 end:0x02124c4c
 
+src/unk_ov003_02112d68.o:
+    complete
+    .text       start:0x02112d68 end:0x02115570
+    .init       start:0x02121b18 end:0x02121b2c
+    .ctor       start:0x02121c38 end:0x02121c3c
+    .data       start:0x02124c4c end:0x02124dd8
+    .bss        start:0x02126e80 end:0x02126e88
+
 src/unk_ov003_02115fec.o:
     complete
     .text       start:0x02115fec end:0x02117010
