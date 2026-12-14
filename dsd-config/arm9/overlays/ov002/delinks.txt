@@ -36,6 +36,12 @@ src/unk_ov002_02111d04.o:
     .rodata     start:0x0212b738 end:0x0212b754
     .data       start:0x0212d3ac end:0x0212d3f0
 
+src/unk_ov002_021125a8.o:
+    complete
+    .text       start:0x021125a8 end:0x021134b8
+    .data       start:0x0212d3f0 end:0x0212d420
+    .bss        start:0x0212e594 end:0x0212e598
+
 src/unk_ov002_0211d9b0.o:
     complete
     .text       start:0x0211d9b0 end:0x0211e660
@@ -64,6 +70,12 @@ src/unk_ov002_0211fa40.o:
     complete
     .text       start:0x0211fa40 end:0x02120bf4
     .data       start:0x0212db20 end:0x0212db24
+
+src/unk_ov002_02120bf4.o:
+    complete
+    .text       start:0x02120bf4 end:0x021231bc
+    .rodata     start:0x0212b76c end:0x0212b784
+    .data       start:0x0212db24 end:0x0212dc8c
 
 src/unk_ov002_021231bc.o:
     complete
@@ -96,3 +108,10 @@ src/unk_ov002_021267d4.o:
     .rodata     start:0x0212b7d0 end:0x0212bd60
     .data       start:0x0212dd60 end:0x0212e0fc
     .bss        start:0x0212e678 end:0x0212e778
+
+src/unk_ov002_02128c58.o:
+    complete
+    .text       start:0x02128c58 end:0x0212b618
+    .rodata     start:0x0212bd60 end:0x0212bd6c
+    .data       start:0x0212e0fc end:0x0212e240
+    .bss        start:0x0212e778 end:0x0212e780
