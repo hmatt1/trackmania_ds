@@ -80,6 +80,8 @@ struct Unk_ov002_0212e678 {
     u8 unk_00[0x18];
     Unk_ov002_0212e678();
     ~Unk_ov002_0212e678();
+    void func_ov002_02126a44(const char* env);
+    void func_ov002_02126f50();
 };
 
 struct Unk_ov002_0212e778 {
@@ -121,12 +123,16 @@ const char* func_02094c00(Unk_020ffc58* p);
 const char* func_02094bdc(Unk_020ffc58* p, s32 n);
 const char* func_02094bc8(Unk_020ffc58* p);
 const char* func_02094bb4(Unk_020ffc58* p);
-void func_ov002_02126a44(Unk_ov002_0212e678* p, const char* env);
 void func_ov002_0212233c(Unk_027e0bb8* p);
 void func_ov002_02116030(Unk_ov002_0212e598* p);
 void func_ov002_0212a500(Unk_ov002_0212e778* p, s32 n, const char* env, const char* mode,
                          std::vector<Unk_0212a500_Str>* files, u8 a, void* b, void* c);
-void func_ov002_02126f50(Unk_ov002_0212e678* p);
+}
+static inline void func_ov002_02126a44(Unk_ov002_0212e678* p, const char* env) {
+    p->func_ov002_02126a44(env);
+}
+static inline void func_ov002_02126f50(Unk_ov002_0212e678* p) {
+    p->func_ov002_02126f50();
 }
 
 // ---- the unit ----

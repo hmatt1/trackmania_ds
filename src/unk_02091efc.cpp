@@ -116,6 +116,7 @@ struct Unk_ov002_0212e678 {
     u8 unk_00[0x18];
     Unk_ov002_0212e678();
     ~Unk_ov002_0212e678();
+    void func_ov002_02126f50();
 };
 
 struct Unk_ov002_0212e778 {
@@ -231,7 +232,9 @@ void func_ov002_02120258(Unk_027e0bb4* p);
 void func_ov002_021220d8(Unk_027e0bb8* p);
 void func_ov002_021224f4(Unk_027e0bb8* p);
 void func_ov002_02122338(Unk_027e0bb8* p);
-void func_ov002_02126f50(Unk_ov002_0212e678* p);
+}
+static inline void func_ov002_02126f50(Unk_ov002_0212e678* p) {
+    p->func_ov002_02126f50();
 }
 
 // ---- the unit ----

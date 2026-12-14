@@ -139,8 +139,15 @@ extern Unk_020a79ac* data_020ffca4;
 u32 data_020e54c8;
 Unk_020dd5c8* data_020e54c4;  // the graphics manager (src/unk_02046e5c.cpp)
 Unk_020e54c0* data_020e54c0;
+}
 
-Unk_02126ee4_Entry* func_ov002_02126ee4(void* table, u32 id);
+struct Unk_ov002_0212e678 {
+    Unk_02126ee4_Entry* func_ov002_02126ee4(s32 id);
+};
+static inline Unk_02126ee4_Entry* func_ov002_02126ee4(void* table, u32 id) {
+    return ((Unk_ov002_0212e678*)table)->func_ov002_02126ee4((s32)id);
+}
+extern "C" {
 s32 func_ov002_021150ac(Unk_ov002_0212e598* p, Unk_ov002_0212e598_Elem* elem);
 void func_ov002_02120bf4(Unk_027e0bb8* p, VecFx32* a, VecFx32* b);
 void func_ov002_0210e8a0(void* p);

@@ -89,3 +89,10 @@ src/unk_ov002_02124314.o:
     complete
     .text       start:0x02124314 end:0x0212437c
     .data       start:0x0212dd28 end:0x0212dd60
+
+src/unk_ov002_021267d4.o:
+    complete
+    .text       start:0x021267d4 end:0x02128c58
+    .rodata     start:0x0212b7d0 end:0x0212bd60
+    .data       start:0x0212dd60 end:0x0212e0fc
+    .bss        start:0x0212e678 end:0x0212e778

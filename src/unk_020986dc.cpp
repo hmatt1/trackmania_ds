@@ -404,10 +404,26 @@ void func_0203da28(Unk_020f35d0* p, fx32 seconds);
 void func_02097604(s32 error, BOOL now, s32 next, s32 how);
 void func_0209763c(s32 next, s32 job, BOOL now, s32 how);
 
-Unk_02126ee4_Entry* func_ov002_02126ee4(void* table, u32 id);
-Unk_02126f2c_Info* func_ov002_02126f2c(void* table, u32 id);
-BOOL func_ov002_02126e44(void* table, u32 id);
-u32 func_ov002_02126efc(void* table, s32 index);
+}
+struct Unk_ov002_0212e678 {
+    Unk_02126ee4_Entry* func_ov002_02126ee4(s32 id);
+    Unk_02126f2c_Info* func_ov002_02126f2c(s32 id);
+    bool func_ov002_02126e44(s32 id);
+    s32 func_ov002_02126efc(s32 index);
+};
+static inline Unk_02126ee4_Entry* func_ov002_02126ee4(void* table, u32 id) {
+    return ((Unk_ov002_0212e678*)table)->func_ov002_02126ee4((s32)id);
+}
+static inline Unk_02126f2c_Info* func_ov002_02126f2c(void* table, u32 id) {
+    return ((Unk_ov002_0212e678*)table)->func_ov002_02126f2c((s32)id);
+}
+static inline BOOL func_ov002_02126e44(void* table, u32 id) {
+    return ((Unk_ov002_0212e678*)table)->func_ov002_02126e44((s32)id);
+}
+static inline u32 func_ov002_02126efc(void* table, s32 index) {
+    return (u32)((Unk_ov002_0212e678*)table)->func_ov002_02126efc(index);
+}
+extern "C" {
 void func_ov002_021039a0(Unk_ov002_0212e240* p, int a);
 void func_ov002_0210373c(Unk_ov002_0212e240* p, s32 mode);
 void func_ov002_02103fdc(Unk_ov002_0212e240* p);
