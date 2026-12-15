@@ -21,7 +21,7 @@ struct Unk_ov002_0210f04c {
     void func_0210e9ac(s32 v);
     void func_0210eb34(u8 show);
     void func_0210ec5c();
-    void func_0210ed60(const Unk_Vec2& pos, int a, int b, int c, int d, int e);
+    void func_0210ed60(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
 };
 
 // Three digit sprites (race + 0x2c).

@@ -82,6 +82,14 @@ one change that flips the result was found. Then the change was carried back int
   Also tested, no way round it:
   - A C function whose body is one `asm {}` block is deferred like any C function, but the compiler wraps the block
     in its own prologue and epilogue (registers saved from what the block uses, no `r11` frame).
+    Used as a stand-in (2026-12-14, `src/unk_ov002_021134b8.cpp`): the ROM function without its `stmfd`/`sub sp`
+    and `add sp`/`ldmfd` (one exit at the end), and the compiler's wrapper is byte-identical. The wrapper's
+    `sub sp` is only the alignment pad (#4 there) unless the block names a local: with `u32 frame[22];` declared
+    and one store written `str r9, [sp, #frame+40]` (the local's offset is 0), the frame became the ROM's #92.
+    Unused or `volatile` locals the block does not name are dropped. `str r9, frame[10]`, `frame+40` and bare
+    `frame` are "illegal operand". Unlike an `asm` function this needs no `defer_codegen off` flush, so the file's
+    data stays in one batch: with the flush, a function written early instantiated two template statics early
+    and moved them in `.bss`.
   - Copies an unused function asks for come right after it, but a direct call (`p->X::vf11()`, `p->X::~X()`) is
     inlined even under `dont_inline on`, `inline_depth(0)`, `never_inline on` or `optimization_level 0` around
     the caller; only `delete p` brought out a copy (D0).
@@ -2151,3 +2159,16 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
   read the pointer again from its slot for the second test; the direct form (also `.get()` or `operator->` with the
   copy form) kept it in the register, as the ROM. The function's other `t`, assigned many times, matches
   copy-initialised. Seen once.
+
+## Found with overlay 2's car visual (`0x0210bdfc`, 2026-12-14)
+
+- **An enum loop index keeps the loop's entry test.** For `for (i = 0; i < 4;) { n = i + 1; ...; i = n; }` with an
+  `int` index the compiler knows 0 < 4 and drops the `cmp i, #4; bge` before the loop; the ROM has it. With the index
+  of an enum type (`enum CarLod { CAR_LOD_0, ..., CAR_LOD_COUNT }`, `for (CarLod i = CAR_LOD_0; i < CAR_LOD_COUNT;)`,
+  `CarLod n = (CarLod)(i + 1)`) the test stays. Of about 150 shapes (other integer types, inline start or count
+  functions, a `do`/`while` with a pre-check, gotos, taking `i`'s address, local structs, a dozen `opt_*` pragmas)
+  only this kept it; the pragmas only act as set at the end of the file. (`func_ov002_0210bdfc` and the constructor
+  `0x0210d6a4`.)
+- **A value read through a `static inline` getter is read again** after a call where a plain field read was kept in a
+  register (`playerId(p)` for `p->unk_50`), and a local set from an inline getter (`g = gfx()`) took the ROM's stack
+  slot. Both in the same constructor.

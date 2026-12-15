@@ -15,6 +15,56 @@ src/unk_ov002_021019d8.o:
     .text       start:0x021019d8 end:0x02101cd0
     .data       start:0x0212c870 end:0x0212c9c0
 
+src/unk_ov002_0210a260.o:
+    complete
+    .text       start:0x0210a260 end:0x0210a6e8
+    .data       start:0x0212d008 end:0x0212d044
+    .init       start:0x0212c22c end:0x0212c278
+    .ctor       start:0x0212c71c end:0x0212c720
+    .bss        start:0x0212e4e8 end:0x0212e500
+
+src/unk_ov002_0210a6e8.o:
+    complete
+    .text       start:0x0210a6e8 end:0x0210af48
+    .rodata     start:0x0212b688 end:0x0212b72c
+
+src/unk_ov002_0210af48.o:
+    complete
+    .text       start:0x0210af48 end:0x0210b578
+    .data       start:0x0212d044 end:0x0212d084
+
+src/unk_ov002_0210b578.o:
+    complete
+    .text       start:0x0210b578 end:0x0210bdfc
+    .data       start:0x0212d084 end:0x0212d138
+    .init       start:0x0212c278 end:0x0212c2b4
+    .ctor       start:0x0212c720 end:0x0212c724
+    .bss        start:0x0212e500 end:0x0212e518
+
+src/unk_ov002_0210bdfc.o:
+    complete
+    .text       start:0x0210bdfc end:0x0210e5cc
+    .data       start:0x0212d138 end:0x0212d210
+
+src/unk_ov002_0210e5cc.o:
+    complete
+    .text       start:0x0210e5cc end:0x0210f0e8
+    .data       start:0x0212d210 end:0x0212d254
+
+src/unk_ov002_0210f0e8.o:
+    complete
+    .text       start:0x0210f0e8 end:0x0210f770
+    .data       start:0x0212d254 end:0x0212d264
+
+src/unk_ov002_0210f770.o:
+    complete
+    .text       start:0x0210f770 end:0x021108dc
+    .rodata     start:0x0212b72c end:0x0212b738
+    .data       start:0x0212d264 end:0x0212d2c8
+    .bss        start:0x0212e518 end:0x0212e594
+    .init       start:0x0212c2b4 end:0x0212c3d8
+    .ctor       start:0x0212c724 end:0x0212c728
+
 src/unk_ov002_021108dc.o:
     complete
     .text       start:0x021108dc end:0x02110e78
@@ -41,6 +91,29 @@ src/unk_ov002_021125a8.o:
     .text       start:0x021125a8 end:0x021134b8
     .data       start:0x0212d3f0 end:0x0212d420
     .bss        start:0x0212e594 end:0x0212e598
+
+src/unk_ov002_021134b8.o:
+    complete
+    .text       start:0x021134b8 end:0x02116a2c
+    .init       start:0x0212c3d8 end:0x0212c4fc
+    .ctor       start:0x0212c728 end:0x0212c72c
+    .data       start:0x0212d420 end:0x0212d4bc
+    .bss        start:0x0212e598 end:0x0212e5bc
+
+src/unk_ov002_02116a2c.o:
+    complete
+    .text       start:0x02116a2c end:0x0211a91c
+    .rodata     start:0x0212b754 end:0x0212b760
+    .data       start:0x0212d4bc end:0x0212d5f4
+    .bss        start:0x0212e5bc end:0x0212e5c0
+
+src/unk_ov002_0211a91c.o:
+    complete
+    .text       start:0x0211a91c end:0x0211d9b0
+    .data       start:0x0212d5f4 end:0x0212d8b4
+    .init       start:0x0212c4fc end:0x0212c550
+    .ctor       start:0x0212c72c end:0x0212c730
+    .bss        start:0x0212e5c0 end:0x0212e5dc
 
 src/unk_ov002_0211d9b0.o:
     complete

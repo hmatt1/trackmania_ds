@@ -1,7 +1,7 @@
 """A ROM function as the body of an mwcc `asm` function, for a unit linked from source while a function of it does
 not match yet.
 
-    python windows/asm_func.py <addr> [--member Class] [-o out.inc]
+    python windows/asm_func.py [--ov N] <addr> [--member Class] [-o out.inc]
 
 Prints (or writes) the instructions, one per line, for `asm <type> f(...) { #include "..." }`: branches inside the
 function become labels (@L<offset>), calls and literal-pool words name their relocation targets (relocs.txt and
@@ -152,6 +152,7 @@ def convert(addr, member=None):
 
 
 def main():
+    M.take_overlay_arg()
     args = sys.argv[1:]
     member = None
     out_path = None

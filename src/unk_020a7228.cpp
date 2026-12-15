@@ -15,7 +15,7 @@ struct Unk_ov002_0210f624 {
 
     Unk_ov002_0210f624(Unk_020a6154* a, int b, int c, Unk_020069b8_T<Unk_020f35f0> id);
     virtual ~Unk_ov002_0210f624();
-    void func_0210f128();
+    void func_0210f128(const MtxFx43* m);
     void func_0210f228();
 };
 
@@ -50,7 +50,7 @@ void Unk_020a72a4::func_020a7254(int i) {}
 void Unk_020a72a4::func_020a7250(int i) {}
 
 void Unk_020a72a4::func_020a7234(const MtxFx43* m) {
-    func_0210f128();
+    func_0210f128(m);
     unk_0C->func_020a60ec(1);
 }
 

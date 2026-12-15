@@ -75,6 +75,7 @@ struct Unk_0203ddb0 {
 struct Unk_ov002_02119484 {
     u8 unk_00[0x318];
     Unk_ov002_02119484();
+    ~Unk_ov002_02119484();
 };
 
 struct Unk_020ffc08 {
@@ -148,7 +149,6 @@ extern Unk_ov002_02119484* data_ov002_0212e5bc;
 void func_ov002_02118114(Unk_ov002_02119484* p, MtxFx43* mtx);
 void func_ov002_021188bc(Unk_ov002_02119484* p);
 void func_ov002_02118b68(Unk_ov002_02119484* p);
-void func_ov002_02119420(Unk_ov002_02119484* p);
 
 void func_0203d184(Unk_020f35d0_Impl* self, s32 track, fx32 fadeSeconds);
 void func_0203d93c(Unk_020f35d0_Impl* self, Unk_020f35d0_Fade* fade, fx32 seconds);
@@ -179,10 +179,7 @@ static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
 static inline void Unk_ov002_02119484_destroy() {
     func_ov002_021188bc(Unk_ov002_02119484_getInstance());
     Unk_ov002_02119484* p = data_ov002_0212e5bc;
-    if (p != 0) {
-        func_ov002_02119420(p);
-        operator delete(p);
-    }
+    delete p;
     data_ov002_0212e5bc = 0;
 }
 

@@ -1,6 +1,6 @@
 """Source variants of a unit, compiled several at a time, with the differing rows counted by region of a function.
 
-    python windows/regions.py <src.cpp> <spec.py> [--jobs 8] [--best N] [--only substr]
+    python windows/regions.py [--ov N] <src.cpp> <spec.py> [--jobs 8] [--best N] [--only substr]
 
 A change that fixes one loop of a long function can leave the total almost unchanged; the count per region shows it.
 spec.py defines:
@@ -65,6 +65,7 @@ def run_one(name, text, src, funcs, rom_bytes):
 
 
 def main():
+    match.take_overlay_arg()
     args = sys.argv[1:]
     opts = {"--jobs": "8", "--best": None, "--only": None}
     for o in list(opts):
