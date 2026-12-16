@@ -150,6 +150,12 @@ src/unk_ov002_0211e7ac.o:
     .data       start:0x0212d92c end:0x0212da6c
     .bss        start:0x0212e5dc end:0x0212e668
 
+src/unk_ov002_0212c6f8.o:
+    complete
+    .init       start:0x0212c6f8 end:0x0212c718
+    .ctor       start:0x0212c734 end:0x0212c738
+    .bss        start:0x0212e668 end:0x0212e670
+
 src/unk_ov002_0211f2e4.o:
     complete
     .text       start:0x0211f2e4 end:0x0211fa40
