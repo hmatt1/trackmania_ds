@@ -1,4 +1,4 @@
-// 0x020a759c..0x020a7a0c (.text), 0x020e2074..0x020e2084 (.data): one translation unit, ARM.
+// 0x020a759c..0x020a7a0c (.text), 0x020e2074..0x020e2084 (.data), 0x020ffca4 (.bss): one translation unit, ARM.
 //
 // Unk_020a79ac (data_020ffca4): the rumbles the game asks of the Rumble Pak (src/unk_02091cd0.h). It keeps one
 // pulse set, which it fills and hands to the Rumble Pak's vf2. The functions come in the reverse of their order
@@ -24,6 +24,11 @@ struct Unk_020a79ac {
     Unk_020a79ac();
     virtual ~Unk_020a79ac();
 };
+
+// Made on first use by unk_020052cc.cpp and unk_01fff43c.cpp.
+extern "C" {
+Unk_020a79ac* data_020ffca4;
+}
 
 extern "C" {
 void func_020a759c(Unk_020a79ac* p);

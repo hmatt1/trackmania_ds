@@ -1,4 +1,4 @@
-// 0x02095370..0x020957d0 (.text, no data): one translation unit. All of it is ARM code.
+// 0x02095370..0x020957d0 (.text), 0x020ffc5c (.bss, data_020ffc5c): one translation unit. All of it is ARM code.
 //
 // Unk_020ffc5c (data_020ffc5c, created by Unk_020f35e0::vf0 in unk_0203df5c.cpp) is the layer the game sends and
 // receives its messages through (see unk_0203ff90.cpp). It has two backends: while unk_00 is 0 it forwards every
@@ -13,6 +13,10 @@
 #include "unk_020ffadc.h"
 
 #include <nitro/code32.h>
+
+extern "C" {
+Unk_020ffc5c* data_020ffc5c;
+}
 
 Unk_020ffc5c::Unk_020ffc5c() {
     unk_00 = 0;

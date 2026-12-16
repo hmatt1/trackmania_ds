@@ -43,7 +43,6 @@ data_027e03b4 kind:data(any) addr:0x027e03b4
 data_027e03b5 kind:data(any) addr:0x027e03b5
 data_027e03b6 kind:data(any) addr:0x027e03b6
 data_027e03b7 kind:data(any) addr:0x027e03b7
-data_027e03d8 kind:data(any) addr:0x027e03d8
 OSi_IrqThreadQueue kind:bss addr:0x027e03e0
 unz_cache kind:bss addr:0x027e03e8
 unz_pos kind:bss addr:0x027e03ec

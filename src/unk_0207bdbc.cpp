@@ -1,10 +1,15 @@
-// 0x0207bdbc..0x0207c090 (.text), 0x020e0d54..0x020e0d68 (.data, the iterator's vtable): one translation unit,
-// Thumb. Unk_020fc1b0 (src/unk_020fc1b0.h). Its functions come in the reverse of their order here, then the copies
+// 0x0207bdbc..0x0207c090 (.text), 0x020e0d54..0x020e0d68 (.data, the iterator's vtable), 0x020fc1b0 (.bss): one
+// translation unit, Thumb. Unk_020fc1b0 (src/unk_020fc1b0.h). Its functions come in the reverse of their order here, then the copies
 // of the iterator's functions.
 #include <nitro.h>
 #include <new>
 
 #include "unk_020fc1b0.h"
+
+// Made on first use by unk_02003000.cpp and unk_02054d08.cpp.
+extern "C" {
+Unk_020fc1b0* data_020fc1b0;
+}
 
 // REVISIT: the fields set through a local pointer, as the file system's lists' constructors.
 Unk_020fc1b0::Unk_020fc1b0() {

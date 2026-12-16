@@ -1,5 +1,5 @@
 // 0x02046e5c..0x02053314 (.text; game code up to 0x0204e844, then template copies), 0x020d37dc (.init, __sinit),
-// 0x020da12c..0x020da154 (.rodata), 0x020db5f0 (.ctor), 0x020dd440..0x020dd8e8 (.data), 0x020f56c0..0x020f56e8
+// 0x020da12c..0x020da154 (.rodata), 0x020db5f0 (.ctor), 0x020dd440..0x020dd8e8 (.data), 0x020f3640..0x020f56e8
 // (.bss), DTCM 0x027e049c..0x027e0504, ITCM 0x01ff842c..0x01ff9748 (.itcm) and 0x01ffff20..0x01ffff58 (.itcm.bss):
 // one translation unit, Thumb except vf6/vf7 and two ITCM functions (ARM). The functions stand in the reverse of
 // their order in the ROM.
@@ -8,6 +8,22 @@
 // manager: VRAM and BG modes (vf2), fonts and glyphs (func_0204e580 maps characters to glyphs), palettes, lights,
 // fog, and the ten resource tables (Unk_0204c114_T, one per table instance, keyed by an Unk_020069b8_T id) that load
 // models and animations from "graphics/" files. Its abstract base Unk_020dd5c8 has 79 pure virtual functions.
+
+// The unit's own .bss, 0x020f3640..0x020f56c0 (before the resource tables' s_instance copies, a later batch): the
+// glyph table and the two screens' BG1 maps (func_020498cc fills them, vf3 loads them).
+// REVISIT: match-only placement. The data items' size sort (docs, "The .bss order is the size sort's heapsort")
+// gives the ROM's order of the .data constants only with the table made before <vector>'s nibble tables and the
+// two maps between those and <string>'s items; defined anywhere in the file (289 places tried) they reshuffle the
+// 2- and 4-byte .data items. The original's header items or order were probably not ours.
+extern "C" {
+unsigned char data_020f3640[128];
+}
+#include <vector>
+extern "C" {
+unsigned short data_020f36c0[64][32];
+unsigned short data_020f46c0[64][32];
+}
+
 #include "unk_02046e5c.h"
 #include "unk_0203df5c.h"
 #include "unk_0208a344.h"

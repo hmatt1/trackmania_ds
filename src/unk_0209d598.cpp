@@ -1,4 +1,4 @@
-// 0x0209d598..0x0209e1e4 (.text), 0x020e1c40..0x020e1c74 (.data): one translation unit, ARM.
+// 0x0209d598..0x0209e1e4 (.text), 0x020e1c40..0x020e1c74 (.data), 0x020ffc60 (.bss): one translation unit, ARM.
 //
 // Unk_020ffc60 (data_020ffc60; src/unk_02091efc.cpp creates it): keeps counted pointers to objects of the class
 // Unk_0209f3d8 (src/unk_0209f3d8.h, 0xbc bytes, src/unk_0209e1e4.cpp): a vector of them (unk_00), the current one
@@ -36,6 +36,10 @@ struct Unk_020ffc60 {
     void func_0209d5a0();
     u8* func_0209d598(Unk_0209f3d8* p);
 };
+
+extern "C" {
+Unk_020ffc60* data_020ffc60;
+}
 
 Unk_020ffc60::Unk_020ffc60() : unk_0C(0) {
     unk_00.reserve(8);

@@ -1,5 +1,5 @@
-// 0x020a863c..0x020aa35c (.text), 0x020e20c0..0x020e2990 (.data): one translation unit, Thumb except
-// func_020a869c.
+// 0x020a863c..0x020aa35c (.text), 0x020e20c0..0x020e2990 (.data), 0x020ffca8 (.bss): one translation unit, Thumb
+// except func_020a869c.
 //
 // Unk_020ffca8 (data_020ffca8, created by src/unk_02091efc.cpp): the vehicles' settings. func_020a8828 reads the
 // script "config/vehicles": its "carParams" table holds one table of numbers per vehicle (keyed by the vehicle's
@@ -110,6 +110,10 @@ struct Unk_020ffca8 {
     void func_020a869c();
     BOOL func_020a863c(int i, Unk_020ffca8_Surface* out);
 };
+
+extern "C" {
+Unk_020ffca8* data_020ffca8;
+}
 
 // REVISIT: a stand-in nothing uses (the link leaves it out): the strings of a debug page the ROM no longer has
 // code for, in the string pool's order.

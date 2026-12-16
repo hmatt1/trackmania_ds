@@ -261,7 +261,7 @@ lib/NitroSDK/libsnd/snd_interface.o:
 lib/NitroSDK/libsnd/snd_main.o:
     complete
     .text       start:0x0200c6c0 end:0x0200c720
-    .bss        start:0x020e5954 end:0x020e5970
+    .bss        start:0x020e5954 end:0x020e5980
 
 lib/NitroSDK/libsnd/snd_command.o:
     complete
@@ -359,7 +359,7 @@ lib/NitroSDK/libspi/pm.o:
 lib/NitroSDK/librtc/external.o:
     complete
     .text       start:0x020118a4 end:0x0201204c
-    .bss        start:0x020e7674 end:0x020e769c
+    .bss        start:0x020e7674 end:0x020e76a0
 
 lib/NitroSDK/librtc/internal.o:
     complete
@@ -395,7 +395,7 @@ lib/NitroSDK/libcard/card_request.o:
 lib/NitroSDK/libcard/card_pullout.o:
     complete
     .text       start:0x020134b4 end:0x02013680
-    .bss        start:0x020e7f80 end:0x020e7f88
+    .bss        start:0x020e7f80 end:0x020e7fa0
 
 lib/NitroSDK/libwm/wm_system.o:
     complete
@@ -439,7 +439,7 @@ lib/NitroSDK/libmb/mb_fileinfo.o:
     .text       start:0x02017018 end:0x02017ce0
     .rodata     start:0x020d90ac end:0x020d90d0
     .data       start:0x020db8b4 end:0x020db8bc
-    .bss        start:0x020e8ac4 end:0x020e8ac8
+    .bss        start:0x020e8ac4 end:0x020e8ae0
 
 lib/NitroSDK/libmb/mb_common.o:
     complete
@@ -448,7 +448,7 @@ lib/NitroSDK/libmb/mb_common.o:
 lib/NitroSDK/libmb/mb_gameinfo.o:
     complete
     .text       start:0x02017d64 end:0x020191f8
-    .bss        start:0x020e8ae0 end:0x020ee570
+    .bss        start:0x020e8ae0 end:0x020ee580
 
 lib/NitroSDK/libmb/mb_wm_base.o:
     complete
@@ -484,12 +484,12 @@ lib/NitroSDK/libmb/mb_block.o:
 lib/NitroSDK/libctrdg/ctrdg.o:
     complete
     .text       start:0x0201cf24 end:0x0201d2a8
-    .bss        start:0x020ee5e4 end:0x020ee5ec
+    .bss        start:0x020ee5e4 end:0x020ee600
 
 lib/NitroSDK/libctrdg/ctrdg_proc.o:
     complete
     .text       start:0x0201d2a8 end:0x0201d628
-    .bss        start:0x020ee600 end:0x020ee7c8
+    .bss        start:0x020ee600 end:0x020ee7e0
 
 lib/NitroSDK/libctrdg/ctrdg_vib.o:
     complete
@@ -791,6 +791,10 @@ lib/MW/NITRO_Runtime_Ai_LE/cxxabi_alloc.o:
     complete
     .text       start:0x0202c694 end:0x0202c8d0
 
+lib/MW/NITRO_Runtime_Ai_LE/cxxabi_ptmf.o:
+    complete
+    .rodata     start:0x020d9344 end:0x020d934c
+
 lib/MW/NITRO_Runtime_Ai_LE/cxxabi_rtti.o:
     complete
     .text       start:0x0202c8d0 end:0x0202c9fc
@@ -873,7 +877,7 @@ lib/NitroSystem/libnnsgfd/gfd_linkedlistte.o:
 lib/NitroSystem/libnnsgfd/gfd_linkedlistpl.o:
     complete
     .text       start:0x0202e2d4 end:0x0202e488
-    .bss        start:0x020ef200 end:0x020ef214
+    .bss        start:0x020ef200 end:0x020ef220
 
 lib/NitroSystem/libnnssnd/main.o:
     complete
@@ -1165,7 +1169,7 @@ src/unk_02046e5c.o:
     .rodata     start:0x020da12c end:0x020da154
     .ctor       start:0x020db5f0 end:0x020db5f4
     .data       start:0x020dd440 end:0x020dd8e8
-    .bss        start:0x020f56c0 end:0x020f56e8
+    .bss        start:0x020f3640 end:0x020f56e8
 
 src/unk_02053314.o:
     complete
@@ -1495,6 +1499,7 @@ src/unk_0207bdbc.o:
     complete
     .text       start:0x0207bdbc end:0x0207c090
     .data       start:0x020e0d54 end:0x020e0d68
+    .bss        start:0x020fc1b0 end:0x020fc1b4
 
 src/unk_0207c090.o:
     complete
@@ -1688,6 +1693,7 @@ src/unk_02095320.o:
 src/unk_02095370.o:
     complete
     .text       start:0x02095370 end:0x020957d0
+    .bss        start:0x020ffc5c end:0x020ffc60
 
 src/unk_020957d0.o:
     complete
@@ -1742,6 +1748,7 @@ src/unk_0209d598.o:
     complete
     .text       start:0x0209d598 end:0x0209e1e4
     .data       start:0x020e1c40 end:0x020e1c74
+    .bss        start:0x020ffc60 end:0x020ffc64
 
 src/unk_0209e1e4.o:
     complete
@@ -1814,6 +1821,7 @@ src/unk_020a759c.o:
     complete
     .text       start:0x020a759c end:0x020a7a0c
     .data       start:0x020e2074 end:0x020e2084
+    .bss        start:0x020ffca4 end:0x020ffca8
 
 src/unk_020a7a0c.o:
     complete
@@ -1824,6 +1832,7 @@ src/unk_020a863c.o:
     complete
     .text       start:0x020a863c end:0x020aa35c
     .data       start:0x020e20c0 end:0x020e2990
+    .bss        start:0x020ffca8 end:0x020ffcac
 
 src/unk_020aa35c.o:
     complete

@@ -32,7 +32,7 @@ dtcm/maya_dtcm.o:
     .data       start:0x027e0394 end:0x027e03b4
 
 dtcm/nsbca_dtcm.o:
-    .data       start:0x027e03b4 end:0x027e03d8
+    .data       start:0x027e03b4 end:0x027e03e0
 
 dtcm/os_irqhandler_dtcm.o:
     .bss        start:0x027e03e0 end:0x027e03e8

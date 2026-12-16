@@ -7512,7 +7512,6 @@ data_020e5920 kind:bss addr:0x020e5920
 data_020e5934 kind:bss addr:0x020e5934
 data_020e5954 kind:bss addr:0x020e5954
 data_020e5958 kind:bss addr:0x020e5958
-data_020e5970 kind:bss addr:0x020e5970
 data_020e5980 kind:bss addr:0x020e5980
 data_020e59a4 kind:bss addr:0x020e59a4
 data_020e59e0 kind:bss addr:0x020e59e0
@@ -7541,14 +7540,12 @@ data_020e764c kind:bss addr:0x020e764c
 data_020e7650 kind:bss addr:0x020e7650
 data_020e7674 kind:bss addr:0x020e7674
 data_020e7678 kind:bss addr:0x020e7678
-data_020e769c kind:bss addr:0x020e769c
 data_020e76a0 kind:bss addr:0x020e76a0
 data_020e76c0 kind:bss addr:0x020e76c0
 cardi_common kind:bss addr:0x020e7720
 data_020e7d40 kind:bss addr:0x020e7d40
 rom_stat kind:bss addr:0x020e7d60
 data_020e7f80 kind:bss addr:0x020e7f80
-data_020e7f88 kind:bss addr:0x020e7f88
 data_020e7fa0 kind:bss addr:0x020e7fa0
 data_020e7fa8 kind:bss addr:0x020e7fa8
 data_020e7fc8 kind:bss addr:0x020e7fc8
@@ -7559,7 +7556,6 @@ data_020e8040 kind:bss addr:0x020e8040
 data_020e8a40 kind:bss addr:0x020e8a40
 data_020e8ac0 kind:bss addr:0x020e8ac0
 data_020e8ac4 kind:bss addr:0x020e8ac4
-data_020e8ac8 kind:bss addr:0x020e8ac8
 data_020e8ae0 kind:bss addr:0x020e8ae0
 data_020e8b20 kind:bss addr:0x020e8b20
 data_020e8b28 kind:bss addr:0x020e8b28
@@ -7569,7 +7565,6 @@ data_020e8b88 kind:bss addr:0x020e8b88
 data_020e8ba0 kind:bss addr:0x020e8ba0
 data_020ed7c0 kind:bss addr:0x020ed7c0
 data_020ed7d8 kind:bss addr:0x020ed7d8
-data_020ee570 kind:bss addr:0x020ee570
 data_020ee580 kind:bss addr:0x020ee580
 mbc kind:bss addr:0x020ee58c
 data_020ee5a0 kind:bss addr:0x020ee5a0
@@ -7579,12 +7574,10 @@ data_020ee5cc kind:bss addr:0x020ee5cc
 data_020ee5d0 kind:bss addr:0x020ee5d0
 data_020ee5e4 kind:bss addr:0x020ee5e4
 CTRDGi_Work kind:bss addr:0x020ee5e8
-data_020ee5ec kind:bss addr:0x020ee5ec
 data_020ee600 kind:bss addr:0x020ee600
 data_020ee620 kind:bss addr:0x020ee620
 data_020ee624 kind:bss addr:0x020ee624
 data_020ee6e0 kind:bss addr:0x020ee6e0
-data_020ee7c8 kind:bss addr:0x020ee7c8
 data_020ee7e0 kind:bss addr:0x020ee7e0
 data_020ee7e4 kind:bss addr:0x020ee7e4
 data_020ee800 kind:bss addr:0x020ee800
@@ -7617,7 +7610,6 @@ data_020ef1e8 kind:bss addr:0x020ef1e8
 data_020ef1ec kind:bss addr:0x020ef1ec
 data_020ef200 kind:bss addr:0x020ef200
 data_020ef204 kind:bss addr:0x020ef204
-data_020ef214 kind:bss addr:0x020ef214
 data_020ef220 kind:bss addr:0x020ef220
 data_020ef230 kind:bss addr:0x020ef230
 data_020ef23c kind:bss addr:0x020ef23c

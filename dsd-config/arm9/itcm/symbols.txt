@@ -88,4 +88,3 @@ data_01ffff24 kind:bss addr:0x01ffff24
 data_01ffff28 kind:bss addr:0x01ffff28
 data_01ffff58 kind:bss addr:0x01ffff58
 data_01ffff98 kind:bss addr:0x01ffff98
-data_01ffffd8 kind:bss addr:0x01ffffd8
