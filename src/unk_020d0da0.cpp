@@ -23,6 +23,10 @@ u32 func_020b529c(Unk_02042710* p);
 
 // ---- the unit ----
 
+// The one Unk_02042720, made on first use by src/unk_02041e40.cpp (.bss 0x020ffdc8..0x020ffdcc). Defined here, with
+// the class's own functions; the link order of .bss allows any unit from src/unk_020cdb94.cpp to src/unk_020d2f14.cpp.
+Unk_02042720* data_020ffdc8;
+
 // REVISIT: the ROM inlines none of the unit's functions into another (only the inline readBits and readBit); auto_inline off is a
 // stand-in for whatever kept them apart.
 #pragma auto_inline off

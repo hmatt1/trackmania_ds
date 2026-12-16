@@ -2103,6 +2103,7 @@ src/unk_020d0ac0.o:
 src/unk_020d0da0.o:
     complete
     .text       start:0x020d0da0 end:0x020d1bdc
+    .bss        start:0x020ffdc8 end:0x020ffdcc
 
 src/unk_020d1bdc.o:
     complete
