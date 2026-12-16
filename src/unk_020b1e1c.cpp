@@ -1,4 +1,5 @@
-// 0x020b1e1c..0x020b223c (.text), 0x020e2f60..0x020e2f64 (.data): one translation unit, Thumb (0x020b218c and 0x020b21ac ARM, between nitro/code32.h and nitro/codereset.h). The race object's HUD parts are four
+// 0x020b1e1c..0x020b223c (.text), 0x020e2f60..0x020e2f64 (.data), 0x020ffd1c..0x020ffd24 (.bss), __sinit
+// 0x020d41d4: one translation unit, Thumb (0x020b218c and 0x020b21ac ARM, between nitro/code32.h and nitro/codereset.h). The race object's HUD parts are four
 // units in a row (src/unk_020b1454.cpp, src/unk_020b179c.cpp, src/unk_020b1e1c.cpp, src/unk_020b223c.cpp), each
 // with its own string pool; see src/unk_020b1454.h. The functions come in the reverse of their order here.
 // Unk_020b2228 (race + 0x3c): three texts; func_020b1e1c shows a text for unk_04 frames.
@@ -29,7 +30,6 @@ struct Unk_ov002_0212e598 {
 
 extern "C" {
 extern Unk_ov002_0212e598* data_ov002_0212e598;
-extern Unk_Vec2 data_020ffd1c;
 
 s32 func_ov002_02115bf8(Unk_ov002_0212e598* p);
 Unk_Vec2 func_ov002_0210eb0c(int a);
@@ -40,6 +40,9 @@ Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 }
 
 // ---- the unit ----
+
+// The third text's offset; built by the file's __sinit (0x020d41d4).
+static Unk_Vec2 data_020ffd1c(0x2000, 0x2000);
 
 // REVISIT: the race object's parts are reached through these casts (src/unk_ov002_0212e5c0.h keeps them as bytes).
 static inline Unk_Ptr<Unk_02090a08>& Unk_020b1454_layer(Unk_0212e5c0* race, int off) {

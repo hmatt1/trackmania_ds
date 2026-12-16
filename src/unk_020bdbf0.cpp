@@ -1,4 +1,5 @@
-// 0x020bdbf0..0x020c2054 (.text), 0x020e3500..0x020e3b78 (.data), 0x020db5ac..0x020db5bc (.rodata): one translation
+// 0x020bdbf0..0x020c2054 (.text), 0x020e3500..0x020e3b78 (.data), 0x020db5ac..0x020db5bc (.rodata), 0x020ffd30..0x020ffd50
+// (.bss), __sinit 0x020d4200: one translation
 // unit, Thumb code but the base's destructor and three classes' inline virtuals (ARM).
 //
 // The race result screens: eight classes 0x02042b70 creates (indexes 0x2b..0x32), derived from one abstract base
@@ -107,10 +108,6 @@ Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
 u32 func_020bd368(Unk_020ffd2c* t, s32 mode, s32 a, s32 b, s32 c, u32 medal, u32 players);
 void func_020bd440(Unk_020ffd2c* t, s32* a, s32* b, s32* c, s32 mode, s32 x, s32 y);
 void func_020bd480(Unk_020ffd2c* t, u32* a, u32* b, u32* c, s32 mode, s32 x, s32 y);
-extern Unk_Vec2 data_020ffd30;
-extern Unk_Vec2 data_020ffd38;
-extern Unk_Vec2 data_020ffd40;
-extern Unk_Vec2 data_020ffd48;
 
 Unk_Ptr<Unk_0208afe0> func_020910a4(Unk_020ffc08* m, int i);
 Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -177,6 +174,15 @@ struct Unk_ov002_0210f04c {
 };
 
 // ---- the unit ----
+
+// Places on the result screens, built by the file's __sinit (0x020d4200) in this order.
+static Unk_Vec2 data_020ffd48(0xbe000, 0x43000);
+static Unk_Vec2 data_020ffd40(0x4b000, 0x45000);
+static Unk_Vec2 data_020ffd30(0x9b000, 0x1d000);
+// REVISIT: unused; only here so mwcc's size sort gives the ROM's .bss order (30, 38, 40, 48). Any 12- or 16-byte item
+// here does it (a stand-in for something the original file had).
+static u8 s_pad_020bdbf0[12];
+static Unk_Vec2 data_020ffd38(0xb4000, 0x1a000);
 
 #include <nitro/code32.h>
 

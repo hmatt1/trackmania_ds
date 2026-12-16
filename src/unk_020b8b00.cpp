@@ -1,6 +1,7 @@
 // Notes: docs/2026-12-08_object_020b8b00_notes.md.
 //
-// 0x020b8b00..0x020bc444 (.text), .rodata 0x020db554..0x020db574, .data 0x020e3124..0x020e324c: the object of the
+// 0x020b8b00..0x020bc444 (.text), .rodata 0x020db554..0x020db574, .data 0x020e3124..0x020e324c, .bss
+// 0x020ffd24..0x020ffd2c, __sinit 0x020d41e8: the object of the
 // base screen class Unk_020bb914 (src/unk_020bb914.h). Its small virtual functions are ARM copies at the start, then
 // its own functions (Thumb, with ARM getters) in the reverse of their order here, then the std::vector copies of its
 // two vectors (0x020bba1c..0x020bc444).
@@ -84,7 +85,6 @@ void func_0209763c(s32 a, s32 b, s32 c, s32 d);
 
 struct Unk_020ffcac;
 extern Unk_020ffcac* data_020ffcac;
-extern Unk_Vec2 data_020ffd24;
 Unk_0208e034* func_020acb1c(Unk_020ffcac* p, const char* s);
 Unk_0208e034* func_020accc0(Unk_020ffcac* p, int i);
 Unk_0208e034* func_020accf4(Unk_020ffcac* p, int i);
@@ -111,6 +111,9 @@ void Unk_freeVector(std::vector<T>& v) {
 // The colours func_020b8be4 cycles through (.rodata 0x020db554).
 static const u16 data_020db554[16] = {0x7c00, 0x7c80, 0x7d00, 0x7d80, 0x7e00, 0x7e80, 0x7f00, 0x7f80,
                                       0x7fe0, 0x7f80, 0x7f00, 0x7e80, 0x7e00, 0x7d80, 0x7d00, 0x7c80};
+
+// The place of a row's kind 130 node (func_020b8c88); built by the file's __sinit (0x020d41e8).
+static Unk_Vec2 data_020ffd24(-0x1bfff, 0x1000);
 
 // The text of a name.
 static inline const char* Unk_textOf(const char* name) {

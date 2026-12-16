@@ -1,4 +1,5 @@
-// Unk_020c846c (0x020c70c0..0x020ca350, .data 0x020e42b0..0x020e443c), linked: the base of
+// Unk_020c846c (0x020c70c0..0x020ca350, .data 0x020e42b0..0x020e443c, .bss 0x020ffd50..0x020ffd88, __sinit
+// 0x020d425c), linked: the base of
 // the save and load screens (src/unk_020ca350.cpp, src/unk_020ca6cc.cpp, src/unk_020cac14.cpp); see
 // docs/2026-12-07_object_020c70c0_notes.md.
 //
@@ -21,13 +22,6 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-extern Unk_Vec2 data_020ffd50;
-extern Unk_Vec2 data_020ffd58;
-extern Unk_Vec2 data_020ffd60;
-extern Unk_Vec2 data_020ffd68;
-extern Unk_Vec2 data_020ffd78;
-extern Unk_Vec2 data_020ffd80;
-
 Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
@@ -49,6 +43,21 @@ inline const char* func_020c846c_text(const char* name) {
 }
 
 // ---- the unit ----
+
+// Places of the screen's nodes and texts, built by the file's __sinit (0x020d425c) in this order (data_020ffd70 is used
+// by nothing else).
+// REVISIT: the three s_pad_* are unused; only here so mwcc's size sort gives the ROM's .bss order (50 .. 80). Found
+// with a simulator of the sort (no one or two items do it); stand-ins for something the original file had.
+static u8 s_pad_020c70c0_0[24];
+static Unk_Vec2 data_020ffd78(0x58000, 0xa3000);
+static Unk_Vec2 data_020ffd70(0x73000, 0xa3000);
+static Unk_Vec2 data_020ffd68(0x8a000, 0xa3000);
+static u8 s_pad_020c70c0_1[16];
+static Unk_Vec2 data_020ffd50(0x80000, 0xa3000);
+static Unk_Vec2 data_020ffd80(0xf7000, 0x91000);
+static Unk_Vec2 data_020ffd60(0xf7000, 0xa0000);
+static u8 s_pad_020c70c0_2[16];
+static Unk_Vec2 data_020ffd58(0xf7000, 0xaf000);
 
 Unk_020c846c::Unk_020c846c(u32 index)
     : Unk_020bb914(index), unk_B4(0), unk_B8(0), unk_BC(0), unk_C0(-1), unk_C4(2), unk_C8(0x74), unk_CC(0x77),

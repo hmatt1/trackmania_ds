@@ -1,4 +1,5 @@
-// 0x020cd1b0..0x020cdb94 (.text), 0x020e4a2c..0x020e4c68 (.data): one translation unit, Thumb code except for the
+// 0x020cd1b0..0x020cdb94 (.text), 0x020e4a2c..0x020e4c68 (.data), 0x020ffda0..0x020ffdc8 (.bss), __sinit 0x020d431c:
+// one translation unit, Thumb code except for the
 // class's inline functions (ARM: the class is defined between nitro/code32.h and nitro/codereset.h).
 //
 // Unk_020cdb4c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x77), derived from
@@ -35,11 +36,6 @@ extern "C" {
 extern Unk_020ffcac* data_020ffcac;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
 extern Unk_ov002_0212e598_cd1b0* data_ov002_0212e598;
-extern Unk_Vec2 data_020ffda0;
-extern Unk_Vec2 data_020ffda8;
-extern Unk_Vec2 data_020ffdb0;
-extern Unk_Vec2 data_020ffdb8;
-extern Unk_Vec2 data_020ffdc0;
 
 Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -57,6 +53,18 @@ void func_020bd664(int a, int b);
 }
 
 // ---- the unit ----
+
+// The places of the screen's texts, built by the file's __sinit (0x020d431c) in this order.
+// REVISIT: the three s_pad_* are unused; only here so mwcc's size sort gives the ROM's .bss order (a0 .. c0). Found
+// with a simulator of the sort (no one or two items do it); stand-ins for something the original file had.
+static u8 s_pad_020cd1b0_0[12];
+static u8 s_pad_020cd1b0_1[12];
+static Unk_Vec2 data_020ffda0(0xf7000, 0x91000);
+static Unk_Vec2 data_020ffdb0(0xf7000, 0xa0000);
+static Unk_Vec2 data_020ffda8(0xf7000, 0xaf000);
+static Unk_Vec2 data_020ffdc0(0xf7000, 0x41000);
+static u8 s_pad_020cd1b0_2[16];
+static Unk_Vec2 data_020ffdb8(0xf7000, 0x50000);
 
 #include <nitro/code32.h>
 

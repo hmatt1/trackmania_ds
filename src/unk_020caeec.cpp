@@ -1,7 +1,8 @@
 // Draft of src/unk_020caeec.cpp (0x020caeec..0x020cb8b8, .data 0x020e46b4..0x020e47ac): Unk_020cb834. All 18
 // functions match except vf26 (0x020cb3ec), 6 differing rows; see docs/2026-12-07_object_020caeec_notes.md.
 
-// 0x020caeec..0x020cb8b8 (.text), 0x020e46b4..0x020e47ac (.data): one translation unit, Thumb code except for the
+// 0x020caeec..0x020cb8b8 (.text), 0x020e46b4..0x020e47ac (.data), 0x020ffd98..0x020ffda0 (.bss), __sinit 0x020d4304:
+// one translation unit, Thumb code except for the
 // class's inline functions (ARM: the class is defined between nitro/code32.h and nitro/codereset.h) and a copy of the
 // counted pointers' conversion (0x020cb6e4, also ARM).
 //
@@ -39,7 +40,6 @@ struct Unk_020aca90 : Unk_0208e034 {
 
 extern "C" {
 extern Unk_020ffcac* data_020ffcac;
-extern Unk_Vec2 data_020ffd98;
 
 Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -56,6 +56,9 @@ int func_0208a368(const char* a, const char* b);
 }
 
 // ---- the unit ----
+
+// The place of the name being entered (vf26), built by the file's __sinit (0x020d4304).
+static Unk_Vec2 data_020ffd98(0x80000, 0x92000);
 
 #include <nitro/code32.h>
 

@@ -1,4 +1,5 @@
-// 0x020ca6cc..0x020cac14 (.text), 0x020e44d8..0x020e45e4 (.data): Unk_020cabfc, one of the classes 0x02042b70
+// 0x020ca6cc..0x020cac14 (.text), 0x020e44d8..0x020e45e4 (.data), 0x020ffd88..0x020ffd98 (.bss), __sinit 0x020d42dc:
+// Unk_020cabfc, one of the classes 0x02042b70
 // creates (src/unk_02042a10.cpp, its index 0x71), derived from Unk_020c846c (src/unk_020c846c.h). Its vf26 adds the
 // title "CustomDataSaveTrackTitle" and the texts func_020ca7e8 makes ("CustomDataBlocks" with the count overlay 2
 // keeps, "CustomDataAvailableBlocks" with func_020d1ab0's count), as Unk_020cdb4c (src/unk_020cd1b0.cpp) does; vf3
@@ -29,8 +30,6 @@ extern "C" {
 extern Unk_020ffcac* data_020ffcac;
 extern Unk_ov002_0212e674_ca6cc* data_ov002_0212e674;
 extern Unk_ov002_0212e598_ca6cc* data_ov002_0212e598;
-extern Unk_Vec2 data_020ffd88;
-extern Unk_Vec2 data_020ffd90;
 
 Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -57,6 +56,10 @@ struct Unk_020cdb4c {
 };
 
 // ---- the unit ----
+
+// The places of func_020ca7e8's two texts, built by the file's __sinit (0x020d42dc).
+static Unk_Vec2 data_020ffd88(0xf7000, 0x41000);
+static Unk_Vec2 data_020ffd90(0xf7000, 0x50000);
 
 #include <nitro/code32.h>
 

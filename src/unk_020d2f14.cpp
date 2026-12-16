@@ -1,4 +1,6 @@
-// DRAFT (13 of 14 functions match; see docs/2026-12-07_object_020d2f14_notes.md). 0x020d2f14..0x020d37b0 (.text), 0x020e5354..0x020e5444 (.data): one translation unit, Thumb code.
+// DRAFT (13 of 14 functions match; see docs/2026-12-07_object_020d2f14_notes.md). 0x020d2f14..0x020d37b0 (.text), 0x020e5354..0x020e5444 (.data),
+// 0x020ffdcc..0x020ffdd4 (.bss; its range in delinks.txt runs on to the section's end 0x020ffde0, the linker script's
+// ALIGN(32), which dsd wants inside the last unit), __sinit 0x020d4374: one translation unit, Thumb code.
 //
 // Unk_020d3744, the name entry screen: one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x4a),
 // derived from overlay 3's Unk_ov003_02112a20 (src/unk_ov003_0211fbb0.h). It keeps the name typed (unk_64, at most
@@ -35,7 +37,6 @@ struct Unk_020aca90 : Unk_0208e034 {
 struct Unk_020ffcac;
 extern "C" {
 extern Unk_020ffcac* data_020ffcac;
-extern Unk_Vec2 data_020ffdcc;
 
 int func_0208a368(const char* a, const char* b);
 Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -63,6 +64,9 @@ void func_ov003_0211b6fc(int v);
 Unk_Ptr<Unk_0208e034> func_020cb6e4(Unk_020aca90* p);
 
 // ---- the unit ----
+
+// The place of the name being entered (vf8), built by the file's __sinit (0x020d4374).
+static Unk_Vec2 data_020ffdcc(0x80000, 0x92000);
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"

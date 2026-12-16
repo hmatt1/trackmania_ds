@@ -1896,7 +1896,10 @@ src/unk_020b179c.o:
 src/unk_020b1e1c.o:
     complete
     .text       start:0x020b1e1c end:0x020b223c
+    .init       start:0x020d41d4 end:0x020d41e8
+    .ctor       start:0x020db660 end:0x020db664
     .data       start:0x020e2f60 end:0x020e2f64
+    .bss        start:0x020ffd1c end:0x020ffd24
 
 src/unk_020b223c.o:
     complete
@@ -1932,7 +1935,10 @@ src/unk_020b8b00.o:
     complete
     .text       start:0x020b8b00 end:0x020bc444
     .rodata     start:0x020db554 end:0x020db574
+    .init       start:0x020d41e8 end:0x020d4200
+    .ctor       start:0x020db664 end:0x020db668
     .data       start:0x020e3124 end:0x020e324c
+    .bss        start:0x020ffd24 end:0x020ffd2c
 
 src/unk_020bc444.o:
     complete
@@ -1950,7 +1956,10 @@ src/unk_020bdbf0.o:
     complete
     .text       start:0x020bdbf0 end:0x020c2054
     .rodata     start:0x020db5ac end:0x020db5bc
+    .init       start:0x020d4200 end:0x020d425c
+    .ctor       start:0x020db668 end:0x020db66c
     .data       start:0x020e3500 end:0x020e3b78
+    .bss        start:0x020ffd30 end:0x020ffd50
 
 src/unk_020c2054.o:
     complete
@@ -1997,7 +2006,10 @@ src/unk_020c6010.o:
 src/unk_020c70c0.o:
     complete
     .text       start:0x020c70c0 end:0x020ca350
+    .init       start:0x020d425c end:0x020d42dc
+    .ctor       start:0x020db66c end:0x020db670
     .data       start:0x020e42b0 end:0x020e443c
+    .bss        start:0x020ffd50 end:0x020ffd88
 
 src/unk_020ca350.o:
     complete
@@ -2007,7 +2019,10 @@ src/unk_020ca350.o:
 src/unk_020ca6cc.o:
     complete
     .text       start:0x020ca6cc end:0x020cac14
+    .init       start:0x020d42dc end:0x020d4304
+    .ctor       start:0x020db670 end:0x020db674
     .data       start:0x020e44d8 end:0x020e45e4
+    .bss        start:0x020ffd88 end:0x020ffd98
 
 src/unk_020cac14.o:
     complete
@@ -2017,7 +2032,10 @@ src/unk_020cac14.o:
 src/unk_020caeec.o:
     complete
     .text       start:0x020caeec end:0x020cb8b8
+    .init       start:0x020d4304 end:0x020d431c
+    .ctor       start:0x020db674 end:0x020db678
     .data       start:0x020e46b4 end:0x020e47ac
+    .bss        start:0x020ffd98 end:0x020ffda0
 
 src/unk_020cb8b8.o:
     complete
@@ -2037,7 +2055,10 @@ src/unk_020ccd10.o:
 src/unk_020cd1b0.o:
     complete
     .text       start:0x020cd1b0 end:0x020cdb94
+    .init       start:0x020d431c end:0x020d4374
+    .ctor       start:0x020db678 end:0x020db67c
     .data       start:0x020e4a2c end:0x020e4c68
+    .bss        start:0x020ffda0 end:0x020ffdc8
 
 src/unk_020cdb94.o:
     complete
@@ -2096,7 +2117,10 @@ src/unk_020d1ff8.o:
 src/unk_020d2f14.o:
     complete
     .text       start:0x020d2f14 end:0x020d37b0
+    .init       start:0x020d4374 end:0x020d438c
+    .ctor       start:0x020db67c end:0x020db680
     .data       start:0x020e5354 end:0x020e5444
+    .bss        start:0x020ffdcc end:0x020ffde0
 
 lib/NitroSystem/libnnsg3d/anm.o:
     complete
