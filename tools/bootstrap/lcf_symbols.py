@@ -15,6 +15,9 @@ such an object cannot be linked from its archive. lcf_symbols.txt has one item p
     . = ARM9_TEXT_START + 12 * 1024 after card_backup.o(.version)
                                                 a location counter statement right after a line of dsd's
                                                 script, and after the statements before it there
+    SDK_OVERLAY_DIGEST = . after unk_020d2f14.o(.data)
+                                                the same, setting a name (the linker gives it the address where
+                                                the line stands)
 
 A number is a fixed value read from the ROM, not worked out from the layout the way Nintendo's script did: it is
 right while the ROM's layout is the original's. `= name` gives a symbol a second name, for where dsd needs one name
@@ -32,7 +35,7 @@ NAME = r"[A-Za-z_.$][\w.$]*"
 SECTION = r"[\w.$-]+\(\.[\w.]+\)"
 BLOCK = r"\.[\w.]+"
 LINES = [
-    ("location", re.compile(rf"^\.\s*=\s*(\S.*?)\s+after\s+({SECTION})$")),
+    ("location", re.compile(rf"^((?:\.|{NAME})\s*=\s*\S.*?)\s+after\s+({SECTION})$")),
     ("value", re.compile(rf"^({NAME})\s+(0x[0-9a-fA-F]+|\d+)$")),
     ("second", re.compile(rf"^({NAME})\s*=\s*({NAME}(?:\s*\+\s*0x[0-9a-fA-F]+)?)$")),
     ("after", re.compile(rf"^({SECTION})\s+after\s+({SECTION})$")),
@@ -42,8 +45,8 @@ LINES = [
 
 def read(path):
     """[(kind, ...)] of lcf_symbols.txt, in file order: ("value", name, number), ("second", name, other name),
-    ("after", section line, the line it follows), ("replace", old, new, block), ("location", expression, the line
-    it follows). [] when there is no file. A line of
+    ("after", section line, the line it follows), ("replace", old, new, block), ("location", "<. or name> = expression",
+    the line it follows). [] when there is no file. A line of
     none of these forms, or a name defined twice, is an error."""
     if not os.path.isfile(path):
         return []
@@ -55,19 +58,24 @@ def read(path):
                 continue
             kind, m = next(((k, r.match(ln)) for k, r in LINES if r.match(ln)), (None, None))
             if not m:
-                sys.exit(f"{path}:{i}: not one of `name value`, `name = name`, `a(.s) after b(.s)`, `replace a(.s) -> b(.s) in .blk`, `. = expr after b(.s)`: {ln}")
+                sys.exit(f"{path}:{i}: not one of `name value`, `name = name`, `a(.s) after b(.s)`, `replace a(.s) -> b(.s) in .blk`, `. = expr after b(.s)`, `name = expr after b(.s)`: {ln}")
             if kind == "replace":
                 item = (kind, m[1], m[2], m[3])
+            elif kind == "location":
+                item = (kind, re.sub(r"\s*=\s*", " = ", m[1], count=1), m[2])
             else:
                 item = (kind, m[1], int(m[2], 0) if kind == "value" else m[2])
-            if kind in ("value", "second") and item[1] in defined_in(out):
-                sys.exit(f"{path}:{i}: {item[1]} is given twice")
+            new = defined_in([item])
+            if new & defined_in(out):
+                sys.exit(f"{path}:{i}: {', '.join(sorted(new))} is given twice")
             out.append(item)
     return out
 
 
 def defined_in(items):
-    return {x[1] for x in items if x[0] in ("value", "second")}
+    """Values, second names, and the names location statements set (`SDK_OVERLAY_DIGEST = . after ...`)."""
+    return {x[1] for x in items if x[0] in ("value", "second")} | \
+           {x[1].split(" = ", 1)[0] for x in items if x[0] == "location" and not x[1].startswith(". ")}
 
 
 def defined(path):
@@ -153,13 +161,13 @@ def main():
 
     # location counter statements, each after its line of dsd's script (and after the statements put there before it)
     placed = {}
-    for _, expr, anchor in [x for x in items if x[0] == "location"]:
+    for _, stmt, anchor in [x for x in items if x[0] == "location"]:
         hits = list(re.finditer(rf"(?m)^([ \t]*){re.escape(anchor)}[ \t]*\n", text))
         if len(hits) != 1:
             sys.exit(f"{lcf}: {anchor} is there {len(hits)} times, not once")
         m = hits[0]
         at = m.end() + placed.get(anchor, 0)
-        line = f"{m[1]}. = {expr};\n"
+        line = f"{m[1]}{stmt};\n"
         text = text[:at] + line + text[at:]
         placed[anchor] = placed.get(anchor, 0) + len(line)
 

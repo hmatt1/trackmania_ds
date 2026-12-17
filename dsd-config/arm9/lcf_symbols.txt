@@ -21,7 +21,7 @@ SDK_AUTOLOAD_START              0x020e54c0    # crt0 @ 0x02000ba8
 # lib/src/config/module.rs; rom config reads them from the linked ELF) and refuses two names at one address.
 AutoloadCallback                = _start_AutoloadDoneCallback    # crt0's, 0x02000aac; mb_fileinfo @ 0x020174ec reads it
 BuildInfo                       = _start_ModuleParams            # crt0's .rodata, 0x02000ba0
-SDK_OVERLAY_DIGEST              = OverlaySignatures              # fs_overlay @ 0x0200f8b0 reads 0x020e5458
+OverlaySignatures               = SDK_OVERLAY_DIGEST             # fs_overlay @ 0x0200f8b0 reads 0x020e5458; set below
 SDK_STATIC_BSS_START            = ARM9_BSS_START                 # crt0 @ 0x02000bac reads 0x020e54c0; dsd's script defines ARM9_BSS_START
 SDK_STATIC_BSS_END              = ARM9_BSS_END                   # crt0 @ 0x02000bb0 reads 0x020ffde0
 __sinit__                       = ARM9_CTOR_START                # staticinitialize @ 0x0202c42c reads 0x020db5ec, the static constructor table
@@ -46,6 +46,18 @@ card_backup.o(.version) after crt0.o(.rodata)
 # ARM9_TEXT_START is SDK_STATIC_START (0x02000000). crt0's unit covers the zeros (to 0x02003000), so dsd makes no gap.
 . = ARM9_TEXT_START + 4 * 1024 after card_backup.o(.version)
 . = ARM9_TEXT_START + 12 * 1024 after card_backup.o(.version)
+# The overlay digests 0x020e5444..0x020e54a8, after all .data: ARM9-TS-cloneboot-C.lcf.template's reservation (lines
+# 205-216), 20 bytes for the overlay table's digest and 20 per overlay (4), all zero in the ROM (the game was never
+# signed). fs_overlay asks for the three SDK names; dsd reads OverlaySignatures (second name above). The template's
+# `. = ALIGN(32)` after it is dsd's own (ARM9_DATA_END). unk_020d2f14's unit covers the range (its .data ends at
+# 0x020e54c0), so dsd makes no gap; unk_020d2f14.o is the last object in .data.
+. = ALIGN(4) after unk_020d2f14.o(.data)
+SDK_OVERLAYTABLE_DIGEST = . after unk_020d2f14.o(.data)
+. = . + 20 after unk_020d2f14.o(.data)
+SDK_OVERLAYTABLE_DIGEST_END = . after unk_020d2f14.o(.data)
+SDK_OVERLAY_DIGEST = . after unk_020d2f14.o(.data)
+. = . + 4 * 20 after unk_020d2f14.o(.data)
+SDK_OVERLAY_DIGEST_END = . after unk_020d2f14.o(.data)
 
 # Multi-module ITCM / DTCM objects: dsd lcf emits (.text)/(.data)/(.bss) per module, while NitroSDK uses
 # .itcm / .dtcm / .dtcm.bss.

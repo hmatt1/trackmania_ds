@@ -7,6 +7,10 @@
     .bss        start:0x020e54c0 end:0x020ffde0 kind:bss align:32
 
 
+lib/NitroSDK/libsyscall/svc_tm.o:
+    complete
+    .text       start:0x02000000 end:0x02000800
+
 lib/NitroSDK/crt0/crt0.o:
     complete
     .text       start:0x02000800 end:0x02003000
@@ -2146,7 +2150,7 @@ src/unk_020d2f14.o:
     .text       start:0x020d2f14 end:0x020d37b0
     .init       start:0x020d4374 end:0x020d438c
     .ctor       start:0x020db67c end:0x020db680
-    .data       start:0x020e5354 end:0x020e5444
+    .data       start:0x020e5354 end:0x020e54c0
     .bss        start:0x020ffdcc end:0x020ffde0
 
 lib/NitroSystem/libnnsg3d/anm.o:

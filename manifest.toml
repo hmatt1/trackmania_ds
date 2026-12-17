@@ -36,7 +36,7 @@ sha1 = "cb3d7bc711edd63b3a079375bbab719d8f6f1ade"
 arm7_bios = "rom/bios7.bin"
 
 [lib.NitroSDK]
-prebuilt = ["src/vendor/NitroSDK/lib/ARM9-TS/Rom"]
+prebuilt = ["src/vendor/NitroSDK/lib/ARM9-TS/Rom", "src/vendor/libsyscall"]
 include = ["src/vendor/NitroSDK/include"]
 context = ["nitro/types.h"]
 # What Analysis > Parse ATC Headers loads into Ghidra (tools/bootstrap/ghidra_scripts/ParseAtcHeaders.java).

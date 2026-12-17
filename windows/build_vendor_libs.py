@@ -1,5 +1,5 @@
-"""python windows/build_vendor_libs.py [--check]: build liblua.a, libz.a, libminizip.a, libnnsg3d.thumb.a and
-libdlmalloc.a from their sources.
+"""python windows/build_vendor_libs.py [--check]: build liblua.a, libz.a, libminizip.a, libnnsg3d.thumb.a,
+libdlmalloc.a and libsyscall.a (the game's own, assembled from src/vendor/libsyscall/svc_tm.s) from their sources.
 
 Replaces src/vendor/lua/Makefile and src/vendor/zlib/build.py of the old project, which need Linux tools and
 arm-none-eabi-ar. Compiler and flags are theirs: mwccarm 1.2 SP3, Thumb (python windows/compiler_test.py shows
@@ -17,6 +17,7 @@ The archives are written by this script (plain `ar` format, members in the old a
 index: the matcher and extract_member.py read members, and the linker gets single objects).
 """
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -63,7 +64,13 @@ G3D_SRC = ["kernel", "glbstate", "anm", "cgtool", "sbc", "sbc_tm", "1mat1shp", "
            "binres/res_struct_accessor", "binres/res_struct_accessor_anm",
            "anm/nsbca", "anm/nsbma", "anm/nsbta", "anm/nsbtp", "anm/nsbva",
            "cgtool/basic", "cgtool/maya", "cgtool/si3d", "cgtool/3dsmax", "cgtool/xsi"]
+# The game's own libsyscall (Thumb system call stubs and per-game filler, transcribed; see svc_tm.s), assembled with
+# GNU as: a .s source is assembled, not compiled.
+LIBSYSCALL = ROOT / "src/vendor/libsyscall"
+AS = shutil.which("arm-none-eabi-as") or "arm-none-eabi-as"
+AS_FLAGS = ["-mcpu=arm946e-s"]
 LIBS = {
+    LIBSYSCALL / "libsyscall.a": [(LIBSYSCALL / "svc_tm.s", AS_FLAGS)],
     LUA / "liblua.a": [(LUA / "src" / f"{s}.c", LUA_FLAGS) for s in LUA_SRC],
     ZLIB / "libz.a": [(ZLIB / f"{s}.c", Z_FLAGS) for s in ("adler32", "compress", "crc32", "deflate", "gzio", "infback", "inffast",
                                                               "inflate", "inftrees", "trees", "uncompr", "zutil")],
@@ -103,6 +110,11 @@ def funcs(path):
     return res
 
 
+def sections(path):
+    """{(member, section): bytes} of the allocated sections of an archive."""
+    return {(o.member, s.name): s.data for o in elf.read_objects(path) for s in o.sections if s.flags & 2}
+
+
 def main():
     check = "--check" in sys.argv
     work = ROOT / "build/vendor_libs"
@@ -114,7 +126,8 @@ def main():
             out.parent.mkdir(parents=True, exist_ok=True)
             if out.exists():
                 out.unlink()
-            r = subprocess.run([str(MWCC), *flags, *EXTRA.get(src.name, []), str(src), "-o", str(out)], env=ENV,
+            tool = [AS] if src.suffix == ".s" else [str(MWCC)]
+            r = subprocess.run([*tool, *flags, *EXTRA.get(src.name, []), str(src), "-o", str(out)], env=ENV,
                                capture_output=True, text=True, errors="replace", cwd=src.parent)
             if not out.exists():
                 sys.exit(f"{src.name} did not compile:\n{(r.stdout + r.stderr)[-1500:]}")
@@ -130,6 +143,11 @@ def main():
               f"{len(code)} with other code, {len(names)} with another name on a call")
         for k in code:
             print(f"    other code: {k[0]} {k[1]}")
+        if lib.parent == LIBSYSCALL:  # most of it is no function (the filler): compare the whole sections
+            sa, sb = sections(lib) if lib.exists() else {}, sections(new)
+            other = sorted(k for k in set(sa) | set(sb) if sa.get(k) != sb.get(k))
+            print(f"    sections against the archive in place: {len(sb)}, {len(other)} other" +
+                  "".join(f"\n    other bytes: {m} {s}" for m, s in other))
         for k, d in names:
             print(f"    {k[0]} {k[1]}: " + ", ".join(f"{x[2]} -> {y[2]}" for x, y in d))
         if not check:

@@ -7462,7 +7462,7 @@ data_020e53d1 kind:data(any) addr:0x020e53d1
 data_020e53ed kind:data(any) addr:0x020e53ed
 data_020e540f kind:data(any) addr:0x020e540f
 data_020e542e kind:data(any) addr:0x020e542e
-data_020e5444 kind:data(any) addr:0x020e5444
+SDK_OVERLAYTABLE_DIGEST kind:data(any) addr:0x020e5444
 OverlaySignatures kind:data(any) addr:0x020e5458
 SDK_OVERLAY_DIGEST_END kind:data(any) addr:0x020e54a8
 data_020e54c0 kind:bss addr:0x020e54c0

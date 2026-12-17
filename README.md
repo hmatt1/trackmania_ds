@@ -8,6 +8,7 @@ old project `C:\Users\Matt\Projects\trackmania-nds\trackmania-decomp` was brough
 | ROM | `rom/TrackMania DS (U).nds`, game code CTRE, SHA-1 `cb3d7bc711edd63b3a079375bbab719d8f6f1ade` |
 | ARM7 BIOS | `rom/bios7.bin` |
 | NitroSDK | 4.1.30003. All 100 source-available objects TrackMania DS links are recreated in `src/vendor/NitroSDK/src` (starting from NitroSDK 4.0; `SDK41_CHANGES.diff` lists the 16 files changed to 4.1.30003) and built into `src/vendor/NitroSDK/lib/ARM9-TS/Rom` by `windows/build_sdk41.py` (`mwccarm` 2.0/sp1 + `nitro.h` PCH + `sdk41_longform`). Only `libdgt` (`hash2.o`, `hmac.o`) is binary-only |
+| libsyscall | The game's own (Nintendo issued one per game; the SDK's generic `libsyscall.a` has 12 of its 2048 bytes): `src/vendor/libsyscall/svc_tm.s`, assembled by `windows/build_vendor_libs.py` (`arm-none-eabi-as`) into `libsyscall.a`, unit `lib/NitroSDK/libsyscall/svc_tm.o`, `0x02000000`..`0x02000800`, linked before crt0. The 18 Thumb stubs (`swi N; bx lr`) are instructions; the rest, per-game random filler and the secure area's marker `ff de ff e7 ff de ff e7`, is transcribed from the ROM |
 | SDK headers | `src/vendor/NitroSDK/include` is a copy of the recreated 4.1.30003 headers (`NitroSDK_41_recreated\NitroSDK_4_1_30003\include`, with `specfiles`). `src/vendor/NitroSDK/HEADERS_PROVENANCE.tsv` says per file whether it is proven, taken from the change log or a guess |
 | CodeWarrior libraries | DS 1.2 SP3 (`src/vendor/mw_D`) |
 | MSL headers | `src/vendor/ARM_EABI_Support_DS1.2/msl` (MSL C and C++ of CodeWarrior for DS 1.2, `vector` revision 1.61.2.7 of 2004-04-05), the game code's include path (`manifest.toml`). With the DS 2.0 headers (`src/vendor/CW for NINTENDO DS V2.0`) 5 of the 38 functions of `src/unk_02006600.cpp` differ |
@@ -377,7 +378,7 @@ keeps no numbers. Every library object placed in `dsd-config/arm9/delinks.txt` i
     variable there (`os_irqtable.o`'s `.dtcm`), and `0x027e03e0` `OSi_IrqThreadQueue` (`os_irqhandler.o`'s `.dtcm.bss`);
   - second names (6). dsd's ROM step reads `AutoloadCallback`, `BuildInfo` and `OverlaySignatures` from the linked
     ELF by name, and dsd refuses two names at one address: `AutoloadCallback = _start_AutoloadDoneCallback` and
-    `BuildInfo = _start_ModuleParams` (both crt0's), `SDK_OVERLAY_DIGEST = OverlaySignatures` (`fs_overlay`),
+    `BuildInfo = _start_ModuleParams` (both crt0's), `OverlaySignatures = SDK_OVERLAY_DIGEST` (`fs_overlay`),
     `SDK_STATIC_BSS_START`/`_END` = dsd's `ARM9_BSS_START`/`_END` (`crt0`), `__sinit__ = ARM9_CTOR_START`
     (`staticinitialize`). They go at the end of `SECTIONS`: at the top the linker gives them 0. `source_units.py`
     also counts as defined the names of dsd's script that `relocs.txt` names (`link_time_const`);
@@ -400,7 +401,10 @@ keeps no numbers. Every library object placed in `dsd-config/arm9/delinks.txt` i
     none. (Download Play itself sends `files/download*.srl`, a separate child program.) `lcf_symbols.txt` gives the
     two statements with `ARM9_TEXT_START` (dsd's name for `SDK_STATIC_START`) after the `.version` line, a line kind
     of its own (`. = <expression> after <line>`, put after that line in file order), and crt0's unit covers the zeros
-    (it ends at `0x02003000`), so dsd makes no gap object for them.
+    (it ends at `0x02003000`), so dsd makes no gap object for them. The digests are the template's reservation too
+    (`SDK_OVERLAYTABLE_DIGEST = .; . = . + 20; ...` after `unk_020d2f14.o(.data)`, the last `.data` object, as
+    `name = expr after <line>` statements in `lcf_symbols.txt`; that unit's `.data` ends at `0x020e54c0`). With
+    libsyscall built from `src/vendor/libsyscall`, the link copies no gap object from the ROM in the main module.
 - **Overlay units** (2026-12-10): dsd delinks and links an overlay's units as it does the main module's: a unit in
   `dsd-config/arm9/overlays/ov00N/delinks.txt` (`complete`, with the sections of the overlay's header it owns) is
   compiled from `src/` and placed by `dsd lcf` in the `.ov00N` block of `build/arm9.lcf`, in `delinks.txt`'s order,
