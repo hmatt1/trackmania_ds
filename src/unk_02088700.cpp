@@ -14,7 +14,7 @@
 #include "unk_020f5720.h"
 
 extern "C" {
-extern char* data_020e0f20;
+extern char* invalidBuildName;
 }
 
 struct BuildName;
@@ -48,7 +48,9 @@ struct BuildName : BuildNameBase {
 // EVIDENCE: the one BuildName, made by NitroMain (src/unk_02003000.cpp, `new BuildName()`). Was data_020ff964.
 BuildName* buildNameObject;
 
-char* data_020e0f20 = "BUILDNAME INVALID";
+// EVIDENCE: "BUILDNAME INVALID": BuildName's constructor copies it when "raw:buildname.bin" cannot be opened. Was
+//   data_020e0f20.
+char* invalidBuildName = "BUILDNAME INVALID";
 
 BuildName::BuildName() : name(0) {
     FileStream* f = fileSystem->open("raw:buildname.bin", 1);
@@ -59,8 +61,8 @@ BuildName::BuildName() : name(0) {
         name[n] = 0;
         f->close();
     } else {
-        name = new char[(strlen(data_020e0f20) + 1) * sizeof(char)];
-        strcpy(name, data_020e0f20);
+        name = new char[(strlen(invalidBuildName) + 1) * sizeof(char)];
+        strcpy(name, invalidBuildName);
     }
     delete f;
 }

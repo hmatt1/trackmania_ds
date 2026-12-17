@@ -1,4 +1,4 @@
-// dsRawFile: a file of the ROM file system itself (0x54 bytes, from the pool data_020fc090, which its file names
+// dsRawFile: a file of the ROM file system itself (0x54 bytes, from the pool rawFilePool, which its file names
 // "dsRawFile" and makes room for 8 of). src/unk_02076fec.cpp has its functions.
 #ifndef UNK_02076FEC_H
 #define UNK_02076FEC_H
@@ -8,7 +8,7 @@
 #include "unk_020dd150.h"
 #include "unk_020578d4.h"
 
-extern "C" ObjectPool data_020fc090;
+extern "C" ObjectPool rawFilePool;
 
 struct dsRawFile : FileStream {
     u8 opened;      // EVIDENCE: FS_OpenFile succeeded; isOpen returns it. Was unk_09.
@@ -26,7 +26,7 @@ struct dsRawFile : FileStream {
     static s32 getFileSize(const char* path);  // EVIDENCE: FS_GetLength of the opened file (-1 when missing); FileSystem::getFileSize. Was func_02077040.
     static BOOL fileExists(const char* path);  // EVIDENCE: opens it and returns isOpen(); FileSystem::exists. Was func_020770d4.
 
-    static void operator delete(void* p, size_t size) { poolFree(&data_020fc090, p, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&rawFilePool, p, size, size); }
 };
 
 #endif

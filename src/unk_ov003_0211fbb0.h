@@ -37,7 +37,7 @@ struct FrontEndScreen : GameState {
     // its cell to linkIconCell + networkLink->getLinkLevel() each frame: the wireless signal strength.
     // makeLinkIcon was makeBackButton (B27) until F5; the node it makes has no key, only the link level's cells.
     // REVISIT: set by the network warning's enter (src/unk_ov003_02109380.cpp) before the base's.
-    Unk_Vec2 linkIconPos;  // EVIDENCE: where makeLinkIcon puts it (constructor: data_ov003_02126e78, (120, 172)). Was unk_24.
+    Unk_Vec2 linkIconPos;  // EVIDENCE: where makeLinkIcon puts it (constructor: defaultLinkIconPos, (120, 172)). Was unk_24.
     u8 linkIconCell;  // EVIDENCE: its sprite entry's selectedCell, the base update adds getLinkLevel to. Was unk_2C.
     u8 linkIconInItemMenu;  // EVIDENCE: makeLinkIcon adds it to the item menu (else the title menu). Was unk_2D.
     // NOTE: picks the icon's sprite entry 7/15 against 3/11 (11/15 when networkLink's useWifi is set); 1 from the
@@ -55,7 +55,7 @@ struct FrontEndScreen : GameState {
     u8 waitIconVisible;  // EVIDENCE: see hasWaitIcon. Was unk_32.
     s32 waitIconTimer;  // EVIDENCE: see hasWaitIcon. Was unk_34.
     s32 topCycleTimer;  // EVIDENCE: cycleTopBackground's frame counter (changes the top background at 1000). Was unk_38.
-    s32 topBackgroundIndex;  // EVIDENCE: cycleTopBackground's top background (0..2, data_ov003_02124b68). Was unk_3C.
+    s32 topBackgroundIndex;  // EVIDENCE: cycleTopBackground's top background (0..2, topBackgroundNames). Was unk_3C.
     Unk_Ptr<Menu> titleMenu;  // EVIDENCE: getTitleMenu returns it (makeMenus' first). Was unk_40.
     Unk_Ptr<Menu> itemMenu;  // EVIDENCE: getItemMenu returns it (makeMenus' second). Was unk_44.
     Unk_Ptr<MenuNode> linkIcon;  // EVIDENCE: see linkIconPos. Was unk_48.
@@ -86,7 +86,7 @@ struct FrontEndScreen : GameState {
     // Chooses the next screen a (vf4 goes there once the fades are done) and how (d); b picks the fade (2 out, 1 in),
     // e fades the two menus out too.
     virtual void goTo(s32 a, int b, int c, int d, u8 e);
-    virtual void cycleTopBackground();  // the top backgrounds' cycle (data_ov003_02124b68, through the cross-fader)
+    virtual void cycleTopBackground();  // the top backgrounds' cycle (topBackgroundNames, through the cross-fader)
 
     // Inline ARM functions: their copies are 0x020d0714 and 0x020d06f4 in src/unk_020cf7e8.cpp, which defines
     // UNK_OV003_0211FBB0_GETTERS.
@@ -130,7 +130,7 @@ struct FrontEndMenuItemLayout {
     s32 itemHAlign;  // EVIDENCE: makeText's halign when makeMenus measures the item texts (2 by makeMenus). Was unk_2C.
     fx32 itemTextX;  // EVIDENCE: makeText's x there. Was unk_30.
     fx32 itemTextY;  // EVIDENCE: makeText's y there. Was unk_34.
-    Unk_Vec2 rowSpritePos;  // EVIDENCE: where addItemSprites puts each row's sprite 0x82 (makeMenus: data_ov003_02126e68). Was unk_38.
+    Unk_Vec2 rowSpritePos;  // EVIDENCE: where addItemSprites puts each row's sprite 0x82 (makeMenus: frontEndRowSpritePos). Was unk_38.
 };
 
 // A 12-byte element of the base's second vector (unk_70; one per item shown, 0x0210f76c makes it): three nodes of the

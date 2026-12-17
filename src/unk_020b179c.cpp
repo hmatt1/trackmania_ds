@@ -30,7 +30,7 @@ struct RaceTrack {
 
 extern "C" {
 extern RaceTrack* raceTrack;
-extern Unk_Vec2 data_020ffd1c;
+extern Unk_Vec2 hudMessageTextOffset;
 
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 Unk_Vec2 hudTimerGetSize(int a);
@@ -42,12 +42,14 @@ Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 // ---- the unit ----
 
-static const s32 data_020db52c[10] = {10, 8, 11, 11, 12, 11, 11, 9, 10, 10};
+// EVIDENCE: the width of each digit 0..9 (Unk_020b1de4_width) LapCounter places its digit sprites by. Was
+//   data_020db52c.
+static const s32 lapDigitWidths[10] = {10, 8, 11, 11, 12, 11, 11, 9, 10, 10};
 
 // ---- LapCounter ----
 
 static inline fx32 Unk_020b1de4_width(int d) {
-    return (fx32)((data_020db52c[d] << 12) + 0.5);
+    return (fx32)((lapDigitWidths[d] << 12) + 0.5);
 }
 
 LapCounter::LapCounter() : shown(1), created(0), lap(-1), lapCount(1), separatorX(0) {

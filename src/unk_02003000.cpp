@@ -6,7 +6,7 @@
 // its ITCM code and DTCM data where the object stands in the link order: before every other game object's (the
 // VBlank handler is the first game code in ITCM, its DTCM data and .bss come right after the SDK's and minizip's).
 // NitroMain starts the SDK, creates the game's singletons, then runs the frame loop: the lid closed (the screens off
-// while data_020ffadc->unk_2B53 is set, else sleep when getWirelessLayer()'s vf17 gives 3 and cardBackupObject's
+// while wifiBackend->unk_2B53 is set, else sleep when getWirelessLayer()'s vf17 gives 3 and cardBackupObject's
 // isBusy gives 0) or opened (the screens on), the frames counted by the VBlank handler passed to the root
 // object's runFrames (Application, src/unk_0203df5c.h). See docs/2026-12-10_object_02003000_notes.md.
 // The VBlank handler (vblankHandler, ITCM, set with OS_SetIrqFunction) starts a DMA of block (frames / 4) % 6 of
@@ -339,10 +339,10 @@ void NitroMain(void) {
     soundSystemObject = new SoundSystem();
     worldSoundsObject = new WorldSounds();
     new CollisionWorld();
-    if (data_020ffadc == 0) {
-        data_020ffadc = new Unk_020ffadc();
+    if (wifiBackend == 0) {
+        wifiBackend = new Unk_020ffadc();
     }
-    func_0208a06c(data_020ffadc);
+    func_0208a06c(wifiBackend);
     vblankGraphicsManager = graphicsManagerObject;
     if (textTable == 0) {
         textTable = new TextTable();
@@ -364,7 +364,7 @@ void NitroMain(void) {
             lidClosed = 0;
         }
         if (PAD_DetectFold()) {
-            if (data_020ffadc->unk_2B53) {
+            if (wifiBackend->unk_2B53) {
                 if (on) {
                     PM_SetLCDPower(PM_LCD_POWER_OFF);
                     on = FALSE;
@@ -390,12 +390,12 @@ void NitroMain(void) {
         if (Application::getInstance()->vf3() && pendingFrames == 0) {
             OS_WaitVBlankIntr();
             getWirelessLayer()->update();
-            func_0208a060(data_020ffadc);
+            func_0208a060(wifiBackend);
         }
         getPolledTaskList()->pollAll();
         fileSystem->wakeLoader();
         graphicsManagerObject->drawFrame();
-        func_0208a060(data_020ffadc);
+        func_0208a060(wifiBackend);
         worldSoundsObject->update();
         soundSystemObject->update();
     }

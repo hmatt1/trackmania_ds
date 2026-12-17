@@ -49,15 +49,21 @@ inline const char* func_020c846c_text(const char* name) {
 // REVISIT: the three s_pad_* are unused; only here so mwcc's size sort gives the ROM's .bss order (50 .. 80). Found
 // with a simulator of the sort (no one or two items do it); stand-ins for something the original file had.
 static u8 s_pad_020c70c0_0[24];
-static Unk_Vec2 data_020ffd78(0x58000, 0xa3000);
+// EVIDENCE: SavedTrackScreen::makeMenus's sortButton (0x1f4, the order). Was data_020ffd78.
+static Unk_Vec2 savedTrackSortButtonPos(0x58000, 0xa3000);
 static Unk_Vec2 data_020ffd70(0x73000, 0xa3000);
-static Unk_Vec2 data_020ffd68(0x8a000, 0xa3000);
+// EVIDENCE: SavedTrackScreen::makeMenus's filterButton (0x1f6, the environment filter). Was data_020ffd68.
+static Unk_Vec2 savedTrackFilterButtonPos(0x8a000, 0xa3000);
 static u8 s_pad_020c70c0_1[16];
-static Unk_Vec2 data_020ffd50(0x80000, 0xa3000);
-static Unk_Vec2 data_020ffd80(0xf7000, 0x91000);
-static Unk_Vec2 data_020ffd60(0xf7000, 0xa0000);
+// EVIDENCE: where SavedTrackScreen::makeMenus puts the entry node 0x9f between its two buttons. Was data_020ffd50.
+static Unk_Vec2 savedTrackSprite9fPos(0x80000, 0xa3000);
+// EVIDENCE: SavedTrackScreen::makeMenus's blocksText. Was data_020ffd80.
+static Unk_Vec2 savedTrackBlocksTextPos(0xf7000, 0x91000);
+// EVIDENCE: SavedTrackScreen::makeMenus's environmentText. Was data_020ffd60.
+static Unk_Vec2 savedTrackEnvironmentTextPos(0xf7000, 0xa0000);
 static u8 s_pad_020c70c0_2[16];
-static Unk_Vec2 data_020ffd58(0xf7000, 0xaf000);
+// EVIDENCE: SavedTrackScreen::makeMenus's dateText. Was data_020ffd58.
+static Unk_Vec2 savedTrackDateTextPos(0xf7000, 0xaf000);
 
 SavedTrackScreen::SavedTrackScreen(u32 index)
     : MenuScreen(index), hasBlankSlot(0), sortOrder(0), envFilter(0), chosenEntry(-1), chosenKind(2), blankSlotState(0x74), itemState(0x77),
@@ -143,10 +149,10 @@ BOOL SavedTrackScreen::onItemChosen(u32 i) {
 void SavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
     UiFactory* m = uiFactory;
-    sortButton = makeSilentButton(m, 0x9c, 0x1f4, 0, data_020ffd78);
+    sortButton = makeSilentButton(m, 0x9c, 0x1f4, 0, savedTrackSortButtonPos);
     b.ptr->addNode(sortButton);
-    b.ptr->addNode(makeEntryNode(uiFactory, 0x9f, data_020ffd50));
-    filterButton = makeSilentButton(m, 0x95, 0x1f6, 0, data_020ffd68);
+    b.ptr->addNode(makeEntryNode(uiFactory, 0x9f, savedTrackSprite9fPos));
+    filterButton = makeSilentButton(m, 0x95, 0x1f6, 0, savedTrackFilterButtonPos);
     b.ptr->addNode(filterButton);
     u32 k = (envFilter >> 2) & 7;
     if (k == 0) {
@@ -158,9 +164,9 @@ void SavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     } else if (k == 3) {
         setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x96));
     }
-    blocksText = makeText(m, "", data_020ffd80.x, data_020ffd80.y, 0, 2, 0, 0xfc000);
-    environmentText = makeText(m, "", data_020ffd60.x, data_020ffd60.y, 0, 2, 0, 0xfc000);
-    dateText = makeText(m, "", data_020ffd58.x, data_020ffd58.y, 0, 2, 0, 0xfc000);
+    blocksText = makeText(m, "", savedTrackBlocksTextPos.x, savedTrackBlocksTextPos.y, 0, 2, 0, 0xfc000);
+    environmentText = makeText(m, "", savedTrackEnvironmentTextPos.x, savedTrackEnvironmentTextPos.y, 0, 2, 0, 0xfc000);
+    dateText = makeText(m, "", savedTrackDateTextPos.x, savedTrackDateTextPos.y, 0, 2, 0, 0xfc000);
     a.ptr->addNode(toNodePtr(blocksText.ptr));
     a.ptr->addNode(toNodePtr(dateText.ptr));
     a.ptr->addNode(toNodePtr(environmentText.ptr));

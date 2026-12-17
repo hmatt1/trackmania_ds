@@ -335,7 +335,7 @@ StateMachine* stateMachine;
 
 // The save data's backup object (src/unk_0205cc9c.cpp's CardBackup; its base BackupHolder keeps this pointing
 // at it). REVISIT: owner picked, not shown: src/unk_02041e40.cpp is the only unit the link order allows that uses
-// it (its save tables), but there the size sort would put it before that file's 11-byte data_020f3620, not after;
+// it (its save tables), but there the size sort would put it before that file's 11-byte saveTextBuffer, not after;
 // so it stands here with the next interface pointers.
 struct CardBackupBase;
 // EVIDENCE: points at the CardBackup (BackupHolder sets it); the save tables size, read and write the card through it.
@@ -344,7 +344,7 @@ CardBackupBase* cardBackup;
 
 // The console's owner settings (src/unk_0207a998.cpp's object; its base OwnerInfoHolder keeps this pointing at it).
 // REVISIT: owner picked, not shown: nothing in this file uses it; the link order allows only this unit or
-// src/unk_02041e40.cpp, whose 11-byte buffer data_020f3620 the size sort would put after it.
+// src/unk_02041e40.cpp, whose 11-byte buffer saveTextBuffer the size sort would put after it.
 struct OwnerInfoBase;
 OwnerInfoBase* ownerInfo;
 

@@ -1,7 +1,7 @@
 // 0x0208a048..0x0208a1b4 (.text), 0x020d3fb4..0x020d3fd4 (.init), 0x020db648 (.ctor), 0x020e100c..0x020e1044
 // (.data), 0x020ffadc..0x020ffbe0 (.bss): one translation unit, Thumb.
 //
-// The network layer's second backend, data_020ffadc (src/unk_020ffadc.h), whose functions all do nothing; the file
+// The network layer's second backend, wifiBackend (src/unk_020ffadc.h), whose functions all do nothing; the file
 // in memory MemoryFile (src/unk_0208a190.h); and data_020ffae0, 64 entries nothing else refers to.
 #include <nitro.h>
 #include <string.h>
@@ -59,7 +59,9 @@ Unk_020ffae0::Unk_020ffae0() : unk_00(0) {}
 
 Unk_020ffae0 data_020ffae0[64];
 
-Unk_020ffadc* data_020ffadc;
+// EVIDENCE: NetworkLink sends, receives, ends and asks the player mask through it while useWifi is set (else
+//   wirelessLayer). Medium: its functions are empty in this build. Was data_020ffadc.
+Unk_020ffadc* wifiBackend;
 
 Unk_020ffadc::Unk_020ffadc() : Thread(16) { unk_2B53 = 0; }
 

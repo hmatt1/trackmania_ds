@@ -1,5 +1,5 @@
 // 0x02041e40..0x02042750 (.text), 0x020dd2e0..0x020dd310 (.data), 0x020f361c..0x020f362c (.bss, saveTables,
-// data_020f3620): one translation unit, Thumb with ARM regions.
+// saveTextBuffer): one translation unit, Thumb with ARM regions.
 //
 // The save tables' constructor and load (src/unk_02042600.h), with the writer's and the reader's functions. The
 // object's functions come in the reverse of their order here; the destructors of SaveTable and SavedTracks are
@@ -20,7 +20,9 @@ SaveTables* saveTables;
 // REVISIT: owner picked, not shown: the only unit the link order allows between saveTables and 0x020f362c, and
 // SaveReader is this file's reader class. The size sort puts it after saveTables (4 bytes, then 11).
 extern "C" {
-char data_020f3620[11];
+// EVIDENCE: readSaveText reads a save text (10 characters and the terminator) into it and returns it. Was
+//   data_020f3620.
+char saveTextBuffer[11];
 }
 
 SaveTables::SaveTables() : unk_01(0), profile(0) {

@@ -3,7 +3,7 @@
 // NetworkLink (networkLink, created by Application::start in unk_0203df5c.cpp) is the layer the game sends and
 // receives its messages through (see unk_0203ff90.cpp). It has two backends: while useWifi is 0 it forwards every
 // call to the object behind wirelessLayer (through its vtable); while useWifi is set it calls functions on
-// data_020ffadc instead (0x0208a048.., each a few bytes) and keeps per-player bits and timers itself.
+// wifiBackend instead (0x0208a048.., each a few bytes) and keeps per-player bits and timers itself.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 
@@ -35,7 +35,7 @@ void* NetworkLink::receive(u32* from, u32* size) {
     if (useWifi != 0) {
         u8 aid = 0;
         u32 len = 0;
-        void* msg = func_0208a04c(data_020ffadc, &len, &aid);
+        void* msg = func_0208a04c(wifiBackend, &len, &aid);
         if (msg != 0) {
             *from = aid;
             *(u16*)size = len;
@@ -72,7 +72,7 @@ void NetworkLink::release() {
 
 void NetworkLink::send(void* buf, u32 size, int a) {
     if (useWifi != 0) {
-        Unk_020ffadc* q = data_020ffadc;
+        Unk_020ffadc* q = wifiBackend;
         if (a == 0) {
             func_0208a050(q, buf, size, a);
         } else {
@@ -92,7 +92,7 @@ BOOL NetworkLink::isHost() {
 
 BOOL NetworkLink::isConnected() {
     if (useWifi != 0) {
-        Unk_020ffadc* p = data_020ffadc;
+        Unk_020ffadc* p = wifiBackend;
         BOOL r = FALSE;
         if (p->unk_2B53 == 0) {
             return r;
@@ -115,7 +115,7 @@ BOOL NetworkLink::isConnected() {
 
 u16 NetworkLink::getPlayerMask() {
     if (useWifi != 0) {
-        return wifiPlayerMask & func_0208a058(data_020ffadc);
+        return wifiPlayerMask & func_0208a058(wifiBackend);
     }
     return wirelessLayer->getPlayerMask();
 }
@@ -123,9 +123,9 @@ u16 NetworkLink::getPlayerMask() {
 void NetworkLink::end(int a) {
     if (useWifi != 0) {
         if (a != 0) {
-            func_0208a05c(data_020ffadc);
+            func_0208a05c(wifiBackend);
         } else {
-            func_0208a064(data_020ffadc);
+            func_0208a064(wifiBackend);
         }
         return;
     }
@@ -134,7 +134,7 @@ void NetworkLink::end(int a) {
 
 int NetworkLink::getLinkLevel() {
     if (useWifi != 0) {
-        return func_0208a048(data_020ffadc) + 9;
+        return func_0208a048(wifiBackend) + 9;
     }
     return wirelessLayer->getLinkLevel();
 }

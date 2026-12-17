@@ -49,9 +49,12 @@ struct ClipPolygon {
 extern "C" BOOL clipPolygonToPlane(ClipPolygon* dst, const ClipPolygon* src, const CollidePlane* plane);
 extern "C" void closestPointOnTriangle(VecFx32* out, const VecFx32* tri, const VecFx32* p);
 
-static CollideVec data_020fc18c(FX32_ONE, 0, 0);
-static CollideVec data_020fc198(0, FX32_ONE, 0);
-static CollideVec data_020fc1a4(0, 0, FX32_ONE);
+// EVIDENCE: the unit X axis: triangleOverlapsUnitCube clips the triangle to the planes +-X at 0.5. Was data_020fc18c.
+static CollideVec cubeAxisX(FX32_ONE, 0, 0);
+// EVIDENCE: the unit Y axis, as cubeAxisX. Was data_020fc198.
+static CollideVec cubeAxisY(0, FX32_ONE, 0);
+// EVIDENCE: the unit Z axis, as cubeAxisX. Was data_020fc1a4.
+static CollideVec cubeAxisZ(0, 0, FX32_ONE);
 
 // Sphere against sphere (shapePairTests[0][0]).
 // EVIDENCE: the pair test CollisionWorld sets for two spheres: centre distance <= the radii's sum, the hit's normal,
@@ -179,12 +182,12 @@ extern "C" BOOL triangleOverlapsUnitCube(const VecFx32* p, const VecFx32* tri) {
     polyA.verts[0] = t.v[0];
     polyA.verts[1] = t.v[1];
     polyA.verts[2] = t.v[2];
-    if (clipPolygonToPlane(&polyB, &polyA, &CollidePlane(data_020fc18c, FX32_HALF)) &&
-        clipPolygonToPlane(&polyA, &polyB, &CollidePlane(-data_020fc18c, FX32_HALF)) &&
-        clipPolygonToPlane(&polyB, &polyA, &CollidePlane(data_020fc198, FX32_HALF)) &&
-        clipPolygonToPlane(&polyA, &polyB, &CollidePlane(-data_020fc198, FX32_HALF)) &&
-        clipPolygonToPlane(&polyB, &polyA, &CollidePlane(data_020fc1a4, FX32_HALF)) &&
-        clipPolygonToPlane(&polyA, &polyB, &CollidePlane(-data_020fc1a4, FX32_HALF))) {
+    if (clipPolygonToPlane(&polyB, &polyA, &CollidePlane(cubeAxisX, FX32_HALF)) &&
+        clipPolygonToPlane(&polyA, &polyB, &CollidePlane(-cubeAxisX, FX32_HALF)) &&
+        clipPolygonToPlane(&polyB, &polyA, &CollidePlane(cubeAxisY, FX32_HALF)) &&
+        clipPolygonToPlane(&polyA, &polyB, &CollidePlane(-cubeAxisY, FX32_HALF)) &&
+        clipPolygonToPlane(&polyB, &polyA, &CollidePlane(cubeAxisZ, FX32_HALF)) &&
+        clipPolygonToPlane(&polyA, &polyB, &CollidePlane(-cubeAxisZ, FX32_HALF))) {
         return TRUE;
     }
     return FALSE;

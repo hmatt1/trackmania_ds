@@ -59,19 +59,26 @@ bool frontEndCompareSavedTracksByName(FrontEndMenuItem a, FrontEndMenuItem b);
 // REVISIT: the unused statics (dropped by the link) only steer the size sort's heapsort to the ROM's .bss order
 // (docs/2026-11-30_mwcc_compiler_behaviour.md, "The .bss order is the size sort's heapsort"); the fewest found are six.
 static int Unk_ov003_0211ec74_unused0[2];
-static Unk_Vec2 data_ov003_02126ed8(FX32_CONST(88), FX32_CONST(163));
+// EVIDENCE: FrontEndSavedTrackScreen::makeMenus's sortButton (0x1f4). Was data_ov003_02126ed8.
+static Unk_Vec2 frontEndSavedTrackSortButtonPos(FX32_CONST(88), FX32_CONST(163));
 static Unk_Vec2 data_ov003_02126ed0(FX32_CONST(115), FX32_CONST(163));
 static int Unk_ov003_0211ec74_unused1[4];
-static Unk_Vec2 data_ov003_02126ea8(FX32_CONST(138), FX32_CONST(163));
-static Unk_Vec2 data_ov003_02126ec0(FX32_CONST(128), FX32_CONST(163));
+// EVIDENCE: FrontEndSavedTrackScreen::makeMenus's filterButton (0x1f6). Was data_ov003_02126ea8.
+static Unk_Vec2 frontEndSavedTrackFilterButtonPos(FX32_CONST(138), FX32_CONST(163));
+// EVIDENCE: FrontEndSavedTrackScreen::makeMenus's entry node 0x9f. Was data_ov003_02126ec0.
+static Unk_Vec2 frontEndSavedTrackSprite9fPos(FX32_CONST(128), FX32_CONST(163));
 static Unk_Vec2 data_ov003_02126ea0(FX32_CONST(152), FX32_CONST(163));
 static int Unk_ov003_0211ec74_unused2[2];
-static Unk_Vec2 data_ov003_02126ee0(FX32_CONST(247), FX32_CONST(130));
+// EVIDENCE: FrontEndSavedTrackScreen::makeMenus's nameText. Was data_ov003_02126ee0.
+static Unk_Vec2 frontEndSavedTrackNameTextPos(FX32_CONST(247), FX32_CONST(130));
 static int Unk_ov003_0211ec74_unused3[6];
-static Unk_Vec2 data_ov003_02126ec8(FX32_CONST(247), FX32_CONST(145));
+// EVIDENCE: FrontEndSavedTrackScreen::makeMenus's blocksText. Was data_ov003_02126ec8.
+static Unk_Vec2 frontEndSavedTrackBlocksTextPos(FX32_CONST(247), FX32_CONST(145));
 static int Unk_ov003_0211ec74_unused4[6];
-static Unk_Vec2 data_ov003_02126eb8(FX32_CONST(247), FX32_CONST(160));
-static Unk_Vec2 data_ov003_02126eb0(FX32_CONST(247), FX32_CONST(175));
+// EVIDENCE: FrontEndSavedTrackScreen::makeMenus's environmentText. Was data_ov003_02126eb8.
+static Unk_Vec2 frontEndSavedTrackEnvironmentTextPos(FX32_CONST(247), FX32_CONST(160));
+// EVIDENCE: FrontEndSavedTrackScreen::makeMenus's dateText. Was data_ov003_02126eb0.
+static Unk_Vec2 frontEndSavedTrackDateTextPos(FX32_CONST(247), FX32_CONST(175));
 static int Unk_ov003_0211ec74_unused5[2];
 
 // A text by its name (textTable's).
@@ -104,15 +111,15 @@ void FrontEndSavedTrackScreen::leave(int arg) {
 void FrontEndSavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     UiFactory* m = uiFactory;
-    sortButton = makeSilentButton(m, 0x9c, 0x1f4, 0, data_ov003_02126ed8);
+    sortButton = makeSilentButton(m, 0x9c, 0x1f4, 0, frontEndSavedTrackSortButtonPos);
     b.ptr->addNode(sortButton);
-    b.ptr->addNode(makeEntryNode(uiFactory, 0x9f, data_ov003_02126ec0));
-    filterButton = makeSilentButton(m, 0x95, 0x1f6, 0, data_ov003_02126ea8);
+    b.ptr->addNode(makeEntryNode(uiFactory, 0x9f, frontEndSavedTrackSprite9fPos));
+    filterButton = makeSilentButton(m, 0x95, 0x1f6, 0, frontEndSavedTrackFilterButtonPos);
     b.ptr->addNode(filterButton);
-    nameText = makeText(m, "", data_ov003_02126ee0.x, data_ov003_02126ee0.y, 0, 2, 0, 0xfc000);
-    dateText = makeText(m, "", data_ov003_02126eb0.x, data_ov003_02126eb0.y, 0, 2, 0, 0xfc000);
-    environmentText = makeText(m, "", data_ov003_02126eb8.x, data_ov003_02126eb8.y, 0, 2, 0, 0xfc000);
-    blocksText = makeText(m, "", data_ov003_02126ec8.x, data_ov003_02126ec8.y, 0, 2, 0, 0xfc000);
+    nameText = makeText(m, "", frontEndSavedTrackNameTextPos.x, frontEndSavedTrackNameTextPos.y, 0, 2, 0, 0xfc000);
+    dateText = makeText(m, "", frontEndSavedTrackDateTextPos.x, frontEndSavedTrackDateTextPos.y, 0, 2, 0, 0xfc000);
+    environmentText = makeText(m, "", frontEndSavedTrackEnvironmentTextPos.x, frontEndSavedTrackEnvironmentTextPos.y, 0, 2, 0, 0xfc000);
+    blocksText = makeText(m, "", frontEndSavedTrackBlocksTextPos.x, frontEndSavedTrackBlocksTextPos.y, 0, 2, 0, 0xfc000);
     a.ptr->addNode(toNodePtr(nameText.ptr));
     a.ptr->addNode(toNodePtr(dateText.ptr));
     a.ptr->addNode(toNodePtr(environmentText.ptr));

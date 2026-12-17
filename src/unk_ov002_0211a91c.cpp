@@ -348,14 +348,20 @@ static const char* Unk_0212e5c0_background = "HUD/Screen/Background";
 static const char* Unk_0212e5c0_palette = "HUD/screen/HUD_palette";
 
 extern "C" {
-const char* data_ov002_0212d5fc = "HUD/cell/HUD_UI_palette";
-const char* data_ov002_0212d5f8 = "HUD/Backing";
-const char* data_ov002_0212d5f4 = "HUD/screen/HUD_palette";
+// EVIDENCE: "HUD/cell/HUD_UI_palette": RaceHud sets it as both screens' sprite palette. Was data_ov002_0212d5fc.
+const char* raceHudSpritePaletteName = "HUD/cell/HUD_UI_palette";
+// EVIDENCE: "HUD/Backing": raceHudCreateBacking's HudBacking and its visual's texture. Was data_ov002_0212d5f8.
+const char* raceHudBackingName = "HUD/Backing";
+// EVIDENCE: "HUD/screen/HUD_palette": RaceHud's bottom background's palette. Was data_ov002_0212d5f4.
+const char* raceHudBottomPaletteName = "HUD/screen/HUD_palette";
 }
 
-static Unk_Vec2 data_ov002_0212e5cc(0, 0);
-static Unk_Vec2 data_ov002_0212e5d4(FX32_CONST(128), FX32_CONST(35));
-static Unk_Vec2 data_ov002_0212e5c4(FX32_CONST(60), FX32_CONST(36));
+// EVIDENCE: where RaceHud puts the network icon (mode 2). Was data_ov002_0212e5cc.
+static Unk_Vec2 raceHudNetIconPos(0, 0);
+// EVIDENCE: RaceHud::load's place of the track name in modes 1, 3, 6, 7, 8. Was data_ov002_0212e5d4.
+static Unk_Vec2 raceHudSoloTrackNamePos(FX32_CONST(128), FX32_CONST(35));
+// EVIDENCE: RaceHud::load's default place of the track name (raceHudCreateTrackName). Was data_ov002_0212e5c4.
+static Unk_Vec2 raceHudTrackNamePos(FX32_CONST(60), FX32_CONST(36));
 
 // Defined after the statics above: the order of the .bss items follows (0x0212e5c0 first).
 extern "C" RaceHud* raceHud;
@@ -400,12 +406,12 @@ RaceHud::RaceHud()
 
 RaceHud::~RaceHud() {}
 
-// EVIDENCE: loads "HUD/cell/HUD_UI_palette" (data_ov002_0212d5fc) on both screens (vf72); src/unk_02091efc.cpp
+// EVIDENCE: loads "HUD/cell/HUD_UI_palette" (raceHudSpritePaletteName) on both screens (vf72); src/unk_02091efc.cpp
 //   calls it after RaceHud::load. Was func_ov002_0211d454.
 void raceHudLoadPalette(RaceHud* p) {
     GraphicsManagerBase* g = graphicsManager;
-    g->setSpritePalette(Unk_0212e5c0_H(data_ov002_0212d5fc), 1);
-    g->setSpritePalette(Unk_0212e5c0_H(data_ov002_0212d5fc), 0);
+    g->setSpritePalette(Unk_0212e5c0_H(raceHudSpritePaletteName), 1);
+    g->setSpritePalette(Unk_0212e5c0_H(raceHudSpritePaletteName), 0);
 }
 
 // EVIDENCE: resets the race clock (to 3.0 counting down with the start countdown shown when `a`, else 0),
@@ -649,7 +655,7 @@ static inline void Unk_0212e5c0_netIcon(RaceHud* p, UiFactory* m) {
     NetworkLink* net = networkLink;
     if (net->isConnected()) {
         u32 kind = net->useWifi ? 15 : 7;
-        p->netIcon = makeEntryNode(m, kind, data_ov002_0212e5cc);
+        p->netIcon = makeEntryNode(m, kind, raceHudNetIconPos);
         p->bottomTree->addNode(p->netIcon);
         p->netIconFrame = getSpriteEntry(m, kind)->selectedCell;
     }
@@ -669,7 +675,7 @@ void RaceHud::load() {
     raceHudCreateBacking(this);
     setLaps();
     Unk_Vec2 pos(FX32_CONST(142), FX32_CONST(44));
-    namePos = data_ov002_0212e5c4;
+    namePos = raceHudTrackNamePos;
     s32 mode = raceSetup->mode;
     switch (mode) {
     case 1:
@@ -679,7 +685,7 @@ void RaceHud::load() {
     case 8: {
         Unk_Vec2 v = hudTimerGetSize(0);
         pos = Unk_Vec2(FX32_CONST(128) - v.x / 2, FX32_CONST(95));
-        namePos = data_ov002_0212e5d4;
+        namePos = raceHudSoloTrackNamePos;
         break;
     }
     case 2:
@@ -746,7 +752,7 @@ void RaceHud::load() {
     case 8:
         bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/SoloHUDBottomScreen"));
         bottomBackground->bgLayer = 4;
-        setMapPalette(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
+        setMapPalette(bottomBackground, Visual2dMap::H(raceHudBottomPaletteName));
         bottomBackground->func_02070a04(0, 1);
         layer->addVisual(bottomBackground);
         break;
@@ -754,14 +760,14 @@ void RaceHud::load() {
     case 5:
         bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/HotSeatHUDBottomScreen"));
         bottomBackground->bgLayer = 4;
-        setMapPalette(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
+        setMapPalette(bottomBackground, Visual2dMap::H(raceHudBottomPaletteName));
         bottomBackground->func_02070a04(0, 1);
         layer->addVisual(bottomBackground);
         break;
     case 2:
         bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/MultiHUDBottomScreen"));
         bottomBackground->bgLayer = 4;
-        setMapPalette(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
+        setMapPalette(bottomBackground, Visual2dMap::H(raceHudBottomPaletteName));
         bottomBackground->func_02070a04(0, 1);
         layer->addVisual(bottomBackground);
         g->loadMap(Visual2dMap::H("HUD/Screen/singlemulticardendofracebottombg"), 0);
@@ -867,10 +873,10 @@ void raceHudUpdateTrackName(RaceHud* p) {
     }
 }
 
-// EVIDENCE: makes backing ("HUD/Backing", data_ov002_0212d5f8) and its visual in layer 0. Was func_ov002_0211bb78.
+// EVIDENCE: makes backing ("HUD/Backing", raceHudBackingName) and its visual in layer 0. Was func_ov002_0211bb78.
 void raceHudCreateBacking(RaceHud* p) {
     RefPtr<Layer> layer = application->getLayer(0);
-    p->backing = new HudBacking(data_ov002_0212d5f8);
+    p->backing = new HudBacking(raceHudBackingName);
     p->backing->showLaps = p->lapsShown;
     p->backing->showSplit = 0;
     p->backingVisual = new VisualParticle();
@@ -878,7 +884,7 @@ void raceHudCreateBacking(RaceHud* p) {
     HudBacking* sys = p->backing.ptr;
     VisualParticle* e = p->backingVisual.ptr;
     e->system = sys;
-    visualParticleSetTexture(p->backingVisual, NameId<GraphicsNames>(data_ov002_0212d5f8));
+    visualParticleSetTexture(p->backingVisual, NameId<GraphicsNames>(raceHudBackingName));
     VEC_Set((VecFx32*)&p->backingVisual->scaleX, FX32_ONE, FX32_ONE, FX32_ONE);
     p->backingVisual->visible = 0;
     p->backingVisual->drawOrder = 255;

@@ -82,8 +82,12 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<
 #include <nitro/codereset.h>
 
 extern "C" {
-const char* data_020e4ef4 = "FrontEnd/Screen/BlankTopBG_1Bit";
-const char* data_020e4ef8 = "FrontEnd/Screen/GenericSixButtonBottomBG_1Bit";
+// EVIDENCE: "FrontEnd/Screen/BlankTopBG_1Bit", ShopBlockListScreen's top background (showBackground, screens[0]). Was
+//   data_020e4ef4.
+const char* shopBlockTopBackground = "FrontEnd/Screen/BlankTopBG_1Bit";
+// EVIDENCE: "FrontEnd/Screen/GenericSixButtonBottomBG_1Bit", ShopBlockListScreen's bottom background (screens[1]). Was
+//   data_020e4ef8.
+const char* shopBlockBottomBackground = "FrontEnd/Screen/GenericSixButtonBottomBG_1Bit";
 }
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_0205383c.cpp (a bool, so
@@ -191,7 +195,7 @@ void ShopBlockListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 void ShopBlockListScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
     removeBackgrounds(backgroundFader, &backgroundFader->screens[1]);
-    showBackground(backgroundFader, &backgroundFader->screens[1], NameId<MapNames>(data_020e4ef8), 6);
+    showBackground(backgroundFader, &backgroundFader->screens[1], NameId<MapNames>(shopBlockBottomBackground), 6);
     switch (arg) {
     case 121:
     case 122:
@@ -203,7 +207,7 @@ void ShopBlockListScreen::enter(int arg) {
     g->setWaitForVBlank(1);
     Unk_setClear(g, 0x1000, 0x1000, 0x1000, 0);
     removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
-    showBackground(backgroundFader, &backgroundFader->screens[0], NameId<MapNames>(data_020e4ef4), 3);
+    showBackground(backgroundFader, &backgroundFader->screens[0], NameId<MapNames>(shopBlockTopBackground), 3);
     FxColor a(0x47b, 0x47b, 0x47b, 0x1000);
     FxColor b(0x852, 0x852, 0x852, 0x1000);
     FxColor c;

@@ -60,12 +60,17 @@ void func_020bd664(int a, int b);
 // with a simulator of the sort (no one or two items do it); stand-ins for something the original file had.
 static u8 s_pad_020cd1b0_0[12];
 static u8 s_pad_020cd1b0_1[12];
-static Unk_Vec2 data_020ffda0(0xf7000, 0x91000);
-static Unk_Vec2 data_020ffdb0(0xf7000, 0xa0000);
-static Unk_Vec2 data_020ffda8(0xf7000, 0xaf000);
-static Unk_Vec2 data_020ffdc0(0xf7000, 0x41000);
+// EVIDENCE: OverwriteQueryScreen's blocksText. Was data_020ffda0.
+static Unk_Vec2 overwriteQueryBlocksTextPos(0xf7000, 0x91000);
+// EVIDENCE: OverwriteQueryScreen's environmentText. Was data_020ffdb0.
+static Unk_Vec2 overwriteQueryEnvironmentTextPos(0xf7000, 0xa0000);
+// EVIDENCE: OverwriteQueryScreen's dateText. Was data_020ffda8.
+static Unk_Vec2 overwriteQueryDateTextPos(0xf7000, 0xaf000);
+// EVIDENCE: OverwriteQueryScreen::makeBlockTexts's "CustomDataBlocks" text. Was data_020ffdc0.
+static Unk_Vec2 overwriteQueryBlockCountTextPos(0xf7000, 0x41000);
 static u8 s_pad_020cd1b0_2[16];
-static Unk_Vec2 data_020ffdb8(0xf7000, 0x50000);
+// EVIDENCE: OverwriteQueryScreen::makeBlockTexts's "CustomDataAvailableBlocks" text. Was data_020ffdb8.
+static Unk_Vec2 overwriteQueryAvailableTextPos(0xf7000, 0x50000);
 
 #include <nitro/code32.h>
 
@@ -179,7 +184,7 @@ void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             TrackInfo r;
             savedTracks->getInfo(entry, &r);
             formatString(blocks, 0x100, "%s (%u %s)", r.trackName, r.pieceCount, textTableGetText(t, textTableFindId(t, "CustomDataBlocks")));
-            blocksText = makeText(m, blocks, data_020ffda0.x, data_020ffda0.y, 0, 2, 0, 0xfc000);
+            blocksText = makeText(m, blocks, overwriteQueryBlocksTextPos.x, overwriteQueryBlocksTextPos.y, 0, 2, 0, 0xfc000);
             env = r.environment;
             day = r.day;
             month = r.month;
@@ -206,8 +211,8 @@ void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         char envText[0x100];
         mode = textTableGetText(t, textTableFindId(t, modeName));
         formatString(envText, 0x100, "%s >> %s", textTableGetText(t, textTableFindId(t, envName)), mode);
-        dateText = makeText(m, date, data_020ffda8.x, data_020ffda8.y, 0, 2, 0, 0xfc000);
-        environmentText = makeText(m, envText, data_020ffdb0.x, data_020ffdb0.y, 0, 2, 0, 0xfc000);
+        dateText = makeText(m, date, overwriteQueryDateTextPos.x, overwriteQueryDateTextPos.y, 0, 2, 0, 0xfc000);
+        environmentText = makeText(m, envText, overwriteQueryEnvironmentTextPos.x, overwriteQueryEnvironmentTextPos.y, 0, 2, 0, 0xfc000);
         if (blocksText.ptr != 0) {
             a.ptr->addNode(toNodePtr(blocksText.ptr));
         }
@@ -249,6 +254,6 @@ void OverwriteQueryScreen::makeBlockTexts(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     formatString(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cdb4c_text("CustomDataBlocks"));
     int count = savedTracks->freeSlotCount();
     formatString(avail, 0x100, "%s %d", func_020cdb4c_text("CustomDataAvailableBlocks"), count);
-    a.ptr->addNode(makeText(uiFactory, blocks, data_020ffdc0.x, data_020ffdc0.y, 0, 2, 0, 0xfc000));
-    a.ptr->addNode(makeText(uiFactory, avail, data_020ffdb8.x, data_020ffdb8.y, 0, 2, 0, 0xfc000));
+    a.ptr->addNode(makeText(uiFactory, blocks, overwriteQueryBlockCountTextPos.x, overwriteQueryBlockCountTextPos.y, 0, 2, 0, 0xfc000));
+    a.ptr->addNode(makeText(uiFactory, avail, overwriteQueryAvailableTextPos.x, overwriteQueryAvailableTextPos.y, 0, 2, 0, 0xfc000));
 }

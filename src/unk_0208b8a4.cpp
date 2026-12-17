@@ -4,21 +4,26 @@
 // are src/unk_0208a960.cpp.
 #include "unk_0208a960.h"
 
-// The four directions of the pad: data_020ffbe8 down, data_020ffbf0 right, data_020ffbf8 left, data_020ffc00 up (y
+// The four directions of the pad: navDown down, navRight right, navLeft left, navUp up (y
 // grows down the screen).
 // Defined in the order the static initialiser (0x020d3fd4) sets them.
 // REVISIT: the two unused ints only steer the .bss order (the ROM's be8, bf0, bf8, c00): the compiler sorts the file's
 // data by size with an unstable heapsort, so equal-sized items come out in an order that depends on every item made
 // before and after them (docs/2026-11-30_mwcc_compiler_behaviour.md). They stand in for whatever else the original
 // file defined; nothing refers to them and the link drops them.
-static Unk_Vec2 data_020ffbf8(-0xfff, 0);
+// EVIDENCE: (-1, 0): navigateByDirection's direction for pad left (key 0x20). Was data_020ffbf8.
+static Unk_Vec2 navLeft(-0xfff, 0);
 static int Unk_0208b8a4_unused0;
 static int Unk_0208b8a4_unused1;
-static Unk_Vec2 data_020ffbf0(0x1000, 0);
-static Unk_Vec2 data_020ffc00(0, -0xfff);
-static Unk_Vec2 data_020ffbe8(0, 0x1000);
+// EVIDENCE: (1, 0): navigateByDirection's direction for pad right (key 0x10). Was data_020ffbf0.
+static Unk_Vec2 navRight(0x1000, 0);
+// EVIDENCE: (0, -1): navigateByDirection's direction for pad up (key 0x40). Was data_020ffc00.
+static Unk_Vec2 navUp(0, -0xfff);
+// EVIDENCE: (0, 1): the direction navigateByDirection measures in for pad down (key 0x80; y grows down). Was
+//   data_020ffbe8.
+static Unk_Vec2 navDown(0, 0x1000);
 
-extern s32 data_020ffbe4;
+extern s32 menuNodeCount;
 
 // Makes the character's sprite (in the next object).
 extern "C" void createNodeSpriteVisual(NodeSprite* g);
@@ -118,7 +123,7 @@ fx32 directionalDistance(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir);
     }
 
 
-extern s32 data_020ffbe4;
+extern s32 menuNodeCount;
 
 
 
@@ -149,7 +154,8 @@ fx32 directionalDistance(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir) {
     }
     return (((FX32_ONE - dot) >> 9) + 1) * (len >> FX32_SHIFT);
 }
-s32 data_020ffbe4;
+// EVIDENCE: MenuNode's constructor adds 1, its destructor takes 1. Was data_020ffbe4.
+s32 menuNodeCount;
 
 MenuNode::MenuNode(fx32 x, fx32 y, u32 c, u32 d, u32 e)
     : id(e), state(0), pressState(0), navMode(0), navAxes(3), parent(0), pos(x, y), absX(0), absY(0),
@@ -157,14 +163,14 @@ MenuNode::MenuNode(fx32 x, fx32 y, u32 c, u32 d, u32 e)
       unk_50(1), unk_51(1), wraps(1), inputEnabled(1), touchable(1), repeatWhileHeld(0), unk_56(1), stepX(0), stepY(0), targetX(0),
       targetY(0), moveDelay(0), delayLeft(0), selectSoundCount(1) {
     sprites.reserve(8);
-    data_020ffbe4++;
+    menuNodeCount++;
 }
 
 MenuNode::~MenuNode() {
     for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
         (*it)->parent = 0;
     }
-    data_020ffbe4--;
+    menuNodeCount--;
 }
 
 // EVIDENCE: pushes the child into children, sets its parent and position, and puts it on the node's layer. Was
@@ -453,13 +459,13 @@ void MenuNode::navigateByDirection(u32 key) {
     std::vector<Unk_0208e034_Link>& sib = parent->children;
     Unk_0208c898_T<MenuNode> best(this);
     if (key == 0x40) {
-        UNK_NAV2(pos.y, <, data_020ffc00, pos.y, 0xc0000, data_020ffbe8)
+        UNK_NAV2(pos.y, <, navUp, pos.y, 0xc0000, navDown)
     } else if (key == 0x80) {
-        UNK_NAV2(pos.y, >, data_020ffbe8, pos.x, -0xfff, data_020ffc00)
+        UNK_NAV2(pos.y, >, navDown, pos.x, -0xfff, navUp)
     } else if (key == 0x20) {
-        UNK_NAV2(pos.x, <, data_020ffbf8, 0x100000, pos.y, data_020ffbf0)
+        UNK_NAV2(pos.x, <, navLeft, 0x100000, pos.y, navRight)
     } else if (key == 0x10) {
-        UNK_NAV2(pos.x, >, data_020ffbf0, -0xfff, pos.y, data_020ffbf8)
+        UNK_NAV2(pos.x, >, navRight, -0xfff, pos.y, navLeft)
     }
     if (best != this) {
         MenuNode* b = best;

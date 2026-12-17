@@ -134,7 +134,8 @@ struct ReceiveTrackScreen : FrontEndScreen {
 };
 
 // the number of times the games were listed
-static s32 data_ov003_02126e08;
+// EVIDENCE: ReceiveTrackScreen::listGames adds 1 each time it lists the games found. Was data_ov003_02126e08.
+static s32 gameListCount;
 
 // The id of the node the pad is on (-1: none), the node released at once.
 // REVISIT: an inline helper, as in src/unk_ov003_0210435c.cpp; its real form is not known.
@@ -436,7 +437,7 @@ void ReceiveTrackScreen::listGames() {
     if (sel >= n) {
         getItemMenu().ptr->selectNode(gameButtons[0]);
     }
-    data_ov003_02126e08++;
+    gameListCount++;
     waitChooseText->setVisible(n == 0);
     chooseGameText->setVisible(n != 0);
     aButton->setVisible(found);

@@ -46,10 +46,12 @@ static inline fx32 func_020a0350_div(fx32 a, fx32 b) {
     return b == 0 ? 0 : FX_Div(a, b);
 }
 
-extern "C" s32 data_020dd388;
+extern "C" s32 framesPerSecond;
 
 // .data 0x020e1e68 (0x333): the cap of the wheels' turn that 0x020a25a8 gives overlay 2's object.
-fx32 data_020e1e68 = 0x333;
+// EVIDENCE: the same cap (+-0x333) on the turn CarPhysics gives playerCar->wheelStep (speed * 0x44 / the front wheel's
+//   radius). Was data_020e1e68.
+fx32 maxWheelStep = 0x333;
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi); src/unk_02046e5c.cpp has the same helper.
 static inline int func_020a25a8_radToIdx(fx32 rad) {
@@ -338,8 +340,8 @@ void CarPhysics::applyDriveForce() {
         velocityY += f.y;
         velocityZ += f.z;
     }
-    frontWheelAngle += FX_Mul(forwardSpeed, invFrontRadius / data_020dd388);
-    rearWheelAngle += FX_Mul(forwardSpeed, invRearRadius / data_020dd388);
+    frontWheelAngle += FX_Mul(forwardSpeed, invFrontRadius / framesPerSecond);
+    rearWheelAngle += FX_Mul(forwardSpeed, invRearRadius / framesPerSecond);
     if (brake != 0 && gearbox->gear != -1 && MATH_ABS(steerInput) > 0x800) {
         powerSlide += powerSlideIncrement;
         if (powerSlide > 0xf9a) {
@@ -988,12 +990,12 @@ void CarPhysics::updateWheels() {
     }
     fx32 turn = func_020a0350_div(FX_Mul(speed, 0x44), wheels[0]->radius);
     fx32 v;
-    if (turn < -data_020e1e68) {
-        v = -data_020e1e68;
-    } else if (turn < data_020e1e68) {
+    if (turn < -maxWheelStep) {
+        v = -maxWheelStep;
+    } else if (turn < maxWheelStep) {
         v = turn;
     } else {
-        v = data_020e1e68;
+        v = maxWheelStep;
     }
     playerCar->wheelStep = v;
     playerCar->steering = steering;

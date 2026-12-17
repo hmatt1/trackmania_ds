@@ -10,7 +10,7 @@
 // "DifficultyExtremeButton", and "DifficultyInsaneButton" while insaneOffered is set); a difficulty the progression tables
 // call locked (isDifficultyLocked) leads to 0x95 (Insane is left out instead), choosing it (vf15/vf16 call vf29) shows a
 // message with the medals still needed; the others get a medal mark (unk_30) from the third save table and the place
-// data_ov003_02126e00. vf8 draws the mode's three medal counts; vf23 stores the difficulty in the menu state.
+// difficultyMedalMarkPos. vf8 draws the mode's three medal counts; vf23 stores the difficulty in the menu state.
 // The object starts with the copies of the base's inline functions (D1, vf11, D0; vf10 is FrontEndScreen's),
 // then the derived classes' constructors and the base's Thumb functions in the reverse of their order here, then the
 // derived classes' copies.
@@ -93,7 +93,8 @@ struct DifficultySelectScreen : FrontEndMenuScreen {
 #include <nitro/codereset.h>
 
 // The place of the medal mark (set by __sinit_ov003_02121958).
-static Unk_Vec2 data_ov003_02126e00(FX32_CONST(6), FX32_CONST(19));
+// EVIDENCE: DifficultySelectScreen: an item's medal mark place (spritePos). Was data_ov003_02126e00.
+static Unk_Vec2 difficultyMedalMarkPos(FX32_CONST(6), FX32_CONST(19));
 
 static inline const char* Unk_ov003_021037c0_text(const char* name) {
     TextTable* t = textTable;
@@ -165,8 +166,8 @@ void DifficultySelectScreen::addDifficultyItem(FrontEndMenuItems* items, int lev
     } else if (w & 8) {
         item.sprite = 0x85;
     }
-    item.spritePos.x = data_ov003_02126e00.x;
-    item.spritePos.y = data_ov003_02126e00.y;
+    item.spritePos.x = difficultyMedalMarkPos.x;
+    item.spritePos.y = difficultyMedalMarkPos.y;
     items->push_back(item);
 }
 

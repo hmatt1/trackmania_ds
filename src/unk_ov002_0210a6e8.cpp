@@ -4,7 +4,7 @@
 // While the stylus drags over the grid (roadPainterPaint, the new and the previous grid position) it lays road
 // pieces: the piece under the old position is replaced by the one that joins it to its neighbours in the direction
 // of the move, and a new piece goes under the new position. family is the first id of the chosen piece family (0:
-// the default family through the table data_ov002_0212b6a8), allowedFamilies the families allowed per environment.
+// the default family through the table defaultRoadPieceKinds), allowedFamilies the families allowed per environment.
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what a
 // thing is.
 #include <nitro.h>
@@ -58,7 +58,9 @@ void trackPieceRotate(TrackPiece* p, int dir);
 // ---- the unit ----
 
 // Per rotation, the directions (bit 0: +z, 1: -x, 2: -z, 3: +x) each of the four kinds of piece joins.
-static const u8 data_ov002_0212b688[4][4] = {
+// EVIDENCE: by rotation and kind, the directions a road piece joins; roadPainterMakeJoiningPiece matches against it.
+//   Was data_ov002_0212b688.
+static const u8 roadPieceJoins[4][4] = {
     {0x0a, 0x06, 0x0d, 0x0f},
     {0x05, 0x03, 0x0e, 0x0f},
     {0x0a, 0x09, 0x07, 0x0f},
@@ -66,10 +68,12 @@ static const u8 data_ov002_0212b688[4][4] = {
 };
 
 // The default family's piece id of each kind.
-static const u32 data_ov002_0212b698[4] = {2, 1, 6, 3};
+// EVIDENCE: the default family's piece id of each kind (roadPainterMakeJoiningPiece). Was data_ov002_0212b698.
+static const u32 defaultRoadPieceIds[4] = {2, 1, 6, 3};
 
 // The kind of each piece id of the default family.
-static const u8 data_ov002_0212b6a8[0x84] = {0, 1, 0, 3, 1, 1, 2};
+// EVIDENCE: the kind of each piece id of the default road family. Was data_ov002_0212b6a8.
+static const u8 defaultRoadPieceKinds[0x84] = {0, 1, 0, 3, 1, 1, 2};
 
 // EVIDENCE: the editor's draw mode (TrackEditor::editMode 0, EditorUi button 7): roadPainterPaint lays and joins road
 //   pieces along the stylus' path (each with an undo group); TrackEditor makes it in enter and resets it when the
@@ -214,11 +218,11 @@ static inline u8 Unk_0209d25c_58_kind(RoadPainter* self, TrackPiece* p) {
     if (base != 0) {
         return p->id - base;
     }
-    return data_ov002_0212b6a8[p->id];
+    return defaultRoadPieceKinds[p->id];
 }
 
 // EVIDENCE: collects the directions the four neighbours of pos (and dir) join towards pos and makes the piece of
-//   the family that joins exactly those (data_ov002_0212b688 by rotation and kind), or 0; roadPainterPaint lays it.
+//   the family that joins exactly those (roadPieceJoins by rotation and kind), or 0; roadPainterPaint lays it.
 //   Was func_ov002_0210a86c.
 TrackPiece* roadPainterMakeJoiningPiece(RoadPainter* self, VecFx32* pos, int dir) {
     u8 dirs = dir;
@@ -231,36 +235,36 @@ TrackPiece* roadPainterMakeJoiningPiece(RoadPainter* self, VecFx32* pos, int dir
     v.z -= 0x20000;
     p = editorGridPieceAt(grid, &v);
     if (p != 0) {
-        dirs |= data_ov002_0212b688[p->rotation][Unk_0209d25c_58_kind(self, p)] & 4;
+        dirs |= roadPieceJoins[p->rotation][Unk_0209d25c_58_kind(self, p)] & 4;
     }
     v = *pos;
     v.x += 0x20000;
     p = editorGridPieceAt(grid, &v);
     if (p != 0) {
-        dirs |= data_ov002_0212b688[p->rotation][Unk_0209d25c_58_kind(self, p)] & 8;
+        dirs |= roadPieceJoins[p->rotation][Unk_0209d25c_58_kind(self, p)] & 8;
     }
     v = *pos;
     v.z += 0x20000;
     p = editorGridPieceAt(grid, &v);
     if (p != 0) {
-        dirs |= data_ov002_0212b688[p->rotation][Unk_0209d25c_58_kind(self, p)] & 1;
+        dirs |= roadPieceJoins[p->rotation][Unk_0209d25c_58_kind(self, p)] & 1;
     }
     v = *pos;
     v.x -= 0x20000;
     p = editorGridPieceAt(grid, &v);
     if (p != 0) {
-        dirs |= data_ov002_0212b688[p->rotation][Unk_0209d25c_58_kind(self, p)] & 2;
+        dirs |= roadPieceJoins[p->rotation][Unk_0209d25c_58_kind(self, p)] & 2;
     }
     if (dirs != 0) {
         for (u8 r = 0; r < 4; r++) {
             for (u8 k = 0; k < 4; k++) {
-                if (dirs == data_ov002_0212b688[r][k]) {
+                if (dirs == roadPieceJoins[r][k]) {
                     TrackPiece* n;
                     if (self->family != 0) {
                         u8 id = k + self->family;
                         n = new TrackPiece(id, pos, r);
                     } else {
-                        n = new TrackPiece(data_ov002_0212b698[k], pos, r);
+                        n = new TrackPiece(defaultRoadPieceIds[k], pos, r);
                     }
                     trackPieceRotate(n, 1);
                     trackPieceRotate(n, 1);

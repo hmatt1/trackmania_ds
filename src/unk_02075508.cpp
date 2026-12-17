@@ -94,8 +94,8 @@ void FileSystem::create() {
         fileSystemObject = new FileSystem();
     }
     fileSystem = fileSystemObject;
-    poolFree(&data_020fc090, poolAlloc(&data_020fc090, 84, 84), 84, 84);
-    poolFree(&data_020fc058, poolAlloc(&data_020fc058, 32, 32), 32, 32);
+    poolFree(&rawFilePool, poolAlloc(&rawFilePool, 84, 84), 84, 84);
+    poolFree(&packedFilePool, poolAlloc(&packedFilePool, 32, 32), 32, 32);
     fileSystemObject->createThread();
     OS_InitMessageQueue(&loaderQueue, loaderMessages, 10);
     fileSystemObject->wakeThread();
@@ -122,9 +122,9 @@ FileStream* FileSystem::open(const char* path, int mode) {
     if (memoryFile != 0 && strcmp(buf, memoryFileName) == 0) {
         f = new MemoryFile(memoryFile, memoryFileSize, 0);
     } else if (!packed) {
-        f = new (data_020fc090) dsRawFile(buf);
+        f = new (rawFilePool) dsRawFile(buf);
     } else if (zipOpen) {
-        f = new (data_020fc058) dsPackedFile(buf, OS_GetCurrentThread() == (OSThread*)unk_1C08);
+        f = new (packedFilePool) dsPackedFile(buf, OS_GetCurrentThread() == (OSThread*)unk_1C08);
     }
     return f;
 }

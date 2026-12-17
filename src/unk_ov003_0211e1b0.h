@@ -21,7 +21,7 @@
 //   of item i's skin of the car (car) ("cars/%s/%d/lod%dshop", "cars/%s/lwheel") and turns the camera around it.
 //   Was Unk_ov003_0211e1b0.
 struct ShopSkinListScreen : ShopListScreen {
-    s32 car;  // EVIDENCE: the derived lists set 0..2; the index into carNames and the per-car camera table data_ov003_021218e8, as SkinShopEntry::car. Was unk_E8.
+    s32 car;  // EVIDENCE: the derived lists set 0..2; the index into carNames and the per-car camera table skinViewCameras, as SkinShopEntry::car. Was unk_E8.
     s32 skin;  // EVIDENCE: onSelectionChanged: the item's number + 6, loadSkinModel's skin ("cars/%s/%d/lod%dshop"). Was unk_EC.
     u32 savedDisplayMode;  // EVIDENCE: enter keeps getDisplayMode() before setDisplayMode(1), leave gives it back. Was unk_F0.
     RefPtr<Visual3d> model;  // EVIDENCE: the skin's Visual3d (loadSkinModel makes it, adds it to layer). Was unk_F4.

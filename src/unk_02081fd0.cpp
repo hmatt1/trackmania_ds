@@ -23,8 +23,8 @@
 
 extern "C" {
 extern GraphicsManager* graphicsManagerObject;
-extern u32 data_027e089c;
-extern u32 data_027e08a0;
+extern u32 subObjPaletteState;
+extern u32 mainObjPaletteState;
 }
 
 // The tables' objects, as far as this file reads them (their classes are in src/unk_02079684.cpp,
@@ -301,10 +301,10 @@ Visual2dSpriteContextFast::Visual2dSpriteContextFast(void* a, void* b)
 Visual2dSpriteContextFast::~Visual2dSpriteContextFast() {
     ::operator delete(cellAnimation);
     freeVram();
-    if (paletteLoaded && screen != 0 && data_027e089c == 1) {
-        data_027e089c = 0;
-    } else if (paletteLoaded && data_027e08a0 == 1) {
-        data_027e08a0 = 0;
+    if (paletteLoaded && screen != 0 && subObjPaletteState == 1) {
+        subObjPaletteState = 0;
+    } else if (paletteLoaded && mainObjPaletteState == 1) {
+        mainObjPaletteState = 0;
     }
 }
 
@@ -624,7 +624,7 @@ void Visual2dSpriteContextFast::drawAnimation() {
                 if (h > maxH) {
                     maxH = h;
                 }
-                u32* loaded = screen != 0 ? &data_027e089c : &data_027e08a0;
+                u32* loaded = screen != 0 ? &subObjPaletteState : &mainObjPaletteState;
                 if (*loaded == 0) {
                     *loaded = 1;
                     paletteLoaded = 1;
@@ -1115,7 +1115,7 @@ void Visual2dSpriteContextFast::drawCell() {
             }
             func_push((void*)(offset + (u32)chr->pRawData), (void*)((screen << 21) + 0x6400000 + vramOffset), size);
             cb = &bank2->pCellDataArrayHead[i];
-            loaded = screen != 0 ? &data_027e089c : &data_027e08a0;
+            loaded = screen != 0 ? &subObjPaletteState : &mainObjPaletteState;
             if (*loaded == 0) {
                 *loaded = 1;
                 paletteLoaded = 1;

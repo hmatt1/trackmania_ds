@@ -2,12 +2,13 @@
 // (.data), 0x020fc084..0x020fc0bc (.bss): one translation unit, Thumb.
 //
 // dsRawFile (src/unk_02076fec.h): a file of the ROM file system opened with FS_OpenFile; and its pool
-// data_020fc090. The object's functions come in the reverse of their order here.
+// rawFilePool. The object's functions come in the reverse of their order here.
 #include <nitro.h>
 
 #include "unk_02076fec.h"
 
-ObjectPool data_020fc090(8, "dsRawFile");
+// EVIDENCE: the pool "dsRawFile": dsRawFile's new/delete use it. Was data_020fc090.
+ObjectPool rawFilePool(8, "dsRawFile");
 
 dsRawFile::dsRawFile(const char* path) : opened(0) {
     FS_InitFile(&fsFile);

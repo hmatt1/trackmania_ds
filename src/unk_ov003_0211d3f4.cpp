@@ -74,18 +74,23 @@ struct ShopBlockListScreen {
 // ---- the unit ----
 
 extern "C" {
-const char* data_ov003_021268a8 = "FrontEnd/Screen/BlankTopBG_1Bit";
-const char* data_ov003_021268a4 = "FrontEnd/Screen/GenericSixButtonBottomBG_1Bit";
+// EVIDENCE: "FrontEnd/Screen/BlankTopBG_1Bit", ShopSkinListScreen's top background (showBackground, screens[0]). Was
+//   data_ov003_021268a8.
+const char* shopSkinTopBackground = "FrontEnd/Screen/BlankTopBG_1Bit";
+// EVIDENCE: "FrontEnd/Screen/GenericSixButtonBottomBG_1Bit", ShopSkinListScreen's bottom background (screens[1]). Was
+//   data_ov003_021268a4.
+const char* shopSkinBottomBackground = "FrontEnd/Screen/GenericSixButtonBottomBG_1Bit";
 }
 
 // The camera for each car: the height it looks at and its distance.
-// EVIDENCE: data_ov003_021218e8: per car, the height ShopSkinListScreen's camera looks at and its distance. Was Unk_ov003_0211e1b0_Cam.
+// EVIDENCE: skinViewCameras: per car, the height ShopSkinListScreen's camera looks at and its distance. Was Unk_ov003_0211e1b0_Cam.
 struct SkinViewCamera {
     fx32 y;
     fx32 dist;
 };
 
-static const SkinViewCamera data_ov003_021218e8[3] = {
+// EVIDENCE: per car, the height ShopSkinListScreen's camera looks at and its distance. Was data_ov003_021218e8.
+static const SkinViewCamera skinViewCameras[3] = {
     {0x1733, 0x5000},
     {0x2800, 0x6ccd},
     {0x2000, 0x6000},
@@ -138,7 +143,7 @@ static inline void Unk_ov003_0211e1b0_lookAt(Camera* cam, const VecFx32* eye, co
     VecFx32 at;
     VecFx32 up;
     VEC_Set(&up, 0, 0x1000, 0);
-    VEC_Set(&at, 0, data_ov003_021218e8[self->car].y, 0);
+    VEC_Set(&at, 0, skinViewCameras[self->car].y, 0);
     mtxLookAt(&cam->matrix, eye, &at, &up);
 }
 
@@ -193,7 +198,7 @@ void ShopSkinListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 void ShopSkinListScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
     removeBackgrounds(backgroundFader, &backgroundFader->screens[1]);
-    showBackground(backgroundFader, &backgroundFader->screens[1], NameId<MapNames>(data_ov003_021268a4), 6);
+    showBackground(backgroundFader, &backgroundFader->screens[1], NameId<MapNames>(shopSkinBottomBackground), 6);
     switch (arg) {
     case 121:
     case 122:
@@ -205,7 +210,7 @@ void ShopSkinListScreen::enter(int arg) {
     g->setWaitForVBlank(1);
     Unk_ov003_0211e1b0_setClear(g, 0x1000, 0x1000, 0x1000, 0);
     removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
-    showBackground(backgroundFader, &backgroundFader->screens[0], NameId<MapNames>(data_ov003_021268a8), 3);
+    showBackground(backgroundFader, &backgroundFader->screens[0], NameId<MapNames>(shopSkinTopBackground), 3);
     FxColor a(0x148, 0x148, 0x148, 0x1000);
     FxColor b(0x852, 0x852, 0x852, 0x1000);
     FxColor c;
@@ -306,7 +311,7 @@ void ShopSkinListScreen::updateSkinView() {
     }
     Camera* cam = application->getLayer(0)->camera;
     VecFx32 eye;
-    eye.x = data_ov003_021218e8[car].dist;
+    eye.x = skinViewCameras[car].dist;
     eye.y = 0;
     eye.z = 0;
     MtxFx43 m;

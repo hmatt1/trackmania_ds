@@ -1,4 +1,4 @@
-// 0x02078244..0x02078434 (.text), DTCM .bss 0x027e089c..0x027e08a4 (data_027e089c, data_027e08a0): one translation
+// 0x02078244..0x02078434 (.text), DTCM .bss 0x027e089c..0x027e08a4 (subObjPaletteState, mainObjPaletteState): one translation
 // unit, Thumb.
 //
 // PaletteSlots, the graphics manager's palette slots (src/unk_0207841c.h): a palette (one of the 16 of an
@@ -18,8 +18,12 @@
 // size sort then gives the ROM's order (sub first); defined in address order they come out swapped.
 #include <nitro/dtcm_begin.h>
 extern "C" {
-u32 data_027e08a0;
-u32 data_027e089c;
+// EVIDENCE: the main screen's OBJ palette (objPalettes[0], HW_OBJ_PLTT): 0 free, 1 loaded by a sprite context, 2 set
+//   by setSpritePalette. Was data_027e08a0.
+u32 mainObjPaletteState;
+// EVIDENCE: the sub screen's OBJ palette (objPalettes[1], HW_DB_OBJ_PLTT): 0 free, 1 loaded by a sprite context, 2 set
+//   by setSpritePalette. Was data_027e089c.
+u32 subObjPaletteState;
 }
 #include <nitro/dtcm_end.h>
 

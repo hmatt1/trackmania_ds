@@ -1,6 +1,6 @@
 // 0x02088b78..0x02088bc4 (.text), 0x01ffea64..0x01ffeb1c (ITCM), 0x020d3ef8..0x020d3f40 (.init), 0x020db63c (.ctor),
 // 0x020e0f80..0x020e0fa8 (.data), 0x020ff968..0x020ff9a0 (.bss), DTCM .bss 0x027e0b40..0x027e0ba4 (drawingShader,
-// data_027e0b44, data_027e0b74): one translation unit, Thumb, its ITCM code ARM.
+// cameraInModelSpace, data_027e0b74): one translation unit, Thumb, its ITCM code ARM.
 //
 // LampMaterial, one of Visual3dContext's light objects (src/unk_02071d9c.cpp makes them with a kind 0..2 and a
 // colour): vf2 sets a material's polygon ID (49 - kind) and alpha (the byte at kind + 4 of drawingShader) and both
@@ -12,10 +12,11 @@
 
 // REVISIT: the name as a global array, not a string literal: the ROM has it before the vtable, as the size sort
 // of the object's data puts a 15-byte item, where the string pool would come after it.
-char data_020e0f80[] = "elVisualShader";
+// EVIDENCE: "elVisualShader", the name visualShaderPool is made with. Was data_020e0f80.
+char visualShaderPoolName[] = "elVisualShader";
 // EVIDENCE: the pool "elVisualShader"; VisualShader's new and delete use it (overlay 2), the graphics manager
 //   takes and gives back one 76-byte block at start. Was data_020ff974.
-ObjectPool visualShaderPool(0x10, data_020e0f80);
+ObjectPool visualShaderPool(0x10, visualShaderPoolName);
 
 // The parts of NitroSystem's G3D types these functions use.
 // EVIDENCE: a view of NitroSystem's NNSG3dMatAnmResult (flag, prmMatColor0/1, prmPolygonAttr). Was Unk_02088ba8_MatAnmResult.
@@ -58,7 +59,11 @@ extern "C" {
 // EVIDENCE: drawVisual3dContext (src/unk_02071d9c.cpp) sets it to the drawn Visual3d's shader before the model is
 //   drawn (as drawingContext); LampMaterial reads its lamp alphas. Was data_027e0b40.
 VisualShader* drawingShader;
-MtxFx43 data_027e0b44;
+// EVIDENCE: drawVisual3dContext: the current camera's matrix times the inverse of the Visual3d's matrix. Was
+//   data_027e0b44.
+MtxFx43 cameraInModelSpace;
+// NOTE: drawVisual3dContext (when the context's unk_75 is set) makes it a look-at from -(1, 1, 1)/sqrt(3) towards the
+//   origin (up +Y) times the inverse of the Visual3d's matrix; what reads it is not shown, so the placeholder is kept.
 MtxFx43 data_027e0b74;
 }
 #include <nitro/dtcm_end.h>

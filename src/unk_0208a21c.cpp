@@ -26,9 +26,14 @@ extern OwnerInfoBase* ownerInfo;
 // EVIDENCE: textTable: the one TextTable (src/unk_020ffbe0.h). Was data_020ffbe0.
 TextTable* textTable;
 
-const char* data_020e105c[1] = {"strings/Main"};
-const char* data_020e1060[3] = {"Common", "FrontEnd", "BackEnd"};
-const char* data_020e106c[6] = {"gb", "us", "fr", "it", "de", "es"};
+// EVIDENCE: "strings/Main": TextTable reads "%s/tokens.dat" and "%s/%s/%s.str" under it. Was data_020e105c.
+const char* stringsFolder[1] = {"strings/Main"};
+// EVIDENCE: "Common", "FrontEnd", "BackEnd": the middle part of the "%s/%s/%s.str" path, by loadedPart. Was
+//   data_020e1060.
+const char* stringPartFolders[3] = {"Common", "FrontEnd", "BackEnd"};
+// EVIDENCE: "gb", "us", "fr", "it", "de", "es": the .str file name by language; the language code getters return them.
+//   Was data_020e106c.
+const char* languageCodes[6] = {"gb", "us", "fr", "it", "de", "es"};
 
 TextTable::TextTable() {
     language = -1;
@@ -55,7 +60,7 @@ void TextTable::loadTokens(int region) {
     u16 n;
     u16 counts[0x100];
     char path[128];
-    snprintf(path, sizeof(path), "%s/tokens.dat", data_020e105c[0]);
+    snprintf(path, sizeof(path), "%s/tokens.dat", stringsFolder[0]);
     FileStream* f = fileSystem->open(path, 1);
     u32 total = 0;
     for (u32 i = 0; i < 3; i++) {
@@ -97,11 +102,11 @@ void textTableLoad(TextTable* p, int part) {
     p->buffer = new char[part == 0 ? p->partSizes[0] : p->partSizes[0] + p->partSizes[part]];
     p->loadedPart = part;
     p->bufferNext = p->buffer;
-    snprintf(path, sizeof(path), "%s/%s/%s.str", data_020e105c[0], data_020e1060[0], data_020e106c[p->language]);
+    snprintf(path, sizeof(path), "%s/%s/%s.str", stringsFolder[0], stringPartFolders[0], languageCodes[p->language]);
     textTableReadPart(p, path, 0);
     if (p->loadedPart != 0) {
-        snprintf(path, sizeof(path), "%s/%s/%s.str", data_020e105c[0], data_020e1060[p->loadedPart],
-                 data_020e106c[p->language]);
+        snprintf(path, sizeof(path), "%s/%s/%s.str", stringsFolder[0], stringPartFolders[p->loadedPart],
+                 languageCodes[p->language]);
         textTableReadPart(p, path, p->loadedPart);
     }
     p->loadedLanguage = p->language;
@@ -133,21 +138,21 @@ const char* textTableGetLanguageCode(TextTable* p) {
         if (p->language == -1) {
             switch (p->region) {
             case 0:
-                return data_020e106c[0];
+                return languageCodes[0];
             case 1:
-                return data_020e106c[1];
+                return languageCodes[1];
             }
         } else {
             switch (p->region) {
             case 0:
-                return data_020e106c[p->language];
+                return languageCodes[p->language];
             case 1:
-                return data_020e106c[p->language];
+                return languageCodes[p->language];
             }
         }
-        return data_020e106c[0];
+        return languageCodes[0];
     }
-    return data_020e106c[p->loadedLanguage];
+    return languageCodes[p->loadedLanguage];
 }
 
 // EVIDENCE: textTableReadPart: reads a ".str" file's texts of a part into buffer and texts. Was func_0208a5a4.

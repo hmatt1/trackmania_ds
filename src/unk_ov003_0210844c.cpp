@@ -3,7 +3,7 @@
 //
 // The send track screen's sending side: SendTrackScreen (index 0x46), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). vf3 makes the wireless layer (wirelessLayer) offer the track chosen in the share host
-// menu (data_ov003_02126e0c, src/unk_ov003_0210c0b0.cpp) as a game (offerTrack); a client that connects (state
+// menu (trackToSendRecord, src/unk_ov003_0210c0b0.cpp) as a game (offerTrack); a client that connects (state
 // 4) is sent the track in 0x100-byte pieces (sendTrackPieces, message 0x14) until it answers (message 0x15), then
 // "NetShareComplete". The receiving side is src/unk_ov003_02106f30.cpp.
 // The object starts with the copies of vf10 and vf11 (ARM), then its Thumb functions in the reverse of their order
@@ -96,7 +96,9 @@ struct SendTrackScreen : FrontEndScreen {
 };
 
 // the share host menu's record (the track to send)
-s32 data_ov003_02126e0c;
+// EVIDENCE: ShareHostScreen::leave stores the chosen item's record; SendTrackScreen reads that track (readTrack) to
+//   send. Was data_ov003_02126e0c.
+s32 trackToSendRecord;
 
 SendTrackScreen::SendTrackScreen() : FrontEndScreen(0x46), connectTimer(0) {}
 
@@ -287,7 +289,7 @@ void SendTrackScreen::offerTrack() {
     s->setLocalPlayer(0);
     s->setPlayerName(0, name);
     WirelessLayerBase* w = wirelessLayer;
-    s32 rec = data_ov003_02126e0c;
+    s32 rec = trackToSendRecord;
     ParentUserData info;
     TrackInfo d;
     savedTracks->getInfo(rec, &d);
@@ -312,7 +314,7 @@ BOOL SendTrackScreen::sendTrackPieces() {
     s32 error;
     u32 from;
     TrackDataPieceView msg;
-    u8* data = savedTracks->readTrack(data_ov003_02126e0c, &size, &error);
+    u8* data = savedTracks->readTrack(trackToSendRecord, &size, &error);
     if (error != 0) {
         networkLink->end(0);
         saveScreenShowResult(error, 1, 5, 3);

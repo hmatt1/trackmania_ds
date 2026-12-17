@@ -99,9 +99,13 @@ struct FineSmokeVec {
 };
 typedef FineSmokeVec Vec;
 
-static const char* data_ov002_0212d084 = "particles/finesmoke";
-static Vec data_ov002_0212e50c(-0x199, 0, -0x199);
-static Vec data_ov002_0212e500(0x19a, 0x19a, 0x19a);
+// EVIDENCE: "particles/finesmoke": FineSmokeEmitter loads its model and sets its particles' texture by it. Was
+//   data_ov002_0212d084.
+static const char* fineSmokeName = "particles/finesmoke";
+// EVIDENCE: fineSmokeEmitterSpawn's random range (low end) for a new particle's position. Was data_ov002_0212e50c.
+static Vec fineSmokeSpawnMin(-0x199, 0, -0x199);
+// EVIDENCE: fineSmokeEmitterSpawn's random range (high end) for a new particle's position. Was data_ov002_0212e500.
+static Vec fineSmokeSpawnMax(0x19a, 0x19a, 0x19a);
 
 // EVIDENCE: one of FineSmokeEmitter's 4 particles (pos, age). Was Unk_ov002_0210ba58_Item.
 struct FineSmokeParticle {
@@ -169,7 +173,7 @@ FineSmokeEmitter::FineSmokeEmitter() : nextParticle(0), spawnCounter(0), liveMas
         p.polyid = i + 10;
     }
 
-    graphicsManager->loadModel(NameId<GraphicsNames>(data_ov002_0212d084), FALSE);
+    graphicsManager->loadModel(NameId<GraphicsNames>(fineSmokeName), FALSE);
 }
 
 FineSmokeEmitter::~FineSmokeEmitter() {}
@@ -231,9 +235,9 @@ void fineSmokeEmitterSpawn(FineSmokeEmitter* self) {
     s32 idx = self->nextParticle;
     FineSmokeParticle& item = self->unk_14[idx];
     Particle& p = self->particles[idx];
-    item.pos = Vec(self->random.nextInRange(data_ov002_0212e50c.x, data_ov002_0212e500.x),
-                   self->random.nextInRange(data_ov002_0212e50c.y, data_ov002_0212e500.y),
-                   self->random.nextInRange(data_ov002_0212e50c.z, data_ov002_0212e500.z));
+    item.pos = Vec(self->random.nextInRange(fineSmokeSpawnMin.x, fineSmokeSpawnMax.x),
+                   self->random.nextInRange(fineSmokeSpawnMin.y, fineSmokeSpawnMax.y),
+                   self->random.nextInRange(fineSmokeSpawnMin.z, fineSmokeSpawnMax.z));
     item.pos.y -= 0x266;
     item.age = item.pos.x & 15;
     p.x = item.pos.x;
@@ -252,7 +256,7 @@ void fineSmokeEmitterSpawn(FineSmokeEmitter* self) {
 VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self) {
     VisualParticle* v = new VisualParticle();
     v->system = self;
-    visualParticleSetTexture(v, NameId<GraphicsNames>(data_ov002_0212d084));
+    visualParticleSetTexture(v, NameId<GraphicsNames>(fineSmokeName));
     Vec* s = (Vec*)&v->scaleX;
     s->x = FX32_ONE;
     s->y = FX32_ONE;

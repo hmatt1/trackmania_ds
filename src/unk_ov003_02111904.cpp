@@ -70,24 +70,29 @@ void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Un
 // ---- the unit ----
 
 // The colours frontEndCyclePalette cycles through (.rodata 0x0212189c), as the main module's 0x020db554.
-static const u16 data_ov003_0212189c[16] = {0x7c00, 0x7c80, 0x7d00, 0x7d80, 0x7e00, 0x7e80, 0x7f00, 0x7f80,
+// EVIDENCE: the 16 colours frontEndCyclePalette (FrontEndScreen) steps through, as menuCycleColors. Was
+//   data_ov003_0212189c.
+static const u16 frontEndCycleColors[16] = {0x7c00, 0x7c80, 0x7d00, 0x7d80, 0x7e00, 0x7e80, 0x7f00, 0x7f80,
                                             0x7fe0, 0x7f80, 0x7f00, 0x7e80, 0x7e00, 0x7d80, 0x7d00, 0x7c80};
 
 // The cell file of both screens' sprites (vf3).
-const char* data_ov003_02124b64 = "FE/Cell/FrontEnd";
+// EVIDENCE: "FE/Cell/FrontEnd": FrontEndScreen's sprite palette on both screens (vf3). Was data_ov003_02124b64.
+const char* frontEndCellName = "FE/Cell/FrontEnd";
 
 // The top backgrounds vf14 cycles through.
-const char* data_ov003_02124b68[3] = {"FrontEnd/Screen/ConceptTopBG", "Frontend/Screen/MainMenuTop2BG",
+// EVIDENCE: the three top backgrounds cycleTopBackground cycles through (topBackgroundIndex). Was data_ov003_02124b68.
+const char* topBackgroundNames[3] = {"FrontEnd/Screen/ConceptTopBG", "Frontend/Screen/MainMenuTop2BG",
                                       "Frontend/Screen/MainMenuTop3BG"};
 
 // REVISIT: built by the file's __sinit and read by nothing in the ROM.
 static Unk_Vec2 data_ov003_02126e70(FX32_CONST(256), 0);
 // The link icon's place (the constructor's linkIconPos).
-static Unk_Vec2 data_ov003_02126e78(FX32_CONST(120), FX32_CONST(172));
+// EVIDENCE: FrontEndScreen's constructor sets linkIconPos to it. Was data_ov003_02126e78.
+static Unk_Vec2 defaultLinkIconPos(FX32_CONST(120), FX32_CONST(172));
 
 FrontEndScreen::FrontEndScreen(u32 index)
     : GameState(index, 1), prevScreen(0x98), leaving(0), nextHow(0), nextScreen(0x98), cyclesTopBackground(0), menusAtLoad(0),
-      linkIconPos(data_ov003_02126e78), linkIconCell(0), linkIconInItemMenu(0), unk_2E(1), linkIconAlways(0), linkIconVisible(1), hasWaitIcon(0), waitIconVisible(0),
+      linkIconPos(defaultLinkIconPos), linkIconCell(0), linkIconInItemMenu(0), unk_2E(1), linkIconAlways(0), linkIconVisible(1), hasWaitIcon(0), waitIconVisible(0),
       waitIconTimer(0), topCycleTimer(0), topBackgroundIndex(0), paletteTimer(0), paletteStep(0) {}
 
 FrontEndScreen::~FrontEndScreen() {}
@@ -149,8 +154,8 @@ void FrontEndScreen::enter(int arg) {
             showBackground(f, &f->screens[1], NameId<MapNames>(bottom), -1);
         }
     }
-    graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov003_02124b64), 1);
-    graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov003_02124b64), 0);
+    graphicsManager->setSpritePalette(NameId<SpriteNames>(frontEndCellName), 1);
+    graphicsManager->setSpritePalette(NameId<SpriteNames>(frontEndCellName), 0);
     if (menusAtLoad) {
         titleMenu.ptr->attachToLayer(layer, 0);
         itemMenu.ptr->attachToLayer(layer, 1);
@@ -318,7 +323,7 @@ void FrontEndScreen::cycleTopBackground() {
             topBackgroundIndex = 0;
         }
         BackgroundFader* f = backgroundFader;
-        const char* top = data_ov003_02124b68[topBackgroundIndex];
+        const char* top = topBackgroundNames[topBackgroundIndex];
         if (top != 0 && *top != 0) {
             if (brightnessFade->mainBrightness == brightnessFade->mainTarget) {
                 fadeToBackground(f, &f->screens[0], NameId<MapNames>(top), 9);
@@ -381,9 +386,9 @@ void frontEndCyclePalette(FrontEndScreen* p) {
             }
         }
         u16* pal = (u16*)0x5000600;
-        pal[0xda / 2] = data_ov003_0212189c[b];
-        pal[0xdc / 2] = data_ov003_0212189c[p->paletteStep];
-        pal[0xde / 2] = data_ov003_0212189c[a];
+        pal[0xda / 2] = frontEndCycleColors[b];
+        pal[0xdc / 2] = frontEndCycleColors[p->paletteStep];
+        pal[0xde / 2] = frontEndCycleColors[a];
         p->paletteTimer = 0;
     }
 }

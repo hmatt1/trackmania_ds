@@ -11,7 +11,8 @@
 // two words at 0x020fc1b8/0x020fc1bc are (only the constructor clears them) is not known.
 extern "C" {
 u32 data_020fc1b8;
-VideoPlayer* data_020fc1b4;
+// EVIDENCE: the VideoPlayer getVideoPlayer makes on first use. Was data_020fc1b4.
+VideoPlayer* videoPlayerInstance;
 u32 data_020fc1bc[2];
 }
 

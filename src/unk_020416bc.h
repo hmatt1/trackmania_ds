@@ -12,10 +12,10 @@
 
 // EVIDENCE: the layer the game sends and receives its messages through (NetworkGame, NetworkBarrier, the screens):
 //   with useWifi clear every call goes to wirelessLayer (WirelessLayerBase: send, receive, releaseReceived, isParent,
-//   getPlayerMask, getLinkLevel, end), else to the second backend data_020ffadc (src/unk_020ffadc.h). Was
+//   getPlayerMask, getLinkLevel, end), else to the second backend wifiBackend (src/unk_020ffadc.h). Was
 //   Unk_020ffc5c.
 struct NetworkLink {
-    // EVIDENCE: set: the second backend (data_020ffadc), a Wi-Fi one: the network error screen then
+    // EVIDENCE: set: the second backend (wifiBackend), a Wi-Fi one: the network error screen then
     //   shows "NetErrorOkWifi" (else "NetErrorOk"), the link icon is the Wi-Fi one (11/15, makeLinkIcon) and
     //   NetworkBarrier waits 0x78 frames instead of 0x3c. NOTE: the decompiled code only ever stores 0 (the lobby,
     //   ReceiveTrackScreen, src/unk_ov003_02104fa8.cpp). Was unk_00.

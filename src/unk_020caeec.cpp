@@ -58,7 +58,8 @@ int compareStrings(const char* a, const char* b);
 // ---- the unit ----
 
 // The place of the name being entered (vf26), built by the file's __sinit (0x020d4304).
-static Unk_Vec2 data_020ffd98(0x80000, 0x92000);
+// EVIDENCE: FileNameEntryScreen's name text (the name typed). Was data_020ffd98.
+static Unk_Vec2 fileNameEntryTextPos(0x80000, 0x92000);
 
 #include <nitro/code32.h>
 
@@ -155,7 +156,7 @@ void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     keyboard = keys;
     keyboard->func_vf6(textTableLanguageArg());
     b.ptr->addNode(keyboardNodePtr(keyboard.ptr));
-    text = makeText(m, (char*)nameBuf, data_020ffd98.x, data_020ffd98.y, 2, 1, 0, 0xfc000);
+    text = makeText(m, (char*)nameBuf, fileNameEntryTextPos.x, fileNameEntryTextPos.y, 2, 1, 0, 0xfc000);
     nameNode = text;
     if (!single) {
         a.ptr->addNode(toNodePtr(nameNode.ptr));

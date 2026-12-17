@@ -1,4 +1,4 @@
-// data_020ffadc: the object behind the network layer's second backend (see src/unk_02095370.cpp), a thread
+// wifiBackend: the object behind the network layer's second backend (see src/unk_02095370.cpp), a thread
 // (0x2c78 bytes, priority 16) that NitroMain makes. Its functions (src/unk_0208a048.cpp: 0x0208a048..0x0208a06c,
 // each a few bytes) do nothing; the network layer also reads two of its bytes.
 // NOTE: kept as a placeholder (batch 19): its functions are empty in this build, so no SDK call names it. From
@@ -27,7 +27,7 @@ struct Unk_020ffadc : Thread {
 };
 
 extern "C" {
-extern Unk_020ffadc* data_020ffadc;
+extern Unk_020ffadc* wifiBackend;
 
 int func_0208a048(Unk_020ffadc* p);
 void* func_0208a04c(Unk_020ffadc* p, u32* size, u8* aid);

@@ -14,20 +14,23 @@
 #include "unk_0208a960.h"
 #include "unk_02046e5c.h"
 
-// The cells: data_020e4cf8 has the sprites, data_020e4cf4 the palette.
+// The cells: splitTimeCellName has the sprites, splitTimePaletteName the palette.
 // REVISIT: the names are one object, defined after the two pointers, for the ROM's order in .data (the two pointers,
 // the sprites' name, the palette's, with no padding between the names): as string literals the names come in the
 // order the pointers are defined, and the ROM has them the other way round.
-// EVIDENCE: data_020e4cfc: the split time's cell and palette names ("HUD/Cell/SplitTimeSprites", "HUD/Cell/HUD_UI_palette"). Was Unk_020e4cfc.
+// EVIDENCE: splitTimeCellNames: the split time's cell and palette names ("HUD/Cell/SplitTimeSprites", "HUD/Cell/HUD_UI_palette"). Was Unk_020e4cfc.
 struct SplitTimeCellNames {
     char unk_00[26];
     char unk_1A[24];
 };
 extern "C" {
-extern SplitTimeCellNames data_020e4cfc;
-const char* data_020e4cf4 = data_020e4cfc.unk_1A;
-const char* data_020e4cf8 = data_020e4cfc.unk_00;
-SplitTimeCellNames data_020e4cfc = {"HUD/Cell/SplitTimeSprites", "HUD/Cell/HUD_UI_palette"};
+extern SplitTimeCellNames splitTimeCellNames;
+// EVIDENCE: points to splitTimeCellNames' "HUD/Cell/HUD_UI_palette"; SplitTimeDisplay's palette. Was data_020e4cf4.
+const char* splitTimePaletteName = splitTimeCellNames.unk_1A;
+// EVIDENCE: points to splitTimeCellNames' "HUD/Cell/SplitTimeSprites"; SplitTimeDisplay's cell. Was data_020e4cf8.
+const char* splitTimeCellName = splitTimeCellNames.unk_00;
+// EVIDENCE: the two names splitTimeCellName and splitTimePaletteName point into. Was data_020e4cfc.
+SplitTimeCellNames splitTimeCellNames = {"HUD/Cell/SplitTimeSprites", "HUD/Cell/HUD_UI_palette"};
 }
 
 // EVIDENCE: the split times: RaceHud's splitTime and splitDiff (raceHudShowSplitGhost / raceHudShowSplitHotSeat set
@@ -80,7 +83,7 @@ SplitTimeDisplay::SplitTimeDisplay()
     : unk_24((Visual*)0), timeValue(0), unk_30(0), digitFrame(26), separatorFrame(36), signFrame(37), shown(0), unk_41(0), unk_44(0),
       unk_48(0), palette(0), unk_50(0), resetTime(0) {
     {
-        H h(data_020e4cf8);
+        H h(splitTimeCellName);
         graphicsManager->loadSprite(h);
     }
     for (int i = 0; i < 9; i++) {
@@ -99,8 +102,8 @@ void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8
     RefPtr<Layer> layer = application->getLayer(0);
     fx32 x = pos.x;
     fx32 y = pos.y;
-    H palette(data_020e4cf4);
-    H cell(data_020e4cf8);
+    H palette(splitTimePaletteName);
+    H cell(splitTimeCellName);
     for (int i = 0; i < 9; i++) {
         RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite();
         sprites[i] = s;

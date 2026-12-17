@@ -51,7 +51,8 @@ Unk_Ptr<MenuNode> toNodePtr(TextNode* p);
 }
 
 // The heights of the texts vf26 shows.
-extern "C" const fx32 data_020db5d8[5] = {0x36000, 0x56000, 0x76000, 0x99000, 0xaa000};
+// EVIDENCE: the y of each text TrackCheckScreen's vf26 shows ("Validate1StartPiece", ..., index i). Was data_020db5d8.
+extern "C" const fx32 trackCheckTextY[5] = {0x36000, 0x56000, 0x76000, 0x99000, 0xaa000};
 
 // ---- the unit ----
 
@@ -139,27 +140,27 @@ void TrackCheckScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     editorUi->trackValid = 0;
     u8 i = 0;
     if (result == 2) {
-        messages[i] = makeTextByName(s.m, "Validate1StartPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        messages[i] = makeTextByName(s.m, "Validate1StartPiece", 0x80000, trackCheckTextY[i], 1, 1, 0, 0xdc000);
         b.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
     if (result == 3) {
-        messages[i] = makeTextByName(s.m, "ValidateOnly1Start", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        messages[i] = makeTextByName(s.m, "ValidateOnly1Start", 0x80000, trackCheckTextY[i], 1, 1, 0, 0xdc000);
         b.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
     if (result == 4) {
-        messages[i] = makeTextByName(s.m, "Validate1FinishPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        messages[i] = makeTextByName(s.m, "Validate1FinishPiece", 0x80000, trackCheckTextY[i], 1, 1, 0, 0xdc000);
         b.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
     if (result == 5) {
-        messages[i] = makeTextByName(s.m, "Validate1MultilapNoStartFinish", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        messages[i] = makeTextByName(s.m, "Validate1MultilapNoStartFinish", 0x80000, trackCheckTextY[i], 1, 1, 0, 0xdc000);
         b.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
     if (result == 6) {
-        messages[i] = makeTextByName(s.m, "ValidateCheckpoint", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        messages[i] = makeTextByName(s.m, "ValidateCheckpoint", 0x80000, trackCheckTextY[i], 1, 1, 0, 0xdc000);
         b.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }

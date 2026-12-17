@@ -36,7 +36,7 @@ struct FrontEndMenuItem {
     // NOTE: per screen: the saved-track lists' kind (bits 0..1) and 1 << environment (bits 2..4); the shop's id
     //   (setItem's second argument); cf7e8 reads it >> 3.
     s32 unk_14;
-    u32 sprite2;  // EVIDENCE: a sprite entry addItemSprites adds at data_ov003_02126e60 (0: none). Was unk_18.
+    u32 sprite2;  // EVIDENCE: a sprite entry addItemSprites adds at frontEndItemSprite2Pos (0: none). Was unk_18.
     u8 hasExtraText;  // EVIDENCE: addItemSprites adds extraText when set, as MenuItem's. Was unk_1C.
     u8 extraText[10];  // EVIDENCE: that text. Was unk_1D.
     Unk_Vec2 extraTextPos;  // EVIDENCE: where addItemSprites puts extraText. Was unk_28.

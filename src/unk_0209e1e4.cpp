@@ -25,7 +25,7 @@ struct RecordingManager {
     u8* getSharedBuffer(CarRecording* p);
 };
 extern RecordingManager* recordingManager;
-extern u32 data_020e1c40;
+extern u32 recordingBufferSize;
 
 // REVISIT: src/unk_020052cc.cpp has more of the class; there is no header for it.
 struct RaceTrack {
@@ -64,7 +64,7 @@ static inline V operator-(const V& a, const V& b) {
 CarRecording::CarRecording()
     : frame(0), unk_0C(0), mode(0), running(0), unk_15(0), atEnd(0), fromFile(0), unk_18(0), steerAngle(0), unk_80(0),
       wheelRoll(0), wheelHeights(0), bufferNotOwned(0), buffer(0), position(0), dataSize(0), numCheckpoints(0), numLaps(0), finishTime(0),
-      bufferSize(data_020e1c40), unk_B8(1) {}
+      bufferSize(recordingBufferSize), unk_B8(1) {}
 
 CarRecording::~CarRecording() {
     if (!bufferNotOwned) {
@@ -117,7 +117,7 @@ void CarRecording::begin(s32 mode, u8* buf, u32 size) {
     }
     if (buf == 0) {
         buffer = recordingManager->getSharedBuffer(this);
-        bufferSize = data_020e1c40;
+        bufferSize = recordingBufferSize;
     } else {
         buffer = buf;
         bufferSize = size;

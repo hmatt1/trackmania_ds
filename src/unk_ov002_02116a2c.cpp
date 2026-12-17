@@ -339,8 +339,10 @@ static const char* const s_soundNames[4] = {"idle", "low", "med", "high"};
 static const char* const s_stageNames[4] = {"start", "sustain", "decay", "release"};
 static const char* const s_paramNames[5] = {"MaxVolume", "StartRPM", "SustainRPM", "DecayRPM", "ReleaseRPM"};
 
-static int data_ov002_0212d4bc = 2;
-static const int data_ov002_0212b75c = 1;
+// EVIDENCE: 2: CarAudio's load sizes cars to at most this (fewer with fewer players). Was data_ov002_0212d4bc.
+static int maxCarSounds = 2;
+// EVIDENCE: 1: CarAudio's update gives sounds to at most this many other cars, nearest first. Was data_ov002_0212b75c.
+static const int maxOtherCarSounds = 1;
 
 // REVISIT: not inlined into 0x02118e4c in the ROM.
 #pragma auto_inline off
@@ -484,7 +486,7 @@ void carAudioLoad(Self* self) {
     names = soundEffectNamesGetInstance();
     PlayerManagerView* players = playerManager;
     own = playerManagerGetLocalPlayer(players);
-    self->cars.resize(std::min(data_ov002_0212d4bc, (int)players->players.size()));
+    self->cars.resize(std::min(maxCarSounds, (int)players->players.size()));
     name.p = &own->vehicleName;
     for (u32 i = 0; i < self->cars.size(); i++) {
         Car* e = &self->cars[i];
@@ -591,7 +593,7 @@ void carAudioUpdate(Self* self, const MtxFx43* mtx) {
     }
     std::sort(dist, dist + n);
     int last = n - 1;
-    int max = std::min(data_ov002_0212b75c, last);
+    int max = std::min(maxOtherCarSounds, last);
     u32 count = 0;
     Car* e = &self->cars[0];
     for (u32 i = 0; i < n; i++) {
@@ -612,7 +614,7 @@ void carAudioUpdate(Self* self, const MtxFx43* mtx) {
         c->position.z = p.z;
         carAudioUpdateCar(self, i);
     }
-    for (u32 i = count; i < data_ov002_0212b75c; i++) {
+    for (u32 i = count; i < maxOtherCarSounds; i++) {
         Car* c = &self->cars[i];
         if (snd->isValid(c->sounds.v[0].h[0])) {
             c->sounds.v[1].stop();

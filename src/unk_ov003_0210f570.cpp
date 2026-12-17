@@ -69,8 +69,12 @@ static inline const char* Unk_textOf(const char* name) {
 
 // The place of an item's second sprite (unk_18), and the default place of the sprite 0x82 every item has (vf8 copies
 // it into unk_7C.unk_38). REVISIT: the values round as (fx32)(x * 4096.0 + 0.5), not as FX32_CONST.
-static Unk_Vec2 data_ov003_02126e68((fx32)(-28 * 4096.0 + 0.5), FX32_CONST(1));
-static Unk_Vec2 data_ov003_02126e60(FX32_CONST(231), (fx32)(-3 * 4096.0 + 0.5));
+// EVIDENCE: FrontEndMenuScreen's default layout.rowSpritePos (makeMenus), where each row's sprite 0x82 goes. Was
+//   data_ov003_02126e68.
+static Unk_Vec2 frontEndRowSpritePos((fx32)(-28 * 4096.0 + 0.5), FX32_CONST(1));
+// EVIDENCE: where FrontEndMenuScreen's addItemSprites puts an item's sprite2 (x less the row's x). Was
+//   data_ov003_02126e60.
+static Unk_Vec2 frontEndItemSprite2Pos(FX32_CONST(231), (fx32)(-3 * 4096.0 + 0.5));
 // REVISIT: unused (the link drops it); it only steers the size sort's heapsort to the ROM's .bss order, 0x02126e60
 // before 0x02126e68, which the __sinit builds the other way round (docs/2026-11-30_mwcc_compiler_behaviour.md, "The
 // .bss order is the size sort's heapsort"). Any one item here does it.
@@ -315,7 +319,7 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     layout.itemTextY = 0;
     layout.unk_24 = 1;
     layout.fixedItemFont = 0;
-    layout.rowSpritePos = data_ov003_02126e68;
+    layout.rowSpritePos = frontEndRowSpritePos;
     menuItems.clear();
     makeItems(&menuItems, &layout);
     u32 i;
@@ -500,7 +504,7 @@ void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* p, FrontEndMenuItemNod
     }
     if (e->sprite2 != 0) {
         r->node.ptr->addChild(
-            makeEntryNode(m, e->sprite2, Unk_Vec2(data_ov003_02126e60.x - x0, data_ov003_02126e60.y)));
+            makeEntryNode(m, e->sprite2, Unk_Vec2(frontEndItemSprite2Pos.x - x0, frontEndItemSprite2Pos.y)));
     }
     if (e->hasExtraText) {
         // REVISIT: released as RefPtr does (no reload), not as Unk_Ptr, as in the twin.

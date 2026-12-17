@@ -170,14 +170,17 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
 
 // The places of the medals' column: mode 8's, the others' (set by __sinit_ov003_02121918), and of an item's medal
 // mark.
-static Unk_Vec2 data_ov003_02126df8(FX32_CONST(6), FX32_CONST(19));
+// EVIDENCE: ChallengeSelectScreen: an item's medal mark place (spritePos). Was data_ov003_02126df8.
+static Unk_Vec2 challengeMedalMarkPos(FX32_CONST(6), FX32_CONST(19));
 // REVISIT: two unused statics (dropped by the link) only to steer the size sort of the data items: they give the
 // ROM's .bss order de8, df0, df8 (see "The .bss order is the size sort's heapsort" in
 // docs/2026-11-30_mwcc_compiler_behaviour.md). What the original had there is not known.
 static int data_ov003_021013f8_unused0[4];
 static int data_ov003_021013f8_unused1[4];
-static Unk_Vec2 data_ov003_02126df0(FX32_CONST(180), FX32_CONST(110));
-static Unk_Vec2 data_ov003_02126de8(FX32_CONST(210), FX32_CONST(110));
+// EVIDENCE: ChallengeSelectScreen: the best rank icon's place in the other modes. Was data_ov003_02126df0.
+static Unk_Vec2 challengeMedalPos(FX32_CONST(180), FX32_CONST(110));
+// EVIDENCE: ChallengeSelectScreen: the best rank icon's place in race mode 8. Was data_ov003_02126de8.
+static Unk_Vec2 challengeMode8MedalPos(FX32_CONST(210), FX32_CONST(110));
 
 static inline const char* Unk_ov003_021013f8_text(const char* name) {
     TextTable* t = textTable;
@@ -274,8 +277,8 @@ void ChallengeSelectScreen::addChallengeItem(FrontEndMenuItems* items, u32 i) {
     } else if (m == 4) {
         item.sprite = 0x8a;
     }
-    item.spritePos.x = data_ov003_02126df8.x;
-    item.spritePos.y = data_ov003_02126df8.y;
+    item.spritePos.x = challengeMedalMarkPos.x;
+    item.spritePos.y = challengeMedalMarkPos.y;
     items->push_back(item);
 }
 
@@ -408,11 +411,11 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
     fx32 x;
     fx32 y;
     if (menuStateGetRaceMode(o) == 8) {
-        x = data_ov003_02126de8.x;
-        y = data_ov003_02126de8.y;
+        x = challengeMode8MedalPos.x;
+        y = challengeMode8MedalPos.y;
     } else {
-        x = data_ov003_02126df0.x;
-        y = data_ov003_02126df0.y;
+        x = challengeMedalPos.x;
+        y = challengeMedalPos.y;
     }
     if (rank == 0) {
         if (bestIcon.ptr != 0) {
@@ -789,11 +792,11 @@ void ChallengeSelectScreen::makeMedalNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     fx32 x;
     fx32 y;
     if (menuStateGetRaceMode(menuState) == 8) {
-        x = data_ov003_02126de8.x;
-        y = data_ov003_02126de8.y;
+        x = challengeMode8MedalPos.x;
+        y = challengeMode8MedalPos.y;
     } else {
-        x = data_ov003_02126df0.x;
-        y = data_ov003_02126df0.y;
+        x = challengeMedalPos.x;
+        y = challengeMedalPos.y;
     }
     goldIcon = makeEntryNode(m.p, 0x87, Unk_Vec2(x, y));
     a.ptr->addNode(goldIcon);

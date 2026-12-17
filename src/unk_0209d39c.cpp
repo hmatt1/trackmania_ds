@@ -36,8 +36,10 @@ void audioManagerLoadEditorSounds(AudioManager* self);
 
 // ---- the unit ----
 
-// HeapControl's onModeEnter/onModeLeave (heapControl, src/unk_020771d0.cpp; empty in this build) are called while this is set (as data_020e13c0 in src/unk_02091efc.cpp).
-u8 data_020e1c24 = 1;
+// HeapControl's onModeEnter/onModeLeave (heapControl, src/unk_020771d0.cpp; empty in this build) are called while this is set (as inGameModeNotifiesHeap in src/unk_02091efc.cpp).
+// EVIDENCE: GameMode 2's (Unk_0209d574) enter/leave call heapControl->onModeEnter(3)/onModeLeave only while it is set
+//   (1). Was data_020e1c24.
+u8 gameMode2NotifiesHeap = 1;
 
 // The interface of GameModes's objects, as src/unk_02091efc.cpp declares it (its vtable and destructor copies
 // are that object's, the first in link order).
@@ -68,7 +70,7 @@ void Unk_0209d574::enter() {
     GraphicsManagerBase* g = graphicsManager;
     g->setDisplayMode(1);
     g->setMainOnBottom(1);
-    if (data_020e1c24) {
+    if (gameMode2NotifiesHeap) {
         heapControl->onModeEnter(3);
     }
     FxColor a(0xf6, 0xf6, 0xf6, 0x1000);
@@ -81,7 +83,7 @@ void Unk_0209d574::enter() {
 
 void Unk_0209d574::leave() {
     audioManagerUnloadSounds(audioManager);
-    if (data_020e1c24) {
+    if (gameMode2NotifiesHeap) {
         heapControl->onModeLeave();
     }
     application->setLayers(TRUE, 0, 0);

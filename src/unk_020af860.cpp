@@ -18,7 +18,7 @@ int compareStrings(const char* a, const char* b);
 void copyString(char* dst, const char* src);
 // The buffer vf3's texts are read into. Not this file's: the link order puts it in src/unk_02041e40.cpp's .bss
 // (picked there, see that file), between saveTables and cardBackup.
-extern char data_020f3620[11];
+extern char saveTextBuffer[11];
 }
 
 // ---- the unit ----
@@ -100,12 +100,12 @@ static char* readSaveText(SaveReader* r) {
         n = 10;
     }
     u32 i = 0;
-    char* d = data_020f3620;
+    char* d = saveTextBuffer;
     for (; i < 10; i++) {
         *d++ = r->readBits(8);
     }
-    data_020f3620[n] = 0;
-    return data_020f3620;
+    saveTextBuffer[n] = 0;
+    return saveTextBuffer;
 }
 #pragma auto_inline reset
 

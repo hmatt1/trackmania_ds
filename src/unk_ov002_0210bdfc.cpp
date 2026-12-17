@@ -400,7 +400,9 @@ struct PlayerCarView : PlayerCar {
 };
 
 extern "C" {
-fx32 data_ov002_0212d138 = 0x400;
+// EVIDENCE: while unk_2CB is set playerCarUpdate gives the fine smoke the car's row 2 times this as velocity. Medium.
+//   Was data_ov002_0212d138.
+fx32 smokeDriftSpeed = 0x400;
 
 void playerCarSetSkin(PlayerCar* car, s32 variant);
 void playerCarPlaceWheels(PlayerCar* car);
@@ -826,8 +828,8 @@ void playerCarUpdate(PlayerCar* car) {
             Vec tmp;
             const Vec* v;
             if (car->unk_2CB) {
-                tmp = Vec(FX_Mul(car->matrix._20, data_ov002_0212d138), FX_Mul(car->matrix._21, data_ov002_0212d138),
-                          FX_Mul(car->matrix._22, data_ov002_0212d138));
+                tmp = Vec(FX_Mul(car->matrix._20, smokeDriftSpeed), FX_Mul(car->matrix._21, smokeDriftSpeed),
+                          FX_Mul(car->matrix._22, smokeDriftSpeed));
                 v = &tmp;
             } else {
                 v = (const Vec*)&car->lastMoveX;

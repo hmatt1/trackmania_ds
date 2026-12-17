@@ -13,8 +13,10 @@
 #include "unk_ov002_0212e5c0.h"
 
 extern "C" {
-const char* data_020e4c68 = "HUD/cell/HUD_Small";
-const char* data_020e4c6c = "HUD/cell/HUD_UI_palette";
+// EVIDENCE: "HUD/cell/HUD_Small", CountdownDisplay::create's cell. Was data_020e4c68.
+const char* countdownCellName = "HUD/cell/HUD_Small";
+// EVIDENCE: "HUD/cell/HUD_UI_palette", CountdownDisplay::create's palette. Was data_020e4c6c.
+const char* countdownPaletteName = "HUD/cell/HUD_UI_palette";
 }
 
 // REVISIT: what raceHud has at 0x128 (its unk_128): the code takes its address once and reads 0x28 and
@@ -62,8 +64,8 @@ CountdownDisplay::CountdownDisplay() : visible(0), created(0), shown(1), step(-1
 CountdownDisplay::~CountdownDisplay() {}
 
 void CountdownDisplay::create(BOOL b) {
-    H cell(data_020e4c68);
-    H palette(data_020e4c6c);
+    H cell(countdownCellName);
+    H palette(countdownPaletteName);
     RefPtr<Layer> layer = application->getLayer(0);
     // REVISIT: a switch gives the ROM's order of the two values (0 first); b ? 1 : 0 and every if/else put 1 first.
     int flag;

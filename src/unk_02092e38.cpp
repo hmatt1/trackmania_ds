@@ -89,7 +89,9 @@ void raceSetupReset(RaceSetup* p);
 // ---- the unit ----
 
 // HeapControl's onModeEnter/onModeLeave (heapControl, src/unk_020771d0.cpp; empty in this build) are called while this is set (src/unk_02091efc.cpp has its own).
-u8 data_020e1450 = 1;
+// EVIDENCE: FrontEndMode::enter/leave call heapControl->onModeEnter(1)/onModeLeave only while it is set (1). Was
+//   data_020e1450.
+u8 frontEndModeNotifiesHeap = 1;
 
 // The interface of GameModes's objects (src/unk_02091efc.cpp).
 struct GameMode {
@@ -126,7 +128,7 @@ void FrontEndMode::enter() {
     g->setAutoClearSubText(0);
     g->clearMainText(0);
     g->clearSubText(0);
-    if (data_020e1450) {
+    if (frontEndModeNotifiesHeap) {
         heapControl->onModeEnter(1);
     }
     func_0203d938(audioManager);
@@ -183,7 +185,7 @@ void FrontEndMode::leave() {
     func_clearTable<GraphicsNames>();
     func_clearTable<AnimNames>();
     heapControl->trimHeap();
-    if (data_020e1450) {
+    if (frontEndModeNotifiesHeap) {
         heapControl->onModeLeave();
     }
     application->setLayers(TRUE, 0, 0);

@@ -2,7 +2,7 @@
 //
 // RecordingManager (recordingManager; src/unk_02091efc.cpp creates it): keeps counted pointers to objects of the class
 // CarRecording (src/unk_0209f3d8.h, 0xbc bytes, src/unk_0209e1e4.cpp): a vector of them (recordings), the current one
-// (currentRecording) and the one before (lastRecording), and a buffer of data_020e1c40 bytes (sharedBuffer). The vector's template code
+// (currentRecording) and the one before (lastRecording), and a buffer of recordingBufferSize bytes (sharedBuffer). The vector's template code
 // comes after the constructor. The functions come in the reverse of their order here. Names are placeholders
 // except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -18,14 +18,16 @@
 
 // ---- the unit ----
 
-u32 data_020e1c40 = 0x1e000;
+// EVIDENCE: 0x1e000: RecordingManager's shared buffer is this many bytes, and a CarRecording on it takes it as
+//   bufferSize. Was data_020e1c40.
+u32 recordingBufferSize = 0x1e000;
 
 // EVIDENCE: makes and keeps the race's CarRecordings (newRecording; the ghost player's load takes one), the one being
 //   written (unk_10, which LocalPlayer::setFinishTime and localPlayerPassCheckpoint fill) and the last race's (unk_14,
 //   which a ghost with index -1 plays), and the shared write buffer (unk_0C). Was Unk_020ffc60.
 struct RecordingManager {
     std::vector<Unk_Ptr<CarRecording> > recordings;  // EVIDENCE: every CarRecording newRecording made. Was unk_00.
-    u8* sharedBuffer;  // EVIDENCE: allocBuffer's data_020e1c40 bytes; getSharedBuffer returns it. Was unk_0C.
+    u8* sharedBuffer;  // EVIDENCE: allocBuffer's recordingBufferSize bytes; getSharedBuffer returns it. Was unk_0C.
     // EVIDENCE: the recording being written: startRecording/startRecordingIn make it (begin mode 0), stepRecording
     //   steps it, LocalPlayer::setFinishTime and localPlayerPassCheckpoint write into it. Was unk_10.
     Unk_Ptr<CarRecording> currentRecording;
@@ -58,10 +60,10 @@ RecordingManager::~RecordingManager() {
     delete[] sharedBuffer;
 }
 
-// EVIDENCE: news the shared write buffer sharedBuffer (data_020e1c40 bytes); InGameMode::enter calls it but in modes 2, 4
+// EVIDENCE: news the shared write buffer sharedBuffer (recordingBufferSize bytes); InGameMode::enter calls it but in modes 2, 4
 //   and 5. Was func_0209d984.
 void RecordingManager::allocBuffer() {
-    sharedBuffer = new u8[data_020e1c40];
+    sharedBuffer = new u8[recordingBufferSize];
 }
 
 Unk_Ptr<CarRecording> RecordingManager::newRecording() {

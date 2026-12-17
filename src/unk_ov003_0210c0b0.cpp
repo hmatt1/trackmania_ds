@@ -5,7 +5,7 @@
 // FrontEndSavedTrackScreen (src/unk_ov003_0211fbb0.h), the list of tracks to send. Entered from screen 0x46 it remembers so
 // (fromSendTrack), and its vf27 then gives 0x46, else 0x49. Leaving for 0x49 or 0x46 it hands the current item's record
 // number, its unk_14 and its text to screen 0x49 (the data share confirmation, src/unk_ov003_0210c258.cpp) and keeps
-// the record number in data_ov003_02126e0c. Its vf3 always sets 0x38 (the share menu) as the screen to go back to.
+// the record number in trackToSendRecord. Its vf3 always sets 0x38 (the share menu) as the screen to go back to.
 // The object starts with the copies of the inline functions (vf10, vf11), then its Thumb functions in the reverse of
 // their order here. (0x0210c084, before them, belongs to the object before: only 0x0210b60a calls it.)
 // See docs/2026-12-10_object_ov003_0210c0b0_notes.md. Names are placeholders except where the code shows what a thing
@@ -30,7 +30,7 @@ extern UiSpriteTable* uiSpriteTable;
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 
 // the record number of the track being sent (the send track screen's object, 0x0210844c, reads it)
-extern s32 data_ov003_02126e0c;
+extern s32 trackToSendRecord;
 }
 
 // ---- the unit ----
@@ -83,7 +83,7 @@ void ShareHostScreen::leave(int arg) {
         // REVISIT: the item's text word read as the name.
         ((DataShareConfirmScreen*)stateMachine->getState(0x49))
             ->setTrack(it->entryIndex, it->unk_14, (const char*)it->text);
-        data_ov003_02126e0c = it->entryIndex;
+        trackToSendRecord = it->entryIndex;
     }
     FrontEndSavedTrackScreen::leave(arg);
 }

@@ -111,13 +111,18 @@ struct VehicleSelectScreen : CarViewerScreen {
 // defined in the file (not their names, uses or the order of the other declarations); the ROM's order (0x02126e40,
 // e48, e50, e58) came with the two unused ints between them and the pointer after them, which stand in for whatever
 // else the original file defined. Nothing refers to the ints; the link drops them.
-static Unk_Vec2 data_ov003_02126e50(FX32_CONST(128), FX32_CONST(20));
+// EVIDENCE: VehicleSelectScreen's carNameText. Was data_ov003_02126e50.
+static Unk_Vec2 vehicleSelectCarNameTextPos(FX32_CONST(128), FX32_CONST(20));
 static int Unk_ov003_0210e5d0_unused1;
-static Unk_Vec2 data_ov003_02126e48(FX32_CONST(128), FX32_CONST(184));
+// EVIDENCE: VehicleSelectScreen's skinText. Was data_ov003_02126e48.
+static Unk_Vec2 vehicleSelectSkinTextPos(FX32_CONST(128), FX32_CONST(184));
 static int Unk_ov003_0210e5d0_unused0;
-static Unk_Vec2 data_ov003_02126e58(FX32_CONST(10), FX32_CONST(90));
-static Unk_Vec2 data_ov003_02126e40(FX32_CONST(240), FX32_CONST(90));
-const char* data_ov003_021249f8 = "FE/Cell/FrontEnd";
+// EVIDENCE: VehicleSelectScreen's left arrow button (0x3f0). Was data_ov003_02126e58.
+static Unk_Vec2 vehicleSelectLeftArrowPos(FX32_CONST(10), FX32_CONST(90));
+// EVIDENCE: VehicleSelectScreen's right arrow button (0x3f1). Was data_ov003_02126e40.
+static Unk_Vec2 vehicleSelectRightArrowPos(FX32_CONST(240), FX32_CONST(90));
+// EVIDENCE: "FE/Cell/FrontEnd": VehicleSelectScreen's sprite palette on both screens. Was data_ov003_021249f8.
+const char* vehicleSelectCellName = "FE/Cell/FrontEnd";
 
 // The record of the current profile (as src/unk_020b536c.cpp reads it).
 // Read through a cast, as there; the entry holds Profile (src/unk_02042600.h: SaveTables::tables[profile * 3]).
@@ -191,8 +196,8 @@ void VehicleSelectScreen::enter(int arg) {
     removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
     removeBackgrounds(backgroundFader, &backgroundFader->screens[1]);
     CarViewerScreen::enter(arg);
-    graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov003_021249f8), 1);
-    graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov003_021249f8), 0);
+    graphicsManager->setSpritePalette(NameId<SpriteNames>(vehicleSelectCellName), 1);
+    graphicsManager->setSpritePalette(NameId<SpriteNames>(vehicleSelectCellName), 0);
     showBackground(backgroundFader, &backgroundFader->screens[0],
                         NameId<MapNames>("FrontEnd/screen/VehicleSelectBackGround"), 2);
     showBackground(backgroundFader, &backgroundFader->screens[1],
@@ -208,15 +213,15 @@ void VehicleSelectScreen::enter(int arg) {
     buttonMenu->addNode(makeBButton(p, 0x19));
     buttonMenu->addNode(makeLButton(p, 0x1a));
     buttonMenu->addNode(makeRButton(p, 0x1b));
-    Unk_Ptr<MenuNode> left = makeButton(uiFactory, 0x15, 0x3f0, 0x20, data_ov003_02126e58);
+    Unk_Ptr<MenuNode> left = makeButton(uiFactory, 0x15, 0x3f0, 0x20, vehicleSelectLeftArrowPos);
     left->unk_50 = 0;
     buttonMenu->addNode(left);
-    Unk_Ptr<MenuNode> right = makeButton(uiFactory, 0x16, 0x3f1, 0x10, data_ov003_02126e40);
+    Unk_Ptr<MenuNode> right = makeButton(uiFactory, 0x16, 0x3f1, 0x10, vehicleSelectRightArrowPos);
     right->unk_50 = 0;
     buttonMenu->addNode(right);
-    carNameText = makeTextByName(uiFactory, "", data_ov003_02126e50.x, data_ov003_02126e50.y, 1, 1, 2, 0xa0000);
+    carNameText = makeTextByName(uiFactory, "", vehicleSelectCarNameTextPos.x, vehicleSelectCarNameTextPos.y, 1, 1, 2, 0xa0000);
     buttonMenu->addNode(toNodePtr(carNameText.ptr));
-    skinText = makeTextByName(uiFactory, "", data_ov003_02126e48.x, data_ov003_02126e48.y, 1, 1, 2, 0xfc000);
+    skinText = makeTextByName(uiFactory, "", vehicleSelectSkinTextPos.x, vehicleSelectSkinTextPos.y, 1, 1, 2, 0xfc000);
     buttonMenu->addNode(toNodePtr(skinText.ptr));
     fx32 x = 0x32000;
     for (int i = 0; i < 3; i++) {

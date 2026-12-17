@@ -2,8 +2,8 @@ OS_IRQTable kind:data(any) addr:0x027e0000
 data_027e0021 kind:data(any) addr:0x027e0021
 loadingPaletteRising kind:data(any) addr:0x027e0058
 loadingPaletteLevel kind:data(any) addr:0x027e005c
-data_027e0060 kind:data(any) addr:0x027e0060
-data_027e00a4 kind:data(any) addr:0x027e00a4
+worldSoundPanByAngle kind:data(any) addr:0x027e0060
+worldSoundVolumeByAngle kind:data(any) addr:0x027e00a4
 data_027e0128 kind:data(any) addr:0x027e0128
 data_027e012c kind:data(any) addr:0x027e012c
 data_027e0130 kind:data(any) addr:0x027e0130
@@ -67,8 +67,8 @@ worldSoundsObject kind:bss addr:0x027e088c
 drawingContext kind:bss addr:0x027e0890
 jointHandler kind:bss addr:0x027e0894
 currentMaterialHandler kind:bss addr:0x027e0898
-data_027e089c kind:bss addr:0x027e089c
-data_027e08a0 kind:bss addr:0x027e08a0
+subObjPaletteState kind:bss addr:0x027e089c
+mainObjPaletteState kind:bss addr:0x027e08a0
 data_027e08a4 kind:bss addr:0x027e08a4
 affineCountSub kind:bss addr:0x027e08a8
 affineCountMain kind:bss addr:0x027e08ac
@@ -80,7 +80,7 @@ NNS_G3dFuncAnmMatNsBtpDefault kind:bss addr:0x027e08d4
 NNS_G3dGlb kind:bss addr:0x027e08d8
 NNS_G3dRS kind:bss addr:0x027e0b3c
 drawingShader kind:bss addr:0x027e0b40
-data_027e0b44 kind:bss addr:0x027e0b44
+cameraInModelSpace kind:bss addr:0x027e0b44
 data_027e0b74 kind:bss addr:0x027e0b74
 padInput kind:bss addr:0x027e0ba4
 playerCarList kind:bss addr:0x027e0ba8
@@ -88,10 +88,10 @@ cameraManager kind:bss addr:0x027e0bac
 trackObjectSetup kind:bss addr:0x027e0bb0
 playerManager kind:bss addr:0x027e0bb4
 trackScene kind:bss addr:0x027e0bb8
-data_027e0bbc kind:bss addr:0x027e0bbc
+usLanguageButtonPos kind:bss addr:0x027e0bbc
 data_027e0bc4 kind:bss addr:0x027e0bc4
 data_027e0bcc kind:bss addr:0x027e0bcc
-data_027e0bd4 kind:bss addr:0x027e0bd4
+languageButtonPos kind:bss addr:0x027e0bd4
 data_027e0bdc kind:bss addr:0x027e0bdc
 data_027e0be4 kind:bss addr:0x027e0be4
 data_027e0bec kind:bss addr:0x027e0bec

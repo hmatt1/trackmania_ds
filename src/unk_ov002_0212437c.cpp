@@ -174,7 +174,9 @@ const u8* rotateShapeGrid(u8 rot, TrackPieceShape* shape);
 // EVIDENCE: envCost's limit by raceSetup->environment (editorGridIsFull, editorGridEnvCostLevel). Was
 //   data_ov002_0212b784.
 static const s32 envCostLimits[3] = { 310, 300, 290 };
-static const s32 data_ov002_0212b790[16] = {
+// EVIDENCE: by grid height: the cost a piece's pillars add (twice for envCost <= 5) in editorGridAddPiece/RemovePiece.
+//   Was data_ov002_0212b790.
+static const s32 pillarCostByHeight[16] = {
     0, 2, 2, 4, 2, 4, 4, 5, 2, 4, 4, 5, 4, 5, 4, 6
 };
 
@@ -488,11 +490,11 @@ extern "C" EditorUndoEntry* editorGridAddPiece(
                 y = 15;
             }
             if (pinfo->envCost > 5) {
-                add2 += data_ov002_0212b790[y];
-                add1 += data_ov002_0212b790[y];
+                add2 += pillarCostByHeight[y];
+                add1 += pillarCostByHeight[y];
             } else {
-                add2 += data_ov002_0212b790[y] * 2;
-                add1 += data_ov002_0212b790[y] * 2;
+                add2 += pillarCostByHeight[y] * 2;
+                add1 += pillarCostByHeight[y] * 2;
             }
         }
         self->cost += add1;
@@ -609,11 +611,11 @@ extern "C" BOOL editorGridRemovePiece(
                 y = 15;
             }
             if (pinfo->envCost > 5) {
-                sub2 += data_ov002_0212b790[y];
-                sub1 += data_ov002_0212b790[y];
+                sub2 += pillarCostByHeight[y];
+                sub1 += pillarCostByHeight[y];
             } else {
-                sub2 += data_ov002_0212b790[y] * 2;
-                sub1 += data_ov002_0212b790[y] * 2;
+                sub2 += pillarCostByHeight[y] * 2;
+                sub1 += pillarCostByHeight[y] * 2;
             }
         }
         self->cost -= sub1;

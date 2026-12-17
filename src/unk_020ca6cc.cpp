@@ -60,8 +60,10 @@ struct OverwriteQueryScreen {
 // ---- the unit ----
 
 // The places of makeBlockTexts's two texts, built by the file's __sinit (0x020d42dc).
-static Unk_Vec2 data_020ffd88(0xf7000, 0x41000);
-static Unk_Vec2 data_020ffd90(0xf7000, 0x50000);
+// EVIDENCE: SaveTrackScreen::makeBlockTexts's "CustomDataBlocks" text. Was data_020ffd88.
+static Unk_Vec2 saveTrackBlockCountTextPos(0xf7000, 0x41000);
+// EVIDENCE: SaveTrackScreen::makeBlockTexts's "CustomDataAvailableBlocks" text. Was data_020ffd90.
+static Unk_Vec2 saveTrackAvailableTextPos(0xf7000, 0x50000);
 
 #include <nitro/code32.h>
 
@@ -173,8 +175,8 @@ void SaveTrackScreen::makeBlockTexts(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     formatString(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cabfc_text("CustomDataBlocks"));
     int count = savedTracks->freeSlotCount();
     formatString(avail, 0x100, "%s %d", func_020cabfc_text("CustomDataAvailableBlocks"), count);
-    a.ptr->addNode(makeText(uiFactory, blocks, data_020ffd88.x, data_020ffd88.y, 0, 2, 0, 0xfc000));
-    a.ptr->addNode(makeText(uiFactory, avail, data_020ffd90.x, data_020ffd90.y, 0, 2, 0, 0xfc000));
+    a.ptr->addNode(makeText(uiFactory, blocks, saveTrackBlockCountTextPos.x, saveTrackBlockCountTextPos.y, 0, 2, 0, 0xfc000));
+    a.ptr->addNode(makeText(uiFactory, avail, saveTrackAvailableTextPos.x, saveTrackAvailableTextPos.y, 0, 2, 0, 0xfc000));
 }
 
 s32 SaveTrackScreen::blankSlotEntry() {

@@ -75,8 +75,8 @@ extern u16 mainTextMap[64][32];
 extern u32 fontNclr;
 extern u32 fontNcgr;
 extern u32 objCharShift[2];
-extern u32 data_027e089c;
-extern u32 data_027e08a0;
+extern u32 subObjPaletteState;
+extern u32 mainObjPaletteState;
 extern s32 loadingPaletteLevel;
 
 void beginOamFrame(void);
@@ -197,12 +197,12 @@ static inline NNSG3dResMdlInfo* NNS_G3dGetMdlInfo(const NNSG3dResMdl* mdl) {
 #include "unk_020fc150.h"
 #include "unk_020fc1b4.h"
 
-// EVIDENCE: gets or makes the VideoPlayer (data_020fc1b4). Was getUnk_020fc1b4.
+// EVIDENCE: gets or makes the VideoPlayer (videoPlayerInstance). Was getUnk_020fc1b4.
 static inline VideoPlayer* getVideoPlayer() {
-    if (data_020fc1b4 == 0) {
-        data_020fc1b4 = new VideoPlayer();
+    if (videoPlayerInstance == 0) {
+        videoPlayerInstance = new VideoPlayer();
     }
-    return data_020fc1b4;
+    return videoPlayerInstance;
 }
 // EVIDENCE: gets or makes debugDraw (as src/unk_0206daa8.cpp's getDebugDraw). Was getUnk_020f5728.
 static inline DebugDraw* getDebugDraw() {
@@ -234,6 +234,8 @@ extern "C" LayerList* layerList;
 extern "C" LinePaletteTransfer linePaletteTransfers[3];
 // EVIDENCE: setLinePalette's three LinePaletteTransfers (hblankHandler, onVBlank run them). Was data_027e04b0.
 LinePaletteTransfer linePaletteTransfers[3];
+// NOTE: the frame code's copy of mirrored (the billboards' and particles' mirror flag); kept as data_027e049c because
+//   the vendor file src/vendor/nns_g3d/src/sbc_tm.c reads it by that name.
 u8 data_027e049c;  // the mirror flag (mirrored)
 extern "C" GraphicsManager* graphicsManagerObject;
 // EVIDENCE: NitroMain's own pointer to the GraphicsManager it creates (as the class, where graphicsManager is the
@@ -2609,18 +2611,18 @@ void GraphicsManager::setSpritePalette(const NameId<SpriteNames>& id, int which)
             MIi_CpuCopy16(o->paletteData->unk_0C, t.paletteMemory, 0x200);
         }
         if (which) {
-            data_027e089c = 2;
+            subObjPaletteState = 2;
         } else {
-            data_027e08a0 = 2;
+            mainObjPaletteState = 2;
         }
     }
 }
 
 void GraphicsManager::clearSpritePalette(BOOL which) {
     if (which) {
-        data_027e089c = 0;
+        subObjPaletteState = 0;
     } else {
-        data_027e08a0 = 0;
+        mainObjPaletteState = 0;
     }
 }
 

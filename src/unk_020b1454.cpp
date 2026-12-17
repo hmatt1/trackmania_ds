@@ -30,7 +30,7 @@ struct RaceTrack {
 
 extern "C" {
 extern RaceTrack* raceTrack;
-extern Unk_Vec2 data_020ffd1c;
+extern Unk_Vec2 hudMessageTextOffset;
 
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 Unk_Vec2 hudTimerGetSize(int a);
@@ -43,11 +43,15 @@ Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 // ---- the unit ----
 
 extern "C" {
-const char* data_020e2f00 = "HUD/cell/HUD_Small";
-const char* data_020e2f04 = "HUD/cell/HUD_UI_palette";
+// EVIDENCE: "HUD/cell/HUD_Small", Speedometer's cell (create, and loadSprite). Was data_020e2f00.
+const char* speedometerCellName = "HUD/cell/HUD_Small";
+// EVIDENCE: "HUD/cell/HUD_UI_palette", Speedometer's palette (create). Was data_020e2f04.
+const char* speedometerPaletteName = "HUD/cell/HUD_UI_palette";
 }
 
-static const s32 data_020db504[10] = {11, 11, 11, 11, 11, 11, 11, 11, 11, 11};
+// EVIDENCE: the width of each digit 0..9 Speedometer::update steps x back by before placing the digit's sprite. Was
+//   data_020db504.
+static const s32 speedDigitWidths[10] = {11, 11, 11, 11, 11, 11, 11, 11, 11, 11};
 
 // ---- Speedometer ----
 
@@ -58,8 +62,8 @@ Speedometer::~Speedometer() {
 }
 
 void Speedometer::create(int mode) {
-    H cell(data_020e2f00);
-    H palette(data_020e2f04);
+    H cell(speedometerCellName);
+    H palette(speedometerPaletteName);
     RefPtr<Layer> layer = application->getLayer(0);
     // REVISIT: a switch gives the ROM's order of the two values (0 first), as in src/unk_020cdb94.cpp.
     BOOL flag;
@@ -77,7 +81,7 @@ void Speedometer::create(int mode) {
         digits[i]->visible = 0;
         layer->addVisual(digits[i].ptr);
     }
-    graphicsManager->loadSprite(H(data_020e2f00));
+    graphicsManager->loadSprite(H(speedometerCellName));
     created = 1;
 }
 
@@ -126,7 +130,7 @@ void Speedometer::update() {
                 }
                 digits[j]->visible = 1;
                 digits[j]->setCell(d[j]);
-                x -= (fx32)((data_020db504[d[j]] << 12) + 0.5);
+                x -= (fx32)((speedDigitWidths[d[j]] << 12) + 0.5);
                 digits[j]->setPos(x, 0xb3000);
             }
         }

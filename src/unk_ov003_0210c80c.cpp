@@ -75,7 +75,8 @@ struct StatisticsPageScreen : FrontEndScreen {
 #include <nitro/codereset.h>
 
 // The place of the titles (set by __sinit_ov003_02121a54).
-static Unk_Vec2 data_ov003_02126e38(FX32_CONST(128), FX32_CONST(25));
+// EVIDENCE: the place of each statistics page's title ("StatisticsRaceRecordsTitle" ...). Was data_ov003_02126e38.
+static Unk_Vec2 statisticsTitlePos(FX32_CONST(128), FX32_CONST(25));
 
 // The third save table (as in src/unk_ov003_02100c3c.cpp).
 static inline ProfileProgress* Unk_ov003_0210c80c_rec() {
@@ -161,31 +162,31 @@ void StatisticsPageScreen::updateScreen(int arg) {
 void StatisticsPageScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     switch (index) {
     case 0x89:
-        a.ptr->addNode(makeTextByName(uiFactory, "StatisticsRaceRecordsTitle", data_ov003_02126e38.x,
-                                           data_ov003_02126e38.y, 1, 1, 0, FX32_CONST(252)));
+        a.ptr->addNode(makeTextByName(uiFactory, "StatisticsRaceRecordsTitle", statisticsTitlePos.x,
+                                           statisticsTitlePos.y, 1, 1, 0, FX32_CONST(252)));
         addPlayCounts(a, 0);
         addRecords(b, 0);
         break;
     case 0x8a:
-        a.ptr->addNode(makeTextByName(uiFactory, "StatisticsPlatformRecordsTitle", data_ov003_02126e38.x,
-                                           data_ov003_02126e38.y, 1, 1, 0, FX32_CONST(252)));
+        a.ptr->addNode(makeTextByName(uiFactory, "StatisticsPlatformRecordsTitle", statisticsTitlePos.x,
+                                           statisticsTitlePos.y, 1, 1, 0, FX32_CONST(252)));
         addPlayCounts(a, 2);
         addRecords(b, 2);
         break;
     case 0x8b:
-        a.ptr->addNode(makeTextByName(uiFactory, "StatisticsPuzzleRecordsTitle", data_ov003_02126e38.x,
-                                           data_ov003_02126e38.y, 1, 1, 0, FX32_CONST(252)));
+        a.ptr->addNode(makeTextByName(uiFactory, "StatisticsPuzzleRecordsTitle", statisticsTitlePos.x,
+                                           statisticsTitlePos.y, 1, 1, 0, FX32_CONST(252)));
         addPlayCounts(a, 1);
         addRecords(b, 1);
         break;
     case 0x8c:
-        a.ptr->addNode(makeTextByName(uiFactory, "StatisticsPerformanceTitle", data_ov003_02126e38.x,
-                                           data_ov003_02126e38.y, 1, 1, 0, FX32_CONST(252)));
+        a.ptr->addNode(makeTextByName(uiFactory, "StatisticsPerformanceTitle", statisticsTitlePos.x,
+                                           statisticsTitlePos.y, 1, 1, 0, FX32_CONST(252)));
         addPerformance(a, b);
         break;
     case 0x8d:
-        a.ptr->addNode(makeTextByName(uiFactory, "StatisticsRecentPlayersTitle", data_ov003_02126e38.x,
-                                           data_ov003_02126e38.y, 1, 1, 0, FX32_CONST(252)));
+        a.ptr->addNode(makeTextByName(uiFactory, "StatisticsRecentPlayersTitle", statisticsTitlePos.x,
+                                           statisticsTitlePos.y, 1, 1, 0, FX32_CONST(252)));
         addRecentPlayers(a, b);
         break;
     }

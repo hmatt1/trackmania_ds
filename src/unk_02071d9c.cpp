@@ -675,7 +675,7 @@ void NNS_G3dAnmObjEnableID(NNSG3dAnmObj* pAnmObj, int id);
 void NNS_G3dAnmObjDisableID(NNSG3dAnmObj* pAnmObj, int id);
 void NNS_G3dGlbFlushP_TM(void);
 void NNS_G3dGeSendDL(const void* pDL, u32 size);
-extern MtxFx43 data_027e0b44;
+extern MtxFx43 cameraInModelSpace;
 extern MtxFx43 data_027e0b74;
 extern VisualShader* drawingShader;
 }
@@ -874,8 +874,8 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
         MtxFx43 m;
         MI_CpuCopyFast(&c->visual->matrix, &m, sizeof(MtxFx43));
         MTX_Inverse43(&m, &m);
-        MI_CpuCopyFast(&((Camera*)graphicsManagerObject->currentCamera)->matrix, &data_027e0b44, sizeof(MtxFx43));
-        MTX_Concat43(&data_027e0b44, &m, &data_027e0b44);
+        MI_CpuCopyFast(&((Camera*)graphicsManagerObject->currentCamera)->matrix, &cameraInModelSpace, sizeof(MtxFx43));
+        MTX_Concat43(&cameraInModelSpace, &m, &cameraInModelSpace);
         if (c->unk_75) {
             VecFx32 s;
             VecFx32 t;

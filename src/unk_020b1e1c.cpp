@@ -43,7 +43,9 @@ Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 // ---- the unit ----
 
 // The third text's offset; built by the file's __sinit (0x020d41d4).
-static Unk_Vec2 data_020ffd1c(0x2000, 0x2000);
+// EVIDENCE: (2, 2): HudMessages::create puts its third text (depth 1) this far from the second's place. Was
+//   data_020ffd1c.
+static Unk_Vec2 hudMessageTextOffset(0x2000, 0x2000);
 
 // REVISIT: the race object's parts are reached through these casts (src/unk_ov002_0212e5c0.h keeps them as bytes).
 static inline Unk_Ptr<Menu>& Unk_020b1454_layer(RaceHud* race, int off) {
@@ -82,7 +84,7 @@ void HudMessages::create(int mode) {
     unk_10 = makeTextByName(fonts, "", 0x80000, 0x70000, 3, 1, 0, 0xfc000);
     unk_10->setPaletteOffset(7);
     layer->addNode(toNodePtr(unk_10.ptr));
-    unk_14 = makeTextByName(fonts, "", data_020ffd1c.x + 0x80000, data_020ffd1c.y + 0x70000, 3, 1, 0, 0xfc000);
+    unk_14 = makeTextByName(fonts, "", hudMessageTextOffset.x + 0x80000, hudMessageTextOffset.y + 0x70000, 3, 1, 0, 0xfc000);
     unk_14->depth = 1;
     layer->addNode(toNodePtr(unk_14.ptr));
     created = 1;

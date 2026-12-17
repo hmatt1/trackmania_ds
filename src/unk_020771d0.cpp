@@ -49,10 +49,16 @@ extern "C" HeapControl* heapControl;
 // used elsewhere).
 extern "C" {
 HeapControl heapControlObject;  // EVIDENCE: the one HeapControl, built by this unit's __sinit; heapControl points to it. Was data_020fc0cc.
-u32 data_020fc0c8;
-u8* data_020fc0c4;
-u32 data_020fc0d0;
-u32 data_020fc0bc;
+// EVIDENCE: initMainHeap: the main arena's size (32-byte aligned hi - lo). Was data_020fc0c8.
+u32 mainArenaSize;
+// EVIDENCE: the block MORECORE (func_02077218) takes from the main arena's heap on its first call. Was data_020fc0c4.
+u8* moreCoreBlock;
+// EVIDENCE: the size of moreCoreBlock (the heap's largest free block less 0x800); heapFreeBytes subtracts dlmalloc's
+//   in-use bytes from it. Was data_020fc0d0.
+u32 moreCoreBlockSize;
+// EVIDENCE: the bytes MORECORE (func_02077218) has handed out of moreCoreBlock; each call adds its size. Was
+//   data_020fc0bc.
+u32 moreCoreUsed;
 OSHeapHandle mainHeap;  // EVIDENCE: the main arena's heap (initMainHeap); src/unk_0206472c.cpp allocates from it. Was data_020fc0c0.
 }
 
@@ -65,7 +71,7 @@ inline HeapControl::HeapControl() {
 extern "C" void initMainHeap(void) {
     void* lo = (void*)(((u32)OS_GetArenaLo(OS_ARENA_MAIN) + 0x1f) & ~0x1f);
     void* hi = (void*)((u32)OS_GetArenaHi(OS_ARENA_MAIN) & ~0x1f);
-    data_020fc0c8 = (u32)hi - (u32)lo;
+    mainArenaSize = (u32)hi - (u32)lo;
     lo = OS_InitAlloc(OS_ARENA_MAIN, lo, hi, 1);
     OS_SetArenaLo(OS_ARENA_MAIN, lo);
     mainHeap = OS_CreateHeap(OS_ARENA_MAIN, lo, hi);
@@ -104,11 +110,11 @@ struct MallInfo {
 
 extern "C" MallInfo dlmallinfo(void);
 
-// EVIDENCE: data_020fc0d0 (the block MORECORE took) less dlmallinfo's in-use bytes; GraphicsManager::getFreeMemory
+// EVIDENCE: moreCoreBlockSize (the block MORECORE took) less dlmallinfo's in-use bytes; GraphicsManager::getFreeMemory
 //   returns it. Was func_02077294.
 extern "C" int heapFreeBytes(void) {
     MallInfo a = dlmallinfo();
-    return data_020fc0d0 - a.unk_1C;
+    return moreCoreBlockSize - a.unk_1C;
 }
 
 extern "C" void func_02077290(int a) {}
@@ -132,13 +138,13 @@ void operator delete[](void* p) {
 // NOTE: dlmalloc's MORECORE (src/vendor/dlmalloc/tm_dlconf.h names it): kept as func_02077218, as the vendor file is
 //   not edited.
 extern "C" void* func_02077218(u32 size) {
-    u32 off = data_020fc0bc;
-    if (data_020fc0c4 == 0) {
-        data_020fc0d0 = OS_GetMaxFreeSize(OS_ARENA_MAIN, mainHeap) - 0x800;
-        data_020fc0c4 = (u8*)OS_AllocFromHeap(OS_ARENA_MAIN, mainHeap, data_020fc0d0);
+    u32 off = moreCoreUsed;
+    if (moreCoreBlock == 0) {
+        moreCoreBlockSize = OS_GetMaxFreeSize(OS_ARENA_MAIN, mainHeap) - 0x800;
+        moreCoreBlock = (u8*)OS_AllocFromHeap(OS_ARENA_MAIN, mainHeap, moreCoreBlockSize);
     }
-    data_020fc0bc += size;
-    return data_020fc0c4 + off;
+    moreCoreUsed += size;
+    return moreCoreBlock + off;
 }
 
 extern "C" void* game_malloc(u32 size) {

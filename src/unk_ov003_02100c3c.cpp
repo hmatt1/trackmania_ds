@@ -10,7 +10,7 @@
 // "EnvironmentRallyButton", environments 0..2); an environment the progression tables (progression, isEnvironmentLocked)
 // say is locked leads to 0x95 instead (only for index 0x60), and choosing it (vf15/vf16 call vf29) shows a message
 // with the medals still needed for the menu state's difficulty. For index 0x60 each item also gets a medal mark
-// (unk_30) from the third save table and the place data_ov003_02126de0, and vf8 draws the medal counts
+// (unk_30) from the third save table and the place environmentMedalMarkPos, and vf8 draws the medal counts
 // (drawMedalCounts). vf23 stores the chosen environment in the menu state (menuStateSetEnvironment).
 // The object starts with the copies of the base's inline functions (D1, vf10, vf11, D0), then the derived classes'
 // constructors and the base's Thumb functions in the reverse of their order here, then the derived classes' copies.
@@ -94,7 +94,8 @@ struct EnvironmentSelectScreen : FrontEndMenuScreen {
 #include <nitro/codereset.h>
 
 // The place of the medal mark (set by __sinit_ov003_02121900).
-static Unk_Vec2 data_ov003_02126de0(FX32_CONST(6), FX32_CONST(19));
+// EVIDENCE: EnvironmentSelectScreen: an item's medal mark place (spritePos). Was data_ov003_02126de0.
+static Unk_Vec2 environmentMedalMarkPos(FX32_CONST(6), FX32_CONST(19));
 
 static inline const char* Unk_ov003_02100c3c_text(const char* name) {
     TextTable* t = textTable;
@@ -153,8 +154,8 @@ void EnvironmentSelectScreen::addEnvironmentItem(FrontEndMenuItems* items, int e
         } else if (w & 8) {
             item.sprite = 0x85;
         }
-        item.spritePos.x = data_ov003_02126de0.x;
-        item.spritePos.y = data_ov003_02126de0.y;
+        item.spritePos.x = environmentMedalMarkPos.x;
+        item.spritePos.y = environmentMedalMarkPos.y;
     }
     items->push_back(item);
 }

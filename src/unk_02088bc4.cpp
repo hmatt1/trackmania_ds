@@ -94,8 +94,12 @@ extern s16 objHeights[16];
 // EVIDENCE: the pool of Visual2dTileMapContextAffine, named "dsVisual2dTileMapContextAffine". Was data_020ff9b0.
 ObjectPool affineMapContextPool(2, "dsVisual2dTileMapContextAffine");
 
-static u8 data_020ff9a0;
-static u8 data_020ff9dc[0x100];
+// EVIDENCE: which of charConvertBuffers' four slots the next converted character uses (0..3, stepped after each DMA).
+//   Was data_020ff9a0.
+static u8 charConvertIndex;
+// EVIDENCE: the slots a sprite character is converted into (each nibble | 0x90) before MI_DmaCopy16 to the affine
+//   map's VRAM. Was data_020ff9dc.
+static u8 charConvertBuffers[0x100];
 
 // Whether the screen table entry holds a loaded screen.
 static inline bool Unk_02089b20_loaded(const ResourceHandle<MapScreenTable>& t) {
@@ -363,7 +367,7 @@ void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContext
         *sp = slot;
         for (u32 k = 0; k < size >> 5; k++) {
             if (used[k]) {
-                u8* buf = &data_020ff9dc[data_020ff9a0 * 32];
+                u8* buf = &charConvertBuffers[charConvertIndex * 32];
                 // REVISIT: a copy of chr so the loop loads it once (chr's address is taken, so read directly it is
                 // reloaded on every pass, and the ROM's spill of the second 0 and its frame do not come out).
                 // The source index is m / 2, not a counter of its own.
@@ -376,7 +380,7 @@ void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContext
                     buf[m + 1] = hi | (hi ? 0x90 : 0);
                 }
                 MI_DmaCopy16(3, buf, vram, 64);
-                data_020ff9a0 = (data_020ff9a0 + 1) % 4;
+                charConvertIndex = (charConvertIndex + 1) % 4;
                 vram += 64;
                 p->nextFreeChar++;
                 if (p->nextFreeChar > 223) {

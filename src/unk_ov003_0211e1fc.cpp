@@ -5,7 +5,7 @@
 // 0x02042b70 creates (src/unk_02042a10.cpp). The profile select (0x0211ec74's object) gives it the profile
 // (setSlot, slot). Its vf25 makes three items: "ProfilePlayButton" (screen 5), "ProfileBackupButton" (0x90,
 // or 0x98 when no profile is free) and "ProfileEraseButton" (0xd), back to 0x90; vf8 shows the profile's name, its
-// coins ("[%uc]") and its medal counts (drawMedalCounts at data_ov003_02126e98); vf23 on play makes the profile
+// coins ("[%uc]") and its medal counts (drawMedalCounts at profileMedalCountsPos); vf23 on play makes the profile
 // the current one (with its language), on backup copies it to the first free profile (func_02042568), on erase tells
 // the delete data screen which profile (deleteDataScreenSetTarget). vf3 entered from the name entry (8) marks the profile
 // as named and gives it the texts' language.
@@ -74,7 +74,8 @@ struct ProfileSlotMenuScreen : FrontEndMenuScreen {
 #include <nitro/codereset.h>
 
 // The place of the medal counts (set by __sinit_ov003_02121b5c).
-static Unk_Vec2 data_ov003_02126e98(FX32_CONST(140), FX32_CONST(70));
+// EVIDENCE: ProfileSlotMenuScreen's drawMedalCounts place. Was data_ov003_02126e98.
+static Unk_Vec2 profileMedalCountsPos(FX32_CONST(140), FX32_CONST(70));
 
 // The save tables' object i of the current profile.
 #define UNK_OV003_0211E1FC_REC(q, i) ((q)->tables[(q)->profile * 3 + (i)].table)
@@ -170,7 +171,7 @@ void ProfileSlotMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeText(uiFactory, coins, FX32_CONST(3), FX32_CONST(70), 1, 0, 0, FX32_CONST(252)));
     ProfileProgress* rec = (ProfileProgress*)UNK_OV003_0211E1FC_REC(saveTables, 2);
     drawMedalCounts(this, a, rec->getMedalCount(2, 9), rec->getMedalCount(1, 9), rec->getMedalCount(0, 9),
-                        &Unk_Vec2(data_ov003_02126e98));
+                        &Unk_Vec2(profileMedalCountsPos));
     q->profile = cur;
 }
 

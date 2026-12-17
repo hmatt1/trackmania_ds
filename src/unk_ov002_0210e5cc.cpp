@@ -91,8 +91,10 @@ Unk_Vec2 hudTimerGetSize(int a);
 void hudTimerReset(HudTimer* p);
 }
 
-static const char* data_ov002_0212d214 = "Fonts/Cell/Font28";
-static const char* data_ov002_0212d210 = "Fonts/Cell/Font40";
+// EVIDENCE: "Fonts/Cell/Font28": HudTimer's small digit font (createSprites with e set). Was data_ov002_0212d214.
+static const char* hudTimerFont28 = "Fonts/Cell/Font28";
+// EVIDENCE: "Fonts/Cell/Font40": HudTimer's large digit font (createSprites). Was data_ov002_0212d210.
+static const char* hudTimerFont40 = "Fonts/Cell/Font40";
 
 HudTimer::HudTimer() {
     time.seconds = 0;
@@ -107,8 +109,8 @@ HudTimer::HudTimer() {
     palette = 0;
     dashes = 0;
     resetTime = 0;
-    graphicsManager->loadSprite(H(data_ov002_0212d214));
-    graphicsManager->loadSprite(H(data_ov002_0212d210));
+    graphicsManager->loadSprite(H(hudTimerFont28));
+    graphicsManager->loadSprite(H(hudTimerFont40));
 }
 
 HudTimer::~HudTimer() {
@@ -132,9 +134,9 @@ void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 
     H pal("HUD/cell/HUD_UI_palette");
     H font;
     if (e) {
-        font.assign(data_ov002_0212d214);
+        font.assign(hudTimerFont28);
     } else {
-        font.assign(data_ov002_0212d210);
+        font.assign(hudTimerFont40);
     }
     for (int i = 0; i < 8; i++) {
         RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite();

@@ -2,14 +2,15 @@
 // (.data), 0x020fc04c..0x020fc084 (.bss): one translation unit, Thumb.
 //
 // dsPackedFile (src/unk_02076d24.h): a file of the zip the file system fileSystem opened, read through a handle
-// of its own on the zip; and its pool data_020fc058. The object's functions come in the reverse of their order here.
+// of its own on the zip; and its pool packedFilePool. The object's functions come in the reverse of their order here.
 #include <nitro.h>
 
 #include "unk_02076d24.h"
 #include "unk_020f5720.h"
 #include "game_unzip.h"
 
-ObjectPool data_020fc058(8, "dsPackedFile");
+// EVIDENCE: the pool "dsPackedFile": dsPackedFile's new/delete use it. Was data_020fc058.
+ObjectPool packedFilePool(8, "dsPackedFile");
 
 dsPackedFile::dsPackedFile(const char* name, u8 wait) : opened(0), bytesRead(0), waitForLoader(wait) {
     FileSystem* fs = fileSystem;

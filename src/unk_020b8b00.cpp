@@ -109,11 +109,13 @@ void Unk_freeVector(std::vector<T>& v) {
 }
 
 // The colours cyclePalette cycles through (.rodata 0x020db554).
-static const u16 data_020db554[16] = {0x7c00, 0x7c80, 0x7d00, 0x7d80, 0x7e00, 0x7e80, 0x7f00, 0x7f80,
+// EVIDENCE: the 16 colours cyclePalette (MenuScreen) steps through into three BG palette entries. Was data_020db554.
+static const u16 menuCycleColors[16] = {0x7c00, 0x7c80, 0x7d00, 0x7d80, 0x7e00, 0x7e80, 0x7f00, 0x7f80,
                                       0x7fe0, 0x7f80, 0x7f00, 0x7e80, 0x7e00, 0x7d80, 0x7d00, 0x7c80};
 
 // The place of a row's kind 130 node (addItemSprites); built by the file's __sinit (0x020d41e8).
-static Unk_Vec2 data_020ffd24(-0x1bfff, 0x1000);
+// EVIDENCE: where MenuScreen::addItemSprites puts each row's sprite 130 (0x82). Was data_020ffd24.
+static Unk_Vec2 menuRowSpritePos(-0x1bfff, 0x1000);
 
 // The text of a name.
 static inline const char* Unk_textOf(const char* name) {
@@ -714,7 +716,7 @@ void MenuScreen::addItemSprites(MenuItemNodes* r, u32 i) {
         uiFactory, 148,
         Unk_Vec2((0x100000 - layout.itemRightX) + (w - (fx32)((getSpriteEntry(uiFactory, 148)->width << 12) + 0.5)), y));
     r->node.ptr->addChild(r->unk_08);
-    r->node.ptr->addChild(makeEntryNode(m, 130, data_020ffd24));
+    r->node.ptr->addChild(makeEntryNode(m, 130, menuRowSpritePos));
     if (e->sprite != 0) {
         r->node.ptr->addChild(
             makeEntryNode(m, e->sprite, Unk_Vec2(e->spritePos.x - r->node.ptr->getPos().x, e->spritePos.y)));
@@ -734,7 +736,7 @@ void MenuScreen::addItemSprites(MenuItemNodes* r, u32 i) {
     }
 }
 
-// EVIDENCE: steps a 16-colour cycle (data_020db554) into three BG palette entries every fourth frame; updateScreen
+// EVIDENCE: steps a 16-colour cycle (menuCycleColors) into three BG palette entries every fourth frame; updateScreen
 //   calls it at its end. Was func_020b8be4.
 // 0x020b8be4: every fourth call steps the cycle (unk_AC, 0..15) and writes three of its colours to the BG palette
 // (sub screen when unk_19 is set).
@@ -756,9 +758,9 @@ void cyclePalette(MenuScreen* p) {
             }
         }
         u16* pal = p->screensSwapped != 0 ? (u16*)0x5000200 : (u16*)0x5000600;
-        pal[0xda / 2] = data_020db554[b];
-        pal[0xdc / 2] = data_020db554[p->paletteStep];
-        pal[0xde / 2] = data_020db554[a];
+        pal[0xda / 2] = menuCycleColors[b];
+        pal[0xdc / 2] = menuCycleColors[p->paletteStep];
+        pal[0xde / 2] = menuCycleColors[a];
         p->paletteTimer = 0;
     }
 }

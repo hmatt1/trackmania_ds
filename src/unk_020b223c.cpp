@@ -30,7 +30,7 @@ struct RaceTrack {
 
 extern "C" {
 extern RaceTrack* raceTrack;
-extern Unk_Vec2 data_020ffd1c;
+extern Unk_Vec2 hudMessageTextOffset;
 
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 Unk_Vec2 hudTimerGetSize(int a);

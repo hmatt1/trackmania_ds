@@ -66,7 +66,8 @@ Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* p);
 // ---- the unit ----
 
 // The place of the name being entered (vf8), built by the file's __sinit (0x020d4374).
-static Unk_Vec2 data_020ffdcc(0x80000, 0x92000);
+// EVIDENCE: ShareNameEntryScreen's nameNode (the name typed). Was data_020ffdcc.
+static Unk_Vec2 shareNameEntryTextPos(0x80000, 0x92000);
 
 #include <nitro/code32.h>
 #include "unk_ov003_0211fbb0.h"
@@ -149,7 +150,7 @@ void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     keyboard = makeKeyboard(uiSpriteTable, 0);
     keyboard->func_vf6(textTableLanguageArg());
     b.ptr->addNode(keyboardNodePtr(keyboard.ptr));
-    nameNode = makeText(m, (char*)nameBuf, data_020ffdcc.x, data_020ffdcc.y, 2, 1, 0, 0xfc000);
+    nameNode = makeText(m, (char*)nameBuf, shareNameEntryTextPos.x, shareNameEntryTextPos.y, 2, 1, 0, 0xfc000);
     if (!one) {
         a.ptr->addNode(toNodePtr(nameNode.ptr));
     }

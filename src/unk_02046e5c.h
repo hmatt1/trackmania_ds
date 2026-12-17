@@ -733,10 +733,10 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     // EVIDENCE: the same from MapPaletteTable. Was vf71.
     virtual BOOL copyMapPalette(const NameId<MapNames>& id, void* dst, int start, int count) = 0;
     // EVIDENCE: copies the name's sprite palette (SpritePaletteTable, 0x200 bytes) into the screen's OBJ palette
-    //   (objPalettes[which]) and marks it (data_027e089c / data_027e08a0 = 2); callers pass ".../cell/..." names per
+    //   (objPalettes[which]) and marks it (subObjPaletteState / mainObjPaletteState = 2); callers pass ".../cell/..." names per
     //   screen ("HUD/cell/HUD_UI_palette", "Editor/cell/EditorTop"). Was vf72.
     virtual void setSpritePalette(const NameId<SpriteNames>& id, int which) = 0;
-    // EVIDENCE: clears setSpritePalette's mark for the screen (data_027e089c / data_027e08a0 = 0). Was vf73.
+    // EVIDENCE: clears setSpritePalette's mark for the screen (subObjPaletteState / mainObjPaletteState = 0). Was vf73.
     virtual void clearSpritePalette(BOOL which) = 0;
     // EVIDENCE: colour i of the map's palette set to v (setTileMapColor, the context made if needed); with no map,
     //   colour i of both BG palettes. Was vf74.

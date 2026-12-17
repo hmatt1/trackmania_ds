@@ -83,12 +83,14 @@ struct LanguageSelectScreen : FrontEndScreen {
 // Italian, Spanish), in DTCM.
 // REVISIT: arrays, for their order (the others' are constructed first, but placed after the US region's).
 #include <nitro/dtcm_begin.h>
-static Unk_Vec2 data_027e0bd4[5] = {
+// EVIDENCE: LanguageSelectScreen's five language buttons for region 0. Was data_027e0bd4.
+static Unk_Vec2 languageButtonPos[5] = {
     Unk_Vec2(FX32_CONST(16), FX32_CONST(30)),   Unk_Vec2(FX32_CONST(100), FX32_CONST(30)),
     Unk_Vec2(FX32_CONST(58), FX32_CONST(91)),  Unk_Vec2(FX32_CONST(184), FX32_CONST(30)),
     Unk_Vec2(FX32_CONST(142), FX32_CONST(91)),
 };
-static Unk_Vec2 data_027e0bbc[3] = {
+// EVIDENCE: LanguageSelectScreen's three language buttons for region 1 (English, French, Spanish). Was data_027e0bbc.
+static Unk_Vec2 usLanguageButtonPos[3] = {
     Unk_Vec2(FX32_CONST(16), FX32_CONST(40)),
     Unk_Vec2(FX32_CONST(100), FX32_CONST(78)),
     Unk_Vec2(FX32_CONST(184), FX32_CONST(40)),
@@ -135,16 +137,16 @@ void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
     switch (application->getRegion()) {
     case 1:
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 0, 0, data_027e0bbc[0]));
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 1, 0, data_027e0bbc[1]));
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 4, 0, data_027e0bbc[2]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 0, 0, usLanguageButtonPos[0]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 1, 0, usLanguageButtonPos[1]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 4, 0, usLanguageButtonPos[2]));
         break;
     case 0:
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 0, 0, data_027e0bd4[0]));
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 1, 0, data_027e0bd4[1]));
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 2, 0, data_027e0bd4[2]));
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 3, 0, data_027e0bd4[3]));
-        b.ptr->addNode(makeButton(uiFactory, 0x84, 4, 0, data_027e0bd4[4]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 0, 0, languageButtonPos[0]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 1, 0, languageButtonPos[1]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 2, 0, languageButtonPos[2]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 3, 0, languageButtonPos[3]));
+        b.ptr->addNode(makeButton(uiFactory, 0x84, 4, 0, languageButtonPos[4]));
         break;
     }
     b.ptr->selectNodeById(language);

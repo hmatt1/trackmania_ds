@@ -245,7 +245,9 @@ static inline void clearPieces(TrackPieceCatalog* p) {
 // ---- the unit ----
 
 // HeapControl's onModeEnter/onModeLeave (heapControl, src/unk_020771d0.cpp; empty in this build) are called while this is set.
-u8 data_020e13c0 = 1;
+// EVIDENCE: InGameMode::enter/leave call heapControl->onModeEnter(2)/onModeLeave only while it is set (1). Was
+//   data_020e13c0.
+u8 inGameModeNotifiesHeap = 1;
 
 // The interface of GameModes's objects (src/unk_02091d48.cpp declares only its first two functions; its vtable
 // 0x020e13dc and destructor copies are this object's, the first in link order).
@@ -305,7 +307,7 @@ void InGameMode::enter() {
     g->clearMainText(0);
     g->clearSubText(0);
     g->setManualSort(1);
-    if (data_020e13c0) {
+    if (inGameModeNotifiesHeap) {
         heapControl->onModeEnter(2);
     }
     audioManagerSetSoundsOn(audioManager, rec->raceSounds, 0);
@@ -503,7 +505,7 @@ void InGameMode::leave() {
     func_clearTable<GraphicsNames>();
     func_clearTable<AnimNames>();
     heapControl->trimHeap();
-    if (data_020e13c0) {
+    if (inGameModeNotifiesHeap) {
         heapControl->onModeLeave();
     }
     application->setLayers(TRUE, 0, 0);

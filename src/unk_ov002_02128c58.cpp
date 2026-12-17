@@ -35,7 +35,8 @@ extern TrackPieceCatalog* trackPieceCatalog;
 
 #include <nitro/code32.h>
 
-static const fx32 data_ov002_0212bd60[3] = { 0xcd, 0, 0 };
+// EVIDENCE: TrackLoader adds it by rec->environment to each loaded piece's y. Was data_ov002_0212bd60.
+static const fx32 pieceYOffsetByEnvironment[3] = { 0xcd, 0, 0 };
 
 struct TrackPiece {
     s32 id;  // See src/unk_ov002_02106a20.cpp. Was unk_00.
@@ -142,7 +143,7 @@ extern "C" void trackLoaderLoadTrack(TrackLoader* self, TrackInfo* rec, const ch
             VecFx32 pos;
             pos.x = (fx32)((double)FX_Floor(FX_Mul(gx, 0x20000)) + 0.5);
             fx32 py = (fx32)((double)FX_Floor(FX_Mul(gy, 0x8000)) + 0.5) + 0x59a;
-            pos.y = py + data_ov002_0212bd60[rec->environment];
+            pos.y = py + pieceYOffsetByEnvironment[rec->environment];
             pos.z = (fx32)((double)FX_Floor(FX_Mul(gz, 0x20000)) + 0.5);
             u32 piece = (u32)new TrackPiece(id, &pos, rot);
             out->push_back(piece);
@@ -293,7 +294,7 @@ extern "C" void trackLoaderUnpack(TrackLoader* self, TrackInfo* rec, const u8* b
         VecFx32 pos;
         pos.x = (fx32)((double)FX_Floor(FX_Mul((fx32)((double)(gx * FX32_ONE) + 0.5), 0x20000)) + 0.5);
         fx32 py = (fx32)((double)FX_Floor(FX_Mul((fx32)((double)(gy * FX32_ONE) + 0.5), 0x8000)) + 0.5) + 0x59a;
-        pos.y = py + data_ov002_0212bd60[rec->environment];
+        pos.y = py + pieceYOffsetByEnvironment[rec->environment];
         pos.z = (fx32)((double)FX_Floor(FX_Mul((fx32)((double)(gz * FX32_ONE) + 0.5), 0x20000)) + 0.5);
         TrackPiece* piece = new TrackPiece(id, &pos, rot);
         out->push_back((u32)piece);

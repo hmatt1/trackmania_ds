@@ -80,6 +80,7 @@ struct Gearbox {
 };
 
 extern "C" {
+// NOTE: .bss, never set in the decompiled code; Gearbox::update counts unk_5C down by frameTime only while it is set.
 u8 data_ov002_0212e594;
 
 s32 gearboxGetBrake(Gearbox* p, s32 v);

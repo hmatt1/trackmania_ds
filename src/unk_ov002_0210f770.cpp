@@ -324,7 +324,9 @@ ObjectPool CheckpointTriggerPool<N>::s_pool(15, "gaTrigger");
 // ---- the unit ----
 
 // How far ahead of the local player's car the triggers are told it is, by the game mode (raceSetup->environment).
-static const fx32 data_ov002_0212b72c[3] = {0x3000, 0x3800, 0x2000};
+// EVIDENCE: by raceSetup->environment: how far ahead of the local car triggerListUpdate tests the triggers. Was
+//   data_ov002_0212b72c.
+static const fx32 triggerLookAhead[3] = {0x3000, 0x3800, 0x2000};
 
 // EVIDENCE: holds the track's triggers (up to 127): CameraTriggerHandler, the challenge handlers and raceTrackMake*
 //   hand theirs over (triggerListAdd); each frame triggerListUpdate tests the local player's car against them.
@@ -463,7 +465,7 @@ extern "C" void triggerListUpdate(TriggerList* p) {
                     const TriggerListVec* mv = &pl->velocity;
                     TriggerListVec dir = *mv;
                     TriggerListVec pos = POS(getPlayerCarMatrix(pl));
-                    fx32 d = data_ov002_0212b72c[mode];
+                    fx32 d = triggerLookAhead[mode];
                     if (dir.x == 0 && dir.y == 0 && dir.z == 0) {
                         dir.x = 0;
                         dir.y = 0;

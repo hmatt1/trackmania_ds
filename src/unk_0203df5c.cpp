@@ -89,7 +89,9 @@ static inline NetworkLink* Unk_020ffc5c_get() {
 // The object's .bss has these at 0x020f35e0, 0x020f35e4, 0x020f35e8, 0x020f35ec; the compiler puts globals in
 // the reverse of their order here, but the last one last.
 extern "C" {
-Unk_020f35e4 data_020f35e4;
+// EVIDENCE: what Application::getArchive returns when its first word is set; NitroMain mounts that as "HRZ". Medium:
+//   nothing sets it. Was data_020f35e4.
+Unk_020f35e4 hrzArchiveSource;
 // EVIDENCE: the wireless layer (WirelessLayer, src/unk_0206472c.cpp, WM and MB calls), kept by WirelessLayerHolder.
 //   Was data_020f35ec.
 WirelessLayerBase* wirelessLayer;
@@ -228,7 +230,7 @@ void Application::runFrames(u32 frames) {
         n--;
         if (n != 0) {
             inputDevice->update();
-            func_0208a060(data_020ffadc);
+            func_0208a060(wifiBackend);
         }
     }
 }
@@ -236,7 +238,7 @@ void Application::runFrames(u32 frames) {
 // EVIDENCE: NitroMain mounts what it gives (when not 0) through the file system's vf5 (NNS_FndMountArchive "HRZ").
 //   Was vf2.
 Unk_020f35e4* Application::getArchive() {
-    return data_020f35e4.unk_00 != 0 ? &data_020f35e4 : 0;
+    return hrzArchiveSource.unk_00 != 0 ? &hrzArchiveSource : 0;
 }
 
 // EVIDENCE: releases layer0 and layer1 (layerGetVisualCount) and clears them; the modes' leave calls it. Was func_0203e970.

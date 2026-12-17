@@ -121,7 +121,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 // REVISIT: as in src/unk_020c6010.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 extern RecordingManager* recordingManager;
-extern u8 data_020dd334;
+extern u8 recordingEnabled;
 extern CarAudio* carAudio;
 extern CarRumble* carRumble;
 
@@ -182,13 +182,17 @@ struct HudTimer {
 // ---- the unit ----
 
 // Places on the result screens, built by the file's __sinit (0x020d4200) in this order.
-static Unk_Vec2 data_020ffd48(0xbe000, 0x43000);
-static Unk_Vec2 data_020ffd40(0x4b000, 0x45000);
-static Unk_Vec2 data_020ffd30(0x9b000, 0x1d000);
+// EVIDENCE: where RaceResultScreen::addMedalIcon puts the medal's sprite (x plus the row's). Was data_020ffd48.
+static Unk_Vec2 resultMedalIconPos(0xbe000, 0x43000);
+// EVIDENCE: where RaceResultScreen puts the time's sprite 139 (modes 1, 3, 7; x plus the row's). Was data_020ffd40.
+static Unk_Vec2 resultTimeIconPos(0x4b000, 0x45000);
+// EVIDENCE: where RaceResultScreen::addTrackTargets starts the gold/silver/bronze icons (133..135). Was data_020ffd30.
+static Unk_Vec2 resultTargetsIconPos(0x9b000, 0x1d000);
 // REVISIT: unused; only here so mwcc's size sort gives the ROM's .bss order (30, 38, 40, 48). Any 12- or 16-byte item
 // here does it (a stand-in for something the original file had).
 static u8 s_pad_020bdbf0[12];
-static Unk_Vec2 data_020ffd38(0xb4000, 0x1a000);
+// EVIDENCE: where RaceResultScreen::addTrackTargets starts the target times or retries. Was data_020ffd38.
+static Unk_Vec2 resultTargetsTextPos(0xb4000, 0x1a000);
 
 #include <nitro/code32.h>
 
@@ -504,7 +508,7 @@ void RaceResultScreen::addResult(Unk_Ptr<Menu> a) {
     case 1:
     case 3:
     case 7: {
-        Unk_Vec2 pos(data_020ffd40.x + x, data_020ffd40.y);
+        Unk_Vec2 pos(resultTimeIconPos.x + x, resultTimeIconPos.y);
         Unk_Vec2 at(x + 0x64000, 0x40000);
         a.ptr->addNode(makeEntryNode(m, 139, pos));
         timeOrGoldTimer.createSprites(at, mode == 7 ? 1 : 0, 17, 0, 0, 1);
@@ -525,8 +529,8 @@ void RaceResultScreen::addResult(Unk_Ptr<Menu> a) {
 }
 
 void RaceResultScreen::addTrackTargets(Unk_Ptr<Menu> a) {
-    Unk_Vec2 text = data_020ffd38;
-    Unk_Vec2 icon = data_020ffd30;
+    Unk_Vec2 text = resultTargetsTextPos;
+    Unk_Vec2 icon = resultTargetsIconPos;
     TrackInfo* r = &raceTrack->trackInfo;
     UiFactory* m = uiFactory;
     if (r->isPlatform == 1) {
@@ -581,7 +585,7 @@ void RaceResultScreen::addMedalIcon(Unk_Ptr<Menu> a, u32 medal, fx32* x) {
     } else if (medal == 4) {
         kind = 146;
     }
-    Unk_Vec2 pos(data_020ffd48.x + *x, data_020ffd48.y);
+    Unk_Vec2 pos(resultMedalIconPos.x + *x, resultMedalIconPos.y);
     a.ptr->addNode(makeEntryNode(uiFactory, kind, pos));
 }
 
@@ -909,7 +913,7 @@ void RaceResultScreen::saveRecord() {
 
 void RaceResultScreen::startReplay() {
     replayGhost = -1;
-    if (data_020dd334 != 0) {
+    if (recordingEnabled != 0) {
         s32 m = raceSetup->mode;
         if (m == 1 || m == 3 || m == 8) {
             switch (m) {
@@ -1018,7 +1022,7 @@ void RaceModeResultScreen::leave(int arg) {
         replayChosen = 1;
         break;
     case 5:
-        if (data_020dd334 != 0) {
+        if (recordingEnabled != 0) {
             Unk_Ptr<CarRecording> q = recordingManager->lastRecording;
             if (q.ptr != 0) {
                 q.ptr->func_0209e46c();
@@ -1026,7 +1030,7 @@ void RaceModeResultScreen::leave(int arg) {
         }
         break;
     default:
-        if (data_020dd334 != 0) {
+        if (recordingEnabled != 0) {
             recordingManager->startRecording();
         }
         break;
@@ -1226,7 +1230,7 @@ void QuickRaceResultScreen::leave(int arg) {
         raceTrackRestart(r, 1);
         break;
     case 1:
-        if (data_020dd334 != 0) {
+        if (recordingEnabled != 0) {
             recordingManager->startRecording();
         }
         break;

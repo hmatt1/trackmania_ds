@@ -84,8 +84,10 @@ void CarWheel::reset() {
 #include <nitro/itcm_begin.h>
 
 // 0x01fff258: the cap of the turn spin adds to rotation (src/unk_020a58ac.cpp has its own 0x333 for the same
-// cap, data_020e1e68).
-static fx32 data_01fff258 = 0x333;
+// cap, maxWheelStep).
+// EVIDENCE: CarWheel::spin caps the wheel's turn per frame (speed * 0x44 / radius) to +-this before adding it to
+//   rotation. Was data_01fff258.
+static fx32 maxWheelSpin = 0x333;
 
 // v kept between lo and hi.
 // REVISIT: the three copies (lo first) only give the ROM's loads and registers; getVisualPosition has the same code
@@ -156,12 +158,12 @@ void CarWheel::spin(fx32 speed) {
     fx32 b = radius;
     fx32 turn = b == 0 ? 0 : FX_Div(a, b);
     fx32 v;
-    if (turn < -data_01fff258) {
-        v = -data_01fff258;
-    } else if (turn < data_01fff258) {
+    if (turn < -maxWheelSpin) {
+        v = -maxWheelSpin;
+    } else if (turn < maxWheelSpin) {
         v = turn;
     } else {
-        v = data_01fff258;
+        v = maxWheelSpin;
     }
     fx32 r = rotation + v;
     BOOL neg = r < 0 ? TRUE : FALSE;

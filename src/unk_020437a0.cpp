@@ -3,7 +3,7 @@
 // 0x020d37b0 (.ctor 0x020db5ec): one translation unit, Thumb with an ARM region (at the end, so the __sinit is ARM).
 //
 // Four small functions and two globals other objects read (func_020a5024 and the static initializer read
-// data_020dd388; overlay 3 and the static initializer refreshRate). 0x0204382c and 0x02043830 are in vtables of
+// framesPerSecond; overlay 3 and the static initializer refreshRate). 0x0204382c and 0x02043830 are in vtables of
 // classes whose other functions are elsewhere (0x020de6e8, 0x020def80): members of those classes defined here.
 // The object's functions come in the reverse of their order here.
 // Names are placeholders except where an EVIDENCE comment gives the reason for one.
@@ -53,7 +53,9 @@ extern s32 refreshRate;
 // REVISIT: defined before the two .data globals only because that keeps them in the ROM's order (the size sort:
 // defined after them, refreshRate comes first).
 fx32 frameTime = FX_Inv(refreshRate);
-s32 data_020dd388 = 0x3c;
+// EVIDENCE: 60; CarPhysics divides the wheels' inverse radii by it to turn the per-second roll into
+//   frontWheelAngle/rearWheelAngle's per-frame step. Was data_020dd388.
+s32 framesPerSecond = 0x3c;
 // EVIDENCE: the display's refresh rate in fx32 (0x3bd38: 59.83 Hz, the DS's); frameTime is its inverse, and the
 //   car's velocity is its position change times it. Was data_020dd38c.
 s32 refreshRate = 0x3bd38;
