@@ -73,7 +73,7 @@ void Speedometer::create(int mode) {
     for (u32 i = 0; i < 3; i++) {
         digits[i] = new (spritePool) Visual2dSprite(cell, palette, flag, 0x32, 0);
         digits[i]->setPos(0xfc000, 0xb3000);
-        digits[i]->unk_10 = 0;
+        digits[i]->visible = 0;
         layer->addVisual(digits[i].ptr);
     }
     graphicsManager->loadSprite(H(data_020e2f00));
@@ -96,7 +96,7 @@ void Speedometer::setShown(u8 show) {
         shown = show;
         if (!show) {
             for (u32 i = 0; i < 3; i++) {
-                digits[i]->unk_10 = 0;
+                digits[i]->visible = 0;
             }
         }
     }
@@ -114,16 +114,16 @@ void Speedometer::update() {
         fx32 x = 0xfc000;
         for (int j = 2; j >= 0; j--) {
             if (j == 0 && d[0] == 0) {
-                digits[j]->unk_10 = 0;
+                digits[j]->visible = 0;
             } else if (j == 1 && d[1] == 0 && d[0] == 0) {
-                digits[j]->unk_10 = 0;
+                digits[j]->visible = 0;
             } else {
                 if (d[j] > 9) {
                     d[j] = 9;
                 } else if (d[j] < 0) {
                     d[j] = 0;
                 }
-                digits[j]->unk_10 = 1;
+                digits[j]->visible = 1;
                 digits[j]->setCell(d[j]);
                 x -= (fx32)((data_020db504[d[j]] << 12) + 0.5);
                 digits[j]->setPos(x, 0xb3000);

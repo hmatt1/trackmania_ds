@@ -51,10 +51,10 @@ struct BackgroundFader {
 extern "C" {
 void updateBackgroundFades(BackgroundFader* o);
 void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int frames);
-void func_ov003_021159b8(Visual2dMap* e, const Visual2dMap::H& h);
+void setMapChars(Visual2dMap* e, const Visual2dMap::H& h);
 // REVISIT: not inlined in the ROM (as setMapPalette); auto_inline off keeps them out of line.
 #pragma auto_inline off
-void func_ov003_021159d8(Visual2dMap* e, const Visual2dMap::H& h);
+void setMapScreen(Visual2dMap* e, const Visual2dMap::H& h);
 void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
 void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int layer);
 #pragma auto_inline reset
@@ -99,7 +99,7 @@ struct Unk_027e0bfc_Layer {
 void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int layer) {
     u32 mode = graphicsManager->getDisplayMode();
     if (bg->shown.ptr != 0 && bg->shown->screenName == key && o->unk_34 == mode && layer == -1) {
-        bg->shown->unk_10 = 1;
+        bg->shown->visible = 1;
         return;
     }
     o->unk_34 = mode;
@@ -116,7 +116,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2
     Unk_027e0bfc_Layer n;
     n.v = bg->bgLayerB;
     if (bg->shown.ptr != 0) {
-        if ((int)bg->shown->unk_34 < 4) {
+        if ((int)bg->shown->bgLayer < 4) {
             n.v = 3;
         } else {
             n.v = 7;
@@ -126,9 +126,9 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2
         n.v = layer;
     }
     bg->shown = new (mapPool) Visual2dMap();
-    bg->shown->unk_34 = n.v;
-    func_ov003_021159d8(bg->shown, key);
-    func_ov003_021159b8(bg->shown, key);
+    bg->shown->bgLayer = n.v;
+    setMapScreen(bg->shown, key);
+    setMapChars(bg->shown, key);
     setMapPalette(bg->shown, key);
     l->addVisual(bg->shown);
     bg->fadeLeft = 0;
@@ -150,14 +150,16 @@ void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg) {
 
 // REVISIT: not inlined in the ROM (as setMapPalette); auto_inline off keeps them out of line.
 #pragma auto_inline off
-void func_ov003_021159d8(Visual2dMap* e, const Visual2dMap::H& h) {
+// EVIDENCE: sets the map's screenName and hasScreen (as setMapPalette for the palette). Was func_ov003_021159d8.
+void setMapScreen(Visual2dMap* e, const Visual2dMap::H& h) {
     e->screenName = h;
-    e->unk_6D_2 = 1;
+    e->hasScreen = 1;
 }
 
-void func_ov003_021159b8(Visual2dMap* e, const Visual2dMap::H& h) {
+// EVIDENCE: sets the map's charsName and hasChars. Was func_ov003_021159b8.
+void setMapChars(Visual2dMap* e, const Visual2dMap::H& h) {
     e->charsName = h;
-    e->unk_6D_3 = 1;
+    e->hasChars = 1;
 }
 #pragma auto_inline reset
 
@@ -179,13 +181,13 @@ void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visua
         return;
     }
     u32 n = bg->bgLayerA;
-    if (n == bg->shown->unk_34) {
+    if (n == bg->shown->bgLayer) {
         n = bg->bgLayerB;
     }
     bg->incoming = new (mapPool) Visual2dMap();
-    bg->incoming->unk_34 = n;
-    func_ov003_021159d8(bg->incoming, key);
-    func_ov003_021159b8(bg->incoming, key);
+    bg->incoming->bgLayer = n;
+    setMapScreen(bg->incoming, key);
+    setMapChars(bg->incoming, key);
     setMapPalette(bg->incoming, key);
     application->getLayer(0)->addVisual(bg->incoming);
     bg->fadeLeft = FX32_CONST(100);
@@ -194,7 +196,7 @@ void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visua
     s32 a;
     s32 b;
     // REVISIT: volatile load forces MWCC to load bg->shown->unk_34 before bg->bgLayerA while emitting `cmp l, cur`.
-    u32 cur = *(volatile u32*)&bg->shown->unk_34;
+    u32 cur = *(volatile u32*)&bg->shown->bgLayer;
     if (bg->bgLayerA == cur) {
         b = 0;
         a = 100;
@@ -220,7 +222,7 @@ void updateBackgroundFades(BackgroundFader* o) {
             s32 a;
             s32 b;
             // REVISIT: volatile load forces MWCC to load bg->shown->unk_34 before bg->bgLayerA while emitting `cmp l, cur`.
-            u32 cur = *(volatile u32*)&bg->shown->unk_34;
+            u32 cur = *(volatile u32*)&bg->shown->bgLayer;
             if (bg->bgLayerA == cur) {
                 a = bg->fadeLeft >> FX32_SHIFT;
                 b = 100 - a;

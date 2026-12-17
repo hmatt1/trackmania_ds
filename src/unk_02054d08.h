@@ -12,32 +12,29 @@ struct NNSG3dResFileHeader;
 
 #include "unk_020ddbbc.h"
 
-// What TextureManager's findTexture and createTexture give (a counted object: unk_04 is its count): unk_08 and
-// unk_18 are compared with the names of a model's texture and palette dictionaries, and give the materials'
-// texture parameters (unk_28, unk_2C: width and height, unk_30) and palette base (unk_34, unk_40 bit 0).
-// Made by src/unk_02078434.cpp from the pool texturePool (0x44-byte blocks): unk_08 the texture's name, unk_18
-// its palette's ("<name>_pl"), unk_28/unk_2C the texture's two dictionary words, unk_30/unk_34 its texture and
-// palette VRAM keys, unk_38 the texture's size, unk_3C the palette's size, unk_3E/unk_40 the palette dictionary's
-// two halfwords. Its destructor gives its VRAM back (TextureManager::freeTexture). The name: the pool is named
+// What TextureManager's findTexture and createTexture give (a counted object): name and paletteName are compared
+// with the names of a model's texture and palette dictionaries, and give the materials' texture parameters
+// (texImageParam, extraParam: width and height, texVramKey) and palette base (plttVramKey, plttFlag bit 0).
+// Made by src/unk_02078434.cpp from the pool texturePool (0x44-byte blocks). Its destructor gives its VRAM back (TextureManager::freeTexture). The name: the pool is named
 // "dsTexture", its blocks are sizeof(Texture), and only this class's D0 frees to it (as Visual3d's pool).
 // EVIDENCE: the pool its blocks come from is named "dsTexture" (texturePool, src/unk_02078434.cpp); the prefix
 //   dropped as for Visual2dSprite. Was dsTexture.
 struct Texture : RefCounted {
-    u32 unk_08[4];
+    u32 name[4];  // EVIDENCE: the texture's NNSG3dResName (createTexture copies it; findTexture and bindTextures compare it). Was unk_08.
     union {
-        u32 unk_18[4];
-        char unk_18c[16];  // REVISIT: one name read as words and as characters; what the original declared is not known
+        u32 paletteName[4];  // EVIDENCE: the name with "_pl" appended: its palette's name in the palette dictionary (bindTextures compares it). Was unk_18.
+        char paletteNameChars[16];  // REVISIT: one name read as words and as characters; what the original declared is not known. Was unk_18c.
     };
-    u32 unk_28;
-    u32 unk_2C;
-    u32 unk_30;
-    u32 unk_34;
-    u32 unk_38;
-    u16 unk_3C;
-    u16 unk_3E;
-    u16 unk_40;
+    u32 texImageParam;  // EVIDENCE: the texture dictionary's first word: format (bits 26..28), VRAM offset; bindTextures puts it in the materials' texImageParam. Was unk_28.
+    u32 extraParam;  // EVIDENCE: the dictionary's second word: width (bits 0..10) and height (11..21) (createTexture's size, bindTextures' magW/magH). Was unk_2C.
+    u32 texVramKey;  // EVIDENCE: NNS_GfdDefaultFuncAllocTexVram's key (freed by freeTexture; loadQueuedTextures' address). Was unk_30.
+    u32 plttVramKey;  // EVIDENCE: NNS_GfdDefaultFuncAllocPlttVram's key (bindTextures' texPlttBase). Was unk_34.
+    u32 texSize;  // EVIDENCE: the texture's byte size by format (createTexture; VRAM allocated and loaded). Was unk_38.
+    u16 plttSize;  // EVIDENCE: getPaletteSize of paletteName (palette VRAM allocated and loaded). Was unk_3C.
+    u16 plttOffset;  // EVIDENCE: the palette dictionary entry's first halfword: the palette data's offset in 8-byte units (loadQueuedTextures). Was unk_3E.
+    u16 plttFlag;  // EVIDENCE: the entry's second halfword; bit 0 clear: bindTextures halves the palette base (NNS bindMdlPltt's 4-colour flag). Was unk_40.
 
-    Texture() : unk_28(0), unk_2C(0), unk_30(0), unk_34(0), unk_38(0), unk_3C(0), unk_3E(0), unk_40(0) {}
+    Texture() : texImageParam(0), extraParam(0), texVramKey(0), plttVramKey(0), texSize(0), plttSize(0), plttOffset(0), plttFlag(0) {}
     virtual ~Texture();
     static void* operator new(size_t size);
     static void operator delete(void* p, size_t size);
@@ -88,34 +85,36 @@ struct FileResource : Resource<Tag>, PolledTask {
     virtual BOOL isLoading();
 };
 
-// A model (.nsbmd, with .nsbta and .nsbma when there are such files): unk_30 its model set, unk_34 its textures
-// (the file's second block, unk_38 bytes), unk_14 the textures bound to it.
+// A model (.nsbmd, with .nsbta and .nsbma when there are such files): modelSet its model set, textureData its textures
+// (the file's second block, textureDataSize bytes), textures the textures bound to it.
 // EVIDENCE: load reads "graphics/<name>" .nsbmd (and .nsbta, .nsbma); ModelTable's object. Was Unk_02054d08.
 struct Model : FileResource<GraphicsNames> {
-    std::vector<RefPtr<Texture> > unk_14;
-    NNSG3dResMdl* unk_20;
-    u32 unk_24;
-    s32 unk_28;
-    void* unk_2C;
-    NNSG3dResMdlSet* unk_30;  // vf54
-    void* unk_34;
-    u32 unk_38;
-    void* unk_3C;
-    void* unk_40;
-    u8 unk_44;
-    u8 unk_45;
-    u8 unk_46;
+    std::vector<RefPtr<Texture> > textures;  // EVIDENCE: bindTextures pushes the texture manager's Texture of each texture-dictionary entry; the last user clears it (modelReleaseTextures). Was unk_14.
+    NNSG3dResMdl* model;  // EVIDENCE: setupModel: NNS_G3dGetMdlByIdx(modelSet, 0); setupMaterials sets its materials. Was unk_20.
+    u32 unk_24;  // NOTE: load clears it with model when it frees the file data; nothing else reads or writes it.
+    s32 textureUsers;  // EVIDENCE: counted up by modelAcquireTextures (bindTextures at 1), down by modelReleaseTextures (textures cleared at 0). Was unk_28.
+    void* unk_2C;  // NOTE: setupModel deletes and clears it; nothing sets it.
+    NNSG3dResMdlSet* modelSet;  // EVIDENCE: loadModelFile reads the .nsbmd's first block (the model set) into it; getModelSize (vf54) reads it. Was unk_30.
+    void* textureData;  // EVIDENCE: the .nsbmd's second block (the textures) read by loadModelFile; getTextureData, createTexture read it. Was unk_34.
+    u32 textureDataSize;  // EVIDENCE: textureData's size (loadModelFile; modelFreeTextureData's DC_FlushRange). Was unk_38.
+    void* texAnimData;  // EVIDENCE: the whole ".nsbta" file (readWholeFile in load). Was unk_3C.
+    void* matAnimData;  // EVIDENCE: the whole ".nsbma" file (readWholeFile in load). Was unk_40.
+    u8 unk_44;  // NOTE: load clears it after reading the .nsbmd; nothing else reads or writes it.
+    u8 hasTexAnim;  // EVIDENCE: readWholeFile's result for ".nsbta" (load). Was unk_45.
+    u8 hasMatAnim;  // EVIDENCE: readWholeFile's result for ".nsbma" (load). Was unk_46.
+    // NOTE: unk_48..unk_50: the destructor passes each to the file system's cancelLoad unless -1 (the constructor's);
+    //   nothing here sets them.
     s32 unk_48;
     s32 unk_4C;
     s32 unk_50;
-    u8 unk_54;
-    u8 unk_55;
-    fx32 unk_58;
-    fx32 unk_5C;
-    fx32 unk_60;
-    fx32 unk_64;
-    u8 unk_68;
-    u8 unk_69;
+    u8 unk_54;  // NOTE: only the constructor writes it (0).
+    u8 isTextureBatch;  // EVIDENCE: the loader sets it for names with "texturebatch"/"textureBatch"; load then registers the model with the texture manager (registerModel), bindTextures does nothing. Was unk_55.
+    fx32 boundingRadius;  // EVIDENCE: bindTextures: VEC_Mag of the bounding box size (boxW/H/D * boxPosScale) * 0x10cd (~1.05). Was unk_58.
+    fx32 boundingX;  // EVIDENCE: bindTextures: boxX * boxPosScale (the box's corner). Was unk_5C.
+    fx32 boundingY;  // EVIDENCE: boxY * boxPosScale. Was unk_60.
+    fx32 boundingZ;  // EVIDENCE: boxZ * boxPosScale. Was unk_64.
+    u8 isCar;  // EVIDENCE: load sets it when the name has "cars"; setupMaterials then gives the materials polygon ID 2 and the manager's material colours 0. Was unk_68.
+    u8 isTrackOrMisc;  // EVIDENCE: load sets it when the name has "tracks" or "misc"; setupMaterials then gives the materials the manager's material colours 1. Was unk_69.
 
     Model(u8 flag);
     virtual ~Model();
@@ -137,11 +136,11 @@ struct Model : FileResource<GraphicsNames> {
     // EVIDENCE: getPaletteSize of the palette "custom_pl" in the model's texture data (0 without one); the paint
     //   context halves it as its palette's colour count. Was func_02053ea4.
     u32 getCustomPaletteSize();
-    // EVIDENCE: returns unk_34, the .nsbmd's texture block, which the texture manager reads textures from. Was
+    // EVIDENCE: returns textureData, the .nsbmd's texture block, which the texture manager reads textures from. Was
     //   func_02053efc.
     void* getTextureData();
     // EVIDENCE: the entry count of the file's first block's dictionary; the 3D element calls it on the .nsbta
-    //   (unk_3C) and .nsbma (unk_40) data for their animation count. Was func_02053f00.
+    //   (texAnimData) and .nsbma (matAnimData) data for their animation count. Was func_02053f00.
     u8 getAnimationCount(const NNSG3dResFileHeader* file);
     // EVIDENCE: gets the textures from the texture manager (createTexture/findTexture), writes their VRAM places into
     //   the materials (texImageParam, texPlttBase) and computes the bounding sphere; called when the first user
@@ -151,12 +150,12 @@ struct Model : FileResource<GraphicsNames> {
     //   getMaterialColors; "lights", "underside", "tracklight", "shadowback", ... by material name). Was
     //   func_020543ac.
     void setupMaterials();
-    // EVIDENCE: reads path + ext (load passes ".nsbmd"): the model set block into unk_30 and the texture block into
-    //   unk_34. Was func_02054908.
+    // EVIDENCE: reads path + ext (load passes ".nsbmd"): the model set block into modelSet and the texture block into
+    //   textureData. Was func_02054908.
     BOOL loadModelFile(std::string path, const char* ext);
     // EVIDENCE: reads the whole file path + ext into a new buffer *out (load: ".nsbta", ".nsbma"). Was func_02054aec.
     BOOL readWholeFile(std::string path, const char* ext, void** out);
-    // EVIDENCE: after the file is read (load): unk_20 = the first model, the texture vector reserved, setupMaterials.
+    // EVIDENCE: after the file is read (load): model = the first model, the texture vector reserved, setupMaterials.
     //   Was func_02053e4c.
     void setupModel();
     // REVISIT: the loader's last step once load has loaded it, as an inline only so that 0x02054d08 keeps the object

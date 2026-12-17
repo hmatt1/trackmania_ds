@@ -707,19 +707,19 @@ void RaceHud::load() {
     }
     if (mode == 7) {
         topStrip = new (mapPool) Visual2dMap(Visual2dMap::H("Editor/Screen/PauseTopBG"));
-        topStrip->unk_34 = 6;
+        topStrip->bgLayer = 6;
         setMapPalette(topStrip, Visual2dMap::H("Editor/Screen/Help_All"));
     } else if (mode == 6) {
         topStrip = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/BlankTextStrip2"));
-        topStrip->unk_34 = 2;
+        topStrip->bgLayer = 2;
         setMapPalette(topStrip, Visual2dMap::H("HUD/Screen/hud_palette"));
     } else {
         topStrip = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/BlankTextStrip"));
-        topStrip->unk_34 = 2;
+        topStrip->bgLayer = 2;
         setMapPalette(topStrip, Visual2dMap::H("HUD/Screen/hud_palette"));
     }
     topStrip->func_02070a04(0, 1);
-    topStrip->unk_10 = 0;
+    topStrip->visible = 0;
     layer->addVisual(topStrip);
     GraphicsManagerBase* g = graphicsManager;
     g->loadMap(Visual2dMap::H("HUD/Screen/BlankTextStrip"), 0);
@@ -741,7 +741,7 @@ void RaceHud::load() {
     case 7:
     case 8:
         bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/SoloHUDBottomScreen"));
-        bottomBackground->unk_34 = 4;
+        bottomBackground->bgLayer = 4;
         setMapPalette(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
         bottomBackground->func_02070a04(0, 1);
         layer->addVisual(bottomBackground);
@@ -749,14 +749,14 @@ void RaceHud::load() {
     case 4:
     case 5:
         bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/HotSeatHUDBottomScreen"));
-        bottomBackground->unk_34 = 4;
+        bottomBackground->bgLayer = 4;
         setMapPalette(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
         bottomBackground->func_02070a04(0, 1);
         layer->addVisual(bottomBackground);
         break;
     case 2:
         bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/MultiHUDBottomScreen"));
-        bottomBackground->unk_34 = 4;
+        bottomBackground->bgLayer = 4;
         setMapPalette(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
         bottomBackground->func_02070a04(0, 1);
         layer->addVisual(bottomBackground);
@@ -876,8 +876,8 @@ void raceHudCreateBacking(RaceHud* p) {
     e->system = sys;
     visualParticleSetTexture(p->backingVisual, NameId<GraphicsNames>(data_ov002_0212d5f8));
     VEC_Set((VecFx32*)&p->backingVisual->scaleX, FX32_ONE, FX32_ONE, FX32_ONE);
-    p->backingVisual->unk_10 = 0;
-    p->backingVisual->unk_08 = 255;
+    p->backingVisual->visible = 0;
+    p->backingVisual->drawOrder = 255;
     p->backing->splitTimeOnly = 0;
     layer->addVisual(p->backingVisual);
 }
@@ -893,9 +893,9 @@ void raceHudUpdate(RaceHud* p, int arg) {
         p->bottomScrollX += 0x800;
         p->bottomScrollY += 0x800;
         Visual2dMap* bg = p->bottomBackground.ptr;
-        bg->unk_2C = p->bottomScrollX;
-        bg->unk_30 = p->bottomScrollY;
-        bg->unk_6D_1 = 1;
+        bg->scrollX = p->bottomScrollX;
+        bg->scrollY = p->bottomScrollY;
+        bg->fullScreen = 1;
     }
     if (networkGame->inNetworkGame == 0) {
         arg = 1;
@@ -939,7 +939,7 @@ void raceHudUpdate(RaceHud* p, int arg) {
     if (p->topStripHideFrames != 0) {
         p->topStripHideFrames--;
         if (p->topStripHideFrames == 0) {
-            p->topStrip->unk_10 = 0;
+            p->topStrip->visible = 0;
         }
     }
 }
@@ -970,7 +970,7 @@ void raceHudUpdateNetIcon(RaceHud* p) {
         if (sp != 0) {
             sp->animated = 0;
             sp->cell = v;
-            c->sprite.ptr->unk_10 = networkLink->isConnected();
+            c->sprite.ptr->visible = networkLink->isConnected();
         }
     }
 }
@@ -1014,7 +1014,7 @@ void raceHudShowTop(RaceHud* p) {
     p->countdown.setShown(1);
     p->setLaps();
     p->speedometer.setShown(1);
-    p->backingVisual->unk_10 = 1;
+    p->backingVisual->visible = 1;
 }
 
 // EVIDENCE: topShown = 0 and hides the same (and the split times). Was func_ov002_0211b50c.
@@ -1034,7 +1034,7 @@ void raceHudHideTop(RaceHud* p) {
     p->splitDiff.setShown(0);
     p->splitShown = 0;
     p->backing->showSplit = p->splitShown;
-    p->backingVisual->unk_10 = 0;
+    p->backingVisual->visible = 0;
     p->messages.setShown(0);
     p->countdown.setShown(0);
     p->lapCounter.setShown(0);
@@ -1048,7 +1048,7 @@ void raceHudShowBottom(RaceHud* p) {
     p->bottomShown = 1;
     p->bottomTree->setNodesVisible(p->bottomShown);
     if (p->bottomBackground.ptr) {
-        p->bottomBackground->unk_10 = p->bottomShown;
+        p->bottomBackground->visible = p->bottomShown;
     }
     if (p->clockShown) {
         p->raceClock.setShown(1);
@@ -1078,7 +1078,7 @@ void raceHudHideBottom(RaceHud* p) {
     p->bottomShown = 0;
     p->bottomTree->setNodesVisible(p->bottomShown);
     if (p->bottomBackground.ptr) {
-        p->bottomBackground->unk_10 = p->bottomShown;
+        p->bottomBackground->visible = p->bottomShown;
     }
     p->raceClock.setShown(0);
     p->targetPanel.setShown(0);
@@ -1261,10 +1261,10 @@ void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c) {
             if (b == 0) {
                 p->topStripHideFrames = 2;
             } else {
-                p->topStrip->unk_10 = 0;
+                p->topStrip->visible = 0;
             }
         } else {
-            p->topStrip->unk_10 = 1;
+            p->topStrip->visible = 1;
         }
     }
     if (a) {

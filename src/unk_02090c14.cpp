@@ -196,7 +196,7 @@ void createNodeSpriteVisual(NodeSprite* g) {
         s->hasAnimation = 1;
         setOtherCell(g->sprite, g->idleCell);
     }
-    g->sprite->unk_10 = g->idleCell != 0xff;
+    g->sprite->visible = g->idleCell != 0xff;
 }
 
 }  // extern "C"

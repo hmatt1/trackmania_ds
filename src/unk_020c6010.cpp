@@ -209,7 +209,7 @@ void NetworkPanel::create(s32 count, u8 points, s32 limit) {
             Visual2dSprite(Visual2dSprite::H("HUD/cell/HUD_Small"), Visual2dSprite::H("HUD/cell/HUD_UI_palette"), 0, 50, 0);
         fx32 x = i == 0 ? 0x79000 : 0x84000;
         countdownDigits[i]->setPos(x, 0xbe000);
-        countdownDigits[i]->unk_10 = 0;
+        countdownDigits[i]->visible = 0;
         layer->addVisual(countdownDigits[i].ptr);
     }
 }
@@ -309,10 +309,10 @@ void NetworkPanel::hide() {
         completeText->setVisible(0);
     }
     if (countdownDigits[0].ptr != 0) {
-        countdownDigits[0]->unk_10 = 0;
+        countdownDigits[0]->visible = 0;
     }
     if (countdownDigits[1].ptr != 0) {
-        countdownDigits[1]->unk_10 = 0;
+        countdownDigits[1]->visible = 0;
     }
     raceHudShowCountdownBacking(raceHud, 0);
     limitTimer.setShown(0);
@@ -340,11 +340,11 @@ void NetworkPanel::setEndCountdown(fx32 v) {
     if (countdownDigits[0].ptr != 0) {
         s32 tens = n / 10;
         countdownDigits[0]->setCell(tens);
-        countdownDigits[0]->unk_10 = tens != 0;
+        countdownDigits[0]->visible = tens != 0;
     }
     if (countdownDigits[1].ptr != 0) {
         countdownDigits[1]->setCell(n % 10);
-        countdownDigits[1]->unk_10 = 1;
+        countdownDigits[1]->visible = 1;
     }
     raceHudShowCountdownBacking(raceHud, 1);
 }

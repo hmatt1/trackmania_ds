@@ -102,7 +102,7 @@ extern "C" void layoutText(Unk_Size* size, Font* f, const char* s, std::vector<N
             g.animated = 0;
             g.cellsName = f->cellsName;
             if (g.sprite != 0) {
-                g.sprite->unk_10 = 1;
+                g.sprite->visible = 1;
                 g.sprite->setCellsName(g.cellsName);
                 g.sprite->setCharsName(g.cellsName);
                 g.sprite->setPaletteName(f->paletteName);

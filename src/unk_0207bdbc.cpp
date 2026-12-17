@@ -14,36 +14,36 @@ PolledTaskList* polledTaskList;
 // REVISIT: the fields set through a local pointer, as the file system's lists' constructors.
 PolledTaskList::PolledTaskList() {
     PolledTaskList* l = this;
-    l->unk_00 = 0;
-    l->unk_04 = 0;
-    l->unk_08 = 0;
-    l->unk_0A = 0;
-    l->unk_0C = 0;
-    l->unk_10.unk_00 = 0;
-    l->unk_10.unk_04 = 0;
-    l->unk_10.unk_08 = 0;
+    l->capacity = 0;
+    l->count = 0;
+    l->head = 0;
+    l->tail = 0;
+    l->freeSlot = 0;
+    l->slots.entries = 0;
+    l->slots.prev = 0;
+    l->slots.next = 0;
     u32 m = 16;
-    delete[] (u8*)unk_10.unk_00;
-    delete[] unk_10.unk_04;
-    delete[] unk_10.unk_08;
-    unk_10.unk_00 = (PolledTask**)new u8[m * sizeof(PolledTask*)];
-    unk_10.unk_04 = new s16[m];
-    unk_10.unk_08 = new s16[m];
+    delete[] (u8*)slots.entries;
+    delete[] slots.prev;
+    delete[] slots.next;
+    slots.entries = (PolledTask**)new u8[m * sizeof(PolledTask*)];
+    slots.prev = new s16[m];
+    slots.next = new s16[m];
     for (u32 i = 0; i < m; i++) {
-        unk_10.unk_08[i] = -1;
-        unk_10.unk_04[i] = unk_10.unk_08[i];
+        slots.next[i] = -1;
+        slots.prev[i] = slots.next[i];
     }
-    unk_00 = m;
-    unk_04 = 0;
-    unk_08 = 0;
-    unk_0C = unk_08;
-    unk_0A = unk_0C;
+    capacity = m;
+    count = 0;
+    head = 0;
+    freeSlot = head;
+    tail = freeSlot;
 }
 
 void PolledTaskList::pollAll() {
-    for (PolledTaskIter it(unk_08, &unk_10); it.unk_04 != unk_0C;) {
+    for (PolledTaskIter it(head, &slots); it.index != freeSlot;) {
         if ((*it.get())->poll()) {
-            it = erase(it.unk_04);
+            it = erase(it.index);
         } else {
             it.advance(0);
         }
@@ -51,9 +51,9 @@ void PolledTaskList::pollAll() {
 }
 
 void PolledTaskList::remove(PolledTask* p) {
-    for (PolledTaskIter it(unk_08, &unk_10); it.unk_04 != unk_0C;) {
+    for (PolledTaskIter it(head, &slots); it.index != freeSlot;) {
         if (*it.get() == p) {
-            it = erase(it.unk_04);
+            it = erase(it.index);
         } else {
             it.advance(0);
         }

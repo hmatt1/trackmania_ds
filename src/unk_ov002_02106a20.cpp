@@ -665,8 +665,8 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
     u8 flag = e->unk_5C;
     e->model = new (visual3dPool) Visual3d();
     setModel(e->model.ptr, key);
-    e->model.ptr->unk_08 = s_unk_0212b650[0];
-    e->model.ptr->unk_10 = 0;
+    e->model.ptr->drawOrder = s_unk_0212b650[0];
+    e->model.ptr->visible = 0;
     e->model.ptr->unk_86_5 = flag;
     Unk_0210a098_rotY(&e->model.ptr->unk_20, s_unk_0212b654[e->rotation]);
     trackPieceUpdateTransform(e);
@@ -676,15 +676,15 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
     if (e->hasLowModel) {
         e->lowModel = new (visual3dPool) Visual3d();
         setModel(e->lowModel.ptr, NameId<GraphicsNames>(e->lowModelPath.c_str()));
-        e->lowModel.ptr->unk_08 = s_unk_0212b650[1];
+        e->lowModel.ptr->drawOrder = s_unk_0212b650[1];
         MI_CpuCopyFast(&e->model.ptr->unk_20, &e->lowModel.ptr->unk_20, sizeof(MtxFx43));
-        e->lowModel.ptr->unk_10 = 1;
+        e->lowModel.ptr->visible = 1;
         e->lowModel.ptr->unk_86_5 = flag;
         layer->addVisual(e->lowModel.ptr);
         gfx->loadModel(NameId<GraphicsNames>(e->lowModelPath.c_str()), FALSE);
         gfx->makeVisual3dContext(e->lowModel.ptr);
     } else {
-        e->model.ptr->unk_10 = 1;
+        e->model.ptr->visible = 1;
     }
 }
 
@@ -715,29 +715,29 @@ extern "C" void trackPieceSetDupCollision(TrackPiece* e, int a) {
 //   trackPieceSetDetailLevel.
 extern "C" void trackPieceSetDetailLevel(TrackPiece* e, int a, u8 b) {
     u8 v = s_unk_0212b650[a];
-    e->model.ptr->unk_08 = v;
+    e->model.ptr->drawOrder = v;
     if (e->lowModel.ptr != 0) {
-        e->lowModel.ptr->unk_08 = v + b;
+        e->lowModel.ptr->drawOrder = v + b;
     }
     e->detailLevel = a;
     if (!e->hasLowModel && a == 1) {
-        e->model.ptr->unk_10 = 1;
+        e->model.ptr->visible = 1;
         return;
     }
     if (a == 1 || a == 2) {
-        e->model.ptr->unk_10 = 0;
+        e->model.ptr->visible = 0;
         if (e->lowModel.ptr != 0) {
-            e->lowModel.ptr->unk_10 = 1;
+            e->lowModel.ptr->visible = 1;
         }
     } else if (a == 0) {
-        e->model.ptr->unk_10 = 1;
+        e->model.ptr->visible = 1;
         if (e->lowModel.ptr != 0) {
-            e->lowModel.ptr->unk_10 = 0;
+            e->lowModel.ptr->visible = 0;
         }
     } else {
-        e->model.ptr->unk_10 = 0;
+        e->model.ptr->visible = 0;
         if (e->lowModel.ptr != 0) {
-            e->lowModel.ptr->unk_10 = 0;
+            e->lowModel.ptr->visible = 0;
         }
     }
 }
@@ -967,7 +967,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             name += suffix;
             e->arrow = new (visual3dPool) Visual3d();
             setModel(e->arrow.ptr, NameId<GraphicsNames>(name.c_str()));
-            e->arrow.ptr->unk_08 = 20;
+            e->arrow.ptr->drawOrder = 20;
             graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);
             application->getLayer(1)->addVisual(e->arrow.ptr);
         }
@@ -999,7 +999,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             *(Unk_0210a098_Vec3*)&e->arrow.ptr->unk_20._30 = e->position;
             e->arrow.ptr->unk_20._32 += FX32_CONST(8);
         }
-        e->arrow.ptr->unk_10 = 1;
+        e->arrow.ptr->visible = 1;
 
         if (e->arch.ptr == 0) {
             std::string name("Tracks/");
@@ -1019,7 +1019,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             name += suffix;
             e->arch = new (visual3dPool) Visual3d();
             setModel(e->arch.ptr, NameId<GraphicsNames>(name.c_str()));
-            e->arch.ptr->unk_08 = 20;
+            e->arch.ptr->drawOrder = 20;
             graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);
             application->getLayer(1)->addVisual(e->arch.ptr);
         }
@@ -1048,13 +1048,13 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
             *(Unk_0210a098_Vec3*)&e->arch.ptr->unk_20._30 = e->position;
             e->arch.ptr->unk_20._32 += FX32_CONST(8);
         }
-        e->arch.ptr->unk_10 = 1;
+        e->arch.ptr->visible = 1;
     } else {
         if (e->arrow.ptr != 0) {
-            e->arrow.ptr->unk_10 = 0;
+            e->arrow.ptr->visible = 0;
         }
         if (e->arch.ptr != 0) {
-            e->arch.ptr->unk_10 = 0;
+            e->arch.ptr->visible = 0;
         }
     }
 }

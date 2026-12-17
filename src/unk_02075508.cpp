@@ -243,7 +243,7 @@ void FileSystem::openZip(const char* zip, const char* dat, const char* bin) {
             dsRawFile g(bin);
             if (g.opened) {
                 PackedFileIndex* x = zipIndex;
-                g.read(&x->unk_24, x->entryByteSize());
+                g.read(&x->root, x->entryByteSize());
                 g.read(zipIndex->getEntries(), w * zipIndex->entryByteSize());
                 g.read(zipIndex->getEntryWords(), h * zipIndex->wordByteSize());
                 g.read(zipIndex->getNames(), d);
@@ -313,21 +313,21 @@ s32 FileSystem::getLoadState(s32 id) {
     FileSystemLock lock(&queueMutex);
     // REVISIT: begin()/end() here and the iterators' constructors in cancelLoad give each function's registers; one way of
     // walking the lists in both would be more likely in the original.
-    for (FileLoadRequestIter it = queuedLoads.begin(); it.unk_04 != queuedLoads.end().unk_04; it.advance(0)) {
+    for (FileLoadRequestIter it = queuedLoads.begin(); it.index != queuedLoads.end().index; it.advance(0)) {
         FileLoadRequest* e = it.get();
         if (e->id == id) {
             s32 s = e->state;
             return s;
         }
     }
-    for (FileLoadStatusIter it = loadStates.begin(); it.unk_04 != loadStates.end().unk_04; it.advance(0)) {
+    for (FileLoadStatusIter it = loadStates.begin(); it.index != loadStates.end().index; it.advance(0)) {
         FileLoadStatus* e = it.get();
         if (e->id == id) {
             s32 s = e->state;
             switch (s) {
             case 3:
             case 4:
-                loadStates.erase(it.unk_04);
+                loadStates.erase(it.index);
                 break;
             }
             return s;
@@ -342,18 +342,18 @@ void FileSystem::cancelLoad(s32 id) {
             OS_SendMessage(&loaderQueue, (OSMessage)1, OS_MESSAGE_BLOCK);
         }
         FileSystemLock lock(&queueMutex);
-        for (FileLoadRequestIter it(queuedLoads.unk_08, &queuedLoads.unk_10); it.unk_04 != queuedLoads.unk_0C;) {
+        for (FileLoadRequestIter it(queuedLoads.head, &queuedLoads.slots); it.index != queuedLoads.freeSlot;) {
             FileLoadRequest* e = it.get();
             if (e->id == id) {
-                it = queuedLoads.erase(it.unk_04);
+                it = queuedLoads.erase(it.index);
             } else {
                 it.advance(0);
             }
         }
-        for (FileLoadStatusIter it(loadStates.unk_08, &loadStates.unk_10); it.unk_04 != loadStates.unk_0C;) {
+        for (FileLoadStatusIter it(loadStates.head, &loadStates.slots); it.index != loadStates.freeSlot;) {
             FileLoadStatus* e = it.get();
             if (e->id == id) {
-                it = loadStates.erase(it.unk_04);
+                it = loadStates.erase(it.index);
             } else {
                 it.advance(0);
             }
@@ -371,7 +371,7 @@ void FileSystem::waitForWork() {
 }
 
 void FileSystem::wakeLoader() {
-    if (queuedLoads.unk_04 != 0 || loading) {
+    if (queuedLoads.count != 0 || loading) {
         OS_SendMessage(&loaderQueue, (OSMessage)1, OS_MESSAGE_BLOCK);
     }
 }
@@ -379,9 +379,9 @@ void FileSystem::wakeLoader() {
 int FileSystem::run() {
     for (;;) {
         waitForWork();
-        while (queuedLoads.unk_04 != 0) {
+        while (queuedLoads.count != 0) {
             loading = 1;
-            if (loadStates.unk_04 < loadStates.unk_00) {
+            if (loadStates.count < loadStates.capacity) {
                 FileLoadRequest r = queuedLoads.front();
                 FileLoadStatus d;
                 FileStream* f;
@@ -401,7 +401,7 @@ int FileSystem::run() {
                     }
                     delete f;
                 }
-                for (FileLoadStatusIter it = loadStates.begin(); it.unk_04 != loadStates.end().unk_04; it.advance(0)) {
+                for (FileLoadStatusIter it = loadStates.begin(); it.index != loadStates.end().index; it.advance(0)) {
                     FileLoadStatus* e = it.get();
                     e->state = failed ? 4 : 3;
                 }

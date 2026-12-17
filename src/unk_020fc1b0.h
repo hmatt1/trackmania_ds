@@ -13,21 +13,21 @@
 #include "unk_020f5720.h"
 
 struct PolledTaskSlots {
-    PolledTask** unk_00;
-    s16* unk_04;  // the previous entry
-    s16* unk_08;  // the next entry
+    PolledTask** entries;  // See src/unk_020f5720.h (FileLoadRequestSlots). Was unk_00.
+    s16* prev;  // See src/unk_020f5720.h. Was unk_04.
+    s16* next;  // See src/unk_020f5720.h. Was unk_08.
 };
 
 // Its iterator (vtable 0x020e0d5c), the file system's template.
 typedef SlotListIter<PolledTask*, PolledTaskSlots> PolledTaskIter;
 
 struct PolledTaskList {
-    u32 unk_00;
-    u32 unk_04;
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-    PolledTaskSlots unk_10;
+    u32 capacity;  // See src/unk_020f5720.h (FileLoadRequestList). Was unk_00.
+    u32 count;  // See src/unk_020f5720.h. Was unk_04.
+    s16 head;  // See src/unk_020f5720.h. Was unk_08.
+    s16 tail;  // See src/unk_020f5720.h. Was unk_0A.
+    s16 freeSlot;  // See src/unk_020f5720.h. Was unk_0C.
+    PolledTaskSlots slots;  // See src/unk_020f5720.h. Was unk_10.
 
     PolledTaskList();
     // EVIDENCE: erases every entry equal to p (Model's destructor passes itself). Was func_0207bdbc.
@@ -37,35 +37,35 @@ struct PolledTaskList {
     void pollAll();
 
     PolledTaskIter erase(s16 i) {
-        if (unk_0C == -1) {
-            unk_0C = i;
-            unk_10.unk_08[unk_0A] = unk_0C;
+        if (freeSlot == -1) {
+            freeSlot = i;
+            slots.next[tail] = freeSlot;
         }
-        if (i == unk_0A && unk_04 > 1) {
-            unk_0A = unk_10.unk_04[i];
+        if (i == tail && count > 1) {
+            tail = slots.prev[i];
         }
-        s16 prev = unk_10.unk_04[i];
-        s16 next = unk_10.unk_08[i];
-        unk_10.unk_04[i] = -1;
-        unk_10.unk_08[i] = -1;
-        if (i == unk_08) {
-            unk_08 = next;
-            if (unk_08 == -1) {
-                unk_08 = unk_0C;
+        s16 prev = slots.prev[i];
+        s16 next = slots.next[i];
+        slots.prev[i] = -1;
+        slots.next[i] = -1;
+        if (i == head) {
+            head = next;
+            if (head == -1) {
+                head = freeSlot;
             }
-            if (unk_04 == 1) {
-                unk_0A = unk_08;
+            if (count == 1) {
+                tail = head;
             }
-            unk_10.unk_04[unk_08] = -1;
+            slots.prev[head] = -1;
         }
         if (prev != -1) {
-            unk_10.unk_08[prev] = next;
+            slots.next[prev] = next;
         }
         if (next != -1) {
-            unk_10.unk_04[next] = prev;
+            slots.prev[next] = prev;
         }
-        unk_04--;
-        return PolledTaskIter(next, &unk_10);
+        count--;
+        return PolledTaskIter(next, &slots);
     }
 };
 

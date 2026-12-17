@@ -41,9 +41,9 @@ struct FileSystemBase {
 // REVISIT: a guess. A guard object explains the unused stack word the ROM's vf6, vf7 and vf8 have (an aggregate
 // gets a slot, then lives in registers) and the unlock before each return.
 struct FileSystemLock {
-    Mutex* unk_00;
-    FileSystemLock(Mutex* m) : unk_00(m) { unk_00->lock(); }
-    ~FileSystemLock() { unk_00->unlock(); }
+    Mutex* mutex;  // EVIDENCE: the mutex the constructor locks and the destructor unlocks. Was unk_00.
+    FileSystemLock(Mutex* m) : mutex(m) { mutex->lock(); }
+    ~FileSystemLock() { mutex->unlock(); }
 };
 
 // An entry of the zip index's tree (8 bytes; the constructor is 0x02088b64).
@@ -75,10 +75,10 @@ struct Unk_02088b08_A {
 // EVIDENCE: the index of the packed files (vfs.zip), read by FileSystem::openZip from vfs.dat (its three counts) and
 //   vfs.bin (the tables); find(name) gives a file's central directory offset. Was Unk_02088b08.
 struct PackedFileIndex {
-    Unk_02088b08_A<Unk_02088b08_E> unk_00;
-    Unk_02088b08_A<u32> unk_0C;
-    Unk_02088b08_A<char> unk_18;
-    Unk_02088b08_E unk_24;
+    Unk_02088b08_A<Unk_02088b08_E> entries;  // EVIDENCE: the tree's entries (getEntries; vfs.bin's first table, w of them). Was unk_00.
+    Unk_02088b08_A<u32> entryWords;  // EVIDENCE: the table of words find returns from (getEntryWords; the central directory offsets). Was unk_0C.
+    Unk_02088b08_A<char> names;  // EVIDENCE: the entries' names (getNames; find compares them). Was unk_18.
+    Unk_02088b08_E root;  // EVIDENCE: the root entry (read first from vfs.bin); find and listDir start from it. Was unk_24.
 
     PackedFileIndex(int w, int h, int d);
     void func_02088894(int d);
@@ -120,15 +120,15 @@ struct FileLoadStatus {
 // EVIDENCE: FileLoadRequestList's arrays: the entries and each one's previous and next index (-1 free). Was
 //   Unk_02075508_Arr50.
 struct FileLoadRequestSlots {
-    FileLoadRequest* unk_00;
-    s16* unk_04;  // the previous entry
-    s16* unk_08;  // the next entry
+    FileLoadRequest* entries;  // EVIDENCE: the entries (reset makes capacity of them; get returns &entries[index]). Was unk_00.
+    s16* prev;  // EVIDENCE: each entry's previous entry, -1 free (erase relinks through it). Was unk_04.
+    s16* next;  // EVIDENCE: each entry's next entry, -1 free (the iterators step through it). Was unk_08.
 };
 // EVIDENCE: as FileLoadRequestSlots for FileLoadStatusList. Was Unk_02075508_Arr8.
 struct FileLoadStatusSlots {
-    FileLoadStatus* unk_00;
-    s16* unk_04;
-    s16* unk_08;
+    FileLoadStatus* entries;  // EVIDENCE: as FileLoadRequestSlots. Was unk_00.
+    s16* prev;  // EVIDENCE: as FileLoadRequestSlots. Was unk_04.
+    s16* next;  // EVIDENCE: as FileLoadRequestSlots. Was unk_08.
 };
 
 // The lists' iterators (vtables 0x020e053c and 0x020e0528): a class template, which gives the ROM's order of their
@@ -140,304 +140,304 @@ struct FileLoadStatusSlots {
 //   get (2) returns the entry. Were vf0, vf1, vf2.
 template <class E, class A>
 struct SlotListIter {
-    s16 unk_04;
-    A* unk_08;
-    SlotListIter(s16 i, A* a) : unk_04(i), unk_08(a) {}
+    s16 index;  // EVIDENCE: the entry it is at (get returns slots->entries[index]; next/advance follow slots->next). Was unk_04.
+    A* slots;  // EVIDENCE: the list's arrays (the lists pass &slots). Was unk_08.
+    SlotListIter(s16 i, A* a) : index(i), slots(a) {}
     virtual SlotListIter next(int) {
-        unk_04 = unk_08->unk_08[unk_04];
-        return SlotListIter(unk_08->unk_08[unk_04], unk_08);
+        index = slots->next[index];
+        return SlotListIter(slots->next[index], slots);
     }
     virtual SlotListIter advance(int n) {
         for (n++; n != 0; n--) {
-            unk_04 = unk_08->unk_08[unk_04];
+            index = slots->next[index];
         }
-        return SlotListIter(unk_08->unk_08[unk_04], unk_08);
+        return SlotListIter(slots->next[index], slots);
     }
-    virtual E* get() { return &unk_08->unk_00[unk_04]; }
+    virtual E* get() { return &slots->entries[index]; }
 };
 typedef SlotListIter<FileLoadRequest, FileLoadRequestSlots> FileLoadRequestIter;
 typedef SlotListIter<FileLoadStatus, FileLoadStatusSlots> FileLoadStatusIter;
 
-// A list of up to unk_00 entries: unk_04 of them, head unk_08, tail unk_0A, a free entry unk_0C.
+// A list of up to capacity entries: count of them, from head to tail, and a free entry freeSlot.
 // EVIDENCE: FileSystem::queuedLoads' type: a list of FileLoadRequest in fixed arrays linked by index (push_back,
 //   erase, pop_front). Was Unk_02075508_List50.
 struct FileLoadRequestList {
-    u32 unk_00;
-    u32 unk_04;
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-    FileLoadRequestSlots unk_10;
+    u32 capacity;  // EVIDENCE: the entries the arrays have room for (reset's n); push_back fails at count == capacity. Was unk_00.
+    u32 count;  // EVIDENCE: counted up by push_back, down by erase / pop_front; clear pops until 0. Was unk_04.
+    s16 head;  // EVIDENCE: the first entry (begin, front, pop_front). Was unk_08.
+    s16 tail;  // EVIDENCE: the last entry (push_back links after it). Was unk_0A.
+    s16 freeSlot;  // EVIDENCE: the entry push_back fills next (findFree), also end(). Was unk_0C.
+    FileLoadRequestSlots slots;  // EVIDENCE: the entries and their links (reset makes them). Was unk_10.
 
     // REVISIT: through a local pointer, as the wireless layer's list (src/unk_0206472c.cpp): the ROM fills it
     // through a pointer to it.
     FileLoadRequestList() {
         FileLoadRequestList* l = this;
-        l->unk_00 = 0;
-        l->unk_04 = 0;
-        l->unk_08 = 0;
-        l->unk_0A = 0;
-        l->unk_0C = 0;
-        l->unk_10.unk_00 = 0;
-        l->unk_10.unk_04 = 0;
-        l->unk_10.unk_08 = 0;
+        l->capacity = 0;
+        l->count = 0;
+        l->head = 0;
+        l->tail = 0;
+        l->freeSlot = 0;
+        l->slots.entries = 0;
+        l->slots.prev = 0;
+        l->slots.next = 0;
     }
     // Room for n entries, all free.
     // EVIDENCE: frees and makes the arrays for n entries, all free (FileSystem's constructor: 8). Was func_reset.
     void reset(const u32& n) {
         u32 m = n;
-        delete[] (u8*)unk_10.unk_00;
-        delete[] unk_10.unk_04;
-        delete[] unk_10.unk_08;
-        unk_10.unk_00 = (FileLoadRequest*)new u8[m * sizeof(FileLoadRequest)];
-        unk_10.unk_04 = new s16[m];
-        unk_10.unk_08 = new s16[m];
+        delete[] (u8*)slots.entries;
+        delete[] slots.prev;
+        delete[] slots.next;
+        slots.entries = (FileLoadRequest*)new u8[m * sizeof(FileLoadRequest)];
+        slots.prev = new s16[m];
+        slots.next = new s16[m];
         for (u32 i = 0; i < m; i++) {
-            unk_10.unk_08[i] = -1;
-            unk_10.unk_04[i] = unk_10.unk_08[i];
+            slots.next[i] = -1;
+            slots.prev[i] = slots.next[i];
         }
-        unk_00 = m;
-        unk_04 = 0;
-        unk_08 = 0;
-        unk_0C = unk_08;
-        unk_0A = unk_0C;
+        capacity = m;
+        count = 0;
+        head = 0;
+        freeSlot = head;
+        tail = freeSlot;
     }
-    FileLoadRequestIter begin() { return FileLoadRequestIter(unk_08, &unk_10); }
-    FileLoadRequestIter end() { return FileLoadRequestIter(unk_0C, &unk_10); }
+    FileLoadRequestIter begin() { return FileLoadRequestIter(head, &slots); }
+    FileLoadRequestIter end() { return FileLoadRequestIter(freeSlot, &slots); }
     // EVIDENCE: the first entry whose previous and next are -1, other than skip; push_back's new free entry.
     //   Was func_findFree.
     s16 findFree(int skip) {
-        for (u32 i = 0; i < unk_00; i++) {
-            if (unk_10.unk_08[i] == -1 && unk_10.unk_04[i] == -1 && i != skip) {
+        for (u32 i = 0; i < capacity; i++) {
+            if (slots.next[i] == -1 && slots.prev[i] == -1 && i != skip) {
                 return i;
             }
         }
         return -1;
     }
-    FileLoadRequest front() { return unk_10.unk_00[unk_08]; }
+    FileLoadRequest front() { return slots.entries[head]; }
     bool push_back(const FileLoadRequest& e) {
-        if (unk_04 == unk_00) {
+        if (count == capacity) {
             return false;
         }
-        FileLoadRequest* n = new (&unk_10.unk_00[unk_0C]) FileLoadRequest(e);
+        FileLoadRequest* n = new (&slots.entries[freeSlot]) FileLoadRequest(e);
         *n = e;
-        if (unk_04 != 0) {
-            unk_10.unk_04[unk_0C] = unk_0A;
+        if (count != 0) {
+            slots.prev[freeSlot] = tail;
         } else {
-            unk_10.unk_04[unk_0C] = -1;
+            slots.prev[freeSlot] = -1;
         }
-        unk_10.unk_08[unk_0A] = unk_0C;
-        unk_0A = unk_0C;
-        unk_0C = findFree(unk_0C);
-        unk_10.unk_08[unk_0A] = unk_0C;
-        unk_04++;
+        slots.next[tail] = freeSlot;
+        tail = freeSlot;
+        freeSlot = findFree(freeSlot);
+        slots.next[tail] = freeSlot;
+        count++;
         return true;
     }
     FileLoadRequestIter erase(s16 i) {
-        unk_10.unk_00[i].~FileLoadRequest();
-        if (unk_0C == -1) {
-            unk_0C = i;
-            unk_10.unk_08[unk_0A] = unk_0C;
+        slots.entries[i].~FileLoadRequest();
+        if (freeSlot == -1) {
+            freeSlot = i;
+            slots.next[tail] = freeSlot;
         }
-        if (i == unk_0A && unk_04 > 1) {
-            unk_0A = unk_10.unk_04[i];
+        if (i == tail && count > 1) {
+            tail = slots.prev[i];
         }
-        s16 prev = unk_10.unk_04[i];
-        s16 next = unk_10.unk_08[i];
-        unk_10.unk_04[i] = -1;
-        unk_10.unk_08[i] = -1;
-        if (i == unk_08) {
-            unk_08 = next;
-            if (unk_08 == -1) {
-                unk_08 = unk_0C;
+        s16 prev = slots.prev[i];
+        s16 next = slots.next[i];
+        slots.prev[i] = -1;
+        slots.next[i] = -1;
+        if (i == head) {
+            head = next;
+            if (head == -1) {
+                head = freeSlot;
             }
-            if (unk_04 == 1) {
-                unk_0A = unk_08;
+            if (count == 1) {
+                tail = head;
             }
-            unk_10.unk_04[unk_08] = -1;
+            slots.prev[head] = -1;
         }
         if (prev != -1) {
-            unk_10.unk_08[prev] = next;
+            slots.next[prev] = next;
         }
         if (next != -1) {
-            unk_10.unk_04[next] = prev;
+            slots.prev[next] = prev;
         }
-        unk_04--;
-        return FileLoadRequestIter(next, &unk_10);
+        count--;
+        return FileLoadRequestIter(next, &slots);
     }
     void pop_front() {
-        if (unk_04 != 0) {
-            unk_10.unk_00[unk_08].~FileLoadRequest();
-            if (unk_0C == -1) {
-                unk_0C = unk_08;
+        if (count != 0) {
+            slots.entries[head].~FileLoadRequest();
+            if (freeSlot == -1) {
+                freeSlot = head;
             }
-            s16 n = unk_10.unk_08[unk_08];
+            s16 n = slots.next[head];
             if (n == -1) {
-                n = unk_0C;
+                n = freeSlot;
             }
-            if (unk_04 == 1) {
-                unk_0A = n;
+            if (count == 1) {
+                tail = n;
             }
-            unk_10.unk_08[unk_08] = -1;
-            unk_10.unk_04[unk_08] = -1;
-            unk_10.unk_04[n] = -1;
-            if (unk_04 != 1) {
-                unk_10.unk_08[unk_0A] = unk_0C;
+            slots.next[head] = -1;
+            slots.prev[head] = -1;
+            slots.prev[n] = -1;
+            if (count != 1) {
+                slots.next[tail] = freeSlot;
             }
-            unk_08 = n;
-            unk_04--;
+            head = n;
+            count--;
         }
     }
     void clear() {
-        while (unk_04 != 0) {
+        while (count != 0) {
             pop_front();
         }
     }
     ~FileLoadRequestList() {
         clear();
-        delete[] (u8*)unk_10.unk_00;
-        delete[] unk_10.unk_04;
-        delete[] unk_10.unk_08;
+        delete[] (u8*)slots.entries;
+        delete[] slots.prev;
+        delete[] slots.next;
     }
 };
 // EVIDENCE: FileSystem::loadStates' type: as FileLoadRequestList for FileLoadStatus. Was Unk_02075508_List8.
 struct FileLoadStatusList {
-    u32 unk_00;
-    u32 unk_04;
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-    FileLoadStatusSlots unk_10;
+    u32 capacity;  // EVIDENCE: the entries the arrays have room for (reset's n); push_back fails at count == capacity. Was unk_00.
+    u32 count;  // EVIDENCE: counted up by push_back, down by erase / pop_front; clear pops until 0. Was unk_04.
+    s16 head;  // EVIDENCE: the first entry (begin, front, pop_front). Was unk_08.
+    s16 tail;  // EVIDENCE: the last entry (push_back links after it). Was unk_0A.
+    s16 freeSlot;  // EVIDENCE: the entry push_back fills next (findFree), also end(). Was unk_0C.
+    FileLoadStatusSlots slots;  // EVIDENCE: the entries and their links (reset makes them). Was unk_10.
 
     // REVISIT: through a local pointer, as the wireless layer's list (src/unk_0206472c.cpp): the ROM fills it
     // through a pointer to it.
     FileLoadStatusList() {
         FileLoadStatusList* l = this;
-        l->unk_00 = 0;
-        l->unk_04 = 0;
-        l->unk_08 = 0;
-        l->unk_0A = 0;
-        l->unk_0C = 0;
-        l->unk_10.unk_00 = 0;
-        l->unk_10.unk_04 = 0;
-        l->unk_10.unk_08 = 0;
+        l->capacity = 0;
+        l->count = 0;
+        l->head = 0;
+        l->tail = 0;
+        l->freeSlot = 0;
+        l->slots.entries = 0;
+        l->slots.prev = 0;
+        l->slots.next = 0;
     }
     // Room for n entries, all free.
     // EVIDENCE: frees and makes the arrays for n entries, all free (FileSystem's constructor: 8). Was func_reset.
     void reset(const u32& n) {
         u32 m = n;
-        delete[] (u8*)unk_10.unk_00;
-        delete[] unk_10.unk_04;
-        delete[] unk_10.unk_08;
-        unk_10.unk_00 = (FileLoadStatus*)new u8[m * sizeof(FileLoadStatus)];
-        unk_10.unk_04 = new s16[m];
-        unk_10.unk_08 = new s16[m];
+        delete[] (u8*)slots.entries;
+        delete[] slots.prev;
+        delete[] slots.next;
+        slots.entries = (FileLoadStatus*)new u8[m * sizeof(FileLoadStatus)];
+        slots.prev = new s16[m];
+        slots.next = new s16[m];
         for (u32 i = 0; i < m; i++) {
-            unk_10.unk_08[i] = -1;
-            unk_10.unk_04[i] = unk_10.unk_08[i];
+            slots.next[i] = -1;
+            slots.prev[i] = slots.next[i];
         }
-        unk_00 = m;
-        unk_04 = 0;
-        unk_08 = 0;
-        unk_0C = unk_08;
-        unk_0A = unk_0C;
+        capacity = m;
+        count = 0;
+        head = 0;
+        freeSlot = head;
+        tail = freeSlot;
     }
-    FileLoadStatusIter begin() { return FileLoadStatusIter(unk_08, &unk_10); }
-    FileLoadStatusIter end() { return FileLoadStatusIter(unk_0C, &unk_10); }
+    FileLoadStatusIter begin() { return FileLoadStatusIter(head, &slots); }
+    FileLoadStatusIter end() { return FileLoadStatusIter(freeSlot, &slots); }
     // EVIDENCE: the first entry whose previous and next are -1, other than skip; push_back's new free entry.
     //   Was func_findFree.
     s16 findFree(int skip) {
-        for (u32 i = 0; i < unk_00; i++) {
-            if (unk_10.unk_08[i] == -1 && unk_10.unk_04[i] == -1 && i != skip) {
+        for (u32 i = 0; i < capacity; i++) {
+            if (slots.next[i] == -1 && slots.prev[i] == -1 && i != skip) {
                 return i;
             }
         }
         return -1;
     }
-    FileLoadStatus front() { return unk_10.unk_00[unk_08]; }
+    FileLoadStatus front() { return slots.entries[head]; }
     bool push_back(const FileLoadStatus& e) {
-        if (unk_04 == unk_00) {
+        if (count == capacity) {
             return false;
         }
-        FileLoadStatus* n = new (&unk_10.unk_00[unk_0C]) FileLoadStatus(e);
+        FileLoadStatus* n = new (&slots.entries[freeSlot]) FileLoadStatus(e);
         *n = e;
-        if (unk_04 != 0) {
-            unk_10.unk_04[unk_0C] = unk_0A;
+        if (count != 0) {
+            slots.prev[freeSlot] = tail;
         } else {
-            unk_10.unk_04[unk_0C] = -1;
+            slots.prev[freeSlot] = -1;
         }
-        unk_10.unk_08[unk_0A] = unk_0C;
-        unk_0A = unk_0C;
-        unk_0C = findFree(unk_0C);
-        unk_10.unk_08[unk_0A] = unk_0C;
-        unk_04++;
+        slots.next[tail] = freeSlot;
+        tail = freeSlot;
+        freeSlot = findFree(freeSlot);
+        slots.next[tail] = freeSlot;
+        count++;
         return true;
     }
     FileLoadStatusIter erase(s16 i) {
-        unk_10.unk_00[i].~FileLoadStatus();
-        if (unk_0C == -1) {
-            unk_0C = i;
-            unk_10.unk_08[unk_0A] = unk_0C;
+        slots.entries[i].~FileLoadStatus();
+        if (freeSlot == -1) {
+            freeSlot = i;
+            slots.next[tail] = freeSlot;
         }
-        if (i == unk_0A && unk_04 > 1) {
-            unk_0A = unk_10.unk_04[i];
+        if (i == tail && count > 1) {
+            tail = slots.prev[i];
         }
-        s16 prev = unk_10.unk_04[i];
-        s16 next = unk_10.unk_08[i];
-        unk_10.unk_04[i] = -1;
-        unk_10.unk_08[i] = -1;
-        if (i == unk_08) {
-            unk_08 = next;
-            if (unk_08 == -1) {
-                unk_08 = unk_0C;
+        s16 prev = slots.prev[i];
+        s16 next = slots.next[i];
+        slots.prev[i] = -1;
+        slots.next[i] = -1;
+        if (i == head) {
+            head = next;
+            if (head == -1) {
+                head = freeSlot;
             }
-            if (unk_04 == 1) {
-                unk_0A = unk_08;
+            if (count == 1) {
+                tail = head;
             }
-            unk_10.unk_04[unk_08] = -1;
+            slots.prev[head] = -1;
         }
         if (prev != -1) {
-            unk_10.unk_08[prev] = next;
+            slots.next[prev] = next;
         }
         if (next != -1) {
-            unk_10.unk_04[next] = prev;
+            slots.prev[next] = prev;
         }
-        unk_04--;
-        return FileLoadStatusIter(next, &unk_10);
+        count--;
+        return FileLoadStatusIter(next, &slots);
     }
     void pop_front() {
-        if (unk_04 != 0) {
-            unk_10.unk_00[unk_08].~FileLoadStatus();
-            if (unk_0C == -1) {
-                unk_0C = unk_08;
+        if (count != 0) {
+            slots.entries[head].~FileLoadStatus();
+            if (freeSlot == -1) {
+                freeSlot = head;
             }
-            s16 n = unk_10.unk_08[unk_08];
+            s16 n = slots.next[head];
             if (n == -1) {
-                n = unk_0C;
+                n = freeSlot;
             }
-            if (unk_04 == 1) {
-                unk_0A = n;
+            if (count == 1) {
+                tail = n;
             }
-            unk_10.unk_08[unk_08] = -1;
-            unk_10.unk_04[unk_08] = -1;
-            unk_10.unk_04[n] = -1;
-            if (unk_04 != 1) {
-                unk_10.unk_08[unk_0A] = unk_0C;
+            slots.next[head] = -1;
+            slots.prev[head] = -1;
+            slots.prev[n] = -1;
+            if (count != 1) {
+                slots.next[tail] = freeSlot;
             }
-            unk_08 = n;
-            unk_04--;
+            head = n;
+            count--;
         }
     }
     void clear() {
-        while (unk_04 != 0) {
+        while (count != 0) {
             pop_front();
         }
     }
     ~FileLoadStatusList() {
         clear();
-        delete[] (u8*)unk_10.unk_00;
-        delete[] unk_10.unk_04;
-        delete[] unk_10.unk_08;
+        delete[] (u8*)slots.entries;
+        delete[] slots.prev;
+        delete[] slots.next;
     }
 };
 
@@ -452,7 +452,7 @@ struct FileSystem : FileSystemBase, Thread {
     FileLoadRequestList queuedLoads;  // EVIDENCE: queueLoad pushes, run pops. Was unk_1CCC.
     FileLoadStatusList loadStates;    // EVIDENCE: run's states of the loads taken; getLoadState reads. Was unk_1CE8.
     Mutex queueMutex;          // EVIDENCE: locked by queueLoad/getLoadState/cancelLoad. Was unk_1D04.
-    Mutex unk_1D20;
+    Mutex unk_1D20;  // NOTE: constructed and destroyed with the object; no code here locks it.
     s32 currentLoad;     // EVIDENCE: the id run is loading (-1 none); cancelLoad waits on it. Was unk_1D3C.
     u8 loading;          // EVIDENCE: set by run while requests are queued; isLoading returns it. Was unk_1D40.
     s32 nextLoadId;      // EVIDENCE: queueLoad's next id (wraps after 0x800). Was unk_1D44.
@@ -460,11 +460,11 @@ struct FileSystem : FileSystemBase, Thread {
     u8 zipOpen;          // EVIDENCE: unzOpen("vfs.zip") succeeded. Was unk_1D49.
     void* zipFile;       // EVIDENCE: the unzFile of vfs.zip (dsPackedFile reads its central directory). Was unk_1D4C.
     PackedFileIndex* zipIndex;  // EVIDENCE: made from vfs.dat's counts, filled from vfs.bin. Was unk_1D50.
-    u32 unk_1D54;
+    u32 unk_1D54;  // NOTE: only the constructor writes it (0).
     u8* memoryFile;              // EVIDENCE: createMemoryFile's buffer (open makes a MemoryFile of it). Was unk_1D58.
     char memoryFileName[0x80];   // EVIDENCE: its path, normalized. Was unk_1D5C.
     u32 memoryFileSize;          // EVIDENCE: its size. Was unk_1DDC.
-    u8 unk_1DE0;
+    u8 unk_1DE0;  // NOTE: only the constructor writes it (0).
 
     FileSystem();
     // REVISIT: run() is declared before the destructor for the vtable's order (run, then D1, D0, after the

@@ -96,12 +96,12 @@ inline void Texture::operator delete(void* p, size_t size) { poolFree(&texturePo
 
 Texture::~Texture() { getTextureManager()->freeTexture(this); }
 
-TextureManager::TextureManager() : unk_00(0), unk_04(0), unk_08(0) {
-    unk_0C.reserve(0x50);
-    unk_24.reserve(0x30);
-    unk_18.resize(0x60);
+TextureManager::TextureManager() : texVramUsed(0), tex4x4VramUsed(0), plttVramUsed(0) {
+    loadQueue.reserve(0x50);
+    models.reserve(0x30);
+    textures.resize(0x60);
     for (u32 i = 0; i < 0x60; i++) {
-        unk_18[i] = 0;
+        textures[i] = 0;
     }
 }
 
@@ -110,18 +110,18 @@ Texture* TextureManager::createTexture(Model* o, void* p, int i) {
     u32 fmt;
     const NNSG3dResName* name = NNS_G3dGetResNameByIdx(&tex->dict, i);
     for (u32 k = 0; k < 0x60; k++) {
-        if (unk_18[k] != 0) {
-            Texture* t = (Texture*)unk_18[k];
-            if (UNK_NAME_EQ(t->unk_08, name->val)) {
+        if (textures[k] != 0) {
+            Texture* t = (Texture*)textures[k];
+            if (UNK_NAME_EQ(t->name, name->val)) {
                 return t;
             }
         }
     }
     u32* data = (u32*)NNS_G3dGetResDataByIdx(&tex->dict, i);
     Texture* t = new Texture;
-    t->unk_28 = data[0];
-    t->unk_2C = data[1];
-    MI_CpuCopy8(name, t->unk_08, 0x10);
+    t->texImageParam = data[0];
+    t->extraParam = data[1];
+    MI_CpuCopy8(name, t->name, 0x10);
     u16 w = data[1] & 0x7ff;
     u16 h = (data[1] >> 11) & 0x7ff;
     fmt = (data[0] & 0x1c000000) >> 26;
@@ -141,59 +141,59 @@ Texture* TextureManager::createTexture(Model* o, void* p, int i) {
         size = w * h;
         break;
     }
-    MI_CpuCopy8(name, t->unk_18, 0x10);
+    MI_CpuCopy8(name, t->paletteName, 0x10);
     u32 n;
     for (n = 0; n < 0x10; n++) {
-        if (t->unk_18c[n] == 0) {
+        if (t->paletteNameChars[n] == 0) {
             break;
         }
     }
     if (n < 0x10) {
-        t->unk_18c[n++] = '_';
+        t->paletteNameChars[n++] = '_';
     }
     if (n < 0x10) {
-        t->unk_18c[n++] = 'p';
+        t->paletteNameChars[n++] = 'p';
     }
     if (n < 0x10) {
-        t->unk_18c[n] = 'l';
+        t->paletteNameChars[n] = 'l';
     }
-    u16* pd = (u16*)NNS_G3dGetResDataByName(Unk_plttDict(tex), (const NNSG3dResName*)t->unk_18);
+    u16* pd = (u16*)NNS_G3dGetResDataByName(Unk_plttDict(tex), (const NNSG3dResName*)t->paletteName);
     if (pd != 0) {
-        t->unk_3E = pd[0];
-        t->unk_40 = pd[1];
-        t->unk_3C = getPaletteSize(tex, (const char*)t->unk_18, fmt);
+        t->plttOffset = pd[0];
+        t->plttFlag = pd[1];
+        t->plttSize = getPaletteSize(tex, (const char*)t->paletteName, fmt);
     }
-    t->unk_38 = size;
-    t->unk_30 = (*NNS_GfdDefaultFuncAllocTexVram)(size, fmt == 5, 0);
-    if (t->unk_30 == 0) {
-        t->unk_38 = 0;
-        t->unk_3C = 0;
+    t->texSize = size;
+    t->texVramKey = (*NNS_GfdDefaultFuncAllocTexVram)(size, fmt == 5, 0);
+    if (t->texVramKey == 0) {
+        t->texSize = 0;
+        t->plttSize = 0;
         delete t;
         return 0;
     }
-    if (t->unk_3C != 0) {
-        t->unk_34 = (*NNS_GfdDefaultFuncAllocPlttVram)(t->unk_3C, 0, 1);
-        if (t->unk_34 == 0) {
-            t->unk_38 = 0;
-            t->unk_3C = 0;
+    if (t->plttSize != 0) {
+        t->plttVramKey = (*NNS_GfdDefaultFuncAllocPlttVram)(t->plttSize, 0, 1);
+        if (t->plttVramKey == 0) {
+            t->texSize = 0;
+            t->plttSize = 0;
             delete t;
             return 0;
         }
-        unk_08 += t->unk_3C;
+        plttVramUsed += t->plttSize;
     }
     if (fmt == 5) {
-        unk_04 += size;
+        tex4x4VramUsed += size;
     } else {
-        unk_00 += size;
+        texVramUsed += size;
     }
     TextureLoad e;
-    e.unk_14 = 1;
-    e.unk_00 = t;
-    e.unk_04 = o;
-    unk_0C.push_back(e);
+    e.pending = 1;
+    e.texture = t;
+    e.model = o;
+    loadQueue.push_back(e);
     for (u32 k = 0; k < 0x60; k++) {
-        if (unk_18[k] == 0) {
-            unk_18[k] = (u32)t;
+        if (textures[k] == 0) {
+            textures[k] = (u32)t;
             k = 0x60;
         }
     }
@@ -201,49 +201,49 @@ Texture* TextureManager::createTexture(Model* o, void* p, int i) {
 }
 
 void TextureManager::freeTexture(Texture* t) {
-    if (((t->unk_28 & 0x1c000000) >> 26) == 5) {
-        unk_04 -= t->unk_38;
+    if (((t->texImageParam & 0x1c000000) >> 26) == 5) {
+        tex4x4VramUsed -= t->texSize;
     } else {
-        unk_00 -= t->unk_38;
+        texVramUsed -= t->texSize;
     }
-    unk_08 -= t->unk_3C;
-    if (t->unk_30 != 0) {
-        (*NNS_GfdDefaultFuncFreeTexVram)(t->unk_30);
+    plttVramUsed -= t->plttSize;
+    if (t->texVramKey != 0) {
+        (*NNS_GfdDefaultFuncFreeTexVram)(t->texVramKey);
     }
-    if (t->unk_34 != 0) {
-        (*NNS_GfdDefaultFuncFreePlttVram)(t->unk_34);
+    if (t->plttVramKey != 0) {
+        (*NNS_GfdDefaultFuncFreePlttVram)(t->plttVramKey);
     }
     for (u32 i = 0; i < 0x60; i++) {
-        if ((Texture*)unk_18[i] == t) {
-            unk_18[i] = 0;
+        if ((Texture*)textures[i] == t) {
+            textures[i] = 0;
             // REVISIT: the loop is left by setting the index past the end, as the ROM's code does (a `break` gives other code).
             i = 0x60;
         }
     }
-    u32 n = unk_0C.size();
+    u32 n = loadQueue.size();
     for (u32 i = 0; i < n; i++) {
-        TextureLoad& e = unk_0C[i];
-        if (e.unk_14 != 0 && t == e.unk_00) {
-            e.unk_14 = 0;
+        TextureLoad& e = loadQueue[i];
+        if (e.pending != 0 && t == e.texture) {
+            e.pending = 0;
         }
     }
 }
 
 void TextureManager::unregisterModel(Model* o) {
-    u32 n = unk_0C.size();
+    u32 n = loadQueue.size();
     for (u32 i = 0; i < n; i++) {
-        TextureLoad& e = unk_0C[i];
-        if (e.unk_14 != 0 && o == e.unk_04) {
-            e.unk_14 = 0;
+        TextureLoad& e = loadQueue[i];
+        if (e.pending != 0 && o == e.model) {
+            e.pending = 0;
         }
     }
-    u32 m = unk_24.size();
+    u32 m = models.size();
     for (u32 i = 0; i < m; i++) {
-        if ((Model*)unk_24[i] == o) {
+        if ((Model*)models[i] == o) {
             if (i != m - 1) {
-                unk_24[i] = unk_24.begin()[m - 1];
+                models[i] = models.begin()[m - 1];
             }
-            unk_24.resize(m - 1);
+            models.resize(m - 1);
         }
     }
 }
@@ -253,24 +253,24 @@ Texture* TextureManager::findTexture(Model* o, const NNSG3dResName* name) {
     u32 i;
     NNSG3dResTex* tex;
     u32 j;
-    n = unk_24.size();
+    n = models.size();
     for (i = 0; i < n; i++) {
-        tex = (NNSG3dResTex*)((Model*)unk_24[i])->getTextureData();
+        tex = (NNSG3dResTex*)((Model*)models[i])->getTextureData();
         if (tex != 0) {
             for (j = 0; j < tex->dict.numEntry; j++) {
                 // REVISIT: the name pointer as a local, with the count read in the loop test, only together give the ROM's
                 // spilled count; the original's shape is unknown.
                 const u32* v = NNS_G3dGetResNameByIdx(&tex->dict, j)->val;
                 if (UNK_NAME_EQ(name->val, v)) {
-                    return createTexture((Model*)unk_24[i], tex, j);
+                    return createTexture((Model*)models[i], tex, j);
                 }
             }
         }
     }
     for (u32 k = 0; k < 0x60; k++) {
-        if (unk_18[k] != 0) {
-            Texture* t = (Texture*)unk_18[k];
-            if (UNK_NAME_EQ(t->unk_08, name->val)) {
+        if (textures[k] != 0) {
+            Texture* t = (Texture*)textures[k];
+            if (UNK_NAME_EQ(t->name, name->val)) {
                 return t;
             }
         }
@@ -279,9 +279,9 @@ Texture* TextureManager::findTexture(Model* o, const NNSG3dResName* name) {
 }
 
 void TextureManager::registerModel(Model* o, std::vector<RefPtr<Texture> >* v) {
-    // REVISIT: unk_24 is a vector<u32> holding model pointers; the pun gives the ROM's push (its real element type
+    // REVISIT: models is a vector<u32> holding model pointers; the pun gives the ROM's push (its real element type
     // is probably a pointer).
-    unk_24.push_back(*(u32*)&o);
+    models.push_back(*(u32*)&o);
     if (graphicsManagerObject->func_020485b0()) {
         NNSG3dResTex* tex = (NNSG3dResTex*)o->getTextureData();
         if (tex != 0) {
@@ -338,7 +338,7 @@ u32 TextureManager::allocPaletteVram(u32 size) { return (*NNS_GfdDefaultFuncAllo
 void TextureManager::freePaletteVram(u32 key) { (*NNS_GfdDefaultFuncFreePlttVram)(key); }
 
 void TextureManager::waitForLoads() {
-    while (unk_0C.size() != 0) {
+    while (loadQueue.size() != 0) {
         OS_WaitVBlankIntr();
         loadQueuedTextures(this);
     }
@@ -348,7 +348,7 @@ void TextureManager::waitForLoads() {
 #include <nitro/itcm_begin.h>
 
 extern "C" void loadQueuedTextures(TextureManager* p) {
-    if (p->unk_0C.size() != 0) {
+    if (p->loadQueue.size() != 0) {
         s32 v = GX_GetVCount();
         if (v <= 240 && v >= 180) {
             GX_BeginLoadTex();
@@ -357,32 +357,32 @@ extern "C" void loadQueuedTextures(TextureManager* p) {
             // registers; the original's declarations are unknown.
             BOOL left = FALSE;
             u32 loaded = 0;
-            u32 n = p->unk_0C.size();
+            u32 n = p->loadQueue.size();
             for (u32 i = 0; i < n; i++) {
                 Texture* t;
-                TextureLoad* e = &p->unk_0C[i];
-                if (e->unk_14 != 0 && (t = e->unk_00) != 0) {
-                    u32 param = t->unk_28;
-                    u32 fmt = (t->unk_28 & 0x1c000000) >> 26;
+                TextureLoad* e = &p->loadQueue[i];
+                if (e->pending != 0 && (t = e->texture) != 0) {
+                    u32 param = t->texImageParam;
+                    u32 fmt = (t->texImageParam & 0x1c000000) >> 26;
                     u32 sz = 0;
-                    u32 key = t->unk_30;
+                    u32 key = t->texVramKey;
                     if (key != 0) {
                         if (fmt == 5) {
-                            sz += t->unk_38;
-                            sz += t->unk_38 >> 1;
+                            sz += t->texSize;
+                            sz += t->texSize >> 1;
                         } else {
-                            sz += t->unk_38;
+                            sz += t->texSize;
                         }
                     }
-                    if (t->unk_34 != 0) {
-                        sz += t->unk_3C;
+                    if (t->plttVramKey != 0) {
+                        sz += t->plttSize;
                     }
                     if (loaded == 0 || loaded + sz < 0xabe0) {
-                        Model* o = e->unk_04;
+                        Model* o = e->model;
                         if (key != 0) {
                             if (fmt == 5) {
                                 u32 ofs = (param & 0xffff) << 3;
-                                u32 size = t->unk_38;
+                                u32 size = t->texSize;
                                 u32 addr = (key & 0xffff) << 3;
                                 if (o != 0) {
                                     NNSG3dResTex* tex = (NNSG3dResTex*)o->getTextureData();
@@ -394,14 +394,14 @@ extern "C" void loadQueuedTextures(TextureManager* p) {
                                 }
                             } else {
                                 u32 ofs = (param & 0xffff) << 3;
-                                u32 size = t->unk_38;
+                                u32 size = t->texSize;
                                 u32 addr = (key & 0xffff) << 3;
                                 void* src;
                                 if (o != 0) {
                                     NNSG3dResTex* tex = (NNSG3dResTex*)o->getTextureData();
                                     src = (u8*)tex + tex->texOfsTex + ofs;
                                 } else {
-                                    src = e->unk_0C;
+                                    src = e->texSrc;
                                 }
                                 if (src != 0) {
                                     GX_LoadTex(src, addr, size);
@@ -409,35 +409,35 @@ extern "C" void loadQueuedTextures(TextureManager* p) {
                                 loaded += size;
                             }
                         }
-                        if (t->unk_34 != 0) {
-                            u32 ofs = (t->unk_3E & 0xffff) << 3;
-                            u16 size = t->unk_3C;
-                            u32 addr = (t->unk_34 & 0xffff) << 3;
+                        if (t->plttVramKey != 0) {
+                            u32 ofs = (t->plttOffset & 0xffff) << 3;
+                            u16 size = t->plttSize;
+                            u32 addr = (t->plttVramKey & 0xffff) << 3;
                             void* src;
                             if (o != 0) {
                                 NNSG3dResTex* tex = (NNSG3dResTex*)o->getTextureData();
                                 src = (u8*)tex + tex->plttOfsPlttData + ofs;
                             } else {
-                                src = e->unk_08;
+                                src = e->plttSrc;
                             }
                             if (src != 0) {
                                 GX_LoadTexPltt(src, addr, size);
                             }
                             loaded += size;
                         }
-                        e->unk_14 = 0;
+                        e->pending = 0;
                     } else {
                         left = TRUE;
                     }
-                } else if (e->unk_14 != 0 && e->unk_08 != 0) {
-                    GX_LoadTexPltt(e->unk_08, e->unk_10 << 3, e->unk_12);
-                    e->unk_14 = 0;
+                } else if (e->pending != 0 && e->plttSrc != 0) {
+                    GX_LoadTexPltt(e->plttSrc, e->plttAddr << 3, e->plttLoadSize);
+                    e->pending = 0;
                 }
             }
             GX_EndLoadTex();
             GX_EndLoadTexPltt();
             if (loaded == 0 || !left) {
-                p->unk_0C.clear();
+                p->loadQueue.clear();
             }
         }
     }

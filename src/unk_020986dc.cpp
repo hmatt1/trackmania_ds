@@ -1048,8 +1048,8 @@ void TrackEditor::enter(int arg) {
     part->system = sys;
     // REVISIT: the ROM sets scaleX..scaleZ as one vector (through its address).
     *(Unk_0209d25c_Vec*)&((VisualParticle*)overlayParticle.ptr)->scaleX = Unk_0209d25c_Vec(0x1000, 0x1000, 0x1000);
-    overlayParticle->unk_10 = 1;
-    overlayParticle->unk_08 = 4;
+    overlayParticle->visible = 1;
+    overlayParticle->drawOrder = 4;
     ((VisualParticle*)overlayParticle.ptr)->drawImmediately = 1;
     application->getLayer(0)->addVisual(overlayParticle.ptr);
     application->getLayer(0)->sortVisuals();

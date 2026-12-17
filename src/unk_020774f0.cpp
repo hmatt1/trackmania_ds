@@ -60,12 +60,12 @@ extern "C" void particleContextFindTexture(ParticleContext* c) {
     Model* m = c->model;
     if (m != 0 && c->modelHandle.isLoaded()) {
         modelAcquireTextures(c->model);
-        std::vector<RefPtr<Texture> >& v = c->model->unk_14;
+        std::vector<RefPtr<Texture> >& v = c->model->textures;
         if (v.size() != 0) {
             u32 best = 0;
             s16 w = 0;
             for (int i = 0; i < v.size(); i++) {
-                s16 x = v[i]->unk_2C & 0x7ff;
+                s16 x = v[i]->extraParam & 0x7ff;
                 if (x > w) {
                     w = x;
                     best = i;
@@ -76,9 +76,9 @@ extern "C" void particleContextFindTexture(ParticleContext* c) {
         if (c->texture == 0) {
             return;
         }
-        c->width = (s16)(c->texture->unk_2C & 0x7ff);
-        c->height = (s16)((c->texture->unk_2C >> 11) & 0x7ff);
-        c->texFormat = (c->texture->unk_28 & 0x1c000000) >> 26;
+        c->width = (s16)(c->texture->extraParam & 0x7ff);
+        c->height = (s16)((c->texture->extraParam >> 11) & 0x7ff);
+        c->texFormat = (c->texture->texImageParam & 0x1c000000) >> 26;
         switch (c->width) {
         case 8:
             c->texSizeS = 0;
@@ -170,8 +170,8 @@ extern "C" BOOL particleContextBindTexture(ParticleContext* c, BOOL trns) {
                          GX_TEXPLTTCOLOR0_USE, 0);
         return FALSE;
     }
-    u32 tex = (t->unk_30 & 0xffff) << 3;
-    u32 pltt = (t->unk_34 & 0xffff) << 3;
+    u32 tex = (t->texVramKey & 0xffff) << 3;
+    u32 pltt = (t->plttVramKey & 0xffff) << 3;
     G3_TexImageParam((GXTexFmt)c->texFormat, GX_TEXGEN_TEXCOORD, (GXTexSizeS)c->texSizeS, (GXTexSizeT)c->texSizeT,
                      GX_TEXREPEAT_ST, GX_TEXFLIP_NONE, trns ? GX_TEXPLTTCOLOR0_TRNS : GX_TEXPLTTCOLOR0_USE, tex);
     G3_TexPlttBase(pltt, (GXTexFmt)c->texFormat);
@@ -239,15 +239,15 @@ extern "C" void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v) 
         ParticleSystem* s;
         e = pv[i];
         s = visualParticleGetSystem(e);
-        if (s != 0 && e->unk_10 && !s->isHidden()) {
-            c = (ParticleContext*)e->unk_0C;
+        if (s != 0 && e->visible && !s->isHidden()) {
+            c = (ParticleContext*)e->context;
             if (c != 0 && c->modelName.id != e->textureName.id) {
                 delete c;
                 c = 0;
             }
             if (c == 0) {
                 c = new ParticleContext(e->textureName);
-                e->unk_0C = c;
+                e->context = c;
             }
             s->update(frame);
             np = s->particles.size();

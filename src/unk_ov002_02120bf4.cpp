@@ -344,7 +344,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     snprintf(buf, sizeof(buf), "Sky/%s/sky_%s", raceSetupGetEnvironmentShortName(cfg), raceSetupGetTimeOfDayName(cfg));
     self->sky = new (visual3dPool) Visual3d();
     ShopBlockListScreen::func_020cff7c(self->sky, NameId<GraphicsNames>(buf));
-    self->sky->unk_08 = 11;
+    self->sky->drawOrder = 11;
     *(Unk_027e0bb8_Vec*)&self->sky->unk_50 = Unk_027e0bb8_Vec(0x1b85, 0x1800, 0x1b85);
     layer->addVisual(self->sky);
     gfx->loadModel(NameId<GraphicsNames>(buf), FALSE);
@@ -363,8 +363,8 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     setParticleSys(self->groundParticles, sim);
     visualParticleSetTexture(self->groundParticles, NameId<GraphicsNames>(buf));
     *(Unk_027e0bb8_Vec*)&self->groundParticles->scaleX = Unk_027e0bb8_Vec(FX32_ONE, FX32_ONE, FX32_ONE);
-    self->groundParticles->unk_10 = 1;
-    self->groundParticles->unk_08 = 4;
+    self->groundParticles->visible = 1;
+    self->groundParticles->drawOrder = 4;
     self->groundParticles->drawImmediately = 1;
     gfx->loadModel(self->groundParticles->textureName, FALSE);
     gfx->keepModel(self->groundParticles->textureName, 0);
@@ -503,7 +503,7 @@ extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self) {
     for (int i = 0; i < 4; i++) {
         self->backdrop[i] = new (visual3dPool) Visual3d();
         ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
-        self->backdrop[i]->unk_08 = 21;
+        self->backdrop[i]->drawOrder = 21;
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
         }
@@ -527,7 +527,7 @@ extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self) {
     for (int i = 0; i < 4; i++) {
         self->backdrop[i] = new (visual3dPool) Visual3d();
         ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
-        self->backdrop[i]->unk_08 = 21;
+        self->backdrop[i]->drawOrder = 21;
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
         }
@@ -551,7 +551,7 @@ extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self) {
     for (int i = 0; i < 4; i++) {
         self->backdrop[i] = new (visual3dPool) Visual3d();
         ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
-        self->backdrop[i]->unk_08 = 21;
+        self->backdrop[i]->drawOrder = 21;
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
         }
@@ -576,30 +576,30 @@ extern "C" void trackSceneLoadConfig(TrackScene* self) {
         for (LuaRef key = tracks.first(); !key.isNilType(); key = tracks.next(key)) {
             LuaRef val = tracks.get(key);
             if (NameId<GeneralNames>(key.toString()) == NameId<GeneralNames>(trackName)) {
-                self->fogColor.unk_00 = val.getNumber(0);
-                self->fogColor.unk_04 = val.getNumber(1);
-                self->fogColor.unk_08 = val.getNumber(2);
-                self->material0Ambient.unk_00 = val.getNumber(3);
-                self->material0Ambient.unk_04 = val.getNumber(4);
-                self->material0Ambient.unk_08 = val.getNumber(5);
-                self->material0Diffuse.unk_00 = val.getNumber(6);
-                self->material0Diffuse.unk_04 = val.getNumber(7);
-                self->material0Diffuse.unk_08 = val.getNumber(8);
-                self->material0Specular.unk_00 = val.getNumber(9);
-                self->material0Specular.unk_04 = val.getNumber(10);
-                self->material0Specular.unk_08 = val.getNumber(11);
-                self->unk_5C.unk_00 = val.getNumber(12);
-                self->unk_5C.unk_04 = val.getNumber(13);
-                self->unk_5C.unk_08 = val.getNumber(14);
-                self->material1Ambient.unk_00 = val.getNumber(15);
-                self->material1Ambient.unk_04 = val.getNumber(16);
-                self->material1Ambient.unk_08 = val.getNumber(17);
-                self->material1Diffuse.unk_00 = val.getNumber(18);
-                self->material1Diffuse.unk_04 = val.getNumber(19);
-                self->material1Diffuse.unk_08 = val.getNumber(20);
-                self->material1Specular.unk_00 = val.getNumber(21);
-                self->material1Specular.unk_04 = val.getNumber(22);
-                self->material1Specular.unk_08 = val.getNumber(23);
+                self->fogColor.r = val.getNumber(0);
+                self->fogColor.g = val.getNumber(1);
+                self->fogColor.b = val.getNumber(2);
+                self->material0Ambient.r = val.getNumber(3);
+                self->material0Ambient.g = val.getNumber(4);
+                self->material0Ambient.b = val.getNumber(5);
+                self->material0Diffuse.r = val.getNumber(6);
+                self->material0Diffuse.g = val.getNumber(7);
+                self->material0Diffuse.b = val.getNumber(8);
+                self->material0Specular.r = val.getNumber(9);
+                self->material0Specular.g = val.getNumber(10);
+                self->material0Specular.b = val.getNumber(11);
+                self->unk_5C.r = val.getNumber(12);
+                self->unk_5C.g = val.getNumber(13);
+                self->unk_5C.b = val.getNumber(14);
+                self->material1Ambient.r = val.getNumber(15);
+                self->material1Ambient.g = val.getNumber(16);
+                self->material1Ambient.b = val.getNumber(17);
+                self->material1Diffuse.r = val.getNumber(18);
+                self->material1Diffuse.g = val.getNumber(19);
+                self->material1Diffuse.b = val.getNumber(20);
+                self->material1Specular.r = val.getNumber(21);
+                self->material1Specular.g = val.getNumber(22);
+                self->material1Specular.b = val.getNumber(23);
                 self->skySpinSpeed = FX_Mul(val.getNumber(24), 0x29);
                 self->skyAngle = val.getNumber(25);
             }

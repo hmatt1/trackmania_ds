@@ -541,9 +541,9 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     matOf(body)->unk_05 = 0;
     matOf(body)->unk_06 = 0;
     if (this->player == (s32)players->players[players->localPlayerIndex] || isGhost(players, this->player)) {
-        body->unk_08 = 14;
+        body->drawOrder = 14;
     } else {
-        body->unk_08 = 21;
+        body->drawOrder = 21;
     }
     char buf[128];
     snprintf(buf, sizeof(buf), "Cars/%s/%d/lod1", ((Unk_020069b8&)carName).c_str(), variant);
@@ -576,7 +576,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         setModel(wheels[i], NameId<GraphicsNames>(path));
         wheels[i]->unk_86_5 = 0;
         Visual3d* w = wheels[i];
-        w->unk_08 = (i == 0 || i == 2) ? 16 : 18;
+        w->drawOrder = (i == 0 || i == 2) ? 16 : 18;
         layer->addVisual(wheels[i]);
         g->loadModel(NameId<GraphicsNames>(path), FALSE);
         if (i <= 1) {
@@ -604,7 +604,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
             setModel(hubs[i], NameId<GraphicsNames>(path));
             hubs[i]->unk_86_5 = 0;
             Visual3d* h = hubs[i];
-            h->unk_08 = (i == 0 || i == 2) ? 19 : 20;
+            h->drawOrder = (i == 0 || i == 2) ? 19 : 20;
             setMat(hubs[i], body->unk_18);
             layer->addVisual(hubs[i]);
             g->loadModel(NameId<GraphicsNames>(hubs[i]->unk_1C.c_str()), FALSE);
@@ -629,12 +629,12 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     shadow = new (visual3dPool) Visual3d();
     setModel(shadow, shadowKey);
     shadow->unk_86_1 = 1;
-    shadow->unk_10 = 1;
+    shadow->visible = 1;
     shadow->unk_86_5 = 0;
     if (this->player == (s32)players->players[players->localPlayerIndex] || isGhost(players, this->player)) {
-        shadow->unk_08 = 16;
+        shadow->drawOrder = 16;
     } else {
-        shadow->unk_08 = 24;
+        shadow->drawOrder = 24;
     }
     layer->addVisual(shadow);
     g->loadModel(shadowKey, FALSE);
@@ -660,14 +660,14 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         setSys(nameTextVisual, nameText);
         visualParticleSetTexture(nameTextVisual, NameId<GraphicsNames>("network/font"));
         *(Vec*)&nameTextVisual->scaleX = Vec(0x3b85, 0x3b85, 0x3b85);
-        nameTextVisual->unk_10 = 0;
+        nameTextVisual->visible = 0;
         layer->addVisual(nameTextVisual);
         nameBacking = new PlayerNameBacking((const u8*)net->getPlayerName(((PlayerView*)player)->unk_50), 0x34 - ((PlayerView*)player)->unk_50);
         nameBackingVisual = new VisualParticle();
         setSys(nameBackingVisual, nameBacking);
         visualParticleSetTexture(nameBackingVisual, NameId<GraphicsNames>("hud/backing"));
         *(Vec*)&nameBackingVisual->scaleX = Vec(0x3b85, 0x3b85, 0x3b85);
-        nameBackingVisual->unk_10 = 0;
+        nameBackingVisual->visible = 0;
         layer->addVisual(nameBackingVisual);
     }
 
@@ -779,12 +779,12 @@ void playerCarUpdate(PlayerCar* car) {
         if (idx == 2 && (s32)players->distances[1][2] < 0x200) {
             d = 0;
         }
-        car->body->unk_10 = car->visible && d > 0x19a;
-        if (!car->body->unk_10 && car->shadow != 0) {
-            car->shadow->unk_10 = 0;
+        car->body->visible = car->visible && d > 0x19a;
+        if (!car->body->visible && car->shadow != 0) {
+            car->shadow->visible = 0;
         }
     }
-    if (car->body->unk_10) {
+    if (car->body->visible) {
         MI_CpuCopyFast(&car->matrix, &car->body->unk_20, sizeof(MtxFx43));
         if (car->bodyRoll != 0) {
             fx32 a = car->bodyRoll;
@@ -810,7 +810,7 @@ void playerCarUpdate(PlayerCar* car) {
             m->_31 += y;
             m->_32 += z;
             m->_31 -= 0x666;
-            car->shadow->unk_10 = shadow;
+            car->shadow->visible = shadow;
         }
         if (car->shownLod == 0) {
             posOf(car->fineSmokeVisuals[0]) = Vec(car->wheelMatrices[0]._30, car->wheelMatrices[0]._31 - 0x400, car->wheelMatrices[0]._32);
@@ -840,10 +840,10 @@ void playerCarUpdate(PlayerCar* car) {
         if (car->shownLod == 0) {
             if (car->wheelsSet) {
                 for (int i = 0; i < 4; i++) {
-                    if (car->wheels[i]->unk_10) {
+                    if (car->wheels[i]->visible) {
                         MI_CpuCopyFast(&car->wheelMatrices[i], &car->wheels[i]->unk_20, sizeof(MtxFx43));
                     }
-                    if (car->hubs[i] != 0 && car->hubs[i]->unk_10) {
+                    if (car->hubs[i] != 0 && car->hubs[i]->visible) {
                         MI_CpuCopyFast(&car->hubMatrices[i], &car->hubs[i]->unk_20, sizeof(MtxFx43));
                     }
                 }
@@ -851,21 +851,21 @@ void playerCarUpdate(PlayerCar* car) {
                 playerCarPlaceWheels(car);
                 car->wheelsPlaced = 1;
             }
-            car->wheels[0]->unk_10 = 1;
-            car->wheels[1]->unk_10 = 1;
-            car->wheels[2]->unk_10 = 1;
-            car->wheels[3]->unk_10 = 1;
+            car->wheels[0]->visible = 1;
+            car->wheels[1]->visible = 1;
+            car->wheels[2]->visible = 1;
+            car->wheels[3]->visible = 1;
             if (car->hubs[0] != 0) {
-                car->hubs[0]->unk_10 = 1;
+                car->hubs[0]->visible = 1;
             }
             if (car->hubs[1] != 0) {
-                car->hubs[1]->unk_10 = 1;
+                car->hubs[1]->visible = 1;
             }
             if (car->hubs[2] != 0) {
-                car->hubs[2]->unk_10 = 1;
+                car->hubs[2]->visible = 1;
             }
             if (car->hubs[3] != 0) {
-                car->hubs[3]->unk_10 = 1;
+                car->hubs[3]->visible = 1;
             }
         }
     }
@@ -874,8 +874,8 @@ void playerCarUpdate(PlayerCar* car) {
         car->nameBacking->updateFromPosition((VecFx32*)car->matrix.m[3]);
         posOf(car->nameTextVisual) = Vec(car->matrix._30, car->matrix._31 + 0xd1f, car->matrix._32);
         posOf(car->nameBackingVisual) = posOf(car->nameTextVisual);
-        car->nameTextVisual->unk_10 = car->body->unk_10;
-        car->nameBackingVisual->unk_10 = car->body->unk_10;
+        car->nameTextVisual->visible = car->body->visible;
+        car->nameBackingVisual->visible = car->body->visible;
     }
     car->wheelsPlaced = 0;
     car->wheelsSet = 0;
@@ -890,16 +890,16 @@ void playerCarSetLod(PlayerCar* car, u32 lod, int force) {
     }
     car->shownLod = lod;
     for (int i = 0; i < 4; i++) {
-        car->wheels[i]->unk_10 = 0;
+        car->wheels[i]->visible = 0;
         if (car->hubs[i] != 0) {
-            car->hubs[i]->unk_10 = 0;
+            car->hubs[i]->visible = 0;
         }
     }
     // REVISIT: the ternary keeps the four tests (the plain comparison is computed once).
-    car->fineSmokeVisuals[0]->unk_10 = lod == 0 ? TRUE : FALSE;
-    car->fineSmokeVisuals[1]->unk_10 = lod == 0 ? TRUE : FALSE;
-    car->fineSmokeVisuals[2]->unk_10 = lod == 0 ? TRUE : FALSE;
-    car->fineSmokeVisuals[3]->unk_10 = lod == 0 ? TRUE : FALSE;
+    car->fineSmokeVisuals[0]->visible = lod == 0 ? TRUE : FALSE;
+    car->fineSmokeVisuals[1]->visible = lod == 0 ? TRUE : FALSE;
+    car->fineSmokeVisuals[2]->visible = lod == 0 ? TRUE : FALSE;
+    car->fineSmokeVisuals[3]->visible = lod == 0 ? TRUE : FALSE;
     if (lod != 0) {
         fineSmokeEmitterReset(car->fineSmokes[0]);
         fineSmokeEmitterReset(car->fineSmokes[1]);
@@ -916,17 +916,17 @@ void playerCarSetLod(PlayerCar* car, u32 lod, int force) {
         }
     }
     if (lod <= 2) {
-        car->shadow->unk_10 = car->visible;
+        car->shadow->visible = car->visible;
         car->shadowShown = car->visible;
     } else {
-        car->shadow->unk_10 = 0;
+        car->shadow->visible = 0;
         car->shadowShown = 0;
     }
     if (lod == 4) {
-        car->body->unk_10 = 0;
+        car->body->visible = 0;
         return;
     }
-    car->body->unk_10 = car->visible;
+    car->body->visible = car->visible;
     setModel(car->body, car->lodModels[lod]);
 }
 

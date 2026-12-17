@@ -255,7 +255,7 @@ VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self) {
     s->x = FX32_ONE;
     s->y = FX32_ONE;
     s->z = FX32_ONE;
-    v->unk_10 = 1;
+    v->visible = 1;
     return v;
 }
 

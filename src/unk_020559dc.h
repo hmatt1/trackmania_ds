@@ -1,6 +1,6 @@
 // Visual3d: the layer elements of type 1 (0x90 bytes, from the pool visual3dPool, which its file names
 // "elVisual3d" and makes room for 0x136 of). src/unk_020559dc.cpp has its functions; the ITCM frame code draws it
-// through unk_0C (a Visual3dContext it makes for unk_1C) and walks unk_14.
+// through context (a Visual3dContext it makes for unk_1C) and walks unk_14.
 #ifndef UNK_020559DC_H
 #define UNK_020559DC_H
 
@@ -15,6 +15,8 @@ extern "C" ObjectPool visual3dPool;
 
 // EVIDENCE: the class's pool is named "elVisual3d" (visual3dPool, src/unk_020559dc.cpp); the prefix dropped as
 //   for Visual2dSprite. Was elVisual3d.
+// NOTE: the fields stay placeholders (F3): the vendor's sbc_tm.c reads this object through its own view
+//   (TMVisual3d: unk_5C, unk_86_0, unk_86_6), whose names src/vendor keeps; renaming them here would split the two.
 struct Visual3d : Visual {
     RefPtr<Visual> unk_14;  // the next one (the frame code draws the chain)
     RefPtr<Visual> unk_18;  // NOTE: Visual3dContext reads it as the lamp bytes (+4), the "matt" palette model (+0x1c), variant (+0x20) and palette VRAM (+0x24)

@@ -12,19 +12,19 @@
 ObjectPool mapPool(0x10, "elVisual2dMap");
 
 Visual2dMap::Visual2dMap()
-    : unk_14(0), unk_18(0), unk_1C(0), unk_20(0), wrapX(2), wrapY(2), unk_34(2), unk_44(0, 0), unk_4C(0xff000, 0xc0000),
-      unk_6C(0xff), unk_6D_0(0), unk_6D_1(0), unk_6D_2(0), unk_6D_3(0), unk_6D_4(0), unk_6D_5(0), unk_6D_6(0),
-      unk_6D_7(0) {
-    unk_04 = 3;
-    unk_08 = 4;
+    : posX(0), posY(0), unk_1C(0), unk_20(0), wrapX(2), wrapY(2), bgLayer(2), unk_44(0, 0), unk_4C(0xff000, 0xc0000),
+      unk_6C(0xff), unk_6D_0(0), fullScreen(0), hasScreen(0), hasChars(0), hasPalette(0), wasVisible(0), flipped(0),
+      affine(0) {
+    visualType = 3;
+    drawOrder = 4;
 }
 
 Visual2dMap::Visual2dMap(const H& h)
-    : unk_14(0), unk_18(0), unk_1C(0), unk_20(0), wrapX(2), wrapY(2), unk_34(2), screenName(h), charsName(h), paletteName(h),
-      unk_44(0, 0), unk_4C(0xff000, 0xc0000), unk_6C(0xff), unk_6D_0(0), unk_6D_1(0), unk_6D_2(1), unk_6D_3(1), unk_6D_4(1), unk_6D_5(0), unk_6D_6(0),
-      unk_6D_7(0) {
-    unk_04 = 3;
-    unk_08 = 4;
+    : posX(0), posY(0), unk_1C(0), unk_20(0), wrapX(2), wrapY(2), bgLayer(2), screenName(h), charsName(h), paletteName(h),
+      unk_44(0, 0), unk_4C(0xff000, 0xc0000), unk_6C(0xff), unk_6D_0(0), fullScreen(0), hasScreen(1), hasChars(1), hasPalette(1), wasVisible(0), flipped(0),
+      affine(0) {
+    visualType = 3;
+    drawOrder = 4;
 }
 
 Visual2dMap::~Visual2dMap() {}

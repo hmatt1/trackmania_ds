@@ -290,7 +290,7 @@ void ShopBlockListScreen::loadBlockModel(int id) {
     if (g->modelExists(NameId<GraphicsNames>(path))) {
         unk_F4 = new (visual3dPool) Visual3d();
         func_020cff7c(unk_F4, NameId<GraphicsNames>(path));
-        unk_F4->unk_08 = 14;
+        unk_F4->drawOrder = 14;
         fx32 s = unk_118;
         VEC_Set((VecFx32*)&unk_F4->unk_50, s, s, s);
         unk_F8->addVisual(unk_F4);

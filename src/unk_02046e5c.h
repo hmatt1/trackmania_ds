@@ -61,7 +61,7 @@ struct Visual2dSpriteContextFast {
     void stampCell(const fx32* b, u16* c, u8* d);
     void drawSprite();  // ITCM
     u8 unk_00[0x38];
-    s32 unk_38;  // -1: the ITCM frame code does not call freeVram for it
+    s32 vramOffset;  // See src/unk_02081fd0.cpp (-1: the ITCM frame code does not call freeVram for it). Was unk_38.
     u8 unk_3C[0x14];
 };
 #else
@@ -71,10 +71,10 @@ extern "C" ObjectPool spriteContextPool;
 #include "unk_02070894.h"
 #ifndef UNK_02084368_FULL
 inline Visual2dSpriteContextFast* Visual2dSprite::getContext() {
-    Visual2dSpriteContextFast* p = (Visual2dSpriteContextFast*)unk_0C;  // the base's unk_0C holds what the graphics manager made
+    Visual2dSpriteContextFast* p = (Visual2dSpriteContextFast*)context;  // the base's context holds what the graphics manager made
     if (p == 0) {
         p = new (spriteContextPool) Visual2dSpriteContextFast(&cellsName, this);
-        unk_0C = (Unk_020dd5b8*)p;
+        context = (Unk_020dd5b8*)p;
     }
     return p;
 }
@@ -84,25 +84,24 @@ inline Visual2dSpriteContextFast* Visual2dSprite::getContext() {
 // EVIDENCE: an RGBA colour in fx32 (1.0 = full): setClearColor, setLight, setFog and Model's material colours turn
 //   unk_00..unk_08 into GX_RGB(r / 0x84, g / 0x84, b / 0x84); setClearColor uses unk_0C as the alpha (* 31).
 //   Was Unk_020dd464_7B8.
-// NOTE: the fields stay unk_00..unk_0C (r, g, b, a): they are read in many files.
 struct FxColor {
-    fx32 unk_00;
-    fx32 unk_04;
-    fx32 unk_08;
-    fx32 unk_0C;
-    FxColor() : unk_00(0x1000), unk_04(0x1000), unk_08(0x1000), unk_0C(0x1000) {}
-    FxColor(fx32 a, fx32 b, fx32 c, fx32 d) : unk_00(a), unk_04(b), unk_08(c), unk_0C(d) {}
+    fx32 r;  // EVIDENCE: GX_RGB's red (r / 0x84) in setClearColor, setLight, setFog and Model's material colours. Was unk_00.
+    fx32 g;  // EVIDENCE: GX_RGB's green (g / 0x84), as r. Was unk_04.
+    fx32 b;  // EVIDENCE: GX_RGB's blue (b / 0x84), as r. Was unk_08.
+    fx32 a;  // EVIDENCE: setClearColor's alpha (a * 31 / 0x1000 into G3X_SetClearColor). Was unk_0C.
+    FxColor() : r(0x1000), g(0x1000), b(0x1000), a(0x1000) {}
+    FxColor(fx32 red, fx32 green, fx32 blue, fx32 alpha) : r(red), g(green), b(blue), a(alpha) {}
 };
 
-// Blend settings (0x8a8, 0x8bc): the ITCM frame code passes unk_00..unk_0C to G2x_SetBlendAlpha_ when alphaPending,
-// unk_00 and unk_04 to G2x_SetBlendBrightness when brightnessPending.
+// Blend settings (0x8a8, 0x8bc): the ITCM frame code passes plane1..ev2 to G2x_SetBlendAlpha_ when alphaPending,
+// plane1 and plane2OrBrightness to G2x_SetBlendBrightness when brightnessPending.
 // EVIDENCE: one engine's pending G2_SetBlendAlpha / G2_SetBlendBrightness arguments (setBlendAlpha, setBrightness;
 //   drawFrame applies and clears them). Was Unk_020dd464_8A8.
 struct BlendSettings {
-    u32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
+    u32 plane1;  // EVIDENCE: G2_SetBlendAlpha's plane1 (setBlendAlpha's a), or G2_SetBlendBrightness's plane (setBrightness's a). Was unk_00.
+    s32 plane2OrBrightness;  // EVIDENCE: G2_SetBlendAlpha's plane2 (setBlendAlpha's b), or G2_SetBlendBrightness's brightness (setBrightness's b). Was unk_04.
+    s32 ev1;  // EVIDENCE: G2_SetBlendAlpha's ev1 (setBlendAlpha's c / 0x6400). Was unk_08.
+    s32 ev2;  // EVIDENCE: G2_SetBlendAlpha's ev2 (setBlendAlpha's d / 0x6400). Was unk_0C.
     u8 alphaPending;  // EVIDENCE: set by setBlendAlpha; the frame code calls G2_SetBlendAlpha / G2S_SetBlendAlpha and clears it. Was unk_10.
     u8 brightnessPending;  // EVIDENCE: set by setBrightness; the frame code calls G2_SetBlendBrightness / G2S_ and clears it. Was unk_11.
     BlendSettings() : alphaPending(0), brightnessPending(0) {}
@@ -124,21 +123,21 @@ struct PaletteCopy {
 // EVIDENCE: sortedSprites' element: a sprite, ordered by Visual2dSprite::getDepth (std::sort in drawFrame).
 //   Was Unk_020dd464_48.
 struct SpriteSortEntry {
-    Visual2dSprite* unk_00;
-    SpriteSortEntry(Visual2dSprite* p) : unk_00(p) {}
-    bool operator<(const SpriteSortEntry& o) const { return unk_00->getDepth() < o.unk_00->getDepth(); }
+    Visual2dSprite* sprite;  // EVIDENCE: the sprite drawFrame pushes; operator< compares its getDepth. Was unk_00.
+    SpriteSortEntry(Visual2dSprite* p) : sprite(p) {}
+    bool operator<(const SpriteSortEntry& o) const { return sprite->getDepth() < o.sprite->getDepth(); }
 };
 
 // ======== the resource tables (one class template, ten singletons) ========
 
 // The tables' list entries (8 bytes); one type for all tables. The constructor from two references is 0x0204f008
 // (as std::pair's); with it list::insert (0x02050108) copies the entry as the ROM does.
-// EVIDENCE: ResourceTable::loadedList's element: unk_00 is the entry's index (addLoaded pushes (index, 0); releaseAll
-//   releases entries.at(unk_00)); ResourceEntry::listPos points at it. Was Unk_020f3614_0C.
+// EVIDENCE: ResourceTable::loadedList's element: index is the entry's index (addLoaded pushes (index, 0); releaseAll
+//   releases entries.at(index)); ResourceEntry::listPos points at it. Was Unk_020f3614_0C.
 struct ResourceListEntry {
-    u32 unk_00;
-    u32 unk_04;
-    ResourceListEntry(const u32& a, const u32& b) : unk_00(a), unk_04(b) {}
+    u32 index;  // EVIDENCE: the entry's index in ResourceTable::entries (addLoaded; releaseAll releases entries.at(index)). Was unk_00.
+    u32 unk_04;  // NOTE: addLoaded always passes 0; nothing reads it.
+    ResourceListEntry(const u32& a, const u32& b) : index(a), unk_04(b) {}
 };
 
 // The tables' counted objects, one class per tag (the vtables 0x020dddf0 and 0x020dd9ec of classes derived from
@@ -272,7 +271,7 @@ struct ResourceTable {
     // EVIDENCE: the indices of the entries whose object was made, newest first (addLoaded); releaseAll walks it
     //   from the end. Was unk_0C.
     std::list<ResourceListEntry> loadedList;
-    u32 unk_18;
+    u32 entryHighWater;  // EVIDENCE: makeEntry raises it to the highest index + 1 it has made an entry for. Was unk_18.
 
     ResourceTable();
     typedef Singleton<ResourceTable> Single;
@@ -294,7 +293,7 @@ struct ResourceTable {
         while (it != t->loadedList.end()) {
             std::list<ResourceListEntry>::iterator prev = it;
             --prev;
-            t->entries.at(it->unk_00).release();
+            t->entries.at(it->index).release();
             it = prev;
         }
     }
@@ -306,7 +305,7 @@ struct ResourceTable {
         while (it != t->loadedList.end()) {
             std::list<ResourceListEntry>::iterator prev = it;
             --prev;
-            t->entries.at(it->unk_00).dropUnusedObject();
+            t->entries.at(it->index).dropUnusedObject();
             it = prev;
         }
     }
@@ -349,8 +348,8 @@ struct ResourceTable {
     Elem& makeEntry(const Key& k) {
         u32 i = k.tableIndex();
         if (i >= entries.size()) {
-            if (i + 1 > unk_18) {
-                unk_18 = i + 1;
+            if (i + 1 > entryHighWater) {
+                entryHighWater = i + 1;
             }
             if (i + 1 >= entries.capacity()) {
                 for (u32 n = 0; n < entries.size(); n++) {
@@ -424,7 +423,7 @@ template <class T>
 T* Singleton<T>::s_instance;
 
 template <class T>
-inline ResourceTable<T>::ResourceTable() : unk_18(0) {}
+inline ResourceTable<T>::ResourceTable() : entryHighWater(0) {}
 
 template <class T>
 T* Singleton<T>::getInstance() {
@@ -459,12 +458,12 @@ static inline void func_tables() {
 #include "unk_020711d4.h"
 #include "unk_0207179c.h"
 #include "unk_02071cc4.h"
-// EVIDENCE: the part of SpritePalette (src/unk_0207a1a4.cpp) this unit reads: unk_14 its palette data
+// EVIDENCE: the part of SpritePalette (src/unk_0207a1a4.cpp) this unit reads: paletteData
 //   (copySpritePalette, setSpritePalette). A view under its own name: that file includes this header.
 //   Was Unk_0207a1c8.
 struct SpritePaletteView : Resource<SpriteNames> {
     u8 unk_09[0xb];
-    Unk_0204701c_Data* unk_14;
+    Unk_0204701c_Data* paletteData;  // See src/unk_0207a1a4.cpp. Was unk_14.
 };
 #include "unk_020598f8.h"
 
@@ -505,7 +504,7 @@ struct VisualParticleView {
 
 // addSpriteToMap's first argument: +0x0c made on first use, from +0x38.
 // EVIDENCE: a view of Visual2dMap (src/unk_02047bfc.h): the frame code makes a type 3 element's affine context the
-//   same way, from &screenName (+0x38) into unk_0C. Was Unk_020486a8_A.
+//   same way, from &screenName (+0x38) into context. Was Unk_020486a8_A.
 struct Visual2dTileMapContextAffine {
     Visual2dTileMapContextAffine(void* a, void* b, int c);
     u8 unk_00[0x80];
@@ -513,17 +512,17 @@ struct Visual2dTileMapContextAffine {
 extern "C" ObjectPool affineMapContextPool;
 struct Visual2dMapView {
     u8 unk_00[0xc];
-    Visual2dTileMapContextAffine* unk_0C;
+    Visual2dTileMapContextAffine* context;  // See src/unk_020578d4.h (Visual::context). Was unk_0C.
     u8 unk_10[0x28];
-    u8 unk_38[1];
+    u8 screenName[1];  // See src/unk_02047bfc.h (Visual2dMap::screenName). Was unk_38.
 
     // EVIDENCE: makes (once) the element's Visual2dTileMapContextAffine (forSprites: 1), as
     //   Visual2dSprite::getContext. Was getUnk0C.
     Visual2dTileMapContextAffine* getContext() {
-        Visual2dTileMapContextAffine* p = unk_0C;
+        Visual2dTileMapContextAffine* p = context;
         if (p == 0) {
-            p = new (affineMapContextPool) Visual2dTileMapContextAffine(unk_38, this, 1);
-            unk_0C = p;
+            p = new (affineMapContextPool) Visual2dTileMapContextAffine(screenName, this, 1);
+            context = p;
         }
         return p;
     }
@@ -770,7 +769,7 @@ struct GraphicsManager : GraphicsManagerBase {
     u8 unk_016[0x2];
     std::vector<u32> tileMapCopies;  // EVIDENCE: the Visual2dTileMapContexts queued by queueTileMapCopy; flushTileMap on each at the frame's end. Was unk_018.
     std::vector<u32> affineMapDraws;  // EVIDENCE: queued by queueAffineMapDraw; drawAffineMap on each at the frame's end. Was unk_024.
-    std::vector<u32> unk_030;
+    std::vector<u32> unk_030;  // NOTE: only constructed and destroyed; nothing pushes to it.
     std::vector<u32> deferredParticles;  // EVIDENCE: the VisualParticles without drawImmediately, drawn after the sprites (drawVisualParticles). Was unk_03C.
     std::vector<SpriteSortEntry> sortedSprites;  // EVIDENCE: the frame's sprites with a depth, std::sort-ed by it before drawing. Was unk_048.
     std::vector<SpriteSortEntry> unsortedSprites;  // EVIDENCE: the frame's sprites of depth 0, drawn after sortedSprites unsorted. Was unk_054.
@@ -781,22 +780,23 @@ struct GraphicsManager : GraphicsManagerBase {
     CharArea* mainCharAreas[4];  // EVIDENCE: the character area of main BG0..3 (getCharArea(0, bg)). Was unk_5DC.
     CharArea* subCharAreas[4];  // EVIDENCE: the same for the sub BGs (getCharArea(1, bg)). Was unk_5EC.
     u8 unk_5FC[0xc];
-    Unk_020dd464_608 unk_608[2];
-    Unk_020dd464_608 unk_688[2];
-    u16 unk_708[2];
-    u8 unk_70C;
-    u8 unk_70D;
+    Unk_020dd464_608 bgPalettePlaced[2];  // EVIDENCE: setupTextLayer: [screen][7] = 1 once the font's palette 7 got a BG palette slot, the rest 0. Was unk_608.
+    Unk_020dd464_608 bgSlotPalette[2];  // EVIDENCE: setupTextLayer: [screen][slot] = 7 for the BG palette slot paletteSlotsAcquire gave the font's palette 7, -1 for the others. Was unk_688.
+    u16 unk_708[2];  // NOTE: only the constructor writes it (0).
+    u8 unk_70C;  // NOTE: only the constructor writes it (0).
+    u8 unk_70D;  // NOTE: only the constructor writes it (0).
     u8 unk_70E[0x2];
     ObjVramAllocator objVram[2];  // EVIDENCE: objVramInit on HW_OBJ_VRAM / HW_DB_OBJ_VRAM (setDisplayMode); getObjVram. Was unk_710.
     RefPtr<MapScreen> fontScreen;  // EVIDENCE: loadFont's MapScreen (32x32). Was unk_730.
     RefPtr<MapCharacters> font;  // EVIDENCE: loadFont's MapCharacters from fontNcgr; its glyph slots in printMain. Was unk_734.
     RefPtr<MapPalette> fontPalette;  // EVIDENCE: loadFont's MapPalette from fontNclr. Was unk_738.
-    u32 unk_73C;
-    u8* unk_740;
-    u32 unk_744;
+    u32 fontScreenData;  // EVIDENCE: loadFont copies fontScreen's screen data pointer here; nothing reads it. Was unk_73C.
+    u8* fontCharData;  // EVIDENCE: loadFont copies font's character data pointer here; nothing reads it. Was unk_740.
+    u32 fontPaletteData;  // EVIDENCE: loadFont copies fontPalette's colour data pointer here; nothing reads it. Was unk_744.
     s32 displayMode;  // EVIDENCE: setDisplayMode's mode (getDisplayMode). Was unk_748.
     u8* texVramWork;  // EVIDENCE: NNS_GfdInitLnkTexVramManager's management work (setDisplayMode). Was unk_74C.
     u8* plttVramWork;  // EVIDENCE: NNS_GfdInitLnkPlttVramManager's management work. Was unk_750.
+    // NOTE: unk_754..unk_764: only the constructor writes them (0, 0, 0, 0, -1.0f).
     u32 unk_754;
     u32 unk_758;
     u32 unk_75C;
@@ -849,8 +849,8 @@ struct GraphicsManager : GraphicsManagerBase {
     u8 canvasDirty;  // EVIDENCE: set by the canvas functions; drawFrame calls flushCanvas when set. Was unk_900.
     u8 unk_901[0x3];
     Visual2dTileMapContextExtended* bitmapBgs[2];  // EVIDENCE: the bitmap BG per screen made in extended BG modes (setDisplayMode); drawSpriteToBitmap.., drawFrame flushes them. Was unk_904.
-    u8 unk_90C;
-    u8 unk_90D;
+    u8 subBg2OwnChars;  // EVIDENCE: setDisplayMode sets it in modes 1 and 2: sub BG2 then uses character base 0x4000 and its own character area (charAreas[4] at sub BG VRAM + 0x4000). Was unk_90C.
+    u8 mainBg3OwnChars;  // EVIDENCE: the same for main BG3 (character base 0x10000, charAreas[2] at BG VRAM + 0x10000). NOTE: setDisplayMode only clears it. Was unk_90D.
     u8 waitForVBlank;  // EVIDENCE: flushOam's argument and flushTileMap's test: wait for VBlank before VRAM copies mid-frame (setWaitForVBlank). Was unk_90E.
     u8 mainOnBottom;  // EVIDENCE: setMainOnBottom's setting (GX_SetDispSelect). Was unk_90F.
     const volatile u8* scrollTextNext;  // EVIDENCE: the next character of scrollText updateScrollingText prints. Was unk_910.

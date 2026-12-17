@@ -147,8 +147,8 @@ struct Visual2dSpriteContextFast : Unk_020dd5b8 {
     Unk_02084368_Cells* cells;  // EVIDENCE: the loaded cell bank (loadCells; NNS_G2dGetCellDataByIdx's bank). Was unk_18.
     Unk_02084368_Char* chars;  // EVIDENCE: the loaded characters (loadChars; the DMA source). Was unk_1C.
     Obj* palette;  // EVIDENCE: the loaded palette (loadPalette; copied to the OBJ palette). Was unk_20.
-    ObjVramAllocator* unk_24;
-    PaletteSlots* unk_28;
+    ObjVramAllocator* objVram;  // EVIDENCE: graphicsManager's getObjVram(screen) (allocVram); objVramAlloc / objVramFree on it. Was unk_24.
+    PaletteSlots* objPalette;  // EVIDENCE: getObjPalette(screen); loadPalette takes all its slots and copies the palette into it. Was unk_28.
     NNSG2dCellAnimation* cellAnimation;  // EVIDENCE: NNS_G2dInitCellAnimation's object (drawAnimation). Was unk_2C.
     s32 lastX;  // EVIDENCE: the sprite's x when last drawn; drawSprite reuses the OAM entries while unchanged. Was unk_30.
     s32 lastY;  // EVIDENCE: as lastX. Was unk_34.
@@ -416,12 +416,12 @@ void Visual2dSpriteContextFast::allocVram(u32 n) {
     SDK_ASSERT(sprite);
     SDK_ASSERT(sprite);
     screen = sprite->screen;
-    unk_24 = graphicsManagerObject->getObjVram(screen);
-    unk_28 = graphicsManagerObject->getObjPalette(screen);
+    objVram = graphicsManagerObject->getObjVram(screen);
+    objPalette = graphicsManagerObject->getObjPalette(screen);
     if (n == 0) {
         n = cells->unk_14;
     }
-    u16 i = objVramAlloc(unk_24, n);
+    u16 i = objVramAlloc(objVram, n);
     if (i == 0xffff) {
         return;
     }
@@ -448,7 +448,7 @@ void Visual2dSpriteContextFast::freeVram() {
     sprite->width = 0;
     sprite->height = 0;
     if (vramOffset != (u32)-1 && vramOffset != 0xffff) {
-        objVramFree(unk_24, (u16)(vramOffset >> (objCharShift[screen] + 5)));
+        objVramFree(objVram, (u16)(vramOffset >> (objCharShift[screen] + 5)));
     }
     vramTiles = 0;
     vramOffset = -1;
@@ -624,8 +624,8 @@ void Visual2dSpriteContextFast::drawAnimation() {
                 if (*loaded == 0) {
                     *loaded = 1;
                     paletteLoaded = 1;
-                    paletteSlotsTakeAll(unk_28, 1);
-                    MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->unk_14->pRawData, unk_28->unk_108, 512);
+                    paletteSlotsTakeAll(objPalette, 1);
+                    MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->unk_14->pRawData, objPalette->unk_108, 512);
                     break;
                 }
             }
@@ -1115,8 +1115,8 @@ void Visual2dSpriteContextFast::drawCell() {
             if (*loaded == 0) {
                 *loaded = 1;
                 paletteLoaded = 1;
-                paletteSlotsTakeAll(unk_28, 1);
-                MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->unk_14->pRawData, unk_28->unk_108, 512);
+                paletteSlotsTakeAll(objPalette, 1);
+                MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->unk_14->pRawData, objPalette->unk_108, 512);
             }
             o2 = sprite;
             scale1 = &o2->scaleX;

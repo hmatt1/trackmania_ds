@@ -45,7 +45,7 @@ static inline void Unk_setPos(Visual2dSprite* p, s32 x, s32 y) {
                     s->animated = 0;                                                                                 \
                     s->cell = v;                                                                                     \
                 }                                                                                                    \
-                g->sprite.ptr->unk_10 = visible != 0 && g->field != 0xff;                                            \
+                g->sprite.ptr->visible = visible != 0 && g->field != 0xff;                                           \
             }                                                                                                        \
         }                                                                                                            \
         for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {           \
@@ -228,7 +228,7 @@ void MenuNode::addToLayer(RefPtr<Layer> layer, s32 a, u8 b) {
         s->screen = a;
         layer->addVisual(s);
         if (s->cell != 0xff) {
-            s->unk_10 = visible;
+            s->visible = visible;
         }
     }
     for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
@@ -560,7 +560,7 @@ void MenuNode::setVisible(u8 v) {
     for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
         Visual2dSprite* s = g->sprite.ptr;
         if (s != 0 && s->cell != 0xff) {
-            s->unk_10 = v;
+            s->visible = v;
         }
     }
     for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
@@ -687,13 +687,13 @@ void MenuNode::updatePositions() {
             if (y >= 0xc0000 && s->screen == 0) {
                 s->screen = 1;
                 Unk_setPos(s, x, y - 0xc0000);
-                delete s->unk_0C;
-                s->unk_0C = 0;
+                delete s->context;
+                s->context = 0;
             } else if (y < 0xc0000 && s->screen == 1) {
                 s->screen = 0;
                 Unk_setPos(s, x, y);
-                delete s->unk_0C;
-                s->unk_0C = 0;
+                delete s->context;
+                s->context = 0;
             } else if (y >= 0xc0000) {
                 Unk_setPos(s, x, y - 0xc0000);
             } else {

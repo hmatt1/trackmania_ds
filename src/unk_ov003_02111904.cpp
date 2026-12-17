@@ -178,7 +178,7 @@ void FrontEndScreen::update(int arg) {
         if (sp != 0) {
             sp->animated = 0;
             sp->cell = v;
-            c->sprite.ptr->unk_10 = unk_30;
+            c->sprite.ptr->visible = unk_30;
         }
     }
     if (unk_4C.ptr != 0) {

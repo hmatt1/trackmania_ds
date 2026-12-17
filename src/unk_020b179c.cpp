@@ -72,14 +72,14 @@ void LapCounter::create(int mode) {
     lap = -1;
     for (u32 i = 0; i < 5; i++) {
         digits[i] = new (spritePool) Visual2dSprite(cell, palette, flag, 0x32, 0);
-        digits[i]->unk_10 = 0;
+        digits[i]->visible = 0;
         layer->addVisual(digits[i].ptr);
     }
     fx32 x = 0x21000;
     x -= Unk_020b1de4_width(0);
     digits[4]->setCell(0);
     digits[4]->setPos(x, 0xb3000);
-    digits[4]->unk_10 = 0;
+    digits[4]->visible = 0;
     x -= Unk_020b1de4_width(0);
     digits[3]->setCell(0);
     digits[3]->setPos(x, 0xb3000);
@@ -93,7 +93,7 @@ void LapCounter::create(int mode) {
     x -= Unk_020b1de4_width(0);
     digits[0]->setCell(0);
     digits[0]->setPos(x, 0xb3000);
-    digits[0]->unk_10 = 0;
+    digits[0]->visible = 0;
     created = 1;
 }
 
@@ -112,15 +112,15 @@ void LapCounter::setShown(u8 show) {
         shown = show;
         for (u32 i = 0; i < 5; i++) {
             if (digits[i].ptr != 0) {
-                digits[i]->unk_10 = show;
+                digits[i]->visible = show;
             }
         }
         if (show) {
             if (lapCount < 10 && digits[4].ptr != 0) {
-                digits[4]->unk_10 = 0;
+                digits[4]->visible = 0;
             }
             if (lap < 10 && digits[0].ptr != 0) {
-                digits[0]->unk_10 = 0;
+                digits[0]->visible = 0;
             }
         }
     }
@@ -140,7 +140,7 @@ void LapCounter::update() {
         }
         if (v != lap) {
             if (lap < 10 && v >= 10) {
-                digits[0]->unk_10 = 1;
+                digits[0]->visible = 1;
             }
             fx32 x = separatorX;
             if (v >= 10) {
@@ -177,7 +177,7 @@ void LapCounter::setLapCount(u32 n) {
         } else {
             x -= Unk_020b1de4_width(n);
             digits[4]->setPos(x, 0xb3000);
-            digits[4]->unk_10 = 0;
+            digits[4]->visible = 0;
             digits[3]->setCell(n);
             digits[3]->setPos(x, 0xb3000);
         }

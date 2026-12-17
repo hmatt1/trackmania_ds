@@ -1,5 +1,5 @@
 // Visual: the base of the layer elements (a layer's objects, layerGetVisuals/layerGetVisualCount; the ITCM frame code
-// draws them by unk_04), and the pool the elements are made in. The base's own functions (its constructor 0x020578d4,
+// draws them by visualType), and the pool the elements are made in. The base's own functions (its constructor 0x020578d4,
 // its destructors 0x02057850..0x020578d4) are another object's; the elements' files only call them.
 #ifndef UNK_020578D4_H
 #define UNK_020578D4_H
@@ -11,38 +11,34 @@
 
 struct Unk_020dd5b8;  // src/unk_020dd5b8.h
 
-// A pool of blocks of one size (poolAlloc takes a block, poolFree gives one back): unk_00 the number of
-// blocks, unk_04 its name (the pooled class's: "elVisual3d", ...). Each one is a global its class's file defines.
+// A pool of blocks of one size (poolAlloc takes a block, poolFree gives one back): chunkBlocks the number of
+// blocks, name its name (the pooled class's: "elVisual3d", ...). Each one is a global its class's file defines.
 // EVIDENCE: a pool of blocks of one class's size, named by the class ("gaTrigger", "dsVisual2dSpriteContextFast",
 //   ...): poolAlloc / poolFree / poolRelease (src/unk_0207a668.cpp). Was Unk_020fbef4.
 struct ObjectPool {
-    u32 unk_00;
-    const char* unk_04;
-    std::vector<void*> unk_08;
-    std::vector<void*> unk_14;
-    u32 unk_20;
-    u32 unk_24;
-    u32 unk_28;
+    u32 chunkBlocks;  // EVIDENCE: the constructor's n: poolAlloc allocates that many blocks at once (new u8[chunkBlocks * size]). Was unk_00.
+    const char* name;  // EVIDENCE: the constructor's name ("elVisual3d", "dsTexture", "gaTrigger", ...). Was unk_04.
+    std::vector<void*> freeBlocks;  // EVIDENCE: the free blocks: poolAlloc pops one, poolFree pushes it back. Was unk_08.
+    std::vector<void*> chunks;  // EVIDENCE: the chunks poolAlloc allocated; poolRelease deletes them. Was unk_14.
+    u32 usedBlocks;  // EVIDENCE: counted up by poolAlloc, down by poolFree; poolRelease frees the chunks only at 0. Was unk_20.
+    u32 heapBlocks;  // EVIDENCE: the blocks taken from operator new instead (another size, or the chunk used up). Was unk_24.
+    u32 blockSize;  // EVIDENCE: poolAlloc's block size (b); poolFree's test whether a block is in the chunk. Was unk_28.
 
-    ObjectPool(u32 n, const char* name) : unk_00(n), unk_04(name), unk_20(0), unk_24(0), unk_28(0) {}
+    ObjectPool(u32 n, const char* name) : chunkBlocks(n), name(name), usedBlocks(0), heapBlocks(0), blockSize(0) {}
 };
 
 extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 b);
 extern "C" void poolFree(ObjectPool* pool, void* p, u32 size, u32 b);
 
-// The elements' base (vtable 0x020de1f4; the counted virtual base at +0x14). unk_04 is the element's type (1
-// Visual3d, 2 Visual2dSprite, 3 Visual2dMap, 4 VisualParticle), unk_10 whether it is drawn, unk_0C what the
-// graphics manager made for it (its context; deleted with the element).
+// The elements' base (vtable 0x020de1f4; the counted virtual base at +0x14).
 // EVIDENCE: the common base of the classes whose pools are named "elVisual3d", "elVisual2dSprite", "elVisual2dMap"
 //   and "elVisualParticle" (the pools' names are their classes' names; "elVisualShader" is a fifth pool), as
 //   Visual3d is "elVisual3d" without the prefix. Was Unk_020578d4.
-// NOTE: the fields stay placeholders: unk_04/unk_0C/unk_10 are read through 700-odd uses in many files (the rename
-//   tool's compiler check refuses them).
 struct Visual : virtual RefCounted {
-    u32 unk_04;
-    u8 unk_08;
-    Unk_020dd5b8* unk_0C;
-    u8 unk_10;
+    u32 visualType;  // EVIDENCE: set by each element class's constructor: 1 Visual3d, 2 Visual2dSprite, 3 Visual2dMap, 4 VisualParticle; the frame code draws by it. Was unk_04.
+    u8 drawOrder;  // EVIDENCE: Layer::sortVisuals / sortVisualsStep sort the layer's elements by it (ascending). Was unk_08.
+    Unk_020dd5b8* context;  // EVIDENCE: what the graphics manager made to draw the element (Visual2dSprite::getContext, makeVisual3dContext); deleted by ~Visual and deleteContexts. Was unk_0C.
+    u8 visible;  // EVIDENCE: 1 from the constructor; the frame code skips the element when clear (MenuNode's show/hide set it). Was unk_10.
 
     Visual();
     virtual ~Visual();

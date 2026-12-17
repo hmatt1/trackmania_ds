@@ -337,11 +337,11 @@ extern "C" u16 charToGlyph(char c) {
 // ======== the manager: 0x0204e0b8 .. 0x0204d4dc ========
 
 GraphicsManager::GraphicsManager()
-    : currentCamera(0), manualSort(0), frameCount(0), unk_70C(0), unk_70D(0), fontScreen(0), font(0), fontPalette(0), unk_73C(0),
-      unk_740(0), unk_744(0), displayMode(0), texVramWork(0), plttVramWork(0), unk_754(0), unk_758(0), unk_75C(0), unk_760(0),
+    : currentCamera(0), manualSort(0), frameCount(0), unk_70C(0), unk_70D(0), fontScreen(0), font(0), fontPalette(0), fontScreenData(0),
+      fontCharData(0), fontPaletteData(0), displayMode(0), texVramWork(0), plttVramWork(0), unk_754(0), unk_758(0), unk_75C(0), unk_760(0),
       unk_764(-1.0f), showPerfBars(0), unk_769(0), unk_76C(0), polygonCount(0), vertexCount(0), plttVramSize(0), texVramSize(0),
       tex4x4VramSize(0), listRamOverflow(0), lineBufferUnderflow(0), mainTextColorCount(4), subTextColorCount(4), captureEnabled(0), captureEva(4), captureEvb(12), fogSlope(3),
-      fogOffset(0x400), fogEnabled(0), canvasChars(0), canvasScreen(0), canvasDirty(0), unk_90C(0), unk_90D(0), waitForVBlank(0),
+      fogOffset(0x400), fogEnabled(0), canvasChars(0), canvasScreen(0), canvasDirty(0), subBg2OwnChars(0), mainBg3OwnChars(0), waitForVBlank(0),
       mainOnBottom(0), scrollTextActive(0), scrollTextLoop(0), hblankEnabled(0), paletteCopiesPending(0) {
     tileMapCopies.reserve(8);
     affineMapDraws.reserve(4);
@@ -575,17 +575,17 @@ void GraphicsManager::drawPerfBars() {
     drawDebugRect(0x3f0, 8, y + 1, w, 4);
     y -= 6;
     if (texVramSize != 0) {
-        w = getTextureManager()->unk_00 * 240 / texVramSize;
+        w = getTextureManager()->texVramUsed * 240 / texVramSize;
         drawDebugRect(0x701f, 8, y + 1, w, 4);
         y -= 6;
     }
     if (tex4x4VramSize != 0) {
-        w = getTextureManager()->unk_04 * 240 / tex4x4VramSize;
+        w = getTextureManager()->tex4x4VramUsed * 240 / tex4x4VramSize;
         drawDebugRect(0x7f00, 8, y + 1, w, 4);
         y -= 6;
     }
     if (plttVramSize != 0) {
-        w = getTextureManager()->unk_08 * 240 / plttVramSize;
+        w = getTextureManager()->plttVramUsed * 240 / plttVramSize;
         drawDebugRect(0x1317, 8, y + 1, w, 4);
         y -= 6;
     }
@@ -751,7 +751,7 @@ void GraphicsManager::releaseAllMaps() {
 }
 
 void GraphicsManager::setClearColor(const FxColor* c) {
-    G3X_SetClearColor(GX_RGB(c->unk_00 / 0x84, c->unk_04 / 0x84, c->unk_08 / 0x84), c->unk_0C * 31 / 0x1000, 0x7fff,
+    G3X_SetClearColor(GX_RGB(c->r / 0x84, c->g / 0x84, c->b / 0x84), c->a * 31 / 0x1000, 0x7fff,
                       63, FALSE);
 }
 
@@ -900,15 +900,15 @@ void GraphicsManager::drawFrame() {
         u32 n = layerGetVisualCount(layer);
         for (u32 i = 0; i < n; i++) {
             Unk_02057a08_Elem* e = arr[i];
-            if (e == 0 || e->unk_04 != 3 || e->unk_10) {
+            if (e == 0 || e->visualType != 3 || e->visible) {
                 continue;
             }
             Visual2dMap* e3 = (Visual2dMap*)e;
-            if (e3->unk_6D_5 != 1) {
+            if (e3->wasVisible != 1) {
                 continue;
             }
-            if (e->unk_0C) {
-                u32 bg = e3->unk_34;
+            if (e->context) {
+                u32 bg = e3->bgLayer;
                 if (bg <= 3) {
                     u32 planes = GX_GetVisiblePlane();
                     u32 bit = 1 << bg;
@@ -922,38 +922,38 @@ void GraphicsManager::drawFrame() {
                         GXS_SetVisiblePlane(planes & ~bit);
                     }
                 }
-                if (!e3->unk_6D_7) {
-                    delete e->unk_0C;
-                    e->unk_0C = 0;
-                } else if (e->unk_0C) {
-                    hideAffineMap((Visual2dTileMapContextAffine*)e->unk_0C);
+                if (!e3->affine) {
+                    delete e->context;
+                    e->context = 0;
+                } else if (e->context) {
+                    hideAffineMap((Visual2dTileMapContextAffine*)e->context);
                 }
             }
-            e3->unk_6D_5 = e->unk_10;
+            e3->wasVisible = e->visible;
         }
         for (u32 i = 0; i < n; i++) {
             Unk_02057a08_Elem* e = arr[i];
             if (e == 0) {
                 continue;
             }
-            if (e->unk_10) {
-                u32 type = e->unk_04;
+            if (e->visible) {
+                u32 type = e->visualType;
                 if (type == 1 && displayMode != 7) {
                     int done = 0;
                     BOOL first = ((Visual3d*)e)->unk_86_5;
                     Unk_02057a08_Elem* c = e;
                     while (c != 0 && done == 0) {
                         Visual3d* e1 = (Visual3d*)c;
-                        Visual3dContext* obj = (Visual3dContext*)e1->unk_0C;
+                        Visual3dContext* obj = (Visual3dContext*)e1->context;
                         if (obj != 0 && obj->modelId != e1->unk_1C.id) {
                             delete (Unk_020dd5b8*)obj;
                             obj = 0;
                         }
                         if (obj == 0) {
                             obj = new (visual3dContextPool) Visual3dContext(e1->unk_1C, e1);
-                            e1->unk_0C = (Unk_020dd5b8*)obj;
+                            e1->context = (Unk_020dd5b8*)obj;
                         }
-                        if (c->unk_10) {
+                        if (c->visible) {
                             done = drawVisual3dContext(obj, frameCount, currentCamera, !first);
                         }
                         first = FALSE;
@@ -978,31 +978,31 @@ void GraphicsManager::drawFrame() {
                     }
                 } else if (type == 3) {
                     Visual2dMap* e3 = (Visual2dMap*)e;
-                    if (e3->unk_6D_7) {
-                        Visual2dTileMapContextAffine* q = (Visual2dTileMapContextAffine*)e3->unk_0C;
+                    if (e3->affine) {
+                        Visual2dTileMapContextAffine* q = (Visual2dTileMapContextAffine*)e3->context;
                         if (q == 0) {
-                            if (!e3->unk_6D_2) {
+                            if (!e3->hasScreen) {
                                 continue;
                             }
                             q = new (affineMapContextPool) Visual2dTileMapContextAffine(&e3->screenName, e3, 0);
-                            e3->unk_0C = (Unk_020dd5b8*)q;
+                            e3->context = (Unk_020dd5b8*)q;
                         }
                         queueAffineMap(q);
                     } else {
-                        Visual2dTileMapContext* q = (Visual2dTileMapContext*)e3->unk_0C;
+                        Visual2dTileMapContext* q = (Visual2dTileMapContext*)e3->context;
                         if (q == 0) {
-                            if (!e3->unk_6D_2) {
+                            if (!e3->hasScreen) {
                                 continue;
                             }
                             q = new (mapContextPool) Visual2dTileMapContext(&e3->screenName, e3);
-                            e3->unk_0C = (Unk_020dd5b8*)q;
+                            e3->context = (Unk_020dd5b8*)q;
                         }
                         updateTileMap(q);
                     }
                 }
-            } else if (e->unk_04 == 2) {
-                Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)((Visual2dSprite*)e)->unk_0C;
-                if (q != 0 && q->unk_38 != -1) {
+            } else if (e->visualType == 2) {
+                Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)((Visual2dSprite*)e)->context;
+                if (q != 0 && q->vramOffset != -1) {
                     q->freeVram();
                 }
             }
@@ -1013,7 +1013,7 @@ void GraphicsManager::drawFrame() {
                 std::vector<SpriteSortEntry>& v = k == 0 ? sortedSprites : unsortedSprites;
                 u32 m = v.size();
                 for (int j = 0; j < m; j++) {
-                    v[j].unk_00->getContext()->drawSprite();
+                    v[j].sprite->getContext()->drawSprite();
                 }
             }
             sortedSprites.clear();
@@ -1027,7 +1027,7 @@ void GraphicsManager::drawFrame() {
     drawDebugShapes();
     for (u32 i = 0; i < 8; i++) {
         if (loadingSprites[i]) {
-            ((Visual2dSpriteContextFast*)loadingSprites[i]->unk_0C)->drawSprite();
+            ((Visual2dSpriteContextFast*)loadingSprites[i]->context)->drawSprite();
         }
     }
     flushTextMaps();
@@ -1055,16 +1055,16 @@ void GraphicsManager::drawFrame() {
                       GX_CAPTURE_DEST_VRAM_C_0x00000, captureEva, captureEvb);
     }
     if (blends[0].alphaPending) {
-        G2_SetBlendAlpha(blends[0].unk_00, blends[0].unk_04, blends[0].unk_08, blends[0].unk_0C);
+        G2_SetBlendAlpha(blends[0].plane1, blends[0].plane2OrBrightness, blends[0].ev1, blends[0].ev2);
     }
     if (blends[1].alphaPending) {
-        G2S_SetBlendAlpha(blends[1].unk_00, blends[1].unk_04, blends[1].unk_08, blends[1].unk_0C);
+        G2S_SetBlendAlpha(blends[1].plane1, blends[1].plane2OrBrightness, blends[1].ev1, blends[1].ev2);
     }
     if (blends[0].brightnessPending) {
-        G2_SetBlendBrightness(blends[0].unk_00, blends[0].unk_04);
+        G2_SetBlendBrightness(blends[0].plane1, blends[0].plane2OrBrightness);
     }
     if (blends[1].brightnessPending) {
-        G2S_SetBlendBrightness(blends[1].unk_00, blends[1].unk_04);
+        G2S_SetBlendBrightness(blends[1].plane1, blends[1].plane2OrBrightness);
     }
     blends[0].alphaPending = 0;
     blends[1].alphaPending = 0;
@@ -1173,7 +1173,7 @@ void GraphicsManager::setupCamera(Camera* c, Layer* v) {
 
 void GraphicsManager::setLight(int i, const VecFx32* a, const FxColor* b) {
     NNS_G3dGlbLightVector((GXLightId)i, (fx16)a->x, (fx16)a->y, (fx16)a->z);
-    NNS_G3dGlbLightColor((GXLightId)i, GX_RGB(b->unk_00 / 0x84, b->unk_04 / 0x84, b->unk_08 / 0x84));
+    NNS_G3dGlbLightColor((GXLightId)i, GX_RGB(b->r / 0x84, b->g / 0x84, b->b / 0x84));
 }
 
 #include <nitro/itcm_end.h>
@@ -1190,8 +1190,8 @@ void GraphicsManager::deleteContexts() {
         for (u32 i = 0; i < n; i++) {
             Unk_02057a08_Elem* e = arr[i];
             if (e != 0) {
-                delete e->unk_0C;
-                e->unk_0C = 0;
+                delete e->context;
+                e->context = 0;
             }
         }
     }
@@ -1261,8 +1261,8 @@ void GraphicsManager::setDisplayMode(int mode) {
     plttVramSize = 0x10000;
     waitForVBlank = 0;
     framesSinceUnderflow = 60;
-    unk_90C = 0;
-    unk_90D = 0;
+    subBg2OwnChars = 0;
+    mainBg3OwnChars = 0;
     extendedBg[0] = 0;
     extendedBg[1] = 0;
     wideTextMap[0] = 0;
@@ -1329,7 +1329,7 @@ void GraphicsManager::setDisplayMode(int mode) {
         scrBase[0][1] = (GXBGScrBase)6;
         scrBase[0][2] = (GXBGScrBase)7;
         scrBase[0][3] = (GXBGScrBase)7;
-        unk_90C = 1;
+        subBg2OwnChars = 1;
         scrSize[1][0] = (GXBGScrSizeText)0;
         scrSize[1][1] = (GXBGScrSizeText)0;
         scrSize[1][2] = (GXBGScrSizeText)1;
@@ -1369,7 +1369,7 @@ void GraphicsManager::setDisplayMode(int mode) {
         scrBase[0][1] = (GXBGScrBase)6;
         scrBase[0][2] = (GXBGScrBase)7;
         scrBase[0][3] = (GXBGScrBase)7;
-        unk_90C = 1;
+        subBg2OwnChars = 1;
         scrSize[1][0] = (GXBGScrSizeText)1;
         scrSize[1][1] = (GXBGScrSizeText)0;
         scrSize[1][2] = (GXBGScrSizeText)1;
@@ -1544,7 +1544,7 @@ void GraphicsManager::setDisplayMode(int mode) {
     if (extendedBg[0]) {
         G2_SetBG3Control256x16Pltt((GXBGScrSize256x16Pltt)scrSize[0][3], GX_BG_AREAOVER_REPEAT,
                                    scrBase[0][3], GX_BG_CHARBASE_0x10000);
-    } else if (unk_90D) {
+    } else if (mainBg3OwnChars) {
         G2_SetBG3ControlText(scrSize[0][3], GX_BG_COLORMODE_16, scrBase[0][3],
                              GX_BG_CHARBASE_0x10000);
     } else {
@@ -1565,7 +1565,7 @@ void GraphicsManager::setDisplayMode(int mode) {
     if (extendedBg[1]) {
         G2S_SetBG2Control256x16Pltt((GXBGScrSize256x16Pltt)scrSize[1][2], GX_BG_AREAOVER_REPEAT,
                                     scrBase[1][2], GX_BG_CHARBASE_0x00000);
-    } else if (unk_90C) {
+    } else if (subBg2OwnChars) {
         G2S_SetBG2ControlText(scrSize[1][2], GX_BG_COLORMODE_16, scrBase[1][2],
                               GX_BG_CHARBASE_0x04000);
     } else {
@@ -1594,7 +1594,7 @@ void GraphicsManager::setDisplayMode(int mode) {
         mainCharAreas[i] = &charAreas[0];
         subCharAreas[i] = &charAreas[1];
     }
-    if (unk_90D) {
+    if (mainBg3OwnChars) {
         charAreaInit(&charAreas[2], 0, (void*)(HW_BG_VRAM + 0x10000), 0x8000, 32, 1);
         mainCharAreas[3] = &charAreas[2];
     } else if (extendedBg[0]) {
@@ -1604,7 +1604,7 @@ void GraphicsManager::setDisplayMode(int mode) {
         mainCharAreas[3] = &charAreas[3];
         bitmapBgs[0] = new (extendedMapContextPool) Visual2dTileMapContextExtended(2);
     }
-    if (unk_90C) {
+    if (subBg2OwnChars) {
         charAreaInit(&charAreas[4], 1, (void*)(HW_DB_BG_VRAM + 0x4000), 0x8000, 32, 1);
         subCharAreas[2] = &charAreas[4];
     } else if (extendedBg[1]) {
@@ -1681,7 +1681,7 @@ u8 GraphicsManager::getMaterialColors(u32 i, FxColor* a, FxColor* b, FxColor* c)
 }
 
 void GraphicsManager::setFog(u32 a, FxColor color, s32 b, int c) {
-    G3X_SetFogColor(GX_RGB(color.unk_00 / 0x84, color.unk_04 / 0x84, color.unk_08 / 0x84), 0);
+    G3X_SetFogColor(GX_RGB(color.r / 0x84, color.g / 0x84, color.b / 0x84), 0);
     fogEnabled = a;
     fogSlope = b;
     fogOffset = c;
@@ -1697,26 +1697,26 @@ void GraphicsManager::loadFont() {
     fontScreen->createBlank(0x20, 0x20);
     font->loadFromMemory((void*)fontNcgr);
     fontPalette->loadFromMemory(fontNclr);
-    unk_73C = (u32)fontScreen->unk_18.unk_1C;
-    unk_740 = font->unk_18->unk_14;
-    unk_744 = (u32)fontPalette->unk_18->unk_0C;
+    fontScreenData = (u32)fontScreen->unk_18.unk_1C;
+    fontCharData = font->unk_18->unk_14;
+    fontPaletteData = (u32)fontPalette->unk_18->unk_0C;
     MI_CpuClearFast(mainTextMap, sizeof(mainTextMap));
     MI_CpuClearFast(subTextMap, sizeof(subTextMap));
 }
 
 void GraphicsManager::setupTextLayer() {
     for (int i = 0; i < 16; i++) {
-        unk_688[0][i] = -1;
-        unk_688[1][i] = -1;
-        unk_608[0][i] = 0;
-        unk_608[1][i] = 0;
+        bgSlotPalette[0][i] = -1;
+        bgSlotPalette[1][i] = -1;
+        bgPalettePlaced[0][i] = 0;
+        bgPalettePlaced[1][i] = 0;
     }
     for (int j = 0; j < 2; j++) {
         s32 n = paletteSlotsAcquire(&bgPalettes[j], fontPalette, 7, 0);
         if (n != -1) {
             fontPalette->unk_24[j][7] = n;
-            unk_688[j][n] = 7;
-            unk_608[j][7] = 1;
+            bgSlotPalette[j][n] = 7;
+            bgPalettePlaced[j][7] = 1;
             paletteSlotsRelease(&bgPalettes[j], n);
         }
     }
@@ -1983,17 +1983,17 @@ void GraphicsManager::setBlendAlpha(u32 a, s32 b, s32 c, s32 d, u8 sub) {
     if (sub) {
         blends[1].brightnessPending = 0;
         blends[1].alphaPending = 1;
-        blends[1].unk_00 = a;
-        blends[1].unk_04 = b;
-        blends[1].unk_08 = cc / 0x6400;
-        blends[1].unk_0C = dd / 0x6400;
+        blends[1].plane1 = a;
+        blends[1].plane2OrBrightness = b;
+        blends[1].ev1 = cc / 0x6400;
+        blends[1].ev2 = dd / 0x6400;
     } else {
         blends[0].brightnessPending = 0;
         blends[0].alphaPending = 1;
-        blends[0].unk_00 = a;
-        blends[0].unk_04 = b;
-        blends[0].unk_08 = cc / 0x6400;
-        blends[0].unk_0C = dd / 0x6400;
+        blends[0].plane1 = a;
+        blends[0].plane2OrBrightness = b;
+        blends[0].ev1 = cc / 0x6400;
+        blends[0].ev2 = dd / 0x6400;
     }
 }
 
@@ -2002,13 +2002,13 @@ void GraphicsManager::setBrightness(u32 a, s32 b, BOOL sub) {
     if (sub) {
         blends[1].brightnessPending = 1;
         blends[1].alphaPending = 0;
-        blends[1].unk_00 = a;
-        blends[1].unk_04 = b;
+        blends[1].plane1 = a;
+        blends[1].plane2OrBrightness = b;
     } else {
         blends[0].brightnessPending = 1;
         blends[0].alphaPending = 0;
-        blends[0].unk_00 = a;
-        blends[0].unk_04 = b;
+        blends[0].plane1 = a;
+        blends[0].plane2OrBrightness = b;
     }
 }
 
@@ -2027,11 +2027,11 @@ void GraphicsManager::setLoadingSprites(Visual2dSprite** objs, u32 n, int mode, 
         G3_SwapBuffers(GX_SORTMODE_MANUAL, GX_BUFFERMODE_W);
         for (u32 i = 0; i < n; i++) {
             if (loadingSprites[i]) {
-                Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)loadingSprites[i]->unk_0C;
+                Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)loadingSprites[i]->context;
                 if (q == 0) {
                     q = new (spriteContextPool) Visual2dSpriteContextFast(&loadingSprites[i]->cellsName, loadingSprites[i]);
                 }
-                loadingSprites[i]->unk_0C = (Unk_020dd5b8*)q;
+                loadingSprites[i]->context = (Unk_020dd5b8*)q;
                 q->drawSprite();
             }
         }
@@ -2193,7 +2193,7 @@ void GraphicsManager::setLoadingSpriteCell(int i, s32 v) {
     if (i >= 0 && i < sizeof(loadingSprites) / sizeof(loadingSprites[0])) {
         Visual2dSprite* o = loadingSprites[i];
         if (o != 0) {
-            Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)o->unk_0C;
+            Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)o->context;
             if (q != 0) {
                 o->animated = 0;
                 o->cell = v;
@@ -2207,8 +2207,8 @@ BOOL GraphicsManager::getModelSize(const NameId<GraphicsNames>& k, VecFx32* out)
     ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(k, 0);
     bool ok = h.p.ptr != 0 && h.p.ptr->loaded != 0;
     Model* o = static_cast<Model*>(h.p.ptr);
-    if (ok && o->unk_30 != 0) {
-        NNSG3dResMdl* mdl = NNS_G3dGetMdlByIdx(o->unk_30, 0);
+    if (ok && o->modelSet != 0) {
+        NNSG3dResMdl* mdl = NNS_G3dGetMdlByIdx(o->modelSet, 0);
         if (mdl != 0) {
             NNSG3dResMdlInfo* info = NNS_G3dGetMdlInfo(mdl);
             fx32 scale = info->posScale;
@@ -2603,8 +2603,8 @@ void GraphicsManager::setSpritePalette(const NameId<SpriteNames>& id, int which)
     ResourceTable<SpritePaletteTable>::Handle h = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(id, 0);
     SpritePaletteView* o = static_cast<SpritePaletteView*>(h.p.ptr);
     if (h.p.ptr != 0) {
-        if (h.p.ptr != 0 && o->unk_14 != 0 && o->unk_14->unk_0C != 0) {
-            MIi_CpuCopy16(o->unk_14->unk_0C, t.unk_108, 0x200);
+        if (h.p.ptr != 0 && o->paletteData != 0 && o->paletteData->unk_0C != 0) {
+            MIi_CpuCopy16(o->paletteData->unk_0C, t.unk_108, 0x200);
         }
         if (which) {
             data_027e089c = 2;
@@ -2628,10 +2628,10 @@ void GraphicsManager::setMapColor(Visual2dMap* p, u32 i, u16 v) {
         bgPalettes[0].unk_108[i] = v;
         return;
     }
-    Visual2dTileMapContext* q = (Visual2dTileMapContext*)p->unk_0C;
+    Visual2dTileMapContext* q = (Visual2dTileMapContext*)p->context;
     if (q == 0) {
         q = new (mapContextPool) Visual2dTileMapContext(&p->screenName, p);
-        p->unk_0C = (Unk_020dd5b8*)q;
+        p->context = (Unk_020dd5b8*)q;
     }
     setTileMapColor(q, i, v);
 }
@@ -2639,7 +2639,7 @@ void GraphicsManager::setMapColor(Visual2dMap* p, u32 i, u16 v) {
 BOOL GraphicsManager::copySpritePalette(const NameId<SpriteNames>& id, void* dst, int start, int count) {
     ResourceTable<SpritePaletteTable>::Handle h = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(id, 0);
     if (h.p.ptr != 0) {
-        MIi_CpuCopy16(static_cast<SpritePaletteView*>(h.p.ptr)->unk_14->unk_0C + start, dst, count * 2);
+        MIi_CpuCopy16(static_cast<SpritePaletteView*>(h.p.ptr)->paletteData->unk_0C + start, dst, count * 2);
         return TRUE;
     }
     return FALSE;
@@ -2662,9 +2662,9 @@ void GraphicsManager::vf79(const NameId<GraphicsNames>& id) {
 }
 
 void GraphicsManager::makeVisual3dContext(Visual3d* p) {
-    if (p != 0 && p->unk_0C == 0) {
+    if (p != 0 && p->context == 0) {
         Visual3dContext* q = new (visual3dContextPool) Visual3dContext(p->unk_1C, p);
-        p->unk_0C = (Unk_020dd5b8*)q;
+        p->context = (Unk_020dd5b8*)q;
     }
 }
 

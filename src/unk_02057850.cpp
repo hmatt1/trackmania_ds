@@ -9,6 +9,6 @@
 #include "unk_020578d4.h"
 #include "unk_020dd5b8.h"
 
-Visual::Visual() : unk_04(0), unk_08(0), unk_0C(0), unk_10(1) {}
+Visual::Visual() : visualType(0), drawOrder(0), context(0), visible(1) {}
 
-Visual::~Visual() { delete unk_0C; }
+Visual::~Visual() { delete context; }

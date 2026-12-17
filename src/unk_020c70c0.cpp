@@ -104,9 +104,9 @@ void SavedTrackScreen::saveLayers() {
     s32 n = layerGetVisualCount(savedLayer0.ptr);
     for (s32 i = 0; i < n; i++) {
         Visual* e = layerGetVisuals(savedLayer0.ptr)[i].ptr;
-        if (e->unk_04 == 2 || e->unk_04 == 3) {
-            delete e->unk_0C;
-            e->unk_0C = 0;
+        if (e->visualType == 2 || e->visualType == 3) {
+            delete e->context;
+            e->context = 0;
         }
     }
 }

@@ -318,7 +318,7 @@ void Application::showLoadingScreen(BOOL show, int a, u8 b) {
         s1->y = 0x80000;
         s1->screen = 0;
         s1->depth = 0;
-        s1->unk_10 = 1;
+        s1->visible = 1;
         s1->animated = 0;
         s1->cell = 0;
         Visual2dSprite* s2 = 0;
@@ -332,7 +332,7 @@ void Application::showLoadingScreen(BOOL show, int a, u8 b) {
             s2->y = 0xa4000;
             s2->screen = 0;
             s2->depth = 0;
-            s2->unk_10 = 1;
+            s2->visible = 1;
             s16 v = c->getLinkLevel() + 10;
             s2->animated = 0;
             s2->cell = v;

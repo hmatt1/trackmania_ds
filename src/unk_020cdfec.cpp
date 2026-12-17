@@ -107,7 +107,7 @@ void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8
             s->setCell(digitFrame);
             x += 0xa000;
         }
-        s->unk_10 = 1;
+        s->visible = 1;
         if (layer.ptr != 0) {
             layer->addVisual(s.ptr);
         }
@@ -189,12 +189,12 @@ void SplitTimeDisplay::setShown(u8 v) {
     if (v == 0 || unk_48 == 0) {
         for (int i = 0; i < 9; i++) {
             if (sprites[i].ptr != 0 && (i != 0 || signFrame != 37)) {
-                sprites[i]->unk_10 = v;
+                sprites[i]->visible = v;
             }
         }
     }
     if (unk_24.ptr != 0) {
-        unk_24->unk_10 = v;
+        unk_24->visible = v;
     }
     shown = v;
 }
@@ -256,7 +256,7 @@ void SplitTimeDisplay::redraw() {
         sprites[i]->paletteOffset = palette;
     }
     if (sprites[0].ptr != 0) {
-        sprites[0]->unk_10 = (shown && signFrame != 37) ? 1 : 0;
+        sprites[0]->visible = (shown && signFrame != 37) ? 1 : 0;
     }
 }
 

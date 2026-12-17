@@ -1,6 +1,6 @@
 // Visual2dMap: the layer elements of type 3 (0x78 bytes, from the pool mapPool, which src/unk_02070a04.cpp
-// names "elVisual2dMap" and makes room for 0x10 of). The ITCM frame code draws it through unk_0C, an Visual2dTileMapContextAffine
-// when unk_6D_7, else an Visual2dTileMapContext (the graphics manager's vf74 makes one too); unk_34 is its BG layer (4.. the
+// names "elVisual2dMap" and makes room for 0x10 of). The ITCM frame code draws it through context, an Visual2dTileMapContextAffine
+// when affine, else an Visual2dTileMapContext (the graphics manager's vf74 makes one too); bgLayer is its BG layer (4.. the
 // sub screen's). src/unk_02070a04.cpp has its constructors, destructors and three accessors.
 #ifndef UNK_02047BFC_H
 #define UNK_02047BFC_H
@@ -29,15 +29,15 @@ struct Unk_02047bfc_V {
 struct Visual2dMap : Visual {
     typedef NameId<MapNames> H;
 
-    s32 unk_14;
-    s32 unk_18;
+    s32 posX;  // EVIDENCE: with posY the map's position (fx32) updateTileMap compares to the context's lastX and wraps into the BG offset. Was unk_14.
+    s32 posY;  // EVIDENCE: as posX (lastY). Was unk_18.
     s32 unk_1C;
     s32 unk_20;
     s32 wrapX;  // EVIDENCE: x edge mode: 0 none (clears past the edge), 1 wrap (wrapPosition/wrapRect), 2 clamp; 2 by the constructors. Was unk_24.
     s32 wrapY;  // EVIDENCE: as wrapX for y. Was unk_28.
-    s32 unk_2C;
-    s32 unk_30;
-    u32 unk_34;
+    s32 scrollX;  // EVIDENCE: with scrollY the BG offset flushTileMap writes for a fullScreen map (fx32 >> 12). Was unk_2C.
+    s32 scrollY;  // EVIDENCE: as scrollX. Was unk_30.
+    u32 bgLayer;  // EVIDENCE: the BG the map is drawn on, 0..3 main, 4..7 sub (the frame code's GX_SetVisiblePlane bit, GX_LoadBGExtPltt slot); 2 by the constructors. Was unk_34.
     H screenName;  // EVIDENCE: the MapScreenTable name the tile map context loads. Was unk_38.
     H charsName;  // EVIDENCE: the MapCharTable name it loads. Was unk_3C.
     H paletteName;  // EVIDENCE: the MapPaletteTable name it loads (setMapPalette). Was unk_40.
@@ -47,16 +47,16 @@ struct Visual2dMap : Visual {
     Unk_02047bfc_V unk_5C;
     s32 unk_64;
     s32 unk_68;
-    u8 unk_6C;
+    u8 unk_6C;  // NOTE: a BG palette number: 0xff (the constructors') makes showTileMap take BG palette slots for the map's palette; func_02070a04 sets it.
     // bit fields are allocated from bit 0 up
-    u8 unk_6D_0 : 1;
-    u8 unk_6D_1 : 1;
-    u8 unk_6D_2 : 1;
-    u8 unk_6D_3 : 1;
-    u8 unk_6D_4 : 1;
-    u8 unk_6D_5 : 1;
-    u8 unk_6D_6 : 1;
-    u8 unk_6D_7 : 1;
+    u8 unk_6D_0 : 1;  // NOTE: func_02070a04's b; with unk_6C != 0xff showTileMap marks the palette for loading when set.
+    u8 fullScreen : 1;  // EVIDENCE: the tile map context places the whole 32x32 screen (placedSize 0x400, both rectangles the full map), queues a flush every frame and takes the BG offset from scrollX/Y. Was unk_6D_1.
+    u8 hasScreen : 1;  // EVIDENCE: set with screenName (the named constructor, editorSetMapScreen); the context loads the screen only when set, the frame code makes no context without it. Was unk_6D_2.
+    u8 hasChars : 1;  // EVIDENCE: set with charsName; the context loads the characters only when set. Was unk_6D_3.
+    u8 hasPalette : 1;  // EVIDENCE: set with paletteName (setMapPalette); the context loads the palette only when set. Was unk_6D_4.
+    u8 wasVisible : 1;  // EVIDENCE: visible as the context last applied it (= visible after showTileMap / hideTileMap / updateTileMap); a change shows or hides the BG. Was unk_6D_5.
+    u8 flipped : 1;  // EVIDENCE: copied to the tile map context's flipped (placeTiles mirrors the columns). Was unk_6D_6.
+    u8 affine : 1;  // EVIDENCE: the frame code draws the map through a Visual2dTileMapContextAffine when set, a Visual2dTileMapContext when clear. Was unk_6D_7.
 
     Visual2dMap();
     Visual2dMap(const H& h);

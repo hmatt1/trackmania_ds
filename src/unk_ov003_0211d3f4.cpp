@@ -283,7 +283,7 @@ void ShopSkinListScreen::loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin) {
     if (g->modelExists(NameId<GraphicsNames>(path))) {
         unk_F4 = new (visual3dPool) Visual3d();
         ShopBlockListScreen::func_020cff7c(unk_F4, NameId<GraphicsNames>(path));
-        unk_F4->unk_08 = 14;
+        unk_F4->drawOrder = 14;
         unk_F8->addVisual(unk_F4);
         unk_F8->sortVisuals();
         g->keepModel(NameId<GraphicsNames>(lod1), 1);

@@ -769,17 +769,19 @@ extern "C" BOOL editorUiIsOnPanel(EditorUi* p, s32 x, s32 y, BOOL a) {
 }
 
 // REVISIT: not inlined in the ROM (ARM copies called from editorUiBuild); auto_inline off keeps them out of
-// line (as overlay 3's func_ov003_021159d8 / func_ov003_021159b8).
+// line (as overlay 3's setMapScreen / setMapChars).
 #include <nitro/code32.h>
 #pragma auto_inline off
-extern "C" void func_ov002_02105a4c(Visual2dMap* e, const Visual2dMap::H& h) {
+// EVIDENCE: overlay 2's copy of setMapScreen (screenName, hasScreen). Was func_ov002_02105a4c.
+extern "C" void editorSetMapScreen(Visual2dMap* e, const Visual2dMap::H& h) {
     e->screenName = h;
-    e->unk_6D_2 = 1;
+    e->hasScreen = 1;
 }
 
-extern "C" void func_ov002_02105a2c(Visual2dMap* e, const Visual2dMap::H& h) {
+// EVIDENCE: overlay 2's copy of setMapChars (charsName, hasChars). Was func_ov002_02105a2c.
+extern "C" void editorSetMapChars(Visual2dMap* e, const Visual2dMap::H& h) {
     e->charsName = h;
-    e->unk_6D_3 = 1;
+    e->hasChars = 1;
 }
 #pragma auto_inline reset
 #include <nitro/codereset.h>
@@ -820,17 +822,17 @@ extern "C" void editorUiBuild(EditorUi* p) {
     p->topMenu = new Menu(_ZN11Application8getLayerEl(application, 0), 1);
     Visual2dMap::H bg("editor/screen/ContextSensitiveTopBG");
     if (p->topBg.ptr != 0) {
-        p->topBg.ptr->unk_10 = 0;
+        p->topBg.ptr->visible = 0;
         p->layer.ptr->removeVisual(p->topBg.ptr);
     }
     p->topBg = (Visual2dMap*)0;
     p->topBg = new (mapPool) Visual2dMap();
-    p->topBg.ptr->unk_34 = 6;
-    func_ov002_02105a4c(p->topBg.ptr, bg);
-    func_ov002_02105a2c(p->topBg.ptr, bg);
+    p->topBg.ptr->bgLayer = 6;
+    editorSetMapScreen(p->topBg.ptr, bg);
+    editorSetMapChars(p->topBg.ptr, bg);
     setMapPalette(p->topBg.ptr, Visual2dMap::H("editor/screen/help_all"));
     p->topBg.ptr->func_02070a04(0, 1);
-    p->topBg.ptr->unk_10 = 1;
+    p->topBg.ptr->visible = 1;
     p->layer.ptr->addVisual(p->topBg.ptr);
     p->helpTitle = makeText(m, "", FX32_CONST(4), FX32_CONST(23), 1, 0, 0, FX32_CONST(252));
     p->topMenu.ptr->addNode(Unk_Ptr<MenuNode>(p->helpTitle));
@@ -909,11 +911,11 @@ extern "C" void editorUiBuild(EditorUi* p) {
     editorUiLoadLayout(p);
     bg.assign("editor/screen/EditorBottomBG");
     p->bottomBg = new (mapPool) Visual2dMap();
-    p->bottomBg.ptr->unk_34 = 2;
-    func_ov002_02105a4c(p->bottomBg.ptr, bg);
-    func_ov002_02105a2c(p->bottomBg.ptr, bg);
+    p->bottomBg.ptr->bgLayer = 2;
+    editorSetMapScreen(p->bottomBg.ptr, bg);
+    editorSetMapChars(p->bottomBg.ptr, bg);
     setMapPalette(p->bottomBg.ptr, bg);
-    p->bottomBg.ptr->unk_10 = 1;
+    p->bottomBg.ptr->visible = 1;
     p->bottomBg.ptr->func_02070a04(0, 1);
     p->layer.ptr->addVisual(p->bottomBg.ptr);
     for (int i = 0; i < 5; i++) {
@@ -1033,7 +1035,7 @@ extern "C" void editorUiBuild(EditorUi* p) {
 // EVIDENCE: hides the top screen's background and texts, then editorUiHideBottom. Was func_ov002_02103fdc.
 extern "C" void editorUiHide(EditorUi* p) {
     if (p->topBg.ptr != 0) {
-        p->topBg.ptr->unk_10 = 0;
+        p->topBg.ptr->visible = 0;
     }
     if (p->topMenu.ptr != 0) {
         p->topMenu.ptr->setNodesVisible(0);
@@ -1044,7 +1046,7 @@ extern "C" void editorUiHide(EditorUi* p) {
 // EVIDENCE: hides the top screen's background and the help texts (topMenu) only. Was func_ov002_02103fbc.
 extern "C" void editorUiHideTop(EditorUi* p) {
     if (p->topBg.ptr != 0) {
-        p->topBg.ptr->unk_10 = 0;
+        p->topBg.ptr->visible = 0;
     }
     if (p->topMenu.ptr != 0) {
         p->topMenu.ptr->setNodesVisible(0);
@@ -1067,7 +1069,7 @@ extern "C" void editorUiHideBottom(EditorUi* p) {
         p->toolbarMoving = 0;
     }
     if (p->bottomBg.ptr != 0) {
-        p->bottomBg.ptr->unk_10 = 0;
+        p->bottomBg.ptr->visible = 0;
     }
 }
 
@@ -1080,10 +1082,10 @@ extern "C" void editorUiShow(EditorUi* p, BOOL reload) {
         graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov002_0212c9cc[Unk_ov002_02101cd0_env()]), 0);
     }
     if (p->topBg.ptr != 0) {
-        p->topBg.ptr->unk_10 = 1;
+        p->topBg.ptr->visible = 1;
     }
     if (p->bottomBg.ptr != 0) {
-        p->bottomBg.ptr->unk_10 = 1;
+        p->bottomBg.ptr->visible = 1;
     }
     if (p->topMenu.ptr != 0) {
         p->topMenu.ptr->setNodesVisible(1);
@@ -1817,7 +1819,7 @@ extern "C" void editorUiShowHelp(EditorUi* p, int help, int force) {
 extern "C" void editorUiSetHelpIcon(EditorUi* p, s32 idx, u16 cell, const Unk_Vec2* pos) {
     if (idx < 0) {
         NodeSprite& g = p->helpTitleIcon.ptr->sprites[0];
-        g.sprite.ptr->unk_10 = 1;
+        g.sprite.ptr->visible = 1;
         g.sprite.ptr->setPos(pos->x, pos->y);
         g.sprite.ptr->setCell(cell);
     } else {

@@ -16,16 +16,16 @@ Visual2dSprite::Visual2dSprite()
     : scaleX(FX32_ONE), scaleY(FX32_ONE), x(0), y(0), rotation(0), width(0), height(0), cellCount(0),
       sequence(0xffff), cell(0xffff), depth(0), flip(0), screen(1), paletteOffset(0), hasCells(0), hasPalette(0), hasChars(0),
       hasAnimation(0), unk_4E_4(0), unk_4E_5(0), animated(0), restartAnimation(0) {
-    unk_04 = 2;
-    unk_08 = 200;
+    visualType = 2;
+    drawOrder = 200;
 }
 
 Visual2dSprite::Visual2dSprite(const H& a, const H& b, int c, u8 d, int e)
     : cellsName(a), paletteName(b), charsName(a), scaleX(FX32_ONE), scaleY(FX32_ONE), x(0), y(0), rotation(0),
       width(0), height(0), cellCount(0), sequence(0xffff), cell(e), depth(d), flip(0), screen(c), paletteOffset(0),
       hasCells(1), hasPalette(1), hasChars(1), hasAnimation(0), unk_4E_4(0), unk_4E_5(0), animated(0), restartAnimation(0) {
-    unk_04 = 2;
-    unk_08 = 200;
+    visualType = 2;
+    drawOrder = 200;
 }
 
 Visual2dSprite::~Visual2dSprite() {}

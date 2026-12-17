@@ -16,9 +16,9 @@ Visual3d::Visual3d()
     : unk_50(FX32_ONE), unk_54(FX32_ONE), unk_58(FX32_ONE), unk_60(0), unk_64(0), unk_68(0), unk_6C(0), unk_70(FX32_ONE),
       unk_74(FX32_ONE), unk_78(FX32_ONE), unk_7C(FX32_ONE), unk_80(FX32_ONE), unk_84(0), unk_85(0x1f), unk_86_0(0),
       unk_86_1(0), unk_86_2(0), unk_86_3(0), unk_86_4(0), unk_86_5(1), unk_86_6(0) {
-    unk_04 = 1;
+    visualType = 1;
     MTX_Identity43(&unk_20);
-    unk_08 = 0x10;
+    drawOrder = 0x10;
 }
 
 Visual3d::~Visual3d() {

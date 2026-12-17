@@ -199,7 +199,7 @@ void HotSeatPanel::create(s32 count) {
         barEndSprites[i]->setPos(0xa8000, spritePos.y);
         barEndSprites[i]->screen = 1;
         barEndSprites[i]->setCell(4);
-        barEndSprites[i]->unk_10 = 0;
+        barEndSprites[i]->visible = 0;
         barEndSprites[i]->depth = 4;
         layer->addVisual(barEndSprites[i].ptr);
         pos.y += step;
@@ -364,10 +364,10 @@ void HotSeatPanel::showRanking(int sel) {
         row++;
     }
     if (downArrow.ptr != 0) {
-        downArrow->unk_10 = below != 0 && playerCount > 4;
+        downArrow->visible = below != 0 && playerCount > 4;
     }
     if (upArrow.ptr != 0) {
-        upArrow->unk_10 = pos != 0 && playerCount > 4;
+        upArrow->visible = pos != 0 && playerCount > 4;
     }
 }
 
@@ -401,17 +401,17 @@ void HotSeatPanel::hide() {
             nameTexts[i]->setVisible(0);
         }
         if (barSprites[i].ptr != 0) {
-            barSprites[i]->unk_10 = 0;
+            barSprites[i]->visible = 0;
         }
         if (barEndSprites[i].ptr != 0) {
-            barEndSprites[i]->unk_10 = 0;
+            barEndSprites[i]->visible = 0;
         }
     }
     if (downArrow.ptr != 0) {
-        downArrow->unk_10 = 0;
+        downArrow->visible = 0;
     }
     if (upArrow.ptr != 0) {
-        upArrow->unk_10 = 0;
+        upArrow->visible = 0;
     }
     shown = 0;
     hideTexts();
@@ -509,10 +509,10 @@ void HotSeatPanel::updateBar(int i) {
         return;
     }
     barSprites[row]->setCell(f1);
-    barSprites[row]->unk_10 = shown;
+    barSprites[row]->visible = shown;
     barSprites[row]->paletteOffset = i == selected ? 2 : 0;
     barEndSprites[row]->setCell(f2);
-    barEndSprites[row]->unk_10 = lo != 0 && shown ? 1 : 0;
+    barEndSprites[row]->visible = lo != 0 && shown ? 1 : 0;
     Visual2dSprite* a = barSprites[row].ptr;
     Visual2dSprite* b = barEndSprites[row].ptr;
     // REVISIT: the position read and written through pointers to the two words (the ROM's add #44 / ldr [rX, #4]).

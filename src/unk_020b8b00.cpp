@@ -222,13 +222,13 @@ void MenuScreen::leave(int arg) {
 
 #include <nitro/code32.h>
 // Sets an element's second picture and a flag (ARM).
-// EVIDENCE: sets the map's paletteName (and the flag unk_6D_4 the named constructor also sets); makeBackgrounds
+// EVIDENCE: sets the map's paletteName (and the flag hasPalette the named constructor also sets); makeBackgrounds
 //   passes bottomScreenPalette/topScreenPalette. Was func_020baafc.
 // REVISIT: not inlined in the ROM; auto_inline off keeps it out of line.
 #pragma auto_inline off
 void setMapPalette(Visual2dMap* e, const Visual2dMap::H& h) {
     e->paletteName = h;
-    e->unk_6D_4 = 1;
+    e->hasPalette = 1;
 }
 #pragma auto_inline reset
 #include <nitro/codereset.h>
@@ -241,12 +241,12 @@ void MenuScreen::makeBackgrounds(int side) {
         unk_88 = new (mapPool) Visual2dMap(Visual2dMap::H(bottomScreenBackground()));
         setMapPalette(unk_88.ptr, Visual2dMap::H(bottomScreenPalette()));
         if (side == 0) {
-            unk_88.ptr->unk_34 = 6;
+            unk_88.ptr->bgLayer = 6;
         } else {
-            unk_88.ptr->unk_34 = 2;
+            unk_88.ptr->bgLayer = 2;
         }
         unk_88.ptr->func_02070a04(0, 1);
-        unk_88.ptr->unk_10 = 1;
+        unk_88.ptr->visible = 1;
         unk_B0.ptr->addVisual(unk_88.ptr);
     }
     if (unk_8C.ptr == 0 && topScreenBackground() && topScreenPalette()) {
@@ -254,12 +254,12 @@ void MenuScreen::makeBackgrounds(int side) {
         unk_8C = new (mapPool) Visual2dMap(Visual2dMap::H(topScreenBackground()));
         setMapPalette(unk_8C.ptr, Visual2dMap::H(topScreenPalette()));
         if (side == 0) {
-            unk_8C.ptr->unk_34 = 2;
+            unk_8C.ptr->bgLayer = 2;
         } else {
-            unk_8C.ptr->unk_34 = 6;
+            unk_8C.ptr->bgLayer = 6;
         }
         unk_8C.ptr->func_02070a04(0, 1);
-        unk_8C.ptr->unk_10 = 1;
+        unk_8C.ptr->visible = 1;
         unk_B0.ptr->addVisual(unk_8C.ptr);
     }
 }

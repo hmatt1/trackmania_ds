@@ -157,7 +157,7 @@ void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 
                 x += 0xf000;
             }
         }
-        s->unk_10 = 1;
+        s->visible = 1;
         if (layer) {
             layer->addVisual(s);
         }
@@ -243,11 +243,11 @@ void hudTimerReset(HudTimer* p) {
 void HudTimer::setShown(u8 show) {
     for (int i = 0; i < 8; i++) {
         if (unk_00[i]) {
-            unk_00[i]->unk_10 = show;
+            unk_00[i]->visible = show;
         }
     }
     if (unk_20) {
-        unk_20->unk_10 = show;
+        unk_20->visible = show;
     }
     shown = show;
 }
@@ -286,11 +286,11 @@ void HudTimer::update(s32 v) {
         } else if (shown && blinkFrames % 10 == 0) {
             for (int i = 0; i < 8; i++) {
                 if (unk_00[i]) {
-                    unk_00[i]->unk_10 = !unk_00[i]->unk_10;
+                    unk_00[i]->visible = !unk_00[i]->visible;
                 }
             }
             if (unk_20) {
-                unk_20->unk_10 = !unk_20->unk_10;
+                unk_20->visible = !unk_20->visible;
             }
         }
     }

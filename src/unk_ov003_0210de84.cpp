@@ -134,7 +134,7 @@ void CarViewerScreen::loadCarModel(Unk_020069b8& name, s32 a, s32 b) {
     if (g->modelExists(NameId<GraphicsNames>(path))) {
         unk_14 = new (visual3dPool) Visual3d();
         ShopBlockListScreen::func_020cff7c(unk_14, NameId<GraphicsNames>(path));
-        unk_14->unk_08 = 14;
+        unk_14->drawOrder = 14;
         unk_18->addVisual(unk_14);
         unk_18->sortVisuals();
         g->loadModel(NameId<GraphicsNames>(path), FALSE);

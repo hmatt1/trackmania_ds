@@ -70,7 +70,7 @@ struct Visual2dTileMapContext : Unk_020dd5b8 {
     u8 unk_D4;
     u8 screenDirty;  // EVIDENCE: set by updateTileMap; flushTileMap redoes the screen when set. Was unk_D5.
     u8 paletteDirty;  // EVIDENCE: flushTileMap loads the palette when set (showTileMap, setTileMapColor). Was unk_D6.
-    u8 flipped;  // EVIDENCE: placeTiles mirrors the columns and flips each tile (0x400) when set (the map's unk_6D_6). Was unk_D7.
+    u8 flipped;  // EVIDENCE: placeTiles mirrors the columns and flips each tile (0x400) when set (the map's flipped). Was unk_D7.
     u8 extendedPalette;  // EVIDENCE: BG2/3 of an extended-BG screen: the palette goes to the BG extended palette (GX_LoadBGExtPltt). Was unk_D8.
     Visual2dMap* map;  // EVIDENCE: the Visual2dMap it draws (the constructor's p). Was unk_DC.
 

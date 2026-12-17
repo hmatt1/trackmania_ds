@@ -1,6 +1,6 @@
 // TextureManager, the texture manager (the singleton textureManager, made on first use): it places the models' textures
-// and palettes in texture and palette VRAM (NitroSystem's default VRAM functions), counts the bytes used (unk_00
-// textures, unk_04 4x4 textures, unk_08 palettes) and queues their loads, which the ITCM function loadQueuedTextures does
+// and palettes in texture and palette VRAM (NitroSystem's default VRAM functions), counts the bytes used (texVramUsed,
+// tex4x4VramUsed, plttVramUsed) and queues their loads, which the ITCM function loadQueuedTextures does
 // during the vertical blank. src/unk_02078434.cpp has its functions.
 #ifndef UNK_020FC150_H
 #define UNK_020FC150_H
@@ -14,32 +14,32 @@ struct Model;  // src/unk_02054d08.h
 struct Texture;  // src/unk_02054d08.h
 struct NNSG3dResName;
 
-// A queued load (0x18 bytes): the texture and the model whose file has its data (0: unk_08/unk_0C point at it),
+// A queued load (0x18 bytes): the texture and the model whose file has its data (0: plttSrc/texSrc point at it),
 // the palette's VRAM address (in 8-byte units) and size, and whether it is still to load.
 // EVIDENCE: what createTexture queues and loadQueuedTextures loads into VRAM (GX_LoadTex, GX_LoadTexPltt) and
-//   clears unk_14 of. Was Unk_020fc150_Load.
+//   clears pending of. Was Unk_020fc150_Load.
 struct TextureLoad {
-    Texture* unk_00;
-    Model* unk_04;
-    void* unk_08;
-    void* unk_0C;
-    u16 unk_10;
-    u16 unk_12;
-    u8 unk_14;
+    Texture* texture;  // EVIDENCE: the Texture createTexture queued (loadQueuedTextures loads its texture and palette). Was unk_00.
+    Model* model;  // EVIDENCE: the model whose texture data (getTextureData) the load copies from; unregisterModel drops its loads. Was unk_04.
+    void* plttSrc;  // EVIDENCE: the palette's source when there is no model (GX_LoadTexPltt's source). Was unk_08.
+    void* texSrc;  // EVIDENCE: the texture's source when there is no model (GX_LoadTex's source). Was unk_0C.
+    u16 plttAddr;  // EVIDENCE: a palette-only load's VRAM address in 8-byte units (GX_LoadTexPltt(plttSrc, plttAddr << 3, ...)). Was unk_10.
+    u16 plttLoadSize;  // EVIDENCE: a palette-only load's size (GX_LoadTexPltt's size). Was unk_12.
+    u8 pending;  // EVIDENCE: 1 when queued; loadQueuedTextures clears it once loaded, freeTexture / unregisterModel when dropped. Was unk_14.
 
-    TextureLoad() : unk_00(0), unk_04(0), unk_08(0), unk_0C(0), unk_14(0) {}
+    TextureLoad() : texture(0), model(0), plttSrc(0), texSrc(0), pending(0) {}
 };
 
 // EVIDENCE: makes the models' Texture objects (pool "dsTexture"), allocates and frees their texture and palette VRAM
 //   (NNS_GfdDefaultFuncAllocTexVram, ...) and queues their loads; Model binds its textures through it. Was
 //   Unk_020fc150.
 struct TextureManager {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    std::vector<TextureLoad> unk_0C;  // the load queue
-    std::vector<u32> unk_18;                // 0x60 slots: the textures made (Texture*)
-    std::vector<u32> unk_24;                // the registered models (Model*)
+    s32 texVramUsed;  // EVIDENCE: the texture bytes allocated (createTexture adds, freeTexture subtracts texSize; not 4x4); drawPerfBars shows it. Was unk_00.
+    s32 tex4x4VramUsed;  // EVIDENCE: the same for 4x4-compressed textures (format 5). Was unk_04.
+    s32 plttVramUsed;  // EVIDENCE: the palette bytes allocated (plttSize). Was unk_08.
+    std::vector<TextureLoad> loadQueue;  // EVIDENCE: the loads createTexture queues, loadQueuedTextures runs and waitForLoads waits for. Was unk_0C.
+    std::vector<u32> textures;  // EVIDENCE: 0x60 slots: the textures made (Texture*), searched by name before making one. Was unk_18.
+    std::vector<u32> models;  // EVIDENCE: the registered models (Model*, registerModel / unregisterModel), searched by findTexture. Was unk_24.
 
     TextureManager();
     // EVIDENCE: OS_WaitVBlankIntr and loadQueuedTextures until the load queue is empty. Was func_02078434.
@@ -51,13 +51,13 @@ struct TextureManager {
     // EVIDENCE: the byte size of the palette `name` in the texture data (by format, else up to the next palette). Was
     //   func_0207847c.
     u32 getPaletteSize(void* tex, const char* name, int fmt);
-    // EVIDENCE: adds the model to unk_24 (the models findTexture searches) and, in one mode, makes all its textures
+    // EVIDENCE: adds the model to models (the models findTexture searches) and, in one mode, makes all its textures
     //   into v; Model::load calls it. Was func_02078528.
     void registerModel(Model* o, std::vector<RefPtr<Texture> >* v);
     // EVIDENCE: the texture named name: made from a registered model's texture data, or one already made. Was
     //   func_02078664.
     Texture* findTexture(Model* o, const NNSG3dResName* name);
-    // EVIDENCE: drops the model's queued loads and removes it from unk_24; Model's destructor calls it. Was
+    // EVIDENCE: drops the model's queued loads and removes it from models; Model's destructor calls it. Was
     //   func_02078748.
     void unregisterModel(Model* o);
     // EVIDENCE: Texture's destructor calls it: gives back its VRAM, its slot and its queued load. Was func_0207880c.

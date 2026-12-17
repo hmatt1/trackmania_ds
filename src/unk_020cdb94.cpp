@@ -52,7 +52,7 @@ struct CountdownDisplay {
     void func_set(u8 v) {
         if (created != 0) {
             visible = v;
-            sprite->unk_10 = v;
+            sprite->visible = v;
         }
     }
 };
@@ -77,7 +77,7 @@ void CountdownDisplay::create(BOOL b) {
     }
     sprite = new (spritePool) Visual2dSprite(cell, palette, flag, 50, 10);
     sprite->setPos(0x80000, 0x4b000);
-    sprite->unk_10 = 0;
+    sprite->visible = 0;
     layer->addVisual(sprite.ptr);
     created = 1;
 }

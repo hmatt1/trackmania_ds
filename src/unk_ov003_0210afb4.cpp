@@ -81,7 +81,7 @@ void ScrollingTextScreen::enter(int arg) {
         UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x1c);
         RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 1, e->idleCell);
         s->screen = 1;
-        s->unk_10 = 1;
+        s->visible = 1;
         // REVISIT: vf60's second parameter is a u32 in src/unk_02046e5c.h; here it is a position.
         g->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
     }
@@ -89,14 +89,14 @@ void ScrollingTextScreen::enter(int arg) {
         UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x1d);
         RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 1, e->idleCell);
         s->screen = 1;
-        s->unk_10 = 1;
+        s->visible = 1;
         g->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, 0), -1);
     }
     {
         UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x19);
         RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 0, e->idleCell);
         s->screen = 1;
-        s->unk_10 = 1;
+        s->visible = 1;
         g->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
     }
     g->setSpritePalette(cells, 0);
@@ -178,7 +178,7 @@ void ScrollingTextScreen::updateScreen(int arg) {
             RefPtr<Visual2dSprite> s =
                 new (spritePool) Visual2dSprite(e->cellsName, Unk_H(spriteCells()), 1, 0, e->pressedCell);
             s->screen = 1;
-            s->unk_10 = 1;
+            s->visible = 1;
             graphicsManager->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
             goTo(backScreen(), 2, 0, 0, 1);
         }
@@ -213,13 +213,13 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(n);
     RefPtr<Layer> layer = application->getLayer(0);
     unk_70 = new (mapPool) Visual2dMap(Visual2dMap::H(topBackground()));
-    unk_70->unk_34 = 3;
+    unk_70->bgLayer = 3;
     layer->addVisual(unk_70);
     unk_6C = new (mapPool) Visual2dMap(Visual2dMap::H(overlayBackground()));
-    unk_6C->unk_34 = 2;
+    unk_6C->bgLayer = 2;
     layer->addVisual(unk_6C);
     unk_74 = new (mapPool) Visual2dMap(Visual2dMap::H(bottomBackground()));
-    unk_74->unk_34 = 7;
+    unk_74->bgLayer = 7;
     layer->addVisual(unk_74);
 }
 

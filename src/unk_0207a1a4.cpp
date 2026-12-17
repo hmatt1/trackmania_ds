@@ -21,10 +21,10 @@ void NNS_G2dGetUnpackedPaletteData(void* data, void** pltt);
 
 // EVIDENCE: load reads "graphics/2dsprites/<language>/<name>.nclr" (NNS_G2dGetUnpackedPaletteData). Was Unk_020e0bf0.
 struct SpritePalette : FileResource<SpriteNames> {
-    void* unk_14;
-    u8* unk_18;
+    void* paletteData;  // EVIDENCE: NNS_G2dGetUnpackedPaletteData's palette data out of fileData (load). Was unk_14.
+    u8* fileData;  // EVIDENCE: the .nclr file read by load (new u8[size]); freeFileData deletes it. Was unk_18.
 
-    SpritePalette() : unk_14(0), unk_18(0) {}
+    SpritePalette() : paletteData(0), fileData(0) {}
     virtual ~SpritePalette();
     virtual void onFirstUser();
     virtual void onLastUser();
@@ -67,11 +67,11 @@ BOOL SpritePalette::load(const char* name) {
     FileStream* f = fileSystem->open(path, 1);
     if (f->isOpen()) {
         u32 size = f->getSize();
-        unk_18 = new u8[size];
-        f->read(unk_18, size);
+        fileData = new u8[size];
+        f->read(fileData, size);
         delete f;
-        DC_FlushRange(unk_18, size);
-        NNS_G2dGetUnpackedPaletteData(unk_18, &unk_14);
+        DC_FlushRange(fileData, size);
+        NNS_G2dGetUnpackedPaletteData(fileData, &paletteData);
     } else {
         delete f;
         return FALSE;
@@ -92,10 +92,10 @@ RefPtr<Resource<SpriteNames> > SpritePaletteTable::create(const NameId<SpriteNam
 }
 
 void SpritePalette::freeFileData() {
-    unk_14 = 0;
-    if (unk_18 != 0) {
-        delete[] unk_18;
-        unk_18 = 0;
+    paletteData = 0;
+    if (fileData != 0) {
+        delete[] fileData;
+        fileData = 0;
     }
 }
 

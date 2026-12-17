@@ -67,15 +67,15 @@ struct MaterialHandler {
 
 // EVIDENCE: see src/unk_02071d9c.cpp (made for the lamp materials). Was Unk_02088ba8.
 struct LampMaterial : MaterialHandler {
-    int unk_04;
-    u32 unk_08;
+    int lampKind;  // EVIDENCE: the constructor's kind (0..2): the lamp byte applyMaterial and drawShape read, the polygon ID 49 - kind. Was unk_04.
+    u32 matColor;  // EVIDENCE: the constructor's colour in both halves: prmMatColor0/1 (applyMaterial). Was unk_08.
     LampMaterial(int kind, u16 color);
     virtual ~LampMaterial();
     virtual void applyMaterial(NNSG3dRS_* rs);
     virtual void drawShape(u32 idx, const void* shp, NNSG3dRS_* rs);
 };
 
-LampMaterial::LampMaterial(int kind, u16 color) : unk_04(kind), unk_08(color | (color << 16)) {}
+LampMaterial::LampMaterial(int kind, u16 color) : lampKind(kind), matColor(color | (color << 16)) {}
 
 LampMaterial::~LampMaterial() {}
 
@@ -84,16 +84,16 @@ LampMaterial::~LampMaterial() {}
 
 void LampMaterial::applyMaterial(NNSG3dRS_* rs) {
     Unk_02088ba8_MatAnmResult* m = rs->pMatAnmResult;
-    s8 a = data_027e0b40->unk_04[unk_04];
+    s8 a = data_027e0b40->unk_04[lampKind];
     m->prmPolygonAttr &= 0xc0e0ffff;
-    m->prmPolygonAttr |= ((49 - unk_04) << 24) & 0x3f000000;
+    m->prmPolygonAttr |= ((49 - lampKind) << 24) & 0x3f000000;
     m->prmPolygonAttr |= (a << 16) & 0x1f0000;
-    m->prmMatColor0 = unk_08;
-    m->prmMatColor1 = unk_08;
+    m->prmMatColor0 = matColor;
+    m->prmMatColor1 = matColor;
 }
 
 void LampMaterial::drawShape(u32 idx, const void* shp, NNSG3dRS_* rs) {
-    if (data_027e0b40->unk_04[unk_04] != 0) {
+    if (data_027e0b40->unk_04[lampKind] != 0) {
         const Unk_02088ba8_Shp* s = (const Unk_02088ba8_Shp*)shp;
         NNS_G3dGeSendDL((const u8*)s + s->ofsDL, s->sizeDL);
     }

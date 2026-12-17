@@ -27,18 +27,18 @@ extern "C" OSHeapHandle mainHeap;
 // EVIDENCE: what onDataReceived queues for receive (buffer from receivePool, aid, read flag, port). Was
 //   Unk_0206472c_Msg.
 struct ReceivedMessage {
-    u32* unk_00;
-    u8 unk_04;
-    u8 unk_05;
-    u16 unk_06;
+    u32* buffer;  // EVIDENCE: the receivePool buffer onDataReceived copied the data into; receive returns it. Was unk_00.
+    u8 aid;  // EVIDENCE: the sender's aid (cb->aid); receive turns it into a player number (playerOfAid). Was unk_04.
+    u8 flags;  // EVIDENCE: 0 when queued; receive sets bit 0 (handed out); a port-0xe message replaces only a port-4 one with it clear. Was unk_05.
+    u16 port;  // EVIDENCE: the WM port it came on (cb->port: 4 or 0xe). Was unk_06.
     ReceivedMessage& operator=(const ReceivedMessage& o);
 };
 
 // EVIDENCE: the queue's arrays (messages, previous, next). Was Unk_0206472c_Arr.
 struct MessageQueueArrays {
-    ReceivedMessage* unk_00;
-    s16* unk_04;
-    s16* unk_08;
+    ReceivedMessage* entries;  // See src/unk_020f5720.h (FileLoadRequestSlots). Was unk_00.
+    s16* prev;  // See src/unk_020f5720.h. Was unk_04.
+    s16* next;  // See src/unk_020f5720.h. Was unk_08.
 };
 
 // The list's iterator (vtable 0x020df420).
@@ -46,96 +46,96 @@ struct MessageQueueArrays {
 // EVIDENCE (slots): as SlotListIter's (src/unk_020f5720.h): next steps once, advance n + 1 times, get returns the
 //   entry. Were vf0, vf1, vf2.
 struct MessageQueueIter {
-    s16 unk_04;
-    MessageQueueArrays* unk_08;
+    s16 index;  // See src/unk_020f5720.h (SlotListIter). Was unk_04.
+    MessageQueueArrays* slots;  // See src/unk_020f5720.h. Was unk_08.
     MessageQueueIter(s16 i, MessageQueueArrays* a);
     // REVISIT: declared (never defined) only so that get's copy comes out before next's and advance's, as in the ROM:
     // a vtable's copies come out in the order the class body first declares each name. The original probably had
     // a const overload of this accessor.
     const ReceivedMessage* get() const;
     virtual MessageQueueIter next(int) {
-        unk_04 = unk_08->unk_08[unk_04];
-        return MessageQueueIter(unk_08->unk_08[unk_04], unk_08);
+        index = slots->next[index];
+        return MessageQueueIter(slots->next[index], slots);
     }
     virtual MessageQueueIter advance(int n) {
         for (n++; n != 0; n--) {
-            unk_04 = unk_08->unk_08[unk_04];
+            index = slots->next[index];
         }
-        return MessageQueueIter(unk_08->unk_08[unk_04], unk_08);
+        return MessageQueueIter(slots->next[index], slots);
     }
-    virtual ReceivedMessage* get() { return &unk_08->unk_00[unk_04]; }
+    virtual ReceivedMessage* get() { return &slots->entries[index]; }
 };
 
-// A list of up to unk_00 messages in arrays: unk_04 of them, head unk_08, tail unk_0A, a free entry unk_0C.
+// A list of up to capacity messages in arrays: count of them, from head to tail, and a free entry freeSlot.
 // EVIDENCE: receivedQueue's type (24 ReceivedMessage); onDataReceived pushes, receive/releaseReceived take the head.
 //   Was Unk_0206472c_List.
 struct MessageQueue {
-    u32 unk_00;
-    u32 unk_04;
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-    MessageQueueArrays unk_10;
+    u32 capacity;  // See src/unk_020f5720.h (FileLoadRequestList). Was unk_00.
+    u32 count;  // See src/unk_020f5720.h. Was unk_04.
+    s16 head;  // See src/unk_020f5720.h. Was unk_08.
+    s16 tail;  // See src/unk_020f5720.h. Was unk_0A.
+    s16 freeSlot;  // See src/unk_020f5720.h. Was unk_0C.
+    MessageQueueArrays slots;  // See src/unk_020f5720.h. Was unk_10.
 
     // REVISIT: through a local pointer only so that the class's constructor fills the list through a pointer to
     // it, as the ROM does (0x02067db4); with the members written directly it stores at this + a literal each.
     MessageQueue() {
         MessageQueue* l = this;
-        l->unk_00 = 0;
-        l->unk_04 = 0;
-        l->unk_08 = 0;
-        l->unk_0A = 0;
-        l->unk_0C = 0;
-        l->unk_10.unk_00 = 0;
-        l->unk_10.unk_04 = 0;
-        l->unk_10.unk_08 = 0;
+        l->capacity = 0;
+        l->count = 0;
+        l->head = 0;
+        l->tail = 0;
+        l->freeSlot = 0;
+        l->slots.entries = 0;
+        l->slots.prev = 0;
+        l->slots.next = 0;
     }
     s16 findFree(int skip);  // EVIDENCE: the first entry with no previous and no next, other than skip. Was func_020685f8.
     MessageQueueIter erase(s16 i) {
-        if (unk_0C == -1) {
-            unk_0C = i;
-            unk_10.unk_08[unk_0A] = unk_0C;
+        if (freeSlot == -1) {
+            freeSlot = i;
+            slots.next[tail] = freeSlot;
         }
-        if (i == unk_0A && unk_04 > 1) {
-            unk_0A = unk_10.unk_04[i];
+        if (i == tail && count > 1) {
+            tail = slots.prev[i];
         }
-        s16 prev = unk_10.unk_04[i];
-        s16 next = unk_10.unk_08[i];
-        unk_10.unk_04[i] = -1;
-        unk_10.unk_08[i] = -1;
-        if (i == unk_08) {
-            unk_08 = next;
-            if (unk_08 == -1) {
-                unk_08 = unk_0C;
+        s16 prev = slots.prev[i];
+        s16 next = slots.next[i];
+        slots.prev[i] = -1;
+        slots.next[i] = -1;
+        if (i == head) {
+            head = next;
+            if (head == -1) {
+                head = freeSlot;
             }
-            if (unk_04 == 1) {
-                unk_0A = unk_08;
+            if (count == 1) {
+                tail = head;
             }
-            unk_10.unk_04[unk_08] = -1;
+            slots.prev[head] = -1;
         }
         if (prev != -1) {
-            unk_10.unk_08[prev] = next;
+            slots.next[prev] = next;
         }
         if (next != -1) {
-            unk_10.unk_04[next] = prev;
+            slots.prev[next] = prev;
         }
-        unk_04--;
-        return MessageQueueIter(next, &unk_10);
+        count--;
+        return MessageQueueIter(next, &slots);
     }
     void push_back(const ReceivedMessage& m) {
-        if (unk_04 != unk_00) {
-            ReceivedMessage* n = new (&unk_10.unk_00[unk_0C]) ReceivedMessage(m);
+        if (count != capacity) {
+            ReceivedMessage* n = new (&slots.entries[freeSlot]) ReceivedMessage(m);
             *n = m;
-            if (unk_04 != 0) {
-                unk_10.unk_04[unk_0C] = unk_0A;
+            if (count != 0) {
+                slots.prev[freeSlot] = tail;
             } else {
-                unk_10.unk_04[unk_0C] = -1;
+                slots.prev[freeSlot] = -1;
             }
-            unk_10.unk_08[unk_0A] = unk_0C;
-            unk_0A = unk_0C;
-            unk_0C = findFree(unk_0C);
-            unk_10.unk_08[unk_0A] = unk_0C;
-            unk_04++;
+            slots.next[tail] = freeSlot;
+            tail = freeSlot;
+            freeSlot = findFree(freeSlot);
+            slots.next[tail] = freeSlot;
+            count++;
         }
     }
 };
@@ -145,20 +145,34 @@ struct MessageQueue {
 //   Unk_0206472c_Pool.
 template <int N>
 struct BufferPool {
-    u32 unk_00[N][0x80];
-    u32 unk_mask;
-    s32 unk_count;
+    u32 buffers[N][0x80];  // EVIDENCE: the N buffers of 0x200 bytes the send/receive code takes. Was unk_00.
+    u32 usedMask;  // EVIDENCE: a bit per buffer taken (set when taken, cleared when given back). Was unk_mask.
+    s32 usedCount;  // EVIDENCE: the buffers taken (counted with usedMask). Was unk_count.
     BufferPool() {
-        unk_count = 0;
-        unk_mask = 0;
+        usedCount = 0;
+        usedMask = 0;
     }
 };
 
 // ---- the class (vtable 0x020def3c) ----
 
-struct Unk_0206472c_Flags {
-    int b0 : 1;
-    int b1 : 1;
+// EVIDENCE: WirelessLayer::sessionFlags' bits (the batch 25 NOTE's, by their uses). Was Unk_0206472c_Flags.
+struct WirelessSessionFlags {
+    int downloadPlay : 1;  // EVIDENCE: startParent/startChild's flags & 1 (prepareSession): a Download Play session. Was b0.
+    int peersChanged : 1;  // EVIDENCE: set when an entry of peers is added, changed or dropped. Was b1.
+    int endRequested : 1;  // EVIDENCE: set by end; the per-frame steps then end the parent or child. Was b2.
+    int b3 : 1;
+    int b4 : 1;  // NOTE: prepareSession clears it, update tests and clears it; nothing sets it.
+    int b5 : 1;  // NOTE: cleared once; nothing reads it.
+    int startRequested : 1;  // EVIDENCE: set by requestStart; the Download Play parent then boots its children. Was b6.
+    int readyToStart : 1;  // EVIDENCE: isReadyToStart returns it; set once the booted children are back (or timed out). Was b7.
+    int disconnectedByParent : 1;  // EVIDENCE: set when the parent disconnected this child. Was b8.
+    int sharingStarted : 1;  // EVIDENCE: set once WM_StartDataSharing succeeded. Was b9.
+};
+// EVIDENCE: WirelessLayer::joinFlags' bits. Was Unk_0206472c_Flags (the same type as sessionFlags').
+struct WirelessJoinFlags {
+    int refuseChildren : 1;  // EVIDENCE: set by refuseChildren, cleared by acceptChildren: new children are refused. Was b0.
+    int playerTablesArrived : 1;  // EVIDENCE: set by system message 3 (the player tables). Was b1.
     int b2 : 1;
     int b3 : 1;
     int b4 : 1;
@@ -193,37 +207,36 @@ struct WirelessLayer : WirelessLayerBase {
     u32 commSize;  // EVIDENCE: 0x58 (none) or 0x57 once setCustomCommSize accepted sizes; startParent/startChild refuse size 0x57 without one. Was unk_1C.
     u32 parentMpSize;  // EVIDENCE: WMParentParam.parentMaxSize (and MB_*ReadParentBssDesc's parent size). Was unk_20.
     u32 childMpSize;  // EVIDENCE: WMParentParam.childMaxSize (and the child size). Was unk_24.
-    u32 unk_28;
+    u32 maxChildrenForSize;  // EVIDENCE: setCustomCommSize's max, or maxChildrenBySize[size]; startParent/startChild copy it to maxChildren. Was unk_28.
+    // NOTE: a state code (0, 1 prepareSession, 3, 9, 0xb, 0xd) the child and Download Play child steps set; what each means is
+    //   not clear.
     // REVISIT: volatile, and the (void)unk_2C; reads before some stores, only for the ROM's dead loads before
     // those stores; what the original had is not known.
     volatile s32 unk_2C;
     WirelessPeer peers[16];  // EVIDENCE: child: the parents found by the scan; parent: the children's names by player. Was unk_30.
-    u32 unk_DB0;
+    u32 namesChanged;  // EVIDENCE: set when playerNames changes (a child's name kept, the parent's own); update clears it each frame; nothing else reads it. Was unk_DB0.
     u16 wmChannel;  // EVIDENCE: the channel WM_MeasureChannel found least busy (WMParentParam.channel, MB_StartParentFromIdle). Was unk_DB4.
     u16 scanChannel;  // EVIDENCE: the channel being measured or scanned next (WM_MeasureChannel, scanParam.channel). Was unk_DB6.
     u16 bestBusyRatio;  // EVIDENCE: the lowest ccaBusyRatio WM_MeasureChannel gave so far. Was unk_DB8.
     u16 sharingSize;  // EVIDENCE: WM_StartDataSharing's size (0: no data sharing). Was unk_DBA.
     u16 ownAid;  // EVIDENCE: the child's aid from WM_STATECODE_CONNECTED (system message 0 sends it). Was unk_DBC.
     u16 wmTgid;  // EVIDENCE: RTC time (h << 12 | m << 6 | s) as WMParentParam.tgid. Was unk_DBE.
-    // NOTE: bits seen: b0 Download Play (startParent/startChild flags & 1), b1 peers changed, b2 end requested
-    //   (end), b6 start requested (requestStart), b7 ready to start (isReadyToStart), b8 disconnected by the parent,
-    //   b9 data sharing started.
-    Unk_0206472c_Flags unk_DC0;
-    u32 unk_DC4;
-    Unk_0206472c_Flags unk_DC8;  // NOTE: b0 new children refused (refuseChildren), b1 the player tables arrived (system message 3).
-    s32 unk_DCC;
-    u32 unk_DD0;
+    WirelessSessionFlags sessionFlags;  // EVIDENCE: the session's state bits (see WirelessSessionFlags). Was unk_DC0.
+    u32 unk_DC4;  // NOTE: the constructor sets it to rejoinParent, several steps clear it; nothing reads it.
+    WirelessJoinFlags joinFlags;  // EVIDENCE: the joining bits (see WirelessJoinFlags). Was unk_DC8.
+    s32 connectRetries;  // EVIDENCE: the child's connection tries left (0x14 or 10); a lost connection retries while --connectRetries != 0. Was unk_DCC.
+    u32 waitFrames;  // EVIDENCE: a frame counter: the parent counts frames waiting for the booted children (gives up after 0x2d0), the child counts down a delay before startConnect connects. Was unk_DD0.
     s32 selectedParent;  // EVIDENCE: selectParent's index (0xfffffff none); updateChild connects once it is set. Was unk_DD4.
     u16 bootedMask;  // EVIDENCE: the Download Play children booted (dlSent when booting); the parent waits for them to rejoin. Was unk_DD8.
     u32 disconnectedMask;  // EVIDENCE: a bit per player WM_STATECODE_DISCONNECTED took out; takeDisconnectedMask. Was unk_DDC.
     s32 linkLevel;  // EVIDENCE: WM_GetLinkLevel() each frame, -1 when idle. Was unk_DE0.
     s32 sessionMode;  // EVIDENCE: 1 parent (startParent), 2 child (startChild), 3 a Download Play child rejoining its parent. Was unk_DE4.
     s32 linkState;  // EVIDENCE: getState's value: 0 starting, 1 connected, 2 ending, 3 idle. Was unk_DE8.
-    s32 unk_DEC;
-    s32 unk_DF0;
+    s32 unk_DEC;  // NOTE: only cleared (constructor); nothing reads it.
+    s32 unk_DF0;  // NOTE: only cleared (constructor); nothing reads it.
     u32 currentGgid;  // EVIDENCE: setGgid/getGgid; WMParentParam.ggid, MB_Init and scans match it. Was unk_DF4.
     u32 sharedMask;  // EVIDENCE: a bit per aid whose WM_GetSharedDataAddress gave data this frame. Was unk_DF8.
-    u32 unk_DFC;
+    u32 unk_DFC;  // NOTE: only cleared; nothing reads it.
     BOOL isMbChild;  // EVIDENCE: MB_IsMultiBootChild() at construction; isMultiBootChild returns it. Was unk_E00.
     BOOL rejoinParent;  // EVIDENCE: starts as isMbChild, cleared when WM ends; startChild rejoins the Download Play parent while set. Was unk_E04.
     OSAlarm rejoinAlarm;  // EVIDENCE: OS_SetAlarm(.., rejoinTimeoutAlarm) in rejoinDownloadParent, cancelled once connected. Was unk_E08.
@@ -288,31 +301,31 @@ struct WirelessLayer : WirelessLayerBase {
     virtual u8 startTimedOut();
     virtual u32 getGgid();
     virtual ~WirelessLayer() {
-            while (receivedQueue.unk_04 != 0) {
-            if (receivedQueue.unk_04 != 0) {
-                if (receivedQueue.unk_0C == -1) {
-                    receivedQueue.unk_0C = receivedQueue.unk_08;
+            while (receivedQueue.count != 0) {
+            if (receivedQueue.count != 0) {
+                if (receivedQueue.freeSlot == -1) {
+                    receivedQueue.freeSlot = receivedQueue.head;
                 }
-                s16 n = receivedQueue.unk_10.unk_08[receivedQueue.unk_08];
+                s16 n = receivedQueue.slots.next[receivedQueue.head];
                 if (n == -1) {
-                    n = receivedQueue.unk_0C;
+                    n = receivedQueue.freeSlot;
                 }
-                if (receivedQueue.unk_04 == 1) {
-                    receivedQueue.unk_0A = n;
+                if (receivedQueue.count == 1) {
+                    receivedQueue.tail = n;
                 }
-                receivedQueue.unk_10.unk_08[receivedQueue.unk_08] = -1;
-                receivedQueue.unk_10.unk_04[receivedQueue.unk_08] = -1;
-                receivedQueue.unk_10.unk_04[n] = -1;
-                if (receivedQueue.unk_04 != 1) {
-                    receivedQueue.unk_10.unk_08[receivedQueue.unk_0A] = receivedQueue.unk_0C;
+                receivedQueue.slots.next[receivedQueue.head] = -1;
+                receivedQueue.slots.prev[receivedQueue.head] = -1;
+                receivedQueue.slots.prev[n] = -1;
+                if (receivedQueue.count != 1) {
+                    receivedQueue.slots.next[receivedQueue.tail] = receivedQueue.freeSlot;
                 }
-                receivedQueue.unk_08 = n;
-                receivedQueue.unk_04--;
+                receivedQueue.head = n;
+                receivedQueue.count--;
             }
         }
-        delete[] receivedQueue.unk_10.unk_00;
-        delete[] receivedQueue.unk_10.unk_04;
-        delete[] receivedQueue.unk_10.unk_08;
+        delete[] receivedQueue.slots.entries;
+        delete[] receivedQueue.slots.prev;
+        delete[] receivedQueue.slots.next;
     }
     virtual BOOL vf5();
     virtual BOOL isMultiBootChild();
@@ -428,8 +441,8 @@ struct WirelessLayer : WirelessLayerBase {
 
 // EVIDENCE: WM_StartConnectEx's SSID: the name's length and the name (localGameInfo's). Was Unk_020f57e0.
 struct ConnectSsid {
-    u16 unk_00;
-    u16 unk_02[11];
+    u16 length;  // EVIDENCE: localGameInfo.nameLength (startConnect). Was unk_00.
+    u16 name[11];  // EVIDENCE: the name (localGameInfo's) WM_StartConnectEx sends as the SSID. Was unk_02.
 };
 
 // EVIDENCE: WMParentParam.userGameInfo (0x60 bytes) and WM_SetGameInfo's data: a status word, the owner's name
@@ -459,8 +472,8 @@ WMBssDesc scanBssDesc ATTRIBUTE_ALIGN(32);
 // and the ROM's order fits one 0xc4-byte item, not a word and a 0xc0 array.
 // EVIDENCE: the players' names by number (convertName of each join; acceptRejoiningChild). Was Unk_020f5a80.
 struct PlayerNames {
-    u32 unk_00;
-    char unk_04[16][12];
+    u32 mask;  // EVIDENCE: a bit per player number whose name is kept (the parent's own: 1). Was unk_00.
+    char names[16][12];  // EVIDENCE: convertName of each player's name, by player number. Was unk_04.
 };
 // EVIDENCE: playerNames (Was data_020f5a80); downloadText, the Download Play name and introduction in UTF-16
 //   (data_020f5b44); sharedSendData/sharingDataSet/sharingInfo, WM_StepDataSharing's send data, data set and info
@@ -578,20 +591,20 @@ void WirelessLayer::onPortSend(WMPortSendCallback* cb) {
     u32* d = (u32*)cb->data;
     if (cb->port == 0xe) {
         u32 i = 0;
-        for (u32* p = port14SendPool.unk_00[0]; p < port14SendPool.unk_00[8]; p += 0x80) {
+        for (u32* p = port14SendPool.buffers[0]; p < port14SendPool.buffers[8]; p += 0x80) {
             if (p == d) {
-                port14SendPool.unk_mask &= ~(1 << i);
-                port14SendPool.unk_count--;
+                port14SendPool.usedMask &= ~(1 << i);
+                port14SendPool.usedCount--;
                 break;
             }
             i++;
         }
     } else {
         u32 i = 0;
-        for (u32* p = port4SendPool.unk_00[0]; p < port4SendPool.unk_00[6]; p += 0x80) {
+        for (u32* p = port4SendPool.buffers[0]; p < port4SendPool.buffers[6]; p += 0x80) {
             if (p == d) {
-                port4SendPool.unk_mask &= ~(1 << i);
-                port4SendPool.unk_count--;
+                port4SendPool.usedMask &= ~(1 << i);
+                port4SendPool.usedCount--;
                 break;
             }
             i++;
@@ -623,10 +636,10 @@ int WirelessLayer::send(const void* data, u16 size, int a) {
     if (a == 0) {
         for (int i = 0; i < 8; i++) {
             u32 bit = 1 << i;
-            if ((port14SendPool.unk_mask & bit) == 0) {
-                port14SendPool.unk_count++;
-                port14SendPool.unk_mask |= bit;
-                buf = port14SendPool.unk_00[i];
+            if ((port14SendPool.usedMask & bit) == 0) {
+                port14SendPool.usedCount++;
+                port14SendPool.usedMask |= bit;
+                buf = port14SendPool.buffers[i];
                 goto found;
             }
         }
@@ -634,10 +647,10 @@ int WirelessLayer::send(const void* data, u16 size, int a) {
     } else {
         for (int i = 0; i < 6; i++) {
             u32 bit = 1 << i;
-            if ((port4SendPool.unk_mask & bit) == 0) {
-                port4SendPool.unk_count++;
-                port4SendPool.unk_mask |= bit;
-                buf = port4SendPool.unk_00[i];
+            if ((port4SendPool.usedMask & bit) == 0) {
+                port4SendPool.usedCount++;
+                port4SendPool.usedMask |= bit;
+                buf = port4SendPool.buffers[i];
                 goto found;
             }
         }
@@ -653,20 +666,20 @@ found:
             e = OS_DisableInterrupts();
             if (a == 0) {
                 u32 i = 0;
-                for (u32* p = port14SendPool.unk_00[0]; p < port14SendPool.unk_00[8]; p += 0x80) {
+                for (u32* p = port14SendPool.buffers[0]; p < port14SendPool.buffers[8]; p += 0x80) {
                     if (p == buf) {
-                        port14SendPool.unk_mask &= ~(1 << i);
-                        port14SendPool.unk_count--;
+                        port14SendPool.usedMask &= ~(1 << i);
+                        port14SendPool.usedCount--;
                         break;
                     }
                     i++;
                 }
             } else {
                 u32 i = 0;
-                for (u32* p = port4SendPool.unk_00[0]; p < port4SendPool.unk_00[6]; p += 0x80) {
+                for (u32* p = port4SendPool.buffers[0]; p < port4SendPool.buffers[6]; p += 0x80) {
                     if (p == buf) {
-                        port4SendPool.unk_mask &= ~(1 << i);
-                        port4SendPool.unk_count--;
+                        port4SendPool.usedMask &= ~(1 << i);
+                        port4SendPool.usedCount--;
                         break;
                     }
                     i++;
@@ -693,10 +706,10 @@ static void systemSendCallback(void* arg) {
         OSIntrMode e = OS_DisableInterrupts();
         u32* d = (u32*)cb->data;
         u32 i = 0;
-        for (u32* p = systemSendPool.unk_00[0]; p < systemSendPool.unk_00[8]; p += 0x80) {
+        for (u32* p = systemSendPool.buffers[0]; p < systemSendPool.buffers[8]; p += 0x80) {
             if (p == d) {
-                systemSendPool.unk_mask &= ~(1 << i);
-                systemSendPool.unk_count--;
+                systemSendPool.usedMask &= ~(1 << i);
+                systemSendPool.usedCount--;
                 break;
             }
             i++;
@@ -714,10 +727,10 @@ BOOL WirelessLayer::sendSystemMessage(const void* data, u16 size, u16 dest) {
     u32* buf;
     for (int i = 0; i < 8; i++) {
         u32 bit = 1 << i;
-        if ((systemSendPool.unk_mask & bit) == 0) {
-            systemSendPool.unk_count++;
-            systemSendPool.unk_mask |= bit;
-            buf = systemSendPool.unk_00[i];
+        if ((systemSendPool.usedMask & bit) == 0) {
+            systemSendPool.usedCount++;
+            systemSendPool.usedMask |= bit;
+            buf = systemSendPool.buffers[i];
             goto found;
         }
     }
@@ -729,10 +742,10 @@ found:
         if (WM_SetMPDataToPortEx(systemSendCallback, 0, (u16*)buf, size, dest, 0xf, 1) != WM_ERRCODE_OPERATING) {
             e = OS_DisableInterrupts();
             u32 i = 0;
-            for (u32* p = systemSendPool.unk_00[0]; p < systemSendPool.unk_00[8]; p += 0x80) {
+            for (u32* p = systemSendPool.buffers[0]; p < systemSendPool.buffers[8]; p += 0x80) {
                 if (p == buf) {
-                    systemSendPool.unk_mask &= ~(1 << i);
-                    systemSendPool.unk_count--;
+                    systemSendPool.usedMask &= ~(1 << i);
+                    systemSendPool.usedCount--;
                     break;
                 }
                 i++;
@@ -747,85 +760,85 @@ found:
 }
 
 ReceivedMessage& ReceivedMessage::operator=(const ReceivedMessage& o) {
-    unk_00 = o.unk_00;
-    unk_04 = o.unk_04;
-    unk_05 = o.unk_05;
-    unk_06 = o.unk_06;
+    buffer = o.buffer;
+    aid = o.aid;
+    flags = o.flags;
+    port = o.port;
     return *this;
 }
 
 s16 MessageQueue::findFree(int skip) {
-    for (u32 i = 0; i < unk_00; i++) {
-        if (unk_10.unk_08[i] == -1 && unk_10.unk_04[i] == -1 && i != skip) {
+    for (u32 i = 0; i < capacity; i++) {
+        if (slots.next[i] == -1 && slots.prev[i] == -1 && i != skip) {
             return i;
         }
     }
     return -1;
 }
 
-MessageQueueIter::MessageQueueIter(s16 i, MessageQueueArrays* a) : unk_04(i), unk_08(a) {}
+MessageQueueIter::MessageQueueIter(s16 i, MessageQueueArrays* a) : index(i), slots(a) {}
 
 void WirelessLayer::onDataReceived(WMPortRecvCallback* cb) {
     if (cb->errcode == WM_ERRCODE_SUCCESS && cb->state == WM_STATECODE_PORT_RECV) {
         OSIntrMode e = OS_DisableInterrupts();
         ReceivedMessage m;
-        m.unk_05 = 0;
-        m.unk_04 = cb->aid;
-        m.unk_06 = cb->port;
+        m.flags = 0;
+        m.aid = cb->aid;
+        m.port = cb->port;
         u32* buf;
         for (int i = 0; i < 12; i++) {
             u32 bit = 1 << i;
-            if ((receivePool.unk_mask & bit) == 0) {
-                receivePool.unk_count++;
-                receivePool.unk_mask |= bit;
-                buf = receivePool.unk_00[i];
+            if ((receivePool.usedMask & bit) == 0) {
+                receivePool.usedCount++;
+                receivePool.usedMask |= bit;
+                buf = receivePool.buffers[i];
                 goto found;
             }
         }
         buf = 0;
     found:
-        m.unk_00 = buf;
-        if (m.unk_00 != 0) {
-            MI_CpuCopy8(cb->data, m.unk_00, cb->length);
+        m.buffer = buf;
+        if (m.buffer != 0) {
+            MI_CpuCopy8(cb->data, m.buffer, cb->length);
                         receivedQueue.push_back(m);
         } else if (cb->port == 0xe) {
-                                s16 i = receivedQueue.unk_08;
-                MessageQueueArrays* a = &receivedQueue.unk_10;
-                while (i != receivedQueue.unk_0C) {
-                    ReceivedMessage* p = &a->unk_00[i];
-                    if (p->unk_06 == 4 && p->unk_05 == 0) {
-                        u32* b = p->unk_00;
+                                s16 i = receivedQueue.head;
+                MessageQueueArrays* a = &receivedQueue.slots;
+                while (i != receivedQueue.freeSlot) {
+                    ReceivedMessage* p = &a->entries[i];
+                    if (p->port == 4 && p->flags == 0) {
+                        u32* b = p->buffer;
                         u32 k = 0;
-                        for (u32* q = receivePool.unk_00[0]; q < receivePool.unk_00[12]; q += 0x80) {
+                        for (u32* q = receivePool.buffers[0]; q < receivePool.buffers[12]; q += 0x80) {
                             if (q == b) {
-                                receivePool.unk_mask &= ~(1 << k);
-                                receivePool.unk_count--;
+                                receivePool.usedMask &= ~(1 << k);
+                                receivePool.usedCount--;
                                 break;
                             }
                             k++;
                         }
                         MessageQueueIter it = receivedQueue.erase(i);
-                        i = it.unk_04;
-                        a = it.unk_08;
+                        i = it.index;
+                        a = it.slots;
                         for (int j = 0; j < 12; j++) {
                             u32 bit = 1 << j;
-                            if ((receivePool.unk_mask & bit) == 0) {
-                                receivePool.unk_count++;
-                                receivePool.unk_mask |= bit;
-                                buf = receivePool.unk_00[j];
+                            if ((receivePool.usedMask & bit) == 0) {
+                                receivePool.usedCount++;
+                                receivePool.usedMask |= bit;
+                                buf = receivePool.buffers[j];
                                 goto found2;
                             }
                         }
                         buf = 0;
                     found2:
-                        m.unk_00 = buf;
-                        if (m.unk_00 != 0) {
-                            MI_CpuCopy8(cb->data, m.unk_00, cb->length);
+                        m.buffer = buf;
+                        if (m.buffer != 0) {
+                            MI_CpuCopy8(cb->data, m.buffer, cb->length);
                             receivedQueue.push_back(m);
                             break;
                         }
                     } else {
-                        i = a->unk_08[i];
+                        i = a->next[i];
                     }
                 }
         }
@@ -887,7 +900,7 @@ void WirelessLayer::onSystemMessage(WMPortRecvCallback* cb) {
             break;
         case 3:
             MI_CpuCopy8((u8*)cb->data + 4, playerOfAid, 0x10);
-            unk_DC8.b1 = 1;
+            joinFlags.playerTablesArrived = 1;
             break;
         }
     }
@@ -901,17 +914,17 @@ static void systemReceiveCallback(void* arg) {
 void* WirelessLayer::receive(u32* aid) {
     void* ret = 0;
     OSIntrMode e = OS_DisableInterrupts();
-    if (receivedQueue.unk_04 != 0) {
-        ReceivedMessage* m = &receivedQueue.unk_10.unk_00[receivedQueue.unk_08];
+    if (receivedQueue.count != 0) {
+        ReceivedMessage* m = &receivedQueue.slots.entries[receivedQueue.head];
         u32 a;
-        if (m->unk_04 == 0x7f) {
+        if (m->aid == 0x7f) {
             a = 0x7f;
         } else {
-            a = playerOfAid[m->unk_04];
+            a = playerOfAid[m->aid];
         }
         *aid = a;
-        m->unk_05 |= 1;
-        ret = m->unk_00;
+        m->flags |= 1;
+        ret = m->buffer;
     }
     OS_RestoreInterrupts(e);
     return ret;
@@ -919,36 +932,36 @@ void* WirelessLayer::receive(u32* aid) {
 
 void WirelessLayer::releaseReceived() {
     OSIntrMode e = OS_DisableInterrupts();
-    ReceivedMessage m = receivedQueue.unk_10.unk_00[receivedQueue.unk_08];
-    u32* d = m.unk_00;
+    ReceivedMessage m = receivedQueue.slots.entries[receivedQueue.head];
+    u32* d = m.buffer;
     u32 i = 0;
-    for (u32* p = receivePool.unk_00[0]; p < receivePool.unk_00[12]; p += 0x80) {
+    for (u32* p = receivePool.buffers[0]; p < receivePool.buffers[12]; p += 0x80) {
         if (p == d) {
-            receivePool.unk_mask &= ~(1 << i);
-            receivePool.unk_count--;
+            receivePool.usedMask &= ~(1 << i);
+            receivePool.usedCount--;
             break;
         }
         i++;
     }
-        if (receivedQueue.unk_04 != 0) {
-        if (receivedQueue.unk_0C == -1) {
-            receivedQueue.unk_0C = receivedQueue.unk_08;
+        if (receivedQueue.count != 0) {
+        if (receivedQueue.freeSlot == -1) {
+            receivedQueue.freeSlot = receivedQueue.head;
         }
-        s16 n = receivedQueue.unk_10.unk_08[receivedQueue.unk_08];
+        s16 n = receivedQueue.slots.next[receivedQueue.head];
         if (n == -1) {
-            n = receivedQueue.unk_0C;
+            n = receivedQueue.freeSlot;
         }
-        if (receivedQueue.unk_04 == 1) {
-            receivedQueue.unk_0A = n;
+        if (receivedQueue.count == 1) {
+            receivedQueue.tail = n;
         }
-        receivedQueue.unk_10.unk_08[receivedQueue.unk_08] = -1;
-        receivedQueue.unk_10.unk_04[receivedQueue.unk_08] = -1;
-        receivedQueue.unk_10.unk_04[n] = -1;
-        if (receivedQueue.unk_04 != 1) {
-            receivedQueue.unk_10.unk_08[receivedQueue.unk_0A] = receivedQueue.unk_0C;
+        receivedQueue.slots.next[receivedQueue.head] = -1;
+        receivedQueue.slots.prev[receivedQueue.head] = -1;
+        receivedQueue.slots.prev[n] = -1;
+        if (receivedQueue.count != 1) {
+            receivedQueue.slots.next[receivedQueue.tail] = receivedQueue.freeSlot;
         }
-        receivedQueue.unk_08 = n;
-        receivedQueue.unk_04--;
+        receivedQueue.head = n;
+        receivedQueue.count--;
     }
     OS_RestoreInterrupts(e);
 }
@@ -980,25 +993,25 @@ WirelessLayer::WirelessLayer() {
     MI_CpuFill8(&gameRegistry, 0, 0x3c);
     gameRegistry.iconCharPathp = "/net/icon.char";
     gameRegistry.iconPalettePathp = "/net/icon.plt";
-    unk_DC0.b0 = 0;
+    sessionFlags.downloadPlay = 0;
     sharingSize = 0;
-    delete[] receivedQueue.unk_10.unk_00;
-    delete[] receivedQueue.unk_10.unk_04;
-    delete[] receivedQueue.unk_10.unk_08;
+    delete[] receivedQueue.slots.entries;
+    delete[] receivedQueue.slots.prev;
+    delete[] receivedQueue.slots.next;
     // REVISIT: raw bytes, not new Msg[24] (which calls __cxa_vec_new: the message has an operator=); the push
     // constructs in place, so the original container probably allocated raw storage.
-    receivedQueue.unk_10.unk_00 = (ReceivedMessage*)new u8[24 * sizeof(ReceivedMessage)];
-    receivedQueue.unk_10.unk_04 = new s16[24];
-    receivedQueue.unk_10.unk_08 = new s16[24];
+    receivedQueue.slots.entries = (ReceivedMessage*)new u8[24 * sizeof(ReceivedMessage)];
+    receivedQueue.slots.prev = new s16[24];
+    receivedQueue.slots.next = new s16[24];
     for (u32 i = 0; i < 24; i++) {
-        receivedQueue.unk_10.unk_08[i] = -1;
-        receivedQueue.unk_10.unk_04[i] = receivedQueue.unk_10.unk_08[i];
+        receivedQueue.slots.next[i] = -1;
+        receivedQueue.slots.prev[i] = receivedQueue.slots.next[i];
     }
-    receivedQueue.unk_00 = 24;
-    receivedQueue.unk_04 = 0;
-    receivedQueue.unk_08 = 0;
-    receivedQueue.unk_0C = receivedQueue.unk_08;
-    receivedQueue.unk_0A = receivedQueue.unk_0C;
+    receivedQueue.capacity = 24;
+    receivedQueue.count = 0;
+    receivedQueue.head = 0;
+    receivedQueue.freeSlot = receivedQueue.head;
+    receivedQueue.tail = receivedQueue.freeSlot;
     setGgid(0);
     dmaNo = 0;
     commSize = 0x58;
@@ -1045,7 +1058,7 @@ u32 WirelessLayer::setCustomCommSize(u32 max, u32 parentSize, u32 childSize) {
         commSize = 0x57;
         parentMpSize = p;
         childMpSize = c;
-        unk_28 = max;
+        maxChildrenForSize = max;
     }
     return ret;
 }
@@ -1055,21 +1068,21 @@ void WirelessLayer::prepareSession(u32 flags, const char* name, const void* data
     step = 0;
     selectedParent = 0xfffffff;
     unk_2C = 1;
-    unk_DC0.b2 = 0;
-    unk_DC0.b1 = 0;
-    unk_DC0.b4 = 0;
+    sessionFlags.endRequested = 0;
+    sessionFlags.peersChanged = 0;
+    sessionFlags.b4 = 0;
     sessionMode = 0;
     linkState = 3;
     linkLevel = -1;
-    unk_DC0.b5 = 0;
-    unk_DC0.b6 = 0;
-    unk_DC0.b7 = 0;
-    unk_DC0.b0 = 0;
+    sessionFlags.b5 = 0;
+    sessionFlags.startRequested = 0;
+    sessionFlags.readyToStart = 0;
+    sessionFlags.downloadPlay = 0;
     disconnectedMask = 0;
-    unk_DC0.b8 = 0;
-    unk_DC0.b9 = 0;
-    unk_DC8.b0 = 0;
-    unk_DB0 = 0;
+    sessionFlags.disconnectedByParent = 0;
+    sessionFlags.sharingStarted = 0;
+    joinFlags.refuseChildren = 0;
+    namesChanged = 0;
     timedOut = 0;
     localGameInfo.status = 0;
     for (int i = 0; i < 10; i++) {
@@ -1081,7 +1094,7 @@ void WirelessLayer::prepareSession(u32 flags, const char* name, const void* data
     localGameInfo.nameLength = stringLength(name);
     MI_CpuCopy8(data, localGameInfo.userData, dataSize);
     if (flags & 1) {
-        unk_DC0.b0 = 1;
+        sessionFlags.downloadPlay = 1;
         localGameInfo.status = 1;
     }
     MI_CpuFill8(peers, 0, sizeof(peers));
@@ -1093,8 +1106,8 @@ void WirelessLayer::prepareSession(u32 flags, const char* name, const void* data
 }
 
 void WirelessLayer::update() {
-    if (unk_DC0.b4) {
-        unk_DC0.b4 = 0;
+    if (sessionFlags.b4) {
+        sessionFlags.b4 = 0;
     }
     sharedMask = 0;
     switch (sessionMode) {
@@ -1111,8 +1124,8 @@ void WirelessLayer::update() {
             break;
         case 0xf:
             vf45();
-            if (unk_DC0.b2) {
-                unk_DC0.b2 = 0;
+            if (sessionFlags.endRequested) {
+                sessionFlags.endRequested = 0;
                 endParent();
             } else if (vf49()) {
                 linkState = 1;
@@ -1141,8 +1154,8 @@ void WirelessLayer::update() {
         updateRejoin();
         break;
     }
-    if (unk_DB0 != 0) {
-        unk_DB0 = 0;
+    if (namesChanged != 0) {
+        namesChanged = 0;
     }
     if (linkState != 3) {
         linkLevel = WM_GetLinkLevel();
@@ -1210,7 +1223,7 @@ void WirelessLayer::onParentStartMP(WMStartMPCallback* cb) {
     if (cb->errcode == WM_ERRCODE_SUCCESS) {
         if (cb->state == WM_STATECODE_MP_START) {
             parentPhase = 3;
-            if (unk_DC0.b2) {
+            if (sessionFlags.endRequested) {
                 endParent();
                 return;
             }
@@ -1221,12 +1234,12 @@ void WirelessLayer::onParentStartMP(WMStartMPCallback* cb) {
                 if (len > 11) {
                     len = 11;
                 }
-                convertName(localGameInfo.name, len, playerNames.unk_04[0]);
-                playerNames.unk_00 = 1;
-                unk_DB0 = 1;
+                convertName(localGameInfo.name, len, playerNames.names[0]);
+                playerNames.mask = 1;
+                namesChanged = 1;
                 if (sharingSize != 0 && WM_StartDataSharing(&sharingInfo, 0xd, (1 << (maxChildren + 1)) - 1, sharingSize, TRUE) ==
                                         WM_ERRCODE_SUCCESS) {
-                    unk_DC0.b9 = 1;
+                    sessionFlags.sharingStarted = 1;
                 }
                 disconnectedMask = 0;
                 return;
@@ -1438,9 +1451,9 @@ void WirelessLayer::endParent() {
         break;
     case 3:
         linkState = 2;
-        if (unk_DC0.b9) {
+        if (sessionFlags.sharingStarted) {
             WM_EndDataSharing(&sharingInfo);
-            unk_DC0.b9 = 0;
+            sessionFlags.sharingStarted = 0;
         }
         if (parentError == 0) {
             WM_EndMP(parentEndMPCallback);
@@ -1488,7 +1501,7 @@ static BOOL acceptChildCallback(void* arg);
 static BOOL acceptRejoiningChild(void* arg);
 
 void WirelessLayer::setParentParameter() {
-    if (unk_DC0.b0) {
+    if (sessionFlags.downloadPlay) {
         step = 8;
         initDownloadParent();
         return;
@@ -1543,26 +1556,26 @@ void WirelessLayer::updateDownloadParent() {
         break;
     }
     case 2:
-        if (unk_DC0.b2) {
-            unk_DC0.b2 = 0;
+        if (sessionFlags.endRequested) {
+            sessionFlags.endRequested = 0;
             dlStep = 6;
             MB_EndToIdle();
             linkState = 2;
             return;
         }
-        if (unk_DC0.b6 && dlWaiting == 0 && dlRequested == 0 && dlSending == 0 && dlSent != 0) {
+        if (sessionFlags.startRequested && dlWaiting == 0 && dlRequested == 0 && dlSending == 0 && dlSent != 0) {
             bootedMask = dlSent;
-            unk_DD0 = 0;
+            waitFrames = 0;
             bootDownloadChildren();
             return;
         }
         break;
     case 3: {
         if (dlConnected == 0) {
-            unk_DC0.b2 = 1;
+            sessionFlags.endRequested = 1;
         }
-        if (unk_DC0.b2) {
-            unk_DC0.b2 = 0;
+        if (sessionFlags.endRequested) {
+            sessionFlags.endRequested = 0;
             dlStep = 6;
             MB_EndToIdle();
             linkState = 2;
@@ -1588,8 +1601,8 @@ void WirelessLayer::updateDownloadParent() {
         break;
     }
     case 4:
-        if (unk_DC0.b2) {
-            unk_DC0.b2 = 0;
+        if (sessionFlags.endRequested) {
+            sessionFlags.endRequested = 0;
             dlStep = 6;
             MB_EndToIdle();
             linkState = 2;
@@ -1640,7 +1653,7 @@ void WirelessLayer::updateDownloadParent() {
 
 void WirelessLayer::updateParentConnected() {
     if (parentPhase == 3) {
-        if (unk_DC0.b0) {
+        if (sessionFlags.downloadPlay) {
             int a = 0;
             int b = 0;
             for (int i = 1; i < 16; i++) {
@@ -1651,20 +1664,20 @@ void WirelessLayer::updateParentConnected() {
                     b++;
                 }
             }
-            unk_DD0++;
-            if (a == b || unk_DD0 > 0x2d0) {
-                if (unk_DC0.b6 && !unk_DC0.b7) {
-                    unk_DC0.b7 = 1;
+            waitFrames++;
+            if (a == b || waitFrames > 0x2d0) {
+                if (sessionFlags.startRequested && !sessionFlags.readyToStart) {
+                    sessionFlags.readyToStart = 1;
                     if (a != b) {
                         timedOut = 1;
                     }
                 }
             }
-        } else if (unk_DC0.b6) {
-            unk_DC0.b7 = 1;
+        } else if (sessionFlags.startRequested) {
+            sessionFlags.readyToStart = 1;
         }
-        if (unk_DC0.b2) {
-            unk_DC0.b2 = 0;
+        if (sessionFlags.endRequested) {
+            sessionFlags.endRequested = 0;
             endParent();
             return;
         }
@@ -1686,7 +1699,7 @@ void WirelessLayer::updateChild() {
         childError = 0;
         selectedParent = 0xfffffff;
         connectedMask = 0;
-        unk_DC8.b1 = 0;
+        joinFlags.playerTablesArrived = 0;
         step = 2;
         if (WM_Initialize(wmSystemBuffer, childInitializeCallback, (u16)dmaNo) != WM_ERRCODE_OPERATING) {
             linkState = 3;
@@ -1704,8 +1717,8 @@ void WirelessLayer::updateChild() {
         }
         break;
     case 6:
-        if (unk_DC0.b2) {
-            unk_DC0.b2 = 0;
+        if (sessionFlags.endRequested) {
+            sessionFlags.endRequested = 0;
             endChild();
             return;
         }
@@ -1717,8 +1730,8 @@ void WirelessLayer::updateChild() {
                 endChild();
                 return;
             }
-            unk_DCC = 0x14;
-            unk_DD0 = 0;
+            connectRetries = 0x14;
+            waitFrames = 0;
             step = 10;
             return;
         }
@@ -1730,13 +1743,13 @@ void WirelessLayer::updateChild() {
         startConnect();
         return;
     case 0xb:
-        if (unk_DC0.b2) {
-            unk_DC0.b2 = 0;
+        if (sessionFlags.endRequested) {
+            sessionFlags.endRequested = 0;
             endChild();
             return;
         }
         if (childError == 3) {
-            if (--unk_DCC != 0) {
+            if (--connectRetries != 0) {
                 step = 2;
                 if (WM_Reset(retryResetCallback) != WM_ERRCODE_OPERATING) {
                     childError = 1;
@@ -1752,12 +1765,12 @@ void WirelessLayer::updateChild() {
         break;
     case 0xc:
         vf47();
-        if (unk_DC0.b2) {
-            unk_DC0.b2 = 0;
+        if (sessionFlags.endRequested) {
+            sessionFlags.endRequested = 0;
             endChild();
             return;
         }
-        if (vf49() && unk_DC8.b1) {
+        if (vf49() && joinFlags.playerTablesArrived) {
             step = 0xd;
             linkState = 1;
             return;
@@ -1768,8 +1781,8 @@ void WirelessLayer::updateChild() {
             endChild();
             return;
         }
-        if (unk_DC0.b2) {
-            unk_DC0.b2 = 0;
+        if (sessionFlags.endRequested) {
+            sessionFlags.endRequested = 0;
             endChild();
             return;
         }
@@ -1821,7 +1834,7 @@ static void retryResetCallback(void* arg) {
         WirelessLayer::s_instance->childError = 0;
         WirelessLayer::s_instance->childPhase = 1;
         WirelessLayer::s_instance->step = 10;
-        WirelessLayer::s_instance->unk_DD0 = 0x1e;
+        WirelessLayer::s_instance->waitFrames = 0x1e;
         return;
     }
     WM_End(childEndCallback);
@@ -1855,7 +1868,7 @@ void WirelessLayer::onChildStartMP(WMStartMPCallback* cb) {
             } else {
                 if (cb->state == WM_STATECODE_MP_START) {
                     childPhase = 5;
-                    if (unk_DC0.b2) {
+                    if (sessionFlags.endRequested) {
                         endChild();
                     } else {
                         if (sessionMode == 3) {
@@ -1866,7 +1879,7 @@ void WirelessLayer::onChildStartMP(WMStartMPCallback* cb) {
                         unk_DC4 = 0;
                         if (sharingSize != 0 && WM_StartDataSharing(&sharingInfo, 0xd, (1 << (maxChildren + 1)) - 1, sharingSize,
                                                                 TRUE) == WM_ERRCODE_SUCCESS) {
-                            unk_DC0.b9 = 1;
+                            sessionFlags.sharingStarted = 1;
                         }
                         struct {
                             u32 type;
@@ -1927,7 +1940,7 @@ void WirelessLayer::onStartConnect(WMStartConnectCallback* cb) {
         case WM_STATECODE_BEACON_LOST:
             break;
         case WM_STATECODE_DISCONNECTED:
-            unk_DC0.b8 = 1;
+            sessionFlags.disconnectedByParent = 1;
             childError = 4;
             end();
             break;
@@ -1994,7 +2007,7 @@ void WirelessLayer::onChildInitialize(WMCallback* cb) {
         WM_SetPortCallback(0xf, systemReceiveCallback, 0);
         if (sessionMode == 3) {
             step = 10;
-        } else if (unk_DC0.b0) {
+        } else if (sessionFlags.downloadPlay) {
             step = 7;
             fakeStep = 0;
         } else {
@@ -2051,7 +2064,7 @@ void WirelessLayer::endChild() {
         break;
     case 1:
         linkState = 2;
-        if (unk_DC0.b8) {
+        if (sessionFlags.disconnectedByParent) {
             reset = TRUE;
         } else if (WM_End(childEndCallback) != WM_ERRCODE_OPERATING) {
             reset = TRUE;
@@ -2067,7 +2080,7 @@ void WirelessLayer::endChild() {
         break;
     case 4:
         linkState = 2;
-        if (childError == 0 && !unk_DC0.b8) {
+        if (childError == 0 && !sessionFlags.disconnectedByParent) {
             if (WM_Disconnect(disconnectCallback, 0) != WM_ERRCODE_OPERATING) {
                 reset = TRUE;
             }
@@ -2077,9 +2090,9 @@ void WirelessLayer::endChild() {
         break;
     case 5:
         linkState = 2;
-        if (unk_DC0.b9) {
+        if (sessionFlags.sharingStarted) {
             WM_EndDataSharing(&sharingInfo);
-            unk_DC0.b9 = 0;
+            sessionFlags.sharingStarted = 0;
         }
         if (WM_EndMP(childEndMPCallback) != WM_ERRCODE_OPERATING) {
             reset = TRUE;
@@ -2110,10 +2123,10 @@ void WirelessLayer::updateDownloadChild() {
         break;
     }
     case 2:
-        if (unk_DC0.b2) {
+        if (sessionFlags.endRequested) {
             fakeStep = 9;
             MB_FakeEnd();
-            unk_DC0.b2 = 0;
+            sessionFlags.endRequested = 0;
             return;
         }
         if (selectedParent != 0xfffffff) {
@@ -2134,10 +2147,10 @@ void WirelessLayer::updateDownloadChild() {
         fakeStep = 5;
         break;
     case 5:
-        if (unk_DC0.b2) {
+        if (sessionFlags.endRequested) {
             fakeStep = 9;
             MB_FakeEnd();
-            unk_DC0.b2 = 0;
+            sessionFlags.endRequested = 0;
             return;
         }
         break;
@@ -2149,8 +2162,8 @@ void WirelessLayer::updateDownloadChild() {
         parentBssDesc.gameInfo.tgid++;
         (void)unk_2C;
         unk_2C = 3;
-        unk_DCC = 0x14;
-        unk_DD0 = 10;
+        connectRetries = 0x14;
+        waitFrames = 10;
         step = 10;
         break;
     case 8:
@@ -2166,19 +2179,19 @@ void WirelessLayer::updateDownloadChild() {
 }
 
 void WirelessLayer::startConnect() {
-    if (unk_DC0.b2) {
-        unk_DC0.b2 = 0;
+    if (sessionFlags.endRequested) {
+        sessionFlags.endRequested = 0;
         endChild();
         return;
     }
     if (childPhase != 3) {
-        if (unk_DD0 != 0) {
-            unk_DD0--;
+        if (waitFrames != 0) {
+            waitFrames--;
             return;
         }
         MI_CpuFill8(&connectSsid, 0, sizeof(connectSsid));
-        connectSsid.unk_00 = localGameInfo.nameLength;
-        MI_CpuCopy8(localGameInfo.name, connectSsid.unk_02, 0x16);
+        connectSsid.length = localGameInfo.nameLength;
+        MI_CpuCopy8(localGameInfo.name, connectSsid.name, 0x16);
         DC_FlushRange(&connectSsid, sizeof(connectSsid));
         DC_WaitWriteBufferEmpty();
         step = 0xb;
@@ -2205,9 +2218,9 @@ BOOL WirelessLayer::startChildSession(u32 flags, int size, const char* name, con
         } else {
             parentMpSize = parentSizeBySize[size];
             childMpSize = childSizeBySize[size];
-            unk_28 = maxChildrenBySize[size];
+            maxChildrenForSize = maxChildrenBySize[size];
         }
-        maxChildren = unk_28;
+        maxChildren = maxChildrenForSize;
         gameRegistry.maxPlayerNum = maxChildren + 1;
         ok = TRUE;
     }
@@ -2222,7 +2235,7 @@ done:
     scanFn = 0;
     childEnding = 0;
     acceptFn = 0;
-    unk_DC0.b1 = 1;
+    sessionFlags.peersChanged = 1;
     (void)unk_2C;
     unk_2C = 0;
     if (shouldRejoinParent()) {
@@ -2279,7 +2292,7 @@ static void nameToAscii(const u16* name, u16 len, char* out) {
 static BOOL acceptRejoiningChild(void* arg) {
     WMStartParentCallback* cb = (WMStartParentCallback*)arg;
     WirelessLayer* p = WirelessLayer::s_instance;
-    if (p->unk_DC8.b0) {
+    if (p->joinFlags.refuseChildren) {
         return FALSE;
     }
     u8 i;
@@ -2303,9 +2316,9 @@ found:
     if (p->peers[i].present == 0) {
         OS_Terminate();
     }
-    MI_CpuCopy8(p->peers[i].name, playerNames.unk_04[i], 0xc);
-    playerNames.unk_00 |= 1 << i;
-    p->unk_DB0 = 1;
+    MI_CpuCopy8(p->peers[i].name, playerNames.names[i], 0xc);
+    playerNames.mask |= 1 << i;
+    p->namesChanged = 1;
     return TRUE;
 }
 
@@ -2317,7 +2330,7 @@ static inline u16 Unk_clamp11(u16 n) {
 }
 
 BOOL WirelessLayer::acceptChild(WMStartParentCallback* cb) {
-    if (unk_DC8.b0) {
+    if (joinFlags.refuseChildren) {
         return FALSE;
     }
     u8 i;
@@ -2355,9 +2368,9 @@ found:
     u16 len = ((u16*)cb->ssid)[0];
     convertName(name, Unk_clamp11(len), peers[i].name);
     peers[i].present = 1;
-    convertName(name, Unk_clamp11(len), playerNames.unk_04[i]);
-    playerNames.unk_00 |= 1 << i;
-    unk_DB0 = 1;
+    convertName(name, Unk_clamp11(len), playerNames.names[i]);
+    playerNames.mask |= 1 << i;
+    namesChanged = 1;
     return TRUE;
 }
 
@@ -2382,7 +2395,7 @@ void WirelessLayer::onParentFound(WMBssDesc* desc) {
             if (same) {
                 u32* gi = (u32*)desc->gameInfo.userGameInfo;
                 if (p->gameState != *gi) {
-                    unk_DC0.b1 = 1;
+                    sessionFlags.peersChanged = 1;
                 }
                 p->gameState = *gi;
                 p->timeout = 0xb4;
@@ -2403,7 +2416,7 @@ void WirelessLayer::onParentFound(WMBssDesc* desc) {
             len = 11;
         }
         convertName(gi + 2, len, empty->name);
-        unk_DC0.b1 = 1;
+        sessionFlags.peersChanged = 1;
     }
 }
 
@@ -2425,7 +2438,7 @@ BOOL WirelessLayer::selectParent(int i) {
         return FALSE;
     }
     {
-        if (unk_DC0.b0) {
+        if (sessionFlags.downloadPlay) {
             if (!MB_FakeReadParentBssDesc((u16)i, &parentBssDesc, (u16)parentMpSize, (u16)childMpSize, FALSE, FALSE)) {
                 return FALSE;
             }
@@ -2440,43 +2453,43 @@ BOOL WirelessLayer::selectParent(int i) {
 }
 
 BOOL WirelessLayer::canRequestStart() {
-    if (unk_DC0.b0 && (dlWaiting != 0 || dlRequested != 0 || dlSending != 0)) {
+    if (sessionFlags.downloadPlay && (dlWaiting != 0 || dlRequested != 0 || dlSending != 0)) {
         return FALSE;
     }
     return TRUE;
 }
 
 BOOL WirelessLayer::requestStart() {
-    if (unk_DC0.b0 && (dlWaiting != 0 || dlRequested != 0 || dlSending != 0)) {
-        unk_DC0.b6 = 0;
+    if (sessionFlags.downloadPlay && (dlWaiting != 0 || dlRequested != 0 || dlSending != 0)) {
+        sessionFlags.startRequested = 0;
     } else {
-        unk_DC0.b6 = 1;
+        sessionFlags.startRequested = 1;
     }
-    unk_DC0.b7 = 0;
-    if (unk_DC0.b6) {
+    sessionFlags.readyToStart = 0;
+    if (sessionFlags.startRequested) {
         return TRUE;
     }
     return FALSE;
 }
 
 BOOL WirelessLayer::isReadyToStart() {
-    if (unk_DC0.b7) {
+    if (sessionFlags.readyToStart) {
         return TRUE;
     }
     return FALSE;
 }
 
 void WirelessLayer::refuseChildren() {
-    unk_DC8.b0 = 1;
+    joinFlags.refuseChildren = 1;
 }
 
 void WirelessLayer::acceptChildren() {
-    unk_DC8.b0 = 0;
+    joinFlags.refuseChildren = 0;
 }
 
 BOOL WirelessLayer::isPlayerDownloading(u32 i) {
     u32 slot;
-    if (!isParent() || i >= 16 || !unk_DC0.b0 || (slot = aidOfPlayer[i]) == 0x7f || !(dlSending & (1 << slot))) {
+    if (!isParent() || i >= 16 || !sessionFlags.downloadPlay || (slot = aidOfPlayer[i]) == 0x7f || !(dlSending & (1 << slot))) {
         return FALSE;
     }
     return TRUE;
@@ -2525,7 +2538,7 @@ u32 WirelessLayer::takeDisconnectedMask() {
 }
 
 void WirelessLayer::end() {
-    unk_DC0.b2 = 1;
+    sessionFlags.endRequested = 1;
     if (linkState == 1) {
         linkState = 2;
     }
@@ -2545,16 +2558,16 @@ void WirelessLayer::rejoinDownloadParent() {
     step = 10;
     sessionMode = 3;
     linkState = 0;
-    unk_DD0 = 0;
-    unk_DCC = 10;
+    waitFrames = 0;
+    connectRetries = 10;
     unk_2C = 3;
-    unk_DC0.b2 = 0;
-    unk_DC0.b1 = 0;
+    sessionFlags.endRequested = 0;
+    sessionFlags.peersChanged = 0;
     const u8* src = MB_GetMultiBootDownloadParameter();
     if (src != 0) {
         peers[0].present = 1;
         MI_CpuCopy8(src, peers[0].name, 0xc);
-        unk_DC0.b1 = 1;
+        sessionFlags.peersChanged = 1;
     }
     rejoinTimedOut = 0;
     OS_CreateAlarm(&rejoinAlarm);
@@ -2562,7 +2575,7 @@ void WirelessLayer::rejoinDownloadParent() {
     childPhase = 0;
     childError = 0;
     step = 2;
-    unk_DC8.b1 = 0;
+    joinFlags.playerTablesArrived = 0;
     if (WM_Initialize(wmSystemBuffer, childInitializeCallback, (u16)dmaNo) != WM_ERRCODE_OPERATING) {
         linkState = 3;
         step = 2;
@@ -2587,8 +2600,8 @@ void WirelessLayer::updateRejoin() {
     switch (step) {
     case 10:
         MI_CpuFill8(&connectSsid, 0, sizeof(connectSsid));
-        connectSsid.unk_00 = localGameInfo.nameLength;
-        MI_CpuCopy8(localGameInfo.name, connectSsid.unk_02, 0x16);
+        connectSsid.length = localGameInfo.nameLength;
+        MI_CpuCopy8(localGameInfo.name, connectSsid.name, 0x16);
         DC_FlushRange(&connectSsid, sizeof(connectSsid));
         DC_WaitWriteBufferEmpty();
         childError = 0;
@@ -2600,7 +2613,7 @@ void WirelessLayer::updateRejoin() {
         break;
     case 0xb:
         if (childError == 3) {
-            if (--unk_DCC != 0) {
+            if (--connectRetries != 0) {
                 step = 2;
                 if (WM_Reset(retryResetCallback) != WM_ERRCODE_OPERATING) {
                     childError = 1;
@@ -2619,17 +2632,17 @@ void WirelessLayer::updateRejoin() {
         step = 0xc;
         break;
     case 0xc:
-        if (unk_DC0.b2) {
-            unk_DC0.b2 = 0;
+        if (sessionFlags.endRequested) {
+            sessionFlags.endRequested = 0;
             endChild();
-        } else if (vf49() && unk_DC8.b1) {
+        } else if (vf49() && joinFlags.playerTablesArrived) {
             step = 0xd;
             linkState = 1;
         }
         break;
     case 0xd:
-        if (unk_DC0.b2) {
-            unk_DC0.b2 = 0;
+        if (sessionFlags.endRequested) {
+            sessionFlags.endRequested = 0;
             endChild();
         } else if (childError != 0) {
             endChild();
@@ -2751,7 +2764,7 @@ BOOL WirelessLayer::setDownloadRomPath(const char* path) {
 
 void WirelessLayer::stepDataSharing() {
     sharedMask = 0;
-    if (unk_DC0.b9 && (sessionMode != 1 || (readyMask & 0xfffe) != 0)) {
+    if (sessionFlags.sharingStarted && (sessionMode != 1 || (readyMask & 0xfffe) != 0)) {
         WMErrCode r = WM_StepDataSharing(&sharingInfo, sharedSendData, &sharingDataSet);
         if (r != WM_ERRCODE_NO_CHILD && r != WM_ERRCODE_NO_DATASET && r == WM_ERRCODE_SUCCESS) {
             u32 bit = 1;
@@ -2784,39 +2797,39 @@ s32 WirelessLayer::getLinkLevel() {
 // REVISIT: the pool reset reads the list's count again at each use (the ROM reloads it after every store), while
 // the destructor's identical loop does not; a volatile read here only. What the original wrote is unknown.
 static inline u32 Unk_count(MessageQueue& l) {
-    return *(volatile u32*)&l.unk_04;
+    return *(volatile u32*)&l.count;
 }
 
 void WirelessLayer::resetBuffers() {
     OSIntrMode e = OS_DisableInterrupts();
-    systemSendPool.unk_count = 0;
-    systemSendPool.unk_mask = 0;
-    port4SendPool.unk_count = 0;
-    port4SendPool.unk_mask = 0;
-    port14SendPool.unk_count = 0;
-    port14SendPool.unk_mask = 0;
-    receivePool.unk_count = 0;
-    receivePool.unk_mask = 0;
+    systemSendPool.usedCount = 0;
+    systemSendPool.usedMask = 0;
+    port4SendPool.usedCount = 0;
+    port4SendPool.usedMask = 0;
+    port14SendPool.usedCount = 0;
+    port14SendPool.usedMask = 0;
+    receivePool.usedCount = 0;
+    receivePool.usedMask = 0;
         while (Unk_count(receivedQueue) != 0) {
         if (Unk_count(receivedQueue) != 0) {
-            if (receivedQueue.unk_0C == -1) {
-                receivedQueue.unk_0C = receivedQueue.unk_08;
+            if (receivedQueue.freeSlot == -1) {
+                receivedQueue.freeSlot = receivedQueue.head;
             }
-            s16 n = receivedQueue.unk_10.unk_08[receivedQueue.unk_08];
+            s16 n = receivedQueue.slots.next[receivedQueue.head];
             if (n == -1) {
-                n = receivedQueue.unk_0C;
+                n = receivedQueue.freeSlot;
             }
             if (Unk_count(receivedQueue) == 1) {
-                receivedQueue.unk_0A = n;
+                receivedQueue.tail = n;
             }
-            receivedQueue.unk_10.unk_08[receivedQueue.unk_08] = -1;
-            receivedQueue.unk_10.unk_04[receivedQueue.unk_08] = -1;
-            receivedQueue.unk_10.unk_04[n] = -1;
+            receivedQueue.slots.next[receivedQueue.head] = -1;
+            receivedQueue.slots.prev[receivedQueue.head] = -1;
+            receivedQueue.slots.prev[n] = -1;
             if (Unk_count(receivedQueue) != 1) {
-                receivedQueue.unk_10.unk_08[receivedQueue.unk_0A] = receivedQueue.unk_0C;
+                receivedQueue.slots.next[receivedQueue.tail] = receivedQueue.freeSlot;
             }
-            receivedQueue.unk_08 = n;
-            receivedQueue.unk_04 = Unk_count(receivedQueue) - 1;
+            receivedQueue.head = n;
+            receivedQueue.count = Unk_count(receivedQueue) - 1;
         }
     }
     pendingSends = 0;
@@ -3176,12 +3189,12 @@ void WirelessLayer::onFakeScan(u32 state, void* arg) {
             len = 11;
         }
         convertName((u16*)(info + 0x222), len, dst);
-        unk_DC0.b1 = 1;
+        sessionFlags.peersChanged = 1;
         break;
     }
     case 1:
         peers[a->unk_00].present = 0;
-        unk_DC0.b1 = 1;
+        sessionFlags.peersChanged = 1;
         break;
     case 2:
         fakeStep = 8;
@@ -3260,9 +3273,9 @@ inline BOOL WirelessLayer::startParent(u32 flags, int size, const char* name, co
         } else {
             parentMpSize = parentSizeBySize[size];
             childMpSize = childSizeBySize[size];
-            unk_28 = maxChildrenBySize[size];
+            maxChildrenForSize = maxChildrenBySize[size];
         }
-        maxChildren = unk_28;
+        maxChildren = maxChildrenForSize;
         gameRegistry.maxPlayerNum = maxChildren + 1;
         ok = TRUE;
     }

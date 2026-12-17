@@ -80,7 +80,7 @@ TriggerMarker::~TriggerMarker() {
 // REVISIT: returning the flag gives the ROM's registers (the value in r0); src/unk_020a7228.cpp declares it void.
 u8 TriggerMarker::updateVisible() {
     u8 shown = unk_08->markerVisible;
-    unk_04->unk_10 = shown;
+    unk_04->visible = shown;
     return shown;
 }
 

@@ -49,8 +49,8 @@ void Layer::removeVisual(Visual* e) {
     u32 n = elements.size();
     for (u32 i = 0; i < n; i++) {
         if (e == elements[i].ptr) {
-            delete e->unk_0C;
-            e->unk_0C = 0;
+            delete e->context;
+            e->context = 0;
             elements[i] = 0;
             for (u32 j = i; j < n - 1; j++) {
                 elements[j] = elements[j + 1];
@@ -68,7 +68,7 @@ extern "C" RefPtr<Visual>* layerGetVisuals(Layer* p) { return &*p->elements.begi
 // EVIDENCE: elements.size(). Was func_02057a08.
 extern "C" u32 layerGetVisualCount(Layer* p) { return p->elements.size(); }
 
-// EVIDENCE: a bubble sort of elements by their unk_08 (the draw order). Was func_020578f0.
+// EVIDENCE: a bubble sort of elements by their drawOrder. Was func_020578f0.
 void Layer::sortVisuals() {
     if (elements.size() == 0) {
         return;
@@ -77,7 +77,7 @@ void Layer::sortVisuals() {
     do {
         swapped = FALSE;
         for (u32 i = 0; i < elements.size() - 1; i++) {
-            if (elements[i]->unk_08 > elements[i + 1]->unk_08) {
+            if (elements[i]->drawOrder > elements[i + 1]->drawOrder) {
                 RefPtr<Visual> t = elements[i];
                 elements[i] = elements[i + 1];
                 elements[i + 1] = t;
@@ -88,7 +88,7 @@ void Layer::sortVisuals() {
 }
 
 // ======== ITCM (0x01ff9950 .. 0x01ff99c0) ========
-// One round of an odd-even sort of the elements by unk_08 (overlay 2 calls it, 0x02114ecc): the even pairs when
+// One round of an odd-even sort of the elements by drawOrder (overlay 2 calls it, 0x02114ecc): the even pairs when
 // bit 0 of unk_24 is clear, the odd ones (from the middle) when it is set; the bit flips each call.
 #include <nitro/itcm_begin.h>
 
@@ -114,9 +114,9 @@ void Layer::sortVisualsStep() {
     for (; i < end; i++) {
         // REVISIT: the element's key read into a local before j is computed gives the ROM's order of the loop's
         // first two instructions (j first: they swap); what the source had is not known.
-        u8 key = elements[i]->unk_08;
+        u8 key = elements[i]->drawOrder;
         u32 j = i + 1;
-        if (key > elements[j]->unk_08) {
+        if (key > elements[j]->drawOrder) {
             Visual* t = elements[i].ptr;
             elements[i].ptr = elements[j].ptr;
             elements[j].ptr = t;

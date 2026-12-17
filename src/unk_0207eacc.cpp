@@ -48,8 +48,8 @@ Visual2dTileMapContext::Visual2dTileMapContext(void* a, Visual2dMap* p)
     : screen(0), chars(0), palette(0), lastX(0xfffff), lastY(0xffffe), vramScreen(0), vramChars(0), offsetReg(0), placed(0),
       changedPalette(0), charArea(0), paletteDirty(0), flipped(0), extendedPalette(0), map(p) {
     Visual2dMap* e = map;
-    u32 bg = e->unk_34;
-    if (e->unk_6D_2) {
+    u32 bg = e->bgLayer;
+    if (e->hasScreen) {
         screenHandle = ResourceTable<MapScreenTable>::Single::getInstance()->get(e->screenName, 0);
         if (screenHandle.p.ptr != 0) {
             screen = (MapScreen*)screenHandle.p.ptr;
@@ -57,7 +57,7 @@ Visual2dTileMapContext::Visual2dTileMapContext(void* a, Visual2dMap* p)
             screen = 0;
         }
     }
-    if (e->unk_6D_3) {
+    if (e->hasChars) {
         charHandle = ResourceTable<MapCharTable>::Single::getInstance()->get(e->charsName, 0);
         if (charHandle.p.ptr != 0) {
             chars = (MapCharacters*)charHandle.p.ptr;
@@ -65,7 +65,7 @@ Visual2dTileMapContext::Visual2dTileMapContext(void* a, Visual2dMap* p)
             chars = 0;
         }
     }
-    if (e->unk_6D_4) {
+    if (e->hasPalette) {
         paletteHandle = ResourceTable<MapPaletteTable>::Single::getInstance()->get(e->paletteName, 0);
         if (paletteHandle.p.ptr != 0) {
             palette = (MapPalette*)paletteHandle.p.ptr;
@@ -83,7 +83,7 @@ Visual2dTileMapContext::Visual2dTileMapContext(void* a, Visual2dMap* p)
 }
 
 Visual2dTileMapContext::~Visual2dTileMapContext() {
-    map->unk_10 = 0;
+    map->visible = 0;
     hideTileMap(this);
     if (offsetReg != 0) {
         *offsetReg = 0;
@@ -130,8 +130,8 @@ void initTileMap(Visual2dTileMapContext* p, int bg) {
     MI_CpuClear16(p->vramChars, 0x20);
     MI_CpuClear16(p->vramScreen, 0x600);
     p->screen->unk_11 = 1;
-    p->flipped = p->map->unk_6D_6;
-    p->placedSize = p->map->unk_6D_1 ? 0x400 : 0x35a;
+    p->flipped = p->map->flipped;
+    p->placedSize = p->map->fullScreen ? 0x400 : 0x35a;
     if (p->screen->unk_18.unk_0C != 0) {
         p->placedSize *= 2;
     }
@@ -152,10 +152,10 @@ void initTileMap(Visual2dTileMapContext* p, int bg) {
 //   Was func_0207ff9c.
 void showTileMap(Visual2dTileMapContext* p) {
     Visual2dMap* e = p->map;
-    if (e->unk_10 != 1) {
+    if (e->visible != 1) {
         return;
     }
-    if (e->unk_6D_5) {
+    if (e->wasVisible) {
         return;
     }
     GraphicsManager* gm = graphicsManagerObject;
@@ -171,16 +171,16 @@ void showTileMap(Visual2dTileMapContext* p) {
     } else if (e->unk_6D_0 || p->extendedPalette) {
         p->paletteDirty = 1;
     }
-    e->unk_6D_5 = e->unk_10;
+    e->wasVisible = e->visible;
 }
 
 // EVIDENCE: when the map is hidden: clearTileMap and gives its BG palettes back. Was func_0207fec0.
 void hideTileMap(Visual2dTileMapContext* p) {
     Visual2dMap* e = p->map;
-    if (e->unk_10 != 0) {
+    if (e->visible != 0) {
         return;
     }
-    if (e->unk_6D_5 != 1) {
+    if (e->wasVisible != 1) {
         return;
     }
     clearTileMap(p);
@@ -195,7 +195,7 @@ void hideTileMap(Visual2dTileMapContext* p) {
             q = p->palette;
         }
     }
-    e->unk_6D_5 = e->unk_10;
+    e->wasVisible = e->visible;
 }
 
 // EVIDENCE: colour i of the map's palette set to v (a changed copy of the palette), loaded at the next flush.
@@ -218,7 +218,7 @@ void setTileMapColor(Visual2dTileMapContext* p, int i, u16 v) {
 BOOL clampPosition(Visual2dTileMapContext* p) {
     int n = 0;
     Visual2dMap* e = p->map;
-    Unk_02080778_P* q = (Unk_02080778_P*)&e->unk_14;
+    Unk_02080778_P* q = (Unk_02080778_P*)&e->posX;
     s32 x = q->unk_00;
     s32 y = q->unk_04;
     if (e->wrapX == 2) {
@@ -246,7 +246,7 @@ BOOL clampPosition(Visual2dTileMapContext* p) {
         }
     }
     if (n != 0) {
-        Unk_02080778_P* q2 = (Unk_02080778_P*)&e->unk_14;
+        Unk_02080778_P* q2 = (Unk_02080778_P*)&e->posX;
         q2->unk_00 = x;
         q2->unk_04 = y;
         if (n == 2) {
@@ -339,7 +339,7 @@ int getUpdateRects(Visual2dTileMapContext* p, Unk_02080778_R* r) {
     Visual2dMap* e = p->map;
     BOOL in = clampPosition(p);
     // REVISIT: the element's position read through a pointer to it (unk_14/unk_18 are probably one struct)
-    Unk_02080778_P* q = (Unk_02080778_P*)&e->unk_14;
+    Unk_02080778_P* q = (Unk_02080778_P*)&e->posX;
     Unk_02080778_P pt(*q);
     Unk_02080778_R* v = &r[1];
     if (in) {
@@ -583,11 +583,11 @@ void updateTileMap(Visual2dTileMapContext* p) {
     }
     if (p->placed != 0) {
         Visual2dMap* e = p->map;
-        if (e->unk_10 == 1 && !e->unk_6D_5) {
+        if (e->visible == 1 && !e->wasVisible) {
             showTileMap(p);
             dirty = TRUE;
         }
-        Unk_02080778_P* q = (Unk_02080778_P*)&p->map->unk_14;
+        Unk_02080778_P* q = (Unk_02080778_P*)&p->map->posX;
         Unk_02080778_P pos(*q);
         BOOL moved;
         if (pos.unk_00 >> 12 != p->lastX >> 12) {
@@ -606,7 +606,7 @@ void updateTileMap(Visual2dTileMapContext* p) {
         }
         if (dirty) {
             p->unk_D4 = 0;
-            if (p->map->unk_6D_1) {
+            if (p->map->fullScreen) {
                 p->rectCount = 2;
                 p->rects[0].unk_08 = 0;
                 p->rects[0].unk_04 = 0;
@@ -627,7 +627,7 @@ void updateTileMap(Visual2dTileMapContext* p) {
                                     ? 0
                                     : 1;
                 }
-                Unk_02080778_P* q2 = (Unk_02080778_P*)&e->unk_14;
+                Unk_02080778_P* q2 = (Unk_02080778_P*)&e->posX;
                 Unk_02080778_P pt(*q2);
                 wrapPosition(p, &pt);
                 s32 x = pt.unk_00;
@@ -643,10 +643,10 @@ void updateTileMap(Visual2dTileMapContext* p) {
         } else if (p->paletteDirty) {
             graphicsManagerObject->queueTileMapCopy((u32)p);
         }
-        if (e->unk_6D_1) {
+        if (e->fullScreen) {
             graphicsManagerObject->queueTileMapCopy((u32)p);
         }
-        e->unk_6D_5 = e->unk_10;
+        e->wasVisible = e->visible;
     }
 }
 
@@ -655,8 +655,8 @@ void updateTileMap(Visual2dTileMapContext* p) {
 void flushTileMap(Visual2dTileMapContext* p) {
     Visual2dMap* e = p->map;
     GraphicsManager* gm = graphicsManagerObject;
-    if (e->unk_6D_1) {
-        Unk_02080778_P* o = (Unk_02080778_P*)&e->unk_2C;
+    if (e->fullScreen) {
+        Unk_02080778_P* o = (Unk_02080778_P*)&e->scrollX;
         *p->offsetReg = Unk_bgOfs(o->unk_00 >> 12, o->unk_04 >> 12);
     } else {
         *p->offsetReg = p->bgOffset;
@@ -675,13 +675,13 @@ void flushTileMap(Visual2dTileMapContext* p) {
             }
         }
         if (p->extendedPalette) {
-            if ((int)e->unk_34 <= 3) {
+            if ((int)e->bgLayer <= 3) {
                 GX_BeginLoadBGExtPltt();
-                GX_LoadBGExtPltt(pal, e->unk_34 << 13, 0x200);
+                GX_LoadBGExtPltt(pal, e->bgLayer << 13, 0x200);
                 GX_EndLoadBGExtPltt();
             } else {
                 GXS_BeginLoadBGExtPltt();
-                GXS_LoadBGExtPltt(pal, (e->unk_34 - 4) << 13, 0x200);
+                GXS_LoadBGExtPltt(pal, (e->bgLayer - 4) << 13, 0x200);
                 GXS_EndLoadBGExtPltt();
             }
         } else {
@@ -731,7 +731,7 @@ void flushTileMap(Visual2dTileMapContext* p) {
             dst += 32;
             src += 2;
         }
-    } else if (!e->unk_6D_1) {
+    } else if (!e->fullScreen) {
         DC_FlushRange(p->placed, 0x640);
         MI_DmaCopy16(3, p->placed, p->vramScreen, 0x640);
         u16* dst = p->vramScreen + 0x400;
@@ -745,10 +745,10 @@ void flushTileMap(Visual2dTileMapContext* p) {
         DC_FlushRange(p->placed, 0x800);
         MI_DmaCopy16(3, p->placed, p->vramScreen, 0x800);
     }
-    Unk_02080778_P* q = (Unk_02080778_P*)&e->unk_14;
+    Unk_02080778_P* q = (Unk_02080778_P*)&e->posX;
     p->lastX = q->unk_00;
     p->lastY = q->unk_04;
-    int bg = e->unk_34;
+    int bg = e->bgLayer;
     if (bg <= 3) {
         GX_SetVisiblePlane(1 << bg | GX_GetVisiblePlane());
     } else {
@@ -758,7 +758,7 @@ void flushTileMap(Visual2dTileMapContext* p) {
 
 // EVIDENCE: clears the BG screen in VRAM and frees every placed tile's character. Was func_0207eacc.
 void clearTileMap(Visual2dTileMapContext* p) {
-    if (p->map->unk_04 != 3) {
+    if (p->map->visualType != 3) {
         return;
     }
     if (p->vramScreen == 0) {

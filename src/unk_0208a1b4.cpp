@@ -41,20 +41,20 @@ struct MaterialHandler {
 
 // EVIDENCE: see src/unk_02071d9c.cpp (made for the "matt" material). Was Unk_0208a1fc.
 struct PaletteMaterial : MaterialHandler {
-    u32 unk_04;
+    u32 paletteVram;  // EVIDENCE: the constructor's VRAM palette address (Visual3dContext::paletteVram); applyMaterial sets prmTexPltt to it >> 1. Was unk_04.
     PaletteMaterial(u32 v);
     virtual ~PaletteMaterial();
     virtual void applyMaterial(NNSG3dRS_* rs);
     virtual void drawShape(u32 idx, const void* shp, NNSG3dRS_* rs);
 };
 
-PaletteMaterial::PaletteMaterial(u32 v) : unk_04(v) {}
+PaletteMaterial::PaletteMaterial(u32 v) : paletteVram(v) {}
 
 PaletteMaterial::~PaletteMaterial() {}
 
 #include <nitro/itcm_begin.h>
 
-void PaletteMaterial::applyMaterial(NNSG3dRS_* rs) { rs->pMatAnmResult->prmTexPltt = unk_04 >> 1; }
+void PaletteMaterial::applyMaterial(NNSG3dRS_* rs) { rs->pMatAnmResult->prmTexPltt = paletteVram >> 1; }
 
 void PaletteMaterial::drawShape(u32 idx, const void* shp, NNSG3dRS_* rs) {
     const Unk_0208a1fc_Shp* s = (const Unk_0208a1fc_Shp*)shp;
