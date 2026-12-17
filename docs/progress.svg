@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="648" viewBox="0 0 1000 648" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif">
 <style>rect{stroke:#ffffff;stroke-width:.35}.named{fill:#2da44e}.placeholder{fill:#9fd2ad}.diff{fill:#d4a72c}.unit{fill:none;stroke:#ffffff;stroke-width:.9}.group{fill:none;stroke:#57606a;stroke-width:1}text{fill:#1f2328}.dim{fill:#57606a}@media (prefers-color-scheme:dark){rect,.unit{stroke:#0d1117}.placeholder{fill:#2b5a3a}.named{fill:#3fb950}.group{stroke:#8b949e}text{fill:#e6edf3}.dim{fill:#8b949e}}</style>
 <text x="0" y="20" font-size="17" font-weight="600">TrackMania DS: ARM9 code, one tile per function, area = bytes</text>
-<text x="0" y="42" font-size="13" class="dim">1,217,190 bytes in 7,381 functions. 100.00% of code bytes match in objdiff; the ROM rebuilds byte-identical. Game code named: 98.0% of its bytes.</text>
+<text x="0" y="42" font-size="13" class="dim">1,217,190 bytes in 7,381 functions. 100.00% of code bytes match in objdiff; the ROM rebuilds byte-identical. Game code named: 99.3% of its bytes.</text>
 <rect x="1.0" y="74.0" width="27.2" height="58.6" class="named"><title>_ZN15GraphicsManager14setDisplayModeEi (src/unk_02046e5c, 3584 B)</title></rect>
 <rect x="1.0" y="132.6" width="27.2" height="20.6" class="named"><title>_ZN15GraphicsManager10initializeEv (src/unk_02046e5c, 1260 B)</title></rect>
 <rect x="1.0" y="153.2" width="27.2" height="19.9" class="named"><title>_ZN15GraphicsManagerC1Ev (src/unk_02046e5c, 1216 B)</title></rect>
@@ -106,7 +106,7 @@
 <rect x="97.6" y="99.9" width="7.5" height="7.8" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI15SpriteCharTableESaIS2_EE7grow_byEm (src/unk_02046e5c, 132 B)</title></rect>
 <rect x="97.6" y="107.7" width="7.5" height="7.8" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI18SpritePaletteTableESaIS2_EE7grow_byEm (src/unk_02046e5c, 132 B)</title></rect>
 <rect x="97.6" y="115.5" width="7.5" height="7.7" class="named"><title>_ZN15GraphicsManager15releaseAllAnimsEv (src/unk_02046e5c, 130 B)</title></rect>
-<rect x="97.6" y="123.1" width="7.5" height="7.6" class="named"><title>_ZN15GraphicsManager4vf79ERK6NameIdI13GraphicsNamesE (src/unk_02046e5c, 128 B)</title></rect>
+<rect x="97.6" y="123.1" width="7.5" height="7.6" class="named"><title>_ZN15GraphicsManager20freeModelTextureDataERK6NameIdI13GraphicsNamesE (src/unk_02046e5c, 128 B)</title></rect>
 <rect x="97.6" y="130.7" width="7.5" height="7.4" class="named"><title>_ZSt16__selection_sortISt15__wrap_iteratorISt6vectorI15SpriteSortEntrySaIS2_EEPS2_EEvT_S7_ (src/unk_02046e5c, 126 B)</title></rect>
 <rect x="97.6" y="138.1" width="7.5" height="7.3" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI15MapPaletteTableESaIS2_EE15reallocate_copyEm (src/unk_02046e5c, 124 B)</title></rect>
 <rect x="97.6" y="145.5" width="7.5" height="7.3" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI10ModelTableESaIS2_EE15reallocate_copyEm (src/unk_02046e5c, 124 B)</title></rect>
@@ -132,8 +132,8 @@
 <rect x="105.1" y="121.8" width="7.1" height="7.3" class="named"><title>_ZN13ResourceEntryI9AnimTableE7releaseEv (src/unk_02046e5c, 118 B)</title></rect>
 <rect x="105.1" y="129.1" width="7.1" height="7.3" class="named"><title>_ZN13ResourceEntryI8PvsTableE7releaseEv (src/unk_02046e5c, 118 B)</title></rect>
 <rect x="105.1" y="136.5" width="7.1" height="7.3" class="named"><title>_ZN13ResourceEntryI10ModelTableE7releaseEv (src/unk_02046e5c, 118 B)</title></rect>
-<rect x="105.1" y="143.8" width="7.1" height="6.7" class="placeholder"><title>_ZN15GraphicsManager14addSpriteToMapEP14Unk_020486a8_AP14Visual2dSpritemh (src/unk_02046e5c, 108 B)</title></rect>
-<rect x="105.1" y="150.5" width="7.1" height="6.7" class="placeholder"><title>_ZNSt14__list_deleterI15Unk_020f3614_0CSaIS0_EE6insertENS2_16generic_iteratorILb0EEERKS0_ (src/unk_02046e5c, 108 B)</title></rect>
+<rect x="105.1" y="143.8" width="7.1" height="6.7" class="named"><title>_ZN15GraphicsManager22addSpriteToAffineLayerEP15Visual2dMapViewP14Visual2dSpritemh (src/unk_02046e5c, 108 B)</title></rect>
+<rect x="105.1" y="150.5" width="7.1" height="6.7" class="named"><title>_ZNSt14__list_deleterI17ResourceListEntrySaIS0_EE6insertENS2_16generic_iteratorILb0EEERKS0_ (src/unk_02046e5c, 108 B)</title></rect>
 <rect x="105.1" y="157.3" width="7.1" height="6.5" class="named"><title>_ZN15GraphicsManager17loadSpritePaletteERK6NameIdI11SpriteNamesE (src/unk_02046e5c, 104 B)</title></rect>
 <rect x="105.1" y="163.7" width="7.1" height="6.5" class="named"><title>_ZN15GraphicsManager8loadAnimERK6NameIdI9AnimNamesE (src/unk_02046e5c, 104 B)</title></rect>
 <rect x="105.1" y="170.2" width="7.1" height="6.5" class="named"><title>_ZN14ResourceHandleI10ModelTableEC1ERKS1_ (src/unk_02046e5c, 104 B)</title></rect>
@@ -243,7 +243,7 @@
 <rect x="135.9" y="168.4" width="5.3" height="5.3" class="named"><title>_ZNSt20__vec_deleter_helperI13ResourceEntryI15SpriteCharTableERSaIS2_EE16construct_at_endEmRKS2_N10Metrowerks8int2typeILi0EEE (src/unk_02046e5c, 64 B)</title></rect>
 <rect x="135.9" y="173.7" width="5.3" height="5.3" class="named"><title>_ZNSt20__vec_deleter_helperI13ResourceEntryI18SpritePaletteTableERSaIS2_EE23move_construct_to_beginEPS2_S6_N10Metrowerks8int2typeILi0EEE (src/unk_02046e5c, 64 B)</title></rect>
 <rect x="135.9" y="179.1" width="5.3" height="5.3" class="named"><title>_ZNSt20__vec_deleter_helperI13ResourceEntryI18SpritePaletteTableERSaIS2_EE16construct_at_endEmRKS2_N10Metrowerks8int2typeILi0EEE (src/unk_02046e5c, 64 B)</title></rect>
-<rect x="135.9" y="184.4" width="5.3" height="5.0" class="named"><title>_ZN15GraphicsManager20setLoadingSpriteCellEit (src/unk_02046e5c, 60 B)</title></rect>
+<rect x="135.9" y="184.4" width="5.3" height="5.0" class="named"><title>_ZN15GraphicsManager20setLoadingSpriteCellEil (src/unk_02046e5c, 60 B)</title></rect>
 <rect x="141.2" y="131.1" width="5.3" height="5.0" class="named"><title>_ZN15GraphicsManager13worldToScreenEmPK7VecFx32PiS3_ (src/unk_02046e5c, 60 B)</title></rect>
 <rect x="146.5" y="131.1" width="5.3" height="5.0" class="named"><title>_ZNSt13__vec_deleterImSaImEE8allocateEmN10Metrowerks8int2typeILi1EEE (src/unk_02046e5c, 60 B)</title></rect>
 <rect x="151.8" y="131.1" width="5.3" height="5.0" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI15MapPaletteTableESaIS2_EE8allocateEmN10Metrowerks8int2typeILi1EEE (src/unk_02046e5c, 60 B)</title></rect>
@@ -333,7 +333,7 @@
 <rect x="184.8" y="155.7" width="4.7" height="4.2" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI15SpriteCellTableESaIS2_EE2atEm (src/unk_02046e5c, 44 B)</title></rect>
 <rect x="189.5" y="155.7" width="4.7" height="4.2" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI15SpriteCharTableESaIS2_EE2atEm (src/unk_02046e5c, 44 B)</title></rect>
 <rect x="161.3" y="159.9" width="4.3" height="4.5" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI18SpritePaletteTableESaIS2_EE2atEm (src/unk_02046e5c, 44 B)</title></rect>
-<rect x="161.3" y="164.4" width="4.3" height="4.3" class="placeholder"><title>_ZNSt14__list_deleterI15Unk_020f3614_0CSaIS0_EE5eraseENS2_16generic_iteratorILb0EEE (src/unk_02046e5c, 42 B)</title></rect>
+<rect x="161.3" y="164.4" width="4.3" height="4.3" class="named"><title>_ZNSt14__list_deleterI17ResourceListEntrySaIS0_EE5eraseENS2_16generic_iteratorILb0EEE (src/unk_02046e5c, 42 B)</title></rect>
 <rect x="161.3" y="168.7" width="4.3" height="4.1" class="named"><title>_ZN13ResourceTableI15MapPaletteTableE10removeUserERK6NameIdI8MapNamesE (src/unk_02046e5c, 40 B)</title></rect>
 <rect x="161.3" y="172.9" width="4.3" height="4.1" class="named"><title>_ZN19GraphicsManagerBaseD0Ev (src/unk_02046e5c, 40 B)</title></rect>
 <rect x="161.3" y="177.0" width="4.3" height="4.1" class="named"><title>_ZNSt13__vec_deleterI14ResourceHandleI10ModelTableESaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE (src/unk_02046e5c, 40 B)</title></rect>
@@ -360,30 +360,30 @@
 <rect x="190.3" y="164.2" width="3.9" height="3.8" class="named"><title>_ZNSt13__vec_deleterI14ResourceHandleI10ModelTableESaIS2_EE13sub_push_backERKS2_N10Metrowerks8int2typeILi0EEE (src/unk_02046e5c, 34 B)</title></rect>
 <rect x="169.7" y="168.1" width="3.8" height="3.8" class="named"><title>_ZN15GraphicsManager11getCharAreaEii (src/unk_02046e5c, 32 B)</title></rect>
 <rect x="169.7" y="171.9" width="3.8" height="3.8" class="named"><title>_ZN21GraphicsManagerHolderI19GraphicsManagerBaseED0Ev (src/unk_02046e5c, 32 B)</title></rect>
-<rect x="169.7" y="175.6" width="3.8" height="3.6" class="placeholder"><title>_ZN13ResourceEntryI9AnimTableE13func_0204d108Ev (src/unk_02046e5c, 30 B)</title></rect>
-<rect x="169.7" y="179.2" width="3.8" height="3.6" class="placeholder"><title>_ZN13ResourceEntryI10ModelTableE13func_0204d108Ev (src/unk_02046e5c, 30 B)</title></rect>
+<rect x="169.7" y="175.6" width="3.8" height="3.6" class="named"><title>_ZN13ResourceEntryI9AnimTableE22finishLoadingIfPendingEv (src/unk_02046e5c, 30 B)</title></rect>
+<rect x="169.7" y="179.2" width="3.8" height="3.6" class="named"><title>_ZN13ResourceEntryI10ModelTableE22finishLoadingIfPendingEv (src/unk_02046e5c, 30 B)</title></rect>
 <rect x="169.7" y="182.7" width="3.8" height="3.3" class="named"><title>_ZN15GraphicsManager18clearSpritePaletteEi (src/unk_02046e5c, 28 B)</title></rect>
 <rect x="169.7" y="186.1" width="3.8" height="3.3" class="named"><title>_ZN15GraphicsManager14setBitmapColorEmmi (src/unk_02046e5c, 28 B)</title></rect>
 <rect x="173.4" y="168.1" width="3.6" height="3.5" class="named"><title>_ZN15GraphicsManager11clearBitmapEi (src/unk_02046e5c, 28 B)</title></rect>
 <rect x="177.0" y="168.1" width="3.6" height="3.5" class="named"><title>_ZN19GraphicsManagerBaseD1Ev (src/unk_02046e5c, 28 B)</title></rect>
-<rect x="180.6" y="168.1" width="3.6" height="3.5" class="named"><title>__arraydtor$15187 (src/unk_02046e5c, 28 B)</title></rect>
+<rect x="180.6" y="168.1" width="3.6" height="3.5" class="named"><title>__arraydtor$15184 (src/unk_02046e5c, 28 B)</title></rect>
 <rect x="184.2" y="168.1" width="3.3" height="3.5" class="named"><title>_ZN6RefPtrI8ResourceI13GraphicsNamesEEC1ERKS3_ (src/unk_02046e5c, 26 B)</title></rect>
-<rect x="187.5" y="168.1" width="3.3" height="3.5" class="placeholder"><title>_ZN17Unk_02057a08_Elem7getNextEv (src/unk_02046e5c, 26 B)</title></rect>
-<rect x="190.9" y="168.1" width="3.3" height="3.5" class="placeholder"><title>_ZNSt10__list_impI15Unk_020f3614_0CSaIS0_EE10push_frontERKS0_ (src/unk_02046e5c, 26 B)</title></rect>
-<rect x="173.4" y="171.5" width="3.3" height="3.2" class="placeholder"><title>_ZNK12Unk_02080fc413func_0204d244Ev (src/unk_02046e5c, 24 B)</title></rect>
+<rect x="187.5" y="168.1" width="3.3" height="3.5" class="named"><title>_ZN17Visual3dChainView7getNextEv (src/unk_02046e5c, 26 B)</title></rect>
+<rect x="190.9" y="168.1" width="3.3" height="3.5" class="named"><title>_ZNSt10__list_impI17ResourceListEntrySaIS0_EE10push_frontERKS0_ (src/unk_02046e5c, 26 B)</title></rect>
+<rect x="173.4" y="171.5" width="3.3" height="3.2" class="named"><title>_ZNK12PooledString6lengthEv (src/unk_02046e5c, 24 B)</title></rect>
 <rect x="173.4" y="174.8" width="3.3" height="3.2" class="named"><title>_ZNSt13__vec_deleterI14ResourceHandleI10ModelTableESaIS2_EED2Ev (src/unk_02046e5c, 24 B)</title></rect>
 <rect x="173.4" y="178.0" width="3.3" height="3.2" class="named"><title>_ZNSt13__vec_deleterI14ResourceHandleI10ModelTableESaIS2_EED1Ev (src/unk_02046e5c, 24 B)</title></rect>
 <rect x="173.4" y="181.3" width="3.3" height="2.7" class="named"/>
 <rect x="173.4" y="184.0" width="3.3" height="2.7" class="named"/>
 <rect x="173.4" y="186.7" width="3.3" height="2.7" class="placeholder"/>
-<rect x="176.7" y="171.5" width="3.0" height="2.9" class="placeholder"/>
+<rect x="176.7" y="171.5" width="3.0" height="2.9" class="named"/>
 <rect x="179.7" y="171.5" width="3.0" height="2.9" class="named"/>
 <rect x="182.8" y="171.5" width="3.0" height="2.9" class="named"/>
 <rect x="185.8" y="171.5" width="3.0" height="2.9" class="named"/>
 <rect x="188.8" y="171.5" width="3.0" height="2.9" class="named"/>
 <rect x="191.8" y="171.5" width="2.4" height="2.9" class="named"/>
 <rect x="176.7" y="174.5" width="2.5" height="2.8" class="named"/>
-<rect x="176.7" y="177.3" width="2.5" height="2.8" class="placeholder"/>
+<rect x="176.7" y="177.3" width="2.5" height="2.8" class="named"/>
 <rect x="176.7" y="180.2" width="2.5" height="2.5" class="named"/>
 <rect x="176.7" y="182.6" width="2.5" height="2.5" class="named"/>
 <rect x="176.7" y="185.1" width="2.5" height="2.1" class="named"/>
@@ -404,25 +404,25 @@
 <rect x="181.4" y="179.5" width="2.1" height="2.5" class="named"/>
 <rect x="181.4" y="181.9" width="2.1" height="2.5" class="named"/>
 <rect x="181.4" y="184.4" width="2.1" height="2.5" class="named"/>
-<rect x="181.4" y="186.9" width="2.1" height="2.5" class="placeholder"/>
+<rect x="181.4" y="186.9" width="2.1" height="2.5" class="named"/>
 <rect x="183.5" y="177.0" width="2.5" height="1.7" class="named"/>
-<rect x="186.1" y="177.0" width="2.5" height="1.7" class="placeholder"/>
-<rect x="188.6" y="177.0" width="2.0" height="1.7" class="placeholder"/>
+<rect x="186.1" y="177.0" width="2.5" height="1.7" class="named"/>
+<rect x="188.6" y="177.0" width="2.0" height="1.7" class="named"/>
 <rect x="190.6" y="177.0" width="2.0" height="1.7" class="named"/>
-<rect x="192.7" y="177.0" width="1.5" height="1.7" class="placeholder"/>
+<rect x="192.7" y="177.0" width="1.5" height="1.7" class="named"/>
 <rect x="183.5" y="178.7" width="1.8" height="1.5" class="named"/>
 <rect x="183.5" y="180.2" width="1.8" height="1.5" class="named"/>
 <rect x="183.5" y="181.8" width="1.8" height="1.5" class="named"/>
 <rect x="183.5" y="183.3" width="1.8" height="1.5" class="named"/>
 <rect x="183.5" y="184.8" width="1.8" height="1.5" class="named"/>
 <rect x="183.5" y="186.3" width="1.8" height="1.5" class="named"/>
-<rect x="183.5" y="187.9" width="1.8" height="1.5" class="placeholder"/>
-<rect x="185.3" y="178.7" width="1.8" height="1.5" class="placeholder"/>
-<rect x="187.1" y="178.7" width="1.8" height="1.5" class="placeholder"/>
+<rect x="183.5" y="187.9" width="1.8" height="1.5" class="named"/>
+<rect x="185.3" y="178.7" width="1.8" height="1.5" class="named"/>
+<rect x="187.1" y="178.7" width="1.8" height="1.5" class="named"/>
 <rect x="188.8" y="178.7" width="1.8" height="1.5" class="named"/>
 <rect x="190.6" y="178.7" width="1.8" height="1.5" class="named"/>
 <rect x="192.4" y="178.7" width="1.8" height="1.5" class="named"/>
-<rect x="185.3" y="180.2" width="1.9" height="1.4" class="placeholder"/>
+<rect x="185.3" y="180.2" width="1.9" height="1.4" class="named"/>
 <rect x="187.2" y="180.2" width="1.9" height="1.4" class="named"/>
 <rect x="189.1" y="180.2" width="1.3" height="1.4" class="named"/>
 <rect x="190.4" y="180.2" width="1.3" height="1.4" class="named"/>
@@ -496,10 +496,10 @@
 <rect x="276.1" y="161.4" width="8.9" height="8.4" class="named"><title>_ZNSt13__vec_deleterI12CollisionHitSaIS0_EED2Ev (src/unk_020a58ac, 168 B)</title></rect>
 <rect x="266.7" y="169.8" width="9.3" height="8.0" class="named"><title>_ZNSt13__vec_deleterI12CollisionHitSaIS0_EED1Ev (src/unk_020a58ac, 168 B)</title></rect>
 <rect x="276.1" y="169.8" width="8.9" height="8.0" class="named"><title>_ZN10CarPhysics15setWheelContactEP8CarWheelRKSt6vectorI12CollisionHitSaIS3_EE (src/unk_020a58ac, 160 B)</title></rect>
-<rect x="266.7" y="177.8" width="8.0" height="5.8" class="placeholder"><title>_Z13func_020a21d0RK6FxVec3l (src/unk_020a58ac, 104 B)</title></rect>
+<rect x="266.7" y="177.8" width="8.0" height="5.8" class="named"><title>_Z8scaleVecRK6FxVec3l (src/unk_020a58ac, 104 B)</title></rect>
 <rect x="266.7" y="183.6" width="8.0" height="5.8" class="named"><title>_ZmlIlE6FxVec3T_RKS0_ (src/unk_020a58ac, 104 B)</title></rect>
 <rect x="274.7" y="177.8" width="5.9" height="6.6" class="named"><title>_ZNSt13__vec_deleterI12CollisionHitSaIS0_EE8allocateEmN10Metrowerks8int2typeILi1EEE (src/unk_020a58ac, 88 B)</title></rect>
-<rect x="280.6" y="177.8" width="4.3" height="6.6" class="placeholder"><title>_Z13func_020a2190RK6FxVec3S1_ (src/unk_020a58ac, 64 B)</title></rect>
+<rect x="280.6" y="177.8" width="4.3" height="6.6" class="named"><title>_Z6subVecRK6FxVec3S1_ (src/unk_020a58ac, 64 B)</title></rect>
 <rect x="274.7" y="184.3" width="4.2" height="5.0" class="named"><title>_ZN10CarPhysics4initERK6NameIdI12GeneralNamesE (src/unk_020a58ac, 48 B)</title></rect>
 <rect x="278.9" y="184.3" width="4.2" height="2.9" class="named"/>
 <rect x="278.9" y="187.3" width="4.2" height="2.1" class="named"/>
@@ -539,7 +539,7 @@
 <rect x="352.8" y="172.9" width="7.8" height="5.2" class="named"><title>_ZN11TrackEditor13syncRaceTrackEv (src/unk_020986dc, 92 B)</title></rect>
 <rect x="345.0" y="178.1" width="6.0" height="5.9" class="named"><title>_ZN11TrackEditor11fadeToStateElii (src/unk_020986dc, 80 B)</title></rect>
 <rect x="345.0" y="184.0" width="6.0" height="5.4" class="named"><title>_ZN11TrackEditor13pickTestStartEv (src/unk_020986dc, 72 B)</title></rect>
-<rect x="350.9" y="178.1" width="5.0" height="4.2" class="placeholder"><title>_ZN21Unk_0209d25c_e598Elem13func_0209d150Ev (src/unk_020986dc, 48 B)</title></rect>
+<rect x="350.9" y="178.1" width="5.0" height="4.2" class="named"><title>_ZN14TrackPieceView8getModelEv (src/unk_020986dc, 48 B)</title></rect>
 <rect x="356.0" y="178.1" width="4.6" height="4.2" class="named"><title>_ZN6RefPtrI17EditorGridOverlayED1Ev (src/unk_020986dc, 44 B)</title></rect>
 <rect x="350.9" y="182.3" width="4.8" height="3.7" class="named"><title>_ZN11TrackEditor10toggleGridEv (src/unk_020986dc, 40 B)</title></rect>
 <rect x="350.9" y="186.0" width="4.8" height="3.4" class="named"><title>_ZN11TrackEditor12onFinishLineEi (src/unk_020986dc, 36 B)</title></rect>
@@ -567,17 +567,17 @@
 <rect x="360.6" y="178.5" width="13.2" height="10.9" class="named"><title>_ZN16RaceResultScreen10saveRecordEv (src/unk_020bdbf0, 324 B)</title></rect>
 <rect x="373.8" y="126.6" width="11.8" height="11.9" class="named"><title>_ZN21QuickRaceResultScreen5leaveEi (src/unk_020bdbf0, 316 B)</title></rect>
 <rect x="385.6" y="126.6" width="11.5" height="11.9" class="named"><title>_ZN16RaceResultScreen15getNetworkMedalEl (src/unk_020bdbf0, 308 B)</title></rect>
-<rect x="397.1" y="126.6" width="10.4" height="11.9" class="named"><title>_ZN18PuzzleResultScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020bdbf0, 280 B)</title></rect>
-<rect x="407.6" y="126.6" width="10.4" height="11.9" class="named"><title>_ZN20RaceModeResultScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020bdbf0, 280 B)</title></rect>
-<rect x="418.0" y="126.6" width="10.3" height="11.9" class="named"><title>_ZN20PlatformResultScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020bdbf0, 276 B)</title></rect>
+<rect x="397.1" y="126.6" width="10.4" height="11.9" class="named"><title>_ZN18PuzzleResultScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020bdbf0, 280 B)</title></rect>
+<rect x="407.6" y="126.6" width="10.4" height="11.9" class="named"><title>_ZN20RaceModeResultScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020bdbf0, 280 B)</title></rect>
+<rect x="418.0" y="126.6" width="10.3" height="11.9" class="named"><title>_ZN20PlatformResultScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020bdbf0, 276 B)</title></rect>
 <rect x="373.8" y="138.5" width="10.4" height="10.7" class="named"><title>_ZN16RaceResultScreen11startReplayEv (src/unk_020bdbf0, 252 B)</title></rect>
-<rect x="373.8" y="149.3" width="10.4" height="10.2" class="named"><title>_ZN21NetworkNextRaceScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020bdbf0, 240 B)</title></rect>
+<rect x="373.8" y="149.3" width="10.4" height="10.2" class="named"><title>_ZN21NetworkNextRaceScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020bdbf0, 240 B)</title></rect>
 <rect x="373.8" y="159.5" width="10.4" height="10.1" class="named"><title>_ZN16RaceResultScreen13addWinnerTextE7Unk_PtrI4MenuEiPKc (src/unk_020bdbf0, 236 B)</title></rect>
 <rect x="373.8" y="169.6" width="10.4" height="9.9" class="named"><title>_ZN23NetworkRaceResultScreen13checkMatchWonEv (src/unk_020bdbf0, 232 B)</title></rect>
 <rect x="373.8" y="179.5" width="10.4" height="9.9" class="named"><title>_ZN16RaceResultScreen9saveMedalEm (src/unk_020bdbf0, 232 B)</title></rect>
 <rect x="384.2" y="138.5" width="10.7" height="9.5" class="named"><title>_ZSt16__selection_sortISt15__wrap_iteratorISt6vectorI15NetworkRaceRankSaIS2_EEPS2_EEvT_S7_ (src/unk_020bdbf0, 230 B)</title></rect>
-<rect x="395.0" y="138.5" width="9.1" height="9.5" class="named"><title>_ZN21QuickRaceResultScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020bdbf0, 196 B)</title></rect>
-<rect x="404.1" y="138.5" width="8.4" height="9.5" class="named"><title>_ZN19HotSeatResultScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020bdbf0, 180 B)</title></rect>
+<rect x="395.0" y="138.5" width="9.1" height="9.5" class="named"><title>_ZN21QuickRaceResultScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020bdbf0, 196 B)</title></rect>
+<rect x="404.1" y="138.5" width="8.4" height="9.5" class="named"><title>_ZN19HotSeatResultScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020bdbf0, 180 B)</title></rect>
 <rect x="412.5" y="138.5" width="8.0" height="9.5" class="named"><title>_ZN16RaceResultScreen5leaveEi (src/unk_020bdbf0, 172 B)</title></rect>
 <rect x="420.5" y="138.5" width="7.8" height="9.5" class="named"><title>_ZN23NetworkRaceResultScreenC1Ev (src/unk_020bdbf0, 168 B)</title></rect>
 <rect x="384.2" y="148.1" width="7.8" height="8.7" class="named"><title>_ZN23NetworkRaceResultScreen9freeMenusE7Unk_PtrI4MenuES2_ (src/unk_020bdbf0, 152 B)</title></rect>
@@ -708,9 +708,9 @@
 <rect x="464.9" y="184.5" width="5.1" height="4.9" class="named"><title>_Z11nameToAsciiPKttPc (src/unk_0206472c, 56 B)</title></rect>
 <rect x="470.0" y="163.2" width="5.4" height="4.6" class="named"><title>_Z16preSleepCallbackPv (src/unk_0206472c, 56 B)</title></rect>
 <rect x="475.4" y="163.2" width="5.4" height="4.6" class="named"><title>_Z19createWirelessLayerv (src/unk_0206472c, 56 B)</title></rect>
-<rect x="480.8" y="163.2" width="5.4" height="4.6" class="named"><title>_ZN16MessageQueueIter3vf1Ei (src/unk_0206472c, 56 B)</title></rect>
+<rect x="480.8" y="163.2" width="5.4" height="4.6" class="named"><title>_ZN16MessageQueueIter7advanceEi (src/unk_0206472c, 56 B)</title></rect>
 <rect x="486.2" y="163.2" width="4.6" height="4.6" class="named"><title>_Z16getWirelessLayerv (src/unk_0206472c, 48 B)</title></rect>
-<rect x="490.9" y="163.2" width="4.6" height="4.6" class="named"><title>_ZN16MessageQueueIter3vf0Ei (src/unk_0206472c, 48 B)</title></rect>
+<rect x="490.9" y="163.2" width="4.6" height="4.6" class="named"><title>_ZN16MessageQueueIter4nextEi (src/unk_0206472c, 48 B)</title></rect>
 <rect x="470.0" y="167.8" width="4.1" height="4.8" class="placeholder"><title>__sinit_unk_0206472c.cpp (src/unk_0206472c, 44 B)</title></rect>
 <rect x="470.0" y="172.5" width="4.1" height="4.8" class="named"><title>_ZN13WirelessLayer7isChildEv (src/unk_0206472c, 44 B)</title></rect>
 <rect x="470.0" y="177.3" width="4.1" height="4.3" class="named"><title>_ZN17WirelessLayerBaseD0Ev (src/unk_0206472c, 40 B)</title></rect>
@@ -799,9 +799,9 @@
 <rect x="23.1" y="254.2" width="10.8" height="11.5" class="named"><title>_ZN13CollisionMeshC1Ev (src/unk_02069814, 280 B)</title></rect>
 <rect x="23.1" y="265.6" width="10.8" height="10.5" class="named"><title>_ZN13CollisionMesh22queryTrianglesInSphereEPK15CollisionSpherePSt6vectorImSaImEE (src/unk_02069814, 256 B)</title></rect>
 <rect x="33.9" y="216.8" width="10.3" height="9.5" class="named"><title>_ZN13CollisionMeshD0Ev (src/unk_02069814, 220 B)</title></rect>
-<rect x="44.2" y="216.8" width="10.1" height="9.5" class="named"><title>collectCellTriangles (src/unk_02069814, 216 B)</title></rect>
+<rect x="44.2" y="216.8" width="10.1" height="9.5" class="named"><title>_Z20collectCellTrianglesPmP13CollisionMesh (src/unk_02069814, 216 B)</title></rect>
 <rect x="54.3" y="216.8" width="10.1" height="9.5" class="named"><title>_ZN13CollisionMeshD1Ev (src/unk_02069814, 216 B)</title></rect>
-<rect x="64.4" y="216.8" width="9.2" height="9.5" class="named"><title>addTriangleToCell (src/unk_02069814, 196 B)</title></rect>
+<rect x="64.4" y="216.8" width="9.2" height="9.5" class="named"><title>_Z17addTriangleToCellPmP13CollisionMesh (src/unk_02069814, 196 B)</title></rect>
 <rect x="73.6" y="216.8" width="7.3" height="9.5" class="named"><title>_ZNKSs7compareEmmPKcm (src/unk_02069814, 156 B)</title></rect>
 <rect x="80.9" y="216.8" width="7.1" height="9.5" class="named"><title>_ZN18CollisionMeshTable6createERK6NameIdI13GraphicsNamesEi (src/unk_02069814, 152 B)</title></rect>
 <rect x="33.9" y="226.3" width="8.4" height="7.8" class="named"><title>_ZNSt13__vec_deleterI15CollisionVertexSaIS0_EE15reallocate_copyEm (src/unk_02069814, 148 B)</title></rect>
@@ -1100,19 +1100,19 @@
 <rect x="36.3" y="421.2" width="20.8" height="22.6" class="named"><title>_ZN16SavedTrackScreen9makeMenusE7Unk_PtrI4MenuES2_ (src/unk_020c70c0, 1060 B)</title></rect>
 <rect x="57.1" y="421.2" width="16.1" height="22.6" class="named"><title>_ZSt9__sort132ISt16reverse_iteratorISt15__wrap_iteratorISt6vectorI8MenuItemSaIS3_EEPS3_EEPFbS3_S3_EEvT_SL_SL_T0_ (src/unk_020c70c0, 822 B)</title></rect>
 <rect x="73.3" y="421.2" width="14.7" height="22.6" class="named"><title>_ZSt9__sort132ISt15__wrap_iteratorISt6vectorI8MenuItemSaIS2_EEPS2_EPFbS2_S2_EEvT_S9_S9_T0_ (src/unk_020c70c0, 750 B)</title></rect>
-<rect x="36.3" y="443.8" width="15.9" height="18.5" class="named"><title>_ZN16SavedTrackScreen8onButtonEl (src/unk_020c70c0, 664 B)</title></rect>
+<rect x="36.3" y="443.8" width="15.9" height="18.5" class="named"><title>_ZN16SavedTrackScreen13onOtherResultEl (src/unk_020c70c0, 664 B)</title></rect>
 <rect x="36.3" y="462.3" width="15.9" height="12.8" class="named"><title>_ZN16SavedTrackScreenD0Ev (src/unk_020c70c0, 460 B)</title></rect>
 <rect x="36.3" y="475.1" width="15.9" height="12.6" class="named"><title>_ZN16SavedTrackScreenD1Ev (src/unk_020c70c0, 452 B)</title></rect>
 <rect x="52.2" y="443.8" width="13.2" height="14.4" class="named"><title>_ZN16SavedTrackScreen15showItemDetailsEm (src/unk_020c70c0, 428 B)</title></rect>
 <rect x="65.5" y="443.8" width="11.5" height="14.4" class="named"><title>_ZN16SavedTrackScreen10saveLayersEv (src/unk_020c70c0, 372 B)</title></rect>
 <rect x="77.0" y="443.8" width="11.0" height="14.4" class="named"><title>_ZN16SavedTrackScreen5leaveEi (src/unk_020c70c0, 356 B)</title></rect>
-<rect x="52.2" y="458.1" width="11.4" height="10.9" class="named"><title>_ZN16SavedTrackScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020c70c0, 280 B)</title></rect>
+<rect x="52.2" y="458.1" width="11.4" height="10.9" class="named"><title>_ZN16SavedTrackScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020c70c0, 280 B)</title></rect>
 <rect x="52.2" y="469.0" width="11.4" height="10.2" class="named"><title>_ZSt4swapI8MenuItemEvRT_S2_ (src/unk_020c70c0, 262 B)</title></rect>
 <rect x="52.2" y="479.3" width="11.4" height="8.5" class="named"><title>_ZSt16__selection_sortISt16reverse_iteratorISt15__wrap_iteratorISt6vectorI8MenuItemSaIS3_EEPS3_EEPFbS3_S3_EEvT_SL_T0_ (src/unk_020c70c0, 218 B)</title></rect>
 <rect x="63.6" y="458.1" width="8.5" height="11.3" class="named"><title>_ZN16SavedTrackScreen13restoreLayersEv (src/unk_020c70c0, 216 B)</title></rect>
 <rect x="72.1" y="458.1" width="8.1" height="11.3" class="named"><title>_ZSt16__selection_sortISt15__wrap_iteratorISt6vectorI8MenuItemSaIS2_EEPS2_EPFbS2_S2_EEvT_S9_T0_ (src/unk_020c70c0, 206 B)</title></rect>
 <rect x="80.2" y="458.1" width="7.8" height="11.3" class="named"><title>compareSavedTracksByDate (src/unk_020c70c0, 200 B)</title></rect>
-<rect x="63.6" y="469.5" width="7.9" height="10.2" class="named"><title>_ZN16SavedTrackScreen8addEntryEPSt6vectorI8MenuItemSaIS0_EEii (src/unk_020c70c0, 180 B)</title></rect>
+<rect x="63.6" y="469.5" width="7.9" height="10.2" class="named"><title>_ZN16SavedTrackScreen8addEntryEPSt6vectorI8MenuItemSaIS1_EEii (src/unk_020c70c0, 180 B)</title></rect>
 <rect x="63.6" y="479.6" width="7.9" height="8.1" class="named"><title>_ZN16SavedTrackScreenC2Em (src/unk_020c70c0, 144 B)</title></rect>
 <rect x="71.5" y="469.5" width="8.7" height="6.6" class="named"><title>__sinit_020d425c (src/unk_020c70c0, 128 B)</title></rect>
 <rect x="80.2" y="469.5" width="7.9" height="6.6" class="named"><title>_ZN16SavedTrackScreen5enterEi (src/unk_020c70c0, 116 B)</title></rect>
@@ -1160,7 +1160,7 @@
 <rect x="50.9" y="534.3" width="7.7" height="9.2" class="named"><title>_ZN25Visual2dSpriteContextFast8freeVramEv (src/unk_02081fd0, 160 B)</title></rect>
 <rect x="50.9" y="543.5" width="7.7" height="9.2" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI15SpriteAnimTableESaIS2_EE6appendEmRKS2_N10Metrowerks8int2typeILi0EEE (src/unk_02081fd0, 160 B)</title></rect>
 <rect x="58.6" y="524.9" width="8.5" height="7.5" class="named"><title>_ZN25Visual2dSpriteContextFast13reportMissingEPKc (src/unk_02081fd0, 144 B)</title></rect>
-<rect x="58.6" y="532.4" width="8.5" height="7.1" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI15SpriteAnimTableESaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE (src/unk_02081fd0, 136 B)</title></rect>
+<rect x="58.6" y="532.4" width="8.5" height="7.1" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI15SpriteAnimTableERSaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE (src/unk_02081fd0, 136 B)</title></rect>
 <rect x="58.6" y="539.6" width="8.5" height="6.7" class="named"><title>_ZNSt20__vec_deleter_helperI13ResourceEntryI15SpriteAnimTableERSaIS2_EE23move_construct_to_beginEPS2_S6_N10Metrowerks8int2typeILi0EEE (src/unk_02081fd0, 128 B)</title></rect>
 <rect x="58.6" y="546.2" width="8.5" height="6.5" class="named"><title>_ZN25Visual2dSpriteContextFast12getCellCharsEPPhPm (src/unk_02081fd0, 124 B)</title></rect>
 <rect x="67.1" y="524.9" width="7.2" height="6.4" class="named"><title>_ZNSt13__vec_deleterI12VramTransferRSaIS0_EE8allocateEmN10Metrowerks8int2typeILi1EEE (src/unk_02081fd0, 104 B)</title></rect>
@@ -1175,7 +1175,7 @@
 <rect x="74.2" y="537.0" width="7.1" height="5.3" class="named"><title>_ZN13ResourceTableI18SpritePaletteTableE10removeUserERK6NameIdI11SpriteNamesE (src/unk_02081fd0, 84 B)</title></rect>
 <rect x="81.3" y="537.0" width="6.7" height="5.3" class="named"><title>getFirstVramTransfer (src/unk_02081fd0, 80 B)</title></rect>
 <rect x="74.2" y="542.3" width="6.0" height="5.4" class="named"><title>_ZNSt20__vec_deleter_helperI12VramTransferRSaIS0_EED1Ev (src/unk_02081fd0, 72 B)</title></rect>
-<rect x="74.2" y="547.7" width="6.0" height="5.1" class="named"><title>_ZNSt13__vec_deleterItSaItEED2Ev (src/unk_02081fd0, 68 B)</title></rect>
+<rect x="74.2" y="547.7" width="6.0" height="5.1" class="named"><title>_ZNSt13__vec_deleterI12VramTransferSaIS0_EED1Ev (src/unk_02081fd0, 68 B)</title></rect>
 <rect x="80.2" y="542.3" width="4.0" height="7.0" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI15SpriteAnimTableERSaIS2_EE5clearEv (src/unk_02081fd0, 64 B)</title></rect>
 <rect x="84.2" y="542.3" width="3.8" height="7.0" class="named"><title>_ZNSt13__vec_deleterI12VramTransferSaIS0_EE13sub_push_backERKS0_N10Metrowerks8int2typeILi1EEE (src/unk_02081fd0, 60 B)</title></rect>
 <rect x="80.2" y="549.3" width="4.7" height="3.4" class="named"><title>_ZN25Visual2dSpriteContextFast7getCellEv (src/unk_02081fd0, 36 B)</title></rect>
@@ -1347,8 +1347,8 @@
 <rect x="210.6" y="256.4" width="6.7" height="3.4" class="named"><title>makeDownButton (src/unk_020aca90, 52 B)</title></rect>
 <rect x="210.6" y="259.9" width="6.7" height="3.4" class="named"><title>makeUpButton (src/unk_020aca90, 52 B)</title></rect>
 <rect x="217.3" y="256.4" width="6.4" height="3.6" class="named"><title>makeAButton (src/unk_020aca90, 52 B)</title></rect>
-<rect x="217.3" y="260.0" width="6.4" height="3.3" class="placeholder"><title>func_020acabc (src/unk_020aca90, 48 B)</title></rect>
-<rect x="223.8" y="256.4" width="5.9" height="3.6" class="placeholder"><title>func_020acaec (src/unk_020aca90, 48 B)</title></rect>
+<rect x="217.3" y="260.0" width="6.4" height="3.3" class="named"><title>makeSubtitle (src/unk_020aca90, 48 B)</title></rect>
+<rect x="223.8" y="256.4" width="5.9" height="3.6" class="named"><title>makeSubtitleByName (src/unk_020aca90, 48 B)</title></rect>
 <rect x="223.8" y="260.0" width="5.9" height="3.3" class="named"><title>makeKeyboard (src/unk_020aca90, 44 B)</title></rect>
 <rect x="229.7" y="256.4" width="3.4" height="5.3" class="named"><title>_ZN13UiSpriteTableC1Ev (src/unk_020aca90, 40 B)</title></rect>
 <rect x="229.7" y="261.7" width="3.4" height="1.6" class="placeholder"/>
@@ -1400,7 +1400,7 @@
 <rect x="318.6" y="236.6" width="18.3" height="15.1" class="named"><title>_ZSt4sortISt15__wrap_iteratorISt6vectorI17HotSeatPanelEntrySaIS2_EEPS2_EEvT_S7_ (src/unk_020b536c, 620 B)</title></rect>
 <rect x="318.6" y="251.6" width="18.3" height="11.7" class="named"><title>_ZN12HotSeatPanel9updateBarEi (src/unk_020b536c, 480 B)</title></rect>
 <rect x="336.9" y="214.9" width="17.1" height="12.2" class="named"><title>_ZSt9__sort132ISt15__wrap_iteratorISt6vectorI17HotSeatPanelEntrySaIS2_EEPS2_EEvT_S7_S7_ (src/unk_020b536c, 468 B)</title></rect>
-<rect x="354.0" y="214.9" width="14.7" height="12.2" class="named"><title>_ZN12HotSeatPanelD2Ev (src/unk_020b536c, 404 B)</title></rect>
+<rect x="354.0" y="214.9" width="14.7" height="12.2" class="named"><title>_ZN12HotSeatPanelD1Ev (src/unk_020b536c, 404 B)</title></rect>
 <rect x="336.9" y="227.0" width="10.8" height="14.1" class="named"><title>_ZN12HotSeatPanel11showNoTriesEi (src/unk_020b536c, 344 B)</title></rect>
 <rect x="347.7" y="227.0" width="10.8" height="14.1" class="named"><title>_ZN12HotSeatPanel13showOutOfTimeEi (src/unk_020b536c, 344 B)</title></rect>
 <rect x="358.5" y="227.0" width="10.2" height="14.1" class="named"><title>_ZN12HotSeatPanel9showStartEi (src/unk_020b536c, 324 B)</title></rect>
@@ -1594,7 +1594,7 @@
 <rect x="432.5" y="189.4" width="63.0" height="74.0" class="unit"><title>src/unk_02060e30</title></rect>
 <rect x="88.0" y="263.3" width="18.2" height="36.3" class="named"><title>_ZN16TrimeshPrimitive16intersectSegmentEPK16CollisionSegmentP12CollisionHit (src/unk_0206daa8, 1488 B)</title></rect>
 <rect x="88.0" y="299.6" width="18.2" height="16.6" class="named"><title>_ZN16TrimeshPrimitiveC1E6NameIdI13GraphicsNamesEm (src/unk_0206daa8, 680 B)</title></rect>
-<rect x="88.0" y="316.2" width="18.2" height="12.1" class="named"><title>_ZN16TrimeshPrimitive9debugDrawEmm (src/unk_0206daa8, 496 B)</title></rect>
+<rect x="88.0" y="316.2" width="18.2" height="12.1" class="named"><title>_ZN16TrimeshPrimitive9drawDebugEmm (src/unk_0206daa8, 496 B)</title></rect>
 <rect x="106.2" y="263.3" width="15.7" height="13.5" class="named"><title>__sinit_020d38bc (src/unk_0206daa8, 480 B)</title></rect>
 <rect x="122.0" y="263.3" width="15.7" height="13.5" class="named"><title>_ZNSt13__vec_deleterI13ShapeMaterialSaIS0_EE14append_reallocEmRKS0_ (src/unk_0206daa8, 480 B)</title></rect>
 <rect x="137.7" y="263.3" width="15.7" height="13.5" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI18CollisionMeshTableESaIS2_EE14append_reallocEmRKS2_ (src/unk_0206daa8, 480 B)</title></rect>
@@ -1655,7 +1655,7 @@
 <rect x="147.1" y="371.1" width="6.4" height="8.4" class="named"><title>_ZN19TrackSettingsScreenC1Ev (src/unk_020c2230, 120 B)</title></rect>
 <rect x="147.1" y="379.4" width="6.4" height="5.0" class="named"><title>_ZN7Unk_PtrI10ChoiceNodeED1Ev (src/unk_020c2230, 72 B)</title></rect>
 <rect x="147.1" y="384.5" width="3.4" height="4.2" class="named"><title>_ZN19TrackSettingsScreen15onConfirmNoItemEv (src/unk_020c2230, 32 B)</title></rect>
-<rect x="150.5" y="384.5" width="3.0" height="4.2" class="placeholder"/>
+<rect x="150.5" y="384.5" width="3.0" height="4.2" class="named"/>
 <rect x="147.1" y="388.6" width="2.4" height="2.2" class="named"/>
 <rect x="149.5" y="388.6" width="2.0" height="2.2" class="named"/>
 <rect x="151.5" y="388.6" width="2.0" height="2.2" class="named"/>
@@ -1681,7 +1681,7 @@
 <rect x="144.0" y="443.1" width="4.8" height="7.8" class="named"><title>_ZN13ResourceTableI12MapCharTableE10removeUserERK6NameIdI8MapNamesE (src/unk_0207eacc, 84 B)</title></rect>
 <rect x="148.7" y="443.1" width="4.8" height="7.8" class="named"><title>_ZN13ResourceTableI14MapScreenTableE10removeUserERK6NameIdI8MapNamesE (src/unk_0207eacc, 84 B)</title></rect>
 <rect x="88.0" y="390.9" width="65.5" height="60.1" class="unit"><title>src/unk_0207eacc</title></rect>
-<rect x="88.0" y="451.0" width="12.8" height="17.9" class="named"><title>_ZN14CollisionWorld9debugDrawEmm (src/unk_0205e334, 516 B)</title></rect>
+<rect x="88.0" y="451.0" width="12.8" height="17.9" class="named"><title>_ZN14CollisionWorld9drawDebugEmm (src/unk_0205e334, 516 B)</title></rect>
 <rect x="88.0" y="468.8" width="12.8" height="14.3" class="named"><title>_ZN14CollisionWorld12queueSegmentEPK16CollisionSegmentPSt6vectorI12CollisionHitSaIS4_EE (src/unk_0205e334, 412 B)</title></rect>
 <rect x="88.0" y="483.1" width="12.8" height="14.3" class="named"><title>_ZNSt13__vec_deleterI13QueuedSegmentSaIS0_EE14append_reallocEmRKS0_ (src/unk_0205e334, 412 B)</title></rect>
 <rect x="88.0" y="497.4" width="12.8" height="13.2" class="named"><title>_ZNSt13__vec_deleterI6RefPtrI14CollisionShapeESaIS2_EE14append_reallocEmRKS2_ (src/unk_0205e334, 380 B)</title></rect>
@@ -1781,7 +1781,7 @@
 <rect x="125.4" y="525.3" width="9.4" height="8.9" class="named"><title>_ZN11Application11getInstanceEv (src/unk_0203df5c, 188 B)</title></rect>
 <rect x="134.8" y="525.3" width="6.8" height="8.9" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI11ScriptTableESaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE (src/unk_0203df5c, 136 B)</title></rect>
 <rect x="141.7" y="525.3" width="6.0" height="8.9" class="named"><title>_ZN9NameTableI11ScriptNamesEC1Ev (src/unk_0203df5c, 120 B)</title></rect>
-<rect x="147.7" y="525.3" width="5.8" height="8.9" class="placeholder"><title>_ZN12Unk_02006a407reserveEm (src/unk_0203df5c, 116 B)</title></rect>
+<rect x="147.7" y="525.3" width="5.8" height="8.9" class="named"><title>_ZN16NameTableStorage7reserveEm (src/unk_0203df5c, 116 B)</title></rect>
 <rect x="115.4" y="534.2" width="6.7" height="7.7" class="named"><title>_ZN13ResourceEntryI11ScriptTableEC1ERKS1_ (src/unk_0203df5c, 116 B)</title></rect>
 <rect x="115.4" y="541.9" width="6.7" height="6.6" class="named"><title>_ZNSt13__vec_deleterI13ResourceEntryI11ScriptTableESaIS2_EE21move_construct_to_endEPS2_S5_N10Metrowerks8int2typeILi0EEE (src/unk_0203df5c, 100 B)</title></rect>
 <rect x="115.4" y="548.5" width="6.7" height="6.1" class="named"><title>_ZN9NameTableI11ScriptNamesE6lookupEi (src/unk_0203df5c, 92 B)</title></rect>
@@ -1811,25 +1811,25 @@
 <rect x="150.2" y="545.5" width="3.3" height="4.3" class="named"><title>_ZN15ApplicationBaseD0Ev (src/unk_0203df5c, 32 B)</title></rect>
 <rect x="133.8" y="549.8" width="3.7" height="3.3" class="named"><title>_ZN14Visual2dSprite14setPaletteNameERK6NameIdI11SpriteNamesE (src/unk_0203df5c, 28 B)</title></rect>
 <rect x="133.8" y="553.2" width="3.7" height="3.3" class="named"><title>_ZN14Visual2dSprite12setCharsNameERK6NameIdI11SpriteNamesE (src/unk_0203df5c, 28 B)</title></rect>
-<rect x="133.8" y="556.5" width="3.7" height="3.3" class="placeholder"><title>_ZN9NameTableI9AnimNamesE12Unk_02006a30C1Ev (src/unk_0203df5c, 28 B)</title></rect>
+<rect x="133.8" y="556.5" width="3.7" height="3.3" class="named"><title>_ZN9NameTableI9AnimNamesE16NormalizeOptionsC1Ev (src/unk_0203df5c, 28 B)</title></rect>
 <rect x="133.8" y="559.8" width="3.7" height="3.3" class="placeholder"><title>_ZN9NameTableI9AnimNamesE12Unk_02006a70C1Ev (src/unk_0203df5c, 28 B)</title></rect>
-<rect x="133.8" y="563.2" width="3.7" height="3.3" class="placeholder"><title>_ZN9NameTableI13GraphicsNamesE12Unk_02006a30C1Ev (src/unk_0203df5c, 28 B)</title></rect>
+<rect x="133.8" y="563.2" width="3.7" height="3.3" class="named"><title>_ZN9NameTableI13GraphicsNamesE16NormalizeOptionsC1Ev (src/unk_0203df5c, 28 B)</title></rect>
 <rect x="137.5" y="549.8" width="3.2" height="3.9" class="placeholder"><title>_ZN9NameTableI13GraphicsNamesE12Unk_02006a70C1Ev (src/unk_0203df5c, 28 B)</title></rect>
-<rect x="140.7" y="549.8" width="3.2" height="3.9" class="placeholder"><title>_ZN9NameTableI10SoundNamesE12Unk_02006a30C1Ev (src/unk_0203df5c, 28 B)</title></rect>
+<rect x="140.7" y="549.8" width="3.2" height="3.9" class="named"><title>_ZN9NameTableI10SoundNamesE16NormalizeOptionsC1Ev (src/unk_0203df5c, 28 B)</title></rect>
 <rect x="143.9" y="549.8" width="3.2" height="3.9" class="placeholder"><title>_ZN9NameTableI10SoundNamesE12Unk_02006a70C1Ev (src/unk_0203df5c, 28 B)</title></rect>
-<rect x="147.1" y="549.8" width="3.2" height="3.9" class="placeholder"><title>_ZN9NameTableI8XmlNamesE12Unk_02006a30C1Ev (src/unk_0203df5c, 28 B)</title></rect>
+<rect x="147.1" y="549.8" width="3.2" height="3.9" class="named"><title>_ZN9NameTableI8XmlNamesE16NormalizeOptionsC1Ev (src/unk_0203df5c, 28 B)</title></rect>
 <rect x="150.3" y="549.8" width="3.2" height="3.9" class="placeholder"><title>_ZN9NameTableI8XmlNamesE12Unk_02006a70C1Ev (src/unk_0203df5c, 28 B)</title></rect>
-<rect x="137.5" y="553.7" width="3.9" height="3.2" class="placeholder"><title>_ZN9NameTableI10LayerNamesE12Unk_02006a30C1Ev (src/unk_0203df5c, 28 B)</title></rect>
+<rect x="137.5" y="553.7" width="3.9" height="3.2" class="named"><title>_ZN9NameTableI10LayerNamesE16NormalizeOptionsC1Ev (src/unk_0203df5c, 28 B)</title></rect>
 <rect x="137.5" y="556.9" width="3.9" height="3.2" class="placeholder"><title>_ZN9NameTableI10LayerNamesE12Unk_02006a70C1Ev (src/unk_0203df5c, 28 B)</title></rect>
-<rect x="137.5" y="560.1" width="3.9" height="3.2" class="placeholder"><title>_ZN9NameTableI11ScriptNamesE12Unk_02006a30C1Ev (src/unk_0203df5c, 28 B)</title></rect>
+<rect x="137.5" y="560.1" width="3.9" height="3.2" class="named"><title>_ZN9NameTableI11ScriptNamesE16NormalizeOptionsC1Ev (src/unk_0203df5c, 28 B)</title></rect>
 <rect x="137.5" y="563.3" width="3.9" height="3.2" class="placeholder"><title>_ZN9NameTableI11ScriptNamesE12Unk_02006a70C1Ev (src/unk_0203df5c, 28 B)</title></rect>
-<rect x="141.4" y="553.7" width="4.0" height="3.1" class="placeholder"><title>_ZN9NameTableI12Unk_020f35fcE12Unk_02006a30C1Ev (src/unk_0203df5c, 28 B)</title></rect>
+<rect x="141.4" y="553.7" width="4.0" height="3.1" class="placeholder"><title>_ZN9NameTableI12Unk_020f35fcE16NormalizeOptionsC1Ev (src/unk_0203df5c, 28 B)</title></rect>
 <rect x="145.4" y="553.7" width="4.0" height="3.1" class="placeholder"><title>_ZN9NameTableI12Unk_020f35fcE12Unk_02006a70C1Ev (src/unk_0203df5c, 28 B)</title></rect>
-<rect x="149.5" y="553.7" width="4.0" height="3.1" class="placeholder"><title>_ZN9NameTableI8MapNamesE12Unk_02006a30C1Ev (src/unk_0203df5c, 28 B)</title></rect>
+<rect x="149.5" y="553.7" width="4.0" height="3.1" class="named"><title>_ZN9NameTableI8MapNamesE16NormalizeOptionsC1Ev (src/unk_0203df5c, 28 B)</title></rect>
 <rect x="141.4" y="556.8" width="3.8" height="3.2" class="placeholder"><title>_ZN9NameTableI8MapNamesE12Unk_02006a70C1Ev (src/unk_0203df5c, 28 B)</title></rect>
-<rect x="141.4" y="560.0" width="3.8" height="3.2" class="placeholder"><title>_ZN9NameTableI11SpriteNamesE12Unk_02006a30C1Ev (src/unk_0203df5c, 28 B)</title></rect>
+<rect x="141.4" y="560.0" width="3.8" height="3.2" class="named"><title>_ZN9NameTableI11SpriteNamesE16NormalizeOptionsC1Ev (src/unk_0203df5c, 28 B)</title></rect>
 <rect x="141.4" y="563.3" width="3.8" height="3.2" class="placeholder"><title>_ZN9NameTableI11SpriteNamesE12Unk_02006a70C1Ev (src/unk_0203df5c, 28 B)</title></rect>
-<rect x="145.3" y="556.8" width="4.4" height="2.8" class="placeholder"/>
+<rect x="145.3" y="556.8" width="4.4" height="2.8" class="named"/>
 <rect x="149.7" y="556.8" width="3.8" height="2.8" class="named"/>
 <rect x="145.3" y="559.6" width="2.1" height="3.5" class="named"/>
 <rect x="145.3" y="563.1" width="2.1" height="3.5" class="named"/>
@@ -1995,7 +1995,7 @@
 <rect x="323.9" y="309.2" width="7.5" height="4.8" class="named"><title>_ZNSt13__vec_deleterI15RaceSetupPlayerSaIS0_EE8allocateEmN10Metrowerks8int2typeILi1EEE (src/unk_02093890, 80 B)</title></rect>
 <rect x="331.4" y="295.8" width="5.5" height="5.8" class="named"><title>raceSetupReset (src/unk_02093890, 72 B)</title></rect>
 <rect x="336.9" y="295.8" width="5.5" height="5.8" class="named"><title>_ZNSt20__vec_deleter_helperI15RaceSetupPlayerRSaIS0_EED1Ev (src/unk_02093890, 72 B)</title></rect>
-<rect x="331.4" y="301.7" width="5.8" height="5.2" class="named"><title>_ZNSt13__vec_deleterI15RaceSetupPlayerSaIS0_EED2Ev (src/unk_02093890, 68 B)</title></rect>
+<rect x="331.4" y="301.7" width="5.8" height="5.2" class="named"><title>_ZNSt13__vec_deleterI15RaceSetupPlayerSaIS0_EED1Ev (src/unk_02093890, 68 B)</title></rect>
 <rect x="337.2" y="301.7" width="5.2" height="5.2" class="named"><title>_ZNSt13__vec_deleterI15RaceSetupPlayerSaIS0_EE13sub_push_backERKS0_N10Metrowerks8int2typeILi1EEE (src/unk_02093890, 60 B)</title></rect>
 <rect x="331.4" y="306.8" width="3.0" height="4.2" class="named"/>
 <rect x="331.4" y="311.0" width="3.0" height="3.0" class="named"/>
@@ -2020,30 +2020,30 @@
 <rect x="384.2" y="279.9" width="12.2" height="10.1" class="named"><title>_ZN10FileSystem6existsEPKc (src/unk_02075508, 276 B)</title></rect>
 <rect x="371.7" y="290.0" width="7.2" height="10.1" class="named"><title>_ZN10FileSystem16createMemoryFileEPKcm (src/unk_02075508, 164 B)</title></rect>
 <rect x="371.7" y="300.1" width="7.2" height="8.8" class="named"><title>_ZN10FileSystem6createEv (src/unk_02075508, 144 B)</title></rect>
-<rect x="371.7" y="308.9" width="7.2" height="5.0" class="placeholder"><title>_ZN18Unk_02075508_List813func_findFreeEi (src/unk_02075508, 82 B)</title></rect>
-<rect x="378.9" y="290.0" width="7.4" height="4.9" class="placeholder"><title>_ZN19Unk_02075508_List5013func_findFreeEi (src/unk_02075508, 82 B)</title></rect>
-<rect x="386.3" y="290.0" width="5.0" height="4.9" class="placeholder"><title>_ZN17Unk_02075508_IterI15FileLoadRequest18Unk_02075508_Arr50E3vf1Ei (src/unk_02075508, 56 B)</title></rect>
-<rect x="391.3" y="290.0" width="5.0" height="4.9" class="placeholder"><title>_ZN17Unk_02075508_IterI14FileLoadStatus17Unk_02075508_Arr8E3vf1Ei (src/unk_02075508, 56 B)</title></rect>
-<rect x="378.9" y="295.0" width="4.8" height="5.1" class="placeholder"><title>_ZN19Unk_02075508_List505frontEv (src/unk_02075508, 54 B)</title></rect>
+<rect x="371.7" y="308.9" width="7.2" height="5.0" class="named"><title>_ZN18FileLoadStatusList8findFreeEi (src/unk_02075508, 82 B)</title></rect>
+<rect x="378.9" y="290.0" width="7.4" height="4.9" class="named"><title>_ZN19FileLoadRequestList8findFreeEi (src/unk_02075508, 82 B)</title></rect>
+<rect x="386.3" y="290.0" width="5.0" height="4.9" class="named"><title>_ZN12SlotListIterI15FileLoadRequest20FileLoadRequestSlotsE7advanceEi (src/unk_02075508, 56 B)</title></rect>
+<rect x="391.3" y="290.0" width="5.0" height="4.9" class="named"><title>_ZN12SlotListIterI14FileLoadStatus19FileLoadStatusSlotsE7advanceEi (src/unk_02075508, 56 B)</title></rect>
+<rect x="378.9" y="295.0" width="4.8" height="5.1" class="named"><title>_ZN19FileLoadRequestList5frontEv (src/unk_02075508, 54 B)</title></rect>
 <rect x="383.7" y="295.0" width="4.2" height="5.1" class="named"><title>_ZN10FileSystem10wakeLoaderEv (src/unk_02075508, 48 B)</title></rect>
 <rect x="387.9" y="295.0" width="4.2" height="5.1" class="named"><title>_ZN10FileSystem9setUseZipEh (src/unk_02075508, 48 B)</title></rect>
-<rect x="392.1" y="295.0" width="4.2" height="5.1" class="placeholder"><title>_ZN17Unk_02075508_IterI14FileLoadStatus17Unk_02075508_Arr8E3vf0Ei (src/unk_02075508, 48 B)</title></rect>
-<rect x="378.9" y="300.0" width="4.3" height="5.0" class="placeholder"><title>_ZN17Unk_02075508_IterI15FileLoadRequest18Unk_02075508_Arr50E3vf0Ei (src/unk_02075508, 48 B)</title></rect>
+<rect x="392.1" y="295.0" width="4.2" height="5.1" class="named"><title>_ZN12SlotListIterI14FileLoadStatus19FileLoadStatusSlotsE4nextEi (src/unk_02075508, 48 B)</title></rect>
+<rect x="378.9" y="300.0" width="4.3" height="5.0" class="named"><title>_ZN12SlotListIterI15FileLoadRequest20FileLoadRequestSlotsE4nextEi (src/unk_02075508, 48 B)</title></rect>
 <rect x="378.9" y="305.0" width="4.3" height="4.6" class="named"><title>_ZN10FileSystem11waitForWorkEv (src/unk_02075508, 44 B)</title></rect>
 <rect x="378.9" y="309.6" width="4.3" height="4.4" class="named"><title>_ZN15FileLoadRequestaSERKS_ (src/unk_02075508, 42 B)</title></rect>
 <rect x="383.2" y="300.0" width="4.5" height="4.1" class="named"><title>_ZN15FileLoadRequestC1ERKS_ (src/unk_02075508, 42 B)</title></rect>
-<rect x="387.7" y="300.0" width="4.3" height="4.1" class="named"><title>_ZN10FileSystem4vf12EmPv (src/unk_02075508, 40 B)</title></rect>
+<rect x="387.7" y="300.0" width="4.3" height="4.1" class="named"><title>_ZN10FileSystem7listDirEmPv (src/unk_02075508, 40 B)</title></rect>
 <rect x="392.1" y="300.0" width="4.3" height="4.1" class="named"><title>_ZN10FileSystem12mountArchiveEPv (src/unk_02075508, 40 B)</title></rect>
-<rect x="383.2" y="304.1" width="4.4" height="3.3" class="placeholder"><title>_ZN10FileSystem13func_02075ef8Ev (src/unk_02075508, 32 B)</title></rect>
+<rect x="383.2" y="304.1" width="4.4" height="3.3" class="named"><title>_ZN10FileSystem19getPackedEntryWordsEv (src/unk_02075508, 32 B)</title></rect>
 <rect x="383.2" y="307.4" width="4.4" height="3.3" class="named"><title>_ZN10FileSystem15findPackedEntryEPKc (src/unk_02075508, 32 B)</title></rect>
 <rect x="383.2" y="310.7" width="4.4" height="3.3" class="named"><title>_ZN10FileSystem14freeMemoryFileEPv (src/unk_02075508, 32 B)</title></rect>
 <rect x="387.6" y="304.1" width="2.9" height="4.2" class="named"/>
 <rect x="390.5" y="304.1" width="2.9" height="4.2" class="named"/>
 <rect x="393.4" y="304.1" width="2.9" height="4.2" class="named"/>
-<rect x="387.6" y="308.4" width="2.6" height="2.8" class="placeholder"/>
-<rect x="387.6" y="311.2" width="2.6" height="2.8" class="placeholder"/>
-<rect x="390.1" y="308.4" width="2.4" height="3.0" class="placeholder"/>
-<rect x="390.1" y="311.4" width="2.4" height="2.6" class="placeholder"/>
+<rect x="387.6" y="308.4" width="2.6" height="2.8" class="named"/>
+<rect x="387.6" y="311.2" width="2.6" height="2.8" class="named"/>
+<rect x="390.1" y="308.4" width="2.4" height="3.0" class="named"/>
+<rect x="390.1" y="311.4" width="2.4" height="2.6" class="named"/>
 <rect x="392.5" y="308.4" width="1.9" height="2.8" class="named"/>
 <rect x="394.5" y="308.4" width="1.9" height="2.8" class="named"/>
 <rect x="392.5" y="311.2" width="1.6" height="2.8" class="named"/>
@@ -2060,15 +2060,15 @@
 <rect x="426.1" y="274.9" width="11.4" height="11.7" class="named"><title>_ZN11NetworkGame16checkPlayersLeftEv (src/unk_0203ff90, 300 B)</title></rect>
 <rect x="437.5" y="274.9" width="10.9" height="11.7" class="named"><title>_ZN11NetworkGameC1Ev (src/unk_0203ff90, 288 B)</title></rect>
 <rect x="414.6" y="286.6" width="11.8" height="9.5" class="named"><title>_ZN11NetworkGame11onAllStatesEPvm (src/unk_0203ff90, 252 B)</title></rect>
-<rect x="414.6" y="296.1" width="11.8" height="8.9" class="placeholder"><title>_ZN11NetworkGame13func_020400c0Ev (src/unk_0203ff90, 236 B)</title></rect>
+<rect x="414.6" y="296.1" width="11.8" height="8.9" class="named"><title>_ZN11NetworkGame16checkPlayersDoneEv (src/unk_0203ff90, 236 B)</title></rect>
 <rect x="414.6" y="305.1" width="11.8" height="8.9" class="named"><title>_ZNSt13__vec_deleterI17NetworkPlayerNameSaIS0_EE4initEm (src/unk_0203ff90, 236 B)</title></rect>
 <rect x="426.4" y="286.6" width="11.4" height="7.5" class="named"><title>_ZN11NetworkGame13onPlayerStateEPvm (src/unk_0203ff90, 192 B)</title></rect>
 <rect x="437.8" y="286.6" width="10.7" height="7.5" class="named"><title>_ZN11NetworkGame15getPointsWinnerEPl (src/unk_0203ff90, 180 B)</title></rect>
-<rect x="426.4" y="294.1" width="8.4" height="8.6" class="placeholder"><title>_ZN11NetworkGame13func_020401acEPvm (src/unk_0203ff90, 164 B)</title></rect>
+<rect x="426.4" y="294.1" width="8.4" height="8.6" class="named"><title>_ZN11NetworkGame17onSyncPlayerStateEPvm (src/unk_0203ff90, 164 B)</title></rect>
 <rect x="426.4" y="302.8" width="8.4" height="6.3" class="named"><title>_ZNSt13__vec_deleterIMKN10Metrowerks8store_asIiEEFvvESaIS4_EE4initEm (src/unk_0203ff90, 120 B)</title></rect>
 <rect x="426.4" y="309.1" width="8.4" height="4.8" class="named"><title>_ZN11NetworkGame13setPlayerNameEiPKc (src/unk_0203ff90, 92 B)</title></rect>
 <rect x="434.8" y="294.1" width="7.0" height="5.6" class="named"><title>_ZNSt13__vec_deleterI17NetworkPlayerNameSaIS0_EE8allocateEmN10Metrowerks8int2typeILi1EEE (src/unk_0203ff90, 88 B)</title></rect>
-<rect x="441.8" y="294.1" width="6.7" height="5.6" class="placeholder"><title>_Z13func_02040ed4P17PackedPlayerStatePKS_ (src/unk_0203ff90, 84 B)</title></rect>
+<rect x="441.8" y="294.1" width="6.7" height="5.6" class="named"><title>_Z15copyPlayerStateP17PackedPlayerStatePKS_ (src/unk_0203ff90, 84 B)</title></rect>
 <rect x="434.8" y="299.7" width="7.2" height="5.0" class="named"><title>_ZNSt13__vec_deleterIMKN10Metrowerks8store_asIiEEFvvESaIS4_EE8allocateEmNS0_8int2typeILi1EEE (src/unk_0203ff90, 80 B)</title></rect>
 <rect x="442.0" y="299.7" width="6.5" height="5.0" class="named"><title>_ZN11NetworkGame8isSyncedEv (src/unk_0203ff90, 72 B)</title></rect>
 <rect x="434.8" y="304.7" width="5.8" height="5.6" class="named"><title>_ZN11NetworkGame10sendUpdateEm (src/unk_0203ff90, 72 B)</title></rect>
@@ -2079,8 +2079,8 @@
 <rect x="440.6" y="311.1" width="2.5" height="2.8" class="named"/>
 <rect x="443.1" y="307.6" width="3.1" height="2.3" class="named"/>
 <rect x="446.1" y="307.6" width="2.3" height="2.3" class="named"/>
-<rect x="443.1" y="310.0" width="2.7" height="2.0" class="placeholder"/>
-<rect x="443.1" y="312.0" width="2.7" height="2.0" class="placeholder"/>
+<rect x="443.1" y="310.0" width="2.7" height="2.0" class="named"/>
+<rect x="443.1" y="312.0" width="2.7" height="2.0" class="named"/>
 <rect x="445.8" y="310.0" width="1.3" height="2.7" class="named"/>
 <rect x="447.1" y="310.0" width="1.3" height="2.7" class="named"/>
 <rect x="445.8" y="312.6" width="2.7" height="1.3" class="named"/>
@@ -2093,7 +2093,7 @@
 <rect x="484.1" y="286.2" width="11.4" height="21.9" class="named"><title>drawAffineMap (src/unk_02088bc4, 564 B)</title></rect>
 <rect x="470.6" y="308.1" width="9.4" height="5.8" class="named"><title>hideAffineMap (src/unk_02088bc4, 124 B)</title></rect>
 <rect x="480.0" y="308.1" width="8.5" height="5.8" class="named"><title>__sinit_020d3f44 (src/unk_02088bc4, 112 B)</title></rect>
-<rect x="488.5" y="308.1" width="7.0" height="5.8" class="placeholder"><title>func_02089244 (src/unk_02088bc4, 92 B)</title></rect>
+<rect x="488.5" y="308.1" width="7.0" height="5.8" class="named"><title>queueAffineMap (src/unk_02088bc4, 92 B)</title></rect>
 <rect x="448.4" y="263.3" width="47.1" height="50.6" class="unit"><title>src/unk_02088bc4</title></rect>
 <rect x="153.5" y="314.0" width="19.0" height="23.4" class="named"><title>_ZN9RaceState12onCheckpointEii (src/unk_020052cc, 1000 B)</title></rect>
 <rect x="153.5" y="337.4" width="19.0" height="22.8" class="named"><title>_ZN9RaceState15setRespawnPointEPK7VecFx32iP10TrackPiece (src/unk_020052cc, 976 B)</title></rect>
@@ -2103,7 +2103,7 @@
 <rect x="172.5" y="347.6" width="9.3" height="12.6" class="named"><title>_ZN9RaceState5enterEi (src/unk_020052cc, 264 B)</title></rect>
 <rect x="181.8" y="347.6" width="6.4" height="12.6" class="named"><title>_ZN9RaceState6updateEi (src/unk_020052cc, 180 B)</title></rect>
 <rect x="188.1" y="347.6" width="7.0" height="6.6" class="named"><title>_ZN9RaceStateC2Em (src/unk_020052cc, 104 B)</title></rect>
-<rect x="195.1" y="347.6" width="5.6" height="6.6" class="placeholder"><title>_ZN12Unk_02005a3cD1Ev (src/unk_020052cc, 84 B)</title></rect>
+<rect x="195.1" y="347.6" width="5.6" height="6.6" class="named"><title>_ZN11Visual3dRefD1Ev (src/unk_020052cc, 84 B)</title></rect>
 <rect x="188.1" y="354.3" width="3.3" height="5.9" class="named"><title>_ZN9RaceStateD0Ev (src/unk_020052cc, 44 B)</title></rect>
 <rect x="191.4" y="354.3" width="4.5" height="3.2" class="named"><title>_ZN10RefCountedD0Ev (src/unk_020052cc, 32 B)</title></rect>
 <rect x="191.4" y="357.4" width="4.5" height="2.8" class="named"/>
@@ -2128,13 +2128,13 @@
 <rect x="188.1" y="386.2" width="6.5" height="7.5" class="named"><title>_ZNSt14__tree_deleterISt4pairIKiSsENSt18__map_do_transformIiSsSt4lessIiESaIS3_ELb0EE13value_compareESaIS3_EE14find_or_insertIiSsEERS3_RKT_ (src/unk_020cf7e8, 110 B)</title></rect>
 <rect x="194.6" y="386.2" width="6.1" height="7.5" class="named"><title>_ZN19ShopBlockListScreen18onSelectionChangedEi (src/unk_020cf7e8, 104 B)</title></rect>
 <rect x="188.1" y="393.8" width="4.3" height="6.3" class="named"><title>_ZNSt14__tree_deleterISt4pairIKiSsENSt18__map_do_transformIiSsSt4lessIiESaIS3_ELb0EE13value_compareESaIS3_EE9find_leafIiEEPNSL_4nodeERKT_RSP_RbSU_ (src/unk_020cf7e8, 60 B)</title></rect>
-<rect x="188.1" y="400.0" width="4.3" height="5.4" class="named"><title>_ZN19ShopBlockListScreenC1Em (src/unk_020cf7e8, 52 B)</title></rect>
+<rect x="188.1" y="400.0" width="4.3" height="5.4" class="named"><title>_ZN19ShopBlockListScreenC2Em (src/unk_020cf7e8, 52 B)</title></rect>
 <rect x="192.4" y="393.8" width="4.2" height="3.4" class="named"><title>_ZN14FrontEndScreen11getItemMenuEv (src/unk_020cf7e8, 32 B)</title></rect>
 <rect x="196.5" y="393.8" width="4.2" height="3.4" class="named"><title>_ZN14FrontEndScreen12getTitleMenuEv (src/unk_020cf7e8, 32 B)</title></rect>
 <rect x="192.4" y="397.2" width="2.7" height="4.3" class="named"/>
 <rect x="192.4" y="401.5" width="2.7" height="4.0" class="named"/>
 <rect x="195.0" y="397.2" width="3.0" height="2.7" class="named"/>
-<rect x="198.0" y="397.2" width="2.7" height="2.7" class="placeholder"/>
+<rect x="198.0" y="397.2" width="2.7" height="2.7" class="named"/>
 <rect x="195.0" y="399.8" width="2.1" height="3.0" class="named"/>
 <rect x="195.0" y="402.9" width="2.1" height="2.6" class="named"/>
 <rect x="197.1" y="399.8" width="2.2" height="2.4" class="named"/>
@@ -2171,7 +2171,7 @@
 <rect x="177.5" y="486.5" width="8.9" height="7.1" class="named"><title>_ZNSt13__vec_deleterI11ChoiceEntrySaIS0_EE15reallocate_copyEm (src/unk_0208e9e0, 142 B)</title></rect>
 <rect x="186.4" y="471.0" width="8.4" height="7.0" class="named"><title>_ZNSt13__vec_deleterI11ChoiceEntrySaIS0_EE7grow_byEm (src/unk_0208e9e0, 132 B)</title></rect>
 <rect x="194.8" y="471.0" width="5.9" height="7.0" class="named"><title>_ZN10ChoiceNode9setChoiceEm (src/unk_0208e9e0, 92 B)</title></rect>
-<rect x="186.4" y="478.0" width="7.8" height="4.9" class="placeholder"><title>_ZN10ChoiceNode13func_0208e9fcEbh (src/unk_0208e9e0, 86 B)</title></rect>
+<rect x="186.4" y="478.0" width="7.8" height="4.9" class="named"><title>_ZN10ChoiceNode11setDisabledEbh (src/unk_0208e9e0, 86 B)</title></rect>
 <rect x="194.2" y="478.0" width="6.5" height="4.9" class="named"><title>_ZNSt13__vec_deleterI11ChoiceEntryRSaIS0_EE8allocateEmN10Metrowerks8int2typeILi1EEE (src/unk_0208e9e0, 72 B)</title></rect>
 <rect x="186.4" y="482.9" width="4.1" height="6.6" class="named"><title>_ZNSt13__vec_deleterI11ChoiceEntrySaIS0_EE8allocateEmN10Metrowerks8int2typeILi1EEE (src/unk_0208e9e0, 60 B)</title></rect>
 <rect x="186.4" y="489.4" width="4.1" height="4.2" class="named"><title>_ZNSt20__vec_deleter_helperI11ChoiceEntryRSaIS0_EED1Ev (src/unk_0208e9e0, 38 B)</title></rect>
@@ -2182,7 +2182,7 @@
 <rect x="190.5" y="490.7" width="5.1" height="2.9" class="named"/>
 <rect x="195.6" y="487.6" width="3.2" height="3.6" class="named"><title>_ZN10ChoiceNode10hideArrowsEi (src/unk_0208e9e0, 26 B)</title></rect>
 <rect x="198.8" y="487.6" width="2.0" height="3.6" class="named"/>
-<rect x="195.6" y="491.2" width="2.9" height="2.4" class="placeholder"/>
+<rect x="195.6" y="491.2" width="2.9" height="2.4" class="named"/>
 <rect x="198.5" y="491.2" width="2.2" height="2.4" class="named"/>
 <rect x="153.5" y="450.1" width="47.2" height="43.5" class="unit"><title>src/unk_0208e9e0</title></rect>
 <rect x="153.5" y="493.6" width="14.5" height="19.2" class="named"><title>isDifficultyLocked (src/unk_020bc444, 624 B)</title></rect>
@@ -2223,7 +2223,7 @@
 <rect x="153.5" y="536.2" width="47.2" height="40.6" class="unit"><title>src/unk_0207acdc</title></rect>
 <rect x="153.5" y="576.8" width="23.5" height="40.2" class="named"><title>_ZN12NetworkPanel6createElhl (src/unk_020c6010, 2128 B)</title></rect>
 <rect x="177.0" y="576.8" width="15.8" height="15.7" class="named"><title>_ZN12NetworkPanel7destroyEv (src/unk_020c6010, 556 B)</title></rect>
-<rect x="192.8" y="576.8" width="7.9" height="15.7" class="named"><title>_ZN12NetworkPanelD2Ev (src/unk_020c6010, 280 B)</title></rect>
+<rect x="192.8" y="576.8" width="7.9" height="15.7" class="named"><title>_ZN12NetworkPanelD1Ev (src/unk_020c6010, 280 B)</title></rect>
 <rect x="177.0" y="592.5" width="13.2" height="8.3" class="named"><title>_ZN12NetworkPanel4hideEv (src/unk_020c6010, 248 B)</title></rect>
 <rect x="190.3" y="592.5" width="10.5" height="8.3" class="named"><title>_ZN12NetworkPanelC1Ev (src/unk_020c6010, 196 B)</title></rect>
 <rect x="177.0" y="600.8" width="9.3" height="8.8" class="named"><title>_ZN12NetworkPanel15setEndCountdownEl (src/unk_020c6010, 184 B)</title></rect>
@@ -2268,8 +2268,8 @@
 <rect x="271.7" y="339.8" width="6.2" height="6.0" class="named"><title>_ZN15ProfileProgress10countResetEi (src/unk_020cb8b8, 84 B)</title></rect>
 <rect x="277.9" y="339.8" width="5.3" height="6.0" class="named"><title>_ZN15ProfileProgress22getPlatformBestRetriesEimm (src/unk_020cb8b8, 72 B)</title></rect>
 <rect x="283.2" y="339.8" width="4.7" height="6.0" class="named"><title>_ZN15ProfileProgress12spendCoppersEm (src/unk_020cb8b8, 64 B)</title></rect>
-<rect x="271.7" y="345.9" width="5.1" height="5.3" class="placeholder"><title>_ZN10SaveWriter13func_020cc4f4EPKvm (src/unk_020cb8b8, 60 B)</title></rect>
-<rect x="271.7" y="351.1" width="5.1" height="5.3" class="placeholder"><title>_ZN10SaveReader13func_020cc728EmPv (src/unk_020cb8b8, 60 B)</title></rect>
+<rect x="271.7" y="345.9" width="5.1" height="5.3" class="named"><title>_ZN10SaveWriter10writeBytesEPKvm (src/unk_020cb8b8, 60 B)</title></rect>
+<rect x="271.7" y="351.1" width="5.1" height="5.3" class="named"><title>_ZN10SaveReader9readBytesEmPv (src/unk_020cb8b8, 60 B)</title></rect>
 <rect x="276.8" y="345.9" width="3.7" height="5.7" class="named"><title>_ZN15ProfileProgress15getRaceBestTimeEmmh (src/unk_020cb8b8, 48 B)</title></rect>
 <rect x="276.8" y="351.6" width="3.7" height="4.8" class="named"><title>_ZN15ProfileProgressC1Ev (src/unk_020cb8b8, 40 B)</title></rect>
 <rect x="280.5" y="345.9" width="3.7" height="3.3" class="named"><title>_ZN15ProfileProgressD0Ev (src/unk_020cb8b8, 28 B)</title></rect>
@@ -2349,7 +2349,7 @@
 <rect x="365.3" y="341.6" width="4.1" height="3.9" class="named"><title>_ZN11WorldSounds6playAtERK6NameIdI10SoundNamesEPK7VecFx32llh (src/unk_02063748, 36 B)</title></rect>
 <rect x="369.4" y="341.6" width="4.1" height="3.9" class="named"><title>_ZN11WorldSounds12playAtMatrixERK6NameIdI10SoundNamesEPK7MtxFx43llh (src/unk_02063748, 36 B)</title></rect>
 <rect x="361.2" y="345.5" width="3.9" height="3.9" class="named"><title>_ZN8SlotPoolI10WorldSoundLi64EE10moveToListEmm (src/unk_02063748, 34 B)</title></rect>
-<rect x="361.2" y="349.5" width="3.9" height="3.7" class="placeholder"><title>_ZN14Unk_020def2c_TI15WorldSoundsBaseED0Ev (src/unk_02063748, 32 B)</title></rect>
+<rect x="361.2" y="349.5" width="3.9" height="3.7" class="named"><title>_ZN17WorldSoundsHolderI15WorldSoundsBaseED0Ev (src/unk_02063748, 32 B)</title></rect>
 <rect x="361.2" y="353.2" width="3.9" height="3.2" class="named"><title>_ZN15WorldSoundsBaseD1Ev (src/unk_02063748, 28 B)</title></rect>
 <rect x="365.1" y="345.5" width="2.9" height="3.9" class="named"/>
 <rect x="368.0" y="345.5" width="2.7" height="3.9" class="named"/>
@@ -2357,7 +2357,7 @@
 <rect x="365.1" y="349.5" width="3.1" height="3.5" class="named"><title>_ZN11WorldSounds17setPositionMatrixEmPK7MtxFx43 (src/unk_02063748, 24 B)</title></rect>
 <rect x="365.1" y="352.9" width="3.1" height="3.5" class="named"><title>_ZN11WorldSounds11setListenerEPK7MtxFx43 (src/unk_02063748, 24 B)</title></rect>
 <rect x="368.2" y="349.5" width="2.6" height="3.4" class="named"/>
-<rect x="370.8" y="349.5" width="2.6" height="3.4" class="placeholder"/>
+<rect x="370.8" y="349.5" width="2.6" height="3.4" class="named"/>
 <rect x="368.2" y="352.8" width="1.8" height="3.5" class="named"/>
 <rect x="369.9" y="352.8" width="1.8" height="2.5" class="named"/>
 <rect x="371.7" y="352.8" width="1.8" height="2.5" class="named"/>
@@ -2365,7 +2365,7 @@
 <rect x="331.0" y="314.0" width="42.5" height="42.4" class="unit"><title>src/unk_02063748</title></rect>
 <rect x="373.5" y="314.0" width="40.8" height="25.9" class="named"><title>_ZN10InGameMode5enterEv (src/unk_02091efc, 2376 B)</title></rect>
 <rect x="373.5" y="339.8" width="30.2" height="16.6" class="named"><title>_ZN10InGameMode5leaveEv (src/unk_02091efc, 1128 B)</title></rect>
-<rect x="403.7" y="339.8" width="10.6" height="7.2" class="placeholder"><title>_Z13func_020923acP12Unk_02006a40 (src/unk_02091efc, 172 B)</title></rect>
+<rect x="403.7" y="339.8" width="10.6" height="7.2" class="named"><title>_Z23clearNameStorageIfEmptyP16NameTableStorage (src/unk_02091efc, 172 B)</title></rect>
 <rect x="403.7" y="347.0" width="5.3" height="5.7" class="named"><title>_ZNSt13__vec_deleterI15RaceSetupPlayerSaIS0_EE2atEm (src/unk_02091efc, 68 B)</title></rect>
 <rect x="403.7" y="352.7" width="5.3" height="3.7" class="named"><title>_ZN10InGameModeD0Ev (src/unk_02091efc, 44 B)</title></rect>
 <rect x="409.0" y="347.0" width="5.3" height="3.0" class="named"><title>_ZN10InGameModeC1Ev (src/unk_02091efc, 36 B)</title></rect>
@@ -2413,7 +2413,7 @@
 <rect x="231.7" y="380.9" width="11.2" height="9.0" class="named"><title>_ZN12Chase1CameraC1Ev (src/unk_020aacb0, 228 B)</title></rect>
 <rect x="231.7" y="390.0" width="5.7" height="7.1" class="named"><title>_ZN12Chase1Camera5resetEv (src/unk_020aacb0, 92 B)</title></rect>
 <rect x="237.4" y="390.0" width="5.5" height="3.6" class="named"><title>_ZN12Chase1CameraD0Ev (src/unk_020aacb0, 44 B)</title></rect>
-<rect x="237.4" y="393.5" width="3.5" height="3.6" class="named"><title>_ZN12Chase1CameraD2Ev (src/unk_020aacb0, 28 B)</title></rect>
+<rect x="237.4" y="393.5" width="3.5" height="3.6" class="named"><title>_ZN12Chase1CameraD1Ev (src/unk_020aacb0, 28 B)</title></rect>
 <rect x="240.9" y="393.5" width="2.0" height="1.8" class="named"/>
 <rect x="240.9" y="395.3" width="2.0" height="1.8" class="named"/>
 <rect x="200.7" y="356.4" width="42.2" height="40.7" class="unit"><title>src/unk_020aacb0</title></rect>
@@ -2428,9 +2428,9 @@
 <rect x="235.8" y="406.4" width="7.1" height="7.0" class="named"><title>_ZN11SphereShapeD1Ev (src/unk_0205d438, 112 B)</title></rect>
 <rect x="213.5" y="413.4" width="7.9" height="6.3" class="named"><title>_ZN10PlaneShapeD1Ev (src/unk_0205d438, 112 B)</title></rect>
 <rect x="213.5" y="419.7" width="7.9" height="6.1" class="named"><title>_ZN8BoxShape9setMatrixEP7MtxFx43 (src/unk_0205d438, 108 B)</title></rect>
-<rect x="213.5" y="425.7" width="7.9" height="5.8" class="placeholder"><title>_ZN12Unk_020dea7cD0Ev (src/unk_0205d438, 104 B)</title></rect>
+<rect x="213.5" y="425.7" width="7.9" height="5.8" class="named"><title>_ZN12NonMeshShapeD0Ev (src/unk_0205d438, 104 B)</title></rect>
 <rect x="213.5" y="431.6" width="7.9" height="5.8" class="named"><title>_ZN12TrimeshShapeD0Ev (src/unk_0205d438, 104 B)</title></rect>
-<rect x="221.5" y="413.4" width="7.5" height="5.7" class="placeholder"><title>_ZN12Unk_020dea7cD1Ev (src/unk_0205d438, 96 B)</title></rect>
+<rect x="221.5" y="413.4" width="7.5" height="5.7" class="named"><title>_ZN12NonMeshShapeD1Ev (src/unk_0205d438, 96 B)</title></rect>
 <rect x="228.9" y="413.4" width="7.5" height="5.7" class="named"><title>_ZN12TrimeshShapeD1Ev (src/unk_0205d438, 96 B)</title></rect>
 <rect x="236.4" y="413.4" width="6.5" height="5.7" class="named"><title>_ZN14CollisionShapeD0Ev (src/unk_0205d438, 84 B)</title></rect>
 <rect x="221.5" y="419.1" width="5.0" height="6.8" class="named"><title>_ZN14CollisionShapeD1Ev (src/unk_0205d438, 76 B)</title></rect>
@@ -2445,8 +2445,8 @@
 <rect x="226.4" y="430.5" width="4.6" height="3.5" class="named"><title>_ZTv0_n12_N8BoxShapeD1Ev (src/unk_0205d438, 36 B)</title></rect>
 <rect x="226.4" y="433.9" width="4.6" height="3.5" class="named"><title>_ZTv0_n12_N14CollisionShapeD0Ev (src/unk_0205d438, 36 B)</title></rect>
 <rect x="231.0" y="423.5" width="3.9" height="4.1" class="named"><title>_ZTv0_n12_N14CollisionShapeD1Ev (src/unk_0205d438, 36 B)</title></rect>
-<rect x="235.0" y="423.5" width="3.9" height="4.1" class="placeholder"><title>_ZTv0_n12_N12Unk_020dea7cD0Ev (src/unk_0205d438, 36 B)</title></rect>
-<rect x="238.9" y="423.5" width="3.9" height="4.1" class="placeholder"><title>_ZTv0_n12_N12Unk_020dea7cD1Ev (src/unk_0205d438, 36 B)</title></rect>
+<rect x="235.0" y="423.5" width="3.9" height="4.1" class="named"><title>_ZTv0_n12_N12NonMeshShapeD0Ev (src/unk_0205d438, 36 B)</title></rect>
+<rect x="238.9" y="423.5" width="3.9" height="4.1" class="named"><title>_ZTv0_n12_N12NonMeshShapeD1Ev (src/unk_0205d438, 36 B)</title></rect>
 <rect x="231.0" y="427.5" width="4.8" height="3.3" class="named"><title>_ZTv0_n12_N10PlaneShapeD0Ev (src/unk_0205d438, 36 B)</title></rect>
 <rect x="231.0" y="430.8" width="4.8" height="3.3" class="named"><title>_ZTv0_n12_N10PlaneShapeD1Ev (src/unk_0205d438, 36 B)</title></rect>
 <rect x="231.0" y="434.1" width="4.8" height="3.3" class="named"><title>_ZTv0_n12_N12TrimeshShapeD0Ev (src/unk_0205d438, 36 B)</title></rect>
@@ -2500,10 +2500,10 @@
 <rect x="230.8" y="529.7" width="6.0" height="6.8" class="named"><title>_ZN4Menu11setDownNodeERK7Unk_PtrI8MenuNodeE (src/unk_0208fe88, 92 B)</title></rect>
 <rect x="236.9" y="529.7" width="6.0" height="6.8" class="named"><title>_ZN4Menu9setUpNodeERK7Unk_PtrI8MenuNodeE (src/unk_0208fe88, 92 B)</title></rect>
 <rect x="230.8" y="536.5" width="6.9" height="3.8" class="named"><title>_ZN4Menu10selectNodeE7Unk_PtrI8MenuNodeE (src/unk_0208fe88, 60 B)</title></rect>
-<rect x="237.8" y="536.5" width="5.1" height="3.8" class="named"><title>_ZN15MoveBackVisitor3vf2E7Unk_PtrI8MenuNodeE (src/unk_0208fe88, 44 B)</title></rect>
+<rect x="237.8" y="536.5" width="5.1" height="3.8" class="named"><title>_ZN15MoveBackVisitor5visitE7Unk_PtrI8MenuNodeE (src/unk_0208fe88, 44 B)</title></rect>
 <rect x="230.8" y="540.4" width="2.9" height="4.3" class="named"/>
 <rect x="230.8" y="544.6" width="2.9" height="4.3" class="named"/>
-<rect x="233.7" y="540.4" width="3.5" height="3.5" class="named"><title>_ZN13MoveByVisitor3vf2E7Unk_PtrI8MenuNodeE (src/unk_0208fe88, 28 B)</title></rect>
+<rect x="233.7" y="540.4" width="3.5" height="3.5" class="named"><title>_ZN13MoveByVisitor5visitE7Unk_PtrI8MenuNodeE (src/unk_0208fe88, 28 B)</title></rect>
 <rect x="233.7" y="543.9" width="3.5" height="2.5" class="named"/>
 <rect x="233.7" y="546.4" width="3.5" height="2.5" class="named"/>
 <rect x="237.3" y="540.4" width="3.1" height="2.9" class="named"/>
@@ -2526,7 +2526,7 @@
 <rect x="230.1" y="603.6" width="12.8" height="7.7" class="named"><title>_ZN12Chase2CameraC1Ev (src/unk_020abbc8, 220 B)</title></rect>
 <rect x="230.1" y="611.3" width="5.9" height="5.7" class="named"><title>_ZN12Chase2Camera5resetEv (src/unk_020abbc8, 76 B)</title></rect>
 <rect x="236.0" y="611.3" width="3.4" height="5.7" class="named"><title>_ZN12Chase2CameraD0Ev (src/unk_020abbc8, 44 B)</title></rect>
-<rect x="239.5" y="611.3" width="3.4" height="3.6" class="named"><title>_ZN12Chase2CameraD2Ev (src/unk_020abbc8, 28 B)</title></rect>
+<rect x="239.5" y="611.3" width="3.4" height="3.6" class="named"><title>_ZN12Chase2CameraD1Ev (src/unk_020abbc8, 28 B)</title></rect>
 <rect x="239.5" y="614.9" width="1.7" height="2.1" class="named"/>
 <rect x="241.2" y="614.9" width="1.7" height="2.1" class="named"/>
 <rect x="200.7" y="583.4" width="42.2" height="33.6" class="unit"><title>src/unk_020abbc8</title></rect>
@@ -2625,7 +2625,7 @@
 <rect x="459.7" y="383.2" width="4.2" height="5.5" class="named"><title>_ZN16OnScreenKeyboard6updateEv (src/unk_020b00e8, 52 B)</title></rect>
 <rect x="454.4" y="388.6" width="3.2" height="5.6" class="named"><title>_ZN11KeyboardKeyD0Ev (src/unk_020b00e8, 40 B)</title></rect>
 <rect x="457.6" y="388.6" width="4.8" height="3.0" class="named"/>
-<rect x="457.6" y="391.6" width="4.8" height="2.6" class="placeholder"/>
+<rect x="457.6" y="391.6" width="4.8" height="2.6" class="named"/>
 <rect x="462.4" y="388.6" width="1.4" height="3.7" class="named"/>
 <rect x="462.4" y="392.3" width="1.4" height="1.9" class="named"/>
 <rect x="427.7" y="356.4" width="36.2" height="37.8" class="unit"><title>src/unk_020b00e8</title></rect>
@@ -2669,7 +2669,7 @@
 <rect x="257.4" y="440.8" width="9.9" height="9.2" class="named"><title>_ZN20OverwriteQueryScreen5leaveEi (src/unk_020cd1b0, 206 B)</title></rect>
 <rect x="267.4" y="440.8" width="9.8" height="9.2" class="named"><title>_ZN20OverwriteQueryScreenD1Ev (src/unk_020cd1b0, 204 B)</title></rect>
 <rect x="257.4" y="450.1" width="8.7" height="7.0" class="named"><title>_ZN20OverwriteQueryScreen12onItemChosenEm (src/unk_020cd1b0, 136 B)</title></rect>
-<rect x="257.4" y="457.0" width="8.7" height="5.5" class="named"><title>_ZN20OverwriteQueryScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020cd1b0, 108 B)</title></rect>
+<rect x="257.4" y="457.0" width="8.7" height="5.5" class="named"><title>_ZN20OverwriteQueryScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020cd1b0, 108 B)</title></rect>
 <rect x="266.1" y="450.1" width="6.1" height="6.4" class="named"><title>__sinit_020d431c (src/unk_020cd1b0, 88 B)</title></rect>
 <rect x="272.2" y="450.1" width="5.0" height="6.4" class="named"><title>_ZN20OverwriteQueryScreenC1Ev (src/unk_020cd1b0, 72 B)</title></rect>
 <rect x="266.1" y="456.5" width="3.2" height="6.1" class="named"><title>_ZN20OverwriteQueryScreen8setEntryEll (src/unk_020cd1b0, 44 B)</title></rect>
@@ -2690,7 +2690,7 @@
 <rect x="262.0" y="488.5" width="8.6" height="6.8" class="named"><title>_ZN19FileNameEntryScreenC1Ev (src/unk_020caeec, 132 B)</title></rect>
 <rect x="270.6" y="480.8" width="3.3" height="3.8" class="named"><title>_ZN19FileNameEntryScreen16wasNameCancelledEv (src/unk_020caeec, 28 B)</title></rect>
 <rect x="273.9" y="480.8" width="3.3" height="3.8" class="named"><title>_ZN19FileNameEntryScreen7setNameEPKc (src/unk_020caeec, 28 B)</title></rect>
-<rect x="270.6" y="484.6" width="3.6" height="3.5" class="placeholder"><title>_Z13func_020cb6e4P16OnScreenKeyboard (src/unk_020caeec, 28 B)</title></rect>
+<rect x="270.6" y="484.6" width="3.6" height="3.5" class="named"><title>_Z15keyboardNodePtrP16OnScreenKeyboard (src/unk_020caeec, 28 B)</title></rect>
 <rect x="274.2" y="484.6" width="3.1" height="3.5" class="named"><title>__sinit_020d4304 (src/unk_020caeec, 24 B)</title></rect>
 <rect x="270.6" y="488.1" width="3.3" height="3.2" class="named"><title>_ZN19FileNameEntryScreen7getNameEv (src/unk_020caeec, 24 B)</title></rect>
 <rect x="273.9" y="488.1" width="3.3" height="3.2" class="named"><title>_ZN19FileNameEntryScreen15setAllowOldNameEh (src/unk_020caeec, 24 B)</title></rect>
@@ -2765,7 +2765,7 @@
 <rect x="277.2" y="410.8" width="16.1" height="14.1" class="named"><title>_ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihl (src/unk_020cdfec, 512 B)</title></rect>
 <rect x="293.3" y="394.2" width="8.9" height="13.0" class="named"><title>_ZN16SplitTimeDisplay13removeSpritesEv (src/unk_020cdfec, 258 B)</title></rect>
 <rect x="302.2" y="394.2" width="7.7" height="13.0" class="named"><title>_ZN16SplitTimeDisplayC1Ev (src/unk_020cdfec, 224 B)</title></rect>
-<rect x="293.3" y="407.2" width="8.4" height="9.1" class="named"><title>_ZN16SplitTimeDisplayD2Ev (src/unk_020cdfec, 172 B)</title></rect>
+<rect x="293.3" y="407.2" width="8.4" height="9.1" class="named"><title>_ZN16SplitTimeDisplayD1Ev (src/unk_020cdfec, 172 B)</title></rect>
 <rect x="301.7" y="407.2" width="8.2" height="9.1" class="named"><title>_ZN16SplitTimeDisplay8setLayerERK6RefPtrI5LayerE (src/unk_020cdfec, 168 B)</title></rect>
 <rect x="293.3" y="416.3" width="4.3" height="8.7" class="named"><title>_ZN16SplitTimeDisplay5resetEv (src/unk_020cdfec, 84 B)</title></rect>
 <rect x="297.7" y="416.3" width="6.2" height="4.3" class="named"><title>_ZN16SplitTimeDisplay9setBehindEv (src/unk_020cdfec, 60 B)</title></rect>
@@ -2853,7 +2853,7 @@
 <rect x="405.2" y="394.2" width="31.3" height="30.7" class="unit"><title>src/unk_0209763c</title></rect>
 <rect x="436.4" y="394.2" width="29.7" height="17.0" class="named"><title>_ZN12RetriesPanel6createEi (src/unk_020b7f00, 1136 B)</title></rect>
 <rect x="436.4" y="411.2" width="9.5" height="13.8" class="named"><title>_ZN12RetriesPanel7destroyEv (src/unk_020b7f00, 294 B)</title></rect>
-<rect x="445.9" y="411.2" width="11.0" height="7.1" class="named"><title>_ZN12RetriesPanelD2Ev (src/unk_020b7f00, 176 B)</title></rect>
+<rect x="445.9" y="411.2" width="11.0" height="7.1" class="named"><title>_ZN12RetriesPanelD1Ev (src/unk_020b7f00, 176 B)</title></rect>
 <rect x="445.9" y="418.3" width="11.0" height="6.6" class="named"><title>_ZN12RetriesPanel6updateEv (src/unk_020b7f00, 164 B)</title></rect>
 <rect x="456.9" y="411.2" width="5.1" height="6.3" class="named"><title>_ZN12RetriesPanel8setShownEh (src/unk_020b7f00, 72 B)</title></rect>
 <rect x="462.0" y="411.2" width="4.2" height="6.3" class="named"><title>_ZN12RetriesPanel9setTargetEl (src/unk_020b7f00, 60 B)</title></rect>
@@ -2906,7 +2906,7 @@
 <rect x="288.1" y="437.1" width="4.4" height="5.7" class="named"><title>_ZN9NameTableI12GeneralNamesE6lookupEi (src/unk_02006600, 56 B)</title></rect>
 <rect x="288.1" y="442.8" width="4.4" height="5.7" class="named"><title>_ZN9NameTableI12GeneralNamesE11getInstanceEv (src/unk_02006600, 56 B)</title></rect>
 <rect x="288.1" y="448.4" width="4.4" height="5.5" class="named"><title>_ZNSt13__vec_deleterI6NameIdI12GeneralNamesESaIS2_EED2Ev (src/unk_02006600, 54 B)</title></rect>
-<rect x="292.5" y="437.1" width="4.3" height="4.8" class="placeholder"><title>_ZN12Unk_02006a40C1Ev (src/unk_02006600, 46 B)</title></rect>
+<rect x="292.5" y="437.1" width="4.3" height="4.8" class="named"><title>_ZN16NameTableStorageC1Ev (src/unk_02006600, 46 B)</title></rect>
 <rect x="296.8" y="437.1" width="3.9" height="4.8" class="named"><title>_ZN6NameIdI12GeneralNamesEC1ERKS1_ (src/unk_02006600, 42 B)</title></rect>
 <rect x="300.7" y="437.1" width="3.7" height="4.8" class="named"><title>_ZNSt13__vec_deleterI14NameTableEntrySaIS0_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE (src/unk_02006600, 40 B)</title></rect>
 <rect x="304.4" y="437.1" width="3.7" height="4.8" class="named"><title>_ZNSt13__vec_deleterI6NameIdI12GeneralNamesESaIS2_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE (src/unk_02006600, 40 B)</title></rect>
@@ -2920,8 +2920,8 @@
 <rect x="296.9" y="450.1" width="3.3" height="3.8" class="named"><title>_ZNSt15__vector_commonILb1EE18throw_length_errorEv (src/unk_02006600, 28 B)</title></rect>
 <rect x="300.2" y="446.1" width="2.8" height="3.1" class="named"/>
 <rect x="300.2" y="449.2" width="2.8" height="2.5" class="named"/>
-<rect x="300.2" y="451.7" width="2.8" height="2.2" class="placeholder"/>
-<rect x="303.0" y="446.1" width="2.6" height="2.4" class="placeholder"/>
+<rect x="300.2" y="451.7" width="2.8" height="2.2" class="named"/>
+<rect x="303.0" y="446.1" width="2.6" height="2.4" class="named"/>
 <rect x="305.6" y="446.1" width="2.6" height="2.4" class="placeholder"/>
 <rect x="303.0" y="448.5" width="2.8" height="1.9" class="named"/>
 <rect x="305.8" y="448.5" width="2.3" height="1.9" class="named"/>
@@ -2948,10 +2948,10 @@
 <rect x="307.0" y="481.8" width="1.1" height="0.8" class="named"/>
 <rect x="277.2" y="453.9" width="30.9" height="28.7" class="unit"><title>src/unk_0205c348</title></rect>
 <rect x="277.2" y="482.6" width="14.2" height="18.2" class="named"><title>_ZN17GhostSelectScreen9makeMenusE7Unk_PtrI4MenuES2_ (src/unk_020c4f64, 584 B)</title></rect>
-<rect x="277.2" y="500.8" width="14.2" height="10.1" class="named"><title>_ZN17GhostSelectScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020c4f64, 324 B)</title></rect>
+<rect x="277.2" y="500.8" width="14.2" height="10.1" class="named"><title>_ZN17GhostSelectScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020c4f64, 324 B)</title></rect>
 <rect x="291.5" y="482.6" width="8.3" height="14.5" class="named"><title>_ZN17GhostSelectScreen15formatGhostTimeElPc (src/unk_020c4f64, 272 B)</title></rect>
 <rect x="299.8" y="482.6" width="8.3" height="14.5" class="named"><title>_ZN17GhostSelectScreen5leaveEi (src/unk_020c4f64, 272 B)</title></rect>
-<rect x="291.5" y="497.1" width="11.3" height="7.2" class="named"><title>_ZN17GhostSelectScreen12addGhostItemEPKcllPSt6vectorI8MenuItemSaIS0_EE (src/unk_020c4f64, 184 B)</title></rect>
+<rect x="291.5" y="497.1" width="11.3" height="7.2" class="named"><title>_ZN17GhostSelectScreen12addGhostItemEPKcllPSt6vectorI8MenuItemSaIS3_EE (src/unk_020c4f64, 184 B)</title></rect>
 <rect x="291.5" y="504.3" width="11.3" height="6.6" class="named"><title>_ZN17GhostSelectScreen5enterEi (src/unk_020c4f64, 168 B)</title></rect>
 <rect x="302.8" y="497.1" width="5.4" height="4.3" class="named"><title>_ZN17GhostSelectScreen6updateEi (src/unk_020c4f64, 52 B)</title></rect>
 <rect x="302.8" y="501.4" width="5.4" height="3.6" class="named"><title>_ZN17GhostSelectScreenC1Ev (src/unk_020c4f64, 44 B)</title></rect>
@@ -3026,7 +3026,7 @@
 <rect x="325.6" y="437.7" width="10.1" height="6.5" class="named"><title>_ZN10LapCounter7destroyEv (src/unk_020b179c, 148 B)</title></rect>
 <rect x="325.6" y="444.2" width="4.4" height="7.4" class="named"><title>_ZN10LapCounter8setShownEh (src/unk_020b179c, 74 B)</title></rect>
 <rect x="330.1" y="444.2" width="5.7" height="4.3" class="named"><title>_ZN10LapCounterC1Ev (src/unk_020b179c, 56 B)</title></rect>
-<rect x="330.1" y="448.6" width="3.4" height="3.1" class="named"><title>_ZN10LapCounterD2Ev (src/unk_020b179c, 24 B)</title></rect>
+<rect x="330.1" y="448.6" width="3.4" height="3.1" class="named"><title>_ZN10LapCounterD1Ev (src/unk_020b179c, 24 B)</title></rect>
 <rect x="333.5" y="448.6" width="2.3" height="3.1" class="named"/>
 <rect x="308.2" y="424.9" width="27.6" height="26.7" class="unit"><title>src/unk_020b179c</title></rect>
 <rect x="335.8" y="424.9" width="8.2" height="9.5" class="named"><title>_ZN6LuaRef7getVec3Ev (src/unk_02070014, 176 B)</title></rect>
@@ -3054,7 +3054,7 @@
 <rect x="362.9" y="424.9" width="9.7" height="14.8" class="named"><title>_ZN10MapPalette4loadEPKc (src/unk_02070d3c, 324 B)</title></rect>
 <rect x="362.9" y="439.8" width="9.7" height="11.9" class="named"><title>_ZN15MapPaletteTable6createERK6NameIdI8MapNamesEi (src/unk_02070d3c, 260 B)</title></rect>
 <rect x="372.6" y="424.9" width="8.7" height="6.5" class="named"><title>_ZN10MapPaletteC1Ev (src/unk_02070d3c, 128 B)</title></rect>
-<rect x="381.3" y="424.9" width="8.6" height="6.5" class="placeholder"><title>_ZN10MapPalette13func_02070f2cEm (src/unk_02070d3c, 126 B)</title></rect>
+<rect x="381.3" y="424.9" width="8.6" height="6.5" class="named"><title>_ZN10MapPalette14loadFromMemoryEm (src/unk_02070d3c, 126 B)</title></rect>
 <rect x="372.6" y="431.5" width="8.8" height="5.9" class="named"><title>_ZN10MapPaletteD0Ev (src/unk_02070d3c, 116 B)</title></rect>
 <rect x="381.4" y="431.5" width="8.5" height="5.9" class="named"><title>_ZN10MapPaletteD1Ev (src/unk_02070d3c, 112 B)</title></rect>
 <rect x="372.6" y="437.3" width="4.8" height="7.3" class="named"><title>_ZN12FileResourceI8MapNamesED0Ev (src/unk_02070d3c, 80 B)</title></rect>
@@ -3069,7 +3069,7 @@
 <rect x="386.1" y="441.6" width="3.8" height="4.2" class="named"><title>_ZTv0_n12_N10MapPaletteD1Ev (src/unk_02070d3c, 36 B)</title></rect>
 <rect x="382.3" y="445.8" width="4.3" height="2.9" class="named"/>
 <rect x="382.3" y="448.7" width="4.3" height="2.9" class="named"/>
-<rect x="386.5" y="445.8" width="3.4" height="3.2" class="named"><title>_ZN10MapPalette4vf10Ev (src/unk_02070d3c, 24 B)</title></rect>
+<rect x="386.5" y="445.8" width="3.4" height="3.2" class="named"><title>_ZN10MapPalette12freeFileDataEv (src/unk_02070d3c, 24 B)</title></rect>
 <rect x="386.5" y="449.0" width="1.3" height="1.3" class="named"/>
 <rect x="386.5" y="450.3" width="1.3" height="1.3" class="named"/>
 <rect x="387.9" y="449.0" width="1.3" height="1.3" class="named"/>
@@ -3098,10 +3098,10 @@
 <rect x="443.6" y="424.9" width="26.5" height="26.7" class="named"><title>_ZN11LocalPlayer6updateEi (src/unk_01fff43c, 1592 B)</title></rect>
 <rect x="443.6" y="424.9" width="26.5" height="26.7" class="unit"><title>src/unk_01fff43c</title></rect>
 <rect x="470.1" y="424.9" width="18.0" height="12.9" class="named"><title>_ZN16YesNoQueryScreen9makeMenusE7Unk_PtrI4MenuES2_ (src/unk_020bd5f8, 524 B)</title></rect>
-<rect x="488.1" y="424.9" width="7.4" height="12.9" class="named"><title>_ZN16YesNoQueryScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020bd5f8, 216 B)</title></rect>
+<rect x="488.1" y="424.9" width="7.4" height="12.9" class="named"><title>_ZN16YesNoQueryScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020bd5f8, 216 B)</title></rect>
 <rect x="470.1" y="437.9" width="8.3" height="9.7" class="named"><title>_ZN16YesNoQueryScreen5enterEi (src/unk_020bd5f8, 180 B)</title></rect>
 <rect x="470.1" y="447.6" width="8.3" height="4.1" class="named"><title>_ZN16YesNoQueryScreenC1Ev (src/unk_020bd5f8, 76 B)</title></rect>
-<rect x="478.4" y="437.9" width="5.0" height="4.6" class="placeholder"><title>func_020bd664 (src/unk_020bd5f8, 52 B)</title></rect>
+<rect x="478.4" y="437.9" width="5.0" height="4.6" class="named"><title>yesNoQuerySetFadesWhite (src/unk_020bd5f8, 52 B)</title></rect>
 <rect x="478.4" y="442.5" width="5.0" height="4.6" class="named"><title>yesNoQuerySetMessage (src/unk_020bd5f8, 52 B)</title></rect>
 <rect x="478.4" y="447.1" width="5.0" height="4.6" class="named"><title>yesNoQuerySetTargets (src/unk_020bd5f8, 52 B)</title></rect>
 <rect x="483.4" y="437.9" width="4.3" height="4.5" class="named"><title>yesNoQuerySetTitle (src/unk_020bd5f8, 44 B)</title></rect>
@@ -3139,16 +3139,16 @@
 <rect x="331.4" y="501.0" width="2.1" height="1.7" class="named"/>
 <rect x="308.2" y="478.3" width="25.4" height="24.4" class="unit"><title>src/unk_020ca6cc</title></rect>
 <rect x="308.2" y="502.7" width="11.6" height="15.4" class="named"><title>_ZN13MapCharacters4loadEPKc (src/unk_0207185c, 404 B)</title></rect>
-<rect x="308.2" y="518.1" width="11.6" height="7.9" class="placeholder"><title>_ZN13MapCharacters13func_0207197cEPv (src/unk_0207185c, 208 B)</title></rect>
+<rect x="308.2" y="518.1" width="11.6" height="7.9" class="named"><title>_ZN13MapCharacters14loadFromMemoryEPv (src/unk_0207185c, 208 B)</title></rect>
 <rect x="319.8" y="502.7" width="7.1" height="9.6" class="named"><title>_ZN12MapCharTable6createERK6NameIdI8MapNamesEi (src/unk_0207185c, 152 B)</title></rect>
 <rect x="326.9" y="502.7" width="6.7" height="9.6" class="named"><title>_ZN13MapCharactersC1Ev (src/unk_0207185c, 144 B)</title></rect>
 <rect x="319.8" y="512.2" width="7.0" height="7.4" class="named"><title>_ZN13MapCharactersD0Ev (src/unk_0207185c, 116 B)</title></rect>
 <rect x="326.8" y="512.2" width="6.8" height="7.4" class="named"><title>_ZN13MapCharactersD1Ev (src/unk_0207185c, 112 B)</title></rect>
-<rect x="319.8" y="519.6" width="3.3" height="6.5" class="placeholder"><title>_ZN13MapCharacters13func_02071868Eii (src/unk_0207185c, 48 B)</title></rect>
-<rect x="323.1" y="519.6" width="3.3" height="6.5" class="named"><title>_ZN13MapCharacters4vf10Ev (src/unk_0207185c, 48 B)</title></rect>
+<rect x="319.8" y="519.6" width="3.3" height="6.5" class="named"><title>_ZN13MapCharacters8freeSlotEii (src/unk_0207185c, 48 B)</title></rect>
+<rect x="323.1" y="519.6" width="3.3" height="6.5" class="named"><title>_ZN13MapCharacters12freeFileDataEv (src/unk_0207185c, 48 B)</title></rect>
 <rect x="326.4" y="519.6" width="5.0" height="3.2" class="named"><title>_ZTv0_n12_N13MapCharactersD0Ev (src/unk_0207185c, 36 B)</title></rect>
 <rect x="326.4" y="522.8" width="5.0" height="3.2" class="named"><title>_ZTv0_n12_N13MapCharactersD1Ev (src/unk_0207185c, 36 B)</title></rect>
-<rect x="331.3" y="519.6" width="2.2" height="5.2" class="placeholder"/>
+<rect x="331.3" y="519.6" width="2.2" height="5.2" class="named"/>
 <rect x="331.3" y="524.9" width="0.7" height="1.2" class="named"/>
 <rect x="332.1" y="524.9" width="0.7" height="1.2" class="named"/>
 <rect x="332.8" y="524.9" width="0.7" height="1.2" class="named"/>
@@ -3188,12 +3188,12 @@
 <rect x="318.9" y="561.8" width="4.3" height="5.8" class="named"><title>_ZN13PadTouchInputD1Ev (src/unk_02053314, 56 B)</title></rect>
 <rect x="318.9" y="567.6" width="4.3" height="4.4" class="named"><title>_ZN13PadTouchInput9isPressedEi (src/unk_02053314, 42 B)</title></rect>
 <rect x="323.1" y="561.8" width="4.4" height="4.1" class="named"><title>_ZN5InputD0Ev (src/unk_02053314, 40 B)</title></rect>
-<rect x="323.1" y="565.9" width="4.4" height="3.3" class="placeholder"><title>_ZN14Unk_020dd970_TI5InputED0Ev (src/unk_02053314, 32 B)</title></rect>
+<rect x="323.1" y="565.9" width="4.4" height="3.3" class="named"><title>_ZN11InputHolderI5InputED0Ev (src/unk_02053314, 32 B)</title></rect>
 <rect x="323.1" y="569.1" width="4.4" height="2.8" class="named"/>
 <rect x="327.5" y="561.8" width="3.0" height="3.8" class="named"><title>_ZN13PadTouchInput12isTouchEndedEv (src/unk_02053314, 26 B)</title></rect>
 <rect x="330.5" y="561.8" width="3.0" height="3.8" class="named"><title>_ZN13PadTouchInput14isTouchStartedEv (src/unk_02053314, 26 B)</title></rect>
 <rect x="327.5" y="565.6" width="3.3" height="3.2" class="named"><title>_ZN13PadTouchInput10isReleasedEi (src/unk_02053314, 24 B)</title></rect>
-<rect x="330.8" y="565.6" width="2.7" height="3.2" class="placeholder"/>
+<rect x="330.8" y="565.6" width="2.7" height="3.2" class="named"/>
 <rect x="327.5" y="568.9" width="2.3" height="3.1" class="named"/>
 <rect x="329.8" y="568.9" width="2.0" height="1.8" class="named"/>
 <rect x="329.8" y="570.6" width="2.0" height="1.3" class="named"/>
@@ -3267,7 +3267,7 @@
 <rect x="371.2" y="471.2" width="4.3" height="3.7" class="named"><title>_ZTv0_n12_N14SpriteAnimBankD1Ev (src/unk_02079684, 36 B)</title></rect>
 <rect x="375.5" y="467.5" width="3.0" height="4.2" class="named"/>
 <rect x="378.5" y="467.5" width="3.0" height="4.2" class="named"/>
-<rect x="375.5" y="471.6" width="3.3" height="3.3" class="named"><title>_ZN14SpriteAnimBank4vf10Ev (src/unk_02079684, 24 B)</title></rect>
+<rect x="375.5" y="471.6" width="3.3" height="3.3" class="named"><title>_ZN14SpriteAnimBank12freeFileDataEv (src/unk_02079684, 24 B)</title></rect>
 <rect x="378.8" y="471.6" width="1.4" height="1.3" class="named"/>
 <rect x="380.2" y="471.6" width="1.4" height="1.3" class="named"/>
 <rect x="378.8" y="472.9" width="1.4" height="1.3" class="named"/>
@@ -3296,7 +3296,7 @@
 <rect x="404.9" y="464.8" width="5.3" height="10.1" class="named"><title>_ZN9MapScreenC1Ev (src/unk_0207139c, 120 B)</title></rect>
 <rect x="410.2" y="464.8" width="9.4" height="5.1" class="named"><title>_ZN9MapScreenD0Ev (src/unk_0207139c, 108 B)</title></rect>
 <rect x="410.2" y="469.9" width="9.4" height="4.9" class="named"><title>_ZN9MapScreenD1Ev (src/unk_0207139c, 104 B)</title></rect>
-<rect x="419.6" y="464.8" width="8.5" height="4.4" class="placeholder"><title>_ZN9MapScreen13func_020714c8Eii (src/unk_0207139c, 84 B)</title></rect>
+<rect x="419.6" y="464.8" width="8.5" height="4.4" class="named"><title>_ZN9MapScreen11createBlankEii (src/unk_0207139c, 84 B)</title></rect>
 <rect x="419.6" y="469.2" width="5.6" height="2.8" class="named"/>
 <rect x="419.6" y="472.1" width="5.6" height="2.8" class="named"/>
 <rect x="425.2" y="469.2" width="2.8" height="4.7" class="named"/>
@@ -3386,7 +3386,7 @@
 <rect x="333.5" y="548.0" width="20.7" height="23.1" class="unit"><title>src/unk_020cc8d8</title></rect>
 <rect x="333.5" y="571.1" width="20.7" height="13.9" class="named"><title>_ZN11HudMessages6createEi (src/unk_020b1e1c, 648 B)</title></rect>
 <rect x="333.5" y="585.0" width="5.5" height="9.1" class="named"><title>_ZN11HudMessages11showMessageEPKchl (src/unk_020b1e1c, 112 B)</title></rect>
-<rect x="339.0" y="585.0" width="8.2" height="5.0" class="named"><title>_ZN11HudMessagesD2Ev (src/unk_020b1e1c, 92 B)</title></rect>
+<rect x="339.0" y="585.0" width="8.2" height="5.0" class="named"><title>_ZN11HudMessagesD1Ev (src/unk_020b1e1c, 92 B)</title></rect>
 <rect x="339.0" y="590.0" width="8.2" height="4.1" class="named"><title>_ZN11HudMessages6updateEv (src/unk_020b1e1c, 76 B)</title></rect>
 <rect x="347.2" y="585.0" width="3.7" height="4.3" class="named"><title>_ZN11HudMessages8setShownEh (src/unk_020b1e1c, 36 B)</title></rect>
 <rect x="351.0" y="585.0" width="3.3" height="4.3" class="named"><title>raceHudGetTopTree (src/unk_020b1e1c, 32 B)</title></rect>
@@ -3468,9 +3468,9 @@
 <rect x="362.3" y="509.0" width="5.3" height="5.7" class="named"><title>_ZN11Visual2dMapD1Ev (src/unk_02070a04, 68 B)</title></rect>
 <rect x="362.3" y="514.7" width="5.3" height="3.0" class="named"><title>_ZTv0_n12_N11Visual2dMapD0Ev (src/unk_02070a04, 36 B)</title></rect>
 <rect x="367.6" y="509.0" width="3.0" height="5.3" class="named"><title>_ZTv0_n12_N11Visual2dMapD1Ev (src/unk_02070a04, 36 B)</title></rect>
-<rect x="370.6" y="509.0" width="2.7" height="5.3" class="placeholder"/>
+<rect x="370.6" y="509.0" width="2.7" height="5.3" class="named"/>
 <rect x="367.6" y="514.3" width="3.4" height="3.4" class="placeholder"><title>_ZN11Visual2dMap13func_02070a04Ehh (src/unk_02070a04, 26 B)</title></rect>
-<rect x="371.0" y="514.3" width="2.3" height="3.4" class="placeholder"/>
+<rect x="371.0" y="514.3" width="2.3" height="3.4" class="named"/>
 <rect x="354.3" y="496.9" width="19.0" height="20.8" class="unit"><title>src/unk_02070a04</title></rect>
 <rect x="354.3" y="517.7" width="12.1" height="12.0" class="named"><title>_ZN15SaveGhostScreen9makeMenusE7Unk_PtrI4MenuES2_ (src/unk_020ca350, 328 B)</title></rect>
 <rect x="366.4" y="517.7" width="6.9" height="12.0" class="named"><title>_ZN15SaveGhostScreen5enterEi (src/unk_020ca350, 188 B)</title></rect>
@@ -3520,8 +3520,8 @@
 <rect x="354.3" y="597.5" width="19.0" height="19.5" class="unit"><title>src/unk_02098398</title></rect>
 <rect x="373.3" y="496.9" width="9.3" height="8.2" class="named"><title>_ZN11VideoPlayerC1Ev (src/unk_0207cce0, 172 B)</title></rect>
 <rect x="382.6" y="496.9" width="8.6" height="8.2" class="named"><title>_ZN11VideoPlayer4stopEv (src/unk_0207cce0, 160 B)</title></rect>
-<rect x="373.3" y="505.1" width="6.7" height="7.0" class="named"><title>_ZN11VideoPlayer3vf5Ev (src/unk_0207cce0, 106 B)</title></rect>
-<rect x="373.3" y="512.1" width="6.7" height="5.2" class="placeholder"><title>_ZN11VideoPlayer13func_0207cd10Ev (src/unk_0207cce0, 78 B)</title></rect>
+<rect x="373.3" y="505.1" width="6.7" height="7.0" class="named"><title>_ZN11VideoPlayer5pauseEv (src/unk_0207cce0, 106 B)</title></rect>
+<rect x="373.3" y="512.1" width="6.7" height="5.2" class="named"><title>_ZN11VideoPlayer9swapFrameEv (src/unk_0207cce0, 78 B)</title></rect>
 <rect x="380.0" y="505.1" width="4.3" height="4.9" class="named"><title>_ZN11VideoPlayerD0Ev (src/unk_0207cce0, 48 B)</title></rect>
 <rect x="384.3" y="505.1" width="3.6" height="4.9" class="named"><title>_ZN15VideoPlayerBaseD0Ev (src/unk_0207cce0, 40 B)</title></rect>
 <rect x="387.9" y="505.1" width="3.2" height="4.9" class="named"><title>_ZN11VideoPlayerD1Ev (src/unk_0207cce0, 36 B)</title></rect>
@@ -3536,7 +3536,7 @@
 <rect x="390.3" y="513.3" width="0.9" height="4.0" class="named"/>
 <rect x="373.3" y="496.9" width="17.9" height="20.4" class="unit"><title>src/unk_0207cce0</title></rect>
 <rect x="373.3" y="517.3" width="17.9" height="14.7" class="named"><title>_ZN11TargetPanel6createEi (src/unk_020b223c, 592 B)</title></rect>
-<rect x="373.3" y="532.0" width="6.3" height="5.5" class="named"><title>_ZN11TargetPanelD2Ev (src/unk_020b223c, 78 B)</title></rect>
+<rect x="373.3" y="532.0" width="6.3" height="5.5" class="named"><title>_ZN11TargetPanelD1Ev (src/unk_020b223c, 78 B)</title></rect>
 <rect x="379.6" y="532.0" width="4.4" height="5.5" class="named"><title>_ZN11TargetPanel8setShownEh (src/unk_020b223c, 54 B)</title></rect>
 <rect x="384.0" y="532.0" width="3.1" height="5.5" class="named"><title>_ZN11TargetPanelC1Ev (src/unk_020b223c, 38 B)</title></rect>
 <rect x="387.1" y="532.0" width="4.1" height="3.1" class="named"><title>_ZN11TargetPanel6updateEl (src/unk_020b223c, 28 B)</title></rect>
@@ -3568,14 +3568,14 @@
 <rect x="389.4" y="573.8" width="1.8" height="2.9" class="named"/>
 <rect x="387.6" y="576.7" width="3.6" height="1.0" class="named"/>
 <rect x="373.3" y="557.6" width="17.9" height="20.1" class="unit"><title>src/unk_020c59f8</title></rect>
-<rect x="373.3" y="577.7" width="9.6" height="10.5" class="placeholder"><title>_ZN12Unk_02080fc413func_02080cf4Ev (src/unk_02080cf4, 228 B)</title></rect>
-<rect x="382.9" y="577.7" width="8.3" height="10.5" class="placeholder"><title>_ZN12Unk_02080fc413func_02080dd8EPmPKcm (src/unk_02080cf4, 196 B)</title></rect>
-<rect x="373.3" y="588.2" width="8.6" height="9.1" class="placeholder"><title>_ZN12Unk_02080fc413func_02080e9cEPKc (src/unk_02080cf4, 176 B)</title></rect>
-<rect x="381.9" y="588.2" width="5.8" height="5.5" class="placeholder"><title>_ZN12Unk_02080fc4C1Ev (src/unk_02080cf4, 72 B)</title></rect>
-<rect x="381.9" y="593.7" width="5.8" height="3.7" class="placeholder"><title>_ZN12Unk_02080fc4aSERKS_ (src/unk_02080cf4, 48 B)</title></rect>
-<rect x="387.7" y="588.2" width="3.5" height="4.1" class="placeholder"><title>_ZN12Unk_02080fc413func_02080f4cEPKc (src/unk_02080cf4, 32 B)</title></rect>
-<rect x="387.7" y="592.3" width="3.5" height="3.6" class="placeholder"><title>_ZN12Unk_02080fc4C1ERKS_ (src/unk_02080cf4, 28 B)</title></rect>
-<rect x="387.7" y="595.8" width="3.5" height="1.5" class="placeholder"/>
+<rect x="373.3" y="577.7" width="9.6" height="10.5" class="named"><title>_ZN12PooledString4freeEv (src/unk_02080cf4, 228 B)</title></rect>
+<rect x="382.9" y="577.7" width="8.3" height="10.5" class="named"><title>_ZN12PooledString8useBlockEPmPKcm (src/unk_02080cf4, 196 B)</title></rect>
+<rect x="373.3" y="588.2" width="8.6" height="9.1" class="named"><title>_ZN12PooledString8allocateEPKc (src/unk_02080cf4, 176 B)</title></rect>
+<rect x="381.9" y="588.2" width="5.8" height="5.5" class="named"><title>_ZN12PooledStringC1Ev (src/unk_02080cf4, 72 B)</title></rect>
+<rect x="381.9" y="593.7" width="5.8" height="3.7" class="named"><title>_ZN12PooledStringaSERKS_ (src/unk_02080cf4, 48 B)</title></rect>
+<rect x="387.7" y="588.2" width="3.5" height="4.1" class="named"><title>_ZN12PooledString6assignEPKc (src/unk_02080cf4, 32 B)</title></rect>
+<rect x="387.7" y="592.3" width="3.5" height="3.6" class="named"><title>_ZN12PooledStringC1ERKS_ (src/unk_02080cf4, 28 B)</title></rect>
+<rect x="387.7" y="595.8" width="3.5" height="1.5" class="named"/>
 <rect x="373.3" y="577.7" width="17.9" height="19.7" class="unit"><title>src/unk_02080cf4</title></rect>
 <rect x="373.3" y="597.4" width="9.2" height="11.8" class="named"><title>_ZN18SpritePaletteTable6createERK6NameIdI11SpriteNamesEi (src/unk_0207a1a4, 244 B)</title></rect>
 <rect x="382.5" y="597.4" width="8.7" height="11.8" class="named"><title>_ZN13SpritePalette4loadEPKc (src/unk_0207a1a4, 232 B)</title></rect>
@@ -3612,7 +3612,7 @@
 <rect x="425.7" y="515.6" width="1.2" height="0.8" class="named"/>
 <rect x="409.0" y="496.9" width="17.8" height="19.5" class="unit"><title>src/unk_02079e90</title></rect>
 <rect x="426.9" y="496.9" width="17.7" height="9.1" class="named"><title>_ZN17LoadConfirmScreen9makeMenusE7Unk_PtrI4MenuES2_ (src/unk_020ced8c, 364 B)</title></rect>
-<rect x="426.9" y="506.0" width="6.5" height="10.3" class="named"><title>_ZN17LoadConfirmScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020ced8c, 152 B)</title></rect>
+<rect x="426.9" y="506.0" width="6.5" height="10.3" class="named"><title>_ZN17LoadConfirmScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020ced8c, 152 B)</title></rect>
 <rect x="433.4" y="506.0" width="4.0" height="5.8" class="named"><title>_ZN17LoadConfirmScreen6updateEi (src/unk_020ced8c, 52 B)</title></rect>
 <rect x="433.4" y="511.9" width="4.0" height="4.5" class="named"><title>_ZN17LoadConfirmScreenD0Ev (src/unk_020ced8c, 40 B)</title></rect>
 <rect x="437.4" y="506.0" width="3.8" height="4.7" class="named"><title>_ZN17LoadConfirmScreen9getChoiceEv (src/unk_020ced8c, 40 B)</title></rect>
@@ -3644,7 +3644,7 @@
 <rect x="461.7" y="496.9" width="16.9" height="10.6" class="named"><title>_ZN15PackedFileIndex7listDirEmPv (src/unk_02088894, 404 B)</title></rect>
 <rect x="461.7" y="507.5" width="9.6" height="8.8" class="named"><title>_ZN15PackedFileIndex4findEPKc (src/unk_02088894, 192 B)</title></rect>
 <rect x="471.4" y="507.5" width="7.2" height="5.6" class="named"><title>_ZN15PackedFileIndexC1Eiii (src/unk_02088894, 92 B)</title></rect>
-<rect x="471.4" y="513.2" width="2.8" height="3.2" class="placeholder"/>
+<rect x="471.4" y="513.2" width="2.8" height="3.2" class="named"/>
 <rect x="474.2" y="513.2" width="1.1" height="1.6" class="placeholder"/>
 <rect x="474.2" y="514.8" width="1.1" height="1.6" class="placeholder"/>
 <rect x="475.3" y="513.2" width="1.1" height="1.6" class="placeholder"/>
@@ -3658,13 +3658,13 @@
 <rect x="490.4" y="496.9" width="5.1" height="9.1" class="named"><title>_ZN9TrackInfoC1Ev (src/unk_020935ac, 104 B)</title></rect>
 <rect x="478.6" y="505.9" width="6.8" height="5.2" class="named"><title>switchMode (src/unk_020935ac, 80 B)</title></rect>
 <rect x="478.6" y="511.1" width="6.8" height="5.2" class="named"><title>_ZN9TrackInfo9stampDateEv (src/unk_020935ac, 80 B)</title></rect>
-<rect x="485.5" y="505.9" width="5.3" height="6.4" class="placeholder"><title>_ZN9TrackInfo13func_020935fcEh (src/unk_020935ac, 76 B)</title></rect>
+<rect x="485.5" y="505.9" width="5.3" height="6.4" class="named"><title>_ZN9TrackInfo16setAuthorRetriesEh (src/unk_020935ac, 76 B)</title></rect>
 <rect x="490.8" y="505.9" width="4.8" height="6.4" class="named"><title>_ZN9TrackInfo13setAuthorTimeEl (src/unk_020935ac, 68 B)</title></rect>
 <rect x="485.5" y="512.3" width="6.6" height="4.1" class="named"><title>_ZN9TrackInfo11isValidatedEv (src/unk_020935ac, 60 B)</title></rect>
-<rect x="492.0" y="512.3" width="3.5" height="4.1" class="placeholder"><title>_ZN9TrackInfo13func_02093808Ehhlll (src/unk_020935ac, 32 B)</title></rect>
+<rect x="492.0" y="512.3" width="3.5" height="4.1" class="named"><title>_ZN9TrackInfo5setupEhhlll (src/unk_020935ac, 32 B)</title></rect>
 <rect x="478.6" y="496.9" width="16.9" height="19.5" class="unit"><title>src/unk_020935ac</title></rect>
 <rect x="391.2" y="516.4" width="9.5" height="17.0" class="named"><title>_ZN19QuitSaveQueryScreen9makeMenusE7Unk_PtrI4MenuES2_ (src/unk_020c5718, 364 B)</title></rect>
-<rect x="400.7" y="516.4" width="9.7" height="6.9" class="named"><title>_ZN19QuitSaveQueryScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020c5718, 152 B)</title></rect>
+<rect x="400.7" y="516.4" width="9.7" height="6.9" class="named"><title>_ZN19QuitSaveQueryScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020c5718, 152 B)</title></rect>
 <rect x="400.7" y="523.3" width="5.5" height="4.2" class="named"><title>_ZN19QuitSaveQueryScreen6updateEi (src/unk_020c5718, 52 B)</title></rect>
 <rect x="406.2" y="523.3" width="4.2" height="4.2" class="named"><title>_ZN19QuitSaveQueryScreenD0Ev (src/unk_020c5718, 40 B)</title></rect>
 <rect x="400.7" y="527.5" width="5.2" height="3.1" class="named"><title>_ZN19QuitSaveQueryScreenC1Ev (src/unk_020c5718, 36 B)</title></rect>
@@ -3675,7 +3675,7 @@
 <rect x="408.2" y="531.0" width="2.3" height="2.3" class="named"/>
 <rect x="391.2" y="516.4" width="19.3" height="17.0" class="unit"><title>src/unk_020c5718</title></rect>
 <rect x="391.2" y="533.3" width="9.5" height="17.0" class="named"><title>_ZN15QuitQueryScreen9makeMenusE7Unk_PtrI4MenuES2_ (src/unk_020d0ac0, 364 B)</title></rect>
-<rect x="400.7" y="533.3" width="9.7" height="6.9" class="named"><title>_ZN15QuitQueryScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020d0ac0, 152 B)</title></rect>
+<rect x="400.7" y="533.3" width="9.7" height="6.9" class="named"><title>_ZN15QuitQueryScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020d0ac0, 152 B)</title></rect>
 <rect x="400.7" y="540.3" width="5.5" height="4.2" class="named"><title>_ZN15QuitQueryScreen6updateEi (src/unk_020d0ac0, 52 B)</title></rect>
 <rect x="406.2" y="540.3" width="4.2" height="4.2" class="named"><title>_ZN15QuitQueryScreenD0Ev (src/unk_020d0ac0, 40 B)</title></rect>
 <rect x="400.7" y="544.4" width="5.2" height="3.1" class="named"><title>_ZN15QuitQueryScreenC1Ev (src/unk_020d0ac0, 36 B)</title></rect>
@@ -3695,7 +3695,7 @@
 <rect x="406.0" y="564.0" width="2.2" height="3.2" class="named"/>
 <rect x="408.2" y="564.0" width="2.2" height="3.2" class="named"/>
 <rect x="391.2" y="550.3" width="19.3" height="16.9" class="unit"><title>src/unk_020416bc</title></rect>
-<rect x="391.2" y="567.2" width="10.3" height="9.2" class="named"><title>_ZN15LoadTrackScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020cac14, 212 B)</title></rect>
+<rect x="391.2" y="567.2" width="10.3" height="9.2" class="named"><title>_ZN15LoadTrackScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020cac14, 212 B)</title></rect>
 <rect x="391.2" y="576.3" width="10.3" height="7.6" class="named"><title>_ZN15LoadTrackScreen9makeMenusE7Unk_PtrI4MenuES2_ (src/unk_020cac14, 176 B)</title></rect>
 <rect x="401.5" y="567.2" width="9.0" height="5.5" class="named"><title>_ZN15LoadTrackScreenD0Ev (src/unk_020cac14, 112 B)</title></rect>
 <rect x="401.5" y="572.7" width="9.0" height="5.1" class="named"><title>_ZN15LoadTrackScreenD1Ev (src/unk_020cac14, 104 B)</title></rect>
@@ -3706,18 +3706,18 @@
 <rect x="407.7" y="580.7" width="2.7" height="2.0" class="named"/>
 <rect x="407.7" y="582.6" width="2.7" height="1.3" class="named"/>
 <rect x="391.2" y="567.2" width="19.3" height="16.8" class="unit"><title>src/unk_020cac14</title></rect>
-<rect x="391.2" y="583.9" width="12.5" height="8.5" class="placeholder"><title>_ZN12Unk_020fc1b013func_0207beb0Ev (src/unk_0207bdbc, 240 B)</title></rect>
-<rect x="391.2" y="592.5" width="12.5" height="8.0" class="placeholder"><title>_ZN12Unk_020fc1b013func_0207bdbcEP12Unk_020ddbbc (src/unk_0207bdbc, 226 B)</title></rect>
-<rect x="403.7" y="583.9" width="6.8" height="7.8" class="placeholder"><title>_ZN12Unk_020fc1b0C1Ev (src/unk_0207bdbc, 120 B)</title></rect>
-<rect x="403.7" y="591.8" width="6.8" height="3.7" class="placeholder"><title>_ZN17Unk_02075508_IterIP12Unk_020ddbbc16Unk_020fc1b0_ArrE3vf1Ei (src/unk_0207bdbc, 56 B)</title></rect>
-<rect x="403.7" y="595.4" width="4.2" height="5.1" class="placeholder"><title>_ZN17Unk_02075508_IterIP12Unk_020ddbbc16Unk_020fc1b0_ArrE3vf0Ei (src/unk_0207bdbc, 48 B)</title></rect>
-<rect x="407.8" y="595.4" width="2.6" height="2.7" class="placeholder"/>
-<rect x="407.8" y="598.2" width="2.6" height="2.4" class="placeholder"/>
+<rect x="391.2" y="583.9" width="12.5" height="8.5" class="named"><title>_ZN14PolledTaskList7pollAllEv (src/unk_0207bdbc, 240 B)</title></rect>
+<rect x="391.2" y="592.5" width="12.5" height="8.0" class="named"><title>_ZN14PolledTaskList6removeEP10PolledTask (src/unk_0207bdbc, 226 B)</title></rect>
+<rect x="403.7" y="583.9" width="6.8" height="7.8" class="named"><title>_ZN14PolledTaskListC1Ev (src/unk_0207bdbc, 120 B)</title></rect>
+<rect x="403.7" y="591.8" width="6.8" height="3.7" class="named"><title>_ZN12SlotListIterIP10PolledTask15PolledTaskSlotsE7advanceEi (src/unk_0207bdbc, 56 B)</title></rect>
+<rect x="403.7" y="595.4" width="4.2" height="5.1" class="named"><title>_ZN12SlotListIterIP10PolledTask15PolledTaskSlotsE4nextEi (src/unk_0207bdbc, 48 B)</title></rect>
+<rect x="407.8" y="595.4" width="2.6" height="2.7" class="named"/>
+<rect x="407.8" y="598.2" width="2.6" height="2.4" class="named"/>
 <rect x="391.2" y="583.9" width="19.3" height="16.6" class="unit"><title>src/unk_0207bdbc</title></rect>
 <rect x="391.2" y="600.5" width="13.2" height="8.5" class="named"><title>_ZN16CountdownDisplay6createEi (src/unk_020cdb94, 252 B)</title></rect>
 <rect x="391.2" y="609.0" width="13.2" height="8.0" class="named"><title>_ZN16CountdownDisplay6updateEl (src/unk_020cdb94, 236 B)</title></rect>
 <rect x="404.4" y="600.5" width="6.1" height="9.9" class="named"><title>_ZN16CountdownDisplay7destroyEv (src/unk_020cdb94, 136 B)</title></rect>
-<rect x="404.4" y="610.4" width="6.1" height="3.2" class="named"><title>_ZN16CountdownDisplayD2Ev (src/unk_020cdb94, 44 B)</title></rect>
+<rect x="404.4" y="610.4" width="6.1" height="3.2" class="named"><title>_ZN16CountdownDisplayD1Ev (src/unk_020cdb94, 44 B)</title></rect>
 <rect x="404.4" y="613.6" width="2.9" height="3.4" class="named"/>
 <rect x="407.3" y="613.6" width="3.2" height="3.1" class="named"><title>_ZN16CountdownDisplayC1Ev (src/unk_020cdb94, 22 B)</title></rect>
 <rect x="407.3" y="616.7" width="3.2" height="0.3" class="named"/>
@@ -3829,7 +3829,7 @@
 <rect x="426.5" y="534.0" width="15.0" height="16.4" class="unit"><title>src/unk_02076fec</title></rect>
 <rect x="441.5" y="534.0" width="13.8" height="7.7" class="named"><title>_ZN10SaveTables4saveEv (src/unk_02041c40, 240 B)</title></rect>
 <rect x="441.5" y="541.7" width="4.9" height="8.7" class="named"><title>_ZN10SaveTables5eraseEv (src/unk_02041c40, 96 B)</title></rect>
-<rect x="446.4" y="541.7" width="6.9" height="5.1" class="placeholder"><title>_ZN10SaveTables13func_02041c78Ev (src/unk_02041c40, 80 B)</title></rect>
+<rect x="446.4" y="541.7" width="6.9" height="5.1" class="named"><title>_ZN10SaveTables18needsSavingMessageEv (src/unk_02041c40, 80 B)</title></rect>
 <rect x="446.4" y="546.8" width="6.9" height="3.6" class="named"><title>_ZN10SaveTables7isDirtyEv (src/unk_02041c40, 56 B)</title></rect>
 <rect x="453.3" y="541.7" width="2.0" height="8.7" class="named"/>
 <rect x="441.5" y="534.0" width="13.8" height="16.4" class="unit"><title>src/unk_02041c40</title></rect>
@@ -3839,32 +3839,32 @@
 <rect x="462.1" y="547.3" width="5.2" height="3.1" class="placeholder"><title>_ZN12Unk_0209d574C1Ev (src/unk_0209d39c, 36 B)</title></rect>
 <rect x="467.2" y="543.6" width="1.8" height="6.9" class="placeholder"/>
 <rect x="455.3" y="534.0" width="13.7" height="16.4" class="unit"><title>src/unk_0209d39c</title></rect>
-<rect x="469.0" y="534.0" width="7.2" height="8.7" class="placeholder"><title>func_02078308 (src/unk_02078244, 140 B)</title></rect>
-<rect x="476.2" y="534.0" width="6.1" height="8.7" class="placeholder"><title>func_02078244 (src/unk_02078244, 120 B)</title></rect>
-<rect x="469.0" y="542.7" width="4.4" height="7.8" class="placeholder"><title>func_020782bc (src/unk_02078244, 76 B)</title></rect>
-<rect x="473.4" y="542.7" width="7.0" height="3.9" class="placeholder"><title>func_02078394 (src/unk_02078244, 62 B)</title></rect>
-<rect x="473.4" y="546.6" width="7.0" height="3.8" class="placeholder"><title>func_020783e0 (src/unk_02078244, 60 B)</title></rect>
-<rect x="480.4" y="542.7" width="1.9" height="4.6" class="placeholder"/>
-<rect x="480.4" y="547.2" width="1.9" height="2.7" class="placeholder"/>
-<rect x="480.4" y="550.0" width="1.9" height="0.5" class="placeholder"/>
+<rect x="469.0" y="534.0" width="7.2" height="8.7" class="named"><title>paletteSlotsAdd (src/unk_02078244, 140 B)</title></rect>
+<rect x="476.2" y="534.0" width="6.1" height="8.7" class="named"><title>paletteSlotsTakeAll (src/unk_02078244, 120 B)</title></rect>
+<rect x="469.0" y="542.7" width="4.4" height="7.8" class="named"><title>paletteSlotsRelease (src/unk_02078244, 76 B)</title></rect>
+<rect x="473.4" y="542.7" width="7.0" height="3.9" class="named"><title>paletteSlotsAcquire (src/unk_02078244, 62 B)</title></rect>
+<rect x="473.4" y="546.6" width="7.0" height="3.8" class="named"><title>paletteSlotsInit (src/unk_02078244, 60 B)</title></rect>
+<rect x="480.4" y="542.7" width="1.9" height="4.6" class="named"/>
+<rect x="480.4" y="547.2" width="1.9" height="2.7" class="named"/>
+<rect x="480.4" y="550.0" width="1.9" height="0.5" class="named"/>
 <rect x="469.0" y="534.0" width="13.3" height="16.4" class="unit"><title>src/unk_02078244</title></rect>
 <rect x="482.3" y="534.0" width="13.2" height="16.4" class="named"><title>planeFromPoints (src/unk_0206fe2c, 488 B)</title></rect>
 <rect x="482.3" y="534.0" width="13.2" height="16.4" class="unit"><title>src/unk_0206fe2c</title></rect>
-<rect x="426.5" y="550.4" width="5.5" height="7.1" class="placeholder"><title>_ZN12Unk_02091c9813func_02091b68Ev (src/unk_02091b64, 88 B)</title></rect>
-<rect x="426.5" y="557.5" width="5.5" height="6.8" class="placeholder"><title>_ZN12Unk_02091c983vf2EPK19Unk_02091cd0_Pulses (src/unk_02091b64, 84 B)</title></rect>
-<rect x="432.1" y="550.4" width="5.2" height="4.8" class="placeholder"><title>_ZN12Unk_02091c98C1Ev (src/unk_02091b64, 56 B)</title></rect>
-<rect x="437.2" y="550.4" width="4.8" height="4.8" class="placeholder"><title>_ZN12Unk_02091c98D0Ev (src/unk_02091b64, 52 B)</title></rect>
-<rect x="432.1" y="555.2" width="4.3" height="4.9" class="placeholder"><title>_ZN12Unk_02091c98D1Ev (src/unk_02091b64, 48 B)</title></rect>
-<rect x="432.1" y="560.1" width="4.3" height="4.1" class="placeholder"><title>_ZN12Unk_02091cd0D0Ev (src/unk_02091b64, 40 B)</title></rect>
-<rect x="436.4" y="555.2" width="3.0" height="4.7" class="placeholder"><title>_ZN12Unk_02091d34I12Unk_02091cd0ED0Ev (src/unk_02091b64, 32 B)</title></rect>
-<rect x="439.4" y="555.2" width="2.7" height="4.7" class="placeholder"/>
-<rect x="436.4" y="559.9" width="2.4" height="4.4" class="placeholder"/>
-<rect x="438.8" y="559.9" width="3.3" height="2.7" class="placeholder"/>
-<rect x="438.8" y="562.6" width="2.2" height="1.6" class="placeholder"/>
-<rect x="441.0" y="562.6" width="1.1" height="1.6" class="placeholder"/>
+<rect x="426.5" y="550.4" width="5.5" height="7.1" class="named"><title>_ZN9RumblePak11onPulledOutEv (src/unk_02091b64, 88 B)</title></rect>
+<rect x="426.5" y="557.5" width="5.5" height="6.8" class="named"><title>_ZN9RumblePak11startRumbleEPK12RumblePulses (src/unk_02091b64, 84 B)</title></rect>
+<rect x="432.1" y="550.4" width="5.2" height="4.8" class="named"><title>_ZN9RumblePakC1Ev (src/unk_02091b64, 56 B)</title></rect>
+<rect x="437.2" y="550.4" width="4.8" height="4.8" class="named"><title>_ZN9RumblePakD0Ev (src/unk_02091b64, 52 B)</title></rect>
+<rect x="432.1" y="555.2" width="4.3" height="4.9" class="named"><title>_ZN9RumblePakD1Ev (src/unk_02091b64, 48 B)</title></rect>
+<rect x="432.1" y="560.1" width="4.3" height="4.1" class="named"><title>_ZN13RumblePakBaseD0Ev (src/unk_02091b64, 40 B)</title></rect>
+<rect x="436.4" y="555.2" width="3.0" height="4.7" class="named"><title>_ZN15RumblePakHolderI13RumblePakBaseED0Ev (src/unk_02091b64, 32 B)</title></rect>
+<rect x="439.4" y="555.2" width="2.7" height="4.7" class="named"/>
+<rect x="436.4" y="559.9" width="2.4" height="4.4" class="named"/>
+<rect x="438.8" y="559.9" width="3.3" height="2.7" class="named"/>
+<rect x="438.8" y="562.6" width="2.2" height="1.6" class="named"/>
+<rect x="441.0" y="562.6" width="1.1" height="1.6" class="named"/>
 <rect x="426.5" y="550.4" width="15.5" height="13.8" class="unit"><title>src/unk_02091b64</title></rect>
 <rect x="426.5" y="564.3" width="6.7" height="13.6" class="named"><title>_ZN19ClearAllQueryScreen9makeMenusE7Unk_PtrI4MenuES2_ (src/unk_020c2054, 204 B)</title></rect>
-<rect x="433.2" y="564.3" width="8.9" height="5.0" class="named"><title>_ZN19ClearAllQueryScreen9makeItemsEPSt6vectorI8MenuItemSaIS0_EEP14MenuItemLayout (src/unk_020c2054, 100 B)</title></rect>
+<rect x="433.2" y="564.3" width="8.9" height="5.0" class="named"><title>_ZN19ClearAllQueryScreen9makeItemsEPSt6vectorI8MenuItemSaIS1_EEP14MenuItemLayout (src/unk_020c2054, 100 B)</title></rect>
 <rect x="433.2" y="569.3" width="3.3" height="4.3" class="named"><title>_ZN19ClearAllQueryScreen12onItemChosenEm (src/unk_020c2054, 32 B)</title></rect>
 <rect x="433.2" y="573.6" width="3.3" height="4.3" class="named"><title>_ZN19ClearAllQueryScreen6updateEi (src/unk_020c2054, 32 B)</title></rect>
 <rect x="436.5" y="569.3" width="3.0" height="4.1" class="named"><title>_ZN19ClearAllQueryScreenD0Ev (src/unk_020c2054, 28 B)</title></rect>
@@ -3892,18 +3892,18 @@
 <rect x="433.2" y="600.9" width="3.8" height="3.2" class="named"><title>_ZN7Trigger9setMatrixEPK7MtxFx43 (src/unk_020a6050, 28 B)</title></rect>
 <rect x="437.0" y="596.8" width="2.7" height="4.6" class="named"/>
 <rect x="439.7" y="596.8" width="2.3" height="4.6" class="named"/>
-<rect x="437.0" y="601.4" width="3.8" height="2.8" class="placeholder"/>
-<rect x="440.8" y="601.4" width="1.3" height="2.8" class="placeholder"/>
+<rect x="437.0" y="601.4" width="3.8" height="2.8" class="named"/>
+<rect x="440.8" y="601.4" width="1.3" height="2.8" class="named"/>
 <rect x="426.5" y="591.1" width="15.5" height="13.0" class="unit"><title>src/unk_020a6050</title></rect>
-<rect x="426.5" y="604.2" width="6.8" height="7.1" class="placeholder"><title>func_020772d8 (src/unk_020771d0, 108 B)</title></rect>
+<rect x="426.5" y="604.2" width="6.8" height="7.1" class="named"><title>initMainHeap (src/unk_020771d0, 108 B)</title></rect>
 <rect x="426.5" y="611.2" width="6.8" height="5.8" class="placeholder"><title>func_02077218 (src/unk_020771d0, 88 B)</title></rect>
 <rect x="433.3" y="604.2" width="4.7" height="4.9" class="placeholder"><title>__sinit_unk_020771d0.cpp (src/unk_020771d0, 52 B)</title></rect>
-<rect x="438.1" y="604.2" width="4.0" height="4.9" class="placeholder"><title>func_02077294 (src/unk_020771d0, 44 B)</title></rect>
-<rect x="433.3" y="609.1" width="3.8" height="3.3" class="placeholder"><title>_ZN12Unk_020e061cD0Ev (src/unk_020771d0, 28 B)</title></rect>
-<rect x="433.3" y="612.3" width="3.8" height="2.3" class="placeholder"/>
-<rect x="433.3" y="614.7" width="3.8" height="2.3" class="placeholder"/>
-<rect x="437.1" y="609.1" width="2.5" height="2.2" class="placeholder"/>
-<rect x="439.6" y="609.1" width="2.5" height="2.2" class="placeholder"/>
+<rect x="438.1" y="604.2" width="4.0" height="4.9" class="named"><title>heapFreeBytes (src/unk_020771d0, 44 B)</title></rect>
+<rect x="433.3" y="609.1" width="3.8" height="3.3" class="named"><title>_ZN11HeapControlD0Ev (src/unk_020771d0, 28 B)</title></rect>
+<rect x="433.3" y="612.3" width="3.8" height="2.3" class="named"/>
+<rect x="433.3" y="614.7" width="3.8" height="2.3" class="named"/>
+<rect x="437.1" y="609.1" width="2.5" height="2.2" class="named"/>
+<rect x="439.6" y="609.1" width="2.5" height="2.2" class="named"/>
 <rect x="437.1" y="611.2" width="1.6" height="2.2" class="named"/>
 <rect x="438.8" y="611.2" width="1.6" height="2.2" class="named"/>
 <rect x="440.4" y="611.2" width="1.6" height="2.2" class="named"/>
@@ -3912,9 +3912,9 @@
 <rect x="439.1" y="613.4" width="1.5" height="2.4" class="named"/>
 <rect x="440.6" y="613.4" width="1.5" height="2.4" class="named"/>
 <rect x="439.1" y="615.8" width="0.7" height="1.2" class="placeholder"/>
-<rect x="439.8" y="615.8" width="0.7" height="1.2" class="placeholder"/>
-<rect x="440.6" y="615.8" width="0.7" height="1.2" class="placeholder"/>
-<rect x="441.3" y="615.8" width="0.7" height="1.2" class="placeholder"/>
+<rect x="439.8" y="615.8" width="0.7" height="1.2" class="named"/>
+<rect x="440.6" y="615.8" width="0.7" height="1.2" class="named"/>
+<rect x="441.3" y="615.8" width="0.7" height="1.2" class="named"/>
 <rect x="426.5" y="604.2" width="15.5" height="12.8" class="unit"><title>src/unk_020771d0</title></rect>
 <rect x="442.1" y="550.4" width="13.6" height="8.3" class="named"><title>_ZN9GameModes11createModesEv (src/unk_02091d48, 252 B)</title></rect>
 <rect x="442.1" y="558.7" width="3.3" height="5.9" class="named"><title>_ZNSt13__vec_deleterImSaImEE2atEm (src/unk_02091d48, 44 B)</title></rect>
@@ -3933,12 +3933,12 @@
 <rect x="477.8" y="562.2" width="3.0" height="2.3" class="named"/>
 <rect x="480.8" y="562.2" width="1.5" height="2.3" class="named"/>
 <rect x="469.0" y="550.4" width="13.3" height="14.2" class="unit"><title>src/unk_0209f724</title></rect>
-<rect x="482.3" y="550.4" width="13.2" height="8.4" class="placeholder"><title>func_0207a4f8 (src/unk_0207a4c0, 248 B)</title></rect>
-<rect x="482.3" y="558.8" width="5.5" height="5.8" class="placeholder"><title>func_0207a600 (src/unk_0207a4c0, 72 B)</title></rect>
-<rect x="487.9" y="558.8" width="4.3" height="5.8" class="placeholder"><title>func_0207a4c0 (src/unk_0207a4c0, 56 B)</title></rect>
-<rect x="492.1" y="558.8" width="3.4" height="2.4" class="placeholder"/>
-<rect x="492.1" y="561.2" width="3.4" height="2.1" class="placeholder"/>
-<rect x="492.1" y="563.3" width="3.4" height="1.3" class="placeholder"/>
+<rect x="482.3" y="550.4" width="13.2" height="8.4" class="named"><title>objVramAlloc (src/unk_0207a4c0, 248 B)</title></rect>
+<rect x="482.3" y="558.8" width="5.5" height="5.8" class="named"><title>objVramInit (src/unk_0207a4c0, 72 B)</title></rect>
+<rect x="487.9" y="558.8" width="4.3" height="5.8" class="named"><title>objVramFree (src/unk_0207a4c0, 56 B)</title></rect>
+<rect x="492.1" y="558.8" width="3.4" height="2.4" class="named"/>
+<rect x="492.1" y="561.2" width="3.4" height="2.1" class="named"/>
+<rect x="492.1" y="563.3" width="3.4" height="1.3" class="named"/>
 <rect x="482.3" y="550.4" width="13.2" height="14.2" class="unit"><title>src/unk_0207a4c0</title></rect>
 <rect x="442.1" y="564.6" width="7.6" height="10.1" class="named"><title>_ZN9BuildNameC1Ev (src/unk_02088700, 172 B)</title></rect>
 <rect x="442.1" y="574.7" width="7.6" height="3.3" class="named"><title>_ZN9BuildNameD0Ev (src/unk_02088700, 56 B)</title></rect>
@@ -3990,22 +3990,22 @@
 <rect x="474.1" y="564.6" width="4.4" height="4.0" class="named"><title>_ZN10MemoryFileD1Ev (src/unk_0208a048, 40 B)</title></rect>
 <rect x="478.5" y="564.6" width="4.0" height="4.0" class="named"><title>_ZN10MemoryFileC1EPvmi (src/unk_0208a048, 36 B)</title></rect>
 <rect x="474.1" y="568.6" width="4.2" height="3.4" class="placeholder"><title>__sinit_unk_0208a048.cpp (src/unk_0208a048, 32 B)</title></rect>
-<rect x="478.3" y="568.6" width="4.2" height="3.4" class="placeholder"><title>_ZN12Unk_020ffadcC1Ev (src/unk_0208a048, 32 B)</title></rect>
-<rect x="474.1" y="572.0" width="4.2" height="3.0" class="placeholder"/>
-<rect x="474.1" y="575.0" width="4.2" height="2.1" class="placeholder"/>
+<rect x="478.3" y="568.6" width="4.2" height="3.4" class="named"><title>_ZN11WifiBackendC1Ev (src/unk_0208a048, 32 B)</title></rect>
+<rect x="474.1" y="572.0" width="4.2" height="3.0" class="named"/>
+<rect x="474.1" y="575.0" width="4.2" height="2.1" class="named"/>
 <rect x="478.3" y="572.0" width="1.6" height="1.7" class="placeholder"/>
 <rect x="479.8" y="572.0" width="1.6" height="1.7" class="named"/>
-<rect x="481.4" y="572.0" width="1.0" height="1.7" class="placeholder"/>
-<rect x="478.3" y="573.7" width="1.6" height="1.1" class="placeholder"/>
-<rect x="478.3" y="574.9" width="1.6" height="1.1" class="placeholder"/>
-<rect x="478.3" y="576.0" width="1.6" height="1.1" class="placeholder"/>
+<rect x="481.4" y="572.0" width="1.0" height="1.7" class="named"/>
+<rect x="478.3" y="573.7" width="1.6" height="1.1" class="named"/>
+<rect x="478.3" y="574.9" width="1.6" height="1.1" class="named"/>
+<rect x="478.3" y="576.0" width="1.6" height="1.1" class="named"/>
 <rect x="479.8" y="573.7" width="1.3" height="1.4" class="named"/>
 <rect x="481.1" y="573.7" width="1.3" height="1.4" class="named"/>
-<rect x="479.8" y="575.1" width="0.9" height="1.0" class="placeholder"/>
+<rect x="479.8" y="575.1" width="0.9" height="1.0" class="named"/>
 <rect x="479.8" y="576.1" width="0.9" height="1.0" class="placeholder"/>
 <rect x="480.7" y="575.1" width="0.9" height="1.0" class="placeholder"/>
 <rect x="481.6" y="575.1" width="0.9" height="1.0" class="placeholder"/>
-<rect x="480.7" y="576.1" width="0.9" height="1.0" class="placeholder"/>
+<rect x="480.7" y="576.1" width="0.9" height="1.0" class="named"/>
 <rect x="481.6" y="576.1" width="0.9" height="1.0" class="placeholder"/>
 <rect x="469.1" y="564.6" width="13.4" height="12.6" class="unit"><title>src/unk_0208a048</title></rect>
 <rect x="482.4" y="564.6" width="6.2" height="6.9" class="named"><title>_ZN7XmlNode11insertChildEPS_S0_ (src/unk_0205cb28, 96 B)</title></rect>
@@ -4030,17 +4030,17 @@
 <rect x="462.7" y="602.5" width="3.4" height="2.1" class="named"/>
 <rect x="462.7" y="604.5" width="3.4" height="1.6" class="named"/>
 <rect x="455.5" y="591.6" width="10.7" height="14.5" class="unit"><title>src/unk_020b5208</title></rect>
-<rect x="455.5" y="606.1" width="5.5" height="7.7" class="placeholder"><title>_ZN12Unk_020f572413func_02058368EP5Layer (src/unk_02058368, 94 B)</title></rect>
-<rect x="460.9" y="606.1" width="5.2" height="7.7" class="placeholder"><title>_ZN12Unk_020f572413func_020583c8EP5Layer (src/unk_02058368, 90 B)</title></rect>
+<rect x="455.5" y="606.1" width="5.5" height="7.7" class="named"><title>_ZN9LayerList6removeEP5Layer (src/unk_02058368, 94 B)</title></rect>
+<rect x="460.9" y="606.1" width="5.2" height="7.7" class="named"><title>_ZN9LayerList3addEP5Layer (src/unk_02058368, 90 B)</title></rect>
 <rect x="455.5" y="613.8" width="6.8" height="3.2" class="named"><title>_ZNSt13__vec_deleterImSaImEE5eraseEPmN10Metrowerks8int2typeILi3EEE (src/unk_02058368, 50 B)</title></rect>
-<rect x="462.3" y="613.8" width="3.8" height="3.2" class="placeholder"><title>_ZN12Unk_020f5724C1Ev (src/unk_02058368, 28 B)</title></rect>
+<rect x="462.3" y="613.8" width="3.8" height="3.2" class="named"><title>_ZN9LayerListC1Ev (src/unk_02058368, 28 B)</title></rect>
 <rect x="455.5" y="606.1" width="10.7" height="10.9" class="unit"><title>src/unk_02058368</title></rect>
 <rect x="466.2" y="577.1" width="9.9" height="5.7" class="named"><title>_ZN8CarWheelC1ERK6FxVec3S2_llll (src/unk_020a0350, 128 B)</title></rect>
 <rect x="466.2" y="582.9" width="3.4" height="5.2" class="named"><title>_ZN8CarWheel5resetEv (src/unk_020a0350, 40 B)</title></rect>
 <rect x="469.6" y="582.9" width="3.1" height="5.2" class="named"><title>_Z11setControlsP10CarPhysicsPK11CarControls (src/unk_020a0350, 36 B)</title></rect>
 <rect x="472.6" y="582.9" width="3.4" height="2.1" class="named"/>
 <rect x="472.6" y="585.0" width="1.7" height="3.1" class="named"/>
-<rect x="474.3" y="585.0" width="1.7" height="2.1" class="placeholder"/>
+<rect x="474.3" y="585.0" width="1.7" height="2.1" class="named"/>
 <rect x="474.3" y="587.1" width="1.7" height="1.0" class="named"/>
 <rect x="466.2" y="577.1" width="9.9" height="11.0" class="unit"><title>src/unk_020a0350</title></rect>
 <rect x="476.0" y="577.1" width="5.9" height="6.0" class="named"><title>_ZN9BootState6updateEi (src/unk_0204279c, 80 B)</title></rect>
@@ -4131,11 +4131,11 @@
 <rect x="490.7" y="610.5" width="1.1" height="2.4" class="named"/>
 <rect x="490.7" y="612.8" width="1.1" height="0.8" class="named"/>
 <rect x="491.8" y="606.8" width="3.7" height="6.8" class="named"><title>saveScreenShowResult (src/unk_02097604, 56 B)</title></rect>
-<rect x="488.2" y="613.6" width="6.3" height="3.4" class="placeholder"><title>func_0203cfe0 (src/unk_0203cfe0, 48 B)</title></rect>
+<rect x="488.2" y="613.6" width="6.3" height="3.4" class="named"><title>visual3dGetAnimSet (src/unk_0203cfe0, 48 B)</title></rect>
 <rect x="494.5" y="613.6" width="1.1" height="1.7" class="placeholder"/>
 <rect x="494.5" y="615.3" width="1.1" height="1.7" class="placeholder"/>
 <rect x="1.0" y="59.0" width="494.5" height="558.0" class="group"/>
-<text x="4.0" y="70.5" font-size="11" font-weight="600">Game code: main · 590.2 KiB · 98% named</text>
+<text x="4.0" y="70.5" font-size="11" font-weight="600">Game code: main · 590.2 KiB · 99% named</text>
 <rect x="497.5" y="74.0" width="53.2" height="54.2" class="named"><title>editorUiBuild (src/unk_ov002_02101cd0, 6698 B)</title></rect>
 <rect x="550.7" y="74.0" width="27.6" height="54.2" class="named"><title>editorUiShowHelp (src/unk_ov002_02101cd0, 3472 B)</title></rect>
 <rect x="497.5" y="128.2" width="30.5" height="35.3" class="named"><title>editorUiUpdate (src/unk_ov002_02101cd0, 2504 B)</title></rect>
@@ -4160,11 +4160,11 @@
 <rect x="561.1" y="172.2" width="5.7" height="7.2" class="named"><title>editorUiShowPieceMoveButtons (src/unk_ov002_02101cd0, 96 B)</title></rect>
 <rect x="566.8" y="164.1" width="5.7" height="6.0" class="named"><title>editorUiEnableRedo (src/unk_ov002_02101cd0, 80 B)</title></rect>
 <rect x="572.5" y="164.1" width="5.7" height="6.0" class="named"><title>editorUiEnableUndo (src/unk_ov002_02101cd0, 80 B)</title></rect>
-<rect x="566.8" y="170.1" width="5.0" height="5.2" class="placeholder"><title>func_ov002_02101cd0 (src/unk_ov002_02101cd0, 60 B)</title></rect>
+<rect x="566.8" y="170.1" width="5.0" height="5.2" class="named"><title>editorUiShowMoveButtons (src/unk_ov002_02101cd0, 60 B)</title></rect>
 <rect x="566.8" y="175.3" width="5.0" height="4.1" class="named"><title>editorUiSetTrackName (src/unk_ov002_02101cd0, 48 B)</title></rect>
 <rect x="571.8" y="170.1" width="3.3" height="4.4" class="named"><title>editorUiHide (src/unk_ov002_02101cd0, 34 B)</title></rect>
-<rect x="575.1" y="170.1" width="3.1" height="4.4" class="placeholder"><title>func_ov002_02105a2c (src/unk_ov002_02101cd0, 32 B)</title></rect>
-<rect x="571.8" y="174.5" width="2.8" height="4.9" class="placeholder"/>
+<rect x="575.1" y="170.1" width="3.1" height="4.4" class="named"><title>editorSetMapChars (src/unk_ov002_02101cd0, 32 B)</title></rect>
+<rect x="571.8" y="174.5" width="2.8" height="4.9" class="named"/>
 <rect x="574.6" y="174.5" width="3.7" height="3.5" class="named"><title>editorUiHideTop (src/unk_ov002_02101cd0, 30 B)</title></rect>
 <rect x="574.6" y="178.0" width="3.7" height="1.4" class="named"/>
 <rect x="497.5" y="74.0" width="80.7" height="105.4" class="unit"><title>src/unk_ov002_02101cd0</title></rect>
@@ -4180,7 +4180,7 @@
 <rect x="533.0" y="204.0" width="17.8" height="14.9" class="named"><title>carAudioLoad (src/unk_ov002_02116a2c, 616 B)</title></rect>
 <rect x="550.8" y="204.0" width="14.1" height="14.9" class="named"><title>_ZNSt13__vec_deleterI8CarSoundSaIS0_EE14append_reallocEmRKS0_ (src/unk_ov002_02116a2c, 488 B)</title></rect>
 <rect x="564.9" y="204.0" width="13.4" height="14.9" class="named"><title>_ZSt4sortIPSt4pairIxiEEvT_S3_ (src/unk_ov002_02116a2c, 464 B)</title></rect>
-<rect x="533.0" y="218.9" width="16.1" height="12.2" class="placeholder"><title>func_ov002_02116ffc (src/unk_ov002_02116a2c, 456 B)</title></rect>
+<rect x="533.0" y="218.9" width="16.1" height="12.2" class="named"><title>carAudioPlayCollision (src/unk_ov002_02116a2c, 456 B)</title></rect>
 <rect x="549.1" y="218.9" width="14.9" height="12.2" class="named"><title>carAudioUpdateRpm (src/unk_ov002_02116a2c, 424 B)</title></rect>
 <rect x="564.0" y="218.9" width="14.2" height="12.2" class="named"><title>_ZSt9__sort132IPSt4pairIxiEEvT_S3_S3_ (src/unk_ov002_02116a2c, 404 B)</title></rect>
 <rect x="533.0" y="231.1" width="11.7" height="12.0" class="named"><title>carAudioUpdateDoppler (src/unk_ov002_02116a2c, 328 B)</title></rect>
@@ -4193,9 +4193,9 @@
 <rect x="544.8" y="249.1" width="7.2" height="8.1" class="named"><title>_ZNSt13__vec_deleterI8CarSoundSaIS0_EED2Ev (src/unk_ov002_02116a2c, 136 B)</title></rect>
 <rect x="544.8" y="257.2" width="7.2" height="8.1" class="named"><title>_ZN8CarSoundC1ERKS_ (src/unk_ov002_02116a2c, 136 B)</title></rect>
 <rect x="552.0" y="239.6" width="6.6" height="8.9" class="named"><title>_ZNSt20__vec_deleter_helperI8CarSoundRSaIS0_EED1Ev (src/unk_ov002_02116a2c, 136 B)</title></rect>
-<rect x="552.0" y="248.5" width="6.6" height="8.4" class="placeholder"><title>func_ov002_02116f7c (src/unk_ov002_02116a2c, 128 B)</title></rect>
+<rect x="552.0" y="248.5" width="6.6" height="8.4" class="named"><title>carAudioPlayBoundsHit (src/unk_ov002_02116a2c, 128 B)</title></rect>
 <rect x="552.0" y="256.9" width="6.6" height="8.4" class="named"><title>_ZNSt20__vec_deleter_helperI8CarSoundRSaIS0_EE23move_construct_to_beginEPS0_S4_N10Metrowerks8int2typeILi0EEE (src/unk_ov002_02116a2c, 128 B)</title></rect>
-<rect x="558.6" y="239.6" width="6.7" height="7.2" class="placeholder"><title>func_ov002_02116f0c (src/unk_ov002_02116a2c, 112 B)</title></rect>
+<rect x="558.6" y="239.6" width="6.7" height="7.2" class="named"><title>carAudioPlayHorn (src/unk_ov002_02116a2c, 112 B)</title></rect>
 <rect x="565.3" y="239.6" width="6.7" height="7.2" class="named"><title>_ZN13CarAudioVoiceC1ERKS_ (src/unk_ov002_02116a2c, 112 B)</title></rect>
 <rect x="572.0" y="239.6" width="6.2" height="7.2" class="named"><title>_ZN13CarAudioVoiceC1Ev (src/unk_ov002_02116a2c, 104 B)</title></rect>
 <rect x="558.6" y="246.7" width="7.1" height="6.3" class="named"><title>_ZNSt13__vec_deleterI8CarSoundRSaIS0_EE8allocateEmN10Metrowerks8int2typeILi1EEE (src/unk_ov002_02116a2c, 104 B)</title></rect>
@@ -4209,7 +4209,7 @@
 <rect x="571.9" y="257.4" width="6.4" height="3.2" class="named"><title>carAudioFadeOut (src/unk_ov002_02116a2c, 48 B)</title></rect>
 <rect x="571.9" y="260.7" width="3.8" height="4.6" class="named"><title>carAudioFadeIn (src/unk_ov002_02116a2c, 40 B)</title></rect>
 <rect x="575.6" y="260.7" width="2.6" height="3.3" class="named"/>
-<rect x="575.6" y="264.0" width="2.6" height="1.3" class="placeholder"/>
+<rect x="575.6" y="264.0" width="2.6" height="1.3" class="named"/>
 <rect x="497.5" y="179.4" width="80.7" height="85.9" class="unit"><title>src/unk_ov002_02116a2c</title></rect>
 <rect x="497.5" y="265.3" width="40.5" height="33.1" class="named"><title>trackPieceUpdateMarkers (src/unk_ov002_02106a20, 3120 B)</title></rect>
 <rect x="538.0" y="265.3" width="21.8" height="33.1" class="named"><title>trackPieceUpdateTransform (src/unk_ov002_02106a20, 1676 B)</title></rect>
@@ -4232,9 +4232,9 @@
 <rect x="559.5" y="335.9" width="6.3" height="6.3" class="named"><title>trackPieceIsFinish (src/unk_ov002_02106a20, 92 B)</title></rect>
 <rect x="559.5" y="342.2" width="6.3" height="6.3" class="named"><title>trackPieceIsStart (src/unk_ov002_02106a20, 92 B)</title></rect>
 <rect x="565.8" y="335.9" width="6.7" height="5.9" class="named"><title>trackPieceGetGridPos (src/unk_ov002_02106a20, 92 B)</title></rect>
-<rect x="572.5" y="335.9" width="5.8" height="5.9" class="placeholder"><title>func_ov002_02108330 (src/unk_ov002_02106a20, 80 B)</title></rect>
+<rect x="572.5" y="335.9" width="5.8" height="5.9" class="named"><title>trackPieceSetLowModelTranslucent (src/unk_ov002_02106a20, 80 B)</title></rect>
 <rect x="565.8" y="341.8" width="4.9" height="6.6" class="named"><title>_ZNSt12basic_stringIcSt11char_traitsIcESaIcEE7replaceEmmRKS3_ (src/unk_ov002_02106a20, 76 B)</title></rect>
-<rect x="570.7" y="341.8" width="4.4" height="6.6" class="placeholder"><title>func_ov002_02108b28 (src/unk_ov002_02106a20, 68 B)</title></rect>
+<rect x="570.7" y="341.8" width="4.4" height="6.6" class="named"><title>trackPieceReloadModel (src/unk_ov002_02106a20, 68 B)</title></rect>
 <rect x="575.1" y="341.8" width="3.1" height="6.6" class="named"><title>_ZNSs6appendERKSs (src/unk_ov002_02106a20, 48 B)</title></rect>
 <rect x="497.5" y="265.3" width="80.7" height="83.2" class="unit"><title>src/unk_ov002_02106a20</title></rect>
 <rect x="578.3" y="74.0" width="28.8" height="24.1" class="named"><title>raceTrackUpdate (src/unk_ov002_021134b8, 1612 B)</title></rect>
@@ -4306,7 +4306,7 @@
 <rect x="671.9" y="140.6" width="12.0" height="12.5" class="named"><title>raceHudShowBottom (src/unk_ov002_0211a91c, 348 B)</title></rect>
 <rect x="683.9" y="115.1" width="10.0" height="13.8" class="named"><title>raceHudUpdateBest (src/unk_ov002_0211a91c, 320 B)</title></rect>
 <rect x="683.9" y="128.8" width="10.0" height="12.2" class="named"><title>getTrackNameAndAuthor (src/unk_ov002_0211a91c, 284 B)</title></rect>
-<rect x="683.9" y="141.0" width="10.0" height="12.0" class="placeholder"><title>func_ov002_0211b748 (src/unk_ov002_0211a91c, 280 B)</title></rect>
+<rect x="683.9" y="141.0" width="10.0" height="12.0" class="named"><title>raceHudUpdateLetterbox (src/unk_ov002_0211a91c, 280 B)</title></rect>
 <rect x="693.9" y="115.1" width="10.7" height="10.8" class="named"><title>raceHudShowSplitGhost (src/unk_ov002_0211a91c, 268 B)</title></rect>
 <rect x="704.6" y="115.1" width="9.1" height="10.8" class="named"><title>getGhostFinishTimes (src/unk_ov002_0211a91c, 228 B)</title></rect>
 <rect x="713.7" y="115.1" width="8.8" height="10.8" class="named"><title>raceHudShowTop (src/unk_ov002_0211a91c, 220 B)</title></rect>
@@ -4355,22 +4355,22 @@
 <rect x="629.7" y="189.6" width="12.8" height="15.0" class="named"><title>playerCarSetSkin (src/unk_ov002_0210bdfc, 444 B)</title></rect>
 <rect x="613.7" y="204.6" width="9.3" height="16.7" class="named"><title>playerCarSetLod (src/unk_ov002_0210bdfc, 360 B)</title></rect>
 <rect x="623.0" y="204.6" width="7.5" height="6.2" class="named"><title>playerCarResetParticles (src/unk_ov002_0210bdfc, 108 B)</title></rect>
-<rect x="623.0" y="210.7" width="7.5" height="5.7" class="placeholder"><title>_ZN18Unk_027e0bb8_9C_18D0Ev (src/unk_ov002_0210bdfc, 100 B)</title></rect>
+<rect x="623.0" y="210.7" width="7.5" height="5.7" class="named"><title>_ZN12VisualShaderD0Ev (src/unk_ov002_0210bdfc, 100 B)</title></rect>
 <rect x="623.0" y="216.5" width="7.5" height="4.8" class="named"><title>_ZN13PlayerCarView8setWheelEiPK7MtxFx43hll (src/unk_ov002_0210bdfc, 84 B)</title></rect>
 <rect x="630.5" y="204.6" width="6.0" height="5.5" class="named"><title>playerCarSetReverseLights (src/unk_ov002_0210bdfc, 76 B)</title></rect>
-<rect x="636.5" y="204.6" width="6.0" height="5.5" class="placeholder"><title>func_ov002_0210cbcc (src/unk_ov002_0210bdfc, 76 B)</title></rect>
-<rect x="630.5" y="210.0" width="4.9" height="6.7" class="placeholder"><title>_ZN18Unk_027e0bb8_9C_18D1Ev (src/unk_ov002_0210bdfc, 76 B)</title></rect>
+<rect x="636.5" y="204.6" width="6.0" height="5.5" class="named"><title>playerCarSetBrakeLights (src/unk_ov002_0210bdfc, 76 B)</title></rect>
+<rect x="630.5" y="210.0" width="4.9" height="6.7" class="named"><title>_ZN12VisualShaderD1Ev (src/unk_ov002_0210bdfc, 76 B)</title></rect>
 <rect x="630.5" y="216.7" width="4.9" height="4.6" class="named"><title>_ZN13PlayerCarView12setHubMatrixEiPK7MtxFx43 (src/unk_ov002_0210bdfc, 52 B)</title></rect>
-<rect x="635.4" y="210.0" width="3.5" height="5.4" class="placeholder"><title>_ZN22Unk_ov002_0210bddc_P34D1Ev (src/unk_ov002_0210bdfc, 44 B)</title></rect>
-<rect x="639.0" y="210.0" width="3.5" height="5.4" class="placeholder"><title>_ZN22Unk_ov002_0210bddc_P3CD1Ev (src/unk_ov002_0210bdfc, 44 B)</title></rect>
+<rect x="635.4" y="210.0" width="3.5" height="5.4" class="named"><title>_ZN15SprayEmitterRefD1Ev (src/unk_ov002_0210bdfc, 44 B)</title></rect>
+<rect x="639.0" y="210.0" width="3.5" height="5.4" class="named"><title>_ZN19FineSmokeEmitterRefD1Ev (src/unk_ov002_0210bdfc, 44 B)</title></rect>
 <rect x="635.4" y="215.4" width="2.9" height="3.5" class="named"/>
-<rect x="635.4" y="218.9" width="2.9" height="2.3" class="placeholder"/>
-<rect x="638.4" y="215.4" width="2.3" height="2.9" class="placeholder"/>
+<rect x="635.4" y="218.9" width="2.9" height="2.3" class="named"/>
+<rect x="638.4" y="215.4" width="2.3" height="2.9" class="named"/>
 <rect x="640.7" y="215.4" width="1.8" height="2.9" class="named"/>
 <rect x="638.4" y="218.3" width="1.8" height="1.5" class="named"/>
-<rect x="638.4" y="219.8" width="1.8" height="1.5" class="placeholder"/>
-<rect x="640.1" y="218.3" width="1.2" height="2.2" class="placeholder"/>
-<rect x="641.3" y="218.3" width="1.2" height="2.2" class="placeholder"/>
+<rect x="638.4" y="219.8" width="1.8" height="1.5" class="named"/>
+<rect x="640.1" y="218.3" width="1.2" height="2.2" class="named"/>
+<rect x="641.3" y="218.3" width="1.2" height="2.2" class="named"/>
 <rect x="640.1" y="220.5" width="2.3" height="0.7" class="placeholder"/>
 <rect x="578.3" y="153.1" width="64.2" height="68.2" class="unit"><title>src/unk_ov002_0210bdfc</title></rect>
 <rect x="578.3" y="221.3" width="28.9" height="24.3" class="named"><title>trackSceneLoad (src/unk_ov002_02120bf4, 1628 B)</title></rect>
@@ -4379,11 +4379,11 @@
 <rect x="578.3" y="245.5" width="16.7" height="20.3" class="named"><title>trackSceneCreateStadiumBackdrop (src/unk_ov002_02120bf4, 788 B)</title></rect>
 <rect x="578.3" y="265.9" width="16.7" height="20.1" class="named"><title>trackSceneCreateDesertBackdrop (src/unk_ov002_02120bf4, 780 B)</title></rect>
 <rect x="594.9" y="245.5" width="18.0" height="14.5" class="named"><title>trackSceneUnload (src/unk_ov002_02120bf4, 608 B)</title></rect>
-<rect x="594.9" y="260.1" width="18.0" height="13.9" class="placeholder"><title>func_ov002_02120d64 (src/unk_ov002_02120bf4, 580 B)</title></rect>
+<rect x="594.9" y="260.1" width="18.0" height="13.9" class="named"><title>trackSceneSetStartModel (src/unk_ov002_02120bf4, 580 B)</title></rect>
 <rect x="594.9" y="274.0" width="18.0" height="12.1" class="placeholder"><title>_ZNSt13__vec_deleterI16Unk_027e0bb8_E04SaIS0_EE14append_reallocEm (src/unk_ov002_02120bf4, 504 B)</title></rect>
 <rect x="612.9" y="245.5" width="15.7" height="13.7" class="named"><title>trackSceneUpdate (src/unk_ov002_02120bf4, 500 B)</title></rect>
 <rect x="628.6" y="245.5" width="13.8" height="13.7" class="named"><title>trackSceneSetLights (src/unk_ov002_02120bf4, 440 B)</title></rect>
-<rect x="612.9" y="259.2" width="11.3" height="14.0" class="placeholder"><title>func_ov002_02120bf4 (src/unk_ov002_02120bf4, 368 B)</title></rect>
+<rect x="612.9" y="259.2" width="11.3" height="14.0" class="named"><title>trackSceneSetStartPoint (src/unk_ov002_02120bf4, 368 B)</title></rect>
 <rect x="612.9" y="273.2" width="11.3" height="12.8" class="named"><title>trackSceneUpdateSky (src/unk_ov002_02120bf4, 336 B)</title></rect>
 <rect x="624.2" y="259.2" width="10.5" height="11.9" class="named"><title>_ZN10TrackSceneC1Ev (src/unk_ov002_02120bf4, 288 B)</title></rect>
 <rect x="634.6" y="259.2" width="7.8" height="11.9" class="placeholder"><title>_ZNSt13__vec_deleterI16Unk_027e0bb8_E04SaIS0_EE7grow_byEm (src/unk_ov002_02120bf4, 216 B)</title></rect>
@@ -4555,11 +4555,11 @@
 <rect x="694.2" y="167.6" width="14.7" height="9.8" class="named"><title>editorGridAddPieces (src/unk_ov002_0212437c, 336 B)</title></rect>
 <rect x="708.9" y="167.6" width="11.8" height="9.8" class="named"><title>editorGridToCell (src/unk_ov002_0212437c, 268 B)</title></rect>
 <rect x="694.2" y="177.4" width="9.4" height="10.4" class="named"><title>editorGridFits (src/unk_ov002_0212437c, 228 B)</title></rect>
-<rect x="703.6" y="177.4" width="8.6" height="10.4" class="placeholder"><title>func_ov002_02125208 (src/unk_ov002_0212437c, 208 B)</title></rect>
+<rect x="703.6" y="177.4" width="8.6" height="10.4" class="named"><title>editorGridEnvCostLevel (src/unk_ov002_0212437c, 208 B)</title></rect>
 <rect x="712.2" y="177.4" width="8.4" height="10.4" class="named"><title>editorGridUpdate (src/unk_ov002_0212437c, 204 B)</title></rect>
 <rect x="694.2" y="187.8" width="7.6" height="8.3" class="named"><title>editorGridIsFull (src/unk_ov002_0212437c, 148 B)</title></rect>
 <rect x="694.2" y="196.1" width="7.6" height="8.1" class="named"><title>_ZN10EditorGridD1Ev (src/unk_ov002_0212437c, 144 B)</title></rect>
-<rect x="701.8" y="187.8" width="6.7" height="8.7" class="placeholder"><title>func_ov002_021252d8 (src/unk_ov002_0212437c, 136 B)</title></rect>
+<rect x="701.8" y="187.8" width="6.7" height="8.7" class="named"><title>editorGridCostLevel (src/unk_ov002_0212437c, 136 B)</title></rect>
 <rect x="701.8" y="196.5" width="6.7" height="7.7" class="named"><title>editorGridRemovePieceAt (src/unk_ov002_0212437c, 120 B)</title></rect>
 <rect x="708.5" y="187.8" width="6.4" height="6.9" class="named"><title>editorGridPieceAt (src/unk_ov002_0212437c, 104 B)</title></rect>
 <rect x="715.0" y="187.8" width="5.7" height="6.9" class="named"><title>editorGridFindStart (src/unk_ov002_0212437c, 92 B)</title></rect>
@@ -4606,9 +4606,9 @@
 <rect x="672.2" y="239.0" width="8.6" height="6.2" class="named"><title>triggerListResetPoint (src/unk_ov002_0210f770, 124 B)</title></rect>
 <rect x="680.8" y="228.8" width="6.2" height="8.6" class="named"><title>triggerListFind (src/unk_ov002_0210f770, 124 B)</title></rect>
 <rect x="687.0" y="228.8" width="5.4" height="8.6" class="named"><title>_ZN15TriggerSlotList13func_findFreeEi (src/unk_ov002_0210f770, 108 B)</title></rect>
-<rect x="680.8" y="237.5" width="4.7" height="7.7" class="named"><title>_ZN16TriggerListIterTIP11TriggerViewE3vf1Ei (src/unk_ov002_0210f770, 84 B)</title></rect>
-<rect x="685.5" y="237.5" width="6.9" height="4.2" class="named"><title>_ZN16TriggerListIterTIP11TriggerViewE3vf0Ei (src/unk_ov002_0210f770, 68 B)</title></rect>
-<rect x="685.5" y="241.7" width="3.0" height="3.5" class="placeholder"/>
+<rect x="680.8" y="237.5" width="4.7" height="7.7" class="named"><title>_ZN16TriggerListIterTIP11TriggerViewE7advanceEi (src/unk_ov002_0210f770, 84 B)</title></rect>
+<rect x="685.5" y="237.5" width="6.9" height="4.2" class="named"><title>_ZN16TriggerListIterTIP11TriggerViewE4nextEi (src/unk_ov002_0210f770, 68 B)</title></rect>
+<rect x="685.5" y="241.7" width="3.0" height="3.5" class="named"/>
 <rect x="688.5" y="241.7" width="2.5" height="3.5" class="named"/>
 <rect x="691.0" y="241.7" width="1.5" height="3.5" class="named"/>
 <rect x="642.5" y="204.2" width="49.9" height="40.9" class="unit"><title>src/unk_ov002_0210f770</title></rect>
@@ -4654,9 +4654,9 @@
 <rect x="656.2" y="255.0" width="10.2" height="8.6" class="named"><title>_ZN27ChallengeFinishBoxTrigger_TILi0EE9testPointEiPK7VecFx32 (src/unk_ov002_0211e7ac, 204 B)</title></rect>
 <rect x="666.4" y="255.0" width="10.2" height="8.6" class="named"><title>_ZN28ChallengeFinishLineTrigger_TILi0EE9testPointEiPK7VecFx32 (src/unk_ov002_0211e7ac, 204 B)</title></rect>
 <rect x="676.7" y="255.0" width="4.8" height="8.6" class="named"><title>_ZN27ChallengeFinishBoxTrigger_TILi0EED0Ev (src/unk_ov002_0211e7ac, 96 B)</title></rect>
-<rect x="656.2" y="263.6" width="5.6" height="7.0" class="placeholder"><title>_ZN16TrackObjectSetup13removeElementEP17Unk_027e0bb0_Elem (src/unk_ov002_0211e7ac, 92 B)</title></rect>
+<rect x="656.2" y="263.6" width="5.6" height="7.0" class="named"><title>_ZN16TrackObjectSetup13removeElementEP17MovableObjectList (src/unk_ov002_0211e7ac, 92 B)</title></rect>
 <rect x="656.2" y="270.6" width="5.6" height="6.7" class="named"><title>_ZN28ChallengeFinishLineTrigger_TILi0EED0Ev (src/unk_ov002_0211e7ac, 88 B)</title></rect>
-<rect x="656.2" y="277.3" width="5.6" height="4.3" class="placeholder"><title>_ZN16TrackObjectSetup10addElementEP17Unk_027e0bb0_Elem (src/unk_ov002_0211e7ac, 56 B)</title></rect>
+<rect x="656.2" y="277.3" width="5.6" height="4.3" class="named"><title>_ZN16TrackObjectSetup10addElementEP17MovableObjectList (src/unk_ov002_0211e7ac, 56 B)</title></rect>
 <rect x="661.9" y="263.6" width="5.1" height="4.7" class="named"><title>_ZN27ChallengeFinishBoxTrigger_TILi0EED1Ev (src/unk_ov002_0211e7ac, 56 B)</title></rect>
 <rect x="661.9" y="268.3" width="5.1" height="4.4" class="named"><title>_ZN27ChallengeFinishBoxTrigger_TILi0EE11setPositionEPK7VecFx32 (src/unk_ov002_0211e7ac, 52 B)</title></rect>
 <rect x="661.9" y="272.7" width="5.1" height="4.4" class="named"><title>_ZN27ChallengeFinishBoxTrigger_TILi0EE10resetPointEiPK7VecFx32 (src/unk_ov002_0211e7ac, 52 B)</title></rect>
@@ -4707,7 +4707,7 @@
 <rect x="678.7" y="307.8" width="2.8" height="2.8" class="placeholder"/>
 <rect x="673.2" y="310.6" width="3.2" height="2.2" class="named"/>
 <rect x="673.2" y="312.8" width="3.2" height="2.2" class="named"/>
-<rect x="673.2" y="315.0" width="3.2" height="2.2" class="placeholder"/>
+<rect x="673.2" y="315.0" width="3.2" height="2.2" class="named"/>
 <rect x="676.3" y="310.6" width="2.6" height="2.0" class="placeholder"/>
 <rect x="678.9" y="310.6" width="2.6" height="2.0" class="placeholder"/>
 <rect x="676.3" y="312.6" width="2.3" height="2.3" class="placeholder"/>
@@ -4728,15 +4728,15 @@
 <rect x="660.2" y="339.1" width="7.7" height="9.4" class="named"><title>_ZN8HudTimer11moveToLayerERK6RefPtrI5LayerE (src/unk_ov002_0210e5cc, 168 B)</title></rect>
 <rect x="667.9" y="329.5" width="8.9" height="7.5" class="named"><title>_ZN8HudTimerC1Ev (src/unk_ov002_0210e5cc, 156 B)</title></rect>
 <rect x="676.8" y="329.5" width="4.7" height="7.5" class="named"><title>hudTimerReset (src/unk_ov002_0210e5cc, 82 B)</title></rect>
-<rect x="667.9" y="337.0" width="4.4" height="5.9" class="placeholder"><title>func_ov002_0210e938 (src/unk_ov002_0210e5cc, 60 B)</title></rect>
-<rect x="667.9" y="342.9" width="4.4" height="5.5" class="placeholder"><title>func_ov002_0210e974 (src/unk_ov002_0210e5cc, 56 B)</title></rect>
+<rect x="667.9" y="337.0" width="4.4" height="5.9" class="named"><title>hudTimerResetCells (src/unk_ov002_0210e5cc, 60 B)</title></rect>
+<rect x="667.9" y="342.9" width="4.4" height="5.5" class="named"><title>hudTimerResetCellsFor (src/unk_ov002_0210e5cc, 56 B)</title></rect>
 <rect x="672.2" y="337.0" width="4.7" height="3.8" class="named"><title>_ZN8HudTimer8setShownEh (src/unk_ov002_0210e5cc, 42 B)</title></rect>
 <rect x="677.0" y="337.0" width="4.5" height="3.8" class="named"><title>_ZN8HudTimer7setTimeEl (src/unk_ov002_0210e5cc, 40 B)</title></rect>
-<rect x="672.2" y="340.8" width="3.8" height="4.5" class="placeholder"><title>func_ov002_0210eb0c (src/unk_ov002_0210e5cc, 40 B)</title></rect>
+<rect x="672.2" y="340.8" width="3.8" height="4.5" class="named"><title>hudTimerGetSize (src/unk_ov002_0210e5cc, 40 B)</title></rect>
 <rect x="672.2" y="345.3" width="3.8" height="3.1" class="named"><title>hudTimerSetCountUp (src/unk_ov002_0210e5cc, 28 B)</title></rect>
 <rect x="676.1" y="340.8" width="2.7" height="3.8" class="named"/>
 <rect x="678.8" y="340.8" width="2.7" height="3.8" class="named"/>
-<rect x="676.1" y="344.7" width="3.2" height="2.2" class="placeholder"/>
+<rect x="676.1" y="344.7" width="3.2" height="2.2" class="named"/>
 <rect x="676.1" y="346.8" width="3.2" height="1.6" class="named"/>
 <rect x="679.2" y="344.7" width="2.3" height="2.3" class="named"/>
 <rect x="679.2" y="346.9" width="2.3" height="1.5" class="named"/>
@@ -4747,7 +4747,7 @@
 <rect x="700.8" y="264.2" width="8.1" height="5.3" class="named"><title>_ZN11GhostPlayerD0Ev (src/unk_ov002_02110e78, 100 B)</title></rect>
 <rect x="700.8" y="269.5" width="8.1" height="4.9" class="named"><title>_ZN11GhostPlayerD1Ev (src/unk_ov002_02110e78, 92 B)</title></rect>
 <rect x="708.9" y="264.2" width="6.1" height="4.2" class="named"><title>_ZN11GhostPlayerC1El (src/unk_ov002_02110e78, 60 B)</title></rect>
-<rect x="708.9" y="268.4" width="5.2" height="3.3" class="named"><title>_ZN11GhostPlayer3vf4Eh (src/unk_ov002_02110e78, 40 B)</title></rect>
+<rect x="708.9" y="268.4" width="5.2" height="3.3" class="named"><title>_ZN11GhostPlayer9setActiveEh (src/unk_ov002_02110e78, 40 B)</title></rect>
 <rect x="708.9" y="271.7" width="5.2" height="2.6" class="named"/>
 <rect x="714.1" y="268.4" width="0.9" height="5.9" class="named"/>
 <rect x="681.5" y="245.2" width="33.5" height="29.2" class="unit"><title>src/unk_ov002_02110e78</title></rect>
@@ -4781,7 +4781,7 @@
 <rect x="694.3" y="296.5" width="6.1" height="5.9" class="named"><title>_ZN15EditorTestDriveC1Ev (src/unk_ov002_02123a88, 84 B)</title></rect>
 <rect x="700.5" y="296.5" width="6.1" height="5.9" class="named"><title>_ZN15EditorTestDriveC2Ev (src/unk_ov002_02123a88, 84 B)</title></rect>
 <rect x="694.3" y="302.4" width="4.0" height="5.1" class="named"><title>editorTestDriveSetStart (src/unk_ov002_02123a88, 48 B)</title></rect>
-<rect x="694.3" y="307.5" width="4.0" height="4.3" class="placeholder"><title>func_ov002_02123d88 (src/unk_ov002_02123a88, 40 B)</title></rect>
+<rect x="694.3" y="307.5" width="4.0" height="4.3" class="named"><title>editorTestDriveSetPieces (src/unk_ov002_02123a88, 40 B)</title></rect>
 <rect x="698.4" y="302.4" width="4.3" height="4.0" class="named"><title>_ZN15EditorTestDriveD0Ev (src/unk_ov002_02123a88, 40 B)</title></rect>
 <rect x="702.7" y="302.4" width="3.9" height="4.0" class="named"><title>_ZN15EditorTestDrive12onFinishLineEi (src/unk_ov002_02123a88, 36 B)</title></rect>
 <rect x="698.4" y="306.4" width="2.9" height="5.4" class="named"/>
@@ -4832,7 +4832,7 @@
 <rect x="717.4" y="320.0" width="7.9" height="6.5" class="named"><title>_ZN11LocalPlayer4loadEv (src/unk_ov002_02111758, 120 B)</title></rect>
 <rect x="725.3" y="313.0" width="5.5" height="4.4" class="named"><title>_ZN11LocalPlayer4vf14Ev (src/unk_ov002_02111758, 56 B)</title></rect>
 <rect x="730.8" y="313.0" width="3.9" height="4.4" class="named"><title>_ZN11LocalPlayer7isInAirEv (src/unk_ov002_02111758, 40 B)</title></rect>
-<rect x="725.3" y="317.4" width="3.8" height="4.6" class="named"><title>_ZN11LocalPlayer3vf4Eh (src/unk_ov002_02111758, 40 B)</title></rect>
+<rect x="725.3" y="317.4" width="3.8" height="4.6" class="named"><title>_ZN11LocalPlayer9setActiveEh (src/unk_ov002_02111758, 40 B)</title></rect>
 <rect x="725.3" y="321.9" width="3.8" height="4.6" class="named"><title>_ZN11LocalPlayerD0Ev (src/unk_ov002_02111758, 40 B)</title></rect>
 <rect x="729.1" y="317.4" width="3.0" height="5.2" class="named"/>
 <rect x="732.1" y="317.4" width="2.7" height="5.2" class="named"/>
@@ -4911,13 +4911,13 @@
 <rect x="770.1" y="342.9" width="8.0" height="5.6" class="unit"><title>src/unk_ov002_02124314</title></rect>
 <rect x="778.1" y="342.9" width="2.5" height="5.6" class="named"/>
 <rect x="497.5" y="59.0" width="283.1" height="289.5" class="group"/>
-<text x="500.5" y="70.5" font-size="11" font-weight="600">Game code: overlay 2 · 176.4 KiB · 97% named</text>
+<text x="500.5" y="70.5" font-size="11" font-weight="600">Game code: overlay 2 · 176.4 KiB · 99% named</text>
 <rect x="782.6" y="74.0" width="33.8" height="30.9" class="named"><title>_ZSt4sortISt16reverse_iteratorISt15__wrap_iteratorISt6vectorI16FrontEndMenuItemSaIS3_EEPS3_EEPFbS3_S3_EEvT_SL_T0_ (src/unk_ov003_0211ec74, 2432 B)</title></rect>
 <rect x="782.6" y="104.9" width="33.8" height="30.1" class="named"><title>_ZSt4sortISt15__wrap_iteratorISt6vectorI16FrontEndMenuItemSaIS2_EEPS2_EPFbS2_S2_EEvT_S9_T0_ (src/unk_ov003_0211ec74, 2368 B)</title></rect>
 <rect x="816.4" y="74.0" width="26.0" height="17.1" class="named"><title>_ZN24FrontEndSavedTrackScreen9makeMenusE7Unk_PtrI4MenuES2_ (src/unk_ov003_0211ec74, 1038 B)</title></rect>
 <rect x="842.4" y="74.0" width="19.4" height="17.1" class="named"><title>_ZSt9__sort132ISt16reverse_iteratorISt15__wrap_iteratorISt6vectorI16FrontEndMenuItemSaIS3_EEPS3_EEPFbS3_S3_EEvT_SL_SL_T0_ (src/unk_ov003_0211ec74, 774 B)</title></rect>
 <rect x="816.4" y="91.1" width="17.7" height="17.0" class="named"><title>_ZSt9__sort132ISt15__wrap_iteratorISt6vectorI16FrontEndMenuItemSaIS2_EEPS2_EPFbS2_S2_EEvT_S9_S9_T0_ (src/unk_ov003_0211ec74, 702 B)</title></rect>
-<rect x="816.4" y="108.1" width="17.7" height="15.6" class="named"><title>_ZN24FrontEndSavedTrackScreen8onButtonEl (src/unk_ov003_0211ec74, 644 B)</title></rect>
+<rect x="816.4" y="108.1" width="17.7" height="15.6" class="named"><title>_ZN24FrontEndSavedTrackScreen13onOtherResultEl (src/unk_ov003_0211ec74, 644 B)</title></rect>
 <rect x="816.4" y="123.7" width="17.7" height="11.2" class="named"><title>_ZN24FrontEndSavedTrackScreen15showItemDetailsEm (src/unk_ov003_0211ec74, 464 B)</title></rect>
 <rect x="834.1" y="91.1" width="12.2" height="13.0" class="named"><title>_ZN24FrontEndSavedTrackScreen5leaveEi (src/unk_ov003_0211ec74, 368 B)</title></rect>
 <rect x="846.3" y="91.1" width="7.9" height="13.0" class="named"><title>_ZSt4swapI16FrontEndMenuItemEvRT_S2_ (src/unk_ov003_0211ec74, 238 B)</title></rect>
@@ -4955,7 +4955,7 @@
 <rect x="895.8" y="126.0" width="13.4" height="9.0" class="named"><title>_ZN18NetworkLobbyScreenD1Ev (src/unk_ov003_02112d68, 280 B)</title></rect>
 <rect x="909.2" y="107.1" width="12.4" height="8.7" class="named"><title>_ZN18NetworkLobbyScreen14handleMessagesEv (src/unk_ov003_02112d68, 252 B)</title></rect>
 <rect x="921.6" y="107.1" width="12.4" height="8.7" class="named"><title>_ZN18NetworkLobbyScreen5enterEi (src/unk_ov003_02112d68, 252 B)</title></rect>
-<rect x="909.2" y="115.8" width="8.7" height="9.7" class="named"><title>setLobbyDownloadInfo (src/unk_ov003_02112d68, 196 B)</title></rect>
+<rect x="909.2" y="115.8" width="8.7" height="9.7" class="named"><title>_Z20setLobbyDownloadInfov (src/unk_ov003_02112d68, 196 B)</title></rect>
 <rect x="909.2" y="125.5" width="8.7" height="9.5" class="named"><title>_ZN18NetworkLobbyScreen9startJoinEi (src/unk_ov003_02112d68, 192 B)</title></rect>
 <rect x="917.9" y="115.8" width="8.5" height="9.3" class="named"><title>_ZN18NetworkLobbyScreenC1Ev (src/unk_ov003_02112d68, 184 B)</title></rect>
 <rect x="926.3" y="115.8" width="7.7" height="9.3" class="named"><title>_ZN18NetworkLobbyScreen10leaveLobbyEv (src/unk_ov003_02112d68, 168 B)</title></rect>
@@ -5053,7 +5053,7 @@
 <rect x="812.2" y="249.5" width="10.2" height="13.4" class="named"><title>_ZN24MultiplayerRecordsScreen12updateScreenEi (src/unk_ov003_02105194, 320 B)</title></rect>
 <rect x="822.4" y="249.5" width="9.3" height="13.4" class="named"><title>_ZN24MultiplayerRecordsScreen12showOpponentEl (src/unk_ov003_02105194, 292 B)</title></rect>
 <rect x="831.8" y="249.5" width="6.9" height="7.7" class="named"><title>_ZN24MultiplayerRecordsScreenC1Ev (src/unk_ov003_02105194, 124 B)</title></rect>
-<rect x="831.8" y="257.2" width="5.1" height="5.7" class="placeholder"><title>_ZNSt13__vec_deleterI22Unk_ov003_02106e70_RecSaIS0_EED2Ev (src/unk_ov003_02105194, 68 B)</title></rect>
+<rect x="831.8" y="257.2" width="5.1" height="5.7" class="named"><title>_ZNSt13__vec_deleterI14OpponentRecordSaIS0_EED2Ev (src/unk_ov003_02105194, 68 B)</title></rect>
 <rect x="836.9" y="257.2" width="1.8" height="2.9" class="named"/>
 <rect x="836.9" y="260.0" width="1.8" height="2.9" class="named"/>
 <rect x="782.6" y="204.9" width="56.1" height="58.0" class="unit"><title>src/unk_ov003_02105194</title></rect>
@@ -5111,7 +5111,7 @@
 <rect x="863.5" y="135.0" width="17.8" height="17.0" class="named"><title>drawMedalCounts (src/unk_ov003_02111904, 704 B)</title></rect>
 <rect x="838.7" y="152.0" width="13.4" height="14.5" class="named"><title>_ZN14FrontEndScreen5leaveEi (src/unk_ov003_02111904, 452 B)</title></rect>
 <rect x="838.7" y="166.5" width="13.4" height="14.4" class="named"><title>_ZN14FrontEndScreen6updateEi (src/unk_ov003_02111904, 448 B)</title></rect>
-<rect x="852.0" y="152.0" width="11.2" height="16.3" class="named"><title>makeBackButton (src/unk_ov003_02111904, 424 B)</title></rect>
+<rect x="852.0" y="152.0" width="11.2" height="16.3" class="named"><title>makeLinkIcon (src/unk_ov003_02111904, 424 B)</title></rect>
 <rect x="852.0" y="168.2" width="11.2" height="12.7" class="named"><title>_ZN14FrontEndScreen6unloadEm (src/unk_ov003_02111904, 330 B)</title></rect>
 <rect x="863.2" y="152.0" width="11.6" height="9.9" class="named"><title>_ZN14FrontEndScreen4loadEm (src/unk_ov003_02111904, 268 B)</title></rect>
 <rect x="874.8" y="152.0" width="6.4" height="9.9" class="named"><title>_ZN14FrontEndScreen18cycleTopBackgroundEv (src/unk_ov003_02111904, 148 B)</title></rect>
@@ -5119,7 +5119,7 @@
 <rect x="872.5" y="161.9" width="8.8" height="6.7" class="named"><title>_ZN14FrontEndScreenD2Ev (src/unk_ov003_02111904, 136 B)</title></rect>
 <rect x="863.2" y="168.5" width="9.4" height="6.2" class="named"><title>_ZN14FrontEndScreenD1Ev (src/unk_ov003_02111904, 136 B)</title></rect>
 <rect x="863.2" y="174.7" width="9.4" height="6.2" class="named"><title>_ZN14FrontEndScreenC2Em (src/unk_ov003_02111904, 136 B)</title></rect>
-<rect x="872.7" y="168.5" width="8.6" height="5.6" class="placeholder"><title>func_ov003_02111908 (src/unk_ov003_02111904, 112 B)</title></rect>
+<rect x="872.7" y="168.5" width="8.6" height="5.6" class="named"><title>frontEndCyclePalette (src/unk_ov003_02111904, 112 B)</title></rect>
 <rect x="872.7" y="174.1" width="5.6" height="6.8" class="named"><title>_ZN14FrontEndScreen4goToEliiih (src/unk_ov003_02111904, 88 B)</title></rect>
 <rect x="878.2" y="174.1" width="3.0" height="6.2" class="named"><title>__sinit_ov003_02121aec (src/unk_ov003_02111904, 44 B)</title></rect>
 <rect x="878.2" y="180.3" width="3.0" height="0.6" class="named"/>
@@ -5168,7 +5168,7 @@
 <rect x="870.1" y="200.8" width="8.6" height="8.4" class="named"><title>_ZN19VehicleSelectScreenD0Ev (src/unk_ov003_0210e5d0, 168 B)</title></rect>
 <rect x="870.1" y="209.2" width="8.6" height="8.0" class="named"><title>_ZN19VehicleSelectScreenD1Ev (src/unk_ov003_0210e5d0, 160 B)</title></rect>
 <rect x="878.7" y="200.8" width="8.1" height="5.7" class="named"><title>_ZN19VehicleSelectScreenC1Ev (src/unk_ov003_0210e5d0, 108 B)</title></rect>
-<rect x="878.7" y="206.5" width="8.1" height="5.3" class="named"><title>_ZN19VehicleSelectScreen3vf7Ev (src/unk_ov003_0210e5d0, 100 B)</title></rect>
+<rect x="878.7" y="206.5" width="8.1" height="5.3" class="named"><title>_ZN19VehicleSelectScreen11onCarLoadedEv (src/unk_ov003_0210e5d0, 100 B)</title></rect>
 <rect x="878.7" y="211.8" width="6.3" height="5.5" class="named"><title>__sinit_ov003_02121a6c (src/unk_ov003_0210e5d0, 80 B)</title></rect>
 <rect x="884.9" y="211.8" width="1.9" height="5.5" class="named"/>
 <rect x="838.7" y="180.9" width="48.1" height="36.4" class="unit"><title>src/unk_ov003_0210e5d0</title></rect>
@@ -5218,8 +5218,8 @@
 <rect x="849.9" y="249.8" width="10.5" height="5.4" class="named"><title>_ZN15BackgroundFaderC1Ev (src/unk_ov003_02115570, 132 B)</title></rect>
 <rect x="860.4" y="243.6" width="4.5" height="7.6" class="named"><title>_ZN15BackgroundFaderD0Ev (src/unk_ov003_02115570, 80 B)</title></rect>
 <rect x="864.9" y="243.6" width="4.1" height="7.6" class="named"><title>_ZN15BackgroundFaderD1Ev (src/unk_ov003_02115570, 72 B)</title></rect>
-<rect x="860.4" y="251.2" width="3.4" height="4.0" class="placeholder"><title>func_ov003_021159b8 (src/unk_ov003_02115570, 32 B)</title></rect>
-<rect x="863.9" y="251.2" width="3.4" height="4.0" class="placeholder"><title>func_ov003_021159d8 (src/unk_ov003_02115570, 32 B)</title></rect>
+<rect x="860.4" y="251.2" width="3.4" height="4.0" class="named"><title>setMapChars (src/unk_ov003_02115570, 32 B)</title></rect>
+<rect x="863.9" y="251.2" width="3.4" height="4.0" class="named"><title>setMapScreen (src/unk_ov003_02115570, 32 B)</title></rect>
 <rect x="867.3" y="251.2" width="1.7" height="4.0" class="named"/>
 <rect x="838.7" y="217.3" width="30.3" height="38.0" class="unit"><title>src/unk_ov003_02115570</title></rect>
 <rect x="838.7" y="255.2" width="21.2" height="17.4" class="named"><title>_ZN12SplashScreenC1Ev (src/unk_ov003_0211bf74, 860 B)</title></rect>
@@ -5333,7 +5333,7 @@
 <rect x="941.5" y="238.6" width="3.6" height="4.8" class="named"><title>_ZN25ShopPurchaseConfirmScreenD0Ev (src/unk_ov003_021196dc, 40 B)</title></rect>
 <rect x="945.1" y="238.6" width="3.2" height="4.8" class="named"><title>_ZN25ShopPurchaseConfirmScreenC1Ev (src/unk_ov003_021196dc, 36 B)</title></rect>
 <rect x="941.5" y="243.4" width="4.9" height="2.8" class="named"/>
-<rect x="941.5" y="246.2" width="4.9" height="2.5" class="placeholder"/>
+<rect x="941.5" y="246.2" width="4.9" height="2.5" class="named"/>
 <rect x="946.4" y="243.4" width="1.9" height="5.3" class="named"/>
 <rect x="922.5" y="217.3" width="25.9" height="31.4" class="unit"><title>src/unk_ov003_021196dc</title></rect>
 <rect x="948.3" y="217.3" width="14.3" height="14.3" class="named"><title>_ZN15CarViewerScreen5enterEi (src/unk_ov003_0210de84, 476 B)</title></rect>
@@ -5344,7 +5344,7 @@
 <rect x="966.7" y="231.5" width="7.1" height="6.8" class="named"><title>_ZN15CarViewerScreenD2Ev (src/unk_ov003_0210de84, 112 B)</title></rect>
 <rect x="959.1" y="238.3" width="8.9" height="5.4" class="named"><title>_ZN15CarViewerScreenD1Ev (src/unk_ov003_0210de84, 112 B)</title></rect>
 <rect x="959.1" y="243.7" width="8.9" height="5.0" class="named"><title>_ZN15CarViewerScreen10requestCarERK6NameIdI12GeneralNamesEll (src/unk_ov003_0210de84, 104 B)</title></rect>
-<rect x="968.0" y="238.3" width="5.8" height="5.3" class="placeholder"><title>_ZN15CarViewerScreen13func_0210de8cEi (src/unk_ov003_0210de84, 72 B)</title></rect>
+<rect x="968.0" y="238.3" width="5.8" height="5.3" class="named"><title>_ZN15CarViewerScreen7fadeOutEi (src/unk_ov003_0210de84, 72 B)</title></rect>
 <rect x="968.0" y="243.7" width="5.1" height="5.0" class="named"><title>_ZN15CarViewerScreenC2Em (src/unk_ov003_0210de84, 60 B)</title></rect>
 <rect x="973.1" y="243.7" width="0.7" height="2.5" class="named"/>
 <rect x="973.1" y="246.2" width="0.7" height="2.5" class="named"/>
@@ -5697,7 +5697,7 @@
 <rect x="955.8" y="306.7" width="8.4" height="14.2" class="named"><title>_ZN22DataShareConfirmScreen9makeMenusE7Unk_PtrI4MenuES2_ (src/unk_ov003_0210c258, 280 B)</title></rect>
 <rect x="964.2" y="306.7" width="6.6" height="6.2" class="named"><title>_ZN22DataShareConfirmScreen9makeItemsEPSt6vectorI16FrontEndMenuItemSaIS1_EEP22FrontEndMenuItemLayout (src/unk_ov003_0210c258, 96 B)</title></rect>
 <rect x="964.2" y="312.9" width="3.6" height="3.4" class="named"><title>_ZN22DataShareConfirmScreenD0Ev (src/unk_ov003_0210c258, 28 B)</title></rect>
-<rect x="967.8" y="312.9" width="3.1" height="3.4" class="placeholder"><title>_ZN22DataShareConfirmScreen19func_ov003_0210c270EllPKc (src/unk_ov003_0210c258, 24 B)</title></rect>
+<rect x="967.8" y="312.9" width="3.1" height="3.4" class="named"><title>_ZN22DataShareConfirmScreen8setTrackEllPKc (src/unk_ov003_0210c258, 24 B)</title></rect>
 <rect x="964.2" y="316.3" width="4.1" height="2.5" class="named"/>
 <rect x="964.2" y="318.8" width="4.1" height="2.1" class="named"/>
 <rect x="968.3" y="316.3" width="2.6" height="2.0" class="named"/>
@@ -7411,7 +7411,7 @@
 <rect x="874.1" y="365.5" width="37.9" height="49.2" class="unit"><title>itcm/unk_02046e5c_itcm</title></rect>
 <rect x="874.1" y="414.6" width="37.9" height="23.5" class="named"><title>drawVisual3dContext (itcm/unk_02071d9c_itcm, 2340 B)</title></rect>
 <rect x="874.1" y="438.2" width="10.9" height="17.7" class="named"><title>_ZN13ResourceEntryI9AnimTableE7addUserEb (itcm/unk_02071d9c_itcm, 504 B)</title></rect>
-<rect x="885.0" y="438.2" width="10.8" height="17.7" class="named"><title>drawShadowVolume (itcm/unk_02071d9c_itcm, 500 B)</title></rect>
+<rect x="885.0" y="438.2" width="10.8" height="17.7" class="named"><title>_Z16drawShadowVolumeP15Visual3dContextP8Visual3dmP7VecFx32li (itcm/unk_02071d9c_itcm, 500 B)</title></rect>
 <rect x="895.8" y="438.2" width="9.5" height="7.0" class="named"><title>_ZN14ResourceHandleI9AnimTableEC1ERKS1_ (itcm/unk_02071d9c_itcm, 176 B)</title></rect>
 <rect x="905.3" y="438.2" width="6.7" height="7.0" class="named"><title>_ZNSt13__vec_deleterI14ResourceHandleI9AnimTableESaIS2_EE9push_backERKS2_ (itcm/unk_02071d9c_itcm, 124 B)</title></rect>
 <rect x="895.8" y="445.2" width="7.9" height="6.0" class="named"><title>materialCallback (itcm/unk_02071d9c_itcm, 124 B)</title></rect>
@@ -7428,7 +7428,7 @@
 <rect x="956.3" y="365.5" width="2.8" height="32.1" class="named"/>
 <rect x="912.0" y="365.5" width="47.1" height="32.1" class="unit"><title>itcm/unk_020774f0_itcm</title></rect>
 <rect x="959.1" y="365.5" width="20.5" height="16.1" class="named"><title>NNSi_G3dFuncSbc_MAT_InternalDefault (itcm/sbc_tm_itcm, 868 B)</title></rect>
-<rect x="959.1" y="381.6" width="20.5" height="16.0" class="placeholder"><title>func_01ffd518 (itcm/sbc_tm_itcm, 864 B)</title></rect>
+<rect x="959.1" y="381.6" width="20.5" height="16.0" class="named"><title>drawRenderObj (itcm/sbc_tm_itcm, 864 B)</title></rect>
 <rect x="979.7" y="365.5" width="19.3" height="11.2" class="named"><title>NNSi_G3dFuncSbc_ENVMAP (itcm/sbc_tm_itcm, 568 B)</title></rect>
 <rect x="979.7" y="376.7" width="11.5" height="12.6" class="named"><title>NNSi_G3dFuncSbc_NODEDESC (itcm/sbc_tm_itcm, 380 B)</title></rect>
 <rect x="991.1" y="376.7" width="7.9" height="12.6" class="named"><title>G3dDrawInternal_ (itcm/sbc_tm_itcm, 260 B)</title></rect>
@@ -7451,7 +7451,7 @@
 <rect x="912.0" y="429.8" width="38.9" height="26.1" class="unit"><title>itcm/unk_0206daa8_itcm</title></rect>
 <rect x="950.9" y="397.6" width="9.2" height="16.4" class="named"><title>_ZN10HudBacking4drawEP7VecFx32S1_ (itcm/unk_0209f724_itcm, 396 B)</title></rect>
 <rect x="960.1" y="397.6" width="8.6" height="16.4" class="named"><title>_ZN10HudBacking14setupOwnMatrixEv (itcm/unk_0209f724_itcm, 372 B)</title></rect>
-<rect x="968.7" y="397.6" width="8.8" height="15.2" class="named"><title>drawScreenQuad (itcm/unk_0209f724_itcm, 352 B)</title></rect>
+<rect x="968.7" y="397.6" width="8.8" height="15.2" class="named"><title>_Z14drawScreenQuadiiiillll (itcm/unk_0209f724_itcm, 352 B)</title></rect>
 <rect x="968.7" y="412.8" width="7.6" height="1.2" class="named"/>
 <rect x="976.3" y="412.8" width="1.3" height="1.2" class="named"/>
 <rect x="950.9" y="397.6" width="26.6" height="16.4" class="unit"><title>itcm/unk_0209f724_itcm</title></rect>
@@ -7470,8 +7470,8 @@
 <rect x="995.9" y="414.0" width="3.1" height="12.6" class="named"><title>OS_IrqHandler (itcm/os_irqhandler_itcm, 104 B)</title></rect>
 <rect x="984.4" y="414.0" width="14.6" height="12.6" class="unit"><title>itcm/os_irqhandler_itcm</title></rect>
 <rect x="968.6" y="426.6" width="6.9" height="9.4" class="named"><title>_ZN8CarWheel4spinEl (itcm/unk_020a0350_itcm, 172 B)</title></rect>
-<rect x="975.6" y="426.6" width="5.2" height="9.4" class="placeholder"><title>_ZN8CarWheel17getVisualPositionERK16Unk_020a58ac_Mtx (itcm/unk_020a0350_itcm, 128 B)</title></rect>
-<rect x="968.6" y="436.1" width="5.7" height="5.7" class="placeholder"><title>_ZN8CarWheel13func_01fff308ERK16Unk_020a58ac_Mtx (itcm/unk_020a0350_itcm, 84 B)</title></rect>
+<rect x="975.6" y="426.6" width="5.2" height="9.4" class="named"><title>_ZN8CarWheel17getVisualPositionERK8RowMtx43 (itcm/unk_020a0350_itcm, 128 B)</title></rect>
+<rect x="968.6" y="436.1" width="5.7" height="5.7" class="named"><title>_ZN8CarWheel18getPhysicsPositionERK8RowMtx43 (itcm/unk_020a0350_itcm, 84 B)</title></rect>
 <rect x="974.3" y="436.1" width="3.8" height="5.7" class="named"><title>_ZN8CarWheel16clampCompressionEv (itcm/unk_020a0350_itcm, 56 B)</title></rect>
 <rect x="978.1" y="436.1" width="2.7" height="5.7" class="named"/>
 <rect x="968.6" y="426.6" width="12.1" height="15.1" class="unit"><title>itcm/unk_020a0350_itcm</title></rect>
@@ -7505,7 +7505,7 @@
 <rect x="992.6" y="451.3" width="4.8" height="4.5" class="named"><title>NNSi_G3dAnmBlendMat (itcm/anm_itcm, 56 B)</title></rect>
 <rect x="997.3" y="451.3" width="1.7" height="4.5" class="named"/>
 <rect x="874.1" y="350.5" width="124.9" height="105.4" class="group"/>
-<text x="877.1" y="362.0" font-size="11" font-weight="600">ITCM · 96% named</text>
+<text x="877.1" y="362.0" font-size="11" font-weight="600">ITCM · 100% named</text>
 <rect x="874.1" y="472.8" width="36.2" height="32.4" class="named"><title>luaV_execute (lib/Lua/liblua/lvm, 3080 B)</title></rect>
 <rect x="874.1" y="505.2" width="8.9" height="13.5" class="named"><title>luaV_concat (lib/Lua/liblua/lvm, 316 B)</title></rect>
 <rect x="874.1" y="518.7" width="8.9" height="11.5" class="named"><title>Arith (lib/Lua/liblua/lvm, 268 B)</title></rect>
@@ -7900,9 +7900,9 @@
 <rect x="945.8" y="563.5" width="53.2" height="53.5" class="unit"><title>lib/dlmalloc/libdlmalloc/malloc</title></rect>
 <rect x="945.8" y="563.5" width="53.2" height="53.5" class="group"/>
 <rect x="0.0" y="628.0" width="12" height="12" class="named"/>
-<text x="17.0" y="638.0" font-size="12">matched, named: 1,169.9 KiB (98.4%)</text>
+<text x="17.0" y="638.0" font-size="12">matched, named: 1,182.1 KiB (99.4%)</text>
 <rect x="270.0" y="628.0" width="12" height="12" class="placeholder"/>
-<text x="287.0" y="638.0" font-size="12">matched, placeholder name: 18.8 KiB (1.6%)</text>
-<rect x="586.2" y="628.0" width="12" height="12" class="diff"/>
-<text x="603.2" y="638.0" font-size="12">objdiff difference: 0 B (0.0%)</text>
+<text x="287.0" y="638.0" font-size="12">matched, placeholder name: 6.6 KiB (0.6%)</text>
+<rect x="579.6" y="628.0" width="12" height="12" class="diff"/>
+<text x="596.6" y="638.0" font-size="12">objdiff difference: 0 B (0.0%)</text>
 </svg>
