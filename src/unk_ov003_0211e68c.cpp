@@ -1,7 +1,7 @@
 // Overlay 3, 0x0211e68c..0x0211ec74 (.text), 0x02126b0c..0x02126c74 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The profile select: Unk_ov003_0211ec54 (index 0x90), derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h),
+// The profile select: ProfileSelectScreen (index 0x90), derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h),
 // which 0x02042b70 creates (src/unk_02042a10.cpp). Its vf25 makes an item per profile (func_0211e6ec): a profile in
 // use leads to the profile menu (0x91) with its name, its medal counts and its coins on the bottom screen; a free one
 // leads to the name entry (8) with "ProfileSelectNewSlot" / "ProfileSelectBlankSlot". vf8 adds the title and places
@@ -39,7 +39,7 @@ struct Unk_020f3630 {
 
 // The profile menu (src/unk_ov003_0211e1fc.cpp): only the function this unit calls (gives it the profile).
 // REVISIT: a one-member stand-in of the class.
-struct Unk_ov003_0211e66c {
+struct ProfileSlotMenuScreen {
     static void func_0211e25c(u8 profile);
 };
 
@@ -80,14 +80,17 @@ void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 
 
 // ---- the unit ----
 
-struct Unk_ov003_0211ec54 : FrontEndMenuScreen {
+// EVIDENCE: ProfileSelectScreen: screen 0x90, the profile menu's "ProfileSwitchButton": title
+//   "ProfileSelectMenuTitle", an item per profile (in use: to 0x91; free:
+//   "ProfileSelectNewSlot"/"ProfileSelectBlankSlot" to the name entry 8). Was Unk_ov003_0211ec54.
+struct ProfileSelectScreen : FrontEndMenuScreen {
     // REVISIT: not used by this object's code.
     u8 unk_E8[0x3e8 - 0xe8];
     s32 unk_3E8;  // the screen it was entered from
 
-    Unk_ov003_0211ec54();
+    ProfileSelectScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_ov003_0211ec54() {}
+    virtual ~ProfileSelectScreen() {}
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
@@ -107,9 +110,9 @@ struct Unk_ov003_0211ec54 : FrontEndMenuScreen {
 // n as fx32, through a double.
 #define UNK_OV003_0211E68C_FX(n) ((fx32)(0.5 + (double)((n) << FX32_SHIFT)))
 
-Unk_ov003_0211ec54::Unk_ov003_0211ec54() : FrontEndMenuScreen(0x90), unk_3E8(0x98) {}
+ProfileSelectScreen::ProfileSelectScreen() : FrontEndMenuScreen(0x90), unk_3E8(0x98) {}
 
-void Unk_ov003_0211ec54::enter(int arg) {
+void ProfileSelectScreen::enter(int arg) {
     saveTables->unk_01 = 1;
     if (arg == 8 && saveTables->isDirty() && !func_ov003_0211cbc8()) {
         Unk_020ffbe0* t = data_020ffbe0;
@@ -124,7 +127,7 @@ void Unk_ov003_0211ec54::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
 }
 
-void Unk_ov003_0211ec54::leave(int arg) {
+void ProfileSelectScreen::leave(int arg) {
     if (arg == 8) {
         saveTables->profile = selected;
         char name[68];
@@ -132,11 +135,11 @@ void Unk_ov003_0211ec54::leave(int arg) {
         func_020b0750(name);
         func_ov003_0211cbfc(name);
     }
-    Unk_ov003_0211e66c::func_0211e25c(selected);
+    ProfileSlotMenuScreen::func_0211e25c(selected);
     FrontEndMenuScreen::leave(arg);
 }
 
-void Unk_ov003_0211ec54::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ProfileSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     for (u8 i = 0; i < 3; i++) {
         func_0211e6ec(i, items, func_020d06f4());
     }
@@ -149,7 +152,7 @@ void Unk_ov003_0211ec54::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
     p->unk_14 = 1;
 }
 
-void Unk_ov003_0211ec54::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ProfileSelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "ProfileSelectMenuTitle"));
     for (int i = 0; i < unk_70.size(); i++) {
@@ -164,7 +167,7 @@ void Unk_ov003_0211ec54::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     }
 }
 
-BOOL Unk_ov003_0211ec54::onBack() {
+BOOL ProfileSelectScreen::onBack() {
     if (((Unk_020b00a4*)UNK_OV003_0211E68C_REC(saveTables, 0))->unk_2C) {
         return TRUE;
     }
@@ -179,7 +182,7 @@ BOOL Unk_ov003_0211ec54::onBack() {
     return FALSE;
 }
 
-void Unk_ov003_0211ec54::func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Unk_02090a08> b) {
+void ProfileSelectScreen::func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Unk_02090a08> b) {
     SaveTables* q = saveTables;
     Unk_020ffc08* m = data_020ffc08;
     u8 cur = q->profile;

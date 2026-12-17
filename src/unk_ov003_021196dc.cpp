@@ -1,6 +1,6 @@
 // Overlay 3, 0x021196dc..0x02119e44 (.text), 0x02125e04..0x02125f50 (.data): one translation unit, all ARM code.
 //
-// The shop's purchase confirmation: Unk_ov003_02119e20 (index 0x79), derived from FrontEndMenuScreen
+// The shop's purchase confirmation: ShopPurchaseConfirmScreen (index 0x79), derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h). The shop's lists (src/unk_ov003_02117fd0.cpp, vf5) give it the thing to buy
 // (func_ov003_021196f4: its number unk_E8, its kind unk_EC (0 a track, 1 a block of the current environment, 2 a skin)
 // and its name unk_F0). vf8 shows the environment's title, the list's text and "ShopConfirmPurchase" with the name and
@@ -45,7 +45,7 @@ struct Unk_027e0bfc {
 };
 
 // The lists 0x7e..0x80 (src/unk_020cf7e8.cpp): only the function this unit calls (rebuilds the list).
-struct Unk_020d0734 {
+struct ShopBlockListScreen {
     void func_020cfb40();
 };
 
@@ -53,7 +53,7 @@ struct Unk_020d0734 {
 // (shows the skin asked for and turns the camera, src/unk_ov003_0211d3f4.cpp).
 // REVISIT: only that function; the class is src/unk_ov003_0211e1b0.h, not included here (it would bring <string> and
 // <vector> into this unit).
-struct Unk_ov003_0211e1b0 {
+struct ShopSkinListScreen {
     void func_0211d634();
 };
 
@@ -82,14 +82,17 @@ void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b
 
 // ---- the unit ----
 
-struct Unk_ov003_02119e20 : FrontEndMenuScreen {
+// EVIDENCE: ShopPurchaseConfirmScreen: screen 0x79: "ShopConfirmPurchase" with the thing's name and price,
+//   "YesButtonText"/"NoButtonText"; yes clears the thing's lock flag and takes the coins; ShopListScreen leads to
+//   it. Was Unk_ov003_02119e20.
+struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
     s32 unk_E8;        // the thing's number
     u32 unk_EC;        // its kind (the low 3 bits): 0 a track, 1 a block, 2 a skin
     char unk_F0[256];  // its name
     u8 unk_1F0;        // entered from one of the lists 0x7e..0x83
 
-    Unk_ov003_02119e20();
-    ~Unk_ov003_02119e20();
+    ShopPurchaseConfirmScreen();
+    ~ShopPurchaseConfirmScreen();
     virtual void enter(int arg);
     virtual void updateScreen(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
@@ -102,11 +105,11 @@ struct Unk_ov003_02119e20 : FrontEndMenuScreen {
 // The save tables' records of the current profile: i 1 the flags, 2 the coins.
 #define UNK_OV003_021196DC_REC(q, i) ((q)->tables[(q)->profile * 3 + (i)].table)
 
-Unk_ov003_02119e20::Unk_ov003_02119e20() : FrontEndMenuScreen(0x79) {}
+ShopPurchaseConfirmScreen::ShopPurchaseConfirmScreen() : FrontEndMenuScreen(0x79) {}
 
-Unk_ov003_02119e20::~Unk_ov003_02119e20() {}
+ShopPurchaseConfirmScreen::~ShopPurchaseConfirmScreen() {}
 
-void Unk_ov003_02119e20::enter(int arg) {
+void ShopPurchaseConfirmScreen::enter(int arg) {
     if ((u32)(arg - 0x7e) <= 0x83 - 0x7e) {
         unk_1F0 = TRUE;
     } else {
@@ -119,27 +122,27 @@ void Unk_ov003_02119e20::enter(int arg) {
     }
 }
 
-void Unk_ov003_02119e20::updateScreen(int arg) {
+void ShopPurchaseConfirmScreen::updateScreen(int arg) {
     if (unk_1F0) {
         s32 back = prevScreen;
         if (back == 0x81) {
-            ((Unk_ov003_0211e1b0*)stateMachine->getState(0x81))->func_0211d634();
+            ((ShopSkinListScreen*)stateMachine->getState(0x81))->func_0211d634();
         } else if (back == 0x82) {
-            ((Unk_ov003_0211e1b0*)stateMachine->getState(0x82))->func_0211d634();
+            ((ShopSkinListScreen*)stateMachine->getState(0x82))->func_0211d634();
         } else if (back == 0x83) {
-            ((Unk_ov003_0211e1b0*)stateMachine->getState(0x83))->func_0211d634();
+            ((ShopSkinListScreen*)stateMachine->getState(0x83))->func_0211d634();
         } else if (back == 0x7e) {
-            ((Unk_020d0734*)stateMachine->getState(0x7e))->func_020cfb40();
+            ((ShopBlockListScreen*)stateMachine->getState(0x7e))->func_020cfb40();
         } else if (back == 0x7f) {
-            ((Unk_020d0734*)stateMachine->getState(0x7f))->func_020cfb40();
+            ((ShopBlockListScreen*)stateMachine->getState(0x7f))->func_020cfb40();
         } else if (back == 0x80) {
-            ((Unk_020d0734*)stateMachine->getState(0x80))->func_020cfb40();
+            ((ShopBlockListScreen*)stateMachine->getState(0x80))->func_020cfb40();
         }
     }
     FrontEndMenuScreen::updateScreen(arg);
 }
 
-void Unk_ov003_02119e20::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     const char* title;
     u16 price;
@@ -158,7 +161,7 @@ void Unk_ov003_02119e20::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     a.ptr->func_0209073c(func_02091010(data_020ffc08, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
     Unk_020ffcac* m = data_020ffcac;
     a.ptr->func_0209073c(
-        func_020acaec(m, ((Unk_ov003_02118444*)stateMachine->getState(prevScreen))->vf27()));
+        func_020acaec(m, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
     price = 0;
     u32 kind = unk_EC & 7;
     if (kind == 0) {
@@ -174,7 +177,7 @@ void Unk_ov003_02119e20::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     b.ptr->func_0209073c(func_02090fa4(data_020ffc08, buf, 0xf7000, 0x1e000, 1, 2, 1, 0xf2000));
 }
 
-void Unk_ov003_02119e20::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ShopPurchaseConfirmScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("YesButtonText", prevScreen, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("NoButtonText", prevScreen, 0, 0, 0, 0));
     p->unk_04 = prevScreen;
@@ -185,7 +188,7 @@ void Unk_ov003_02119e20::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
     p->unk_1C = 0x1a000;
 }
 
-BOOL Unk_ov003_02119e20::onItemChosen(int i) {
+BOOL ShopPurchaseConfirmScreen::onItemChosen(int i) {
     if (i == 0) {
         SaveTables* q = saveTables;
         Unk_020cc8b0* coins = (Unk_020cc8b0*)UNK_OV003_021196DC_REC(q, 2);
@@ -207,13 +210,13 @@ BOOL Unk_ov003_02119e20::onItemChosen(int i) {
     return TRUE;
 }
 
-void Unk_ov003_02119e20::func_ov003_021196f4(s32 a, s32 b, const char* name) {
+void ShopPurchaseConfirmScreen::func_ov003_021196f4(s32 a, s32 b, const char* name) {
     unk_E8 = a;
     unk_EC = b;
     func_0208a388(unk_F0, name);
 }
 
-const char* Unk_ov003_02119e20::bottomScreenBackground() {
+const char* ShopPurchaseConfirmScreen::bottomScreenBackground() {
     return unk_1F0 ? NULL : "FrontEnd/Screen/GenericBlankBottom_1bit";
 }
 

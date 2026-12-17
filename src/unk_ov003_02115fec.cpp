@@ -1,7 +1,7 @@
 // Overlay 3, 0x02115fec..0x02117010 (.text), 0x021218bc..0x021218d0 (.rodata), 0x02124de8..0x0212514c (.data): one
 // translation unit, Thumb code but the copies of the inline functions (ARM).
 //
-// The hot seat's game setup ("SetupGameTitle"): Unk_ov003_02116fe4 (index 0x37), derived from FrontEndScreen
+// The hot seat's game setup ("SetupGameTitle"): NetworkGameSetupScreen (index 0x37), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Its vf8 makes six choice nodes: the game mode (unk_58: rounds, time attack,
 // championship), the time limit (unk_5C, shown in time attack) or the points (unk_60, the other modes), the
 // environment (unk_64; Desert and Rally only off line, data_020f3618->unk_B8 clear), the difficulty (unk_68, made by
@@ -56,7 +56,11 @@ Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p);
 
 // ---- the unit ----
 
-struct Unk_ov003_02116fe4 : FrontEndScreen {
+// EVIDENCE: NetworkGameSetupScreen: screen 0x37: title "SetupGameTitle", top "Frontend/Screen/MultiPlayerTopBG",
+//   mode (rounds, time attack, championship), limit, environment (Desert and Rally only off line), difficulty
+//   ("HotseatDifficultyPrefix"..), order; writes them to the network game (data_020f3618->unk_8DC); back to 0x41
+//   (NetworkWarningScreen). Was Unk_ov003_02116fe4.
+struct NetworkGameSetupScreen : FrontEndScreen {
     Unk_Ptr<Unk_0208f1e8> unk_58;  // the game mode (0 rounds, 1 time attack, 2 championship)
     Unk_Ptr<Unk_0208f1e8> unk_5C;  // the time limit
     Unk_Ptr<Unk_0208f1e8> unk_60;  // the points
@@ -68,9 +72,9 @@ struct Unk_ov003_02116fe4 : FrontEndScreen {
     s32 unk_90;                    // unk_6C's last choice
     u32 unk_94;                    // data_020ffc5c's func_02095428 when vf3 ran
 
-    Unk_ov003_02116fe4();
+    NetworkGameSetupScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_ov003_02116fe4() {}
+    virtual ~NetworkGameSetupScreen() {}
     virtual void enter(int arg);
     virtual void updateScreen(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
@@ -87,9 +91,9 @@ struct Unk_ov003_02116fe4 : FrontEndScreen {
 // the choice nodes' heights
 static const fx32 s_ys[5] = {FX32_CONST(12), FX32_CONST(41), FX32_CONST(68), FX32_CONST(97), FX32_CONST(126)};
 
-Unk_ov003_02116fe4::Unk_ov003_02116fe4() : FrontEndScreen(0x37), unk_90(0) {}
+NetworkGameSetupScreen::NetworkGameSetupScreen() : FrontEndScreen(0x37), unk_90(0) {}
 
-void Unk_ov003_02116fe4::enter(int arg) {
+void NetworkGameSetupScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
     unk_58->func_0208ea54(1);
     unk_5C->func_0208ea54(2);
@@ -100,7 +104,7 @@ void Unk_ov003_02116fe4::enter(int arg) {
     unk_94 = data_020ffc5c->func_02095428();
 }
 
-void Unk_ov003_02116fe4::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     u8 net = data_020f3618->unk_B8;
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "SetupGameTitle"));
 
@@ -157,7 +161,7 @@ void Unk_ov003_02116fe4::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     b.ptr->func_0209073c(func_020acd98(data_020ffcac, 25));
 }
 
-void Unk_ov003_02116fe4::updateScreen(int arg) {
+void NetworkGameSetupScreen::updateScreen(int arg) {
     if (!data_020ffc5c->func_02095484() || unk_94 != data_020ffc5c->func_02095428()) {
         data_020ffc5c->func_020953c0(0);
         goTo(0x3c, 2, 0, 0, 1);
@@ -204,7 +208,7 @@ void Unk_ov003_02116fe4::updateScreen(int arg) {
     func_ov003_02111908(this);
 }
 
-void Unk_ov003_02116fe4::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void NetworkGameSetupScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_58 = (Unk_0208f1e8*)0;
     unk_5C = (Unk_0208f1e8*)0;
     unk_60 = (Unk_0208f1e8*)0;
@@ -213,7 +217,7 @@ void Unk_ov003_02116fe4::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     unk_6C = (Unk_0208f1e8*)0;
 }
 
-void Unk_ov003_02116fe4::func_02116574() {
+void NetworkGameSetupScreen::func_02116574() {
     // REVISIT: declared here (used only in the random order's loop) for the ROM's stack slots (found below s).
     BOOL found;
     Unk_020f3618* g = data_020f3618;
@@ -279,7 +283,7 @@ void Unk_ov003_02116fe4::func_02116574() {
     goTo(0x5b, 2, 0, 0, 1);
 }
 
-void Unk_ov003_02116fe4::func_021162f4(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void NetworkGameSetupScreen::func_021162f4(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Progression* g = progression;
     unk_8C = 0;
     u8 net = data_020f3618->unk_B8;

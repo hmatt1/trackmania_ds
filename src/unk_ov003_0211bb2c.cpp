@@ -1,6 +1,6 @@
 // Overlay 3, 0x0211bb2c..0x0211bc88 (.text), 0x02126464..0x02126488 (.data): one translation unit, Thumb.
 //
-// Unk_ov003_0211bc68, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp), derived from GameState
+// FrontEndEntryState, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp), derived from GameState
 // directly. Its vf3 runs when it is entered: from 2 it applies the language chosen (the texts' func_0208a6dc), then,
 // while the language shown differs from the language read (data_020ffbe0's unk_00 and unk_0C), it calls
 // func_020935ac(0, 1, 1), else it goes on to 0x90 (or back to 7 when func_0208a21c says no); from 7 the same test;
@@ -37,11 +37,14 @@ void func_0209763c(int a, int b, int c, int d);
 
 // ---- the unit ----
 
-struct Unk_ov003_0211bc68 : GameState {
+// EVIDENCE: FrontEndEntryState: state 1 (GameState(1, 1)), where the splashes go after the last: applies the
+//   language chosen and goes on to the profile select (0x90) or the language select (7); entered from 0x23 or 0x91
+//   it goes to the main menu (5). Was Unk_ov003_0211bc68.
+struct FrontEndEntryState : GameState {
     u8 unk_0E;  // entered from 0x91
 
-    Unk_ov003_0211bc68();
-    virtual ~Unk_ov003_0211bc68();
+    FrontEndEntryState();
+    virtual ~FrontEndEntryState();
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
@@ -54,11 +57,11 @@ static inline void Unk_ov003_0211bb2c_clear() {
     func_ov003_021159f8(f, &f->unk_04[1]);
 }
 
-Unk_ov003_0211bc68::Unk_ov003_0211bc68() : GameState(1, 1), unk_0E(0) {}
+FrontEndEntryState::FrontEndEntryState() : GameState(1, 1), unk_0E(0) {}
 
-Unk_ov003_0211bc68::~Unk_ov003_0211bc68() {}
+FrontEndEntryState::~FrontEndEntryState() {}
 
-void Unk_ov003_0211bc68::enter(int arg) {
+void FrontEndEntryState::enter(int arg) {
     if (arg == 2) {
         unk_0E = 0;
         Unk_020ffbe0* t = data_020ffbe0;
@@ -98,6 +101,6 @@ void Unk_ov003_0211bc68::enter(int arg) {
     }
 }
 
-void Unk_ov003_0211bc68::update(int arg) {}
+void FrontEndEntryState::update(int arg) {}
 
-void Unk_ov003_0211bc68::leave(int arg) {}
+void FrontEndEntryState::leave(int arg) {}

@@ -1,7 +1,7 @@
 // Overlay 3, 0x02112aa8..0x02112d68 (.text), 0x02124c28..0x02124c4c (.data): one translation unit, Thumb code but
 // the copies of the inline destructor and vf4 (ARM).
 //
-// Unk_ov003_02112d48, the screen 0x5b that 0x02042b70 creates (src/unk_02042a10.cpp): its vf3 starts what the menus
+// StartRaceState, the screen 0x5b that 0x02042b70 creates (src/unk_02042a10.cpp): its vf3 starts what the menus
 // chose (data_027e0c00, src/unk_ov003_0211bc88.cpp): a single player race of the mode in the menu state (1: a
 // challenge, or a saved one; 3, 7, 8), a network race (3: the chosen tracks into data_020f3618, then mode 2 or 4/5)
 // or a race of mode 6 (2), and goes to the next screen. The object starts with the ARM copies (D1, vf4, D0), then
@@ -42,18 +42,21 @@ s32 func_ov003_0211bd30(Unk_027e0c00* o);
 // ---- the unit ----
 
 #include <nitro/code32.h>
-struct Unk_ov003_02112d48 : GameState {
-    Unk_ov003_02112d48();
+// EVIDENCE: StartRaceState: state 0x5b, where the menus' "QuickRaceButton", the challenge lists, the time of day
+//   menu and the multiplayer setups lead: enter starts the race the menu state describes (single player, network or
+//   mode 6) and goes on. Was Unk_ov003_02112d48.
+struct StartRaceState : GameState {
+    StartRaceState();
     // REVISIT: inline for the copies' place and mode (ARM, at the start of the object).
-    virtual ~Unk_ov003_02112d48() {}
+    virtual ~StartRaceState() {}
     virtual void enter(int arg);
     virtual void update(int arg) {}
 };
 #include <nitro/codereset.h>
 
-Unk_ov003_02112d48::Unk_ov003_02112d48() : GameState(0x5b, 1) {}
+StartRaceState::StartRaceState() : GameState(0x5b, 1) {}
 
-void Unk_ov003_02112d48::enter(int arg) {
+void StartRaceState::enter(int arg) {
     Unk_027e0c00* o = data_027e0c00;
     // The order of the declarations is the order of the stack slots (the three numbers below the pointers).
     s32 env;

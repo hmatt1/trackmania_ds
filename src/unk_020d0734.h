@@ -1,5 +1,5 @@
-// The main module's class Unk_020d0734 (vtable 0x020e4efc): the screen with "ShopMenuTitle" that shows a model of
-// the item chosen (the shop's blocks), on overlay 3's Unk_ov003_02118444. Its own functions and the copies of its
+// The main module's class ShopBlockListScreen (vtable 0x020e4efc): the screen with "ShopMenuTitle" that shows a model of
+// the item chosen (the shop's blocks), on overlay 3's ShopListScreen. Its own functions and the copies of its
 // inline functions are src/unk_020cf7e8.cpp; overlay 3's block lists (src/unk_ov003_02118458.cpp) derive from it.
 // Include it inside a code32 block (the inline functions are ARM code), after "unk_ov003_0211fbb0.h",
 // "unk_020065f0.h", "unk_020559dc.h" and "unk_0203df5c.h".
@@ -14,7 +14,10 @@
 
 struct LuaScript;
 
-struct Unk_020d0734 : Unk_ov003_02118444 {
+// EVIDENCE: ShopBlockListScreen: the main module's base of the shop's block lists (overlay 3's
+//   ShopBlocksStadiumScreen.. 0x7e..0x80, kind 1 of ShopListScreen::addShopItem), showing the chosen block's model: the
+//   twin of overlay 3's ShopSkinListScreen with a block in place of a car's skin. Was Unk_020d0734.
+struct ShopBlockListScreen : ShopListScreen {
     s32 unk_E8;
     s32 unk_EC;
     u32 unk_F0;
@@ -33,9 +36,9 @@ struct Unk_020d0734 : Unk_ov003_02118444 {
     fx32 unk_130;
     fx32 unk_134;
 
-    Unk_020d0734(u32 index);
+    ShopBlockListScreen(u32 index);
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_020d0734() {}
+    virtual ~ShopBlockListScreen() {}
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);

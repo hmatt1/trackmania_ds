@@ -1,7 +1,7 @@
 // Overlay 3, 0x02103f74..0x0210435c (.text), 0x021230d4..0x0212324c (.data): one translation unit, Thumb code but the
 // copies of the class's inline functions (ARM).
 //
-// The solo menu ("SoloMenuTitle"): Unk_ov003_02104344 (index 0x5c), derived from FrontEndMenuScreen
+// The solo menu ("SoloMenuTitle"): SoloMenuScreen (index 0x5c), derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h). Its vf25 makes five items: "RaceButton" (to 0x5d), "PlatformButton" (0x5f) and
 // "PuzzleButton" (0x5e), each locked (0x95) until the progression tables open it, "QuickRaceButton" (0x5b) and
 // "CustomRaceButton" (0x68 while a saved custom track is in use, else 0x98). Choosing a locked one (vf15/vf16) shows
@@ -49,10 +49,13 @@ void func_ov003_0211b6fc(int v);
 
 // ---- the unit ----
 
-struct Unk_ov003_02104344 : FrontEndMenuScreen {
-    Unk_ov003_02104344();
+// EVIDENCE: SoloMenuScreen: screen 0x5c, the solo menu: title "SoloMenuTitle", items "RaceButton" (0x5d),
+//   "PlatformButton" (0x5f), "PuzzleButton" (0x5e), "QuickRaceButton" (0x5b), "CustomRaceButton"; the main menu's
+//   "SoloButton" leads to it. Was Unk_ov003_02104344.
+struct SoloMenuScreen : FrontEndMenuScreen {
+    SoloMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_ov003_02104344() {}
+    virtual ~SoloMenuScreen() {}
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/GameModeTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
@@ -64,14 +67,14 @@ struct Unk_ov003_02104344 : FrontEndMenuScreen {
 
 #include <nitro/codereset.h>
 
-Unk_ov003_02104344::Unk_ov003_02104344() : FrontEndMenuScreen(0x5c) {}
+SoloMenuScreen::SoloMenuScreen() : FrontEndMenuScreen(0x5c) {}
 
-void Unk_ov003_02104344::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void SoloMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "SoloMenuTitle"));
 }
 
-void Unk_ov003_02104344::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void SoloMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     // REVISIT: i and used declared first, for their registers and stack places.
     s32 i;
     BOOL used;
@@ -103,7 +106,7 @@ void Unk_ov003_02104344::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
     p->unk_14 = 1;
 }
 
-void Unk_ov003_02104344::chooseItem(int i) {
+void SoloMenuScreen::chooseItem(int i) {
     FrontEndMenuScreen::chooseItem(i);
     if (unk_64[i].unk_04 == 0x95) {
         if (i == 1) {
@@ -122,7 +125,7 @@ void Unk_ov003_02104344::chooseItem(int i) {
     }
 }
 
-void Unk_ov003_02104344::onConfirmNoItem() {
+void SoloMenuScreen::onConfirmNoItem() {
     if (unk_64[selected].unk_04 == 0x95) {
         if (selected == 1) {
             func_ov003_0211b6c4("PlatformButton");
@@ -140,7 +143,7 @@ void Unk_ov003_02104344::onConfirmNoItem() {
     }
 }
 
-BOOL Unk_ov003_02104344::onItemChosen(int i) {
+BOOL SoloMenuScreen::onItemChosen(int i) {
     Unk_027e0c00* o = data_027e0c00;
     switch (i) {
     case 0:

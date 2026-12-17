@@ -1,5 +1,5 @@
-// Overlay 3's class Unk_ov003_0210e594 (vtable 0x02124984): a screen that shows a car's model on the top screen, the
-// base of the vehicle select (Unk_ov003_0210f504, src/unk_ov003_0210e5d0.cpp). Its own functions and the copies of
+// Overlay 3's class CarViewerScreen (vtable 0x02124984): a screen that shows a car's model on the top screen, the
+// base of the vehicle select (VehicleSelectScreen, src/unk_ov003_0210e5d0.cpp). Its own functions and the copies of
 // its inline vf7 and vf8 (ARM) are src/unk_ov003_0210de84.cpp.
 // Names are placeholders except where the code shows what a thing is.
 #ifndef UNK_OV003_0210E594_H
@@ -15,7 +15,9 @@
 #include "unk_02042750.h"
 
 // constructor 0x0210e594 (C2; its argument is the index, as GameState's)
-struct Unk_ov003_0210e594 : GameState {
+// EVIDENCE: CarViewerScreen: the screen base that shows a car's model on the top screen ("cars/%s/%d/lod%d" into an
+//   elVisual3d, lights, camera): the base of VehicleSelectScreen. Was Unk_ov003_0210e594.
+struct CarViewerScreen : GameState {
     u32 unk_10;                            // the graphics manager's vf3 before vf3, given back by vf5
     Unk_0203fb84_T<elVisual3d> unk_14;     // the car's model
     Unk_0203fb84_T<Unk_02057d90> unk_18;   // the layer it is on
@@ -30,8 +32,8 @@ struct Unk_ov003_0210e594 : GameState {
     u8 unk_3E;  // the next car is the first (loaded at once)
     u8 unk_3F;  // vf3 has called the graphics manager's vf40 (func_0210dfc0 does not)
 
-    Unk_ov003_0210e594(u32 index);
-    virtual ~Unk_ov003_0210e594();
+    CarViewerScreen(u32 index);
+    virtual ~CarViewerScreen();
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);

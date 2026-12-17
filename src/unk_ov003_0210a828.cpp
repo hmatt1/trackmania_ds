@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210a828..0x0210abf0 (.text), 0x02121824..0x02121838 (.rodata), 0x02123ef8..0x02123fd8 (.data): one
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
-// The sound menu: Unk_ov003_0210abd0 (index 9), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h). One
+// The sound menu: SoundOptionsScreen (index 9), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h). One
 // choice node (unk_5C): the sound mode ("SoundModeStereo"/"SoundModeSurround"/"SoundModeHeadphones"). vf3 shows the
 // player's profile (unk_28); vf7 goes back to the options (6) on 1000 (keeping the choice: unk_58) or 1001; vf5 then
 // writes it to the profile (func_020af9bc) and gives the sound object (data_020f35d8) its output mode (vf23).
@@ -41,12 +41,14 @@ Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p);
 
 // ---- the unit ----
 
-struct Unk_ov003_0210abd0 : FrontEndScreen {
+// EVIDENCE: SoundOptionsScreen: screen 9, the options' "OptionsSoundButton": top "FrontEnd/Screen/SoundTopBG",
+//   title "AudioMenuTitle", "SoundModePrefix" ("SoundModeStereo"/"Surround"/"Headphones"). Was Unk_ov003_0210abd0.
+struct SoundOptionsScreen : FrontEndScreen {
     u8 unk_58;                     // leaving with 1000: write the choice to the profile
     Unk_Ptr<Unk_0208f1e8> unk_5C;  // the sound mode
 
-    Unk_ov003_0210abd0();
-    virtual ~Unk_ov003_0210abd0();
+    SoundOptionsScreen();
+    virtual ~SoundOptionsScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -65,16 +67,16 @@ static inline Unk_020b00a4* Unk_ov003_0210a828_profile() {
     return (Unk_020b00a4*)q->tables[q->profile * 3].table;
 }
 
-Unk_ov003_0210abd0::Unk_ov003_0210abd0() : FrontEndScreen(9), unk_58(0) {}
+SoundOptionsScreen::SoundOptionsScreen() : FrontEndScreen(9), unk_58(0) {}
 
-Unk_ov003_0210abd0::~Unk_ov003_0210abd0() {}
+SoundOptionsScreen::~SoundOptionsScreen() {}
 
-void Unk_ov003_0210abd0::enter(int arg) {
+void SoundOptionsScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
     unk_5C->func_0208ea54(Unk_ov003_0210a828_profile()->unk_28);
 }
 
-void Unk_ov003_0210abd0::leave(int arg) {
+void SoundOptionsScreen::leave(int arg) {
     if (unk_58 != 0) {
         Unk_020b00a4* p = Unk_ov003_0210a828_profile();
         func_020af9bc(p, unk_5C->unk_A0);
@@ -92,7 +94,7 @@ void Unk_ov003_0210abd0::leave(int arg) {
     FrontEndScreen::leave(arg);
 }
 
-void Unk_ov003_0210abd0::updateScreen(int arg) {
+void SoundOptionsScreen::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 key = func_020d06f4().ptr->func_020901f8();
     switch (key) {
@@ -108,7 +110,7 @@ void Unk_ov003_0210abd0::updateScreen(int arg) {
     func_ov003_02111908(this);
 }
 
-void Unk_ov003_0210abd0::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void SoundOptionsScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "AudioMenuTitle");
     a.ptr->func_0209073c(func_0208f868(title.get()));
     unk_5C = new Unk_0208f1e8(FX32_CONST(128), s_ys[2], FX32_CONST(240), 4, 2, 0, FX32_CONST(128));
@@ -121,17 +123,17 @@ void Unk_ov003_0210abd0::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
 }
 
-void Unk_ov003_0210abd0::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void SoundOptionsScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_5C = (Unk_0208f1e8*)0;
 }
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_0210abd0::bottomScreenBackground() {
+inline const char* SoundOptionsScreen::bottomScreenBackground() {
     return "FrontEnd/Screen/GenericBlankButtonBG";
 }
 
-inline const char* Unk_ov003_0210abd0::topScreenBackground() {
+inline const char* SoundOptionsScreen::topScreenBackground() {
     return "FrontEnd/Screen/SoundTopBG";
 }
 

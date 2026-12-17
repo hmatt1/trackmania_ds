@@ -2,7 +2,7 @@
 // 0x02124c4c..0x02124de0 (.data), 0x02126e80..0x02126e88 (.bss): one translation unit, Thumb code but the copies of
 // vf10 and vf11 (ARM).
 //
-// The multiplayer lobby / Download Play screen: Unk_ov003_021154b8 (index 0x35), derived from FrontEndScreen
+// The multiplayer lobby / Download Play screen: NetworkLobbyScreen (index 0x35), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h).
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -80,7 +80,11 @@ static const char* s_strings_standin[] = {
 // REVISIT: built by the file's __sinit (0x02121b18) and read by nothing in the ROM.
 static Unk_Vec2 data_ov003_02126e80(FX32_CONST(222), 0);
 
-struct Unk_ov003_021154b8 : FrontEndScreen {
+// EVIDENCE: NetworkLobbyScreen: screen 0x35, where "ButtonCreateGame"/"ButtonJoinGame" and "ButtonSingleCardPlay"
+//   lead: titles "CreateGameTitle"/"JoinGameTitle", "NetChooseGame", "NetWaitChoose", "NetWaitPlayers",
+//   "NetWaitConnect", "NetWaitStart", Download Play ("NetDownloadTitle", "NetDownloadDesc"). Was
+//   Unk_ov003_021154b8.
+struct NetworkLobbyScreen : FrontEndScreen {
     s32 unk_58;
     s32 unk_5C;
     u8 unk_60[0x40];
@@ -107,7 +111,7 @@ struct Unk_ov003_021154b8 : FrontEndScreen {
     u8 unk_178;
     s32 unk_17C[4];
 
-    Unk_ov003_021154b8();
+    NetworkLobbyScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -126,16 +130,16 @@ struct Unk_ov003_021154b8 : FrontEndScreen {
 };
 
 #include <nitro/code32.h>
-inline const char* Unk_ov003_021154b8::bottomScreenBackground() { return "Frontend/Screen/GenericBlankButtonBG"; }
-inline const char* Unk_ov003_021154b8::topScreenBackground() { return "Frontend/Screen/MultiPlayerTopBG"; }
+inline const char* NetworkLobbyScreen::bottomScreenBackground() { return "Frontend/Screen/GenericBlankButtonBG"; }
+inline const char* NetworkLobbyScreen::topScreenBackground() { return "Frontend/Screen/MultiPlayerTopBG"; }
 #include <nitro/codereset.h>
 
-Unk_ov003_021154b8::Unk_ov003_021154b8()
+NetworkLobbyScreen::NetworkLobbyScreen()
     : FrontEndScreen(0x35), unk_5C(1), unk_100(0), unk_104(0), unk_176(0) {}
 
 static inline Unk_020ffc08* Unk_020ffc08_get() { return data_020ffc08; }
 
-void Unk_ov003_021154b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void NetworkLobbyScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffc08& m = *Unk_020ffc08_get();
     unk_2F = 1;
     unk_30 = 1;
@@ -190,7 +194,7 @@ void Unk_ov003_021154b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     b->func_0209073c(unk_A4);
 }
 
-void Unk_ov003_021154b8::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void NetworkLobbyScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_A0 = (Unk_0208e034*)0;
     unk_A4 = (Unk_0208e034*)0;
     unk_E8 = (Unk_0208fd8c*)0;
@@ -211,7 +215,7 @@ void Unk_ov003_021154b8::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     }
 }
 
-void Unk_ov003_021154b8::enter(int arg) {
+void NetworkLobbyScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
     unk_177 = 0;
     unk_FC = -1;
@@ -249,7 +253,7 @@ void Unk_ov003_021154b8::enter(int arg) {
     }
 }
 
-void Unk_ov003_021154b8::leave(int arg) {
+void NetworkLobbyScreen::leave(int arg) {
     data_020e54c4->vf73(0);
     FrontEndScreen::leave(arg);
 }
@@ -277,7 +281,7 @@ static inline u32 get_8f0(Unk_020f3618* g, int i) {
     return 0;
 }
 
-void Unk_ov003_021154b8::updateScreen(int arg) {
+void NetworkLobbyScreen::updateScreen(int arg) {
     Unk_020f35ec* net = data_020f35ec;
     func_ov003_02111908(this);
     func_020d0714()->func_020901f8();
@@ -679,7 +683,7 @@ struct Unk_ov003_02113604_Msg {
     u32 unk_14;
 };
 
-void Unk_ov003_021154b8::func_ov003_02113604() {
+void NetworkLobbyScreen::func_ov003_02113604() {
     u32 aid;
     BOOL done = 0;
     Unk_ov003_02113604_Msg* msg;
@@ -714,7 +718,7 @@ void Unk_ov003_021154b8::func_ov003_02113604() {
 }
 
 #pragma auto_inline off
-void Unk_ov003_021154b8::func_ov003_0211355c() {
+void NetworkLobbyScreen::func_ov003_0211355c() {
     Unk_020f3618* g = data_020f3618;
     g->unk_B8 = 0;
     g->unk_B7 = 0;
@@ -734,7 +738,7 @@ void Unk_ov003_021154b8::func_ov003_0211355c() {
 
 static void func_ov003_021132a4();
 
-void Unk_ov003_021154b8::func_ov003_02113428(BOOL dlPlay) {
+void NetworkLobbyScreen::func_ov003_02113428(BOOL dlPlay) {
     unk_176 = dlPlay;
     func_ov003_021132a4();
     SaveTables* save = saveTables;
@@ -770,7 +774,7 @@ void Unk_ov003_021154b8::func_ov003_02113428(BOOL dlPlay) {
     unk_D8[0]->func_0208fbfc(((Unk_020b00a4*)save->tables[save->profile * 3].table)->unk_2D);
 }
 
-void Unk_ov003_021154b8::func_ov003_02113368(BOOL dlPlay) {
+void NetworkLobbyScreen::func_ov003_02113368(BOOL dlPlay) {
     SaveTables* save = saveTables;
     func_ov003_021132a4();
     // REVISIT: assigned twice so the profile name is computed before the stack arguments (NULL, 0) are stored.
@@ -810,7 +814,7 @@ static void func_ov003_021132a4() {
 }
 #pragma dont_inline reset
 
-void Unk_ov003_021154b8::func_ov003_021130d4() {
+void NetworkLobbyScreen::func_ov003_021130d4() {
     Unk_020f35ec* net = data_020f35ec;
     s32 curId = get_cur_id(func_020d06f4().ptr);
     u8 hasSel = 0;
@@ -847,7 +851,7 @@ void Unk_ov003_021154b8::func_ov003_021130d4() {
 }
 
 #pragma auto_inline off
-BOOL Unk_ov003_021154b8::func_ov003_02113050() {
+BOOL NetworkLobbyScreen::func_ov003_02113050() {
     Unk_020f35ec* net = data_020f35ec;
     BOOL left = 0;
     for (u32 i = 1; i < 4; i++) {
@@ -867,7 +871,7 @@ BOOL Unk_ov003_021154b8::func_ov003_02113050() {
 }
 #pragma auto_inline reset
 
-void Unk_ov003_021154b8::func_ov003_02112fb4() {
+void NetworkLobbyScreen::func_ov003_02112fb4() {
     unk_A0->func_0208c4d8(0);
     unk_A4->func_0208c4d8(0);
     unk_E8->func_0208c4d8(0);

@@ -1,7 +1,7 @@
 // Overlay 3, 0x02109ad4..0x0210a0f0 (.text), 0x0212180c..0x02121814 (.rodata), 0x02123cc4..0x02123dc4 (.data): one
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
-// The control options menu: Unk_ov003_0210a0b8 (index 10), derived from FrontEndScreen
+// The control options menu: ControlOptionsScreen (index 10), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Two choice nodes: the hand (unk_64, "ControlRight"/"ControlLeft") and the rumble
 // (unk_68, "RumbleOn"/"RumbleOff", or only "RumbleNotFound" without a Rumble Pak). vf3 shows the player's profile
 // (unk_0C, unk_0F); vf7 rumbles once when the rumble is turned on, and goes back to the options (6) on 1000 (keeping
@@ -44,7 +44,10 @@ Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p);
 
 // ---- the unit ----
 
-struct Unk_ov003_0210a0b8 : FrontEndScreen {
+// EVIDENCE: ControlOptionsScreen: screen 10, the options' "OptionsControlOptionsButton": top
+//   "FrontEnd/Screen/ControlsTopBG", title "ControlOptionsMenuTitle", "ControlHandedPrefix"
+//   ("ControlRight"/"ControlLeft"), rumble "RumbleOn"/"RumbleOff"/"RumbleNotFound". Was Unk_ov003_0210a0b8.
+struct ControlOptionsScreen : FrontEndScreen {
     u8 unk_58;
     u8 unk_59;                     // leaving with 1000: write the choices to the profile
     s32 unk_5C;                    // the node the pad is on
@@ -53,8 +56,8 @@ struct Unk_ov003_0210a0b8 : FrontEndScreen {
     Unk_Ptr<Unk_0208f1e8> unk_68;  // the rumble
     s32 unk_6C[2];
 
-    Unk_ov003_0210a0b8();
-    virtual ~Unk_ov003_0210a0b8();
+    ControlOptionsScreen();
+    virtual ~ControlOptionsScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -80,15 +83,15 @@ static inline s32 Unk_ov003_02109ad4_id(Unk_02090a08* tree) {
     return n.ptr != 0 ? n->unk_08 : -1;
 }
 
-Unk_ov003_0210a0b8::Unk_ov003_0210a0b8() : FrontEndScreen(10), unk_58(0), unk_59(0), unk_5C(0) {
+ControlOptionsScreen::ControlOptionsScreen() : FrontEndScreen(10), unk_58(0), unk_59(0), unk_5C(0) {
     for (int i = 0; i < 2; i++) {
         unk_6C[i] = -1;
     }
 }
 
-Unk_ov003_0210a0b8::~Unk_ov003_0210a0b8() {}
+ControlOptionsScreen::~ControlOptionsScreen() {}
 
-void Unk_ov003_0210a0b8::enter(int arg) {
+void ControlOptionsScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
     Unk_020b00a4* p = Unk_ov003_02109ad4_profile();
     unk_64->func_0208ea54(p->unk_0C == 0);
@@ -101,7 +104,7 @@ void Unk_ov003_0210a0b8::enter(int arg) {
     }
 }
 
-void Unk_ov003_0210a0b8::leave(int arg) {
+void ControlOptionsScreen::leave(int arg) {
     if (unk_59 != 0) {
         Unk_020b00a4* p = Unk_ov003_02109ad4_profile();
         func_020afa20(p, unk_64->unk_A0 == 0);
@@ -113,7 +116,7 @@ void Unk_ov003_0210a0b8::leave(int arg) {
     FrontEndScreen::leave(arg);
 }
 
-void Unk_ov003_0210a0b8::updateScreen(int arg) {
+void ControlOptionsScreen::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 key = func_020d06f4().ptr->func_020901f8();
     switch (key) {
@@ -149,7 +152,7 @@ void Unk_ov003_0210a0b8::updateScreen(int arg) {
     func_ov003_02111908(this);
 }
 
-void Unk_ov003_0210a0b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ControlOptionsScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "ControlOptionsMenuTitle");
     a.ptr->func_0209073c(func_0208f868(title.get()));
     unk_64 = new Unk_0208f1e8(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 2, 0, FX32_CONST(128));
@@ -171,18 +174,18 @@ void Unk_ov003_0210a0b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
 }
 
-void Unk_ov003_0210a0b8::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ControlOptionsScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_64 = (Unk_0208f1e8*)0;
     unk_68 = (Unk_0208f1e8*)0;
 }
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_0210a0b8::bottomScreenBackground() {
+inline const char* ControlOptionsScreen::bottomScreenBackground() {
     return "FrontEnd/Screen/GenericBlankButtonBG";
 }
 
-inline const char* Unk_ov003_0210a0b8::topScreenBackground() {
+inline const char* ControlOptionsScreen::topScreenBackground() {
     return "FrontEnd/Screen/ControlsTopBG";
 }
 

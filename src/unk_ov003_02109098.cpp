@@ -1,7 +1,7 @@
 // Overlay 3, 0x02109098..0x02109380 (.text), 0x02121800..0x02121808 (.rodata), 0x02123984..0x02123a30 (.data): one
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
-// The single card play's waiting screen: Unk_ov003_02109368 (index 0x3b), derived from FrontEndScreen
+// The single card play's waiting screen: HostSettingsWaitScreen (index 0x3b), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). It shows "MultiCardTitle", the host's name and "NetWaitFor" until the wireless layer
 // (data_020f35ec) brings the host's settings (message 2): they go to data_020f3618's unk_8DC, the challenge mode and
 // the chosen challenges to the menu state (data_027e0c00), and it goes on to 0x5b. When the network layer loses the
@@ -46,8 +46,11 @@ void func_ov003_0211bcc0(Unk_027e0c00* o, s32 v);
 
 // ---- the unit ----
 
-struct Unk_ov003_02109368 : FrontEndScreen {
-    Unk_ov003_02109368();
+// EVIDENCE: HostSettingsWaitScreen: screen 0x3b: title "MultiCardTitle", the host's name and "NetWaitFor" until the
+//   wireless layer brings the host's settings (message 2), then 0x5b; the lobby (0x35) goes to it. Was
+//   Unk_ov003_02109368.
+struct HostSettingsWaitScreen : FrontEndScreen {
+    HostSettingsWaitScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
     virtual void updateScreen(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
@@ -61,9 +64,9 @@ struct Unk_ov003_02109368 : FrontEndScreen {
 // the texts' heights
 static const fx32 s_ys[2] = {FX32_CONST(50), FX32_CONST(86)};
 
-Unk_ov003_02109368::Unk_ov003_02109368() : FrontEndScreen(0x3b) {}
+HostSettingsWaitScreen::HostSettingsWaitScreen() : FrontEndScreen(0x3b) {}
 
-void Unk_ov003_02109368::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void HostSettingsWaitScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffc08* m = data_020ffc08;
     unk_31 = 1;
     unk_32 = 1;
@@ -73,7 +76,7 @@ void Unk_ov003_02109368::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     b.ptr->func_0209073c(func_02091010(m, "NetWaitFor", FX32_CONST(128), s_ys[0], 0, 1, 0, FX32_CONST(252)));
 }
 
-void Unk_ov003_02109368::updateScreen(int arg) {
+void HostSettingsWaitScreen::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     func_020d06f4().ptr->func_020901f8();
     if (!data_020ffc5c->func_02095484()) {
@@ -84,10 +87,10 @@ void Unk_ov003_02109368::updateScreen(int arg) {
     func_021090e0();
 }
 
-void Unk_ov003_02109368::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
+void HostSettingsWaitScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
 
 // Takes the host's settings (message 2) from the wireless layer, at most one a frame.
-void Unk_ov003_02109368::func_021090e0() {
+void HostSettingsWaitScreen::func_021090e0() {
     BOOL done = FALSE;
     u32 from;
     s32* msg = (s32*)data_020f35ec->vf20(&from);
@@ -119,11 +122,11 @@ void Unk_ov003_02109368::func_021090e0() {
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_02109368::bottomScreenBackground() {
+inline const char* HostSettingsWaitScreen::bottomScreenBackground() {
     return "Frontend/Screen/GenericBlankButtonBG";
 }
 
-inline const char* Unk_ov003_02109368::topScreenBackground() {
+inline const char* HostSettingsWaitScreen::topScreenBackground() {
     return "Frontend/Screen/MultiPlayerTopBG";
 }
 

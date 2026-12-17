@@ -67,9 +67,9 @@ struct Unk_0209d25c_e598Elem {
     Unk_0203fb84_T<elVisual3d> func_0209d150();
 };
 
-extern "C" void _ZN12Unk_020d073413func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E(
+extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E(
     elVisual3d* v, const Unk_020069b8_T<Unk_020f35f0>& key);
-#define setModel _ZN12Unk_020d073413func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E
+#define setModel _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E
 
 extern "C" {
 extern Unk_ov002_0212e678* data_ov002_0212e678;

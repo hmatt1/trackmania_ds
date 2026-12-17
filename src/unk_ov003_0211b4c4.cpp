@@ -2,7 +2,7 @@
 // 0x021263f8..0x02126464 (.data), 0x02126e88..0x02126e90 (.bss): one translation unit, Thumb code but the copies of
 // the inline functions (D1, vf11, D0: ARM).
 //
-// The message screen: Unk_ov003_0211badc (index 0x96), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h).
+// The message screen: MessageScreen (index 0x96), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h).
 // Other screens fill it in before going to it through the C functions at the end of this file (each gets the screen
 // from stateMachine): a title (unk_58/unk_59), a second text on the top screen (unk_159/unk_15A, shown under the
 // title, or as a text of its own where unk_464 is set), two lines on the bottom screen (unk_25A/unk_25B,
@@ -41,7 +41,10 @@ Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int 
 
 // ---- the unit ----
 
-struct Unk_ov003_0211badc : FrontEndScreen {
+// EVIDENCE: MessageScreen: screen 0x96: a title, a top text and two bottom lines that the fourteen C setters after
+//   it fill in before goTo(0x96) (the locked-item messages, "ProfileMissingErrorTitle", ...), keys 1000/1001 lead
+//   to the screen set (unk_460) or back. Was Unk_ov003_0211badc.
+struct MessageScreen : FrontEndScreen {
     u8 unk_58;           // the title is shown
     char unk_59[0x100];  // the title
     u8 unk_159;          // the second text is shown
@@ -54,8 +57,8 @@ struct Unk_ov003_0211badc : FrontEndScreen {
     s32 unk_460;         // the screen keys 1000 and 1001 go to (0x98: unk_10)
     u8 unk_464;          // the second text is a text of its own (not under the title)
 
-    Unk_ov003_0211badc();
-    virtual ~Unk_ov003_0211badc() {}
+    MessageScreen();
+    virtual ~MessageScreen() {}
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
@@ -67,11 +70,11 @@ struct Unk_ov003_0211badc : FrontEndScreen {
 // the second text's place when it is a text of its own
 static Unk_Vec2 s_pos(FX32_CONST(128), FX32_CONST(146));
 
-static inline Unk_ov003_0211badc* Unk_ov003_0211b4c4_screen() {
-    return (Unk_ov003_0211badc*)stateMachine->getState(0x96);
+static inline MessageScreen* Unk_ov003_0211b4c4_screen() {
+    return (MessageScreen*)stateMachine->getState(0x96);
 }
 
-Unk_ov003_0211badc::Unk_ov003_0211badc() : FrontEndScreen(0x96) {
+MessageScreen::MessageScreen() : FrontEndScreen(0x96) {
     unk_58 = 0;
     unk_159 = 0;
     unk_25A = 0;
@@ -81,7 +84,7 @@ Unk_ov003_0211badc::Unk_ov003_0211badc() : FrontEndScreen(0x96) {
     unk_464 = 0;
 }
 
-void Unk_ov003_0211badc::leave(int arg) {
+void MessageScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
     unk_58 = 0;
     unk_159 = 0;
@@ -92,7 +95,7 @@ void Unk_ov003_0211badc::leave(int arg) {
     unk_464 = 0;
 }
 
-void Unk_ov003_0211badc::updateScreen(int arg) {
+void MessageScreen::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     Unk_Ptr<Unk_02090a08> bottom = func_020d06f4();
     s32 key = bottom->func_020901f8();
@@ -106,7 +109,7 @@ void Unk_ov003_0211badc::updateScreen(int arg) {
     }
 }
 
-void Unk_ov003_0211badc::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void MessageScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffcac* c = data_020ffcac;
     Unk_020ffc08* fonts = data_020ffc08;
     if (unk_58) {
@@ -133,7 +136,7 @@ void Unk_ov003_0211badc::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
 // call them declare them so (each with the types it uses).
 extern "C" {
 void func_ov003_0211b714(s32 next, u8 flag) {
-    Unk_ov003_0211badc* p = Unk_ov003_0211b4c4_screen();
+    MessageScreen* p = Unk_ov003_0211b4c4_screen();
     p->unk_460 = next;
     p->unk_45C = flag;
 }
@@ -141,7 +144,7 @@ void func_ov003_0211b714(s32 next, u8 flag) {
 void func_ov003_0211b6fc(u8 v) { Unk_ov003_0211b4c4_screen()->unk_58 = v; }
 
 void func_ov003_0211b6c4(const char* name) {
-    Unk_ov003_0211badc* p = Unk_ov003_0211b4c4_screen();
+    MessageScreen* p = Unk_ov003_0211b4c4_screen();
     Unk_020ffbe0* t = data_020ffbe0;
     func_0208a388(p->unk_59, func_0208a4a4(t, func_0208a4c8(t, name)));
 }
@@ -151,7 +154,7 @@ void func_ov003_0211b6a8(const char* s) { func_0208a388(Unk_ov003_0211b4c4_scree
 void func_ov003_0211b68c(u8 v) { Unk_ov003_0211b4c4_screen()->unk_159 = v; }
 
 void func_ov003_0211b650(const char* name) {
-    Unk_ov003_0211badc* p = Unk_ov003_0211b4c4_screen();
+    MessageScreen* p = Unk_ov003_0211b4c4_screen();
     Unk_020ffbe0* t = data_020ffbe0;
     func_0208a388(p->unk_15A, func_0208a4a4(t, func_0208a4c8(t, name)));
 }
@@ -161,7 +164,7 @@ void func_ov003_0211b62c(const char* s) { func_0208a388(Unk_ov003_0211b4c4_scree
 void func_ov003_0211b610(u8 v) { Unk_ov003_0211b4c4_screen()->unk_25A = v; }
 
 void func_ov003_0211b5d4(const char* name) {
-    Unk_ov003_0211badc* p = Unk_ov003_0211b4c4_screen();
+    MessageScreen* p = Unk_ov003_0211b4c4_screen();
     Unk_020ffbe0* t = data_020ffbe0;
     func_0208a388(p->unk_25B, func_0208a4a4(t, func_0208a4c8(t, name)));
 }
@@ -171,7 +174,7 @@ void func_ov003_0211b5b0(const char* s) { func_0208a388(Unk_ov003_0211b4c4_scree
 void func_ov003_0211b594(u8 v) { Unk_ov003_0211b4c4_screen()->unk_35B = v; }
 
 void func_ov003_0211b558(const char* name) {
-    Unk_ov003_0211badc* p = Unk_ov003_0211b4c4_screen();
+    MessageScreen* p = Unk_ov003_0211b4c4_screen();
     Unk_020ffbe0* t = data_020ffbe0;
     func_0208a388(p->unk_35C, func_0208a4a4(t, func_0208a4c8(t, name)));
 }

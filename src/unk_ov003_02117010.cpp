@@ -1,7 +1,7 @@
 // Overlay 3, 0x02117010..0x02117794 (.text), 0x021218d0..0x021218d4 (.rodata), 0x0212514c..0x02125284 (.data): one
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
-// The hot seat's player count ("HotseatPlayersSelectMenuTitle"): Unk_ov003_02117748 (index 0x3a), derived from
+// The hot seat's player count ("HotseatPlayersSelectMenuTitle"): HotSeatPlayersScreen (index 0x3a), derived from
 // FrontEndScreen (src/unk_ov003_0211fbb0.h). Its vf8 makes a choice node (unk_58: 2..8 players) and eight name
 // buttons (unk_5C, ids 0x40..0x47, two columns) with the profile's eight player names, each cut until it fits;
 // vf7 shows as many buttons as players. A name button opens the name entry (8) on that name (unk_80); vf3, coming
@@ -56,15 +56,18 @@ Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p);
 
 // ---- the unit ----
 
-struct Unk_ov003_02117748 : FrontEndScreen {
+// EVIDENCE: HotSeatPlayersScreen: screen 0x3a: top "Frontend/Screen/HotSeatTopBG", title
+//   "HotseatPlayersSelectMenuTitle", "HotseatPlayersPrefix" (2..8 players) and the players' name buttons; back to
+//   0x39 (HotSeatSetupScreen). Was Unk_ov003_02117748.
+struct HotSeatPlayersScreen : FrontEndScreen {
     Unk_Ptr<Unk_0208f1e8> unk_58;     // how many players (0: two)
     Unk_Ptr<Unk_0208e034> unk_5C[8];  // the players' name buttons
     u8 unk_7C;                        // confirmed (key 1000)
     s32 unk_80;                       // the player whose name is being entered
     s32 unk_84;                       // unk_58's choice to show again
 
-    Unk_ov003_02117748();
-    virtual ~Unk_ov003_02117748();
+    HotSeatPlayersScreen();
+    virtual ~HotSeatPlayersScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -90,11 +93,11 @@ static inline char* Unk_ov003_02117010_name(Unk_020b00a4* p, u32 i) {
     return p->unk_38[i];
 }
 
-Unk_ov003_02117748::Unk_ov003_02117748() : FrontEndScreen(0x3a), unk_7C(0), unk_80(0), unk_84(0) {}
+HotSeatPlayersScreen::HotSeatPlayersScreen() : FrontEndScreen(0x3a), unk_7C(0), unk_80(0), unk_84(0) {}
 
-Unk_ov003_02117748::~Unk_ov003_02117748() {}
+HotSeatPlayersScreen::~HotSeatPlayersScreen() {}
 
-void Unk_ov003_02117748::enter(int arg) {
+void HotSeatPlayersScreen::enter(int arg) {
     if (arg == 8) {
         Unk_020b00a4* p = Unk_ov003_02117010_profile();
         stateMachine->getState(8);
@@ -104,7 +107,7 @@ void Unk_ov003_02117748::enter(int arg) {
     unk_58->func_0208ea54(unk_84);
 }
 
-void Unk_ov003_02117748::leave(int arg) {
+void HotSeatPlayersScreen::leave(int arg) {
     if (unk_7C != 0) {
         Unk_027e0c00* o = data_027e0c00;
         switch (unk_58->unk_A0) {
@@ -134,7 +137,7 @@ void Unk_ov003_02117748::leave(int arg) {
     FrontEndScreen::leave(arg);
 }
 
-void Unk_ov003_02117748::updateScreen(int arg) {
+void HotSeatPlayersScreen::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 key = func_020d06f4().ptr->func_020901f8();
     switch (key) {
@@ -167,7 +170,7 @@ void Unk_ov003_02117748::updateScreen(int arg) {
     func_ov003_02111908(this);
 }
 
-void Unk_ov003_02117748::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void HotSeatPlayersScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffc08* fonts = data_020ffc08;
     Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "HotseatPlayersSelectMenuTitle");
     a.ptr->func_0209073c(func_0208f868(title.get()));
@@ -207,7 +210,7 @@ void Unk_ov003_02117748::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     b.ptr->func_0209073c(func_020acd98(data_020ffcac, 25));
 }
 
-void Unk_ov003_02117748::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void HotSeatPlayersScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     for (int i = 0; i < 8; i++) {
         unk_5C[i] = (Unk_0208e034*)0;
     }
@@ -216,11 +219,11 @@ void Unk_ov003_02117748::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_02117748::bottomScreenBackground() {
+inline const char* HotSeatPlayersScreen::bottomScreenBackground() {
     return "Frontend/Screen/GenericBlankButtonBG";
 }
 
-inline const char* Unk_ov003_02117748::topScreenBackground() {
+inline const char* HotSeatPlayersScreen::topScreenBackground() {
     return "Frontend/Screen/HotSeatTopBG";
 }
 

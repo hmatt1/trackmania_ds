@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210c0b0..0x0210c258 (.text), 0x02124170..0x02124248 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The share host menu ("NetShareHostTitle" as its title): Unk_ov003_0210c230 (index 0x48), derived from
+// The share host menu ("NetShareHostTitle" as its title): ShareHostScreen (index 0x48), derived from
 // FrontEndSavedTrackScreen (src/unk_ov003_0211fbb0.h), the list of tracks to send. Entered from screen 0x46 it remembers so
 // (unk_3DC), and its vf27 then gives 0x46, else 0x49. Leaving for 0x49 or 0x46 it hands the current item's record
 // number, its unk_14 and its text to screen 0x49 (the data share confirmation, src/unk_ov003_0210c258.cpp) and keeps
@@ -35,11 +35,14 @@ extern s32 data_ov003_02126e0c;
 
 // ---- the unit ----
 
-struct Unk_ov003_0210c230 : FrontEndSavedTrackScreen {
+// EVIDENCE: ShareHostScreen: screen 0x48: title "NetShareHostTitle", top "FrontEnd/Screen/NetworkTopBG", the saved
+//   tracks (FrontEndSavedTrackScreen) to send; hands the chosen one to 0x49 (DataShareConfirmScreen) and keeps it
+//   for SendTrackScreen. Was Unk_ov003_0210c230.
+struct ShareHostScreen : FrontEndSavedTrackScreen {
     u8 unk_3DC;  // entered from screen 0x46
 
-    Unk_ov003_0210c230();
-    virtual ~Unk_ov003_0210c230();
+    ShareHostScreen();
+    virtual ~ShareHostScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
@@ -61,35 +64,35 @@ static Unk_Vec2 data_ov003_02126e30(FX32_CONST(128), FX32_CONST(163));
 static Unk_Vec2 data_ov003_02126e10(FX32_CONST(152), FX32_CONST(163));
 static int Unk_ov003_0210c0b0_unused1[4];
 
-Unk_ov003_0210c230::Unk_ov003_0210c230() : FrontEndSavedTrackScreen(0x48), unk_3DC(0) {
+ShareHostScreen::ShareHostScreen() : FrontEndSavedTrackScreen(0x48), unk_3DC(0) {
     unk_E8 = 0;
 }
 
-Unk_ov003_0210c230::~Unk_ov003_0210c230() {}
+ShareHostScreen::~ShareHostScreen() {}
 
-void Unk_ov003_0210c230::enter(int arg) {
+void ShareHostScreen::enter(int arg) {
     unk_3DC = arg == 0x46;
     FrontEndSavedTrackScreen::enter(arg);
     prevScreen = 0x38;
     unk_7C.unk_04 = prevScreen;
 }
 
-void Unk_ov003_0210c230::leave(int arg) {
+void ShareHostScreen::leave(int arg) {
     if (arg == 0x49 || arg == 0x46) {
         Unk_020d1c4c* it = &unk_64[selected];
         // REVISIT: the item's text word read as the name.
-        ((Unk_ov003_0210c434*)stateMachine->getState(0x49))
+        ((DataShareConfirmScreen*)stateMachine->getState(0x49))
             ->func_ov003_0210c270(it->unk_10, it->unk_14, (const char*)it->unk_00);
         data_ov003_02126e0c = it->unk_10;
     }
     FrontEndSavedTrackScreen::leave(arg);
 }
 
-void Unk_ov003_0210c230::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ShareHostScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndSavedTrackScreen::makeMenus(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "NetShareHostTitle"));
 }
 
-int Unk_ov003_0210c230::vf27() {
+int ShareHostScreen::vf27() {
     return unk_3DC ? 0x46 : 0x49;
 }

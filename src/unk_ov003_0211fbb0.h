@@ -139,7 +139,7 @@ struct Unk_ov003_0211113c_70 {
 struct FrontEndMenuScreen : FrontEndScreen {
     u8 unk_58;   // makeMenus measures the widest item's text (unk_D0)
     s32 selected;  // the current item (chooseItem, updateScreen). EVIDENCE: selected. Was unk_5C.
-    s32 unk_60;  // the item vf8 starts on (Unk_ov003_02118444's vf5 keeps the chosen one there)
+    s32 unk_60;  // the item vf8 starts on (ShopListScreen's vf5 keeps the chosen one there)
     Unk_ov003_0211113c_Items unk_64;
     std::vector<Unk_ov003_0211113c_70> unk_70;  // the nodes of the items shown
     Unk_ov003_0211113c_25 unk_7C;               // what vf25 fills in
@@ -223,9 +223,15 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
 // constructor 0x02118444 (its argument is the index, as GameState's); its destructor is inline (the overlay's
 // copy is at 0x02117fd0). vf27 is inline: its first copy is 0x020cf980 in src/unk_020cf7e8.cpp.
 // Its vf5 keeps the item chosen when leaving for 0x79 or 0x7a in the base's unk_60 (else 0).
-struct Unk_ov003_02118444 : FrontEndMenuScreen {
-    Unk_ov003_02118444(u32 index);
-    ~Unk_ov003_02118444() {}
+// EVIDENCE: ShopListScreen: the base of the shop's lists (0x7e..0x86): top "FrontEnd/Screen/ShopTopScreenBG", title
+//   "ShopMenuTitle", vf28 adds a thing to buy (a track, a block or a skin, progression's records) with its price
+//   ("%dc") leading to 0x79 (buy), 0x7a (too dear) or 0x98 (owned). Was Unk_ov003_02118444.
+// EVIDENCE: slots (were vf27, vf28; the lists' vf27 with them): listTitle vf27 (the text makeMenus shows under
+//   the environment's title: "ShopMenuTitle", the lists' "ShopBlocksButton"/"ShopSkinsButton"/
+//   "ShopTracksButton"), addShopItem vf28 (adds item i of kind 0 a track, 1 a block, 2 a skin with its price).
+struct ShopListScreen : FrontEndMenuScreen {
+    ShopListScreen(u32 index);
+    ~ShopListScreen() {}
     virtual void leave(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     // Inline: their ARM copies are 0x02117ff0 and 0x02117ffc, in the class's own object (src/unk_ov003_02117fd0.cpp,
@@ -239,10 +245,10 @@ struct Unk_ov003_02118444 : FrontEndMenuScreen {
     virtual const char* bottomScreenBackground();
 #endif
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
-    virtual const char* vf27() { return "ShopMenuTitle"; }
+    virtual const char* listTitle() { return "ShopMenuTitle"; }
     // Adds the item i of kind 0 (progression's tracks), 1 (the blocks of the current environment) or 2 (the skins)
     // to the items, with its price; the derived classes' vf25 call it for each.
-    virtual void vf28(Unk_ov003_0211113c_Items* items, u32 kind, s32 i);
+    virtual void addShopItem(Unk_ov003_0211113c_Items* items, u32 kind, s32 i);
 };
 
 #endif

@@ -1,6 +1,6 @@
 // Overlay 3, 0x02104fa8..0x02105194 (.text), 0x02123588..0x02123690 (.data): one translation unit, all ARM code.
 //
-// The single card play menu ("MultiCardTitle"): Unk_ov003_02105170 (index 0x36), derived from FrontEndMenuScreen
+// The single card play menu ("MultiCardTitle"): MultiCardPlayMenuScreen (index 0x36), derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h). Its vf25 makes two items, "ButtonCreateGame" and "ButtonJoinGame" (both to screen
 // 0x35, each with its unk_30..unk_38 set as the multiplayer menu's third item), back to the multiplayer menu (0x34);
 // vf23 tells screen 0x35 which (unk_5C: 2 create, 1 join) and clears the network layer's unk_00. Like the
@@ -29,17 +29,21 @@ struct Unk_ov003_02105170_35 {
 
 // ---- the unit ----
 
-struct Unk_ov003_02105170 : FrontEndMenuScreen {
-    Unk_ov003_02105170();
+// EVIDENCE: MultiCardPlayMenuScreen: screen 0x36, the multi-card play menu: title "MultiCardTitle", items
+//   "ButtonCreateGame"/"ButtonJoinGame" (both to the lobby 0x35, which it tells which); the multiplayer menu's
+//   "ButtonMultiCardPlay" leads to it (the file's header calls it the single card play menu). Was
+//   Unk_ov003_02105170.
+struct MultiCardPlayMenuScreen : FrontEndMenuScreen {
+    MultiCardPlayMenuScreen();
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
     virtual BOOL onItemChosen(int i);
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
 };
 
-Unk_ov003_02105170::Unk_ov003_02105170() : FrontEndMenuScreen(0x36) {}
+MultiCardPlayMenuScreen::MultiCardPlayMenuScreen() : FrontEndMenuScreen(0x36) {}
 
-void Unk_ov003_02105170::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void MultiCardPlayMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("ButtonCreateGame", 0x35, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("ButtonJoinGame", 0x35, 0, 0, 0, 0));
     for (int i = 0; i < items->size(); i++) {
@@ -59,7 +63,7 @@ void Unk_ov003_02105170::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
     p->unk_1C = FX32_CONST(26);
 }
 
-BOOL Unk_ov003_02105170::onItemChosen(int i) {
+BOOL MultiCardPlayMenuScreen::onItemChosen(int i) {
     Unk_ov003_02105170_35* s = (Unk_ov003_02105170_35*)stateMachine->getState(0x35);
     if (i == 1) {
         s->unk_5C = 1;
@@ -70,11 +74,11 @@ BOOL Unk_ov003_02105170::onItemChosen(int i) {
     return TRUE;
 }
 
-inline const char* Unk_ov003_02105170::bottomScreenBackground() {
+inline const char* MultiCardPlayMenuScreen::bottomScreenBackground() {
     return "FrontEnd/Screen/GenericSixButtonBottomBG";
 }
 
-inline const char* Unk_ov003_02105170::topScreenBackground() {
+inline const char* MultiCardPlayMenuScreen::topScreenBackground() {
     return "Frontend/Screen/MultiPlayerTopBG";
 }
 

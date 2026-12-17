@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210a0f0..0x0210a828 (.text), 0x02121814..0x02121824 (.rodata), 0x02123dc4..0x02123ef8 (.data): one
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
-// The display options menu: Unk_ov003_0210a800 (index 11), derived from FrontEndScreen
+// The display options menu: DisplayOptionsScreen (index 11), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Four choice nodes: the camera of each environment (unk_5C stadium, unk_60 desert,
 // unk_64 rally; "CameraTypeChase1"/"CameraTypeBumper"/"CameraTypeChase2") and the opponents' names (unk_68,
 // "OpponentNamesOn"/"OpponentNamesOff"). vf3 shows the player's profile (unk_14[0..2], unk_20[2]); vf7 goes back to
@@ -44,15 +44,18 @@ Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p);
 
 // ---- the unit ----
 
-struct Unk_ov003_0210a800 : FrontEndScreen {
+// EVIDENCE: DisplayOptionsScreen: screen 11, the options' "OptionsDisplayOptionsButton": top
+//   "FrontEnd/Screen/DisplayTopBG", title "DisplayOptionsMenuTitle", a camera per environment ("StadiumCamera",
+//   "CameraTypeChase1"..), "OpponentNamesOn"/"Off". Was Unk_ov003_0210a800.
+struct DisplayOptionsScreen : FrontEndScreen {
     u8 unk_58;                     // leaving with 1000: write the choices to the profile
     Unk_Ptr<Unk_0208f1e8> unk_5C;  // the stadium's camera
     Unk_Ptr<Unk_0208f1e8> unk_60;  // the desert's camera
     Unk_Ptr<Unk_0208f1e8> unk_64;  // the rally's camera
     Unk_Ptr<Unk_0208f1e8> unk_68;  // the opponents' names
 
-    Unk_ov003_0210a800();
-    virtual ~Unk_ov003_0210a800();
+    DisplayOptionsScreen();
+    virtual ~DisplayOptionsScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -71,11 +74,11 @@ static inline Unk_020b00a4* Unk_ov003_0210a0f0_profile() {
     return (Unk_020b00a4*)q->tables[q->profile * 3].table;
 }
 
-Unk_ov003_0210a800::Unk_ov003_0210a800() : FrontEndScreen(11), unk_58(0) {}
+DisplayOptionsScreen::DisplayOptionsScreen() : FrontEndScreen(11), unk_58(0) {}
 
-Unk_ov003_0210a800::~Unk_ov003_0210a800() {}
+DisplayOptionsScreen::~DisplayOptionsScreen() {}
 
-void Unk_ov003_0210a800::enter(int arg) {
+void DisplayOptionsScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
     Unk_020b00a4* p = Unk_ov003_0210a0f0_profile();
     unk_5C->func_0208ea54(p->unk_14[0]);
@@ -84,7 +87,7 @@ void Unk_ov003_0210a800::enter(int arg) {
     unk_68->func_0208ea54(p->unk_20[2] == 0);
 }
 
-void Unk_ov003_0210a800::leave(int arg) {
+void DisplayOptionsScreen::leave(int arg) {
     if (unk_58 != 0) {
         Unk_020b00a4* p = Unk_ov003_0210a0f0_profile();
         func_020af9ec(p, 0, unk_5C->unk_A0);
@@ -95,7 +98,7 @@ void Unk_ov003_0210a800::leave(int arg) {
     FrontEndScreen::leave(arg);
 }
 
-void Unk_ov003_0210a800::updateScreen(int arg) {
+void DisplayOptionsScreen::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 key = func_020d06f4().ptr->func_020901f8();
     switch (key) {
@@ -111,7 +114,7 @@ void Unk_ov003_0210a800::updateScreen(int arg) {
     func_ov003_02111908(this);
 }
 
-void Unk_ov003_0210a800::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void DisplayOptionsScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "DisplayOptionsMenuTitle");
     a.ptr->func_0209073c(func_0208f868(title.get()));
     unk_5C = new Unk_0208f1e8(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 3, 0, FX32_CONST(128));
@@ -141,7 +144,7 @@ void Unk_ov003_0210a800::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
 }
 
-void Unk_ov003_0210a800::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void DisplayOptionsScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_5C = (Unk_0208f1e8*)0;
     unk_60 = (Unk_0208f1e8*)0;
     unk_64 = (Unk_0208f1e8*)0;
@@ -150,11 +153,11 @@ void Unk_ov003_0210a800::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_0210a800::bottomScreenBackground() {
+inline const char* DisplayOptionsScreen::bottomScreenBackground() {
     return "FrontEnd/Screen/GenericBlankButtonBG";
 }
 
-inline const char* Unk_ov003_0210a800::topScreenBackground() {
+inline const char* DisplayOptionsScreen::topScreenBackground() {
     return "FrontEnd/Screen/DisplayTopBG";
 }
 

@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210c258..0x0210c44c (.text), 0x02121838..0x0212189c (.rodata), 0x02124248..0x02124348 (.data): one
 // translation unit, Thumb code but the copies of the inline functions (ARM).
 //
-// The data share confirmation: Unk_ov003_0210c434 (index 0x49, src/unk_ov003_0210c434.h), derived from
+// The data share confirmation: DataShareConfirmScreen (index 0x49, src/unk_ov003_0210c434.h), derived from
 // FrontEndMenuScreen. The share host menu (src/unk_ov003_0210c0b0.cpp) gives it the track (func_ov003_0210c270: the
 // record number, its item's unk_14 and the name). Its vf8 shows "NetConfirmTransferMsg" formatted with the track's
 // name and "PlayerNameHere" (a char[100] built from .rodata) on the bottom screen; its vf25 makes "YesButtonText" and
@@ -28,11 +28,11 @@ Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int 
 
 // ---- the unit ----
 
-Unk_ov003_0210c434::Unk_ov003_0210c434() : FrontEndMenuScreen(0x49) {}
+DataShareConfirmScreen::DataShareConfirmScreen() : FrontEndMenuScreen(0x49) {}
 
-Unk_ov003_0210c434::~Unk_ov003_0210c434() {}
+DataShareConfirmScreen::~DataShareConfirmScreen() {}
 
-void Unk_ov003_0210c434::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void DataShareConfirmScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     Unk_020ffc08* fonts = data_020ffc08;
     char msg[255];
@@ -42,7 +42,7 @@ void Unk_ov003_0210c434::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     b.ptr->func_0209073c(func_02090fa4(fonts, msg, FX32_CONST(246), FX32_CONST(35), 1, 2, 1, FX32_CONST(252)));
 }
 
-void Unk_ov003_0210c434::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void DataShareConfirmScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("YesButtonText", prevScreen, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("NoButtonText", prevScreen, 0, 0, 0, 0));
     p->unk_10 = 2;
@@ -50,11 +50,11 @@ void Unk_ov003_0210c434::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
     p->unk_1C = FX32_CONST(36);
 }
 
-BOOL Unk_ov003_0210c434::onItemChosen(int i) {
+BOOL DataShareConfirmScreen::onItemChosen(int i) {
     return TRUE;
 }
 
-void Unk_ov003_0210c434::func_ov003_0210c270(s32 a, s32 b, const char* name) {
+void DataShareConfirmScreen::func_ov003_0210c270(s32 a, s32 b, const char* name) {
     unk_E8 = a;
     unk_EC = b;
     func_0208a388(unk_F0, name);

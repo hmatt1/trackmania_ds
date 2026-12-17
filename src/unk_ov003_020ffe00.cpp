@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of the inline functions (ARM). The first unit of overlay 3 built from
 // source (docs/2026-12-10_overlays_survey.md).
 //
-// Unk_ov003_02100468, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x45), derived from
+// MultiplayerChallengeSelectScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x45), derived from
 // FrontEndScreen (src/unk_ov003_0211fbb0.h): the hot seat's challenge screen ("MultiplayerChallengeSelectMenuTitle").
 // Its vf8 makes five choice nodes (Unk_0208f1e8, "MultiplayerChallengeItemTitle"), each listing the challenges: with
 // the menu state's mode 6 (func_ov003_0211bd00) the names of the records of data_020ffdc8 whose func_020936dc is true,
@@ -55,16 +55,20 @@ Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p);
 
 // ---- the unit ----
 
-struct Unk_ov003_02100468 : FrontEndScreen {
+// EVIDENCE: MultiplayerChallengeSelectScreen: screen 0x45, the challenges of a multiplayer (hot seat / network)
+//   game: title string "MultiplayerChallengeSelectMenuTitle", item nodes
+//   "MultiplayerChallengeItemTitle"/"MultiplayerChallengeNone"; the setups 0x37/0x39 and the player count 0x3a lead
+//   to it when the order is "select"; leave writes the chosen challenges to the menu state. Was Unk_ov003_02100468.
+struct MultiplayerChallengeSelectScreen : FrontEndScreen {
     u8 unk_58;   // a network game (vf3's argument 0x37)
     u8 unk_59;   // confirmed (key 1000)
     s32 unk_5C;  // how many challenges the nodes list
     u32 unk_60;  // data_020ffc5c's func_02095428 when vf3 ran
     Unk_Ptr<Unk_0208f1e8> unk_64[5];
 
-    Unk_ov003_02100468();
+    MultiplayerChallengeSelectScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_ov003_02100468() {}
+    virtual ~MultiplayerChallengeSelectScreen() {}
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -80,9 +84,9 @@ struct Unk_ov003_02100468 : FrontEndScreen {
 
 #include <nitro/codereset.h>
 
-Unk_ov003_02100468::Unk_ov003_02100468() : FrontEndScreen(0x45), unk_58(0) {}
+MultiplayerChallengeSelectScreen::MultiplayerChallengeSelectScreen() : FrontEndScreen(0x45), unk_58(0) {}
 
-void Unk_ov003_02100468::enter(int arg) {
+void MultiplayerChallengeSelectScreen::enter(int arg) {
     unk_58 = arg == 0x37;
     if (unk_58 != 0) {
         unk_60 = data_020ffc5c->func_02095428();
@@ -92,7 +96,7 @@ void Unk_ov003_02100468::enter(int arg) {
     FrontEndScreen::enter(arg);
 }
 
-void Unk_ov003_02100468::leave(int arg) {
+void MultiplayerChallengeSelectScreen::leave(int arg) {
     if (unk_59 != 0) {
         Unk_020f3618_8DC* s;
         Unk_027e0c00* o = data_027e0c00;
@@ -120,7 +124,7 @@ void Unk_ov003_02100468::leave(int arg) {
     FrontEndScreen::leave(arg);
 }
 
-s32 Unk_ov003_02100468::func_021002e0(u32 n) {
+s32 MultiplayerChallengeSelectScreen::func_021002e0(u32 n) {
     Unk_02042720* s = data_020ffdc8;
     Unk_027e0c00* o = data_027e0c00;
     if (func_ov003_0211bd00(o) == 6) {
@@ -148,7 +152,7 @@ s32 Unk_ov003_02100468::func_021002e0(u32 n) {
     return -1;
 }
 
-void Unk_ov003_02100468::updateScreen(int arg) {
+void MultiplayerChallengeSelectScreen::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 key = func_020d06f4().ptr->func_020901f8();
     if (unk_58 != 0 && (!data_020ffc5c->func_02095484() || unk_60 != data_020ffc5c->func_02095428())) {
@@ -169,14 +173,14 @@ void Unk_ov003_02100468::updateScreen(int arg) {
     func_ov003_02111908(this);
 }
 
-void Unk_ov003_02100468::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void MultiplayerChallengeSelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "MultiplayerChallengeSelectMenuTitle"));
     func_020fff60(a, b);
     b.ptr->func_0209073c(func_020acddc(data_020ffcac, 23));
     b.ptr->func_0209073c(func_020acd98(data_020ffcac, 25));
 }
 
-void Unk_ov003_02100468::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void MultiplayerChallengeSelectScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     for (int i = 0; i < 5; i++) {
         unk_64[i] = (Unk_0208f1e8*)0;
     }
@@ -184,7 +188,7 @@ void Unk_ov003_02100468::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
 
 static const fx32 s_ys[5] = {FX32_CONST(8), FX32_CONST(38), FX32_CONST(68), FX32_CONST(98), FX32_CONST(128)};
 
-void Unk_ov003_02100468::func_020fff60(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void MultiplayerChallengeSelectScreen::func_020fff60(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     for (int i = 0; i < 5; i++) {
         unk_64[i] = new Unk_0208f1e8(0x80000, s_ys[i], 0xf0000, i, 7, 0, 0x80000);
         unk_64[i]->func_0208f024("MultiplayerChallengeItemTitle");
@@ -201,7 +205,7 @@ void Unk_ov003_02100468::func_020fff60(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_0209
     }
 }
 
-void Unk_ov003_02100468::func_020ffe98(Unk_Ptr<Unk_0208f1e8> node) {
+void MultiplayerChallengeSelectScreen::func_020ffe98(Unk_Ptr<Unk_0208f1e8> node) {
     Unk_02042720* s = data_020ffdc8;
     Unk_027e0c00* o = data_027e0c00;
     if (func_ov003_0211bd00(o) == 6) {

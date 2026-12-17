@@ -1,7 +1,7 @@
 // 0x020cf7e8..0x020d0ac0 (.text), 0x020e4ef4..0x020e50b0 (.data): one translation unit, ARM code then Thumb code.
 //
-// Unk_020d0734, the screen with "ShopMenuTitle" (vf27, an inline function of its base): derived from overlay 3's
-// Unk_ov003_02118444 (src/unk_ov003_0211fbb0.h); overlay 3's 0x021189b4, 0x021187ec and 0x02118624 derive from it
+// ShopBlockListScreen, the screen with "ShopMenuTitle" (vf27, an inline function of its base): derived from overlay 3's
+// ShopListScreen (src/unk_ov003_0211fbb0.h); overlay 3's 0x021189b4, 0x021187ec and 0x02118624 derive from it
 // (src/unk_02042a10.cpp). It shows a model of the item at index unk_EC of record unk_E8 (vf22): its file is
 // "Tracks/<func_02094b80(unk_E8)>/<unk_FC[unk_EC]>", where unk_FC maps numbers to names read from the script
 // "screens/<...>/TrackPieceLayout" (the "TopFolder" table and the tables it names, func_020cf998). func_020cfb40
@@ -138,11 +138,11 @@ static inline void Unk_lookAt(Unk_020538ec* cam, const VecFx32* eye) {
 // func_020cfce8, it puts its strings before func_020cfce8's in the pool, as in the ROM (the compiler takes the
 // literals in the reverse of the functions' order). Not inline: an inline function's literals are not in the pool.
 // The copy the compiler also makes of it is not called, and the link drops it.
-static void Unk_020cf7e8_layout(Unk_020d0734* self, const char* name);
+static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name);
 
-Unk_020d0734::Unk_020d0734(u32 index) : Unk_ov003_02118444(index) {}
+ShopBlockListScreen::ShopBlockListScreen(u32 index) : ShopListScreen(index) {}
 
-void Unk_020d0734::update(int arg) {
+void ShopBlockListScreen::update(int arg) {
     func_0203dae4(data_020f35d0);
     func_ov003_02115570(data_027e0bfc);
     switch (leaving) {
@@ -183,12 +183,12 @@ void Unk_020d0734::update(int arg) {
     func_020cfb40();
 }
 
-void Unk_020d0734::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_02118444::makeMenus(a, b);
+void ShopBlockListScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    ShopListScreen::makeMenus(a, b);
     unk_7C.unk_0C = 2;
 }
 
-void Unk_020d0734::enter(int arg) {
+void ShopBlockListScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
     func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C, Unk_020069b8_T<Unk_020f3600>(data_020e4ef8), 6);
@@ -239,7 +239,7 @@ void Unk_020d0734::enter(int arg) {
     onSelectionChanged(selected);
 }
 
-void Unk_020d0734::leave(int arg) {
+void ShopBlockListScreen::leave(int arg) {
     switch (arg) {
     case 121:
     case 122:
@@ -268,10 +268,10 @@ void Unk_020d0734::leave(int arg) {
         break;
     }
     }
-    Unk_ov003_02118444::leave(arg);
+    ShopListScreen::leave(arg);
 }
 
-void Unk_020d0734::func_020cfce8(int id) {
+void ShopBlockListScreen::func_020cfce8(int id) {
     Unk_020dd5c8* g = data_020e54c4;
     if (unk_F4 != 0) {
         unk_F8->func_02057a10(unk_F4);
@@ -300,7 +300,7 @@ void Unk_020d0734::func_020cfce8(int id) {
     }
 }
 
-static void Unk_020cf7e8_layout(Unk_020d0734* self, const char* name) {
+static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name) {
     if (self->unk_FC.size() == 0) {
         char path[200];
         snprintf(path, 200, "screens/%s/TrackPieceLayout", name);
@@ -309,7 +309,7 @@ static void Unk_020cf7e8_layout(Unk_020d0734* self, const char* name) {
     }
 }
 
-void Unk_020d0734::func_020cfb40() {
+void ShopBlockListScreen::func_020cfb40() {
     if (unk_108 != 0 && data_020ffc44->unk_1D == 0) {
         func_020cfce8(unk_EC);
         unk_108 = 0;
@@ -337,7 +337,7 @@ void Unk_020d0734::func_020cfb40() {
     unk_12C += 41;
 }
 
-void Unk_020d0734::onSelectionChanged(int i) {
+void ShopBlockListScreen::onSelectionChanged(int i) {
     unk_EC = unk_64[i].unk_14 >> 3;
     int id = unk_EC;
     unk_EC = id;
@@ -350,7 +350,7 @@ void Unk_020d0734::onSelectionChanged(int i) {
     unk_109 = 0;
 }
 
-void Unk_020d0734::func_020cf998(LuaScript* obj, const char* name) {
+void ShopBlockListScreen::func_020cf998(LuaScript* obj, const char* name) {
     LuaRef table = obj->getGlobal(name);
     if (table.isNil()) {
         return;

@@ -1,6 +1,6 @@
 // Overlay 3, 0x02119e44..0x0211a4b4 (.text), 0x02125f50..0x02126040 (.data): one translation unit, all ARM code.
 //
-// The shop's "not enough coins" screen: Unk_ov003_0211a490 (index 0x7a), derived from FrontEndScreen
+// The shop's "not enough coins" screen: ShopInsufficientFundsScreen (index 0x7a), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). The shop's lists (src/unk_ov003_02117fd0.cpp) lead to it for a thing dearer than the
 // coins. vf8 shows the environment's title, the list's text (the list is screen unk_10) and "ShopInsufficentFunds",
 // and two buttons (func_020acddc 0x17, func_020acd98 0x19); vf7 goes back to the list on either (keys 1000, 1001).
@@ -42,7 +42,7 @@ struct Unk_027e0bfc {
 };
 
 // The lists 0x7e..0x80 (src/unk_020cf7e8.cpp): only the function this unit calls (rebuilds the list).
-struct Unk_020d0734 {
+struct ShopBlockListScreen {
     void func_020cfb40();
 };
 
@@ -50,7 +50,7 @@ struct Unk_020d0734 {
 // (shows the skin asked for and turns the camera, src/unk_ov003_0211d3f4.cpp).
 // REVISIT: only that function; the class is src/unk_ov003_0211e1b0.h, not included here (it would bring <string> and
 // <vector> into this unit).
-struct Unk_ov003_0211e1b0 {
+struct ShopSkinListScreen {
     void func_0211d634();
 };
 
@@ -74,22 +74,24 @@ void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b
 
 // ---- the unit ----
 
-struct Unk_ov003_0211a490 : FrontEndScreen {
+// EVIDENCE: ShopInsufficientFundsScreen: screen 0x7a: "ShopInsufficentFunds" (sic); ShopListScreen leads to it for
+//   a thing dearer than the coins. Was Unk_ov003_0211a490.
+struct ShopInsufficientFundsScreen : FrontEndScreen {
     u8 unk_58;  // entered from one of the lists 0x7e..0x83
 
-    Unk_ov003_0211a490();
-    ~Unk_ov003_0211a490();
+    ShopInsufficientFundsScreen();
+    ~ShopInsufficientFundsScreen();
     virtual void enter(int arg);
     virtual void updateScreen(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual const char* bottomScreenBackground();
 };
 
-Unk_ov003_0211a490::Unk_ov003_0211a490() : FrontEndScreen(0x7a) {}
+ShopInsufficientFundsScreen::ShopInsufficientFundsScreen() : FrontEndScreen(0x7a) {}
 
-Unk_ov003_0211a490::~Unk_ov003_0211a490() {}
+ShopInsufficientFundsScreen::~ShopInsufficientFundsScreen() {}
 
-void Unk_ov003_0211a490::enter(int arg) {
+void ShopInsufficientFundsScreen::enter(int arg) {
     if ((u32)(arg - 0x7e) <= 0x83 - 0x7e) {
         unk_58 = TRUE;
     } else {
@@ -102,7 +104,7 @@ void Unk_ov003_0211a490::enter(int arg) {
     }
 }
 
-void Unk_ov003_0211a490::updateScreen(int arg) {
+void ShopInsufficientFundsScreen::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     Unk_Ptr<Unk_02090a08> bottom = func_020d06f4();
     s32 key = bottom->func_020901f8();
@@ -112,22 +114,22 @@ void Unk_ov003_0211a490::updateScreen(int arg) {
     if (unk_58) {
         s32 back = prevScreen;
         if (back == 0x81) {
-            ((Unk_ov003_0211e1b0*)stateMachine->getState(0x81))->func_0211d634();
+            ((ShopSkinListScreen*)stateMachine->getState(0x81))->func_0211d634();
         } else if (back == 0x82) {
-            ((Unk_ov003_0211e1b0*)stateMachine->getState(0x82))->func_0211d634();
+            ((ShopSkinListScreen*)stateMachine->getState(0x82))->func_0211d634();
         } else if (back == 0x83) {
-            ((Unk_ov003_0211e1b0*)stateMachine->getState(0x83))->func_0211d634();
+            ((ShopSkinListScreen*)stateMachine->getState(0x83))->func_0211d634();
         } else if (back == 0x7e) {
-            ((Unk_020d0734*)stateMachine->getState(0x7e))->func_020cfb40();
+            ((ShopBlockListScreen*)stateMachine->getState(0x7e))->func_020cfb40();
         } else if (back == 0x7f) {
-            ((Unk_020d0734*)stateMachine->getState(0x7f))->func_020cfb40();
+            ((ShopBlockListScreen*)stateMachine->getState(0x7f))->func_020cfb40();
         } else if (back == 0x80) {
-            ((Unk_020d0734*)stateMachine->getState(0x80))->func_020cfb40();
+            ((ShopBlockListScreen*)stateMachine->getState(0x80))->func_020cfb40();
         }
     }
 }
 
-void Unk_ov003_0211a490::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ShopInsufficientFundsScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndScreen::makeMenus(a, b);
     const char* title;
     switch (func_ov003_0211bd10(data_027e0c00)) {
@@ -144,13 +146,13 @@ void Unk_ov003_0211a490::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     a.ptr->func_0209073c(func_02091010(data_020ffc08, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
     Unk_020ffcac* m = data_020ffcac;
     a.ptr->func_0209073c(
-        func_020acaec(m, ((Unk_ov003_02118444*)stateMachine->getState(prevScreen))->vf27()));
+        func_020acaec(m, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
     b.ptr->func_0209073c(func_02091010(data_020ffc08, "ShopInsufficentFunds", 0x80000, 0x3c000, 1, 1, 1, 0xf2000));
     b.ptr->func_0209073c(func_020acddc(data_020ffcac, 0x17));
     b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
 }
 
-const char* Unk_ov003_0211a490::bottomScreenBackground() {
+const char* ShopInsufficientFundsScreen::bottomScreenBackground() {
     return unk_58 ? NULL : "FrontEnd/Screen/GenericBlankButtonBG";
 }
 

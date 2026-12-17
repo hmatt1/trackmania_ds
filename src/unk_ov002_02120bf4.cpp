@@ -38,7 +38,7 @@ extern void func_ov002_0210af48(elVisualParticle* p, Unk_020069b8_T<Unk_020f35f0
 static inline void setParticleSys(elVisualParticle* e, Unk_02077374_Sys* p) {
     e->unk_18 = p;
 }
-struct Unk_020d0734 {
+struct ShopBlockListScreen {
     static void func_020cff7c(elVisual3d* v, Unk_020069b8_T<Unk_020f35f0> key);
 };
 
@@ -325,7 +325,7 @@ extern "C" void func_ov002_021224f4(Unk_027e0bb8* self) {
     char buf[128];
     snprintf(buf, sizeof(buf), "Sky/%s/sky_%s", func_02094c00(cfg), func_02094bc8(cfg));
     self->unk_00 = new (data_020f56f4) elVisual3d();
-    Unk_020d0734::func_020cff7c(self->unk_00, Unk_020069b8_T<Unk_020f35f0>(buf));
+    ShopBlockListScreen::func_020cff7c(self->unk_00, Unk_020069b8_T<Unk_020f35f0>(buf));
     self->unk_00->unk_08 = 11;
     *(Unk_027e0bb8_Vec*)&self->unk_00->unk_50 = Unk_027e0bb8_Vec(0x1b85, 0x1800, 0x1b85);
     layer->func_02057ba4(self->unk_00);
@@ -476,7 +476,7 @@ extern "C" void func_ov002_02121a80(Unk_027e0bb8* self) {
     };
     for (int i = 0; i < 4; i++) {
         self->unk_B0[i] = new (data_020f56f4) elVisual3d();
-        Unk_020d0734::func_020cff7c(self->unk_B0[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
+        ShopBlockListScreen::func_020cff7c(self->unk_B0[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
         self->unk_B0[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->unk_B0[i]));
@@ -498,7 +498,7 @@ extern "C" void func_ov002_02121774(Unk_027e0bb8* self) {
     };
     for (int i = 0; i < 4; i++) {
         self->unk_B0[i] = new (data_020f56f4) elVisual3d();
-        Unk_020d0734::func_020cff7c(self->unk_B0[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
+        ShopBlockListScreen::func_020cff7c(self->unk_B0[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
         self->unk_B0[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->unk_B0[i]));
@@ -520,7 +520,7 @@ extern "C" void func_ov002_0212145c(Unk_027e0bb8* self) {
     };
     for (int i = 0; i < 4; i++) {
         self->unk_B0[i] = new (data_020f56f4) elVisual3d();
-        Unk_020d0734::func_020cff7c(self->unk_B0[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
+        ShopBlockListScreen::func_020cff7c(self->unk_B0[i], Unk_020069b8_T<Unk_020f35f0>(names[i >> 1]));
         self->unk_B0[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->unk_B0[i]));

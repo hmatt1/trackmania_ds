@@ -1,8 +1,8 @@
 // Overlay 3, 0x0210de84..0x0210e5d0 (.text), 0x02124984..0x021249f8 (.data): one translation unit, Thumb code but
 // the copies of the inline vf7 and vf8 (ARM).
 //
-// Unk_ov003_0210e594, a screen (derived from GameState) that shows a car's model on the top screen: the base of
-// the vehicle select (Unk_ov003_0210f504, the next object). vf3 sets up the graphics and the lights and takes the
+// CarViewerScreen, a screen (derived from GameState) that shows a car's model on the top screen: the base of
+// the vehicle select (VehicleSelectScreen, the next object). vf3 sets up the graphics and the lights and takes the
 // first layer (data_020f35e0's unk_04), vf5 puts them back; func_0210df58 asks for a car ("cars/<name>/<b>/lod<a>"),
 // loaded at once the first time and else after a fade out (vf4 loads it when the fade is over, then fades in);
 // func_0210dfc0 loads it into an elVisual3d on the layer. The object starts with the copies of vf7 and vf8, then the
@@ -34,7 +34,7 @@ void func_0203d93c(Unk_020f35d0* p, void* fade, fx32 seconds);
 
 // REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
 // original is not known.
-struct Unk_020d0734 {
+struct ShopBlockListScreen {
     static void func_020cff7c(elVisual3d* v, Unk_020069b8_T<Unk_020f35f0> key);
 };
 
@@ -51,13 +51,13 @@ static inline void Unk_ov003_0210e594_setLight(Unk_020dd5c8* g, int i, const Vec
     g->vf10(i, dir, &color);
 }
 
-Unk_ov003_0210e594::Unk_ov003_0210e594(u32 index) : GameState(index, 1) {
+CarViewerScreen::CarViewerScreen(u32 index) : GameState(index, 1) {
     unk_3F = 0;
 }
 
-Unk_ov003_0210e594::~Unk_ov003_0210e594() {}
+CarViewerScreen::~CarViewerScreen() {}
 
-void Unk_ov003_0210e594::enter(int arg) {
+void CarViewerScreen::enter(int arg) {
     Unk_020dd5c8* g = data_020e54c4;
     unk_10 = g->vf3();
     g->vf4(1);
@@ -92,7 +92,7 @@ void Unk_ov003_0210e594::enter(int arg) {
     unk_3F = 1;
 }
 
-void Unk_ov003_0210e594::leave(int arg) {
+void CarViewerScreen::leave(int arg) {
     if (unk_18 != 0) {
         unk_18->func_02057a10(unk_14);
         Unk_02057d90* l = unk_18;
@@ -117,7 +117,7 @@ void Unk_ov003_0210e594::leave(int arg) {
     g->vf2(unk_10);
 }
 
-void Unk_ov003_0210e594::func_0210dfc0(Unk_020069b8& name, s32 a, s32 b) {
+void CarViewerScreen::func_0210dfc0(Unk_020069b8& name, s32 a, s32 b) {
     Unk_020dd5c8* g = data_020e54c4;
     if (unk_14 != 0) {
         unk_18->func_02057a10(unk_14);
@@ -132,7 +132,7 @@ void Unk_ov003_0210e594::func_0210dfc0(Unk_020069b8& name, s32 a, s32 b) {
     unk_1C = path;
     if (g->vf31(Unk_020069b8_T<Unk_020f35f0>(path))) {
         unk_14 = new (data_020f56f4) elVisual3d();
-        Unk_020d0734::func_020cff7c(unk_14, Unk_020069b8_T<Unk_020f35f0>(path));
+        ShopBlockListScreen::func_020cff7c(unk_14, Unk_020069b8_T<Unk_020f35f0>(path));
         unk_14->unk_08 = 14;
         unk_18->func_02057ba4(unk_14);
         unk_18->func_020578f0();
@@ -142,7 +142,7 @@ void Unk_ov003_0210e594::func_0210dfc0(Unk_020069b8& name, s32 a, s32 b) {
     }
 }
 
-void Unk_ov003_0210e594::func_0210df58(const Unk_020069b8& name, s32 a, s32 b) {
+void CarViewerScreen::func_0210df58(const Unk_020069b8& name, s32 a, s32 b) {
     unk_28 = name;
     unk_2C = a;
     unk_34 = b;
@@ -156,7 +156,7 @@ void Unk_ov003_0210e594::func_0210df58(const Unk_020069b8& name, s32 a, s32 b) {
     unk_3E = 0;
 }
 
-void Unk_ov003_0210e594::update(int arg) {
+void CarViewerScreen::update(int arg) {
     func_0203dae4(data_020f35d0);
     if (unk_3D) {
         if (!data_020ffc44->unk_1D) {
@@ -171,7 +171,7 @@ void Unk_ov003_0210e594::update(int arg) {
     }
 }
 
-void Unk_ov003_0210e594::func_0210de8c(BOOL fade) {
+void CarViewerScreen::func_0210de8c(BOOL fade) {
     unk_3C = 1;
     unk_3D = 0;
     func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
@@ -183,6 +183,6 @@ void Unk_ov003_0210e594::func_0210de8c(BOOL fade) {
 }
 
 #include <nitro/code32.h>
-inline void Unk_ov003_0210e594::vf7() {}
-inline void Unk_ov003_0210e594::vf8() {}
+inline void CarViewerScreen::vf7() {}
+inline void CarViewerScreen::vf8() {}
 #include <nitro/codereset.h>

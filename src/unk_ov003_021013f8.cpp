@@ -2,10 +2,10 @@
 // 0x02122688..0x02122c64 (.data), 0x02126de8..0x02126e00 (.bss): one translation unit, Thumb code but the copies of
 // the inline functions of the base class and the derived classes' vf10/vf27/vf28 (ARM).
 //
-// The records screens: Unk_ov003_02103314, an abstract class derived from FrontEndMenuScreen
+// The records screens: ChallengeSelectScreen, an abstract class derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h), and three classes derived from it, which 0x02042b70 creates (src/unk_02042a10.cpp):
-// Unk_ov003_021019ec (index 100, race: the top background by the environment), Unk_ov003_02101990 (0x65, puzzle)
-// and Unk_ov003_02101978 (0x66, platform). Its vf25 makes an item per challenge of the menu state's mode,
+// RaceChallengeSelectScreen (index 100, race: the top background by the environment), PuzzleChallengeSelectScreen (0x65, puzzle)
+// and PlatformChallengeSelectScreen (0x66, platform). Its vf25 makes an item per challenge of the menu state's mode,
 // difficulty and environment (5, 3 for puzzle and platform, the saved tracks for difficulty 6), named
 // "<prefix><difficulty letter><number>" (func_ov003_021021c4); a challenge the progression tables call locked leads
 // to 0x95 (choosing it shows a message: vf29 for the fifth, which is bought, vf30 for the others, with the medals
@@ -113,7 +113,16 @@ struct Unk_ov003_02103314_Rec {
 };
 
 // constructor 0x02103314; vtable 0x0212270c.
-struct Unk_ov003_02103314 : FrontEndMenuScreen {
+// EVIDENCE: ChallengeSelectScreen: the abstract base of the challenge lists 100/0x65/0x66: makeItems adds an item
+//   per challenge of the menu state's mode, difficulty and environment, named "<prefix><difficulty letter><number>"
+//   (func_ov003_021021c4), each leading to 0x5b (StartRaceState) unless locked; title "EnvironmentStadiumTitle"..
+//   for race, "PuzzleModeTitle"/"PlatformModeTitle" else; shows the challenges' times. (The overlays survey calls
+//   them the records screens.) Was Unk_ov003_02103314.
+// EVIDENCE: slots (were vf27..vf30, the derived classes' with them): backScreen vf27 (makeItems' back screen:
+//   0x60, 0x5e, 0x5f), itemScreen vf28 (where every unlocked challenge leads, 0x5b), showPurchaseRequiredMessage
+//   vf29 (the fifth challenge locked: "LockedGenericMessage", "LockedRequirementPurchase"), showLockedMessage
+//   vf30 (the others: the medals needed), both into MessageScreen.
+struct ChallengeSelectScreen : FrontEndMenuScreen {
     char unk_E8[5][30];                  // the challenges' names (func_ov003_021021c4)
     Unk_ov003_02103314_Rec unk_180[5];  // their times (func_02102000)
     Unk_Ptr<Unk_0208e034> unk_234;      // the medal sprites 0x85, 0x86, 0x87 and the player's 0xa0
@@ -126,9 +135,9 @@ struct Unk_ov003_02103314 : FrontEndMenuScreen {
     Unk_Ptr<Unk_0208fd8c> unk_250;
     Unk_Ptr<Unk_0208fd8c> unk_254;
 
-    Unk_ov003_02103314(u32 index);
+    ChallengeSelectScreen(u32 index);
     // REVISIT: inline for its ARM copies (D1, D0 near the start of the object).
-    virtual ~Unk_ov003_02103314() {}
+    virtual ~ChallengeSelectScreen() {}
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
@@ -139,12 +148,12 @@ struct Unk_ov003_02103314 : FrontEndMenuScreen {
     virtual void onSelectionChanged(int i);
     virtual BOOL onItemChosen(int i);
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
-    virtual u32 vf27() = 0;
-    virtual u32 vf28() { return 0x5b; }
+    virtual u32 backScreen() = 0;
+    virtual u32 itemScreen() { return 0x5b; }
     // REVISIT: declared after vf28 for the order of the ARM copies (vf28's first, as in the ROM).
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void vf29(u32 text, int i);
-    virtual void vf30();
+    virtual void showPurchaseRequiredMessage(u32 text, int i);
+    virtual void showLockedMessage();
 
     void func_02101a04(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     void func_02101eb0(fx32 time, char* buf);
@@ -173,7 +182,7 @@ static inline const char* Unk_ov003_021013f8_text(const char* name) {
     return func_0208a4a4(t, func_0208a4c8(t, name));
 }
 
-Unk_ov003_02103314::Unk_ov003_02103314(u32 index) : FrontEndMenuScreen(index) {
+ChallengeSelectScreen::ChallengeSelectScreen(u32 index) : FrontEndMenuScreen(index) {
     unk_58 = 1;
     unk_244 = 0;
     unk_248 = 0;
@@ -186,7 +195,7 @@ Unk_ov003_02103314::Unk_ov003_02103314(u32 index) : FrontEndMenuScreen(index) {
     unk_240 = 0;
 }
 
-void Unk_ov003_02103314::enter(int arg) {
+void ChallengeSelectScreen::enter(int arg) {
     Unk_027e0c00* o = data_027e0c00;
     Unk_020ffc58* s = data_020ffc58;
     if (!func_ov003_0211bd30(o)) {
@@ -199,7 +208,7 @@ void Unk_ov003_02103314::enter(int arg) {
     onSelectionChanged(selected);
 }
 
-void Unk_ov003_02103314::leave(int arg) {
+void ChallengeSelectScreen::leave(int arg) {
     unk_244 = 0;
     unk_248 = 0;
     unk_24C = 0;
@@ -212,13 +221,13 @@ void Unk_ov003_02103314::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
 }
 
-void Unk_ov003_02103314::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ChallengeSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     Unk_027e0c00* o = data_027e0c00;
     s32 n = func_ov003_02102278(func_ov003_0211bd20(o), func_ov003_0211bd00(o));
     for (int i = 0; i < n; i++) {
         func_02102eb0(items, i);
     }
-    p->unk_04 = vf27();
+    p->unk_04 = backScreen();
     p->unk_08 = 1;
     p->unk_0C = 0;
     p->unk_10 = 7;
@@ -227,8 +236,8 @@ void Unk_ov003_02103314::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
     p->unk_14 = 1;
 }
 
-void Unk_ov003_02103314::func_02102eb0(Unk_ov003_0211113c_Items* items, u32 i) {
-    u32 next = vf28();
+void ChallengeSelectScreen::func_02102eb0(Unk_ov003_0211113c_Items* items, u32 i) {
+    u32 next = itemScreen();
     Unk_027e0c00* o = data_027e0c00;
     Progression* g = progression;
     // REVISIT: the first name written as the row's offset and the others as rows: the ROM forms the address at each
@@ -266,12 +275,12 @@ void Unk_ov003_02103314::func_02102eb0(Unk_ov003_0211113c_Items* items, u32 i) {
     items->push_back(item);
 }
 
-BOOL Unk_ov003_02103314::onItemChosen(int i) {
+BOOL ChallengeSelectScreen::onItemChosen(int i) {
     func_ov003_0211bcf8(data_027e0c00, i);
     return TRUE;
 }
 
-void Unk_ov003_02103314::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ChallengeSelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     Unk_020ffcac* c = data_020ffcac;
     b.ptr->func_0209073c(func_020acd60(c, 0));
@@ -293,7 +302,7 @@ void Unk_ov003_02103314::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     func_02101a04(a, b);
 }
 
-void Unk_ov003_02103314::onSelectionChanged(int i) {
+void ChallengeSelectScreen::onSelectionChanged(int i) {
     char buf[12];
     if (unk_64[i].unk_04 == 0x95) {
         unk_234->func_0208c4d8(0);
@@ -446,30 +455,30 @@ void Unk_ov003_02103314::onSelectionChanged(int i) {
     }
 }
 
-void Unk_ov003_02103314::chooseItem(int i) {
+void ChallengeSelectScreen::chooseItem(int i) {
     FrontEndMenuScreen::chooseItem(i);
     Unk_020d1c4c* it = &unk_64[i];
     if (it->unk_04 == 0x95) {
         if (i == 4) {
-            vf29(it->unk_00, i);
+            showPurchaseRequiredMessage(it->unk_00, i);
             return;
         }
-        vf30();
+        showLockedMessage();
     }
 }
 
-void Unk_ov003_02103314::onConfirmNoItem() {
+void ChallengeSelectScreen::onConfirmNoItem() {
     Unk_020d1c4c* it = &unk_64[selected];
     if (it->unk_04 == 0x95) {
         if (selected == 4) {
-            vf29(it->unk_00, selected);
+            showPurchaseRequiredMessage(it->unk_00, selected);
             return;
         }
-        vf30();
+        showLockedMessage();
     }
 }
 
-void Unk_ov003_02103314::vf18() {
+void ChallengeSelectScreen::vf18() {
     Unk_027e0c00* o = data_027e0c00;
     Progression* g = progression;
     s32 d = func_ov003_0211bd00(o);
@@ -491,7 +500,7 @@ void Unk_ov003_02103314::vf18() {
     goTo(index, 0, 0, 0, 1);
 }
 
-void Unk_ov003_02103314::vf17() {
+void ChallengeSelectScreen::vf17() {
     Unk_027e0c00* o = data_027e0c00;
     Progression* g = progression;
     if (func_ov003_0211bd20(o) == 1) {
@@ -511,7 +520,7 @@ void Unk_ov003_02103314::vf17() {
     }
 }
 
-void Unk_ov003_02103314::vf29(u32 text, int i) {
+void ChallengeSelectScreen::showPurchaseRequiredMessage(u32 text, int i) {
     char msg[100];
     func_0208a344(msg, sizeof(msg), "%s %s", text, Unk_ov003_021013f8_text("LockedGenericMessage"));
     func_ov003_0211b6c4(func_02102320());
@@ -525,7 +534,7 @@ void Unk_ov003_02103314::vf29(u32 text, int i) {
     goTo(0x96, 0, 0, 0, 1);
 }
 
-void Unk_ov003_02103314::vf30() {
+void ChallengeSelectScreen::showLockedMessage() {
     u32 a;
     u32 b;
     u32 c;
@@ -600,7 +609,7 @@ void Unk_ov003_02103314::vf30() {
 }
 
 // The title: the environment's for race, else the mode's.
-const char* Unk_ov003_02103314::func_02102320() {
+const char* ChallengeSelectScreen::func_02102320() {
     Unk_027e0c00* o = data_027e0c00;
     if (func_ov003_0211bd20(o) == 1) {
         if (func_ov003_0211bd10(o) == 0) {
@@ -622,7 +631,7 @@ const char* Unk_ov003_02103314::func_02102320() {
 // REVISIT: dont_inline keeps it a call in vf29 (the ROM calls it from its three callers); what the original had is
 // not known.
 #pragma dont_inline on
-const char* Unk_ov003_02103314::func_021022a4() {
+const char* ChallengeSelectScreen::func_021022a4() {
     switch (func_ov003_0211bd00(data_027e0c00)) {
     case 0:
         return "DifficultyPracticeButton";
@@ -681,7 +690,7 @@ extern "C" void func_ov003_021021c4(char* buf, int size, s32 mode, s32 diff, int
     func_0208a344(buf, size, "%s%c%d", Unk_ov003_021013f8_text(prefix), (char)diff + 'A', i + 1);
 }
 
-void Unk_ov003_02103314::func_02102000() {
+void ChallengeSelectScreen::func_02102000() {
     Unk_027e0c00* o = data_027e0c00;
     SaveTables* q = saveTables;
     Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
@@ -708,7 +717,7 @@ void Unk_ov003_02103314::func_02102000() {
 // A ghost's time (its file's second word, when the first is 4).
 // REVISIT: dont_inline keeps it a call in func_02102000, as in the ROM; what the original had is not known.
 #pragma dont_inline on
-s32 Unk_ov003_02103314::func_02101f5c(s32 env, s32 diff, int i, s32 kind) {
+s32 ChallengeSelectScreen::func_02101f5c(s32 env, s32 diff, int i, s32 kind) {
     char path[0x60];
     Unk_020ffc58* s = data_020ffc58;
     snprintf(path, sizeof(path), "ghosts/%s/%s/%d/%s.bin", func_02094b80(env), func_02094ba4(s, diff), i,
@@ -730,7 +739,7 @@ s32 Unk_ov003_02103314::func_02101f5c(s32 env, s32 diff, int i, s32 kind) {
 #pragma dont_inline reset
 
 // A time as minutes:seconds:hundredths.
-void Unk_ov003_02103314::func_02101eb0(fx32 time, char* buf) {
+void ChallengeSelectScreen::func_02101eb0(fx32 time, char* buf) {
     BOOL negative = FALSE;
     if (time < 0) {
         time *= -1;
@@ -757,7 +766,7 @@ void Unk_ov003_02103314::func_02101eb0(fx32 time, char* buf) {
     }
 }
 
-void Unk_ov003_02103314::func_02101a04(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ChallengeSelectScreen::func_02101a04(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     // REVISIT: a struct of one only for the stack slot (after the assignments' temporaries, as in the ROM); as a
     // plain local the pointer took the slot before them. What the original had is not known.
     struct { Unk_020ffc08* p; } m;
@@ -790,29 +799,36 @@ void Unk_ov003_02103314::func_02101a04(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_0209
 }
 
 // The race screen (the top background by the environment).
-struct Unk_ov003_021019ec : Unk_ov003_02103314 {
-    Unk_ov003_021019ec();
+// EVIDENCE: RaceChallengeSelectScreen: screen 100, ChallengeSelectScreen for race: top background by the
+//   environment ("FrontEnd/Screen/StadiumTopBG"/"DesertTopBG"/"RallyTopBG"), back to 0x60
+//   (RaceEnvironmentSelectScreen). Was Unk_ov003_021019ec.
+struct RaceChallengeSelectScreen : ChallengeSelectScreen {
+    RaceChallengeSelectScreen();
     virtual const char* topScreenBackground();
-    virtual u32 vf27();
+    virtual u32 backScreen();
 };
 
-struct Unk_ov003_02101990 : Unk_ov003_02103314 {
-    Unk_ov003_02101990();
+// EVIDENCE: PuzzleChallengeSelectScreen: screen 0x65, ChallengeSelectScreen for puzzle: top
+//   "FrontEnd/Screen/PuzzleTopBG", back to 0x5e. Was Unk_ov003_02101990.
+struct PuzzleChallengeSelectScreen : ChallengeSelectScreen {
+    PuzzleChallengeSelectScreen();
     // REVISIT: vf27 declared first for the order of the ARM copies, as in the ROM.
-    virtual u32 vf27();
+    virtual u32 backScreen();
     virtual const char* topScreenBackground();
 };
 
-struct Unk_ov003_02101978 : Unk_ov003_02103314 {
-    Unk_ov003_02101978();
+// EVIDENCE: PlatformChallengeSelectScreen: screen 0x66, ChallengeSelectScreen for platform: top
+//   "FrontEnd/Screen/PlatformTopBG", back to 0x5f. Was Unk_ov003_02101978.
+struct PlatformChallengeSelectScreen : ChallengeSelectScreen {
+    PlatformChallengeSelectScreen();
     // REVISIT: vf27 declared first for the order of the ARM copies, as in the ROM.
-    virtual u32 vf27();
+    virtual u32 backScreen();
     virtual const char* topScreenBackground();
 };
 
-Unk_ov003_021019ec::Unk_ov003_021019ec() : Unk_ov003_02103314(100) {}
+RaceChallengeSelectScreen::RaceChallengeSelectScreen() : ChallengeSelectScreen(100) {}
 
-const char* Unk_ov003_021019ec::topScreenBackground() {
+const char* RaceChallengeSelectScreen::topScreenBackground() {
     switch (func_ov003_0211bd10(data_027e0c00)) {
     case 0:
         return "FrontEnd/Screen/StadiumTopBG";
@@ -824,13 +840,13 @@ const char* Unk_ov003_021019ec::topScreenBackground() {
     return NULL;
 }
 
-Unk_ov003_02101990::Unk_ov003_02101990() : Unk_ov003_02103314(0x65) {}
-Unk_ov003_02101978::Unk_ov003_02101978() : Unk_ov003_02103314(0x66) {}
+PuzzleChallengeSelectScreen::PuzzleChallengeSelectScreen() : ChallengeSelectScreen(0x65) {}
+PlatformChallengeSelectScreen::PlatformChallengeSelectScreen() : ChallengeSelectScreen(0x66) {}
 
 #include <nitro/code32.h>
-inline u32 Unk_ov003_021019ec::vf27() { return 0x60; }
-inline u32 Unk_ov003_02101990::vf27() { return 0x5e; }
-inline const char* Unk_ov003_02101990::topScreenBackground() { return "FrontEnd/Screen/PuzzleTopBG"; }
-inline u32 Unk_ov003_02101978::vf27() { return 0x5f; }
-inline const char* Unk_ov003_02101978::topScreenBackground() { return "FrontEnd/Screen/PlatformTopBG"; }
+inline u32 RaceChallengeSelectScreen::backScreen() { return 0x60; }
+inline u32 PuzzleChallengeSelectScreen::backScreen() { return 0x5e; }
+inline const char* PuzzleChallengeSelectScreen::topScreenBackground() { return "FrontEnd/Screen/PuzzleTopBG"; }
+inline u32 PlatformChallengeSelectScreen::backScreen() { return 0x5f; }
+inline const char* PlatformChallengeSelectScreen::topScreenBackground() { return "FrontEnd/Screen/PlatformTopBG"; }
 #include <nitro/codereset.h>

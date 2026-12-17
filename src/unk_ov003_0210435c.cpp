@@ -2,7 +2,7 @@
 // 0x0212324c..0x02123394 (.data), DTCM .bss 0x027e0bbc..0x027e0bfc: one translation unit, Thumb code but the copies
 // of the inline functions (ARM).
 //
-// The language select screen: Unk_ov003_02104ae0 (index 7), derived from FrontEndScreen
+// The language select screen: LanguageSelectScreen (index 7), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). unk_58 is the language chosen, as the screen's index (0 English, 1 French, 2 German,
 // 3 Italian, 4 Spanish; the US region offers English, French and Spanish), from the current profile's language
 // (Unk_020b00a4::unk_08) or else the texts' (func_02104364). vf8 adds the buttons (func_02090de8, kind 0x84) at the
@@ -55,13 +55,16 @@ void func_ov003_02115794(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b
 
 // ---- the unit ----
 
-struct Unk_ov003_02104ae0 : FrontEndScreen {
+// EVIDENCE: LanguageSelectScreen: screen 7, the language select: bottom "FrontEnd/Screen/LanguageSelectBottomBG"
+//   ("...USBottomBG" in the US), top background per language ("FrontEnd/Screen/EnglishUSTopBG", "FrenchTopBG",
+//   ...), confirm sets the language; the options' "OptionsLangSelectButton" leads to it. Was Unk_ov003_02104ae0.
+struct LanguageSelectScreen : FrontEndScreen {
     s32 unk_58;  // the language chosen (0 English, 1 French, 2 German, 3 Italian, 4 Spanish)
     s32 unk_5C;  // frames until the bottom screen is shown again
     s32 unk_60;  // vf3's argument
 
-    Unk_ov003_02104ae0();
-    virtual ~Unk_ov003_02104ae0();
+    LanguageSelectScreen();
+    virtual ~LanguageSelectScreen();
     virtual void enter(int arg);
     virtual void updateScreen(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
@@ -104,7 +107,7 @@ static inline s32 Unk_ov003_0210435c_id(Unk_02090a08* tree) {
 // Shows the chosen language on the bottom screen's tree and its top background (unless a background is still
 // loading), and hides the bottom screen's buttons for six frames (vf7 shows them again).
 // REVISIT: inline (vf7 and vf8 end the same way); its name and real form are not known.
-inline void Unk_ov003_02104ae0::showLanguage() {
+inline void LanguageSelectScreen::showLanguage() {
     func_020d06f4()->func_020900a8(unk_58);
     if (data_027e0bfc->unk_04.unk_08 <= 0 && data_027e0bfc->unk_1C.unk_08 <= 0) {
         func_ov003_02115794(data_027e0bfc, &data_027e0bfc->unk_04, Unk_020069b8_T<Unk_020f3600>(topScreenBackground()), 6);
@@ -113,19 +116,19 @@ inline void Unk_ov003_02104ae0::showLanguage() {
     func_020d06f4()->func_02090054(0);
 }
 
-Unk_ov003_02104ae0::Unk_ov003_02104ae0() : FrontEndScreen(7) {
+LanguageSelectScreen::LanguageSelectScreen() : FrontEndScreen(7) {
     unk_58 = -1;
 }
 
-Unk_ov003_02104ae0::~Unk_ov003_02104ae0() {}
+LanguageSelectScreen::~LanguageSelectScreen() {}
 
-void Unk_ov003_02104ae0::enter(int arg) {
+void LanguageSelectScreen::enter(int arg) {
     unk_60 = arg;
     unk_58 = func_02104364();
     FrontEndScreen::enter(arg);
 }
 
-void Unk_ov003_02104ae0::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void LanguageSelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndScreen::makeMenus(a, b);
     b.ptr->func_0209073c(func_020acddc(data_020ffcac, 0x17));
     if (unk_60 != 1) {
@@ -149,7 +152,7 @@ void Unk_ov003_02104ae0::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     showLanguage();
 }
 
-void Unk_ov003_02104ae0::updateScreen(int arg) {
+void LanguageSelectScreen::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     Unk_Ptr<Unk_02090a08> b = func_020d06f4();
     if (unk_5C != 0 && --unk_5C == 0) {
@@ -174,7 +177,7 @@ void Unk_ov003_02104ae0::updateScreen(int arg) {
     }
 }
 
-const char* Unk_ov003_02104ae0::topScreenBackground() {
+const char* LanguageSelectScreen::topScreenBackground() {
     if (data_020f35e0->func_0203e0a0() == 1) {
         switch (unk_58) {
         case 0:
@@ -201,7 +204,7 @@ const char* Unk_ov003_02104ae0::topScreenBackground() {
     return "FrontEnd/Screen/EnglishUKTopBG";
 }
 
-const char* Unk_ov003_02104ae0::bottomScreenBackground() {
+const char* LanguageSelectScreen::bottomScreenBackground() {
     if (data_020f35e0->func_0203e0a0() == 1) {
         return "FrontEnd/Screen/LanguageSelectUSBottomBG";
     }
@@ -209,7 +212,7 @@ const char* Unk_ov003_02104ae0::bottomScreenBackground() {
 }
 
 // Sets the language for the screen's index i (the texts' and the current profile's).
-BOOL Unk_ov003_02104ae0::func_021043cc(int i) {
+BOOL LanguageSelectScreen::func_021043cc(int i) {
     s32 lang;
     switch (i) {
     case 0:
@@ -246,7 +249,7 @@ BOOL Unk_ov003_02104ae0::func_021043cc(int i) {
 // The screen's index of the current profile's language, or else the texts'.
 // REVISIT: kept out of vf3 (its only caller here) with dont_inline; the original perhaps had another caller.
 #pragma dont_inline on
-s32 Unk_ov003_02104ae0::func_02104364() {
+s32 LanguageSelectScreen::func_02104364() {
     s32 lang = -1;
     SaveTables* q = saveTables;
     if (q->unk_01 != 0) {

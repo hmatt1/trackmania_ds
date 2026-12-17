@@ -1,7 +1,7 @@
 // Overlay 3, 0x02109380..0x0210965c (.text), 0x02121808..0x0212180c (.rodata), 0x02123a30..0x02123a94 (.data): one
 // translation unit, Thumb code but the copy of the base's vf11 (ARM).
 //
-// The network warning screen: Unk_ov003_0210963c (index 0x41), derived from FrontEndScreen
+// The network warning screen: NetworkWarningScreen (index 0x41), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). "NetworkWarningTitle", "NetWarning". vf3 keeps the screen it was entered for (unk_58)
 // and the players the network layer has (unk_5C); vf7 leaves for the network error screen (0x3c) when they change,
 // goes on to unk_58 on 1001 and back to 0x34 (leaving the network game) on 1000.
@@ -35,11 +35,13 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
 
 // ---- the unit ----
 
-struct Unk_ov003_0210963c : FrontEndScreen {
+// EVIDENCE: NetworkWarningScreen: screen 0x41: "NetworkWarningTitle", "NetWarning"; confirm goes on to the screen
+//   it was entered for, back leaves the network game (0x34). Was Unk_ov003_0210963c.
+struct NetworkWarningScreen : FrontEndScreen {
     s32 unk_58;  // the screen to go on to (vf3's argument)
     u32 unk_5C;  // the network layer's players when it came (func_02095428)
 
-    Unk_ov003_0210963c();
+    NetworkWarningScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -49,9 +51,9 @@ struct Unk_ov003_0210963c : FrontEndScreen {
 // the text's height
 static const fx32 s_ys[1] = {FX32_CONST(82)};
 
-Unk_ov003_0210963c::Unk_ov003_0210963c() : FrontEndScreen(0x41), unk_58(0x41), unk_5C(0) {}
+NetworkWarningScreen::NetworkWarningScreen() : FrontEndScreen(0x41), unk_58(0x41), unk_5C(0) {}
 
-void Unk_ov003_0210963c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void NetworkWarningScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffcac* t = data_020ffcac;
     a.ptr->func_0209073c(func_020acbd8(t, "NetworkWarningTitle"));
     b.ptr->func_0209073c(func_020acd98(t, 0x19));
@@ -60,7 +62,7 @@ void Unk_ov003_0210963c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
                                        FX32_CONST(252)));
 }
 
-void Unk_ov003_0210963c::enter(int arg) {
+void NetworkWarningScreen::enter(int arg) {
     if (arg == 0x43) {
         unk_24.x = FX32_CONST(120);
         unk_24.y = FX32_CONST(148);
@@ -73,11 +75,11 @@ void Unk_ov003_0210963c::enter(int arg) {
     unk_58 = arg;
 }
 
-void Unk_ov003_0210963c::leave(int arg) {
+void NetworkWarningScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
 }
 
-void Unk_ov003_0210963c::updateScreen(int arg) {
+void NetworkWarningScreen::updateScreen(int arg) {
     if (!data_020ffc5c->func_02095484() || unk_5C != data_020ffc5c->func_02095428()) {
         data_020ffc5c->func_020953c0(0);
         goTo(0x3c, 2, 0, 0, 1);

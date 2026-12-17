@@ -2,9 +2,9 @@
 // 0x02124598..0x02124984 (.data), 0x02126e38..0x02126e40 (.bss): one translation unit, Thumb code but the copies of
 // the inline functions of the base class and the derived classes' vf15/vf16 (ARM).
 //
-// The statistics pages: Unk_ov003_0210dd30, derived from FrontEndScreen (src/unk_ov003_0211fbb0.h), and four
-// classes derived from it, which 0x02042b70 creates (src/unk_02042a10.cpp): Unk_ov003_0210c894 (index 0x89, the race
-// records), Unk_ov003_0210c874 (0x8a, platform), Unk_ov003_0210c854 (0x8b, puzzle) and Unk_ov003_0210c834 (0x8c,
+// The statistics pages: StatisticsPageScreen, derived from FrontEndScreen (src/unk_ov003_0211fbb0.h), and four
+// classes derived from it, which 0x02042b70 creates (src/unk_02042a10.cpp): RaceStatisticsScreen (index 0x89, the race
+// records), PlatformStatisticsScreen (0x8a, platform), PuzzleStatisticsScreen (0x8b, puzzle) and PerformanceStatisticsScreen (0x8c,
 // performance), the pages the statistics menu (src/unk_ov003_0210c654.cpp) leads to. They differ only in vf15 and
 // vf16, the pages the left (node 1004) and right (1005) arrows lead to (0x98: none, no arrow). vf8 draws the title and
 // the third save table's (Unk_020cc8b0) counts for the page's mode on the top screen (func_0210d250, func_0210c8b8)
@@ -48,11 +48,14 @@ void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 
 // ---- the unit ----
 
 // REVISIT: named after its D1 (its constructor is inline in the four derived classes' constructors).
-struct Unk_ov003_0210dd30 : FrontEndScreen {
+// EVIDENCE: StatisticsPageScreen: the base of the statistics pages 0x89..0x8c: top
+//   "FrontEnd/Screen/GenericBlankTopBG_B", draws the page's title ("StatisticsRaceRecordsTitle", ...) and the third
+//   save table's counts ("StatisticsRaceTime", "StatisticsPlayTime", ...), back to 0x88. Was Unk_ov003_0210dd30.
+struct StatisticsPageScreen : FrontEndScreen {
     s32 unk_58;  // the id of the node the pad is on (-1: none), kept by vf7; nothing reads it
 
-    Unk_ov003_0210dd30(u32 index) : FrontEndScreen(index) {}
-    virtual ~Unk_ov003_0210dd30();
+    StatisticsPageScreen(u32 index) : FrontEndScreen(index) {}
+    virtual ~StatisticsPageScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -116,18 +119,18 @@ static inline void Unk_ov003_0210c80c_time(char* buf, char* tbuf, fx32 t) {
     func_0208a344(buf, 30, "%s", func_0208a344(tbuf, 15, "%d:%02d:%02d", h, m, s));
 }
 
-Unk_ov003_0210dd30::~Unk_ov003_0210dd30() {}
+StatisticsPageScreen::~StatisticsPageScreen() {}
 
 // REVISIT: vf3 and vf5 only call the base's (tail calls); why they exist is not known.
-void Unk_ov003_0210dd30::enter(int arg) {
+void StatisticsPageScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
 }
 
-void Unk_ov003_0210dd30::leave(int arg) {
+void StatisticsPageScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
 }
 
-void Unk_ov003_0210dd30::updateScreen(int arg) {
+void StatisticsPageScreen::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 r = func_020d06f4().ptr->func_020901f8();
     // The ROM tests -1 first and puts its block last: the switch is in the `if`.
@@ -155,7 +158,7 @@ void Unk_ov003_0210dd30::updateScreen(int arg) {
     }
 }
 
-void Unk_ov003_0210dd30::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void StatisticsPageScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     switch (index) {
     case 0x89:
         a.ptr->func_0209073c(func_02091010(data_020ffc08, "StatisticsRaceRecordsTitle", data_ov003_02126e38.x,
@@ -195,7 +198,7 @@ void Unk_ov003_0210dd30::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     }
 }
 
-void Unk_ov003_0210dd30::func_0210d250(Unk_Ptr<Unk_02090a08> a, int mode) {
+void StatisticsPageScreen::func_0210d250(Unk_Ptr<Unk_02090a08> a, int mode) {
     char buf[30];
     char tbuf[15];
     Unk_020ffc08* m = data_020ffc08;
@@ -258,7 +261,7 @@ static inline void Unk_ov003_0210c80c_challenge(char* buf, int mode) {
     }
 }
 
-void Unk_ov003_0210dd30::func_0210ce54(Unk_Ptr<Unk_02090a08> b, int mode) {
+void StatisticsPageScreen::func_0210ce54(Unk_Ptr<Unk_02090a08> b, int mode) {
     char buf[30];
     Unk_020ffc08* m = data_020ffc08;
     Unk_020cc8b0* rec = Unk_ov003_0210c80c_rec();
@@ -296,7 +299,7 @@ void Unk_ov003_0210dd30::func_0210ce54(Unk_Ptr<Unk_02090a08> b, int mode) {
 // names are not known.
 enum Unk_ov003_0210c80c_Index { Unk_ov003_0210c80c_Index_0, Unk_ov003_0210c80c_Index_4 = 4 };
 
-void Unk_ov003_0210dd30::func_0210c8b8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void StatisticsPageScreen::func_0210c8b8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     char buf[30];
     char tbuf[15];
     Unk_020ffc08* m = data_020ffc08;
@@ -328,36 +331,45 @@ void Unk_ov003_0210dd30::func_0210c8b8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_0209
     b.ptr->func_0209073c(func_02090fa4(m, buf, FX32_CONST(128), FX32_CONST(100), 0, 1, 0, FX32_CONST(252)));
 }
 
-void Unk_ov003_0210dd30::func_0210c8b4(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
+void StatisticsPageScreen::func_0210c8b4(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {}
 
-struct Unk_ov003_0210c894 : Unk_ov003_0210dd30 {
-    Unk_ov003_0210c894();
+// EVIDENCE: RaceStatisticsScreen: screen 0x89, StatisticsPageScreen with "StatisticsRaceRecordsTitle" (the
+//   statistics menu's "StatisticsRaceButton"). Was Unk_ov003_0210c894.
+struct RaceStatisticsScreen : StatisticsPageScreen {
+    RaceStatisticsScreen();
     virtual u32 vf15();
     virtual u32 vf16();
 };
 
-struct Unk_ov003_0210c874 : Unk_ov003_0210dd30 {
-    Unk_ov003_0210c874();
+// EVIDENCE: PlatformStatisticsScreen: screen 0x8a, StatisticsPageScreen with "StatisticsPlatformRecordsTitle". Was
+//   Unk_ov003_0210c874.
+struct PlatformStatisticsScreen : StatisticsPageScreen {
+    PlatformStatisticsScreen();
     virtual u32 vf15();
     virtual u32 vf16();
 };
 
-struct Unk_ov003_0210c854 : Unk_ov003_0210dd30 {
-    Unk_ov003_0210c854();
+// EVIDENCE: PuzzleStatisticsScreen: screen 0x8b, StatisticsPageScreen with "StatisticsPuzzleRecordsTitle". Was
+//   Unk_ov003_0210c854.
+struct PuzzleStatisticsScreen : StatisticsPageScreen {
+    PuzzleStatisticsScreen();
     virtual u32 vf15();
     virtual u32 vf16();
 };
 
-struct Unk_ov003_0210c834 : Unk_ov003_0210dd30 {
-    Unk_ov003_0210c834();
+// EVIDENCE: PerformanceStatisticsScreen: screen 0x8c, StatisticsPageScreen with "StatisticsPerformanceTitle"
+//   ("StatisticsNumRaces", "StatisticsRacesWon", "StatisticsFavouriteMode"; the statistics menu's
+//   "StatisticsMultiplayerButton"). Was Unk_ov003_0210c834.
+struct PerformanceStatisticsScreen : StatisticsPageScreen {
+    PerformanceStatisticsScreen();
     virtual u32 vf15();
     virtual u32 vf16();
 };
 
-Unk_ov003_0210c894::Unk_ov003_0210c894() : Unk_ov003_0210dd30(0x89) {}
-Unk_ov003_0210c874::Unk_ov003_0210c874() : Unk_ov003_0210dd30(0x8a) {}
-Unk_ov003_0210c854::Unk_ov003_0210c854() : Unk_ov003_0210dd30(0x8b) {}
-Unk_ov003_0210c834::Unk_ov003_0210c834() : Unk_ov003_0210dd30(0x8c) {}
+RaceStatisticsScreen::RaceStatisticsScreen() : StatisticsPageScreen(0x89) {}
+PlatformStatisticsScreen::PlatformStatisticsScreen() : StatisticsPageScreen(0x8a) {}
+PuzzleStatisticsScreen::PuzzleStatisticsScreen() : StatisticsPageScreen(0x8b) {}
+PerformanceStatisticsScreen::PerformanceStatisticsScreen() : StatisticsPageScreen(0x8c) {}
 
 static void Unk_ov003_0210c80c_modeName(char* buf) {
     switch (Unk_ov003_0210c80c_rec()->func_020cb9d4()) {
@@ -395,12 +407,12 @@ static void Unk_ov003_0210c80c_envName(char* buf) {
 }
 
 #include <nitro/code32.h>
-inline u32 Unk_ov003_0210c894::vf15() { return 0x8c; }
-inline u32 Unk_ov003_0210c894::vf16() { return 0x8a; }
-inline u32 Unk_ov003_0210c874::vf15() { return 0x89; }
-inline u32 Unk_ov003_0210c874::vf16() { return 0x8b; }
-inline u32 Unk_ov003_0210c854::vf15() { return 0x8a; }
-inline u32 Unk_ov003_0210c854::vf16() { return 0x8c; }
-inline u32 Unk_ov003_0210c834::vf15() { return 0x8b; }
-inline u32 Unk_ov003_0210c834::vf16() { return 0x89; }
+inline u32 RaceStatisticsScreen::vf15() { return 0x8c; }
+inline u32 RaceStatisticsScreen::vf16() { return 0x8a; }
+inline u32 PlatformStatisticsScreen::vf15() { return 0x89; }
+inline u32 PlatformStatisticsScreen::vf16() { return 0x8b; }
+inline u32 PuzzleStatisticsScreen::vf15() { return 0x8a; }
+inline u32 PuzzleStatisticsScreen::vf16() { return 0x8c; }
+inline u32 PerformanceStatisticsScreen::vf15() { return 0x8b; }
+inline u32 PerformanceStatisticsScreen::vf16() { return 0x89; }
 #include <nitro/codereset.h>

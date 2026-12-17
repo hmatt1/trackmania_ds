@@ -1,7 +1,7 @@
 // Overlay 3, 0x02106f30..0x0210844c (.text), 0x021237b0..0x021238a0 (.data), 0x02126e08..0x02126e0c (.bss): one
 // translation unit, Thumb code but the copy of vf10 (ARM).
 //
-// The send track screen's receiving side: Unk_ov003_021083cc (index 0x47), derived from FrontEndScreen
+// The send track screen's receiving side: ReceiveTrackScreen (index 0x47), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Its vf8 lists up to four games the wireless layer (data_020f35ec) finds (unk_C0, the
 // texts unk_D0 "<name> - <player>"); choosing one connects to it (state 1, "NetShareClientWait" until the host
 // answers or 180 frames pass), then the track comes in 0x100-byte pieces (func_02106f3c, message 0x14; message 0x15
@@ -84,7 +84,10 @@ struct Unk_ov003_021083cc_Info {
     char unk_00[14];
 };
 
-struct Unk_ov003_021083cc : FrontEndScreen {
+// EVIDENCE: ReceiveTrackScreen: screen 0x47, the share menu's "ButtonReceive": top
+//   "Frontend/Screen/SendTrackTopBG", finds the hosts ("%s - %s"), "NetShareClientWait", receives the track in
+//   0x100-byte pieces (message 0x14), "NetShareClientNoSpace". Was Unk_ov003_021083cc.
+struct ReceiveTrackScreen : FrontEndScreen {
     s32 unk_58;   // 0 choosing a game, 1 connecting, 2 receiving, 3 no room
     s32 unk_5C;   // the key (1000, 1001) or the game chosen (-1: none)
     u8 unk_60;    // done (waits for the trees to stop moving)
@@ -110,8 +113,8 @@ struct Unk_ov003_021083cc : FrontEndScreen {
     u8 unk_109;                            // a record of the name is there: save when the fade ends
     u32 unk_10C[4];                        // the wireless layer's index of each game listed
 
-    Unk_ov003_021083cc();
-    virtual ~Unk_ov003_021083cc();
+    ReceiveTrackScreen();
+    virtual ~ReceiveTrackScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -135,11 +138,11 @@ static inline s32 Unk_ov003_02106f30_id(Unk_02090a08* tree) {
     return n.ptr != 0 ? n->unk_08 : -1;
 }
 
-Unk_ov003_021083cc::Unk_ov003_021083cc() : FrontEndScreen(0x47), unk_E8(0), unk_100(0) {}
+ReceiveTrackScreen::ReceiveTrackScreen() : FrontEndScreen(0x47), unk_E8(0), unk_100(0) {}
 
-Unk_ov003_021083cc::~Unk_ov003_021083cc() {}
+ReceiveTrackScreen::~ReceiveTrackScreen() {}
 
-void Unk_ov003_021083cc::enter(int arg) {
+void ReceiveTrackScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
     if (arg == 0x4a) {
         if (!Unk_020d3744::func_020d305c()) {
@@ -167,7 +170,7 @@ void Unk_ov003_021083cc::enter(int arg) {
     unk_E8 = new u8[0x800];
 }
 
-void Unk_ov003_021083cc::leave(int arg) {
+void ReceiveTrackScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
     if (arg != 0x4a) {
         delete[] unk_E8;
@@ -184,7 +187,7 @@ void Unk_ov003_021083cc::leave(int arg) {
     }
 }
 
-void Unk_ov003_021083cc::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ReceiveTrackScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffc08* m = data_020ffc08;
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "NetShareClientTitle"));
     unk_B4 = func_020acddc(data_020ffcac, 0x17);
@@ -226,13 +229,13 @@ void Unk_ov003_021083cc::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     }
 }
 
-const char* Unk_ov003_021083cc::bottomScreenBackground() {
+const char* ReceiveTrackScreen::bottomScreenBackground() {
     return "Frontend/Screen/GenericBlankButtonBG";
 }
 
-static void Unk_ov003_02106f30_wait(Unk_ov003_021083cc* s);
+static void Unk_ov003_02106f30_wait(ReceiveTrackScreen* s);
 
-void Unk_ov003_021083cc::updateScreen(int arg) {
+void ReceiveTrackScreen::updateScreen(int arg) {
     Unk_020f35ec* w = data_020f35ec;
     func_ov003_02111908(this);
     func_020d0714().ptr->func_020901f8();
@@ -345,7 +348,7 @@ void Unk_ov003_021083cc::updateScreen(int arg) {
 }
 
 // Back to the list of games: connects again (vf8's ggid is the wireless layer's), or with no room says so (3).
-void Unk_ov003_021083cc::func_021072f8() {
+void ReceiveTrackScreen::func_021072f8() {
     if (!data_020ffdc8->func_020d1a80()) {
         unk_58 = 3;
         return;
@@ -368,7 +371,7 @@ void Unk_ov003_021083cc::func_021072f8() {
 }
 
 // The game was chosen: hides the list and waits for the host (180 frames).
-void Unk_ov003_021083cc::func_02107268() {
+void ReceiveTrackScreen::func_02107268() {
     unk_E0->func_0208c4d8(0);
     unk_E4->func_0208c4d8(0);
     unk_B8->func_0208c4d8(0);
@@ -387,7 +390,7 @@ void Unk_ov003_021083cc::func_02107268() {
 }
 
 // Lists the games the wireless layer finds (at most four), each as "<game> - <player>".
-void Unk_ov003_021083cc::func_02107044() {
+void ReceiveTrackScreen::func_02107044() {
     Unk_020f35ec* w = data_020f35ec;
     s32 sel = Unk_ov003_02106f30_id(func_020d06f4().ptr);
     u8 found = FALSE;
@@ -432,7 +435,7 @@ void Unk_ov003_021083cc::func_02107044() {
 
 // Takes the track's pieces (message 0x14) from the network layer; when all eight are in, answers (message 0x15).
 // TRUE the first time all are in. A lost connection leaves for the network error screen (0x3c).
-BOOL Unk_ov003_021083cc::func_02106f3c() {
+BOOL ReceiveTrackScreen::func_02106f3c() {
     u32 size;
     u32 from;
     Unk_ov003_021083cc_Msg* msg;
@@ -468,7 +471,7 @@ BOOL Unk_ov003_021083cc::func_02106f3c() {
 }
 
 // REVISIT: defined last so that its string is pooled first (it is inlined into vf7).
-static void Unk_ov003_02106f30_wait(Unk_ov003_021083cc* s) {
+static void Unk_ov003_02106f30_wait(ReceiveTrackScreen* s) {
     s->unk_B8->func_0208fd64("NetShareClientWait");
     s->unk_B8->func_0208c4d8(1);
     s->unk_E0->func_0208c4d8(0);
@@ -484,7 +487,7 @@ static void Unk_ov003_02106f30_wait(Unk_ov003_021083cc* s) {
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_021083cc::topScreenBackground() {
+inline const char* ReceiveTrackScreen::topScreenBackground() {
     return "Frontend/Screen/SendTrackTopBG";
 }
 

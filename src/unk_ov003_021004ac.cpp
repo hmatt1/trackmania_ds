@@ -1,7 +1,7 @@
 // Overlay 3, 0x021004ac..0x02100674 (.text), 0x02121d48..0x02121e6c (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// Unk_ov003_0210065c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 5), derived from
+// MainMenuScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 5), derived from
 // FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the main menu. Its vf25 makes six items ("SoloButton" leading to
 // 0x5c, "EditorButton" 0x67, "NetworkButton" 0x34, "ShopButton" 0x78, "ProfileButton" 0x87, "OptionsButton" 6), all
 // six shown, the first at y 7, step 26; its vf23 writes the item chosen (1..6) to the menu state data_027e0c00. The
@@ -30,9 +30,12 @@ void func_ov003_0211bd38(Unk_027e0c00* o, int v);
 
 // ---- the unit ----
 
-struct Unk_ov003_0210065c : FrontEndMenuScreen {
-    Unk_ov003_0210065c();
-    virtual ~Unk_ov003_0210065c();
+// EVIDENCE: MainMenuScreen: screen 5, the main menu: top "FrontEnd/Screen/ConceptTopBG", makeItems "SoloButton"
+//   (0x5c), "EditorButton" (0x67), "NetworkButton" (0x34), "ShopButton" (0x78), "ProfileButton" (0x87),
+//   "OptionsButton" (6); every sub-menu's back screen is 5. Was Unk_ov003_0210065c.
+struct MainMenuScreen : FrontEndMenuScreen {
+    MainMenuScreen();
+    virtual ~MainMenuScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -44,24 +47,24 @@ struct Unk_ov003_0210065c : FrontEndMenuScreen {
 
 #include <nitro/codereset.h>
 
-Unk_ov003_0210065c::Unk_ov003_0210065c() : FrontEndMenuScreen(5) {}
+MainMenuScreen::MainMenuScreen() : FrontEndMenuScreen(5) {}
 
-Unk_ov003_0210065c::~Unk_ov003_0210065c() {}
+MainMenuScreen::~MainMenuScreen() {}
 
-void Unk_ov003_0210065c::enter(int arg) {
+void MainMenuScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
 }
 
-void Unk_ov003_0210065c::leave(int arg) {
+void MainMenuScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
     data_020e54c4->vf44();
 }
 
-void Unk_ov003_0210065c::updateScreen(int arg) {
+void MainMenuScreen::updateScreen(int arg) {
     FrontEndMenuScreen::updateScreen(arg);
 }
 
-void Unk_ov003_0210065c::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void MainMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("SoloButton", 0x5c, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("EditorButton", 0x67, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("NetworkButton", 0x34, 0, 0, 0, 0));
@@ -73,7 +76,7 @@ void Unk_ov003_0210065c::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
     p->unk_1C = FX32_CONST(26);
 }
 
-BOOL Unk_ov003_0210065c::onItemChosen(int i) {
+BOOL MainMenuScreen::onItemChosen(int i) {
     Unk_027e0c00* o = data_027e0c00;
     switch (i) {
     case 0:

@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210844c..0x02109098 (.text), 0x021238a0..0x02123984 (.data), 0x02126e0c..0x02126e10 (.bss): one
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
-// The send track screen's sending side: Unk_ov003_02109074 (index 0x46), derived from FrontEndScreen
+// The send track screen's sending side: SendTrackScreen (index 0x46), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). vf3 makes the wireless layer (data_020f35ec) offer the track chosen in the share host
 // menu (data_ov003_02126e0c, src/unk_ov003_0210c0b0.cpp) as a game (func_02108580); a client that connects (state
 // 4) is sent the track in 0x100-byte pieces (func_02108464, message 0x14) until it answers (message 0x15), then
@@ -61,7 +61,10 @@ struct Unk_ov003_02109074_Info {
     u8 unk_0C[2];
 };
 
-struct Unk_ov003_02109074 : FrontEndScreen {
+// EVIDENCE: SendTrackScreen: screen 0x46, the share menu's "ButtonSend": top "Frontend/Screen/SendTrackTopBG",
+//   offers the track chosen in ShareHostScreen and sends it in 0x100-byte pieces (message 0x14),
+//   "NetShareActive"/"NetShareComplete". Was Unk_ov003_02109074.
+struct SendTrackScreen : FrontEndScreen {
     s32 unk_58;                    // 0 no track, 3 waiting for a client, 4 connecting, 5 sending, 6 done
     s32 unk_5C;                    // the key (1000, 1001), -1: none
     u8 unk_60;                     // leaving (waits for the trees to stop moving)
@@ -76,8 +79,8 @@ struct Unk_ov003_02109074 : FrontEndScreen {
     s32 unk_84;
     u16 unk_88;
 
-    Unk_ov003_02109074();
-    virtual ~Unk_ov003_02109074();
+    SendTrackScreen();
+    virtual ~SendTrackScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -92,11 +95,11 @@ struct Unk_ov003_02109074 : FrontEndScreen {
 // the share host menu's record (the track to send)
 s32 data_ov003_02126e0c;
 
-Unk_ov003_02109074::Unk_ov003_02109074() : FrontEndScreen(0x46), unk_7C(0) {}
+SendTrackScreen::SendTrackScreen() : FrontEndScreen(0x46), unk_7C(0) {}
 
-Unk_ov003_02109074::~Unk_ov003_02109074() {}
+SendTrackScreen::~SendTrackScreen() {}
 
-void Unk_ov003_02109074::enter(int arg) {
+void SendTrackScreen::enter(int arg) {
     int has = data_020ffdc8->func_020d1ad8();
     if (has != 0 && arg != 0x48) {
         stateMachine->setNextState(0x48);
@@ -128,7 +131,7 @@ void Unk_ov003_02109074::enter(int arg) {
     func_02108580();
 }
 
-void Unk_ov003_02109074::leave(int arg) {
+void SendTrackScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
     unk_70 = (Unk_0208fd8c*)0;
     unk_6C = (Unk_0208fd8c*)0;
@@ -136,7 +139,7 @@ void Unk_ov003_02109074::leave(int arg) {
     unk_68 = (Unk_0208e034*)0;
 }
 
-void Unk_ov003_02109074::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void SendTrackScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffc08* m = data_020ffc08;
     unk_2F = 1;
     unk_30 = 1;
@@ -153,9 +156,9 @@ void Unk_ov003_02109074::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     b.ptr->func_0209073c(func_0208f868(unk_6C.ptr));
 }
 
-static void Unk_ov003_0210844c_done(Unk_ov003_02109074* s);
+static void Unk_ov003_0210844c_done(SendTrackScreen* s);
 
-void Unk_ov003_02109074::updateScreen(int arg) {
+void SendTrackScreen::updateScreen(int arg) {
     Unk_020f35ec* w = data_020f35ec;
     func_020d0714().ptr->func_020901f8();
     s32 key = func_020d06f4().ptr->func_020901f8();
@@ -272,7 +275,7 @@ void Unk_ov003_02109074::updateScreen(int arg) {
 }
 
 // Offers the track as a game: the player's name to the network game's state and the wireless layer.
-void Unk_ov003_02109074::func_02108580() {
+void SendTrackScreen::func_02108580() {
     SaveTables* q = saveTables;
     const char* name = ((Unk_020b00a4*)q->tables[q->profile * 3].table)->unk_2D;
     Unk_020f3618* s = data_020f3618;
@@ -297,7 +300,7 @@ void Unk_ov003_02109074::func_02108580() {
 
 // Sends the next piece of the track (each twice; message 0x14) and takes the answers (message 0x15). TRUE when the
 // network layer says all have answered. A save error leaves for the error screen.
-BOOL Unk_ov003_02109074::func_02108464() {
+BOOL SendTrackScreen::func_02108464() {
     u16 size = 0;
     u16 got;
     s32 error;
@@ -346,7 +349,7 @@ BOOL Unk_ov003_02109074::func_02108464() {
 
 // The track is sent: shows "NetShareComplete" and the back button.
 // REVISIT: vf7's block, defined last so that its string is pooled first (as the ROM has it); inlined into vf7.
-static void Unk_ov003_0210844c_done(Unk_ov003_02109074* s) {
+static void Unk_ov003_0210844c_done(SendTrackScreen* s) {
     s->unk_30 = 0;
     s->unk_32 = 0;
     data_020f35ec->vf18();
@@ -359,11 +362,11 @@ static void Unk_ov003_0210844c_done(Unk_ov003_02109074* s) {
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_02109074::bottomScreenBackground() {
+inline const char* SendTrackScreen::bottomScreenBackground() {
     return "Frontend/Screen/GenericBlankButtonBG";
 }
 
-inline const char* Unk_ov003_02109074::topScreenBackground() {
+inline const char* SendTrackScreen::topScreenBackground() {
     return "Frontend/Screen/SendTrackTopBG";
 }
 

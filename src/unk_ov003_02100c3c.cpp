@@ -2,10 +2,10 @@
 // 0x021221d8..0x02122688 (.data), 0x02126de0..0x02126de8 (.bss): one translation unit, Thumb code but the copies of
 // the inline functions of the base class and the derived classes' vf27/vf28 (ARM).
 //
-// The environment menu (title "RaceEnviromentSelectMenuTitle"): Unk_ov003_021221d8, an abstract class derived from
+// The environment menu (title "RaceEnviromentSelectMenuTitle"): EnvironmentSelectScreen, an abstract class derived from
 // FrontEndMenuScreen (src/unk_ov003_0211fbb0.h), and four classes derived from it, which 0x02042b70 creates
-// (src/unk_02042a10.cpp): Unk_ov003_02100d14 (index 0x60), Unk_ov003_02100cec (0x61), Unk_ov003_02100cc4 (0x62) and
-// Unk_ov003_02100c9c (99). They differ only in vf27 (where an environment's item leads) and vf28 (the screen to go
+// (src/unk_02042a10.cpp): RaceEnvironmentSelectScreen (index 0x60), PuzzleEnvironmentSelectScreen (0x61), PlatformEnvironmentSelectScreen (0x62) and
+// EditorEnvironmentSelectScreen (99). They differ only in vf27 (where an environment's item leads) and vf28 (the screen to go
 // back to). Its vf25 makes three items ("EnvironmentStadiumButton", "EnvironmentDesertButton",
 // "EnvironmentRallyButton", environments 0..2); an environment the progression tables (progression, isEnvironmentLocked)
 // say is locked leads to 0x95 instead (only for index 0x60), and choosing it (vf15/vf16 call vf29) shows a message
@@ -62,12 +62,21 @@ void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Unk_02090a08> b, u32 x, u32 
 // ---- the unit ----
 
 // REVISIT: named after its vtable (its constructor is inline in the four derived classes' constructors).
-struct Unk_ov003_021221d8 : FrontEndMenuScreen {
+// EVIDENCE: EnvironmentSelectScreen: the abstract base of the environment menus 0x60..0x63: top
+//   "FrontEnd/Screen/EnvironmentTopBG", title "RaceEnviromentSelectMenuTitle", items
+//   "EnvironmentStadiumButton"/"EnvironmentDesertButton"/"EnvironmentRallyButton" (environments 0..2), onItemChosen
+//   stores the environment in the menu state; locked ones show "LockedStadiumMessage".. with the medals needed. Was
+//   Unk_ov003_021221d8.
+// EVIDENCE: slots (were vf27..vf29, the derived classes' with them): itemScreen vf27 (the screen every
+//   environment item leads to: 100, 0x65, 0x66, 0x69), backScreen vf28 (makeItems' back screen: 0x5d, 0x5e, 0x5f,
+//   0x67), showLockedMessage vf29 (chooseItem/onConfirmNoItem on a locked item, 0x95: "Locked<Env>Message" and
+//   the medals needed into MessageScreen). addEnvironmentItem was func_021010f8 (adds one environment's item).
+struct EnvironmentSelectScreen : FrontEndMenuScreen {
     u8 unk_E8;
 
-    Unk_ov003_021221d8(u32 index) : FrontEndMenuScreen(index), unk_E8(0) {}
+    EnvironmentSelectScreen(u32 index) : FrontEndMenuScreen(index), unk_E8(0) {}
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_ov003_021221d8() {}
+    virtual ~EnvironmentSelectScreen() {}
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EnvironmentTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
@@ -75,11 +84,11 @@ struct Unk_ov003_021221d8 : FrontEndMenuScreen {
     virtual void onConfirmNoItem();
     virtual BOOL onItemChosen(int i);
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
-    virtual u32 vf27() = 0;
-    virtual u32 vf28() = 0;
-    virtual void vf29(u32 text, int env);
+    virtual u32 itemScreen() = 0;
+    virtual u32 backScreen() = 0;
+    virtual void showLockedMessage(u32 text, int env);
 
-    void func_021010f8(Unk_ov003_0211113c_Items* items, int env, const char* name);
+    void addEnvironmentItem(Unk_ov003_0211113c_Items* items, int env, const char* name);
 };
 
 #include <nitro/codereset.h>
@@ -92,11 +101,11 @@ static inline const char* Unk_ov003_02100c3c_text(const char* name) {
     return func_0208a4a4(t, func_0208a4c8(t, name));
 }
 
-void Unk_ov003_021221d8::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    func_021010f8(items, 0, "EnvironmentStadiumButton");
-    func_021010f8(items, 1, "EnvironmentDesertButton");
-    func_021010f8(items, 2, "EnvironmentRallyButton");
-    p->unk_04 = vf28();
+void EnvironmentSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    addEnvironmentItem(items, 0, "EnvironmentStadiumButton");
+    addEnvironmentItem(items, 1, "EnvironmentDesertButton");
+    addEnvironmentItem(items, 2, "EnvironmentRallyButton");
+    p->unk_04 = backScreen();
     p->unk_08 = 1;
     p->unk_0C = 0;
     p->unk_10 = 3;
@@ -109,8 +118,8 @@ void Unk_ov003_021221d8::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
 // as in the ROM (read from the global, the two are swapped); what the original had is not known.
 static inline Unk_027e0c00* Unk_ov003_02100c3c_state() { return data_027e0c00; }
 
-void Unk_ov003_021221d8::func_021010f8(Unk_ov003_0211113c_Items* items, int env, const char* name) {
-    u32 next = vf27();
+void EnvironmentSelectScreen::addEnvironmentItem(Unk_ov003_0211113c_Items* items, int env, const char* name) {
+    u32 next = itemScreen();
     Unk_027e0c00* o = Unk_ov003_02100c3c_state();
     Progression* g = progression;
     if (index == 0x60 && isEnvironmentLocked(g, 1, func_ov003_0211bd00(o), env)) {
@@ -150,12 +159,12 @@ void Unk_ov003_021221d8::func_021010f8(Unk_ov003_0211113c_Items* items, int env,
     items->push_back(item);
 }
 
-BOOL Unk_ov003_021221d8::onItemChosen(int i) {
+BOOL EnvironmentSelectScreen::onItemChosen(int i) {
     func_ov003_0211bd18(data_027e0c00, i);
     return TRUE;
 }
 
-void Unk_ov003_021221d8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void EnvironmentSelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "RaceEnviromentSelectMenuTitle"));
     if (index == 0x60) {
@@ -166,22 +175,22 @@ void Unk_ov003_021221d8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     }
 }
 
-void Unk_ov003_021221d8::chooseItem(int i) {
+void EnvironmentSelectScreen::chooseItem(int i) {
     FrontEndMenuScreen::chooseItem(i);
     Unk_020d1c4c* it = &unk_64[i];
     if (it->unk_04 == 0x95) {
-        vf29(it->unk_00, i);
+        showLockedMessage(it->unk_00, i);
     }
 }
 
-void Unk_ov003_021221d8::onConfirmNoItem() {
+void EnvironmentSelectScreen::onConfirmNoItem() {
     Unk_020d1c4c* it = &unk_64[selected];
     if (it->unk_04 == 0x95) {
-        vf29(it->unk_00, selected);
+        showLockedMessage(it->unk_00, selected);
     }
 }
 
-void Unk_ov003_021221d8::vf29(u32 text, int env) {
+void EnvironmentSelectScreen::showLockedMessage(u32 text, int env) {
     u32 a;
     u32 b;
     u32 c;
@@ -243,42 +252,52 @@ void Unk_ov003_021221d8::vf29(u32 text, int env) {
     goTo(0x96, 0, 0, 0, 1);
 }
 
-struct Unk_ov003_02100d14 : Unk_ov003_021221d8 {
-    Unk_ov003_02100d14();
-    virtual u32 vf27();
-    virtual u32 vf28();
+// EVIDENCE: RaceEnvironmentSelectScreen: screen 0x60, EnvironmentSelectScreen for race: its items lead to 100
+//   (RaceChallengeSelectScreen), back to 0x5d (RaceDifficultySelectScreen); only 0x60 checks isEnvironmentLocked
+//   and draws medal marks. Was Unk_ov003_02100d14.
+struct RaceEnvironmentSelectScreen : EnvironmentSelectScreen {
+    RaceEnvironmentSelectScreen();
+    virtual u32 itemScreen();
+    virtual u32 backScreen();
 };
 
-struct Unk_ov003_02100cec : Unk_ov003_021221d8 {
-    Unk_ov003_02100cec();
-    virtual u32 vf27();
-    virtual u32 vf28();
+// EVIDENCE: PuzzleEnvironmentSelectScreen: screen 0x61, EnvironmentSelectScreen for puzzle: items lead to 0x65
+//   (PuzzleChallengeSelectScreen), back to 0x5e (PuzzleDifficultySelectScreen). Was Unk_ov003_02100cec.
+struct PuzzleEnvironmentSelectScreen : EnvironmentSelectScreen {
+    PuzzleEnvironmentSelectScreen();
+    virtual u32 itemScreen();
+    virtual u32 backScreen();
 };
 
-struct Unk_ov003_02100cc4 : Unk_ov003_021221d8 {
-    Unk_ov003_02100cc4();
-    virtual u32 vf27();
-    virtual u32 vf28();
+// EVIDENCE: PlatformEnvironmentSelectScreen: screen 0x62, EnvironmentSelectScreen for platform: items lead to 0x66
+//   (PlatformChallengeSelectScreen), back to 0x5f (PlatformDifficultySelectScreen). Was Unk_ov003_02100cc4.
+struct PlatformEnvironmentSelectScreen : EnvironmentSelectScreen {
+    PlatformEnvironmentSelectScreen();
+    virtual u32 itemScreen();
+    virtual u32 backScreen();
 };
 
-struct Unk_ov003_02100c9c : Unk_ov003_021221d8 {
-    Unk_ov003_02100c9c();
-    virtual u32 vf27();
-    virtual u32 vf28();
+// EVIDENCE: EditorEnvironmentSelectScreen: screen 99, EnvironmentSelectScreen of the editor: the editor menu's
+//   "CreateChallengeButton" leads to it, its items lead to 0x69 (TimeOfDayMenuScreen), back to 0x67
+//   (EditorMenuScreen). Was Unk_ov003_02100c9c.
+struct EditorEnvironmentSelectScreen : EnvironmentSelectScreen {
+    EditorEnvironmentSelectScreen();
+    virtual u32 itemScreen();
+    virtual u32 backScreen();
 };
 
-Unk_ov003_02100d14::Unk_ov003_02100d14() : Unk_ov003_021221d8(0x60) {}
-Unk_ov003_02100cec::Unk_ov003_02100cec() : Unk_ov003_021221d8(0x61) {}
-Unk_ov003_02100cc4::Unk_ov003_02100cc4() : Unk_ov003_021221d8(0x62) {}
-Unk_ov003_02100c9c::Unk_ov003_02100c9c() : Unk_ov003_021221d8(99) {}
+RaceEnvironmentSelectScreen::RaceEnvironmentSelectScreen() : EnvironmentSelectScreen(0x60) {}
+PuzzleEnvironmentSelectScreen::PuzzleEnvironmentSelectScreen() : EnvironmentSelectScreen(0x61) {}
+PlatformEnvironmentSelectScreen::PlatformEnvironmentSelectScreen() : EnvironmentSelectScreen(0x62) {}
+EditorEnvironmentSelectScreen::EditorEnvironmentSelectScreen() : EnvironmentSelectScreen(99) {}
 
 #include <nitro/code32.h>
-inline u32 Unk_ov003_02100d14::vf27() { return 100; }
-inline u32 Unk_ov003_02100d14::vf28() { return 0x5d; }
-inline u32 Unk_ov003_02100cec::vf27() { return 0x65; }
-inline u32 Unk_ov003_02100cec::vf28() { return 0x5e; }
-inline u32 Unk_ov003_02100cc4::vf27() { return 0x66; }
-inline u32 Unk_ov003_02100cc4::vf28() { return 0x5f; }
-inline u32 Unk_ov003_02100c9c::vf27() { return 0x69; }
-inline u32 Unk_ov003_02100c9c::vf28() { return 0x67; }
+inline u32 RaceEnvironmentSelectScreen::itemScreen() { return 100; }
+inline u32 RaceEnvironmentSelectScreen::backScreen() { return 0x5d; }
+inline u32 PuzzleEnvironmentSelectScreen::itemScreen() { return 0x65; }
+inline u32 PuzzleEnvironmentSelectScreen::backScreen() { return 0x5e; }
+inline u32 PlatformEnvironmentSelectScreen::itemScreen() { return 0x66; }
+inline u32 PlatformEnvironmentSelectScreen::backScreen() { return 0x5f; }
+inline u32 EditorEnvironmentSelectScreen::itemScreen() { return 0x69; }
+inline u32 EditorEnvironmentSelectScreen::backScreen() { return 0x67; }
 #include <nitro/codereset.h>

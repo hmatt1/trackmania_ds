@@ -1,8 +1,8 @@
 // Overlay 3, 0x0211d3f4..0x0211e1fc (.text), 0x021218e8..0x02121900 (.rodata), 0x021268a4..0x021269f8 (.data): one
 // translation unit, Thumb code but the copies of the inline destructor (ARM).
 //
-// Unk_ov003_0211e1b0 (src/unk_ov003_0211e1b0.h), the shop's skin lists' class, on the shop lists' base
-// Unk_ov003_02118444: the twin of the main module's Unk_020d0734 (src/unk_020cf7e8.cpp) with a car's skin in place of
+// ShopSkinListScreen (src/unk_ov003_0211e1b0.h), the shop's skin lists' class, on the shop lists' base
+// ShopListScreen: the twin of the main module's ShopBlockListScreen (src/unk_020cf7e8.cpp) with a car's skin in place of
 // a block. vf3 sets the backgrounds, the lights and the camera and lists the three cars (data_020ffc58's names); vf22
 // asks for the skin of item i (i + 6) of the car unk_E8, loaded at once the first time and else after a fade out
 // (func_0211d634 loads it when the fade is over); func_0211d940 loads it ("cars/<name>/<skin>/lod<lod>shop") into an
@@ -68,7 +68,7 @@ void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b
 
 // REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
 // original is not known.
-struct Unk_020d0734 {
+struct ShopBlockListScreen {
     static void func_020cff7c(elVisual3d* v, Unk_020069b8_T<Unk_020f35f0> key);
 };
 
@@ -134,7 +134,7 @@ static inline void Unk_ov003_0211e1b0_setLightC(Unk_020dd5c8* g, int i, const Ve
     g->vf10(i, dir, &c);
 }
 
-static inline void Unk_ov003_0211e1b0_lookAt(Unk_020538ec* cam, const VecFx32* eye, const Unk_ov003_0211e1b0* self) {
+static inline void Unk_ov003_0211e1b0_lookAt(Unk_020538ec* cam, const VecFx32* eye, const ShopSkinListScreen* self) {
     VecFx32 at;
     VecFx32 up;
     VEC_Set(&up, 0, 0x1000, 0);
@@ -142,9 +142,9 @@ static inline void Unk_ov003_0211e1b0_lookAt(Unk_020538ec* cam, const VecFx32* e
     func_01ff9748(&cam->unk_28, eye, &at, &up);
 }
 
-Unk_ov003_0211e1b0::Unk_ov003_0211e1b0(u32 index) : Unk_ov003_02118444(index) {}
+ShopSkinListScreen::ShopSkinListScreen(u32 index) : ShopListScreen(index) {}
 
-void Unk_ov003_0211e1b0::update(int arg) {
+void ShopSkinListScreen::update(int arg) {
     func_0203dae4(data_020f35d0);
     func_ov003_02115570(data_027e0bfc);
     switch (leaving) {
@@ -185,12 +185,12 @@ void Unk_ov003_0211e1b0::update(int arg) {
     func_0211d634();
 }
 
-void Unk_ov003_0211e1b0::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
-    Unk_ov003_02118444::makeMenus(a, b);
+void ShopSkinListScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+    ShopListScreen::makeMenus(a, b);
     unk_7C.unk_0C = 2;
 }
 
-void Unk_ov003_0211e1b0::enter(int arg) {
+void ShopSkinListScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
     func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_1C, Unk_020069b8_T<Unk_020f3600>(data_ov003_021268a4), 6);
@@ -229,7 +229,7 @@ void Unk_ov003_0211e1b0::enter(int arg) {
     onSelectionChanged(selected);
 }
 
-void Unk_ov003_0211e1b0::leave(int arg) {
+void ShopSkinListScreen::leave(int arg) {
     switch (arg) {
     case 121:
     case 122:
@@ -261,10 +261,10 @@ void Unk_ov003_0211e1b0::leave(int arg) {
         break;
     }
     }
-    Unk_ov003_02118444::leave(arg);
+    ShopListScreen::leave(arg);
 }
 
-void Unk_ov003_0211e1b0::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
+void ShopSkinListScreen::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
     Unk_020dd5c8* g = data_020e54c4;
     if (unk_F4 != 0) {
         unk_F8->func_02057a10(unk_F4);
@@ -280,7 +280,7 @@ void Unk_ov003_0211e1b0::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
     unk_FC = path;
     if (g->vf31(Unk_020069b8_T<Unk_020f35f0>(path))) {
         unk_F4 = new (data_020f56f4) elVisual3d();
-        Unk_020d0734::func_020cff7c(unk_F4, Unk_020069b8_T<Unk_020f35f0>(path));
+        ShopBlockListScreen::func_020cff7c(unk_F4, Unk_020069b8_T<Unk_020f35f0>(path));
         unk_F4->unk_08 = 14;
         unk_F8->func_02057ba4(unk_F4);
         unk_F8->func_020578f0();
@@ -292,7 +292,7 @@ void Unk_ov003_0211e1b0::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
     }
 }
 
-void Unk_ov003_0211e1b0::func_0211d634() {
+void ShopSkinListScreen::func_0211d634() {
     if (unk_120 && !data_020ffc44->unk_1D) {
         unk_120 = 0;
         func_0211d940(unk_114, unk_118, unk_EC);
@@ -341,7 +341,7 @@ void Unk_ov003_0211e1b0::func_0211d634() {
 }
 
 // Asks for the skin of item i of the car unk_E8 (as the car viewer's func_0210df58).
-static inline void Unk_ov003_0211e1b0_ask(Unk_ov003_0211e1b0* self, const Unk_020069b8& name, s32 lod, s32 skin) {
+static inline void Unk_ov003_0211e1b0_ask(ShopSkinListScreen* self, const Unk_020069b8& name, s32 lod, s32 skin) {
     self->unk_114 = name;
     self->unk_118 = lod;
     self->unk_EC = skin;
@@ -354,7 +354,7 @@ static inline void Unk_ov003_0211e1b0_ask(Unk_ov003_0211e1b0* self, const Unk_02
     self->unk_121 = 0;
 }
 
-void Unk_ov003_0211e1b0::onSelectionChanged(int i) {
+void ShopSkinListScreen::onSelectionChanged(int i) {
     unk_EC = i + 6;
     Unk_ov003_0211e1b0_ask(this, unk_108[unk_E8], unk_118, unk_EC);
 }

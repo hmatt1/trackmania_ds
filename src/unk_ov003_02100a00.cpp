@@ -1,7 +1,7 @@
 // Overlay 3, 0x02100a00..0x02100c3c (.text), 0x021220a0..0x021221d8 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// Unk_ov003_02100c24, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x87), derived from
+// ProfileMenuScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x87), derived from
 // FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the profile menu. Its vf25 makes four items ("ProfileNameButton"
 // leading to 8, "ProfileVehicleButton" 0x8f, "ProfileStatisticsButton" 0x88, "ProfileSwitchButton" 0x90), five shown,
 // the first at y 7, step 26, back to screen 5 (the main menu); its vf8 adds the title "ProfileMenuTitle"; its vf24
@@ -41,10 +41,13 @@ void func_ov003_0211cbfc(char* name);
 
 // ---- the unit ----
 
-struct Unk_ov003_02100c24 : FrontEndMenuScreen {
-    Unk_ov003_02100c24();
+// EVIDENCE: ProfileMenuScreen: screen 0x87, the profile menu: top "FrontEnd/Screen/ProfileTopBG", title
+//   "ProfileMenuTitle", items "ProfileNameButton" (8), "ProfileVehicleButton" (0x8f), "ProfileStatisticsButton"
+//   (0x88), "ProfileSwitchButton" (0x90); the main menu's "ProfileButton" leads to it. Was Unk_ov003_02100c24.
+struct ProfileMenuScreen : FrontEndMenuScreen {
+    ProfileMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_ov003_02100c24() {}
+    virtual ~ProfileMenuScreen() {}
     virtual void leave(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
@@ -55,9 +58,9 @@ struct Unk_ov003_02100c24 : FrontEndMenuScreen {
 
 #include <nitro/codereset.h>
 
-Unk_ov003_02100c24::Unk_ov003_02100c24() : FrontEndMenuScreen(0x87) {}
+ProfileMenuScreen::ProfileMenuScreen() : FrontEndMenuScreen(0x87) {}
 
-void Unk_ov003_02100c24::leave(int arg) {
+void ProfileMenuScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
     if (arg == 8) {
         SaveTables* q = saveTables;
@@ -65,7 +68,7 @@ void Unk_ov003_02100c24::leave(int arg) {
     }
 }
 
-void Unk_ov003_02100c24::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ProfileMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("ProfileNameButton", 8, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("ProfileVehicleButton", 0x8f, 2, 0, 0, 0));
     items->push_back(Unk_020d1c4c("ProfileStatisticsButton", 0x88, 0, 0, 0, 0));
@@ -79,12 +82,12 @@ void Unk_ov003_02100c24::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
     p->unk_14 = 1;
 }
 
-void Unk_ov003_02100c24::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ProfileMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "ProfileMenuTitle"));
 }
 
-BOOL Unk_ov003_02100c24::onBack() {
+BOOL ProfileMenuScreen::onBack() {
     if (saveTables->isDirty()) {
         func_0209763c(5, 1, 0, 3);
         goTo(0x55, 2, 0, 0, 1);

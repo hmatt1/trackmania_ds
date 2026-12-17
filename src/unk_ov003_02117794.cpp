@@ -1,7 +1,7 @@
 // Overlay 3, 0x02117794..0x02117e0c (.text), 0x02125284..0x021253fc (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The delete data screen: Unk_ov003_02117dd8 (index 0xd), derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h),
+// The delete data screen: DeleteDataScreen (index 0xd), derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h),
 // which asks twice ("DataDelete...Msg1", then "...Msg2") before deleting what func_ov003_021177f4 told it: a profile
 // (1, 2: the profile unk_F4), the custom tracks (3) or all (4: the three profiles and the custom tracks). Its two
 // items are "DeleteDataNo" (back to the screen it came from, unk_E8) and "DeleteDataYes" (0xd again for the second
@@ -38,15 +38,18 @@ void func_020af948(Unk_020b00a4* p, const char* s);
 
 // ---- the unit ----
 
-struct Unk_ov003_02117dd8 : FrontEndMenuScreen {
+// EVIDENCE: DeleteDataScreen: screen 0xd: top "FrontEnd/Screen/DeleteGameDataTopBG", title "DataMenuTitle", asks
+//   "DataDeleteAllMsg1".. twice ("DeleteDataNo"/"DeleteDataYes") then deletes a profile, the custom tracks or all.
+//   Was Unk_ov003_02117dd8.
+struct DeleteDataScreen : FrontEndMenuScreen {
     s32 unk_E8;  // the screen to go back to
     u8 unk_EC;   // the first question was answered
     s32 unk_F0;  // what to delete: 1, 2 the profile unk_F4, 3 the custom tracks, 4 all
     u8 unk_F4;
 
-    Unk_ov003_02117dd8();
+    DeleteDataScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_ov003_02117dd8() {}
+    virtual ~DeleteDataScreen() {}
     virtual void enter(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/DeleteGameDataTopBG"; }
@@ -72,16 +75,16 @@ static inline void Unk_ov003_02117794_clear(u8 k) {
     q->profile = cur;
 }
 
-Unk_ov003_02117dd8::Unk_ov003_02117dd8() : FrontEndMenuScreen(0xd), unk_E8(0x98), unk_EC(0), unk_F0(0), unk_F4(0xff) {}
+DeleteDataScreen::DeleteDataScreen() : FrontEndMenuScreen(0xd), unk_E8(0x98), unk_EC(0), unk_F0(0), unk_F4(0xff) {}
 
-void Unk_ov003_02117dd8::enter(int arg) {
+void DeleteDataScreen::enter(int arg) {
     if (arg != 0xd) {
         unk_E8 = arg;
     }
     FrontEndMenuScreen::enter(arg);
 }
 
-void Unk_ov003_02117dd8::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void DeleteDataScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("DeleteDataNo", unk_E8, 0, 0, 0, 0));
     if (unk_EC != 0) {
         items->push_back(Unk_020d1c4c("DeleteDataYes", unk_E8, 0, 0, 0, 0));
@@ -99,7 +102,7 @@ void Unk_ov003_02117dd8::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
     p->unk_14 = 1;
 }
 
-void Unk_ov003_02117dd8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void DeleteDataScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     Unk_Ptr<Unk_0208e034> title = func_020acbd8(data_020ffcac, "DataMenuTitle");
     a.ptr->func_0209073c(func_0208f868(title.get()));
@@ -134,7 +137,7 @@ void Unk_ov003_02117dd8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     b.ptr->func_0209073c(func_02091010(data_020ffc08, msg, FX32_CONST(128), FX32_CONST(40), 1, 1, 0, FX32_CONST(252)));
 }
 
-BOOL Unk_ov003_02117dd8::onItemChosen(int i) {
+BOOL DeleteDataScreen::onItemChosen(int i) {
     if (i == 0) {
         unk_EC = 0;
         unk_F0 = 0;
@@ -189,7 +192,7 @@ BOOL Unk_ov003_02117dd8::onItemChosen(int i) {
     return TRUE;
 }
 
-BOOL Unk_ov003_02117dd8::onBack() {
+BOOL DeleteDataScreen::onBack() {
     unk_EC = 0;
     unk_F0 = 0;
     unk_F4 = 0xff;
@@ -198,7 +201,7 @@ BOOL Unk_ov003_02117dd8::onBack() {
 
 // Tells the delete data screen (0xd) what to delete (unk_F0) and which profile (unk_F4).
 extern "C" void func_ov003_021177f4(s32 what, u8 profile) {
-    Unk_ov003_02117dd8* s = (Unk_ov003_02117dd8*)stateMachine->getState(0xd);
+    DeleteDataScreen* s = (DeleteDataScreen*)stateMachine->getState(0xd);
     s->unk_F0 = what;
     s->unk_F4 = profile;
     s->unk_EC = 0;

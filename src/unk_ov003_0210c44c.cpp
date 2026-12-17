@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210c44c..0x0210c654 (.text), 0x02124348..0x0212444c (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The share menu ("ButtonShare" as its title): Unk_ov003_0210c63c (index 0x38), derived from FrontEndMenuScreen
+// The share menu ("ButtonShare" as its title): ShareMenuScreen (index 0x38), derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h); the multiplayer menu's fourth item leads to it. Its vf25 makes two items,
 // "ButtonSend" (to screen 0x46) and "ButtonReceive" (0x47), each with its unk_30..unk_38 set as the multiplayer
 // menu's third item, three shown, back to the multiplayer menu (0x34) or, when the menu state's func_ov003_0211bd30
@@ -36,13 +36,16 @@ s32 func_ov003_0211bd30(Unk_027e0c00* o);
 
 // ---- the unit ----
 
-struct Unk_ov003_0210c63c : FrontEndMenuScreen {
+// EVIDENCE: ShareMenuScreen: screen 0x38: title "ButtonShare", items "ButtonSend" (0x46) and "ButtonReceive"
+//   (0x47); the multiplayer menu's "ButtonShare" and the editor menu's "ShareChallengeButton" lead to it. Was
+//   Unk_ov003_0210c63c.
+struct ShareMenuScreen : FrontEndMenuScreen {
     // REVISIT: a slot of this class's own (FrontEndMenuScreen has 27, so it is slot 27 wherever it is declared);
     // what it is is not known. Declared first for the order of the copies (vf27, vf10, vf11).
     virtual BOOL vf27() { return FALSE; }
 
-    Unk_ov003_0210c63c();
-    virtual ~Unk_ov003_0210c63c();
+    ShareMenuScreen();
+    virtual ~ShareMenuScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -55,19 +58,19 @@ struct Unk_ov003_0210c63c : FrontEndMenuScreen {
 
 #include <nitro/codereset.h>
 
-Unk_ov003_0210c63c::Unk_ov003_0210c63c() : FrontEndMenuScreen(0x38) {}
+ShareMenuScreen::ShareMenuScreen() : FrontEndMenuScreen(0x38) {}
 
-Unk_ov003_0210c63c::~Unk_ov003_0210c63c() {}
+ShareMenuScreen::~ShareMenuScreen() {}
 
-void Unk_ov003_0210c63c::enter(int arg) {
+void ShareMenuScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
 }
 
-void Unk_ov003_0210c63c::leave(int arg) {
+void ShareMenuScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
 }
 
-void Unk_ov003_0210c63c::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ShareMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("ButtonSend", 0x46, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("ButtonReceive", 0x47, 0, 0, 0, 0));
     // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the Unk_Vec2 unk_34).
@@ -93,18 +96,18 @@ void Unk_ov003_0210c63c::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
     p->unk_14 = 1;
 }
 
-BOOL Unk_ov003_0210c63c::onItemChosen(int i) {
+BOOL ShareMenuScreen::onItemChosen(int i) {
     return TRUE;
 }
 
-void Unk_ov003_0210c63c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void ShareMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     // REVISIT: as in src/unk_ov003_02104afc.cpp (the title kept in a counted pointer, passed through func_0208f868).
     Unk_Ptr<Unk_0208e034> title(func_020acbd8(data_020ffcac, "ButtonShare"));
     a.ptr->func_0209073c(func_0208f868(title.ptr));
 }
 
-void Unk_ov003_0210c63c::updateScreen(int arg) {
+void ShareMenuScreen::updateScreen(int arg) {
     FrontEndMenuScreen::updateScreen(arg);
 }
 

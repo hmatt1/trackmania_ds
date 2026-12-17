@@ -1,5 +1,5 @@
-// Overlay 3's class Unk_ov003_0211e1b0 (vtable 0x021268ac): the shop's skin lists (0x81..0x83, overlay 3's 0x02118bf0,
-// 0x02118df8, 0x02119000 derive from it), on the shop lists' base Unk_ov003_02118444. It shows the model of the skin
+// Overlay 3's class ShopSkinListScreen (vtable 0x021268ac): the shop's skin lists (0x81..0x83, overlay 3's 0x02118bf0,
+// 0x02118df8, 0x02119000 derive from it), on the shop lists' base ShopListScreen. It shows the model of the skin
 // of item i of the car unk_E8 on the top screen ("cars/<name>/<skin>/lod<lod>shop") and turns the camera around it.
 // Its own functions and the copies of its inline destructor (ARM) are src/unk_ov003_0211d3f4.cpp.
 // Include it inside a code32 block (the inline functions are ARM code), after "unk_ov003_0211fbb0.h".
@@ -17,7 +17,10 @@
 #include "unk_0203df5c.h"
 
 // constructor 0x0211e1b0 (its argument is the index, as GameState's)
-struct Unk_ov003_0211e1b0 : Unk_ov003_02118444 {
+// EVIDENCE: ShopSkinListScreen: the base of the shop's skin lists (0x81..0x83), on ShopListScreen: shows the model
+//   of item i's skin of the car unk_E8 ("cars/%s/%d/lod%dshop", "cars/%s/lwheel") and turns the camera around it.
+//   Was Unk_ov003_0211e1b0.
+struct ShopSkinListScreen : ShopListScreen {
     s32 unk_E8;                            // the car (0..2): its name in unk_108, its camera in the .rodata table
     s32 unk_EC;                            // the skin shown (the item's number + 6)
     u32 unk_F0;                            // the graphics manager's vf3 before vf3, given back by vf5
@@ -35,9 +38,9 @@ struct Unk_ov003_0211e1b0 : Unk_ov003_02118444 {
     fx32 unk_12C;                          // its height, going to unk_130
     fx32 unk_130;
 
-    Unk_ov003_0211e1b0(u32 index);
+    ShopSkinListScreen(u32 index);
     // REVISIT: inline for its ARM copies (D1, D0 at the start of the object).
-    virtual ~Unk_ov003_0211e1b0() {}
+    virtual ~ShopSkinListScreen() {}
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);

@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210e5d0..0x0210f570 (.text), 0x021249f8..0x02124ac0 (.data), 0x02121a6c..0x02121abc (.init),
 // 0x02121c2c..0x02121c30 (.ctor), 0x02126e40..0x02126e60 (.bss): one translation unit, Thumb code.
 //
-// The vehicle select: Unk_ov003_0210f504 (index 0x8f), derived from the car viewer Unk_ov003_0210e594
+// The vehicle select: VehicleSelectScreen (index 0x8f), derived from the car viewer CarViewerScreen
 // (src/unk_ov003_0210e594.h). vf3 lists the three cars (data_020ffc58's names), sets the backgrounds and the cells, and
 // makes the trees: the buttons, the left and right arrows, the car's name and its colour ("%d/%d" of 16) and, in the
 // second tree, the colour of each car; then shows the car chosen. vf4 changes the car (keys 1004/1005) or its colour
@@ -72,7 +72,10 @@ void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_020069b
 
 // ---- the unit ----
 
-struct Unk_ov003_0210f504 : Unk_ov003_0210e594 {
+// EVIDENCE: VehicleSelectScreen: screen 0x8f, the profile menu's "ProfileVehicleButton":
+//   "FrontEnd/screen/VehicleSelectTopBG", "FrontEnd/screen/VehicleSelectBackGround", the car's name ("CarName%s")
+//   and colour ("%d/%d"), isSkinLocked. Was Unk_ov003_0210f504.
+struct VehicleSelectScreen : CarViewerScreen {
     std::vector<Unk_020069b8> unk_40;   // the cars' names
     s32 unk_4C;                         // the car chosen
     s32 unk_50;                         // the car whose name is shown (vf7)
@@ -93,8 +96,8 @@ struct Unk_ov003_0210f504 : Unk_ov003_0210e594 {
     u8 unk_99;                          // set by vf3, cleared when no fade runs; the car and colour keys wait
     s32 unk_9C;                         // the next screen
 
-    Unk_ov003_0210f504();
-    virtual ~Unk_ov003_0210f504();
+    VehicleSelectScreen();
+    virtual ~VehicleSelectScreen();
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
@@ -165,13 +168,13 @@ static inline void Unk_ov003_0210f504_lookAt(Unk_020538ec* cam, const VecFx32* e
     func_01ff9748(&cam->unk_28, eye, &at, &up);
 }
 
-Unk_ov003_0210f504::Unk_ov003_0210f504()
-    : Unk_ov003_0210e594(0x8f), unk_4C(0), unk_50(0), unk_54(0), unk_5C(0), unk_60(0), unk_64(0), unk_98(0),
+VehicleSelectScreen::VehicleSelectScreen()
+    : CarViewerScreen(0x8f), unk_4C(0), unk_50(0), unk_54(0), unk_5C(0), unk_60(0), unk_64(0), unk_98(0),
       unk_99(0), unk_9C(0x98) {}
 
-Unk_ov003_0210f504::~Unk_ov003_0210f504() {}
+VehicleSelectScreen::~VehicleSelectScreen() {}
 
-void Unk_ov003_0210f504::enter(int arg) {
+void VehicleSelectScreen::enter(int arg) {
     unk_98 = 0;
     unk_9C = 0x98;
     if (arg == 0x87) {
@@ -188,7 +191,7 @@ void Unk_ov003_0210f504::enter(int arg) {
     unk_40.push_back(Unk_020069b8(func_02094bdc(data_020ffc58, 2)));
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_04);
     func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
-    Unk_ov003_0210e594::enter(arg);
+    CarViewerScreen::enter(arg);
     data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>(data_ov003_021249f8), 1);
     data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>(data_ov003_021249f8), 0);
     func_ov003_02115b94(data_027e0bfc, &data_027e0bfc->unk_04,
@@ -231,7 +234,7 @@ void Unk_ov003_0210f504::enter(int arg) {
     unk_99 = 1;
 }
 
-void Unk_ov003_0210f504::leave(int arg) {
+void VehicleSelectScreen::leave(int arg) {
     if (arg != 0x4c) {
         unk_70 = 0;
         unk_74 = 0;
@@ -245,12 +248,12 @@ void Unk_ov003_0210f504::leave(int arg) {
         func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_04);
         func_ov003_021159f8(data_027e0bfc, &data_027e0bfc->unk_1C);
         data_020e54c4->vf73(1);
-        Unk_ov003_0210e594::leave(arg);
+        CarViewerScreen::leave(arg);
     }
 }
 
-void Unk_ov003_0210f504::update(int arg) {
-    Unk_ov003_0210e594::update(arg);
+void VehicleSelectScreen::update(int arg) {
+    CarViewerScreen::update(arg);
     Progression* s = progression;
     if (!unk_98) {
         if (!data_020ffc44->unk_1D) {
@@ -342,7 +345,7 @@ void Unk_ov003_0210f504::update(int arg) {
     }
 }
 
-void Unk_ov003_0210f504::vf7() {
+void VehicleSelectScreen::vf7() {
     char count[7];
     char name[0x40];
     func_0208a344(name, 0x40, "CarName%s", unk_40[unk_4C].func_020444e4());
@@ -353,11 +356,11 @@ void Unk_ov003_0210f504::vf7() {
     unk_50 = unk_4C;
 }
 
-void Unk_ov003_0210f504::vf8() {
+void VehicleSelectScreen::vf8() {
     stateMachine->setNextState(unk_9C);
 }
 
-void Unk_ov003_0210f504::func_0210e5d0() {
+void VehicleSelectScreen::func_0210e5d0() {
     Unk_020538ec* cam = data_020f35e0->func_0203dc64(0)->unk_28;
     VecFx32 eye;
     eye.x = 0x519a;

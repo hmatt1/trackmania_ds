@@ -30,12 +30,12 @@ inline Unk_020069b8_T<Unk_020f35f0>::Unk_020069b8_T() : id(-1) {}
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Unk_020d0734::func_020cff7c (src/unk_020d0734.h has it inline, the key by value; the ROM calls the main module's
+// ShopBlockListScreen::func_020cff7c (src/unk_020d0734.h has it inline, the key by value; the ROM calls the main module's
 // copy). REVISIT: the car passes its own handles without a copy, which the by-value declaration cannot give; declared
 // by its mangled name with the key by reference, as src/unk_ov002_0210f0e8.cpp does.
-extern "C" void _ZN12Unk_020d073413func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E(
+extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E(
     elVisual3d* v, const Unk_020069b8_T<Unk_020f35f0>& key);
-#define setModel _ZN12Unk_020d073413func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E
+#define setModel _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E
 
 struct Unk_020a0210 : Unk_02077374_Sys {
     u8 unk_14[0x28 - 0x14];

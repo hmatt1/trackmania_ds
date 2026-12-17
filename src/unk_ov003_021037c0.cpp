@@ -3,10 +3,10 @@
 // the inline functions of the base class and the derived classes' vf10/vf27/vf28 (ARM).
 //
 // The difficulty menu of a game mode (titles "RaceModeTitle", "PuzzleModeTitle", "PlatformModeTitle" by the menu
-// state's func_ov003_0211bd20): Unk_ov003_02122c64, an abstract class derived from FrontEndMenuScreen
+// state's func_ov003_0211bd20): DifficultySelectScreen, an abstract class derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h), and three classes derived from it, which 0x02042b70 creates (src/unk_02042a10.cpp):
-// Unk_ov003_02103864 (index 0x5d, race, all six difficulties), Unk_ov003_0210383c (0x5e, puzzle) and
-// Unk_ov003_02103814 (0x5f, platform). Its vf25 makes an item per difficulty ("DifficultyPracticeButton" ..
+// RaceDifficultySelectScreen (index 0x5d, race, all six difficulties), PuzzleDifficultySelectScreen (0x5e, puzzle) and
+// PlatformDifficultySelectScreen (0x5f, platform). Its vf25 makes an item per difficulty ("DifficultyPracticeButton" ..
 // "DifficultyExtremeButton", and "DifficultyInsaneButton" while unk_E8 is set); a difficulty the progression tables
 // call locked (isDifficultyLocked) leads to 0x95 (Insane is left out instead), choosing it (vf15/vf16 call vf29) shows a
 // message with the medals still needed; the others get a medal mark (unk_30) from the third save table and the place
@@ -64,21 +64,28 @@ static const char* Unk_ov003_021037c0_title(Unk_027e0c00* o);
 
 
 // REVISIT: named after its vtable (its constructor is inline in the three derived classes' constructors).
-struct Unk_ov003_02122c64 : FrontEndMenuScreen {
+// EVIDENCE: DifficultySelectScreen: the abstract base of a game mode's difficulty menus 0x5d..0x5f: items
+//   "DifficultyPracticeButton" .. "DifficultyExtremeButton" (and "DifficultyInsaneButton"), titles
+//   "RaceModeTitle"/"PuzzleModeTitle"/"PlatformModeTitle", locked ones (isDifficultyLocked) show the medals needed;
+//   back to 0x5c (SoloMenuScreen). Was Unk_ov003_02122c64.
+// EVIDENCE: slots (were vf27..vf29, the derived classes' with them): itemScreen vf27 (where every difficulty
+//   item leads: 0x60, 0x65, 0x66), backScreen vf28 (makeItems' back screen, 0x5c), showLockedMessage vf29
+//   (chooseItem/onConfirmNoItem on a locked item, 0x95: the medals needed into MessageScreen).
+struct DifficultySelectScreen : FrontEndMenuScreen {
     u8 unk_E8;  // the sixth difficulty ("DifficultyInsaneButton") is offered
 
-    Unk_ov003_02122c64(u32 index) : FrontEndMenuScreen(index), unk_E8(0) {}
+    DifficultySelectScreen(u32 index) : FrontEndMenuScreen(index), unk_E8(0) {}
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_ov003_02122c64() {}
+    virtual ~DifficultySelectScreen() {}
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void chooseItem(int i);
     virtual void onConfirmNoItem();
     virtual BOOL onItemChosen(int i);
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
-    virtual u32 vf27() = 0;
-    virtual u32 vf28() = 0;
-    virtual void vf29(u32 text, int level);
+    virtual u32 itemScreen() = 0;
+    virtual u32 backScreen() = 0;
+    virtual void showLockedMessage(u32 text, int level);
 
     void func_02103c70(Unk_ov003_0211113c_Items* items, int level, const char* name);
 };
@@ -93,7 +100,7 @@ static inline const char* Unk_ov003_021037c0_text(const char* name) {
     return func_0208a4a4(t, func_0208a4c8(t, name));
 }
 
-void Unk_ov003_02122c64::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void DifficultySelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     func_02103c70(items, 0, "DifficultyPracticeButton");
     func_02103c70(items, 1, "DifficultyEasyButton");
     func_02103c70(items, 2, "DifficultyMediumButton");
@@ -103,7 +110,7 @@ void Unk_ov003_02122c64::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
         func_02103c70(items, 5, "DifficultyInsaneButton");
     }
     p->unk_10 = 6;
-    p->unk_04 = vf28();
+    p->unk_04 = backScreen();
     p->unk_08 = 1;
     p->unk_0C = 0;
     p->unk_18 = FX32_CONST(7);
@@ -111,8 +118,8 @@ void Unk_ov003_02122c64::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
     p->unk_14 = 1;
 }
 
-void Unk_ov003_02122c64::func_02103c70(Unk_ov003_0211113c_Items* items, int level, const char* name) {
-    u32 next = vf27();
+void DifficultySelectScreen::func_02103c70(Unk_ov003_0211113c_Items* items, int level, const char* name) {
+    u32 next = itemScreen();
     if (level == 6) {
         next = 0x5b;
     }
@@ -161,12 +168,12 @@ void Unk_ov003_02122c64::func_02103c70(Unk_ov003_0211113c_Items* items, int leve
     items->push_back(item);
 }
 
-BOOL Unk_ov003_02122c64::onItemChosen(int i) {
+BOOL DifficultySelectScreen::onItemChosen(int i) {
     func_ov003_0211bd08(data_027e0c00, i);
     return TRUE;
 }
 
-void Unk_ov003_02122c64::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void DifficultySelectScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     Unk_027e0c00* o = data_027e0c00;
     Unk_020ffcac* c = data_020ffcac;
@@ -178,22 +185,22 @@ void Unk_ov003_02122c64::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
                         &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
 }
 
-void Unk_ov003_02122c64::chooseItem(int i) {
+void DifficultySelectScreen::chooseItem(int i) {
     FrontEndMenuScreen::chooseItem(i);
     Unk_020d1c4c* it = &unk_64[i];
     if (it->unk_04 == 0x95) {
-        vf29(it->unk_00, i);
+        showLockedMessage(it->unk_00, i);
     }
 }
 
-void Unk_ov003_02122c64::onConfirmNoItem() {
+void DifficultySelectScreen::onConfirmNoItem() {
     Unk_020d1c4c* it = &unk_64[selected];
     if (it->unk_04 == 0x95) {
-        vf29(it->unk_00, selected);
+        showLockedMessage(it->unk_00, selected);
     }
 }
 
-void Unk_ov003_02122c64::vf29(u32 text, int level) {
+void DifficultySelectScreen::showLockedMessage(u32 text, int level) {
     u32 a;
     u32 b;
     u32 c;
@@ -248,32 +255,38 @@ void Unk_ov003_02122c64::vf29(u32 text, int level) {
     goTo(0x96, 0, 0, 0, 1);
 }
 
-struct Unk_ov003_02103864 : Unk_ov003_02122c64 {
-    Unk_ov003_02103864();
+// EVIDENCE: RaceDifficultySelectScreen: screen 0x5d, DifficultySelectScreen for race: the solo menu's "RaceButton"
+//   leads to it, its items to 0x60 (RaceEnvironmentSelectScreen). Was Unk_ov003_02103864.
+struct RaceDifficultySelectScreen : DifficultySelectScreen {
+    RaceDifficultySelectScreen();
     virtual const char* topScreenBackground();
-    virtual u32 vf27();
-    virtual u32 vf28();
+    virtual u32 itemScreen();
+    virtual u32 backScreen();
 };
 
-struct Unk_ov003_0210383c : Unk_ov003_02122c64 {
-    Unk_ov003_0210383c();
+// EVIDENCE: PuzzleDifficultySelectScreen: screen 0x5e, DifficultySelectScreen for puzzle: the solo menu's
+//   "PuzzleButton" leads to it, its items to 0x65. Was Unk_ov003_0210383c.
+struct PuzzleDifficultySelectScreen : DifficultySelectScreen {
+    PuzzleDifficultySelectScreen();
     virtual const char* topScreenBackground();
-    virtual u32 vf27();
-    virtual u32 vf28();
+    virtual u32 itemScreen();
+    virtual u32 backScreen();
 };
 
-struct Unk_ov003_02103814 : Unk_ov003_02122c64 {
-    Unk_ov003_02103814();
+// EVIDENCE: PlatformDifficultySelectScreen: screen 0x5f, DifficultySelectScreen for platform: the solo menu's
+//   "PlatformButton" leads to it, its items to 0x66. Was Unk_ov003_02103814.
+struct PlatformDifficultySelectScreen : DifficultySelectScreen {
+    PlatformDifficultySelectScreen();
     virtual const char* topScreenBackground();
-    virtual u32 vf27();
-    virtual u32 vf28();
+    virtual u32 itemScreen();
+    virtual u32 backScreen();
 };
 
-Unk_ov003_02103864::Unk_ov003_02103864() : Unk_ov003_02122c64(0x5d) {
+RaceDifficultySelectScreen::RaceDifficultySelectScreen() : DifficultySelectScreen(0x5d) {
     unk_E8 = 1;
 }
-Unk_ov003_0210383c::Unk_ov003_0210383c() : Unk_ov003_02122c64(0x5e) {}
-Unk_ov003_02103814::Unk_ov003_02103814() : Unk_ov003_02122c64(0x5f) {}
+PuzzleDifficultySelectScreen::PuzzleDifficultySelectScreen() : DifficultySelectScreen(0x5e) {}
+PlatformDifficultySelectScreen::PlatformDifficultySelectScreen() : DifficultySelectScreen(0x5f) {}
 
 // The title by the menu state's mode (1 race, 7 puzzle, else platform). Both callers inline it.
 // REVISIT: a static function defined last, for the place of its strings in the pool (right after the inline
@@ -288,13 +301,13 @@ static const char* Unk_ov003_021037c0_title(Unk_027e0c00* o) {
 }
 
 #include <nitro/code32.h>
-inline const char* Unk_ov003_02103864::topScreenBackground() { return "FrontEnd/Screen/RaceTopBG"; }
-inline u32 Unk_ov003_02103864::vf27() { return 0x60; }
-inline u32 Unk_ov003_02103864::vf28() { return 0x5c; }
-inline const char* Unk_ov003_0210383c::topScreenBackground() { return "FrontEnd/Screen/PuzzleTopBG_B"; }
-inline u32 Unk_ov003_0210383c::vf27() { return 0x65; }
-inline u32 Unk_ov003_0210383c::vf28() { return 0x5c; }
-inline const char* Unk_ov003_02103814::topScreenBackground() { return "FrontEnd/Screen/PlatformTopBG_B"; }
-inline u32 Unk_ov003_02103814::vf27() { return 0x66; }
-inline u32 Unk_ov003_02103814::vf28() { return 0x5c; }
+inline const char* RaceDifficultySelectScreen::topScreenBackground() { return "FrontEnd/Screen/RaceTopBG"; }
+inline u32 RaceDifficultySelectScreen::itemScreen() { return 0x60; }
+inline u32 RaceDifficultySelectScreen::backScreen() { return 0x5c; }
+inline const char* PuzzleDifficultySelectScreen::topScreenBackground() { return "FrontEnd/Screen/PuzzleTopBG_B"; }
+inline u32 PuzzleDifficultySelectScreen::itemScreen() { return 0x65; }
+inline u32 PuzzleDifficultySelectScreen::backScreen() { return 0x5c; }
+inline const char* PlatformDifficultySelectScreen::topScreenBackground() { return "FrontEnd/Screen/PlatformTopBG_B"; }
+inline u32 PlatformDifficultySelectScreen::itemScreen() { return 0x66; }
+inline u32 PlatformDifficultySelectScreen::backScreen() { return 0x5c; }
 #include <nitro/codereset.h>

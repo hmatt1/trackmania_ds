@@ -19,11 +19,11 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Unk_020d0734::func_020cff7c (src/unk_020d0734.h has it inline, the key by value; the ROM calls the main module's
+// ShopBlockListScreen::func_020cff7c (src/unk_020d0734.h has it inline, the key by value; the ROM calls the main module's
 // copy). REVISIT: the constructor hands it its own id parameter without a copy (the address its caller passed), which
 // the by-value declaration cannot give; declared by its mangled name with the key by reference (as
 // src/unk_ov003_02115570.cpp declares 0x0203dc64).
-extern "C" void _ZN12Unk_020d073413func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E(
+extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E(
     elVisual3d* v, const Unk_020069b8_T<Unk_020f35f0>& key);
 
 // ---- the unit ----
@@ -60,7 +60,7 @@ static inline void Unk_ov002_0210f624_normalize(VecFx32* v) {
 Unk_ov002_0210f624::Unk_ov002_0210f624(Unk_020a6154* a, int b, int c, Unk_020069b8_T<Unk_020f35f0> id) {
     unk_08 = a;
     unk_04 = new (data_020f56f4) elVisual3d();
-    _ZN12Unk_020d073413func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E(unk_04, id);
+    _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_020069b8_TI12Unk_020f35f0E(unk_04, id);
     func_0210f128((const MtxFx43*)c);
     data_020f35e0->func_0203dc64(0)->func_02057ba4(unk_04);
 }

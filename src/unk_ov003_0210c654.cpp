@@ -1,7 +1,7 @@
 // Overlay 3, 0x0210c654..0x0210c80c (.text), 0x0212444c..0x02124598 (.data): one translation unit, Thumb code but the
 // two background names (ARM).
 //
-// Unk_ov003_0210c7f4, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x88), derived from
+// StatisticsMenuScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x88), derived from
 // FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the statistics (results) menu. Its vf25 makes four items
 // ("StatisticsRaceButton" leading to 0x89, "StatisticsPlatformButton" 0x8a, "StatisticsPuzzleButton" 0x8b,
 // "StatisticsMultiplayerButton" 0x8c), four shown, the first at y 7, step 26, back to screen 0x87 (the profile menu);
@@ -31,22 +31,26 @@ Unk_0208e034* func_020acbd8(Unk_020ffcac* p, const char* s);
 
 // ---- the unit ----
 
-struct Unk_ov003_0210c7f4 : FrontEndMenuScreen {
-    Unk_ov003_0210c7f4();
+// EVIDENCE: StatisticsMenuScreen: screen 0x88, the profile menu's "ProfileStatisticsButton": top
+//   "FrontEnd/Screen/ResultsTopBG", title "StatisticsMenuTitle", items "StatisticsRaceButton" (0x89),
+//   "StatisticsPlatformButton" (0x8a), "StatisticsPuzzleButton" (0x8b), "StatisticsMultiplayerButton" (0x8c). Was
+//   Unk_ov003_0210c7f4.
+struct StatisticsMenuScreen : FrontEndMenuScreen {
+    StatisticsMenuScreen();
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
 };
 
-Unk_ov003_0210c7f4::Unk_ov003_0210c7f4() : FrontEndMenuScreen(0x88) {}
+StatisticsMenuScreen::StatisticsMenuScreen() : FrontEndMenuScreen(0x88) {}
 
-void Unk_ov003_0210c7f4::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void StatisticsMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "StatisticsMenuTitle"));
 }
 
-void Unk_ov003_0210c7f4::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void StatisticsMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("StatisticsRaceButton", 0x89, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("StatisticsPlatformButton", 0x8a, 0, 0, 0, 0));
     items->push_back(Unk_020d1c4c("StatisticsPuzzleButton", 0x8b, 0, 0, 0, 0));
@@ -62,11 +66,11 @@ void Unk_ov003_0210c7f4::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_0210c7f4::bottomScreenBackground() {
+inline const char* StatisticsMenuScreen::bottomScreenBackground() {
     return "FrontEnd/Screen/GenericSixButtonBottomBG";
 }
 
-inline const char* Unk_ov003_0210c7f4::topScreenBackground() {
+inline const char* StatisticsMenuScreen::topScreenBackground() {
     return "FrontEnd/Screen/ResultsTopBG";
 }
 

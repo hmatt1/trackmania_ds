@@ -1,9 +1,9 @@
 // Overlay 3, 0x02119020..0x02119374 (.text), 0x02125988..0x02125b38 (.data): one translation unit, Thumb code but the
 // copies of the inline vf27 (ARM).
 //
-// The shop's track lists: three classes derived from the shop lists' base Unk_ov003_02118444
+// The shop's track lists: three classes derived from the shop lists' base ShopListScreen
 // (src/unk_ov003_0211fbb0.h), one per environment, which 0x02042b70 creates (src/unk_02042a10.cpp):
-// Unk_ov003_0211935c (index 0x84, environment 0), Unk_ov003_0211924c (0x85, 1) and Unk_ov003_0211913c (0x86, 2).
+// ShopTracksStadiumScreen (index 0x84, environment 0), ShopTracksDesertScreen (0x85, 1) and ShopTracksRallyScreen (0x86, 2).
 // vf25 adds the environment's tracks (progression's tracks whose environment is the list's, the base's vf28 of kind
 // 0) and goes back to the shop's environment menu (0x7d); vf27 is the title "ShopTracksButton". vf17 makes the next
 // environment the menu state's and goes to its list; vf18 goes to a skin list (0x81..0x83).
@@ -38,108 +38,114 @@ void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
 
 #include <nitro/code32.h>
 
-struct Unk_ov003_0211935c : Unk_ov003_02118444 {
-    Unk_ov003_0211935c();
-    virtual ~Unk_ov003_0211935c();
+// EVIDENCE: ShopTracksStadiumScreen: screen 0x84, the tracks of environment 0: ShopTracksEnvironmentScreen's
+//   "EnvironmentStadiumButton" leads to it; title "ShopTracksButton". Was Unk_ov003_0211935c.
+struct ShopTracksStadiumScreen : ShopListScreen {
+    ShopTracksStadiumScreen();
+    virtual ~ShopTracksStadiumScreen();
     virtual void vf17();
     virtual void vf18();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
-    virtual const char* vf27() { return "ShopTracksButton"; }
+    virtual const char* listTitle() { return "ShopTracksButton"; }
 };
 
-struct Unk_ov003_0211924c : Unk_ov003_02118444 {
-    Unk_ov003_0211924c();
-    virtual ~Unk_ov003_0211924c();
+// EVIDENCE: ShopTracksDesertScreen: screen 0x85, the tracks of environment 1 ("EnvironmentDesertButton" of 0x7d);
+//   title "ShopTracksButton". Was Unk_ov003_0211924c.
+struct ShopTracksDesertScreen : ShopListScreen {
+    ShopTracksDesertScreen();
+    virtual ~ShopTracksDesertScreen();
     virtual void vf17();
     virtual void vf18();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
-    virtual const char* vf27() { return "ShopTracksButton"; }
+    virtual const char* listTitle() { return "ShopTracksButton"; }
 };
 
-struct Unk_ov003_0211913c : Unk_ov003_02118444 {
-    Unk_ov003_0211913c();
-    virtual ~Unk_ov003_0211913c();
+// EVIDENCE: ShopTracksRallyScreen: screen 0x86, the tracks of environment 2 ("EnvironmentRallyButton" of 0x7d);
+//   title "ShopTracksButton". Was Unk_ov003_0211913c.
+struct ShopTracksRallyScreen : ShopListScreen {
+    ShopTracksRallyScreen();
+    virtual ~ShopTracksRallyScreen();
     virtual void vf17();
     virtual void vf18();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
-    virtual const char* vf27() { return "ShopTracksButton"; }
+    virtual const char* listTitle() { return "ShopTracksButton"; }
 };
 
 #include <nitro/codereset.h>
 
-Unk_ov003_0211935c::Unk_ov003_0211935c() : Unk_ov003_02118444(0x84) {}
+ShopTracksStadiumScreen::ShopTracksStadiumScreen() : ShopListScreen(0x84) {}
 
-Unk_ov003_0211935c::~Unk_ov003_0211935c() {}
+ShopTracksStadiumScreen::~ShopTracksStadiumScreen() {}
 
-void Unk_ov003_0211935c::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    Unk_ov003_02118444::makeItems(items, p);
+void ShopTracksStadiumScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7d;
     s32 n = progression->trackCount;
     for (int i = 0; i < n; i++) {
         if (getTrackShopEntry(progression, i)->environment == 0) {
-            vf28(items, 0, i);
+            addShopItem(items, 0, i);
         }
     }
 }
 
-void Unk_ov003_0211935c::vf18() {
+void ShopTracksStadiumScreen::vf18() {
     func_0209763c(0x81, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-void Unk_ov003_0211935c::vf17() {
+void ShopTracksStadiumScreen::vf17() {
     func_ov003_0211bd18(data_027e0c00, 1);
     func_0209763c(0x85, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-Unk_ov003_0211924c::Unk_ov003_0211924c() : Unk_ov003_02118444(0x85) {}
+ShopTracksDesertScreen::ShopTracksDesertScreen() : ShopListScreen(0x85) {}
 
-Unk_ov003_0211924c::~Unk_ov003_0211924c() {}
+ShopTracksDesertScreen::~ShopTracksDesertScreen() {}
 
-void Unk_ov003_0211924c::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    Unk_ov003_02118444::makeItems(items, p);
+void ShopTracksDesertScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7d;
     s32 n = progression->trackCount;
     for (int i = 0; i < n; i++) {
         if (getTrackShopEntry(progression, i)->environment == 1) {
-            vf28(items, 0, i);
+            addShopItem(items, 0, i);
         }
     }
 }
 
-void Unk_ov003_0211924c::vf18() {
+void ShopTracksDesertScreen::vf18() {
     func_0209763c(0x82, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-void Unk_ov003_0211924c::vf17() {
+void ShopTracksDesertScreen::vf17() {
     func_ov003_0211bd18(data_027e0c00, 2);
     func_0209763c(0x86, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-Unk_ov003_0211913c::Unk_ov003_0211913c() : Unk_ov003_02118444(0x86) {}
+ShopTracksRallyScreen::ShopTracksRallyScreen() : ShopListScreen(0x86) {}
 
-Unk_ov003_0211913c::~Unk_ov003_0211913c() {}
+ShopTracksRallyScreen::~ShopTracksRallyScreen() {}
 
-void Unk_ov003_0211913c::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    Unk_ov003_02118444::makeItems(items, p);
+void ShopTracksRallyScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7d;
     s32 n = progression->trackCount;
     for (int i = 0; i < n; i++) {
         if (getTrackShopEntry(progression, i)->environment == 2) {
-            vf28(items, 0, i);
+            addShopItem(items, 0, i);
         }
     }
 }
 
-void Unk_ov003_0211913c::vf18() {
+void ShopTracksRallyScreen::vf18() {
     func_0209763c(0x83, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-void Unk_ov003_0211913c::vf17() {
+void ShopTracksRallyScreen::vf17() {
     func_ov003_0211bd18(data_027e0c00, 0);
     func_0209763c(0x84, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);

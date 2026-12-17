@@ -1,7 +1,7 @@
 // Overlay 3, 0x0211c938..0x0211d3f4 (.text), 0x02121b44..0x02121b5c (.init), 0x02121c40..0x02121c44 (.ctor),
 // 0x021266bc..0x021268a4 (.data), 0x02126e90..0x02126e98 (.bss): one translation unit, Thumb.
 //
-// The name entry: Unk_ov003_0211d388 (index 8), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h), the
+// The name entry: NameEntryScreen (index 8), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h), the
 // overlay's twin of the editor's src/unk_020caeec.cpp. unk_64 is the name (at most unk_80 characters, unk_7C typed)
 // with a keyboard node (unk_88) of data_020ffcac's; vf8 keeps the name as it was (unk_6F) and makes the text node
 // (unk_58) that shows it; vf7 types the keys into it (0x100 a space, 0x102 deletes, 0x101 the keyboard's vf7, 1000
@@ -94,7 +94,10 @@ Unk_Ptr<Unk_0208e034> func_020cb6e4(Unk_020aca90* p);
 
 // ---- the unit ----
 
-struct Unk_ov003_0211d388 : FrontEndScreen {
+// EVIDENCE: NameEntryScreen: screen 8, the profile menu's "ProfileNameButton": a keyboard node and the name typed,
+//   checks the cheat names ("CheatUnlockMsgTracks", "CheatUnlockMsgBlocks", ...) and stores the name in the
+//   profile; the twin of the editor's name entry (src/unk_020caeec.cpp). Was Unk_ov003_0211d388.
+struct NameEntryScreen : FrontEndScreen {
     Unk_Ptr<Unk_0208fd8c> unk_58;  // the name's text node
     s32 unk_5C;                    // the screen to go on to
     s32 unk_60;                    // the graphics manager's mode before
@@ -106,8 +109,8 @@ struct Unk_ov003_0211d388 : FrontEndScreen {
     u8 unk_85;                     // store the name in the profile
     Unk_Ptr<Unk_020aca90> unk_88;  // the keyboard
 
-    Unk_ov003_0211d388();
-    virtual ~Unk_ov003_0211d388();
+    NameEntryScreen();
+    virtual ~NameEntryScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void updateScreen(int arg);
@@ -121,8 +124,8 @@ struct Unk_ov003_0211d388 : FrontEndScreen {
 // The text's place.
 static Unk_Vec2 s_pos(FX32_CONST(128), FX32_CONST(146));
 
-static inline Unk_ov003_0211d388* Unk_ov003_0211c938_screen() {
-    return (Unk_ov003_0211d388*)stateMachine->getState(8);
+static inline NameEntryScreen* Unk_ov003_0211c938_screen() {
+    return (NameEntryScreen*)stateMachine->getState(8);
 }
 
 static inline Unk_0203ddb0* Unk_ov003_0211c938_getInstance() {
@@ -137,7 +140,7 @@ static inline char* Unk_ov003_0211c938_name(SaveTables* q) {
     return ((Unk_ov003_0211c938_Profile*)q->tables[q->profile * 3].table)->unk_2D;
 }
 
-Unk_ov003_0211d388::Unk_ov003_0211d388()
+NameEntryScreen::NameEntryScreen()
     : FrontEndScreen(8), unk_5C(0x98), unk_60(-1), unk_7C(0), unk_80(10), unk_84(0), unk_85(0),
       unk_88((Unk_020aca90*)0) {
     for (u32 i = 0; i < 11; i++) {
@@ -145,11 +148,11 @@ Unk_ov003_0211d388::Unk_ov003_0211d388()
     }
 }
 
-Unk_ov003_0211d388::~Unk_ov003_0211d388() {
+NameEntryScreen::~NameEntryScreen() {
     unk_88 = (Unk_020aca90*)0;
 }
 
-void Unk_ov003_0211d388::enter(int arg) {
+void NameEntryScreen::enter(int arg) {
     Unk_020dd5c8* g = data_020e54c4;
     unk_60 = g->vf3();
     g->vf2(4);
@@ -166,7 +169,7 @@ void Unk_ov003_0211d388::enter(int arg) {
     }
 }
 
-void Unk_ov003_0211d388::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void NameEntryScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020aca90* keys;
     Unk_0208fd8c* text;
     Unk_020ffc08* m = data_020ffc08;
@@ -202,7 +205,7 @@ void Unk_ov003_0211d388::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     }
 }
 
-void Unk_ov003_0211d388::updateScreen(int arg) {
+void NameEntryScreen::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 r = func_020d06f4().ptr->func_020901f8();
     switch (r) {
@@ -267,15 +270,15 @@ void Unk_ov003_0211d388::updateScreen(int arg) {
     }
 }
 
-const char* Unk_ov003_0211d388::topScreenBackground() {
+const char* NameEntryScreen::topScreenBackground() {
     return "FrontEnd/Screen/NameEntryTopBG";
 }
 
-const char* Unk_ov003_0211d388::bottomScreenBackground() {
+const char* NameEntryScreen::bottomScreenBackground() {
     return "FrontEnd/Screen/NameEntryBottomBG";
 }
 
-void Unk_ov003_0211d388::leave(int arg) {
+void NameEntryScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
     unk_58 = (Unk_0208fd8c*)0;
     unk_80 = 10;
@@ -329,7 +332,7 @@ u8 func_ov003_0211cbc8() {
 }
 }
 
-BOOL Unk_ov003_0211d388::func_0211c938() {
+BOOL NameEntryScreen::func_0211c938() {
     if (func_0208a390((char*)unk_64) == 0) {
         return FALSE;
     }

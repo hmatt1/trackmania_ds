@@ -1,6 +1,6 @@
 // Overlay 3, 0x0211bf74..0x0211c938 (.text), 0x021265a8..0x021266bc (.data): one translation unit, Thumb.
 //
-// Unk_ov003_0211c330, the splash screens (one of the classes 0x02042b70 creates, src/unk_02042a10.cpp), derived
+// SplashScreen, the splash screens (one of the classes 0x02042b70 creates, src/unk_02042a10.cpp), derived
 // from GameState directly. Its constructor fills a vector of records (a picture or a video for each screen, the
 // time shown, whether a press skips it) by the region (data_020f35e0's func_0203e0a0); vf4 runs them, fading the
 // screens' brightness (data_020ffc44) between them and the backgrounds through the cross-fader (data_027e0bfc), and
@@ -75,7 +75,10 @@ struct Unk_ov003_0211bf74_Rec {
         : unk_00(a), unk_04(b), unk_08(t), unk_0C(video), unk_0D(skip) {}
 };
 
-struct Unk_ov003_0211c330 : GameState {
+// EVIDENCE: SplashScreen: the splash screens ("LBNintendo/Screen/LBNintendo", "Focus/Screen/FocusSplash",
+//   "Focus/Screen/Nadeo", "Firebrand/Screen/Firebrand", by region), shown one after another, then state 1
+//   (FrontEndEntryState). Was Unk_ov003_0211c330.
+struct SplashScreen : GameState {
     typedef Unk_ov003_0211bf74_Rec Rec;
 
     s32 unk_10;  // 0: fading in, 1: shown, 2: fading out
@@ -84,8 +87,8 @@ struct Unk_ov003_0211c330 : GameState {
     u8 unk_24;           // a video is playing
     Unk_020437a0 unk_28;  // the time shown
 
-    Unk_ov003_0211c330();
-    virtual ~Unk_ov003_0211c330();
+    SplashScreen();
+    virtual ~SplashScreen();
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
@@ -93,7 +96,7 @@ struct Unk_ov003_0211c330 : GameState {
     void func_0211bf74(const Rec* rec, BOOL fade);
 };
 
-Unk_ov003_0211c330::Unk_ov003_0211c330() : GameState(2, 1), unk_10(0) {
+SplashScreen::SplashScreen() : GameState(2, 1), unk_10(0) {
     unk_20 = 0;
     unk_24 = 0;
     unk_28.unk_00 = 0;
@@ -116,15 +119,15 @@ Unk_ov003_0211c330::Unk_ov003_0211c330() : GameState(2, 1), unk_10(0) {
     }
 }
 
-Unk_ov003_0211c330::~Unk_ov003_0211c330() {}
+SplashScreen::~SplashScreen() {}
 
-void Unk_ov003_0211c330::enter(int arg) {
+void SplashScreen::enter(int arg) {
     func_0211bf74(&unk_14[unk_20], FALSE);
     func_02091a58(data_020ffc44, 0x3f, 0x3f, 0xf6);
     unk_10 = 0;
 }
 
-void Unk_ov003_0211c330::update(int arg) {
+void SplashScreen::update(int arg) {
     Unk_027e0bfc* f = data_027e0bfc;
     func_ov003_02115570(f);
     switch (unk_10) {
@@ -169,11 +172,11 @@ void Unk_ov003_0211c330::update(int arg) {
     }
 }
 
-void Unk_ov003_0211c330::leave(int arg) {
+void SplashScreen::leave(int arg) {
     data_020e54c4->vf44();
 }
 
-void Unk_ov003_0211c330::func_0211c0a4(BOOL last) {
+void SplashScreen::func_0211c0a4(BOOL last) {
     unk_28.unk_00 = 0;
     if (unk_24) {
         data_020f363c->vf3();
@@ -195,7 +198,7 @@ void Unk_ov003_0211c330::func_0211c0a4(BOOL last) {
     unk_10 = 0;
 }
 
-void Unk_ov003_0211c330::func_0211bf74(const Rec* rec, BOOL fade) {
+void SplashScreen::func_0211bf74(const Rec* rec, BOOL fade) {
     Unk_020dd5c8* g = data_020e54c4;
     Unk_027e0bfc* f = data_027e0bfc;
     g->vf44();

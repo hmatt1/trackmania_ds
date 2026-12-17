@@ -1,13 +1,13 @@
 // Overlay 3, 0x021189d4..0x02119020 (.text), 0x021257e4..0x02125988 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The shop's skin lists: three classes derived from Unk_ov003_0211e1b0 (src/unk_ov003_0211e1b0.h), one per car,
-// which 0x02042b70 creates (src/unk_02042a10.cpp): Unk_ov003_02119000 (index 0x81, car 0), Unk_ov003_02118df8 (0x82,
-// car 1) and Unk_ov003_02118bf0 (0x83, car 2). The constructor sets the car (unk_E8); vf25 adds the car's skins
+// The shop's skin lists: three classes derived from ShopSkinListScreen (src/unk_ov003_0211e1b0.h), one per car,
+// which 0x02042b70 creates (src/unk_02042a10.cpp): ShopSkinsStadiumScreen (index 0x81, car 0), ShopSkinsDesertScreen (0x82,
+// car 1) and ShopSkinsRallyScreen (0x83, car 2). The constructor sets the car (unk_E8); vf25 adds the car's skins
 // (progression's skins whose car is the list's, the base's vf28 of kind 2) and goes back to 0x7c; vf27 is the title
 // "ShopSkinsButton". vf17 makes the next car the menu state's and goes to its list; vf18 goes to a block list
 // (0x7e..0x80).
-// The object starts with the copies of the inline functions (the three vf27, then Unk_ov003_0211e1b0's vf10 and vf11,
+// The object starts with the copies of the inline functions (the three vf27, then ShopSkinListScreen's vf10 and vf11,
 // which the link keeps here), then the Thumb functions in the reverse of their order here. The destructors are out
 // of line; their D2 is not used and the link drops it, as the constructors' C2.
 // See docs/2026-12-10_object_ov003_021189d4_notes.md. Names are placeholders except where the code shows what a thing
@@ -46,114 +46,120 @@ void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
 
 #include <nitro/code32.h>
 
-struct Unk_ov003_02119000 : Unk_ov003_0211e1b0 {
-    Unk_ov003_02119000();
-    virtual ~Unk_ov003_02119000();
+// EVIDENCE: ShopSkinsStadiumScreen: screen 0x81, the skins of car 0: ShopSkinsEnvironmentScreen's
+//   "EnvironmentStadiumButton" leads to it; title "ShopSkinsButton". Was Unk_ov003_02119000.
+struct ShopSkinsStadiumScreen : ShopSkinListScreen {
+    ShopSkinsStadiumScreen();
+    virtual ~ShopSkinsStadiumScreen();
     virtual void vf17();
     virtual void vf18();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
-    virtual const char* vf27() { return "ShopSkinsButton"; }
+    virtual const char* listTitle() { return "ShopSkinsButton"; }
 };
 
-struct Unk_ov003_02118df8 : Unk_ov003_0211e1b0 {
-    Unk_ov003_02118df8();
-    virtual ~Unk_ov003_02118df8();
+// EVIDENCE: ShopSkinsDesertScreen: screen 0x82, the skins of car 1 ("EnvironmentDesertButton" of 0x7c); title
+//   "ShopSkinsButton". Was Unk_ov003_02118df8.
+struct ShopSkinsDesertScreen : ShopSkinListScreen {
+    ShopSkinsDesertScreen();
+    virtual ~ShopSkinsDesertScreen();
     virtual void vf17();
     virtual void vf18();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
-    virtual const char* vf27() { return "ShopSkinsButton"; }
+    virtual const char* listTitle() { return "ShopSkinsButton"; }
 };
 
-struct Unk_ov003_02118bf0 : Unk_ov003_0211e1b0 {
-    Unk_ov003_02118bf0();
-    virtual ~Unk_ov003_02118bf0();
+// EVIDENCE: ShopSkinsRallyScreen: screen 0x83, the skins of car 2 ("EnvironmentRallyButton" of 0x7c); title
+//   "ShopSkinsButton". Was Unk_ov003_02118bf0.
+struct ShopSkinsRallyScreen : ShopSkinListScreen {
+    ShopSkinsRallyScreen();
+    virtual ~ShopSkinsRallyScreen();
     virtual void vf17();
     virtual void vf18();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
-    virtual const char* vf27() { return "ShopSkinsButton"; }
+    virtual const char* listTitle() { return "ShopSkinsButton"; }
 };
 
 #include <nitro/codereset.h>
 
-Unk_ov003_02119000::Unk_ov003_02119000() : Unk_ov003_0211e1b0(0x81) {
+ShopSkinsStadiumScreen::ShopSkinsStadiumScreen() : ShopSkinListScreen(0x81) {
     unk_E8 = 0;
 }
 
-Unk_ov003_02119000::~Unk_ov003_02119000() {}
+ShopSkinsStadiumScreen::~ShopSkinsStadiumScreen() {}
 
-void Unk_ov003_02119000::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    Unk_ov003_02118444::makeItems(items, p);
+void ShopSkinsStadiumScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7c;
     s32 n = progression->skinCount;
     for (int i = 0; i < n; i++) {
         if (getSkinShopEntry(progression, i)->car == 0) {
-            vf28(items, 2, i);
+            addShopItem(items, 2, i);
         }
     }
 }
 
-void Unk_ov003_02119000::vf18() {
+void ShopSkinsStadiumScreen::vf18() {
     func_0209763c(0x7e, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-void Unk_ov003_02119000::vf17() {
+void ShopSkinsStadiumScreen::vf17() {
     func_ov003_0211bd18(data_027e0c00, 1);
     func_0209763c(0x82, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-Unk_ov003_02118df8::Unk_ov003_02118df8() : Unk_ov003_0211e1b0(0x82) {
+ShopSkinsDesertScreen::ShopSkinsDesertScreen() : ShopSkinListScreen(0x82) {
     unk_E8 = 1;
 }
 
-Unk_ov003_02118df8::~Unk_ov003_02118df8() {}
+ShopSkinsDesertScreen::~ShopSkinsDesertScreen() {}
 
-void Unk_ov003_02118df8::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    Unk_ov003_02118444::makeItems(items, p);
+void ShopSkinsDesertScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7c;
     s32 n = progression->skinCount;
     for (int i = 0; i < n; i++) {
         if (getSkinShopEntry(progression, i)->car == 1) {
-            vf28(items, 2, i);
+            addShopItem(items, 2, i);
         }
     }
 }
 
-void Unk_ov003_02118df8::vf18() {
+void ShopSkinsDesertScreen::vf18() {
     func_0209763c(0x7f, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-void Unk_ov003_02118df8::vf17() {
+void ShopSkinsDesertScreen::vf17() {
     func_ov003_0211bd18(data_027e0c00, 2);
     func_0209763c(0x83, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-Unk_ov003_02118bf0::Unk_ov003_02118bf0() : Unk_ov003_0211e1b0(0x83) {
+ShopSkinsRallyScreen::ShopSkinsRallyScreen() : ShopSkinListScreen(0x83) {
     unk_E8 = 2;
 }
 
-Unk_ov003_02118bf0::~Unk_ov003_02118bf0() {}
+ShopSkinsRallyScreen::~ShopSkinsRallyScreen() {}
 
-void Unk_ov003_02118bf0::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    Unk_ov003_02118444::makeItems(items, p);
+void ShopSkinsRallyScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+    ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7c;
     s32 n = progression->skinCount;
     for (int i = 0; i < n; i++) {
         if (getSkinShopEntry(progression, i)->car == 2) {
-            vf28(items, 2, i);
+            addShopItem(items, 2, i);
         }
     }
 }
 
-void Unk_ov003_02118bf0::vf18() {
+void ShopSkinsRallyScreen::vf18() {
     func_0209763c(0x80, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-void Unk_ov003_02118bf0::vf17() {
+void ShopSkinsRallyScreen::vf17() {
     func_ov003_0211bd18(data_027e0c00, 0);
     func_0209763c(0x81, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);

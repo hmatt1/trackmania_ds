@@ -1,7 +1,7 @@
 // Overlay 3, 0x02105194..0x02106f30 (.text), 0x02123690..0x021237b0 (.data): one translation unit, Thumb code but
 // the implicit destructor's copies, those of vf10 and vf11 and the vector's template copy (ARM).
 //
-// The multiplayer records screen: Unk_ov003_02106e70 (index 0x4b), derived from FrontEndScreen
+// The multiplayer records screen: MultiplayerRecordsScreen (index 0x4b), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Top "FE/Screen/ReputationRecordsTopBG", bottom "FE/Screen/GenericBottomBG", title
 // "ButtonMultiRecords". For each opponent in unk_58 it shows the championships and the races won, lost and played,
 // the player's name against the opponent's ("Versus"); the arrows (keys 1008, 1009) go through the opponents, 1001
@@ -66,7 +66,10 @@ struct Unk_ov003_02106e70_Rec {
     s32 unk_20;  // championships lost
 };
 
-struct Unk_ov003_02106e70 : FrontEndScreen {
+// EVIDENCE: MultiplayerRecordsScreen: screen 0x4b: top "FE/Screen/ReputationRecordsTopBG", title
+//   "ButtonMultiRecords", per opponent "Championship", races won/lost/played, "Versus"; "NoMPRec" when there are
+//   none. Was Unk_ov003_02106e70.
+struct MultiplayerRecordsScreen : FrontEndScreen {
     std::vector<Unk_ov003_02106e70_Rec> unk_58;  // the opponents
     s32 unk_64;                                  // the one shown
     s32 unk_68;                                  // how many
@@ -88,7 +91,7 @@ struct Unk_ov003_02106e70 : FrontEndScreen {
     Unk_Ptr<Unk_0208fd8c> unk_A8;  // the opponent's
     Unk_Ptr<Unk_0208fd8c> unk_AC;  // REVISIT: not used here; its type is a guess
 
-    Unk_ov003_02106e70();
+    MultiplayerRecordsScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
     virtual void updateScreen(int arg);
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
@@ -113,9 +116,9 @@ static inline char* Unk_ov003_02105194_name() {
     return ((Unk_ov003_02106e70_Profile*)q->tables[q->profile * 3].table)->unk_2D;
 }
 
-Unk_ov003_02106e70::Unk_ov003_02106e70() : FrontEndScreen(0x4b), unk_64(-1), unk_68(0) {}
+MultiplayerRecordsScreen::MultiplayerRecordsScreen() : FrontEndScreen(0x4b), unk_64(-1), unk_68(0) {}
 
-void Unk_ov003_02106e70::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020ffc08* m = data_020ffc08;
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "ButtonMultiRecords"));
     b.ptr->func_0209073c(func_020acd98(data_020ffcac, 0x19));
@@ -192,7 +195,7 @@ void Unk_ov003_02106e70::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     }
 }
 
-void Unk_ov003_02106e70::updateScreen(int arg) {
+void MultiplayerRecordsScreen::updateScreen(int arg) {
     func_020d0714().ptr->func_020901f8();
     s32 key = func_020d06f4().ptr->func_020901f8();
     switch (key) {
@@ -224,7 +227,7 @@ void Unk_ov003_02106e70::updateScreen(int arg) {
     }
 }
 
-void Unk_ov003_02106e70::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void MultiplayerRecordsScreen::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     unk_9C = (Unk_0208e034*)0;
     unk_A0 = (Unk_0208e034*)0;
     unk_74 = (Unk_0208fd8c*)0;
@@ -246,7 +249,7 @@ void Unk_ov003_02106e70::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08
     none.swap(unk_58);
 }
 
-void Unk_ov003_02106e70::func_0210597c(s32 i) {
+void MultiplayerRecordsScreen::func_0210597c(s32 i) {
     char* name = Unk_ov003_02105194_name();
     char buf[20];
     unk_64 = i;
@@ -278,16 +281,16 @@ void Unk_ov003_02106e70::func_0210597c(s32 i) {
 
 // REVISIT: no such function is in the ROM (nothing refers to it, so the link drops it): unk_58 was filled somewhere,
 // and the vector's growth code that needs ends the string pool with "vector length error", as in the ROM.
-void Unk_ov003_02106e70::func_push_standin(const Unk_ov003_02106e70_Rec& r) {
+void MultiplayerRecordsScreen::func_push_standin(const Unk_ov003_02106e70_Rec& r) {
     unk_58.push_back(r);
 }
 
 #include <nitro/code32.h>
 
-inline const char* Unk_ov003_02106e70::bottomScreenBackground() {
+inline const char* MultiplayerRecordsScreen::bottomScreenBackground() {
     return "FE/Screen/GenericBottomBG";
 }
 
-inline const char* Unk_ov003_02106e70::topScreenBackground() {
+inline const char* MultiplayerRecordsScreen::topScreenBackground() {
     return "FE/Screen/ReputationRecordsTopBG";
 }

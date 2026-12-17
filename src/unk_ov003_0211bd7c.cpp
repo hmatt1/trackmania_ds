@@ -1,7 +1,7 @@
 // Overlay 3, 0x0211bd7c..0x0211bf74 (.text), 0x02126488..0x021265a8 (.data): one translation unit, Thumb code but the
 // copies of the inline functions (ARM).
 //
-// The time of day menu ("DaytimeMenuTitle"): Unk_ov003_0211bf5c (index 0x69), derived from FrontEndMenuScreen
+// The time of day menu ("DaytimeMenuTitle"): TimeOfDayMenuScreen (index 0x69), derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h). Its vf25 makes three items ("DaytimeSunriseButton", "DaytimeDaytimButton",
 // "DaytimeSunsetButton"), each leading to 0x5b, three shown, back to 99 (the last of the environment menus); its vf23
 // stores the chosen time (0..2) in the menu state (func_ov003_0211bc90).
@@ -33,10 +33,13 @@ void func_ov003_0211bc90(Unk_027e0c00* o, s32 v);
 
 // ---- the unit ----
 
-struct Unk_ov003_0211bf5c : FrontEndMenuScreen {
-    Unk_ov003_0211bf5c();
+// EVIDENCE: TimeOfDayMenuScreen: screen 0x69: top "FrontEnd/Screen/SunsetTopBG", title "DaytimeMenuTitle", items
+//   "DaytimeSunriseButton"/"DaytimeDaytimButton"/"DaytimeSunsetButton" (to 0x5b), back to 99
+//   (EditorEnvironmentSelectScreen). Was Unk_ov003_0211bf5c.
+struct TimeOfDayMenuScreen : FrontEndMenuScreen {
+    TimeOfDayMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_ov003_0211bf5c() {}
+    virtual ~TimeOfDayMenuScreen() {}
     virtual void makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b);
     // REVISIT: vf11 declared before vf10 for the order of their copies and strings (vf11's first in the ROM).
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
@@ -47,9 +50,9 @@ struct Unk_ov003_0211bf5c : FrontEndMenuScreen {
 
 #include <nitro/codereset.h>
 
-Unk_ov003_0211bf5c::Unk_ov003_0211bf5c() : FrontEndMenuScreen(0x69) {}
+TimeOfDayMenuScreen::TimeOfDayMenuScreen() : FrontEndMenuScreen(0x69) {}
 
-void Unk_ov003_0211bf5c::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void TimeOfDayMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     items->push_back(Unk_020d1c4c("DaytimeSunriseButton", 0x5b, 2, 0, 0, 0));
     items->push_back(Unk_020d1c4c("DaytimeDaytimButton", 0x5b, 2, 0, 0, 0));
     items->push_back(Unk_020d1c4c("DaytimeSunsetButton", 0x5b, 2, 0, 0, 0));
@@ -62,7 +65,7 @@ void Unk_ov003_0211bf5c::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02
     p->unk_14 = 1;
 }
 
-BOOL Unk_ov003_0211bf5c::onItemChosen(int i) {
+BOOL TimeOfDayMenuScreen::onItemChosen(int i) {
     Unk_027e0c00* o = data_027e0c00;
     switch (i) {
     case 0:
@@ -80,7 +83,7 @@ BOOL Unk_ov003_0211bf5c::onItemChosen(int i) {
     return TRUE;
 }
 
-void Unk_ov003_0211bf5c::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
+void TimeOfDayMenuScreen::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     a.ptr->func_0209073c(func_020acbd8(data_020ffcac, "DaytimeMenuTitle"));
 }
