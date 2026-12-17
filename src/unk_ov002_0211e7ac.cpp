@@ -36,7 +36,7 @@ struct Unk_020e03b8_V {
     Unk_020e03b8_V() : unk_04(1) {}
     virtual ~Unk_020e03b8_V() {}
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     Unk_02053a78* t) = 0;
+                     LuaRef* t) = 0;
 };
 
 // The kept objects by name (src/unk_02074d0c.cpp, 0x18 bytes); only what this file calls.
@@ -56,7 +56,7 @@ struct Unk_020a6f64 : Unk_020e03b8_V {
     Unk_020a6f64(s32 kind);
     virtual ~Unk_020a6f64();
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     Unk_02053a78* t);
+                     LuaRef* t);
 };
 
 // Overlay 2's "SoundSource" handler (12 bytes; 0x0211e660..0x0211e7ac is its object).
@@ -66,7 +66,7 @@ struct Unk_ov002_0211e76c : Unk_020e03b8_V {
     Unk_ov002_0211e76c();
     virtual ~Unk_ov002_0211e76c();
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     Unk_02053a78* t);
+                     LuaRef* t);
 };
 
 // Overlay 2's "FOV" handler (8 bytes; its object is 0x021239c8..0x02123a88, vtable 0x0212dcb8). Its constructor is
@@ -75,7 +75,7 @@ struct Unk_ov002_021239c8 : Unk_020e03b8_V {
     Unk_ov002_021239c8() {}
     virtual ~Unk_ov002_021239c8();
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     Unk_02053a78* t);
+                     LuaRef* t);
 };
 
 // The box (src/unk_020a6218.cpp).
@@ -312,7 +312,7 @@ Unk_020fbef4 Unk_020a6b5c_Pool<T>::s_pool(0x38, "gaTrigger");
 // REVISIT: a function template stands for the four separate "CullIndex" strings (the strings of an inline function
 // with external linkage are data items of their own, one pair per instance); what the original had is not known.
 template <class T>
-inline void Unk_ov002_0211e7ac_setCull(T* g, Unk_02053a78* t) {
+inline void Unk_ov002_0211e7ac_setCull(T* g, LuaRef* t) {
     if (t->has("CullIndex")) {
         int i = t->getNumber("CullIndex");
         if (i >= 0) {
@@ -325,14 +325,14 @@ inline void Unk_ov002_0211e7ac_setCull(T* g, Unk_02053a78* t) {
 struct Unk_ov002_0211eb14 : Unk_020e03b8_V {
     virtual ~Unk_ov002_0211eb14();
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     Unk_02053a78* t);
+                     LuaRef* t);
 };
 
 // The "ChallengeFinishBox" handler (vtable 0x0212d92c): a box trigger.
 struct Unk_ov002_0211eb5c : Unk_020e03b8_V {
     virtual ~Unk_ov002_0211eb5c();
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     Unk_02053a78* t);
+                     LuaRef* t);
 };
 
 // What the list holds. REVISIT: its callers (0x021103fc, 0x021105a8, 0x0211086c) are not decompiled.
@@ -358,7 +358,7 @@ Unk_027e0bb0* data_027e0bb0;
 extern "C" void func_ov002_0211e7ac(Unk_027e0bb0* p);
 
 BOOL Unk_ov002_0211eb5c::vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                                Unk_02053a78* t) {
+                                LuaRef* t) {
     MtxFx43 m;
     m.m[3][0] = pos->x;
     m.m[3][1] = pos->y;
@@ -379,7 +379,7 @@ BOOL Unk_ov002_0211eb5c::vf2(const char* name, const VecFx32* pos, const VecFx32
 }
 
 BOOL Unk_ov002_0211eb14::vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                                Unk_02053a78* t) {
+                                LuaRef* t) {
     MtxFx43 m;
     m.m[3][0] = pos->x;
     m.m[3][1] = pos->y;

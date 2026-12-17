@@ -540,9 +540,9 @@ extern "C" void func_ov002_02120fa8(Unk_027e0bb8* self) {
     snprintf(trackName, sizeof(trackName), "%s_%s", env, tod);
     Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_020069b8_T<Unk_020f3608>("config/tracks"));
     {
-        Unk_02053a78 tracks = script->getGlobal("tracks");
-        for (Unk_02053a78 key = tracks.first(); !key.isNilType(); key = tracks.next(key)) {
-            Unk_02053a78 val = tracks.get(key);
+        LuaRef tracks = script->getGlobal("tracks");
+        for (LuaRef key = tracks.first(); !key.isNilType(); key = tracks.next(key)) {
+            LuaRef val = tracks.get(key);
             if (Unk_020069b8_T<Unk_020e54cc>(key.toString()) == Unk_020069b8_T<Unk_020e54cc>(trackName)) {
                 self->unk_1C.unk_00 = val.getNumber(0);
                 self->unk_1C.unk_04 = val.getNumber(1);

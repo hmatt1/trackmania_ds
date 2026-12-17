@@ -49,7 +49,7 @@ void func_020910bc(Unk_020ffc08* m, const Unk_02044310& path, const Unk_H& h, Un
                    u32 count) {
     Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(path);
     for (u32 i = 0; i < 5; i++) {
-        Unk_02053a78 font = obj->getGlobal(data_020e1298[i]);
+        LuaRef font = obj->getGlobal(data_020e1298[i]);
         Unk_H res(font.getString(data_020e1290));
         fx32 height = font.getNumber(data_020e128c);
         fx32 space = font.getNumber(data_020e1284);
@@ -58,10 +58,10 @@ void func_020910bc(Unk_020ffc08* m, const Unk_02044310& path, const Unk_H& h, Un
         u8 cells[0x100];
         memset(widths, 0, sizeof(widths));
         memset(cells, 0xff, sizeof(cells));
-        Unk_02053a78 glyphs = font.get(data_020e1288);
+        LuaRef glyphs = font.get(data_020e1288);
         u8 n = 0;
-        for (Unk_02053a78 key = glyphs.first(); key.type != 0; key = glyphs.next(key)) {
-            Unk_02053a78 g = glyphs.get(key);
+        for (LuaRef key = glyphs.first(); key.type != 0; key = glyphs.next(key)) {
+            LuaRef g = glyphs.get(key);
             u8 c = *g.getString(0);
             widths[c] = g.getNumber(1) >> FX32_SHIFT;
             cells[c] = n++;

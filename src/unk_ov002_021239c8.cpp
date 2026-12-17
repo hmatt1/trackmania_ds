@@ -15,13 +15,13 @@ struct Unk_020e03b8_V {
     Unk_020e03b8_V() : unk_04(1) {}
     virtual ~Unk_020e03b8_V() {}
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     Unk_02053a78* t) = 0;
+                     LuaRef* t) = 0;
 };
 
 struct Unk_ov002_021239c8 : Unk_020e03b8_V {
     virtual ~Unk_ov002_021239c8() {}
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     Unk_02053a78* t);
+                     LuaRef* t);
 };
 
 extern "C" {
@@ -30,7 +30,7 @@ void func_ov002_0211dc10(void* p, const Unk_020069b8_T<Unk_020f35fc>& name, cons
 }
 
 BOOL Unk_ov002_021239c8::vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1,
-                             const VecFx32* r2, Unk_02053a78* t) {
+                             const VecFx32* r2, LuaRef* t) {
     fx32 fov = FX32_CONST(65.0);
     if (t->has("FOV")) {
         fov = t->getNumber("FOV");

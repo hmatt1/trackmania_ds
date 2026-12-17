@@ -37,7 +37,7 @@ struct Unk_02060598_Obj : Unk_020065f0 {
     Unk_02060598_Obj();
     virtual ~Unk_02060598_Obj();
     void func_02053a6c();
-    Unk_02053a78 getGlobal(const char* name);   // lua_gettable(L, LUA_GLOBALSINDEX)
+    LuaRef getGlobal(const char* name);   // lua_gettable(L, LUA_GLOBALSINDEX)
     BOOL func_02053ab0(Unk_02053ab0_Arg* arg);
     void func_02053b04();
 };

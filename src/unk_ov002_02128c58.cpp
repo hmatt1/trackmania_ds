@@ -111,9 +111,9 @@ extern "C" void func_ov002_0212a9d8(Unk_ov002_0212e778* self, Unk_02093828* rec,
                                     std::vector<u32>* out) {
     (void)self;
     Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(name));
-    Unk_02053a78 track = script->getGlobal("Track");
-    for (Unk_02053a78 key = track.first(); key.type != 0; key = track.next(key)) {
-        Unk_02053a78 entry = track.get(key);
+    LuaRef track = script->getGlobal("Track");
+    for (LuaRef key = track.first(); key.type != 0; key = track.next(key)) {
+        LuaRef entry = track.get(key);
         const char* typeStr = entry.getString(0);
         if (strncmp(typeStr, "TrackPiece", 10) == 0) {
             if (out == NULL) {
@@ -161,9 +161,9 @@ extern "C" void func_ov002_0212a500(Unk_ov002_0212e778* self, s32 n, const char*
     char buf[256];
     snprintf(buf, 256, "%s/%s/%d", env, mode, n);
     Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(buf));
-    Unk_02053a78 track = script->getGlobal("Track");
-    for (Unk_02053a78 key = track.first(); key.type != 0; key = track.next(key)) {
-        Unk_02053a78 entry = track.get(key);
+    LuaRef track = script->getGlobal("Track");
+    for (LuaRef key = track.first(); key.type != 0; key = track.next(key)) {
+        LuaRef entry = track.get(key);
         if (strncmp(entry.getString(0), "TrackPiece", 10) == 0) {
             func_ov002_02128f0c(self, &dir, entry.getNumber(1) >> 12, entry.getNumber(4) >> 12, files);
         }

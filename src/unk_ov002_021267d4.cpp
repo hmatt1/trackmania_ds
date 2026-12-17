@@ -429,7 +429,7 @@ struct Unk_ov002_0212e678 {
     void func_ov002_02126e84(Unk_ov002_0212e678_Piece* piece);
     bool func_ov002_02126e44(s32 pieceId);
     void func_ov002_02126bc0(const char* envName);
-    void func_ov002_02126ad4(s32 unusedKind, Unk_02053a78* entry);
+    void func_ov002_02126ad4(s32 unusedKind, LuaRef* entry);
     void func_ov002_02126a44(const char* envName);
     void func_ov002_021267d4(Unk_02060598_Obj* script, const char* tableName);
 };
@@ -557,10 +557,10 @@ void Unk_ov002_0212e678::func_ov002_02126bc0(const char* envName) {
     snprintf(path, sizeof(path), "screens/%s/PieceData", envName);
     Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
 
-    Unk_02053a78 table = script->getGlobal("PieceDataCombo");
+    LuaRef table = script->getGlobal("PieceDataCombo");
     if (table.count() != 0) {
-        for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-            Unk_02053a78 entry = table.get(key);
+        for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+            LuaRef entry = table.get(key);
             Unk_ov002_0212e678_Piece* piece = pieces[(s32)strtod(entry.getString(0), NULL)];
             u8 base = (u8)strtod(entry.getString(1), NULL);
             for (u8 i = 0; i < 4; i++) {
@@ -571,30 +571,30 @@ void Unk_ov002_0212e678::func_ov002_02126bc0(const char* envName) {
 
     table = script->getGlobal("PieceDataStart");
     if (table.count() != 0) {
-        for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-            Unk_02053a78 entry = table.get(key);
+        for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+            LuaRef entry = table.get(key);
             func_ov002_02126ad4(4, &entry);
         }
     }
 
     table = script->getGlobal("PieceDataCheckpoint");
     if (table.count() != 0) {
-        for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-            Unk_02053a78 entry = table.get(key);
+        for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+            LuaRef entry = table.get(key);
             func_ov002_02126ad4(2, &entry);
         }
     }
 
     table = script->getGlobal("PieceDataFinish");
     if (table.count() != 0) {
-        for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-            Unk_02053a78 entry = table.get(key);
+        for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+            LuaRef entry = table.get(key);
             func_ov002_02126ad4(3, &entry);
         }
     }
 }
 
-void Unk_ov002_0212e678::func_ov002_02126ad4(s32, Unk_02053a78* entry) {
+void Unk_ov002_0212e678::func_ov002_02126ad4(s32, LuaRef* entry) {
     s32 pieceId = (s32)strtod(entry->getString(0), NULL);
     Unk_ov002_0212e678_Piece* piece = pieces[pieceId];
     fx32 a0 = entry->getNumber(1);
@@ -639,12 +639,12 @@ void Unk_ov002_0212e678::func_ov002_02126a44(const char* envName) {
 }
 
 void Unk_ov002_0212e678::func_ov002_021267d4(Unk_02060598_Obj* script, const char* tableName) {
-    Unk_02053a78 table = script->getGlobal(tableName);
+    LuaRef table = script->getGlobal(tableName);
     if (table.isNil()) {
         return;
     }
-    for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-        Unk_02053a78 entry = table.get(key);
+    for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+        LuaRef entry = table.get(key);
         if (entry.isNil()) {
             return;
         }
@@ -652,7 +652,7 @@ void Unk_ov002_0212e678::func_ov002_021267d4(Unk_02060598_Obj* script, const cha
         if (entry.getType(1) == 3) {
             func_ov002_021267d4(script, entry.getString(1));
         } else if (entry.getType(1) == 4) {
-            Unk_02053a78 sub = entry.get(1);
+            LuaRef sub = entry.get(1);
             s32 pieceId = (s32)strtod(sub.getString(0), NULL);
             u8 u8Val;
             u8 u9Val;

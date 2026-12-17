@@ -28,7 +28,7 @@ struct Unk_020e03b8_V {
     Unk_020e03b8_V() : unk_04(1) {}
     virtual ~Unk_020e03b8_V() {}
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     Unk_02053a78* t) = 0;
+                     LuaRef* t) = 0;
 };
 
 struct Unk_ov002_0211e76c : Unk_020e03b8_V {
@@ -37,13 +37,13 @@ struct Unk_ov002_0211e76c : Unk_020e03b8_V {
     Unk_ov002_0211e76c();
     virtual ~Unk_ov002_0211e76c() {}
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     Unk_02053a78* t);
+                     LuaRef* t);
 };
 
 Unk_ov002_0211e76c::Unk_ov002_0211e76c() : unk_08("NONE") {}
 
 BOOL Unk_ov002_0211e76c::vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1,
-                             const VecFx32* r2, Unk_02053a78* t) {
+                             const VecFx32* r2, LuaRef* t) {
     Unk_020069b8_T<Unk_020f360c> sample(t->getString("Sample"));
     if (sample.id != unk_08.id) {
         fx32 minDist = t->getNumber("MinDistance");

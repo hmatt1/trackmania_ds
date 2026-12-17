@@ -351,12 +351,12 @@ void Unk_020d0734::vf22(int i) {
 }
 
 void Unk_020d0734::func_020cf998(Unk_02060598_Obj* obj, const char* name) {
-    Unk_02053a78 table = obj->getGlobal(name);
+    LuaRef table = obj->getGlobal(name);
     if (table.isNil()) {
         return;
     }
-    for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-        Unk_02053a78 v = table.get(key);
+    for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+        LuaRef v = table.get(key);
         if (v.isNil()) {
             return;
         }
@@ -364,7 +364,7 @@ void Unk_020d0734::func_020cf998(Unk_02060598_Obj* obj, const char* name) {
         if (v.getType(1) == 3) {
             func_020cf998(obj, v.getString(1));
         } else if (v.getType(1) == 4) {
-            Unk_02053a78 t = v.get(1);
+            LuaRef t = v.get(1);
             int id = (int)strtod(t.getString(0), NULL);
             const char* def = t.getString(4);
             const char* s = NULL;

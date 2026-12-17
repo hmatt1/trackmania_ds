@@ -353,9 +353,9 @@ extern "C" BOOL func_02093b8c(Unk_020ffc58* p) {
 
 extern "C" void func_02093890(Unk_020ffc58* p, const char* path, s32* env, s32* tod, s32* lap, s32* time) {
     Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
-    Unk_02053a78 table = obj.ptr->getGlobal("Track");
-    for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-        Unk_02053a78 v = table.get(key);
+    LuaRef table = obj.ptr->getGlobal("Track");
+    for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+        LuaRef v = table.get(key);
         const char* name = v.getString(0);
         if (strncmp(name, "TrackPiece", 10) == 0) {
         } else if (strncmp(name, "Environment", 10) == 0) {

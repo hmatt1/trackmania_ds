@@ -45,8 +45,8 @@ Unk_02006914::~Unk_02006914() {
 
 void Unk_02006914::loadVehicles() {
     Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310("config/vehicles"));
-    Unk_02053a78 table = obj.ptr->getGlobal("carParams");
-    Unk_02053a78 key = table.first();
+    LuaRef table = obj.ptr->getGlobal("carParams");
+    LuaRef key = table.first();
     while (key.type != 0) {
         vehicles.push_back(Unk_020069b8(key.toString()));
         key = table.next(key);
@@ -55,8 +55,8 @@ void Unk_02006914::loadVehicles() {
 
 void Unk_02006914::loadTracks() {
     Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310("config/tracks"));
-    Unk_02053a78 table = obj.ptr->getGlobal("tracks");
-    Unk_02053a78 key = table.first();
+    LuaRef table = obj.ptr->getGlobal("tracks");
+    LuaRef key = table.first();
     while (key.type != 0) {
         tracks.push_back(Unk_020069b8(key.toString()));
         key = table.next(key);

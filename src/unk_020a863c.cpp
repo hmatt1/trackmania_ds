@@ -170,10 +170,10 @@ Unk_020ffca8::~Unk_020ffca8() {
 void Unk_020ffca8::func_020a8828() {
     Unk_020ffc58* list = data_020ffc58;
     Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310("config/vehicles"));
-    Unk_02053a78 cars = script->getGlobal("carParams");
+    LuaRef cars = script->getGlobal("carParams");
     unk_10.reserve(cars.count());
-    for (Unk_02053a78 key = cars.first(); key.type != 0; key = cars.next(key)) {
-        Unk_02053a78 car = cars.get(key);
+    for (LuaRef key = cars.first(); key.type != 0; key = cars.next(key)) {
+        LuaRef car = cars.get(key);
         BOOL found = FALSE;
         Unk_020069b8 name(key.toString());
         for (u32 i = 0; i < list->unk_04.size(); i++) {
@@ -184,11 +184,11 @@ void Unk_020ffca8::func_020a8828() {
         }
         if (found) {
             Unk_020ffca8_Car c;
-            Unk_02053a78 front = car.get("FrontWheel");
+            LuaRef front = car.get("FrontWheel");
             c.frontWheel.x = front.getNumber(0);
             c.frontWheel.y = front.getNumber(1);
             c.frontWheel.z = front.getNumber(2);
-            Unk_02053a78 rear = car.get("RearWheel");
+            LuaRef rear = car.get("RearWheel");
             c.rearWheel.x = rear.getNumber(0);
             c.rearWheel.y = rear.getNumber(1);
             c.rearWheel.z = rear.getNumber(2);
@@ -240,24 +240,24 @@ void Unk_020ffca8::func_020a8828() {
             c.driftEnergyDecay = car.getNumber("DriftEnergyDecay");
             c.powerSlideIncrement = car.getNumber("PowerSlideIncrement");
             c.powerSlideDecrement = car.getNumber("PowerSlideDecrement");
-            Unk_02053a78 gears = car.get("Gears");
+            LuaRef gears = car.get("Gears");
             c.numGears = gears.count() - 1;
             for (int i = 1; i < c.numGears + 1; i++) {
-                Unk_02053a78 gear = gears.get(i);
+                LuaRef gear = gears.get(i);
                 fx32 speed = FX_Div(gear.getNumber(0), 0x23cb);
                 c.gearSpeed[i - 1] = speed;
                 c.gearTime[i - 1] = gear.getNumber(1);
             }
-            Unk_02053a78 reverse = gears.get(0);
+            LuaRef reverse = gears.get(0);
             c.reverseSpeed = FX_Div(reverse.getNumber(0), 0x23cb);
             c.reverseTime = reverse.getNumber(1);
             c.gearUpShiftDelay = car.getNumber("GearUpShiftDelay");
             c.slipstreamBoost = car.getNumber("SlipstreamBoost");
-            Unk_02053a78 chassisFront = car.get("ChassisExtentRightFront");
+            LuaRef chassisFront = car.get("ChassisExtentRightFront");
             c.chassisExtentRightFront.x = chassisFront.getNumber(0);
             c.chassisExtentRightFront.y = chassisFront.getNumber(1);
             c.chassisExtentRightFront.z = chassisFront.getNumber(2);
-            Unk_02053a78 chassisRear = car.get("ChassisExtentRightRear");
+            LuaRef chassisRear = car.get("ChassisExtentRightRear");
             c.chassisExtentRightRear.x = chassisRear.getNumber(0);
             c.chassisExtentRightRear.y = chassisRear.getNumber(1);
             c.chassisExtentRightRear.z = chassisRear.getNumber(2);
@@ -276,7 +276,7 @@ void Unk_020ffca8::func_020a8828() {
         }
     }
 
-    Unk_02053a78 surfaceTable = script->getGlobal("surfaceParams");
+    LuaRef surfaceTable = script->getGlobal("surfaceParams");
     std::map<std::string, Unk_020ffca8_SurfaceType> surfaces;
     surfaces["Tarmac"] = SURFACE_TARMAC;
     surfaces["Grass"] = SURFACE_GRASS;
@@ -285,8 +285,8 @@ void Unk_020ffca8::func_020a8828() {
     surfaces["Rumble"] = SURFACE_RUMBLE;
     surfaces["Dirt"] = SURFACE_DIRT;
     surfaces["Wood"] = SURFACE_WOOD;
-    for (Unk_02053a78 key = surfaceTable.first(); !key.isNilType(); key = surfaceTable.next(key)) {
-        Unk_02053a78 v = surfaceTable.get(key);
+    for (LuaRef key = surfaceTable.first(); !key.isNilType(); key = surfaceTable.next(key)) {
+        LuaRef v = surfaceTable.get(key);
         std::map<std::string, Unk_020ffca8_SurfaceType>::iterator it = surfaces.find(std::string(key.toString()));
         if (it != surfaces.end()) {
             int i = it->second;

@@ -160,6 +160,14 @@ python windows/extern_names.py build/src/unk_02046e5c.o [--write]
 python windows/data_refs.py unk_02046e5c.o 020dd440 020dd8e8 ... [--write]
                                                                 after a link: what other code refers to in the unit's
                                                                 data ranges; references into an item become add:
+python windows/rename.py Unk_02053a78 LuaRef                   dry run: every line of src/ and dsd-config a rename
+                                                                changes (mangled names parsed, lengths fixed)
+python windows/rename.py Unk_02053a78 LuaRef --write           apply, ninja, ninja check, renamed symbols defined in
+                                                                build/src (objdiff pairs by name); all put back on failure
+python windows/rename.py Class::vf3 update                     a member of one class (uses through -> / . sorted out by
+                                                                compiling a copy of src/; overrides: rename them in one --batch)
+python windows/rename.py --batch renames.txt --write           `old new` per line, one check at the end; --revert undoes
+                                                                the last --write
 python windows/unit_bounds.py 02041e00 02042c00                 where objects can begin and end (==== lines): code and
                                                                 data are in the same order, so a cut needs everything
                                                                 the code before it uses (privately, vtables included)
@@ -514,6 +522,8 @@ What is left is understanding the code:
    below holds: a name says what something is only where the code or a recording shows it. Each name given
    carries an `// EVIDENCE:` comment at its definition with what shows it (strings, Lua bindings, callers,
    workbench sessions) and the placeholder it replaces, so the address can still be found with `grep`.
+   Names in `symbols.txt` do not reach the ROM, but `dsd delink` gives them to objdiff's target objects and objdiff
+   pairs functions by name, so a name changes in `src/` and `symbols.txt` together: `windows/rename.py`.
 2. **`REVISIT:` notes** (about 850 in 260 files): stand-in shapes, guessed types, object boundaries picked by
    best fit. `grep -rn "REVISIT:" src --include=*.cpp --include=*.h`.
 3. **objdiff's data figure**: name the string pools and compiler-named data so objdiff pairs them.

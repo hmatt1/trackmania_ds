@@ -70,10 +70,10 @@ BOOL Unk_02060598_Obj::func_02053ab0(Unk_02053ab0_Arg* arg) {
     return status == 0;
 }
 
-Unk_02053a78 Unk_02060598_Obj::getGlobal(const char* name) {
+LuaRef Unk_02060598_Obj::getGlobal(const char* name) {
     lua_pushstring(L, name);
     lua_gettable(L, LUA_GLOBALSINDEX);
-    Unk_02053a78 v(L, -1);
+    LuaRef v(L, -1);
     lua_pop(L, 1);
     return v;
 }

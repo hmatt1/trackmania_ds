@@ -33,7 +33,7 @@ struct Unk_020e03b8_V {
     Unk_020e03b8_V() : unk_04(1) {}
     virtual ~Unk_020e03b8_V() {}
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     Unk_02053a78* t) = 0;
+                     LuaRef* t) = 0;
 };
 
 extern "C" void func_ov002_02110230(Unk_ov002_0212e518* p, Unk_020a6154* t);
@@ -134,7 +134,7 @@ struct Unk_020a6f64 : Unk_020e03b8_V {
     Unk_020a6f64(s32 kind);
     virtual ~Unk_020a6f64() {}
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     Unk_02053a78* t);
+                     LuaRef* t);
 };
 
 Unk_020a6f64::Unk_020a6f64(s32 kind)
@@ -142,7 +142,7 @@ Unk_020a6f64::Unk_020a6f64(s32 kind)
       unk_1C("right"), unk_20("back"), unk_24("front") {}
 
 BOOL Unk_020a6f64::vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1,
-                       const VecFx32* r2, Unk_02053a78* t) {
+                       const VecFx32* r2, LuaRef* t) {
     MtxFx43 m;
     m.m[0][0] = r0->x;
     m.m[0][1] = r0->y;

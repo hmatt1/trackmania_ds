@@ -350,23 +350,23 @@ void func_ov002_02118e4c(Self* self, Unk_ov002_02119484_Engine* s, Unk_020069b8*
         self->unk_2F4[i] = car->gearTime[i];
     }
     Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310("config/caraudio"));
-    Unk_02053a78 params = obj->getGlobal("AudioParams");
-    for (Unk_02053a78 key = params.first(); key.type != 0; key = params.next(key)) {
-        Unk_02053a78 val = params.get(key);
+    LuaRef params = obj->getGlobal("AudioParams");
+    for (LuaRef key = params.first(); key.type != 0; key = params.next(key)) {
+        LuaRef val = params.get(key);
         BOOL other = Unk_020069b8(key.toString()) != *name;
         if (other) {
             continue;
         }
         s->unk_1C8 = val.getNumber("MaxRPM") >> FX32_SHIFT;
         s->unk_1CC = (val.getNumber("ReverseGear") >> FX32_SHIFT) - 1;
-        Unk_02053a78 gears = val.get("Gears");
+        LuaRef gears = val.get("Gears");
         if (gears.type != 0) {
             u32 n = gears.count();
             u32 i;
             for (i = 0; i < n; i++) {
-                Unk_02053a78 gear = gears.get((int)i);
+                LuaRef gear = gears.get((int)i);
                 {
-                    Unk_02053a78 idle = gear.get("Idle");
+                    LuaRef idle = gear.get("Idle");
                     name->func_020444e4();
                     s32 maxRpm = s->unk_1C8;
                     s->g[i].r[0].maxVolume = idle.getNumber("MaxVolume") >> FX32_SHIFT;
@@ -376,7 +376,7 @@ void func_ov002_02118e4c(Self* self, Unk_ov002_02119484_Engine* s, Unk_020069b8*
                     s->g[i].r[0].releaseRpm = func_ov002_02119598(idle.getNumber("ReleaseRPM"), maxRpm);
                 }
                 {
-                    Unk_02053a78 low = gear.get("RevLow");
+                    LuaRef low = gear.get("RevLow");
                     name->func_020444e4();
                     s32 maxRpm = s->unk_1C8;
                     s->g[i].r[1].maxVolume = low.getNumber("MaxVolume") >> FX32_SHIFT;
@@ -386,7 +386,7 @@ void func_ov002_02118e4c(Self* self, Unk_ov002_02119484_Engine* s, Unk_020069b8*
                     s->g[i].r[1].releaseRpm = func_ov002_02119598(low.getNumber("ReleaseRPM"), maxRpm);
                 }
                 {
-                    Unk_02053a78 med = gear.get("RevMed");
+                    LuaRef med = gear.get("RevMed");
                     name->func_020444e4();
                     s32 maxRpm = s->unk_1C8;
                     s->g[i].r[2].maxVolume = med.getNumber("MaxVolume") >> FX32_SHIFT;
@@ -401,7 +401,7 @@ void func_ov002_02118e4c(Self* self, Unk_ov002_02119484_Engine* s, Unk_020069b8*
             }
         } else {
             {
-                Unk_02053a78 idle = val.get("Idle");
+                LuaRef idle = val.get("Idle");
                 name->func_020444e4();
                 s32 maxRpm = s->unk_1C8;
                 s->g[0].r[0].maxVolume = idle.getNumber("MaxVolume") >> FX32_SHIFT;
@@ -411,7 +411,7 @@ void func_ov002_02118e4c(Self* self, Unk_ov002_02119484_Engine* s, Unk_020069b8*
                 s->g[0].r[0].releaseRpm = func_ov002_02119598(idle.getNumber("ReleaseRPM"), maxRpm);
             }
             {
-                Unk_02053a78 low = val.get("RevLow");
+                LuaRef low = val.get("RevLow");
                 name->func_020444e4();
                 s32 maxRpm = s->unk_1C8;
                 s->g[0].r[1].maxVolume = low.getNumber("MaxVolume") >> FX32_SHIFT;
@@ -421,7 +421,7 @@ void func_ov002_02118e4c(Self* self, Unk_ov002_02119484_Engine* s, Unk_020069b8*
                 s->g[0].r[1].releaseRpm = func_ov002_02119598(low.getNumber("ReleaseRPM"), maxRpm);
             }
             {
-                Unk_02053a78 med = val.get("RevMed");
+                LuaRef med = val.get("RevMed");
                 name->func_020444e4();
                 s32 maxRpm = s->unk_1C8;
                 s->g[0].r[2].maxVolume = med.getNumber("MaxVolume") >> FX32_SHIFT;

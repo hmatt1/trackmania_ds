@@ -1,6 +1,6 @@
 // 0x02070014..0x02070678 (.text): one translation unit, Thumb.
 //
-// Unk_02053a78 holds a Lua value in the registry (luaL_ref; luaL_unref when destroyed). Every function here is built
+// LuaRef holds a Lua value in the registry (luaL_ref; luaL_unref when destroyed). Every function here is built
 // on the Lua API, and the names say which calls they make (src/unk_02053a78.h). The object has the functions in the
 // reverse of their order here.
 #include <nitro/types.h>
@@ -13,7 +13,7 @@ extern "C" {
 
 #include "unk_02053a78.h"
 
-Unk_02053a78::Unk_02053a78(lua_State* L, int index) {
+LuaRef::LuaRef(lua_State* L, int index) {
     type = 6;
     this->L = L;
     ref = -1;
@@ -25,11 +25,11 @@ Unk_02053a78::Unk_02053a78(lua_State* L, int index) {
     ref = luaL_ref(this->L, LUA_REGISTRYINDEX);
 }
 
-Unk_02053a78::~Unk_02053a78() {
+LuaRef::~LuaRef() {
     luaL_unref(L, LUA_REGISTRYINDEX, ref);
 }
 
-Unk_02053a78& Unk_02053a78::operator=(const Unk_02053a78& rhs) {
+LuaRef& LuaRef::operator=(const LuaRef& rhs) {
     L = rhs.L;
     type = rhs.type;
     lua_rawgeti(rhs.L, LUA_REGISTRYINDEX, rhs.ref);
@@ -40,22 +40,22 @@ Unk_02053a78& Unk_02053a78::operator=(const Unk_02053a78& rhs) {
     return *this;
 }
 
-BOOL Unk_02053a78::isNil() {
+BOOL LuaRef::isNil() {
     return type == 0;
 }
 
-const char* Unk_02053a78::toString() {
+const char* LuaRef::toString() {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     const char* s = lua_tostring(L, -1);
     lua_settop(L, -2);
     return s;
 }
 
-Unk_020704ec_Result Unk_02053a78::func_020704ec() {
+Unk_020704ec_Result LuaRef::func_020704ec() {
     return Unk_020704ec_Result(getNumber(0), getNumber(1), getNumber(2));
 }
 
-int Unk_02053a78::count() {
+int LuaRef::count() {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     int n = luaL_getn(L, -1);
     if (n == 0) {
@@ -69,7 +69,7 @@ int Unk_02053a78::count() {
     return n;
 }
 
-BOOL Unk_02053a78::inRange(u32 i) {
+BOOL LuaRef::inRange(u32 i) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     u32 n = luaL_getn(L, -1);
     if (n == 0) {
@@ -83,11 +83,11 @@ BOOL Unk_02053a78::inRange(u32 i) {
     return i < n;
 }
 
-BOOL Unk_02053a78::has(const char* key) {
+BOOL LuaRef::has(const char* key) {
     return get(key).type != 0;
 }
 
-u32 Unk_02053a78::getType(int i) {
+u32 LuaRef::getType(int i) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_rawgeti(L, -1, i + 1);
     u32 t = topType();
@@ -95,16 +95,16 @@ u32 Unk_02053a78::getType(int i) {
     return t;
 }
 
-Unk_02053a78 Unk_02053a78::get(const Unk_02053a78& key) {
+LuaRef LuaRef::get(const LuaRef& key) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_rawgeti(key.L, LUA_REGISTRYINDEX, key.ref);
     lua_gettable(L, -2);
-    Unk_02053a78 result(L, -1);
+    LuaRef result(L, -1);
     lua_settop(L, -3);
     return result;
 }
 
-lua_Number Unk_02053a78::getNumber(int i) {
+lua_Number LuaRef::getNumber(int i) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_rawgeti(L, -1, i + 1);
     topType();
@@ -113,7 +113,7 @@ lua_Number Unk_02053a78::getNumber(int i) {
     return n;
 }
 
-lua_Number Unk_02053a78::getNumber(const char* key) {
+lua_Number LuaRef::getNumber(const char* key) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_pushstring(L, key);
     lua_gettable(L, -2);
@@ -123,7 +123,7 @@ lua_Number Unk_02053a78::getNumber(const char* key) {
     return n;
 }
 
-const char* Unk_02053a78::getString(int i) {
+const char* LuaRef::getString(int i) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_rawgeti(L, -1, i + 1);
     topType();
@@ -132,7 +132,7 @@ const char* Unk_02053a78::getString(int i) {
     return s;
 }
 
-const char* Unk_02053a78::getString(const char* key) {
+const char* LuaRef::getString(const char* key) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_pushstring(L, key);
     lua_gettable(L, -2);
@@ -142,7 +142,7 @@ const char* Unk_02053a78::getString(const char* key) {
     return s;
 }
 
-bool Unk_02053a78::getBool(const char* key) {
+bool LuaRef::getBool(const char* key) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_pushstring(L, key);
     lua_gettable(L, -2);
@@ -152,42 +152,42 @@ bool Unk_02053a78::getBool(const char* key) {
     return b;
 }
 
-Unk_02053a78 Unk_02053a78::get(int i) {
+LuaRef LuaRef::get(int i) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_rawgeti(L, -1, i + 1);
-    Unk_02053a78 result(L, -1);
+    LuaRef result(L, -1);
     lua_settop(L, -3);
     return result;
 }
 
-Unk_02053a78 Unk_02053a78::get(const char* key) {
+LuaRef LuaRef::get(const char* key) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_pushstring(L, key);
     lua_gettable(L, -2);
-    Unk_02053a78 result(L, -1);
+    LuaRef result(L, -1);
     lua_settop(L, -3);
     return result;
 }
 
-Unk_02053a78 Unk_02053a78::first() {
+LuaRef LuaRef::first() {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_pushnil(L);
     lua_next(L, -2);
-    Unk_02053a78 result(L, -2);
+    LuaRef result(L, -2);
     lua_settop(L, -4);
     return result;
 }
 
-Unk_02053a78 Unk_02053a78::next(const Unk_02053a78& key) {
+LuaRef LuaRef::next(const LuaRef& key) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_rawgeti(key.L, LUA_REGISTRYINDEX, key.ref);
     lua_next(L, -2);
-    Unk_02053a78 result(L, -2);
+    LuaRef result(L, -2);
     lua_settop(L, -1 - (result.type == 0 ? 1 : 3));
     return result;
 }
 
-u32 Unk_02053a78::topType() {
+u32 LuaRef::topType() {
     u32 t = 6;
     switch (lua_type(L, -1)) {
     case LUA_TNIL:

@@ -264,10 +264,10 @@ void Unk_020ac75c::vf6() {
 void Unk_020ac75c::func_020abbd8() {
     Unk_020ffc58* list = data_020ffc58;
     Unk_02060598_Ptr script = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310("config/cameras"));
-    Unk_02053a78 cameras = script->getGlobal("cameras");
+    LuaRef cameras = script->getGlobal("cameras");
     if (cameras.type == 4) {
-        for (Unk_02053a78 key = cameras.first(); key.type != 0; key = cameras.next(key)) {
-            Unk_02053a78 camera = cameras.get(key);
+        for (LuaRef key = cameras.first(); key.type != 0; key = cameras.next(key)) {
+            LuaRef camera = cameras.get(key);
             BOOL found = Unk_020069b8(key.toString()) == Unk_020069b8(func_02094c00(list));
             if (found) {
                 height = camera.getNumber("Chase2Height");

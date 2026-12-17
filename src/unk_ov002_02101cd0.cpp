@@ -1285,7 +1285,7 @@ extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p,
     Unk_ov002_0212e678* inst;
     const char* s1;
     const char* cell;
-    Unk_02053a78 table = doc->getGlobal(name);
+    LuaRef table = doc->getGlobal(name);
     if (table.isNil()) {
         return 0;
     }
@@ -1293,8 +1293,8 @@ extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p,
     folder->unk_00 = Unk_020069b8_T<Unk_020e54cc>(name);
     count = 0;
     s32 slot = 0;
-    for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-        Unk_02053a78 entry = table.get(key);
+    for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+        LuaRef entry = table.get(key);
         if (entry.isNil()) {
             if (slot == 0) {
                 return 0;
@@ -1315,7 +1315,7 @@ extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p,
                 p->unk_134.push_back(sub);
             }
         } else if (entry.getType(1) == 4) {
-            Unk_02053a78 sub = entry.get(1);
+            LuaRef sub = entry.get(1);
             s32 idx = 0;
             stock = 0;
             // The original reads the stock (puzzle mode) from the entry, not from its piece table.

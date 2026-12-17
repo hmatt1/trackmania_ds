@@ -377,9 +377,9 @@ void func_020bcb94(Unk_020ffd2c* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/PlatformProgression");
     Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
-    Unk_02053a78 table = obj->getGlobal("PlatformProgression");
-    for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-        Unk_02053a78 v = table.get(key);
+    LuaRef table = obj->getGlobal("PlatformProgression");
+    for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+        LuaRef v = table.get(key);
         Unk_020ffd2c_Platform* r = new Unk_020ffd2c_Platform;
         r->unk_01 = Unk_020bc444_difficulty(v.getString(0));
         r->unk_00 = v.getNumber(1) >> 12;
@@ -399,9 +399,9 @@ void func_020bca40(Unk_020ffd2c* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/RaceProgression");
     Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
-    Unk_02053a78 table = obj->getGlobal("RaceProgression");
-    for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-        Unk_02053a78 v = table.get(key);
+    LuaRef table = obj->getGlobal("RaceProgression");
+    for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+        LuaRef v = table.get(key);
         Unk_020ffd2c_Race* r = new Unk_020ffd2c_Race;
         r->unk_01 = Unk_020bc444_difficulty(v.getString(0));
         r->unk_02 = v.getNumber(1) >> 12;
@@ -419,9 +419,9 @@ void func_020bc8d4(Unk_020ffd2c* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/PuzzleProgression");
     Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
-    Unk_02053a78 table = obj->getGlobal("PuzzleProgression");
-    for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-        Unk_02053a78 v = table.get(key);
+    LuaRef table = obj->getGlobal("PuzzleProgression");
+    for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+        LuaRef v = table.get(key);
         Unk_020ffd2c_Puzzle* r = new Unk_020ffd2c_Puzzle;
         r->unk_01 = Unk_020bc444_difficulty(v.getString(0));
         r->unk_00 = v.getNumber(1) >> 12;
@@ -441,9 +441,9 @@ void func_020bc744(Unk_020ffd2c* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/BlockShop");
     Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
-    Unk_02053a78 table = obj->getGlobal("BlockShop");
-    for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-        Unk_02053a78 v = table.get(key);
+    LuaRef table = obj->getGlobal("BlockShop");
+    for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+        LuaRef v = table.get(key);
         Unk_020ffd2c_Block* r = new Unk_020ffd2c_Block;
         r->unk_04 = (int)strtod(v.getString(0), NULL);
         r->unk_00 = v.getNumber(1) >> 12;
@@ -470,9 +470,9 @@ void func_020bc5ec(Unk_020ffd2c* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/TrackShop");
     Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
-    Unk_02053a78 table = obj->getGlobal("TrackShop");
-    for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-        Unk_02053a78 v = table.get(key);
+    LuaRef table = obj->getGlobal("TrackShop");
+    for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+        LuaRef v = table.get(key);
         Unk_020ffd2c_Track* r = new Unk_020ffd2c_Track;
         r->unk_00 = v.getNumber(0) >> 12;
         r->unk_02 = v.getNumber(1) >> 12;
@@ -495,9 +495,9 @@ void func_020bc498(Unk_020ffd2c* p) {
     char path[256];
     snprintf(path, sizeof(path), "config/SkinShop");
     Unk_02060598_Ptr obj = Unk_02060a0c::getInstance()->func_02060598(Unk_02044310(path));
-    Unk_02053a78 table = obj->getGlobal("SkinShop");
-    for (Unk_02053a78 key = table.first(); key.type != 0; key = table.next(key)) {
-        Unk_02053a78 v = table.get(key);
+    LuaRef table = obj->getGlobal("SkinShop");
+    for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
+        LuaRef v = table.get(key);
         Unk_020ffd2c_Skin* r = new Unk_020ffd2c_Skin;
         r->unk_00 = v.getNumber(0) >> 12;
         r->unk_02 = v.getNumber(1) >> 12;
