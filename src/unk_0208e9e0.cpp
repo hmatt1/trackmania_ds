@@ -11,7 +11,9 @@ MenuNode* makeButton(UiFactory* m, int kind, u32 id, u32 keys, const Unk_Vec2& p
 // REVISIT: 0x0208f868 makes the counted pointer to the node from a text node's (Unk_ptrFrom in src/unk_0208a960.h); it
 // is defined here under the plain name the other units call (src/unk_020c4f64.cpp, src/unk_020c6010.cpp, ...). Its
 // real form is not known.
-extern "C" Unk_Ptr<MenuNode> func_0208f868(TextNode* p) {
+// EVIDENCE: returns Unk_Ptr<MenuNode>(p); the screens pass a text node's pointer through it to addNode.
+//   Was func_0208f868.
+extern "C" Unk_Ptr<MenuNode> toNodePtr(TextNode* p) {
     return Unk_Ptr<MenuNode>(p);
 }
 
@@ -63,8 +65,8 @@ ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compa
         size.x -= arrowB * 2;
     }
     pos.x -= textX;
-    addChild(func_0208f868(label.ptr));
-    addChild(func_0208f868(valueText.ptr));
+    addChild(toNodePtr(label.ptr));
+    addChild(toNodePtr(valueText.ptr));
     leftArrow = makeButton(m, leftKind, 1008, 0, leftPos);
     leftArrow->unk_50 = 0;
     leftArrow->unk_51 = 0;

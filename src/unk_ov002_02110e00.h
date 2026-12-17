@@ -31,9 +31,10 @@ struct PlayerCar {
 //   keeps them in its vectors and calls load (slot 2) on all of them, reset (slot 8) and update (slot 9) on all of
 //   them every frame; src/unk_02091efc.cpp gives each one a vehicle (setVehicle) before the race. Was
 //   Unk_ov002_02110e00.
-// NOTE: slots 4, 6, 7, 13 and 14 are kept as vfN: vf4 stores unk_AC (which gates update's movement and the local
-//   player's start) and passes it to the car's 0x0210c270; vf13 copies the race clock to finishTime once unk_54
-//   equals the race's lap count (raceTrack->lapCount); no caller of vf13/vf14 in src/ yet.
+// NOTE: slots 6, 7, 13 and 14 are kept as vfN: vf13 copies the race clock to finishTime once unk_54 equals the race's
+//   lap count (raceTrack->lapCount), LocalPlayer's vf14 keeps the shortest time between two of its calls (unk_D4),
+//   GhostPlayer's vf14 calls setActive(0); no caller of vf13/vf14 in src/, and the workbench's 10 recorded sessions
+//   never read slots 13/14 of the three vtables (build/vtables.json).
 struct Player {
     Unk_020069b8 vehicleName;  // EVIDENCE: getCarParams/getWheels/createCar are passed it; setVehicle sets it. Was unk_04.
     s32 unk_08;  // NOTE: src/unk_02091efc.cpp sets it from the race entry's unk_08 (a name/colour index, passed to the car)
@@ -48,7 +49,7 @@ struct Player {
     fx32 speed;  // EVIDENCE: VEC_Mag(velocity); src/unk_020b1454.cpp shows it times 3.6 (km/h). Was unk_A0.
     s32 unk_A4;
     u32 finishTime;  // EVIDENCE: setFinishTime stores it; the network race sets it from the race clock at the finish and compares it with the HUD's best times. Was unk_A8.
-    u8 unk_AC;  // NOTE: set by vf4; update only follows the car while it is set
+    u8 unk_AC;  // NOTE: set by setActive; update only follows the car while it is set
     u8 unk_AD;
     fx32 topGearSpeed;  // EVIDENCE: load: CarParams gearSpeed[numGears - 1]. Was unk_B0.
 
@@ -65,7 +66,11 @@ struct Player {
     //   matrix (trackScene->unk_C4) to the car. Were vf2, vf3, vf5, vf8, vf9, vf10, vf11, vf12.
     virtual void load();
     virtual void unload();
-    virtual void vf4(u8 a);  // a byte: the overlay passes it on without masking it
+    // EVIDENCE: stores unk_AC (update follows the car only while set; the local player's start needs it) and shows
+    //   or hides the car (playerCarSetVisible); GhostSelectScreen activates the local player and the chosen ghosts,
+    //   RaceResultScreen's replays the replayed ghost and not the local player. Was vf4.
+    // a byte: the overlay passes it on without masking it
+    virtual void setActive(u8 a);
     virtual void start();
     virtual void vf6();
     virtual void vf7();

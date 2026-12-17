@@ -36,7 +36,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 BOOL yesNoQueryAnsweredYes();
 void editorUiSetTrackName(Unk_020c846c_ov002* p, char* name);
 }
@@ -158,7 +158,7 @@ void SaveTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     SavedTrackScreen::makeMenus(a, b);
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "CustomDataSaveTrackTitle");
     title->setPos(0xf7000, 0x28000);
-    a.ptr->addNode(func_0208f868(title.get()));
+    a.ptr->addNode(toNodePtr(title.get()));
     makeBlockTexts(a, b);
 }
 

@@ -23,7 +23,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 // The race object's two layers (unk_6F4, unk_6F8), out of line in 0x020b1070..0x020b5208.
 Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* p);
 Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* p);
@@ -45,17 +45,17 @@ void RetriesPanel::create(int mode) {
     bool second = mode == 1 ? true : false;
     Unk_Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
     retriesLabel = makeTextByName(fonts, "Retries", 0x80000, 0x4b000, 0, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(retriesLabel.ptr));
+    layer->addNode(toNodePtr(retriesLabel.ptr));
     retriesText = makeText(fonts, "", 0x80000, 0x63000, 2, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(retriesText.ptr));
+    layer->addNode(toNodePtr(retriesText.ptr));
     targetLabel = makeTextByName(fonts, "TargetText", 0x80000, 0x78000, 0, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(targetLabel.ptr));
+    layer->addNode(toNodePtr(targetLabel.ptr));
     targetText = makeText(fonts, "", 0x80000, 0x8c000, 1, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(targetText.ptr));
+    layer->addNode(toNodePtr(targetText.ptr));
     bestLabel = makeTextByName(fonts, "BestTriesText", 0x80000, 0xa5000, 0, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(bestLabel.ptr));
+    layer->addNode(toNodePtr(bestLabel.ptr));
     bestText = makeText(fonts, "", 0x80000, 0xb9000, 1, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(bestText.ptr));
+    layer->addNode(toNodePtr(bestText.ptr));
     setRetries(retries);
     setBest(best);
     setTarget(target);

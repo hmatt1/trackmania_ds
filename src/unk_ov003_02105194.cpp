@@ -49,7 +49,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
                             fx32 width);
 MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 }
 
 // ---- the unit ----
@@ -141,57 +141,57 @@ void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         }
         Unk_Ptr<TextNode> t =
             makeTextByName(m, "Championship", FX32_CONST(128), FX32_CONST(34), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(t.ptr));
+        b.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "WonChampionships", FX32_CONST(4), FX32_CONST(49), 1, 0, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(t.ptr));
+        b.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "LostChampionships", FX32_CONST(4), FX32_CONST(64), 1, 0, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(t.ptr));
+        b.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "PlayedChamps", FX32_CONST(4), FX32_CONST(79), 1, 0, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(t.ptr));
+        b.ptr->addNode(toNodePtr(t.ptr));
         unk_74 = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(49), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(unk_74.ptr));
+        b.ptr->addNode(toNodePtr(unk_74.ptr));
         unk_78 = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(64), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(unk_78.ptr));
+        b.ptr->addNode(toNodePtr(unk_78.ptr));
         unk_7C = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(49), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(unk_7C.ptr));
+        b.ptr->addNode(toNodePtr(unk_7C.ptr));
         unk_80 = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(64), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(unk_80.ptr));
+        b.ptr->addNode(toNodePtr(unk_80.ptr));
         unk_98 = makeTextByName(m, "", FX32_CONST(148), FX32_CONST(79), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(unk_98.ptr));
+        b.ptr->addNode(toNodePtr(unk_98.ptr));
         t = makeTextByName(m, "Races", FX32_CONST(128), FX32_CONST(95), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(t.ptr));
+        b.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "WonRaces", FX32_CONST(4), FX32_CONST(114), 1, 0, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(t.ptr));
+        b.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "LostRaces", FX32_CONST(4), FX32_CONST(129), 1, 0, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(t.ptr));
+        b.ptr->addNode(toNodePtr(t.ptr));
         t = makeTextByName(m, "PlayedRaces", FX32_CONST(4), FX32_CONST(144), 1, 0, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(t.ptr));
+        b.ptr->addNode(toNodePtr(t.ptr));
         unk_84 = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(114), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(unk_84.ptr));
+        b.ptr->addNode(toNodePtr(unk_84.ptr));
         unk_88 = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(129), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(unk_88.ptr));
+        b.ptr->addNode(toNodePtr(unk_88.ptr));
         unk_8C = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(114), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(unk_8C.ptr));
+        b.ptr->addNode(toNodePtr(unk_8C.ptr));
         unk_90 = makeTextByName(m, "", FX32_CONST(200), FX32_CONST(129), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(unk_90.ptr));
+        b.ptr->addNode(toNodePtr(unk_90.ptr));
         unk_94 = makeTextByName(m, "", FX32_CONST(148), FX32_CONST(144), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(unk_94.ptr));
+        b.ptr->addNode(toNodePtr(unk_94.ptr));
         unk_6C = makeTextByName(m, "", FX32_CONST(96), FX32_CONST(12), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(unk_6C.ptr));
+        b.ptr->addNode(toNodePtr(unk_6C.ptr));
         unk_70 = makeTextByName(m, "", FX32_CONST(186), FX32_CONST(21), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(unk_70.ptr));
+        b.ptr->addNode(toNodePtr(unk_70.ptr));
         t = makeTextByName(m, "Versus", FX32_CONST(128), FX32_CONST(108), 1, 1, 0, FX32_CONST(252));
-        a.ptr->addNode(func_0208f868(t.ptr));
+        a.ptr->addNode(toNodePtr(t.ptr));
         unk_A4 = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(62), 1, 1, 0, FX32_CONST(252));
-        a.ptr->addNode(func_0208f868(unk_A4.ptr));
+        a.ptr->addNode(toNodePtr(unk_A4.ptr));
         unk_A8 = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(156), 1, 1, 0, FX32_CONST(252));
-        a.ptr->addNode(func_0208f868(unk_A8.ptr));
+        a.ptr->addNode(toNodePtr(unk_A8.ptr));
         showOpponent(0);
     } else {
         // (direct-initialised: copy-initialised, its release reads the pointer again from the slot)
         Unk_Ptr<TextNode> t(
             makeTextByName(m, "NoMPRec", FX32_CONST(128), FX32_CONST(72), 1, 1, 0, FX32_CONST(252)));
-        b.ptr->addNode(func_0208f868(t.ptr));
+        b.ptr->addNode(toNodePtr(t.ptr));
     }
 }
 

@@ -80,7 +80,7 @@ void ProfileProgress::reset() {
 // REVISIT: auto_inline off only so vf3 and vf4 call them, as the ROM does; how the original kept them out is not known.
 #include <nitro/code32.h>
 #pragma auto_inline off
-void SaveReader::func_020cc728(u32 n, void* p) {
+void SaveReader::readBytes(u32 n, void* p) {
     u8* q = (u8*)p;
     for (u32 i = 0; i < n; i++) {
         q[i] = readBits(8);
@@ -102,7 +102,7 @@ void ProfileProgress::load(SaveReader* r) {
         medalCounts[i][3] = r->readBits(10);
     }
     trackSaved = r->readBits(1) ? 1 : 0;
-    r->func_020cc728(sizeof(playTime), playTime);
+    r->readBytes(sizeof(playTime), playTime);
     for (int i = 0; i < 5; i++) {
         challengeCount[i] = r->readBits(10);
     }
@@ -135,7 +135,7 @@ void ProfileProgress::load(SaveReader* r) {
 
 #include <nitro/code32.h>
 #pragma auto_inline off
-void SaveWriter::func_020cc4f4(const void* p, u32 n) {
+void SaveWriter::writeBytes(const void* p, u32 n) {
     const u8* q = (const u8*)p;
     for (u32 i = 0; i < n; i++) {
         writeByteBits(q[i], 8);
@@ -157,7 +157,7 @@ void ProfileProgress::save(SaveWriter* w) {
         w->writeBits(medalCounts[i][3], 10);
     }
     w->writeByteBits(trackSaved, 1);
-    w->func_020cc4f4(playTime, sizeof(playTime));
+    w->writeBytes(playTime, sizeof(playTime));
     for (int i = 0; i < 5; i++) {
         w->writeBits(challengeCount[i], 10);
     }

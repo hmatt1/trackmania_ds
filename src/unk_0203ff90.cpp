@@ -98,8 +98,8 @@ NetworkGame::NetworkGame() : names(4), frameCount(0), handlers(0x16) {
     unk_B2 = 0;
     unk_B3 = 0;
     anyPaused = 0;
-    unk_B5 = 0;
-    unk_B6 = 0;
+    allFinished = 0;
+    allDone = 0;
     inNetworkGame = 0;
     downloadPlay = 0;
     pausedMask = 0;
@@ -153,13 +153,13 @@ void NetworkGame::reset() {
     }
     handlers[5] = &NetworkGame::onAllStates;
     handlers[4] = &NetworkGame::onPlayerState;
-    handlers[0x10] = &NetworkGame::func_020401ac;
+    handlers[0x10] = &NetworkGame::onSyncPlayerState;
     unk_90C = 0;
     unk_C7 = 0;
-    unk_C5 = 0;
-    unk_C6 = 0;
-    unk_B5 = 0;
-    unk_B6 = 0;
+    mainMenuChosen = 0;
+    nextRaceChosen = 0;
+    allFinished = 0;
+    allDone = 0;
     frameCount = 0;
     paused = 0;
     anyPaused = 0;
@@ -263,7 +263,8 @@ void NetworkGame::sendUpdate(u32 n) {
 // not open to inlining; see the notes on 0x0203e434 in unk_0203df5c.cpp.
 // REVISIT: as in unk_0203df5c.cpp, the pragma stands for what kept this from being inlined.
 #pragma auto_inline off
-static PackedPlayerState* func_02040ed4(PackedPlayerState* dst, const PackedPlayerState* src) {
+// EVIDENCE: *dst = *src for a PackedPlayerState; sendStates copies the four states into message 5. Was func_02040ed4.
+static PackedPlayerState* copyPlayerState(PackedPlayerState* dst, const PackedPlayerState* src) {
     *dst = *src;
     return dst;
 }
@@ -271,7 +272,7 @@ static PackedPlayerState* func_02040ed4(PackedPlayerState* dst, const PackedPlay
 
 void NetworkGame::sendStates(u32 n) {
     checkPlayersLeft();
-    func_020400c0();
+    checkPlayersDone();
     PlayerManager* players = playerManager;
     NetworkLink* net = networkLink;
     if (net->isHost()) {
@@ -280,10 +281,10 @@ void NetworkGame::sendStates(u32 n) {
             storePlayerState(i, players->players[i]);
         }
         AllStatesMessage msg;
-        func_02040ed4(&msg.unk_04[0], &playerStates[0]);
-        func_02040ed4(&msg.unk_04[1], &playerStates[1]);
-        func_02040ed4(&msg.unk_04[2], &playerStates[2]);
-        func_02040ed4(&msg.unk_04[3], &playerStates[3]);
+        copyPlayerState(&msg.unk_04[0], &playerStates[0]);
+        copyPlayerState(&msg.unk_04[1], &playerStates[1]);
+        copyPlayerState(&msg.unk_04[2], &playerStates[2]);
+        copyPlayerState(&msg.unk_04[3], &playerStates[3]);
         msg.unk_84 = playerMask;
         msg.unk_85 = updatedMask;
         if (n == 1) {
@@ -396,10 +397,10 @@ void NetworkGame::storePlayerState(u32 i, PlayerView* p) {
     if (first && unk_C7) {
         playerStates[i].unk_18 |= 0x20000000;
     }
-    if (first && unk_C5) {
+    if (first && mainMenuChosen) {
         playerStates[i].unk_18 |= 0x40000000;
     }
-    if (first && unk_C6) {
+    if (first && nextRaceChosen) {
         playerStates[i].unk_18 |= 0x80000000;
     }
     updatedMask |= bit;
@@ -560,7 +561,7 @@ void NetworkGame::checkPlayersLeft() {
     }
 }
 
-BOOL NetworkGame::func_020401ac(void* m, u32 i) {
+BOOL NetworkGame::onSyncPlayerState(void* m, u32 i) {
     PlayerStateMessage* msg = (PlayerStateMessage*)m;
     PlayerView* p = playerManager->players[i];
     u32 bit = 1 << i;
@@ -573,16 +574,16 @@ BOOL NetworkGame::func_020401ac(void* m, u32 i) {
     return TRUE;
 }
 
-void NetworkGame::func_020400c0() {
+void NetworkGame::checkPlayersDone() {
     PlayerManager* players = playerManager;
-    unk_B6 = 1;
+    allDone = 1;
     for (int i = 0; i < 4; i++) {
         if ((playerMask & (1 << i)) && players->players[i]->unk_AD == 0) {
-            unk_B6 = 0;
+            allDone = 0;
         }
     }
     if (localPlayer == 0) {
-        unk_B5 = 0;
+        allFinished = 0;
         if (players->players[0]->unk_A8 == 0) {
             return;
         }
@@ -592,16 +593,16 @@ void NetworkGame::func_020400c0() {
                 return;
             }
         }
-        unk_B5 = 1;
+        allFinished = 1;
     }
 }
 
-void NetworkGame::func_020400b4() {
-    unk_C5 = 1;
+void NetworkGame::chooseMainMenu() {
+    mainMenuChosen = 1;
 }
 
-void NetworkGame::func_020400a8() {
-    unk_C6 = 1;
+void NetworkGame::chooseNextRace() {
+    nextRaceChosen = 1;
 }
 
 void NetworkGame::confirmResults() {

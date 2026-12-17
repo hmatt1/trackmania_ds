@@ -82,7 +82,7 @@ void ShareHostScreen::leave(int arg) {
         FrontEndMenuItem* it = &unk_64[selected];
         // REVISIT: the item's text word read as the name.
         ((DataShareConfirmScreen*)stateMachine->getState(0x49))
-            ->func_ov003_0210c270(it->unk_10, it->unk_14, (const char*)it->unk_00);
+            ->setTrack(it->unk_10, it->unk_14, (const char*)it->unk_00);
         data_ov003_02126e0c = it->unk_10;
     }
     FrontEndSavedTrackScreen::leave(arg);

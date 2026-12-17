@@ -21,7 +21,7 @@ dsPackedFile::dsPackedFile(const char* name, u8 wait) : opened(0), bytesRead(0),
     if (opened) {
         centralDirOffset = *e;
         uLong pos = centralDirOffset + unzGetOffsetCentralDir(fs->zipFile);
-        uLong num = e - fs->func_02075ef8();
+        uLong num = e - fs->getPackedEntryWords();
         zipCopy = unzOpenCopy();
         if (unzLocateFileMy(zipCopy, pos, num) != 0) {
             opened = 0;

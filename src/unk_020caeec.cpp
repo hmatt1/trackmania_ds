@@ -51,7 +51,7 @@ void keyboardSetLocked(OnScreenKeyboard* p, BOOL lock);
 char keyboardGetChar(OnScreenKeyboard* p, s32 key);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 int compareStrings(const char* a, const char* b);
 }
 
@@ -99,7 +99,7 @@ struct FileNameEntryScreen : MenuScreen {
 
 #include <nitro/codereset.h>
 
-Unk_Ptr<MenuNode> func_020cb6e4(OnScreenKeyboard* p);
+Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* p);
 
 inline FileNameEntryScreen* func_020cb834_get() {
     return (FileNameEntryScreen*)stateMachine->getState(0x74);
@@ -125,7 +125,9 @@ void FileNameEntryScreen::enter(int arg) {
 #include <nitro/code32.h>
 // REVISIT: 0x020cb6e4, the counted pointer to a node from the keyboard's: the ARM copy of what 0x0208f868 is in
 // Thumb (Unk_ptrFrom in src/unk_0208a960.h). Its real form and owner are not known; src/unk_020d2f14.cpp calls it.
-Unk_Ptr<MenuNode> func_020cb6e4(OnScreenKeyboard* p) {
+// EVIDENCE: Unk_Ptr<MenuNode>(p) for the OnScreenKeyboard, as toNodePtr; the name entry screens add it with it.
+//   Was func_020cb6e4.
+Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* p) {
     return Unk_Ptr<MenuNode>(p);
 }
 #include <nitro/codereset.h>
@@ -152,11 +154,11 @@ void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     keys = makeKeyboard(uiSpriteTable, 0);
     keyboard = keys;
     keyboard->func_vf6(textTableLanguageArg());
-    b.ptr->addNode(func_020cb6e4(keyboard.ptr));
+    b.ptr->addNode(keyboardNodePtr(keyboard.ptr));
     text = makeText(m, (char*)nameBuf, data_020ffd98.x, data_020ffd98.y, 2, 1, 0, 0xfc000);
     nameNode = text;
     if (!single) {
-        a.ptr->addNode(func_0208f868(nameNode.ptr));
+        a.ptr->addNode(toNodePtr(nameNode.ptr));
     }
     if (!single) {
         // REVISIT: a switch for the ROM's two tests (an if with || gives a range test).

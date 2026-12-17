@@ -42,7 +42,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void yesNoQuerySetTitle(const char* s);
 void yesNoQueryShowTitle(int a);
 void yesNoQuerySetMessage(const char* s);
@@ -166,7 +166,7 @@ void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "CustomDataOverwriteTitle");
     title->setPos(0xf7000, 0x28000);
-    a.ptr->addNode(func_0208f868(title.get()));
+    a.ptr->addNode(toNodePtr(title.get()));
     makeBlockTexts(a, b);
     if (hasEntry != 0) {
         m = uiFactory;
@@ -208,10 +208,10 @@ void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         dateText = makeText(m, date, data_020ffda8.x, data_020ffda8.y, 0, 2, 0, 0xfc000);
         environmentText = makeText(m, envText, data_020ffdb0.x, data_020ffdb0.y, 0, 2, 0, 0xfc000);
         if (blocksText.ptr != 0) {
-            a.ptr->addNode(func_0208f868(blocksText.ptr));
+            a.ptr->addNode(toNodePtr(blocksText.ptr));
         }
-        a.ptr->addNode(func_0208f868(dateText.ptr));
-        a.ptr->addNode(func_0208f868(environmentText.ptr));
+        a.ptr->addNode(toNodePtr(dateText.ptr));
+        a.ptr->addNode(toNodePtr(environmentText.ptr));
     }
 }
 

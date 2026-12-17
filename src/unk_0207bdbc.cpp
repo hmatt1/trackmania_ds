@@ -42,20 +42,20 @@ PolledTaskList::PolledTaskList() {
 
 void PolledTaskList::pollAll() {
     for (PolledTaskIter it(unk_08, &unk_10); it.unk_04 != unk_0C;) {
-        if ((*it.vf2())->poll()) {
+        if ((*it.get())->poll()) {
             it = erase(it.unk_04);
         } else {
-            it.vf1(0);
+            it.advance(0);
         }
     }
 }
 
 void PolledTaskList::remove(PolledTask* p) {
     for (PolledTaskIter it(unk_08, &unk_10); it.unk_04 != unk_0C;) {
-        if (*it.vf2() == p) {
+        if (*it.get() == p) {
             it = erase(it.unk_04);
         } else {
-            it.vf1(0);
+            it.advance(0);
         }
     }
 }

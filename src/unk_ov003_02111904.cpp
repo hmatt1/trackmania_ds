@@ -60,7 +60,7 @@ MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 void makeBackButton(FrontEndScreen* p);
 void frontEndCyclePalette(FrontEndScreen* p);
@@ -345,17 +345,17 @@ void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Un
     formatString(buf, 4, "%d", x);
     Unk_Ptr<TextNode> t = makeText(m, buf, px, py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos(px - t.ptr->size.x - FX32_CONST(2), py - 0x4fff);
-    b.ptr->addNode(func_0208f868(t.ptr));
+    b.ptr->addNode(toNodePtr(t.ptr));
     b.ptr->addNode(makeEntryNode(m, 0x86, Unk_Vec2(px + FX32_CONST(43), py)));
     formatString(buf, 4, "%d", y);
     t = makeText(m, buf, px + FX32_CONST(43), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos((fx32)(px + FX32_CONST(43) - t.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
-    b.ptr->addNode(func_0208f868(t.ptr));
+    b.ptr->addNode(toNodePtr(t.ptr));
     b.ptr->addNode(makeEntryNode(m, 0x87, Unk_Vec2(px + FX32_CONST(86), py)));
     formatString(buf, 4, "%d", z);
     t = makeText(m, buf, px + FX32_CONST(86), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos((fx32)(px + FX32_CONST(86) - t.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
-    b.ptr->addNode(func_0208f868(t.ptr));
+    b.ptr->addNode(toNodePtr(t.ptr));
 }
 
 // Every fourth call steps the cycle (unk_54, 0..15) and writes three of its colours to the sub screen's OBJ palette

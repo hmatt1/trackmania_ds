@@ -30,11 +30,11 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
 MenuNode* makeFittedText(UiSpriteTable* p, const char* s);
-MenuNode* func_020acabc(UiSpriteTable* p, const char* s);
+MenuNode* makeSubtitle(UiSpriteTable* p, const char* s);
 MenuNode* makeAButton(UiSpriteTable* p, int i);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
@@ -119,9 +119,9 @@ void MessageScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             a.ptr->addNode(makeText(uiFactory, text, s_pos.x, s_pos.y, 2, 1, 0, FX32_CONST(252)));
         } else if (showText) {
             title->setPos(FX32_CONST(247), FX32_CONST(56));
-            a.ptr->addNode(func_020acabc(uiSpriteTable, text));
+            a.ptr->addNode(makeSubtitle(uiSpriteTable, text));
         }
-        a.ptr->addNode(func_0208f868(title.get()));
+        a.ptr->addNode(toNodePtr(title.get()));
     }
     if (showLine1) {
         b.ptr->addNode(makeText(fonts, line1, FX32_CONST(128), FX32_CONST(40), 1, 1, 1, FX32_CONST(256)));

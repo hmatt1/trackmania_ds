@@ -83,7 +83,7 @@ void PlatformRace::enter(int arg) {
         recordingManager->startRecordingIn(0, 0);
         u32 none = 0;  // REVISIT: a local 0 for the ROM's unsigned "> 0" (bls); a literal gives "!= 0"
         if (playerManager->unk_28 > none) {
-            playerManagerGetGhost(playerManager, 0)->vf4(0);
+            playerManagerGetGhost(playerManager, 0)->setActive(0);
         }
     } else {
         recordingManager->startRecordingIn(0, 0);

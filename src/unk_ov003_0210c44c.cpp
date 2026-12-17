@@ -28,7 +28,7 @@ extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 // menuState's functions (overlay 3, ARM)
 s32 menuStateGetMainMenuItem(MenuState* o);
@@ -102,9 +102,9 @@ BOOL ShareMenuScreen::onItemChosen(int i) {
 
 void ShareMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    // REVISIT: as in src/unk_ov003_02104afc.cpp (the title kept in a counted pointer, passed through func_0208f868).
+    // REVISIT: as in src/unk_ov003_02104afc.cpp (the title kept in a counted pointer, passed through toNodePtr).
     Unk_Ptr<MenuNode> title(makeFittedTextByName(uiSpriteTable, "ButtonShare"));
-    a.ptr->addNode(func_0208f868(title.ptr));
+    a.ptr->addNode(toNodePtr(title.ptr));
 }
 
 void ShareMenuScreen::updateScreen(int arg) {

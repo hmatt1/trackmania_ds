@@ -1,7 +1,7 @@
 // 0x020a759c..0x020a7a0c (.text), 0x020e2074..0x020e2084 (.data), 0x020ffca4 (.bss): one translation unit, ARM.
 //
 // CarRumble (carRumble): the rumbles the game asks of the Rumble Pak (src/unk_02091cd0.h). It keeps one
-// pulse set, which it fills and hands to the Rumble Pak's vf2. The functions come in the reverse of their order
+// pulse set, which it fills and hands to the Rumble Pak's startRumble. The functions come in the reverse of their order
 // here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 
@@ -18,7 +18,7 @@ struct Unk_020a759c_Rec {
 //   braking (carRumbleOnBrake), when skidding fast (carRumbleOnSkid) and on hitting the bounds (carRumbleOnImpact);
 //   off unless the profile's rumble option is set (carRumbleApplyOption, carRumbleDisable). Was Unk_020a79ac.
 struct CarRumble {
-    Unk_02091cd0_Pulses unk_04;
+    RumblePulses unk_04;
     s32 unk_40;  // counts down
     u8 disabled;  // EVIDENCE: set by carRumbleDisable, cleared by carRumbleApplyOption when the profile has rumble on; every request is ignored while set. Was unk_44.
     u8 unk_45;
@@ -80,12 +80,12 @@ void carRumbleOnSkid(CarRumble* p, s32 a) {
 }
 
 // EVIDENCE: the common rumble: a pulse set from the speed a and the kind (b strip, c brake, d skid) handed to the
-//   Rumble Pak's vf2. Was func_020a7704.
+//   Rumble Pak's startRumble. Was func_020a7704.
 void carRumbleShake(CarRumble* p, s32 a, u8 b, u8 c, u8 d) {
     if (p->disabled != 0) {
         return;
     }
-    if (!Unk_02091cd0_get()->vf4()) {
+    if (!getRumblePak()->isInserted()) {
         return;
     }
     if (a < 0) {
@@ -126,7 +126,7 @@ void carRumbleShake(CarRumble* p, s32 a, u8 b, u8 c, u8 d) {
         } else {
             p->unk_40 = 2;
         }
-        Unk_02091cd0_get()->vf2(&p->unk_04);
+        getRumblePak()->startRumble(&p->unk_04);
         p->unk_45 = 1;
         p->unk_46 = 0;
     }
@@ -135,10 +135,10 @@ void carRumbleShake(CarRumble* p, s32 a, u8 b, u8 c, u8 d) {
     }
 }
 
-// EVIDENCE: the Rumble Pak's vf3 (stop); CarPhysics calls it when no rumble is asked for, the pause and test drive
+// EVIDENCE: the Rumble Pak's stopRumble; CarPhysics calls it when no rumble is asked for, the pause and test drive
 //   screens on leaving. Was func_020a76c8.
 void carRumbleStop(CarRumble* p) {
-    Unk_02091cd0_get()->vf3();
+    getRumblePak()->stopRumble();
     p->unk_45 = 0;
     if (p->unk_40 != 0) {
         p->unk_40--;
@@ -150,7 +150,7 @@ void carRumbleOnImpact(CarRumble* p, s32 a) {
     if (p->disabled != 0) {
         return;
     }
-    if (!Unk_02091cd0_get()->vf4()) {
+    if (!getRumblePak()->isInserted()) {
         return;
     }
     if (a < 0) {
@@ -162,7 +162,7 @@ void carRumbleOnImpact(CarRumble* p, s32 a) {
     p->unk_04.unk_04[0].unk_00 = p->unk_04.unk_04[0].unk_04 = 1500;
     p->unk_04.unk_04[1].unk_00 = p->unk_04.unk_04[0].unk_04 = 1500;
     p->unk_04.unk_38 = 50000;
-    Unk_02091cd0_get()->vf2(&p->unk_04);
+    getRumblePak()->startRumble(&p->unk_04);
     p->unk_46 = 1;
     p->unk_40 = 2;
 }

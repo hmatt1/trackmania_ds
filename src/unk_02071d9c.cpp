@@ -285,7 +285,7 @@ struct Visual3dAnim {
     u8 enabled;  // EVIDENCE: ratio 0 when clear. Was unk_18.
     u8 loop;  // EVIDENCE: sets / clears bit 0 of the animation resource's flag (its loop bit). Was unk_19.
 };
-// EVIDENCE: what a Visual3d's unk_5C holds (func_0203cfe0): its animations, which drawVisual3dContext binds to the
+// EVIDENCE: what a Visual3d's unk_5C holds (visual3dGetAnimSet): its animations, which drawVisual3dContext binds to the
 //   context (addAnimations) and steps. Was Unk_020738a0_AnmSet.
 struct Visual3dAnimSet : virtual RefCounted {
     JointHandler* jointHandler;  // EVIDENCE: the context's activeJointHandler; nodeCallback is set while it is not 0. Was unk_04.
@@ -663,7 +663,7 @@ void Visual3dContext::removeAnimations() {
 // ======== ITCM (0x01ffa7c0 .. 0x01ffb7c0) ========
 
 extern "C" {
-RefPtr<Visual3dAnimSet> func_0203cfe0(Visual3d* v);
+RefPtr<Visual3dAnimSet> visual3dGetAnimSet(Visual3d* v);
 // NOTE: the game's NNS_G3dDraw (src/vendor/nns_g3d/src/sbc_tm.c): culls a sphere (center, radius) against the
 //   camera (returns 1 without drawing), then draws ro with the visual's matrix and scale. Kept as func_01ffd518: it
 //   is defined in the vendor file, which is not edited.
@@ -798,7 +798,7 @@ void Visual3dContext::addAnimations() {
 //   and alpha, or drawShadowVolume. Was func_01ffa9b4.
 extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BOOL a) {
     int ret = 0;
-    Visual3dAnimSet* set = func_0203cfe0(c->visual);
+    Visual3dAnimSet* set = visual3dGetAnimSet(c->visual);
     if (c->animSet != set || (set != 0 && set->changed)) {
         c->removeAnimations();
     }

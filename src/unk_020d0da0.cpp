@@ -134,7 +134,7 @@ u8* SavedTracks::readCopy(int a, u16* size, s32* error, u8 second) {
     SaveReader r;
     r.init(0x200, 0x3a44, 0x100, pos, total - pos);
     u16 n = savedTrackSlotsGetSize(saveTables->tables[9].table, a);
-    r.func_020cc728(n, trackBuffer);
+    r.readBytes(n, trackBuffer);
     u32 x = r.unk_2C;
     u32 y = r.readBits(32);
     if (r.unk_28) {
@@ -170,7 +170,7 @@ int SavedTracks::writeTrack() {
         return r;
     }
     SaveWriter w(pendingIndex * 0x1fc + 0xd00, pendingSize);
-    w.func_020cc4f4(trackBuffer, pendingSize);
+    w.writeBytes(trackBuffer, pendingSize);
     w.writeBits(w.unk_24, 32);
     w.flush();
     if (w.unk_20) {
@@ -178,7 +178,7 @@ int SavedTracks::writeTrack() {
         return 1;
     }
     SaveWriter w2(pendingIndex * 0x1fc + 0x8500, pendingSize);
-    w2.func_020cc4f4(trackBuffer, pendingSize);
+    w2.writeBytes(trackBuffer, pendingSize);
     w2.writeBits(w2.unk_24, 32);
     w2.flush();
     if (w2.unk_20) {
@@ -198,7 +198,7 @@ int SavedTracks::repairCopy() {
     }
     needsRepair = 0;
     SaveWriter w(repairSlot * 0x1fc + 0xd00, repairSize);
-    w.func_020cc4f4(backupBuffer, repairSize);
+    w.writeBytes(backupBuffer, repairSize);
     w.writeBits(w.unk_24, 32);
     w.flush();
     if (w.unk_20) {

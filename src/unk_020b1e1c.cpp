@@ -32,11 +32,11 @@ extern "C" {
 extern RaceTrack* raceTrack;
 
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
-Unk_Vec2 func_ov002_0210eb0c(int a);
+Unk_Vec2 hudTimerGetSize(int a);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 }
 
 // ---- the unit ----
@@ -77,13 +77,13 @@ void HudMessages::create(int mode) {
     Unk_Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
     mainText = makeTextByName(fonts, "", 0x80000, 0x70000, 0, 1, 0, 0xfc000);
     mainText->setPaletteOffset(7);
-    layer->addNode(func_0208f868(mainText.ptr));
+    layer->addNode(toNodePtr(mainText.ptr));
     unk_10 = makeTextByName(fonts, "", 0x80000, 0x70000, 3, 1, 0, 0xfc000);
     unk_10->setPaletteOffset(7);
-    layer->addNode(func_0208f868(unk_10.ptr));
+    layer->addNode(toNodePtr(unk_10.ptr));
     unk_14 = makeTextByName(fonts, "", data_020ffd1c.x + 0x80000, data_020ffd1c.y + 0x70000, 3, 1, 0, 0xfc000);
     unk_14->depth = 1;
-    layer->addNode(func_0208f868(unk_14.ptr));
+    layer->addNode(toNodePtr(unk_14.ptr));
     created = 1;
 }
 

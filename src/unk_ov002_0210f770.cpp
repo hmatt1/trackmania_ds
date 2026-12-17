@@ -83,15 +83,18 @@ struct CollisionVertex {
 };
 
 // What trackObjectSetup holds (src/unk_ov002_0211e7ac.cpp): its three functions are pure.
-struct Unk_027e0bb0_Elem {
+// EVIDENCE: an interface of lists of placed objects that move together: startGroup marks the objects added from
+//   then on, moveGroup moves those by a matrix, sort orders them (TriggerList, its one implementation, does that
+//   for its triggers). TrackObjectSetup's list holds them. Was Unk_027e0bb0_Elem.
+struct MovableObjectList {
     virtual void startGroup() = 0;
     virtual void sort() = 0;
     virtual void moveGroup(const MtxFx43* m, BOOL sort) = 0;
 };
 
 struct TrackObjectSetup {
-    void removeElement(Unk_027e0bb0_Elem* e);
-    void addElement(Unk_027e0bb0_Elem* e);
+    void removeElement(MovableObjectList* e);
+    void addElement(MovableObjectList* e);
 };
 
 extern "C" {
@@ -107,7 +110,9 @@ s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 
 typedef TriggerView* Unk_ov002_0212e518_P;
 
-struct Unk_ov002_0212e518_Arr {
+// EVIDENCE: the trigger list's arrays (the triggers, each one's previous and next index), as FileLoadRequestSlots.
+//   Was Unk_ov002_0212e518_Arr.
+struct TriggerListSlots {
     Unk_ov002_0212e518_P* unk_00;
     s16* unk_04;  // the previous entry
     s16* unk_08;  // the next entry
@@ -116,36 +121,38 @@ struct Unk_ov002_0212e518_Arr {
 // The list's iterator (vtable 0x0212d280), as the file system's (src/unk_020f5720.h).
 // EVIDENCE: as above: TriggerList's loops walk the triggers with it. Was Unk_ov002_0212e518_IterT (and the typedef
 //   Unk_ov002_0212e518_Iter, now TriggerListIter).
-// REVISIT: a class template with its constructor, vf0 and vf2 defined out of the class and explicitly instantiated
-// where the ROM has their copies (the constructor after triggerListClear, vf2 and vf0 after triggerListFind),
-// and vf1 left to the vtable (last in the object). As a template its vtable comes after the class's in .data (as a
+// EVIDENCE (slots): as SlotListIter's (src/unk_020f5720.h): next steps once (the loops step with next(0) or
+//   advance(0)), advance n + 1 times, get returns the trigger. Were vf0, vf1, vf2.
+// REVISIT: a class template with its constructor, next and get defined out of the class and explicitly instantiated
+// where the ROM has their copies (the constructor after triggerListClear, get and next after triggerListFind),
+// and advance left to the vtable (last in the object). As a template its vtable comes after the class's in .data (as a
 // plain class with a key function it came first, being smaller); what the original had is not known.
 template <class T>
 struct TriggerListIterT {
     s16 unk_04;
-    Unk_ov002_0212e518_Arr* unk_08;
-    TriggerListIterT(s16 i, Unk_ov002_0212e518_Arr* a);
-    virtual TriggerListIterT vf0(int);
-    virtual TriggerListIterT vf1(int n) {
+    TriggerListSlots* unk_08;
+    TriggerListIterT(s16 i, TriggerListSlots* a);
+    virtual TriggerListIterT next(int);
+    virtual TriggerListIterT advance(int n) {
         for (n++; n != 0; n--) {
             unk_04 = unk_08->unk_08[unk_04];
         }
         return TriggerListIterT(unk_08->unk_08[unk_04], unk_08);
     }
-    virtual T* vf2();
+    virtual T* get();
 };
 
 template <class T>
-TriggerListIterT<T>::TriggerListIterT(s16 i, Unk_ov002_0212e518_Arr* a) : unk_04(i), unk_08(a) {}
+TriggerListIterT<T>::TriggerListIterT(s16 i, TriggerListSlots* a) : unk_04(i), unk_08(a) {}
 
 template <class T>
-TriggerListIterT<T> TriggerListIterT<T>::vf0(int) {
+TriggerListIterT<T> TriggerListIterT<T>::next(int) {
     unk_04 = unk_08->unk_08[unk_04];
     return TriggerListIterT(unk_08->unk_08[unk_04], unk_08);
 }
 
 template <class T>
-T* TriggerListIterT<T>::vf2() {
+T* TriggerListIterT<T>::get() {
     return &unk_08->unk_00[unk_04];
 }
 
@@ -160,7 +167,7 @@ struct TriggerSlotList {
     s16 unk_08;
     s16 unk_0A;
     s16 unk_0C;
-    Unk_ov002_0212e518_Arr unk_10;
+    TriggerListSlots unk_10;
 
     // REVISIT: through a local pointer, as the file system's lists.
     TriggerSlotList() {
@@ -317,7 +324,7 @@ static const fx32 data_ov002_0212b72c[3] = {0x3000, 0x3800, 0x2000};
 // EVIDENCE: holds the track's triggers (up to 127): CameraTriggerHandler, the challenge handlers and raceTrackMake*
 //   hand theirs over (triggerListAdd); each frame triggerListUpdate tests the local player's car against them.
 //   Was Unk_ov002_0212e518.
-struct TriggerList : Unk_027e0bb0_Elem {
+struct TriggerList : MovableObjectList {
     TriggerSlotList unk_04;
     std::vector<u32> unk_20;
     std::vector<u32> unk_2C;
@@ -357,8 +364,8 @@ TriggerList::TriggerList() : unk_44(0), unk_48(0), unk_4C(0), unk_54(0) {
 }
 
 TriggerList::~TriggerList() {
-    for (TriggerListIter it = unk_04.begin(); it.unk_04 != unk_04.end().unk_04; it.vf0(0)) {
-        delete *it.vf2();
+    for (TriggerListIter it = unk_04.begin(); it.unk_04 != unk_04.end().unk_04; it.next(0)) {
+        delete *it.get();
     }
     delete[] unk_04.unk_10.unk_00;
     delete[] unk_04.unk_10.unk_04;
@@ -388,15 +395,15 @@ extern "C" void triggerListAdd(TriggerList* p, TriggerView* t) {
     p->unk_04.push_back(t);
 }
 
-template TriggerListIter TriggerListIter::vf0(int);
+template TriggerListIter TriggerListIter::next(int);
 
-template Unk_ov002_0212e518_P* TriggerListIter::vf2();
+template Unk_ov002_0212e518_P* TriggerListIter::get();
 
 // EVIDENCE: the first trigger whose name (unk_04) equals name; RaceState::onFinishLine looks up "cp%d" with it.
 //   Was func_ov002_0211015c.
 extern "C" TriggerView* triggerListFind(TriggerList* p, const char* name) {
-    for (TriggerListIter it = p->unk_04.begin(); it.unk_04 != p->unk_04.end().unk_04; it.vf1(0)) {
-        TriggerView* e = *it.vf2();
+    for (TriggerListIter it = p->unk_04.begin(); it.unk_04 != p->unk_04.end().unk_04; it.advance(0)) {
+        TriggerView* e = *it.get();
         if (strcmp(e->unk_04.c_str(), name) == 0) {
             return e;
         }
@@ -407,8 +414,8 @@ extern "C" TriggerView* triggerListFind(TriggerList* p, const char* name) {
 // EVIDENCE: calls every trigger's resetPoint with a player index and position; Player::load, placeAtStart and
 //   reset call it with the player's index and start position. Was func_ov002_021100e0.
 extern "C" void triggerListResetPoint(TriggerList* p, s32 a, VecFx32* pos) {
-    for (TriggerListIter it = p->unk_04.begin(); it.unk_04 != p->unk_04.end().unk_04; it.vf1(0)) {
-        (*it.vf2())->resetPoint(a, pos);
+    for (TriggerListIter it = p->unk_04.begin(); it.unk_04 != p->unk_04.end().unk_04; it.advance(0)) {
+        (*it.get())->resetPoint(a, pos);
     }
 }
 
@@ -435,8 +442,8 @@ extern "C" void triggerListUpdate(TriggerList* p) {
         list[i] = (Unk_ov002_0212e518_Player*)players->players[i];
     }
     s32 local = raceTrackGetFollowedPlayer(raceTrack);
-    for (TriggerListIter it = p->unk_04.begin(); it.unk_04 != p->unk_04.end().unk_04; it.vf0(0)) {
-        TriggerView* e = *it.vf2();
+    for (TriggerListIter it = p->unk_04.begin(); it.unk_04 != p->unk_04.end().unk_04; it.next(0)) {
+        TriggerView* e = *it.get();
         if (p->unk_44 == 0 && e->unk_7E_3) {
             continue;
         }
@@ -475,29 +482,29 @@ extern "C" void triggerListUpdate(TriggerList* p) {
 // EVIDENCE: resets every trigger (reset), then deletes the ones marked (unk_7E_1); the race restart
 //   (src/unk_ov002_021134b8.cpp) calls it. Was func_ov002_0210fc08.
 extern "C" void triggerListReset(TriggerList* p) {
-    for (TriggerListIter it = p->unk_04.begin(); it.unk_04 != p->unk_04.end().unk_04; it.vf0(0)) {
-        (*it.vf2())->reset();
+    for (TriggerListIter it = p->unk_04.begin(); it.unk_04 != p->unk_04.end().unk_04; it.next(0)) {
+        (*it.get())->reset();
     }
     TriggerListIter it = p->unk_04.begin();
     while (it.unk_04 != p->unk_04.end().unk_04) {
-        TriggerView* e = *it.vf2();
+        TriggerView* e = *it.get();
         if (e->unk_7E_1) {
             it = p->unk_04.erase(it.unk_04);
             delete e;
         } else {
-            it.vf0(0);
+            it.next(0);
         }
     }
 }
 
-template TriggerListIter::TriggerListIterT(s16 i, Unk_ov002_0212e518_Arr* a);
+template TriggerListIter::TriggerListIterT(s16 i, TriggerListSlots* a);
 
 // EVIDENCE: deletes every trigger and empties the list; RaceState::restart calls it before raceTrackMakeFinishLines/
 //   MakeCheckpoints make them again. Was func_ov002_0210faa0.
 extern "C" void triggerListClear(TriggerList* p) {
     TriggerListIter it = p->unk_04.begin();
     while (it.unk_04 != p->unk_04.end().unk_04) {
-        TriggerView* e = *it.vf2();
+        TriggerView* e = *it.get();
         it = p->unk_04.erase(it.unk_04);
         delete e;
     }
@@ -505,7 +512,7 @@ extern "C" void triggerListClear(TriggerList* p) {
 
 // Triggers added from now on are the ones moveGroup moves.
 // EVIDENCE: records the trigger count; moveGroup moves only the triggers added after it. Was vf0.
-// NOTE: slots 0..2 of Unk_027e0bb0_Elem; no caller of them is known yet (trackObjectSetup's list holds TriggerList).
+// NOTE: slots 0..2 of MovableObjectList; no caller of them is known yet (trackObjectSetup's list holds TriggerList).
 void TriggerList::startGroup() {
     unk_50 = unk_04.unk_04;
 }
@@ -542,13 +549,13 @@ void TriggerList::sort() {
 // EVIDENCE: as above: concatenates m to each new trigger's saved matrix and resets it. Was vf2.
 void TriggerList::moveGroup(const MtxFx43* m, BOOL sort) {
     s32 n = 0;
-    for (TriggerListIter it = unk_04.begin(); it.unk_04 != unk_04.end().unk_04; it.vf0(0), n++) {
+    for (TriggerListIter it = unk_04.begin(); it.unk_04 != unk_04.end().unk_04; it.next(0), n++) {
         if (n >= unk_50) {
             MtxFx43 t;
-            MI_CpuCopyFast(&(*it.vf2())->unk_40, &t, sizeof(MtxFx43));
+            MI_CpuCopyFast(&(*it.get())->unk_40, &t, sizeof(MtxFx43));
             MTX_Concat43(&t, m, &t);
-            MI_CpuCopyFast(&t, &(*it.vf2())->unk_40, sizeof(MtxFx43));
-            (*it.vf2())->reset();
+            MI_CpuCopyFast(&t, &(*it.get())->unk_40, sizeof(MtxFx43));
+            (*it.get())->reset();
         }
     }
     if (sort) {

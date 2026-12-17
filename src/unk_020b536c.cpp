@@ -39,7 +39,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
                             fx32 width);
 Unk_Ptr<Font> getFont(UiFactory* m, int i);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void func_ov002_0210e938(HudTimer* p);
 void func_ov002_0210e974(HudTimer* p, int v);
 }
@@ -182,7 +182,7 @@ void HotSeatPanel::create(s32 count) {
     for (int i = 0; i < rowCount; i++) {
         bestTimers[i].createSprites(pos, 1, 0, 0, 0, 1);
         nameTexts[i] = makeTextByName(fonts, "", 0x1b000, textPos.y, 0, 0, 0, 0xfc000);
-        bottomTree->addNode(func_0208f868(nameTexts[i].ptr));
+        bottomTree->addNode(toNodePtr(nameTexts[i].ptr));
         barSprites[i] = new (spritePool) Visual2dSprite();
         barSprites[i]->setCellsName(H("HUD/Cell/updownsprites"));
         barSprites[i]->setCharsName(H("HUD/Cell/updownsprites"));
@@ -228,19 +228,19 @@ void HotSeatPanel::create(s32 count) {
     downArrow->setCell(2);
     layer->addVisual(downArrow.ptr);
     playerText = makeTextByName(fonts, "", 0xf7000, 0x2a000, 3, 2, 0, 0xfc000);
-    topTree->addNode(func_0208f868(playerText.ptr));
+    topTree->addNode(toNodePtr(playerText.ptr));
     playerTextSmall = makeTextByName(fonts, "", 0xf7000, 0x2a000, 2, 2, 0, 0xfc000);
-    topTree->addNode(func_0208f868(playerTextSmall.ptr));
+    topTree->addNode(toNodePtr(playerTextSmall.ptr));
     s32 w;
     w = getTextWidth(getFont(uiFactory, 1).ptr, hotSeatPanelText("HotSeatStart"));
     startText = makeTextByName(fonts, "HotSeatStart", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
-    topTree->addNode(func_0208f868(startText.ptr));
+    topTree->addNode(toNodePtr(startText.ptr));
     w = getTextWidth(getFont(uiFactory, 1).ptr, hotSeatPanelText("HotSeatTime"));
     timeText = makeTextByName(fonts, "HotSeatTime", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
-    topTree->addNode(func_0208f868(timeText.ptr));
+    topTree->addNode(toNodePtr(timeText.ptr));
     w = getTextWidth(getFont(uiFactory, 1).ptr, hotSeatPanelText("HotSeatNoTries"));
     noTriesText = makeTextByName(fonts, "HotSeatNoTries", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
-    topTree->addNode(func_0208f868(noTriesText.ptr));
+    topTree->addNode(toNodePtr(noTriesText.ptr));
     shown = 1;
     hideTexts();
 }

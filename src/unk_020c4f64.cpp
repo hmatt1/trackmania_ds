@@ -30,8 +30,8 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
                             fx32 width);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(TextNode* p);
-MenuNode* func_020acabc(UiSpriteTable* p, const char* s);
+Unk_Ptr<MenuNode> toNodePtr(TextNode* p);
+MenuNode* makeSubtitle(UiSpriteTable* p, const char* s);
 void updateRace(RaceTrack* p);
 
 void getGhostFinishTimes(s32* a, s32* b, s32* c);
@@ -76,7 +76,7 @@ void GhostSelectScreen::enter(int arg) {
     raceHudSetMenuOpen(raceHud, 1, 0, 1);
     PlayerManager* players;
     for (s32 i = 0; i < (s32)(players = playerManager)->players.size(); i++) {
-        players->players[i]->vf4(i == players->localPlayerIndex ? 1 : 0);
+        players->players[i]->setActive(i == players->localPlayerIndex ? 1 : 0);
     }
 }
 
@@ -101,7 +101,7 @@ void GhostSelectScreen::leave(int arg) {
     for (s32 i = 0; i < 4; i++) {
         if (i < playerManager->unk_28) {
             PlayerView* e = playerManagerGetGhost(playerManager, i);
-            e->vf4((mask & (1 << i)) ? 1 : 0);
+            e->setActive((mask & (1 << i)) ? 1 : 0);
         }
     }
     raceHudSetGhostChoice(raceHud, selected);
@@ -122,11 +122,11 @@ void GhostSelectScreen::update(int arg) {
 void GhostSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
     Unk_Ptr<TextNode> title = makeTextByName(uiFactory, "SelectGhostTitle", 0xf7000, 0x28000, 2, 2, 2, 0xfc000);
-    a.ptr->addNode(func_0208f868(title.get()));
+    a.ptr->addNode(toNodePtr(title.get()));
     char text[30];
     char text2[11];
     getTrackNameAndAuthor(text, sizeof(text), text2, sizeof(text2));
-    a.ptr->addNode(func_020acabc(uiSpriteTable, text));
+    a.ptr->addNode(makeSubtitle(uiSpriteTable, text));
     b.ptr->selectNodeById(chosenGhost);
 }
 

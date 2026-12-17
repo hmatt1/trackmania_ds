@@ -133,10 +133,12 @@ struct SpriteSortEntry {
 
 // The tables' list entries (8 bytes); one type for all tables. The constructor from two references is 0x0204f008
 // (as std::pair's); with it list::insert (0x02050108) copies the entry as the ROM does.
-struct Unk_020f3614_0C {
+// EVIDENCE: ResourceTable::loadedList's element: unk_00 is the entry's index (addLoaded pushes (index, 0); releaseAll
+//   releases entries.at(unk_00)); ResourceEntry::listPos points at it. Was Unk_020f3614_0C.
+struct ResourceListEntry {
     u32 unk_00;
     u32 unk_04;
-    Unk_020f3614_0C(const u32& a, const u32& b) : unk_00(a), unk_04(b) {}
+    ResourceListEntry(const u32& a, const u32& b) : unk_00(a), unk_04(b) {}
 };
 
 // The tables' counted objects, one class per tag (the vtables 0x020dddf0 and 0x020dd9ec of classes derived from
@@ -193,7 +195,7 @@ struct ResourceEntry {
     u32 users;  // EVIDENCE: counted up by addUser (loads at the first), down by ResourceTable::removeUser. Was unk_00.
     NameId<Tag> name;  // EVIDENCE: the name the object is made from (T::create). Was unk_04.
     // EVIDENCE: where its index is in ResourceTable::loadedList (erased by release). Was unk_08.
-    std::list<Unk_020f3614_0C>::iterator listPos;
+    std::list<ResourceListEntry>::iterator listPos;
     RefPtr<Obj> object;  // EVIDENCE: what T::create made. Was unk_0C.
 
     ResourceEntry() : users(0) {}
@@ -213,7 +215,7 @@ struct ResourceEntry {
     // EVIDENCE: drops the object when it has no users, then the name. Was func_0204b0c4.
     void release() {
         if (object != 0 && users == 0) {
-            std::list<Unk_020f3614_0C>::iterator it = listPos;
+            std::list<ResourceListEntry>::iterator it = listPos;
             Table* t = Table::Single::getInstance();
             t->loadedList.erase(it);
             object = 0;
@@ -226,7 +228,7 @@ struct ResourceEntry {
     // EVIDENCE: as above: drops the object when it has no users; TRUE when there is none. Was func_020930c0.
     BOOL dropUnusedObject() {
         if (object != 0 && users == 0) {
-            std::list<Unk_020f3614_0C>::iterator it = listPos;
+            std::list<ResourceListEntry>::iterator it = listPos;
             Table* t = Table::Single::getInstance();
             t->loadedList.erase(it);
             object = 0;
@@ -269,7 +271,7 @@ struct ResourceTable {
     std::vector<Elem> entries;  // EVIDENCE: the entries by NameId::tableIndex. Was unk_00.
     // EVIDENCE: the indices of the entries whose object was made, newest first (addLoaded); releaseAll walks it
     //   from the end. Was unk_0C.
-    std::list<Unk_020f3614_0C> loadedList;
+    std::list<ResourceListEntry> loadedList;
     u32 unk_18;
 
     ResourceTable();
@@ -288,9 +290,9 @@ struct ResourceTable {
     // Release every entry, last first (releaseAllModels, releaseAllAnims, releaseAll2d, releaseAllMaps).
     static void releaseAll() {  // EVIDENCE: release on every loaded entry. Was func_releaseAll.
         ResourceTable* t = Single::getInstance();
-        std::list<Unk_020f3614_0C>::iterator it = --t->loadedList.end();
+        std::list<ResourceListEntry>::iterator it = --t->loadedList.end();
         while (it != t->loadedList.end()) {
-            std::list<Unk_020f3614_0C>::iterator prev = it;
+            std::list<ResourceListEntry>::iterator prev = it;
             --prev;
             t->entries.at(it->unk_00).release();
             it = prev;
@@ -300,9 +302,9 @@ struct ResourceTable {
     // REVISIT: a twin of releaseAll; whether the original had one function with the other's body is not known.
     static void func_releaseAll_b() {
         ResourceTable* t = Single::getInstance();
-        std::list<Unk_020f3614_0C>::iterator it = --t->loadedList.end();
+        std::list<ResourceListEntry>::iterator it = --t->loadedList.end();
         while (it != t->loadedList.end()) {
-            std::list<Unk_020f3614_0C>::iterator prev = it;
+            std::list<ResourceListEntry>::iterator prev = it;
             --prev;
             t->entries.at(it->unk_00).dropUnusedObject();
             it = prev;
@@ -377,9 +379,9 @@ struct ResourceTable {
     void addUser(const Key& k, bool flag);  // EVIDENCE: ResourceEntry::addUser on the name's entry. Was func_0204c1d4.
     // EVIDENCE: puts the name's index at the front of loadedList (ResourceEntry::addUser keeps the place in
     //   listPos when the object is made). Was func_0204c04c.
-    std::list<Unk_020f3614_0C>::iterator addLoaded(const Key& k) {
+    std::list<ResourceListEntry>::iterator addLoaded(const Key& k) {
         u32 i = k.tableIndex();
-        loadedList.push_front(Unk_020f3614_0C(i, 0));
+        loadedList.push_front(ResourceListEntry(i, 0));
         return loadedList.begin();
     }
 };
@@ -502,12 +504,14 @@ struct VisualParticleView {
 };
 
 // addSpriteToMap's first argument: +0x0c made on first use, from +0x38.
+// EVIDENCE: a view of Visual2dMap (src/unk_02047bfc.h): the frame code makes a type 3 element's affine context the
+//   same way, from &screenName (+0x38) into unk_0C. Was Unk_020486a8_A.
 struct Visual2dTileMapContextAffine {
     Visual2dTileMapContextAffine(void* a, void* b, int c);
     u8 unk_00[0x80];
 };
 extern "C" ObjectPool affineMapContextPool;
-struct Unk_020486a8_A {
+struct Visual2dMapView {
     u8 unk_00[0xc];
     Visual2dTileMapContextAffine* unk_0C;
     u8 unk_10[0x28];
@@ -700,7 +704,7 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     // EVIDENCE: shows sub BG3 and zeroes canvasChars and canvasScreen; setDisplayMode(6) calls it. Was vf58.
     virtual void clearCanvas() = 0;
     // EVIDENCE: addSpriteToAffineMap(a's Visual2dTileMapContextAffine, b's sprite context, c, d). Was vf59.
-    virtual void addSpriteToMap(Unk_020486a8_A* a, Visual2dSprite* b, u32 c, u8 d) = 0;
+    virtual void addSpriteToMap(Visual2dMapView* a, Visual2dSprite* b, u32 c, u8 d) = 0;
     // EVIDENCE: bitmapBgDrawSprite on the sprite's screen's bitmap BG (bitmapBgs): draws the sprite's cell into the
     //   bitmap at the position a with palette b (ScrollingTextScreen's frame). Was vf60.
     virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 a, u32 b) = 0;
@@ -924,7 +928,7 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void clearCanvasTile(const VecFx32* pos);
     virtual void setCanvasScroll(const VecFx32* a, const VecFx32* b);
     virtual void clearCanvas();
-    virtual void addSpriteToMap(Unk_020486a8_A* a, Visual2dSprite* b, u32 c, u8 d);
+    virtual void addSpriteToMap(Visual2dMapView* a, Visual2dSprite* b, u32 c, u8 d);
     virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 a, u32 b);
     virtual void clearBitmap(int i);
     virtual void setBitmapPixel(const VecFx32* pos, u32 a, int i);
@@ -944,6 +948,8 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual BOOL hadRecentUnderflow();
     virtual u8 hasListRamOverflow();
     virtual void setWaitForVBlank(u8 v);
+    // NOTE: modelFreeTextureData on the model of that name when loaded; no caller known (slot 79 unread in the
+    //   workbench sessions).
     virtual void vf79(const NameId<GraphicsNames>& id);
     virtual void makeVisual3dContext(Visual3d* p);
     // EVIDENCE: returns autoClearText[0] (setAutoClearMainText's). Was vf81.

@@ -1,8 +1,8 @@
 // 0x0207cce0..0x0207d01c (.text), 0x020e0d68..0x020e0dd0 (.data), 0x020fc1b4..0x020fc1c4 (.bss): one translation
 // unit, Thumb.
 //
-// VideoPlayer (src/unk_020fc1b4.h): open opens the file, stop stops (sound, alarm, buffer, file), play/vf5 set the
-// state, isPlaying/vf7/isOpen test it; func_0207cd10 (each frame, from the graphics manager) swaps the VRAM shown and drains the
+// VideoPlayer (src/unk_020fc1b4.h): open opens the file, stop stops (sound, alarm, buffer, file), play/pause set the
+// state, isPlaying/isPaused/isOpen test it; swapFrame (each frame, from the graphics manager) swaps the VRAM shown and drains the
 // sound replies. The object's functions come in the reverse of their order here, then the copies of the inline
 // functions its vtables need.
 #include "unk_020fc1b4.h"
@@ -75,7 +75,7 @@ void VideoPlayer::stop() {
 
 void VideoPlayer::play() { unk_9C = 2; }
 
-void VideoPlayer::vf5() {
+void VideoPlayer::pause() {
     if (unk_9C == 2 && unk_51 != 0 && unk_50 == 1) {
         if (unk_2C == 1) {
             SND_StopTimer(0x30, 0, 1, 0);
@@ -95,7 +95,7 @@ BOOL VideoPlayer::func_0207cd60() {
     return FALSE;
 }
 
-void VideoPlayer::func_0207cd10() {
+void VideoPlayer::swapFrame() {
     if (isPlaying()) {
         if (unk_14 == 0) {
             unk_14 = 1;
@@ -115,7 +115,7 @@ void VideoPlayer::func_0207cd10() {
 
 BOOL VideoPlayer::isOpen() { return unk_9C != -1; }
 
-BOOL VideoPlayer::vf7() {
+BOOL VideoPlayer::isPaused() {
     if (unk_9C == 1) {
         return TRUE;
     }

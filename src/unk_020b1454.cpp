@@ -32,11 +32,11 @@ extern RaceTrack* raceTrack;
 extern Unk_Vec2 data_020ffd1c;
 
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
-Unk_Vec2 func_ov002_0210eb0c(int a);
+Unk_Vec2 hudTimerGetSize(int a);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 }
 
 // ---- the unit ----

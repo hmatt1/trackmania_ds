@@ -46,7 +46,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 MenuNode* makeBButton(UiSpriteTable* p, int i);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(TextNode* p);
+Unk_Ptr<MenuNode> toNodePtr(TextNode* p);
 
 TrackPiece* editorGridFindStart(EditorGrid* p);
 BOOL trackPieceIsMultilap(TrackPiece* elem);
@@ -266,9 +266,11 @@ void TrackSettingsScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
 }
 
 // REVISIT: the counted pointer to the node from a choice node's (ARM, as 0x020b06d8 in src/unk_020b00e8.cpp); its
-// real form is not known (see func_0208f868).
+// real form is not known (see toNodePtr).
 #include <nitro/code32.h>
-Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p) { return Unk_Ptr<MenuNode>(p); }
+// EVIDENCE: Unk_Ptr<MenuNode>(p) for a ChoiceNode, as toNodePtr; the setup screens add their choices with it.
+//   Was func_020c4198.
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p) { return Unk_Ptr<MenuNode>(p); }
 #include <nitro/codereset.h>
 
 void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -295,7 +297,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_B8->addChoiceByName("PlatformMode");
     unk_B8->setChoice(unk_F8);
     unk_B8->unk_52 = 0;
-    b.ptr->addNode(func_020c4198(unk_B8.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_B8.ptr));
 
     unk_BC = new ChoiceNode(0x80000, data_020db5bc[1], 0xd2000, 1, 5, 0, 0x80000);
     unk_BC->setLabelByName("DifficultyType");
@@ -306,7 +308,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_BC->addChoiceByName("DifficultyExtreme");
     unk_BC->unk_52 = 0;
     unk_BC->setChoice(g->unk_0C);
-    b.ptr->addNode(func_020c4198(unk_BC.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_BC.ptr));
 
     u32 laps;
     if (g->lapCount < 2) {
@@ -369,7 +371,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_C0->unk_52 = 1;
     bool locked = unk_10B == 0;
     unk_C0->func_0208e9fc(locked, locked);
-    b.ptr->addNode(func_020c4198(unk_C0.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_C0.ptr));
 
     unk_D0 = new ChoiceNode(0x80000, data_020db5bc[3], 0xd2000, 3, 20, 1, 0x80000);
     unk_D0->unk_52 = 1;
@@ -379,7 +381,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_D0->addChoice("");
     unk_D0->addChoice("");
     unk_D0->setChoice(1);
-    b.ptr->addNode(func_020c4198(unk_D0.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_D0.ptr));
 
     unk_D4 = new ChoiceNode(0x80000, data_020db5bc[4], 0xd2000, 4, 20, 1, 0x80000);
     unk_D4->unk_52 = 1;
@@ -389,7 +391,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_D4->addChoice("");
     unk_D4->addChoice("");
     unk_D4->setChoice(1);
-    b.ptr->addNode(func_020c4198(unk_D4.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_D4.ptr));
 
     unk_D8 = new ChoiceNode(0x80000, data_020db5bc[5], 0xd2000, 5, 20, 1, 0x80000);
     unk_D8->unk_52 = 1;
@@ -399,7 +401,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_D8->addChoice("");
     unk_D8->addChoice("");
     unk_D8->setChoice(1);
-    b.ptr->addNode(func_020c4198(unk_D8.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_D8.ptr));
 
     unk_C4 = new ChoiceNode(0x80000, data_020db5bc[3], 0xd2000, 6, 1, 1, 0x80000);
     unk_C4->unk_52 = 1;
@@ -409,7 +411,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_C4->addChoice("");
     unk_C4->addChoice("");
     unk_C4->setChoice(1);
-    b.ptr->addNode(func_020c4198(unk_C4.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_C4.ptr));
 
     unk_C8 = new ChoiceNode(0x80000, data_020db5bc[4], 0xd2000, 7, 1, 1, 0x80000);
     unk_C8->unk_52 = 1;
@@ -419,7 +421,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_C8->addChoice("");
     unk_C8->addChoice("");
     unk_C8->setChoice(1);
-    b.ptr->addNode(func_020c4198(unk_C8.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_C8.ptr));
 
     unk_CC = new ChoiceNode(0x80000, data_020db5bc[5], 0xd2000, 8, 1, 1, 0x80000);
     unk_CC->unk_52 = 1;
@@ -429,7 +431,7 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_CC->addChoice("");
     unk_CC->addChoice("");
     unk_CC->setChoice(1);
-    b.ptr->addNode(func_020c4198(unk_CC.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_CC.ptr));
 
     b.ptr->addNode(makeBButton(uiSpriteTable, 25));
 
@@ -446,9 +448,9 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_E8 = makeText(m, "", 0x80000, data_020db5bc[3] + h, 0, 1, 0, 0xfc000);
     unk_EC = makeText(m, "", 0x80000, data_020db5bc[4] + h, 0, 1, 0, 0xfc000);
     unk_F0 = makeText(m, "", 0x80000, data_020db5bc[5] + h, 0, 1, 0, 0xfc000);
-    b.ptr->addNode(func_0208f868(unk_E8.ptr));
-    b.ptr->addNode(func_0208f868(unk_EC.ptr));
-    b.ptr->addNode(func_0208f868(unk_F0.ptr));
+    b.ptr->addNode(toNodePtr(unk_E8.ptr));
+    b.ptr->addNode(toNodePtr(unk_EC.ptr));
+    b.ptr->addNode(toNodePtr(unk_F0.ptr));
     updateMedalTexts();
     showMedalRows();
 }

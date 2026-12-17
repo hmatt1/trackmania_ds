@@ -97,7 +97,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
 void cyclePalette(MenuScreen* p);
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 }
 
 // ---- the unit ----
@@ -458,7 +458,7 @@ void MenuScreen::updateScreen(int arg) {
             getItemMenu().ptr->removeNode(unk_70[0].unk_00);
             for (u32 j = 1; j < unk_70.size(); j++) {
                 unk_70[j].unk_00.ptr->moveDelay = 0;
-                s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->size.x;
+                s32 w = toNodePtr(unk_70[j].unk_04.ptr).ptr->size.x;
                 unk_70[j].unk_00.ptr->moveTo(unk_2C.unk_20 - w, unk_2C.unk_18 + (j - 1) * step, 4);
                 unk_70[j - 1] = unk_70[j];
                 unk_70[j - 1].unk_08.ptr->setVisible(1);
@@ -475,7 +475,7 @@ void MenuScreen::updateScreen(int arg) {
             getItemMenu().ptr->removeNode(unk_70[unk_70.size() - 1].unk_00);
             for (int j = unk_70.size() - 2; j >= 0; j--) {
                 unk_70[j].unk_00.ptr->moveDelay = 0;
-                s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->size.x;
+                s32 w = toNodePtr(unk_70[j].unk_04.ptr).ptr->size.x;
                 unk_70[j].unk_00.ptr->moveTo(unk_2C.unk_20 - w, unk_2C.unk_18 + (j + 1) * step, 4);
                 unk_70[j + 1] = unk_70[j];
                 unk_70[j + 1].unk_08.ptr->setVisible(1);
@@ -685,9 +685,9 @@ MenuItemNodes MenuScreen::makeItemNode(u32 i, const Unk_Vec2* pos) {
     if (e->unk_04 == 152 || e->unk_04 == 149) {
         r.unk_04.ptr->setPaletteOffset(1);
     }
-    s32 w = func_0208f868(r.unk_04.ptr).ptr->size.x;
+    s32 w = toNodePtr(r.unk_04.ptr).ptr->size.x;
     r.unk_00 = new MenuNode(pos->x - w, pos->y, w, h + 0x2000, i);
-    r.unk_00.ptr->addChild(func_0208f868(r.unk_04.ptr));
+    r.unk_00.ptr->addChild(toNodePtr(r.unk_04.ptr));
     r.unk_00.ptr->navMode = 1;
     r.unk_00.ptr->navAxes = 2;
     r.unk_00.ptr->moveSound = m->moveSound;
@@ -730,7 +730,7 @@ void MenuScreen::addItemSprites(MenuItemNodes* r, u32 i) {
         if (e->unk_04 == 152 || e->unk_04 == 149) {
             t.ptr->setPaletteOffset(1);
         }
-        r->unk_00.ptr->addChild(func_0208f868(t.ptr));
+        r->unk_00.ptr->addChild(toNodePtr(t.ptr));
     }
 }
 

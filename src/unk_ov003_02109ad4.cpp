@@ -31,7 +31,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void profileSetRumble(Profile* p, u8 v);
 void profileSetRightHanded(Profile* p, u8 v);
 
@@ -40,7 +40,7 @@ void frontEndCyclePalette(FrontEndScreen* p);
 }
 
 // REVISIT: see src/unk_020c2230.cpp.
-Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
 
 // ---- the unit ----
 
@@ -95,7 +95,7 @@ void ControlOptionsScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
     Profile* p = Unk_ov003_02109ad4_profile();
     unk_64->setChoice(p->rightHanded == 0);
-    if (Unk_02091cd0_get()->vf4()) {
+    if (getRumblePak()->isInserted()) {
         unk_68->setChoice(p->rumble == 0);
     }
     unk_60 = p->rumble == 0;
@@ -108,11 +108,11 @@ void ControlOptionsScreen::leave(int arg) {
     if (unk_59 != 0) {
         Profile* p = Unk_ov003_02109ad4_profile();
         profileSetRightHanded(p, unk_64->choice == 0);
-        if (Unk_02091cd0_get()->vf4()) {
+        if (getRumblePak()->isInserted()) {
             profileSetRumble(p, unk_68->choice == 0);
         }
     }
-    Unk_02091cd0_get()->vf3();
+    getRumblePak()->stopRumble();
     FrontEndScreen::leave(arg);
 }
 
@@ -138,14 +138,14 @@ void ControlOptionsScreen::updateScreen(int arg) {
     }
     if (unk_68.ptr != 0) {
         if (unk_60 == 1 && unk_68->choice == 0) {
-            Unk_02091cd0_Pulses p;
+            RumblePulses p;
             p.unk_00 = 2;
             p.unk_34 = 1;
             p.unk_04[0].unk_00 = p.unk_04[0].unk_04 = 1500;
             // REVISIT: as the ROM stores them; unk_04[1].unk_04 is left unset.
             p.unk_04[1].unk_00 = p.unk_04[0].unk_04 = 1500;
             p.unk_38 = 50000;
-            Unk_02091cd0_get()->vf2(&p);
+            getRumblePak()->startRumble(&p);
         }
         unk_60 = unk_68->choice;
     }
@@ -154,22 +154,22 @@ void ControlOptionsScreen::updateScreen(int arg) {
 
 void ControlOptionsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "ControlOptionsMenuTitle");
-    a.ptr->addNode(func_0208f868(title.get()));
+    a.ptr->addNode(toNodePtr(title.get()));
     unk_64 = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 2, 0, FX32_CONST(128));
     unk_64->setLabelByName("ControlHandedPrefix");
     unk_64->addChoiceByName("ControlRight");
     unk_64->addChoiceByName("ControlLeft");
     unk_64->unk_52 = 0;
-    b.ptr->addNode(func_020c4198(unk_64.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_64.ptr));
     unk_68 = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 1, 2, 0, FX32_CONST(128));
     unk_68->setLabelByName("RumblePrefix");
-    if (Unk_02091cd0_get()->vf4()) {
+    if (getRumblePak()->isInserted()) {
         unk_68->addChoiceByName("RumbleOn");
         unk_68->addChoiceByName("RumbleOff");
     } else {
         unk_68->addChoiceByName("RumbleNotFound");
     }
-    b.ptr->addNode(func_020c4198(unk_68.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_68.ptr));
     b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
     b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
 }

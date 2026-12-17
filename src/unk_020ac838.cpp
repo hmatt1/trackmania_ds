@@ -40,8 +40,9 @@ struct FxVec3 : VecFx32 {
     }
 };
 
-// A matrix as four rows (src/unk_020a58ac.h's Unk_020a58ac_Mtx).
-struct Unk_020e2b7c_Mtx {
+// A matrix as four rows (src/unk_020a58ac.h's RowMtx43).
+// EVIDENCE: the same four FxVec3 rows as RowMtx43 (src/unk_020567e0.cpp). Was Unk_020e2b7c_Mtx.
+struct RowMtx43 {
     FxVec3 row0;
     FxVec3 row1;
     FxVec3 row2;
@@ -53,7 +54,7 @@ struct Unk_020e2b7c_Mtx {
 //   0x020b0cb0, 0x020b1070, 0x020b2570, 0x020b870c, ov002 0x0210a260, 0x02123a88) switch to kind 4 with switching
 //   disabled. Was Unk_020e2b7c.
 struct PullBackCamera : CameraController {
-    Unk_020e2b7c_Mtx heldMatrix;  // EVIDENCE: the scene camera's matrix copied by setActive(TRUE), moved by update. Was unk_68.
+    RowMtx43 heldMatrix;  // EVIDENCE: the scene camera's matrix copied by setActive(TRUE), moved by update. Was unk_68.
     s32 delay;  // EVIDENCE: 0x19a at the start, less the frame's time each frame before the move. Was unk_98.
     fx32 pullBack;  // EVIDENCE: how far the matrix moves along its z row this frame. Was unk_9C.
     fx32 pullBackMax;  // EVIDENCE: pullBack grows until it passes this (0x148). Was unk_A0.

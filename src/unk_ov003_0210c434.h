@@ -1,7 +1,7 @@
 // DataShareConfirmScreen: overlay 3's data share confirmation (0x1f0 bytes), one of the classes 0x02042b70 creates
 // (src/unk_02042a10.cpp, its index 0x49), derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h). Its object is
 // 0x0210c258..0x0210c44c (src/unk_ov003_0210c258.cpp); the share host menu (src/unk_ov003_0210c0b0.cpp) calls
-// func_ov003_0210c270 to give it the track to send. The class is read in ARM mode (its inline functions are ARM
+// setTrack to give it the track to send. The class is read in ARM mode (its inline functions are ARM
 // copies).
 // Names are placeholders except where the code shows what a thing is.
 #ifndef UNK_OV003_0210C434_H
@@ -30,7 +30,7 @@ struct DataShareConfirmScreen : FrontEndMenuScreen {
     virtual BOOL onItemChosen(int i);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 
-    void func_ov003_0210c270(s32 a, s32 b, const char* name);
+    void setTrack(s32 a, s32 b, const char* name);
 };
 
 #include <nitro/codereset.h>

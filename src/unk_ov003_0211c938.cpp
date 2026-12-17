@@ -66,7 +66,7 @@ OnScreenKeyboard* makeKeyboard(UiSpriteTable* p, int i);
 void keyboardSetLocked(OnScreenKeyboard* p, BOOL lock);
 char keyboardGetChar(OnScreenKeyboard* p, s32 key);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 int compareStrings(const char* a, const char* b);
 int findCheat(Progression* p, const char* s);
 void setCheat(Progression* p, int n);
@@ -90,7 +90,7 @@ void messageScreenSetTextAlone(u8 v);
 }
 
 // REVISIT: the ARM copy of the counted pointers' conversion in src/unk_020caeec.cpp.
-Unk_Ptr<MenuNode> func_020cb6e4(OnScreenKeyboard* p);
+Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* p);
 
 // ---- the unit ----
 
@@ -188,16 +188,16 @@ void NameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
     if (!single) {
         Unk_Ptr<MenuNode> title(makeFittedTextByName(uiSpriteTable, "NameEntryTitle"));
-        a.ptr->addNode(func_0208f868(title.ptr));
+        a.ptr->addNode(toNodePtr(title.ptr));
     }
     keys = makeKeyboard(uiSpriteTable, 0);
     keyboard = keys;
     keyboard->func_vf6(textTableLanguageArg());
-    b.ptr->addNode(func_020cb6e4(keyboard.ptr));
+    b.ptr->addNode(keyboardNodePtr(keyboard.ptr));
     text = makeText(m, (char*)nameBuf, s_pos.x, s_pos.y, 2, 1, 0, 0xfc000);
     nameNode = text;
     if (!single) {
-        a.ptr->addNode(func_0208f868(nameNode.ptr));
+        a.ptr->addNode(toNodePtr(nameNode.ptr));
     }
     if (!single) {
         b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));

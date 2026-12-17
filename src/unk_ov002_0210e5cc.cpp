@@ -85,7 +85,7 @@ void func_ov002_0210e908(HudTimer* p);
 void hudTimerBlink(HudTimer* p, int v);
 void func_ov002_0210e938(HudTimer* p);
 void func_ov002_0210e974(HudTimer* p, int v);
-Unk_Vec2 func_ov002_0210eb0c(int a);
+Unk_Vec2 hudTimerGetSize(int a);
 void hudTimerReset(HudTimer* p);
 }
 
@@ -252,7 +252,9 @@ void HudTimer::setShown(u8 show) {
     shown = show;
 }
 
-Unk_Vec2 func_ov002_0210eb0c(int a) {
+// EVIDENCE: the counter's width and height: (70, 12) small, else (106, 18); TargetPanel and the race HUD centre it
+//   with x = 128 - size.x / 2. Was func_ov002_0210eb0c.
+Unk_Vec2 hudTimerGetSize(int a) {
     if (a) {
         return Unk_Vec2(0x46000, 0xc000);
     }
@@ -297,6 +299,9 @@ void HudTimer::update(s32 v) {
     }
 }
 
+// NOTE: unk_3C = v frames with the cells 15/25 (the ones update goes back to when unk_3C runs out), redraws unless
+//   unk_40; e938 is the same with 0. HotSeatPanel::showRanking calls e938 on every row then this with 0 on the
+//   selected player's, so a highlight is likely but the cells set here are the normal ones.
 void func_ov002_0210e974(HudTimer* p, int v) {
     p->unk_3C = v;
     p->unk_30 = 15;
@@ -327,6 +332,8 @@ void HudTimer::setDashes(int v) {
     updateDigits();
 }
 
+// NOTE: clears blinkFrames and unk_40 (which holds updateDigits off while counting down); NetworkRace calls it when a
+//   round restarts. What unk_40 is, is not known.
 void func_ov002_0210e908(HudTimer* p) {
     p->blinkFrames = 0;
     p->unk_40 = 0;

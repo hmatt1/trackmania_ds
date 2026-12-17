@@ -155,7 +155,9 @@ struct SaveWriter {
     BOOL flush();
     void writeBits(u32 value, u32 n);
     void writeByteBits(u8 value, u32 n);
-    void func_020cc4f4(const void* p, u32 n);  // ARM: src/unk_020cb8b8.cpp
+    // EVIDENCE: writeByteBits(p[i], 8) for n bytes (the profile's playTime, the saved track's buffer). ARM:
+    //   src/unk_020cb8b8.cpp. Was func_020cc4f4.
+    void writeBytes(const void* p, u32 n);
 };
 
 // EVIDENCE: SaveReader: SaveTables::load hands it to each table's load, which reads its fields through readBits (the same
@@ -183,7 +185,8 @@ struct SaveReader {
     void init(u32 size, u16 a, u32 b, u32 c, u32 d);
     void readBlockHeader();
     u32 readBits(u32 n);
-    void func_020cc728(u32 n, void* p);  // ARM: src/unk_020cb8b8.cpp
+    // EVIDENCE: p[i] = readBits(8) for n bytes (as writeBytes). ARM: src/unk_020cb8b8.cpp. Was func_020cc728.
+    void readBytes(u32 n, void* p);
 };
 
 // ---- SavedTracks and the objects of SaveTables (vtables 0x020dd2e0, 0x020dd2f0) ----

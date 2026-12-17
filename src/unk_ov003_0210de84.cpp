@@ -1,11 +1,11 @@
 // Overlay 3, 0x0210de84..0x0210e5d0 (.text), 0x02124984..0x021249f8 (.data): one translation unit, Thumb code but
-// the copies of the inline vf7 and vf8 (ARM).
+// the copies of the inline onCarLoaded and onFadedOut (ARM).
 //
 // CarViewerScreen, a screen (derived from GameState) that shows a car's model on the top screen: the base of
 // the vehicle select (VehicleSelectScreen, the next object). vf3 sets up the graphics and the lights and takes the
 // first layer (application's unk_04), vf5 puts them back; requestCar asks for a car ("cars/<name>/<b>/lod<a>"),
 // loaded at once the first time and else after a fade out (vf4 loads it when the fade is over, then fades in);
-// loadCarModel loads it into a Visual3d on the layer. The object starts with the copies of vf7 and vf8, then the
+// loadCarModel loads it into a Visual3d on the layer. The object starts with the copies of onCarLoaded and onFadedOut, then the
 // Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0210de84_notes.md. Names are placeholders except where the code shows what a thing
 // is.
@@ -154,7 +154,7 @@ void CarViewerScreen::requestCar(const Unk_020069b8& name, s32 a, s32 b) {
         unk_3D = 1;
     } else {
         loadCarModel(unk_28, unk_2C, unk_34);
-        vf7();
+        onCarLoaded();
     }
     unk_3E = 0;
 }
@@ -165,16 +165,16 @@ void CarViewerScreen::update(int arg) {
         if (!brightnessFade->fading) {
             graphicsManager->releaseAllModels();
             loadCarModel(unk_28, unk_2C, unk_34);
-            vf7();
+            onCarLoaded();
             unk_3D = 0;
             brightnessFadeToNormal(brightnessFade, 1, 1, 0xf6);
         }
     } else if (unk_3C && !brightnessFade->fading) {
-        vf8();
+        onFadedOut();
     }
 }
 
-void CarViewerScreen::func_0210de8c(BOOL fade) {
+void CarViewerScreen::fadeOut(BOOL fade) {
     unk_3C = 1;
     unk_3D = 0;
     brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
@@ -186,6 +186,6 @@ void CarViewerScreen::func_0210de8c(BOOL fade) {
 }
 
 #include <nitro/code32.h>
-inline void CarViewerScreen::vf7() {}
-inline void CarViewerScreen::vf8() {}
+inline void CarViewerScreen::onCarLoaded() {}
+inline void CarViewerScreen::onFadedOut() {}
 #include <nitro/codereset.h>

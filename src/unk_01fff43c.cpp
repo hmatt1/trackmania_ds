@@ -101,7 +101,7 @@ s32 _Z15getWheelSurfaceP10CarPhysicsi(CarPhysics* p, int i);
 void carRumbleOnImpact(CarRumble* p, s32 a);
 void carRumbleOnSkid(CarRumble* p, s32 a);
 void _ZN11LocalPlayer13applyControlsEv(Unk_ov002_0212d370* p);
-void _ZN6Player8placeCarEPK7MtxFx43(Unk_ov002_0212d370* p, Unk_020a58ac_Mtx* m);
+void _ZN6Player8placeCarEPK7MtxFx43(Unk_ov002_0212d370* p, RowMtx43* m);
 void _ZN6Player6updateEi(Unk_ov002_0212d370* p, s32 a);
 Unk_01fff43c_Target* getPlayerCarMatrix(Unk_ov002_0212d370* p);
 void func_ov002_0210cbcc(Unk_01fff43c_4C* p, BOOL b);

@@ -47,7 +47,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void keyboardFilterText(char* s);
 void saveScreenStart(int a, int b, int c, int d);
 
@@ -194,7 +194,7 @@ void ReceiveTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(unk_B4);
     if (!savedTracks->hasFreeSlot()) {
         unk_BC = makeTextByName(m, "NetShareClientNoSpace", FX32_CONST(128), FX32_CONST(80), 1, 1, 0, FX32_CONST(252));
-        b.ptr->addNode(func_0208f868(unk_BC.ptr));
+        b.ptr->addNode(toNodePtr(unk_BC.ptr));
         return;
     }
     unk_2F = 1;
@@ -204,15 +204,15 @@ void ReceiveTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
     unk_E0 = makeTextByName(m, "NetChooseGameData", FX32_CONST(128), FX32_CONST(22), 1, 1, 0, FX32_CONST(252));
     unk_E0->setVisible(0);
-    b.ptr->addNode(func_0208f868(unk_E0.ptr));
+    b.ptr->addNode(toNodePtr(unk_E0.ptr));
     unk_E4 = makeTextByName(m, "NetWaitChoose", FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252));
     unk_E4->setVisible(0);
-    b.ptr->addNode(func_0208f868(unk_E4.ptr));
+    b.ptr->addNode(toNodePtr(unk_E4.ptr));
     unk_BC = makeTextByName(m, "NetShareClientWait", FX32_CONST(128), FX32_CONST(20), 1, 1, 0, FX32_CONST(252));
     unk_BC->setVisible(0);
-    b.ptr->addNode(func_0208f868(unk_BC.ptr));
+    b.ptr->addNode(toNodePtr(unk_BC.ptr));
     unk_B8 = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
-    b.ptr->addNode(func_0208f868(unk_B8.ptr));
+    b.ptr->addNode(toNodePtr(unk_B8.ptr));
     for (int i = 0; i < 4; i++) {
         Unk_Vec2 pos(FX32_CONST(72), FX32_CONST(34) + i * FX32_CONST(28));
         unk_C0[i] = makeButton(uiFactory, 0, i, 0, pos);
@@ -220,7 +220,7 @@ void ReceiveTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         c->size.x = FX32_CONST(232);
         c->size.y = FX32_CONST(16);
         unk_D0[i] = makeTextByName(m, "", FX32_CONST(56), FX32_CONST(12), 0, 1, 1, FX32_CONST(252));
-        unk_C0[i]->addChild(func_0208f868(unk_D0[i].ptr));
+        unk_C0[i]->addChild(toNodePtr(unk_D0[i].ptr));
         unk_C0[i]->addChild(makeEntryNode(m, 0x82, Unk_Vec2(-0x33fff, FX32_CONST(4))));
         unk_C0[i]->addChild(makeEntryNode(m, 0x83, Unk_Vec2(FX32_CONST(140), FX32_CONST(4))));
         unk_C0[i]->setVisible(0);

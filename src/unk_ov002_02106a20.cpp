@@ -63,7 +63,8 @@ struct TrackScene {
     s32 unk_FC;
 };
 
-struct Unk_0209d25c_e598Elem {
+// A view of TrackPiece with main's getModel (src/unk_020986dc.cpp). Was Unk_0209d25c_e598Elem.
+struct TrackPieceView {
     RefPtr<Visual3d> getModel();
 };
 
@@ -550,9 +551,9 @@ extern "C" void trackPiecePlace(TrackPiece* e, u8 rot, VecFx32* pos) {
     }
     for (int i = 0; i < 4; i++) {
         if (e->pillars[i] != 0) {
-            fx32 y = ((Unk_0209d25c_e598Elem*)e->pillars[i])->getModel()->unk_20._31;
+            fx32 y = ((TrackPieceView*)e->pillars[i])->getModel()->unk_20._31;
             mtx._31 = y;
-            MI_CpuCopyFast(&mtx, &((Unk_0209d25c_e598Elem*)e->pillars[i])->getModel()->unk_20, sizeof(MtxFx43));
+            MI_CpuCopyFast(&mtx, &((TrackPieceView*)e->pillars[i])->getModel()->unk_20, sizeof(MtxFx43));
         }
     }
 }
@@ -629,7 +630,9 @@ extern "C" void trackPieceSetCollision(TrackPiece* e, int a) {
     }
 }
 
-extern "C" void func_ov002_02108b28(TrackPiece* e) {
+// EVIDENCE: trackPieceLoadModel of the piece's own modelPath; EditorTestDrive::startTestDrive calls it on the start
+//   piece before handing its model to the scene. Was func_ov002_02108b28.
+extern "C" void trackPieceReloadModel(TrackPiece* e) {
     trackPieceLoadModel(e, NameId<GraphicsNames>(e->modelPath.c_str()));
 }
 
@@ -739,6 +742,9 @@ extern "C" void trackPieceSetDetailLevel(TrackPiece* e, int a, u8 b) {
     }
 }
 
+// NOTE: sets the low model's Visual3d bits unk_86_2/3 to 0, unk_86_4 to a and unk_85 to 30 (a) or 31; the race's
+//   detail pass gives 1 to the (up to 3) farthest pieces of detailPieces and 0 to the others. What those Visual3d
+//   fields do is not known.
 extern "C" void func_ov002_02108330(TrackPiece* e, bool a) {
     Visual3d* p = e->lowModel.ptr;
     if (p == 0) {

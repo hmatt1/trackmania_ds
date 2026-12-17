@@ -80,8 +80,8 @@ struct NetworkGame {
     u8 unk_B2;
     u8 unk_B3;
     u8 anyPaused;  // EVIDENCE: a player's pause flag is on (host: own or any player's in pausedMask; others: the host's); NetworkRace then goes to the pause state 80. Was unk_B4.
-    u8 unk_B5;
-    u8 unk_B6;
+    u8 allFinished;  // EVIDENCE: host: every racing player (this one and the connected remote ones) has a finishTime (checkPlayersDone). Was unk_B5.
+    u8 allDone;  // EVIDENCE: every connected player's Player::unk_AD (set at the finish or on retiring in a points game) is set (checkPlayersDone); NetworkRace then starts the next round. Was unk_B6.
     u8 inNetworkGame;  // EVIDENCE: set by the lobby (screen 0x35) when the game starts, cleared on leaving or on a network error; tested by ~10 files for network-race behaviour. Was unk_B7.
     u8 downloadPlay;  // EVIDENCE: the lobby's Download Play flag (NetworkLobbyScreen::unk_176 "dlPlay"); Desert and Rally are offered only while clear; setupRace then goes to the file transfer state 0x3d. Was unk_B8.
     u16 pausedMask;  // EVIDENCE: a bit per player whose received state has the pause flag 0x40000. Was unk_BA.
@@ -91,8 +91,8 @@ struct NetworkGame {
     u8 unk_C2;
     u8 unk_C3;
     u8 unk_C4;
-    u8 unk_C5;
-    u8 unk_C6;
+    u8 mainMenuChosen;  // EVIDENCE: set by chooseMainMenu; sent as state flag 0x40000000, on which the others go to the main menu. Was unk_C5.
+    u8 nextRaceChosen;  // EVIDENCE: set by chooseNextRace; sent as state flag 0x80000000, on which the others go on to the next track. Was unk_C6.
     u8 unk_C7;
     u8 unk_C8[0x10];
     u8 trackData[0x8d8 - 0xd8];  // EVIDENCE: the host's saved track, sent to the others in 0x100-byte pieces (src/unk_02098398.cpp); setupPlayerCars parses it with savedTracks->parseInfo. Was unk_D8.
@@ -118,15 +118,18 @@ struct NetworkGame {
     // EVIDENCE: NetworkRaceResultScreen::onConfirmNoItem: sets the flag the host's state carries as 0x20000000,
     //   on which the others' result screens go on (checkMatchWon). Was func_0204009c.
     void confirmResults();
-    // NOTE: sets unk_C6 (state flag 0x80000000), NetworkNextRaceScreen's item other than 1.
-    void func_020400a8();
-    // NOTE: sets unk_C5 (state flag 0x40000000), NetworkNextRaceScreen's item 1.
-    void func_020400b4();
-    // NOTE: unk_B6 = every connected player's unk_AD is set; on the host unk_B5 = every racing player has a time.
-    void func_020400c0();
-    // NOTE: the handler of message 0x10: a player's state as message 4, also counting unk_90C (isSynced on the
-    //   second backend waits for 8 of them).
-    BOOL func_020401ac(void* msg, u32 from);
+    // EVIDENCE: sets nextRaceChosen (state flag 0x80000000); NetworkNextRaceScreen's "NextRaceButton" (item 0).
+    //   Was func_020400a8.
+    void chooseNextRace();
+    // EVIDENCE: sets mainMenuChosen (state flag 0x40000000); NetworkNextRaceScreen's "MainMenuButton" (item 1).
+    //   Was func_020400b4.
+    void chooseMainMenu();
+    // EVIDENCE: sets allDone (every connected player done) and, on the host, allFinished (every racing player has a
+    //   finish time); sendStates calls it first. Was func_020400c0.
+    void checkPlayersDone();
+    // EVIDENCE: the handler of message 0x10: a player's state as message 4, also counting unk_90C (isSynced on the
+    //   second backend waits for 8 of them). Was func_020401ac.
+    BOOL onSyncPlayerState(void* msg, u32 from);
     // EVIDENCE: a player gone from playerMask shows "NetErrorLeft" with their name (on the HUD's messages), or
     //   ends the link when no longer connected. Was func_02040250.
     void checkPlayersLeft();

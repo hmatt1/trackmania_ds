@@ -28,7 +28,7 @@ extern UiSpriteTable* uiSpriteTable;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 void saveScreenStart(int a, int b, int c, int d);
@@ -107,7 +107,7 @@ void DeleteDataScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayou
 void DeleteDataScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "DataMenuTitle");
-    a.ptr->addNode(func_0208f868(title.get()));
+    a.ptr->addNode(toNodePtr(title.get()));
     const char* msg;
     if (askedOnce == 0) {
         switch (target) {

@@ -30,7 +30,7 @@ void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
 UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 int compareStrings(const char* a, const char* b);
 u32 layerGetVisualCount(Layer* p);
 RefPtr<Visual>* layerGetVisuals(Layer* p);
@@ -161,9 +161,9 @@ void SavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     blocksText = makeText(m, "", data_020ffd80.x, data_020ffd80.y, 0, 2, 0, 0xfc000);
     environmentText = makeText(m, "", data_020ffd60.x, data_020ffd60.y, 0, 2, 0, 0xfc000);
     dateText = makeText(m, "", data_020ffd58.x, data_020ffd58.y, 0, 2, 0, 0xfc000);
-    a.ptr->addNode(func_0208f868(blocksText.ptr));
-    a.ptr->addNode(func_0208f868(dateText.ptr));
-    a.ptr->addNode(func_0208f868(environmentText.ptr));
+    a.ptr->addNode(toNodePtr(blocksText.ptr));
+    a.ptr->addNode(toNodePtr(dateText.ptr));
+    a.ptr->addNode(toNodePtr(environmentText.ptr));
     showItemDetails(selected);
 }
 

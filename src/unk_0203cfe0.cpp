@@ -12,6 +12,8 @@ struct Unk_0203cfe0_Holder {
     RefPtr<Unk_0203cfe0_Target> unk_5C;
 };
 
-extern "C" RefPtr<Unk_0203cfe0_Target> func_0203cfe0(Unk_0203cfe0_Holder* v) {
+// EVIDENCE: returns the Visual3d's unk_5C, its Visual3dAnimSet, which drawVisual3dContext binds to the model
+//   (src/unk_02071d9c.cpp). Was func_0203cfe0.
+extern "C" RefPtr<Unk_0203cfe0_Target> visual3dGetAnimSet(Unk_0203cfe0_Holder* v) {
     return v->unk_5C;
 }

@@ -107,7 +107,7 @@ void RaceModeRace::enter(int arg) {
             recordingManager->startRecordingIn(0, 0);
             for (int i = 0; i < 4; i++) {
                 if ((u32)i < playerManager->unk_28) {
-                    playerManagerGetGhost(playerManager, i)->vf4(0);
+                    playerManagerGetGhost(playerManager, i)->setActive(0);
                 }
             }
         } else {

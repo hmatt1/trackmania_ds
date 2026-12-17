@@ -37,7 +37,7 @@ MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void saveScreenShowResult(s32 error, int b, int c, int d);
 }
 
@@ -151,9 +151,9 @@ void SendTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(unk_68);
     unk_70 = makeTextByName(m, "NetShareWaitClients", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
     unk_70->setVisible(0);
-    b.ptr->addNode(func_0208f868(unk_70.ptr));
+    b.ptr->addNode(toNodePtr(unk_70.ptr));
     unk_6C = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
-    b.ptr->addNode(func_0208f868(unk_6C.ptr));
+    b.ptr->addNode(toNodePtr(unk_6C.ptr));
 }
 
 static void Unk_ov003_0210844c_done(SendTrackScreen* s);

@@ -93,7 +93,7 @@ struct GhostPlayer : Player {
     GhostPlayer(s32 a);
     virtual ~GhostPlayer();
     virtual void load();
-    virtual void vf4(u8 a);
+    virtual void setActive(u8 a);
     virtual void start();
     virtual void reset();
     virtual void update(int a);
@@ -126,8 +126,8 @@ void GhostPlayer::load() {
     vehicleConfig->getWheels(vehicleName, &frontWheels, &rearWheels, &a, &b);
 }
 
-void GhostPlayer::vf4(u8 a) {
-    Player::vf4(a);
+void GhostPlayer::setActive(u8 a) {
+    Player::setActive(a);
     playerCarSetVisible(car, a);
 }
 
@@ -207,7 +207,7 @@ void GhostPlayer::update(int a) {
 }
 
 void GhostPlayer::vf14() {
-    vf4(0);
+    setActive(0);
 }
 
 void GhostPlayer::reset() {

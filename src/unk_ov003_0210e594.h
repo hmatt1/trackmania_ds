@@ -1,6 +1,6 @@
 // Overlay 3's class CarViewerScreen (vtable 0x02124984): a screen that shows a car's model on the top screen, the
 // base of the vehicle select (VehicleSelectScreen, src/unk_ov003_0210e5d0.cpp). Its own functions and the copies of
-// its inline vf7 and vf8 (ARM) are src/unk_ov003_0210de84.cpp.
+// its inline onCarLoaded and onFadedOut (ARM) are src/unk_ov003_0210de84.cpp.
 // Names are placeholders except where the code shows what a thing is.
 #ifndef UNK_OV003_0210E594_H
 #define UNK_OV003_0210E594_H
@@ -37,10 +37,16 @@ struct CarViewerScreen : GameState {
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
-    virtual void vf7();
-    virtual void vf8();
+    // EVIDENCE: called right after loadCarModel (requestCar at once, update after the fade); empty here,
+    //   VehicleSelectScreen writes the car's name and colour. Was vf7.
+    virtual void onCarLoaded();
+    // EVIDENCE: update calls it once fadeOut was asked for (unk_3C) and the brightness fade is over; empty here,
+    //   VehicleSelectScreen goes to its next screen. Was vf8.
+    virtual void onFadedOut();
 
-    void func_0210de8c(BOOL fade);
+    // EVIDENCE: sets unk_3C (onFadedOut follows), fades to white (brightnessFadeToWhite) and, when fade, the music
+    //   out; VehicleSelectScreen calls it when leaving. Was func_0210de8c.
+    void fadeOut(BOOL fade);
     void requestCar(const Unk_020069b8& name, s32 a, s32 b);
     void loadCarModel(Unk_020069b8& name, s32 a, s32 b);
 };

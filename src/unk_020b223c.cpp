@@ -32,11 +32,11 @@ extern RaceTrack* raceTrack;
 extern Unk_Vec2 data_020ffd1c;
 
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
-Unk_Vec2 func_ov002_0210eb0c(int a);
+Unk_Vec2 hudTimerGetSize(int a);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 }
 
 // ---- the unit ----
@@ -54,13 +54,13 @@ void TargetPanel::create(int mode) {
     RefPtr<Layer> unused = application->getLayer(0);
     bool second = mode == 1;
     Unk_Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
-    Unk_Vec2 size = func_ov002_0210eb0c(1);
+    Unk_Vec2 size = hudTimerGetSize(1);
     fx32 x = 0x80000 - size.x / 2;
     targetLabel = makeTextByName(fonts, "TargetText", 0x80000, 0x78000, 0, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(targetLabel.ptr));
+    layer->addNode(toNodePtr(targetLabel.ptr));
     targetTime.createSprites(Unk_Vec2(x, 0x8b000), second, 0x12, 0, 0, 1);
     bestLabel = makeTextByName(fonts, "BestText", 0x80000, 0xa5000, 0, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(bestLabel.ptr));
+    layer->addNode(toNodePtr(bestLabel.ptr));
     bestTime.createSprites(Unk_Vec2(x, 0xb8000), second, 0x12, 0, 0, 1);
     created = 1;
 }

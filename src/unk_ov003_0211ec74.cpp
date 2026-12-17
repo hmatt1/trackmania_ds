@@ -37,7 +37,7 @@ MenuNode* makeSilentButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_V
 void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
 UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
 // REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 int compareStrings(const char* a, const char* b);
 
 // Non-virtual functions of FrontEndMenuScreen (src/unk_ov003_0210f570.cpp, which declares them the same way). What
@@ -113,10 +113,10 @@ void FrontEndSavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     dateText = makeText(m, "", data_ov003_02126eb0.x, data_ov003_02126eb0.y, 0, 2, 0, 0xfc000);
     environmentText = makeText(m, "", data_ov003_02126eb8.x, data_ov003_02126eb8.y, 0, 2, 0, 0xfc000);
     blocksText = makeText(m, "", data_ov003_02126ec8.x, data_ov003_02126ec8.y, 0, 2, 0, 0xfc000);
-    a.ptr->addNode(func_0208f868(nameText.ptr));
-    a.ptr->addNode(func_0208f868(dateText.ptr));
-    a.ptr->addNode(func_0208f868(environmentText.ptr));
-    a.ptr->addNode(func_0208f868(blocksText.ptr));
+    a.ptr->addNode(toNodePtr(nameText.ptr));
+    a.ptr->addNode(toNodePtr(dateText.ptr));
+    a.ptr->addNode(toNodePtr(environmentText.ptr));
+    a.ptr->addNode(toNodePtr(blocksText.ptr));
     showItemDetails(selected);
 }
 

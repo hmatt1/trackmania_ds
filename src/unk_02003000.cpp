@@ -133,12 +133,12 @@ struct CardBackup {
     void identify(u32 type);
 };
 
-struct Unk_02091c98 {
-    virtual ~Unk_02091c98();
+struct RumblePak {
+    virtual ~RumblePak();
     u8 unk_04[8 - 4];
-    Unk_02091c98();
-    void func_02091c1c();
-    static Unk_02091c98* getInstance();
+    RumblePak();
+    void init();
+    static RumblePak* getInstance();
 };
 
 struct CollisionWorld {
@@ -183,13 +183,13 @@ struct WirelessLayer : WirelessLayerBase {
 void createWirelessLayer();
 WirelessLayer* getWirelessLayer();
 
-// Other objects' singletons and globals (all in .bss gaps but data_020ffc4c, polledTaskList). buildNameObject,
+// Other objects' singletons and globals (all in .bss gaps but rumblePakInstance, polledTaskList). buildNameObject,
 // graphicsManagerObject, soundSystemObject and worldSoundsObject: see their definitions.
 extern BuildName* buildNameObject;
 extern "C" GraphicsManager* graphicsManagerObject;
 extern PadTouchInput* padTouchInput;
 extern CardBackup* cardBackupObject;
-extern "C" Unk_02091c98* data_020ffc4c;
+extern "C" RumblePak* rumblePakInstance;
 extern "C" PolledTaskList* polledTaskList;
 extern SoundSystem* soundSystemObject;
 extern WorldSounds* worldSoundsObject;
@@ -203,11 +203,11 @@ static inline PadTouchInput* Unk_027e0504_get() {
     return padTouchInput;
 }
 
-inline Unk_02091c98* Unk_02091c98::getInstance() {
-    if (data_020ffc4c == 0) {
-        data_020ffc4c = new Unk_02091c98();
+inline RumblePak* RumblePak::getInstance() {
+    if (rumblePakInstance == 0) {
+        rumblePakInstance = new RumblePak();
     }
-    return data_020ffc4c;
+    return rumblePakInstance;
 }
 
 // EVIDENCE: cardBackupObject, made if missing. Was Unk_020f5730_get.
@@ -335,7 +335,7 @@ void NitroMain(void) {
     if (!wirelessLayer->isMultiBootChild()) {
         getCardBackup()->identify(2);
     }
-    Unk_02091c98::getInstance()->func_02091c1c();
+    RumblePak::getInstance()->init();
     soundSystemObject = new SoundSystem();
     worldSoundsObject = new WorldSounds();
     new CollisionWorld();

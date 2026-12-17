@@ -34,7 +34,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeAButton(UiSpriteTable* p, int i);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void profileSetHotSeatName(Profile* p, u32 i, const char* s);
 Unk_Ptr<Font> getFont(UiFactory* m, int i);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -52,7 +52,7 @@ void nameEntryScreenSetName(char* name);
 void frontEndCyclePalette(FrontEndScreen* p);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
-Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
 
 // ---- the unit ----
 
@@ -173,7 +173,7 @@ void HotSeatPlayersScreen::updateScreen(int arg) {
 void HotSeatPlayersScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiFactory* fonts = uiFactory;
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "HotseatPlayersSelectMenuTitle");
-    a.ptr->addNode(func_0208f868(title.get()));
+    a.ptr->addNode(toNodePtr(title.get()));
     playerCountChoice = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0x10, 7, 0, FX32_CONST(128));
     playerCountChoice->setLabelByName("HotseatPlayersPrefix");
     playerCountChoice->addChoiceByName("HotseatPlayers_2");
@@ -183,7 +183,7 @@ void HotSeatPlayersScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     playerCountChoice->addChoiceByName("HotseatPlayers_6");
     playerCountChoice->addChoiceByName("HotseatPlayers_7");
     playerCountChoice->addChoiceByName("HotseatPlayers_8");
-    b.ptr->addNode(func_020c4198(playerCountChoice.ptr));
+    b.ptr->addNode(choiceNodePtr(playerCountChoice.ptr));
     Profile* p = Unk_ov003_02117010_profile();
     for (int i = 0; i < 8; i++) {
         char name[64];
@@ -201,7 +201,7 @@ void HotSeatPlayersScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         Unk_Ptr<TextNode> text = makeText(fonts, name, 0, FX32_CONST(16), 0, 1, 0, FX32_CONST(252));
         nameButtons[i] = new MenuNode((i & 1) ? FX32_CONST(192) : FX32_CONST(64), FX32_CONST(26) * (i >> 1) + FX32_CONST(48),
                                      FX32_CONST(128), FX32_CONST(16), i + 0x40);
-        nameButtons[i]->addChild(func_0208f868(text.get()));
+        nameButtons[i]->addChild(toNodePtr(text.get()));
         nameButtons[i]->setVisible(0);
         nameButtons[i]->unk_50 = 0;
         b.ptr->addNode(nameButtons[i]);

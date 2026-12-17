@@ -38,7 +38,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
 // REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 // FrontEndScreen's palette cycle (src/unk_ov003_02111904.cpp).
 void frontEndCyclePalette(FrontEndScreen* p);
@@ -207,7 +207,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
             getItemMenu().ptr->removeNode(unk_70[0].unk_00);
             for (u32 j = 1; j < unk_70.size(); j++) {
                 unk_70[j].unk_00.ptr->moveDelay = 0;
-                s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->size.x;
+                s32 w = toNodePtr(unk_70[j].unk_04.ptr).ptr->size.x;
                 if (unk_58) {
                     w = unk_D0;
                 }
@@ -226,7 +226,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
             getItemMenu().ptr->removeNode(unk_70[unk_70.size() - 1].unk_00);
             for (int j = unk_70.size() - 2; j >= 0; j--) {
                 unk_70[j].unk_00.ptr->moveDelay = 0;
-                s32 w = func_0208f868(unk_70[j].unk_04.ptr).ptr->size.x;
+                s32 w = toNodePtr(unk_70[j].unk_04.ptr).ptr->size.x;
                 if (unk_58) {
                     w = unk_D0;
                 }
@@ -471,12 +471,12 @@ FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* p, u32 
     if (e->unk_04 == 152 || e->unk_04 == 149) {
         r.unk_04.ptr->setPaletteOffset(1);
     }
-    s32 w = func_0208f868(r.unk_04.ptr).ptr->size.x;
+    s32 w = toNodePtr(r.unk_04.ptr).ptr->size.x;
     if (p->unk_58) {
         w = p->unk_D0;
     }
     r.unk_00 = new MenuNode(pos->x - w, pos->y, w, h + 0x2000, i);
-    r.unk_00.ptr->addChild(func_0208f868(r.unk_04.ptr));
+    r.unk_00.ptr->addChild(toNodePtr(r.unk_04.ptr));
     r.unk_00.ptr->navMode = 1;
     r.unk_00.ptr->navAxes = 2;
     r.unk_00.ptr->moveSound = m->moveSound;
@@ -509,6 +509,6 @@ void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* p, FrontEndMenuItemNod
         if (e->unk_04 == 152 || e->unk_04 == 149) {
             t.ptr->setPaletteOffset(1);
         }
-        r->unk_00.ptr->addChild(func_0208f868(t.ptr));
+        r->unk_00.ptr->addChild(toNodePtr(t.ptr));
     }
 }

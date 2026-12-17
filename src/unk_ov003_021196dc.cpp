@@ -2,7 +2,7 @@
 //
 // The shop's purchase confirmation: ShopPurchaseConfirmScreen (index 0x79), derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h). The shop's lists (src/unk_ov003_02117fd0.cpp, vf5) give it the thing to buy
-// (func_ov003_021196f4: its number unk_E8, its kind unk_EC (0 a track, 1 a block of the current environment, 2 a skin)
+// (setItem: its number unk_E8, its kind unk_EC (0 a track, 1 a block of the current environment, 2 a skin)
 // and its name unk_F0). vf8 shows the environment's title, the list's text and "ShopConfirmPurchase" with the name and
 // the price; vf25 makes "YesButtonText" and "NoButtonText", both back to the list (unk_10); vf23 on yes buys: clears
 // the thing's flag in the profile's flags (setTrackLock/88/48) and takes the price from its coins (spendCoppers).
@@ -62,7 +62,7 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 extern BackgroundFader* backgroundFader;
 
-TextNode* func_020acaec(UiSpriteTable* p, const char* s);
+TextNode* makeSubtitleByName(UiSpriteTable* p, const char* s);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -99,7 +99,7 @@ struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
     virtual const char* bottomScreenBackground();
     virtual BOOL onItemChosen(int i);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
-    void func_ov003_021196f4(s32 a, s32 b, const char* name);
+    void setItem(s32 a, s32 b, const char* name);
 };
 
 // The save tables' records of the current profile: i 1 the flags, 2 the coins.
@@ -161,7 +161,7 @@ void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
     UiSpriteTable* m = uiSpriteTable;
     a.ptr->addNode(
-        func_020acaec(m, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
+        makeSubtitleByName(m, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
     price = 0;
     u32 kind = unk_EC & 7;
     if (kind == 0) {
@@ -210,7 +210,9 @@ BOOL ShopPurchaseConfirmScreen::onItemChosen(int i) {
     return TRUE;
 }
 
-void ShopPurchaseConfirmScreen::func_ov003_021196f4(s32 a, s32 b, const char* name) {
+// EVIDENCE: the item to buy: its number (unk_E8), kind (unk_EC: track, block, skin) and name; the shop lists
+//   call it with the chosen entry before opening the screen. Was func_ov003_021196f4.
+void ShopPurchaseConfirmScreen::setItem(s32 a, s32 b, const char* name) {
     unk_E8 = a;
     unk_EC = b;
     copyString(unk_F0, name);

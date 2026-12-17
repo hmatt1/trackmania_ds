@@ -27,7 +27,7 @@
 #include "unk_0205d438.h"
 
 // normalize, cross and operator= are called, not inlined, in update: the compiler does not inline a call made
-// inside a function it inlines (Unk_020a58ac_Mtx::fixRow there; docs/2026-12-09_object_020a0330_notes.md).
+// inside a function it inlines (RowMtx43::fixRow there; docs/2026-12-09_object_020a0330_notes.md).
 
 // The game's vector (src/unk_020567e0.cpp has the same class; its normalize is the copy the link keeps).
 struct FxVec3 : VecFx32 {
@@ -94,7 +94,9 @@ FxVec3 operator*(T s, const FxVec3& v) {
 }
 
 // A matrix as four rows.
-struct Unk_020a58ac_Mtx {
+// EVIDENCE: a MtxFx43 seen as four FxVec3 rows, as src/unk_020567e0.cpp's RowMtx43 (the same name: each unit has
+//   its own copy of the declaration); CarPhysics::matrix and the wheels' positions. Was Unk_020a58ac_Mtx.
+struct RowMtx43 {
     FxVec3 row0;
     FxVec3 row1;
     FxVec3 row2;
@@ -166,10 +168,11 @@ struct CarWheel {
     ~CarWheel();
     void reset();
     void spin(fx32 speed);
-    // NOTE: unk_1C moved by m (castWheelRay's start point, applySuspension's lever arm).
-    FxVec3 func_01fff308(const Unk_020a58ac_Mtx& m);
+    // EVIDENCE: unk_1C (the wheel's place for the ray and the force) through the car's matrix m: castWheelRay's start
+    //   point, applySuspension's lever arm; the counterpart of getVisualPosition. Was func_01fff308.
+    FxVec3 getPhysicsPosition(const RowMtx43& m);
     s32 getVisualCompression();  // compression kept between visualTravelMin and visualTravelMax
-    FxVec3 getVisualPosition(const Unk_020a58ac_Mtx& m);
+    FxVec3 getVisualPosition(const RowMtx43& m);
     void clampCompression();
 };
 
@@ -268,7 +271,7 @@ struct CarPhysics {
     s32 wheelTravelVisualMax;  // EVIDENCE: loadCarParams copies CarParams::wheelTravelVisualMax. Was unk_0D0.
     // EVIDENCE: the body's matrix: rows 0..2 side, up, forward, row 3 the position, moved by steerAndMove.
     //   Was unk_0D4.
-    Unk_020a58ac_Mtx matrix;
+    RowMtx43 matrix;
     // EVIDENCE: set when any wheel touches (setWheelContact); friction and steering only then. Was unk_104.
     u8 onGround;
     u8 allWheelsOnGround;  // EVIDENCE: all four wheels touch (updateContacts). Was unk_105.
@@ -332,7 +335,7 @@ struct CarPhysics {
     s32 unk_290;
     s32 unk_294;
     // EVIDENCE: matrix copied at the end of update (last frame's, collideCorner's velocity). Was unk_298.
-    Unk_020a58ac_Mtx prevMatrix;
+    RowMtx43 prevMatrix;
     s32 steerRate;  // EVIDENCE: loadCarParams copies CarParams::steerRate. Was unk_2C8.
     MersenneTwister random;  // EVIDENCE: a random number generator (src/unk_0205d1ac.h), seeded with 0. Was unk_2CC.
     s32 unk_2E0;  // which row update makes again (0..3)

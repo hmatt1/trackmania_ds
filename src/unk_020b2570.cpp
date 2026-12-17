@@ -226,7 +226,7 @@ void HotSeatRace::enter(int arg) {
     }
     playerManagerResetAll(playerManager);
     for (int i = 0; i < 3; i++) {
-        playerManagerGetGhost(playerManager, i)->vf4(0);
+        playerManagerGetGhost(playerManager, i)->setActive(0);
     }
     RaceState::enter(arg);
     u32 fastest;
@@ -348,7 +348,7 @@ void HotSeatRace::enter(int arg) {
             if (j != currentPlayer && records[j].bestGhost.ptr != 0 && k < 3) {
                 PlayerView* e = playerManagerGetGhost(playerManager, k);
                 ghostViewOf(e)->setGhost(records[j].bestGhost.ptr);
-                e->vf4(1);
+                e->setActive(1);
                 playerCarSetSkin(e->unk_4C, playerManager->players[j % 4]->unk_08);
                 k++;
             }

@@ -52,7 +52,7 @@ void menuStateSetEnvironment(MenuState* o, s32 v);
 void frontEndCyclePalette(FrontEndScreen* p);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
-Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
 
 // ---- the unit ----
 
@@ -113,7 +113,7 @@ void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     modeChoice->addChoiceByName("NetRoundMode");
     modeChoice->addChoiceByName("HotseatGameModeTimeAttack");
     modeChoice->addChoiceByName("NetChampMode");
-    b.ptr->addNode(func_020c4198(modeChoice.ptr));
+    b.ptr->addNode(choiceNodePtr(modeChoice.ptr));
 
     timeLimitChoice = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 1, 6, 0, FX32_CONST(128));
     timeLimitChoice->setLabelByName("HotseatTimeLimitPrefix");
@@ -123,7 +123,7 @@ void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     timeLimitChoice->addChoiceByName("HotseatTimeLimit_4");
     timeLimitChoice->addChoiceByName("HotseatTimeLimit_5");
     timeLimitChoice->addChoiceByName("HotseatTimeLimit_6");
-    b.ptr->addNode(func_020c4198(timeLimitChoice.ptr));
+    b.ptr->addNode(choiceNodePtr(timeLimitChoice.ptr));
 
     pointsChoice = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 2, 5, 0, FX32_CONST(128));
     pointsChoice->setLabelByName("NetPoints");
@@ -137,7 +137,7 @@ void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     pointsChoice->addChoiceByName("NetPoints80");
     pointsChoice->addChoiceByName("NetPoints90");
     pointsChoice->addChoiceByName("NetPoints100");
-    b.ptr->addNode(func_020c4198(pointsChoice.ptr));
+    b.ptr->addNode(choiceNodePtr(pointsChoice.ptr));
 
     environmentChoice = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 3, 3, 0, FX32_CONST(128));
     environmentChoice->setLabelByName("HotseatEnvironmentPrefix");
@@ -146,7 +146,7 @@ void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         environmentChoice->addChoiceByName("HotseatEnvironmentDesert");
         environmentChoice->addChoiceByName("HotseatEnvironmentRally");
     }
-    b.ptr->addNode(func_020c4198(environmentChoice.ptr));
+    b.ptr->addNode(choiceNodePtr(environmentChoice.ptr));
 
     makeDifficultyChoice(a, b);
 
@@ -155,7 +155,7 @@ void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     orderChoice->addChoiceByName("HotseatOrderSorted");
     orderChoice->addChoiceByName("HotseatOrderRandom");
     orderChoice->addChoiceByName("HotseatOrderSelect");
-    b.ptr->addNode(func_020c4198(orderChoice.ptr));
+    b.ptr->addNode(choiceNodePtr(orderChoice.ptr));
 
     b.ptr->addNode(makeAButton(uiSpriteTable, 23));
     b.ptr->addNode(makeBButton(uiSpriteTable, 25));
@@ -335,5 +335,5 @@ void NetworkGameSetupScreen::makeDifficultyChoice(Unk_Ptr<Menu> a, Unk_Ptr<Menu>
             choiceDifficulties[choiceDifficultyCount++] = 6;
         }
     }
-    b.ptr->addNode(func_020c4198(difficultyChoice.ptr));
+    b.ptr->addNode(choiceNodePtr(difficultyChoice.ptr));
 }

@@ -82,7 +82,7 @@ struct Unk_02088bc4_Cell {
 extern "C" {
 void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContextFast* s, const Unk_02047bfc_V* pos, u8 id);
 void drawAffineMap(Visual2dTileMapContextAffine* p);
-void func_02089244(Visual2dTileMapContextAffine* p);
+void queueAffineMap(Visual2dTileMapContextAffine* p);
 void attachAffineMapToBg(Visual2dTileMapContextAffine* p, int bg);
 void hideAffineMap(Visual2dTileMapContextAffine* p);
 extern s16 objWidths[16];
@@ -252,7 +252,9 @@ void attachAffineMapToBg(Visual2dTileMapContextAffine* p, int bg) {
     p->dirty = 1;
 }
 
-void func_02089244(Visual2dTileMapContextAffine* p) {
+// EVIDENCE: queues a placed context's map for the frame's end (graphicsManager's queueAffineMapDraw); the frame code
+//   calls it for each layer element of type 3 drawn affine. Was func_02089244.
+void queueAffineMap(Visual2dTileMapContextAffine* p) {
     if (!p->forSprites && p->screen == 0) {
         return;
     }

@@ -27,10 +27,12 @@ struct VideoPlayerBase : VideoPlayerHolder<VideoPlayerBase> {
     virtual int open(const char* path) = 0;  // EVIDENCE: FS_OpenFile(path). Was vf2.
     virtual void stop() = 0;  // EVIDENCE: stops the sound and alarm, frees the buffer, FS_CloseFile; state -1. Was vf3.
     virtual void play() = 0;  // EVIDENCE: state 2, which isPlaying tests (SplashScreen calls it after open). Was vf4.
-    virtual void vf5() = 0;  // NOTE: from state 2 stops the sound; state 1 (a pause?).
+    // EVIDENCE: from playing (state 2, play's) stops the sound timers and goes to state 1, the file kept open (stop
+    //   closes it, state -1); no caller in the ROM's recorded sessions. Was vf5.
+    virtual void pause() = 0;
     // EVIDENCE: state 2; SplashScreen ends a video record when it turns FALSE; the frame swap runs only then. Was vf6.
     virtual BOOL isPlaying() = 0;
-    virtual BOOL vf7() = 0;  // NOTE: state 1 (what vf5 sets).
+    virtual BOOL isPaused() = 0;  // EVIDENCE: state 1, what pause sets. Was vf7.
     virtual BOOL isOpen() = 0;  // EVIDENCE: state != -1 (-1 after the constructor and stop). Was vf8.
 };
 
@@ -66,12 +68,14 @@ struct VideoPlayer : VideoPlayerBase {
     virtual int open(const char* path);
     virtual void stop();
     virtual void play();
-    virtual void vf5();
+    virtual void pause();
     virtual BOOL isPlaying();
-    virtual BOOL vf7();
+    virtual BOOL isPaused();
     virtual BOOL isOpen();
-    void func_0207cd10();
-    BOOL func_0207cd60();
+    // EVIDENCE: while playing, shows the other of VRAM A/B (GX_SetGraphicsMode) and drains the sound replies;
+    //   GraphicsManager::drawFrame calls it after the VBlank wait. Was func_0207cd10.
+    void swapFrame();
+    BOOL func_0207cd60();  // NOTE: calls isPlaying and returns FALSE; drawFrame calls it before the swap.
 };
 
 extern "C" VideoPlayer* data_020fc1b4;

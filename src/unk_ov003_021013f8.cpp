@@ -42,14 +42,14 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
-MenuNode* func_020acaec(UiSpriteTable* p, const char* s);
+MenuNode* makeSubtitleByName(UiSpriteTable* p, const char* s);
 MenuNode* makeLButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeRButton(UiSpriteTable* p, u32 kind);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 // REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void copyString(char* dst, const char* src);
 
 // the progression tables' (src/unk_020bc444.cpp)
@@ -294,9 +294,9 @@ void ChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiSpriteTable* c2 = uiSpriteTable;
     Unk_Ptr<MenuNode> title = makeFittedTextByName(c2, titleTextName());
     title->setPos(FX32_CONST(247), FX32_CONST(56));
-    a.ptr->addNode(func_0208f868(title.ptr));
+    a.ptr->addNode(toNodePtr(title.ptr));
     UiSpriteTable* c3 = uiSpriteTable;
-    a.ptr->addNode(func_020acaec(c3, difficultyTextName()));
+    a.ptr->addNode(makeSubtitleByName(c3, difficultyTextName()));
     SaveTables* q = saveTables;
     ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
     drawMedalCounts(this, b, rec->getMedalCount(2, menuStateGetRaceMode(o)),
@@ -798,19 +798,19 @@ void ChallengeSelectScreen::makeMedalNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_23C = makeEntryNode(m.p, 0x87, Unk_Vec2(x, y));
     a.ptr->addNode(unk_23C);
     unk_24C = makeText(m.p, "", x + FX32_CONST(24), y - 0x4fff, 0, 0, 0, FX32_CONST(252));
-    a.ptr->addNode(func_0208f868(unk_24C.ptr));
+    a.ptr->addNode(toNodePtr(unk_24C.ptr));
     unk_238 = makeEntryNode(m.p, 0x86, Unk_Vec2(x, y + FX32_CONST(25)));
     a.ptr->addNode(unk_238);
     unk_248 = makeText(m.p, "", x + FX32_CONST(24), y + 0x14001, 0, 0, 0, FX32_CONST(252));
-    a.ptr->addNode(func_0208f868(unk_248.ptr));
+    a.ptr->addNode(toNodePtr(unk_248.ptr));
     unk_234 = makeEntryNode(m.p, 0x85, Unk_Vec2(x, y + FX32_CONST(50)));
     a.ptr->addNode(unk_234);
     unk_244 = makeText(m.p, "", x + FX32_CONST(24), y + 0x2d001, 0, 0, 0, FX32_CONST(252));
-    a.ptr->addNode(func_0208f868(unk_244.ptr));
+    a.ptr->addNode(toNodePtr(unk_244.ptr));
     unk_240 = makeEntryNode(m.p, 0xa0, Unk_Vec2(x, y + FX32_CONST(56)));
     a.ptr->addNode(unk_240);
     unk_250 = makeText(m.p, "", x + FX32_CONST(24), y + 0x46001, 0, 0, 0, FX32_CONST(252));
-    a.ptr->addNode(func_0208f868(unk_250.ptr));
+    a.ptr->addNode(toNodePtr(unk_250.ptr));
 }
 
 // The race screen (the top background by the environment).

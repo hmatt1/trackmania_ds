@@ -347,7 +347,7 @@ void NetworkRace::update(int arg) {
             }
         }
     }
-    if (unk_5F && s->unk_B6) {
+    if (unk_5F && s->allDone) {
         func_reset();
     }
     RaceState::update(arg);

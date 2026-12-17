@@ -114,7 +114,7 @@ void CarWheel::clampCompression() {
 // 0x01fff384: unk_10 raised by getVisualCompression's value, through m.
 // EVIDENCE: the wheel model's place: updateWheels hands overlay 2's car model a matrix at this point.
 //   Was func_01fff384.
-FxVec3 CarWheel::getVisualPosition(const Unk_020a58ac_Mtx& m) {
+FxVec3 CarWheel::getVisualPosition(const RowMtx43& m) {
     FxVec3 v(unk_10);
     v.y += Unk_020a58ac_244_clamp(compression, visualTravelMin, visualTravelMax);
     MTX_MultVec43(&v, (const MtxFx43*)&m, &v);
@@ -130,9 +130,10 @@ s32 CarWheel::getVisualCompression() {
 }
 
 // 0x01fff308: unk_1C through m.
+// EVIDENCE: see src/unk_020a58ac.h. Was func_01fff308.
 // REVISIT: the copy into r is only for the ROM's code (the product made in a local and copied out; returning v
 // itself writes the result in place).
-FxVec3 CarWheel::func_01fff308(const Unk_020a58ac_Mtx& m) {
+FxVec3 CarWheel::getPhysicsPosition(const RowMtx43& m) {
     FxVec3 v(unk_1C);
     MTX_MultVec43(&v, (const MtxFx43*)&m, &v);
     FxVec3 r(v);

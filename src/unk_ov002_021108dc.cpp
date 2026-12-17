@@ -133,7 +133,7 @@ void Player::unload() {
     car = 0;
 }
 
-void Player::vf4(u8 a) {
+void Player::setActive(u8 a) {
     unk_AC = a;
     playerCarSetVisible(car, a);
 }

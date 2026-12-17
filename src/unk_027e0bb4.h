@@ -22,15 +22,15 @@ struct Unk_027e0bb4_D4 {
     s32 unk_B0;  // a time the race result screens (src/unk_020bdbf0.cpp) compare
 };
 
-// A player: a view of src/unk_ov002_02110e00.h's Player, with Player's slot names (load 2, unload 3, start 5, reset 8,
-// update 9, setFinishTime 10; EVIDENCE there). Were vf2, vf3, vf5, vf8, vf9, vf10 here.
+// A player: a view of src/unk_ov002_02110e00.h's Player, with Player's slot names (load 2, unload 3, setActive 4, start 5, reset 8,
+// update 9, setFinishTime 10; EVIDENCE there). Were vf2, vf3, vf4, vf5, vf8, vf9, vf10 here.
 // EVIDENCE: playerManager's players (PlayerManager's vectors); the partial view of Player. Was Unk_027e0bb4_Elem.
 struct PlayerView {
     virtual void vf0();
     virtual void vf1();
     virtual void load();
     virtual void unload();
-    virtual void vf4(int a);
+    virtual void setActive(int a);
     virtual void start();
     virtual void vf6();
     virtual void vf7();

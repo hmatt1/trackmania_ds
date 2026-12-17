@@ -51,7 +51,7 @@ void getChallengeName(char* buf, int size, s32 a, s32 mode, int i, s32 c);
 void frontEndCyclePalette(FrontEndScreen* p);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
-Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
 
 // ---- the unit ----
 
@@ -205,7 +205,7 @@ void MultiplayerChallengeSelectScreen::makeTrackChoices(Unk_Ptr<Menu> a, Unk_Ptr
         } else {
             unk_64[i]->setChoice(unk_5C);
         }
-        b.ptr->addNode(func_020c4198(unk_64[i].ptr));
+        b.ptr->addNode(choiceNodePtr(unk_64[i].ptr));
     }
 }
 

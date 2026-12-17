@@ -341,14 +341,16 @@ struct Unk_0209d25c_Dlg : GameState {
 // gridOverlay's object is EditorGridOverlay (unk_020d1ff8.h).
 
 
-// What Unk_0209d25c_e598Elem::unk_94 points to.
+// What TrackPieceView::unk_94 points to.
 struct Unk_0209d25c_94 : virtual RefCounted {
     u8 unk_04[4];
 };
 
 // An element of overlay 2's 0x0212e598 list (TrackPiece in src/unk_020052cc.cpp); only what this file
 // uses. Its counted getter is this file's ARM code.
-struct Unk_0209d25c_e598Elem {
+// EVIDENCE: a partial view of TrackPiece (raceTrackGetStart returns the start piece; model at 0x94), as
+//   src/unk_ov002_02128c58.cpp's TrackPieceView. Was Unk_0209d25c_e598Elem.
+struct TrackPieceView {
     u8 unk_00[0x28];
     Unk_0209d25c_Vec unk_28;
     u8 unk_34[0x60];
@@ -384,7 +386,7 @@ void raceHudHideBottom(RaceHud* p);
 void raceHudSetGhostChoice(RaceHud* p);
 void editorUiBuild(EditorUi* p);
 void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
-Unk_0209d25c_e598Elem* raceTrackGetStart(RaceTrack* p);
+TrackPieceView* raceTrackGetStart(RaceTrack* p);
 void trackSceneSetStartModel(TrackScene* p, Unk_0209d25c_94* q);
 extern SoundEffectNames* soundEffectNames;
 extern RaceTrack* raceTrack;
@@ -725,7 +727,7 @@ TrackEditor::~TrackEditor() {
 #include <nitro/code32.h>
 // EVIDENCE: returns the counted pointer at 0x94, TrackPiece::model (the visual of the piece's model). Was
 //   func_0209d150.
-RefPtr<Unk_0209d25c_94> Unk_0209d25c_e598Elem::getModel() {
+RefPtr<Unk_0209d25c_94> TrackPieceView::getModel() {
     return unk_94;
 }
 #include <nitro/codereset.h>
@@ -933,7 +935,7 @@ void TrackEditor::enter(int arg) {
     if (arg == 0x2c) {
         PlayerView* it = playerManagerGetLocalPlayer(playerManager);
         if (raceTrack->unk_24A4 == 2) {
-            it->vf4(0);
+            it->setActive(0);
             testDriving = 0;
             testDrive->restarted = 0;
             toggleTestDrive();
@@ -941,7 +943,7 @@ void TrackEditor::enter(int arg) {
         }
         it->reset();
         for (s32 i = 0; i < (s32)playerManager->players.size(); i++) {
-            playerManager->players[i]->vf4(0);
+            playerManager->players[i]->setActive(0);
         }
         cameraManagerSetSwitchEnabled(cameraManager, 0);
         cameraManagerSwitchTo(cameraManager, 5, 1);
@@ -955,7 +957,7 @@ void TrackEditor::enter(int arg) {
     if (arg == 0x2d) {
         PlayerView* it = playerManagerGetLocalPlayer(playerManager);
         it->reset();
-        it->vf4(0);
+        it->setActive(0);
         cameraManagerSetSwitchEnabled(cameraManager, 0);
         cameraManagerSwitchTo(cameraManager, 5, 1);
         carAudioFadeOut(carAudioGetInstance(), 0);
@@ -1061,7 +1063,7 @@ void TrackEditor::enter(int arg) {
         testDrive = new PuzzleTestDrive();
     }
     for (s32 i = 0; i < (s32)playerManager->players.size(); i++) {
-        playerManager->players[i]->vf4(0);
+        playerManager->players[i]->setActive(0);
     }
     editorUiGetInstance();
     editorUi->editor = this;
@@ -1086,7 +1088,7 @@ void TrackEditor::enter(int arg) {
         editorGridAddPieces(editorGrid, &list, 1);
         func_ov002_02123d88(testDrive);
         Unk_0209d25c_toCamera(1);
-        Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
+        TrackPieceView* e = raceTrackGetStart(raceTrack);
         if (e != 0) {
             trackSceneSetStartModel(trackScene, e->getModel().ptr);
             cursor = e->getUnk28();
@@ -1210,7 +1212,7 @@ void TrackEditor::update(int arg) {
                 rec->setAuthorTime(v);
             }
         }
-        playerManagerGetLocalPlayer(playerManager)->vf4(0);
+        playerManagerGetLocalPlayer(playerManager)->setActive(0);
         editorGridUpdateMarkers(editorGrid, 1);
         MIi_CpuCopyFast(savedCamera, cameraManagerGetCamera(cameraManager, 5)->vf8(), 0x30);
         cameraManagerSwitchTo(cameraManager, 5, 1);
@@ -2303,7 +2305,7 @@ void TrackEditor::toggleTestDrive() {
     graphicsManager->releaseAllModels();
     CollisionWorldHolder<CollisionWorldBase>::s_instance->releaseMeshes();
     if (p598->unk_24A4 == 0) {
-        playerManagerGetLocalPlayer(playerManager)->vf4(1);
+        playerManagerGetLocalPlayer(playerManager)->setActive(1);
     }
     p598->unk_248D = 1;
     MIi_CpuCopyFast(&application->getLayer(0)->camera->matrix, savedCamera, 0x30);

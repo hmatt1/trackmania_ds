@@ -112,18 +112,18 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
 }
 
 // Called, not inlined, by func_020a5024_project (0x020a5024, 0x020a17c0).
-FxVec3 func_020a2190(const FxVec3& a, const FxVec3& b);
-FxVec3 func_020a21d0(const FxVec3& v, fx32 s);
+FxVec3 subVec(const FxVec3& a, const FxVec3& b);
+FxVec3 scaleVec(const FxVec3& v, fx32 s);
 
 // v without its part along n (n is a unit vector; v itself when n is zero).
 // Inlined into its callers (0x020a5024, 0x020a17c0), the calls inside it are not: the copy constructor, dot,
 // 0x020a21d0 and 0x020a2190 stay calls. The compiler does not inline a call inside a function it inlines, which is
-// also why update calls normalize, cross and operator= (Unk_020a58ac_Mtx::fixRow).
+// also why update calls normalize, cross and operator= (RowMtx43::fixRow).
 static inline FxVec3 func_020a5024_project(const FxVec3& v, const FxVec3& n) {
     if (n.x == 0 && n.y == 0 && n.z == 0) {
         return v;
     }
-    return func_020a2190(v, func_020a21d0(n, n.dot(v)));
+    return subVec(v, scaleVec(n, n.dot(v)));
 }
 
 // v scaled by k (0x020a49a0, and 0x020a17c0 for n * 15).
@@ -188,7 +188,7 @@ CarPhysics::~CarPhysics() {
 //   reset, hit lists emptied (overlay 2's player calls it from its vf8). Was func_020a5528.
 void CarPhysics::reset() {
     MTX_Identity43((MtxFx43*)&matrix);
-    MI_CpuCopyFast(&matrix, &prevMatrix, sizeof(Unk_020a58ac_Mtx));
+    MI_CpuCopyFast(&matrix, &prevMatrix, sizeof(RowMtx43));
     unk_280 = 0;
     onGround = 0;
     allWheelsOnGround = 0;
@@ -303,7 +303,7 @@ void CarPhysics::update() {
     matrix.fixRow(unk_2E0);
     unk_2E0 = (unk_2E0 + 1) & 3;
     updateWheels();
-    MI_CpuCopyFast(&matrix, &prevMatrix, sizeof(Unk_020a58ac_Mtx));
+    MI_CpuCopyFast(&matrix, &prevMatrix, sizeof(RowMtx43));
     time += 0x44;
 }
 
@@ -920,7 +920,7 @@ void CarPhysics::updateWheels() {
         if (playerCar != 0 && unk_314) {
             FxVec3 p = wheels[i]->getVisualPosition(matrix);
             contact = wheels[i]->touching;
-            Unk_020a58ac_Mtx m;
+            RowMtx43 m;
             m.row0 = matrix.row0;
             m.row1 = matrix.row1;
             m.row2 = matrix.row2;
@@ -1080,12 +1080,14 @@ void CarPhysics::loadCarParams(const Unk_020069b8& id) {
 }
 
 // 0x020a21d0, OK (called from 0x020a17c0 and 0x020a5024): v scaled by s.
-FxVec3 func_020a21d0(const FxVec3& v, fx32 s) {
+// EVIDENCE: (v.x * s, v.y * s, v.z * s) in fx32. Was func_020a21d0.
+FxVec3 scaleVec(const FxVec3& v, fx32 s) {
     return FxVec3(FX_MulInline(v.x, s), FX_MulInline(v.y, s), FX_MulInline(v.z, s));
 }
 
 // 0x020a2190, OK (called from 0x020a17c0 and 0x020a5024): a - b.
-FxVec3 func_020a2190(const FxVec3& a, const FxVec3& b) {
+// EVIDENCE: the difference a - b. Was func_020a2190.
+FxVec3 subVec(const FxVec3& a, const FxVec3& b) {
     return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
@@ -1258,7 +1260,7 @@ void CarPhysics::updateContacts() {
 // a with the fields added in place (a Vec made from the sums computes a and s field by field).
 // EVIDENCE: the ray down (-row 1) from the wheel through the collision world (vf10) into hits. Was func_020a15f0.
 void CarPhysics::castWheelRay(CarWheel* w, std::vector<CollisionHit>* hits) {
-    FxVec3 p = w->func_01fff308(matrix);
+    FxVec3 p = w->getPhysicsPosition(matrix);
     FxVec3 a(p.x - FX_Mul(matrix.row1.x, w->radius), p.y - FX_Mul(matrix.row1.y, w->radius),
                        p.z - FX_Mul(matrix.row1.z, w->radius));
     FxVec3 s(a);
@@ -1344,7 +1346,7 @@ void CarPhysics::castCornerSegment(int i, const FxVec3& to, const FxVec3& from) 
     CollisionWorldHolder<CollisionWorldBase>::s_instance->queueSegment(&seg, &unk_1B4[i]);
 }
 
-static inline void func_020a0a74_mulo(FxVec3& out, const FxVec3& v, const Unk_020a58ac_Mtx& m) {
+static inline void func_020a0a74_mulo(FxVec3& out, const FxVec3& v, const RowMtx43& m) {
     FxVec3 t = v;
     MTX_MultVec43(&t, (const MtxFx43*)&m, &t);
     out = t;

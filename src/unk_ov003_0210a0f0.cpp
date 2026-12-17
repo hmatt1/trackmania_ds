@@ -31,7 +31,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void profileSetShowOpponentNames(Profile* p, u8 v);
 void profileSetCamera(Profile* p, u32 i, s32 v);
 
@@ -40,7 +40,7 @@ void frontEndCyclePalette(FrontEndScreen* p);
 }
 
 // REVISIT: see src/unk_020c2230.cpp.
-Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
 
 // ---- the unit ----
 
@@ -116,30 +116,30 @@ void DisplayOptionsScreen::updateScreen(int arg) {
 
 void DisplayOptionsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "DisplayOptionsMenuTitle");
-    a.ptr->addNode(func_0208f868(title.get()));
+    a.ptr->addNode(toNodePtr(title.get()));
     unk_5C = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 3, 0, FX32_CONST(128));
     unk_5C->setLabelByName("StadiumCamera");
     unk_5C->addChoiceByName("CameraTypeChase1");
     unk_5C->addChoiceByName("CameraTypeBumper");
     unk_5C->addChoiceByName("CameraTypeChase2");
-    b.ptr->addNode(func_020c4198(unk_5C.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_5C.ptr));
     unk_60 = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 1, 3, 0, FX32_CONST(128));
     unk_60->setLabelByName("DesertCamera");
     unk_60->addChoiceByName("CameraTypeChase1");
     unk_60->addChoiceByName("CameraTypeBumper");
     unk_60->addChoiceByName("CameraTypeChase2");
-    b.ptr->addNode(func_020c4198(unk_60.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_60.ptr));
     unk_64 = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 2, 3, 0, FX32_CONST(128));
     unk_64->setLabelByName("RallyCamera");
     unk_64->addChoiceByName("CameraTypeChase1");
     unk_64->addChoiceByName("CameraTypeBumper");
     unk_64->addChoiceByName("CameraTypeChase2");
-    b.ptr->addNode(func_020c4198(unk_64.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_64.ptr));
     unk_68 = new ChoiceNode(FX32_CONST(128), s_ys[3], FX32_CONST(240), 3, 2, 0, FX32_CONST(128));
     unk_68->setLabelByName("OpponentNamesPrefix");
     unk_68->addChoiceByName("OpponentNamesOn");
     unk_68->addChoiceByName("OpponentNamesOff");
-    b.ptr->addNode(func_020c4198(unk_68.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_68.ptr));
     b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
     b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
 }

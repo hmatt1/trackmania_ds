@@ -46,7 +46,7 @@ MenuNode* makeAButton(UiSpriteTable* p, int i);
 OnScreenKeyboard* makeKeyboard(UiSpriteTable* p, int i);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 // REVISIT: the keyboard's functions (0x020b06f4, 0x020b07c0; 0x020cb6e4 makes its node, ARM)
 void keyboardSetLocked(OnScreenKeyboard* p, int v);
 char keyboardGetChar(OnScreenKeyboard* p, s32 key);
@@ -61,7 +61,7 @@ void messageScreenSetTitleByName(const char* s);
 void messageScreenShowTitle(int v);
 }
 // 0x020cb6e4 (ARM, src/unk_020caeec.cpp) makes the keyboard's node.
-Unk_Ptr<MenuNode> func_020cb6e4(OnScreenKeyboard* p);
+Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* p);
 
 // ---- the unit ----
 
@@ -144,14 +144,14 @@ void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
     if (!one) {
         Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "NetShareEntryTitle");
-        a.ptr->addNode(func_0208f868(title.get()));
+        a.ptr->addNode(toNodePtr(title.get()));
     }
     keyboard = makeKeyboard(uiSpriteTable, 0);
     keyboard->func_vf6(textTableLanguageArg());
-    b.ptr->addNode(func_020cb6e4(keyboard.ptr));
+    b.ptr->addNode(keyboardNodePtr(keyboard.ptr));
     nameNode = makeText(m, (char*)nameBuf, data_020ffdcc.x, data_020ffdcc.y, 2, 1, 0, 0xfc000);
     if (!one) {
-        a.ptr->addNode(func_0208f868(nameNode.ptr));
+        a.ptr->addNode(toNodePtr(nameNode.ptr));
     }
     if (!one) {
         b.ptr->addNode(makeAButton(uiSpriteTable, 23));

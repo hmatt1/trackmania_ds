@@ -6,7 +6,7 @@
 // makes the trees: the buttons, the left and right arrows, the car's name and its colour ("%d/%d" of 16) and, in the
 // second tree, the colour of each car; then shows the car chosen. vf4 changes the car (keys 1004/1005) or its colour
 // (1008/1009, skipping colours isSkinLocked refuses), keeps the colours (1001) and leaves (1000, 1001), and turns the
-// camera around the car (updateCarView); vf7 writes the name and the colour, vf8 goes to the next screen.
+// camera around the car (updateCarView); onCarLoaded writes the name and the colour, onFadedOut goes to the next screen.
 // The object has its Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0210e5d0_notes.md. Names are placeholders except where the code shows what a thing
 // is.
@@ -63,7 +63,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 // backgroundFader's functions (overlay 3, ARM)
 void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
@@ -78,7 +78,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<
 struct VehicleSelectScreen : CarViewerScreen {
     std::vector<Unk_020069b8> unk_40;   // the cars' names
     s32 unk_4C;                         // the car chosen
-    s32 unk_50;                         // the car whose name is shown (vf7)
+    s32 unk_50;                         // the car whose name is shown (onCarLoaded)
     s32 unk_54;                         // its colour (0..15)
     s32 unk_58;                         // the camera's setFov
     fx32 unk_5C;                        // the camera's angle around the car
@@ -101,8 +101,8 @@ struct VehicleSelectScreen : CarViewerScreen {
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
-    virtual void vf7();
-    virtual void vf8();
+    virtual void onCarLoaded();  // EVIDENCE: shows "CarName<car>" and the colour "%d/%d" of the car loaded. Was vf7.
+    virtual void onFadedOut();  // EVIDENCE: stateMachine->setNextState(unk_9C), the next screen. Was vf8.
 
     void updateCarView();
 };
@@ -204,7 +204,7 @@ void VehicleSelectScreen::enter(int arg) {
     unk_74 = new Menu(layer, 1);
     Unk_Ptr<TextNode> title = makeFittedTextByName(uiSpriteTable, "VehicleEditorMenuTitle");
     title->setPos(0xf7000, 0x34000);
-    unk_74->addNode(func_0208f868(title.ptr));
+    unk_74->addNode(toNodePtr(title.ptr));
     unk_70->addNode(makeAButton(p, 0x17));
     unk_70->addNode(makeBButton(p, 0x19));
     unk_70->addNode(makeLButton(p, 0x1a));
@@ -216,16 +216,16 @@ void VehicleSelectScreen::enter(int arg) {
     right->unk_50 = 0;
     unk_70->addNode(right);
     unk_78 = makeTextByName(uiFactory, "", data_ov003_02126e50.x, data_ov003_02126e50.y, 1, 1, 2, 0xa0000);
-    unk_70->addNode(func_0208f868(unk_78.ptr));
+    unk_70->addNode(toNodePtr(unk_78.ptr));
     unk_7C = makeTextByName(uiFactory, "", data_ov003_02126e48.x, data_ov003_02126e48.y, 1, 1, 2, 0xfc000);
-    unk_70->addNode(func_0208f868(unk_7C.ptr));
+    unk_70->addNode(toNodePtr(unk_7C.ptr));
     fx32 x = 0x32000;
     for (int i = 0; i < 3; i++) {
         unk_8C[i] = profileGetCarSkin(Unk_ov003_0210f504_rec(), i);
         char s[8];
         formatString(s, 7, "%d/%d", unk_8C[i] + 1, 16);
         unk_80[i] = makeText(uiFactory, s, x, 0x4b000, 1, 0, 0, 0xfc000);
-        unk_74->addNode(func_0208f868(unk_80[i].ptr));
+        unk_74->addNode(toNodePtr(unk_80[i].ptr));
         x += 0x50000;
     }
     unk_54 = profileGetCarSkin(Unk_ov003_0210f504_rec(), unk_4C);
@@ -307,7 +307,7 @@ void VehicleSelectScreen::update(int arg) {
                 if (!brightnessFade->fading) {
                     unk_9C = 0x87;
                     unk_98 = 1;
-                    func_0210de8c(FALSE);
+                    fadeOut(FALSE);
                 }
                 break;
             case 1004:
@@ -345,7 +345,7 @@ void VehicleSelectScreen::update(int arg) {
     }
 }
 
-void VehicleSelectScreen::vf7() {
+void VehicleSelectScreen::onCarLoaded() {
     char count[7];
     char name[0x40];
     formatString(name, 0x40, "CarName%s", unk_40[unk_4C].c_str());
@@ -356,7 +356,7 @@ void VehicleSelectScreen::vf7() {
     unk_50 = unk_4C;
 }
 
-void VehicleSelectScreen::vf8() {
+void VehicleSelectScreen::onFadedOut() {
     stateMachine->setNextState(unk_9C);
 }
 

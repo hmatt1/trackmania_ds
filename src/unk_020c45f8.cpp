@@ -46,7 +46,7 @@ s32 raceTrackCountFinishes(Unk_020c45f8_Track* p);
 BOOL trackPieceIsMultilap(Unk_020c45f8_Piece* p);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_Ptr<MenuNode> func_0208f868(TextNode* p);
+Unk_Ptr<MenuNode> toNodePtr(TextNode* p);
 }
 
 // The heights of the texts vf26 shows.
@@ -139,27 +139,27 @@ void TrackCheckScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     u8 i = 0;
     if (result == 2) {
         messages[i] = makeTextByName(s.m, "Validate1StartPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(func_0208f868(messages[i].ptr));
+        b.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
     if (result == 3) {
         messages[i] = makeTextByName(s.m, "ValidateOnly1Start", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(func_0208f868(messages[i].ptr));
+        b.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
     if (result == 4) {
         messages[i] = makeTextByName(s.m, "Validate1FinishPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(func_0208f868(messages[i].ptr));
+        b.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
     if (result == 5) {
         messages[i] = makeTextByName(s.m, "Validate1MultilapNoStartFinish", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(func_0208f868(messages[i].ptr));
+        b.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
     if (result == 6) {
         messages[i] = makeTextByName(s.m, "ValidateCheckpoint", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(func_0208f868(messages[i].ptr));
+        b.ptr->addNode(toNodePtr(messages[i].ptr));
         i++;
     }
     MenuScreen::makeMenus(a, b);

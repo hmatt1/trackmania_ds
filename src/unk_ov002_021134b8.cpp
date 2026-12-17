@@ -38,7 +38,7 @@ struct Unk_ov002_0212e598_Node {
     MtxFx43 unk_20;
 };
 
-// What Unk_0209d25c_e598Elem::getModel gives (src/unk_020986dc.cpp's Unk_0209d25c_94); only what is used here.
+// What TrackPieceView::getModel gives (src/unk_020986dc.cpp's Unk_0209d25c_94); only what is used here.
 struct Unk_ov002_0212e598_94 : virtual RefCounted {
     u8 unk_04[4];
     u8 unk_08;
@@ -79,12 +79,13 @@ struct TrackPiece {
 
 // The main module's class with the counted getter of a piece's unk_94 (src/unk_020986dc.cpp).
 // REVISIT: the pieces are read through a cast to it.
-struct Unk_0209d25c_e598Elem {
+// (TrackPieceView, src/unk_020986dc.cpp; was Unk_0209d25c_e598Elem.)
+struct TrackPieceView {
     RefPtr<Unk_ov002_0212e598_94> getModel();
 };
 
-static inline Unk_0209d25c_e598Elem* Unk_ov002_0212e598_elem(TrackPiece* e) {
-    return (Unk_0209d25c_e598Elem*)e;
+static inline TrackPieceView* Unk_ov002_0212e598_elem(TrackPiece* e) {
+    return (TrackPieceView*)e;
 }
 
 // What overlay 2's 0x02126ee4 gives for a kind.

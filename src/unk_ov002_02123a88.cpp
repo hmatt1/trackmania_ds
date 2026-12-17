@@ -58,7 +58,7 @@ struct CarRumble {
     CarRumble();
 };
 
-// What Unk_0209d25c_e598Elem::unk_94 points to (src/unk_020986dc.cpp); only what this file writes.
+// What TrackPieceView::unk_94 points to (src/unk_020986dc.cpp); only what this file writes.
 // REVISIT: unk_18's type is not known; three of its bytes are written.
 struct Unk_0209d25c_94 : virtual RefCounted {
     u8 unk_04[0x14];
@@ -66,7 +66,8 @@ struct Unk_0209d25c_94 : virtual RefCounted {
 };
 
 // An element of overlay 2's 0x0212e598 list; its counted getter is main's (src/unk_020986dc.cpp).
-struct Unk_0209d25c_e598Elem {
+// (TrackPieceView; was Unk_0209d25c_e598Elem.)
+struct TrackPieceView {
     RefPtr<Unk_0209d25c_94> getModel();
 };
 
@@ -88,8 +89,8 @@ extern TrackScene* trackScene;
 
 void updateRace(RaceTrack* p, int arg);
 void carRumbleStop(CarRumble* p);
-void func_ov002_02108b28(Unk_0209d25c_e598Elem* e);
-Unk_0209d25c_e598Elem* raceTrackGetStart(RaceTrack* p);
+void trackPieceReloadModel(TrackPieceView* e);
+TrackPieceView* raceTrackGetStart(RaceTrack* p);
 void raceTrackSetPieces(RaceTrack* p, EditorGrid* grid, int a);
 BOOL raceTrackSetCurrentPieceAt(RaceTrack* p, VecFx32* pos);
 void carAudioFadeOut(CarAudio* p, int a);
@@ -165,7 +166,7 @@ void EditorTestDrive::restart(BOOL arg) {
         setRespawnPoint(&startPos, startDir, 0);
         playerManagerGetLocalPlayer(playerManager)->reset();
         countdownRunning = 0;
-        Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
+        TrackPieceView* e = raceTrackGetStart(raceTrack);
         if (e != 0) {
             Unk_0209d25c_94* q = e->getModel();
             if (q != 0) {
@@ -190,9 +191,9 @@ void EditorTestDrive::restart(BOOL arg) {
 //   restarts the race. Was vf13.
 void EditorTestDrive::startTestDrive() {
     raceTrackSetPieces(raceTrack, editorGrid, 1);
-    Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
+    TrackPieceView* e = raceTrackGetStart(raceTrack);
     if (e != 0) {
-        func_ov002_02108b28(e);
+        trackPieceReloadModel(e);
         trackSceneSetStartModel(trackScene, e->getModel().ptr);
     }
     graphicsManager->setSpritePalette(NameId<SpriteNames>("HUD/cell/HUD_UI_palette"), 0);
@@ -257,7 +258,7 @@ void EditorTestDrive::update(int arg) {
             return;
         }
         e->reset();
-        e->vf4(0);
+        e->setActive(0);
         cameraManagerSetSwitchEnabled(cameraManager, 0);
         cameraManagerSwitchTo(cameraManager, 5, 1);
         carAudioFadeOut(carAudioGetInstance(), 0);

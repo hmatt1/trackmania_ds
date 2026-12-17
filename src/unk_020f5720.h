@@ -117,52 +117,62 @@ struct FileLoadStatus {
     ~FileLoadStatus() {}
 };
 
-struct Unk_02075508_Arr50 {
+// EVIDENCE: FileLoadRequestList's arrays: the entries and each one's previous and next index (-1 free). Was
+//   Unk_02075508_Arr50.
+struct FileLoadRequestSlots {
     FileLoadRequest* unk_00;
     s16* unk_04;  // the previous entry
     s16* unk_08;  // the next entry
 };
-struct Unk_02075508_Arr8 {
+// EVIDENCE: as FileLoadRequestSlots for FileLoadStatusList. Was Unk_02075508_Arr8.
+struct FileLoadStatusSlots {
     FileLoadStatus* unk_00;
     s16* unk_04;
     s16* unk_08;
 };
 
 // The lists' iterators (vtables 0x020e053c and 0x020e0528): a class template, which gives the ROM's order of their
-// copies (vf2 and vf1 of both, then vf0, which calls the template's own constructor, in a later round).
+// copies (get and advance of both, then next, which calls the template's own constructor, in a later round).
+// EVIDENCE: an index into a slot list's arrays (FileLoadRequestSlots, PolledTaskSlots): get gives the entry, next and
+//   advance follow the next-index array (the loops step with advance(0)). Was Unk_02075508_Iter; the typedefs
+//   FileLoadRequestIter and FileLoadStatusIter were Unk_020e053c and Unk_020e0528 (their vtables).
+// EVIDENCE (slots): next (0) steps once and returns the entry after; advance (1) steps n + 1 times (the loops pass 0);
+//   get (2) returns the entry. Were vf0, vf1, vf2.
 template <class E, class A>
-struct Unk_02075508_Iter {
+struct SlotListIter {
     s16 unk_04;
     A* unk_08;
-    Unk_02075508_Iter(s16 i, A* a) : unk_04(i), unk_08(a) {}
-    virtual Unk_02075508_Iter vf0(int) {
+    SlotListIter(s16 i, A* a) : unk_04(i), unk_08(a) {}
+    virtual SlotListIter next(int) {
         unk_04 = unk_08->unk_08[unk_04];
-        return Unk_02075508_Iter(unk_08->unk_08[unk_04], unk_08);
+        return SlotListIter(unk_08->unk_08[unk_04], unk_08);
     }
-    virtual Unk_02075508_Iter vf1(int n) {
+    virtual SlotListIter advance(int n) {
         for (n++; n != 0; n--) {
             unk_04 = unk_08->unk_08[unk_04];
         }
-        return Unk_02075508_Iter(unk_08->unk_08[unk_04], unk_08);
+        return SlotListIter(unk_08->unk_08[unk_04], unk_08);
     }
-    virtual E* vf2() { return &unk_08->unk_00[unk_04]; }
+    virtual E* get() { return &unk_08->unk_00[unk_04]; }
 };
-typedef Unk_02075508_Iter<FileLoadRequest, Unk_02075508_Arr50> Unk_020e053c;
-typedef Unk_02075508_Iter<FileLoadStatus, Unk_02075508_Arr8> Unk_020e0528;
+typedef SlotListIter<FileLoadRequest, FileLoadRequestSlots> FileLoadRequestIter;
+typedef SlotListIter<FileLoadStatus, FileLoadStatusSlots> FileLoadStatusIter;
 
 // A list of up to unk_00 entries: unk_04 of them, head unk_08, tail unk_0A, a free entry unk_0C.
-struct Unk_02075508_List50 {
+// EVIDENCE: FileSystem::queuedLoads' type: a list of FileLoadRequest in fixed arrays linked by index (push_back,
+//   erase, pop_front). Was Unk_02075508_List50.
+struct FileLoadRequestList {
     u32 unk_00;
     u32 unk_04;
     s16 unk_08;
     s16 unk_0A;
     s16 unk_0C;
-    Unk_02075508_Arr50 unk_10;
+    FileLoadRequestSlots unk_10;
 
     // REVISIT: through a local pointer, as the wireless layer's list (src/unk_0206472c.cpp): the ROM fills it
     // through a pointer to it.
-    Unk_02075508_List50() {
-        Unk_02075508_List50* l = this;
+    FileLoadRequestList() {
+        FileLoadRequestList* l = this;
         l->unk_00 = 0;
         l->unk_04 = 0;
         l->unk_08 = 0;
@@ -173,7 +183,8 @@ struct Unk_02075508_List50 {
         l->unk_10.unk_08 = 0;
     }
     // Room for n entries, all free.
-    void func_reset(const u32& n) {
+    // EVIDENCE: frees and makes the arrays for n entries, all free (FileSystem's constructor: 8). Was func_reset.
+    void reset(const u32& n) {
         u32 m = n;
         delete[] (u8*)unk_10.unk_00;
         delete[] unk_10.unk_04;
@@ -191,9 +202,11 @@ struct Unk_02075508_List50 {
         unk_0C = unk_08;
         unk_0A = unk_0C;
     }
-    Unk_020e053c begin() { return Unk_020e053c(unk_08, &unk_10); }
-    Unk_020e053c end() { return Unk_020e053c(unk_0C, &unk_10); }
-    s16 func_findFree(int skip) {
+    FileLoadRequestIter begin() { return FileLoadRequestIter(unk_08, &unk_10); }
+    FileLoadRequestIter end() { return FileLoadRequestIter(unk_0C, &unk_10); }
+    // EVIDENCE: the first entry whose previous and next are -1, other than skip; push_back's new free entry.
+    //   Was func_findFree.
+    s16 findFree(int skip) {
         for (u32 i = 0; i < unk_00; i++) {
             if (unk_10.unk_08[i] == -1 && unk_10.unk_04[i] == -1 && i != skip) {
                 return i;
@@ -215,12 +228,12 @@ struct Unk_02075508_List50 {
         }
         unk_10.unk_08[unk_0A] = unk_0C;
         unk_0A = unk_0C;
-        unk_0C = func_findFree(unk_0C);
+        unk_0C = findFree(unk_0C);
         unk_10.unk_08[unk_0A] = unk_0C;
         unk_04++;
         return true;
     }
-    Unk_020e053c erase(s16 i) {
+    FileLoadRequestIter erase(s16 i) {
         unk_10.unk_00[i].~FileLoadRequest();
         if (unk_0C == -1) {
             unk_0C = i;
@@ -250,7 +263,7 @@ struct Unk_02075508_List50 {
             unk_10.unk_04[next] = prev;
         }
         unk_04--;
-        return Unk_020e053c(next, &unk_10);
+        return FileLoadRequestIter(next, &unk_10);
     }
     void pop_front() {
         if (unk_04 != 0) {
@@ -280,25 +293,26 @@ struct Unk_02075508_List50 {
             pop_front();
         }
     }
-    ~Unk_02075508_List50() {
+    ~FileLoadRequestList() {
         clear();
         delete[] (u8*)unk_10.unk_00;
         delete[] unk_10.unk_04;
         delete[] unk_10.unk_08;
     }
 };
-struct Unk_02075508_List8 {
+// EVIDENCE: FileSystem::loadStates' type: as FileLoadRequestList for FileLoadStatus. Was Unk_02075508_List8.
+struct FileLoadStatusList {
     u32 unk_00;
     u32 unk_04;
     s16 unk_08;
     s16 unk_0A;
     s16 unk_0C;
-    Unk_02075508_Arr8 unk_10;
+    FileLoadStatusSlots unk_10;
 
     // REVISIT: through a local pointer, as the wireless layer's list (src/unk_0206472c.cpp): the ROM fills it
     // through a pointer to it.
-    Unk_02075508_List8() {
-        Unk_02075508_List8* l = this;
+    FileLoadStatusList() {
+        FileLoadStatusList* l = this;
         l->unk_00 = 0;
         l->unk_04 = 0;
         l->unk_08 = 0;
@@ -309,7 +323,8 @@ struct Unk_02075508_List8 {
         l->unk_10.unk_08 = 0;
     }
     // Room for n entries, all free.
-    void func_reset(const u32& n) {
+    // EVIDENCE: frees and makes the arrays for n entries, all free (FileSystem's constructor: 8). Was func_reset.
+    void reset(const u32& n) {
         u32 m = n;
         delete[] (u8*)unk_10.unk_00;
         delete[] unk_10.unk_04;
@@ -327,9 +342,11 @@ struct Unk_02075508_List8 {
         unk_0C = unk_08;
         unk_0A = unk_0C;
     }
-    Unk_020e0528 begin() { return Unk_020e0528(unk_08, &unk_10); }
-    Unk_020e0528 end() { return Unk_020e0528(unk_0C, &unk_10); }
-    s16 func_findFree(int skip) {
+    FileLoadStatusIter begin() { return FileLoadStatusIter(unk_08, &unk_10); }
+    FileLoadStatusIter end() { return FileLoadStatusIter(unk_0C, &unk_10); }
+    // EVIDENCE: the first entry whose previous and next are -1, other than skip; push_back's new free entry.
+    //   Was func_findFree.
+    s16 findFree(int skip) {
         for (u32 i = 0; i < unk_00; i++) {
             if (unk_10.unk_08[i] == -1 && unk_10.unk_04[i] == -1 && i != skip) {
                 return i;
@@ -351,12 +368,12 @@ struct Unk_02075508_List8 {
         }
         unk_10.unk_08[unk_0A] = unk_0C;
         unk_0A = unk_0C;
-        unk_0C = func_findFree(unk_0C);
+        unk_0C = findFree(unk_0C);
         unk_10.unk_08[unk_0A] = unk_0C;
         unk_04++;
         return true;
     }
-    Unk_020e0528 erase(s16 i) {
+    FileLoadStatusIter erase(s16 i) {
         unk_10.unk_00[i].~FileLoadStatus();
         if (unk_0C == -1) {
             unk_0C = i;
@@ -386,7 +403,7 @@ struct Unk_02075508_List8 {
             unk_10.unk_04[next] = prev;
         }
         unk_04--;
-        return Unk_020e0528(next, &unk_10);
+        return FileLoadStatusIter(next, &unk_10);
     }
     void pop_front() {
         if (unk_04 != 0) {
@@ -416,7 +433,7 @@ struct Unk_02075508_List8 {
             pop_front();
         }
     }
-    ~Unk_02075508_List8() {
+    ~FileLoadStatusList() {
         clear();
         delete[] (u8*)unk_10.unk_00;
         delete[] unk_10.unk_04;
@@ -432,8 +449,8 @@ struct NNSFndArchive;
 //   vfs.zip (unzOpen; index vfs.dat/vfs.bin), the "HRZ" archive mount, a thread that loads queued files; every
 //   resource loader opens its file through fileSystem->open. Was Unk_020f5720.
 struct FileSystem : FileSystemBase, Thread {
-    Unk_02075508_List50 queuedLoads;  // EVIDENCE: queueLoad pushes, run pops. Was unk_1CCC.
-    Unk_02075508_List8 loadStates;    // EVIDENCE: run's states of the loads taken; getLoadState reads. Was unk_1CE8.
+    FileLoadRequestList queuedLoads;  // EVIDENCE: queueLoad pushes, run pops. Was unk_1CCC.
+    FileLoadStatusList loadStates;    // EVIDENCE: run's states of the loads taken; getLoadState reads. Was unk_1CE8.
     Mutex queueMutex;          // EVIDENCE: locked by queueLoad/getLoadState/cancelLoad. Was unk_1D04.
     Mutex unk_1D20;
     s32 currentLoad;     // EVIDENCE: the id run is loading (-1 none); cancelLoad waits on it. Was unk_1D3C.
@@ -466,7 +483,10 @@ struct FileSystem : FileSystemBase, Thread {
     virtual void setUseZip(u8 zip);
     void openZip(const char* zip, const char* dat, const char* bin);  // EVIDENCE: reads the index ("%d, %d, %d" from dat, the tables from bin) into a PackedFileIndex, then unzOpen(zip). Was func_02075f38.
     u32* findPackedEntry(const char* name);  // EVIDENCE: the zip index's entry for the name: its central directory offset (dsPackedFile locates the file with it). Was func_02075f18.
-    u32* func_02075ef8();                  // the first entry
+    // EVIDENCE: zipIndex->getEntryWords() (0 without the zip); the zip reader takes an entry's index as its offset
+    //   from it (src/unk_02076d24.cpp). Was func_02075ef8.
+    u32* getPackedEntryWords();
+    // NOTE: zipIndex->listDir(a, v) into a cleared vector; no caller known (slot 12 unread in the workbench sessions).
     virtual void vf12(u32 a, void* v);
     virtual s32 queueLoad(const char* path, void* buf, s32 size);
     virtual s32 getLoadState(s32 id);

@@ -38,7 +38,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeAButton(UiSpriteTable* p, int i);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void profileSetHotSeatName(Profile* p, u32 i, const char* s);
 
 // the progression tables' (src/unk_020bc444.cpp)
@@ -65,7 +65,7 @@ void menuStateSetRaceMode(MenuState* o, s32 v);
 void frontEndCyclePalette(FrontEndScreen* p);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
-Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
 
 // ---- the unit ----
 
@@ -278,13 +278,13 @@ void HotSeatSetupScreen::leave(int arg) {
 
 void HotSeatSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "HotseatMenuTitle");
-    a.ptr->addNode(func_0208f868(title.get()));
+    a.ptr->addNode(toNodePtr(title.get()));
 
     modeChoice = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 2, 0, FX32_CONST(128));
     modeChoice->setLabelByName("HotseatGameModePrefix");
     modeChoice->addChoiceByName("HotseatGameModeTries");
     modeChoice->addChoiceByName("HotseatGameModeTimeAttack");
-    b.ptr->addNode(func_020c4198(modeChoice.ptr));
+    b.ptr->addNode(choiceNodePtr(modeChoice.ptr));
 
     timeLimitChoice = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 1, 6, 0, FX32_CONST(128));
     timeLimitChoice->setLabelByName("HotseatTimeLimitPrefix");
@@ -294,7 +294,7 @@ void HotSeatSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     timeLimitChoice->addChoiceByName("HotseatTimeLimit_4");
     timeLimitChoice->addChoiceByName("HotseatTimeLimit_5");
     timeLimitChoice->addChoiceByName("HotseatTimeLimit_6");
-    b.ptr->addNode(func_020c4198(timeLimitChoice.ptr));
+    b.ptr->addNode(choiceNodePtr(timeLimitChoice.ptr));
 
     triesChoice = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 2, 6, 0, FX32_CONST(128));
     triesChoice->setLabelByName("HotseatTryLimitPrefix");
@@ -308,14 +308,14 @@ void HotSeatSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     triesChoice->addChoiceByName("HotseatTryLimit_8");
     triesChoice->addChoiceByName("HotseatTryLimit_9");
     triesChoice->addChoiceByName("HotseatTryLimit_10");
-    b.ptr->addNode(func_020c4198(triesChoice.ptr));
+    b.ptr->addNode(choiceNodePtr(triesChoice.ptr));
 
     environmentChoice = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 3, 3, 0, FX32_CONST(128));
     environmentChoice->setLabelByName("HotseatEnvironmentPrefix");
     environmentChoice->addChoiceByName("HotseatEnvironmentStadium");
     environmentChoice->addChoiceByName("HotseatEnvironmentDesert");
     environmentChoice->addChoiceByName("HotseatEnvironmentRally");
-    b.ptr->addNode(func_020c4198(environmentChoice.ptr));
+    b.ptr->addNode(choiceNodePtr(environmentChoice.ptr));
 
     makeDifficultyChoice(a, b);
 
@@ -324,7 +324,7 @@ void HotSeatSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     orderChoice->addChoiceByName("HotseatOrderSorted");
     orderChoice->addChoiceByName("HotseatOrderRandom");
     orderChoice->addChoiceByName("HotseatOrderSelect");
-    b.ptr->addNode(func_020c4198(orderChoice.ptr));
+    b.ptr->addNode(choiceNodePtr(orderChoice.ptr));
 
     b.ptr->addNode(makeAButton(uiSpriteTable, 23));
     b.ptr->addNode(makeBButton(uiSpriteTable, 25));
@@ -422,5 +422,5 @@ void HotSeatSetupScreen::makeDifficultyChoice(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) 
         difficultyChoice->addChoiceByName("HotseatDifficultyCustom");
         choiceDifficulties[choiceDifficultyCount++] = 6;
     }
-    b.ptr->addNode(func_020c4198(difficultyChoice.ptr));
+    b.ptr->addNode(choiceNodePtr(difficultyChoice.ptr));
 }

@@ -27,12 +27,12 @@ void editorUiBlinkMeter(EditorUi* p, int arg);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
-MenuNode* func_020acaec(UiSpriteTable* p, const char* s);
+MenuNode* makeSubtitleByName(UiSpriteTable* p, const char* s);
 MenuNode* makeAButton(UiSpriteTable* p, int i);
 MenuNode* makeBButton(UiSpriteTable* p, int i);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 }
 
 // ---- the unit ----
@@ -139,9 +139,9 @@ void EditorMessageScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         Unk_Ptr<MenuNode> titleNode = makeFittedTextByName(c, title);
         if (hasSubtitle) {
             titleNode->setPos(0xf7000, 0x38000);
-            a.ptr->addNode(func_020acaec(uiSpriteTable, subtitle));
+            a.ptr->addNode(makeSubtitleByName(uiSpriteTable, subtitle));
         }
-        a.ptr->addNode(func_0208f868(titleNode.get()));
+        a.ptr->addNode(toNodePtr(titleNode.get()));
     }
     if (hasLine1) {
         b.ptr->addNode(makeText(m, line1, 0xf7000, 0x28000, 1, 2, 1, 0xf2000));

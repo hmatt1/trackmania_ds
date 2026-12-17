@@ -89,7 +89,7 @@ void bitmapBgFlush(Visual2dTileMapContextExtended* p);
 void flushTileMap(u32 a);
 void drawAffineMap(u32 a);
 void hideAffineMap(Visual2dTileMapContextAffine* p);
-void func_02089244(Visual2dTileMapContextAffine* p);
+void queueAffineMap(Visual2dTileMapContextAffine* p);
 void updateTileMap(Visual2dTileMapContext* p);
 void drawDebugShapes(void);
 int heapFreeBytes(void);
@@ -987,7 +987,7 @@ void GraphicsManager::drawFrame() {
                             q = new (affineMapContextPool) Visual2dTileMapContextAffine(&e3->screenName, e3, 0);
                             e3->unk_0C = (Unk_020dd5b8*)q;
                         }
-                        func_02089244(q);
+                        queueAffineMap(q);
                     } else {
                         Visual2dTileMapContext* q = (Visual2dTileMapContext*)e3->unk_0C;
                         if (q == 0) {
@@ -1079,7 +1079,7 @@ void GraphicsManager::drawFrame() {
     if (bitmapBgs[1]) {
         bitmapBgFlush(bitmapBgs[1]);
     }
-    getVideoPlayer()->func_0207cd10();
+    getVideoPlayer()->swapFrame();
     flushTileMapCopies(this);
     drawAffineMaps(this);
     flushOam(waitForVBlank);
@@ -2325,7 +2325,7 @@ void GraphicsManager::flushCanvas() {
     }
 }
 
-void GraphicsManager::addSpriteToMap(Unk_020486a8_A* a, Visual2dSprite* b, u32 c, u8 d) {
+void GraphicsManager::addSpriteToMap(Visual2dMapView* a, Visual2dSprite* b, u32 c, u8 d) {
     addSpriteToAffineMap(a->getContext(), b->getContext(), c, d);
 }
 

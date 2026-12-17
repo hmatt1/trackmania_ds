@@ -19,7 +19,7 @@ struct PolledTaskSlots {
 };
 
 // Its iterator (vtable 0x020e0d5c), the file system's template.
-typedef Unk_02075508_Iter<PolledTask*, PolledTaskSlots> PolledTaskIter;
+typedef SlotListIter<PolledTask*, PolledTaskSlots> PolledTaskIter;
 
 struct PolledTaskList {
     u32 unk_00;

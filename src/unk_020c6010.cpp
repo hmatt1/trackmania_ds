@@ -34,7 +34,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
                             fx32 width);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void raceHudShowCountdownBacking(RaceHud* p, int v);
 }
 
@@ -172,7 +172,7 @@ void NetworkPanel::create(s32 count, u8 points, s32 limit) {
         bestTimers[i].setDashes(1);
         nameTexts[i] = makeText(fonts, networkGame->getPlayerName(i)->unk_00, namePos.x, namePos.y, 0, 0, 0, 0xfc000);
         nameTexts[i]->setPaletteOffset(i == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
-        bottomTree->addNode(func_0208f868(nameTexts[i].ptr));
+        bottomTree->addNode(toNodePtr(nameTexts[i].ptr));
         pos.y += step;
         namePos.y += step;
     }
@@ -183,26 +183,26 @@ void NetworkPanel::create(s32 count, u8 points, s32 limit) {
     limitValue = limit;
     if (pointsMode) {
         limitText = makeText(fonts, "", 0xf4000, 0x42000, 0, 2, 0, 0xfc000);
-        bottomTree->addNode(func_0208f868(limitText.ptr));
+        bottomTree->addNode(toNodePtr(limitText.ptr));
         updatePoints();
     } else {
         limitText = makeTextByName(fonts, "TimeRemainingText", 0xaa000, 0x44000, 0, 2, 0, 0xfc000);
-        bottomTree->addNode(func_0208f868(limitText.ptr));
+        bottomTree->addNode(toNodePtr(limitText.ptr));
         limitTimer.createSprites(Unk_Vec2(0xae000, 0x46000), 1, 0, 0, 0, 1);
         setLimit(limitValue);
     }
     s32 w;
     w = Unk_020c6010_width(getFont(uiFactory, 3), Unk_020c6010_text("NetRaceComplete"));
     completeText = makeTextByName(fonts, "NetRaceComplete", 0xf7000, 0x28000, w < 0xf8000 ? 3 : 2, 2, 0, 0xfc000);
-    topTree->addNode(func_0208f868(completeText.ptr));
+    topTree->addNode(toNodePtr(completeText.ptr));
     completeText->setVisible(0);
     const char* wait = points ? "NetRaceWait" : "NetRaceWaitRetry";
     w = Unk_020c6010_width(getFont(uiFactory, 1), Unk_020c6010_text(wait));
     waitText = makeTextByName(fonts, wait, 0xf7000, 0x4e000, w < 0xf8000 ? 1 : 0, 2, 0, 0xfc000);
-    topTree->addNode(func_0208f868(waitText.ptr));
+    topTree->addNode(toNodePtr(waitText.ptr));
     waitText->setVisible(0);
     retiredText = makeTextByName(fonts, "NetRetired", 0x80000, 0x60000, 1, 1, 0, 0xfc000);
-    bottomTree->addNode(func_0208f868(retiredText.ptr));
+    bottomTree->addNode(toNodePtr(retiredText.ptr));
     retiredText->setVisible(0);
     for (int i = 0; i < 2; i++) {
         countdownDigits[i] = new (spritePool)

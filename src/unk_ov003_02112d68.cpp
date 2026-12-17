@@ -42,7 +42,7 @@ MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 void frontEndCyclePalette(FrontEndScreen* p);
 void menuStateSetRaceMode(MenuState* o, s32 v);
@@ -160,23 +160,23 @@ void NetworkLobbyScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
     chooseGameText = makeTextByName(&m, "NetChooseGame", FX32_CONST(128), FX32_CONST(22), 1, 1, 0, FX32_CONST(252));
     chooseGameText->setVisible(0);
-    b->addNode(func_0208f868(chooseGameText.ptr));
+    b->addNode(toNodePtr(chooseGameText.ptr));
 
     waitChooseText = makeTextByName(&m, "NetWaitChoose", FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252));
     waitChooseText->setVisible(0);
-    b->addNode(func_0208f868(waitChooseText.ptr));
+    b->addNode(toNodePtr(waitChooseText.ptr));
 
     waitText = makeTextByName(&m, "NetWaitPlayers", FX32_CONST(128), FX32_CONST(20), 0, 1, 0, FX32_CONST(252));
     waitText->setVisible(0);
-    b->addNode(func_0208f868(waitText.ptr));
+    b->addNode(toNodePtr(waitText.ptr));
 
     hostNameText = makeTextByName(&m, "", FX32_CONST(128), FX32_CONST(86), 1, 1, 0, FX32_CONST(252));
     hostNameText->setVisible(0);
-    b->addNode(func_0208f868(hostNameText.ptr));
+    b->addNode(toNodePtr(hostNameText.ptr));
 
     for (int i = 0; i < 4; i++) {
         playerNameTexts[i] = makeTextByName(&m, "", FX32_CONST(128), (fx32)((60 + i * 29) * FX32_ONE + 0.5), 1, 1, 0, FX32_CONST(252));
-        b->addNode(func_0208f868(playerNameTexts[i].ptr));
+        b->addNode(toNodePtr(playerNameTexts[i].ptr));
     }
 
     for (int i = 0; i < 4; i++) {
@@ -186,7 +186,7 @@ void NetworkLobbyScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         item->size.x = FX32_CONST(232);
         item->size.y = FX32_CONST(16);
         gameNameTexts[i] = makeTextByName(&m, "", FX32_CONST(56), FX32_CONST(12), 0, 1, 1, FX32_CONST(252));
-        gameButtons[i]->addChild(func_0208f868(gameNameTexts[i].ptr));
+        gameButtons[i]->addChild(toNodePtr(gameNameTexts[i].ptr));
         gameButtons[i]->addChild(makeEntryNode(&m, 0x82, Unk_Vec2((fx32)(-48 * FX32_ONE + 0.5), FX32_CONST(4))));
         gameButtons[i]->addChild(makeEntryNode(&m, 0x83, Unk_Vec2(FX32_CONST(136), FX32_CONST(4))));
         gameButtons[i]->setVisible(0);

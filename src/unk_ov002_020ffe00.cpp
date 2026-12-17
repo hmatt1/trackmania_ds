@@ -75,7 +75,7 @@ void audioManagerFadeOutAll(AudioManager* p, s32 id);
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeBButton(UiSpriteTable* p, int i);
 // REVISIT: as in src/unk_020bdbf0.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 void yesNoQuerySetEditorBackground(u8 a);
 void func_020bd664(u8 a, u8 b);
@@ -276,7 +276,7 @@ void PauseScreen::updateScreen(int arg) {
 void PauseScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
     RefPtr<MenuNode> t = makeFittedTextByName(uiSpriteTable, "PauseMsg");
-    a.ptr->addNode(func_0208f868(t.ptr));
+    a.ptr->addNode(toNodePtr(t.ptr));
     BOOL show = TRUE;
     RaceSetup* s = raceSetup;
     if (networkGame->inNetworkGame && !unk_BC) {

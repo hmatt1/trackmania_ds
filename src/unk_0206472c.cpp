@@ -43,25 +43,27 @@ struct MessageQueueArrays {
 
 // The list's iterator (vtable 0x020df420).
 // EVIDENCE: the iterator erase returns. Was Unk_020df420.
+// EVIDENCE (slots): as SlotListIter's (src/unk_020f5720.h): next steps once, advance n + 1 times, get returns the
+//   entry. Were vf0, vf1, vf2.
 struct MessageQueueIter {
     s16 unk_04;
     MessageQueueArrays* unk_08;
     MessageQueueIter(s16 i, MessageQueueArrays* a);
-    // REVISIT: declared (never defined) only so that vf2's copy comes out before vf0's and vf1's, as in the ROM:
+    // REVISIT: declared (never defined) only so that get's copy comes out before next's and advance's, as in the ROM:
     // a vtable's copies come out in the order the class body first declares each name. The original probably had
     // a const overload of this accessor.
-    const ReceivedMessage* vf2() const;
-    virtual MessageQueueIter vf0(int) {
+    const ReceivedMessage* get() const;
+    virtual MessageQueueIter next(int) {
         unk_04 = unk_08->unk_08[unk_04];
         return MessageQueueIter(unk_08->unk_08[unk_04], unk_08);
     }
-    virtual MessageQueueIter vf1(int n) {
+    virtual MessageQueueIter advance(int n) {
         for (n++; n != 0; n--) {
             unk_04 = unk_08->unk_08[unk_04];
         }
         return MessageQueueIter(unk_08->unk_08[unk_04], unk_08);
     }
-    virtual ReceivedMessage* vf2() { return &unk_08->unk_00[unk_04]; }
+    virtual ReceivedMessage* get() { return &unk_08->unk_00[unk_04]; }
 };
 
 // A list of up to unk_00 messages in arrays: unk_04 of them, head unk_08, tail unk_0A, a free entry unk_0C.

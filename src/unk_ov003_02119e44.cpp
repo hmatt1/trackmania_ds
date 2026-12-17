@@ -59,7 +59,7 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 extern BackgroundFader* backgroundFader;
 
-TextNode* func_020acaec(UiSpriteTable* p, const char* s);
+TextNode* makeSubtitleByName(UiSpriteTable* p, const char* s);
 MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -146,7 +146,7 @@ void ShopInsufficientFundsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
     UiSpriteTable* m = uiSpriteTable;
     a.ptr->addNode(
-        func_020acaec(m, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
+        makeSubtitleByName(m, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
     b.ptr->addNode(makeTextByName(uiFactory, "ShopInsufficentFunds", 0x80000, 0x3c000, 1, 1, 1, 0xf2000));
     b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
     b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));

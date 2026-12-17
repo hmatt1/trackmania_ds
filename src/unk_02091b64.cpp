@@ -1,31 +1,35 @@
 // 0x02091b64..0x02091d48 (.text), 0x020e1334..0x020e137c (.data: three vtables), 0x020ffc4c..0x020ffc54 (.bss): one
 // translation unit, Thumb.
 //
-// The Rumble Pak (NitroSDK's VIB library): Unk_02091c98, which NitroMain makes (data_020ffc4c) and starts
-// (func_02091c1c), on an interface Unk_02091cd0 whose base keeps the instance in data_020ffc50. The functions
+// The Rumble Pak (NitroSDK's VIB library): RumblePak, which NitroMain makes (rumblePakInstance) and starts
+// (init), on an interface RumblePakBase whose base keeps the instance in rumblePak. The functions
 // come in the reverse of their order here, then the copies of the middle class's and the base's destructors.
 // See docs/2026-12-07_object_02091b64_notes.md.
 #include <nitro.h>
 
-struct Unk_02091c98;
+struct RumblePak;
 
 extern "C" {
-extern Unk_02091c98* data_020ffc4c;
-extern void* data_020ffc50;
+extern RumblePak* rumblePakInstance;
+extern void* rumblePak;
 }
 
 // The interface's base: the instance is kept while it lives.
+// EVIDENCE: its constructor points rumblePak at the object, its destructor clears it (as VideoPlayerHolder,
+//   WirelessLayerHolder). Was Unk_02091d34; rumblePak was data_020ffc50.
 // REVISIT: a class template only for the order of the destructor copies (middle D1, D0, then the base's D0, D1)
-// and of the vtables (derived, middle, base); probably a singleton template, with data_020ffc50 its T* static
+// and of the vtables (derived, middle, base); probably a singleton template, with rumblePak its T* static
 // member. T is unused here.
-template <class T> struct Unk_02091d34 {
-    Unk_02091d34() { data_020ffc50 = this; }
-    virtual ~Unk_02091d34() { data_020ffc50 = 0; }
+template <class T> struct RumblePakHolder {
+    RumblePakHolder() { rumblePak = this; }
+    virtual ~RumblePakHolder() { rumblePak = 0; }
 };
 
 // A rumble: pulses of on and off times, a rest after them and how many times to repeat them (0: no end), in the
 // units of VIBPulseState times 100.
-struct Unk_02091cd0_Pulses {
+// EVIDENCE: startRumble copies it into a VIBPulseState (pulse_num, on_time/off_time, repeat_num, rest_time) for
+//   VIB_StartPulse. Was Unk_02091cd0_Pulses.
+struct RumblePulses {
     u32 unk_00;  // how many pulses
     struct {
         u32 unk_00;  // on
@@ -36,53 +40,59 @@ struct Unk_02091cd0_Pulses {
 };
 
 // The interface. No destructor of its own: with a user-declared one its copies come after the base's.
-struct Unk_02091cd0 : Unk_02091d34<Unk_02091cd0> {
-    virtual void vf2(const Unk_02091cd0_Pulses* p) = 0;  // starts a rumble
-    virtual void vf3() = 0;                               // stops it
-    virtual u8 vf4() = 0;                                 // a Rumble Pak is in
+// EVIDENCE: RumblePak's interface (slots 2..4 pure); CarRumble and the options screen call it through rumblePak.
+//   Was Unk_02091cd0.
+struct RumblePakBase : RumblePakHolder<RumblePakBase> {
+    virtual void startRumble(const RumblePulses* p) = 0;  // EVIDENCE: VIB_StartPulse (RumblePak's). Was vf2.
+    virtual void stopRumble() = 0;  // EVIDENCE: VIB_StopPulse. Was vf3.
+    virtual u8 isInserted() = 0;  // EVIDENCE: VIB_IsCartridgeEnabled at construction, cleared on pull-out. Was vf4.
 };
 
-struct Unk_02091c98 : Unk_02091cd0 {
+// EVIDENCE: the Rumble Pak through NitroSDK's VIB library: VIB_Init (init), VIB_StartPulse/VIB_StopPulse,
+//   VIB_IsCartridgeEnabled, VIB_SetCartridgePulloutCallback(onPulledOut), VIB_End in the destructor. NitroMain makes
+//   it (getInstance) and calls init. Was Unk_02091c98; rumblePakInstance was data_020ffc4c.
+struct RumblePak : RumblePakBase {
     u8 unk_04;  // a Rumble Pak is in
 
-    Unk_02091c98();
-    virtual ~Unk_02091c98();
-    virtual void vf2(const Unk_02091cd0_Pulses* p);
-    virtual void vf3();
-    virtual u8 vf4();
-    void func_02091c1c();
-    static void func_02091b68();
+    RumblePak();
+    virtual ~RumblePak();
+    virtual void startRumble(const RumblePulses* p);
+    virtual void stopRumble();
+    virtual u8 isInserted();
+    void init();  // EVIDENCE: VIB_Init and the pull-out callback; NitroMain calls it. Was func_02091c1c.
+    // EVIDENCE: VIB_SetCartridgePulloutCallback's callback: clears the inserted flag. Was func_02091b68.
+    static void onPulledOut();
 
-    static Unk_02091c98* getInstance() {
-        if (data_020ffc4c == 0) {
-            data_020ffc4c = new Unk_02091c98();
+    static RumblePak* getInstance() {
+        if (rumblePakInstance == 0) {
+            rumblePakInstance = new RumblePak();
         }
-        return data_020ffc4c;
+        return rumblePakInstance;
     }
 };
 
 // Defined in this order for their order in .bss.
 extern "C" {
-void* data_020ffc50;
-Unk_02091c98* data_020ffc4c;
+void* rumblePak;
+RumblePak* rumblePakInstance;
 }
 
 
-Unk_02091c98::Unk_02091c98() {
+RumblePak::RumblePak() {
     unk_04 = 0;
     if (VIB_IsCartridgeEnabled()) {
         unk_04 = 1;
     }
 }
 
-Unk_02091c98::~Unk_02091c98() { VIB_End(); }
+RumblePak::~RumblePak() { VIB_End(); }
 
-void Unk_02091c98::func_02091c1c() {
+void RumblePak::init() {
     VIB_Init();
-    VIB_SetCartridgePulloutCallback(func_02091b68);
+    VIB_SetCartridgePulloutCallback(onPulledOut);
 }
 
-void Unk_02091c98::vf2(const Unk_02091cd0_Pulses* p) {
+void RumblePak::startRumble(const RumblePulses* p) {
     if (unk_04) {
         VIBPulseState st;
         st.pulse_num = p->unk_00;
@@ -96,9 +106,9 @@ void Unk_02091c98::vf2(const Unk_02091cd0_Pulses* p) {
     }
 }
 
-void Unk_02091c98::vf3() { VIB_StopPulse(); }
+void RumblePak::stopRumble() { VIB_StopPulse(); }
 
 // The Rumble Pak was pulled out.
-void Unk_02091c98::func_02091b68() { getInstance()->unk_04 = 0; }
+void RumblePak::onPulledOut() { getInstance()->unk_04 = 0; }
 
-u8 Unk_02091c98::vf4() { return unk_04; }
+u8 RumblePak::isInserted() { return unk_04; }

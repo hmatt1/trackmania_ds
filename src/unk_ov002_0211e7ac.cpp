@@ -343,8 +343,9 @@ struct ChallengeFinishBoxHandler : TrackObjectHandler {
                      LuaRef* t);
 };
 
-// What the list holds. REVISIT: its callers (0x021103fc, 0x021105a8, 0x0211086c) are not decompiled.
-struct Unk_027e0bb0_Elem;
+// What the list holds (MovableObjectList, src/unk_ov002_0210f770.cpp; was Unk_027e0bb0_Elem). The callers of
+// addElement/removeElement (0x021103fc, 0x021105a8, 0x0211086c) are TriggerList's destructors and constructor.
+struct MovableObjectList;
 
 // EVIDENCE: made by InGameMode::enter, deleted by its leave (src/unk_02091efc.cpp); its constructor registers overlay
 //   2's track object handlers ("FixedCamera", "CameraTrigger", "CarCamTrigger", "CameraFovTrigger", "SoundSource",
@@ -352,12 +353,12 @@ struct Unk_027e0bb0_Elem;
 //   the registry; TriggerList adds itself to its list (addElement) and takes itself off (removeElement).
 //   Was Unk_027e0bb0.
 struct TrackObjectSetup {
-    std::list<Unk_027e0bb0_Elem*> unk_00;
+    std::list<MovableObjectList*> unk_00;
 
     TrackObjectSetup();
     ~TrackObjectSetup();
-    void removeElement(Unk_027e0bb0_Elem* e);
-    void addElement(Unk_027e0bb0_Elem* e);
+    void removeElement(MovableObjectList* e);
+    void addElement(MovableObjectList* e);
 };
 
 // The one TrackObjectSetup (src/unk_02091efc.cpp makes and deletes it), in DTCM.
@@ -443,13 +444,13 @@ TrackObjectSetup::~TrackObjectSetup() {
 }
 
 // EVIDENCE: push_back to the list; TriggerList's constructor passes itself. Was func_ov002_0211e80c.
-void TrackObjectSetup::addElement(Unk_027e0bb0_Elem* e) {
+void TrackObjectSetup::addElement(MovableObjectList* e) {
     unk_00.push_back(e);
 }
 
 // EVIDENCE: erases e from the list; TriggerList's destructor passes itself. Was func_ov002_0211e7b0.
-void TrackObjectSetup::removeElement(Unk_027e0bb0_Elem* e) {
-    for (std::list<Unk_027e0bb0_Elem*>::iterator it = unk_00.begin(); it != unk_00.end(); ++it) {
+void TrackObjectSetup::removeElement(MovableObjectList* e) {
+    for (std::list<MovableObjectList*>::iterator it = unk_00.begin(); it != unk_00.end(); ++it) {
         if (*it == e) {
             unk_00.erase(it);
             return;

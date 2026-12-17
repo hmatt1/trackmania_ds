@@ -5,7 +5,7 @@
 // UiSpriteTable (uiSpriteTable; src/unk_0203df5c.cpp creates it): the table of the interface's sprites, 162 entries
 // (Unk_020af860: a cell resource, a size and the cells of four states) that fillUiSprites fills and hands to the font
 // set (uiFactory) with the script "config/ui" and the font sprite "fonts/cell/font". The functions before it make
-// texts and buttons at fixed places (the .bss positions): func_020acabc/func_020acaec a text (by its string or by its
+// texts and buttons at fixed places (the .bss positions): makeSubtitle/makeSubtitleByName a text (by its string or by its
 // name in the string table), makeFittedText/makeFittedTextByName the same with the biggest font the width allows, the six
 // after them the buttons of the pad's keys (makeButton's kinds), makeKeyboard the on-screen keyboard.
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what a
@@ -105,7 +105,8 @@ static int Unk_020aca90_unused7[2];
 static Unk_Vec2 upButtonPos(0, FX32_CONST(4));
 static Unk_Vec2 downButtonPos(0, FX32_CONST(134));
 static Unk_Vec2 fittedTextPos(FX32_CONST(247), FX32_CONST(70));
-static Unk_Vec2 data_020ffcc8(FX32_CONST(247), FX32_CONST(78));
+// EVIDENCE: where makeSubtitle/makeSubtitleByName put their text. Was data_020ffcc8.
+static Unk_Vec2 subtitlePos(FX32_CONST(247), FX32_CONST(78));
 
 UiSpriteTable::UiSpriteTable() {
     fillUiSprites();
@@ -418,12 +419,16 @@ TextNode* makeFittedText(UiSpriteTable* p, const char* s) {
     return makeText(uiFactory, s, fittedTextPos.x, fittedTextPos.y, font, 2, 2, 0xfc000);
 }
 
-TextNode* func_020acaec(UiSpriteTable* p, const char* name) {
-    return makeTextByName(uiFactory, name, data_020ffcc8.x, data_020ffcc8.y, 1, 2, 2, 0xfc000);
+// EVIDENCE: the string table's text of that name at subtitlePos (247, 78) under a title; EditorMessageScreen passes
+//   its subtitle, the shop and difficulty screens their list title. Was func_020acaec.
+TextNode* makeSubtitleByName(UiSpriteTable* p, const char* name) {
+    return makeTextByName(uiFactory, name, subtitlePos.x, subtitlePos.y, 1, 2, 2, 0xfc000);
 }
 
-TextNode* func_020acabc(UiSpriteTable* p, const char* s) {
-    return makeText(uiFactory, s, data_020ffcc8.x, data_020ffcc8.y, 1, 2, 2, 0xfc000);
+// EVIDENCE: as makeSubtitleByName for a string (MessageScreen's text under its title moved up to y 56,
+//   GhostSelectScreen's track name and author). Was func_020acabc.
+TextNode* makeSubtitle(UiSpriteTable* p, const char* s) {
+    return makeText(uiFactory, s, subtitlePos.x, subtitlePos.y, 1, 2, 2, 0xfc000);
 }
 
 // EVIDENCE: a new OnScreenKeyboard set to a language (setLanguage). Was func_020aca90.

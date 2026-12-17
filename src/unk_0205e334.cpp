@@ -314,7 +314,7 @@ void CollisionWorld::removeAllShapes() {
     CollisionMeshResourceTable::releaseAll();
     CollisionMeshResourceTable* t = CollisionMeshResourceTable::Single::getInstance();
     // REVISIT: an empty walk of the table's list: the ROM's loop has no body left (a debug print compiled out?).
-    for (std::list<Unk_020f3614_0C>::iterator it = t->loadedList.begin(); it != t->loadedList.end(); ++it) {
+    for (std::list<ResourceListEntry>::iterator it = t->loadedList.begin(); it != t->loadedList.end(); ++it) {
     }
 }
 

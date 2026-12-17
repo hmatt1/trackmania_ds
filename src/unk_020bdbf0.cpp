@@ -115,7 +115,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: as in src/unk_020c6010.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 extern RecordingManager* recordingManager;
 extern u8 data_020dd334;
 extern CarAudio* carAudio;
@@ -921,9 +921,9 @@ void RaceResultScreen::startReplay() {
             PlayerManager* pl = playerManager;
             RaceTrack* r = raceTrack;
             CameraManager* x = cameraManager;
-            playerManagerGetLocalPlayer(pl)->vf4(0);
+            playerManagerGetLocalPlayer(pl)->setActive(0);
             playerManagerGetGhost(pl, replayGhost)->reset();
-            playerManagerGetGhost(pl, replayGhost)->vf4(1);
+            playerManagerGetGhost(pl, replayGhost)->setActive(1);
             raceTrackSetFollowedPlayer(r, replayGhost + 1);
             r->unk_24A4 = 1;
             raceTrackResetWithHud(r);
@@ -974,9 +974,9 @@ void RaceModeResultScreen::leave(int arg) {
     RaceTrack* r = raceTrack;
     raceTrackReleaseNearPieces(r);
     if (replayGhost < pl->unk_28) {
-        playerManagerGetGhost(pl, replayGhost)->vf4(0);
+        playerManagerGetGhost(pl, replayGhost)->setActive(0);
     }
-    playerManagerGetLocalPlayer(pl)->vf4(1);
+    playerManagerGetLocalPlayer(pl)->setActive(1);
     r->unk_24A4 = 0;
     raceTrackSetFollowedPlayer(r, 0);
     switch (selected) {
@@ -1004,10 +1004,10 @@ void RaceModeResultScreen::leave(int arg) {
     }
     case 3:
         replayGhost = 3;
-        pl->players[0]->vf4(0);
+        pl->players[0]->setActive(0);
         playerManagerGetGhost(pl, replayGhost)->reset();
-        playerManagerGetGhost(pl, replayGhost)->vf4(1);
-        playerManagerGetLocalPlayer(pl)->vf4(0);
+        playerManagerGetGhost(pl, replayGhost)->setActive(1);
+        playerManagerGetLocalPlayer(pl)->setActive(0);
         r->unk_24A4 = 2;
         raceTrackSetFollowedPlayer(r, replayGhost + 1);
         raceTrackResetWithHud(r);
@@ -1057,7 +1057,7 @@ void PuzzleResultScreen::leave(int arg) {
     PlayerManager* pl = playerManager;
     RaceTrack* r = raceTrack;
     if (replayGhost < pl->unk_28) {
-        playerManagerGetGhost(pl, replayGhost)->vf4(0);
+        playerManagerGetGhost(pl, replayGhost)->setActive(0);
     }
     switch (selected) {
     case 0: {
@@ -1083,19 +1083,19 @@ void PuzzleResultScreen::leave(int arg) {
             m->lastRecording = (CarRecording*)0;
         }
         if (replayGhost < pl->unk_28) {
-            playerManagerGetGhost(pl, replayGhost)->vf4(0);
+            playerManagerGetGhost(pl, replayGhost)->setActive(0);
         }
-        playerManagerGetLocalPlayer(pl)->vf4(1);
+        playerManagerGetLocalPlayer(pl)->setActive(1);
         playerManagerGetGhost(pl, 0)->reset();
         raceTrackSetFollowedPlayer(r, 0);
         break;
     case 3: {
         RaceTrack* r2 = raceTrack;
         replayGhost = 0;
-        pl->players[0]->vf4(0);
+        pl->players[0]->setActive(0);
         playerManagerGetGhost(pl, replayGhost)->reset();
-        playerManagerGetGhost(pl, replayGhost)->vf4(1);
-        playerManagerGetLocalPlayer(pl)->vf4(0);
+        playerManagerGetGhost(pl, replayGhost)->setActive(1);
+        playerManagerGetLocalPlayer(pl)->setActive(0);
         r2->unk_24A4 = 2;
         raceTrackSetFollowedPlayer(r2, replayGhost + 1);
         raceTrackResetWithHud(r2);
@@ -1143,9 +1143,9 @@ void PlatformResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
 void PlatformResultScreen::leave(int arg) {
     PlayerManager* pl = playerManager;
     if (replayGhost < pl->unk_28) {
-        playerManagerGetGhost(pl, replayGhost)->vf4(0);
+        playerManagerGetGhost(pl, replayGhost)->setActive(0);
     }
-    playerManagerGetLocalPlayer(pl)->vf4(1);
+    playerManagerGetLocalPlayer(pl)->setActive(1);
     RaceTrack* r = raceTrack;
     r->unk_24A4 = 0;
     raceTrackSetFollowedPlayer(r, 0);
@@ -1168,9 +1168,9 @@ void PlatformResultScreen::leave(int arg) {
     }
     case 3:
         replayGhost = 0;
-        playerManagerGetLocalPlayer(pl)->vf4(0);
+        playerManagerGetLocalPlayer(pl)->setActive(0);
         playerManagerGetGhost(pl, replayGhost)->reset();
-        playerManagerGetGhost(pl, replayGhost)->vf4(1);
+        playerManagerGetGhost(pl, replayGhost)->setActive(1);
         r->unk_24A4 = 2;
         raceTrackSetFollowedPlayer(r, replayGhost + 1);
         raceTrackResetWithHud(r);
@@ -1205,9 +1205,9 @@ void QuickRaceResultScreen::leave(int arg) {
         r->unk_24A4 = 1;
     } else {
         if (replayGhost < pl->unk_28) {
-            playerManagerGetGhost(pl, replayGhost)->vf4(0);
+            playerManagerGetGhost(pl, replayGhost)->setActive(0);
         }
-        playerManagerGetLocalPlayer(pl)->vf4(1);
+        playerManagerGetLocalPlayer(pl)->setActive(1);
         r->unk_24A4 = 0;
         raceTrackSetFollowedPlayer(r, 0);
     }
@@ -1228,9 +1228,9 @@ void QuickRaceResultScreen::leave(int arg) {
         break;
     case 2:
         replayGhost = 3;
-        pl->players[0]->vf4(0);
+        pl->players[0]->setActive(0);
         playerManagerGetGhost(pl, replayGhost)->reset();
-        playerManagerGetGhost(pl, replayGhost)->vf4(1);
+        playerManagerGetGhost(pl, replayGhost)->setActive(1);
         r->unk_24A4 = 2;
         raceTrackSetFollowedPlayer(r, replayGhost + 1);
         raceTrackResetWithHud(r);
@@ -1262,7 +1262,7 @@ void HotSeatResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         }
         BOOL big = getTextWidth(getFont(uiFactory, 2).ptr, buf) > 0xf2000;
         Unk_Ptr<TextNode> t(makeText(uiFactory, buf, 0xf7000, 0x40000, big ? 2 : 1, 2, 0, 0xfc000));
-        a.ptr->addNode(func_0208f868(t.ptr));
+        a.ptr->addNode(toNodePtr(t.ptr));
     }
 }
 
@@ -1339,7 +1339,7 @@ void NetworkNextRaceScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     RaceResultScreen::makeMenus(a, b);
     if (!networkLink->isHost()) {
         clientText = makeTextByName(uiFactory, "NetClientResult", 0x80000, 0x5a000, 1, 1, 0, 0xfc000);
-        b.ptr->addNode(func_0208f868(clientText.ptr));
+        b.ptr->addNode(toNodePtr(clientText.ptr));
         if (unk_24 != 0) {
             unk_24->setVisible(0);
         }
@@ -1389,9 +1389,9 @@ void NetworkNextRaceScreen::updateScreen(int arg) {
 BOOL NetworkNextRaceScreen::onItemChosen(u32 i) {
     NetworkGame* g = networkGame;
     if (i == 1) {
-        g->func_020400b4();
+        g->chooseMainMenu();
     } else {
-        g->func_020400a8();
+        g->chooseNextRace();
         Unk_020bdbf0_nextPlayer(networkGame);
     }
     return TRUE;
@@ -1467,12 +1467,12 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             s32 points = g->points[player];
             formatString(buf, sizeof(buf), Unk_020bdbf0_text("PointsResult"), points);
             pointsTexts[k] = makeText(m, buf, 0xf2000, ys.y, 0, 2, 0, 0xfc000);
-            b.ptr->addNode(func_0208f868(pointsTexts[k].ptr));
+            b.ptr->addNode(toNodePtr(pointsTexts[k].ptr));
         } else {
             nameTexts[k] = makeText(m, g->getPlayerName(player)->unk_00, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
         }
         nameTexts[k].ptr->setPaletteOffset(player == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
-        b.ptr->addNode(func_0208f868(nameTexts[k].ptr));
+        b.ptr->addNode(toNodePtr(nameTexts[k].ptr));
         pos.y += step;
         ys.x += step;
         ys.y += step;

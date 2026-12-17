@@ -224,12 +224,12 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 u32 stringLength(const char* s);
 void getPuzzleMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
 void getPlatformMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
 Unk_Ptr<Menu> raceHudGetTopTree(struct RaceHud* p);
-Unk_Vec2 func_ov002_0210eb0c(int a);
+Unk_Vec2 hudTimerGetSize(int a);
 void hudTimerStop(HudTimer* p);
 void hudTimerStart(HudTimer* p);
 void hudTimerSetCountDown(HudTimer* p);
@@ -673,7 +673,7 @@ void RaceHud::load() {
     case 6:
     case 7:
     case 8: {
-        Unk_Vec2 v = func_ov002_0210eb0c(0);
+        Unk_Vec2 v = hudTimerGetSize(0);
         pos = Unk_Vec2(FX32_CONST(128) - v.x / 2, FX32_CONST(95));
         namePos = data_ov002_0212e5d4;
         break;
@@ -829,7 +829,7 @@ void raceHudCreateTrackName(RaceHud* p, fx32 x, fx32 y) {
         }
     }
     p->trackNameText = makeText(m, name, x, y, small, 1, 0, 0xfc000);
-    p->bottomTree->addNode(func_0208f868(p->trackNameText.ptr));
+    p->bottomTree->addNode(toNodePtr(p->trackNameText.ptr));
     p->trackNameText->setVisible(0);
     w = getTextWidth(getFont(uiFactory, 0).ptr, car);
     if (w > 0x64000) {
@@ -848,7 +848,7 @@ void raceHudCreateTrackName(RaceHud* p, fx32 x, fx32 y) {
         copyString(car, t);
     }
     p->authorText = makeText(m, car, x, y + FX32_CONST(15), 0, 1, 0, 0xfc000);
-    p->bottomTree->addNode(func_0208f868(p->authorText.ptr));
+    p->bottomTree->addNode(toNodePtr(p->authorText.ptr));
     p->authorText->setVisible(0);
 }
 

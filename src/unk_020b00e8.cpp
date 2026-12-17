@@ -41,7 +41,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
                             fx32 width);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208e9e0.cpp); its real form is
 // not known.
-Unk_Ptr<MenuNode> func_0208f868(TextNode* p);
+Unk_Ptr<MenuNode> toNodePtr(TextNode* p);
 }
 
 // ---- the unit ----
@@ -214,8 +214,10 @@ extern "C" void keyboardSetLocked(OnScreenKeyboard* p, int v) {
 }
 
 #include <nitro/code32.h>
-// REVISIT: the counted pointer to the node from a key's (ARM); its real form is not known (see func_0208f868).
-Unk_Ptr<MenuNode> func_020b06d8(KeyboardKey* p) { return Unk_Ptr<MenuNode>(p); }
+// REVISIT: the counted pointer to the node from a key's (ARM); its real form is not known (see toNodePtr).
+// EVIDENCE: Unk_Ptr<MenuNode>(p) for a KeyboardKey, as toNodePtr for a text node; makeKeys adds each key with it.
+//   Was func_020b06d8.
+Unk_Ptr<MenuNode> keyNodePtr(KeyboardKey* p) { return Unk_Ptr<MenuNode>(p); }
 #include <nitro/codereset.h>
 
 // EVIDENCE: makes the pressMarker, the 41 KeyboardKeys in four rows with their texts, and the back (0x102), space
@@ -237,8 +239,8 @@ void OnScreenKeyboard::buildKeys(s32 language) {
         s[0] = layout[i];
         keyTexts[i] = makeText(m, s, 0x8000, 0x9000, 0, 1, 1, 0xfc000);
         Unk_Ptr<KeyboardKey> key(new KeyboardKey(pos.x, pos.y, i));
-        key->addChild(func_0208f868(keyTexts[i].ptr));
-        addChild(func_020b06d8(key.ptr));
+        key->addChild(toNodePtr(keyTexts[i].ptr));
+        addChild(keyNodePtr(key.ptr));
         pos.x += 0x13000;
         if (i == 9) {
             pos.x = 0x15000;
@@ -260,7 +262,7 @@ void OnScreenKeyboard::buildKeys(s32 language) {
     n = makeButton(m, 129, 0x101, 0, data_020ffd0c);
     n->selectSound = *s34;
     accentKeyText = makeText(m, "\xc4 \xca", 0x6000, 0xe000, 0, 0, 0, 0xfc000);
-    n->addChild(func_0208f868(accentKeyText.ptr));
+    n->addChild(toNodePtr(accentKeyText.ptr));
     addChild(n);
     built = 1;
 }

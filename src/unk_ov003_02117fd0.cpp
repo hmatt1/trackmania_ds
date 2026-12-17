@@ -34,7 +34,7 @@ extern MenuState* menuState;
 
 MenuNode* makeLButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeRButton(UiSpriteTable* p, u32 kind);
-MenuNode* func_020acaec(UiSpriteTable* p, const char* s);
+MenuNode* makeSubtitleByName(UiSpriteTable* p, const char* s);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -52,7 +52,7 @@ s32 menuStateGetEnvironment(MenuState* o);
 // Screen 0x79 (the object 0x02119694, ARM).
 // REVISIT: only the function this unit calls (it stores a and b at 0xe8, 0xec and copies the name to 0xf0).
 struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
-    void func_ov003_021196f4(s32 a, s32 b, const char* name);
+    void setItem(s32 a, s32 b, const char* name);
 };
 
 // ---- the unit ----
@@ -84,7 +84,7 @@ void ShopListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
     a.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
     m = uiSpriteTable;
-    a.ptr->addNode(func_020acaec(m, listTitle()));
+    a.ptr->addNode(makeSubtitleByName(m, listTitle()));
     char coins[12];
     formatString(coins, 10, "%uc", Unk_ov003_02117fd0_coins()->getCoppers(3));
     b.ptr->addNode(makeText(uiFactory, coins, 0x80000, 0xb8000, 1, 1, 2, 0xfc000));
@@ -109,7 +109,7 @@ void ShopListScreen::leave(int arg) {
         FrontEndMenuItem* it = &unk_64[selected];
         // REVISIT: the item's text word read as the name.
         ((ShopPurchaseConfirmScreen*)stateMachine->getState(0x79))
-            ->func_ov003_021196f4(it->unk_10, it->unk_14, (const char*)it->unk_00);
+            ->setItem(it->unk_10, it->unk_14, (const char*)it->unk_00);
     } else if (arg == 0x7a) {
         unk_60 = selected;
     } else {

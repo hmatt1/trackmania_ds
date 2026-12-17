@@ -146,7 +146,7 @@ struct LocalPlayer : Player {
     virtual ~LocalPlayer();
     virtual void load();
     virtual void unload();
-    virtual void vf4(u8 a);
+    virtual void setActive(u8 a);
     virtual void start();
     virtual void reset();
     virtual void update(int a);  // ITCM code (0x01fff43c)
@@ -315,8 +315,8 @@ void LocalPlayer::vf13() {
     Player::vf13();
 }
 
-void LocalPlayer::vf4(u8 a) {
-    Player::vf4(a);
+void LocalPlayer::setActive(u8 a) {
+    Player::setActive(a);
     func_020a0408(physics, a);
 }
 

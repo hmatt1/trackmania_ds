@@ -29,7 +29,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void profileSetSoundMode(Profile* p, s32 v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
@@ -37,7 +37,7 @@ void frontEndCyclePalette(FrontEndScreen* p);
 }
 
 // REVISIT: see src/unk_020c2230.cpp.
-Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
 
 // ---- the unit ----
 
@@ -112,13 +112,13 @@ void SoundOptionsScreen::updateScreen(int arg) {
 
 void SoundOptionsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "AudioMenuTitle");
-    a.ptr->addNode(func_0208f868(title.get()));
+    a.ptr->addNode(toNodePtr(title.get()));
     unk_5C = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 4, 2, 0, FX32_CONST(128));
     unk_5C->setLabelByName("SoundModePrefix");
     unk_5C->addChoiceByName("SoundModeStereo");
     unk_5C->addChoiceByName("SoundModeSurround");
     unk_5C->addChoiceByName("SoundModeHeadphones");
-    b.ptr->addNode(func_020c4198(unk_5C.ptr));
+    b.ptr->addNode(choiceNodePtr(unk_5C.ptr));
     b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
     b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
 }

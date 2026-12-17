@@ -19,7 +19,7 @@ struct PlayerView {
     virtual ~PlayerView();
     virtual void load();
     virtual void unload();
-    virtual void vf4(u8 a);
+    virtual void setActive(u8 a);
     virtual void start();
     virtual void vf6();
     virtual void vf7();

@@ -23,7 +23,7 @@ struct Visual3d : Visual {
     fx32 unk_50;  // NOTE: unk_50..unk_58: NNS_G3dGlb's base scale (drawShadowVolume)
     fx32 unk_54;
     fx32 unk_58;
-    RefPtr<Visual> unk_5C;  // NOTE: its Visual3dAnimSet (func_0203cfe0 returns it to drawVisual3dContext)
+    RefPtr<Visual> unk_5C;  // NOTE: its Visual3dAnimSet (visual3dGetAnimSet returns it to drawVisual3dContext)
     s32 unk_60;  // NOTE: the frame of the model's own animations when unk_86_0 (drawVisual3dContext)
     s32 unk_64;  // NOTE: unk_64..unk_6C: a colour for the materials' diffuse when unk_86_2 (drawVisual3dContext)
     s32 unk_68;

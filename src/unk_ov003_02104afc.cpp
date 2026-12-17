@@ -38,7 +38,7 @@ extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 // menuState's functions (overlay 3, ARM)
 void menuStateSetMainMenuItem(MenuState* o, int v);
@@ -67,9 +67,9 @@ void MultiplayerMenuScreen::enter(int arg) {
 
 void MultiplayerMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    // REVISIT: the title is kept in a counted pointer and passed through func_0208f868, unlike the other menus.
+    // REVISIT: the title is kept in a counted pointer and passed through toNodePtr, unlike the other menus.
     Unk_Ptr<MenuNode> title(makeFittedTextByName(uiSpriteTable, "MultiplayerTitle"));
-    a.ptr->addNode(func_0208f868(title.ptr));
+    a.ptr->addNode(toNodePtr(title.ptr));
 }
 
 void MultiplayerMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
