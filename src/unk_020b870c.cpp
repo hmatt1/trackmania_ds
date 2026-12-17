@@ -35,7 +35,7 @@ extern RaceTrack* raceTrack;
 extern void* cameraManager;
 
 void updateRace(RaceTrack* p, int arg);
-void raceHudSetGhostChoice(RaceHud* p, u32 i);
+void raceHudSetGhostChoice(RaceHud* p, u32 ghostChoice);
 void raceHudHideBottom(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
 void raceTrackResetWithHud(RaceTrack* p);
@@ -57,8 +57,8 @@ struct PlatformRace : RaceState {
 
     PlatformRace();
     virtual ~PlatformRace() {}
-    virtual void enter(int arg);
-    virtual void update(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
     virtual void restart(BOOL arg);
     virtual BOOL canRestart();
 };
@@ -68,17 +68,17 @@ PlatformRace::PlatformRace() : RaceState(0x5a) {
     firstStart = 0;
 }
 
-void PlatformRace::enter(int arg) {
+void PlatformRace::enter(int prevState) {
     unk_10 = 100;
     restartAllowed = 1;
     finishHandled = 0;
     fadingOut = 0;
     raceHudSetGhostChoice(raceHud, 0);
-    if (arg == 46) {
+    if (prevState == 46) {
         restart(TRUE);
         raceHudShowBottom(raceHud);
-    } else if (arg == 35) {
-        RaceState::enter(arg);
+    } else if (prevState == 35) {
+        RaceState::enter(prevState);
         firstStart = 1;
         recordingManager->startRecordingIn(0, 0);
         u32 none = 0;  // REVISIT: a local 0 for the ROM's unsigned "> 0" (bls); a literal gives "!= 0"
@@ -90,7 +90,7 @@ void PlatformRace::enter(int arg) {
     }
 }
 
-void PlatformRace::update(int arg) {
+void PlatformRace::update(int frames) {
     if (fadingOut) {
         if (!brightnessFade->fading) {
             fadingOut = 0;
@@ -103,7 +103,7 @@ void PlatformRace::update(int arg) {
     PlayerManager* players;
     players = playerManager;
     p = raceTrack;
-    updateRace(p, arg);
+    updateRace(p, frames);
     if (p->replayMode == 1) {
         PlayerView* e = playerManagerGetGhost(players, 0);
         if (e->recording->atEnd) {
@@ -111,7 +111,7 @@ void PlatformRace::update(int arg) {
             raceTrackResetWithHud(p);
             playerManagerStartAll(playerManager);
         }
-        RaceState::update(arg);
+        RaceState::update(frames);
         return;
     }
     if (p->replayMode == 2 && inputDevice->isPressed(8)) {
@@ -135,7 +135,7 @@ void PlatformRace::update(int arg) {
             cameraManagerSwitchTo(q, 4, 0);
         }
         restartAllowed = 0;
-        unk_10 -= arg;
+        unk_10 -= frames;
         if (unk_10 <= 0 && stateMachine->current == this) {
             restartAllowed = 1;
             fadingOut = 1;
@@ -143,7 +143,7 @@ void PlatformRace::update(int arg) {
             finished = 0;
         }
     }
-    RaceState::update(arg);
+    RaceState::update(frames);
 }
 
 void PlatformRace::restart(BOOL arg) {

@@ -49,7 +49,7 @@ struct VehicleConfig {
 // The cars (src/unk_020aa35c.cpp).
 struct PlayerCarList {
     // REVISIT: its parameters are ints in src/unk_020aa35c.cpp; they are the player, its name and carModel.
-    PlayerCar* createCar(int a, int b, int c);
+    PlayerCar* createCar(int player, int name, int variant);
 };
 
 // trackScene (an overlay 2 object in DTCM); only the matrix is read here.
@@ -76,7 +76,7 @@ extern s32 refreshRate;
 extern fx32 frameTime;
 
 void copyString(char* dst, const char* src);
-void playerCarSetVisible(PlayerCar* car, int a);
+void playerCarSetVisible(PlayerCar* car, int visible);
 void triggerListResetPoint(TriggerList* p, s32 a, VecFx32* pos);
 }
 
@@ -106,9 +106,9 @@ Player::~Player() {
     unload();
 }
 
-void Player::setVehicle(const Unk_020069b8& name, s32 b) {
+void Player::setVehicle(const Unk_020069b8& name, s32 carModel_) {
     vehicleName = name;
-    carModel = b;
+    carModel = carModel_;
 }
 
 void Player::func_ov002_02110d34(const char* name) {
@@ -133,9 +133,9 @@ void Player::unload() {
     car = 0;
 }
 
-void Player::setActive(u8 a) {
-    active = a;
-    playerCarSetVisible(car, a);
+void Player::setActive(u8 active_) {
+    active = active_;
+    playerCarSetVisible(car, active_);
 }
 
 // Puts the car at m.

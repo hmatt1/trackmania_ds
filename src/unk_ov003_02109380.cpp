@@ -42,9 +42,9 @@ struct NetworkWarningScreen : FrontEndScreen {
     u32 playerMask;  // EVIDENCE: networkLink->getPlayerMask() at enter; updateScreen leaves for the network error screen when it changes. Was unk_5C.
 
     NetworkWarningScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
@@ -62,24 +62,24 @@ void NetworkWarningScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
                                        FX32_CONST(252)));
 }
 
-void NetworkWarningScreen::enter(int arg) {
-    if (arg == 0x43) {
+void NetworkWarningScreen::enter(int prevState) {
+    if (prevState == 0x43) {
         linkIconPos.x = FX32_CONST(120);
         linkIconPos.y = FX32_CONST(148);
     } else {
         linkIconPos.x = FX32_CONST(120);
         linkIconPos.y = FX32_CONST(171);
     }
-    FrontEndScreen::enter(arg);
+    FrontEndScreen::enter(prevState);
     playerMask = networkLink->getPlayerMask();
-    continueScreen = arg;
+    continueScreen = prevState;
 }
 
-void NetworkWarningScreen::leave(int arg) {
-    FrontEndScreen::leave(arg);
+void NetworkWarningScreen::leave(int nextState) {
+    FrontEndScreen::leave(nextState);
 }
 
-void NetworkWarningScreen::updateScreen(int arg) {
+void NetworkWarningScreen::updateScreen(int frames) {
     if (!networkLink->isConnected() || playerMask != networkLink->getPlayerMask()) {
         networkLink->end(0);
         goTo(0x3c, 2, 0, 0, 1);

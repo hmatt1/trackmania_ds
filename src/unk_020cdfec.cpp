@@ -57,7 +57,7 @@ struct SplitTimeDisplay {
 
     SplitTimeDisplay();
     ~SplitTimeDisplay();
-    void createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 f);  // EVIDENCE: makes the nine sprites at
+    void createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 resetTime_);  // EVIDENCE: makes the nine sprites at
                                                                                //   pos (RaceHud::load). Was func_020ce538.
     void removeSprites();       // EVIDENCE: takes them out of currentLayer (RaceHud::unload). Was func_020ce434.
     void setLayer(const RefPtr<Layer>& layer);  // EVIDENCE: moves the sprites to layer. Was func_020ce38c.
@@ -75,7 +75,7 @@ struct SplitTimeDisplay {
                                 //   Sessions 20261217-124638 (f8030) and -124749 (3 calls, f8030..8676, the finish
                                 //   at f8676) against the gold target: also from raceHudShowSplitGhost; recording
                                 //   R1 saw the difference in red with a plus sign.
-    void setTime(fx32 t);       // EVIDENCE: sets timeValue and redraws. Was func_020ce248.
+    void setTime(fx32 timeValue_);       // EVIDENCE: sets timeValue and redraws. Was func_020ce248.
     void redraw();              // EVIDENCE: sets the nine sprites' frames from timeValue. Was func_020cdfec.
 };
 
@@ -97,7 +97,7 @@ SplitTimeDisplay::~SplitTimeDisplay() {
     }
 }
 
-void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 f) {
+void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 resetTime_) {
     int flag = b ? 1 : 0;
     RefPtr<Layer> layer = application->getLayer(0);
     fx32 x = pos.x;
@@ -128,7 +128,7 @@ void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8
     shown = 1;
     unk_41 = 0;
     unk_50 = e;
-    resetTime = f;
+    resetTime = resetTime_;
 }
 
 void SplitTimeDisplay::removeSprites() {
@@ -236,8 +236,8 @@ void SplitTimeDisplay::setBehind() {
     }
 }
 
-void SplitTimeDisplay::setTime(fx32 t) {
-    timeValue = t;
+void SplitTimeDisplay::setTime(fx32 timeValue_) {
+    timeValue = timeValue_;
     if (unk_44 == 0) {
         redraw();
     }

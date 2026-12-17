@@ -47,14 +47,14 @@ struct CountdownDisplay {
     void destroy();         // EVIDENCE: RaceHud::unload. Was func_020cdc9c.
     void reset();           // empty; raceHudReset. Was func_020cdc98.
     void update(s32 t);     // EVIDENCE: raceHudUpdate while countdownShown. Was func_020cdbac.
-    void setShown(u8 v);    // EVIDENCE: raceHudShowTop / raceHudHideTop / raceHudRestart. Was func_020cdb94.
+    void setShown(u8 shown_);    // EVIDENCE: raceHudShowTop / raceHudHideTop / raceHudRestart. Was func_020cdb94.
 
     // REVISIT: a helper for the two places that set visible and the sprite's visible together; its real form is not
     // known.
-    void func_set(u8 v) {
+    void func_set(u8 visible_) {
         if (created != 0) {
-            visible = v;
-            sprite->visible = v;
+            visible = visible_;
+            sprite->visible = visible_;
         }
     }
 };
@@ -131,9 +131,9 @@ void CountdownDisplay::update(s32 t) {
     }
 }
 
-void CountdownDisplay::setShown(u8 v) {
-    shown = v;
-    if (v == 0) {
+void CountdownDisplay::setShown(u8 shown_) {
+    shown = shown_;
+    if (shown_ == 0) {
         func_set(0);
     }
 }

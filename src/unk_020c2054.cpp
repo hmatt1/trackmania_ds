@@ -33,8 +33,8 @@ struct ClearAllQueryScreen : MenuScreen {
     ClearAllQueryScreen();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
     virtual ~ClearAllQueryScreen() {}
-    virtual void update(int arg);
-    virtual BOOL onItemChosen(u32 i);
+    virtual void update(int frames);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual BOOL onBack();
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenCells();
@@ -49,9 +49,9 @@ inline const char* func_020c2218_name() {
 
 ClearAllQueryScreen::ClearAllQueryScreen() : MenuScreen(0x6a) {}
 
-void ClearAllQueryScreen::update(int arg) {
-    editorUiBlinkMeter(editorUi, arg);
-    MenuScreen::update(arg);
+void ClearAllQueryScreen::update(int frames) {
+    editorUiBlinkMeter(editorUi, frames);
+    MenuScreen::update(frames);
 }
 
 void ClearAllQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -70,8 +70,8 @@ void ClearAllQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->itemStep = FX32_CONST(30);
 }
 
-BOOL ClearAllQueryScreen::onItemChosen(u32 i) {
-    editorUi->clearAllConfirmed = i == 0 ? 1 : 0;
+BOOL ClearAllQueryScreen::onItemChosen(u32 itemIndex) {
+    editorUi->clearAllConfirmed = itemIndex == 0 ? 1 : 0;
     return TRUE;
 }
 

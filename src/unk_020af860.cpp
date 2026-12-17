@@ -30,18 +30,18 @@ struct Unk_020af860 {
 };
 
 extern "C" {
-void profileSetCarSkin(Profile* p, u32 i, s32 v);
+void profileSetCarSkin(Profile* p, u32 carSkinIndex, s32 v);
 u32 profileGetCarSkins(Profile* p);
-s32 profileGetCarSkin(Profile* p, u32 i);
+s32 profileGetCarSkin(Profile* p, u32 carSkinIndex);
 void func_020af8b4(Profile* p, u8 v);
-void profileSetHotSeatName(Profile* p, u32 i, const char* s);
+void profileSetHotSeatName(Profile* p, u32 playerIndex, const char* s);
 void profileSetName(Profile* p, const char* s);
-void profileSetInUse(Profile* p, u8 v);
-void profileSetSoundMode(Profile* p, s32 v);
-void profileSetShowOpponentNames(Profile* p, u8 v);
-void profileSetCamera(Profile* p, u32 i, s32 v);
-void profileSetRumble(Profile* p, u8 v);
-void profileSetRightHanded(Profile* p, u8 v);
+void profileSetInUse(Profile* p, u8 inUse);
+void profileSetSoundMode(Profile* p, s32 soundMode);
+void profileSetShowOpponentNames(Profile* p, u8 showOpponentNames);
+void profileSetCamera(Profile* p, u32 cameraIndex, s32 v);
+void profileSetRumble(Profile* p, u8 rumble);
+void profileSetRightHanded(Profile* p, u8 rightHanded);
 void profileSetLanguage(Profile* p, s32 v);
 }
 
@@ -207,52 +207,52 @@ void profileSetLanguage(Profile* p, s32 v) {
 }
 
 // EVIDENCE: profileSetRightHanded: ControlOptionsScreen's hand choice. Was func_020afa20.
-void profileSetRightHanded(Profile* p, u8 v) {
-    if (p->rightHanded != v) {
+void profileSetRightHanded(Profile* p, u8 rightHanded) {
+    if (p->rightHanded != rightHanded) {
         p->dirty = 1;
-        p->rightHanded = v;
+        p->rightHanded = rightHanded;
     }
 }
 
 // EVIDENCE: profileSetRumble: ControlOptionsScreen's rumble choice. Was func_020afa08.
-void profileSetRumble(Profile* p, u8 v) {
-    if (p->rumble != v) {
+void profileSetRumble(Profile* p, u8 rumble) {
+    if (p->rumble != rumble) {
         p->dirty = 1;
-        p->rumble = v;
+        p->rumble = rumble;
     }
 }
 
 // EVIDENCE: profileSetCamera: DisplayOptionsScreen's camera choice per environment; the race's camera switch. Was
 //   func_020af9ec.
-void profileSetCamera(Profile* p, u32 i, s32 v) {
-    if (p->cameras[i] != v) {
+void profileSetCamera(Profile* p, u32 cameraIndex, s32 v) {
+    if (p->cameras[cameraIndex] != v) {
         p->dirty = 1;
-        p->cameras[i] = v;
+        p->cameras[cameraIndex] = v;
     }
 }
 
 // EVIDENCE: profileSetShowOpponentNames: DisplayOptionsScreen's "OpponentNamesPrefix" choice. Was func_020af9d4.
-void profileSetShowOpponentNames(Profile* p, u8 v) {
-    if (p->showOpponentNames != v) {
+void profileSetShowOpponentNames(Profile* p, u8 showOpponentNames) {
+    if (p->showOpponentNames != showOpponentNames) {
         p->dirty = 1;
-        p->showOpponentNames = v;
+        p->showOpponentNames = showOpponentNames;
     }
 }
 
 // EVIDENCE: profileSetSoundMode: SoundOptionsScreen's "SoundModePrefix" choice. Was func_020af9bc.
-void profileSetSoundMode(Profile* p, s32 v) {
-    if (p->soundMode != v) {
+void profileSetSoundMode(Profile* p, s32 soundMode) {
+    if (p->soundMode != soundMode) {
         p->dirty = 1;
-        p->soundMode = v;
+        p->soundMode = soundMode;
     }
 }
 
 // EVIDENCE: profileSetInUse: set when the name entry stored a new profile's name (NameEntryScreen, the profile
 //   screens). Was func_020af9a4.
-void profileSetInUse(Profile* p, u8 v) {
-    if (p->inUse != v) {
+void profileSetInUse(Profile* p, u8 inUse) {
+    if (p->inUse != inUse) {
         p->dirty = 1;
-        p->inUse = v;
+        p->inUse = inUse;
     }
 }
 
@@ -272,15 +272,15 @@ void profileSetName(Profile* p, const char* s) {
 
 // EVIDENCE: profileSetHotSeatName: a hot seat player's name (HotSeatPlayersScreen, HotSeatSetupScreen). Was
 //   func_020af8cc.
-void profileSetHotSeatName(Profile* p, u32 i, const char* s) {
+void profileSetHotSeatName(Profile* p, u32 playerIndex, const char* s) {
     u32 n = stringLength(s);
-    if (compareStrings(p->hotSeatNames[i], s) != 0) {
+    if (compareStrings(p->hotSeatNames[playerIndex], s) != 0) {
         p->dirty = 1;
         if (n > 10) {
             n = 10;
         }
-        memcpy(p->hotSeatNames[i], s, n);
-        p->hotSeatNames[i][n] = 0;
+        memcpy(p->hotSeatNames[playerIndex], s, n);
+        p->hotSeatNames[playerIndex][n] = 0;
     }
 }
 
@@ -293,8 +293,8 @@ void func_020af8b4(Profile* p, u8 v) {
 }
 
 // EVIDENCE: profileGetCarSkin: an environment's car skin (VehicleSelectScreen, raceSetupSetRace). Was func_020af8a8.
-s32 profileGetCarSkin(Profile* p, u32 i) {
-    return p->carSkins[i];
+s32 profileGetCarSkin(Profile* p, u32 carSkinIndex) {
+    return p->carSkins[carSkinIndex];
 }
 
 // EVIDENCE: profileGetCarSkins: the three car skins packed a byte each; the network game's playerCars. Was
@@ -304,10 +304,10 @@ u32 profileGetCarSkins(Profile* p) {
 }
 
 // EVIDENCE: profileSetCarSkin: VehicleSelectScreen's choice. Was func_020af874.
-void profileSetCarSkin(Profile* p, u32 i, s32 v) {
-    if (p->carSkins[i] != v) {
+void profileSetCarSkin(Profile* p, u32 carSkinIndex, s32 v) {
+    if (p->carSkins[carSkinIndex] != v) {
         p->dirty = 1;
-        p->carSkins[i] = v;
+        p->carSkins[carSkinIndex] = v;
     }
 }
 

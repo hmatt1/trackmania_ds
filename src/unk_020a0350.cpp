@@ -34,9 +34,9 @@ void setControls(CarPhysics* p, const CarControls* s) {
 }
 
 // 0x020a0410 (called from the ITCM code 0x01fff580).
-// EVIDENCE: returns wheel i's surface (the SurfaceType under it). Was func_020a0410.
-s32 getWheelSurface(CarPhysics* p, int i) {
-    return p->wheels[i]->surface;
+// EVIDENCE: returns wheel wheelIndex's surface (the SurfaceType under it). Was func_020a0410.
+s32 getWheelSurface(CarPhysics* p, int wheelIndex) {
+    return p->wheels[wheelIndex]->surface;
 }
 
 // 0x020a0408 (called from overlay 2).
@@ -45,8 +45,8 @@ s32 getWheelSurface(CarPhysics* p, int i) {
 //   Workbench session 20261123-000950: called only by LocalPlayer::setActive (GhostSelectScreen::enter f2719,
 //   RaceResultScreen::startReplay f6128); at f6128 its write turned CarPhysics::active 1 -> 0, and the 67 later
 //   updateCars calls (f6131..6197, the replay) did not step the car (3444 updateCars, 3377 CarPhysics::update).
-void setCarActive(CarPhysics* p, u8 v) {
-    p->active = v;
+void setCarActive(CarPhysics* p, u8 active) {
+    p->active = active;
 }
 
 // 0x020a03fc (called from overlay 2).
@@ -60,9 +60,9 @@ void clearSpeedTrap(CarPhysics* p) {
 }
 
 // 0x020a037c: CarWheel's constructor (0x020a2f1c makes the four with new).
-CarWheel::CarWheel(const FxVec3& a, const FxVec3& b, s32 v30, s32 v34, s32 v3C, s32 v40)
-    : touching(0), contactNormal(0, 0, 0), visualPos(a), physicsPos(b), compression(0), rawCompression(0), travel(v30),
-      radius(v34), rotation(0), visualTravelMin(v3C), visualTravelMax(v40), surface(0) {}
+CarWheel::CarWheel(const FxVec3& visualPos_, const FxVec3& physicsPos_, s32 travel_, s32 radius_, s32 visualTravelMin_, s32 visualTravelMax_)
+    : touching(0), contactNormal(0, 0, 0), visualPos(visualPos_), physicsPos(physicsPos_), compression(0), rawCompression(0), travel(travel_),
+      radius(radius_), rotation(0), visualTravelMin(visualTravelMin_), visualTravelMax(visualTravelMax_), surface(0) {}
 
 // 0x020a0378 (empty, kept out of line).
 CarWheel::~CarWheel() {}

@@ -48,17 +48,17 @@ OnScreenKeyboard* makeKeyboard(UiSpriteTable* p, int i);
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 // REVISIT: the keyboard's functions (0x020b06f4, 0x020b07c0; 0x020cb6e4 makes its node, ARM)
-void keyboardSetLocked(OnScreenKeyboard* p, int v);
+void keyboardSetLocked(OnScreenKeyboard* p, int keyboardLocked_);
 char keyboardGetChar(OnScreenKeyboard* p, s32 key);
 
 // the message box (overlay 3, Thumb)
 void messageScreenSetLine2ByName(const char* name);
-void messageScreenShowLine2(int v);
+void messageScreenShowLine2(int showLine2);
 void messageScreenSetLine1ByName(const char* name);
-void messageScreenShowLine1(int v);
-void messageScreenShowText(int v);
+void messageScreenShowLine1(int showLine1);
+void messageScreenShowText(int showText);
 void messageScreenSetTitleByName(const char* name);
-void messageScreenShowTitle(int v);
+void messageScreenShowTitle(int showTitle);
 }
 // 0x020cb6e4 (ARM, src/unk_020caeec.cpp) makes the keyboard's node.
 Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* p);
@@ -89,9 +89,9 @@ struct ShareNameEntryScreen : FrontEndScreen {
 
     ShareNameEntryScreen();
     virtual ~ShareNameEntryScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
@@ -117,14 +117,14 @@ ShareNameEntryScreen::~ShareNameEntryScreen() {
     keyboard = (OnScreenKeyboard*)0;
 }
 
-void ShareNameEntryScreen::enter(int arg) {
+void ShareNameEntryScreen::enter(int prevState) {
     GraphicsManagerBase* g = graphicsManager;
     unk_60 = g->getDisplayMode();
     g->setDisplayMode(4);
     s32 old = prevScreen;
-    FrontEndScreen::enter(arg);
-    returnState = arg;
-    if (arg == 150) {
+    FrontEndScreen::enter(prevState);
+    returnState = prevState;
+    if (prevState == 150) {
         prevScreen = old;
         returnState = old;
     }
@@ -159,7 +159,7 @@ void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
 }
 
-void ShareNameEntryScreen::updateScreen(int arg) {
+void ShareNameEntryScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();
     switch (key) {
@@ -223,8 +223,8 @@ const char* ShareNameEntryScreen::bottomScreenBackground() {
     return "FrontEnd/Screen/NameEntryBottomBG";
 }
 
-void ShareNameEntryScreen::leave(int arg) {
-    FrontEndScreen::leave(arg);
+void ShareNameEntryScreen::leave(int nextState) {
+    FrontEndScreen::leave(nextState);
     nameNode = (TextNode*)0;
     maxChars = 10;
     keyboard = (OnScreenKeyboard*)0;

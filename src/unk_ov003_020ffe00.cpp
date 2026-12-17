@@ -37,8 +37,8 @@ MenuNode* makeAButton(UiSpriteTable* p, int i);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetListTrack(MenuState* o, int i, s32 v);
-void menuStateSetTrackCount(MenuState* o, int n);
+void menuStateSetListTrack(MenuState* o, int trackIndex, s32 v);
+void menuStateSetTrackCount(MenuState* o, int trackCount);
 s32 menuStateGetDifficulty(MenuState* o);
 s32 menuStateGetEnvironment(MenuState* o);
 s32 menuStateGetRaceMode(MenuState* o);
@@ -69,9 +69,9 @@ struct MultiplayerChallengeSelectScreen : FrontEndScreen {
     MultiplayerChallengeSelectScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~MultiplayerChallengeSelectScreen() {}
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "Frontend/Screen/HotSeatTopBG"; }
@@ -86,17 +86,17 @@ struct MultiplayerChallengeSelectScreen : FrontEndScreen {
 
 MultiplayerChallengeSelectScreen::MultiplayerChallengeSelectScreen() : FrontEndScreen(0x45), isNetworkGame(0) {}
 
-void MultiplayerChallengeSelectScreen::enter(int arg) {
-    isNetworkGame = arg == 0x37;
+void MultiplayerChallengeSelectScreen::enter(int prevState) {
+    isNetworkGame = prevState == 0x37;
     if (isNetworkGame != 0) {
         playerMask = networkLink->getPlayerMask();
     } else {
         playerMask = 0;
     }
-    FrontEndScreen::enter(arg);
+    FrontEndScreen::enter(prevState);
 }
 
-void MultiplayerChallengeSelectScreen::leave(int arg) {
+void MultiplayerChallengeSelectScreen::leave(int nextState) {
     if (confirmed != 0) {
         NetworkGameSettings* s;
         MenuState* o = menuState;
@@ -121,7 +121,7 @@ void MultiplayerChallengeSelectScreen::leave(int arg) {
             g->sendSettings();
         }
     }
-    FrontEndScreen::leave(arg);
+    FrontEndScreen::leave(nextState);
 }
 
 // EVIDENCE: the saved track of choice n (the n-th validated one) in the custom difficulty (6); leave writes it to
@@ -154,7 +154,7 @@ s32 MultiplayerChallengeSelectScreen::trackIndexOfChoice(u32 n) {
     return -1;
 }
 
-void MultiplayerChallengeSelectScreen::updateScreen(int arg) {
+void MultiplayerChallengeSelectScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();
     if (isNetworkGame != 0 && (!networkLink->isConnected() || playerMask != networkLink->getPlayerMask())) {

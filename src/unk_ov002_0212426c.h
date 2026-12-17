@@ -20,9 +20,9 @@
 struct EditorTestDrive : RaceState {
     EditorTestDrive();
     virtual ~EditorTestDrive();
-    virtual void enter(int arg) {}
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState) {}
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     virtual void vf7() {}
     virtual void restart(BOOL arg);
     virtual void onFinishLine(int arg);

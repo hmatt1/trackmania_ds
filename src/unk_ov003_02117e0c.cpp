@@ -40,7 +40,7 @@ struct DeleteDataMenuScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/DeleteGameDataTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual BOOL onItemChosen(int i);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
@@ -66,8 +66,8 @@ void DeleteDataMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "DataMenuTitle"));
 }
 
-BOOL DeleteDataMenuScreen::onItemChosen(int i) {
-    switch (i) {
+BOOL DeleteDataMenuScreen::onItemChosen(int itemIndex) {
+    switch (itemIndex) {
     case 0:
         deleteDataScreenSetTarget(3, 0xff);
         break;

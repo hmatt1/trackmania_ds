@@ -30,8 +30,8 @@ struct Timer {
     void advanceFrames(u32 a);
     // REVISIT: the two shapes of 0x0210e8ac/0x0210e8c4/0x0210eb60 (a store of the value just read); their real form
     // is not known.
-    void countDown(fx32 t) {
-        seconds = t;
+    void countDown(fx32 seconds_) {
+        seconds = seconds_;
         countingDown = 1;
     }
     void countUp() {
@@ -73,8 +73,8 @@ struct HudTimer {
     HudTimer();
     ~HudTimer();
     void updateDigits();
-    void setTime(s32 v);
-    void setDashes(int v);
+    void setTime(s32 seconds);
+    void setDashes(int dashes_);
     void update(s32 v);
     void setShown(u8 show);
     void moveToLayer(const RefPtr<Layer>& layer);
@@ -90,9 +90,9 @@ void hudTimerStart(HudTimer* p);
 void hudTimerSetCountDown(HudTimer* p);
 void hudTimerSetCountUp(HudTimer* p);
 void hudTimerClearBlinkAndHold(HudTimer* p);
-void hudTimerBlink(HudTimer* p, int v);
+void hudTimerBlink(HudTimer* p, int blinkFrames);
 void hudTimerResetCells(HudTimer* p);
-void hudTimerResetCellsFor(HudTimer* p, int v);
+void hudTimerResetCellsFor(HudTimer* p, int cellResetFrames);
 Unk_Vec2 hudTimerGetSize(int a);
 void hudTimerReset(HudTimer* p);
 }
@@ -309,12 +309,12 @@ void HudTimer::update(s32 v) {
     }
 }
 
-// EVIDENCE: puts the cells back to 15/25 (digitCell/separatorCell), sets cellResetFrames = v (update puts them back
+// EVIDENCE: puts the cells back to 15/25 (digitCell/separatorCell), sets cellResetFrames = cellResetFrames (update puts them back
 //   to 15/25 again when it runs out) and redraws unless redrawHoldFrames; HotSeatRace::restart passes 180,
 //   HotSeatPanel::showRanking 0 on the selected player's row (a highlight is likely meant, but the cells set here are
 //   the normal ones). Was func_ov002_0210e974.
-void hudTimerResetCellsFor(HudTimer* p, int v) {
-    p->cellResetFrames = v;
+void hudTimerResetCellsFor(HudTimer* p, int cellResetFrames) {
+    p->cellResetFrames = cellResetFrames;
     p->digitCell = 15;
     p->separatorCell = 25;
     if (p->redrawHoldFrames == 0) {
@@ -334,14 +334,14 @@ void hudTimerResetCells(HudTimer* p) {
 }
 
 // EVIDENCE: sets blinkFrames (raceHudOnFinish blinks the clock 1000 frames). Was func_ov002_0210e930.
-void hudTimerBlink(HudTimer* p, int v) {
-    p->blinkFrames = v;
+void hudTimerBlink(HudTimer* p, int blinkFrames) {
+    p->blinkFrames = blinkFrames;
 }
 
-// EVIDENCE: stops it and shows dashes when v (a missing record, src/unk_ov002_0211a91c.cpp). Was func_0210e918.
-void HudTimer::setDashes(int v) {
+// EVIDENCE: stops it and shows dashes when dashes_ (a missing record, src/unk_ov002_0211a91c.cpp). Was func_0210e918.
+void HudTimer::setDashes(int dashes_) {
     running = 0;
-    dashes = v;
+    dashes = dashes_;
     updateDigits();
 }
 
@@ -354,8 +354,8 @@ void hudTimerClearBlinkAndHold(HudTimer* p) {
 }
 
 // EVIDENCE: stores the time and redraws. Was func_0210e8e0.
-void HudTimer::setTime(s32 v) {
-    time.seconds = v;
+void HudTimer::setTime(s32 seconds) {
+    time.seconds = seconds;
     if (redrawHoldFrames == 0) {
         updateDigits();
     }

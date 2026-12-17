@@ -39,13 +39,13 @@ struct ShopBlockListScreen : ShopListScreen {
     ShopBlockListScreen(u32 index);
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~ShopBlockListScreen() {}
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return 0; }
     virtual const char* bottomScreenBackground() { return 0; }
-    virtual void onSelectionChanged(int i);
+    virtual void onSelectionChanged(int itemIndex);
 
     void readLayoutFolder(LuaScript* obj, const char* name);
     void updateBlockModel();

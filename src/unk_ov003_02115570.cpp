@@ -22,7 +22,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // src/unk_020b8b00.cpp
-void setMapPalette(Visual2dMap* e, const Visual2dMap::H& h);
+void setMapPalette(Visual2dMap* e, const Visual2dMap::H& paletteName);
 
 // ---- the unit ----
 
@@ -51,10 +51,10 @@ struct BackgroundFader {
 extern "C" {
 void updateBackgroundFades(BackgroundFader* o);
 void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int frames);
-void setMapChars(Visual2dMap* e, const Visual2dMap::H& h);
+void setMapChars(Visual2dMap* e, const Visual2dMap::H& charsName);
 // REVISIT: not inlined in the ROM (as setMapPalette); auto_inline off keeps them out of line.
 #pragma auto_inline off
-void setMapScreen(Visual2dMap* e, const Visual2dMap::H& h);
+void setMapScreen(Visual2dMap* e, const Visual2dMap::H& screenName);
 void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
 void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int layer);
 #pragma auto_inline reset
@@ -151,14 +151,14 @@ void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg) {
 // REVISIT: not inlined in the ROM (as setMapPalette); auto_inline off keeps them out of line.
 #pragma auto_inline off
 // EVIDENCE: sets the map's screenName and hasScreen (as setMapPalette for the palette). Was func_ov003_021159d8.
-void setMapScreen(Visual2dMap* e, const Visual2dMap::H& h) {
-    e->screenName = h;
+void setMapScreen(Visual2dMap* e, const Visual2dMap::H& screenName) {
+    e->screenName = screenName;
     e->hasScreen = 1;
 }
 
 // EVIDENCE: sets the map's charsName and hasChars. Was func_ov003_021159b8.
-void setMapChars(Visual2dMap* e, const Visual2dMap::H& h) {
-    e->charsName = h;
+void setMapChars(Visual2dMap* e, const Visual2dMap::H& charsName) {
+    e->charsName = charsName;
     e->hasChars = 1;
 }
 #pragma auto_inline reset

@@ -42,7 +42,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetMainMenuItem(MenuState* o, int v);
+void menuStateSetMainMenuItem(MenuState* o, int mainMenuItem);
 }
 
 // ---- the unit ----
@@ -52,18 +52,18 @@ void menuStateSetMainMenuItem(MenuState* o, int v);
 //   "ButtonShare" (0x38); the main menu's "NetworkButton" leads to it. Was Unk_ov003_02104d14.
 struct MultiplayerMenuScreen : FrontEndMenuScreen {
     MultiplayerMenuScreen();
-    virtual void enter(int arg);
+    virtual void enter(int prevState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
-    virtual BOOL onItemChosen(int i);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 MultiplayerMenuScreen::MultiplayerMenuScreen() : FrontEndMenuScreen(0x34) {}
 
-void MultiplayerMenuScreen::enter(int arg) {
-    FrontEndMenuScreen::enter(arg);
+void MultiplayerMenuScreen::enter(int prevState) {
+    FrontEndMenuScreen::enter(prevState);
 }
 
 void MultiplayerMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -93,8 +93,8 @@ void MultiplayerMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
     p->wraps = 1;
 }
 
-BOOL MultiplayerMenuScreen::onItemChosen(int i) {
-    if (i == 2) {
+BOOL MultiplayerMenuScreen::onItemChosen(int itemIndex) {
+    if (itemIndex == 2) {
         ((NetworkLobbyScreenView*)stateMachine->getState(0x35))->lobbyMode = 3;
     }
     menuStateSetMainMenuItem(menuState, 3);

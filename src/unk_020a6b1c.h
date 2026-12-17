@@ -36,7 +36,7 @@ struct CameraTriggerPart {
     // EVIDENCE: sets mode; CameraTriggerHandler passes the "CamMode" value's number. Was func_020a6ae8.
     void setMode(s32 kind);
     // EVIDENCE: mode 8 and the two numbers; CameraTriggerHandler passes "NewFOV" and "LERPDuration". Was func_020a6af0.
-    void setFovLerp(fx32 a, fx32 b);
+    void setFovLerp(fx32 newFov_, fx32 lerpDuration_);
     // EVIDENCE: mode 0 and the name; CameraTriggerHandler passes "CameraName". Was func_020a6b04.
     void setCameraName(const NameId<Unk_020f35fc>& id);
 };

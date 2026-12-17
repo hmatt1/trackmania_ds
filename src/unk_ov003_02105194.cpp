@@ -95,13 +95,13 @@ struct MultiplayerRecordsScreen : FrontEndScreen {
 
     MultiplayerRecordsScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
-    virtual void updateScreen(int arg);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
-    void showOpponent(s32 i);
+    void showOpponent(s32 shownOpponent_);
     void func_push_standin(const OpponentRecord& r);
 };
 
@@ -197,7 +197,7 @@ void MultiplayerRecordsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
 }
 
-void MultiplayerRecordsScreen::updateScreen(int arg) {
+void MultiplayerRecordsScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();
     switch (key) {
@@ -251,12 +251,12 @@ void MultiplayerRecordsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     none.swap(opponents);
 }
 
-// EVIDENCE: shows record i of opponents: the counts against that opponent and the two names (the arrows step i). Was
+// EVIDENCE: shows record shownOpponent_ of opponents: the counts against that opponent and the two names (the arrows step shownOpponent_). Was
 //   func_0210597c.
-void MultiplayerRecordsScreen::showOpponent(s32 i) {
+void MultiplayerRecordsScreen::showOpponent(s32 shownOpponent_) {
     char* name = Unk_ov003_02105194_name();
     char buf[20];
-    shownOpponent = i;
+    shownOpponent = shownOpponent_;
     s32 lost = opponents[shownOpponent].champsLost;
     s32 played = opponents[shownOpponent].champsPlayed;
     sprintf(buf, "%d", opponents[shownOpponent].champsWon);

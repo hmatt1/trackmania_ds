@@ -14,7 +14,7 @@
 #include "unk_020069b8.h"
 
 struct ObjectPool;
-extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 b);
+extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 blockSize);
 
 inline void* operator new(size_t size, ObjectPool& pool) {
     return poolAlloc(&pool, size, size);
@@ -124,7 +124,7 @@ struct PaletteCopy {
 //   Was Unk_020dd464_48.
 struct SpriteSortEntry {
     Visual2dSprite* sprite;  // EVIDENCE: the sprite drawFrame pushes; operator< compares its getDepth. Was unk_00.
-    SpriteSortEntry(Visual2dSprite* p) : sprite(p) {}
+    SpriteSortEntry(Visual2dSprite* sprite_) : sprite(sprite_) {}
     bool operator<(const SpriteSortEntry& o) const { return sprite->getDepth() < o.sprite->getDepth(); }
 };
 
@@ -482,7 +482,7 @@ struct Visual3dContext {
     u8 unk_00[0x8];
     s32 modelId;  // EVIDENCE: the id it was made for (the frame code remakes it when the element's unk_1C differs). Was unk_08.
     u8 unk_0C[0x6c];
-    Visual3dContext(NameId<GraphicsNames> id, Visual3d* p);
+    Visual3dContext(NameId<GraphicsNames> id, Visual3d* visual_);
 };
 
 // setMapColor's argument and what it makes (0xe0 bytes from the pool mapContextPool; the constructor is ARM code at
@@ -490,7 +490,7 @@ struct Visual3dContext {
 struct Visual2dMap;
 struct Visual2dTileMapContext {
     u8 unk_00[0xe0];
-    Visual2dTileMapContext(void* a, Visual2dMap* p);
+    Visual2dTileMapContext(void* a, Visual2dMap* map_);
 };
 // The draw list's elements of type 3 (src/unk_02047bfc.h).
 #include "unk_02047bfc.h"
@@ -506,7 +506,7 @@ struct VisualParticleView {
 // EVIDENCE: a view of Visual2dMap (src/unk_02047bfc.h): the frame code makes a type 3 element's affine context the
 //   same way, from &screenName (+0x38) into context. Was Unk_020486a8_A.
 struct Visual2dTileMapContextAffine {
-    Visual2dTileMapContextAffine(void* a, void* b, int c);
+    Visual2dTileMapContextAffine(void* a, void* b, int forSprites_);
     u8 unk_00[0x80];
 };
 extern "C" ObjectPool affineMapContextPool;
@@ -572,9 +572,9 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void setDisplayMode(int mode) = 0;
     // EVIDENCE: returns displayMode; screens save it before setDisplayMode and restore it after. Was vf3.
     virtual u32 getDisplayMode() = 0;
-    // EVIDENCE: GX_SetDispSelect(v ? GX_DISP_SELECT_SUB_MAIN : GX_DISP_SELECT_MAIN_SUB): the main engine's picture on
-    //   the bottom screen when v (mainOnBottom keeps the setting). Was vf4.
-    virtual void setMainOnBottom(u8 v) = 0;
+    // EVIDENCE: GX_SetDispSelect(mainOnBottom_ ? GX_DISP_SELECT_SUB_MAIN : GX_DISP_SELECT_MAIN_SUB): the main engine's picture on
+    //   the bottom screen when mainOnBottom_ (mainOnBottom keeps the setting). Was vf4.
+    virtual void setMainOnBottom(u8 mainOnBottom_) = 0;
     // EVIDENCE: returns mainOnBottom (setMainOnBottom's setting). Was vf5.
     virtual u8 isMainOnBottom() = 0;
     // EVIDENCE: setupCamera(a), then NNS_G3dWorldPosToScrPos(pWorld, px, py) == 0. Was vf6.
@@ -583,12 +583,12 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     //   Was vf7.
     virtual BOOL screenToWorldLine(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar) = 0;
     // EVIDENCE: sets manualSort, which makes the frame code's G3_SwapBuffers use GX_SORTMODE_MANUAL. Was vf8.
-    virtual void setManualSort(u8 v) = 0;
+    virtual void setManualSort(u8 manualSort_) = 0;
     // EVIDENCE: G3X_SetClearColor from the colour (each component / 0x84). Was vf9.
     virtual void setClearColor(const FxColor* c) = 0;
-    // EVIDENCE: NNS_G3dGlbLightVector(i, a) and NNS_G3dGlbLightColor(i, b as GXRgb); initialize sets the four lights.
+    // EVIDENCE: NNS_G3dGlbLightVector(lightID, a) and NNS_G3dGlbLightColor(lightID, b as GXRgb); initialize sets the four lights.
     //   Was vf10.
-    virtual void setLight(int i, const VecFx32* a, const FxColor* b) = 0;
+    virtual void setLight(int lightID, const VecFx32* a, const FxColor* b) = 0;
     // NOTE: stores v in unk_769, which nothing reads.
     virtual void vf11(u8 v) = 0;
     // NOTE: returns unk_76C, which only the constructor writes (0).
@@ -618,10 +618,10 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void printMainCentered(int y, int color, const char* fmt, ...) = 0;
     // EVIDENCE: printSub at x = 16 - length / 2. Was vf22.
     virtual void printSubCentered(int y, int color, const char* fmt, ...) = 0;
-    // EVIDENCE: keeps (a, b) for flushTextMaps, which writes them to REG_BG1HOFS/VOFS (0x04000014). Was vf23.
-    virtual void setMainTextScroll(s32 a, s32 b) = 0;
+    // EVIDENCE: keeps (mainTextScrollX_, mainTextScrollY_) for flushTextMaps, which writes them to REG_BG1HOFS/VOFS (0x04000014). Was vf23.
+    virtual void setMainTextScroll(s32 mainTextScrollX_, s32 mainTextScrollY_) = 0;
     // EVIDENCE: the same for the sub engine's BG1 (0x04001014). Was vf24.
-    virtual void setSubTextScroll(s32 a, s32 b) = 0;
+    virtual void setSubTextScroll(s32 subTextScrollX_, s32 subTextScrollY_) = 0;
     // EVIDENCE: sets autoClearText[0]: flushTextMaps clears the main text map (clearMainText) after loading it. Was vf25.
     virtual void setAutoClearMainText(u8 v) = 0;
     // EVIDENCE: the same for the sub text map (clearSubText). Was vf26.
@@ -668,23 +668,23 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     // EVIDENCE: stores (a, b, c, d) in blends[sub] for the frame code's G2_SetBlendAlpha / G2S_SetBlendAlpha (main
     //   or sub engine; BackgroundFader's cross-fades). Was vf45.
     virtual void setBlendAlpha(u32 plane1, s32 plane2OrBrightness, s32 c, s32 d, u8 sub) = 0;
-    // EVIDENCE: stores the planes a and brightness b in blends[sub] for the frame code's G2_SetBlendBrightness /
+    // EVIDENCE: stores the planes a and brightness plane2OrBrightness in blends[sub] for the frame code's G2_SetBlendBrightness /
     //   G2S_SetBlendBrightness (BrightnessFade calls it per screen). Was vf46.
-    virtual void setBrightness(u32 plane1, s32 b, BOOL sub) = 0;
+    virtual void setBrightness(u32 plane1, s32 plane2OrBrightness, BOOL sub) = 0;
     // EVIDENCE: sets captureEva / captureEvb, the frame code's GX_SetCapture blend factors (eva, evb). Was vf47.
-    virtual void setCaptureBlend(u8 a, u8 b) = 0;
+    virtual void setCaptureBlend(u8 captureEva_, u8 captureEvb_) = 0;
     // EVIDENCE: stores ambient b, diffuse c, specular d and light mask a for i (0..3); Model::setupMaterials reads them
     //   back (getMaterialColors) into NNS_G3dMdlSetMdlAmb / Spec / Diff and NNS_G3dMdlSetMdlLightEnableFlag. Was vf48.
     virtual void setMaterialColors(u32 i, u8 a, FxColor b, FxColor c, FxColor d) = 0;
-    // EVIDENCE: G3X_SetFogColor(color), and keeps a, b, c for the frame code's G3X_SetFog(a, ..., slope b, offset c).
+    // EVIDENCE: G3X_SetFogColor(color), and keeps fogEnabled_, fogSlope_, fogOffset_ for the frame code's G3X_SetFog(fogEnabled_, ..., slope fogSlope_, offset fogOffset_).
     //   Was vf49.
-    virtual void setFog(u32 a, FxColor color, s32 b, int c) = 0;
-    // EVIDENCE: keeps the n sprites in loadingSprites (the loading animation vblankHandler steps) and draws them;
+    virtual void setFog(u32 fogEnabled_, FxColor color, s32 fogSlope_, int fogOffset_) = 0;
+    // EVIDENCE: keeps the count sprites in loadingSprites (the loading animation vblankHandler steps) and draws them;
     //   Application::showLoadingScreen passes the "FrontEnd/cell/loading" sprites, (0, 0, 0, 1) to stop. Was vf50.
-    virtual void setLoadingSprites(Visual2dSprite** objs, u32 n, int mode, u8 flag) = 0;
-    // EVIDENCE: sets loading sprite i's cell to v (animation off) and redraws it (the link level icon: 10 + level).
+    virtual void setLoadingSprites(Visual2dSprite** objs, u32 count, int mode, u8 flag) = 0;
+    // EVIDENCE: sets loading sprite loadingSpriteIndex's cell to cell (animation off) and redraws it (the link level icon: 10 + level).
     //   Was vf51.
-    virtual void setLoadingSpriteCell(int i, s32 v) = 0;  // v is stored as a u16; 0x02095fec passes it untruncated
+    virtual void setLoadingSpriteCell(int loadingSpriteIndex, s32 cell) = 0;  // cell is stored as a u16; 0x02095fec passes it untruncated
     // EVIDENCE: keeps a ModelTable handle of k in keptModels and binds its textures (modelAcquireTextures); unless b, also
     //   modelFreeTextureData (flushes and frees the model's texture data). Callers keep "particles/spray", "hud/backing", the
     //   cars' LOD models. Was vf52.
@@ -702,28 +702,28 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void setCanvasScroll(const VecFx32* a, const VecFx32* b) = 0;
     // EVIDENCE: shows sub BG3 and zeroes canvasChars and canvasScreen; setDisplayMode(6) calls it. Was vf58.
     virtual void clearCanvas() = 0;
-    // EVIDENCE: addSpriteToAffineMap(a's Visual2dTileMapContextAffine, made on first use, b's sprite context, c, d):
+    // EVIDENCE: addSpriteToAffineMap(a's Visual2dTileMapContextAffine, made on first use, b's sprite context, pos, id):
     //   only for an affine map layer (the free function is the one that copies the sprite). Was vf59, then addSpriteToMap.
-    virtual void addSpriteToAffineLayer(Visual2dMapView* a, Visual2dSprite* b, u32 c, u8 d) = 0;
+    virtual void addSpriteToAffineLayer(Visual2dMapView* a, Visual2dSprite* b, u32 pos, u8 id) = 0;
     // EVIDENCE: bitmapBgDrawSprite on the sprite's screen's bitmap BG (bitmapBgs): draws the sprite's cell into the
-    //   bitmap at the position a with palette b (ScrollingTextScreen's frame). Was vf60.
-    virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 a, u32 b) = 0;
-    // EVIDENCE: bitmapBgClear on bitmapBgs[i]: clears the bitmap and hides the BG. Was vf61.
-    virtual void clearBitmap(int i) = 0;
-    // EVIDENCE: bitmapBgSetPixel on bitmapBgs[i]: the pixel at pos set to a. Was vf62.
-    virtual void setBitmapPixel(const VecFx32* pos, u32 a, int i) = 0;
-    // EVIDENCE: bitmapBgSetColor on bitmapBgs[i]: colour a of its extended palette set to b. Was vf63.
-    virtual void setBitmapColor(u32 a, u32 b, int i) = 0;
-    // EVIDENCE: bitmapBgGetPixel on bitmapBgs[i]: the pixel at pos. Was vf64.
-    virtual int getBitmapPixel(const VecFx32* pos, int i) = 0;
-    // EVIDENCE: copies str to scrollText and starts the BG1 text scrolling in from the right (scrollTextColor a, row b,
-    //   speed c, loop d, vertical offset e); updateScrollingText prints it a character per 8 pixels. Empty: stops. Was vf65.
-    virtual void startScrollingText(const u8* str, s32 a, s32 b, s32 c, u8 d, s32 e) = 0;
+    //   bitmap at the position a with palette pal (ScrollingTextScreen's frame). Was vf60.
+    virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 pos, u32 pal) = 0;
+    // EVIDENCE: bitmapBgClear on bitmapBgs[bitmapBgIndex]: clears the bitmap and hides the BG. Was vf61.
+    virtual void clearBitmap(int bitmapBgIndex) = 0;
+    // EVIDENCE: bitmapBgSetPixel on bitmapBgs[bitmapBgIndex]: the pixel at pos set to a. Was vf62.
+    virtual void setBitmapPixel(const VecFx32* pos, u32 a, int bitmapBgIndex) = 0;
+    // EVIDENCE: bitmapBgSetColor on bitmapBgs[bitmapBgIndex]: colour a of its extended palette set to b. Was vf63.
+    virtual void setBitmapColor(u32 a, u32 b, int bitmapBgIndex) = 0;
+    // EVIDENCE: bitmapBgGetPixel on bitmapBgs[bitmapBgIndex]: the pixel at pos. Was vf64.
+    virtual int getBitmapPixel(const VecFx32* pos, int bitmapBgIndex) = 0;
+    // EVIDENCE: copies str to scrollText and starts the BG1 text scrolling in from the right (scrollTextColor_, row scrollTextY_,
+    //   speed scrollTextSpeed_, loop scrollTextLoop_, vertical offset scrollTextOffsetY_); updateScrollingText prints it a character per 8 pixels. Empty: stops. Was vf65.
+    virtual void startScrollingText(const u8* str, s32 scrollTextColor_, s32 scrollTextY_, s32 scrollTextSpeed_, u8 scrollTextLoop_, s32 scrollTextOffsetY_) = 0;
     // EVIDENCE: sets scrollTextSpeed. Was vf66.
-    virtual void setScrollingTextSpeed(s32 v) = 0;
-    // EVIDENCE: a LinePaletteTransfer of the MapPalette id into BG palette b of the screen from scanline a (0x200: at
+    virtual void setScrollingTextSpeed(s32 scrollTextSpeed_) = 0;
+    // EVIDENCE: a LinePaletteTransfer of the MapPalette id into BG palette paletteIndex of the screen from scanline line (0x200: at
     //   VBlank), and hblankHandler set as the HBlank interrupt (OS_SetIrqFunction, GX_HBlankIntr). Was vf67.
-    virtual void setLinePalette(u32 a, int b, const NameId<MapNames>& id, u8 sub) = 0;
+    virtual void setLinePalette(u32 line, int paletteIndex, const NameId<MapNames>& id, u8 sub) = 0;
     // EVIDENCE: turns the HBlank interrupt off and frees every LinePaletteTransfer. Was vf68.
     virtual void clearLinePalettes() = 0;
     // EVIDENCE: copies count colours from src into a PaletteCopy for OBJ palette RAM (sub: 0x05000600, else
@@ -741,7 +741,7 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void clearSpritePalette(BOOL which) = 0;
     // EVIDENCE: colour i of the map's palette set to v (setTileMapColor, the context made if needed); with no map,
     //   colour i of both BG palettes. Was vf74.
-    virtual void setMapColor(Visual2dMap* p, u32 i, u16 v) = 0;
+    virtual void setMapColor(Visual2dMap* map, u32 i, u16 v) = 0;
     // EVIDENCE: returns lineBufferUnderflow (G3X_IsLineBufferUnderflow, last frame). Was vf75.
     virtual u8 hasLineBufferUnderflow() = 0;
     // EVIDENCE: framesSinceUnderflow < 15. Was vf76.
@@ -750,12 +750,12 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual u8 hasListRamOverflow() = 0;
     // EVIDENCE: sets waitForVBlank: flushOam and flushTileMap then wait for the VBlank when called mid-frame
     //   (OS_WaitVBlankIntr if GX_GetVCount is 1..191); PauseScreen and the 3D menus set it. Was vf78.
-    virtual void setWaitForVBlank(u8 v) = 0;
+    virtual void setWaitForVBlank(u8 waitForVBlank_) = 0;
     // EVIDENCE: modelFreeTextureData (texture data flushed and freed after the texture manager's waitForLoads) on the
     //   model named id (ModelTable) when it is loaded; what the step is for is not shown. Was vf79.
     virtual void freeModelTextureData(const NameId<GraphicsNames>& id) = 0;
     // EVIDENCE: makes the Visual3d's Visual3dContext (from visual3dContextPool) unless it has one. Was vf80.
-    virtual void makeVisual3dContext(Visual3d* p) = 0;
+    virtual void makeVisual3dContext(Visual3d* visual) = 0;
 };
 
 // EVIDENCE: the graphics manager: loads and releases models, animations, 2D maps and sprites through the resource
@@ -874,13 +874,13 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual ~GraphicsManager();
     virtual void setDisplayMode(int mode);
     virtual u32 getDisplayMode();
-    virtual void setMainOnBottom(u8 v);
+    virtual void setMainOnBottom(u8 mainOnBottom_);
     virtual u8 isMainOnBottom();
     virtual BOOL worldToScreen(u32 a, const VecFx32* pWorld, int* px, int* py);
     virtual BOOL screenToWorldLine(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar);
-    virtual void setManualSort(u8 v);
+    virtual void setManualSort(u8 manualSort_);
     virtual void setClearColor(const FxColor* c);
-    virtual void setLight(int i, const VecFx32* a, const FxColor* b);
+    virtual void setLight(int lightID, const VecFx32* a, const FxColor* b);
     virtual void vf11(u8 v);
     virtual u32 vf12();
     virtual u32 getPolygonCount();
@@ -893,8 +893,8 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void setTextColor(u32 color, int sel);
     virtual void printMainCentered(int y, int color, const char* fmt, ...);
     virtual void printSubCentered(int y, int color, const char* fmt, ...);
-    virtual void setMainTextScroll(s32 a, s32 b);
-    virtual void setSubTextScroll(s32 a, s32 b);
+    virtual void setMainTextScroll(s32 mainTextScrollX_, s32 mainTextScrollY_);
+    virtual void setSubTextScroll(s32 subTextScrollX_, s32 subTextScrollY_);
     virtual void setAutoClearMainText(u8 v);
     virtual void setAutoClearSubText(u8 v);
     virtual void clearMainText(int a);
@@ -916,12 +916,12 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void releaseAll2d();
     virtual void releaseAllMaps();
     virtual void setBlendAlpha(u32 plane1, s32 plane2OrBrightness, s32 c, s32 d, u8 sub);
-    virtual void setBrightness(u32 plane1, s32 b, BOOL sub);
-    virtual void setCaptureBlend(u8 a, u8 b);
+    virtual void setBrightness(u32 plane1, s32 plane2OrBrightness, BOOL sub);
+    virtual void setCaptureBlend(u8 captureEva_, u8 captureEvb_);
     virtual void setMaterialColors(u32 i, u8 a, FxColor b, FxColor c, FxColor d);
-    virtual void setFog(u32 a, FxColor color, s32 b, int c);
-    virtual void setLoadingSprites(Visual2dSprite** objs, u32 n, int mode, u8 flag);
-    virtual void setLoadingSpriteCell(int i, s32 v);
+    virtual void setFog(u32 fogEnabled_, FxColor color, s32 fogSlope_, int fogOffset_);
+    virtual void setLoadingSprites(Visual2dSprite** objs, u32 count, int mode, u8 flag);
+    virtual void setLoadingSpriteCell(int loadingSpriteIndex, s32 cell);
     virtual void keepModel(const NameId<GraphicsNames>& k, int b);
     virtual void releaseKeptModels();
     virtual BOOL getModelSize(const NameId<GraphicsNames>& k, VecFx32* out);
@@ -929,30 +929,30 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void clearCanvasTile(const VecFx32* pos);
     virtual void setCanvasScroll(const VecFx32* a, const VecFx32* b);
     virtual void clearCanvas();
-    virtual void addSpriteToAffineLayer(Visual2dMapView* a, Visual2dSprite* b, u32 c, u8 d);
-    virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 a, u32 b);
-    virtual void clearBitmap(int i);
-    virtual void setBitmapPixel(const VecFx32* pos, u32 a, int i);
-    virtual void setBitmapColor(u32 a, u32 b, int i);
-    virtual int getBitmapPixel(const VecFx32* pos, int i);
-    virtual void startScrollingText(const u8* str, s32 a, s32 b, s32 c, u8 d, s32 e);
-    virtual void setScrollingTextSpeed(s32 v);
-    virtual void setLinePalette(u32 a, int b, const NameId<MapNames>& id, u8 sub);
+    virtual void addSpriteToAffineLayer(Visual2dMapView* a, Visual2dSprite* b, u32 pos, u8 id);
+    virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 pos, u32 pal);
+    virtual void clearBitmap(int bitmapBgIndex);
+    virtual void setBitmapPixel(const VecFx32* pos, u32 a, int bitmapBgIndex);
+    virtual void setBitmapColor(u32 a, u32 b, int bitmapBgIndex);
+    virtual int getBitmapPixel(const VecFx32* pos, int bitmapBgIndex);
+    virtual void startScrollingText(const u8* str, s32 scrollTextColor_, s32 scrollTextY_, s32 scrollTextSpeed_, u8 scrollTextLoop_, s32 scrollTextOffsetY_);
+    virtual void setScrollingTextSpeed(s32 scrollTextSpeed_);
+    virtual void setLinePalette(u32 line, int paletteIndex, const NameId<MapNames>& id, u8 sub);
     virtual void clearLinePalettes();
     virtual void queuePaletteCopy(BOOL sub, int start, int count, const void* src);
     virtual BOOL copySpritePalette(const NameId<SpriteNames>& id, void* dst, int start, int count);
     virtual BOOL copyMapPalette(const NameId<MapNames>& id, void* dst, int start, int count);
     virtual void setSpritePalette(const NameId<SpriteNames>& id, int which);
     virtual void clearSpritePalette(BOOL which);
-    virtual void setMapColor(Visual2dMap* p, u32 i, u16 v);
+    virtual void setMapColor(Visual2dMap* map, u32 i, u16 v);
     virtual u8 hasLineBufferUnderflow();
     virtual BOOL hadRecentUnderflow();
     virtual u8 hasListRamOverflow();
-    virtual void setWaitForVBlank(u8 v);
+    virtual void setWaitForVBlank(u8 waitForVBlank_);
     // NOTE: modelFreeTextureData on the model of that name when loaded; no caller known (slot 79 unread in the
     //   workbench sessions).
     virtual void freeModelTextureData(const NameId<GraphicsNames>& id);
-    virtual void makeVisual3dContext(Visual3d* p);
+    virtual void makeVisual3dContext(Visual3d* visual);
     // EVIDENCE: returns autoClearText[0] (setAutoClearMainText's). Was vf81.
     virtual u8 getAutoClearMainText();
     // EVIDENCE: returns autoClearText[1]. Was vf82.
@@ -993,12 +993,12 @@ struct GraphicsManager : GraphicsManagerBase {
     // EVIDENCE: deletes every layer element's context (unk_0C) before setDisplayMode changes the VRAM layout.
     //   Was func_0204ab30.
     void deleteContexts();
-    // EVIDENCE: returns &objVram[i] (Visual2dSpriteContextFast's OBJ VRAM). Was func_0204abd0.
-    ObjVramAllocator* getObjVram(int i);
-    // EVIDENCE: returns &objPalettes[i]. Was func_0204abe0.
-    PaletteSlots* getObjPalette(int i);
-    // EVIDENCE: returns &bgPalettes[i] (the tile map contexts' palettes). Was func_0204abf0.
-    PaletteSlots* getBgPalette(int i);
+    // EVIDENCE: returns &objVram[objVramIndex] (Visual2dSpriteContextFast's OBJ VRAM). Was func_0204abd0.
+    ObjVramAllocator* getObjVram(int objVramIndex);
+    // EVIDENCE: returns &objPalettes[objPaletteIndex]. Was func_0204abe0.
+    PaletteSlots* getObjPalette(int objPaletteIndex);
+    // EVIDENCE: returns &bgPalettes[bgPaletteIndex] (the tile map contexts' palettes). Was func_0204abf0.
+    PaletteSlots* getBgPalette(int bgPaletteIndex);
     // EVIDENCE: returns subCharAreas[i] when a, else mainCharAreas[i] (the tile map contexts' character areas).
     //   Was func_0204ac04.
     CharArea* getCharArea(int a, int i);

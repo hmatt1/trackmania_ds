@@ -56,9 +56,9 @@ struct StatisticsPageScreen : FrontEndScreen {
 
     StatisticsPageScreen(u32 index) : FrontEndScreen(index) {}
     virtual ~StatisticsPageScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/GenericBlankTopBG_B"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankBottomBG_B"; }
@@ -123,15 +123,15 @@ static inline void Unk_ov003_0210c80c_time(char* buf, char* tbuf, fx32 t) {
 StatisticsPageScreen::~StatisticsPageScreen() {}
 
 // REVISIT: enter and leave only call the base's (tail calls); why they exist is not known.
-void StatisticsPageScreen::enter(int arg) {
-    FrontEndScreen::enter(arg);
+void StatisticsPageScreen::enter(int prevState) {
+    FrontEndScreen::enter(prevState);
 }
 
-void StatisticsPageScreen::leave(int arg) {
-    FrontEndScreen::leave(arg);
+void StatisticsPageScreen::leave(int nextState) {
+    FrontEndScreen::leave(nextState);
 }
 
-void StatisticsPageScreen::updateScreen(int arg) {
+void StatisticsPageScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     s32 r = getItemMenu().ptr->update();
     // The ROM tests -1 first and puts its block last: the switch is in the `if`.

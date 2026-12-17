@@ -35,7 +35,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeSilentButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
-UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
+UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 spriteIndex);
 // REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 int compareStrings(const char* a, const char* b);
@@ -92,20 +92,20 @@ FrontEndSavedTrackScreen::FrontEndSavedTrackScreen(u32 index) : FrontEndMenuScre
 
 FrontEndSavedTrackScreen::~FrontEndSavedTrackScreen() {}
 
-void FrontEndSavedTrackScreen::enter(int arg) {
-    FrontEndMenuScreen::enter(arg);
+void FrontEndSavedTrackScreen::enter(int prevState) {
+    FrontEndMenuScreen::enter(prevState);
     sortOrder = 0;
     envFilter = 0;
 }
 
-void FrontEndSavedTrackScreen::leave(int arg) {
+void FrontEndSavedTrackScreen::leave(int nextState) {
     sortButton = (MenuNode*)0;
     filterButton = (MenuNode*)0;
     nameText = (TextNode*)0;
     dateText = (TextNode*)0;
     environmentText = (TextNode*)0;
     blocksText = (TextNode*)0;
-    FrontEndMenuScreen::leave(arg);
+    FrontEndMenuScreen::leave(nextState);
 }
 
 void FrontEndSavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -185,12 +185,12 @@ void FrontEndSavedTrackScreen::onOtherResult(s32 r) {
     }
 }
 
-void FrontEndSavedTrackScreen::onSelectionChanged(int i) {
-    showItemDetails(i);
+void FrontEndSavedTrackScreen::onSelectionChanged(int itemIndex) {
+    showItemDetails(itemIndex);
 }
 
-void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
-    if (menuItems.size() == 0 || itemRows.size() == 0 || i >= menuItems.size()) {
+void FrontEndSavedTrackScreen::showItemDetails(u32 menuItemIndex) {
+    if (menuItems.size() == 0 || itemRows.size() == 0 || menuItemIndex >= menuItems.size()) {
         nameText->setText("");
         dateText->setText("");
         environmentText->setText("");
@@ -198,7 +198,7 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
         return;
     }
     TextTable* t = textTable;
-    FrontEndMenuItem* e = &menuItems[i];
+    FrontEndMenuItem* e = &menuItems[menuItemIndex];
     s32 kind = (e->unk_14 >> 2) & 7;
     u8 platform = 0;
     char blocks[0x100];

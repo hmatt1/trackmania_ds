@@ -40,7 +40,7 @@ extern EditorUi* editorUi;
 extern UiSpriteTable* uiSpriteTable;
 
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
-Unk_Ptr<Font> getFont(UiFactory* m, int i);
+Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeBButton(UiSpriteTable* p, int i);
@@ -89,8 +89,8 @@ struct TrackSettingsScreen : MenuScreen {
     u8 multilapStart;  // EVIDENCE: makeMenus: the grid's start piece is a multilap one (trackPieceIsMultilap); without it the laps choice is locked and lapCount is 1. Was unk_10B.
 
     TrackSettingsScreen();
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     virtual BOOL onBack();
     virtual void onConfirmNoItem();
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
@@ -124,7 +124,7 @@ static void Unk_020c4580_time(fx32 time, char* buf);
 
 TrackSettingsScreen::TrackSettingsScreen() : MenuScreen(0x6d), confirmed(0) {}
 
-void TrackSettingsScreen::leave(int arg) {
+void TrackSettingsScreen::leave(int nextState) {
     if (confirmed != 0) {
         TrackInfo* s = &raceTrack->trackInfo;
         s->difficulty = difficultyChoice->choice;
@@ -147,7 +147,7 @@ void TrackSettingsScreen::leave(int arg) {
         }
         Unk_020c4580_setMode(&s->lapCount);
     }
-    MenuScreen::leave(arg);
+    MenuScreen::leave(nextState);
 }
 
 void TrackSettingsScreen::onConfirmNoItem() {
@@ -160,9 +160,9 @@ BOOL TrackSettingsScreen::onBack() {
     return 1;
 }
 
-void TrackSettingsScreen::update(int arg) {
-    editorUiBlinkMeter(editorUi, arg);
-    MenuScreen::update(arg);
+void TrackSettingsScreen::update(int frames) {
+    editorUiBlinkMeter(editorUi, frames);
+    MenuScreen::update(frames);
     s32 id;
     // The selected node's id. The node is released right after its pointer was read: the ROM decrements through a
     // second read of the pointer and tests the count through the first (Unk_020ba574_Ptr, src/unk_0208a960.h).

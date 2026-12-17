@@ -102,7 +102,7 @@ struct FixedCameraEntry {
     fx32 fov;
 
     FixedCameraEntry() {}
-    FixedCameraEntry(const VecFx32& p, fx32 f) : pos(p), fov(f) {}
+    FixedCameraEntry(const VecFx32& p, fx32 fov_) : pos(p), fov(fov_) {}
     FixedCameraEntry(const FixedCameraEntry& o) {
         pos.x = o.pos.x;
         pos.y = o.pos.y;
@@ -155,7 +155,7 @@ extern fx32 frameTime;
 extern RaceSetup* raceSetup;
 
 void mtxInterpolate43(MtxFx43* dst, const MtxFx43* a, const MtxFx43* b, fx32 t);
-void profileSetCamera(void* p, u32 i, s32 v);
+void profileSetCamera(void* p, u32 cameraIndex, s32 v);
 
 void cameraManagerSetSwitchEnabled(CameraManager* self, u8 allow);
 s32 cameraManagerGetChosenKind(CameraManager* self);
@@ -164,7 +164,7 @@ void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov);
 void cameraManagerHandleSwitchButton(CameraManager* self);
 void cameraManagerAddFixedCamera(CameraManager* self, const NameId<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov);
 s32 cameraManagerGetMainKind(CameraManager* self);
-CameraController* cameraManagerGetCamera(CameraManager* self, int i);
+CameraController* cameraManagerGetCamera(CameraManager* self, int cameraIndex);
 void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed);
 void cameraManagerSwitchTo(CameraManager* self, s32 kind, BOOL reset);
 void cameraManagerActivate(CameraManager* self, s32 kind, BOOL instant, fx32 speed);
@@ -323,9 +323,9 @@ void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed) {
     cameraManagerActivate(self, kind, FALSE, speed);
 }
 
-// EVIDENCE: returns cameras[i]. Was func_ov002_0211dc34.
-CameraController* cameraManagerGetCamera(CameraManager* self, int i) {
-    return self->cameras[i];
+// EVIDENCE: returns cameras[cameraIndex]. Was func_ov002_0211dc34.
+CameraController* cameraManagerGetCamera(CameraManager* self, int cameraIndex) {
+    return self->cameras[cameraIndex];
 }
 
 // EVIDENCE: returns mainKind. Was func_ov002_0211dc30.

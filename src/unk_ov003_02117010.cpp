@@ -35,13 +35,13 @@ MenuNode* makeAButton(UiSpriteTable* p, int i);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void profileSetHotSeatName(Profile* p, u32 i, const char* s);
-Unk_Ptr<Font> getFont(UiFactory* m, int i);
+void profileSetHotSeatName(Profile* p, u32 playerIndex, const char* s);
+Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetPlayerCount(MenuState* o, s32 v);
+void menuStateSetPlayerCount(MenuState* o, s32 playerCount);
 s32 menuStateGetTrack(MenuState* o);
 
 // the name entry's (overlay 3, Thumb): the name entered, and the name to start from
@@ -68,9 +68,9 @@ struct HotSeatPlayersScreen : FrontEndScreen {
 
     HotSeatPlayersScreen();
     virtual ~HotSeatPlayersScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
@@ -89,25 +89,25 @@ static inline Profile* Unk_ov003_02117010_profile() {
 // A player's name in the profile.
 // REVISIT: the u32 index is what keeps vf8's loop from strength-reducing the address (the ROM multiplies by 11 in
 // each pass); an accessor of the profile's class is a guess.
-static inline char* Unk_ov003_02117010_name(Profile* p, u32 i) {
-    return p->hotSeatNames[i];
+static inline char* Unk_ov003_02117010_name(Profile* p, u32 playerIndex) {
+    return p->hotSeatNames[playerIndex];
 }
 
 HotSeatPlayersScreen::HotSeatPlayersScreen() : FrontEndScreen(0x3a), confirmed(0), editedPlayer(0), lastPlayerCountChoice(0) {}
 
 HotSeatPlayersScreen::~HotSeatPlayersScreen() {}
 
-void HotSeatPlayersScreen::enter(int arg) {
-    if (arg == 8) {
+void HotSeatPlayersScreen::enter(int prevState) {
+    if (prevState == 8) {
         Profile* p = Unk_ov003_02117010_profile();
         stateMachine->getState(8);
         profileSetHotSeatName(p, editedPlayer, nameEntryScreenGetName());
     }
-    FrontEndScreen::enter(arg);
+    FrontEndScreen::enter(prevState);
     playerCountChoice->setChoice(lastPlayerCountChoice);
 }
 
-void HotSeatPlayersScreen::leave(int arg) {
+void HotSeatPlayersScreen::leave(int nextState) {
     if (confirmed != 0) {
         MenuState* o = menuState;
         switch (playerCountChoice->choice) {
@@ -134,10 +134,10 @@ void HotSeatPlayersScreen::leave(int arg) {
             break;
         }
     }
-    FrontEndScreen::leave(arg);
+    FrontEndScreen::leave(nextState);
 }
 
-void HotSeatPlayersScreen::updateScreen(int arg) {
+void HotSeatPlayersScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();
     switch (key) {

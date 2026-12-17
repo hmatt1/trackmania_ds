@@ -46,7 +46,7 @@ void bitmapBgFlush(Visual2dTileMapContextExtended* p);
 void bitmapBgClear(Visual2dTileMapContextExtended* p);
 void bitmapBgDrawSprite(Visual2dTileMapContextExtended* p, Unk_020918c4_Sprite* q, const VecFx32* pos, int pal);
 void bitmapBgSetPixel(Visual2dTileMapContextExtended* p, int x, int y, u8 v);
-void bitmapBgSetColor(Visual2dTileMapContextExtended* p, u32 i, u16 v);
+void bitmapBgSetColor(Visual2dTileMapContextExtended* p, u32 paletteIndex, u16 v);
 u8 bitmapBgGetPixel(Visual2dTileMapContextExtended* p, int x, int y);
 }
 
@@ -251,9 +251,9 @@ void bitmapBgSetPixel(Visual2dTileMapContextExtended* p, int x, int y, u8 v) {
     p->show = 1;
 }
 
-// EVIDENCE: palette colour i = v, marking the palette to be copied. Was func_02091344.
-void bitmapBgSetColor(Visual2dTileMapContextExtended* p, u32 i, u16 v) {
-    p->palette[i] = v;
+// EVIDENCE: palette colour paletteIndex = v, marking the palette to be copied. Was func_02091344.
+void bitmapBgSetColor(Visual2dTileMapContextExtended* p, u32 paletteIndex, u16 v) {
+    p->palette[paletteIndex] = v;
     p->paletteDirty = 1;
 }
 

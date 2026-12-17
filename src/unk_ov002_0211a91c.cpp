@@ -37,8 +37,8 @@ struct HudTimer {
 
     HudTimer();
     ~HudTimer();
-    void setTime(s32 v);
-    void setDashes(int v);
+    void setTime(s32 seconds);
+    void setDashes(int dashes_);
     void update(s32 v);
     void setShown(u8 show);
     void removeSprites();
@@ -69,7 +69,7 @@ struct LapCounter {
 
     LapCounter();
     ~LapCounter();
-    void setLapCount(u32 n);
+    void setLapCount(u32 lapCount_);
     void reset();
     void setShown(u8 show);
     void destroy();
@@ -125,7 +125,7 @@ struct CountdownDisplay {
     void destroy();
     void reset();
     void update(s32 t);
-    void setShown(u8 v);
+    void setShown(u8 shown_);
 };
 
 // src/unk_020cdfec.cpp.
@@ -154,7 +154,7 @@ struct SplitTimeDisplay {
     static void getSize(Unk_Vec2* pos);
     void setAhead();
     void setBehind();
-    void setTime(fx32 t);
+    void setTime(fx32 timeValue_);
 };
 
 // The hot seat panel (src/unk_020b536c.cpp), 0x254 bytes.
@@ -219,23 +219,23 @@ extern RaceTrack* raceTrack;
 extern Progression* progression;
 extern UiFactory* uiFactory;
 
-Unk_Ptr<Font> getFont(UiFactory* m, int i);
+Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
-UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
+UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 spriteIndex);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 u32 stringLength(const char* s);
 void getPuzzleMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
 void getPlatformMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
-Unk_Ptr<Menu> raceHudGetTopTree(struct RaceHud* p);
+Unk_Ptr<Menu> raceHudGetTopTree(struct RaceHud* race);
 Unk_Vec2 hudTimerGetSize(int a);
 void hudTimerStop(HudTimer* p);
 void hudTimerStart(HudTimer* p);
 void hudTimerSetCountDown(HudTimer* p);
 void hudTimerSetCountUp(HudTimer* p);
-void hudTimerBlink(HudTimer* p, int v);
+void hudTimerBlink(HudTimer* p, int blinkFrames);
 void hudTimerReset(HudTimer* p);
 void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
 
@@ -251,7 +251,7 @@ void _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihl(SplitTimeDisplay* p, c
                                                       int e);
 }
 
-void setMapPalette(Visual2dMap* e, const Visual2dMap::H& h);
+void setMapPalette(Visual2dMap* e, const Visual2dMap::H& paletteName);
 
 // ---- the unit ----
 
@@ -369,17 +369,17 @@ extern "C" RaceHud* raceHud;
 RaceHud* raceHud;
 
 extern "C" {
-void raceHudShowCountdownBacking(RaceHud* p, u8 v);
+void raceHudShowCountdownBacking(RaceHud* p, u8 showCountdown);
 void getTrackName(char* buf, u32 size);
 void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize);
-void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
-void getNextTargetTime(s32 a, s32 b, s32 c, s32 v, s32* out, s32* idx);
-void getGhostFinishTimes(s32* a, s32* b, s32* c);
+void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
+void getNextTargetTime(s32 bronze, s32 silver, s32 gold, s32 best, s32* out, s32* idx);
+void getGhostFinishTimes(s32* bronze, s32* silver, s32* gold);
 void raceHudSetupTargets(RaceHud* p);
-void raceHudSetGhostChoice(RaceHud* p, s32 v);
+void raceHudSetGhostChoice(RaceHud* p, s32 ghostChoice);
 void raceHudHideBottom(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
-void raceHudHideTop(RaceHud* p);
+void raceHudHideTop(RaceHud* race);
 void raceHudShowTop(RaceHud* p);
 void raceHudUpdateLetterbox(RaceHud* p);
 void raceHudUpdateNetIcon(RaceHud* p);
@@ -1031,27 +1031,27 @@ void raceHudShowTop(RaceHud* p) {
 }
 
 // EVIDENCE: topShown = 0 and hides the same (and the split times). Was func_ov002_0211b50c.
-void raceHudHideTop(RaceHud* p) {
-    p->topShown = 0;
-    p->topTree->setNodesVisible(p->topShown);
-    Unk_Ptr<MenuNode> n = raceHudGetTopTree(p)->findNode(31337);
+void raceHudHideTop(RaceHud* race) {
+    race->topShown = 0;
+    race->topTree->setNodesVisible(race->topShown);
+    Unk_Ptr<MenuNode> n = raceHudGetTopTree(race)->findNode(31337);
     if (n.ptr) {
         n->setVisible(1);
     }
     // The ROM hides the two counters twice (the first time only when they are shown).
-    if (p->splitShown) {
-        p->splitTime.setShown(0);
-        p->splitDiff.setShown(0);
+    if (race->splitShown) {
+        race->splitTime.setShown(0);
+        race->splitDiff.setShown(0);
     }
-    p->splitTime.setShown(0);
-    p->splitDiff.setShown(0);
-    p->splitShown = 0;
-    p->backing->showSplit = p->splitShown;
-    p->backingVisual->visible = 0;
-    p->messages.setShown(0);
-    p->countdown.setShown(0);
-    p->lapCounter.setShown(0);
-    p->speedometer.setShown(0);
+    race->splitTime.setShown(0);
+    race->splitDiff.setShown(0);
+    race->splitShown = 0;
+    race->backing->showSplit = race->splitShown;
+    race->backingVisual->visible = 0;
+    race->messages.setShown(0);
+    race->countdown.setShown(0);
+    race->lapCounter.setShown(0);
+    race->speedometer.setShown(0);
 }
 
 // EVIDENCE: bottomShown = 1 and shows bottomTree, bottomBackground, the clock or targets/retries, the track
@@ -1106,8 +1106,8 @@ void raceHudHideBottom(RaceHud* p) {
 
 // EVIDENCE: GhostSelectScreen::leave passes its chosen item ("GhostAll" .. "GhostNone"); raceHudSetupTargets
 //   picks the target from it. Was func_ov002_0211b318.
-void raceHudSetGhostChoice(RaceHud* p, s32 v) {
-    p->ghostChoice = v;
+void raceHudSetGhostChoice(RaceHud* p, s32 ghostChoice) {
+    p->ghostChoice = ghostChoice;
 }
 
 // EVIDENCE: sets targetPanel's best (the saved record) and target (the medal time of ghostChoice, or the next
@@ -1220,80 +1220,80 @@ void raceHudSetupTargets(RaceHud* p) {
     p->targetPanel.targetTime.setTime(out);
 }
 
-// REVISIT: a helper for the three players' times: `i < unk_28` with a constant i keeps the ROM's unsigned compare
+// REVISIT: a helper for the three players' times: `ghostIndex < unk_28` with a constant ghostIndex keeps the ROM's unsigned compare
 // (`cmp; bls`) where `unk_28 > 0` becomes `beq`.
-static inline void Unk_0212e5c0_best(PlayerManager* pl, u32 i, s32* out) {
-    if (i < pl->ghostCount && playerManagerGetGhost(pl, i)->recording) {
-        *out = playerManagerGetGhost(pl, i)->recording->finishTime;
+static inline void Unk_0212e5c0_best(PlayerManager* pl, u32 ghostIndex, s32* out) {
+    if (ghostIndex < pl->ghostCount && playerManagerGetGhost(pl, ghostIndex)->recording) {
+        *out = playerManagerGetGhost(pl, ghostIndex)->recording->finishTime;
     }
 }
 
 // EVIDENCE: the finish times (recording unk_B0) of ghosts 0, 1, 2 (bronze, silver, gold: see
 //   RaceResultScreen::getRaceMedal). Was func_ov002_0211ad24.
-void getGhostFinishTimes(s32* a, s32* b, s32* c) {
+void getGhostFinishTimes(s32* bronze, s32* silver, s32* gold) {
     PlayerManager* pl = playerManager;
-    Unk_0212e5c0_best(pl, 0, a);
-    Unk_0212e5c0_best(pl, 1, b);
-    Unk_0212e5c0_best(pl, 2, c);
+    Unk_0212e5c0_best(pl, 0, bronze);
+    Unk_0212e5c0_best(pl, 1, silver);
+    Unk_0212e5c0_best(pl, 2, gold);
 }
 
-// EVIDENCE: given the three medal times (bronze a, silver b, gold c) and a best time v, the first one v does not
-//   beat and its index (v itself once gold is beaten). Was func_ov002_0211aca8.
-void getNextTargetTime(s32 a, s32 b, s32 c, s32 v, s32* out, s32* idx) {
-    if (v == 0) {
-        *out = a;
+// EVIDENCE: given the three medal times (bronze, silver, gold) and a best time, the first one best does not
+//   beat and its index (best itself once gold is beaten). Was func_ov002_0211aca8.
+void getNextTargetTime(s32 bronze, s32 silver, s32 gold, s32 best, s32* out, s32* idx) {
+    if (best == 0) {
+        *out = bronze;
         *idx = 0;
         return;
     }
-    if (v > a) {
-        *out = a;
+    if (best > bronze) {
+        *out = bronze;
         *idx = 0;
         return;
     }
-    if (v > b) {
-        *out = b;
+    if (best > silver) {
+        *out = silver;
         *idx = 1;
         return;
     }
-    if (v > c) {
-        *out = c;
+    if (best > gold) {
+        *out = gold;
         *idx = 2;
         return;
     }
-    *out = v;
+    *out = best;
     *idx = 2;
 }
 
 // EVIDENCE: the pause, result and ghost select screens call it on entering (1, 0, 1) and leaving (0, b, c): with
 //   `a` it shows topStrip and hides the top HUD; else it hides the strip (now with b, after 2 frames without) and
 //   shows the top HUD again with c. Was func_ov002_0211ab18.
-void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c) {
-    if (p->topStrip.ptr) {
-        p->topStripHideFrames = 0;
+void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c) {
+    if (race->topStrip.ptr) {
+        race->topStripHideFrames = 0;
         if (a == 0) {
             if (b == 0) {
-                p->topStripHideFrames = 2;
+                race->topStripHideFrames = 2;
             } else {
-                p->topStrip->visible = 0;
+                race->topStrip->visible = 0;
             }
         } else {
-            p->topStrip->visible = 1;
+            race->topStrip->visible = 1;
         }
     }
     if (a) {
-        raceHudHideTop(p);
+        raceHudHideTop(race);
     } else if (c) {
-        raceHudShowTop(p);
+        raceHudShowTop(race);
     }
     if (a == 0) {
-        if (p->countdownShown && c) {
-            p->countdown.setShown(1);
+        if (race->countdownShown && c) {
+            race->countdown.setShown(1);
         }
     } else {
-        p->countdown.setShown(0);
+        race->countdown.setShown(0);
     }
     if (a) {
-        p->messages.setShown(0);
+        race->messages.setShown(0);
     }
 }
 
@@ -1358,9 +1358,9 @@ void getTrackName(char* buf, u32 size) {
 
 // EVIDENCE: sets backing's showCountdown; NetworkPanel (src/unk_020c6010.cpp) calls it with 1 when it shows its
 //   countdown digits and 0 when it hides them. Was func_ov002_0211a91c.
-void raceHudShowCountdownBacking(RaceHud* p, u8 v) {
+void raceHudShowCountdownBacking(RaceHud* p, u8 showCountdown) {
     if (p->backing.ptr) {
-        p->backing->showCountdown = v;
+        p->backing->showCountdown = showCountdown;
     }
 }
 

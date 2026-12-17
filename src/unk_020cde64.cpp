@@ -18,10 +18,10 @@
 extern "C" {
 BOOL yesNoQueryAnsweredYes();
 void yesNoQuerySetTitle(const char* s);
-void yesNoQueryShowTitle(int a);
+void yesNoQueryShowTitle(int showTitle);
 void yesNoQuerySetMessage(const char* s);
-void yesNoQueryShowMessage(int a);
-void yesNoQuerySetEditorBackground(int a);
+void yesNoQueryShowMessage(int showMessage);
+void yesNoQuerySetEditorBackground(int editorBackground);
 }
 
 // ---- the unit ----
@@ -36,37 +36,37 @@ struct SaveGhostQueryScreen : GameState {
     SaveGhostQueryScreen();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
     virtual ~SaveGhostQueryScreen() {}
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
 
     // EVIDENCE: setEntry: the instance's entry (SaveGhostScreen: its chosen or blank slot entry, -1). Was
     //   func_020cdf80.
-    static void setEntry(s32 v);
+    static void setEntry(s32 entry);
 };
 
 SaveGhostQueryScreen::SaveGhostQueryScreen() : GameState(0x73, 2), returnState(0x98), entry(-1) {}
 
-void SaveGhostQueryScreen::setEntry(s32 v) {
-    ((SaveGhostQueryScreen*)stateMachine->getState(0x73))->entry = v;
+void SaveGhostQueryScreen::setEntry(s32 entry) {
+    ((SaveGhostQueryScreen*)stateMachine->getState(0x73))->entry = entry;
 }
 
-void SaveGhostQueryScreen::enter(int arg) {
-    if (arg == 0x51) {
+void SaveGhostQueryScreen::enter(int prevState) {
+    if (prevState == 0x51) {
         if (yesNoQueryAnsweredYes()) {
             entry = -1;
         }
         stateMachine->setNextState(returnState);
         return;
     }
-    if (arg == 0x72) {
+    if (prevState == 0x72) {
         if (entry != -1) {
             entry = -1;
         }
         stateMachine->setNextState(returnState);
         return;
     }
-    returnState = arg;
+    returnState = prevState;
     entry = -1;
     yesNoQuerySetTitle("CustomDataSaveGhostTitle");
     yesNoQueryShowTitle(1);
@@ -76,8 +76,8 @@ void SaveGhostQueryScreen::enter(int arg) {
     stateMachine->setNextState(0x51);
 }
 
-void SaveGhostQueryScreen::leave(int arg) {}
+void SaveGhostQueryScreen::leave(int nextState) {}
 
-void SaveGhostQueryScreen::update(int arg) {
+void SaveGhostQueryScreen::update(int frames) {
     stateMachine->setNextState(0x72);
 }

@@ -35,8 +35,8 @@ struct ProfileView {
 struct LoadSaveState : GameState {
     LoadSaveState();
     virtual ~LoadSaveState();
-    virtual void enter(int arg);
-    virtual void update(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
 };
 
 LoadSaveState::LoadSaveState() : GameState(3, -1) {
@@ -45,10 +45,10 @@ LoadSaveState::LoadSaveState() : GameState(3, -1) {
 LoadSaveState::~LoadSaveState() {
 }
 
-void LoadSaveState::enter(int arg) {
-    if (arg == 0x23) {
+void LoadSaveState::enter(int prevState) {
+    if (prevState == 0x23) {
         saveScreenStart(3, 0, 1, 3);
-    } else if (arg == 0x55) {
+    } else if (prevState == 0x55) {
         SaveTables* tables = saveTables;
         if (tables->unk_01 != 0) {
             ProfileView* rec = (ProfileView*)tables->tables[tables->profile * 3].table;
@@ -64,6 +64,6 @@ void LoadSaveState::enter(int arg) {
 
 // REVISIT: vf4 is ARM code in the ROM (the rest is Thumb); why the original had it in a code32 block is not known.
 #include <nitro/code32.h>
-void LoadSaveState::update(int arg) {
+void LoadSaveState::update(int frames) {
 }
 #include <nitro/codereset.h>

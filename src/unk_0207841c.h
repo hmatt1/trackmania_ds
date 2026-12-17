@@ -37,8 +37,8 @@ void paletteSlotsRelease(PaletteSlots* p, s32 i);
 // EVIDENCE: copies 16 colours from src into the first free slot (slot 0 only when any), records key/id, count 1.
 //   Was func_02078308.
 s32 paletteSlotsAdd(PaletteSlots* p, void* key, s32 id, const void* src, u8 any);
-// EVIDENCE: the slot holding palette i of q, counted up, or paletteSlotsAdd of its colours. Was func_02078394.
-s32 paletteSlotsAcquire(PaletteSlots* p, MapPalette* q, int i, u8 b);
+// EVIDENCE: the slot holding palette id of key, counted up, or paletteSlotsAdd of its colours. Was func_02078394.
+s32 paletteSlotsAcquire(PaletteSlots* p, MapPalette* key, int id, u8 b);
 // EVIDENCE: clears the palette memory pointer (setDisplayMode, before setting up the new mode). Was func_020783d4.
 void paletteSlotsClose(PaletteSlots* p);
 // EVIDENCE: all slots free on palette memory pltt (setDisplayMode: HW_BG_PLTT, HW_DB_BG_PLTT, HW_OBJ_PLTT,

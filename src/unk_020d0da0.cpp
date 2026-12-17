@@ -103,18 +103,18 @@ void SavedTracks::getInfo(int a, TrackInfo* out) {
 
 // EVIDENCE: reads track a's data (readCopy); when the first copy fails its check (3) the second is read and kept for
 //   repairCopy, and when both fail the slot is freed. Was func_020d18e8.
-u8* SavedTracks::readTrack(int a, u16* size, s32* error) {
+u8* SavedTracks::readTrack(int repairSlot_, u16* size, s32* error) {
     needsRepair = 0;
-    u8* p = readCopy(a, size, error, FALSE);
+    u8* p = readCopy(repairSlot_, size, error, FALSE);
     if (*error == 3) {
-        p = readCopy(a, size, error, TRUE);
+        p = readCopy(repairSlot_, size, error, TRUE);
         if (*error == 0) {
             needsRepair = 1;
-            repairSlot = a;
+            repairSlot = repairSlot_;
             repairSize = *size;
             memcpy(backupBuffer, p, *size);
         } else {
-            savedTrackSlotsClear(saveTables->tables[9].table, a);
+            savedTrackSlotsClear(saveTables->tables[9].table, repairSlot_);
         }
     }
     return p;
@@ -153,14 +153,14 @@ u8* SavedTracks::readCopy(int a, u16* size, s32* error, u8 second) {
     return trackBuffer;
 }
 
-// EVIDENCE: takes n bytes of a packed track for slot a (savedTrackSlotsSet), parses its header into infos and keeps the
+// EVIDENCE: takes pendingSize_ bytes of a packed track for slot a (savedTrackSlotsSet), parses its header into infos and keeps the
 //   data for writeTrack. Was func_020d174c.
-void SavedTracks::storeTrack(int a, u32 n, const u8* src) {
-    u32 idx = savedTrackSlotsSet(saveTables->tables[9].table, a, n);
+void SavedTracks::storeTrack(int a, u32 pendingSize_, const u8* src) {
+    u32 idx = savedTrackSlotsSet(saveTables->tables[9].table, a, pendingSize_);
     parseInfo(src, &infos[idx]);
-    memcpy(trackBuffer, src, n);
+    memcpy(trackBuffer, src, pendingSize_);
     pendingIndex = idx;
-    pendingSize = n;
+    pendingSize = pendingSize_;
 }
 
 // EVIDENCE: writes storeTrack's data to both copies of its slot (SaveWriter); 1 on a failure. Was func_020d1584.

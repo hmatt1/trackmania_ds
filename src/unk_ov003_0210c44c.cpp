@@ -46,13 +46,13 @@ struct ShareMenuScreen : FrontEndMenuScreen {
 
     ShareMenuScreen();
     virtual ~ShareMenuScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "Frontend/Screen/MultiPlayerTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual BOOL onItemChosen(int i);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
@@ -62,12 +62,12 @@ ShareMenuScreen::ShareMenuScreen() : FrontEndMenuScreen(0x38) {}
 
 ShareMenuScreen::~ShareMenuScreen() {}
 
-void ShareMenuScreen::enter(int arg) {
-    FrontEndMenuScreen::enter(arg);
+void ShareMenuScreen::enter(int prevState) {
+    FrontEndMenuScreen::enter(prevState);
 }
 
-void ShareMenuScreen::leave(int arg) {
-    FrontEndMenuScreen::leave(arg);
+void ShareMenuScreen::leave(int nextState) {
+    FrontEndMenuScreen::leave(nextState);
 }
 
 void ShareMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
@@ -96,7 +96,7 @@ void ShareMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout
     p->wraps = 1;
 }
 
-BOOL ShareMenuScreen::onItemChosen(int i) {
+BOOL ShareMenuScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 
@@ -107,7 +107,7 @@ void ShareMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(toNodePtr(title.ptr));
 }
 
-void ShareMenuScreen::updateScreen(int arg) {
-    FrontEndMenuScreen::updateScreen(arg);
+void ShareMenuScreen::updateScreen(int frames) {
+    FrontEndMenuScreen::updateScreen(frames);
 }
 

@@ -44,10 +44,10 @@ struct FrontEndMenuItem {
     Unk_Vec2 spritePos;  // EVIDENCE: and its place. Was unk_34.
 
     // 0x021111e0 (overlay 3, Thumb): unk_14, hasExtraText and extraTextPos..spritePos are set to 0.
-    FrontEndMenuItem(const char* name, u32 a, u32 b, u32 c, u8 d, s32 e);
+    FrontEndMenuItem(const char* name, u32 a, u32 b, u32 c, u8 changesMode_, s32 entryIndex_);
     // 0x021111b4 (overlay 3, Thumb): as above with name stored as it is (the profile select's profile names).
     // REVISIT: the overload's parameter type (char*) is a stand-in.
-    FrontEndMenuItem(char* name, u32 a, u32 b, u32 c, u8 d, s32 e);
+    FrontEndMenuItem(char* name, u32 a, u32 b, u32 c, u8 changesMode_, s32 entryIndex_);
 };
 
 #endif

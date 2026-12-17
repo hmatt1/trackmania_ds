@@ -110,7 +110,7 @@ struct CameraTargetView {
 
 struct RetriesPanel {
     u8 unk_00[0x30];
-    void setRetries(s32 v);
+    void setRetries(s32 retries_);
 };
 
 // The HUD (src/unk_ov002_0212e5c0.h's RaceHud); retriesPanel is an RetriesPanel.
@@ -154,7 +154,7 @@ void saveScreenShowResult(s32 error, int b, int c, int d);
 void audioManagerUpdate(AudioManager* p);
 void padInputUpdate(PadInput* p);
 s32 cameraManagerGetMainKind(void* self);
-void trackPieceSetCollision(void* p, int a);
+void trackPieceSetCollision(void* p, int collisionEnabled);
 void raceTrackRestart(RaceTrack* p, BOOL a);
 void carAudioPlayHorn(CarAudio* self);
 void playerManagerUpdateAll(PlayerManagerView* self, int arg);

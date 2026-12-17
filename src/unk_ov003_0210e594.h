@@ -34,9 +34,9 @@ struct CarViewerScreen : GameState {
 
     CarViewerScreen(u32 index);
     virtual ~CarViewerScreen();
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     // EVIDENCE: called right after loadCarModel (requestCar at once, update after the fade); empty here,
     //   VehicleSelectScreen writes the car's name and colour. Was vf7.
     virtual void onCarLoaded();
@@ -47,7 +47,7 @@ struct CarViewerScreen : GameState {
     // EVIDENCE: sets fadingOut (onFadedOut follows), fades to white (brightnessFadeToWhite) and, when fade, the music
     //   out; VehicleSelectScreen calls it when leaving. Was func_0210de8c.
     void fadeOut(BOOL fade);
-    void requestCar(const Unk_020069b8& name, s32 a, s32 b);
+    void requestCar(const Unk_020069b8& name, s32 requestedLod_, s32 requestedSkin_);
     void loadCarModel(Unk_020069b8& name, s32 a, s32 b);
 };
 

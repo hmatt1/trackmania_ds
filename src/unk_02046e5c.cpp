@@ -83,7 +83,7 @@ extern s32 loadingPaletteLevel;
 void beginOamFrame(void);
 void flushOam(int a);
 void hblankHandler(void);
-int drawVisual3dContext(Visual3dContext* p, u32 frame, u32 camera, BOOL a);
+int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, u32 camera, BOOL a);
 void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v);
 void loadQueuedTextures(TextureManager* p);
 void bitmapBgFlush(Visual2dTileMapContextExtended* p);
@@ -98,7 +98,7 @@ u8* toUpperLatin1(char* str);
 void setTileMapColor(Visual2dTileMapContext* p, u8 i, u16 v);
 
 int bitmapBgGetPixel(Visual2dTileMapContextExtended* p, int x, int y);
-void bitmapBgSetColor(Visual2dTileMapContextExtended* p, u32 i, u32 b);
+void bitmapBgSetColor(Visual2dTileMapContextExtended* p, u32 paletteIndex, u32 b);
 void bitmapBgSetPixel(Visual2dTileMapContextExtended* p, int x, int y, u32 a);
 void bitmapBgClear(Visual2dTileMapContextExtended* p);
 void bitmapBgDrawSprite(Visual2dTileMapContextExtended* p, Visual2dSpriteContextFast* q, u32 pos, u32 pal);
@@ -118,7 +118,7 @@ void modelAcquireTextures(Resource<GraphicsNames>* p);
 void modelFreeTextureData(Resource<GraphicsNames>* p);
 }
 
-void setLoadingAnimDma(s32 a, s32 b, s32 c);
+void setLoadingAnimDma(s32 loadingAnimFrames_, s32 loadingAnimDest_, s32 loadingAnimSize_);
 
 // The wireless layer (src/unk_0206472c.cpp): getWirelessLayer gets or makes it, and the frame code calls its
 // per-frame step. A view with that one member.
@@ -492,10 +492,10 @@ BOOL GraphicsManager::initialize() {
     return TRUE;
 }
 
-void GraphicsManager::setMainOnBottom(u8 v) {
-    if (v != mainOnBottom) {
-        mainOnBottom = v;
-        GX_SetDispSelect(v ? GX_DISP_SELECT_SUB_MAIN : GX_DISP_SELECT_MAIN_SUB);
+void GraphicsManager::setMainOnBottom(u8 mainOnBottom_) {
+    if (mainOnBottom_ != mainOnBottom) {
+        mainOnBottom = mainOnBottom_;
+        GX_SetDispSelect(mainOnBottom_ ? GX_DISP_SELECT_SUB_MAIN : GX_DISP_SELECT_MAIN_SUB);
     }
 }
 
@@ -804,16 +804,16 @@ CharArea* GraphicsManager::getCharArea(int a, int i) {
     return mainCharAreas[i];
 }
 
-PaletteSlots* GraphicsManager::getBgPalette(int i) {
-    return &bgPalettes[i];
+PaletteSlots* GraphicsManager::getBgPalette(int bgPaletteIndex) {
+    return &bgPalettes[bgPaletteIndex];
 }
 
-PaletteSlots* GraphicsManager::getObjPalette(int i) {
-    return &objPalettes[i];
+PaletteSlots* GraphicsManager::getObjPalette(int objPaletteIndex) {
+    return &objPalettes[objPaletteIndex];
 }
 
-ObjVramAllocator* GraphicsManager::getObjVram(int i) {
-    return &objVram[i];
+ObjVramAllocator* GraphicsManager::getObjVram(int objVramIndex) {
+    return &objVram[objVramIndex];
 }
 
 // ======== ITCM (0x01ff842c .. 0x01ff9748) ========
@@ -1176,9 +1176,9 @@ void GraphicsManager::setupCamera(Camera* c, Layer* v) {
 
 #include <nitro/codereset.h>
 
-void GraphicsManager::setLight(int i, const VecFx32* a, const FxColor* b) {
-    NNS_G3dGlbLightVector((GXLightId)i, (fx16)a->x, (fx16)a->y, (fx16)a->z);
-    NNS_G3dGlbLightColor((GXLightId)i, GX_RGB(b->r / 0x84, b->g / 0x84, b->b / 0x84));
+void GraphicsManager::setLight(int lightID, const VecFx32* a, const FxColor* b) {
+    NNS_G3dGlbLightVector((GXLightId)lightID, (fx16)a->x, (fx16)a->y, (fx16)a->z);
+    NNS_G3dGlbLightColor((GXLightId)lightID, GX_RGB(b->r / 0x84, b->g / 0x84, b->b / 0x84));
 }
 
 #include <nitro/itcm_end.h>
@@ -1685,11 +1685,11 @@ u8 GraphicsManager::getMaterialColors(u32 i, FxColor* a, FxColor* b, FxColor* c)
     return materialLights[i];
 }
 
-void GraphicsManager::setFog(u32 a, FxColor color, s32 b, int c) {
+void GraphicsManager::setFog(u32 fogEnabled_, FxColor color, s32 fogSlope_, int fogOffset_) {
     G3X_SetFogColor(GX_RGB(color.r / 0x84, color.g / 0x84, color.b / 0x84), 0);
-    fogEnabled = a;
-    fogSlope = b;
-    fogOffset = c;
+    fogEnabled = fogEnabled_;
+    fogSlope = fogSlope_;
+    fogOffset = fogOffset_;
 }
 
 void GraphicsManager::loadFont() {
@@ -1939,16 +1939,16 @@ void GraphicsManager::printSubCentered(int y, int color, const char* fmt, ...) {
     printSub(16 - (len >> 1), y, color, buf);
 }
 
-void GraphicsManager::setMainTextScroll(s32 a, s32 b) {
+void GraphicsManager::setMainTextScroll(s32 mainTextScrollX_, s32 mainTextScrollY_) {
     textScrollPending[0] = 1;
-    mainTextScrollX = a;
-    mainTextScrollY = b;
+    mainTextScrollX = mainTextScrollX_;
+    mainTextScrollY = mainTextScrollY_;
 }
 
-void GraphicsManager::setSubTextScroll(s32 a, s32 b) {
+void GraphicsManager::setSubTextScroll(s32 subTextScrollX_, s32 subTextScrollY_) {
     textScrollPending[1] = 1;
-    subTextScrollX = a;
-    subTextScrollY = b;
+    subTextScrollX = subTextScrollX_;
+    subTextScrollY = subTextScrollY_;
 }
 
 void GraphicsManager::flushTextMaps() {
@@ -2002,26 +2002,26 @@ void GraphicsManager::setBlendAlpha(u32 plane1, s32 plane2OrBrightness, s32 c, s
     }
 }
 
-void GraphicsManager::setBrightness(u32 plane1, s32 b, BOOL sub) {
-    b = (b << 4) >> 12;
+void GraphicsManager::setBrightness(u32 plane1, s32 plane2OrBrightness, BOOL sub) {
+    plane2OrBrightness = (plane2OrBrightness << 4) >> 12;
     if (sub) {
         blends[1].brightnessPending = 1;
         blends[1].alphaPending = 0;
         blends[1].plane1 = plane1;
-        blends[1].plane2OrBrightness = b;
+        blends[1].plane2OrBrightness = plane2OrBrightness;
     } else {
         blends[0].brightnessPending = 1;
         blends[0].alphaPending = 0;
         blends[0].plane1 = plane1;
-        blends[0].plane2OrBrightness = b;
+        blends[0].plane2OrBrightness = plane2OrBrightness;
     }
 }
 
-void GraphicsManager::setLoadingSprites(Visual2dSprite** objs, u32 n, int mode, u8 flag) {
-    for (u32 i = 0; i < n; i++) {
+void GraphicsManager::setLoadingSprites(Visual2dSprite** objs, u32 count, int mode, u8 flag) {
+    for (u32 i = 0; i < count; i++) {
         loadingSprites[i] = objs[i];
     }
-    if (n != 0) {
+    if (count != 0) {
         G2_SetBlendBrightness(63, 16);
         OS_WaitVBlankIntr();
         if (flag) {
@@ -2030,7 +2030,7 @@ void GraphicsManager::setLoadingSprites(Visual2dSprite** objs, u32 n, int mode, 
             clearSpritePalette(0);
         }
         G3_SwapBuffers(GX_SORTMODE_MANUAL, GX_BUFFERMODE_W);
-        for (u32 i = 0; i < n; i++) {
+        for (u32 i = 0; i < count; i++) {
             if (loadingSprites[i]) {
                 Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)loadingSprites[i]->context;
                 if (q == 0) {
@@ -2194,14 +2194,14 @@ void GraphicsManager::setLoadingSprites(Visual2dSprite** objs, u32 n, int mode, 
     }
 }
 
-void GraphicsManager::setLoadingSpriteCell(int i, s32 v) {
-    if (i >= 0 && i < sizeof(loadingSprites) / sizeof(loadingSprites[0])) {
-        Visual2dSprite* o = loadingSprites[i];
+void GraphicsManager::setLoadingSpriteCell(int loadingSpriteIndex, s32 cell) {
+    if (loadingSpriteIndex >= 0 && loadingSpriteIndex < sizeof(loadingSprites) / sizeof(loadingSprites[0])) {
+        Visual2dSprite* o = loadingSprites[loadingSpriteIndex];
         if (o != 0) {
             Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)o->context;
             if (q != 0) {
                 o->animated = 0;
-                o->cell = v;
+                o->cell = cell;
                 q->drawSprite();
             }
         }
@@ -2330,38 +2330,38 @@ void GraphicsManager::flushCanvas() {
     }
 }
 
-void GraphicsManager::addSpriteToAffineLayer(Visual2dMapView* a, Visual2dSprite* b, u32 c, u8 d) {
-    addSpriteToAffineMap(a->getContext(), b->getContext(), c, d);
+void GraphicsManager::addSpriteToAffineLayer(Visual2dMapView* a, Visual2dSprite* b, u32 pos, u8 id) {
+    addSpriteToAffineMap(a->getContext(), b->getContext(), pos, id);
 }
 
-void GraphicsManager::drawSpriteToBitmap(Visual2dSprite* obj, u32 a, u32 b) {
+void GraphicsManager::drawSpriteToBitmap(Visual2dSprite* obj, u32 pos, u32 pal) {
     Visual2dSpriteContextFast* q = obj->getContext();
     if (bitmapBgs[obj->screen] != 0) {
-        bitmapBgDrawSprite(bitmapBgs[obj->screen], q, a, b);
+        bitmapBgDrawSprite(bitmapBgs[obj->screen], q, pos, pal);
     }
 }
 
-void GraphicsManager::clearBitmap(int i) {
-    if (bitmapBgs[i] != 0) {
-        bitmapBgClear(bitmapBgs[i]);
+void GraphicsManager::clearBitmap(int bitmapBgIndex) {
+    if (bitmapBgs[bitmapBgIndex] != 0) {
+        bitmapBgClear(bitmapBgs[bitmapBgIndex]);
     }
 }
 
-void GraphicsManager::setBitmapPixel(const VecFx32* pos, u32 a, int i) {
-    if (bitmapBgs[i] != 0) {
-        bitmapBgSetPixel(bitmapBgs[i], pos->x >> 12, pos->y >> 12, a);
+void GraphicsManager::setBitmapPixel(const VecFx32* pos, u32 a, int bitmapBgIndex) {
+    if (bitmapBgs[bitmapBgIndex] != 0) {
+        bitmapBgSetPixel(bitmapBgs[bitmapBgIndex], pos->x >> 12, pos->y >> 12, a);
     }
 }
 
-void GraphicsManager::setBitmapColor(u32 a, u32 b, int i) {
-    if (bitmapBgs[i] != 0) {
-        bitmapBgSetColor(bitmapBgs[i], a, b);
+void GraphicsManager::setBitmapColor(u32 a, u32 b, int bitmapBgIndex) {
+    if (bitmapBgs[bitmapBgIndex] != 0) {
+        bitmapBgSetColor(bitmapBgs[bitmapBgIndex], a, b);
     }
 }
 
-int GraphicsManager::getBitmapPixel(const VecFx32* pos, int i) {
-    if (bitmapBgs[i] != 0) {
-        return bitmapBgGetPixel(bitmapBgs[i], pos->x >> 12, pos->y >> 12);
+int GraphicsManager::getBitmapPixel(const VecFx32* pos, int bitmapBgIndex) {
+    if (bitmapBgs[bitmapBgIndex] != 0) {
+        return bitmapBgGetPixel(bitmapBgs[bitmapBgIndex], pos->x >> 12, pos->y >> 12);
     }
     return 0;
 }
@@ -2375,15 +2375,15 @@ BOOL GraphicsManager::func_020485b0() {
 
 // ======== 0x0204820c .. 0x02046db4 ========
 
-void GraphicsManager::setLinePalette(u32 a, int b, const NameId<MapNames>& id, u8 sub) {
-    if (a == 0) {
-        a = 0x200;
+void GraphicsManager::setLinePalette(u32 line, int paletteIndex, const NameId<MapNames>& id, u8 sub) {
+    if (line == 0) {
+        line = 0x200;
     }
     u16* pal = sub ? bgPalettes[1].paletteMemory : bgPalettes[0].paletteMemory;
     LinePaletteTransfer* found = 0;
     BOOL same = FALSE;
     for (u32 i = 0; i < 3; i++) {
-        if (a == linePaletteTransfers[i].line && b == linePaletteTransfers[i].paletteIndex && linePaletteTransfers[i].dst == pal + b * 16) {
+        if (line == linePaletteTransfers[i].line && paletteIndex == linePaletteTransfers[i].paletteIndex && linePaletteTransfers[i].dst == pal + paletteIndex * 16) {
             same = TRUE;
             found = &linePaletteTransfers[i];
             break;
@@ -2409,14 +2409,14 @@ void GraphicsManager::setLinePalette(u32 a, int b, const NameId<MapNames>& id, u
             state = OS_DisableInterrupts();
             found->paletteHandle = h;
             found->src = p->paletteData->unk_0C;
-            found->dst = pal + b * 16;
+            found->dst = pal + paletteIndex * 16;
             found->size = p->usedPalettes << 5;
             fail = FALSE;
             OS_RestoreInterrupts(state);
         } else if (p != 0 && p->paletteData != 0) {
             found->paletteHandle = h;
             found->src = p->paletteData->unk_0C;
-            found->dst = pal + b * 16;
+            found->dst = pal + paletteIndex * 16;
             found->size = p->usedPalettes << 5;
             fail = FALSE;
         }
@@ -2441,9 +2441,9 @@ void GraphicsManager::setLinePalette(u32 a, int b, const NameId<MapNames>& id, u
         }
         return;  // the ROM destroys h on each path
     }
-    found->paletteIndex = b;
-    found->line = a;
-    if (!hblankEnabled && a != 0x200) {
+    found->paletteIndex = paletteIndex;
+    found->line = line;
+    if (!hblankEnabled && line != 0x200) {
         OS_SetIrqFunction(2, hblankHandler);
         OS_EnableIrqMask(2);
         GX_HBlankIntr(TRUE);
@@ -2520,22 +2520,22 @@ void GraphicsManager::onVBlank() {
     }
 }
 
-void GraphicsManager::startScrollingText(const u8* str, s32 a, s32 b, s32 c, u8 d, s32 e) {
+void GraphicsManager::startScrollingText(const u8* str, s32 scrollTextColor_, s32 scrollTextY_, s32 scrollTextSpeed_, u8 scrollTextLoop_, s32 scrollTextOffsetY_) {
     clearMainText(TRUE);
     clearMainText(FALSE);
     if (str == 0 || *str == 0) {
         scrollTextActive = 0;
         return;
     }
-    scrollTextOffsetY = e;
-    scrollTextSpeed = c;
-    scrollTextY = b;
-    scrollTextColor = a;
+    scrollTextOffsetY = scrollTextOffsetY_;
+    scrollTextSpeed = scrollTextSpeed_;
+    scrollTextY = scrollTextY_;
+    scrollTextColor = scrollTextColor_;
     scrollTextBlanks = 0;
     scrollTextPos = 0x100;
     scrollTextActive = 1;
     scrollTextNext = scrollText;
-    scrollTextLoop = d;
+    scrollTextLoop = scrollTextLoop_;
     if (scrollText != str) {
         formatString((char*)scrollText, 0x100, "%s", str);
     }
@@ -2552,7 +2552,7 @@ void GraphicsManager::startScrollingText(const u8* str, s32 a, s32 b, s32 c, u8 
     printMain(0, scrollTextY, scrollTextColor, (char*)buf);
 }
 
-void GraphicsManager::setScrollingTextSpeed(s32 v) { scrollTextSpeed = v; }
+void GraphicsManager::setScrollingTextSpeed(s32 scrollTextSpeed_) { scrollTextSpeed = scrollTextSpeed_; }
 
 void GraphicsManager::updateScrollingText() {
     scrollTextPos += scrollTextSpeed;
@@ -2627,16 +2627,16 @@ void GraphicsManager::clearSpritePalette(BOOL which) {
     }
 }
 
-void GraphicsManager::setMapColor(Visual2dMap* p, u32 i, u16 v) {
-    if (p == 0) {
+void GraphicsManager::setMapColor(Visual2dMap* map, u32 i, u16 v) {
+    if (map == 0) {
         bgPalettes[1].paletteMemory[i] = v;
         bgPalettes[0].paletteMemory[i] = v;
         return;
     }
-    Visual2dTileMapContext* q = (Visual2dTileMapContext*)p->context;
+    Visual2dTileMapContext* q = (Visual2dTileMapContext*)map->context;
     if (q == 0) {
-        q = new (mapContextPool) Visual2dTileMapContext(&p->screenName, p);
-        p->context = (VisualContext*)q;
+        q = new (mapContextPool) Visual2dTileMapContext(&map->screenName, map);
+        map->context = (VisualContext*)q;
     }
     setTileMapColor(q, i, v);
 }
@@ -2666,20 +2666,20 @@ void GraphicsManager::freeModelTextureData(const NameId<GraphicsNames>& id) {
     }
 }
 
-void GraphicsManager::makeVisual3dContext(Visual3d* p) {
-    if (p != 0 && p->context == 0) {
-        Visual3dContext* q = new (visual3dContextPool) Visual3dContext(p->modelName, p);
-        p->context = (VisualContext*)q;
+void GraphicsManager::makeVisual3dContext(Visual3d* visual) {
+    if (visual != 0 && visual->context == 0) {
+        Visual3dContext* q = new (visual3dContextPool) Visual3dContext(visual->modelName, visual);
+        visual->context = (VisualContext*)q;
     }
 }
 
-void GraphicsManager::setWaitForVBlank(u8 v) { waitForVBlank = v; }
+void GraphicsManager::setWaitForVBlank(u8 waitForVBlank_) { waitForVBlank = waitForVBlank_; }
 u8 GraphicsManager::hasListRamOverflow() { return listRamOverflow; }
 BOOL GraphicsManager::hadRecentUnderflow() { return framesSinceUnderflow < 15; }
 u8 GraphicsManager::hasLineBufferUnderflow() { return lineBufferUnderflow; }
-void GraphicsManager::setCaptureBlend(u8 a, u8 b) {
-    captureEva = a;
-    captureEvb = b;
+void GraphicsManager::setCaptureBlend(u8 captureEva_, u8 captureEvb_) {
+    captureEva = captureEva_;
+    captureEvb = captureEvb_;
 }
 
 u8 GraphicsManager::getAutoClearSubText() { return autoClearText[1]; }
@@ -2690,7 +2690,7 @@ u32 GraphicsManager::getVertexCount() { return vertexCount; }
 u32 GraphicsManager::getPolygonCount() { return polygonCount; }
 u32 GraphicsManager::vf12() { return unk_76C; }
 void GraphicsManager::vf11(u8 v) { unk_769 = v; }
-void GraphicsManager::setManualSort(u8 v) { manualSort = v; }
+void GraphicsManager::setManualSort(u8 manualSort_) { manualSort = manualSort_; }
 u8 GraphicsManager::isMainOnBottom() { return mainOnBottom; }
 u32 GraphicsManager::getDisplayMode() { return displayMode; }
 

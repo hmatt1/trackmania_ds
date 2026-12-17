@@ -44,13 +44,13 @@ struct MaterialHandler {
 // EVIDENCE: see src/unk_02071d9c.cpp (made for the "matt" material). Was Unk_0208a1fc.
 struct PaletteMaterial : MaterialHandler {
     u32 paletteVram;  // EVIDENCE: the constructor's VRAM palette address (Visual3dContext::paletteVram); applyMaterial sets prmTexPltt to it >> 1. Was unk_04.
-    PaletteMaterial(u32 v);
+    PaletteMaterial(u32 paletteVram_);
     virtual ~PaletteMaterial();
     virtual void applyMaterial(NNSG3dRS_* rs);
     virtual void drawShape(u32 idx, const void* shp, NNSG3dRS_* rs);
 };
 
-PaletteMaterial::PaletteMaterial(u32 v) : paletteVram(v) {}
+PaletteMaterial::PaletteMaterial(u32 paletteVram_) : paletteVram(paletteVram_) {}
 
 PaletteMaterial::~PaletteMaterial() {}
 

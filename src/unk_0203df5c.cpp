@@ -253,9 +253,9 @@ void Application::releaseLayers() {
     layer1 = 0;
 }
 
-// EVIDENCE: replaces layer0/layer1 (releasing the old ones when a) with b and c, or with two new Layers sharing a new
-//   Camera when b is 0. Was func_0203e490.
-void Application::setLayers(BOOL a, Layer* b, Layer* c) {
+// EVIDENCE: replaces layer0/layer1 (releasing the old ones when a) with layer0_ and layer1_, or with two new Layers sharing a new
+//   Camera when layer0_ is 0. Was func_0203e490.
+void Application::setLayers(BOOL a, Layer* layer0_, Layer* layer1_) {
     if (layer0 != 0 && a) {
         layerGetVisualCount(layer0);
     }
@@ -264,9 +264,9 @@ void Application::setLayers(BOOL a, Layer* b, Layer* c) {
     }
     layer0 = 0;
     layer1 = 0;
-    if (b != 0) {
-        layer0 = b;
-        layer1 = c;
+    if (layer0_ != 0) {
+        layer0 = layer0_;
+        layer1 = layer1_;
         return;
     }
     layer0 = new Layer(NameId<LayerNames>(""), 0, 0x200);
@@ -284,21 +284,21 @@ void Application::setLayers(BOOL a, Layer* b, Layer* c) {
 // debug macro? more statements?); remove it when found.
 #pragma auto_inline off
 // EVIDENCE: sets cellsName and hasCells (loadCells's name). Was func_0203e46c.
-void Visual2dSprite::setCellsName(const H& h) {
-    cellsName = h;
+void Visual2dSprite::setCellsName(const H& cellsName_) {
+    cellsName = cellsName_;
     hasCells = 1;
 }
 
 // EVIDENCE: sets charsName and hasChars (loadChars's name). Was func_0203e450.
-void Visual2dSprite::setCharsName(const H& h) {
+void Visual2dSprite::setCharsName(const H& charsName_) {
     hasChars = 1;
-    charsName = h;
+    charsName = charsName_;
 }
 
 // EVIDENCE: sets paletteName and hasPalette (loadPalette's name). Was func_0203e434.
-void Visual2dSprite::setPaletteName(const H& h) {
+void Visual2dSprite::setPaletteName(const H& paletteName_) {
     hasPalette = 1;
-    paletteName = h;
+    paletteName = paletteName_;
 }
 
 #pragma auto_inline reset

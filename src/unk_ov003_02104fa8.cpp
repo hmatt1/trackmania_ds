@@ -38,7 +38,7 @@ struct MultiCardPlayMenuScreen : FrontEndMenuScreen {
     MultiCardPlayMenuScreen();
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
-    virtual BOOL onItemChosen(int i);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
@@ -64,11 +64,11 @@ void MultiCardPlayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIt
     p->itemStep = FX32_CONST(26);
 }
 
-BOOL MultiCardPlayMenuScreen::onItemChosen(int i) {
+BOOL MultiCardPlayMenuScreen::onItemChosen(int itemIndex) {
     NetworkLobbyScreenView* s = (NetworkLobbyScreenView*)stateMachine->getState(0x35);
-    if (i == 1) {
+    if (itemIndex == 1) {
         s->lobbyMode = 1;
-    } else if (i == 0) {
+    } else if (itemIndex == 0) {
         s->lobbyMode = 2;
     }
     networkLink->useWifi = 0;

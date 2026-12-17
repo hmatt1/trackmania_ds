@@ -23,11 +23,11 @@ BootState::BootState() : GameState(0, -1) {
 BootState::~BootState() {
 }
 
-void BootState::enter(int arg) {
+void BootState::enter(int prevState) {
     brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
 }
 
-void BootState::update(int arg) {
+void BootState::update(int frames) {
     if (brightnessFade->fading) {
         return;
     }

@@ -63,10 +63,10 @@ s32 refreshRate = 0x3bd38;
 // EVIDENCE: sets the source, destination and size of the loading animation's DMA that vblankHandler runs
 //   (src/unk_02003000.cpp); GraphicsManager::setLoadingSprites calls it with the loading sprites, (0, 0, 0) to stop.
 //   Was func_0204383c.
-void setLoadingAnimDma(s32 a, s32 b, s32 c) {
-    loadingAnimDest = b;
-    loadingAnimSize = c;
-    loadingAnimFrames = a;
+void setLoadingAnimDma(s32 loadingAnimFrames_, s32 loadingAnimDest_, s32 loadingAnimSize_) {
+    loadingAnimDest = loadingAnimDest_;
+    loadingAnimSize = loadingAnimSize_;
+    loadingAnimFrames = loadingAnimFrames_;
 }
 
 u32 WirelessLayer::getState() {

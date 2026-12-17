@@ -85,7 +85,7 @@ struct Player {
     //   RaceResultScreen::startReplay f6128, where its write turned the local player's active 1 -> 0) and
     //   GhostPlayer::setActive (9 calls, f2719..6128); sessions 20261210-141258/141300: TrackEditor::enter (f5135).
     // a byte: the overlay passes it on without masking it
-    virtual void setActive(u8 a);
+    virtual void setActive(u8 active_);
     virtual void start();
     virtual void vf6();
     virtual void vf7();
@@ -102,7 +102,7 @@ struct Player {
     void func_ov002_02110d34(const char* name);
     // EVIDENCE: sets vehicleName and carModel; src/unk_02091efc.cpp passes the race entry's vehicle name
     //   (raceSetupGetEnvironmentName). Was func_ov002_02110d44.
-    void setVehicle(const Unk_020069b8& name, s32 b);
+    void setVehicle(const Unk_020069b8& name, s32 carModel_);
 };
 
 #endif

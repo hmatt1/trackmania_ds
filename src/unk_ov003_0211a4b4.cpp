@@ -39,27 +39,27 @@ MenuNode* makeAButton(UiSpriteTable* p, int i);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void profileSetHotSeatName(Profile* p, u32 i, const char* s);
+void profileSetHotSeatName(Profile* p, u32 playerIndex, const char* s);
 
 // the progression tables' (src/unk_020bc444.cpp)
 BOOL isDifficultyLocked(Progression* p, s32 mode, s32 a);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetListTrack(MenuState* o, int i, s32 v);
-s32 menuStateGetListTrack(MenuState* o, int i);
-void menuStateSetTrackCount(MenuState* o, int n);
+void menuStateSetListTrack(MenuState* o, int trackIndex, s32 v);
+s32 menuStateGetListTrack(MenuState* o, int trackIndex);
+void menuStateSetTrackCount(MenuState* o, int trackCount);
 s32 menuStateGetTries(MenuState* o);
-void menuStateSetTries(MenuState* o, s32 v);
+void menuStateSetTries(MenuState* o, s32 tries);
 fx32 menuStateGetTimeLimit(MenuState* o);
-void menuStateSetTimeLimit(MenuState* o, fx32 v);
+void menuStateSetTimeLimit(MenuState* o, fx32 timeLimit);
 s32 menuStateGetTrack(MenuState* o);
-void menuStateSetTrack(MenuState* o, s32 v);
+void menuStateSetTrack(MenuState* o, s32 track);
 s32 menuStateGetDifficulty(MenuState* o);
-void menuStateSetDifficulty(MenuState* o, int v);
+void menuStateSetDifficulty(MenuState* o, int difficulty);
 s32 menuStateGetEnvironment(MenuState* o);
-void menuStateSetEnvironment(MenuState* o, s32 v);
+void menuStateSetEnvironment(MenuState* o, s32 environment);
 s32 menuStateGetRaceMode(MenuState* o);
-void menuStateSetRaceMode(MenuState* o, s32 v);
+void menuStateSetRaceMode(MenuState* o, s32 raceMode);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
 void frontEndCyclePalette(FrontEndScreen* p);
@@ -86,9 +86,9 @@ struct HotSeatSetupScreen : FrontEndScreen {
 
     HotSeatSetupScreen();
     virtual ~HotSeatSetupScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "Frontend/Screen/HotSeatTopBG"; }
@@ -106,17 +106,17 @@ static const fx32 s_ys[5] = {FX32_CONST(12), FX32_CONST(41), FX32_CONST(68), FX3
 
 // A player's name in the profile.
 // REVISIT: the u32 index keeps vf3's loop from strength-reducing the address (as src/unk_ov003_02117010.cpp).
-static inline char* Unk_ov003_0211a4b4_name(Profile* p, u32 i) {
-    return p->hotSeatNames[i];
+static inline char* Unk_ov003_0211a4b4_name(Profile* p, u32 playerIndex) {
+    return p->hotSeatNames[playerIndex];
 }
 
 HotSeatSetupScreen::HotSeatSetupScreen() : FrontEndScreen(0x39), lastOrderChoice(0) {}
 
 HotSeatSetupScreen::~HotSeatSetupScreen() {}
 
-void HotSeatSetupScreen::enter(int arg) {
-    FrontEndScreen::enter(arg);
-    if (arg != 0x3a) {
+void HotSeatSetupScreen::enter(int prevState) {
+    FrontEndScreen::enter(prevState);
+    if (prevState != 0x3a) {
         modeChoice->setChoice(1);
         timeLimitChoice->setChoice(2);
         triesChoice->setChoice(4);
@@ -155,7 +155,7 @@ void HotSeatSetupScreen::enter(int arg) {
     orderChoice->setChoice(menuStateGetTrack(o));
 }
 
-void HotSeatSetupScreen::leave(int arg) {
+void HotSeatSetupScreen::leave(int nextState) {
     MenuState* o = menuState;
     if (modeChoice->choice == 0) {
         menuStateSetRaceMode(o, 5);
@@ -273,7 +273,7 @@ void HotSeatSetupScreen::leave(int arg) {
             }
         }
     }
-    FrontEndScreen::leave(arg);
+    FrontEndScreen::leave(nextState);
 }
 
 void HotSeatSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -330,7 +330,7 @@ void HotSeatSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(makeBButton(uiSpriteTable, 25));
 }
 
-void HotSeatSetupScreen::updateScreen(int arg) {
+void HotSeatSetupScreen::updateScreen(int frames) {
     s32 mode = modeChoice->choice;
     if (mode == 0) {
         timeLimitChoice->setVisible(0);

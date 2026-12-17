@@ -74,8 +74,8 @@ struct SplashPage {
     u8 isVideo;  // EVIDENCE: image is a video (display mode 7, videoPlayer open/play). Was unk_0C.
     u8 skippable;  // EVIDENCE: a press (button 1 or a touch) skips it. Was unk_0D.
 
-    SplashPage(const char* a, const char* b, fx32 t, u8 video, u8 skip)
-        : image(a), subImage(b), skipAfter(t), isVideo(video), skippable(skip) {}
+    SplashPage(const char* image_, const char* subImage_, fx32 skipAfter_, u8 video, u8 skip)
+        : image(image_), subImage(subImage_), skipAfter(skipAfter_), isVideo(video), skippable(skip) {}
 };
 
 // EVIDENCE: SplashScreen: the splash screens ("LBNintendo/Screen/LBNintendo", "Focus/Screen/FocusSplash",
@@ -92,9 +92,9 @@ struct SplashScreen : GameState {
 
     SplashScreen();
     virtual ~SplashScreen();
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     void nextPage(BOOL last);
     void showPage(const Rec* rec, BOOL fade);
 };
@@ -124,13 +124,13 @@ SplashScreen::SplashScreen() : GameState(2, 1), phase(0) {
 
 SplashScreen::~SplashScreen() {}
 
-void SplashScreen::enter(int arg) {
+void SplashScreen::enter(int prevState) {
     showPage(&pages[current], FALSE);
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
     phase = 0;
 }
 
-void SplashScreen::update(int arg) {
+void SplashScreen::update(int frames) {
     BackgroundFader* f = backgroundFader;
     updateBackgroundFades(f);
     switch (phase) {
@@ -175,7 +175,7 @@ void SplashScreen::update(int arg) {
     }
 }
 
-void SplashScreen::leave(int arg) {
+void SplashScreen::leave(int nextState) {
     graphicsManager->releaseAllMaps();
 }
 

@@ -58,8 +58,8 @@ struct WirelessLayerBase : WirelessLayerHolder<WirelessLayerBase> {
     virtual u32 vf32() = 0;
     virtual u32 vf33() = 0;
     virtual u32 getPlayerMask() = 0;  // EVIDENCE: a bit per player number that joined (the parent sends it to all on each join, system message 1). Was vf34.
-    virtual BOOL getParentName(int i, char* buf, u32 size) = 0;  // EVIDENCE: found parent i's player name (from its beacon's user game info). Was vf35.
-    virtual u32 getParentUserData(int i, void* buf, u32 size) = 0;  // EVIDENCE: found parent i's user data from its beacon's user game info (what startParent was given). Was vf36.
+    virtual BOOL getParentName(int peerIndex, char* buf, u32 size) = 0;  // EVIDENCE: found parent peerIndex's player name (from its beacon's user game info). Was vf35.
+    virtual u32 getParentUserData(int peerIndex, void* buf, u32 size) = 0;  // EVIDENCE: found parent peerIndex's user data from its beacon's user game info (what startParent was given). Was vf36.
     virtual BOOL selectParent(int i) = 0;  // EVIDENCE: takes found parent i's WMBssDesc (MB_FakeReadParentBssDesc on a Download Play child) to connect to. Was vf37.
     virtual BOOL shouldRejoinParent() = 0;  // EVIDENCE: TRUE on a Download Play child until its first session ends; startChild then rejoins the parent that sent it (MB_ReadMultiBootParentBssDesc). Was vf38.
     virtual int getOtherPlayerCount() = 0;  // EVIDENCE: parent: the connected children; child: 1 while connected. Was vf39.

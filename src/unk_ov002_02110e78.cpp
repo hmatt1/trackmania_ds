@@ -41,7 +41,7 @@ struct PlayerCarView {
     s32 wheelAngle;  // See src/unk_ov002_0210bdfc.cpp. Was unk_2B4.
     fx32 bodyRoll;  // See src/unk_ov002_0210bdfc.cpp. Was unk_2B8.
     void setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
-    void setHubMatrix(int i, const MtxFx43* m);
+    void setHubMatrix(int hubMatrixIndex, const MtxFx43* m);
 };
 
 extern "C" {
@@ -51,7 +51,7 @@ extern RecordingManager* recordingManager;
 const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 const char* raceSetupGetDifficultyName(RaceSetup* p);
 const char* raceSetupGetMedalName(RaceSetup* p, s32 n);
-void playerCarSetVisible(PlayerCar* car, int a);
+void playerCarSetVisible(PlayerCar* car, int visible);
 }
 
 static inline const MtxFx43* Unk_0209f3d8_getMtx(CarRecording* r) { return &r->matrix; }

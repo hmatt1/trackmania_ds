@@ -38,10 +38,10 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
                             fx32 width);
 
 // menuState's functions (src/unk_ov003_0211bc88.cpp)
-void menuStateSetMainMenuItem(MenuState* o, s32 v);
-void menuStateSetRaceMode(MenuState* o, s32 v);
-void menuStateSetListTrack(MenuState* o, int i, s32 v);
-void menuStateSetTrackCount(MenuState* o, s32 v);
+void menuStateSetMainMenuItem(MenuState* o, s32 mainMenuItem);
+void menuStateSetRaceMode(MenuState* o, s32 raceMode);
+void menuStateSetListTrack(MenuState* o, int trackIndex, s32 v);
+void menuStateSetTrackCount(MenuState* o, s32 trackCount);
 }
 
 // ---- the unit ----
@@ -52,7 +52,7 @@ void menuStateSetTrackCount(MenuState* o, s32 v);
 struct HostSettingsWaitScreen : FrontEndScreen {
     HostSettingsWaitScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
-    virtual void updateScreen(int arg);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
@@ -76,7 +76,7 @@ void HostSettingsWaitScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(makeTextByName(m, "NetWaitFor", FX32_CONST(128), s_ys[0], 0, 1, 0, FX32_CONST(252)));
 }
 
-void HostSettingsWaitScreen::updateScreen(int arg) {
+void HostSettingsWaitScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     getItemMenu().ptr->update();
     if (!networkLink->isConnected()) {

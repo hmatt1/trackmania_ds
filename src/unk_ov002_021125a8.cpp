@@ -89,11 +89,11 @@ void gearboxSetGear(Gearbox* p, s32 gear);
 void gearboxSetGears(Gearbox* p, const CarParams* car);
 }
 
-static inline fx32 Unk_020a58ac_308_div(fx32 a, fx32 b) {
-    if (b == 0) {
+static inline fx32 Unk_020a58ac_308_div(fx32 numer, fx32 denom) {
+    if (denom == 0) {
         return 0;
     }
-    return FX_Div(a, b);
+    return FX_Div(numer, denom);
 }
 
 Gearbox::Gearbox(const CarParams* car)

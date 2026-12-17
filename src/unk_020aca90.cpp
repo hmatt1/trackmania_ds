@@ -30,13 +30,13 @@ struct OnScreenKeyboard : MenuNode {
 };
 
 extern "C" {
-Unk_Ptr<Font> getFont(UiFactory* m, int i);
+Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-void loadFonts(UiFactory* m, const ScriptName& path, const Unk_H& h, UiSpriteEntry* entries,
+void loadFonts(UiFactory* m, const ScriptName& path, const Unk_H& paletteName, UiSpriteEntry* entries,
                    u32 count);
 }
 
@@ -118,7 +118,7 @@ Unk_020af860::~Unk_020af860() {}
 
 #include <nitro/code32.h>
 
-static inline void set(Unk_020af860& e, const Unk_H& h, u16 w, u16 ht, u8 a, u8 b, u8 c, u8 d, u8 f, s8 g) {
+static inline void set(Unk_020af860& e, const Unk_H& h, u16 w, u16 ht, u8 a, u8 b, u8 c, u8 d, u8 f, s8 depth) {
     e.cellsName = h;
     e.width = w;
     e.height = ht;
@@ -127,7 +127,7 @@ static inline void set(Unk_020af860& e, const Unk_H& h, u16 w, u16 ht, u8 a, u8 
     e.pressedCell = c;
     e.unk_0B = d;
     e.animated = f;
-    e.depth = g;
+    e.depth = depth;
 }
 
 // EVIDENCE: sets each entry's cells resource, size and cells, then loadFonts(uiFactory, "config/ui",

@@ -51,7 +51,7 @@ void func_020a7328(void);
 void func_020a732c(void);
 void func_020a7330(void);
 void func_020a7334(void);
-void padInputSetKeys(PadInput* p, int a, int b);
+void padInputSetKeys(PadInput* p, int keyScheme, int swapHands);
 void padInputUpdate(PadInput* p);
 void padInputReset(PadInput* p);
 }
@@ -102,29 +102,29 @@ void padInputUpdate(PadInput* p) {
     }
 }
 
-// EVIDENCE: sets the key masks from one of two tables (a), the hands swapped when b; InGameMode::enter passes (0, 0).
+// EVIDENCE: sets the key masks from one of two tables (keyScheme), the hands swapped when swapHands; InGameMode::enter passes (0, 0).
 //   Was func_020a7338.
-void padInputSetKeys(PadInput* p, int a, int b) {
-    p->keyScheme = a;
-    p->swapHands = b;
-    switch (a) {
+void padInputSetKeys(PadInput* p, int keyScheme, int swapHands) {
+    p->keyScheme = keyScheme;
+    p->swapHands = swapHands;
+    switch (keyScheme) {
     case 0:
-        p->throttleKey = b ? 0x20 : 1;
-        p->brakeKey = b ? 0x80 : 2;
-        p->unk_18 = b ? 0x20 : 0x800;
-        p->steerLeftKey = b ? 0x800 : 0x20;
-        p->steerRightKey = b ? 1 : 0x10;
-        p->unk_24 = b ? 0x200 : 0x100;
-        p->unk_28 = b ? 0x100 : 0x200;
+        p->throttleKey = swapHands ? 0x20 : 1;
+        p->brakeKey = swapHands ? 0x80 : 2;
+        p->unk_18 = swapHands ? 0x20 : 0x800;
+        p->steerLeftKey = swapHands ? 0x800 : 0x20;
+        p->steerRightKey = swapHands ? 1 : 0x10;
+        p->unk_24 = swapHands ? 0x200 : 0x100;
+        p->unk_28 = swapHands ? 0x100 : 0x200;
         break;
     case 1:
-        p->throttleKey = b ? 0x200 : 0x100;
-        p->brakeKey = b ? 0x100 : 0x200;
-        p->unk_18 = b ? 0x20 : 0x800;
-        p->steerLeftKey = b ? 0x800 : 0x20;
-        p->steerRightKey = b ? 1 : 0x10;
-        p->unk_24 = b ? 0x10 : 1;
-        p->unk_28 = b ? 0x80 : 2;
+        p->throttleKey = swapHands ? 0x200 : 0x100;
+        p->brakeKey = swapHands ? 0x100 : 0x200;
+        p->unk_18 = swapHands ? 0x20 : 0x800;
+        p->steerLeftKey = swapHands ? 0x800 : 0x20;
+        p->steerRightKey = swapHands ? 1 : 0x10;
+        p->unk_24 = swapHands ? 0x10 : 1;
+        p->unk_28 = swapHands ? 0x80 : 2;
         break;
     }
 }

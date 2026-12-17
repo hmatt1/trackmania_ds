@@ -24,8 +24,8 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 // The race object's two layers (unk_6F4, unk_6F8), out of line in 0x020b1070..0x020b5208.
-Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* p);
-Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* p);
+Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* race);
+Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* race);
 }
 
 // ---- the unit (src/unk_020b7f00.h) ----
@@ -96,25 +96,25 @@ void RetriesPanel::update() {
     }
 }
 
-void RetriesPanel::setShown(u8 v) {
+void RetriesPanel::setShown(u8 shown_) {
     if (created) {
-        shown = v;
-        retriesLabel->setVisible(v);
-        retriesText->setVisible(v);
-        targetLabel->setVisible(v);
-        targetText->setVisible(v);
+        shown = shown_;
+        retriesLabel->setVisible(shown_);
+        retriesText->setVisible(shown_);
+        targetLabel->setVisible(shown_);
+        targetText->setVisible(shown_);
         if (bestBlinkFrames == 0) {
-            bestLabel->setVisible(v);
-            bestText->setVisible(v);
+            bestLabel->setVisible(shown_);
+            bestText->setVisible(shown_);
         }
     }
 }
 
-void RetriesPanel::setRetries(s32 v) {
-    retries = v;
+void RetriesPanel::setRetries(s32 retries_) {
+    retries = retries_;
     if (retriesText.ptr != 0) {
         char buf[5];
-        snprintf(buf, sizeof(buf), "%d", v);
+        snprintf(buf, sizeof(buf), "%d", retries_);
         retriesText->setText(buf);
     }
 }
@@ -123,25 +123,25 @@ s32 RetriesPanel::getRetries() {
     return retries;
 }
 
-void RetriesPanel::blinkRetries(s32 v) {
-    retriesBlinkFrames = v;
+void RetriesPanel::blinkRetries(s32 retriesBlinkFrames_) {
+    retriesBlinkFrames = retriesBlinkFrames_;
 }
 
-void RetriesPanel::setBest(s32 v) {
-    best = v;
+void RetriesPanel::setBest(s32 best_) {
+    best = best_;
     if (bestText.ptr != 0) {
-        if (v == 0xff) {
+        if (best_ == 0xff) {
             bestText->setText("--");
         } else {
             char buf[5];
-            snprintf(buf, sizeof(buf), "%d", v);
+            snprintf(buf, sizeof(buf), "%d", best_);
             bestText->setText(buf);
         }
     }
 }
 
-void RetriesPanel::blinkBest(s32 v) {
-    bestBlinkFrames = v;
+void RetriesPanel::blinkBest(s32 bestBlinkFrames_) {
+    bestBlinkFrames = bestBlinkFrames_;
 }
 
 void RetriesPanel::setTarget(s32 v) {

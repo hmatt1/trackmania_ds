@@ -148,9 +148,9 @@ struct NetworkGame {
     // EVIDENCE: the handler of message 5 (from the host): every updated player's state and playerMask. Was
     //   func_020407dc.
     BOOL onAllStates(void* msg, u32 from);
-    // EVIDENCE: packs player i's car matrix, speed and flags into playerStates[i] (the host does it for all). Was
+    // EVIDENCE: packs player playerIndex's car matrix, speed and flags into playerStates[playerIndex] (the host does it for all). Was
     //   func_020408d8.
-    void storePlayerState(u32 i, PlayerView* p);
+    void storePlayerState(u32 playerIndex, PlayerView* p);
     // EVIDENCE: the host sends every player's state as message 5, the others their own as message 4
     //   (networkLink->send); then updates anyPaused. Was func_02040b5c.
     void sendStates(u32 n);
@@ -159,11 +159,11 @@ struct NetworkGame {
     void sendUpdate(u32 n);
     // EVIDENCE: before updateRace each frame: networkLink->receive until empty, to handlers[type] or barriers; then
     //   networkPlayerUpdate for the remote players. Was func_02040f70.
-    void receiveMessages(u32 n);
+    void receiveMessages(u32 count);
     void resume();  // EVIDENCE: clears paused; PauseScreen::ready when leaving the pause. Was func_020410d0.
     void pause();  // EVIDENCE: sets paused; PauseScreen::makeItems in a network race. Was func_020410e4.
     u32 getLocalPlayer();  // EVIDENCE: returns localPlayer. Was func_020410f4.
-    void setLocalPlayer(u32 a);  // EVIDENCE: the lobby passes wirelessLayer->getLocalPlayer() (0 for the host). Was func_020410fc.
+    void setLocalPlayer(u32 localPlayer_);  // EVIDENCE: the lobby passes wirelessLayer->getLocalPlayer() (0 for the host). Was func_020410fc.
     NetworkPlayerName* getPlayerName(int i);  // EVIDENCE: &names[i]. Was func_02041104.
     void setPlayerName(int i, const char* name);  // EVIDENCE: clears names[i] and copies the name. Was func_02041114.
     // EVIDENCE: drains the queued messages, resets the states, handlers (4, 5, 0x10), flags and barrier 6;

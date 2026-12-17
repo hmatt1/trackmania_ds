@@ -27,7 +27,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeSilentButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
-UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
+UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 spriteIndex);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
@@ -72,29 +72,29 @@ SavedTrackScreen::SavedTrackScreen(u32 index)
     fadeInAllPlanes = 1;
 }
 
-void SavedTrackScreen::enter(int arg) {
-    if (arg != blankSlotState && arg != itemState && arg != 0x51 && arg != 0x55 && arg != 0x97) {
-        unk_D0 = arg;
+void SavedTrackScreen::enter(int prevState) {
+    if (prevState != blankSlotState && prevState != itemState && prevState != 0x51 && prevState != 0x55 && prevState != 0x97) {
+        unk_D0 = prevState;
     }
-    if (arg == 0x56 || arg == 0x55 || arg == 0x97) {
+    if (prevState == 0x56 || prevState == 0x55 || prevState == 0x97) {
         GraphicsManagerBase* m = graphicsManager;
         saveLayers();
         m->setWaitForVBlank(1);
     }
     sortOrder = 0;
     envFilter = 0;
-    MenuScreen::enter(arg);
+    MenuScreen::enter(prevState);
     cancelled = 0;
 }
 
-void SavedTrackScreen::leave(int arg) {
+void SavedTrackScreen::leave(int nextState) {
     sortButton = (MenuNode*)0;
     filterButton = (MenuNode*)0;
     blocksText = (TextNode*)0;
     dateText = (TextNode*)0;
     environmentText = (TextNode*)0;
-    MenuScreen::leave(arg);
-    if (arg == 0x55 || arg == 0x56) {
+    MenuScreen::leave(nextState);
+    if (nextState == 0x55 || nextState == 0x56) {
         GraphicsManagerBase* m = graphicsManager;
         restoreLayers();
         m->setWaitForVBlank(0);
@@ -130,15 +130,15 @@ void SavedTrackScreen::restoreLayers() {
 }
 #pragma auto_inline reset
 
-BOOL SavedTrackScreen::onItemChosen(u32 i) {
-    if (hasBlankSlot != 0 && i == 0) {
+BOOL SavedTrackScreen::onItemChosen(u32 itemIndex) {
+    if (hasBlankSlot != 0 && itemIndex == 0) {
         chosenEntry = blankSlotEntry();
     } else {
-        chosenEntry = menuItems[i].entryIndex;
+        chosenEntry = menuItems[itemIndex].entryIndex;
     }
-    if (hasBlankSlot != 0 && i == 0) {
+    if (hasBlankSlot != 0 && itemIndex == 0) {
         chosenKind = 2;
-    } else if ((menuItems[i].entryFlags & 3) == 1) {
+    } else if ((menuItems[itemIndex].entryFlags & 3) == 1) {
         chosenKind = 0;
     } else {
         chosenKind = 1;
@@ -232,8 +232,8 @@ void SavedTrackScreen::onOtherResult(s32 r) {
     }
 }
 
-void SavedTrackScreen::onSelectionChanged(u32 i) {
-    showItemDetails(i);
+void SavedTrackScreen::onSelectionChanged(u32 itemIndex) {
+    showItemDetails(itemIndex);
 }
 
 void SavedTrackScreen::onItemsMade() {

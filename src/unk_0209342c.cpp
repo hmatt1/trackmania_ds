@@ -49,9 +49,9 @@ struct ModeSwitchState : GameState {
     u8 leaveFromMode;  // EVIDENCE: update leaves fromMode only while set (switchMode's third argument). Was unk_20.
 
     ModeSwitchState();
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     // REVISIT: inline only for the order of its copies (D1, D0 at the start of the object, as in the ROM).
     virtual ~ModeSwitchState() {}
 };
@@ -64,11 +64,11 @@ ModeSwitchState::ModeSwitchState() : GameState(0x23, -1) {
     leaveFromMode = 1;
 }
 
-void ModeSwitchState::enter(int arg) {
+void ModeSwitchState::enter(int prevState) {
     updates = 0;
 }
 
-void ModeSwitchState::update(int arg) {
+void ModeSwitchState::update(int frames) {
     if (updates++ != 1) {
         return;
     }
@@ -80,4 +80,4 @@ void ModeSwitchState::update(int arg) {
     fromMode = toMode;
 }
 
-void ModeSwitchState::leave(int arg) {}
+void ModeSwitchState::leave(int nextState) {}

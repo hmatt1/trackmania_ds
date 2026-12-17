@@ -58,17 +58,17 @@ struct EditorMessageScreen : MenuScreen {
     EditorMessageScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~EditorMessageScreen() {}
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     virtual BOOL onBack();
     virtual void makeItems(MenuItems* items, MenuItemLayout* p) {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
-    virtual void updateScreen(int arg);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
     static void setLine1ByName(const char* name);
-    static void setLine1Shown(u8 v);
+    static void setLine1Shown(u8 hasLine1);
     static void setNextScreen(s32 nextScreen, u8 fadeToNext);
 };
 
@@ -89,13 +89,13 @@ EditorMessageScreen::EditorMessageScreen()
     setCellPalettes = 1;
 }
 
-void EditorMessageScreen::enter(int arg) {
-    MenuScreen::enter(arg);
+void EditorMessageScreen::enter(int prevState) {
+    MenuScreen::enter(prevState);
     backPressed = 0;
 }
 
-void EditorMessageScreen::leave(int arg) {
-    MenuScreen::leave(arg);
+void EditorMessageScreen::leave(int nextState) {
+    MenuScreen::leave(nextState);
     hasTitle = 0;
     hasSubtitle = 0;
     hasLine1 = 0;
@@ -109,12 +109,12 @@ BOOL EditorMessageScreen::onBack() {
     return TRUE;
 }
 
-void EditorMessageScreen::update(int arg) {
-    editorUiBlinkMeter(editorUi, arg);
-    MenuScreen::update(arg);
+void EditorMessageScreen::update(int frames) {
+    editorUiBlinkMeter(editorUi, frames);
+    MenuScreen::update(frames);
 }
 
-void EditorMessageScreen::updateScreen(int arg) {
+void EditorMessageScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     Unk_Ptr<Menu> p = getItemMenu();
     s32 r = p->update();
@@ -160,8 +160,8 @@ void EditorMessageScreen::setNextScreen(s32 nextScreen, u8 fadeToNext) {
 }
 
 // EVIDENCE: shows or hides line1. Was func_020ce958.
-void EditorMessageScreen::setLine1Shown(u8 v) {
-    func_020ced38_get()->hasLine1 = v;
+void EditorMessageScreen::setLine1Shown(u8 hasLine1) {
+    func_020ced38_get()->hasLine1 = hasLine1;
 }
 
 // EVIDENCE: copies the text of a text name ("CustomDataNoTracksMsg") into line1. Was func_020ce91c.

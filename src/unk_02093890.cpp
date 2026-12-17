@@ -33,7 +33,7 @@ struct ProfileView {
 
 extern "C" {
 int isLocked(Progression* p, int mode, s32 b, u8 c, s32 d);
-s32 profileGetCarSkin(ProfileView* p, s32 i);
+s32 profileGetCarSkin(ProfileView* p, s32 carSkinIndex);
 }
 
 // ---- RaceSetup ----
@@ -130,11 +130,11 @@ extern "C" void raceSetupAddPlayer(RaceSetup* p, s32 a, s32 b, s32 c, s32 d) {
     p->players.push_back(e);
 }
 
-// EVIDENCE: sets player i's environment and carModel (src/unk_0203ff90.cpp: the network players' cars). Was
+// EVIDENCE: sets player playerIndex's environment and carModel (src/unk_0203ff90.cpp: the network players' cars). Was
 //   func_02094c5c.
-extern "C" void raceSetupSetPlayerCar(RaceSetup* p, u32 i, s32 a, s32 b) {
-    p->players[i].environment = a;
-    p->players[i].carModel = b;
+extern "C" void raceSetupSetPlayerCar(RaceSetup* p, u32 playerIndex, s32 environment, s32 carModel) {
+    p->players[playerIndex].environment = environment;
+    p->players[playerIndex].carModel = carModel;
 }
 
 // EVIDENCE: clears players and puts timeOfDay, trackNumber, unk_14, authorTime back to their defaults. Was func_02094c14.
@@ -192,10 +192,10 @@ extern "C" const char* getEnvironmentShortNameOf(s32 n) {
 
 extern "C" void raceSetupReadTrackInfo(RaceSetup* p, const char* path, s32* env, s32* tod, s32* lap, s32* time);
 
-// EVIDENCE: sets the race up for a mode: track number a, difficulty b, environment c, time of day d (3: read from
+// EVIDENCE: sets the race up for a mode: trackNumber, difficulty, environment, timeOfDay (3: read from
 //   the track's "Track" table), then the local player and, by mode, three ghosts. Callers: the solo menus
 //   (src/unk_020bdbf0.cpp modes 1/7/8), the editor test drive (mode 6). Was func_020942c0.
-extern "C" void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s32 d) {
+extern "C" void raceSetupSetRace(RaceSetup* p, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay) {
     s32 x;
     s32 n;
     s32 j;
@@ -210,11 +210,11 @@ extern "C" void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s3
 
     raceSetupReset(p);
     p->mode = mode;
-    p->difficulty = b;
-    p->trackNumber = a;
-    if (d == 3) {
-        if (b != 6) {
-            p->environment = c;
+    p->difficulty = difficulty;
+    p->trackNumber = trackNumber;
+    if (timeOfDay == 3) {
+        if (difficulty != 6) {
+            p->environment = environment;
             if (mode == 1) {
                 snprintf(buf, 200, "%s/%s/%d", s_tbl_020e14a8[p->environment], s_tbl_020e14d4[p->difficulty], p->trackNumber);
             } else if (mode == 7) {
@@ -222,26 +222,26 @@ extern "C" void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s3
             } else if (mode == 8) {
                 snprintf(buf, 200, "pla/%s/%d", s_tbl_020e14d4[p->difficulty], p->trackNumber);
             }
-            d = 1;
+            timeOfDay = 1;
             time = 0;
-            raceSetupReadTrackInfo(p, buf, &c, &d, &lap, &time);
+            raceSetupReadTrackInfo(p, buf, &environment, &timeOfDay, &lap, &time);
             t = saveTables;
-            d = ((ProfileView*)t->tables[t->profile * 3].table)->nextTimeOfDay;
+            timeOfDay = ((ProfileView*)t->tables[t->profile * 3].table)->nextTimeOfDay;
             rp = (ProfileView*)t->tables[t->profile * 3].table;
             rp->nextTimeOfDay++;
             if (rp->nextTimeOfDay > 2) {
                 rp->nextTimeOfDay = 0;
             }
-        } else if (a != -1) {
+        } else if (trackNumber != -1) {
             TrackInfo r;
-            savedTracks->getInfo(a, &r);
-            d = r.timeOfDay;
-            c = r.environment;
+            savedTracks->getInfo(trackNumber, &r);
+            timeOfDay = r.timeOfDay;
+            environment = r.environment;
         }
     }
-    p->environment = c;
-    p->timeOfDay = d;
-    x = profileGetCarSkin(rec(), c);
+    p->environment = environment;
+    p->timeOfDay = timeOfDay;
+    x = profileGetCarSkin(rec(), environment);
     memset(picked, 0, sizeof(picked));
     for (n = 0; n < 3; n++) {
         ok = FALSE;
@@ -258,18 +258,18 @@ extern "C" void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s3
         } while (!ok);
         picked[n] = r;
     }
-    raceSetupAddPlayer(p, 0, c, x, -1);
+    raceSetupAddPlayer(p, 0, environment, x, -1);
     if (mode == 1) {
-        raceSetupAddPlayer(p, 1, c, picked[0], 0);
-        raceSetupAddPlayer(p, 1, c, picked[1], 1);
-        raceSetupAddPlayer(p, 1, c, picked[2], 2);
+        raceSetupAddPlayer(p, 1, environment, picked[0], 0);
+        raceSetupAddPlayer(p, 1, environment, picked[1], 1);
+        raceSetupAddPlayer(p, 1, environment, picked[2], 2);
     } else if (mode == 4 || mode == 5) {
-        raceSetupAddPlayer(p, 1, c, picked[0], 4);
-        raceSetupAddPlayer(p, 1, c, picked[1], 4);
-        raceSetupAddPlayer(p, 1, c, picked[2], 4);
+        raceSetupAddPlayer(p, 1, environment, picked[0], 4);
+        raceSetupAddPlayer(p, 1, environment, picked[1], 4);
+        raceSetupAddPlayer(p, 1, environment, picked[2], 4);
     }
     if (mode != 6 && mode != 4 && mode != 5) {
-        raceSetupAddPlayer(p, 1, c, x, -1);
+        raceSetupAddPlayer(p, 1, environment, x, -1);
     }
 }
 

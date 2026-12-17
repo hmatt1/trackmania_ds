@@ -28,7 +28,7 @@ extern MenuState* menuState;
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetTrack(MenuState* o, s32 v);
+void menuStateSetTrack(MenuState* o, s32 track);
 }
 
 // ---- the unit ----
@@ -40,7 +40,7 @@ struct EditorMenuScreen : FrontEndMenuScreen {
     EditorMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~EditorMenuScreen() {}
-    virtual void enter(int arg);
+    virtual void enter(int prevState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EditorTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
@@ -51,8 +51,8 @@ struct EditorMenuScreen : FrontEndMenuScreen {
 
 EditorMenuScreen::EditorMenuScreen() : FrontEndMenuScreen(0x67) {}
 
-void EditorMenuScreen::enter(int arg) {
-    FrontEndMenuScreen::enter(arg);
+void EditorMenuScreen::enter(int prevState) {
+    FrontEndMenuScreen::enter(prevState);
     raceSetup->trackNumber = -1;
 }
 

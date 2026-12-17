@@ -80,9 +80,9 @@ void ProfileProgress::reset() {
 // REVISIT: auto_inline off only so vf3 and vf4 call them, as the ROM does; how the original kept them out is not known.
 #include <nitro/code32.h>
 #pragma auto_inline off
-void SaveReader::readBytes(u32 n, void* p) {
+void SaveReader::readBytes(u32 count, void* p) {
     u8* q = (u8*)p;
-    for (u32 i = 0; i < n; i++) {
+    for (u32 i = 0; i < count; i++) {
         q[i] = readBits(8);
     }
 }
@@ -135,9 +135,9 @@ void ProfileProgress::load(SaveReader* r) {
 
 #include <nitro/code32.h>
 #pragma auto_inline off
-void SaveWriter::writeBytes(const void* p, u32 n) {
+void SaveWriter::writeBytes(const void* p, u32 count) {
     const u8* q = (const u8*)p;
-    for (u32 i = 0; i < n; i++) {
+    for (u32 i = 0; i < count; i++) {
         writeByteBits(q[i], 8);
     }
 }

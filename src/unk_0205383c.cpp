@@ -28,8 +28,8 @@ Camera::Camera() : aspect(0x1555), nearClip(0x19a), farClip(0x190000) {
     setFov(0x3c000);
 }
 
-void Camera::setFov(s32 v) {
-    fov = v;
+void Camera::setFov(s32 fov_) {
+    fov = fov_;
     fx32 half = (fx32)(((fx64)(fov / 360) * 0x6488 + 0x800) >> 12) / 2;
     fovSin = FX_SinIdx(Unk_radToIdx(half));
     fovCos = FX_CosIdx(Unk_radToIdx(half));

@@ -105,10 +105,10 @@ TextureManager::TextureManager() : texVramUsed(0), tex4x4VramUsed(0), plttVramUs
     }
 }
 
-Texture* TextureManager::createTexture(Model* o, void* p, int i) {
+Texture* TextureManager::createTexture(Model* model, void* p, int idx) {
     NNSG3dResTex* tex = (NNSG3dResTex*)p;
     u32 fmt;
-    const NNSG3dResName* name = NNS_G3dGetResNameByIdx(&tex->dict, i);
+    const NNSG3dResName* name = NNS_G3dGetResNameByIdx(&tex->dict, idx);
     for (u32 k = 0; k < 0x60; k++) {
         if (textures[k] != 0) {
             Texture* t = (Texture*)textures[k];
@@ -117,7 +117,7 @@ Texture* TextureManager::createTexture(Model* o, void* p, int i) {
             }
         }
     }
-    u32* data = (u32*)NNS_G3dGetResDataByIdx(&tex->dict, i);
+    u32* data = (u32*)NNS_G3dGetResDataByIdx(&tex->dict, idx);
     Texture* t = new Texture;
     t->texImageParam = data[0];
     t->extraParam = data[1];
@@ -189,7 +189,7 @@ Texture* TextureManager::createTexture(Model* o, void* p, int i) {
     TextureLoad e;
     e.pending = 1;
     e.texture = t;
-    e.model = o;
+    e.model = model;
     loadQueue.push_back(e);
     for (u32 k = 0; k < 0x60; k++) {
         if (textures[k] == 0) {
@@ -278,16 +278,16 @@ Texture* TextureManager::findTexture(Model* o, const NNSG3dResName* name) {
     return 0;
 }
 
-void TextureManager::registerModel(Model* o, std::vector<RefPtr<Texture> >* v) {
+void TextureManager::registerModel(Model* model, std::vector<RefPtr<Texture> >* v) {
     // REVISIT: models is a vector<u32> holding model pointers; the pun gives the ROM's push (its real element type
     // is probably a pointer).
-    models.push_back(*(u32*)&o);
+    models.push_back(*(u32*)&model);
     if (graphicsManagerObject->func_020485b0()) {
-        NNSG3dResTex* tex = (NNSG3dResTex*)o->getTextureData();
+        NNSG3dResTex* tex = (NNSG3dResTex*)model->getTextureData();
         if (tex != 0) {
             v->reserve(tex->dict.numEntry);
             for (u32 i = 0; i < tex->dict.numEntry; i++) {
-                TextureRef r(createTexture(o, tex, i));
+                TextureRef r(createTexture(model, tex, i));
                 v->push_back(reinterpret_cast<const RefPtr<Texture>&>(r));
             }
         }

@@ -66,13 +66,13 @@ struct FrontEndScreen : GameState {
     FrontEndScreen(u32 index);
     virtual ~FrontEndScreen();
     virtual void load(u32 flags);
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     virtual void unload(u32 flags);
     // Inline (empty): its ARM copy 0x02111904 leads the class's own object (every derived class overrides it).
     // 0x020d058c passes its argument on; 0x0211043c does not read it.
-    virtual void updateScreen(int arg) {}
+    virtual void updateScreen(int frames) {}
     // Inline (empty): its copy is overlay 3's 0x02104a90, in the language select's object (0x0210435c), which calls
     // it first; the callers do not inline it.
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
@@ -83,9 +83,9 @@ struct FrontEndScreen : GameState {
     virtual const char* topScreenBackground() { return NULL; }
     virtual const char* bottomScreenBackground() { return NULL; }
     virtual s32 musicTrack() { return 1; }  // 0x020c5da0: the music track enter starts when none plays
-    // Chooses the next screen a (update goes there once the fades are done) and how (d); b picks the fade (2 out, 1 in),
+    // Chooses the next screen nextScreen_ (update goes there once the fades are done) and how (d); b picks the fade (2 out, 1 in),
     // e fades the two menus out too.
-    virtual void goTo(s32 a, int b, int c, int d, u8 e);
+    virtual void goTo(s32 nextScreen_, int b, int c, int d, u8 e);
     virtual void cycleTopBackground();  // the top backgrounds' cycle (topBackgroundNames, through the cross-fader)
 
     // Inline ARM functions: their copies are 0x020d0714 and 0x020d06f4 in src/unk_020cf7e8.cpp, which defines
@@ -180,12 +180,12 @@ struct FrontEndMenuScreen : FrontEndScreen {
 
     FrontEndMenuScreen(u32 index);
     ~FrontEndMenuScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void goTo(s32 a, int b, int c, int d, u8 e);
-    virtual void chooseItem(int i);  // 0x0210fbc8: makes item i the current one (selected)
+    virtual void goTo(s32 nextScreen, int b, int c, int d, u8 e);
+    virtual void chooseItem(int selected_);  // 0x0210fbc8: makes item selected_ the current one (selected)
     virtual void onConfirmNoItem() {}  // 0x020c5d80
     virtual void onLButton() {}  // 0x020c5d84. EVIDENCE: menu result 1004 (the L button). Was vf17.
     virtual void onRButton() {}  // 0x020c5d88. EVIDENCE: menu result 1005 (the R button). Was vf18.
@@ -197,8 +197,8 @@ struct FrontEndMenuScreen : FrontEndScreen {
     //   updateScreen (0x02110646, f3689..17330) and FrontEndSavedTrackScreen's 1270 times (f9329..18423), though its
     //   sort/filter work ran only at f18125 and f18190.
     virtual void onOtherResult(s32 r) {}  // 0x020cf98c
-    virtual void onSelectionChanged(int i) {}                // 0x021004c4
-    virtual BOOL onItemChosen(int i) { return TRUE; }  // 0x020cf990
+    virtual void onSelectionChanged(int itemIndex) {}                // 0x021004c4
+    virtual BOOL onItemChosen(int itemIndex) { return TRUE; }  // 0x020cf990
     virtual BOOL onBack() { return TRUE; }       // 0x020c5d94
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) = 0;
     // 0x0210f948: makes the items' nodes (FrontEndSavedTrackScreen::onOtherResult calls it again after sorting).
@@ -238,19 +238,19 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
 
     FrontEndSavedTrackScreen(u32 index);
     virtual ~FrontEndSavedTrackScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void onOtherResult(s32 r);
-    virtual void onSelectionChanged(int i);
+    virtual void onSelectionChanged(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual int vf27() = 0;
-    virtual void showItemDetails(u32 i);
+    virtual void showItemDetails(u32 menuItemIndex);
 
     // EVIDENCE: addEntry: pushes saved track i as an item, as SavedTrackScreen::addEntry. Was func_0211ee2c.
     void addEntry(FrontEndMenuItems* items, int kind, int i);
     // REVISIT: a guess, as SavedTrackScreen::nameOf.
-    char* nameOf(int i) const { return (char*)entryNames[i].unk_00; }
+    char* nameOf(int entryNameIndex) const { return (char*)entryNames[entryNameIndex].unk_00; }
 };
 
 // constructor 0x02118444 (its argument is the index, as GameState's); its destructor is inline (the overlay's
@@ -265,7 +265,7 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
 struct ShopListScreen : FrontEndMenuScreen {
     ShopListScreen(u32 index);
     ~ShopListScreen() {}
-    virtual void leave(int arg);
+    virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     // Inline: their ARM copies are 0x02117ff0 and 0x02117ffc, in the class's own object (src/unk_ov003_02117fd0.cpp,
     // which defines UNK_OV003_02118444_INLINES).
@@ -279,9 +279,9 @@ struct ShopListScreen : FrontEndMenuScreen {
 #endif
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual const char* listTitle() { return "ShopMenuTitle"; }
-    // Adds the item i of kind 0 (progression's tracks), 1 (the blocks of the current environment) or 2 (the skins)
+    // Adds the item entryIndex of kind 0 (progression's tracks), 1 (the blocks of the current environment) or 2 (the skins)
     // to the items, with its price; the derived classes' vf25 call it for each.
-    virtual void addShopItem(FrontEndMenuItems* items, u32 kind, s32 i);
+    virtual void addShopItem(FrontEndMenuItems* items, u32 kind, s32 entryIndex);
 };
 
 #endif

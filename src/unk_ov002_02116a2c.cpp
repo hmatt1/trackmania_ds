@@ -307,13 +307,13 @@ void carAudioFadeOut(Self* self, int frames);
 void carAudioFadeIn(Self* self, int frames);
 void carAudioPlayHorn(Self* self);
 void carAudioPlayBoundsHit(Self* self);
-void carAudioPlayCollision(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 dot);
+void carAudioPlayCollision(Self* self, s32 collisionVoiceIndex, const VecFx32* v, fx32 speed, fx32 dot);
 void carAudioPlay(Self* self, const VecFx32* pos, Voice* v, u8 loop);
-void carAudioUpdateCar(Self* self, u32 i);
+void carAudioUpdateCar(Self* self, u32 carIndex);
 void carAudioUpdateEngine(Self* self, PlayerView* p, EngineSound* s);
 void carAudioUpdateRpm(Self* self, PlayerView* p, BOOL own, Car* e);
 void carAudioUpdateSkids(Self* self, BOOL a, BOOL b, BOOL c);
-void carAudioSetRpmFromSpeed(Self* self, u8 a);
+void carAudioSetRpmFromSpeed(Self* self, u8 rpmFromSpeed);
 void carAudioReset(Self* self);
 void carAudioUpdate(Self* self, const MtxFx43* mtx);
 void carAudioUnload(Self* self);
@@ -701,8 +701,8 @@ void carAudioReset(Self* self) {
 }
 
 // EVIDENCE: sets rpmFromSpeed; LocalPlayer::reset passes 0. Was func_ov002_02118020.
-void carAudioSetRpmFromSpeed(Self* self, u8 a) {
-    self->rpmFromSpeed = a;
+void carAudioSetRpmFromSpeed(Self* self, u8 rpmFromSpeed) {
+    self->rpmFromSpeed = rpmFromSpeed;
 }
 
 // REVISIT: the world sounds read through an inline getter here only (the ROM's registers; a plain read of
@@ -884,9 +884,9 @@ void carAudioUpdateEngine(Self* self, PlayerView* p, EngineSound* s) {
     }
 }
 
-// EVIDENCE: plays car i's idle or revving sound by its rpm, with its Doppler pitch. Was func_ov002_0211730c.
-void carAudioUpdateCar(Self* self, u32 i) {
-    Car* e = &self->cars[i];
+// EVIDENCE: plays car carIndex's idle or revving sound by its rpm, with its Doppler pitch. Was func_ov002_0211730c.
+void carAudioUpdateCar(Self* self, u32 carIndex) {
+    Car* e = &self->cars[carIndex];
     WorldSoundsBase* snd = worldSounds;
     carAudioUpdateRpm(self, playerManager->players[e->playerIndex], FALSE, e);
     carAudioUpdateDoppler(self, e);
@@ -974,14 +974,14 @@ void carAudioPlay(Self* self, const VecFx32* pos, Voice* v, u8 loop) {
     snd->setVolume(v->h[0], v->vol);
 }
 
-// EVIDENCE: plays collision voice r (LocalPlayer::update picks it at random when CarPhysics collided is set),
+// EVIDENCE: plays collision voice collisionVoiceIndex (LocalPlayer::update picks it at random when CarPhysics collided is set),
 //   louder with the speed and the angle; the voices are the "COLLISION_*" sounds. Was
 //   carAudioPlayCollision.
-void carAudioPlayCollision(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 dot) {
+void carAudioPlayCollision(Self* self, s32 collisionVoiceIndex, const VecFx32* v, fx32 speed, fx32 dot) {
     WorldSoundsBase* snd = worldSounds;
     fx32 d;
     fx32 k;
-    if (snd->isValid(self->collisionVoices[r].h[0])) {
+    if (snd->isValid(self->collisionVoices[collisionVoiceIndex].h[0])) {
         return;
     }
     d = dot < 0 ? -dot : dot;
@@ -992,7 +992,7 @@ void carAudioPlayCollision(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32
     } else if (vol > 254) {
         vol = 254;
     }
-    Voice& c = self->collisionVoices[r];
+    Voice& c = self->collisionVoices[collisionVoiceIndex];
     c.vol = vol;
     if (c.vol > self->volume) {
         c.vol = self->volume;

@@ -76,21 +76,21 @@ void SaveTables::copyProfile(int a, int b) {
 
 #include <nitro/code32.h>
 
-void SaveReader::init(u32 size, u16 a, u32 b, u32 c, u32 d) {
+void SaveReader::init(u32 size, u16 blockMarker_, u32 blockSize_, u32 cardOffset_, u32 bytesLeft_) {
     delete[] buffer;
     bitPos = 0;
     bufferBits = size << 3;
     bufferBytes = 0;
-    blockMarker = a;
-    blockSize = b;
+    blockMarker = blockMarker_;
+    blockSize = blockSize_;
     blockBitsLeft = 0;
-    cardOffset = c;
+    cardOffset = cardOffset_;
     failed = 0;
     crc = 1;
     blockCount = 0;
     goodBlocks = 0;
     bitsRead = 0;
-    bytesLeft = d;
+    bytesLeft = bytesLeft_;
     buffer = new u8[size];
     memset(buffer, 0, size);
     u32 r = cardOffset % blockSize;
@@ -137,10 +137,10 @@ void SaveReader::readBlockHeader() {
     }
 }
 
-u32 SaveReader::readBits(u32 n) {
+u32 SaveReader::readBits(u32 count) {
     u32 v = 0;
-    bitsRead += n;
-    for (u32 i = 0; i < n; i++) {
+    bitsRead += count;
+    for (u32 i = 0; i < count; i++) {
         if (blockBitsLeft == 0) {
             readBlockHeader();
         }
@@ -241,9 +241,9 @@ int SaveTables::load() {
 
 #include <nitro/code32.h>
 
-void SaveWriter::writeByteBits(u8 value, u32 n) {
-    bitsWritten += n;
-    for (u32 i = 0; i < n; i++) {
+void SaveWriter::writeByteBits(u8 value, u32 count) {
+    bitsWritten += count;
+    for (u32 i = 0; i < count; i++) {
         if (bitPos >= bufferBits) {
             flush();
         }

@@ -149,7 +149,7 @@ struct TriggerListIterT {
 };
 
 template <class T>
-TriggerListIterT<T>::TriggerListIterT(s16 i, TriggerListSlots* a) : index(i), slots(a) {}
+TriggerListIterT<T>::TriggerListIterT(s16 i, TriggerListSlots* slots_) : index(i), slots(slots_) {}
 
 template <class T>
 TriggerListIterT<T> TriggerListIterT<T>::next(int) {

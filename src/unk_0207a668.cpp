@@ -12,13 +12,13 @@ extern "C" {
 
 // EVIDENCE: see the file's head: takes a block (the pools' classes' operator new, e.g. Visual3d's visual3dPool).
 //   Was func_0207a784.
-void* poolAlloc(ObjectPool* pool, u32 size, u32 b) {
-    if (size != b) {
+void* poolAlloc(ObjectPool* pool, u32 size, u32 blockSize) {
+    if (size != blockSize) {
         void* r = operator new(size);
         pool->heapBlocks++;
         return r;
     }
-    pool->blockSize = b;
+    pool->blockSize = blockSize;
     pool->usedBlocks++;
     if (pool->freeBlocks.size() == 0) {
         if (pool->usedBlocks != 1) {
@@ -27,11 +27,11 @@ void* poolAlloc(ObjectPool* pool, u32 size, u32 b) {
             pool->usedBlocks--;
             return r;
         }
-        u8* chunk = new u8[pool->chunkBlocks * b];
+        u8* chunk = new u8[pool->chunkBlocks * blockSize];
         pool->chunks.push_back(chunk);
         pool->freeBlocks.reserve(pool->chunkBlocks + pool->freeBlocks.size());
-        int total = b * pool->chunkBlocks;
-        for (int off = 0; off < total; off += b) {
+        int total = blockSize * pool->chunkBlocks;
+        for (int off = 0; off < total; off += blockSize) {
             pool->freeBlocks.push_back(chunk + off);
         }
     }

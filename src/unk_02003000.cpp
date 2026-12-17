@@ -111,9 +111,9 @@ struct PadTouchInput : Input {
     virtual BOOL isReleased(int arg);
     virtual u16 getPreviousKeys();
     virtual u16 getKeys();
-    virtual void setTouchMode(int a, int b);
+    virtual void setTouchMode(int touchMode_, int autoSampleCount_);
     virtual u8 isTouching();
-    virtual void getTouchPoint(int i, s32* x, s32* y);
+    virtual void getTouchPoint(int touchPointIndex, s32* x, s32* y);
     virtual s32 getTouchPointCount();
     virtual BOOL isTouchStarted();
     virtual BOOL isTouchEnded();
@@ -126,7 +126,7 @@ struct CardBackup {
     virtual u32 getSize();
     virtual u32 read(u32 src, void* dst, u32 len);
     virtual BOOL write(u32 dst, const void* src, u32 len);
-    virtual void setBusy(u8 v);
+    virtual void setBusy(u8 busy_);
     virtual u8 isBusy();
     u8 unk_04[0xc - 4];
     CardBackup();

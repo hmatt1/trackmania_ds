@@ -32,8 +32,8 @@ MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void profileSetRumble(Profile* p, u8 v);
-void profileSetRightHanded(Profile* p, u8 v);
+void profileSetRumble(Profile* p, u8 rumble);
+void profileSetRightHanded(Profile* p, u8 rightHanded);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
 void frontEndCyclePalette(FrontEndScreen* p);
@@ -58,9 +58,9 @@ struct ControlOptionsScreen : FrontEndScreen {
 
     ControlOptionsScreen();
     virtual ~ControlOptionsScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
@@ -91,8 +91,8 @@ ControlOptionsScreen::ControlOptionsScreen() : FrontEndScreen(10), unk_58(0), co
 
 ControlOptionsScreen::~ControlOptionsScreen() {}
 
-void ControlOptionsScreen::enter(int arg) {
-    FrontEndScreen::enter(arg);
+void ControlOptionsScreen::enter(int prevState) {
+    FrontEndScreen::enter(prevState);
     Profile* p = Unk_ov003_02109ad4_profile();
     handChoice->setChoice(p->rightHanded == 0);
     if (getRumblePak()->isInserted()) {
@@ -104,7 +104,7 @@ void ControlOptionsScreen::enter(int arg) {
     }
 }
 
-void ControlOptionsScreen::leave(int arg) {
+void ControlOptionsScreen::leave(int nextState) {
     if (confirmed != 0) {
         Profile* p = Unk_ov003_02109ad4_profile();
         profileSetRightHanded(p, handChoice->choice == 0);
@@ -113,10 +113,10 @@ void ControlOptionsScreen::leave(int arg) {
         }
     }
     getRumblePak()->stopRumble();
-    FrontEndScreen::leave(arg);
+    FrontEndScreen::leave(nextState);
 }
 
-void ControlOptionsScreen::updateScreen(int arg) {
+void ControlOptionsScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();
     switch (key) {

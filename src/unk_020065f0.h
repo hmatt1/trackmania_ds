@@ -38,7 +38,7 @@ struct RefPtr {
     RefPtr() : ptr(0) {}
     RefPtr(const RefPtr& other) : ptr(other.ptr) { addRef(); }
     // From a plain pointer (unk_02046e5c.cpp: the manager's constructor sets unk_730..unk_738 so).
-    RefPtr(T* p) : ptr(p) { addRef(); }
+    RefPtr(T* ptr_) : ptr(ptr_) { addRef(); }
     ~RefPtr() { release(); }
     // Assignment from another counted pointer (0x02047164, 0x02047588, 0x020479a4, 0x0204cd68).
     RefPtr& operator=(const RefPtr& other) {

@@ -184,9 +184,9 @@ struct NetworkFileTransfer : GameState {
 
     NetworkFileTransfer();
     virtual ~NetworkFileTransfer();
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     void onFileStart(FileTransferMsg* msg, u32 from);
     void onAnswer(FileTransferMsg* msg, u32 from);
     void onFilePiece(FileTransferMsg* msg, u32 from);
@@ -200,7 +200,7 @@ NetworkFileTransfer::NetworkFileTransfer() : GameState(0x3d, -1), sendData(0), r
 NetworkFileTransfer::~NetworkFileTransfer() {
 }
 
-void NetworkFileTransfer::enter(int arg) {
+void NetworkFileTransfer::enter(int prevState) {
     char path[0x40];
     if (application->loadedOverlays & 1) {
         if (gameModes == 0) {
@@ -323,7 +323,7 @@ void NetworkFileTransfer::enter(int arg) {
     sendData = 0;
 }
 
-void NetworkFileTransfer::update(int arg) {
+void NetworkFileTransfer::update(int frames) {
     u32 size;
     u32 from;
     FileTransferMsg* msg;
@@ -391,7 +391,7 @@ void NetworkFileTransfer::update(int arg) {
     g->setLoadingSpriteCell(1, wirelessLayer->getLinkLevel() + 10);
 }
 
-void NetworkFileTransfer::leave(int arg) {
+void NetworkFileTransfer::leave(int nextState) {
     delete[] sendData;
     sendData = 0;
     if (receiveData != 0) {

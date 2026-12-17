@@ -74,18 +74,18 @@ struct TrackCheckScreen : MenuScreen {
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
     // Inline, in this order: their copies are the start of the object (D1, vf15, vf23, D0).
     virtual ~TrackCheckScreen() {}
-    virtual void enter(int arg);
+    virtual void enter(int prevState);
     virtual void onConfirmNoItem();
     virtual void makeItems(MenuItems* items, MenuItemLayout* p) {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
-    virtual void updateScreen(int arg);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
 TrackCheckScreen::TrackCheckScreen() : MenuScreen(0x6e), result(0) {}
 
-void TrackCheckScreen::enter(int arg) {
+void TrackCheckScreen::enter(int prevState) {
     result = 1;
     RaceTrackView* t = raceTrack;
     Unk_020c45f8_Piece* piece = raceTrackGetStart(t);
@@ -123,12 +123,12 @@ void TrackCheckScreen::enter(int arg) {
         return;
     }
     editorUiShowHelp(editorUi, 19, 0);
-    MenuScreen::enter(arg);
+    MenuScreen::enter(prevState);
 }
 
-void TrackCheckScreen::updateScreen(int arg) {
-    editorUiBlinkMeter(editorUi, arg);
-    MenuScreen::updateScreen(arg);
+void TrackCheckScreen::updateScreen(int frames) {
+    editorUiBlinkMeter(editorUi, frames);
+    MenuScreen::updateScreen(frames);
 }
 
 void TrackCheckScreen::onConfirmNoItem() {

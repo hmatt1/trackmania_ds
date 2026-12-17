@@ -44,9 +44,9 @@ static inline u32 Unk_bgOfs(int h, int v) { return (h & 0x1ff) | (v & 0x1ff) << 
 // EVIDENCE: the pool of Visual2dTileMapContext, named "dsVisual2dTileMapContext". Was data_020fc3b4.
 ObjectPool mapContextPool(4, "dsVisual2dTileMapContext");
 
-Visual2dTileMapContext::Visual2dTileMapContext(void* a, Visual2dMap* p)
+Visual2dTileMapContext::Visual2dTileMapContext(void* a, Visual2dMap* map_)
     : screen(0), chars(0), palette(0), lastX(0xfffff), lastY(0xffffe), vramScreen(0), vramChars(0), offsetReg(0), placed(0),
-      changedPalette(0), charArea(0), paletteDirty(0), flipped(0), extendedPalette(0), map(p) {
+      changedPalette(0), charArea(0), paletteDirty(0), flipped(0), extendedPalette(0), map(map_) {
     Visual2dMap* e = map;
     u32 bg = e->bgLayer;
     if (e->hasScreen) {

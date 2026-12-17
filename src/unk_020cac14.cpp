@@ -25,9 +25,9 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 struct LoadTrackScreen : SavedTrackScreen {
     LoadTrackScreen();
     virtual ~LoadTrackScreen() {}
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual BOOL onItemChosen(u32 i);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
@@ -40,17 +40,17 @@ LoadTrackScreen::LoadTrackScreen() : SavedTrackScreen(0x70) {
     itemState = 0x56;
 }
 
-void LoadTrackScreen::enter(int arg) {
+void LoadTrackScreen::enter(int prevState) {
     editorUi->loadSlot = -1;
-    SavedTrackScreen::enter(arg);
+    SavedTrackScreen::enter(prevState);
 }
 
-void LoadTrackScreen::leave(int arg) {
-    SavedTrackScreen::leave(arg);
+void LoadTrackScreen::leave(int nextState) {
+    SavedTrackScreen::leave(nextState);
 }
 
-BOOL LoadTrackScreen::onItemChosen(u32 i) {
-    SavedTrackScreen::onItemChosen(i);
+BOOL LoadTrackScreen::onItemChosen(u32 itemIndex) {
+    SavedTrackScreen::onItemChosen(itemIndex);
     editorUi->loadSlot = chosenEntry;
     return 1;
 }

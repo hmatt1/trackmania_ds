@@ -53,7 +53,7 @@ struct CardBackupBase : BackupHolder<CardBackupBase> {
     virtual BOOL write(u32 dst, const void* src, u32 len) = 0;  // EVIDENCE: the device's CARD_WriteAndVerify{Eeprom,Flash,Fram}; SaveWriter writes with it. Was vf4.
     // EVIDENCE: keeps a flag: the save screen (state 0x55) sets 1 on enter and 0 on leave or error; NitroMain does not
     //   PM_GoSleepMode on a closed lid while isBusy() is set. Was vf5.
-    virtual void setBusy(u8 v) = 0;
+    virtual void setBusy(u8 busy_) = 0;
     virtual u8 isBusy() = 0;  // EVIDENCE: returns setBusy's flag (NitroMain's lid check). Was func_0204382c.
 };
 
@@ -129,7 +129,7 @@ struct CardBackup : CardBackupBase {
     virtual u32 getSize();
     virtual u32 read(u32 src, void* dst, u32 len);
     virtual BOOL write(u32 dst, const void* src, u32 len);
-    virtual void setBusy(u8 v);
+    virtual void setBusy(u8 busy_);
     virtual u8 isBusy();  // src/unk_020437a0.cpp
     // EVIDENCE: makes the device for type 0..4 and CARD_IdentifyBackup(EEPROM 4/64/512 kbit, FLASH 2 Mbit, FRAM
     //   256 kbit); NitroMain calls it with 2. Was func_0205cdd0.
@@ -198,6 +198,6 @@ BOOL CardBackup::write(u32 dst, const void* src, u32 len) {
     return FALSE;
 }
 
-void CardBackup::setBusy(u8 v) {
-    busy = v;
+void CardBackup::setBusy(u8 busy_) {
+    busy = busy_;
 }

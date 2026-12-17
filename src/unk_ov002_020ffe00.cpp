@@ -78,23 +78,23 @@ MenuNode* makeBButton(UiSpriteTable* p, int i);
 // REVISIT: as in src/unk_020bdbf0.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
-void yesNoQuerySetEditorBackground(u8 a);
-void yesNoQuerySetFadesWhite(u8 a, u8 b);
+void yesNoQuerySetEditorBackground(u8 editorBackground);
+void yesNoQuerySetFadesWhite(u8 yesFadesWhite, u8 noFadesWhite);
 u8 yesNoQueryAnsweredYes();
 void yesNoQuerySetMessage(const char* s);
-void yesNoQueryShowMessage(u8 a);
+void yesNoQueryShowMessage(u8 showMessage);
 void yesNoQuerySetTitle(const char* s);
-void yesNoQueryShowTitle(u8 a);
+void yesNoQueryShowTitle(u8 showTitle);
 
 void raceTrackReleaseNearPieces(RaceTrack* p);
 void raceTrackResetWithHud(RaceTrack* p);
 void raceTrackRestart(RaceTrack* p, int a);
 void raceHudShowTop(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
-void raceHudHideTop(RaceHud* p);
+void raceHudHideTop(RaceHud* race);
 void raceHudHideBottom(RaceHud* p);
 void raceHudUpdateNetIcon(RaceHud* p);
-void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
+void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
 void carAudioFadeOut(CarAudio* self, int frames);
 void carAudioFadeIn(CarAudio* self, int frames);
 }
@@ -121,14 +121,14 @@ struct PauseScreen : MenuScreen {
     PauseScreen();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
     virtual ~PauseScreen() {}
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual BOOL onItemChosen(u32 i);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual BOOL onBack();
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenBackground();
     virtual const char* topScreenPalette();
-    virtual void updateScreen(int arg);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
     // EVIDENCE: the item functions: changeTrack leaves for the track list of the mode (100..104; in mode 2 it is
@@ -179,10 +179,10 @@ PauseScreen::PauseScreen() : MenuScreen(0x50) {
     networkLost = 0;
 }
 
-void PauseScreen::enter(int arg) {
+void PauseScreen::enter(int prevState) {
     graphicsManager->setWaitForVBlank(1);
     setCellPalettes = 0;
-    if (arg == 0x51) {
+    if (prevState == 0x51) {
         if (yesNoQueryAnsweredYes()) {
             runConfirmedItem(chosenItem);
             return;
@@ -209,14 +209,14 @@ void PauseScreen::enter(int arg) {
         ownsPause = 0;
     }
     raceHudSetMenuOpen(raceHud, 1, 0, 1);
-    MenuScreen::enter(arg);
+    MenuScreen::enter(prevState);
     chosenItem = 0;
     networkLost = 0;
     backPressed = 0;
 }
 
-void PauseScreen::leave(int arg) {
-    if (arg == 0x51) {
+void PauseScreen::leave(int nextState) {
+    if (nextState == 0x51) {
         yesNoQuerySetTitle("PauseMsg");
         yesNoQueryShowTitle(1);
         yesNoQuerySetMessage("QuitConfirmMsg");
@@ -225,7 +225,7 @@ void PauseScreen::leave(int arg) {
         BOOL restart = (prevScreen == 0x29 && chosenItem == 1) || (prevScreen == 0x27 && chosenItem == 1);
         yesNoQuerySetFadesWhite(!restart, raceSetup->mode == 7);
     } else {
-        if (arg == 0x56) {
+        if (nextState == 0x56) {
             raceHudSetMenuOpen(raceHud, 0, 1, 0);
         } else {
             raceHudSetMenuOpen(raceHud, 0, 0, 1);
@@ -236,16 +236,16 @@ void PauseScreen::leave(int arg) {
         }
         carAudioFadeIn(carAudio, 30);
     }
-    MenuScreen::leave(arg);
+    MenuScreen::leave(nextState);
     graphicsManager->setWaitForVBlank(0);
 }
 
-void PauseScreen::updateScreen(int arg) {
+void PauseScreen::updateScreen(int frames) {
     BOOL check;
     NetworkGame* g = networkGame;
     if (g->inNetworkGame) {
-        g->receiveMessages(arg);
-        g->sendUpdate(arg);
+        g->receiveMessages(frames);
+        g->sendUpdate(frames);
         raceHudUpdateNetIcon(raceHud);
         if (!ownsPause && !g->anyPaused) {
             resumeRace();
@@ -272,7 +272,7 @@ void PauseScreen::updateScreen(int arg) {
         }
         return;
     }
-    MenuScreen::updateScreen(arg);
+    MenuScreen::updateScreen(frames);
     if (check && (inputDevice->isPressed(8) || inputDevice->isPressed(2) || backPressed)) {
         soundSystem->play(uiFactory->selectSound);
         resumeRace();
@@ -395,9 +395,9 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     }
 }
 
-BOOL PauseScreen::onItemChosen(u32 i) {
-    chosenItem = i;
-    runItem(i);
+BOOL PauseScreen::onItemChosen(u32 itemIndex) {
+    chosenItem = itemIndex;
+    runItem(itemIndex);
     return 1;
 }
 

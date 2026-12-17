@@ -52,22 +52,22 @@ struct DeleteDataScreen : FrontEndMenuScreen {
     DeleteDataScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~DeleteDataScreen() {}
-    virtual void enter(int arg);
+    virtual void enter(int prevState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/DeleteGameDataTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankBottom_1bit"; }
-    virtual BOOL onItemChosen(int i);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual BOOL onBack();
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 #include <nitro/codereset.h>
 
-// Clears the save tables' three objects of profile k (the profile's name with them).
-static inline void Unk_ov003_02117794_clear(u8 k) {
+// Clears the save tables' three objects of profile profile (the profile's name with them).
+static inline void Unk_ov003_02117794_clear(u8 profile) {
     SaveTables* q = saveTables;
     u8 cur = q->profile;
-    q->profile = k;
+    q->profile = profile;
     q->tables[q->profile * 3].table->reset();
     q->tables[q->profile * 3 + 1].table->reset();
     q->tables[q->profile * 3 + 2].table->reset();
@@ -79,11 +79,11 @@ static inline void Unk_ov003_02117794_clear(u8 k) {
 
 DeleteDataScreen::DeleteDataScreen() : FrontEndMenuScreen(0xd), backScreen(0x98), askedOnce(0), target(0), targetProfile(0xff) {}
 
-void DeleteDataScreen::enter(int arg) {
-    if (arg != 0xd) {
-        backScreen = arg;
+void DeleteDataScreen::enter(int prevState) {
+    if (prevState != 0xd) {
+        backScreen = prevState;
     }
-    FrontEndMenuScreen::enter(arg);
+    FrontEndMenuScreen::enter(prevState);
 }
 
 void DeleteDataScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
@@ -139,8 +139,8 @@ void DeleteDataScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(makeTextByName(uiFactory, msg, FX32_CONST(128), FX32_CONST(40), 1, 1, 0, FX32_CONST(252)));
 }
 
-BOOL DeleteDataScreen::onItemChosen(int i) {
-    if (i == 0) {
+BOOL DeleteDataScreen::onItemChosen(int itemIndex) {
+    if (itemIndex == 0) {
         askedOnce = 0;
         target = 0;
         targetProfile = 0xff;

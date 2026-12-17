@@ -52,8 +52,8 @@ struct PlayerCarList {
 
     PlayerCarList();
     ~PlayerCarList();
-    // EVIDENCE: new PlayerCar(a, b, c) pushed with -0xfff; returns it (Player::load keeps it as car). Was func_020aa4fc.
-    PlayerCar* createCar(int a, int b, int c);
+    // EVIDENCE: new PlayerCar(player, name, variant) pushed with -0xfff; returns it (Player::load keeps it as car). Was func_020aa4fc.
+    PlayerCar* createCar(int player, int name, int variant);
     // EVIDENCE: updateLods' work, then playerCarUpdate on every car. Was func_020aa418.
     void update();
     // EVIDENCE: playerCarSetLod on every car (the local player's and playerManager->lastRecordingGhost's 0, or 4 with camera kind 3; the others 2). Was func_020aa35c.
@@ -80,8 +80,8 @@ PlayerCarList::~PlayerCarList() {
     cars.clear();
 }
 
-PlayerCar* PlayerCarList::createCar(int a, int b, int c) {
-    PlayerCar* p = new PlayerCar(a, b, c);
+PlayerCar* PlayerCarList::createCar(int player, int name, int variant) {
+    PlayerCar* p = new PlayerCar(player, name, variant);
     PlayerCarListEntry e;
     e.car = p;
     e.unk_04 = -0xfff;

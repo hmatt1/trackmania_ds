@@ -46,8 +46,8 @@ struct YesNoQueryScreen : MenuScreen {
     YesNoQueryScreen();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
     virtual ~YesNoQueryScreen() {}
-    virtual void enter(int arg);
-    virtual BOOL onItemChosen(u32 i);
+    virtual void enter(int prevState);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenBackground();
     virtual const char* topScreenPalette();
@@ -62,14 +62,14 @@ static inline YesNoQueryScreen* getYesNoQueryScreen() {
 }
 
 extern "C" {
-void yesNoQuerySetEditorBackground(u8 a);
-void yesNoQuerySetFadesWhite(u8 a, u8 b);
+void yesNoQuerySetEditorBackground(u8 editorBackground);
+void yesNoQuerySetFadesWhite(u8 yesFadesWhite, u8 noFadesWhite);
 u8 yesNoQueryAnsweredYes();
 void yesNoQuerySetMessage(const char* s);
-void yesNoQueryShowMessage(u8 a);
+void yesNoQueryShowMessage(u8 showMessage);
 void yesNoQuerySetTitle(const char* s);
-void yesNoQueryShowTitle(u8 a);
-void yesNoQuerySetTargets(s32 a, s32 b);
+void yesNoQueryShowTitle(u8 showTitle);
+void yesNoQuerySetTargets(s32 yesState, s32 noState);
 }
 
 YesNoQueryScreen::YesNoQueryScreen() : MenuScreen(0x51) {
@@ -83,13 +83,13 @@ YesNoQueryScreen::YesNoQueryScreen() : MenuScreen(0x51) {
     editorBackground = 0;
 }
 
-void YesNoQueryScreen::enter(int arg) {
+void YesNoQueryScreen::enter(int prevState) {
     if (topScreenBackground() != 0) {
         fadeInAllPlanes = 1;
     } else {
         fadeInAllPlanes = 0;
     }
-    MenuScreen::enter(arg);
+    MenuScreen::enter(prevState);
     answeredYes = 0;
     selected = 1;
     getItemMenu().ptr->selectNodeById(selected);
@@ -125,8 +125,8 @@ void YesNoQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->itemStep = FX32_CONST(26);
 }
 
-BOOL YesNoQueryScreen::onItemChosen(u32 i) {
-    if (i == 0) {
+BOOL YesNoQueryScreen::onItemChosen(u32 itemIndex) {
+    if (itemIndex == 0) {
         answeredYes = 1;
     } else {
         answeredYes = 0;
@@ -154,22 +154,22 @@ const char* YesNoQueryScreen::bottomScreenPalette() {
 
 // EVIDENCE: the setters of the instance 0x51 (YesNoQueryScreen's fields of the same names); each one's old name is
 //   on it.
-void yesNoQuerySetTargets(s32 a, s32 b) {  // Was func_020bd768.
+void yesNoQuerySetTargets(s32 yesState, s32 noState) {  // Was func_020bd768.
     YesNoQueryScreen* p = getYesNoQueryScreen();
-    p->yesState = a;
-    p->noState = b;
+    p->yesState = yesState;
+    p->noState = noState;
 }
 
-void yesNoQueryShowTitle(u8 a) {  // Was func_020bd744.
-    getYesNoQueryScreen()->showTitle = a;
+void yesNoQueryShowTitle(u8 showTitle) {  // Was func_020bd744.
+    getYesNoQueryScreen()->showTitle = showTitle;
 }
 
 void yesNoQuerySetTitle(const char* s) {  // Was func_020bd718.
     copyString(getYesNoQueryScreen()->title, s);
 }
 
-void yesNoQueryShowMessage(u8 a) {  // Was func_020bd6f4.
-    getYesNoQueryScreen()->showMessage = a;
+void yesNoQueryShowMessage(u8 showMessage) {  // Was func_020bd6f4.
+    getYesNoQueryScreen()->showMessage = showMessage;
 }
 
 void yesNoQuerySetMessage(const char* s) {  // Was func_020bd6c0.
@@ -183,12 +183,12 @@ u8 yesNoQueryAnsweredYes() {  // Was func_020bd698.
 // EVIDENCE: sets yesFadesWhite / noFadesWhite (the yes/no items' fade 2 or 0, the layout's backFade); PauseScreen
 //   (quit query: yes fades unless restarting, no in mode 7) and OverwriteQueryScreen (1, 1) set it before 0x51. Was
 //   func_020bd664.
-void yesNoQuerySetFadesWhite(u8 a, u8 b) {
+void yesNoQuerySetFadesWhite(u8 yesFadesWhite, u8 noFadesWhite) {
     YesNoQueryScreen* p = getYesNoQueryScreen();
-    p->yesFadesWhite = a;
-    p->noFadesWhite = b;
+    p->yesFadesWhite = yesFadesWhite;
+    p->noFadesWhite = noFadesWhite;
 }
 
-void yesNoQuerySetEditorBackground(u8 a) {  // Was func_020bd640.
-    getYesNoQueryScreen()->editorBackground = a;
+void yesNoQuerySetEditorBackground(u8 editorBackground) {  // Was func_020bd640.
+    getYesNoQueryScreen()->editorBackground = editorBackground;
 }

@@ -41,10 +41,10 @@ struct Trigger {
     // EVIDENCE: triggerListResetPoint calls it for every trigger with a player's index and position when the player
     //   is loaded, placed at the start or reset (Player::load/placeAtStart/reset); the derived classes give the point
     //   to their plane and clear the player's bit in insideMask. Was vf5.
-    virtual void resetPoint(int i, const VecFx32* v) = 0;
+    virtual void resetPoint(int sideIndex, const VecFx32* v) = 0;
     // EVIDENCE: triggerListUpdate calls it every frame with the local player's index and car position; the derived
     //   classes test the point against their plane and call their part's onEnter/onStay/onLeave. Was vf6.
-    virtual void testPoint(int i, const VecFx32* v) = 0;
+    virtual void testPoint(int sideIndex, const VecFx32* v) = 0;
     // EVIDENCE: triggerListUpdate calls it every frame for every trigger, after testPoint. Was vf7.
     virtual void update() = 0;
     // EVIDENCE: puts back the saved matrix (savedMatrix) and the flags (enabled = 1); triggerListReset (race restart) calls
@@ -60,13 +60,13 @@ struct Trigger {
 
     // EVIDENCE: sets cullIndex; the challenge handlers pass the table's "CullIndex" (src/unk_ov002_0211e7ac.cpp).
     //   Was func_020a60a0.
-    void setCullIndex(u16 v);
+    void setCullIndex(u16 cullIndex_);
     // EVIDENCE: sets markerVisible; ChallengeFinishBoxPart calls it with 1 on construction and reset. Was
     //   func_020a60ec.
-    void setMarkerVisible(u8 b);
+    void setMarkerVisible(u8 markerVisible_);
     // EVIDENCE: sets cameraTrigger; its only caller is CameraTriggerPart's constructor, with 1 (src/unk_020a6acc.cpp).
     //   Was func_020a6104.
-    void setCameraTrigger(u8 b);
+    void setCameraTrigger(u8 cameraTrigger_);
 };
 
 // ARM code in the ROM (copies in src/unk_020a6050.cpp, inlined in src/unk_020a6b5c.cpp).

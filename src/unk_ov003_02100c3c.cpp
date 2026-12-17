@@ -43,16 +43,16 @@ BOOL isEnvironmentLocked(Progression* p, s32 unused, s32 a, s32 c);
 
 // menuState's functions (overlay 3, ARM)
 s32 menuStateGetDifficulty(MenuState* o);
-void menuStateSetEnvironment(MenuState* o, s32 v);
+void menuStateSetEnvironment(MenuState* o, s32 environment);
 s32 menuStateGetRaceMode(MenuState* o);
 
 // the message box (overlay 3, Thumb)
 void messageScreenSetLine2(const char* s);
-void messageScreenShowLine2(int v);
+void messageScreenShowLine2(int showLine2);
 void messageScreenSetLine1(const char* s);
-void messageScreenShowLine1(int v);
+void messageScreenShowLine1(int showLine1);
 void messageScreenSetTitleByName(const char* name);
-void messageScreenShowTitle(int v);
+void messageScreenShowTitle(int showTitle);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
@@ -82,7 +82,7 @@ struct EnvironmentSelectScreen : FrontEndMenuScreen {
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void chooseItem(int i);
     virtual void onConfirmNoItem();
-    virtual BOOL onItemChosen(int i);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual u32 itemScreen() = 0;
     virtual u32 backScreen() = 0;
@@ -160,8 +160,8 @@ void EnvironmentSelectScreen::addEnvironmentItem(FrontEndMenuItems* items, int e
     items->push_back(item);
 }
 
-BOOL EnvironmentSelectScreen::onItemChosen(int i) {
-    menuStateSetEnvironment(menuState, i);
+BOOL EnvironmentSelectScreen::onItemChosen(int itemIndex) {
+    menuStateSetEnvironment(menuState, itemIndex);
     return TRUE;
 }
 

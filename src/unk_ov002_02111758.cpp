@@ -29,7 +29,7 @@ struct CarControls {
 };
 
 void clearSpeedTrap(CarPhysics* p);
-void setCarActive(CarPhysics* p, u8 v);
+void setCarActive(CarPhysics* p, u8 active);
 void setControls(CarPhysics* p, const CarControls* s);
 
 // The sound effect names (src/unk_0203ddb0.cpp), made on first use; only the size and unk_48 matter here.
@@ -98,7 +98,7 @@ extern void* cameraManager;
 MtxFx43* getPlayerCarMatrix(Player* p);
 void func_ov002_0210c26c(PlayerCar* car, int a);
 void playerCarResetParticles(PlayerCar* car);
-void carAudioSetRpmFromSpeed(CarAudio* self, int a);
+void carAudioSetRpmFromSpeed(CarAudio* self, int rpmFromSpeed);
 void gearboxSetGear(Gearbox* p, s32 gear);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
 void cameraManagerSwitchTo(void* self, s32 kind, BOOL reset);
@@ -162,7 +162,7 @@ struct LocalPlayer : Player {
     virtual void start();
     virtual void reset();
     virtual void update(int a);  // ITCM code (0x01fff43c)
-    virtual void setFinishTime(u32 a);
+    virtual void setFinishTime(u32 finishTime_);
     virtual s32 isInAir();
     virtual void placeAtStart();
     virtual void vf13();
@@ -271,10 +271,10 @@ void LocalPlayer::reset() {
     placeAtStart();
 }
 
-void LocalPlayer::setFinishTime(u32 a) {
-    finishTime = a & ~0x1f;
+void LocalPlayer::setFinishTime(u32 finishTime_) {
+    finishTime = finishTime_ & ~0x1f;
     if (recordingManager->currentRecording.ptr) {
-        recordingManager->currentRecording.ptr->finishTime = a;
+        recordingManager->currentRecording.ptr->finishTime = finishTime_;
     }
 }
 

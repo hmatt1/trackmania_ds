@@ -64,38 +64,38 @@ struct QuickRace : RaceState {
 
     QuickRace();
     virtual ~QuickRace() {}
-    virtual void enter(int arg);
-    virtual void update(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
     virtual BOOL canRestart();
 };
 
 QuickRace::QuickRace() : RaceState(0x59) {
 }
 
-void QuickRace::enter(int arg) {
+void QuickRace::enter(int prevState) {
     unk_10 = 100;
     restartAllowed = 1;
     finishHandled = 0;
-    if (arg == 47) {
+    if (prevState == 47) {
         restart(TRUE);
         raceHudShowBottom(raceHud);
-    } else if (arg == 35) {
-        RaceState::enter(arg);
+    } else if (prevState == 35) {
+        RaceState::enter(prevState);
         raceHudHideBottom(raceHud);
         stateMachine->setNextState(88);
         u8 saved = countdownRunning;
         countdownRunning = 0;
         raceTrack->state->update(0);
         countdownRunning = saved;
-    } else if (arg == 88) {
+    } else if (prevState == 88) {
         raceHudShowBottom(raceHud);
         recordingManager->startRecordingIn(0, 0);
     }
 }
 
-void QuickRace::update(int arg) {
+void QuickRace::update(int frames) {
     RaceTrack* p = raceTrack;
-    updateRace(p, arg);
+    updateRace(p, frames);
     if (p->replayMode == 1) {
         PlayerView* e = playerManagerGetGhost(playerManager, 3);
         if (e->recording->atEnd) {
@@ -103,7 +103,7 @@ void QuickRace::update(int arg) {
             raceTrackResetWithHud(p);
             playerManagerStartAll(playerManager);
         }
-        RaceState::update(arg);
+        RaceState::update(frames);
         return;
     }
     if (p->replayMode == 2) {
@@ -136,7 +136,7 @@ void QuickRace::update(int arg) {
             cameraManagerSwitchTo(q, 4, 0);
         }
         restartAllowed = 0;
-        unk_10 -= arg;
+        unk_10 -= frames;
         if (unk_10 <= 0 && stateMachine->current == this) {
             restartAllowed = 1;
             raceHudHideBottom(raceHud);
@@ -144,7 +144,7 @@ void QuickRace::update(int arg) {
             finished = 0;
         }
     }
-    RaceState::update(arg);
+    RaceState::update(frames);
 }
 
 BOOL QuickRace::canRestart() {

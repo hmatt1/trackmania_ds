@@ -491,7 +491,7 @@ u32 SoundSystem::play(const Unk_02060e30_Name& name) {
         return *(u32*)&e->unk_00;
 }
 
-u32 SoundSystem::playStream(const Unk_02060e30_Name& name, u8 b, int fade) {
+u32 SoundSystem::playStream(const Unk_02060e30_Name& name, u8 streamIsMusic_, int fade) {
     u32 i = findSoundName(streams, name);
     if (i == streams.size()) {
         return noHandle();
@@ -503,7 +503,7 @@ u32 SoundSystem::playStream(const Unk_02060e30_Name& name, u8 b, int fade) {
     NNS_SndArcStrmStart(&e->unk_04.strm, streams[i].unk_04.unk_00, 0);
     streamChannels = NNS_SndArcGetStrmPlayerInfo(NNS_SndArcGetStrmInfo(streams[i].unk_04.unk_00)->playerNo)->numChannels;
     streamNo = streams[i].unk_04.unk_00;
-    streamIsMusic = b;
+    streamIsMusic = streamIsMusic_;
     setVolume(*(u32*)&e->unk_00, 0x7f);
     if (fade > 0) {
         NNS_SndArcStrmMoveVolume(&e->unk_04.strm, 0x7f, secondsToFrames(fade));
@@ -541,8 +541,8 @@ u32 SoundSystem::playSequence(const Unk_02060e30_Name& name, int fade) {
 // The locals declared at the top in this order and the frames written out (not secondsToFrames) give the ROM's
 // stack slots: spilled locals take slots in declaration order, a helper's result after all of them (as in
 // archiveHeapSize).
-u32 SoundSystem::stop(u32 h, int fade) {
-    if (!isValid(h)) {
+u32 SoundSystem::stop(u32 handle, int fade) {
+    if (!isValid(handle)) {
         return noHandle();
     }
     NNSSndHandle* h2;
@@ -552,7 +552,7 @@ u32 SoundSystem::stop(u32 h, int fade) {
     SoundPlaySlot* e;
     u32 i;
     SoundId id;
-    *(u32*)&id = h;
+    *(u32*)&id = handle;
     frames = FX_Whole(FX_MulInline(fade, FX32_CONST(60)));
     i = id.slot;
     e = &soundPlaySlots.nodes[id.slot];
@@ -643,10 +643,10 @@ void SoundSystem::resumeAll() {
     }
 }
 
-void SoundSystem::setPan(u32 h, int pan) {
-    if (isValid(h)) {
+void SoundSystem::setPan(u32 handle, int pan) {
+    if (isValid(handle)) {
         SoundId id;
-        *(u32*)&id = h;
+        *(u32*)&id = handle;
         SoundPlaySlot& e = soundPlaySlots.nodes[id.slot];
         e.pan = Unk_MIN(Unk_MAX(pan, -0x80), 0x7f);
         s8 p = e.pan;
@@ -679,20 +679,20 @@ void SoundSystem::setPan(u32 h, int pan) {
     }
 }
 
-void SoundSystem::setVolume(u32 h, int volume) {
-    if (isValid(h)) {
+void SoundSystem::setVolume(u32 handle, int volume) {
+    if (isValid(handle)) {
         SoundId id;
-        *(u32*)&id = h;
+        *(u32*)&id = handle;
         SoundPlaySlot* e = &soundPlaySlots.nodes[id.slot];
         e->volume = Unk_MIN(Unk_MAX(volume, 0), 0x7f);
         applyVolume(e);
     }
 }
 
-void SoundSystem::setPitch(u32 h, int pitch) {
-    if (isValid(h)) {
+void SoundSystem::setPitch(u32 handle, int pitch) {
+    if (isValid(handle)) {
         SoundId id;
-        *(u32*)&id = h;
+        *(u32*)&id = handle;
         SoundPlaySlot& e = soundPlaySlots.nodes[id.slot];
         if (e.unk_00.type == 2) {
             NNS_SndPlayerSetTrackPitch(&e.unk_04.seq, 0xffff, pitch << 6);
@@ -704,10 +704,10 @@ void SoundSystem::setPitch(u32 h, int pitch) {
     }
 }
 
-void SoundSystem::setTempo(u32 h, int tempo) {
-    if (isValid(h)) {
+void SoundSystem::setTempo(u32 handle, int tempo) {
+    if (isValid(handle)) {
         SoundId id;
-        *(u32*)&id = h;
+        *(u32*)&id = handle;
         SoundPlaySlot& e = soundPlaySlots.nodes[id.slot];
         if (e.unk_00.type == 2) {
             if (tempo < 1) {
@@ -758,12 +758,12 @@ void SoundSystem::applyVolume(SoundPlaySlot* e) {
     }
 }
 
-BOOL SoundSystem::isPlaying(u32 h) {
-    if (!isValid(h)) {
+BOOL SoundSystem::isPlaying(u32 handle) {
+    if (!isValid(handle)) {
         return FALSE;
     }
     SoundId id;
-    *(u32*)&id = h;
+    *(u32*)&id = handle;
     SoundPlaySlot& e = soundPlaySlots.nodes[id.slot];
     if (e.unk_00.type == 3) {
         if (NNS_SndStrmHandleIsValid(&e.unk_04.strm)) {

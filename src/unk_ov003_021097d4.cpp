@@ -32,8 +32,8 @@ struct OptionsMenuScreen : FrontEndMenuScreen {
     OptionsMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~OptionsMenuScreen() {}
-    virtual void enter(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/OptionsTopScreenBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
@@ -62,14 +62,14 @@ void deleteDataScreenSetTarget(s32 a, u8 b);
 
 OptionsMenuScreen::OptionsMenuScreen() : FrontEndMenuScreen(6), languageBefore(-1) {}
 
-void OptionsMenuScreen::enter(int arg) {
+void OptionsMenuScreen::enter(int prevState) {
     graphicsManager->releaseAllMaps();
-    FrontEndMenuScreen::enter(arg);
-    if (arg == 0x23) {
+    FrontEndMenuScreen::enter(prevState);
+    if (prevState == 0x23) {
         audioManagerPlayMusic(audioManager, 1, FX32_CONST(0.75));
-    } else if (arg == 0x55) {
+    } else if (prevState == 0x55) {
         switchMode(0, 6, 1);
-    } else if (arg == 7) {
+    } else if (prevState == 7) {
         // REVISIT: volatile load forces MWCC to load textTable->language into r1 before languageBefore into r0 (`cmp r0, r1`).
         s32 lang = *(volatile s32*)&textTable->language;
         if (languageBefore != lang) {
@@ -78,11 +78,11 @@ void OptionsMenuScreen::enter(int arg) {
     }
 }
 
-void OptionsMenuScreen::leave(int arg) {
-    FrontEndMenuScreen::leave(arg);
-    if (arg == 7) {
+void OptionsMenuScreen::leave(int nextState) {
+    FrontEndMenuScreen::leave(nextState);
+    if (nextState == 7) {
         languageBefore = textTable->language;
-    } else if (arg == 0xd) {
+    } else if (nextState == 0xd) {
         deleteDataScreenSetTarget(3, 0xff);
     }
 }

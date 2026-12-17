@@ -390,17 +390,17 @@ extern "C" {
 extern HeapControlView* heapControl;
 extern RaceHud* raceHud;
 extern u8 showPieceMarkers;
-void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
+void raceSetupSetRace(RaceSetup* p, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
 const char* raceSetupGetDifficultyName(RaceSetup* p);
 void cameraManagerSetSwitchEnabled(CameraManager* self, int allow);
 void carAudioFadeOut(CarAudio* self, int frames);
-void raceHudHideTop(RaceHud* p);
+void raceHudHideTop(RaceHud* race);
 void raceHudHideBottom(RaceHud* p);
 void raceHudSetGhostChoice(RaceHud* p);
-void editorUiBuild(EditorUi* p);
+void editorUiBuild(EditorUi* ui);
 void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
 TrackPieceView* raceTrackGetStart(RaceTrack* p);
-void trackSceneSetStartModel(TrackScene* p, Visual3dView* q);
+void trackSceneSetStartModel(TrackScene* self, Visual3dView* startModel);
 extern SoundEffectNames* soundEffectNames;
 extern RaceTrack* raceTrack;
 extern CameraManager* cameraManager;
@@ -440,7 +440,7 @@ static inline u32 getShapeId(void* table, s32 index) {
     return (u32)((TrackPieceCatalog*)table)->getShapeId(index);
 }
 extern "C" {
-void editorUiShowPieceMoveButtons(EditorUi* p, int a);
+void editorUiShowPieceMoveButtons(EditorUi* p, int pieceMoveButtonsShown);
 void editorUiShowMode(EditorUi* p, s32 mode);
 void editorUiHide(EditorUi* p);
 void editorUiHideBottom(EditorUi* p);
@@ -509,12 +509,12 @@ static inline int Unk_radToIdx(fx32 rad) {
     return rad * 0xffff / 0x6488;
 }
 
-// a / b, 0 when b is 0.
-static inline fx32 Unk_ratio(fx32 a, fx32 b) {
-    if (b == 0) {
+// numer / denom, 0 when denom is 0.
+static inline fx32 Unk_ratio(fx32 numer, fx32 denom) {
+    if (denom == 0) {
         return 0;
     }
-    return FX_Div(a, b);
+    return FX_Div(numer, denom);
 }
 
 // Where between c and p the value k is (0 to 0x1000 inside).
@@ -539,29 +539,29 @@ TrackPiece* editorGridFindOverlap(void* grid, TrackPiece* p);
 void editorUiOnPieceRemoved(EditorUi* ui, TrackPiece* p);
 BOOL editorGridRemovePiece(void* grid, TrackPiece* p, int a, s32 k);
 void editorGridAddPiece(void* grid, TrackPiece* p, int a, s32 k);
-void trackPiecePlace(TrackPiece* p, u8 rot, VecFx32* pos);
+void trackPiecePlace(TrackPiece* piece, u8 rot, VecFx32* pos);
 TrackPiece* editorGridPieceAt(void* grid, VecFx32* pos);
 BOOL editorGridIsFull(void* grid);
-void trackPieceSetPosition(TrackPiece* p, VecFx32* pos);
+void trackPieceSetPosition(TrackPiece* piece, VecFx32* pos);
 BOOL editorUiIsOnPanel(EditorUi* ui, s32 x, s32 y, BOOL a);
 void editorUiShowToolbar(EditorUi* ui, int a);
-void editorUiShowMoveButtons(EditorUi* ui, int a);
+void editorUiShowMoveButtons(EditorUi* ui, int moveButtonsShown);
 BOOL editorGridIsOccupied(void* grid, VecFx32* pos);
 void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old);
 void editorGridRemovePieceAt(void* grid, VecFx32* pos, int a, int b);
 void func_ov002_0212a4fc(void* p, void* grid, TrackInfo* rec);
 void editorUiOnPiecePlaced(EditorUi* ui, TrackPiece* p);
-void trackPieceRotate(TrackPiece* p, int dir);
-void editorTestDriveSetStart(EditorTestDriveView* p, int a, VecFx32* pos, u8 rot);
+void trackPieceRotate(TrackPiece* piece, int dir);
+void editorTestDriveSetStart(EditorTestDriveView* p, int hasStart, VecFx32* pos, u8 rot);
 void editorGridUpdateMarkers(EditorGrid* grid, int a);
 void editorUiHideTop(EditorUi* ui);
 void cameraManagerSwitchTo(CameraManager* self, int index, BOOL reset);
 void raceTrackReleaseNearPieces(RaceTrack* p);
 void carAudioReset(CarAudio* self);
-void editorUiShow(EditorUi* ui, int a);
+void editorUiShow(EditorUi* ui, int reload);
 void editorGridUpdate(EditorGrid* grid);
 void trackSceneUpdate(TrackScene* p);
-BOOL editorUiUpdate(EditorUi* ui, int a);
+BOOL editorUiUpdate(EditorUi* ui, int dt);
 CameraControllerView* cameraManagerGetCamera(CameraManager* self, int index);
 void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed);
 void carAudioFadeIn(CarAudio* self, int frames);
@@ -615,7 +615,7 @@ static inline fx32 Unk_0210a098_maxHeight(TrackPiece* p) {
 }
 
 extern "C" void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
-extern "C" void editorUiSetSliderLimit(EditorUi* p, fx32 t);
+extern "C" void editorUiSetSliderLimit(EditorUi* p, fx32 sliderLimit);
 
 // ---- the unit ----
 
@@ -676,9 +676,9 @@ struct TrackEditor : RaceState {
 
     TrackEditor();
     virtual ~TrackEditor();
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     virtual void unload(u32 flags);
     virtual void restart(BOOL arg);
     virtual void onFinishLine(int arg);
@@ -706,10 +706,10 @@ struct TrackEditor : RaceState {
     void syncRaceTrack();
     void quit();
     void openLoadScreen(int arg);
-    void fadeToState(s32 next, BOOL a, BOOL b);
+    void fadeToState(s32 next, BOOL hideTop_, BOOL hideBottom_);
     void saveTrack(s32 slot, BOOL b);
     void loadTrack(s32 slot);
-    void setZoom(fx32 a, int b);
+    void setZoom(fx32 zoom_, int b);
     void setEditMode(int mode);
     void checkTrack();
     void takePiece(u32 id, BOOL keep);
@@ -717,12 +717,12 @@ struct TrackEditor : RaceState {
     void makeDefaultName();
 
     // REVISIT: fadeToState's body, which vf3 has inline (vf3 comes before it in the source); a placeholder name.
-    void next(s32 n, BOOL a, BOOL b) {
-        hideTop = a;
-        hideBottom = b;
-        brightnessFadeToWhite(brightnessFade, b ? 0x3f : 0, a ? 0x3f : 0, 246);
+    void next(s32 nextState_, BOOL hideTop_, BOOL hideBottom_) {
+        hideTop = hideTop_;
+        hideBottom = hideBottom_;
+        brightnessFadeToWhite(brightnessFade, hideBottom_ ? 0x3f : 0, hideTop_ ? 0x3f : 0, 246);
         fading = 1;
-        nextState = n;
+        nextState = nextState_;
     }
 };
 
@@ -782,9 +782,9 @@ static inline void Unk_0209d25c_clamp(TrackEditorVec* v) {
 
 // Places overlay 2's 0x021149b8 at the camera.
 // REVISIT: an inline; the name is a placeholder.
-static inline void Unk_0209d25c_toCamera(int b) {
+static inline void Unk_0209d25c_toCamera(int reset) {
     MtxFx43* m = &application->getLayer(0)->camera->matrix;
-    raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, b);
+    raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, reset);
 }
 
 // The piece under the touch point (searched from 0xa0000 down in 0x8000 steps).
@@ -830,10 +830,10 @@ inline void TrackEditor::lookAtPiece() {
 }
 
 
-void TrackEditor::enter(int arg) {
+void TrackEditor::enter(int prevState) {
     fading = 0;
     RaceSetup* g = raceSetup;
-    if (arg == 0x70) {
+    if (prevState == 0x70) {
         EditorUi* ui = editorUi;
         editorUiShowHelp(ui, 0x15, 0);
         editorUiShow(ui, 1);
@@ -847,7 +847,7 @@ void TrackEditor::enter(int arg) {
         return;
     }
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
-    if (arg == 0x6f) {
+    if (prevState == 0x6f) {
         if (LoadConfirmScreen::getChoice() == 0) {
             loadAfterSave = 1;
             next(0x71, 1, 1);
@@ -862,7 +862,7 @@ void TrackEditor::enter(int arg) {
         }
         return;
     }
-    if (arg == 0x50 || arg == 0x56) {
+    if (prevState == 0x50 || prevState == 0x56) {
         if (!isPuzzle && endTestDrive) {
             testDrive->backToEditor = 1;
         }
@@ -873,7 +873,7 @@ void TrackEditor::enter(int arg) {
         return;
     }
     showPieceMarkers = 1;
-    if (arg == 0x55) {
+    if (prevState == 0x55) {
         EditorUi* ui = editorUi;
         if (!quitAfterSave) {
             updateCamera(1);
@@ -889,7 +889,7 @@ void TrackEditor::enter(int arg) {
         next(5, 1, 1);
         return;
     }
-    if (arg == 0x71) {
+    if (prevState == 0x71) {
         EditorUi* ui = editorUi;
         if (!quitAfterSave) {
             if (ui->saveSlot >= 0) {
@@ -922,7 +922,7 @@ void TrackEditor::enter(int arg) {
         next(5, 1, 1);
         return;
     }
-    if (arg == 0x6a) {
+    if (prevState == 0x6a) {
         EditorUi* ui = editorUi;
         if (ui->clearAllConfirmed) {
             restart(1);
@@ -932,15 +932,15 @@ void TrackEditor::enter(int arg) {
         editorUiShow(ui, 1);
         return;
     }
-    if (arg == 0x6d) {
+    if (prevState == 0x6d) {
         editorUiShow(editorUi, 1);
         return;
     }
-    if (arg == 0x97) {
+    if (prevState == 0x97) {
         editorUiShow(editorUi, 1);
         return;
     }
-    if (arg == 0x6e) {
+    if (prevState == 0x6e) {
         EditorUi* ui = editorUi;
         if (ui->trackValid) {
             toggleTestDrive();
@@ -950,7 +950,7 @@ void TrackEditor::enter(int arg) {
         editorUiShow(ui, 1);
         return;
     }
-    if (arg == 0x2c) {
+    if (prevState == 0x2c) {
         PlayerView* it = playerManagerGetLocalPlayer(playerManager);
         if (raceTrack->replayMode == 2) {
             it->setActive(0);
@@ -972,7 +972,7 @@ void TrackEditor::enter(int arg) {
         testDrive->backToEditor = 1;
         return;
     }
-    if (arg == 0x2d) {
+    if (prevState == 0x2d) {
         PlayerView* it = playerManagerGetLocalPlayer(playerManager);
         it->reset();
         it->setActive(0);
@@ -985,7 +985,7 @@ void TrackEditor::enter(int arg) {
         testDrive->backToEditor = 1;
         return;
     }
-    if (arg == 0x6b) {
+    if (prevState == 0x6b) {
         EditorUi* ui = editorUi;
         switch (((QuitQueryView*)stateMachine->getState(0x6b))->answer) {
         case 0:
@@ -1002,7 +1002,7 @@ void TrackEditor::enter(int arg) {
         }
         return;
     }
-    if (arg == 0x6c) {
+    if (prevState == 0x6c) {
         EditorUi* ui = editorUi;
         switch (((QuitQueryView*)stateMachine->getState(0x6c))->answer) {
         case 1:
@@ -1141,7 +1141,7 @@ void TrackEditor::enter(int arg) {
     Unk_0209d25c_toCamera(0);
 }
 
-void TrackEditor::leave(int arg) {
+void TrackEditor::leave(int nextState) {
 }
 
 void TrackEditor::unload(u32 flags) {
@@ -1198,7 +1198,7 @@ void TrackEditor::onFinishLine(int arg) {
     }
 }
 
-void TrackEditor::update(int arg) {
+void TrackEditor::update(int frames) {
     moveSoundTimer++;
     if (fading) {
         if (brightnessFade->fading) {
@@ -1253,14 +1253,14 @@ void TrackEditor::update(int arg) {
         raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 1);
         setEditMode(3);
         } else {
-            testDrive->update(arg);
+            testDrive->update(frames);
         }
         return;
     }
     editorGridUpdate(editorGrid);
     trackSceneUpdate(trackScene);
-    if (!editorUiUpdate(editorUi, arg)) {
-        handleInput(arg);
+    if (!editorUiUpdate(editorUi, frames)) {
+        handleInput(frames);
     }
     MtxFx43 m;
     MTX_Identity43(&m);
@@ -2392,12 +2392,12 @@ void TrackEditor::openLoadScreen(int arg) {
     fadeToState(0x6f, 0, 1);
 }
 
-// EVIDENCE: fades the screens (a top, b bottom) and switches to next once faded (fading, nextState; update). Was
+// EVIDENCE: fades the screens (hideTop_ top, hideBottom_ bottom) and switches to next once faded (fading, nextState; update). Was
 //   func_02098e98.
-void TrackEditor::fadeToState(s32 next, BOOL a, BOOL b) {
-    hideTop = a;
-    hideBottom = b;
-    brightnessFadeToWhite(brightnessFade, b ? 0x3f : 0, a ? 0x3f : 0, 246);
+void TrackEditor::fadeToState(s32 next, BOOL hideTop_, BOOL hideBottom_) {
+    hideTop = hideTop_;
+    hideBottom = hideBottom_;
+    brightnessFadeToWhite(brightnessFade, hideBottom_ ? 0x3f : 0, hideTop_ ? 0x3f : 0, 246);
     fading = 1;
     nextState = next;
 }
@@ -2461,8 +2461,8 @@ void TrackEditor::loadTrack(s32 slot) {
 }
 
 // EVIDENCE: zoom from the EditorUi zoom slider, then updateCamera. Was func_02098c94.
-void TrackEditor::setZoom(fx32 a, int b) {
-    zoom = a;
+void TrackEditor::setZoom(fx32 zoom_, int b) {
+    zoom = zoom_;
     updateCamera(b);
     MtxFx43* m = &application->getLayer(0)->camera->matrix;
     raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);

@@ -66,21 +66,21 @@ void ShopLocks::setBlockLock(u32 i, u32 j, u8 v) {
     dirty = 1;
 }
 
-u8 ShopLocks::getTrackLock(u32 i) {
-    return trackLocks[i];
+u8 ShopLocks::getTrackLock(u32 trackIndex) {
+    return trackLocks[trackIndex];
 }
 
-void ShopLocks::setTrackLock(u32 i, u8 v) {
-    trackLocks[i] = v;
+void ShopLocks::setTrackLock(u32 trackIndex, u8 v) {
+    trackLocks[trackIndex] = v;
     dirty = 1;
 }
 
-u8 ShopLocks::getSkinLock(u32 i) {
-    return skinLocks[i];
+u8 ShopLocks::getSkinLock(u32 skinIndex) {
+    return skinLocks[skinIndex];
 }
 
-void ShopLocks::setSkinLock(u32 i, u8 v) {
-    skinLocks[i] = v;
+void ShopLocks::setSkinLock(u32 skinIndex, u8 v) {
+    skinLocks[skinIndex] = v;
     dirty = 1;
 }
 

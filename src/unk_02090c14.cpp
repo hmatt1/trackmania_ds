@@ -11,7 +11,7 @@
 #include "unk_02053a78.h"
 #include "unk_02060a0c.h"
 
-extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 b);
+extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 blockSize);
 inline void* operator new(size_t size, ObjectPool& pool) {
     return poolAlloc(&pool, size, size);
 }
@@ -52,7 +52,7 @@ extern "C" {
 
 // EVIDENCE: reads the five fonts (fontNames) of a script ("config/ui") into the factory, with the palette and the UI
 //   sprite table. Was func_020910bc.
-void loadFonts(UiFactory* m, const ScriptName& path, const Unk_H& h, UiSpriteEntry* entries,
+void loadFonts(UiFactory* m, const ScriptName& path, const Unk_H& paletteName, UiSpriteEntry* entries,
                    u32 count) {
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(path);
     for (u32 i = 0; i < 5; i++) {
@@ -73,24 +73,24 @@ void loadFonts(UiFactory* m, const ScriptName& path, const Unk_H& h, UiSpriteEnt
             widths[c] = g.getNumber(1) >> FX32_SHIFT;
             cells[c] = n++;
         }
-        m->fonts[i] = new Font(res, h, height, space, upper, widths, cells);
+        m->fonts[i] = new Font(res, paletteName, height, space, upper, widths, cells);
     }
-    m->paletteName = h;
+    m->paletteName = paletteName;
     m->spriteEntries = entries;
     m->spriteEntryCount = count;
 }
 
-// EVIDENCE: returns font i. Was func_020910a4.
-Unk_Ptr<Font> getFont(UiFactory* m, int i) {
-    return m->fonts[i];
+// EVIDENCE: returns font fontIndex. Was func_020910a4.
+Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex) {
+    return m->fonts[fontIndex];
 }
 
-// EVIDENCE: returns UI sprite table entry i (entry 0 when out of range). Was func_02091090.
-UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i) {
-    if (i >= m->spriteEntryCount) {
+// EVIDENCE: returns UI sprite table entry spriteIndex (entry 0 when out of range). Was func_02091090.
+UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 spriteIndex) {
+    if (spriteIndex >= m->spriteEntryCount) {
         return m->spriteEntries;
     }
-    return &m->spriteEntries[i];
+    return &m->spriteEntries[spriteIndex];
 }
 
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,

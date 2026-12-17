@@ -48,9 +48,9 @@ struct FrontEndEntryState : GameState {
 
     FrontEndEntryState();
     virtual ~FrontEndEntryState();
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
 };
 
 // Takes both of the cross-fader's backgrounds off.
@@ -64,8 +64,8 @@ FrontEndEntryState::FrontEndEntryState() : GameState(1, 1), saveOnReturn(0) {}
 
 FrontEndEntryState::~FrontEndEntryState() {}
 
-void FrontEndEntryState::enter(int arg) {
-    if (arg == 2) {
+void FrontEndEntryState::enter(int prevState) {
+    if (prevState == 2) {
         saveOnReturn = 0;
         TextTable* t = textTable;
         if (!textTableHasConsoleLanguage(t)) {
@@ -78,21 +78,21 @@ void FrontEndEntryState::enter(int arg) {
             return;
         }
         stateMachine->setNextState(0x90);
-    } else if (arg == 7) {
+    } else if (prevState == 7) {
         TextTable* t = textTable;
         if (t->language != t->loadedLanguage) {
             switchMode(0, 1, 1);
             return;
         }
         stateMachine->setNextState(0x90);
-    } else if (arg == 0x23) {
+    } else if (prevState == 0x23) {
         if (saveOnReturn) {
             Unk_ov003_0211bb2c_clear();
             saveScreenStart(5, 1, 1, 3);
             return;
         }
         stateMachine->setNextState(0x90);
-    } else if (arg == 0x91) {
+    } else if (prevState == 0x91) {
         saveOnReturn = 1;
         TextTable* t = textTable;
         if (t->language != t->loadedLanguage) {
@@ -104,6 +104,6 @@ void FrontEndEntryState::enter(int arg) {
     }
 }
 
-void FrontEndEntryState::update(int arg) {}
+void FrontEndEntryState::update(int frames) {}
 
-void FrontEndEntryState::leave(int arg) {}
+void FrontEndEntryState::leave(int nextState) {}

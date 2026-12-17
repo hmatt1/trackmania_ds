@@ -74,7 +74,7 @@ struct LapCounter {
     // EVIDENCE: RaceHud::setLaps passes raceTrack->lapCount; it stores lapCount and lays out the count's digits and
     //   the separator (redrawing the lap if one is shown). Was func_020b179c. Session 20261217-133725: only on
     //   reset/restart and the HUD's show, never per lap.
-    void setLapCount(u32 n);
+    void setLapCount(u32 lapCount_);
     void update();              // Was func_020b19b8.
     void reset();               // EVIDENCE: lap = -1, redraws. Was func_020b1adc.
     void setShown(u8 show);     // Was func_020b1aec.
@@ -130,8 +130,8 @@ struct TargetPanel {
 // EVIDENCE: they return RaceHud's topTree (0x6f4) and bottomTree (0x6f8); the parts' create(mode) adds their texts
 //   to the bottom one for mode 1. Were func_020b218c, func_020b21ac.
 extern "C" {
-Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* p);
-Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* p);
+Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* race);
+Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* race);
 }
 
 #endif

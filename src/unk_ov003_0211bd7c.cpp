@@ -27,7 +27,7 @@ extern MenuState* menuState;
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 
 // menuState's functions (overlay 3, ARM, src/unk_ov003_0211bc88.cpp)
-void menuStateSetTimeOfDay(MenuState* o, s32 v);
+void menuStateSetTimeOfDay(MenuState* o, s32 timeOfDay);
 }
 
 // ---- the unit ----
@@ -43,7 +43,7 @@ struct TimeOfDayMenuScreen : FrontEndMenuScreen {
     // REVISIT: vf11 declared before vf10 for the order of their copies and strings (vf11's first in the ROM).
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/SunsetTopBG"; }
-    virtual BOOL onItemChosen(int i);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
@@ -64,9 +64,9 @@ void TimeOfDayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLa
     p->wraps = 1;
 }
 
-BOOL TimeOfDayMenuScreen::onItemChosen(int i) {
+BOOL TimeOfDayMenuScreen::onItemChosen(int itemIndex) {
     MenuState* o = menuState;
-    switch (i) {
+    switch (itemIndex) {
     case 0:
         menuStateSetTimeOfDay(o, 0);
         break;

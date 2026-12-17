@@ -5,6 +5,6 @@
 
 #include <nitro/types.h>
 
-extern "C" void switchMode(int a, int b, int c);
+extern "C" void switchMode(int toMode, int nextState, int leaveFromMode);
 
 #endif

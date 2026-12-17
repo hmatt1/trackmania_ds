@@ -97,7 +97,7 @@ void playerManagerUpdateDistances(PlayerManager* self, PlayerView* p);
 PlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag);
 PlayerView* playerManagerAddNetworkPlayer(PlayerManager* self);
 PlayerView* playerManagerAddLocalPlayer(PlayerManager* self);
-PlayerView* playerManagerGetGhost(PlayerManager* self, u32 i);
+PlayerView* playerManagerGetGhost(PlayerManager* self, u32 ghostIndex);
 PlayerView* playerManagerGetLocalPlayer(PlayerManager* self);
 void playerManagerUpdateAll(PlayerManager* self, int a);
 void playerManagerResetAll(PlayerManager* self);
@@ -198,10 +198,10 @@ PlayerView* playerManagerGetLocalPlayer(PlayerManager* self) {
     return self->players[self->localPlayerIndex];
 }
 
-// EVIDENCE: ghosts[i]; the result screens read ghosts 0..2's recordings as the gold, silver and bronze times. Was
+// EVIDENCE: ghosts[ghostIndex]; the result screens read ghosts 0..2's recordings as the gold, silver and bronze times. Was
 //   func_ov002_02120068.
-PlayerView* playerManagerGetGhost(PlayerManager* self, u32 i) {
-    return self->ghosts[i];
+PlayerView* playerManagerGetGhost(PlayerManager* self, u32 ghostIndex) {
+    return self->ghosts[ghostIndex];
 }
 
 // EVIDENCE: news a LocalPlayer with the next index, adds it and makes it the local one (localPlayerIndex). Was

@@ -135,11 +135,11 @@ struct NonMeshShape : CollisionShape {
 // EVIDENCE: a sphere (vtable 0x020de8f8, type 0): the segment test solves the quadratic for |p - centre| = radius;
 //   the pool of its pooled form is "dsSpherePrimitive". Was Unk_020de8f8.
 struct SphereShape : NonMeshShape {
-    SphereShape(fx32 r, u32 mask) : NonMeshShape(0, mask) {
+    SphereShape(fx32 radius_, u32 mask) : NonMeshShape(0, mask) {
         center.x = 0;
         center.y = 0;
         center.z = 0;
-        radius = r;
+        radius = radius_;
     }
     virtual ~SphereShape() {}
     VecFx32 center;  // EVIDENCE: the matrix's translation (setMatrix). Was unk_50.

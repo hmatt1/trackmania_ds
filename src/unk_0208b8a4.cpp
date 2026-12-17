@@ -216,7 +216,7 @@ void MenuNode::addSprite(const NodeSprite& g) {
 // Puts the sprites of this node and the nodes below on the layer.
 // EVIDENCE: makes the sprites (createNodeSpriteVisual), places them and adds them to the layer (addVisual), then
 //   the children's. Was func_0208d99c.
-void MenuNode::addToLayer(RefPtr<Layer> layer, s32 a, u8 b) {
+void MenuNode::addToLayer(RefPtr<Layer> layer, s32 screen_, u8 spansScreens_) {
     s32 depth = this->depth;
     for (MenuNode* p = parent; p != 0; p = p->parent) {
         depth += p->depth;
@@ -231,14 +231,14 @@ void MenuNode::addToLayer(RefPtr<Layer> layer, s32 a, u8 b) {
         RefPtr<Visual2dSprite> s = g->sprite;
         s->depth = depth - g->depth;
         Unk_setPos(s, x + g->offset.x, y + g->offset.y);
-        s->screen = a;
+        s->screen = screen_;
         layer->addVisual(s);
         if (s->cell != 0xff) {
             s->visible = visible;
         }
     }
     for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
-        (*it)->addToLayer(layer, a, b);
+        (*it)->addToLayer(layer, screen_, spansScreens_);
     }
     switch (state) {
     case 0:
@@ -251,9 +251,9 @@ void MenuNode::addToLayer(RefPtr<Layer> layer, s32 a, u8 b) {
         showIdleCells();
         break;
     }
-    spansScreens = b;
+    spansScreens = spansScreens_;
     this->layer = layer;
-    screen = a;
+    screen = screen_;
     pressState = 0;
 }
 
@@ -418,7 +418,7 @@ void func_0208e4bc_standin(std::vector<Unk_0208e034_Link>* v, u32 n) {
 template <class T>
 struct Unk_0208c898_T {
     T* ptr;
-    Unk_0208c898_T(T* p) : ptr(p) {
+    Unk_0208c898_T(T* ptr_) : ptr(ptr_) {
         if (ptr != 0) {
             ptr->refCount++;
         }
@@ -558,28 +558,28 @@ bool MenuNode::isAnyMoving() const {
 }
 
 // EVIDENCE: sets visible and the sprites' drawn flag, down the tree. Was func_0208c4d8.
-void MenuNode::setVisible(u8 v) {
-    if (visible == v) {
+void MenuNode::setVisible(u8 visible_) {
+    if (visible == visible_) {
         return;
     }
-    visible = v;
+    visible = visible_;
     for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
         Visual2dSprite* s = g->sprite.ptr;
         if (s != 0 && s->cell != 0xff) {
-            s->visible = v;
+            s->visible = visible_;
         }
     }
     for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
-        (*it)->setVisible(v);
+        (*it)->setVisible(visible_);
     }
 }
 
 // EVIDENCE: sets paletteOffset and the sprites'. Was func_0208c494.
-void MenuNode::setPaletteOffset(u8 v) {
-    paletteOffset = v;
+void MenuNode::setPaletteOffset(u8 paletteOffset_) {
+    paletteOffset = paletteOffset_;
     for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
         if (g->sprite.ptr != 0) {
-            g->sprite.ptr->paletteOffset = v;
+            g->sprite.ptr->paletteOffset = paletteOffset_;
         }
     }
 }
@@ -643,10 +643,10 @@ Unk_Ptr<MenuNode> MenuNode::findById(u32 id) {
 }
 
 // EVIDENCE: sets inputEnabled down the tree. Was func_0208c008.
-void MenuNode::setInputEnabled(u8 v) {
-    inputEnabled = v;
+void MenuNode::setInputEnabled(u8 inputEnabled_) {
+    inputEnabled = inputEnabled_;
     for (std::vector<Unk_0208e034_Link>::const_iterator it = children.begin(); it != children.end(); ++it) {
-        (*it)->setInputEnabled(v);
+        (*it)->setInputEnabled(inputEnabled_);
     }
 }
 

@@ -62,14 +62,14 @@ struct QuickRaceDoneScreen : MenuScreen {
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp;
     // the class stands in a code32.h block for their ARM code, as in src/unk_020bdbf0.cpp.
     virtual ~QuickRaceDoneScreen() {}
-    virtual void enter(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenBackground();
     virtual const char* topScreenPalette();
     virtual const char* bottomScreenBackground();
     virtual const char* bottomScreenPalette();
-    virtual void updateScreen(int arg);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
@@ -79,15 +79,15 @@ QuickRaceDoneScreen::QuickRaceDoneScreen() : MenuScreen(0x52) {
     frontEndBackgrounds = 0;
 }
 
-void QuickRaceDoneScreen::enter(int arg) {
-    MenuScreen::enter(arg);
+void QuickRaceDoneScreen::enter(int prevState) {
+    MenuScreen::enter(prevState);
     selected = 1;
     getItemMenu().ptr->selectNodeById(selected);
 }
 
-void QuickRaceDoneScreen::updateScreen(int arg) {
-    raceTrack->state->update(arg);
-    MenuScreen::updateScreen(arg);
+void QuickRaceDoneScreen::updateScreen(int frames) {
+    raceTrack->state->update(frames);
+    MenuScreen::updateScreen(frames);
 }
 
 void QuickRaceDoneScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -105,13 +105,13 @@ void QuickRaceDoneScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->itemStep = FX32_CONST(26);
 }
 
-void QuickRaceDoneScreen::leave(int arg) {
+void QuickRaceDoneScreen::leave(int nextState) {
     raceSetupShuffleTracks(raceSetup);
     if (carAudio == 0) {
         carAudio = new CarAudio();
     }
     carAudioReset(carAudio);
-    MenuScreen::leave(arg);
+    MenuScreen::leave(nextState);
 }
 
 const char* QuickRaceDoneScreen::topScreenBackground() {

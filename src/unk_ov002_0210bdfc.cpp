@@ -396,7 +396,7 @@ struct PlayerCar : RefCounted {
 // REVISIT: the main module's and the players' name of the car class (unk_020a58ac.h).
 struct PlayerCarView : PlayerCar {
     void setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
-    void setHubMatrix(int i, const MtxFx43* m);
+    void setHubMatrix(int hubMatrixIndex, const MtxFx43* m);
 };
 
 extern "C" {
@@ -407,7 +407,7 @@ fx32 smokeDriftSpeed = 0x400;
 void playerCarSetSkin(PlayerCar* car, s32 variant);
 void playerCarPlaceWheels(PlayerCar* car);
 void func_ov002_0210c26c(PlayerCar* car, int a);
-void playerCarSetVisible(PlayerCar* car, int a);
+void playerCarSetVisible(PlayerCar* car, int visible);
 void playerCarResetParticles(PlayerCar* car);
 void playerCarSetLod(PlayerCar* car, u32 lod, int force);
 void playerCarUpdate(PlayerCar* car);
@@ -443,21 +443,21 @@ VisualShader::~VisualShader() {}
 #include <nitro/codereset.h>
 
 // As src/unk_ov002_02120bf4.cpp's setParticleSys.
-static inline void setSys(VisualParticle* e, ParticleSystem* p) {
-    e->system = p;
+static inline void setSys(VisualParticle* e, ParticleSystem* system) {
+    e->system = system;
 }
 
-static inline fx32 safeDiv(fx32 a, fx32 b) {
+static inline fx32 safeDiv(fx32 numer, fx32 denom) {
     fx32 r = 0;
-    if (b != 0) {
-        r = FX_Div(a, b);
+    if (denom != 0) {
+        r = FX_Div(numer, denom);
     }
     return r;
 }
 
 // REVISIT: an inline setter: the assignment written at the call keeps the counted pointer's address in a register.
-static inline void setMat(Visual3d* v, Visual* m) {
-    v->shader = m;
+static inline void setMat(Visual3d* v, Visual* shader) {
+    v->shader = shader;
 }
 
 // REVISIT: graphicsManager read through an inline: `g = graphicsManager` written out gives `g` the first of the
@@ -962,8 +962,8 @@ void playerCarResetParticles(PlayerCar* car) {
 }
 
 // EVIDENCE: sets visible and shows the current lod again (playerCarSetLod with force). Was func_ov002_0210c270.
-void playerCarSetVisible(PlayerCar* car, int a) {
-    car->visible = a;
+void playerCarSetVisible(PlayerCar* car, int visible) {
+    car->visible = visible;
     playerCarSetLod(car, car->shownLod, 1);
 }
 
@@ -1005,11 +1005,11 @@ void playerCarPlaceWheels(PlayerCar* car) {
     MI_CpuCopyFast(&m, &car->wheelMatrices[3], sizeof(MtxFx43));
 }
 
-void PlayerCarView::setHubMatrix(int i, const MtxFx43* m) {
-    if (i >= 4) {
+void PlayerCarView::setHubMatrix(int hubMatrixIndex, const MtxFx43* m) {
+    if (hubMatrixIndex >= 4) {
         return;
     }
-    MI_CpuCopyFast(m, &hubMatrices[i], sizeof(MtxFx43));
+    MI_CpuCopyFast(m, &hubMatrices[hubMatrixIndex], sizeof(MtxFx43));
 }
 
 void PlayerCarView::setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v) {

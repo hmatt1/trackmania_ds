@@ -43,9 +43,9 @@ struct SaveScreen : GameState {
 
     SaveScreen();
     virtual ~SaveScreen();
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames_);
+    virtual void leave(int nextState);
 };
 
 SaveScreen::SaveScreen()
@@ -56,7 +56,7 @@ SaveScreen::SaveScreen()
 SaveScreen::~SaveScreen() {
 }
 
-void SaveScreen::enter(int arg) {
+void SaveScreen::enter(int prevState) {
     savedMainOnBottom = graphicsManager->isMainOnBottom();
     cardBackup->setBusy(1);
     SaveTables* tables = saveTables;
@@ -81,7 +81,7 @@ void SaveScreen::enter(int arg) {
     graphicsManager->setMainOnBottom(0);
 }
 
-void SaveScreen::update(int arg) {
+void SaveScreen::update(int frames_) {
     s32 choice;
     if (menu) {
         choice = menu->update();
@@ -216,7 +216,7 @@ void SaveScreen::update(int arg) {
     }
 }
 
-void SaveScreen::leave(int arg) {
+void SaveScreen::leave(int nextState) {
     cardBackup->setBusy(0);
     menu = 0;
     layer = 0;

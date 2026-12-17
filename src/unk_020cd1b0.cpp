@@ -45,12 +45,12 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void yesNoQuerySetTitle(const char* s);
-void yesNoQueryShowTitle(int a);
+void yesNoQueryShowTitle(int showTitle);
 void yesNoQuerySetMessage(const char* s);
-void yesNoQueryShowMessage(int a);
-void yesNoQuerySetTargets(s32 a, s32 b);
-void yesNoQuerySetEditorBackground(int a);
-void yesNoQuerySetFadesWhite(int a, int b);
+void yesNoQueryShowMessage(int showMessage);
+void yesNoQuerySetTargets(s32 yesState, s32 noState);
+void yesNoQuerySetEditorBackground(int editorBackground);
+void yesNoQuerySetFadesWhite(int yesFadesWhite, int noFadesWhite);
 }
 
 // ---- the unit ----
@@ -91,9 +91,9 @@ struct OverwriteQueryScreen : MenuScreen {
     OverwriteQueryScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~OverwriteQueryScreen() {}
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual BOOL onItemChosen(u32 i);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
@@ -109,7 +109,7 @@ struct OverwriteQueryScreen : MenuScreen {
     static void setEntry(s32 entryKind, s32 entry);
     // EVIDENCE: setConfirmOverwrite: confirmOverwrite (SaveGhostScreen 1; SaveTrackScreen for a saved track). Was
     //   func_020cd4f4.
-    static void setConfirmOverwrite(u8 v);
+    static void setConfirmOverwrite(u8 confirmOverwrite);
     // EVIDENCE: getChoice: the instance's choice (0 delete, 1 overwrite), read by the save screens back from 0x51. Was
     //   func_020cd50c.
     static s32 getChoice();
@@ -127,20 +127,20 @@ OverwriteQueryScreen::OverwriteQueryScreen() : MenuScreen(0x77), choice(2), conf
     fadeInAllPlanes = 1;
 }
 
-void OverwriteQueryScreen::enter(int arg) {
-    MenuScreen::enter(arg);
+void OverwriteQueryScreen::enter(int prevState) {
+    MenuScreen::enter(prevState);
 }
 
-void OverwriteQueryScreen::leave(int arg) {
+void OverwriteQueryScreen::leave(int nextState) {
     blocksText = 0;
     dateText = 0;
     environmentText = 0;
     hasEntry = 0;
-    MenuScreen::leave(arg);
+    MenuScreen::leave(nextState);
 }
 
-BOOL OverwriteQueryScreen::onItemChosen(u32 i) {
-    choice = i;
+BOOL OverwriteQueryScreen::onItemChosen(u32 itemIndex) {
+    choice = itemIndex;
     switch (choice) {
     case 0:
         yesNoQuerySetTitle("CustomDataOverwriteTitle");
@@ -236,8 +236,8 @@ s32 OverwriteQueryScreen::getChoice() {
     return ((OverwriteQueryScreen*)stateMachine->getState(0x77))->choice;
 }
 
-void OverwriteQueryScreen::setConfirmOverwrite(u8 v) {
-    ((OverwriteQueryScreen*)stateMachine->getState(0x77))->confirmOverwrite = v;
+void OverwriteQueryScreen::setConfirmOverwrite(u8 confirmOverwrite) {
+    ((OverwriteQueryScreen*)stateMachine->getState(0x77))->confirmOverwrite = confirmOverwrite;
 }
 
 void OverwriteQueryScreen::setEntry(s32 entryKind, s32 entry) {

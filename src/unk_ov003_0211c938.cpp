@@ -72,22 +72,22 @@ int compareStrings(const char* a, const char* b);
 int findCheat(Progression* p, const char* s);
 void setCheat(Progression* p, int n);
 void profileSetName(Profile* p, const char* s);
-void profileSetInUse(Profile* p, u8 v);
+void profileSetInUse(Profile* p, u8 inUse);
 
 // the message screen's setters (src/unk_ov003_0211b4c4.cpp)
 void messageScreenSetNext(s32 next, u8 flag);
-void messageScreenShowTitle(u8 v);
+void messageScreenShowTitle(u8 showTitle);
 void messageScreenSetTitleByName(const char* name);
 void messageScreenSetTitle(const char* s);
-void messageScreenShowText(u8 v);
+void messageScreenShowText(u8 showText);
 void messageScreenSetText(const char* s);
-void messageScreenShowLine1(u8 v);
+void messageScreenShowLine1(u8 showLine1);
 void messageScreenSetLine1ByName(const char* name);
 void messageScreenSetLine1(const char* s);
-void messageScreenShowLine2(u8 v);
+void messageScreenShowLine2(u8 showLine2);
 void messageScreenSetLine2ByName(const char* name);
 void messageScreenSetLine2(const char* s);
-void messageScreenSetTextAlone(u8 v);
+void messageScreenSetTextAlone(u8 textAlone);
 }
 
 // REVISIT: the ARM copy of the counted pointers' conversion in src/unk_020caeec.cpp.
@@ -114,9 +114,9 @@ struct NameEntryScreen : FrontEndScreen {
 
     NameEntryScreen();
     virtual ~NameEntryScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
@@ -155,15 +155,15 @@ NameEntryScreen::~NameEntryScreen() {
     keyboard = (OnScreenKeyboard*)0;
 }
 
-void NameEntryScreen::enter(int arg) {
+void NameEntryScreen::enter(int prevState) {
     GraphicsManagerBase* g = graphicsManager;
     savedDisplayMode = g->getDisplayMode();
     g->setDisplayMode(4);
     s32 old = prevScreen;
-    FrontEndScreen::enter(arg);
-    prevScreen = arg;
-    returnState = arg;
-    if (arg == 0x96) {
+    FrontEndScreen::enter(prevState);
+    prevScreen = prevState;
+    returnState = prevState;
+    if (prevState == 0x96) {
         prevScreen = old;
         returnState = old;
     }
@@ -208,7 +208,7 @@ void NameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
 }
 
-void NameEntryScreen::updateScreen(int arg) {
+void NameEntryScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     s32 r = getItemMenu().ptr->update();
     switch (r) {
@@ -281,8 +281,8 @@ const char* NameEntryScreen::bottomScreenBackground() {
     return "FrontEnd/Screen/NameEntryBottomBG";
 }
 
-void NameEntryScreen::leave(int arg) {
-    FrontEndScreen::leave(arg);
+void NameEntryScreen::leave(int nextState) {
+    FrontEndScreen::leave(nextState);
     nameNode = (TextNode*)0;
     maxChars = 10;
     keyboard = (OnScreenKeyboard*)0;

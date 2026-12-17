@@ -41,9 +41,9 @@ struct CollisionWorldHolder {
 // A field triple (velocityX.., angularVelocityX..) as a vector.
 #define V3(f) (*(FxVec3*)&(f))
 
-// a / b, 0 when b is 0 (both read before the test).
-static inline fx32 func_020a0350_div(fx32 a, fx32 b) {
-    return b == 0 ? 0 : FX_Div(a, b);
+// numer / denom, 0 when denom is 0 (both read before the test).
+static inline fx32 func_020a0350_div(fx32 numer, fx32 denom) {
+    return denom == 0 ? 0 : FX_Div(numer, denom);
 }
 
 extern "C" s32 framesPerSecond;
@@ -69,7 +69,7 @@ static inline int func_020a25a8_radToIdx(fx32 rad) {
 
 // The vehicles' settings (src/unk_020a863c.cpp); only getCarParams is called here.
 struct VehicleConfig {
-    BOOL getSurfaceParams(int i, SurfaceParams* out);
+    BOOL getSurfaceParams(int surfaceParamIndex, SurfaceParams* out);
     const CarParams* getCarParams(const Unk_020069b8& name);
 };
 extern VehicleConfig* vehicleConfig;

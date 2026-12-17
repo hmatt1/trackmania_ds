@@ -32,8 +32,8 @@ MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void profileSetShowOpponentNames(Profile* p, u8 v);
-void profileSetCamera(Profile* p, u32 i, s32 v);
+void profileSetShowOpponentNames(Profile* p, u8 showOpponentNames);
+void profileSetCamera(Profile* p, u32 cameraIndex, s32 v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
 void frontEndCyclePalette(FrontEndScreen* p);
@@ -56,9 +56,9 @@ struct DisplayOptionsScreen : FrontEndScreen {
 
     DisplayOptionsScreen();
     virtual ~DisplayOptionsScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
@@ -78,8 +78,8 @@ DisplayOptionsScreen::DisplayOptionsScreen() : FrontEndScreen(11), saveChoices(0
 
 DisplayOptionsScreen::~DisplayOptionsScreen() {}
 
-void DisplayOptionsScreen::enter(int arg) {
-    FrontEndScreen::enter(arg);
+void DisplayOptionsScreen::enter(int prevState) {
+    FrontEndScreen::enter(prevState);
     Profile* p = Unk_ov003_0210a0f0_profile();
     stadiumCameraChoice->setChoice(p->cameras[0]);
     desertCameraChoice->setChoice(p->cameras[1]);
@@ -87,7 +87,7 @@ void DisplayOptionsScreen::enter(int arg) {
     opponentNamesChoice->setChoice(p->showOpponentNames == 0);
 }
 
-void DisplayOptionsScreen::leave(int arg) {
+void DisplayOptionsScreen::leave(int nextState) {
     if (saveChoices != 0) {
         Profile* p = Unk_ov003_0210a0f0_profile();
         profileSetCamera(p, 0, stadiumCameraChoice->choice);
@@ -95,10 +95,10 @@ void DisplayOptionsScreen::leave(int arg) {
         profileSetCamera(p, 2, rallyCameraChoice->choice);
         profileSetShowOpponentNames(p, opponentNamesChoice->choice == 0);
     }
-    FrontEndScreen::leave(arg);
+    FrontEndScreen::leave(nextState);
 }
 
-void DisplayOptionsScreen::updateScreen(int arg) {
+void DisplayOptionsScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();
     switch (key) {

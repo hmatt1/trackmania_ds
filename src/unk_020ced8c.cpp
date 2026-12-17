@@ -33,9 +33,9 @@ struct LoadConfirmScreen : MenuScreen {
     LoadConfirmScreen();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
     virtual ~LoadConfirmScreen() {}
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual BOOL onItemChosen(u32 i);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual BOOL onBack();
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenCells();
@@ -53,14 +53,14 @@ inline const char* func_020cf070_name() {
 
 LoadConfirmScreen::LoadConfirmScreen() : MenuScreen(0x6f) {}
 
-void LoadConfirmScreen::enter(int arg) {
+void LoadConfirmScreen::enter(int prevState) {
     choice = 2;
-    MenuScreen::enter(arg);
+    MenuScreen::enter(prevState);
 }
 
-void LoadConfirmScreen::update(int arg) {
-    editorUiBlinkMeter(editorUi, arg);
-    MenuScreen::update(arg);
+void LoadConfirmScreen::update(int frames) {
+    editorUiBlinkMeter(editorUi, frames);
+    MenuScreen::update(frames);
 }
 
 void LoadConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -79,8 +79,8 @@ void LoadConfirmScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     items->push_back(MenuItem("NoButtonText", prevScreen, 2, 0));
 }
 
-BOOL LoadConfirmScreen::onItemChosen(u32 i) {
-    choice = i;
+BOOL LoadConfirmScreen::onItemChosen(u32 itemIndex) {
+    choice = itemIndex;
     return TRUE;
 }
 

@@ -40,13 +40,13 @@ struct InsufficientSpaceScreen : MenuScreen {
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
     virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
-    virtual void updateScreen(int arg);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
 InsufficientSpaceScreen::InsufficientSpaceScreen() : MenuScreen(0x76) {}
 
-void InsufficientSpaceScreen::updateScreen(int arg) {
+void InsufficientSpaceScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     s32 r = getItemMenu().ptr->update();
     // REVISIT: the ROM tests -1, 1000 and 1001 one after the other; an if with || gives a range test.
@@ -58,8 +58,8 @@ void InsufficientSpaceScreen::updateScreen(int arg) {
         goTo(prevScreen, 0, 0, 0, 1);
         break;
     }
-    updateRace(raceTrack, arg);
-    MenuScreen::updateScreen(arg);
+    updateRace(raceTrack, frames);
+    MenuScreen::updateScreen(frames);
 }
 
 void InsufficientSpaceScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {

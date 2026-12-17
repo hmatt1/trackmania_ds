@@ -34,7 +34,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 struct DownloadCompleteScreen : FrontEndScreen {
     DownloadCompleteScreen();
     // (no destructor declared: the implicit one puts its copies D1, D0 ahead of vf10's and vf11's, as in the ROM)
-    virtual void updateScreen(int arg);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
@@ -48,7 +48,7 @@ void DownloadCompleteScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
                                        FX32_CONST(252)));
 }
 
-void DownloadCompleteScreen::updateScreen(int arg) {
+void DownloadCompleteScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     getItemMenu().ptr->update();
 }

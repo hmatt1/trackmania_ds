@@ -32,7 +32,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 void saveScreenStart(int a, int b, int c, int d);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetEnvironment(MenuState* o, s32 v);
+void menuStateSetEnvironment(MenuState* o, s32 environment);
 }
 
 // ---- the unit ----
@@ -49,8 +49,8 @@ struct ShopEnvironmentSelectScreen : FrontEndMenuScreen {
     ShopEnvironmentSelectScreen(u32 index) : FrontEndMenuScreen(index) {}
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~ShopEnvironmentSelectScreen() {}
-    virtual void enter(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EnvironmentTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
@@ -63,18 +63,18 @@ struct ShopEnvironmentSelectScreen : FrontEndMenuScreen {
 
 #include <nitro/codereset.h>
 
-void ShopEnvironmentSelectScreen::enter(int arg) {
+void ShopEnvironmentSelectScreen::enter(int prevState) {
     // the nine screens 0x7e..0x86 (vf27..vf29 of the three classes)
-    if ((u32)(arg - 0x7e) <= 0x86 - 0x7e) {
+    if ((u32)(prevState - 0x7e) <= 0x86 - 0x7e) {
         saveScreenStart(index, 1, 1, 3);
         return;
     }
-    FrontEndMenuScreen::enter(arg);
+    FrontEndMenuScreen::enter(prevState);
 }
 
-void ShopEnvironmentSelectScreen::leave(int arg) {
+void ShopEnvironmentSelectScreen::leave(int nextState) {
     menuStateSetEnvironment(menuState, selected);
-    FrontEndMenuScreen::leave(arg);
+    FrontEndMenuScreen::leave(nextState);
 }
 
 void ShopEnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {

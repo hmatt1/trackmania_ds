@@ -32,75 +32,75 @@
 // constructor 0x020bb914; vtable 0x020e3124
 struct MenuScreen : GameState {
     virtual void load(u32 flags);
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     virtual void unload(u32 flags);
 };
 
 // constructor 0x0210e594; vtable 0x02124984
 struct CarViewerScreen : GameState {
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
 };
 
 // constructor 0x02112a20; vtable 0x02124b74
 struct FrontEndScreen : GameState {
     virtual void load(u32 flags);
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     virtual void unload(u32 flags);
 };
 
 // constructor 0x020c846c; vtable 0x020e42b0
 struct SavedTrackScreen : MenuScreen {
-    virtual void enter(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
 };
 
 // constructor 0x0210c048; vtable 0x02124100
 struct ScrollingTextScreen : FrontEndScreen {
-    virtual void enter(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
 };
 
 // constructor 0x0211113c; vtable 0x02124ac0
 struct FrontEndMenuScreen : FrontEndScreen {
-    virtual void enter(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
 };
 
 // constructor 0x02103314; vtable 0x0212270c
 struct ChallengeSelectScreen : FrontEndMenuScreen {
-    virtual void enter(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
 };
 
 // constructor 0x02118444; vtable 0x02125508
 struct ShopListScreen : FrontEndMenuScreen {
-    virtual void leave(int arg);
+    virtual void leave(int nextState);
 };
 
 // constructor 0x0211fbb0; vtable 0x02126c74
 struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
-    virtual void enter(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
 };
 
 // constructor 0x020d0734; vtable 0x020e4efc
 struct ShopBlockListScreen : ShopListScreen {
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
 };
 
 // constructor 0x0211e1b0; vtable 0x021268ac
 struct ShopSkinListScreen : ShopListScreen {
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
 };
 
 struct ModeSwitchState : GameState { ModeSwitchState(); VF3; VF4; VF5; u8 unk_10[0x24 - 0x10]; };

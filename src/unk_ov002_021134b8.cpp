@@ -231,7 +231,7 @@ struct PlayerCarList {
 
 struct RetriesPanel {
     u8 unk_00[0x30];
-    void setRetries(s32 v);
+    void setRetries(s32 retries_);
 };
 
 // The HUD (src/unk_ov002_0212e5c0.h's RaceHud); retriesPanel is an RetriesPanel.
@@ -311,17 +311,17 @@ BOOL trackPieceIsFinish(TrackPiece* e);
 BOOL trackPieceIsStart(TrackPiece* e);
 void trackPieceGetGridPos(TrackPiece* e, s32* x, s32* y, s32* z);
 void trackPieceUpdatePillars(TrackPiece* e, VecFx32* v, BOOL a);
-void trackPieceSetLowModelTranslucent(TrackPiece* e, int a);
-void trackPieceSetDetailLevel(TrackPiece* e, int a, u8 b);
-void trackPieceSetDupCollision(TrackPiece* e, int a);
-void trackPieceSetCollision(TrackPiece* e, int a);
+void trackPieceSetLowModelTranslucent(TrackPiece* e, int useAlpha);
+void trackPieceSetDetailLevel(TrackPiece* e, int detailLevel, u8 b);
+void trackPieceSetDupCollision(TrackPiece* e, int dupIndex);
+void trackPieceSetCollision(TrackPiece* e, int collisionEnabled);
 u8* rotateShapeGrid(u8 turn, TrackPieceShapeView* info);
 void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
 void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
-void trackSceneSetStartModel(TrackSceneView* p, Visual3dView* q);
+void trackSceneSetStartModel(TrackSceneView* self, Visual3dView* startModel);
 void trackSceneUpdate(TrackSceneView* p);
 void playerManagerResetAll(PlayerManagerView* self);
-CameraControllerView* cameraManagerGetCamera(CameraManagerView* self, s32 i);
+CameraControllerView* cameraManagerGetCamera(CameraManagerView* self, s32 cameraIndex);
 s32 cameraManagerGetChosenKind(CameraManagerView* self);
 void cameraManagerSetChosenKind(CameraManagerView* self, s32 kind);
 void cameraManagerSwitchTo(CameraManagerView* self, s32 kind, s32 reset);
@@ -382,24 +382,24 @@ struct CheckpointTrigger_T : Trigger {
         part.setMatrix(m);
     }
     virtual void vf4(fx32 s) { plane.func_020a68d0(); }
-    virtual void resetPoint(int i, const VecFx32* v) {
-        plane.recordSide(i, v);
-        insideMask &= ~(1 << i);
+    virtual void resetPoint(int sideIndex, const VecFx32* v) {
+        plane.recordSide(sideIndex, v);
+        insideMask &= ~(1 << sideIndex);
     }
-    virtual void testPoint(int i, const VecFx32* v) {
+    virtual void testPoint(int sideIndex, const VecFx32* v) {
         if (enabled) {
-            s32 bit = 1 << i;
+            s32 bit = 1 << sideIndex;
             u8 b = 0;
-            if (plane.crossedInside(v, i, &b)) {
+            if (plane.crossedInside(v, sideIndex, &b)) {
                 if (!(insideMask & bit)) {
-                    part.onEnter(i);
+                    part.onEnter(sideIndex);
                     insideMask |= bit;
                 } else {
-                    part.onStay(i);
+                    part.onStay(sideIndex);
                 }
             } else if (insideMask & bit) {
                 insideMask &= ~bit;
-                part.onLeave(i);
+                part.onLeave(sideIndex);
             }
         } else {
             insideMask = 0;
@@ -439,8 +439,8 @@ struct FinishLineTrigger_T : Trigger {
     TriggerPlane plane;  // EVIDENCE: as CheckpointTrigger's. Was unk_80.
     FinishLineTriggerPart part;  // EVIDENCE: the finish line's part (finishLinePartInit/OnEnter/...). Was unk_F4.
 
-    FinishLineTrigger_T(const char* name, const MtxFx43* m) : Trigger(name, m), plane(m) {
-        finishLinePartInit(&part, this, name, m);
+    FinishLineTrigger_T(const char* name, const MtxFx43* plane_) : Trigger(name, plane_), plane(plane_) {
+        finishLinePartInit(&part, this, name, plane_);
     }
     virtual ~FinishLineTrigger_T() {}
     virtual void setPosition(const VecFx32* v) {
@@ -453,24 +453,24 @@ struct FinishLineTrigger_T : Trigger {
         finishLinePartSetMatrix(&part, m);
     }
     virtual void vf4(fx32 s) { plane.func_020a68d0(); }
-    virtual void resetPoint(int i, const VecFx32* v) {
-        plane.recordSide(i, v);
-        insideMask &= ~(1 << i);
+    virtual void resetPoint(int sideIndex, const VecFx32* v) {
+        plane.recordSide(sideIndex, v);
+        insideMask &= ~(1 << sideIndex);
     }
-    virtual void testPoint(int i, const VecFx32* v) {
+    virtual void testPoint(int sideIndex, const VecFx32* v) {
         if (enabled) {
-            s32 bit = 1 << i;
+            s32 bit = 1 << sideIndex;
             u8 b = 0;
-            if (plane.crossedInside(v, i, &b)) {
+            if (plane.crossedInside(v, sideIndex, &b)) {
                 if (!(insideMask & bit)) {
-                    finishLinePartOnEnter(&part, i);
+                    finishLinePartOnEnter(&part, sideIndex);
                     insideMask |= bit;
                 } else {
-                    finishLinePartOnStay(&part, i);
+                    finishLinePartOnStay(&part, sideIndex);
                 }
             } else if (insideMask & bit) {
                 insideMask &= ~bit;
-                finishLinePartOnLeave(&part, i);
+                finishLinePartOnLeave(&part, sideIndex);
             }
         } else {
             insideMask = 0;
@@ -587,13 +587,13 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset);
 TrackPiece* raceTrackGetPieceAt(RaceTrack* p, VecFx32* pos);
 s32 raceTrackIndexOf(RaceTrack* p, TrackPiece* e);
 void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir);
-TrackPiece* raceTrackSetCurrentPiece(RaceTrack* p, s32 i, s32* c0, s32* c1);
+TrackPiece* raceTrackSetCurrentPiece(RaceTrack* p, s32 pieceIndex, s32* c0, s32* c1);
 BOOL raceTrackSetCurrentPieceAt(RaceTrack* p, VecFx32* pos);
 BOOL raceTrackIsPieceNear(RaceTrack* p, s32* c, TrackPiece* e);
 void raceTrackOnFinishLine(RaceTrack* p, s32 a);
 void raceTrackOnCheckpoint(RaceTrack* p, s32 a);
 void raceTrackResetWithHud(RaceTrack* p);
-void raceTrackSetFollowedPlayer(RaceTrack* p, s32 a);
+void raceTrackSetFollowedPlayer(RaceTrack* p, s32 followedPlayer);
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 void raceTrackReleaseNearPieces(RaceTrack* p);
 void raceTrackResetToStart(RaceTrack* p);
@@ -901,8 +901,8 @@ s32 raceTrackGetFollowedPlayer(RaceTrack* p) {
 
 // EVIDENCE: sets followedPlayer; src/unk_02091efc.cpp passes the local player's index, the result screens
 //   (src/unk_020bdbf0.cpp) 0 or another index. Was func_ov002_02115bec.
-void raceTrackSetFollowedPlayer(RaceTrack* p, s32 a) {
-    p->followedPlayer = a;
+void raceTrackSetFollowedPlayer(RaceTrack* p, s32 followedPlayer) {
+    p->followedPlayer = followedPlayer;
 }
 
 // NOTE: what unk_24A8 is, and so why this differs from raceTrackRestart, is not known.
@@ -1006,11 +1006,11 @@ BOOL raceTrackSetCurrentPieceAt(RaceTrack* p, VecFx32* pos) {
     return TRUE;
 }
 
-// Piece i becomes the current one: the near pieces not within a cell of c1 (the piece's place when 0) let go.
-// EVIDENCE: piece i becomes one of nearPieces (switched on), those not near it are let go; raceTrackUpdate stores the
+// Piece pieceIndex becomes the current one: the near pieces not within a cell of c1 (the piece's place when 0) let go.
+// EVIDENCE: piece pieceIndex becomes one of nearPieces (switched on), those not near it are let go; raceTrackUpdate stores the
 //   result in currentPiece. Was func_ov002_02115730.
-TrackPiece* raceTrackSetCurrentPiece(RaceTrack* p, s32 i, s32* c0, s32* c1) {
-    TrackPiece* e = p->pieces[i];
+TrackPiece* raceTrackSetCurrentPiece(RaceTrack* p, s32 pieceIndex, s32* c0, s32* c1) {
+    TrackPiece* e = p->pieces[pieceIndex];
     for (u8 j = 0; j < 5; j++) {
         if (e == p->nearPieces[j]) {
             return e;

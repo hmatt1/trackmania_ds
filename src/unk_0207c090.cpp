@@ -310,8 +310,8 @@ extern "C" BOOL sphereBoxLocal(const BoxGeom* box, const SphereGeom* sphere, Col
 }
 
 // EVIDENCE: the pair test CollisionWorld sets for a sphere and a box (shapePairTests[0][1]). Was func_0207c090.
-extern "C" BOOL collideSphereBox(CollisionShape* a, CollisionShape* b, std::vector<CollisionHit>* hits, BOOL swap) {
-    const SphereGeom* s = (const SphereGeom*)&((SphereShape*)a)->center;
+extern "C" BOOL collideSphereBox(CollisionShape* shape, CollisionShape* b, std::vector<CollisionHit>* hits, BOOL swap) {
+    const SphereGeom* s = (const SphereGeom*)&((SphereShape*)shape)->center;
     const BoxGeom* bx = (const BoxGeom*)&((BoxShape*)b)->center;
     fx64 dy = s->center.y - bx->center.y;
     fx64 dx = s->center.x - bx->center.x;
@@ -381,8 +381,8 @@ extern "C" BOOL collideSphereBox(CollisionShape* a, CollisionShape* b, std::vect
                 hitPtr->point.x += ox;
                 hitPtr->point.y += oy;
                 hitPtr->point.z += oz;
-                hitPtr->shape = a;
-                hitPtr->surface = a->materials.size() - 1;
+                hitPtr->shape = shape;
+                hitPtr->surface = shape->materials.size() - 1;
             }
             hits->push_back(*hitPtr);
         }

@@ -105,7 +105,7 @@ extern CameraManager* cameraManager;
 
 u32 isPlatformModeOpen(Progression* p);
 void playerManagerStartAll(PlayerManager* self);
-CameraControllerView* cameraManagerGetCamera(CameraManager* self, int i);
+CameraControllerView* cameraManagerGetCamera(CameraManager* self, int cameraIndex);
 
 void updateRace(RaceTrack* p, int arg);
 
@@ -114,7 +114,7 @@ u32 getCopperReward(Progression* t, s32 mode, s32 a, s32 b, s32 c, u32 medal, u3
 void getPuzzleMedalTargets(Progression* t, s32* a, s32* b, s32* c, s32 mode, s32 x, s32 y);
 void getPlatformMedalTargets(Progression* t, u32* a, u32* b, u32* c, s32 mode, s32 x, s32 y);
 
-Unk_Ptr<Font> getFont(UiFactory* m, int i);
+Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -128,13 +128,13 @@ extern CarRumble* carRumble;
 
 void carRumbleDisable(CarRumble* p);
 void carAudioReset(CarAudio* self);
-void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
+void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
 
 BOOL isLocked(Progression* p, s32 mode, s32 a, s32 b, s32 c);
 BOOL raceSetupHasShuffledTrackLeft(RaceSetup* p);
-void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
+void raceSetupSetRace(RaceSetup* p, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
 void raceTrackReleaseNearPieces(RaceTrack* p);
-void raceTrackSetFollowedPlayer(RaceTrack* p, s32 a);
+void raceTrackSetFollowedPlayer(RaceTrack* p, s32 followedPlayer);
 void raceTrackResetWithHud(RaceTrack* p);
 void raceTrackRestart(RaceTrack* p, int a);
 }
@@ -173,8 +173,8 @@ struct HudTimer {
 
     HudTimer();
     ~HudTimer();
-    void setTime(s32 v);
-    void setDashes(int v);
+    void setTime(s32 seconds);
+    void setDashes(int dashes_);
     void setShown(u8 show);
     void removeSprites();
     void createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
@@ -243,9 +243,9 @@ struct RaceResultScreen : MenuScreen {
     void addTrackTargets(Unk_Ptr<Menu> a);
     void addResult(Unk_Ptr<Menu> a);
     virtual ~RaceResultScreen() {}
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
@@ -253,7 +253,7 @@ struct RaceResultScreen : MenuScreen {
 //   1), "ChangeTrackButton", "ViewReplayButton", "MainMenuButton"; index 0x2b. Was Unk_020bfee4.
 struct RaceModeResultScreen : RaceResultScreen {
     RaceModeResultScreen();
-    virtual void leave(int arg);
+    virtual void leave(int nextState);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
 };
 
@@ -261,7 +261,7 @@ struct RaceModeResultScreen : RaceResultScreen {
 //   index 0x2c. Was Unk_020bfb78.
 struct PuzzleResultScreen : RaceResultScreen {
     PuzzleResultScreen();
-    virtual void leave(int arg);
+    virtual void leave(int nextState);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenCells() { return "HUD/cell/HUD_UI_palette"; }
 };
@@ -270,7 +270,7 @@ struct PuzzleResultScreen : RaceResultScreen {
 //   Was Unk_020bf780.
 struct PlatformResultScreen : RaceResultScreen {
     PlatformResultScreen();
-    virtual void leave(int arg);
+    virtual void leave(int nextState);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
 };
 
@@ -279,7 +279,7 @@ struct PlatformResultScreen : RaceResultScreen {
 //   Was Unk_020bf4a0.
 struct QuickRaceResultScreen : RaceResultScreen {
     QuickRaceResultScreen();
-    virtual void leave(int arg);
+    virtual void leave(int nextState);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
 };
 
@@ -301,7 +301,7 @@ struct EditorTestResultScreen : RaceResultScreen {
 //   "HotSeatRevenge", "HotSeatMain"; index 0x30. Was Unk_020bf250.
 struct HotSeatResultScreen : RaceResultScreen {
     HotSeatResultScreen();
-    virtual BOOL onItemChosen(u32 i);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
@@ -313,10 +313,10 @@ struct NetworkNextRaceScreen : RaceResultScreen {
     Unk_Ptr<TextNode> clientText;  // EVIDENCE: the "NetClientResult" text. Was unk_1C4.
 
     NetworkNextRaceScreen();
-    virtual void update(int arg);
-    virtual BOOL onItemChosen(u32 i);
+    virtual void update(int frames);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
-    virtual void updateScreen(int arg);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
@@ -332,12 +332,12 @@ struct NetworkRaceResultScreen : RaceResultScreen {
     // EVIDENCE: in a points game (settings.mode == 0) goes to NetworkNextRaceScreen (50) when a player has
     //   limit * 10 points, else waits for the next race; in the other games always to 50. Was func_020be184.
     void checkMatchWon();
-    virtual void update(int arg);
+    virtual void update(int frames);
     virtual void onConfirmNoItem();
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* bottomScreenBackground() { return "hud/screen/singlemulticardendofracebottombg"; }
     virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
-    virtual void updateScreen(int arg);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
@@ -420,17 +420,17 @@ static inline void Unk_020bdbf0_end(MenuScreen* self) {
 // 0x020c0914, 0x020c0b24, ...), as in src/unk_0205c348.cpp; the pragma stands for whatever the original had.
 #pragma auto_inline off
 
-void RaceResultScreen::enter(int arg) {
+void RaceResultScreen::enter(int prevState) {
     if (carRumble == 0) {
         carRumble = new CarRumble();
     }
     carRumbleDisable(carRumble);
     raceHudSetMenuOpen(raceHud, 1, 0, 1);
-    MenuScreen::enter(arg);
+    MenuScreen::enter(prevState);
     replayChosen = 0;
 }
 
-void RaceResultScreen::leave(int arg) {
+void RaceResultScreen::leave(int nextState) {
     timeOrGoldTimer.setShown(0);
     timeOrGoldTimer.removeSprites();
     silverTimer.setShown(0);
@@ -442,19 +442,19 @@ void RaceResultScreen::leave(int arg) {
     } else {
         freshResult = 1;
     }
-    if (arg != 82) {
+    if (nextState != 82) {
         if (carAudio == 0) {
             carAudio = new CarAudio();
         }
         carAudioReset(carAudio);
     }
     raceHudSetMenuOpen(raceHud, 0, 1, 1);
-    MenuScreen::leave(arg);
+    MenuScreen::leave(nextState);
 }
 
-void RaceResultScreen::updateScreen(int arg) {
-    raceTrack->state->update(arg);
-    MenuScreen::updateScreen(arg);
+void RaceResultScreen::updateScreen(int frames) {
+    raceTrack->state->update(frames);
+    MenuScreen::updateScreen(frames);
 }
 void RaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
@@ -981,7 +981,7 @@ void RaceModeResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->itemStep = FX32_CONST(29);
 }
 
-void RaceModeResultScreen::leave(int arg) {
+void RaceModeResultScreen::leave(int nextState) {
     PlayerManager* pl = playerManager;
     RaceTrack* r = raceTrack;
     raceTrackReleaseNearPieces(r);
@@ -1039,7 +1039,7 @@ void RaceModeResultScreen::leave(int arg) {
         }
         break;
     }
-    RaceResultScreen::leave(arg);
+    RaceResultScreen::leave(nextState);
 }
 
 // ---- PuzzleResultScreen ----
@@ -1064,7 +1064,7 @@ void PuzzleResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->itemStep = FX32_CONST(29);
 }
 
-void PuzzleResultScreen::leave(int arg) {
+void PuzzleResultScreen::leave(int nextState) {
     raceTrack->replayMode = 0;
     PlayerManager* pl = playerManager;
     RaceTrack* r = raceTrack;
@@ -1115,7 +1115,7 @@ void PuzzleResultScreen::leave(int arg) {
         break;
     }
     }
-    RaceResultScreen::leave(arg);
+    RaceResultScreen::leave(nextState);
 }
 
 // ---- EditorTestResultScreen ----
@@ -1152,7 +1152,7 @@ void PlatformResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->itemStep = FX32_CONST(29);
 }
 
-void PlatformResultScreen::leave(int arg) {
+void PlatformResultScreen::leave(int nextState) {
     PlayerManager* pl = playerManager;
     if (replayGhost < pl->ghostCount) {
         playerManagerGetGhost(pl, replayGhost)->setActive(0);
@@ -1189,7 +1189,7 @@ void PlatformResultScreen::leave(int arg) {
         replayChosen = 1;
         break;
     }
-    RaceResultScreen::leave(arg);
+    RaceResultScreen::leave(nextState);
 }
 
 // ---- QuickRaceResultScreen ----
@@ -1210,10 +1210,10 @@ void QuickRaceResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->itemStep = FX32_CONST(30);
 }
 
-void QuickRaceResultScreen::leave(int arg) {
+void QuickRaceResultScreen::leave(int nextState) {
     PlayerManager* pl = playerManager;
     RaceTrack* r = raceTrack;
-    if (arg == 82) {
+    if (nextState == 82) {
         r->replayMode = 1;
     } else {
         if (replayGhost < pl->ghostCount) {
@@ -1249,7 +1249,7 @@ void QuickRaceResultScreen::leave(int arg) {
         replayChosen = 1;
         break;
     }
-    RaceResultScreen::leave(arg);
+    RaceResultScreen::leave(nextState);
 }
 
 // REVISIT: a view of the hot seat race (class index 0x29, src/unk_020b2570.cpp): only the member this file calls.
@@ -1293,10 +1293,10 @@ void HotSeatResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->itemStep = FX32_CONST(40);
 }
 
-BOOL HotSeatResultScreen::onItemChosen(u32 i) {
+BOOL HotSeatResultScreen::onItemChosen(u32 itemIndex) {
     NetworkGame* g = networkGame;
     s32 n = g->trackIndex;
-    if (i == 0) {
+    if (itemIndex == 0) {
         n++;
     }
     g->trackIndex = n;
@@ -1372,16 +1372,16 @@ void NetworkNextRaceScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     clientText = (TextNode*)0;
 }
 
-void NetworkNextRaceScreen::update(int arg) {
+void NetworkNextRaceScreen::update(int frames) {
     NetworkGame* g = networkGame;
-    g->receiveMessages(arg);
-    updateRace(raceTrack, arg);
-    g->sendUpdate(arg);
-    MenuScreen::update(arg);
+    g->receiveMessages(frames);
+    updateRace(raceTrack, frames);
+    g->sendUpdate(frames);
+    MenuScreen::update(frames);
 }
 
-void NetworkNextRaceScreen::updateScreen(int arg) {
-    MenuScreen::updateScreen(arg);
+void NetworkNextRaceScreen::updateScreen(int frames) {
+    MenuScreen::updateScreen(frames);
     if (!networkLink->isHost()) {
         NetworkGame* g = networkGame;
         if (g->playerStates[0].flags & 0x80000000) {
@@ -1398,9 +1398,9 @@ void NetworkNextRaceScreen::updateScreen(int arg) {
     Unk_020bdbf0_end(this);
 }
 
-BOOL NetworkNextRaceScreen::onItemChosen(u32 i) {
+BOOL NetworkNextRaceScreen::onItemChosen(u32 itemIndex) {
     NetworkGame* g = networkGame;
-    if (i == 1) {
+    if (itemIndex == 1) {
         g->chooseMainMenu();
     } else {
         g->chooseNextRace();
@@ -1521,16 +1521,16 @@ void NetworkRaceResultScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
 }
 
-void NetworkRaceResultScreen::update(int arg) {
+void NetworkRaceResultScreen::update(int frames) {
     NetworkGame* g = networkGame;
-    g->receiveMessages(arg);
-    updateRace(raceTrack, arg);
-    g->sendUpdate(arg);
-    MenuScreen::update(arg);
+    g->receiveMessages(frames);
+    updateRace(raceTrack, frames);
+    g->sendUpdate(frames);
+    MenuScreen::update(frames);
 }
 
-void NetworkRaceResultScreen::updateScreen(int arg) {
-    MenuScreen::updateScreen(arg);
+void NetworkRaceResultScreen::updateScreen(int frames) {
+    MenuScreen::updateScreen(frames);
     if (!networkLink->isHost()) {
         if (networkGame->playerStates[0].flags & 0x20000000) {
             checkMatchWon();

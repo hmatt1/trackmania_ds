@@ -34,16 +34,16 @@ BOOL isPlatformModeOpen(Progression* p);
 u8 isPuzzleModeOpen(Progression* p);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetDifficulty(MenuState* o, int v);
-void menuStateSetRaceMode(MenuState* o, s32 v);
+void menuStateSetDifficulty(MenuState* o, int difficulty);
+void menuStateSetRaceMode(MenuState* o, s32 raceMode);
 
 // the message box (overlay 3, Thumb)
 void messageScreenSetLine2ByName(const char* name);
-void messageScreenShowLine2(int v);
+void messageScreenShowLine2(int showLine2);
 void messageScreenSetLine1ByName(const char* name);
-void messageScreenShowLine1(int v);
+void messageScreenShowLine1(int showLine1);
 void messageScreenSetTitleByName(const char* name);
-void messageScreenShowTitle(int v);
+void messageScreenShowTitle(int showTitle);
 }
 
 // ---- the unit ----
@@ -58,9 +58,9 @@ struct SoloMenuScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/GameModeTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void chooseItem(int i);
+    virtual void chooseItem(int menuItemIndex);
     virtual void onConfirmNoItem();
-    virtual BOOL onItemChosen(int i);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
@@ -105,10 +105,10 @@ void SoloMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout*
     p->wraps = 1;
 }
 
-void SoloMenuScreen::chooseItem(int i) {
-    FrontEndMenuScreen::chooseItem(i);
-    if (menuItems[i].target == 0x95) {
-        if (i == 1) {
+void SoloMenuScreen::chooseItem(int menuItemIndex) {
+    FrontEndMenuScreen::chooseItem(menuItemIndex);
+    if (menuItems[menuItemIndex].target == 0x95) {
+        if (menuItemIndex == 1) {
             messageScreenSetTitleByName("PlatformButton");
             messageScreenSetLine1ByName("LockedPlatformMessage");
             messageScreenSetLine2ByName("LockedPlatformMode");
@@ -142,9 +142,9 @@ void SoloMenuScreen::onConfirmNoItem() {
     }
 }
 
-BOOL SoloMenuScreen::onItemChosen(int i) {
+BOOL SoloMenuScreen::onItemChosen(int itemIndex) {
     MenuState* o = menuState;
-    switch (i) {
+    switch (itemIndex) {
     case 0:
         menuStateSetRaceMode(o, 1);
         break;

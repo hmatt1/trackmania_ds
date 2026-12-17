@@ -18,8 +18,8 @@
 struct BootState : GameState {
     BootState();
     virtual ~BootState();
-    virtual void enter(int arg);
-    virtual void update(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
 };
 
 // EVIDENCE: StateMachine: owns the 0x99 GameStates (createStates makes them, addState files each by its index), keeps
@@ -35,7 +35,7 @@ struct StateMachine {
     void unloadAll(u32 flags);
     void loadAll(u32 flags);
     // EVIDENCE: updateCurrent: the per-frame switch and update above. Was func_02042954.
-    void updateCurrent(int arg);
+    void updateCurrent(int frames);
     // EVIDENCE: setNextState: keeps states[i] as the state updateCurrent switches to (the screens' goTo, 0x020935ac,
     //   the boot code's setNextState(0)). Was func_020429e8.
     void setNextState(int i);

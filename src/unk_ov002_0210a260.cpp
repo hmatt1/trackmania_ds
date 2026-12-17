@@ -84,8 +84,8 @@ struct RaceModeRace : RaceState {
 
     RaceModeRace();
     virtual ~RaceModeRace() {}
-    virtual void enter(int arg);
-    virtual void update(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
     // REVISIT: canRestart (vf11) is defined in the class only because that puts its copy between the destructor copies (D1, canRestart, D0) as in the ROM.
     virtual BOOL canRestart() { return restartAllowed; }
 };
@@ -93,16 +93,16 @@ struct RaceModeRace : RaceState {
 RaceModeRace::RaceModeRace() : RaceState(0x57) {
 }
 
-void RaceModeRace::enter(int arg) {
+void RaceModeRace::enter(int prevState) {
     unk_10 = 100;
     restartAllowed = 1;
     finishHandled = 0;
     fadingOut = 0;
-    if (arg == 43) {
+    if (prevState == 43) {
         restart(TRUE);
         raceHudShowBottom(raceHud);
-    } else if (arg == 35) {
-        RaceState::enter(arg);
+    } else if (prevState == 35) {
+        RaceState::enter(prevState);
         if (raceSetup->difficulty == 6) {
             raceHudShowBottom(raceHud);
             recordingManager->startRecordingIn(0, 0);
@@ -119,13 +119,13 @@ void RaceModeRace::enter(int arg) {
             raceTrack->state->update(0);
             countdownRunning = saved;
         }
-    } else if (arg == 88) {
+    } else if (prevState == 88) {
         raceHudShowBottom(raceHud);
         recordingManager->startRecordingIn(0, 0);
     }
 }
 
-void RaceModeRace::update(int arg) {
+void RaceModeRace::update(int frames) {
     if (fadingOut) {
         if (!brightnessFade->fading) {
             fadingOut = 0;
@@ -135,7 +135,7 @@ void RaceModeRace::update(int arg) {
         return;
     }
     RaceTrack* p = raceTrack;
-    updateRace(p, arg);
+    updateRace(p, frames);
     if (p->replayMode == 1) {
         PlayerView* e = playerManagerGetGhost(playerManager, 3);
         if (e->recording->atEnd) {
@@ -143,7 +143,7 @@ void RaceModeRace::update(int arg) {
             raceTrackResetWithHud(p);
             playerManagerStartAll(playerManager);
         }
-        RaceState::update(arg);
+        RaceState::update(frames);
         return;
     }
     if (p->replayMode == 2) {
@@ -176,7 +176,7 @@ void RaceModeRace::update(int arg) {
             cameraManagerSwitchTo(q, 4, 0);
         }
         restartAllowed = 0;
-        unk_10 -= arg;
+        unk_10 -= frames;
         if (unk_10 <= 0 && stateMachine->current == this) {
             restartAllowed = 1;
             fadingOut = 1;
@@ -184,6 +184,6 @@ void RaceModeRace::update(int arg) {
             finished = 0;
         }
     }
-    RaceState::update(arg);
+    RaceState::update(frames);
 }
 

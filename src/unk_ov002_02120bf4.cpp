@@ -35,8 +35,8 @@ extern void mtxBasisFromDirection(MtxFx43* dst, const VecFx32* pos, const VecFx3
 extern void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
 }
 
-static inline void setParticleSys(VisualParticle* e, ParticleSystem* p) {
-    e->system = p;
+static inline void setParticleSys(VisualParticle* e, ParticleSystem* system) {
+    e->system = system;
 }
 struct ShopBlockListScreen {
     static void setModelName(Visual3d* v, NameId<GraphicsNames> key);
@@ -136,7 +136,7 @@ struct Visual3dView : virtual RefCounted {
     VisualContext* context;  // See src/unk_020578d4.h (Visual). Was unk_0C.
     u8 unk_10[0x08];
     RefPtr<VisualShader> shader;  // See src/unk_020559dc.h (Visual3d). Was unk_18.
-    void setShader(VisualShader* p) { shader = p; }
+    void setShader(VisualShader* shader_) { shader = shader_; }
 };
 
 // EVIDENCE: the vector type of TrackScene's functions. Was Unk_027e0bb8_Vec.
@@ -626,10 +626,10 @@ extern "C" void trackSceneLoadConfig(TrackScene* self) {
     }
 }
 
-// EVIDENCE: keeps q, the start piece's model (getModel of raceTrack's startPiece; the editor passes its start piece's)
+// EVIDENCE: keeps startModel, the start piece's model (getModel of raceTrack's startPiece; the editor passes its start piece's)
 //   in startModel and gives it a VisualShader (13, 0, 0 when raceTrack->replayMode is 0). Was func_ov002_02120d64.
-extern "C" void trackSceneSetStartModel(TrackScene* self, Visual3dView* q) {
-    self->startModel = q;
+extern "C" void trackSceneSetStartModel(TrackScene* self, Visual3dView* startModel) {
+    self->startModel = startModel;
     if (self->startModel != 0) {
         if (self->startModel->shader == 0) {
             delete self->startModel->context;

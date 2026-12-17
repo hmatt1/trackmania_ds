@@ -34,9 +34,9 @@ struct PadTouchInput : Input {
     virtual BOOL isReleased(int arg);
     virtual u16 getPreviousKeys();
     virtual u16 getKeys();
-    virtual void setTouchMode(int a, int b);
+    virtual void setTouchMode(int touchMode_, int autoSampleCount_);
     virtual u8 isTouching();
-    virtual void getTouchPoint(int i, s32* x, s32* y);
+    virtual void getTouchPoint(int touchPointIndex, s32* x, s32* y);
     virtual s32 getTouchPointCount();
     virtual BOOL isTouchStarted();
     virtual BOOL isTouchEnded();
@@ -180,12 +180,12 @@ u16 PadTouchInput::getKeys() {
     return keys;
 }
 
-void PadTouchInput::setTouchMode(int a, int b) {
-    if (a == 2) {
+void PadTouchInput::setTouchMode(int touchMode_, int autoSampleCount_) {
+    if (touchMode_ == 2) {
         if (touchMode == 2) {
             return;
         }
-        autoSampleCount = b;
+        autoSampleCount = autoSampleCount_;
         delete[] autoSamples;
         delete[] touchPoints;
         autoSamples = new TPData[autoSampleCount + 1];
@@ -202,14 +202,14 @@ void PadTouchInput::setTouchMode(int a, int b) {
             TP_RequestAutoSamplingStop();
         }
     }
-    touchMode = a;
+    touchMode = touchMode_;
 }
 
 u8 PadTouchInput::isTouching() {
     return touching;
 }
 
-void PadTouchInput::getTouchPoint(int i, s32* x, s32* y) {
+void PadTouchInput::getTouchPoint(int touchPointIndex, s32* x, s32* y) {
     switch (touchMode) {
     case 0:
         *x = -1;
@@ -220,8 +220,8 @@ void PadTouchInput::getTouchPoint(int i, s32* x, s32* y) {
         *y = touchY;
         break;
     case 2:
-        if (i < touchPointCount) {
-            const TPData& p = touchPoints[i];
+        if (touchPointIndex < touchPointCount) {
+            const TPData& p = touchPoints[touchPointIndex];
             *x = p.x;
             *y = p.y;
         }

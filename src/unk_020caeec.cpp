@@ -81,20 +81,20 @@ struct FileNameEntryScreen : MenuScreen {
 
     FileNameEntryScreen();
     virtual ~FileNameEntryScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual BOOL onItemChosen(u32 i);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p) {}
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual const char* bottomScreenBackground() { return "Editor/screen/NameEntryBottomBG"; }
     virtual const char* bottomScreenPalette() { return "Editor/screen/Help_All"; }
-    virtual void updateScreen(int arg);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
     static u8 wasNameCancelled();
     static char* getName();
-    static void setAllowOldName(u8 v);
+    static void setAllowOldName(u8 allowOldName);
     static void setName(const char* name);
 };
 
@@ -119,8 +119,8 @@ FileNameEntryScreen::~FileNameEntryScreen() {
     keyboard = (OnScreenKeyboard*)0;
 }
 
-void FileNameEntryScreen::enter(int arg) {
-    MenuScreen::enter(arg);
+void FileNameEntryScreen::enter(int prevState) {
+    MenuScreen::enter(prevState);
 }
 
 #include <nitro/code32.h>
@@ -184,7 +184,7 @@ void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
 }
 
-void FileNameEntryScreen::updateScreen(int arg) {
+void FileNameEntryScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     s32 r = getItemMenu().ptr->update();
     switch (r) {
@@ -244,8 +244,8 @@ void FileNameEntryScreen::updateScreen(int arg) {
     }
 }
 
-void FileNameEntryScreen::leave(int arg) {
-    MenuScreen::leave(arg);
+void FileNameEntryScreen::leave(int nextState) {
+    MenuScreen::leave(nextState);
     unk_B8 = 0x98;
     nameNode = (TextNode*)0;
     maxChars = 10;
@@ -278,7 +278,7 @@ void FileNameEntryScreen::leave(int arg) {
     }
 }
 
-BOOL FileNameEntryScreen::onItemChosen(u32 i) {
+BOOL FileNameEntryScreen::onItemChosen(u32 itemIndex) {
     if (stringLength((char*)nameBuf) == 0) {
         return FALSE;
     }
@@ -313,8 +313,8 @@ void FileNameEntryScreen::setName(const char* name) {
 
 // EVIDENCE: sets allowOldName of the state 0x74 object; SaveTrackScreen sets it (with that entry's name as the old
 //   one) when the query 0x51 answers 1 for a saved entry. Was func_020caf54.
-void FileNameEntryScreen::setAllowOldName(u8 v) {
-    func_020cb834_get()->allowOldName = v;
+void FileNameEntryScreen::setAllowOldName(u8 allowOldName) {
+    func_020cb834_get()->allowOldName = allowOldName;
 }
 
 // EVIDENCE: nameBuf of the state 0x74 object, the name typed; the save screen gives it to editorUiSetTrackName. Was

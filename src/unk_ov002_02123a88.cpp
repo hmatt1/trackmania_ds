@@ -75,7 +75,7 @@ struct TrackPieceView {
 
 // The race's RetriesPanel at 0x264 (src/unk_020b7f00.h); only the function called here.
 struct RetriesPanel {
-    void setRetries(s32 v);
+    void setRetries(s32 retries_);
 };
 
 struct EditorGrid;
@@ -91,15 +91,15 @@ extern TrackScene* trackScene;
 
 void updateRace(RaceTrack* p, int arg);
 void carRumbleStop(CarRumble* p);
-void trackPieceReloadModel(TrackPieceView* e);
+void trackPieceReloadModel(TrackPieceView* piece);
 TrackPieceView* raceTrackGetStart(RaceTrack* p);
 void raceTrackSetPieces(RaceTrack* p, EditorGrid* grid, BOOL fill);
 BOOL raceTrackSetCurrentPieceAt(RaceTrack* p, VecFx32* pos);
 void carAudioFadeOut(CarAudio* self, int frames);
-void raceHudSetGhostChoice(RaceHud* p, int a);
+void raceHudSetGhostChoice(RaceHud* p, int ghostChoice);
 void raceHudHideBottom(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
-void raceHudHideTop(RaceHud* p);
+void raceHudHideTop(RaceHud* race);
 void raceHudShowTop(RaceHud* p);
 void raceHudReset(RaceHud* p);
 void raceHudUpdateTrackName(RaceHud* p);
@@ -107,7 +107,7 @@ void raceHudShowRetries(RaceHud* p);
 void raceHudShowClock(RaceHud* p);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
 void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
-void trackSceneSetStartModel(TrackScene* p, Visual3dView* q);
+void trackSceneSetStartModel(TrackScene* self, Visual3dView* startModel);
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -122,7 +122,7 @@ static inline CarAudio* carAudioGetInstance() {
 // REVISIT: main calls these two by address (src/unk_020986dc.cpp) with its view of the class; C linkage kept.
 extern "C" {
 void editorTestDriveSetPieces(EditorTestDrive* p);
-void editorTestDriveSetStart(EditorTestDrive* p, int a, VecFx32* pos, u8 rot);
+void editorTestDriveSetStart(EditorTestDrive* p, int hasStart, VecFx32* pos, u8 rot);
 }
 
 EditorTestDrive::EditorTestDrive() : RaceState(0x98) {
@@ -229,8 +229,8 @@ void EditorTestDrive::startTestDrive() {
 
 // EVIDENCE: stores hasStart and, when set, startPos and startDir; TrackEditor (src/unk_020986dc.cpp) passes the
 //   placed piece's position or none. Was func_ov002_02123db0, then puzzleTestDriveSetStart.
-void editorTestDriveSetStart(EditorTestDrive* p, int a, VecFx32* pos, u8 rot) {
-    p->hasStart = a;
+void editorTestDriveSetStart(EditorTestDrive* p, int hasStart, VecFx32* pos, u8 rot) {
+    p->hasStart = hasStart;
     if (p->hasStart) {
         p->startPos.x = pos->x;
         p->startPos.y = pos->y;
@@ -248,8 +248,8 @@ void editorTestDriveSetPieces(EditorTestDrive* p) {
     raceTrackSetPieces(raceTrack, editorGrid, 0);
 }
 
-void EditorTestDrive::update(int arg) {
-    updateRace(raceTrack, arg);
+void EditorTestDrive::update(int frames) {
+    updateRace(raceTrack, frames);
     if (fullRun && countdownRunning) {
         updateCountdown();
     }
@@ -285,7 +285,7 @@ void EditorTestDrive::update(int arg) {
             cameraManagerSwitchTo(q, 4, 0);
         }
         restartAllowed = 0;
-        unk_10 -= arg;
+        unk_10 -= frames;
         if (unk_10 <= 0 && stateMachine->current->index == 0x56) {
             if (carRumble == 0) {
                 carRumble = new CarRumble();
@@ -294,7 +294,7 @@ void EditorTestDrive::update(int arg) {
             stateMachine->setNextState(0x2d);
         }
     }
-    RaceState::update(arg);
+    RaceState::update(frames);
 }
 
 void EditorTestDrive::onCheckpoint(int index, int arg) {
@@ -309,4 +309,4 @@ void EditorTestDrive::onFinishLine(int arg) {
     }
 }
 
-void EditorTestDrive::leave(int arg) {}
+void EditorTestDrive::leave(int nextState) {}

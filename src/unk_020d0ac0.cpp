@@ -33,9 +33,9 @@ struct QuitQueryScreen : MenuScreen {
     QuitQueryScreen();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
     virtual ~QuitQueryScreen() {}
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual BOOL onItemChosen(u32 i);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual BOOL onBack();
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenCells();
@@ -50,14 +50,14 @@ inline const char* func_020d0b08_name() {
 
 QuitQueryScreen::QuitQueryScreen() : MenuScreen(0x6c) {}
 
-void QuitQueryScreen::enter(int arg) {
+void QuitQueryScreen::enter(int prevState) {
     answer = 2;
-    MenuScreen::enter(arg);
+    MenuScreen::enter(prevState);
 }
 
-void QuitQueryScreen::update(int arg) {
-    editorUiBlinkMeter(editorUi, arg);
-    MenuScreen::update(arg);
+void QuitQueryScreen::update(int frames) {
+    editorUiBlinkMeter(editorUi, frames);
+    MenuScreen::update(frames);
 }
 
 void QuitQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -76,8 +76,8 @@ void QuitQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     items->push_back(MenuItem("YesButtonText", prevScreen, 2, 0));
 }
 
-BOOL QuitQueryScreen::onItemChosen(u32 i) {
-    answer = i;
+BOOL QuitQueryScreen::onItemChosen(u32 itemIndex) {
+    answer = itemIndex;
     return TRUE;
 }
 

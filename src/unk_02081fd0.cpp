@@ -179,7 +179,7 @@ struct Visual2dSpriteContextFast : VisualContext {
     void stampCell(const fx32* b, u16* c, u8* d);
     BOOL isOffScreen(const NNSG2dCellData* cell);
     void freeVram();
-    void allocVram(u32 n);
+    void allocVram(u32 vramTiles_);
     void loadAnimation();
     void loadCells();
     void loadChars();
@@ -403,8 +403,8 @@ void Visual2dSpriteContextFast::loadAnimation() {
     reportMissing("animation");
 }
 
-// EVIDENCE: takes n tiles from the screen's OBJ VRAM allocator (objVramAlloc) into vramOffset. Was func_020830b8.
-void Visual2dSpriteContextFast::allocVram(u32 n) {
+// EVIDENCE: takes vramTiles_ tiles from the screen's OBJ VRAM allocator (objVramAlloc) into vramOffset. Was func_020830b8.
+void Visual2dSpriteContextFast::allocVram(u32 vramTiles_) {
     if (chars == 0) {
         return;
     }
@@ -422,15 +422,15 @@ void Visual2dSpriteContextFast::allocVram(u32 n) {
     screen = sprite->screen;
     objVram = graphicsManagerObject->getObjVram(screen);
     objPalette = graphicsManagerObject->getObjPalette(screen);
-    if (n == 0) {
-        n = cells->transferTiles;
+    if (vramTiles_ == 0) {
+        vramTiles_ = cells->transferTiles;
     }
-    u16 i = objVramAlloc(objVram, n);
+    u16 i = objVramAlloc(objVram, vramTiles_);
     if (i == 0xffff) {
         return;
     }
     vramOffset = i * (32 << objCharShift[screen]);
-    vramTiles = n;
+    vramTiles = vramTiles_;
 }
 
 // EVIDENCE: gives vramOffset back (objVramFree) and resets it to -1. Was func_02083018.

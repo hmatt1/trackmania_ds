@@ -57,7 +57,7 @@ void audioManagerPlayMusic(AudioManager* p, s32 track, fx32 fadeSeconds);
 void audioManagerUpdate(AudioManager* p);
 
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
-UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
+UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 spriteIndex);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
@@ -118,10 +118,10 @@ void FrontEndScreen::unload(u32 flags) {
     }
 }
 
-void FrontEndScreen::enter(int arg) {
+void FrontEndScreen::enter(int prevState) {
     leaving = 0;
     nextScreen = 0x98;
-    prevScreen = arg;
+    prevScreen = prevState;
     paletteTimer = 0;
     paletteStep = 0;
     AudioManager* g = audioManager;
@@ -169,7 +169,7 @@ void FrontEndScreen::enter(int arg) {
     itemMenu.ptr->slideIn(12);
 }
 
-void FrontEndScreen::update(int arg) {
+void FrontEndScreen::update(int frames) {
     AudioManager* g = audioManager;
     audioManagerUpdate(g);
     updateBackgroundFades(backgroundFader);
@@ -209,7 +209,7 @@ void FrontEndScreen::update(int arg) {
     }
     switch (leaving) {
     case 0:
-        updateScreen(arg);
+        updateScreen(frames);
         break;
     case 1:
         titleMenu.ptr->update();
@@ -237,7 +237,7 @@ void FrontEndScreen::update(int arg) {
     }
 }
 
-void FrontEndScreen::leave(int arg) {
+void FrontEndScreen::leave(int nextState) {
     graphicsManager->clearSpritePalette(0);
     graphicsManager->clearSpritePalette(1);
     if (menusAtLoad) {
@@ -252,12 +252,12 @@ void FrontEndScreen::leave(int arg) {
         titleMenu = (Menu*)0;
         itemMenu = (Menu*)0;
     }
-    if (arg == 0x55) {
+    if (nextState == 0x55) {
         BackgroundFader* f = backgroundFader;
         removeBackgrounds(f, &f->screens[0]);
         removeBackgrounds(f, &f->screens[1]);
     }
-    if (arg == 0x5b) {
+    if (nextState == 0x5b) {
         BackgroundFader* f = backgroundFader;
         removeBackgrounds(f, &f->screens[0]);
         removeBackgrounds(f, &f->screens[1]);
@@ -267,7 +267,7 @@ void FrontEndScreen::leave(int arg) {
     graphicsManager->releaseAllMaps();
 }
 
-void FrontEndScreen::goTo(s32 a, int b, int c, int d, u8 e) {
+void FrontEndScreen::goTo(s32 nextScreen_, int b, int c, int d, u8 e) {
     if (b == 2) {
         brightnessFadeToWhite(brightnessFade, 63, 63, 246);
     } else if (b == 1) {
@@ -277,7 +277,7 @@ void FrontEndScreen::goTo(s32 a, int b, int c, int d, u8 e) {
         titleMenu.ptr->slideOut(12);
         itemMenu.ptr->slideOut(12);
     }
-    nextScreen = a;
+    nextScreen = nextScreen_;
     nextHow = d;
     leaving = 1;
 }

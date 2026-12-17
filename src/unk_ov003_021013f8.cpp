@@ -64,26 +64,26 @@ const char* raceSetupGetDifficultyNameOf(RaceSetup* p, s32 n);
 const char* raceSetupGetMedalName(RaceSetup* p, s32 n);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetTrack(MenuState* o, s32 v);
+void menuStateSetTrack(MenuState* o, s32 track);
 s32 menuStateGetDifficulty(MenuState* o);
-void menuStateSetDifficulty(MenuState* o, int v);
+void menuStateSetDifficulty(MenuState* o, int difficulty);
 s32 menuStateGetEnvironment(MenuState* o);
-void menuStateSetEnvironment(MenuState* o, s32 v);
+void menuStateSetEnvironment(MenuState* o, s32 environment);
 s32 menuStateGetRaceMode(MenuState* o);
-void menuStateSetRaceMode(MenuState* o, s32 v);
+void menuStateSetRaceMode(MenuState* o, s32 raceMode);
 BOOL menuStateGetMainMenuItem(MenuState* o);
-void menuStateSetMainMenuItem(MenuState* o, int v);
+void menuStateSetMainMenuItem(MenuState* o, int mainMenuItem);
 
 // the message box (overlay 3, Thumb)
 void messageScreenSetLine2(const char* s);
 void messageScreenSetLine2ByName(const char* name);
-void messageScreenShowLine2(int v);
+void messageScreenShowLine2(int showLine2);
 void messageScreenSetLine1(const char* s);
-void messageScreenShowLine1(int v);
+void messageScreenShowLine1(int showLine1);
 void messageScreenSetTextByName(const char* name);
-void messageScreenShowText(u8 v);
+void messageScreenShowText(u8 showText);
 void messageScreenSetTitleByName(const char* name);
-void messageScreenShowTitle(int v);
+void messageScreenShowTitle(int showTitle);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
@@ -140,15 +140,15 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     ChallengeSelectScreen(u32 index);
     // REVISIT: inline for its ARM copies (D1, D0 near the start of the object).
     virtual ~ChallengeSelectScreen() {}
-    virtual void enter(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void chooseItem(int i);
+    virtual void chooseItem(int menuItemIndex);
     virtual void onConfirmNoItem();
     virtual void onLButton();
     virtual void onRButton();
-    virtual void onSelectionChanged(int i);
-    virtual BOOL onItemChosen(int i);
+    virtual void onSelectionChanged(int itemIndex);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual u32 backScreen() = 0;
     virtual u32 itemScreen() { return 0x5b; }
@@ -163,7 +163,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     void readChallengeTimes();
     const char* difficultyTextName();
     const char* titleTextName();
-    void addChallengeItem(FrontEndMenuItems* items, u32 i);
+    void addChallengeItem(FrontEndMenuItems* items, u32 challengeNameIndex);
 };
 
 #include <nitro/codereset.h>
@@ -200,7 +200,7 @@ ChallengeSelectScreen::ChallengeSelectScreen(u32 index) : FrontEndMenuScreen(ind
     bestIcon = 0;
 }
 
-void ChallengeSelectScreen::enter(int arg) {
+void ChallengeSelectScreen::enter(int prevState) {
     MenuState* o = menuState;
     RaceSetup* s = raceSetup;
     if (!menuStateGetMainMenuItem(o)) {
@@ -209,11 +209,11 @@ void ChallengeSelectScreen::enter(int arg) {
         menuStateSetEnvironment(o, s->environment);
         menuStateSetDifficulty(o, s->difficulty);
     }
-    FrontEndMenuScreen::enter(arg);
+    FrontEndMenuScreen::enter(prevState);
     onSelectionChanged(selected);
 }
 
-void ChallengeSelectScreen::leave(int arg) {
+void ChallengeSelectScreen::leave(int nextState) {
     bronzeText = 0;
     silverText = 0;
     goldText = 0;
@@ -223,7 +223,7 @@ void ChallengeSelectScreen::leave(int arg) {
     silverIcon = 0;
     goldIcon = 0;
     bestIcon = 0;
-    FrontEndMenuScreen::leave(arg);
+    FrontEndMenuScreen::leave(nextState);
 }
 
 void ChallengeSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
@@ -241,23 +241,23 @@ void ChallengeSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
     p->wraps = 1;
 }
 
-// EVIDENCE: adds challenge i's item: its name (getChallengeName), leading to 0x95 when locked, else to itemScreen
+// EVIDENCE: adds challenge challengeNameIndex's item: its name (getChallengeName), leading to 0x95 when locked, else to itemScreen
 //   with the medal mark of the best medal won (getMedals). Was func_02102eb0.
-void ChallengeSelectScreen::addChallengeItem(FrontEndMenuItems* items, u32 i) {
+void ChallengeSelectScreen::addChallengeItem(FrontEndMenuItems* items, u32 challengeNameIndex) {
     u32 next = itemScreen();
     MenuState* o = menuState;
     Progression* g = progression;
     // REVISIT: the first name written as the row's offset and the others as rows: the ROM forms the address at each
     // use and shares only the multiply; written alike, the three were one value. What the original had is not known.
-    getChallengeName((char*)challengeNames + i * 30, 30, menuStateGetRaceMode(o), menuStateGetDifficulty(o), i, menuStateGetEnvironment(o));
-    if (isLocked(g, menuStateGetRaceMode(o), menuStateGetDifficulty(o), i, menuStateGetEnvironment(o))) {
-        items->push_back(FrontEndMenuItem(challengeNames[i], 0x95, 2, 0, 0, 0));
+    getChallengeName((char*)challengeNames + challengeNameIndex * 30, 30, menuStateGetRaceMode(o), menuStateGetDifficulty(o), challengeNameIndex, menuStateGetEnvironment(o));
+    if (isLocked(g, menuStateGetRaceMode(o), menuStateGetDifficulty(o), challengeNameIndex, menuStateGetEnvironment(o))) {
+        items->push_back(FrontEndMenuItem(challengeNames[challengeNameIndex], 0x95, 2, 0, 0, 0));
         return;
     }
-    FrontEndMenuItem item(challengeNames[i], next, 2, 0, 0, 0);
+    FrontEndMenuItem item(challengeNames[challengeNameIndex], next, 2, 0, 0, 0);
     SaveTables* q = saveTables;
     ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
-    u8 r = rec->getMedals(menuStateGetRaceMode(o), menuStateGetEnvironment(o), menuStateGetDifficulty(o), i);
+    u8 r = rec->getMedals(menuStateGetRaceMode(o), menuStateGetEnvironment(o), menuStateGetDifficulty(o), challengeNameIndex);
     int m = 0;
     if (r & 1) {
         m = 4;
@@ -282,8 +282,8 @@ void ChallengeSelectScreen::addChallengeItem(FrontEndMenuItems* items, u32 i) {
     items->push_back(item);
 }
 
-BOOL ChallengeSelectScreen::onItemChosen(int i) {
-    menuStateSetTrack(menuState, i);
+BOOL ChallengeSelectScreen::onItemChosen(int itemIndex) {
+    menuStateSetTrack(menuState, itemIndex);
     return TRUE;
 }
 
@@ -309,9 +309,9 @@ void ChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     makeMedalNodes(a, b);
 }
 
-void ChallengeSelectScreen::onSelectionChanged(int i) {
+void ChallengeSelectScreen::onSelectionChanged(int itemIndex) {
     char buf[12];
-    if (menuItems[i].target == 0x95) {
+    if (menuItems[itemIndex].target == 0x95) {
         bronzeIcon->setVisible(0);
         silverIcon->setVisible(0);
         goldIcon->setVisible(0);
@@ -336,70 +336,70 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
     bestIcon->setVisible(1);
     MenuState* o = menuState;
     if (menuStateGetRaceMode(o) == 8) {
-        if (challengeTimes[i].bronzeRetries == 0xff) {
+        if (challengeTimes[itemIndex].bronzeRetries == 0xff) {
             formatString(buf, 12, "--");
         } else {
-            formatString(buf, 12, "%u", challengeTimes[i].bronzeRetries);
+            formatString(buf, 12, "%u", challengeTimes[itemIndex].bronzeRetries);
         }
     } else {
-        formatTime(challengeTimes[i].bronzeTime, buf);
+        formatTime(challengeTimes[itemIndex].bronzeTime, buf);
     }
     if (bronzeText.ptr != 0) {
         bronzeText->setText(buf);
     }
     if (menuStateGetRaceMode(o) == 8) {
-        if (challengeTimes[i].silverRetries == 0xff) {
+        if (challengeTimes[itemIndex].silverRetries == 0xff) {
             formatString(buf, 12, "--");
         } else {
-            formatString(buf, 12, "%u", challengeTimes[i].silverRetries);
+            formatString(buf, 12, "%u", challengeTimes[itemIndex].silverRetries);
         }
     } else {
-        formatTime(challengeTimes[i].silverTime, buf);
+        formatTime(challengeTimes[itemIndex].silverTime, buf);
     }
     if (silverText.ptr != 0) {
         silverText->setText(buf);
     }
     if (menuStateGetRaceMode(o) == 8) {
-        if (challengeTimes[i].goldRetries == 0xff) {
+        if (challengeTimes[itemIndex].goldRetries == 0xff) {
             formatString(buf, 12, "--");
         } else {
-            formatString(buf, 12, "%u", challengeTimes[i].goldRetries);
+            formatString(buf, 12, "%u", challengeTimes[itemIndex].goldRetries);
         }
     } else {
-        formatTime(challengeTimes[i].goldTime, buf);
+        formatTime(challengeTimes[itemIndex].goldTime, buf);
     }
     if (goldText.ptr != 0) {
         goldText->setText(buf);
     }
     int rank;
     if (menuStateGetRaceMode(o) == 8) {
-        if (challengeTimes[i].bestRetries == 0xff) {
+        if (challengeTimes[itemIndex].bestRetries == 0xff) {
             formatString(buf, 12, "--");
         } else {
-            formatString(buf, 12, "%u", challengeTimes[i].bestRetries);
+            formatString(buf, 12, "%u", challengeTimes[itemIndex].bestRetries);
         }
-        u32 v = challengeTimes[i].bestRetries;
+        u32 v = challengeTimes[itemIndex].bestRetries;
         if (v == 0xff) {
             rank = 3;
-        } else if (v <= challengeTimes[i].goldRetries) {
+        } else if (v <= challengeTimes[itemIndex].goldRetries) {
             rank = 0;
-        } else if (v <= challengeTimes[i].silverRetries) {
+        } else if (v <= challengeTimes[itemIndex].silverRetries) {
             rank = 1;
-        } else if (v <= challengeTimes[i].bronzeRetries) {
+        } else if (v <= challengeTimes[itemIndex].bronzeRetries) {
             rank = 2;
         } else {
             rank = 3;
         }
     } else {
-        formatTime(challengeTimes[i].bestTime, buf);
-        s32 t = challengeTimes[i].bestTime;
+        formatTime(challengeTimes[itemIndex].bestTime, buf);
+        s32 t = challengeTimes[itemIndex].bestTime;
         if (t == 0) {
             rank = 3;
-        } else if (t < challengeTimes[i].goldTime) {
+        } else if (t < challengeTimes[itemIndex].goldTime) {
             rank = 0;
-        } else if (t < challengeTimes[i].silverTime) {
+        } else if (t < challengeTimes[itemIndex].silverTime) {
             rank = 1;
-        } else if (t < challengeTimes[i].bronzeTime) {
+        } else if (t < challengeTimes[itemIndex].bronzeTime) {
             rank = 2;
         } else {
             rank = 3;
@@ -462,12 +462,12 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
     }
 }
 
-void ChallengeSelectScreen::chooseItem(int i) {
-    FrontEndMenuScreen::chooseItem(i);
-    FrontEndMenuItem* it = &menuItems[i];
+void ChallengeSelectScreen::chooseItem(int menuItemIndex) {
+    FrontEndMenuScreen::chooseItem(menuItemIndex);
+    FrontEndMenuItem* it = &menuItems[menuItemIndex];
     if (it->target == 0x95) {
-        if (i == 4) {
-            showPurchaseRequiredMessage(it->text, i);
+        if (menuItemIndex == 4) {
+            showPurchaseRequiredMessage(it->text, menuItemIndex);
             return;
         }
         showLockedMessage();

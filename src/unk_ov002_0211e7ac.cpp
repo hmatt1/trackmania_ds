@@ -100,7 +100,7 @@ struct ChallengeFinishBoxPart {
     u8 unk_04[0xc];
 
     // REVISIT: main declares the last two parameters as int; the box trigger passes its name and matrix.
-    ChallengeFinishBoxPart(Trigger* a, int b, int c);
+    ChallengeFinishBoxPart(Trigger* boxTrigger_, int b, int c);
     virtual ~ChallengeFinishBoxPart();
     void update();
     void reset(const MtxFx43* m);
@@ -161,8 +161,8 @@ struct ChallengeFinishLineTrigger_T : Trigger {
     TriggerPlane plane;  // EVIDENCE: the plane testPoint checks the players' points against (crossedInside), as CheckpointTrigger's. Was unk_80.
     Unk_ov002_0211f014_F4 part;  // EVIDENCE: the part testPoint reports enter/stay/leave to (main's empty func_020a7330/2c/28). Was unk_F4.
 
-    ChallengeFinishLineTrigger_T(const char* name, const MtxFx43* m) : Trigger(name, m), plane(m) {
-        func_020a7334(&part, this, name, m);
+    ChallengeFinishLineTrigger_T(const char* name, const MtxFx43* plane_) : Trigger(name, plane_), plane(plane_) {
+        func_020a7334(&part, this, name, plane_);
     }
     virtual ~ChallengeFinishLineTrigger_T() {}
     virtual void setPosition(const VecFx32* v) {
@@ -175,24 +175,24 @@ struct ChallengeFinishLineTrigger_T : Trigger {
         func_020a7318(&part, m);
     }
     virtual void vf4(fx32 s) { plane.func_020a68d0(); }
-    virtual void resetPoint(int i, const VecFx32* v) {
-        plane.recordSide(i, v);
-        insideMask &= ~(1 << i);
+    virtual void resetPoint(int sideIndex, const VecFx32* v) {
+        plane.recordSide(sideIndex, v);
+        insideMask &= ~(1 << sideIndex);
     }
-    virtual void testPoint(int i, const VecFx32* v) {
+    virtual void testPoint(int sideIndex, const VecFx32* v) {
         if (enabled) {
-            s32 bit = 1 << i;
+            s32 bit = 1 << sideIndex;
             u8 b = 0;
-            if (plane.crossedInside(v, i, &b)) {
+            if (plane.crossedInside(v, sideIndex, &b)) {
                 if (!(insideMask & bit)) {
-                    func_020a7330(&part, i);
+                    func_020a7330(&part, sideIndex);
                     insideMask |= bit;
                 } else {
-                    func_020a732c(&part, i);
+                    func_020a732c(&part, sideIndex);
                 }
             } else if (insideMask & bit) {
                 insideMask &= ~bit;
-                func_020a7328(&part, i);
+                func_020a7328(&part, sideIndex);
             }
         } else {
             insideMask = 0;

@@ -125,9 +125,9 @@ static inline void Unk_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z) {
     }
 }
 
-static inline void Unk_setLight(GraphicsManagerBase* g, int i, const VecFx32* dir) {
+static inline void Unk_setLight(GraphicsManagerBase* g, int lightID, const VecFx32* dir) {
     FxColor color;
-    g->setLight(i, dir, &color);
+    g->setLight(lightID, dir, &color);
 }
 
 static inline void Unk_lookAt(Camera* cam, const VecFx32* eye) {
@@ -146,12 +146,12 @@ static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name);
 
 ShopBlockListScreen::ShopBlockListScreen(u32 index) : ShopListScreen(index) {}
 
-void ShopBlockListScreen::update(int arg) {
+void ShopBlockListScreen::update(int frames) {
     audioManagerUpdate(audioManager);
     updateBackgroundFades(backgroundFader);
     switch (leaving) {
     case 0:
-        updateScreen(arg);
+        updateScreen(frames);
         break;
     case 1:
         getTitleMenu().ptr->update();
@@ -192,11 +192,11 @@ void ShopBlockListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     layout.backFade = 2;
 }
 
-void ShopBlockListScreen::enter(int arg) {
-    FrontEndMenuScreen::enter(arg);
+void ShopBlockListScreen::enter(int prevState) {
+    FrontEndMenuScreen::enter(prevState);
     removeBackgrounds(backgroundFader, &backgroundFader->screens[1]);
     showBackground(backgroundFader, &backgroundFader->screens[1], NameId<MapNames>(shopBlockBottomBackground), 6);
-    switch (arg) {
+    switch (prevState) {
     case 121:
     case 122:
         return;
@@ -243,8 +243,8 @@ void ShopBlockListScreen::enter(int arg) {
     onSelectionChanged(selected);
 }
 
-void ShopBlockListScreen::leave(int arg) {
-    switch (arg) {
+void ShopBlockListScreen::leave(int nextState) {
+    switch (nextState) {
     case 121:
     case 122:
         break;
@@ -272,7 +272,7 @@ void ShopBlockListScreen::leave(int arg) {
         break;
     }
     }
-    ShopListScreen::leave(arg);
+    ShopListScreen::leave(nextState);
 }
 
 // EVIDENCE: replaces the shown model by "Tracks/<env>/<blockModelNames[id]>" (scaled and placed by the shop entry's
@@ -345,8 +345,8 @@ void ShopBlockListScreen::updateBlockModel() {
     angle += 41;
 }
 
-void ShopBlockListScreen::onSelectionChanged(int i) {
-    blockId = menuItems[i].unk_14 >> 3;
+void ShopBlockListScreen::onSelectionChanged(int itemIndex) {
+    blockId = menuItems[itemIndex].unk_14 >> 3;
     int id = blockId;
     blockId = id;
     if (firstLoad == 0) {

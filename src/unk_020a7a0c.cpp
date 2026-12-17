@@ -27,7 +27,7 @@
 
 // Overlay 2's object at raceHud + 0x128 (the race's own counter).
 struct HudTimer {
-    void setTime(s32 v);
+    void setTime(s32 seconds);
     void setShown(u8 show);
 };
 
@@ -37,11 +37,11 @@ struct NetworkPanel {
     void resetBestTimes();
     s32 getBestTime(int i);
     void setBestTime(int i, s32 v);
-    void setTimeLeft(s32 v);
-    void setScore(s32 v);
+    void setTimeLeft(s32 limitValue);
+    void setScore(s32 score_);
     void hide();
     void showRetired();
-    void setFinished(u8 v);
+    void setFinished(u8 finished_);
     void setEndCountdown(fx32 v);
 };
 
@@ -63,10 +63,10 @@ extern fx32 frameTime;
 
 void updateRace(RaceTrack* p, int arg);
 BOOL func_02095320(NetworkLink* p);
-void raceHudHideTop(RaceHud* p);
+void raceHudHideTop(RaceHud* race);
 void raceHudHideBottom(RaceHud* p);
 void raceHudOnFinish(RaceHud* p);
-void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
+void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
 void raceHudRestart(RaceHud* p, u8 a);
 void hudTimerStop(HudTimer* p);
 void hudTimerClearBlinkAndHold(HudTimer* p);
@@ -102,8 +102,8 @@ struct NetworkRace : RaceState {
 
     NetworkRace();
     virtual ~NetworkRace() {}
-    virtual void enter(int arg);
-    virtual void update(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
     virtual void restart(BOOL arg);
     virtual BOOL canRestart() { return networkRestartAllowed; }
     virtual void onStart();
@@ -154,8 +154,8 @@ NetworkRace::NetworkRace() : RaceState(0x27) {
     roundsMode = 0;
 }
 
-void NetworkRace::enter(int arg) {
-    if (arg == 35) {
+void NetworkRace::enter(int prevState) {
+    if (prevState == 35) {
         unk_58 = 0;
         networkRestartAllowed = 1;
         waitingForPlayers = 1;
@@ -188,8 +188,8 @@ void NetworkRace::enter(int arg) {
         SaveTables* t = saveTables;
         ((ProfileProgress*)t->tables[t->profile * 3 + 2].table)->countNetworkMode(c->mode);
     }
-    RaceState::enter(arg);
-    if (arg == 35) {
+    RaceState::enter(prevState);
+    if (prevState == 35) {
         countdownRunning = 0;
         timerRunning = 0;
         NetworkGame* s = networkGame;
@@ -260,13 +260,13 @@ inline void NetworkRace::endRace() {
     hideHud();
 }
 
-void NetworkRace::update(int arg) {
+void NetworkRace::update(int frames) {
     PlayerView* e = playerManagerGetLocalPlayer(playerManager);
     RaceHud* race = raceHud;
     NetworkGame* s = networkGame;
-    s->receiveMessages(arg);
-    updateRace(raceTrack, arg);
-    s->sendUpdate(arg);
+    s->receiveMessages(frames);
+    updateRace(raceTrack, frames);
+    s->sendUpdate(frames);
     if (connectionLost) {
         if (brightnessFade->fading) {
             return;
@@ -296,7 +296,7 @@ void NetworkRace::update(int arg) {
     }
     if (!pointsMode) {
         if (timerRunning) {
-            timeLeft -= arg * frameTime;
+            timeLeft -= frames * frameTime;
         }
         if (timeLeft < 0) {
             timeLeft = 0;
@@ -344,7 +344,7 @@ void NetworkRace::update(int arg) {
         endCountdown = 0xefd7;
     }
     if (roundsMode && endCountdown != 0) {
-        endCountdown -= arg * frameTime;
+        endCountdown -= frames * frameTime;
         Hud(race)->setEndCountdown(endCountdown);
         if (endCountdown < 0x1000) {
             endCountdown = 0;
@@ -356,7 +356,7 @@ void NetworkRace::update(int arg) {
     if (localPlayerDone && s->allDone) {
         endRace();
     }
-    RaceState::update(arg);
+    RaceState::update(frames);
 }
 
 void NetworkRace::onStart() {

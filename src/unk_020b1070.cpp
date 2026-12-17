@@ -57,7 +57,7 @@ extern void* cameraManager;
 
 void updateRace(RaceTrack* p, int arg);
 void raceHudHideBottom(RaceHud* p);
-void raceHudHideTop(RaceHud* p);
+void raceHudHideTop(RaceHud* race);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
 void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
 void carAudioFadeOut(CarAudio* self, int frames);
@@ -81,8 +81,8 @@ struct PuzzleTestDrive : EditorTestDrive {
 
     PuzzleTestDrive();
     virtual ~PuzzleTestDrive();
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     virtual void restart(BOOL arg);
     virtual void onFinishLine(int arg);
     virtual void onCheckpoint(int index, int arg);
@@ -118,14 +118,14 @@ void PuzzleTestDrive::startTestDrive() {
     }
 }
 
-void PuzzleTestDrive::leave(int arg) {
+void PuzzleTestDrive::leave(int nextState) {
     delete editorGrid;
     editorGrid = 0;
     delete editorUi;
     editorUi = 0;
 }
 
-void PuzzleTestDrive::update(int arg) {
+void PuzzleTestDrive::update(int frames) {
     if (fadingOut) {
         if (!brightnessFade->fading) {
             fadingOut = 0;
@@ -161,15 +161,15 @@ void PuzzleTestDrive::update(int arg) {
             carAudioFadeOut(carAudioGetInstance(), 0x1e);
         }
         restartAllowed = 0;
-        unk_10 -= arg;
+        unk_10 -= frames;
         if (unk_10 <= 0 && stateMachine->current->index == 0x56) {
             fadingOut = 1;
             brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
             finished = 0;
         }
     }
-    RaceState::update(arg);
-    updateRace(raceTrack, arg);
+    RaceState::update(frames);
+    updateRace(raceTrack, frames);
 }
 
 void PuzzleTestDrive::onCheckpoint(int index, int arg) {

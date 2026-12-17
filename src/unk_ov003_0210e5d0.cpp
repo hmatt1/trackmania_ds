@@ -48,8 +48,8 @@ extern BackgroundFader* backgroundFader;
 
 void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
-void profileSetCarSkin(Profile* p, u32 i, s32 v);
-s32 profileGetCarSkin(Profile* p, u32 i);
+void profileSetCarSkin(Profile* p, u32 carSkinIndex, s32 v);
+s32 profileGetCarSkin(Profile* p, u32 carSkinIndex);
 u8 isSkinLocked(Progression* p, s32 a, s32 b);
 TextNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
@@ -97,9 +97,9 @@ struct VehicleSelectScreen : CarViewerScreen {
 
     VehicleSelectScreen();
     virtual ~VehicleSelectScreen();
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     virtual void onCarLoaded();  // EVIDENCE: shows "CarName<car>" and the colour "%d/%d" of the car loaded. Was vf7.
     virtual void onFadedOut();  // EVIDENCE: stateMachine->setNextState(nextScreen), the next screen. Was vf8.
 
@@ -158,10 +158,10 @@ static inline void Unk_ov003_0210f504_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z)
     }
 }
 
-static inline void Unk_ov003_0210f504_setLight(GraphicsManagerBase* g, int i, const VecFx32* dir, fx32 r, fx32 gg, fx32 b,
+static inline void Unk_ov003_0210f504_setLight(GraphicsManagerBase* g, int lightID, const VecFx32* dir, fx32 r, fx32 gg, fx32 b,
                                                fx32 a) {
     FxColor c(r, gg, b, a);
-    g->setLight(i, dir, &c);
+    g->setLight(lightID, dir, &c);
 }
 
 static inline void Unk_ov003_0210f504_lookAt(Camera* cam, const VecFx32* eye) {
@@ -178,10 +178,10 @@ VehicleSelectScreen::VehicleSelectScreen()
 
 VehicleSelectScreen::~VehicleSelectScreen() {}
 
-void VehicleSelectScreen::enter(int arg) {
+void VehicleSelectScreen::enter(int prevState) {
     leaving = 0;
     nextScreen = 0x98;
-    if (arg == 0x87) {
+    if (prevState == 0x87) {
         car = 0;
     }
     fov = 0x37000;
@@ -195,7 +195,7 @@ void VehicleSelectScreen::enter(int arg) {
     carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 2)));
     removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
     removeBackgrounds(backgroundFader, &backgroundFader->screens[1]);
-    CarViewerScreen::enter(arg);
+    CarViewerScreen::enter(prevState);
     graphicsManager->setSpritePalette(NameId<SpriteNames>(vehicleSelectCellName), 1);
     graphicsManager->setSpritePalette(NameId<SpriteNames>(vehicleSelectCellName), 0);
     showBackground(backgroundFader, &backgroundFader->screens[0],
@@ -238,8 +238,8 @@ void VehicleSelectScreen::enter(int arg) {
     waitForFade = 1;
 }
 
-void VehicleSelectScreen::leave(int arg) {
-    if (arg != 0x4c) {
+void VehicleSelectScreen::leave(int nextState) {
+    if (nextState != 0x4c) {
         buttonMenu = 0;
         titleMenu = 0;
         carNameText = 0;
@@ -252,12 +252,12 @@ void VehicleSelectScreen::leave(int arg) {
         removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
         removeBackgrounds(backgroundFader, &backgroundFader->screens[1]);
         graphicsManager->clearSpritePalette(1);
-        CarViewerScreen::leave(arg);
+        CarViewerScreen::leave(nextState);
     }
 }
 
-void VehicleSelectScreen::update(int arg) {
-    CarViewerScreen::update(arg);
+void VehicleSelectScreen::update(int frames) {
+    CarViewerScreen::update(frames);
     Progression* s = progression;
     if (!leaving) {
         if (!brightnessFade->fading) {

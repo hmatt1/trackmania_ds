@@ -94,7 +94,7 @@ void Menu::detachFromLayer() {
 }
 
 // EVIDENCE: the root's setVisible. Was func_02090460.
-void Menu::setNodesVisible(u8 v) { root->setVisible(v); }
+void Menu::setNodesVisible(u8 visible) { root->setVisible(visible); }
 
 // EVIDENCE: runs the tree one frame: the root's update, pad navigation with repeat (20 then 10 frames), and returns
 //   the activated node's id (1000 the A button, 1001 B, ...; the screens' updateScreen / onOtherResult) or -1. Was func_020901f8.
@@ -212,9 +212,9 @@ void Menu::selectNode(Unk_Ptr<MenuNode> node) { root->selectDescendant(node); }
 Unk_Ptr<MenuNode> Menu::findNode(u32 id) { return root->findById(id); }
 
 // EVIDENCE: sets padEnabled and the root's setInputEnabled. Was func_02090054.
-void Menu::setPadEnabled(u8 v) {
-    padEnabled = v;
-    root->setInputEnabled(v);
+void Menu::setPadEnabled(u8 padEnabled_) {
+    padEnabled = padEnabled_;
+    root->setInputEnabled(padEnabled_);
 }
 
 // EVIDENCE: sets upNode (id -4, no sound). Was func_0208fff8.

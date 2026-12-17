@@ -30,12 +30,12 @@ struct RetriesPanel {
     RetriesPanel();
     ~RetriesPanel();
     void setTarget(s32 v);      // EVIDENCE: sets target and its text. Was func_020b7f00.
-    void blinkBest(s32 v);      // EVIDENCE: sets bestBlinkFrames (1000 from raceHudUpdateBest). Was func_020b7f3c.
-    void setBest(s32 v);        // EVIDENCE: sets best and its text. Was func_020b7f40.
-    void blinkRetries(s32 v);   // EVIDENCE: sets retriesBlinkFrames (1000 from raceHudOnFinish). Was func_020b7f7c.
+    void blinkBest(s32 bestBlinkFrames_);      // EVIDENCE: sets bestBlinkFrames (1000 from raceHudUpdateBest). Was func_020b7f3c.
+    void setBest(s32 best_);        // EVIDENCE: sets best and its text. Was func_020b7f40.
+    void blinkRetries(s32 retriesBlinkFrames_);   // EVIDENCE: sets retriesBlinkFrames (1000 from raceHudOnFinish). Was func_020b7f7c.
     s32 getRetries();           // EVIDENCE: returns retries. Was func_020b7f80.
-    void setRetries(s32 v);     // EVIDENCE: sets retries and its text; updateRace passes the respawn count. Was func_020b7f84.
-    void setShown(u8 v);        // EVIDENCE: raceHudShowRetries / raceHudShowClock. Was func_020b7fb0.
+    void setRetries(s32 retries_);     // EVIDENCE: sets retries and its text; updateRace passes the respawn count. Was func_020b7f84.
+    void setShown(u8 shown_);        // EVIDENCE: raceHudShowRetries / raceHudShowClock. Was func_020b7fb0.
     void update();              // EVIDENCE: raceHudUpdate; the blinking. Was func_020b7ff8.
     void reset();               // EVIDENCE: raceHudReset; stops the blinking. Was func_020b809c.
     void destroy();             // EVIDENCE: RaceHud::unload; lets go of the texts. Was func_020b80a4.

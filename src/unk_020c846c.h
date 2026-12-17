@@ -90,10 +90,10 @@ struct SavedTrackScreen : MenuScreen {
 
     SavedTrackScreen(u32 index);
     virtual ~SavedTrackScreen() {}
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void onSelectionChanged(u32 i);
-    virtual BOOL onItemChosen(u32 i);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void onSelectionChanged(u32 itemIndex);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual BOOL onBack() {
         cancelled = 1;
         return 1;
@@ -114,7 +114,7 @@ struct SavedTrackScreen : MenuScreen {
     void addEntry(MenuItems* items, int kind, int i);
     // REVISIT: a guess. SavedTrackScreen::addEntry forms the name's address twice (once to fill it, once for the item); read
     // through a const accessor the second is not merged with the first.
-    char* nameOf(int i) const { return (char*)entryNames[i].unk_00; }
+    char* nameOf(int entryNameIndex) const { return (char*)entryNames[entryNameIndex].unk_00; }
     // EVIDENCE: restoreLayers / saveLayers: leave/enter around the race and editor (0x55, 0x56, 0x97): take the
     //   application's two layers away (application->setLayers(0, 0, 0)) and give them back. Were func_020c8048 /
     //   func_020c8120.

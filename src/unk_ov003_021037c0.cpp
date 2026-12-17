@@ -42,16 +42,16 @@ void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, 
 BOOL isDifficultyLocked(Progression* p, s32 mode, s32 a);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetDifficulty(MenuState* o, int v);
+void menuStateSetDifficulty(MenuState* o, int difficulty);
 s32 menuStateGetRaceMode(MenuState* o);
 
 // the message box (overlay 3, Thumb)
 void messageScreenSetLine2(const char* s);
-void messageScreenShowLine2(int v);
+void messageScreenShowLine2(int showLine2);
 void messageScreenSetLine1(const char* s);
-void messageScreenShowLine1(int v);
+void messageScreenShowLine1(int showLine1);
 void messageScreenSetTitleByName(const char* name);
-void messageScreenShowTitle(int v);
+void messageScreenShowTitle(int showTitle);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
@@ -81,7 +81,7 @@ struct DifficultySelectScreen : FrontEndMenuScreen {
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual void chooseItem(int i);
     virtual void onConfirmNoItem();
-    virtual BOOL onItemChosen(int i);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual u32 itemScreen() = 0;
     virtual u32 backScreen() = 0;
@@ -171,8 +171,8 @@ void DifficultySelectScreen::addDifficultyItem(FrontEndMenuItems* items, int lev
     items->push_back(item);
 }
 
-BOOL DifficultySelectScreen::onItemChosen(int i) {
-    menuStateSetDifficulty(menuState, i);
+BOOL DifficultySelectScreen::onItemChosen(int itemIndex) {
+    menuStateSetDifficulty(menuState, itemIndex);
     return TRUE;
 }
 

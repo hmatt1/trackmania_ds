@@ -18,10 +18,10 @@ void CameraTriggerPart::setCameraName(const NameId<Unk_020f35fc>& id) {
     cameraName = id;
 }
 
-void CameraTriggerPart::setFovLerp(fx32 a, fx32 b) {
+void CameraTriggerPart::setFovLerp(fx32 newFov_, fx32 lerpDuration_) {
     mode = 8;
-    newFov = a;
-    lerpDuration = b;
+    newFov = newFov_;
+    lerpDuration = lerpDuration_;
 }
 
 void CameraTriggerPart::setMode(s32 kind) {

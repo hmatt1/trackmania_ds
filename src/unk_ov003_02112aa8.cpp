@@ -22,12 +22,12 @@ struct MenuState;
 extern "C" {
 extern MenuState* menuState;
 
-void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
+void raceSetupSetRace(RaceSetup* p, s32 mode, s32 trackNumber, s32 difficulty, s32 environment, s32 timeOfDay);
 void raceSetupShuffleTracks(RaceSetup* p);
 
 s32 menuStateGetTimeOfDay(MenuState* o);
 s32 menuStateGetPlayerCount(MenuState* o);
-s32 menuStateGetListTrack(MenuState* o, int i);
+s32 menuStateGetListTrack(MenuState* o, int trackIndex);
 s32 menuStateGetTrackCount(MenuState* o);
 s32 menuStateGetTries(MenuState* o);
 s32 menuStateGetTimeLimit(MenuState* o);
@@ -51,14 +51,14 @@ struct StartRaceState : GameState {
     StartRaceState();
     // REVISIT: inline for the copies' place and mode (ARM, at the start of the object).
     virtual ~StartRaceState() {}
-    virtual void enter(int arg);
-    virtual void update(int arg) {}
+    virtual void enter(int prevState);
+    virtual void update(int frames) {}
 };
 #include <nitro/codereset.h>
 
 StartRaceState::StartRaceState() : GameState(0x5b, 1) {}
 
-void StartRaceState::enter(int arg) {
+void StartRaceState::enter(int prevState) {
     MenuState* o = menuState;
     // The order of the declarations is the order of the stack slots (the three numbers below the pointers).
     s32 env;

@@ -48,7 +48,7 @@ struct MessageQueueArrays {
 struct MessageQueueIter {
     s16 index;  // See src/unk_020f5720.h (SlotListIter). Was unk_04.
     MessageQueueArrays* slots;  // See src/unk_020f5720.h. Was unk_08.
-    MessageQueueIter(s16 i, MessageQueueArrays* a);
+    MessageQueueIter(s16 i, MessageQueueArrays* slots_);
     // REVISIT: declared (never defined) only so that get's copy comes out before next's and advance's, as in the ROM:
     // a vtable's copies come out in the order the class body first declares each name. The original probably had
     // a const overload of this accessor.
@@ -347,8 +347,8 @@ struct WirelessLayer : WirelessLayerBase {
     virtual BOOL isPlayerDownloading(u32 i);
     virtual BOOL hasLinkLevel();
     virtual s32 getLinkLevel();
-    virtual BOOL getParentName(int i, char* buf, u32 size);
-    virtual u32 getParentUserData(int i, void* buf, u32 size);
+    virtual BOOL getParentName(int peerIndex, char* buf, u32 size);
+    virtual u32 getParentUserData(int peerIndex, void* buf, u32 size);
     virtual BOOL selectParent(int i);
     virtual int getOtherPlayerCount();
     virtual u32 takeDisconnectedMask();
@@ -538,30 +538,30 @@ u32 childSizeBySize[0x57] = {
 
 // ---- the object's functions, from the last in the ROM ----
 
-static void portSendCallback(void* arg);
+static void portSendCallback(void* cb);
 static void systemSendCallback(void* arg);
-static void dataReceiveCallback(void* arg);
-static void systemReceiveCallback(void* arg);
+static void dataReceiveCallback(void* cb);
+static void systemReceiveCallback(void* cb);
 static void preSleepCallback(void* arg);
 static void parentEndCallback(void* arg);
 static void parentResetCallback(void* arg);
 static void endParentCallback(void* arg);
 static void parentEndMPCallback(void* arg);
-static void parentStartMPCallback(void* arg);
-static void startParentCallback(void* arg);
+static void parentStartMPCallback(void* cb);
+static void startParentCallback(void* cb);
 static void setParentParameterCallback(void* arg);
-static void measureChannelCallback(void* arg);
-static void parentInitializeCallback(void* arg);
+static void measureChannelCallback(void* cb);
+static void parentInitializeCallback(void* cb);
 static void childEndCallback(void* arg);
 static void endScanCallback(void* arg);
 static void childResetCallback(void* arg);
 static void retryResetCallback(void* arg);
 static void disconnectCallback(void* arg);
 static void childEndMPCallback(void* arg);
-static void childStartMPCallback(void* arg);
-static void startConnectCallback(void* arg);
-static void startScanCallback(void* arg);
-static void childInitializeCallback(void* arg);
+static void childStartMPCallback(void* cb);
+static void startConnectCallback(void* cb);
+static void startScanCallback(void* cb);
+static void childInitializeCallback(void* cb);
 static void rejoinTimeoutAlarm(void* arg);
 
 
@@ -615,8 +615,8 @@ void WirelessLayer::onPortSend(WMPortSendCallback* cb) {
 }
 
 // EVIDENCE: WM_SetMPDataToPortEx's callback for send(): onPortSend. Was func_02068930.
-static void portSendCallback(void* arg) {
-    WirelessLayer::s_instance->onPortSend((WMPortSendCallback*)arg);
+static void portSendCallback(void* cb) {
+    WirelessLayer::s_instance->onPortSend((WMPortSendCallback*)cb);
 }
 
 int WirelessLayer::send(const void* data, u16 size, int a) {
@@ -776,7 +776,7 @@ s16 MessageQueue::findFree(int skip) {
     return -1;
 }
 
-MessageQueueIter::MessageQueueIter(s16 i, MessageQueueArrays* a) : index(i), slots(a) {}
+MessageQueueIter::MessageQueueIter(s16 i, MessageQueueArrays* slots_) : index(i), slots(slots_) {}
 
 void WirelessLayer::onDataReceived(WMPortRecvCallback* cb) {
     if (cb->errcode == WM_ERRCODE_SUCCESS && cb->state == WM_STATECODE_PORT_RECV) {
@@ -847,8 +847,8 @@ void WirelessLayer::onDataReceived(WMPortRecvCallback* cb) {
 }
 
 // EVIDENCE: WM_SetPortCallback for ports 4 and 0xe: onDataReceived. Was func_02068260.
-static void dataReceiveCallback(void* arg) {
-    WirelessLayer::s_instance->onDataReceived((WMPortRecvCallback*)arg);
+static void dataReceiveCallback(void* cb) {
+    WirelessLayer::s_instance->onDataReceived((WMPortRecvCallback*)cb);
 }
 
 void WirelessLayer::onSystemMessage(WMPortRecvCallback* cb) {
@@ -907,8 +907,8 @@ void WirelessLayer::onSystemMessage(WMPortRecvCallback* cb) {
 }
 
 // EVIDENCE: WM_SetPortCallback for port 0xf: onSystemMessage. Was func_02068120.
-static void systemReceiveCallback(void* arg) {
-    WirelessLayer::s_instance->onSystemMessage((WMPortRecvCallback*)arg);
+static void systemReceiveCallback(void* cb) {
+    WirelessLayer::s_instance->onSystemMessage((WMPortRecvCallback*)cb);
 }
 
 void* WirelessLayer::receive(u32* aid) {
@@ -1212,8 +1212,8 @@ static void parentEndMPCallback(void* arg) {
 }
 
 // EVIDENCE: WM_StartMPEx's callback (parent): onParentStartMP. Was func_02067974.
-static void parentStartMPCallback(void* arg) {
-    WirelessLayer::s_instance->onParentStartMP((WMStartMPCallback*)arg);
+static void parentStartMPCallback(void* cb) {
+    WirelessLayer::s_instance->onParentStartMP((WMStartMPCallback*)cb);
 }
 
 void WirelessLayer::onParentStartMP(WMStartMPCallback* cb) {
@@ -1252,8 +1252,8 @@ void WirelessLayer::onParentStartMP(WMStartMPCallback* cb) {
 }
 
 // EVIDENCE: WM_StartParent's callback: onStartParent. Was func_02067878.
-static void startParentCallback(void* arg) {
-    WirelessLayer::s_instance->onStartParent((WMStartParentCallback*)arg);
+static void startParentCallback(void* cb) {
+    WirelessLayer::s_instance->onStartParent((WMStartParentCallback*)cb);
 }
 
 void WirelessLayer::onStartParent(WMStartParentCallback* cb) {
@@ -1348,8 +1348,8 @@ static void setParentParameterCallback(void* arg) {
 }
 
 // EVIDENCE: WM_MeasureChannel's callback: onMeasureChannel. Was func_0206760c.
-static void measureChannelCallback(void* arg) {
-    WirelessLayer::s_instance->onMeasureChannel((WMMeasureChannelCallback*)arg);
+static void measureChannelCallback(void* cb) {
+    WirelessLayer::s_instance->onMeasureChannel((WMMeasureChannelCallback*)cb);
 }
 
 void WirelessLayer::onMeasureChannel(WMMeasureChannelCallback* cb) {
@@ -1383,8 +1383,8 @@ void WirelessLayer::onMeasureChannel(WMMeasureChannelCallback* cb) {
 }
 
 // EVIDENCE: WM_Initialize's callback (parent): onParentInitialize. Was func_0206753c.
-static void parentInitializeCallback(void* arg) {
-    WirelessLayer::s_instance->onParentInitialize((WMCallback*)arg);
+static void parentInitializeCallback(void* cb) {
+    WirelessLayer::s_instance->onParentInitialize((WMCallback*)cb);
 }
 
 void WirelessLayer::onParentInitialize(WMCallback* cb) {
@@ -1497,7 +1497,7 @@ void WirelessLayer::initializeParent() {
     }
 }
 
-static BOOL acceptChildCallback(void* arg);
+static BOOL acceptChildCallback(void* cb);
 static BOOL acceptRejoiningChild(void* arg);
 
 void WirelessLayer::setParentParameter() {
@@ -1690,7 +1690,7 @@ void WirelessLayer::updateParentConnected() {
 }
 
 static void retryResetCallback(void* arg);
-static void childInitializeCallback(void* arg);
+static void childInitializeCallback(void* cb);
 
 void WirelessLayer::updateChild() {
     switch (step) {
@@ -1855,8 +1855,8 @@ static void childEndMPCallback(void* arg) {
 }
 
 // EVIDENCE: WM_StartMPEx's callback (child): onChildStartMP. Was func_020669f0.
-static void childStartMPCallback(void* arg) {
-    WirelessLayer::s_instance->onChildStartMP((WMStartMPCallback*)arg);
+static void childStartMPCallback(void* cb) {
+    WirelessLayer::s_instance->onChildStartMP((WMStartMPCallback*)cb);
 }
 
 void WirelessLayer::onChildStartMP(WMStartMPCallback* cb) {
@@ -1900,8 +1900,8 @@ void WirelessLayer::onChildStartMP(WMStartMPCallback* cb) {
 }
 
 // EVIDENCE: WM_StartConnectEx's callback: onStartConnect. Was func_020668ec.
-static void startConnectCallback(void* arg) {
-    WirelessLayer::s_instance->onStartConnect((WMStartConnectCallback*)arg);
+static void startConnectCallback(void* cb) {
+    WirelessLayer::s_instance->onStartConnect((WMStartConnectCallback*)cb);
 }
 
 void WirelessLayer::onStartConnect(WMStartConnectCallback* cb) {
@@ -1952,8 +1952,8 @@ void WirelessLayer::onStartConnect(WMStartConnectCallback* cb) {
 }
 
 // EVIDENCE: WM_StartScan's callback: onStartScan. Was func_020667b0.
-static void startScanCallback(void* arg) {
-    WirelessLayer::s_instance->onStartScan((WMStartScanCallback*)arg);
+static void startScanCallback(void* cb) {
+    WirelessLayer::s_instance->onStartScan((WMStartScanCallback*)cb);
 }
 
 void WirelessLayer::onStartScan(WMStartScanCallback* cb) {
@@ -1990,8 +1990,8 @@ void WirelessLayer::onStartScan(WMStartScanCallback* cb) {
 }
 
 // EVIDENCE: WM_Initialize's callback (child): onChildInitialize. Was func_020666b8.
-static void childInitializeCallback(void* arg) {
-    WirelessLayer::s_instance->onChildInitialize((WMCallback*)arg);
+static void childInitializeCallback(void* cb) {
+    WirelessLayer::s_instance->onChildInitialize((WMCallback*)cb);
 }
 
 static void parentFoundCallback(WMBssDesc* desc);
@@ -2244,11 +2244,11 @@ done:
     return TRUE;
 }
 
-BOOL WirelessLayer::getParentName(int i, char* buf, u32 size) {
+BOOL WirelessLayer::getParentName(int peerIndex, char* buf, u32 size) {
     BOOL ret = FALSE;
     OSIntrMode e = OS_DisableInterrupts();
-    if (peers[i].present != 0 && peers[i].gameState == 0) {
-        const u8* s = (const u8*)peers[i].name;
+    if (peers[peerIndex].present != 0 && peers[peerIndex].gameState == 0) {
+        const u8* s = (const u8*)peers[peerIndex].name;
         while (size > 1) {
             *buf++ = *s++;
             size--;
@@ -2260,11 +2260,11 @@ BOOL WirelessLayer::getParentName(int i, char* buf, u32 size) {
     return ret;
 }
 
-u32 WirelessLayer::getParentUserData(int i, void* buf, u32 size) {
+u32 WirelessLayer::getParentUserData(int peerIndex, void* buf, u32 size) {
     OSIntrMode e = OS_DisableInterrupts();
     u32 ret = 0;
-    if (peers[i].present != 0 && peers[i].gameState == 0) {
-        MI_CpuCopy8(((UserGameInfo*)peers[i].bssDesc.gameInfo.userGameInfo)->userData, buf, size);
+    if (peers[peerIndex].present != 0 && peers[peerIndex].gameState == 0) {
+        MI_CpuCopy8(((UserGameInfo*)peers[peerIndex].bssDesc.gameInfo.userGameInfo)->userData, buf, size);
         ret = size;
     }
     OS_RestoreInterrupts(e);
@@ -2375,8 +2375,8 @@ found:
 }
 
 // EVIDENCE: acceptFn of the WM parent: acceptChild. Was func_02065d94.
-static BOOL acceptChildCallback(void* arg) {
-    return WirelessLayer::s_instance->acceptChild((WMStartParentCallback*)arg);
+static BOOL acceptChildCallback(void* cb) {
+    return WirelessLayer::s_instance->acceptChild((WMStartParentCallback*)cb);
 }
 
 void WirelessLayer::onParentFound(WMBssDesc* desc) {

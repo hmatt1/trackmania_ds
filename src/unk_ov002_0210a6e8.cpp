@@ -52,7 +52,7 @@ BOOL editorGridRemovePiece(EditorGrid* self, TrackPiece* piece, BOOL recordUndo,
 EditorUndoEntry* editorGridAddPiece(EditorGrid* self, TrackPiece* piece, BOOL recordUndo,
                                               u16 groupId);
 TrackPiece* editorGridPieceAt(EditorGrid* self, VecFx32* pos);
-void trackPieceRotate(TrackPiece* p, int dir);
+void trackPieceRotate(TrackPiece* piece, int dir);
 }
 
 // ---- the unit ----

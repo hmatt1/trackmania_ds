@@ -37,7 +37,7 @@ struct Camera : virtual RefCounted {
     Camera();
     // EVIDENCE: sets fov and its half angle's sine and cosine; the camera managers pass their blended FOV
     //   (src/unk_ov002_0211d9b0.cpp). Was func_0205383c.
-    void setFov(s32 v);
+    void setFov(s32 fov_);
 };
 
 // A layer of things to draw: elements (layerGetVisuals, layerGetVisualCount: their array and count; sortVisuals sorts them
@@ -62,7 +62,7 @@ struct Layer : virtual RefCounted {
     void removeVisual(Visual* e);
     void addVisual(Visual* e);
     void sortVisualsStep();  // ITCM, src/unk_020578f0.cpp
-    void setCamera(Camera* p) { camera = p; }  // EVIDENCE: sets camera. Was setUnk28.
+    void setCamera(Camera* camera_) { camera = camera_; }  // EVIDENCE: sets camera. Was setUnk28.
 };
 
 
@@ -133,7 +133,7 @@ struct Application : ApplicationBase {
     void seedRandom();
     void newRandomSeeds();
     void showLoadingScreen(BOOL show, int mode, u8 flag);
-    void setLayers(BOOL a, Layer* b, Layer* c);
+    void setLayers(BOOL a, Layer* layer0_, Layer* layer1_);
     void releaseLayers();
 
     RefPtr<Layer> getLayer(s32 idx);

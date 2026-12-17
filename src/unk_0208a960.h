@@ -38,7 +38,7 @@ struct Font : RefCounted {
 
     // upper: a bool (the constructor reads a byte, 0x0208b03a); src/unk_02090c14.cpp passes getBool's bool on as it
     // is.
-    Font(const Unk_H& a, const Unk_H& b, u32 c, fx32 space, bool upper, const u8* widths, const u8* cells);
+    Font(const Unk_H& cellsName_, const Unk_H& paletteName_, u32 lineHeight_, fx32 space, bool upper, const u8* widths, const u8* cells);
     virtual ~Font() {}
     void copy(int to, int from) {
         cells[to] = cells[from];
@@ -97,7 +97,7 @@ template <class T>
 struct Unk_Ptr {
     T* ptr;
     Unk_Ptr() : ptr(0) {}
-    Unk_Ptr(T* p) : ptr(p) {
+    Unk_Ptr(T* ptr_) : ptr(ptr_) {
         if (ptr != 0) {
             Unk_addRef(ptr);
         }
@@ -289,17 +289,17 @@ struct MenuNode : RefCounted {
     void showIdleCells();
     void showDisabledCells();
     bool visit(u32 mask, struct NodeVisitor* v);
-    void setInputEnabled(u8 v);
+    void setInputEnabled(u8 inputEnabled_);
     Unk_Ptr<MenuNode> findById(u32 id);
     Unk_Ptr<MenuNode> getSelected();
     bool selectDescendant(Unk_Ptr<MenuNode> target);
     bool selectById(u32 id);
-    // v: a byte. 0x0208c494 stores it twice with no truncation of its own, so the callers truncate (a u8 parameter).
+    // paletteOffset_: a byte. 0x0208c494 stores it twice with no truncation of its own, so the callers truncate (a u8 parameter).
     // REVISIT: the HUD's callers pass `x ? 4 : 0` with no truncation, which a u8 parameter gives only for
     // `x ? (u8)4 : (u8)0`; a one-byte enum (#pragma enumsalwaysint off) with enumerators for 4 and 0 gives the same
     // code in callee and callers, but nothing else in the game shows such enums.
-    void setPaletteOffset(u8 v);
-    void setVisible(u8 v);
+    void setPaletteOffset(u8 paletteOffset_);
+    void setVisible(u8 visible_);
     // Moving (0x0208c6b4, out of line in the walk).
     bool isMoving() const { return stepX != 0 || stepY != 0; }
     // const: the copies after it in the ROM (0x0208c680..0x0208c6d0) are the const vector's and const_iterator's.
@@ -313,7 +313,7 @@ struct MenuNode : RefCounted {
     void navigateByDirection(u32 key);
     Unk_Vec2 getPos() const { return Unk_Vec2(pos.x, pos.y); }
     void removeFromLayer(RefPtr<Layer> layer);
-    void addToLayer(RefPtr<Layer> layer, s32 a, u8 b);
+    void addToLayer(RefPtr<Layer> layer, s32 screen_, u8 spansScreens_);
     void addSprite(const NodeSprite& g);
     void removeAllChildren();
     void removeChild(Unk_Ptr<MenuNode> child);
@@ -387,7 +387,7 @@ struct Menu : RefCounted {
     void putNodeOnLayer(Unk_Ptr<MenuNode> node);
     void setDownNode(const Unk_Ptr<MenuNode>& node);
     void setUpNode(const Unk_Ptr<MenuNode>& node);
-    void setPadEnabled(u8 v);
+    void setPadEnabled(u8 padEnabled_);
     Unk_Ptr<MenuNode> findNode(u32 id);
     void selectNode(Unk_Ptr<MenuNode> node);
     bool selectNodeById(u32 id);
@@ -395,7 +395,7 @@ struct Menu : RefCounted {
     void slideOut(int time);
     void slideIn(int time);
     s32 update();
-    void setNodesVisible(u8 v);
+    void setNodesVisible(u8 visible);
     void detachFromLayer();
     void attachToLayer(RefPtr<Layer> layer, s32 mode);
     void removeAllNodes();
@@ -481,11 +481,11 @@ struct ChoiceNode : MenuNode {
     }
     // REVISIT: the editor (src/unk_020c2230.cpp) passes it a 0 it does not read.
     void hideArrows(int unused);
-    // EVIDENCE: a set: input off (setInputEnabled(0), unk_50/unk_51 0) and the label and value texts in palette b
+    // EVIDENCE: a set: input off (setInputEnabled(0), unk_50/unk_51 0) and the label and value texts in palette disabledPalette_
     //   (disabledPalette); a clear: input on, palette 0. The track settings screen calls it on the locked laps choice
     //   and the medal arrows of the mode not in use, the setup screens on their choices. Was func_0208e9fc.
-    void setDisabled(bool a, u8 b);
-    void setChoice(u32 i);
+    void setDisabled(bool a, u8 disabledPalette_);
+    void setChoice(u32 choice_);
     void addChoice(const char* s);
     void addChoiceByName(const char* name);
     void setLabelByName(const char* name);

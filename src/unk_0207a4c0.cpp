@@ -39,18 +39,18 @@ void objVramRelease(ObjVramAllocator* p) {
     p->units = 0;
 }
 
-// EVIDENCE: the first run of n free units (n scaled by objCharShift), marked used; its index or 0xffff.
+// EVIDENCE: the first run of count free units (count scaled by objCharShift), marked used; its index or 0xffff.
 //   Visual2dSpriteContextFast takes its sprite's tiles with it. Was func_0207a4f8.
-u16 objVramAlloc(ObjVramAllocator* p, u32 n) {
+u16 objVramAlloc(ObjVramAllocator* p, u32 count) {
     u16* map = p->units;
-    if (map == 0 || n == 0) {
+    if (map == 0 || count == 0) {
         return 0xffff;
     }
     u32 mode = objCharShift[p->engine & 1];
-    if (mode == 1 && n > 1) {
-        n = (n >> 1) + (n & 1);
-    } else if (mode == 2 && n > 2) {
-        n = (n & 1) + ((n >> 2) + ((n >> 1) & 1));
+    if (mode == 1 && count > 1) {
+        count = (count >> 1) + (count & 1);
+    } else if (mode == 2 && count > 2) {
+        count = (count & 1) + ((count >> 2) + ((count >> 1) & 1));
     }
     for (u32 i = 0; i < p->unitCount; i++) {
         u16 v = map[i];
@@ -66,17 +66,17 @@ u16 objVramAlloc(ObjVramAllocator* p, u32 n) {
                 BOOL ok = TRUE;
                 u32 j = 0;
                 u16* r = &p->units[i];
-                for (; j < n; r++, j++) {
+                for (; j < count; r++, j++) {
                     if (*r != 0xf000) {
                         ok = FALSE;
                     }
                 }
                 if (ok) {
-                    *q = n;
-                    for (u32 j = 1; j < n; j++) {
+                    *q = count;
+                    for (u32 j = 1; j < count; j++) {
                         p->units[i + j] = 0xfffe;
                     }
-                    p->freeUnits -= n;
+                    p->freeUnits -= count;
                     return i;
                 }
             }
@@ -85,11 +85,11 @@ u16 objVramAlloc(ObjVramAllocator* p, u32 n) {
     return 0xffff;
 }
 
-// EVIDENCE: marks block i's units free again (Visual2dSpriteContextFast::freeVram). Was func_0207a4c0.
-void objVramFree(ObjVramAllocator* p, u32 i) {
-    if (i != 0xffff) {
-        u16 n = p->units[i];
-        for (int j = i; j < i + n; j++) {
+// EVIDENCE: marks block unitIndex's units free again (Visual2dSpriteContextFast::freeVram). Was func_0207a4c0.
+void objVramFree(ObjVramAllocator* p, u32 unitIndex) {
+    if (unitIndex != 0xffff) {
+        u16 n = p->units[unitIndex];
+        for (int j = unitIndex; j < unitIndex + n; j++) {
             p->units[j] = 0xf000;
         }
         p->freeUnits += n;

@@ -43,7 +43,7 @@ struct CreditsScreen : ScrollingTextScreen {
     virtual const char* bottomBackground() { return "FrontEnd/Screen/CreditsBottomBG"; }
     virtual const char* spriteCells() { return "FE/Cell/FrontEnd"; }
     virtual const char* vf22() { return "CreditsTitle"; }
-    virtual void update(int arg);
+    virtual void update(int frames);
     virtual void makeTexts(std::vector<Unk_0208e034_Link>* texts);
     virtual void onScrolledToEnd();
 };
@@ -57,7 +57,7 @@ struct CreditsScreen : ScrollingTextScreen {
 // EVIDENCE: a counted pointer to a text node (MenuNode*, addRef / release). Was Unk_ov003_0210abf0_Text.
 struct TextNodeRef {
     MenuNode* ptr;
-    TextNodeRef(MenuNode* p) : ptr(p) {
+    TextNodeRef(MenuNode* ptr_) : ptr(ptr_) {
         if (ptr != 0) {
             Unk_addRef(ptr);
         }
@@ -77,7 +77,7 @@ CreditsScreen::CreditsScreen() : ScrollingTextScreen(0x53), fadingOut(0) {}
 
 CreditsScreen::~CreditsScreen() {}
 
-void CreditsScreen::update(int arg) {
+void CreditsScreen::update(int frames) {
     if (fadingOut != 0) {
         if (brightnessFade->fading == 0) {
             StateMachine* m = stateMachine;
@@ -85,7 +85,7 @@ void CreditsScreen::update(int arg) {
             fadingOut = 0;
         }
     } else {
-        FrontEndScreen::update(arg);
+        FrontEndScreen::update(frames);
     }
 }
 

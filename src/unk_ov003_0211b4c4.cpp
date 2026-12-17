@@ -60,8 +60,8 @@ struct MessageScreen : FrontEndScreen {
 
     MessageScreen();
     virtual ~MessageScreen() {}
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankButtonBG"; }
 };
@@ -85,8 +85,8 @@ MessageScreen::MessageScreen() : FrontEndScreen(0x96) {
     textAlone = 0;
 }
 
-void MessageScreen::leave(int arg) {
-    FrontEndScreen::leave(arg);
+void MessageScreen::leave(int nextState) {
+    FrontEndScreen::leave(nextState);
     showTitle = 0;
     showText = 0;
     showLine1 = 0;
@@ -96,7 +96,7 @@ void MessageScreen::leave(int arg) {
     textAlone = 0;
 }
 
-void MessageScreen::updateScreen(int arg) {
+void MessageScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     Unk_Ptr<Menu> bottom = getItemMenu();
     s32 key = bottom->update();
@@ -149,7 +149,7 @@ void messageScreenSetNext(s32 next, u8 flag) {
     p->unk_45C = flag;
 }
 
-void messageScreenShowTitle(u8 v) { Unk_ov003_0211b4c4_screen()->showTitle = v; }
+void messageScreenShowTitle(u8 showTitle) { Unk_ov003_0211b4c4_screen()->showTitle = showTitle; }
 
 void messageScreenSetTitleByName(const char* name) {
     MessageScreen* p = Unk_ov003_0211b4c4_screen();
@@ -159,7 +159,7 @@ void messageScreenSetTitleByName(const char* name) {
 
 void messageScreenSetTitle(const char* s) { copyString(Unk_ov003_0211b4c4_screen()->titleText, s); }
 
-void messageScreenShowText(u8 v) { Unk_ov003_0211b4c4_screen()->showText = v; }
+void messageScreenShowText(u8 showText) { Unk_ov003_0211b4c4_screen()->showText = showText; }
 
 void messageScreenSetTextByName(const char* name) {
     MessageScreen* p = Unk_ov003_0211b4c4_screen();
@@ -169,7 +169,7 @@ void messageScreenSetTextByName(const char* name) {
 
 void messageScreenSetText(const char* s) { copyString(Unk_ov003_0211b4c4_screen()->text, s); }
 
-void messageScreenShowLine1(u8 v) { Unk_ov003_0211b4c4_screen()->showLine1 = v; }
+void messageScreenShowLine1(u8 showLine1) { Unk_ov003_0211b4c4_screen()->showLine1 = showLine1; }
 
 void messageScreenSetLine1ByName(const char* name) {
     MessageScreen* p = Unk_ov003_0211b4c4_screen();
@@ -179,7 +179,7 @@ void messageScreenSetLine1ByName(const char* name) {
 
 void messageScreenSetLine1(const char* s) { copyString(Unk_ov003_0211b4c4_screen()->line1, s); }
 
-void messageScreenShowLine2(u8 v) { Unk_ov003_0211b4c4_screen()->showLine2 = v; }
+void messageScreenShowLine2(u8 showLine2) { Unk_ov003_0211b4c4_screen()->showLine2 = showLine2; }
 
 void messageScreenSetLine2ByName(const char* name) {
     MessageScreen* p = Unk_ov003_0211b4c4_screen();
@@ -189,5 +189,5 @@ void messageScreenSetLine2ByName(const char* name) {
 
 void messageScreenSetLine2(const char* s) { copyString(Unk_ov003_0211b4c4_screen()->line2, s); }
 
-void messageScreenSetTextAlone(u8 v) { Unk_ov003_0211b4c4_screen()->textAlone = v; }
+void messageScreenSetTextAlone(u8 textAlone) { Unk_ov003_0211b4c4_screen()->textAlone = textAlone; }
 }

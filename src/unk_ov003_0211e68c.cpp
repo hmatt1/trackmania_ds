@@ -57,7 +57,7 @@ void saveScreenStart(int a, int b, int c, int d);
 void keyboardFilterText(char* s);
 
 // the profile record's (the save tables' first object of a profile, src/unk_020af860.cpp)
-void profileSetInUse(Profile* p, u8 v);
+void profileSetInUse(Profile* p, u8 inUse);
 void profileSetLanguage(Profile* p, s32 v);
 
 // the name entry's (src/unk_ov003_0211c938.cpp)
@@ -65,12 +65,12 @@ u8 nameEntryScreenWasCancelled();
 void nameEntryScreenSetName(const char* name);
 
 // the message screen's setters (src/unk_ov003_0211b4c4.cpp)
-void messageScreenShowTitle(u8 v);
+void messageScreenShowTitle(u8 showTitle);
 void messageScreenSetTitleByName(const char* name);
-void messageScreenShowText(u8 v);
-void messageScreenShowLine1(u8 v);
+void messageScreenShowText(u8 showText);
+void messageScreenShowLine1(u8 showLine1);
 void messageScreenSetLine1ByName(const char* name);
-void messageScreenShowLine2(u8 v);
+void messageScreenShowLine2(u8 showLine2);
 void messageScreenSetLine2ByName(const char* name);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
@@ -91,8 +91,8 @@ struct ProfileSelectScreen : FrontEndMenuScreen {
     ProfileSelectScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~ProfileSelectScreen() {}
-    virtual void enter(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericThreeButtonBottomBG"; }
@@ -112,23 +112,23 @@ struct ProfileSelectScreen : FrontEndMenuScreen {
 
 ProfileSelectScreen::ProfileSelectScreen() : FrontEndMenuScreen(0x90), enteredFrom(0x98) {}
 
-void ProfileSelectScreen::enter(int arg) {
+void ProfileSelectScreen::enter(int prevState) {
     saveTables->unk_01 = 1;
-    if (arg == 8 && saveTables->isDirty() && !nameEntryScreenWasCancelled()) {
+    if (prevState == 8 && saveTables->isDirty() && !nameEntryScreenWasCancelled()) {
         TextTable* t = textTable;
         profileSetInUse((Profile*)UNK_OV003_0211E68C_REC(saveTables, 0), 1);
         profileSetLanguage((Profile*)UNK_OV003_0211E68C_REC(saveTables, 0), t->language);
         saveScreenStart(0x90, 1, 1, 3);
         return;
     }
-    if (arg != 8 && arg != 0x91 && arg != 0x90) {
-        enteredFrom = arg;
+    if (prevState != 8 && prevState != 0x91 && prevState != 0x90) {
+        enteredFrom = prevState;
     }
-    FrontEndMenuScreen::enter(arg);
+    FrontEndMenuScreen::enter(prevState);
 }
 
-void ProfileSelectScreen::leave(int arg) {
-    if (arg == 8) {
+void ProfileSelectScreen::leave(int nextState) {
+    if (nextState == 8) {
         saveTables->profile = selected;
         char name[68];
         copyString(name, (char*)ownerInfo->getNicknameChars());
@@ -136,7 +136,7 @@ void ProfileSelectScreen::leave(int arg) {
         nameEntryScreenSetName(name);
     }
     ProfileSlotMenuScreen::setSlot(selected);
-    FrontEndMenuScreen::leave(arg);
+    FrontEndMenuScreen::leave(nextState);
 }
 
 void ProfileSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {

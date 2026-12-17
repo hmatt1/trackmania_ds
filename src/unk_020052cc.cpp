@@ -178,7 +178,7 @@ BOOL trackPieceIsMultilap(TrackPiece* elem);
 void raceHudOnFinish(RaceHud* p);
 TriggerView* triggerListFind(void* p, const char* str);
 void raceTrackOnCheckpoint(RaceTrack* p, s32 a);
-void raceTrackSetCurrentPiece(RaceTrack* p, s32 i, int c0, int c1);
+void raceTrackSetCurrentPiece(RaceTrack* p, s32 pieceIndex, int c0, int c1);
 void raceHudRestart(RaceHud* p, u8 a);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
 int cameraManagerGetChosenKind(void* self);
@@ -238,8 +238,8 @@ RaceState::RaceState(u32 a) : GameState(a, 2) {
 RaceState::~RaceState() {
 }
 
-void RaceState::enter(int arg) {
-    if (arg == 0x23) {
+void RaceState::enter(int prevState) {
+    if (prevState == 0x23) {
         lapsLeft = 2;
         skipFinishLine = 1;
         finished = 0;
@@ -329,7 +329,7 @@ void RaceState::restart(BOOL arg) {
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
 }
 
-void RaceState::update(int arg) {
+void RaceState::update(int frames) {
     RaceTrack* p598 = raceTrack;
     Input* pe54c0 = inputDevice;
     if (finished) {

@@ -84,9 +84,9 @@ struct SendTrackScreen : FrontEndScreen {
 
     SendTrackScreen();
     virtual ~SendTrackScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
@@ -104,13 +104,13 @@ SendTrackScreen::SendTrackScreen() : FrontEndScreen(0x46), connectTimer(0) {}
 
 SendTrackScreen::~SendTrackScreen() {}
 
-void SendTrackScreen::enter(int arg) {
+void SendTrackScreen::enter(int prevState) {
     int has = savedTracks->savedCount();
-    if (has != 0 && arg != 0x48) {
+    if (has != 0 && prevState != 0x48) {
         stateMachine->setNextState(0x48);
         return;
     }
-    FrontEndScreen::enter(arg);
+    FrontEndScreen::enter(prevState);
     linkIconVisible = 0;
     hasWaitIcon = 1;
     waitIconVisible = 0;
@@ -136,8 +136,8 @@ void SendTrackScreen::enter(int arg) {
     offerTrack();
 }
 
-void SendTrackScreen::leave(int arg) {
-    FrontEndScreen::leave(arg);
+void SendTrackScreen::leave(int nextState) {
+    FrontEndScreen::leave(nextState);
     waitClientsText = (TextNode*)0;
     statusText = (TextNode*)0;
     aButton = (MenuNode*)0;
@@ -163,7 +163,7 @@ void SendTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
 static void Unk_ov003_0210844c_done(SendTrackScreen* s);
 
-void SendTrackScreen::updateScreen(int arg) {
+void SendTrackScreen::updateScreen(int frames) {
     WirelessLayerBase* w = wirelessLayer;
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();

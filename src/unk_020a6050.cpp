@@ -33,12 +33,12 @@ void Trigger::setMatrix(const MtxFx43* m) {
     MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
 }
 
-void Trigger::setCameraTrigger(u8 b) {
-    cameraTrigger = b;
+void Trigger::setCameraTrigger(u8 cameraTrigger_) {
+    cameraTrigger = cameraTrigger_;
 }
 
-void Trigger::setMarkerVisible(u8 b) {
-    markerVisible = b;
+void Trigger::setMarkerVisible(u8 markerVisible_) {
+    markerVisible = markerVisible_;
 }
 
 void Trigger::reset() {
@@ -48,6 +48,6 @@ void Trigger::reset() {
     markerVisible = 0;
 }
 
-void Trigger::setCullIndex(u16 v) {
-    cullIndex = v;
+void Trigger::setCullIndex(u16 cullIndex_) {
+    cullIndex = cullIndex_;
 }

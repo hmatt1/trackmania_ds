@@ -55,9 +55,9 @@ struct MenuItem {
     s32 sprite2;       // EVIDENCE: a second sprite entry (0: none). Was unk_3C.
     Unk_Vec2 sprite2Pos;  // EVIDENCE: and its place. Was unk_40.
 
-    MenuItem(const char* name, s32 a, s32 b, u8 c);
+    MenuItem(const char* name, s32 a, s32 b, u8 changesMode_);
     // 0x020bb9a0: the same with the text itself. REVISIT: the parameter's type only has to differ from the name's.
-    MenuItem(char* text, s32 a, s32 b, u8 c);
+    MenuItem(char* text, s32 a, s32 b, u8 changesMode_);
 };
 
 // The items (unk_64). The derived classes' files call push_back on it (their vf15): each object gets its own copies
@@ -160,14 +160,14 @@ struct MenuScreen : GameState {
     MenuScreen(u32 index);
     virtual ~MenuScreen();
     virtual void load(u32 flags);
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     virtual void unload(u32 flags);
-    virtual void goTo(u32 a, s32 b, s32 c, s32 d, s32 e);
+    virtual void goTo(u32 nextScreen_, s32 b, s32 c, s32 d, s32 e);
 #ifndef UNK_020BB914_OWN
-    virtual void onSelectionChanged(u32 i);
-    virtual BOOL onItemChosen(u32 i);
+    virtual void onSelectionChanged(u32 itemIndex);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual BOOL onBack();
     virtual void onConfirmNoItem();
     virtual void vf12();
@@ -177,8 +177,8 @@ struct MenuScreen : GameState {
     // REVISIT: the base's small virtual functions are ARM copies at the start of its object (0x020b8b00..), the
     // copies of a vtable's inline functions; each of vf21..vf24 has a string pool of its own, as in-class functions
     // do. Defined in the class body only for the base's object, so the derived classes' files make no copies.
-    virtual void onSelectionChanged(u32 i) {}
-    virtual BOOL onItemChosen(u32 i) { return 1; }
+    virtual void onSelectionChanged(u32 itemIndex) {}
+    virtual BOOL onItemChosen(u32 itemIndex) { return 1; }
     virtual BOOL onBack() { return 1; }
     virtual void onConfirmNoItem() {}
     virtual void vf12() {}
@@ -187,7 +187,7 @@ struct MenuScreen : GameState {
 #endif
     virtual void makeItems(MenuItems* items, MenuItemLayout* p) = 0;
     virtual void makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void chooseItem(u32 i);
+    virtual void chooseItem(u32 selected_);
 #ifndef UNK_020BB914_OWN
     virtual void onItemsMade();
     virtual const char* topScreenBackground();  // the base returns 0
@@ -205,7 +205,7 @@ struct MenuScreen : GameState {
     virtual const char* topScreenCells() { return "FE/Cell/FrontEnd"; }
     virtual const char* bottomScreenCells() { return "FE/Cell/FrontEnd"; }
 #endif
-    virtual void updateScreen(int arg);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
     // SavedTrackScreen::onOtherResult calls the two (src/unk_020c70c0.cpp) before and after making the items again.

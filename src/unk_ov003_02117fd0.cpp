@@ -41,9 +41,9 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
                             fx32 width);
 
 // progression's records by number: a track, a block of an environment, a skin
-TrackShopEntry* getTrackShopEntry(Progression* s, s32 i);
+TrackShopEntry* getTrackShopEntry(Progression* s, s32 trackIndex);
 BlockShopEntry* getBlockShopEntry(Progression* s, s32 env, s32 i);
-SkinShopEntry* getSkinShopEntry(Progression* s, s32 i);
+SkinShopEntry* getSkinShopEntry(Progression* s, s32 skinIndex);
 
 // menuState's functions (overlay 3, ARM)
 s32 menuStateGetEnvironment(MenuState* o);
@@ -52,7 +52,7 @@ s32 menuStateGetEnvironment(MenuState* o);
 // Screen 0x79 (the object 0x02119694, ARM).
 // REVISIT: only the function this unit calls (it stores a and b at 0xe8, 0xec and copies the name to 0xf0).
 struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
-    void setItem(s32 a, s32 b, const char* name);
+    void setItem(s32 itemNumber_, s32 itemKind_, const char* name);
 };
 
 // ---- the unit ----
@@ -103,22 +103,22 @@ void ShopListScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout*
     p->rowSpritePos.y = 0x1000;
 }
 
-void ShopListScreen::leave(int arg) {
-    if (arg == 0x79) {
+void ShopListScreen::leave(int nextState) {
+    if (nextState == 0x79) {
         startItem = selected;
         FrontEndMenuItem* it = &menuItems[selected];
         // REVISIT: the item's text word read as the name.
         ((ShopPurchaseConfirmScreen*)stateMachine->getState(0x79))
             ->setItem(it->entryIndex, it->unk_14, (const char*)it->text);
-    } else if (arg == 0x7a) {
+    } else if (nextState == 0x7a) {
         startItem = selected;
     } else {
         startItem = 0;
     }
-    FrontEndMenuScreen::leave(arg);
+    FrontEndMenuScreen::leave(nextState);
 }
 
-void ShopListScreen::addShopItem(FrontEndMenuItems* items, u32 kind, s32 i) {
+void ShopListScreen::addShopItem(FrontEndMenuItems* items, u32 kind, s32 entryIndex) {
     ProfileProgress* coins = Unk_ov003_02117fd0_coins();
     Progression* s = progression;
     u32 env = 0;
@@ -126,24 +126,24 @@ void ShopListScreen::addShopItem(FrontEndMenuItems* items, u32 kind, s32 i) {
     u8 owned = 0;
     const char* name;
     if (kind == 0) {
-        env = getTrackShopEntry(s, i)->unk_00;
-        price = (u16)getTrackShopEntry(s, i)->price;
-        owned = getTrackShopEntry(s, i)->owned;
-        name = getTrackShopEntry(s, i)->name;
+        env = getTrackShopEntry(s, entryIndex)->unk_00;
+        price = (u16)getTrackShopEntry(s, entryIndex)->price;
+        owned = getTrackShopEntry(s, entryIndex)->owned;
+        name = getTrackShopEntry(s, entryIndex)->name;
     } else if (kind == 1) {
-        BlockShopEntry* b = getBlockShopEntry(s, menuStateGetEnvironment(menuState), i);
+        BlockShopEntry* b = getBlockShopEntry(s, menuStateGetEnvironment(menuState), entryIndex);
         env = b->pieceId;
         price = (u16)b->price;
         owned = b->owned;
         name = b->name;
     } else if (kind == 2) {
-        if (getSkinShopEntry(s, i)->notInShop == 1) {
+        if (getSkinShopEntry(s, entryIndex)->notInShop == 1) {
             return;
         }
-        env = getSkinShopEntry(s, i)->unk_00;
-        price = (u16)getSkinShopEntry(s, i)->price;
-        owned = getSkinShopEntry(s, i)->owned;
-        name = getSkinShopEntry(s, i)->name;
+        env = getSkinShopEntry(s, entryIndex)->unk_00;
+        price = (u16)getSkinShopEntry(s, entryIndex)->price;
+        owned = getSkinShopEntry(s, entryIndex)->owned;
+        name = getSkinShopEntry(s, entryIndex)->name;
     }
     u32 id = (env << 3) | kind;
     s32 next = 0x79;
@@ -153,7 +153,7 @@ void ShopListScreen::addShopItem(FrontEndMenuItems* items, u32 kind, s32 i) {
         next = 0x7a;
     }
     FrontEndMenuItem item(name, next, 0, 0, 0, 0);
-    item.entryIndex = i;
+    item.entryIndex = entryIndex;
     item.unk_14 = id;
     char text[12];
     formatString(text, 10, "%dc", price);

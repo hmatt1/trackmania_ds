@@ -40,12 +40,12 @@ MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 BOOL isDifficultyLocked(Progression* p, s32 mode, s32 a);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetListTrack(MenuState* o, int i, s32 v);
-s32 menuStateGetListTrack(MenuState* o, int i);
-void menuStateSetTrackCount(MenuState* o, int n);
-void menuStateSetTrack(MenuState* o, s32 v);
-void menuStateSetDifficulty(MenuState* o, int v);
-void menuStateSetEnvironment(MenuState* o, s32 v);
+void menuStateSetListTrack(MenuState* o, int trackIndex, s32 v);
+s32 menuStateGetListTrack(MenuState* o, int trackIndex);
+void menuStateSetTrackCount(MenuState* o, int trackCount);
+void menuStateSetTrack(MenuState* o, s32 track);
+void menuStateSetDifficulty(MenuState* o, int difficulty);
+void menuStateSetEnvironment(MenuState* o, s32 environment);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
 void frontEndCyclePalette(FrontEndScreen* p);
@@ -74,8 +74,8 @@ struct NetworkGameSetupScreen : FrontEndScreen {
     NetworkGameSetupScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~NetworkGameSetupScreen() {}
-    virtual void enter(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "Frontend/Screen/MultiPlayerTopBG"; }
@@ -92,8 +92,8 @@ static const fx32 s_ys[5] = {FX32_CONST(12), FX32_CONST(41), FX32_CONST(68), FX3
 
 NetworkGameSetupScreen::NetworkGameSetupScreen() : FrontEndScreen(0x37), lastOrderChoice(0) {}
 
-void NetworkGameSetupScreen::enter(int arg) {
-    FrontEndScreen::enter(arg);
+void NetworkGameSetupScreen::enter(int prevState) {
+    FrontEndScreen::enter(prevState);
     modeChoice->setChoice(1);
     timeLimitChoice->setChoice(2);
     pointsChoice->setChoice(4);
@@ -160,7 +160,7 @@ void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(makeBButton(uiSpriteTable, 25));
 }
 
-void NetworkGameSetupScreen::updateScreen(int arg) {
+void NetworkGameSetupScreen::updateScreen(int frames) {
     if (!networkLink->isConnected() || playerMask != networkLink->getPlayerMask()) {
         networkLink->end(0);
         goTo(0x3c, 2, 0, 0, 1);

@@ -30,7 +30,7 @@ void StateMachine::setNextState(int i) {
 
 #include <nitro/code32.h>
 
-void StateMachine::updateCurrent(int arg) {
+void StateMachine::updateCurrent(int frames) {
     if (pending != NULL) {
         GameState* next = pending;
         pending = NULL;
@@ -44,7 +44,7 @@ void StateMachine::updateCurrent(int arg) {
         current = next;
     }
     if (pending == NULL) {
-        current->update(arg);
+        current->update(frames);
     }
     brightnessFadeUpdate(brightnessFade);
 }

@@ -43,8 +43,8 @@ struct ShareHostScreen : FrontEndSavedTrackScreen {
 
     ShareHostScreen();
     virtual ~ShareHostScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/NetworkTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/ShopFourButtonBottomBG"; }
@@ -70,22 +70,22 @@ ShareHostScreen::ShareHostScreen() : FrontEndSavedTrackScreen(0x48), fromSendTra
 
 ShareHostScreen::~ShareHostScreen() {}
 
-void ShareHostScreen::enter(int arg) {
-    fromSendTrack = arg == 0x46;
-    FrontEndSavedTrackScreen::enter(arg);
+void ShareHostScreen::enter(int prevState) {
+    fromSendTrack = prevState == 0x46;
+    FrontEndSavedTrackScreen::enter(prevState);
     prevScreen = 0x38;
     layout.backScreen = prevScreen;
 }
 
-void ShareHostScreen::leave(int arg) {
-    if (arg == 0x49 || arg == 0x46) {
+void ShareHostScreen::leave(int nextState) {
+    if (nextState == 0x49 || nextState == 0x46) {
         FrontEndMenuItem* it = &menuItems[selected];
         // REVISIT: the item's text word read as the name.
         ((DataShareConfirmScreen*)stateMachine->getState(0x49))
             ->setTrack(it->entryIndex, it->unk_14, (const char*)it->text);
         trackToSendRecord = it->entryIndex;
     }
-    FrontEndSavedTrackScreen::leave(arg);
+    FrontEndSavedTrackScreen::leave(nextState);
 }
 
 void ShareHostScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {

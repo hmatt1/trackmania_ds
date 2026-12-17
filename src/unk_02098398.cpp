@@ -58,9 +58,9 @@ struct SavedTrackTransfer : GameState {
 
     SavedTrackTransfer();
     virtual ~SavedTrackTransfer();
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames_);
+    virtual void leave(int nextState);
 };
 
 SavedTrackTransfer::SavedTrackTransfer() : GameState(0x3e, -1), data(0) {
@@ -69,7 +69,7 @@ SavedTrackTransfer::SavedTrackTransfer() : GameState(0x3e, -1), data(0) {
 SavedTrackTransfer::~SavedTrackTransfer() {
 }
 
-void SavedTrackTransfer::enter(int arg) {
+void SavedTrackTransfer::enter(int prevState) {
     data = networkGame->trackData;
     BOOL sender = FALSE;
     if (!networkLink->useWifi) {
@@ -104,7 +104,7 @@ void SavedTrackTransfer::enter(int arg) {
     startDelay = 0;
 }
 
-void SavedTrackTransfer::update(int arg) {
+void SavedTrackTransfer::update(int frames_) {
     u32 size;
     u32 from;
     TrackDataAck have;
@@ -183,6 +183,6 @@ void SavedTrackTransfer::update(int arg) {
     }
 }
 
-void SavedTrackTransfer::leave(int arg) {
+void SavedTrackTransfer::leave(int nextState) {
     data = 0;
 }

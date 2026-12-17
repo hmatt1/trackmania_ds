@@ -358,13 +358,13 @@ BlockShopEntry* getBlockShopEntry(Progression* p, s32 a, s32 b) {
 
 // EVIDENCE: isBlockLocked: the ShopLocks flag of the block with that pieceId; the editor's caller calls it locked
 //   (src/unk_ov002_02101cd0.cpp); 0 with the blocks cheat. Was func_020bce30.
-u8 isBlockLocked(Progression* p, s32 a, u32 id) {
+u8 isBlockLocked(Progression* p, s32 blockIndex, u32 id) {
     if (p->cheats & 4) {
         return 0;
     }
-    for (u32 i = 0; i < p->blockCounts[a]; i++) {
-        if (id == p->blocks[a][i]->pieceId) {
-            return Unk_020bc444_flags()->getBlockLock(a, i);
+    for (u32 i = 0; i < p->blockCounts[blockIndex]; i++) {
+        if (id == p->blocks[blockIndex][i]->pieceId) {
+            return Unk_020bc444_flags()->getBlockLock(blockIndex, i);
         }
     }
     return 0;
@@ -387,21 +387,21 @@ u8 isPuzzleModeOpen(Progression* p) {
     return Unk_020bc444_progress()->trackSaved;
 }
 
-// EVIDENCE: getTrackShopEntry: TrackShop entry i with owned refreshed from ShopLocks. Was func_020bcd98.
-TrackShopEntry* getTrackShopEntry(Progression* p, s32 i) {
-    TrackShopEntry** r = &p->tracks[i];
-    (*r)->owned = Unk_020bc444_flags()->getTrackLock(i) == 0 ? 1 : 0;
+// EVIDENCE: getTrackShopEntry: TrackShop entry trackIndex with owned refreshed from ShopLocks. Was func_020bcd98.
+TrackShopEntry* getTrackShopEntry(Progression* p, s32 trackIndex) {
+    TrackShopEntry** r = &p->tracks[trackIndex];
+    (*r)->owned = Unk_020bc444_flags()->getTrackLock(trackIndex) == 0 ? 1 : 0;
     return *r;
 }
 
-// EVIDENCE: getSkinShopEntry: SkinShop entry i with owned refreshed from ShopLocks. Was func_020bcd48.
-SkinShopEntry* getSkinShopEntry(Progression* p, s32 i) {
+// EVIDENCE: getSkinShopEntry: SkinShop entry skinIndex with owned refreshed from ShopLocks. Was func_020bcd48.
+SkinShopEntry* getSkinShopEntry(Progression* p, s32 skinIndex) {
     BOOL open = TRUE;
-    if (p->skins[i]->notInShop == 0 && Unk_020bc444_flags()->getSkinLock(i) == 0) {
+    if (p->skins[skinIndex]->notInShop == 0 && Unk_020bc444_flags()->getSkinLock(skinIndex) == 0) {
         open = FALSE;
     }
-    p->skins[i]->owned = open == 0 ? 1 : 0;
-    return p->skins[i];
+    p->skins[skinIndex]->owned = open == 0 ? 1 : 0;
+    return p->skins[skinIndex];
 }
 
 // EVIDENCE: isSkinLocked: the ShopLocks flag of skin b + a * 16 (0 with the skins cheat or a notInShop skin); the colour

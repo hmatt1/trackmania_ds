@@ -19,11 +19,11 @@ BOOL yesNoQueryAnsweredYes();
 
 // The overwrite screen (src/unk_020cd1b0.cpp) and SaveGhostQueryScreen (src/unk_020cde64.cpp): only their static functions.
 struct OverwriteQueryScreen {
-    static void setConfirmOverwrite(u8 v);
+    static void setConfirmOverwrite(u8 confirmOverwrite);
     static s32 getChoice();
 };
 struct SaveGhostQueryScreen {
-    static void setEntry(s32 v);
+    static void setEntry(s32 entry);
 };
 
 // ---- the unit ----
@@ -35,8 +35,8 @@ struct SaveGhostQueryScreen {
 struct SaveGhostScreen : SavedTrackScreen {
     SaveGhostScreen();
     virtual ~SaveGhostScreen() {}
-    virtual void enter(int arg);
-    virtual BOOL onItemChosen(u32 i);
+    virtual void enter(int prevState);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual s32 blankSlotEntry();
 };
@@ -46,10 +46,10 @@ SaveGhostScreen::SaveGhostScreen() : SavedTrackScreen(0x72) {
     itemState = 0x77;
 }
 
-void SaveGhostScreen::enter(int arg) {
+void SaveGhostScreen::enter(int prevState) {
     SavedTracks* d = savedTracks;
     SaveGhostQueryScreen::setEntry(-1);
-    if (arg == 0x51 && yesNoQueryAnsweredYes()) {
+    if (prevState == 0x51 && yesNoQueryAnsweredYes()) {
         switch (OverwriteQueryScreen::getChoice()) {
         case 0:
             if (chosenKind == 0) {
@@ -66,11 +66,11 @@ void SaveGhostScreen::enter(int arg) {
             break;
         }
     }
-    SavedTrackScreen::enter(arg);
+    SavedTrackScreen::enter(prevState);
 }
 
-BOOL SaveGhostScreen::onItemChosen(u32 i) {
-    if (hasBlankSlot != 0 && i == 0) {
+BOOL SaveGhostScreen::onItemChosen(u32 itemIndex) {
+    if (hasBlankSlot != 0 && itemIndex == 0) {
         SaveGhostQueryScreen::setEntry(blankSlotEntry());
     } else {
         OverwriteQueryScreen::setConfirmOverwrite(1);

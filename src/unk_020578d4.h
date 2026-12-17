@@ -27,7 +27,7 @@ struct ObjectPool {
     ObjectPool(u32 n, const char* name) : chunkBlocks(n), name(name), usedBlocks(0), heapBlocks(0), blockSize(0) {}
 };
 
-extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 b);
+extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 blockSize);
 extern "C" void poolFree(ObjectPool* pool, void* p, u32 size, u32 b);
 
 // The elements' base (vtable 0x020de1f4; the counted virtual base at +0x14).

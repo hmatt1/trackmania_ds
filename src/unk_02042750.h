@@ -20,9 +20,9 @@ struct GameState {
     GameState(u32 a, s32 b) : index(a), mask(b), loaded(0), unk_0D(0) {}
     virtual ~GameState() {}
     virtual void load(u32 flags);     // EVIDENCE: load: see above (StateMachine::loadAll). Was vf2.
-    virtual void enter(int arg) {}    // EVIDENCE: enter: StateMachine::updateCurrent calls it with the old state. Was vf3.
-    virtual void update(int arg) = 0; // EVIDENCE: update: StateMachine::updateCurrent, each frame. Was vf4.
-    virtual void leave(int arg) {}    // EVIDENCE: leave: StateMachine::updateCurrent calls it with the new state. Was vf5.
+    virtual void enter(int prevState) {}    // EVIDENCE: enter: StateMachine::updateCurrent calls it with the old state. Was vf3.
+    virtual void update(int frames) = 0; // EVIDENCE: update: StateMachine::updateCurrent, each frame. Was vf4.
+    virtual void leave(int nextState) {}    // EVIDENCE: leave: StateMachine::updateCurrent calls it with the new state. Was vf5.
     virtual void unload(u32 flags);   // EVIDENCE: unload: see above (StateMachine::unloadAll). Was vf6.
 
     u32 index;  // index of the object in StateMachine's tables. EVIDENCE: index (addState stores it there). Was unk_04.

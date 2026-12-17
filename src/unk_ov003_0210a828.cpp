@@ -30,7 +30,7 @@ MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void profileSetSoundMode(Profile* p, s32 v);
+void profileSetSoundMode(Profile* p, s32 soundMode);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
 void frontEndCyclePalette(FrontEndScreen* p);
@@ -49,9 +49,9 @@ struct SoundOptionsScreen : FrontEndScreen {
 
     SoundOptionsScreen();
     virtual ~SoundOptionsScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
@@ -71,12 +71,12 @@ SoundOptionsScreen::SoundOptionsScreen() : FrontEndScreen(9), confirmed(0) {}
 
 SoundOptionsScreen::~SoundOptionsScreen() {}
 
-void SoundOptionsScreen::enter(int arg) {
-    FrontEndScreen::enter(arg);
+void SoundOptionsScreen::enter(int prevState) {
+    FrontEndScreen::enter(prevState);
     soundModeChoice->setChoice(Unk_ov003_0210a828_profile()->soundMode);
 }
 
-void SoundOptionsScreen::leave(int arg) {
+void SoundOptionsScreen::leave(int nextState) {
     if (confirmed != 0) {
         Profile* p = Unk_ov003_0210a828_profile();
         profileSetSoundMode(p, soundModeChoice->choice);
@@ -91,10 +91,10 @@ void SoundOptionsScreen::leave(int arg) {
         }
         soundSystem->setSoundMode(mode);
     }
-    FrontEndScreen::leave(arg);
+    FrontEndScreen::leave(nextState);
 }
 
-void SoundOptionsScreen::updateScreen(int arg) {
+void SoundOptionsScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();
     switch (key) {

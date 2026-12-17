@@ -77,7 +77,7 @@ struct Visual2dTileMapContext : VisualContext {
     u8 extendedPalette;  // EVIDENCE: BG2/3 of an extended-BG screen: the palette goes to the BG extended palette (GX_LoadBGExtPltt). Was unk_D8.
     Visual2dMap* map;  // EVIDENCE: the Visual2dMap it draws (the constructor's p). Was unk_DC.
 
-    Visual2dTileMapContext(void* a, Visual2dMap* p);
+    Visual2dTileMapContext(void* a, Visual2dMap* map_);
     virtual ~Visual2dTileMapContext();
 
     static void operator delete(void* p, size_t size) { poolFree(&mapContextPool, p, size, size); }

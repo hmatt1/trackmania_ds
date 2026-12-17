@@ -128,15 +128,15 @@ static inline void Unk_ov003_0211e1b0_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z)
     }
 }
 
-static inline void Unk_ov003_0211e1b0_setLight(GraphicsManagerBase* g, int i, const VecFx32* dir) {
+static inline void Unk_ov003_0211e1b0_setLight(GraphicsManagerBase* g, int lightID, const VecFx32* dir) {
     FxColor color;
-    g->setLight(i, dir, &color);
+    g->setLight(lightID, dir, &color);
 }
 
-static inline void Unk_ov003_0211e1b0_setLightC(GraphicsManagerBase* g, int i, const VecFx32* dir, fx32 r, fx32 gg, fx32 b,
+static inline void Unk_ov003_0211e1b0_setLightC(GraphicsManagerBase* g, int lightID, const VecFx32* dir, fx32 r, fx32 gg, fx32 b,
                                                 fx32 a) {
     FxColor c(r, gg, b, a);
-    g->setLight(i, dir, &c);
+    g->setLight(lightID, dir, &c);
 }
 
 static inline void Unk_ov003_0211e1b0_lookAt(Camera* cam, const VecFx32* eye, const ShopSkinListScreen* self) {
@@ -149,12 +149,12 @@ static inline void Unk_ov003_0211e1b0_lookAt(Camera* cam, const VecFx32* eye, co
 
 ShopSkinListScreen::ShopSkinListScreen(u32 index) : ShopListScreen(index) {}
 
-void ShopSkinListScreen::update(int arg) {
+void ShopSkinListScreen::update(int frames) {
     audioManagerUpdate(audioManager);
     updateBackgroundFades(backgroundFader);
     switch (leaving) {
     case 0:
-        updateScreen(arg);
+        updateScreen(frames);
         break;
     case 1:
         getTitleMenu().ptr->update();
@@ -195,11 +195,11 @@ void ShopSkinListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     layout.backFade = 2;
 }
 
-void ShopSkinListScreen::enter(int arg) {
-    FrontEndMenuScreen::enter(arg);
+void ShopSkinListScreen::enter(int prevState) {
+    FrontEndMenuScreen::enter(prevState);
     removeBackgrounds(backgroundFader, &backgroundFader->screens[1]);
     showBackground(backgroundFader, &backgroundFader->screens[1], NameId<MapNames>(shopSkinBottomBackground), 6);
-    switch (arg) {
+    switch (prevState) {
     case 121:
     case 122:
         return;
@@ -234,8 +234,8 @@ void ShopSkinListScreen::enter(int arg) {
     onSelectionChanged(selected);
 }
 
-void ShopSkinListScreen::leave(int arg) {
-    switch (arg) {
+void ShopSkinListScreen::leave(int nextState) {
+    switch (nextState) {
     case 121:
     case 122:
         break;
@@ -266,7 +266,7 @@ void ShopSkinListScreen::leave(int arg) {
         break;
     }
     }
-    ShopListScreen::leave(arg);
+    ShopListScreen::leave(nextState);
 }
 
 // EVIDENCE: loads "cars/<name>/<skin>/lod<lod>shop" into a Visual3d on the layer (keeping lod 1's and the wheel's
@@ -363,7 +363,7 @@ static inline void Unk_ov003_0211e1b0_ask(ShopSkinListScreen* self, const Unk_02
     self->firstLoad = 0;
 }
 
-void ShopSkinListScreen::onSelectionChanged(int i) {
-    skin = i + 6;
+void ShopSkinListScreen::onSelectionChanged(int itemIndex) {
+    skin = itemIndex + 6;
     Unk_ov003_0211e1b0_ask(this, carNames[car], requestedLod, skin);
 }

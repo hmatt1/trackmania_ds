@@ -62,7 +62,7 @@ struct Visual2dTileMapContextAffine : VisualContext {
     u8* spriteChars;   // which character each sprite got (0xff: none)  // EVIDENCE: 0x100 bytes of 0xff when forSprites. Was unk_78.
     Visual2dMap* map;  // EVIDENCE: the layer element (Visual2dMap) it draws, the constructor's second argument. Was unk_7C, then element.
 
-    Visual2dTileMapContextAffine(void* a, void* b, int c);
+    Visual2dTileMapContextAffine(void* a, void* b, int forSprites_);
     virtual ~Visual2dTileMapContextAffine();
 
     static void operator delete(void* p, size_t size) { poolFree(&affineMapContextPool, p, size, size); }
@@ -111,9 +111,9 @@ static inline bool Unk_02089b20_loaded(const ResourceHandle<MapScreenTable>& t) 
     return ok;
 }
 
-Visual2dTileMapContextAffine::Visual2dTileMapContextAffine(void* a, void* b, int c)
+Visual2dTileMapContextAffine::Visual2dTileMapContextAffine(void* a, void* b, int forSprites_)
     : screen(0), chars(0), palette(0), unk_20(0xfffff), unk_24(0xffffe), vramScreen(0), vramChars(0), offsetReg(0), placed(0),
-      charArea(0), flipped(0), forSprites(c), nextFreeChar(1), spriteChars(0), map((Visual2dMap*)b) {
+      charArea(0), flipped(0), forSprites(forSprites_), nextFreeChar(1), spriteChars(0), map((Visual2dMap*)b) {
     Visual2dMap* e = map;
     u32 bg = e->bgLayer;
     screen = 0;

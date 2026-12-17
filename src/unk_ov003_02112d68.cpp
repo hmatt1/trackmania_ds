@@ -31,7 +31,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-void profileSetCarSkin(Profile* p, u32 i, s32 v);
+void profileSetCarSkin(Profile* p, u32 carSkinIndex, s32 v);
 u32 profileGetCarSkins(Profile* p);
 void keyboardFilterText(char* s);
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
@@ -45,7 +45,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 void frontEndCyclePalette(FrontEndScreen* p);
-void menuStateSetRaceMode(MenuState* o, s32 v);
+void menuStateSetRaceMode(MenuState* o, s32 raceMode);
 
 
 // ---- stand-in for string pool order (matches ROM at 0x02124c4c) ----
@@ -112,9 +112,9 @@ struct NetworkLobbyScreen : FrontEndScreen {
     s32 rowParent[4];  // EVIDENCE: each row's parent index for getParentName/selectParent (updateGameList). Was unk_17C.
 
     NetworkLobbyScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
@@ -227,8 +227,8 @@ void NetworkLobbyScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
 }
 
-void NetworkLobbyScreen::enter(int arg) {
-    FrontEndScreen::enter(arg);
+void NetworkLobbyScreen::enter(int prevState) {
+    FrontEndScreen::enter(prevState);
     slidingOut = 0;
     choice = -1;
     unk_100 = 0;
@@ -265,9 +265,9 @@ void NetworkLobbyScreen::enter(int arg) {
     }
 }
 
-void NetworkLobbyScreen::leave(int arg) {
+void NetworkLobbyScreen::leave(int nextState) {
     graphicsManager->clearSpritePalette(0);
-    FrontEndScreen::leave(arg);
+    FrontEndScreen::leave(nextState);
 }
 
 static inline s32 get_cur_id(Menu* tree) {
@@ -288,14 +288,14 @@ static inline int send_cmd_u32(WirelessLayerBase* n, u32 t) {
     return n->send(&t, 4, 0);
 }
 
-static inline u32 get_8f0(NetworkGame* g, int i) {
-    if (i < 4) {
-        return g->playerCars[i];
+static inline u32 get_8f0(NetworkGame* g, int playerCarIndex) {
+    if (playerCarIndex < 4) {
+        return g->playerCars[playerCarIndex];
     }
     return 0;
 }
 
-void NetworkLobbyScreen::updateScreen(int arg) {
+void NetworkLobbyScreen::updateScreen(int frames) {
     WirelessLayerBase* net = wirelessLayer;
     frontEndCyclePalette(this);
     getTitleMenu()->update();

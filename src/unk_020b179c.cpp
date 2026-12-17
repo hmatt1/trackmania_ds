@@ -48,8 +48,8 @@ static const s32 lapDigitWidths[10] = {10, 8, 11, 11, 12, 11, 11, 9, 10, 10};
 
 // ---- LapCounter ----
 
-static inline fx32 Unk_020b1de4_width(int d) {
-    return (fx32)((lapDigitWidths[d] << 12) + 0.5);
+static inline fx32 Unk_020b1de4_width(int digit) {
+    return (fx32)((lapDigitWidths[digit] << 12) + 0.5);
 }
 
 LapCounter::LapCounter() : shown(1), created(0), lap(-1), lapCount(1), separatorX(0) {
@@ -165,23 +165,23 @@ void LapCounter::update() {
     }
 }
 
-void LapCounter::setLapCount(u32 n) {
+void LapCounter::setLapCount(u32 lapCount_) {
     if (created) {
-        fx32 x = n > 9 ? 0x32000 : 0x21000;
-        if (n >= 10) {
-            u32 d = n % 10;
+        fx32 x = lapCount_ > 9 ? 0x32000 : 0x21000;
+        if (lapCount_ >= 10) {
+            u32 d = lapCount_ % 10;
             x -= Unk_020b1de4_width(d);
             digits[4]->setCell(d);
             digits[4]->setPos(x, 0xb3000);
-            d = n / 10;
+            d = lapCount_ / 10;
             x -= Unk_020b1de4_width(d);
             digits[3]->setCell(d);
             digits[3]->setPos(x, 0xb3000);
         } else {
-            x -= Unk_020b1de4_width(n);
+            x -= Unk_020b1de4_width(lapCount_);
             digits[4]->setPos(x, 0xb3000);
             digits[4]->visible = 0;
-            digits[3]->setCell(n);
+            digits[3]->setCell(lapCount_);
             digits[3]->setPos(x, 0xb3000);
         }
         x -= 0x6000;
@@ -204,6 +204,6 @@ void LapCounter::setLapCount(u32 n) {
                 digits[1]->setPos(x, 0xb3000);
             }
         }
-        lapCount = n;
+        lapCount = lapCount_;
     }
 }

@@ -25,7 +25,7 @@ TriggerPlane::TriggerPlane(const MtxFx43* m) {
     }
 }
 
-void TriggerPlane::recordSide(int i, const VecFx32* v) {
+void TriggerPlane::recordSide(int sideIndex, const VecFx32* v) {
     fx32 d = distance + (fx32)(((fx64)normal.x * v->x + (fx64)normal.y * v->y + (fx64)normal.z * v->z + 0x800) >>
                              FX32_SHIFT);
     fx32 s = 0;
@@ -34,10 +34,10 @@ void TriggerPlane::recordSide(int i, const VecFx32* v) {
     } else if (d > 0) {
         s = FX32_ONE;
     }
-    sides[i] = s;
+    sides[sideIndex] = s;
 }
 
-BOOL TriggerPlane::crossedInside(const VecFx32* v, int i, u8* unused) {
+BOOL TriggerPlane::crossedInside(const VecFx32* v, int sideIndex, u8* unused) {
     fx32 d = distance + (fx32)(((fx64)normal.x * v->x + (fx64)normal.y * v->y + (fx64)normal.z * v->z + 0x800) >>
                              FX32_SHIFT);
     fx32 s = 0;
@@ -46,7 +46,7 @@ BOOL TriggerPlane::crossedInside(const VecFx32* v, int i, u8* unused) {
     } else if (d > 0) {
         s = FX32_ONE;
     }
-    fx32* side = &sides[i];
+    fx32* side = &sides[sideIndex];
     if (s != *side) {
         *side = s;
         if (VEC_Distance(&center, v) <= radius) {

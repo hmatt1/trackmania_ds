@@ -44,7 +44,7 @@ struct FileSystemBase {
 // gets a slot, then lives in registers) and the unlock before each return.
 struct FileSystemLock {
     Mutex* mutex;  // EVIDENCE: the mutex the constructor locks and the destructor unlocks. Was unk_00.
-    FileSystemLock(Mutex* m) : mutex(m) { mutex->lock(); }
+    FileSystemLock(Mutex* mutex_) : mutex(mutex_) { mutex->lock(); }
     ~FileSystemLock() { mutex->unlock(); }
 };
 
@@ -147,7 +147,7 @@ template <class E, class A>
 struct SlotListIter {
     s16 index;  // EVIDENCE: the entry it is at (get returns slots->entries[index]; next/advance follow slots->next). Was unk_04.
     A* slots;  // EVIDENCE: the list's arrays (the lists pass &slots). Was unk_08.
-    SlotListIter(s16 i, A* a) : index(i), slots(a) {}
+    SlotListIter(s16 i, A* slots_) : index(i), slots(slots_) {}
     virtual SlotListIter next(int) {
         index = slots->next[index];
         return SlotListIter(slots->next[index], slots);

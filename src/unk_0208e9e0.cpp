@@ -3,8 +3,8 @@
 // In the next object (from 0x02090c14): 0x020910a4 gives font i of uiFactory, 0x02091090 entry i of a table of
 // 16-byte entries (unk_04: a width), 0x02090de8 makes a node of a kind at a position with an id and keys.
 extern "C" {
-Unk_Ptr<Font> getFont(UiFactory* m, int i);
-UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
+Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex);
+UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 spriteIndex);
 MenuNode* makeButton(UiFactory* m, int kind, u32 id, u32 keys, const Unk_Vec2& pos);
 }
 
@@ -237,20 +237,20 @@ void ChoiceNode::activate() {
 }
 
 // EVIDENCE: sets choice and shows it. Was func_0208ea54.
-void ChoiceNode::setChoice(u32 i) {
-    choice = i;
+void ChoiceNode::setChoice(u32 choice_) {
+    choice = choice_;
     show();
 }
 
-void ChoiceNode::setDisabled(bool a, u8 b) {
+void ChoiceNode::setDisabled(bool a, u8 disabledPalette_) {
     u8 v = a == 0;
     setInputEnabled(v);
     unk_50 = v;
     unk_51 = v;
     if (!a) {
-        b = 0;
+        disabledPalette_ = 0;
     }
-    disabledPalette = b;
+    disabledPalette = disabledPalette_;
     label->setPaletteOffset(disabledPalette);
     valueText->setPaletteOffset(disabledPalette);
 }

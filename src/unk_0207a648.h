@@ -18,8 +18,8 @@ struct ObjVramAllocator {
 };
 
 extern "C" {
-void objVramFree(ObjVramAllocator* p, u32 i);
-u16 objVramAlloc(ObjVramAllocator* p, u32 n);
+void objVramFree(ObjVramAllocator* p, u32 unitIndex);
+u16 objVramAlloc(ObjVramAllocator* p, u32 count);
 void objVramRelease(ObjVramAllocator* p);
 void objVramInit(ObjVramAllocator* p, void* vram, u32 size, int engine);
 }

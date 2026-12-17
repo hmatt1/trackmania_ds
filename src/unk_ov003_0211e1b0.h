@@ -44,15 +44,15 @@ struct ShopSkinListScreen : ShopListScreen {
     ShopSkinListScreen(u32 index);
     // REVISIT: inline for its ARM copies (D1, D0 at the start of the object).
     virtual ~ShopSkinListScreen() {}
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     // Inline (no backgrounds' names): their copies are overlay 3's 0x021189f8 and 0x02118a00, in the object of the
     // derived lists (0x021189d4), which the link keeps; this unit's copies are dropped.
     virtual const char* topScreenBackground() { return 0; }
     virtual const char* bottomScreenBackground() { return 0; }
-    virtual void onSelectionChanged(int i);
+    virtual void onSelectionChanged(int itemIndex);
 
     void updateSkinView();
     void loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin);

@@ -46,7 +46,7 @@ struct Texture : RefCounted {
 // EVIDENCE: a counted pointer to a Texture (addRef in the constructor, release in the destructor). Was Unk_02053f14_Ref.
 struct TextureRef {
     Texture* ptr;
-    TextureRef(Texture* p) : ptr(p) {
+    TextureRef(Texture* ptr_) : ptr(ptr_) {
         if (ptr != 0) {
             ptr->refCount++;
         }

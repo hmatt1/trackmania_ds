@@ -48,12 +48,12 @@ void editorUiSetTrackName(EditorUiView* p, char* name);
 struct FileNameEntryScreen {
     static u8 wasNameCancelled();
     static char* getName();
-    static void setAllowOldName(u8 v);
+    static void setAllowOldName(u8 allowOldName);
     static void setName(const char* name);
 };
 struct OverwriteQueryScreen {
     static void setEntry(s32 entryKind, s32 entry);
-    static void setConfirmOverwrite(u8 v);
+    static void setConfirmOverwrite(u8 confirmOverwrite);
     static s32 getChoice();
 };
 
@@ -77,9 +77,9 @@ static Unk_Vec2 saveTrackAvailableTextPos(0xf7000, 0x50000);
 struct SaveTrackScreen : SavedTrackScreen {
     SaveTrackScreen();
     virtual ~SaveTrackScreen() {}
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual BOOL onItemChosen(u32 i);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual BOOL onItemChosen(u32 itemIndex);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
@@ -99,11 +99,11 @@ inline const char* func_020cabfc_text(const char* name) {
 
 SaveTrackScreen::SaveTrackScreen() : SavedTrackScreen(0x71) {}
 
-void SaveTrackScreen::enter(int arg) {
+void SaveTrackScreen::enter(int prevState) {
     EditorUiView* o = editorUi;
     SavedTracks* d = savedTracks;
     o->saveSlot = -1;
-    if (arg == 0x74) {
+    if (prevState == 0x74) {
         if (FileNameEntryScreen::wasNameCancelled() == 0) {
             if (chosenKind == 0) {
                 editorUiSetTrackName(o, FileNameEntryScreen::getName());
@@ -121,7 +121,7 @@ void SaveTrackScreen::enter(int arg) {
             FileNameEntryScreen::setName("");
             return;
         }
-    } else if (arg == 0x51 && yesNoQueryAnsweredYes()) {
+    } else if (prevState == 0x51 && yesNoQueryAnsweredYes()) {
         switch (OverwriteQueryScreen::getChoice()) {
         case 0:
             if (chosenKind == 0) {
@@ -138,16 +138,16 @@ void SaveTrackScreen::enter(int arg) {
         }
     }
     hasBlankSlot = d->hasFreeSlot();
-    SavedTrackScreen::enter(arg);
+    SavedTrackScreen::enter(prevState);
 }
 
-void SaveTrackScreen::leave(int arg) {
-    SavedTrackScreen::leave(arg);
+void SaveTrackScreen::leave(int nextState) {
+    SavedTrackScreen::leave(nextState);
 }
 
-BOOL SaveTrackScreen::onItemChosen(u32 i) {
-    SavedTrackScreen::onItemChosen(i);
-    if (hasBlankSlot != 0 && i == 0) {
+BOOL SaveTrackScreen::onItemChosen(u32 itemIndex) {
+    SavedTrackScreen::onItemChosen(itemIndex);
+    if (hasBlankSlot != 0 && itemIndex == 0) {
         FileNameEntryScreen::setName(raceTrack->unk_18);
         return 1;
     }

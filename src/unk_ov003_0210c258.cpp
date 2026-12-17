@@ -50,7 +50,7 @@ void DataShareConfirmScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIte
     p->itemStep = FX32_CONST(36);
 }
 
-BOOL DataShareConfirmScreen::onItemChosen(int i) {
+BOOL DataShareConfirmScreen::onItemChosen(int itemIndex) {
     return TRUE;
 }
 

@@ -28,7 +28,7 @@ struct HudTimer {
 
     HudTimer();
     ~HudTimer();
-    void setTime(s32 v);
+    void setTime(s32 seconds);
     void setShown(u8 show);
     void removeSprites();
     void createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
@@ -37,11 +37,11 @@ struct HudTimer {
 extern "C" {
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_Ptr<Font> getFont(UiFactory* m, int i);
+Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void hudTimerResetCells(HudTimer* p);
-void hudTimerResetCellsFor(HudTimer* p, int v);
+void hudTimerResetCellsFor(HudTimer* p, int cellResetFrames);
 }
 
 // ---- the unit ----
@@ -95,13 +95,13 @@ struct HotSeatPanel {
     HotSeatPanel();
     ~HotSeatPanel();
     void updateBar(int i);        // EVIDENCE: sets player i's bar from the time used or the tries. Was func_020b536c.
-    void setTriesLimit(s32 v);    // EVIDENCE: HotSeatRace::enter by tries (triesLimit). Was func_020b554c.
-    void setTimeLimit(s32 v);     // EVIDENCE: HotSeatRace::enter by time (timeLimit). Was func_020b55a4.
+    void setTriesLimit(s32 triesLimit_);    // EVIDENCE: HotSeatRace::enter by tries (triesLimit). Was func_020b554c.
+    void setTimeLimit(s32 timeLimit_);     // EVIDENCE: HotSeatRace::enter by time (timeLimit). Was func_020b55a4.
     void hideMessage();           // EVIDENCE: hides the "HotSeat*" texts (HotSeatRace on a key). Was func_020b55cc.
-    void showNoTries(int i);      // EVIDENCE: "HotSeatNoTries" (HotSeatRace when the tries run out). Was func_020b561c.
-    void showOutOfTime(int i);    // EVIDENCE: "HotSeatTime" (HotSeatRace when the time used reaches the limit).
+    void showNoTries(int playerIndex);      // EVIDENCE: "HotSeatNoTries" (HotSeatRace when the tries run out). Was func_020b561c.
+    void showOutOfTime(int playerIndex);    // EVIDENCE: "HotSeatTime" (HotSeatRace when the time used reaches the limit).
                                   //   Was func_020b5774.
-    void showStart(int i);        // EVIDENCE: "HotSeatStart" with the player's name (each player's turn). Was func_020b58cc.
+    void showStart(int playerIndex);        // EVIDENCE: "HotSeatStart" with the player's name (each player's turn). Was func_020b58cc.
     void hide();                  // EVIDENCE: raceHudHideBottom. Was func_020b5a10.
     void show();                  // EVIDENCE: raceHudShowBottom. Was func_020b5b00.
     void setTries(int i, s32 v);      // EVIDENCE: sets tries[i]. Was func_020b5b30.
@@ -122,7 +122,7 @@ struct HotSeatPanel {
             noTriesText->setVisible(0);
         }
     }
-    void setName(int i);
+    void setName(int playerIndex);
 };
 
 // EVIDENCE: hotSeatPanelText: textTable's text by name ("HotSeatPlayer", "HotSeatStart", ...). Was Unk_020b536c_text.
@@ -131,18 +131,18 @@ static inline const char* hotSeatPanelText(const char* name) {
     return textTableGetText(t, textTableFindId(t, name));
 }
 
-// EVIDENCE: hotSeatPlayerName: the profile's hotSeatNames[i]. Was Unk_020b536c_name.
-static inline const char* hotSeatPlayerName(int i) {
+// EVIDENCE: hotSeatPlayerName: the profile's hotSeatNames[playerIndex]. Was Unk_020b536c_name.
+static inline const char* hotSeatPlayerName(int playerIndex) {
     SaveTables* t = saveTables;
-    return ((Profile*)t->tables[t->profile * 3].table)->hotSeatNames[i];
+    return ((Profile*)t->tables[t->profile * 3].table)->hotSeatNames[playerIndex];
 }
 
-// EVIDENCE: divOrZero: FX_Div, 0 when b is 0. Was Unk_020b536c_div.
-static inline fx32 divOrZero(fx32 a, fx32 b) {
-    if (b == 0) {
+// EVIDENCE: divOrZero: FX_Div, 0 when denom is 0. Was Unk_020b536c_div.
+static inline fx32 divOrZero(fx32 numer, fx32 denom) {
+    if (denom == 0) {
         return 0;
     }
-    return FX_Div(a, b);
+    return FX_Div(numer, denom);
 }
 
 HotSeatPanel::HotSeatPanel()
@@ -418,9 +418,9 @@ void HotSeatPanel::hide() {
     hideTexts();
 }
 
-void HotSeatPanel::setName(int i) {
+void HotSeatPanel::setName(int playerIndex) {
     char buf[256];
-    const char* name = hotSeatPlayerName(i);
+    const char* name = hotSeatPlayerName(playerIndex);
     formatString(buf, sizeof(buf), hotSeatPanelText("HotSeatPlayer"), name);
     playerText->setText(buf);
     playerTextSmall->setText(buf);
@@ -429,11 +429,11 @@ void HotSeatPanel::setName(int i) {
     playerTextSmall->setVisible(wide);
 }
 
-void HotSeatPanel::showStart(int i) {
+void HotSeatPanel::showStart(int playerIndex) {
     char buf[256];
     SaveTables* t = saveTables;
     Profile* rec = (Profile*)t->tables[t->profile * 3].table;
-    formatString(buf, sizeof(buf), hotSeatPanelText("HotSeatPlayer"), rec->hotSeatNames[i]);
+    formatString(buf, sizeof(buf), hotSeatPanelText("HotSeatPlayer"), rec->hotSeatNames[playerIndex]);
     playerText->setText(buf);
     playerTextSmall->setText(buf);
     bool wide = getTextWidth(getFont(uiFactory, 3).ptr, buf) > 0xf2000;
@@ -444,8 +444,8 @@ void HotSeatPanel::showStart(int i) {
     noTriesText->setVisible(0);
 }
 
-void HotSeatPanel::showOutOfTime(int i) {
-    setName(i);
+void HotSeatPanel::showOutOfTime(int playerIndex) {
+    setName(playerIndex);
     startText->setVisible(1);
     timeText->setVisible(0);
     noTriesText->setVisible(0);
@@ -453,8 +453,8 @@ void HotSeatPanel::showOutOfTime(int i) {
     timeText->setVisible(1);
 }
 
-void HotSeatPanel::showNoTries(int i) {
-    setName(i);
+void HotSeatPanel::showNoTries(int playerIndex) {
+    setName(playerIndex);
     startText->setVisible(1);
     timeText->setVisible(0);
     noTriesText->setVisible(0);
@@ -466,14 +466,14 @@ void HotSeatPanel::hideMessage() {
     hideTexts();
 }
 
-void HotSeatPanel::setTimeLimit(s32 v) {
-    timeLimit = v;
+void HotSeatPanel::setTimeLimit(s32 timeLimit_) {
+    timeLimit = timeLimit_;
     triesLimit = 0;
     barScale = FX_Div(timeLimit, 0x48000);
 }
 
-void HotSeatPanel::setTriesLimit(s32 v) {
-    triesLimit = v;
+void HotSeatPanel::setTriesLimit(s32 triesLimit_) {
+    triesLimit = triesLimit_;
     timeLimit = 0;
     fx32 d = (fx32)((triesLimit << FX32_SHIFT) + 0.5);
     barScale = d == 0 ? 0 : FX_Div(0x48000, d);

@@ -37,13 +37,13 @@ struct Input : InputHolder<Input> {
     virtual u16 getPreviousKeys() = 0;
     // EVIDENCE: PadTouchInput: this frame's keys. Was vf7.
     virtual u16 getKeys() = 0;
-    // EVIDENCE: PadTouchInput: mode 2 starts TP_RequestAutoSamplingStart with b samples a frame, other modes stop it.
+    // EVIDENCE: PadTouchInput: mode 2 starts TP_RequestAutoSamplingStart with autoSampleCount_ samples a frame, other modes stop it.
     //   Was vf8.
-    virtual void setTouchMode(int a, int b) = 0;
+    virtual void setTouchMode(int touchMode_, int autoSampleCount_) = 0;
     // EVIDENCE: PadTouchInput: a valid touch was sampled this frame. Was vf9.
     virtual u8 isTouching() = 0;
-    // EVIDENCE: PadTouchInput: the calibrated point i of this frame (-1, -1 with no sampling). Was vf10.
-    virtual void getTouchPoint(int i, s32* x, s32* y) = 0;
+    // EVIDENCE: PadTouchInput: the calibrated point touchPointIndex of this frame (-1, -1 with no sampling). Was vf10.
+    virtual void getTouchPoint(int touchPointIndex, s32* x, s32* y) = 0;
     // EVIDENCE: PadTouchInput: the number of calibrated points of this frame. Was vf11.
     virtual s32 getTouchPointCount() = 0;
     // EVIDENCE: PadTouchInput: touching now and not the last frame. Was vf12.

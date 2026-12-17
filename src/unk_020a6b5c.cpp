@@ -80,24 +80,24 @@ struct gaTrigger : Trigger {
         part.setMatrix(m);
     }
     virtual void vf4(fx32 s) { plane.func_020a68d0(); }
-    virtual void resetPoint(int i, const VecFx32* v) {
-        plane.recordSide(i, v);
-        insideMask &= ~(1 << i);
+    virtual void resetPoint(int sideIndex, const VecFx32* v) {
+        plane.recordSide(sideIndex, v);
+        insideMask &= ~(1 << sideIndex);
     }
-    virtual void testPoint(int i, const VecFx32* v) {
+    virtual void testPoint(int sideIndex, const VecFx32* v) {
         if (enabled) {
-            s32 bit = 1 << i;
+            s32 bit = 1 << sideIndex;
             u8 b = 0;
-            if (plane.crossedInside(v, i, &b)) {
+            if (plane.crossedInside(v, sideIndex, &b)) {
                 if (!(insideMask & bit)) {
-                    part.onEnter(i);
+                    part.onEnter(sideIndex);
                     insideMask |= bit;
                 } else {
-                    part.onStay(i);
+                    part.onStay(sideIndex);
                 }
             } else if (insideMask & bit) {
                 insideMask &= ~bit;
-                part.onLeave(i);
+                part.onLeave(sideIndex);
             }
         } else {
             insideMask = 0;

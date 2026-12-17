@@ -260,65 +260,65 @@ BOOL SlotPool<T, N>::isFull() {
 }
 
 template <class T, int N>
-BOOL SlotPool<T, N>::moveToList(u32 list, u32 i) {
-    if (unlinkSlot(i)) {
-        return linkSlot(list, i);
+BOOL SlotPool<T, N>::moveToList(u32 list, u32 nodeIndex) {
+    if (unlinkSlot(nodeIndex)) {
+        return linkSlot(list, nodeIndex);
     }
     return FALSE;
 }
 
 template <class T, int N>
-u32 SlotPool<T, N>::nextOf(u32 i) {
-    return nodes[i].next;
+u32 SlotPool<T, N>::nextOf(u32 nodeIndex) {
+    return nodes[nodeIndex].next;
 }
 
 template <class T, int N>
-BOOL SlotPool<T, N>::isListEmpty(u32 i) {
-    if (i == nodes[i].next) {
+BOOL SlotPool<T, N>::isListEmpty(u32 nodeIndex) {
+    if (nodeIndex == nodes[nodeIndex].next) {
         return TRUE;
     }
     return FALSE;
 }
 
 template <class T, int N>
-BOOL SlotPool<T, N>::unlinkSlot(u32 i) {
-    if (i < 2) {
+BOOL SlotPool<T, N>::unlinkSlot(u32 nodeIndex) {
+    if (nodeIndex < 2) {
         return FALSE;
     }
-    if (i >= N) {
+    if (nodeIndex >= N) {
         return FALSE;
     }
-    u32 prev = nodes[i].prev;
-    u32 next = nodes[i].next;
+    u32 prev = nodes[nodeIndex].prev;
+    u32 next = nodes[nodeIndex].next;
     if (prev >= N || next >= N) {
         return FALSE;
     }
     nodes[prev].next = next;
     nodes[next].prev = prev;
-    nodes[i].prev = N;
-    nodes[i].next = nodes[i].prev;
+    nodes[nodeIndex].prev = N;
+    nodes[nodeIndex].next = nodes[nodeIndex].prev;
     return TRUE;
 }
 
 template <class T, int N>
-BOOL SlotPool<T, N>::linkSlot(u32 list, u32 i) {
-    if (nodes[i].next != N) {
+BOOL SlotPool<T, N>::linkSlot(u32 list, u32 nodeIndex) {
+    if (nodes[nodeIndex].next != N) {
         return FALSE;
     }
-    if (nodes[i].prev != N) {
+    if (nodes[nodeIndex].prev != N) {
         return FALSE;
     }
-    nodes[nodes[list].next].prev = i;
-    nodes[i].next = nodes[list].next;
-    nodes[i].prev = list;
-    nodes[list].next = i;
+    nodes[nodes[list].next].prev = nodeIndex;
+    nodes[nodeIndex].next = nodes[list].next;
+    nodes[nodeIndex].prev = list;
+    nodes[list].next = nodeIndex;
     return TRUE;
 }
 
 // The previous slot in i's list (src/unk_02063748.cpp's pool).
 template <class T, int N>
-u32 SlotPool<T, N>::prevOf(u32 i) {
-    return nodes[i].prev;
+u32 SlotPool<T, N>::prevOf(u32 nodeIndex) {
+    return nodes[nodeIndex].prev;
 }
 
 // Sorts the list headed by slot `list` by cmp (a merge sort of the circular list, run lengths doubling until one

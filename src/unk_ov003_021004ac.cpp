@@ -24,7 +24,7 @@ extern "C" {
 extern MenuState* menuState;
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetMainMenuItem(MenuState* o, int v);
+void menuStateSetMainMenuItem(MenuState* o, int mainMenuItem);
 }
 
 // ---- the unit ----
@@ -35,12 +35,12 @@ void menuStateSetMainMenuItem(MenuState* o, int v);
 struct MainMenuScreen : FrontEndMenuScreen {
     MainMenuScreen();
     virtual ~MainMenuScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ConceptTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual BOOL onItemChosen(int i);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
@@ -50,17 +50,17 @@ MainMenuScreen::MainMenuScreen() : FrontEndMenuScreen(5) {}
 
 MainMenuScreen::~MainMenuScreen() {}
 
-void MainMenuScreen::enter(int arg) {
-    FrontEndMenuScreen::enter(arg);
+void MainMenuScreen::enter(int prevState) {
+    FrontEndMenuScreen::enter(prevState);
 }
 
-void MainMenuScreen::leave(int arg) {
-    FrontEndMenuScreen::leave(arg);
+void MainMenuScreen::leave(int nextState) {
+    FrontEndMenuScreen::leave(nextState);
     graphicsManager->releaseAllMaps();
 }
 
-void MainMenuScreen::updateScreen(int arg) {
-    FrontEndMenuScreen::updateScreen(arg);
+void MainMenuScreen::updateScreen(int frames) {
+    FrontEndMenuScreen::updateScreen(frames);
 }
 
 void MainMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
@@ -75,9 +75,9 @@ void MainMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout*
     p->itemStep = FX32_CONST(26);
 }
 
-BOOL MainMenuScreen::onItemChosen(int i) {
+BOOL MainMenuScreen::onItemChosen(int itemIndex) {
     MenuState* o = menuState;
-    switch (i) {
+    switch (itemIndex) {
     case 0:
         menuStateSetMainMenuItem(o, 1);
         break;

@@ -31,21 +31,21 @@ extern MenuState* menuState;
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetTimeOfDay(MenuState* o, s32 v);
-void menuStateSetTrack(MenuState* o, s32 v);
-void menuStateSetDifficulty(MenuState* o, int v);
-void menuStateSetEnvironment(MenuState* o, s32 v);
-void menuStateSetRaceMode(MenuState* o, s32 v);
+void menuStateSetTimeOfDay(MenuState* o, s32 timeOfDay);
+void menuStateSetTrack(MenuState* o, s32 track);
+void menuStateSetDifficulty(MenuState* o, int difficulty);
+void menuStateSetEnvironment(MenuState* o, s32 environment);
+void menuStateSetRaceMode(MenuState* o, s32 raceMode);
 BOOL menuStateGetMainMenuItem(MenuState* o);
-void menuStateSetMainMenuItem(MenuState* o, int v);
+void menuStateSetMainMenuItem(MenuState* o, int mainMenuItem);
 
 // the message box (overlay 3, Thumb)
-void messageScreenShowLine2(int v);
+void messageScreenShowLine2(int showLine2);
 void messageScreenSetLine1ByName(const char* name);
-void messageScreenShowLine1(int v);
-void messageScreenShowText(int v);
+void messageScreenShowLine1(int showLine1);
+void messageScreenShowText(int showText);
 void messageScreenSetTitleByName(const char* name);
-void messageScreenShowTitle(int v);
+void messageScreenShowTitle(int showTitle);
 void messageScreenSetNext(int next, int flag);
 }
 
@@ -58,11 +58,11 @@ struct LoadChallengeScreen : FrontEndSavedTrackScreen {
     LoadChallengeScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~LoadChallengeScreen() {}
-    virtual void enter(int arg);
+    virtual void enter(int prevState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/SaveLoadChallengeTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/ShopFourButtonBottomBG"; }
-    virtual BOOL onItemChosen(int i);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual int vf27();
 };
 
@@ -70,8 +70,8 @@ struct LoadChallengeScreen : FrontEndSavedTrackScreen {
 
 LoadChallengeScreen::LoadChallengeScreen() : FrontEndSavedTrackScreen(0x68) {}
 
-void LoadChallengeScreen::enter(int arg) {
-    if (arg == 92) {
+void LoadChallengeScreen::enter(int prevState) {
+    if (prevState == 92) {
         validatedOnly = 1;
     } else {
         validatedOnly = 0;
@@ -103,7 +103,7 @@ void LoadChallengeScreen::enter(int arg) {
         found = FALSE;
     }
     if (validatedOnly != 0 && found == FALSE) {
-        messageScreenSetNext(arg, 0);
+        messageScreenSetNext(prevState, 0);
         messageScreenSetTitleByName("LoadChallengeNoTracksTitle");
         messageScreenSetLine1ByName("LoadChallengeNoTracksMsg");
         messageScreenShowTitle(1);
@@ -113,8 +113,8 @@ void LoadChallengeScreen::enter(int arg) {
         stateMachine->setNextState(150);
         return;
     }
-    FrontEndSavedTrackScreen::enter(arg);
-    if ((arg != 103 && arg != 92) || arg == 104) {
+    FrontEndSavedTrackScreen::enter(prevState);
+    if ((prevState != 103 && prevState != 92) || prevState == 104) {
         prevScreen = 92;
         layout.backScreen = prevScreen;
     }
@@ -125,8 +125,8 @@ void LoadChallengeScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "LoadChallengeButton"));
 }
 
-BOOL LoadChallengeScreen::onItemChosen(int i) {
-    FrontEndMenuItem* it = &menuItems[i];
+BOOL LoadChallengeScreen::onItemChosen(int itemIndex) {
+    FrontEndMenuItem* it = &menuItems[itemIndex];
     raceSetup->trackNumber = it->entryIndex;
     TrackInfo rec;
     savedTracks->getInfo(it->entryIndex, &rec);

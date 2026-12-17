@@ -48,12 +48,12 @@ TrackInfo::TrackInfo()
     authorName[0] = 0;
 }
 
-void TrackInfo::setup(u8 a, u8 b, s32 c, s32 d, s32 e) {
-    lapCount = a;
-    pieceCount = b;
-    environment = (Unk_02093828_04)c;
-    timeOfDay = d;
-    difficulty = e;
+void TrackInfo::setup(u8 lapCount_, u8 pieceCount_, s32 environment_, s32 timeOfDay_, s32 difficulty_) {
+    lapCount = lapCount_;
+    pieceCount = pieceCount_;
+    environment = (Unk_02093828_04)environment_;
+    timeOfDay = timeOfDay_;
+    difficulty = difficulty_;
 }
 
 // Member by member, the two names with memcpy: the implicit copy (`*this = other`) copies them with the source
@@ -105,8 +105,8 @@ void TrackInfo::stampDate() {
 
 // EVIDENCE: the "AuthorTime" key goes through it (trackLoaderLoadTrack); it derives the gold/silver/bronze times.
 //   Was func_02093648.
-void TrackInfo::setAuthorTime(s32 v) {
-    authorTime = v;
+void TrackInfo::setAuthorTime(s32 authorTime_) {
+    authorTime = authorTime_;
     if (authorTime == 0) {
         goldTime = 0;
         silverTime = 0;
@@ -118,12 +118,12 @@ void TrackInfo::setAuthorTime(s32 v) {
     bronzeTime = silverTime + 0x5000;
 }
 
-void TrackInfo::setAuthorRetries(u8 v) {
-    if (v != 0xff) {
-        if (v > 250) {
-            v = 250;
+void TrackInfo::setAuthorRetries(u8 authorRetries_) {
+    if (authorRetries_ != 0xff) {
+        if (authorRetries_ > 250) {
+            authorRetries_ = 250;
         }
-        goldRetries = v + 1;
+        goldRetries = authorRetries_ + 1;
         silverRetries = goldRetries + 1;
         bronzeRetries = silverRetries + 1;
     } else {
@@ -131,17 +131,17 @@ void TrackInfo::setAuthorRetries(u8 v) {
         silverRetries = 0xff;
         bronzeRetries = 0xff;
     }
-    authorRetries = v;
+    authorRetries = authorRetries_;
 }
 
-// EVIDENCE: fills ModeSwitchState (state 0x23) with the mode to enter (a: 0 FrontEndMode, which loads overlay 3,
-//   1 the mode that loads overlay 2 and the race; 3 none), the state to go to after (b) and whether to leave the
-//   current mode (c), and switches to it. Was func_020935ac.
-extern "C" void switchMode(int a, int b, int c) {
+// EVIDENCE: fills ModeSwitchState (state 0x23) with the mode to enter (toMode: 0 FrontEndMode, which loads overlay 3,
+//   1 the mode that loads overlay 2 and the race; 3 none), the state to go to after (nextState) and whether to leave the
+//   current mode (leaveFromMode), and switches to it. Was func_020935ac.
+extern "C" void switchMode(int toMode, int nextState, int leaveFromMode) {
     ModeSwitchState* s = (ModeSwitchState*)stateMachine->getState(0x23);
     s->fromMode = s->toMode;
-    s->toMode = a;
-    s->nextState = b;
-    s->leaveFromMode = c;
+    s->toMode = toMode;
+    s->nextState = nextState;
+    s->leaveFromMode = leaveFromMode;
     stateMachine->setNextState(s->index);
 }

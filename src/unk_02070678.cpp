@@ -20,9 +20,9 @@ Visual2dSprite::Visual2dSprite()
     drawOrder = 200;
 }
 
-Visual2dSprite::Visual2dSprite(const H& a, const H& b, int c, u8 d, int e)
+Visual2dSprite::Visual2dSprite(const H& a, const H& b, int screen_, u8 depth_, int cell_)
     : cellsName(a), paletteName(b), charsName(a), scaleX(FX32_ONE), scaleY(FX32_ONE), x(0), y(0), rotation(0),
-      width(0), height(0), cellCount(0), sequence(0xffff), cell(e), depth(d), flip(0), screen(c), paletteOffset(0),
+      width(0), height(0), cellCount(0), sequence(0xffff), cell(cell_), depth(depth_), flip(0), screen(screen_), paletteOffset(0),
       hasCells(1), hasPalette(1), hasChars(1), hasAnimation(0), unk_4E_4(0), unk_4E_5(0), animated(0), restartAnimation(0) {
     visualType = 2;
     drawOrder = 200;

@@ -75,26 +75,26 @@ MenuState::MenuState() {
 //   (SetTrack), bcf0, bce8 (SetTimeLimit), bce0, bcd8 (SetTries), bcd0, bcc8 (GetTrackCount), bcc0, bcb4
 //   (GetListTrack), bca8, bca0 (SetPlayerCount), bc98, bc90 (SetTimeOfDay), bc88.
 extern "C" {
-void menuStateSetMainMenuItem(MenuState* o, s32 v) { o->mainMenuItem = v; }
+void menuStateSetMainMenuItem(MenuState* o, s32 mainMenuItem) { o->mainMenuItem = mainMenuItem; }
 s32 menuStateGetMainMenuItem(MenuState* o) { return o->mainMenuItem; }
-void menuStateSetRaceMode(MenuState* o, s32 v) { o->raceMode = v; }
+void menuStateSetRaceMode(MenuState* o, s32 raceMode) { o->raceMode = raceMode; }
 s32 menuStateGetRaceMode(MenuState* o) { return o->raceMode; }
-void menuStateSetEnvironment(MenuState* o, s32 v) { o->environment = v; }
+void menuStateSetEnvironment(MenuState* o, s32 environment) { o->environment = environment; }
 s32 menuStateGetEnvironment(MenuState* o) { return o->environment; }
-void menuStateSetDifficulty(MenuState* o, s32 v) { o->difficulty = v; }
+void menuStateSetDifficulty(MenuState* o, s32 difficulty) { o->difficulty = difficulty; }
 s32 menuStateGetDifficulty(MenuState* o) { return o->difficulty; }
-void menuStateSetTrack(MenuState* o, s32 v) { o->track = v; }
+void menuStateSetTrack(MenuState* o, s32 track) { o->track = track; }
 s32 menuStateGetTrack(MenuState* o) { return o->track; }
-void menuStateSetTimeLimit(MenuState* o, s32 v) { o->timeLimit = v; }
+void menuStateSetTimeLimit(MenuState* o, s32 timeLimit) { o->timeLimit = timeLimit; }
 s32 menuStateGetTimeLimit(MenuState* o) { return o->timeLimit; }
-void menuStateSetTries(MenuState* o, s32 v) { o->tries = v; }
+void menuStateSetTries(MenuState* o, s32 tries) { o->tries = tries; }
 s32 menuStateGetTries(MenuState* o) { return o->tries; }
 s32 menuStateGetTrackCount(MenuState* o) { return o->trackCount; }
-void menuStateSetTrackCount(MenuState* o, s32 v) { o->trackCount = v; }
-s32 menuStateGetListTrack(MenuState* o, int i) { return o->tracks[i]; }
-void menuStateSetListTrack(MenuState* o, int i, s32 v) { o->tracks[i] = v; }
-void menuStateSetPlayerCount(MenuState* o, s32 v) { o->playerCount = v; }
+void menuStateSetTrackCount(MenuState* o, s32 trackCount) { o->trackCount = trackCount; }
+s32 menuStateGetListTrack(MenuState* o, int trackIndex) { return o->tracks[trackIndex]; }
+void menuStateSetListTrack(MenuState* o, int trackIndex, s32 v) { o->tracks[trackIndex] = v; }
+void menuStateSetPlayerCount(MenuState* o, s32 playerCount) { o->playerCount = playerCount; }
 s32 menuStateGetPlayerCount(MenuState* o) { return o->playerCount; }
-void menuStateSetTimeOfDay(MenuState* o, s32 v) { o->timeOfDay = v; }
+void menuStateSetTimeOfDay(MenuState* o, s32 timeOfDay) { o->timeOfDay = timeOfDay; }
 s32 menuStateGetTimeOfDay(MenuState* o) { return o->timeOfDay; }
 }

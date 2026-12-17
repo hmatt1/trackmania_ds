@@ -43,9 +43,9 @@ struct ScrollingTextScreen : FrontEndScreen {
 
     ScrollingTextScreen(u32 index);
     ~ScrollingTextScreen() {}
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void makeTexts(std::vector<Unk_0208e034_Link>* texts) = 0;  // makes the texts

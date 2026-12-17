@@ -42,7 +42,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 //   network screens go to it when the connection is lost; OK goes back to 0x34. Was Unk_ov003_02104f90.
 struct NetworkErrorScreen : FrontEndScreen {
     NetworkErrorScreen();
-    virtual void updateScreen(int arg);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
@@ -64,7 +64,7 @@ void NetworkErrorScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
 }
 
-void NetworkErrorScreen::updateScreen(int arg) {
+void NetworkErrorScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     s32 r = getItemMenu().ptr->update();
     if (!wirelessLayer->isMultiBootChild() && r == 1000) {

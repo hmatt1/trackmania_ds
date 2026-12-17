@@ -33,13 +33,13 @@ Unk_Ptr<MenuNode> toNodePtr(TextNode* p);
 MenuNode* makeSubtitle(UiSpriteTable* p, const char* s);
 void updateRace(RaceTrack* p);
 
-void getGhostFinishTimes(s32* a, s32* b, s32* c);
+void getGhostFinishTimes(s32* bronze, s32* silver, s32* gold);
 void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize);
-void raceHudSetGhostChoice(RaceHud* p, u32 i);
-void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
+void raceHudSetGhostChoice(RaceHud* p, u32 ghostChoice);
+void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
 void raceHudShowTop(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
-void raceHudHideTop(RaceHud* p);
+void raceHudHideTop(RaceHud* race);
 void raceHudHideBottom(RaceHud* p);
 void raceTrackResetWithHud(RaceTrack* p);
 }
@@ -55,20 +55,20 @@ struct GhostSelectScreen : MenuScreen {
     GhostSelectScreen();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
     virtual ~GhostSelectScreen() {}
-    virtual void enter(int arg);
-    virtual void update(int arg);
-    virtual void leave(int arg);
+    virtual void enter(int prevState);
+    virtual void update(int frames);
+    virtual void leave(int nextState);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void addGhostItem(const char* name, s32 a, fx32 time, MenuItems* items);
+    virtual void addGhostItem(const char* name, s32 sprite, fx32 time, MenuItems* items);
 
     void formatGhostTime(fx32 time, char* buf);
 };
 
 GhostSelectScreen::GhostSelectScreen() : MenuScreen(0x58), chosenGhost(0) {}
 
-void GhostSelectScreen::enter(int arg) {
-    MenuScreen::enter(arg);
+void GhostSelectScreen::enter(int prevState) {
+    MenuScreen::enter(prevState);
     RaceHud* p = raceHud;
     raceHudHideTop(p);
     raceHudHideBottom(p);
@@ -79,7 +79,7 @@ void GhostSelectScreen::enter(int arg) {
     }
 }
 
-void GhostSelectScreen::leave(int arg) {
+void GhostSelectScreen::leave(int nextState) {
     u32 mask = 0;
     switch (selected) {
     case 0:
@@ -110,12 +110,12 @@ void GhostSelectScreen::leave(int arg) {
     raceHudShowBottom(p);
     raceTrackResetWithHud(raceTrack);
     chosenGhost = selected;
-    MenuScreen::leave(arg);
+    MenuScreen::leave(nextState);
 }
 
-void GhostSelectScreen::update(int arg) {
+void GhostSelectScreen::update(int frames) {
     updateRace(raceTrack);
-    MenuScreen::update(arg);
+    MenuScreen::update(frames);
 }
 
 void GhostSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -158,21 +158,21 @@ void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
 
 // EVIDENCE: adds one ghost's item (its name, e.g. "GhostGold", and its time through formatGhostTime) to the list;
 //   vf15 calls it five times. Was vf28.
-void GhostSelectScreen::addGhostItem(const char* name, s32 a, fx32 time, MenuItems* items) {
+void GhostSelectScreen::addGhostItem(const char* name, s32 sprite, fx32 time, MenuItems* items) {
     s32 b = 87;
     if (raceSetup->mode == 3) {
         b = 89;
     }
     char buf[12];
     MenuItem item(name, b, 0, 0);
-    item.sprite = a;
+    item.sprite = sprite;
     item.spritePos.x = FX32_CONST(20);
     item.spritePos.y = FX32_CONST(19);
     formatGhostTime(time, buf);
     copyString(item.extraText, buf);
     item.extraTextPos.x = FX32_CONST(46);
     item.extraTextPos.y = 0;
-    if (a == 145 || a == 0) {
+    if (sprite == 145 || sprite == 0) {
         item.hasExtraText = 0;
     } else {
         item.hasExtraText = 1;

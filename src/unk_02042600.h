@@ -17,7 +17,7 @@ struct CardBackupBase {
     virtual u32 getSize();
     virtual u32 read(u32 src, void* dst, u32 len);
     virtual int write(u32 a, void* buf, u32 n);
-    virtual void setBusy(u8 v);
+    virtual void setBusy(u8 busy_);
 };
 
 // The tables of the game's progression and shops (src/unk_020bc444.cpp reads them from the scripts
@@ -138,27 +138,27 @@ struct SaveWriter {
     u32 crc;  // EVIDENCE: the CRC-like register each written bit goes into (init: 1). Was unk_24.
     u32 bitsWritten;  // EVIDENCE: writeByteBits counts every bit (and the markers' 16). Was unk_28.
 
-    SaveWriter(u32 c, u32 d) : buffer(NULL), crcPolynomial(0x04c11db7) { init(0x200, 0x3a44, 0x100, c, d); }
-    void init(u32 size, u16 a, u32 b, u32 c, u32 d) {
+    SaveWriter(u32 cardOffset, u32 bytesLeft) : buffer(NULL), crcPolynomial(0x04c11db7) { init(0x200, 0x3a44, 0x100, cardOffset, bytesLeft); }
+    void init(u32 size, u16 blockMarker_, u32 blockSize_, u32 cardOffset_, u32 bytesLeft_) {
         delete[] buffer;
         bitPos = 0;
         bufferBits = size << 3;
-        blockMarker = a;
-        blockSize = b;
-        cardOffset = c;
+        blockMarker = blockMarker_;
+        blockSize = blockSize_;
+        cardOffset = cardOffset_;
         failed = 0;
         crc = 1;
         bitsWritten = 0;
-        bytesLeft = d;
+        bytesLeft = bytesLeft_;
         buffer = new u8[size];
         memset(buffer, 0, size);
     }
     BOOL flush();
     void writeBits(u32 value, u32 n);
-    void writeByteBits(u8 value, u32 n);
-    // EVIDENCE: writeByteBits(p[i], 8) for n bytes (the profile's playTime, the saved track's buffer). ARM:
+    void writeByteBits(u8 value, u32 count);
+    // EVIDENCE: writeByteBits(p[i], 8) for count bytes (the profile's playTime, the saved track's buffer). ARM:
     //   src/unk_020cb8b8.cpp. Was func_020cc4f4.
-    void writeBytes(const void* p, u32 n);
+    void writeBytes(const void* p, u32 count);
 };
 
 // EVIDENCE: SaveReader: SaveTables::load hands it to each table's load, which reads its fields through readBits (the same
@@ -183,11 +183,11 @@ struct SaveReader {
     u32 bitsRead;  // EVIDENCE: every bit read (load: the table's size). Was unk_38.
 
     SaveReader() : buffer(NULL), crcPolynomial(0x04c11db7) {}
-    void init(u32 size, u16 a, u32 b, u32 c, u32 d);
+    void init(u32 size, u16 blockMarker_, u32 blockSize_, u32 cardOffset_, u32 bytesLeft_);
     void readBlockHeader();
-    u32 readBits(u32 n);
-    // EVIDENCE: p[i] = readBits(8) for n bytes (as writeBytes). ARM: src/unk_020cb8b8.cpp. Was func_020cc728.
-    void readBytes(u32 n, void* p);
+    u32 readBits(u32 count);
+    // EVIDENCE: p[i] = readBits(8) for count bytes (as writeBytes). ARM: src/unk_020cb8b8.cpp. Was func_020cc728.
+    void readBytes(u32 count, void* p);
 };
 
 // ---- SavedTracks and the objects of SaveTables (vtables 0x020dd2e0, 0x020dd2f0) ----
@@ -228,15 +228,15 @@ struct TrackInfo {
     TrackInfo();
     // EVIDENCE: sets lapCount, pieceCount, environment, timeOfDay and difficulty in one call (the track editor's start:
     //   1, 0, the environment, the time of day, 2). Was func_02093808.
-    void setup(u8 a, u8 b, s32 c, s32 d, s32 e);
+    void setup(u8 lapCount_, u8 pieceCount_, s32 environment_, s32 timeOfDay_, s32 difficulty_);
     void copyFrom(const TrackInfo& other);
     BOOL isValidated();
     void stampDate();
-    void setAuthorTime(s32 v);
-    // EVIDENCE: authorRetries = v (at most 250) and the gold/silver/bronze retries v + 1, + 2, + 3 (0xff: none); the
+    void setAuthorTime(s32 authorTime_);
+    // EVIDENCE: authorRetries = authorRetries_ (at most 250) and the gold/silver/bronze retries authorRetries_ + 1, + 2, + 3 (0xff: none); the
     //   result screen calls it with the retries of the editor's platform test drive, as setAuthorTime with the time.
     //   Was func_020935fc.
-    void setAuthorRetries(u8 v);
+    void setAuthorRetries(u8 authorRetries_);
 
     u8 lapCount;  // EVIDENCE: the "LapCount" key (trackLoaderLoadTrack). Was unk_00.
     // EVIDENCE: 1 a platform track, 0 a race track: isValidated wants authorRetries or authorTime by it, the result
@@ -286,10 +286,10 @@ struct SavedTracks {
         return b;
     }
 
-    // n bits from buf at bitPos, the first one lowest.
-    u32 readBits(const u8* buf, u32 n) {
+    // count bits from buf at bitPos, the first one lowest.
+    u32 readBits(const u8* buf, u32 count) {
         u32 v = 0;
-        for (u32 i = 0; i < n; i++) {
+        for (u32 i = 0; i < count; i++) {
             v |= readBit(buf) << i;
         }
         return v;
@@ -301,9 +301,9 @@ struct SavedTracks {
     void deleteTrack(int a);
     int repairCopy();
     int writeTrack();
-    void storeTrack(int a, u32 n, const u8* src);
+    void storeTrack(int a, u32 pendingSize_, const u8* src);
     u8* readCopy(int a, u16* size, s32* error, u8 second);
-    u8* readTrack(int a, u16* size, s32* error);
+    u8* readTrack(int repairSlot_, u16* size, s32* error);
     void getInfo(int a, TrackInfo* out);
     u8 getPieceCount(int a);
     s32 getEnvironment(int a);
@@ -495,10 +495,10 @@ struct ShopLocks : SaveTable {
     virtual u32 vf5();
     u8 getBlockLock(u32 i, u32 j);
     void setBlockLock(u32 i, u32 j, u8 v);
-    u8 getTrackLock(u32 i);
-    void setTrackLock(u32 i, u8 v);
-    u8 getSkinLock(u32 i);
-    void setSkinLock(u32 i, u8 v);
+    u8 getTrackLock(u32 trackIndex);
+    void setTrackLock(u32 trackIndex, u8 v);
+    u8 getSkinLock(u32 skinIndex);
+    void setSkinLock(u32 skinIndex, u8 v);
 
     u8 blockLocks[3][64];  // EVIDENCE: blockLocks: getBlockLock/setBlockLock. Was unk_06.
     u8 trackLocks[48];     // EVIDENCE: trackLocks: getTrackLock/setTrackLock. Was unk_C6.

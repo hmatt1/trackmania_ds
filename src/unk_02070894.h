@@ -54,11 +54,11 @@ struct Visual2dSprite : Visual {
     u8 restartAnimation : 1;  // EVIDENCE: drawAnimation sets frame 0 and clears it. Was unk_4E_7.
 
     Visual2dSprite();
-    Visual2dSprite(const H& a, const H& b, int c, u8 d, int e);
+    Visual2dSprite(const H& a, const H& b, int screen_, u8 depth_, int cell_);
     virtual ~Visual2dSprite();
-    void setPaletteName(const H& h);
-    void setCharsName(const H& h);
-    void setCellsName(const H& h);
+    void setPaletteName(const H& paletteName_);
+    void setCharsName(const H& charsName_);
+    void setCellsName(const H& cellsName_);
     // EVIDENCE: returns depth (the graphics manager sorts its sprites by it). Was getUnk4A.
     int getDepth() const { return depth; }
     // REVISIT: inline setters, from the order of the stores in src/unk_020cdfec.cpp (the values are read before the
@@ -69,9 +69,9 @@ struct Visual2dSprite : Visual {
         y = b;
     }
     // EVIDENCE: sets cell and clears animated (a still cell). Was setUnk46.
-    void setCell(u16 v) {
+    void setCell(u16 cell_) {
         animated = 0;
-        cell = v;
+        cell = cell_;
     }
     // EVIDENCE: makes (once) the Visual2dSpriteContextFast that draws this sprite (src/unk_02046e5c.h). Was getUnk0C.
     Visual2dSpriteContextFast* getContext();

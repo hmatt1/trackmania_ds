@@ -100,7 +100,7 @@ struct VehicleConfig {
     void getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* rear, fx32* frontRadius,
                    fx32* rearRadius);
     void updateCars();
-    BOOL getSurfaceParams(int i, SurfaceParams* out);
+    BOOL getSurfaceParams(int surfaceParamIndex, SurfaceParams* out);
 };
 
 // EVIDENCE: the one VehicleConfig (src/unk_02091efc.cpp news it once and deletes it); every caller of
@@ -342,12 +342,12 @@ void VehicleConfig::updateCars() {
 }
 #include <nitro/codereset.h>
 
-// EVIDENCE: copies surfaceParams[i] out, returns whether the script had that surface; used by the car code
+// EVIDENCE: copies surfaceParams[surfaceParamIndex] out, returns whether the script had that surface; used by the car code
 //   (src/unk_020a58ac.cpp) to scale its friction/steer numbers. Was func_020a863c.
-BOOL VehicleConfig::getSurfaceParams(int i, SurfaceParams* out) {
-    if (i == -1) {
+BOOL VehicleConfig::getSurfaceParams(int surfaceParamIndex, SurfaceParams* out) {
+    if (surfaceParamIndex == -1) {
         return FALSE;
     }
-    *out = surfaceParams[i];
+    *out = surfaceParams[surfaceParamIndex];
     return out->loaded;
 }

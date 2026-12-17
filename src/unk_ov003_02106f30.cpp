@@ -120,9 +120,9 @@ struct ReceiveTrackScreen : FrontEndScreen {
 
     ReceiveTrackScreen();
     virtual ~ReceiveTrackScreen();
-    virtual void enter(int arg);
-    virtual void leave(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void leave(int nextState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
@@ -148,9 +148,9 @@ ReceiveTrackScreen::ReceiveTrackScreen() : FrontEndScreen(0x47), trackData(0), c
 
 ReceiveTrackScreen::~ReceiveTrackScreen() {}
 
-void ReceiveTrackScreen::enter(int arg) {
-    FrontEndScreen::enter(arg);
-    if (arg == 0x4a) {
+void ReceiveTrackScreen::enter(int prevState) {
+    FrontEndScreen::enter(prevState);
+    if (prevState == 0x4a) {
         if (!ShareNameEntryScreen::wasNameRejected()) {
             SavedTracks* s = savedTracks;
             s->setPackedTrackName(trackData, (const u8*)ShareNameEntryScreen::getEnteredName());
@@ -176,9 +176,9 @@ void ReceiveTrackScreen::enter(int arg) {
     trackData = new u8[0x800];
 }
 
-void ReceiveTrackScreen::leave(int arg) {
-    FrontEndScreen::leave(arg);
-    if (arg != 0x4a) {
+void ReceiveTrackScreen::leave(int nextState) {
+    FrontEndScreen::leave(nextState);
+    if (nextState != 0x4a) {
         delete[] trackData;
         trackData = 0;
     }
@@ -241,7 +241,7 @@ const char* ReceiveTrackScreen::bottomScreenBackground() {
 
 static void Unk_ov003_02106f30_wait(ReceiveTrackScreen* s);
 
-void ReceiveTrackScreen::updateScreen(int arg) {
+void ReceiveTrackScreen::updateScreen(int frames) {
     WirelessLayerBase* w = wirelessLayer;
     frontEndCyclePalette(this);
     getTitleMenu().ptr->update();

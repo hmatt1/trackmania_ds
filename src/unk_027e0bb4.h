@@ -85,7 +85,7 @@ extern "C" {
 extern PlayerManager* playerManager;
 
 PlayerView* playerManagerGetLocalPlayer(PlayerManager* self);
-PlayerView* playerManagerGetGhost(PlayerManager* self, u32 i);
+PlayerView* playerManagerGetGhost(PlayerManager* self, u32 ghostIndex);
 }
 
 #endif

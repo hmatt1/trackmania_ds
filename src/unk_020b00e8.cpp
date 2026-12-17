@@ -214,10 +214,10 @@ extern "C" void keyboardFilterText(char* s) {
 
 // EVIDENCE: sets keyboardLocked (keys then play the error sound), and the space key's sound; the name entry screens
 //   lock at the most characters and unlock when one is deleted. Was func_020b06f4.
-extern "C" void keyboardSetLocked(OnScreenKeyboard* p, int v) {
+extern "C" void keyboardSetLocked(OnScreenKeyboard* p, int keyboardLocked_) {
     SoundEffectNames* sfx = soundEffectNamesGetInstance();
-    keyboardLocked = v;
-    if (v != 0) {
+    keyboardLocked = keyboardLocked_;
+    if (keyboardLocked_ != 0) {
         p->spaceKey->selectSound = sfx->menuError;
     } else {
         p->spaceKey->selectSound = sfx->menuKeypress;

@@ -161,7 +161,7 @@ struct CarWheel {
     s32 surface;  // EVIDENCE: the SurfaceType of the ray's first hit (updateWheels); updateSurface counts them.
                   //   Was unk_44.
 
-    CarWheel(const FxVec3& a, const FxVec3& b, s32 v30, s32 v34, s32 v3C, s32 v40);
+    CarWheel(const FxVec3& visualPos_, const FxVec3& physicsPos_, s32 travel_, s32 radius_, s32 visualTravelMin_, s32 visualTravelMax_);
     ~CarWheel();
     void reset();
     void spin(fx32 speed);
@@ -193,8 +193,8 @@ struct PlayerCarView {
     // EVIDENCE: wheel i's matrix (with its roll), whether it touches, its surface and visual compression, kept
     //   by PlayerCar for wheels[i] (CarPhysics::updateWheels). Was func_0210bfb8.
     void setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
-    // EVIDENCE: wheel i's matrix without the roll, which PlayerCar copies to hubs[i]. Was func_0210c00c.
-    void setHubMatrix(int i, const MtxFx43* m);
+    // EVIDENCE: wheel hubMatrixIndex's matrix without the roll, which PlayerCar copies to hubs[hubMatrixIndex]. Was func_0210c00c.
+    void setHubMatrix(int hubMatrixIndex, const MtxFx43* m);
 };
 
 // Overlay 2's object at gearbox (its destructor 0x02112ef8): the fields main uses. The class and the evidence for

@@ -46,9 +46,9 @@ static inline void Unk_ov003_0210e594_setClear(GraphicsManagerBase* g, fx32 r, f
     g->setClearColor(&c);
 }
 
-static inline void Unk_ov003_0210e594_setLight(GraphicsManagerBase* g, int i, const VecFx32* dir) {
+static inline void Unk_ov003_0210e594_setLight(GraphicsManagerBase* g, int lightID, const VecFx32* dir) {
     FxColor color;
-    g->setLight(i, dir, &color);
+    g->setLight(lightID, dir, &color);
 }
 
 CarViewerScreen::CarViewerScreen(u32 index) : GameState(index, 1) {
@@ -57,7 +57,7 @@ CarViewerScreen::CarViewerScreen(u32 index) : GameState(index, 1) {
 
 CarViewerScreen::~CarViewerScreen() {}
 
-void CarViewerScreen::enter(int arg) {
+void CarViewerScreen::enter(int prevState) {
     GraphicsManagerBase* g = graphicsManager;
     savedDisplayMode = g->getDisplayMode();
     g->setMainOnBottom(1);
@@ -92,7 +92,7 @@ void CarViewerScreen::enter(int arg) {
     skipModelRelease = 1;
 }
 
-void CarViewerScreen::leave(int arg) {
+void CarViewerScreen::leave(int nextState) {
     if (layer != 0) {
         layer->removeVisual(model);
         Layer* l = layer;
@@ -145,10 +145,10 @@ void CarViewerScreen::loadCarModel(Unk_020069b8& name, s32 a, s32 b) {
 
 // EVIDENCE: asks for a car: loaded at once the first time, else after a fade out (update loads it). Was
 //   func_0210df58.
-void CarViewerScreen::requestCar(const Unk_020069b8& name, s32 a, s32 b) {
+void CarViewerScreen::requestCar(const Unk_020069b8& name, s32 requestedLod_, s32 requestedSkin_) {
     requestedCar = name;
-    requestedLod = a;
-    requestedSkin = b;
+    requestedLod = requestedLod_;
+    requestedSkin = requestedSkin_;
     if (!firstLoad) {
         brightnessFadeStart(brightnessFade, 0x1000, 0, 1, 1, 0xf6, 0xf6);
         loadPending = 1;
@@ -159,7 +159,7 @@ void CarViewerScreen::requestCar(const Unk_020069b8& name, s32 a, s32 b) {
     firstLoad = 0;
 }
 
-void CarViewerScreen::update(int arg) {
+void CarViewerScreen::update(int frames) {
     audioManagerUpdate(audioManager);
     if (loadPending) {
         if (!brightnessFade->fading) {

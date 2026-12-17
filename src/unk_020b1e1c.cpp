@@ -63,12 +63,12 @@ HudMessages::~HudMessages() {
 #include <nitro/code32.h>
 
 // EVIDENCE: RaceHud's bottomTree (0x6f8) and topTree (0x6f4). Were func_020b21ac, func_020b218c.
-extern "C" Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* p) {
-    return Unk_020b1454_layer(p, 0x6f8);
+extern "C" Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* race) {
+    return Unk_020b1454_layer(race, 0x6f8);
 }
 
-extern "C" Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* p) {
-    return Unk_020b1454_layer(p, 0x6f4);
+extern "C" Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* race) {
+    return Unk_020b1454_layer(race, 0x6f4);
 }
 
 #include <nitro/codereset.h>

@@ -35,10 +35,10 @@ extern "C" {
 extern MenuState* menuState;
 
 void saveScreenStart(int a, int b, int c, int d);
-SkinShopEntry* getSkinShopEntry(Progression* s, s32 i);
+SkinShopEntry* getSkinShopEntry(Progression* s, s32 skinIndex);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetEnvironment(MenuState* o, s32 v);
+void menuStateSetEnvironment(MenuState* o, s32 environment);
 }
 
 // ---- the unit ----

@@ -49,7 +49,7 @@ struct ProfileMenuScreen : FrontEndMenuScreen {
     ProfileMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~ProfileMenuScreen() {}
-    virtual void leave(int arg);
+    virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
@@ -61,9 +61,9 @@ struct ProfileMenuScreen : FrontEndMenuScreen {
 
 ProfileMenuScreen::ProfileMenuScreen() : FrontEndMenuScreen(0x87) {}
 
-void ProfileMenuScreen::leave(int arg) {
-    FrontEndMenuScreen::leave(arg);
-    if (arg == 8) {
+void ProfileMenuScreen::leave(int nextState) {
+    FrontEndMenuScreen::leave(nextState);
+    if (nextState == 8) {
         SaveTables* q = saveTables;
         nameEntryScreenSetName(((ProfileView*)q->tables[q->profile * 3].table)->name);
     }

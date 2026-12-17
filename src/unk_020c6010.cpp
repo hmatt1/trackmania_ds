@@ -27,7 +27,7 @@ extern "C" {
 extern UiFactory* uiFactory;
 extern NetworkGame* networkGame;
 
-Unk_Ptr<Font> getFont(UiFactory* m, int i);
+Unk_Ptr<Font> getFont(UiFactory* m, int fontIndex);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -35,7 +35,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void raceHudShowCountdownBacking(RaceHud* p, int v);
+void raceHudShowCountdownBacking(RaceHud* p, int showCountdown);
 }
 
 // A counter of overlay 2's (84 bytes; its functions are overlay 2's: 0x0210f04c constructs it, 0x0210efa0 destroys
@@ -45,8 +45,8 @@ struct HudTimer {
 
     HudTimer();
     ~HudTimer();
-    void setTime(s32 v);
-    void setDashes(int v);
+    void setTime(s32 seconds);
+    void setDashes(int dashes_);
     void setShown(u8 show);
     void removeSprites();
     void createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
@@ -86,17 +86,17 @@ struct NetworkPanel {
     void update();              // EVIDENCE: raceHudUpdate; bestTimes into bestTimers. Was func_020c63b4.
     s32 getBestTime(int i);     // EVIDENCE: returns bestTimes[i]. Was func_020c63a8.
     void setBestTime(int i, s32 v);  // EVIDENCE: NetworkRace::update, a player's better finish time. Was func_020c639c.
-    void setTimeLeft(s32 v);    // EVIDENCE: NetworkRace::update passes its time left (timeLeft). Was func_020c6374.
-    void setScore(s32 v);       // EVIDENCE: the local player's points (networkGame->points[...]). Was func_020c62fc.
+    void setTimeLeft(s32 limitValue);    // EVIDENCE: NetworkRace::update passes its time left (timeLeft). Was func_020c6374.
+    void setScore(s32 score_);       // EVIDENCE: the local player's points (networkGame->points[...]). Was func_020c62fc.
     void show();                // EVIDENCE: raceHudShowBottom. Was func_020c6260.
     void hide();                // EVIDENCE: raceHudHideBottom. Was func_020c6168.
     void showRetired();         // EVIDENCE: shows retiredText (NetworkRace::retire). Was func_020c6140.
-    void setFinished(u8 v);     // EVIDENCE: shows completeText and waitText; NetworkRace passes 1 at the finish. Was func_020c60c8.
+    void setFinished(u8 finished_);     // EVIDENCE: shows completeText and waitText; NetworkRace passes 1 at the finish. Was func_020c60c8.
     void setEndCountdown(fx32 v);  // EVIDENCE: the two digits of NetworkRace's 15-second countdown (endCountdown) after a
                                    //   player's finish. Was func_020c6010.
 
-    void setLimit(s32 v) {
-        limitValue = v;
+    void setLimit(s32 limitValue_) {
+        limitValue = limitValue_;
         limitTimer.setTime(limitValue);
         limitTimer.setShown(shown);
     }
@@ -264,12 +264,12 @@ void NetworkPanel::setBestTime(int i, s32 v) {
     bestTimes[i] = v;
 }
 
-void NetworkPanel::setTimeLeft(s32 v) {
-    setLimit(v);
+void NetworkPanel::setTimeLeft(s32 limitValue) {
+    setLimit(limitValue);
 }
 
-void NetworkPanel::setScore(s32 v) {
-    score = v;
+void NetworkPanel::setScore(s32 score_) {
+    score = score_;
     updatePoints();
 }
 
@@ -325,13 +325,13 @@ void NetworkPanel::showRetired() {
     }
 }
 
-void NetworkPanel::setFinished(u8 v) {
-    finished = v;
+void NetworkPanel::setFinished(u8 finished_) {
+    finished = finished_;
     if (waitText.ptr != 0) {
-        waitText->setVisible(v && shown);
+        waitText->setVisible(finished_ && shown);
     }
     if (completeText.ptr != 0) {
-        completeText->setVisible(v && shown);
+        completeText->setVisible(finished_ && shown);
     }
 }
 

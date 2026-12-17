@@ -64,8 +64,8 @@ struct LanguageSelectScreen : FrontEndScreen {
 
     LanguageSelectScreen();
     virtual ~LanguageSelectScreen();
-    virtual void enter(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
@@ -123,10 +123,10 @@ LanguageSelectScreen::LanguageSelectScreen() : FrontEndScreen(7) {
 
 LanguageSelectScreen::~LanguageSelectScreen() {}
 
-void LanguageSelectScreen::enter(int arg) {
-    enteredFrom = arg;
+void LanguageSelectScreen::enter(int prevState) {
+    enteredFrom = prevState;
     language = currentLanguageIndex();
-    FrontEndScreen::enter(arg);
+    FrontEndScreen::enter(prevState);
 }
 
 void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -153,7 +153,7 @@ void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     showLanguage();
 }
 
-void LanguageSelectScreen::updateScreen(int arg) {
+void LanguageSelectScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     Unk_Ptr<Menu> b = getItemMenu();
     if (padDisabledFrames != 0 && --padDisabledFrames == 0) {

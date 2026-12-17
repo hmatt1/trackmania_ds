@@ -33,7 +33,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 void saveScreenStart(int a, int b, int c, int d);
 
 // the profile record's (the save tables' first object of a profile, src/unk_020af860.cpp)
-void profileSetInUse(Profile* p, u8 v);
+void profileSetInUse(Profile* p, u8 inUse);
 void profileSetLanguage(Profile* p, s32 v);
 
 // REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd.
@@ -61,11 +61,11 @@ struct ProfileSlotMenuScreen : FrontEndMenuScreen {
     ProfileSlotMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~ProfileSlotMenuScreen() {}
-    virtual void enter(int arg);
+    virtual void enter(int prevState);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual BOOL onItemChosen(int i);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 
     static void setSlot(u8 profile);
@@ -100,9 +100,9 @@ static inline s32 Unk_ov003_0211e1fc_free(SaveTables* q) {
 
 ProfileSlotMenuScreen::ProfileSlotMenuScreen() : FrontEndMenuScreen(0x91), slot(0) {}
 
-void ProfileSlotMenuScreen::enter(int arg) {
-    FrontEndMenuScreen::enter(arg);
-    if (arg == 8 && saveTables->isDirty() && !nameEntryScreenWasCancelled()) {
+void ProfileSlotMenuScreen::enter(int prevState) {
+    FrontEndMenuScreen::enter(prevState);
+    if (prevState == 8 && saveTables->isDirty() && !nameEntryScreenWasCancelled()) {
         TextTable* t = textTable;
         profileSetInUse((Profile*)UNK_OV003_0211E1FC_REC(saveTables, 0), 1);
         profileSetLanguage((Profile*)UNK_OV003_0211E1FC_REC(saveTables, 0), t->language);
@@ -125,9 +125,9 @@ void ProfileSlotMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
     p->wraps = 1;
 }
 
-BOOL ProfileSlotMenuScreen::onItemChosen(int i) {
+BOOL ProfileSlotMenuScreen::onItemChosen(int itemIndex) {
     SaveTables* q = saveTables;
-    switch (i) {
+    switch (itemIndex) {
     case 0: {
         q->profile = slot;
         Profile* rec = (Profile*)UNK_OV003_0211E1FC_REC(q, 0);

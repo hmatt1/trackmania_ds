@@ -320,11 +320,11 @@ BOOL trackPieceIsMultilap(TrackPiece* e);
 void trackPieceUpdateMarkers(TrackPiece* e);
 void trackPieceCreatePillars(TrackPiece* e);
 void trackPieceUpdatePillars(TrackPiece* e, VecFx32* v, BOOL a);
-void trackPieceUpdateTransform(TrackPiece* e);
-void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& key);
-void trackPieceSetCollision(TrackPiece* e, int a);
+void trackPieceUpdateTransform(TrackPiece* piece);
+void trackPieceLoadModel(TrackPiece* piece, const NameId<GraphicsNames>& key);
+void trackPieceSetCollision(TrackPiece* e, int collisionEnabled);
 void trackPieceUpdateCentre(TrackPiece* e);
-void trackPieceSetPosition(TrackPiece* e, VecFx32* pos);
+void trackPieceSetPosition(TrackPiece* piece, VecFx32* pos);
 }
 
 // ---- functions in reverse ROM order ----
@@ -406,37 +406,37 @@ TrackPiece::~TrackPiece() {
 
 // EVIDENCE: sets position and gridPos, builds modelPath "Tracks/<env>/<name>" (the balloon/zeppelin variants by
 //   TrackScene), reloads the model if needed and updates its pillars. Was func_ov002_021096e8.
-extern "C" void trackPieceSetPosition(TrackPiece* e, VecFx32* pos) {
+extern "C" void trackPieceSetPosition(TrackPiece* piece, VecFx32* pos) {
     VecFx32 oldPos;
-    oldPos.x = e->position.x;
-    oldPos.y = e->position.y;
-    oldPos.z = e->position.z;
-    e->position.x = pos->x;
-    e->position.y = pos->y;
-    e->position.z = pos->z;
-    e->gridPos.x = FX_Div(e->position.x, FX32_CONST(32)) >> 12;
-    e->gridPos.y = FX_Div(e->position.y, FX32_CONST(8)) >> 12;
-    e->gridPos.z = FX_Div(e->position.z, FX32_CONST(32)) >> 12;
+    oldPos.x = piece->position.x;
+    oldPos.y = piece->position.y;
+    oldPos.z = piece->position.z;
+    piece->position.x = pos->x;
+    piece->position.y = pos->y;
+    piece->position.z = pos->z;
+    piece->gridPos.x = FX_Div(piece->position.x, FX32_CONST(32)) >> 12;
+    piece->gridPos.y = FX_Div(piece->position.y, FX32_CONST(8)) >> 12;
+    piece->gridPos.z = FX_Div(piece->position.z, FX32_CONST(32)) >> 12;
 
     bool raised = true;
-    e->modelPath = "Tracks/";
-    e->modelPath += raceSetupGetEnvironmentShortName(raceSetup);
-    e->modelPath += "/";
-    if (e->id == -1) {
-        e->modelPath += std::string("TestArrow");
-        e->hasLowModel = 0;
-        if (e->model.ptr == 0) {
-            trackPieceLoadModel(e, NameId<GraphicsNames>(e->modelPath.c_str()));
+    piece->modelPath = "Tracks/";
+    piece->modelPath += raceSetupGetEnvironmentShortName(raceSetup);
+    piece->modelPath += "/";
+    if (piece->id == -1) {
+        piece->modelPath += std::string("TestArrow");
+        piece->hasLowModel = 0;
+        if (piece->model.ptr == 0) {
+            trackPieceLoadModel(piece, NameId<GraphicsNames>(piece->modelPath.c_str()));
         }
-        trackPieceUpdateTransform(e);
+        trackPieceUpdateTransform(piece);
         return;
     }
-    TrackPieceInfoView* entry = trackPieceCatalog->getPiece(e->id);
-    if (e->position.y <= FX32_CONST(1) || entry->name2 == 0) {
+    TrackPieceInfoView* entry = trackPieceCatalog->getPiece(piece->id);
+    if (piece->position.y <= FX32_CONST(1) || entry->name2 == 0) {
         if (entry->name1 != 0) {
-            e->modelPath += std::string(entry->name1);
+            piece->modelPath += std::string(entry->name1);
         } else {
-            e->modelPath += std::string(entry->name2);
+            piece->modelPath += std::string(entry->name2);
         }
         raised = false;
     } else {
@@ -444,47 +444,47 @@ extern "C" void trackPieceSetPosition(TrackPiece* e, VecFx32* pos) {
         if (stricmp(entry->name2, "balloon") == 0) {
             s32 v = g->balloonVariant;
             if (v == 1) {
-                e->modelPath += "balloonF";
+                piece->modelPath += "balloonF";
             } else if (v == 2) {
-                e->modelPath += "balloonFB";
+                piece->modelPath += "balloonFB";
             } else {
-                e->modelPath += "balloon";
+                piece->modelPath += "balloon";
             }
         } else if (stricmp(entry->name2, "zeppelin") == 0) {
             s32 v = g->balloonVariant;
             if (v == 1) {
-                e->modelPath += "zeppelinF";
+                piece->modelPath += "zeppelinF";
             } else if (v == 2) {
-                e->modelPath += "zeppelinFB";
+                piece->modelPath += "zeppelinFB";
             } else {
-                e->modelPath += "zeppelin";
+                piece->modelPath += "zeppelin";
             }
         } else {
-            e->modelPath += std::string(entry->name2);
+            piece->modelPath += std::string(entry->name2);
         }
     }
 
-    if (e->raised != raised || e->lowModelPath.empty()) {
-        e->lowModelPath = e->modelPath + "_low";
-        e->hasLowModel = graphicsManager->modelExists(NameId<GraphicsNames>(e->lowModelPath.c_str()));
-        if (!e->hasLowModel) {
-            e->lowModelPath.clear();
+    if (piece->raised != raised || piece->lowModelPath.empty()) {
+        piece->lowModelPath = piece->modelPath + "_low";
+        piece->hasLowModel = graphicsManager->modelExists(NameId<GraphicsNames>(piece->lowModelPath.c_str()));
+        if (!piece->hasLowModel) {
+            piece->lowModelPath.clear();
         }
     }
-    if (e->model.ptr == 0 || raised != e->raised) {
-        trackPieceLoadModel(e, NameId<GraphicsNames>(e->modelPath.c_str()));
+    if (piece->model.ptr == 0 || raised != piece->raised) {
+        trackPieceLoadModel(piece, NameId<GraphicsNames>(piece->modelPath.c_str()));
     }
-    e->raised = raised;
-    trackPieceUpdateTransform(e);
-    if (trackPieceCatalog->hasCombo(e->id)) {
+    piece->raised = raised;
+    trackPieceUpdateTransform(piece);
+    if (trackPieceCatalog->hasCombo(piece->id)) {
         for (int i = 0; i < 4; i++) {
-            if (e->pillars[i] != 0) {
-                e->pillars[i]->position.x = e->position.x;
-                e->pillars[i]->position.z = e->position.z;
-                trackPieceUpdateTransform(e->pillars[i]);
+            if (piece->pillars[i] != 0) {
+                piece->pillars[i]->position.x = piece->position.x;
+                piece->pillars[i]->position.z = piece->position.z;
+                trackPieceUpdateTransform(piece->pillars[i]);
             }
         }
-        trackPieceUpdatePillars(e, &oldPos, FALSE);
+        trackPieceUpdatePillars(piece, &oldPos, FALSE);
     }
 }
 
@@ -497,65 +497,65 @@ struct Unk_0210a098_MtxBox {
 
 // EVIDENCE: turns rotation one step (dir != 0: back) and the models' and pillars' matrices with it. Was
 //   func_ov002_02109394.
-extern "C" void trackPieceRotate(TrackPiece* e, int dir) {
-    e->rotation = (dir != 0 ? --e->rotation : ++e->rotation) & 3;
-    fx32 angle = s_unk_0212b654[e->rotation];
+extern "C" void trackPieceRotate(TrackPiece* piece, int dir) {
+    piece->rotation = (dir != 0 ? --piece->rotation : ++piece->rotation) & 3;
+    fx32 angle = s_unk_0212b654[piece->rotation];
     Unk_0210a098_MtxBox mb;
-    mb.p = &e->model.ptr->matrix;
+    mb.p = &piece->model.ptr->matrix;
     Unk_0210a098_rotY(mb.p, angle);
-    if (e->lowModel.ptr != 0) {
-        MI_CpuCopyFast(&e->model.ptr->matrix, &e->lowModel.ptr->matrix, sizeof(MtxFx43));
+    if (piece->lowModel.ptr != 0) {
+        MI_CpuCopyFast(&piece->model.ptr->matrix, &piece->lowModel.ptr->matrix, sizeof(MtxFx43));
     }
-    if (e->arrow.ptr != 0) {
-        fx32 angle = s_unk_0212b654[e->rotation];
+    if (piece->arrow.ptr != 0) {
+        fx32 angle = s_unk_0212b654[piece->rotation];
         Unk_0210a098_MtxBox mb;
-        mb.p = &e->arrow.ptr->matrix;
+        mb.p = &piece->arrow.ptr->matrix;
         Unk_0210a098_rotY(mb.p, angle);
     }
-    if (e->arch.ptr != 0) {
-        fx32 angle = s_unk_0212b654[e->rotation];
+    if (piece->arch.ptr != 0) {
+        fx32 angle = s_unk_0212b654[piece->rotation];
         Unk_0210a098_MtxBox mb;
-        mb.p = &e->arch.ptr->matrix;
+        mb.p = &piece->arch.ptr->matrix;
         Unk_0210a098_rotY(mb.p, angle);
     }
     for (int i = 0; i < 4; i++) {
-        if (e->pillars[i] != 0) {
-            trackPieceRotate(e->pillars[i], dir);
+        if (piece->pillars[i] != 0) {
+            trackPieceRotate(piece->pillars[i], dir);
         }
     }
-    trackPieceUpdateTransform(e);
+    trackPieceUpdateTransform(piece);
 }
 
 // EVIDENCE: sets rotation, position and gridPos and every model's matrix at once. Was func_ov002_021090bc.
-extern "C" void trackPiecePlace(TrackPiece* e, u8 rot, VecFx32* pos) {
-    e->rotation = rot;
-    e->position.x = pos->x;
-    e->position.y = pos->y;
-    e->position.z = pos->z;
-    e->gridPos.x = FX_Div(e->position.x, FX32_CONST(32)) >> 12;
-    e->gridPos.y = FX_Div(e->position.y, FX32_CONST(8)) >> 12;
-    e->gridPos.z = FX_Div(e->position.z, FX32_CONST(32)) >> 12;
+extern "C" void trackPiecePlace(TrackPiece* piece, u8 rot, VecFx32* pos) {
+    piece->rotation = rot;
+    piece->position.x = pos->x;
+    piece->position.y = pos->y;
+    piece->position.z = pos->z;
+    piece->gridPos.x = FX_Div(piece->position.x, FX32_CONST(32)) >> 12;
+    piece->gridPos.y = FX_Div(piece->position.y, FX32_CONST(8)) >> 12;
+    piece->gridPos.z = FX_Div(piece->position.z, FX32_CONST(32)) >> 12;
     MtxFx43 mtx;
-    Unk_0210a098_rotY(&mtx, s_unk_0212b654[e->rotation]);
+    Unk_0210a098_rotY(&mtx, s_unk_0212b654[piece->rotation]);
     mtx._30 = pos->x;
     mtx._31 = pos->y;
     mtx._32 = pos->z;
-    MI_CpuCopyFast(&mtx, &e->model.ptr->matrix, sizeof(MtxFx43));
-    trackPieceUpdateTransform(e);
-    if (e->lowModel.ptr != 0) {
-        MI_CpuCopyFast(&e->model.ptr->matrix, &e->lowModel.ptr->matrix, sizeof(MtxFx43));
+    MI_CpuCopyFast(&mtx, &piece->model.ptr->matrix, sizeof(MtxFx43));
+    trackPieceUpdateTransform(piece);
+    if (piece->lowModel.ptr != 0) {
+        MI_CpuCopyFast(&piece->model.ptr->matrix, &piece->lowModel.ptr->matrix, sizeof(MtxFx43));
     }
-    if (e->arrow.ptr != 0) {
-        MI_CpuCopyFast(&mtx, &e->arrow.ptr->matrix, sizeof(MtxFx43));
+    if (piece->arrow.ptr != 0) {
+        MI_CpuCopyFast(&mtx, &piece->arrow.ptr->matrix, sizeof(MtxFx43));
     }
-    if (e->arch.ptr != 0) {
-        MI_CpuCopyFast(&mtx, &e->arch.ptr->matrix, sizeof(MtxFx43));
+    if (piece->arch.ptr != 0) {
+        MI_CpuCopyFast(&mtx, &piece->arch.ptr->matrix, sizeof(MtxFx43));
     }
     for (int i = 0; i < 4; i++) {
-        if (e->pillars[i] != 0) {
-            fx32 y = ((TrackPieceView*)e->pillars[i])->getModel()->matrix._31;
+        if (piece->pillars[i] != 0) {
+            fx32 y = ((TrackPieceView*)piece->pillars[i])->getModel()->matrix._31;
             mtx._31 = y;
-            MI_CpuCopyFast(&mtx, &((TrackPieceView*)e->pillars[i])->getModel()->matrix, sizeof(MtxFx43));
+            MI_CpuCopyFast(&mtx, &((TrackPieceView*)piece->pillars[i])->getModel()->matrix, sizeof(MtxFx43));
         }
     }
 }
@@ -605,14 +605,14 @@ extern "C" void trackPieceUpdateCentre(TrackPiece* e) {
     }
 }
 
-// EVIDENCE: adds (a != 0) or removes the piece's collision mesh in the collision world (createTrimesh/addShape/removeShape), and its
+// EVIDENCE: adds (collisionEnabled != 0) or removes the piece's collision mesh in the collision world (createTrimesh/addShape/removeShape), and its
 //   pillars'. Was func_ov002_02108b6c.
-extern "C" void trackPieceSetCollision(TrackPiece* e, int a) {
-    if (a == e->collisionEnabled) {
+extern "C" void trackPieceSetCollision(TrackPiece* e, int collisionEnabled) {
+    if (collisionEnabled == e->collisionEnabled) {
         return;
     }
     CollisionWorldBase* phys = CollisionWorldBase::s_instance;
-    e->collisionEnabled = a;
+    e->collisionEnabled = collisionEnabled;
     if (e->collisionEnabled) {
         if (e->collision == 0) {
             e->collision = (TrimeshPrimitive*)phys->createTrimesh(NameId<GraphicsNames>(e->dupCollisionName), (u32)-1);
@@ -626,7 +626,7 @@ extern "C" void trackPieceSetCollision(TrackPiece* e, int a) {
     if (e->pillars[0] != 0) {
         for (int i = 0; i < 4; i++) {
             if (e->pillars[i] != 0) {
-                trackPieceSetCollision(e->pillars[i], a);
+                trackPieceSetCollision(e->pillars[i], collisionEnabled);
             }
         }
     }
@@ -634,8 +634,8 @@ extern "C" void trackPieceSetCollision(TrackPiece* e, int a) {
 
 // EVIDENCE: trackPieceLoadModel of the piece's own modelPath; EditorTestDrive::startTestDrive calls it on the start
 //   piece before handing its model to the scene. Was func_ov002_02108b28.
-extern "C" void trackPieceReloadModel(TrackPiece* e) {
-    trackPieceLoadModel(e, NameId<GraphicsNames>(e->modelPath.c_str()));
+extern "C" void trackPieceReloadModel(TrackPiece* piece) {
+    trackPieceLoadModel(piece, NameId<GraphicsNames>(piece->modelPath.c_str()));
 }
 
 // REVISIT: graphicsManager read through an inline (match only): written out, `gfx` is given earlier and r4..r7 rotate
@@ -646,67 +646,67 @@ static inline GraphicsManagerBase* Unk_0210a098_gfx() {
 
 // EVIDENCE: replaces model (and lowModel) by new visuals of key / lowModelPath, turned by rotation. Was
 //   func_ov002_0210859c.
-extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& key) {
+extern "C" void trackPieceLoadModel(TrackPiece* piece, const NameId<GraphicsNames>& key) {
     Layer* layer = application->getLayer(1);
-    if (e->model.ptr != 0) {
-        layer->removeVisual(e->model.ptr);
-        e->model = 0;
+    if (piece->model.ptr != 0) {
+        layer->removeVisual(piece->model.ptr);
+        piece->model = 0;
     }
-    if (e->lowModel.ptr != 0) {
-        layer->removeVisual(e->lowModel.ptr);
-        e->lowModel = 0;
+    if (piece->lowModel.ptr != 0) {
+        layer->removeVisual(piece->lowModel.ptr);
+        piece->lowModel = 0;
     }
     s32 env = raceSetup->environment;
     GraphicsManagerBase* gfx = Unk_0210a098_gfx();
-    e->cull = 1;
+    piece->cull = 1;
     for (int i = 0; i < 6; i++) {
-        if (e->id == s_unk_0212b674[env][i]) {
-            e->cull = 0;
+        if (piece->id == s_unk_0212b674[env][i]) {
+            piece->cull = 0;
         }
     }
-    u8 flag = e->cull;
-    e->model = new (visual3dPool) Visual3d();
-    setModel(e->model.ptr, key);
-    e->model.ptr->drawOrder = s_unk_0212b650[0];
-    e->model.ptr->visible = 0;
-    e->model.ptr->cull = flag;
-    Unk_0210a098_rotY(&e->model.ptr->matrix, s_unk_0212b654[e->rotation]);
-    trackPieceUpdateTransform(e);
-    layer->addVisual(e->model.ptr);
+    u8 flag = piece->cull;
+    piece->model = new (visual3dPool) Visual3d();
+    setModel(piece->model.ptr, key);
+    piece->model.ptr->drawOrder = s_unk_0212b650[0];
+    piece->model.ptr->visible = 0;
+    piece->model.ptr->cull = flag;
+    Unk_0210a098_rotY(&piece->model.ptr->matrix, s_unk_0212b654[piece->rotation]);
+    trackPieceUpdateTransform(piece);
+    layer->addVisual(piece->model.ptr);
     gfx->loadModel(key, FALSE);
-    gfx->makeVisual3dContext(e->model.ptr);
-    if (e->hasLowModel) {
-        e->lowModel = new (visual3dPool) Visual3d();
-        setModel(e->lowModel.ptr, NameId<GraphicsNames>(e->lowModelPath.c_str()));
-        e->lowModel.ptr->drawOrder = s_unk_0212b650[1];
-        MI_CpuCopyFast(&e->model.ptr->matrix, &e->lowModel.ptr->matrix, sizeof(MtxFx43));
-        e->lowModel.ptr->visible = 1;
-        e->lowModel.ptr->cull = flag;
-        layer->addVisual(e->lowModel.ptr);
-        gfx->loadModel(NameId<GraphicsNames>(e->lowModelPath.c_str()), FALSE);
-        gfx->makeVisual3dContext(e->lowModel.ptr);
+    gfx->makeVisual3dContext(piece->model.ptr);
+    if (piece->hasLowModel) {
+        piece->lowModel = new (visual3dPool) Visual3d();
+        setModel(piece->lowModel.ptr, NameId<GraphicsNames>(piece->lowModelPath.c_str()));
+        piece->lowModel.ptr->drawOrder = s_unk_0212b650[1];
+        MI_CpuCopyFast(&piece->model.ptr->matrix, &piece->lowModel.ptr->matrix, sizeof(MtxFx43));
+        piece->lowModel.ptr->visible = 1;
+        piece->lowModel.ptr->cull = flag;
+        layer->addVisual(piece->lowModel.ptr);
+        gfx->loadModel(NameId<GraphicsNames>(piece->lowModelPath.c_str()), FALSE);
+        gfx->makeVisual3dContext(piece->lowModel.ptr);
     } else {
-        e->model.ptr->visible = 1;
+        piece->model.ptr->visible = 1;
     }
 }
 
 // EVIDENCE: switches the piece (and its pillars) to collision variant a: loads the CollisionMesh "<modelPath><a>_dup"
 //   (the "_dup.hzc" files trackLoaderListFiles lists) and names it in dupCollisionName. Was func_ov002_02108438.
-extern "C" void trackPieceSetDupCollision(TrackPiece* e, int a) {
+extern "C" void trackPieceSetDupCollision(TrackPiece* e, int dupIndex) {
     if (e->id == -1) {
         return;
     }
     trackPieceSetCollision(e, 0);
-    e->dupIndex = a;
+    e->dupIndex = dupIndex;
     char buf[128];
-    snprintf(buf, 127, "%s%d_dup", e->modelPath.c_str(), a);
+    snprintf(buf, 127, "%s%d_dup", e->modelPath.c_str(), dupIndex);
     Singleton<ResourceTable<CollisionMeshTable> >::getInstance()->get(
         NameId<GraphicsNames>(buf), false);
     e->dupCollisionName.assign(buf);
     if (e->pillars[0] != 0) {
         for (int i = 0; i < 4; i++) {
             if (e->pillars[i] != 0) {
-                trackPieceSetDupCollision(e->pillars[i], a);
+                trackPieceSetDupCollision(e->pillars[i], dupIndex);
             }
         }
     }
@@ -715,23 +715,23 @@ extern "C" void trackPieceSetDupCollision(TrackPiece* e, int a) {
 // EVIDENCE: sets the detail level a: the models' draw order (s_unk_0212b650[a]) and their unk_10 flags (model or
 //   lowModel by level); RaceTrack sets 0 for the near pieces and 1.. by distance (raceTrackSetDetailLevels). Was
 //   trackPieceSetDetailLevel.
-extern "C" void trackPieceSetDetailLevel(TrackPiece* e, int a, u8 b) {
-    u8 v = s_unk_0212b650[a];
+extern "C" void trackPieceSetDetailLevel(TrackPiece* e, int detailLevel, u8 b) {
+    u8 v = s_unk_0212b650[detailLevel];
     e->model.ptr->drawOrder = v;
     if (e->lowModel.ptr != 0) {
         e->lowModel.ptr->drawOrder = v + b;
     }
-    e->detailLevel = a;
-    if (!e->hasLowModel && a == 1) {
+    e->detailLevel = detailLevel;
+    if (!e->hasLowModel && detailLevel == 1) {
         e->model.ptr->visible = 1;
         return;
     }
-    if (a == 1 || a == 2) {
+    if (detailLevel == 1 || detailLevel == 2) {
         e->model.ptr->visible = 0;
         if (e->lowModel.ptr != 0) {
             e->lowModel.ptr->visible = 1;
         }
-    } else if (a == 0) {
+    } else if (detailLevel == 0) {
         e->model.ptr->visible = 1;
         if (e->lowModel.ptr != 0) {
             e->lowModel.ptr->visible = 0;
@@ -744,67 +744,67 @@ extern "C" void trackPieceSetDetailLevel(TrackPiece* e, int a, u8 b) {
     }
 }
 
-// EVIDENCE: turns off the low model's useAmbient/useDiffuse and sets useAlpha to a with alpha 30 (a) or 31: the
+// EVIDENCE: turns off the low model's useAmbient/useDiffuse and sets useAlpha to useAlpha with alpha 30 (useAlpha) or 31: the
 //   model's materials are drawn with polygon alpha 30 (just translucent) when a; the race's detail pass gives 1 to the
 //   (up to 3) farthest pieces of detailPieces and 0 to the others. Why those pieces are drawn translucent is not
 //   known. Was func_ov002_02108330.
-extern "C" void trackPieceSetLowModelTranslucent(TrackPiece* e, bool a) {
+extern "C" void trackPieceSetLowModelTranslucent(TrackPiece* e, bool useAlpha) {
     Visual3d* p = e->lowModel.ptr;
     if (p == 0) {
         return;
     }
     p->useAmbient = 0;
     p->useDiffuse = 0;
-    p->useAlpha = a;
-    e->lowModel.ptr->alpha = a ? 30 : 31;
+    p->useAlpha = useAlpha;
+    e->lowModel.ptr->alpha = useAlpha ? 30 : 31;
 }
 
 // EVIDENCE: puts the model's matrix at position plus the shape's offset for its size and rotation, then the markers,
 //   the low model and the inverse matrix inverseMatrix. Was func_ov002_02107ca4.
-extern "C" void trackPieceUpdateTransform(TrackPiece* e) {
-    TrackPieceShape* shape = trackPieceCatalog->getShape(e->shapeId);
+extern "C" void trackPieceUpdateTransform(TrackPiece* piece) {
+    TrackPieceShape* shape = trackPieceCatalog->getShape(piece->shapeId);
     if (shape->sx == 1 && shape->sz == 1) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position;
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position;
     } else if (shape->sx == 1 && shape->sz == 2) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_00[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_00[piece->rotation];
     } else if (shape->sx == 1 && shape->sz == 3) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_01[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_01[piece->rotation];
     } else if (shape->sx == 1 && shape->sz == 6) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_02[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_02[piece->rotation];
     } else if (shape->sx == 2 && shape->sz == 1) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_03[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_03[piece->rotation];
     } else if (shape->sx == 2 && shape->sz == 2) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_04[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_04[piece->rotation];
     } else if (shape->sx == 2 && shape->sz == 3) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_05[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_05[piece->rotation];
     } else if (shape->sx == 3 && shape->sz == 1) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_08[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_08[piece->rotation];
     } else if (shape->sx == 3 && shape->sz == 2) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_07[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_07[piece->rotation];
     } else if (shape->sx == 3 && shape->sz == 3) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_06[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_06[piece->rotation];
     } else if (shape->sx == 4 && shape->sz == 2) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_09[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_09[piece->rotation];
     } else if (shape->sx == 4 && shape->sz == 3) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_10[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_10[piece->rotation];
     } else if (shape->sx == 4 && shape->sz == 4) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_11[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_11[piece->rotation];
     } else if (shape->sx == 5 && shape->sz == 5) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_12[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_12[piece->rotation];
     } else if (shape->sx == 7 && shape->sz == 4) {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position + s_off_13[e->rotation];
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position + s_off_13[piece->rotation];
     } else {
-        *(TrackPieceVec*)&e->model.ptr->matrix._30 = e->position;
+        *(TrackPieceVec*)&piece->model.ptr->matrix._30 = piece->position;
     }
-    if (e->id != -1) {
-        trackPieceUpdateMarkers(e);
+    if (piece->id != -1) {
+        trackPieceUpdateMarkers(piece);
     }
-    if (e->lowModel.ptr != 0) {
-        MI_CpuCopyFast(&e->model.ptr->matrix, &e->lowModel.ptr->matrix, sizeof(MtxFx43));
+    if (piece->lowModel.ptr != 0) {
+        MI_CpuCopyFast(&piece->model.ptr->matrix, &piece->lowModel.ptr->matrix, sizeof(MtxFx43));
     }
-    MI_CpuCopyFast(&e->model.ptr->matrix, &e->inverseMatrix, sizeof(MtxFx43));
-    MTX_Inverse43(&e->inverseMatrix, &e->inverseMatrix);
-    trackPieceUpdateCentre(e);
+    MI_CpuCopyFast(&piece->model.ptr->matrix, &piece->inverseMatrix, sizeof(MtxFx43));
+    MTX_Inverse43(&piece->inverseMatrix, &piece->inverseMatrix);
+    trackPieceUpdateCentre(piece);
 }
 
 // EVIDENCE: deletes the pillars if not raised, else (re)creates them when the height changed. Was

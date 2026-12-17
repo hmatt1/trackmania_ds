@@ -58,18 +58,18 @@ struct SoundSystemBase : SoundSystemHolder<SoundSystemBase> {
     virtual void unloadLast() = 0;  // EVIDENCE: NNS_SndHeapLoadState back one level, dropping that level's names. Was vf6.
     virtual void unloadAll() = 0;  // EVIDENCE: unloadLast until the heap level is 0. Was vf7.
     virtual u32 play(const Unk_02060e30_Name& name) = 0;  // EVIDENCE: NNS_SndArcPlayerStartSeqArc of the named sequence-archive sequence; the menus play "MENU_SELECT" etc. with it. Was vf8.
-    virtual u32 playStream(const Unk_02060e30_Name& name, u8 b, int fade) = 0;  // EVIDENCE: NNS_SndArcStrmStart of the named stream. Was vf9.
+    virtual u32 playStream(const Unk_02060e30_Name& name, u8 streamIsMusic_, int fade) = 0;  // EVIDENCE: NNS_SndArcStrmStart of the named stream. Was vf9.
     virtual u32 playSequence(const Unk_02060e30_Name& name, int fade) = 0;  // EVIDENCE: NNS_SndArcPlayerStartSeq of the named sequence; AudioManager plays "SEQARC_*Music" with it. Was vf10.
     virtual u32 playWave(const Unk_02060e30_Name& name, u32 index) = 0;  // EVIDENCE: NNS_SndWaveOutStart of a wave of the named wave archive. Was vf11.
-    virtual u32 stop(u32 h, int fade) = 0;  // EVIDENCE: NNS_SndPlayerStopSeq/NNS_SndArcStrmStop/NNS_SndWaveOutStop of a handle; returns noHandle. Was vf12.
+    virtual u32 stop(u32 handle, int fade) = 0;  // EVIDENCE: NNS_SndPlayerStopSeq/NNS_SndArcStrmStop/NNS_SndWaveOutStop of a handle; returns noHandle. Was vf12.
     virtual void stopAll(int fade) = 0;  // EVIDENCE: stops every play. Was vf13.
     virtual void pauseAll() = 0;  // EVIDENCE: NNS_SndPlayerPause(TRUE) of every play, the stream stopped at its position. Was vf14.
     virtual void resumeAll() = 0;  // EVIDENCE: NNS_SndPlayerPause(FALSE), the stream restarted where pauseAll stopped it. Was vf15.
-    virtual void setPan(u32 h, int pan) = 0;  // EVIDENCE: NNS_SndPlayerSetTrackPan/NNS_SndArcStrmSetChannelPan/NNS_SndWaveOutSetPan. Was vf16.
-    virtual void setVolume(u32 h, int volume) = 0;  // EVIDENCE: a play's volume, applied through NNS_SndPlayerSetTrackVolume etc.. Was vf17.
-    virtual void setPitch(u32 h, int pitch) = 0;  // EVIDENCE: NNS_SndPlayerSetTrackPitch/NNS_SndWaveOutSetSpeed. Was vf18.
-    virtual void setTempo(u32 h, int tempo) = 0;  // EVIDENCE: NNS_SndPlayerSetTempoRatio, clamped to 1..500. Was vf19.
-    virtual BOOL isPlaying(u32 h) = 0;  // EVIDENCE: NNS_SndHandleIsValid/NNS_SndStrmHandleIsValid/NNS_SndWaveOutIsPlaying of a handle. Was vf20.
+    virtual void setPan(u32 handle, int pan) = 0;  // EVIDENCE: NNS_SndPlayerSetTrackPan/NNS_SndArcStrmSetChannelPan/NNS_SndWaveOutSetPan. Was vf16.
+    virtual void setVolume(u32 handle, int volume) = 0;  // EVIDENCE: a play's volume, applied through NNS_SndPlayerSetTrackVolume etc.. Was vf17.
+    virtual void setPitch(u32 handle, int pitch) = 0;  // EVIDENCE: NNS_SndPlayerSetTrackPitch/NNS_SndWaveOutSetSpeed. Was vf18.
+    virtual void setTempo(u32 handle, int tempo) = 0;  // EVIDENCE: NNS_SndPlayerSetTempoRatio, clamped to 1..500. Was vf19.
+    virtual BOOL isPlaying(u32 handle) = 0;  // EVIDENCE: NNS_SndHandleIsValid/NNS_SndStrmHandleIsValid/NNS_SndWaveOutIsPlaying of a handle. Was vf20.
     virtual BOOL isValid(u32 h) = 0;  // EVIDENCE: whether a handle's id is still its slot's. Was vf21.
     virtual u32 noHandle() = 0;  // EVIDENCE: the id of no play, which the play functions return on failure. Was vf22.
     virtual void setSoundMode(int type) = 0;  // EVIDENCE: NNS_SndCaptureStartOutputEffect; ov003's "SoundModeStereo"/"Surround"/"Headphones" choice calls it. Was vf23.
@@ -133,18 +133,18 @@ struct SoundSystem : SoundSystemBase {
     virtual void unloadLast();
     virtual void unloadAll();
     virtual u32 play(const Unk_02060e30_Name& name);
-    virtual u32 playStream(const Unk_02060e30_Name& name, u8 b, int fade);
+    virtual u32 playStream(const Unk_02060e30_Name& name, u8 streamIsMusic_, int fade);
     virtual u32 playSequence(const Unk_02060e30_Name& name, int fade);
     virtual u32 playWave(const Unk_02060e30_Name& name, u32 index);
-    virtual u32 stop(u32 h, int fade);
+    virtual u32 stop(u32 handle, int fade);
     virtual void stopAll(int fade);
     virtual void pauseAll();
     virtual void resumeAll();
-    virtual void setPan(u32 h, int pan);
-    virtual void setVolume(u32 h, int volume);
-    virtual void setPitch(u32 h, int pitch);
-    virtual void setTempo(u32 h, int tempo);
-    virtual BOOL isPlaying(u32 h);
+    virtual void setPan(u32 handle, int pan);
+    virtual void setVolume(u32 handle, int volume);
+    virtual void setPitch(u32 handle, int pitch);
+    virtual void setTempo(u32 handle, int tempo);
+    virtual BOOL isPlaying(u32 handle);
     virtual BOOL isValid(u32 h);
     virtual u32 noHandle();
     virtual void setSoundMode(int type);
@@ -169,15 +169,15 @@ struct SoundSystem : SoundSystemBase {
     // EVIDENCE: takes a free play slot of soundPlaySlots, gives it a new id and inits its NNS handle. Was func_02060fa8.
     SoundPlaySlot* allocSlot(int type);
 
-    // Frees slot i: its handle released, its id cleared, back on the free list.
-    void freeSlot(u32 i) {
-        if (i != 0xfe && i < 0x20) {
-            SoundPlaySlot& e = soundPlaySlots.nodes[i];
+    // Frees slot nodeIndex: its handle released, its id cleared, back on the free list.
+    void freeSlot(u32 nodeIndex) {
+        if (nodeIndex != 0xfe && nodeIndex < 0x20) {
+            SoundPlaySlot& e = soundPlaySlots.nodes[nodeIndex];
             NNS_SndHandleReleaseSeq(&e.unk_04.seq);
             e.unk_00.slot = 0xfe;
             e.unk_00.serial = 0;
             e.stopPending = 0;
-            soundPlaySlots.moveToList(0, i);
+            soundPlaySlots.moveToList(0, nodeIndex);
         }
     }
     // Frees the slot of an id that is still the slot's.
@@ -187,7 +187,7 @@ struct SoundSystem : SoundSystemBase {
         u32 i = id.slot;
         if (i != 0xfe && (int)i < 0x20) {
             // REVISIT: the entry's address as a byte offset only so the offset is computed before the pool's
-            // address, as in the ROM (nodes[i] loads the pool first); the original may have had a pool accessor.
+            // address, as in the ROM (nodes[nodeIndex] loads the pool first); the original may have had a pool accessor.
             SoundPlaySlot& n = *(SoundPlaySlot*)((u8*)soundPlaySlots.nodes + i * sizeof(SoundPlaySlot));
             if (n.unk_00.serial == id.serial) {
                 freeSlot(i);

@@ -68,9 +68,9 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
                             fx32 width);
 
 // progression's records by number: a track, a block of an environment, a skin
-TrackShopEntry* getTrackShopEntry(Progression* s, s32 i);
+TrackShopEntry* getTrackShopEntry(Progression* s, s32 trackIndex);
 BlockShopEntry* getBlockShopEntry(Progression* s, s32 env, s32 i);
-SkinShopEntry* getSkinShopEntry(Progression* s, s32 i);
+SkinShopEntry* getSkinShopEntry(Progression* s, s32 skinIndex);
 
 // menuState's functions (overlay 3, ARM)
 s32 menuStateGetEnvironment(MenuState* o);
@@ -92,13 +92,13 @@ struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
 
     ShopPurchaseConfirmScreen();
     ~ShopPurchaseConfirmScreen();
-    virtual void enter(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* bottomScreenBackground();
-    virtual BOOL onItemChosen(int i);
+    virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
-    void setItem(s32 a, s32 b, const char* name);
+    void setItem(s32 itemNumber_, s32 itemKind_, const char* name);
 };
 
 // The save tables' records of the current profile: i 1 the flags, 2 the coins.
@@ -108,20 +108,20 @@ ShopPurchaseConfirmScreen::ShopPurchaseConfirmScreen() : FrontEndMenuScreen(0x79
 
 ShopPurchaseConfirmScreen::~ShopPurchaseConfirmScreen() {}
 
-void ShopPurchaseConfirmScreen::enter(int arg) {
-    if ((u32)(arg - 0x7e) <= 0x83 - 0x7e) {
+void ShopPurchaseConfirmScreen::enter(int prevState) {
+    if ((u32)(prevState - 0x7e) <= 0x83 - 0x7e) {
         fromShopList = TRUE;
     } else {
         fromShopList = FALSE;
     }
-    FrontEndMenuScreen::enter(arg);
+    FrontEndMenuScreen::enter(prevState);
     if (fromShopList) {
         showBackground(backgroundFader, &backgroundFader->screens[1],
                             NameId<MapNames>("FrontEnd/Screen/BlankConfirmScreen_1Bit"), 6);
     }
 }
 
-void ShopPurchaseConfirmScreen::updateScreen(int arg) {
+void ShopPurchaseConfirmScreen::updateScreen(int frames) {
     if (fromShopList) {
         s32 back = prevScreen;
         if (back == 0x81) {
@@ -138,7 +138,7 @@ void ShopPurchaseConfirmScreen::updateScreen(int arg) {
             ((ShopBlockListScreen*)stateMachine->getState(0x80))->updateBlockModel();
         }
     }
-    FrontEndMenuScreen::updateScreen(arg);
+    FrontEndMenuScreen::updateScreen(frames);
 }
 
 void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
@@ -187,8 +187,8 @@ void ShopPurchaseConfirmScreen::makeItems(FrontEndMenuItems* items, FrontEndMenu
     p->itemStep = 0x1a000;
 }
 
-BOOL ShopPurchaseConfirmScreen::onItemChosen(int i) {
-    if (i == 0) {
+BOOL ShopPurchaseConfirmScreen::onItemChosen(int itemIndex) {
+    if (itemIndex == 0) {
         SaveTables* q = saveTables;
         ProfileProgress* coins = (ProfileProgress*)UNK_OV003_021196DC_REC(q, 2);
         ShopLocks* flags = (ShopLocks*)UNK_OV003_021196DC_REC(q, 1);
@@ -211,9 +211,9 @@ BOOL ShopPurchaseConfirmScreen::onItemChosen(int i) {
 
 // EVIDENCE: the item to buy: its number (itemNumber), kind (itemKind: track, block, skin) and name; the shop lists
 //   call it with the chosen entry before opening the screen. Was func_ov003_021196f4.
-void ShopPurchaseConfirmScreen::setItem(s32 a, s32 b, const char* name) {
-    itemNumber = a;
-    itemKind = b;
+void ShopPurchaseConfirmScreen::setItem(s32 itemNumber_, s32 itemKind_, const char* name) {
+    itemNumber = itemNumber_;
+    itemKind = itemKind_;
     copyString(unk_F0, name);
 }
 

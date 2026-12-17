@@ -25,7 +25,7 @@ enum { Unk_0205e334_tablesize = sizeof(CollisionMeshResourceTable) };
 
 // The pair tests the constructor sets (src/unk_02079064.cpp, src/unk_0207c090.cpp).
 extern "C" BOOL collideSphereSphere(CollisionShape* a, CollisionShape* b, CollisionHit* hit, u8 swap);
-extern "C" BOOL collideSphereBox(CollisionShape* a, CollisionShape* b, CollisionHit* hit, u8 swap);
+extern "C" BOOL collideSphereBox(CollisionShape* shape, CollisionShape* b, CollisionHit* hit, u8 swap);
 extern "C" BOOL collideSphereTrimesh(CollisionShape* a, CollisionShape* b, CollisionHit* hit, u8 swap);
 extern "C" void trimeshCreateGrid(TrimeshPrimitive* p, u32 a, u32 b, u32 c);
 

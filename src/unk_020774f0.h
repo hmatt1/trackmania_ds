@@ -27,7 +27,7 @@ struct ParticleContext : VisualContext {
     fx32 height;  // EVIDENCE: its height, scales v. Was unk_24.
     u8 textureFound;  // EVIDENCE: set once particleContextFindTexture has looked. Was unk_28.
 
-    ParticleContext(const NameId<GraphicsNames>& k);
+    ParticleContext(const NameId<GraphicsNames>& modelName_);
     virtual ~ParticleContext();
 
     static void* operator new(size_t size) { return poolAlloc(&particleContextPool, size, size); }

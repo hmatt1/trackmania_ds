@@ -80,8 +80,8 @@ struct ShopInsufficientFundsScreen : FrontEndScreen {
 
     ShopInsufficientFundsScreen();
     ~ShopInsufficientFundsScreen();
-    virtual void enter(int arg);
-    virtual void updateScreen(int arg);
+    virtual void enter(int prevState);
+    virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* bottomScreenBackground();
 };
@@ -90,20 +90,20 @@ ShopInsufficientFundsScreen::ShopInsufficientFundsScreen() : FrontEndScreen(0x7a
 
 ShopInsufficientFundsScreen::~ShopInsufficientFundsScreen() {}
 
-void ShopInsufficientFundsScreen::enter(int arg) {
-    if ((u32)(arg - 0x7e) <= 0x83 - 0x7e) {
+void ShopInsufficientFundsScreen::enter(int prevState) {
+    if ((u32)(prevState - 0x7e) <= 0x83 - 0x7e) {
         fromShopList = TRUE;
     } else {
         fromShopList = FALSE;
     }
-    FrontEndScreen::enter(arg);
+    FrontEndScreen::enter(prevState);
     if (fromShopList) {
         showBackground(backgroundFader, &backgroundFader->screens[1],
                             NameId<MapNames>("FrontEnd/Screen/GenericBlankButtonBG_1bit"), 6);
     }
 }
 
-void ShopInsufficientFundsScreen::updateScreen(int arg) {
+void ShopInsufficientFundsScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
     Unk_Ptr<Menu> bottom = getItemMenu();
     s32 key = bottom->update();

@@ -47,7 +47,7 @@ extern BackgroundFader* backgroundFader;
 
 MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
-UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
+UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 spriteIndex);
 
 // backgroundFader's functions (overlay 3, ARM)
 void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
@@ -64,7 +64,7 @@ void Unk_freeVector(std::vector<T>& v) {
 
 ScrollingTextScreen::ScrollingTextScreen(u32 index) : FrontEndScreen(index), unk_58(0), scrollY(0), prevDisplayMode(-1) {}
 
-void ScrollingTextScreen::enter(int arg) {
+void ScrollingTextScreen::enter(int prevState) {
     BackgroundFader* o = backgroundFader;
     removeBackgrounds(o, &o->screens[0]);
     removeBackgrounds(o, &o->screens[1]);
@@ -73,7 +73,7 @@ void ScrollingTextScreen::enter(int arg) {
     if (prevDisplayMode != 4) {
         g->setDisplayMode(4);
     }
-    FrontEndScreen::enter(arg);
+    FrontEndScreen::enter(prevState);
     Unk_H cells(spriteCells());
     g->clearBitmap(1);
     {
@@ -104,18 +104,18 @@ void ScrollingTextScreen::enter(int arg) {
     scrollY = 0;
 }
 
-void ScrollingTextScreen::leave(int arg) {
+void ScrollingTextScreen::leave(int nextState) {
     GraphicsManagerBase* g = graphicsManager;
     g->clearSpritePalette(0);
     g->clearSpritePalette(1);
     g->clearBitmap(1);
-    FrontEndScreen::leave(arg);
+    FrontEndScreen::leave(nextState);
     if (prevDisplayMode != 4) {
         g->setDisplayMode(prevDisplayMode);
     }
 }
 
-void ScrollingTextScreen::updateScreen(int arg) {
+void ScrollingTextScreen::updateScreen(int frames) {
     textTree->update();
     getTitleMenu()->update();
     s32 key = getItemMenu()->update();

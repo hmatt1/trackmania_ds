@@ -61,7 +61,7 @@ void networkPlayerReceiveState(PlayerView* p, void* pos);
 CameraTargetView* getPlayerCarMatrix(PlayerView* p);
 void networkPlayerUpdate(PlayerView* p, u32 n);
 void networkPlayerPark(PlayerView* p);
-void raceSetupSetPlayerCar(RaceSetup* p, u32 i, s32 a, u32 b);
+void raceSetupSetPlayerCar(RaceSetup* p, u32 playerIndex, s32 environment, u32 carModel);
 void raceSetupAddPlayer(RaceSetup* p, int a, u32 b, u32 c, int d);
 }
 
@@ -191,8 +191,8 @@ NetworkPlayerName* NetworkGame::getPlayerName(int i) {
     return &names[i];
 }
 
-void NetworkGame::setLocalPlayer(u32 a) {
-    localPlayer = a;
+void NetworkGame::setLocalPlayer(u32 localPlayer_) {
+    localPlayer = localPlayer_;
 }
 
 u32 NetworkGame::getLocalPlayer() {
@@ -209,7 +209,7 @@ void NetworkGame::resume() {
     paused = 0;
 }
 
-void NetworkGame::receiveMessages(u32 n) {
+void NetworkGame::receiveMessages(u32 count) {
     u32 size;
     u32 from;
     BOOL more;
@@ -240,8 +240,8 @@ void NetworkGame::receiveMessages(u32 n) {
         bit = 1 << i;
         if (remotePlayerMask & bit) {
             p = players->players[i];
-            for (j = j0; j < n; j++) {
-                networkPlayerUpdate(p, n - j);
+            for (j = j0; j < count; j++) {
+                networkPlayerUpdate(p, count - j);
             }
             if ((racePlayerMask & bit) && !(lastPlayerMask & bit)) {
                 networkPlayerPark(p);
@@ -353,36 +353,36 @@ void NetworkGame::sendStates(u32 n) {
     }
 }
 
-void NetworkGame::storePlayerState(u32 i, PlayerView* p) {
+void NetworkGame::storePlayerState(u32 playerIndex, PlayerView* p) {
     BOOL clear;
     BOOL first;
     const VecFx32* v1;
     const VecFx32* v0;
     u32 bit;
-    bit = 1 << i;
+    bit = 1 << playerIndex;
     clear = !(racePlayerMask & bit);
-    first = i == 0;
+    first = playerIndex == 0;
     if (!first && !clear) {
         return;
     }
     v1 = &getPlayerCarMatrix(p)->row2;
     v0 = &getPlayerCarMatrix(p)->row1;
-    playerStates[i].directions.unk_00 = (v0->x & 0xffff) | ((v0->y & 0xffff) << 16);
-    playerStates[i].directions.unk_04 = (v0->z & 0xffff) | ((v1->x & 0xffff) << 16);
-    playerStates[i].directions.unk_08 = (v1->y & 0xffff) | ((v1->z & 0xffff) << 16);
+    playerStates[playerIndex].directions.unk_00 = (v0->x & 0xffff) | ((v0->y & 0xffff) << 16);
+    playerStates[playerIndex].directions.unk_04 = (v0->z & 0xffff) | ((v1->x & 0xffff) << 16);
+    playerStates[playerIndex].directions.unk_08 = (v1->y & 0xffff) | ((v1->z & 0xffff) << 16);
     const VecFx32& pos = getPlayerCarMatrix(p)->position;
-    playerStates[i].posX = pos.x;
-    playerStates[i].posY = pos.y;
-    playerStates[i].posZ = pos.z;
-    playerStates[i].flags = frameCount & 0xff;
-    playerStates[i].flags |= p->done ? 0x10000 : 0;
-    playerStates[i].flags |= frameSkipped ? 0x800000 : 0;
-    playerStates[i].flags |= (p->unk_58 & 7) << 24;
-    playerStates[i].flags |= p->car->braking ? 0x8000000 : 0;
-    playerStates[i].flags |= p->car->reversing ? 0x10000000 : 0;
+    playerStates[playerIndex].posX = pos.x;
+    playerStates[playerIndex].posY = pos.y;
+    playerStates[playerIndex].posZ = pos.z;
+    playerStates[playerIndex].flags = frameCount & 0xff;
+    playerStates[playerIndex].flags |= p->done ? 0x10000 : 0;
+    playerStates[playerIndex].flags |= frameSkipped ? 0x800000 : 0;
+    playerStates[playerIndex].flags |= (p->unk_58 & 7) << 24;
+    playerStates[playerIndex].flags |= p->car->braking ? 0x8000000 : 0;
+    playerStates[playerIndex].flags |= p->car->reversing ? 0x10000000 : 0;
     u32 s = p->finishTime >> 5;
-    playerStates[i].flags |= (s & 0x10000) << 1;
-    playerStates[i].finishTimeLow = s;
+    playerStates[playerIndex].flags |= (s & 0x10000) << 1;
+    playerStates[playerIndex].finishTimeLow = s;
     s32 v = p->car->wheelStep;
     if (v > 0x3ff) {
         v = 0x3ff;
@@ -391,18 +391,18 @@ void NetworkGame::storePlayerState(u32 i, PlayerView* p) {
         v = -0x3ff;
     }
     v = (v >> 4) & 0x7f;
-    playerStates[i].flags |= v << 8;
-    if (i == localPlayer && (paused || anyPaused)) {
-        playerStates[i].flags |= 0x40000;
+    playerStates[playerIndex].flags |= v << 8;
+    if (playerIndex == localPlayer && (paused || anyPaused)) {
+        playerStates[playerIndex].flags |= 0x40000;
     }
     if (first && resultsConfirmed) {
-        playerStates[i].flags |= 0x20000000;
+        playerStates[playerIndex].flags |= 0x20000000;
     }
     if (first && mainMenuChosen) {
-        playerStates[i].flags |= 0x40000000;
+        playerStates[playerIndex].flags |= 0x40000000;
     }
     if (first && nextRaceChosen) {
-        playerStates[i].flags |= 0x80000000;
+        playerStates[playerIndex].flags |= 0x80000000;
     }
     updatedMask |= bit;
 }
