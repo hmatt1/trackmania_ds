@@ -32,7 +32,7 @@ struct Unk_020ffc60 {
 extern "C" {
 extern Unk_020ffc60* data_020ffc60;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
-extern void* data_027e0bac;
+extern void* cameraManager;
 
 void func_01fffa74(Unk_ov002_0212e598* p, int arg);
 void func_ov002_0211b318(Unk_0212e5c0* p, u32 i);
@@ -40,8 +40,8 @@ void func_ov002_0211b320(Unk_0212e5c0* p);
 void func_ov002_0211b3b0(Unk_0212e5c0* p);
 void func_ov002_02115bac(Unk_ov002_0212e598* p);
 void func_ov002_021201e0(Unk_027e0bb4* p);
-void func_ov002_0211d9b0(void* p, int a);
-void func_ov002_0211dc4c(void* p, int a, int b);
+void cameraManagerSetSwitchEnabled(void* p, int a);
+void cameraManagerSwitchTo(void* p, int a, int b);
 }
 
 // ---- the unit ----
@@ -127,9 +127,9 @@ void Unk_020b8ad0::vf4(int arg) {
             e->vf6();
             e->vf10(race->unk_150);
             unk_4D = 1;
-            void* q = data_027e0bac;
-            func_ov002_0211d9b0(q, 0);
-            func_ov002_0211dc4c(q, 4, 0);
+            void* q = cameraManager;
+            cameraManagerSetSwitchEnabled(q, 0);
+            cameraManagerSwitchTo(q, 4, 0);
         }
         unk_23 = 0;
         unk_10 -= arg;

@@ -1,12 +1,12 @@
 // Overlay 2, 0x0211f2e4..0x0211fa40 (.text), 0x0212da6c..0x0212db20 (.data: the vtable, the string pool): one
 // translation unit, all ARM code.
 //
-// Unk_ov002_0211f8b4, the camera of kind 3 (src/unk_02097eb0.h; overlay 2's Unk_027e0bac makes one of each kind, this
+// CarMountedCamera, the camera of kind 3 (src/unk_02097eb0.h; overlay 2's CameraManager makes one of each kind, this
 // one with the constructor's switch over kinds 0..10): a camera fixed to the car, at camPos looking at camTarget in
 // the car's frame. Kind 3 reads its place from the script "config/cameras", as src/unk_020abbc8.cpp does: the table
 // in "cameras" whose key is the name func_02094c00(data_020ffc58) gives holds "BumperCamPos", "BumperCamTarget",
 // "BumperCamFOV" and "BumperCamUpDamp" ("BonnetCam..." for the other branch, which kind 3 never takes); the fields are
-// named after their keys. vf7 raises the up row by upDamp and, with unk_84 set, moves the camera 0.15 along it.
+// named after their keys. update raises the up row by upDamp and, with unk_84 set, moves the camera 0.15 along it.
 // The functions come in the reverse of their order here, after the copies of the class's inline functions. Names
 // are placeholders except where the code shows what a thing is.
 #include <nitro.h>
@@ -26,7 +26,7 @@ extern "C" const char* func_02094c00(Unk_020ffc58* p);
 extern "C" void func_02057654(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
 
 // The game's vector, as src/unk_02098040.cpp has it (here built from a VecFx32).
-// REVISIT: operator- and operator* are guessed, as there: built by the constructor, they give vf7's code.
+// REVISIT: operator- and operator* are guessed, as there: built by the constructor, they give update's code.
 struct Unk_020738a0_Vec : VecFx32 {
     Unk_020738a0_Vec() {}
     Unk_020738a0_Vec(fx32 x_, fx32 y_, fx32 z_) {
@@ -56,20 +56,30 @@ inline Unk_020738a0_Vec operator-(const VecFx32& a, const VecFx32& b) {
 
 // ---- the unit ----
 
-struct Unk_ov002_0211f8b4 : Unk_020e1afc {
-    VecFx32 camPos;
-    VecFx32 camTarget;
-    fx32 upDamp;
-    u8 unk_84;  // REVISIT: nothing in this unit sets it; with it set vf7 moves the camera along the up row.
+// EVIDENCE: a camera fixed to the car: update puts camPos and camTarget through the car's matrix and looks from one at
+//   the other; kind 3 reads "BumperCamPos", "BumperCamTarget", "BumperCamFOV", "BumperCamUpDamp" from
+//   "config/cameras" (the dead other branch "BonnetCamPos"/"BonnetCamTarget"/"BonnetCamFOV"), and the constructor
+//   has fixed places for kinds 6..10 (above, beside, ahead of the car). Second in the camera button's cycle. Was
+//   Unk_ov002_0211f8b4.
+struct CarMountedCamera : CameraController {
+    VecFx32 camPos;  // EVIDENCE: "BumperCamPos"
+    VecFx32 camTarget;  // EVIDENCE: "BumperCamTarget"
+    fx32 upDamp;  // EVIDENCE: "BumperCamUpDamp"
+    // REVISIT: nothing in this unit sets it; with it set update moves the camera along the up row.
+    // NOTE: the player's ITCM slot 9 (src/unk_01fff43c.cpp) sets it and fades to kind 3 while its vehicle's unk_36A is
+    //   set, and clears it when fading back.
+    u8 unk_84;
 
-    Unk_ov002_0211f8b4(s32 kind);
-    virtual ~Unk_ov002_0211f8b4() {}
-    virtual void vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag);
+    CarMountedCamera(s32 kind);
+    virtual ~CarMountedCamera() {}
+    virtual void update(const CameraTarget* target, const VecFx32* vel, int flag);
     virtual int vf11();
-    void func_ov002_0211f334();
+    // EVIDENCE: kind 3 only: reads the "BumperCam..." keys of "config/cameras" (table "cameras", the car's name's
+    //   entry). Was func_ov002_0211f334.
+    void loadConfig();
 };
 
-Unk_ov002_0211f8b4::Unk_ov002_0211f8b4(s32 kind) : Unk_020e1afc(kind) {
+CarMountedCamera::CarMountedCamera(s32 kind) : CameraController(kind) {
     camPos.x = 0;
     camPos.y = 0;
     camPos.z = -0xefff;
@@ -119,37 +129,37 @@ Unk_ov002_0211f8b4::Unk_ov002_0211f8b4(s32 kind) : Unk_020e1afc(kind) {
         camTarget.z = FX32_CONST(2.5);
         break;
     }
-    func_ov002_0211f334();
+    loadConfig();
 }
 
 // REVISIT: the locals are declared at the top in this order for their stack slots (up lowest, p highest), and the
-// copy to unk_14 goes through the vector's constructor (all three fields loaded, then stored); what the original
+// copy to position goes through the vector's constructor (all three fields loaded, then stored); what the original
 // wrote is not known.
-void Unk_ov002_0211f8b4::vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag) {
+void CarMountedCamera::update(const CameraTarget* target, const VecFx32* vel, int flag) {
     Unk_020738a0_Vec up;
     Unk_020738a0_Vec pos;
     Unk_020738a0_Vec up2;
     VecFx32 t;
     VecFx32 p;
-    Unk_020e1afc::vf7(target, vel, flag);
+    CameraController::update(target, vel, flag);
     p.x = camPos.x;
     p.y = camPos.y;
     p.z = camPos.z;
     MTX_MultVec43(&p, (const MtxFx43*)target, &p);
-    unk_14 = Unk_020738a0_Vec(p);
+    position = Unk_020738a0_Vec(p);
     t.x = camTarget.x;
     t.y = camTarget.y;
     t.z = camTarget.z;
     MTX_MultVec43(&t, (const MtxFx43*)target, &t);
     // unk_20..unk_28 (the base's) hold the direction to the target.
-    *(VecFx32*)&unk_20 = t - unk_14;
-    if (unk_04 == 3) {
-        up.x = target->unk_0C.x;
-        up.y = target->unk_0C.y;
-        up.z = target->unk_0C.z;
-        pos.x = unk_14.x;
-        pos.y = unk_14.y;
-        pos.z = unk_14.z;
+    *(VecFx32*)&unk_20 = t - position;
+    if (kind == 3) {
+        up.x = target->up.x;
+        up.y = target->up.y;
+        up.z = target->up.z;
+        pos.x = position.x;
+        pos.y = position.y;
+        pos.z = position.z;
         if (upDamp != 0 && !unk_84) {
             up.y += upDamp;
             if (up.x == 0 && up.y == 0 && up.z == 0) {
@@ -166,15 +176,15 @@ void Unk_ov002_0211f8b4::vf7(const Unk_020e1afc_Target* target, const VecFx32* v
         if (up.y < 0 && pos.y < FX32_ONE) {
             pos.y = FX32_ONE;
         }
-        func_02057654(&unk_38, &pos, (const VecFx32*)&unk_20, &up);
+        func_02057654(&matrix, &pos, (const VecFx32*)&unk_20, &up);
     } else {
         up2 = Unk_020738a0_Vec(0, FX32_ONE, 0);
-        func_02057654(&unk_38, &unk_14, (const VecFx32*)&unk_20, &up2);
+        func_02057654(&matrix, &position, (const VecFx32*)&unk_20, &up2);
     }
 }
 
-void Unk_ov002_0211f8b4::func_ov002_0211f334() {
-    if (unk_04 != 3) {
+void CarMountedCamera::loadConfig() {
+    if (kind != 3) {
         return;
     }
     LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/cameras"));
@@ -185,15 +195,15 @@ void Unk_ov002_0211f8b4::func_ov002_0211f334() {
             LuaRef camera = cameras.get(key);
             BOOL found = Unk_020069b8(key.toString()) == Unk_020069b8(func_02094c00(list));
             if (found) {
-                if (unk_04 == 3) {
+                if (kind == 3) {
                     *(LuaVec3*)&camPos = camera.get("BumperCamPos").getVec3();
                     *(LuaVec3*)&camTarget = camera.get("BumperCamTarget").getVec3();
-                    unk_2C = camera.getNumber("BumperCamFOV");
+                    fov = camera.getNumber("BumperCamFOV");
                     upDamp = camera.getNumber("BumperCamUpDamp");
                 } else {
                     *(LuaVec3*)&camPos = camera.get("BonnetCamPos").getVec3();
                     *(LuaVec3*)&camTarget = camera.get("BonnetCamTarget").getVec3();
-                    unk_2C = camera.getNumber("BonnetCamFOV");
+                    fov = camera.getNumber("BonnetCamFOV");
                     upDamp = 0;
                 }
             }
@@ -201,7 +211,7 @@ void Unk_ov002_0211f8b4::func_ov002_0211f334() {
     }
 }
 
-int Unk_ov002_0211f8b4::vf11() {
+int CarMountedCamera::vf11() {
     return 1;
 }
 

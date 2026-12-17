@@ -1,8 +1,7 @@
 // 0x02097eb0..0x02098040 (.text), 0x020e1afc..0x020e1b30 (.data): one translation unit, ARM.
 //
-// The functions of Unk_020e1afc (src/unk_02097eb0.h), a camera. They come in the reverse of their order here, after
-// the inline destructor and vf3, which the vtable brings in. Names are placeholders except where the code shows what
-// a thing is.
+// The functions of CameraController (src/unk_02097eb0.h), a camera. They come in the reverse of their order here, after
+// the inline destructor and alwaysUpdates, which the vtable brings in. The names and their evidence are in the header.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 #include <nitro/fx/fx_const.h>
@@ -14,65 +13,65 @@ extern fx32 data_020f3638;
 
 #include <nitro/code32.h>
 
-void Unk_020e1afc::vf4(fx32 speed) {
-    unk_10 = speed;
-    unk_08 = 1;
+void CameraController::startFade(fx32 speed) {
+    weightSpeed = speed;
+    active = 1;
 }
 
-MtxFx43* Unk_020e1afc::vf8() {
-    return &unk_38;
+MtxFx43* CameraController::getMatrix() {
+    return &matrix;
 }
 
-fx32 Unk_020e1afc::vf9() {
-    return unk_0C;
+fx32 CameraController::getWeight() {
+    return weight;
 }
 
-fx32 Unk_020e1afc::func_02098018() {
-    return unk_2C;
+fx32 CameraController::getFov() {
+    return fov;
 }
 
-void Unk_020e1afc::vf5(BOOL on) {
-    unk_08 = on;
-    unk_10 = 0;
+void CameraController::setActive(BOOL on) {
+    active = on;
+    weightSpeed = 0;
     if (on) {
-        unk_0C = FX32_ONE;
+        weight = FX32_ONE;
     } else {
-        unk_0C = 0;
+        weight = 0;
     }
 }
 
-void Unk_020e1afc::vf6() {
+void CameraController::reset() {
 }
 
-void Unk_020e1afc::vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag) {
-    if (unk_10 != 0) {
-        unk_0C += FX_Mul(data_020f3638, unk_10);
-        if (unk_0C <= 0) {
-            unk_0C = 0;
-            unk_10 = 0;
-            unk_08 = 0;
-        } else if (unk_0C >= FX32_ONE) {
-            unk_0C = FX32_ONE;
-            unk_10 = 0;
+void CameraController::update(const CameraTarget* target, const VecFx32* vel, int flag) {
+    if (weightSpeed != 0) {
+        weight += FX_Mul(data_020f3638, weightSpeed);
+        if (weight <= 0) {
+            weight = 0;
+            weightSpeed = 0;
+            active = 0;
+        } else if (weight >= FX32_ONE) {
+            weight = FX32_ONE;
+            weightSpeed = 0;
         }
     }
-    if (unk_34 > 0) {
-        unk_2C += unk_30;
-        unk_34--;
+    if (fovSteps > 0) {
+        fov += fovStep;
+        fovSteps--;
     }
 }
 
-u8 Unk_020e1afc::vf2() {
-    return unk_08;
+u8 CameraController::isActive() {
+    return active;
 }
 
-void Unk_020e1afc::vf10(const Unk_020e1afc* other) {
-    MI_CpuCopyFast(&other->unk_38, &unk_38, sizeof(MtxFx43));
-    unk_14 = other->unk_14;
+void CameraController::copyFrom(const CameraController* other) {
+    MI_CpuCopyFast(&other->matrix, &matrix, sizeof(MtxFx43));
+    position = other->position;
     unk_20 = other->unk_20;
     unk_24 = other->unk_24;
     unk_28 = other->unk_28;
-    unk_2C = other->unk_2C;
+    fov = other->fov;
 }
 
 

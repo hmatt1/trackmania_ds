@@ -1,4 +1,4 @@
-// 0x020abbc8..0x020ac838 (.text, ARM), 0x020e2aac..0x020e2b7c (.data): Unk_020ac75c, the camera of kind 2 (Chase2).
+// 0x020abbc8..0x020ac838 (.text, ARM), 0x020e2aac..0x020e2b7c (.data): Chase2Camera, the camera of kind 2 (Chase2).
 #include <nitro.h>
 
 #include "unk_02097eb0.h"
@@ -102,61 +102,66 @@ static inline int Unk_radToIdx(fx32 rad) {
     return rad * 0xffff / 0x6488;
 }
 
-struct Unk_020ac75c : Unk_020e1afc {
-    u8 unk_68;  // set once unk_74 has been taken from the car
-    fx32 height;
-    fx32 distance;
-    V unk_74;  // the forward row, following the car's
-    fx32 unk_80;  // the distance
-    fx32 unk_84;  // the swing round the up axis (0..pi)
+// EVIDENCE: the camera of kind 2, which reads the "Chase2..." keys (Chase2Height, Chase2Distance, Chase2FOV, ...)
+//   of the car's entry in "config/cameras"; it follows the car from behind like Chase1Camera but keeps the world's
+//   up (0, 1, 0) and has no up or roll damp; third in the camera button's cycle (cameraSwitchCycle {1, 3, 2}).
+//   Was Unk_020ac75c.
+struct Chase2Camera : CameraController {
+    u8 initialized;  // EVIDENCE: set once forwardDir has been taken from the car; reset clears it. Was unk_68.
+    fx32 height;  // EVIDENCE: "Chase2Height"
+    fx32 distance;  // EVIDENCE: "Chase2Distance"
+    V forwardDir;  // EVIDENCE: the forward row, following the car's (damped by directionDamp). Was unk_74.
+    fx32 currentDistance;  // EVIDENCE: the distance used, eased toward distance plus speed (capped). Was unk_80.
+    fx32 reverseSwing;  // EVIDENCE: the swing round the up axis (0..pi), grows after 60 frames reversing. Was unk_84.
     s32 unk_88;
     s32 unk_8C;
-    fx32 directionDamp;
-    fx32 directionDampInAir;
-    fx32 distanceMultiplier;
-    fx32 lookAtOffset;
-    fx32 unk_A0;  // how far the camera is raised
-    s32 unk_A4;  // frames in the air (0..200)
-    s32 unk_A8;  // frames driving backward
-    u8 unk_AC;  // set while driving backward
+    fx32 directionDamp;  // EVIDENCE: "Chase2DirectionDamp"
+    fx32 directionDampInAir;  // EVIDENCE: "Chase2DirectionDampInAir"
+    fx32 distanceMultiplier;  // EVIDENCE: "Chase2DistanceMultiplier"
+    fx32 lookAtOffset;  // EVIDENCE: "Chase2LookAtOffset"
+    fx32 liftHeight;  // EVIDENCE: how far the camera is raised when in the air below it (0..2.25). Was unk_A0.
+    s32 airFrames;  // EVIDENCE: frames in the air (0..200; counts down on the ground). Was unk_A4.
+    s32 reverseFrames;  // EVIDENCE: frames driving backward. Was unk_A8.
+    u8 reversing;  // EVIDENCE: set while driving backward (speed along forward below -2.55). Was unk_AC.
 
-    Unk_020ac75c();
+    Chase2Camera();
     virtual int vf11() { return 1; }
-    virtual int vf3() { return 1; }
-    virtual ~Unk_020ac75c();
-    virtual void vf6();
-    virtual void vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag);
-    void func_020abbd8();
+    virtual int alwaysUpdates() { return 1; }
+    virtual ~Chase2Camera();
+    virtual void reset();
+    virtual void update(const CameraTarget* target, const VecFx32* vel, int flag);
+    // EVIDENCE: reads the "Chase2..." keys of "config/cameras" (table "cameras", the car's name's entry). Was func_020abbd8.
+    void loadConfig();
 };
 
-Unk_020ac75c::Unk_020ac75c() : Unk_020e1afc(2) {
-    unk_68 = 0;
+Chase2Camera::Chase2Camera() : CameraController(2) {
+    initialized = 0;
     height = 0x2a00;
     distance = 0x6333;
     directionDamp = 0xa000;
     directionDampInAir = 0x9b000;
     distanceMultiplier = 0x1266;
     lookAtOffset = 0x4800;
-    unk_A0 = 0;
-    unk_A8 = 0;
-    unk_2C = 0x32000;
-    func_020abbd8();
-    vf6();
+    liftHeight = 0;
+    reverseFrames = 0;
+    fov = 0x32000;
+    loadConfig();
+    reset();
 }
 
-Unk_020ac75c::~Unk_020ac75c() {}
+Chase2Camera::~Chase2Camera() {}
 
-void Unk_020ac75c::vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag) {
-    Unk_020e1afc::vf7(target, vel, flag);
-    if (!unk_68) {
-        unk_74 = ROW(target->unk_18);
-        unk_68 = 1;
+void Chase2Camera::update(const CameraTarget* target, const VecFx32* vel, int flag) {
+    CameraController::update(target, vel, flag);
+    if (!initialized) {
+        forwardDir = ROW(target->forward);
+        initialized = 1;
     }
-    V step = (ROW(target->unk_18) - unk_74) / (flag ? directionDampInAir : directionDamp);
-    unk_74 = unk_74 + step;
-    unk_74.normalize();
-    if (unk_74.dot(ROW(target->unk_18)) < 0) {
-        unk_74 = ROW(target->unk_00).dot(unk_74) < 0 ? -ROW(target->unk_00) : ROW(target->unk_00);
+    V step = (ROW(target->forward) - forwardDir) / (flag ? directionDampInAir : directionDamp);
+    forwardDir = forwardDir + step;
+    forwardDir.normalize();
+    if (forwardDir.dot(ROW(target->forward)) < 0) {
+        forwardDir = ROW(target->unk_00).dot(forwardDir) < 0 ? -ROW(target->unk_00) : ROW(target->unk_00);
     }
     fx32 mag = VEC_Mag(vel);
     fx32 d = distance + FX_MUL(mag, 0x19au);
@@ -164,39 +169,39 @@ void Unk_020ac75c::vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, in
     if (d > max) {
         d = max;
     }
-    unk_80 += FX_MulInline(d - unk_80, 0x100);
-    fx32 fwd = ((const V*)vel)->dot(ROW(target->unk_18));
-    if (unk_AC && fwd > 0x266) {
-        unk_AC = 0;
-    } else if (!unk_AC && fwd < -0x28cc) {
-        unk_AC = 1;
+    currentDistance += FX_MulInline(d - currentDistance, 0x100);
+    fx32 fwd = ((const V*)vel)->dot(ROW(target->forward));
+    if (reversing && fwd > 0x266) {
+        reversing = 0;
+    } else if (!reversing && fwd < -0x28cc) {
+        reversing = 1;
     }
-    if (unk_AC) {
-        unk_A8++;
+    if (reversing) {
+        reverseFrames++;
     } else {
-        unk_A8 = 0;
+        reverseFrames = 0;
     }
-    if (unk_A8 > 60) {
-        unk_84 += 0x98;
+    if (reverseFrames > 60) {
+        reverseSwing += 0x98;
     } else {
-        unk_84 -= 0x98;
+        reverseSwing -= 0x98;
     }
-    if (unk_84 < 0) {
-        unk_84 = 0;
+    if (reverseSwing < 0) {
+        reverseSwing = 0;
     }
-    if (unk_84 > 0x3244) {
-        unk_84 = 0x3244;
+    if (reverseSwing > 0x3244) {
+        reverseSwing = 0x3244;
     }
-    if (vf2()) {
+    if (isActive()) {
         MtxFx43 rot;
-        fx32 ang = unk_84;
+        fx32 ang = reverseSwing;
         MTX_RotAxis43(&rot, &V(0, FX32_ONE, 0), FX_SinIdx(Unk_radToIdx(ang)), FX_CosIdx(Unk_radToIdx(ang)));
-        V a = unk_74 * -unk_80;
+        V a = forwardDir * -currentDistance;
         MTX_MultVec33(&a, (MtxFx33*)&rot, &a);
         fx32 ay = a.y;
         ay += height;
-        V pos = ROW(target->unk_24) + V(a.x, ay, a.z);
-        V b = unk_74 * lookAtOffset;
+        V pos = ROW(target->position) + V(a.x, ay, a.z);
+        V b = forwardDir * lookAtOffset;
         MTX_MultVec33(&b, (MtxFx33*)&rot, &b);
         V look = pos + b;
         if (look.y < 0x59a) {
@@ -210,58 +215,58 @@ void Unk_020ac75c::vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, in
             n1 *= len;
             pos = look - n1;
         }
-        if (flag == 1 && unk_A4 > 45 && pos.y - height / 2 < target->unk_24.y) {
-            unk_A0 += 0x150;
+        if (flag == 1 && airFrames > 45 && pos.y - height / 2 < target->position.y) {
+            liftHeight += 0x150;
         } else {
-            unk_A0 -= 0x10a;
+            liftHeight -= 0x10a;
         }
-        if (unk_A0 < 0) {
-            unk_A0 = 0;
+        if (liftHeight < 0) {
+            liftHeight = 0;
         }
-        if (unk_A0 > 0x2400) {
-            unk_A0 = 0x2400;
+        if (liftHeight > 0x2400) {
+            liftHeight = 0x2400;
         }
-        if (unk_A0 != 0) {
+        if (liftHeight != 0) {
             V d2 = look - pos;
             fx32 len = VEC_Mag(&d2);
             fx32 py = pos.y;
-            py += unk_A0;
+            py += liftHeight;
             V n2(look.x - pos.x, look.y - py, look.z - pos.z);
             n2.normalize();
             n2 *= len;
         }
-        func_01ff9748(&unk_38, &pos, &look, &V(0, FX32_ONE, 0));
+        func_01ff9748(&matrix, &pos, &look, &V(0, FX32_ONE, 0));
     }
     if (flag) {
-        unk_A4++;
+        airFrames++;
     } else {
-        unk_A4--;
+        airFrames--;
     }
-    if (unk_A4 < 0) {
-        unk_A4 = 0;
+    if (airFrames < 0) {
+        airFrames = 0;
     }
-    if (unk_A4 > 200) {
-        unk_A4 = 200;
+    if (airFrames > 200) {
+        airFrames = 200;
     }
 }
 
-void Unk_020ac75c::vf6() {
-    Unk_020e1afc::vf6();
-    unk_68 = 0;
-    unk_84 = 0;
-    unk_AC = 0;
-    unk_80 = distance;
-    unk_A0 = 0;
+void Chase2Camera::reset() {
+    CameraController::reset();
+    initialized = 0;
+    reverseSwing = 0;
+    reversing = 0;
+    currentDistance = distance;
+    liftHeight = 0;
     unk_8C = 0;
     unk_88 = 0;
-    unk_A4 = 0;
-    unk_A8 = 0;
-    unk_74.x = 0;
-    unk_74.y = 0;
-    unk_74.z = FX32_ONE;
+    airFrames = 0;
+    reverseFrames = 0;
+    forwardDir.x = 0;
+    forwardDir.y = 0;
+    forwardDir.z = FX32_ONE;
 }
 
-void Unk_020ac75c::func_020abbd8() {
+void Chase2Camera::loadConfig() {
     Unk_020ffc58* list = data_020ffc58;
     LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/cameras"));
     LuaRef cameras = script->getGlobal("cameras");
@@ -272,7 +277,7 @@ void Unk_020ac75c::func_020abbd8() {
             if (found) {
                 height = camera.getNumber("Chase2Height");
                 distance = camera.getNumber("Chase2Distance");
-                unk_2C = camera.getNumber("Chase2FOV");
+                fov = camera.getNumber("Chase2FOV");
                 directionDamp = camera.getNumber("Chase2DirectionDamp");
                 directionDampInAir = camera.getNumber("Chase2DirectionDampInAir");
                 distanceMultiplier = camera.getNumber("Chase2DistanceMultiplier");

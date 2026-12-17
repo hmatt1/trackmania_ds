@@ -131,7 +131,7 @@ struct Unk_ov002_0212e598_58 {
     u32 unk_40;
 };
 
-// One of data_027e0bac's items (overlay 2's 0x0211dc34 gives them).
+// One of cameraManager's items (overlay 2's 0x0211dc34 gives them).
 struct Unk_ov002_0212e598_Item {
     virtual void vf0();
     virtual void vf1();
@@ -262,7 +262,7 @@ extern Unk_ov002_02119484* data_ov002_0212e5bc;
 extern Unk_ov002_0212e598_Hud* data_ov002_0212e5c0;
 extern void* data_ov002_0212e778;
 extern u8 data_ov002_0212e244;
-extern Unk_ov002_0212e598_Bac* data_027e0bac;
+extern Unk_ov002_0212e598_Bac* cameraManager;
 extern Unk_ov002_0212e598_Bb8* data_027e0bb8;
 extern Unk_ov002_0212e598_Players* data_027e0bb4;
 extern Unk_027e0ba8* data_027e0ba8;
@@ -301,11 +301,11 @@ void func_ov002_021297f0(void* p, Unk_02093828* rec, void* data, u16 size, std::
 void func_ov002_02120d64(Unk_ov002_0212e598_Bb8* p, Unk_ov002_0212e598_94* q);
 void func_ov002_02121ee4(Unk_ov002_0212e598_Bb8* p);
 void func_ov002_021200f8(Unk_ov002_0212e598_Players* p);
-Unk_ov002_0212e598_Item* func_ov002_0211dc34(Unk_ov002_0212e598_Bac* p, s32 i);
-s32 func_ov002_0211d9b8(Unk_ov002_0212e598_Bac* p);
-void func_ov002_0211d9c8(Unk_ov002_0212e598_Bac* p, s32 a);
-void func_ov002_0211dc4c(Unk_ov002_0212e598_Bac* p, s32 a, s32 b);
-void func_ov002_0211dcf8(Unk_ov002_0212e598_Bac* p, void* t, VecFx32* v, s32 a);
+Unk_ov002_0212e598_Item* cameraManagerGetCamera(Unk_ov002_0212e598_Bac* p, s32 i);
+s32 cameraManagerGetChosenKind(Unk_ov002_0212e598_Bac* p);
+void cameraManagerSetChosenKind(Unk_ov002_0212e598_Bac* p, s32 a);
+void cameraManagerSwitchTo(Unk_ov002_0212e598_Bac* p, s32 a, s32 b);
+void cameraManagerUpdate(Unk_ov002_0212e598_Bac* p, void* t, VecFx32* v, s32 a);
 void* func_ov002_021108fc(Unk_ov002_0212e598_Player* p);
 void func_ov002_02118028(Unk_ov002_02119484* p);
 void func_ov002_0211b8d8(Unk_ov002_0212e598_Hud* p);
@@ -682,7 +682,7 @@ Unk_ov002_0212e598::Unk_ov002_0212e598()
     for (s32 i = 0; i < 5; i++) {
         unk_23A0[i] = 0;
     }
-    Unk_ov002_0212e598_Bac* bac = data_027e0bac;
+    Unk_ov002_0212e598_Bac* bac = cameraManager;
     // REVISIT: the loop is a stand-in for whatever control flow put the index's load after the record's (as
     // src/unk_020986dc.cpp's constructor; compiler notes, "Argument before the object"): without it g->unk_20 is
     // loaded first, into r3 instead of g's r4.
@@ -692,11 +692,11 @@ Unk_ov002_0212e598::Unk_ov002_0212e598()
     }
     s32 v = Unk_ov002_0212e598_recValue(idx);
     if (v == 0) {
-        func_ov002_0211d9c8(bac, 1);
+        cameraManagerSetChosenKind(bac, 1);
     } else if (v == 1) {
-        func_ov002_0211d9c8(bac, 3);
+        cameraManagerSetChosenKind(bac, 3);
     } else {
-        func_ov002_0211d9c8(bac, 2);
+        cameraManagerSetChosenKind(bac, 2);
     }
     unk_24B8 = 0x400;
     unk_24BC = 0x800;
@@ -779,13 +779,13 @@ Unk_ov002_0212e598::~Unk_ov002_0212e598() {
     memset(unk_0060, 0, sizeof(unk_0060));
 }
 
-// REVISIT: match only (func_ov002_02115c74): data_027e0bac read through an inline and the player held in a
+// REVISIT: match only (func_ov002_02115c74): cameraManager read through an inline and the player held in a
 // one-field struct. Written as plain locals, `bac` gets r6 and the player r7 (the ROM has them the other way) in every
 // declaration and statement order, with any use counts, helpers or loop stand-ins (2026-12-14/16, ~600 variants);
 // the getter alone or the struct alone leaves them so (7 rows), and the struct with the player assigned before `bac`
 // too (12 rows).
 static inline Unk_ov002_0212e598_Bac* Unk_ov002_0212e598_bac() {
-    return data_027e0bac;
+    return cameraManager;
 }
 
 struct Unk_ov002_0212e598_PlayerBox {
@@ -805,8 +805,8 @@ void func_ov002_02115c74(Unk_ov002_0212e598* p) {
     Unk_ov002_0212e598_Bac* bac = Unk_ov002_0212e598_bac();
     Unk_ov002_0212e598_PlayerBox pl;
     pl.p = players->unk_00[Unk_ov002_0212e598_player(p)];
-    func_ov002_0211dc4c(bac, func_ov002_0211d9b8(bac), 1);
-    func_ov002_0211dcf8(bac, func_ov002_021108fc(pl.p), &pl.p->unk_94, 0);
+    cameraManagerSwitchTo(bac, cameraManagerGetChosenKind(bac), 1);
+    cameraManagerUpdate(bac, func_ov002_021108fc(pl.p), &pl.p->unk_94, 0);
     data_027e0ba8->func_020aa35c();
     func_ov002_02121ee4(data_027e0bb8);
     func_ov002_021200f8(players);
@@ -968,8 +968,8 @@ Unk_0210a098* func_ov002_02115730(Unk_ov002_0212e598* p, s32 i, s32* c0, s32* c1
 void func_ov002_021150e4(Unk_ov002_0212e598* p, VecFx32* pos, VecFx32* dir) {
     Unk_020ffc58* g = data_020ffc58;
     if (g->unk_10 == 6 || g->unk_10 == 7) {
-        Unk_ov002_0212e598_Bac* bac = data_027e0bac;
-        Unk_ov002_0212e598_Item* it = func_ov002_0211dc34(bac, func_ov002_0211d9b8(bac));
+        Unk_ov002_0212e598_Bac* bac = cameraManager;
+        Unk_ov002_0212e598_Item* it = cameraManagerGetCamera(bac, cameraManagerGetChosenKind(bac));
         if (p->unk_248D != 0) {
             if (it->vf9() < 0xf33) {
                 MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
@@ -1291,9 +1291,9 @@ void func_ov002_021144d8(Unk_ov002_0212e598* p, BOOL a) {
     if (g->unk_10 != 6 && (a != 0 || p->unk_0058->unk_40 == 0) && h->unk_10 != 0) {
         h->func_0209d5dc();
     }
-    Unk_ov002_0212e598_Bac* bac = data_027e0bac;
-    func_ov002_0211dc34(bac, 1)->vf6();
-    func_ov002_0211dc34(bac, 2)->vf6();
+    Unk_ov002_0212e598_Bac* bac = cameraManager;
+    cameraManagerGetCamera(bac, 1)->vf6();
+    cameraManagerGetCamera(bac, 2)->vf6();
     bac->unk_2C = 0;
     bac->unk_28 = 0;
     func_ov002_02118028(Unk_ov002_02119484_getInstance());

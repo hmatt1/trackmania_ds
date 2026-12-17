@@ -1,6 +1,6 @@
-// Unk_020a6b1c (src/unk_020a6acc.cpp): a part of gaTrigger (at 0xf4, src/unk_020a6b5c.cpp) that keeps the trigger's
-// base (unk_00), an id (unk_04), a kind (unk_08: 0 with an id, 1..7, 8 with two numbers in unk_0C/unk_10). Its
-// other functions are empty; gaTrigger's slots call them with what they were given.
+// CameraTriggerPart (src/unk_020a6acc.cpp): a part of gaTrigger (at 0xf4, src/unk_020a6b5c.cpp) that keeps the trigger's
+// base (trigger), a camera name (cameraName), a mode (mode: 0 with a name, 1..7, 8 with the two numbers in
+// newFov/lerpDuration). Its other functions are empty; gaTrigger's slots call them with what they were given.
 #ifndef UNK_020A6B1C_H
 #define UNK_020A6B1C_H
 
@@ -9,24 +9,34 @@
 #include "unk_020069b8.h"
 #include "unk_020a6154.h"
 
-struct Unk_020a6b1c {
-    Unk_020a6154* unk_00;
-    Unk_020069b8_T<Unk_020f35fc> unk_04;
-    s32 unk_08;
-    fx32 unk_0C;
-    fx32 unk_10;
+// EVIDENCE: what a camera trigger holds: CameraTriggerHandler (the handler of "CameraTrigger", "CarCamTrigger" and
+//   "CameraFovTrigger", src/unk_ov002_0211e7ac.cpp:409-411) fills it from the trigger's Lua table: "CameraName"
+//   (setCameraName), "CamMode" (setMode), "NewFOV" and "LERPDuration" (setFovLerp). Only gaTrigger has one.
+//   Was Unk_020a6b1c.
+struct CameraTriggerPart {
+    Unk_020a6154* trigger;  // EVIDENCE: the gaTrigger it is part of (the constructor's base). Was unk_00.
+    Unk_020069b8_T<Unk_020f35fc> cameraName;  // EVIDENCE: "CameraName" (setCameraName). Was unk_04.
+    s32 mode;  // EVIDENCE: 0 for "CameraName", 1..7 for "CamMode", 8 for "NewFOV". Was unk_08.
+    fx32 newFov;  // EVIDENCE: "NewFOV" (65.0 by default). Was unk_0C.
+    fx32 lerpDuration;  // EVIDENCE: "LERPDuration" (1.0 by default). Was unk_10.
 
-    Unk_020a6b1c(Unk_020a6154* base, const char* name, const MtxFx43* m);
+    CameraTriggerPart(Unk_020a6154* base, const char* name, const MtxFx43* m);
     void func_020a6acc(const MtxFx43* m);
     void func_020a6ad0(const VecFx32* v);
     void func_020a6ad4(const MtxFx43* m);
     void func_020a6ad8();
-    void func_020a6adc(int i);
-    void func_020a6ae0(int i);
-    void func_020a6ae4(int i);
-    void func_020a6ae8(s32 kind);
-    void func_020a6af0(fx32 a, fx32 b);
-    void func_020a6b04(const Unk_020069b8_T<Unk_020f35fc>& id);
+    // EVIDENCE: gaTrigger::vf6 calls onEnter when point i comes inside the trigger's plane square, onStay while it
+    //   stays inside, onLeave when it leaves (its bit in unk_78). All three are empty. Were func_020a6adc,
+    //   func_020a6ae0, func_020a6ae4.
+    void onLeave(int i);
+    void onStay(int i);
+    void onEnter(int i);
+    // EVIDENCE: sets mode; CameraTriggerHandler passes the "CamMode" value's number. Was func_020a6ae8.
+    void setMode(s32 kind);
+    // EVIDENCE: mode 8 and the two numbers; CameraTriggerHandler passes "NewFOV" and "LERPDuration". Was func_020a6af0.
+    void setFovLerp(fx32 a, fx32 b);
+    // EVIDENCE: mode 0 and the name; CameraTriggerHandler passes "CameraName". Was func_020a6b04.
+    void setCameraName(const Unk_020069b8_T<Unk_020f35fc>& id);
 };
 
 #endif

@@ -88,15 +88,15 @@ extern Unk_020ffc60* data_020ffc60;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern Unk_ov002_02119484* data_ov002_0212e5bc;
 extern Unk_027e0ba4* data_027e0ba4;
-extern void* data_027e0bac;
+extern void* cameraManager;
 
 MtxFx43* func_ov002_021108fc(Unk_ov002_02110e00* p);
 void func_ov002_0210c26c(Unk_ov002_02110e00_Car* car, int a);
 void func_ov002_0210c288(Unk_ov002_02110e00_Car* car);
 void func_ov002_02118020(Unk_ov002_02119484* p, int a);
 void func_ov002_021127c0(Unk_020a58ac_308* p, s32 a);
-void func_ov002_0211d9b0(void* p, int a);
-void func_ov002_0211dc4c(void* p, s32 a, int b);
+void cameraManagerSetSwitchEnabled(void* p, int a);
+void cameraManagerSwitchTo(void* p, s32 a, int b);
 }
 
 static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
@@ -213,9 +213,9 @@ void Unk_ov002_02111c84::vf12() {
         }
     }
     if (unk_EC) {
-        void* p = data_027e0bac;
-        func_ov002_0211d9b0(p, 1);
-        func_ov002_0211dc4c(p, unk_F4, 0);
+        void* p = cameraManager;
+        cameraManagerSetSwitchEnabled(p, 1);
+        cameraManagerSwitchTo(p, unk_F4, 0);
         unk_EC = 0;
     }
     if (unk_4C) {

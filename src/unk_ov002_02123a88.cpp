@@ -83,7 +83,7 @@ extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern Unk_ov002_02119484* data_ov002_0212e5bc;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
 extern Unk_020a79ac* data_020ffca4;
-extern void* data_027e0bac;
+extern void* cameraManager;
 extern Unk_027e0bb8* data_027e0bb8;
 
 void func_01fffa74(Unk_ov002_0212e598* p, int arg);
@@ -102,8 +102,8 @@ void func_ov002_0211b8d8(Unk_0212e5c0* p);
 void func_ov002_0211bd20(Unk_0212e5c0* p);
 void func_ov002_0211cea8(Unk_0212e5c0* p);
 void func_ov002_0211cef0(Unk_0212e5c0* p);
-void func_ov002_0211d9b0(void* p, int a);
-void func_ov002_0211dc4c(void* p, int a, int b);
+void cameraManagerSetSwitchEnabled(void* p, int a);
+void cameraManagerSwitchTo(void* p, int a, int b);
 void func_ov002_02120d64(Unk_027e0bb8* p, Unk_0209d25c_94* q);
 }
 
@@ -218,7 +218,7 @@ void Unk_ov002_0212426c::vf13() {
     unk_47 = 0;
     unk_23 = 1;
     vf8(TRUE);
-    func_ov002_0211d9b0(data_027e0bac, 1);
+    cameraManagerSetSwitchEnabled(cameraManager, 1);
 }
 
 void func_ov002_02123db0(Unk_ov002_0212426c* p, int a, VecFx32* pos, u8 rot) {
@@ -251,8 +251,8 @@ void Unk_ov002_0212426c::vf4(int arg) {
         }
         e->vf8();
         e->vf4(0);
-        func_ov002_0211d9b0(data_027e0bac, 0);
-        func_ov002_0211dc4c(data_027e0bac, 5, 1);
+        cameraManagerSetSwitchEnabled(cameraManager, 0);
+        cameraManagerSwitchTo(cameraManager, 5, 1);
         func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
         Unk_0212e5c0* race = data_ov002_0212e5c0;
         func_ov002_0211b50c(race);
@@ -267,9 +267,9 @@ void Unk_ov002_0212426c::vf4(int arg) {
             e2->vf6();
             e2->vf10(race->unk_150);
             unk_47 = 1;
-            void* q = data_027e0bac;
-            func_ov002_0211d9b0(q, 0);
-            func_ov002_0211dc4c(q, 4, 0);
+            void* q = cameraManager;
+            cameraManagerSetSwitchEnabled(q, 0);
+            cameraManagerSwitchTo(q, 4, 0);
         }
         unk_23 = 0;
         unk_10 -= arg;

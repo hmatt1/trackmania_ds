@@ -255,7 +255,7 @@ struct Unk_ov002_0212e674 {
     ~Unk_ov002_0212e674();
 };
 
-// One of data_027e0bac's items (overlay 2's 0x0211dc34 gives them).
+// One of cameraManager's items (overlay 2's 0x0211dc34 gives them).
 struct Unk_027e0bac_Item {
     virtual void vf0();
     virtual void vf1();
@@ -268,7 +268,7 @@ struct Unk_027e0bac_Item {
     virtual void* vf8();
 };
 
-struct Unk_027e0bac;
+struct CameraManager;
 struct Unk_027e0bb8;
 struct Unk_ov002_02119484 {
     u8 unk_00[0x318];
@@ -376,7 +376,7 @@ extern Unk_ov002_0212e5c0* data_ov002_0212e5c0;
 extern u8 data_ov002_0212e244;
 void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
 const char* func_02094bb4(Unk_020ffc58* p);
-void func_ov002_0211d9b0(Unk_027e0bac* p, int a);
+void cameraManagerSetSwitchEnabled(CameraManager* p, int a);
 void func_ov002_02116eb4(Unk_ov002_02119484* p, int a);
 void func_ov002_0211b50c(Unk_ov002_0212e5c0* p);
 void func_ov002_0211b320(Unk_ov002_0212e5c0* p);
@@ -387,7 +387,7 @@ Unk_0209d25c_e598Elem* func_ov002_02113e48(Unk_ov002_0212e598* p);
 void func_ov002_02120d64(Unk_027e0bb8* p, Unk_0209d25c_94* q);
 extern Unk_0203ddb0* data_020f35dc;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
-extern Unk_027e0bac* data_027e0bac;
+extern CameraManager* cameraManager;
 extern Unk_027e0bb8* data_027e0bb8;
 extern Unk_ov002_02119484* data_ov002_0212e5bc;
 extern Unk_020dd464* data_027e04a0;
@@ -539,15 +539,15 @@ void func_ov002_02109394(Unk_0210a098* p, int dir);
 void func_ov002_02123db0(Unk_0209d25c_54* p, int a, VecFx32* pos, u8 rot);
 void func_ov002_021247a8(Unk_ov002_0212e674* grid, int a);
 void func_ov002_02103fbc(Unk_ov002_0212e240* ui);
-void func_ov002_0211dc4c(Unk_027e0bac* p, int index, int a);
+void cameraManagerSwitchTo(CameraManager* p, int index, int a);
 void func_ov002_02115c18(Unk_ov002_0212e598* p);
 void func_ov002_02118028(Unk_ov002_02119484* p);
 void func_ov002_02103e24(Unk_ov002_0212e240* ui, int a);
 void func_ov002_0212647c(Unk_ov002_0212e674* grid);
 void func_ov002_02121ee4(Unk_027e0bb8* p);
 BOOL func_ov002_02105c3c(Unk_ov002_0212e240* ui, int a);
-Unk_027e0bac_Item* func_ov002_0211dc34(Unk_027e0bac* p, int index);
-void func_ov002_0211dc3c(Unk_027e0bac* p, s32 a, s32 b);
+Unk_027e0bac_Item* cameraManagerGetCamera(CameraManager* p, int index);
+void cameraManagerFadeTo(CameraManager* p, s32 a, s32 b);
 void func_ov002_02116ee4(Unk_ov002_02119484* p, int a);
 void MIi_CpuCopyFast(const void* src, void* dst, u32 size);
 }
@@ -932,8 +932,8 @@ void Unk_0209d25c::vf3(int arg) {
         for (s32 i = 0; i < (s32)data_027e0bb4->unk_00.size(); i++) {
             data_027e0bb4->unk_00[i]->vf4(0);
         }
-        func_ov002_0211d9b0(data_027e0bac, 0);
-        func_ov002_0211dc4c(data_027e0bac, 5, 1);
+        cameraManagerSetSwitchEnabled(cameraManager, 0);
+        cameraManagerSwitchTo(cameraManager, 5, 1);
         func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
         Unk_ov002_0212e5c0* q = data_ov002_0212e5c0;
         func_ov002_0211b50c(q);
@@ -945,8 +945,8 @@ void Unk_0209d25c::vf3(int arg) {
         Unk_027e0bb4_Elem* it = func_ov002_02120074(data_027e0bb4);
         it->vf8();
         it->vf4(0);
-        func_ov002_0211d9b0(data_027e0bac, 0);
-        func_ov002_0211dc4c(data_027e0bac, 5, 1);
+        cameraManagerSetSwitchEnabled(cameraManager, 0);
+        cameraManagerSwitchTo(cameraManager, 5, 1);
         func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
         Unk_ov002_0212e5c0* q = data_ov002_0212e5c0;
         func_ov002_0211b50c(q);
@@ -1013,7 +1013,7 @@ void Unk_0209d25c::vf3(int arg) {
     unk_60 = 0xc000;
     unk_64 = 0;
     unk_68 = 0;
-    Unk_027e0bac* items = data_027e0bac;
+    CameraManager* items = cameraManager;
     // REVISIT: the loop is a stand-in for whatever control flow put the index's load first (compiler notes,
     // "Argument before the object").
     s32 idx = 0;
@@ -1062,7 +1062,7 @@ void Unk_0209d25c::vf3(int arg) {
     }
     func_02098b48(3);
     unk_11F = data_020e54c0->vf9();
-    func_ov002_0211dc4c(items, 5, 1);
+    cameraManagerSwitchTo(items, 5, 1);
     func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
     func_020996a8(1);
     unk_124 = 0;
@@ -1201,8 +1201,8 @@ void Unk_0209d25c::vf4(int arg) {
         }
         func_ov002_02120074(data_027e0bb4)->vf4(0);
         func_ov002_021247a8(data_ov002_0212e674, 1);
-        MIi_CpuCopyFast(unk_AC, func_ov002_0211dc34(data_027e0bac, 5)->vf8(), 0x30);
-        func_ov002_0211dc4c(data_027e0bac, 5, 1);
+        MIi_CpuCopyFast(unk_AC, cameraManagerGetCamera(cameraManager, 5)->vf8(), 0x30);
+        cameraManagerSwitchTo(cameraManager, 5, 1);
         func_ov002_02115c18(data_ov002_0212e598);
         func_ov002_02118028(Unk_ov002_02119484_getInstance());
         func_ov002_02103e24(data_ov002_0212e240, 1);
@@ -2266,7 +2266,7 @@ void Unk_0209d25c::func_02099054() {
     p598->unk_248D = 1;
     MIi_CpuCopyFast(&data_020f35e0->func_0203dc64(0)->unk_28->unk_28, unk_AC, 0x30);
     unk_54->vf13();
-    Unk_027e0bac* items = data_027e0bac;
+    CameraManager* items = cameraManager;
     // REVISIT: the loop is a stand-in for whatever control flow put the index's load first (compiler notes,
     // "Argument before the object").
     s32 idx = 0;
@@ -2280,11 +2280,11 @@ void Unk_0209d25c::func_02099054() {
     } else if (v == 1) {
         unk_6C = 3;
     }
-    MIi_CpuCopyFast(unk_AC, func_ov002_0211dc34(items, 5)->vf8(), 0x30);
-    func_ov002_0211dc34(items, 1)->vf6();
-    func_ov002_0211dc34(items, 2)->vf6();
-    func_ov002_0211dc34(items, 3)->vf6();
-    func_ov002_0211dc3c(items, unk_6C, 0x666);
+    MIi_CpuCopyFast(unk_AC, cameraManagerGetCamera(items, 5)->vf8(), 0x30);
+    cameraManagerGetCamera(items, 1)->vf6();
+    cameraManagerGetCamera(items, 2)->vf6();
+    cameraManagerGetCamera(items, 3)->vf6();
+    cameraManagerFadeTo(items, unk_6C, 0x666);
     func_ov002_02116ee4(Unk_ov002_02119484_getInstance(), 0);
     unk_E5 = !unk_E5;
 }

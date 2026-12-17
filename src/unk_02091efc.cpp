@@ -161,10 +161,10 @@ struct Unk_027e0ba8 {
     ~Unk_027e0ba8();
 };
 
-struct Unk_027e0bac {
+struct CameraManager {
     u8 unk_00[0x58];
-    Unk_027e0bac();
-    ~Unk_027e0bac();
+    CameraManager();
+    ~CameraManager();
 };
 
 struct Unk_027e0bb0 {
@@ -203,7 +203,7 @@ extern Unk_020ffc60* data_020ffc60;
 extern Unk_020a79ac* data_020ffca4;
 extern Unk_027e0ba4* data_027e0ba4;
 extern Unk_027e0ba8* data_027e0ba8;
-extern Unk_027e0bac* data_027e0bac;
+extern CameraManager* cameraManager;
 extern Unk_027e0bb0* data_027e0bb0;
 extern Unk_027e0bb8* data_027e0bb8;
 
@@ -312,8 +312,8 @@ void Unk_02092da0::vf0() {
     if (data_ov002_0212e670 == 0) {
         data_ov002_0212e670 = new Unk_ov002_0212e670();
     }
-    if (data_027e0bac == 0) {
-        data_027e0bac = new Unk_027e0bac();
+    if (cameraManager == 0) {
+        cameraManager = new CameraManager();
     }
     if (data_027e0bb0 == 0) {
         data_027e0bb0 = new Unk_027e0bb0();
@@ -457,8 +457,8 @@ void Unk_02092da0::vf1() {
     data_027e0bb4 = 0;
     delete data_027e0ba8;
     data_027e0ba8 = 0;
-    delete data_027e0bac;
-    data_027e0bac = 0;
+    delete cameraManager;
+    cameraManager = 0;
     delete data_027e0bb0;
     data_027e0bb0 = 0;
     delete data_027e0ba4;

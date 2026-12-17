@@ -1,8 +1,8 @@
 // Overlay 2, 0x0211d9b0..0x0211e660 (.text), 0x0212b760..0x0212b76c (.rodata), 0x0212d8b4..0x0212d900 (.data),
 // DTCM .bss 0x027e0bac..0x027e0bb0: one translation unit.
 //
-// Unk_027e0bac (camera manager singleton data_027e0bac): owns the camera instances (kinds 1, 2, 3, 4, 5, 11),
-// fixed-camera and camera-path maps, FOV boost/lerp, camera switching, and matrix/FOV blending.
+// CameraManager (the singleton cameraManager): owns the camera instances (kinds 1, 2, 3, 4, 5, 11), the fixed-camera
+// and camera-path maps, the FOV kick and lerp, camera switching, and the matrix/FOV blending.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 #include <nitro/fx/fx_cp.h>
@@ -36,70 +36,73 @@ struct Unk_027e0bac_Vec {
 };
 #include <nitro/codereset.h>
 
-struct Unk_020abae4 : Unk_020e1afc {
+struct Chase1Camera : CameraController {
     u8 unk_68[0xC8 - 0x68];
-    Unk_020abae4();
-    virtual ~Unk_020abae4();
+    Chase1Camera();
+    virtual ~Chase1Camera();
     virtual int vf11();
 };
 
-struct Unk_020ac75c : Unk_020e1afc {
+struct Chase2Camera : CameraController {
     u8 unk_68[0xB0 - 0x68];
-    Unk_020ac75c();
-    virtual ~Unk_020ac75c();
+    Chase2Camera();
+    virtual ~Chase2Camera();
     virtual int vf11();
 };
 
-struct Unk_ov002_0211f8b4 : Unk_020e1afc {
+struct CarMountedCamera : CameraController {
     u8 unk_68[0x88 - 0x68];
-    Unk_ov002_0211f8b4(s32 kind);
-    virtual ~Unk_ov002_0211f8b4();
+    CarMountedCamera(s32 kind);
+    virtual ~CarMountedCamera();
     virtual int vf11();
 };
 
-struct Unk_020e2b7c : Unk_020e1afc {
+struct PullBackCamera : CameraController {
     u8 unk_68[0xB0 - 0x68];
-    Unk_020e2b7c() : Unk_020e1afc(4) { vf6(); }
-    virtual ~Unk_020e2b7c();
-    virtual void vf5(BOOL on);
-    virtual void vf6();
-    virtual void vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag);
+    PullBackCamera() : CameraController(4) { reset(); }
+    virtual ~PullBackCamera();
+    virtual void setActive(BOOL on);
+    virtual void reset();
+    virtual void update(const CameraTarget* target, const VecFx32* vel, int flag);
     virtual int vf11();
 };
 
 #include <nitro/code32.h>
-struct Unk_020e1b34 : Unk_020e1afc {
-    Unk_027e0bac_Vec unk_68;
-    Unk_027e0bac_Vec unk_74;
-    // REVISIT: dead statements keep MWCC from inlining Unk_020e1afc(11) and Unk_027e0bac_Vec(0,0,0) inside this
+struct SpringCamera : CameraController {
+    Unk_027e0bac_Vec velocity;
+    Unk_027e0bac_Vec lookAt;
+    // REVISIT: dead statements keep MWCC from inlining CameraController(11) and Unk_027e0bac_Vec(0,0,0) inside this
     // inlined constructor, matching the ROM's out-of-line ARM copies (0x0211e114, 0x0211e124).
-    Unk_020e1b34() : Unk_020e1afc(11), unk_68(0, 0, 0), unk_74(0, 0, 0) {
+    SpringCamera() : CameraController(11), velocity(0, 0, 0), lookAt(0, 0, 0) {
         int _x = 0;
         _x++; _x++; _x++; _x++; _x++; _x++; _x++; _x++; _x++; _x++;
     }
-    virtual ~Unk_020e1b34();
-    virtual void vf5(BOOL on);
-    virtual void vf6();
-    virtual void vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag);
+    virtual ~SpringCamera();
+    virtual void setActive(BOOL on);
+    virtual void reset();
+    virtual void update(const CameraTarget* target, const VecFx32* vel, int flag);
     virtual int vf11();
 };
 #include <nitro/codereset.h>
 
-struct Unk_ov002_02124314 : Unk_020e1afc {
-    Unk_ov002_02124314() : Unk_020e1afc(5) {}
-    virtual ~Unk_ov002_02124314();
-    virtual void vf6();
-    virtual void vf7(const Unk_020e1afc_Target* target, const VecFx32* vel, int flag);
+struct StaticCamera : CameraController {
+    StaticCamera() : CameraController(5) {}
+    virtual ~StaticCamera();
+    virtual void reset();
+    virtual void update(const CameraTarget* target, const VecFx32* vel, int flag);
     virtual int vf11();
 };
 
-struct Unk_027e0bac_FixedCam {
+// EVIDENCE: what cameraManagerAddFixedCamera stores per name: a position and a field of view; its only caller is the
+//   "FixedCamera" handler (FixedCameraHandler, src/unk_ov002_021239c8.cpp: "FOV", default 65.0). Was
+//   Unk_027e0bac_FixedCam.
+struct FixedCameraEntry {
     VecFx32 pos;
     fx32 fov;
 
-    Unk_027e0bac_FixedCam() {}
-    Unk_027e0bac_FixedCam(const VecFx32& p, fx32 f) : pos(p), fov(f) {}
-    Unk_027e0bac_FixedCam(const Unk_027e0bac_FixedCam& o) {
+    FixedCameraEntry() {}
+    FixedCameraEntry(const VecFx32& p, fx32 f) : pos(p), fov(f) {}
+    FixedCameraEntry(const FixedCameraEntry& o) {
         pos.x = o.pos.x;
         pos.y = o.pos.y;
         pos.z = o.pos.z;
@@ -117,26 +120,31 @@ struct Unk_027e0bac_Player {
     Unk_020a58ac* unk_B4;
 };
 
-struct Unk_027e0bac {
-    std::vector<Unk_020e1afc*> unk_00;
-    std::map<Unk_020069b8_T<Unk_020f35fc>, Unk_027e0bac_FixedCam> unk_0C;
+// EVIDENCE: owns one CameraController of each kind (indexed by kind), updates them each frame with the car's matrix
+//   (cameraManagerUpdate), blends the active ones by weight into the scene camera's matrix and FOV, and switches
+//   between them (cameraManagerActivate/SwitchTo/FadeTo; race-end states switch to kind 4,
+//   Unk_0209d25c (src/unk_020986dc.cpp, "puz/%s/%d") to kind 5). Made and deleted by 0x02091efc and 0x02095904 around the race. Was Unk_027e0bac.
+struct CameraManager {
+    std::vector<CameraController*> cameras;  // EVIDENCE: 12 slots, each camera at its kind; cameraManagerGetCamera returns one. Was unk_00.
+    std::map<Unk_020069b8_T<Unk_020f35fc>, FixedCameraEntry> fixedCameras;  // EVIDENCE: cameraManagerAddFixedCamera's map (name -> pos, fov). Was unk_0C.
+    // NOTE: a map from a name to a list of points (Unk_02069814_Vtx); nothing in this unit fills or reads it.
     std::map<Unk_020069b8_T<Unk_020f35fc>, std::vector<Unk_02069814_Vtx> > unk_18;
-    s32 unk_24;
-    fx32 unk_28;
-    u8 unk_2C;
+    s32 mainKind;  // EVIDENCE: the kind of the active camera with the greatest weight, set each update. Was unk_24.
+    fx32 fovKick;  // EVIDENCE: added to the FOV; rises by 0xA66 a frame while fovKickRising, then falls by 0x10A. Was unk_28.
+    u8 fovKickRising;  // EVIDENCE: set by the car (0x020a58ac, on a surface change) to start fovKick; cleared above 9.0. Was unk_2C.
     s32 unk_30;
-    fx32 unk_34;
-    fx32 unk_38;
-    fx32 unk_3C;
-    fx32 unk_40;
-    fx32 unk_44;
-    u8 unk_48;
-    u32 unk_4C;
-    s32 unk_50;
-    s32 unk_54;
+    fx32 fovLerpFrom;  // EVIDENCE: fovOverride runs from this to fovLerpTo over fovLerpDuration. Was unk_34.
+    fx32 fovOverride;  // EVIDENCE: the FOV used instead of the blended one when not negative (starts at -4095). Was unk_38.
+    fx32 fovLerpTo;  // EVIDENCE: see fovLerpFrom. Was unk_3C.
+    fx32 fovLerpDuration;  // EVIDENCE: the lerp's length (fovLerpTime / this is the lerp factor). Was unk_40.
+    fx32 fovLerpTime;  // EVIDENCE: the lerp's clock, advanced by the frame's time; negative when idle. Was unk_44.
+    u8 switchEnabled;  // EVIDENCE: cameraManagerHandleSwitchButton does nothing while clear. Was unk_48.
+    u32 cycleIndex;  // EVIDENCE: index into cameraSwitchCycle, advanced by the camera button. Was unk_4C.
+    s32 chosenKind;  // EVIDENCE: the kind cameraManagerSetChosenKind is given. Was unk_50.
+    s32 activeKind;  // EVIDENCE: the kind cameraManagerActivate last switched to. Was unk_54.
 
-    Unk_027e0bac();
-    ~Unk_027e0bac();
+    CameraManager();
+    ~CameraManager();
 };
 
 extern "C" {
@@ -146,76 +154,82 @@ extern Unk_027e0bac_020ffc58* data_020ffc58;
 void func_020567e0(MtxFx43* dst, const MtxFx43* a, const MtxFx43* b, fx32 t);
 void func_020af9ec(void* p, u32 i, s32 v);
 
-void func_ov002_0211d9b0(Unk_027e0bac* self, u8 allow);
-s32 func_ov002_0211d9b8(Unk_027e0bac* self);
-void func_ov002_0211d9c8(Unk_027e0bac* self, s32 kind);
-void func_ov002_0211d9f4(Unk_027e0bac* self, fx32 defaultFov);
-void func_ov002_0211dae0(Unk_027e0bac* self);
-void func_ov002_0211dc10(Unk_027e0bac* self, const Unk_020069b8_T<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov);
-s32 func_ov002_0211dc30(Unk_027e0bac* self);
-Unk_020e1afc* func_ov002_0211dc34(Unk_027e0bac* self, int i);
-void func_ov002_0211dc3c(Unk_027e0bac* self, s32 kind, fx32 speed);
-void func_ov002_0211dc4c(Unk_027e0bac* self, s32 kind, BOOL reset);
-void func_ov002_0211dc74(Unk_027e0bac* self, s32 kind, BOOL instant, fx32 speed);
-void func_ov002_0211dcf8(Unk_027e0bac* self, const Unk_020e1afc_Target* target, const VecFx32* vel, int flag);
+void cameraManagerSetSwitchEnabled(CameraManager* self, u8 allow);
+s32 cameraManagerGetChosenKind(CameraManager* self);
+void cameraManagerSetChosenKind(CameraManager* self, s32 kind);
+void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov);
+void cameraManagerHandleSwitchButton(CameraManager* self);
+void cameraManagerAddFixedCamera(CameraManager* self, const Unk_020069b8_T<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov);
+s32 cameraManagerGetMainKind(CameraManager* self);
+CameraController* cameraManagerGetCamera(CameraManager* self, int i);
+void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed);
+void cameraManagerSwitchTo(CameraManager* self, s32 kind, BOOL reset);
+void cameraManagerActivate(CameraManager* self, s32 kind, BOOL instant, fx32 speed);
+void cameraManagerUpdate(CameraManager* self, const CameraTarget* target, const VecFx32* vel, int flag);
 }
 
 #include <nitro/dtcm_begin.h>
-Unk_027e0bac* data_027e0bac;
+// EVIDENCE: the CameraManager singleton (new/delete in 0x02091efc and 0x02095904; every camera call passes it).
+//   Was data_027e0bac.
+CameraManager* cameraManager;
 #include <nitro/dtcm_end.h>
 
-static const s32 data_ov002_0212b760[3] = { 1, 3, 2 };
+// EVIDENCE: the kinds the camera button cycles through (Chase1Camera, CarMountedCamera, Chase2Camera), indexed by
+//   cycleIndex. Was data_ov002_0212b760.
+static const s32 cameraSwitchCycle[3] = { 1, 3, 2 };
 
-// REVISIT: volatile read keeps MWCC from reordering the c->unk_04 load after unk_00's data pointer load.
-static inline s32 getCamKind(const Unk_020e1afc* c) {
-    return *(const volatile s32*)&c->unk_04;
+// REVISIT: volatile read keeps MWCC from reordering the c->kind load after cameras's data pointer load.
+static inline s32 getCamKind(const CameraController* c) {
+    return *(const volatile s32*)&c->kind;
 }
 
-Unk_027e0bac::Unk_027e0bac()
-    : unk_24(1),
-      unk_28(0),
-      unk_2C(0),
+CameraManager::CameraManager()
+    : mainKind(1),
+      fovKick(0),
+      fovKickRising(0),
       unk_30(0),
-      unk_34(0),
-      unk_38(-4095),
-      unk_3C(0),
-      unk_40(0),
-      unk_44(-4095),
-      unk_48(0),
-      unk_4C(0),
-      unk_50(1),
-      unk_54(0) {
-    unk_00.resize(12);
-    std::fill(unk_00.begin(), unk_00.end(), (Unk_020e1afc*)0);
+      fovLerpFrom(0),
+      fovOverride(-4095),
+      fovLerpTo(0),
+      fovLerpDuration(0),
+      fovLerpTime(-4095),
+      switchEnabled(0),
+      cycleIndex(0),
+      chosenKind(1),
+      activeKind(0) {
+    cameras.resize(12);
+    std::fill(cameras.begin(), cameras.end(), (CameraController*)0);
 
-    Unk_020e1afc* c;
-    c = new Unk_020abae4();
-    unk_00[getCamKind(c)] = c;
-    c = new Unk_020ac75c();
-    unk_00[getCamKind(c)] = c;
-    c = new Unk_ov002_0211f8b4(3);
-    unk_00[getCamKind(c)] = c;
-    c = new Unk_020e2b7c();
-    unk_00[getCamKind(c)] = c;
-    c = new Unk_020e1b34();
-    unk_00[getCamKind(c)] = c;
-    c = new Unk_ov002_02124314();
-    unk_00[getCamKind(c)] = c;
+    CameraController* c;
+    c = new Chase1Camera();
+    cameras[getCamKind(c)] = c;
+    c = new Chase2Camera();
+    cameras[getCamKind(c)] = c;
+    c = new CarMountedCamera(3);
+    cameras[getCamKind(c)] = c;
+    c = new PullBackCamera();
+    cameras[getCamKind(c)] = c;
+    c = new SpringCamera();
+    cameras[getCamKind(c)] = c;
+    c = new StaticCamera();
+    cameras[getCamKind(c)] = c;
 
-    func_ov002_0211dc74(this, 1, TRUE, FX32_ONE);
-    unk_00[1]->vf6();
+    cameraManagerActivate(this, 1, TRUE, FX32_ONE);
+    cameras[1]->reset();
 }
 
-Unk_027e0bac::~Unk_027e0bac() {
-    for (std::vector<Unk_020e1afc*>::iterator it = unk_00.begin(); it != unk_00.end(); ++it) {
+CameraManager::~CameraManager() {
+    for (std::vector<CameraController*>::iterator it = cameras.begin(); it != cameras.end(); ++it) {
         delete *it;
         *it = 0;
     }
-    unk_00.clear();
+    cameras.clear();
 }
 
-void func_ov002_0211dcf8(Unk_027e0bac* self, const Unk_020e1afc_Target* target, const VecFx32* vel, int flag) {
-    func_ov002_0211dae0(self);
+// EVIDENCE: once a frame (0x01fffa74 with the player's matrix and speed): handles the camera button, updates the
+//   cameras, blends the active ones' matrices into the scene camera's and sets the FOV. Was func_ov002_0211dcf8.
+void cameraManagerUpdate(CameraManager* self, const CameraTarget* target, const VecFx32* vel, int flag) {
+    cameraManagerHandleSwitchButton(self);
 
     MtxFx43 mtxs[2];
     fx32 weights[2];
@@ -226,27 +240,27 @@ void func_ov002_0211dcf8(Unk_027e0bac* self, const Unk_020e1afc_Target* target, 
     int count = 0;
     fovSum = 0;
     weightSum = 0;
-    self->unk_24 = 0;
+    self->mainKind = 0;
     maxWeight = -1;
 
-    for (std::vector<Unk_020e1afc*>::iterator it = self->unk_00.begin(); it != self->unk_00.end(); ++it) {
-        Unk_020e1afc* cam = *it;
-        if (cam != 0 && (cam->vf2() != 0 || cam->vf3() != 0)) {
-            cam->vf7(target, vel, flag);
+    for (std::vector<CameraController*>::iterator it = self->cameras.begin(); it != self->cameras.end(); ++it) {
+        CameraController* cam = *it;
+        if (cam != 0 && (cam->isActive() != 0 || cam->alwaysUpdates() != 0)) {
+            cam->update(target, vel, flag);
         }
     }
 
-    for (std::vector<Unk_020e1afc*>::iterator it = self->unk_00.begin(); it != self->unk_00.end(); ++it) {
-        Unk_020e1afc* cam = *it;
-        if (cam != 0 && cam->vf2() != 0) {
+    for (std::vector<CameraController*>::iterator it = self->cameras.begin(); it != self->cameras.end(); ++it) {
+        CameraController* cam = *it;
+        if (cam != 0 && cam->isActive() != 0) {
             count++;
-            MI_CpuCopyFast(cam->vf8(), &mtxs[count - 1], sizeof(MtxFx43));
-            weights[count - 1] = cam->vf9();
-            fovSum += FX_MulInline(cam->func_02098018(), cam->vf9());
-            weightSum += cam->vf9();
-            if (cam->vf9() > maxWeight) {
-                maxWeight = cam->vf9();
-                self->unk_24 = cam->unk_04;
+            MI_CpuCopyFast(cam->getMatrix(), &mtxs[count - 1], sizeof(MtxFx43));
+            weights[count - 1] = cam->getWeight();
+            fovSum += FX_MulInline(cam->getFov(), cam->getWeight());
+            weightSum += cam->getWeight();
+            if (cam->getWeight() > maxWeight) {
+                maxWeight = cam->getWeight();
+                self->mainKind = cam->kind;
             }
         }
     }
@@ -266,64 +280,74 @@ void func_ov002_0211dcf8(Unk_027e0bac* self, const Unk_020e1afc_Target* target, 
     }
 
     fx32 fov = (weightSum == 0) ? 0 : FX_Div(fovSum, weightSum);
-    func_ov002_0211d9f4(self, fov);
+    cameraManagerUpdateFov(self, fov);
 }
 
-void func_ov002_0211dc74(Unk_027e0bac* self, s32 kind, BOOL instant, fx32 speed) {
-    for (std::vector<Unk_020e1afc*>::iterator it = self->unk_00.begin(); it != self->unk_00.end(); ++it) {
-        Unk_020e1afc* cam = *it;
+// EVIDENCE: makes the camera of kind active (at once, or fading in at speed) and the other active ones inactive (or
+//   fading out). Was func_ov002_0211dc74.
+void cameraManagerActivate(CameraManager* self, s32 kind, BOOL instant, fx32 speed) {
+    for (std::vector<CameraController*>::iterator it = self->cameras.begin(); it != self->cameras.end(); ++it) {
+        CameraController* cam = *it;
         if (cam != 0) {
-            if (kind == cam->unk_04) {
+            if (kind == cam->kind) {
                 if (instant) {
-                    cam->vf5(TRUE);
+                    cam->setActive(TRUE);
                 } else {
-                    cam->vf4(speed);
+                    cam->startFade(speed);
                 }
-            } else if (cam->vf2() != 0) {
+            } else if (cam->isActive() != 0) {
                 if (instant) {
-                    cam->vf5(FALSE);
+                    cam->setActive(FALSE);
                 } else {
-                    cam->vf4(-speed);
+                    cam->startFade(-speed);
                 }
             }
         }
     }
-    self->unk_54 = kind;
+    self->activeKind = kind;
 }
 
-void func_ov002_0211dc4c(Unk_027e0bac* self, s32 kind, BOOL reset) {
-    func_ov002_0211dc74(self, kind, TRUE, FX32_ONE);
+// EVIDENCE: cameraManagerActivate at once, then the camera's reset when asked. Was func_ov002_0211dc4c.
+void cameraManagerSwitchTo(CameraManager* self, s32 kind, BOOL reset) {
+    cameraManagerActivate(self, kind, TRUE, FX32_ONE);
     if (reset) {
-        self->unk_00[kind]->vf6();
+        self->cameras[kind]->reset();
     }
 }
 
-void func_ov002_0211dc3c(Unk_027e0bac* self, s32 kind, fx32 speed) {
-    func_ov002_0211dc74(self, kind, FALSE, speed);
+// EVIDENCE: cameraManagerActivate with a fade at speed. Was func_ov002_0211dc3c.
+void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed) {
+    cameraManagerActivate(self, kind, FALSE, speed);
 }
 
-Unk_020e1afc* func_ov002_0211dc34(Unk_027e0bac* self, int i) {
-    return self->unk_00[i];
+// EVIDENCE: returns cameras[i]. Was func_ov002_0211dc34.
+CameraController* cameraManagerGetCamera(CameraManager* self, int i) {
+    return self->cameras[i];
 }
 
-s32 func_ov002_0211dc30(Unk_027e0bac* self) {
-    return self->unk_24;
+// EVIDENCE: returns mainKind. Was func_ov002_0211dc30.
+s32 cameraManagerGetMainKind(CameraManager* self) {
+    return self->mainKind;
 }
 
-void func_ov002_0211dc10(Unk_027e0bac* self, const Unk_020069b8_T<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov) {
+// EVIDENCE: stores pos and fov under name in fixedCameras; called by the "FixedCamera" handler. Was func_ov002_0211dc10.
+void cameraManagerAddFixedCamera(CameraManager* self, const Unk_020069b8_T<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov) {
     fx32 x = pos->x;
     fx32 y = pos->y;
     fx32 z = pos->z;
-    Unk_027e0bac_FixedCam& fc = self->unk_0C[name];
+    FixedCameraEntry& fc = self->fixedCameras[name];
     fc.pos.x = x;
     fc.pos.y = y;
     fc.pos.z = z;
     fc.fov = fov;
 }
 
-void func_ov002_0211dae0(Unk_027e0bac* self) {
+// EVIDENCE: while switchEnabled and one camera is active, an input test (data_020e54c0's vf4(4) and not vf2(0x100):
+//   by the pad bits, SELECT and not R) moves cycleIndex on, saves the choice (func_020af9ec 0/1/2) and switches to
+//   the next kind of cameraSwitchCycle. Was func_ov002_0211dae0.
+void cameraManagerHandleSwitchButton(CameraManager* self) {
     Unk_020e54c0* inp = data_020e54c0;
-    if (!self->unk_48) {
+    if (!self->switchEnabled) {
         return;
     }
     if (!inp->vf4(4) || inp->vf2(0x100)) {
@@ -331,8 +355,8 @@ void func_ov002_0211dae0(Unk_027e0bac* self) {
     }
 
     int activeCount = 0;
-    for (std::vector<Unk_020e1afc*>::iterator it = self->unk_00.begin(); it != self->unk_00.end(); ++it) {
-        if (*it != 0 && (*it)->vf2() != 0) {
+    for (std::vector<CameraController*>::iterator it = self->cameras.begin(); it != self->cameras.end(); ++it) {
+        if (*it != 0 && (*it)->isActive() != 0) {
             activeCount++;
         }
     }
@@ -340,25 +364,25 @@ void func_ov002_0211dae0(Unk_027e0bac* self) {
         return;
     }
 
-    u32 prev = self->unk_4C;
-    self->unk_4C++;
-    if (self->unk_4C >= 3) {
-        self->unk_4C = 0;
+    u32 prev = self->cycleIndex;
+    self->cycleIndex++;
+    if (self->cycleIndex >= 3) {
+        self->cycleIndex = 0;
     }
 
-    if (data_ov002_0212b760[self->unk_4C] == 0 && self->unk_00[0] != 0) {
-        self->unk_00[0]->vf10(self->unk_00[self->unk_24]);
+    if (cameraSwitchCycle[self->cycleIndex] == 0 && self->cameras[0] != 0) {
+        self->cameras[0]->copyFrom(self->cameras[self->mainKind]);
     }
-    if (data_ov002_0212b760[prev] == 0) {
-        Unk_020e1afc** cams = &self->unk_00[0];
+    if (cameraSwitchCycle[prev] == 0) {
+        CameraController** cams = &self->cameras[0];
         Unk_020a58ac* car = ((Unk_027e0bac_Player*)func_ov002_02120074(data_027e0bb4))->unk_B4;
-        car->func_020a2e48(cams[0]->vf8(), FALSE);
+        car->func_020a2e48(cams[0]->getMatrix(), FALSE);
     }
 
     Unk_027e0bac_020ffc58* list = data_020ffc58;
     Unk_02042600* tables = data_020f361c;
     void* slot = tables->unk_04[tables->unk_02 * 3].unk_00;
-    s32 cam = data_ov002_0212b760[self->unk_4C];
+    s32 cam = cameraSwitchCycle[self->cycleIndex];
     if (cam == 1) {
         func_020af9ec(slot, list->unk_20, 0);
     } else if (cam == 3) {
@@ -367,53 +391,61 @@ void func_ov002_0211dae0(Unk_027e0bac* self) {
         func_020af9ec(slot, list->unk_20, 2);
     }
 
-    func_ov002_0211dc74(self, data_ov002_0212b760[self->unk_4C], TRUE, FX32_ONE);
+    cameraManagerActivate(self, cameraSwitchCycle[self->cycleIndex], TRUE, FX32_ONE);
 }
 
-void func_ov002_0211d9f4(Unk_027e0bac* self, fx32 defaultFov) {
-    if (self->unk_44 >= 0 && self->unk_44 < self->unk_40) {
-        fx32 t = (self->unk_40 == 0) ? 0 : FX_Div(self->unk_44, self->unk_40);
-        self->unk_44 += data_020f3638;
-        self->unk_38 = self->unk_34 + FX_MulInline(self->unk_3C - self->unk_34, t);
+// EVIDENCE: runs the FOV lerp and kick and sets the scene camera's FOV (func_0205383c), the blended FOV when there is
+//   no override. Was func_ov002_0211d9f4.
+void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov) {
+    if (self->fovLerpTime >= 0 && self->fovLerpTime < self->fovLerpDuration) {
+        fx32 t = (self->fovLerpDuration == 0) ? 0 : FX_Div(self->fovLerpTime, self->fovLerpDuration);
+        self->fovLerpTime += data_020f3638;
+        self->fovOverride = self->fovLerpFrom + FX_MulInline(self->fovLerpTo - self->fovLerpFrom, t);
     }
 
-    if (self->unk_2C != 0) {
-        self->unk_28 += 0xA66;
-        if (self->unk_28 > 0x9000) {
-            self->unk_2C = 0;
+    if (self->fovKickRising != 0) {
+        self->fovKick += 0xA66;
+        if (self->fovKick > 0x9000) {
+            self->fovKickRising = 0;
         }
     }
-    if (self->unk_28 > 0) {
-        self->unk_28 -= 0x10A;
+    if (self->fovKick > 0) {
+        self->fovKick -= 0x10A;
     }
-    if (self->unk_28 < 0) {
-        self->unk_28 = 0;
+    if (self->fovKick < 0) {
+        self->fovKick = 0;
     }
 
-    fx32 fov = self->unk_38;
+    fx32 fov = self->fovOverride;
     if (fov < 0) {
         fov = defaultFov;
     }
-    if (self->unk_28 != 0) {
-        fov += self->unk_28;
+    if (self->fovKick != 0) {
+        fov += self->fovKick;
     }
     data_020f35e0->func_0203dc64(0)->unk_28->func_0205383c(fov);
 }
 
-void func_ov002_0211d9c8(Unk_027e0bac* self, s32 kind) {
-    self->unk_50 = kind;
+// EVIDENCE: sets chosenKind and cycleIndex to that kind's place in cameraSwitchCycle (0x021134b8 passes 1, 3 or 2
+//   from a saved value 0, 1, 2: the values cameraManagerHandleSwitchButton saves). Was func_ov002_0211d9c8.
+void cameraManagerSetChosenKind(CameraManager* self, s32 kind) {
+    self->chosenKind = kind;
     for (u32 i = 0; i < 3; i++) {
-        if (kind == data_ov002_0212b760[i]) {
-            self->unk_4C = i;
+        if (kind == cameraSwitchCycle[i]) {
+            self->cycleIndex = i;
             return;
         }
     }
 }
 
-s32 func_ov002_0211d9b8(Unk_027e0bac* self) {
-    return data_ov002_0212b760[self->unk_4C];
+// EVIDENCE: returns cameraSwitchCycle[cycleIndex], the camera button's current kind; 0x020052cc and 0x021134b8
+//   switch to it with cameraManagerSwitchTo. Was func_ov002_0211d9b8.
+s32 cameraManagerGetChosenKind(CameraManager* self) {
+    return cameraSwitchCycle[self->cycleIndex];
 }
 
-void func_ov002_0211d9b0(Unk_027e0bac* self, u8 allow) {
-    self->unk_48 = allow;
+// EVIDENCE: sets switchEnabled; callers clear it before switching to kinds 4 and 5 and set it back after. Was
+//   func_ov002_0211d9b0.
+void cameraManagerSetSwitchEnabled(CameraManager* self, u8 allow) {
+    self->switchEnabled = allow;
 }

@@ -127,7 +127,7 @@ extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern void* data_ov002_0212e678;
 extern void* data_ov002_0212e518;
 extern Unk_ov002_02119484* data_ov002_0212e5bc;
-extern void* data_027e0bac;
+extern void* cameraManager;
 extern Unk_027e0bb8* data_027e0bb8;
 extern Unk_0203ddb0* data_020f35dc;
 extern Unk_020a79ac* data_020ffca4;
@@ -166,9 +166,9 @@ Unk_ov002_0211015c_Obj* func_ov002_0211015c(void* p, const char* str);
 void func_ov002_02115b54(Unk_ov002_0212e598* p, s32 a);
 void func_ov002_02115730(Unk_ov002_0212e598* p, s32 a, int b, int c);
 void func_ov002_0211d3ac(Unk_0212e5c0* p, u8 a);
-void func_ov002_0211d9b0(void* p, int a);
-int func_ov002_0211d9b8(void* p);
-void func_ov002_0211dc4c(void* p, int a, int b);
+void cameraManagerSetSwitchEnabled(void* p, int a);
+int cameraManagerGetChosenKind(void* p);
+void cameraManagerSwitchTo(void* p, int a, int b);
 void func_ov002_0210faa0(void* p);
 void func_ov002_0211b66c(Unk_0212e5c0* p);
 void func_ov002_0211b3b0(Unk_0212e5c0* p);
@@ -276,9 +276,9 @@ void Unk_02006588::vf8(BOOL arg) {
         }
     }
     if (pffc58->unk_10 != 6 && pffc58->unk_10 != 7) {
-        func_ov002_0211d9b0(data_027e0bac, 1);
-        void* q = data_027e0bac;
-        func_ov002_0211dc4c(q, func_ov002_0211d9b8(q), 1);
+        cameraManagerSetSwitchEnabled(cameraManager, 1);
+        void* q = cameraManager;
+        cameraManagerSwitchTo(q, cameraManagerGetChosenKind(q), 1);
     }
     Unk_ov002_0212e598_Elem* elem = 0;
     unk_21 = 0;

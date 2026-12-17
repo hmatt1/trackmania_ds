@@ -84,7 +84,7 @@ data_027e0b44 kind:bss addr:0x027e0b44
 data_027e0b74 kind:bss addr:0x027e0b74
 data_027e0ba4 kind:bss addr:0x027e0ba4
 data_027e0ba8 kind:bss addr:0x027e0ba8
-data_027e0bac kind:bss addr:0x027e0bac
+cameraManager kind:bss addr:0x027e0bac
 data_027e0bb0 kind:bss addr:0x027e0bb0
 data_027e0bb4 kind:bss addr:0x027e0bb4
 data_027e0bb8 kind:bss addr:0x027e0bb8

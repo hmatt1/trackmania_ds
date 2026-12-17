@@ -76,7 +76,7 @@ struct Unk_020bdbf0_Names {
     char unk_38[1][11];
 };
 
-// What data_027e0bac points to (overlay 2's); 0x0211dc34 gives one of its parts.
+// What cameraManager points to (overlay 2's); 0x0211dc34 gives one of its parts.
 struct Unk_027e0bac_Part {
     virtual void vf0();
     virtual void vf1();
@@ -87,7 +87,7 @@ struct Unk_027e0bac_Part {
     virtual void vf6();
 };
 
-struct Unk_027e0bac {
+struct CameraManager {
     u8 unk_00[0x28];
     s32 unk_28;
     u8 unk_2C;
@@ -96,11 +96,11 @@ struct Unk_027e0bac {
 extern "C" {
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern Unk_020ffc08* data_020ffc08;
-extern Unk_027e0bac* data_027e0bac;
+extern CameraManager* cameraManager;
 
 u32 func_020bce00(Unk_020ffd2c* p);
 void func_ov002_021201e0(Unk_027e0bb4* p);
-Unk_027e0bac_Part* func_ov002_0211dc34(Unk_027e0bac* p, int i);
+Unk_027e0bac_Part* cameraManagerGetCamera(CameraManager* p, int i);
 
 void func_01fffa74(Unk_ov002_0212e598* p, int arg);
 
@@ -879,7 +879,7 @@ void Unk_020e38c0::func_020c0020() {
             data_020ffc60->func_0209d690(1, 0);
             Unk_027e0bb4* pl = data_027e0bb4;
             Unk_ov002_0212e598* r = data_ov002_0212e598;
-            Unk_027e0bac* x = data_027e0bac;
+            CameraManager* x = cameraManager;
             func_ov002_02120074(pl)->vf4(0);
             func_ov002_02120068(pl, unk_B8)->vf8();
             func_ov002_02120068(pl, unk_B8)->vf4(1);
@@ -887,8 +887,8 @@ void Unk_020e38c0::func_020c0020() {
             r->unk_24A4 = 1;
             func_ov002_02115bac(r);
             func_ov002_021201e0(pl);
-            func_ov002_0211dc34(x, 1)->vf6();
-            func_ov002_0211dc34(x, 2)->vf6();
+            cameraManagerGetCamera(x, 1)->vf6();
+            cameraManagerGetCamera(x, 2)->vf6();
             x->unk_2C = 0;
             x->unk_28 = 0;
         }

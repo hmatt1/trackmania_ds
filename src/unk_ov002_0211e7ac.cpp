@@ -5,7 +5,7 @@
 // 0x021103fc, 0x021105a8 and 0x0211086c remove and add them) and the kinds of trigger the track's Lua tables can name.
 // Its constructor registers seven handlers in the kept objects of src/unk_02074d0c.cpp (data_020fbf90) and its
 // destructor removes them: "FixedCamera" (the FOV handler, 0x021239c8), "CameraTrigger", "CarCamTrigger",
-// "CameraFovTrigger" (main's Unk_020a6f64), "SoundSource" (0x0211e76c), "ChallengeFinishLine" and
+// "CameraFovTrigger" (main's CameraTriggerHandler), "SoundSource" (0x0211e76c), "ChallengeFinishLine" and
 // "ChallengeFinishBox" (this file's two handlers). Those two make triggers of this file's two classes, as main's
 // gaTrigger (src/unk_020a6b5c.cpp): a plane with a part at 0xf4 (Unk_ov002_0211f014) and a box with a marker at 0xf0
 // (Unk_ov002_0211edf4), each in a pool of its own, with an optional "CullIndex".
@@ -50,11 +50,11 @@ struct Unk_020e03b8 {
 };
 
 // Main's camera trigger handler (src/unk_020a6b5c.cpp, 0x28 bytes).
-struct Unk_020a6f64 : Unk_020e03b8_V {
+struct CameraTriggerHandler : Unk_020e03b8_V {
     u8 unk_08[0x20];
 
-    Unk_020a6f64(s32 kind);
-    virtual ~Unk_020a6f64();
+    CameraTriggerHandler(s32 kind);
+    virtual ~CameraTriggerHandler();
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
                      LuaRef* t);
 };
@@ -71,9 +71,9 @@ struct Unk_ov002_0211e76c : Unk_020e03b8_V {
 
 // Overlay 2's "FOV" handler (8 bytes; its object is 0x021239c8..0x02123a88, vtable 0x0212dcb8). Its constructor is
 // inlined here.
-struct Unk_ov002_021239c8 : Unk_020e03b8_V {
-    Unk_ov002_021239c8() {}
-    virtual ~Unk_ov002_021239c8();
+struct FixedCameraHandler : Unk_020e03b8_V {
+    FixedCameraHandler() {}
+    virtual ~FixedCameraHandler();
     virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
                      LuaRef* t);
 };
@@ -405,10 +405,10 @@ Unk_ov002_0211eb14::~Unk_ov002_0211eb14() {}
 
 Unk_027e0bb0::Unk_027e0bb0() {
     Unk_020e03b8* r = Unk_020e03b8_getInstance();
-    r->func_02074d58("FixedCamera", new Unk_ov002_021239c8());
-    r->func_02074d58("CameraTrigger", new Unk_020a6f64(0));
-    r->func_02074d58("CarCamTrigger", new Unk_020a6f64(1));
-    r->func_02074d58("CameraFovTrigger", new Unk_020a6f64(2));
+    r->func_02074d58("FixedCamera", new FixedCameraHandler());
+    r->func_02074d58("CameraTrigger", new CameraTriggerHandler(0));
+    r->func_02074d58("CarCamTrigger", new CameraTriggerHandler(1));
+    r->func_02074d58("CameraFovTrigger", new CameraTriggerHandler(2));
     r->func_02074d58("SoundSource", new Unk_ov002_0211e76c());
     r->func_02074d58("ChallengeFinishLine", new Unk_ov002_0211eb14());
     r->func_02074d58("ChallengeFinishBox", new Unk_ov002_0211eb5c());

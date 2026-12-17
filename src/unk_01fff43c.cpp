@@ -76,12 +76,12 @@ struct Unk_020a79ac {
     Unk_020a79ac();
 };
 
-// One of data_027e0bac's items (overlay 2's 0x0211dc34 gives them); only unk_84 is written here.
+// One of cameraManager's items (overlay 2's 0x0211dc34 gives them); only unk_84 is written here.
 struct Unk_01fff43c_Item {
     u8 unk_00[0x84];
     u8 unk_84;
 };
-struct Unk_027e0bac;
+struct CameraManager;
 
 struct Unk_020f35e0_View {
     u8 unk_00[0x20];
@@ -94,7 +94,7 @@ extern Unk_01fff43c_Players* data_027e0bb4;
 extern Unk_020a79ac* data_020ffca4;
 extern Unk_020f35e0_View* data_020f35e0;
 extern fx32 data_020f3638;  // the frame time
-extern Unk_027e0bac* data_027e0bac;
+extern CameraManager* cameraManager;
 
 s32 _Z13func_020a0410P12Unk_020a58aci(Unk_020a58ac* p, int i);
 void func_020a7614(Unk_020a79ac* p, s32 a);
@@ -108,10 +108,10 @@ void func_ov002_0210cb80(Unk_01fff43c_4C* p, BOOL b);
 void func_ov002_02117d08(Unk_ov002_02119484* p, BOOL a, BOOL b, BOOL c);
 void func_ov002_02116f7c(Unk_ov002_02119484* p);
 void func_ov002_02116ffc(Unk_ov002_02119484* p, s32 r, VecFx32* v, fx32 a, fx32 dot);
-Unk_01fff43c_Item* func_ov002_0211dc34(Unk_027e0bac* p, int i);
-s32 func_ov002_0211dc30(Unk_027e0bac* p);
-void func_ov002_0211d9b0(Unk_027e0bac* p, int a);
-void func_ov002_0211dc3c(Unk_027e0bac* p, s32 a, s32 b);
+Unk_01fff43c_Item* cameraManagerGetCamera(CameraManager* p, int i);
+s32 cameraManagerGetMainKind(CameraManager* p);
+void cameraManagerSetSwitchEnabled(CameraManager* p, int a);
+void cameraManagerFadeTo(CameraManager* p, s32 a, s32 b);
 }
 
 static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
@@ -205,21 +205,21 @@ extern "C" void _ZN18Unk_ov002_02111c843vf9Ei(Unk_ov002_0212d370* p, s32 a) {
     if (p->unk_CC > 0) {
         p->unk_CC -= data_020f3638;
     }
-    Unk_027e0bac* items = data_027e0bac;
+    CameraManager* items = cameraManager;
     if (p->unk_B4 != 0 && p->unk_B4->unk_36A && !p->unk_EC) {
-        func_ov002_0211dc34(items, 3)->unk_84 = 1;
-        p->unk_F4 = func_ov002_0211dc30(items);
-        func_ov002_0211d9b0(items, 0);
-        func_ov002_0211dc3c(items, 3, 0x1800);
+        cameraManagerGetCamera(items, 3)->unk_84 = 1;
+        p->unk_F4 = cameraManagerGetMainKind(items);
+        cameraManagerSetSwitchEnabled(items, 0);
+        cameraManagerFadeTo(items, 3, 0x1800);
         p->unk_EC = 1;
         p->unk_F0 = 0x333;
     } else if (p->unk_EC && !p->unk_B4->unk_36A) {
         p->unk_F0 -= data_020f3638;
         if (p->unk_F0 < 0) {
             p->unk_EC = 0;
-            func_ov002_0211d9b0(items, 1);
-            func_ov002_0211dc3c(items, p->unk_F4, 0x20cd);
-            func_ov002_0211dc34(items, 3)->unk_84 = 0;
+            cameraManagerSetSwitchEnabled(items, 1);
+            cameraManagerFadeTo(items, p->unk_F4, 0x20cd);
+            cameraManagerGetCamera(items, 3)->unk_84 = 0;
         }
     }
     _ZN18Unk_ov002_02110e003vf9Ei(p, a);

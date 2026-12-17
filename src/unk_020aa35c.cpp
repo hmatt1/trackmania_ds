@@ -25,9 +25,9 @@ struct Unk_0210d6a4 {
 };
 
 extern "C" {
-extern void* data_027e0bac;
+extern void* cameraManager;
 
-s32 func_ov002_0211dc30(void* p);
+s32 cameraManagerGetMainKind(void* p);
 void func_ov002_0210c2f4(Unk_0210d6a4* p, int a, int b);
 void func_ov002_0210c45c(Unk_0210d6a4* p);
 }
@@ -94,9 +94,9 @@ void Unk_027e0ba8::func_020aa418() {
     int z2;
     u32 n2;
     u32 j;
-    q = data_027e0bac;
+    q = cameraManager;
     g = data_027e0bb4;
-    m = func_ov002_0211dc30(q) == 3;
+    m = cameraManagerGetMainKind(q) == 3;
     n = unk_00.size();
     a = g->unk_34;
     b = g->unk_23C;
@@ -127,9 +127,9 @@ void Unk_027e0ba8::func_020aa35c() {
     int z0;
     int z1;
     int z2;
-    q = data_027e0bac;
+    q = cameraManager;
     g = data_027e0bb4;
-    m = func_ov002_0211dc30(q) == 3;
+    m = cameraManagerGetMainKind(q) == 3;
     n = unk_00.size();
     a = g->unk_34;
     b = g->unk_23C;

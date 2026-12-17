@@ -80,7 +80,7 @@ extern "C" {
 extern Unk_020ffc60* data_020ffc60;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern Unk_027e0bb8* data_027e0bb8;
-extern void* data_027e0bac;
+extern void* cameraManager;
 
 void func_01fffa74(Unk_ov002_0212e598* p, int arg);
 void func_ov002_0210bdfc(Unk_027e0bb4_4C* p, s32 v);
@@ -93,8 +93,8 @@ void func_ov002_021149b8(Unk_ov002_0212e598* p, void* q, int a);
 void func_ov002_0211ab18(Unk_0212e5c0* p, int a, int b, int c);
 void func_ov002_0211b320(Unk_0212e5c0* p);
 void func_ov002_0211b50c(Unk_0212e5c0* p);
-void func_ov002_0211d9b0(void* p, int a);
-void func_ov002_0211dc4c(void* p, int a, int b);
+void cameraManagerSetSwitchEnabled(void* p, int a);
+void cameraManagerSwitchTo(void* p, int a, int b);
 void func_ov002_021200f8(Unk_027e0bb4* p);
 void func_ov002_021201e0(Unk_027e0bb4* p);
 }
@@ -431,7 +431,7 @@ void Unk_020b39f4::vf4(int arg) {
     }
     Unk_020b39f4_panel(race)->func_020b5b3c(unk_4C, unk_64[unk_4C].unk_08);
     if (unk_21) {
-        void* q = data_027e0bac;
+        void* q = cameraManager;
         if (!unk_5E) {
             s32 t = race->unk_150;
             me->vf6();
@@ -449,8 +449,8 @@ void Unk_020b39f4::vf4(int arg) {
             func_ov002_0210e930(Unk_020b39f4_counter(race), 1000);
             Unk_020b39f4_panel(race)->func_020b5b48(unk_4C, unk_64[unk_4C].unk_04);
             Unk_020b39f4_panel(race)->func_020b5b30(unk_4C, unk_64[unk_4C].unk_10);
-            func_ov002_0211d9b0(q, 0);
-            func_ov002_0211dc4c(q, 4, 0);
+            cameraManagerSetSwitchEnabled(q, 0);
+            cameraManagerSwitchTo(q, 4, 0);
             unk_5E = 1;
             unk_60 = 1;
             unk_48 = 0;
@@ -466,9 +466,9 @@ void Unk_020b39f4::vf4(int arg) {
         unk_64[unk_4C].unk_08 = unk_50;
         unk_61 = 0;
         data_020ffc60->func_0209d690(FALSE, FALSE);
-        void* q = data_027e0bac;
-        func_ov002_0211d9b0(q, 0);
-        func_ov002_0211dc4c(q, 4, 0);
+        void* q = cameraManager;
+        cameraManagerSetSwitchEnabled(q, 0);
+        cameraManagerSwitchTo(q, 4, 0);
         unk_5F = 1;
         unk_48 = 0;
     }
@@ -526,9 +526,9 @@ void Unk_020b39f4::func_020b28b8() {
         func_ov002_0210e930(Unk_020b39f4_counter(race), 1000);
         Unk_020b39f4_panel(race)->func_020b561c(unk_4C);
         Unk_020b39f4_panel(race)->func_020b5b30(unk_4C, unk_64[unk_4C].unk_10);
-        void* q = data_027e0bac;
-        func_ov002_0211d9b0(q, 0);
-        func_ov002_0211dc4c(q, 4, 0);
+        void* q = cameraManager;
+        cameraManagerSetSwitchEnabled(q, 0);
+        cameraManagerSwitchTo(q, 4, 0);
         unk_5F = 1;
         unk_48 = 0;
     }

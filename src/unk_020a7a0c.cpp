@@ -58,7 +58,7 @@ struct Unk_ov002_02119484 {
 extern "C" {
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern Unk_ov002_02119484* data_ov002_0212e5bc;
-extern void* data_027e0bac;
+extern void* cameraManager;
 extern fx32 data_020f3638;
 
 void func_01fffa74(Unk_ov002_0212e598* p, int arg);
@@ -70,9 +70,9 @@ void func_ov002_0211ab18(Unk_0212e5c0* p, int a, int b, int c);
 void func_ov002_0211d3ac(Unk_0212e5c0* p, u8 a);
 void func_ov002_0210e894(Unk_ov002_0210f04c* p);
 void func_ov002_0210e908(Unk_ov002_0210f04c* p);
-void func_ov002_0211d9b0(void* p, int a);
-s32 func_ov002_0211dc30(void* p);
-void func_ov002_0211dc4c(void* p, int a, int b);
+void cameraManagerSetSwitchEnabled(void* p, int a);
+s32 cameraManagerGetMainKind(void* p);
+void cameraManagerSwitchTo(void* p, int a, int b);
 void func_ov002_02116eb4(Unk_ov002_02119484* p, int a);
 void func_ov002_021201e0(Unk_027e0bb4* p);
 void func_ov002_021200f8(Unk_027e0bb4* p);
@@ -125,9 +125,9 @@ static inline void HudStop() {
 }
 
 static inline void SoundStop() {
-    void* q = data_027e0bac;
-    func_ov002_0211d9b0(q, 0);
-    func_ov002_0211dc4c(q, 4, 0);
+    void* q = cameraManager;
+    cameraManagerSetSwitchEnabled(q, 0);
+    cameraManagerSwitchTo(q, 4, 0);
 }
 
 Unk_020a85ec::Unk_020a85ec() : Unk_02006588(0x27) {
@@ -223,9 +223,9 @@ void Unk_020a85ec::vf8(BOOL arg) {
         Counter(race)->func_0210eb34(1);
         unk_60 = 0;
         if (unk_5B) {
-            void* q = data_027e0bac;
-            func_ov002_0211d9b0(q, 1);
-            func_ov002_0211dc4c(q, unk_54, 1);
+            void* q = cameraManager;
+            cameraManagerSetSwitchEnabled(q, 1);
+            cameraManagerSwitchTo(q, unk_54, 1);
             func_ov002_0211ab18(race, 0, 0, 1);
             unk_5B = 0;
         } else if (unk_5C) {
@@ -294,7 +294,7 @@ void Unk_020a85ec::vf4(int arg) {
         Hud(race)->func_020c6374(unk_4C);
     }
     if (unk_21) {
-        void* q = data_027e0bac;
+        void* q = cameraManager;
         if (!unk_60) {
             e->vf6();
             e->vf10(race->unk_150 & ~31);
@@ -302,9 +302,9 @@ void Unk_020a85ec::vf4(int arg) {
             func_ov002_0211d078(race);
             func_ov002_0211ab18(race, 1, 0, 1);
             Hud(race)->func_020c60c8(1);
-            unk_54 = func_ov002_0211dc30(q);
-            func_ov002_0211d9b0(q, 0);
-            func_ov002_0211dc4c(q, 4, 0);
+            unk_54 = cameraManagerGetMainKind(q);
+            cameraManagerSetSwitchEnabled(q, 0);
+            cameraManagerSwitchTo(q, 4, 0);
             unk_60 = 1;
             unk_5B = 1;
             if (unk_5C) {

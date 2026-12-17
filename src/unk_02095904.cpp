@@ -91,10 +91,10 @@ struct Unk_ov002_0212e778 {
     Unk_ov002_0212e778() : unk_2B4(0), unk_2B8(0) {}
 };
 
-struct Unk_027e0bac {
+struct CameraManager {
     u8 unk_00[0x58];
-    Unk_027e0bac();
-    ~Unk_027e0bac();
+    CameraManager();
+    ~CameraManager();
 };
 
 struct Unk_027e0bb8 {
@@ -115,7 +115,7 @@ extern Unk_020e061c_I* data_020ffc48;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern Unk_ov002_0212e678* data_ov002_0212e678;
 extern Unk_ov002_0212e778* data_ov002_0212e778;
-extern Unk_027e0bac* data_027e0bac;
+extern CameraManager* cameraManager;
 extern Unk_027e0bb8* data_027e0bb8;
 
 void func_0203d350(Unk_020f35d0* self);
@@ -223,8 +223,8 @@ void Unk_02097188::vf3(int arg) {
         // REVISIT: the ROM reads data_ov002_0212e678 before it calls func_02094c00.
         Unk_ov002_0212e678* e = data_ov002_0212e678;
         func_ov002_02126a44(e, func_02094c00(p));
-        if (data_027e0bac == 0) {
-            data_027e0bac = new Unk_027e0bac;
+        if (cameraManager == 0) {
+            cameraManager = new CameraManager;
         }
         if (data_ov002_0212e598 == 0) {
             data_ov002_0212e598 = new Unk_ov002_0212e598;
@@ -249,8 +249,8 @@ void Unk_02097188::vf3(int arg) {
         data_027e0bb8 = 0;
         delete data_ov002_0212e598;
         data_ov002_0212e598 = 0;
-        delete data_027e0bac;
-        data_027e0bac = 0;
+        delete cameraManager;
+        cameraManager = 0;
         func_ov002_02126f50(data_ov002_0212e678);
         delete data_ov002_0212e678;
         data_ov002_0212e678 = 0;

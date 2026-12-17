@@ -131,7 +131,7 @@ struct Unk_027e0ba4;
 extern "C" {
 extern Unk_01fffa74_Keys* data_020e54c0;
 extern Unk_01fffa74_Players* data_027e0bb4;
-extern void* data_027e0bac;
+extern void* cameraManager;
 extern Unk_01fffa74_Hud* data_ov002_0212e5c0;
 extern Unk_ov002_02119484* data_ov002_0212e5bc;
 extern Unk_027e0ba4* data_027e0ba4;
@@ -145,7 +145,7 @@ extern Unk_027e0ba8* data_027e0ba8;
 void func_02097604(s32 error, int b, int c, int d);
 void func_0203dae4(Unk_020f35d0* p);
 void func_020a743c(Unk_027e0ba4* p);
-s32 func_ov002_0211dc30(void* p);
+s32 cameraManagerGetMainKind(void* p);
 void func_ov002_02108b6c(void* p, int a);
 void func_ov002_021144d8(Unk_ov002_0212e598* p, BOOL a);
 void func_ov002_02116f0c(Unk_ov002_02119484* p);
@@ -153,7 +153,7 @@ void func_ov002_02120084(Unk_01fffa74_Players* p, int arg);
 Unk_01fffa74_Target* func_ov002_021108fc(Unk_01fffa74_Player* p);
 void func_ov002_021150e4(Unk_ov002_0212e598* p, VecFx32* a, VecFx32* b);
 void func_ov002_0210fdb4(void* p);
-void func_ov002_0211dcf8(void* p, Unk_01fffa74_Target* t, VecFx32* v, s32 a);
+void cameraManagerUpdate(void* p, Unk_01fffa74_Target* t, VecFx32* v, s32 a);
 void func_ov002_02121ee4(void* p);
 void func_ov002_021231bc(void* p);
 void func_ov002_0211b924(Unk_01fffa74_Hud* p, int arg);
@@ -204,7 +204,7 @@ extern "C" void func_01fffa74(Unk_ov002_0212e598* p, int arg) {
     Unk_01fffa74_Player* pl = Unk_01fffa74_player(players, idx);
     Unk_02042aa4* st = data_020f3634;
     Unk_01fffa74_Hud* hud = data_ov002_0212e5c0;
-    if (func_ov002_0211dc30(data_027e0bac)) {
+    if (cameraManagerGetMainKind(cameraManager)) {
         u32 s = st->unk_1C->unk_04;
         if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && p->unk_24A4 != 2 && p->unk_0058 != 0 &&
             p->unk_0058->vf11()) {
@@ -253,8 +253,8 @@ extern "C" void func_01fffa74(Unk_ov002_0212e598* p, int arg) {
     func_ov002_021150e4(p, &func_ov002_021108fc(pl)->unk_24, &pl->unk_94);
     func_ov002_0210fdb4(data_ov002_0212e518);
     // REVISIT: in a local so that it is read before the calls in the arguments, as in the ROM.
-    void* items = data_027e0bac;
-    func_ov002_0211dcf8(items, func_ov002_021108fc(pl), &pl->unk_94, pl->vf11());
+    void* items = cameraManager;
+    cameraManagerUpdate(items, func_ov002_021108fc(pl), &pl->unk_94, pl->vf11());
     func_ov002_02121ee4(data_027e0bb8);
     func_ov002_021231bc(data_ov002_0212e670);
     func_0203dae4(data_020f35d0);

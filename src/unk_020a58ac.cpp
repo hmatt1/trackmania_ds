@@ -82,14 +82,14 @@ struct Unk_0203ddb0 {
     u8 unk_50[0x68 - 0x50];
     Unk_0203ddb0();
 };
-struct Unk_027e0bac {
+struct CameraManager {
     u8 unk_00[0x2c];
     u8 unk_2C;
 };
 extern "C" {
 extern Unk_020a79ac* data_020ffca4;
 extern Unk_0203ddb0* data_020f35dc;
-extern Unk_027e0bac* data_027e0bac;
+extern CameraManager* cameraManager;
 void func_020a7614(Unk_020a79ac* p, s32 a);
 void func_020a76c8(Unk_020a79ac* p);
 void func_020a78cc(Unk_020a79ac* p, s32 a);
@@ -1493,7 +1493,7 @@ void Unk_020a58ac::func_020a074c() {
         if (unk_328 != unk_3BC) {
             Unk_020f35d0* o = data_020f35d0;
             o->func_0203d16c(Unk_0203ddb0_getInstance()->unk_50);
-            data_027e0bac->unk_2C = 1;
+            cameraManager->unk_2C = 1;
         }
         unk_328 = unk_3BC;
     }
