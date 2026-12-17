@@ -21,7 +21,7 @@
 #include "unk_020e54c0.h"
 #include "unk_027e0bb4.h"
 
-struct Unk_02069814_Vtx {
+struct CollisionVertex {
     fx32 x;
     fx32 y;
     fx32 z;
@@ -128,8 +128,8 @@ struct Unk_027e0bac_Player {
 struct CameraManager {
     std::vector<CameraController*> cameras;  // EVIDENCE: 12 slots, each camera at its kind; cameraManagerGetCamera returns one. Was unk_00.
     std::map<NameId<Unk_020f35fc>, FixedCameraEntry> fixedCameras;  // EVIDENCE: cameraManagerAddFixedCamera's map (name -> pos, fov). Was unk_0C.
-    // NOTE: a map from a name to a list of points (Unk_02069814_Vtx); nothing in this unit fills or reads it.
-    std::map<NameId<Unk_020f35fc>, std::vector<Unk_02069814_Vtx> > unk_18;
+    // NOTE: a map from a name to a list of points (CollisionVertex); nothing in this unit fills or reads it.
+    std::map<NameId<Unk_020f35fc>, std::vector<CollisionVertex> > unk_18;
     s32 mainKind;  // EVIDENCE: the kind of the active camera with the greatest weight, set each update. Was unk_24.
     fx32 fovKick;  // EVIDENCE: added to the FOV; rises by 0xA66 a frame while fovKickRising, then falls by 0x10A. Was unk_28.
     u8 fovKickRising;  // EVIDENCE: set by the car (0x020a58ac, on a surface change) to start fovKick; cleared above 9.0. Was unk_2C.
@@ -152,7 +152,7 @@ extern "C" {
 extern fx32 frameTime;
 extern RaceSetup* raceSetup;
 
-void func_020567e0(MtxFx43* dst, const MtxFx43* a, const MtxFx43* b, fx32 t);
+void mtxInterpolate43(MtxFx43* dst, const MtxFx43* a, const MtxFx43* b, fx32 t);
 void profileSetCamera(void* p, u32 i, s32 v);
 
 void cameraManagerSetSwitchEnabled(CameraManager* self, u8 allow);
@@ -275,7 +275,7 @@ void cameraManagerUpdate(CameraManager* self, const CameraTarget* target, const 
     } else if (count == 2) {
         fx32 sum = weights[0] + weights[1];
         fx32 t = (sum == 0) ? 0 : FX_Div(weights[1], sum);
-        func_020567e0(dst, &mtxs[0], &mtxs[1], t);
+        mtxInterpolate43(dst, &mtxs[0], &mtxs[1], t);
     } else {
         MTX_Identity43(dst);
     }

@@ -30,42 +30,42 @@
 // inside a function it inlines (Unk_020a58ac_Mtx::fixRow there; docs/2026-12-09_object_020a0330_notes.md).
 
 // The game's vector (src/unk_020567e0.cpp has the same class; its normalize is the copy the link keeps).
-struct Unk_020738a0_Vec : VecFx32 {
-    Unk_020738a0_Vec() {}
-    Unk_020738a0_Vec(fx32 x_, fx32 y_, fx32 z_) {
+struct FxVec3 : VecFx32 {
+    FxVec3() {}
+    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
         x = x_;
         y = y_;
         z = z_;
     }
-    Unk_020738a0_Vec(const Unk_020738a0_Vec& o) {
+    FxVec3(const FxVec3& o) {
         x = o.x;
         y = o.y;
         z = o.z;
     }
-    Unk_020738a0_Vec& operator+=(const Unk_020738a0_Vec& o) {
+    FxVec3& operator+=(const FxVec3& o) {
         x += o.x;
         y += o.y;
         z += o.z;
         return *this;
     }
-    fx32 dot(const Unk_020738a0_Vec& o) const {
+    fx32 dot(const FxVec3& o) const {
         return FX32_CAST(((s64)x * o.x + (s64)y * o.y + (s64)z * o.z + 0x800LL) >> FX32_SHIFT);
     }
-    Unk_020738a0_Vec& operator=(const Unk_020738a0_Vec& o);
-    Unk_020738a0_Vec& normalize();
-    Unk_020738a0_Vec cross(const Unk_020738a0_Vec& b) const;
+    FxVec3& operator=(const FxVec3& o);
+    FxVec3& normalize();
+    FxVec3 cross(const FxVec3& b) const;
 };
 
 // ARM code in the ROM (copies after update; the normalize the link keeps is src/unk_020567e0.cpp's, Thumb).
 #include <nitro/code32.h>
-inline Unk_020738a0_Vec& Unk_020738a0_Vec::operator=(const Unk_020738a0_Vec& o) {
+inline FxVec3& FxVec3::operator=(const FxVec3& o) {
     x = o.x;
     y = o.y;
     z = o.z;
     return *this;
 }
 
-inline Unk_020738a0_Vec& Unk_020738a0_Vec::normalize() {
+inline FxVec3& FxVec3::normalize() {
     if (x == 0 && y == 0 && z == 0) {
         x = 0;
         y = 0;
@@ -76,8 +76,8 @@ inline Unk_020738a0_Vec& Unk_020738a0_Vec::normalize() {
     return *this;
 }
 
-inline Unk_020738a0_Vec Unk_020738a0_Vec::cross(const Unk_020738a0_Vec& b) const {
-    Unk_020738a0_Vec d;
+inline FxVec3 FxVec3::cross(const FxVec3& b) const {
+    FxVec3 d;
     d.x = FX32_CAST(((s64)y * b.z - (s64)z * b.y + 0x800LL) >> FX32_SHIFT);
     d.y = FX32_CAST(((s64)z * b.x - (s64)x * b.z + 0x800LL) >> FX32_SHIFT);
     d.z = FX32_CAST(((s64)x * b.y - (s64)y * b.x + 0x800LL) >> FX32_SHIFT);
@@ -89,16 +89,16 @@ inline Unk_020738a0_Vec Unk_020738a0_Vec::cross(const Unk_020738a0_Vec& b) const
 // REVISIT: a function template (not declared inline: the callers keep the call) because its copy is the first of the
 // late template copies, before std::vector's; what it really was is not known.
 template <class T>
-Unk_020738a0_Vec operator*(T s, const Unk_020738a0_Vec& v) {
-    return Unk_020738a0_Vec(FX_MulInline(v.x, s), FX_MulInline(v.y, s), FX_MulInline(v.z, s));
+FxVec3 operator*(T s, const FxVec3& v) {
+    return FxVec3(FX_MulInline(v.x, s), FX_MulInline(v.y, s), FX_MulInline(v.z, s));
 }
 
 // A matrix as four rows.
 struct Unk_020a58ac_Mtx {
-    Unk_020738a0_Vec row0;
-    Unk_020738a0_Vec row1;
-    Unk_020738a0_Vec row2;
-    Unk_020738a0_Vec row3;
+    FxVec3 row0;
+    FxVec3 row1;
+    FxVec3 row2;
+    FxVec3 row3;
 
     // One of the first three rows made again from the other two (update, a different one each frame).
     void fixRow(s32 i) {
@@ -145,9 +145,9 @@ struct Unk_020a58ac_00 {
 //   over its radius and gives overlay 2's car model its matrix. Was Unk_020a58ac_244.
 struct CarWheel {
     u8 touching;  // EVIDENCE: setWheelContact sets it when the ray's hit is closer than the rest length. Was unk_00.
-    Unk_020738a0_Vec contactNormal;  // EVIDENCE: setWheelContact copies the hit's normal. Was unk_04.
-    Unk_020738a0_Vec unk_10;  // the wheel's place for the model (frontWheel/rearWheel; getVisualPosition)
-    Unk_020738a0_Vec unk_1C;  // the wheel's place for the ray and the force (castWheelRay, applySuspension)
+    FxVec3 contactNormal;  // EVIDENCE: setWheelContact copies the hit's normal. Was unk_04.
+    FxVec3 unk_10;  // the wheel's place for the model (frontWheel/rearWheel; getVisualPosition)
+    FxVec3 unk_1C;  // the wheel's place for the ray and the force (castWheelRay, applySuspension)
     s32 compression;  // EVIDENCE: 0x1800 less the hit's distance (setWheelContact); applySuspension pushes by it.
                       //   Was unk_28.
     s32 unk_2C;
@@ -162,14 +162,14 @@ struct CarWheel {
     s32 surface;  // EVIDENCE: the SurfaceType of the ray's first hit (updateWheels); updateSurface counts them.
                   //   Was unk_44.
 
-    CarWheel(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b, s32 v30, s32 v34, s32 v3C, s32 v40);
+    CarWheel(const FxVec3& a, const FxVec3& b, s32 v30, s32 v34, s32 v3C, s32 v40);
     ~CarWheel();
     void reset();
     void spin(fx32 speed);
     // NOTE: unk_1C moved by m (castWheelRay's start point, applySuspension's lever arm).
-    Unk_020738a0_Vec func_01fff308(const Unk_020a58ac_Mtx& m);
+    FxVec3 func_01fff308(const Unk_020a58ac_Mtx& m);
     s32 getVisualCompression();  // compression kept between visualTravelMin and visualTravelMax
-    Unk_020738a0_Vec getVisualPosition(const Unk_020a58ac_Mtx& m);
+    FxVec3 getVisualPosition(const Unk_020a58ac_Mtx& m);
     void clampCompression();
 };
 
@@ -259,10 +259,10 @@ struct CarPhysics {
     // EVIDENCE: loadCarParams copies CarParams::brakeFriction; getForwardFriction scales it by the brake. Was unk_094.
     s32 brakeFriction;
     // EVIDENCE: loadCarParams copies CarParams::frontWheel (left side; the right one is x negated). Was unk_098.
-    Unk_020738a0_Vec frontWheel;
-    Unk_020738a0_Vec rearWheel;  // EVIDENCE: loadCarParams copies CarParams::rearWheel. Was unk_0A4.
-    Unk_020738a0_Vec unk_0B0;
-    Unk_020738a0_Vec unk_0BC;
+    FxVec3 frontWheel;
+    FxVec3 rearWheel;  // EVIDENCE: loadCarParams copies CarParams::rearWheel. Was unk_0A4.
+    FxVec3 unk_0B0;
+    FxVec3 unk_0BC;
     s32 wheelTravelPhys;  // EVIDENCE: loadCarParams copies CarParams::wheelTravelPhys. Was unk_0C8.
     s32 wheelTravelVisualMin;  // EVIDENCE: loadCarParams copies CarParams::wheelTravelVisualMin. Was unk_0CC.
     s32 wheelTravelVisualMax;  // EVIDENCE: loadCarParams copies CarParams::wheelTravelVisualMax. Was unk_0D0.
@@ -291,10 +291,10 @@ struct CarPhysics {
     s32 unk_148;
     s32 unk_14C;
     s32 unk_150;
-    std::vector<Unk_0205d438_Hit> wheelHits[8];  // EVIDENCE: each wheel's ray hits (castWheelRay). Was unk_154.
+    std::vector<CollisionHit> wheelHits[8];  // EVIDENCE: each wheel's ray hits (castWheelRay). Was unk_154.
     // NOTE: hit lists: [0..3] the chassis corners' segments (castCornerSegment, collideCorner), [4] the ray up while
     //   upside down, [5] the ray down on loop surfaces (updateContacts); 6 and 7 unused here.
-    std::vector<Unk_0205d438_Hit> unk_1B4[8];
+    std::vector<CollisionHit> unk_1B4[8];
     u8 landed;  // EVIDENCE: onGround now and not last frame (updateContacts). Was unk_214.
     fx32 invFrontRadius;  // EVIDENCE: 1 / frontRadius (init). Was unk_218.
     fx32 invRearRadius;  // EVIDENCE: 1 / rearRadius (init). Was unk_21C.
@@ -380,8 +380,8 @@ struct CarPhysics {
     fx32 airBrakeFactor;
     // EVIDENCE: loadCarParams copies CarParams::airDragFactor; in the air without A (applyAirControl). Was unk_34C.
     fx32 airDragFactor;
-    Unk_020738a0_Vec unk_350;  // the velocity when applyAirControl started
-    Unk_020738a0_Vec unk_35C;  // row 2 then
+    FxVec3 unk_350;  // the velocity when applyAirControl started
+    FxVec3 unk_35C;  // row 2 then
     // EVIDENCE: a wheel on surface 7, SURFACE_SpeedBoost (updateSurface; torqueScale = speedBoostTorque). Was unk_368.
     u8 onSpeedBoost;
     // EVIDENCE: a wheel on surface 8, SURFACE_SpeedTrap (updateSurface; speedTrapTorque decays torqueScale).
@@ -393,13 +393,13 @@ struct CarPhysics {
     u8 atBounds;  // EVIDENCE: set when steerAndMove clamps the position to the track's bounds. Was unk_36C.
     u8 unk_36D[0x370 - 0x36d];
     // EVIDENCE: loadCarParams copies CarParams::chassisExtentRightFront. Was unk_370.
-    Unk_020738a0_Vec chassisRightFront;
+    FxVec3 chassisRightFront;
     // EVIDENCE: CarParams::chassisExtentRightFront with x negated (loadCarParams). Was unk_37C.
-    Unk_020738a0_Vec chassisLeftFront;
+    FxVec3 chassisLeftFront;
     // EVIDENCE: loadCarParams copies CarParams::chassisExtentRightRear. Was unk_388.
-    Unk_020738a0_Vec chassisRightRear;
+    FxVec3 chassisRightRear;
     // EVIDENCE: CarParams::chassisExtentRightRear with x negated (loadCarParams). Was unk_394.
-    Unk_020738a0_Vec chassisLeftRear;
+    FxVec3 chassisLeftRear;
     s32 unk_3A0;
     fx32 unk_3A4;
     s32 unk_3A8;
@@ -443,11 +443,11 @@ struct CarPhysics {
     // updateContacts, applySuspension, updateWheels.
     void updateSurface();
     void applyAirControl();
-    void castCornerSegment(int i, const Unk_020738a0_Vec& to, const Unk_020738a0_Vec& from);
-    u8 setWheelContact(CarWheel* w, const std::vector<Unk_0205d438_Hit>& hits);
-    void castWheelRay(CarWheel* w, std::vector<Unk_0205d438_Hit>* hits);
+    void castCornerSegment(int i, const FxVec3& to, const FxVec3& from);
+    u8 setWheelContact(CarWheel* w, const std::vector<CollisionHit>& hits);
+    void castWheelRay(CarWheel* w, std::vector<CollisionHit>* hits);
     void updateContacts();
-    void collideCorner(int i, const Unk_020738a0_Vec& p);
+    void collideCorner(int i, const FxVec3& p);
     void updateWheels();
     void loadCarParams(const Unk_020069b8& id);
     void init(const Unk_020069b8& id);

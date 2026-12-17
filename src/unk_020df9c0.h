@@ -12,49 +12,54 @@
 
 typedef NameId<Unk_020f35fc> Unk_02069814_Id;
 
-// A typed value of a material's table: the name's id and the value.
+// EVIDENCE: one "type(name)=value" of a material's string (parseMaterialValues): the name's id and the value. Was
+//   Unk_02069814_Entry (and its vectors Unk_02069814_Floats/_Bools/_Strings).
 template <class V>
-struct Unk_02069814_Entry {
-    Unk_02069814_Id unk_00;
-    V unk_04;
+struct MaterialProperty {
+    Unk_02069814_Id name;  // EVIDENCE: the "(name)" part. Was unk_00.
+    V value;  // EVIDENCE: the value after '=', as fx32, bool ("true") or string. Was unk_04.
 };
 
-typedef std::vector<Unk_02069814_Entry<fx32> > Unk_02069814_Floats;
-typedef std::vector<Unk_02069814_Entry<u8> > Unk_02069814_Bools;
-typedef std::vector<Unk_02069814_Entry<std::string> > Unk_02069814_Strings;
+typedef std::vector<MaterialProperty<fx32> > MaterialFloats;
+typedef std::vector<MaterialProperty<u8> > MaterialBools;
+typedef std::vector<MaterialProperty<std::string> > MaterialStrings;
 
-// A material's values (0x30 bytes, vtable 0x020dfa24): "float", "bool" and "string" values by name.
-struct Unk_020dfa24 : virtual Unk_020065f0 {
-    Unk_02069814_Floats unk_04;
-    Unk_02069814_Bools unk_10;
-    Unk_02069814_Strings unk_1C;
+// EVIDENCE: a material's values (0x30 bytes, vtable 0x020dfa24): "float", "bool" and "string" values by name, parsed
+//   from the .hzc's "type(name)=value, ..." (parseMaterialValues). Was Unk_020dfa24.
+struct MaterialProperties : virtual Unk_020065f0 {
+    MaterialFloats floats;  // EVIDENCE: the "float" values. Was unk_04.
+    MaterialBools bools;  // EVIDENCE: the "bool" values. Was unk_10.
+    MaterialStrings strings;  // EVIDENCE: the "string" values. Was unk_1C.
 
-    virtual ~Unk_020dfa24() {}
+    virtual ~MaterialProperties() {}
 
-    int func_0206a640(const Unk_02069814_Id& k, const Unk_02069814_Floats& v);
-    int func_0206a5a8(const Unk_02069814_Id& k, const Unk_02069814_Bools& v);
-    int func_0206a510(const Unk_02069814_Id& k, const Unk_02069814_Strings& v);
+    // EVIDENCE: the index of the entry named k in v, -1 if none (parseMaterialValues). Were func_0206a640,
+    //   func_0206a5a8, func_0206a510.
+    int findFloat(const Unk_02069814_Id& k, const MaterialFloats& v);
+    int findBool(const Unk_02069814_Id& k, const MaterialBools& v);
+    int findString(const Unk_02069814_Id& k, const MaterialStrings& v);
 };
 
-// A triangle: three vertex indices.
-struct Unk_02069814_Tri {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
+// EVIDENCE: a triangle of the .hzc (6 bytes): three indices into CollisionMesh::vertices. Was Unk_02069814_Tri.
+struct CollisionTriangle {
+    u16 v0;  // EVIDENCE: the first vertex (the edges are taken from it). Was unk_00.
+    u16 v1;  // EVIDENCE: the second vertex. Was unk_02.
+    u16 v2;  // EVIDENCE: the third vertex. Was unk_04.
 };
 
+// EVIDENCE: a vertex of the .hzc (load reads them as VecFx32). Was Unk_02069814_Vtx.
 // A vertex: a point copied member by member.
 // REVISIT: guessed: a user copy constructor makes the vectors' copies (0x0206c0a0, 0x0206c114) copy one word at a
 // time, as the ROM's; the original's vertex type is not known.
-struct Unk_02069814_Vtx : VecFx32 {
-    Unk_02069814_Vtx() {}
-    Unk_02069814_Vtx(const Unk_02069814_Vtx& o) {
+struct CollisionVertex : VecFx32 {
+    CollisionVertex() {}
+    CollisionVertex(const CollisionVertex& o) {
         x = o.x;
         y = o.y;
         z = o.z;
     }
-    Unk_02069814_Vtx operator-(const Unk_02069814_Vtx& o) const {
-        Unk_02069814_Vtx r(*this);
+    CollisionVertex operator-(const CollisionVertex& o) const {
+        CollisionVertex r(*this);
         r.x -= o.x;
         r.y -= o.y;
         r.z -= o.z;
@@ -62,53 +67,62 @@ struct Unk_02069814_Vtx : VecFx32 {
     }
 };
 
-// A cell's list entry: a triangle and the next entry (0xffff: none).
-struct Unk_02069814_Link {
-    u16 unk_00;
-    u16 unk_02;
+// EVIDENCE: an entry of a grid cell's list (addTriangleToCell links them, the queries walk them). Was
+//   Unk_02069814_Link.
+struct GridCellLink {
+    u16 triangle;  // EVIDENCE: the triangle's index. Was unk_00.
+    u16 next;  // EVIDENCE: the next entry of the cell, 0xffff none. Was unk_02.
 };
 
-// A material: its name and its values.
-struct Unk_02069814_Mat {
-    Unk_02069814_Id unk_00;
-    Unk_0203fb84_T<Unk_020dfa24> unk_04;
+// EVIDENCE: a material of the .hzc (loadMaterials): its name and its values. Was Unk_02069814_Mat.
+struct CollisionMeshMaterial {
+    Unk_02069814_Id name;  // EVIDENCE: the name string read before the values. Was unk_00.
+    Unk_0203fb84_T<MaterialProperties> properties;  // EVIDENCE: the parsed values. Was unk_04.
 };
 
-extern "C" BOOL func_02079064(const VecFx32* p, const VecFx32* tri);
+extern "C" BOOL triangleOverlapsUnitCube(const VecFx32* p, const VecFx32* tri);
 
 struct CollisionMesh;
-// A sphere (the box query's argument) and a segment (the segment query's: a start, a direction and a length).
-struct Unk_02069814_Sphere {
-    VecFx32 unk_00;
-    fx32 unk_0C;
+// EVIDENCE: a sphere: queryTrianglesInSphere's box is center +- radius; collideSphereSphere reads a SphereShape's
+//   centre and radius through it. Was Unk_02069814_Sphere.
+struct CollisionSphere {
+    VecFx32 center;  // EVIDENCE: see above. Was unk_00.
+    fx32 radius;  // EVIDENCE: see above. Was unk_0C.
 };
-struct Unk_02069814_Seg {
-    VecFx32 unk_00;
-    VecFx32 unk_0C;
-    fx32 unk_18;
+// EVIDENCE: CollisionSegment as the mesh's segment query takes it (start, dir, length). Was Unk_02069814_Seg.
+struct CollisionMeshSegment {
+    VecFx32 start;  // EVIDENCE: as CollisionSegment::start. Was unk_00.
+    VecFx32 dir;  // EVIDENCE: as CollisionSegment::dir. Was unk_0C.
+    fx32 length;  // EVIDENCE: as CollisionSegment::length. Was unk_18.
 };
-// The ITCM query (another object's): the grid's cells in a box. The one along a segment is func_01ffc950
+// The ITCM query (another object's): the grid's cells in a box. The one along a segment is walkGridSegment
 // (src/unk_0207ea1c.h).
-extern "C" void func_01ff99c0(CollisionMesh* o, const VecFx32* lo, const VecFx32* hi, std::vector<u32>* out);
+// EVIDENCE: the triangles of the grid cells the box lo..hi touches, each added to out once (src/unk_02069814.cpp).
+//   Was func_01ff99c0.
+extern "C" void collisionMeshQueryBox(CollisionMesh* o, const VecFx32* lo, const VecFx32* hi, std::vector<u32>* out);
 // EVIDENCE: load reads "graphics/<name>.hzc": vertices, triangles, materials and a grid of cells, which the
 //   collision queries walk (src/unk_02069814.cpp); CollisionMeshTable's object. Was Unk_020df9c0.
 struct CollisionMesh : FileResource<GraphicsNames> {
-    std::vector<Unk_02069814_Vtx> unk_14;
-    std::vector<Unk_02069814_Vtx> unk_20;
-    std::vector<Unk_02069814_Tri> unk_2C;
-    std::vector<Unk_02069814_Vtx> unk_38;
-    std::vector<s16> unk_44;
-    std::vector<Unk_02069814_Mat> unk_50;
-    Unk_02069814_Grid unk_5C;
-    std::vector<Unk_02069814_Link> unk_BC;
-    u16* unk_C8;
-    std::vector<u32>* unk_CC;
-    std::vector<Unk_02069814_Vtx> unk_D0;
-    std::vector<Unk_02069814_Vtx> unk_DC;
-    std::vector<Unk_02069814_Vtx> unk_E8;
-    std::vector<s16> unk_F4;
-    MtxFx43 unk_100;
-    u8 unk_130;
+    std::vector<CollisionVertex> vertices;  // EVIDENCE: the .hzc's points (hdr[1] of them). Was unk_14.
+    // EVIDENCE: a copy of the vertices kept by transformFromOriginal, then copied back before each transform. Was unk_20.
+    std::vector<CollisionVertex> originalVertices;
+    std::vector<CollisionTriangle> triangles;  // EVIDENCE: the .hzc's triangles (hdr[2] of them). Was unk_2C.
+    std::vector<CollisionVertex> unk_38;
+    // EVIDENCE: one s16 per triangle read before the materials; a hit's surface is this triangle's (CarPhysics: the
+    //   wheel's surface). Was unk_44.
+    std::vector<s16> triangleSurfaces;
+    std::vector<CollisionMeshMaterial> materials;  // EVIDENCE: hdr[3] names and value strings (loadMaterials). Was unk_50.
+    CollisionGrid grid;  // EVIDENCE: initCollisionGrid's cell counts, origin and size. Was unk_5C.
+    std::vector<GridCellLink> cellLinks;  // EVIDENCE: the cells' list entries (addTriangleToCell). Was unk_BC.
+    u16* cells;  // EVIDENCE: per cell its first GridCellLink, 0xffff none (0: no grid, every triangle). Was unk_C8.
+    std::vector<u32>* queryResult;  // EVIDENCE: the segment query's out, for collectCellTriangles. Was unk_CC.
+    std::vector<CollisionVertex> unk_D0;
+    std::vector<CollisionVertex> unk_DC;
+    std::vector<CollisionVertex> faceNormals;  // EVIDENCE: each triangle's cross product (computeNormals). Was unk_E8.
+    std::vector<s16> normals;  // EVIDENCE: each triangle's unit normal as 3 s16 (the hits' normal). Was unk_F4.
+    // EVIDENCE: the queries take their points through it when hasQueryTransform (transform's second matrix). Was unk_100.
+    MtxFx43 queryTransform;
+    u8 hasQueryTransform;  // EVIDENCE: set by transform. Was unk_130.
 
     CollisionMesh();
     virtual ~CollisionMesh();
@@ -118,20 +132,34 @@ struct CollisionMesh : FileResource<GraphicsNames> {
     virtual BOOL load(const char* name);
     virtual void vf10();
 
-    void func_02069824();
-    void func_02069ca8(const u32* dims);
-    void func_0206a1c4(Unk_020dfa24* t, const char* s);
-    BOOL func_0206a668(const u16* hdr, Unk_020dd150* f);
-    void func_0206a928();
-    void func_0206abc0(const MtxFx43* m, const MtxFx43* keep);
-    void func_0206ad28(const MtxFx43* m, const MtxFx43* keep);
-    void func_0206b07c(u32 x, u32 y, u32 z);
+    // EVIDENCE: each triangle's cross product to faceNormals and its normalized s16 copy to normals (load). Was
+    //   func_02069824.
+    void computeNormals();
+    // EVIDENCE: the vertices' bounds plus a margin as the grid, each triangle linked into the cells it overlaps
+    //   (triangleOverlapsUnitCube). Was func_02069ca8.
+    void buildGrid(const u32* dims);
+    // EVIDENCE: parses "type(name)=value, ..." ("float", "bool", "string") into t. Was func_0206a1c4.
+    void parseMaterialValues(MaterialProperties* t, const char* s);
+    // EVIDENCE: the per-triangle surfaces and hdr[3] materials (name, value string) of the .hzc. Was func_0206a668.
+    BOOL loadMaterials(const u16* hdr, Unk_020dd150* f);
+    // EVIDENCE: normals again from the (transformed) vertices. Was func_0206a928.
+    void recomputeNormals();
+    // EVIDENCE: keeps (first call) or restores originalVertices, then transform. Was func_0206abc0.
+    void transformFromOriginal(const MtxFx43* m, const MtxFx43* keep);
+    // EVIDENCE: every vertex times m, normals again, keep as queryTransform. Was func_0206ad28.
+    void transform(const MtxFx43* m, const MtxFx43* keep);
+    // EVIDENCE: normals again, the cells and links freed, createGrid. Was func_0206b07c.
+    void rebuildGrid(u32 x, u32 y, u32 z);
     void func_0206b108();
     BOOL func_0206b10c(u32 a, u32 b);
-    void func_0206b3dc(u32 x, u32 y, u32 z);
-    void func_0206b42c(const VecFx32* p);
-    void func_0206b73c(const Unk_02069814_Sphere* p, std::vector<u32>* out);
-    void func_0206b83c(const Unk_02069814_Seg* p, std::vector<u32>* out);
+    // EVIDENCE: allocates x*y*z empty cells (when there are none) and buildGrid. Was func_0206b3dc.
+    void createGrid(u32 x, u32 y, u32 z);
+    // EVIDENCE: the grid's lines in the 7x7x7 cells around p as debugDraw lines. Was func_0206b42c.
+    void debugDrawGrid(const VecFx32* p);
+    // EVIDENCE: the triangles of the cells the sphere's box touches (collisionMeshQueryBox). Was func_0206b73c.
+    void queryTrianglesInSphere(const CollisionSphere* p, std::vector<u32>* out);
+    // EVIDENCE: the triangles of the cells along the segment (walkGridSegment, collectCellTriangles). Was func_0206b83c.
+    void queryTrianglesAlongSegment(const CollisionMeshSegment* p, std::vector<u32>* out);
 };
 
 #endif

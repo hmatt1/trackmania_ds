@@ -1,12 +1,12 @@
 // 0x0205d438..0x0205e334 (.text), 0x020de760..0x020deacc (.data): one translation unit, Thumb.
 //
-// The counted shapes of src/unk_0205d438.h: a sphere, a box and a plane, each tested against a segment (vf0) or a
-// point (vf1), and the base's matrix handed down from the parent (vf2). The object's functions come in the reverse of
-// their order here, after the copies its vtables need (the destructors and the base's vf2..vf5). Nothing in the ROM
-// constructs these classes (the derived classes' constructors in the next objects use construction vtables of their
-// own), so dsd-config/arm9/keep.txt names their destructors for the link to keep.
+// The collision shapes of src/unk_0205d438.h: a sphere, a box and a plane, each tested against a segment
+// (intersectSegment) or a point (containsPoint), and the matrix taken by setMatrix. The object's functions come in
+// the reverse of their order here, after the copies its vtables need (the destructors and the base's slots 2..5).
+// Nothing in the ROM constructs these classes (the derived classes' constructors in the next objects use construction
+// vtables of their own), so dsd-config/arm9/keep.txt names their destructors for the link to keep.
 // The divider and the square-root unit are used directly (CP_SetDiv64_64, CP_SetSqrt64) in the sphere's test.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names (batch 24) carry their evidence in src/unk_0205d438.h; the rest are placeholders.
 #include <nitro.h>
 
 // REVISIT: the ROM's object has no data of Unk_02006a40::add (its two -1 temporaries): the original's
@@ -21,45 +21,45 @@
 // REVISIT: shapes only there for the ROM's code: the start point read into x, y, z before the centre is taken off
 // (as in vf1), the 64-bit copies declared y, x, z, the normal's difference in the same x, y, z again (new locals give
 // other registers), and a second wait for the square-root unit with nothing read after it.
-BOOL Unk_020de8f8::vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit) {
-    CP_SetDiv64_64((u64)FX32_ONE << 44, unk_5C);
-    fx32 x = seg->unk_00.x;
-    fx32 y = seg->unk_00.y;
-    fx32 z = seg->unk_00.z;
-    x -= unk_50.x;
-    y -= unk_50.y;
-    z -= unk_50.z;
+BOOL SphereShape::intersectSegment(const CollisionSegment* seg, CollisionHit* hit) {
+    CP_SetDiv64_64((u64)FX32_ONE << 44, radius);
+    fx32 x = seg->start.x;
+    fx32 y = seg->start.y;
+    fx32 z = seg->start.z;
+    x -= center.x;
+    y -= center.y;
+    z -= center.z;
     fx64 Y = y;
     fx64 X = x;
     fx64 Z = z;
-    fx64 b = (seg->unk_0C.x * X + seg->unk_0C.y * Y + seg->unk_0C.z * Z) >> 11;
-    fx64 r = unk_5C;
+    fx64 b = (seg->dir.x * X + seg->dir.y * Y + seg->dir.z * Z) >> 11;
+    fx64 r = radius;
     fx64 c = X * X + Y * Y + Z * Z - r * r;
     fx64 d = b * b - (c << 2);
     CP_SetSqrt64((u64)(d << 2));
     if (d >= 0) {
         fx32 s = (s32)CP_GetSqrtResult32() >> 1;
         fx32 t = -((fx32)b + s) >> 1;
-        if (t >= 0 && t < seg->unk_18 * 2) {
+        if (t >= 0 && t < seg->length * 2) {
             if (hit != 0) {
-                hit->unk_24 = this;
-                hit->unk_20 = unk_44.size() - 1;
+                hit->shape = this;
+                hit->surface = materials.size() - 1;
                 CP_WaitSqrt();
-                hit->unk_00 = t >> 1;
-                hit->unk_04 = 0;
-                hit->unk_08.x = seg->unk_00.x + (seg->unk_0C.x * hit->unk_00 >> 12);
-                hit->unk_08.y = seg->unk_00.y + (seg->unk_0C.y * hit->unk_00 >> 12);
-                hit->unk_08.z = seg->unk_00.z + (seg->unk_0C.z * hit->unk_00 >> 12);
-                x = hit->unk_08.x;
-                y = hit->unk_08.y;
-                z = hit->unk_08.z;
-                x -= unk_50.x;
-                y -= unk_50.y;
-                z -= unk_50.z;
+                hit->distance = t >> 1;
+                hit->depth = 0;
+                hit->point.x = seg->start.x + (seg->dir.x * hit->distance >> 12);
+                hit->point.y = seg->start.y + (seg->dir.y * hit->distance >> 12);
+                hit->point.z = seg->start.z + (seg->dir.z * hit->distance >> 12);
+                x = hit->point.x;
+                y = hit->point.y;
+                z = hit->point.z;
+                x -= center.x;
+                y -= center.y;
+                z -= center.z;
                 s64 inv = CP_GetDivResult64();
-                hit->unk_14.x = (fx32)(inv * x >> 44);
-                hit->unk_14.y = (fx32)(inv * y >> 44);
-                hit->unk_14.z = (fx32)(inv * z >> 44);
+                hit->normal.x = (fx32)(inv * x >> 44);
+                hit->normal.y = (fx32)(inv * y >> 44);
+                hit->normal.z = (fx32)(inv * z >> 44);
             }
             return TRUE;
         }
@@ -67,46 +67,46 @@ BOOL Unk_020de8f8::vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit) {
     return FALSE;
 }
 
-BOOL Unk_020de8f8::vf1(const VecFx32* p) {
+BOOL SphereShape::containsPoint(const VecFx32* p) {
     fx32 x = p->x;
     fx32 y = p->y;
     fx32 z = p->z;
-    x -= unk_50.x;
-    y -= unk_50.y;
-    z -= unk_50.z;
-    fx64 r = unk_5C;
+    x -= center.x;
+    y -= center.y;
+    z -= center.z;
+    fx64 r = radius;
     return (fx64)x * x + (fx64)y * y + (fx64)z * z <= r * r;
 }
 
-void Unk_020de8f8::vf2(MtxFx43* m) {
-    Unk_020de838::vf2(m);
-    unk_50.x = m->_30;
-    unk_50.y = m->_31;
-    unk_50.z = m->_32;
+void SphereShape::setMatrix(MtxFx43* m) {
+    CollisionShape::setMatrix(m);
+    center.x = m->_30;
+    center.y = m->_31;
+    center.z = m->_32;
 }
 
 // ---- the box (vtable 0x020de978) ----
 
-BOOL Unk_020de978::vf1(const VecFx32* p) {
-    fx32 x = p->x - unk_50.x;
-    fx32 y = p->y - unk_50.y;
-    fx32 z = p->z - unk_50.z;
-    fx32 c = (fx32)(((fx64)x * unk_68[2].x + (fx64)y * unk_68[2].y + (fx64)z * unk_68[2].z + 0x800) >> 12);
-    fx32 b = (fx32)(((fx64)x * unk_68[1].x + (fx64)y * unk_68[1].y + (fx64)z * unk_68[1].z + 0x800) >> 12);
-    fx32 a = (fx32)(((fx64)x * unk_68[0].x + (fx64)y * unk_68[0].y + (fx64)z * unk_68[0].z + 0x800) >> 12);
-    return a >= -unk_5C.x && a <= unk_5C.x && b >= -unk_5C.y && b <= unk_5C.y && c >= -unk_5C.z && c <= unk_5C.z;
+BOOL BoxShape::containsPoint(const VecFx32* p) {
+    fx32 x = p->x - center.x;
+    fx32 y = p->y - center.y;
+    fx32 z = p->z - center.z;
+    fx32 c = (fx32)(((fx64)x * axes[2].x + (fx64)y * axes[2].y + (fx64)z * axes[2].z + 0x800) >> 12);
+    fx32 b = (fx32)(((fx64)x * axes[1].x + (fx64)y * axes[1].y + (fx64)z * axes[1].z + 0x800) >> 12);
+    fx32 a = (fx32)(((fx64)x * axes[0].x + (fx64)y * axes[0].y + (fx64)z * axes[0].z + 0x800) >> 12);
+    return a >= -halfSize.x && a <= halfSize.x && b >= -halfSize.y && b <= halfSize.y && c >= -halfSize.z && c <= halfSize.z;
 }
 
-void Unk_020de978::vf2(MtxFx43* m) {
-    Unk_020de838::vf2(m);
-    unk_50.x = m->_30;
-    unk_50.y = m->_31;
-    unk_50.z = m->_32;
-    VEC_Set(&unk_68[0], -m->_00, -m->_01, -m->_02);
-    unk_68[1].x = m->_10;
-    unk_68[1].y = m->_11;
-    unk_68[1].z = m->_12;
-    VEC_Set(&unk_68[2], -m->_20, -m->_21, -m->_22);
+void BoxShape::setMatrix(MtxFx43* m) {
+    CollisionShape::setMatrix(m);
+    center.x = m->_30;
+    center.y = m->_31;
+    center.z = m->_32;
+    VEC_Set(&axes[0], -m->_00, -m->_01, -m->_02);
+    axes[1].x = m->_10;
+    axes[1].y = m->_11;
+    axes[1].z = m->_12;
+    VEC_Set(&axes[2], -m->_20, -m->_21, -m->_22);
 }
 
 // ---- the plane (vtable 0x020de8b8) ----
@@ -124,16 +124,16 @@ static inline fx32 Unk_0205d9e8_sign(fx32 v) {
     return r;
 }
 
-BOOL Unk_020de8b8::vf1(const VecFx32* p) { return FALSE; }
+BOOL PlaneShape::containsPoint(const VecFx32* p) { return FALSE; }
 
-BOOL Unk_020de8b8::vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit) {
+BOOL PlaneShape::intersectSegment(const CollisionSegment* seg, CollisionHit* hit) {
     VecFx32 e;
-    VEC_Set(&e, seg->unk_00.x + FX_MulInline(seg->unk_0C.x, seg->unk_18),
-            seg->unk_00.y + FX_MulInline(seg->unk_0C.y, seg->unk_18),
-            seg->unk_00.z + FX_MulInline(seg->unk_0C.z, seg->unk_18));
-    fx32 d0 = (fx32)(((fx64)unk_50.x * seg->unk_00.x + (fx64)unk_50.y * seg->unk_00.y +
-                      (fx64)unk_50.z * seg->unk_00.z) >> 12);
-    fx32 d1 = (fx32)(((fx64)unk_50.x * e.x + (fx64)unk_50.y * e.y + (fx64)unk_50.z * e.z) >> 12);
+    VEC_Set(&e, seg->start.x + FX_MulInline(seg->dir.x, seg->length),
+            seg->start.y + FX_MulInline(seg->dir.y, seg->length),
+            seg->start.z + FX_MulInline(seg->dir.z, seg->length));
+    fx32 d0 = (fx32)(((fx64)normal.x * seg->start.x + (fx64)normal.y * seg->start.y +
+                      (fx64)normal.z * seg->start.z) >> 12);
+    fx32 d1 = (fx32)(((fx64)normal.x * e.x + (fx64)normal.y * e.y + (fx64)normal.z * e.z) >> 12);
     fx32 s0 = Unk_0205d9e8_sign(d0);
     fx32 s1 = Unk_0205d9e8_sign(d1);
     if (s0 != s1) {
@@ -144,53 +144,53 @@ BOOL Unk_020de8b8::vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit) {
             t = FX_Div(-d0, d1 - d0);
         }
         VecFx32 v;
-        VEC_Set(&v, e.x - seg->unk_00.x, e.y - seg->unk_00.y, e.z - seg->unk_00.z);
+        VEC_Set(&v, e.x - seg->start.x, e.y - seg->start.y, e.z - seg->start.z);
         v.x = FX_MulInline(v.x, t);
         v.y = FX_MulInline(v.y, t);
         v.z = FX_MulInline(v.z, t);
         VecFx32 q;
-        VEC_Set(&q, seg->unk_00.x + v.x, seg->unk_00.y + v.y, seg->unk_00.z + v.z);
+        VEC_Set(&q, seg->start.x + v.x, seg->start.y + v.y, seg->start.z + v.z);
         if (hit != 0) {
-            hit->unk_14.x = unk_50.x;
-            hit->unk_14.y = unk_50.y;
-            hit->unk_14.z = unk_50.z;
-            hit->unk_04 = 0;
-            hit->unk_08.x = q.x;
-            hit->unk_08.y = q.y;
-            hit->unk_08.z = q.z;
-            hit->unk_00 = VEC_Mag(&v);
-            hit->unk_20 = unk_60;
+            hit->normal.x = normal.x;
+            hit->normal.y = normal.y;
+            hit->normal.z = normal.z;
+            hit->depth = 0;
+            hit->point.x = q.x;
+            hit->point.y = q.y;
+            hit->point.z = q.z;
+            hit->distance = VEC_Mag(&v);
+            hit->surface = surface;
         }
         return TRUE;
     }
     return FALSE;
 }
 
-// ---- Unk_020dea38 (vtable 0x020dea38) ----
+// ---- TrimeshShape (vtable 0x020dea38) ----
 
-BOOL Unk_020dea38::vf1(const VecFx32* p) { return FALSE; }
+BOOL TrimeshShape::containsPoint(const VecFx32* p) { return FALSE; }
 
-void Unk_020dea38::vf2(MtxFx43* m) {
-    MI_CpuCopyFast(m, &unk_10, sizeof(MtxFx43));
+void TrimeshShape::setMatrix(MtxFx43* m) {
+    MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
     if (unk_40) {
-        unk_40->vf2(m);
+        unk_40->setMatrix(m);
     }
 }
 
-void Unk_020dea38::vf3(u32 a, u32 b) {
+void TrimeshShape::transform(u32 a, u32 b) {
     if (unk_40) {
-        unk_40->vf3(a, b);
+        unk_40->transform(a, b);
     }
 }
 
-void Unk_020dea38::vf4(u32 a, u32 b) {
+void TrimeshShape::vf4(u32 a, u32 b) {
     if (unk_40) {
         unk_40->vf4(a, b);
     }
 }
 
-void Unk_020dea38::vf5(u32 a, u32 b, u32 c) {
+void TrimeshShape::rebuildGrid(u32 a, u32 b, u32 c) {
     if (unk_40) {
-        unk_40->vf5(a, b, c);
+        unk_40->rebuildGrid(a, b, c);
     }
 }

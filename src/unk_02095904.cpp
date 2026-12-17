@@ -540,8 +540,8 @@ void NetworkFileTransfer::onFilePiece(Unk_02097188_Msg* msg, u32 from) {
         fileName.erase(dot, strlen(fileName.c_str()));
     }
     if (hzc) {
-        Unk_0203fb84_T<Unk_020de838> s(
-            Unk_020dec44_T<Unk_020debe8>::s_instance->vf5(NameId<GraphicsNames>(fileName.c_str()), 1));
+        Unk_0203fb84_T<CollisionShape> s(
+            CollisionWorldHolder<CollisionWorldBase>::s_instance->createTrimesh(NameId<GraphicsNames>(fileName.c_str()), 1));
     } else if (dcsc) {
         ResourceTable<ScriptTable>::Single::getInstance()->get(
             NameId<ScriptNames>(fileName.c_str()), 0);

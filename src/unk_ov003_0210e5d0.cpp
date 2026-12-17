@@ -47,7 +47,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern BackgroundFader* backgroundFader;
 
-void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 void profileSetCarSkin(Profile* p, u32 i, s32 v);
 s32 profileGetCarSkin(Profile* p, u32 i);
@@ -165,7 +165,7 @@ static inline void Unk_ov003_0210f504_lookAt(Camera* cam, const VecFx32* eye) {
     VecFx32 up;
     VEC_Set(&up, 0, 0x1000, 0);
     VEC_Set(&at, 0, 0x733, 0);
-    func_01ff9748(&cam->matrix, eye, &at, &up);
+    mtxLookAt(&cam->matrix, eye, &at, &up);
 }
 
 VehicleSelectScreen::VehicleSelectScreen()

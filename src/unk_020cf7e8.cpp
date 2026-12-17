@@ -66,7 +66,7 @@ extern BackgroundFader* backgroundFader;
 const char* getEnvironmentShortNameOf(s32 n);
 Unk_020bce94_Rec* getBlockShopEntry(Progression* s, s32 a, s32 b);
 void audioManagerUpdate(AudioManager* p);
-void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 
 // backgroundFader's functions (overlay 3, ARM)
 void updateBackgroundFades(BackgroundFader* o);
@@ -131,7 +131,7 @@ static inline void Unk_lookAt(Camera* cam, const VecFx32* eye) {
     VecFx32 up;
     VEC_Set(&up, 0, 0x1000, 0);
     VEC_Set(&at, 0, 0x1333, 0);
-    func_01ff9748(&cam->matrix, eye, &at, &up);
+    mtxLookAt(&cam->matrix, eye, &at, &up);
 }
 
 // REVISIT: a stand-in. vf3 has this function's code in it (its locals after vf3's own on the stack); defined after

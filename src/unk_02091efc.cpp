@@ -67,25 +67,25 @@ struct Unk_020e061c_I {
 extern "C" Unk_020e061c_I* data_020ffc48;
 
 // The collision world's interface (src/unk_0205e334.h); only its slot 15 is called here.
-struct Unk_020debe8 {
-    virtual ~Unk_020debe8();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
+struct CollisionWorldBase {
+    virtual ~CollisionWorldBase();
+    virtual void createSphere();
+    virtual void createBox();
+    virtual void createPlane();
+    virtual void createTrimesh();
+    virtual void createTrimeshWithGrid();
+    virtual void collideShapes();
+    virtual void castSegment();
+    virtual void setQueryMasks();
+    virtual void queueSegment();
+    virtual void castQueuedSegments();
+    virtual void collideShape();
+    virtual void addShape();
+    virtual void removeShape();
+    virtual void removeAllShapes();
 };
 template <class T>
-struct Unk_020dec44_T {
+struct CollisionWorldHolder {
     static T* s_instance;
 };
 
@@ -485,7 +485,7 @@ void InGameMode::leave() {
     delete data_020ffca4;
     data_020ffca4 = 0;
     application->releaseLayers();
-    Unk_020dec44_T<Unk_020debe8>::s_instance->vf15();
+    CollisionWorldHolder<CollisionWorldBase>::s_instance->removeAllShapes();
     GraphicsManagerBase* g = graphicsManager;
     g->setMainOnBottom(0);
     g->vf53();

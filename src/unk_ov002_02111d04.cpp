@@ -18,9 +18,9 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // The game's vector (each file that uses it has its own copy).
-struct Unk_020738a0_Vec : VecFx32 {
-    Unk_020738a0_Vec() {}
-    Unk_020738a0_Vec(fx32 x_, fx32 y_, fx32 z_) {
+struct FxVec3 : VecFx32 {
+    FxVec3() {}
+    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
         x = x_;
         y = y_;
         z = z_;
@@ -29,7 +29,7 @@ struct Unk_020738a0_Vec : VecFx32 {
 
 // The vehicles' settings (src/unk_020a863c.cpp); only getWheels is called here.
 struct VehicleConfig {
-    void getWheels(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear, s32* a, s32* b);
+    void getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* rear, s32* a, s32* b);
 };
 
 extern "C" {
@@ -66,8 +66,8 @@ struct NetworkPlayerState {
 //   (NetworkGame, src/unk_0203ff90.cpp) passes it the states received in messages 4 and 5
 //   (networkPlayerReceiveState) and moves it once a frame (networkPlayerUpdate). Was Unk_ov002_02112538.
 struct NetworkPlayer : Player {
-    Unk_020738a0_Vec frontWheels;  // EVIDENCE: getWheels' front wheel place (load). Was unk_B4.
-    Unk_020738a0_Vec rearWheels;   // EVIDENCE: getWheels' rear wheel place (load). Was unk_C0.
+    FxVec3 frontWheels;  // EVIDENCE: getWheels' front wheel place (load). Was unk_B4.
+    FxVec3 rearWheels;   // EVIDENCE: getWheels' rear wheel place (load). Was unk_C0.
     s32 wheelAngle;  // EVIDENCE: update adds wheelStep, wraps at 0x6488 (2 pi) and gives it to the car's unk_2B4. Was unk_CC.
     s32 wheelStep;   // EVIDENCE: from the received flags' bits 8..14; update adds it to wheelAngle. Was unk_D0.
     s32 slot;  // EVIDENCE: the ring's slot for this frame (networkPlayerUpdate steps it, wraps at 16). Was unk_D4.
@@ -76,7 +76,7 @@ struct NetworkPlayer : Player {
     s32 unk_E0;
     u8 waiting;   // EVIDENCE: set while waitFrames is not 0; networkPlayerUpdate does not step the ring then. Was unk_E4.
     NetworkPlayerState states[16];  // EVIDENCE: the ring of received states. Was unk_E8.
-    Unk_020738a0_Vec smoothing;  // EVIDENCE: how far the shown position is from the car's, eased by 0x8cd/0x1000 towards the states. Was unk_3A8.
+    FxVec3 smoothing;  // EVIDENCE: how far the shown position is from the car's, eased by 0x8cd/0x1000 towards the states. Was unk_3A8.
 
     NetworkPlayer(s32 a);
     virtual ~NetworkPlayer();
@@ -191,7 +191,7 @@ void networkPlayerUpdate(NetworkPlayer* p, u32 n) {
         fx32 cx = c.x;
         fx32 cy = c.y;
         fx32 cz = c.z;
-        Unk_020738a0_Vec d;
+        FxVec3 d;
         d.x = m.m[3][0] - cx;
         d.y = m.m[3][1] - cy;
         d.z = m.m[3][2] - cz;
@@ -202,7 +202,7 @@ void networkPlayerUpdate(NetworkPlayer* p, u32 n) {
             d.x = 0;
             d.y = 0;
             d.z = 0;
-            p->smoothing = Unk_020738a0_Vec(0, 0, 0);
+            p->smoothing = FxVec3(0, 0, 0);
         }
         fx32 ox = p->smoothing.x;
         fx32 oy = p->smoothing.y;

@@ -300,9 +300,9 @@ typedef ResourceHandle<AnimTable> Unk_020738a0_AnmH;
 // A vector with a copy constructor of its own (its copy is 0x02056f54, Thumb, in an earlier object).
 // REVISIT: guessed type. Entry's copy (0x02073238) calls 0x02056f54 for unk_70; a plain VecFx32 is copied inline.
 // It may be the vector class of the math range 0x020567e0..0x02057850 (not decompiled).
-struct Unk_020738a0_Vec : VecFx32 {
-    Unk_020738a0_Vec() {}
-    Unk_020738a0_Vec(const Unk_020738a0_Vec& o) {
+struct FxVec3 : VecFx32 {
+    FxVec3() {}
+    FxVec3(const FxVec3& o) {
         x = o.x;
         y = o.y;
         z = o.z;
@@ -318,7 +318,7 @@ struct Unk_020738a0_Entry {
     std::vector<NNSG3dAnmObj*> unk_60;
     u8 unk_6C;
     u8 unk_6D;
-    Unk_020738a0_Vec unk_70;
+    FxVec3 unk_70;
     fx32 unk_7C;
 
     Unk_020738a0_Entry(NameId<GraphicsNames> id) : unk_00(id), unk_58(0), unk_6C(0), unk_6D(0), unk_7C(0) {}
@@ -628,7 +628,7 @@ void Visual3dContext::func_0207223c() {
 extern "C" {
 Unk_0203fb84_T<Unk_020738a0_AnmSet> func_0203cfe0(Visual3d* v);
 int func_01ffd518(NNSG3dRenderObj* ro, u32 camera, Visual3d* v, VecFx32* center, fx32 radius, BOOL a);
-void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 void NNS_G3dAnmObjEnableID(NNSG3dAnmObj* pAnmObj, int id);
 void NNS_G3dAnmObjDisableID(NNSG3dAnmObj* pAnmObj, int id);
 void NNS_G3dGlbFlushP_TM(void);
@@ -838,7 +838,7 @@ extern "C" int func_01ffa9b4(Visual3dContext* c, u32 frame, u32 camera, BOOL a) 
             t.x = 0;
             t.y = 0;
             t.z = 0;
-            func_01ff9748(&data_027e0b74, &t, &s, &r);
+            mtxLookAt(&data_027e0b74, &t, &s, &r);
             MTX_Concat43(&data_027e0b74, &m, &data_027e0b74);
         }
     }

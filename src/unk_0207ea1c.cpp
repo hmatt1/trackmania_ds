@@ -1,31 +1,31 @@
 // 0x0207ea1c..0x0207eacc (.text), 0x01ffc950..0x01ffcc58 (.itcm): one translation unit, Thumb, two functions and no
-// data. func_0207ea1c sets up the grid of the .hzc collision mesh (the object at 0x02069814, which calls it twice);
-// func_01ffc950 (ITCM) gives the cells of a unit grid along a segment (that object's segment query calls it).
-// REVISIT: that func_01ffc950 is this object's is a guess. Its place in ITCM says only that its object is linked
+// data. initCollisionGrid sets up the grid of the .hzc collision mesh (the object at 0x02069814, which calls it twice);
+// walkGridSegment (ITCM) gives the cells of a unit grid along a segment (that object's segment query calls it).
+// REVISIT: that walkGridSegment is this object's is a guess. Its place in ITCM says only that its object is linked
 // after unk_02078434 and before the game's sbc.c (0x0208100c); it has no data, and nothing but unk_02069814 calls it.
 // This file is in that range, is Thumb too, serves the same caller and uses the same fx64c arithmetic. It could be an
 // object of its own with nothing but this function.
 #include "unk_0207ea1c.h"
 
-extern "C" void func_0207ea1c(Unk_02069814_Grid* g, const u32* dims, const VecFx32* min, const VecFx32* size) {
-    g->unk_00[0] = dims[0];
-    g->unk_00[1] = dims[1];
-    g->unk_00[2] = dims[2];
-    g->unk_0C.x = min->x;
-    g->unk_0C.y = min->y;
-    g->unk_0C.z = min->z;
-    g->unk_18.x = size->x;
-    g->unk_18.y = size->y;
-    g->unk_18.z = size->z;
-    g->unk_54[0] = FX_Div(g->unk_18.x, g->unk_00[0] << FX32_SHIFT);
-    g->unk_54[1] = FX_Div(g->unk_18.y, g->unk_00[1] << FX32_SHIFT);
-    g->unk_54[2] = FX_Div(g->unk_18.z, g->unk_00[2] << FX32_SHIFT);
-    g->unk_24[0] = FX_DivFx64c(g->unk_00[0] << FX32_SHIFT, g->unk_18.x);
-    g->unk_24[1] = FX_DivFx64c(g->unk_00[1] << FX32_SHIFT, g->unk_18.y);
-    g->unk_24[2] = FX_DivFx64c(g->unk_00[2] << FX32_SHIFT, g->unk_18.z);
-    g->unk_3C[0] = FX_InvFx64c((fx32)(g->unk_24[0] >> 20));
-    g->unk_3C[1] = FX_InvFx64c((fx32)(g->unk_24[1] >> 20));
-    g->unk_3C[2] = FX_InvFx64c((fx32)(g->unk_24[2] >> 20));
+extern "C" void initCollisionGrid(CollisionGrid* g, const u32* dims, const VecFx32* min, const VecFx32* size) {
+    g->cellCount[0] = dims[0];
+    g->cellCount[1] = dims[1];
+    g->cellCount[2] = dims[2];
+    g->origin.x = min->x;
+    g->origin.y = min->y;
+    g->origin.z = min->z;
+    g->size.x = size->x;
+    g->size.y = size->y;
+    g->size.z = size->z;
+    g->cellSize[0] = FX_Div(g->size.x, g->cellCount[0] << FX32_SHIFT);
+    g->cellSize[1] = FX_Div(g->size.y, g->cellCount[1] << FX32_SHIFT);
+    g->cellSize[2] = FX_Div(g->size.z, g->cellCount[2] << FX32_SHIFT);
+    g->cellsPerUnit[0] = FX_DivFx64c(g->cellCount[0] << FX32_SHIFT, g->size.x);
+    g->cellsPerUnit[1] = FX_DivFx64c(g->cellCount[1] << FX32_SHIFT, g->size.y);
+    g->cellsPerUnit[2] = FX_DivFx64c(g->cellCount[2] << FX32_SHIFT, g->size.z);
+    g->unitsPerCell[0] = FX_InvFx64c((fx32)(g->cellsPerUnit[0] >> 20));
+    g->unitsPerCell[1] = FX_InvFx64c((fx32)(g->cellsPerUnit[1] >> 20));
+    g->unitsPerCell[2] = FX_InvFx64c((fx32)(g->cellsPerUnit[2] >> 20));
 }
 
 // ======== ITCM (0x01ffc950 .. 0x01ffcc58) ========
@@ -34,7 +34,7 @@ extern "C" void func_0207ea1c(Unk_02069814_Grid* g, const u32* dims, const VecFx
 // The cells of a grid of unit cells (FX32_ONE) along the segment from a to b: cb is called with each cell's three
 // indices, from a's cell on, until b's cell is reached or the segment's length is passed. It returns 0 as soon as
 // cb returns 0, else 1.
-extern "C" BOOL func_01ffc950(const VecFx32* a, const VecFx32* b, BOOL (*cb)(u32* cell, CollisionMesh* o),
+extern "C" BOOL walkGridSegment(const VecFx32* a, const VecFx32* b, BOOL (*cb)(u32* cell, CollisionMesh* o),
                               CollisionMesh* o) {
     VecFx32 d;
     s32 cell[3];

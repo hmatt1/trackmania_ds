@@ -18,11 +18,11 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // The game's vector (each file that uses it has its own copy).
-struct Unk_020738a0_Vec : VecFx32 {};
+struct FxVec3 : VecFx32 {};
 
 // The vehicles' settings (src/unk_020a863c.cpp); only getWheels is called here.
 struct VehicleConfig {
-    void getWheels(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear, s32* a, s32* b);
+    void getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* rear, s32* a, s32* b);
 };
 
 // The recordings (src/unk_0209d598.cpp); only what this file uses.
@@ -84,8 +84,8 @@ static inline int radToIdx(fx32 rad) {
 struct GhostPlayer : Player {
     u8 unk_B4;
     u8 waiting;  // EVIDENCE: set by reset, cleared by start; update does not move the car while it is set. Was unk_B5.
-    Unk_020738a0_Vec frontWheels;  // EVIDENCE: getWheels' front wheel place (CarParams), the first two wheels' x/z. Was unk_B8.
-    Unk_020738a0_Vec rearWheels;  // EVIDENCE: getWheels' rear wheel place, the last two wheels'. Was unk_C4.
+    FxVec3 frontWheels;  // EVIDENCE: getWheels' front wheel place (CarParams), the first two wheels' x/z. Was unk_B8.
+    FxVec3 rearWheels;  // EVIDENCE: getWheels' rear wheel place, the last two wheels'. Was unk_C4.
     s32 ghostIndex;  // EVIDENCE: the last %s of the ghost's path is raceSetupGetMedalName(ghostIndex); -1: the last race's recording (recordingManager->unk_14); src/unk_02091efc.cpp sets it from the race entry. Was unk_D0.
     Unk_Ptr<CarRecording> recording;  // EVIDENCE: the CarRecording load reads and update steps. Was unk_D4.
     s32 unk_D8;

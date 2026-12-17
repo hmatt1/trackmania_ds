@@ -1,11 +1,10 @@
 // 0x02068b48..0x02069814 (.text), 0x020db3e4..0x020db3f0 (.rodata): one translation unit, Thumb.
 //
-// Drawing data_020f5728's four lists (src/unk_020f5728.h) with the geometry engine's immediate commands, once a frame
-// from the ITCM frame code (func_020696e8): the two-point entries as lines from the first point, the three-point
-// entries of unk_1C as an ellipse of 15 lines around the first point, unk_28's matrices as a box of lines and unk_34's
-// entries as a filled triangle. A line is a triangle whose first two vertices are the same. The object's functions
-// come in the reverse of their order here.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Drawing debugDraw's four lists (src/unk_020f5728.h) with the geometry engine's immediate commands, once a frame
+// (drawDebugShapes, from the graphics manager's frame code): the lines from the first point, the ellipses as 15 lines
+// around their centre, the boxes' matrices as a box of lines and the triangles filled. A line is a triangle whose
+// first two vertices are the same. The object's functions come in the reverse of their order here.
+// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro.h>
 
 #include "unk_02046e5c.h"
@@ -15,16 +14,16 @@
 
 extern "C" GraphicsManager* graphicsManagerObject;
 
-void func_02069528(void);
-void func_02069074(const VecFx32* c, const VecFx32* a, const VecFx32* b, const Unk_020f5728_Col* col);
-void func_02068e0c(void);
-void func_02068b48(void);
+void drawDebugLines(void);
+void drawDebugEllipse(const VecFx32* c, const VecFx32* a, const VecFx32* b, const DebugColor* col);
+void drawDebugBoxes(void);
+void drawDebugTriangles(void);
 
-static inline Unk_020f5728* Unk_020f5728_get() {
-    if (data_020f5728 == 0) {
-        data_020f5728 = new Unk_020f5728();
+static inline DebugDraw* getDebugDraw() {
+    if (debugDraw == 0) {
+        debugDraw = new DebugDraw();
     }
-    return data_020f5728;
+    return debugDraw;
 }
 
 static inline Unk_020598f8_Vec operator*(const VecFx32& v, fx32 s) {
@@ -36,8 +35,8 @@ static inline fx32 Unk_abs(fx32 a) { return a < 0 ? -a : a; }
 static inline fx32 Unk_max(fx32 a, fx32 b) { return a > b ? a : b; }
 
 // A colour's red, green and blue as a GXRgb.
-static inline GXRgb Unk_rgb(const Unk_020f5728_Col& c) {
-    return (GXRgb)GX_RGB(c.unk_00 * 31 >> FX32_SHIFT, c.unk_04 * 31 >> FX32_SHIFT, c.unk_08 * 31 >> FX32_SHIFT);
+static inline GXRgb Unk_rgb(const DebugColor& c) {
+    return (GXRgb)GX_RGB(c.r * 31 >> FX32_SHIFT, c.g * 31 >> FX32_SHIFT, c.b * 31 >> FX32_SHIFT);
 }
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_0205383c.cpp.
@@ -53,9 +52,11 @@ static inline int Unk_radToIdx(fx32 rad) {
     return rad * 0xffff / 0x6488;
 }
 
-extern "C" void func_020696e8(void) {
-    Unk_020f5728* d = Unk_020f5728_get();
-    if (d->unk_1C.size() != 0 || d->unk_10.size() != 0 || d->unk_28.size() != 0 || d->unk_34.size() != 0) {
+// EVIDENCE: when any of debugDraw's lists has entries, sets the camera and the geometry engine's state and draws the
+//   four lists (drawDebugLines .. drawDebugTriangles). Was func_020696e8.
+extern "C" void drawDebugShapes(void) {
+    DebugDraw* d = getDebugDraw();
+    if (d->ellipses.size() != 0 || d->lines.size() != 0 || d->boxes.size() != 0 || d->triangles.size() != 0) {
         if (graphicsManagerObject->unk_008 != 0) {
             graphicsManagerObject->func_01ff8484((Camera*)graphicsManagerObject->unk_008, 0);
         }
@@ -72,37 +73,38 @@ extern "C" void func_020696e8(void) {
         NNS_G3dGlbFlushP();
         NNS_G3dGlbFlushP();
         NNS_G3dGeFlushBuffer();
-        func_02069528();
-        d = Unk_020f5728_get();
-        std::vector<Unk_020f5728_1C>& v = d->unk_1C;
+        drawDebugLines();
+        d = getDebugDraw();
+        std::vector<DebugEllipse>& v = d->ellipses;
         u32 n = v.size();
         for (u32 i = 0; i < n; i++) {
-            Unk_020f5728_1C& e = v[i];
-            func_02069074((const VecFx32*)&e.unk_10, (const VecFx32*)&e.unk_1C, (const VecFx32*)&e.unk_28, &e.unk_00);
+            DebugEllipse& e = v[i];
+            drawDebugEllipse((const VecFx32*)&e.center, (const VecFx32*)&e.axisA, (const VecFx32*)&e.axisB, &e.color);
         }
-        func_02068e0c();
-        func_02068b48();
+        drawDebugBoxes();
+        drawDebugTriangles();
     }
 }
 
-void func_02069528(void) {
+// EVIDENCE: debugDraw's lines, each a degenerate triangle from `from` to `to`. Was func_02069528.
+void drawDebugLines(void) {
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 31, 0);
-    Unk_020f5728* d = Unk_020f5728_get();
-    std::vector<Unk_020f5728_10>& v = d->unk_10;
+    DebugDraw* d = getDebugDraw();
+    std::vector<DebugLine>& v = d->lines;
     u32 n = v.size();
     for (u32 i = 0; i < n; i++) {
-        Unk_020f5728_10* e = &v[i];
+        DebugLine* e = &v[i];
         fx32 dx, dy, dz;
-        dz = e->unk_1C.z - e->unk_10.z;
-        dy = e->unk_1C.y - e->unk_10.y;
-        dx = e->unk_1C.x - e->unk_10.x;
+        dz = e->to.z - e->from.z;
+        dy = e->to.y - e->from.y;
+        dx = e->to.x - e->from.x;
         fx32 m = Unk_max(Unk_abs(dx), Unk_abs(dy));
         m = Unk_max(m, Unk_abs(dz));
         if (m != 0) {
-            GXRgb rgb = Unk_rgb(e->unk_00);
+            GXRgb rgb = Unk_rgb(e->color);
             G3_MaterialColorDiffAmb(rgb, rgb, TRUE);
             G3_PushMtx();
-            G3_Translate(e->unk_10.x, e->unk_10.y, e->unk_10.z);
+            G3_Translate(e->from.x, e->from.y, e->from.z);
             G3_Scale(m, m, m);
             fx64c inv = FX_InvFx64c(m);
             G3_Begin(GX_BEGIN_TRIANGLES);
@@ -128,14 +130,15 @@ static inline void Unk_set(fx32& x, fx32& y, fx32& z, const Unk_020598f8_Vec& v)
 // slots. a0 and a1 are declared z, y, x, the vectors go into them through Unk_set, and each sum has the sine's term
 // on the left; only that gives the ROM's slots and operand order. The original may have had its own vector type or
 // macros working on components.
-void func_02069074(const VecFx32* c, const VecFx32* a, const VecFx32* b, const Unk_020f5728_Col* col) {
+// EVIDENCE: c + a cos t + b sin t for 15 steps of t as lines. Was func_02069074.
+void drawDebugEllipse(const VecFx32* c, const VecFx32* a, const VecFx32* b, const DebugColor* col) {
     int i;
     fx32 p0x, p0y, p0z;
     fx32 step;
     fx32 a0z, a0y, a0x;
     fx32 a1z, a1y, a1x;
     fx32 t;
-    if (col->unk_0C == 0) {
+    if (col->a == 0) {
         return;
     }
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 31, 0);
@@ -174,21 +177,22 @@ void func_02069074(const VecFx32* c, const VecFx32* a, const VecFx32* b, const U
     G3_Vtx(x0, y0, z0);                  \
     G3_Vtx(x1, y1, z1)
 
-void func_02068e0c(void) {
+// EVIDENCE: the unit box's edges (16 lines) through each box's matrix. Was func_02068e0c.
+void drawDebugBoxes(void) {
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 31, 0);
-    Unk_020f5728* d = Unk_020f5728_get();
-    std::vector<Unk_020f5728_28>& v = d->unk_28;
+    DebugDraw* d = getDebugDraw();
+    std::vector<DebugBox>& v = d->boxes;
     u32 n = v.size();
     // REVISIT: the ROM tests i < n twice before the first round (cmp, bhi; cmp, bhi); only this outer test with i
     // already 0 gives it. The original may have had another loop shape or a macro here.
     u32 i = 0;
     if (i < n) {
     for (; i < n; i++) {
-        Unk_020f5728_28& e = v[i];
-        GXRgb rgb = Unk_rgb(e.unk_00);
+        DebugBox& e = v[i];
+        GXRgb rgb = Unk_rgb(e.color);
         G3_MaterialColorDiffAmb(rgb, rgb, TRUE);
         G3_PushMtx();
-        G3_MultMtx43(&e.unk_10.unk_00);
+        G3_MultMtx43(&e.matrix.mtx);
         G3_Begin(GX_BEGIN_TRIANGLES);
         UNK_LINE(H, H, H, H, -H, H);
         UNK_LINE(H, H, H, H, H, -H);
@@ -215,20 +219,21 @@ void func_02068e0c(void) {
 #undef UNK_LINE
 #undef H
 
-void func_02068b48(void) {
-    Unk_020f5728* d = Unk_020f5728_get();
-    std::vector<Unk_020f5728_34>& v = d->unk_34;
+// EVIDENCE: debugDraw's triangles, filled, with the colour's alpha. Was func_02068b48.
+void drawDebugTriangles(void) {
+    DebugDraw* d = getDebugDraw();
+    std::vector<DebugTriangle>& v = d->triangles;
     u32 n = v.size();
     for (u32 i = 0; i < n; i++) {
-        Unk_020f5728_34& e = v[i];
-        G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 62, (u8)(e.unk_00.unk_0C * 31 >> FX32_SHIFT), 0);
-        GXRgb rgb = Unk_rgb(e.unk_00);
+        DebugTriangle& e = v[i];
+        G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 62, (u8)(e.color.a * 31 >> FX32_SHIFT), 0);
+        GXRgb rgb = Unk_rgb(e.color);
         G3_MaterialColorDiffAmb(rgb, rgb, TRUE);
         G3_PushMtx();
-        G3_Translate(e.unk_10.x, e.unk_10.y, e.unk_10.z);
-        Unk_020598f8_Vec a(e.unk_1C.x - e.unk_10.x, e.unk_1C.y - e.unk_10.y, e.unk_1C.z - e.unk_10.z);
-        Unk_020598f8_Vec b(e.unk_28.x - e.unk_10.x, e.unk_28.y - e.unk_10.y, e.unk_28.z - e.unk_10.z);
-        Unk_020598f8_Vec c(e.unk_28.x - e.unk_1C.x, e.unk_28.y - e.unk_1C.y, e.unk_28.z - e.unk_1C.z);
+        G3_Translate(e.a.x, e.a.y, e.a.z);
+        Unk_020598f8_Vec a(e.b.x - e.a.x, e.b.y - e.a.y, e.b.z - e.a.z);
+        Unk_020598f8_Vec b(e.c.x - e.a.x, e.c.y - e.a.y, e.c.z - e.a.z);
+        Unk_020598f8_Vec c(e.c.x - e.b.x, e.c.y - e.b.y, e.c.z - e.b.z);
         fx32 s = Unk_max(VEC_Mag(&a), VEC_Mag(&b));
         s = Unk_max(s, VEC_Mag(&c));
         s = FX_Div(s, 0x7fd7);

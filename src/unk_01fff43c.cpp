@@ -34,7 +34,7 @@ struct Unk_01fff43c_4C {
 // What overlay 2's 0x021108fc returns; only its position (unk_24) is read.
 struct Unk_01fff43c_Target {
     u8 unk_00[0x24];
-    Unk_020738a0_Vec unk_24;
+    FxVec3 unk_24;
 };
 
 // The player, overlay 2's class with the vtable 0x0212d370 (derived from Unk_027e0bb4_Elem).
@@ -44,7 +44,7 @@ struct Unk_ov002_0212d370 {
     Unk_01fff43c_4C* unk_4C;
     s32 unk_50;
     u8 unk_54[0x88 - 0x54];
-    Unk_020738a0_Vec unk_88;
+    FxVec3 unk_88;
     u8 unk_94[0xa0 - 0x94];
     fx32 unk_A0;
     u8 unk_A4[0xb4 - 0xa4];
@@ -129,9 +129,9 @@ static inline Unk_020a79ac* Unk_020a79ac_getInstance() {
     return data_020ffca4;
 }
 
-struct Unk_01fff43c_Vec : Unk_020738a0_Vec {
+struct Unk_01fff43c_Vec : FxVec3 {
     Unk_01fff43c_Vec() {}
-    Unk_01fff43c_Vec(fx32 x_, fx32 y_, fx32 z_) : Unk_020738a0_Vec(x_, y_, z_) {}
+    Unk_01fff43c_Vec(fx32 x_, fx32 y_, fx32 z_) : FxVec3(x_, y_, z_) {}
     Unk_01fff43c_Vec operator-(const VecFx32& o) const {
         return Unk_01fff43c_Vec(x - o.x, y - o.y, z - o.z);
     }
@@ -140,14 +140,14 @@ struct Unk_01fff43c_Vec : Unk_020738a0_Vec {
     }
 };
 
-#define V3(f) (*(Unk_020738a0_Vec*)&(f))
+#define V3(f) (*(FxVec3*)&(f))
 
-static inline fx32 Unk_01fff43c_distance(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
-    Unk_020738a0_Vec d(a.x - b.x, a.y - b.y, a.z - b.z);
+static inline fx32 Unk_01fff43c_distance(const FxVec3& a, const FxVec3& b) {
+    FxVec3 d(a.x - b.x, a.y - b.y, a.z - b.z);
     return VEC_Mag(&d);
 }
 
-static inline const Unk_020738a0_Vec& Unk_01fff43c_pos(const Unk_ov002_0212d370* p) {
+static inline const FxVec3& Unk_01fff43c_pos(const Unk_ov002_0212d370* p) {
     return p->unk_88;
 }
 
@@ -193,9 +193,9 @@ extern "C" void _ZN11LocalPlayer6updateEi(Unk_ov002_0212d370* p, s32 a) {
                 p->unk_CC = 0x800;
             }
         } else if (p->unk_B4->unk_30C && p->unk_CC <= 0) {
-            Unk_020738a0_Vec u(V3(p->unk_B4->unk_13C));
+            FxVec3 u(V3(p->unk_B4->unk_13C));
             u.normalize();
-            Unk_020738a0_Vec n(V3(p->unk_B4->velocityX));
+            FxVec3 n(V3(p->unk_B4->velocityX));
             n.normalize();
             Unk_01fff43c_Vec dv = (*(Unk_01fff43c_Vec*)&p->unk_B4->unk_148 - p->unk_B4->matrix.row3) * 0x5000;
             s32 r = application->random.next() & 3;

@@ -23,35 +23,35 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
-extern "C" void func_02057654(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
+extern "C" void mtxBasisFromDirection(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
 
 // The game's vector, as src/unk_02098040.cpp has it (here built from a VecFx32).
 // REVISIT: operator- and operator* are guessed, as there: built by the constructor, they give update's code.
-struct Unk_020738a0_Vec : VecFx32 {
-    Unk_020738a0_Vec() {}
-    Unk_020738a0_Vec(fx32 x_, fx32 y_, fx32 z_) {
+struct FxVec3 : VecFx32 {
+    FxVec3() {}
+    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
         x = x_;
         y = y_;
         z = z_;
     }
-    Unk_020738a0_Vec(const VecFx32& o) {
+    FxVec3(const VecFx32& o) {
         x = o.x;
         y = o.y;
         z = o.z;
     }
-    Unk_020738a0_Vec& operator+=(const Unk_020738a0_Vec& o) {
+    FxVec3& operator+=(const FxVec3& o) {
         x += o.x;
         y += o.y;
         z += o.z;
         return *this;
     }
-    Unk_020738a0_Vec operator*(fx32 s) const {
-        return Unk_020738a0_Vec(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
+    FxVec3 operator*(fx32 s) const {
+        return FxVec3(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
     }
 };
 
-inline Unk_020738a0_Vec operator-(const VecFx32& a, const VecFx32& b) {
-    return Unk_020738a0_Vec(a.x - b.x, a.y - b.y, a.z - b.z);
+inline FxVec3 operator-(const VecFx32& a, const VecFx32& b) {
+    return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
 // ---- the unit ----
@@ -136,9 +136,9 @@ CarMountedCamera::CarMountedCamera(s32 kind) : CameraController(kind) {
 // copy to position goes through the vector's constructor (all three fields loaded, then stored); what the original
 // wrote is not known.
 void CarMountedCamera::update(const CameraTarget* target, const VecFx32* vel, int flag) {
-    Unk_020738a0_Vec up;
-    Unk_020738a0_Vec pos;
-    Unk_020738a0_Vec up2;
+    FxVec3 up;
+    FxVec3 pos;
+    FxVec3 up2;
     VecFx32 t;
     VecFx32 p;
     CameraController::update(target, vel, flag);
@@ -146,7 +146,7 @@ void CarMountedCamera::update(const CameraTarget* target, const VecFx32* vel, in
     p.y = camPos.y;
     p.z = camPos.z;
     MTX_MultVec43(&p, (const MtxFx43*)target, &p);
-    position = Unk_020738a0_Vec(p);
+    position = FxVec3(p);
     t.x = camTarget.x;
     t.y = camTarget.y;
     t.z = camTarget.z;
@@ -176,10 +176,10 @@ void CarMountedCamera::update(const CameraTarget* target, const VecFx32* vel, in
         if (up.y < 0 && pos.y < FX32_ONE) {
             pos.y = FX32_ONE;
         }
-        func_02057654(&matrix, &pos, (const VecFx32*)&unk_20, &up);
+        mtxBasisFromDirection(&matrix, &pos, (const VecFx32*)&unk_20, &up);
     } else {
-        up2 = Unk_020738a0_Vec(0, FX32_ONE, 0);
-        func_02057654(&matrix, &position, (const VecFx32*)&unk_20, &up2);
+        up2 = FxVec3(0, FX32_ONE, 0);
+        mtxBasisFromDirection(&matrix, &position, (const VecFx32*)&unk_20, &up2);
     }
 }
 

@@ -86,7 +86,7 @@ void drawAffineMap(u32 a);
 void hideAffineMap(Visual2dTileMapContextAffine* p);
 void func_02089244(Visual2dTileMapContextAffine* p);
 void func_0207f000(Visual2dTileMapContext* p);
-void func_020696e8(void);
+void drawDebugShapes(void);
 int func_02077294(void);
 u8* toUpperLatin1(char* s);
 void func_0207fe4c(Visual2dTileMapContext* p, u8 i, u16 v);
@@ -198,11 +198,11 @@ static inline VideoPlayer* getUnk_020fc1b4() {
     }
     return data_020fc1b4;
 }
-static inline Unk_020f5728* getUnk_020f5728() {
-    if (data_020f5728 == 0) {
-        data_020f5728 = new Unk_020f5728();
+static inline DebugDraw* getUnk_020f5728() {
+    if (debugDraw == 0) {
+        debugDraw = new DebugDraw();
     }
-    return data_020f5728;
+    return debugDraw;
 }
 
 #include "unk_020dd5b8.h"
@@ -1009,7 +1009,7 @@ void GraphicsManager::func_01ff897c() {
             unk_03C.clear();
         }
     }
-    func_020696e8();
+    drawDebugShapes();
     for (u32 i = 0; i < 8; i++) {
         if (unk_87C[i]) {
             ((Visual2dSpriteContextFast*)unk_87C[i]->unk_0C)->drawSprite();

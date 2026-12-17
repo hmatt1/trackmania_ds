@@ -13,7 +13,7 @@
 #include "unk_02097eb0.h"
 
 extern fx32 frameTime;
-extern "C" void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+extern "C" void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 
 #include <nitro/code32.h>
 
@@ -21,51 +21,51 @@ extern "C" void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, co
 // gives update the ROM's code: the copy of the speed is read first and kept as three 64-bit values on the stack.
 // REVISIT: operator- and operator* are guessed (neither of the other units has them): built by the constructor, whose
 // arguments are evaluated z, y, x, they give update's order of operations.
-struct Unk_020738a0_Vec : VecFx32 {
-    Unk_020738a0_Vec() {}
-    Unk_020738a0_Vec(fx32 x_, fx32 y_, fx32 z_) {
+struct FxVec3 : VecFx32 {
+    FxVec3() {}
+    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
         x = x_;
         y = y_;
         z = z_;
     }
-    Unk_020738a0_Vec(const Unk_020738a0_Vec& o) {
+    FxVec3(const FxVec3& o) {
         x = o.x;
         y = o.y;
         z = o.z;
     }
-    Unk_020738a0_Vec& operator+=(const Unk_020738a0_Vec& o) {
+    FxVec3& operator+=(const FxVec3& o) {
         x += o.x;
         y += o.y;
         z += o.z;
         return *this;
     }
-    Unk_020738a0_Vec& operator-=(const Unk_020738a0_Vec& o) {
+    FxVec3& operator-=(const FxVec3& o) {
         x -= o.x;
         y -= o.y;
         z -= o.z;
         return *this;
     }
-    Unk_020738a0_Vec& operator*=(fx32 s) {
+    FxVec3& operator*=(fx32 s) {
         x = FX_MulInline(x, s);
         y = FX_MulInline(y, s);
         z = FX_MulInline(z, s);
         return *this;
     }
-    Unk_020738a0_Vec operator*(fx32 s) const {
-        return Unk_020738a0_Vec(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
+    FxVec3 operator*(fx32 s) const {
+        return FxVec3(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
     }
 };
 
-inline Unk_020738a0_Vec operator-(const VecFx32& a, const VecFx32& b) {
-    return Unk_020738a0_Vec(a.x - b.x, a.y - b.y, a.z - b.z);
+inline FxVec3 operator-(const VecFx32& a, const VecFx32& b) {
+    return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
 // EVIDENCE: the camera of kind 11: update looks from position (the base's) at lookAt, which follows the car's
 //   position on a spring (force 450 per unit of distance, damping 20 times velocity, integrated by the frame's time).
 //   Was Unk_020e1b34.
 struct SpringCamera : CameraController {
-    Unk_020738a0_Vec velocity;  // EVIDENCE: the spring point's speed (damped, integrated into lookAt). Was unk_68.
-    Unk_020738a0_Vec lookAt;  // EVIDENCE: the spring point, func_01ff9748's look-at argument. Was unk_74.
+    FxVec3 velocity;  // EVIDENCE: the spring point's speed (damped, integrated into lookAt). Was unk_68.
+    FxVec3 lookAt;  // EVIDENCE: the spring point, mtxLookAt's look-at argument. Was unk_74.
 
     virtual ~SpringCamera() {}
     virtual void setActive(BOOL on);
@@ -83,15 +83,15 @@ void SpringCamera::reset() {
 
 void SpringCamera::update(const CameraTarget* target, const VecFx32* vel, int flag) {
     CameraController::update(target, vel, 0);
-    Unk_020738a0_Vec damping(velocity);
-    Unk_020738a0_Vec force = (target->position - lookAt) * FX32_CONST(450);
+    FxVec3 damping(velocity);
+    FxVec3 force = (target->position - lookAt) * FX32_CONST(450);
     damping *= FX32_CONST(20);
     force -= damping;
     force *= frameTime;
     velocity += force;
     lookAt += velocity * frameTime;
-    Unk_020738a0_Vec up(0, FX32_ONE, 0);
-    func_01ff9748(&matrix, &position, &lookAt, &up);
+    FxVec3 up(0, FX32_ONE, 0);
+    mtxLookAt(&matrix, &position, &lookAt, &up);
 }
 
 void SpringCamera::setActive(BOOL on) {

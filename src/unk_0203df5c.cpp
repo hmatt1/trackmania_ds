@@ -128,8 +128,8 @@ void Application::start() {
     NameTable<GraphicsNames>::reserve(0x180);
     NameTable<AnimNames>::reserve(0x20);
     ResourceTable<ScriptTable>::reserve(0x20);
-    if (data_020f5728 == 0) {
-        data_020f5728 = new Unk_020f5728();
+    if (debugDraw == 0) {
+        debugDraw = new DebugDraw();
     }
     buildName->unk_04 = 0;
     readRegion();
@@ -218,10 +218,10 @@ void Application::runFrames(u32 frames) {
         frames = 4;
     }
     while (n != 0) {
-        if (data_020f5728 == 0) {
-            data_020f5728 = new Unk_020f5728();
+        if (debugDraw == 0) {
+            debugDraw = new DebugDraw();
         }
-        data_020f5728->func_0205b1e0();
+        debugDraw->clear();
         stateMachine->updateCurrent(frames - n + 1);
         updateCount++;
         frames = 1;

@@ -79,7 +79,7 @@ extern TrackScene* trackScene;
 
 const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 int stricmp(const char* a, const char* b);
-void func_02057654(MtxFx43* m, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
+void mtxBasisFromDirection(MtxFx43* m, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
 TrackPiece* editorGridPieceAt(EditorGrid* self, VecFx32* pos);
 TrackPiece* raceTrackGetPieceAt(RaceTrack* self, VecFx32* pos);
 }
@@ -299,7 +299,7 @@ struct TrackPiece {
     u8 unk_A0;  // NOTE: whether "<modelPath>_low" exists (graphicsManager vf31)
     u8 unk_A1;
     u8 unk_A2;
-    Unk_0206e6c4* collision;  // EVIDENCE: the collision world's (vf5) mesh of unk_20, added (vf13) and removed (vf14) by trackPieceSetCollision. Was unk_A4.
+    TrimeshPrimitive* collision;  // EVIDENCE: the collision world's (vf5) mesh of unk_20, added (vf13) and removed (vf14) by trackPieceSetCollision. Was unk_A4.
     Unk_0203fb84_T<Visual3d> arrow;  // EVIDENCE: the "/ArrowStart|Finish|Multilap|Checkpoint" model. Was unk_A8.
     Unk_0203fb84_T<Visual3d> arch;  // EVIDENCE: the "/ArchStart|Finish|Multilap|Checkpoint" model. Was unk_AC.
     TrackPiece* pillars[4];  // EVIDENCE: the pieces stacked under a raised piece (its combo parts, by height bits); RaceTrack's and the editor's views call it "stands on pillars". Was unk_B0.
@@ -606,16 +606,16 @@ extern "C" void trackPieceSetCollision(TrackPiece* e, int a) {
     if (a == e->collisionEnabled) {
         return;
     }
-    Unk_020debe8* phys = Unk_020debe8::s_instance;
+    CollisionWorldBase* phys = CollisionWorldBase::s_instance;
     e->collisionEnabled = a;
     if (e->collisionEnabled) {
         if (e->collision == 0) {
-            e->collision = (Unk_0206e6c4*)phys->vf5(NameId<GraphicsNames>(e->unk_20), (u32)-1);
-            e->collision->func_0206dd68((u32)&e->model.ptr->unk_20, (u32)&e->unk_64);
+            e->collision = (TrimeshPrimitive*)phys->createTrimesh(NameId<GraphicsNames>(e->unk_20), (u32)-1);
+            e->collision->transformMeshFromOriginal((u32)&e->model.ptr->unk_20, (u32)&e->unk_64);
         }
-        phys->vf13(e->collision);
+        phys->addShape(e->collision);
     } else {
-        phys->vf14(e->collision);
+        phys->removeShape(e->collision);
         e->collision = 0;
     }
     if (e->pillars[0] != 0) {
@@ -966,7 +966,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
         dir.y = entry->unk_24.y;
         dir.z = entry->unk_24.z;
         MTX_MultVec33(&dir, (MtxFx33*)&mtx, &dir);
-        func_02057654(&e->arrow.ptr->unk_20, (VecFx32*)&e->position, &dir, (VecFx32*)&Unk_0210a098_Vec3(0, FX32_CONST(1), 0));
+        mtxBasisFromDirection(&e->arrow.ptr->unk_20, (VecFx32*)&e->position, &dir, (VecFx32*)&Unk_0210a098_Vec3(0, FX32_CONST(1), 0));
 
         if (e->raised) {
             off.x = entry->unk_18.x;

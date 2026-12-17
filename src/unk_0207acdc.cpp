@@ -1,43 +1,49 @@
 // 0x0207acdc..0x0207bdbc (.text), 0x020e0cf4..0x020e0d54 (.data): one translation unit, Thumb.
 //
-// Geometry helpers (polygon clipping against a plane, closest point on a triangle) and the box shape Unk_020e0d14
+// Geometry helpers (polygon clipping against a plane, closest point on a triangle) and the box shape Box3dPrimitive
 // (segment-box intersection via Liang-Barsky slab clipping).
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro.h>
 
 #include "unk_0205d438.h"
 #include "unk_020578d4.h"
 
-extern "C" Unk_020fbef4 data_020fbe64;
+extern "C" Unk_020fbef4 box3dPrimitivePool;
 
-struct Unk_0207b86c_Box {
-    VecFx32 unk_00;
-    VecFx32 unk_0C;
-    VecFx32 unk_18[3];
+// EVIDENCE: BoxShape's centre, half sizes and axes as intersectSegmentBox reads them (Box3dPrimitive passes its
+//   center). Was Unk_0207b86c_Box.
+struct OrientedBox {
+    VecFx32 center;  // EVIDENCE: the segment's start is taken off it. Was unk_00.
+    VecFx32 halfSize;  // EVIDENCE: the slabs' half widths. Was unk_0C.
+    VecFx32 axes[3];  // EVIDENCE: the slabs' directions, the hit normal is one of them. Was unk_18.
 };
 
-struct Unk_0207acdc_Poly {
+// EVIDENCE: a convex polygon of up to 16 points, clipPolygonToPlane's input and output. Was Unk_0207acdc_Poly.
+struct ClipPolygon {
     u32 count;
     VecFx32 verts[16];
 };
 
-struct Unk_0207acdc_Plane {
+// EVIDENCE: the plane n . p + d >= 0 that clipPolygonToPlane keeps. Was Unk_0207acdc_Plane.
+struct ClipPlane {
     VecFx32 n;
     fx32 d;
 };
 
-struct Unk_020e0d14 : Unk_020de978 {
-    Unk_020e0d14(const VecFx32* half, u32 mask) : Unk_020de978(half, mask) {}
-    virtual ~Unk_020e0d14();
-    virtual BOOL vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit);
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fbe64, p, size, size); }
+struct Box3dPrimitive : BoxShape {
+    Box3dPrimitive(const VecFx32* half, u32 mask) : BoxShape(half, mask) {}
+    virtual ~Box3dPrimitive();
+    virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit);
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&box3dPrimitivePool, p, size, size); }
 };
 
 static inline fx32 dotFx(const VecFx32& a, const VecFx32& b) {
     return (fx32)(((fx64)a.x * b.x + (fx64)a.y * b.y + (fx64)a.z * b.z) >> 12);
 }
 
-extern "C" BOOL func_0207bcb0(fx32 denom, fx32 numer, fx32* t0, fx32* t1, s32 face, s32* hitFace) {
+// EVIDENCE: one slab of a Liang-Barsky clip: narrows t0..t1 by numer / denom, records the face that raised t0, FALSE
+//   when the interval empties. Was func_0207bcb0.
+extern "C" BOOL clipSlab(fx32 denom, fx32 numer, fx32* t0, fx32* t1, s32 face, s32* hitFace) {
     if (denom > 0) {
         if ((fx64)denom * (*t1) < ((fx64)numer << 12)) {
             return FALSE;
@@ -60,78 +66,80 @@ extern "C" BOOL func_0207bcb0(fx32 denom, fx32 numer, fx32* t0, fx32* t1, s32 fa
     }
 }
 
-extern "C" BOOL func_0207b86c(fx32 t0, fx32 t1, const Unk_0205d438_Seg* seg, const Unk_0207b86c_Box* box,
-                              Unk_0205d438_Hit* hit) {
+// EVIDENCE: the segment in the box's frame clipped by its six slabs (clipSlab); the hit's distance t0, point and the
+//   entered face's normal. Was func_0207b86c.
+extern "C" BOOL intersectSegmentBox(fx32 t0, fx32 t1, const CollisionSegment* seg, const OrientedBox* box,
+                              CollisionHit* hit) {
     VecFx32 diff;
-    diff.x = seg->unk_00.x - box->unk_00.x;
-    diff.y = seg->unk_00.y - box->unk_00.y;
-    diff.z = seg->unk_00.z - box->unk_00.z;
+    diff.x = seg->start.x - box->center.x;
+    diff.y = seg->start.y - box->center.y;
+    diff.z = seg->start.z - box->center.z;
 
     VecFx32 bOrigin;
-    bOrigin.z = dotFx(diff, box->unk_18[2]);
-    bOrigin.y = dotFx(diff, box->unk_18[1]);
-    bOrigin.x = dotFx(diff, box->unk_18[0]);
+    bOrigin.z = dotFx(diff, box->axes[2]);
+    bOrigin.y = dotFx(diff, box->axes[1]);
+    bOrigin.x = dotFx(diff, box->axes[0]);
 
     VecFx32 dir;
-    dir.x = seg->unk_0C.x;
-    dir.y = seg->unk_0C.y;
-    dir.z = seg->unk_0C.z;
+    dir.x = seg->dir.x;
+    dir.y = seg->dir.y;
+    dir.z = seg->dir.z;
 
     VecFx32 bDir;
-    bDir.z = dotFx(dir, box->unk_18[2]);
-    bDir.y = dotFx(dir, box->unk_18[1]);
-    bDir.x = dotFx(dir, box->unk_18[0]);
+    bDir.z = dotFx(dir, box->axes[2]);
+    bDir.y = dotFx(dir, box->axes[1]);
+    bDir.x = dotFx(dir, box->axes[0]);
 
     fx32 saveT0 = t0;
     fx32 saveT1 = t1;
     s32 hitFace = -1;
 
-    if (func_0207bcb0(bDir.x, -bOrigin.x - box->unk_0C.x, &t0, &t1, 0, &hitFace) &&
-        func_0207bcb0(-bDir.x, bOrigin.x - box->unk_0C.x, &t0, &t1, 1, &hitFace) &&
-        func_0207bcb0(bDir.y, -bOrigin.y - box->unk_0C.y, &t0, &t1, 2, &hitFace) &&
-        func_0207bcb0(-bDir.y, bOrigin.y - box->unk_0C.y, &t0, &t1, 3, &hitFace) &&
-        func_0207bcb0(bDir.z, -bOrigin.z - box->unk_0C.z, &t0, &t1, 4, &hitFace) &&
-        func_0207bcb0(-bDir.z, bOrigin.z - box->unk_0C.z, &t0, &t1, 5, &hitFace)) {
+    if (clipSlab(bDir.x, -bOrigin.x - box->halfSize.x, &t0, &t1, 0, &hitFace) &&
+        clipSlab(-bDir.x, bOrigin.x - box->halfSize.x, &t0, &t1, 1, &hitFace) &&
+        clipSlab(bDir.y, -bOrigin.y - box->halfSize.y, &t0, &t1, 2, &hitFace) &&
+        clipSlab(-bDir.y, bOrigin.y - box->halfSize.y, &t0, &t1, 3, &hitFace) &&
+        clipSlab(bDir.z, -bOrigin.z - box->halfSize.z, &t0, &t1, 4, &hitFace) &&
+        clipSlab(-bDir.z, bOrigin.z - box->halfSize.z, &t0, &t1, 5, &hitFace)) {
         if (t0 != saveT0 || t1 != saveT1) {
             if (hit != 0) {
                 switch (hitFace) {
                 case 0:
-                    VEC_Set((VecFx32*)&hit->unk_14, -box->unk_18[0].x, -box->unk_18[0].y, -box->unk_18[0].z);
+                    VEC_Set((VecFx32*)&hit->normal, -box->axes[0].x, -box->axes[0].y, -box->axes[0].z);
                     break;
                 case 1:
-                    hit->unk_14.x = box->unk_18[0].x;
-                    hit->unk_14.y = box->unk_18[0].y;
-                    hit->unk_14.z = box->unk_18[0].z;
+                    hit->normal.x = box->axes[0].x;
+                    hit->normal.y = box->axes[0].y;
+                    hit->normal.z = box->axes[0].z;
                     break;
                 case 2:
-                    VEC_Set((VecFx32*)&hit->unk_14, -box->unk_18[1].x, -box->unk_18[1].y, -box->unk_18[1].z);
+                    VEC_Set((VecFx32*)&hit->normal, -box->axes[1].x, -box->axes[1].y, -box->axes[1].z);
                     break;
                 case 3:
-                    hit->unk_14.x = box->unk_18[1].x;
-                    hit->unk_14.y = box->unk_18[1].y;
-                    hit->unk_14.z = box->unk_18[1].z;
+                    hit->normal.x = box->axes[1].x;
+                    hit->normal.y = box->axes[1].y;
+                    hit->normal.z = box->axes[1].z;
                     break;
                 case 4:
-                    VEC_Set((VecFx32*)&hit->unk_14, -box->unk_18[2].x, -box->unk_18[2].y, -box->unk_18[2].z);
+                    VEC_Set((VecFx32*)&hit->normal, -box->axes[2].x, -box->axes[2].y, -box->axes[2].z);
                     break;
                 case 5:
-                    hit->unk_14.x = box->unk_18[2].x;
-                    hit->unk_14.y = box->unk_18[2].y;
-                    hit->unk_14.z = box->unk_18[2].z;
+                    hit->normal.x = box->axes[2].x;
+                    hit->normal.y = box->axes[2].y;
+                    hit->normal.z = box->axes[2].z;
                     break;
                 }
-                hit->unk_04 = 0;
-                hit->unk_08 = seg->unk_0C;
+                hit->depth = 0;
+                hit->point = seg->dir;
                 // REVISIT: copying t0 into a non-addressed local avoids reloading t0 after each store
                 // (likely an inline vector *= fx32 operator in the original).
                 fx32 s = t0;
-                hit->unk_08.x = FX_MulInline(hit->unk_08.x, s);
-                hit->unk_08.y = FX_MulInline(hit->unk_08.y, s);
-                hit->unk_08.z = FX_MulInline(hit->unk_08.z, s);
-                hit->unk_08.x += seg->unk_00.x;
-                hit->unk_08.y += seg->unk_00.y;
-                hit->unk_08.z += seg->unk_00.z;
-                hit->unk_00 = t0;
+                hit->point.x = FX_MulInline(hit->point.x, s);
+                hit->point.y = FX_MulInline(hit->point.y, s);
+                hit->point.z = FX_MulInline(hit->point.z, s);
+                hit->point.x += seg->start.x;
+                hit->point.y += seg->start.y;
+                hit->point.z += seg->start.z;
+                hit->distance = t0;
             }
             return TRUE;
         }
@@ -139,18 +147,18 @@ extern "C" BOOL func_0207b86c(fx32 t0, fx32 t1, const Unk_0205d438_Seg* seg, con
     return FALSE;
 }
 
-BOOL Unk_020e0d14::vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit) {
-    if (func_0207b86c(0, seg->unk_18, seg, (const Unk_0207b86c_Box*)&unk_50, hit)) {
+BOOL Box3dPrimitive::intersectSegment(const CollisionSegment* seg, CollisionHit* hit) {
+    if (intersectSegmentBox(0, seg->length, seg, (const OrientedBox*)&center, hit)) {
         if (hit != 0) {
-            hit->unk_24 = this;
-            hit->unk_20 = unk_44.size() - 1;
+            hit->shape = this;
+            hit->surface = materials.size() - 1;
         }
         return TRUE;
     }
     return FALSE;
 }
 
-Unk_020e0d14::~Unk_020e0d14() {}
+Box3dPrimitive::~Box3dPrimitive() {}
 
 struct Unk_0207aed0_Vec : VecFx32 {
     Unk_0207aed0_Vec() {}
@@ -181,7 +189,9 @@ static inline void crossVec(const Unk_0207aed0_Vec& a, const Unk_0207aed0_Vec& b
     VEC_CrossProduct(&a, &b, out);
 }
 
-extern "C" void func_0207aed0(Unk_0207aed0_Vec* out, const Unk_0207aed0_Vec* tri, const Unk_0207aed0_Vec* p) {
+// EVIDENCE: the point of the triangle tri nearest p (vertex, edge and face regions by barycentric tests);
+//   collideSphereTrimesh tests it against the sphere. Was func_0207aed0.
+extern "C" void closestPointOnTriangle(Unk_0207aed0_Vec* out, const Unk_0207aed0_Vec* tri, const Unk_0207aed0_Vec* p) {
     // REVISIT: declared at the top and computed inline (rather than through a helper returning fx64)
     // so mwcc assigns their stack slots (sp+72..140) before the scalarized vectors (sp+144..188).
     fx64 snom, sdenom, tnom, tdenom, unom, udenom, vc, va, vb;
@@ -268,7 +278,9 @@ extern "C" void func_0207aed0(Unk_0207aed0_Vec* out, const Unk_0207aed0_Vec* tri
     *out = (tri[0] * u + tri[1] * v) + tri[2] * w;
 }
 
-extern "C" BOOL func_0207acdc(Unk_0207acdc_Poly* out, const Unk_0207acdc_Poly* in, const Unk_0207acdc_Plane* plane) {
+// EVIDENCE: keeps the part of polygon in on the plane's positive side (Sutherland-Hodgman step: kept vertices plus
+//   the edge crossings); triangleOverlapsUnitCube clips by the cube's six faces. Was func_0207acdc.
+extern "C" BOOL clipPolygonToPlane(ClipPolygon* out, const ClipPolygon* in, const ClipPlane* plane) {
     u32 i = 0;
     out->count = 0;
     u32 prev = in->count - 1;

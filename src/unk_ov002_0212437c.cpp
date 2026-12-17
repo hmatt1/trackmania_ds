@@ -12,30 +12,30 @@
 // ---- external types & declarations ----
 
 template <typename T>
-class Unk_020dec44_T {
+class CollisionWorldHolder {
 public:
     static T* s_instance;
 };
 
-class Unk_020debe8 : public Unk_020dec44_T<Unk_020debe8> {
+class CollisionWorldBase : public CollisionWorldHolder<CollisionWorldBase> {
 public:
     virtual void vf0();
     virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
+    virtual void createSphere();
+    virtual void createBox();
+    virtual void createPlane();
+    virtual void createTrimesh();
+    virtual void createTrimeshWithGrid();
+    virtual void collideShapes();
+    virtual void castSegment();
+    virtual void setQueryMasks();
+    virtual void queueSegment();
+    virtual void castQueuedSegments();
+    virtual void collideShape();
+    virtual void addShape();
+    virtual void removeShape();
+    virtual void removeAllShapes();
+    virtual void releaseMeshes();
 };
 
 struct Unk_0210a098_GridPos {
@@ -343,7 +343,7 @@ extern "C" void editorGridUpdate(EditorGrid* self) {
         }
         if (count == 0) {
             graphicsManager->vf40();
-            Unk_020debe8::s_instance->vf16();
+            CollisionWorldBase::s_instance->releaseMeshes();
         }
     }
     self->unloadTimer = 300;

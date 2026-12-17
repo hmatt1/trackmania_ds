@@ -16,8 +16,8 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020738a0_Vec : VecFx32 {
-    Unk_020738a0_Vec() {}
+struct FxVec3 : VecFx32 {
+    FxVec3() {}
 };
 
 #include "unk_020ffca8_car.h"

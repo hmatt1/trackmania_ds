@@ -31,7 +31,7 @@ extern Unk_020fbef4 data_020ff974;
 extern const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 extern const char* raceSetupGetTimeOfDayName(RaceSetup* p);
 extern const char* raceSetupGetGroundName(RaceSetup* p);
-extern void func_02057654(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
+extern void mtxBasisFromDirection(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
 extern void visualParticleSetTexture(VisualParticle* p, NameId<GraphicsNames> key);
 }
 
@@ -223,7 +223,7 @@ struct TrackScene {
     Unk_0203fb84_T<VisualParticle> groundParticles;  // EVIDENCE: the particle visual of "misc/<ground>/<ground>" (raceSetupGetGroundName). Was unk_A0.
     Unk_027e0bb8_Vec unk_A4;
     Unk_02005a3c backdrop[4];  // EVIDENCE: the four models trackSceneCreate*Backdrop place around the track. Was unk_B0.
-    Unk_0203fb84_T<Unk_020de838> groundCollision;  // EVIDENCE: the collision world's plane of normal (0, 1, 0) (vf4), added (vf13) and removed (vf14). Was unk_C0.
+    Unk_0203fb84_T<CollisionShape> groundCollision;  // EVIDENCE: the collision world's plane of normal (0, 1, 0) (vf4), added (vf13) and removed (vf14). Was unk_C0.
     MtxFx43 unk_C4;
     fx32 skyAngle;  // EVIDENCE: the sky's Y turn; trackSceneUpdateSky adds skySpinSpeed and wraps at 0x6488 (2 pi). Was unk_F4.
     fx32 skySpinSpeed;  // EVIDENCE: config/tracks entry's 25th number * 0x29, added to skyAngle each frame. Was unk_F8.
@@ -366,13 +366,13 @@ extern "C" void trackSceneLoad(TrackScene* self) {
 
     Unk_027e0bb8_Vec normal(0, FX32_ONE, 0);
     if (cfg->environment == 0) {
-        self->groundCollision = Unk_020dec44_T<Unk_020debe8>::s_instance->vf4((const VecFx32*)&normal, 0, -1, 1);
+        self->groundCollision = CollisionWorldHolder<CollisionWorldBase>::s_instance->createPlane((const VecFx32*)&normal, 0, -1, 1);
     } else if (cfg->environment == 1) {
-        self->groundCollision = Unk_020dec44_T<Unk_020debe8>::s_instance->vf4((const VecFx32*)&normal, 0, -1, 3);
+        self->groundCollision = CollisionWorldHolder<CollisionWorldBase>::s_instance->createPlane((const VecFx32*)&normal, 0, -1, 3);
     } else {
-        self->groundCollision = Unk_020dec44_T<Unk_020debe8>::s_instance->vf4((const VecFx32*)&normal, 0, -1, 1);
+        self->groundCollision = CollisionWorldHolder<CollisionWorldBase>::s_instance->createPlane((const VecFx32*)&normal, 0, -1, 1);
     }
-    Unk_020dec44_T<Unk_020debe8>::s_instance->vf13(self->groundCollision);
+    CollisionWorldHolder<CollisionWorldBase>::s_instance->addShape(self->groundCollision);
 
     snprintf(buf, sizeof(buf), "Tracks/%s/textureBatch", raceSetupGetEnvironmentShortName(cfg));
     gfx->loadModel(NameId<GraphicsNames>(buf), FALSE);
@@ -436,7 +436,7 @@ extern "C" void trackSceneUnload(TrackScene* self) {
     }
 
     if (self->groundCollision != 0) {
-        Unk_020dec44_T<Unk_020debe8>::s_instance->vf14(self->groundCollision);
+        CollisionWorldHolder<CollisionWorldBase>::s_instance->removeShape(self->groundCollision);
     }
     self->groundCollision = 0;
 
@@ -622,18 +622,18 @@ extern "C" void func_ov002_02120d64(TrackScene* self, Unk_027e0bb8_9C* q) {
 //   the respawn position/direction (src/unk_020052cc.cpp).
 extern "C" void func_ov002_02120bf4(TrackScene* self, VecFx32* a, VecFx32* b) {
     Unk_027e0bb8_Vec pos(*a);
-    Unk_0205d438_Seg seg;
-    seg.unk_00.x = a->x;
-    seg.unk_00.y = a->y;
-    seg.unk_00.z = a->z;
-    seg.unk_0C.x = 0;
-    seg.unk_0C.y = -0xfff;
-    seg.unk_0C.z = 0;
-    seg.unk_18 = 0xa000;
-    std::vector<Unk_0205d438_Hit> hits;
-    if (Unk_020dec44_T<Unk_020debe8>::s_instance->vf8(&seg, &hits, 1, 0) && hits.size() != 0) {
-        hits[0].unk_08.y -= 0xb8;
-        pos = hits[0].unk_08;
+    CollisionSegment seg;
+    seg.start.x = a->x;
+    seg.start.y = a->y;
+    seg.start.z = a->z;
+    seg.dir.x = 0;
+    seg.dir.y = -0xfff;
+    seg.dir.z = 0;
+    seg.length = 0xa000;
+    std::vector<CollisionHit> hits;
+    if (CollisionWorldHolder<CollisionWorldBase>::s_instance->castSegment(&seg, &hits, 1, 0) && hits.size() != 0) {
+        hits[0].point.y -= 0xb8;
+        pos = hits[0].point;
     }
     Unk_027e0bb8_Vec dir;
     VecFx32 up;
@@ -644,11 +644,11 @@ extern "C" void func_ov002_02120bf4(TrackScene* self, VecFx32* a, VecFx32* b) {
         up.x = 0;
         up.y = FX32_ONE;
         up.z = 0;
-        func_02057654(&self->unk_C4, (const VecFx32*)&pos, dp, &up);
+        mtxBasisFromDirection(&self->unk_C4, (const VecFx32*)&pos, dp, &up);
     } else {
         up.x = 0;
         up.y = FX32_ONE;
         up.z = 0;
-        func_02057654(&self->unk_C4, (const VecFx32*)&pos, b, &up);
+        mtxBasisFromDirection(&self->unk_C4, (const VecFx32*)&pos, b, &up);
     }
 }

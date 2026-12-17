@@ -141,17 +141,17 @@ void EditorTestDrive::restart(BOOL arg) {
         pos.z = startPos.z;
         for (; pos.y >= 0; pos.y -= 0x8000) {
             if (func_ov002_0211584c(raceTrack, &pos)) {
-                Unk_0205d438_Seg seg;
-                seg.unk_00.x = pos.x;
-                seg.unk_00.y = pos.y + 0x4000;
-                seg.unk_00.z = pos.z;
-                seg.unk_0C.x = 0;
-                seg.unk_0C.y = -0xfff;
-                seg.unk_0C.z = 0;
-                seg.unk_18 = 0x12000;
-                std::vector<Unk_0205d438_Hit> hits;
-                if (Unk_020dec44_T<Unk_020debe8>::s_instance->vf8(&seg, &hits, 1, 0) && hits.size() != 0) {
-                    const Unk_0205d438_Vec& v = hits[0].unk_08;
+                CollisionSegment seg;
+                seg.start.x = pos.x;
+                seg.start.y = pos.y + 0x4000;
+                seg.start.z = pos.z;
+                seg.dir.x = 0;
+                seg.dir.y = -0xfff;
+                seg.dir.z = 0;
+                seg.length = 0x12000;
+                std::vector<CollisionHit> hits;
+                if (CollisionWorldHolder<CollisionWorldBase>::s_instance->castSegment(&seg, &hits, 1, 0) && hits.size() != 0) {
+                    const Unk_0205d438_Vec& v = hits[0].point;
                     startPos.x = v.x;
                     startPos.y = v.y;
                     startPos.z = v.z;

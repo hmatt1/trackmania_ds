@@ -51,7 +51,7 @@ void clearSpeedTrap(CarPhysics* p) {
 }
 
 // 0x020a037c: CarWheel's constructor (0x020a2f1c makes the four with new).
-CarWheel::CarWheel(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b, s32 v30, s32 v34, s32 v3C, s32 v40)
+CarWheel::CarWheel(const FxVec3& a, const FxVec3& b, s32 v30, s32 v34, s32 v3C, s32 v40)
     : touching(0), contactNormal(0, 0, 0), unk_10(a), unk_1C(b), compression(0), unk_2C(0), travel(v30),
       radius(v34), rotation(0), visualTravelMin(v3C), visualTravelMax(v40), surface(0) {}
 
@@ -114,11 +114,11 @@ void CarWheel::clampCompression() {
 // 0x01fff384: unk_10 raised by getVisualCompression's value, through m.
 // EVIDENCE: the wheel model's place: updateWheels hands overlay 2's car model a matrix at this point.
 //   Was func_01fff384.
-Unk_020738a0_Vec CarWheel::getVisualPosition(const Unk_020a58ac_Mtx& m) {
-    Unk_020738a0_Vec v(unk_10);
+FxVec3 CarWheel::getVisualPosition(const Unk_020a58ac_Mtx& m) {
+    FxVec3 v(unk_10);
     v.y += Unk_020a58ac_244_clamp(compression, visualTravelMin, visualTravelMax);
     MTX_MultVec43(&v, (const MtxFx43*)&m, &v);
-    Unk_020738a0_Vec r(v);
+    FxVec3 r(v);
     return r;
 }
 
@@ -132,10 +132,10 @@ s32 CarWheel::getVisualCompression() {
 // 0x01fff308: unk_1C through m.
 // REVISIT: the copy into r is only for the ROM's code (the product made in a local and copied out; returning v
 // itself writes the result in place).
-Unk_020738a0_Vec CarWheel::func_01fff308(const Unk_020a58ac_Mtx& m) {
-    Unk_020738a0_Vec v(unk_1C);
+FxVec3 CarWheel::func_01fff308(const Unk_020a58ac_Mtx& m) {
+    FxVec3 v(unk_1C);
     MTX_MultVec43(&v, (const MtxFx43*)&m, &v);
-    Unk_020738a0_Vec r(v);
+    FxVec3 r(v);
     return r;
 }
 

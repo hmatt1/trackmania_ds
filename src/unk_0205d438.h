@@ -1,7 +1,8 @@
-// The counted shapes of src/unk_0205d438.cpp (0x0205d438..0x0205e334): Unk_020de838 with a matrix, a parent and a list,
-// and the shapes under it, each tested against a segment (vf0) or a point (vf1). The objects after it derive from
-// Unk_020de8b8, Unk_020de8f8 and Unk_020de978. Each class is named after its vtable; every one derives virtually from
-// the counted base Unk_020065f0 (src/unk_020065f0.h).
+// The collision shapes of src/unk_0205d438.cpp (0x0205d438..0x0205e334): CollisionShape with a matrix, a forwarding
+// pointer and a list of materials, and the shapes under it, each tested against a segment (intersectSegment) or a point
+// (containsPoint). The pooled shapes the collision world makes (src/unk_0205e334.cpp: SpherePrimitive,
+// Box3dPrimitive, Plane3dPrimitive; src/unk_0206daa8.cpp: TrimeshPrimitive) derive from SphereShape, BoxShape,
+// PlaneShape and TrimeshShape. Every one derives virtually from the counted base Unk_020065f0 (src/unk_020065f0.h).
 #ifndef UNK_0205D438_H
 #define UNK_0205D438_H
 
@@ -11,7 +12,7 @@
 #include "unk_020065f0.h"
 #include "unk_020069b8.h"
 
-struct Unk_020de838;
+struct CollisionShape;
 
 // A point or a direction of a segment or a hit.
 // REVISIT: a VecFx32 with a user copy constructor is a guess from the code: the ROM copies segments and hits a word
@@ -31,57 +32,71 @@ struct Unk_0205d438_Vec {
     }
 };
 
-// What vf0 tests: a start point, a direction and a length.
-struct Unk_0205d438_Seg {
-    Unk_0205d438_Vec unk_00;
-    Unk_0205d438_Vec unk_0C;
-    fx32 unk_18;
+// EVIDENCE: what intersectSegment and the collision world's castSegment/queueSegment test: CarPhysics::castWheelRay
+//   fills it with the wheel's point, -row 1 (down) and a length; the hit's point is start + dir * distance (every
+//   shape's test). Was Unk_0205d438_Seg.
+struct CollisionSegment {
+    Unk_0205d438_Vec start;  // EVIDENCE: the point the hit's distance is measured from. Was unk_00.
+    Unk_0205d438_Vec dir;  // EVIDENCE: unit direction (castCornerSegment divides by the length). Was unk_0C.
+    fx32 length;  // EVIDENCE: hits beyond it are rejected (sphere t < length, triangle w <= length). Was unk_18.
 };
 
-// What vf0 writes on a hit: the distance, the point, the normal, a value of the shape and the shape.
-struct Unk_0205d438_Hit {
-    fx32 unk_00;
-    s32 unk_04;
-    Unk_0205d438_Vec unk_08;
-    Unk_0205d438_Vec unk_14;
-    s32 unk_20;
-    Unk_0203fb84_T<Unk_020de838> unk_24;
+// EVIDENCE: what intersectSegment and the pair tests write on a hit; CarPhysics::setWheelContact reads the distance and
+//   normal, updateWheels the surface. Was Unk_0205d438_Hit.
+struct CollisionHit {
+    fx32 distance;  // EVIDENCE: along the segment (point = start + dir * distance); setWheelContact: 0x1800 - it. Was unk_00.
+    s32 depth;  // EVIDENCE: the sphere pair test's rsum - centre distance (0 for segments). Was unk_04.
+    Unk_0205d438_Vec point;  // EVIDENCE: start + dir * distance; the closest point in the sphere tests. Was unk_08.
+    Unk_0205d438_Vec normal;  // EVIDENCE: the triangle's/plane's normal; setWheelContact copies it to contactNormal. Was unk_14.
+    s32 surface;  // EVIDENCE: the triangle's surface (CollisionMesh::triangleSurfaces) or the plane's; updateWheels sets
+                  //   wheels[i]->surface from it. Was unk_20.
+    Unk_0203fb84_T<CollisionShape> shape;  // EVIDENCE: the shape hit (each test stores `this`). Was unk_24.
 
     // src/unk_0205e334.cpp makes them (its hit lists).
-    inline Unk_0205d438_Hit();
+    inline CollisionHit();
 };
 
-// An entry of Unk_020de838's list (8 bytes).
+// EVIDENCE: an entry of CollisionShape::materials (8 bytes): TrimeshPrimitive's constructor copies each of its mesh's
+//   CollisionMeshMaterial (name, MaterialProperties) into one. Was Unk_020de838_E.
 // REVISIT: the counted pointer's type is a guess: only its virtual base is seen (its release reads the base's offset).
-struct Unk_020de838_E {
-    NameId<Unk_020f35fc> unk_00;
-    Unk_0203fb84_T<Unk_020de838> unk_04;
+struct ShapeMaterial {
+    NameId<Unk_020f35fc> name;  // EVIDENCE: the material's name (CollisionMeshMaterial::name). Was unk_00.
+    Unk_0203fb84_T<CollisionShape> properties;  // EVIDENCE: the material's MaterialProperties. Was unk_04.
 };
 
-// The base (vtable 0x020de838): a matrix (vf2 copies it out and passes it on to the parent unk_40), the parent and a
-// list. vf0 and vf1 are pure.
-struct Unk_020de838 : virtual Unk_020065f0 {
-    volatile u32 unk_04;  // the type: 0 sphere, 1 box, 2 Unk_0206e6c4, 3 plane (src/unk_0205e334.cpp's table)
-    u32 unk_08;  // tested against the masks of src/unk_0205e334.cpp's queries
+// EVIDENCE: the base (vtable 0x020de838) of what the collision world (src/unk_0205e334.cpp) holds and tests in pairs by
+//   type; its derived pools are named "dsSpherePrimitive" .. "dsTrimeshPrimitive" (src/unk_0206daa8.cpp). A matrix
+//   (setMatrix copies it in and passes it on to unk_40) and a list of materials. intersectSegment and containsPoint are
+//   pure. Was Unk_020de838.
+struct CollisionShape : virtual Unk_020065f0 {
+    volatile u32 type;  // EVIDENCE: 0 sphere, 1 box, 2 trimesh, 3 plane (the constructors; shapePairTests index). Was unk_04.
+    u32 mask;  // EVIDENCE: tested against the collision world's query masks (castSegment, setQueryMasks). Was unk_08.
     u32 unk_0C;
-    MtxFx43 unk_10;
-    Unk_0203fb84_T<Unk_020de838> unk_40;
-    std::vector<Unk_020de838_E> unk_44;
+    MtxFx43 matrix;  // EVIDENCE: setMatrix copies its argument here. Was unk_10.
+    // NOTE: the slots 2..5 are passed on to this shape when it is set; nothing seen in the ROM's code sets it.
+    Unk_0203fb84_T<CollisionShape> unk_40;
+    // EVIDENCE: a hit's surface is the index of the last one (sphere, box) or the triangle's. Was unk_44.
+    std::vector<ShapeMaterial> materials;
 
     // The constructors are src/unk_0205e334.cpp's (inlined into its derived classes' base constructors there).
-    Unk_020de838(u32 type, u32 mask) : unk_04(type), unk_08(mask), unk_0C(0) { MTX_Identity43(&unk_10); }
+    CollisionShape(u32 t, u32 m) : type(t), mask(m), unk_0C(0) { MTX_Identity43(&matrix); }
 
-    virtual BOOL vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit) = 0;
-    virtual BOOL vf1(const VecFx32* p) = 0;
-    virtual void vf2(MtxFx43* m) {
-        MI_CpuCopyFast(m, &unk_10, sizeof(MtxFx43));
+    // EVIDENCE: the segment against the shape; the hit's distance, point, normal, surface and shape when hit is not 0
+    //   (each override). Was vf0.
+    virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit) = 0;
+    // EVIDENCE: the sphere's |p - centre| <= radius, the box's three projections within the half sizes. Was vf1.
+    virtual BOOL containsPoint(const VecFx32* p) = 0;
+    // EVIDENCE: copies the matrix into `matrix`; the sphere and box take their centre (and axes) from it. Was vf2.
+    virtual void setMatrix(MtxFx43* m) {
+        MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
         if (unk_40) {
-            unk_40->vf2(m);
+            unk_40->setMatrix(m);
         }
     }
-    virtual void vf3(u32 a, u32 b) {
+    // EVIDENCE: TrimeshPrimitive's override transforms its mesh's vertices (CollisionMesh::transform). Was vf3.
+    virtual void transform(u32 a, u32 b) {
         if (unk_40) {
-            unk_40->vf3(a, b);
+            unk_40->transform(a, b);
         }
     }
     virtual void vf4(u32 a, u32 b) {
@@ -89,99 +104,109 @@ struct Unk_020de838 : virtual Unk_020065f0 {
             unk_40->vf4(a, b);
         }
     }
-    virtual void vf5(u32 a, u32 b, u32 c) {
+    // NOTE: TrimeshPrimitive's override calls CollisionMesh's empty vf4 slot function (0x0206b10c, returns FALSE).
+    // EVIDENCE: TrimeshPrimitive's override rebuilds its mesh's grid with the three cell counts. Was vf5.
+    virtual void rebuildGrid(u32 a, u32 b, u32 c) {
         if (unk_40) {
-            unk_40->vf5(a, b, c);
+            unk_40->rebuildGrid(a, b, c);
         }
     }
-    virtual ~Unk_020de838() {}
+    virtual ~CollisionShape() {}
 };
 
-inline Unk_0205d438_Hit::Unk_0205d438_Hit() : unk_00(-1), unk_20(-1), unk_24(0) {}
+inline CollisionHit::CollisionHit() : distance(-1), surface(-1), shape(0) {}
 
-// Unk_020de838 again, with nothing of its own (vtable 0x020dea7c, VTT 0x020deabc).
+// CollisionShape again, with nothing of its own (vtable 0x020dea7c, VTT 0x020deabc).
+// NOTE: the common base of the sphere, box and plane shapes; nothing tells what it adds.
 // REVISIT: every class below declares its destructor only because that gives the ROM's order of the destructor copies
 // (several subsets do; all of them is the uniform choice). The classes stand in the order sphere, box, plane,
-// Unk_020dea38: their vtables and VTTs are made in the reverse of that order (each class: its vtable, its bases'
-// construction vtables, its VTT; Unk_020de838's own vtable last), and that order, sorted by size, is the ROM's
+// TrimeshShape: their vtables and VTTs are made in the reverse of that order (each class: its vtable, its bases'
+// construction vtables, its VTT; CollisionShape's own vtable last), and that order, sorted by size, is the ROM's
 // .data. A model of the sort (MSL's heapsort, sizes only) with three header items before them gives the ROM's order
 // from this one and from no other class order.
-struct Unk_020dea7c : Unk_020de838 {
-    Unk_020dea7c(u32 type, u32 mask) : Unk_020de838(type, mask) {}
+struct Unk_020dea7c : CollisionShape {
+    Unk_020dea7c(u32 type, u32 mask) : CollisionShape(type, mask) {}
     virtual ~Unk_020dea7c() {}
 };
 
-// A sphere (vtable 0x020de8f8): its centre unk_50 (the matrix's translation) and radius unk_5C.
-struct Unk_020de8f8 : Unk_020dea7c {
-    Unk_020de8f8(fx32 r, u32 mask) : Unk_020dea7c(0, mask) {
-        unk_50.x = 0;
-        unk_50.y = 0;
-        unk_50.z = 0;
-        unk_5C = r;
+// EVIDENCE: a sphere (vtable 0x020de8f8, type 0): the segment test solves the quadratic for |p - centre| = radius;
+//   the pool of its pooled form is "dsSpherePrimitive". Was Unk_020de8f8.
+struct SphereShape : Unk_020dea7c {
+    SphereShape(fx32 r, u32 mask) : Unk_020dea7c(0, mask) {
+        center.x = 0;
+        center.y = 0;
+        center.z = 0;
+        radius = r;
     }
-    virtual ~Unk_020de8f8() {}
-    VecFx32 unk_50;
-    fx32 unk_5C;
+    virtual ~SphereShape() {}
+    VecFx32 center;  // EVIDENCE: the matrix's translation (setMatrix). Was unk_50.
+    fx32 radius;  // EVIDENCE: r of createSphere; containsPoint: |p - centre|^2 <= radius^2. Was unk_5C.
 
-    virtual BOOL vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit);
-    virtual BOOL vf1(const VecFx32* p);
-    virtual void vf2(MtxFx43* m);
+    virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit);
+    virtual BOOL containsPoint(const VecFx32* p);
+    virtual void setMatrix(MtxFx43* m);
 };
 
-// A box (vtable 0x020de978): its centre unk_50, half sizes unk_5C and axes unk_68 (the matrix's, negated).
-struct Unk_020de978 : Unk_020dea7c {
-    Unk_020de978(const VecFx32* half, u32 mask) : Unk_020dea7c(1, mask) {
-        unk_5C = *half;
-        unk_50.x = 0;
-        unk_50.y = 0;
-        unk_50.z = 0;
-        unk_68[0].x = FX32_ONE;
-        unk_68[0].y = 0;
-        unk_68[0].z = 0;
-        unk_68[1].x = 0;
-        unk_68[1].y = FX32_ONE;
-        unk_68[1].z = 0;
-        unk_68[2].x = 0;
-        unk_68[2].y = 0;
-        unk_68[2].z = FX32_ONE;
+// EVIDENCE: a box (vtable 0x020de978, type 1): containsPoint compares p's projections on three axes with three
+//   half sizes; the pool of its pooled form is "dsBox3dPrimitive". Was Unk_020de978.
+struct BoxShape : Unk_020dea7c {
+    BoxShape(const VecFx32* half, u32 mask) : Unk_020dea7c(1, mask) {
+        halfSize = *half;
+        center.x = 0;
+        center.y = 0;
+        center.z = 0;
+        axes[0].x = FX32_ONE;
+        axes[0].y = 0;
+        axes[0].z = 0;
+        axes[1].x = 0;
+        axes[1].y = FX32_ONE;
+        axes[1].z = 0;
+        axes[2].x = 0;
+        axes[2].y = 0;
+        axes[2].z = FX32_ONE;
     }
-    virtual ~Unk_020de978() {}
-    VecFx32 unk_50;
-    VecFx32 unk_5C;
-    VecFx32 unk_68[3];
+    virtual ~BoxShape() {}
+    VecFx32 center;  // EVIDENCE: the matrix's translation (setMatrix). Was unk_50.
+    VecFx32 halfSize;  // EVIDENCE: createBox's half; the projections' limits (containsPoint). Was unk_5C.
+    VecFx32 axes[3];  // EVIDENCE: the matrix's rows (0 and 2 negated); the projections' axes. Was unk_68.
 
-    virtual BOOL vf1(const VecFx32* p);
-    virtual void vf2(MtxFx43* m);
+    virtual BOOL containsPoint(const VecFx32* p);
+    virtual void setMatrix(MtxFx43* m);
 };
 
-// A plane through the origin (vtable 0x020de8b8): its normal unk_50; unk_60 goes to the hit.
-struct Unk_020de8b8 : Unk_020dea7c {
-    Unk_020de8b8(const VecFx32* n, fx32 d, u32 mask, s32 v) : Unk_020dea7c(3, mask), unk_60(v) {
-        unk_50 = *n;
-        unk_5C = d;
+// EVIDENCE: a plane through the origin (vtable 0x020de8b8, type 3): the segment test finds where n . p changes sign;
+//   the pool of its pooled form is "dsPlane3dPrimitive". Was Unk_020de8b8.
+struct PlaneShape : Unk_020dea7c {
+    PlaneShape(const VecFx32* n, fx32 d, u32 mask, s32 v) : Unk_020dea7c(3, mask), surface(v) {
+        normal = *n;
+        offset = d;
     }
-    virtual ~Unk_020de8b8() {}
-    VecFx32 unk_50;
-    fx32 unk_5C;
-    s32 unk_60;
+    virtual ~PlaneShape() {}
+    VecFx32 normal;  // EVIDENCE: the dot products' vector and the hit's normal. Was unk_50.
+    // NOTE: createPlane's d; the segment test does not read it (the plane goes through the origin). Was unk_5C.
+    fx32 offset;
+    s32 surface;  // EVIDENCE: copied to the hit's surface; overlay 2's ground plane passes 1 or 3. Was unk_60.
 
-    virtual BOOL vf0(const Unk_0205d438_Seg* seg, Unk_0205d438_Hit* hit);
-    virtual BOOL vf1(const VecFx32* p);
+    virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit);
+    virtual BOOL containsPoint(const VecFx32* p);
 };
 
-// Unk_020de838 with vf1 and its own copies of vf2..vf5, and a new pure slot (vtable 0x020dea38, VTT 0x020de760).
-// REVISIT: vf2..vf5 have the same code as Unk_020de838's but are functions of their own (0x0205d984..0x0205d9bc), so
+// EVIDENCE: the base of TrimeshPrimitive (type 2, "dsTrimeshPrimitive"): CollisionShape with containsPoint (FALSE), its
+//   own copies of slots 2..5, and a new pure slot debugDraw (vtable 0x020dea38, VTT 0x020de760). Was Unk_020dea38.
+// REVISIT: slots 2..5 have the same code as CollisionShape's but are functions of their own (0x0205d984..0x0205d9bc), so
 // the class overrides them; written out again here. A macro or a template the original shared would explain it.
-struct Unk_020dea38 : Unk_020de838 {
+struct TrimeshShape : CollisionShape {
     // src/unk_0206daa8.cpp's shape of type 2 (inlined there).
-    Unk_020dea38(u32 type, u32 mask) : Unk_020de838(type, mask) {}
-    virtual ~Unk_020dea38() {}
-    virtual BOOL vf1(const VecFx32* p);
-    virtual void vf2(MtxFx43* m);
-    virtual void vf3(u32 a, u32 b);
+    TrimeshShape(u32 type, u32 mask) : CollisionShape(type, mask) {}
+    virtual ~TrimeshShape() {}
+    virtual BOOL containsPoint(const VecFx32* p);
+    virtual void setMatrix(MtxFx43* m);
+    virtual void transform(u32 a, u32 b);
     virtual void vf4(u32 a, u32 b);
-    virtual void vf5(u32 a, u32 b, u32 c);
-    virtual void vf8(u32 a, u32 b) = 0;
+    virtual void rebuildGrid(u32 a, u32 b, u32 c);
+    // EVIDENCE: the collision world's debugDraw calls it for type 2; TrimeshPrimitive's adds the triangles near point a
+    //   (and the grid when b) to debugDraw. Was vf8.
+    virtual void debugDraw(u32 a, u32 b) = 0;
 };
 
 #endif

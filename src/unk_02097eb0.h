@@ -1,4 +1,4 @@
-// CameraController, the base of the race's cameras: its matrix is the one func_01ff9748 builds (see SpringCamera in
+// CameraController, the base of the race's cameras: its matrix is the one mtxLookAt builds (see SpringCamera in
 // src/unk_02098040.cpp); fov starts at 55.0 and is moved by fovStep for fovSteps frames. Its functions are in
 // src/unk_02097eb0.cpp; its constructor is inline (0x020abae4 and others have it inlined), as is the destructor. kind
 // is what the constructor is given: overlay 2's CameraManager makes one of each (1 Chase1Camera, 2 Chase2Camera,

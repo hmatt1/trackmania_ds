@@ -1,40 +1,44 @@
 // 0x020567e0..0x02057850 (.text), 0x01ff9748..0x01ff9950 (.itcm): one translation unit, Thumb (no .rodata/.data/.bss).
 // 3D fixed-point matrix/vector math utilities:
-// - func_02057654: build 4x3 basis matrix from pos, dir, up
-// - func_02056f64: invert 4x3 matrix with pre-scaling
-// - func_020567e0: interpolate two 4x3 matrices with scale interpolation and Gram-Schmidt orthonormalization
-// - func_01ff9748 (ITCM): func_02057654 for a point to look at (row 2 from pos towards target)
+// - mtxBasisFromDirection: build 4x3 basis matrix from pos, dir, up
+// - mtxInvert43: invert 4x3 matrix with pre-scaling
+// - mtxInterpolate43: interpolate two 4x3 matrices with scale interpolation and Gram-Schmidt orthonormalization
+// - mtxLookAt (ITCM): mtxBasisFromDirection for a point to look at (row 2 from pos towards target)
+// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 
 #include <nitro.h>
 
-struct Unk_020738a0_Vec : VecFx32 {
-    Unk_020738a0_Vec() {}
-    Unk_020738a0_Vec(fx32 x_, fx32 y_, fx32 z_) {
+// EVIDENCE: a VecFx32 with the vector operations (-=, *= fx32, dot, normalize, orthogonalize) whose copies
+//   (0x02056e48..) many objects share (CarPhysics, the cameras, overlay 2); each object declares the members it needs.
+//   Was Unk_020738a0_Vec.
+struct FxVec3 : VecFx32 {
+    FxVec3() {}
+    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
         x = x_;
         y = y_;
         z = z_;
     }
-    Unk_020738a0_Vec(const Unk_020738a0_Vec& o) {
+    FxVec3(const FxVec3& o) {
         x = o.x;
         y = o.y;
         z = o.z;
     }
 
-    Unk_020738a0_Vec& operator-=(const Unk_020738a0_Vec& o) {
+    FxVec3& operator-=(const FxVec3& o) {
         x -= o.x;
         y -= o.y;
         z -= o.z;
         return *this;
     }
 
-    Unk_020738a0_Vec& operator*=(fx32 s) {
+    FxVec3& operator*=(fx32 s) {
         x = FX_MulInline(x, s);
         y = FX_MulInline(y, s);
         z = FX_MulInline(z, s);
         return *this;
     }
 
-    fx32 dot(const Unk_020738a0_Vec& o) const {
+    fx32 dot(const FxVec3& o) const {
         return FX32_CAST(((s64)x * o.x + (s64)y * o.y + (s64)z * o.z + 0x800LL) >> FX32_SHIFT);
     }
 
@@ -42,7 +46,7 @@ struct Unk_020738a0_Vec : VecFx32 {
         return dot(*this);
     }
 
-    Unk_020738a0_Vec& normalize() {
+    FxVec3& normalize() {
         if (x == 0 && y == 0 && z == 0) {
             x = 0;
             y = 0;
@@ -53,8 +57,8 @@ struct Unk_020738a0_Vec : VecFx32 {
         return *this;
     }
 
-    void orthogonalize(const Unk_020738a0_Vec& o) {
-        Unk_020738a0_Vec tmp(o);
+    void orthogonalize(const FxVec3& o) {
+        FxVec3 tmp(o);
         tmp.normalize();
         tmp *= dot(tmp);
         *this -= tmp;
@@ -62,8 +66,8 @@ struct Unk_020738a0_Vec : VecFx32 {
     }
 };
 
-// REVISIT: explicit fx64 locals in this order match the CSE-hoisted load order in func_02057654.
-static inline void crossProduct(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b, Unk_020738a0_Vec& dst) {
+// REVISIT: explicit fx64 locals in this order match the CSE-hoisted load order in mtxBasisFromDirection.
+static inline void crossProduct(const FxVec3& a, const FxVec3& b, FxVec3& dst) {
     fx64 bz = b.z;
     fx64 ax = a.x;
     fx64 bx = b.x;
@@ -75,26 +79,29 @@ static inline void crossProduct(const Unk_020738a0_Vec& a, const Unk_020738a0_Ve
     dst.z = FX32_CAST((ax * by - ay * bx + 0x800LL) >> FX32_SHIFT);
 }
 
-struct Unk_020567e0_Mtx {
-    Unk_020738a0_Vec row0;
-    Unk_020738a0_Vec row1;
-    Unk_020738a0_Vec row2;
-    Unk_020738a0_Vec row3;
+// EVIDENCE: a MtxFx43 seen as four FxVec3 rows (the callers pass MtxFx43*). Was Unk_020567e0_Mtx.
+struct RowMtx43 {
+    FxVec3 row0;
+    FxVec3 row1;
+    FxVec3 row2;
+    FxVec3 row3;
 };
 
-static inline Unk_020738a0_Vec crossVec(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
-    Unk_020738a0_Vec dst;
+static inline FxVec3 crossVec(const FxVec3& a, const FxVec3& b) {
+    FxVec3 dst;
     dst.x = FX32_CAST(((s64)a.y * b.z - (s64)a.z * b.y + 0x800LL) >> FX32_SHIFT);
     dst.y = FX32_CAST(((s64)a.z * b.x - (s64)a.x * b.z + 0x800LL) >> FX32_SHIFT);
     dst.z = FX32_CAST(((s64)a.x * b.y - (s64)a.y * b.x + 0x800LL) >> FX32_SHIFT);
     return dst;
 }
 
-static inline Unk_020738a0_Vec operator-(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
-    return Unk_020738a0_Vec(a.x - b.x, a.y - b.y, a.z - b.z);
+static inline FxVec3 operator-(const FxVec3& a, const FxVec3& b) {
+    return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
-extern "C" void func_02057654(Unk_020567e0_Mtx* dst, const Unk_020738a0_Vec* pos, const Unk_020738a0_Vec* dir, const Unk_020738a0_Vec* up) {
+// EVIDENCE: row 2 the normalized dir, row 0 up x row 2, row 1 row 2 x row 0, row 3 pos (overlay 2's arrows and
+//   objects face a direction with it). Was func_02057654.
+extern "C" void mtxBasisFromDirection(RowMtx43* dst, const FxVec3* pos, const FxVec3* dir, const FxVec3* up) {
     dst->row2 = *dir;
     dst->row2.normalize();
     crossProduct(*up, dst->row2, dst->row0);
@@ -103,7 +110,9 @@ extern "C" void func_02057654(Unk_020567e0_Mtx* dst, const Unk_020738a0_Vec* pos
     dst->row3 = *pos;
 }
 
-extern "C" BOOL func_02056f64(Unk_020567e0_Mtx* m) {
+// EVIDENCE: the 3x3 part scaled to its largest row, inverted by cofactors over the determinant, the translation
+//   -inv * row 3; identity and FALSE when (near) singular. Was func_02056f64.
+extern "C" BOOL mtxInvert43(RowMtx43* m) {
     fx32 lenSq0 = m->row0.lenSq();
     fx32 lenSq1 = m->row1.lenSq();
     fx32 maxLenSq = (lenSq1 > lenSq0) ? lenSq1 : lenSq0;
@@ -167,7 +176,9 @@ extern "C" BOOL func_02056f64(Unk_020567e0_Mtx* m) {
     return TRUE;
 }
 
-extern "C" void func_020567e0(Unk_020567e0_Mtx* dst, const Unk_020567e0_Mtx* a, const Unk_020567e0_Mtx* b, fx32 t) {
+// EVIDENCE: each row a + (b - a) * t, row 2 normalized, row 1 made orthogonal to it, row 0 their cross product, the
+//   scale interpolated too. Was func_020567e0.
+extern "C" void mtxInterpolate43(RowMtx43* dst, const RowMtx43* a, const RowMtx43* b, fx32 t) {
     fx32 lenSqA = a->row0.lenSq();
     fx32 lenSqB = b->row0.lenSq();
 
@@ -180,14 +191,14 @@ extern "C" void func_020567e0(Unk_020567e0_Mtx* dst, const Unk_020567e0_Mtx* a, 
     }
 
     // REVISIT: row0 and row3 subtracted componentwise while row1 and row2 use operator-
-    // (which constructs Unk_020738a0_Vec(x, y, z) evaluating z, y, x) to match exact stack slots and order.
-    Unk_020738a0_Vec row0;
+    // (which constructs FxVec3(x, y, z) evaluating z, y, x) to match exact stack slots and order.
+    FxVec3 row0;
     row0.x = b->row0.x - a->row0.x;
     row0.y = b->row0.y - a->row0.y;
     row0.z = b->row0.z - a->row0.z;
-    Unk_020738a0_Vec row1 = b->row1 - a->row1;
-    Unk_020738a0_Vec row2 = b->row2 - a->row2;
-    Unk_020738a0_Vec row3;
+    FxVec3 row1 = b->row1 - a->row1;
+    FxVec3 row2 = b->row2 - a->row2;
+    FxVec3 row3;
     row3.x = b->row3.x - a->row3.x;
     row3.y = b->row3.y - a->row3.y;
     row3.z = b->row3.z - a->row3.z;
@@ -211,7 +222,7 @@ extern "C" void func_020567e0(Unk_020567e0_Mtx* dst, const Unk_020567e0_Mtx* a, 
     row2.normalize();
     row1.orthogonalize(row2);
 
-    Unk_020738a0_Vec newRow0 = crossVec(row1, row2);
+    FxVec3 newRow0 = crossVec(row1, row2);
 
     if (newRow0.dot(row0) < 0) {
         // REVISIT: ROM literal is 0xfffff001 (-4095, likely from a fixed-point conversion macro of -1.0f).
@@ -231,11 +242,13 @@ extern "C" void func_020567e0(Unk_020567e0_Mtx* dst, const Unk_020567e0_Mtx* a, 
 }
 
 // ======== ITCM (0x01ff9748 .. 0x01ff9950) ========
-// func_02057654's twin for a point to look at: row 2 is the direction from pos to target.
+// mtxBasisFromDirection's twin for a point to look at: row 2 is the direction from pos to target.
 #include <nitro/itcm_begin.h>
 
-extern "C" void func_01ff9748(Unk_020567e0_Mtx* dst, const Unk_020738a0_Vec* pos, const Unk_020738a0_Vec* target,
-                              const Unk_020738a0_Vec* up) {
+// EVIDENCE: mtxBasisFromDirection with dir = target - pos; the cameras pass their eye and look-at point
+//   (CameraController, updateCamera). Was func_01ff9748.
+extern "C" void mtxLookAt(RowMtx43* dst, const FxVec3* pos, const FxVec3* target,
+                              const FxVec3* up) {
     dst->row2 = *target - *pos;
     dst->row2.normalize();
     crossProduct(*up, dst->row2, dst->row0);

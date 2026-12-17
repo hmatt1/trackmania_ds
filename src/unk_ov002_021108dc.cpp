@@ -14,30 +14,30 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // The game's vector (each file that uses it has its own copy, as src/unk_020ffca8_car.h asks).
-struct Unk_020738a0_Vec : VecFx32 {
-    Unk_020738a0_Vec() {}
-    Unk_020738a0_Vec(fx32 x_, fx32 y_, fx32 z_) {
+struct FxVec3 : VecFx32 {
+    FxVec3() {}
+    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
         x = x_;
         y = y_;
         z = z_;
     }
 };
 
-static inline Unk_020738a0_Vec operator-(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
-    return Unk_020738a0_Vec(a.x - b.x, a.y - b.y, a.z - b.z);
+static inline FxVec3 operator-(const FxVec3& a, const FxVec3& b) {
+    return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
 // A matrix's translation row as the game's vector.
 // REVISIT: the matrices are MtxFx43 here; the game's own matrix class (rows of vectors) is not known.
 // (A macro: an inline function returning the reference changes the code.)
-static inline Unk_020738a0_Vec operator*(const Unk_020738a0_Vec& a, fx32 k) {
-    Unk_020738a0_Vec r;
+static inline FxVec3 operator*(const FxVec3& a, fx32 k) {
+    FxVec3 r;
     r.x = FX_Mul(a.x, k);
     r.y = FX_Mul(a.y, k);
     r.z = FX_Mul(a.z, k);
     return r;
 }
-#define POS(mtx) (*(const Unk_020738a0_Vec*)(mtx).m[3])
+#define POS(mtx) (*(const FxVec3*)(mtx).m[3])
 
 #include "unk_020ffca8_car.h"
 

@@ -18,28 +18,28 @@
 #include "unk_020ffca8_car.h"
 
 // The collision world's interface (src/unk_0205e334.h); only its slot 10 is called here.
-struct Unk_020debe8 {
-    virtual ~Unk_020debe8();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9(u32 mask, u32 exclude);
-    virtual void vf10(const Unk_0205d438_Seg* seg, std::vector<Unk_0205d438_Hit>* hits);
-    virtual void vf11();
+struct CollisionWorldBase {
+    virtual ~CollisionWorldBase();
+    virtual void createSphere();
+    virtual void createBox();
+    virtual void createPlane();
+    virtual void createTrimesh();
+    virtual void createTrimeshWithGrid();
+    virtual void collideShapes();
+    virtual void castSegment();
+    virtual void setQueryMasks(u32 mask, u32 exclude);
+    virtual void queueSegment(const CollisionSegment* seg, std::vector<CollisionHit>* hits);
+    virtual void castQueuedSegments();
 };
 template <class T>
-struct Unk_020dec44_T {
+struct CollisionWorldHolder {
     static T* s_instance;
 };
 
 #include <nitro/code32.h>
 
 // A field triple (velocityX.., angularVelocityX..) as a vector.
-#define V3(f) (*(Unk_020738a0_Vec*)&(f))
+#define V3(f) (*(FxVec3*)&(f))
 
 // a / b, 0 when b is 0 (both read before the test).
 static inline fx32 func_020a0350_div(fx32 a, fx32 b) {
@@ -112,14 +112,14 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
 }
 
 // Called, not inlined, by func_020a5024_project (0x020a5024, 0x020a17c0).
-Unk_020738a0_Vec func_020a2190(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b);
-Unk_020738a0_Vec func_020a21d0(const Unk_020738a0_Vec& v, fx32 s);
+FxVec3 func_020a2190(const FxVec3& a, const FxVec3& b);
+FxVec3 func_020a21d0(const FxVec3& v, fx32 s);
 
 // v without its part along n (n is a unit vector; v itself when n is zero).
 // Inlined into its callers (0x020a5024, 0x020a17c0), the calls inside it are not: the copy constructor, dot,
 // 0x020a21d0 and 0x020a2190 stay calls. The compiler does not inline a call inside a function it inlines, which is
 // also why update calls normalize, cross and operator= (Unk_020a58ac_Mtx::fixRow).
-static inline Unk_020738a0_Vec func_020a5024_project(const Unk_020738a0_Vec& v, const Unk_020738a0_Vec& n) {
+static inline FxVec3 func_020a5024_project(const FxVec3& v, const FxVec3& n) {
     if (n.x == 0 && n.y == 0 && n.z == 0) {
         return v;
     }
@@ -127,8 +127,8 @@ static inline Unk_020738a0_Vec func_020a5024_project(const Unk_020738a0_Vec& v, 
 }
 
 // v scaled by k (0x020a49a0, and 0x020a17c0 for n * 15).
-static inline Unk_020738a0_Vec func_020a49a0_scale(const Unk_020738a0_Vec& v, fx32 k) {
-    return Unk_020738a0_Vec(FX_Mul(v.x, k), FX_Mul(v.y, k), FX_Mul(v.z, k));
+static inline FxVec3 func_020a49a0_scale(const FxVec3& v, fx32 k) {
+    return FxVec3(FX_Mul(v.x, k), FX_Mul(v.y, k), FX_Mul(v.z, k));
 }
 
 // The surfaces' names: the first strings of the pool, which no code loads (the link left the table out).
@@ -315,12 +315,12 @@ void CarPhysics::update() {
 // EVIDENCE: the gearbox's driveForce times torqueScale pushes velocity along the forward row projected on the ground
 //   (wheels' contact normals); also the wheels' turn and powerSlide (powerSlideIncrement/Decrement). Was func_020a5024.
 void CarPhysics::applyDriveForce() {
-    Unk_020738a0_Vec n(0, 0, 0);
+    FxVec3 n(0, 0, 0);
     int count = 0;
     for (int i = 0; i < 4; i++) {
         CarWheel* w = wheels[i];
         if (w->touching) {
-            const Unk_020738a0_Vec& c = w->contactNormal;
+            const FxVec3& c = w->contactNormal;
             n.x += c.x;
             n.y += c.y;
             n.z += c.z;
@@ -329,9 +329,9 @@ void CarPhysics::applyDriveForce() {
     }
     n.normalize();
     if (count != 0) {
-        Unk_020738a0_Vec t = func_020a5024_project(matrix.row2, n);
+        FxVec3 t = func_020a5024_project(matrix.row2, n);
         fx32 k = FX_Mul(FX_Mul(torqueScale, gearbox->driveForce), 0x44);
-        Unk_020738a0_Vec f(FX_Mul(t.x, k), FX_Mul(t.y, k), FX_Mul(t.z, k));
+        FxVec3 f(FX_Mul(t.x, k), FX_Mul(t.y, k), FX_Mul(t.z, k));
         velocityX += f.x;
         velocityY += f.y;
         velocityZ += f.z;
@@ -404,7 +404,7 @@ void CarPhysics::applyFrictionAndGravity() {
             lim = -lim;
         }
         f = lim;
-        Unk_020738a0_Vec a(FX_Mul(matrix.row0.x, f), FX_Mul(matrix.row0.y, f), FX_Mul(matrix.row0.z, f));
+        FxVec3 a(FX_Mul(matrix.row0.x, f), FX_Mul(matrix.row0.y, f), FX_Mul(matrix.row0.z, f));
         velocityX += a.x;
         velocityY += a.y;
         velocityZ += a.z;
@@ -416,12 +416,12 @@ void CarPhysics::applyFrictionAndGravity() {
             lim = -lim;
         }
         f = lim;
-        Unk_020738a0_Vec b(FX_Mul(matrix.row2.x, f), FX_Mul(matrix.row2.y, f), FX_Mul(matrix.row2.z, f));
+        FxVec3 b(FX_Mul(matrix.row2.x, f), FX_Mul(matrix.row2.y, f), FX_Mul(matrix.row2.z, f));
         velocityX += b.x;
         velocityY += b.y;
         velocityZ += b.z;
         fx32 k = FX_Mul(surfaceParams.normalDrivingFriction, 0x44);
-        Unk_020738a0_Vec c = func_020a49a0_scale(*(const Unk_020738a0_Vec*)&velocityX, k);
+        FxVec3 c = func_020a49a0_scale(*(const FxVec3*)&velocityX, k);
         velocityX -= c.x;
         velocityY -= c.y;
         velocityZ -= c.z;
@@ -429,7 +429,7 @@ void CarPhysics::applyFrictionAndGravity() {
     unk_10C = FX_Mul(unk_10C, 0xf33);
     unk_110 = FX_Mul(unk_110, 0xf33);
     unk_114 = FX_Mul(unk_114, 0xf33);
-    Unk_020738a0_Vec n(*(const Unk_020738a0_Vec*)&unk_3A0);
+    FxVec3 n(*(const FxVec3*)&unk_3A0);
     int count = 0;
     for (int i = 0; i < 4; i++) {
         CarWheel* w = wheels[i];
@@ -450,7 +450,7 @@ void CarPhysics::applyFrictionAndGravity() {
         framesInAir = 0;
     }
     n.normalize();
-    *(Unk_020738a0_Vec*)&unk_3A0 = n;
+    *(FxVec3*)&unk_3A0 = n;
     fx32 grav = gravity;
     fx32 gx = FX_Mul(FX_Mul(n.x, grav), 0xc00);
     fx32 gy = FX_Mul(FX_Mul(n.y, grav), 0xc00);
@@ -466,7 +466,7 @@ void CarPhysics::applyFrictionAndGravity() {
     if (!onLoopDeLoop && !unk_36B) {
         r = 0;
     }
-    Unk_020738a0_Vec g(gx, gy - grav, gz);
+    FxVec3 g(gx, gy - grav, gz);
     g.x = (r * g.x) >> FX32_SHIFT;
     g.y = grav + ((r * g.y) >> FX32_SHIFT);
     g.z = (r * g.z) >> FX32_SHIFT;
@@ -489,7 +489,7 @@ extern "C" fx32 frameTime;  // the frame time
 //   and steerEffectSpeedFraction1/2), the drift (driftEnergy, driftForwardMultiplier, driftEnergyDecay) pushes forward,
 //   then the spin turns the matrix and the velocity moves it, kept inside the track's bounds. Was func_020a3fe4.
 void CarPhysics::steerAndMove() {
-    Unk_020738a0_Vec axis;
+    FxVec3 axis;
     MtxFx43 rot;
     if (onGround && topSpeed > 0) {
         fx32 k = FX32_ONE;
@@ -511,7 +511,7 @@ void CarPhysics::steerAndMove() {
                 FX_Mul(surfaceParams.steerWhenFast - surfaceParams.steerWhenSlow, FX32_ONE - t);
         }
         fx32 a = FX_Mul(FX_Mul(FX_Mul(steering, k), forwardSpeed), 0x44);
-        Unk_020738a0_Vec w = func_020a49a0_scale(matrix.row1, a);
+        FxVec3 w = func_020a49a0_scale(matrix.row1, a);
         angularVelocityX -= w.x;
         angularVelocityY -= w.y;
         angularVelocityZ -= w.z;
@@ -522,13 +522,13 @@ void CarPhysics::steerAndMove() {
         driftEnergy += FX_Mul(d, MATH_ABS(steering));
     }
     if (throttle > 0x19a) {
-        Unk_020738a0_Vec m = FX_Mul(FX_Mul(driftEnergy, driftForwardMultiplier), h) * matrix.row2;
+        FxVec3 m = FX_Mul(FX_Mul(driftEnergy, driftForwardMultiplier), h) * matrix.row2;
         velocityX += m.x;
         velocityY += m.y;
         velocityZ += m.z;
     }
     driftEnergy = FX_Mul(driftEnergy, driftEnergyDecay);
-    Unk_020738a0_Vec v(velocityX + unk_10C, velocityY + unk_110, velocityZ + unk_114);
+    FxVec3 v(velocityX + unk_10C, velocityY + unk_110, velocityZ + unk_114);
     if (unk_3F9 || (throttle == 0 && v.dot(v) < 0x19a)) {
         v.x = 0;
         v.y = 0;
@@ -609,7 +609,7 @@ void CarPhysics::steerAndMove() {
 // bound to a reference after the second MTX_MultVec33, T += g before the dot, the drift as a Vec of the differences
 // added field by field, and the torque added by func_020a35c0_addCross (T += f.cross(r) rotates fp, sl and r9; binding
 // the cross to a const reference first leaves the last field's add scheduled late). d += a x b, field by field.
-static inline void func_020a35c0_addCross(Unk_020738a0_Vec& d, const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
+static inline void func_020a35c0_addCross(FxVec3& d, const FxVec3& a, const FxVec3& b) {
     d.x += FX32_CAST(((s64)a.y * b.z - (s64)a.z * b.y + 0x800LL) >> FX32_SHIFT);
     d.y += FX32_CAST(((s64)a.z * b.x - (s64)a.x * b.z + 0x800LL) >> FX32_SHIFT);
     d.z += FX32_CAST(((s64)a.x * b.y - (s64)a.y * b.x + 0x800LL) >> FX32_SHIFT);
@@ -619,13 +619,13 @@ static inline void func_020a35c0_addCross(Unk_020738a0_Vec& d, const Unk_020738a
 //   (angularFrictionXZGround, angularFrictionYAir, surfaceParams.angularFrictionYGround) and the up speed by
 //   suspensionFrictionLinear; bodyRoll follows. Was func_020a35c0.
 void CarPhysics::applySuspension() {
-    Unk_020738a0_Vec F(0, 0, 0);
-    Unk_020738a0_Vec T(0, 0, 0);
+    FxVec3 F(0, 0, 0);
+    FxVec3 T(0, 0, 0);
     int count = 0;
     for (int i = 0; i < (int)wheels.size(); i++) {
         CarWheel* w = wheels[i];
         if (w->touching && !unk_3F9) {
-            Unk_020738a0_Vec f(w->contactNormal);
+            FxVec3 f(w->contactNormal);
             f.x = FX_Mul(f.x, w->compression);
             f.y = FX_Mul(f.y, w->compression);
             f.z = FX_Mul(f.z, w->compression);
@@ -633,7 +633,7 @@ void CarPhysics::applySuspension() {
             F.x += FX_Mul(f.x, suspensionForceLinearXZ);
             F.y += FX_Mul(f.y, suspensionForceLinearY);
             F.z += FX_Mul(f.z, suspensionForceLinearXZ);
-            Unk_020738a0_Vec r(w->unk_1C);
+            FxVec3 r(w->unk_1C);
             r.x = FX_Mul(r.x, suspensionForceRoll);
             r.z = FX_Mul(r.z, suspensionForcePitch);
             MTX_MultVec33(&r, (const MtxFx33*)&matrix, &r);
@@ -650,10 +650,10 @@ void CarPhysics::applySuspension() {
     m._31 = 0;
     m._32 = 0;
     MTX_Inverse43(&m, &m);
-    Unk_020738a0_Vec g;
-    Unk_020738a0_Vec s(V3(angularVelocityX));
+    FxVec3 g;
+    FxVec3 s(V3(angularVelocityX));
     MTX_MultVec43(&s, &m, &s);
-    g = Unk_020738a0_Vec(0, 0, 0);
+    g = FxVec3(0, 0, 0);
     g.y = -FX_Mul(s.y, ang);
     g.x = -FX_Mul(s.x, angularFrictionXZGround);
     g.z = -FX_Mul(s.z, angularFrictionXZGround);
@@ -682,7 +682,7 @@ void CarPhysics::applySuspension() {
     }
     MTX_MultVec33(&g, (const MtxFx33*)&matrix, &g);
     T += g;
-    const Unk_020738a0_Vec& up = matrix.row1;
+    const FxVec3& up = matrix.row1;
     fx32 v = V3(velocityX).dot(up);
     if (count > 0) {
         fx32 k = FX_Mul(v, suspensionFrictionLinear * count);
@@ -725,7 +725,7 @@ void CarPhysics::applySuspension() {
         unk_11C += 0x44;
     }
     if (unk_11C < 0x19a && unk_288 < 0x119a) {
-        Unk_020738a0_Vec d(matrix.row3.x - prevMatrix.row3.x, matrix.row3.y - prevMatrix.row3.y,
+        FxVec3 d(matrix.row3.x - prevMatrix.row3.x, matrix.row3.y - prevMatrix.row3.y,
                            matrix.row3.z - prevMatrix.row3.z);
         unk_28C += d.x;
         unk_290 += d.y;
@@ -764,8 +764,8 @@ void CarPhysics::updateSteeringAndThrottle() {
             FX_Mul(FX_Mul(steerInput - steering, steerSpring) - FX_Mul(steeringSpeed, steerFriction), 0x44);
         steering += FX_Mul(steeringSpeed, 0x44);
     }
-    forwardSpeed = matrix.row2.dot(*(Unk_020738a0_Vec*)&velocityX);
-    sideSpeed = matrix.row0.dot(*(Unk_020738a0_Vec*)&velocityX);
+    forwardSpeed = matrix.row2.dot(*(FxVec3*)&velocityX);
+    sideSpeed = matrix.row0.dot(*(FxVec3*)&velocityX);
     unk_31C = 0;
     if (onSpeedBoost) {
         unk_31C = FX32_ONE;
@@ -808,10 +808,10 @@ static inline void deleteAll(std::vector<T*>& v) {
 //   mirror with rearRadius, with wheelTravelPhys and wheelTravelVisualMin/Max. Was func_020a2f1c.
 void CarPhysics::createWheels() {
     deleteAll(wheels);
-    Unk_020738a0_Vec b0(unk_0B0);
-    Unk_020738a0_Vec b1(unk_0BC);
-    Unk_020738a0_Vec a0(frontWheel);
-    Unk_020738a0_Vec a1(rearWheel);
+    FxVec3 b0(unk_0B0);
+    FxVec3 b1(unk_0BC);
+    FxVec3 a0(frontWheel);
+    FxVec3 a1(rearWheel);
     b0.x = -b0.x;
     b1.x = -b1.x;
     a0.x = -a0.x;
@@ -904,7 +904,7 @@ void CarPhysics::updateWheels() {
     fx32 nspeed = -speed;
     fx32 spin = gearbox->unk_3C;
     for (int i = 0; i < 4; i++) {
-        std::vector<Unk_0205d438_Hit>& hits = wheelHits[i];
+        std::vector<CollisionHit>& hits = wheelHits[i];
         if (i < 2) {
             wheels[i]->spin(speed);
         } else if ((spin < 0 ? -spin : spin) > (speed < 0 ? nspeed : speed)) {
@@ -914,11 +914,11 @@ void CarPhysics::updateWheels() {
         }
         s32 surf = 0;
         if (hits.size() != 0) {
-            surf = hits[0].unk_20;
+            surf = hits[0].surface;
         }
         wheels[i]->surface = surf;
         if (playerCar != 0 && unk_314) {
-            Unk_020738a0_Vec p = wheels[i]->getVisualPosition(matrix);
+            FxVec3 p = wheels[i]->getVisualPosition(matrix);
             contact = wheels[i]->touching;
             Unk_020a58ac_Mtx m;
             m.row0 = matrix.row0;
@@ -936,8 +936,8 @@ void CarPhysics::updateWheels() {
                         contact = 0;
                     }
                     fx32 k = FX_Mul(t, 0x1333);
-                    Unk_020738a0_Vec r = matrix.row1;
-                    Unk_020738a0_Vec d(FX_Mul(r.x, k), FX_Mul(r.y, k), FX_Mul(r.z, k));
+                    FxVec3 r = matrix.row1;
+                    FxVec3 d(FX_Mul(r.x, k), FX_Mul(r.y, k), FX_Mul(r.z, k));
                     m.row3 += d;
                     MTX_Concat33((MtxFx33*)&m, (MtxFx33*)&tilt, (MtxFx33*)&m);
                 } else if (t < 0 && (i == 1 || i == 3)) {
@@ -945,22 +945,22 @@ void CarPhysics::updateWheels() {
                         contact = 0;
                     }
                     fx32 k = FX_Mul(-t, 0x1333);
-                    Unk_020738a0_Vec r = matrix.row1;
-                    Unk_020738a0_Vec d(FX_Mul(r.x, k), FX_Mul(r.y, k), FX_Mul(r.z, k));
+                    FxVec3 r = matrix.row1;
+                    FxVec3 d(FX_Mul(r.x, k), FX_Mul(r.y, k), FX_Mul(r.z, k));
                     m.row3 += d;
                     MTX_Concat33((MtxFx33*)&m, (MtxFx33*)&tilt, (MtxFx33*)&m);
                 }
             }
             if (i >= 2) {
                 CarWheel*& wheel = wheels[i];
-                s32 surface = hits.size() == 0 ? -1 : hits[0].unk_20;
+                s32 surface = hits.size() == 0 ? -1 : hits[0].surface;
                 MtxFx43 w;
                 MI_CpuCopyFast(&roll, &w, sizeof(MtxFx43));
                 MTX_Concat43(&w, (MtxFx43*)&m, &w);
                 playerCar->setWheel(i, &w, contact, surface, wheel->getVisualCompression());
             } else {
                 CarWheel*& wheel = wheels[i];
-                s32 surface = hits.size() == 0 ? -1 : hits[0].unk_20;
+                s32 surface = hits.size() == 0 ? -1 : hits[0].surface;
                 MtxFx43 w;
                 MtxFx43 rs;
                 MI_CpuCopyFast(&roll, &rs, sizeof(MtxFx43));
@@ -1080,13 +1080,13 @@ void CarPhysics::loadCarParams(const Unk_020069b8& id) {
 }
 
 // 0x020a21d0, OK (called from 0x020a17c0 and 0x020a5024): v scaled by s.
-Unk_020738a0_Vec func_020a21d0(const Unk_020738a0_Vec& v, fx32 s) {
-    return Unk_020738a0_Vec(FX_MulInline(v.x, s), FX_MulInline(v.y, s), FX_MulInline(v.z, s));
+FxVec3 func_020a21d0(const FxVec3& v, fx32 s) {
+    return FxVec3(FX_MulInline(v.x, s), FX_MulInline(v.y, s), FX_MulInline(v.z, s));
 }
 
 // 0x020a2190, OK (called from 0x020a17c0 and 0x020a5024): a - b.
-Unk_020738a0_Vec func_020a2190(const Unk_020738a0_Vec& a, const Unk_020738a0_Vec& b) {
-    return Unk_020738a0_Vec(a.x - b.x, a.y - b.y, a.z - b.z);
+FxVec3 func_020a2190(const FxVec3& a, const FxVec3& b) {
+    return FxVec3(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
 // 0x020a17c0 (step 7 of update): the wheels' rays and contacts. Each wheel's ray down (0x020a15f0) and the
@@ -1116,8 +1116,8 @@ void CarPhysics::updateContacts() {
     unk_148 = 0;
     unk_14C = 0;
     unk_150 = 0;
-    Unk_020debe8* world = Unk_020dec44_T<Unk_020debe8>::s_instance;
-    world->vf9(1, 0);
+    CollisionWorldBase* world = CollisionWorldHolder<CollisionWorldBase>::s_instance;
+    world->setQueryMasks(1, 0);
     u8 wasOnGround = onGround;
     unk_118 = 0;
     onGround = 0;
@@ -1126,11 +1126,11 @@ void CarPhysics::updateContacts() {
         castWheelRay(wheels[i], &wheelHits[i]);
     }
     fx32 h = FX_Mul(FX_Mul(playerCar->unk_27C, FX32_HALF), 0xae1);
-    Unk_020738a0_Vec up(0, h + frontWheel.y, 0);
-    Unk_020738a0_Vec c0(chassisLeftFront);
-    Unk_020738a0_Vec c1(chassisRightFront);
-    Unk_020738a0_Vec c2(chassisLeftRear);
-    Unk_020738a0_Vec c3(chassisRightRear);
+    FxVec3 up(0, h + frontWheel.y, 0);
+    FxVec3 c0(chassisLeftFront);
+    FxVec3 c1(chassisRightFront);
+    FxVec3 c2(chassisLeftRear);
+    FxVec3 c3(chassisRightRear);
     castCornerSegment(0, up, c0);
     castCornerSegment(1, up, c1);
     castCornerSegment(2, up, c2);
@@ -1139,30 +1139,30 @@ void CarPhysics::updateContacts() {
         upsideDown = 0;
     } else {
         upsideDown = 1;
-        Unk_0205d438_Seg seg;
-        seg.unk_00.x = matrix.row3.x;
-        seg.unk_00.y = matrix.row3.y;
-        seg.unk_00.z = matrix.row3.z;
-        seg.unk_0C.x = matrix.row1.x;
-        seg.unk_0C.y = matrix.row1.y;
-        seg.unk_0C.z = matrix.row1.z;
-        seg.unk_18 = 0x2000;
-        Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, &unk_1B4[4]);
+        CollisionSegment seg;
+        seg.start.x = matrix.row3.x;
+        seg.start.y = matrix.row3.y;
+        seg.start.z = matrix.row3.z;
+        seg.dir.x = matrix.row1.x;
+        seg.dir.y = matrix.row1.y;
+        seg.dir.z = matrix.row1.z;
+        seg.length = 0x2000;
+        CollisionWorldHolder<CollisionWorldBase>::s_instance->queueSegment(&seg, &unk_1B4[4]);
     }
     if (onLoopDeLoop || unk_36B) {
         unk_3F8 = 1;
-        Unk_0205d438_Seg seg;
-        seg.unk_00.x = matrix.row3.x;
-        seg.unk_00.y = matrix.row3.y;
-        seg.unk_00.z = matrix.row3.z;
-        Unk_020738a0_Vec d(-matrix.row1.x, -matrix.row1.y, -matrix.row1.z);
-        seg.unk_0C.x = d.x;
-        seg.unk_0C.y = d.y;
-        seg.unk_0C.z = d.z;
-        seg.unk_18 = FX32_ONE;
-        Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, &unk_1B4[5]);
+        CollisionSegment seg;
+        seg.start.x = matrix.row3.x;
+        seg.start.y = matrix.row3.y;
+        seg.start.z = matrix.row3.z;
+        FxVec3 d(-matrix.row1.x, -matrix.row1.y, -matrix.row1.z);
+        seg.dir.x = d.x;
+        seg.dir.y = d.y;
+        seg.dir.z = d.z;
+        seg.length = FX32_ONE;
+        CollisionWorldHolder<CollisionWorldBase>::s_instance->queueSegment(&seg, &unk_1B4[5]);
     }
-    world->vf11();
+    world->castQueuedSegments();
     int touching = 0;
     for (int i = 0; i < (int)wheels.size(); i++) {
         u8 c = setWheelContact(wheels[i], wheelHits[i]);
@@ -1181,7 +1181,7 @@ void CarPhysics::updateContacts() {
     collideCorner(3, c3);
     if (upsideDown) {
         if (unk_1B4[4].size() != 0) {
-            unk_3F0 = unk_1B4[4][0].unk_08.y + FX32_ONE;
+            unk_3F0 = unk_1B4[4][0].point.y + FX32_ONE;
         } else {
             upsideDown = 0;
         }
@@ -1196,10 +1196,10 @@ void CarPhysics::updateContacts() {
             if (t < 0) {
                 t = 0;
             }
-            const Unk_0205d438_Hit& h = unk_1B4[5][0];
+            const CollisionHit& h = unk_1B4[5][0];
             t = FX_Mul(FX_Div(t, 0x5000), 0x2000);
-            Unk_020738a0_Vec m = (h.unk_00 < 0 ? -h.unk_00 : h.unk_00) * Unk_020738a0_Vec(-h.unk_14.x, -h.unk_14.y, -h.unk_14.z);
-            Unk_020738a0_Vec a(FX_Mul(m.x, t), FX_Mul(m.y, t), FX_Mul(m.z, t));
+            FxVec3 m = (h.distance < 0 ? -h.distance : h.distance) * FxVec3(-h.normal.x, -h.normal.y, -h.normal.z);
+            FxVec3 a(FX_Mul(m.x, t), FX_Mul(m.y, t), FX_Mul(m.z, t));
             velocityX += a.x;
             velocityY += a.y;
             velocityZ += a.z;
@@ -1218,19 +1218,19 @@ void CarPhysics::updateContacts() {
         return;
     }
     fx32 inv = FX_Inv((fx32)(unk_138 * FX32_ONE + 0.5));
-    Unk_020738a0_Vec a(FX_Mul(unk_120, inv), FX_Mul(unk_124, inv), FX_Mul(unk_128, inv));
+    FxVec3 a(FX_Mul(unk_120, inv), FX_Mul(unk_124, inv), FX_Mul(unk_128, inv));
     velocityX += a.x;
     velocityY += a.y;
     velocityZ += a.z;
     inv = FX_Inv((fx32)(unk_138 * FX32_ONE + 0.5));
-    Unk_020738a0_Vec b(FX_Mul(unk_12C, inv), FX_Mul(unk_130, inv), FX_Mul(unk_134, inv));
+    FxVec3 b(FX_Mul(unk_12C, inv), FX_Mul(unk_130, inv), FX_Mul(unk_134, inv));
     angularVelocityX += b.x;
     angularVelocityY += b.y;
     angularVelocityZ += b.z;
-    Unk_020738a0_Vec n(V3(unk_120));
+    FxVec3 n(V3(unk_120));
     n.normalize();
     if (isDesert && framesOnGround < 16 && n.y > 0xe3d && n.y < 0xfae) {
-        Unk_020738a0_Vec c = func_020a49a0_scale(n, 0xf000);
+        FxVec3 c = func_020a49a0_scale(n, 0xf000);
         velocityX += c.x;
         velocityY += c.y;
         velocityZ += c.z;
@@ -1257,47 +1257,47 @@ void CarPhysics::updateContacts() {
 // 0x020a15f0, OK (called from 0x020a17c0): the ray down from w (along -row1), its hits into *hits. s is a copy of
 // a with the fields added in place (a Vec made from the sums computes a and s field by field).
 // EVIDENCE: the ray down (-row 1) from the wheel through the collision world (vf10) into hits. Was func_020a15f0.
-void CarPhysics::castWheelRay(CarWheel* w, std::vector<Unk_0205d438_Hit>* hits) {
-    Unk_020738a0_Vec p = w->func_01fff308(matrix);
-    Unk_020738a0_Vec a(p.x - FX_Mul(matrix.row1.x, w->radius), p.y - FX_Mul(matrix.row1.y, w->radius),
+void CarPhysics::castWheelRay(CarWheel* w, std::vector<CollisionHit>* hits) {
+    FxVec3 p = w->func_01fff308(matrix);
+    FxVec3 a(p.x - FX_Mul(matrix.row1.x, w->radius), p.y - FX_Mul(matrix.row1.y, w->radius),
                        p.z - FX_Mul(matrix.row1.z, w->radius));
-    Unk_020738a0_Vec s(a);
+    FxVec3 s(a);
     s.x += FX_Mul(matrix.row1.x, 0x1800);
     s.y += FX_Mul(matrix.row1.y, 0x1800);
     s.z += FX_Mul(matrix.row1.z, 0x1800);
     if (s.y < 20) {
         s.y = 20;
     }
-    Unk_0205d438_Seg seg;
-    seg.unk_00.x = s.x;
-    seg.unk_00.y = s.y;
-    seg.unk_00.z = s.z;
-    Unk_020738a0_Vec d(-matrix.row1.x, -matrix.row1.y, -matrix.row1.z);
-    seg.unk_0C.x = d.x;
-    seg.unk_0C.y = d.y;
-    seg.unk_0C.z = d.z;
-    seg.unk_18 = 0x1800 + 0x1332;
+    CollisionSegment seg;
+    seg.start.x = s.x;
+    seg.start.y = s.y;
+    seg.start.z = s.z;
+    FxVec3 d(-matrix.row1.x, -matrix.row1.y, -matrix.row1.z);
+    seg.dir.x = d.x;
+    seg.dir.y = d.y;
+    seg.dir.z = d.z;
+    seg.length = 0x1800 + 0x1332;
     hits->clear();
-    Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, hits);
+    CollisionWorldHolder<CollisionWorldBase>::s_instance->queueSegment(&seg, hits);
 }
 
 // 0x020a1550, OK (called from 0x020a17c0): w from the first hit of a list (none: not touching).
 // EVIDENCE: the wheel's touching, compression and contactNormal from its ray's first hit; sets onGround.
 //   Was setWheelContact.
-u8 CarPhysics::setWheelContact(CarWheel* w, const std::vector<Unk_0205d438_Hit>& hits) {
+u8 CarPhysics::setWheelContact(CarWheel* w, const std::vector<CollisionHit>& hits) {
     if (hits.empty()) {
         w->touching = 0;
         w->compression = w->radius - 0x1332;
         return 0;
     }
-    const Unk_0205d438_Hit& h = hits[0];
-    s32 depth = 0x1800 - h.unk_00;
+    const CollisionHit& h = hits[0];
+    s32 depth = 0x1800 - h.distance;
     w->compression = depth;
     w->unk_2C = depth;
     w->touching = depth > 0;
-    w->contactNormal.x = h.unk_14.x;
-    w->contactNormal.y = h.unk_14.y;
-    w->contactNormal.z = h.unk_14.z;
+    w->contactNormal.x = h.normal.x;
+    w->contactNormal.y = h.normal.y;
+    w->contactNormal.z = h.normal.z;
     w->clampCompression();
     if (w->touching) {
         onGround = 1;
@@ -1311,41 +1311,41 @@ u8 CarPhysics::setWheelContact(CarWheel* w, const std::vector<Unk_0205d438_Hit>&
 // ROM loads y, z, x) and the unk_00 stores in y, x, z order.
 // EVIDENCE: the segment from a chassis corner (chassisLeftFront..chassisRightRear, updateContacts) to the roof point,
 //   through the collision world into unk_1B4[i]. Was func_020a13e8.
-void CarPhysics::castCornerSegment(int i, const Unk_020738a0_Vec& to, const Unk_020738a0_Vec& from) {
+void CarPhysics::castCornerSegment(int i, const FxVec3& to, const FxVec3& from) {
     if (onLoopDeLoop) {
         return;
     }
     if (unk_3F4 > 6) {
         return;
     }
-    Unk_0205d438_Seg seg;
+    CollisionSegment seg;
     fx32 fy = from.y;
     fx32 fz = from.z;
-    Unk_020738a0_Vec a(from.x, fy, fz);
+    FxVec3 a(from.x, fy, fz);
     MTX_MultVec43(&a, (const MtxFx43*)&matrix, &a);
-    Unk_020738a0_Vec c(a);
-    Unk_020738a0_Vec b(to);
+    FxVec3 c(a);
+    FxVec3 b(to);
     MTX_MultVec43(&b, (const MtxFx43*)&matrix, &b);
-    seg.unk_00.y = b.y;
-    seg.unk_00.x = b.x;
-    seg.unk_00.z = b.z;
+    seg.start.y = b.y;
+    seg.start.x = b.x;
+    seg.start.z = b.z;
     c.z -= b.z;
     c.y -= b.y;
     c.x -= b.x;
-    seg.unk_0C.x = c.x;
-    seg.unk_0C.y = c.y;
-    seg.unk_0C.z = c.z;
-    fx32 len = VEC_Mag((const VecFx32*)&seg.unk_0C);
+    seg.dir.x = c.x;
+    seg.dir.y = c.y;
+    seg.dir.z = c.z;
+    fx32 len = VEC_Mag((const VecFx32*)&seg.dir);
     fx64c inv = FX_InvFx64c(len);
-    seg.unk_18 = len;
-    seg.unk_0C.x = FX_Mul32x64c(seg.unk_0C.x, inv);
-    seg.unk_0C.y = FX_Mul32x64c(seg.unk_0C.y, inv);
-    seg.unk_0C.z = FX_Mul32x64c(seg.unk_0C.z, inv);
-    Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, &unk_1B4[i]);
+    seg.length = len;
+    seg.dir.x = FX_Mul32x64c(seg.dir.x, inv);
+    seg.dir.y = FX_Mul32x64c(seg.dir.y, inv);
+    seg.dir.z = FX_Mul32x64c(seg.dir.z, inv);
+    CollisionWorldHolder<CollisionWorldBase>::s_instance->queueSegment(&seg, &unk_1B4[i]);
 }
 
-static inline void func_020a0a74_mulo(Unk_020738a0_Vec& out, const Unk_020738a0_Vec& v, const Unk_020a58ac_Mtx& m) {
-    Unk_020738a0_Vec t = v;
+static inline void func_020a0a74_mulo(FxVec3& out, const FxVec3& v, const Unk_020a58ac_Mtx& m) {
+    FxVec3 t = v;
     MTX_MultVec43(&t, (const MtxFx43*)&m, &t);
     out = t;
 }
@@ -1367,7 +1367,7 @@ struct Unk_020a0a74_S64 {
 // EVIDENCE: a chassis corner's hit (unk_1B4[i], cast by castCornerSegment from corner p) gives an impulse along the
 //   hit's normal with restitution collisionElasticity, a push and a spin; called for the four corners, not the wheels.
 //   Was func_020a0a74.
-void CarPhysics::collideCorner(int i, const Unk_020738a0_Vec& p) {
+void CarPhysics::collideCorner(int i, const FxVec3& p) {
     fx32 rx, ry, rz;
     if (onLoopDeLoop) {
         return;
@@ -1378,19 +1378,19 @@ void CarPhysics::collideCorner(int i, const Unk_020738a0_Vec& p) {
     if (unk_1B4[i].size() == 0) {
         return;
     }
-    const Unk_0205d438_Hit& h = unk_1B4[i][0];
-    Unk_020738a0_Vec a;
+    const CollisionHit& h = unk_1B4[i][0];
+    FxVec3 a;
     func_020a0a74_mulo(a, p, matrix);
-    Unk_020738a0_Vec b;
+    FxVec3 b;
     func_020a0a74_mulo(b, p, prevMatrix);
-    Unk_020738a0_Vec d;
-    Unk_020738a0_Vec* pd = &d;
+    FxVec3 d;
+    FxVec3* pd = &d;
     pd->x = a.x - b.x;
     pd->y = a.y - b.y;
     pd->z = a.z - b.z;
-#define n (*(const Unk_020738a0_Vec*)&h.unk_14)
+#define n (*(const FxVec3*)&h.normal)
     fx32 inv = FX_Inv(0x44);
-    Unk_020738a0_Vec v(FX_Mul(pd->x, inv), FX_Mul(pd->y, inv), FX_Mul(pd->z, inv));
+    FxVec3 v(FX_Mul(pd->x, inv), FX_Mul(pd->y, inv), FX_Mul(pd->z, inv));
     rz = a.z - matrix.row3.z;
     ry = a.y - matrix.row3.y;
     rx = a.x - matrix.row3.x;
@@ -1414,7 +1414,7 @@ void CarPhysics::collideCorner(int i, const Unk_020738a0_Vec& p) {
     pr->z = rz;
     pr->y = ry;
     pr->x = rx;
-    Unk_020738a0_Vec c;
+    FxVec3 c;
     c.x = (fx32)((R.y * N.z - R.z * N.y + 0x800) >> FX32_SHIFT);
     c.y = (fx32)((R.z * N.x - R.x * N.z + 0x800) >> FX32_SHIFT);
     c.z = (fx32)((R.x * N.y - R.y * N.x + 0x800) >> FX32_SHIFT);
@@ -1426,20 +1426,20 @@ void CarPhysics::collideCorner(int i, const Unk_020738a0_Vec& p) {
     Factor jz = (Factor)n.z;
     Factor jx = (Factor)n.x;
     s64 jy = n.y + FX32_ONE;
-    Unk_020738a0_Vec J;
+    FxVec3 J;
     J.x = (fx32)(((s64)(fx32)jx * j + 0x800) >> FX32_SHIFT);
     J.y = (fx32)((jy * j + 0x800) >> FX32_SHIFT);
     J.z = (fx32)(((s64)(fx32)jz * j + 0x800) >> FX32_SHIFT);
     J.y = FX_Mul(J.y, n.y);
     if (framesInAir > 8) {
-        Unk_020738a0_Vec t = Unk_020738a0_Vec(rx, ry, rz);
+        FxVec3 t = FxVec3(rx, ry, rz);
         t.normalize();
         t.y = -t.y;
         t.x = -t.x;
         t.z = -t.z;
         t.y = FX_Mul(t.y, 0x333);
-        Unk_020738a0_Vec u = t.cross(n);
-        fx32 k = (0x3000 - h.unk_00) / 2;
+        FxVec3 u = t.cross(n);
+        fx32 k = (0x3000 - h.distance) / 2;
         if (k < 0) {
             k = 0;
         }
@@ -1462,20 +1462,20 @@ void CarPhysics::collideCorner(int i, const Unk_020738a0_Vec& p) {
         unk_32C += VEC_Mag(&u);
     }
     fx32 f = FX_Div(FX32_ONE, 0xa000);
-    Unk_020738a0_Vec g(FX_Mul(J.x, f), FX_Mul(J.y, f), FX_Mul(J.z, f));
+    FxVec3 g(FX_Mul(J.x, f), FX_Mul(J.y, f), FX_Mul(J.z, f));
     unk_120 += g.x;
     unk_124 += g.y;
     unk_128 += g.z;
-    unk_148 = h.unk_08.x;
-    unk_14C = h.unk_08.y;
-    unk_150 = h.unk_08.z;
-    Unk_020738a0_Vec w(n);
+    unk_148 = h.point.x;
+    unk_14C = h.point.y;
+    unk_150 = h.point.z;
+    FxVec3 w(n);
     w.x -= (fx32)((R.x * 0xc00 + 0x800) >> FX32_SHIFT);
     w.y -= (fx32)((R.y * 0xc00 + 0x800) >> FX32_SHIFT);
     w.z -= (fx32)((R.z * 0xc00 + 0x800) >> FX32_SHIFT);
     w.normalize();
     w.y = 0;
-    fx32 q = FX_Mul(h.unk_00, 0x4400);
+    fx32 q = FX_Mul(h.distance, 0x4400);
     w.x = FX_Mul(w.x, q);
     w.y = FX_Mul(w.y, q);
     w.z = FX_Mul(w.z, q);
@@ -1620,9 +1620,9 @@ void CarPhysics::applyAirControl() {
             }
         }
         if (pad->isHeld(2) || pad->isHeld(0x80)) {
-            Unk_020738a0_Vec t(FX_Mul(matrix.row2.x, airBrakeFactor), FX_Mul(matrix.row2.y, airBrakeFactor),
+            FxVec3 t(FX_Mul(matrix.row2.x, airBrakeFactor), FX_Mul(matrix.row2.y, airBrakeFactor),
                                FX_Mul(matrix.row2.z, airBrakeFactor));
-            Unk_020738a0_Vec v(velocityX - t.x, velocityY - t.y, velocityZ - t.z);
+            FxVec3 v(velocityX - t.x, velocityY - t.y, velocityZ - t.z);
             if (v.dot(unk_350) > 0) {
                 velocityX = v.x;
                 velocityY = v.y;
@@ -1630,9 +1630,9 @@ void CarPhysics::applyAirControl() {
             }
         }
         if (!pad->isHeld(1)) {
-            Unk_020738a0_Vec t(FX_Mul(matrix.row2.x, airDragFactor), FX_Mul(matrix.row2.y, airDragFactor),
+            FxVec3 t(FX_Mul(matrix.row2.x, airDragFactor), FX_Mul(matrix.row2.y, airDragFactor),
                                FX_Mul(matrix.row2.z, airDragFactor));
-            Unk_020738a0_Vec v(velocityX - t.x, velocityY - t.y, velocityZ - t.z);
+            FxVec3 v(velocityX - t.x, velocityY - t.y, velocityZ - t.z);
             if (v.dot(unk_350) > 0) {
                 velocityX = v.x;
                 velocityY = v.y;

@@ -14,7 +14,7 @@
 
 extern "C" {
 const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
-void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 }
 
 // ---- the unit ----
@@ -22,49 +22,49 @@ void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32
 // The game's vector (src/unk_020a58ac.h and src/unk_02098040.cpp have the same class).
 // REVISIT: the operators are guessed (as in src/unk_02098040.cpp): built by the constructor, whose arguments are
 // evaluated z, y, x.
-struct Unk_020738a0_Vec : VecFx32 {
-    Unk_020738a0_Vec() {}
-    Unk_020738a0_Vec(fx32 x_, fx32 y_, fx32 z_) {
+struct FxVec3 : VecFx32 {
+    FxVec3() {}
+    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
         x = x_;
         y = y_;
         z = z_;
     }
-    Unk_020738a0_Vec(const Unk_020738a0_Vec& o) {
+    FxVec3(const FxVec3& o) {
         x = o.x;
         y = o.y;
         z = o.z;
     }
-    Unk_020738a0_Vec& operator=(const Unk_020738a0_Vec& o) {
+    FxVec3& operator=(const FxVec3& o) {
         x = o.x;
         y = o.y;
         z = o.z;
         return *this;
     }
-    Unk_020738a0_Vec& operator+=(const Unk_020738a0_Vec& o) {
+    FxVec3& operator+=(const FxVec3& o) {
         x += o.x;
         y += o.y;
         z += o.z;
         return *this;
     }
-    Unk_020738a0_Vec& operator*=(fx32 s) {
+    FxVec3& operator*=(fx32 s) {
         x = FX_MulInline(x, s);
         y = FX_MulInline(y, s);
         z = FX_MulInline(z, s);
         return *this;
     }
-    Unk_020738a0_Vec operator*(fx32 s) const {
-        return Unk_020738a0_Vec(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
+    FxVec3 operator*(fx32 s) const {
+        return FxVec3(FX_MulInline(x, s), FX_MulInline(y, s), FX_MulInline(z, s));
     }
-    Unk_020738a0_Vec operator/(fx32 d) const {
+    FxVec3 operator/(fx32 d) const {
         return *this * FX_Inv(d);
     }
-    Unk_020738a0_Vec operator-() const {
-        return Unk_020738a0_Vec(-x, -y, -z);
+    FxVec3 operator-() const {
+        return FxVec3(-x, -y, -z);
     }
-    fx32 dot(const Unk_020738a0_Vec& o) const {
+    fx32 dot(const FxVec3& o) const {
         return FX32_CAST(((s64)x * o.x + (s64)y * o.y + (s64)z * o.z + 0x800LL) >> FX32_SHIFT);
     }
-    Unk_020738a0_Vec& normalize() {
+    FxVec3& normalize() {
         if (x == 0 && y == 0 && z == 0) {
             x = 0;
             y = 0;
@@ -76,7 +76,7 @@ struct Unk_020738a0_Vec : VecFx32 {
     }
 };
 
-typedef Unk_020738a0_Vec V;
+typedef FxVec3 V;
 
 static inline V operator-(const VecFx32& a, const VecFx32& b) {
     return V(a.x - b.x, a.y - b.y, a.z - b.z);
@@ -273,7 +273,7 @@ void Chase1Camera::update(const CameraTarget* target, const VecFx32* vel, int fl
             n2 *= len;
             pos = look - n2;
         }
-        func_01ff9748(&matrix, &pos, &look, &upDir);
+        mtxLookAt(&matrix, &pos, &look, &upDir);
     }
     if (flag) {
         airFrames++;

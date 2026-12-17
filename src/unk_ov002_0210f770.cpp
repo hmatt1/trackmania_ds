@@ -75,7 +75,7 @@ struct Unk_ov002_0212e518_Player {
 // The race object (raceTrack).
 struct RaceTrack;
 
-struct Unk_02069814_Vtx {
+struct CollisionVertex {
     fx32 x;
     fx32 y;
     fx32 z;
@@ -312,7 +312,7 @@ struct Unk_ov002_0212e518 : Unk_027e0bb0_Elem {
     Unk_ov002_0212e518_List unk_04;
     std::vector<u32> unk_20;
     std::vector<u32> unk_2C;
-    std::vector<Unk_02069814_Vtx> unk_38;
+    std::vector<CollisionVertex> unk_38;
     u8 unk_44;  // every trigger, also those with unk_7E_3
     s32 unk_48;
     u8 unk_4C;
@@ -402,14 +402,14 @@ extern "C" void func_ov002_0210fdb4(Unk_ov002_0212e518* p) {
     s32 n = players->players.size();
     Unk_ov002_0212e518_Vec cam = POS(getPlayerCarMatrix((Unk_ov002_0212e518_Player*)playerManagerGetLocalPlayer(players)));
     if (p->unk_54) {
-        if (data_020f5728 == 0) {
-            data_020f5728 = new Unk_020f5728();
+        if (debugDraw == 0) {
+            debugDraw = new DebugDraw();
         }
-        Unk_020f5728* s = data_020f5728;
-        s->unk_00.unk_00 = FX32_ONE;
-        s->unk_00.unk_04 = 0x666;
-        s->unk_00.unk_08 = 0x666;
-        s->unk_00.unk_0C = 0xb33;
+        DebugDraw* s = debugDraw;
+        s->color.r = FX32_ONE;
+        s->color.g = 0x666;
+        s->color.b = 0x666;
+        s->color.a = 0xb33;
     }
     p->unk_4C = 0;
     Unk_ov002_0212e518_Player* list[8];

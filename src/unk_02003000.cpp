@@ -141,10 +141,10 @@ struct Unk_02091c98 {
     static Unk_02091c98* getInstance();
 };
 
-struct Unk_020deacc {
-    virtual ~Unk_020deacc();
+struct CollisionWorld {
+    virtual ~CollisionWorld();
     u8 unk_04[0x44 - 4];
-    Unk_020deacc();
+    CollisionWorld();
 };
 
 struct WorldSounds {
@@ -337,7 +337,7 @@ void NitroMain(void) {
     Unk_02091c98::getInstance()->func_02091c1c();
     soundSystemObject = new SoundSystem();
     worldSoundsObject = new WorldSounds();
-    new Unk_020deacc();
+    new CollisionWorld();
     if (data_020ffadc == 0) {
         data_020ffadc = new Unk_020ffadc();
     }

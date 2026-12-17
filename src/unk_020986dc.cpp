@@ -125,26 +125,26 @@ struct Unk_020e061c_I {
     virtual void vf3();
 };
 
-struct Unk_020debe8 {
-    virtual ~Unk_020debe8();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
-    virtual void vf5();
-    virtual void vf6();
-    virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10();
-    virtual void vf11();
-    virtual void vf12();
-    virtual void vf13();
-    virtual void vf14();
-    virtual void vf15();
-    virtual void vf16();
+struct CollisionWorldBase {
+    virtual ~CollisionWorldBase();
+    virtual void createSphere();
+    virtual void createBox();
+    virtual void createPlane();
+    virtual void createTrimesh();
+    virtual void createTrimeshWithGrid();
+    virtual void collideShapes();
+    virtual void castSegment();
+    virtual void setQueryMasks();
+    virtual void queueSegment();
+    virtual void castQueuedSegments();
+    virtual void collideShape();
+    virtual void addShape();
+    virtual void removeShape();
+    virtual void removeAllShapes();
+    virtual void releaseMeshes();
 };
 template <class T>
-struct Unk_020dec44_T {
+struct CollisionWorldHolder {
     static T* s_instance;
 };
 
@@ -599,7 +599,7 @@ static inline fx32 Unk_0210a098_maxHeight(TrackPiece* p) {
     return h;
 }
 
-extern "C" void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+extern "C" void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 extern "C" void editorUiSetSliderLimit(EditorUi* p, fx32 t);
 
 // ---- the unit ----
@@ -623,7 +623,7 @@ struct TrackEditor : RaceState {
     s32 cameraYaw;  // EVIDENCE: updateCamera's MTX_RotY43 angle; dragging with key [10] held changes it. Was unk_64.
     s32 cameraPitch;  // EVIDENCE: updateCamera's MTX_RotX43 angle (kept in -0x7ff..0x800). Was unk_68.
     s32 testDriveCamera;  // EVIDENCE: the camera toggleTestDrive fades to (cameraManagerFadeTo), from the profile's choice for the environment. Was unk_6C.
-    Unk_0209d25c_Vec cameraTarget;  // EVIDENCE: the look-at target of updateCamera (func_01ff9748). Was unk_70.
+    Unk_0209d25c_Vec cameraTarget;  // EVIDENCE: the look-at target of updateCamera (mtxLookAt). Was unk_70.
     Unk_0209d25c_Vec unk_7C;
     s32 lastTouchX;  // EVIDENCE: the last touch point (0x7fffffff when released); touchToGrid's screen x. Was unk_88.
     s32 lastTouchY;  // EVIDENCE: see lastTouchX. Was unk_8C.
@@ -1158,7 +1158,7 @@ void TrackEditor::restart(BOOL arg) {
         raceTrack->unk_0004.setAuthorTime(0);
         raceTrack->unk_0004.func_020935fc(0xff);
         graphicsManager->releaseAllModels();
-        Unk_020dec44_T<Unk_020debe8>::s_instance->vf16();
+        CollisionWorldHolder<CollisionWorldBase>::s_instance->releaseMeshes();
         return;
     }
     testDrive->restart(arg);
@@ -1243,10 +1243,10 @@ void TrackEditor::update(int arg) {
     MtxFx43 m;
     MTX_Identity43(&m);
     m._31 = -0x4fff;
-    if (data_020f5728 == 0) {
-        data_020f5728 = new Unk_020f5728();
+    if (debugDraw == 0) {
+        debugDraw = new DebugDraw();
     }
-    data_020f5728->func_0205af28(&m);
+    debugDraw->addBox(&m);
     EditorUi* ui = editorUi;
     if (ui->touchMenu != 0 && ui->touchMenu->unk_08->unk_4F) {
         gridOverlay->showBox = 1;
@@ -2109,7 +2109,7 @@ BOOL TrackEditor::commitMove() {
     return ok;
 }
 
-// EVIDENCE: sets the camera: eye at zoom from cameraTarget turned by cameraPitch and cameraYaw (func_01ff9748 look-at),
+// EVIDENCE: sets the camera: eye at zoom from cameraTarget turned by cameraPitch and cameraYaw (mtxLookAt look-at),
 //   forward from cameraYaw; with a, updateZoomLimit. Was func_020996a8.
 void TrackEditor::updateCamera(int a) {
     MtxFx43* m = &application->getLayer(0)->camera->matrix;
@@ -2138,7 +2138,7 @@ void TrackEditor::updateCamera(int a) {
     eye.x = ex;
     eye.y = ey;
     eye.z = ez;
-    func_01ff9748(m, &eye, &cameraTarget, &up);
+    mtxLookAt(m, &eye, &cameraTarget, &up);
     if (a) {
         updateZoomLimit(m);
     }
@@ -2299,7 +2299,7 @@ void TrackEditor::toggleTestDrive() {
     editorUiHide(editorUi);
     graphicsManagerObject->func_01ff897c();
     graphicsManager->releaseAllModels();
-    Unk_020dec44_T<Unk_020debe8>::s_instance->vf16();
+    CollisionWorldHolder<CollisionWorldBase>::s_instance->releaseMeshes();
     if (p598->unk_24A4 == 0) {
         playerManagerGetLocalPlayer(playerManager)->vf4(1);
     }

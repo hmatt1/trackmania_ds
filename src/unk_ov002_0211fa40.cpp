@@ -235,15 +235,15 @@ Unk_027e0bb4_Elem* playerManagerAddGhost(PlayerManager* self, BOOL flag) {
     return e;
 }
 
-struct Unk_020738a0_Vec : VecFx32 {
-    Unk_020738a0_Vec() {}
-    Unk_020738a0_Vec(fx32 x_, fx32 y_, fx32 z_) {
+struct FxVec3 : VecFx32 {
+    FxVec3() {}
+    FxVec3(fx32 x_, fx32 y_, fx32 z_) {
         x = x_;
         y = y_;
         z = z_;
     }
-    Unk_020738a0_Vec operator-(const VecFx32& o) const {
-        return Unk_020738a0_Vec(x - o.x, y - o.y, z - o.z);
+    FxVec3 operator-(const VecFx32& o) const {
+        return FxVec3(x - o.x, y - o.y, z - o.z);
     }
 };
 
@@ -259,7 +259,7 @@ void playerManagerUpdateDistances(PlayerManager* self, Unk_027e0bb4_Elem* p) {
         Unk_027e0bb4_Elem* other = self->players[i];
         if ((u32)i > idx) {
             const VecFx32& b = *(const VecFx32*)getPlayerCarMatrix(other)->m[3];
-            Unk_020738a0_Vec d = Unk_020738a0_Vec(ax, ay, az) - b;
+            FxVec3 d = FxVec3(ax, ay, az) - b;
             fx64 sum = 0;
             sum += ((fx64)d.x * d.x + 0x800LL) >> FX32_SHIFT;
             sum += ((fx64)d.y * d.y + 0x800LL) >> FX32_SHIFT;

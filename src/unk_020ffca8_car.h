@@ -1,6 +1,6 @@
 // CarParams and SurfaceParams: one vehicle's and one surface's numbers from the script
 // "config/vehicles" (src/unk_020a863c.cpp reads them; CarPhysics::loadCarParams and updateSurface use them).
-// Include after the file's own Unk_020738a0_Vec (the files that use it each have their own copy of that class).
+// Include after the file's own FxVec3 (the files that use it each have their own copy of that class).
 #ifndef UNK_020FFCA8_CAR_H
 #define UNK_020FFCA8_CAR_H
 
@@ -57,8 +57,8 @@ struct CarParams {
     fx32 handbrakeFriction;
     fx32 brakeFriction;
     fx32 normalDrivingFriction;
-    Unk_020738a0_Vec frontWheel;
-    Unk_020738a0_Vec rearWheel;
+    FxVec3 frontWheel;
+    FxVec3 rearWheel;
     fx32 wheelTravelPhys;
     fx32 wheelTravelVisualMin;
     fx32 wheelTravelVisualMax;
@@ -84,8 +84,8 @@ struct CarParams {
     fx32 reverseSpeed;     // "Gears"[0]
     fx32 reverseTime;
     fx32 slipstreamBoost;
-    Unk_020738a0_Vec chassisExtentRightFront;
-    Unk_020738a0_Vec chassisExtentRightRear;
+    FxVec3 chassisExtentRightFront;
+    FxVec3 chassisExtentRightRear;
     fx32 bodyRollMultiplier;
     fx32 bodyRollMax;
     fx32 centreOfGravityInZ;

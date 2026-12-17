@@ -1,7 +1,7 @@
-// data_020f5728: an object (0x40 bytes) made on first use by Application and the graphics manager. It holds a
-// colour (four fx32, all FX32_ONE after func_0205b1e0) and four lists of entries, each stamped with the colour when
-// it is added: two points (unk_10), three points (unk_1C and unk_34) and a matrix (unk_28). func_0205b1e0 empties
-// them. src/unk_0205ae14.cpp has the functions.
+// debugDraw: an object (0x40 bytes) made on first use by Application and the graphics manager. It holds a
+// colour (four fx32, all FX32_ONE after clear) and four lists of entries, each stamped with the colour when it is
+// added: lines, ellipses, boxes and triangles. clear empties them. src/unk_0205ae14.cpp has the functions,
+// src/unk_02068b48.cpp draws them.
 #ifndef UNK_020F5728_H
 #define UNK_020F5728_H
 
@@ -15,27 +15,29 @@
 // entries' copies member by member (as in the ROM) and make the 0x34-byte entries' push_back too big to inline (the
 // ROM calls it, 0x0205ae68 and 0x0205b06c) while the 0x28-byte entries' is inlined. The colour's default
 // constructor (FX32_ONE) shows in each local entry; the points take a VecFx32 by assignment.
-struct Unk_020f5728_Col {
-    fx32 unk_00;
-    fx32 unk_04;
-    fx32 unk_08;
-    fx32 unk_0C;
+// EVIDENCE: drawDebug* make GX_RGB(r * 31, g * 31, b * 31) of the first three and use the fourth as the triangles'
+//   polygon alpha (an entry is not drawn when it is 0). Was Unk_020f5728_Col.
+struct DebugColor {
+    fx32 r;  // EVIDENCE: see above. Was unk_00.
+    fx32 g;  // EVIDENCE: see above. Was unk_04.
+    fx32 b;  // EVIDENCE: see above. Was unk_08.
+    fx32 a;  // EVIDENCE: see above. Was unk_0C.
 
-    Unk_020f5728_Col() : unk_00(FX32_ONE), unk_04(FX32_ONE), unk_08(FX32_ONE), unk_0C(FX32_ONE) {}
+    DebugColor() : r(FX32_ONE), g(FX32_ONE), b(FX32_ONE), a(FX32_ONE) {}
     // src/unk_0206daa8.cpp's colours.
-    Unk_020f5728_Col(fx32 a, fx32 b, fx32 c, fx32 d) : unk_00(a), unk_04(b), unk_08(c), unk_0C(d) {}
-    Unk_020f5728_Col(const Unk_020f5728_Col& o) : unk_00(o.unk_00), unk_04(o.unk_04), unk_08(o.unk_08), unk_0C(o.unk_0C) {}
+    DebugColor(fx32 r_, fx32 g_, fx32 b_, fx32 a_) : r(r_), g(g_), b(b_), a(a_) {}
+    DebugColor(const DebugColor& o) : r(o.r), g(o.g), b(o.b), a(o.a) {}
 };
 
-// A point in an entry.
-struct Unk_020f5728_Vec {
+// EVIDENCE: a point in an entry. Was Unk_020f5728_Vec.
+struct DebugPoint {
     fx32 x;
     fx32 y;
     fx32 z;
 
-    Unk_020f5728_Vec() {}
-    Unk_020f5728_Vec(const Unk_020f5728_Vec& o) : x(o.x), y(o.y), z(o.z) {}
-    Unk_020f5728_Vec& operator=(const VecFx32& v) {
+    DebugPoint() {}
+    DebugPoint(const DebugPoint& o) : x(o.x), y(o.y), z(o.z) {}
+    DebugPoint& operator=(const VecFx32& v) {
         x = v.x;
         y = v.y;
         z = v.z;
@@ -43,63 +45,74 @@ struct Unk_020f5728_Vec {
     }
 };
 
-// unk_10's entries (0x28 bytes).
-struct Unk_020f5728_10 {
-    Unk_020f5728_Col unk_00;
-    Unk_020f5728_Vec unk_10;
-    Unk_020f5728_Vec unk_1C;
+// EVIDENCE: drawDebugLines draws each from `from` to `to` (0x28 bytes). Was Unk_020f5728_10.
+struct DebugLine {
+    DebugColor color;  // EVIDENCE: the entry's colour. Was unk_00.
+    DebugPoint from;  // EVIDENCE: the line's start. Was unk_10.
+    DebugPoint to;  // EVIDENCE: the line's end. Was unk_1C.
 };
 
-// unk_1C's entries (0x34 bytes).
-struct Unk_020f5728_1C {
-    Unk_020f5728_Col unk_00;
-    Unk_020f5728_Vec unk_10;
-    Unk_020f5728_Vec unk_1C;
-    Unk_020f5728_Vec unk_28;
+// EVIDENCE: drawDebugEllipse draws centre + axisA cos t + axisB sin t; addSphere adds three (0x34 bytes). Was
+//   Unk_020f5728_1C.
+struct DebugEllipse {
+    DebugColor color;  // EVIDENCE: the entry's colour. Was unk_00.
+    DebugPoint center;  // EVIDENCE: see above. Was unk_10.
+    DebugPoint axisA;  // EVIDENCE: see above. Was unk_1C.
+    DebugPoint axisB;  // EVIDENCE: see above. Was unk_28.
 };
 
-// A matrix copied with MI_CpuCopyFast.
-struct Unk_020f5728_Mtx {
-    MtxFx43 unk_00;
+// EVIDENCE: a matrix copied with MI_CpuCopyFast. Was Unk_020f5728_Mtx.
+struct DebugMatrix {
+    MtxFx43 mtx;  // EVIDENCE: the matrix. Was unk_00.
 
-    Unk_020f5728_Mtx() {}
-    Unk_020f5728_Mtx(const Unk_020f5728_Mtx& o) { MI_CpuCopyFast(&o.unk_00, &unk_00, sizeof(MtxFx43)); }
-    Unk_020f5728_Mtx& operator=(const MtxFx43& m) {
-        MI_CpuCopyFast(&m, &unk_00, sizeof(MtxFx43));
+    DebugMatrix() {}
+    DebugMatrix(const DebugMatrix& o) { MI_CpuCopyFast(&o.mtx, &mtx, sizeof(MtxFx43)); }
+    DebugMatrix& operator=(const MtxFx43& m) {
+        MI_CpuCopyFast(&m, &mtx, sizeof(MtxFx43));
         return *this;
     }
 };
 
-// unk_28's entries (0x40 bytes).
-struct Unk_020f5728_28 {
-    Unk_020f5728_Col unk_00;
-    Unk_020f5728_Mtx unk_10;
+// EVIDENCE: drawDebugBoxes draws the unit box through the matrix (0x40 bytes). Was Unk_020f5728_28.
+struct DebugBox {
+    DebugColor color;  // EVIDENCE: the entry's colour. Was unk_00.
+    DebugMatrix matrix;  // EVIDENCE: the box's matrix (G3_MultMtx43). Was unk_10.
 };
 
-// unk_34's entries (0x34 bytes).
-struct Unk_020f5728_34 {
-    Unk_020f5728_Col unk_00;
-    Unk_020f5728_Vec unk_10;
-    Unk_020f5728_Vec unk_1C;
-    Unk_020f5728_Vec unk_28;
+// EVIDENCE: drawDebugTriangles draws a filled triangle a, b, c (0x34 bytes). Was Unk_020f5728_34.
+struct DebugTriangle {
+    DebugColor color;  // EVIDENCE: the entry's colour. Was unk_00.
+    DebugPoint a;  // EVIDENCE: the first vertex. Was unk_10.
+    DebugPoint b;  // EVIDENCE: the second vertex. Was unk_1C.
+    DebugPoint c;  // EVIDENCE: the third vertex. Was unk_28.
 };
 
-struct Unk_020f5728 {
-    Unk_020f5728_Col unk_00;
-    std::vector<Unk_020f5728_10> unk_10;
-    std::vector<Unk_020f5728_1C> unk_1C;
-    std::vector<Unk_020f5728_28> unk_28;
-    std::vector<Unk_020f5728_34> unk_34;
+// EVIDENCE: the debug shapes drawn once a frame by drawDebugShapes (src/unk_02068b48.cpp): the collision world's
+//   debugDraw adds its spheres and boxes, TrimeshPrimitive its triangles, CollisionMesh its grid lines. Was
+//   Unk_020f5728.
+struct DebugDraw {
+    DebugColor color;  // EVIDENCE: copied into each entry added. Was unk_00.
+    std::vector<DebugLine> lines;  // EVIDENCE: addLine's. Was unk_10.
+    std::vector<DebugEllipse> ellipses;  // EVIDENCE: addEllipse's. Was unk_1C.
+    std::vector<DebugBox> boxes;  // EVIDENCE: addBox's. Was unk_28.
+    std::vector<DebugTriangle> triangles;  // EVIDENCE: addTriangle's. Was unk_34.
 
-    Unk_020f5728();
-    void func_0205b1e0();
-    void func_0205b12c(const VecFx32* a, const VecFx32* b);
-    void func_0205afc0(const VecFx32* p, fx32 s);
-    void func_0205af28(const MtxFx43* m);
-    void func_0205ae14(const VecFx32* a, const VecFx32* b, const VecFx32* c);
-    void func_0205b018(const VecFx32* a, const VecFx32* b, const VecFx32* c);
+    DebugDraw();
+    // EVIDENCE: the colour back to white and the four lists emptied. Was func_0205b1e0.
+    void clear();
+    // EVIDENCE: adds a DebugLine a..b in the colour (alpha not 0). Was func_0205b12c.
+    void addLine(const VecFx32* a, const VecFx32* b);
+    // EVIDENCE: adds three axis ellipses of radius s around p (the collision world's spheres). Was func_0205afc0.
+    void addSphere(const VecFx32* p, fx32 s);
+    // EVIDENCE: adds a DebugBox (the collision world's boxes, scaled by the half sizes * 2). Was func_0205af28.
+    void addBox(const MtxFx43* m);
+    // EVIDENCE: adds a DebugTriangle (TrimeshPrimitive::debugDraw's triangles). Was func_0205ae14.
+    void addTriangle(const VecFx32* a, const VecFx32* b, const VecFx32* c);
+    // EVIDENCE: adds a DebugEllipse (centre a, axes b and c). Was func_0205b018.
+    void addEllipse(const VecFx32* a, const VecFx32* b, const VecFx32* c);
 };
 
-extern "C" Unk_020f5728* data_020f5728;
+// EVIDENCE: the DebugDraw object, made on first use. Was data_020f5728.
+extern "C" DebugDraw* debugDraw;
 
 #endif

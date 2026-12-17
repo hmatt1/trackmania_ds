@@ -42,7 +42,7 @@ extern RaceSetup* raceSetup;
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 }
 
-// src/unk_020a58ac.h's object (0x3fc bytes); only what this file uses (that header's Unk_020738a0_Vec differs from
+// src/unk_020a58ac.h's object (0x3fc bytes); only what this file uses (that header's FxVec3 differs from
 // this file's).
 struct CarPhysics {
     u8 unk_000[0x315];
@@ -56,9 +56,9 @@ struct CarPhysics {
 
 // ---- VehicleConfig ----
 
-struct Unk_020738a0_Vec : VecFx32 {
-    Unk_020738a0_Vec() {}
-    Unk_020738a0_Vec(const Unk_020738a0_Vec& o) {
+struct FxVec3 : VecFx32 {
+    FxVec3() {}
+    FxVec3(const FxVec3& o) {
         x = o.x;
         y = o.y;
         z = o.z;
@@ -97,7 +97,7 @@ struct VehicleConfig {
     void loadParams();
     const CarParams* getCarParams(const Unk_020069b8& name);
     CarPhysics* createCar(const Unk_020069b8& id);
-    void getWheels(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear, fx32* frontRadius,
+    void getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* rear, fx32* frontRadius,
                    fx32* rearRadius);
     void updateCars();
     BOOL getSurfaceParams(int i, SurfaceParams* out);
@@ -315,7 +315,7 @@ CarPhysics* VehicleConfig::createCar(const Unk_020069b8& id) {
 
 // EVIDENCE: copies out the vehicle's FrontWheel, RearWheel, FrontRadius, RearRadius (left alone for an unknown
 //   name); callers: overlay 2's ghost and network players. Was func_020a8700.
-void VehicleConfig::getWheels(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear,
+void VehicleConfig::getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* rear,
                               fx32* frontRadius, fx32* rearRadius) {
     const CarParams* c = getCarParams(name);
     if (c != &defaultCarParams) {

@@ -58,7 +58,7 @@ extern BackgroundFader* backgroundFader;
 
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 void audioManagerUpdate(AudioManager* p);
-void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 
 // backgroundFader's functions (overlay 3, ARM)
 void updateBackgroundFades(BackgroundFader* o);
@@ -139,7 +139,7 @@ static inline void Unk_ov003_0211e1b0_lookAt(Camera* cam, const VecFx32* eye, co
     VecFx32 up;
     VEC_Set(&up, 0, 0x1000, 0);
     VEC_Set(&at, 0, data_ov003_021218e8[self->unk_E8].y, 0);
-    func_01ff9748(&cam->matrix, eye, &at, &up);
+    mtxLookAt(&cam->matrix, eye, &at, &up);
 }
 
 ShopSkinListScreen::ShopSkinListScreen(u32 index) : ShopListScreen(index) {}

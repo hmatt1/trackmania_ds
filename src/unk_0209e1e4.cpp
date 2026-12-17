@@ -48,7 +48,7 @@ struct Unk_0209e1e4_Car {
 
 extern "C" Unk_020a58ac_Mtx* getPlayerCarMatrix(Unk_027e0bb4_Elem* p);
 
-typedef Unk_020738a0_Vec V;
+typedef FxVec3 V;
 
 static inline V operator-(const V& a, const V& b) {
     return V(a.x - b.x, a.y - b.y, a.z - b.z);
