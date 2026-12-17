@@ -12,7 +12,7 @@
 ObjectPool mapPool(0x10, "elVisual2dMap");
 
 Visual2dMap::Visual2dMap()
-    : posX(0), posY(0), unk_1C(0), unk_20(0), wrapX(2), wrapY(2), bgLayer(2), unk_44(0, 0), unk_4C(0xff000, 0xc0000),
+    : posX(0), posY(0), unk_1C(0), unk_20(0), wrapX(2), wrapY(2), bgLayer(2), windowMin(0, 0), windowMax(0xff000, 0xc0000),
       unk_6C(0xff), unk_6D_0(0), fullScreen(0), hasScreen(0), hasChars(0), hasPalette(0), wasVisible(0), flipped(0),
       affine(0) {
     visualType = 3;
@@ -21,7 +21,7 @@ Visual2dMap::Visual2dMap()
 
 Visual2dMap::Visual2dMap(const H& h)
     : posX(0), posY(0), unk_1C(0), unk_20(0), wrapX(2), wrapY(2), bgLayer(2), screenName(h), charsName(h), paletteName(h),
-      unk_44(0, 0), unk_4C(0xff000, 0xc0000), unk_6C(0xff), unk_6D_0(0), fullScreen(0), hasScreen(1), hasChars(1), hasPalette(1), wasVisible(0), flipped(0),
+      windowMin(0, 0), windowMax(0xff000, 0xc0000), unk_6C(0xff), unk_6D_0(0), fullScreen(0), hasScreen(1), hasChars(1), hasPalette(1), wasVisible(0), flipped(0),
       affine(0) {
     visualType = 3;
     drawOrder = 4;
@@ -30,15 +30,15 @@ Visual2dMap::Visual2dMap(const H& h)
 Visual2dMap::~Visual2dMap() {}
 
 void Visual2dMap::func_02070a34(s32* a, s32* b, Unk_02047bfc_V* c, Unk_02047bfc_V* d) {
-    *c = unk_54;
-    *d = unk_5C;
-    *a = unk_64;
-    *b = unk_68;
+    *c = affineCenter;
+    *d = affineOffset;
+    *a = affineCos;
+    *b = affineSin;
 }
 
 void Visual2dMap::func_02070a20(Unk_02047bfc_V* a, Unk_02047bfc_V* b) {
-    *a = unk_44;
-    *b = unk_4C;
+    *a = windowMin;
+    *b = windowMax;
 }
 
 void Visual2dMap::func_02070a04(u8 a, u8 b) {

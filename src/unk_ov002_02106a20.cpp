@@ -31,10 +31,10 @@ struct TrackPiece;
 
 struct Unk_ov002_0212e678_Entry {
     u8 unk_00[0x0c];
-    VecFx32 unk_0C;
-    VecFx32 unk_18;
-    VecFx32 unk_24;
-    u8 unk_30[4];
+    VecFx32 groundOffset;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo groundOffsetX..Z). Was unk_0C.
+    VecFx32 raisedOffset;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo raisedOffsetX..Z). Was unk_18.
+    VecFx32 direction;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo directionX..Z). Was unk_24.
+    u8 comboParts[4];  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_30.
     const char* name1;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_34.
     const char* name2;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_38.
 };
@@ -886,7 +886,7 @@ extern "C" void trackPieceCreatePillars(TrackPiece* e) {
             pos.y = e->position.y;
             pos.z = e->position.z;
             pos.y = (fx32)((double)(base * 0x8000) + 0.5) + 0x59a;
-            e->pillars[idx] = new TrackPiece(entry->unk_30[i], &pos, e->rotation);
+            e->pillars[idx] = new TrackPiece(entry->comboParts[i], &pos, e->rotation);
             idx++;
             base += s_unk_0212b64c[i];
         }
@@ -975,20 +975,20 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
         Unk_0210a098_rotY(&mtx, s_unk_0212b664[e->rotation]);
         VecFx32 dir;
         VecFx32 off;
-        dir.x = entry->unk_24.x;
-        dir.y = entry->unk_24.y;
-        dir.z = entry->unk_24.z;
+        dir.x = entry->direction.x;
+        dir.y = entry->direction.y;
+        dir.z = entry->direction.z;
         MTX_MultVec33(&dir, (MtxFx33*)&mtx, &dir);
         mtxBasisFromDirection(&e->arrow.ptr->unk_20, (VecFx32*)&e->position, &dir, (VecFx32*)&Unk_0210a098_Vec3(0, FX32_CONST(1), 0));
 
         if (e->raised) {
-            off.x = entry->unk_18.x;
-            off.y = entry->unk_18.y;
-            off.z = entry->unk_18.z;
+            off.x = entry->raisedOffset.x;
+            off.y = entry->raisedOffset.y;
+            off.z = entry->raisedOffset.z;
         } else {
-            off.x = entry->unk_0C.x;
-            off.y = entry->unk_0C.y;
-            off.z = entry->unk_0C.z;
+            off.x = entry->groundOffset.x;
+            off.y = entry->groundOffset.y;
+            off.z = entry->groundOffset.z;
         }
         MTX_MultVec33(&off, (MtxFx33*)&e->model.ptr->unk_20, &off);
         *(Unk_0210a098_Vec3*)&e->arrow.ptr->unk_20._30 += off;
@@ -1031,13 +1031,13 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
         Unk_0210a098_rotY(mb.p, angle);
         *(Unk_0210a098_Vec3*)&e->arch.ptr->unk_20._30 = e->position;
         if (e->raised) {
-            off.x = entry->unk_18.x;
-            off.y = entry->unk_18.y;
-            off.z = entry->unk_18.z;
+            off.x = entry->raisedOffset.x;
+            off.y = entry->raisedOffset.y;
+            off.z = entry->raisedOffset.z;
         } else {
-            off.x = entry->unk_0C.x;
-            off.y = entry->unk_0C.y;
-            off.z = entry->unk_0C.z;
+            off.x = entry->groundOffset.x;
+            off.y = entry->groundOffset.y;
+            off.z = entry->groundOffset.z;
         }
         MTX_MultVec33(&off, (MtxFx33*)&e->model.ptr->unk_20, &off);
         *(Unk_0210a098_Vec3*)&e->arch.ptr->unk_20._30 += off;

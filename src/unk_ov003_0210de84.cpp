@@ -52,14 +52,14 @@ static inline void Unk_ov003_0210e594_setLight(GraphicsManagerBase* g, int i, co
 }
 
 CarViewerScreen::CarViewerScreen(u32 index) : GameState(index, 1) {
-    unk_3F = 0;
+    skipModelRelease = 0;
 }
 
 CarViewerScreen::~CarViewerScreen() {}
 
 void CarViewerScreen::enter(int arg) {
     GraphicsManagerBase* g = graphicsManager;
-    unk_10 = g->getDisplayMode();
+    savedDisplayMode = g->getDisplayMode();
     g->setMainOnBottom(1);
     g->setDisplayMode(1);
     g->setWaitForVBlank(1);
@@ -68,14 +68,14 @@ void CarViewerScreen::enter(int arg) {
     FxColor b(0x852, 0x852, 0x852, 0x1000);
     FxColor c;
     g->setMaterialColors(0, 3, a, b, c);
-    unk_18 = application->getLayer(0);
-    unk_2C = 0;
-    unk_28.assign("");
+    layer = application->getLayer(0);
+    requestedLod = 0;
+    requestedCar.assign("");
     unk_30 = 2;
-    unk_34 = 0;
-    unk_3C = 0;
-    unk_3D = 0;
-    unk_3E = 1;
+    requestedSkin = 0;
+    fadingOut = 0;
+    loadPending = 0;
+    firstLoad = 1;
     VecFx32 dir;
     dir.x = 0;
     dir.y = -0x17ff;
@@ -89,24 +89,24 @@ void CarViewerScreen::enter(int arg) {
     }
     Unk_ov003_0210e594_setLight(g, 0, &dir);
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0x7b);
-    unk_3F = 1;
+    skipModelRelease = 1;
 }
 
 void CarViewerScreen::leave(int arg) {
-    if (unk_18 != 0) {
-        unk_18->removeVisual(unk_14);
-        Layer* l = unk_18;
+    if (layer != 0) {
+        layer->removeVisual(model);
+        Layer* l = layer;
         l->viewportX1 = 0;
         l->viewportY1 = 0;
         l->viewportX2 = 255;
         l->viewportY2 = 191;
         fx32 aspect = FX_Div(0x100000, 0xc0000);
-        unk_18->camera->aspect = aspect;
+        layer->camera->aspect = aspect;
     }
-    unk_14 = 0;
-    unk_18 = 0;
+    model = 0;
+    layer = 0;
     std::string none;
-    unk_1C.swap(none);
+    modelPath.swap(none);
     GraphicsManagerBase* g = graphicsManager;
     g->setCaptureBlend(15, 0);
     g->releaseKeptModels();
@@ -114,69 +114,69 @@ void CarViewerScreen::leave(int arg) {
     g->setMainOnBottom(0);
     FxColor clear(0, 0, 0, 0);
     g->setClearColor(&clear);
-    g->setDisplayMode(unk_10);
+    g->setDisplayMode(savedDisplayMode);
 }
 
 // EVIDENCE: loads the car "cars/<name>/<b>/lod<a>" into a Visual3d on the layer. Was func_0210dfc0.
 void CarViewerScreen::loadCarModel(Unk_020069b8& name, s32 a, s32 b) {
     GraphicsManagerBase* g = graphicsManager;
-    if (unk_14 != 0) {
-        unk_18->removeVisual(unk_14);
+    if (model != 0) {
+        layer->removeVisual(model);
     }
     g->releaseKeptModels();
-    if (!unk_3F) {
+    if (!skipModelRelease) {
         g->releaseAllModels();
     }
-    unk_3F = 0;
+    skipModelRelease = 0;
     char path[256];
     snprintf(path, 0x100, "cars/%s/%d/lod%d", name.c_str(), b, a);
-    unk_1C = path;
+    modelPath = path;
     if (g->modelExists(NameId<GraphicsNames>(path))) {
-        unk_14 = new (visual3dPool) Visual3d();
-        ShopBlockListScreen::func_020cff7c(unk_14, NameId<GraphicsNames>(path));
-        unk_14->drawOrder = 14;
-        unk_18->addVisual(unk_14);
-        unk_18->sortVisuals();
+        model = new (visual3dPool) Visual3d();
+        ShopBlockListScreen::func_020cff7c(model, NameId<GraphicsNames>(path));
+        model->drawOrder = 14;
+        layer->addVisual(model);
+        layer->sortVisuals();
         g->loadModel(NameId<GraphicsNames>(path), FALSE);
     } else {
-        unk_14 = 0;
+        model = 0;
     }
 }
 
 // EVIDENCE: asks for a car: loaded at once the first time, else after a fade out (vf4 loads it). Was
 //   func_0210df58.
 void CarViewerScreen::requestCar(const Unk_020069b8& name, s32 a, s32 b) {
-    unk_28 = name;
-    unk_2C = a;
-    unk_34 = b;
-    if (!unk_3E) {
+    requestedCar = name;
+    requestedLod = a;
+    requestedSkin = b;
+    if (!firstLoad) {
         brightnessFadeStart(brightnessFade, 0x1000, 0, 1, 1, 0xf6, 0xf6);
-        unk_3D = 1;
+        loadPending = 1;
     } else {
-        loadCarModel(unk_28, unk_2C, unk_34);
+        loadCarModel(requestedCar, requestedLod, requestedSkin);
         onCarLoaded();
     }
-    unk_3E = 0;
+    firstLoad = 0;
 }
 
 void CarViewerScreen::update(int arg) {
     audioManagerUpdate(audioManager);
-    if (unk_3D) {
+    if (loadPending) {
         if (!brightnessFade->fading) {
             graphicsManager->releaseAllModels();
-            loadCarModel(unk_28, unk_2C, unk_34);
+            loadCarModel(requestedCar, requestedLod, requestedSkin);
             onCarLoaded();
-            unk_3D = 0;
+            loadPending = 0;
             brightnessFadeToNormal(brightnessFade, 1, 1, 0xf6);
         }
-    } else if (unk_3C && !brightnessFade->fading) {
+    } else if (fadingOut && !brightnessFade->fading) {
         onFadedOut();
     }
 }
 
 void CarViewerScreen::fadeOut(BOOL fade) {
-    unk_3C = 1;
-    unk_3D = 0;
+    fadingOut = 1;
+    loadPending = 0;
     brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
     if (fade) {
         AudioManager* p = audioManager;

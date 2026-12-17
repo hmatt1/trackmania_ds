@@ -19,7 +19,7 @@
 
 struct Unk_ov002_0212e598_58 {
     u8 unk_00[0x1c];
-    s32 unk_1C;
+    s32 lapsLeft;  // See src/unk_02006588.h (RaceState). Was unk_1C.
 };
 
 struct RaceTrack {
@@ -134,7 +134,7 @@ void LapCounter::reset() {
 void LapCounter::update() {
     if (created) {
         s32 n = lapCount;
-        s32 v = n - raceTrack->state->unk_1C + 1;
+        s32 v = n - raceTrack->state->lapsLeft + 1;
         if (v > n) {
             v = n;
         }

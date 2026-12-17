@@ -73,7 +73,7 @@ u16 charAreaAdd(CharArea* p, MapCharacters* q, u16 n) {
     p->owners.at(i) = q;
     q->func_02071898(p->engine, n, i);
     u32 size = p->slotSize;
-    MI_DmaCopy16(3, q->unk_18->unk_14 + n * size, p->vram + i * size, size);
+    MI_DmaCopy16(3, q->characterData->unk_14 + n * size, p->vram + i * size, size);
     p->usedCount++;
     return i;
 }

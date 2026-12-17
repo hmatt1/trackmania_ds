@@ -48,25 +48,25 @@ struct FileSystemLock {
 
 // An entry of the zip index's tree (8 bytes; the constructor is 0x02088b64).
 struct Unk_02088b08_E {
-    u16 unk_00;  // the name's offset in the names (unk_18), its low 16 bits; bit 16 is bit 15 of unk_06
-    u16 unk_02;  // the next entry at the same level, 0xffff for none
-    u16 unk_04;  // the first entry below this one, 0xffff for none
-    u16 unk_06;  // bits 0..14: an index into unk_0C
+    u16 nameOffset;  // EVIDENCE: the name's offset in names (the low 16 bits; bit 16 is wordIndex's bit 15); find compares the name there. Was unk_00.
+    u16 nextSibling;  // EVIDENCE: the next entry at the same level, 0xffff for none (find and listDir walk it). Was unk_02.
+    u16 firstChild;  // EVIDENCE: the first entry below this one, 0xffff for none (find starts there). Was unk_04.
+    u16 wordIndex;  // EVIDENCE: bits 0..14: find returns &entryWords.data[wordIndex & 0x7fff]. Was unk_06.
 
-    Unk_02088b08_E() : unk_00(0), unk_02(0xffff), unk_04(0xffff), unk_06(0xffff) {}
+    Unk_02088b08_E() : nameOffset(0), nextSibling(0xffff), firstChild(0xffff), wordIndex(0xffff) {}
 };
 
 // An array the zip index holds: its entries, a count (0 when made) and the number it was made for.
 template <class T>
 struct Unk_02088b08_A {
-    T* unk_00;
-    u32 unk_04;
-    u32 unk_08;
+    T* data;  // EVIDENCE: new T[n] (the constructor); getEntries/getEntryWords/getNames return it and openZip reads the tables into it. Was unk_00.
+    u32 unk_04;  // NOTE: 0 from the constructor; nothing else touches it.
+    u32 size;  // EVIDENCE: the constructor's n; openZip sets it again to the count read (func_0208889c/98/94). Was unk_08.
 
-    Unk_02088b08_A(int n) : unk_00(0), unk_04(0), unk_08(n) { unk_00 = new T[n]; }
+    Unk_02088b08_A(int n) : data(0), unk_04(0), size(n) { data = new T[n]; }
     ~Unk_02088b08_A() {
-        delete[] unk_00;
-        unk_00 = 0;
+        delete[] data;
+        data = 0;
     }
 };
 

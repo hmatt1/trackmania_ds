@@ -3,7 +3,7 @@
 //
 // The shop's skin lists: three classes derived from ShopSkinListScreen (src/unk_ov003_0211e1b0.h), one per car,
 // which 0x02042b70 creates (src/unk_02042a10.cpp): ShopSkinsStadiumScreen (index 0x81, car 0), ShopSkinsDesertScreen (0x82,
-// car 1) and ShopSkinsRallyScreen (0x83, car 2). The constructor sets the car (unk_E8); vf25 adds the car's skins
+// car 1) and ShopSkinsRallyScreen (0x83, car 2). The constructor sets the car (car, was unk_E8); vf25 adds the car's skins
 // (progression's skins whose car is the list's, the base's vf28 of kind 2) and goes back to 0x7c; vf27 is the title
 // "ShopSkinsButton". onLButton makes the next car the menu state's and goes to its list; onRButton goes to a block list
 // (0x7e..0x80).
@@ -82,7 +82,7 @@ struct ShopSkinsRallyScreen : ShopSkinListScreen {
 #include <nitro/codereset.h>
 
 ShopSkinsStadiumScreen::ShopSkinsStadiumScreen() : ShopSkinListScreen(0x81) {
-    unk_E8 = 0;
+    car = 0;
 }
 
 ShopSkinsStadiumScreen::~ShopSkinsStadiumScreen() {}
@@ -110,7 +110,7 @@ void ShopSkinsStadiumScreen::onLButton() {
 }
 
 ShopSkinsDesertScreen::ShopSkinsDesertScreen() : ShopSkinListScreen(0x82) {
-    unk_E8 = 1;
+    car = 1;
 }
 
 ShopSkinsDesertScreen::~ShopSkinsDesertScreen() {}
@@ -138,7 +138,7 @@ void ShopSkinsDesertScreen::onLButton() {
 }
 
 ShopSkinsRallyScreen::ShopSkinsRallyScreen() : ShopSkinListScreen(0x83) {
-    unk_E8 = 2;
+    car = 2;
 }
 
 ShopSkinsRallyScreen::~ShopSkinsRallyScreen() {}

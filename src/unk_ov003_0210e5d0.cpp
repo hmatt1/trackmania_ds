@@ -260,7 +260,7 @@ void VehicleSelectScreen::update(int arg) {
             waitForFade = 0;
         }
         s32 key = buttonMenu->update();
-        if (!unk_3D) {
+        if (!loadPending) {
             BOOL changed = FALSE;
             switch (key) {
             case -1:

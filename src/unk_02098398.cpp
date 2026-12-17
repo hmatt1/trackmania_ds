@@ -28,7 +28,7 @@ extern "C" void audioManagerUnloadSounds(AudioManager* self);
 //   * 0x100). Was Unk_02098398_Piece.
 struct TrackDataPiece {
     s32 type;         // 20. Was unk_00.
-    u16 dataSize;     // EVIDENCE: the track's size (networkGame->unk_8D8 takes it). Was unk_04.
+    u16 dataSize;     // EVIDENCE: the track's size (networkGame->trackDataSize takes it). Was unk_04.
     u16 index;        // EVIDENCE: the piece (0..7). Was unk_06.
     u8 unk_08;
     u8 data[0x100];   // Was unk_09.
@@ -89,7 +89,7 @@ void SavedTrackTransfer::enter(int arg) {
         }
         dataSize = size;
         memcpy(data, src, dataSize);
-        networkGame->unk_8D8 = dataSize;
+        networkGame->trackDataSize = dataSize;
     } else {
         role = 2;
         dataSize = 0;
@@ -115,7 +115,7 @@ void SavedTrackTransfer::update(int arg) {
         if (m->type == 20) {
             memcpy(data + ((m->index & 15) << 8), m->data, 0x100);
             piecesHave[0] |= 1 << (m->index & 15);
-            networkGame->unk_8D8 = m->dataSize;
+            networkGame->trackDataSize = m->dataSize;
             if (m->everyoneHas) {
                 startDelay = 16;
             }

@@ -46,15 +46,15 @@ void playerCarSetReverseLights(PlayerCar* car, BOOL on);
 // EVIDENCE: networkPlayerReceiveState fills one from the network game's messages 4 and 5 (PackedPlayerState,
 //   src/unk_0203ff90.cpp); networkPlayerUpdate places the car from it. Was Unk_ov002_02112538_State.
 struct NetworkPlayerState {
-    fx32 unk_00;  // position
-    fx32 unk_04;
-    fx32 unk_08;
-    fx32 unk_0C;  // the second row of the transform
-    fx32 unk_10;
-    fx32 unk_14;
-    fx32 unk_18;  // the third row
-    fx32 unk_1C;
-    fx32 unk_20;
+    fx32 posX;  // EVIDENCE: the state's position (PackedPlayerState::posX); networkPlayerUpdate puts it in the car matrix's position row. Was unk_00.
+    fx32 posY;  // EVIDENCE: as posX. Was unk_04.
+    fx32 posZ;  // EVIDENCE: as posX. Was unk_08.
+    fx32 row1X;  // EVIDENCE: the car matrix's row 1 (m[1][0..2]), unpacked from the state's directions; networkPlayerUpdate builds row 0 as row1 x row2. Was unk_0C.
+    fx32 row1Y;  // EVIDENCE: as row1X (m[1][1]). Was unk_10.
+    fx32 row1Z;  // EVIDENCE: as row1X (m[1][2]). Was unk_14.
+    fx32 row2X;  // EVIDENCE: the car matrix's row 2 (m[2][0..2]), unpacked from the state's directions. Was unk_18.
+    fx32 row2Y;  // EVIDENCE: as row2X (m[2][1]). Was unk_1C.
+    fx32 row2Z;  // EVIDENCE: as row2X (m[2][2]). Was unk_20.
     u32 flags;  // EVIDENCE: the message's flag word (bits 0..7 a counter, 8..14 the wheels' step, 23, 27, 28). Was unk_24.
     u8 received;  // EVIDENCE: set by networkPlayerReceiveState, cleared once networkPlayerUpdate used it; reset clears it. Was unk_28.
     u8 newRows;   // EVIDENCE: set with the rows by networkPlayerReceiveState; networkPlayerUpdate builds the matrix from them only then. Was unk_29.
@@ -73,7 +73,7 @@ struct NetworkPlayer : Player {
     s32 slot;  // EVIDENCE: the ring's slot for this frame (networkPlayerUpdate steps it, wraps at 16). Was unk_D4.
     s32 lastCounter;  // EVIDENCE: the last counter (flags bits 0..7) received, compared by networkPlayerReceiveState. Was unk_D8.
     s32 waitFrames;  // EVIDENCE: frames to wait before moving (networkPlayerReceiveState counts it down). Was unk_DC.
-    s32 unk_E0;
+    s32 emptyWaitFrames;  // EVIDENCE: networkPlayerUpdate sets waitFrames to it when no state is queued; reset: 11 on the second backend, else 2; receiveState takes the counter afresh while waitFrames equals it. Was unk_E0.
     u8 waiting;   // EVIDENCE: set while waitFrames is not 0; networkPlayerUpdate does not step the ring then. Was unk_E4.
     NetworkPlayerState states[16];  // EVIDENCE: the ring of received states. Was unk_E8.
     FxVec3 smoothing;  // EVIDENCE: how far the shown position is from the car's, eased by 0x8cd/0x1000 towards the states. Was unk_3A8.
@@ -92,7 +92,7 @@ struct NetworkPlayer : Player {
 // EVIDENCE: networkPlayerUpdate: the network game calls it for each remote player every frame; it places the car from
 //   the ring's state (or eases it towards the next one) and steps the ring. Was func_ov002_02111f44.
 // EVIDENCE: networkPlayerPark: puts the car at the fixed place (-2000 + 4 * index, -40, -2000); the network game
-//   calls it for a player whose bit is set in its unk_BE but not in unk_BC. Was func_ov002_02111d04.
+//   calls it for a player whose bit is set in its racePlayerMask but not in lastPlayerMask. Was func_ov002_02111d04.
 extern "C" {
 void networkPlayerPark(NetworkPlayer* p);
 void networkPlayerReceiveState(NetworkPlayer* p, const PackedPlayerState* s);
@@ -106,7 +106,7 @@ void networkPlayerUpdate(NetworkPlayer* p, u32 n);
 // then networkPlayerUpdate, networkPlayerReceiveState, vf13 and networkPlayerPark.
 
 NetworkPlayer::NetworkPlayer(s32 a)
-    : Player(a), wheelAngle(0), wheelStep(0), slot(0), lastCounter(0), waitFrames(2), unk_E0(2), waiting(1) {
+    : Player(a), wheelAngle(0), wheelStep(0), slot(0), lastCounter(0), waitFrames(2), emptyWaitFrames(2), waiting(1) {
     smoothing.x = 0;
     smoothing.y = 0;
     smoothing.z = 0;
@@ -125,7 +125,7 @@ void NetworkPlayer::reset() {
     Player::reset();
     lastCounter = 0;
     waiting = 1;
-    unk_E0 = networkLink->unk_00 ? 11 : 2;
+    emptyWaitFrames = networkLink->unk_00 ? 11 : 2;
     waitFrames = 0;
     slot = 0;
     wheelAngle = 0;
@@ -160,7 +160,7 @@ void networkPlayerUpdate(NetworkPlayer* p, u32 n) {
         }
     }
     if (i < 1) {
-        p->waitFrames = p->unk_E0;
+        p->waitFrames = p->emptyWaitFrames;
     }
     if (p->waitFrames) {
         p->waiting = 1;
@@ -173,19 +173,19 @@ void networkPlayerUpdate(NetworkPlayer* p, u32 n) {
         if (!e->newRows) {
             MI_CpuCopyFast(getPlayerCarMatrix(p), &m, sizeof(MtxFx43));
         } else {
-            m.m[1][0] = e->unk_0C;
-            m.m[1][1] = e->unk_10;
-            m.m[1][2] = e->unk_14;
-            m.m[2][0] = e->unk_18;
-            m.m[2][1] = e->unk_1C;
-            m.m[2][2] = e->unk_20;
+            m.m[1][0] = e->row1X;
+            m.m[1][1] = e->row1Y;
+            m.m[1][2] = e->row1Z;
+            m.m[2][0] = e->row2X;
+            m.m[2][1] = e->row2Y;
+            m.m[2][2] = e->row2Z;
             m.m[0][0] = (m.m[1][1] * m.m[2][2] - m.m[1][2] * m.m[2][1] + 0x800) >> FX32_SHIFT;
             m.m[0][1] = (m.m[1][2] * m.m[2][0] - m.m[1][0] * m.m[2][2] + 0x800) >> FX32_SHIFT;
             m.m[0][2] = (m.m[1][0] * m.m[2][1] - m.m[1][1] * m.m[2][0] + 0x800) >> FX32_SHIFT;
         }
-        m.m[3][0] = e->unk_00;
-        m.m[3][1] = e->unk_04;
-        m.m[3][2] = e->unk_08;
+        m.m[3][0] = e->posX;
+        m.m[3][1] = e->posY;
+        m.m[3][2] = e->posZ;
         PlayerCar* car = p->car;
         const VecFx32& c = *(const VecFx32*)car->matrix.m[3];
         fx32 cx = c.x;
@@ -238,9 +238,9 @@ void networkPlayerUpdate(NetworkPlayer* p, u32 n) {
                 MtxFx43 m;
                 MI_CpuCopyFast(getPlayerCarMatrix(p), &m, sizeof(MtxFx43));
                 fx32 t = k[j - ((f->flags & 0x800000) != 0)];
-                fx32 y = m.m[3][1] + ((t * (f->unk_04 - m.m[3][1])) >> FX32_SHIFT);
-                fx32 z = m.m[3][2] + ((t * (f->unk_08 - m.m[3][2])) >> FX32_SHIFT);
-                fx32 x = m.m[3][0] + ((t * (f->unk_00 - m.m[3][0])) >> FX32_SHIFT);
+                fx32 y = m.m[3][1] + ((t * (f->posY - m.m[3][1])) >> FX32_SHIFT);
+                fx32 z = m.m[3][2] + ((t * (f->posZ - m.m[3][2])) >> FX32_SHIFT);
+                fx32 x = m.m[3][0] + ((t * (f->posX - m.m[3][0])) >> FX32_SHIFT);
                 m.m[3][0] = x;
                 m.m[3][1] = y;
                 m.m[3][2] = z;
@@ -273,8 +273,8 @@ void networkPlayerUpdate(NetworkPlayer* p, u32 n) {
 }
 
 void networkPlayerReceiveState(NetworkPlayer* p, const PackedPlayerState* s) {
-    u32 seq = s->unk_18 & 0xff;
-    if (p->waitFrames == p->unk_E0) {
+    u32 seq = s->flags & 0xff;
+    if (p->waitFrames == p->emptyWaitFrames) {
         p->lastCounter = seq - 1;
     }
     s32 d;
@@ -293,26 +293,26 @@ void networkPlayerReceiveState(NetworkPlayer* p, const PackedPlayerState* s) {
         p->waitFrames = 0;
     }
     NetworkPlayerState* e = &p->states[(p->slot + d) % 16];
-    e->unk_00 = s->unk_00;
-    e->unk_04 = s->unk_04;
-    e->unk_08 = s->unk_08;
-    e->unk_0C = s->unk_0C.unk_00 & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->unk_0C);
-    e->unk_10 = (s->unk_0C.unk_00 >> 16) & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->unk_10);
-    e->unk_14 = s->unk_0C.unk_04 & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->unk_14);
-    e->unk_18 = (s->unk_0C.unk_04 >> 16) & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->unk_18);
-    e->unk_1C = s->unk_0C.unk_08 & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->unk_1C);
-    e->unk_20 = (s->unk_0C.unk_08 >> 16) & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->unk_20);
+    e->posX = s->posX;
+    e->posY = s->posY;
+    e->posZ = s->posZ;
+    e->row1X = s->directions.unk_00 & 0xffff;
+    UNK_OV002_02112538_SEXT16(e->row1X);
+    e->row1Y = (s->directions.unk_00 >> 16) & 0xffff;
+    UNK_OV002_02112538_SEXT16(e->row1Y);
+    e->row1Z = s->directions.unk_04 & 0xffff;
+    UNK_OV002_02112538_SEXT16(e->row1Z);
+    e->row2X = (s->directions.unk_04 >> 16) & 0xffff;
+    UNK_OV002_02112538_SEXT16(e->row2X);
+    e->row2Y = s->directions.unk_08 & 0xffff;
+    UNK_OV002_02112538_SEXT16(e->row2Y);
+    e->row2Z = (s->directions.unk_08 >> 16) & 0xffff;
+    UNK_OV002_02112538_SEXT16(e->row2Z);
     e->received = 1;
     e->newRows = 1;
-    e->flags = s->unk_18;
-    u32 f = s->unk_18;
-    u16 h = s->unk_1C;
+    e->flags = s->flags;
+    u32 f = s->flags;
+    u16 h = s->finishTimeLow;
     u32 a = h | ((f & 0x20000) >> 1);
     p->done = (f & 0x10000) != 0;
     p->setFinishTime(a << 5);

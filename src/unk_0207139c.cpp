@@ -51,8 +51,8 @@ BOOL FileResource<Tag>::poll() { return TRUE; }
 template <class Tag>
 BOOL FileResource<Tag>::isLoading() { return loading; }
 
-MapScreen::MapScreen() : unk_11(0), unk_14(0) {
-    MI_CpuClear32(&unk_18, sizeof(unk_18));
+MapScreen::MapScreen() : unk_11(0), fileData(0) {
+    MI_CpuClear32(&screenData, sizeof(screenData));
 }
 
 MapScreen::~MapScreen() {
@@ -78,10 +78,10 @@ BOOL MapScreen::load(const char* name) {
     FileStream* f = fileSystem->open(path, 1);
     if (f->isOpen()) {
         s32 size = f->getSize();
-        unk_14 = new u8[size];
-        f->read(unk_14, size);
+        fileData = new u8[size];
+        f->read(fileData, size);
         delete f;
-        Unk_0207139c_File* file = (Unk_0207139c_File*)unk_14;
+        Unk_0207139c_File* file = (Unk_0207139c_File*)fileData;
         Unk_0207139c_Blk* b;
         u16 i = 0;
         BOOL scrn = FALSE;
@@ -97,16 +97,16 @@ BOOL MapScreen::load(const char* name) {
         if (scrn) {
             s32 w = b->unk_08;
             s32 h = b->unk_0C;
-            unk_18.unk_00 = w * h * 2;
-            unk_18.unk_04 = w << 3;
-            unk_18.unk_08 = h << 3;
-            unk_18.unk_0C = 0;
-            unk_18.unk_10 = 0;
-            unk_18.unk_14 = 0;
-            unk_18.unk_18 = 0x3ff;
-            unk_18.unk_1C = b->unk_18;
+            screenData.byteSize = w * h * 2;
+            screenData.width = w << 3;
+            screenData.height = h << 3;
+            screenData.wordEntries = 0;
+            screenData.unk_10 = 0;
+            screenData.unk_14 = 0;
+            screenData.unk_18 = 0x3ff;
+            screenData.entries = b->unk_18;
         }
-        if ((u32)(unk_18.unk_04 * unk_18.unk_08) >> 6 > 0x400) {
+        if ((u32)(screenData.width * screenData.height) >> 6 > 0x400) {
             i = 0;
             b = (Unk_0207139c_Blk*)((u8*)file + file->unk_0C);
             for (; i < file->unk_0E; i++) {
@@ -119,14 +119,14 @@ BOOL MapScreen::load(const char* name) {
             if (escr) {
                 s32 w = b->unk_08;
                 s32 h = b->unk_0C;
-                unk_18.unk_00 = w * h * 4;
-                unk_18.unk_04 = w << 3;
-                unk_18.unk_08 = h << 3;
-                unk_18.unk_0C = 1;
-                unk_18.unk_10 = 0;
-                unk_18.unk_14 = 0;
-                unk_18.unk_18 = 0x3ff;
-                unk_18.unk_1C = b->unk_18;
+                screenData.byteSize = w * h * 4;
+                screenData.width = w << 3;
+                screenData.height = h << 3;
+                screenData.wordEntries = 1;
+                screenData.unk_10 = 0;
+                screenData.unk_14 = 0;
+                screenData.unk_18 = 0x3ff;
+                screenData.entries = b->unk_18;
             }
         }
         if (!scrn && !escr) {
@@ -142,17 +142,17 @@ BOOL MapScreen::load(const char* name) {
 
 BOOL MapScreen::createBlank(int w, int h) {
     u32 size = w * h * 2;
-    unk_14 = new u8[size];
-    if (unk_14 != 0) {
-        MI_CpuClearFast(unk_14, size);
-        unk_18.unk_00 = size;
-        unk_18.unk_04 = w << 3;
-        unk_18.unk_08 = h << 3;
-        unk_18.unk_0C = 0;
-        unk_18.unk_10 = 0;
-        unk_18.unk_14 = 0;
-        unk_18.unk_18 = 0x3ff;
-        unk_18.unk_1C = unk_14;
+    fileData = new u8[size];
+    if (fileData != 0) {
+        MI_CpuClearFast(fileData, size);
+        screenData.byteSize = size;
+        screenData.width = w << 3;
+        screenData.height = h << 3;
+        screenData.wordEntries = 0;
+        screenData.unk_10 = 0;
+        screenData.unk_14 = 0;
+        screenData.unk_18 = 0x3ff;
+        screenData.entries = fileData;
         unk_11 = 1;
         return TRUE;
     }
@@ -172,10 +172,10 @@ RefPtr<Resource<MapNames> > MapScreenTable::create(const NameId<MapNames>& k, BO
 }
 
 void MapScreen::freeFileData() {
-    if (unk_14 != 0) {
-        delete[] unk_14;
-        unk_14 = 0;
-        MI_CpuClear32(&unk_18, sizeof(unk_18));
+    if (fileData != 0) {
+        delete[] fileData;
+        fileData = 0;
+        MI_CpuClear32(&screenData, sizeof(screenData));
     }
 }
 

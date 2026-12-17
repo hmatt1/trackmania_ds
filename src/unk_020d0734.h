@@ -18,21 +18,21 @@ struct LuaScript;
 //   ShopBlocksStadiumScreen.. 0x7e..0x80, kind 1 of ShopListScreen::addShopItem), showing the chosen block's model: the
 //   twin of overlay 3's ShopSkinListScreen with a block in place of a car's skin. Was Unk_020d0734.
 struct ShopBlockListScreen : ShopListScreen {
-    s32 unk_E8;
-    s32 unk_EC;
-    u32 unk_F0;
-    RefPtr<Visual3d> unk_F4;
-    RefPtr<Layer> unk_F8;
-    std::map<int, std::string> unk_FC;
-    u8 unk_108;
-    u8 unk_109;
-    VecFx32 unk_10C;
-    fx32 unk_118;
-    fx32 unk_11C;
-    fx32 unk_120;
-    fx32 unk_124;
-    fx32 unk_128;
-    fx32 unk_12C;
+    s32 environment;  // EVIDENCE: the derived lists' constructors set 0/1/2 (stadium/desert/rally); getEnvironmentShortNameOf and getBlockShopEntry take it. Was unk_E8.
+    s32 blockId;  // EVIDENCE: the chosen item's block number (menuItems[i].unk_14 >> 3), the key into blockModelNames; updateBlockModel loads it. Was unk_EC.
+    u32 savedDisplayMode;  // EVIDENCE: enter keeps getDisplayMode() before setDisplayMode(1), leave gives it back. Was unk_F0.
+    RefPtr<Visual3d> model;  // EVIDENCE: the block's Visual3d (loadBlockModel makes it; updateBlockModel turns it). Was unk_F4.
+    RefPtr<Layer> layer;  // EVIDENCE: application->getLayer(0), which the model is added to / removed from. Was unk_F8.
+    std::map<int, std::string> blockModelNames;  // EVIDENCE: the block models' names by id, from the "TrackPieceLayout" script (readLayoutFolder); loadBlockModel's "Tracks/%s/%s". Was unk_FC.
+    u8 loadPending;  // EVIDENCE: set by onSelectionChanged after starting a fade; updateBlockModel loads blockId when the fade is over and clears it. Was unk_108.
+    u8 firstLoad;  // EVIDENCE: set by enter; onSelectionChanged loads at once (no fade) while set, then clears it. Was unk_109.
+    VecFx32 modelSize;  // EVIDENCE: getModelSize of the block's model (loadBlockModel). Was unk_10C.
+    fx32 modelScale;  // EVIDENCE: the shop entry's first number / 1000; loadBlockModel scales the model by it (x, y, z). Was unk_118.
+    fx32 offsetZ;  // EVIDENCE: the shop entry's second number; updateBlockModel turns (offsetX, 0, offsetZ) with the model and adds it to its position. Was unk_11C.
+    fx32 offsetX;  // EVIDENCE: the shop entry's fourth number; as offsetZ. Was unk_120.
+    fx32 offsetY;  // EVIDENCE: the shop entry's third number; added to the model's Y position. Was unk_124.
+    fx32 fov;  // EVIDENCE: enter passes it to the camera's setFov (0x37000). Was unk_128.
+    fx32 angle;  // EVIDENCE: the model's Y rotation (MTX_RotY43), updateBlockModel adds 41 each frame. Was unk_12C.
     fx32 unk_130;
     fx32 unk_134;
 

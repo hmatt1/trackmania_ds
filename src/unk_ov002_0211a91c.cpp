@@ -197,7 +197,7 @@ struct HudBacking : ParticleSystem {
 // Overlay 2's race object (raceTrack); only what this file uses.
 struct Unk_ov002_0212e598_58 {
     u8 unk_00[0x1c];
-    s32 unk_1C;
+    s32 lapsLeft;  // See src/unk_02006588.h (RaceState). Was unk_1C.
 };
 
 struct RaceTrack {
@@ -460,7 +460,7 @@ void raceHudOnCheckpoint(RaceHud* p, u32 sel) {
 void raceHudShowSplitGhost(RaceHud* p, u32 sel) {
     PlayerManager* pl = playerManager;
     RaceTrack* race = raceTrack;
-    u32 t = race->lapCount - race->state->unk_1C;
+    u32 t = race->lapCount - race->state->lapsLeft;
     u32 best = 0;
     if (p->targetGhost < pl->unk_28 && playerManagerGetGhost(pl, p->targetGhost)->unk_D4) {
         if (sel == 255) {
@@ -494,7 +494,7 @@ void raceHudShowSplitGhost(RaceHud* p, u32 sel) {
 // EVIDENCE: the same against the hot seat race's (state 0x29) recording. Was func_ov002_0211d144.
 void raceHudShowSplitHotSeat(RaceHud* p, u32 sel) {
     RaceTrack* race = raceTrack;
-    u32 t = race->lapCount - race->state->unk_1C;
+    u32 t = race->lapCount - race->state->lapsLeft;
     u32 best = 0;
     GameState* o = stateMachine->getState(0x29);
     if (o != 0) {

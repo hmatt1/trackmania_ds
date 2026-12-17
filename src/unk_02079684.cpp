@@ -2,7 +2,7 @@
 //
 // SpriteAnimBank, the objects of the table SpriteAnimTable (tag SpriteNames): a 2D sprite animation bank loaded by name
 // from "graphics/2dsprites/<language>/<name>.nanr", or "graphics/2dsprites/common/<name>.nanr" when the first does
-// not exist (unk_18 the file, unk_14 its unpacked bank), and its loader SpriteAnimTable::create. Its base is
+// not exist (fileData the file, animBank its unpacked bank), and its loader SpriteAnimTable::create. Its base is
 // src/unk_02054d08.cpp's FileResource for this tag; this is the tag's first object, so it holds the bases'
 // copies (as src/unk_02055e14.cpp for its tag). The object's functions come in the reverse of their order here,
 // then the copies and the thunks.
@@ -22,10 +22,10 @@ void NNS_G2dGetUnpackedAnimBank(void* data, void** bank);
 
 // EVIDENCE: load reads "graphics/2dsprites/<language>/<name>.nanr" (NNS_G2dGetUnpackedAnimBank). Was Unk_020e0878.
 struct SpriteAnimBank : FileResource<SpriteNames> {
-    void* unk_14;
-    u8* unk_18;
+    void* animBank;  // EVIDENCE: NNS_G2dGetUnpackedAnimBank(fileData, &animBank) sets it; freeFileData clears it. Was unk_14.
+    u8* fileData;  // EVIDENCE: the .nanr file load reads; freeFileData delete[]s it. Was unk_18.
 
-    SpriteAnimBank() : unk_14(0), unk_18(0) {}
+    SpriteAnimBank() : animBank(0), fileData(0) {}
     virtual ~SpriteAnimBank();
     virtual void onFirstUser();
     virtual void onLastUser();
@@ -68,10 +68,10 @@ BOOL SpriteAnimBank::load(const char* name) {
     FileStream* f = fileSystem->open(path, 1);
     if (f->isOpen()) {
         s32 size = f->getSize();
-        unk_18 = new u8[size];
-        f->read(unk_18, size);
+        fileData = new u8[size];
+        f->read(fileData, size);
         delete f;
-        NNS_G2dGetUnpackedAnimBank(unk_18, &unk_14);
+        NNS_G2dGetUnpackedAnimBank(fileData, &animBank);
     } else {
         delete f;
         return FALSE;
@@ -92,10 +92,10 @@ RefPtr<Resource<SpriteNames> > SpriteAnimTable::create(const NameId<SpriteNames>
 }
 
 void SpriteAnimBank::freeFileData() {
-    unk_14 = 0;
-    if (unk_18 != 0) {
-        delete[] unk_18;
-        unk_18 = 0;
+    animBank = 0;
+    if (fileData != 0) {
+        delete[] fileData;
+        fileData = 0;
     }
 }
 

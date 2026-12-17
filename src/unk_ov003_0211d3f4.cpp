@@ -4,7 +4,7 @@
 // ShopSkinListScreen (src/unk_ov003_0211e1b0.h), the shop's skin lists' class, on the shop lists' base
 // ShopListScreen: the twin of the main module's ShopBlockListScreen (src/unk_020cf7e8.cpp) with a car's skin in place of
 // a block. vf3 sets the backgrounds, the lights and the camera and lists the three cars (raceSetup's names); vf22
-// asks for the skin of item i (i + 6) of the car unk_E8, loaded at once the first time and else after a fade out
+// asks for the skin of item i (i + 6) of the car (car), loaded at once the first time and else after a fade out
 // (updateSkinView loads it when the fade is over); loadSkinModel loads it ("cars/<name>/<skin>/lod<lod>shop") into an
 // Visual3d on the layer, with the textures of lod 1 and of the wheels; updateSkinView turns the camera around it every
 // frame (vf4) and lights it, as the vehicle select's updateCarView (src/unk_ov003_0210e5d0.cpp).
@@ -138,7 +138,7 @@ static inline void Unk_ov003_0211e1b0_lookAt(Camera* cam, const VecFx32* eye, co
     VecFx32 at;
     VecFx32 up;
     VEC_Set(&up, 0, 0x1000, 0);
-    VEC_Set(&at, 0, data_ov003_021218e8[self->unk_E8].y, 0);
+    VEC_Set(&at, 0, data_ov003_021218e8[self->car].y, 0);
     mtxLookAt(&cam->matrix, eye, &at, &up);
 }
 
@@ -200,7 +200,7 @@ void ShopSkinListScreen::enter(int arg) {
         return;
     }
     GraphicsManagerBase* g = graphicsManager;
-    unk_F0 = g->getDisplayMode();
+    savedDisplayMode = g->getDisplayMode();
     g->setDisplayMode(1);
     g->setWaitForVBlank(1);
     Unk_ov003_0211e1b0_setClear(g, 0x1000, 0x1000, 0x1000, 0);
@@ -213,19 +213,19 @@ void ShopSkinListScreen::enter(int arg) {
     VecFx32 dir;
     Unk_ov003_0211e1b0_setDir(&dir, 0, -0x17ff, -0xfff);
     Unk_ov003_0211e1b0_setLight(g, 0, &dir);
-    unk_F8 = application->getLayer(0);
-    unk_114.assign("");
-    unk_118 = 0;
+    layer = application->getLayer(0);
+    requestedCar.assign("");
+    requestedLod = 0;
     unk_11C = 2;
-    unk_120 = 0;
-    unk_121 = 1;
-    unk_124 = 0x37000;
-    unk_128 = 0;
-    unk_12C = 0;
-    unk_130 = 0;
-    unk_108.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0)));
-    unk_108.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1)));
-    unk_108.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 2)));
+    loadPending = 0;
+    firstLoad = 1;
+    fov = 0x37000;
+    cameraAngle = 0;
+    cameraHeight = 0;
+    targetHeight = 0;
+    carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0)));
+    carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1)));
+    carNames.push_back(Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 2)));
     onSelectionChanged(selected);
 }
 
@@ -236,28 +236,28 @@ void ShopSkinListScreen::leave(int arg) {
         break;
     default: {
         std::string none;
-        unk_FC.swap(none);
+        modelPath.swap(none);
         std::vector<Unk_020069b8> names;
-        unk_108.swap(names);
-        if (unk_F8 != 0) {
-            unk_F8->removeVisual(unk_F4);
-            Layer* l = unk_F8;
+        carNames.swap(names);
+        if (layer != 0) {
+            layer->removeVisual(model);
+            Layer* l = layer;
             l->viewportX1 = 0;
             l->viewportY1 = 0;
             l->viewportX2 = 255;
             l->viewportY2 = 191;
             fx32 aspect = FX_Div(0x100000, 0xc0000);
-            unk_F8->camera->aspect = aspect;
+            layer->camera->aspect = aspect;
         }
-        unk_F8 = 0;
-        unk_F4 = 0;
+        layer = 0;
+        model = 0;
         GraphicsManagerBase* g = graphicsManager;
         g->setCaptureBlend(15, 0);
         g->releaseKeptModels();
         g->releaseAllModels();
         FxColor clear(0, 0, 0, 0);
         g->setClearColor(&clear);
-        g->setDisplayMode(unk_F0);
+        g->setDisplayMode(savedDisplayMode);
         break;
     }
     }
@@ -268,8 +268,8 @@ void ShopSkinListScreen::leave(int arg) {
 //   textures). Was func_0211d940.
 void ShopSkinListScreen::loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin) {
     GraphicsManagerBase* g = graphicsManager;
-    if (unk_F4 != 0) {
-        unk_F8->removeVisual(unk_F4);
+    if (model != 0) {
+        layer->removeVisual(model);
     }
     g->releaseKeptModels();
     g->releaseAllModels();
@@ -279,58 +279,58 @@ void ShopSkinListScreen::loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin) {
     snprintf(path, 0x80, "cars/%s/%d/lod%dshop", name.c_str(), skin, lod);
     snprintf(lod1, 0x80, "cars/%s/%d/lod%d", name.c_str(), skin, 1);
     snprintf(wheel, 0x80, "cars/%s/lwheel", name.c_str());
-    unk_FC = path;
+    modelPath = path;
     if (g->modelExists(NameId<GraphicsNames>(path))) {
-        unk_F4 = new (visual3dPool) Visual3d();
-        ShopBlockListScreen::func_020cff7c(unk_F4, NameId<GraphicsNames>(path));
-        unk_F4->drawOrder = 14;
-        unk_F8->addVisual(unk_F4);
-        unk_F8->sortVisuals();
+        model = new (visual3dPool) Visual3d();
+        ShopBlockListScreen::func_020cff7c(model, NameId<GraphicsNames>(path));
+        model->drawOrder = 14;
+        layer->addVisual(model);
+        layer->sortVisuals();
         g->keepModel(NameId<GraphicsNames>(lod1), 1);
         g->keepModel(NameId<GraphicsNames>(wheel), 1);
         g->loadModel(NameId<GraphicsNames>(path), FALSE);
     } else {
-        unk_F4 = 0;
+        model = 0;
     }
 }
 
 // EVIDENCE: once a frame (vf4): loads the skin asked for when the fade is over, turns the camera around the car and
 //   sets the two lights from it. Was func_0211d634.
 void ShopSkinListScreen::updateSkinView() {
-    if (unk_120 && !brightnessFade->fading) {
-        unk_120 = 0;
-        loadSkinModel(unk_114, unk_118, unk_EC);
-        unk_11C = unk_E8;
+    if (loadPending && !brightnessFade->fading) {
+        loadPending = 0;
+        loadSkinModel(requestedCar, requestedLod, skin);
+        unk_11C = car;
         updateSkinView();
         brightnessFadeToNormal(brightnessFade, 1, 1, 0xf6);
     }
     Camera* cam = application->getLayer(0)->camera;
     VecFx32 eye;
-    eye.x = data_ov003_021218e8[unk_E8].dist;
+    eye.x = data_ov003_021218e8[car].dist;
     eye.y = 0;
     eye.z = 0;
     MtxFx43 m;
-    fx32 a = unk_128;
+    fx32 a = cameraAngle;
     MTX_RotY43(&m, FX_SinIdx(Unk_ov003_0211e1b0_idx(a)), FX_CosIdx(Unk_ov003_0211e1b0_idx(a)));
     MTX_MultVec43(&eye, &m, &eye);
     // REVISIT: a copy of the vector onto itself is in the ROM here, as in the vehicle select.
     eye = eye;
-    eye.y = unk_12C + 0x1333;
-    cam->setFov(unk_124);
+    eye.y = cameraHeight + 0x1333;
+    cam->setFov(fov);
     Unk_ov003_0211e1b0_lookAt(cam, &eye, this);
-    unk_130 = 0;
-    unk_128 += 41;
-    if (unk_130 < 0x800) {
-        unk_130 = 0x800;
+    targetHeight = 0;
+    cameraAngle += 41;
+    if (targetHeight < 0x800) {
+        targetHeight = 0x800;
     }
-    if (unk_128 >= 0x6488) {
-        unk_128 -= 0x6488;
+    if (cameraAngle >= 0x6488) {
+        cameraAngle -= 0x6488;
     }
-    if (unk_128 < 0) {
-        unk_128 += 0x6488;
+    if (cameraAngle < 0) {
+        cameraAngle += 0x6488;
     }
-    fx32 h = unk_12C;
-    unk_12C = h + FX_MulInline(unk_130 - h, 0xf33);
+    fx32 h = cameraHeight;
+    cameraHeight = h + FX_MulInline(targetHeight - h, 0xf33);
     GraphicsManagerBase* g = graphicsManager;
     VecFx32 f;
     Unk_ov003_0211e1b0_setDir(&f, cam->matrix._20, 0, cam->matrix._22);
@@ -344,21 +344,21 @@ void ShopSkinListScreen::updateSkinView() {
     Unk_ov003_0211e1b0_setLightC(g, 1, &d1, 0x59a, 0x59a, 0x59a, 0x59a);
 }
 
-// Asks for the skin of item i of the car unk_E8 (as the car viewer's requestCar).
+// Asks for the skin of item i of the car (car) (as the car viewer's requestCar).
 static inline void Unk_ov003_0211e1b0_ask(ShopSkinListScreen* self, const Unk_020069b8& name, s32 lod, s32 skin) {
-    self->unk_114 = name;
-    self->unk_118 = lod;
-    self->unk_EC = skin;
-    if (!self->unk_121) {
+    self->requestedCar = name;
+    self->requestedLod = lod;
+    self->skin = skin;
+    if (!self->firstLoad) {
         brightnessFadeStart(brightnessFade, 0x1000, 0, 1, 1, 0xf6, 0xf6);
-        self->unk_120 = 1;
+        self->loadPending = 1;
     } else {
-        self->loadSkinModel(self->unk_114, self->unk_118, self->unk_EC);
+        self->loadSkinModel(self->requestedCar, self->requestedLod, self->skin);
     }
-    self->unk_121 = 0;
+    self->firstLoad = 0;
 }
 
 void ShopSkinListScreen::onSelectionChanged(int i) {
-    unk_EC = i + 6;
-    Unk_ov003_0211e1b0_ask(this, unk_108[unk_E8], unk_118, unk_EC);
+    skin = i + 6;
+    Unk_ov003_0211e1b0_ask(this, carNames[car], requestedLod, skin);
 }

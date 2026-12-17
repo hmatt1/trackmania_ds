@@ -1,5 +1,5 @@
 // Trigger (vtable 0x020e1f48, src/unk_020a6050.cpp): a base class with a name and two matrices, the one in use
-// (unk_10) and a copy to go back to (unk_40), and flag bits at 0x7e. Seven of its twelve slots are pure; the class at
+// (matrix) and a copy to go back to (savedMatrix), and flag bits at 0x7e. Seven of its twelve slots are pure; the class at
 // vtable 0x020e1fac (src/unk_020a6b5c.cpp) implements them.
 #ifndef UNK_020A6154_H
 #define UNK_020A6154_H
@@ -12,9 +12,9 @@
 //   (src/unk_ov002_0210f770.cpp), which tests the local player's car against each one every frame (testPoint) and
 //   finds them by name. Was Unk_020a6154.
 struct Trigger {
-    std::string unk_04;
-    MtxFx43 unk_10;
-    MtxFx43 unk_40;
+    std::string name;  // EVIDENCE: the constructor's name ("cp%d", "finish", ...); triggerListFind compares it. Was unk_04.
+    MtxFx43 matrix;  // EVIDENCE: the matrix in use: setMatrix copies into it, setPosition writes its position row; drawDebug is passed it. Was unk_10.
+    MtxFx43 savedMatrix;  // EVIDENCE: the constructor's copy that reset puts back into matrix; TriggerList::moveGroup moves it. Was unk_40.
     s32 playerMask;  // EVIDENCE: triggerListUpdate tests only the players whose bit is set (-1 from the constructor). Was unk_70.
     u16 unk_74;
     s32 insideMask;  // EVIDENCE: testPoint sets bit i when point i comes inside, clears it when it leaves. Was unk_78.
@@ -27,10 +27,10 @@ struct Trigger {
 
     Trigger(const char* name, const MtxFx43* m);
     virtual ~Trigger();
-    // EVIDENCE: writes v into the matrix's position row (unk_10.m[3]); the derived classes pass it on to their plane
+    // EVIDENCE: writes v into the matrix's position row (matrix.m[3]); the derived classes pass it on to their plane
     //   and part. Was vf2.
     virtual void setPosition(const VecFx32* v);
-    // EVIDENCE: copies m into the matrix in use (unk_10). Was vf3.
+    // EVIDENCE: copies m into the matrix in use (matrix). Was vf3.
     virtual void setMatrix(const MtxFx43* m);
     // REVISIT: the parameter is read from the box trigger's (overlay 2), which passes it on to a scale.
     virtual void vf4(fx32 s) = 0;
@@ -43,7 +43,7 @@ struct Trigger {
     virtual void testPoint(int i, const VecFx32* v) = 0;
     // EVIDENCE: triggerListUpdate calls it every frame for every trigger, after testPoint. Was vf7.
     virtual void update() = 0;
-    // EVIDENCE: puts back the saved matrix (unk_40) and the flags (enabled = 1); triggerListReset (race restart) calls
+    // EVIDENCE: puts back the saved matrix (savedMatrix) and the flags (enabled = 1); triggerListReset (race restart) calls
     //   it for every trigger. Was vf8.
     virtual void reset();
     // EVIDENCE: the derived classes draw their plane (TriggerPlane::drawDebug, through DebugDraw); triggerListUpdate calls it

@@ -1372,10 +1372,10 @@ void NetworkNextRaceScreen::updateScreen(int arg) {
     MenuScreen::updateScreen(arg);
     if (!networkLink->isHost()) {
         NetworkGame* g = networkGame;
-        if (g->playerStates[0].unk_18 & 0x80000000) {
+        if (g->playerStates[0].flags & 0x80000000) {
             Unk_020bdbf0_nextPlayer(g);
             Unk_020bdbf0_wait(this, g);
-        } else if (g->playerStates[0].unk_18 & 0x40000000) {
+        } else if (g->playerStates[0].flags & 0x40000000) {
             if (wirelessLayer->isMultiBootChild()) {
                 goTo(63, 2, 1, 2, 1);
             } else {
@@ -1520,7 +1520,7 @@ void NetworkRaceResultScreen::update(int arg) {
 void NetworkRaceResultScreen::updateScreen(int arg) {
     MenuScreen::updateScreen(arg);
     if (!networkLink->isHost()) {
-        if (networkGame->playerStates[0].unk_18 & 0x20000000) {
+        if (networkGame->playerStates[0].flags & 0x20000000) {
             checkMatchWon();
         }
     }

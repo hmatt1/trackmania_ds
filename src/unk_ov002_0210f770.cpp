@@ -29,9 +29,9 @@
 // REVISIT: a view of Trigger: update is called here with the camera player's position, which that header's update
 // does not take.
 struct TriggerView {
-    std::string unk_04;
-    MtxFx43 unk_10;
-    MtxFx43 unk_40;
+    std::string name;  // See src/unk_020a6154.h. Was unk_04.
+    MtxFx43 matrix;  // See src/unk_020a6154.h. Was unk_10.
+    MtxFx43 savedMatrix;  // See src/unk_020a6154.h. Was unk_40.
     s32 playerMask;  // a bit per player
     u16 unk_74;
     s32 insideMask;
@@ -113,9 +113,9 @@ typedef TriggerView* Unk_ov002_0212e518_P;
 // EVIDENCE: the trigger list's arrays (the triggers, each one's previous and next index), as FileLoadRequestSlots.
 //   Was Unk_ov002_0212e518_Arr.
 struct TriggerListSlots {
-    Unk_ov002_0212e518_P* unk_00;
-    s16* unk_04;  // the previous entry
-    s16* unk_08;  // the next entry
+    Unk_ov002_0212e518_P* entries;  // EVIDENCE: the triggers (func_reset makes capacity of them; get returns &entries[index]), as FileLoadRequestSlots. Was unk_00.
+    s16* prev;  // EVIDENCE: each entry's previous entry, -1 free (erase relinks through it), as FileLoadRequestSlots. Was unk_04.
+    s16* next;  // EVIDENCE: each entry's next entry, -1 free (the iterators step through it), as FileLoadRequestSlots. Was unk_08.
 };
 
 // The list's iterator (vtable 0x0212d280), as the file system's (src/unk_020f5720.h).
@@ -129,167 +129,167 @@ struct TriggerListSlots {
 // plain class with a key function it came first, being smaller); what the original had is not known.
 template <class T>
 struct TriggerListIterT {
-    s16 unk_04;
-    TriggerListSlots* unk_08;
+    s16 index;  // EVIDENCE: the entry it is at (get returns slots->entries[index]; next/advance follow slots->next), as SlotListIter. Was unk_04.
+    TriggerListSlots* slots;  // EVIDENCE: the list's arrays (begin/end pass &slots), as SlotListIter. Was unk_08.
     TriggerListIterT(s16 i, TriggerListSlots* a);
     virtual TriggerListIterT next(int);
     virtual TriggerListIterT advance(int n) {
         for (n++; n != 0; n--) {
-            unk_04 = unk_08->unk_08[unk_04];
+            index = slots->next[index];
         }
-        return TriggerListIterT(unk_08->unk_08[unk_04], unk_08);
+        return TriggerListIterT(slots->next[index], slots);
     }
     virtual T* get();
 };
 
 template <class T>
-TriggerListIterT<T>::TriggerListIterT(s16 i, TriggerListSlots* a) : unk_04(i), unk_08(a) {}
+TriggerListIterT<T>::TriggerListIterT(s16 i, TriggerListSlots* a) : index(i), slots(a) {}
 
 template <class T>
 TriggerListIterT<T> TriggerListIterT<T>::next(int) {
-    unk_04 = unk_08->unk_08[unk_04];
-    return TriggerListIterT(unk_08->unk_08[unk_04], unk_08);
+    index = slots->next[index];
+    return TriggerListIterT(slots->next[index], slots);
 }
 
 template <class T>
 T* TriggerListIterT<T>::get() {
-    return &unk_08->unk_00[unk_04];
+    return &slots->entries[index];
 }
 
 typedef TriggerListIterT<Unk_ov002_0212e518_P> TriggerListIter;
 
-// A list of up to unk_00 triggers: unk_04 of them, head unk_08, tail unk_0A, a free entry unk_0C.
+// A list of up to capacity triggers: count of them, from head to tail, and a free entry freeSlot.
 // EVIDENCE: as above: TriggerList's storage (127 slots, linked by index; triggerListAdd pushes into it). Was
 //   Unk_ov002_0212e518_List.
 struct TriggerSlotList {
-    u32 unk_00;
-    u32 unk_04;
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-    TriggerListSlots unk_10;
+    u32 capacity;  // EVIDENCE: the entries the arrays have room for (func_reset's m, 127); push_back fails at count == capacity. Was unk_00.
+    u32 count;  // EVIDENCE: counted up by push_back, down by erase / pop_front; clear pops until 0. Was unk_04.
+    s16 head;  // EVIDENCE: the first entry (begin, pop_front). Was unk_08.
+    s16 tail;  // EVIDENCE: the last entry (push_back links after it). Was unk_0A.
+    s16 freeSlot;  // EVIDENCE: the entry push_back fills next (func_findFree), also end(). Was unk_0C.
+    TriggerListSlots slots;  // EVIDENCE: the entries and their links (func_reset makes them). Was unk_10.
 
     // REVISIT: through a local pointer, as the file system's lists.
     TriggerSlotList() {
         TriggerSlotList* l = this;
-        l->unk_00 = 0;
-        l->unk_04 = 0;
-        l->unk_08 = 0;
-        l->unk_0A = 0;
-        l->unk_0C = 0;
-        l->unk_10.unk_00 = 0;
-        l->unk_10.unk_04 = 0;
-        l->unk_10.unk_08 = 0;
+        l->capacity = 0;
+        l->count = 0;
+        l->head = 0;
+        l->tail = 0;
+        l->freeSlot = 0;
+        l->slots.entries = 0;
+        l->slots.prev = 0;
+        l->slots.next = 0;
     }
     // Room for n entries, all free.
     void func_reset(u32 m) {
-        delete[] unk_10.unk_00;
-        delete[] unk_10.unk_04;
-        delete[] unk_10.unk_08;
-        unk_10.unk_00 = new Unk_ov002_0212e518_P[m];
-        unk_10.unk_04 = new s16[m];
-        unk_10.unk_08 = new s16[m];
+        delete[] slots.entries;
+        delete[] slots.prev;
+        delete[] slots.next;
+        slots.entries = new Unk_ov002_0212e518_P[m];
+        slots.prev = new s16[m];
+        slots.next = new s16[m];
         for (u32 i = 0; i < m; i++) {
-            unk_10.unk_08[i] = -1;
-            unk_10.unk_04[i] = unk_10.unk_08[i];
+            slots.next[i] = -1;
+            slots.prev[i] = slots.next[i];
         }
-        unk_00 = m;
-        unk_04 = 0;
-        unk_08 = 0;
-        unk_0C = unk_08;
-        unk_0A = unk_0C;
+        capacity = m;
+        count = 0;
+        head = 0;
+        freeSlot = head;
+        tail = freeSlot;
     }
-    TriggerListIter begin() { return TriggerListIter(unk_08, &unk_10); }
-    TriggerListIter end() { return TriggerListIter(unk_0C, &unk_10); }
+    TriggerListIter begin() { return TriggerListIter(head, &slots); }
+    TriggerListIter end() { return TriggerListIter(freeSlot, &slots); }
     // REVISIT: defined out of the class, before triggerListAdd (its copy follows that function in the ROM).
     s16 func_findFree(int skip);
 
     bool push_back(const Unk_ov002_0212e518_P& e) {
-        if (unk_04 == unk_00) {
+        if (count == capacity) {
             return false;
         }
         // REVISIT: a statement that makes no code (an assertion?): with it the calls in push_back stay calls (findFree,
         // placement new), as in the ROM.
         ((void)0);
-        Unk_ov002_0212e518_P* n = new (&unk_10.unk_00[unk_0C]) Unk_ov002_0212e518_P(e);
+        Unk_ov002_0212e518_P* n = new (&slots.entries[freeSlot]) Unk_ov002_0212e518_P(e);
         *n = e;
-        if (unk_04 != 0) {
-            unk_10.unk_04[unk_0C] = unk_0A;
+        if (count != 0) {
+            slots.prev[freeSlot] = tail;
         } else {
-            unk_10.unk_04[unk_0C] = -1;
+            slots.prev[freeSlot] = -1;
         }
-        unk_10.unk_08[unk_0A] = unk_0C;
-        unk_0A = unk_0C;
-        unk_0C = func_findFree(unk_0C);
-        unk_10.unk_08[unk_0A] = unk_0C;
-        unk_04++;
+        slots.next[tail] = freeSlot;
+        tail = freeSlot;
+        freeSlot = func_findFree(freeSlot);
+        slots.next[tail] = freeSlot;
+        count++;
         return true;
     }
     TriggerListIter erase(s16 i) {
-        unk_10.unk_00[i].~Unk_ov002_0212e518_P();
-        if (unk_0C == -1) {
-            unk_0C = i;
-            unk_10.unk_08[unk_0A] = unk_0C;
+        slots.entries[i].~Unk_ov002_0212e518_P();
+        if (freeSlot == -1) {
+            freeSlot = i;
+            slots.next[tail] = freeSlot;
         }
-        if (i == unk_0A && unk_04 > 1) {
-            unk_0A = unk_10.unk_04[i];
+        if (i == tail && count > 1) {
+            tail = slots.prev[i];
         }
-        s16 prev = unk_10.unk_04[i];
-        s16 next = unk_10.unk_08[i];
-        unk_10.unk_04[i] = -1;
-        unk_10.unk_08[i] = -1;
-        if (i == unk_08) {
-            unk_08 = next;
-            if (unk_08 == -1) {
-                unk_08 = unk_0C;
+        s16 prev = slots.prev[i];
+        s16 next = slots.next[i];
+        slots.prev[i] = -1;
+        slots.next[i] = -1;
+        if (i == head) {
+            head = next;
+            if (head == -1) {
+                head = freeSlot;
             }
-            if (unk_04 == 1) {
-                unk_0A = unk_08;
+            if (count == 1) {
+                tail = head;
             }
-            unk_10.unk_04[unk_08] = -1;
+            slots.prev[head] = -1;
         }
         if (prev != -1) {
-            unk_10.unk_08[prev] = next;
+            slots.next[prev] = next;
         }
         if (next != -1) {
-            unk_10.unk_04[next] = prev;
+            slots.prev[next] = prev;
         }
-        unk_04--;
-        return TriggerListIter(next, &unk_10);
+        count--;
+        return TriggerListIter(next, &slots);
     }
     void pop_front() {
-        if (unk_04 != 0) {
-            unk_10.unk_00[unk_08].~Unk_ov002_0212e518_P();
-            if (unk_0C == -1) {
-                unk_0C = unk_08;
+        if (count != 0) {
+            slots.entries[head].~Unk_ov002_0212e518_P();
+            if (freeSlot == -1) {
+                freeSlot = head;
             }
-            s16 n = unk_10.unk_08[unk_08];
+            s16 n = slots.next[head];
             if (n == -1) {
-                n = unk_0C;
+                n = freeSlot;
             }
-            if (unk_04 == 1) {
-                unk_0A = n;
+            if (count == 1) {
+                tail = n;
             }
-            unk_10.unk_08[unk_08] = -1;
-            unk_10.unk_04[unk_08] = -1;
-            unk_10.unk_04[n] = -1;
-            if (unk_04 != 1) {
-                unk_10.unk_08[unk_0A] = unk_0C;
+            slots.next[head] = -1;
+            slots.prev[head] = -1;
+            slots.prev[n] = -1;
+            if (count != 1) {
+                slots.next[tail] = freeSlot;
             }
-            unk_08 = n;
-            unk_04--;
+            head = n;
+            count--;
         }
     }
     void clear() {
-        while (unk_04 != 0) {
+        while (count != 0) {
             pop_front();
         }
     }
     ~TriggerSlotList() {
         clear();
-        delete[] unk_10.unk_00;
-        delete[] unk_10.unk_04;
-        delete[] unk_10.unk_08;
+        delete[] slots.entries;
+        delete[] slots.prev;
+        delete[] slots.next;
     }
 };
 
@@ -325,15 +325,15 @@ static const fx32 data_ov002_0212b72c[3] = {0x3000, 0x3800, 0x2000};
 //   hand theirs over (triggerListAdd); each frame triggerListUpdate tests the local player's car against them.
 //   Was Unk_ov002_0212e518.
 struct TriggerList : MovableObjectList {
-    TriggerSlotList unk_04;
+    TriggerSlotList triggers;  // EVIDENCE: the triggers triggerListAdd pushes and every loop here walks (127 slots). Was unk_04.
     std::vector<u32> unk_20;
     std::vector<u32> unk_2C;
     std::vector<CollisionVertex> unk_38;
     u8 unk_44;  // every trigger, also those with unk_7E_3
     s32 unk_48;
     u8 unk_4C;
-    s32 unk_50;  // how many triggers moveGroup leaves where they are
-    u8 unk_54;
+    s32 groupStart;  // EVIDENCE: startGroup stores the trigger count; moveGroup moves only the triggers after that many. Was unk_50.
+    u8 showDebug;  // EVIDENCE: when set triggerListUpdate sets DebugDraw's colour and calls drawDebug on the enabled triggers. Was unk_54.
 
     TriggerList();
     virtual void startGroup();
@@ -354,35 +354,35 @@ TriggerView* triggerListFind(TriggerList* p, const char* name);
 void triggerListAdd(TriggerList* p, TriggerView* t);
 }
 
-TriggerList::TriggerList() : unk_44(0), unk_48(0), unk_4C(0), unk_54(0) {
+TriggerList::TriggerList() : unk_44(0), unk_48(0), unk_4C(0), showDebug(0) {
     unk_20.resize(16);
     for (std::vector<u32>::iterator it = unk_20.begin(); it != unk_20.end(); ++it) {
         *it = 0;
     }
-    unk_04.func_reset(127);
+    triggers.func_reset(127);
     trackObjectSetup->addElement(this);
 }
 
 TriggerList::~TriggerList() {
-    for (TriggerListIter it = unk_04.begin(); it.unk_04 != unk_04.end().unk_04; it.next(0)) {
+    for (TriggerListIter it = triggers.begin(); it.index != triggers.end().index; it.next(0)) {
         delete *it.get();
     }
-    delete[] unk_04.unk_10.unk_00;
-    delete[] unk_04.unk_10.unk_04;
-    delete[] unk_04.unk_10.unk_08;
-    unk_04.unk_10.unk_00 = 0;
-    unk_04.unk_10.unk_04 = 0;
-    unk_04.unk_10.unk_08 = 0;
-    unk_04.unk_00 = 0;
-    unk_04.unk_04 = 0;
+    delete[] triggers.slots.entries;
+    delete[] triggers.slots.prev;
+    delete[] triggers.slots.next;
+    triggers.slots.entries = 0;
+    triggers.slots.prev = 0;
+    triggers.slots.next = 0;
+    triggers.capacity = 0;
+    triggers.count = 0;
     trackObjectSetup->removeElement(this);
     poolRelease(&FinishLineTriggerPool<0>::s_pool);
     poolRelease(&CheckpointTriggerPool<0>::s_pool);
 }
 
 s16 TriggerSlotList::func_findFree(int skip) {
-    for (u32 i = 0; i < unk_00; i++) {
-        if (unk_10.unk_08[i] == -1 && unk_10.unk_04[i] == -1 && i != skip) {
+    for (u32 i = 0; i < capacity; i++) {
+        if (slots.next[i] == -1 && slots.prev[i] == -1 && i != skip) {
             return i;
         }
     }
@@ -392,19 +392,19 @@ s16 TriggerSlotList::func_findFree(int skip) {
 // EVIDENCE: appends the trigger to the list; CameraTriggerHandler::create, the challenge handlers and
 //   raceTrackMakeCheckpoints/MakeFinishLine call it with each trigger they make. Was func_ov002_02110230.
 extern "C" void triggerListAdd(TriggerList* p, TriggerView* t) {
-    p->unk_04.push_back(t);
+    p->triggers.push_back(t);
 }
 
 template TriggerListIter TriggerListIter::next(int);
 
 template Unk_ov002_0212e518_P* TriggerListIter::get();
 
-// EVIDENCE: the first trigger whose name (unk_04) equals name; RaceState::onFinishLine looks up "cp%d" with it.
+// EVIDENCE: the first trigger whose name equals name; RaceState::onFinishLine looks up "cp%d" with it.
 //   Was func_ov002_0211015c.
 extern "C" TriggerView* triggerListFind(TriggerList* p, const char* name) {
-    for (TriggerListIter it = p->unk_04.begin(); it.unk_04 != p->unk_04.end().unk_04; it.advance(0)) {
+    for (TriggerListIter it = p->triggers.begin(); it.index != p->triggers.end().index; it.advance(0)) {
         TriggerView* e = *it.get();
-        if (strcmp(e->unk_04.c_str(), name) == 0) {
+        if (strcmp(e->name.c_str(), name) == 0) {
             return e;
         }
     }
@@ -414,7 +414,7 @@ extern "C" TriggerView* triggerListFind(TriggerList* p, const char* name) {
 // EVIDENCE: calls every trigger's resetPoint with a player index and position; Player::load, placeAtStart and
 //   reset call it with the player's index and start position. Was func_ov002_021100e0.
 extern "C" void triggerListResetPoint(TriggerList* p, s32 a, VecFx32* pos) {
-    for (TriggerListIter it = p->unk_04.begin(); it.unk_04 != p->unk_04.end().unk_04; it.advance(0)) {
+    for (TriggerListIter it = p->triggers.begin(); it.index != p->triggers.end().index; it.advance(0)) {
         (*it.get())->resetPoint(a, pos);
     }
 }
@@ -426,7 +426,7 @@ extern "C" void triggerListUpdate(TriggerList* p) {
     PlayerManager* players = playerManager;
     s32 n = players->players.size();
     Unk_ov002_0212e518_Vec cam = POS(getPlayerCarMatrix((Unk_ov002_0212e518_Player*)playerManagerGetLocalPlayer(players)));
-    if (p->unk_54) {
+    if (p->showDebug) {
         if (debugDraw == 0) {
             debugDraw = new DebugDraw();
         }
@@ -442,7 +442,7 @@ extern "C" void triggerListUpdate(TriggerList* p) {
         list[i] = (Unk_ov002_0212e518_Player*)players->players[i];
     }
     s32 local = raceTrackGetFollowedPlayer(raceTrack);
-    for (TriggerListIter it = p->unk_04.begin(); it.unk_04 != p->unk_04.end().unk_04; it.next(0)) {
+    for (TriggerListIter it = p->triggers.begin(); it.index != p->triggers.end().index; it.next(0)) {
         TriggerView* e = *it.get();
         if (p->unk_44 == 0 && e->unk_7E_3) {
             continue;
@@ -473,8 +473,8 @@ extern "C" void triggerListUpdate(TriggerList* p) {
             }
         }
         e->update(&cam);
-        if (p->unk_54 && e->enabled && e->isDebugDrawn()) {
-            e->drawDebug(&e->unk_10);
+        if (p->showDebug && e->enabled && e->isDebugDrawn()) {
+            e->drawDebug(&e->matrix);
         }
     }
 }
@@ -482,14 +482,14 @@ extern "C" void triggerListUpdate(TriggerList* p) {
 // EVIDENCE: resets every trigger (reset), then deletes the ones marked (unk_7E_1); the race restart
 //   (src/unk_ov002_021134b8.cpp) calls it. Was func_ov002_0210fc08.
 extern "C" void triggerListReset(TriggerList* p) {
-    for (TriggerListIter it = p->unk_04.begin(); it.unk_04 != p->unk_04.end().unk_04; it.next(0)) {
+    for (TriggerListIter it = p->triggers.begin(); it.index != p->triggers.end().index; it.next(0)) {
         (*it.get())->reset();
     }
-    TriggerListIter it = p->unk_04.begin();
-    while (it.unk_04 != p->unk_04.end().unk_04) {
+    TriggerListIter it = p->triggers.begin();
+    while (it.index != p->triggers.end().index) {
         TriggerView* e = *it.get();
         if (e->unk_7E_1) {
-            it = p->unk_04.erase(it.unk_04);
+            it = p->triggers.erase(it.index);
             delete e;
         } else {
             it.next(0);
@@ -502,10 +502,10 @@ template TriggerListIter::TriggerListIterT(s16 i, TriggerListSlots* a);
 // EVIDENCE: deletes every trigger and empties the list; RaceState::restart calls it before raceTrackMakeFinishLines/
 //   MakeCheckpoints make them again. Was func_ov002_0210faa0.
 extern "C" void triggerListClear(TriggerList* p) {
-    TriggerListIter it = p->unk_04.begin();
-    while (it.unk_04 != p->unk_04.end().unk_04) {
+    TriggerListIter it = p->triggers.begin();
+    while (it.index != p->triggers.end().index) {
         TriggerView* e = *it.get();
-        it = p->unk_04.erase(it.unk_04);
+        it = p->triggers.erase(it.index);
         delete e;
     }
 }
@@ -514,52 +514,52 @@ extern "C" void triggerListClear(TriggerList* p) {
 // EVIDENCE: records the trigger count; moveGroup moves only the triggers added after it. Was vf0.
 // NOTE: slots 0..2 of MovableObjectList; no caller of them is known yet (trackObjectSetup's list holds TriggerList).
 void TriggerList::startGroup() {
-    unk_50 = unk_04.unk_04;
+    groupStart = triggers.count;
 }
 
 // Sorts the triggers by address.
 inline void Unk_ov002_0212e518_sort(TriggerSlotList* l) {
-    if (l->unk_04 == 0) {
+    if (l->count == 0) {
         return;
     }
-    if (l->unk_04 == 1) {
+    if (l->count == 1) {
         return;
     }
-    for (u32 i = 0; i < l->unk_04 - 1; i++) {
-        s16 idx = l->unk_08;
-        for (s16 j = l->unk_04 - 1 - i; j > 0; j--) {
-            Unk_ov002_0212e518_P* a = &l->unk_10.unk_00[idx];
-            if (l->unk_10.unk_00[l->unk_10.unk_08[idx]] < *a) {
+    for (u32 i = 0; i < l->count - 1; i++) {
+        s16 idx = l->head;
+        for (s16 j = l->count - 1 - i; j > 0; j--) {
+            Unk_ov002_0212e518_P* a = &l->slots.entries[idx];
+            if (l->slots.entries[l->slots.next[idx]] < *a) {
                 Unk_ov002_0212e518_P t;
                 memcpy(&t, a, sizeof(t));
-                memcpy(&l->unk_10.unk_00[idx], &l->unk_10.unk_00[l->unk_10.unk_08[idx]], sizeof(t));
-                memcpy(&l->unk_10.unk_00[l->unk_10.unk_08[idx]], &t, sizeof(t));
+                memcpy(&l->slots.entries[idx], &l->slots.entries[l->slots.next[idx]], sizeof(t));
+                memcpy(&l->slots.entries[l->slots.next[idx]], &t, sizeof(t));
             }
-            idx = l->unk_10.unk_08[idx];
+            idx = l->slots.next[idx];
         }
     }
 }
 
 // EVIDENCE: sorts the triggers by address (Unk_ov002_0212e518_sort). Was vf1.
 void TriggerList::sort() {
-    Unk_ov002_0212e518_sort(&unk_04);
+    Unk_ov002_0212e518_sort(&triggers);
 }
 
 // Moves the triggers added since startGroup by m (and sorts them all when asked).
 // EVIDENCE: as above: concatenates m to each new trigger's saved matrix and resets it. Was vf2.
 void TriggerList::moveGroup(const MtxFx43* m, BOOL sort) {
     s32 n = 0;
-    for (TriggerListIter it = unk_04.begin(); it.unk_04 != unk_04.end().unk_04; it.next(0), n++) {
-        if (n >= unk_50) {
+    for (TriggerListIter it = triggers.begin(); it.index != triggers.end().index; it.next(0), n++) {
+        if (n >= groupStart) {
             MtxFx43 t;
-            MI_CpuCopyFast(&(*it.get())->unk_40, &t, sizeof(MtxFx43));
+            MI_CpuCopyFast(&(*it.get())->savedMatrix, &t, sizeof(MtxFx43));
             MTX_Concat43(&t, m, &t);
-            MI_CpuCopyFast(&t, &(*it.get())->unk_40, sizeof(MtxFx43));
+            MI_CpuCopyFast(&t, &(*it.get())->savedMatrix, sizeof(MtxFx43));
             (*it.get())->reset();
         }
     }
     if (sort) {
-        Unk_ov002_0212e518_sort(&unk_04);
+        Unk_ov002_0212e518_sort(&triggers);
     }
 }
 

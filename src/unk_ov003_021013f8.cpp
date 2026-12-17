@@ -97,21 +97,21 @@ void getChallengeName(char* buf, int size, s32 mode, s32 diff, int i, s32 env);
 
 // ---- the unit ----
 
-// The times of a challenge (unk_180): the gold, silver and bronze ghosts' and the best (race, read from the ghosts'
+// The times of a challenge (challengeTimes): the gold, silver and bronze ghosts' and the best (race, read from the ghosts'
 // files and the third save table) or the medals' (puzzle and platform, the progression tables'), or the points
 // needed and made (mode 8).
 // EVIDENCE: as above, one per challenge (readChallengeTimes fills them, onSelectionChanged shows them). Was
 //   Unk_ov003_02103314_Rec.
 struct ChallengeTimes {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    u32 unk_14;
-    u32 unk_18;
-    u32 unk_1C;
-    u32 unk_20;
+    s32 goldTime;  // EVIDENCE: race: readGhostTime(.., 2); puzzle: getPuzzleMedalTargets' gold; shown by the gold icon (0x87); a best under it ranks 0. Was unk_00.
+    s32 silverTime;  // EVIDENCE: readGhostTime(.., 1) / the silver target; shown by the silver icon (0x86); rank 1. Was unk_04.
+    s32 bronzeTime;  // EVIDENCE: readGhostTime(.., 0) / the bronze target; shown by the bronze icon (0x85); rank 2. Was unk_08.
+    s32 bestTime;  // EVIDENCE: getRaceBestTime / getPuzzleBestTime; bestText shows it, ranked against the three. Was unk_0C.
+    s32 unk_10;  // NOTE: not read or written here.
+    u32 goldRetries;  // EVIDENCE: platform (mode 8): getPlatformMedalTargets' gold; a best at or under it ranks 0. Was unk_14.
+    u32 silverRetries;  // EVIDENCE: platform: the silver target; rank 1. Was unk_18.
+    u32 bronzeRetries;  // EVIDENCE: platform: the bronze target; rank 2. Was unk_1C.
+    u32 bestRetries;  // EVIDENCE: platform: getPlatformBestRetries (0xff none, shown "--"). Was unk_20.
 };
 
 // constructor 0x02103314; vtable 0x0212270c.
@@ -125,16 +125,16 @@ struct ChallengeTimes {
 //   vf29 (the fifth challenge locked: "LockedGenericMessage", "LockedRequirementPurchase"), showLockedMessage
 //   vf30 (the others: the medals needed), both into MessageScreen.
 struct ChallengeSelectScreen : FrontEndMenuScreen {
-    char unk_E8[5][30];                  // the challenges' names (getChallengeName)
-    ChallengeTimes unk_180[5];  // their times (readChallengeTimes)
-    Unk_Ptr<MenuNode> unk_234;      // the medal sprites 0x85, 0x86, 0x87 and the player's 0xa0
-    Unk_Ptr<MenuNode> unk_238;
-    Unk_Ptr<MenuNode> unk_23C;
-    Unk_Ptr<MenuNode> unk_240;
-    Unk_Ptr<TextNode> unk_244;  // their times
-    Unk_Ptr<TextNode> unk_248;
-    Unk_Ptr<TextNode> unk_24C;
-    Unk_Ptr<TextNode> unk_250;
+    char challengeNames[5][30];  // EVIDENCE: makeItems fills them with getChallengeName and names the items by them. Was unk_E8.
+    ChallengeTimes challengeTimes[5];  // EVIDENCE: readChallengeTimes fills one per challenge; onSelectionChanged shows the item's. Was unk_180.
+    Unk_Ptr<MenuNode> bronzeIcon;  // EVIDENCE: makeMedalNodes' sprite 0x85, beside bronzeText (bronzeTime/bronzeRetries). Was unk_234.
+    Unk_Ptr<MenuNode> silverIcon;  // EVIDENCE: sprite 0x86, beside silverText. Was unk_238.
+    Unk_Ptr<MenuNode> goldIcon;  // EVIDENCE: sprite 0x87 (the gold icon, 135), beside goldText. Was unk_23C.
+    Unk_Ptr<MenuNode> bestIcon;  // EVIDENCE: sprite 0xa0, the player's, beside bestText. Was unk_240.
+    Unk_Ptr<TextNode> bronzeText;  // EVIDENCE: onSelectionChanged writes bronzeRetries (mode 8) or bronzeTime into it. Was unk_244.
+    Unk_Ptr<TextNode> silverText;  // EVIDENCE: silverRetries or silverTime. Was unk_248.
+    Unk_Ptr<TextNode> goldText;  // EVIDENCE: goldRetries or goldTime. Was unk_24C.
+    Unk_Ptr<TextNode> bestText;  // EVIDENCE: bestRetries or bestTime. Was unk_250.
     Unk_Ptr<TextNode> unk_254;
 
     ChallengeSelectScreen(u32 index);
@@ -186,15 +186,15 @@ static inline const char* Unk_ov003_021013f8_text(const char* name) {
 
 ChallengeSelectScreen::ChallengeSelectScreen(u32 index) : FrontEndMenuScreen(index) {
     useWidestText = 1;
-    unk_244 = 0;
-    unk_248 = 0;
-    unk_24C = 0;
-    unk_250 = 0;
+    bronzeText = 0;
+    silverText = 0;
+    goldText = 0;
+    bestText = 0;
     unk_254 = 0;
-    unk_234 = 0;
-    unk_238 = 0;
-    unk_23C = 0;
-    unk_240 = 0;
+    bronzeIcon = 0;
+    silverIcon = 0;
+    goldIcon = 0;
+    bestIcon = 0;
 }
 
 void ChallengeSelectScreen::enter(int arg) {
@@ -211,15 +211,15 @@ void ChallengeSelectScreen::enter(int arg) {
 }
 
 void ChallengeSelectScreen::leave(int arg) {
-    unk_244 = 0;
-    unk_248 = 0;
-    unk_24C = 0;
-    unk_250 = 0;
+    bronzeText = 0;
+    silverText = 0;
+    goldText = 0;
+    bestText = 0;
     unk_254 = 0;
-    unk_234 = 0;
-    unk_238 = 0;
-    unk_23C = 0;
-    unk_240 = 0;
+    bronzeIcon = 0;
+    silverIcon = 0;
+    goldIcon = 0;
+    bestIcon = 0;
     FrontEndMenuScreen::leave(arg);
 }
 
@@ -246,12 +246,12 @@ void ChallengeSelectScreen::addChallengeItem(FrontEndMenuItems* items, u32 i) {
     Progression* g = progression;
     // REVISIT: the first name written as the row's offset and the others as rows: the ROM forms the address at each
     // use and shares only the multiply; written alike, the three were one value. What the original had is not known.
-    getChallengeName((char*)unk_E8 + i * 30, 30, menuStateGetRaceMode(o), menuStateGetDifficulty(o), i, menuStateGetEnvironment(o));
+    getChallengeName((char*)challengeNames + i * 30, 30, menuStateGetRaceMode(o), menuStateGetDifficulty(o), i, menuStateGetEnvironment(o));
     if (isLocked(g, menuStateGetRaceMode(o), menuStateGetDifficulty(o), i, menuStateGetEnvironment(o))) {
-        items->push_back(FrontEndMenuItem(unk_E8[i], 0x95, 2, 0, 0, 0));
+        items->push_back(FrontEndMenuItem(challengeNames[i], 0x95, 2, 0, 0, 0));
         return;
     }
-    FrontEndMenuItem item(unk_E8[i], next, 2, 0, 0, 0);
+    FrontEndMenuItem item(challengeNames[i], next, 2, 0, 0, 0);
     SaveTables* q = saveTables;
     ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
     u8 r = rec->getMedals(menuStateGetRaceMode(o), menuStateGetEnvironment(o), menuStateGetDifficulty(o), i);
@@ -309,101 +309,101 @@ void ChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 void ChallengeSelectScreen::onSelectionChanged(int i) {
     char buf[12];
     if (menuItems[i].target == 0x95) {
-        unk_234->setVisible(0);
-        unk_238->setVisible(0);
-        unk_23C->setVisible(0);
-        unk_240->setVisible(0);
-        if (unk_244.ptr != 0) {
-            unk_244->setText("");
+        bronzeIcon->setVisible(0);
+        silverIcon->setVisible(0);
+        goldIcon->setVisible(0);
+        bestIcon->setVisible(0);
+        if (bronzeText.ptr != 0) {
+            bronzeText->setText("");
         }
-        if (unk_248.ptr != 0) {
-            unk_248->setText("");
+        if (silverText.ptr != 0) {
+            silverText->setText("");
         }
-        if (unk_24C.ptr != 0) {
-            unk_24C->setText("");
+        if (goldText.ptr != 0) {
+            goldText->setText("");
         }
-        if (unk_250.ptr != 0) {
-            unk_250->setText("");
+        if (bestText.ptr != 0) {
+            bestText->setText("");
         }
         return;
     }
-    unk_234->setVisible(1);
-    unk_238->setVisible(1);
-    unk_23C->setVisible(1);
-    unk_240->setVisible(1);
+    bronzeIcon->setVisible(1);
+    silverIcon->setVisible(1);
+    goldIcon->setVisible(1);
+    bestIcon->setVisible(1);
     MenuState* o = menuState;
     if (menuStateGetRaceMode(o) == 8) {
-        if (unk_180[i].unk_1C == 0xff) {
+        if (challengeTimes[i].bronzeRetries == 0xff) {
             formatString(buf, 12, "--");
         } else {
-            formatString(buf, 12, "%u", unk_180[i].unk_1C);
+            formatString(buf, 12, "%u", challengeTimes[i].bronzeRetries);
         }
     } else {
-        formatTime(unk_180[i].unk_08, buf);
+        formatTime(challengeTimes[i].bronzeTime, buf);
     }
-    if (unk_244.ptr != 0) {
-        unk_244->setText(buf);
+    if (bronzeText.ptr != 0) {
+        bronzeText->setText(buf);
     }
     if (menuStateGetRaceMode(o) == 8) {
-        if (unk_180[i].unk_18 == 0xff) {
+        if (challengeTimes[i].silverRetries == 0xff) {
             formatString(buf, 12, "--");
         } else {
-            formatString(buf, 12, "%u", unk_180[i].unk_18);
+            formatString(buf, 12, "%u", challengeTimes[i].silverRetries);
         }
     } else {
-        formatTime(unk_180[i].unk_04, buf);
+        formatTime(challengeTimes[i].silverTime, buf);
     }
-    if (unk_248.ptr != 0) {
-        unk_248->setText(buf);
+    if (silverText.ptr != 0) {
+        silverText->setText(buf);
     }
     if (menuStateGetRaceMode(o) == 8) {
-        if (unk_180[i].unk_14 == 0xff) {
+        if (challengeTimes[i].goldRetries == 0xff) {
             formatString(buf, 12, "--");
         } else {
-            formatString(buf, 12, "%u", unk_180[i].unk_14);
+            formatString(buf, 12, "%u", challengeTimes[i].goldRetries);
         }
     } else {
-        formatTime(unk_180[i].unk_00, buf);
+        formatTime(challengeTimes[i].goldTime, buf);
     }
-    if (unk_24C.ptr != 0) {
-        unk_24C->setText(buf);
+    if (goldText.ptr != 0) {
+        goldText->setText(buf);
     }
     int rank;
     if (menuStateGetRaceMode(o) == 8) {
-        if (unk_180[i].unk_20 == 0xff) {
+        if (challengeTimes[i].bestRetries == 0xff) {
             formatString(buf, 12, "--");
         } else {
-            formatString(buf, 12, "%u", unk_180[i].unk_20);
+            formatString(buf, 12, "%u", challengeTimes[i].bestRetries);
         }
-        u32 v = unk_180[i].unk_20;
+        u32 v = challengeTimes[i].bestRetries;
         if (v == 0xff) {
             rank = 3;
-        } else if (v <= unk_180[i].unk_14) {
+        } else if (v <= challengeTimes[i].goldRetries) {
             rank = 0;
-        } else if (v <= unk_180[i].unk_18) {
+        } else if (v <= challengeTimes[i].silverRetries) {
             rank = 1;
-        } else if (v <= unk_180[i].unk_1C) {
+        } else if (v <= challengeTimes[i].bronzeRetries) {
             rank = 2;
         } else {
             rank = 3;
         }
     } else {
-        formatTime(unk_180[i].unk_0C, buf);
-        s32 t = unk_180[i].unk_0C;
+        formatTime(challengeTimes[i].bestTime, buf);
+        s32 t = challengeTimes[i].bestTime;
         if (t == 0) {
             rank = 3;
-        } else if (t < unk_180[i].unk_00) {
+        } else if (t < challengeTimes[i].goldTime) {
             rank = 0;
-        } else if (t < unk_180[i].unk_04) {
+        } else if (t < challengeTimes[i].silverTime) {
             rank = 1;
-        } else if (t < unk_180[i].unk_08) {
+        } else if (t < challengeTimes[i].bronzeTime) {
             rank = 2;
         } else {
             rank = 3;
         }
     }
-    if (unk_250.ptr != 0) {
-        unk_250->setText(buf);
+    if (bestText.ptr != 0) {
+        bestText->setText(buf);
     }
     fx32 x;
     fx32 y;
@@ -415,46 +415,46 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
         y = data_ov003_02126df0.y;
     }
     if (rank == 0) {
-        if (unk_240.ptr != 0) {
-            unk_240->moveTo(x, y - FX32_CONST(19), 0);
+        if (bestIcon.ptr != 0) {
+            bestIcon->moveTo(x, y - FX32_CONST(19), 0);
         }
-        if (unk_250.ptr != 0) {
-            unk_250->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
+        if (bestText.ptr != 0) {
+            bestText->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
         }
         y += FX32_CONST(25);
     }
-    unk_23C->moveTo(x, y, 0);
-    unk_24C->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
+    goldIcon->moveTo(x, y, 0);
+    goldText->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
     y += FX32_CONST(25);
     if (rank == 1) {
-        if (unk_240.ptr != 0) {
-            unk_240->moveTo(x, y - FX32_CONST(19), 0);
+        if (bestIcon.ptr != 0) {
+            bestIcon->moveTo(x, y - FX32_CONST(19), 0);
         }
-        if (unk_250.ptr != 0) {
-            unk_250->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
+        if (bestText.ptr != 0) {
+            bestText->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
         }
         y += FX32_CONST(25);
     }
-    unk_238->moveTo(x, y, 0);
-    unk_248->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
+    silverIcon->moveTo(x, y, 0);
+    silverText->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
     y += FX32_CONST(25);
     if (rank == 2) {
-        if (unk_240.ptr != 0) {
-            unk_240->moveTo(x, y - FX32_CONST(19), 0);
+        if (bestIcon.ptr != 0) {
+            bestIcon->moveTo(x, y - FX32_CONST(19), 0);
         }
-        if (unk_250.ptr != 0) {
-            unk_250->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
+        if (bestText.ptr != 0) {
+            bestText->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
         }
         y += FX32_CONST(25);
     }
-    unk_234->moveTo(x, y, 0);
-    unk_244->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
+    bronzeIcon->moveTo(x, y, 0);
+    bronzeText->moveTo(x + FX32_CONST(24), y - 0x4fff, 0);
     if (rank == 3) {
-        if (unk_240.ptr != 0) {
-            unk_240->moveTo(x, y + FX32_CONST(6), 0);
+        if (bestIcon.ptr != 0) {
+            bestIcon->moveTo(x, y + FX32_CONST(6), 0);
         }
-        if (unk_250.ptr != 0) {
-            unk_250->moveTo(x + FX32_CONST(24), y + 0x14001, 0);
+        if (bestText.ptr != 0) {
+            bestText->moveTo(x + FX32_CONST(24), y + 0x14001, 0);
         }
     }
 }
@@ -711,16 +711,16 @@ void ChallengeSelectScreen::readChallengeTimes() {
     s32 n = getChallengeCount(menuStateGetRaceMode(o), menuStateGetDifficulty(o));
     for (u32 i = 0; (int)i < n; i++) {
         if (menuStateGetRaceMode(o) == 8) {
-            getPlatformMedalTargets(g, &unk_180[i].unk_14, &unk_180[i].unk_18, &unk_180[i].unk_1C, 8, diff, i);
-            unk_180[i].unk_20 = rec->getPlatformBestRetries(8, diff, (u8)i);
+            getPlatformMedalTargets(g, &challengeTimes[i].goldRetries, &challengeTimes[i].silverRetries, &challengeTimes[i].bronzeRetries, 8, diff, i);
+            challengeTimes[i].bestRetries = rec->getPlatformBestRetries(8, diff, (u8)i);
         } else if (menuStateGetRaceMode(o) == 1) {
-            unk_180[i].unk_00 = readGhostTime(env, diff, (u8)i, 2);
-            unk_180[i].unk_04 = readGhostTime(env, diff, (u8)i, 1);
-            unk_180[i].unk_08 = readGhostTime(env, diff, (u8)i, 0);
-            unk_180[i].unk_0C = rec->getRaceBestTime(env, diff, i);
+            challengeTimes[i].goldTime = readGhostTime(env, diff, (u8)i, 2);
+            challengeTimes[i].silverTime = readGhostTime(env, diff, (u8)i, 1);
+            challengeTimes[i].bronzeTime = readGhostTime(env, diff, (u8)i, 0);
+            challengeTimes[i].bestTime = rec->getRaceBestTime(env, diff, i);
         } else if (menuStateGetRaceMode(o) == 7) {
-            getPuzzleMedalTargets(g, &unk_180[i].unk_00, &unk_180[i].unk_04, &unk_180[i].unk_08, 7, diff, (u8)i);
-            unk_180[i].unk_0C = rec->getPuzzleBestTime(diff, (u8)i);
+            getPuzzleMedalTargets(g, &challengeTimes[i].goldTime, &challengeTimes[i].silverTime, &challengeTimes[i].bronzeTime, 7, diff, (u8)i);
+            challengeTimes[i].bestTime = rec->getPuzzleBestTime(diff, (u8)i);
         }
     }
 }
@@ -795,22 +795,22 @@ void ChallengeSelectScreen::makeMedalNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         x = data_ov003_02126df0.x;
         y = data_ov003_02126df0.y;
     }
-    unk_23C = makeEntryNode(m.p, 0x87, Unk_Vec2(x, y));
-    a.ptr->addNode(unk_23C);
-    unk_24C = makeText(m.p, "", x + FX32_CONST(24), y - 0x4fff, 0, 0, 0, FX32_CONST(252));
-    a.ptr->addNode(toNodePtr(unk_24C.ptr));
-    unk_238 = makeEntryNode(m.p, 0x86, Unk_Vec2(x, y + FX32_CONST(25)));
-    a.ptr->addNode(unk_238);
-    unk_248 = makeText(m.p, "", x + FX32_CONST(24), y + 0x14001, 0, 0, 0, FX32_CONST(252));
-    a.ptr->addNode(toNodePtr(unk_248.ptr));
-    unk_234 = makeEntryNode(m.p, 0x85, Unk_Vec2(x, y + FX32_CONST(50)));
-    a.ptr->addNode(unk_234);
-    unk_244 = makeText(m.p, "", x + FX32_CONST(24), y + 0x2d001, 0, 0, 0, FX32_CONST(252));
-    a.ptr->addNode(toNodePtr(unk_244.ptr));
-    unk_240 = makeEntryNode(m.p, 0xa0, Unk_Vec2(x, y + FX32_CONST(56)));
-    a.ptr->addNode(unk_240);
-    unk_250 = makeText(m.p, "", x + FX32_CONST(24), y + 0x46001, 0, 0, 0, FX32_CONST(252));
-    a.ptr->addNode(toNodePtr(unk_250.ptr));
+    goldIcon = makeEntryNode(m.p, 0x87, Unk_Vec2(x, y));
+    a.ptr->addNode(goldIcon);
+    goldText = makeText(m.p, "", x + FX32_CONST(24), y - 0x4fff, 0, 0, 0, FX32_CONST(252));
+    a.ptr->addNode(toNodePtr(goldText.ptr));
+    silverIcon = makeEntryNode(m.p, 0x86, Unk_Vec2(x, y + FX32_CONST(25)));
+    a.ptr->addNode(silverIcon);
+    silverText = makeText(m.p, "", x + FX32_CONST(24), y + 0x14001, 0, 0, 0, FX32_CONST(252));
+    a.ptr->addNode(toNodePtr(silverText.ptr));
+    bronzeIcon = makeEntryNode(m.p, 0x85, Unk_Vec2(x, y + FX32_CONST(50)));
+    a.ptr->addNode(bronzeIcon);
+    bronzeText = makeText(m.p, "", x + FX32_CONST(24), y + 0x2d001, 0, 0, 0, FX32_CONST(252));
+    a.ptr->addNode(toNodePtr(bronzeText.ptr));
+    bestIcon = makeEntryNode(m.p, 0xa0, Unk_Vec2(x, y + FX32_CONST(56)));
+    a.ptr->addNode(bestIcon);
+    bestText = makeText(m.p, "", x + FX32_CONST(24), y + 0x46001, 0, 0, 0, FX32_CONST(252));
+    a.ptr->addNode(toNodePtr(bestText.ptr));
 }
 
 // The race screen (the top background by the environment).

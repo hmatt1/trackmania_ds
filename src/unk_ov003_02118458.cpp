@@ -4,7 +4,7 @@
 // The shop's block lists: three classes derived from the main module's ShopBlockListScreen (src/unk_020d0734.h), one per
 // environment, which 0x02042b70 creates (src/unk_02042a10.cpp): ShopBlocksStadiumScreen (index 0x7e, the stadium's
 // blocks), ShopBlocksDesertScreen (0x7f, the desert's) and ShopBlocksRallyScreen (0x80, the rally's). The constructor sets
-// the environment (unk_E8); vf25 adds the environment's blocks (progression's count, the base's vf28 of kind 1)
+// the environment (environment, was unk_E8); vf25 adds the environment's blocks (progression's count, the base's vf28 of kind 1)
 // and goes back to the shop's environment menu (0x7b); vf27 is the title "ShopBlocksButton". onLButton makes the next
 // environment the menu state's and goes to its block list; onRButton goes to the screen 0x84..0x86 of the same
 // environment.
@@ -82,7 +82,7 @@ struct ShopBlocksRallyScreen : ShopBlockListScreen {
 #include <nitro/codereset.h>
 
 ShopBlocksStadiumScreen::ShopBlocksStadiumScreen() : ShopBlockListScreen(0x7e) {
-    unk_E8 = 0;
+    environment = 0;
 }
 
 ShopBlocksStadiumScreen::~ShopBlocksStadiumScreen() {}
@@ -108,7 +108,7 @@ void ShopBlocksStadiumScreen::onLButton() {
 }
 
 ShopBlocksDesertScreen::ShopBlocksDesertScreen() : ShopBlockListScreen(0x7f) {
-    unk_E8 = 1;
+    environment = 1;
 }
 
 ShopBlocksDesertScreen::~ShopBlocksDesertScreen() {}
@@ -134,7 +134,7 @@ void ShopBlocksDesertScreen::onLButton() {
 }
 
 ShopBlocksRallyScreen::ShopBlocksRallyScreen() : ShopBlockListScreen(0x80) {
-    unk_E8 = 2;
+    environment = 2;
 }
 
 ShopBlocksRallyScreen::~ShopBlocksRallyScreen() {}

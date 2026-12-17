@@ -22,10 +22,10 @@ void NNS_G2dGetUnpackedBGCharacterData(void* data, void** chr);
 // EVIDENCE: load reads "graphics/2dsprites/<language>/<name>.ncgr" (NNS_G2dGetUnpackedBGCharacterData).
 //   Was Unk_020e0b44.
 struct SpriteCharacters : FileResource<SpriteNames> {
-    void* unk_14;
-    u8* unk_18;
+    void* characterData;  // EVIDENCE: NNS_G2dGetUnpackedBGCharacterData(fileData, &characterData) sets it; freeFileData clears it. Was unk_14.
+    u8* fileData;  // EVIDENCE: the .ncgr file load reads; freeFileData delete[]s it. Was unk_18.
 
-    SpriteCharacters() : unk_14(0), unk_18(0) {}
+    SpriteCharacters() : characterData(0), fileData(0) {}
     virtual ~SpriteCharacters();
     virtual void onFirstUser();
     virtual void onLastUser();
@@ -68,10 +68,10 @@ BOOL SpriteCharacters::load(const char* name) {
     FileStream* f = fileSystem->open(path, 1);
     if (f->isOpen()) {
         s32 size = f->getSize();
-        unk_18 = new u8[size];
-        f->read(unk_18, size);
+        fileData = new u8[size];
+        f->read(fileData, size);
         delete f;
-        NNS_G2dGetUnpackedBGCharacterData(unk_18, &unk_14);
+        NNS_G2dGetUnpackedBGCharacterData(fileData, &characterData);
     } else {
         delete f;
         return FALSE;
@@ -92,10 +92,10 @@ RefPtr<Resource<SpriteNames> > SpriteCharTable::create(const NameId<SpriteNames>
 }
 
 void SpriteCharacters::freeFileData() {
-    unk_14 = 0;
-    if (unk_18 != 0) {
-        delete[] unk_18;
-        unk_18 = 0;
+    characterData = 0;
+    if (fileData != 0) {
+        delete[] fileData;
+        fileData = 0;
     }
 }
 

@@ -69,7 +69,7 @@ void raceSetupAddPlayer(RaceSetup* p, int a, u32 b, u32 c, int d);
 //   Unk_020f3618_Msg4.
 struct PlayerStateMessage {
     u32 type;
-    PackedPlayerState unk_04;
+    PackedPlayerState state;  // EVIDENCE: the sender's state (sendStates fills it; onPlayerState stores it). Was unk_04.
     PlayerStateMessage() : type(4) {}
 };
 
@@ -78,9 +78,9 @@ struct PlayerStateMessage {
 //   onAllStates takes it. Was Unk_020f3618_Msg5.
 struct AllStatesMessage {
     u32 type;
-    PackedPlayerState unk_04[4];
-    u8 unk_84;  // the host's playerMask
-    u8 unk_85;  // the host's updatedMask
+    PackedPlayerState states[4];  // EVIDENCE: the host's four playerStates (sendStates copies them in; onAllStates takes the updated ones). Was unk_04.
+    u8 playerMask;  // EVIDENCE: the host's playerMask (onAllStates takes it). Was unk_84.
+    u8 updatedMask;  // EVIDENCE: the host's updatedMask: onAllStates takes only those players' states. Was unk_85.
     AllStatesMessage() : type(5) {}
 };
 
@@ -103,15 +103,15 @@ NetworkGame::NetworkGame() : names(4), frameCount(0), handlers(0x16) {
     inNetworkGame = 0;
     downloadPlay = 0;
     pausedMask = 0;
-    unk_BC = 0;
-    unk_BE = 0;
+    lastPlayerMask = 0;
+    racePlayerMask = 0;
     remotePlayerMask = 0;
     unk_C3 = 0;
     unk_C4 = 0;
-    unk_8D8 = 0;
+    trackDataSize = 0;
     settings.type = 2;
-    unk_90C = 0;
-    unk_910 = 0;
+    syncStateCount = 0;
+    pauseIgnoreFrames = 0;
     trackIndex = 0;
     for (int i = 0; i < 4; i++) {
         playerCars[i] = 0;
@@ -140,13 +140,13 @@ void NetworkGame::reset() {
     for (u32 i = 0; i < 4; i++) {
         MtxFx43 m;
         MTX_Identity43_(&m);
-        playerStates[i].unk_00 = m._30;
-        playerStates[i].unk_04 = m._31;
-        playerStates[i].unk_08 = m._32;
-        playerStates[i].unk_0C.unk_00 = 0x10000000;
-        playerStates[i].unk_0C.unk_04 = 0;
-        playerStates[i].unk_0C.unk_08 = 0x10000000;
-        playerStates[i].unk_18 = 0;
+        playerStates[i].posX = m._30;
+        playerStates[i].posY = m._31;
+        playerStates[i].posZ = m._32;
+        playerStates[i].directions.unk_00 = 0x10000000;
+        playerStates[i].directions.unk_04 = 0;
+        playerStates[i].directions.unk_08 = 0x10000000;
+        playerStates[i].flags = 0;
     }
     for (u32 i = 0; i < 0x16; i++) {
         handlers[i] = 0;
@@ -154,8 +154,8 @@ void NetworkGame::reset() {
     handlers[5] = &NetworkGame::onAllStates;
     handlers[4] = &NetworkGame::onPlayerState;
     handlers[0x10] = &NetworkGame::onSyncPlayerState;
-    unk_90C = 0;
-    unk_C7 = 0;
+    syncStateCount = 0;
+    resultsConfirmed = 0;
     mainMenuChosen = 0;
     nextRaceChosen = 0;
     allFinished = 0;
@@ -164,19 +164,19 @@ void NetworkGame::reset() {
     paused = 0;
     anyPaused = 0;
     pausedMask = 0;
-    unk_C2 = 0;
+    frameSkipped = 0;
     unk_C3 = 0;
     unk_C4 = 0;
-    unk_910 = 0;
+    pauseIgnoreFrames = 0;
     for (int i = 0; i < 4; i++) {
         if (remotePlayerMask & (1 << i)) {
             playerManager->players[i]->reset();
         }
-        playerStates[i].unk_1C = 0;
-        playerStates[i].unk_18 = 0;
-        playerStates[i].unk_00 = 0;
-        playerStates[i].unk_04 = 0x64000;
-        playerStates[i].unk_08 = 0;
+        playerStates[i].finishTimeLow = 0;
+        playerStates[i].flags = 0;
+        playerStates[i].posX = 0;
+        playerStates[i].posY = 0x64000;
+        playerStates[i].posZ = 0;
     }
     barriers.reset(6);
 }
@@ -199,12 +199,12 @@ u32 NetworkGame::getLocalPlayer() {
 }
 
 void NetworkGame::pause() {
-    unk_910 = 1;
+    pauseIgnoreFrames = 1;
     paused = 1;
 }
 
 void NetworkGame::resume() {
-    unk_910 = 10;
+    pauseIgnoreFrames = 10;
     paused = 0;
 }
 
@@ -242,7 +242,7 @@ void NetworkGame::receiveMessages(u32 n) {
             for (j = j0; j < n; j++) {
                 networkPlayerUpdate(p, n - j);
             }
-            if ((unk_BE & bit) && !(unk_BC & bit)) {
+            if ((racePlayerMask & bit) && !(lastPlayerMask & bit)) {
                 networkPlayerPark(p);
             }
         }
@@ -251,7 +251,7 @@ void NetworkGame::receiveMessages(u32 n) {
 
 void NetworkGame::sendUpdate(u32 n) {
     if (n > 1) {
-        unk_C2 = 1;
+        frameSkipped = 1;
     }
     frameCount += n;
     if (networkLink->unk_00 == 0) {
@@ -281,15 +281,15 @@ void NetworkGame::sendStates(u32 n) {
             storePlayerState(i, players->players[i]);
         }
         AllStatesMessage msg;
-        copyPlayerState(&msg.unk_04[0], &playerStates[0]);
-        copyPlayerState(&msg.unk_04[1], &playerStates[1]);
-        copyPlayerState(&msg.unk_04[2], &playerStates[2]);
-        copyPlayerState(&msg.unk_04[3], &playerStates[3]);
-        msg.unk_84 = playerMask;
-        msg.unk_85 = updatedMask;
+        copyPlayerState(&msg.states[0], &playerStates[0]);
+        copyPlayerState(&msg.states[1], &playerStates[1]);
+        copyPlayerState(&msg.states[2], &playerStates[2]);
+        copyPlayerState(&msg.states[3], &playerStates[3]);
+        msg.playerMask = playerMask;
+        msg.updatedMask = updatedMask;
         if (n == 1) {
             net->send(&msg, sizeof(msg), 1);
-            unk_C2 = 0;
+            frameSkipped = 0;
             updatedMask = 0;
         }
     } else {
@@ -297,24 +297,24 @@ void NetworkGame::sendStates(u32 n) {
         PlayerView* p = playerManagerGetLocalPlayer(players);
         const VecFx32& v1 = getPlayerCarMatrix(p)->unk_18;
         const VecFx32& v0 = getPlayerCarMatrix(p)->unk_0C;
-        msg.unk_04.unk_0C.unk_00 = (v0.x & 0xffff) | ((v0.y & 0xffff) << 16);
-        msg.unk_04.unk_0C.unk_04 = (v0.z & 0xffff) | ((v1.x & 0xffff) << 16);
-        msg.unk_04.unk_0C.unk_08 = (v1.y & 0xffff) | ((v1.z & 0xffff) << 16);
+        msg.state.directions.unk_00 = (v0.x & 0xffff) | ((v0.y & 0xffff) << 16);
+        msg.state.directions.unk_04 = (v0.z & 0xffff) | ((v1.x & 0xffff) << 16);
+        msg.state.directions.unk_08 = (v1.y & 0xffff) | ((v1.z & 0xffff) << 16);
         const VecFx32& pos = getPlayerCarMatrix(p)->unk_24;
-        msg.unk_04.unk_00 = pos.x;
-        msg.unk_04.unk_04 = pos.y;
-        msg.unk_04.unk_08 = pos.z;
-        msg.unk_04.unk_18 = frameCount & 0xff;
-        msg.unk_04.unk_18 |= p->done ? 0x10000 : 0;
-        msg.unk_04.unk_18 |= unk_C2 ? 0x800000 : 0;
-        msg.unk_04.unk_18 |= p->car->braking ? 0x8000000 : 0;
-        msg.unk_04.unk_18 |= p->car->reversing ? 0x10000000 : 0;
+        msg.state.posX = pos.x;
+        msg.state.posY = pos.y;
+        msg.state.posZ = pos.z;
+        msg.state.flags = frameCount & 0xff;
+        msg.state.flags |= p->done ? 0x10000 : 0;
+        msg.state.flags |= frameSkipped ? 0x800000 : 0;
+        msg.state.flags |= p->car->braking ? 0x8000000 : 0;
+        msg.state.flags |= p->car->reversing ? 0x10000000 : 0;
         if (paused) {
-            msg.unk_04.unk_18 |= 0x40000;
+            msg.state.flags |= 0x40000;
         }
         u32 s = p->finishTime >> 5;
-        msg.unk_04.unk_18 |= (s & 0x10000) << 1;
-        msg.unk_04.unk_1C = s;
+        msg.state.flags |= (s & 0x10000) << 1;
+        msg.state.finishTimeLow = s;
         s32 v = p->car->wheelStep;
         if (v > 0x3ff) {
             v = 0x3ff;
@@ -323,21 +323,21 @@ void NetworkGame::sendStates(u32 n) {
             v = -0x3ff;
         }
         v = (v >> 4) & 0x7f;
-        msg.unk_04.unk_18 |= v << 8;
+        msg.state.flags |= v << 8;
         if (n == 1) {
             net->send(&msg, sizeof(msg), 1);
-            unk_C2 = 0;
+            frameSkipped = 0;
             updatedMask = 0;
         }
     }
     if (!net->isHost()) {
-        if ((pausedMask & 1) && unk_910 == 0) {
+        if ((pausedMask & 1) && pauseIgnoreFrames == 0) {
             anyPaused = 1;
         } else {
             anyPaused = 0;
         }
-        if (unk_910 != 0) {
-            unk_910--;
+        if (pauseIgnoreFrames != 0) {
+            pauseIgnoreFrames--;
         }
         return;
     }
@@ -346,7 +346,7 @@ void NetworkGame::sendStates(u32 n) {
     u32 mask = net->getPlayerMask();
     for (u32 i = 1; i < count; i++) {
         u32 bit = 1 << i;
-        if ((pausedMask & bit) && (mask & bit) && (unk_BE & bit)) {
+        if ((pausedMask & bit) && (mask & bit) && (racePlayerMask & bit)) {
             anyPaused = 1;
         }
     }
@@ -359,29 +359,29 @@ void NetworkGame::storePlayerState(u32 i, PlayerView* p) {
     const VecFx32* v0;
     u32 bit;
     bit = 1 << i;
-    clear = !(unk_BE & bit);
+    clear = !(racePlayerMask & bit);
     first = i == 0;
     if (!first && !clear) {
         return;
     }
     v1 = &getPlayerCarMatrix(p)->unk_18;
     v0 = &getPlayerCarMatrix(p)->unk_0C;
-    playerStates[i].unk_0C.unk_00 = (v0->x & 0xffff) | ((v0->y & 0xffff) << 16);
-    playerStates[i].unk_0C.unk_04 = (v0->z & 0xffff) | ((v1->x & 0xffff) << 16);
-    playerStates[i].unk_0C.unk_08 = (v1->y & 0xffff) | ((v1->z & 0xffff) << 16);
+    playerStates[i].directions.unk_00 = (v0->x & 0xffff) | ((v0->y & 0xffff) << 16);
+    playerStates[i].directions.unk_04 = (v0->z & 0xffff) | ((v1->x & 0xffff) << 16);
+    playerStates[i].directions.unk_08 = (v1->y & 0xffff) | ((v1->z & 0xffff) << 16);
     const VecFx32& pos = getPlayerCarMatrix(p)->unk_24;
-    playerStates[i].unk_00 = pos.x;
-    playerStates[i].unk_04 = pos.y;
-    playerStates[i].unk_08 = pos.z;
-    playerStates[i].unk_18 = frameCount & 0xff;
-    playerStates[i].unk_18 |= p->done ? 0x10000 : 0;
-    playerStates[i].unk_18 |= unk_C2 ? 0x800000 : 0;
-    playerStates[i].unk_18 |= (p->unk_58 & 7) << 24;
-    playerStates[i].unk_18 |= p->car->braking ? 0x8000000 : 0;
-    playerStates[i].unk_18 |= p->car->reversing ? 0x10000000 : 0;
+    playerStates[i].posX = pos.x;
+    playerStates[i].posY = pos.y;
+    playerStates[i].posZ = pos.z;
+    playerStates[i].flags = frameCount & 0xff;
+    playerStates[i].flags |= p->done ? 0x10000 : 0;
+    playerStates[i].flags |= frameSkipped ? 0x800000 : 0;
+    playerStates[i].flags |= (p->unk_58 & 7) << 24;
+    playerStates[i].flags |= p->car->braking ? 0x8000000 : 0;
+    playerStates[i].flags |= p->car->reversing ? 0x10000000 : 0;
     u32 s = p->finishTime >> 5;
-    playerStates[i].unk_18 |= (s & 0x10000) << 1;
-    playerStates[i].unk_1C = s;
+    playerStates[i].flags |= (s & 0x10000) << 1;
+    playerStates[i].finishTimeLow = s;
     s32 v = p->car->wheelStep;
     if (v > 0x3ff) {
         v = 0x3ff;
@@ -390,33 +390,33 @@ void NetworkGame::storePlayerState(u32 i, PlayerView* p) {
         v = -0x3ff;
     }
     v = (v >> 4) & 0x7f;
-    playerStates[i].unk_18 |= v << 8;
+    playerStates[i].flags |= v << 8;
     if (i == localPlayer && (paused || anyPaused)) {
-        playerStates[i].unk_18 |= 0x40000;
+        playerStates[i].flags |= 0x40000;
     }
-    if (first && unk_C7) {
-        playerStates[i].unk_18 |= 0x20000000;
+    if (first && resultsConfirmed) {
+        playerStates[i].flags |= 0x20000000;
     }
     if (first && mainMenuChosen) {
-        playerStates[i].unk_18 |= 0x40000000;
+        playerStates[i].flags |= 0x40000000;
     }
     if (first && nextRaceChosen) {
-        playerStates[i].unk_18 |= 0x80000000;
+        playerStates[i].flags |= 0x80000000;
     }
     updatedMask |= bit;
 }
 
 BOOL NetworkGame::onAllStates(void* m, u32 from) {
     AllStatesMessage* msg = (AllStatesMessage*)m;
-    playerMask = msg->unk_84;
+    playerMask = msg->playerMask;
     for (u32 i = 0; i < 4; i++) {
-        if ((msg->unk_85 & (1 << i)) && ((1 << i) & remotePlayerMask)) {
-            networkPlayerReceiveState(playerManager->players[i], &msg->unk_04[i]);
-            playerStates[i] = msg->unk_04[i];
+        if ((msg->updatedMask & (1 << i)) && ((1 << i) & remotePlayerMask)) {
+            networkPlayerReceiveState(playerManager->players[i], &msg->states[i]);
+            playerStates[i] = msg->states[i];
             updatedMask |= (1 << i);
         }
     }
-    if ((msg->unk_85 & 1) && (msg->unk_04[0].unk_18 & 0x40000)) {
+    if ((msg->updatedMask & 1) && (msg->states[0].flags & 0x40000)) {
         pausedMask |= 1;
     } else {
         pausedMask &= ~1;
@@ -428,11 +428,11 @@ BOOL NetworkGame::onPlayerState(void* m, u32 i) {
     PlayerStateMessage* msg = (PlayerStateMessage*)m;
     u32 bit = 1 << i;
     if (bit & remotePlayerMask) {
-        networkPlayerReceiveState(playerManager->players[i], &msg->unk_04);
-        playerStates[i] = msg->unk_04;
+        networkPlayerReceiveState(playerManager->players[i], &msg->state);
+        playerStates[i] = msg->state;
         updatedMask |= bit;
     }
-    setBit(&pausedMask, i, (msg->unk_04.unk_18 & 0x40000) >> 18);
+    setBit(&pausedMask, i, (msg->state.flags & 0x40000) >> 18);
     return TRUE;
 }
 
@@ -441,7 +441,7 @@ void NetworkGame::startSync() {
 }
 
 u8 NetworkGame::isSynced() {
-    if (networkLink->unk_00 != 0 && unk_90C > 7) {
+    if (networkLink->unk_00 != 0 && syncStateCount > 7) {
         return 1;
     }
     return barriers.update(6);
@@ -496,8 +496,8 @@ void NetworkGame::setupRace(BOOL a) {
         }
     }
     u16 m = settings.playerMask;
-    unk_BE = m;
-    unk_BC = m;
+    racePlayerMask = m;
+    lastPlayerMask = m;
     playerMask = m;
     if (downloadPlay != 0) {
         stateMachine->setNextState(0x3d);
@@ -541,9 +541,9 @@ void NetworkGame::checkPlayersLeft() {
     if (networkLink->isHost()) {
         playerMask = networkLink->getPlayerMask();
     }
-    if (playerMask != unk_BC) {
+    if (playerMask != lastPlayerMask) {
         for (int i = 1; i < 4; i++) {
-            if ((playerMask & (1 << i)) != (unk_BC & (1 << i))) {
+            if ((playerMask & (1 << i)) != (lastPlayerMask & (1 << i))) {
                 if (networkLink->isConnected()) {
                     char buf[0x100];
                     char* name = names[i].unk_00;
@@ -557,7 +557,7 @@ void NetworkGame::checkPlayersLeft() {
                 }
             }
         }
-        unk_BC = playerMask;
+        lastPlayerMask = playerMask;
     }
 }
 
@@ -566,11 +566,11 @@ BOOL NetworkGame::onSyncPlayerState(void* m, u32 i) {
     PlayerView* p = playerManager->players[i];
     u32 bit = 1 << i;
     if (bit & remotePlayerMask) {
-        networkPlayerReceiveState(p, &msg->unk_04);
-        playerStates[i] = msg->unk_04;
+        networkPlayerReceiveState(p, &msg->state);
+        playerStates[i] = msg->state;
         updatedMask |= bit;
     }
-    unk_90C++;
+    syncStateCount++;
     return TRUE;
 }
 
@@ -606,7 +606,7 @@ void NetworkGame::chooseNextRace() {
 }
 
 void NetworkGame::confirmResults() {
-    unk_C7 = 1;
+    resultsConfirmed = 1;
 }
 
 void NetworkGame::sendSettings() {

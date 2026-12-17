@@ -95,10 +95,10 @@ struct Unk_ov002_0212e598_Entry {
     u8 cost;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_08.
     u8 envCost;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_09.
     u8 unk_0A[0x3c - 0x0a];
-    fx32 unk_3C;
-    fx32 unk_40;
-    fx32 unk_44;
-    fx32 unk_48;
+    fx32 triggerOffsetZ;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_3C.
+    fx32 triggerOffsetY;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_40.
+    fx32 triggerScaleX;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_44.
+    fx32 triggerScaleY;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_48.
 };
 
 // What overlay 2's 0x02126f2c gives for an id: the piece's size (sx x sy x sz cells).
@@ -184,7 +184,7 @@ struct Unk_ov002_0212e598_3618 {
     u8 inNetworkGame;  // See src/unk_0203ff90.h (NetworkGame). Was unk_0B7.
     u8 unk_0B8[0xd8 - 0xb8];
     u8 trackData[0x8d8 - 0xd8];  // See src/unk_0203ff90.h (NetworkGame). Was unk_0D8.
-    s32 unk_8D8;
+    s32 trackDataSize;  // See src/unk_0203ff90.h (NetworkGame). Was unk_8D8.
 };
 
 struct Unk_ov002_0212e598_04a0 {
@@ -391,8 +391,8 @@ struct CheckpointTrigger_T : Trigger {
     }
     virtual void reset() {
         Trigger::reset();
-        plane.setFromMatrix(&unk_40);
-        part.reset(&unk_40);
+        plane.setFromMatrix(&savedMatrix);
+        part.reset(&savedMatrix);
         insideMask = 0;
     }
     virtual void update() { part.update(); }
@@ -462,8 +462,8 @@ struct FinishLineTrigger_T : Trigger {
     }
     virtual void reset() {
         Trigger::reset();
-        plane.setFromMatrix(&unk_40);
-        finishLinePartReset(&part, &unk_40);
+        plane.setFromMatrix(&savedMatrix);
+        finishLinePartReset(&part, &savedMatrix);
         insideMask = 0;
     }
     virtual void update() { finishLinePartUpdate(&part); }
@@ -748,7 +748,7 @@ BOOL raceTrackLoad(RaceTrack* p) {
         void* data;
         Unk_ov002_0212e598_3618* r = networkGame;
         if (r->inNetworkGame != 0) {
-            size = r->unk_8D8;
+            size = r->trackDataSize;
             data = r->trackData;
         } else {
             SavedTracks* save = savedTracks;
@@ -1589,21 +1589,21 @@ void raceTrackMakeCheckpoints(RaceTrack* p) {
                 m.m[3][1] = t2.y;
                 m.m[3][2] = t2.z;
             }
-            fx32 s = ent->unk_44;
+            fx32 s = ent->triggerScaleX;
             m.m[0][0] = Unk_ov002_0212e598_mul(m.m[0][0], s);
             m.m[0][1] = Unk_ov002_0212e598_mul(m.m[0][1], s);
             m.m[0][2] = Unk_ov002_0212e598_mul(m.m[0][2], s);
-            s = ent->unk_48;
+            s = ent->triggerScaleY;
             m.m[1][0] = Unk_ov002_0212e598_mul(m.m[1][0], s);
             m.m[1][1] = Unk_ov002_0212e598_mul(m.m[1][1], s);
             m.m[1][2] = Unk_ov002_0212e598_mul(m.m[1][2], s);
-            v.z = ent->unk_3C;
+            v.z = ent->triggerOffsetZ;
             v.x = 0;
             v.y = 0;
             MTX_MultVec33(&v, (MtxFx33*)&m, &v);
             m.m[3][0] += v.x;
-            m.m[3][1] += ent->unk_40;
-            m.m[3][2] += ent->unk_3C;
+            m.m[3][1] += ent->triggerOffsetY;
+            m.m[3][2] += ent->triggerOffsetZ;
             snprintf(name, 20, "cp%d", p->checkpointCount - 1);
             CheckpointTrigger* cp = new CheckpointTrigger(name, &m);
             cp->setDebugDrawn(1);
@@ -1631,21 +1631,21 @@ void raceTrackMakeFinishLine(RaceTrack* p, TrackPiece* e) {
     m.m[3][0] = t.x;
     m.m[3][1] = t.y;
     m.m[3][2] = t.z;
-    fx32 s = ent->unk_44;
+    fx32 s = ent->triggerScaleX;
     m.m[0][0] = Unk_ov002_0212e598_mul(m.m[0][0], s);
     m.m[0][1] = Unk_ov002_0212e598_mul(m.m[0][1], s);
     m.m[0][2] = Unk_ov002_0212e598_mul(m.m[0][2], s);
-    s = ent->unk_48;
+    s = ent->triggerScaleY;
     m.m[1][0] = Unk_ov002_0212e598_mul(m.m[1][0], s);
     m.m[1][1] = Unk_ov002_0212e598_mul(m.m[1][1], s);
     m.m[1][2] = Unk_ov002_0212e598_mul(m.m[1][2], s);
     VecFx32 v;
-    v.z = ent->unk_3C;
+    v.z = ent->triggerOffsetZ;
     v.x = 0;
     v.y = 0;
     MTX_MultVec33(&v, (MtxFx33*)&m, &v);
     m.m[3][0] += v.x;
-    m.m[3][1] += ent->unk_40;
+    m.m[3][1] += ent->triggerOffsetY;
     m.m[3][2] += v.z;
     // REVISIT: held as the base class: through the finish line's own type its setDebugDrawn copy comes right after this
     // function instead of with the class's other copies at the end.

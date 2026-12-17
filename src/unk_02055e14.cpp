@@ -2,7 +2,7 @@
 // unit, Thumb.
 //
 // Animation, the objects of the table AnimTable (tag AnimNames): an animation loaded by name from
-// "graphics/<name>.nsbca" (unk_18 the file, unk_14 its first animation), and its loader AnimTable::create. Its
+// "graphics/<name>.nsbca" (fileData the file, animation its first animation), and its loader AnimTable::create. Its
 // base is src/unk_02054d08.cpp's FileResource for this tag. The object's functions come in the reverse of their
 // order here, then the copies (the bases' functions) and the thunks.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
@@ -25,10 +25,10 @@ FileSystem* fileSystem;
 // EVIDENCE: load reads "graphics/<name>.nsbca" (NitroSystem character animation) and keeps its first
 //   animation (NNS_G3dGetAnmByIdx). Was Unk_020dde84.
 struct Animation : FileResource<AnimNames> {
-    void* unk_14;
-    u8* unk_18;
+    void* animation;  // EVIDENCE: NNS_G3dGetAnmByIdx(fileData, 0): the file's first animation. Was unk_14.
+    u8* fileData;  // EVIDENCE: the .nsbca file load reads; freeFileData delete[]s it. Was unk_18.
 
-    Animation() : unk_14(0), unk_18(0) {}
+    Animation() : animation(0), fileData(0) {}
     virtual ~Animation();
     virtual void onFirstUser();
     virtual void onLastUser();
@@ -51,8 +51,8 @@ template <class Tag>
 BOOL FileResource<Tag>::isLoading() { return loading; }
 
 Animation::~Animation() {
-    delete[] unk_18;
-    unk_18 = 0;
+    delete[] fileData;
+    fileData = 0;
 }
 
 RefPtr<Resource<AnimNames> > AnimTable::create(const NameId<AnimNames>& k, BOOL) {
@@ -79,19 +79,19 @@ BOOL Animation::load(const char* name) {
     if (f->isOpen()) {
         s32 size = f->getSize();
         if (size != 0) {
-            delete[] unk_18;
-            unk_18 = new u8[size];
-            if (unk_18 != 0 && f->read(unk_18, size)) {
+            delete[] fileData;
+            fileData = new u8[size];
+            if (fileData != 0 && f->read(fileData, size)) {
                 f->close();
                 delete f;
-                unk_14 = NNS_G3dGetAnmByIdx(unk_18, 0);
+                animation = NNS_G3dGetAnmByIdx(fileData, 0);
                 return TRUE;
             }
         }
     }
     delete f;
-    delete[] unk_18;
-    unk_18 = 0;
+    delete[] fileData;
+    fileData = 0;
     return FALSE;
 }
 

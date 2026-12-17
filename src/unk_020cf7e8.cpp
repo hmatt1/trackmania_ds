@@ -2,10 +2,10 @@
 //
 // ShopBlockListScreen, the screen with "ShopMenuTitle" (vf27, an inline function of its base): derived from overlay 3's
 // ShopListScreen (src/unk_ov003_0211fbb0.h); overlay 3's 0x021189b4, 0x021187ec and 0x02118624 derive from it
-// (src/unk_02042a10.cpp). It shows a model of the item at index unk_EC of record unk_E8 (vf22): its file is
-// "Tracks/<getEnvironmentShortNameOf(unk_E8)>/<unk_FC[unk_EC]>", where unk_FC maps numbers to names read from the script
+// (src/unk_02042a10.cpp). It shows a model of the item at index blockId of record environment (vf22): its file is
+// "Tracks/<getEnvironmentShortNameOf(environment)>/<blockModelNames[blockId]>", where blockModelNames maps numbers to names read from the script
 // "screens/<...>/TrackPieceLayout" (the "TopFolder" table and the tables it names, readLayoutFolder). updateBlockModel
-// turns the model (unk_F4, in the layer unk_F8) every frame. vf3 sets the backgrounds, the lights and the camera.
+// turns the model (model, in layer) every frame. vf3 sets the backgrounds, the lights and the camera.
 // The object starts with the copies of the inline functions (D1, vf10, vf11, D0, then its bases' vf27, vf21, vf23),
 // then its Thumb functions in the reverse of their order here (with the copies of the inline ARM functions after
 // their first user), then the map's code.
@@ -198,7 +198,7 @@ void ShopBlockListScreen::enter(int arg) {
         return;
     }
     GraphicsManagerBase* g = graphicsManager;
-    unk_F0 = g->getDisplayMode();
+    savedDisplayMode = g->getDisplayMode();
     g->setDisplayMode(1);
     g->setWaitForVBlank(1);
     Unk_setClear(g, 0x1000, 0x1000, 0x1000, 0);
@@ -211,16 +211,16 @@ void ShopBlockListScreen::enter(int arg) {
     VecFx32 dir;
     Unk_setDir(&dir, 0, -0x17ff, -0xfff);
     Unk_setLight(g, 2, &dir);
-    unk_F8 = application->getLayer(0);
-    unk_F4 = 0;
-    unk_108 = 0;
-    unk_109 = 1;
-    unk_118 = 0x1000;
-    unk_11C = 0;
-    unk_120 = 0;
-    unk_124 = 0;
-    unk_128 = 0x37000;
-    unk_12C = 0;
+    layer = application->getLayer(0);
+    model = 0;
+    loadPending = 0;
+    firstLoad = 1;
+    modelScale = 0x1000;
+    offsetZ = 0;
+    offsetX = 0;
+    offsetY = 0;
+    fov = 0x37000;
+    angle = 0;
     unk_130 = 0;
     unk_134 = 0;
     VecFx32 eye;
@@ -228,9 +228,9 @@ void ShopBlockListScreen::enter(int arg) {
     eye.y = 0x2b33;
     eye.z = 0;
     Camera* cam = application->getLayer(0)->camera;
-    cam->setFov(unk_128);
+    cam->setFov(fov);
     Unk_lookAt(cam, &eye);
-    const char* name = getEnvironmentShortNameOf(unk_E8);
+    const char* name = getEnvironmentShortNameOf(environment);
     Unk_020cf7e8_layout(this, name);
     char batch[128];
     snprintf(batch, 128, "Tracks/%s/textureBatch", name);
@@ -245,65 +245,65 @@ void ShopBlockListScreen::leave(int arg) {
     case 122:
         break;
     default: {
-        unk_FC.clear();
-        if (unk_F8 != 0) {
-            unk_F8->removeVisual(unk_F4);
-            Layer* l = unk_F8;
+        blockModelNames.clear();
+        if (layer != 0) {
+            layer->removeVisual(model);
+            Layer* l = layer;
             l->viewportX1 = 0;
             l->viewportY1 = 0;
             l->viewportX2 = 255;
             l->viewportY2 = 191;
             fx32 aspect = FX_Div(0x100000, 0xc0000);
-            unk_F8->camera->aspect = aspect;
+            layer->camera->aspect = aspect;
         }
-        unk_F8 = 0;
-        unk_F4 = 0;
+        layer = 0;
+        model = 0;
         GraphicsManagerBase* g = graphicsManager;
         g->setCaptureBlend(15, 0);
         g->releaseKeptModels();
         g->releaseAllModels();
         FxColor clear(0, 0, 0, 0);
         g->setClearColor(&clear);
-        g->setDisplayMode(unk_F0);
+        g->setDisplayMode(savedDisplayMode);
         break;
     }
     }
     ShopListScreen::leave(arg);
 }
 
-// EVIDENCE: replaces the shown model by "Tracks/<env>/<unk_FC[id]>" (scaled and placed by the shop entry's
+// EVIDENCE: replaces the shown model by "Tracks/<env>/<blockModelNames[id]>" (scaled and placed by the shop entry's
 //   numbers) on the layer; onSelectionChanged and updateBlockModel call it for the block chosen. Was func_020cfce8.
 void ShopBlockListScreen::loadBlockModel(int id) {
     GraphicsManagerBase* g = graphicsManager;
-    if (unk_F4 != 0) {
-        unk_F8->removeVisual(unk_F4);
+    if (model != 0) {
+        layer->removeVisual(model);
     }
     g->releaseAllModels();
-    const char* name = getEnvironmentShortNameOf(unk_E8);
-    Unk_020bce94_Rec* r = getBlockShopEntry(progression, unk_E8, selected);
-    unk_118 = (int)((double)(r->unk_0C << 12) + 0.5) / 1000;
-    unk_11C = (int)((double)(r->unk_10 << 12) + 0.5) / 1000;
-    unk_120 = (int)((double)(r->unk_18 << 12) + 0.5) / 1000;
-    unk_124 = (int)((double)(r->unk_14 << 12) + 0.5) / 1000;
+    const char* name = getEnvironmentShortNameOf(environment);
+    Unk_020bce94_Rec* r = getBlockShopEntry(progression, environment, selected);
+    modelScale = (int)((double)(r->unk_0C << 12) + 0.5) / 1000;
+    offsetZ = (int)((double)(r->unk_10 << 12) + 0.5) / 1000;
+    offsetX = (int)((double)(r->unk_18 << 12) + 0.5) / 1000;
+    offsetY = (int)((double)(r->unk_14 << 12) + 0.5) / 1000;
     char path[256];
-    snprintf(path, 0x100, "Tracks/%s/%s", name, unk_FC[id].c_str());
+    snprintf(path, 0x100, "Tracks/%s/%s", name, blockModelNames[id].c_str());
     if (g->modelExists(NameId<GraphicsNames>(path))) {
-        unk_F4 = new (visual3dPool) Visual3d();
-        func_020cff7c(unk_F4, NameId<GraphicsNames>(path));
-        unk_F4->drawOrder = 14;
-        fx32 s = unk_118;
-        VEC_Set((VecFx32*)&unk_F4->unk_50, s, s, s);
-        unk_F8->addVisual(unk_F4);
-        unk_F8->sortVisuals();
+        model = new (visual3dPool) Visual3d();
+        func_020cff7c(model, NameId<GraphicsNames>(path));
+        model->drawOrder = 14;
+        fx32 s = modelScale;
+        VEC_Set((VecFx32*)&model->unk_50, s, s, s);
+        layer->addVisual(model);
+        layer->sortVisuals();
         g->loadModel(NameId<GraphicsNames>(path), FALSE);
-        g->getModelSize(NameId<GraphicsNames>(path), &unk_10C);
+        g->getModelSize(NameId<GraphicsNames>(path), &modelSize);
     } else {
-        unk_F4 = 0;
+        model = 0;
     }
 }
 
 static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name) {
-    if (self->unk_FC.size() == 0) {
+    if (self->blockModelNames.size() == 0) {
         char path[200];
         snprintf(path, 200, "screens/%s/TrackPieceLayout", name);
         LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
@@ -314,48 +314,48 @@ static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name) {
 // EVIDENCE: once a frame (vf4): loads the block asked for when the fade is over, then turns the model about Y. Was
 //   func_020cfb40.
 void ShopBlockListScreen::updateBlockModel() {
-    if (unk_108 != 0 && brightnessFade->fading == 0) {
-        loadBlockModel(unk_EC);
-        unk_108 = 0;
+    if (loadPending != 0 && brightnessFade->fading == 0) {
+        loadBlockModel(blockId);
+        loadPending = 0;
         brightnessFadeToNormal(brightnessFade, 1, 1, 246);
     }
     MtxFx43 m;
-    fx32 a = unk_12C;
+    fx32 a = angle;
     MTX_RotY43(&m, FX_SinIdx(Unk_radToIdx(a)), FX_CosIdx(Unk_radToIdx(a)));
-    fx32 z = unk_11C;
-    fx32 x = unk_120;
+    fx32 z = offsetZ;
+    fx32 x = offsetX;
     VecFx32 v;
     v.x = x;
     v.y = 0;
     v.z = z;
     MTX_MultVec33(&v, (MtxFx33*)&m, &v);
-    Visual3d* p = unk_F4;
+    Visual3d* p = model;
     if (p != 0) {
-        fx32 b = unk_12C;
+        fx32 b = angle;
         MtxFx43* pm = &p->unk_20;
         MTX_RotY43(pm, FX_SinIdx(Unk_radToIdx(b)), FX_CosIdx(Unk_radToIdx(b)));
-        unk_F4->unk_20._30 += v.x;
-        unk_F4->unk_20._32 += v.z;
-        unk_F4->unk_20._31 += unk_124;
+        model->unk_20._30 += v.x;
+        model->unk_20._32 += v.z;
+        model->unk_20._31 += offsetY;
     }
-    unk_12C += 41;
+    angle += 41;
 }
 
 void ShopBlockListScreen::onSelectionChanged(int i) {
-    unk_EC = menuItems[i].unk_14 >> 3;
-    int id = unk_EC;
-    unk_EC = id;
-    if (unk_109 == 0) {
+    blockId = menuItems[i].unk_14 >> 3;
+    int id = blockId;
+    blockId = id;
+    if (firstLoad == 0) {
         brightnessFadeStart(brightnessFade, 0x1000, 0, 1, 1, 246, 246);
-        unk_108 = 1;
+        loadPending = 1;
     } else {
         loadBlockModel(id);
     }
-    unk_109 = 0;
+    firstLoad = 0;
 }
 
 // EVIDENCE: reads the "TrackPieceLayout" script's table name ("TopFolder" first): a string entry is a sub folder
-//   (read in turn), a table entry a piece (its id and model name into unk_FC). Was func_020cf998.
+//   (read in turn), a table entry a piece (its id and model name into blockModelNames). Was func_020cf998.
 void ShopBlockListScreen::readLayoutFolder(LuaScript* obj, const char* name) {
     LuaRef table = obj->getGlobal(name);
     if (table.isNil()) {
@@ -381,9 +381,9 @@ void ShopBlockListScreen::readLayoutFolder(LuaScript* obj, const char* name) {
                 }
             }
             if (s != NULL) {
-                unk_FC[id] = s;
+                blockModelNames[id] = s;
             } else {
-                unk_FC[id] = def;
+                blockModelNames[id] = def;
             }
         }
     }

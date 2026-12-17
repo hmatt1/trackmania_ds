@@ -34,9 +34,9 @@ BOOL FileResource<Tag>::poll() { return TRUE; }
 template <class Tag>
 BOOL FileResource<Tag>::isLoading() { return loading; }
 
-MapCharacters::MapCharacters() : unk_11(0), unk_14(0), unk_18(0), unk_1C(0), unk_1028(0), unk_102C(0) {
-    unk_20[0] = 0;
-    unk_20[1] = 0;
+MapCharacters::MapCharacters() : unk_11(0), fileData(0), characterData(0), posInfo(0), charCount(0), charBytes(0) {
+    charSlots[0] = 0;
+    charSlots[1] = 0;
 }
 
 MapCharacters::~MapCharacters() {
@@ -62,27 +62,27 @@ BOOL MapCharacters::load(const char* name) {
     FileStream* f = fileSystem->open(path, 1);
     if (f->isOpen()) {
         s32 size = f->getSize();
-        unk_14 = new u8[size];
-        f->read(unk_14, size);
+        fileData = new u8[size];
+        f->read(fileData, size);
         delete f;
-        NNS_G2dGetUnpackedBGCharacterData(unk_14, &unk_18);
+        NNS_G2dGetUnpackedBGCharacterData(fileData, &characterData);
     } else {
         delete f;
         return FALSE;
     }
-    u32 n = unk_18->unk_02 * unk_18->unk_00;
+    u32 n = characterData->unk_02 * characterData->unk_00;
     u32 bytes = n * 2;
     if (bytes & 3) {
         n++;
         bytes += 2;
     }
-    delete[] unk_20[0];
-    delete[] unk_20[1];
-    unk_20[0] = new u16[n];
-    unk_20[1] = new u16[n];
-    unk_1028 = n;
+    delete[] charSlots[0];
+    delete[] charSlots[1];
+    charSlots[0] = new u16[n];
+    charSlots[1] = new u16[n];
+    charCount = n;
     int bpc;
-    switch (unk_18->unk_04) {
+    switch (characterData->unk_04) {
     case 3:
         bpc = 0x20;
         break;
@@ -93,37 +93,37 @@ BOOL MapCharacters::load(const char* name) {
         bpc = 0x20;
         break;
     }
-    unk_102C = bpc;
-    MI_CpuFillFast(unk_20[0], 0xffffffff, bytes);
-    MI_CpuFillFast(unk_20[1], 0xffffffff, bytes);
-    MI_CpuFillFast(unk_28, 0xffffffff, sizeof(unk_28));
-    if (unk_18 != 0) {
+    charBytes = bpc;
+    MI_CpuFillFast(charSlots[0], 0xffffffff, bytes);
+    MI_CpuFillFast(charSlots[1], 0xffffffff, bytes);
+    MI_CpuFillFast(slotChars, 0xffffffff, sizeof(slotChars));
+    if (characterData != 0) {
         unk_11 = 1;
-        NNS_G2dGetUnpackedCharacterPosInfo(unk_14, &unk_1C);
-        DC_FlushRange(unk_18->unk_14, unk_18->unk_02 * unk_18->unk_00 * unk_102C);
+        NNS_G2dGetUnpackedCharacterPosInfo(fileData, &posInfo);
+        DC_FlushRange(characterData->unk_14, characterData->unk_02 * characterData->unk_00 * charBytes);
         return TRUE;
     }
     return FALSE;
 }
 
 BOOL MapCharacters::loadFromMemory(void* data) {
-    if (unk_14 != 0) {
+    if (fileData != 0) {
         return FALSE;
     }
-    unk_14 = (u8*)data;
-    NNS_G2dGetUnpackedBGCharacterData(unk_14, &unk_18);
-    delete[] unk_20[0];
-    delete[] unk_20[1];
-    unk_20[0] = new u16[0x400];
-    unk_20[1] = new u16[0x400];
-    MI_CpuFillFast(unk_20[0], 0xffffffff, 0x800);
-    MI_CpuFillFast(unk_20[1], 0xffffffff, 0x800);
-    MI_CpuFillFast(unk_28, 0xffffffff, sizeof(unk_28));
-    unk_20[0][0] = 0;
-    unk_20[1][0] = 0;
-    unk_1028 = 0x400;
+    fileData = (u8*)data;
+    NNS_G2dGetUnpackedBGCharacterData(fileData, &characterData);
+    delete[] charSlots[0];
+    delete[] charSlots[1];
+    charSlots[0] = new u16[0x400];
+    charSlots[1] = new u16[0x400];
+    MI_CpuFillFast(charSlots[0], 0xffffffff, 0x800);
+    MI_CpuFillFast(charSlots[1], 0xffffffff, 0x800);
+    MI_CpuFillFast(slotChars, 0xffffffff, sizeof(slotChars));
+    charSlots[0][0] = 0;
+    charSlots[1][0] = 0;
+    charCount = 0x400;
     int bpc;
-    switch (unk_18->unk_04) {
+    switch (characterData->unk_04) {
     case 3:
         bpc = 0x20;
         break;
@@ -134,11 +134,11 @@ BOOL MapCharacters::loadFromMemory(void* data) {
         bpc = 0x20;
         break;
     }
-    unk_102C = bpc;
-    if (unk_18 != 0) {
+    charBytes = bpc;
+    if (characterData != 0) {
         unk_11 = 1;
-        NNS_G2dGetUnpackedCharacterPosInfo(unk_14, &unk_1C);
-        DC_FlushRange(data, unk_102C << 10);
+        NNS_G2dGetUnpackedCharacterPosInfo(fileData, &posInfo);
+        DC_FlushRange(data, charBytes << 10);
         return TRUE;
     }
     return FALSE;
@@ -157,29 +157,29 @@ RefPtr<Resource<MapNames> > MapCharTable::create(const NameId<MapNames>& k, BOOL
 }
 
 void MapCharacters::freeFileData() {
-    if (unk_14 != 0) {
-        delete[] unk_14;
-        delete[] unk_20[0];
-        delete[] unk_20[1];
-        unk_20[0] = 0;
-        unk_20[1] = 0;
-        unk_14 = 0;
-        unk_18 = 0;
-        unk_1C = 0;
-        unk_1028 = 0;
+    if (fileData != 0) {
+        delete[] fileData;
+        delete[] charSlots[0];
+        delete[] charSlots[1];
+        charSlots[0] = 0;
+        charSlots[1] = 0;
+        fileData = 0;
+        characterData = 0;
+        posInfo = 0;
+        charCount = 0;
     }
 }
 
 void MapCharacters::func_02071898(int s, int a, int b) {
-    unk_20[s][a] = b;
-    unk_28[s][b] = a;
+    charSlots[s][a] = b;
+    slotChars[s][b] = a;
 }
 
 void MapCharacters::func_02071868(int s, int g) {
-    u16 v = unk_28[s][g];
+    u16 v = slotChars[s][g];
     if (v != 0xffff) {
-        unk_20[s][v] = 0xffff;
-        unk_28[s][g] = 0xffff;
+        charSlots[s][v] = 0xffff;
+        slotChars[s][g] = 0xffff;
     }
 }
 

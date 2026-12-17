@@ -1697,9 +1697,9 @@ void GraphicsManager::loadFont() {
     fontScreen->createBlank(0x20, 0x20);
     font->loadFromMemory((void*)fontNcgr);
     fontPalette->loadFromMemory(fontNclr);
-    fontScreenData = (u32)fontScreen->unk_18.unk_1C;
-    fontCharData = font->unk_18->unk_14;
-    fontPaletteData = (u32)fontPalette->unk_18->unk_0C;
+    fontScreenData = (u32)fontScreen->screenData.entries;
+    fontCharData = font->characterData->unk_14;
+    fontPaletteData = (u32)fontPalette->paletteData->unk_0C;
     MI_CpuClearFast(mainTextMap, sizeof(mainTextMap));
     MI_CpuClearFast(subTextMap, sizeof(subTextMap));
 }
@@ -1714,7 +1714,7 @@ void GraphicsManager::setupTextLayer() {
     for (int j = 0; j < 2; j++) {
         s32 n = paletteSlotsAcquire(&bgPalettes[j], fontPalette, 7, 0);
         if (n != -1) {
-            fontPalette->unk_24[j][7] = n;
+            fontPalette->paletteSlots[j][7] = n;
             bgSlotPalette[j][n] = 7;
             bgPalettePlaced[j][7] = 1;
             paletteSlotsRelease(&bgPalettes[j], n);
@@ -1803,7 +1803,7 @@ void GraphicsManager::printMain(int x, int y, int color, const char* fmt, ...) {
     }
     for (const char* p = buf; *p != 0; p++) {
         u32 g = charToGlyph(p[0]);
-        mainTextMap[y][x] = (u16)(pal << 12) | font->unk_20[0][g];
+        mainTextMap[y][x] = (u16)(pal << 12) | font->charSlots[0][g];
         if (++x >= 0x100) {
             break;
         }
@@ -1828,7 +1828,7 @@ void GraphicsManager::printMainRight(int x, int y, int color, const char* fmt, .
     y += 32;
     for (const char* p = buf; *p != 0; p++) {
         u32 g = charToGlyph(p[0]);
-        mainTextMap[y][x] = (u16)(pal << 12) | font->unk_20[0][g];
+        mainTextMap[y][x] = (u16)(pal << 12) | font->charSlots[0][g];
         if (++x >= 0x100) {
             break;
         }
@@ -1849,7 +1849,7 @@ void GraphicsManager::printSub(int x, int y, int color, const char* fmt, ...) {
     }
     for (const char* p = buf; *p != 0; p++) {
         u32 g = charToGlyph(p[0]);
-        subTextMap[y][x] = (u16)(pal << 12) | font->unk_20[1][g];
+        subTextMap[y][x] = (u16)(pal << 12) | font->charSlots[1][g];
         if (++x >= 0x100) {
             break;
         }
@@ -1871,7 +1871,7 @@ void GraphicsManager::printSubRight(int x, int y, int color, const char* fmt, ..
     y += 32;
     for (const char* p = buf; *p != 0; p++) {
         u32 g = charToGlyph(p[0]);
-        subTextMap[y][x] = (u16)(pal << 12) | font->unk_20[1][g];
+        subTextMap[y][x] = (u16)(pal << 12) | font->charSlots[1][g];
         if (++x >= 0x100) {
             break;
         }
@@ -1885,7 +1885,7 @@ void GraphicsManager::setTextColor(u32 color, int sel) {
     } else {
         t = mainCharAreas[1];
     }
-    u8* buf = font->unk_18->unk_14;
+    u8* buf = font->characterData->unk_14;
     u8* dst = t->vram;
     u8 lo = color & 15;
     u8 hi = lo << 4;
@@ -1911,7 +1911,7 @@ void GraphicsManager::setTextColor(u32 color, int sel) {
     }
     DC_FlushRange(buf, size);
     for (u32 i = 0; i < n; i++) {
-        MI_DmaCopy16(3, buf, dst + font->unk_20[sel][(u16)i] * 32, 32);
+        MI_DmaCopy16(3, buf, dst + font->charSlots[sel][(u16)i] * 32, 32);
         buf += 32;
     }
 }
@@ -2400,19 +2400,19 @@ void GraphicsManager::setLinePalette(u32 a, int b, const NameId<MapNames>& id, u
     ResourceTable<MapPaletteTable>::Handle h = ResourceTable<MapPaletteTable>::Single::getInstance()->get(id, 0);
     MapPalette* p = static_cast<MapPalette*>(h.p.ptr);
     if (p != 0) {
-        if (same && p != 0 && p->unk_18 != 0) {
+        if (same && p != 0 && p->paletteData != 0) {
             state = OS_DisableInterrupts();
             found->paletteHandle = h;
-            found->src = p->unk_18->unk_0C;
+            found->src = p->paletteData->unk_0C;
             found->dst = pal + b * 16;
-            found->size = p->unk_20 << 5;
+            found->size = p->usedPalettes << 5;
             fail = FALSE;
             OS_RestoreInterrupts(state);
-        } else if (p != 0 && p->unk_18 != 0) {
+        } else if (p != 0 && p->paletteData != 0) {
             found->paletteHandle = h;
-            found->src = p->unk_18->unk_0C;
+            found->src = p->paletteData->unk_0C;
             found->dst = pal + b * 16;
-            found->size = p->unk_20 << 5;
+            found->size = p->usedPalettes << 5;
             fail = FALSE;
         }
     }
@@ -2648,7 +2648,7 @@ BOOL GraphicsManager::copySpritePalette(const NameId<SpriteNames>& id, void* dst
 BOOL GraphicsManager::copyMapPalette(const NameId<MapNames>& id, void* dst, int start, int count) {
     ResourceTable<MapPaletteTable>::Handle h = ResourceTable<MapPaletteTable>::Single::getInstance()->get(id, 0);
     if (h.p.ptr != 0) {
-        MIi_CpuCopy16(static_cast<MapPalette*>(h.p.ptr)->unk_18->unk_0C + start, dst, count * 2);
+        MIi_CpuCopy16(static_cast<MapPalette*>(h.p.ptr)->paletteData->unk_0C + start, dst, count * 2);
         return TRUE;
     }
     return FALSE;

@@ -43,25 +43,25 @@ struct VideoPlayer : VideoPlayerBase {
     u32 unk_04;
     u32 unk_08;  // 0 or 1: the frames are shown (GX_SetGraphicsMode) and the LCDs swapped back on stop
     u32 unk_0C;
-    u32 unk_10;  // which of VRAM A/B shows
-    u8 unk_14;
+    u32 shownVram;  // EVIDENCE: which of VRAM A/B shows: swapFrame calls GX_SetGraphicsMode with GX_DISPMODE_VRAM_B for 0, _A for 1, then flips it. Was unk_10.
+    u8 frameShown;  // EVIDENCE: swapFrame swaps the VRAM only while it is 0, then sets it (the constructor sets 1). Was unk_14.
     u8 unk_15[3];
     u32 unk_18;
     u32 unk_1C[4];
     u32 unk_2C;  // 1 or 2: sound is playing on channels 4 and 5
     u32 unk_30;
     u32 unk_34;
-    u8* unk_38;
+    u8* buffer;  // EVIDENCE: stop delete[]s it (the vf3 note: "frees the buffer"); 0 from the constructor. Was unk_38.
     u32 unk_3C[2];
     u32 unk_44;
     u32 unk_48;
     u32 unk_4C;
-    u8 unk_50;  // 1: the sound has started
-    u8 unk_51;  // set on hardware (OS_CONSOLE_ISDEBUGGER or OS_CONSOLE_NITRO)
+    u8 soundStarted;  // EVIDENCE: at 1 stop/pause stop the sound timers (SND_StopTimer, SND_UnlockChannel) and clear it. Was unk_50.
+    u8 isNitroConsole;  // EVIDENCE: the constructor sets it when OS_GetConsoleType() has OS_CONSOLE_ISDEBUGGER or OS_CONSOLE_NITRO; the sound is stopped only then. Was unk_51.
     u8 unk_52[2];
-    FSFile unk_54;
-    s32 unk_9C;  // -1: nothing open; 1, 2 (vf6)
-    OSAlarm unk_A0;
+    FSFile file;  // EVIDENCE: open does FS_InitFile/FS_OpenFile(path) on it, stop FS_CloseFile. Was unk_54.
+    s32 state;  // EVIDENCE: -1 nothing open (constructor, stop), 1 paused (pause), 2 playing (play); isOpen/isPaused/isPlaying test it. Was unk_9C.
+    OSAlarm alarm;  // EVIDENCE: stop calls OS_CancelAlarm on it. Was unk_A0.
 
     VideoPlayer();
     virtual ~VideoPlayer();

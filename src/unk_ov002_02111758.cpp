@@ -54,7 +54,7 @@ struct RecordingManager {
 // The race object raceTrack; only what this file reads.
 struct Unk_ov002_0212e598_58 {
     u8 unk_00[0x1c];
-    s32 unk_1C;
+    s32 lapsLeft;  // See src/unk_02006588.h (RaceState). Was unk_1C.
 };
 struct RaceTrack {
     u8 unk_0000[0x58];
@@ -69,7 +69,7 @@ struct CarAudio {
     CarAudio();
 };
 
-// The controls (padInput's unk_04, copied to the player's input).
+// The controls (padInput's controls, copied to the player's input).
 // EVIDENCE: applyControls turns them into the CarControls setControls gives the car's physics: throttle and brake
 //   0..255 (/ 255), steer -127..127 (/ 127), gear passed to gearboxSetGear when the gearbox is not automatic.
 //   Was Unk_ov002_02111c84_Input.
@@ -82,7 +82,7 @@ struct PlayerInput {
 };
 struct PadInput {
     u8 unk_00[4];
-    PlayerInput unk_04;
+    PlayerInput controls;  // See src/unk_020a7318.cpp (PadInput's throttle, brake, steer, gear, unk_0C). Was unk_04.
 };
 
 extern "C" {
@@ -127,7 +127,7 @@ struct LocalPlayer : Player {
     CarPhysics* physics;  // EVIDENCE: load: vehicleConfig->createCar(vehicleName); stepped by update. Was unk_B4.
     s32 unk_B8;
     s32 unk_BC;  // 0: the controls are read from padInput
-    PlayerInput input;  // EVIDENCE: copied from padInput->unk_04 by applyControls. Was unk_C0.
+    PlayerInput input;  // EVIDENCE: copied from padInput->controls by applyControls. Was unk_C0.
     // EVIDENCE: update (ITCM, src/unk_01fff43c.cpp) sets it to 0x800 when it plays a bounds-hit or collision sound,
     //   plays none while it is > 0, and counts it down by frameTime. Was unk_CC.
     s32 collisionSoundDelay;
@@ -282,7 +282,7 @@ void LocalPlayer::applyControls() {
     in.unk_0C = 0;
     PadInput* src = padInput;
     if (unk_BC == 0) {
-        const PlayerInput& s = src->unk_04;
+        const PlayerInput& s = src->controls;
         input.throttle = s.throttle;
         input.brake = s.brake;
         input.steer = s.steer;
@@ -340,7 +340,7 @@ void localPlayerPassCheckpoint(LocalPlayer* p, int idx, u32 v) {
     snd->playSound(soundEffectNamesGetInstance()->unk_48);
     if (recordingManager->currentRecording.ptr) {
         RaceTrack* race = raceTrack;
-        recordingManager->currentRecording.ptr->setCheckpointTime(v, race->lapCount - race->state->unk_1C,
+        recordingManager->currentRecording.ptr->setCheckpointTime(v, race->lapCount - race->state->lapsLeft,
                                                  raceHud->raceTime);
     }
 }

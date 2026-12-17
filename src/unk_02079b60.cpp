@@ -21,11 +21,11 @@ void NNS_G2dGetUnpackedCellBank(void* data, void** bank);
 
 // EVIDENCE: load reads "graphics/2dsprites/<language>/<name>.ncer" (NNS_G2dGetUnpackedCellBank). Was Unk_020e0a98.
 struct SpriteCellBank : FileResource<SpriteNames> {
-    u32 unk_14;
-    void* unk_18;
-    u8* unk_1C;
+    u32 transferTiles;  // EVIDENCE: the bank's VRAM transfer data's szByteMax >> 5 (32-byte tiles; 0 without one): the sprite context's allocVram reserves that many (objVramAlloc). Was unk_14.
+    void* cellBank;  // EVIDENCE: NNS_G2dGetUnpackedCellBank(fileData, &cellBank) sets it; freeFileData clears it. Was unk_18.
+    u8* fileData;  // EVIDENCE: the .ncer file load reads; freeFileData delete[]s it. Was unk_1C.
 
-    SpriteCellBank() : unk_18(0), unk_1C(0) {}
+    SpriteCellBank() : cellBank(0), fileData(0) {}
     virtual ~SpriteCellBank();
     virtual void onFirstUser();
     virtual void onLastUser();
@@ -72,11 +72,11 @@ BOOL SpriteCellBank::load(const char* name) {
     FileStream* f = fileSystem->open(path, 1);
     if (f->isOpen()) {
         s32 size = f->getSize();
-        unk_1C = new u8[size];
-        f->read(unk_1C, size);
+        fileData = new u8[size];
+        f->read(fileData, size);
         delete f;
-        NNS_G2dGetUnpackedCellBank(unk_1C, &unk_18);
-        unk_14 = (Unk_cellBankHasVram(unk_18) ? *((u32**)unk_18)[3] : 0) >> 5;
+        NNS_G2dGetUnpackedCellBank(fileData, &cellBank);
+        transferTiles = (Unk_cellBankHasVram(cellBank) ? *((u32**)cellBank)[3] : 0) >> 5;
     } else {
         delete f;
         return FALSE;
@@ -97,10 +97,10 @@ RefPtr<Resource<SpriteNames> > SpriteCellTable::create(const NameId<SpriteNames>
 }
 
 void SpriteCellBank::freeFileData() {
-    unk_18 = 0;
-    if (unk_1C != 0) {
-        delete[] unk_1C;
-        unk_1C = 0;
+    cellBank = 0;
+    if (fileData != 0) {
+        delete[] fileData;
+        fileData = 0;
     }
 }
 

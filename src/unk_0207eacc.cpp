@@ -105,8 +105,8 @@ void initTileMap(Visual2dTileMapContext* p, int bg) {
     }
     p->screenBase = cnt->screenBase;
     p->charBase = cnt->charBase;
-    int w = (u16)p->screen->unk_18.unk_04;
-    int h = (u16)p->screen->unk_18.unk_08;
+    int w = (u16)p->screen->screenData.width;
+    int h = (u16)p->screen->screenData.height;
     p->width = w;
     p->height = h;
     p->widthTiles = w >> 3;
@@ -132,7 +132,7 @@ void initTileMap(Visual2dTileMapContext* p, int bg) {
     p->screen->unk_11 = 1;
     p->flipped = p->map->flipped;
     p->placedSize = p->map->fullScreen ? 0x400 : 0x35a;
-    if (p->screen->unk_18.unk_0C != 0) {
+    if (p->screen->screenData.wordEntries != 0) {
         p->placedSize *= 2;
     }
     u32 n = p->placedSize;
@@ -162,9 +162,9 @@ void showTileMap(Visual2dTileMapContext* p) {
     if (e->unk_6C == 0xff && !p->extendedPalette) {
         PaletteSlots* s = gm->getBgPalette(p->subScreen);
         MapPalette* q = p->palette;
-        for (int i = 0; i < q->unk_20; i++) {
-            if (q->unk_24[p->subScreen][i] == -1) {
-                p->palette->unk_24[p->subScreen][i] = paletteSlotsAcquire(s, q, i, 1);
+        for (int i = 0; i < q->usedPalettes; i++) {
+            if (q->paletteSlots[p->subScreen][i] == -1) {
+                p->palette->paletteSlots[p->subScreen][i] = paletteSlotsAcquire(s, q, i, 1);
             }
             q = p->palette;
         }
@@ -187,10 +187,10 @@ void hideTileMap(Visual2dTileMapContext* p) {
     if (e->unk_6C == 0xff && !p->extendedPalette) {
         PaletteSlots* s = graphicsManagerObject->getBgPalette(p->subScreen);
         MapPalette* q = p->palette;
-        for (int i = 0; i < q->unk_20; i++) {
-            if (q->unk_24[p->subScreen][i] != -1) {
-                paletteSlotsRelease(s, q->unk_24[p->subScreen][i]);
-                p->palette->unk_24[p->subScreen][i] = -1;
+        for (int i = 0; i < q->usedPalettes; i++) {
+            if (q->paletteSlots[p->subScreen][i] != -1) {
+                paletteSlotsRelease(s, q->paletteSlots[p->subScreen][i]);
+                p->palette->paletteSlots[p->subScreen][i] = -1;
             }
             q = p->palette;
         }
@@ -204,7 +204,7 @@ void setTileMapColor(Visual2dTileMapContext* p, int i, u16 v) {
     if (p->changedPalette == 0) {
         p->changedPalette = new u16[0x100];
         if (p->palette != 0) {
-            memcpy(p->changedPalette, p->palette->unk_18->unk_0C, 0x200);
+            memcpy(p->changedPalette, p->palette->paletteData->unk_0C, 0x200);
         } else {
             memset(p->changedPalette, 0, 0x200);
         }
@@ -444,14 +444,14 @@ BOOL wrapRect(Visual2dTileMapContext* p, Unk_02080778_R* r) {
 // EVIDENCE: frees the characters of the placed tiles in the rectangle (charAreaRelease) and empties them.
 //   Was func_0207f6f8.
 void releaseTiles(Visual2dTileMapContext* p, int x, int y, int w, int h) {
-    if (p->screen->unk_18.unk_0C != 0) {
+    if (p->screen->screenData.wordEntries != 0) {
         for (int j = y; j < y + h; j++) {
             for (int i = x; i < x + w; i++) {
                 int k = i < 32 ? i + (j << 5) : j + 0x340;
                 k = k * 2 + 1;
                 u16 v = p->placed[k];
                 if (v != 0xffff) {
-                    charAreaRelease(p->charArea, p->chars->unk_20[p->subScreen][v], 0);
+                    charAreaRelease(p->charArea, p->chars->charSlots[p->subScreen][v], 0);
                     p->placed[k] = 0xffff;
                 }
             }
@@ -474,14 +474,14 @@ void releaseTiles(Visual2dTileMapContext* p, int x, int y, int w, int h) {
 // EVIDENCE: copies a rectangle of the map's screen into placed, allocating each new tile's character in the
 //   character area (charAreaAdd) and freeing the replaced one, with palette and flip. Was func_0207f288.
 void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy, int dx, int dy, int w, int h) {
-    u32 sw = (u32)scr->unk_04 >> 3;
-    u32 sh = (u32)scr->unk_08 >> 3;
+    u32 sw = (u32)scr->width >> 3;
+    u32 sh = (u32)scr->height >> 3;
     int skip = sw - w;
-    // REVISIT: volatile load keeps scr->unk_1C hoisted before the wide-screen branch as in the ROM.
-    u16* src = *(u16* volatile*)&scr->unk_1C;
+    // REVISIT: volatile load keeps scr->entries hoisted before the wide-screen branch as in the ROM.
+    u16* src = *(u16* volatile*)&scr->entries;
     int flip = p->flipped ? 0x400 : 0;
     u32 pal = p->map->unk_6C;
-    if (scr->unk_0C != 0) {
+    if (scr->wordEntries != 0) {
         src += sy * sw + sx * 2;
         skip *= 2;
     } else {
@@ -493,7 +493,7 @@ void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy,
         u32 n = sw * sh;
         do {
             for (int x = dx; x < dx + w; x++) {
-                if (scr->unk_0C == 0) {
+                if (scr->wordEntries == 0) {
                     if (flip != 0) {
                         int tmp;
                         if (x > 31 || dy > 23) {
@@ -509,7 +509,7 @@ void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy,
                     cur = p->placed[k];
                     if (t != cur) {
                         u16 ti = t & 0x3ff;
-                        c = p->chars->unk_20[p->subScreen][ti];
+                        c = p->chars->charSlots[p->subScreen][ti];
                         if (c == 0xffff) {
                             c = charAreaAdd(p->charArea, p->chars, ti);
                         } else {
@@ -519,7 +519,7 @@ void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy,
                             charAreaRelease(p->charArea, cur & 0x3ff, 1);
                         }
                         if (pal == 0xff && !p->extendedPalette) {
-                            u32 m = p->palette->unk_24[p->subScreen][t >> 12] & 0xf;
+                            u32 m = p->palette->paletteSlots[p->subScreen][t >> 12] & 0xf;
                             p->placed[k] = c | ((t & 0xc00 ^ flip) | m << 12);
                         } else {
                             int pi = t >> 12;
@@ -535,7 +535,7 @@ void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy,
                     u16 a = src[1];
                     src += 2;
                     if (t != cur) {
-                        u16* tbl = p->chars->unk_20[p->subScreen];
+                        u16* tbl = p->chars->charSlots[p->subScreen];
                         u16 c = tbl[t];
                         if (c == 0xffff) {
                             if (cur != 0xffff) {
@@ -545,13 +545,13 @@ void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy,
                         } else {
                             p->charArea->counts[c]++;
                             if (cur != 0xffff) {
-                                charAreaRelease(p->charArea, p->chars->unk_20[p->subScreen][cur], 1);
+                                charAreaRelease(p->charArea, p->chars->charSlots[p->subScreen][cur], 1);
                             }
                         }
                         u32 pi = a & 0xf;
                         u32 m;
                         if (pal == 0xff && !p->extendedPalette) {
-                            m = p->palette->unk_24[p->subScreen][pi] & 0xf;
+                            m = p->palette->paletteSlots[p->subScreen][pi] & 0xf;
                         } else {
                             m = p->extendedPalette ? 0 : pi + pal & 0xf;
                         }
@@ -559,14 +559,14 @@ void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy,
                         p->placed[k1] = t;
                     }
                 }
-                if ((u32)(src - (u16*)scr->unk_1C) >= n) {
-                    src = (u16*)scr->unk_1C;
+                if ((u32)(src - (u16*)scr->entries) >= n) {
+                    src = (u16*)scr->entries;
                 }
             }
             dy++;
             src += skip;
-            if ((u32)(src - (u16*)scr->unk_1C) >= n) {
-                src = (u16*)scr->unk_1C;
+            if ((u32)(src - (u16*)scr->entries) >= n) {
+                src = (u16*)scr->entries;
             }
             row += 32;
         } while (--h != 0);
@@ -664,7 +664,7 @@ void flushTileMap(Visual2dTileMapContext* p) {
     if (p->paletteDirty) {
         u16* pal = p->changedPalette;
         if (pal == 0) {
-            pal = p->palette->unk_18->unk_0C;
+            pal = p->palette->paletteData->unk_0C;
         }
         PaletteSlots* s = gm->getBgPalette(p->subScreen);
         DC_FlushRange(pal, 0x200);
@@ -696,7 +696,7 @@ void flushTileMap(Visual2dTileMapContext* p) {
         return;
     }
     p->screenDirty = 0;
-    Unk_0207179c_18* sd = &p->screen->unk_18;
+    Unk_0207179c_18* sd = &p->screen->screenData;
     for (u32 i = 1; i < p->rectCount; i++) {
         // REVISIT: the rectangles' address as a byte offset, only so that it is computed after the loop's guard as in
         // the ROM (p->rects or &p->rects[0] there is computed before it or folded).
@@ -717,7 +717,7 @@ void flushTileMap(Visual2dTileMapContext* p) {
             OS_WaitVBlankIntr();
         }
     }
-    if (sd->unk_0C != 0) {
+    if (sd->wordEntries != 0) {
         u16* dst = p->vramScreen;
         u16* src = p->placed;
         for (int i = 0; i < 800; i++) {
@@ -768,11 +768,11 @@ void clearTileMap(Visual2dTileMapContext* p) {
     if (p->placed == 0) {
         return;
     }
-    if (p->screen->unk_18.unk_0C != 0) {
+    if (p->screen->screenData.wordEntries != 0) {
         for (u32 i = 1; i < p->placedSize; i += 2) {
             u16 v = p->placed[i];
             if (v != 0xffff) {
-                charAreaRelease(p->charArea, p->chars->unk_20[p->subScreen][v], 0);
+                charAreaRelease(p->charArea, p->chars->charSlots[p->subScreen][v], 0);
                 p->placed[i] = 0xffff;
             }
         }

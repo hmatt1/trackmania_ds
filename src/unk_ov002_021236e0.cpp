@@ -47,7 +47,7 @@ struct Unk_ov002_021236e0_Vis {
     u8 active;
     u8 unk_15[11];
     u8 alpha;
-    u8 unk_21;
+    u8 polyid;  // See src/unk_02077390.h (Particle). Was unk_21.
 };
 
 struct Unk_ov002_021236e0_Phys {
@@ -62,20 +62,20 @@ struct Unk_ov002_021236e0_Phys {
 };
 
 struct Unk_ov002_021236e0_Sim : virtual RefCounted {
-    Unk_ov002_021236e0_Vis* unk_04;
-    u32 unk_08;
+    Unk_ov002_021236e0_Vis* particles;  // EVIDENCE: ParticleSystem::particles' data (src/unk_02077390.h; Vis is its Particle): the loop places and fades them. Was unk_04.
+    u32 particleCount;  // EVIDENCE: that vector's size, the loop's count. Was unk_08.
     u32 unk_0C;
     u32 unk_10;
-    Unk_ov002_021236e0_Phys* unk_14;
+    Unk_ov002_021236e0_Phys* physics;  // EVIDENCE: a second vector's data, one per particle (physics[i] with particles[i]): position, velocity, acceleration, spin, age. Was unk_14.
     u32 unk_18;
     u32 unk_1C;
-    fx32 unk_20;
-    fx32 unk_24;
-    fx32 unk_28;
+    fx32 cameraDivX;  // EVIDENCE: particleSimUpdate divides the camera's x by it (0: 0) for the origin the particles are placed from. Was unk_20.
+    fx32 cameraDivY;  // EVIDENCE: as cameraDivX for y. Was unk_24.
+    fx32 cameraDivZ;  // EVIDENCE: as cameraDivX for z. Was unk_28.
 };
 
 // EVIDENCE: one step of the particles' physics (gravity, velocity, position, spin) and their place relative
-//   to the camera (its position divided by unk_20/24/28), shown within 7.5 of it; the ones that have fallen fade.
+//   to the camera (its position divided by cameraDivX/Y/Z), shown within 7.5 of it; the ones that have fallen fade.
 //   Was func_ov002_021236e0.
 extern "C" void particleSimUpdate(Unk_ov002_021236e0_Sim* sim, const VecFx32* camPos) {
     fx32 cx = camPos->x;
@@ -83,13 +83,13 @@ extern "C" void particleSimUpdate(Unk_ov002_021236e0_Sim* sim, const VecFx32* ca
     fx32 cz = camPos->z;
 
     Unk_ov002_021236e0_Vec origin;
-    origin.x = (sim->unk_20 != 0) ? FX_Div(cx, sim->unk_20) : 0;
-    origin.y = (sim->unk_24 != 0) ? FX_Div(cy, sim->unk_24) : 0;
-    origin.z = (sim->unk_28 != 0) ? FX_Div(cz, sim->unk_28) : 0;
+    origin.x = (sim->cameraDivX != 0) ? FX_Div(cx, sim->cameraDivX) : 0;
+    origin.y = (sim->cameraDivY != 0) ? FX_Div(cy, sim->cameraDivY) : 0;
+    origin.z = (sim->cameraDivZ != 0) ? FX_Div(cz, sim->cameraDivZ) : 0;
 
-    for (u32 i = 0; i < sim->unk_08; i++) {
-        Unk_ov002_021236e0_Phys& phys = sim->unk_14[i];
-        Unk_ov002_021236e0_Vis& vis = sim->unk_04[i];
+    for (u32 i = 0; i < sim->particleCount; i++) {
+        Unk_ov002_021236e0_Phys& phys = sim->physics[i];
+        Unk_ov002_021236e0_Vis& vis = sim->particles[i];
         fx32 prevY = phys.pos.y;
         if (vis.active != 0 && (phys.flags & 1)) {
             phys.acc.y += -4095;

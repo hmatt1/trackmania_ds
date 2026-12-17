@@ -17,20 +17,20 @@ struct Unk_02071cc4_18 {
     u8* unk_14;
 };
 
-// unk_14 the file, unk_18 its characters, unk_1C their position info; unk_20[screen] the slot of each character
-// (0xffff: none) and unk_28[screen] the character in each slot, unk_1028 how many characters, unk_102C the bytes
-// of one.
+// fileData the file, characterData its characters, posInfo their position info; charSlots[screen] the slot of each
+// character (0xffff: none) and slotChars[screen] the character in each slot, charCount how many characters, charBytes
+// the bytes of one.
 // EVIDENCE: load reads "graphics/2dmaps/<region>/<name>.ncgr" (NNS_G2dGetUnpackedBGCharacterData);
 //   MapCharTable's object. Was Unk_02071cc4.
 struct MapCharacters : FileResource<MapNames> {
-    u8 unk_11;
-    u8* unk_14;
-    Unk_02071cc4_18* unk_18;
-    void* unk_1C;
-    u16* unk_20[2];
-    u16 unk_28[2][0x400];
-    s32 unk_1028;
-    s32 unk_102C;
+    u8 unk_11;  // NOTE: set once the character data is there; nothing reads it.
+    u8* fileData;  // EVIDENCE: the .ncgr file load reads (or loadFromMemory's data); freeFileData delete[]s it. Was unk_14.
+    Unk_02071cc4_18* characterData;  // EVIDENCE: NNS_G2dGetUnpackedBGCharacterData(fileData, &characterData). Was unk_18.
+    void* posInfo;  // EVIDENCE: NNS_G2dGetUnpackedCharacterPosInfo(fileData, &posInfo). Was unk_1C.
+    u16* charSlots[2];  // EVIDENCE: per screen, each character's VRAM slot (0xffff none): the tile map contexts put it in the entries and charAreaRelease it; func_02071898 sets it. Was unk_20.
+    u16 slotChars[2][0x400];  // EVIDENCE: per screen, the character in each slot (func_02071898 sets it, func_02071868 frees it). Was unk_28.
+    s32 charCount;  // EVIDENCE: the characters (width * height of the data; 0x400 from memory), the size of charSlots. Was unk_1028.
+    s32 charBytes;  // EVIDENCE: a character's bytes: 0x20 for pixel format 3 (16 colours), 0x40 for 4 (256); DC_FlushRange's size. Was unk_102C.
 
     MapCharacters();
     virtual ~MapCharacters();

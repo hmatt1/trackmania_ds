@@ -1,6 +1,6 @@
 // Overlay 3's class ShopSkinListScreen (vtable 0x021268ac): the shop's skin lists (0x81..0x83, overlay 3's 0x02118bf0,
 // 0x02118df8, 0x02119000 derive from it), on the shop lists' base ShopListScreen. It shows the model of the skin
-// of item i of the car unk_E8 on the top screen ("cars/<name>/<skin>/lod<lod>shop") and turns the camera around it.
+// of item i of the car (car) on the top screen ("cars/<name>/<skin>/lod<lod>shop") and turns the camera around it.
 // Its own functions and the copies of its inline destructor (ARM) are src/unk_ov003_0211d3f4.cpp.
 // Include it inside a code32 block (the inline functions are ARM code), after "unk_ov003_0211fbb0.h".
 // Names are placeholders except where the code shows what a thing is.
@@ -18,25 +18,25 @@
 
 // constructor 0x0211e1b0 (its argument is the index, as GameState's)
 // EVIDENCE: ShopSkinListScreen: the base of the shop's skin lists (0x81..0x83), on ShopListScreen: shows the model
-//   of item i's skin of the car unk_E8 ("cars/%s/%d/lod%dshop", "cars/%s/lwheel") and turns the camera around it.
+//   of item i's skin of the car (car) ("cars/%s/%d/lod%dshop", "cars/%s/lwheel") and turns the camera around it.
 //   Was Unk_ov003_0211e1b0.
 struct ShopSkinListScreen : ShopListScreen {
-    s32 unk_E8;                            // the car (0..2): its name in unk_108, its camera in the .rodata table
-    s32 unk_EC;                            // the skin shown (the item's number + 6)
-    u32 unk_F0;                            // the graphics manager's vf3 before vf3, given back by vf5
-    RefPtr<Visual3d> unk_F4;     // the skin's model
-    RefPtr<Layer> unk_F8;   // the layer it is on
-    std::string unk_FC;                    // its path
-    std::vector<Unk_020069b8> unk_108;     // the cars' names (raceSetup's)
-    Unk_020069b8 unk_114;                  // the car asked for
-    s32 unk_118;                           // its lod
-    s32 unk_11C;                           // the car loaded (vf3: 2)
-    u8 unk_120;                            // a skin is asked for: loaded by updateSkinView when the fade is over
-    u8 unk_121;                            // the next skin is the first (loaded at once)
-    s32 unk_124;                           // the camera's setFov
-    fx32 unk_128;                          // the camera's angle around the car
-    fx32 unk_12C;                          // its height, going to unk_130
-    fx32 unk_130;
+    s32 car;  // EVIDENCE: the derived lists set 0..2; the index into carNames and the per-car camera table data_ov003_021218e8, as SkinShopEntry::car. Was unk_E8.
+    s32 skin;  // EVIDENCE: onSelectionChanged: the item's number + 6, loadSkinModel's skin ("cars/%s/%d/lod%dshop"). Was unk_EC.
+    u32 savedDisplayMode;  // EVIDENCE: enter keeps getDisplayMode() before setDisplayMode(1), leave gives it back. Was unk_F0.
+    RefPtr<Visual3d> model;  // EVIDENCE: the skin's Visual3d (loadSkinModel makes it, adds it to layer). Was unk_F4.
+    RefPtr<Layer> layer;  // EVIDENCE: application->getLayer(0), which the model is added to / removed from. Was unk_F8.
+    std::string modelPath;  // EVIDENCE: loadSkinModel's "cars/%s/%d/lod%dshop" path. Was unk_FC.
+    std::vector<Unk_020069b8> carNames;  // EVIDENCE: enter pushes raceSetupGetEnvironmentName(raceSetup, 0..2); onSelectionChanged passes carNames[car]. Was unk_108.
+    Unk_020069b8 requestedCar;  // EVIDENCE: the name the request stores; updateSkinView loads it (loadSkinModel's name). Was unk_114.
+    s32 requestedLod;  // EVIDENCE: the lod the request stores (loadSkinModel's lod; 0 from enter). Was unk_118.
+    s32 unk_11C;  // NOTE: 2 from enter, set to car after a delayed load; nothing here reads it.
+    u8 loadPending;  // EVIDENCE: set by the request after starting a fade; updateSkinView loads the skin when the fade is over and clears it. Was unk_120.
+    u8 firstLoad;  // EVIDENCE: set by enter; the request loads at once (no fade) while set, then clears it. Was unk_121.
+    s32 fov;  // EVIDENCE: updateSkinView passes it to the camera's setFov (0x37000). Was unk_124.
+    fx32 cameraAngle;  // EVIDENCE: the camera's angle around the car (MTX_RotY43 of the eye), +41 a frame, wrapped at 0x6488. Was unk_128.
+    fx32 cameraHeight;  // EVIDENCE: the eye's height (+ 0x1333), eased towards targetHeight. Was unk_12C.
+    fx32 targetHeight;  // EVIDENCE: the height cameraHeight eases to (at least 0x800). Was unk_130.
 
     ShopSkinListScreen(u32 index);
     // REVISIT: inline for its ARM copies (D1, D0 at the start of the object).

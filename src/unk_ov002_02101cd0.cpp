@@ -112,31 +112,31 @@ struct TrackPieceInfo {
     s32 shapeId;
     u8 cost;  // See src/unk_ov002_021267d4.cpp. Was unk_08.
     u8 envCost;  // See src/unk_ov002_021267d4.cpp. Was unk_09.
-    fx32 unk_0c;
-    fx32 unk_10;
-    fx32 unk_14;
-    fx32 unk_18;
-    fx32 unk_1c;
-    fx32 unk_20;
-    fx32 unk_24;
-    fx32 unk_28;
-    fx32 unk_2c;
-    u8 unk_30[4];
+    fx32 groundOffsetX;  // See src/unk_ov002_021267d4.cpp. Was unk_0c.
+    fx32 groundOffsetY;  // See src/unk_ov002_021267d4.cpp. Was unk_10.
+    fx32 groundOffsetZ;  // See src/unk_ov002_021267d4.cpp. Was unk_14.
+    fx32 raisedOffsetX;  // See src/unk_ov002_021267d4.cpp. Was unk_18.
+    fx32 raisedOffsetY;  // See src/unk_ov002_021267d4.cpp. Was unk_1c.
+    fx32 raisedOffsetZ;  // See src/unk_ov002_021267d4.cpp. Was unk_20.
+    fx32 directionX;  // See src/unk_ov002_021267d4.cpp. Was unk_24.
+    fx32 directionY;  // See src/unk_ov002_021267d4.cpp. Was unk_28.
+    fx32 directionZ;  // See src/unk_ov002_021267d4.cpp. Was unk_2c.
+    u8 comboParts[4];  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo). Was unk_30.
     char* name1;
     char* name2;
-    fx32 unk_3c;
-    fx32 unk_40;
-    fx32 unk_44;
-    fx32 unk_48;
+    fx32 triggerOffsetZ;  // See src/unk_ov002_021267d4.cpp. Was unk_3c.
+    fx32 triggerOffsetY;  // See src/unk_ov002_021267d4.cpp. Was unk_40.
+    fx32 triggerScaleX;  // See src/unk_ov002_021267d4.cpp. Was unk_44.
+    fx32 triggerScaleY;  // See src/unk_ov002_021267d4.cpp. Was unk_48.
 
     TrackPieceInfo(u8 id_, s32 shapeId_, u8 u8_, u8 u9_, char* n1, char* n2)
         : id(id_), shapeId(shapeId_), cost(u8_), envCost(u9_),
-          unk_0c(0), unk_10(0), unk_14(0),
-          unk_18(0), unk_1c(0), unk_20(0),
-          unk_24(0), unk_28(0), unk_2c(-0xFFF),
+          groundOffsetX(0), groundOffsetY(0), groundOffsetZ(0),
+          raisedOffsetX(0), raisedOffsetY(0), raisedOffsetZ(0),
+          directionX(0), directionY(0), directionZ(-0xFFF),
           name1(n1), name2(n2),
-          unk_3c(0), unk_40(0), unk_44(0x20000), unk_48(0x18000) {
-        memset(unk_30, 0xFF, sizeof(unk_30));
+          triggerOffsetZ(0), triggerOffsetY(0), triggerScaleX(0x20000), triggerScaleY(0x18000) {
+        memset(comboParts, 0xFF, sizeof(comboParts));
     }
 };
 

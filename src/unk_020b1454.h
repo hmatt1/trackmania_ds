@@ -50,7 +50,7 @@ struct Speedometer {
 // Five digit sprites (race + 0x04): lap (-1 for none) of lapCount.
 // EVIDENCE: "lap/laps": sprites [0],[1] the current lap, [2] cell 0xe (the separator), [3],[4] the lap count;
 //   RaceHud::setLaps gives it raceTrack->lapCount (setLapCount), update computes the lap as lapCount + 1 minus
-//   raceTrack's state->unk_1C (the laps left?), at most lapCount.
+//   raceTrack's state->lapsLeft, at most lapCount.
 //   Was Unk_020b1de4.
 struct LapCounter {
     typedef Visual2dSprite::H H;

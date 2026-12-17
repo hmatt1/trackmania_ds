@@ -19,7 +19,7 @@
 
 struct Unk_ov002_0212e598_58 {
     u8 unk_00[0x1c];
-    s32 unk_1C;
+    s32 lapsLeft;  // See src/unk_02006588.h (RaceState). Was unk_1C.
 };
 
 struct RaceTrack {

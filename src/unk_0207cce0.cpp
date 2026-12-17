@@ -21,21 +21,21 @@ VideoPlayer::VideoPlayer() {
     unk_18 = 0;
     unk_30 = 0;
     unk_34 = 0;
-    unk_38 = 0;
+    buffer = 0;
     unk_44 = 0;
     unk_48 = 0;
-    unk_50 = 0;
-    unk_9C = -1;
-    MI_CpuClearFast(&unk_A0, sizeof(unk_A0));
-    MI_CpuClearFast(&unk_54, sizeof(unk_54));
+    soundStarted = 0;
+    state = -1;
+    MI_CpuClearFast(&alarm, sizeof(alarm));
+    MI_CpuClearFast(&file, sizeof(file));
     if ((OS_GetConsoleType() & OS_CONSOLE_ISDEBUGGER) || (OS_GetConsoleType() & OS_CONSOLE_NITRO)) {
-        unk_51 = 1;
+        isNitroConsole = 1;
     } else {
-        unk_51 = 0;
+        isNitroConsole = 0;
     }
-    unk_14 = 1;
+    frameShown = 1;
     data_020fc1b8 = 0;
-    unk_10 = 0;
+    shownVram = 0;
     data_020fc1bc[0] = 0;
     data_020fc1bc[1] = 0;
 }
@@ -43,16 +43,16 @@ VideoPlayer::VideoPlayer() {
 VideoPlayer::~VideoPlayer() {}
 
 int VideoPlayer::open(const char* path) {
-    FS_InitFile(&unk_54);
-    FS_OpenFile(&unk_54, path);
+    FS_InitFile(&file);
+    FS_OpenFile(&file, path);
     return 0;
 }
 
 void VideoPlayer::stop() {
-    if (unk_9C == -1) {
+    if (state == -1) {
         return;
     }
-    if (unk_51 != 0 && unk_50 == 1) {
+    if (isNitroConsole != 0 && soundStarted == 1) {
         if (unk_2C == 1) {
             SND_StopTimer(0x30, 0, 1, 0);
             SND_UnlockChannel(0x30, 0);
@@ -61,22 +61,22 @@ void VideoPlayer::stop() {
             SND_UnlockChannel(0x30, 0);
         }
         SND_FlushCommand(SND_COMMAND_NOBLOCK);
-        unk_50 = 0;
+        soundStarted = 0;
     }
-    OS_CancelAlarm(&unk_A0);
-    delete[] unk_38;
-    unk_38 = 0;
-    FS_CloseFile(&unk_54);
+    OS_CancelAlarm(&alarm);
+    delete[] buffer;
+    buffer = 0;
+    FS_CloseFile(&file);
     if (unk_08 == 1) {
         GX_SetDispSelect(GX_DISP_SELECT_MAIN_SUB);
     }
-    unk_9C = -1;
+    state = -1;
 }
 
-void VideoPlayer::play() { unk_9C = 2; }
+void VideoPlayer::play() { state = 2; }
 
 void VideoPlayer::pause() {
-    if (unk_9C == 2 && unk_51 != 0 && unk_50 == 1) {
+    if (state == 2 && isNitroConsole != 0 && soundStarted == 1) {
         if (unk_2C == 1) {
             SND_StopTimer(0x30, 0, 1, 0);
             SND_UnlockChannel(0x30, 0);
@@ -85,9 +85,9 @@ void VideoPlayer::pause() {
             SND_UnlockChannel(0x30, 0);
         }
         SND_FlushCommand(SND_COMMAND_NOBLOCK);
-        unk_50 = 0;
+        soundStarted = 0;
     }
-    unk_9C = 1;
+    state = 1;
 }
 
 BOOL VideoPlayer::func_0207cd60() {
@@ -97,33 +97,33 @@ BOOL VideoPlayer::func_0207cd60() {
 
 void VideoPlayer::swapFrame() {
     if (isPlaying()) {
-        if (unk_14 == 0) {
-            unk_14 = 1;
+        if (frameShown == 0) {
+            frameShown = 1;
             if (unk_08 <= 1) {
-                if (unk_10 == 0) {
+                if (shownVram == 0) {
                     GX_SetGraphicsMode(GX_DISPMODE_VRAM_B, GX_BGMODE_0, GX_BG0_AS_2D);
                 } else {
                     GX_SetGraphicsMode(GX_DISPMODE_VRAM_A, GX_BGMODE_0, GX_BG0_AS_2D);
                 }
             }
-            unk_10 ^= 1;
+            shownVram ^= 1;
         }
         while (SND_RecvCommandReply(SND_COMMAND_NOBLOCK) != NULL) {
         }
     }
 }
 
-BOOL VideoPlayer::isOpen() { return unk_9C != -1; }
+BOOL VideoPlayer::isOpen() { return state != -1; }
 
 BOOL VideoPlayer::isPaused() {
-    if (unk_9C == 1) {
+    if (state == 1) {
         return TRUE;
     }
     return FALSE;
 }
 
 BOOL VideoPlayer::isPlaying() {
-    if (unk_9C == 2) {
+    if (state == 2) {
         return TRUE;
     }
     return FALSE;

@@ -12,21 +12,21 @@
 PackedFileIndex::PackedFileIndex(int w, int h, int d) : entries(w), entryWords(h), names(d) {}
 
 static inline char* Unk_02088b08_name(char* names, const Unk_02088b08_E* e) {
-    return names + (e->unk_00 | ((e->unk_06 & 0x8000) << 1));
+    return names + (e->nameOffset | ((e->wordIndex & 0x8000) << 1));
 }
 
 // The entry named s below dir, or 0.
 static inline Unk_02088b08_E* Unk_02088b08_find(PackedFileIndex* t, Unk_02088b08_E* dir, const char* s) {
-    u16 i = dir->unk_04;
+    u16 i = dir->firstChild;
     if (i != 0xffff) {
-        Unk_02088b08_E* entries = t->entries.unk_00;
-        char* names = t->names.unk_00;
+        Unk_02088b08_E* entries = t->entries.data;
+        char* names = t->names.data;
         do {
             Unk_02088b08_E* e = &entries[i];
             if (strcmp(Unk_02088b08_name(names, e), s) == 0) {
                 return e;
             }
-            i = e->unk_02;
+            i = e->nextSibling;
         } while (i != 0xffff);
     }
     return 0;
@@ -54,7 +54,7 @@ u32* PackedFileIndex::find(const char* name) {
         }
         s += strlen(s) + 1;
     }
-    return &entryWords.unk_00[e->unk_06 & 0x7fff];
+    return &entryWords.data[e->wordIndex & 0x7fff];
 }
 
 // EVIDENCE: see the file's head: the names of the entries below path a (split at '\'); FileSystem's vf12 passes
@@ -84,29 +84,29 @@ void PackedFileIndex::listDir(u32 a, void* v) {
         s += strlen(s) + 1;
     }
     // REVISIT: as the ROM has it: with no entry below e, this lists the entries after e at its level.
-    if (e->unk_04 != 0xffff) {
-        e = &entries.unk_00[e->unk_04];
-        vec->push_back((u32)Unk_02088b08_name(names.unk_00, e));
+    if (e->firstChild != 0xffff) {
+        e = &entries.data[e->firstChild];
+        vec->push_back((u32)Unk_02088b08_name(names.data, e));
     }
-    while (e != 0 && e->unk_02 != 0xffff) {
-        e = &entries.unk_00[e->unk_02];
-        vec->push_back((u32)Unk_02088b08_name(names.unk_00, e));
+    while (e != 0 && e->nextSibling != 0xffff) {
+        e = &entries.data[e->nextSibling];
+        vec->push_back((u32)Unk_02088b08_name(names.data, e));
     }
 }
 
 // EVIDENCE: the entries' array (FileSystem reads the index file's entries into it). Was func_020888b0.
 void* PackedFileIndex::getEntries() {
-    return entries.unk_00;
+    return entries.data;
 }
 
 // EVIDENCE: the words array find returns into (read in after the entries). Was func_020888ac.
 u32* PackedFileIndex::getEntryWords() {
-    return entryWords.unk_00;
+    return entryWords.data;
 }
 
 // EVIDENCE: the names block. Was func_020888a8.
 void* PackedFileIndex::getNames() {
-    return names.unk_00;
+    return names.data;
 }
 
 // EVIDENCE: sizeof an entry (FileSystem multiplies the entry count by it). Was func_020888a4.
@@ -120,13 +120,13 @@ s32 PackedFileIndex::wordByteSize() {
 }
 
 void PackedFileIndex::func_0208889c(int w) {
-    entries.unk_08 = w;
+    entries.size = w;
 }
 
 void PackedFileIndex::func_02088898(int h) {
-    entryWords.unk_08 = h;
+    entryWords.size = h;
 }
 
 void PackedFileIndex::func_02088894(int d) {
-    names.unk_08 = d;
+    names.size = d;
 }

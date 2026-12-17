@@ -654,7 +654,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     Unk_ov002_0210bddc_Save* save = saveTables;
     Unk_ov002_0210bddc_SaveEntry* entry = save->unk_04[save->unk_02 * 3].unk_00;
     if (net->inNetworkGame && entry->unk_22 && net->getLocalPlayer() != playerId(player) &&
-        (net->unk_BE & (1 << playerId(player)))) {
+        (net->racePlayerMask & (1 << playerId(player)))) {
         nameText = new PlayerNameText((const u8*)net->getPlayerName(((PlayerView*)player)->unk_50), 0x3e - ((PlayerView*)player)->unk_50);
         nameTextVisual = new VisualParticle();
         setSys(nameTextVisual, nameText);

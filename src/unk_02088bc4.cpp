@@ -194,8 +194,8 @@ void attachAffineMapToBg(Visual2dTileMapContextAffine* p, int bg) {
     }
     p->screenBase = cnt->screenBase;
     p->charBase = cnt->charBase;
-    int w = (u16)(p->forSprites ? 0x100 : p->screen->unk_18.unk_04);
-    int h = (u16)(p->forSprites ? 0x100 : p->screen->unk_18.unk_08);
+    int w = (u16)(p->forSprites ? 0x100 : p->screen->screenData.width);
+    int h = (u16)(p->forSprites ? 0x100 : p->screen->screenData.height);
     p->width = w;
     p->height = h;
     p->widthTiles = w >> 3;
@@ -232,12 +232,12 @@ void attachAffineMapToBg(Visual2dTileMapContextAffine* p, int bg) {
         }
     }
     if (!p->forSprites) {
-        u8* src = (u8*)p->screen->unk_18.unk_1C;
+        u8* src = (u8*)p->screen->screenData.entries;
         u8* dst = p->placed;
         for (int y = 0; y < 32; y++) {
             for (int x = 0; x < 32; x++) {
                 int i = x + y * 32;
-                u16 c = p->chars->unk_20[p->subScreen][src[i]];
+                u16 c = p->chars->charSlots[p->subScreen][src[i]];
                 if (c == 0xffff) {
                     c = charAreaAdd(p->unk_58, p->chars, src[i]);
                 } else {
@@ -281,7 +281,7 @@ void drawAffineMap(Visual2dTileMapContextAffine* p) {
         } else {
             GXS_SetVisiblePlane(1 << (bg - 4) | GXS_GetVisiblePlane());
         }
-        u16* pal = p->palette->unk_18->unk_0C;
+        u16* pal = p->palette->paletteData->unk_0C;
         PaletteSlots* s = graphicsManagerObject->getBgPalette(p->subScreen);
         DC_FlushRange(pal, 0x200);
         MI_DmaCopy16(3, pal, s->unk_108, 0x200);
@@ -292,7 +292,7 @@ void drawAffineMap(Visual2dTileMapContextAffine* p) {
                                    GX_WND_PLANEMASK_OBJ,
                                FALSE);
         G2S_SetWnd0InsidePlane(GX_WND_PLANEMASK_BG0 | GX_WND_PLANEMASK_BG2 | GX_WND_PLANEMASK_OBJ, TRUE);
-        G2S_SetWnd0Position(a.unk_00 >> 12, a.unk_04 >> 12, b.unk_00 >> 12, b.unk_04 >> 12);
+        G2S_SetWnd0Position(a.x >> 12, a.y >> 12, b.x >> 12, b.y >> 12);
         GXS_SetVisibleWnd(GX_WNDMASK_W0);
         DC_FlushRange(p->placed, 0x400);
         MI_DmaCopy16(3, p->placed, p->screenVram, 0x400);
@@ -308,7 +308,7 @@ void drawAffineMap(Visual2dTileMapContextAffine* p) {
     m._01 = y;
     m._10 = -y;
     m._11 = x;
-    G2S_SetBG2Affine(&m, c.unk_00, c.unk_04, d.unk_00, d.unk_04);
+    G2S_SetBG2Affine(&m, c.x, c.y, d.x, d.y);
 }
 
 // Sets a tile of the screen as placed, if it is inside.
@@ -339,8 +339,8 @@ static inline bool Unk_isEmpty(const u8* c_, u32 off) {
 // EVIDENCE: copies a Visual2dSpriteContextFast's cell characters into the context's screen (GraphicsManager::vf59
 //   calls it with an element's sprite). Was func_02088bc4.
 void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContextFast* s, const Unk_02047bfc_V* pos, u8 id) {
-    int tx = (u8)((pos->unk_00 >> 12) / 8);
-    u8 ty = (pos->unk_04 >> 12) / 8;
+    int tx = (u8)((pos->x >> 12) / 8);
+    u8 ty = (pos->y >> 12) / 8;
     u8* chr = 0;
     u32 size = 0;
     s->getCellChars(&chr, &size);

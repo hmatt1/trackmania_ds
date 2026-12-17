@@ -33,17 +33,17 @@ struct FrontEndScreen : GameState {
     s32 nextScreen;  // the next screen (goTo's a). EVIDENCE. Was unk_1C.
     u8 cyclesTopBackground;  // EVIDENCE: update calls cycleTopBackground each frame when set. Was unk_20.
     u8 menusAtLoad;  // EVIDENCE: load/unload make/free the two menus (enter/leave only attach them), as MenuScreen's. Was unk_21.
-    // The link icon: makeBackButton makes it (when the network link is connected, or linkIconAlways) and update sets
+    // The link icon: makeLinkIcon makes it (when the network link is connected, or linkIconAlways) and update sets
     // its cell to linkIconCell + networkLink->getLinkLevel() each frame: the wireless signal strength.
-    // NOTE: makeBackButton's name (B27) predates this; the node it makes has no key, only the link level's cells.
+    // makeLinkIcon was makeBackButton (B27) until F5; the node it makes has no key, only the link level's cells.
     // REVISIT: set by the network warning's enter (src/unk_ov003_02109380.cpp) before the base's.
-    Unk_Vec2 linkIconPos;  // EVIDENCE: where makeBackButton puts it (constructor: data_ov003_02126e78, (120, 172)). Was unk_24.
+    Unk_Vec2 linkIconPos;  // EVIDENCE: where makeLinkIcon puts it (constructor: data_ov003_02126e78, (120, 172)). Was unk_24.
     u8 linkIconCell;  // EVIDENCE: its sprite entry's selectedCell, the base update adds getLinkLevel to. Was unk_2C.
-    u8 linkIconInItemMenu;  // EVIDENCE: makeBackButton adds it to the item menu (else the title menu). Was unk_2D.
+    u8 linkIconInItemMenu;  // EVIDENCE: makeLinkIcon adds it to the item menu (else the title menu). Was unk_2D.
     // NOTE: picks the icon's sprite entry 7/15 against 3/11 (11/15 when networkLink's unk_00 is set).
     u8 unk_2E;
     // REVISIT: flags the screens set (src/unk_ov003_02106f30.cpp).
-    u8 linkIconAlways;  // EVIDENCE: makeBackButton makes it even when networkLink->isConnected() is false. Was unk_2F.
+    u8 linkIconAlways;  // EVIDENCE: makeLinkIcon makes it even when networkLink->isConnected() is false. Was unk_2F.
     u8 linkIconVisible;  // EVIDENCE: update copies it to the icon's sprite's visible. Was unk_30.
     u8 unk_31;  // a second sprite (0xa1) in the second menu
     u8 unk_32;  // the second sprite is shown

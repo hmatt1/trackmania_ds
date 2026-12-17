@@ -51,7 +51,7 @@ s32 paletteSlotsAcquire(PaletteSlots* p, MapPalette* q, int i, u8 b) {
     }
     // REVISIT: assigned in two statements only so the address is computed before the byte argument is stored
     // (a local assigned once is folded into the call); the original may have had another shape.
-    const u16* src = q->unk_18->unk_0C;
+    const u16* src = q->paletteData->unk_0C;
     src += i * 16;
     return paletteSlotsAdd(p, q, i, src, b);
 }

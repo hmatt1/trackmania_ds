@@ -380,37 +380,37 @@ extern "C" u8* rotateShapeGrid(int rot, TrackPieceShape* shape) {
 #include <nitro/codereset.h>
 
 // EVIDENCE: one piece of the environment's "screens/%s/TrackPieceLayout" (id, shape id, model names name1/name2)
-//   with its "PieceData*" marker vectors and combo parts (unk_30). Was Unk_ov002_0212e678_Piece.
+//   with its "PieceData*" marker vectors and combo parts (comboParts). Was Unk_ov002_0212e678_Piece.
 struct TrackPieceInfo {
     u8 id;
     s32 shapeId;
     u8 cost;  // EVIDENCE: the layout entry's 3rd number (1 by default); editorGridAddPiece/RemovePiece add/take it to/from EditorGrid::cost. Was unk_08.
     u8 envCost;  // EVIDENCE: the 4th number (1 by default); the first piece of an id adds it to EditorGrid::envCost (repeats 1). Was unk_09.
-    fx32 unk_0c;
-    fx32 unk_10;
-    fx32 unk_14;
-    fx32 unk_18;
-    fx32 unk_1c;
-    fx32 unk_20;
-    fx32 unk_24;
-    fx32 unk_28;
-    fx32 unk_2c;
-    u8 unk_30[4];
+    fx32 groundOffsetX;  // EVIDENCE: PieceDataStart/Checkpoint/Finish entry's numbers 1..3: the offset (turned with the piece) from the piece's position of its arrow and arch (trackPieceUpdateMarkers) and of the respawn point (RaceState::onCheckpoint) when not raised. Was unk_0c.
+    fx32 groundOffsetY;  // EVIDENCE: as groundOffsetX (y). Was unk_10.
+    fx32 groundOffsetZ;  // EVIDENCE: as groundOffsetX (z). Was unk_14.
+    fx32 raisedOffsetX;  // EVIDENCE: numbers 4..6: the same offset for a raised piece. Was unk_18.
+    fx32 raisedOffsetY;  // EVIDENCE: as raisedOffsetX (y). Was unk_1c.
+    fx32 raisedOffsetZ;  // EVIDENCE: as raisedOffsetX (z). Was unk_20.
+    fx32 directionX;  // EVIDENCE: numbers 7..9 ((0, 0, -1) by default): the arrow's direction and RaceState's respawnDirection, turned with the piece. Was unk_24.
+    fx32 directionY;  // EVIDENCE: as directionX (y). Was unk_28.
+    fx32 directionZ;  // EVIDENCE: as directionX (z). Was unk_2c.
+    u8 comboParts[4];  // EVIDENCE: "PieceDataCombo" sets base + 0..3 (0xff none: hasCombo tests [0]); TrackPiece makes a piece of each id as its pillars. Was unk_30.
     char* name1;
     char* name2;
-    fx32 unk_3c;
-    fx32 unk_40;
-    fx32 unk_44;
-    fx32 unk_48;
+    fx32 triggerOffsetZ;  // EVIDENCE: number 10: raceTrackMakeCheckpoints/MakeFinishLine move the trigger's matrix by (0, 0, it) turned with the piece. Was unk_3c.
+    fx32 triggerOffsetY;  // EVIDENCE: number 11: added to the trigger matrix's y. Was unk_40.
+    fx32 triggerScaleX;  // EVIDENCE: number 12 (2.0 by default): scales the trigger matrix's row 0. Was unk_44.
+    fx32 triggerScaleY;  // EVIDENCE: number 13 (1.5 by default): scales the trigger matrix's row 1. Was unk_48.
 
     TrackPieceInfo(u8 id_, s32 shapeId_, u8 u8_, u8 u9_, char* n1, char* n2)
         : id(id_), shapeId(shapeId_), cost(u8_), envCost(u9_),
-          unk_0c(0), unk_10(0), unk_14(0),
-          unk_18(0), unk_1c(0), unk_20(0),
-          unk_24(0), unk_28(0), unk_2c(-0xFFF),
+          groundOffsetX(0), groundOffsetY(0), groundOffsetZ(0),
+          raisedOffsetX(0), raisedOffsetY(0), raisedOffsetZ(0),
+          directionX(0), directionY(0), directionZ(-0xFFF),
           name1(n1), name2(n2),
-          unk_3c(0), unk_40(0), unk_44(0x20000), unk_48(0x18000) {
-        memset(unk_30, 0xFF, sizeof(unk_30));
+          triggerOffsetZ(0), triggerOffsetY(0), triggerScaleX(0x20000), triggerScaleY(0x18000) {
+        memset(comboParts, 0xFF, sizeof(comboParts));
     }
 
     ~TrackPieceInfo() {
@@ -564,12 +564,12 @@ void TrackPieceCatalog::addPiece(TrackPieceInfo* piece) {
     }
 }
 
-// EVIDENCE: whether the piece has combo parts (unk_30 set from "PieceDataCombo"). Was func_ov002_02126e44.
+// EVIDENCE: whether the piece has combo parts (comboParts set from "PieceDataCombo"). Was func_ov002_02126e44.
 bool TrackPieceCatalog::hasCombo(s32 pieceId) {
     if (pieceId == -1) {
         return false;
     }
-    return pieces[pieceId]->unk_30[0] != 0xFF;
+    return pieces[pieceId]->comboParts[0] != 0xFF;
 }
 
 // EVIDENCE: reads "screens/%s/PieceData": "PieceDataCombo", "PieceDataStart", "PieceDataCheckpoint",
@@ -586,7 +586,7 @@ void TrackPieceCatalog::loadPieceData(const char* envName) {
             TrackPieceInfo* piece = pieces[(s32)strtod(entry.getString(0), NULL)];
             u8 base = (u8)strtod(entry.getString(1), NULL);
             for (u8 i = 0; i < 4; i++) {
-                piece->unk_30[i] = base + i;
+                piece->comboParts[i] = base + i;
             }
         }
     }
@@ -617,7 +617,7 @@ void TrackPieceCatalog::loadPieceData(const char* envName) {
 }
 
 // EVIDENCE: reads one PieceDataStart/Checkpoint/Finish entry: the three vectors TrackPiece places its arrow and arch
-//   by (unk_0c ground offset, unk_18 raised offset, unk_24 direction; trackPieceUpdateMarkers). Was
+//   by (groundOffset*, raisedOffset*, direction*; trackPieceUpdateMarkers). Was
 //   func_ov002_02126ad4.
 void TrackPieceCatalog::readMarkerData(s32, LuaRef* entry) {
     s32 pieceId = (s32)strtod(entry->getString(0), NULL);
@@ -625,29 +625,29 @@ void TrackPieceCatalog::readMarkerData(s32, LuaRef* entry) {
     fx32 a0 = entry->getNumber(1);
     fx32 a1 = entry->getNumber(2);
     fx32 a2 = entry->getNumber(3);
-    piece->unk_0c = a0;
-    piece->unk_10 = a1;
-    piece->unk_14 = a2;
+    piece->groundOffsetX = a0;
+    piece->groundOffsetY = a1;
+    piece->groundOffsetZ = a2;
     fx32 b0 = entry->getNumber(4);
     fx32 b1 = entry->getNumber(5);
     fx32 b2 = entry->getNumber(6);
-    piece->unk_18 = b0;
-    piece->unk_1c = b1;
-    piece->unk_20 = b2;
+    piece->raisedOffsetX = b0;
+    piece->raisedOffsetY = b1;
+    piece->raisedOffsetZ = b2;
     fx32 c0 = entry->getNumber(7);
     fx32 c1 = entry->getNumber(8);
     fx32 c2 = entry->getNumber(9);
-    piece->unk_24 = c0;
-    piece->unk_28 = c1;
-    piece->unk_2c = c2;
+    piece->directionX = c0;
+    piece->directionY = c1;
+    piece->directionZ = c2;
     if (entry->inRange(10)) {
-        piece->unk_3c = entry->getNumber(10);
+        piece->triggerOffsetZ = entry->getNumber(10);
         if (entry->inRange(11)) {
-            piece->unk_40 = entry->getNumber(11);
+            piece->triggerOffsetY = entry->getNumber(11);
             if (entry->inRange(12)) {
-                piece->unk_44 = entry->getNumber(12);
+                piece->triggerScaleX = entry->getNumber(12);
                 if (entry->inRange(13)) {
-                    piece->unk_48 = entry->getNumber(13);
+                    piece->triggerScaleY = entry->getNumber(13);
                 }
             }
         }

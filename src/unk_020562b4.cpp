@@ -2,7 +2,7 @@
 //
 // ScriptFile, the objects of the startup unit's table ScriptTable (tag ScriptNames): a script loaded by name
 // from "scripts/<name>.lua", "scripts/<name>.luac", "scenes/<name>.dcs" or "scenes/<name>.dcsc", the first that
-// exists (unk_14 the file, NUL-terminated unless it is a compiled Lua chunk, unk_18 its size), and its loader
+// exists (fileData the file, NUL-terminated unless it is a compiled Lua chunk, fileSize its size), and its loader
 // ScriptTable::create. Its base is src/unk_02054d08.cpp's FileResource for this tag. The object's functions come in the reverse of their
 // order here, then the copies (the bases' functions) and the thunks.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
@@ -17,13 +17,13 @@
 
 #define LUA_SIGNATURE "Lua"  // lua.h
 
-// EVIDENCE: load reads "scripts/%s.lua", "scripts/%s.luac", "scenes/%s.dcs" or "scenes/%s.dcsc" into unk_14;
+// EVIDENCE: load reads "scripts/%s.lua", "scripts/%s.luac", "scenes/%s.dcs" or "scenes/%s.dcsc" into fileData;
 //   ScriptTable's object. Was Unk_020de088.
 struct ScriptFile : FileResource<ScriptNames> {
-    char* unk_14;
-    s32 unk_18;
+    char* fileData;  // EVIDENCE: the script file load reads (NUL-terminated unless a compiled chunk); the destructor delete[]s it. Was unk_14.
+    s32 fileSize;  // EVIDENCE: the file's size (+1 for the NUL load adds). Was unk_18.
 
-    ScriptFile() : unk_14(0), unk_18(0) {}
+    ScriptFile() : fileData(0), fileSize(0) {}
     virtual ~ScriptFile();
     virtual void onFirstUser();
     virtual void onLastUser();
@@ -77,15 +77,15 @@ BOOL ScriptFile::load(const char* name) {
     FileStream* f = fileSystem->open(path, 1);
     if (f != 0) {
         if (f->isOpen()) {
-            unk_18 = f->getSize();
-            unk_14 = new char[unk_18 + 1];
-            if (unk_14 != 0) {
-                s32 size = unk_18;
-                if (size == f->read(unk_14, size)) {
-                    if (!(unk_14[0] == LUA_SIGNATURE[0] && unk_14[1] == LUA_SIGNATURE[1] &&
-                          unk_14[2] == LUA_SIGNATURE[2] && unk_14[3] == LUA_SIGNATURE[3])) {
-                        unk_14[size] = 0;
-                        unk_18++;
+            fileSize = f->getSize();
+            fileData = new char[fileSize + 1];
+            if (fileData != 0) {
+                s32 size = fileSize;
+                if (size == f->read(fileData, size)) {
+                    if (!(fileData[0] == LUA_SIGNATURE[0] && fileData[1] == LUA_SIGNATURE[1] &&
+                          fileData[2] == LUA_SIGNATURE[2] && fileData[3] == LUA_SIGNATURE[3])) {
+                        fileData[size] = 0;
+                        fileSize++;
                     }
                     delete f;
                     return TRUE;
@@ -94,11 +94,11 @@ BOOL ScriptFile::load(const char* name) {
         }
         delete f;
     }
-    unk_18 = 0;
+    fileSize = 0;
     return FALSE;
 }
 
-ScriptFile::~ScriptFile() { delete[] unk_14; }
+ScriptFile::~ScriptFile() { delete[] fileData; }
 
 void ScriptFile::freeFileData() {}
 void ScriptFile::onLoaded() {}

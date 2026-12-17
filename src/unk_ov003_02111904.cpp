@@ -4,7 +4,7 @@
 //
 // FrontEndScreen, the base of overlay 3's screens (src/unk_ov003_0211fbb0.h), the twin of the first half of the
 // main module's MenuScreen (src/unk_020b8b00.cpp): the two menus (titleMenu, itemMenu) made in vf3 (or in vf2
-// when they are kept, menusAtLoad) and filled by vf8, the link icon (makeBackButton), the top and bottom backgrounds through
+// when they are kept, menusAtLoad) and filled by vf8, the link icon (makeLinkIcon), the top and bottom backgrounds through
 // the cross-fader (backgroundFader), the fades and the choice of the next screen (vf13, then vf4 once the fades are
 // done), the top backgrounds' cycle (vf14), the palette cycle (frontEndCyclePalette) and the three counts
 // (drawMedalCounts). The object starts with the copies of the class's inline virtual functions (vf7..vf12, ARM;
@@ -62,7 +62,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
                             fx32 width);
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
-void makeBackButton(FrontEndScreen* p);
+void makeLinkIcon(FrontEndScreen* p);
 void frontEndCyclePalette(FrontEndScreen* p);
 void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
@@ -98,7 +98,7 @@ void FrontEndScreen::load(u32 flags) {
         titleMenu = new Menu();
         itemMenu = new Menu();
         makeMenus(titleMenu, itemMenu);
-        makeBackButton(this);
+        makeLinkIcon(this);
     }
 }
 
@@ -158,7 +158,7 @@ void FrontEndScreen::enter(int arg) {
         titleMenu = new Menu(layer, 0);
         itemMenu = new Menu(layer, 1);
         makeMenus(titleMenu, itemMenu);
-        makeBackButton(this);
+        makeLinkIcon(this);
     }
     titleMenu.ptr->slideIn(12);
     itemMenu.ptr->slideIn(12);
@@ -278,10 +278,10 @@ void FrontEndScreen::goTo(s32 a, int b, int c, int d, u8 e) {
 }
 
 // The link icon (kind 3, 7, 11 or 15 by the network layer's backend and unk_2E) and the second sprite (0xa1).
-// NOTE: the node is the wireless link icon (linkIcon; update sets its cell from getLinkLevel), not a back button.
-// EVIDENCE: makeBackButton: makes the link icon's sprite node (linkIcon) at linkIconPos in one of the two menus, called
-//   by load/enter right after makeMenus. Was func_ov003_02111ccc.
-void makeBackButton(FrontEndScreen* p) {
+// EVIDENCE: makeLinkIcon: makes the wireless link icon's sprite node (linkIcon) at linkIconPos in one of the two menus
+//   (FrontEndScreen::update sets its cell to base + networkLink->getLinkLevel()), called by load/enter right after
+//   makeMenus. Was makeBackButton (F5), func_ov003_02111ccc.
+void makeLinkIcon(FrontEndScreen* p) {
     UiFactory* m = uiFactory;
     NetworkLink* n = networkLink;
     if (n->isConnected() || p->linkIconAlways) {

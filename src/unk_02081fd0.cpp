@@ -61,12 +61,12 @@ extern "C" const NNSG2dCellData* NNS_G2dGetCellDataByIdx(const NNSG2dCellDataBan
 // they should come from those files' headers.
 struct Unk_02084368_Cells {
     u8 unk_00[0x14];
-    u32 unk_14;
-    NNSG2dCellDataBank* unk_18;
+    u32 transferTiles;  // See src/unk_02079b60.cpp (SpriteCellBank). Was unk_14.
+    NNSG2dCellDataBank* cellBank;  // See src/unk_02079b60.cpp (SpriteCellBank). Was unk_18.
 };
 struct Unk_02084368_Char {
     u8 unk_00[0x14];
-    NNSG2dCharacterData* unk_14;
+    NNSG2dCharacterData* characterData;  // See src/unk_02079e90.cpp (SpriteCharacters). Was unk_14.
 };
 struct NNSG2dPaletteData {
     u32 fmt;
@@ -76,7 +76,7 @@ struct NNSG2dPaletteData {
 };
 struct Unk_02084368_Pal {
     u8 unk_00[0x14];
-    NNSG2dPaletteData* unk_14;
+    NNSG2dPaletteData* paletteData;  // See src/unk_0207a1a4.cpp (SpritePalette). Was unk_14.
 };
 // NitroSystem G2D's animations (nnsys/g2d/fmt/g2d_Anim_data.h, g2d_Animation.h, g2d_CellAnimation.h), the parts
 // used here.
@@ -111,7 +111,7 @@ static inline BOOL NNS_G2dCellDataBankHasVramTransferData(const NNSG2dCellDataBa
 }
 struct Unk_02084368_Anim {
     u8 unk_00[0x14];
-    NNSG2dAnimBankData* unk_14;
+    NNSG2dAnimBankData* animBank;  // See src/unk_02079684.cpp (SpriteAnimBank). Was unk_14.
 };
 
 // NitroSystem G2D's cell data (nnsys/g2d/fmt/g2d_Cell_data.h; that include path is not in the build), the parts
@@ -290,7 +290,7 @@ Visual2dSpriteContextFast::Visual2dSpriteContextFast(void* a, void* b)
         loadAnimation();
     }
     if (sprite->hasCells && cells != 0) {
-        sprite->cellCount = cells->unk_18->numCells;
+        sprite->cellCount = cells->cellBank->numCells;
     }
 }
 
@@ -419,7 +419,7 @@ void Visual2dSpriteContextFast::allocVram(u32 n) {
     objVram = graphicsManagerObject->getObjVram(screen);
     objPalette = graphicsManagerObject->getObjPalette(screen);
     if (n == 0) {
-        n = cells->unk_14;
+        n = cells->transferTiles;
     }
     u16 i = objVramAlloc(objVram, n);
     if (i == 0xffff) {
@@ -572,7 +572,7 @@ void Visual2dSpriteContextFast::drawAnimation() {
     if (animation == 0) {
         return;
     }
-    anims = ((Unk_02084368_Anim*)animation)->unk_14;
+    anims = ((Unk_02084368_Anim*)animation)->animBank;
     if (sprite->restartAnimation) {
         if (cellAnimation->pCurrentCell != 0) {
             NNS_G2dSetCellAnimationCurrentFrame(cellAnimation, 0);
@@ -589,7 +589,7 @@ void Visual2dSpriteContextFast::drawAnimation() {
                 freeVram();
             }
         } else {
-            NNSG2dCellDataBank* bank1 = cells->unk_18;
+            NNSG2dCellDataBank* bank1 = cells->cellBank;
             if (cellAnimation == 0) {
                 cellAnimation = new NNSG2dCellAnimation;
             }
@@ -625,7 +625,7 @@ void Visual2dSpriteContextFast::drawAnimation() {
                     *loaded = 1;
                     paletteLoaded = 1;
                     paletteSlotsTakeAll(objPalette, 1);
-                    MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->unk_14->pRawData, objPalette->unk_108, 512);
+                    MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->paletteData->pRawData, objPalette->unk_108, 512);
                     break;
                 }
             }
@@ -638,12 +638,12 @@ void Visual2dSpriteContextFast::drawAnimation() {
         shownSequence = 0xffff;
         return;
     }
-    bank = cells->unk_18;
+    bank = cells->cellBank;
     if (NNS_G2dCellDataBankHasVramTransferData(bank)) {
         el = (const u16*)NNS_G2dGetAnimCtrlCurrentElement(&cellAnimation->animCtrl);
         if (*el != transferredCell) {
             const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, *el);
-            void* srcp = (void*)((u32)chars->unk_14->pRawData + t->srcDataOffset);
+            void* srcp = (void*)((u32)chars->characterData->pRawData + t->srcDataOffset);
             func_push(srcp, func_objVramAddr(screen, vramOffset), t->szByte);
             transferredCell = *el;
             if (shownSequence != -1) {
@@ -821,18 +821,18 @@ void Visual2dSpriteContextFast::stampCell(const fx32* b, u16* c, u8* d) {
     if (cells == 0) {
         return;
     }
-    NNSG2dCellDataBank* bank = cells->unk_18;
+    NNSG2dCellDataBank* bank = cells->cellBank;
     NNS_G2dGetCellDataByIdx(bank, i);
     const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
-    u8* src = (u8*)(t->srcDataOffset + (u32)chars->unk_14->pRawData);
-    MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->unk_14->pRawData + 2, (void*)0x05000402, 0x1fe);
+    u8* src = (u8*)(t->srcDataOffset + (u32)chars->characterData->pRawData);
+    MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->paletteData->pRawData + 2, (void*)0x05000402, 0x1fe);
     BOOL flag = TRUE;
     Visual2dSprite* o = sprite;
     if (!o->unk_4E_5 && !o->unk_4E_4) {
         flag = FALSE;
     }
     u8 flip = o->flip;
-    const NNSG2dCellData* cell = &cells->unk_18->pCellDataArrayHead[i].cellData;
+    const NNSG2dCellData* cell = &cells->cellBank->pCellDataArrayHead[i].cellData;
     const u16* oam;
     u16 n;
     n = cell->numOAMAttrs;
@@ -928,13 +928,13 @@ void Visual2dSpriteContextFast::getCellChars(u8** a, u32* b) {
     if (cells == 0) {
         return;
     }
-    NNSG2dCellDataBank* bank = cells->unk_18;
+    NNSG2dCellDataBank* bank = cells->cellBank;
     NNS_G2dGetCellDataByIdx(bank, i);
     const NNSG2dCellVramTransferData* r = bank->pVramTransferData->pCellTransferDataArray;
     u16 k = i;
     Offset offset = (Offset)r[k].srcDataOffset;
     u32 size = r[k].szByte;
-    *a = (u8*)((u32)offset + (u32)chars->unk_14->pRawData);
+    *a = (u8*)((u32)offset + (u32)chars->characterData->pRawData);
     *b = size;
 }
 
@@ -943,7 +943,7 @@ NNSG2dCellDataWithBR* Visual2dSpriteContextFast::getCell() {
     if (cells == 0) {
         return 0;
     }
-    return &cells->unk_18->pCellDataArrayHead[sprite->cell];
+    return &cells->cellBank->pCellDataArrayHead[sprite->cell];
 }
 
 #include <nitro/itcm_begin.h>
@@ -1071,7 +1071,7 @@ void Visual2dSpriteContextFast::drawCell() {
     if (cells == 0) {
         return;
     }
-    bank = cells->unk_18;
+    bank = cells->cellBank;
     if (isOffScreen(NNS_G2dGetCellDataByIdx(bank, i)) == TRUE) {
         return;
     }
@@ -1085,8 +1085,8 @@ void Visual2dSpriteContextFast::drawCell() {
             o1->cell = 0xffff;
             shownCell = 0xffff;
         } else {
-            bank2 = cells->unk_18;
-            chr = chars->unk_14;
+            bank2 = cells->cellBank;
+            chr = chars->characterData;
             if (sprite->sequence != 0xffff) {
                 freeVram();
                 sprite->sequence = 0xffff;
@@ -1116,7 +1116,7 @@ void Visual2dSpriteContextFast::drawCell() {
                 *loaded = 1;
                 paletteLoaded = 1;
                 paletteSlotsTakeAll(objPalette, 1);
-                MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->unk_14->pRawData, objPalette->unk_108, 512);
+                MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->paletteData->pRawData, objPalette->unk_108, 512);
             }
             o2 = sprite;
             scale1 = &o2->scaleX;
@@ -1152,7 +1152,7 @@ void Visual2dSpriteContextFast::drawCell() {
     }
     // REVISIT: the pointer assigned twice gives the ROM's registers (shownCell r6, the array r7); `&array[shownCell]` in one
     // expression swaps them.
-    cb = cells->unk_18->pCellDataArrayHead;
+    cb = cells->cellBank->pCellDataArrayHead;
     cb += shownCell;
     cell = &cb->cellData;
     oam = (const u16*)cell->pOamAttrArray;

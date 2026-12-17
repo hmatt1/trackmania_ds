@@ -16,11 +16,11 @@ extern "C" ObjectPool mapPool;
 
 // Two fx32 (the accessors copy them a word at a time).
 struct Unk_02047bfc_V {
-    fx32 unk_00;
-    fx32 unk_04;
+    fx32 x;  // EVIDENCE: the first of the pair: the window's x (G2S_SetWnd0Position), the affine centre's x (G2S_SetBG2Affine), a sprite's x (addSpriteToAffineMap). Was unk_00.
+    fx32 y;  // EVIDENCE: the second: the matching y. Was unk_04.
 
     Unk_02047bfc_V() {}
-    Unk_02047bfc_V(fx32 a, fx32 b) : unk_00(a), unk_04(b) {}
+    Unk_02047bfc_V(fx32 a, fx32 b) : x(a), y(b) {}
 };
 
 // EVIDENCE: the class of the pool mapPool, which src/unk_02070a04.cpp makes with the name "elVisual2dMap" (pool
@@ -41,12 +41,12 @@ struct Visual2dMap : Visual {
     H screenName;  // EVIDENCE: the MapScreenTable name the tile map context loads. Was unk_38.
     H charsName;  // EVIDENCE: the MapCharTable name it loads. Was unk_3C.
     H paletteName;  // EVIDENCE: the MapPaletteTable name it loads (setMapPalette). Was unk_40.
-    Unk_02047bfc_V unk_44;
-    Unk_02047bfc_V unk_4C;
-    Unk_02047bfc_V unk_54;
-    Unk_02047bfc_V unk_5C;
-    s32 unk_64;
-    s32 unk_68;
+    Unk_02047bfc_V windowMin;  // EVIDENCE: func_02070a20's first; the affine context passes it (>> 12) as G2S_SetWnd0Position's x1, y1 ((0, 0) by the constructors). Was unk_44.
+    Unk_02047bfc_V windowMax;  // EVIDENCE: its second: G2S_SetWnd0Position's x2, y2 ((255, 192) by the constructors). Was unk_4C.
+    Unk_02047bfc_V affineCenter;  // EVIDENCE: func_02070a34's c: G2S_SetBG2Affine's centre (x, y). Was unk_54.
+    Unk_02047bfc_V affineOffset;  // EVIDENCE: func_02070a34's d: G2S_SetBG2Affine's x1, y1 (the BG offset). Was unk_5C.
+    s32 affineCos;  // EVIDENCE: func_02070a34's a: the affine matrix's _00 and _11 (with affineSin a rotation/scale). Was unk_64.
+    s32 affineSin;  // EVIDENCE: func_02070a34's b: the matrix's _01 (and -_10). Was unk_68.
     u8 unk_6C;  // NOTE: a BG palette number: 0xff (the constructors') makes showTileMap take BG palette slots for the map's palette; func_02070a04 sets it.
     // bit fields are allocated from bit 0 up
     u8 unk_6D_0 : 1;  // NOTE: func_02070a04's b; with unk_6C != 0xff showTileMap marks the palette for loading when set.

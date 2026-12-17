@@ -33,9 +33,9 @@
 
 struct Unk_02126ee4_Entry {
     u8 unk_00[0xc];
-    VecFx32 unk_0C;
-    VecFx32 unk_18;
-    VecFx32 unk_24;
+    VecFx32 groundOffset;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo groundOffsetX..Z). Was unk_0C.
+    VecFx32 raisedOffset;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo raisedOffsetX..Z). Was unk_18.
+    VecFx32 direction;  // See src/unk_ov002_021267d4.cpp (TrackPieceInfo directionX..Z). Was unk_24.
 };
 
 // EVIDENCE: overlay 2's TrackPiece (src/unk_ov002_02106a20.cpp), as far as this file reads it: raceTrack's pieces,
@@ -409,8 +409,8 @@ void RaceState::onCheckpoint(int index, int arg) {
         respawnPosition.x = src->x;
         respawnPosition.y = src->y;
         respawnPosition.z = src->z;
-        respawnDirection = entry->unk_24;
-        const VecFx32* v = elem->raised ? &entry->unk_18 : &entry->unk_0C;
+        respawnDirection = entry->direction;
+        const VecFx32* v = elem->raised ? &entry->raisedOffset : &entry->groundOffset;
         VecFx32 vAdd;
         vAdd.x = v->x;
         vAdd.y = v->y;
@@ -517,8 +517,8 @@ void RaceState::setRespawnPoint(const VecFx32* src, int rot, TrackPiece* elem) {
     v24.z = src->z;
     if (elem != 0) {
         Unk_02126ee4_Entry* entry = getPiece(trackPieceCatalog, elem->id);
-        v30 = entry->unk_24;
-        vAdd = elem->raised ? entry->unk_18 : entry->unk_0C;
+        v30 = entry->direction;
+        vAdd = elem->raised ? entry->raisedOffset : entry->groundOffset;
     }
     MtxFx43 m;
     switch (rot) {

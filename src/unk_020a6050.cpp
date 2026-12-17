@@ -7,9 +7,9 @@
 
 #include <nitro/code32.h>
 
-Trigger::Trigger(const char* name, const MtxFx43* m) : unk_04(name) {
-    MI_CpuCopyFast(m, &unk_10, sizeof(MtxFx43));
-    MI_CpuCopyFast(m, &unk_40, sizeof(MtxFx43));
+Trigger::Trigger(const char* name, const MtxFx43* m) : name(name) {
+    MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
+    MI_CpuCopyFast(m, &savedMatrix, sizeof(MtxFx43));
     playerMask = -1;
     unk_74 = 0;
     insideMask = 0;
@@ -24,13 +24,13 @@ Trigger::Trigger(const char* name, const MtxFx43* m) : unk_04(name) {
 }
 
 void Trigger::setPosition(const VecFx32* v) {
-    unk_10.m[3][0] = v->x;
-    unk_10.m[3][1] = v->y;
-    unk_10.m[3][2] = v->z;
+    matrix.m[3][0] = v->x;
+    matrix.m[3][1] = v->y;
+    matrix.m[3][2] = v->z;
 }
 
 void Trigger::setMatrix(const MtxFx43* m) {
-    MI_CpuCopyFast(m, &unk_10, sizeof(MtxFx43));
+    MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
 }
 
 void Trigger::func_020a6104(u8 b) {
@@ -42,7 +42,7 @@ void Trigger::setMarkerVisible(u8 b) {
 }
 
 void Trigger::reset() {
-    MI_CpuCopyFast(&unk_40, &unk_10, sizeof(MtxFx43));
+    MI_CpuCopyFast(&savedMatrix, &matrix, sizeof(MtxFx43));
     enabled = 1;
     unk_7E_1 = 0;
     markerVisible = 0;

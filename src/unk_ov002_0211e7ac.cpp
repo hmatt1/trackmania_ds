@@ -200,8 +200,8 @@ struct ChallengeFinishLineTrigger_T : Trigger {
     }
     virtual void reset() {
         Trigger::reset();
-        unk_80.setFromMatrix(&unk_40);
-        func_020a7320(&unk_F4, &unk_40);
+        unk_80.setFromMatrix(&savedMatrix);
+        func_020a7320(&unk_F4, &savedMatrix);
         insideMask = 0;
     }
     virtual void update() { func_020a7324(&unk_F4); }
@@ -274,8 +274,8 @@ struct ChallengeFinishBoxTrigger_T : Trigger {
     }
     virtual void reset() {
         Trigger::reset();
-        unk_80.func_020a6278(&unk_40);
-        unk_F0.reset(&unk_40);
+        unk_80.func_020a6278(&savedMatrix);
+        unk_F0.reset(&savedMatrix);
         insideMask = 0;
     }
     virtual void update() { unk_F0.update(); }

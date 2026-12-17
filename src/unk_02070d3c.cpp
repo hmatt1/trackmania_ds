@@ -35,17 +35,17 @@ BOOL FileResource<Tag>::poll() { return TRUE; }
 template <class Tag>
 BOOL FileResource<Tag>::isLoading() { return loading; }
 
-MapPalette::MapPalette() : unk_11(0), unk_14(0), unk_18(0), unk_1C(0), unk_20(0) {}
+MapPalette::MapPalette() : unk_11(0), fileData(0), paletteData(0), compressInfo(0), usedPalettes(0) {}
 
 MapPalette::~MapPalette() {
     freeFileData();
 }
 
 inline BOOL MapPalette::func_init() {
-    unk_20 = 16;
+    usedPalettes = 16;
     int i = 0xff;
-    const u16* c = unk_18->unk_0C;
-    while (unk_20 != 0) {
+    const u16* c = paletteData->unk_0C;
+    while (usedPalettes != 0) {
         int n = 0;
         for (int j = 0; j < 15; j++) {
             if (c[i] == 0) {
@@ -57,12 +57,12 @@ inline BOOL MapPalette::func_init() {
         if (n != 15) {
             break;
         }
-        unk_20--;
+        usedPalettes--;
     }
-    MI_CpuFillFast(unk_24, 0xffffffff, sizeof(unk_24));
-    if (unk_18 != 0) {
+    MI_CpuFillFast(paletteSlots, 0xffffffff, sizeof(paletteSlots));
+    if (paletteData != 0) {
         unk_11 = 1;
-        NNS_G2dGetUnpackedPaletteCompressInfo(unk_14, &unk_1C);
+        NNS_G2dGetUnpackedPaletteCompressInfo(fileData, &compressInfo);
         return TRUE;
     }
     return FALSE;
@@ -87,10 +87,10 @@ BOOL MapPalette::load(const char* name) {
     FileStream* f = fileSystem->open(path, 1);
     if (f->isOpen()) {
         s32 size = f->getSize();
-        unk_14 = new u8[size];
-        f->read(unk_14, size);
+        fileData = new u8[size];
+        f->read(fileData, size);
         delete f;
-        NNS_G2dGetUnpackedPaletteData(unk_14, &unk_18);
+        NNS_G2dGetUnpackedPaletteData(fileData, &paletteData);
     } else {
         delete f;
         return FALSE;
@@ -99,8 +99,8 @@ BOOL MapPalette::load(const char* name) {
 }
 
 BOOL MapPalette::loadFromMemory(u32 data) {
-    unk_14 = (u8*)data;
-    NNS_G2dGetUnpackedPaletteData(unk_14, &unk_18);
+    fileData = (u8*)data;
+    NNS_G2dGetUnpackedPaletteData(fileData, &paletteData);
     return func_init();
 }
 
@@ -117,11 +117,11 @@ RefPtr<Resource<MapNames> > MapPaletteTable::create(const NameId<MapNames>& k, B
 }
 
 void MapPalette::freeFileData() {
-    if (unk_14 != 0) {
-        delete[] unk_14;
-        unk_14 = 0;
-        unk_18 = 0;
-        unk_1C = 0;
+    if (fileData != 0) {
+        delete[] fileData;
+        fileData = 0;
+        paletteData = 0;
+        compressInfo = 0;
     }
 }
 

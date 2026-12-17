@@ -63,27 +63,28 @@ static const fx32 data_020db5bc[7] = {0x12000, 0x2e000, 0x4b000, 0x6a000, 0x7d00
 //   "NumberOfLaps" and the medal times or counts, written back to raceTrack's TrackInfo (vf5). TrackEditor re-shows
 //   editorUi when it returns. Was Unk_020c4580.
 struct TrackSettingsScreen : MenuScreen {
-    u8 unk_B4;
+    u8 confirmed;  // EVIDENCE: set by onConfirmNoItem (going back to the editor), cleared by onBack; leave writes the settings back to trackInfo only when set. Was unk_B4.
+
     Unk_Ptr<ChoiceNode> typeChoice;  // EVIDENCE: "ChallengeType" ("RaceMode"/"PlatformMode"; leave: isPlatform). Was unk_B8.
     Unk_Ptr<ChoiceNode> difficultyChoice;  // EVIDENCE: "DifficultyType" (Practice..Extreme; TrackInfo::difficulty). Was unk_BC.
     Unk_Ptr<ChoiceNode> lapsChoice;  // EVIDENCE: "NumberOfLaps" (2..12; leave: lapCount = choice + 2). Was unk_C0.
-    Unk_Ptr<ChoiceNode> unk_C4;  // the arrows of the three times
-    Unk_Ptr<ChoiceNode> unk_C8;
-    Unk_Ptr<ChoiceNode> unk_CC;
-    Unk_Ptr<ChoiceNode> unk_D0;  // the arrows of the three counts
-    Unk_Ptr<ChoiceNode> unk_D4;
-    Unk_Ptr<ChoiceNode> unk_D8;
-    Unk_Ptr<MenuNode> unk_DC;
-    Unk_Ptr<MenuNode> unk_E0;
-    Unk_Ptr<MenuNode> unk_E4;
-    Unk_Ptr<TextNode> unk_E8;  // the three values' texts
-    Unk_Ptr<TextNode> unk_EC;
-    Unk_Ptr<TextNode> unk_F0;
+    Unk_Ptr<ChoiceNode> goldTimeArrows;  // EVIDENCE: the arrows (row 3, id 6) that move medalTimes[0] by 0x19a in update; shown for race (isPlatform 0). Was unk_C4.
+    Unk_Ptr<ChoiceNode> silverTimeArrows;  // EVIDENCE: as goldTimeArrows for medalTimes[1] (row 4, id 7). Was unk_C8.
+    Unk_Ptr<ChoiceNode> bronzeTimeArrows;  // EVIDENCE: as goldTimeArrows for medalTimes[2] (row 5, id 8). Was unk_CC.
+    Unk_Ptr<ChoiceNode> goldRetriesArrows;  // EVIDENCE: the arrows (row 3, id 3) that move medalRetries[0] by 1; shown for platform (isPlatform 1). Was unk_D0.
+    Unk_Ptr<ChoiceNode> silverRetriesArrows;  // EVIDENCE: as goldRetriesArrows for medalRetries[1] (row 4, id 4). Was unk_D4.
+    Unk_Ptr<ChoiceNode> bronzeRetriesArrows;  // EVIDENCE: as goldRetriesArrows for medalRetries[2] (row 5, id 5). Was unk_D8.
+    Unk_Ptr<MenuNode> goldIcon;  // EVIDENCE: sprite 0x87 (the gold icon) on row 3. Was unk_DC.
+    Unk_Ptr<MenuNode> silverIcon;  // EVIDENCE: sprite 0x86 on row 4. Was unk_E0.
+    Unk_Ptr<MenuNode> bronzeIcon;  // EVIDENCE: sprite 0x85 on row 5. Was unk_E4.
+    Unk_Ptr<TextNode> goldText;  // EVIDENCE: updateMedalTexts writes medalTimes[0] or medalRetries[0] into it. Was unk_E8.
+    Unk_Ptr<TextNode> silverText;  // EVIDENCE: as goldText for [1]. Was unk_EC.
+    Unk_Ptr<TextNode> bronzeText;  // EVIDENCE: as goldText for [2]. Was unk_F0.
     s32 unk_F4;
     s32 isPlatform;  // EVIDENCE: the challenge type (TrackInfo::isPlatform): 0 times, 1 counts. Was unk_F8.
     fx32 medalTimes[3];  // EVIDENCE: the gold/silver/bronze times (TrackInfo::goldTime..bronzeTime). Was unk_FC.
     u8 medalRetries[3];  // EVIDENCE: the gold/silver/bronze retries (TrackInfo::goldRetries..). Was unk_108.
-    u8 unk_10B;
+    u8 multilapStart;  // EVIDENCE: makeMenus: the grid's start piece is a multilap one (trackPieceIsMultilap); without it the laps choice is locked and lapCount is 1. Was unk_10B.
 
     TrackSettingsScreen();
     virtual void update(int arg);
@@ -119,10 +120,10 @@ static inline void Unk_020c4580_setMode(u8* p) {
 static void Unk_020c4580_count(u8 n, char* buf);
 static void Unk_020c4580_time(fx32 time, char* buf);
 
-TrackSettingsScreen::TrackSettingsScreen() : MenuScreen(0x6d), unk_B4(0) {}
+TrackSettingsScreen::TrackSettingsScreen() : MenuScreen(0x6d), confirmed(0) {}
 
 void TrackSettingsScreen::leave(int arg) {
-    if (unk_B4 != 0) {
+    if (confirmed != 0) {
         TrackInfo* s = &raceTrack->trackInfo;
         s->difficulty = difficultyChoice->choice;
         s->isPlatform = typeChoice->choice;
@@ -132,7 +133,7 @@ void TrackSettingsScreen::leave(int arg) {
         s->goldRetries = medalRetries[0];
         s->silverRetries = medalRetries[1];
         s->bronzeRetries = medalRetries[2];
-        if (unk_10B != 0) {
+        if (multilapStart != 0) {
             u8 v = lapsChoice->choice + 2;
             if (v != s->lapCount) {
                 s->setAuthorRetries(0xff);
@@ -148,12 +149,12 @@ void TrackSettingsScreen::leave(int arg) {
 }
 
 void TrackSettingsScreen::onConfirmNoItem() {
-    unk_B4 = 1;
+    confirmed = 1;
     goTo(0x56, 2, 0, 0, 1);
 }
 
 BOOL TrackSettingsScreen::onBack() {
-    unk_B4 = 0;
+    confirmed = 0;
     return 1;
 }
 
@@ -175,7 +176,7 @@ void TrackSettingsScreen::update(int arg) {
     }
     if (isPlatform == 0 && g->authorTime != 0) {
         s32 min = g->authorTime;
-        u32 cC4 = unk_C4->choice;
+        u32 cC4 = goldTimeArrows->choice;
         if (cC4 > 1) {
             if (medalTimes[0] + 0x19a <= medalTimes[1] - 0x19a) {
                 medalTimes[0] += 0x19a;
@@ -191,7 +192,7 @@ void TrackSettingsScreen::update(int arg) {
             }
             updateMedalTexts();
         }
-        u32 cC8 = unk_C8->choice;
+        u32 cC8 = silverTimeArrows->choice;
         if (cC8 > 1) {
             if (medalTimes[1] + 0x19a <= medalTimes[2] - 0x19a) {
                 medalTimes[1] += 0x19a;
@@ -207,7 +208,7 @@ void TrackSettingsScreen::update(int arg) {
             }
             updateMedalTexts();
         }
-        u32 cCC = unk_CC->choice;
+        u32 cCC = bronzeTimeArrows->choice;
         if (cCC > 1) {
             medalTimes[2] += 0x19a;
             updateMedalTexts();
@@ -221,7 +222,7 @@ void TrackSettingsScreen::update(int arg) {
         }
     } else if (isPlatform == 1 && g->authorRetries != 0xff) {
         u32 min = g->authorRetries;
-        u32 cD0 = unk_D0->choice;
+        u32 cD0 = goldRetriesArrows->choice;
         if (cD0 > 1) {
             if (medalRetries[0] + 1 <= medalRetries[1]) {
                 medalRetries[0] = medalRetries[0] + 1;
@@ -233,7 +234,7 @@ void TrackSettingsScreen::update(int arg) {
             }
             updateMedalTexts();
         }
-        u32 cD4 = unk_D4->choice;
+        u32 cD4 = silverRetriesArrows->choice;
         if (cD4 > 1) {
             if (medalRetries[1] + 1 <= medalRetries[2]) {
                 medalRetries[1] = medalRetries[1] + 1;
@@ -245,7 +246,7 @@ void TrackSettingsScreen::update(int arg) {
             }
             updateMedalTexts();
         }
-        u32 cD8 = unk_D8->choice;
+        u32 cD8 = bronzeRetriesArrows->choice;
         if (cD8 > 1) {
             if (medalRetries[2] + 1 <= 0xfe) {
                 medalRetries[2] = medalRetries[2] + 1;
@@ -277,8 +278,8 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
     TrackInfo* g = &raceTrack->trackInfo;
     TrackPiece* e = editorGridFindStart(editorGrid);
-    unk_10B = (e != 0 && trackPieceIsMultilap(e)) ? 1 : 0;
-    if (unk_10B == 0) {
+    multilapStart = (e != 0 && trackPieceIsMultilap(e)) ? 1 : 0;
+    if (multilapStart == 0) {
         g->lapCount = 1;
         Unk_020c4580_setMode(&g->lapCount);
     }
@@ -369,88 +370,88 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     lapsChoice->addChoice("50");
     lapsChoice->setChoice(laps);
     lapsChoice->wraps = 1;
-    bool locked = unk_10B == 0;
+    bool locked = multilapStart == 0;
     lapsChoice->func_0208e9fc(locked, locked);
     b.ptr->addNode(choiceNodePtr(lapsChoice.ptr));
 
-    unk_D0 = new ChoiceNode(0x80000, data_020db5bc[3], 0xd2000, 3, 20, 1, 0x80000);
-    unk_D0->wraps = 1;
-    unk_D0->func_0208e9fc(0, 0);
-    unk_D0->setVisible(isPlatform == 1);
-    unk_D0->addChoice("");
-    unk_D0->addChoice("");
-    unk_D0->addChoice("");
-    unk_D0->setChoice(1);
-    b.ptr->addNode(choiceNodePtr(unk_D0.ptr));
+    goldRetriesArrows = new ChoiceNode(0x80000, data_020db5bc[3], 0xd2000, 3, 20, 1, 0x80000);
+    goldRetriesArrows->wraps = 1;
+    goldRetriesArrows->func_0208e9fc(0, 0);
+    goldRetriesArrows->setVisible(isPlatform == 1);
+    goldRetriesArrows->addChoice("");
+    goldRetriesArrows->addChoice("");
+    goldRetriesArrows->addChoice("");
+    goldRetriesArrows->setChoice(1);
+    b.ptr->addNode(choiceNodePtr(goldRetriesArrows.ptr));
 
-    unk_D4 = new ChoiceNode(0x80000, data_020db5bc[4], 0xd2000, 4, 20, 1, 0x80000);
-    unk_D4->wraps = 1;
-    unk_D4->func_0208e9fc(0, 0);
-    unk_D4->setVisible(isPlatform == 1);
-    unk_D4->addChoice("");
-    unk_D4->addChoice("");
-    unk_D4->addChoice("");
-    unk_D4->setChoice(1);
-    b.ptr->addNode(choiceNodePtr(unk_D4.ptr));
+    silverRetriesArrows = new ChoiceNode(0x80000, data_020db5bc[4], 0xd2000, 4, 20, 1, 0x80000);
+    silverRetriesArrows->wraps = 1;
+    silverRetriesArrows->func_0208e9fc(0, 0);
+    silverRetriesArrows->setVisible(isPlatform == 1);
+    silverRetriesArrows->addChoice("");
+    silverRetriesArrows->addChoice("");
+    silverRetriesArrows->addChoice("");
+    silverRetriesArrows->setChoice(1);
+    b.ptr->addNode(choiceNodePtr(silverRetriesArrows.ptr));
 
-    unk_D8 = new ChoiceNode(0x80000, data_020db5bc[5], 0xd2000, 5, 20, 1, 0x80000);
-    unk_D8->wraps = 1;
-    unk_D8->func_0208e9fc(0, 0);
-    unk_D8->setVisible(isPlatform == 1);
-    unk_D8->addChoice("");
-    unk_D8->addChoice("");
-    unk_D8->addChoice("");
-    unk_D8->setChoice(1);
-    b.ptr->addNode(choiceNodePtr(unk_D8.ptr));
+    bronzeRetriesArrows = new ChoiceNode(0x80000, data_020db5bc[5], 0xd2000, 5, 20, 1, 0x80000);
+    bronzeRetriesArrows->wraps = 1;
+    bronzeRetriesArrows->func_0208e9fc(0, 0);
+    bronzeRetriesArrows->setVisible(isPlatform == 1);
+    bronzeRetriesArrows->addChoice("");
+    bronzeRetriesArrows->addChoice("");
+    bronzeRetriesArrows->addChoice("");
+    bronzeRetriesArrows->setChoice(1);
+    b.ptr->addNode(choiceNodePtr(bronzeRetriesArrows.ptr));
 
-    unk_C4 = new ChoiceNode(0x80000, data_020db5bc[3], 0xd2000, 6, 1, 1, 0x80000);
-    unk_C4->wraps = 1;
-    unk_C4->func_0208e9fc(0, 0);
-    unk_C4->setVisible(isPlatform == 0);
-    unk_C4->addChoice("");
-    unk_C4->addChoice("");
-    unk_C4->addChoice("");
-    unk_C4->setChoice(1);
-    b.ptr->addNode(choiceNodePtr(unk_C4.ptr));
+    goldTimeArrows = new ChoiceNode(0x80000, data_020db5bc[3], 0xd2000, 6, 1, 1, 0x80000);
+    goldTimeArrows->wraps = 1;
+    goldTimeArrows->func_0208e9fc(0, 0);
+    goldTimeArrows->setVisible(isPlatform == 0);
+    goldTimeArrows->addChoice("");
+    goldTimeArrows->addChoice("");
+    goldTimeArrows->addChoice("");
+    goldTimeArrows->setChoice(1);
+    b.ptr->addNode(choiceNodePtr(goldTimeArrows.ptr));
 
-    unk_C8 = new ChoiceNode(0x80000, data_020db5bc[4], 0xd2000, 7, 1, 1, 0x80000);
-    unk_C8->wraps = 1;
-    unk_C8->func_0208e9fc(0, 0);
-    unk_C8->setVisible(isPlatform == 0);
-    unk_C8->addChoice("");
-    unk_C8->addChoice("");
-    unk_C8->addChoice("");
-    unk_C8->setChoice(1);
-    b.ptr->addNode(choiceNodePtr(unk_C8.ptr));
+    silverTimeArrows = new ChoiceNode(0x80000, data_020db5bc[4], 0xd2000, 7, 1, 1, 0x80000);
+    silverTimeArrows->wraps = 1;
+    silverTimeArrows->func_0208e9fc(0, 0);
+    silverTimeArrows->setVisible(isPlatform == 0);
+    silverTimeArrows->addChoice("");
+    silverTimeArrows->addChoice("");
+    silverTimeArrows->addChoice("");
+    silverTimeArrows->setChoice(1);
+    b.ptr->addNode(choiceNodePtr(silverTimeArrows.ptr));
 
-    unk_CC = new ChoiceNode(0x80000, data_020db5bc[5], 0xd2000, 8, 1, 1, 0x80000);
-    unk_CC->wraps = 1;
-    unk_CC->func_0208e9fc(0, 0);
-    unk_CC->setVisible(isPlatform == 0);
-    unk_CC->addChoice("");
-    unk_CC->addChoice("");
-    unk_CC->addChoice("");
-    unk_CC->setChoice(1);
-    b.ptr->addNode(choiceNodePtr(unk_CC.ptr));
+    bronzeTimeArrows = new ChoiceNode(0x80000, data_020db5bc[5], 0xd2000, 8, 1, 1, 0x80000);
+    bronzeTimeArrows->wraps = 1;
+    bronzeTimeArrows->func_0208e9fc(0, 0);
+    bronzeTimeArrows->setVisible(isPlatform == 0);
+    bronzeTimeArrows->addChoice("");
+    bronzeTimeArrows->addChoice("");
+    bronzeTimeArrows->addChoice("");
+    bronzeTimeArrows->setChoice(1);
+    b.ptr->addNode(choiceNodePtr(bronzeTimeArrows.ptr));
 
     b.ptr->addNode(makeBButton(uiSpriteTable, 25));
 
     UiFactory* m = uiFactory;
-    unk_DC = makeEntryNode(m, 0x87, Unk_Vec2(0x55000, data_020db5bc[3] + 0x11000));
-    unk_E0 = makeEntryNode(m, 0x86, Unk_Vec2(0x55000, data_020db5bc[4] + 0x11000));
-    unk_E4 = makeEntryNode(m, 0x85, Unk_Vec2(0x55000, data_020db5bc[5] + 0x11000));
-    b.ptr->addNode(unk_DC);
-    b.ptr->addNode(unk_E0);
-    b.ptr->addNode(unk_E4);
+    goldIcon = makeEntryNode(m, 0x87, Unk_Vec2(0x55000, data_020db5bc[3] + 0x11000));
+    silverIcon = makeEntryNode(m, 0x86, Unk_Vec2(0x55000, data_020db5bc[4] + 0x11000));
+    bronzeIcon = makeEntryNode(m, 0x85, Unk_Vec2(0x55000, data_020db5bc[5] + 0x11000));
+    b.ptr->addNode(goldIcon);
+    b.ptr->addNode(silverIcon);
+    b.ptr->addNode(bronzeIcon);
 
     Unk_Ptr<Font> font = getFont(m, 0);
     fx32 h = font->lineHeight;
-    unk_E8 = makeText(m, "", 0x80000, data_020db5bc[3] + h, 0, 1, 0, 0xfc000);
-    unk_EC = makeText(m, "", 0x80000, data_020db5bc[4] + h, 0, 1, 0, 0xfc000);
-    unk_F0 = makeText(m, "", 0x80000, data_020db5bc[5] + h, 0, 1, 0, 0xfc000);
-    b.ptr->addNode(toNodePtr(unk_E8.ptr));
-    b.ptr->addNode(toNodePtr(unk_EC.ptr));
-    b.ptr->addNode(toNodePtr(unk_F0.ptr));
+    goldText = makeText(m, "", 0x80000, data_020db5bc[3] + h, 0, 1, 0, 0xfc000);
+    silverText = makeText(m, "", 0x80000, data_020db5bc[4] + h, 0, 1, 0, 0xfc000);
+    bronzeText = makeText(m, "", 0x80000, data_020db5bc[5] + h, 0, 1, 0, 0xfc000);
+    b.ptr->addNode(toNodePtr(goldText.ptr));
+    b.ptr->addNode(toNodePtr(silverText.ptr));
+    b.ptr->addNode(toNodePtr(bronzeText.ptr));
     updateMedalTexts();
     showMedalRows();
 }
@@ -459,59 +460,59 @@ void TrackSettingsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     typeChoice = 0;
     difficultyChoice = 0;
     lapsChoice = 0;
-    unk_D0 = 0;
-    unk_D4 = 0;
-    unk_D8 = 0;
-    unk_C4 = 0;
-    unk_C8 = 0;
-    unk_CC = 0;
-    unk_DC = 0;
-    unk_E0 = 0;
-    unk_E4 = 0;
-    unk_E8 = 0;
-    unk_EC = 0;
-    unk_F0 = 0;
+    goldRetriesArrows = 0;
+    silverRetriesArrows = 0;
+    bronzeRetriesArrows = 0;
+    goldTimeArrows = 0;
+    silverTimeArrows = 0;
+    bronzeTimeArrows = 0;
+    goldIcon = 0;
+    silverIcon = 0;
+    bronzeIcon = 0;
+    goldText = 0;
+    silverText = 0;
+    bronzeText = 0;
 }
 
-// EVIDENCE: for the challenge type chosen (unk_B8: "RaceMode" 0, "PlatformMode" 1) shows the row of arrows of the
+// EVIDENCE: for the challenge type chosen (typeChoice: "RaceMode" 0, "PlatformMode" 1) shows the row of arrows of the
 //   three medal times (0) or of the three counts (1) and hides the other; vf4 calls it when the type changes. Was
 //   func_020c2b8c.
 void TrackSettingsScreen::showMedalRows() {
     isPlatform = typeChoice->choice;
     switch (isPlatform) {
     case 0:
-        unk_D0->setVisible(0);
-        unk_D0->func_0208e9fc(1, 0);
-        unk_D4->setVisible(0);
-        unk_D4->func_0208e9fc(1, 0);
-        unk_D8->setVisible(0);
-        unk_D8->func_0208e9fc(1, 0);
-        unk_C4->setVisible(1);
-        unk_C4->hideArrows(0);
-        unk_C4->func_0208e9fc(0, 0);
-        unk_C8->setVisible(1);
-        unk_C8->func_0208e9fc(0, 0);
-        unk_C8->hideArrows(0);
-        unk_CC->setVisible(1);
-        unk_CC->func_0208e9fc(0, 0);
-        unk_CC->hideArrows(0);
+        goldRetriesArrows->setVisible(0);
+        goldRetriesArrows->func_0208e9fc(1, 0);
+        silverRetriesArrows->setVisible(0);
+        silverRetriesArrows->func_0208e9fc(1, 0);
+        bronzeRetriesArrows->setVisible(0);
+        bronzeRetriesArrows->func_0208e9fc(1, 0);
+        goldTimeArrows->setVisible(1);
+        goldTimeArrows->hideArrows(0);
+        goldTimeArrows->func_0208e9fc(0, 0);
+        silverTimeArrows->setVisible(1);
+        silverTimeArrows->func_0208e9fc(0, 0);
+        silverTimeArrows->hideArrows(0);
+        bronzeTimeArrows->setVisible(1);
+        bronzeTimeArrows->func_0208e9fc(0, 0);
+        bronzeTimeArrows->hideArrows(0);
         break;
     case 1:
-        unk_D0->setVisible(1);
-        unk_D0->func_0208e9fc(0, 0);
-        unk_D0->hideArrows(0);
-        unk_D4->setVisible(1);
-        unk_D4->func_0208e9fc(0, 0);
-        unk_D4->hideArrows(0);
-        unk_D8->setVisible(1);
-        unk_D8->func_0208e9fc(0, 0);
-        unk_D8->hideArrows(0);
-        unk_C4->setVisible(0);
-        unk_C4->func_0208e9fc(1, 0);
-        unk_C8->setVisible(0);
-        unk_C8->func_0208e9fc(1, 0);
-        unk_CC->setVisible(0);
-        unk_CC->func_0208e9fc(1, 0);
+        goldRetriesArrows->setVisible(1);
+        goldRetriesArrows->func_0208e9fc(0, 0);
+        goldRetriesArrows->hideArrows(0);
+        silverRetriesArrows->setVisible(1);
+        silverRetriesArrows->func_0208e9fc(0, 0);
+        silverRetriesArrows->hideArrows(0);
+        bronzeRetriesArrows->setVisible(1);
+        bronzeRetriesArrows->func_0208e9fc(0, 0);
+        bronzeRetriesArrows->hideArrows(0);
+        goldTimeArrows->setVisible(0);
+        goldTimeArrows->func_0208e9fc(1, 0);
+        silverTimeArrows->setVisible(0);
+        silverTimeArrows->func_0208e9fc(1, 0);
+        bronzeTimeArrows->setVisible(0);
+        bronzeTimeArrows->func_0208e9fc(1, 0);
         break;
     }
 }
@@ -523,25 +524,25 @@ void TrackSettingsScreen::updateMedalTexts() {
     switch (isPlatform) {
     case 0:
         Unk_020c4580_time(medalTimes[0], buf);
-        unk_E8->setText(buf);
+        goldText->setText(buf);
         Unk_020c4580_time(medalTimes[1], buf);
-        unk_EC->setText(buf);
+        silverText->setText(buf);
         Unk_020c4580_time(medalTimes[2], buf);
-        unk_F0->setText(buf);
-        unk_C4->setChoice(1);
-        unk_C8->setChoice(1);
-        unk_CC->setChoice(1);
+        bronzeText->setText(buf);
+        goldTimeArrows->setChoice(1);
+        silverTimeArrows->setChoice(1);
+        bronzeTimeArrows->setChoice(1);
         break;
     case 1:
         Unk_020c4580_count(medalRetries[0], buf);
-        unk_E8->setText(buf);
+        goldText->setText(buf);
         Unk_020c4580_count(medalRetries[1], buf);
-        unk_EC->setText(buf);
+        silverText->setText(buf);
         Unk_020c4580_count(medalRetries[2], buf);
-        unk_F0->setText(buf);
-        unk_D0->setChoice(1);
-        unk_D4->setChoice(1);
-        unk_D8->setChoice(1);
+        bronzeText->setText(buf);
+        goldRetriesArrows->setChoice(1);
+        silverRetriesArrows->setChoice(1);
+        bronzeRetriesArrows->setChoice(1);
         break;
     }
 }

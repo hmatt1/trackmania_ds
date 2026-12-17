@@ -105,8 +105,8 @@ struct gaTrigger : Trigger {
     }
     virtual void reset() {
         Trigger::reset();
-        unk_80.setFromMatrix(&unk_40);
-        unk_F4.reset(&unk_40);
+        unk_80.setFromMatrix(&savedMatrix);
+        unk_F4.reset(&savedMatrix);
         insideMask = 0;
     }
     virtual void update() { unk_F4.update(); }
