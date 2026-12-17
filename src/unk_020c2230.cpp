@@ -1,7 +1,7 @@
 // 0x020c2230..0x020c4640 (.text), 0x020db5bc..0x020db5d8 (.rodata), 0x020e3c48..0x020e3e18 (.data): one translation
 // unit, Thumb code with ARM copies of its inline functions.
 //
-// Unk_020c4580, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6d), derived from
+// TrackSettingsScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6d), derived from
 // MenuScreen (src/unk_020bb914.h): the editor's track settings ("Editor/cell/EditorTop"). Its vf26 makes nine choice
 // nodes (ChoiceNode): the challenge type ("RaceMode", "PlatformMode"), the difficulty, the number of laps (2..50)
 // and two rows of three arrow nodes, one row for three times (minutes:seconds:hundredths) and one for three counts;
@@ -20,8 +20,8 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct Unk_ov002_0212e598_Elem;
-struct Unk_ov002_0212e674;
-struct Unk_ov002_0212e240;
+struct EditorGrid;
+struct EditorUi;
 struct UiSpriteTable;
 
 struct RaceTrack {
@@ -35,8 +35,8 @@ struct RaceTrack {
 
 extern "C" {
 extern RaceTrack* raceTrack;
-extern Unk_ov002_0212e674* data_ov002_0212e674;
-extern Unk_ov002_0212e240* data_ov002_0212e240;
+extern EditorGrid* editorGrid;
+extern EditorUi* editorUi;
 extern UiSpriteTable* uiSpriteTable;
 
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
@@ -48,9 +48,9 @@ MenuNode* makeBButton(UiSpriteTable* p, int i);
 // real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(TextNode* p);
 
-Unk_ov002_0212e598_Elem* func_ov002_021253b8(Unk_ov002_0212e674* p);
+Unk_ov002_0212e598_Elem* editorGridFindStart(EditorGrid* p);
 BOOL trackPieceIsMultilap(Unk_ov002_0212e598_Elem* elem);
-void func_ov002_02105bac(Unk_ov002_0212e240* p, int arg);  // as src/unk_020c45f8.cpp calls it
+void editorUiBlinkMeter(EditorUi* p, int arg);  // as src/unk_020c45f8.cpp calls it
 }
 
 // ---- the unit ----
@@ -58,7 +58,11 @@ void func_ov002_02105bac(Unk_ov002_0212e240* p, int arg);  // as src/unk_020c45f
 // The rows' y positions.
 static const fx32 data_020db5bc[7] = {0x12000, 0x2e000, 0x4b000, 0x6a000, 0x7d000, 0x90000, 0xa0000};
 
-struct Unk_020c4580 : MenuScreen {
+// EVIDENCE: the editor's track settings (state 0x6d, top cells "Editor/cell/EditorTop"):
+//   choices "ChallengeType" ("RaceMode"/"PlatformMode"), "DifficultyType" ("DifficultyEasy".."DifficultyExtreme"),
+//   "NumberOfLaps" and the medal times or counts, written back to raceTrack's TrackInfo (vf5). PuzzleMode re-shows
+//   editorUi when it returns. Was Unk_020c4580.
+struct TrackSettingsScreen : MenuScreen {
     u8 unk_B4;
     Unk_Ptr<ChoiceNode> unk_B8;  // the challenge type
     Unk_Ptr<ChoiceNode> unk_BC;  // the difficulty
@@ -81,7 +85,7 @@ struct Unk_020c4580 : MenuScreen {
     u8 unk_108[3];
     u8 unk_10B;
 
-    Unk_020c4580();
+    TrackSettingsScreen();
     virtual void update(int arg);
     virtual void leave(int arg);
     virtual BOOL onBack();
@@ -95,7 +99,7 @@ struct Unk_020c4580 : MenuScreen {
 
     // REVISIT: inline for the order of its copies (D1, vf23, D0 at the start of the object); their bodies are read
     // at the end of the class, in ARM.
-    virtual ~Unk_020c4580() {}
+    virtual ~TrackSettingsScreen() {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
 #include <nitro/code32.h>
 };
@@ -115,9 +119,9 @@ static inline void Unk_020c4580_setMode(u8* p) {
 static void Unk_020c4580_count(u8 n, char* buf);
 static void Unk_020c4580_time(fx32 time, char* buf);
 
-Unk_020c4580::Unk_020c4580() : MenuScreen(0x6d), unk_B4(0) {}
+TrackSettingsScreen::TrackSettingsScreen() : MenuScreen(0x6d), unk_B4(0) {}
 
-void Unk_020c4580::leave(int arg) {
+void TrackSettingsScreen::leave(int arg) {
     if (unk_B4 != 0) {
         TrackInfo* s = &raceTrack->unk_0004;
         s->unk_0C = unk_BC->choice;
@@ -143,18 +147,18 @@ void Unk_020c4580::leave(int arg) {
     MenuScreen::leave(arg);
 }
 
-void Unk_020c4580::onConfirmNoItem() {
+void TrackSettingsScreen::onConfirmNoItem() {
     unk_B4 = 1;
     goTo(0x56, 2, 0, 0, 1);
 }
 
-BOOL Unk_020c4580::onBack() {
+BOOL TrackSettingsScreen::onBack() {
     unk_B4 = 0;
     return 1;
 }
 
-void Unk_020c4580::update(int arg) {
-    func_ov002_02105bac(data_ov002_0212e240, arg);
+void TrackSettingsScreen::update(int arg) {
+    editorUiBlinkMeter(editorUi, arg);
     MenuScreen::update(arg);
     s32 id;
     // The selected node's id. The node is released right after its pointer was read: the ROM decrements through a
@@ -256,7 +260,7 @@ void Unk_020c4580::update(int arg) {
     }
 }
 
-void Unk_020c4580::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void TrackSettingsScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_04 = 0x56;
     p->unk_0C = 2;
 }
@@ -267,10 +271,10 @@ void Unk_020c4580::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
 Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p) { return Unk_Ptr<MenuNode>(p); }
 #include <nitro/codereset.h>
 
-void Unk_020c4580::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
     TrackInfo* g = &raceTrack->unk_0004;
-    Unk_ov002_0212e598_Elem* e = func_ov002_021253b8(data_ov002_0212e674);
+    Unk_ov002_0212e598_Elem* e = editorGridFindStart(editorGrid);
     unk_10B = (e != 0 && trackPieceIsMultilap(e)) ? 1 : 0;
     if (unk_10B == 0) {
         g->lapCount = 1;
@@ -449,7 +453,7 @@ void Unk_020c4580::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     func_020c2b8c();
 }
 
-void Unk_020c4580::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void TrackSettingsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_B8 = 0;
     unk_BC = 0;
     unk_C0 = 0;
@@ -467,7 +471,7 @@ void Unk_020c4580::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_F0 = 0;
 }
 
-void Unk_020c4580::func_020c2b8c() {
+void TrackSettingsScreen::func_020c2b8c() {
     unk_F8 = unk_B8->choice;
     switch (unk_F8) {
     case 0:
@@ -507,7 +511,7 @@ void Unk_020c4580::func_020c2b8c() {
     }
 }
 
-void Unk_020c4580::func_020c291c() {
+void TrackSettingsScreen::func_020c291c() {
     char buf[12];
     switch (unk_F8) {
     case 0:

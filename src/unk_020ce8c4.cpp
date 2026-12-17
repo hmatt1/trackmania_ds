@@ -18,11 +18,11 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_ov002_0212e240;
+struct EditorUi;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_ov002_0212e240* data_ov002_0212e240;
-void func_ov002_02105bac(Unk_ov002_0212e240* p, int arg);
+extern EditorUi* editorUi;
+void editorUiBlinkMeter(EditorUi* p, int arg);
 
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -107,7 +107,7 @@ BOOL Unk_020ced38::onBack() {
 }
 
 void Unk_020ced38::update(int arg) {
-    func_ov002_02105bac(data_ov002_0212e240, arg);
+    editorUiBlinkMeter(editorUi, arg);
     MenuScreen::update(arg);
 }
 

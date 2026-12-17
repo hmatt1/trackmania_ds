@@ -23,9 +23,9 @@
 
 struct UiSpriteTable;
 // Overlay 2's: a count at 0x2170 (taken as a u16).
-struct Unk_ov002_0212e674 {
+struct EditorGrid {
     u8 unk_0000[0x2170];
-    u32 unk_2170;
+    u32 pieceCount;  // See src/unk_ov002_0212437c.cpp. Was unk_2170.
 };
 // Overlay 2's: a name at 0x18.
 struct Unk_ov002_0212e598_cd1b0 {
@@ -34,7 +34,7 @@ struct Unk_ov002_0212e598_cd1b0 {
 };
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_ov002_0212e674* data_ov002_0212e674;
+extern EditorGrid* editorGrid;
 extern Unk_ov002_0212e598_cd1b0* raceTrack;
 
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -230,7 +230,7 @@ void Unk_020cdb4c::func_020cd4c8(s32 a, s32 b) {
 }
 
 void Unk_020cdb4c::func_020cd380(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    u16 n = data_ov002_0212e674->unk_2170;
+    u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];
     func_0208a344(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cdb4c_text("CustomDataBlocks"));

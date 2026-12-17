@@ -225,34 +225,34 @@ struct Unk_ov002_0212e240_8 {
     Unk_ov002_0212e240_8_8* unk_08;
 };
 
-struct Unk_ov002_0212e240 {
-    void* unk_000;  // the PuzzleMode (vf3 sets it)
+struct EditorUi {
+    void* editor;  // See src/unk_ov002_02101cd0.cpp. Was unk_000.
     u8 unk_004[4];
-    Unk_ov002_0212e240_8* unk_008;
+    Unk_ov002_0212e240_8* touchMenu;  // See src/unk_ov002_02101cd0.cpp. Was unk_008.
     u8 unk_00C[0x74 - 0xc];
-    s32 unk_074;
+    s32 helpId;  // See src/unk_ov002_02101cd0.cpp. Was unk_074.
     u8 unk_078[0x12c - 0x78];
-    s32 unk_12C;
+    s32 selectedPiece;  // See src/unk_ov002_02101cd0.cpp. Was unk_12C.
     u8 unk_130[0x148 - 0x130];
-    u8 unk_148;
-    u8 unk_149;
+    u8 clearAllConfirmed;  // See src/unk_ov002_02101cd0.cpp. Was unk_148.
+    u8 trackValid;  // See src/unk_ov002_02101cd0.cpp. Was unk_149.
     u8 unk_14A[2];
-    s32 unk_14C;
-    s32 unk_150;
+    s32 saveSlot;  // See src/unk_ov002_02101cd0.cpp. Was unk_14C.
+    s32 loadSlot;  // See src/unk_ov002_02101cd0.cpp. Was unk_150.
 
-    Unk_ov002_0212e240();
+    EditorUi();
 
-    ~Unk_ov002_0212e240();
+    ~EditorUi();
 };
 
 // The grid of pieces (overlay 2's 0x02126548 is its destructor).
-struct Unk_ov002_0212e674 {
+struct EditorGrid {
     u8 unk_0000[0x2170];
-    s32 unk_2170;
+    s32 pieceCount;  // See src/unk_ov002_0212437c.cpp. Was unk_2170.
     u8 unk_2174[0x2180 - 0x2174];
 
-    Unk_ov002_0212e674();
-    ~Unk_ov002_0212e674();
+    EditorGrid();
+    ~EditorGrid();
 };
 
 // One of cameraManager's items (overlay 2's 0x0211dc34 gives them).
@@ -337,7 +337,7 @@ struct Unk_0209d25c_Dlg : GameState {
     s32 unk_B4;
 };
 
-// unk_128's object is Unk_0209d25c_128 (unk_020d1ff8.h).
+// unk_128's object is EditorGridOverlay (unk_020d1ff8.h).
 
 
 // What Unk_0209d25c_e598Elem::unk_94 points to.
@@ -381,7 +381,7 @@ void carAudioFadeOut(CarAudio* p, int a);
 void raceHudHideTop(RaceHud* p);
 void raceHudHideBottom(RaceHud* p);
 void raceHudSetGhostChoice(RaceHud* p);
-void func_ov002_02104000(Unk_ov002_0212e240* p);
+void editorUiBuild(EditorUi* p);
 void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
 Unk_0209d25c_e598Elem* raceTrackGetStart(RaceTrack* p);
 void func_ov002_02120d64(TrackScene* p, Unk_0209d25c_94* q);
@@ -391,15 +391,15 @@ extern CameraManager* cameraManager;
 extern TrackScene* trackScene;
 extern CarAudio* carAudio;
 extern GraphicsManager* data_027e04a0;
-extern Unk_ov002_0212e240* data_ov002_0212e240;
+extern EditorUi* editorUi;
 extern void* data_ov002_0212e518;
-extern Unk_ov002_0212e674* data_ov002_0212e674;
+extern EditorGrid* editorGrid;
 extern void* trackPieceCatalog;
 extern void* trackLoader;
 
 int func_0208a368(const char* a, const char* b);
 char* func_0208a398(char* str);
-void func_ov002_0212547c(void* p, int a);
+void editorGridClear(void* p, int a);
 void func_0203da28(Unk_020f35d0* p, fx32 seconds);
 void func_02097604(s32 error, BOOL now, s32 next, s32 how);
 void func_0209763c(s32 next, s32 job, BOOL now, s32 how);
@@ -424,11 +424,11 @@ static inline u32 getShapeId(void* table, s32 index) {
     return (u32)((TrackPieceCatalog*)table)->getShapeId(index);
 }
 extern "C" {
-void func_ov002_021039a0(Unk_ov002_0212e240* p, int a);
-void func_ov002_0210373c(Unk_ov002_0212e240* p, s32 mode);
-void func_ov002_02103fdc(Unk_ov002_0212e240* p);
-void func_ov002_02103f2c(Unk_ov002_0212e240* p);
-void func_ov002_02101e68(Unk_ov002_0212e240* p, int a, int b);
+void editorUiShowCameraButtons(EditorUi* p, int a);
+void editorUiShowMode(EditorUi* p, s32 mode);
+void editorUiHide(EditorUi* p);
+void editorUiHideBottom(EditorUi* p);
+void editorUiShowHelp(EditorUi* p, int a, int b);
 void func_ov002_0210ae80(void* p, u8 a);
 void func_ov002_0210a774(void* p);
 void func_ov002_0210faa0(void* p);
@@ -439,7 +439,7 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, int b);
 void func_ov002_02123d88(Unk_0209d25c_54* p);
 void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
 void* trackLoaderPack(void* p, TrackInfo* rec, void* a, void* buf, u32 size);
-void func_ov002_0212632c(void* p, std::vector<u32>* v, int b);
+void editorGridAddPieces(void* p, std::vector<u32>* v, int b);
 }
 
 static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
@@ -516,54 +516,54 @@ static inline fx32 Unk_lerp(fx32 a, fx32 b, fx32 t) {
 }
 
 extern "C" {
-BOOL func_ov002_02125124(void* grid, TrackPiece* p);
-BOOL func_ov002_02124d94(void* grid, TrackPiece* p);
-s32 func_ov002_0212574c(void* grid);
-TrackPiece* func_ov002_02124f30(void* grid, TrackPiece* p);
-void func_ov002_021034cc(Unk_ov002_0212e240* ui, TrackPiece* p);
-BOOL func_ov002_02125788(void* grid, TrackPiece* p, int a, s32 k);
-void func_ov002_02125cf8(void* grid, TrackPiece* p, int a, s32 k);
+BOOL editorGridFits(void* grid, TrackPiece* p);
+BOOL editorGridOverlapsFixed(void* grid, TrackPiece* p);
+s32 editorGridNewUndoGroup(void* grid);
+TrackPiece* editorGridFindOverlap(void* grid, TrackPiece* p);
+void editorUiOnPieceRemoved(EditorUi* ui, TrackPiece* p);
+BOOL editorGridRemovePiece(void* grid, TrackPiece* p, int a, s32 k);
+void editorGridAddPiece(void* grid, TrackPiece* p, int a, s32 k);
 void trackPiecePlace(TrackPiece* p, u8 rot, VecFx32* pos);
-TrackPiece* func_ov002_02125414(void* grid, VecFx32* pos);
-BOOL func_ov002_02124d00(void* grid);
+TrackPiece* editorGridPieceAt(void* grid, VecFx32* pos);
+BOOL editorGridIsFull(void* grid);
 void trackPieceSetPosition(TrackPiece* p, VecFx32* pos);
-BOOL func_ov002_02105a6c(Unk_ov002_0212e240* ui, s32 x, s32 y, BOOL a);
-void func_ov002_02101d0c(Unk_ov002_0212e240* ui, int a);
-void func_ov002_02101cd0(Unk_ov002_0212e240* ui, int a);
-BOOL func_ov002_02125360(void* grid, VecFx32* pos);
+BOOL editorUiIsOnPanel(EditorUi* ui, s32 x, s32 y, BOOL a);
+void editorUiShowToolbar(EditorUi* ui, int a);
+void func_ov002_02101cd0(EditorUi* ui, int a);
+BOOL editorGridIsOccupied(void* grid, VecFx32* pos);
 void func_ov002_0210ab34(Unk_0209d25c_58* p, VecFx32* pos, VecFx32* old);
-void func_ov002_02125c80(void* grid, VecFx32* pos, int a, int b);
+void editorGridRemovePieceAt(void* grid, VecFx32* pos, int a, int b);
 void func_ov002_0212a4fc(void* p, void* grid, TrackInfo* rec);
-void func_ov002_02103554(Unk_ov002_0212e240* ui, TrackPiece* p);
+void editorUiOnPiecePlaced(EditorUi* ui, TrackPiece* p);
 void trackPieceRotate(TrackPiece* p, int dir);
 void puzzleTestDriveSetStart(Unk_0209d25c_54* p, int a, VecFx32* pos, u8 rot);
-void func_ov002_021247a8(Unk_ov002_0212e674* grid, int a);
-void func_ov002_02103fbc(Unk_ov002_0212e240* ui);
+void editorGridUpdateMarkers(EditorGrid* grid, int a);
+void editorUiHideTop(EditorUi* ui);
 void cameraManagerSwitchTo(CameraManager* p, int index, int a);
 void func_ov002_02115c18(RaceTrack* p);
 void carAudioReset(CarAudio* p);
-void func_ov002_02103e24(Unk_ov002_0212e240* ui, int a);
-void func_ov002_0212647c(Unk_ov002_0212e674* grid);
+void editorUiShow(EditorUi* ui, int a);
+void editorGridUpdate(EditorGrid* grid);
 void trackSceneUpdate(TrackScene* p);
-BOOL func_ov002_02105c3c(Unk_ov002_0212e240* ui, int a);
+BOOL editorUiUpdate(EditorUi* ui, int a);
 Unk_027e0bac_Item* cameraManagerGetCamera(CameraManager* p, int index);
 void cameraManagerFadeTo(CameraManager* p, s32 a, s32 b);
 void carAudioFadeIn(CarAudio* p, int a);
 void MIi_CpuCopyFast(const void* src, void* dst, u32 size);
 }
 
-static inline Unk_ov002_0212e674* Unk_ov002_0212e674_getInstance() {
-    if (data_ov002_0212e674 == 0) {
-        data_ov002_0212e674 = new Unk_ov002_0212e674();
+static inline EditorGrid* editorGridGetInstance() {
+    if (editorGrid == 0) {
+        editorGrid = new EditorGrid();
     }
-    return data_ov002_0212e674;
+    return editorGrid;
 }
 
-static inline Unk_ov002_0212e240* Unk_ov002_0212e240_getInstance() {
-    if (data_ov002_0212e240 == 0) {
-        data_ov002_0212e240 = new Unk_ov002_0212e240();
+static inline EditorUi* editorUiGetInstance() {
+    if (editorUi == 0) {
+        editorUi = new EditorUi();
     }
-    return data_ov002_0212e240;
+    return editorUi;
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -599,7 +599,7 @@ static inline fx32 Unk_0210a098_maxHeight(TrackPiece* p) {
 }
 
 extern "C" void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
-extern "C" void func_ov002_02105b08(Unk_ov002_0212e240* p, fx32 t);
+extern "C" void editorUiSetSliderLimit(EditorUi* p, fx32 t);
 
 // ---- the unit ----
 
@@ -650,7 +650,7 @@ struct PuzzleMode : RaceState {
     u8 unk_11F;
     s32 unk_120;
     u8 unk_124;
-    Unk_0203fb84_T<Unk_0209d25c_128> unk_128;
+    Unk_0203fb84_T<EditorGridOverlay> unk_128;
     Unk_0203fb84_T<Unk_020578d4> unk_12C;
 
     PuzzleMode();
@@ -773,7 +773,7 @@ inline TrackPiece* PuzzleMode::pickPiece() {
         v.x = Unk_toFx(gx);
         v.y = h;
         v.z = Unk_toFx(gz);
-        p = func_ov002_02125414(data_ov002_0212e674, &v);
+        p = editorGridPieceAt(editorGrid, &v);
         h -= 0x8000;
         if (h < 0) {
             done = TRUE;
@@ -806,11 +806,11 @@ void PuzzleMode::enter(int arg) {
     unk_FA = 0;
     RaceSetup* g = raceSetup;
     if (arg == 0x70) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
-        func_ov002_02101e68(ui, 0x15, 0);
-        func_ov002_02103e24(ui, 1);
-        if (ui->unk_150 >= 0) {
-            raceSetupSetRace(g, 6, ui->unk_150, 6, 3, 3);
+        EditorUi* ui = editorUi;
+        editorUiShowHelp(ui, 0x15, 0);
+        editorUiShow(ui, 1);
+        if (ui->loadSlot >= 0) {
+            raceSetupSetRace(g, 6, ui->loadSlot, 6, 3, 3);
             data_020f35d0->unk_2C[1] = 1;
             func_020935ac(1, 0x56, 1);
             return;
@@ -827,10 +827,10 @@ void PuzzleMode::enter(int arg) {
             unk_F9 = 0;
             next(0x70, 1, 1);
         } else if (Unk_020cf070::func_020cede0() == 2) {
-            Unk_ov002_0212e240* ui = data_ov002_0212e240;
+            EditorUi* ui = editorUi;
             unk_F9 = 0;
-            func_ov002_02101e68(ui, 0x15, 0);
-            func_ov002_02103e24(ui, 1);
+            editorUiShowHelp(ui, 0x15, 0);
+            editorUiShow(ui, 1);
         }
         return;
     }
@@ -841,16 +841,16 @@ void PuzzleMode::enter(int arg) {
         if (unk_E5) {
             return;
         }
-        func_ov002_02103e24(data_ov002_0212e240, 1);
+        editorUiShow(editorUi, 1);
         return;
     }
     data_ov002_0212e244 = 1;
     if (arg == 0x55) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
+        EditorUi* ui = editorUi;
         if (!unk_F8) {
             func_020996a8(1);
-            func_ov002_02101e68(ui, 0x15, 0);
-            func_ov002_02103e24(ui, 1);
+            editorUiShowHelp(ui, 0x15, 0);
+            editorUiShow(ui, 1);
             if (!unk_F9) {
                 return;
             }
@@ -862,16 +862,16 @@ void PuzzleMode::enter(int arg) {
         return;
     }
     if (arg == 0x71) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
+        EditorUi* ui = editorUi;
         if (!unk_F8) {
-            if (ui->unk_14C >= 0) {
-                func_02098dd0((u8)ui->unk_14C, 1);
-                ui->unk_14C = -1;
+            if (ui->saveSlot >= 0) {
+                func_02098dd0((u8)ui->saveSlot, 1);
+                ui->saveSlot = -1;
                 return;
             }
             func_020996a8(1);
-            func_ov002_02101e68(ui, 0x15, 0);
-            func_ov002_02103e24(ui, 1);
+            editorUiShowHelp(ui, 0x15, 0);
+            editorUiShow(ui, 1);
             if (!unk_F9) {
                 return;
             }
@@ -886,40 +886,40 @@ void PuzzleMode::enter(int arg) {
             next(0x6b, 1, 1);
             return;
         }
-        if (ui->unk_14C >= 0) {
-            func_02098dd0((u8)ui->unk_14C, 1);
-            ui->unk_14C = -1;
+        if (ui->saveSlot >= 0) {
+            func_02098dd0((u8)ui->saveSlot, 1);
+            ui->saveSlot = -1;
             return;
         }
         next(5, 1, 1);
         return;
     }
     if (arg == 0x6a) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
-        if (ui->unk_148) {
+        EditorUi* ui = editorUi;
+        if (ui->clearAllConfirmed) {
             restart(1);
             func_02098704();
         }
-        func_ov002_02101e68(ui, 0x15, 0);
-        func_ov002_02103e24(ui, 1);
+        editorUiShowHelp(ui, 0x15, 0);
+        editorUiShow(ui, 1);
         return;
     }
     if (arg == 0x6d) {
-        func_ov002_02103e24(data_ov002_0212e240, 1);
+        editorUiShow(editorUi, 1);
         return;
     }
     if (arg == 0x97) {
-        func_ov002_02103e24(data_ov002_0212e240, 1);
+        editorUiShow(editorUi, 1);
         return;
     }
     if (arg == 0x6e) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
-        if (ui->unk_149) {
+        EditorUi* ui = editorUi;
+        if (ui->trackValid) {
             func_02099054();
             return;
         }
-        func_ov002_02101e68(ui, 0x15, 0);
-        func_ov002_02103e24(ui, 1);
+        editorUiShowHelp(ui, 0x15, 0);
+        editorUiShow(ui, 1);
         return;
     }
     if (arg == 0x2c) {
@@ -958,7 +958,7 @@ void PuzzleMode::enter(int arg) {
         return;
     }
     if (arg == 0x6b) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
+        EditorUi* ui = editorUi;
         switch (((Unk_0209d25c_Dlg*)stateMachine->getState(0x6b))->unk_B4) {
         case 0:
             unk_F8 = 1;
@@ -968,22 +968,22 @@ void PuzzleMode::enter(int arg) {
             next(5, 1, 1);
             return;
         case 2:
-            func_ov002_02101e68(ui, 0x15, 0);
-            func_ov002_02103e24(ui, 1);
+            editorUiShowHelp(ui, 0x15, 0);
+            editorUiShow(ui, 1);
             return;
         }
         return;
     }
     if (arg == 0x6c) {
-        Unk_ov002_0212e240* ui = data_ov002_0212e240;
+        EditorUi* ui = editorUi;
         switch (((Unk_0209d25c_Dlg*)stateMachine->getState(0x6c))->unk_B4) {
         case 1:
             next(5, 1, 1);
             return;
         case 0:
         case 2:
-            func_ov002_02101e68(ui, 0x15, 0);
-            func_ov002_02103e24(ui, 1);
+            editorUiShowHelp(ui, 0x15, 0);
+            editorUiShow(ui, 1);
             return;
         }
         return;
@@ -991,7 +991,7 @@ void PuzzleMode::enter(int arg) {
     graphicsManager->vf4(1);
     unk_11E = ((Unk_02098704_Rec*)saveTables->tables[saveTables->profile * 3].table)->unk_0C == 0;
     unk_E4 = g->mode == 7;
-    Unk_ov002_0212e674_getInstance();
+    editorGridGetInstance();
     unk_54 = 0;
     unk_A8 = 4;
     unk_DC = 0;
@@ -1030,7 +1030,7 @@ void PuzzleMode::enter(int arg) {
     } else if (v == 1) {
         unk_6C = 3;
     }
-    unk_128 = new Unk_0209d25c_128(this);
+    unk_128 = new EditorGridOverlay(this);
     unk_12C = new elVisualParticle();
     // REVISIT: unk_128 is the particle's system; read through casts.
     Unk_02077374_Sys* sys = (Unk_02077374_Sys*)unk_128.ptr;
@@ -1055,9 +1055,9 @@ void PuzzleMode::enter(int arg) {
     for (s32 i = 0; i < (s32)playerManager->players.size(); i++) {
         playerManager->players[i]->vf4(0);
     }
-    Unk_ov002_0212e240_getInstance();
-    data_ov002_0212e240->unk_000 = this;
-    func_ov002_02104000(data_ov002_0212e240);
+    editorUiGetInstance();
+    editorUi->editor = this;
+    editorUiBuild(editorUi);
     if (unk_58 != 0) {
         func_ov002_0210a774(unk_58);
     } else {
@@ -1075,7 +1075,7 @@ void PuzzleMode::enter(int arg) {
         char name[200];
         snprintf(name, 200, "puz/%s/%d", raceSetupGetDifficultyName(g), g->trackNumber);
         trackLoaderLoadTrack(trackLoader, rec, name, &list);
-        func_ov002_0212632c(data_ov002_0212e674, &list, 1);
+        editorGridAddPieces(editorGrid, &list, 1);
         func_ov002_02123d88(unk_54);
         Unk_0209d25c_toCamera(1);
         Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
@@ -1102,7 +1102,7 @@ void PuzzleMode::enter(int arg) {
         char name[50];
         snprintf(name, 50, "tracks/prebuild%d", g->environment);
         trackLoaderLoadTrack(trackLoader, rec, name, &list);
-        func_ov002_0212632c(data_ov002_0212e674, &list, 0);
+        editorGridAddPieces(editorGrid, &list, 0);
         func_ov002_02123d88(unk_54);
         Unk_0209d25c_toCamera(1);
         func_02098704();
@@ -1132,10 +1132,10 @@ void PuzzleMode::unload(u32 flags) {
     data_020f35e0->func_0203dc64(0)->func_02057a10(unk_12C);
     unk_12C = 0;
     unk_128 = 0;
-    delete data_ov002_0212e674;
-    data_ov002_0212e674 = 0;
-    delete data_ov002_0212e240;
-    data_ov002_0212e240 = 0;
+    delete editorGrid;
+    editorGrid = 0;
+    delete editorUi;
+    editorUi = 0;
 }
 
 void PuzzleMode::restart(BOOL arg) {
@@ -1146,7 +1146,7 @@ void PuzzleMode::restart(BOOL arg) {
         unk_EC.y = 0;
         unk_EC.z = 0;
         unk_E8 = 0;
-        func_ov002_0212547c(data_ov002_0212e674, 0);
+        editorGridClear(editorGrid, 0);
         func_ov002_0210a774(unk_58);
         unk_124 = 1;
         raceTrack->unk_0004.setAuthorTime(0);
@@ -1177,10 +1177,10 @@ void PuzzleMode::update(int arg) {
             return;
         }
         if (unk_FB) {
-            func_ov002_02103fbc(data_ov002_0212e240);
+            editorUiHideTop(editorUi);
         }
         if (unk_FC) {
-            func_ov002_02103f2c(data_ov002_0212e240);
+            editorUiHideBottom(editorUi);
         }
         if (unk_100 == 5) {
             data_020f35d0->unk_2C[1] = 1;
@@ -1203,12 +1203,12 @@ void PuzzleMode::update(int arg) {
             }
         }
         playerManagerGetLocalPlayer(playerManager)->vf4(0);
-        func_ov002_021247a8(data_ov002_0212e674, 1);
+        editorGridUpdateMarkers(editorGrid, 1);
         MIi_CpuCopyFast(unk_AC, cameraManagerGetCamera(cameraManager, 5)->vf8(), 0x30);
         cameraManagerSwitchTo(cameraManager, 5, 1);
         func_ov002_02115c18(raceTrack);
         carAudioReset(carAudioGetInstance());
-        func_ov002_02103e24(data_ov002_0212e240, 1);
+        editorUiShow(editorUi, 1);
         func_020996a8(1);
         // REVISIT: the second camera pointer as a named local of an inner block: it then takes sp+0 and the first
         // call's temporary sp+4, as in the ROM; as two temporaries they are slotted in creation order.
@@ -1229,9 +1229,9 @@ void PuzzleMode::update(int arg) {
         }
         return;
     }
-    func_ov002_0212647c(data_ov002_0212e674);
+    editorGridUpdate(editorGrid);
     trackSceneUpdate(trackScene);
-    if (!func_ov002_02105c3c(data_ov002_0212e240, arg)) {
+    if (!editorUiUpdate(editorUi, arg)) {
         func_0209a834(arg);
     }
     MtxFx43 m;
@@ -1241,13 +1241,13 @@ void PuzzleMode::update(int arg) {
         data_020f5728 = new Unk_020f5728();
     }
     data_020f5728->func_0205af28(&m);
-    Unk_ov002_0212e240* ui = data_ov002_0212e240;
-    if (ui->unk_008 != 0 && ui->unk_008->unk_08->unk_4F) {
-        unk_128->unk_18 = 1;
-        Unk_0209d25c_128* c = unk_128;
-        c->unk_1C.x = unk_9C.x;
-        c->unk_1C.y = unk_9C.y;
-        c->unk_1C.z = unk_9C.z;
+    EditorUi* ui = editorUi;
+    if (ui->touchMenu != 0 && ui->touchMenu->unk_08->unk_4F) {
+        unk_128->showBox = 1;
+        EditorGridOverlay* c = unk_128;
+        c->boxPos.x = unk_9C.x;
+        c->boxPos.y = unk_9C.y;
+        c->boxPos.z = unk_9C.z;
     }
 }
 void PuzzleMode::func_0209a834(u32 arg) {
@@ -1255,7 +1255,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
     BOOL place;
     BOOL ok;
     Unk_020f35d0* snd;
-    Unk_ov002_0212e240* ui;
+    EditorUi* ui;
     fx32 dt;
     fx32 speed;
     // REVISIT: the grid as a struct's field: it is then slotted after the scalars of the inner blocks (sp+36), as in
@@ -1267,9 +1267,9 @@ void PuzzleMode::func_0209a834(u32 arg) {
     s32 gx;
     s32 gz;
     in = inputDevice;
-    grid.p = data_ov002_0212e674;
+    grid.p = editorGrid;
     snd = data_020f35d0;
-    ui = data_ov002_0212e240;
+    ui = editorUi;
     moved = TRUE;
     place = FALSE;
     double d = arg << 12;
@@ -1284,9 +1284,9 @@ void PuzzleMode::func_0209a834(u32 arg) {
             s32 mode = unk_A8;
             if (mode == 2 || mode == 4 || (mode == 1 && unk_104 == 0 && !unk_E7) || (mode == 3 && !unk_E8) ||
                 mode == 0) {
-                if (func_ov002_02105a6c(ui, x, y, 1)) {
+                if (editorUiIsOnPanel(ui, x, y, 1)) {
                     unk_11F = in->isTouching();
-                    func_ov002_02101d0c(ui, 0);
+                    editorUiShowToolbar(ui, 0);
                     return;
                 }
                 if (unk_88 != 0x7fffffff) {
@@ -1304,7 +1304,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
                 unk_88 = x;
                 unk_8C = y;
                 unk_11F = in->isTouching();
-                func_ov002_02101d0c(ui, 0);
+                editorUiShowToolbar(ui, 0);
                 return;
             }
         }
@@ -1312,7 +1312,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
         unk_8C = y;
     }
     ok = TRUE;
-    if (func_ov002_02105a6c(ui, unk_88, unk_8C, ok)) {
+    if (editorUiIsOnPanel(ui, unk_88, unk_8C, ok)) {
         ok = FALSE;
         if (unk_A8 == 1) {
             TrackPiece* p = unk_104;
@@ -1346,7 +1346,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
                         unk_108 = 0;
                         unk_10C = p;
                         unk_E8 = 1;
-                        func_ov002_021039a0(ui, 0);
+                        editorUiShowCameraButtons(ui, 0);
                         unk_11F = in->isTouching();
                         return;
                     }
@@ -1364,7 +1364,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
                     unk_EC.z = 0;
                     unk_108 = 0;
                     unk_10C = 0;
-                    func_ov002_021039a0(ui, 0);
+                    editorUiShowCameraButtons(ui, 0);
                     unk_11F = in->isTouching();
                     return;
                 }
@@ -1380,9 +1380,9 @@ void PuzzleMode::func_0209a834(u32 arg) {
                 s32 nz = (unk_EC.z + Unk_toFx(gz)) >> 12;
                 gz = nz;
                 if (px != Unk_toFx(nx) || pz != Unk_toFx(nz)) {
-                    func_ov002_021039a0(ui, 0);
-                    if (ui->unk_074 != 26) {
-                        func_ov002_02101e68(ui, 26, 0);
+                    editorUiShowCameraButtons(ui, 0);
+                    if (ui->helpId != 26) {
+                        editorUiShowHelp(ui, 26, 0);
                     }
                     trackPieceSetPosition(unk_108, &unk_9C);
                     if (unk_120 >= 5) {
@@ -1404,14 +1404,14 @@ void PuzzleMode::func_0209a834(u32 arg) {
         goto done;
     }
     if (unk_E7 && unk_104 == 0) {
-        func_ov002_02101e68(data_ov002_0212e240, 23, 0);
+        editorUiShowHelp(editorUi, 23, 0);
         unk_104 = new TrackPiece(-1, &unk_9C, 0);
         unk_EC.x = 0;
         unk_EC.y = 0;
         unk_EC.z = 0;
     }
     if (unk_9C.x == Unk_toFx(gx) && unk_9C.z == Unk_toFx(gz) &&
-        (unk_A8 != 0 || func_ov002_02125360(grid.p, &unk_9C)) && (unk_A8 != 2 || unk_11F)) {
+        (unk_A8 != 0 || editorGridIsOccupied(grid.p, &unk_9C)) && (unk_A8 != 2 || unk_11F)) {
         goto done;
     }
     {
@@ -1422,7 +1422,7 @@ void PuzzleMode::func_0209a834(u32 arg) {
         unk_9C.x = Unk_toFx(gx);
         unk_9C.z = Unk_toFx(gz);
         if (unk_A8 == 0) {
-            if (func_ov002_02124d00(grid.p)) {
+            if (editorGridIsFull(grid.p)) {
                 goto done;
             }
             if (raceSetup->environment == 2) {
@@ -1444,12 +1444,12 @@ void PuzzleMode::func_0209a834(u32 arg) {
     }
     if (unk_A8 == 1) {
         if (unk_104 == 0) {
-            Unk_ov002_0212e240* u = data_ov002_0212e240;
-            s32 id = u->unk_12C;
+            EditorUi* u = editorUi;
+            s32 id = u->selectedPiece;
             if (id != 0) {
-                func_ov002_02101e68(u, 22, 0);
+                editorUiShowHelp(u, 22, 0);
                 func_02098994(id, 0);
-                data_ov002_0212e240->unk_12C = 0;
+                editorUi->selectedPiece = 0;
                 unk_EC = unk_104->getUnk40();
             }
         }
@@ -1477,17 +1477,17 @@ void PuzzleMode::func_0209a834(u32 arg) {
     if (unk_A8 != 2) {
         goto done;
     }
-    if (!func_ov002_02125360(grid.p, &unk_9C)) {
+    if (!editorGridIsOccupied(grid.p, &unk_9C)) {
         goto done;
     }
     {
-        TrackPiece* q = func_ov002_02125414(grid.p, &unk_9C);
+        TrackPiece* q = editorGridPieceAt(grid.p, &unk_9C);
         if (q->unk_9F) {
             goto done;
         }
-        func_ov002_021034cc(data_ov002_0212e240, q);
+        editorUiOnPieceRemoved(editorUi, q);
     }
-    func_ov002_02125c80(grid.p, &unk_9C, 1, 0);
+    editorGridRemovePieceAt(grid.p, &unk_9C, 1, 0);
     unk_124 = 1;
     raceTrack->unk_0004.setAuthorTime(0);
     raceTrack->unk_0004.func_020935fc(0xff);
@@ -1507,7 +1507,7 @@ released:
         if (unk_104 == 0) {
             goto done;
         }
-        func_ov002_02101e68(data_ov002_0212e240, 0, 0);
+        editorUiShowHelp(editorUi, 0, 0);
         if (!func_0209a6ec(unk_104)) {
             delete unk_104;
         } else {
@@ -1542,9 +1542,9 @@ released:
         unk_11C = unk_108->rotation;
         unk_10C = 0;
         unk_E8 = 0;
-        func_ov002_021039a0(ui, 1);
-        func_ov002_02101d0c(ui, 0);
-        func_ov002_02101e68(ui, 25, 0);
+        editorUiShowCameraButtons(ui, 1);
+        editorUiShowToolbar(ui, 0);
+        editorUiShowHelp(ui, 25, 0);
         unk_9C = unk_108->getUnk28();
         lookAtPiece();
         func_020996a8(1);
@@ -1564,8 +1564,8 @@ released:
         lookAtPiece();
         func_020996a8(1);
     }
-    func_ov002_021039a0(ui, 1);
-    func_ov002_02101e68(ui, 25, 0);
+    editorUiShowCameraButtons(ui, 1);
+    editorUiShowHelp(ui, 25, 0);
     unk_E8 = 0;
     unk_11F = in->isTouching();
     return;
@@ -1658,14 +1658,14 @@ done:
             data_020ffc48->vf3();
             func_ov002_0210faa0(data_ov002_0212e518);
             RaceTrack* p598 = raceTrack;
-            raceTrackSetPieces(p598, data_ov002_0212e674, 0);
+            raceTrackSetPieces(p598, editorGrid, 0);
             raceTrackMakeFinishLines(p598);
             raceTrackMakeCheckpoints(p598);
             stateMachine->setNextState(110);
-            func_ov002_02103f2c(data_ov002_0212e240);
+            editorUiHideBottom(editorUi);
             return;
         }
-        func_ov002_02103fdc(data_ov002_0212e240);
+        editorUiHide(editorUi);
         stateMachine->setNextState(80);
         return;
     } else if (in->isPressed(Unk_0209d25c_keys[unk_11E][6])) {
@@ -1673,7 +1673,7 @@ done:
         func_020996a8(1);
     } else if (in->isPressed(Unk_0209d25c_keys[unk_11E][7])) {
         unk_DC = !unk_DC;
-        unk_128->unk_19 = unk_DC;
+        unk_128->showGrid = unk_DC;
     } else {
         moved = FALSE;
     }
@@ -1700,36 +1700,36 @@ BOOL PuzzleMode::func_0209a6ec(TrackPiece* p) {
     s32 k;
     BOOL ok;
     Unk_020f35d0* snd = data_020f35d0;
-    void* grid = data_ov002_0212e674;
-    Unk_ov002_0212e240* ui = data_ov002_0212e240;
-    if (func_ov002_02124d00(grid)) {
+    void* grid = editorGrid;
+    EditorUi* ui = editorUi;
+    if (editorGridIsFull(grid)) {
         return FALSE;
     }
-    if (!func_ov002_02125124(grid, p)) {
+    if (!editorGridFits(grid, p)) {
         return FALSE;
     }
-    if (unk_E4 && func_ov002_02124d94(grid, p)) {
+    if (unk_E4 && editorGridOverlapsFixed(grid, p)) {
         return FALSE;
     }
-    k = func_ov002_0212574c(grid);
+    k = editorGridNewUndoGroup(grid);
     ok = TRUE;
-    if (func_ov002_02124f30(grid, p)) {
-        for (TrackPiece* q = func_ov002_02124f30(grid, p); q != 0; q = func_ov002_02124f30(grid, p)) {
+    if (editorGridFindOverlap(grid, p)) {
+        for (TrackPiece* q = editorGridFindOverlap(grid, p); q != 0; q = editorGridFindOverlap(grid, p)) {
             if (q->unk_9F) {
                 ok = FALSE;
                 break;
             }
-            func_ov002_021034cc(ui, q);
-            if (!func_ov002_02125788(grid, q, 1, k)) {
+            editorUiOnPieceRemoved(ui, q);
+            if (!editorGridRemovePiece(grid, q, 1, k)) {
                 break;
             }
         }
     }
     if (ok) {
-        func_ov002_02125cf8(grid, p, 1, k);
+        editorGridAddPiece(grid, p, 1, k);
         snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_38);
-        func_ov002_02103554(ui, p);
-        func_ov002_021039a0(ui, 1);
+        editorUiOnPiecePlaced(ui, p);
+        editorUiShowCameraButtons(ui, 1);
         func_02098b48(3);
     } else {
         return FALSE;
@@ -1767,7 +1767,7 @@ void PuzzleMode::func_0209a0a8(int dir) {
     Unk_0209d25c_Vec pos;
     pos = p->getUnk28();
     Unk_0209d25c_Vec off(unk_EC);
-    void* grid = data_ov002_0212e674;
+    void* grid = editorGrid;
     void* table = trackPieceCatalog;
     BOOL square = TRUE;
     BOOL wide = FALSE;
@@ -1830,7 +1830,7 @@ void PuzzleMode::func_0209a0a8(int dir) {
             }
         }
     }
-    if (!func_ov002_02125124(grid, p)) {
+    if (!editorGridFits(grid, p)) {
         Unk_020f35d0* snd = data_020f35d0;
         snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_1C);
         trackPieceRotate(p, dir == 0);
@@ -1892,7 +1892,7 @@ BOOL PuzzleMode::func_02099d98(int up) {
         Unk_02126ee4_Entry* e = getPiece(table.p, id);
         if (up) {
             fx32 lim = Unk_0210a098_maxHeight(unk_108);
-            if (func_ov002_02124d00(data_ov002_0212e674) && Unk_0210a098_isE44In(table.p, unk_108)) {
+            if (editorGridIsFull(editorGrid) && Unk_0210a098_isE44In(table.p, unk_108)) {
                 lim = 0;
             }
             if (unk_9C.y < lim) {
@@ -1915,7 +1915,7 @@ BOOL PuzzleMode::func_02099d98(int up) {
                 for (s32 i = unk_108->unk_38; i >= 0; i--) {
                     double y = i << 15;
                     v.y = (fx32)(y + 0.5);
-                    TrackPiece* r = func_ov002_02125414(data_ov002_0212e674, &v);
+                    TrackPiece* r = editorGridPieceAt(editorGrid, &v);
                     if (r != 0 && r->id == 57) {
                         if (i <= 1) {
                             lim = r->position.y + 0x8000;
@@ -1971,7 +1971,7 @@ BOOL PuzzleMode::func_02099b7c() {
     p = unk_108;
     if (p != 0) {
         lim = Unk_0210a098_maxHeight(p);
-        if (func_ov002_02124d00(data_ov002_0212e674) && Unk_0210a098_isE44(unk_108)) {
+        if (editorGridIsFull(editorGrid) && Unk_0210a098_isE44(unk_108)) {
             lim = 0;
         }
     }
@@ -2016,7 +2016,7 @@ BOOL PuzzleMode::func_020999e0() {
             for (s32 i = q->unk_38; i >= 0; i--) {
                 double y = i << 15;
                 v.y = (fx32)(y + 0.5);
-                TrackPiece* r = func_ov002_02125414(data_ov002_0212e674, &v);
+                TrackPiece* r = editorGridPieceAt(editorGrid, &v);
                 if (r != 0 && r->id == 57) {
                     if (i <= 1) {
                         lim = r->position.y + 0x8000;
@@ -2047,24 +2047,24 @@ BOOL PuzzleMode::func_020999e0() {
 }
 
 BOOL PuzzleMode::func_02099864() {
-    void* grid = data_ov002_0212e674;
-    Unk_ov002_0212e240* ui = data_ov002_0212e240;
-    if (!func_ov002_02125124(grid, unk_108)) {
+    void* grid = editorGrid;
+    EditorUi* ui = editorUi;
+    if (!editorGridFits(grid, unk_108)) {
         return FALSE;
     }
-    if (unk_E4 && func_ov002_02124d94(grid, unk_108)) {
+    if (unk_E4 && editorGridOverlapsFixed(grid, unk_108)) {
         return FALSE;
     }
-    s32 k = func_ov002_0212574c(grid);
+    s32 k = editorGridNewUndoGroup(grid);
     BOOL ok = TRUE;
-    if (func_ov002_02124f30(grid, unk_108)) {
-        for (TrackPiece* q = func_ov002_02124f30(grid, unk_108); q != 0; q = func_ov002_02124f30(grid, unk_108)) {
+    if (editorGridFindOverlap(grid, unk_108)) {
+        for (TrackPiece* q = editorGridFindOverlap(grid, unk_108); q != 0; q = editorGridFindOverlap(grid, unk_108)) {
             if (q->unk_9F) {
                 ok = FALSE;
                 break;
             }
-            func_ov002_021034cc(ui, q);
-            if (!func_ov002_02125788(grid, q, 1, k)) {
+            editorUiOnPieceRemoved(ui, q);
+            if (!editorGridRemovePiece(grid, q, 1, k)) {
                 break;
             }
         }
@@ -2072,8 +2072,8 @@ BOOL PuzzleMode::func_02099864() {
     if (ok) {
         TrackPiece* n = new TrackPiece(*unk_108);
         trackPiecePlace(unk_108, unk_11C, &unk_110);
-        func_ov002_02125788(grid, unk_108, 1, k);
-        func_ov002_02125cf8(grid, n, 1, k);
+        editorGridRemovePiece(grid, unk_108, 1, k);
+        editorGridAddPiece(grid, n, 1, k);
         unk_108 = n;
         unk_110 = unk_108->position;
         unk_11C = unk_108->rotation;
@@ -2170,14 +2170,14 @@ void PuzzleMode::func_020994c8(MtxFx43* m) {
     if (r > 0 && r < 0x1000) {
         t = r;
     }
-    func_ov002_02105b08(data_ov002_0212e240, t);
+    editorUiSetSliderLimit(editorUi, t);
 }
 
 void PuzzleMode::func_02099444() {
     if (unk_A8 == 3) {
         unk_108 = 0;
         unk_10C = 0;
-        func_ov002_021039a0(data_ov002_0212e240, 0);
+        editorUiShowCameraButtons(editorUi, 0);
     }
     unk_124 = 1;
     raceTrack->unk_0004.setAuthorTime(0);
@@ -2190,7 +2190,7 @@ void PuzzleMode::func_020993c0() {
     if (unk_A8 == 3) {
         unk_108 = 0;
         unk_10C = 0;
-        func_ov002_021039a0(data_ov002_0212e240, 0);
+        editorUiShowCameraButtons(editorUi, 0);
     }
     unk_124 = 1;
     raceTrack->unk_0004.setAuthorTime(0);
@@ -2201,7 +2201,7 @@ void PuzzleMode::func_020993c0() {
 
 void PuzzleMode::func_02099398() {
     unk_DC = !unk_DC;
-    unk_128->unk_19 = unk_DC;
+    unk_128->showGrid = unk_DC;
 }
 
 void PuzzleMode::func_02099304() {
@@ -2251,15 +2251,15 @@ void PuzzleMode::func_02099054() {
         unk_54->fullRun = 1;
         raceSetup->unk_18 = p598->unk_0004.authorTime;
         puzzleTestDriveSetStart(unk_54, 0, &unk_9C, 0);
-        if (data_ov002_0212e674->unk_2170 == 0) {
+        if (editorGrid->pieceCount == 0) {
             return;
         }
         p598->unk_24B0 = 0;
     }
     unk_108 = 0;
     unk_10C = 0;
-    func_ov002_021247a8(data_ov002_0212e674, 0);
-    func_ov002_02103fdc(data_ov002_0212e240);
+    editorGridUpdateMarkers(editorGrid, 0);
+    editorUiHide(editorUi);
     data_027e04a0->func_01ff897c();
     graphicsManager->releaseAllModels();
     Unk_020dec44_T<Unk_020debe8>::s_instance->vf16();
@@ -2313,7 +2313,7 @@ void PuzzleMode::func_02098ee8(int arg) {
         func_02098e98(0x70, 1, 1);
         return;
     }
-    func_ov002_02101e68(data_ov002_0212e240, 17, 0);
+    editorUiShowHelp(editorUi, 17, 0);
     func_02098e98(0x6f, 0, 1);
 }
 
@@ -2342,7 +2342,7 @@ void PuzzleMode::func_02098dd0(s32 slot, BOOL b) {
         dst = (Unk_02098704_Name*)rec->authorName;
     }
     *dst = *(Unk_02098704_Name*)((Unk_02098704_Rec*)t->tables[t->profile * 3].table)->unk_2D;
-    void* r = trackLoaderPack(trackLoader, rec, data_ov002_0212e674, buf, 0x250);
+    void* r = trackLoaderPack(trackLoader, rec, editorGrid, buf, 0x250);
     ((Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table)->func_020cb994();
     unk_124 = 0;
     save->func_020d174c(slot, (u32)r, buf);
@@ -2358,7 +2358,7 @@ void PuzzleMode::func_02098cf0(s32 slot) {
     s32 error;
     void* data = save->func_020d18e8(slot, &size, &error);
     if (error) {
-        func_ov002_02103fdc(data_ov002_0212e240);
+        editorUiHide(editorUi);
         func_0203da28(data_020f35d0, 0);
         func_02097604(error, 0, 5, 0);
         func_02098e98(0x55, 1, 1);
@@ -2368,7 +2368,7 @@ void PuzzleMode::func_02098cf0(s32 slot) {
     TrackInfo* rec = &raceTrack->unk_0004;
     trackLoaderUnpack(trackLoader, rec, data, size, &v);
     save->func_020d199c(slot, rec);
-    func_ov002_0212632c(data_ov002_0212e674, &v, 0);
+    editorGridAddPieces(editorGrid, &v, 0);
     unk_124 = 0;
 }
 
@@ -2380,7 +2380,7 @@ void PuzzleMode::func_02098c94(fx32 a, int b) {
 }
 
 void PuzzleMode::func_02098b48(int mode) {
-    Unk_ov002_0212e240* ui = data_ov002_0212e240;
+    EditorUi* ui = editorUi;
     switch (mode) {
     case 1:
         {
@@ -2388,11 +2388,11 @@ void PuzzleMode::func_02098b48(int mode) {
             // notes, "Argument before the object").
             int v = 0;
             for (int i = 0; i < 1; i++) {
-                v = ui->unk_12C;
+                v = ui->selectedPiece;
             }
             func_ov002_0210ae80(unk_58, (u8)v);
         }
-        func_ov002_021039a0(ui, 0);
+        editorUiShowCameraButtons(ui, 0);
         if (unk_A8 != 1) {
             unk_108 = 0;
             unk_10C = 0;
@@ -2400,11 +2400,11 @@ void PuzzleMode::func_02098b48(int mode) {
             unk_EC.y = 0;
             unk_EC.z = 0;
             unk_A8 = 1;
-            func_ov002_0210373c(ui, unk_A8);
+            editorUiShowMode(ui, unk_A8);
         }
         break;
     case 0:
-        func_ov002_021039a0(ui, 0);
+        editorUiShowCameraButtons(ui, 0);
         if (unk_A8 != 0) {
             unk_A8 = 0;
             func_ov002_0210a774(unk_58);
@@ -2414,16 +2414,16 @@ void PuzzleMode::func_02098b48(int mode) {
                 delete unk_104;
                 unk_104 = 0;
             }
-            func_ov002_0210373c(ui, unk_A8);
+            editorUiShowMode(ui, unk_A8);
         }
         break;
     case 2:
-        func_ov002_021039a0(ui, 0);
+        editorUiShowCameraButtons(ui, 0);
         if (unk_A8 != 2) {
             unk_108 = 0;
             unk_10C = 0;
             unk_A8 = 2;
-            func_ov002_0210373c(ui, unk_A8);
+            editorUiShowMode(ui, unk_A8);
         }
         break;
     case 3:
@@ -2433,10 +2433,10 @@ void PuzzleMode::func_02098b48(int mode) {
         if (unk_A8 == 3) {
             unk_108 = 0;
             unk_10C = 0;
-            func_ov002_021039a0(ui, 0);
+            editorUiShowCameraButtons(ui, 0);
         } else {
             unk_A8 = 3;
-            func_ov002_0210373c(ui, unk_A8);
+            editorUiShowMode(ui, unk_A8);
         }
         break;
     }
@@ -2448,11 +2448,11 @@ void PuzzleMode::func_02098ad8() {
     data_020ffc48->vf3();
     func_ov002_0210faa0(data_ov002_0212e518);
     RaceTrack* p = raceTrack;
-    raceTrackSetPieces(p, data_ov002_0212e674, 0);
+    raceTrackSetPieces(p, editorGrid, 0);
     raceTrackMakeFinishLines(p);
     raceTrackMakeCheckpoints(p);
     stateMachine->setNextState(110);
-    func_ov002_02103f2c(data_ov002_0212e240);
+    editorUiHideBottom(editorUi);
 }
 
 void PuzzleMode::func_02098994(u32 id, BOOL keep) {
@@ -2514,7 +2514,7 @@ BOOL PuzzleMode::func_02098820(s32 x, s32 y) {
             id = unk_104->shapeId;
             rot = unk_104->rotation;
         } else {
-            s32 sel = data_ov002_0212e240->unk_12C;
+            s32 sel = editorUi->selectedPiece;
             if (sel != 0) {
                 id = getShapeId(trackPieceCatalog, sel);
             }

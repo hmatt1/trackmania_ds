@@ -207,9 +207,9 @@ struct Unk_ov002_0210bddc_P3C {
 };
 
 // REVISIT: the name only: main's copy 0x0209d370, which the array destructor calls, is named for this type.
-struct Unk_0209d25c_128;
+struct EditorGridOverlay;
 template <>
-struct Unk_0203fb84_T<Unk_0209d25c_128> {
+struct Unk_0203fb84_T<EditorGridOverlay> {
     UNK_OV002_0210BDDC_PTR(Unk_0203fb84_T, elVisualParticle)
     ~Unk_0203fb84_T();
 };
@@ -277,8 +277,8 @@ struct Unk_0210d6a4 : Unk_020065f0 {
     Unk_02005a3c unk_24[4];
     Unk_ov002_0210bddc_P34 unk_34[2];
     Unk_ov002_0210bddc_P3C unk_3C[4];
-    Unk_0203fb84_T<Unk_0209d25c_128> unk_4C[4];
-    Unk_0203fb84_T<Unk_0209d25c_128> unk_5C[2];
+    Unk_0203fb84_T<EditorGridOverlay> unk_4C[4];
+    Unk_0203fb84_T<EditorGridOverlay> unk_5C[2];
     Unk_0203fb84_T<elVisualParticle> unk_64;
     Unk_0203fb84_T<elVisualParticle> unk_68;
     Unk_0203fb84_T<Unk_020a0210> unk_6C;

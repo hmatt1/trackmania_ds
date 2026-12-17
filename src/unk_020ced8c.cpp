@@ -16,10 +16,10 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_ov002_0212e240;
+struct EditorUi;
 extern "C" {
-extern Unk_ov002_0212e240* data_ov002_0212e240;
-void func_ov002_02105bac(Unk_ov002_0212e240* p, int arg);
+extern EditorUi* editorUi;
+void editorUiBlinkMeter(EditorUi* p, int arg);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
@@ -57,7 +57,7 @@ void Unk_020cf070::enter(int arg) {
 }
 
 void Unk_020cf070::update(int arg) {
-    func_ov002_02105bac(data_ov002_0212e240, arg);
+    editorUiBlinkMeter(editorUi, arg);
     MenuScreen::update(arg);
 }
 

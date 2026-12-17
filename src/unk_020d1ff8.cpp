@@ -1,5 +1,5 @@
 // 0x020d1ff8..0x020d2f14 (.text), 0x020e52cc..0x020e5354 (.data): one translation unit, all ARM code.
-// Unk_0209d25c_128, the particle system that PuzzleMode (src/unk_020986dc.cpp) keeps in its unk_128: it draws a
+// EditorGridOverlay, the particle system that PuzzleMode (src/unk_020986dc.cpp) keeps in its unk_128: it draws a
 // box at a piece's place (func_020d261c, func_020d290c, func_020d24e0) and a grid of lines (func_020d2288,
 // func_020d20c4) with immediate G3 commands. See docs/2026-12-09_object_020d1ff8_notes.md.
 #include <nitro.h>
@@ -40,10 +40,10 @@ struct Unk_02126f2c_Info {
 };
 
 extern "C" {
-extern void* data_ov002_0212e674;
+extern void* editorGrid;
 extern void* trackPieceCatalog;
-BOOL func_ov002_02125124(void* grid, Unk_020d1ff8_Piece* p);
-Unk_020d1ff8_Piece* func_ov002_02124f30(void* grid, Unk_020d1ff8_Piece* p);
+BOOL editorGridFits(void* grid, Unk_020d1ff8_Piece* p);
+Unk_020d1ff8_Piece* editorGridFindOverlap(void* grid, Unk_020d1ff8_Piece* p);
 }
 struct TrackPieceCatalog {
     Unk_02126f2c_Info* getShape(s32 id);
@@ -85,41 +85,41 @@ struct TrackPieceCatalog {
         (m)._32 += FX_MUL((fx32)((d - 1) * FX32_ONE + 0.5), 16 * FX32_ONE);          \
     }
 
-Unk_0209d25c_128::Unk_0209d25c_128(PuzzleMode* owner)
-    : unk_14(owner), unk_18(0), unk_19(0), unk_1A(0), unk_28(0), unk_2C(1) {}
+EditorGridOverlay::EditorGridOverlay(PuzzleMode* owner)
+    : editor(owner), showBox(0), showGrid(0), unk_1A(0), alpha(0), alphaRising(1) {}
 
-void Unk_0209d25c_128::vf3(VecFx32* right, VecFx32* up) {
-    if (!unk_18) {
+void EditorGridOverlay::vf3(VecFx32* right, VecFx32* up) {
+    if (!showBox) {
         return;
     }
-    if (unk_2C) {
-        unk_28 += 0x4cd;
-        if (unk_28 > 0xf000) {
-            unk_28 = 0xf000;
-            unk_2C = 0;
+    if (alphaRising) {
+        alpha += 0x4cd;
+        if (alpha > 0xf000) {
+            alpha = 0xf000;
+            alphaRising = 0;
         }
     } else {
-        unk_28 -= 0x4cd;
-        if (unk_28 < 0x1000) {
-            unk_28 = 0x1000;
-            unk_2C = 1;
+        alpha -= 0x4cd;
+        if (alpha < 0x1000) {
+            alpha = 0x1000;
+            alphaRising = 1;
         }
     }
     func_020d290c();
-    if (unk_19) {
+    if (showGrid) {
         func_020d2288();
     }
-    unk_18 = 0;
+    showBox = 0;
 }
 
 // REVISIT: the name is a placeholder. Reading the global through an inline function is what puts the pointer in r4
 // in func_020d290c; a plain local takes r8.
 inline void* Unk_020d1ff8_grid() {
-    return data_ov002_0212e674;
+    return editorGrid;
 }
 
-void Unk_0209d25c_128::func_020d290c() {
-    Unk_020d1ff8_Owner* o = (Unk_020d1ff8_Owner*)unk_14;
+void EditorGridOverlay::func_020d290c() {
+    Unk_020d1ff8_Owner* o = (Unk_020d1ff8_Owner*)editor;
     s32 mode = o->unk_A8;
     void* grid = Unk_020d1ff8_grid();
     Unk_020d1ff8_Piece* p = o->unk_108;
@@ -142,9 +142,9 @@ void Unk_0209d25c_128::func_020d290c() {
             p = r;
         }
         UNK_020D1FF8_MTX(m, p)
-        ok = !func_ov002_02125124(grid, p);
+        ok = !editorGridFits(grid, p);
         if (!ok) {
-            ok = func_ov002_02124f30(grid, p) != 0;
+            ok = editorGridFindOverlap(grid, p) != 0;
         }
     } else {
         m._00 = 16 * FX32_ONE;
@@ -156,9 +156,9 @@ void Unk_0209d25c_128::func_020d290c() {
         m._20 = 0;
         m._21 = 0;
         m._22 = 16 * FX32_ONE;
-        m._30 = unk_1C.x;
-        m._31 = unk_1C.y;
-        m._32 = unk_1C.z;
+        m._30 = boxPos.x;
+        m._31 = boxPos.y;
+        m._32 = boxPos.z;
     }
     GXRgb color;
     if (ok) {
@@ -179,7 +179,7 @@ void Unk_0209d25c_128::func_020d290c() {
     G3_Color(0x6f7b);
     func_020d24e0(FALSE);
     G3_PopMtx(1);
-    if (unk_1C.y > 3 * FX32_ONE) {
+    if (boxPos.y > 3 * FX32_ONE) {
         G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_DECAL, GX_CULL_NONE, 0, 0, 0);
         G3_MaterialColorDiffAmb(0x6f7b, 0x6f7b, TRUE);
         m._10 = 0;
@@ -199,11 +199,11 @@ void Unk_0209d25c_128::func_020d290c() {
     }
 }
 
-void Unk_0209d25c_128::func_020d261c(TrackPiece* piece) {
+void EditorGridOverlay::func_020d261c(TrackPiece* piece) {
     Unk_020d1ff8_Piece* p = (Unk_020d1ff8_Piece*)piece;
     MtxFx43 m;
     UNK_020D1FF8_MTX(m, p)
-    G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, unk_28 >> FX32_SHIFT, 0);
+    G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, alpha >> FX32_SHIFT, 0);
     G3_MaterialColorDiffAmb(0x3e0, 0x3e0, TRUE);
     G3_PushMtx();
     G3_MultMtx43(&m);
@@ -218,7 +218,7 @@ void Unk_0209d25c_128::func_020d261c(TrackPiece* piece) {
     G3_PopMtx(1);
 }
 
-void Unk_0209d25c_128::func_020d24e0(BOOL top) {
+void EditorGridOverlay::func_020d24e0(BOOL top) {
     G3_Begin(GX_BEGIN_QUADS);
     G3_Vtx(FX16_ONE, -0x23d, FX16_ONE);
     G3_Vtx(FX16_ONE, FX16_ONE, FX16_ONE);
@@ -252,7 +252,7 @@ void Unk_0209d25c_128::func_020d24e0(BOOL top) {
     G3_End();
 }
 
-void Unk_0209d25c_128::func_020d2288() {
+void EditorGridOverlay::func_020d2288() {
     MtxFx43 m;
     MTX_Identity43(&m);
     m._00 = 32 * FX32_ONE;
@@ -261,7 +261,7 @@ void Unk_0209d25c_128::func_020d2288() {
     G3_MaterialColorDiffAmb(0x3def, 0x3def, TRUE);
     m._30 = -0xffff;
     m._32 = -0xffff;
-    m._31 = unk_1C.y;
+    m._31 = boxPos.y;
     G3_PushMtx();
     G3_MultMtx43(&m);
     G3_Begin(GX_BEGIN_QUADS);
@@ -311,7 +311,7 @@ inline int Unk_020d1ff8_fx16(int i) {
     return (fx16)(i * FX32_ONE + 0.5);
 }
 
-void Unk_0209d25c_128::func_020d20c4() {
+void EditorGridOverlay::func_020d20c4() {
     G3_Begin(GX_BEGIN_QUADS);
     for (s16 i = -6; i < 5; i += 2) {
         G3_Vtx(Unk_020d1ff8_fx16(i), 0x2000, -0x5fff);
@@ -328,10 +328,10 @@ void Unk_0209d25c_128::func_020d20c4() {
     G3_End();
 }
 
-Unk_0209d25c_128::~Unk_0209d25c_128() {}
+EditorGridOverlay::~EditorGridOverlay() {}
 
-BOOL Unk_0209d25c_128::vf1() {
+BOOL EditorGridOverlay::vf1() {
     return TRUE;
 }
 
-void Unk_0209d25c_128::vf0(u32 frame) {}
+void EditorGridOverlay::vf0(u32 frame) {}

@@ -38,21 +38,21 @@ struct CarAudio {
     CarAudio();
 };
 
-// Overlay 2's grid of pieces (0x02126548 is its destructor) and the object at data_ov002_0212e240 (0x02106604).
-struct Unk_ov002_0212e674 {
-    ~Unk_ov002_0212e674();
+// Overlay 2's grid of pieces (0x02126548 is its destructor) and the object at editorUi (0x02106604).
+struct EditorGrid {
+    ~EditorGrid();
 };
 
-struct Unk_ov002_0212e240 {
-    ~Unk_ov002_0212e240();
+struct EditorUi {
+    ~EditorUi();
 };
 
 extern "C" {
 extern RecordingManager* recordingManager;
 extern RaceTrack* raceTrack;
 extern CarAudio* carAudio;
-extern Unk_ov002_0212e674* data_ov002_0212e674;
-extern Unk_ov002_0212e240* data_ov002_0212e240;
+extern EditorGrid* editorGrid;
+extern EditorUi* editorUi;
 extern void* cameraManager;
 
 void updateRace(RaceTrack* p, int arg);
@@ -114,10 +114,10 @@ void Unk_020b1410::vf13() {
 }
 
 void Unk_020b1410::leave(int arg) {
-    delete data_ov002_0212e674;
-    data_ov002_0212e674 = 0;
-    delete data_ov002_0212e240;
-    data_ov002_0212e240 = 0;
+    delete editorGrid;
+    editorGrid = 0;
+    delete editorUi;
+    editorUi = 0;
 }
 
 void Unk_020b1410::update(int arg) {

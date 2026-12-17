@@ -3,7 +3,7 @@
 // creates (src/unk_02042a10.cpp, its index 0x71), derived from SavedTrackScreen (src/unk_020c846c.h). Its vf26 adds the
 // title "CustomDataSaveTrackTitle" and the texts func_020ca7e8 makes ("CustomDataBlocks" with the count overlay 2
 // keeps, "CustomDataAvailableBlocks" with func_020d1ab0's count), as Unk_020cdb4c (src/unk_020cd1b0.cpp) does; vf3
-// goes on from the screens 0x74 (Unk_020cb834, src/unk_020caeec.cpp) and 0x51. The class's inline functions are ARM
+// goes on from the screens 0x74 (FileNameEntryScreen, src/unk_020caeec.cpp) and 0x51. The class's inline functions are ARM
 // copies first (the class is defined between nitro/code32.h and nitro/codereset.h), then its Thumb functions in the
 // reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
@@ -19,7 +19,7 @@ struct UiSpriteTable;
 // Overlay 2's: a count at 0x2170 (taken as a u16).
 struct Unk_ov002_0212e674_ca6cc {
     u8 unk_0000[0x2170];
-    u32 unk_2170;
+    u32 pieceCount;  // See src/unk_ov002_0212437c.cpp. Was unk_2170.
 };
 // Overlay 2's: a name at 0x18.
 struct Unk_ov002_0212e598_ca6cc {
@@ -28,7 +28,7 @@ struct Unk_ov002_0212e598_ca6cc {
 };
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_ov002_0212e674_ca6cc* data_ov002_0212e674;
+extern Unk_ov002_0212e674_ca6cc* editorGrid;
 extern Unk_ov002_0212e598_ca6cc* raceTrack;
 
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -38,16 +38,16 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 BOOL func_020bd698();
-void func_ov002_02102bf8(Unk_020c846c_ov002* p, char* name);
+void editorUiSetTrackName(Unk_020c846c_ov002* p, char* name);
 }
 
 // The name entry screen (src/unk_020caeec.cpp) and the overwrite screen (src/unk_020cd1b0.cpp): only their static
 // functions.
-struct Unk_020cb834 {
+struct FileNameEntryScreen {
     static u8 func_020caf20();
-    static char* func_020caf3c();
+    static char* getName();
     static void func_020caf54(u8 v);
-    static void func_020caf6c(const char* name);
+    static void setName(const char* name);
 };
 struct Unk_020cdb4c {
     static void func_020cd4c8(s32 a, s32 b);
@@ -89,25 +89,25 @@ inline const char* func_020cabfc_text(const char* name) {
 Unk_020cabfc::Unk_020cabfc() : SavedTrackScreen(0x71) {}
 
 void Unk_020cabfc::enter(int arg) {
-    Unk_020c846c_ov002* o = data_ov002_0212e240;
+    Unk_020c846c_ov002* o = editorUi;
     Unk_02042720* d = data_020ffdc8;
-    o->unk_14C = -1;
+    o->saveSlot = -1;
     if (arg == 0x74) {
-        if (Unk_020cb834::func_020caf20() == 0) {
+        if (FileNameEntryScreen::func_020caf20() == 0) {
             if (unk_C4 == 0) {
-                func_ov002_02102bf8(o, Unk_020cb834::func_020caf3c());
-                o->unk_14C = unk_C0;
+                editorUiSetTrackName(o, FileNameEntryScreen::getName());
+                o->saveSlot = unk_C0;
                 stateMachine->setNextState(0x56);
-                Unk_020cb834::func_020caf6c("");
+                FileNameEntryScreen::setName("");
                 return;
             }
             if (unk_C4 == 1) {
                 return;
             }
-            func_ov002_02102bf8(o, Unk_020cb834::func_020caf3c());
-            o->unk_14C = unk_C0;
+            editorUiSetTrackName(o, FileNameEntryScreen::getName());
+            o->saveSlot = unk_C0;
             stateMachine->setNextState(0x56);
-            Unk_020cb834::func_020caf6c("");
+            FileNameEntryScreen::setName("");
             return;
         }
     } else if (arg == 0x51 && func_020bd698()) {
@@ -118,10 +118,10 @@ void Unk_020cabfc::enter(int arg) {
             }
             break;
         case 1:
-            Unk_020cb834::func_020caf54(1);
+            FileNameEntryScreen::func_020caf54(1);
             TrackInfo rec;
             d->func_020d199c(unk_C0, &rec);
-            Unk_020cb834::func_020caf6c(rec.trackName);
+            FileNameEntryScreen::setName(rec.trackName);
             stateMachine->setNextState(0x74);
             return;
         }
@@ -137,7 +137,7 @@ void Unk_020cabfc::leave(int arg) {
 BOOL Unk_020cabfc::onItemChosen(u32 i) {
     SavedTrackScreen::onItemChosen(i);
     if (unk_B4 != 0 && i == 0) {
-        Unk_020cb834::func_020caf6c(raceTrack->unk_18);
+        FileNameEntryScreen::setName(raceTrack->unk_18);
         return 1;
     }
     u8 none = FALSE;
@@ -160,7 +160,7 @@ void Unk_020cabfc::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void Unk_020cabfc::func_020ca7e8(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    u16 n = data_ov002_0212e674->unk_2170;
+    u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];
     func_0208a344(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cabfc_text("CustomDataBlocks"));

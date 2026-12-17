@@ -1,7 +1,7 @@
 // Overlay 2, 0x0212437c..0x021267d4 (.text), 0x0212b784..0x0212b7d0 (.rodata),
 // 0x0212e674..0x0212e678 (.bss): one translation unit, all ARM code.
 //
-// Unk_ov002_0212e674 (track editor grid/placement & undo/redo manager, singleton data_ov002_0212e674).
+// EditorGrid (track editor grid/placement & undo/redo manager, singleton editorGrid).
 #include <nitro.h>
 
 #include <string.h>
@@ -148,16 +148,16 @@ extern "C" {
 extern Unk_020e54c4* graphicsManager;
 extern RaceSetup* raceSetup;
 extern u8* progression;
-extern void* data_ov002_0212e240;
+extern void* editorUi;
 extern u8 data_ov002_0212e244;
 extern void* raceTrack;
 extern TrackPieceCatalog* trackPieceCatalog;
 
-void func_ov002_021034cc(void* mgr, TrackPiece* piece);
-void func_ov002_02103554(void* mgr, TrackPiece* piece);
-void func_ov002_021035dc(void* mgr);
-void func_ov002_0210369c(void* mgr, s32 enable);
-void func_ov002_021036ec(void* mgr, s32 enable);
+void editorUiOnPieceRemoved(void* mgr, TrackPiece* piece);
+void editorUiOnPiecePlaced(void* mgr, TrackPiece* piece);
+void editorUiUpdateMeter(void* mgr);
+void editorUiEnableRedo(void* mgr, s32 enable);
+void editorUiEnableUndo(void* mgr, s32 enable);
 BOOL trackPieceIsMultilap(TrackPiece* piece);
 BOOL trackPieceIsStart(TrackPiece* piece);
 void trackPieceGetGridPos(TrackPiece* piece, s32* x, s32* y, s32* z);
@@ -176,7 +176,10 @@ static const s32 data_ov002_0212b790[16] = {
 
 // ---- types ----
 
-struct Unk_ov002_0212e674_Undo {
+// EVIDENCE: one step of the editor's undo/redo: editorGridAddPiece writes action 0 with the piece's place, id and
+//   rotation, editorGridRemovePiece action 1; editorGridUndo/editorGridRedo replay it reversed or as is, a groupId at a
+//   time. Was Unk_ov002_0212e674_Undo.
+struct EditorUndoEntry {
     s32 action;    // 0x00: 0 = add, 1 = remove
     VecFx32 pos;   // 0x04
     u32 pieceId;   // 0x10
@@ -185,24 +188,28 @@ struct Unk_ov002_0212e674_Undo {
     u16 groupId;   // 0x16
 };
 
-struct Unk_ov002_0212e674 {
+// EVIDENCE: the track editor's grid: the pieces placed (127 slots, slot 0 unused), a 20 x 20 x 20 grid of the slot in
+//   each cell (32 x 8 x 32 units each, editorGridToCell), and the undo/redo stacks the undo and redo buttons
+//   (ids 11/12 in src/unk_ov002_02101cd0.cpp) replay. PuzzleMode (the editor) creates it at data_ov002_0212e674 and
+//   the save screens read its pieceCount ("CustomDataBlocks"). Was Unk_ov002_0212e674.
+struct EditorGrid {
     TrackPiece* pieces[127];                  // 0x000..0x1fc
-    std::vector<Unk_ov002_0212e674_Undo*> unk_1fc; // 0x1fc: undo stack
-    std::vector<Unk_ov002_0212e674_Undo*> unk_208; // 0x208: redo stack
-    std::vector<Unk_ov002_0212e674_Undo*> unk_214; // 0x214: undo entry pool
-    std::vector<u32> unk_220;                      // 0x220: deleted piece ids
-    s32 unk_22c;                                   // 0x22c: cleanup timer (300)
-    u8 grid[20][20][20];                           // 0x230..0x2170 (y, x, z)
-    s32 unk_2170;                                  // 0x2170: piece count
-    s32 unk_2174;                                  // 0x2174: memory/poly cost 1
-    s32 unk_2178;                                  // 0x2178: memory/poly cost 2
-    u16 unk_217c;                                  // 0x217c: undo group id counter
+    std::vector<EditorUndoEntry*> undoStack;  // EVIDENCE: editorGridPushUndo / editorGridUndo pop. Was unk_1fc.
+    std::vector<EditorUndoEntry*> redoStack;  // EVIDENCE: editorGridUndo pushes, editorGridRedo pops. Was unk_208.
+    std::vector<EditorUndoEntry*> undoPool;   // EVIDENCE: 35 free entries made by the constructor. Was unk_214.
+    std::vector<u32> unusedIds;  // EVIDENCE: ids of which no piece is left; editorGridUpdate drops their resources. Was unk_220.
+    s32 unloadTimer;             // EVIDENCE: 300 frames between two of those drops (editorGridUpdate). Was unk_22c.
+    u8 grid[20][20][20];                      // 0x230..0x2170 (y, x, z)
+    s32 pieceCount;  // EVIDENCE: +1 per piece added, -1 per removed; full at 126 (editorGridIsFull). Was unk_2170.
+    s32 unk_2174;  // NOTE: a cost: + the piece's TrackPieceInfo::unk_08 (and pillars); full at 260 (editorGridIsFull).
+    s32 unk_2178;  // NOTE: a cost: + unk_09 for the first piece of an id (1 for repeats); full at 310/300/290 by environment.
+    u16 undoGroup;   // EVIDENCE: the last undo group id (editorGridNewUndoGroup, never 0). Was unk_217c.
 
-    Unk_ov002_0212e674();
-    ~Unk_ov002_0212e674();
+    EditorGrid();
+    ~EditorGrid();
 };
 
-Unk_ov002_0212e674* data_ov002_0212e674;
+EditorGrid* editorGrid;
 
 // ---- forward declarations ----
 
@@ -215,29 +222,29 @@ void func_ov002_021267a8();
 void func_ov002_021267a4();
 void func_ov002_021267a0();
 void func_ov002_0212679c();
-void func_ov002_0212647c(Unk_ov002_0212e674* self);
-void func_ov002_0212632c(Unk_ov002_0212e674* self, std::vector<TrackPiece*>* list, BOOL locked);
-Unk_ov002_0212e674_Undo* func_ov002_02125cf8(Unk_ov002_0212e674* self, TrackPiece* piece, BOOL recordUndo, u16 groupId);
-BOOL func_ov002_02125c80(Unk_ov002_0212e674* self, VecFx32* pos, BOOL recordUndo, u16 groupId);
-BOOL func_ov002_02125788(Unk_ov002_0212e674* self, TrackPiece* piece, BOOL recordUndo, u16 groupId);
-u16 func_ov002_0212574c(Unk_ov002_0212e674* self);
-void func_ov002_0212547c(Unk_ov002_0212e674* self, BOOL forceAll);
-TrackPiece* func_ov002_02125414(Unk_ov002_0212e674* self, VecFx32* pos);
-TrackPiece* func_ov002_021253b8(Unk_ov002_0212e674* self);
-BOOL func_ov002_02125360(Unk_ov002_0212e674* self, VecFx32* pos);
-s32 func_ov002_021252d8(Unk_ov002_0212e674* self);
-s32 func_ov002_02125208(Unk_ov002_0212e674* self);
-BOOL func_ov002_02125124(Unk_ov002_0212e674* self, TrackPiece* piece);
-TrackPiece* func_ov002_02124f30(Unk_ov002_0212e674* self, TrackPiece* piece);
-BOOL func_ov002_02124d94(Unk_ov002_0212e674* self, TrackPiece* piece);
-BOOL func_ov002_02124d00(Unk_ov002_0212e674* self);
-void func_ov002_02124ba4(Unk_ov002_0212e674* self, Unk_ov002_0212e674_Undo* entry);
-void func_ov002_02124954(Unk_ov002_0212e674* self);
-void func_ov002_021247e8(Unk_ov002_0212e674* self);
-void func_ov002_021247a8(Unk_ov002_0212e674* self, u8 flag);
-BOOL func_ov002_0212464c(Unk_ov002_0212e674* self, TrackPiece* piece);
-BOOL func_ov002_02124540(Unk_ov002_0212e674* self, VecFx32* pos, s32* outX, s32* outY, s32* outZ);
-TrackPiece* func_ov002_0212437c(Unk_ov002_0212e674* self, Unk_ov002_0212e674_Undo* entry);
+void editorGridUpdate(EditorGrid* self);
+void editorGridAddPieces(EditorGrid* self, std::vector<TrackPiece*>* list, BOOL locked);
+EditorUndoEntry* editorGridAddPiece(EditorGrid* self, TrackPiece* piece, BOOL recordUndo, u16 groupId);
+BOOL editorGridRemovePieceAt(EditorGrid* self, VecFx32* pos, BOOL recordUndo, u16 groupId);
+BOOL editorGridRemovePiece(EditorGrid* self, TrackPiece* piece, BOOL recordUndo, u16 groupId);
+u16 editorGridNewUndoGroup(EditorGrid* self);
+void editorGridClear(EditorGrid* self, BOOL forceAll);
+TrackPiece* editorGridPieceAt(EditorGrid* self, VecFx32* pos);
+TrackPiece* editorGridFindStart(EditorGrid* self);
+BOOL editorGridIsOccupied(EditorGrid* self, VecFx32* pos);
+s32 func_ov002_021252d8(EditorGrid* self);
+s32 func_ov002_02125208(EditorGrid* self);
+BOOL editorGridFits(EditorGrid* self, TrackPiece* piece);
+TrackPiece* editorGridFindOverlap(EditorGrid* self, TrackPiece* piece);
+BOOL editorGridOverlapsFixed(EditorGrid* self, TrackPiece* piece);
+BOOL editorGridIsFull(EditorGrid* self);
+void editorGridPushUndo(EditorGrid* self, EditorUndoEntry* entry);
+void editorGridUndo(EditorGrid* self);
+void editorGridRedo(EditorGrid* self);
+void editorGridUpdateMarkers(EditorGrid* self, u8 flag);
+BOOL editorGridHasSameNeighbour(EditorGrid* self, TrackPiece* piece);
+BOOL editorGridToCell(EditorGrid* self, VecFx32* pos, s32* outX, s32* outY, s32* outZ);
+TrackPiece* editorGridFindUndoPiece(EditorGrid* self, EditorUndoEntry* entry);
 }
 
 // ---- trailing stubs (emitted at 0x0212679c..0x021267d4) ----
@@ -258,56 +265,56 @@ extern "C" void func_ov002_021267a4() {}
 extern "C" void func_ov002_021267a0() {}
 extern "C" void func_ov002_0212679c() {}
 
-// ---- Unk_ov002_0212e674 implementation (in reverse ROM order) ----
+// ---- EditorGrid implementation (in reverse ROM order) ----
 
-Unk_ov002_0212e674::Unk_ov002_0212e674() {
-    unk_1fc.reserve(36);
-    unk_208.reserve(36);
-    unk_214.reserve(36);
+EditorGrid::EditorGrid() {
+    undoStack.reserve(36);
+    redoStack.reserve(36);
+    undoPool.reserve(36);
     for (u32 i = 0; i < 35; i++) {
-        unk_214.push_back(new Unk_ov002_0212e674_Undo);
+        undoPool.push_back(new EditorUndoEntry);
     }
     memset(grid, 0, sizeof(grid));
     memset(pieces, 0, sizeof(pieces));
-    unk_2170 = 0;
+    pieceCount = 0;
     unk_2174 = 0;
     unk_2178 = 0;
-    unk_217c = 0;
-    unk_220.reserve(127);
-    unk_22c = 300;
+    undoGroup = 0;
+    unusedIds.reserve(127);
+    unloadTimer = 300;
     if (trackPieceCatalog == NULL) {
         trackPieceCatalog = new TrackPieceCatalog();
     }
 }
 
-Unk_ov002_0212e674::~Unk_ov002_0212e674() {
-    func_ov002_0212547c(this, TRUE);
-    while (!unk_214.empty()) {
-        Unk_ov002_0212e674_Undo* e = unk_214.back();
-        unk_214.pop_back();
+EditorGrid::~EditorGrid() {
+    editorGridClear(this, TRUE);
+    while (!undoPool.empty()) {
+        EditorUndoEntry* e = undoPool.back();
+        undoPool.pop_back();
         if (e != NULL) {
             delete e;
         }
     }
 }
 
-static inline void pushRedo(Unk_ov002_0212e674* self, Unk_ov002_0212e674_Undo* e) {
-    self->unk_208.push_back(e);
-    func_ov002_0210369c(data_ov002_0212e240, 1);
+static inline void pushRedo(EditorGrid* self, EditorUndoEntry* e) {
+    self->redoStack.push_back(e);
+    editorUiEnableRedo(editorUi, 1);
 }
 
-static inline void clearRedo(Unk_ov002_0212e674* self) {
-    if (!self->unk_208.empty()) {
-        for (s32 i = 0; i < self->unk_208.size(); i++) {
-            Unk_ov002_0212e674_Undo* e = self->unk_208[i];
-            self->unk_214.push_back(e);
+static inline void clearRedo(EditorGrid* self) {
+    if (!self->redoStack.empty()) {
+        for (s32 i = 0; i < self->redoStack.size(); i++) {
+            EditorUndoEntry* e = self->redoStack[i];
+            self->undoPool.push_back(e);
         }
-        self->unk_208.clear();
+        self->redoStack.clear();
     }
-    func_ov002_0210369c(data_ov002_0212e240, 0);
+    editorUiEnableRedo(editorUi, 0);
 }
 
-static inline s32 countPiecesById(Unk_ov002_0212e674* self, u32 id) {
+static inline s32 countPiecesById(EditorGrid* self, u32 id) {
     s32 count = 0;
     for (s32 i = 0; i < 127; i++) {
         if (self->pieces[i] != NULL && id == (u32)self->pieces[i]->id) {
@@ -317,16 +324,18 @@ static inline s32 countPiecesById(Unk_ov002_0212e674* self, u32 id) {
     return count;
 }
 
-extern "C" void func_ov002_0212647c(Unk_ov002_0212e674* self) {
-    self->unk_22c--;
-    if (self->unk_22c > 0) {
+// EVIDENCE: the grid's frame (PuzzleMode's update calls it): every 300 frames it takes one id off unusedIds and, if
+//   no piece of it is left, drops the graphics and collision resources. Was func_ov002_0212647c.
+extern "C" void editorGridUpdate(EditorGrid* self) {
+    self->unloadTimer--;
+    if (self->unloadTimer > 0) {
         return;
     }
-    if (!self->unk_220.empty()) {
+    if (!self->unusedIds.empty()) {
         s32 count = 0;
         s32 i = 0;
-        u32 id = self->unk_220.back();
-        self->unk_220.pop_back();
+        u32 id = self->unusedIds.back();
+        self->unusedIds.pop_back();
         for (; i < 127; i++) {
             if (self->pieces[i] != NULL && id == (u32)self->pieces[i]->id) {
                 count++;
@@ -337,27 +346,29 @@ extern "C" void func_ov002_0212647c(Unk_ov002_0212e674* self) {
             Unk_020debe8::s_instance->vf16();
         }
     }
-    self->unk_22c = 300;
+    self->unloadTimer = 300;
 }
 
-extern "C" void func_ov002_0212632c(Unk_ov002_0212e674* self, std::vector<TrackPiece*>* list, BOOL locked) {
+// EVIDENCE: adds a loaded track's pieces (rally: id 57 first) without undo; `locked` marks them fixed (unk_9f), as
+//   the puzzle's given pieces; then greys out undo and redo. Was func_ov002_0212632c.
+extern "C" void editorGridAddPieces(EditorGrid* self, std::vector<TrackPiece*>* list, BOOL locked) {
     s32 n = list->size();
     if (raceSetup->environment == 2) {
         for (s32 i = 0; i < n; i++) {
             TrackPiece* p = (*list)[i];
             if (p->id == 57) {
-                func_ov002_02125cf8(self, p, FALSE, 0);
+                editorGridAddPiece(self, p, FALSE, 0);
             }
         }
         for (s32 i = 0; i < n; i++) {
             TrackPiece* p = (*list)[i];
             if (p->id != 57) {
-                func_ov002_02125cf8(self, p, FALSE, 0);
+                editorGridAddPiece(self, p, FALSE, 0);
             }
         }
     } else {
         for (s32 i = 0; i < list->size(); i++) {
-            func_ov002_02125cf8(self, (*list)[i], FALSE, 0);
+            editorGridAddPiece(self, (*list)[i], FALSE, 0);
         }
     }
     if (locked) {
@@ -365,20 +376,22 @@ extern "C" void func_ov002_0212632c(Unk_ov002_0212e674* self, std::vector<TrackP
             (*list)[i]->unk_9f = 1;
         }
     }
-    func_ov002_0210369c(data_ov002_0212e240, 0);
-    func_ov002_021036ec(data_ov002_0212e240, 0);
+    editorUiEnableRedo(editorUi, 0);
+    editorUiEnableUndo(editorUi, 0);
 }
 
-extern "C" Unk_ov002_0212e674_Undo* func_ov002_02125cf8(
-    Unk_ov002_0212e674* self, TrackPiece* piece, BOOL recordUndo, u16 groupId) {
+// EVIDENCE: puts a piece in a free slot, writes the slot into every grid cell its shape (and pillars) fills, adds its
+//   costs and optionally an undo entry (action 0); calls editorUiUpdateMeter. Was func_ov002_02125cf8.
+extern "C" EditorUndoEntry* editorGridAddPiece(
+    EditorGrid* self, TrackPiece* piece, BOOL recordUndo, u16 groupId) {
     s32 gx, gy, gz;
-    func_ov002_02124540(self, &piece->position, &gx, &gy, &gz);
+    editorGridToCell(self, &piece->position, &gx, &gy, &gz);
 
     u8 slot;
     for (slot = 1; slot < 127; slot++) {
         if (self->pieces[slot] == NULL) {
             self->pieces[slot] = piece;
-            self->unk_2170++;
+            self->pieceCount++;
             break;
         }
     }
@@ -429,17 +442,17 @@ extern "C" Unk_ov002_0212e674_Undo* func_ov002_02125cf8(
         }
     }
 
-    Unk_ov002_0212e674_Undo* undo = NULL;
+    EditorUndoEntry* undo = NULL;
     if (recordUndo) {
         if (groupId == 0) {
-            self->unk_217c++;
-            if (self->unk_217c == 0) {
-                self->unk_217c++;
+            self->undoGroup++;
+            if (self->undoGroup == 0) {
+                self->undoGroup++;
             }
-            groupId = self->unk_217c;
+            groupId = self->undoGroup;
         }
-        undo = self->unk_214.back();
-        self->unk_214.pop_back();
+        undo = self->undoPool.back();
+        self->undoPool.pop_back();
         undo->action = 0;
         const VecFx32& ppos = piece->getPos();
         undo->pos.x = ppos.x;
@@ -448,7 +461,7 @@ extern "C" Unk_ov002_0212e674_Undo* func_ov002_02125cf8(
         undo->pieceId = piece->id;
         undo->rot = piece->rotation;
         undo->groupId = groupId;
-        func_ov002_02124ba4(self, undo);
+        editorGridPushUndo(self, undo);
         clearRedo(self);
     }
 
@@ -486,29 +499,32 @@ extern "C" Unk_ov002_0212e674_Undo* func_ov002_02125cf8(
     if (count == 1) {
         self->unk_2178 += pinfo->unk_09;
         piece->unk_a2 = 1;
-    } else if (func_ov002_0212464c(self, piece)) {
+    } else if (editorGridHasSameNeighbour(self, piece)) {
         self->unk_2178 += pinfo->unk_09;
         piece->unk_a2 = 1;
     } else {
         self->unk_2178 += 1;
     }
-    func_ov002_021035dc(data_ov002_0212e240);
+    editorUiUpdateMeter(editorUi);
     return undo;
 }
 
-extern "C" BOOL func_ov002_02125c80(
-    Unk_ov002_0212e674* self, VecFx32* pos, BOOL recordUndo, u16 groupId) {
+// EVIDENCE: editorGridRemovePiece of the piece in the cell at pos (FALSE if empty). Was func_ov002_02125c80.
+extern "C" BOOL editorGridRemovePieceAt(
+    EditorGrid* self, VecFx32* pos, BOOL recordUndo, u16 groupId) {
     s32 gx, gy, gz;
-    func_ov002_02124540(self, pos, &gx, &gy, &gz);
+    editorGridToCell(self, pos, &gx, &gy, &gz);
     u8 slot = self->grid[gy][gx][gz];
     if (slot == 0) {
         return FALSE;
     }
-    return func_ov002_02125788(self, self->pieces[slot], recordUndo, groupId);
+    return editorGridRemovePiece(self, self->pieces[slot], recordUndo, groupId);
 }
 
-extern "C" BOOL func_ov002_02125788(
-    Unk_ov002_0212e674* self, TrackPiece* piece, BOOL recordUndo, u16 groupId) {
+// EVIDENCE: the reverse of editorGridAddPiece: clears the piece's cells, records an undo entry (action 1) if asked,
+//   subtracts its costs, deletes it and frees its slot. Was func_ov002_02125788.
+extern "C" BOOL editorGridRemovePiece(
+    EditorGrid* self, TrackPiece* piece, BOOL recordUndo, u16 groupId) {
     u8 slot = 0;
     for (u8 i = 0; i < 127; i++) {
         if (self->pieces[i] != NULL && self->pieces[i] == piece) {
@@ -530,14 +546,14 @@ extern "C" BOOL func_ov002_02125788(
 
     if (recordUndo) {
         if (groupId == 0) {
-            self->unk_217c++;
-            if (self->unk_217c == 0) {
-                self->unk_217c++;
+            self->undoGroup++;
+            if (self->undoGroup == 0) {
+                self->undoGroup++;
             }
-            groupId = self->unk_217c;
+            groupId = self->undoGroup;
         }
-        Unk_ov002_0212e674_Undo* undo = self->unk_214.back();
-        self->unk_214.pop_back();
+        EditorUndoEntry* undo = self->undoPool.back();
+        self->undoPool.pop_back();
         TrackPiece* p = self->pieces[slot];
         undo->action = 1;
         const VecFx32& ppos = p->getPos();
@@ -547,7 +563,7 @@ extern "C" BOOL func_ov002_02125788(
         undo->pieceId = p->id;
         undo->rot = p->rotation;
         undo->groupId = groupId;
-        func_ov002_02124ba4(self, undo);
+        editorGridPushUndo(self, undo);
         clearRedo(self);
     }
 
@@ -564,7 +580,7 @@ extern "C" BOOL func_ov002_02125788(
         abovePos.y = ppos.y;
         abovePos.z = ppos.z;
         abovePos.y += 16 * FX32_ONE;
-        above = func_ov002_02125414(self, &abovePos);
+        above = editorGridPieceAt(self, &abovePos);
         if (above != NULL && above->pillars != 0) {
             restorePillar = TRUE;
         }
@@ -594,7 +610,7 @@ extern "C" BOOL func_ov002_02125788(
 
     delete self->pieces[slot];
     self->pieces[slot] = NULL;
-    self->unk_2170--;
+    self->pieceCount--;
 
     if (restorePillar) {
         trackPieceUpdatePillars(above, &above->position, 1);
@@ -614,26 +630,30 @@ extern "C" BOOL func_ov002_02125788(
         }
     }
     if (count == 0) {
-        self->unk_220.push_back(pid);
-        self->unk_22c = 300;
+        self->unusedIds.push_back(pid);
+        self->unloadTimer = 300;
     }
 
     pinfo = trackPieceCatalog->getPiece(pid);
     self->unk_2174 -= pinfo->unk_08;
     self->unk_2178 -= (fullCost != 0) ? pinfo->unk_09 : 1;
-    func_ov002_021035dc(data_ov002_0212e240);
+    editorUiUpdateMeter(editorUi);
     return TRUE;
 }
 
-extern "C" u16 func_ov002_0212574c(Unk_ov002_0212e674* self) {
-    self->unk_217c++;
-    if (self->unk_217c == 0) {
-        self->unk_217c++;
+// EVIDENCE: the next undo group id (never 0), as editorGridAddPiece/editorGridRemovePiece make for group 0. Was
+//   func_ov002_0212574c.
+extern "C" u16 editorGridNewUndoGroup(EditorGrid* self) {
+    self->undoGroup++;
+    if (self->undoGroup == 0) {
+        self->undoGroup++;
     }
-    return self->unk_217c;
+    return self->undoGroup;
 }
 
-extern "C" void func_ov002_0212547c(Unk_ov002_0212e674* self, BOOL forceAll) {
+// EVIDENCE: removes every piece (in puzzle mode only the ones not fixed, giving their stock back) and empties the
+//   undo and redo stacks; the destructor calls it with forceAll. Was func_ov002_0212547c.
+extern "C" void editorGridClear(EditorGrid* self, BOOL forceAll) {
     if (forceAll || raceSetup->mode != 7) {
         for (s32 i = 0; i < 127; i++) {
             if (self->pieces[i] != NULL) {
@@ -643,37 +663,38 @@ extern "C" void func_ov002_0212547c(Unk_ov002_0212e674* self, BOOL forceAll) {
         }
         memset(self->pieces, 0, sizeof(self->pieces));
         memset(self->grid, 0, sizeof(self->grid));
-        self->unk_2170 = 0;
+        self->pieceCount = 0;
         self->unk_2174 = 0;
         self->unk_2178 = 0;
-        self->unk_220.clear();
+        self->unusedIds.clear();
     } else {
         for (s32 i = 0; i < 127; i++) {
             if (self->pieces[i] != NULL && !self->pieces[i]->unk_9f) {
-                func_ov002_021034cc(data_ov002_0212e240, self->pieces[i]);
-                func_ov002_02125788(self, self->pieces[i], FALSE, 0);
+                editorUiOnPieceRemoved(editorUi, self->pieces[i]);
+                editorGridRemovePiece(self, self->pieces[i], FALSE, 0);
             }
         }
     }
 
-    for (s32 i = 0; i < self->unk_1fc.size(); i++) {
-        Unk_ov002_0212e674_Undo* e = self->unk_1fc[i];
-        self->unk_214.push_back(e);
+    for (s32 i = 0; i < self->undoStack.size(); i++) {
+        EditorUndoEntry* e = self->undoStack[i];
+        self->undoPool.push_back(e);
     }
-    self->unk_1fc.clear();
-    func_ov002_021036ec(data_ov002_0212e240, 0);
+    self->undoStack.clear();
+    editorUiEnableUndo(editorUi, 0);
 
     clearRedo(self);
 
     if (!forceAll) {
-        func_ov002_021035dc(data_ov002_0212e240);
+        editorUiUpdateMeter(editorUi);
     }
 }
 
 #pragma dont_inline on
-extern "C" TrackPiece* func_ov002_02125414(Unk_ov002_0212e674* self, VecFx32* pos) {
+// EVIDENCE: the piece whose slot is in the grid cell at pos, or NULL. Was func_ov002_02125414.
+extern "C" TrackPiece* editorGridPieceAt(EditorGrid* self, VecFx32* pos) {
     s32 gx, gy, gz;
-    if (func_ov002_02124540(self, pos, &gx, &gy, &gz)) {
+    if (editorGridToCell(self, pos, &gx, &gy, &gz)) {
         u8 slot = self->grid[gy][gx][gz];
         if (slot != 0) {
             return self->pieces[slot];
@@ -683,7 +704,9 @@ extern "C" TrackPiece* func_ov002_02125414(Unk_ov002_0212e674* self, VecFx32* po
 }
 #pragma dont_inline reset
 
-extern "C" TrackPiece* func_ov002_021253b8(Unk_ov002_0212e674* self) {
+// EVIDENCE: the first placed piece that is a start or a multilap piece (trackPieceIsStart / trackPieceIsMultilap).
+//   Was func_ov002_021253b8.
+extern "C" TrackPiece* editorGridFindStart(EditorGrid* self) {
     for (s32 i = 0; i < 127; i++) {
         if (self->pieces[i] != NULL) {
             if (trackPieceIsStart(self->pieces[i]) || trackPieceIsMultilap(self->pieces[i])) {
@@ -694,13 +717,14 @@ extern "C" TrackPiece* func_ov002_021253b8(Unk_ov002_0212e674* self) {
     return NULL;
 }
 
-extern "C" BOOL func_ov002_02125360(Unk_ov002_0212e674* self, VecFx32* pos) {
+// EVIDENCE: whether the grid cell at pos holds a piece. Was func_ov002_02125360.
+extern "C" BOOL editorGridIsOccupied(EditorGrid* self, VecFx32* pos) {
     s32 gx, gy, gz;
-    func_ov002_02124540(self, pos, &gx, &gy, &gz);
+    editorGridToCell(self, pos, &gx, &gy, &gz);
     return self->grid[gy][gx][gz] != 0;
 }
 
-extern "C" s32 func_ov002_021252d8(Unk_ov002_0212e674* self) {
+extern "C" s32 func_ov002_021252d8(EditorGrid* self) {
     fx32 cur = (fx32)(self->unk_2174 * FX32_ONE + 0.5);
     fx32 ratio = FX_Div(cur, 260 * FX32_ONE);
     fx32 scaled = FX_Mul(ratio, 10 * FX32_ONE) + 0x800;
@@ -712,7 +736,7 @@ extern "C" s32 func_ov002_021252d8(Unk_ov002_0212e674* self) {
     return scaled >> FX32_SHIFT;
 }
 
-extern "C" s32 func_ov002_02125208(Unk_ov002_0212e674* self) {
+extern "C" s32 func_ov002_02125208(EditorGrid* self) {
     fx32 maxCost = (fx32)(data_ov002_0212b784[raceSetup->environment] * FX32_ONE + 0.5);
     fx32 cur = (fx32)(self->unk_2178 * FX32_ONE + 0.5);
     fx32 ratio = (maxCost != 0) ? FX_Div(cur, maxCost) : 0;
@@ -725,9 +749,11 @@ extern "C" s32 func_ov002_02125208(Unk_ov002_0212e674* self) {
     return scaled >> FX32_SHIFT;
 }
 
-extern "C" BOOL func_ov002_02125124(Unk_ov002_0212e674* self, TrackPiece* piece) {
+// EVIDENCE: whether the piece's shape, rotated, fits inside the 20 x 20 x 20 grid at its place. Was
+//   func_ov002_02125124.
+extern "C" BOOL editorGridFits(EditorGrid* self, TrackPiece* piece) {
     s32 gx, gy, gz;
-    if (!func_ov002_02124540(self, &piece->position, &gx, &gy, &gz)) {
+    if (!editorGridToCell(self, &piece->position, &gx, &gy, &gz)) {
         return FALSE;
     }
     TrackPieceShape* shape = trackPieceCatalog->getShape(piece->shapeId);
@@ -749,9 +775,11 @@ extern "C" BOOL func_ov002_02125124(Unk_ov002_0212e674* self, TrackPiece* piece)
     return TRUE;
 }
 
-extern "C" TrackPiece* func_ov002_02124f30(Unk_ov002_0212e674* self, TrackPiece* piece) {
+// EVIDENCE: the first other piece in a cell the piece's shape (and pillars) would fill, or NULL. Was
+//   func_ov002_02124f30.
+extern "C" TrackPiece* editorGridFindOverlap(EditorGrid* self, TrackPiece* piece) {
     s32 gx, gy, gz;
-    func_ov002_02124540(self, &piece->position, &gx, &gy, &gz);
+    editorGridToCell(self, &piece->position, &gx, &gy, &gz);
     TrackPieceShape* shape = trackPieceCatalog->getShape(piece->shapeId);
     const u8* occ = func_ov002_021284e0(piece->rotation, shape);
     s32 sx = shape->sx;
@@ -791,9 +819,11 @@ extern "C" TrackPiece* func_ov002_02124f30(Unk_ov002_0212e674* self, TrackPiece*
     return NULL;
 }
 
-extern "C" BOOL func_ov002_02124d94(Unk_ov002_0212e674* self, TrackPiece* piece) {
+// EVIDENCE: whether the piece's shape (and pillars) would cover a fixed piece (unk_9f, set by editorGridAddPieces'
+//   `locked`). Was func_ov002_02124d94.
+extern "C" BOOL editorGridOverlapsFixed(EditorGrid* self, TrackPiece* piece) {
     s32 gx, gy, gz;
-    func_ov002_02124540(self, &piece->position, &gx, &gy, &gz);
+    editorGridToCell(self, &piece->position, &gx, &gy, &gz);
     TrackPieceShape* shape = trackPieceCatalog->getShape(piece->shapeId);
     const u8* occ = func_ov002_021284e0(piece->rotation, shape);
     s32 idx;
@@ -826,8 +856,11 @@ extern "C" BOOL func_ov002_02124d94(Unk_ov002_0212e674* self, TrackPiece* piece)
     return FALSE;
 }
 
-extern "C" BOOL func_ov002_02124d00(Unk_ov002_0212e674* self) {
-    BOOL full = (self->unk_2170 >= 126);
+// EVIDENCE: whether no piece may be added: 126 pieces, or (outside puzzle mode and while progression's first byte is
+//   0) a cost at its limit; the editor UI blinks the meter and refuses a piece while it is TRUE. Was
+//   func_ov002_02124d00.
+extern "C" BOOL editorGridIsFull(EditorGrid* self) {
+    BOOL full = (self->pieceCount >= 126);
     if (raceSetup->mode != 7 && *progression == 0) {
         if (!full) {
             full = (self->unk_2174 >= 260);
@@ -843,87 +876,94 @@ extern "C" BOOL func_ov002_02124d00(Unk_ov002_0212e674* self) {
     return full;
 }
 
-extern "C" void func_ov002_02124ba4(Unk_ov002_0212e674* self, Unk_ov002_0212e674_Undo* entry) {
-    self->unk_1fc.push_back(entry);
-    if (self->unk_1fc.size() >= 35) {
-        Unk_ov002_0212e674_Undo* first = self->unk_1fc[0];
-        self->unk_1fc.erase(self->unk_1fc.begin());
-        self->unk_214.push_back(first);
+// EVIDENCE: pushes an entry on undoStack (dropping the oldest at 35) and enables the undo button
+//   (editorUiEnableUndo). Was func_ov002_02124ba4.
+extern "C" void editorGridPushUndo(EditorGrid* self, EditorUndoEntry* entry) {
+    self->undoStack.push_back(entry);
+    if (self->undoStack.size() >= 35) {
+        EditorUndoEntry* first = self->undoStack[0];
+        self->undoStack.erase(self->undoStack.begin());
+        self->undoPool.push_back(first);
     }
-    func_ov002_021036ec(data_ov002_0212e240, 1);
+    editorUiEnableUndo(editorUi, 1);
 }
 
-extern "C" void func_ov002_02124954(Unk_ov002_0212e674* self) {
-    if (self->unk_1fc.empty()) {
+// EVIDENCE: the undo button (id 11): pops undoStack and does the reverse (an add removed, a remove re-added), pushes
+//   it on redoStack, and repeats while the next entry has the same groupId. Was func_ov002_02124954.
+extern "C" void editorGridUndo(EditorGrid* self) {
+    if (self->undoStack.empty()) {
         return;
     }
-    Unk_ov002_0212e674_Undo* entry = self->unk_1fc.back();
-    self->unk_1fc.pop_back();
-    if (self->unk_1fc.empty()) {
-        func_ov002_021036ec(data_ov002_0212e240, 0);
+    EditorUndoEntry* entry = self->undoStack.back();
+    self->undoStack.pop_back();
+    if (self->undoStack.empty()) {
+        editorUiEnableUndo(editorUi, 0);
     }
     switch (entry->action) {
     case 0: {
-        TrackPiece* piece = func_ov002_0212437c(self, entry);
+        TrackPiece* piece = editorGridFindUndoPiece(self, entry);
         if (raceSetup->mode == 7) {
-            func_ov002_021034cc(data_ov002_0212e240, piece);
+            editorUiOnPieceRemoved(editorUi, piece);
         }
-        func_ov002_02125788(self, piece, FALSE, entry->groupId);
+        editorGridRemovePiece(self, piece, FALSE, entry->groupId);
         pushRedo(self, entry);
         break;
     }
     case 1: {
         TrackPiece* piece = new TrackPiece(entry->pieceId, &entry->pos, entry->rot);
-        func_ov002_02125cf8(self, piece, FALSE, entry->groupId);
+        editorGridAddPiece(self, piece, FALSE, entry->groupId);
         pushRedo(self, entry);
-        func_ov002_02103554(data_ov002_0212e240, piece);
+        editorUiOnPiecePlaced(editorUi, piece);
         break;
     }
     }
-    if (!self->unk_1fc.empty()) {
-        Unk_ov002_0212e674_Undo* next = self->unk_1fc.back();
+    if (!self->undoStack.empty()) {
+        EditorUndoEntry* next = self->undoStack.back();
         if (next->groupId == entry->groupId) {
-            func_ov002_02124954(self);
+            editorGridUndo(self);
         }
     }
 }
 
-extern "C" void func_ov002_021247e8(Unk_ov002_0212e674* self) {
-    if (self->unk_208.empty()) {
+// EVIDENCE: the redo button (id 12): pops redoStack, does it again and pushes it back on undoStack, a group at a
+//   time. Was func_ov002_021247e8.
+extern "C" void editorGridRedo(EditorGrid* self) {
+    if (self->redoStack.empty()) {
         return;
     }
-    Unk_ov002_0212e674_Undo* entry = self->unk_208.back();
-    self->unk_208.pop_back();
-    if (self->unk_208.empty()) {
-        func_ov002_0210369c(data_ov002_0212e240, 0);
+    EditorUndoEntry* entry = self->redoStack.back();
+    self->redoStack.pop_back();
+    if (self->redoStack.empty()) {
+        editorUiEnableRedo(editorUi, 0);
     }
     switch (entry->action) {
     case 0: {
         TrackPiece* piece = new TrackPiece(entry->pieceId, &entry->pos, entry->rot);
-        func_ov002_02103554(data_ov002_0212e240, piece);
-        func_ov002_02125cf8(self, piece, FALSE, entry->groupId);
-        func_ov002_02124ba4(self, entry);
+        editorUiOnPiecePlaced(editorUi, piece);
+        editorGridAddPiece(self, piece, FALSE, entry->groupId);
+        editorGridPushUndo(self, entry);
         break;
     }
     case 1: {
-        TrackPiece* piece = func_ov002_0212437c(self, entry);
+        TrackPiece* piece = editorGridFindUndoPiece(self, entry);
         if (raceSetup->mode == 7) {
-            func_ov002_021034cc(data_ov002_0212e240, piece);
+            editorUiOnPieceRemoved(editorUi, piece);
         }
-        func_ov002_02125788(self, piece, FALSE, entry->groupId);
-        func_ov002_02124ba4(self, entry);
+        editorGridRemovePiece(self, piece, FALSE, entry->groupId);
+        editorGridPushUndo(self, entry);
         break;
     }
     }
-    if (!self->unk_208.empty()) {
-        Unk_ov002_0212e674_Undo* next = self->unk_208.back();
+    if (!self->redoStack.empty()) {
+        EditorUndoEntry* next = self->redoStack.back();
         if (next->groupId == entry->groupId) {
-            func_ov002_021247e8(self);
+            editorGridRedo(self);
         }
     }
 }
 
-extern "C" void func_ov002_021247a8(Unk_ov002_0212e674* self, u8 flag) {
+// EVIDENCE: sets data_ov002_0212e244 and calls trackPieceUpdateMarkers on every piece. Was func_ov002_021247a8.
+extern "C" void editorGridUpdateMarkers(EditorGrid* self, u8 flag) {
     data_ov002_0212e244 = flag;
     for (s32 i = 0; i < 127; i++) {
         if (self->pieces[i] != NULL) {
@@ -932,7 +972,9 @@ extern "C" void func_ov002_021247a8(Unk_ov002_0212e674* self, u8 flag) {
     }
 }
 
-extern "C" BOOL func_ov002_0212464c(Unk_ov002_0212e674* self, TrackPiece* piece) {
+// EVIDENCE: whether a piece with the same id is in a cell next to (or at) one of the piece's cells on its level; such
+//   a piece costs its full unk_09. Was func_ov002_0212464c.
+extern "C" BOOL editorGridHasSameNeighbour(EditorGrid* self, TrackPiece* piece) {
     s32 y;
     const Unk_0210a098_GridPos& gp = piece->gridPos;
     u8 pid = (u8)piece->id;
@@ -974,8 +1016,10 @@ static inline fx32 fxSign(fx32 v) {
 }
 
 #pragma dont_inline on
-extern "C" BOOL func_ov002_02124540(
-    Unk_ov002_0212e674* self, VecFx32* pos, s32* outX, s32* outY, s32* outZ) {
+// EVIDENCE: a world position to a grid cell (x / 32, y / 8, z / 32 units); FALSE outside the 20 x 20 x 20 grid. Was
+//   func_ov002_02124540.
+extern "C" BOOL editorGridToCell(
+    EditorGrid* self, VecFx32* pos, s32* outX, s32* outY, s32* outZ) {
     if (fxSign(pos->x) == -0xfff || fxSign(pos->y) == -0xfff || fxSign(pos->z) == -0xfff) {
         return FALSE;
     }
@@ -989,12 +1033,14 @@ extern "C" BOOL func_ov002_02124540(
 }
 #pragma dont_inline reset
 
-extern "C" TrackPiece* func_ov002_0212437c(
-    Unk_ov002_0212e674* self, Unk_ov002_0212e674_Undo* entry) {
+// EVIDENCE: the placed piece an undo entry is about: the one in the entry's cell, or in the first cell its shape
+//   fills. Was func_ov002_0212437c.
+extern "C" TrackPiece* editorGridFindUndoPiece(
+    EditorGrid* self, EditorUndoEntry* entry) {
     TrackPieceInfo* pinfo = trackPieceCatalog->getPiece(entry->pieceId);
     TrackPieceShape* shape = trackPieceCatalog->getShape(pinfo->shapeId);
     s32 gx, gy, gz;
-    func_ov002_02124540(self, &entry->pos, &gx, &gy, &gz);
+    editorGridToCell(self, &entry->pos, &gx, &gy, &gz);
     if (shape->unk_0b == 0) {
         return self->pieces[self->grid[gy][gx][gz]];
     }

@@ -17,7 +17,7 @@
 #include "unk_020bb914.h"
 #include "unk_02042600.h"
 
-// The object at data_ov002_0212e240 (overlay 2); the screens set unk_14C and unk_150 to the entry chosen
+// The object at editorUi (overlay 2); the screens set unk_14C and unk_150 to the entry chosen
 // (src/unk_020b1070.cpp has the rest of what is known of it).
 // A saved entry's name. REVISIT: its real type is not known; a struct, as the ROM copies it with a byte loop.
 struct Unk_020c846c_Name {
@@ -26,10 +26,10 @@ struct Unk_020c846c_Name {
 
 struct Unk_020c846c_ov002 {
     u8 unk_00[0x14c];
-    s32 unk_14C;
-    s32 unk_150;
+    s32 saveSlot;  // See src/unk_ov002_02101cd0.cpp. Was unk_14C.
+    s32 loadSlot;  // See src/unk_ov002_02101cd0.cpp. Was unk_150.
 };
-extern "C" Unk_020c846c_ov002* data_ov002_0212e240;
+extern "C" Unk_020c846c_ov002* editorUi;
 
 // The two orders the items are sorted by (0x020c7480: the saved dates, newest first; 0x020c7548: the names).
 // They take the items by value: the ROM's std::sort copies make a copy of both items for every call (the item is

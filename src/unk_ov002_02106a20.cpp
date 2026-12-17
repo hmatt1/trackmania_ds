@@ -55,7 +55,7 @@ struct TrackPieceCatalog {
     bool hasCombo(s32 id);
 };
 
-struct Unk_ov002_0212e674;
+struct EditorGrid;
 struct RaceTrack;
 
 struct TrackScene {
@@ -73,14 +73,14 @@ extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13G
 
 extern "C" {
 extern TrackPieceCatalog* trackPieceCatalog;
-extern Unk_ov002_0212e674* data_ov002_0212e674;
+extern EditorGrid* editorGrid;
 extern RaceTrack* raceTrack;
 extern TrackScene* trackScene;
 
 const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 int stricmp(const char* a, const char* b);
 void func_02057654(MtxFx43* m, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
-TrackPiece* func_ov002_02125414(Unk_ov002_0212e674* self, VecFx32* pos);
+TrackPiece* editorGridPieceAt(EditorGrid* self, VecFx32* pos);
 TrackPiece* raceTrackGetPieceAt(RaceTrack* self, VecFx32* pos);
 }
 
@@ -835,7 +835,7 @@ extern "C" void trackPieceCreatePillars(TrackPiece* e) {
             // REVISIT: split bool avoids mwcc folding mode == 7 || mode == 6 into sub #6; cmp #1.
             bool isEd = (mode == 7 || mode == 6);
             if (isEd) {
-                found = func_ov002_02125414(data_ov002_0212e674, &pos);
+                found = editorGridPieceAt(editorGrid, &pos);
             } else {
                 found = raceTrackGetPieceAt(raceTrack, &pos);
             }

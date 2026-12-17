@@ -1,6 +1,6 @@
 // 0x020cac14..0x020caeec (.text), 0x020e45e0..0x020e46b4 (.data): Unk_020caecc, one of the classes 0x02042b70
 // creates (src/unk_02042a10.cpp, its index 0x70), derived from SavedTrackScreen (src/unk_020c846c.h). Its items are the
-// saved entries; vf9 hands the one chosen to the object at data_ov002_0212e240, vf26 adds the title
+// saved entries; vf9 hands the one chosen to the object at editorUi, vf26 adds the title
 // "CustomDataLoadTrackTitle". The class's inline functions are ARM copies first (the class is defined between
 // nitro/code32.h and nitro/codereset.h), then its Thumb functions in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
@@ -36,7 +36,7 @@ Unk_020caecc::Unk_020caecc() : SavedTrackScreen(0x70) {
 }
 
 void Unk_020caecc::enter(int arg) {
-    data_ov002_0212e240->unk_150 = -1;
+    editorUi->loadSlot = -1;
     SavedTrackScreen::enter(arg);
 }
 
@@ -46,7 +46,7 @@ void Unk_020caecc::leave(int arg) {
 
 BOOL Unk_020caecc::onItemChosen(u32 i) {
     SavedTrackScreen::onItemChosen(i);
-    data_ov002_0212e240->unk_150 = unk_C0;
+    editorUi->loadSlot = unk_C0;
     return 1;
 }
 

@@ -28,14 +28,14 @@ struct TrackPiece {
 };
 
 // The grid's undo record (src/unk_ov002_0212437c.cpp).
-struct Unk_ov002_0212e674_Undo {
+struct EditorUndoEntry {
     s32 action;
     VecFx32 pos;
     u32 pieceId;
     u8 rot;
 };
 
-struct Unk_ov002_0212e674;
+struct EditorGrid;
 
 struct RaceSetup {
     u8 unk_00[0x20];
@@ -43,15 +43,15 @@ struct RaceSetup {
 };
 
 extern "C" {
-extern Unk_ov002_0212e674* data_ov002_0212e674;
+extern EditorGrid* editorGrid;
 extern RaceSetup* raceSetup;
 
-u16 func_ov002_0212574c(Unk_ov002_0212e674* self);
-TrackPiece* func_ov002_02124f30(Unk_ov002_0212e674* self, TrackPiece* piece);
-BOOL func_ov002_02125788(Unk_ov002_0212e674* self, TrackPiece* piece, BOOL recordUndo, u16 groupId);
-Unk_ov002_0212e674_Undo* func_ov002_02125cf8(Unk_ov002_0212e674* self, TrackPiece* piece, BOOL recordUndo,
+u16 editorGridNewUndoGroup(EditorGrid* self);
+TrackPiece* editorGridFindOverlap(EditorGrid* self, TrackPiece* piece);
+BOOL editorGridRemovePiece(EditorGrid* self, TrackPiece* piece, BOOL recordUndo, u16 groupId);
+EditorUndoEntry* editorGridAddPiece(EditorGrid* self, TrackPiece* piece, BOOL recordUndo,
                                               u16 groupId);
-TrackPiece* func_ov002_02125414(Unk_ov002_0212e674* self, VecFx32* pos);
+TrackPiece* editorGridPieceAt(EditorGrid* self, VecFx32* pos);
 void trackPieceRotate(TrackPiece* p, int dir);
 }
 
@@ -76,7 +76,7 @@ struct Unk_0209d25c_58 {
     u8 unk_01;  // set: the grid changed
     u8 unk_02;  // the family's first piece id, 0 for the default family
     u8 unk_03[3][10];  // the families allowed, per environment
-    Unk_ov002_0212e674_Undo* unk_24;
+    EditorUndoEntry* unk_24;
     TrackPiece* unk_28;
 
     Unk_0209d25c_58();
@@ -125,20 +125,20 @@ void func_ov002_0210ae80(Unk_0209d25c_58* self, u8 family) {
 
 // Puts the piece n where e is (or nothing is): e stays when it is the same piece the same way round.
 // REVISIT: an inline function because the ROM has its code twice (after both branches that set n).
-static inline void Unk_0209d25c_58_put(Unk_0209d25c_58* self, Unk_ov002_0212e674* grid, TrackPiece* e,
+static inline void Unk_0209d25c_58_put(Unk_0209d25c_58* self, EditorGrid* grid, TrackPiece* e,
                                        TrackPiece* n) {
     if (e != 0) {
         if (!func_ov002_0210a790(self, e, n)) {
-            u16 k = func_ov002_0212574c(grid);
+            u16 k = editorGridNewUndoGroup(grid);
             func_ov002_0210a6e8(self, n);
-            func_ov002_02125cf8(grid, n, 1, k);
+            editorGridAddPiece(grid, n, 1, k);
             self->unk_01 = 1;
         } else {
             delete n;
         }
     } else {
         func_ov002_0210a6e8(self, n);
-        func_ov002_02125cf8(grid, n, 1, 0);
+        editorGridAddPiece(grid, n, 1, 0);
         self->unk_01 = 1;
     }
 }
@@ -146,7 +146,7 @@ static inline void Unk_0209d25c_58_put(Unk_0209d25c_58* self, Unk_ov002_0212e674
 void func_ov002_0210ab34(Unk_0209d25c_58* self, VecFx32* pos, VecFx32* old) {
     // REVISIT: dir declared before grid (register order).
     u8 dir = 0;
-    Unk_ov002_0212e674* grid = data_ov002_0212e674;
+    EditorGrid* grid = editorGrid;
     if (self->unk_00 == 0) {
         if (pos->x < old->x) {
             dir = 2;
@@ -169,23 +169,23 @@ void func_ov002_0210ab34(Unk_0209d25c_58* self, VecFx32* pos, VecFx32* old) {
     }
     TrackPiece* n = func_ov002_0210a86c(self, old, dir);
     if (n != 0) {
-        TrackPiece* e = func_ov002_02125414(grid, old);
+        TrackPiece* e = editorGridPieceAt(grid, old);
         if (e != 0) {
             if (!func_ov002_0210a790(self, e, n)) {
-                u16 k = func_ov002_0212574c(grid);
-                func_ov002_02125788(grid, e, 1, k);
-                func_ov002_02125cf8(grid, n, 1, k);
+                u16 k = editorGridNewUndoGroup(grid);
+                editorGridRemovePiece(grid, e, 1, k);
+                editorGridAddPiece(grid, n, 1, k);
                 self->unk_01 = 1;
             } else {
                 delete n;
             }
         } else {
-            func_ov002_02125cf8(grid, n, 1, 0);
+            editorGridAddPiece(grid, n, 1, 0);
             self->unk_01 = 1;
         }
     }
     n = func_ov002_0210a86c(self, pos, 0);
-    TrackPiece* e = func_ov002_02125414(grid, pos);
+    TrackPiece* e = editorGridPieceAt(grid, pos);
     if (n != 0) {
         Unk_0209d25c_58_put(self, grid, e, n);
     } else {
@@ -212,31 +212,31 @@ static inline u8 Unk_0209d25c_58_kind(Unk_0209d25c_58* self, TrackPiece* p) {
 TrackPiece* func_ov002_0210a86c(Unk_0209d25c_58* self, VecFx32* pos, int dir) {
     u8 dirs = dir;
     VecFx32 v;
-    Unk_ov002_0212e674* grid;
+    EditorGrid* grid;
     TrackPiece* p;
 
     v = *pos;
-    grid = data_ov002_0212e674;
+    grid = editorGrid;
     v.z -= 0x20000;
-    p = func_ov002_02125414(grid, &v);
+    p = editorGridPieceAt(grid, &v);
     if (p != 0) {
         dirs |= data_ov002_0212b688[p->rotation][Unk_0209d25c_58_kind(self, p)] & 4;
     }
     v = *pos;
     v.x += 0x20000;
-    p = func_ov002_02125414(grid, &v);
+    p = editorGridPieceAt(grid, &v);
     if (p != 0) {
         dirs |= data_ov002_0212b688[p->rotation][Unk_0209d25c_58_kind(self, p)] & 8;
     }
     v = *pos;
     v.z += 0x20000;
-    p = func_ov002_02125414(grid, &v);
+    p = editorGridPieceAt(grid, &v);
     if (p != 0) {
         dirs |= data_ov002_0212b688[p->rotation][Unk_0209d25c_58_kind(self, p)] & 1;
     }
     v = *pos;
     v.x -= 0x20000;
-    p = func_ov002_02125414(grid, &v);
+    p = editorGridPieceAt(grid, &v);
     if (p != 0) {
         dirs |= data_ov002_0212b688[p->rotation][Unk_0209d25c_58_kind(self, p)] & 2;
     }
@@ -299,16 +299,16 @@ void func_ov002_0210a774(Unk_0209d25c_58* self) {
 // REVISIT: the ROM calls it from func_ov002_0210ab34; with -inline auto it would be inlined there.
 #pragma auto_inline off
 void func_ov002_0210a6e8(Unk_0209d25c_58* self, TrackPiece* piece) {
-    Unk_ov002_0212e674* grid = data_ov002_0212e674;
-    u16 k = func_ov002_0212574c(grid);
+    EditorGrid* grid = editorGrid;
+    u16 k = editorGridNewUndoGroup(grid);
     BOOL ok = TRUE;
-    if (func_ov002_02124f30(grid, piece)) {
-        for (TrackPiece* q = func_ov002_02124f30(grid, piece); q != 0; q = func_ov002_02124f30(grid, piece)) {
+    if (editorGridFindOverlap(grid, piece)) {
+        for (TrackPiece* q = editorGridFindOverlap(grid, piece); q != 0; q = editorGridFindOverlap(grid, piece)) {
             if (q->unk_9F) {
                 ok = FALSE;
                 break;
             }
-            func_ov002_02125788(grid, q, 1, k);
+            editorGridRemovePiece(grid, q, 1, k);
         }
     }
     // REVISIT: the ROM tests ok after the loop and returns nothing (r0 is not set): an early return with nothing

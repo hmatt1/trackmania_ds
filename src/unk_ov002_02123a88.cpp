@@ -75,13 +75,13 @@ struct Unk_020b86ec {
     void func_020b7f84(long a);
 };
 
-struct Unk_ov002_0212e674;
+struct EditorGrid;
 struct TrackScene;
 
 extern "C" {
 extern RaceTrack* raceTrack;
 extern CarAudio* carAudio;
-extern Unk_ov002_0212e674* data_ov002_0212e674;
+extern EditorGrid* editorGrid;
 extern Unk_020a79ac* data_020ffca4;
 extern void* cameraManager;
 extern TrackScene* trackScene;
@@ -90,7 +90,7 @@ void updateRace(RaceTrack* p, int arg);
 void func_020a76c8(Unk_020a79ac* p);
 void func_ov002_02108b28(Unk_0209d25c_e598Elem* e);
 Unk_0209d25c_e598Elem* raceTrackGetStart(RaceTrack* p);
-void raceTrackSetPieces(RaceTrack* p, Unk_ov002_0212e674* grid, int a);
+void raceTrackSetPieces(RaceTrack* p, EditorGrid* grid, int a);
 BOOL func_ov002_0211584c(RaceTrack* p, VecFx32* pos);
 void carAudioFadeOut(CarAudio* p, int a);
 void raceHudSetGhostChoice(RaceHud* p, int a);
@@ -186,7 +186,7 @@ void PuzzleTestDrive::restart(BOOL arg) {
 }
 
 void PuzzleTestDrive::vf13() {
-    raceTrackSetPieces(raceTrack, data_ov002_0212e674, 1);
+    raceTrackSetPieces(raceTrack, editorGrid, 1);
     Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
     if (e != 0) {
         func_ov002_02108b28(e);
@@ -233,10 +233,10 @@ void puzzleTestDriveSetStart(PuzzleTestDrive* p, int a, VecFx32* pos, u8 rot) {
     }
 }
 
-// NOTE: raceTrackSetPieces(raceTrack, data_ov002_0212e674, 0), the counterpart of vf13's (..., 1); PuzzleMode
+// NOTE: raceTrackSetPieces(raceTrack, editorGrid, 0), the counterpart of vf13's (..., 1); PuzzleMode
 //   calls it (src/unk_020986dc.cpp).
 void func_ov002_02123d88(PuzzleTestDrive* p) {
-    raceTrackSetPieces(raceTrack, data_ov002_0212e674, 0);
+    raceTrackSetPieces(raceTrack, editorGrid, 0);
 }
 
 void PuzzleTestDrive::update(int arg) {

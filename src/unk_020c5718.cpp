@@ -14,10 +14,10 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_ov002_0212e240;
+struct EditorUi;
 extern "C" {
-extern Unk_ov002_0212e240* data_ov002_0212e240;
-void func_ov002_02105bac(Unk_ov002_0212e240* p, int arg);
+extern EditorUi* editorUi;
+void editorUiBlinkMeter(EditorUi* p, int arg);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
@@ -40,7 +40,7 @@ struct Unk_020c59d4 : MenuScreen {
 };
 
 // REVISIT: the string comes from an inline function: the ROM has it in a pool of its own (aligned, after the vtable),
-// as an inline function's strings are, not in the file's pool. Unk_020c4f0c's object (before 0x020c4f64) has the
+// as an inline function's strings are, not in the file's pool. TrackCheckScreen's object (before 0x020c4f64) has the
 // same string the same way, so it may be a shared header's.
 inline const char* func_editorTop() {
     return "Editor/cell/EditorTop";
@@ -54,7 +54,7 @@ void Unk_020c59d4::enter(int arg) {
 }
 
 void Unk_020c59d4::update(int arg) {
-    func_ov002_02105bac(data_ov002_0212e240, arg);
+    editorUiBlinkMeter(editorUi, arg);
     MenuScreen::update(arg);
 }
 

@@ -1,7 +1,7 @@
 // 0x020c4640..0x020c4f64 (.text), 0x020db5d8..0x020db5ec (.rodata), 0x020e3e18..0x020e3f18 (.data): one translation
 // unit, all ARM code.
 //
-// Unk_020c4f0c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6e), derived from
+// TrackCheckScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6e), derived from
 // MenuScreen (src/unk_020bb914.h): its vf3 checks the track (the overlay-2 object at 0x0212e598) and, when
 // something is missing, its vf26 shows one of the texts "Validate1StartPiece", ...; otherwise it goes on to index
 // 0x56. The class's inline functions come first (D1, vf15, vf23, D0), then the others in the reverse of their order
@@ -21,9 +21,9 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_ov002_0212e240 {
+struct EditorUi {
     u8 unk_000[0x149];
-    u8 unk_149;
+    u8 trackValid;  // See src/unk_ov002_02101cd0.cpp. Was unk_149.
 };
 
 // The overlay-2 track object (src/unk_020052cc.cpp has more of it); only what this file reads.
@@ -36,10 +36,10 @@ struct Unk_020c45f8_Track {
 struct Unk_020c45f8_Piece;
 
 extern "C" {
-extern Unk_ov002_0212e240* data_ov002_0212e240;
+extern EditorUi* editorUi;
 extern Unk_020c45f8_Track* raceTrack;
-void func_ov002_02105bac(Unk_ov002_0212e240* p, int arg);
-void func_ov002_02101e68(Unk_ov002_0212e240* p, int a, int b);
+void editorUiBlinkMeter(EditorUi* p, int arg);
+void editorUiShowHelp(EditorUi* p, int a, int b);
 Unk_020c45f8_Piece* raceTrackGetStart(Unk_020c45f8_Track* p);
 u32 func_ov002_02113de8(Unk_020c45f8_Track* p);
 s32 func_ov002_02113d88(Unk_020c45f8_Track* p);
@@ -55,14 +55,18 @@ extern "C" const fx32 data_020db5d8[5] = {0x36000, 0x56000, 0x76000, 0x99000, 0x
 // ---- the unit ----
 
 
-struct Unk_020c4f0c : MenuScreen {
-    s32 unk_B4;  // what is missing (1: nothing)
-    Unk_Ptr<TextNode> unk_B8[3];
+// EVIDENCE: the editor's track check (state 0x6e): enter tests raceTrack for one start piece, a finish piece, a
+//   multilap's start/finish and checkpoints, and either sets editorUi->trackValid and goes back to the editor (0x56) or
+//   shows "Validate1StartPiece", "ValidateOnly1Start", "Validate1FinishPiece", "Validate1MultilapNoStartFinish" or
+//   "ValidateCheckpoint" with the help "HelpValidateTitle" (editorUiShowHelp 19). Was Unk_020c4f0c.
+struct TrackCheckScreen : MenuScreen {
+    s32 result;  // EVIDENCE: what enter found (1: nothing missing; 2..6 pick "Validate1StartPiece".. in makeMenus). Was unk_B4.
+    Unk_Ptr<TextNode> messages[3];  // EVIDENCE: the "Validate..." texts makeMenus adds. Was unk_B8.
 
-    Unk_020c4f0c();
+    TrackCheckScreen();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
     // Inline, in this order: their copies are the start of the object (D1, vf15, vf23, D0).
-    virtual ~Unk_020c4f0c() {}
+    virtual ~TrackCheckScreen() {}
     virtual void enter(int arg);
     virtual void onConfirmNoItem();
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {}
@@ -72,26 +76,26 @@ struct Unk_020c4f0c : MenuScreen {
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
-Unk_020c4f0c::Unk_020c4f0c() : MenuScreen(0x6e), unk_B4(0) {}
+TrackCheckScreen::TrackCheckScreen() : MenuScreen(0x6e), result(0) {}
 
-void Unk_020c4f0c::enter(int arg) {
-    unk_B4 = 1;
+void TrackCheckScreen::enter(int arg) {
+    result = 1;
     Unk_020c45f8_Track* t = raceTrack;
     Unk_020c45f8_Piece* piece = raceTrackGetStart(t);
     if (piece == 0) {
-        unk_B4 = 2;
+        result = 2;
     } else if (func_ov002_02113de8(t) > 1) {
-        unk_B4 = 3;
+        result = 3;
     }
-    if (unk_B4 == 1) {
+    if (result == 1) {
         if (trackPieceIsMultilap(piece)) {
             if (func_ov002_02113d88(t) != 1) {
-                unk_B4 = 5;
+                result = 5;
             }
             if (t->unk_2498 == 1) {
-                unk_B4 = 6;
+                result = 6;
             }
-            if (unk_B4 == 1) {
+            if (result == 1) {
                 u8& s = t->unk_0004;
                 if (s <= 1) {
                     s = 2;
@@ -99,70 +103,70 @@ void Unk_020c4f0c::enter(int arg) {
             }
         } else {
             if (func_ov002_02113d88(t) == 0) {
-                unk_B4 = 4;
+                result = 4;
             }
-            if (unk_B4 == 1) {
+            if (result == 1) {
                 t->unk_0004 = 1;
             }
         }
     }
-    if (unk_B4 == 1) {
-        data_ov002_0212e240->unk_149 = 1;
+    if (result == 1) {
+        editorUi->trackValid = 1;
         stateMachine->setNextState(0x56);
         return;
     }
-    func_ov002_02101e68(data_ov002_0212e240, 19, 0);
+    editorUiShowHelp(editorUi, 19, 0);
     MenuScreen::enter(arg);
 }
 
-void Unk_020c4f0c::updateScreen(int arg) {
-    func_ov002_02105bac(data_ov002_0212e240, arg);
+void TrackCheckScreen::updateScreen(int arg) {
+    editorUiBlinkMeter(editorUi, arg);
     MenuScreen::updateScreen(arg);
 }
 
-void Unk_020c4f0c::onConfirmNoItem() {
+void TrackCheckScreen::onConfirmNoItem() {
     goTo(0x56, 2, 0, 0, 1);
 }
 
-void Unk_020c4f0c::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void TrackCheckScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     // REVISIT: the font set's pointer is a field of a local struct (a one-element array does the same): as a plain
     // local, used in five blocks, it takes a register below the parameters' (r5), and the ROM has it above (r8).
     // What the original held it in is not known.
     struct {
         UiFactory* m;
     } s = {uiFactory};
-    data_ov002_0212e240->unk_149 = 0;
+    editorUi->trackValid = 0;
     u8 i = 0;
-    if (unk_B4 == 2) {
-        unk_B8[i] = makeTextByName(s.m, "Validate1StartPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(func_0208f868(unk_B8[i].ptr));
+    if (result == 2) {
+        messages[i] = makeTextByName(s.m, "Validate1StartPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        b.ptr->addNode(func_0208f868(messages[i].ptr));
         i++;
     }
-    if (unk_B4 == 3) {
-        unk_B8[i] = makeTextByName(s.m, "ValidateOnly1Start", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(func_0208f868(unk_B8[i].ptr));
+    if (result == 3) {
+        messages[i] = makeTextByName(s.m, "ValidateOnly1Start", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        b.ptr->addNode(func_0208f868(messages[i].ptr));
         i++;
     }
-    if (unk_B4 == 4) {
-        unk_B8[i] = makeTextByName(s.m, "Validate1FinishPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(func_0208f868(unk_B8[i].ptr));
+    if (result == 4) {
+        messages[i] = makeTextByName(s.m, "Validate1FinishPiece", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        b.ptr->addNode(func_0208f868(messages[i].ptr));
         i++;
     }
-    if (unk_B4 == 5) {
-        unk_B8[i] = makeTextByName(s.m, "Validate1MultilapNoStartFinish", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(func_0208f868(unk_B8[i].ptr));
+    if (result == 5) {
+        messages[i] = makeTextByName(s.m, "Validate1MultilapNoStartFinish", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        b.ptr->addNode(func_0208f868(messages[i].ptr));
         i++;
     }
-    if (unk_B4 == 6) {
-        unk_B8[i] = makeTextByName(s.m, "ValidateCheckpoint", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
-        b.ptr->addNode(func_0208f868(unk_B8[i].ptr));
+    if (result == 6) {
+        messages[i] = makeTextByName(s.m, "ValidateCheckpoint", 0x80000, data_020db5d8[i], 1, 1, 0, 0xdc000);
+        b.ptr->addNode(func_0208f868(messages[i].ptr));
         i++;
     }
     MenuScreen::makeMenus(a, b);
 }
 
-void Unk_020c4f0c::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void TrackCheckScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     for (int i = 0; i < 3; i++) {
-        unk_B8[i] = (TextNode*)0;
+        messages[i] = (TextNode*)0;
     }
 }

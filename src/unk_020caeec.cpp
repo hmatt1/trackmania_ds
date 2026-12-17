@@ -1,4 +1,4 @@
-// Draft of src/unk_020caeec.cpp (0x020caeec..0x020cb8b8, .data 0x020e46b4..0x020e47ac): Unk_020cb834. All 18
+// Draft of src/unk_020caeec.cpp (0x020caeec..0x020cb8b8, .data 0x020e46b4..0x020e47ac): FileNameEntryScreen. All 18
 // functions match except vf26 (0x020cb3ec), 6 differing rows; see docs/2026-12-07_object_020caeec_notes.md.
 
 // 0x020caeec..0x020cb8b8 (.text), 0x020e46b4..0x020e47ac (.data), 0x020ffd98..0x020ffda0 (.bss), __sinit 0x020d4304:
@@ -6,10 +6,10 @@
 // class's inline functions (ARM: the class is defined between nitro/code32.h and nitro/codereset.h) and a copy of the
 // counted pointers' conversion (0x020cb6e4, also ARM).
 //
-// Unk_020cb834, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x74), derived from
-// MenuScreen (src/unk_020bb914.h): the entry of a name (unk_C0, at most unk_DC characters; unk_D8 the number typed)
-// with a keyboard node (unk_E4) of uiSpriteTable's. vf26 keeps the name as it was (unk_CB) and makes the text node
-// (unk_B4) that shows it, vf25 types the keyboard's keys into it (0x100 a space, 0x102 deletes, 1000 accepts it if
+// FileNameEntryScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x74), derived from
+// MenuScreen (src/unk_020bb914.h): the entry of a name (nameBuf, at most maxChars characters; typed the number typed)
+// with a keyboard node (keyboard) of uiSpriteTable's. vf26 keeps the name as it was (oldName) and makes the text node
+// (nameNode) that shows it, vf25 types the keyboard's keys into it (0x100 a space, 0x102 deletes, 1000 accepts it if
 // vf9 does, 1001 puts the old name back), vf9 refuses a name of spaces only or one a saved entry (data_020ffdc8's)
 // already has, and vf5 trims the spaces. Unlike the other classes, its destructors are not inline (Thumb, after its
 // other functions). The copies of its inline functions come first (vf15, vf19..vf22), then its functions in the
@@ -63,20 +63,23 @@ static Unk_Vec2 data_020ffd98(0x80000, 0x92000);
 #include <nitro/code32.h>
 
 
-struct Unk_020cb834 : MenuScreen {
-    Unk_Ptr<TextNode> unk_B4;  // the name's text node
+// EVIDENCE: the name entry of a saved track (state 0x74, "FileNameEntryTitle", "Editor/screen/NameEntryBottomBG"): an
+//   OnScreenKeyboard types up to 10 characters; the save screen (src/unk_020ca6cc.cpp) sets the old name with setName
+//   and hands getName to editorUiSetTrackName. Was Unk_020cb834.
+struct FileNameEntryScreen : MenuScreen {
+    Unk_Ptr<TextNode> nameNode;  // EVIDENCE: the text node showing nameBuf (setText after each key). Was unk_B4.
     s32 unk_B8;
     s32 unk_BC;
-    u8 unk_C0[11];  // the name
-    u8 unk_CB[11];  // the name before the entry
-    s32 unk_D8;       // the characters typed
-    s32 unk_DC;       // the most
+    u8 nameBuf[11];  // EVIDENCE: the name typed ('_' for the free places; setName/getName). Was unk_C0.
+    u8 oldName[11];  // EVIDENCE: nameBuf copied when the screen opens, put back on cancel. Was unk_CB.
+    s32 typed;       // EVIDENCE: the characters typed (the key 0x102 takes one off). Was unk_D8.
+    s32 maxChars;       // EVIDENCE: the most characters (10); the keyboard is locked at it. Was unk_DC.
     u8 unk_E0;
     u8 unk_E1;
-    Unk_Ptr<OnScreenKeyboard> unk_E4;
+    Unk_Ptr<OnScreenKeyboard> keyboard;  // EVIDENCE: the OnScreenKeyboard node typed with. Was unk_E4.
 
-    Unk_020cb834();
-    virtual ~Unk_020cb834();
+    FileNameEntryScreen();
+    virtual ~FileNameEntryScreen();
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual BOOL onItemChosen(u32 i);
@@ -89,33 +92,33 @@ struct Unk_020cb834 : MenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
     static u8 func_020caf20();
-    static char* func_020caf3c();
+    static char* getName();
     static void func_020caf54(u8 v);
-    static void func_020caf6c(const char* name);
+    static void setName(const char* name);
 };
 
 #include <nitro/codereset.h>
 
 Unk_Ptr<MenuNode> func_020cb6e4(OnScreenKeyboard* p);
 
-inline Unk_020cb834* func_020cb834_get() {
-    return (Unk_020cb834*)stateMachine->getState(0x74);
+inline FileNameEntryScreen* func_020cb834_get() {
+    return (FileNameEntryScreen*)stateMachine->getState(0x74);
 }
 
-Unk_020cb834::Unk_020cb834()
-    : MenuScreen(0x74), unk_B8(0x98), unk_BC(-1), unk_D8(0), unk_DC(10), unk_E0(0), unk_E1(0),
-      unk_E4((OnScreenKeyboard*)0) {
+FileNameEntryScreen::FileNameEntryScreen()
+    : MenuScreen(0x74), unk_B8(0x98), unk_BC(-1), typed(0), maxChars(10), unk_E0(0), unk_E1(0),
+      keyboard((OnScreenKeyboard*)0) {
     for (u32 i = 0; i < 11; i++) {
-        unk_C0[i] = unk_CB[i] = 0;
+        nameBuf[i] = oldName[i] = 0;
     }
     unk_7C = 1;
 }
 
-Unk_020cb834::~Unk_020cb834() {
-    unk_E4 = (OnScreenKeyboard*)0;
+FileNameEntryScreen::~FileNameEntryScreen() {
+    keyboard = (OnScreenKeyboard*)0;
 }
 
-void Unk_020cb834::enter(int arg) {
+void FileNameEntryScreen::enter(int arg) {
     MenuScreen::enter(arg);
 }
 
@@ -127,33 +130,33 @@ Unk_Ptr<MenuNode> func_020cb6e4(OnScreenKeyboard* p) {
 }
 #include <nitro/codereset.h>
 
-void Unk_020cb834::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     OnScreenKeyboard* keys;
     TextNode* text;
     UiFactory* m = uiFactory;
     UiSpriteTable* c = uiSpriteTable;
-    func_0208a388((char*)unk_CB, (char*)unk_C0);
-    u32 len = func_0208a390((char*)unk_C0);
-    for (u32 i = len; i < unk_DC; i++) {
-        unk_C0[i] = '_';
+    func_0208a388((char*)oldName, (char*)nameBuf);
+    u32 len = func_0208a390((char*)nameBuf);
+    for (u32 i = len; i < maxChars; i++) {
+        nameBuf[i] = '_';
     }
-    unk_C0[unk_DC] = 0;
-    unk_D8 = len;
+    nameBuf[maxChars] = 0;
+    typed = len;
     BOOL single = FALSE;
-    if (unk_DC == 1) {
+    if (maxChars == 1) {
         single = TRUE;
     }
     if (!single) {
         a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "FileNameEntryTitle"));
     }
     keys = makeKeyboard(uiSpriteTable, 0);
-    unk_E4 = keys;
-    unk_E4->func_vf6(Unk_020ffbe0_getUnk00());
-    b.ptr->addNode(func_020cb6e4(unk_E4.ptr));
-    text = makeText(m, (char*)unk_C0, data_020ffd98.x, data_020ffd98.y, 2, 1, 0, 0xfc000);
-    unk_B4 = text;
+    keyboard = keys;
+    keyboard->func_vf6(Unk_020ffbe0_getUnk00());
+    b.ptr->addNode(func_020cb6e4(keyboard.ptr));
+    text = makeText(m, (char*)nameBuf, data_020ffd98.x, data_020ffd98.y, 2, 1, 0, 0xfc000);
+    nameNode = text;
     if (!single) {
-        a.ptr->addNode(func_0208f868(unk_B4.ptr));
+        a.ptr->addNode(func_0208f868(nameNode.ptr));
     }
     if (!single) {
         // REVISIT: a switch for the ROM's two tests (an if with || gives a range test).
@@ -178,58 +181,58 @@ void Unk_020cb834::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
 }
 
-void Unk_020cb834::updateScreen(int arg) {
+void FileNameEntryScreen::updateScreen(int arg) {
     func_020ba594().ptr->update();
     s32 r = func_020b9428().ptr->update();
     switch (r) {
     case -1:
         break;
     case 1000:
-        unk_C0[unk_D8] = 0;
+        nameBuf[typed] = 0;
         if (onItemChosen(0)) {
             goTo(prevScreen, 2, 0, 0, 1);
             unk_E0 = 0;
         }
         break;
     case 1001:
-        func_0208a388((char*)unk_C0, (char*)unk_CB);
+        func_0208a388((char*)nameBuf, (char*)oldName);
         goTo(prevScreen, 2, 0, 0, 1);
         unk_E0 = 1;
         break;
     case 0x101:
-        unk_E4->vf7();
+        keyboard->vf7();
         break;
     case 0x102:
-        if (unk_D8 == unk_DC) {
-            func_020b06f4(unk_E4.ptr, FALSE);
-            unk_D8--;
-            unk_C0[unk_D8] = '_';
-        } else if (unk_D8 > 0) {
-            unk_D8--;
-            unk_C0[unk_D8] = '_';
+        if (typed == maxChars) {
+            func_020b06f4(keyboard.ptr, FALSE);
+            typed--;
+            nameBuf[typed] = '_';
+        } else if (typed > 0) {
+            typed--;
+            nameBuf[typed] = '_';
         }
-        unk_B4->setText((char*)unk_C0);
+        nameNode->setText((char*)nameBuf);
         break;
     case 0x100:
-        if (unk_D8 < unk_DC) {
-            unk_C0[unk_D8] = ' ';
-            unk_B4->setText((char*)unk_C0);
-            unk_D8++;
-            if (unk_D8 == unk_DC) {
-                func_020b06f4(unk_E4.ptr, TRUE);
+        if (typed < maxChars) {
+            nameBuf[typed] = ' ';
+            nameNode->setText((char*)nameBuf);
+            typed++;
+            if (typed == maxChars) {
+                func_020b06f4(keyboard.ptr, TRUE);
             }
         }
         break;
     default:
-        if (func_020b07c0(unk_E4.ptr, r) != ' ' && unk_D8 < unk_DC) {
-            unk_C0[unk_D8] = func_020b07c0(unk_E4.ptr, r);
-            unk_D8++;
-            unk_B4->setText((char*)unk_C0);
-            if (unk_D8 == unk_DC) {
-                func_020b06f4(unk_E4.ptr, TRUE);
+        if (func_020b07c0(keyboard.ptr, r) != ' ' && typed < maxChars) {
+            nameBuf[typed] = func_020b07c0(keyboard.ptr, r);
+            typed++;
+            nameNode->setText((char*)nameBuf);
+            if (typed == maxChars) {
+                func_020b06f4(keyboard.ptr, TRUE);
             }
-            if (unk_DC == 1) {
-                unk_C0[unk_D8] = 0;
+            if (maxChars == 1) {
+                nameBuf[typed] = 0;
                 goTo(prevScreen, 2, 0, 0, 1);
                 unk_E0 = 0;
             }
@@ -238,47 +241,47 @@ void Unk_020cb834::updateScreen(int arg) {
     }
 }
 
-void Unk_020cb834::leave(int arg) {
+void FileNameEntryScreen::leave(int arg) {
     MenuScreen::leave(arg);
     unk_B8 = 0x98;
-    unk_B4 = (TextNode*)0;
-    unk_DC = 10;
-    unk_E4 = (OnScreenKeyboard*)0;
+    nameNode = (TextNode*)0;
+    maxChars = 10;
+    keyboard = (OnScreenKeyboard*)0;
     unk_E1 = 0;
     if (unk_E0 == 0) {
         u32 i;
-        s32 n = unk_D8;
+        s32 n = typed;
         for (i = 0; i < n; i++) {
-            if (unk_C0[i] != ' ') {
+            if (nameBuf[i] != ' ') {
                 break;
             }
         }
         if (i == n) {
             for (u32 j = 0; j < 11; j++) {
-                unk_C0[j] = 0;
+                nameBuf[j] = 0;
             }
             return;
         }
-        memmove(unk_C0, unk_C0 + i, 11 - i);
+        memmove(nameBuf, nameBuf + i, 11 - i);
         int k;
         for (k = n - 1; k >= 0; k--) {
-            if (unk_C0[k] != ' ') {
+            if (nameBuf[k] != ' ') {
                 break;
             }
         }
         for (u32 j = k + 1; j < 11; j++) {
-            unk_C0[j] = 0;
+            nameBuf[j] = 0;
         }
     }
 }
 
-BOOL Unk_020cb834::onItemChosen(u32 i) {
-    if (func_0208a390((char*)unk_C0) == 0) {
+BOOL FileNameEntryScreen::onItemChosen(u32 i) {
+    if (func_0208a390((char*)nameBuf) == 0) {
         return FALSE;
     }
     BOOL found = FALSE;
-    for (u32 j = 0; j < func_0208a390((char*)unk_C0); j++) {
-        if (unk_C0[j] != ' ') {
+    for (u32 j = 0; j < func_0208a390((char*)nameBuf); j++) {
+        if (nameBuf[j] != ' ') {
             found = TRUE;
             break;
         }
@@ -286,12 +289,12 @@ BOOL Unk_020cb834::onItemChosen(u32 i) {
     if (!found) {
         return FALSE;
     }
-    if (!unk_E1 || func_0208a368((char*)unk_C0, (char*)unk_CB) != 0) {
+    if (!unk_E1 || func_0208a368((char*)nameBuf, (char*)oldName) != 0) {
         TrackInfo r;
         Unk_02042720* d = data_020ffdc8;
         for (int k = 0; k < d->func_020d1ad8(); k++) {
             d->func_020d199c(k, &r);
-            if (func_0208a368((char*)unk_C0, r.trackName) == 0) {
+            if (func_0208a368((char*)nameBuf, r.trackName) == 0) {
                 goTo(0x75, 2, 0, 0, 1);
                 return FALSE;
             }
@@ -300,18 +303,21 @@ BOOL Unk_020cb834::onItemChosen(u32 i) {
     return TRUE;
 }
 
-void Unk_020cb834::func_020caf6c(const char* name) {
-    func_0208a388((char*)func_020cb834_get()->unk_C0, name);
+// EVIDENCE: copies a name into nameBuf of the state 0x74 object; the save screen passes the track's. Was func_020caf6c.
+void FileNameEntryScreen::setName(const char* name) {
+    func_0208a388((char*)func_020cb834_get()->nameBuf, name);
 }
 
-void Unk_020cb834::func_020caf54(u8 v) {
+void FileNameEntryScreen::func_020caf54(u8 v) {
     func_020cb834_get()->unk_E1 = v;
 }
 
-char* Unk_020cb834::func_020caf3c() {
-    return (char*)func_020cb834_get()->unk_C0;
+// EVIDENCE: nameBuf of the state 0x74 object, the name typed; the save screen gives it to editorUiSetTrackName. Was
+//   func_020caf3c.
+char* FileNameEntryScreen::getName() {
+    return (char*)func_020cb834_get()->nameBuf;
 }
 
-u8 Unk_020cb834::func_020caf20() {
+u8 FileNameEntryScreen::func_020caf20() {
     return func_020cb834_get()->unk_E0;
 }

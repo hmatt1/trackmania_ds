@@ -116,9 +116,9 @@ struct PauseScreen : MenuScreen { PauseScreen(); VF3; VF5; u8 unk_10[0xc0 - 0x10
 struct Unk_020bdba4 : MenuScreen { Unk_020bdba4(); VF3; u8 unk_10[0x2c8 - 0x10]; };
 struct Unk_020ced38 : MenuScreen { Unk_020ced38(); VF3; VF4; VF5; u8 unk_10[0x4c4 - 0x10]; };
 struct PuzzleMode : RaceState { PuzzleMode(); VF3; VF4; VF5; VF6; u8 unk_48[0x130 - 0x48]; };
-struct Unk_020c2218 : MenuScreen { Unk_020c2218(); VF4; u8 unk_10[0xb4 - 0x10]; };
-struct Unk_020c4580 : MenuScreen { Unk_020c4580(); VF4; VF5; u8 unk_10[0x10c - 0x10]; };
-struct Unk_020c4f0c : MenuScreen { Unk_020c4f0c(); VF3; u8 unk_10[0xc4 - 0x10]; };
+struct ClearAllQueryScreen : MenuScreen { ClearAllQueryScreen(); VF4; u8 unk_10[0xb4 - 0x10]; };
+struct TrackSettingsScreen : MenuScreen { TrackSettingsScreen(); VF4; VF5; u8 unk_10[0x10c - 0x10]; };
+struct TrackCheckScreen : MenuScreen { TrackCheckScreen(); VF3; u8 unk_10[0xc4 - 0x10]; };
 struct Unk_020c59d4 : MenuScreen { Unk_020c59d4(); VF3; VF4; u8 unk_10[0xb8 - 0x10]; };
 struct Unk_020d0d7c : MenuScreen { Unk_020d0d7c(); VF3; VF4; u8 unk_10[0xb8 - 0x10]; };
 struct Unk_020cf070 : MenuScreen { Unk_020cf070(); VF3; VF4; u8 unk_10[0xb8 - 0x10]; };
@@ -126,7 +126,7 @@ struct Unk_020cdfa4 : GameState { Unk_020cdfa4(); VF3; VF4; VF5; u8 unk_10[0x18 
 struct Unk_020ca698 : SavedTrackScreen { Unk_020ca698(); VF3; u8 unk_10[0x3cc - 0x10]; };
 struct Unk_020cabfc : SavedTrackScreen { Unk_020cabfc(); VF3; VF5; u8 unk_10[0x3cc - 0x10]; };
 struct Unk_020caecc : SavedTrackScreen { Unk_020caecc(); VF3; VF5; u8 unk_10[0x3cc - 0x10]; };
-struct Unk_020cb834 : MenuScreen { Unk_020cb834(); VF3; VF5; u8 unk_10[0xe8 - 0x10]; };
+struct FileNameEntryScreen : MenuScreen { FileNameEntryScreen(); VF3; VF5; u8 unk_10[0xe8 - 0x10]; };
 struct Unk_020cd184 : MenuScreen { Unk_020cd184(); u8 unk_10[0xb4 - 0x10]; };
 struct Unk_020cccec : MenuScreen { Unk_020cccec(); u8 unk_10[0xb4 - 0x10]; };
 struct Unk_020cdb4c : MenuScreen { Unk_020cdb4c(); VF3; VF5; u8 unk_10[0xd4 - 0x10]; };
@@ -228,9 +228,9 @@ void StateMachine::createStates() {
     addState(new Unk_020bdba4);
     addState(new Unk_020ced38);
     addState(new PuzzleMode);
-    addState(new Unk_020c2218);
-    addState(new Unk_020c4580);
-    addState(new Unk_020c4f0c);
+    addState(new ClearAllQueryScreen);
+    addState(new TrackSettingsScreen);
+    addState(new TrackCheckScreen);
     addState(new Unk_020c59d4);
     addState(new Unk_020d0d7c);
     addState(new Unk_020cf070);
@@ -238,7 +238,7 @@ void StateMachine::createStates() {
     addState(new Unk_020ca698);
     addState(new Unk_020cabfc);
     addState(new Unk_020caecc);
-    addState(new Unk_020cb834);
+    addState(new FileNameEntryScreen);
     addState(new Unk_020cd184);
     addState(new Unk_020cccec);
     addState(new Unk_020cdb4c);

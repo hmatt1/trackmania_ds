@@ -1,4 +1,4 @@
-// The track editor's screens (Unk_ov002_0212e240, data_ov002_0212e240): the pieces bar and its folders (read from a
+// The track editor's screens (EditorUi, editorUi): the pieces bar and its folders (read from a
 // Lua layout), the help texts, the zoom slider and the touch screen's buttons.
 // Its object has no -1 temporaries of src/unk_020069b8.h in .data.
 #define UNK_020069B8_NO_FUNC_02044DB4
@@ -77,29 +77,31 @@ struct Unk_0203ddb0 {
     Unk_0203ddb0();
 };
 
-struct Unk_ov002_0212e674 {
+struct EditorGrid {
     u8 unk_0000[0x2170];
-    s32 unk_2170;
+    s32 pieceCount;  // See src/unk_ov002_0212437c.cpp. Was unk_2170.
 };
 
-// A folder of the pieces bar (0x5c bytes, made by func_ov002_02102f28 from the Lua layout).
+// EVIDENCE: a folder of the pieces bar, read by editorUiReadFolder from the "TopFolder" table of
+//   "screens/%s/TrackPieceLayout" (or "puz/%s/%d-Layout"): its entries are pieces or sub-folders. Was
+//   Unk_ov002_02101cd0_Folder.
 // REVISIT: read in an ARM block so that the copy of NameId<Unk_020e54cc>'s default constructor that
-// __cxa_vec_ctor gets for unk_28 is ARM and comes right after func_ov002_02102f28, as in the ROM (0x02103394).
+// __cxa_vec_ctor gets for folderNames is ARM and comes right after editorUiReadFolder, as in the ROM (0x02103394).
 #include <nitro/code32.h>
-struct Unk_ov002_02101cd0_Folder {
-    NameId<Unk_020e54cc> unk_00;
-    NameId<Unk_020e54cc> unk_04;
-    u8 unk_08;
-    u8 unk_09;
-    u8 unk_0A[10];
-    s16 unk_14[10];
-    NameId<Unk_020e54cc> unk_28[10];
-    u8 unk_50[10];
+struct EditorFolder {
+    NameId<Unk_020e54cc> name;    // EVIDENCE: the Lua table's name ("TopFolder", ...). Was unk_00.
+    NameId<Unk_020e54cc> parent;  // EVIDENCE: the folder it was read from (button id 6 opens it). Was unk_04.
+    u8 count;   // EVIDENCE: the number of entries read. Was unk_08.
+    u8 scroll;  // EVIDENCE: buttons 31/32 move it when count > 5. Was unk_09.
+    u8 folderCells[10];  // EVIDENCE: a sub-folder entry's cell (third field) in "...Folders". Was unk_0A.
+    s16 pieceIds[10];    // EVIDENCE: the entry's piece id (255: a sub-folder, -1: empty). Was unk_14.
+    NameId<Unk_020e54cc> folderNames[10];  // EVIDENCE: a sub-folder entry's name. Was unk_28.
+    u8 stock[10];  // EVIDENCE: puzzle mode: how many of the piece are left (placing takes one). Was unk_50.
 
-    Unk_ov002_02101cd0_Folder() : unk_00(0), unk_04(0), unk_08(0), unk_09(0) {
-        memset(unk_14, -1, sizeof(unk_14));
-        memset(unk_0A, 0, sizeof(unk_0A));
-        memset(unk_50, 0xff, sizeof(unk_50));
+    EditorFolder() : name(0), parent(0), count(0), scroll(0) {
+        memset(pieceIds, -1, sizeof(pieceIds));
+        memset(folderCells, 0, sizeof(folderCells));
+        memset(stock, 0xff, sizeof(stock));
     }
 };
 #include <nitro/codereset.h>
@@ -143,11 +145,11 @@ struct TrackPieceCatalog {
 };
 
 extern "C" {
-struct Unk_ov002_0212e240;
-extern Unk_ov002_0212e240* data_ov002_0212e240;
+struct EditorUi;
+extern EditorUi* editorUi;
 
 extern RaceTrack* raceTrack;
-extern Unk_ov002_0212e674* data_ov002_0212e674;
+extern EditorGrid* editorGrid;
 extern TrackPieceCatalog* trackPieceCatalog;
 extern Unk_0203ddb0* data_020f35dc;
 extern GraphicsManager* data_027e04a0;
@@ -161,34 +163,34 @@ u8 isBlockLocked(Progression* p, s32 a, u32 id);
 // whereas src/unk_0208a960.h declares it returning Unk_Ptr<MenuNode> (which reloads ptr from the stack in Thumb).
 Unk_0203fb84_T<MenuNode> _ZN4Menu8findNodeEm(Menu* self, u32 id);
 
-BOOL func_ov002_02124d00(Unk_ov002_0212e674* g);
+BOOL editorGridIsFull(EditorGrid* g);
 Unk_0203fb84_T<Layer> _ZN12Unk_020f35e013func_0203dc64El(Unk_020f35e0* self, s32 idx);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign, fx32 width);
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeSilentButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 MenuNode* makeSpriteNode(UiFactory* m, const NameId<SpriteNames>& res, int cell, const Unk_Vec2& pos);
-void func_ov002_021033a0(Unk_ov002_0212e240* p);
+void editorUiLoadLayout(EditorUi* p);
 void _ZN10PuzzleMode13func_02098ee8Ei(PuzzleMode* self);
-void func_ov002_02124954(Unk_ov002_0212e674* g);
-void func_ov002_021247e8(Unk_ov002_0212e674* g);
-s32 func_ov002_02125208(Unk_ov002_0212e674* g);
-s32 func_ov002_021252d8(Unk_ov002_0212e674* g);
+void editorGridUndo(EditorGrid* g);
+void editorGridRedo(EditorGrid* g);
+s32 func_ov002_02125208(EditorGrid* g);
+s32 func_ov002_021252d8(EditorGrid* g);
 
-void func_ov002_02103f2c(Unk_ov002_0212e240* p);
-void func_ov002_02103a00(Unk_ov002_0212e240* p);
-void func_ov002_0210373c(Unk_ov002_0212e240* p, s32 mode);
-Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p, LuaScript* doc, const char* name);
-void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Folder* a, u8 b);
-void func_ov002_02102c28(Unk_ov002_0212e240* p, const NameId<Unk_020e54cc>& name);
-void func_ov002_02101e68(Unk_ov002_0212e240* p, int a, int b);
-void func_ov002_02101d0c(Unk_ov002_0212e240* p, u8 show);
-void func_ov002_02101dfc(Unk_ov002_0212e240* p, s32 idx, u16 cell, const Unk_Vec2* pos);
+void editorUiHideBottom(EditorUi* p);
+void editorUiDestroy(EditorUi* p);
+void editorUiShowMode(EditorUi* p, s32 mode);
+EditorFolder* editorUiReadFolder(EditorUi* p, LuaScript* doc, const char* name);
+void editorUiShowFolder(EditorUi* p, EditorFolder* a, u8 b);
+void editorUiOpenFolder(EditorUi* p, const NameId<Unk_020e54cc>& name);
+void editorUiShowHelp(EditorUi* p, int a, int b);
+void editorUiShowToolbar(EditorUi* p, u8 show);
+void editorUiSetHelpIcon(EditorUi* p, s32 idx, u16 cell, const Unk_Vec2* pos);
 }
 
 // The x of the five piece buttons.
 static const s32 data_ov002_0212b618[5] = {23, 56, 89, 122, 155};
 
-// The help's icons by control scheme (unk_03C).
+// The help's icons by control scheme (controlScheme).
 static const s32 data_ov002_0212b62c[2][4] = {{0, 1, 2, 3}, {4, 8, 2, 36}};
 
 static const char* data_ov002_0212c9d8[3] = {
@@ -229,107 +231,112 @@ static inline fx32 Unk_ov002_02101cd0_FX(int v) {
 
 // ---- the unit ----
 
-struct Unk_ov002_0212e240 {
-    PuzzleMode* unk_000;
-    Unk_0203fb84_T<Layer> unk_004;
-    Unk_Ptr<Menu> unk_008;
-    Unk_Ptr<Menu> unk_00C;
-    Unk_0203fb84_T<Unk_02047bfc> unk_010;
-    s32 unk_014;
-    s32 unk_018;
-    s32 unk_01C;
-    s32 unk_020;
-    s32 unk_024;
-    s32 unk_028;
-    Unk_Ptr<MenuNode> unk_02C;
-    u8 unk_030;
+// EVIDENCE: the track editor's screens: builds "Editor/cell/EditorTop", "editor/screen/ContextSensitiveTopBG",
+//   "editor/screen/EditorBottomBG", the pieces bar from "screens/%s/TrackPieceLayout" ("Editor/cell/StadiumBlocks",
+//   ...), the help texts "HelpCameraTitle".."HelpPuzzle2" and the touch screen's buttons; PuzzleMode (the editor,
+//   src/unk_020986dc.cpp) creates it at data_ov002_0212e240 and calls editorUiUpdate every frame. Was
+//   Unk_ov002_0212e240.
+struct EditorUi {
+    PuzzleMode* editor;  // EVIDENCE: PuzzleMode::enter sets it to `this`; the buttons call its methods. Was unk_000.
+    Unk_0203fb84_T<Layer> layer;  // EVIDENCE: the Layer the menus and backgrounds go on. Was unk_004.
+    Unk_Ptr<Menu> touchMenu;  // EVIDENCE: Menu(layer, 0) holding every button; update() gives the button id. Was unk_008.
+    Unk_Ptr<Menu> topMenu;    // EVIDENCE: Menu(layer, 1) holding the help texts and icons. Was unk_00C.
+    Unk_0203fb84_T<Unk_02047bfc> bottomBg;  // EVIDENCE: "editor/screen/EditorBottomBG". Was unk_010.
+    s32 deleteButtonId;  // EVIDENCE: button id 8 (mode 2, "HelpDeleteTitle"), editorUiShowMode. Was unk_014.
+    s32 drawButtonId;    // EVIDENCE: button id 7 (mode 0, "HelpFreedrawTitle"), editorUiShowMode. Was unk_018.
+    s32 selectButtonId;  // EVIDENCE: button id 9 (mode 3, "HelpSelectTitle"), editorUiShowMode. Was unk_01C.
+    s32 undoButtonId;    // EVIDENCE: button id 11 calls editorGridUndo; editorUiEnableUndo. Was unk_020.
+    s32 redoButtonId;    // EVIDENCE: button id 12 calls editorGridRedo; editorUiEnableRedo. Was unk_024.
+    s32 upButtonId;      // EVIDENCE: button id 6 opens the folder's parent; disabled in the top folder. Was unk_028.
+    Unk_Ptr<MenuNode> zoomSlider;  // EVIDENCE: button id 14, dragged in y; sets PuzzleMode::unk_5C (40..150), then the camera. Was unk_02C.
+    u8 sliderHeld;       // EVIDENCE: set on id 14, cleared when the touch ends. Was unk_030.
     u8 unk_031[3];
-    s32 unk_034;
-    fx32 unk_038;
-    u8 unk_03C;
-    u8 unk_03D;
+    s32 sliderGrab;      // EVIDENCE: the slider's y minus the touch's y when grabbed. Was unk_034.
+    fx32 sliderLimit;    // EVIDENCE: the slider's lowest y is 61 + sliderLimit * 41 (editorUiSetSliderLimit sets it). Was unk_038.
+    u8 controlScheme;    // EVIDENCE: the row of Unk_0209d25c_keys and of the help icons; from the profile's unk_0C. Was unk_03C.
+    u8 cameraButtonsShown;  // EVIDENCE: editorUiShowCameraButtons. Was unk_03D.
     u8 unk_03E[2];
-    Unk_0203fb84_T<Unk_02047bfc> unk_040;
-    Unk_Ptr<MenuNode> unk_044[7];
-    TextNode* unk_060;
-    Unk_Ptr<MenuNode> unk_064;
-    TextNode* unk_068[3];
-    s32 unk_074;
-    s32 unk_078;
-    s32 unk_07C;
-    Unk_Ptr<MenuNode> unk_080;
-    s32 unk_084;
-    Unk_Ptr<MenuNode> unk_088[5];
-    TextNode* unk_09C;
-    Unk_Ptr<MenuNode> unk_0A0[4];
-    Unk_Ptr<MenuNode> unk_0B0[5];
-    Unk_Ptr<MenuNode> unk_0C4[5];
-    Unk_Ptr<MenuNode> unk_0D8;
-    Unk_Ptr<MenuNode> unk_0DC;
-    Unk_Ptr<MenuNode> unk_0E0;
-    s32 unk_0E4;
-    Unk_Ptr<MenuNode> unk_0E8[6];
-    Unk_Ptr<MenuNode> unk_100;
-    u8 unk_104;
-    u8 unk_105;
+    Unk_0203fb84_T<Unk_02047bfc> topBg;  // EVIDENCE: "editor/screen/ContextSensitiveTopBG". Was unk_040.
+    Unk_Ptr<MenuNode> helpIcons[7];      // EVIDENCE: editorUiSetHelpIcon(idx >= 0). Was unk_044.
+    TextNode* helpTitle;                 // EVIDENCE: editorUiShowHelp sets "Help...Title". Was unk_060.
+    Unk_Ptr<MenuNode> helpTitleIcon;     // EVIDENCE: editorUiSetHelpIcon(-1). Was unk_064.
+    TextNode* helpLines[3];              // EVIDENCE: "Help...1".."Help...3". Was unk_068.
+    s32 helpId;          // EVIDENCE: the help shown (editorUiShowHelp's argument). Was unk_074.
+    s32 helpTimer;       // EVIDENCE: 600 frames, then the camera help (21) again. Was unk_078.
+    s32 toolbarTimer;    // EVIDENCE: 600 frames, then editorUiShowToolbar(0). Was unk_07C.
+    Unk_Ptr<MenuNode> meter;  // EVIDENCE: its cell is meterLevel, blinking to 0 when editorGridIsFull. Was unk_080.
+    s32 meterBlinkTimer;      // EVIDENCE: editorUiBlinkMeter (30 frames off, 30 on). Was unk_084.
+    Unk_Ptr<MenuNode> lockIcons[5];  // EVIDENCE: shown over a piece button when isBlockLocked. Was unk_088.
+    TextNode* pieceCountText;  // EVIDENCE: "%d" of EditorGrid::pieceCount (editorUiUpdateMeter). Was unk_09C.
+    Unk_Ptr<MenuNode> cameraButtons[4];  // EVIDENCE: ids 27..30 (PuzzleMode::func_02099d98 / func_0209a0a8). Was unk_0A0.
+    Unk_Ptr<MenuNode> pieceButtons[5];   // EVIDENCE: "Editor/cell/StadiumBlocks".. cells, ids 0..4. Was unk_0B0.
+    Unk_Ptr<MenuNode> folderButtons[5];  // EVIDENCE: "Editor/cell/StadiumFolders".. cells. Was unk_0C4.
+    Unk_Ptr<MenuNode> pieceCursor;       // EVIDENCE: moved to the chosen piece button's x. Was unk_0D8.
+    Unk_Ptr<MenuNode> scrollRightButton; // EVIDENCE: id 32, scroll++. Was unk_0DC.
+    Unk_Ptr<MenuNode> scrollLeftButton;  // EVIDENCE: id 31, scroll--. Was unk_0E0.
+    s32 toolbarCount;                    // EVIDENCE: the number of toolbarButtons. Was unk_0E4.
+    Unk_Ptr<MenuNode> toolbarButtons[6]; // EVIDENCE: slid in/out by editorUiShowToolbar (ids 20, 16, 17, 13, 5, 35). Was unk_0E8.
+    Unk_Ptr<MenuNode> toolbarTab;        // EVIDENCE: id 35 toggles the toolbar. Was unk_100.
+    u8 toolbarMoving;    // EVIDENCE: set by editorUiShowToolbar until the buttons stop moving. Was unk_104.
+    u8 toolbarShown;     // EVIDENCE: editorUiShowToolbar's argument. Was unk_105.
     u8 unk_106[2];
-    Unk_Ptr<MenuNode> unk_108;
-    Unk_Ptr<MenuNode> unk_10C;
-    u8 unk_110;
+    Unk_Ptr<MenuNode> unk_108;  // NOTE: id 33 (PuzzleMode::func_02099b7c), at camera button 27's place.
+    Unk_Ptr<MenuNode> unk_10C;  // NOTE: id 34 (PuzzleMode::func_020999e0), at camera button 28's place.
+    u8 unk_110;                 // NOTE: unk_108/unk_10C shown (func_ov002_02101cd0).
     u8 unk_111[3];
-    s32 unk_114;
-    TextNode* unk_118[5];
-    s32 unk_12C;
-    u8 unk_130;
+    s32 meterLevel;      // EVIDENCE: max of the piece count (of 126) and the two costs, 0..10. Was unk_114.
+    TextNode* stockTexts[5];  // EVIDENCE: puzzle mode: "%d" of EditorFolder::stock. Was unk_118.
+    s32 selectedPiece;   // EVIDENCE: the piece id chosen on the pieces bar (0: none); PuzzleMode places it. Was unk_12C.
+    u8 unk_130;          // NOTE: set after a button press; while the touch lasts editorUiUpdate keeps the input.
     u8 unk_131[3];
-    std::vector<Unk_ov002_02101cd0_Folder*> unk_134;
-    Unk_ov002_02101cd0_Folder* unk_140;
+    std::vector<EditorFolder*> folders;  // EVIDENCE: every folder editorUiReadFolder made. Was unk_134.
+    EditorFolder* currentFolder;  // EVIDENCE: the folder shown (editorUiOpenFolder). Was unk_140.
     u32 unk_144;
-    u8 unk_148;
-    u8 unk_149;
+    u8 clearAllConfirmed;  // EVIDENCE: "QueryClearAll" screen (src/unk_020c2054.cpp) sets it to its yes. Was unk_148.
+    u8 trackValid;         // EVIDENCE: the track check screen (src/unk_020c45f8.cpp) sets it when the track passes. Was unk_149.
     u8 unk_14A[2];
-    s32 unk_14C;
-    s32 unk_150;
+    s32 saveSlot;  // EVIDENCE: "CustomDataSaveTrackTitle" screen (src/unk_020ca6cc.cpp) sets the slot chosen. Was unk_14C.
+    s32 loadSlot;  // EVIDENCE: "CustomDataLoadTrackTitle" screen (src/unk_020cac14.cpp) sets the slot chosen. Was unk_150.
 
-    Unk_ov002_0212e240();
-    ~Unk_ov002_0212e240();
+    EditorUi();
+    ~EditorUi();
 };
 
-Unk_ov002_0212e240* data_ov002_0212e240;
+EditorUi* editorUi;
 
-// REVISIT: func_ov002_02105bac's and func_ov002_02105a6c's bodies, which func_ov002_02105c3c has inline although it
+// REVISIT: editorUiBlinkMeter's and editorUiIsOnPanel's bodies, which editorUiUpdate has inline although it
 // comes before them in the source (the compiler inlines only what is defined above); static inline helpers here.
-static inline void Unk_ov002_02101cd0_blinkCounter(Unk_ov002_0212e240* p, s32 arg) {
-    MenuNode* n = p->unk_080.ptr;
+static inline void Unk_ov002_02101cd0_blinkCounter(EditorUi* p, s32 arg) {
+    MenuNode* n = p->meter.ptr;
     if (n->sprites.size() == 0) {
         return;
     }
     NodeSprite& g = n->sprites[0];
-    if (func_ov002_02124d00(data_ov002_0212e674)) {
-        p->unk_084 += arg;
-        if (p->unk_084 < 30) {
+    if (editorGridIsFull(editorGrid)) {
+        p->meterBlinkTimer += arg;
+        if (p->meterBlinkTimer < 30) {
             g.sprite.ptr->setCell(0);
             return;
         }
-        if (p->unk_084 > 60) {
-            p->unk_084 = 0;
+        if (p->meterBlinkTimer > 60) {
+            p->meterBlinkTimer = 0;
         }
     } else {
-        p->unk_084 = 0;
+        p->meterBlinkTimer = 0;
     }
-    g.sprite.ptr->setCell(p->unk_114);
+    g.sprite.ptr->setCell(p->meterLevel);
 }
 
 // Whether a touch at (x, y) is on the editor's panels (not on the track).
-static inline BOOL Unk_ov002_02101cd0_onPanel(Unk_ov002_0212e240* p, s32 x, s32 y, BOOL a) {
+static inline BOOL Unk_ov002_02101cd0_onPanel(EditorUi* p, s32 x, s32 y, BOOL a) {
     s32 limit = 230;
-    if (a && !p->unk_000->unk_0E7) {
-        BOOL keyHeld = inputDevice->isHeld(Unk_0209d25c_keys[p->unk_03C][10]);
-        if (p->unk_000->unk_108 != 0 || keyHeld) {
+    if (a && !p->editor->unk_0E7) {
+        BOOL keyHeld = inputDevice->isHeld(Unk_0209d25c_keys[p->controlScheme][10]);
+        if (p->editor->unk_108 != 0 || keyHeld) {
             limit = 195;
         }
     }
-    return (y >= 160 || (y > 136 && x > 200) || (y < 32 && x < ((p->unk_105 || p->unk_104) ? 168 : 32)) || x > limit);
+    return (y >= 160 || (y > 136 && x > 200) || (y < 32 && x < ((p->toolbarShown || p->toolbarMoving) ? 168 : 32)) || x > limit);
 }
 
 static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
@@ -349,109 +356,112 @@ static inline void Unk_ov002_02101cd0_playSound2C() {
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_2C);
 }
 
-Unk_ov002_0212e240::Unk_ov002_0212e240()
-    : unk_000(0),
-      unk_004(0),
-      unk_008(0),
-      unk_00C(0),
-      unk_010(0),
-      unk_014(0),
-      unk_018(0),
-      unk_01C(0),
-      unk_020(0),
-      unk_024(0),
-      unk_028(0),
-      unk_030(0),
-      unk_034(0),
-      unk_038(FX32_ONE),
-      unk_03C(0),
-      unk_040(0),
-      unk_064(0),
-      unk_074(36),
-      unk_078(600),
-      unk_104(0),
-      unk_105(1),
-      unk_114(0),
-      unk_12C(0),
+EditorUi::EditorUi()
+    : editor(0),
+      layer(0),
+      touchMenu(0),
+      topMenu(0),
+      bottomBg(0),
+      deleteButtonId(0),
+      drawButtonId(0),
+      selectButtonId(0),
+      undoButtonId(0),
+      redoButtonId(0),
+      upButtonId(0),
+      sliderHeld(0),
+      sliderGrab(0),
+      sliderLimit(FX32_ONE),
+      controlScheme(0),
+      topBg(0),
+      helpTitleIcon(0),
+      helpId(36),
+      helpTimer(600),
+      toolbarMoving(0),
+      toolbarShown(1),
+      meterLevel(0),
+      selectedPiece(0),
       unk_130(0),
-      unk_140(0),
+      currentFolder(0),
       unk_144(0),
-      unk_14C(-1) {
+      saveSlot(-1) {
     for (int i = 0; i < 5; i++) {
-        unk_118[i] = 0;
+        stockTexts[i] = 0;
     }
     SaveTables* s = saveTables;
-    unk_03C = ((Unk_020b00a4*)s->tables[s->profile * 3].table)->unk_0C == 0;
+    controlScheme = ((Unk_020b00a4*)s->tables[s->profile * 3].table)->unk_0C == 0;
 }
 
-Unk_ov002_0212e240::~Unk_ov002_0212e240() {
-    func_ov002_02103a00(this);
+EditorUi::~EditorUi() {
+    editorUiDestroy(this);
 }
 
-static inline BOOL Unk_ov002_02101cd0_busy(Unk_ov002_0212e240* p) {
-    return p->unk_000->unk_104 != 0 || p->unk_12C != 0;
+static inline BOOL Unk_ov002_02101cd0_busy(EditorUi* p) {
+    return p->editor->unk_104 != 0 || p->selectedPiece != 0;
 }
-static inline BOOL Unk_ov002_02101cd0_busy2(Unk_ov002_0212e240* p) {
-    return Unk_ov002_02101cd0_busy(p) || p->unk_000->unk_0E7 != 0;
+static inline BOOL Unk_ov002_02101cd0_busy2(EditorUi* p) {
+    return Unk_ov002_02101cd0_busy(p) || p->editor->unk_0E7 != 0;
 }
 
 // The editor's frame: the blinking counter, the slide-in of the pieces bar, the zoom slider, then the touch screen's
 // buttons (by id: 0..4 the folder's pieces, 31/32 the folder's scrolling, 33/34, 27..30 the camera).
-extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
+// EVIDENCE: the editor UI's frame: blinks the meter, slides the toolbar, drags the zoom slider and runs the touch
+//   screen's buttons (undo 11 -> editorGridUndo, redo 12 -> editorGridRedo, the pieces bar 0..4, ...); PuzzleMode's
+//   update calls it every frame and handles the touch itself when it returns 0. Was func_ov002_02105c3c.
+extern "C" BOOL editorUiUpdate(EditorUi* p, s32 dt) {
     Unk_ov002_02101cd0_blinkCounter(p, dt);
-    if (p->unk_104 != 0 && !p->unk_0E8[0].ptr->isMoving()) {
-        if (p->unk_105 != 0) {
-            for (int i = 0; i < p->unk_0E4; i++) {
-                p->unk_0E8[i].ptr->inputEnabled = 1;
+    if (p->toolbarMoving != 0 && !p->toolbarButtons[0].ptr->isMoving()) {
+        if (p->toolbarShown != 0) {
+            for (int i = 0; i < p->toolbarCount; i++) {
+                p->toolbarButtons[i].ptr->inputEnabled = 1;
             }
         } else {
-            p->unk_100.ptr->setVisible(1);
+            p->toolbarTab.ptr->setVisible(1);
         }
-        p->unk_104 = 0;
+        p->toolbarMoving = 0;
     }
-    p->unk_07C -= dt;
-    if (p->unk_105 != 0 && p->unk_07C <= 0) {
-        p->unk_07C = 600;
-        func_ov002_02101d0c(p, 0);
+    p->toolbarTimer -= dt;
+    if (p->toolbarShown != 0 && p->toolbarTimer <= 0) {
+        p->toolbarTimer = 600;
+        editorUiShowToolbar(p, 0);
     }
-    if (p->unk_074 != 21) {
-        p->unk_078 -= dt;
-        if (p->unk_078 <= 0) {
-            func_ov002_02101e68(p, 21, 0);
+    if (p->helpId != 21) {
+        p->helpTimer -= dt;
+        if (p->helpTimer <= 0) {
+            editorUiShowHelp(p, 21, 0);
         }
     }
     Input* in = inputDevice;
     BOOL held = in->isTouchStarted();
-    if (p->unk_030 != 0) {
+    if (p->sliderHeld != 0) {
         if (in->isTouching()) {
             s32 x;
             s32 y = 0;
             in->getTouchPoint(0, &x, &y);
-            fx32 v = p->unk_034 + (fx32)((double)(y << 12) + 0.5);
-            fx32 maxY = FX_MulInline(p->unk_038, FX32_CONST(41)) + FX32_CONST(61);
+            fx32 v = p->sliderGrab + (fx32)((double)(y << 12) + 0.5);
+            fx32 maxY = FX_MulInline(p->sliderLimit, FX32_CONST(41)) + FX32_CONST(61);
             if (v < FX32_CONST(61)) {
                 v = FX32_CONST(61);
             }
             if (v > maxY) {
                 v = maxY;
             }
-            p->unk_02C.ptr->setPos(p->unk_02C.ptr->pos.x, v);
+            p->zoomSlider.ptr->setPos(p->zoomSlider.ptr->pos.x, v);
             fx32 val = FX32_CONST(40);
             val += FX_MulInline(FX_Div(v - FX32_CONST(61), FX32_CONST(41)), FX32_CONST(110));
-            p->unk_000->func_02098c94(val, 1);
+            p->editor->func_02098c94(val, 1);
         } else {
-            p->unk_030 = 0;
+            p->sliderHeld = 0;
         }
         return 1;
     }
     if (p->unk_130 != 0) {
         if (in->isTouching()) {
-            PuzzleMode* e = p->unk_000;
+            PuzzleMode* e = p->editor;
             return !Unk_ov002_02101cd0_busy2(p);
         }
         p->unk_130 = 0;
     }
-    if (in->isHeld(Unk_0209d25c_keys[p->unk_03C][10])) {
+    if (in->isHeld(Unk_0209d25c_keys[p->controlScheme][10])) {
         if (in->isTouching()) {
             s32 x;
             s32 y = 0;
@@ -460,197 +470,197 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
                 return 1;
             }
         } else {
-            p->unk_008.ptr->update();
+            p->touchMenu.ptr->update();
             return 0;
         }
     }
     if (in->isTouching() && !held) {
-        PuzzleMode* e = p->unk_000;
+        PuzzleMode* e = p->editor;
         s32 mode = e->unk_0A8;
         // REVISIT: written as a negated && chain: the || form merges mode == 2 || mode == 3 into a range test.
         if (!(mode != 0 && e->unk_104 == 0 && e->unk_108 == 0 && e->unk_0E7 == 0 && mode != 2 && mode != 3)) {
             return 0;
         }
     }
-    s32 id = p->unk_008.ptr->update();
+    s32 id = p->touchMenu.ptr->update();
     switch (id) {
     case 33:
-        p->unk_000->func_02099b7c();
+        p->editor->func_02099b7c();
         p->unk_130 = 1;
         return 1;
     case 34:
-        p->unk_000->func_020999e0();
+        p->editor->func_020999e0();
         p->unk_130 = 1;
         return 1;
     case 27:
-        p->unk_000->func_02099d98(1);
+        p->editor->func_02099d98(1);
         p->unk_130 = 1;
         return 1;
     case 28:
-        p->unk_000->func_02099d98(0);
+        p->editor->func_02099d98(0);
         p->unk_130 = 1;
         return 1;
     case 29:
-        p->unk_000->func_0209a0a8(0);
+        p->editor->func_0209a0a8(0);
         p->unk_130 = 1;
         return 1;
     case 30:
-        p->unk_000->func_0209a0a8(1);
+        p->editor->func_0209a0a8(1);
         p->unk_130 = 1;
         return 1;
     }
-    if (in->isHeld(Unk_0209d25c_keys[p->unk_03C][10]) ||
-        (in->isTouching() && !held && (p->unk_000->unk_0A8 == 0 || p->unk_000->unk_104 != 0 || p->unk_000->unk_108 != 0))) {
+    if (in->isHeld(Unk_0209d25c_keys[p->controlScheme][10]) ||
+        (in->isTouching() && !held && (p->editor->unk_0A8 == 0 || p->editor->unk_104 != 0 || p->editor->unk_108 != 0))) {
         return 0;
     }
     if (id != -1) {
-    p->unk_12C = 0;
+    p->selectedPiece = 0;
     p->unk_130 = 1;
     switch (id) {
     case 14: {
-        p->unk_030 = 1;
+        p->sliderHeld = 1;
         s32 x;
         s32 y = 0;
         in->getTouchPoint(0, &x, &y);
         // REVISIT: a one-pass loop loads the slider's y before the conversion, as in the ROM.
         fx32 top;
         for (int i = 0; i < 1; i++) {
-            top = p->unk_02C.ptr->pos.y;
+            top = p->zoomSlider.ptr->pos.y;
         }
-        p->unk_034 = top - (fx32)((double)(y << 12) + 0.5);
-        func_ov002_02101d0c(p, 0);
+        p->sliderGrab = top - (fx32)((double)(y << 12) + 0.5);
+        editorUiShowToolbar(p, 0);
         break;
     }
     case 10:
-        func_ov002_02101d0c(p, 0);
-        p->unk_000->func_02099398();
+        editorUiShowToolbar(p, 0);
+        p->editor->func_02099398();
         break;
     case 11:
-        func_ov002_02101d0c(p, 0);
-        func_ov002_02124954(data_ov002_0212e674);
-        p->unk_000->func_02099444();
+        editorUiShowToolbar(p, 0);
+        editorGridUndo(editorGrid);
+        p->editor->func_02099444();
         break;
     case 12:
-        func_ov002_02101d0c(p, 0);
-        func_ov002_021247e8(data_ov002_0212e674);
-        p->unk_000->func_020993c0();
+        editorUiShowToolbar(p, 0);
+        editorGridRedo(editorGrid);
+        p->editor->func_020993c0();
         break;
     case 15:
-        func_ov002_02101d0c(p, 0);
-        p->unk_000->func_02099304();
+        editorUiShowToolbar(p, 0);
+        p->editor->func_02099304();
         break;
     case 9:
-        func_ov002_02101d0c(p, 0);
-        p->unk_000->func_02098b48(3);
-        func_ov002_02101e68(p, id, 0);
+        editorUiShowToolbar(p, 0);
+        p->editor->func_02098b48(3);
+        editorUiShowHelp(p, id, 0);
         break;
     case 13:
-        func_ov002_02101e68(p, id, 0);
-        p->unk_000->func_02098e98(106, 0, 1);
+        editorUiShowHelp(p, id, 0);
+        p->editor->func_02098e98(106, 0, 1);
         break;
     case 20:
         if (raceSetup->mode == 7) {
             break;
         }
-        func_ov002_02101e68(p, id, 0);
-        p->unk_000->func_02098e98(109, 0, 1);
+        editorUiShowHelp(p, id, 0);
+        p->editor->func_02098e98(109, 0, 1);
         break;
     case 16:
         if (progression->cheats != 0) {
             Unk_ov002_02101cd0_playSound2C();
             break;
         }
-        p->unk_14C = -1;
+        p->saveSlot = -1;
         if (raceTrack->unk_04.func_020936dc()) {
-            p->unk_000->func_02098e98(113, 1, 1);
+            p->editor->func_02098e98(113, 1, 1);
             break;
         }
-        func_ov002_02101e68(p, id, 0);
+        editorUiShowHelp(p, id, 0);
         Unk_020ced38::func_020ce974(113, 1);
         Unk_020ced38::func_020ce91c("CustomDataSaveValidateMsg");
         Unk_020ced38::func_020ce958(1);
-        p->unk_000->func_02098e98(151, 0, 1);
+        p->editor->func_02098e98(151, 0, 1);
         break;
     case 17:
         if (data_020ffdc8->func_020d1ad8() == 0) {
-            func_ov002_02101e68(p, id, 0);
+            editorUiShowHelp(p, id, 0);
             Unk_020ced38::func_020ce974(86, 1);
             Unk_020ced38::func_020ce91c("CustomDataNoTracksMsg");
             Unk_020ced38::func_020ce958(1);
-            p->unk_000->func_02098e98(151, 0, 1);
+            p->editor->func_02098e98(151, 0, 1);
             break;
         }
         // REVISIT: the ROM sets up no argument (r1 is whatever it holds) for this function, whose name says it takes an
         // int; called through its symbol with none.
-        _ZN10PuzzleMode13func_02098ee8Ei(p->unk_000);
+        _ZN10PuzzleMode13func_02098ee8Ei(p->editor);
         break;
     case 7:
-        func_ov002_02101d0c(p, 0);
+        editorUiShowToolbar(p, 0);
         if (raceSetup->mode == 7) {
             break;
         }
-        p->unk_000->func_02098b48(0);
-        func_ov002_02101e68(p, id, 0);
+        p->editor->func_02098b48(0);
+        editorUiShowHelp(p, id, 0);
         break;
     case 8:
-        func_ov002_02101d0c(p, 0);
-        p->unk_000->func_02098b48(2);
-        func_ov002_02101e68(p, id, 0);
+        editorUiShowToolbar(p, 0);
+        p->editor->func_02098b48(2);
+        editorUiShowHelp(p, id, 0);
         break;
     case 5:
-        func_ov002_02101e68(p, 5, 0);
-        p->unk_000->func_02098f6c();
+        editorUiShowHelp(p, 5, 0);
+        p->editor->func_02098f6c();
         return 1;
     case 18:
-        func_ov002_02101d0c(p, 0);
+        editorUiShowToolbar(p, 0);
         if (raceSetup->mode == 7) {
-            p->unk_000->func_02099054();
+            p->editor->func_02099054();
             break;
         }
-        p->unk_000->func_020992bc();
-        func_ov002_02101e68(p, id, 0);
+        p->editor->func_020992bc();
+        editorUiShowHelp(p, id, 0);
         break;
     case 19: {
-        func_ov002_02101d0c(p, 0);
+        editorUiShowToolbar(p, 0);
         s32 mode = raceSetup->mode;
         if (mode != 7) {
-            p->unk_000->func_02098ad8();
+            p->editor->func_02098ad8();
         } else if (mode == 7) {
-            p->unk_000->func_02099054();
+            p->editor->func_02099054();
         }
         break;
     }
     case 6:
-        func_ov002_02101d0c(p, 0);
-        func_ov002_02101e68(p, id, 0);
-        p->unk_000->func_02098994(0, 0);
-        if (p->unk_140->unk_04 != NameId<Unk_020e54cc>((const char*)0)) {
-            func_ov002_02102c28(p, p->unk_140->unk_04);
+        editorUiShowToolbar(p, 0);
+        editorUiShowHelp(p, id, 0);
+        p->editor->func_02098994(0, 0);
+        if (p->currentFolder->parent != NameId<Unk_020e54cc>((const char*)0)) {
+            editorUiOpenFolder(p, p->currentFolder->parent);
             Unk_ov002_02101cd0_playSound24();
         } else {
             Unk_ov002_02101cd0_playSound2C();
         }
         break;
     case 31: {
-        Unk_ov002_02101cd0_Folder* f = p->unk_140;
-        if (f->unk_09 == 0) {
+        EditorFolder* f = p->currentFolder;
+        if (f->scroll == 0) {
             break;
         }
-        f->unk_09--;
-        func_ov002_02102d1c(p, p->unk_140, 1);
+        f->scroll--;
+        editorUiShowFolder(p, p->currentFolder, 1);
         break;
     }
     case 32: {
-        Unk_ov002_02101cd0_Folder* f = p->unk_140;
-        if (f->unk_08 - f->unk_09 <= 3) {
+        EditorFolder* f = p->currentFolder;
+        if (f->count - f->scroll <= 3) {
             break;
         }
-        f->unk_09++;
-        func_ov002_02102d1c(p, p->unk_140, 1);
+        f->scroll++;
+        editorUiShowFolder(p, p->currentFolder, 1);
         break;
     }
     case 35:
-        func_ov002_02101d0c(p, p->unk_105 ? (u8)0 : (u8)1);
+        editorUiShowToolbar(p, p->toolbarShown ? (u8)0 : (u8)1);
         p->unk_130 = 1;
         break;
     case 0:
@@ -658,43 +668,43 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
     case 2:
     case 3:
     case 4: {
-        func_ov002_02101d0c(p, 0);
+        editorUiShowToolbar(p, 0);
         s32 idx = id;
-        Unk_ov002_02101cd0_Folder* f = p->unk_140;
-        // REVISIT: the cast gives the ROM's signed compare (ble); func_ov002_02102d1c's same test is unsigned.
-        if ((s32)f->unk_08 > 5) {
-            idx = id + (f->unk_09 - 1);
+        EditorFolder* f = p->currentFolder;
+        // REVISIT: the cast gives the ROM's signed compare (ble); editorUiShowFolder's same test is unsigned.
+        if ((s32)f->count > 5) {
+            idx = id + (f->scroll - 1);
         }
-        u8 piece = f->unk_14[idx];
+        u8 piece = f->pieceIds[idx];
         if (piece == 255) {
-            func_ov002_02102c28(p, f->unk_28[idx]);
-            if (p->unk_140->unk_14[0] == 255) {
-                func_ov002_02101e68(p, 6, 0);
+            editorUiOpenFolder(p, f->folderNames[idx]);
+            if (p->currentFolder->pieceIds[0] == 255) {
+                editorUiShowHelp(p, 6, 0);
             }
             break;
         }
         RaceSetup* m = raceSetup;
-        if (m->mode == 7 && f->unk_50[idx] == 0) {
-            p->unk_000->func_02098b48(3);
-            p->unk_12C = 0;
+        if (m->mode == 7 && f->stock[idx] == 0) {
+            p->editor->func_02098b48(3);
+            p->selectedPiece = 0;
             break;
         }
-        func_ov002_02101e68(p, 0, 0);
-        p->unk_0D8.ptr->setVisible(0);
-        BOOL busy = func_ov002_02124d00(data_ov002_0212e674);
+        editorUiShowHelp(p, 0, 0);
+        p->pieceCursor.ptr->setVisible(0);
+        BOOL busy = editorGridIsFull(editorGrid);
         Progression* prog = progression;
         BOOL locked = 0;
         if (raceSetup->mode != 7) {
             locked = isBlockLocked(prog, m->environment, piece);
         }
         if (!(busy || locked) || prog->unk_00 != 0) {
-            p->unk_12C = piece;
-            p->unk_0D8.ptr->setPos((fx32)((double)(data_ov002_0212b618[id] << 12) + 0.5), FX32_CONST(160));
-            p->unk_0D8.ptr->setVisible(1);
-            p->unk_000->func_02098b48(1);
+            p->selectedPiece = piece;
+            p->pieceCursor.ptr->setPos((fx32)((double)(data_ov002_0212b618[id] << 12) + 0.5), FX32_CONST(160));
+            p->pieceCursor.ptr->setVisible(1);
+            p->editor->func_02098b48(1);
         } else {
-            p->unk_000->func_02098b48(3);
-            p->unk_12C = 0;
+            p->editor->func_02098b48(3);
+            p->selectedPiece = 0;
             Unk_ov002_02101cd0_playSound2C();
         }
         break;
@@ -702,7 +712,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
     }
     return 1;
     }
-    p->unk_12C = 0;
+    p->selectedPiece = 0;
     if (p->unk_130 != 0 && in->isTouching()) {
         return 1;
     }
@@ -711,7 +721,9 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
 }
 
 
-extern "C" void func_ov002_02105bac(Unk_ov002_0212e240* p, s32 arg) {
+// EVIDENCE: the meter's blinking alone (cell 0 for 30 frames while editorGridIsFull); the track check and clear-all
+//   screens call it each frame. Was func_ov002_02105bac.
+extern "C" void editorUiBlinkMeter(EditorUi* p, s32 arg) {
     Unk_ov002_02101cd0_blinkCounter(p, arg);
 }
 
@@ -719,19 +731,21 @@ static inline fx32 Unk_ov002_02101cd0_lerp(fx32 a, fx32 b, fx32 t) {
     return a + FX_MulInline(t, b - a);
 }
 
-extern "C" void func_ov002_02105b08(Unk_ov002_0212e240* p, fx32 t) {
-    if (t == p->unk_038) {
+// EVIDENCE: sets sliderLimit (0 or above 1: 1) and, when it shrinks, pulls the zoom slider back inside it and passes
+//   the new value to PuzzleMode::func_02098c94, as dragging the slider does. Was func_ov002_02105b08.
+extern "C" void editorUiSetSliderLimit(EditorUi* p, fx32 t) {
+    if (t == p->sliderLimit) {
         return;
     }
     if (t == 0 || t > FX32_ONE) {
-        p->unk_038 = FX32_ONE;
+        p->sliderLimit = FX32_ONE;
         return;
     }
-    if (t < p->unk_038) {
-        p->unk_038 = t;
-        MenuNode* n = p->unk_02C.ptr;
+    if (t < p->sliderLimit) {
+        p->sliderLimit = t;
+        MenuNode* n = p->zoomSlider.ptr;
         fx32 y = n->pos.y;
-        fx32 maxY = FX_MulInline(p->unk_038, FX32_CONST(41)) + FX32_CONST(61);
+        fx32 maxY = FX_MulInline(p->sliderLimit, FX32_CONST(41)) + FX32_CONST(61);
         if (y < FX32_CONST(61)) {
             y = FX32_CONST(61);
         }
@@ -741,17 +755,19 @@ extern "C" void func_ov002_02105b08(Unk_ov002_0212e240* p, fx32 t) {
         n->setPos(n->pos.x, y);
         fx32 val = FX32_CONST(40);
         val += FX_MulInline(FX_Div(y - FX32_CONST(61), FX32_CONST(41)), FX32_CONST(110));
-        p->unk_000->func_02098c94(val, 0);
+        p->editor->func_02098c94(val, 0);
     } else {
-        p->unk_038 = t;
+        p->sliderLimit = t;
     }
 }
 
-extern "C" BOOL func_ov002_02105a6c(Unk_ov002_0212e240* p, s32 x, s32 y, BOOL a) {
+// EVIDENCE: whether a touch point is on the editor's panels (the bottom bar, the toolbar, the right column) rather
+//   than on the track. Was func_ov002_02105a6c.
+extern "C" BOOL editorUiIsOnPanel(EditorUi* p, s32 x, s32 y, BOOL a) {
     return Unk_ov002_02101cd0_onPanel(p, x, y, a);
 }
 
-// REVISIT: not inlined in the ROM (ARM copies called from func_ov002_02104000); auto_inline off keeps them out of
+// REVISIT: not inlined in the ROM (ARM copies called from editorUiBuild); auto_inline off keeps them out of
 // line (as overlay 3's func_ov003_021159d8 / func_ov003_021159b8).
 #include <nitro/code32.h>
 #pragma auto_inline off
@@ -791,64 +807,67 @@ static inline GraphicsManagerBase* Unk_ov002_02101cd0_res() {
 
 // Builds the editor's screens: the top and bottom backgrounds, the help texts, the pieces bar and its folders, the
 // buttons of the touch screen and the camera buttons.
-extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
+// EVIDENCE: makes the editor's screens: "editor/screen/ContextSensitiveTopBG", "editor/screen/EditorBottomBG", the
+//   help texts, the pieces bar ("Editor/cell/StadiumBlocks", ...) and the buttons; PuzzleMode::enter calls it right
+//   after creating editorUi. Was func_ov002_02104000.
+extern "C" void editorUiBuild(EditorUi* p) {
     UiFactory* m = uiFactory;
-    p->unk_004 = _ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0);
+    p->layer = _ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0);
     GraphicsManagerBase* g = Unk_ov002_02101cd0_res();
     BOOL puzzle = raceSetup->mode == 7 ? TRUE : FALSE;
     g->setSpritePalette(NameId<SpriteNames>("Editor/cell/EditorTop"), 1);
-    p->unk_00C = new Menu(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 1);
+    p->topMenu = new Menu(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 1);
     Unk_02047bfc::H bg("editor/screen/ContextSensitiveTopBG");
-    if (p->unk_040.ptr != 0) {
-        p->unk_040.ptr->unk_10 = 0;
-        p->unk_004.ptr->func_02057a10(p->unk_040.ptr);
+    if (p->topBg.ptr != 0) {
+        p->topBg.ptr->unk_10 = 0;
+        p->layer.ptr->func_02057a10(p->topBg.ptr);
     }
-    p->unk_040 = (Unk_02047bfc*)0;
-    p->unk_040 = new (data_020fbf2c) Unk_02047bfc();
-    p->unk_040.ptr->unk_34 = 6;
-    func_ov002_02105a4c(p->unk_040.ptr, bg);
-    func_ov002_02105a2c(p->unk_040.ptr, bg);
-    func_020baafc(p->unk_040.ptr, Unk_02047bfc::H("editor/screen/help_all"));
-    p->unk_040.ptr->func_02070a04(0, 1);
-    p->unk_040.ptr->unk_10 = 1;
-    p->unk_004.ptr->func_02057ba4(p->unk_040.ptr);
-    p->unk_060 = makeText(m, "", FX32_CONST(4), FX32_CONST(23), 1, 0, 0, FX32_CONST(252));
-    p->unk_00C.ptr->addNode(Unk_Ptr<MenuNode>(p->unk_060));
-    p->unk_064 = makeEntryNode(m, 125, Unk_Vec2(0, 0));
-    p->unk_00C.ptr->addNode(p->unk_064);
+    p->topBg = (Unk_02047bfc*)0;
+    p->topBg = new (data_020fbf2c) Unk_02047bfc();
+    p->topBg.ptr->unk_34 = 6;
+    func_ov002_02105a4c(p->topBg.ptr, bg);
+    func_ov002_02105a2c(p->topBg.ptr, bg);
+    func_020baafc(p->topBg.ptr, Unk_02047bfc::H("editor/screen/help_all"));
+    p->topBg.ptr->func_02070a04(0, 1);
+    p->topBg.ptr->unk_10 = 1;
+    p->layer.ptr->func_02057ba4(p->topBg.ptr);
+    p->helpTitle = makeText(m, "", FX32_CONST(4), FX32_CONST(23), 1, 0, 0, FX32_CONST(252));
+    p->topMenu.ptr->addNode(Unk_Ptr<MenuNode>(p->helpTitle));
+    p->helpTitleIcon = makeEntryNode(m, 125, Unk_Vec2(0, 0));
+    p->topMenu.ptr->addNode(p->helpTitleIcon);
     for (int i = 0; i < 3; i++) {
-        p->unk_068[i] = makeText(m, "", FX32_CONST(100), FX32_CONST(30), 0, 0, 0, FX32_CONST(252));
-        p->unk_00C.ptr->addNode(Unk_Ptr<MenuNode>(p->unk_068[i]));
+        p->helpLines[i] = makeText(m, "", FX32_CONST(100), FX32_CONST(30), 0, 0, 0, FX32_CONST(252));
+        p->topMenu.ptr->addNode(Unk_Ptr<MenuNode>(p->helpLines[i]));
     }
     for (int i = 0; i < 7; i++) {
-        p->unk_044[i] = makeEntryNode(m, 125, Unk_Vec2(0, 0));
-        p->unk_044[i].ptr->setVisible(0);
-        p->unk_00C.ptr->addNode(p->unk_044[i]);
+        p->helpIcons[i] = makeEntryNode(m, 125, Unk_Vec2(0, 0));
+        p->helpIcons[i].ptr->setVisible(0);
+        p->topMenu.ptr->addNode(p->helpIcons[i]);
     }
-    p->unk_080 = makeEntryNode(m, 117, Unk_Vec2(FX32_CONST(115), FX32_CONST(173)));
-    p->unk_00C.ptr->addNode(p->unk_080);
-    p->unk_09C = makeText(m, "0", FX32_CONST(40), FX32_CONST(183), 1, 0, 0, FX32_CONST(252));
-    p->unk_00C.ptr->addNode(Unk_Ptr<MenuNode>(p->unk_09C));
+    p->meter = makeEntryNode(m, 117, Unk_Vec2(FX32_CONST(115), FX32_CONST(173)));
+    p->topMenu.ptr->addNode(p->meter);
+    p->pieceCountText = makeText(m, "0", FX32_CONST(40), FX32_CONST(183), 1, 0, 0, FX32_CONST(252));
+    p->topMenu.ptr->addNode(Unk_Ptr<MenuNode>(p->pieceCountText));
     g->setSpritePalette(NameId<SpriteNames>(data_ov002_0212c9cc[Unk_ov002_02101cd0_env()]), 0);
-    p->unk_008 = new Menu(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 0);
-    p->unk_0A0[0] = makeSilentButton(m, 121, 27, 0, Unk_Vec2(FX32_CONST(206), 0));
-    p->unk_0A0[1] = makeSilentButton(m, 122, 28, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
-    p->unk_0A0[2] = makeSilentButton(m, 124, 30, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(72)));
-    p->unk_0A0[3] = makeSilentButton(m, 123, 29, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(104)));
+    p->touchMenu = new Menu(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 0);
+    p->cameraButtons[0] = makeSilentButton(m, 121, 27, 0, Unk_Vec2(FX32_CONST(206), 0));
+    p->cameraButtons[1] = makeSilentButton(m, 122, 28, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
+    p->cameraButtons[2] = makeSilentButton(m, 124, 30, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(72)));
+    p->cameraButtons[3] = makeSilentButton(m, 123, 29, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(104)));
     for (int i = 0; i < 4; i++) {
-        p->unk_0A0[i].ptr->depth = 2;
-        p->unk_008.ptr->addNode(p->unk_0A0[i]);
+        p->cameraButtons[i].ptr->depth = 2;
+        p->touchMenu.ptr->addNode(p->cameraButtons[i]);
     }
-    p->unk_0E0 = makeSilentButton(m, 118, 31, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[0]), FX32_CONST(160)));
-    p->unk_0E0.ptr->unk_50 = 0;
-    p->unk_0E0.ptr->unk_51 = 0;
-    p->unk_0E0.ptr->setVisible(0);
-    p->unk_008.ptr->addNode(p->unk_0E0);
-    p->unk_0DC = makeSilentButton(m, 119, 32, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[4]), FX32_CONST(160)));
-    p->unk_0DC.ptr->unk_50 = 0;
-    p->unk_0DC.ptr->unk_51 = 0;
-    p->unk_0DC.ptr->setVisible(0);
-    p->unk_008.ptr->addNode(p->unk_0DC);
+    p->scrollLeftButton = makeSilentButton(m, 118, 31, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[0]), FX32_CONST(160)));
+    p->scrollLeftButton.ptr->unk_50 = 0;
+    p->scrollLeftButton.ptr->unk_51 = 0;
+    p->scrollLeftButton.ptr->setVisible(0);
+    p->touchMenu.ptr->addNode(p->scrollLeftButton);
+    p->scrollRightButton = makeSilentButton(m, 119, 32, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[4]), FX32_CONST(160)));
+    p->scrollRightButton.ptr->unk_50 = 0;
+    p->scrollRightButton.ptr->unk_51 = 0;
+    p->scrollRightButton.ptr->setVisible(0);
+    p->touchMenu.ptr->addNode(p->scrollRightButton);
     s32 env = raceSetup->environment;
     const char* blocks = data_ov002_0212c9d8[env];
     const char* folders = data_ov002_0212c9c0[env];
@@ -857,75 +876,75 @@ extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
     for (int i = 0; i < 5; i++) {
         const Unk_02060e30_Name& s24 = Unk_ov002_02101cd0_snd1(m);
         const Unk_02060e30_Name& s2c = Unk_ov002_02101cd0_snd2(m);
-        p->unk_0B0[i] = makeSpriteNode(m, NameId<SpriteNames>(blocks), 0,
+        p->pieceButtons[i] = makeSpriteNode(m, NameId<SpriteNames>(blocks), 0,
                                       Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[i]), FX32_CONST(160)));
-        p->unk_0B0[i].ptr->id = i;
-        p->unk_0B0[i].ptr->selectSound = s24;
-        p->unk_0B0[i].ptr->moveSound = s2c;
-        p->unk_0B0[i].ptr->unk_50 = 0;
-        p->unk_0B0[i].ptr->unk_51 = 0;
-        p->unk_0B0[i].ptr->setVisible(0);
-        p->unk_0B0[i].ptr->depth = 2;
-        Unk_ov002_02101cd0_size(p->unk_0B0[i].ptr, FX32_CONST(32), FX32_CONST(32));
-        p->unk_008.ptr->addNode(p->unk_0B0[i]);
-        p->unk_0C4[i] = makeSpriteNode(m, NameId<SpriteNames>(folders), 0,
+        p->pieceButtons[i].ptr->id = i;
+        p->pieceButtons[i].ptr->selectSound = s24;
+        p->pieceButtons[i].ptr->moveSound = s2c;
+        p->pieceButtons[i].ptr->unk_50 = 0;
+        p->pieceButtons[i].ptr->unk_51 = 0;
+        p->pieceButtons[i].ptr->setVisible(0);
+        p->pieceButtons[i].ptr->depth = 2;
+        Unk_ov002_02101cd0_size(p->pieceButtons[i].ptr, FX32_CONST(32), FX32_CONST(32));
+        p->touchMenu.ptr->addNode(p->pieceButtons[i]);
+        p->folderButtons[i] = makeSpriteNode(m, NameId<SpriteNames>(folders), 0,
                                       Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[i]), FX32_CONST(160)));
-        p->unk_0C4[i].ptr->selectSound = s24;
-        p->unk_0C4[i].ptr->moveSound = s2c;
-        p->unk_0C4[i].ptr->id = i;
-        p->unk_0C4[i].ptr->unk_50 = 0;
-        p->unk_0C4[i].ptr->unk_51 = 0;
-        p->unk_0C4[i].ptr->setVisible(0);
-        p->unk_0C4[i].ptr->depth = 2;
-        Unk_ov002_02101cd0_size(p->unk_0C4[i].ptr, FX32_CONST(32), FX32_CONST(32));
-        p->unk_008.ptr->addNode(p->unk_0C4[i]);
+        p->folderButtons[i].ptr->selectSound = s24;
+        p->folderButtons[i].ptr->moveSound = s2c;
+        p->folderButtons[i].ptr->id = i;
+        p->folderButtons[i].ptr->unk_50 = 0;
+        p->folderButtons[i].ptr->unk_51 = 0;
+        p->folderButtons[i].ptr->setVisible(0);
+        p->folderButtons[i].ptr->depth = 2;
+        Unk_ov002_02101cd0_size(p->folderButtons[i].ptr, FX32_CONST(32), FX32_CONST(32));
+        p->touchMenu.ptr->addNode(p->folderButtons[i]);
     }
-    p->unk_0B0[0].ptr->depth = -2;
-    p->unk_0D8 = makeSilentButton(m, 120, 0, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[0]), FX32_CONST(160)));
-    p->unk_0D8.ptr->depth = -4;
-    p->unk_0D8.ptr->inputEnabled = 0;
-    p->unk_0D8.ptr->setVisible(0);
-    p->unk_008.ptr->addNode(p->unk_0D8);
-    func_ov002_021033a0(p);
+    p->pieceButtons[0].ptr->depth = -2;
+    p->pieceCursor = makeSilentButton(m, 120, 0, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[0]), FX32_CONST(160)));
+    p->pieceCursor.ptr->depth = -4;
+    p->pieceCursor.ptr->inputEnabled = 0;
+    p->pieceCursor.ptr->setVisible(0);
+    p->touchMenu.ptr->addNode(p->pieceCursor);
+    editorUiLoadLayout(p);
     bg.assign("editor/screen/EditorBottomBG");
-    p->unk_010 = new (data_020fbf2c) Unk_02047bfc();
-    p->unk_010.ptr->unk_34 = 2;
-    func_ov002_02105a4c(p->unk_010.ptr, bg);
-    func_ov002_02105a2c(p->unk_010.ptr, bg);
-    func_020baafc(p->unk_010.ptr, bg);
-    p->unk_010.ptr->unk_10 = 1;
-    p->unk_010.ptr->func_02070a04(0, 1);
-    p->unk_004.ptr->func_02057ba4(p->unk_010.ptr);
+    p->bottomBg = new (data_020fbf2c) Unk_02047bfc();
+    p->bottomBg.ptr->unk_34 = 2;
+    func_ov002_02105a4c(p->bottomBg.ptr, bg);
+    func_ov002_02105a2c(p->bottomBg.ptr, bg);
+    func_020baafc(p->bottomBg.ptr, bg);
+    p->bottomBg.ptr->unk_10 = 1;
+    p->bottomBg.ptr->func_02070a04(0, 1);
+    p->layer.ptr->func_02057ba4(p->bottomBg.ptr);
     for (int i = 0; i < 5; i++) {
-        p->unk_088[i] = makeEntryNode(m, 115, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[i] + 4), FX32_CONST(162)));
-        p->unk_088[i].ptr->depth = -2;
-        p->unk_008.ptr->addNode(p->unk_088[i]);
+        p->lockIcons[i] = makeEntryNode(m, 115, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[i] + 4), FX32_CONST(162)));
+        p->lockIcons[i].ptr->depth = -2;
+        p->touchMenu.ptr->addNode(p->lockIcons[i]);
     }
     Unk_Ptr<MenuNode> n = makeSilentButton(m, 100, 6, 0, Unk_Vec2(FX32_CONST(1), FX32_CONST(160)));
-    p->unk_028 = n.ptr->id;
-    p->unk_008.ptr->addNode(n);
+    p->upButtonId = n.ptr->id;
+    p->touchMenu.ptr->addNode(n);
     n = makeSilentButton(m, 108, 11, 0, Unk_Vec2(FX32_CONST(211), FX32_CONST(137)));
     n.ptr->selectSound = m->selectSound;
     n.ptr->moveSound = m->moveSound;
-    p->unk_020 = n.ptr->id;
-    p->unk_008.ptr->addNode(n);
+    p->undoButtonId = n.ptr->id;
+    p->touchMenu.ptr->addNode(n);
     n = makeSilentButton(m, 109, 12, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(137)));
     n.ptr->selectSound = m->selectSound;
     n.ptr->moveSound = m->moveSound;
-    p->unk_024 = n.ptr->id;
-    p->unk_008.ptr->addNode(n);
+    p->redoButtonId = n.ptr->id;
+    p->touchMenu.ptr->addNode(n);
     n = makeSilentButton(m, 112, 9, 0, Unk_Vec2(FX32_CONST(188), FX32_CONST(161)));
     n.ptr->selectSound = m->selectSound;
     n.ptr->moveSound = m->moveSound;
     n.ptr->unk_51 = 1;
-    p->unk_01C = n.ptr->id;
-    p->unk_008.ptr->addNode(n);
+    p->selectButtonId = n.ptr->id;
+    p->touchMenu.ptr->addNode(n);
     n = makeSilentButton(m, 113, 7, 0, Unk_Vec2(FX32_CONST(211), FX32_CONST(161)));
     n.ptr->unk_51 = 1;
     n.ptr->selectSound = m->selectSound;
     n.ptr->moveSound = m->moveSound;
-    p->unk_018 = n.ptr->id;
-    p->unk_008.ptr->addNode(n);
+    p->drawButtonId = n.ptr->id;
+    p->touchMenu.ptr->addNode(n);
     if (puzzle) {
         n.ptr->unk_51 = 0;
         n.ptr->inputEnabled = 0;
@@ -935,233 +954,245 @@ extern "C" void func_ov002_02104000(Unk_ov002_0212e240* p) {
     n.ptr->unk_51 = 1;
     n.ptr->selectSound = m->selectSound;
     n.ptr->moveSound = m->moveSound;
-    p->unk_014 = n.ptr->id;
-    p->unk_008.ptr->addNode(n);
+    p->deleteButtonId = n.ptr->id;
+    p->touchMenu.ptr->addNode(n);
     n = makeSilentButton(m, 111, 19, 0, Unk_Vec2(FX32_CONST(232), 0));
     n.ptr->selectSound = m->selectSound;
     n.ptr->moveSound = m->moveSound;
-    p->unk_008.ptr->addNode(n);
+    p->touchMenu.ptr->addNode(n);
     n = makeSilentButton(m, 110, 18, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(24)));
     n.ptr->selectSound = m->selectSound;
     n.ptr->moveSound = m->moveSound;
-    p->unk_008.ptr->addNode(n);
-    p->unk_02C = makeSilentButton(m, 116, 14, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(80)));
-    p->unk_008.ptr->addNode(p->unk_02C);
-    p->unk_07C = 600;
-    p->unk_105 = 1;
-    p->unk_100 = makeSilentButton(m, 106, 35, 0, Unk_Vec2(0, 0));
-    p->unk_100.ptr->depth = 2;
-    p->unk_100.ptr->selectSound = m->selectSound;
-    p->unk_100.ptr->moveSound = m->moveSound;
-    p->unk_008.ptr->addNode(p->unk_100);
-    p->unk_0E4 = 0;
+    p->touchMenu.ptr->addNode(n);
+    p->zoomSlider = makeSilentButton(m, 116, 14, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(80)));
+    p->touchMenu.ptr->addNode(p->zoomSlider);
+    p->toolbarTimer = 600;
+    p->toolbarShown = 1;
+    p->toolbarTab = makeSilentButton(m, 106, 35, 0, Unk_Vec2(0, 0));
+    p->toolbarTab.ptr->depth = 2;
+    p->toolbarTab.ptr->selectSound = m->selectSound;
+    p->toolbarTab.ptr->moveSound = m->moveSound;
+    p->touchMenu.ptr->addNode(p->toolbarTab);
+    p->toolbarCount = 0;
     s32 x = 0;
     if (!puzzle) {
-        p->unk_0E8[p->unk_0E4++] = makeSilentButton(m, 105, 20, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+        p->toolbarButtons[p->toolbarCount++] = makeSilentButton(m, 105, 20, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
         x += 24;
-        p->unk_0E8[p->unk_0E4++] = makeSilentButton(m, 102, 16, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+        p->toolbarButtons[p->toolbarCount++] = makeSilentButton(m, 102, 16, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
         x += 24;
-        p->unk_0E8[p->unk_0E4++] = makeSilentButton(m, 103, 17, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+        p->toolbarButtons[p->toolbarCount++] = makeSilentButton(m, 103, 17, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
         x += 24;
     }
-    p->unk_0E8[p->unk_0E4++] = makeSilentButton(m, 104, 13, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
-    p->unk_0E8[p->unk_0E4++] = makeSilentButton(m, 101, 5, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x + 24), 0));
+    p->toolbarButtons[p->toolbarCount++] = makeSilentButton(m, 104, 13, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+    p->toolbarButtons[p->toolbarCount++] = makeSilentButton(m, 101, 5, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x + 24), 0));
     x += 48;
-    p->unk_0E8[p->unk_0E4++] = makeSilentButton(m, 107, 35, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
-    for (int i = 0; i < p->unk_0E4; i++) {
+    p->toolbarButtons[p->toolbarCount++] = makeSilentButton(m, 107, 35, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+    for (int i = 0; i < p->toolbarCount; i++) {
         const Unk_02060e30_Name& s24 = Unk_ov002_02101cd0_snd1(m);
         const Unk_02060e30_Name& s2c = Unk_ov002_02101cd0_snd2(m);
-        p->unk_0E8[i].ptr->selectSound = s24;
-        p->unk_0E8[i].ptr->moveSound = s2c;
-        p->unk_008.ptr->addNode(p->unk_0E8[i]);
+        p->toolbarButtons[i].ptr->selectSound = s24;
+        p->toolbarButtons[i].ptr->moveSound = s2c;
+        p->touchMenu.ptr->addNode(p->toolbarButtons[i]);
     }
     p->unk_108 = makeSilentButton(m, 121, 33, 0, Unk_Vec2(FX32_CONST(206), 0));
     p->unk_108.ptr->depth = 2;
-    p->unk_008.ptr->addNode(p->unk_108);
+    p->touchMenu.ptr->addNode(p->unk_108);
     p->unk_10C = makeSilentButton(m, 122, 34, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
     p->unk_10C.ptr->depth = 2;
-    p->unk_008.ptr->addNode(p->unk_10C);
+    p->touchMenu.ptr->addNode(p->unk_10C);
     if (puzzle) {
         for (int i = 0; i < 5; i++) {
-            u8 stock = p->unk_140->unk_50[i];
+            u8 stock = p->currentFolder->stock[i];
             if (stock != 255) {
                 char buf[3];
                 snprintf(buf, 3, "%d", stock);
-                p->unk_118[i] = makeText(m, buf, Unk_ov002_02101cd0_FX(data_ov002_0212b618[i] + 4), FX32_CONST(174), 1, 0,
+                p->stockTexts[i] = makeText(m, buf, Unk_ov002_02101cd0_FX(data_ov002_0212b618[i] + 4), FX32_CONST(174), 1, 0,
                                               0, FX32_CONST(252));
-                p->unk_118[i]->depth = -2;
-                p->unk_008.ptr->addNode(Unk_Ptr<MenuNode>(p->unk_118[i]));
+                p->stockTexts[i]->depth = -2;
+                p->touchMenu.ptr->addNode(Unk_Ptr<MenuNode>(p->stockTexts[i]));
             }
         }
     }
-    func_ov002_02101d0c(p, 1);
+    editorUiShowToolbar(p, 1);
     p->unk_108.ptr->setVisible(0);
     p->unk_10C.ptr->setVisible(0);
     p->unk_110 = 0;
-    p->unk_03D = 0;
+    p->cameraButtonsShown = 0;
     for (int i = 0; i < 4; i++) {
-        p->unk_0A0[i].ptr->setVisible(0);
+        p->cameraButtons[i].ptr->setVisible(0);
     }
-    func_ov002_02102c28(p, NameId<Unk_020e54cc>("TopFolder"));
+    editorUiOpenFolder(p, NameId<Unk_020e54cc>("TopFolder"));
     if (puzzle) {
-        func_ov002_02101e68(p, 24, 0);
+        editorUiShowHelp(p, 24, 0);
     } else {
-        func_ov002_02101e68(p, 21, 0);
+        editorUiShowHelp(p, 21, 0);
     }
 }
 
-extern "C" void func_ov002_02103fdc(Unk_ov002_0212e240* p) {
-    if (p->unk_040.ptr != 0) {
-        p->unk_040.ptr->unk_10 = 0;
+// EVIDENCE: hides the top screen's background and texts, then editorUiHideBottom. Was func_ov002_02103fdc.
+extern "C" void editorUiHide(EditorUi* p) {
+    if (p->topBg.ptr != 0) {
+        p->topBg.ptr->unk_10 = 0;
     }
-    if (p->unk_00C.ptr != 0) {
-        p->unk_00C.ptr->setNodesVisible(0);
+    if (p->topMenu.ptr != 0) {
+        p->topMenu.ptr->setNodesVisible(0);
     }
-    func_ov002_02103f2c(p);
+    editorUiHideBottom(p);
 }
 
-extern "C" void func_ov002_02103fbc(Unk_ov002_0212e240* p) {
-    if (p->unk_040.ptr != 0) {
-        p->unk_040.ptr->unk_10 = 0;
+// EVIDENCE: hides the top screen's background and the help texts (topMenu) only. Was func_ov002_02103fbc.
+extern "C" void editorUiHideTop(EditorUi* p) {
+    if (p->topBg.ptr != 0) {
+        p->topBg.ptr->unk_10 = 0;
     }
-    if (p->unk_00C.ptr != 0) {
-        p->unk_00C.ptr->setNodesVisible(0);
+    if (p->topMenu.ptr != 0) {
+        p->topMenu.ptr->setNodesVisible(0);
     }
 }
 
-extern "C" void func_ov002_02103f2c(Unk_ov002_0212e240* p) {
-    p->unk_008.ptr->setNodesVisible(0);
+// EVIDENCE: hides the touch screen's buttons (touchMenu) and the bottom background. Was func_ov002_02103f2c.
+extern "C" void editorUiHideBottom(EditorUi* p) {
+    p->touchMenu.ptr->setNodesVisible(0);
     data_027e04a0->func_01ff897c();
-    if (p->unk_104 != 0) {
-        for (int i = 0; i < p->unk_0E4; i++) {
-            p->unk_0E8[i].ptr->finishMoves();
+    if (p->toolbarMoving != 0) {
+        for (int i = 0; i < p->toolbarCount; i++) {
+            p->toolbarButtons[i].ptr->finishMoves();
         }
-        if (p->unk_105 != 0) {
-            for (int i = 0; i < p->unk_0E4 - 1; i++) {
-                p->unk_0E8[i].ptr->inputEnabled = 1;
+        if (p->toolbarShown != 0) {
+            for (int i = 0; i < p->toolbarCount - 1; i++) {
+                p->toolbarButtons[i].ptr->inputEnabled = 1;
             }
         }
-        p->unk_104 = 0;
+        p->toolbarMoving = 0;
     }
-    if (p->unk_010.ptr != 0) {
-        p->unk_010.ptr->unk_10 = 0;
+    if (p->bottomBg.ptr != 0) {
+        p->bottomBg.ptr->unk_10 = 0;
     }
 }
 
-extern "C" void func_ov002_02103e24(Unk_ov002_0212e240* p, BOOL reload) {
+// EVIDENCE: the reverse of editorUiHide: shows both screens again (reloading "Editor/cell/EditorTop" when asked), the
+//   current folder and help; PuzzleMode calls it when a menu screen (0x6a, 0x6d, 0x6e, 0x70, 0x71) returns. Was
+//   func_ov002_02103e24.
+extern "C" void editorUiShow(EditorUi* p, BOOL reload) {
     if (reload) {
         graphicsManager->setSpritePalette(NameId<SpriteNames>("Editor/cell/EditorTop"), 1);
         graphicsManager->setSpritePalette(NameId<SpriteNames>(data_ov002_0212c9cc[Unk_ov002_02101cd0_env()]), 0);
     }
-    if (p->unk_040.ptr != 0) {
-        p->unk_040.ptr->unk_10 = 1;
+    if (p->topBg.ptr != 0) {
+        p->topBg.ptr->unk_10 = 1;
     }
-    if (p->unk_010.ptr != 0) {
-        p->unk_010.ptr->unk_10 = 1;
+    if (p->bottomBg.ptr != 0) {
+        p->bottomBg.ptr->unk_10 = 1;
     }
-    if (p->unk_00C.ptr != 0) {
-        p->unk_00C.ptr->setNodesVisible(1);
+    if (p->topMenu.ptr != 0) {
+        p->topMenu.ptr->setNodesVisible(1);
     }
-    p->unk_008.ptr->setNodesVisible(1);
-    p->unk_03D = 0;
+    p->touchMenu.ptr->setNodesVisible(1);
+    p->cameraButtonsShown = 0;
     for (int i = 0; i < 4; i++) {
-        p->unk_0A0[i].ptr->setVisible(0);
+        p->cameraButtons[i].ptr->setVisible(0);
     }
     p->unk_108.ptr->setVisible(0);
     p->unk_10C.ptr->setVisible(0);
     p->unk_110 = 0;
-    func_ov002_02101d0c(p, p->unk_105);
-    func_ov002_02102c28(p, p->unk_140->unk_00);
-    func_ov002_0210373c(p, p->unk_000->unk_0A8);
-    func_ov002_02101e68(p, p->unk_074, 1);
+    editorUiShowToolbar(p, p->toolbarShown);
+    editorUiOpenFolder(p, p->currentFolder->name);
+    editorUiShowMode(p, p->editor->unk_0A8);
+    editorUiShowHelp(p, p->helpId, 1);
 }
 
-extern "C" void func_ov002_02103a00(Unk_ov002_0212e240* p) {
-    for (int i = 0; i < p->unk_134.size(); i++) {
-        delete p->unk_134[i];
+// EVIDENCE: drops every folder, node, menu and background; EditorUi's destructor calls it. Was func_ov002_02103a00.
+extern "C" void editorUiDestroy(EditorUi* p) {
+    for (int i = 0; i < p->folders.size(); i++) {
+        delete p->folders[i];
     }
     for (int i = 0; i < 5; i++) {
-        p->unk_0C4[i].ptr->setVisible(0);
-        p->unk_0C4[i] = 0;
-        p->unk_0B0[i].ptr->setVisible(0);
-        p->unk_0B0[i] = 0;
+        p->folderButtons[i].ptr->setVisible(0);
+        p->folderButtons[i] = 0;
+        p->pieceButtons[i].ptr->setVisible(0);
+        p->pieceButtons[i] = 0;
     }
-    p->unk_0D8 = 0;
-    p->unk_0E0 = 0;
-    p->unk_0DC = 0;
-    for (int i = 0; i < p->unk_0E4; i++) {
-        p->unk_0E8[i] = 0;
+    p->pieceCursor = 0;
+    p->scrollLeftButton = 0;
+    p->scrollRightButton = 0;
+    for (int i = 0; i < p->toolbarCount; i++) {
+        p->toolbarButtons[i] = 0;
     }
-    p->unk_100 = 0;
-    p->unk_064 = 0;
+    p->toolbarTab = 0;
+    p->helpTitleIcon = 0;
     for (int i = 0; i < 7; i++) {
-        p->unk_044[i] = 0;
+        p->helpIcons[i] = 0;
     }
     for (int i = 0; i < 3; i++) {
-        p->unk_068[i] = 0;
+        p->helpLines[i] = 0;
     }
-    p->unk_060 = 0;
-    p->unk_134.clear();
-    p->unk_140 = 0;
-    if (p->unk_00C.ptr != 0) {
-        p->unk_00C.ptr->removeAllNodes();
+    p->helpTitle = 0;
+    p->folders.clear();
+    p->currentFolder = 0;
+    if (p->topMenu.ptr != 0) {
+        p->topMenu.ptr->removeAllNodes();
     }
-    p->unk_00C = 0;
-    if (p->unk_010.ptr != 0) {
-        p->unk_004.ptr->func_02057a10(p->unk_010.ptr);
+    p->topMenu = 0;
+    if (p->bottomBg.ptr != 0) {
+        p->layer.ptr->func_02057a10(p->bottomBg.ptr);
     }
-    p->unk_010 = 0;
-    if (p->unk_008.ptr != 0) {
-        p->unk_008.ptr->removeAllNodes();
+    p->bottomBg = 0;
+    if (p->touchMenu.ptr != 0) {
+        p->touchMenu.ptr->removeAllNodes();
     }
-    p->unk_008 = 0;
-    if (p->unk_040.ptr != 0) {
-        p->unk_004.ptr->func_02057a10(p->unk_040.ptr);
+    p->touchMenu = 0;
+    if (p->topBg.ptr != 0) {
+        p->layer.ptr->func_02057a10(p->topBg.ptr);
     }
-    p->unk_040 = 0;
-    p->unk_004 = 0;
+    p->topBg = 0;
+    p->layer = 0;
 }
 
-extern "C" void func_ov002_021039a0(Unk_ov002_0212e240* p, u8 a) {
-    p->unk_03D = a;
+// EVIDENCE: shows or hides cameraButtons (ids 27..30) and hides the piece cursor when shown. Was func_ov002_021039a0.
+extern "C" void editorUiShowCameraButtons(EditorUi* p, u8 a) {
+    p->cameraButtonsShown = a;
     for (int i = 0; i < 4; i++) {
-        p->unk_0A0[i].ptr->setVisible(a);
+        p->cameraButtons[i].ptr->setVisible(a);
     }
     if (a != 0) {
-        p->unk_0D8.ptr->setVisible(0);
+        p->pieceCursor.ptr->setVisible(0);
         p->unk_108.ptr->setVisible(0);
         p->unk_10C.ptr->setVisible(0);
         p->unk_110 = 0;
     }
 }
 
-extern "C" void func_ov002_0210373c(Unk_ov002_0212e240* p, s32 mode) {
+// EVIDENCE: shows the draw (mode 0), delete (mode 2) or select (mode 3) button pressed and the others idle (none for
+//   mode 1, placing a piece); PuzzleMode calls it with its unk_A8. Was func_ov002_0210373c.
+extern "C" void editorUiShowMode(EditorUi* p, s32 mode) {
     switch (mode) {
     case 2:
-        p->unk_008.ptr->findNode(p->unk_014)->showPressedCells();
-        p->unk_008.ptr->findNode(p->unk_018)->showIdleCells();
-        p->unk_008.ptr->findNode(p->unk_01C)->showIdleCells();
+        p->touchMenu.ptr->findNode(p->deleteButtonId)->showPressedCells();
+        p->touchMenu.ptr->findNode(p->drawButtonId)->showIdleCells();
+        p->touchMenu.ptr->findNode(p->selectButtonId)->showIdleCells();
         break;
     case 0:
-        p->unk_008.ptr->findNode(p->unk_014)->showIdleCells();
-        p->unk_008.ptr->findNode(p->unk_018)->showPressedCells();
-        p->unk_008.ptr->findNode(p->unk_01C)->showIdleCells();
+        p->touchMenu.ptr->findNode(p->deleteButtonId)->showIdleCells();
+        p->touchMenu.ptr->findNode(p->drawButtonId)->showPressedCells();
+        p->touchMenu.ptr->findNode(p->selectButtonId)->showIdleCells();
         break;
     case 1:
-        p->unk_008.ptr->findNode(p->unk_014)->showIdleCells();
-        p->unk_008.ptr->findNode(p->unk_018)->showIdleCells();
-        p->unk_008.ptr->findNode(p->unk_01C)->showIdleCells();
+        p->touchMenu.ptr->findNode(p->deleteButtonId)->showIdleCells();
+        p->touchMenu.ptr->findNode(p->drawButtonId)->showIdleCells();
+        p->touchMenu.ptr->findNode(p->selectButtonId)->showIdleCells();
         break;
     case 3:
-        p->unk_008.ptr->findNode(p->unk_014)->showIdleCells();
-        p->unk_008.ptr->findNode(p->unk_018)->showIdleCells();
-        p->unk_008.ptr->findNode(p->unk_01C)->showPressedCells();
+        p->touchMenu.ptr->findNode(p->deleteButtonId)->showIdleCells();
+        p->touchMenu.ptr->findNode(p->drawButtonId)->showIdleCells();
+        p->touchMenu.ptr->findNode(p->selectButtonId)->showPressedCells();
         break;
     }
 }
 
-extern "C" void func_ov002_021036ec(Unk_ov002_0212e240* p, u8 a) {
-    Unk_0203fb84_T<MenuNode> n = _ZN4Menu8findNodeEm(p->unk_008.ptr, p->unk_020);
+// EVIDENCE: enables or greys out the undo button (undoButtonId); editorGridPushUndo enables it, editorGridUndo
+//   disables it when the stack is empty. Was func_ov002_021036ec.
+extern "C" void editorUiEnableUndo(EditorUi* p, u8 a) {
+    Unk_0203fb84_T<MenuNode> n = _ZN4Menu8findNodeEm(p->touchMenu.ptr, p->undoButtonId);
     if (a != 0) {
         n.ptr->showIdleCells();
         n.ptr->inputEnabled = a;
@@ -1171,8 +1202,10 @@ extern "C" void func_ov002_021036ec(Unk_ov002_0212e240* p, u8 a) {
     }
 }
 
-extern "C" void func_ov002_0210369c(Unk_ov002_0212e240* p, u8 a) {
-    Unk_0203fb84_T<MenuNode> n = _ZN4Menu8findNodeEm(p->unk_008.ptr, p->unk_024);
+// EVIDENCE: enables or greys out the redo button (redoButtonId), as editorUiEnableUndo for the redo stack. Was
+//   func_ov002_0210369c.
+extern "C" void editorUiEnableRedo(EditorUi* p, u8 a) {
+    Unk_0203fb84_T<MenuNode> n = _ZN4Menu8findNodeEm(p->touchMenu.ptr, p->redoButtonId);
     if (a != 0) {
         n.ptr->showIdleCells();
         n.ptr->inputEnabled = a;
@@ -1182,12 +1215,14 @@ extern "C" void func_ov002_0210369c(Unk_ov002_0212e240* p, u8 a) {
     }
 }
 
-extern "C" void func_ov002_021035dc(Unk_ov002_0212e240* p) {
-    Unk_ov002_0212e674* g = data_ov002_0212e674;
-    s32 cnt = g->unk_2170;
+// EVIDENCE: writes EditorGrid::pieceCount to pieceCountText and sets meterLevel to the highest of the count (of 126)
+//   and the grid's two costs, 0..10; the grid calls it after each add and remove. Was func_ov002_021035dc.
+extern "C" void editorUiUpdateMeter(EditorUi* p) {
+    EditorGrid* g = editorGrid;
+    s32 cnt = g->pieceCount;
     char buf[4];
     snprintf(buf, 4, "%d", cnt);
-    p->unk_09C->setText(buf);
+    p->pieceCountText->setText(buf);
     fx32 ratio = FX_Div((fx32)((double)(cnt << 12) + 0.5), FX32_CONST(126));
     fx32 v = FX_MulInline(ratio, FX32_CONST(10));
     if (v < 0) {
@@ -1196,29 +1231,31 @@ extern "C" void func_ov002_021035dc(Unk_ov002_0212e240* p) {
         v = FX32_CONST(10);
     }
     s32 bar = v >> 12;
-    p->unk_114 = func_ov002_021252d8(g);
+    p->meterLevel = func_ov002_021252d8(g);
     s32 m1 = func_ov002_02125208(g);
-    if (m1 > p->unk_114) {
-        p->unk_114 = m1;
+    if (m1 > p->meterLevel) {
+        p->meterLevel = m1;
     }
-    if (bar > p->unk_114) {
-        p->unk_114 = bar;
+    if (bar > p->meterLevel) {
+        p->meterLevel = bar;
     }
-    p->unk_000->func_02098ff8();
+    p->editor->func_02098ff8();
 }
 
-extern "C" void func_ov002_02103554(Unk_ov002_0212e240* p, TrackPiece* piece) {
+// EVIDENCE: puzzle mode: takes one from the stock of the piece's id in the folders (editorGridRedo of an add,
+//   editorGridUndo of a remove). Was func_ov002_02103554.
+extern "C" void editorUiOnPiecePlaced(EditorUi* p, TrackPiece* piece) {
     if (raceSetup->mode != 7 || piece == 0) {
         return;
     }
     bool found = false;
-    for (int i = 0; i < p->unk_134.size(); i++) {
-        Unk_ov002_02101cd0_Folder* f = (Unk_ov002_02101cd0_Folder*)p->unk_134[i];
+    for (int i = 0; i < p->folders.size(); i++) {
+        EditorFolder* f = (EditorFolder*)p->folders[i];
         for (int j = 0; j < 10; j++) {
-            // REVISIT: see func_ov002_021034cc.
-            s32 id = f->unk_14[j];
+            // REVISIT: see editorUiOnPieceRemoved.
+            s32 id = f->pieceIds[j];
             if (id == piece->id) {
-                f->unk_50[j]--;
+                f->stock[j]--;
                 found = true;
                 break;
             }
@@ -1227,21 +1264,23 @@ extern "C" void func_ov002_02103554(Unk_ov002_0212e240* p, TrackPiece* piece) {
             break;
         }
     }
-    func_ov002_02102d1c(p, p->unk_140, 1);
+    editorUiShowFolder(p, p->currentFolder, 1);
 }
 
-extern "C" void func_ov002_021034cc(Unk_ov002_0212e240* p, TrackPiece* piece) {
+// EVIDENCE: puzzle mode: gives one back to the stock of the piece's id (editorGridUndo of an add, editorGridClear).
+//   Was func_ov002_021034cc.
+extern "C" void editorUiOnPieceRemoved(EditorUi* p, TrackPiece* piece) {
     if (raceSetup->mode != 7 || piece == 0) {
         return;
     }
     bool found = false;
-    for (int i = 0; i < p->unk_134.size(); i++) {
-        Unk_ov002_02101cd0_Folder* f = p->unk_134[i];
+    for (int i = 0; i < p->folders.size(); i++) {
+        EditorFolder* f = p->folders[i];
         for (int j = 0; j < 10; j++) {
             // REVISIT: the id in a local gives the ROM's `cmp r2, r3` (written inline the operands swap).
-            s32 id = f->unk_14[j];
+            s32 id = f->pieceIds[j];
             if (id == piece->id) {
-                f->unk_50[j]++;
+                f->stock[j]++;
                 found = true;
                 break;
             }
@@ -1250,13 +1289,15 @@ extern "C" void func_ov002_021034cc(Unk_ov002_0212e240* p, TrackPiece* piece) {
             break;
         }
     }
-    func_ov002_02102d1c(p, p->unk_140, 1);
+    editorUiShowFolder(p, p->currentFolder, 1);
 }
 
-// REVISIT: called (not inlined) from func_ov002_02104000 in the ROM, its only caller; auto_inline off keeps it out of
+// REVISIT: called (not inlined) from editorUiBuild in the ROM, its only caller; auto_inline off keeps it out of
 // line.
 #pragma auto_inline off
-extern "C" void func_ov002_021033a0(Unk_ov002_0212e240* p) {
+// EVIDENCE: loads "screens/%s/TrackPieceLayout" (or "puz/%s/%d-Layout" in puzzle mode) and reads its "TopFolder". Was
+//   func_ov002_021033a0.
+extern "C" void editorUiLoadLayout(EditorUi* p) {
     char buf[200];
     RaceSetup* m = raceSetup;
     if (m->mode != 7) {
@@ -1265,14 +1306,16 @@ extern "C" void func_ov002_021033a0(Unk_ov002_0212e240* p) {
         snprintf(buf, 200, "puz/%s/%d-Layout", raceSetupGetDifficultyName(m), m->trackNumber);
     }
     LuaScriptPtr doc = ScriptLoader::getInstance()->load(ScriptName(buf));
-    p->unk_140 = func_ov002_02102f28(p, doc.ptr, "TopFolder");
-    p->unk_140->unk_04.assign(0);
-    p->unk_134.push_back(p->unk_140);
+    p->currentFolder = editorUiReadFolder(p, doc.ptr, "TopFolder");
+    p->currentFolder->parent.assign(0);
+    p->folders.push_back(p->currentFolder);
 }
 #pragma auto_inline reset
 
-extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p, LuaScript* doc, const char* name) {
-    Unk_ov002_02101cd0_Folder* folder;
+// EVIDENCE: reads one folder table of the layout script: sub-folders (recursively) and pieces, adding each piece to
+//   trackPieceCatalog. Was func_ov002_02102f28.
+extern "C" EditorFolder* editorUiReadFolder(EditorUi* p, LuaScript* doc, const char* name) {
+    EditorFolder* folder;
     u8 count;
     s32 stock;
     s32 pieceId;
@@ -1289,8 +1332,8 @@ extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p,
     if (table.isNil()) {
         return 0;
     }
-    folder = new Unk_ov002_02101cd0_Folder();
-    folder->unk_00 = NameId<Unk_020e54cc>(name);
+    folder = new EditorFolder();
+    folder->name = NameId<Unk_020e54cc>(name);
     count = 0;
     s32 slot = 0;
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
@@ -1305,14 +1348,14 @@ extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p,
         if (entry.getType(1) == 3) {
             const char* subName = entry.getString(1);
             cell = entry.getString(2);
-            Unk_ov002_02101cd0_Folder* sub = func_ov002_02102f28(p, doc, subName);
+            EditorFolder* sub = editorUiReadFolder(p, doc, subName);
             if (sub != 0) {
                 count++;
-                folder->unk_0A[slot] = strtod(cell, NULL);
-                folder->unk_14[slot] = 255;
-                folder->unk_28[slot] = NameId<Unk_020e54cc>(subName);
-                sub->unk_04 = NameId<Unk_020e54cc>(name);
-                p->unk_134.push_back(sub);
+                folder->folderCells[slot] = strtod(cell, NULL);
+                folder->pieceIds[slot] = 255;
+                folder->folderNames[slot] = NameId<Unk_020e54cc>(subName);
+                sub->parent = NameId<Unk_020e54cc>(name);
+                p->folders.push_back(sub);
             }
         } else if (entry.getType(1) == 4) {
             LuaRef sub = entry.get(1);
@@ -1325,8 +1368,8 @@ extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p,
             pieceId = (s32)strtod(sub.getString(0), NULL);
             if (slot >= 0) {
                 count++;
-                folder->unk_14[slot] = pieceId;
-                folder->unk_50[slot] = stock;
+                folder->pieceIds[slot] = pieceId;
+                folder->stock[slot] = stock;
             }
             idx += 2;
             shapeId = sub.getNumber(1) >> 12;
@@ -1363,20 +1406,22 @@ extern "C" Unk_ov002_02101cd0_Folder* func_ov002_02102f28(Unk_ov002_0212e240* p,
             inst->addPiece(new TrackPieceInfo((u8)pieceId, shapeId, u8Val, u9Val, n1, n2));
         }
     }
-    folder->unk_08 = count;
+    folder->count = count;
     return folder;
 }
 
-extern "C" void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Folder* folder, u8 show) {
-    p->unk_0D8.ptr->setVisible(0);
+// EVIDENCE: shows (or hides) a folder's entries on the five buttons of the pieces bar, with the lock icons and the
+//   puzzle stock. Was func_ov002_02102d1c.
+extern "C" void editorUiShowFolder(EditorUi* p, EditorFolder* folder, u8 show) {
+    p->pieceCursor.ptr->setVisible(0);
     if (!show) {
         for (int i = 0; i < 5; i++) {
-            p->unk_0C4[i].ptr->setVisible(0);
-            p->unk_0B0[i].ptr->setVisible(0);
-            p->unk_088[i].ptr->setVisible(0);
+            p->folderButtons[i].ptr->setVisible(0);
+            p->pieceButtons[i].ptr->setVisible(0);
+            p->lockIcons[i].ptr->setVisible(0);
         }
-        p->unk_0E0.ptr->setVisible(0);
-        p->unk_0DC.ptr->setVisible(0);
+        p->scrollLeftButton.ptr->setVisible(0);
+        p->scrollRightButton.ptr->setVisible(0);
         return;
     }
     // REVISIT: `locked` set to 0 and then to the call's result gives the ROM's `movs r0, #0` before the test (an
@@ -1386,68 +1431,70 @@ extern "C" void func_ov002_02102d1c(Unk_ov002_0212e240* p, Unk_ov002_02101cd0_Fo
     int offset = 0;
     int i = 0;
     int end = 5;
-    if (folder->unk_08 > 5) {
+    if (folder->count > 5) {
         i = 1;
         end = 4;
-        offset = folder->unk_09 - 1;
-        p->unk_0E0.ptr->setVisible(1);
-        p->unk_0DC.ptr->setVisible(1);
+        offset = folder->scroll - 1;
+        p->scrollLeftButton.ptr->setVisible(1);
+        p->scrollRightButton.ptr->setVisible(1);
         if (raceSetup->mode == 7) {
-            p->unk_118[0]->setVisible(0);
-            p->unk_118[4]->setVisible(0);
+            p->stockTexts[0]->setVisible(0);
+            p->stockTexts[4]->setVisible(0);
         }
     }
     Progression* prog = progression;
     for (; i < end; i++) {
         int idx = i + offset;
-        s16 piece = folder->unk_14[idx];
+        s16 piece = folder->pieceIds[idx];
         if (piece != -1) {
             if (piece == 255) {
-                setNodeSpriteCell(&p->unk_0C4[i].ptr->sprites[0], folder->unk_0A[idx]);
-                p->unk_0C4[i].ptr->setVisible(1);
+                setNodeSpriteCell(&p->folderButtons[i].ptr->sprites[0], folder->folderCells[idx]);
+                p->folderButtons[i].ptr->setVisible(1);
             } else {
-                setNodeSpriteCell(&p->unk_0B0[i].ptr->sprites[0], (u8)piece);
-                p->unk_0B0[i].ptr->setVisible(1);
+                setNodeSpriteCell(&p->pieceButtons[i].ptr->sprites[0], (u8)piece);
+                p->pieceButtons[i].ptr->setVisible(1);
                 locked = 0;
                 if (raceSetup->mode != 7) {
-                    locked = isBlockLocked(prog, raceSetup->environment, (u8)folder->unk_14[idx]);
+                    locked = isBlockLocked(prog, raceSetup->environment, (u8)folder->pieceIds[idx]);
                 }
                 if (locked) {
-                    p->unk_0B0[i].ptr->selectSound = NameId<SoundNames>((const char*)0);
+                    p->pieceButtons[i].ptr->selectSound = NameId<SoundNames>((const char*)0);
                 } else {
-                    p->unk_0B0[i].ptr->selectSound = uiFactory->selectSound;
+                    p->pieceButtons[i].ptr->selectSound = uiFactory->selectSound;
                 }
             }
             locked = 0;
             if (raceSetup->mode != 7) {
-                locked = isBlockLocked(progression, raceSetup->environment, (u8)folder->unk_14[idx]);
+                locked = isBlockLocked(progression, raceSetup->environment, (u8)folder->pieceIds[idx]);
             }
-            p->unk_088[i].ptr->setVisible(locked != 0);
+            p->lockIcons[i].ptr->setVisible(locked != 0);
             if (raceSetup->mode == 7) {
                 char buf[4];
-                snprintf(buf, 4, "%d", folder->unk_50[idx]);
-                p->unk_118[i]->setText(buf);
+                snprintf(buf, 4, "%d", folder->stock[idx]);
+                p->stockTexts[i]->setText(buf);
             }
         } else {
-            p->unk_088[i].ptr->setVisible(0);
+            p->lockIcons[i].ptr->setVisible(0);
         }
     }
 }
 
-extern "C" void func_ov002_02102c28(Unk_ov002_0212e240* p, const NameId<Unk_020e54cc>& name) {
-    func_ov002_02102d1c(p, p->unk_140, 0);
-    Unk_ov002_02101cd0_Folder* found = 0;
-    for (int i = 0; i < p->unk_134.size(); i++) {
-        Unk_ov002_02101cd0_Folder* f = (Unk_ov002_02101cd0_Folder*)p->unk_134[i];
-        if (f->unk_00 == name) {
+// EVIDENCE: makes the folder of that name current and shows it; the up button (id 6) is greyed out in the top folder.
+//   Was func_ov002_02102c28.
+extern "C" void editorUiOpenFolder(EditorUi* p, const NameId<Unk_020e54cc>& name) {
+    editorUiShowFolder(p, p->currentFolder, 0);
+    EditorFolder* found = 0;
+    for (int i = 0; i < p->folders.size(); i++) {
+        EditorFolder* f = (EditorFolder*)p->folders[i];
+        if (f->name == name) {
             found = f;
             break;
         }
     }
-    p->unk_140 = found;
+    p->currentFolder = found;
     {
-        Unk_0203fb84_T<MenuNode> n = _ZN4Menu8findNodeEm(p->unk_008.ptr, p->unk_028);
-        if (p->unk_140->unk_04 == NameId<Unk_020e54cc>((const char*)0)) {
+        Unk_0203fb84_T<MenuNode> n = _ZN4Menu8findNodeEm(p->touchMenu.ptr, p->upButtonId);
+        if (p->currentFolder->parent == NameId<Unk_020e54cc>((const char*)0)) {
             n.ptr->func_0208bd00();
             n.ptr->inputEnabled = 0;
         } else if (n.ptr->inputEnabled == 0) {
@@ -1455,13 +1502,15 @@ extern "C" void func_ov002_02102c28(Unk_ov002_0212e240* p, const NameId<Unk_020e
             n.ptr->showIdleCells();
         }
     }
-    func_ov002_02102d1c(p, p->unk_140, 1);
-    if (raceSetup->mode != 7 && p->unk_140->unk_14[0] != 255) {
-        func_ov002_02101e68(p, 0, 0);
+    editorUiShowFolder(p, p->currentFolder, 1);
+    if (raceSetup->mode != 7 && p->currentFolder->pieceIds[0] != 255) {
+        editorUiShowHelp(p, 0, 0);
     }
 }
 
-extern "C" void func_ov002_02102bf8(Unk_ov002_0212e240* p, char* name) {
+// EVIDENCE: copies a name into raceTrack's TrackInfo::trackName; the save screen (src/unk_020ca6cc.cpp) passes the
+//   entered name. Was func_ov002_02102bf8.
+extern "C" void editorUiSetTrackName(EditorUi* p, char* name) {
     (void)p;
     TrackInfo* s = &raceTrack->unk_04;
     memset(s->trackName, 0, 12);
@@ -1469,154 +1518,156 @@ extern "C" void func_ov002_02102bf8(Unk_ov002_0212e240* p, char* name) {
 }
 
 // Shows the help for an item (by id) on the top screen: a title, up to three lines and the icons next to them.
-extern "C" void func_ov002_02101e68(Unk_ov002_0212e240* p, int help, int force) {
-    if (!force && help >= 0 && help <= 4 && p->unk_074 >= 0 && p->unk_074 <= 4) {
+// EVIDENCE: shows help number `help` on the top screen ("HelpCameraTitle", "HelpDeleteTitle", ... with their lines
+//   and icons). Was func_ov002_02101e68.
+extern "C" void editorUiShowHelp(EditorUi* p, int help, int force) {
+    if (!force && help >= 0 && help <= 4 && p->helpId >= 0 && p->helpId <= 4) {
         return;
     }
-    p->unk_078 = 600;
-    p->unk_074 = help;
+    p->helpTimer = 600;
+    p->helpId = help;
     for (int i = 0; i < 7; i++) {
-        p->unk_044[i].ptr->setVisible(0);
+        p->helpIcons[i].ptr->setVisible(0);
     }
     for (int i = 0; i < 3; i++) {
-        p->unk_068[i]->setVisible(0);
+        p->helpLines[i]->setVisible(0);
     }
     Unk_Vec2 title(FX32_CONST(210), 0);
-    switch (p->unk_074) {
+    switch (p->helpId) {
     case 21: {
-        p->unk_060->setTextByName("HelpCameraTitle");
-        func_ov002_02101dfc(p, -1, 18, &title);
+        p->helpTitle->setTextByName("HelpCameraTitle");
+        editorUiSetHelpIcon(p, -1, 18, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        func_ov002_02101dfc(p, 0, (u8)data_ov002_0212b62c[p->unk_03C][0], &a);
-        p->unk_068[0]->wrapWidth = FX32_CONST(160);
-        p->unk_068[0]->setTextByName("HelpCamera1");
-        p->unk_068[0]->setPos(FX32_CONST(51), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        editorUiSetHelpIcon(p, 0, (u8)data_ov002_0212b62c[p->controlScheme][0], &a);
+        p->helpLines[0]->wrapWidth = FX32_CONST(160);
+        p->helpLines[0]->setTextByName("HelpCamera1");
+        p->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        func_ov002_02101dfc(p, 1, (u8)data_ov002_0212b62c[p->unk_03C][1], &b);
+        editorUiSetHelpIcon(p, 1, (u8)data_ov002_0212b62c[p->controlScheme][1], &b);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(93));
-        func_ov002_02101dfc(p, 2, 9, &c);
+        editorUiSetHelpIcon(p, 2, 9, &c);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(86));
-        func_ov002_02101dfc(p, 3, 2, &d);
-        p->unk_068[1]->wrapWidth = FX32_CONST(130);
-        p->unk_068[1]->setTextByName("HelpCamera2");
-        p->unk_068[1]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->setVisible(1);
+        editorUiSetHelpIcon(p, 3, 2, &d);
+        p->helpLines[1]->wrapWidth = FX32_CONST(130);
+        p->helpLines[1]->setTextByName("HelpCamera2");
+        p->helpLines[1]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(100));
+        p->helpLines[1]->setVisible(1);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        func_ov002_02101dfc(p, 4, (u8)data_ov002_0212b62c[p->unk_03C][1], &e);
+        editorUiSetHelpIcon(p, 4, (u8)data_ov002_0212b62c[p->controlScheme][1], &e);
         Unk_Vec2 f(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
-        func_ov002_02101dfc(p, 5, 9, &f);
+        editorUiSetHelpIcon(p, 5, 9, &f);
         Unk_Vec2 g(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
-        func_ov002_02101dfc(p, 6, (u8)data_ov002_0212b62c[p->unk_03C][3], &g);
-        p->unk_068[2]->wrapWidth = FX32_CONST(130);
-        p->unk_068[2]->setTextByName("HelpCamera3");
-        p->unk_068[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
-        p->unk_068[2]->setVisible(1);
+        editorUiSetHelpIcon(p, 6, (u8)data_ov002_0212b62c[p->controlScheme][3], &g);
+        p->helpLines[2]->wrapWidth = FX32_CONST(130);
+        p->helpLines[2]->setTextByName("HelpCamera3");
+        p->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
+        p->helpLines[2]->setVisible(1);
         break;
     }
     case 18:
-        p->unk_060->setTextByName("HelpTestTitle");
-        func_ov002_02101dfc(p, -1, 19, &title);
-        p->unk_068[0]->wrapWidth = FX32_CONST(220);
-        p->unk_068[0]->setTextByName("HelpTest1");
-        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        p->helpTitle->setTextByName("HelpTestTitle");
+        editorUiSetHelpIcon(p, -1, 19, &title);
+        p->helpLines[0]->wrapWidth = FX32_CONST(220);
+        p->helpLines[0]->setTextByName("HelpTest1");
+        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         break;
     case 22: {
-        p->unk_060->setTextByName("HelpBlockPlacingTitle");
-        func_ov002_02101dfc(p, -1, 23, &title);
+        p->helpTitle->setTextByName("HelpBlockPlacingTitle");
+        editorUiSetHelpIcon(p, -1, 23, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        func_ov002_02101dfc(p, 0, (u8)data_ov002_0212b62c[p->unk_03C][0], &a);
-        p->unk_068[0]->wrapWidth = FX32_CONST(130);
-        p->unk_068[0]->setTextByName("HelpBlockPlacing1");
-        p->unk_068[0]->setPos(FX32_CONST(51), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        editorUiSetHelpIcon(p, 0, (u8)data_ov002_0212b62c[p->controlScheme][0], &a);
+        p->helpLines[0]->wrapWidth = FX32_CONST(130);
+        p->helpLines[0]->setTextByName("HelpBlockPlacing1");
+        p->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        func_ov002_02101dfc(p, 1, 2, &b);
-        p->unk_068[1]->wrapWidth = FX32_CONST(130);
-        p->unk_068[1]->setTextByName("HelpBlockPlacing2");
-        p->unk_068[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->setVisible(1);
+        editorUiSetHelpIcon(p, 1, 2, &b);
+        p->helpLines[1]->wrapWidth = FX32_CONST(130);
+        p->helpLines[1]->setTextByName("HelpBlockPlacing2");
+        p->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
+        p->helpLines[1]->setVisible(1);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        func_ov002_02101dfc(p, 4, (u8)data_ov002_0212b62c[p->unk_03C][1], &c);
+        editorUiSetHelpIcon(p, 4, (u8)data_ov002_0212b62c[p->controlScheme][1], &c);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
-        func_ov002_02101dfc(p, 5, 9, &d);
+        editorUiSetHelpIcon(p, 5, 9, &d);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
-        func_ov002_02101dfc(p, 6, (u8)data_ov002_0212b62c[p->unk_03C][0], &e);
-        p->unk_068[2]->wrapWidth = FX32_CONST(130);
-        p->unk_068[2]->setTextByName("HelpBlockPlacing3");
-        p->unk_068[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
-        p->unk_068[2]->setVisible(1);
+        editorUiSetHelpIcon(p, 6, (u8)data_ov002_0212b62c[p->controlScheme][0], &e);
+        p->helpLines[2]->wrapWidth = FX32_CONST(130);
+        p->helpLines[2]->setTextByName("HelpBlockPlacing3");
+        p->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
+        p->helpLines[2]->setVisible(1);
         break;
     }
     case 23: {
-        p->unk_060->setTextByName("HelpPlacingVehicleTitle");
-        func_ov002_02101dfc(p, -1, 19, &title);
+        p->helpTitle->setTextByName("HelpPlacingVehicleTitle");
+        editorUiSetHelpIcon(p, -1, 19, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        func_ov002_02101dfc(p, 0, (u8)data_ov002_0212b62c[p->unk_03C][0], &a);
-        p->unk_068[0]->wrapWidth = FX32_CONST(130);
-        p->unk_068[0]->setTextByName("HelpPlacingVehicle1");
-        p->unk_068[0]->setPos(FX32_CONST(51), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        editorUiSetHelpIcon(p, 0, (u8)data_ov002_0212b62c[p->controlScheme][0], &a);
+        p->helpLines[0]->wrapWidth = FX32_CONST(130);
+        p->helpLines[0]->setTextByName("HelpPlacingVehicle1");
+        p->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        func_ov002_02101dfc(p, 1, 2, &b);
-        p->unk_068[1]->wrapWidth = FX32_CONST(130);
-        p->unk_068[1]->setTextByName("HelpPlacingVehicle2");
-        p->unk_068[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->setVisible(1);
+        editorUiSetHelpIcon(p, 1, 2, &b);
+        p->helpLines[1]->wrapWidth = FX32_CONST(130);
+        p->helpLines[1]->setTextByName("HelpPlacingVehicle2");
+        p->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
+        p->helpLines[1]->setVisible(1);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        func_ov002_02101dfc(p, 4, (u8)data_ov002_0212b62c[p->unk_03C][1], &c);
+        editorUiSetHelpIcon(p, 4, (u8)data_ov002_0212b62c[p->controlScheme][1], &c);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
-        func_ov002_02101dfc(p, 5, 9, &d);
+        editorUiSetHelpIcon(p, 5, 9, &d);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
-        func_ov002_02101dfc(p, 6, (u8)data_ov002_0212b62c[p->unk_03C][0], &e);
-        p->unk_068[2]->wrapWidth = FX32_CONST(130);
-        p->unk_068[2]->setTextByName("HelpPlacingVehicle3");
-        p->unk_068[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
-        p->unk_068[2]->setVisible(1);
+        editorUiSetHelpIcon(p, 6, (u8)data_ov002_0212b62c[p->controlScheme][0], &e);
+        p->helpLines[2]->wrapWidth = FX32_CONST(130);
+        p->helpLines[2]->setTextByName("HelpPlacingVehicle3");
+        p->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
+        p->helpLines[2]->setVisible(1);
         break;
     }
     case 20:
-        p->unk_060->setTextByName("HelpObjectivesTitle");
-        func_ov002_02101dfc(p, -1, 27, &title);
-        p->unk_068[0]->wrapWidth = FX32_CONST(220);
-        p->unk_068[0]->setTextByName("HelpObjectives1");
-        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
-        p->unk_068[1]->wrapWidth = FX32_CONST(220);
-        p->unk_068[1]->setTextByName("HelpObjectives2");
-        p->unk_068[1]->setPos(FX32_CONST(20), FX32_CONST(100));
-        p->unk_068[1]->setVisible(1);
+        p->helpTitle->setTextByName("HelpObjectivesTitle");
+        editorUiSetHelpIcon(p, -1, 27, &title);
+        p->helpLines[0]->wrapWidth = FX32_CONST(220);
+        p->helpLines[0]->setTextByName("HelpObjectives1");
+        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
+        p->helpLines[1]->wrapWidth = FX32_CONST(220);
+        p->helpLines[1]->setTextByName("HelpObjectives2");
+        p->helpLines[1]->setPos(FX32_CONST(20), FX32_CONST(100));
+        p->helpLines[1]->setVisible(1);
         break;
     case 19:
-        p->unk_060->setTextByName("HelpValidateTitle");
-        func_ov002_02101dfc(p, -1, 21, &title);
-        p->unk_068[0]->wrapWidth = FX32_CONST(220);
-        p->unk_068[0]->setTextByName("HelpValidate1");
-        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        p->helpTitle->setTextByName("HelpValidateTitle");
+        editorUiSetHelpIcon(p, -1, 21, &title);
+        p->helpLines[0]->wrapWidth = FX32_CONST(220);
+        p->helpLines[0]->setTextByName("HelpValidate1");
+        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         break;
     case 6: {
-        p->unk_060->setTextByName("HelpBlockTitle");
-        func_ov002_02101dfc(p, -1, 22, &title);
+        p->helpTitle->setTextByName("HelpBlockTitle");
+        editorUiSetHelpIcon(p, -1, 22, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        func_ov002_02101dfc(p, 0, 5, &a);
-        p->unk_068[0]->wrapWidth = FX32_CONST(160);
-        p->unk_068[0]->setTextByName("HelpBlock1");
-        p->unk_068[0]->setPos(FX32_CONST(51), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        editorUiSetHelpIcon(p, 0, 5, &a);
+        p->helpLines[0]->wrapWidth = FX32_CONST(160);
+        p->helpLines[0]->setTextByName("HelpBlock1");
+        p->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        func_ov002_02101dfc(p, 1, 6, &b);
-        p->unk_068[1]->wrapWidth = FX32_CONST(130);
-        p->unk_068[1]->setTextByName("HelpBlock2");
-        p->unk_068[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->setVisible(1);
+        editorUiSetHelpIcon(p, 1, 6, &b);
+        p->helpLines[1]->wrapWidth = FX32_CONST(130);
+        p->helpLines[1]->setTextByName("HelpBlock2");
+        p->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
+        p->helpLines[1]->setVisible(1);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        func_ov002_02101dfc(p, 4, 7, &c);
-        p->unk_068[2]->wrapWidth = FX32_CONST(130);
-        p->unk_068[2]->setTextByName("HelpBlock3");
-        p->unk_068[2]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(140));
-        p->unk_068[2]->setVisible(1);
+        editorUiSetHelpIcon(p, 4, 7, &c);
+        p->helpLines[2]->wrapWidth = FX32_CONST(130);
+        p->helpLines[2]->setTextByName("HelpBlock3");
+        p->helpLines[2]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(140));
+        p->helpLines[2]->setVisible(1);
         break;
     }
     case 0:
@@ -1624,179 +1675,182 @@ extern "C" void func_ov002_02101e68(Unk_ov002_0212e240* p, int help, int force) 
     case 2:
     case 3:
     case 4:
-        p->unk_060->setTextByName("HelpDragDropTitle");
-        func_ov002_02101dfc(p, -1, 23, &title);
-        p->unk_068[0]->wrapWidth = FX32_CONST(220);
-        p->unk_068[0]->setTextByName("HelpDragDrop1");
-        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        p->helpTitle->setTextByName("HelpDragDropTitle");
+        editorUiSetHelpIcon(p, -1, 23, &title);
+        p->helpLines[0]->wrapWidth = FX32_CONST(220);
+        p->helpLines[0]->setTextByName("HelpDragDrop1");
+        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         break;
     case 9:
-        p->unk_060->setTextByName("HelpSelectTitle");
-        func_ov002_02101dfc(p, -1, 26, &title);
-        p->unk_068[0]->wrapWidth = FX32_CONST(220);
-        p->unk_068[0]->setTextByName("HelpSelect1");
-        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        p->helpTitle->setTextByName("HelpSelectTitle");
+        editorUiSetHelpIcon(p, -1, 26, &title);
+        p->helpLines[0]->wrapWidth = FX32_CONST(220);
+        p->helpLines[0]->setTextByName("HelpSelect1");
+        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         break;
     case 25: {
-        p->unk_060->setTextByName("HelpSelect2Title");
-        func_ov002_02101dfc(p, -1, 26, &title);
+        p->helpTitle->setTextByName("HelpSelect2Title");
+        editorUiSetHelpIcon(p, -1, 26, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        func_ov002_02101dfc(p, 0, 17, &a);
-        p->unk_068[0]->wrapWidth = FX32_CONST(130);
-        p->unk_068[0]->setTextByName("HelpSelect2_1");
-        p->unk_068[0]->setPos(FX32_CONST(51), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        editorUiSetHelpIcon(p, 0, 17, &a);
+        p->helpLines[0]->wrapWidth = FX32_CONST(130);
+        p->helpLines[0]->setTextByName("HelpSelect2_1");
+        p->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        func_ov002_02101dfc(p, 1, 14, &b);
+        editorUiSetHelpIcon(p, 1, 14, &b);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(52), Unk_ov002_02101cd0_FX(86));
-        func_ov002_02101dfc(p, 2, 32, &c);
-        p->unk_068[1]->wrapWidth = FX32_CONST(130);
-        p->unk_068[1]->setTextByName("HelpSelect2_2");
-        p->unk_068[1]->setPos(FX32_CONST(95), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->setVisible(1);
+        editorUiSetHelpIcon(p, 2, 32, &c);
+        p->helpLines[1]->wrapWidth = FX32_CONST(130);
+        p->helpLines[1]->setTextByName("HelpSelect2_2");
+        p->helpLines[1]->setPos(FX32_CONST(95), Unk_ov002_02101cd0_FX(100));
+        p->helpLines[1]->setVisible(1);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        func_ov002_02101dfc(p, 4, 16, &d);
+        editorUiSetHelpIcon(p, 4, 16, &d);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(52), Unk_ov002_02101cd0_FX(126));
-        func_ov002_02101dfc(p, 5, 15, &e);
-        p->unk_068[2]->wrapWidth = FX32_CONST(130);
-        p->unk_068[2]->setTextByName("HelpSelect2_3");
-        p->unk_068[2]->setPos(FX32_CONST(95), Unk_ov002_02101cd0_FX(140));
-        p->unk_068[2]->setVisible(1);
+        editorUiSetHelpIcon(p, 5, 15, &e);
+        p->helpLines[2]->wrapWidth = FX32_CONST(130);
+        p->helpLines[2]->setTextByName("HelpSelect2_3");
+        p->helpLines[2]->setPos(FX32_CONST(95), Unk_ov002_02101cd0_FX(140));
+        p->helpLines[2]->setVisible(1);
         break;
     }
     case 26: {
-        p->unk_060->setTextByName("HelpSelect3Title");
-        func_ov002_02101dfc(p, -1, 26, &title);
+        p->helpTitle->setTextByName("HelpSelect3Title");
+        editorUiSetHelpIcon(p, -1, 26, &title);
         Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        func_ov002_02101dfc(p, 0, (u8)data_ov002_0212b62c[p->unk_03C][0], &a);
-        p->unk_068[0]->wrapWidth = FX32_CONST(130);
-        p->unk_068[0]->setTextByName("HelpSelect3_1");
-        p->unk_068[0]->setPos(FX32_CONST(51), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        editorUiSetHelpIcon(p, 0, (u8)data_ov002_0212b62c[p->controlScheme][0], &a);
+        p->helpLines[0]->wrapWidth = FX32_CONST(130);
+        p->helpLines[0]->setTextByName("HelpSelect3_1");
+        p->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        func_ov002_02101dfc(p, 1, 2, &b);
-        p->unk_068[1]->wrapWidth = FX32_CONST(130);
-        p->unk_068[1]->setTextByName("HelpSelect3_2");
-        p->unk_068[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->setVisible(1);
+        editorUiSetHelpIcon(p, 1, 2, &b);
+        p->helpLines[1]->wrapWidth = FX32_CONST(130);
+        p->helpLines[1]->setTextByName("HelpSelect3_2");
+        p->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
+        p->helpLines[1]->setVisible(1);
         Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        func_ov002_02101dfc(p, 4, (u8)data_ov002_0212b62c[p->unk_03C][1], &c);
+        editorUiSetHelpIcon(p, 4, (u8)data_ov002_0212b62c[p->controlScheme][1], &c);
         Unk_Vec2 d(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
-        func_ov002_02101dfc(p, 5, 9, &d);
+        editorUiSetHelpIcon(p, 5, 9, &d);
         Unk_Vec2 e(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
-        func_ov002_02101dfc(p, 6, (u8)data_ov002_0212b62c[p->unk_03C][0], &e);
-        p->unk_068[2]->wrapWidth = FX32_CONST(130);
-        p->unk_068[2]->setTextByName("HelpSelect3_3");
-        p->unk_068[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
-        p->unk_068[2]->setVisible(1);
+        editorUiSetHelpIcon(p, 6, (u8)data_ov002_0212b62c[p->controlScheme][0], &e);
+        p->helpLines[2]->wrapWidth = FX32_CONST(130);
+        p->helpLines[2]->setTextByName("HelpSelect3_3");
+        p->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
+        p->helpLines[2]->setVisible(1);
         break;
     }
     case 7:
-        p->unk_060->setTextByName("HelpFreedrawTitle");
-        func_ov002_02101dfc(p, -1, 28, &title);
-        p->unk_068[0]->wrapWidth = FX32_CONST(220);
-        p->unk_068[0]->setTextByName("HelpFreedraw1");
-        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        p->helpTitle->setTextByName("HelpFreedrawTitle");
+        editorUiSetHelpIcon(p, -1, 28, &title);
+        p->helpLines[0]->wrapWidth = FX32_CONST(220);
+        p->helpLines[0]->setTextByName("HelpFreedraw1");
+        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         break;
     case 13:
-        p->unk_060->setTextByName("HelpClearAllTitle");
-        func_ov002_02101dfc(p, -1, 30, &title);
-        p->unk_068[0]->wrapWidth = FX32_CONST(220);
-        p->unk_068[0]->setTextByName("HelpClearAll1");
-        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        p->helpTitle->setTextByName("HelpClearAllTitle");
+        editorUiSetHelpIcon(p, -1, 30, &title);
+        p->helpLines[0]->wrapWidth = FX32_CONST(220);
+        p->helpLines[0]->setTextByName("HelpClearAll1");
+        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         break;
     case 5:
-        p->unk_060->setTextByName("HelpExitTitle");
-        func_ov002_02101dfc(p, -1, 31, &title);
-        p->unk_068[0]->wrapWidth = FX32_CONST(220);
-        p->unk_068[0]->setTextByName("HelpExit1");
-        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        p->helpTitle->setTextByName("HelpExitTitle");
+        editorUiSetHelpIcon(p, -1, 31, &title);
+        p->helpLines[0]->wrapWidth = FX32_CONST(220);
+        p->helpLines[0]->setTextByName("HelpExit1");
+        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         break;
     case 17:
-        p->unk_060->setTextByName("HelpLoadTitle");
-        func_ov002_02101dfc(p, -1, 34, &title);
-        p->unk_068[0]->wrapWidth = FX32_CONST(220);
-        p->unk_068[0]->setTextByName("HelpLoad1");
-        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        p->helpTitle->setTextByName("HelpLoadTitle");
+        editorUiSetHelpIcon(p, -1, 34, &title);
+        p->helpLines[0]->wrapWidth = FX32_CONST(220);
+        p->helpLines[0]->setTextByName("HelpLoad1");
+        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         break;
     case 16:
-        p->unk_060->setTextByName("HelpSaveTitle");
-        func_ov002_02101dfc(p, -1, 33, &title);
-        p->unk_068[0]->wrapWidth = FX32_CONST(220);
-        p->unk_068[0]->setTextByName("HelpSave1");
-        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
+        p->helpTitle->setTextByName("HelpSaveTitle");
+        editorUiSetHelpIcon(p, -1, 33, &title);
+        p->helpLines[0]->wrapWidth = FX32_CONST(220);
+        p->helpLines[0]->setTextByName("HelpSave1");
+        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
         break;
     case 24:
-        p->unk_060->setTextByName("HelpPuzzleTitle");
-        func_ov002_02101dfc(p, -1, 35, &title);
-        p->unk_068[0]->wrapWidth = FX32_CONST(220);
-        p->unk_068[0]->setTextByName("HelpPuzzle1");
-        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
-        p->unk_068[1]->wrapWidth = FX32_CONST(220);
-        p->unk_068[1]->setTextByName("HelpPuzzle2");
-        p->unk_068[1]->setPos(FX32_CONST(20), Unk_ov002_02101cd0_FX(105));
-        p->unk_068[1]->setVisible(1);
+        p->helpTitle->setTextByName("HelpPuzzleTitle");
+        editorUiSetHelpIcon(p, -1, 35, &title);
+        p->helpLines[0]->wrapWidth = FX32_CONST(220);
+        p->helpLines[0]->setTextByName("HelpPuzzle1");
+        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
+        p->helpLines[1]->wrapWidth = FX32_CONST(220);
+        p->helpLines[1]->setTextByName("HelpPuzzle2");
+        p->helpLines[1]->setPos(FX32_CONST(20), Unk_ov002_02101cd0_FX(105));
+        p->helpLines[1]->setVisible(1);
         break;
     case 8:
-        p->unk_060->setTextByName("HelpDeleteTitle");
-        func_ov002_02101dfc(p, -1, 29, &title);
-        p->unk_068[0]->wrapWidth = FX32_CONST(220);
-        p->unk_068[0]->setTextByName("HelpDelete1");
-        p->unk_068[0]->setPos(FX32_CONST(20), FX32_CONST(60));
-        p->unk_068[0]->setVisible(1);
-        p->unk_068[1]->wrapWidth = FX32_CONST(220);
-        p->unk_068[1]->setTextByName("HelpDelete2");
-        p->unk_068[1]->setPos(FX32_CONST(20), Unk_ov002_02101cd0_FX(100));
-        p->unk_068[1]->setVisible(1);
+        p->helpTitle->setTextByName("HelpDeleteTitle");
+        editorUiSetHelpIcon(p, -1, 29, &title);
+        p->helpLines[0]->wrapWidth = FX32_CONST(220);
+        p->helpLines[0]->setTextByName("HelpDelete1");
+        p->helpLines[0]->setPos(FX32_CONST(20), FX32_CONST(60));
+        p->helpLines[0]->setVisible(1);
+        p->helpLines[1]->wrapWidth = FX32_CONST(220);
+        p->helpLines[1]->setTextByName("HelpDelete2");
+        p->helpLines[1]->setPos(FX32_CONST(20), Unk_ov002_02101cd0_FX(100));
+        p->helpLines[1]->setVisible(1);
         break;
     }
 }
 
-extern "C" void func_ov002_02101dfc(Unk_ov002_0212e240* p, s32 idx, u16 cell, const Unk_Vec2* pos) {
+// EVIDENCE: places one help icon (idx -1: the title's) at a position with a cell. Was func_ov002_02101dfc.
+extern "C" void editorUiSetHelpIcon(EditorUi* p, s32 idx, u16 cell, const Unk_Vec2* pos) {
     if (idx < 0) {
-        NodeSprite& g = p->unk_064.ptr->sprites[0];
+        NodeSprite& g = p->helpTitleIcon.ptr->sprites[0];
         g.sprite.ptr->unk_10 = 1;
         g.sprite.ptr->setPos(pos->x, pos->y);
         g.sprite.ptr->setCell(cell);
     } else {
-        NodeSprite& g = p->unk_044[idx].ptr->sprites[0];
-        p->unk_044[idx].ptr->setVisible(1);
+        NodeSprite& g = p->helpIcons[idx].ptr->sprites[0];
+        p->helpIcons[idx].ptr->setVisible(1);
         g.sprite.ptr->setPos(pos->x, pos->y);
         g.sprite.ptr->setCell(cell);
     }
 }
 
-extern "C" void func_ov002_02101d0c(Unk_ov002_0212e240* p, u8 show) {
-    if (p->unk_104 != 0) {
+// EVIDENCE: slides the toolbar's buttons in (show) or out to the left (all but the tab button disabled); button 35
+//   toggles it, toolbarTimer hides it. Was func_ov002_02101d0c.
+extern "C" void editorUiShowToolbar(EditorUi* p, u8 show) {
+    if (p->toolbarMoving != 0) {
         return;
     }
     if (show != 0) {
-        for (int i = 0; i < p->unk_0E4; i++) {
-            p->unk_0E8[i].ptr->moveTo((fx32)((double)((i * 24) << 12) + 0.5), 0, 20);
+        for (int i = 0; i < p->toolbarCount; i++) {
+            p->toolbarButtons[i].ptr->moveTo((fx32)((double)((i * 24) << 12) + 0.5), 0, 20);
         }
-        p->unk_07C = 600;
+        p->toolbarTimer = 600;
     } else {
-        for (int i = 0; i < p->unk_0E4; i++) {
-            p->unk_0E8[i].ptr->moveTo((fx32)((double)((i * 24 - p->unk_0E4 * 24) << 12) + 0.5), 0, 20);
-            if (i != p->unk_0E4 - 1) {
-                p->unk_0E8[i].ptr->inputEnabled = 0;
+        for (int i = 0; i < p->toolbarCount; i++) {
+            p->toolbarButtons[i].ptr->moveTo((fx32)((double)((i * 24 - p->toolbarCount * 24) << 12) + 0.5), 0, 20);
+            if (i != p->toolbarCount - 1) {
+                p->toolbarButtons[i].ptr->inputEnabled = 0;
             }
         }
     }
-    p->unk_104 = 1;
-    p->unk_105 = show;
+    p->toolbarMoving = 1;
+    p->toolbarShown = show;
 }
 
-extern "C" void func_ov002_02101cd0(Unk_ov002_0212e240* p, u8 a) {
-    if (a != 0 && p->unk_03D != 0) {
+extern "C" void func_ov002_02101cd0(EditorUi* p, u8 a) {
+    if (a != 0 && p->cameraButtonsShown != 0) {
         return;
     }
     p->unk_108.ptr->setVisible(a);
