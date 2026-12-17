@@ -178,7 +178,7 @@ CameraManager* cameraManager;
 #include <nitro/dtcm_end.h>
 
 // EVIDENCE: the kinds the camera button cycles through (Chase1Camera, CarMountedCamera, Chase2Camera), indexed by
-//   cycleIndex. Was data_ov002_0212b760.
+//   cycleIndex. Was data_ov002_0212b760. Session 20261217-122327: SELECT gave 3, 2, 1, 3 from kind 1.
 static const s32 cameraSwitchCycle[3] = { 1, 3, 2 };
 
 // REVISIT: volatile read keeps MWCC from reordering the c->kind load after cameras's data pointer load.
@@ -352,6 +352,10 @@ void cameraManagerAddFixedCamera(CameraManager* self, const NameId<Unk_020f35fc>
 //   (PadTouchInput::isPressed) only in f2718..6010, while switchEnabled was set (RaceState::restart set it at f2716,
 //   RaceModeRace::update cleared it at the finish, f6010). The camera was never switched in the recording, so the
 //   button bit itself is not confirmed by it.
+//   Workbench session 20261217-122327 (StadiumA1, recording R1): SELECT pressed at f7426, 7449, 7472, 7495 -> each
+//   time profileSetCamera and cameraManagerActivate with kind 3, 2, 1, 3 (r1; cameraSwitchCycle's order from kind 1).
+//   The screenshots: kind 3 shows no car (CarMountedCamera), kind 2 the car far behind (Chase2Camera), kind 1 close
+//   behind (Chase1Camera).
 void cameraManagerHandleSwitchButton(CameraManager* self) {
     Input* inp = inputDevice;
     if (!self->switchEnabled) {

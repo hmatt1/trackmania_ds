@@ -1033,6 +1033,9 @@ void carAudioPlayBoundsHit(Self* self) {
 
 // EVIDENCE: plays hornVoice (the sound "HORN", src/unk_0203ddb0.cpp) at the player's car unless it is still
 //   playing; updateRace calls it when raceTrack's hornKey (0x100, PAD_BUTTON_R) is pressed. Was func_ov002_02116f0c.
+//   Workbench session 20261217-122327 (StadiumA1, R pressed from f7528): called once at f7528 from updateRace
+//   (site 0x01fffde4, r1 still 0x100: the key), then WorldSounds::isValid and carAudioPlay; L pressed at f7538..7542
+//   did not call it. The horn sound itself was not listened to.
 void carAudioPlayHorn(Self* self) {
     WorldSoundsBase* snd = worldSounds;
     Voice& v = self->hornVoice;

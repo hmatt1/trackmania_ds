@@ -167,7 +167,9 @@ void SavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     showItemDetails(selected);
 }
 
-void SavedTrackScreen::onButton(s32 r) {
+// The menu results MenuScreen::updateScreen does not handle: the sort (0x1f4) and filter (0x1f6) buttons; the rest
+// (-1 among them) do nothing. Was onButton (see src/unk_020bb914.h).
+void SavedTrackScreen::onOtherResult(s32 r) {
     switch (r) {
     case 0x1f4:
         sortOrder++;

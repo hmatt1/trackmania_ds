@@ -63,6 +63,9 @@ inline FxVec3 operator-(const VecFx32& a, const VecFx32& b) {
 // EVIDENCE: the camera of kind 11: update looks from position (the base's) at lookAt, which follows the car's
 //   position on a spring (force 450 per unit of distance, damping 20 times velocity, integrated by the frame's time).
 //   Was Unk_020e1b34.
+//   NOTE: not executed in any recording: in session 20261217-125958 (editor, Stadium/Sunrise) CameraManager made it
+//   (f4929) but TrackEditor::enter switched to kind 5 (StaticCamera::reset, f5047); no SpringCamera method ran. No
+//   cameraManagerSwitchTo/FadeTo call in src passes 11 as a constant; who switches to it is not known.
 struct SpringCamera : CameraController {
     FxVec3 velocity;  // EVIDENCE: the spring point's speed (damped, integrated into lookAt). Was unk_68.
     FxVec3 lookAt;  // EVIDENCE: the spring point, mtxLookAt's look-at argument. Was unk_74.

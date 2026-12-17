@@ -65,7 +65,7 @@ void sort<Unk_020c846c_Vec::reverse_iterator, Unk_020c846c_Cmp>(Unk_020c846c_Vec
 // EVIDENCE: SavedTrackScreen: the main program's list of the saved tracks (savedTracks's records: name, environment
 //   "StadiumEnvironment"/"DesertEnvironment"/"RallyEnvironment", "CustomDataLastUpdate" date, blocks), base of the
 //   three save/load screens; showItemDetails (was vf28) fills the detail texts for item i (onSelectionChanged,
-//   onButton). Twin of overlay 3's FrontEndSavedTrackScreen. Was Unk_020c846c.
+//   onOtherResult). Twin of overlay 3's FrontEndSavedTrackScreen. Was Unk_020c846c.
 struct SavedTrackScreen : MenuScreen {
     u8 hasBlankSlot;  // EVIDENCE: makeItems puts "CustomDataBlankSlot" first while set (SaveTrackScreen: SavedTracks::hasFreeSlot). Was unk_B4.
     s32 sortOrder;  // EVIDENCE: button 0x1f4 cycles 0..2: by name, by name reversed, by date (makeItems' std::sort). Was unk_B8.
@@ -97,7 +97,7 @@ struct SavedTrackScreen : MenuScreen {
         cancelled = 1;
         return 1;
     }
-    virtual void onButton(s32 r);
+    virtual void onOtherResult(s32 r);
     virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual void onItemsMade();
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }

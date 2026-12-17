@@ -458,6 +458,9 @@ void raceHudOnCheckpoint(RaceHud* p, u32 sel) {
 
 // EVIDENCE: the race clock against the target ghost's (targetGhost) checkpoint time (getCheckpointTime) or, for
 //   255, its finish time; shown for 120 frames. Was func_ov002_0211d21c.
+//   Workbench sessions 20261217-124502 / -124638 / -124749 (StadiumA1, recording R1): called from raceHudOnCheckpoint
+//   (f11455, f8030, f8030/8316) and raceHudOnFinish (f8676); ahead of the bronze target it called setAhead (cyan "-"),
+//   behind the gold target setBehind (red "+"): the difference is to the target ghost chosen before the race.
 void raceHudShowSplitGhost(RaceHud* p, u32 sel) {
     PlayerManager* pl = playerManager;
     RaceTrack* race = raceTrack;

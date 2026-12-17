@@ -61,6 +61,8 @@ inline FxVec3 operator-(const VecFx32& a, const VecFx32& b) {
 //   "config/cameras" (the dead other branch "BonnetCamPos"/"BonnetCamTarget"/"BonnetCamFOV"), and the constructor
 //   has fixed places for kinds 6..10 (above, beside, ahead of the car). Second in the camera button's cycle. Was
 //   Unk_ov002_0211f8b4.
+//   Workbench session 20261217-122327: SELECT at f7426 and f7495 switched to kind 3; the view is from the car's
+//   front with the car itself not shown (shot sel1).
 struct CarMountedCamera : CameraController {
     VecFx32 camPos;  // EVIDENCE: "BumperCamPos"
     VecFx32 camTarget;  // EVIDENCE: "BumperCamTarget"

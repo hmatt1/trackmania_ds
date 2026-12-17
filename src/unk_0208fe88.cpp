@@ -97,7 +97,7 @@ void Menu::detachFromLayer() {
 void Menu::setNodesVisible(u8 v) { root->setVisible(v); }
 
 // EVIDENCE: runs the tree one frame: the root's update, pad navigation with repeat (20 then 10 frames), and returns
-//   the activated node's id (1000 the A button, 1001 B, ...; the screens' onButton) or -1. Was func_020901f8.
+//   the activated node's id (1000 the A button, 1001 B, ...; the screens' updateScreen / onOtherResult) or -1. Was func_020901f8.
 s32 Menu::update() {
     s32 result = root->update();
     u8 held = 0;

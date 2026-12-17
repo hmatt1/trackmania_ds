@@ -133,6 +133,10 @@ struct PauseScreen : MenuScreen {
     //   the HUD; resumeRace hides the menus and shows the HUD as it was; runItem runs an item that stays (onItemChosen)
     //   and runConfirmedItem one confirmed on the yes/no dialog (screen 0x51). Were func_ov002_020ffe90,
     //   func_ov002_020fff9c, func_ov002_02100268, func_ov002_02100884, func_ov002_021004ac.
+    //   Workbench session 20261217-122327 (StadiumA1, mode 1): "Restart" (item 1) chosen at f7070 -> onItemChosen ->
+    //   runItem -> restartRace -> raceTrackReleaseNearPieces, raceTrackRestart; START at f7775 and f7843 -> enter;
+    //   A on "Resume" (item 0) at f7808 -> runItem -> resumeRace; B at f7866 -> onBack, then updateScreen -> resumeRace.
+    //   runConfirmedItem and changeTrack did not run.
     void changeTrack();
     void restartRace();
     void resumeRace();

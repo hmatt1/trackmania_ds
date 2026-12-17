@@ -13,7 +13,8 @@
 //   Was Unk_ov002_02124314.
 //   Workbench sessions 20261210-141258/141300: TrackEditor::enter switched to kind 5 with a reset (cameraManagerSwitchTo
 //   -> StaticCamera::reset, f5160) on entering the editor; its update never ran there (cameraManagerUpdate did not
-//   run in the editor; TrackEditor::updateCamera did).
+//   run in the editor; TrackEditor::updateCamera did). Session 20261217-125958 (new Stadium/Sunrise track): the
+//   same, TrackEditor::enter -> cameraManagerSwitchTo -> StaticCamera::reset at f5047; SpringCamera did not run.
 struct StaticCamera : CameraController {
     virtual ~StaticCamera() {}
     virtual void reset();

@@ -363,8 +363,8 @@ struct MoveBackVisitor : NodeVisitor {
 
 // The texts' tree with its input (vtable 0x020e1240).
 // EVIDENCE: the tree of a menu screen: the root node, the layer, the node the pad is on, key repeat; update returns
-//   the activated node's id (1000 confirm, 1001 back, ... from the uiSpriteTable buttons), and onButton of the
-//   screens takes it. Was Unk_02090a08.
+//   the activated node's id (1000 confirm, 1001 back, ... from the uiSpriteTable buttons), and the screens'
+//   updateScreen takes it (onOtherResult the ones it does not handle itself). Was Unk_02090a08.
 struct Menu : RefCounted {
     Unk_Ptr<MenuNode> root;  // EVIDENCE: the root MenuNode (made by the constructors). Was unk_08.
     RefPtr<Layer> layer;  // EVIDENCE: attachToLayer's layer. Was unk_0C.

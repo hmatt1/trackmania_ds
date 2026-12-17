@@ -191,7 +191,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
         if (r >= 0 && r < menuItems.size()) {
             chooseItem(r);
         } else {
-            onButton(r);
+            onOtherResult(r);
         }
         break;
     }

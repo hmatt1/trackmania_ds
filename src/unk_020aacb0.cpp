@@ -105,6 +105,7 @@ static inline int Unk_radToIdx(fx32 rad) {
 // EVIDENCE: the camera of kind 1, which reads the "Chase1..." keys (Chase1Height, Chase1Distance, Chase1FOV, ...)
 //   of the car's entry in "config/cameras"; it follows the car from behind (distance back along its forward row,
 //   height up its up row, damped); first in the camera button's cycle (cameraSwitchCycle {1, 3, 2}). Was Unk_020abae4.
+//   Workbench session 20261217-122327: SELECT at f7472 switched to kind 1, the car seen close behind (shot sel3).
 struct Chase1Camera : CameraController {
     u8 initialized;  // EVIDENCE: set once forwardDir and upDir have been taken from the car; reset clears it. Was unk_68.
     fx32 height;  // EVIDENCE: "Chase1Height"

@@ -63,10 +63,15 @@ struct SplitTimeDisplay {
     static void getSize(Unk_Vec2* pos);  // EVIDENCE: (80, 11); RaceHud::load centres the two with its x. Was func_020ce2e8.
     void setAhead();            // EVIDENCE: frames 0.., 10, 12; raceHudShowSplit* use it when the time is not
                                 //   behind the ghost's (difference <= 0). Was func_020ce2ac.
+                                //   Workbench session 20261217-124502 (StadiumA1 against the bronze target ghost):
+                                //   ran once from raceHudShowSplitGhost at the checkpoint, f11455; the difference
+                                //   was drawn in cyan with a minus sign ("-00:01:74", shot sa6 at f11541).
     void setBehind();           // EVIDENCE: frames 13.., 23, 24; used when the difference is > 0. Was func_020ce270.
                                 //   Workbench session 20261123-000950: ran from raceHudShowSplitGhost at both
-                                //   checkpoints and the finish (f5560, f5781, f6010) of a race against a ghost;
-                                //   setAhead never ran in the sessions.
+                                //   checkpoints and the finish (f5560, f5781, f6010) of a race against a ghost.
+                                //   Sessions 20261217-124638 (f8030) and -124749 (3 calls, f8030..8676, the finish
+                                //   at f8676) against the gold target: also from raceHudShowSplitGhost; recording
+                                //   R1 saw the difference in red with a plus sign.
     void setTime(fx32 t);       // EVIDENCE: sets timeValue and redraws. Was func_020ce248.
     void redraw();              // EVIDENCE: sets the nine sprites' frames from timeValue. Was func_020cdfec.
 };

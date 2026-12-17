@@ -544,9 +544,17 @@ struct RaceTrack {
     s32 lapCount;  // EVIDENCE: raceTrackLoad sets it from the track record's first byte (1 by default); RaceState::restart sets lapsLeft from it. Was unk_24AC.
     s32 respawnCount;  // EVIDENCE: updateRace counts the respawns (respawnKey) with it, 0 on restartKey; the HUD shows it in RetriesPanel ("Retries", 0x020b7f84). Was unk_24B0.
     s32 followedPlayer;  // EVIDENCE: raceTrackSetFollowedPlayer/GetFollowedPlayer; < 0 means playerManager's local player; updateRace's camera follows it. Was unk_24B4.
-    s32 respawnKey;  // EVIDENCE: updateRace: this key (0x400) calls raceTrackRestart(FALSE), back to the last checkpoint. Was unk_24B8.
-    s32 restartKey;  // EVIDENCE: updateRace: this key (0x800) calls raceTrackRestart(TRUE), back to the start. Was unk_24BC.
-    s32 hornKey;  // EVIDENCE: updateRace: this key (0x100, PAD_BUTTON_R) plays the horn (carAudioPlayHorn). Was unk_24C0.
+    // EVIDENCE: updateRace: this key (0x400, PAD_BUTTON_X) calls raceTrackRestart(FALSE), back to the last checkpoint
+    //   (RaceState::restart makes it a full restart while no checkpoint is passed). Was unk_24B8.
+    //   Workbench session 20261217-122327: X pressed at f7552 -> updateRace's call at 0x01fffcb0 (this key's branch)
+    //   -> raceTrackRestart at f7552/7553; no checkpoint passed yet, so the car went back to the start.
+    s32 respawnKey;
+    // EVIDENCE: updateRace: this key (0x800, PAD_BUTTON_Y) calls raceTrackRestart(TRUE), back to the start. Was unk_24BC.
+    //   Workbench session 20261217-122327: Y pressed at f7563 -> updateRace's call at 0x01fffd3c (this key's branch).
+    s32 restartKey;
+    // EVIDENCE: updateRace: this key (0x100, PAD_BUTTON_R) plays the horn (carAudioPlayHorn). Was unk_24C0.
+    //   Workbench session 20261217-122327: R pressed at f7528 -> carAudioPlayHorn from updateRace (0x01fffde4).
+    s32 hornKey;
 
     RaceTrack();
     ~RaceTrack();
@@ -901,6 +909,9 @@ void raceTrackSetFollowedPlayer(RaceTrack* p, s32 a) {
 //   calls it. Was func_ov002_02115bac.
 //   Workbench session 20261123-000950: called by GhostSelectScreen::leave (f2815, before the race) and
 //   RaceResultScreen::startReplay (f6128); each time it ran raceTrackResetToStart and raceHudRestart.
+//   Sessions 20261217-122327 (GhostSelectScreen::leave, f7166) and -124749 (RaceResultScreen::startReplay, f8794,
+//   after the finish at f8676): the same two callers, the same two calls. The pause menu's "Restart" and the X/Y keys
+//   use raceTrackRestart instead (session 20261217-122327).
 void raceTrackResetWithHud(RaceTrack* p) {
     p->unk_24A8 = 1;
     raceTrackResetToStart(p);
@@ -1357,6 +1368,9 @@ void raceTrackSetDetailLevels(RaceTrack* p) {
 // EVIDENCE: updateRace calls it on respawnKey (a FALSE: the last checkpoint) and restartKey (a TRUE: the start)
 //   when the race state's canRestart allows it; it resets the cameras and car audio and calls the state's
 //   restart(a). Was func_ov002_021144d8.
+//   Workbench session 20261217-122327 (StadiumA1): three calls: PauseScreen::restartRace (pause menu "Restart", f7070),
+//   updateRace's respawnKey branch (X, 0x01fffcb0, f7552) and its restartKey branch (Y, 0x01fffd3c, f7563); each
+//   reset Chase1Camera/Chase2Camera and car audio and called RaceState::restart.
 void raceTrackRestart(RaceTrack* p, BOOL a) {
     if (p->state == 0) {
         return;

@@ -106,18 +106,23 @@ struct MenuItemLayout {
 //   pause, editor and save screens). update (0x020b8b00 object) runs updateScreen until goTo starts leaving, then waits
 //   for the fades and switches to the next screen (stateMachine->setNextState / 0x020935ac); updateScreen reads the
 //   menu's result: 1000 confirm (onItemChosen, then goTo the item's screen), 1001 back (onBack, then goTo the back
-//   screen), 1006/1007 up/down, an item's node (chooseItem), any other node (onButton).
+//   screen), 1006/1007 up/down, an item's node (chooseItem), any other result (onOtherResult).
 //   Slots (was vf7..vf27, overrides renamed with them): goTo vf7, onSelectionChanged vf8, onItemChosen vf9, onBack vf10,
-//   onConfirmNoItem vf11, onButton vf14, makeItems vf15, makeItemNodes vf16, chooseItem vf17, onItemsMade vf18,
+//   onConfirmNoItem vf11, onOtherResult vf14, makeItems vf15, makeItemNodes vf16, chooseItem vf17, onItemsMade vf18,
 //   topScreenBackground/topScreenPalette vf19/vf20 and bottomScreenBackground/bottomScreenPalette vf21/vf22
 //   (makeBackgrounds loads the first as the BG, the second as its palette, 0x020baafc; "Editor/Screen/PauseTopBG",
 //   "hud/screen/pausebottomscreen", "hud/screen/hud_palette8bit"), topScreenCells/bottomScreenCells vf23/vf24 (the
 //   cell files enter loads for screens 1/0: "FE/Cell/FrontEnd", "Editor/cell/EditorTop"), updateScreen vf25,
 //   makeMenus vf26 (load/enter: fills the two new menus), freeMenus vf27 (unload/leave). Was Unk_020bb914.
 //   Workbench session 20261123-000950 (race, pause/result screens): updateScreen ran 164 frames and called
-//   getTitleMenu and getItemMenu on each, and the base onButton on 163 of them: onButton gets every result that is
-//   not an item or 1000/1001/1006/1007, the "nothing happened" one included, so it runs most frames. onItemsMade ran
-//   from makeMenus (twice). onConfirmNoItem, topScreenCells and bottomScreenCells never ran in the sessions.
+//   getTitleMenu and getItemMenu on each, and the base onOtherResult on 163 of them: it gets every result that is
+//   not an item or 1000/1001/1006/1007, the "nothing happened" one (-1) included, so it runs most frames.
+//   EVIDENCE (onOtherResult, was onButton, vf14): the default case of updateScreen's switch on the menu's result;
+//   only SavedTrackScreen overrides it, for its sort and filter buttons' ids 0x1f4/0x1f6. Sessions 20261217-122327 and
+//   -124749 (pause and result screens): the base ran from updateScreen (0x020b9e18) 151 and 379 times, i.e. on
+//   nearly every frame of the screens, not only when a button was pressed. onItemsMade ran
+//   from makeMenus (twice). onConfirmNoItem, topScreenCells and bottomScreenCells never ran in the sessions
+//   (nor in recording R1's 20261217-121701..125958, front end tour, races, pause and result screens, editor).
 // NOTE: vf12, vf13: nothing in the base or the derived classes calls or overrides them.
 struct MenuScreen : GameState {
     u32 selected;  // the item the pad is on (0x020b8b6c). EVIDENCE: selected (updateScreen). Was unk_10.
@@ -164,7 +169,7 @@ struct MenuScreen : GameState {
     virtual void onConfirmNoItem();
     virtual void vf12();
     virtual void vf13();
-    virtual void onButton(s32 r);  // r: what the tree's update returned (not an item)
+    virtual void onOtherResult(s32 r);  // r: what the tree's update returned (not an item)
 #else
     // REVISIT: the base's small virtual functions are ARM copies at the start of its object (0x020b8b00..), the
     // copies of a vtable's inline functions; each of vf21..vf24 has a string pool of its own, as in-class functions
@@ -175,7 +180,7 @@ struct MenuScreen : GameState {
     virtual void onConfirmNoItem() {}
     virtual void vf12() {}
     virtual void vf13() {}
-    virtual void onButton(s32 r) {}
+    virtual void onOtherResult(s32 r) {}
 #endif
     virtual void makeItems(MenuItems* items, MenuItemLayout* p) = 0;
     virtual void makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
@@ -200,7 +205,7 @@ struct MenuScreen : GameState {
     virtual void updateScreen(int arg);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
-    // SavedTrackScreen::onButton calls the two (src/unk_020c70c0.cpp) before and after making the items again.
+    // SavedTrackScreen::onOtherResult calls the two (src/unk_020c70c0.cpp) before and after making the items again.
     // EVIDENCE: updateScrollArrows: sets the up/down arrows' sprites (38/40, 39/41) by whether there are items above
     //   or below the selected one. Was func_020b9bb8.
     void updateScrollArrows();

@@ -41,7 +41,7 @@ Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 int compareStrings(const char* a, const char* b);
 
 // Non-virtual functions of FrontEndMenuScreen (src/unk_ov003_0210f570.cpp, which declares them the same way). What
-// vf21 calls around vf25 and vf26 to fill the items again (as SavedTrackScreen::onButton's clearItems, updateScrollArrows).
+// vf21 calls around vf25 and vf26 to fill the items again (as SavedTrackScreen::onOtherResult's clearItems, updateScrollArrows).
 // REVISIT: C names; their real names (and whether they are members) are not known.
 void frontEndMenuScreenClearItems(FrontEndMenuScreen* p);
 void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* p);
@@ -120,7 +120,9 @@ void FrontEndSavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     showItemDetails(selected);
 }
 
-void FrontEndSavedTrackScreen::onButton(s32 r) {
+// The menu results FrontEndMenuScreen::updateScreen does not handle: the sort (0x1f4) and filter (0x1f6) buttons; the
+// rest (-1 among them) do nothing. Was onButton (see src/unk_ov003_0211fbb0.h).
+void FrontEndSavedTrackScreen::onOtherResult(s32 r) {
     switch (r) {
     case 0x1f4:
         sortOrder++;
@@ -145,7 +147,7 @@ void FrontEndSavedTrackScreen::onButton(s32 r) {
         break;
     case 0x1f6: {
         s32 k = (envFilter >> 2) & 7;
-        // REVISIT: <= 0 for the ROM's bgt (as in SavedTrackScreen::onButton); 0 is the lowest k can be.
+        // REVISIT: <= 0 for the ROM's bgt (as in SavedTrackScreen::onOtherResult); 0 is the lowest k can be.
         if (k <= 0) {
             k = 6;
         } else if (k == 6) {

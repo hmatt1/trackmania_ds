@@ -56,6 +56,8 @@ struct RowMtx43 {
 //   Workbench session 20261123-000950: RaceModeRace::update switched to it when the car crossed the finish line
 //   (f6010, RaceState::onFinishLine the same frame); its update ran f6011..6109 while Chase1Camera was inactive, and
 //   it was switched off again at f6128 (RaceResultScreen::startReplay -> raceTrackResetToStart).
+//   Session 20261217-124749 (StadiumA1 against gold): the same, setActive(TRUE) at the finish f8676 (RaceModeRace::update
+//   -> cameraManagerSwitchTo) and setActive(FALSE) at f8794 (RaceResultScreen::startReplay -> raceTrackResetWithHud).
 struct PullBackCamera : CameraController {
     RowMtx43 heldMatrix;  // EVIDENCE: the scene camera's matrix copied by setActive(TRUE), moved by update. Was unk_68.
     s32 delay;  // EVIDENCE: 0x19a at the start, less the frame's time each frame before the move. Was unk_98.

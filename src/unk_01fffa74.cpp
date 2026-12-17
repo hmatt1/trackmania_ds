@@ -58,7 +58,7 @@ struct RaceTrack {
     u8 unk_24A8[0x24b0 - 0x24a8];
     s32 respawnCount;
     s32 followedPlayer;  // See src/unk_ov002_021134b8.cpp. Was unk_24B4.
-    s32 respawnKey;  // the buttons of the three actions; see src/unk_ov002_021134b8.cpp. Was unk_24B8.
+    s32 respawnKey;  // the buttons of the three actions (X, Y, R; session 20261217-122327); see src/unk_ov002_021134b8.cpp. Was unk_24B8.
     s32 restartKey;  // See src/unk_ov002_021134b8.cpp. Was unk_24BC.
     s32 hornKey;  // See src/unk_ov002_021134b8.cpp. Was unk_24C0.
 };
@@ -198,6 +198,9 @@ static inline PlayerView* Unk_01fffa74_player(PlayerManagerView* players, s32 i)
 //   src/unk_020bdbf0.cpp, src/unk_020c4f64.cpp, src/unk_020cc8d8.cpp); it handles the restart keys
 //   (canRestart, 0x021144d8), then updates the input, the recordings, the cars (updateCars), the players (0x02120084:
 //   every player's update), the camera (cameraManagerUpdate) and the HUD. Was func_01fffa74.
+//   Workbench session 20261217-122327 (StadiumA1, recording R1): X -> raceTrackRestart from 0x01fffcb0 (respawnKey,
+//   f7552), Y -> from 0x01fffd3c (restartKey, f7563), R -> carAudioPlayHorn from 0x01fffde4 (hornKey, f7528); L did
+//   nothing here.
 extern "C" void updateRace(RaceTrack* p, int arg) {
     if (p->loadError != 0) {
         brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);

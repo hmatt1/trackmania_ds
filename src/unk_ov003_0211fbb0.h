@@ -149,8 +149,8 @@ struct FrontEndMenuItemNodes {
 // EVIDENCE: FrontEndMenuScreen: the front-end screens with a menu of items (50 classes); updateScreen (0x0210f570
 //   object) reads the menu's result as MenuScreen::updateScreen does: 1000 confirm (onItemChosen, then goTo the
 //   item's screen; onConfirmNoItem on an empty list), 1001 back (onBack, then goTo the back screen), 1006/1007
-//   up/down, an item's node (chooseItem), another node (onButton); onSelectionChanged when the selection moves.
-//   Slots (was vf15..vf26): chooseItem vf15, onConfirmNoItem vf16, onButton vf21, onSelectionChanged vf22,
+//   up/down, an item's node (chooseItem), any other result (onOtherResult); onSelectionChanged when the selection moves.
+//   Slots (was vf15..vf26): chooseItem vf15, onConfirmNoItem vf16, onOtherResult vf21 (was onButton), onSelectionChanged vf22,
 //   onItemChosen vf23, onBack vf24, makeItems vf25, makeItemNodes vf26. Was Unk_ov003_0211113c.
 // EVIDENCE: onLButton/onRButton (were vf17/vf18, overrides renamed with them): updateScreen calls them on the menu
 //   results 1004/1005, the ids of UiSpriteTable's L and R buttons (makeButton keys PAD_BUTTON_L/PAD_BUTTON_R); the
@@ -191,12 +191,16 @@ struct FrontEndMenuScreen : FrontEndScreen {
     virtual void vf19() {}  // 0x020c5d8c
     virtual void vf20() {}  // 0x020c5d90
     // A key's code (0x1f4..0x1f6) from the bottom screen's nodes (FrontEndSavedTrackScreen's sort and filter buttons).
-    virtual void onButton(s32 r) {}  // 0x020cf98c
+    // EVIDENCE: onOtherResult (was onButton): updateScreen's default case, every menu result that is not an item or
+    //   1000..1007, -1 (nothing) included. Session 20261217-121701 (front end tour): the base ran 9625 times from
+    //   updateScreen (0x02110646, f3689..17330) and FrontEndSavedTrackScreen's 1270 times (f9329..18423), though its
+    //   sort/filter work ran only at f18125 and f18190.
+    virtual void onOtherResult(s32 r) {}  // 0x020cf98c
     virtual void onSelectionChanged(int i) {}                // 0x021004c4
     virtual BOOL onItemChosen(int i) { return TRUE; }  // 0x020cf990
     virtual BOOL onBack() { return TRUE; }       // 0x020c5d94
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) = 0;
-    // 0x0210f948: makes the items' nodes (FrontEndSavedTrackScreen::onButton calls it again after sorting).
+    // 0x0210f948: makes the items' nodes (FrontEndSavedTrackScreen::onOtherResult calls it again after sorting).
     virtual void makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
@@ -211,7 +215,7 @@ struct FrontEndSavedTrackName {
 // The list of the saved tracks (savedTracks's records), the twin of the main module's SavedTrackScreen
 // (src/unk_020c846c.h); its own object is src/unk_ov003_0211ec74.cpp. Constructor 0x0211fbb0 (its argument is the
 // index, as GameState's), destructor 0x0211f900. The items are sorted by name, by name backwards or by date
-// (sortOrder, onButton's key 0x1f4) and filtered by environment (envFilter, key 0x1f6); showItemDetails shows the chosen
+// (sortOrder, onOtherResult's key 0x1f4) and filtered by environment (envFilter, key 0x1f6); showItemDetails shows the chosen
 // one's details.
 // EVIDENCE: FrontEndSavedTrackScreen: the list of the saved tracks (name, environment and mode, date, blocks of the
 //   chosen one), twin of SavedTrackScreen. showItemDetails (was vf28) fills the four detail texts for item i
@@ -233,7 +237,7 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void onButton(s32 r);
+    virtual void onOtherResult(s32 r);
     virtual void onSelectionChanged(int i);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual int vf27() = 0;

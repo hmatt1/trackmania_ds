@@ -787,7 +787,7 @@ _ZN24FrontEndSavedTrackScreen9makeItemsEPSt6vectorI16FrontEndMenuItemSaIS1_EEP22
 _ZN24FrontEndSavedTrackScreen8addEntryEPSt6vectorI16FrontEndMenuItemSaIS1_EEii kind:function(thumb,size=0xd8) addr:0x0211ee2c
 _ZN24FrontEndSavedTrackScreen15showItemDetailsEm kind:function(thumb,size=0x1d0) addr:0x0211ef04
 _ZN24FrontEndSavedTrackScreen18onSelectionChangedEi kind:function(thumb,size=0xe) addr:0x0211f0d4
-_ZN24FrontEndSavedTrackScreen8onButtonEl kind:function(thumb,size=0x284) addr:0x0211f0e4
+_ZN24FrontEndSavedTrackScreen13onOtherResultEl kind:function(thumb,size=0x284) addr:0x0211f0e4
 _ZN24FrontEndSavedTrackScreen9makeMenusE7Unk_PtrI4MenuES2_ kind:function(thumb,size=0x40e) addr:0x0211f368
 _ZN24FrontEndSavedTrackScreen5leaveEi kind:function(thumb,size=0x170) addr:0x0211f778
 _ZN24FrontEndSavedTrackScreen5enterEi kind:function(thumb,size=0x16) addr:0x0211f8e8
