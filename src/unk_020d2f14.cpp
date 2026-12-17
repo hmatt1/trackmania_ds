@@ -41,7 +41,7 @@ extern UiSpriteTable* uiSpriteTable;
 int compareStrings(const char* a, const char* b);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 MenuNode* makeAButton(UiSpriteTable* p, int i);
 OnScreenKeyboard* makeKeyboard(UiSpriteTable* p, int i);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
@@ -52,12 +52,12 @@ void keyboardSetLocked(OnScreenKeyboard* p, int v);
 char keyboardGetChar(OnScreenKeyboard* p, s32 key);
 
 // the message box (overlay 3, Thumb)
-void messageScreenSetLine2ByName(const char* s);
+void messageScreenSetLine2ByName(const char* name);
 void messageScreenShowLine2(int v);
-void messageScreenSetLine1ByName(const char* s);
+void messageScreenSetLine1ByName(const char* name);
 void messageScreenShowLine1(int v);
 void messageScreenShowText(int v);
-void messageScreenSetTitleByName(const char* s);
+void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int v);
 }
 // 0x020cb6e4 (ARM, src/unk_020caeec.cpp) makes the keyboard's node.

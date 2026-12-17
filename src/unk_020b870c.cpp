@@ -39,9 +39,9 @@ void raceHudSetGhostChoice(RaceHud* p, u32 i);
 void raceHudHideBottom(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
 void raceTrackResetWithHud(RaceTrack* p);
-void playerManagerStartAll(PlayerManager* p);
-void cameraManagerSetSwitchEnabled(void* p, int a);
-void cameraManagerSwitchTo(void* p, int a, int b);
+void playerManagerStartAll(PlayerManager* self);
+void cameraManagerSetSwitchEnabled(void* self, int allow);
+void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
 }
 
 // ---- the unit ----

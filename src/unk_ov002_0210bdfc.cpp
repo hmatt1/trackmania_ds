@@ -150,10 +150,10 @@ struct SprayEmitter : virtual RefCounted {};
 struct FineSmokeEmitter : virtual RefCounted {};
 
 extern "C" {
-void sprayEmitterReset(SprayEmitter* p);
-void fineSmokeEmitterReset(FineSmokeEmitter* p);
-void fineSmokeEmitterUpdate(FineSmokeEmitter* p, PlayerCarVec v, BOOL on);
-VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* p);
+void sprayEmitterReset(SprayEmitter* self);
+void fineSmokeEmitterReset(FineSmokeEmitter* self);
+void fineSmokeEmitterUpdate(FineSmokeEmitter* self, PlayerCarVec vel, BOOL on);
+VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self);
 // REVISIT: the emitter's constructor (src/unk_ov002_0210b578.cpp) by its symbol name, called on raw memory as the
 // ROM does; the class here is only a view of it.
 FineSmokeEmitter* _ZN16FineSmokeEmitterC1Ev(void* p);
@@ -277,7 +277,7 @@ static inline RefPtr<VisualShader>& matOf(Visual3d* v) {
 // ---- the car ----
 
 // EVIDENCE: the class of Player::car (src/unk_ov002_02110e00.h has the players' view of it under this name): what
-//   playerCarList->func_020aa4fc makes for each player; it shows the car (body lods "Cars/<name>/<variant>/lod<n>",
+//   playerCarList->createCar makes for each player; it shows the car (body lods "Cars/<name>/<variant>/lod<n>",
 //   wheels, hubs, shadow, spray and fine smoke, the network name tag). Was Unk_0210d6a4.
 struct PlayerCar : RefCounted {
     // EVIDENCE: the constructor's player (the PlayerView whose index playerCarUpdate reads). Was unk_08.

@@ -6,7 +6,7 @@
 // (setSlot, slot). Its vf25 makes three items: "ProfilePlayButton" (screen 5), "ProfileBackupButton" (0x90,
 // or 0x98 when no profile is free) and "ProfileEraseButton" (0xd), back to 0x90; vf8 shows the profile's name, its
 // coins ("[%uc]") and its medal counts (drawMedalCounts at profileMedalCountsPos); vf23 on play makes the profile
-// the current one (with its language), on backup copies it to the first free profile (func_02042568), on erase tells
+// the current one (with its language), on backup copies it to the first free profile (SaveTables::copyProfile), on erase tells
 // the delete data screen which profile (deleteDataScreenSetTarget). vf3 entered from the name entry (8) marks the profile
 // as named and gives it the texts' language.
 // The object starts with the copies of its inline functions (D1, vf10, vf11, D0), then its Thumb functions in the

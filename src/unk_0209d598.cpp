@@ -23,8 +23,8 @@
 u32 recordingBufferSize = 0x1e000;
 
 // EVIDENCE: makes and keeps the race's CarRecordings (newRecording; the ghost player's load takes one), the one being
-//   written (unk_10, which LocalPlayer::setFinishTime and localPlayerPassCheckpoint fill) and the last race's (unk_14,
-//   which a ghost with index -1 plays), and the shared write buffer (unk_0C). Was Unk_020ffc60.
+//   written (currentRecording, which LocalPlayer::setFinishTime and localPlayerPassCheckpoint fill) and the last
+//   race's (lastRecording, which a ghost with index -1 plays), and the shared write buffer (sharedBuffer). Was Unk_020ffc60.
 struct RecordingManager {
     std::vector<Unk_Ptr<CarRecording> > recordings;  // EVIDENCE: every CarRecording newRecording made. Was unk_00.
     u8* sharedBuffer;  // EVIDENCE: allocBuffer's recordingBufferSize bytes; getSharedBuffer returns it. Was unk_0C.

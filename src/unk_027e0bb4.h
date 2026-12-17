@@ -84,8 +84,8 @@ struct PlayerManager {
 extern "C" {
 extern PlayerManager* playerManager;
 
-PlayerView* playerManagerGetLocalPlayer(PlayerManager* p);
-PlayerView* playerManagerGetGhost(PlayerManager* p, u32 i);
+PlayerView* playerManagerGetLocalPlayer(PlayerManager* self);
+PlayerView* playerManagerGetGhost(PlayerManager* self, u32 i);
 }
 
 #endif

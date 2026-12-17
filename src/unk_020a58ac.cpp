@@ -50,7 +50,8 @@ extern "C" s32 framesPerSecond;
 
 // .data 0x020e1e68 (0x333): the cap of the wheels' turn that 0x020a25a8 gives overlay 2's object.
 // EVIDENCE: the same cap (+-0x333) on the turn CarPhysics gives playerCar->wheelStep (speed * 0x44 / the front wheel's
-//   radius). Was data_020e1e68.
+//   radius). The same 0x333 cap as maxWheelSpin (src/unk_020a0350.cpp, ITCM), which CarWheel::spin uses on the
+//   wheels' own rotation. Was data_020e1e68.
 fx32 maxWheelStep = 0x333;
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi); src/unk_02046e5c.cpp has the same helper.

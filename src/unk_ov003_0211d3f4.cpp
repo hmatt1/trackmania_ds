@@ -62,7 +62,7 @@ void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r)
 // backgroundFader's functions (overlay 3, ARM)
 void updateBackgroundFades(BackgroundFader* o);
 void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int n);
+void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 // REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the

@@ -27,7 +27,7 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 
 // the record number of the track being sent (the send track screen's object, 0x0210844c, reads it)
 extern s32 trackToSendRecord;

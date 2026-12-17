@@ -448,17 +448,19 @@ u8 NetworkGame::isSynced() {
     return barriers.update(6);
 }
 
-// The shift of each of a player's three bytes in playerCars (by RaceSetup::unk_20). 0x020404ac has the same table
+// The shift of each environment's byte in a player's playerCars word (indexed by RaceSetup::environment). 0x020404ac has the same table
 // as a local array; 0x0204037c copies this one. Guess: an anonymous local in both puts 0x0204037c's first in .rodata
 // (the later-compiled one comes first), and the ROM has 0x020404ac's first; a constant defined before the functions
 // comes after them.
-// EVIDENCE: the shift of each of a player's three bytes in playerCars (0, 8, 16). Was Unk_020da120.
-struct PlayerByteShifts {
+// EVIDENCE: the shift (0, 8, 16) of each environment's car byte in playerCars: setupRace indexes it by
+//   raceSetup->environment and passes the byte to raceSetupSetPlayerCar(s, i, s->environment, v). Was Unk_020da120,
+//   then PlayerByteShifts.
+struct EnvironmentByteShifts {
     u32 v[3];
 };
 // REVISIT: guessed shape (a file-level constant, so .rodata comes out in the ROM's order); the original may have had
 // a local array in both functions.
-static const PlayerByteShifts s_shifts = {{0, 8, 16}};
+static const EnvironmentByteShifts s_shifts = {{0, 8, 16}};
 
 void NetworkGame::setupRace(BOOL a) {
     for (int i = 0; i < 4; i++) {
@@ -531,7 +533,7 @@ void NetworkGame::setupPlayerCars() {
     for (u32 i = 0; i < s->playersSize; i++) {
         u32 v = i;
         if (inNetworkGame) {
-            PlayerByteShifts sh = s_shifts;
+            EnvironmentByteShifts sh = s_shifts;
             u32* shifts = sh.v;
             v = (playerCars[i] >> shifts[s->environment]) & 0xff;
         }

@@ -70,12 +70,12 @@ void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
 void raceHudRestart(RaceHud* p, u8 a);
 void hudTimerStop(HudTimer* p);
 void hudTimerClearBlinkAndHold(HudTimer* p);
-void cameraManagerSetSwitchEnabled(void* p, int a);
-s32 cameraManagerGetMainKind(void* p);
-void cameraManagerSwitchTo(void* p, int a, int b);
-void carAudioFadeOut(CarAudio* p, int a);
-void playerManagerStartAll(PlayerManager* p);
-void playerManagerResetAll(PlayerManager* p);
+void cameraManagerSetSwitchEnabled(void* self, int allow);
+s32 cameraManagerGetMainKind(void* self);
+void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
+void carAudioFadeOut(CarAudio* self, int frames);
+void playerManagerStartAll(PlayerManager* self);
+void playerManagerResetAll(PlayerManager* self);
 }
 
 // ---- the unit ----

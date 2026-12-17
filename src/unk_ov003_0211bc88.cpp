@@ -17,7 +17,7 @@
 
 // EVIDENCE: MenuState: what the front-end menus chose, read back by StartRaceState::enter (state 0x5b) to set the
 //   race up: raceSetupSetRace(raceMode, track, difficulty, environment, timeOfDay), networkGame's tracks from
-//   tracks[0..trackCount), raceSetup's unk_30/34/38 from timeLimit/tries/playerCount. Was Unk_027e0c00.
+//   tracks[0..trackCount), raceSetup's timeLimit/tries/playerCount from MenuState's. Was Unk_027e0c00.
 struct MenuState {
     // EVIDENCE: MainMenuScreen::onItemChosen stores item i + 1 (1 "SoloButton", 2 "EditorButton", 3 "NetworkButton",
     //   4 shop, 5 profile, 6 options); StartRaceState: 1 a single player race, 2 the editor's (mode 6), 3 a network or
@@ -32,10 +32,10 @@ struct MenuState {
     // EVIDENCE: the chosen challenge (ChallengeSelectScreen), saved track (LoadChallengeScreen) or, in the multiplayer
     //   setups, the order of the tracks (0 sorted, 1 random, 2 select); raceSetupSetRace's a. Was unk_14.
     s32 track;
-    s32 timeLimit;  // EVIDENCE: HotSeatSetupScreen stores 60..360 s (fx32); raceSetup->unk_30. Was unk_18.
-    s32 tries;      // EVIDENCE: HotSeatSetupScreen stores 1..10 ("tries"); raceSetup->unk_34. Was unk_1C.
+    s32 timeLimit;  // EVIDENCE: HotSeatSetupScreen stores 60..360 s (fx32); raceSetup->timeLimit. Was unk_18.
+    s32 tries;      // EVIDENCE: HotSeatSetupScreen stores 1..10 ("tries"); raceSetup->tries. Was unk_1C.
     s32 unk_20;     // NOTE: no accessor; only the constructor writes it.
-    s32 playerCount;  // EVIDENCE: HotSeatPlayersScreen stores 2..8; raceSetup->unk_38 (the players). Was unk_24.
+    s32 playerCount;  // EVIDENCE: HotSeatPlayersScreen stores 2..8; raceSetup->playerCount. Was unk_24.
     // EVIDENCE: TimeOfDayMenuScreen stores 0..2 (sunrise, day, sunset; the constructor 2), LoadChallengeScreen the
     //   saved track's timeOfDay; raceSetupSetRace's d. Was unk_28.
     s32 timeOfDay;

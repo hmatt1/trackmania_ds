@@ -26,7 +26,7 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,

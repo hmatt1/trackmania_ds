@@ -159,9 +159,9 @@ extern SoundEffectNames* soundEffectNames;
 extern UiFactory* uiFactory;
 extern CarAudio* carAudio;
 
-void carAudioUpdate(CarAudio* p, MtxFx43* mtx);
-void carAudioUnload(CarAudio* p);
-void carAudioLoad(CarAudio* p);
+void carAudioUpdate(CarAudio* self, MtxFx43* mtx);
+void carAudioUnload(CarAudio* self);
+void carAudioLoad(CarAudio* self);
 
 void audioManagerPlayMusic(AudioManagerImpl* self, s32 track, fx32 fadeSeconds);
 void audioManagerFadeOut(AudioManagerImpl* self, VolumeFade* fade, fx32 seconds);

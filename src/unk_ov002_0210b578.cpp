@@ -23,9 +23,9 @@ extern "C" ObjectPool particlePool;
 
 struct TrackScene {
     u8 unk_00[0x3c];
-    fx32 diffuseR;  // material0Diffuse's red. See src/unk_ov002_02120bf4.cpp. Was unk_3C.
-    fx32 diffuseG;  // Was unk_40.
-    fx32 diffuseB;  // Was unk_44.
+    // See src/unk_ov002_02120bf4.cpp (TrackScene::material0Diffuse), read as r, g, b. Was unk_3C, then diffuseR (r).
+    //   Was unk_40, then diffuseG (g). Was unk_44, then diffuseB (b).
+    FxColor material0Diffuse;
 };
 
 extern "C" TrackScene* trackScene;
@@ -143,9 +143,9 @@ static inline GXRgb makeColor(fx32 r, fx32 g, fx32 b) {
 
 FineSmokeEmitter::FineSmokeEmitter() : nextParticle(0), spawnCounter(0), liveMask(0) {
     TrackScene* env = trackScene;
-    fx32 r = env->diffuseR;
-    fx32 g = env->diffuseG;
-    fx32 b = env->diffuseB;
+    fx32 r = env->material0Diffuse.r;
+    fx32 g = env->material0Diffuse.g;
+    fx32 b = env->material0Diffuse.b;
     fx32 d = 0;
     if (r >= g && r >= b) {
         d = FX32_ONE - r;

@@ -11,8 +11,7 @@
 // to 0x41. In a network game that has changed or ended it goes to 0x3c.
 // The object starts with the copies of the inline functions (D1, vf10, vf11, D0), then its Thumb functions in the
 // reverse of their order here.
-// See docs/2026-12-10_object_ov003_02115fec_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_02115fec_notes.md.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
@@ -33,7 +32,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 MenuNode* makeAButton(UiSpriteTable* p, int i);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 

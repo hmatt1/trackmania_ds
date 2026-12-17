@@ -2,9 +2,10 @@
 //
 // TriggerBox (vtable 0x020e1f80, one slot): a matrix (matrix), what mtxInvert43 makes of a copy of it (inverse;
 // src/unk_020567e0.cpp describes it as an inverse) and half the lengths of its first three rows (halfX..halfZ).
-// Its slot hands the matrix to debugDraw's func_0205af28; isInside tells whether a point, taken through
+// Its slot hands the matrix to debugDraw's addBox; isInside tells whether a point, taken through
 // inverse, lies within -0x800..0x800 on each axis. Overlay 2 calls the other functions. They come in the reverse of
-// their order here. Names are placeholders.
+// their order here. Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a
+// thing is for.
 #include <nitro.h>
 
 #include "unk_020f5728.h"

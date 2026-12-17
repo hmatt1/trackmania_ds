@@ -2,8 +2,8 @@
 // 0x021242c0 C2, destructors 0x02124204 D2, 0x02124224 D0, 0x0212424c D1, vtable 0x0212dcd0; its code is
 // src/unk_ov002_02123a88.cpp). The track editor (TrackEditor, 0x020986dc) creates it or, in a puzzle, the derived
 // PuzzleTestDrive (src/unk_020b1070.cpp) as its testDrive. Its fields start in
-// RaceState's tail padding (0x46). vf3 and vf7 are empty inlines whose copies the ROM has at 0x020b1070 and
-// 0x020b1074; vf11 (return restartAllowed) is 0x020986fc. No instruction-mode pragmas: the including file chooses.
+// RaceState's tail padding (0x46). enter and vf7 are empty inlines whose copies the ROM has at 0x020b1070 and
+// 0x020b1074; canRestart (returns restartAllowed) is 0x020986fc. No instruction-mode pragmas: the including file chooses.
 #ifndef UNK_OV002_0212426C_H
 #define UNK_OV002_0212426C_H
 
@@ -30,8 +30,11 @@ struct EditorTestDrive : RaceState {
     virtual BOOL canRestart();
     virtual void startTestDrive();
 
-    u8 restarted;   // set: restarted. EVIDENCE: update sets it when START ends a test from a piece; TrackEditor reads
-                    //   it. Was unk_46.
+    u8 backToEditor;  // set: the drive is over, back to the editor. EVIDENCE: written by update when START ends a
+                      //   drive from a piece, and by TrackEditor (src/unk_020986dc.cpp) back from 0x50/0x56 with
+                      //   endTestDrive, from PuzzleResultScreen 0x2c and from EditorTestResultScreen 0x2d (cleared
+                      //   when 0x2c ends a replay); TrackEditor's update stops testDriving when it is set. Was unk_46,
+                      //   then restarted (a wrong name: nothing restarts).
     u8 endHandled;  // set: the end of the race was handled. EVIDENCE: update stops the player once. Was unk_47.
     u8 hasStart;    // set: startPos holds a place to start from (editorTestDriveSetStart). EVIDENCE: restart drops
                     //   the car there. Was unk_48.

@@ -43,8 +43,8 @@ struct MessageQueueArrays {
 
 // The list's iterator (vtable 0x020df420).
 // EVIDENCE: the iterator erase returns. Was Unk_020df420.
-// EVIDENCE (slots): as SlotListIter's (src/unk_020f5720.h): next steps once, advance n + 1 times, get returns the
-//   entry. Were vf0, vf1, vf2.
+// EVIDENCE (slots): as SlotListIter's (src/unk_020f5720.h): next steps once, advance n + 1 times (both return an
+//   iterator one entry past where they stepped to), get returns the entry. Were vf0, vf1, vf2.
 struct MessageQueueIter {
     s16 index;  // See src/unk_020f5720.h (SlotListIter). Was unk_04.
     MessageQueueArrays* slots;  // See src/unk_020f5720.h. Was unk_08.
@@ -492,9 +492,9 @@ WMDataSharingInfo sharingInfo ATTRIBUTE_ALIGN(32);
 struct SystemSendPool : BufferPool<8> {
     u32 unk_1008;
 };
-// EVIDENCE: the buffers of sendSystemMessage (port 0xf; Was data_020f95c0), send's port 4 (data_020f6a80) and port 0xe
-//   (data_020f85a0) sends, WM_Initialize's system buffer (WM_SYSTEM_BUF_SIZE; data_020f76a0) and onDataReceived's
-//   copies (data_020fa5e0).
+// EVIDENCE: the buffers of sendSystemMessage (port 0xf), send's port 4 sends, WM_Initialize's system buffer
+//   (WM_SYSTEM_BUF_SIZE), send's port 0xe sends and onDataReceived's copies. Were data_020f95c0, data_020f6a80,
+//   data_020f76a0, data_020f85a0, data_020fa5e0.
 SystemSendPool systemSendPool ATTRIBUTE_ALIGN(32);
 BufferPool<6> port4SendPool ATTRIBUTE_ALIGN(32);
 u8 wmSystemBuffer[WM_SYSTEM_BUF_SIZE] ATTRIBUTE_ALIGN(32);

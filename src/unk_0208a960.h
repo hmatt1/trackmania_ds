@@ -145,7 +145,7 @@ struct Unk_Ptr {
 
 // REVISIT: what Menu::getSelectedNode returns (the node the pad is on): a counted pointer whose destructor
 // decrements the count through the pointer's slot read again as a base pointer, and tests it (and deletes the object)
-// through the value passed in. Both callers (the base screen's vf25 0x020b9ca4, the editor's settings' vf4
+// through the value passed in. Both callers (the base screen's vf25 0x020b9ca4, the editor's settings' update
 // 0x020c41f6) read the node's id and release it at once, and there the ROM tests and counts through the first read
 // of the pointer and decrements through a second. Unk_Ptr's own release reads the pointer once there; no way of
 // writing it with the pointer's own type gives the ROM's two reads, the cast does. As Unk_Ptr's destructor the same
@@ -210,9 +210,9 @@ struct UiFactory {
     UiSpriteEntry* spriteEntries;  // EVIDENCE: the UI sprite table (getSpriteEntry). Was unk_18.
     u32 spriteEntryCount;  // EVIDENCE: 162. Was unk_1C.
     u8 soundsOn;  // EVIDENCE: the nodes play their sounds only while set (src/unk_0203d16c.cpp sets it with the sound switch). Was unk_20.
-    NameId<SoundNames> selectSound;  // EVIDENCE: the "MENU_SELECT" name (src/unk_0203d16c.cpp copies SoundEffectNames::unk_24). Was unk_24.
-    NameId<SoundNames> backSound;  // EVIDENCE: "MENU_BACK" (SoundEffectNames::unk_28); the B button's. Was unk_28.
-    NameId<SoundNames> moveSound;  // EVIDENCE: "MENU_MOVE" (SoundEffectNames::unk_20). Was unk_2C.
+    NameId<SoundNames> selectSound;  // EVIDENCE: the "MENU_SELECT" name (src/unk_0203d16c.cpp copies SoundEffectNames::menuSelect). Was unk_24.
+    NameId<SoundNames> backSound;  // EVIDENCE: "MENU_BACK" (SoundEffectNames::menuBack); the B button's. Was unk_28.
+    NameId<SoundNames> moveSound;  // EVIDENCE: "MENU_MOVE" (SoundEffectNames::menuMove). Was unk_2C.
 
     UiFactory();
 };

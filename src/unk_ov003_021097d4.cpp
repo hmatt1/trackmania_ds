@@ -4,12 +4,11 @@
 // The options menu (OptionsMenuScreen, 0xec bytes, screen 6): its vf25 makes six items ("OptionsLangSelectButton"
 // leading to 7, "OptionsControlOptionsButton" 10, "OptionsDisplayOptionsButton" 0xb, "OptionsSoundButton" 9,
 // "OptionsCreditsButton" 0x53, "DeleteCustomButton" 0xd), six shown, the first at y 7, step 26, back to screen 5 (the
-// main menu); its vf8 adds the title "OptionsMenuTitle"; its vf24 refuses to leave while the save tables' func_02041c40
+// main menu); its vf8 adds the title "OptionsMenuTitle"; its vf24 refuses to leave while the save tables' isDirty
 // is true, as the profile menu's. Leaving for the language select (7) it keeps the language (languageBefore); leaving for the
 // delete data screen (0xd) it tells it what to delete. The object starts with the copies of its inline functions (D1,
 // vf10, vf11, D0), then its Thumb functions in the reverse of their order here.
-// See docs/2026-12-10_object_ov003_021097d4_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_021097d4_notes.md.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
@@ -51,7 +50,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
 void audioManagerPlayMusic(AudioManager* self, s32 track, fx32 fadeSeconds);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 void saveScreenStart(int a, int b, int c, int d);
 
 // REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd (its 0xf0,

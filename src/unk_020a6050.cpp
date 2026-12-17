@@ -2,7 +2,7 @@
 //
 // Trigger (src/unk_020a6154.h): its constructor, the three slots it implements and three setters of its fields
 // that other files call. The functions come in the reverse of their order here, after the destructor's copies.
-// Names are placeholders.
+// Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include "unk_020a6154.h"
 
 #include <nitro/code32.h>

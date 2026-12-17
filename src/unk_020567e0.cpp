@@ -4,7 +4,6 @@
 // - mtxInvert43: invert 4x3 matrix with pre-scaling
 // - mtxInterpolate43: interpolate two 4x3 matrices with scale interpolation and Gram-Schmidt orthonormalization
 // - mtxLookAt (ITCM): mtxBasisFromDirection for a point to look at (row 2 from pos towards target)
-// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 
 #include <nitro.h>
 

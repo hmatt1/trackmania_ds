@@ -4,7 +4,6 @@
 // MenuScreen (src/unk_020bb914.h). Its vf15 adds two items ("YesButtonText", "NoButtonText"), its vf26 adds the
 // text "ExitConfirm" to the tree. The functions come in the reverse of their order here, after the destructor's
 // copies.
-// Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 

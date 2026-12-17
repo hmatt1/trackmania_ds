@@ -4,8 +4,8 @@
 //
 // OverwriteQueryScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x77), derived from
 // MenuScreen (src/unk_020bb914.h). Its vf15 adds two items ("CustomDataDeleteButton", "CustomDataOverwriteButton");
-// its vf26 adds the title "CustomDataOverwriteTitle", the texts func_020cd380 makes ("CustomDataBlocks" with the count
-// overlay 2 keeps, "CustomDataAvailableBlocks" with freeSlotCount's count) and, once func_020cd4c8 has set it up, the
+// its vf26 adds the title "CustomDataOverwriteTitle", the texts OverwriteQueryScreen::makeBlockTexts makes ("CustomDataBlocks" with the count
+// overlay 2 keeps, "CustomDataAvailableBlocks" with freeSlotCount's count) and, once OverwriteQueryScreen::setEntry has set it up, the
 // texts of one saved entry (its "CustomDataBlocks", "CustomDataLastUpdate" with the date and time, and its
 // environment and "RaceMode"). vf9 sets the texts of the base object's question ("CustomDataDeleteConfirm",
 // "CustomDataOverwriteConfirm"). The copies of its inline functions come first (D1, the inline virtual functions,
@@ -40,7 +40,7 @@ extern RaceTrackView* raceTrack;
 
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);

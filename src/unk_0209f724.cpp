@@ -3,7 +3,7 @@
 //
 // HudBacking, a particle system (ParticleSystem, src/unk_02077390.h) that has no particles: under an
 // orthographic projection it draws up to four textured quads, one for each of its flags. The functions come in the
-// reverse of their order here. Names are placeholders except where the code shows what a thing is.
+// reverse of their order here.
 #include <nitro.h>
 
 #include "unk_02077390.h"

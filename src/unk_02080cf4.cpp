@@ -2,8 +2,8 @@
 //
 // The pool of PooledString's names (src/unk_020069b8.h): 0x4000 bytes made on first use, cut into blocks of 8-byte
 // units, each with a header word (its size, the previous block's size, a flag for the last block and one for a block
-// in use) and the name after it. func_02080e9c takes the first free block big enough (func_02080dd8 cuts it),
-// func_02080cf4 gives it back and joins it with free neighbours. The object's functions come in the reverse of their
+// in use) and the name after it. PooledString::allocate takes the first free block big enough (PooledString::useBlock cuts it),
+// PooledString::free gives it back and joins it with free neighbours. The object's functions come in the reverse of their
 // order here.
 #include <nitro.h>
 

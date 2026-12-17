@@ -7,8 +7,7 @@
 // "CustomRaceButton" (0x68 while a saved custom track is in use, else 0x98). Choosing a locked one (vf15/vf16) shows
 // a message box; vf23 stores the game mode in the menu state (1 race, 8 platform, 7 puzzle, 3 quick race; custom race:
 // 1 and the difficulty 6, unless it leads to 0x98).
-// See docs/2026-12-10_object_ov003_02103f74_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_02103f74_notes.md.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
@@ -28,7 +27,7 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 extern SavedTracks* savedTracks;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 
 // the progression tables' (src/unk_020bc444.cpp): the platform and puzzle modes are open
 BOOL isPlatformModeOpen(Progression* p);
@@ -39,11 +38,11 @@ void menuStateSetDifficulty(MenuState* o, int v);
 void menuStateSetRaceMode(MenuState* o, s32 v);
 
 // the message box (overlay 3, Thumb)
-void messageScreenSetLine2ByName(const char* s);
+void messageScreenSetLine2ByName(const char* name);
 void messageScreenShowLine2(int v);
-void messageScreenSetLine1ByName(const char* s);
+void messageScreenSetLine1ByName(const char* name);
 void messageScreenShowLine1(int v);
-void messageScreenSetTitleByName(const char* s);
+void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int v);
 }
 

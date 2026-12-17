@@ -80,7 +80,8 @@ struct ProfileView {
 };
 
 // What cameraManager points to (overlay 2's); 0x0211dc34 gives one of its parts.
-// EVIDENCE: a view of CameraController (cameraManagerGetCamera's result). Was Unk_027e0bac_Part.
+// EVIDENCE: a view of CameraController (cameraManagerGetCamera's result; its slot reset 6, the rest left as slot
+//   numbers). Was Unk_027e0bac_Part.
 struct CameraControllerView {
     virtual void vf0();
     virtual void vf1();
@@ -88,7 +89,7 @@ struct CameraControllerView {
     virtual void vf3();
     virtual void vf4();
     virtual void vf5();
-    virtual void vf6();
+    virtual void reset();
 };
 
 struct CameraManager {
@@ -103,8 +104,8 @@ extern UiFactory* uiFactory;
 extern CameraManager* cameraManager;
 
 u32 isPlatformModeOpen(Progression* p);
-void playerManagerStartAll(PlayerManager* p);
-CameraControllerView* cameraManagerGetCamera(CameraManager* p, int i);
+void playerManagerStartAll(PlayerManager* self);
+CameraControllerView* cameraManagerGetCamera(CameraManager* self, int i);
 
 void updateRace(RaceTrack* p, int arg);
 
@@ -126,7 +127,7 @@ extern CarAudio* carAudio;
 extern CarRumble* carRumble;
 
 void carRumbleDisable(CarRumble* p);
-void carAudioReset(CarAudio* p);
+void carAudioReset(CarAudio* self);
 void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
 
 BOOL isLocked(Progression* p, s32 mode, s32 a, s32 b, s32 c);
@@ -939,8 +940,8 @@ void RaceResultScreen::startReplay() {
             r->replayMode = 1;
             raceTrackResetWithHud(r);
             playerManagerStartAll(pl);
-            cameraManagerGetCamera(x, 1)->vf6();
-            cameraManagerGetCamera(x, 2)->vf6();
+            cameraManagerGetCamera(x, 1)->reset();
+            cameraManagerGetCamera(x, 2)->reset();
             x->fovKickRising = 0;
             x->fovKick = 0;
         }

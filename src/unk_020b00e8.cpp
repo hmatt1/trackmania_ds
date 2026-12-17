@@ -34,7 +34,7 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
 }
 
 extern "C" {
-u8* toUpperLatin1(char* s);
+u8* toUpperLatin1(char* str);
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,

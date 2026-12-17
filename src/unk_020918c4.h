@@ -1,7 +1,7 @@
 // Visual2dTileMapContextExtended (src/unk_020912f8.cpp): what the graphics manager makes from the pool extendedMapContextPool
-// ("dsVisual2dTileMapContextExtended", 0x30 bytes) for BG 2 of each screen (GraphicsManager::unk_904). It keeps a
-// bitmap of 256x192 pixels, one byte each, as 8x8 tiles of 64 bytes in 32 columns (unk_20), a screen that shows the
-// tiles in order (unk_1C) and an extended palette (unk_24), and copies what changed to VRAM once a frame
+// ("dsVisual2dTileMapContextExtended", 0x30 bytes) for BG 2 of each screen (GraphicsManager::bitmapBgs). It keeps a
+// bitmap of 256x192 pixels, one byte each, as 8x8 tiles of 64 bytes in 32 columns (bitmap), a screen that shows the
+// tiles in order (screen) and an extended palette (palette), and copies what changed to VRAM once a frame
 // (bitmapBgFlush). Sprites' cells are drawn into it (bitmapBgDrawSprite).
 // src/unk_02046e5c.h has a light view of the class (what the graphics manager uses).
 #ifndef UNK_020918C4_H

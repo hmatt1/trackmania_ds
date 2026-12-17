@@ -98,10 +98,10 @@ extern void* cameraManager;
 MtxFx43* getPlayerCarMatrix(Player* p);
 void func_ov002_0210c26c(PlayerCar* car, int a);
 void playerCarResetParticles(PlayerCar* car);
-void carAudioSetRpmFromSpeed(CarAudio* p, int a);
-void gearboxSetGear(Gearbox* p, s32 a);
-void cameraManagerSetSwitchEnabled(void* p, int a);
-void cameraManagerSwitchTo(void* p, s32 a, int b);
+void carAudioSetRpmFromSpeed(CarAudio* self, int a);
+void gearboxSetGear(Gearbox* p, s32 gear);
+void cameraManagerSetSwitchEnabled(void* self, int allow);
+void cameraManagerSwitchTo(void* self, s32 kind, BOOL reset);
 }
 
 static inline SoundEffectNames* soundEffectNamesGetInstance() {
@@ -141,7 +141,7 @@ struct LocalPlayer : Player {
     // EVIDENCE: set by placeAtStart, cleared by reset and at the start of every update (ITCM): the car was put at the start since the last update; nothing reads it. Workbench sessions 20261217-141502 f12697 (respawn), -143328: placeAtStart 1, then update 0 on the next frame. Was unk_E5.
     u8 justPlaced;
     u8 started;  // EVIDENCE: start sets it (when active); applyControls cuts throttle and brake until it is set. Was unk_E6.
-    SmallRandom random;  // EVIDENCE: a random number generator (func_0205d338 seeds it with the player's index). Was unk_E8.
+    SmallRandom random;  // EVIDENCE: a random number generator (SmallRandom::setSeed, func_0205d338, seeds it with the player's index). Was unk_E8.
     // EVIDENCE: set while update has the loop camera (camera 3) on for CarPhysics::onLoopDeLoop; placeAtStart and
     //   update switch back to savedCameraKind and clear it. Was unk_EC.
     //   Session 20261217-131449 (StadiumB3's loop, LocalPlayer at 0x0222bc38): 0 -> 1 at f12382 (car on surface 9),

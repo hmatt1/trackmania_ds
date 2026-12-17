@@ -39,7 +39,7 @@ extern "C" {
 extern CarAudio* carAudio;
 extern RaceTrack* raceTrack;
 void raceSetupShuffleTracks(RaceSetup* p);
-void carAudioReset(CarAudio* p);
+void carAudioReset(CarAudio* self);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }

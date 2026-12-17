@@ -2,8 +2,9 @@
 // MenuScreen (src/unk_020bb914.h). Its object is src/unk_020c70c0.cpp (0x020c70c0..0x020ca350, .data
 // 0x020e42b0..0x020e443c): its inline functions are ARM copies at the start (0x020c70c0..0x020c7480), its own functions
 // Thumb, then the copies of std::sort for its items (0x020c84fc..0x020ca350). Its vtable has two slots more than the
-// base's: vf28 (shows an item's details in the three text nodes blocksText..dateText) and vf29.
-// The items are saved entries of savedTracks (SavedTracks): func_020c767c adds entry i with its name copied to
+// base's: showItemDetails (shows an item's details in the three text nodes blocksText..dateText) and
+// blankSlotEntry.
+// The items are saved entries of savedTracks (SavedTracks): SavedTrackScreen::addEntry adds entry i with its name copied to
 // entryNames[i]; vf9 keeps the entry chosen in chosenEntry. sortOrder picks one of three orders for the items (vf15).
 // Names are placeholders except where the code shows what a thing is.
 #ifndef UNK_020C846C_H
@@ -17,7 +18,7 @@
 #include "unk_020bb914.h"
 #include "unk_02042600.h"
 
-// The object at editorUi (overlay 2); the screens set unk_14C and unk_150 to the entry chosen
+// The object at editorUi (overlay 2); the screens set saveSlot and loadSlot to the entry chosen
 // (src/unk_020b1070.cpp has the rest of what is known of it).
 // A saved entry's name. REVISIT: its real type is not known; a struct, as the ROM copies it with a byte loop.
 // EVIDENCE: SavedTrackName: a saved track's name (TrackInfo::trackName) kept for its item. Was Unk_020c846c_Name.
@@ -70,7 +71,7 @@ struct SavedTrackScreen : MenuScreen {
     u8 hasBlankSlot;  // EVIDENCE: makeItems puts "CustomDataBlankSlot" first while set (SaveTrackScreen: SavedTracks::hasFreeSlot). Was unk_B4.
     s32 sortOrder;  // EVIDENCE: button 0x1f4 cycles 0..2: by name, by name reversed, by date (makeItems' std::sort). Was unk_B8.
     s32 envFilter;  // EVIDENCE: the environment bits (1 << environment) << 2 an item must not match; button 0x1f6 cycles them. Was unk_BC.
-    s32 chosenEntry;  // EVIDENCE: the saved track chosen (onItemChosen; vf29 for the blank slot); the screens hand it on. Was unk_C0.
+    s32 chosenEntry;  // EVIDENCE: the saved track chosen (onItemChosen; blankSlotEntry for the blank slot); the screens hand it on. Was unk_C0.
     s32 chosenKind;  // EVIDENCE: onItemChosen: 2 the blank slot, 0 a saved track, 1 another item. Was unk_C4.
     s32 blankSlotState;  // EVIDENCE: the state the blank slot item goes to (0x74, the name entry; SaveGhostScreen 0x73). Was unk_C8.
     s32 itemState;  // EVIDENCE: the state the entries go to (0x77 by default; LoadTrackScreen 0x56). Was unk_CC.
@@ -85,7 +86,7 @@ struct SavedTrackScreen : MenuScreen {
     u32 unk_F0;
     RefPtr<Layer> savedLayer0;  // EVIDENCE: application->getLayer(0) kept by saveLayers, given back by restoreLayers. Was unk_F4.
     RefPtr<Layer> savedLayer1;  // EVIDENCE: application->getLayer(1), as savedLayer0. Was unk_F8.
-    SavedTrackName entryNames[60];  // EVIDENCE: the saved tracks' names the items show (func_020c767c copies them). Was unk_FC.
+    SavedTrackName entryNames[60];  // EVIDENCE: the saved tracks' names the items show (SavedTrackScreen::addEntry copies them). Was unk_FC.
 
     SavedTrackScreen(u32 index);
     virtual ~SavedTrackScreen() {}
@@ -111,7 +112,7 @@ struct SavedTrackScreen : MenuScreen {
     // EVIDENCE: addEntry: pushes saved track i as an item (its name into entryNames[i], environment bits for envFilter).
     //   Was func_020c767c.
     void addEntry(MenuItems* items, int kind, int i);
-    // REVISIT: a guess. func_020c767c forms the name's address twice (once to fill it, once for the item); read
+    // REVISIT: a guess. SavedTrackScreen::addEntry forms the name's address twice (once to fill it, once for the item); read
     // through a const accessor the second is not merged with the first.
     char* nameOf(int i) const { return (char*)entryNames[i].unk_00; }
     // EVIDENCE: restoreLayers / saveLayers: leave/enter around the race and editor (0x55, 0x56, 0x97): take the

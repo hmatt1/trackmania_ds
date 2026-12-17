@@ -196,7 +196,7 @@ struct EditorUndoEntry {
 
 // EVIDENCE: the track editor's grid: the pieces placed (127 slots, slot 0 unused), a 20 x 20 x 20 grid of the slot in
 //   each cell (32 x 8 x 32 units each, editorGridToCell), and the undo/redo stacks the undo and redo buttons
-//   (ids 11/12 in src/unk_ov002_02101cd0.cpp) replay. TrackEditor (the editor) creates it at data_ov002_0212e674 and
+//   (ids 11/12 in src/unk_ov002_02101cd0.cpp) replay. TrackEditor (the editor) creates it at editorGrid (data_ov002_0212e674) and
 //   the save screens read its pieceCount ("CustomDataBlocks"). Was Unk_ov002_0212e674.
 struct EditorGrid {
     TrackPiece* pieces[127];                  // 0x000..0x1fc

@@ -54,7 +54,7 @@ struct TrackPiece {
 struct TrackPieceView {
     s32 id;  // See TrackPiece::id. Was unk_00.
     u8 unk_04[0x1c];
-    NameId<GraphicsNames> unk_20;  // See TrackPiece::unk_20 ("%s%d_dup", the collision model's name).
+    NameId<GraphicsNames> dupCollisionName;  // See TrackPiece::dupCollisionName ("%s%d_dup", the collision model's name). Was unk_20.
     u8 dupIndex;  // See TrackPiece::dupIndex. Was unk_24.
 
     u8 getDupIndex() const { return dupIndex; }  // EVIDENCE: returns dupIndex. Was getUnk24.
@@ -188,7 +188,7 @@ extern "C" void trackLoaderListFiles(TrackLoader* self, s32 n, const char* env, 
     }
 
     for (int i = 0; i < count; i++) {
-        snprintf(buf, 256, "%s.hzc", pieces[i]->unk_20.c_str());
+        snprintf(buf, 256, "%s.hzc", pieces[i]->dupCollisionName.c_str());
         TrackFileName hzc(buf);
         if (std::find(files->begin(), files->end(), hzc) == files->end()) {
             files->push_back(hzc);

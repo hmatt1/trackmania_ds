@@ -11,8 +11,7 @@
 // The object starts with the copies of the inline vf27 (ARM), then the Thumb functions in the reverse of their order
 // here. The destructors are out of line (an implicit one is a copy at the start of the object); their D2 is not used
 // and the link drops it, as the constructors' C2.
-// See docs/2026-12-10_object_ov003_02118458_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_02118458_notes.md.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 #include <string>

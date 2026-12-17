@@ -59,7 +59,7 @@ struct CarRumble {
     CarRumble();
 };
 
-// What TrackPieceView::unk_94 points to (src/unk_020986dc.cpp); only what this file writes.
+// What TrackPieceView::model points to (src/unk_020986dc.cpp); only what this file writes.
 // REVISIT: shader is a VisualShader (src/unk_ov002_02120bf4.cpp; bytes 4..6 its lampAlpha0..2), written here as bytes.
 // EVIDENCE: a partial view of Visual3d (src/unk_020559dc.h). Was Unk_0209d25c_94.
 struct Visual3dView : virtual RefCounted {
@@ -93,9 +93,9 @@ void updateRace(RaceTrack* p, int arg);
 void carRumbleStop(CarRumble* p);
 void trackPieceReloadModel(TrackPieceView* e);
 TrackPieceView* raceTrackGetStart(RaceTrack* p);
-void raceTrackSetPieces(RaceTrack* p, EditorGrid* grid, int a);
+void raceTrackSetPieces(RaceTrack* p, EditorGrid* grid, BOOL fill);
 BOOL raceTrackSetCurrentPieceAt(RaceTrack* p, VecFx32* pos);
-void carAudioFadeOut(CarAudio* p, int a);
+void carAudioFadeOut(CarAudio* self, int frames);
 void raceHudSetGhostChoice(RaceHud* p, int a);
 void raceHudHideBottom(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
@@ -105,8 +105,8 @@ void raceHudReset(RaceHud* p);
 void raceHudUpdateTrackName(RaceHud* p);
 void raceHudShowRetries(RaceHud* p);
 void raceHudShowClock(RaceHud* p);
-void cameraManagerSetSwitchEnabled(void* p, int a);
-void cameraManagerSwitchTo(void* p, int a, int b);
+void cameraManagerSetSwitchEnabled(void* self, int allow);
+void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
 void trackSceneSetStartModel(TrackScene* p, Visual3dView* q);
 }
 
@@ -126,7 +126,7 @@ void editorTestDriveSetStart(EditorTestDrive* p, int a, VecFx32* pos, u8 rot);
 }
 
 EditorTestDrive::EditorTestDrive() : RaceState(0x98) {
-    restarted = 0;
+    backToEditor = 0;
     fullRun = 0;
     RaceHud* race = raceHud;
     raceHudHideTop(race);
@@ -220,7 +220,7 @@ void EditorTestDrive::startTestDrive() {
     raceHudShowTop(race);
     raceHudShowBottom(race);
     unk_10 = 100;
-    restarted = 0;
+    backToEditor = 0;
     endHandled = 0;
     restartAllowed = 1;
     restart(TRUE);
@@ -270,7 +270,7 @@ void EditorTestDrive::update(int arg) {
         RaceHud* race = raceHud;
         raceHudHideTop(race);
         raceHudHideBottom(race);
-        restarted = 1;
+        backToEditor = 1;
         return;
     }
     if (fullRun && finished) {

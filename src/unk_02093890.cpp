@@ -32,8 +32,8 @@ struct ProfileView {
 };
 
 extern "C" {
-int isLocked(Progression* p, int a, s32 b, u8 c, s32 d);
-s32 profileGetCarSkin(ProfileView* p, s32 a);
+int isLocked(Progression* p, int mode, s32 b, u8 c, s32 d);
+s32 profileGetCarSkin(ProfileView* p, s32 i);
 }
 
 // ---- RaceSetup ----

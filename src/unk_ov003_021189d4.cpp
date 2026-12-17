@@ -10,8 +10,7 @@
 // The object starts with the copies of the inline functions (the three vf27, then ShopSkinListScreen's vf10 and vf11,
 // which the link keeps here), then the Thumb functions in the reverse of their order here. The destructors are out
 // of line; their D2 is not used and the link drops it, as the constructors' C2.
-// See docs/2026-12-10_object_ov003_021189d4_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_021189d4_notes.md.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 #include <string>

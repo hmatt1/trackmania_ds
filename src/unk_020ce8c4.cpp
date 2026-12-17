@@ -8,7 +8,6 @@
 // from a text (setLine1ByName), its flag (setLine1Shown), and nextScreen/fadeToNext, which vf25 passes to vf7. The copies of
 // its inline functions come first (D1, the inline virtual functions, D0), then its functions in the reverse of their
 // order here.
-// Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
@@ -26,8 +25,8 @@ void editorUiBlinkMeter(EditorUi* p, int arg);
 
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
-MenuNode* makeSubtitleByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeSubtitleByName(UiSpriteTable* p, const char* name);
 MenuNode* makeAButton(UiSpriteTable* p, int i);
 MenuNode* makeBButton(UiSpriteTable* p, int i);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its

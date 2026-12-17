@@ -38,18 +38,19 @@ unsigned short mainTextMap[64][32];
 #include <stdarg.h>
 #include <stdio.h>
 
-// 0x80 (data_020da150, this unit's last .rodata word): the number of glyphs (charToGlyph returns it less 1,
-// setupTextLayer loops over them, setTextColor recolours 32 bytes each). It is loaded, not folded, and comes
+// 0x80 (data_020da150, this unit's last .rodata word): the number of glyphs loaded into the text layer's character
+// area (setupTextLayer adds glyphs 0..0x7f, setTextColor recolours 32 bytes each; charToGlyph's fallback is it less 1). It is loaded, not folded, and comes
 // after drawPerfBars's local initializers in .rodata: a class template's static member does both (instantiated
 // late); a const global or a class's static member is folded or comes first. T says nothing.
-// EVIDENCE: holds the font's glyph count (n = 0x80): charToGlyph's last glyph, setupTextLayer's and setTextColor's
-//   loop count. Was Unk_020da150_T.
+// EVIDENCE: holds how many of the font's glyphs are loaded (n = 0x80): setupTextLayer's and setTextColor's loop
+//   count; charToGlyph returns n - 1 (127) for a character it does not know. Not the font's glyph count:
+//   charToGlyph returns glyphs up to 145. Was Unk_020da150_T, then GlyphCount.
 template <class T>
-struct GlyphCount {
+struct LoadedGlyphCount {
     static const u32 n;
 };
 template <class T>
-const u32 GlyphCount<T>::n = 0x80;
+const u32 LoadedGlyphCount<T>::n = 0x80;
 
 // ======== outside things ========
 
@@ -93,15 +94,15 @@ void queueAffineMap(Visual2dTileMapContextAffine* p);
 void updateTileMap(Visual2dTileMapContext* p);
 void drawDebugShapes(void);
 int heapFreeBytes(void);
-u8* toUpperLatin1(char* s);
+u8* toUpperLatin1(char* str);
 void setTileMapColor(Visual2dTileMapContext* p, u8 i, u16 v);
 
 int bitmapBgGetPixel(Visual2dTileMapContextExtended* p, int x, int y);
-void bitmapBgSetColor(Visual2dTileMapContextExtended* p, u32 a, u32 b);
+void bitmapBgSetColor(Visual2dTileMapContextExtended* p, u32 i, u32 b);
 void bitmapBgSetPixel(Visual2dTileMapContextExtended* p, int x, int y, u32 a);
 void bitmapBgClear(Visual2dTileMapContextExtended* p);
-void bitmapBgDrawSprite(Visual2dTileMapContextExtended* p, Visual2dSpriteContextFast* q, u32 a, u32 b);
-void addSpriteToAffineMap(Visual2dTileMapContextAffine* a, Visual2dSpriteContextFast* b, u32 c, u8 d);
+void bitmapBgDrawSprite(Visual2dTileMapContextExtended* p, Visual2dSpriteContextFast* q, u32 pos, u32 pal);
+void addSpriteToAffineMap(Visual2dTileMapContextAffine* a, Visual2dSpriteContextFast* b, u32 pos, u8 id);
 void getFirstVramTransfer(s32* a, s32* b, s32* c);
 
 void func_02077290(int a);
@@ -273,7 +274,7 @@ inline GraphicsManagerBase::GraphicsManagerBase() : paused(0), mirrored(0) {}
 
 // ======== 0x0204e580: characters to glyph numbers ========
 // EVIDENCE: a character (upper-cased Latin-1) to its glyph number in the font: ASCII less 0x20, the accented letters
-//   96..145, else the last glyph; printMain looks the glyph's slot up with it. Was func_0204e580.
+//   96..145, else glyph 127 (LoadedGlyphCount less 1); printMain looks the glyph's slot up with it. Was func_0204e580.
 
 extern "C" u16 charToGlyph(char c) {
     char s[2] = {0, 0};
@@ -334,7 +335,7 @@ extern "C" u16 charToGlyph(char c) {
     if (ch == 0xa1) return 143;
     if (ch == 0xd1) return 144;
     if (ch == 0xbf) return 145;
-    return GlyphCount<int>::n - 1;
+    return LoadedGlyphCount<int>::n - 1;
 }
 
 // ======== the manager: 0x0204e0b8 .. 0x0204d4dc ========
@@ -1726,7 +1727,7 @@ void GraphicsManager::setupTextLayer() {
     }
     for (int k = 0; k < 2; k++) {
         CharArea* p = k != 0 ? subCharAreas[1] : mainCharAreas[1];
-        for (u32 n = 0; n < GlyphCount<int>::n; n++) {
+        for (u32 n = 0; n < LoadedGlyphCount<int>::n; n++) {
             charAreaAdd(p, font, n);
         }
     }
@@ -1896,7 +1897,7 @@ void GraphicsManager::setTextColor(u32 color, int sel) {
     u8 both = hi | lo;
     u8* p = buf;
     u32 size;
-    u32 n = GlyphCount<int>::n;
+    u32 n = LoadedGlyphCount<int>::n;
     size = n * 32;
     for (u32 i = 0; i < size; p++, i++) {
         u8 b = *p;

@@ -5,7 +5,7 @@
 // FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the profile menu. Its vf25 makes four items ("ProfileNameButton"
 // leading to 8, "ProfileVehicleButton" 0x8f, "ProfileStatisticsButton" 0x88, "ProfileSwitchButton" 0x90), five shown,
 // the first at y 7, step 26, back to screen 5 (the main menu); its vf8 adds the title "ProfileMenuTitle"; its vf24
-// refuses to leave while the save tables' func_02041c40 is true (a message, screen 0x55); its vf5, leaving for the
+// refuses to leave while the save tables' isDirty is true (a message, screen 0x55); its vf5, leaving for the
 // name entry (8), hands the current profile's name to nameEntryScreenSetName. The object starts with the copies of its
 // inline functions (D1, vf10, vf11, D0), then its Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_02100a00_notes.md. Names are placeholders except where the code shows what a thing
@@ -33,7 +33,7 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 void saveScreenStart(int a, int b, int c, int d);
 
 // overlay 3 (Thumb)

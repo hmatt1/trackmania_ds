@@ -239,7 +239,7 @@ s32 loadingPaletteLevel = -1;
 u8 lidClosed;  // EVIDENCE: set by vblankHandler when PAD_DetectFold; NitroMain clears it. Was data_027e0480.
 // EVIDENCE: VBlanks since the frame loop last took them (runFrames' argument; reset to 0 there). Was data_027e048c.
 u32 pendingFrames;
-// EVIDENCE: the graphics manager vblankHandler calls (func_02047ffc); NitroMain sets it. Was data_027e0488.
+// EVIDENCE: the graphics manager vblankHandler calls (GraphicsManager::onVBlank); NitroMain sets it. Was data_027e0488.
 GraphicsManager* vblankGraphicsManager;
 u32 vblankCount;  // EVIDENCE: vblankHandler counts every VBlank; picks the animation frame. Was data_027e0490.
 s32 loadingAnimSize;  // EVIDENCE: the animation DMA's size (setLoadingAnimDma). Was data_027e0484.

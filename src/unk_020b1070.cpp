@@ -1,9 +1,9 @@
 // 0x020b1070..0x020b1454 (.text), 0x020e2ec0..0x020e2f00 (.data): one translation unit, ARM.
 //
 // PuzzleTestDrive, on overlay 2's EditorTestDrive (src/unk_ov002_0212426c.h): one of the two kinds of the track
-// editor's testDrive (0x0209c474 creates it). vf4 counts unk_10 down like QuickRace's (src/unk_020b0cb0.cpp) and
-// fades the screens out (fadingOut) before going to state 0x2c; vf5 deletes two of overlay 2's singletons. The first
-// two functions are the base's empty inline vf3 and vf7. Names are placeholders except where the code shows what a
+// editor's testDrive (0x0209c474 creates it). update counts unk_10 down like QuickRace's (src/unk_020b0cb0.cpp) and
+// fades the screens out (fadingOut) before going to state 0x2c; leave deletes two of overlay 2's singletons. The
+// first two functions are the base's empty inline enter and vf7. Names are placeholders except where the code shows what a
 // thing is.
 #include <nitro/types.h>
 
@@ -58,9 +58,9 @@ extern void* cameraManager;
 void updateRace(RaceTrack* p, int arg);
 void raceHudHideBottom(RaceHud* p);
 void raceHudHideTop(RaceHud* p);
-void cameraManagerSetSwitchEnabled(void* p, int a);
-void cameraManagerSwitchTo(void* p, int a, int b);
-void carAudioFadeOut(CarAudio* p, int a);
+void cameraManagerSetSwitchEnabled(void* self, int allow);
+void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
+void carAudioFadeOut(CarAudio* self, int frames);
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -106,7 +106,7 @@ void PuzzleTestDrive::restart(BOOL arg) {
 //   vf13.
 void PuzzleTestDrive::startTestDrive() {
     unk_10 = 100;
-    restarted = 0;
+    backToEditor = 0;
     finishHandled = 0;
     fadingOut = 0;
     countdownRunning = 1;

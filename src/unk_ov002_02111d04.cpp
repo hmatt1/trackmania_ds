@@ -66,8 +66,8 @@ struct NetworkPlayerState {
 //   (NetworkGame, src/unk_0203ff90.cpp) passes it the states received in messages 4 and 5
 //   (networkPlayerReceiveState) and moves it once a frame (networkPlayerUpdate). Was Unk_ov002_02112538.
 struct NetworkPlayer : Player {
-    FxVec3 frontWheels;  // EVIDENCE: getWheels' front wheel place (load). Was unk_B4.
-    FxVec3 rearWheels;   // EVIDENCE: getWheels' rear wheel place (load). Was unk_C0.
+    FxVec3 frontWheelPos;  // EVIDENCE: getWheels' front wheel place (load). Was unk_B4, then frontWheels.
+    FxVec3 rearWheelPos;   // EVIDENCE: getWheels' rear wheel place (load). Was unk_C0, then rearWheels.
     s32 wheelAngle;  // EVIDENCE: update adds wheelStep, wraps at 0x6488 (2 pi) and gives it to the car's wheelAngle. Was unk_CC.
     s32 wheelStep;   // EVIDENCE: from the received flags' bits 8..14; update adds it to wheelAngle. Was unk_D0.
     s32 slot;  // EVIDENCE: the ring's slot for this frame (networkPlayerUpdate steps it, wraps at 16). Was unk_D4.
@@ -118,7 +118,7 @@ void NetworkPlayer::load() {
     Player::load();
     s32 a = 0;
     s32 b = 0;
-    vehicleConfig->getWheels(vehicleName, &frontWheels, &rearWheels, &a, &b);
+    vehicleConfig->getWheels(vehicleName, &frontWheelPos, &rearWheelPos, &a, &b);
 }
 
 void NetworkPlayer::reset() {

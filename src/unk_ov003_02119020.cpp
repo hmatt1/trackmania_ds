@@ -9,8 +9,7 @@
 // environment the menu state's and goes to its list; onRButton goes to a skin list (0x81..0x83).
 // The object starts with the copies of the inline vf27 (ARM), then the Thumb functions in the reverse of their order
 // here. The destructors are out of line; their D2 is not used and the link drops it, as the constructors' C2.
-// See docs/2026-12-10_object_ov003_02119020_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_02119020_notes.md.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 

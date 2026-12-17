@@ -5,7 +5,6 @@
 // to the projection as the field of view's sine and cosine). The object's functions come in the reverse of their
 // order here, then the copies of the destructors (the class has no destructor of its own; the virtual base's is
 // virtual) and their virtual base thunks.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
 
 #include "unk_0203df5c.h"

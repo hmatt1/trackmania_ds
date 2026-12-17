@@ -83,20 +83,20 @@ extern TrackScene* trackScene;
 extern void* cameraManager;
 
 void updateRace(RaceTrack* p, int arg);
-void playerCarSetSkin(PlayerCarBrakingView* p, s32 v);
+void playerCarSetSkin(PlayerCarBrakingView* car, s32 variant);
 void hudTimerStop(HudTimer* p);
 void hudTimerSetCountDown(HudTimer* p);
 void hudTimerBlink(HudTimer* p, int v);
 void hudTimerResetCellsFor(HudTimer* p, int v);
 void hudTimerReset(HudTimer* p);
-void raceTrackUpdateDetail(RaceTrack* p, void* q, int a);
+void raceTrackUpdateDetail(RaceTrack* p, void* pos, BOOL reset);
 void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
 void raceHudHideBottom(RaceHud* p);
 void raceHudHideTop(RaceHud* p);
-void cameraManagerSetSwitchEnabled(void* p, int a);
-void cameraManagerSwitchTo(void* p, int a, int b);
-void playerManagerResetAll(PlayerManager* p);
-void playerManagerStartAll(PlayerManager* p);
+void cameraManagerSetSwitchEnabled(void* self, int allow);
+void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
+void playerManagerResetAll(PlayerManager* self);
+void playerManagerStartAll(PlayerManager* self);
 }
 
 extern fx32 frameTime;

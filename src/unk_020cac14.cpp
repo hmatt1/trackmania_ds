@@ -12,7 +12,7 @@ struct UiSpriteTable;
 
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 }
 
 #include <nitro/code32.h>

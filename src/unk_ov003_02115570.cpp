@@ -195,7 +195,7 @@ void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visua
     // The new layer at 100, the old at 0 (the graphics manager's blend).
     s32 a;
     s32 b;
-    // REVISIT: volatile load forces MWCC to load bg->shown->unk_34 before bg->bgLayerA while emitting `cmp l, cur`.
+    // REVISIT: volatile load forces MWCC to load bg->shown->bgLayer before bg->bgLayerA while emitting `cmp l, cur`.
     u32 cur = *(volatile u32*)&bg->shown->bgLayer;
     if (bg->bgLayerA == cur) {
         b = 0;
@@ -221,7 +221,7 @@ void updateBackgroundFades(BackgroundFader* o) {
             // The layer shown gets what is left of the fade, the other the rest.
             s32 a;
             s32 b;
-            // REVISIT: volatile load forces MWCC to load bg->shown->unk_34 before bg->bgLayerA while emitting `cmp l, cur`.
+            // REVISIT: volatile load forces MWCC to load bg->shown->bgLayer before bg->bgLayerA while emitting `cmp l, cur`.
             u32 cur = *(volatile u32*)&bg->shown->bgLayer;
             if (bg->bgLayerA == cur) {
                 a = bg->fadeLeft >> FX32_SHIFT;

@@ -2,7 +2,8 @@
 // that file needs). Its constructor is 0x020bb914 and its vtable 0x020e3124 (28 slots); its own functions are Thumb
 // code in 0x020ba5b4..0x020bd574, still copied from the ROM, and its small virtual functions are ARM code at
 // 0x020b8b00..0x020b8b68. The derived classes' files (src/unk_020c5718.cpp, ...) declare what they override.
-// Slots and parameters are what the derived classes' code shows; names are placeholders.
+// Slots and parameters are what the derived classes' code shows; the names left as placeholders (vfN, unk_XX) are
+// those the code does not show yet.
 #ifndef UNK_020BB914_H
 #define UNK_020BB914_H
 
@@ -140,6 +141,8 @@ struct MenuScreen : GameState {
     u8 unk_1B;
 #ifndef UNK_020BB914_OWN
     // The fields from here are named in the full layout (src/unk_020b8b00.cpp, UNK_020BB914_OWN_FIELDS).
+    // NOTE: u32 in this view, Unk_Ptr<MenuNode> in the full layout (as in FrontEndMenuScreen, overlay 3\'s separate
+    //   class with the same roles, src/unk_ov003_0211fbb0.h, whose selected is an s32 where this one is a u32).
     u32 upArrow;  // See src/unk_020b8b00.cpp. Was unk_1C.
     u32 downArrow;  // See src/unk_020b8b00.cpp. Was unk_20.
     MenuNode* aButton;  // See src/unk_020b8b00.cpp; the race result screens hide it (0x0208c4d8). Was unk_24.

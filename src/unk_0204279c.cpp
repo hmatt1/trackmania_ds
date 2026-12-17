@@ -3,7 +3,6 @@
 // BootState is the object at index 0 of StateMachine's table (src/unk_02042a10.cpp creates it first). The
 // object's functions come in the reverse of their order here. Its .data is sorted by size: recordingEnabled (used
 // elsewhere), then the vtable.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro/types.h>
 
 #include <nitro/code32.h>

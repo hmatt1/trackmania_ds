@@ -35,7 +35,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 
 // the progression tables' (src/unk_020bc444.cpp)
 void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
@@ -51,7 +51,7 @@ void messageScreenSetLine2(const char* s);
 void messageScreenShowLine2(int v);
 void messageScreenSetLine1(const char* s);
 void messageScreenShowLine1(int v);
-void messageScreenSetTitleByName(const char* s);
+void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws

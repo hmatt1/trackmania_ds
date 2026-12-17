@@ -41,7 +41,7 @@ dsPackedFile::dsPackedFile(const char* name, u8 wait) : opened(0), bytesRead(0),
     }
 }
 
-// REVISIT: the flag is read volatile only so that func_02076e08's failure path reads it again for the destructor,
+// REVISIT: the flag is read volatile only so that dsPackedFile::getFileSize's failure path reads it again for the destructor,
 // as the ROM does (a plain read reuses the value just tested). What the original wrote is not known.
 dsPackedFile::~dsPackedFile() {
     if (*(volatile u8*)&opened) {

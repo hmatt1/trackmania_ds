@@ -6,7 +6,7 @@
 // The slots' signatures are only known where code calls or defines them; the others are placeholders (void, no
 // arguments). Include it inside a code32 block (the inline functions are ARM code), after "unk_0208a960.h" (Unk_Ptr;
 // that header has no include guard and includes <nitro.h>, which would end the code32 block).
-// Names are placeholders except where the code shows what a thing is.
+// The names left as placeholders (vfN, unk_XX) are those the code does not show yet.
 #ifndef UNK_OV003_0211FBB0_H
 #define UNK_OV003_0211FBB0_H
 
@@ -76,22 +76,22 @@ struct FrontEndScreen : GameState {
     // Inline (empty): its copy is overlay 3's 0x02104a90, in the language select's object (0x0210435c), which calls
     // it first; the callers do not inline it.
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
-    // Inline (empty): 0x020c5d9c. Frees what vf8 made in the two menus (vf5, vf6; the twin's vf27).
+    // Inline (empty): 0x020c5d9c. Frees what makeMenus made in the two menus (leave, unload; the twin's freeMenus).
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
     // The top and bottom backgrounds' names (none here): inline, their copies are overlay 3's 0x02101954 and
     // 0x021093b0, in the objects 0x021013f8 and 0x02109380 that need them first.
     virtual const char* topScreenBackground() { return NULL; }
     virtual const char* bottomScreenBackground() { return NULL; }
-    virtual s32 musicTrack() { return 1; }  // 0x020c5da0: the music track vf3 starts when none plays
-    // Chooses the next screen a (vf4 goes there once the fades are done) and how (d); b picks the fade (2 out, 1 in),
+    virtual s32 musicTrack() { return 1; }  // 0x020c5da0: the music track enter starts when none plays
+    // Chooses the next screen a (update goes there once the fades are done) and how (d); b picks the fade (2 out, 1 in),
     // e fades the two menus out too.
     virtual void goTo(s32 a, int b, int c, int d, u8 e);
     virtual void cycleTopBackground();  // the top backgrounds' cycle (topBackgroundNames, through the cross-fader)
 
     // Inline ARM functions: their copies are 0x020d0714 and 0x020d06f4 in src/unk_020cf7e8.cpp, which defines
     // UNK_OV003_0211FBB0_GETTERS.
-    // EVIDENCE: as MenuScreen's two: getTitleMenu returns unk_40, makeMenus' first (the titles, e.g.
-    //   "NetShareEntryTitle"), getItemMenu unk_44, its second (the buttons and the keyboard), whose update gives
+    // EVIDENCE: as MenuScreen's two: getTitleMenu returns titleMenu, makeMenus' first (the titles, e.g.
+    //   "NetShareEntryTitle"), getItemMenu itemMenu, its second (the buttons and the keyboard), whose update gives
     //   the key updateScreen acts on. Were func_020d0714 and func_020d06f4.
     // REVISIT: the other units see them without their bodies, so that they make no copies of them.
 #ifdef UNK_OV003_0211FBB0_GETTERS
@@ -103,14 +103,15 @@ struct FrontEndScreen : GameState {
 #endif
 };
 
-// The items (FrontEndMenuScreen's unk_64) that vf25 fills; the derived classes' files call push_back on it, whose
+// The items (FrontEndMenuScreen's menuItems) that makeItems fills; the derived classes' files call push_back on it, whose
 // copies the link takes from the main module (src/unk_020d1bdc.cpp).
 // EVIDENCE: FrontEndMenuItems: FrontEndMenuScreen's item vector, as MenuItems. Was Unk_ov003_0211113c_Items.
 typedef std::vector<FrontEndMenuItem> FrontEndMenuItems;
 
-// What vf25 fills in (the base keeps it at 0x7C; its vf8, 0x0210fc7c, sets the defaults before calling vf25), as
+// What makeItems fills in (the base keeps it at 0x7C, layout; its makeMenus, 0x0210fc7c, sets the defaults before
+// calling makeItems), as
 // MenuItemLayout in overlay 2.
-// REVISIT: the fields after unk_1C are named from vf8's stores only.
+// REVISIT: the fields after unk_1C are named from makeMenus' stores only.
 // EVIDENCE: FrontEndMenuItemLayout: as MenuItemLayout. Was Unk_ov003_0211113c_25.
 struct FrontEndMenuItemLayout {
     s32 title;  // EVIDENCE: a text's number (-1: none) makeMenus shows as the title, as MenuItemLayout's. Was unk_00.
@@ -133,7 +134,7 @@ struct FrontEndMenuItemLayout {
     Unk_Vec2 rowSpritePos;  // EVIDENCE: where addItemSprites puts each row's sprite 0x82 (makeMenus: frontEndRowSpritePos). Was unk_38.
 };
 
-// A 12-byte element of the base's second vector (unk_70; one per item shown, 0x0210f76c makes it): three nodes of the
+// A 12-byte element of the base's second vector (itemRows; one per item shown, 0x0210f76c makes it): three nodes of the
 // texts' tree, as the main module's MenuItemNodes.
 struct MenuNode;
 struct TextNode;
@@ -145,7 +146,7 @@ struct FrontEndMenuItemNodes {
 };
 
 // constructor 0x0211113c, destructor 0x02110f34. The second half of the main module's MenuScreen (src/unk_020bb914.h:
-// the fields from 0x58 here are its selected, unk_64.., unk_2C, unk_90, unk_1C..unk_28).
+// the fields from 0x58 here are its selected, menuItems.., unk_2C, unk_90, upArrow..bButton).
 // EVIDENCE: FrontEndMenuScreen: the front-end screens with a menu of items (50 classes); updateScreen (0x0210f570
 //   object) reads the menu's result as MenuScreen::updateScreen does: 1000 confirm (onItemChosen, then goTo the
 //   item's screen; onConfirmNoItem on an empty list), 1001 back (onBack, then goTo the back screen), 1006/1007
@@ -184,7 +185,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
     virtual void updateScreen(int arg);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void goTo(s32 a, int b, int c, int d, u8 e);
-    virtual void chooseItem(int i);  // 0x0210fbc8: makes item i the current one (unk_5C)
+    virtual void chooseItem(int i);  // 0x0210fbc8: makes item i the current one (selected)
     virtual void onConfirmNoItem() {}  // 0x020c5d80
     virtual void onLButton() {}  // 0x020c5d84. EVIDENCE: menu result 1004 (the L button). Was vf17.
     virtual void onRButton() {}  // 0x020c5d88. EVIDENCE: menu result 1005 (the R button). Was vf18.
@@ -253,10 +254,10 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
 };
 
 // constructor 0x02118444 (its argument is the index, as GameState's); its destructor is inline (the overlay's
-// copy is at 0x02117fd0). vf27 is inline: its first copy is 0x020cf980 in src/unk_020cf7e8.cpp.
-// Its vf5 keeps the item chosen when leaving for 0x79 or 0x7a in the base's unk_60 (else 0).
+// copy is at 0x02117fd0). listTitle is inline: its first copy is 0x020cf980 in src/unk_020cf7e8.cpp.
+// Its leave keeps the item chosen when leaving for 0x79 or 0x7a in the base's startItem (else 0).
 // EVIDENCE: ShopListScreen: the base of the shop's lists (0x7e..0x86): top "FrontEnd/Screen/ShopTopScreenBG", title
-//   "ShopMenuTitle", vf28 adds a thing to buy (a track, a block or a skin, progression's records) with its price
+//   "ShopMenuTitle", addShopItem adds a thing to buy (a track, a block or a skin, progression's records) with its price
 //   ("%dc") leading to 0x79 (buy), 0x7a (too dear) or 0x98 (owned). Was Unk_ov003_02118444.
 // EVIDENCE: slots (were vf27, vf28; the lists' vf27 with them): listTitle vf27 (the text makeMenus shows under
 //   the environment's title: "ShopMenuTitle", the lists' "ShopBlocksButton"/"ShopSkinsButton"/

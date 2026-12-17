@@ -2,7 +2,6 @@
 //
 // Geometry helpers (polygon clipping against a plane, closest point on a triangle) and the box shape Box3dPrimitive
 // (segment-box intersection via Liang-Barsky slab clipping).
-// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro.h>
 
 #include "unk_0205d438.h"

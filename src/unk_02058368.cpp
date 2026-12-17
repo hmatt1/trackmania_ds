@@ -3,7 +3,6 @@
 // The list of layers (LayerList, layerList, made on first use by the layers' constructor): its constructor
 // (room for four), adding a layer and removing one. The object's functions come in the reverse of their order
 // here, then the vector's erase.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
 #include <vector>
 

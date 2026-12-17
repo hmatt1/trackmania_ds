@@ -354,7 +354,7 @@ struct CarPhysics {
     s32 time;  // EVIDENCE: += 0x44 (1/60 s) per update. Was unk_274.
     s32 unk_278;
     u8 unk_27C;
-    s32 lastUprightTime;  // EVIDENCE: time while matrix row 1 points up (applySuspension). Was unk_280.
+    s32 lastUprightTime;  // EVIDENCE: the last time matrix row 1 pointed up (applySuspension stores time while it does). Was unk_280.
     // NOTE: the last time (time) when not exactly 1 or 2 wheels touched (applySuspension); nothing here reads it.
     //   Sessions 20261217-141502..-143328: follows time nearly every frame; reset clears it.
     s32 unk_284;

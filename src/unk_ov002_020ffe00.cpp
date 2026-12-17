@@ -53,7 +53,7 @@ struct HotSeatRace {
 };
 
 // The object of index 0x56 (one of the classes 0x02042b70 creates); only the two bytes used here are known.
-// REVISIT: src/unk_020bdbf0.cpp has the same class as TrackEditorView (unk_E6 only); not joined in a header.
+// REVISIT: src/unk_020bdbf0.cpp has the same class as TrackEditorView (endTestDrive only); not joined in a header.
 // EVIDENCE: a view of TrackEditor (index 0x56; testDriving, endTestDrive). Was Unk_ov002_0210199c_56.
 struct TrackEditorView {
     u8 unk_00[0xe5];
@@ -73,7 +73,7 @@ extern SoundSystemBase* soundSystem;
 BOOL raceSetupHasShuffledTrackLeft(RaceSetup* p);
 void carRumbleStop(CarRumble* p);
 void audioManagerFadeOutAll(AudioManager* p, s32 id);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 MenuNode* makeBButton(UiSpriteTable* p, int i);
 // REVISIT: as in src/unk_020bdbf0.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
@@ -95,8 +95,8 @@ void raceHudHideTop(RaceHud* p);
 void raceHudHideBottom(RaceHud* p);
 void raceHudUpdateNetIcon(RaceHud* p);
 void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
-void carAudioFadeOut(CarAudio* p, int a);
-void carAudioFadeIn(CarAudio* p, int a);
+void carAudioFadeOut(CarAudio* self, int frames);
+void carAudioFadeIn(CarAudio* self, int frames);
 }
 
 // ---- the unit ----
@@ -115,7 +115,7 @@ struct PauseScreen : MenuScreen {
     //   others wait for anyPaused to clear (ready, updateScreen). enter clears it (session 20261217-143041 f11243, not a
     //   network race). Was unk_BC.
     u8 ownsPause;
-    u8 networkLost;      // the network game was left. EVIDENCE: set when networkLink->func_02095484() fails;
+    u8 networkLost;      // the network game was left. EVIDENCE: set when networkLink->isConnected() fails;
                          //   updateScreen then leaves for screen 60. Was unk_BD.
 
     PauseScreen();
@@ -132,7 +132,7 @@ struct PauseScreen : MenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
     // EVIDENCE: the item functions: changeTrack leaves for the track list of the mode (100..104; in mode 2 it is
-    //   "RetireMsg": back to the race and NetworkRace's func_020a7a5c); restartRace runs raceTrackRestart and shows
+    //   "RetireMsg": back to the race and NetworkRace's retire); restartRace runs raceTrackRestart and shows
     //   the HUD; resumeRace hides the menus and shows the HUD as it was; runItem runs an item that stays (onItemChosen)
     //   and runConfirmedItem one confirmed on the yes/no dialog (screen 0x51). Were func_ov002_020ffe90,
     //   func_ov002_020fff9c, func_ov002_02100268, func_ov002_02100884, func_ov002_021004ac.

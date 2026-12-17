@@ -7,8 +7,7 @@
 // first at y 7, step 26, back to screen 5 (the main menu), and sets the menu state's menuStateSetTrack value to -1;
 // its vf8 adds the title "EditorMenuTitle"; its vf3 sets raceSetup->trackNumber to -1. The object starts with the
 // copies of its inline functions (D1, vf10, vf11, D0), then its Thumb functions in the reverse of their order here.
-// See docs/2026-12-10_object_ov003_02100824_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_02100824_notes.md.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
@@ -26,7 +25,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 
 // menuState's functions (overlay 3, ARM)
 void menuStateSetTrack(MenuState* o, s32 v);

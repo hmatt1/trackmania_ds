@@ -6,8 +6,7 @@
 // to 0x7c, "ShopBlocksButton" 0x7b, "ShopTracksButton" 0x7d), three shown, the first at y 7, step 26, back to screen
 // 5 (the main menu); its vf8 adds the title "ShopMenuTitle". The object starts with the copies of its inline
 // functions (D1, vf10, vf11, D0), then its Thumb functions in the reverse of their order here.
-// See docs/2026-12-10_object_ov003_02100674_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_02100674_notes.md.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
@@ -22,7 +21,7 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 }
 
 // ---- the unit ----

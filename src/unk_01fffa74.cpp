@@ -18,7 +18,7 @@
 #include <nitro/code32.h>
 
 // The object at the race object's unk_58 (src/unk_02006588.h's RaceState); only what is used here.
-// EVIDENCE: a view of RaceState (raceTrack->state; vf11 is RaceState::canRestart, checkpointsPassed). Was Unk_01fffa74_58.
+// EVIDENCE: a view of RaceState (raceTrack->state; canRestart, checkpointsPassed). Was Unk_01fffa74_58.
 struct RaceStateView {
     virtual void vf0();
     virtual void vf1();
@@ -64,7 +64,8 @@ struct RaceTrack {
 };
 
 // A player (src/unk_027e0bb4.h's PlayerView); only what is used here.
-// EVIDENCE: a view of Player (playerManager's players; velocity at 0x94). Was Unk_01fffa74_Player.
+// EVIDENCE: a view of Player (playerManager's players; velocity at 0x94; its slot isInAir 11, the rest left as slot
+//   numbers). Was Unk_01fffa74_Player.
 struct PlayerView {
     virtual void vf0();
     virtual void vf1();
@@ -77,7 +78,7 @@ struct PlayerView {
     virtual void vf8();
     virtual void vf9();
     virtual void vf10();
-    virtual s32 vf11();
+    virtual s32 isInAir();
     u8 unk_04[0x94 - 0x04];
     VecFx32 velocity;  // See src/unk_ov002_02110e00.h (Player::velocity). Was unk_94.
 };
@@ -152,15 +153,15 @@ extern PlayerCarList* playerCarList;
 void saveScreenShowResult(s32 error, int b, int c, int d);
 void audioManagerUpdate(AudioManager* p);
 void padInputUpdate(PadInput* p);
-s32 cameraManagerGetMainKind(void* p);
+s32 cameraManagerGetMainKind(void* self);
 void trackPieceSetCollision(void* p, int a);
 void raceTrackRestart(RaceTrack* p, BOOL a);
-void carAudioPlayHorn(CarAudio* p);
-void playerManagerUpdateAll(PlayerManagerView* p, int arg);
+void carAudioPlayHorn(CarAudio* self);
+void playerManagerUpdateAll(PlayerManagerView* self, int arg);
 CameraTargetView* getPlayerCarMatrix(PlayerView* p);
-void raceTrackUpdate(RaceTrack* p, VecFx32* a, VecFx32* b);
+void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir);
 void triggerListUpdate(void* p);
-void cameraManagerUpdate(void* p, CameraTargetView* t, VecFx32* v, s32 a);
+void cameraManagerUpdate(void* self, CameraTargetView* target, VecFx32* vel, s32 flag);
 void trackSceneUpdate(void* p);
 void particleManagerUpdate(void* p);
 void raceHudUpdate(RaceHudView* p, int arg);
@@ -173,7 +174,7 @@ static inline CarAudio* carAudioGetInstance() {
     return carAudio;
 }
 
-// The five objects at unk_23A0 let go.
+// The five pieces of nearPieces (0x23a0) let go.
 static inline void Unk_01fffa74_clear(RaceTrack* p) {
     for (u8 i = 0; i < 5; i++) {
         if (p->nearPieces[i] != 0) {
@@ -269,7 +270,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     triggerListUpdate(triggerList);
     // REVISIT: in a local so that it is read before the calls in the arguments, as in the ROM.
     void* items = cameraManager;
-    cameraManagerUpdate(items, getPlayerCarMatrix(pl), &pl->velocity, pl->vf11());
+    cameraManagerUpdate(items, getPlayerCarMatrix(pl), &pl->velocity, pl->isInAir());
     trackSceneUpdate(trackScene);
     particleManagerUpdate(particleManager);
     audioManagerUpdate(audioManager);

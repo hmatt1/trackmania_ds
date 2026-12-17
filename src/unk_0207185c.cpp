@@ -5,7 +5,7 @@
 // the program (func_0207197c) and keeps which character is in which slot (freeSlot, setCharSlot). Its base is
 // src/unk_02054d08.cpp's FileResource for this tag, whose copies src/unk_02070d3c.cpp has. The object's functions
 // come in the reverse of their order here, then the thunks.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 // The header's add makes two -1 temporaries this object does not have (see src/unk_020069b8.h).
 // REVISIT: as in src/unk_02070d3c.cpp, what kept them out of this object is not known.
 #define UNK_020069B8_NO_FUNC_02044DB4

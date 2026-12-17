@@ -5,7 +5,7 @@
 // exists (fileData the file, NUL-terminated unless it is a compiled Lua chunk, fileSize its size), and its loader
 // ScriptTable::create. Its base is src/unk_02054d08.cpp's FileResource for this tag. The object's functions come in the reverse of their
 // order here, then the copies (the bases' functions) and the thunks.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro.h>
 #include <string.h>
 

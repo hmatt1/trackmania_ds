@@ -1,5 +1,4 @@
 // The plane through three points (src/unk_0206fe2c.cpp), and its type, which the .pvs object's sets hold.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #ifndef UNK_0206FE2C_H
 #define UNK_0206FE2C_H
 

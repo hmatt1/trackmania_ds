@@ -7,7 +7,6 @@
 // "CustomDataNameEntryPleaseReenter" and a node from uiSpriteTable to the second; src/unk_020cc8d8.cpp is its twin. The
 // copies of its inline functions come first (D1, the inline virtual functions, D0), then its functions in the reverse
 // of their order here.
-// Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
@@ -23,7 +22,7 @@ extern UiSpriteTable* uiSpriteTable;
 
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 MenuNode* makeBButton(UiSpriteTable* p, int i);
 }
 

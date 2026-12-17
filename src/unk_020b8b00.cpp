@@ -78,7 +78,7 @@ extern RaceTrack* raceTrack;
 extern CarAudio* carAudio;
 extern Application* application;
 
-void carAudioFadeOut(CarAudio* p, s32 id);
+void carAudioFadeOut(CarAudio* self, s32 id);
 void audioManagerFadeOutAll(AudioManager* p, s32 id);
 void audioManagerUpdate(AudioManager* p);
 void saveScreenStart(s32 a, s32 b, s32 c, s32 d);
@@ -738,8 +738,8 @@ void MenuScreen::addItemSprites(MenuItemNodes* r, u32 i) {
 
 // EVIDENCE: steps a 16-colour cycle (menuCycleColors) into three BG palette entries every fourth frame; updateScreen
 //   calls it at its end. Was func_020b8be4.
-// 0x020b8be4: every fourth call steps the cycle (unk_AC, 0..15) and writes three of its colours to the BG palette
-// (sub screen when unk_19 is set).
+// 0x020b8be4: every fourth call steps the cycle (paletteStep, 0..15) and writes three of its colours to the BG
+// palette (sub screen when screensSwapped is set).
 void cyclePalette(MenuScreen* p) {
     p->paletteTimer++;
     if (p->paletteTimer >= 4) {

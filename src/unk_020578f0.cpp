@@ -5,7 +5,7 @@
 // and reserves room for b elements), the destructor, adding and removing an element, the elements' array and
 // count, and sorting them by their unk_08 (all at once, or one odd-even round a call in ITCM). The object's functions come in the reverse of their order here, then the
 // copies of the element vector's code and the virtual base thunks.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro.h>
 
 #include "unk_0203df5c.h"

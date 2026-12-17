@@ -51,7 +51,7 @@ struct VideoPlayer : VideoPlayerBase {
     u32 unk_2C;  // 1 or 2: sound is playing on channels 4 and 5
     u32 unk_30;
     u32 unk_34;
-    u8* buffer;  // EVIDENCE: stop delete[]s it (the vf3 note: "frees the buffer"); 0 from the constructor. Was unk_38.
+    u8* buffer;  // EVIDENCE: stop delete[]s it (stop's note: "frees the buffer"); 0 from the constructor. Was unk_38.
     u32 unk_3C[2];
     u32 unk_44;
     u32 unk_48;

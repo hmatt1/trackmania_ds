@@ -36,7 +36,7 @@ extern OwnerInfoBase* ownerInfo;
 // ---- the unit ----
 
 // EVIDENCE: PlayerCar makes it in a network race for another player's car with the player's name
-//   (networkGame->func_02041104) and draws it with "network/font", one quad a character, over the car (its
+//   (networkGame->getPlayerName) and draws it with "network/font", one quad a character, over the car (its
 //   nameText). Was Unk_020a0210.
 struct PlayerNameText : ParticleSystem {
     u8 chars[12];  // EVIDENCE: the text (8-bit characters, nul-ended; ownerInfo's toUpperCase rewrites it). Was unk_14.

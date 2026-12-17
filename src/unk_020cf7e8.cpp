@@ -37,7 +37,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // REVISIT: only what is used here (src/unk_02092e38.cpp creates it): two parts the overlay's functions take (the
-// top and the bottom screen's backgrounds?), whose unk_08 the screen waits for.
+// top and the bottom screen's backgrounds?), whose fadeLeft the screen waits for.
 struct BackgroundFaderScreen {
     u8 unk_00[0x08];
     s32 fadeLeft;  // See src/unk_ov003_02115570.cpp. Was unk_08.
@@ -71,7 +71,7 @@ void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r)
 // backgroundFader's functions (overlay 3, ARM)
 void updateBackgroundFades(BackgroundFader* o);
 void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int n);
+void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 

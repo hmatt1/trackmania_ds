@@ -6,7 +6,8 @@
 // and eight sides of the plane (sides: -0xfff, 0 or FX32_ONE). crossedInside records on which side a point is and,
 // when that changed and the point is within radius of center, tells whether the point taken through inverse lies
 // within FX32_CONST(0.55) on x and y. The slot hands four corners of a square through a matrix to debugDraw.
-// The functions come in the reverse of their order here. Names are placeholders.
+// The functions come in the reverse of their order here. Names still in placeholder form (an address, a vtable slot or
+// an offset) say nothing about what a thing is for.
 #include <nitro.h>
 
 #include "unk_020a6a88.h"

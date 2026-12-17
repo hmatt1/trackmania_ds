@@ -3,7 +3,6 @@
 // XmlNode, a node of a tree (src/unk_020de370.h): its constructor, its destructor (taking itself out of its
 // parent and deleting its children), inserting a child after another (or last) and taking a child out. The
 // object's functions come in the reverse of their order here.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
 
 #include "unk_020de370.h"

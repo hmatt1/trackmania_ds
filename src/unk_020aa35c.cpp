@@ -1,9 +1,9 @@
 // 0x020aa35c..0x020aac48 (.text), 0x020e2990..0x020e29c0 (.data): one translation unit, ARM.
 //
 // PlayerCarList (playerCarList, created and deleted by src/unk_02091efc.cpp): a std::vector of pairs, each an object
-// of overlay 2's class PlayerCar (0x2e4 bytes, made with new by func_020aa4fc) and a word. The constructor
-// reserves room for 8. func_020aa35c and func_020aa418 call 0x0210c2f4 on the entries whose index is
-// playerManager's unk_34 or lastRecordingGhost; func_020aa418 then calls 0x0210c45c on every entry. The functions come in the
+// of overlay 2's class PlayerCar (0x2e4 bytes, made with new by PlayerCarList::createCar) and a word. The constructor
+// reserves room for 8. PlayerCarList::updateLods and PlayerCarList::update call 0x0210c2f4 on the entries whose index is
+// playerManager's unk_34 or lastRecordingGhost; PlayerCarList::update then calls 0x0210c45c on every entry. The functions come in the
 // reverse of their order here, then the copies of std::vector's templates and the unit's string pool ("Memory
 // allocation failure", "vector length error"). Names are placeholders except where the code shows what a thing is.
 // DTCM .bss 0x027e0ba8: playerCarList itself (2026-12-10, docs/2026-12-10_dtcm_notes.md).
@@ -27,9 +27,9 @@ struct PlayerCar {
 extern "C" {
 extern void* cameraManager;
 
-s32 cameraManagerGetMainKind(void* p);
-void playerCarSetLod(PlayerCar* p, int a, int b);
-void playerCarUpdate(PlayerCar* p);
+s32 cameraManagerGetMainKind(void* self);
+void playerCarSetLod(PlayerCar* car, int lod, int force);
+void playerCarUpdate(PlayerCar* car);
 }
 
 // ---- the unit ----

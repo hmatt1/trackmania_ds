@@ -168,13 +168,14 @@ struct TrackPiece {
     u32 shapeId;  // See src/unk_ov002_02106a20.cpp. Was unk_04.
     u8 unk_08[0x20];
     TrackEditorVec position;  // See src/unk_ov002_02106a20.cpp. Was unk_28.
-    fx32 gridX;  // gridPos.x. See src/unk_ov002_02106a20.cpp. Was unk_34.
-    s32 gridY;  // gridPos.y. See src/unk_ov002_02106a20.cpp. Was unk_38.
-    u8 unk_3C[4];
+    // See src/unk_ov002_02106a20.cpp (TrackPiece::gridPos), read as y. Was unk_34, then gridX (x). Was unk_38, then
+    //   gridY (y).
+    VecFx32 gridPos;
     TrackEditorVec centreOffset;  // See src/unk_ov002_02106a20.cpp. Was unk_40.
     VecFx32 centre;  // See src/unk_ov002_02106a20.cpp. Was unk_4C.
 
-    // REVISIT: inline getters (the ROM takes the fields' addresses before it reads them); names are placeholders.
+    // REVISIT: inline getters (the ROM takes the fields' addresses before it reads them); getUnk28's name is a
+    // placeholder (it returns position).
     const TrackEditorVec& getUnk28() const { return position; }
     const TrackEditorVec& getCentreOffset() const { return centreOffset; }
     const VecFx32& getCentre() const { return centre; }
@@ -263,7 +264,8 @@ struct EditorGrid {
 };
 
 // One of cameraManager's items (overlay 2's 0x0211dc34 gives them).
-// EVIDENCE: a view of CameraController (cameraManagerGetCamera's result; vf8 is getMatrix). Was Unk_027e0bac_Item.
+// EVIDENCE: a view of CameraController (cameraManagerGetCamera's result; its slots reset 6 and getMatrix 8, the rest
+//   left as slot numbers). Was Unk_027e0bac_Item.
 struct CameraControllerView {
     virtual void vf0();
     virtual void vf1();
@@ -271,9 +273,9 @@ struct CameraControllerView {
     virtual void vf3();
     virtual void vf4();
     virtual void vf5();
-    virtual void vf6();
+    virtual void reset();
     virtual void vf7();
-    virtual void* vf8();
+    virtual void* getMatrix();
 };
 
 struct CameraManager;
@@ -319,18 +321,18 @@ struct AuthorName {
 
 // What testDrive points to (another of the classes 0x02042b70 creates); only what this file reads.
 // Its fields start in RaceState's tail padding (0x46).
-// EVIDENCE: a view of EditorTestDrive (src/unk_ov002_0212426c.h: restarted, fullRun, startTestDrive). Was Unk_0209d25c_54.
+// EVIDENCE: a view of EditorTestDrive (src/unk_ov002_0212426c.h: backToEditor, fullRun, startTestDrive). Was Unk_0209d25c_54.
 struct EditorTestDriveView : RaceState {
-    u8 restarted;  // See src/unk_ov002_0212426c.h. Was unk_46.
+    u8 backToEditor;  // See src/unk_ov002_0212426c.h. Was unk_46, then restarted.
     u8 unk_47[0x12];
     u8 fullRun;    // See src/unk_ov002_0212426c.h. Was unk_59.
 
     virtual void startTestDrive();
 };
 
-// The two kinds of testDrive (0x5c bytes each); the names are their constructors' addresses.
-// Its vf11 (0x020986fc) is this file's code in the ROM, the rest of it overlay 2's (src/unk_ov002_0212426c.h; the
-// destructor declared here keeps its vtable out of this object).
+// The two kinds of testDrive (0x5c bytes each): EditorTestDrive (constructor 0x0212426c) and PuzzleTestDrive
+// (0x020b1410). EditorTestDrive's canRestart (0x020986fc) is this file's code in the ROM, the rest of it overlay
+// 2's (src/unk_ov002_0212426c.h; the destructor declared here keeps its vtable out of this object).
 struct EditorTestDrive : EditorTestDriveView {
     EditorTestDrive();
     virtual ~EditorTestDrive();
@@ -391,8 +393,8 @@ extern RaceHud* raceHud;
 extern u8 showPieceMarkers;
 void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
 const char* raceSetupGetDifficultyName(RaceSetup* p);
-void cameraManagerSetSwitchEnabled(CameraManager* p, int a);
-void carAudioFadeOut(CarAudio* p, int a);
+void cameraManagerSetSwitchEnabled(CameraManager* self, int allow);
+void carAudioFadeOut(CarAudio* self, int frames);
 void raceHudHideTop(RaceHud* p);
 void raceHudHideBottom(RaceHud* p);
 void raceHudSetGhostChoice(RaceHud* p);
@@ -444,13 +446,13 @@ void editorUiShowMode(EditorUi* p, s32 mode);
 void editorUiHide(EditorUi* p);
 void editorUiHideBottom(EditorUi* p);
 void editorUiShowHelp(EditorUi* p, int a, int b);
-void roadPainterSetFamily(void* p, u8 a);
-void roadPainterReset(void* p);
+void roadPainterSetFamily(void* self, u8 family);
+void roadPainterReset(void* self);
 void triggerListClear(void* p);
-void raceTrackSetPieces(RaceTrack* p, void* a, int b);
+void raceTrackSetPieces(RaceTrack* p, void* list, BOOL fill);
 void raceTrackMakeFinishLines(RaceTrack* p);
 void raceTrackMakeCheckpoints(RaceTrack* p);
-void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, int b);
+void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset);
 void editorTestDriveSetPieces(EditorTestDriveView* p);
 void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
 void* trackLoaderPack(void* p, TrackInfo* rec, void* a, void* buf, u32 size);
@@ -546,7 +548,7 @@ BOOL editorUiIsOnPanel(EditorUi* ui, s32 x, s32 y, BOOL a);
 void editorUiShowToolbar(EditorUi* ui, int a);
 void editorUiShowMoveButtons(EditorUi* ui, int a);
 BOOL editorGridIsOccupied(void* grid, VecFx32* pos);
-void roadPainterPaint(RoadPainter* p, VecFx32* pos, VecFx32* old);
+void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old);
 void editorGridRemovePieceAt(void* grid, VecFx32* pos, int a, int b);
 void func_ov002_0212a4fc(void* p, void* grid, TrackInfo* rec);
 void editorUiOnPiecePlaced(EditorUi* ui, TrackPiece* p);
@@ -554,16 +556,16 @@ void trackPieceRotate(TrackPiece* p, int dir);
 void editorTestDriveSetStart(EditorTestDriveView* p, int a, VecFx32* pos, u8 rot);
 void editorGridUpdateMarkers(EditorGrid* grid, int a);
 void editorUiHideTop(EditorUi* ui);
-void cameraManagerSwitchTo(CameraManager* p, int index, int a);
+void cameraManagerSwitchTo(CameraManager* self, int index, BOOL reset);
 void raceTrackReleaseNearPieces(RaceTrack* p);
-void carAudioReset(CarAudio* p);
+void carAudioReset(CarAudio* self);
 void editorUiShow(EditorUi* ui, int a);
 void editorGridUpdate(EditorGrid* grid);
 void trackSceneUpdate(TrackScene* p);
 BOOL editorUiUpdate(EditorUi* ui, int a);
-CameraControllerView* cameraManagerGetCamera(CameraManager* p, int index);
-void cameraManagerFadeTo(CameraManager* p, s32 a, s32 b);
-void carAudioFadeIn(CarAudio* p, int a);
+CameraControllerView* cameraManagerGetCamera(CameraManager* self, int index);
+void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed);
+void carAudioFadeIn(CarAudio* self, int frames);
 void MIi_CpuCopyFast(const void* src, void* dst, u32 size);
 }
 
@@ -858,7 +860,7 @@ void TrackEditor::enter(int arg) {
     }
     if (arg == 0x50 || arg == 0x56) {
         if (!isPuzzle && endTestDrive) {
-            testDrive->restarted = 1;
+            testDrive->backToEditor = 1;
         }
         if (testDriving) {
             return;
@@ -949,7 +951,7 @@ void TrackEditor::enter(int arg) {
         if (raceTrack->replayMode == 2) {
             it->setActive(0);
             testDriving = 0;
-            testDrive->restarted = 0;
+            testDrive->backToEditor = 0;
             toggleTestDrive();
             return;
         }
@@ -963,7 +965,7 @@ void TrackEditor::enter(int arg) {
         RaceHud* q = raceHud;
         raceHudHideTop(q);
         raceHudHideBottom(q);
-        testDrive->restarted = 1;
+        testDrive->backToEditor = 1;
         return;
     }
     if (arg == 0x2d) {
@@ -976,7 +978,7 @@ void TrackEditor::enter(int arg) {
         RaceHud* q = raceHud;
         raceHudHideTop(q);
         raceHudHideBottom(q);
-        testDrive->restarted = 1;
+        testDrive->backToEditor = 1;
         return;
     }
     if (arg == 0x6b) {
@@ -1213,7 +1215,7 @@ void TrackEditor::update(int arg) {
         return;
     }
     if (testDriving) {
-        testDriving = testDrive->restarted == 0;
+        testDriving = testDrive->backToEditor == 0;
         if (!testDriving || endTestDrive) {
         testDriving = 0;
         endTestDrive = 0;
@@ -1226,7 +1228,7 @@ void TrackEditor::update(int arg) {
         }
         playerManagerGetLocalPlayer(playerManager)->setActive(0);
         editorGridUpdateMarkers(editorGrid, 1);
-        MIi_CpuCopyFast(savedCamera, cameraManagerGetCamera(cameraManager, 5)->vf8(), 0x30);
+        MIi_CpuCopyFast(savedCamera, cameraManagerGetCamera(cameraManager, 5)->getMatrix(), 0x30);
         cameraManagerSwitchTo(cameraManager, 5, 1);
         raceTrackReleaseNearPieces(raceTrack);
         carAudioReset(carAudioGetInstance());
@@ -1946,7 +1948,7 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
                 v.x = src->x;
                 v.y = src->y;
                 v.z = src->z;
-                for (s32 i = selectedPiece->gridY; i >= 0; i--) {
+                for (s32 i = selectedPiece->gridPos.y; i >= 0; i--) {
                     double y = i << 15;
                     v.y = (fx32)(y + 0.5);
                     TrackPiece* r = editorGridPieceAt(editorGrid, &v);
@@ -2050,7 +2052,7 @@ BOOL TrackEditor::moveDown() {
             v.x = src->x;
             v.y = src->y;
             v.z = src->z;
-            for (s32 i = q->gridY; i >= 0; i--) {
+            for (s32 i = q->gridPos.y; i >= 0; i--) {
                 double y = i << 15;
                 v.y = (fx32)(y + 0.5);
                 TrackPiece* r = editorGridPieceAt(editorGrid, &v);
@@ -2346,10 +2348,10 @@ void TrackEditor::toggleTestDrive() {
     } else if (v == 1) {
         testDriveCamera = 3;
     }
-    MIi_CpuCopyFast(savedCamera, cameraManagerGetCamera(items, 5)->vf8(), 0x30);
-    cameraManagerGetCamera(items, 1)->vf6();
-    cameraManagerGetCamera(items, 2)->vf6();
-    cameraManagerGetCamera(items, 3)->vf6();
+    MIi_CpuCopyFast(savedCamera, cameraManagerGetCamera(items, 5)->getMatrix(), 0x30);
+    cameraManagerGetCamera(items, 1)->reset();
+    cameraManagerGetCamera(items, 2)->reset();
+    cameraManagerGetCamera(items, 3)->reset();
     cameraManagerFadeTo(items, testDriveCamera, 0x666);
     carAudioFadeIn(carAudioGetInstance(), 0);
     testDriving = !testDriving;

@@ -1,7 +1,7 @@
 // 0x020b0cb0..0x020b1070 (.text), 0x020e2e8c..0x020e2ec0 (.data): one translation unit, ARM.
 //
 // QuickRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x59), on RaceState
-// (src/unk_020052cc.cpp). vf3 takes states 47, 35 and 88; vf4 watches raceTrack's replayMode (1 or 2) and
+// (src/unk_020052cc.cpp). enter takes states 47, 35 and 88; update watches raceTrack's replayMode (1 or 2) and
 // counts unk_10 down from 100 before going to state 47. The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -48,9 +48,9 @@ void updateRace(RaceTrack* p, int arg);
 void raceHudHideBottom(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
 void raceTrackResetWithHud(RaceTrack* p);
-void playerManagerStartAll(PlayerManager* p);
-void cameraManagerSetSwitchEnabled(void* p, int a);
-void cameraManagerSwitchTo(void* p, int a, int b);
+void playerManagerStartAll(PlayerManager* self);
+void cameraManagerSetSwitchEnabled(void* self, int allow);
+void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
 }
 
 // ---- the unit ----

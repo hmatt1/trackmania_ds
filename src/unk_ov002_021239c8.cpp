@@ -29,7 +29,7 @@ struct FixedCameraHandler : TrackObjectHandler {
 
 extern "C" {
 extern void* cameraManager;
-void cameraManagerAddFixedCamera(void* p, const NameId<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov);
+void cameraManagerAddFixedCamera(void* self, const NameId<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov);
 }
 
 BOOL FixedCameraHandler::create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1,

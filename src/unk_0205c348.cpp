@@ -10,7 +10,6 @@
 // REVISIT: the object's start and end are read off the string pools (0x0205be40's pool ends where this one starts)
 // and the calls: the tree's insert and remove (0x0205cb78, 0x0205cb28) are taken as the next object's, with the
 // tree's constructor and destructors.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
 #include <stdio.h>
 #include <string.h>

@@ -7,8 +7,7 @@
 // stores the chosen time (0..2) in the menu state (menuStateSetTimeOfDay).
 // The object starts with the copies of the inline functions (D1, vf11, vf10, D0), then its Thumb functions in the
 // reverse of their order here.
-// See docs/2026-12-10_object_ov003_0211bd7c_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_0211bd7c_notes.md.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
@@ -25,7 +24,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 
 // menuState's functions (overlay 3, ARM, src/unk_ov003_0211bc88.cpp)
 void menuStateSetTimeOfDay(MenuState* o, s32 v);

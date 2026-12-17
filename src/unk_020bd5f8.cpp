@@ -4,7 +4,6 @@
 // MenuScreen (src/unk_020bb914.h): two texts and two items ("YesButtonText", "NoButtonText") that other code sets
 // through the instance 0x02042aa4 holds (the plain functions here). The functions come in the reverse of their order
 // here, after the destructor's copies.
-// Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
@@ -21,7 +20,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 }
 
 // ---- the unit ----

@@ -67,14 +67,14 @@ void GameModes::createModes() {
     modes.push_back(new Unk_0209d574());
 }
 
-// EVIDENCE: calls mode i's vf0 (3: none); ModeSwitchState::update calls it for toMode. Was func_02091d64.
+// EVIDENCE: calls mode i's enter (GameMode slot 0; 3: none); ModeSwitchState::update calls it for toMode. Was func_02091d64.
 void GameModes::enterMode(int i) {
     if (i != 3) {
         modes.at(i)->enter();
     }
 }
 
-// EVIDENCE: calls mode i's vf1 (3: none); ModeSwitchState::update calls it for fromMode. Was func_02091d48.
+// EVIDENCE: calls mode i's leave (GameMode slot 1; 3: none); ModeSwitchState::update calls it for fromMode. Was func_02091d48.
 void GameModes::leaveMode(int i) {
     if (i != 3) {
         modes.at(i)->leave();

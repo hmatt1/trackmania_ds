@@ -329,7 +329,7 @@ void VehicleConfig::getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* r
 }
 
 #include <nitro/code32.h>
-// EVIDENCE: calls each car's func_020a5320 (its once-a-frame step, src/unk_020a58ac.h); called once per race frame
+// EVIDENCE: calls each car's CarPhysics::update (func_020a5320, its once-a-frame step, src/unk_020a58ac.h); called once per race frame
 //   from updateRace (src/unk_01fffa74.cpp). Was func_020a869c.
 //   Workbench session 20261123-000950: called only from updateRace, 3444 times over frames 2717..6197 of a race
 //   (once a frame), calling CarPhysics::update.

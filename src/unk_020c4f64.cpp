@@ -6,7 +6,6 @@
 // its vf26 adds the title "SelectGhostTitle" and a text made by overlay 2. vf3 and vf5 tell the players (overlay 2's
 // playerManager) which of them are on. The functions come in the reverse of their order here, after the destructor's
 // copies.
-// Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 

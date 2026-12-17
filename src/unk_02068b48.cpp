@@ -4,7 +4,6 @@
 // (drawDebugShapes, from the graphics manager's frame code): the lines from the first point, the ellipses as 15 lines
 // around their centre, the boxes' matrices as a box of lines and the triangles filled. A line is a triangle whose
 // first two vertices are the same. The object's functions come in the reverse of their order here.
-// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro.h>
 
 #include "unk_02046e5c.h"

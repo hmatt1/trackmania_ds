@@ -113,7 +113,7 @@ extern SoundEffectNames* soundEffectNames;
 extern VehicleConfig* vehicleConfig;
 extern PlayerManagerView* playerManager;
 
-PlayerView* playerManagerGetLocalPlayer(PlayerManagerView* p);
+PlayerView* playerManagerGetLocalPlayer(PlayerManagerView* self);
 MtxFx43* getPlayerCarMatrix(PlayerView* p);
 }
 

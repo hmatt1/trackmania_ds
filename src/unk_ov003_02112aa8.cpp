@@ -6,8 +6,7 @@
 // challenge, or a saved one; 3, 7, 8), a network race (3: the chosen tracks into networkGame, then mode 2 or 4/5)
 // or a race of mode 6 (2), and goes to the next screen. The object starts with the ARM copies (D1, vf4, D0), then
 // the Thumb functions in the reverse of their order here.
-// See docs/2026-12-10_object_ov003_02112aa8_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_02112aa8_notes.md.
 #include <nitro/types.h>
 
 #include "unk_02042750.h"

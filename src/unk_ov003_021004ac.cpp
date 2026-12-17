@@ -7,8 +7,7 @@
 // six shown, the first at y 7, step 26; its vf23 writes the item chosen (1..6) to the menu state menuState. The
 // object starts with the copies of its inline functions (vf10, vf11) and of its base's vf22, then its Thumb functions
 // in the reverse of their order here.
-// See docs/2026-12-10_object_ov003_021004ac_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_021004ac_notes.md.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 

@@ -3,7 +3,6 @@
 // title "CustomDataSaveGhostTitle"; vf9 and vf3 hand the entry chosen to SaveGhostQueryScreen (src/unk_020cde64.cpp) and go on
 // to the screens 0x77 and 0x73. All ARM code (the whole file is read in ARM mode): the copies of its inline
 // destructors first, then its functions in the reverse of their order here.
-// Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 
 #include "unk_020c846c.h"
@@ -14,7 +13,7 @@
 struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 BOOL yesNoQueryAnsweredYes();
 }
 

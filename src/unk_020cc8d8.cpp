@@ -6,7 +6,6 @@
 // "CustomDataInsufficentSpace" and "CustomDataSelectAlternativeSlot" and a node from uiSpriteTable to the tree. The
 // copies of its inline functions come first (D1, the inline virtual functions, D0), then its functions in the reverse
 // of their order here.
-// Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 

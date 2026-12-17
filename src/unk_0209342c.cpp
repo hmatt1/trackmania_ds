@@ -4,7 +4,6 @@
 // ModeSwitchState, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x23). Its update runs
 // once when its count reaches 1: it leaves the mode fromMode names and enters the one toMode names (gameModes,
 // created on first use), then goes on to nextState. The functions come in the reverse of their order here.
-// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #include <nitro/types.h>
 #include <vector>
 

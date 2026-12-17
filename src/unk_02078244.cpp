@@ -4,7 +4,7 @@
 // PaletteSlots, the graphics manager's palette slots (src/unk_0207841c.h): a palette (one of the 16 of an
 // MapPalette) is copied into a free slot the first time it is asked for and shared by count after that. Slot 0 is
 // kept back unless the caller allows it. The functions come in the reverse of their order here.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include <nitro.h>
 

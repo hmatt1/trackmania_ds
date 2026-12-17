@@ -66,7 +66,7 @@ Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 
 // backgroundFader's functions (overlay 3, ARM)
 void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int n);
+void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 // ---- the unit ----

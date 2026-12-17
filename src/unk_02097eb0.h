@@ -14,7 +14,7 @@
 
 // EVIDENCE: what CameraController::update is given and every camera places itself from: the car's matrix (overlay 2's
 //   0x01fffa74 and 0x021134b8 pass getPlayerCarMatrix(player) to cameraManagerUpdate); Chase1Camera/Chase2Camera
-//   follow unk_18 as the forward row and unk_0C as the up row, all cameras put themselves at unk_24 (the position),
+//   follow forward as the forward row and up as the up row, all cameras put themselves at position,
 //   CarMountedCamera puts its "BumperCamPos" through the whole matrix. Was Unk_020e1afc_Target.
 struct CameraTarget {
     VecFx32 unk_00;  // NOTE: the x row; Chase1Camera/Chase2Camera fall back to it (or its negation) when their forward

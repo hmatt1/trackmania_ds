@@ -7,7 +7,7 @@
 // <TextureBatch name=model> (textureBatch). updateVisibility (ARM, called from the ITCM model drawing) sets visible,
 // the models visible from the camera. The object's functions come in the reverse of their order here, then the
 // copies.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro.h>
 #include <stdlib.h>
 #include <string>

@@ -5,7 +5,7 @@
 // exist, and its loader SpriteCharTable::create. Its base is src/unk_02054d08.cpp's FileResource for this tag (the bases'
 // copies the ROM keeps are src/unk_02079684.cpp's, the tag's first object). The object's functions come in the
 // reverse of their order here, then the thunks.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro.h>
 #include <string.h>
 

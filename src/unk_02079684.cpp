@@ -6,7 +6,7 @@
 // src/unk_02054d08.cpp's FileResource for this tag; this is the tag's first object, so it holds the bases'
 // copies (as src/unk_02055e14.cpp for its tag). The object's functions come in the reverse of their order here,
 // then the copies and the thunks.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro.h>
 #include <string.h>
 

@@ -120,7 +120,7 @@ void SavedTrackTransfer::update(int arg) {
                 startDelay = 16;
             }
         } else if (m->type == 21) {
-            piecesHave[from & 7] |= m->dataSize;
+            piecesHave[from & 7] |= ((TrackDataAck*)m)->pieces;
         }
         networkLink->release();
     }

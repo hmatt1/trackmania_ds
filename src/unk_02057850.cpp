@@ -3,7 +3,6 @@
 // Visual, the layer elements' base (src/unk_020578d4.h): its constructor and destructors. The object's
 // functions come in the reverse of their order here; its virtual base thunks are copies the link takes from
 // src/unk_020559dc.cpp's object, which comes first.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
 
 #include "unk_020578d4.h"

@@ -5,7 +5,7 @@
 // program (func_02070f2c). Its base is src/unk_02054d08.cpp's FileResource for this tag; this is the first object
 // of that tag, so the bases' copies come from here. The object's functions come in the reverse of their order here,
 // then the copies (the bases' functions) and the thunks.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 // The header's add makes two -1 temporaries this object does not have (see src/unk_020069b8.h).
 // REVISIT: what in the original kept them out of this object (src/unk_02055e14.cpp, the same shape, has none
 // without the macro) is not known.

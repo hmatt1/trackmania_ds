@@ -3,7 +3,7 @@
 // Three template copies, the first of their names in link order, so the rest of the game (src/unk_02095904.cpp,
 // overlays 2 and 3) calls these:
 //   0x020958a4  Unk_Ptr<Menu>::~Unk_Ptr(): overlay 3's credits (src/unk_ov003_0210abf0.cpp, Thumb D1
-//               0x0210aee0, 0x0210af3c) call it for their base's texts' tree at 0x84 (ScrollingTextScreen::unk_84,
+//               0x0210aee0, 0x0210af3c) call it for their base's texts' tree at 0x84 (ScrollingTextScreen::textTree,
 //               which 0x0210b300 sets to a new Menu); nothing else calls it, and the other units' copies of
 //               the name come later in link order;
 //   0x020958c8  Unk_Ptr<MenuNode>::Unk_Ptr(): overlays 2 and 3 pass it to __construct_array with
@@ -15,7 +15,7 @@
 // has no data in the ROM. A unit of its own: src/unk_020957d0.cpp and src/unk_02095904.cpp match without these, and
 // in src/unk_02095904.cpp a string swap's copy comes out after the class's constructor, not before its first
 // function (and the link keeps the first copy of a name, so an earlier object had it).
-// Names are placeholders.
+// Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro.h>
 #include <string>
 

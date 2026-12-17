@@ -4,8 +4,8 @@
 #include <nitro/types.h>
 
 // An OBJ VRAM allocator (src/unk_0207a4c0.cpp): the graphics manager has two (unk_710[2], [0] main, [1] sub). The
-// VRAM is cut into 32-byte units: unk_00 is a u16 per unit (0xf000 free; the first unit of a block holds its length,
-// the others 0xfffe), unk_04 the number of units, unk_08 how many are free, unk_0C the engine.
+// VRAM is cut into 32-byte units: units is a u16 per unit (0xf000 free; the first unit of a block holds its length,
+// the others 0xfffe), unitCount the number of units, freeUnits how many are free, engine the engine.
 // EVIDENCE: hands out and takes back runs of OBJ VRAM units (objVramAlloc / objVramFree) for the main and sub
 //   OBJ VRAM (GraphicsManager::objVram). Was Unk_0207a648.
 struct ObjVramAllocator {

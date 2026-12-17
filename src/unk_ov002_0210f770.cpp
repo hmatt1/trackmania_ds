@@ -127,7 +127,8 @@ struct TriggerListSlots {
 // EVIDENCE: as above: TriggerList's loops walk the triggers with it. Was Unk_ov002_0212e518_IterT (and the typedef
 //   Unk_ov002_0212e518_Iter, now TriggerListIter).
 // EVIDENCE (slots): as SlotListIter's (src/unk_020f5720.h): next steps once (the loops step with next(0) or
-//   advance(0)), advance n + 1 times, get returns the trigger. Were vf0, vf1, vf2.
+//   advance(0)), advance n + 1 times (both return an iterator one entry past where they stepped to, which no loop
+//   uses), get returns the trigger. Were vf0, vf1, vf2.
 // REVISIT: a class template with its constructor, next and get defined out of the class and explicitly instantiated
 // where the ROM has their copies (the constructor after triggerListClear, get and next after triggerListFind),
 // and advance left to the vtable (last in the object). As a template its vtable comes after the class's in .data (as a

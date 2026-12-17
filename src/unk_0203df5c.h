@@ -30,7 +30,7 @@ struct Camera : virtual RefCounted {
     //   horizontal field of view, then by matrix); sbc_tm.c's drawRenderObj skips a model whose bounding sphere is
     //   behind either (its TMCamera view). Was unk_10.
     VecFx32 sidePlaneNormals[2];
-    MtxFx43 matrix;  // EVIDENCE: the view: func_01ff8484 builds the look-at from its rows. Was unk_28.
+    MtxFx43 matrix;  // EVIDENCE: the view: GraphicsManager::setupCamera builds the look-at from its rows. Was unk_28.
     s32 fov;         // EVIDENCE: the field of view in fx32 degrees (0x3c000: 60), set by setFov. Was unk_58.
     fx32 fovSin;     // EVIDENCE: the sine of fov / 2, NNS_G3dGlbPerspectiveW's fovySin. Was unk_5C.
     fx32 fovCos;     // EVIDENCE: the cosine of fov / 2, its fovyCos. Was unk_60.
@@ -44,7 +44,7 @@ struct Camera : virtual RefCounted {
 // by their unk_08), with its camera and viewport (viewportX1..viewportY2; the ITCM frame code puts them in
 // NNS_G3dGlb.prmViewPort). Every layer is in layerList's list. src/unk_020578f0.cpp has its functions.
 // EVIDENCE: the frame code draws each layer's elements with its camera and viewport, as above (src/unk_02046e5c.cpp
-//   func_01ff897c). Was Unk_02057d90.
+//   GraphicsManager::drawFrame). Was Unk_02057d90.
 struct Layer : virtual RefCounted {
     // EVIDENCE: the things drawn (addVisual adds). Was unk_04.
     std::vector<RefPtr<Visual> > elements;
@@ -54,7 +54,7 @@ struct Layer : virtual RefCounted {
     s32 viewportX2;  // EVIDENCE: prmViewPort's bits 16-23 (255). Was unk_1C.
     s32 viewportY2;  // EVIDENCE: prmViewPort's bits 24-31 (191). Was unk_20.
     s32 unk_24;
-    RefPtr<Camera> camera;  // EVIDENCE: given to func_01ff8484 for the projection and view. Was unk_28.
+    RefPtr<Camera> camera;  // EVIDENCE: given to GraphicsManager::setupCamera for the projection and view. Was unk_28.
     u8 unk_2C;
     Layer(const NameId<LayerNames>& name, int a, u32 b);
     virtual ~Layer();
@@ -97,7 +97,7 @@ struct Application : ApplicationBase {
     // EVIDENCE: a Mersenne Twister (MersenneTwister, src/unk_0205d1ac.h), seeded with twisterSeed by seedRandom. Was unk_0C.
     MersenneTwister twister;
     // EVIDENCE: the small random generator (SmallRandom) seeded with randomSeed by seedRandom; the game's random
-    //   choices read it (func_0205d2ac: src/unk_02093890.cpp, overlays 2 and 3). Was unk_20.
+    //   choices read it (SmallRandom::next: src/unk_02093890.cpp, overlays 2 and 3). Was unk_20.
     SmallRandom random;
     // EVIDENCE: runFrames counts the calls that would run more than one update; past 25 it is set to -1 and every
     //   call runs one update from then on. Was unk_24.

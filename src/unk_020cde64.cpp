@@ -4,9 +4,8 @@
 // GameState (src/unk_02042750.h). Its vf3 with 0x51 or 0x72 goes back to the object at returnState (0x98 at first);
 // with another index it keeps that index in returnState, sets the texts "CustomDataSaveGhostTitle" and
 // "CustomDataSaveNewGhostMsg" through the base MenuScreen's object's functions at 0x020bd640..0x020bd744, and
-// goes to object 0x51. func_020cdf80 sets entry of the instance 0x02042aa4 holds (0x020ca5a0 calls it). The
+// goes to object 0x51. SaveGhostQueryScreen::setEntry sets entry of the instance 0x02042aa4 holds (0x020ca5a0 calls it). The
 // destructor's copies come first, then the functions in the reverse of their order here.
-// Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 
 #include "unk_02042750.h"

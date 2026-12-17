@@ -970,8 +970,8 @@ void raceHudReset(RaceHud* p) {
     p->messages.reset();
 }
 
-// EVIDENCE: sets netIcon's frame to netIconFrame plus networkLink->func_02095370() and shows it while
-//   func_02095484 (connected); the pause screen calls it each frame in a network race. Was func_ov002_0211b860.
+// EVIDENCE: sets netIcon's frame to netIconFrame plus networkLink->getLinkLevel() and shows it while
+//   NetworkLink::isConnected (connected); the pause screen calls it each frame in a network race. Was func_ov002_0211b860.
 void raceHudUpdateNetIcon(RaceHud* p) {
     if (p->netIcon.ptr) {
         u8 v = p->netIconFrame + networkLink->getLinkLevel();

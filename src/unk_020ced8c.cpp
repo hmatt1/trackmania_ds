@@ -2,10 +2,9 @@
 //
 // LoadConfirmScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6f), derived from
 // MenuScreen (src/unk_020bb914.h). Its vf15 adds two items ("YesButtonText", "NoButtonText"), its vf26 adds the
-// text "CustomDataLoadConfirm" to the tree; func_020cede0 reads choice of the instance 0x02042aa4 holds (0x0209c4f0
+// text "CustomDataLoadConfirm" to the tree; LoadConfirmScreen::getChoice reads choice of the instance 0x02042aa4 holds (0x0209c4f0
 // calls it). The functions come in the reverse of their order here, after the destructor's
 // copies.
-// Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 

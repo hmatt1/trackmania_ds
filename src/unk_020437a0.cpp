@@ -2,7 +2,7 @@
 // videoPlayer), __sinit
 // 0x020d37b0 (.ctor 0x020db5ec): one translation unit, Thumb with an ARM region (at the end, so the __sinit is ARM).
 //
-// Four small functions and two globals other objects read (func_020a5024 and the static initializer read
+// Four small functions and two globals other objects read (CarPhysics::applyDriveForce and the static initializer read
 // framesPerSecond; overlay 3 and the static initializer refreshRate). 0x0204382c and 0x02043830 are in vtables of
 // classes whose other functions are elsewhere (0x020de6e8, 0x020def80): members of those classes defined here.
 // The object's functions come in the reverse of their order here.

@@ -28,7 +28,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 
 // menuState's functions (overlay 3, ARM)
 void menuStateSetTimeOfDay(MenuState* o, s32 v);
@@ -41,12 +41,12 @@ void menuStateSetMainMenuItem(MenuState* o, int v);
 
 // the message box (overlay 3, Thumb)
 void messageScreenShowLine2(int v);
-void messageScreenSetLine1ByName(const char* s);
+void messageScreenSetLine1ByName(const char* name);
 void messageScreenShowLine1(int v);
 void messageScreenShowText(int v);
-void messageScreenSetTitleByName(const char* s);
+void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int v);
-void messageScreenSetNext(int a, int b);
+void messageScreenSetNext(int next, int flag);
 }
 
 // ---- the unit ----

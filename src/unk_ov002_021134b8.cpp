@@ -138,7 +138,8 @@ struct RaceStateView {
 };
 
 // One of cameraManager's items (overlay 2's 0x0211dc34 gives them).
-// EVIDENCE: a view of CameraController (cameraManagerGetCamera's result; getMatrix, getWeight). Was Unk_ov002_0212e598_Item.
+// EVIDENCE: a view of CameraController (cameraManagerGetCamera's result; its slots reset 6, getMatrix 8 and
+//   getWeight 9, the rest left as slot numbers). Was Unk_ov002_0212e598_Item.
 struct CameraControllerView {
     virtual void vf0();
     virtual void vf1();
@@ -146,10 +147,10 @@ struct CameraControllerView {
     virtual void vf3();
     virtual void vf4();
     virtual void vf5();
-    virtual void vf6();
+    virtual void reset();
     virtual void vf7();
-    virtual MtxFx43* vf8();
-    virtual fx32 vf9();
+    virtual MtxFx43* getMatrix();
+    virtual fx32 getWeight();
 };
 
 // EVIDENCE: a view of CameraManager (cameraManager; fovKick, fovKickRising). Was Unk_ov002_0212e598_Bac.
@@ -319,16 +320,16 @@ void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector
 void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
 void trackSceneSetStartModel(TrackSceneView* p, Visual3dView* q);
 void trackSceneUpdate(TrackSceneView* p);
-void playerManagerResetAll(PlayerManagerView* p);
-CameraControllerView* cameraManagerGetCamera(CameraManagerView* p, s32 i);
-s32 cameraManagerGetChosenKind(CameraManagerView* p);
-void cameraManagerSetChosenKind(CameraManagerView* p, s32 a);
-void cameraManagerSwitchTo(CameraManagerView* p, s32 a, s32 b);
-void cameraManagerUpdate(CameraManagerView* p, void* t, VecFx32* v, s32 a);
+void playerManagerResetAll(PlayerManagerView* self);
+CameraControllerView* cameraManagerGetCamera(CameraManagerView* self, s32 i);
+s32 cameraManagerGetChosenKind(CameraManagerView* self);
+void cameraManagerSetChosenKind(CameraManagerView* self, s32 kind);
+void cameraManagerSwitchTo(CameraManagerView* self, s32 kind, s32 reset);
+void cameraManagerUpdate(CameraManagerView* self, void* target, VecFx32* vel, s32 flag);
 void* getPlayerCarMatrix(PlayerView* p);
-void carAudioReset(CarAudio* p);
+void carAudioReset(CarAudio* self);
 void raceHudReset(RaceHudView* p);
-void raceHudOnCheckpoint(RaceHudView* p, u8 a);
+void raceHudOnCheckpoint(RaceHudView* p, u8 sel);
 void raceHudRestart(RaceHudView* p, BOOL a);
 }
 
@@ -1049,7 +1050,7 @@ void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir) {
         CameraManagerView* bac = cameraManager;
         CameraControllerView* it = cameraManagerGetCamera(bac, cameraManagerGetChosenKind(bac));
         if (p->detailFollowsCamera != 0) {
-            if (it->vf9() < 0xf33) {
+            if (it->getWeight() < 0xf33) {
                 MtxFx43* m = &application->getLayer(0)->camera->matrix;
                 raceTrackUpdateDetail(p, (VecFx32*)&m->_30, FALSE);
             } else {
@@ -1061,7 +1062,7 @@ void raceTrackUpdate(RaceTrack* p, VecFx32* pos, VecFx32* dir) {
             if (stateMachine->current->testDriving != 0) {
                 raceTrackUpdateDetail(p, pos, FALSE);
             } else {
-                raceTrackUpdateDetail(p, (VecFx32*)&it->vf8()->_30, FALSE);
+                raceTrackUpdateDetail(p, (VecFx32*)&it->getMatrix()->_30, FALSE);
             }
         }
     } else {
@@ -1384,8 +1385,8 @@ void raceTrackRestart(RaceTrack* p, BOOL a) {
         h->startRecording();
     }
     CameraManagerView* bac = cameraManager;
-    cameraManagerGetCamera(bac, 1)->vf6();
-    cameraManagerGetCamera(bac, 2)->vf6();
+    cameraManagerGetCamera(bac, 1)->reset();
+    cameraManagerGetCamera(bac, 2)->reset();
     bac->fovKickRising = 0;
     bac->fovKick = 0;
     carAudioReset(carAudioGetInstance());
@@ -1583,7 +1584,7 @@ void CheckpointTrigger_T<0>::setDebugDrawn(u8 v) {
 }
 
 // Makes the checkpoints ("cp<n>"), numbering them in their order; the start gets the next number.
-// EVIDENCE: makes the "cp%d" CheckpointTriggers, numbering the pieces (unk_25) and counting checkpointCount. Was
+// EVIDENCE: makes the "cp%d" CheckpointTriggers, numbering the pieces (checkpointNumber) and counting checkpointCount. Was
 //   func_ov002_02113844.
 void raceTrackMakeCheckpoints(RaceTrack* p) {
     // REVISIT: g read after the store (the ROM's order).

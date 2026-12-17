@@ -3,7 +3,8 @@
 // ChallengeFinishBoxPart: a class derived from overlay 2's TriggerMarker (constructor 0x0210f624, destructor 0x0210f244),
 // made from overlay 2. Its constructor hands the base the id of "Misc/Marker/Marker" and keeps the first argument,
 // an Trigger (src/unk_020a6154.h), at 0xc, whose flag it sets through setMarkerVisible. The
-// functions come in the reverse of their order here. Names are placeholders.
+// functions come in the reverse of their order here. Names still in placeholder form (an address, a vtable slot or an
+// offset) say nothing about what a thing is for.
 #include <nitro/types.h>
 
 #include "unk_020069b8.h"

@@ -3,7 +3,7 @@
 // a quarter and three quarters of a turn in fx32 radians (FX32 pi/2 and 3pi/2, as in src/unk_ov002_02106a20.cpp's
 // rotation tables), kept in 16 bits. Nothing reads them. It links between src/unk_ov002_0211e7ac.cpp and
 // src/unk_ov002_021231bc.cpp (.init, .ctor and .bss order); with no `code32` the file is Thumb, like its __sinit.
-// Names are placeholders.
+// Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #include <nitro/types.h>
 
 // REVISIT: a 16-bit value with a constructor (the __sinit stores it with strh); the original type is unknown.

@@ -41,8 +41,8 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
-MenuNode* makeSubtitleByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
+MenuNode* makeSubtitleByName(UiSpriteTable* p, const char* name);
 MenuNode* makeLButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeRButton(UiSpriteTable* p, u32 kind);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -82,7 +82,7 @@ void messageScreenSetLine1(const char* s);
 void messageScreenShowLine1(int v);
 void messageScreenSetTextByName(const char* name);
 void messageScreenShowText(u8 v);
-void messageScreenSetTitleByName(const char* s);
+void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws

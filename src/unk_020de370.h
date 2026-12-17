@@ -4,7 +4,7 @@
 // 0x0205cb28) are another object's (0x0205cb28..). XmlElement (vtable 0x020de370) is such a node with a name and a
 // list of name/value pairs; its vtable and destructors are the first user's copies (0x02058474's object).
 // XmlReader (0x400 bytes, a buffer for names and values) reads text into a tree of XmlElement, with XmlCursor holding
-// the place in the text. Names are placeholders except where an EVIDENCE comment gives the reason for one.
+// the place in the text.
 #ifndef UNK_020DE370_H
 #define UNK_020DE370_H
 

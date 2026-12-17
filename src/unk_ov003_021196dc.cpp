@@ -61,7 +61,7 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 extern BackgroundFader* backgroundFader;
 
-TextNode* makeSubtitleByName(UiSpriteTable* p, const char* s);
+TextNode* makeSubtitleByName(UiSpriteTable* p, const char* name);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -76,7 +76,7 @@ SkinShopEntry* getSkinShopEntry(Progression* s, s32 i);
 s32 menuStateGetEnvironment(MenuState* o);
 
 // backgroundFader's functions (overlay 3, ARM)
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int n);
+void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int layer);
 }
 
 // ---- the unit ----

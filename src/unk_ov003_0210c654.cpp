@@ -9,8 +9,7 @@
 // destructor: the implicit one's copies (D1, D0, Thumb, the class being read in Thumb mode) come first, then the
 // copies of vf10 and vf11 (ARM: inline functions defined out of the class in an ARM block at the end, vf11 first for
 // the order of their strings), then its Thumb functions in the reverse of their order here.
-// See docs/2026-12-10_object_ov003_0210c654_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_0210c654_notes.md.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
@@ -26,7 +25,7 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 }
 
 // ---- the unit ----

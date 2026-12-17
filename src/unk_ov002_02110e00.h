@@ -13,7 +13,7 @@
 // The player's car (overlay 2's PlayerCar, src/unk_ov002_0210bdfc.cpp, 0x2e4 bytes, src/unk_020aa35c.cpp makes it);
 // only what the players'
 // base class uses.
-// EVIDENCE: Player::car, what playerCarList->func_020aa4fc (the cars) returns for the player in load. Was
+// EVIDENCE: Player::car, what PlayerCarList::createCar (func_020aa4fc) returns for the player in load. Was
 //   Unk_ov002_02110e00_Car.
 // REVISIT: a view; the class has a vtable and many more members.
 struct PlayerCar {
@@ -45,7 +45,7 @@ struct Player {
     //   playerCarList->createCar, PlayerCar's skin variant ("Cars/<name>/<variant>/lod<n>"). Was unk_08.
     s32 carModel;
     char unk_0C[0x40];  // NOTE: a text; func_ov002_02110d34 copies one in (src/unk_02091efc.cpp passes "")
-    PlayerCar* car;  // EVIDENCE: load makes it with playerCarList->func_020aa4fc (the cars) and puts it at the start. Was unk_4C.
+    PlayerCar* car;  // EVIDENCE: load makes it with PlayerCarList::createCar (func_020aa4fc) and puts it at the start. Was unk_4C.
     s32 index;  // EVIDENCE: the constructor's argument, the players vector's size when it is added; the manager sorts by it. Was unk_50.
     s32 unk_54;  // NOTE: compared with the race's lap count (raceTrack->lapCount) by vf13
     // NOTE: only ever 0 (constructor, reset; session 20261217-143328 f15680: the constructor's 0 for all four players);

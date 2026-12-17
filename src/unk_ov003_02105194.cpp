@@ -3,9 +3,9 @@
 //
 // The multiplayer records screen: MultiplayerRecordsScreen (index 0x4b), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Top "FE/Screen/ReputationRecordsTopBG", bottom "FE/Screen/GenericBottomBG", title
-// "ButtonMultiRecords". For each opponent in unk_58 it shows the championships and the races won, lost and played,
+// "ButtonMultiRecords". For each opponent in opponents it shows the championships and the races won, lost and played,
 // the player's name against the opponent's ("Versus"); the arrows (keys 1008, 1009) go through the opponents, 1001
-// goes back (0x34). Nothing in the ROM fills unk_58: vf8 sets the count to 0 and so always shows "NoMPRec" (the
+// goes back (0x34). Nothing in the ROM fills opponents: vf8 sets the count to 0 and so always shows "NoMPRec" (the
 // unused func_push_standin only gives the string pool its last string).
 // The object starts with the implicit destructor's copies and those of vf10 and vf11 (ARM), then its Thumb functions
 // in the reverse of their order here, then the vector's template copy (ARM: the file ends in a code32 block).
@@ -44,7 +44,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern SoundEffectNames* soundEffectNames;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -251,7 +251,7 @@ void MultiplayerRecordsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     none.swap(opponents);
 }
 
-// EVIDENCE: shows record i of unk_58: the counts against that opponent and the two names (the arrows step i). Was
+// EVIDENCE: shows record i of opponents: the counts against that opponent and the two names (the arrows step i). Was
 //   func_0210597c.
 void MultiplayerRecordsScreen::showOpponent(s32 i) {
     char* name = Unk_ov003_02105194_name();
@@ -283,7 +283,7 @@ void MultiplayerRecordsScreen::showOpponent(s32 i) {
     titleOpponentName->setText(opponents[shownOpponent].name);
 }
 
-// REVISIT: no such function is in the ROM (nothing refers to it, so the link drops it): unk_58 was filled somewhere,
+// REVISIT: no such function is in the ROM (nothing refers to it, so the link drops it): opponents was filled somewhere,
 // and the vector's growth code that needs ends the string pool with "vector length error", as in the ROM.
 void MultiplayerRecordsScreen::func_push_standin(const OpponentRecord& r) {
     opponents.push_back(r);

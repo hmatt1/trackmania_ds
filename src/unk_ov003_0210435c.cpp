@@ -49,7 +49,7 @@ MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& p
 void profileSetLanguage(Profile* p, s32 v);
 
 // backgroundFader's (overlay 3, ARM)
-void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int n);
+void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int frames);
 }
 
 // ---- the unit ----

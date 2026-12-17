@@ -11,8 +11,7 @@
 // The object starts with the copies of the base's inline functions (D1, vf10, vf11, D0), then the derived classes'
 // constructors and the base's Thumb functions in the reverse of their order here, then the derived classes' copies
 // (each class's D1/D0, then their vf27..vf29).
-// See docs/2026-12-10_object_ov003_02119374_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_02119374_notes.md.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
@@ -29,7 +28,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 void saveScreenStart(int a, int b, int c, int d);
 
 // menuState's functions (overlay 3, ARM)

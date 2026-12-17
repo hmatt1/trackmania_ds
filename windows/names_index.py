@@ -209,6 +209,8 @@ def parse_decl(text, stack):
     t = re.sub(r"\s+", " ", text).strip().rstrip("\\").strip()
     t = re.sub(r"^(?:public|private|protected) ?: ?", "", t)
     t = re.sub(r"__attribute__ ?\(\(.*?\)\)\)?", "", t)
+    # attribute macros after a declarator (`T x[128] ATTRIBUTE_ALIGN(32);`): not a function named by the macro
+    t = re.sub(r"(?<=[\w\]]) (?:ATTRIBUTE_\w+|[A-Z][A-Z0-9]*_(?:ALIGN|ATTR|SECTION)\w*) ?\([^()]*\)(?= ?[;=,{])", "", t)
     t = re.sub(r"\[[^\[\]]*\]", "[]", t)  # array sizes (may hold parentheses)
     if not t:
         return []
@@ -523,7 +525,8 @@ def main():
 
     for p, lines, code, coms, stack_at, scopes in files:
         rel = p.relative_to(ROOT).as_posix()
-        file_idents = set(re.findall(IDENT, "\n".join(code)))
+        code_text = "\n".join(code)
+        file_idents = set(re.findall(IDENT, code_text))
         # #define bodies: line -> macro name
         define_of = {}
         cur = None
@@ -637,9 +640,15 @@ def main():
             wp = were_pairs(text)
             if wp and all(new in file_idents for _, new in wp):
                 for old, new in wp:
-                    if old.startswith("Unk_"):
+                    if old.startswith("Unk_") and new[:1].islower():
+                        # an `Unk_<addr>_get`-style placeholder of a function or a variable
+                        k0 = "function" if re.search(r"\b" + re.escape(new) + r"\s*\(", code_text) else "global"
+                        q = new
+                    elif old.startswith("Unk_"):
                         k0 = "type"
                         q = f"{cls}::{new}" if cls and not local else new
+                    elif old.startswith(("data_", "bss_")):
+                        k0, q = "global", new
                     elif old.startswith("func_"):
                         k0 = "function"
                         q = f"{owner}::{new}" if owner and new in body_idents else new
@@ -692,6 +701,28 @@ def main():
                         unplaced.append((loc, text[pos:pos + 120],
                                          f"{olds[0]} is not a {subjects[0][1]} (`{stmt.strip()[:60]}`)"))
                         continue
+                if (len(chains) > 1 and word == "Was" and len(subjects) == 1 and all(len(ch) == 1 for ch in chains)
+                        and len(set(olds)) == len(olds)):
+                    # `Was A, B, C` over as many definitions of one sort, each named in the comment
+                    # (`maxChildrenBySize ..., parentSizeBySize ..., childSizeBySize (Was data_X, data_Y, data_Z)`):
+                    # paired in order; else they are merged into the one definition
+                    kind0 = subjects[0][1]
+                    stop = subj + (60 if kind0 not in ("type", "function", "method") else 250)
+                    for k2 in range(subj + 1, min(stop, len(code))):
+                        if not code[k2].strip() and any(WAS_RE.search(c) for c, _ in coms[k2]):
+                            stop = k2
+                            break
+                    nxt = []
+                    for d in following(subj, stop - subj):
+                        if d[1] == kind0 and d[0] not in [x[0] for x in nxt]:
+                            nxt.append(d)
+                        if len(nxt) == len(chains):
+                            break
+                    if (len(nxt) == len(chains)
+                            and all(re.search(r"\b" + re.escape(d[0].split("::")[-1]) + r"\b", text) for d in nxt)
+                            and all(compatible(o, d[1]) for o, d in zip(olds, nxt))):
+                        subjects = nxt
+                        grouped = True
                 if len(chains) > 1 and word == "Were" and len(subjects) == 1 and len(head) != len(chains):
                     # one definition per old name: the next declarations at the same depth
                     kind0 = subjects[0][1]
@@ -764,6 +795,9 @@ def main():
                 elif old.startswith("func_"):
                     in_cls = owner and new in body_idents
                     q, kind = (f"{owner}::{new}", "method") if in_cls else (new, "function")
+                elif old.startswith("Unk_") and new[:1].islower():
+                    q = new
+                    kind = "function" if re.search(r"\b" + re.escape(new) + r"\s*\(", code_text) else "global"
                 elif old.startswith("Unk_"):
                     q, kind = new, "type"
                 elif owner:
@@ -868,13 +902,30 @@ def main():
     md.append("Counts: " + f"{len(entries)} rows, {len(by_old)} old names; " +
               ", ".join(f"{k} {v}" for k, v in counts.most_common()) + ".")
     md.append("")
+    news = collections.defaultdict(list)
+    for e in entries.values():
+        news[e["new"]].append(e)
+
+    def reused_note(e):
+        """An old name that is a current name too (a class renamed, its old name given to another): say which is
+        which, so a note that uses the old name is read for the right class."""
+        old = e["old"]
+        if "::" in old or is_addr_name(old) or old not in news:
+            return ""
+        others = [x for x in news[old] if x is not e]
+        if not others:
+            return ""
+        befores = ", ".join(f"`{x['old']}`" for x in sorted(others, key=lambda x: natkey(x["old"])))
+        return (f" (the name `{old}` was this one's, then passed to {befores}: `{old}` in src now names that one; "
+                f"see Old names that are also current names)")
+
     md.append("| old | new | kind | via | where |")
     md.append("|---|---|---|---|---|")
     for e in sorted(entries.values(), key=lambda e: (natkey(e["old"]), natkey(e["new"]))):
         locs = sorted(set(e["locs"]))
         where = locs[0] + (f" (+{len(locs) - 1})" if len(locs) > 1 else "")
         via = ", ".join(sorted(e["via"]))
-        md.append(f"| `{e['old']}` | `{e['new']}` | {e['kind']} | {('`' + via + '`') if via else ''} | {where} |")
+        md.append(f"| `{e['old']}` | `{e['new']}`{reused_note(e)} | {e['kind']} | {('`' + via + '`') if via else ''} | {where} |")
     md.append("")
     md.append("## Ambiguities: one old name, several new names")
     md.append("")
@@ -885,18 +936,28 @@ def main():
         md.append(f"- `{old}`: " + "; ".join(f"`{e['new']}` ({sorted(set(e['locs']))[0]})" for e in
                                              sorted(ambiguous[old], key=lambda e: e["new"])))
     md.append("")
-    news = collections.defaultdict(list)
-    for e in entries.values():
-        news[e["new"]].append(e)
     both = sorted((k for k in by_old if k in news), key=natkey)
     md.append("## Old names that are also current names")
     md.append("")
-    md.append("Renamed in one place, still the name of a definition in another (a view of the class in another unit, or")
-    md.append("a chain's middle name kept somewhere):")
+    md.append("Renamed in one place, still the name of a definition in another (a view of the class in another unit, a")
+    md.append("chain's middle name kept somewhere, or a name passed on to another class: then a note older than the")
+    md.append("rename means the first class by it, src the second):")
     md.append("")
     for k in both:
-        md.append(f"- `{k}`: now " + ", ".join(f"`{e['new']}`" for e in by_old[k]) + "; still the name at "
-                  + ", ".join(sorted(set(loc for e in news[k] for loc in e["locs"]))))
+        olds_of = sorted(set(e["old"] for e in news[k] if e["old"] != k), key=natkey)
+        firsts = sorted(set(v for e in by_old[k] for v in [e["new"]]), key=natkey)
+        kinds_k = set(e["kind"] for e in by_old[k])
+        firsts_from = sorted(set(o for e in entries.values() for o in [e["old"]]
+                                 if e["new"] in firsts and o != k and is_addr_name(o) and e["kind"] in kinds_k),
+                             key=natkey)
+        if olds_of and not is_addr_name(k):
+            md.append(f"- `{k}`: first the name of " + ", ".join(f"`{o}`" for o in firsts_from or ["?"])
+                      + ", now " + ", ".join(f"`{v}`" for v in firsts) + "; since then the name of "
+                      + ", ".join(f"`{o}`" for o in olds_of) + " (" + ", ".join(
+                          sorted(set(loc for e in news[k] for loc in e["locs"]))) + ")")
+        else:
+            md.append(f"- `{k}`: now " + ", ".join(f"`{e['new']}`" for e in by_old[k]) + "; still the name at "
+                      + ", ".join(sorted(set(loc for e in news[k] for loc in e["locs"]))))
     md.append("")
     md.append("## Comments not placed")
     md.append("")

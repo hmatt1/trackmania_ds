@@ -4,7 +4,6 @@
 // screens read retries through getRetries). create makes six texts: "Retries" and a number (retries, "%d"),
 // "TargetText" and a number (target, "--" for 0xff), "BestTriesText" and a number (best, "--" for 0xff), on the
 // layer race->topTree or, for 1, bottomTree. bestBlinkFrames and retriesBlinkFrames count down and blink the texts.
-// Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 

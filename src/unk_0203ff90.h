@@ -81,9 +81,9 @@ struct NetworkGame {
     u8 unk_B3;
     u8 anyPaused;  // EVIDENCE: a player's pause flag is on (host: own or any player's in pausedMask; others: the host's); NetworkRace then goes to the pause state 80. Was unk_B4.
     u8 allFinished;  // EVIDENCE: host: every racing player (this one and the connected remote ones) has a finishTime (checkPlayersDone). Was unk_B5.
-    u8 allDone;  // EVIDENCE: every connected player's Player::unk_AD (set at the finish or on retiring in a points game) is set (checkPlayersDone); NetworkRace then starts the next round. Was unk_B6.
+    u8 allDone;  // EVIDENCE: every connected player's Player::done (set at the finish or on retiring in a points game) is set (checkPlayersDone); NetworkRace then starts the next round. Was unk_B6.
     u8 inNetworkGame;  // EVIDENCE: set by the lobby (screen 0x35) when the game starts, cleared on leaving or on a network error; tested by ~10 files for network-race behaviour. Was unk_B7.
-    u8 downloadPlay;  // EVIDENCE: the lobby's Download Play flag (NetworkLobbyScreen::unk_176 "dlPlay"); Desert and Rally are offered only while clear; setupRace then goes to the file transfer state 0x3d. Was unk_B8.
+    u8 downloadPlay;  // EVIDENCE: the lobby's Download Play flag (NetworkLobbyScreen::isDownloadPlay "dlPlay"); Desert and Rally are offered only while clear; setupRace then goes to the file transfer state 0x3d. Was unk_B8.
     u16 pausedMask;  // EVIDENCE: a bit per player whose received state has the pause flag 0x40000. Was unk_BA.
     u16 lastPlayerMask;  // EVIDENCE: checkPlayersLeft's previous playerMask: a bit that went away shows "NetErrorLeft", then it takes playerMask; setupRace sets it. Was unk_BC.
     u16 racePlayerMask;  // EVIDENCE: setupRace sets it to the race's players (settings.playerMask); receiveMessages parks (networkPlayerPark) those of them no longer in lastPlayerMask. Was unk_BE.

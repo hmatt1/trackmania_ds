@@ -3,7 +3,6 @@
 // The plane through three points: the normal of (c - a) x (b - a), normalized (straight up when the points are on
 // one line), and the distance that puts a on the plane. The .pvs object (src/unk_02058474.cpp) makes its view
 // volumes' six planes with it.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
 #include <nitro.h>
 
 #include "unk_0206fe2c.h"

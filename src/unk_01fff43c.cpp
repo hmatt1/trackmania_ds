@@ -2,7 +2,7 @@
 // binary. All ARM code.
 //
 // It is slot 9 of overlay 2's vtable at 0x0212d370 (a player of playerManager, src/unk_027e0bb4.h: the vehicle at
-// unk_B4, the player's index at unk_50) and ends with the call to the base class's slot 9 (0x02110954). The rest of
+// 0xb4 (physics), the player's index at 0x50 (index)) and ends with the call to the base class's slot 9 (0x02110954). The rest of
 // the class's code is overlay 2's (0x021118xx, not delinked), so this file has only the ITCM part.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro.h>
@@ -13,7 +13,7 @@
 
 #include <nitro/code32.h>
 
-// The players (src/unk_027e0bb4.h); only unk_34 is read here.
+// The players (src/unk_027e0bb4.h); only localPlayerIndex (0x34) is read here.
 // REVISIT: a view of PlayerManager (its header is not included: its PlayerView has no room for the fields
 // this function uses).
 // EVIDENCE: a view of PlayerManager (playerManager; localPlayerIndex at 0x34). Was Unk_01fff43c_Players.
@@ -111,15 +111,15 @@ void _ZN11LocalPlayer13applyControlsEv(LocalPlayerView* p);
 void _ZN6Player8placeCarEPK7MtxFx43(LocalPlayerView* p, RowMtx43* m);
 void _ZN6Player6updateEi(LocalPlayerView* p, s32 a);
 CameraTargetView* getPlayerCarMatrix(LocalPlayerView* p);
-void playerCarSetBrakeLights(PlayerCarSpeedView* p, BOOL b);
-void playerCarSetReverseLights(PlayerCarSpeedView* p, BOOL b);
-void carAudioUpdateSkids(CarAudio* p, BOOL a, BOOL b, BOOL c);
-void carAudioPlayBoundsHit(CarAudio* p);
-void carAudioPlayCollision(CarAudio* p, s32 r, VecFx32* v, fx32 a, fx32 dot);
-CarMountedCameraView* cameraManagerGetCamera(CameraManager* p, int i);
-s32 cameraManagerGetMainKind(CameraManager* p);
-void cameraManagerSetSwitchEnabled(CameraManager* p, int a);
-void cameraManagerFadeTo(CameraManager* p, s32 a, s32 b);
+void playerCarSetBrakeLights(PlayerCarSpeedView* car, BOOL on);
+void playerCarSetReverseLights(PlayerCarSpeedView* car, BOOL on);
+void carAudioUpdateSkids(CarAudio* self, BOOL a, BOOL b, BOOL c);
+void carAudioPlayBoundsHit(CarAudio* self);
+void carAudioPlayCollision(CarAudio* self, s32 r, VecFx32* v, fx32 speed, fx32 dot);
+CarMountedCameraView* cameraManagerGetCamera(CameraManager* self, int i);
+s32 cameraManagerGetMainKind(CameraManager* self);
+void cameraManagerSetSwitchEnabled(CameraManager* self, int allow);
+void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed);
 }
 
 static inline CarAudio* carAudioGetInstance() {

@@ -3,7 +3,7 @@
 //
 // ScrollingTextScreen (src/unk_ov003_0210c048.h), the base of the credits (src/unk_ov003_0210abf0.cpp): a screen of
 // texts that scroll up. vf3 sets the graphics manager's mode 4 (the old one kept in prevDisplayMode, put back by vf5) and puts
-// three sprites of the cells vf21 names on the screens; vf8 makes the texts (func_ov003_0210b300, through vf15), the
+// three sprites of the cells vf21 names on the screens; vf8 makes the texts (ScrollingTextScreen::makeTextTree, through vf15), the
 // up and down arrows (nodes 1008 and 1009, when vf16 says so), a third node and the backgrounds vf18..vf20 name;
 // vf7 scrolls the texts (faster up or down with the keys 0x40/0x80), puts those that come into view into the tree
 // and takes out those that leave it, calls vf25 when the last one has gone by, vf23/vf24 for the arrows, and leaves

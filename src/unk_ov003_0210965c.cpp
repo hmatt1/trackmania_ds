@@ -6,8 +6,7 @@
 // runs the two trees.
 // The object starts with the implicit destructor's copies (D1, D0) and those of vf10 and vf11 (ARM), then its other
 // functions in the reverse of their order here.
-// See docs/2026-12-10_object_ov003_0210965c_notes.md. Names are placeholders except where the code shows what a thing
-// is.
+// See docs/2026-12-10_object_ov003_0210965c_notes.md.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
@@ -23,7 +22,7 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
+MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }

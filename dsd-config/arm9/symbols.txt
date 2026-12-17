@@ -5841,7 +5841,7 @@ s_shifts kind:data(any) addr:0x020da120
 @18158 kind:data(any) addr:0x020da12c
 @18162 kind:data(any) addr:0x020da138
 @18164 kind:data(any) addr:0x020da144
-_ZN10GlyphCountIiE1nE kind:data(any) addr:0x020da150 multidef
+_ZN16LoadedGlyphCountIiE1nE kind:data(any) addr:0x020da150 multidef
 fontNclrData kind:data(any) addr:0x020da154
 fontNcgrData kind:data(any) addr:0x020da37c
 @13490 kind:data(any) addr:0x020db3bc

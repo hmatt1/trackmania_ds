@@ -4,7 +4,7 @@
 // copied into a free slot of the area the first time it is asked for and shared by count after that; a slot whose
 // count reaches 0 is given back to its characters object and freed. The functions come in the reverse of their
 // order here, then the copies of the vector of counted pointers.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names still in placeholder form (an address, a vtable slot or an offset) say nothing about what a thing is for.
 #define UNK_020069B8_NO_FUNC_02044DB4
 #include <nitro.h>
 

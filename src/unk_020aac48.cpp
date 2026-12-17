@@ -5,7 +5,7 @@
 // called once each from that class's slots with what they were given (ov002 0x021167a4..0x02116940), so they are
 // another file's. It keeps a piece index (pieceIndex, -1 for none) and a flag (armed) and, when the flag is set,
 // onEnter hands the index to overlay 2's raceTrack. The functions come in the reverse of their order
-// here. Names are placeholders except those with an EVIDENCE comment.
+// here.
 #include <nitro.h>
 
 // ---- what the unit uses from elsewhere (dsd's names) ----

@@ -2,7 +2,6 @@
 //
 // StateMachine's functions other than its constructor and destructor (src/unk_02042aa4.h; those, with 0x02042b70,
 // are in src/unk_02042a10.cpp). The object's functions come in the reverse of their order here.
-// Names are placeholders (an address, a vtable slot or an offset) except where an EVIDENCE comment says otherwise
 // (src/unk_02042aa4.h).
 #include <nitro/types.h>
 #include <vector>

@@ -40,7 +40,7 @@ struct FileSystemBase {
 // Holds a mutex locked while it lives.
 // EVIDENCE: locks the file system's request mutex (queueMutex) for queueLoad/getLoadState/cancelLoad. Was
 //   Unk_02075508_Lock.
-// REVISIT: a guess. A guard object explains the unused stack word the ROM's vf6, vf7 and vf8 have (an aggregate
+// REVISIT: a guess. A guard object explains the unused stack word the ROM's queueLoad, getLoadState and cancelLoad have (an aggregate
 // gets a slot, then lives in registers) and the unlock before each return.
 struct FileSystemLock {
     Mutex* mutex;  // EVIDENCE: the mutex the constructor locks and the destructor unlocks. Was unk_00.
@@ -140,8 +140,9 @@ struct FileLoadStatusSlots {
 // EVIDENCE: an index into a slot list's arrays (FileLoadRequestSlots, PolledTaskSlots): get gives the entry, next and
 //   advance follow the next-index array (the loops step with advance(0)). Was Unk_02075508_Iter; the typedefs
 //   FileLoadRequestIter and FileLoadStatusIter were Unk_020e053c and Unk_020e0528 (their vtables).
-// EVIDENCE (slots): next (0) steps once and returns the entry after; advance (1) steps n + 1 times (the loops pass 0);
-//   get (2) returns the entry. Were vf0, vf1, vf2.
+// EVIDENCE (slots): next (0) steps once; advance (1) steps n + 1 times (the loops pass 0); get (2) returns the
+//   entry. NOTE: next and advance return a new iterator one entry past the place they stepped to, not at it (no
+//   caller uses it: the loops call next(0) / advance(0) for the step). Were vf0, vf1, vf2.
 template <class E, class A>
 struct SlotListIter {
     s16 index;  // EVIDENCE: the entry it is at (get returns slots->entries[index]; next/advance follow slots->next). Was unk_04.
