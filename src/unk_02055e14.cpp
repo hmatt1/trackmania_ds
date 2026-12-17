@@ -1,4 +1,5 @@
-// 0x02055e14..0x020562b4 (.text), 0x020dddd8..0x020ddfd4 (.data): one translation unit, Thumb.
+// 0x02055e14..0x020562b4 (.text), 0x020dddd8..0x020ddfd4 (.data), 0x020f5720 (.bss, data_020f5720): one translation
+// unit, Thumb.
 //
 // Unk_020dde84, the objects of the table Unk_020f56d0 (tag Unk_020f3604): an animation loaded by name from
 // "graphics/<name>.nsbca" (unk_18 the file, unk_14 its first animation), and its loader Unk_020f56d0::create. Its
@@ -13,6 +14,13 @@
 #include "unk_020f5720.h"
 
 extern "C" void* NNS_G3dGetAnmByIdx(const void* pRes, u32 idx);
+
+// The file system (src/unk_020f5720.h), made by Unk_020f5720::func_02076560 (src/unk_02075508.cpp).
+// REVISIT: owner picked, not shown: it has to come before src/unk_02058368.cpp's data_020f5724; of the units the link
+// order allows, this one and src/unk_020562b4.cpp use it (their vf7 loaders), and this one comes first.
+extern "C" {
+Unk_020f5720* data_020f5720;
+}
 
 struct Unk_020dde84 : Unk_020ddadc_T<Unk_020f3604> {
     void* unk_14;

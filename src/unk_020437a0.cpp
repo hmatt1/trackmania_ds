@@ -1,4 +1,5 @@
-// 0x020437a0..0x02043858 (.text), 0x020dd388..0x020dd390 (.data), 0x020f3638 (.bss, data_020f3638), __sinit
+// 0x020437a0..0x02043858 (.text), 0x020dd388..0x020dd390 (.data), 0x020f3638..0x020f3640 (.bss, data_020f3638,
+// data_020f363c), __sinit
 // 0x020d37b0 (.ctor 0x020db5ec): one translation unit, Thumb with an ARM region (at the end, so the __sinit is ARM).
 //
 // Four small functions and two globals other objects read (func_020a5024 and the static initializer read
@@ -34,6 +35,15 @@ struct Unk_020437a0 {
     u8 unk_04;
     void func_020437a0(u32 a);
 };
+
+// The video player (src/unk_020fc1b4.h; its base Unk_020e0dc8_T keeps this pointing at the one object).
+// REVISIT: owner picked, not shown: nothing in this file uses it; of the two units the link order allows, this is
+// the one with globals of its own (src/unk_02043858.cpp has only template copies). Defined first so the size sort
+// keeps all four of the file's words in the ROM's order.
+struct Unk_020f363c;
+extern "C" {
+Unk_020f363c* data_020f363c;
+}
 
 extern s32 data_020dd38c;
 // The frame time (1 / data_020dd38c, the refresh rate in fx32), set by the file's __sinit (0x020d37b0).

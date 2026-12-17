@@ -1136,7 +1136,7 @@ src/unk_02041e40.o:
     complete
     .text       start:0x02041e40 end:0x02042750
     .data       start:0x020dd2e0 end:0x020dd310
-    .bss        start:0x020f361c end:0x020f3620
+    .bss        start:0x020f361c end:0x020f362c
 
 src/unk_02042750.o:
     complete
@@ -1156,7 +1156,7 @@ src/unk_02042a10.o:
     complete
     .text       start:0x02042a10 end:0x020437a0
     .data       start:0x020dd35c end:0x020dd388
-    .bss        start:0x020f3634 end:0x020f3638
+    .bss        start:0x020f362c end:0x020f3638
 
 src/unk_020437a0.o:
     complete
@@ -1164,13 +1164,13 @@ src/unk_020437a0.o:
     .init       start:0x020d37b0 end:0x020d37dc
     .ctor       start:0x020db5ec end:0x020db5f0
     .data       start:0x020dd388 end:0x020dd390
-    .bss        start:0x020f3638 end:0x020f363c
+    .bss        start:0x020f3638 end:0x020f3640
 
 src/unk_02043858.o:
     complete
     .text       start:0x02043858 end:0x02046e5c
     .data       start:0x020dd390 end:0x020dd440
-    .bss        start:0x020f363c end:0x020f363c
+    .bss        start:0x020f3640 end:0x020f3640
 
 src/unk_02046e5c.o:
     complete
@@ -1213,6 +1213,7 @@ src/unk_02055e14.o:
     complete
     .text       start:0x02055e14 end:0x020562b4
     .data       start:0x020dddd8 end:0x020ddfd4
+    .bss        start:0x020f5720 end:0x020f5724
 
 src/unk_020da154.o:
     complete
@@ -1663,7 +1664,7 @@ src/unk_020912f8.o:
 src/unk_02091904.o:
     complete
     .text       start:0x02091904 end:0x02091b64
-    .bss        start:0x020ffc44 end:0x020ffc48
+    .bss        start:0x020ffc44 end:0x020ffc4c
 
 src/unk_02091b64.o:
     complete

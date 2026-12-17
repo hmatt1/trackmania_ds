@@ -1,4 +1,5 @@
-// 0x02091904..0x02091b64 (.text), 0x020ffc44 (.bss): one translation unit, Thumb.
+// 0x02091904..0x02091b64 (.text), 0x020ffc44..0x020ffc4c (.bss, data_020ffc44, data_020ffc48): one translation
+// unit, Thumb.
 //
 // Unk_020ffc44 (src/unk_020ffc44.h), the screens' brightness fade. The functions come in the reverse of their order
 // here.
@@ -8,6 +9,14 @@
 #include "unk_020ffc44.h"
 
 Unk_020ffc44* data_020ffc44;
+
+// Rumble's interface: points to the static object src/unk_020771d0.cpp's __sinit builds (data_020fc0cc).
+// REVISIT: owner picked, not shown: nothing in this file uses it; the link order allows only this unit (after
+// data_020ffc44) or src/unk_02091b64.cpp (before its 0x020ffc4c), and neither refers to it.
+struct Unk_020e061c_I;
+extern "C" {
+Unk_020e061c_I* data_020ffc48;
+}
 
 Unk_020ffc44::Unk_020ffc44() {
     unk_00 = 0x3f;

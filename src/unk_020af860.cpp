@@ -16,7 +16,8 @@ extern "C" {
 u32 func_0208a390(const char* s);
 int func_0208a368(const char* a, const char* b);
 void func_0208a388(char* dst, const char* src);
-// REVISIT: the buffer vf3's texts are read into; likely this file's .bss (0x020f3620..0x020f362c), left unclaimed.
+// The buffer vf3's texts are read into. Not this file's: the link order puts it in src/unk_02041e40.cpp's .bss
+// (picked there, see that file), between data_020f361c and data_020f362c.
 extern char data_020f3620[11];
 }
 

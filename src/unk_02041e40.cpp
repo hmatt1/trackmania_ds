@@ -1,5 +1,5 @@
-// 0x02041e40..0x02042750 (.text), 0x020dd2e0..0x020dd310 (.data), 0x020f361c (.bss, data_020f361c): one
-// translation unit, Thumb with ARM regions.
+// 0x02041e40..0x02042750 (.text), 0x020dd2e0..0x020dd310 (.data), 0x020f361c..0x020f362c (.bss, data_020f361c,
+// data_020f3620): one translation unit, Thumb with ARM regions.
 //
 // The save tables' constructor and load (src/unk_02042600.h), with the writer's and the reader's functions. The
 // object's functions come in the reverse of their order here; the destructors of Unk_02042710 and Unk_02042720 are
@@ -13,6 +13,14 @@
 
 // The save tables, made by Unk_020f35e0::vf0 (src/unk_0203df5c.cpp).
 Unk_02042600* data_020f361c;
+
+// The buffer func_020aff40 (src/unk_020af860.cpp) reads a save text into through Unk_0204228c (10 characters and the
+// terminator; the next object's .bss starts 4-aligned at 0x020f362c).
+// REVISIT: owner picked, not shown: the only unit the link order allows between data_020f361c and 0x020f362c, and
+// Unk_0204228c is this file's reader class. The size sort puts it after data_020f361c (4 bytes, then 11).
+extern "C" {
+char data_020f3620[11];
+}
 
 Unk_02042600::Unk_02042600() : unk_01(0), unk_02(0) {
     for (int i = 0; i < 3; i++) {

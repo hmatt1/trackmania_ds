@@ -1,5 +1,5 @@
-// 0x02042a10..0x020437a0 (.text), 0x020dd35c..0x020dd388 (.data), 0x020f3634 (.bss, data_020f3634): one
-// translation unit, Thumb.
+// 0x02042a10..0x020437a0 (.text), 0x020dd35c..0x020dd388 (.data), 0x020f362c..0x020f3638 (.bss, data_020f362c,
+// data_020f3630, data_020f3634): one translation unit, Thumb.
 //
 // Unk_02042aa4's constructor, destructor (and vtable) and 0x02042b70, which creates the 108 classes declared here
 // (src/unk_02042aa4.h; its other functions are in src/unk_0204288c.cpp, a file of its own: the compiler would inline
@@ -326,8 +326,24 @@ void Unk_02042aa4::func_02042b70() {
     func_020429fc(new Unk_ov003_0210af94);
 }
 
+// REVISIT: the three pointers are defined in this order only because the size sort's shuffle of equal-sized items
+// then gives the ROM's (362c, 3630, 3634).
+
 // The one Unk_02042aa4, made by Unk_020f35e0::vf0 (src/unk_0203df5c.cpp).
 Unk_02042aa4* data_020f3634;
+
+// The save data's backup object (src/unk_0205cc9c.cpp's Unk_0204382c; its base Unk_020de750_T keeps this pointing
+// at it). REVISIT: owner picked, not shown: src/unk_02041e40.cpp is the only unit the link order allows that uses
+// it (its save tables), but there the size sort would put it before that file's 11-byte data_020f3620, not after;
+// so it stands here with the next interface pointers.
+struct Unk_020f362c;
+Unk_020f362c* data_020f362c;
+
+// The console's owner settings (src/unk_0207a998.cpp's object; its base Unk_020e0cec_T keeps this pointing at it).
+// REVISIT: owner picked, not shown: nothing in this file uses it; the link order allows only this unit or
+// src/unk_02041e40.cpp, whose 11-byte buffer data_020f3620 the size sort would put after it.
+struct Unk_020f3630;
+Unk_020f3630* data_020f3630;
 
 Unk_02042aa4::Unk_02042aa4() : unk_1C(NULL), unk_20(NULL), unk_24(0), unk_28(0) {
     unk_04.resize(0x99);

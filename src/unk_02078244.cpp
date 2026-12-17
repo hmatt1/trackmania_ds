@@ -1,4 +1,5 @@
-// 0x02078244..0x02078434 (.text): one translation unit, Thumb, no data.
+// 0x02078244..0x02078434 (.text), DTCM .bss 0x027e089c..0x027e08a4 (data_027e089c, data_027e08a0): one translation
+// unit, Thumb.
 //
 // Unk_0207841c, the graphics manager's palette slots (src/unk_0207841c.h): a palette (one of the 16 of an
 // Unk_020711d4) is copied into a free slot the first time it is asked for and shared by count after that. Slot 0 is
@@ -9,6 +10,18 @@
 
 #include "unk_02046e5c.h"
 #include "unk_0207841c.h"
+
+// Per engine (0x027e089c the sub, 0x027e08a0 the main), what has taken the whole OBJ palette: 1 a 2D sprite context
+// (src/unk_02081fd0.cpp), 2 the graphics manager's vf72 (src/unk_02046e5c.cpp), 0 none. In DTCM.
+// REVISIT: owner picked, not shown: the link order allows any object from src/unk_02071d9c.cpp to sbc_tm.o; this
+// file's palette slots are the closest topic. Nothing in this file uses them. Defined main first only because the
+// size sort then gives the ROM's order (sub first); defined in address order they come out swapped.
+#include <nitro/dtcm_begin.h>
+extern "C" {
+u32 data_027e08a0;
+u32 data_027e089c;
+}
+#include <nitro/dtcm_end.h>
 
 Unk_0207841c::Unk_0207841c() : unk_108(0), unk_110(0) {}
 

@@ -52,11 +52,17 @@ dtcm/unk_02060e30_dtcm.o:
 dtcm/unk_02071d9c_dtcm.o:
     .bss        start:0x027e0890 end:0x027e089c
 
+dtcm/unk_02078244_dtcm.o:
+    .bss        start:0x027e089c end:0x027e08a4
+
 dtcm/glbstate_dtcm.o:
     .bss        start:0x027e08d8 end:0x027e0b3c
 
 dtcm/sbc_dtcm.o:
     .bss        start:0x027e0b3c end:0x027e0b40
+
+dtcm/unk_02088b78_dtcm.o:
+    .bss        start:0x027e0b40 end:0x027e0ba4
 
 dtcm/unk_020a7318_dtcm.o:
     .bss        start:0x027e0ba4 end:0x027e0ba8
