@@ -6,7 +6,7 @@
 // unk_78 (the base's) holds a bit per point index that was inside the plane's square when it crossed it (vf6).
 //
 // CameraTriggerHandler (vtable 0x020e1f98), derived from the kept objects of src/unk_02074d0c.cpp, made by overlay 2: the
-// ids of seven names (followName..frontName) and a kind (triggerKind). Its vf2 makes a gaTrigger from a name, a position, three
+// ids of seven names (followName..frontName) and a kind (triggerKind). Its create makes a gaTrigger from a name, a position, three
 // rows and a Lua table: kind 0 reads "CameraName" (an id), kind 1 "CamMode" (which of the seven names, 4 when none or
 // "left"), kind 2 "NewFOV" and "LERPDuration" (numbers); it hands the trigger to overlay 2's data_ov002_0212e518 and
 // returns 0, or 1 when the table lacks what the kind needs.
@@ -27,13 +27,13 @@ struct Unk_ov002_0212e518;
 extern "C" Unk_ov002_0212e518* data_ov002_0212e518;
 
 // The kept objects' base (src/unk_02074d0c.cpp; vtable 0x020e03c8, slot 2 pure).
-struct Unk_020e03b8_V {
+struct TrackObjectHandler {
     // REVISIT: a byte the derived class's constructor sets to 1 between the two vtable stores, so set here; src/unk_02074d0c.cpp's
     // declaration has no fields.
     u8 unk_04;
-    Unk_020e03b8_V() : unk_04(1) {}
-    virtual ~Unk_020e03b8_V() {}
-    virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
+    TrackObjectHandler() : unk_04(1) {}
+    virtual ~TrackObjectHandler() {}
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
                      LuaRef* t) = 0;
 };
 
@@ -64,7 +64,7 @@ struct gaTrigger : Unk_020a6154 {
     Unk_020a6a88 unk_80;
     CameraTriggerPart unk_F4;
 
-    // REVISIT: CameraTriggerHandler::vf2 reads its part through this; written as &g->unk_F4 the part and the kind swap
+    // REVISIT: CameraTriggerHandler::create reads its part through this; written as &g->unk_F4 the part and the kind swap
     // callee-saved registers (a value from an inline function counts as given later).
     CameraTriggerPart* getPart() { return &unk_F4; }
 
@@ -123,12 +123,12 @@ struct gaTrigger : Unk_020a6154 {
 };
 
 // EVIDENCE: overlay 2 registers three of them as the handlers of the track's "CameraTrigger" (kind 0),
-//   "CarCamTrigger" (1) and "CameraFovTrigger" (2) objects (src/unk_ov002_0211e7ac.cpp:409-411); vf2 makes a gaTrigger
+//   "CarCamTrigger" (1) and "CameraFovTrigger" (2) objects (src/unk_ov002_0211e7ac.cpp:409-411); create makes a gaTrigger
 //   and fills its CameraTriggerPart from "CameraName", "CamMode" or "NewFOV"/"LERPDuration". Was Unk_020a6f64.
 // NOTE: the "CamMode" numbers (follow 1, bonnet 2, bumper 3, left 4, right 5, back 6, front 7) are not
 //   CameraManager's kinds (CarMountedCamera's kinds 6..10 are the side/back/front places); what reads mode is not
 //   known yet.
-struct CameraTriggerHandler : Unk_020e03b8_V {
+struct CameraTriggerHandler : TrackObjectHandler {
     s32 triggerKind;  // EVIDENCE: the constructor's argument: 0 "CameraTrigger", 1 "CarCamTrigger", 2 "CameraFovTrigger". Was unk_08.
     Unk_020069b8_T<Unk_020f35fc> followName;  // EVIDENCE: "follow" (CamMode 1). Was unk_0C.
     Unk_020069b8_T<Unk_020f35fc> bonnetName;  // EVIDENCE: "bonnet" (CamMode 2). Was unk_10.
@@ -140,7 +140,7 @@ struct CameraTriggerHandler : Unk_020e03b8_V {
 
     CameraTriggerHandler(s32 kind);
     virtual ~CameraTriggerHandler() {}
-    virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
                      LuaRef* t);
 };
 
@@ -148,7 +148,7 @@ CameraTriggerHandler::CameraTriggerHandler(s32 kind)
     : triggerKind(kind), followName("follow"), bonnetName("bonnet"), bumperName("bumper"), leftName("left"),
       rightName("right"), backName("back"), frontName("front") {}
 
-BOOL CameraTriggerHandler::vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1,
+BOOL CameraTriggerHandler::create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1,
                        const VecFx32* r2, LuaRef* t) {
     MtxFx43 m;
     m.m[0][0] = r0->x;

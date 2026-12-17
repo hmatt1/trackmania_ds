@@ -30,26 +30,26 @@ UNK_0204C114_TABLE(Unk_020f57b8, Unk_020f35f0)
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Overlay 2's race object data_ov002_0212e598; only what this file reads.
+// Overlay 2's race object raceTrack; only what this file reads.
 // REVISIT: unk_0004's type is not known; the code reaches its two bytes through its address.
 struct Unk_ov002_0212e598_04 {
     u8 unk_00;
     u8 unk_01;
 };
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_0000[4];
     Unk_ov002_0212e598_04 unk_0004;
     u8 unk_0006[0x24a9 - 0x6];
     u8 unk_24A9;
     u8 unk_24AA[2];
-    s32 unk_24AC;
+    s32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };
 
-// Overlay 2's singleton data_ov002_0212e5bc (0x318 bytes, constructor 0x02119484), as src/unk_020b1070.cpp has it.
-struct Unk_ov002_02119484 {
+// Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/unk_020b1070.cpp has it.
+struct CarAudio {
     u8 unk_00[0x318];
-    Unk_ov002_02119484();
+    CarAudio();
 };
 
 // data_020ffca4 (0x48 bytes, constructor 0x020a79ac), as src/unk_ov002_020ffe00.cpp has it.
@@ -79,20 +79,20 @@ struct Unk_ov002_0212e674;
 struct Unk_027e0bb8;
 
 extern "C" {
-extern Unk_ov002_0212e598* data_ov002_0212e598;
-extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern RaceTrack* raceTrack;
+extern CarAudio* carAudio;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
 extern Unk_020a79ac* data_020ffca4;
 extern void* cameraManager;
 extern Unk_027e0bb8* data_027e0bb8;
 
-void updateRace(Unk_ov002_0212e598* p, int arg);
+void updateRace(RaceTrack* p, int arg);
 void func_020a76c8(Unk_020a79ac* p);
 void func_ov002_02108b28(Unk_0209d25c_e598Elem* e);
-Unk_0209d25c_e598Elem* func_ov002_02113e48(Unk_ov002_0212e598* p);
-void func_ov002_02114368(Unk_ov002_0212e598* p, Unk_ov002_0212e674* grid, int a);
-BOOL func_ov002_0211584c(Unk_ov002_0212e598* p, VecFx32* pos);
-void func_ov002_02116eb4(Unk_ov002_02119484* p, int a);
+Unk_0209d25c_e598Elem* raceTrackGetStart(RaceTrack* p);
+void raceTrackSetPieces(RaceTrack* p, Unk_ov002_0212e674* grid, int a);
+BOOL func_ov002_0211584c(RaceTrack* p, VecFx32* pos);
+void carAudioFadeOut(CarAudio* p, int a);
 void func_ov002_0211b318(Unk_0212e5c0* p, int a);
 void func_ov002_0211b320(Unk_0212e5c0* p);
 void func_ov002_0211b3b0(Unk_0212e5c0* p);
@@ -107,11 +107,11 @@ void cameraManagerSwitchTo(void* p, int a, int b);
 void func_ov002_02120d64(Unk_027e0bb8* p, Unk_0209d25c_94* q);
 }
 
-static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
-    if (data_ov002_0212e5bc == 0) {
-        data_ov002_0212e5bc = new Unk_ov002_02119484();
+static inline CarAudio* carAudioGetInstance() {
+    if (carAudio == 0) {
+        carAudio = new CarAudio();
     }
-    return data_ov002_0212e5bc;
+    return carAudio;
 }
 
 // ---- the unit ----
@@ -140,7 +140,7 @@ void Unk_ov002_0212426c::restart(BOOL arg) {
         pos.y = unk_4C.y;
         pos.z = unk_4C.z;
         for (; pos.y >= 0; pos.y -= 0x8000) {
-            if (func_ov002_0211584c(data_ov002_0212e598, &pos)) {
+            if (func_ov002_0211584c(raceTrack, &pos)) {
                 Unk_0205d438_Seg seg;
                 seg.unk_00.x = pos.x;
                 seg.unk_00.y = pos.y + 0x4000;
@@ -163,9 +163,9 @@ void Unk_ov002_0212426c::restart(BOOL arg) {
             unk_4C.y = 0;
         }
         setRespawnPoint(&unk_4C, unk_58, 0);
-        func_ov002_02120074(data_027e0bb4)->vf8();
+        playerManagerGetLocalPlayer(playerManager)->reset();
         countdownRunning = 0;
-        Unk_0209d25c_e598Elem* e = func_ov002_02113e48(data_ov002_0212e598);
+        Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
         if (e != 0) {
             Unk_0209d25c_94* q = e->func_0209d150();
             if (q != 0) {
@@ -178,7 +178,7 @@ void Unk_ov002_0212426c::restart(BOOL arg) {
     if (unk_59) {
         func_ov002_0211b318(data_ov002_0212e5c0, 0);
     } else {
-        func_ov002_02120074(data_027e0bb4)->vf5();
+        playerManagerGetLocalPlayer(playerManager)->start();
         // REVISIT: the race's byte at 0x54 (inside what main reads as unk_03C).
         data_ov002_0212e5c0->unk_03C[0x54 - 0x3c] = 0;
     }
@@ -186,22 +186,22 @@ void Unk_ov002_0212426c::restart(BOOL arg) {
 }
 
 void Unk_ov002_0212426c::vf13() {
-    func_ov002_02114368(data_ov002_0212e598, data_ov002_0212e674, 1);
-    Unk_0209d25c_e598Elem* e = func_ov002_02113e48(data_ov002_0212e598);
+    raceTrackSetPieces(raceTrack, data_ov002_0212e674, 1);
+    Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
     if (e != 0) {
         func_ov002_02108b28(e);
         func_ov002_02120d64(data_027e0bb8, e->func_0209d150().ptr);
     }
     data_020e54c4->vf72(Unk_020069b8_T<Unk_020f3610>("HUD/cell/HUD_UI_palette"), 0);
-    Unk_ov002_0212e598* p = data_ov002_0212e598;
+    RaceTrack* p = raceTrack;
     Unk_0212e5c0* race = data_ov002_0212e5c0;
     Unk_ov002_0212e598_04* s = &p->unk_0004;
     if (unk_59) {
         u8 v = s->unk_00;
-        p->unk_24AC = v;
+        p->lapCount = v;
         p->unk_24A9 = v != 1;
     } else {
-        p->unk_24AC = 1;
+        p->lapCount = 1;
         p->unk_24A9 = 0;
     }
     if (s->unk_01) {
@@ -232,15 +232,15 @@ void func_ov002_02123db0(Unk_ov002_0212426c* p, int a, VecFx32* pos, u8 rot) {
 }
 
 void func_ov002_02123d88(Unk_ov002_0212426c* p) {
-    func_ov002_02114368(data_ov002_0212e598, data_ov002_0212e674, 0);
+    raceTrackSetPieces(raceTrack, data_ov002_0212e674, 0);
 }
 
 void Unk_ov002_0212426c::update(int arg) {
-    updateRace(data_ov002_0212e598, arg);
+    updateRace(raceTrack, arg);
     if (unk_59 && countdownRunning) {
         updateCountdown();
     }
-    Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
+    Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
     Unk_020e54c0* in = data_020e54c0;
     if (unk_23 && in->vf4(8) && !in->vf2(0x100)) {
         if (unk_59) {
@@ -249,11 +249,11 @@ void Unk_ov002_0212426c::update(int arg) {
             }
             return;
         }
-        e->vf8();
+        e->reset();
         e->vf4(0);
         cameraManagerSetSwitchEnabled(cameraManager, 0);
         cameraManagerSwitchTo(cameraManager, 5, 1);
-        func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
+        carAudioFadeOut(carAudioGetInstance(), 0);
         Unk_0212e5c0* race = data_ov002_0212e5c0;
         func_ov002_0211b50c(race);
         func_ov002_0211b320(race);
@@ -263,9 +263,9 @@ void Unk_ov002_0212426c::update(int arg) {
     if (unk_59 && finished) {
         Unk_0212e5c0* race = data_ov002_0212e5c0;
         if (!unk_47) {
-            Unk_027e0bb4_Elem* e2 = func_ov002_02120074(data_027e0bb4);
+            Unk_027e0bb4_Elem* e2 = playerManagerGetLocalPlayer(playerManager);
             e2->vf6();
-            e2->vf10(race->unk_150);
+            e2->setFinishTime(race->unk_150);
             unk_47 = 1;
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 0);

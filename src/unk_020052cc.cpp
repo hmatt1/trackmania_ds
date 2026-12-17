@@ -50,18 +50,18 @@ struct Unk_ov002_0212e598_Elem {
 
 struct RaceState;
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_0000[0x58];
-    RaceState* unk_0058;
+    RaceState* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
     u8 unk_005C[4];
-    Unk_ov002_0212e598_Elem* unk_0060[(0x2498 - 0x60) / 4];
-    u8 unk_2498;
+    Unk_ov002_0212e598_Elem* pieces[(0x2498 - 0x60) / 4];  // See src/unk_ov002_021134b8.cpp. Was unk_0060.
+    u8 checkpointCount;  // See src/unk_ov002_021134b8.cpp. Was unk_2498.
     u8 unk_2499[7];
     u8 unk_24A0;
     u8 unk_24A1[3];
     s32 unk_24A4;
     u8 unk_24A8[4];
-    s32 unk_24AC;
+    s32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };
 
 struct Unk_ov002_0211015c_Obj {
@@ -115,18 +115,18 @@ struct Unk_020a79ac {
     Unk_020a79ac();
 };
 
-struct Unk_ov002_02119484 {
+struct CarAudio {
     u8 unk_00[0x318];
-    Unk_ov002_02119484();
+    CarAudio();
 };
 
 struct Unk_020dd5c8;
 
 extern "C" {
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern void* data_ov002_0212e678;
 extern void* data_ov002_0212e518;
-extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern CarAudio* carAudio;
 extern void* cameraManager;
 extern Unk_027e0bb8* data_027e0bb8;
 extern Unk_0203ddb0* data_020f35dc;
@@ -149,22 +149,22 @@ static inline Unk_02126ee4_Entry* func_ov002_02126ee4(void* table, u32 id) {
     return ((Unk_ov002_0212e678*)table)->func_ov002_02126ee4((s32)id);
 }
 extern "C" {
-s32 func_ov002_021150ac(Unk_ov002_0212e598* p, Unk_ov002_0212e598_Elem* elem);
+s32 func_ov002_021150ac(RaceTrack* p, Unk_ov002_0212e598_Elem* elem);
 void func_ov002_02120bf4(Unk_027e0bb8* p, VecFx32* a, VecFx32* b);
 void func_ov002_0210e8a0(void* p);
 void func_ov002_0210e8c4(void* p);
 void func_ov002_0210eb60(void* p);
-void func_ov002_021201e0(Unk_027e0bb4* p);
-void func_ov002_021200f8(Unk_027e0bb4* p);
+void playerManagerStartAll(PlayerManager* p);
+void playerManagerResetAll(PlayerManager* p);
 void localPlayerPassCheckpoint(Unk_027e0bb4_Elem* p, int idx, int arg);
-Unk_ov002_0212e598_Elem* func_ov002_02113e48(Unk_ov002_0212e598* p);
-void func_ov002_02113d18(Unk_ov002_0212e598* p);
-void func_ov002_02113844(Unk_ov002_0212e598* p);
+Unk_ov002_0212e598_Elem* raceTrackGetStart(RaceTrack* p);
+void raceTrackMakeFinishLines(RaceTrack* p);
+void raceTrackMakeCheckpoints(RaceTrack* p);
 BOOL func_ov002_02106bc0(Unk_ov002_0212e598_Elem* elem);
 void func_ov002_0211d078(Unk_0212e5c0* p);
 Unk_ov002_0211015c_Obj* func_ov002_0211015c(void* p, const char* str);
-void func_ov002_02115b54(Unk_ov002_0212e598* p, s32 a);
-void func_ov002_02115730(Unk_ov002_0212e598* p, s32 a, int b, int c);
+void raceTrackOnCheckpoint(RaceTrack* p, s32 a);
+void raceTrackSetCurrentPiece(RaceTrack* p, s32 a, int b, int c);
 void func_ov002_0211d3ac(Unk_0212e5c0* p, u8 a);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 int cameraManagerGetChosenKind(void* p);
@@ -172,7 +172,7 @@ void cameraManagerSwitchTo(void* p, int a, int b);
 void func_ov002_0210faa0(void* p);
 void func_ov002_0211b66c(Unk_0212e5c0* p);
 void func_ov002_0211b3b0(Unk_0212e5c0* p);
-void func_ov002_02116ee4(Unk_ov002_02119484* p, int a);
+void carAudioFadeIn(CarAudio* p, int a);
 void func_0203d9a0(Unk_020f35d0* p, void* a, int b);
 void func_020a759c(Unk_020a79ac* p);
 }
@@ -191,11 +191,11 @@ static inline Unk_020a79ac* Unk_020a79ac_getInstance() {
     return data_020ffca4;
 }
 
-static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
-    if (data_ov002_0212e5bc == 0) {
-        data_ov002_0212e5bc = new Unk_ov002_02119484();
+static inline CarAudio* carAudioGetInstance() {
+    if (carAudio == 0) {
+        carAudio = new CarAudio();
     }
-    return data_ov002_0212e5bc;
+    return carAudio;
 }
 
 // An angle in radians (fx32) to sine and cosine by NitroSDK's table.
@@ -249,14 +249,14 @@ void RaceState::enter(int arg) {
         Unk_020f35d0* q = data_020f35d0;
         func_0203d9a0(q, q->unk_14, 0xc00);
         func_0203d9a0(q, q->unk_20, 0xc00);
-        func_ov002_02116ee4(Unk_ov002_02119484_getInstance(), 0xf);
+        carAudioFadeIn(carAudioGetInstance(), 0xf);
     }
 }
 
 void RaceState::restart(BOOL arg) {
-    Unk_ov002_0212e598* p598 = data_ov002_0212e598;
-    Unk_027e0bb4* p0bb4 = data_027e0bb4;
-    p598->unk_0058 = this;
+    RaceTrack* p598 = raceTrack;
+    PlayerManager* p0bb4 = playerManager;
+    p598->state = this;
     Unk_020ffc58* pffc58 = data_020ffc58;
     if (finished) {
         arg = TRUE;
@@ -267,12 +267,12 @@ void RaceState::restart(BOOL arg) {
     if (pffc58->unk_10 != 2 && pffc58->unk_10 != 4 && pffc58->unk_10 != 5) {
         Unk_0212e5c0* p = data_ov002_0212e5c0;
         if (arg) {
-            func_ov002_021200f8(p0bb4);
+            playerManagerResetAll(p0bb4);
             countdownRunning = p598->unk_24A4 == 0;
             countdownStep = -1;
             func_ov002_0211d3ac(p, countdownRunning);
         } else {
-            func_ov002_021201e0(p0bb4);
+            playerManagerStartAll(p0bb4);
         }
     }
     if (pffc58->unk_10 != 6 && pffc58->unk_10 != 7) {
@@ -284,30 +284,30 @@ void RaceState::restart(BOOL arg) {
     finished = 0;
     if (arg) {
         checkpointsPassed = 0;
-        lapsLeft = p598->unk_24AC;
+        lapsLeft = p598->lapCount;
         func_ov002_0210faa0(data_ov002_0212e518);
-        elem = func_ov002_02113e48(p598);
-        func_ov002_02113d18(p598);
-        func_ov002_02113844(p598);
+        elem = raceTrackGetStart(p598);
+        raceTrackMakeFinishLines(p598);
+        raceTrackMakeCheckpoints(p598);
     }
     if (arg || checkpointsPassed == 0) {
         unk_20 = 1;
         if (elem != 0) {
-            func_ov002_02115730(p598, func_ov002_021150ac(p598, elem), 0, 0);
+            raceTrackSetCurrentPiece(p598, func_ov002_021150ac(p598, elem), 0, 0);
             setRespawnPoint(&elem->unk_28, elem->unk_9C, elem);
         }
         if (p598->unk_24A4 == 2) {
             countdownRunning = 0;
-            func_ov002_02120074(p0bb4)->vf8();
-            func_ov002_021201e0(p0bb4);
+            playerManagerGetLocalPlayer(p0bb4)->reset();
+            playerManagerStartAll(p0bb4);
         } else {
-            func_ov002_02120074(p0bb4)->vf8();
+            playerManagerGetLocalPlayer(p0bb4)->reset();
         }
     } else {
-        func_ov002_02115730(p598, respawnCheckpoint, 0, 0);
+        raceTrackSetCurrentPiece(p598, respawnCheckpoint, 0, 0);
         func_ov002_02120bf4(data_027e0bb8, &respawnPosition, &respawnDirection);
-        func_ov002_02120074(p0bb4)->vf8();
-        func_ov002_021201e0(p0bb4);
+        playerManagerGetLocalPlayer(p0bb4)->reset();
+        playerManagerStartAll(p0bb4);
     }
     if (p598->unk_24A4 == 0) {
         func_020a759c(Unk_020a79ac_getInstance());
@@ -316,7 +316,7 @@ void RaceState::restart(BOOL arg) {
 }
 
 void RaceState::update(int arg) {
-    Unk_ov002_0212e598* p598 = data_ov002_0212e598;
+    RaceTrack* p598 = raceTrack;
     Unk_020e54c0* pe54c0 = data_020e54c0;
     if (finished) {
         return;
@@ -336,9 +336,9 @@ void RaceState::update(int arg) {
 }
 
 void RaceState::onFinishLine(int arg) {
-    Unk_ov002_0212e598_Elem* elem = func_ov002_02113e48(data_ov002_0212e598);
+    Unk_ov002_0212e598_Elem* elem = raceTrackGetStart(raceTrack);
     if (elem != 0 && !func_ov002_02106bc0(elem)) {
-        if (checkpointsPassed == data_ov002_0212e598->unk_2498) {
+        if (checkpointsPassed == raceTrack->checkpointCount) {
             finished = 1;
             func_ov002_0211d078(data_ov002_0212e5c0);
         }
@@ -348,14 +348,14 @@ void RaceState::onFinishLine(int arg) {
         unk_20 = 0;
         return;
     }
-    Unk_ov002_0212e598_Elem* elem2 = func_ov002_02113e48(data_ov002_0212e598);
+    Unk_ov002_0212e598_Elem* elem2 = raceTrackGetStart(raceTrack);
     BOOL result = elem2 != 0 ? func_ov002_02106bc0(elem2) : FALSE;
     if (!result) {
         return;
     }
     BOOL flag = TRUE;
-    Unk_ov002_0212e598* p598 = data_ov002_0212e598;
-    for (u32 i = 0; i < p598->unk_2498 - 1; i++) {
+    RaceTrack* p598 = raceTrack;
+    for (u32 i = 0; i < p598->checkpointCount - 1; i++) {
         char buf[20];
         snprintf(buf, sizeof(buf), "cp%d", i);
         Unk_ov002_0211015c_Obj* obj = func_ov002_0211015c(data_ov002_0212e518, buf);
@@ -375,10 +375,10 @@ void RaceState::onFinishLine(int arg) {
         finished = 1;
         func_ov002_0211d078(data_ov002_0212e5c0);
     } else {
-        Unk_ov002_0212e598* p598b = data_ov002_0212e598;
-        func_ov002_02115b54(p598b, func_ov002_021150ac(p598b, elem));
+        RaceTrack* p598b = raceTrack;
+        raceTrackOnCheckpoint(p598b, func_ov002_021150ac(p598b, elem));
     }
-    for (u32 i = 0; i < p598->unk_2498 - 1; i++) {
+    for (u32 i = 0; i < p598->checkpointCount - 1; i++) {
         char buf[20];
         snprintf(buf, sizeof(buf), "cp%d", i);
         Unk_ov002_0211015c_Obj* obj = func_ov002_0211015c(data_ov002_0212e518, buf);
@@ -390,9 +390,9 @@ void RaceState::onFinishLine(int arg) {
 }
 
 void RaceState::onCheckpoint(int index, int arg) {
-    Unk_ov002_0212e598* p598 = data_ov002_0212e598;
+    RaceTrack* p598 = raceTrack;
     u32 unk;
-    Unk_ov002_0212e598_Elem* elem = p598->unk_0060[index];
+    Unk_ov002_0212e598_Elem* elem = p598->pieces[index];
     unk = elem->unk_00 & 0xff;
     Unk_02126ee4_Entry* entry = func_ov002_02126ee4(data_ov002_0212e678, unk);
     checkpointsPassed++;
@@ -430,7 +430,7 @@ void RaceState::onCheckpoint(int index, int arg) {
         respawnPosition.z += vAdd.z;
     }
     if (p598->unk_24A4 == 0) {
-        localPlayerPassCheckpoint(func_ov002_02120074(data_027e0bb4), index, arg);
+        localPlayerPassCheckpoint(playerManagerGetLocalPlayer(playerManager), index, arg);
     }
 }
 
@@ -484,7 +484,7 @@ void RaceState::updateCountdown() {
         func_ov002_0210e8c4(p->unk_128);
         func_ov002_0210eb60(p->unk_128);
         func_ov002_0210e8a0(p->unk_128);
-        func_ov002_021201e0(data_027e0bb4);
+        playerManagerStartAll(playerManager);
         SaveTables* q = saveTables;
         ((Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table)->func_020cbcf0(data_020ffc58->unk_10);
         if (countdownStep != 3) {
@@ -535,7 +535,7 @@ void RaceState::setRespawnPoint(const VecFx32* src, int rot, Unk_ov002_0212e598_
     v24.z += vAdd.z;
     respawnPosition = v24;
     respawnDirection = v30;
-    respawnCheckpoint = func_ov002_021150ac(data_ov002_0212e598, elem);
+    respawnCheckpoint = func_ov002_021150ac(raceTrack, elem);
     func_ov002_02120bf4(data_027e0bb8, &v24, &v30);
 }
 

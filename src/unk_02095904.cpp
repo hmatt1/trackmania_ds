@@ -67,13 +67,13 @@ struct Unk_020e061c_I {
     virtual void vf3();
 };
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_0000[0x5c];
-    u32 unk_005C;
-    u8 unk_0060[0x23b4 - 0x60];
+    u32 pieceCount;  // See src/unk_ov002_021134b8.cpp. Was unk_005C.
+    u8 pieces[0x23b4 - 0x60];  // See src/unk_ov002_021134b8.cpp (the pieces and the grid, as bytes). Was unk_0060.
     u8 unk_23B4[0x24c4 - 0x23b4];
-    Unk_ov002_0212e598();
-    ~Unk_ov002_0212e598();
+    RaceTrack();
+    ~RaceTrack();
 };
 
 struct Unk_ov002_0212e678 {
@@ -112,7 +112,7 @@ extern "C" {
 extern Unk_020ffc58* data_020ffc58;
 extern Unk_02091eb0* data_020ffc54;
 extern Unk_020e061c_I* data_020ffc48;
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern Unk_ov002_0212e678* data_ov002_0212e678;
 extern Unk_ov002_0212e778* data_ov002_0212e778;
 extern CameraManager* cameraManager;
@@ -124,7 +124,7 @@ const char* func_02094bdc(Unk_020ffc58* p, s32 n);
 const char* func_02094bc8(Unk_020ffc58* p);
 const char* func_02094bb4(Unk_020ffc58* p);
 void func_ov002_0212233c(Unk_027e0bb8* p);
-void func_ov002_02116030(Unk_ov002_0212e598* p);
+void raceTrackLoad(RaceTrack* p);
 void func_ov002_0212a500(Unk_ov002_0212e778* p, s32 n, const char* env, const char* mode,
                          std::vector<Unk_0212a500_Str>* files, u8 a, void* b, void* c);
 }
@@ -226,20 +226,20 @@ void Unk_02097188::enter(int arg) {
         if (cameraManager == 0) {
             cameraManager = new CameraManager;
         }
-        if (data_ov002_0212e598 == 0) {
-            data_ov002_0212e598 = new Unk_ov002_0212e598;
+        if (raceTrack == 0) {
+            raceTrack = new RaceTrack;
         }
         if (data_027e0bb8 == 0) {
             data_027e0bb8 = new Unk_027e0bb8;
         }
         func_ov002_0212233c(data_027e0bb8);
-        Unk_ov002_0212e598* q = data_ov002_0212e598;
-        func_ov002_02116030(q);
+        RaceTrack* q = raceTrack;
+        raceTrackLoad(q);
         std::vector<Unk_0212a500_Str> files;
         s32 n = p->unk_2C;
         Unk_ov002_0212e778* t = data_ov002_0212e778;
         const char* env = func_02094c00(p);
-        func_ov002_0212a500(t, n, env, func_02094bb4(p), &files, q->unk_005C, q->unk_0060, q->unk_23B4);
+        func_ov002_0212a500(t, n, env, func_02094bb4(p), &files, q->pieceCount, q->pieces, q->unk_23B4);
         for (int j = 0; j < files.size(); j++) {
             std::string s(files[j]);
             s.replace(0, 0, "graphics/");
@@ -247,8 +247,8 @@ void Unk_02097188::enter(int arg) {
         }
         delete data_027e0bb8;
         data_027e0bb8 = 0;
-        delete data_ov002_0212e598;
-        data_ov002_0212e598 = 0;
+        delete raceTrack;
+        raceTrack = 0;
         delete cameraManager;
         cameraManager = 0;
         func_ov002_02126f50(data_ov002_0212e678);

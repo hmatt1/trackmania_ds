@@ -15,13 +15,13 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Overlay 2's singleton data_ov002_0212e5bc (0x318 bytes, constructor 0x02119484), as src/unk_020bdbf0.cpp has it.
-struct Unk_ov002_02119484 {
+// Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/unk_020bdbf0.cpp has it.
+struct CarAudio {
     u8 unk_00[0x318];
-    Unk_ov002_02119484();
+    CarAudio();
 };
 
-// Overlay 2's race object data_ov002_0212e598: only the object at 0x58, as src/unk_020bdbf0.cpp has it.
+// Overlay 2's race object raceTrack: only the object at 0x58, as src/unk_020bdbf0.cpp has it.
 struct Unk_ov002_0212e598_58 {
     virtual void vf0();
     virtual void vf1();
@@ -29,16 +29,16 @@ struct Unk_ov002_0212e598_58 {
     virtual void vf3();
     virtual void vf4(int arg);
 };
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_0000[0x58];
-    Unk_ov002_0212e598_58* unk_0058;
+    Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
 };
 
 extern "C" {
-extern Unk_ov002_02119484* data_ov002_0212e5bc;
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern CarAudio* carAudio;
+extern RaceTrack* raceTrack;
 void func_02093c44(Unk_020ffc58* p);
-void func_ov002_02118028(Unk_ov002_02119484* p);
+void carAudioReset(CarAudio* p);
 Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
@@ -81,7 +81,7 @@ void Unk_ov002_02101cb0::enter(int arg) {
 }
 
 void Unk_ov002_02101cb0::updateScreen(int arg) {
-    data_ov002_0212e598->unk_0058->vf4(arg);
+    raceTrack->state->vf4(arg);
     MenuScreen::updateScreen(arg);
 }
 
@@ -102,10 +102,10 @@ void Unk_ov002_02101cb0::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p
 
 void Unk_ov002_02101cb0::leave(int arg) {
     func_02093c44(data_020ffc58);
-    if (data_ov002_0212e5bc == 0) {
-        data_ov002_0212e5bc = new Unk_ov002_02119484();
+    if (carAudio == 0) {
+        carAudio = new CarAudio();
     }
-    func_ov002_02118028(data_ov002_0212e5bc);
+    carAudioReset(carAudio);
     MenuScreen::leave(arg);
 }
 

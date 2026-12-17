@@ -1,10 +1,10 @@
-// 0x02074d0c..0x02075508 (.text), 0x020e03b8..0x020e04bc (.data), 0x020fbf90 (.bss, data_020fbf90): one
+// 0x02074d0c..0x02075508 (.text), 0x020e03b8..0x020e04bc (.data), 0x020fbf90 (.bss, trackObjectHandlers): one
 // translation unit, Thumb.
 //
-// Unk_020e03b8: objects kept by name (a std::map from names to objects it owns, deleted when replaced, removed or
+// TrackObjectHandlers: objects kept by name (a std::map from names to objects it owns, deleted when replaced, removed or
 // when it goes); only overlay 2 uses it. The object's functions come in the reverse of their order here, then the
 // map's code.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names are placeholders except those with an EVIDENCE comment.
 #include <nitro.h>
 #include <string>
 #include <map>
@@ -13,21 +13,34 @@
 // What it keeps (vtable 0x020e03c8): objects deleted through their virtual destructor, whose copies are this
 // object's. The vtable has a third slot holding 0, which is how this compiler fills a pure virtual function's slot
 // (as in 0x020debe8's); overlay 2's classes derived from it fill it.
-struct Unk_020e03b8_V {
-    virtual ~Unk_020e03b8_V() {}
-    virtual void vf2() = 0;
+// EVIDENCE: the base of the handlers overlay 2 registers under the names of the track's objects (src/
+//   unk_ov002_0211e7ac.cpp's constructor): "FixedCamera" (FixedCameraHandler), "CameraTrigger", "CarCamTrigger",
+//   "CameraFovTrigger" (CameraTriggerHandler), "SoundSource" (SoundSourceHandler), "ChallengeFinishLine" and
+//   "ChallengeFinishBox". Was Unk_020e03b8_V.
+struct TrackObjectHandler {
+    virtual ~TrackObjectHandler() {}
+    // EVIDENCE: slot 2: every override takes an object's name, position, three axes and Lua table and makes what
+    //   the table describes (a trigger handed to data_ov002_0212e518, a fixed camera, a world sound). The declaration
+    //   here has no parameters (the overlay's copies of this class declare them). Was vf2.
+    virtual void create() = 0;
 };
 
-struct Unk_020e03b8 {
-    std::map<std::string, Unk_020e03b8_V*> unk_04;
+// EVIDENCE: a map from the names of the track's objects to their handlers (add/remove); overlay 2 registers the seven
+//   handlers in it and removes them again (src/unk_ov002_0211e7ac.cpp). Was Unk_020e03b8.
+// NOTE: the lookup by name (who calls create) is not in a decompiled file yet.
+struct TrackObjectHandlers {
+    std::map<std::string, TrackObjectHandler*> handlers;  // EVIDENCE: add stores the handler under its name, remove and the destructor delete them. Was unk_04.
     // REVISIT: guessed from the constructor alone (0 and the map's end()); nothing in this object reads them.
     u32 unk_10;
-    std::map<std::string, Unk_020e03b8_V*>::iterator unk_14;
+    std::map<std::string, TrackObjectHandler*>::iterator unk_14;
 
-    Unk_020e03b8();
-    virtual ~Unk_020e03b8();
-    void func_02074d0c(const char* name);
-    void func_02074d58(const char* name, Unk_020e03b8_V* v);
+    TrackObjectHandlers();
+    virtual ~TrackObjectHandlers();
+    // EVIDENCE: deletes the handler kept under name (its entry stays, set to 0). Was func_02074d0c.
+    void remove(const char* name);
+    // EVIDENCE: keeps v under name, deleting the handler it replaces; overlay 2 adds each handler with it. Was
+    //   func_02074d58.
+    void add(const char* name, TrackObjectHandler* v);
 };
 
 // Stand-in (nothing calls it; the link drops it and the vector code it asks for): the object's string pool starts
@@ -46,26 +59,27 @@ void func_02074d0c_standin() {
     v.reserve(1);
 }
 
-// The one Unk_020e03b8, made on first use and deleted by overlay 2 (src/unk_ov002_0211e7ac.cpp).
-Unk_020e03b8* data_020fbf90;
+// EVIDENCE: the one TrackObjectHandlers, made on first use and deleted by overlay 2 (src/unk_ov002_0211e7ac.cpp).
+//   Was data_020fbf90.
+TrackObjectHandlers* trackObjectHandlers;
 
-Unk_020e03b8::Unk_020e03b8() : unk_10(0), unk_14(unk_04.end()) {}
+TrackObjectHandlers::TrackObjectHandlers() : unk_10(0), unk_14(handlers.end()) {}
 
-Unk_020e03b8::~Unk_020e03b8() {
-    for (std::map<std::string, Unk_020e03b8_V*>::iterator it = unk_04.begin(); it != unk_04.end(); ++it) {
+TrackObjectHandlers::~TrackObjectHandlers() {
+    for (std::map<std::string, TrackObjectHandler*>::iterator it = handlers.begin(); it != handlers.end(); ++it) {
         delete it->second;
         it->second = 0;
     }
 }
 
-void Unk_020e03b8::func_02074d58(const char* name, Unk_020e03b8_V* v) {
-    func_02074d0c(name);
-    unk_04[name] = v;
+void TrackObjectHandlers::add(const char* name, TrackObjectHandler* v) {
+    remove(name);
+    handlers[name] = v;
 }
 
-void Unk_020e03b8::func_02074d0c(const char* name) {
-    std::map<std::string, Unk_020e03b8_V*>::iterator it = unk_04.find(name);
-    if (it != unk_04.end()) {
+void TrackObjectHandlers::remove(const char* name) {
+    std::map<std::string, TrackObjectHandler*>::iterator it = handlers.find(name);
+    if (it != handlers.end()) {
         delete it->second;
         it->second = 0;
     }

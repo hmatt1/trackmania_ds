@@ -150,7 +150,7 @@ extern Unk_020ffc58* data_020ffc58;
 extern u8* progression;
 extern void* data_ov002_0212e240;
 extern u8 data_ov002_0212e244;
-extern void* data_ov002_0212e598;
+extern void* raceTrack;
 extern Unk_ov002_0212e678* data_ov002_0212e678;
 
 void func_ov002_021034cc(void* mgr, Unk_0210a098* piece);
@@ -163,7 +163,7 @@ BOOL func_ov002_02106c90(Unk_0210a098* piece);
 void func_ov002_02106cec(Unk_0210a098* piece, s32* x, s32* y, s32* z);
 void func_ov002_02106d48(Unk_0210a098* piece);
 void func_ov002_02107bb4(Unk_0210a098* piece, VecFx32* pos, s32 flag);
-void func_ov002_02115b14(void* p, s32 arg);
+void raceTrackOnFinishLine(void* p, s32 arg);
 const u8* func_ov002_021284e0(u8 rot, Unk_ov002_0212e678_Shape* shape);
 }
 
@@ -208,7 +208,7 @@ Unk_ov002_0212e674* data_ov002_0212e674;
 
 extern "C" {
 void func_ov002_021267d0();
-void func_ov002_021267b4();
+void finishLinePartOnEnter();
 void func_ov002_021267b0();
 void func_ov002_021267ac();
 void func_ov002_021267a8();
@@ -244,8 +244,11 @@ Unk_0210a098* func_ov002_0212437c(Unk_ov002_0212e674* self, Unk_ov002_0212e674_U
 
 extern "C" void func_ov002_021267d0() {}
 
-extern "C" void func_ov002_021267b4() {
-    func_ov002_02115b14(data_ov002_0212e598, 1);
+// EVIDENCE: the finish line trigger's vf6 calls it when a point comes inside its plane square (the slot that is
+//   CameraTriggerPart::onEnter in gaTrigger; src/unk_ov002_021134b8.cpp's FinishLineTrigger); it reports the finish
+//   line to raceTrackOnFinishLine. Was func_ov002_021267b4.
+extern "C" void finishLinePartOnEnter() {
+    raceTrackOnFinishLine(raceTrack, 1);
 }
 
 extern "C" void func_ov002_021267b0() {}

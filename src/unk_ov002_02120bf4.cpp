@@ -55,11 +55,11 @@ struct Unk_ov002_0212e678 {
 };
 extern "C" Unk_ov002_0212e678* data_ov002_0212e678;
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_00[0x24a4];
     u32 unk_24A4;
 };
-extern "C" Unk_ov002_0212e598* data_ov002_0212e598;
+extern "C" RaceTrack* raceTrack;
 
 // 0x4c-byte object allocated from data_020ff974 (inlined ctor in func_ov002_02120d64).
 struct Unk_027e0bb8_9C_18 : virtual Unk_020065f0 {
@@ -587,7 +587,7 @@ extern "C" void func_ov002_02120d64(Unk_027e0bb8* self, Unk_027e0bb8_9C* q) {
             Unk_027e0bb8_9C_18* p = new Unk_027e0bb8_9C_18();
             self->unk_9C->setUnk18(p);
         }
-        if (data_ov002_0212e598->unk_24A4 == 0) {
+        if (raceTrack->unk_24A4 == 0) {
             self->unk_9C->unk_18->unk_04 = 13;
             self->unk_9C->unk_18->unk_05 = 0;
             self->unk_9C->unk_18->unk_06 = 0;

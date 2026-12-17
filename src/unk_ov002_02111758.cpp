@@ -1,6 +1,6 @@
 // Overlay 2, 0x02111758..0x02111d04 (.text), 0x0212d368..0x0212d3ac (.data): one translation unit, all ARM code.
 //
-// LocalPlayer, the player that drives a car (data_027e0bb4's players, src/unk_027e0bb4.h), derived from the
+// LocalPlayer, the player that drives a car (playerManager's players, src/unk_027e0bb4.h), derived from the
 // players' base class (src/unk_ov002_02110e00.h). Its car's physics (CarPhysics, src/unk_020a58ac.h) is physics.
 // Its update is ITCM code (0x01fff43c, src/unk_01fff43c.cpp), which calls applyControls here.
 // The functions come in the reverse of their order here. See docs/2026-12-10_object_ov002_02111758_notes.md. Names
@@ -51,22 +51,22 @@ struct RecordingManager {
     Unk_Ptr<CarRecording> unk_14;
 };
 
-// The race object data_ov002_0212e598; only what this file reads.
+// The race object raceTrack; only what this file reads.
 struct Unk_ov002_0212e598_58 {
     u8 unk_00[0x1c];
     s32 unk_1C;
 };
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_0000[0x58];
-    Unk_ov002_0212e598_58* unk_58;
+    Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
     u8 unk_005C[0x24ac - 0x5c];
-    s32 unk_24AC;
+    s32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };
 
-// Overlay 2's object data_ov002_0212e5bc (0x318 bytes, made on first use).
-struct Unk_ov002_02119484 {
+// Overlay 2's object carAudio (0x318 bytes, made on first use).
+struct CarAudio {
     u8 unk_00[0x318];
-    Unk_ov002_02119484();
+    CarAudio();
 };
 
 // The controls (data_027e0ba4's unk_04, copied to the player's input).
@@ -89,15 +89,15 @@ extern "C" {
 extern Unk_0203ddb0* data_020f35dc;
 extern VehicleConfig* vehicleConfig;
 extern RecordingManager* recordingManager;
-extern Unk_ov002_0212e598* data_ov002_0212e598;
-extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern RaceTrack* raceTrack;
+extern CarAudio* carAudio;
 extern Unk_027e0ba4* data_027e0ba4;
 extern void* cameraManager;
 
 MtxFx43* getPlayerCarMatrix(Player* p);
 void func_ov002_0210c26c(PlayerCar* car, int a);
 void func_ov002_0210c288(PlayerCar* car);
-void func_ov002_02118020(Unk_ov002_02119484* p, int a);
+void func_ov002_02118020(CarAudio* p, int a);
 void gearboxSetGear(Gearbox* p, s32 a);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, s32 a, int b);
@@ -110,17 +110,17 @@ static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
     return data_020f35dc;
 }
 
-static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
-    if (data_ov002_0212e5bc == 0) {
-        data_ov002_0212e5bc = new Unk_ov002_02119484();
+static inline CarAudio* carAudioGetInstance() {
+    if (carAudio == 0) {
+        carAudio = new CarAudio();
     }
-    return data_ov002_0212e5bc;
+    return carAudio;
 }
 
 // ---- the unit ----
 
 // EVIDENCE: the player this console drives: the players manager's 0x0211feec news it and makes it the current
-//   player (data_027e0bb4->unk_34, which updateRace, the camera and the recording follow); load makes its
+//   player (playerManager->localPlayerIndex, which updateRace, the camera and the recording follow); load makes its
 //   CarPhysics (createCar), applyControls feeds it the pad's controls (data_027e0ba4) every frame, and
 //   localPlayerPassCheckpoint writes its checkpoint times into the recording being made. Was Unk_ov002_02111c84.
 struct LocalPlayer : Player {
@@ -250,7 +250,7 @@ void LocalPlayer::reset() {
     input.unk_08 = 0;
     Player::reset();
     physics->reset();
-    func_ov002_02118020(Unk_ov002_02119484_getInstance(), 0);
+    func_ov002_02118020(carAudioGetInstance(), 0);
     unk_B8 = 0;
     unk_E4 = 0;
     unk_E5 = 0;
@@ -334,8 +334,8 @@ void localPlayerPassCheckpoint(LocalPlayer* p, int idx, u32 v) {
     Unk_020f35d0* snd = data_020f35d0;
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_48);
     if (recordingManager->unk_10.ptr) {
-        Unk_ov002_0212e598* race = data_ov002_0212e598;
-        recordingManager->unk_10.ptr->setCheckpointTime(v, race->unk_24AC - race->unk_58->unk_1C,
+        RaceTrack* race = raceTrack;
+        recordingManager->unk_10.ptr->setCheckpointTime(v, race->lapCount - race->state->unk_1C,
                                                  data_ov002_0212e5c0->unk_150);
     }
 }

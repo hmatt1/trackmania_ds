@@ -89,10 +89,10 @@ struct Unk_020dec44_T {
     static T* s_instance;
 };
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_0000[0x24c4];
-    Unk_ov002_0212e598();
-    ~Unk_ov002_0212e598();
+    RaceTrack();
+    ~RaceTrack();
 };
 
 struct Unk_ov002_0212e518 {
@@ -193,7 +193,7 @@ struct Unk_02092458_308 {
 };
 
 extern "C" {
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern Unk_ov002_0212e518* data_ov002_0212e518;
 extern Unk_ov002_0212e670* data_ov002_0212e670;
 extern Unk_ov002_0212e678* data_ov002_0212e678;
@@ -220,15 +220,15 @@ void func_02094c14(Unk_020ffc58* p);
 void func_020a7338(Unk_027e0ba4* p, int a, int b);
 void func_020a7518(Unk_027e0ba4* p);
 void func_020a75d0(Unk_020a79ac* p);
-void func_ov002_02115bec(Unk_ov002_0212e598* p, s32 a);
-void func_ov002_02115c74(Unk_ov002_0212e598* p);
-void func_ov002_02116030(Unk_ov002_0212e598* p);
+void raceTrackSetFollowedPlayer(RaceTrack* p, s32 a);
+void raceTrackResetToStart(RaceTrack* p);
+void raceTrackLoad(RaceTrack* p);
 void func_ov002_0211d454(Unk_0212e5c0* p);
 void func_ov002_0211e7ac(Unk_027e0bb0* p);
-Unk_02092458_Obj* func_ov002_0211fb90(Unk_027e0bb4* p, BOOL a);
-Unk_02092458_Obj* func_ov002_0211fd7c(Unk_027e0bb4* p);
-Unk_02092458_Obj* func_ov002_0211feec(Unk_027e0bb4* p);
-void func_ov002_02120258(Unk_027e0bb4* p);
+Unk_02092458_Obj* playerManagerAddGhost(PlayerManager* p, BOOL a);
+Unk_02092458_Obj* playerManagerAddNetworkPlayer(PlayerManager* p);
+Unk_02092458_Obj* playerManagerAddLocalPlayer(PlayerManager* p);
+void playerManagerLoadAll(PlayerManager* p);
 void func_ov002_021220d8(Unk_027e0bb8* p);
 void func_ov002_021224f4(Unk_027e0bb8* p);
 void func_ov002_02122338(Unk_027e0bb8* p);
@@ -272,7 +272,7 @@ void Unk_02092da0::vf0() {
     Unk_020dd5c8* g;
     u32 i;
     Unk_020ffc58* list;
-    Unk_027e0bb4* players;
+    PlayerManager* players;
     SaveTables* tables;
     data_020f35e0->func_0203e164();
     data_020f35e0->func_0203e0f4();
@@ -321,8 +321,8 @@ void Unk_02092da0::vf0() {
     if (data_027e0ba8 == 0) {
         data_027e0ba8 = new Unk_027e0ba8();
     }
-    if (data_027e0bb4 == 0) {
-        data_027e0bb4 = new Unk_027e0bb4();
+    if (playerManager == 0) {
+        playerManager = new PlayerManager();
     }
     if (data_ov002_0212e5c0 == 0) {
         data_ov002_0212e5c0 = new Unk_0212e5c0();
@@ -345,30 +345,30 @@ void Unk_02092da0::vf0() {
     if (list->unk_10 != 2 && list->unk_10 != 4 && list->unk_10 != 5) {
         recordingManager->func_0209d984();
     }
-    if (data_027e0bb4 == 0) {
-        data_027e0bb4 = new Unk_027e0bb4();
+    if (playerManager == 0) {
+        playerManager = new PlayerManager();
     }
-    players = data_027e0bb4;
+    players = playerManager;
     last = 0;
     for (i = 0; i < list->unk_04.size(); i++) {
         Unk_020ffc58_Entry& e = list->unk_04.at(i);
         switch (e.unk_00) {
         case 0: {
-            Unk_02092458_Obj* o = func_ov002_0211feec(players);
+            Unk_02092458_Obj* o = playerManagerAddLocalPlayer(players);
             o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
             o->func_ov002_02110d34("");
             last = e.unk_08;
             break;
         }
         case 1: {
-            Unk_02092458_Obj* o = func_ov002_0211fb90(players, e.unk_0C == -1 ? TRUE : FALSE);
+            Unk_02092458_Obj* o = playerManagerAddGhost(players, e.unk_0C == -1 ? TRUE : FALSE);
             o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
             o->func_ov002_02110d34("");
             o->unk_D0 = e.unk_0C;
             break;
         }
         case 2: {
-            Unk_02092458_Obj* o = func_ov002_0211fd7c(players);
+            Unk_02092458_Obj* o = playerManagerAddNetworkPlayer(players);
             o->setVehicle(Unk_020069b8_T<Unk_020e54cc>(func_02094bdc(list, e.unk_04)), e.unk_08);
             o->func_ov002_02110d34("");
             break;
@@ -403,16 +403,16 @@ void Unk_02092da0::vf0() {
     data_ov002_0212e518->unk_44 = 0;
     func_ov002_021224f4(data_027e0bb8);
     func_ov002_0211e7ac(data_027e0bb0);
-    func_ov002_02120258(data_027e0bb4);
+    playerManagerLoadAll(playerManager);
     g->vf52(Unk_020069b8_T<Unk_020f35f0>("particles/spray"), 0);
     g->vf52(Unk_020069b8_T<Unk_020f35f0>("particles/finesmoke"), 0);
     g->vf52(Unk_020069b8_T<Unk_020f35f0>("network/font"), 0);
     g->vf52(Unk_020069b8_T<Unk_020f35f0>("hud/backing"), 0);
     func_ov002_02122338(data_027e0bb8);
-    if (data_ov002_0212e598 == 0) {
-        data_ov002_0212e598 = new Unk_ov002_0212e598();
+    if (raceTrack == 0) {
+        raceTrack = new RaceTrack();
     }
-    func_ov002_02116030(data_ov002_0212e598);
+    raceTrackLoad(raceTrack);
     if (data_020ffca4 == 0) {
         data_020ffca4 = new Unk_020a79ac();
     }
@@ -424,15 +424,15 @@ void Unk_02092da0::vf0() {
     }
     stateMachine->loadAll(2);
     Unk_027e0ba4* p = data_027e0ba4;
-    Unk_02092458_308* q = ((Unk_02092458_308**)func_ov002_02120074(data_027e0bb4)->unk_B4)[0xc2];
+    Unk_02092458_308* q = ((Unk_02092458_308**)playerManagerGetLocalPlayer(playerManager)->unk_B4)[0xc2];
     func_020a7518(p);
     p->unk_34 = q->unk_1C;
     func_020a7338(p, 0, 0);
     q->unk_10 = 1;
     Unk_0212e5c0* r = data_ov002_0212e5c0;
     r->vf0();
-    func_ov002_02115c74(data_ov002_0212e598);
-    func_ov002_02115bec(data_ov002_0212e598, data_027e0bb4->unk_34);
+    raceTrackResetToStart(raceTrack);
+    raceTrackSetFollowedPlayer(raceTrack, playerManager->localPlayerIndex);
     Unk_020f35e0* s = data_020f35e0;
     s->func_0203e164();
     s->func_0203e19c(FALSE, 0, 1);
@@ -441,8 +441,8 @@ void Unk_02092da0::vf0() {
 }
 
 void Unk_02092da0::vf1() {
-    delete data_ov002_0212e598;
-    data_ov002_0212e598 = 0;
+    delete raceTrack;
+    raceTrack = 0;
     stateMachine->unloadAll(2);
     data_ov002_0212e5c0->vf1();
     delete data_ov002_0212e5c0;
@@ -453,8 +453,8 @@ void Unk_02092da0::vf1() {
     data_ov002_0212e670 = 0;
     delete vehicleConfig;
     vehicleConfig = 0;
-    delete data_027e0bb4;
-    data_027e0bb4 = 0;
+    delete playerManager;
+    playerManager = 0;
     delete data_027e0ba8;
     data_027e0ba8 = 0;
     delete cameraManager;
@@ -475,8 +475,8 @@ void Unk_02092da0::vf1() {
     data_ov002_0212e778 = 0;
     func_0208a6e0(data_020ffbe0);
     func_0203d350(data_020f35d0);
-    delete data_027e0bb4;
-    data_027e0bb4 = 0;
+    delete playerManager;
+    playerManager = 0;
     delete data_020ffca4;
     data_020ffca4 = 0;
     data_020f35e0->func_0203e970();

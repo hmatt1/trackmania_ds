@@ -1,4 +1,5 @@
-// data_027e0bb4: the players (a vector of Unk_027e0bb4_Elem, whose functions are in overlay 2).
+// playerManager: the players (a vector of Unk_027e0bb4_Elem, whose functions are in overlay 2). The class and its
+// functions are src/unk_ov002_0211fa40.cpp's (EVIDENCE there).
 #ifndef UNK_027E0BB4_H
 #define UNK_027E0BB4_H
 
@@ -21,18 +22,20 @@ struct Unk_027e0bb4_D4 {
     s32 unk_B0;  // a time the race result screens (src/unk_020bdbf0.cpp) compare
 };
 
+// A player: a view of src/unk_ov002_02110e00.h's Player, with Player's slot names (load 2, unload 3, start 5, reset 8,
+// update 9, setFinishTime 10; EVIDENCE there). Were vf2, vf3, vf5, vf8, vf9, vf10 here.
 struct Unk_027e0bb4_Elem {
     virtual void vf0();
     virtual void vf1();
-    virtual void vf2();
-    virtual void vf3();
+    virtual void load();
+    virtual void unload();
     virtual void vf4(int a);
-    virtual void vf5();
+    virtual void start();
     virtual void vf6();
     virtual void vf7();
-    virtual void vf8();
-    virtual void vf9();
-    virtual void vf10(s32 a);
+    virtual void reset();
+    virtual void update();
+    virtual void setFinishTime(s32 a);
     u8 unk_04[4];
     s32 unk_08;
     u8 unk_0C[0x40];
@@ -54,26 +57,26 @@ struct Unk_027e0bb4_Elem {
     u8 unk_E6;
 };
 
-// 0x244 bytes; its constructor and destructor are overlay 2's (src/unk_02091efc.cpp creates it).
-struct Unk_027e0bb4 {
-    std::vector<Unk_027e0bb4_Elem*> unk_00;
+// 0x244 bytes; its constructor and destructor are overlay 2's (src/unk_02091efc.cpp creates it). Was Unk_027e0bb4.
+struct PlayerManager {
+    std::vector<Unk_027e0bb4_Elem*> players;  // EVIDENCE: all players (src/unk_ov002_0211fa40.cpp). Was unk_00.
     u8 unk_0C[0x1c];
-    u32 unk_28;  // how many 0x02120068 counts
+    u32 unk_28;  // how many playerManagerGetGhost counts (the ghosts vector's end pointer, compared as a count)
     u8 unk_2C[8];
-    s32 unk_34;
+    s32 localPlayerIndex;  // EVIDENCE: the local player's index (src/unk_ov002_0211fa40.cpp). Was unk_34.
     u8 unk_38[0x23c - 0x38];
     s32 unk_23C;  // compared with an index by src/unk_020aa35c.cpp
     u8 unk_240[4];
 
-    Unk_027e0bb4();
-    ~Unk_027e0bb4();
+    PlayerManager();
+    ~PlayerManager();
 };
 
 extern "C" {
-extern Unk_027e0bb4* data_027e0bb4;
+extern PlayerManager* playerManager;
 
-Unk_027e0bb4_Elem* func_ov002_02120074(Unk_027e0bb4* p);
-Unk_027e0bb4_Elem* func_ov002_02120068(Unk_027e0bb4* p, u32 i);
+Unk_027e0bb4_Elem* playerManagerGetLocalPlayer(PlayerManager* p);
+Unk_027e0bb4_Elem* playerManagerGetGhost(PlayerManager* p, u32 i);
 }
 
 #endif

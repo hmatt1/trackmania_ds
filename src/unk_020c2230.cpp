@@ -6,7 +6,7 @@
 // nodes (Unk_0208f1e8): the challenge type ("RaceMode", "PlatformMode"), the difficulty, the number of laps (2..50)
 // and two rows of three arrow nodes, one row for three times (minutes:seconds:hundredths) and one for three counts;
 // vf4 moves the times by 0x19a (a tenth of a second) or the counts by one as the arrows are pressed, and vf5 writes
-// them back to overlay 2's settings (data_ov002_0212e598's unk_0004). The copies of its inline functions come first
+// them back to overlay 2's settings (raceTrack's unk_0004). The copies of its inline functions come first
 // (D1, vf23, D0), then its functions in the reverse of their order here.
 // The object's last function, after C1, is Unk_Ptr<Unk_0208f1e8>'s destructor (0x020c45f8, ARM; overlay 3 uses it).
 // Names are placeholders except where the code shows what a thing is.
@@ -24,17 +24,17 @@ struct Unk_ov002_0212e674;
 struct Unk_ov002_0212e240;
 struct Unk_020ffcac;
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_0000[4];
     Unk_02093828 unk_0004;
     u8 unk_0058[0x24a9 - 0x58];
     bool unk_24A9;
     u8 unk_24AA[2];
-    u32 unk_24AC;
+    u32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };
 
 extern "C" {
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
 extern Unk_ov002_0212e240* data_ov002_0212e240;
 extern Unk_020ffcac* data_020ffcac;
@@ -104,8 +104,8 @@ struct Unk_020c4580 : MenuScreen {
 // REVISIT: the settings' mode and what follows from it, as vf5 and vf26 both write them.
 static inline void Unk_020c4580_setMode(u8* p) {
     u8 b = *p;
-    Unk_ov002_0212e598* g = data_ov002_0212e598;
-    g->unk_24AC = b;
+    RaceTrack* g = raceTrack;
+    g->lapCount = b;
     g->unk_24A9 = b != 1;
 }
 
@@ -119,7 +119,7 @@ Unk_020c4580::Unk_020c4580() : MenuScreen(0x6d), unk_B4(0) {}
 
 void Unk_020c4580::leave(int arg) {
     if (unk_B4 != 0) {
-        Unk_02093828* s = &data_ov002_0212e598->unk_0004;
+        Unk_02093828* s = &raceTrack->unk_0004;
         s->unk_0C = unk_BC->unk_A0;
         s->unk_01 = unk_B8->unk_A0;
         s->unk_44 = unk_FC[0];
@@ -164,7 +164,7 @@ void Unk_020c4580::update(int arg) {
         Unk_020ba574_Ptr<Unk_0208e034> n = t.ptr->func_020ba574();
         id = n.ptr != 0 ? n->unk_08 : -1;
     }
-    Unk_02093828* g = &data_ov002_0212e598->unk_0004;
+    Unk_02093828* g = &raceTrack->unk_0004;
     if (id == 0 && unk_F8 != unk_B8->unk_A0) {
         func_020c2b8c();
         func_020c291c();
@@ -269,7 +269,7 @@ Unk_Ptr<Unk_0208e034> func_020c4198(Unk_0208f1e8* p) { return Unk_Ptr<Unk_0208e0
 
 void Unk_020c4580::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     MenuScreen::makeMenus(a, b);
-    Unk_02093828* g = &data_ov002_0212e598->unk_0004;
+    Unk_02093828* g = &raceTrack->unk_0004;
     Unk_ov002_0212e598_Elem* e = func_ov002_021253b8(data_ov002_0212e674);
     unk_10B = (e != 0 && func_ov002_02106bc0(e)) ? 1 : 0;
     if (unk_10B == 0) {

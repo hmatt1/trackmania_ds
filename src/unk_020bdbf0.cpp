@@ -37,17 +37,17 @@ struct Unk_ov002_0212e598_58 {
     virtual void vf4(int arg);
 };
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_0000[4];
     Unk_02093828 unk_0004;
-    Unk_ov002_0212e598_58* unk_0058;
+    Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
     s32 unk_24A4;
 };
 
-struct Unk_ov002_02119484 {
+struct CarAudio {
     u8 unk_00[0x318];
-    Unk_ov002_02119484();
+    CarAudio();
 };
 
 struct Unk_020a79ac {
@@ -94,15 +94,15 @@ struct CameraManager {
 };
 
 extern "C" {
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern Unk_020ffc08* data_020ffc08;
 extern CameraManager* cameraManager;
 
 u32 isPlatformModeOpen(Progression* p);
-void func_ov002_021201e0(Unk_027e0bb4* p);
+void playerManagerStartAll(PlayerManager* p);
 Unk_027e0bac_Part* cameraManagerGetCamera(CameraManager* p, int i);
 
-void updateRace(Unk_ov002_0212e598* p, int arg);
+void updateRace(RaceTrack* p, int arg);
 
 Unk_0208e034* func_02090e0c(Unk_020ffc08* m, u32 kind, const Unk_Vec2& pos);
 u32 getCopperReward(Progression* t, s32 mode, s32 a, s32 b, s32 c, u32 medal, u32 players);
@@ -118,20 +118,20 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208e034* p);
 extern RecordingManager* recordingManager;
 extern u8 data_020dd334;
-extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern CarAudio* carAudio;
 extern Unk_020a79ac* data_020ffca4;
 
 void func_020a75d0(Unk_020a79ac* p);
-void func_ov002_02118028(Unk_ov002_02119484* p);
+void carAudioReset(CarAudio* p);
 void func_ov002_0211ab18(Unk_0212e5c0* p, int a, int b, int c);
 
 BOOL isLocked(Progression* p, s32 mode, s32 a, s32 b, s32 c);
 BOOL func_02093b8c(Unk_020ffc58* p);
 void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
-void func_ov002_02115c18(Unk_ov002_0212e598* p);
-void func_ov002_02115bec(Unk_ov002_0212e598* p, s32 a);
-void func_ov002_02115bac(Unk_ov002_0212e598* p);
-void func_ov002_021144d8(Unk_ov002_0212e598* p, int a);
+void func_ov002_02115c18(RaceTrack* p);
+void raceTrackSetFollowedPlayer(RaceTrack* p, s32 a);
+void func_ov002_02115bac(RaceTrack* p);
+void raceTrackRestart(RaceTrack* p, int a);
 }
 
 // The HUD (src/unk_020c6010.cpp); only what this file calls.
@@ -390,17 +390,17 @@ void Unk_020e38c0::leave(int arg) {
         unk_B4 = 1;
     }
     if (arg != 82) {
-        if (data_ov002_0212e5bc == 0) {
-            data_ov002_0212e5bc = new Unk_ov002_02119484();
+        if (carAudio == 0) {
+            carAudio = new CarAudio();
         }
-        func_ov002_02118028(data_ov002_0212e5bc);
+        carAudioReset(carAudio);
     }
     func_ov002_0211ab18(data_ov002_0212e5c0, 0, 1, 1);
     MenuScreen::leave(arg);
 }
 
 void Unk_020e38c0::updateScreen(int arg) {
-    data_ov002_0212e598->unk_0058->vf4(arg);
+    raceTrack->state->vf4(arg);
     MenuScreen::updateScreen(arg);
 }
 void Unk_020e38c0::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
@@ -427,7 +427,7 @@ void Unk_020e38c0::func_020c0ec4(Unk_Ptr<Unk_02090a08> a) {
     s32 medal = func_020c089c();
     Unk_020ffc58* s2 = data_020ffc58;
     u32 points = getCopperReward(progression, s2->unk_10, s2->unk_28, s2->unk_2C, s2->unk_20, medal,
-                               data_027e0bb4->unk_00.size());
+                               playerManager->players.size());
     if (s2->unk_10 != 2) {
         if (medal == 1) {
             points >>= 2;
@@ -482,7 +482,7 @@ void Unk_020e38c0::func_020c0ec4(Unk_Ptr<Unk_02090a08> a) {
 void Unk_020e38c0::func_020c0b24(Unk_Ptr<Unk_02090a08> a) {
     Unk_Vec2 text = data_020ffd38;
     Unk_Vec2 icon = data_020ffd30;
-    Unk_02093828* r = &data_ov002_0212e598->unk_0004;
+    Unk_02093828* r = &raceTrack->unk_0004;
     Unk_020ffc08* m = data_020ffc08;
     if (r->unk_01 == 1) {
         text.x += 0x28000;
@@ -597,7 +597,7 @@ s32 Unk_020e38c0::func_020c089c() {
     case 3:
         return func_020c06c4();
     case 2:
-        return func_020c04d0(data_027e0bb4->unk_34);
+        return func_020c04d0(playerManager->localPlayerIndex);
     case 8:
         return func_020c0664();
     case 4:
@@ -615,26 +615,26 @@ s32 Unk_020e38c0::func_020c06c4() {
     s32 gold;
     s32 silver;
     s32 bronze;
-    Unk_027e0bb4* pl = data_027e0bb4;
+    PlayerManager* pl = playerManager;
     bronze = (s32)0xf423f001;
     if (data_020ffc58->unk_28 == 6) {
-        Unk_02093828 r = data_ov002_0212e598->unk_0004;
+        Unk_02093828 r = raceTrack->unk_0004;
         author = r.unk_10;
         gold = r.unk_44;
         silver = r.unk_48;
         bronze = r.unk_4C;
     } else {
-        Unk_02093828 r = data_ov002_0212e598->unk_0004;
+        Unk_02093828 r = raceTrack->unk_0004;
         author = r.unk_10;
-        if (pl->unk_28 > 2 && func_ov002_02120068(pl, 2)->unk_D4 != 0) {
-            gold = func_ov002_02120068(pl, 2)->unk_D4->unk_B0;
+        if (pl->unk_28 > 2 && playerManagerGetGhost(pl, 2)->unk_D4 != 0) {
+            gold = playerManagerGetGhost(pl, 2)->unk_D4->unk_B0;
         }
-        if (pl->unk_28 > 1 && func_ov002_02120068(pl, 1)->unk_D4 != 0) {
-            silver = func_ov002_02120068(pl, 1)->unk_D4->unk_B0;
+        if (pl->unk_28 > 1 && playerManagerGetGhost(pl, 1)->unk_D4 != 0) {
+            silver = playerManagerGetGhost(pl, 1)->unk_D4->unk_B0;
         }
         s32 k = 0;  // REVISIT: a constant 0 compares as `!= 0`; the ROM keeps `> 0` (bls)
-        if (pl->unk_28 > k && func_ov002_02120068(pl, k)->unk_D4 != 0) {
-            bronze = func_ov002_02120068(pl, k)->unk_D4->unk_B0;
+        if (pl->unk_28 > k && playerManagerGetGhost(pl, k)->unk_D4 != 0) {
+            bronze = playerManagerGetGhost(pl, k)->unk_D4->unk_B0;
         }
     }
     s32 t = unk_1B8;
@@ -686,7 +686,7 @@ s32 Unk_020e38c0::func_020c0604() {
 }
 
 s32 Unk_020e38c0::func_020c04d0(s32 player) {
-    s32 n = data_027e0bb4->unk_00.size();
+    s32 n = playerManager->players.size();
     std::vector<Unk_020bdbf0_Rank> v(n);
     for (s32 i = 0; i < n; i++) {
         v[i].unk_08 = i;
@@ -841,7 +841,7 @@ void Unk_020e38c0::func_020c011c() {
             rec->func_020cbd98(mode, time);
             best = rec->func_020cbdf4(s->unk_28, (u8)s->unk_2C, time);
         } else if (mode == 6) {
-            Unk_ov002_0212e598* r = data_ov002_0212e598;
+            RaceTrack* r = raceTrack;
             Unk_02093828* e = &r->unk_0004;
             if (e->unk_01 == 0) {
                 if (s->unk_18 == 0 || s->unk_18 > time) {
@@ -877,16 +877,16 @@ void Unk_020e38c0::func_020c0020() {
                 break;
             }
             recordingManager->func_0209d690(1, 0);
-            Unk_027e0bb4* pl = data_027e0bb4;
-            Unk_ov002_0212e598* r = data_ov002_0212e598;
+            PlayerManager* pl = playerManager;
+            RaceTrack* r = raceTrack;
             CameraManager* x = cameraManager;
-            func_ov002_02120074(pl)->vf4(0);
-            func_ov002_02120068(pl, unk_B8)->vf8();
-            func_ov002_02120068(pl, unk_B8)->vf4(1);
-            func_ov002_02115bec(r, unk_B8 + 1);
+            playerManagerGetLocalPlayer(pl)->vf4(0);
+            playerManagerGetGhost(pl, unk_B8)->reset();
+            playerManagerGetGhost(pl, unk_B8)->vf4(1);
+            raceTrackSetFollowedPlayer(r, unk_B8 + 1);
             r->unk_24A4 = 1;
             func_ov002_02115bac(r);
-            func_ov002_021201e0(pl);
+            playerManagerStartAll(pl);
             cameraManagerGetCamera(x, 1)->vf6();
             cameraManagerGetCamera(x, 2)->vf6();
             x->unk_2C = 0;
@@ -911,7 +911,7 @@ void Unk_020e38c0::func_020bff34(Unk_Ptr<Unk_02090a08> a, BOOL draw, const char*
 
 Unk_020bfee4::Unk_020bfee4() : Unk_020e38c0(0x2b) {}
 void Unk_020bfee4::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
-    func_ov002_02115c18(data_ov002_0212e598);
+    func_ov002_02115c18(raceTrack);
     Unk_020ffc58* s = data_020ffc58;
     s32 kind = s->unk_28;
     u32 i = s->unk_2C;
@@ -929,15 +929,15 @@ void Unk_020bfee4::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
 }
 
 void Unk_020bfee4::leave(int arg) {
-    Unk_027e0bb4* pl = data_027e0bb4;
-    Unk_ov002_0212e598* r = data_ov002_0212e598;
+    PlayerManager* pl = playerManager;
+    RaceTrack* r = raceTrack;
     func_ov002_02115c18(r);
     if (unk_B8 < pl->unk_28) {
-        func_ov002_02120068(pl, unk_B8)->vf4(0);
+        playerManagerGetGhost(pl, unk_B8)->vf4(0);
     }
-    func_ov002_02120074(pl)->vf4(1);
+    playerManagerGetLocalPlayer(pl)->vf4(1);
     r->unk_24A4 = 0;
-    func_ov002_02115bec(r, 0);
+    raceTrackSetFollowedPlayer(r, 0);
     switch (selected) {
     case 0:
         {
@@ -946,7 +946,7 @@ void Unk_020bfee4::leave(int arg) {
         }
         recordingManager->func_0209d5dc();
         func_ov002_02115bac(r);
-        func_ov002_021144d8(r, 1);
+        raceTrackRestart(r, 1);
         break;
     case 1: {
         // REVISIT: declared first for the ROM's registers.
@@ -963,12 +963,12 @@ void Unk_020bfee4::leave(int arg) {
     }
     case 3:
         unk_B8 = 3;
-        pl->unk_00[0]->vf4(0);
-        func_ov002_02120068(pl, unk_B8)->vf8();
-        func_ov002_02120068(pl, unk_B8)->vf4(1);
-        func_ov002_02120074(pl)->vf4(0);
+        pl->players[0]->vf4(0);
+        playerManagerGetGhost(pl, unk_B8)->reset();
+        playerManagerGetGhost(pl, unk_B8)->vf4(1);
+        playerManagerGetLocalPlayer(pl)->vf4(0);
         r->unk_24A4 = 2;
-        func_ov002_02115bec(r, unk_B8 + 1);
+        raceTrackSetFollowedPlayer(r, unk_B8 + 1);
         func_ov002_02115bac(r);
         unk_B5 = 1;
         break;
@@ -995,7 +995,7 @@ Unk_020bfb78::Unk_020bfb78() : Unk_020e38c0(0x2c) {
     unk_18 = 1;
 }
 void Unk_020bfb78::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
-    func_ov002_02115c18(data_ov002_0212e598);
+    func_ov002_02115c18(raceTrack);
     recordingManager->func_0209d690(1, 0);
     Unk_020ffc58* s = data_020ffc58;
     s32 kind = s->unk_28;
@@ -1012,11 +1012,11 @@ void Unk_020bfb78::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
 }
 
 void Unk_020bfb78::leave(int arg) {
-    data_ov002_0212e598->unk_24A4 = 0;
-    Unk_027e0bb4* pl = data_027e0bb4;
-    Unk_ov002_0212e598* r = data_ov002_0212e598;
+    raceTrack->unk_24A4 = 0;
+    PlayerManager* pl = playerManager;
+    RaceTrack* r = raceTrack;
     if (unk_B8 < pl->unk_28) {
-        func_ov002_02120068(pl, unk_B8)->vf4(0);
+        playerManagerGetGhost(pl, unk_B8)->vf4(0);
     }
     switch (selected) {
     case 0: {
@@ -1028,7 +1028,7 @@ void Unk_020bfb78::leave(int arg) {
             func_020942c0(s, 7, i, kind, 3, 3);
         }
         recordingManager->func_0209d690(0, 0);
-        func_ov002_02115bec(r, 0);
+        raceTrackSetFollowedPlayer(r, 0);
         {
             RecordingManager* m = recordingManager;
             m->unk_14 = (CarRecording*)0;
@@ -1042,21 +1042,21 @@ void Unk_020bfb78::leave(int arg) {
             m->unk_14 = (CarRecording*)0;
         }
         if (unk_B8 < pl->unk_28) {
-            func_ov002_02120068(pl, unk_B8)->vf4(0);
+            playerManagerGetGhost(pl, unk_B8)->vf4(0);
         }
-        func_ov002_02120074(pl)->vf4(1);
-        func_ov002_02120068(pl, 0)->vf8();
-        func_ov002_02115bec(r, 0);
+        playerManagerGetLocalPlayer(pl)->vf4(1);
+        playerManagerGetGhost(pl, 0)->reset();
+        raceTrackSetFollowedPlayer(r, 0);
         break;
     case 3: {
-        Unk_ov002_0212e598* r2 = data_ov002_0212e598;
+        RaceTrack* r2 = raceTrack;
         unk_B8 = 0;
-        pl->unk_00[0]->vf4(0);
-        func_ov002_02120068(pl, unk_B8)->vf8();
-        func_ov002_02120068(pl, unk_B8)->vf4(1);
-        func_ov002_02120074(pl)->vf4(0);
+        pl->players[0]->vf4(0);
+        playerManagerGetGhost(pl, unk_B8)->reset();
+        playerManagerGetGhost(pl, unk_B8)->vf4(1);
+        playerManagerGetLocalPlayer(pl)->vf4(0);
         r2->unk_24A4 = 2;
-        func_ov002_02115bec(r2, unk_B8 + 1);
+        raceTrackSetFollowedPlayer(r2, unk_B8 + 1);
         func_ov002_02115bac(r2);
         unk_B5 = 1;
         break;
@@ -1071,7 +1071,7 @@ Unk_020bf804::Unk_020bf804() : Unk_020e38c0(0x2d) {
     unk_1B = 1;
 }
 void Unk_020bf804::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
-    func_ov002_02115c18(data_ov002_0212e598);
+    func_ov002_02115c18(raceTrack);
     p->unk_08 = 0;
 }
 
@@ -1083,7 +1083,7 @@ void Unk_020bf804::onConfirmNoItem() {
 
 Unk_020bf780::Unk_020bf780() : Unk_020e38c0(0x2e) {}
 void Unk_020bf780::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
-    func_ov002_02115c18(data_ov002_0212e598);
+    func_ov002_02115c18(raceTrack);
     Unk_020ffc58* s = data_020ffc58;
     s32 kind = s->unk_28;
     u32 i = s->unk_2C;
@@ -1100,18 +1100,18 @@ void Unk_020bf780::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
 }
 
 void Unk_020bf780::leave(int arg) {
-    Unk_027e0bb4* pl = data_027e0bb4;
+    PlayerManager* pl = playerManager;
     if (unk_B8 < pl->unk_28) {
-        func_ov002_02120068(pl, unk_B8)->vf4(0);
+        playerManagerGetGhost(pl, unk_B8)->vf4(0);
     }
-    func_ov002_02120074(pl)->vf4(1);
-    Unk_ov002_0212e598* r = data_ov002_0212e598;
+    playerManagerGetLocalPlayer(pl)->vf4(1);
+    RaceTrack* r = raceTrack;
     r->unk_24A4 = 0;
-    func_ov002_02115bec(r, 0);
+    raceTrackSetFollowedPlayer(r, 0);
     switch (selected) {
     case 0:
         func_ov002_02115bac(r);
-        func_ov002_021144d8(r, 1);
+        raceTrackRestart(r, 1);
         break;
     case 1: {
         Unk_020ffc58* s = data_020ffc58;
@@ -1127,11 +1127,11 @@ void Unk_020bf780::leave(int arg) {
     }
     case 3:
         unk_B8 = 0;
-        func_ov002_02120074(pl)->vf4(0);
-        func_ov002_02120068(pl, unk_B8)->vf8();
-        func_ov002_02120068(pl, unk_B8)->vf4(1);
+        playerManagerGetLocalPlayer(pl)->vf4(0);
+        playerManagerGetGhost(pl, unk_B8)->reset();
+        playerManagerGetGhost(pl, unk_B8)->vf4(1);
         r->unk_24A4 = 2;
-        func_ov002_02115bec(r, unk_B8 + 1);
+        raceTrackSetFollowedPlayer(r, unk_B8 + 1);
         func_ov002_02115bac(r);
         unk_B5 = 1;
         break;
@@ -1143,7 +1143,7 @@ void Unk_020bf780::leave(int arg) {
 
 Unk_020bf4a0::Unk_020bf4a0() : Unk_020e38c0(0x2f) {}
 void Unk_020bf4a0::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
-    func_ov002_02115c18(data_ov002_0212e598);
+    func_ov002_02115c18(raceTrack);
     items->push_back(Unk_020bb9d0("RetryButton", 89, 2, 0));
     if (func_02093b8c(data_020ffc58)) {
         items->push_back(Unk_020bb9d0("NextRaceButton", 89, 2, 1));
@@ -1158,17 +1158,17 @@ void Unk_020bf4a0::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
 }
 
 void Unk_020bf4a0::leave(int arg) {
-    Unk_027e0bb4* pl = data_027e0bb4;
-    Unk_ov002_0212e598* r = data_ov002_0212e598;
+    PlayerManager* pl = playerManager;
+    RaceTrack* r = raceTrack;
     if (arg == 82) {
         r->unk_24A4 = 1;
     } else {
         if (unk_B8 < pl->unk_28) {
-            func_ov002_02120068(pl, unk_B8)->vf4(0);
+            playerManagerGetGhost(pl, unk_B8)->vf4(0);
         }
-        func_ov002_02120074(pl)->vf4(1);
+        playerManagerGetLocalPlayer(pl)->vf4(1);
         r->unk_24A4 = 0;
-        func_ov002_02115bec(r, 0);
+        raceTrackSetFollowedPlayer(r, 0);
     }
     switch (selected) {
     case 0:
@@ -1178,7 +1178,7 @@ void Unk_020bf4a0::leave(int arg) {
         }
         recordingManager->func_0209d5dc();
         func_ov002_02115bac(r);
-        func_ov002_021144d8(r, 1);
+        raceTrackRestart(r, 1);
         break;
     case 1:
         if (data_020dd334 != 0) {
@@ -1187,11 +1187,11 @@ void Unk_020bf4a0::leave(int arg) {
         break;
     case 2:
         unk_B8 = 3;
-        pl->unk_00[0]->vf4(0);
-        func_ov002_02120068(pl, unk_B8)->vf8();
-        func_ov002_02120068(pl, unk_B8)->vf4(1);
+        pl->players[0]->vf4(0);
+        playerManagerGetGhost(pl, unk_B8)->reset();
+        playerManagerGetGhost(pl, unk_B8)->vf4(1);
         r->unk_24A4 = 2;
-        func_ov002_02115bec(r, unk_B8 + 1);
+        raceTrackSetFollowedPlayer(r, unk_B8 + 1);
         func_ov002_02115bac(r);
         unk_B5 = 1;
         break;
@@ -1281,8 +1281,8 @@ void Unk_020bef3c::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
 }
 
 // The number of players (src/unk_027e0bb4.h); as an int, the loop's compare is signed.
-static inline int Unk_020bdbf0_players(Unk_027e0bb4* p) {
-    return p->unk_00.size();
+static inline int Unk_020bdbf0_players(PlayerManager* p) {
+    return p->players.size();
 }
 
 static inline BOOL Unk_020bdbf0_isIdle(Unk_020f3618* g) {
@@ -1322,7 +1322,7 @@ void Unk_020bef3c::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 void Unk_020bef3c::update(int arg) {
     Unk_020f3618* g = data_020f3618;
     g->func_02040f70(arg);
-    updateRace(data_ov002_0212e598, arg);
+    updateRace(raceTrack, arg);
     g->func_02040f28(arg);
     MenuScreen::update(arg);
 }
@@ -1365,7 +1365,7 @@ void Unk_020be9b8::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
 void Unk_020be9b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     Unk_020e38c0::makeMenus(a, b);
     Unk_020ffc08* m = data_020ffc08;
-    s32 n = data_027e0bb4->unk_00.size();
+    s32 n = playerManager->players.size();
     Unk_Vec2 pos(0xaa000, 0x3e000);
     // REVISIT: the name and points rows' y positions (x = name, y = points) as one
     // Unk_Vec2; two fx32 locals give the wrong stack slots.
@@ -1430,7 +1430,7 @@ void Unk_020be9b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
         } else {
             unk_1D4[k] = func_02090fa4(m, g->func_02041104(player)->unk_00, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
         }
-        unk_1D4[k].ptr->func_0208c494(player == func_ov002_02120074(data_027e0bb4)->unk_50 ? (u8)4 : (u8)0);
+        unk_1D4[k].ptr->func_0208c494(player == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
         b.ptr->func_0209073c(func_0208f868(unk_1D4[k].ptr));
         pos.y += step;
         ys.x += step;
@@ -1444,7 +1444,7 @@ void Unk_020be9b8::makeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
     }
     Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
     rec->func_020cbd98(data_020ffc58->unk_10, data_ov002_0212e5c0->unk_150);
-    Unk_027e0bb4_Elem* me = func_ov002_02120074(data_027e0bb4);
+    Unk_027e0bb4_Elem* me = playerManagerGetLocalPlayer(playerManager);
     s32 w = v[0].unk_08;
     if (w == me->unk_50) {
         rec->func_020cb9c0();
@@ -1471,7 +1471,7 @@ void Unk_020be9b8::freeMenus(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> b) {
 void Unk_020be9b8::update(int arg) {
     Unk_020f3618* g = data_020f3618;
     g->func_02040f70(arg);
-    updateRace(data_ov002_0212e598, arg);
+    updateRace(raceTrack, arg);
     g->func_02040f28(arg);
     MenuScreen::update(arg);
 }
@@ -1497,7 +1497,7 @@ void Unk_020be9b8::func_020be184() {
     if (e->unk_0F == 0) {
         s32 need = e->unk_10 * 10;
         BOOL found = FALSE;
-        for (int i = 0; i < Unk_020bdbf0_players(data_027e0bb4); i++) {
+        for (int i = 0; i < Unk_020bdbf0_players(playerManager); i++) {
             if (g->unk_92C[i] >= need) {
                 found = TRUE;
             }

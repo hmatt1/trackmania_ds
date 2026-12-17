@@ -57,7 +57,7 @@ extern const u32 Unk_0209d25c_keys[2][12];
 
 void func_020baafc(Unk_02047bfc* e, const Unk_020069b8_T<Unk_020f3600>& h);
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_00[4];
     Unk_02093828 unk_04;
 };
@@ -146,7 +146,7 @@ extern "C" {
 struct Unk_ov002_0212e240;
 extern Unk_ov002_0212e240* data_ov002_0212e240;
 
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
 extern Unk_ov002_0212e678* data_ov002_0212e678;
 extern Unk_0203ddb0* data_020f35dc;
@@ -561,7 +561,7 @@ extern "C" BOOL func_ov002_02105c3c(Unk_ov002_0212e240* p, s32 dt) {
             break;
         }
         p->unk_14C = -1;
-        if (data_ov002_0212e598->unk_04.func_020936dc()) {
+        if (raceTrack->unk_04.func_020936dc()) {
             p->unk_000->func_02098e98(113, 1, 1);
             break;
         }
@@ -1463,7 +1463,7 @@ extern "C" void func_ov002_02102c28(Unk_ov002_0212e240* p, const Unk_020069b8_T<
 
 extern "C" void func_ov002_02102bf8(Unk_ov002_0212e240* p, char* name) {
     (void)p;
-    Unk_02093828* s = &data_ov002_0212e598->unk_04;
+    Unk_02093828* s = &raceTrack->unk_04;
     memset(s->unk_14, 0, 12);
     func_0208a388(s->unk_14, name);
 }

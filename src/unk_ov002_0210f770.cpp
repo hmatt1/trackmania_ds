@@ -5,7 +5,7 @@
 // Unk_ov002_0212e518 (data_ov002_0212e518, made and deleted in src/unk_02091efc.cpp): the list of the track's
 // triggers (src/unk_ov002_0211e7ac.cpp and main's src/unk_020a6b5c.cpp hand them over with func_ov002_02110230), up to
 // 127 in a list linked by index, as the file system's lists (src/unk_020f5720.h). Each frame (func_ov002_0210fdb4)
-// it tells each trigger where the local player's car is heading (vf6) and where the player of func_ov002_02120074 is (vf7); it moves the triggers
+// it tells each trigger where the local player's car is heading (vf6) and where the player of playerManagerGetLocalPlayer is (vf7); it moves the triggers
 // by a matrix (vf2), sorts them by address (vf1), finds one by name (func_ov002_0211015c) and drops the ones marked
 // for it (func_ov002_0210fc08). It is one of the elements of data_027e0bb0 (src/unk_ov002_0211e7ac.cpp).
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what a
@@ -72,8 +72,8 @@ struct Unk_ov002_0212e518_Player {
     Unk_ov002_0212e518_Vec unk_94;  // the car's movement in the last frame
 };
 
-// The race object (data_ov002_0212e598).
-struct Unk_ov002_0212e598;
+// The race object (raceTrack).
+struct RaceTrack;
 
 struct Unk_02069814_Vtx {
     fx32 x;
@@ -95,11 +95,11 @@ struct Unk_027e0bb0 {
 
 extern "C" {
 extern Unk_027e0bb0* data_027e0bb0;
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 
 void func_0207a668(Unk_020fbef4* pool);
 MtxFx43* getPlayerCarMatrix(Unk_ov002_0212e518_Player* p);
-s32 func_ov002_02115bf8(Unk_ov002_0212e598* p);
+s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 }
 
 // ---- the list ----
@@ -398,9 +398,9 @@ extern "C" void func_ov002_021100e0(Unk_ov002_0212e518* p, s32 a, VecFx32* pos) 
 
 extern "C" void func_ov002_0210fdb4(Unk_ov002_0212e518* p) {
     s32 mode = data_020ffc58->unk_20;
-    Unk_027e0bb4* players = data_027e0bb4;
-    s32 n = players->unk_00.size();
-    Unk_ov002_0212e518_Vec cam = POS(getPlayerCarMatrix((Unk_ov002_0212e518_Player*)func_ov002_02120074(players)));
+    PlayerManager* players = playerManager;
+    s32 n = players->players.size();
+    Unk_ov002_0212e518_Vec cam = POS(getPlayerCarMatrix((Unk_ov002_0212e518_Player*)playerManagerGetLocalPlayer(players)));
     if (p->unk_54) {
         if (data_020f5728 == 0) {
             data_020f5728 = new Unk_020f5728();
@@ -414,9 +414,9 @@ extern "C" void func_ov002_0210fdb4(Unk_ov002_0212e518* p) {
     p->unk_4C = 0;
     Unk_ov002_0212e518_Player* list[8];
     for (s32 i = 0; i < n; i++) {
-        list[i] = (Unk_ov002_0212e518_Player*)players->unk_00[i];
+        list[i] = (Unk_ov002_0212e518_Player*)players->players[i];
     }
-    s32 local = func_ov002_02115bf8(data_ov002_0212e598);
+    s32 local = raceTrackGetFollowedPlayer(raceTrack);
     for (Unk_ov002_0212e518_Iter it = p->unk_04.begin(); it.unk_04 != p->unk_04.end().unk_04; it.vf0(0)) {
         Unk_ov002_0212e518_T* e = *it.vf2();
         if (p->unk_44 == 0 && e->unk_7E_3) {

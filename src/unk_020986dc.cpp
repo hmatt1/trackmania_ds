@@ -204,7 +204,7 @@ struct Unk_02126f2c_Info {
     u8 unk_0A;
 };
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_0000[4];
     Unk_02093828 unk_0004;
     u8 unk_0004_end[0x248d - 0x04 - sizeof(Unk_02093828)];
@@ -270,9 +270,9 @@ struct Unk_027e0bac_Item {
 
 struct CameraManager;
 struct Unk_027e0bb8;
-struct Unk_ov002_02119484 {
+struct CarAudio {
     u8 unk_00[0x318];
-    Unk_ov002_02119484();
+    CarAudio();
 };
 
 // unk_58's object; only what this file uses.
@@ -377,19 +377,19 @@ extern u8 data_ov002_0212e244;
 void func_020942c0(Unk_020ffc58* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
 const char* func_02094bb4(Unk_020ffc58* p);
 void cameraManagerSetSwitchEnabled(CameraManager* p, int a);
-void func_ov002_02116eb4(Unk_ov002_02119484* p, int a);
+void carAudioFadeOut(CarAudio* p, int a);
 void func_ov002_0211b50c(Unk_ov002_0212e5c0* p);
 void func_ov002_0211b320(Unk_ov002_0212e5c0* p);
 void func_ov002_0211b318(Unk_ov002_0212e5c0* p);
 void func_ov002_02104000(Unk_ov002_0212e240* p);
 void func_ov002_0212a9d8(void* p, Unk_02093828* rec, const char* name, std::vector<u32>* v);
-Unk_0209d25c_e598Elem* func_ov002_02113e48(Unk_ov002_0212e598* p);
+Unk_0209d25c_e598Elem* raceTrackGetStart(RaceTrack* p);
 void func_ov002_02120d64(Unk_027e0bb8* p, Unk_0209d25c_94* q);
 extern Unk_0203ddb0* data_020f35dc;
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern CameraManager* cameraManager;
 extern Unk_027e0bb8* data_027e0bb8;
-extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern CarAudio* carAudio;
 extern Unk_020dd464* data_027e04a0;
 extern Unk_ov002_0212e240* data_ov002_0212e240;
 extern void* data_ov002_0212e518;
@@ -432,10 +432,10 @@ void func_ov002_02101e68(Unk_ov002_0212e240* p, int a, int b);
 void func_ov002_0210ae80(void* p, u8 a);
 void func_ov002_0210a774(void* p);
 void func_ov002_0210faa0(void* p);
-void func_ov002_02114368(Unk_ov002_0212e598* p, void* a, int b);
-void func_ov002_02113d18(Unk_ov002_0212e598* p);
-void func_ov002_02113844(Unk_ov002_0212e598* p);
-void func_ov002_021149b8(Unk_ov002_0212e598* p, VecFx32* pos, int b);
+void raceTrackSetPieces(RaceTrack* p, void* a, int b);
+void raceTrackMakeFinishLines(RaceTrack* p);
+void raceTrackMakeCheckpoints(RaceTrack* p);
+void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, int b);
 void func_ov002_02123d88(Unk_0209d25c_54* p);
 void func_ov002_021297f0(void* p, Unk_02093828* rec, void* data, u16 size, std::vector<u32>* out);
 void* func_ov002_02129c60(void* p, Unk_02093828* rec, void* a, void* buf, u32 size);
@@ -540,15 +540,15 @@ void func_ov002_02123db0(Unk_0209d25c_54* p, int a, VecFx32* pos, u8 rot);
 void func_ov002_021247a8(Unk_ov002_0212e674* grid, int a);
 void func_ov002_02103fbc(Unk_ov002_0212e240* ui);
 void cameraManagerSwitchTo(CameraManager* p, int index, int a);
-void func_ov002_02115c18(Unk_ov002_0212e598* p);
-void func_ov002_02118028(Unk_ov002_02119484* p);
+void func_ov002_02115c18(RaceTrack* p);
+void carAudioReset(CarAudio* p);
 void func_ov002_02103e24(Unk_ov002_0212e240* ui, int a);
 void func_ov002_0212647c(Unk_ov002_0212e674* grid);
 void func_ov002_02121ee4(Unk_027e0bb8* p);
 BOOL func_ov002_02105c3c(Unk_ov002_0212e240* ui, int a);
 Unk_027e0bac_Item* cameraManagerGetCamera(CameraManager* p, int index);
 void cameraManagerFadeTo(CameraManager* p, s32 a, s32 b);
-void func_ov002_02116ee4(Unk_ov002_02119484* p, int a);
+void carAudioFadeIn(CarAudio* p, int a);
 void MIi_CpuCopyFast(const void* src, void* dst, u32 size);
 }
 
@@ -566,11 +566,11 @@ static inline Unk_ov002_0212e240* Unk_ov002_0212e240_getInstance() {
     return data_ov002_0212e240;
 }
 
-static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
-    if (data_ov002_0212e5bc == 0) {
-        data_ov002_0212e5bc = new Unk_ov002_02119484();
+static inline CarAudio* carAudioGetInstance() {
+    if (carAudio == 0) {
+        carAudio = new CarAudio();
     }
-    return data_ov002_0212e5bc;
+    return carAudio;
 }
 
 // REVISIT: an inline taking the piece gives the ROM's order (the piece read before the table); its name is a
@@ -756,7 +756,7 @@ static inline void Unk_0209d25c_clamp(Unk_0209d25c_Vec* v) {
 // REVISIT: an inline; the name is a placeholder.
 static inline void Unk_0209d25c_toCamera(int b) {
     MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
-    func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, b);
+    raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, b);
 }
 
 // The piece under the touch point (searched from 0xa0000 down in 0x8000 steps).
@@ -923,21 +923,21 @@ void PuzzleMode::enter(int arg) {
         return;
     }
     if (arg == 0x2c) {
-        Unk_027e0bb4_Elem* it = func_ov002_02120074(data_027e0bb4);
-        if (data_ov002_0212e598->unk_24A4 == 2) {
+        Unk_027e0bb4_Elem* it = playerManagerGetLocalPlayer(playerManager);
+        if (raceTrack->unk_24A4 == 2) {
             it->vf4(0);
             unk_E5 = 0;
             unk_54->unk_46 = 0;
             func_02099054();
             return;
         }
-        it->vf8();
-        for (s32 i = 0; i < (s32)data_027e0bb4->unk_00.size(); i++) {
-            data_027e0bb4->unk_00[i]->vf4(0);
+        it->reset();
+        for (s32 i = 0; i < (s32)playerManager->players.size(); i++) {
+            playerManager->players[i]->vf4(0);
         }
         cameraManagerSetSwitchEnabled(cameraManager, 0);
         cameraManagerSwitchTo(cameraManager, 5, 1);
-        func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
+        carAudioFadeOut(carAudioGetInstance(), 0);
         Unk_ov002_0212e5c0* q = data_ov002_0212e5c0;
         func_ov002_0211b50c(q);
         func_ov002_0211b320(q);
@@ -945,12 +945,12 @@ void PuzzleMode::enter(int arg) {
         return;
     }
     if (arg == 0x2d) {
-        Unk_027e0bb4_Elem* it = func_ov002_02120074(data_027e0bb4);
-        it->vf8();
+        Unk_027e0bb4_Elem* it = playerManagerGetLocalPlayer(playerManager);
+        it->reset();
         it->vf4(0);
         cameraManagerSetSwitchEnabled(cameraManager, 0);
         cameraManagerSwitchTo(cameraManager, 5, 1);
-        func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
+        carAudioFadeOut(carAudioGetInstance(), 0);
         Unk_ov002_0212e5c0* q = data_ov002_0212e5c0;
         func_ov002_0211b50c(q);
         func_ov002_0211b320(q);
@@ -1043,7 +1043,7 @@ void PuzzleMode::enter(int arg) {
     ((elVisualParticle*)unk_12C.ptr)->unk_34 = 1;
     data_020f35e0->func_0203dc64(0)->func_02057ba4(unk_12C.ptr);
     data_020f35e0->func_0203dc64(0)->func_020578f0();
-    Unk_02093828* rec = &data_ov002_0212e598->unk_0004;
+    Unk_02093828* rec = &raceTrack->unk_0004;
     rec->func_02093808(1, 0, g->unk_20, g->unk_24, 2);
     rec->unk_01 = 0;
     func_ov002_0211b320(data_ov002_0212e5c0);
@@ -1052,8 +1052,8 @@ void PuzzleMode::enter(int arg) {
     } else {
         unk_54 = new Unk_020b1410();
     }
-    for (s32 i = 0; i < (s32)data_027e0bb4->unk_00.size(); i++) {
-        data_027e0bb4->unk_00[i]->vf4(0);
+    for (s32 i = 0; i < (s32)playerManager->players.size(); i++) {
+        playerManager->players[i]->vf4(0);
     }
     Unk_ov002_0212e240_getInstance();
     data_ov002_0212e240->unk_000 = this;
@@ -1066,7 +1066,7 @@ void PuzzleMode::enter(int arg) {
     func_02098b48(3);
     unk_11F = data_020e54c0->vf9();
     cameraManagerSwitchTo(items, 5, 1);
-    func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0);
+    carAudioFadeOut(carAudioGetInstance(), 0);
     func_020996a8(1);
     unk_124 = 0;
     std::vector<u32> list;
@@ -1078,7 +1078,7 @@ void PuzzleMode::enter(int arg) {
         func_ov002_0212632c(data_ov002_0212e674, &list, 1);
         func_ov002_02123d88(unk_54);
         Unk_0209d25c_toCamera(1);
-        Unk_0209d25c_e598Elem* e = func_ov002_02113e48(data_ov002_0212e598);
+        Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
         if (e != 0) {
             func_ov002_02120d64(data_027e0bb8, e->func_0209d150().ptr);
             unk_9C = e->getUnk28();
@@ -1149,8 +1149,8 @@ void PuzzleMode::restart(BOOL arg) {
         func_ov002_0212547c(data_ov002_0212e674, 0);
         func_ov002_0210a774(unk_58);
         unk_124 = 1;
-        data_ov002_0212e598->unk_0004.func_02093648(0);
-        data_ov002_0212e598->unk_0004.func_020935fc(0xff);
+        raceTrack->unk_0004.func_02093648(0);
+        raceTrack->unk_0004.func_020935fc(0xff);
         data_020e54c4->vf40();
         Unk_020dec44_T<Unk_020debe8>::s_instance->vf16();
         return;
@@ -1196,24 +1196,24 @@ void PuzzleMode::update(int arg) {
         unk_E5 = 0;
         unk_E6 = 0;
         if (unk_54->unk_59) {
-            Unk_02093828* rec = &data_ov002_0212e598->unk_0004;
+            Unk_02093828* rec = &raceTrack->unk_0004;
             s32 v = data_020ffc58->unk_18;
             if (rec->unk_10 == 0 || v < rec->unk_10) {
                 rec->func_02093648(v);
             }
         }
-        func_ov002_02120074(data_027e0bb4)->vf4(0);
+        playerManagerGetLocalPlayer(playerManager)->vf4(0);
         func_ov002_021247a8(data_ov002_0212e674, 1);
         MIi_CpuCopyFast(unk_AC, cameraManagerGetCamera(cameraManager, 5)->vf8(), 0x30);
         cameraManagerSwitchTo(cameraManager, 5, 1);
-        func_ov002_02115c18(data_ov002_0212e598);
-        func_ov002_02118028(Unk_ov002_02119484_getInstance());
+        func_ov002_02115c18(raceTrack);
+        carAudioReset(carAudioGetInstance());
         func_ov002_02103e24(data_ov002_0212e240, 1);
         func_020996a8(1);
         // REVISIT: the second camera pointer as a named local of an inner block: it then takes sp+0 and the first
         // call's temporary sp+4, as in the ROM; as two temporaries they are slotted in creation order.
         MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
-        func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 0);
+        raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
         Unk_020dd464* gm = data_027e04a0;
         if (gm->unk_008 != 0) {
             gm->func_01ff8484((Unk_020538ec*)gm->unk_008, 0);
@@ -1222,7 +1222,7 @@ void PuzzleMode::update(int arg) {
         Unk_0203fb84_T<Unk_02057d90> c = data_020f35e0->func_0203dc64(0);
         m = &c->unk_28->unk_28;
         }
-        func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 1);
+        raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 1);
         func_02098b48(3);
         } else {
             unk_54->update(arg);
@@ -1489,8 +1489,8 @@ void PuzzleMode::func_0209a834(u32 arg) {
     }
     func_ov002_02125c80(grid.p, &unk_9C, 1, 0);
     unk_124 = 1;
-    data_ov002_0212e598->unk_0004.func_02093648(0);
-    data_ov002_0212e598->unk_0004.func_020935fc(0xff);
+    raceTrack->unk_0004.func_02093648(0);
+    raceTrack->unk_0004.func_020935fc(0xff);
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_3C);
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_24);
     goto done;
@@ -1527,8 +1527,8 @@ released:
             lookAtPiece();
             func_020996a8(1);
             unk_124 = 1;
-            data_ov002_0212e598->unk_0004.func_02093648(0);
-            data_ov002_0212e598->unk_0004.func_020935fc(0xff);
+            raceTrack->unk_0004.func_02093648(0);
+            raceTrack->unk_0004.func_020935fc(0xff);
         }
         func_ov002_0210a774(unk_58);
         goto done;
@@ -1657,10 +1657,10 @@ done:
             unk_10C = 0;
             data_020ffc48->vf3();
             func_ov002_0210faa0(data_ov002_0212e518);
-            Unk_ov002_0212e598* p598 = data_ov002_0212e598;
-            func_ov002_02114368(p598, data_ov002_0212e674, 0);
-            func_ov002_02113d18(p598);
-            func_ov002_02113844(p598);
+            RaceTrack* p598 = raceTrack;
+            raceTrackSetPieces(p598, data_ov002_0212e674, 0);
+            raceTrackMakeFinishLines(p598);
+            raceTrackMakeCheckpoints(p598);
             stateMachine->setNextState(110);
             func_ov002_02103f2c(data_ov002_0212e240);
             return;
@@ -1690,10 +1690,10 @@ done:
         }
     }
     if (in->vf4(0x2000)) {
-        func_ov002_0212a4fc(data_ov002_0212e778, grid.p, &data_ov002_0212e598->unk_0004);
+        func_ov002_0212a4fc(data_ov002_0212e778, grid.p, &raceTrack->unk_0004);
     }
     MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
-    func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 0);
+    raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
 }
 
 BOOL PuzzleMode::func_0209a6ec(Unk_0210a098* p) {
@@ -1735,8 +1735,8 @@ BOOL PuzzleMode::func_0209a6ec(Unk_0210a098* p) {
         return FALSE;
     }
     unk_124 = 1;
-    data_ov002_0212e598->unk_0004.func_02093648(0);
-    data_ov002_0212e598->unk_0004.func_020935fc(0xff);
+    raceTrack->unk_0004.func_02093648(0);
+    raceTrack->unk_0004.func_020935fc(0xff);
     return TRUE;
 }
 
@@ -1854,8 +1854,8 @@ void PuzzleMode::func_0209a0a8(int dir) {
             return;
         }
         unk_124 = 1;
-        data_ov002_0212e598->unk_0004.func_02093648(0);
-        data_ov002_0212e598->unk_0004.func_020935fc(0xff);
+        raceTrack->unk_0004.func_02093648(0);
+        raceTrack->unk_0004.func_020935fc(0xff);
     }
     Unk_020f35d0* snd = data_020f35d0;
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_40);
@@ -1948,8 +1948,8 @@ BOOL PuzzleMode::func_02099d98(int up) {
                 Unk_020f35d0* snd = data_020f35d0;
                 snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_24);
                 unk_124 = 1;
-                data_ov002_0212e598->unk_0004.func_02093648(0);
-                data_ov002_0212e598->unk_0004.func_020935fc(0xff);
+                raceTrack->unk_0004.func_02093648(0);
+                raceTrack->unk_0004.func_020935fc(0xff);
             }
         } else {
             Unk_020f35d0* snd = data_020f35d0;
@@ -2078,8 +2078,8 @@ BOOL PuzzleMode::func_02099864() {
         unk_110 = unk_108->unk_28;
         unk_11C = unk_108->unk_9C;
         unk_124 = 1;
-        data_ov002_0212e598->unk_0004.func_02093648(0);
-        data_ov002_0212e598->unk_0004.func_020935fc(0xff);
+        raceTrack->unk_0004.func_02093648(0);
+        raceTrack->unk_0004.func_020935fc(0xff);
     } else {
         unk_9C = unk_108->unk_28;
     }
@@ -2180,8 +2180,8 @@ void PuzzleMode::func_02099444() {
         func_ov002_021039a0(data_ov002_0212e240, 0);
     }
     unk_124 = 1;
-    data_ov002_0212e598->unk_0004.func_02093648(0);
-    data_ov002_0212e598->unk_0004.func_020935fc(0xff);
+    raceTrack->unk_0004.func_02093648(0);
+    raceTrack->unk_0004.func_020935fc(0xff);
     Unk_020f35d0* snd = data_020f35d0;
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_38);
 }
@@ -2193,8 +2193,8 @@ void PuzzleMode::func_020993c0() {
         func_ov002_021039a0(data_ov002_0212e240, 0);
     }
     unk_124 = 1;
-    data_ov002_0212e598->unk_0004.func_02093648(0);
-    data_ov002_0212e598->unk_0004.func_020935fc(0xff);
+    raceTrack->unk_0004.func_02093648(0);
+    raceTrack->unk_0004.func_020935fc(0xff);
     Unk_020f35d0* snd = data_020f35d0;
     snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_38);
 }
@@ -2233,7 +2233,7 @@ void PuzzleMode::func_020992bc() {
 }
 
 void PuzzleMode::func_02099054() {
-    Unk_ov002_0212e598* p598 = data_ov002_0212e598;
+    RaceTrack* p598 = raceTrack;
     if (unk_E7) {
         unk_E7 = 0;
         unk_54->unk_59 = 0;
@@ -2264,7 +2264,7 @@ void PuzzleMode::func_02099054() {
     data_020e54c4->vf40();
     Unk_020dec44_T<Unk_020debe8>::s_instance->vf16();
     if (p598->unk_24A4 == 0) {
-        func_ov002_02120074(data_027e0bb4)->vf4(1);
+        playerManagerGetLocalPlayer(playerManager)->vf4(1);
     }
     p598->unk_248D = 1;
     MIi_CpuCopyFast(&data_020f35e0->func_0203dc64(0)->unk_28->unk_28, unk_AC, 0x30);
@@ -2288,14 +2288,14 @@ void PuzzleMode::func_02099054() {
     cameraManagerGetCamera(items, 2)->vf6();
     cameraManagerGetCamera(items, 3)->vf6();
     cameraManagerFadeTo(items, unk_6C, 0x666);
-    func_ov002_02116ee4(Unk_ov002_02119484_getInstance(), 0);
+    carAudioFadeIn(carAudioGetInstance(), 0);
     unk_E5 = !unk_E5;
 }
 
 void PuzzleMode::func_02098ff8() {
     func_ov002_02123d88(unk_54);
     MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
-    func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 1);
+    raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 1);
 }
 
 void PuzzleMode::func_02098f6c() {
@@ -2330,7 +2330,7 @@ void PuzzleMode::func_02098dd0(s32 slot, BOOL b) {
     Unk_02042720* save = data_020ffdc8;
     save->func_020d1ad8();
     Unk_020ffc58* list = data_020ffc58;
-    Unk_02093828* rec = &data_ov002_0212e598->unk_0004;
+    Unk_02093828* rec = &raceTrack->unk_0004;
     rec->func_0209368c();
     rec->unk_04 = (Unk_02093828_04)list->unk_20;
     rec->unk_08 = list->unk_24;
@@ -2365,7 +2365,7 @@ void PuzzleMode::func_02098cf0(s32 slot) {
         return;
     }
     std::vector<u32> v;
-    Unk_02093828* rec = &data_ov002_0212e598->unk_0004;
+    Unk_02093828* rec = &raceTrack->unk_0004;
     func_ov002_021297f0(data_ov002_0212e778, rec, data, size, &v);
     save->func_020d199c(slot, rec);
     func_ov002_0212632c(data_ov002_0212e674, &v, 0);
@@ -2376,7 +2376,7 @@ void PuzzleMode::func_02098c94(fx32 a, int b) {
     unk_5C = a;
     func_020996a8(b);
     MtxFx43* m = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
-    func_ov002_021149b8(data_ov002_0212e598, (VecFx32*)&m->_30, 0);
+    raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
 }
 
 void PuzzleMode::func_02098b48(int mode) {
@@ -2447,10 +2447,10 @@ void PuzzleMode::func_02098ad8() {
     unk_10C = 0;
     data_020ffc48->vf3();
     func_ov002_0210faa0(data_ov002_0212e518);
-    Unk_ov002_0212e598* p = data_ov002_0212e598;
-    func_ov002_02114368(p, data_ov002_0212e674, 0);
-    func_ov002_02113d18(p);
-    func_ov002_02113844(p);
+    RaceTrack* p = raceTrack;
+    raceTrackSetPieces(p, data_ov002_0212e674, 0);
+    raceTrackMakeFinishLines(p);
+    raceTrackMakeCheckpoints(p);
     stateMachine->setNextState(110);
     func_ov002_02103f2c(data_ov002_0212e240);
 }
@@ -2535,7 +2535,7 @@ BOOL PuzzleMode::func_02098820(s32 x, s32 y) {
 
 void PuzzleMode::func_02098704() {
     Unk_020ffc58* list = data_020ffc58;
-    Unk_ov002_0212e598* p = data_ov002_0212e598;
+    RaceTrack* p = raceTrack;
     if ((u8)p->unk_0004.unk_20[0] == 0) {
         func_0208a388(p->unk_0004.unk_20, func_02098704_name());
     }

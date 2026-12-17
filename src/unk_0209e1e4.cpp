@@ -28,13 +28,13 @@ extern RecordingManager* recordingManager;
 extern u32 data_020e1c40;
 
 // REVISIT: src/unk_020052cc.cpp has more of the class; there is no header for it.
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_0000[0x2498];
-    u8 unk_2498;
+    u8 checkpointCount;  // See src/unk_ov002_021134b8.cpp. Was unk_2498.
     u8 unk_2499[0x24ac - 0x2499];
-    u32 unk_24AC;
+    u32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 
 // REVISIT: a view of the player's unk_4C (overlay 2's object, src/unk_020a58ac.h's Unk_020a58ac_304).
 struct Unk_0209e1e4_Car {
@@ -122,8 +122,8 @@ void CarRecording::begin(s32 mode, u8* buf, u32 size) {
         bufferSize = size;
     }
     bufferNotOwned = 1;
-    numLaps = data_ov002_0212e598->unk_24AC;
-    numCheckpoints = data_ov002_0212e598->unk_2498;
+    numLaps = raceTrack->lapCount;
+    numCheckpoints = raceTrack->checkpointCount;
     checkpointTimes.clear();
     checkpointTimes.resize(numCheckpoints * numLaps);
 }
@@ -150,7 +150,7 @@ static inline s32 Unk_abs(s32 x) {
 #define CAR ((Unk_0209e1e4_Car*)e->unk_4C)
 
 void CarRecording::writeFrame() {
-    Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
+    Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
     if (buffer == 0) {
         return;
     }

@@ -165,7 +165,7 @@ void Unk_020f3618::func_02041170() {
     unk_910 = 0;
     for (int i = 0; i < 4; i++) {
         if (unk_C0 & (1 << i)) {
-            data_027e0bb4->unk_00[i]->vf8();
+            playerManager->players[i]->reset();
         }
         unk_14[i].unk_1C = 0;
         unk_14[i].unk_18 = 0;
@@ -209,7 +209,7 @@ void Unk_020f3618::func_02040f70(u32 n) {
     BOOL more;
     int type;
     void* msg;
-    Unk_027e0bb4* players;
+    PlayerManager* players;
     u32 j0;
     int i;
     Unk_027e0bb4_Elem* p;
@@ -228,12 +228,12 @@ void Unk_020f3618::func_02040f70(u32 n) {
             data_020ffc5c->func_02095640();
         } while (more && (msg = data_020ffc5c->func_02095678(&from, &size)) != 0);
     }
-    players = data_027e0bb4;
+    players = playerManager;
     j0 = 0;
     for (i = 0; i < 4; i++) {
         bit = 1 << i;
         if (unk_C0 & bit) {
-            p = players->unk_00[i];
+            p = players->players[i];
             for (j = j0; j < n; j++) {
                 networkPlayerUpdate(p, n - j);
             }
@@ -267,12 +267,12 @@ static Unk_020f3618_14* func_02040ed4(Unk_020f3618_14* dst, const Unk_020f3618_1
 void Unk_020f3618::func_02040b5c(u32 n) {
     func_02040250();
     func_020400c0();
-    Unk_027e0bb4* players = data_027e0bb4;
+    PlayerManager* players = playerManager;
     Unk_020ffc5c* net = data_020ffc5c;
     if (net->func_02095580()) {
-        u32 count = players->unk_00.size();
+        u32 count = players->players.size();
         for (int i = 0; i < count; i++) {
-            func_020408d8(i, players->unk_00[i]);
+            func_020408d8(i, players->players[i]);
         }
         Unk_020f3618_Msg5 msg;
         func_02040ed4(&msg.unk_04[0], &unk_14[0]);
@@ -288,7 +288,7 @@ void Unk_020f3618::func_02040b5c(u32 n) {
         }
     } else {
         Unk_020f3618_Msg4 msg;
-        Unk_027e0bb4_Elem* p = func_ov002_02120074(players);
+        Unk_027e0bb4_Elem* p = playerManagerGetLocalPlayer(players);
         const VecFx32& v1 = getPlayerCarMatrix(p)->unk_18;
         const VecFx32& v0 = getPlayerCarMatrix(p)->unk_0C;
         msg.unk_04.unk_0C.unk_00 = (v0.x & 0xffff) | ((v0.y & 0xffff) << 16);
@@ -335,7 +335,7 @@ void Unk_020f3618::func_02040b5c(u32 n) {
         }
         return;
     }
-    u32 count = players->unk_00.size();
+    u32 count = players->players.size();
     unk_B4 = unk_B1;
     u32 mask = net->func_02095428();
     for (u32 i = 1; i < count; i++) {
@@ -405,7 +405,7 @@ BOOL Unk_020f3618::func_020407dc(void* m, u32 from) {
     unk_94 = msg->unk_84;
     for (u32 i = 0; i < 4; i++) {
         if ((msg->unk_85 & (1 << i)) && ((1 << i) & unk_C0)) {
-            networkPlayerReceiveState(data_027e0bb4->unk_00[i], &msg->unk_04[i]);
+            networkPlayerReceiveState(playerManager->players[i], &msg->unk_04[i]);
             unk_14[i] = msg->unk_04[i];
             unk_95 |= (1 << i);
         }
@@ -422,7 +422,7 @@ BOOL Unk_020f3618::func_0204071c(void* m, u32 i) {
     Unk_020f3618_Msg4* msg = (Unk_020f3618_Msg4*)m;
     u32 bit = 1 << i;
     if (bit & unk_C0) {
-        networkPlayerReceiveState(data_027e0bb4->unk_00[i], &msg->unk_04);
+        networkPlayerReceiveState(playerManager->players[i], &msg->unk_04);
         unk_14[i] = msg->unk_04;
         unk_95 |= bit;
     }
@@ -557,7 +557,7 @@ void Unk_020f3618::func_02040250() {
 
 BOOL Unk_020f3618::func_020401ac(void* m, u32 i) {
     Unk_020f3618_Msg4* msg = (Unk_020f3618_Msg4*)m;
-    Unk_027e0bb4_Elem* p = data_027e0bb4->unk_00[i];
+    Unk_027e0bb4_Elem* p = playerManager->players[i];
     u32 bit = 1 << i;
     if (bit & unk_C0) {
         networkPlayerReceiveState(p, &msg->unk_04);
@@ -569,21 +569,21 @@ BOOL Unk_020f3618::func_020401ac(void* m, u32 i) {
 }
 
 void Unk_020f3618::func_020400c0() {
-    Unk_027e0bb4* players = data_027e0bb4;
+    PlayerManager* players = playerManager;
     unk_B6 = 1;
     for (int i = 0; i < 4; i++) {
-        if ((unk_94 & (1 << i)) && players->unk_00[i]->unk_AD == 0) {
+        if ((unk_94 & (1 << i)) && players->players[i]->unk_AD == 0) {
             unk_B6 = 0;
         }
     }
     if (unk_0C == 0) {
         unk_B5 = 0;
-        if (players->unk_00[0]->unk_A8 == 0) {
+        if (players->players[0]->unk_A8 == 0) {
             return;
         }
         u32 mask = data_020ffc5c->func_02095428();
         for (int i = 1; i < 4; i++) {
-            if (((unk_C0 >> i) & 1) && ((mask >> i) & 1) && players->unk_00[i]->unk_A8 == 0) {
+            if (((unk_C0 >> i) & 1) && ((mask >> i) & 1) && players->players[i]->unk_A8 == 0) {
                 return;
             }
         }

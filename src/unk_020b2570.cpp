@@ -65,8 +65,8 @@ struct Unk_020b7068 {
     void func_020b6408(s32 count);
 };
 
-// Overlay 2's object at data_ov002_0212e598; only what this file uses.
-struct Unk_ov002_0212e598 {
+// Overlay 2's object at raceTrack; only what this file uses.
+struct RaceTrack {
     u8 unk_0000[0x24a0];
     u8 unk_24A0;
 };
@@ -78,25 +78,25 @@ struct Unk_027e0bb8 {
 
 extern "C" {
 extern RecordingManager* recordingManager;
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern Unk_027e0bb8* data_027e0bb8;
 extern void* cameraManager;
 
-void updateRace(Unk_ov002_0212e598* p, int arg);
+void updateRace(RaceTrack* p, int arg);
 void func_ov002_0210bdfc(Unk_027e0bb4_4C* p, s32 v);
 void func_ov002_0210e894(Unk_ov002_0210f04c* p);
 void func_ov002_0210e8ac(Unk_ov002_0210f04c* p);
 void func_ov002_0210e930(Unk_ov002_0210f04c* p, int v);
 void func_ov002_0210e974(Unk_ov002_0210f04c* p, int v);
 void func_ov002_0210eb60(Unk_ov002_0210f04c* p);
-void func_ov002_021149b8(Unk_ov002_0212e598* p, void* q, int a);
+void raceTrackUpdateDetail(RaceTrack* p, void* q, int a);
 void func_ov002_0211ab18(Unk_0212e5c0* p, int a, int b, int c);
 void func_ov002_0211b320(Unk_0212e5c0* p);
 void func_ov002_0211b50c(Unk_0212e5c0* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, int a, int b);
-void func_ov002_021200f8(Unk_027e0bb4* p);
-void func_ov002_021201e0(Unk_027e0bb4* p);
+void playerManagerResetAll(PlayerManager* p);
+void playerManagerStartAll(PlayerManager* p);
 }
 
 extern fx32 data_020f3638;
@@ -208,9 +208,9 @@ void HotSeatRace::enter(int arg) {
     if (arg == 0x50 || arg == 0x51) {
         return;
     }
-    func_ov002_021200f8(data_027e0bb4);
+    playerManagerResetAll(playerManager);
     for (int i = 0; i < 3; i++) {
-        func_ov002_02120068(data_027e0bb4, i)->vf4(0);
+        playerManagerGetGhost(playerManager, i)->vf4(0);
     }
     RaceState::enter(arg);
     u32 fastest;
@@ -316,9 +316,9 @@ void HotSeatRace::enter(int arg) {
         // the name's load before the call, as in the ROM.
         s32 name;
         for (int i = 0; i < 1; i++) {
-            name = data_027e0bb4->unk_00[unk_4C % 4]->unk_08;
+            name = playerManager->players[unk_4C % 4]->unk_08;
         }
-        func_ov002_0210bdfc(func_ov002_02120074(data_027e0bb4)->unk_4C, name);
+        func_ov002_0210bdfc(playerManagerGetLocalPlayer(playerManager)->unk_4C, name);
         ghosts->func_0209d79c((int)unk_74[unk_4C], unk_70);
         int k = 0;
         ghosts->unk_10.ptr->unk_B8 = 0;
@@ -330,15 +330,15 @@ void HotSeatRace::enter(int arg) {
         for (int i = 0; i < unk_64.size(); i++) {
             s32 j = order[i].unk_00;
             if (j != unk_4C && unk_64[j].unk_00.ptr != 0 && k < 3) {
-                Unk_027e0bb4_Elem* e = func_ov002_02120068(data_027e0bb4, k);
+                Unk_027e0bb4_Elem* e = playerManagerGetGhost(playerManager, k);
                 Unk_020b39f4_ghost(e)->setGhost(unk_64[j].unk_00.ptr);
                 e->vf4(1);
-                func_ov002_0210bdfc(e->unk_4C, data_027e0bb4->unk_00[j % 4]->unk_08);
+                func_ov002_0210bdfc(e->unk_4C, playerManager->players[j % 4]->unk_08);
                 k++;
             }
         }
         for (int i = 0; i < 3; i++) {
-            func_ov002_02120068(data_027e0bb4, i)->vf8();
+            playerManagerGetGhost(playerManager, i)->reset();
         }
         restart(TRUE);
         Unk_020b7068* panel = Unk_020b39f4_panel(data_ov002_0212e5c0);
@@ -383,7 +383,7 @@ void HotSeatRace::restart(BOOL arg) {
     if (buf != 0) {
         recordingManager->func_0209d79c((int)buf, unk_70);
         for (i = 0; i < 3; i++) {
-            Unk_027e0bb4_Elem* e = func_ov002_02120068(data_027e0bb4, i);
+            Unk_027e0bb4_Elem* e = playerManagerGetGhost(playerManager, i);
             if (e->unk_AC && e->unk_D4 != 0) {
                 CarRecording* g = Unk_020b39f4_ghost(e)->unk_D4.ptr;
                 g->rewind();
@@ -403,16 +403,16 @@ void HotSeatRace::restart(BOOL arg) {
         }
         Unk_020b39f4_panel(race)->func_020b5b30(unk_4C, unk_64[unk_4C].unk_10);
     }
-    func_ov002_021149b8(data_ov002_0212e598, data_027e0bb8->unk_E8, 1);
+    raceTrackUpdateDetail(raceTrack, data_027e0bb8->unk_E8, 1);
     } else {
-        func_ov002_021201e0(data_027e0bb4);
+        playerManagerStartAll(playerManager);
     }
 }
 
 void HotSeatRace::update(int arg) {
-    Unk_027e0bb4_Elem* me = func_ov002_02120074(data_027e0bb4);
+    Unk_027e0bb4_Elem* me = playerManagerGetLocalPlayer(playerManager);
     Unk_0212e5c0* race = data_ov002_0212e5c0;
-    updateRace(data_ov002_0212e598, arg);
+    updateRace(raceTrack, arg);
     if (unk_62) {
         return;
     }
@@ -421,7 +421,7 @@ void HotSeatRace::update(int arg) {
         if (!countdownRunning) {
             unk_61 = 1;
             for (int i = 0; i < 3; i++) {
-                Unk_027e0bb4_Elem* e = func_ov002_02120068(data_027e0bb4, i);
+                Unk_027e0bb4_Elem* e = playerManagerGetGhost(playerManager, i);
                 if (e->unk_AC && e->unk_D4 != 0) {
                     Unk_020b39f4_ghost(e)->unk_D4.ptr->resume();
                 }
@@ -439,7 +439,7 @@ void HotSeatRace::update(int arg) {
         if (!unk_5E) {
             s32 t = race->unk_150;
             me->vf6();
-            me->vf10(t);
+            me->setFinishTime(t);
             unk_64[unk_4C].unk_0C = t;
             Unk_020b39f4_Rec& r = unk_64[unk_4C];
             if (t < r.unk_04 || r.unk_04 == 0) {
@@ -466,7 +466,7 @@ void HotSeatRace::update(int arg) {
         func_ov002_0210e930(Unk_020b39f4_counter(race), 1000);
         Unk_020b39f4_panel(race)->func_020b5774(unk_4C);
         me->vf6();
-        me->vf10(unk_50);
+        me->setFinishTime(unk_50);
         unk_64[unk_4C].unk_08 = unk_50;
         unk_61 = 0;
         recordingManager->func_0209d690(FALSE, FALSE);
@@ -509,7 +509,7 @@ void HotSeatRace::update(int arg) {
             return;
         }
     }
-    data_ov002_0212e598->unk_24A0 = !unk_5F;
+    raceTrack->unk_24A0 = !unk_5F;
     RaceState::update(arg);
 }
 

@@ -4,7 +4,7 @@
 // MenuScreen (src/unk_020bb914.h), with a slot of its own (vf28). Its vf15 adds five items ("GhostAll", "GhostGold",
 // "GhostSilver", "GhostBronze", "GhostNone"), each with a time written as minutes:seconds:hundredths (func_020c4fac);
 // its vf26 adds the title "SelectGhostTitle" and a text made by overlay 2. vf3 and vf5 tell the players (overlay 2's
-// data_027e0bb4) which of them are on. The functions come in the reverse of their order here, after the destructor's
+// playerManager) which of them are on. The functions come in the reverse of their order here, after the destructor's
 // copies.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -20,10 +20,10 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_ov002_0212e598;
+struct RaceTrack;
 struct Unk_020ffcac;
 extern "C" {
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern Unk_020ffcac* data_020ffcac;
 
 Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -32,7 +32,7 @@ Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, i
 // real form is not known.
 Unk_Ptr<Unk_0208e034> func_0208f868(Unk_0208fd8c* p);
 Unk_0208e034* func_020acabc(Unk_020ffcac* p, const char* s);
-void updateRace(Unk_ov002_0212e598* p);
+void updateRace(RaceTrack* p);
 
 void func_ov002_0211ad24(s32* a, s32* b, s32* c);
 void func_ov002_0211a9fc(char* a, u32 aSize, char* b, u32 bSize);
@@ -42,7 +42,7 @@ void func_ov002_0211b66c(Unk_0212e5c0* p);
 void func_ov002_0211b3b0(Unk_0212e5c0* p);
 void func_ov002_0211b50c(Unk_0212e5c0* p);
 void func_ov002_0211b320(Unk_0212e5c0* p);
-void func_ov002_02115bac(Unk_ov002_0212e598* p);
+void func_ov002_02115bac(RaceTrack* p);
 }
 
 // ---- the unit ----
@@ -71,9 +71,9 @@ void Unk_020c56ec::enter(int arg) {
     func_ov002_0211b50c(p);
     func_ov002_0211b320(p);
     func_ov002_0211ab18(data_ov002_0212e5c0, 1, 0, 1);
-    Unk_027e0bb4* players;
-    for (s32 i = 0; i < (s32)(players = data_027e0bb4)->unk_00.size(); i++) {
-        players->unk_00[i]->vf4(i == players->unk_34 ? 1 : 0);
+    PlayerManager* players;
+    for (s32 i = 0; i < (s32)(players = playerManager)->players.size(); i++) {
+        players->players[i]->vf4(i == players->localPlayerIndex ? 1 : 0);
     }
 }
 
@@ -96,8 +96,8 @@ void Unk_020c56ec::leave(int arg) {
         break;
     }
     for (s32 i = 0; i < 4; i++) {
-        if (i < data_027e0bb4->unk_28) {
-            Unk_027e0bb4_Elem* e = func_ov002_02120068(data_027e0bb4, i);
+        if (i < playerManager->unk_28) {
+            Unk_027e0bb4_Elem* e = playerManagerGetGhost(playerManager, i);
             e->vf4((mask & (1 << i)) ? 1 : 0);
         }
     }
@@ -106,13 +106,13 @@ void Unk_020c56ec::leave(int arg) {
     Unk_0212e5c0* p = data_ov002_0212e5c0;
     func_ov002_0211b66c(p);
     func_ov002_0211b3b0(p);
-    func_ov002_02115bac(data_ov002_0212e598);
+    func_ov002_02115bac(raceTrack);
     unk_B4 = selected;
     MenuScreen::leave(arg);
 }
 
 void Unk_020c56ec::update(int arg) {
-    updateRace(data_ov002_0212e598);
+    updateRace(raceTrack);
     MenuScreen::update(arg);
 }
 

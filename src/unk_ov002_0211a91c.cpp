@@ -194,18 +194,18 @@ struct Unk_0209f7ec : Unk_02077374_Sys {
     void func_01ffeddc(BOOL b);
 };
 
-// Overlay 2's race object (data_ov002_0212e598); only what this file uses.
+// Overlay 2's race object (raceTrack); only what this file uses.
 struct Unk_ov002_0212e598_58 {
     u8 unk_00[0x1c];
     s32 unk_1C;
 };
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u32 unk_00;
     Unk_02093828 unk_04;
-    Unk_ov002_0212e598_58* unk_58;
+    Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
     u8 unk_5C[0x24ac - 0x5c];
-    s32 unk_24AC;  // the laps
+    s32 lapCount;  // the laps; see src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };
 
 // The hot seat race (src/unk_020b2570.cpp); only the member called here.
@@ -214,7 +214,7 @@ struct HotSeatRace {
 };
 
 extern "C" {
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern Progression* progression;
 extern Unk_020ffc08* data_020ffc08;
 
@@ -305,7 +305,7 @@ struct Unk_0212e5c0 {
 
     // The laps: the lap sprites when there is more than one.
     void setLaps() {
-        s32 n = data_ov002_0212e598->unk_24AC;
+        s32 n = raceTrack->lapCount;
         if (n > 1) {
             unk_028 = 1;
             unk_004.func_020b179c(n);
@@ -432,15 +432,15 @@ void func_ov002_0211d328(Unk_0212e5c0* p, u32 sel) {
 }
 
 void func_ov002_0211d21c(Unk_0212e5c0* p, u32 sel) {
-    Unk_027e0bb4* pl = data_027e0bb4;
-    Unk_ov002_0212e598* race = data_ov002_0212e598;
-    u32 t = race->unk_24AC - race->unk_58->unk_1C;
+    PlayerManager* pl = playerManager;
+    RaceTrack* race = raceTrack;
+    u32 t = race->lapCount - race->state->unk_1C;
     u32 best = 0;
-    if (p->unk_1A8 < pl->unk_28 && func_ov002_02120068(pl, p->unk_1A8)->unk_D4) {
+    if (p->unk_1A8 < pl->unk_28 && playerManagerGetGhost(pl, p->unk_1A8)->unk_D4) {
         if (sel == 255) {
-            best = func_ov002_02120068(pl, p->unk_1A8)->unk_D4->unk_B0;
+            best = playerManagerGetGhost(pl, p->unk_1A8)->unk_D4->unk_B0;
         } else {
-            best = ((CarRecording*)func_ov002_02120068(pl, p->unk_1A8)->unk_D4)->getCheckpointTime(sel, t);
+            best = ((CarRecording*)playerManagerGetGhost(pl, p->unk_1A8)->unk_D4)->getCheckpointTime(sel, t);
         }
     }
     s32 cur = p->unk_128.unk_28;
@@ -466,8 +466,8 @@ void func_ov002_0211d21c(Unk_0212e5c0* p, u32 sel) {
 }
 
 void func_ov002_0211d144(Unk_0212e5c0* p, u32 sel) {
-    Unk_ov002_0212e598* race = data_ov002_0212e598;
-    u32 t = race->unk_24AC - race->unk_58->unk_1C;
+    RaceTrack* race = raceTrack;
+    u32 t = race->lapCount - race->state->unk_1C;
     u32 best = 0;
     GameState* o = stateMachine->getState(0x29);
     if (o != 0) {
@@ -535,7 +535,7 @@ void func_ov002_0211cf38(Unk_0212e5c0* p) {
         return;
     }
     if (mode == 6) {
-        Unk_ov002_0212e598* race = data_ov002_0212e598;
+        RaceTrack* race = raceTrack;
         if (race->unk_04.unk_01 == 0) {
             s32 t = p->unk_128.unk_28;
             s32 lim = g->unk_18;
@@ -1087,7 +1087,7 @@ void func_ov002_0211ae08(Unk_0212e5c0* p) {
         return;
     }
     if (mode == 6) {
-        Unk_02093828* r = &data_ov002_0212e598->unk_04;
+        Unk_02093828* r = &raceTrack->unk_04;
         if (r->unk_01 == 0) {
             s32 t = g->unk_18;
             func_ov002_0210eb60(&p->unk_1AC.unk_60);
@@ -1108,7 +1108,7 @@ void func_ov002_0211ae08(Unk_0212e5c0* p) {
         return;
     }
     if (diff == 6) {
-        Unk_02093828 r = data_ov002_0212e598->unk_04;
+        Unk_02093828 r = raceTrack->unk_04;
         func_ov002_0210eb60(&p->unk_1AC.unk_60);
         s32 t = r.unk_10;
         p->unk_1AC.unk_60.func_0210e8e0(t);
@@ -1153,14 +1153,14 @@ void func_ov002_0211ae08(Unk_0212e5c0* p) {
 
 // REVISIT: a helper for the three players' times: `i < unk_28` with a constant i keeps the ROM's unsigned compare
 // (`cmp; bls`) where `unk_28 > 0` becomes `beq`.
-static inline void Unk_0212e5c0_best(Unk_027e0bb4* pl, u32 i, s32* out) {
-    if (i < pl->unk_28 && func_ov002_02120068(pl, i)->unk_D4) {
-        *out = func_ov002_02120068(pl, i)->unk_D4->unk_B0;
+static inline void Unk_0212e5c0_best(PlayerManager* pl, u32 i, s32* out) {
+    if (i < pl->unk_28 && playerManagerGetGhost(pl, i)->unk_D4) {
+        *out = playerManagerGetGhost(pl, i)->unk_D4->unk_B0;
     }
 }
 
 void func_ov002_0211ad24(s32* a, s32* b, s32* c) {
-    Unk_027e0bb4* pl = data_027e0bb4;
+    PlayerManager* pl = playerManager;
     Unk_0212e5c0_best(pl, 0, a);
     Unk_0212e5c0_best(pl, 1, b);
     Unk_0212e5c0_best(pl, 2, c);
@@ -1230,14 +1230,14 @@ extern "C" const char* func_ov002_0211a9fc_replay() {
 void func_ov002_0211a9fc(char* a, u32 aSize, char* b, u32 bSize) {
     Unk_020ffc58* g = data_020ffc58;
     if (g->unk_10 == 6) {
-        func_0208a388(a, data_ov002_0212e598->unk_04.unk_14);
-        func_0208a388(b, data_ov002_0212e598->unk_04.unk_20);
+        func_0208a388(a, raceTrack->unk_04.unk_14);
+        func_0208a388(b, raceTrack->unk_04.unk_20);
         return;
     }
     if (g->unk_28 != 6) {
         func_ov002_0211a92c(a, aSize);
-        if (*(u8*)data_ov002_0212e598->unk_04.unk_20) {
-            func_0208a388(b, data_ov002_0212e598->unk_04.unk_20);
+        if (*(u8*)raceTrack->unk_04.unk_20) {
+            func_0208a388(b, raceTrack->unk_04.unk_20);
         } else {
             func_0208a388(b, "Firebrand");
         }

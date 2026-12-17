@@ -75,16 +75,16 @@ struct Unk_027e0bb4_Elem {
     u32 unk_50;
 };
 
-struct Unk_027e0bb4 {
-    std::vector<Unk_027e0bb4_Elem*> unk_00;
+struct PlayerManager {
+    std::vector<Unk_027e0bb4_Elem*> players;  // See src/unk_ov002_0211fa40.cpp. Was unk_00.
     u8 unk_0C[0x34 - 0x0c];
-    s32 unk_34;
+    s32 localPlayerIndex;  // See src/unk_ov002_0211fa40.cpp. Was unk_34.
     u8 unk_38[4];
-    fx64 unk_3C[8][8];
+    fx64 distances[8][8];  // See src/unk_ov002_0211fa40.cpp. Was unk_3C.
     s32 unk_23C;
 };
 
-struct Unk_ov002_0212e598;
+struct RaceTrack;
 struct Unk_027e0bb8;
 
 struct Unk_ov002_0210bddc_SaveEntry {
@@ -106,14 +106,14 @@ struct Unk_ov002_0210bddc_Save {
 
 extern "C" {
 extern VehicleConfig* vehicleConfig;
-extern Unk_027e0bb4* data_027e0bb4;
+extern PlayerManager* playerManager;
 extern Unk_027e0bb8* data_027e0bb8;
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern Unk_ov002_0210bddc_Save* saveTables;
 extern Unk_020fbef4 data_020ff974;
 
 const char* func_02094bdc(Unk_020ffc58* p, s32 n);
-s32 func_ov002_02115bf8(Unk_ov002_0212e598* p);
+s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 s32 func_ov002_02122b50(Unk_027e0bb8* self, u32 idx);
 void func_ov002_0210af48(elVisualParticle* p, Unk_020069b8_T<Unk_020f35f0> key);
 }
@@ -356,13 +356,13 @@ void func_ov002_0210cb80(Unk_0210d6a4* car, BOOL on);
 void func_ov002_0210cbcc(Unk_0210d6a4* car, BOOL on);
 }
 
-// Whether the player is the ghost (data_027e0bb4's unk_23C, -1 when none).
-static inline BOOL isGhost(Unk_027e0bb4* p, s32 who) {
+// Whether the player is the ghost (playerManager's unk_23C, -1 when none).
+static inline BOOL isGhost(PlayerManager* p, s32 who) {
     s32 g = p->unk_23C;
-    if (g < 0 || g >= p->unk_00.size()) {
+    if (g < 0 || g >= p->players.size()) {
         return FALSE;
     }
-    return who == (s32)p->unk_00[g];
+    return who == (s32)p->players[g];
 }
 
 static inline int Unk_radToIdx(fx32 rad) {
@@ -457,7 +457,7 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
       unk_2E0(0x14000) {
     const Unk_020069b8& carName = *(const Unk_020069b8*)name;
     s32 surface;
-    Unk_027e0bb4* players = data_027e0bb4;
+    PlayerManager* players = playerManager;
     Unk_020dd5c8* g = gfx();
     Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
     for (int i = 0; i < 4; i++) {
@@ -489,7 +489,7 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
     matOf(unk_0C)->unk_04 = 0;
     matOf(unk_0C)->unk_05 = 0;
     matOf(unk_0C)->unk_06 = 0;
-    if (unk_08 == (s32)players->unk_00[players->unk_34] || isGhost(players, unk_08)) {
+    if (unk_08 == (s32)players->players[players->localPlayerIndex] || isGhost(players, unk_08)) {
         unk_0C->unk_08 = 14;
     } else {
         unk_0C->unk_08 = 21;
@@ -580,7 +580,7 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
     unk_10->unk_86_1 = 1;
     unk_10->unk_10 = 1;
     unk_10->unk_86_5 = 0;
-    if (unk_08 == (s32)players->unk_00[players->unk_34] || isGhost(players, unk_08)) {
+    if (unk_08 == (s32)players->players[players->localPlayerIndex] || isGhost(players, unk_08)) {
         unk_10->unk_08 = 16;
     } else {
         unk_10->unk_08 = 24;
@@ -703,21 +703,21 @@ void func_ov002_0210cb80(Unk_0210d6a4* car, BOOL on) {
 }
 
 void func_ov002_0210c45c(Unk_0210d6a4* car) {
-    Unk_ov002_0212e598* race = data_ov002_0212e598;
-    Unk_027e0bb4* players = data_027e0bb4;
+    RaceTrack* race = raceTrack;
+    PlayerManager* players = playerManager;
     u8 shadow = car->unk_297;
-    s32 local = func_ov002_02115bf8(race);
+    s32 local = raceTrackGetFollowedPlayer(race);
     s32 d;  // REVISIT: declared before idx for the registers
     s32 idx = ((Unk_027e0bb4_Elem*)car->unk_08)->unk_50;
     if (local != idx) {
-        d = (s32)players->unk_3C[local][idx];
+        d = (s32)players->distances[local][idx];
         if (d < 0x5000) {
             shadow = 0;
         }
-        if (idx == 3 && (s32)players->unk_3C[2][3] < 0x200) {
+        if (idx == 3 && (s32)players->distances[2][3] < 0x200) {
             d = 0;
         }
-        if (idx == 2 && (s32)players->unk_3C[1][2] < 0x200) {
+        if (idx == 2 && (s32)players->distances[1][2] < 0x200) {
             d = 0;
         }
         car->unk_0C->unk_10 = car->unk_274 && d > 0x19a;

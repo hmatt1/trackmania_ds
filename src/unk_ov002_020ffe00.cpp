@@ -29,14 +29,14 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// Overlay 2's singleton data_ov002_0212e5bc (0x318 bytes, constructor 0x02119484), as src/unk_020bdbf0.cpp has it.
-struct Unk_ov002_02119484 {
+// Overlay 2's singleton carAudio (0x318 bytes, constructor 0x02119484), as src/unk_020bdbf0.cpp has it.
+struct CarAudio {
     u8 unk_00[0x318];
-    Unk_ov002_02119484();
+    CarAudio();
 };
 
-// Overlay 2's race object data_ov002_0212e598; nothing of it is read here.
-struct Unk_ov002_0212e598;
+// Overlay 2's race object raceTrack; nothing of it is read here.
+struct RaceTrack;
 
 // data_020ffca4 (0x48 bytes, constructor 0x020a79ac), as src/unk_020bdbf0.cpp has it.
 struct Unk_020a79ac {
@@ -63,8 +63,8 @@ struct Unk_ov002_0210199c_56 {
 struct Unk_020ffcac;
 
 extern "C" {
-extern Unk_ov002_0212e598* data_ov002_0212e598;
-extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern RaceTrack* raceTrack;
+extern CarAudio* carAudio;
 extern Unk_020a79ac* data_020ffca4;
 extern Unk_020ffcac* data_020ffcac;
 extern Unk_020f35d8* data_020f35d8;
@@ -85,17 +85,17 @@ void func_020bd6f4(u8 a);
 void func_020bd718(const char* s);
 void func_020bd744(u8 a);
 
-void func_ov002_02115c18(Unk_ov002_0212e598* p);
-void func_ov002_02115bac(Unk_ov002_0212e598* p);
-void func_ov002_021144d8(Unk_ov002_0212e598* p, int a);
+void func_ov002_02115c18(RaceTrack* p);
+void func_ov002_02115bac(RaceTrack* p);
+void raceTrackRestart(RaceTrack* p, int a);
 void func_ov002_0211b66c(Unk_0212e5c0* p);
 void func_ov002_0211b3b0(Unk_0212e5c0* p);
 void func_ov002_0211b50c(Unk_0212e5c0* p);
 void func_ov002_0211b320(Unk_0212e5c0* p);
 void func_ov002_0211b860(Unk_0212e5c0* p);
 void func_ov002_0211ab18(Unk_0212e5c0* p, int a, int b, int c);
-void func_ov002_02116eb4(Unk_ov002_02119484* p, int a);
-void func_ov002_02116ee4(Unk_ov002_02119484* p, int a);
+void carAudioFadeOut(CarAudio* p, int a);
+void carAudioFadeIn(CarAudio* p, int a);
 }
 
 // ---- the unit ----
@@ -176,10 +176,10 @@ void Unk_ov002_0210199c::enter(int arg) {
         func_ov002_0211b50c(r);
         func_ov002_0211b320(r);
         data_020e54c4->unk_04 = 1;
-        if (data_ov002_0212e5bc == 0) {
-            data_ov002_0212e5bc = new Unk_ov002_02119484();
+        if (carAudio == 0) {
+            carAudio = new CarAudio();
         }
-        func_ov002_02116eb4(data_ov002_0212e5bc, 30);
+        carAudioFadeOut(carAudio, 30);
         if (data_020ffca4 == 0) {
             data_020ffca4 = new Unk_020a79ac();
         }
@@ -213,10 +213,10 @@ void Unk_ov002_0210199c::leave(int arg) {
             func_ov002_0211ab18(data_ov002_0212e5c0, 0, 0, 1);
         }
         data_020e54c4->unk_04 = 0;
-        if (data_ov002_0212e5bc == 0) {
-            data_ov002_0212e5bc = new Unk_ov002_02119484();
+        if (carAudio == 0) {
+            carAudio = new CarAudio();
         }
-        func_ov002_02116ee4(data_ov002_0212e5bc, 30);
+        carAudioFadeIn(carAudio, 30);
     }
     MenuScreen::leave(arg);
     data_020e54c4->vf78(0);
@@ -528,8 +528,8 @@ void Unk_ov002_0210199c::func_ov002_020fff9c() {
     if (!ready()) {
         return;
     }
-    func_ov002_02115c18(data_ov002_0212e598);
-    func_ov002_021144d8(data_ov002_0212e598, 1);
+    func_ov002_02115c18(raceTrack);
+    raceTrackRestart(raceTrack, 1);
     if (func_020ba594().ptr) {
         func_020ba594().ptr->func_0209059c();
     }
@@ -542,12 +542,12 @@ void Unk_ov002_0210199c::func_ov002_020fff9c() {
             Unk_0212e5c0* r = data_ov002_0212e5c0;
             func_ov002_0211b66c(r);
             func_ov002_0211b3b0(r);
-            func_ov002_02115bac(data_ov002_0212e598);
+            func_ov002_02115bac(raceTrack);
         }
         return;
     }
     if (mode != 6) {
-        func_ov002_02115bac(data_ov002_0212e598);
+        func_ov002_02115bac(raceTrack);
     }
     Unk_0203fb84_T<Unk_02057d90> layer = data_020f35e0->func_0203dc64(0);
     Unk_0212e5c0* r = data_ov002_0212e5c0;

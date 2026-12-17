@@ -23,15 +23,15 @@ struct Unk_ov002_0212e598_58 {
     s32 unk_1C;
 };
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_00[0x58];
-    Unk_ov002_0212e598_58* unk_58;
+    Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
 };
 
 extern "C" {
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 
-s32 func_ov002_02115bf8(Unk_ov002_0212e598* p);
+s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 Unk_Vec2 func_ov002_0210eb0c(int a);
 Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);

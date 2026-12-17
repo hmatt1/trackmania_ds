@@ -58,10 +58,10 @@ struct Unk_027e0bb8 {
     MtxFx43 unk_C4;
 };
 
-// The race object data_ov002_0212e598; only unk_24AC is read here.
-struct Unk_ov002_0212e598 {
+// The race object raceTrack; only unk_24AC is read here.
+struct RaceTrack {
     u8 unk_0000[0x24ac];
-    s32 unk_24AC;
+    s32 lapCount;  // See src/unk_ov002_021134b8.cpp. Was unk_24AC.
 };
 
 struct Unk_ov002_0212e518;
@@ -70,7 +70,7 @@ extern "C" {
 extern Unk_027e0ba8* data_027e0ba8;
 extern Unk_027e0bb8* data_027e0bb8;
 extern VehicleConfig* vehicleConfig;
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern Unk_ov002_0212e518* data_ov002_0212e518;
 extern s32 data_020dd38c;
 extern fx32 data_020f3638;
@@ -201,7 +201,7 @@ void Player::vf13() {
         return;
     }
     Unk_0212e5c0* hud = data_ov002_0212e5c0;
-    if (unk_54 == data_ov002_0212e598->unk_24AC) {
+    if (unk_54 == raceTrack->lapCount) {
         finishTime = hud->unk_150;
         finishTime &= ~0x1f;
     }

@@ -56,7 +56,7 @@ struct Unk_ov002_0212e678 {
 };
 
 struct Unk_ov002_0212e674;
-struct Unk_ov002_0212e598;
+struct RaceTrack;
 
 struct Unk_027e0bb8 {
     u8 unk_00[0xfc];
@@ -74,14 +74,14 @@ extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d14Unk_02006
 extern "C" {
 extern Unk_ov002_0212e678* data_ov002_0212e678;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern Unk_027e0bb8* data_027e0bb8;
 
 const char* func_02094c00(Unk_020ffc58* p);
 int stricmp(const char* a, const char* b);
 void func_02057654(MtxFx43* m, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
 Unk_0210a098* func_ov002_02125414(Unk_ov002_0212e674* self, VecFx32* pos);
-Unk_0210a098* func_ov002_02114f44(Unk_ov002_0212e598* self, VecFx32* pos);
+Unk_0210a098* raceTrackGetPieceAt(RaceTrack* self, VecFx32* pos);
 }
 
 static inline fx16 Unk_0210a098_cosRad(fx32 rad) {
@@ -817,7 +817,7 @@ extern "C" void func_ov002_02107978(Unk_0210a098* e) {
             if (isEd) {
                 found = func_ov002_02125414(data_ov002_0212e674, &pos);
             } else {
-                found = func_ov002_02114f44(data_ov002_0212e598, &pos);
+                found = raceTrackGetPieceAt(raceTrack, &pos);
             }
             if (found != 0 && found->unk_00 == 57) {
                 if (y == 1) {

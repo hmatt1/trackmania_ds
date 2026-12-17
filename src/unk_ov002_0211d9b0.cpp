@@ -375,7 +375,7 @@ void cameraManagerHandleSwitchButton(CameraManager* self) {
     }
     if (cameraSwitchCycle[prev] == 0) {
         CameraController** cams = &self->cameras[0];
-        CarPhysics* car = ((Unk_027e0bac_Player*)func_ov002_02120074(data_027e0bb4))->unk_B4;
+        CarPhysics* car = ((Unk_027e0bac_Player*)playerManagerGetLocalPlayer(playerManager))->unk_B4;
         car->setMatrix(cams[0]->getMatrix(), FALSE);
     }
 

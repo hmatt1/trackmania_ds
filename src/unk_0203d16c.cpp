@@ -72,10 +72,10 @@ struct Unk_0203ddb0 {
     Unk_0203ddb0();
 };
 
-struct Unk_ov002_02119484 {
+struct CarAudio {
     u8 unk_00[0x318];
-    Unk_ov002_02119484();
-    ~Unk_ov002_02119484();
+    CarAudio();
+    ~CarAudio();
 };
 
 struct Unk_020ffc08 {
@@ -144,11 +144,11 @@ Unk_020f35d4* data_020f35d4;
 extern Unk_0203d010* data_020f35cc;
 extern Unk_0203ddb0* data_020f35dc;
 extern Unk_020ffc08* data_020ffc08;
-extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern CarAudio* carAudio;
 
-void func_ov002_02118114(Unk_ov002_02119484* p, MtxFx43* mtx);
-void func_ov002_021188bc(Unk_ov002_02119484* p);
-void func_ov002_02118b68(Unk_ov002_02119484* p);
+void carAudioUpdate(CarAudio* p, MtxFx43* mtx);
+void carAudioUnload(CarAudio* p);
+void carAudioLoad(CarAudio* p);
 
 void func_0203d184(Unk_020f35d0_Impl* self, s32 track, fx32 fadeSeconds);
 void func_0203d93c(Unk_020f35d0_Impl* self, Unk_020f35d0_Fade* fade, fx32 seconds);
@@ -169,18 +169,18 @@ static inline Unk_0203ddb0* Unk_0203ddb0_getInstance() {
     return data_020f35dc;
 }
 
-static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
-    if (data_ov002_0212e5bc == 0) {
-        data_ov002_0212e5bc = new Unk_ov002_02119484();
+static inline CarAudio* carAudioGetInstance() {
+    if (carAudio == 0) {
+        carAudio = new CarAudio();
     }
-    return data_ov002_0212e5bc;
+    return carAudio;
 }
 
 static inline void Unk_ov002_02119484_destroy() {
-    func_ov002_021188bc(Unk_ov002_02119484_getInstance());
-    Unk_ov002_02119484* p = data_ov002_0212e5bc;
+    carAudioUnload(carAudioGetInstance());
+    CarAudio* p = carAudio;
     delete p;
-    data_ov002_0212e5bc = 0;
+    carAudio = 0;
 }
 
 Unk_020f35d0::Unk_020f35d0() {
@@ -262,7 +262,7 @@ extern "C" void func_0203dae4(Unk_020f35d0_Impl* self) {
 
     if (self->unk_00 == 4) {
         MtxFx43* mtx = &data_020f35e0->func_0203dc64(0)->unk_28->unk_28;
-        func_ov002_02118114(Unk_ov002_02119484_getInstance(), mtx);
+        carAudioUpdate(carAudioGetInstance(), mtx);
     }
 }
 
@@ -378,7 +378,7 @@ extern "C" void func_0203d780(Unk_020f35d0_Impl* self) {
 
 extern "C" void func_0203d44c(Unk_020f35d0_Impl* self, s32 env, s32 horn, s32 arg3) {
     if (self->unk_00 == 4) {
-        func_ov002_02118b68(Unk_ov002_02119484_getInstance());
+        carAudioLoad(carAudioGetInstance());
         return;
     }
 
@@ -477,14 +477,14 @@ extern "C" void func_0203d44c(Unk_020f35d0_Impl* self, s32 env, s32 horn, s32 ar
     drv->vf6C(127);
 
     char buf[0x100];
-    snprintf(buf, 0x100, "SEQARC_CAR_%s", ((Unk_020069b8*)func_ov002_02120074(data_027e0bb4)->unk_04)->func_020444e4());
+    snprintf(buf, 0x100, "SEQARC_CAR_%s", ((Unk_020069b8*)playerManagerGetLocalPlayer(playerManager)->unk_04)->func_020444e4());
     {
         SoundName carBank(buf);
         drv->vf14(&carBank);
     }
 
     self->unk_2D = (env == 3 || env == 4 || env == 5) ? 1 : 0;
-    func_ov002_02118b68(Unk_ov002_02119484_getInstance());
+    carAudioLoad(carAudioGetInstance());
     self->unk_00 = 4;
 }
 

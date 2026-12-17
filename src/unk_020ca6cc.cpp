@@ -29,7 +29,7 @@ struct Unk_ov002_0212e598_ca6cc {
 extern "C" {
 extern Unk_020ffcac* data_020ffcac;
 extern Unk_ov002_0212e674_ca6cc* data_ov002_0212e674;
-extern Unk_ov002_0212e598_ca6cc* data_ov002_0212e598;
+extern Unk_ov002_0212e598_ca6cc* raceTrack;
 
 Unk_0208fd8c* func_02090fa4(Unk_020ffc08* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -137,7 +137,7 @@ void Unk_020cabfc::leave(int arg) {
 BOOL Unk_020cabfc::onItemChosen(u32 i) {
     SavedTrackScreen::onItemChosen(i);
     if (unk_B4 != 0 && i == 0) {
-        Unk_020cb834::func_020caf6c(data_ov002_0212e598->unk_18);
+        Unk_020cb834::func_020caf6c(raceTrack->unk_18);
         return 1;
     }
     u8 none = FALSE;
@@ -163,7 +163,7 @@ void Unk_020cabfc::func_020ca7e8(Unk_Ptr<Unk_02090a08> a, Unk_Ptr<Unk_02090a08> 
     u16 n = data_ov002_0212e674->unk_2170;
     char blocks[0x100];
     char avail[0x100];
-    func_0208a344(blocks, 0x100, "%s (%d %s)", data_ov002_0212e598->unk_18, n, func_020cabfc_text("CustomDataBlocks"));
+    func_0208a344(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cabfc_text("CustomDataBlocks"));
     int count = data_020ffdc8->func_020d1ab0();
     func_0208a344(avail, 0x100, "%s %d", func_020cabfc_text("CustomDataAvailableBlocks"), count);
     a.ptr->func_0209073c(func_02090fa4(data_020ffc08, blocks, data_020ffd88.x, data_020ffd88.y, 0, 2, 0, 0xfc000));

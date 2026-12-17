@@ -63,22 +63,22 @@ struct Unk_020bb914_70;  // the second vector's element (src/unk_020bb914.h)
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_00[8];
     s32 unk_08;
 };
 
-struct Unk_ov002_02119484 {
+struct CarAudio {
     u8 unk_00[0x318];
-    Unk_ov002_02119484();
+    CarAudio();
 };
 
 extern "C" {
-extern Unk_ov002_0212e598* data_ov002_0212e598;
-extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern RaceTrack* raceTrack;
+extern CarAudio* carAudio;
 extern Unk_020f35e0* data_020f35e0;
 
-void func_ov002_02116eb4(Unk_ov002_02119484* p, s32 id);
+void carAudioFadeOut(CarAudio* p, s32 id);
 void func_0203da28(Unk_020f35d0* p, s32 id);
 void func_0203dae4(Unk_020f35d0* p);
 void func_0209763c(s32 a, s32 b, s32 c, s32 d);
@@ -314,7 +314,7 @@ void MenuScreen::update(int arg) {
         BOOL b = TRUE;
         BOOL a = TRUE;
         s32 mode;
-        if (Unk_020ffc58_getUnk20() == data_ov002_0212e598->unk_08 && unk_9C != 89) {
+        if (Unk_020ffc58_getUnk20() == raceTrack->unk_08 && unk_9C != 89) {
             a = FALSE;
         }
         if (!a && unk_9C != 39) {
@@ -359,10 +359,10 @@ void MenuScreen::goTo(u32 a, s32 b, s32 c, s32 d, s32 e) {
         func_02091a38(data_020ffc44, 63, 63, 246);
     }
     if (c != 0 || (b == 2 && d == 1 && (a == 86 || a == 90 || a == 39))) {
-        if (data_ov002_0212e5bc == 0) {
-            data_ov002_0212e5bc = new Unk_ov002_02119484();
+        if (carAudio == 0) {
+            carAudio = new CarAudio();
         }
-        func_ov002_02116eb4(data_ov002_0212e5bc, 0x333);
+        carAudioFadeOut(carAudio, 0x333);
         func_0203da28(data_020f35d0, 0x333);
     }
     unk_9C = a;

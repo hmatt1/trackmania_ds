@@ -22,16 +22,16 @@ struct Unk_ov002_0212e598_58 {
     s32 unk_1C;
 };
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_00[0x58];
-    Unk_ov002_0212e598_58* unk_58;
+    Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_58.
 };
 
 extern "C" {
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern Unk_Vec2 data_020ffd1c;
 
-s32 func_ov002_02115bf8(Unk_ov002_0212e598* p);
+s32 raceTrackGetFollowedPlayer(RaceTrack* p);
 Unk_Vec2 func_ov002_0210eb0c(int a);
 Unk_0208fd8c* func_02091010(Unk_020ffc08* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -104,8 +104,8 @@ void Unk_020b1770::func_020b1574(u8 show) {
 
 void Unk_020b1770::func_020b1454() {
     if (unk_01 && unk_00) {
-        s32 i = func_ov002_02115bf8(data_ov002_0212e598);
-        s32 v = (fx32)(((fx64)data_027e0bb4->unk_00[i]->unk_A0 * FX32_CONST(3.6) + 0x800) >> FX32_SHIFT) >> FX32_SHIFT;
+        s32 i = raceTrackGetFollowedPlayer(raceTrack);
+        s32 v = (fx32)(((fx64)playerManager->players[i]->unk_A0 * FX32_CONST(3.6) + 0x800) >> FX32_SHIFT) >> FX32_SHIFT;
         s32 d[3];
         d[0] = v / 100;
         v -= d[0] * 100;

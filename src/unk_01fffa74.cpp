@@ -1,9 +1,9 @@
 // 0x01fffa74..0x01ffff04 (ITCM): one function, updateRace, the only part of its translation unit in the arm9
 // binary. All ARM code.
 //
-// updateRace is a function of overlay 2's race object (data_ov002_0212e598; the main code's callers
+// updateRace is a function of overlay 2's race object (raceTrack; the main code's callers
 // src/unk_020a7a0c.cpp, src/unk_020b0cb0.cpp, src/unk_020b1070.cpp, src/unk_020b2570.cpp, src/unk_020b870c.cpp
-// declare it as `updateRace(Unk_ov002_0212e598* p, int arg)`): a frame of the race (pause, restart and the
+// declare it as `updateRace(RaceTrack* p, int arg)`): a frame of the race (pause, restart and the
 // third button, then the players, the camera, the HUD). It calls that object's 0x021144d8 and 0x021150e4; the rest
 // of the object's code is overlay 2's (not delinked), so this file has only the ITCM part.
 // Names are placeholders except where the code shows what a thing is.
@@ -40,24 +40,24 @@ struct Unk_01fffa74_60 {
     u32 unk_00;
 };
 
-// The race object (data_ov002_0212e598, overlay 2); only the fields used here.
-struct Unk_ov002_0212e598 {
+// The race object (raceTrack, overlay 2); only the fields used here.
+struct RaceTrack {
     u8 unk_0000[0x58];
-    Unk_01fffa74_58* unk_0058;
+    Unk_01fffa74_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
     u8 unk_005C[4];
-    Unk_01fffa74_60* unk_0060[(0x23a0 - 0x60) / 4];
-    void* unk_23A0[5];
+    Unk_01fffa74_60* pieces[(0x23a0 - 0x60) / 4];  // See src/unk_ov002_021134b8.cpp. Was unk_0060.
+    void* nearPieces[5];  // See src/unk_ov002_021134b8.cpp. Was unk_23A0.
     u8 unk_23B4[0x2490 - 0x23b4];
-    s32 unk_2490;
+    s32 loadError;  // See src/unk_ov002_021134b8.cpp. Was unk_2490.
     u8 unk_2494[0x249c - 0x2494];
-    s32 unk_249C;
+    s32 lastCheckpointPiece;  // See src/unk_ov002_021134b8.cpp. Was unk_249C.
     u8 unk_24A0[4];
     s32 unk_24A4;
     u8 unk_24A8[0x24b0 - 0x24a8];
     s32 unk_24B0;
-    s32 unk_24B4;
-    s32 unk_24B8;  // the buttons of the three actions
-    s32 unk_24BC;
+    s32 followedPlayer;  // See src/unk_ov002_021134b8.cpp. Was unk_24B4.
+    s32 respawnKey;  // the buttons of the three actions; see src/unk_ov002_021134b8.cpp. Was unk_24B8.
+    s32 restartKey;  // See src/unk_ov002_021134b8.cpp. Was unk_24BC.
     s32 unk_24C0;
 };
 
@@ -79,7 +79,7 @@ struct Unk_01fffa74_Player {
     VecFx32 unk_94;
 };
 
-// The players (src/unk_027e0bb4.h's Unk_027e0bb4).
+// The players (src/unk_027e0bb4.h's PlayerManager).
 struct Unk_01fffa74_Players {
     Unk_01fffa74_Player** unk_00;  // a std::vector's start
     u8 unk_04[0x34 - 0x04];
@@ -112,9 +112,9 @@ struct Unk_01fffa74_Hud {
     Unk_020b86ec unk_264;
 };
 
-struct Unk_ov002_02119484 {
+struct CarAudio {
     u8 unk_00[0x318];
-    Unk_ov002_02119484();
+    CarAudio();
 };
 
 struct RecordingManager {
@@ -130,10 +130,10 @@ struct Unk_027e0ba4;
 
 extern "C" {
 extern Unk_01fffa74_Keys* data_020e54c0;
-extern Unk_01fffa74_Players* data_027e0bb4;
+extern Unk_01fffa74_Players* playerManager;
 extern void* cameraManager;
 extern Unk_01fffa74_Hud* data_ov002_0212e5c0;
-extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern CarAudio* carAudio;
 extern Unk_027e0ba4* data_027e0ba4;
 extern RecordingManager* recordingManager;
 extern VehicleConfig* vehicleConfig;
@@ -147,11 +147,11 @@ void func_0203dae4(Unk_020f35d0* p);
 void func_020a743c(Unk_027e0ba4* p);
 s32 cameraManagerGetMainKind(void* p);
 void func_ov002_02108b6c(void* p, int a);
-void func_ov002_021144d8(Unk_ov002_0212e598* p, BOOL a);
-void func_ov002_02116f0c(Unk_ov002_02119484* p);
-void func_ov002_02120084(Unk_01fffa74_Players* p, int arg);
+void raceTrackRestart(RaceTrack* p, BOOL a);
+void func_ov002_02116f0c(CarAudio* p);
+void playerManagerUpdateAll(Unk_01fffa74_Players* p, int arg);
 Unk_01fffa74_Target* getPlayerCarMatrix(Unk_01fffa74_Player* p);
-void func_ov002_021150e4(Unk_ov002_0212e598* p, VecFx32* a, VecFx32* b);
+void raceTrackUpdate(RaceTrack* p, VecFx32* a, VecFx32* b);
 void func_ov002_0210fdb4(void* p);
 void cameraManagerUpdate(void* p, Unk_01fffa74_Target* t, VecFx32* v, s32 a);
 void func_ov002_02121ee4(void* p);
@@ -159,19 +159,19 @@ void func_ov002_021231bc(void* p);
 void func_ov002_0211b924(Unk_01fffa74_Hud* p, int arg);
 }
 
-static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
-    if (data_ov002_0212e5bc == 0) {
-        data_ov002_0212e5bc = new Unk_ov002_02119484();
+static inline CarAudio* carAudioGetInstance() {
+    if (carAudio == 0) {
+        carAudio = new CarAudio();
     }
-    return data_ov002_0212e5bc;
+    return carAudio;
 }
 
 // The five objects at unk_23A0 let go.
-static inline void Unk_01fffa74_clear(Unk_ov002_0212e598* p) {
+static inline void Unk_01fffa74_clear(RaceTrack* p) {
     for (u8 i = 0; i < 5; i++) {
-        if (p->unk_23A0[i] != 0) {
-            func_ov002_02108b6c(p->unk_23A0[i], 0);
-            p->unk_23A0[i] = 0;
+        if (p->nearPieces[i] != 0) {
+            func_ov002_02108b6c(p->nearPieces[i], 0);
+            p->nearPieces[i] = 0;
         }
     }
 }
@@ -191,17 +191,17 @@ static inline Unk_01fffa74_Player* Unk_01fffa74_player(Unk_01fffa74_Players* pla
 //   src/unk_020bdbf0.cpp, src/unk_020c4f64.cpp, src/unk_020cc8d8.cpp); it handles the restart keys
 //   (canRestart, 0x021144d8), then updates the input, the recordings, the cars (updateCars), the players (0x02120084:
 //   every player's update), the camera (cameraManagerUpdate) and the HUD. Was func_01fffa74.
-extern "C" void updateRace(Unk_ov002_0212e598* p, int arg) {
-    if (p->unk_2490 != 0) {
+extern "C" void updateRace(RaceTrack* p, int arg) {
+    if (p->loadError != 0) {
         func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
-        func_02097604(p->unk_2490, 0, 5, 0);
+        func_02097604(p->loadError, 0, 5, 0);
         stateMachine->setNextState(0x55);
         data_020f35d0->unk_2C[1] = 1;
         return;
     }
-    s32 idx = p->unk_24B4;
+    s32 idx = p->followedPlayer;
     Unk_01fffa74_Keys* keys = data_020e54c0;
-    Unk_01fffa74_Players* players = data_027e0bb4;
+    Unk_01fffa74_Players* players = playerManager;
     if (idx < 0) {
         idx = players->unk_34;
     }
@@ -211,20 +211,20 @@ extern "C" void updateRace(Unk_ov002_0212e598* p, int arg) {
     Unk_01fffa74_Hud* hud = data_ov002_0212e5c0;
     if (cameraManagerGetMainKind(cameraManager)) {
         u32 s = st->current->index;
-        if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && p->unk_24A4 != 2 && p->unk_0058 != 0 &&
-            p->unk_0058->vf11()) {
-            if (keys->vf4(p->unk_24B8)) {
-                if (p->unk_0058->unk_40 != 0) {
+        if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && p->unk_24A4 != 2 && p->state != 0 &&
+            p->state->vf11()) {
+            if (keys->vf4(p->respawnKey)) {
+                if (p->state->unk_40 != 0) {
                     p->unk_24B0++;
                 } else {
                     p->unk_24B0 = 0;
                 }
                 BOOL b = FALSE;
-                if (data_020ffc58->unk_20 == 0 && p->unk_0058->unk_40 == 1) {
+                if (data_020ffc58->unk_20 == 0 && p->state->unk_40 == 1) {
                     // REVISIT: the entry read twice (the compiler loads it once): with a u8 local the two
                     // compares become one range check. What the original wrote is not known.
-                    if ((u8)p->unk_0060[p->unk_249C]->unk_00 == 0x81 ||
-                        (u8)p->unk_0060[p->unk_249C]->unk_00 == 0x80) {
+                    if ((u8)p->pieces[p->lastCheckpointPiece]->unk_00 == 0x81 ||
+                        (u8)p->pieces[p->lastCheckpointPiece]->unk_00 == 0x80) {
                         b = TRUE;
                     }
                     if (b) {
@@ -233,13 +233,13 @@ extern "C" void updateRace(Unk_ov002_0212e598* p, int arg) {
                 }
                 hud->unk_264.func_020b7f84(p->unk_24B0);
                 Unk_01fffa74_clear(p);
-                func_ov002_021144d8(p, b);
+                raceTrackRestart(p, b);
             }
-            if (keys->vf4(p->unk_24BC)) {
+            if (keys->vf4(p->restartKey)) {
                 p->unk_24B0 = 0;
                 hud->unk_264.func_020b7f84(p->unk_24B0);
                 Unk_01fffa74_clear(p);
-                func_ov002_021144d8(p, TRUE);
+                raceTrackRestart(p, TRUE);
                 s32 mode = data_020ffc58->unk_10;
                 if (mode == 8 || mode == 7 || mode == 1 || mode == 3) {
                     SaveTables* q = saveTables;
@@ -247,15 +247,15 @@ extern "C" void updateRace(Unk_ov002_0212e598* p, int arg) {
                 }
             }
             if (keys->vf4(p->unk_24C0)) {
-                func_ov002_02116f0c(Unk_ov002_02119484_getInstance());
+                func_ov002_02116f0c(carAudioGetInstance());
             }
         }
     }
     func_020a743c(data_027e0ba4);
     recordingManager->func_0209d5a0();
     vehicleConfig->updateCars();
-    func_ov002_02120084(players, arg);
-    func_ov002_021150e4(p, &getPlayerCarMatrix(pl)->unk_24, &pl->unk_94);
+    playerManagerUpdateAll(players, arg);
+    raceTrackUpdate(p, &getPlayerCarMatrix(pl)->unk_24, &pl->unk_94);
     func_ov002_0210fdb4(data_ov002_0212e518);
     // REVISIT: in a local so that it is read before the calls in the arguments, as in the ROM.
     void* items = cameraManager;

@@ -37,10 +37,10 @@ struct Unk_020c45f8_Piece;
 
 extern "C" {
 extern Unk_ov002_0212e240* data_ov002_0212e240;
-extern Unk_020c45f8_Track* data_ov002_0212e598;
+extern Unk_020c45f8_Track* raceTrack;
 void func_ov002_02105bac(Unk_ov002_0212e240* p, int arg);
 void func_ov002_02101e68(Unk_ov002_0212e240* p, int a, int b);
-Unk_020c45f8_Piece* func_ov002_02113e48(Unk_020c45f8_Track* p);
+Unk_020c45f8_Piece* raceTrackGetStart(Unk_020c45f8_Track* p);
 u32 func_ov002_02113de8(Unk_020c45f8_Track* p);
 s32 func_ov002_02113d88(Unk_020c45f8_Track* p);
 BOOL func_ov002_02106bc0(Unk_020c45f8_Piece* p);
@@ -76,8 +76,8 @@ Unk_020c4f0c::Unk_020c4f0c() : MenuScreen(0x6e), unk_B4(0) {}
 
 void Unk_020c4f0c::enter(int arg) {
     unk_B4 = 1;
-    Unk_020c45f8_Track* t = data_ov002_0212e598;
-    Unk_020c45f8_Piece* piece = func_ov002_02113e48(t);
+    Unk_020c45f8_Track* t = raceTrack;
+    Unk_020c45f8_Piece* piece = raceTrackGetStart(t);
     if (piece == 0) {
         unk_B4 = 2;
     } else if (func_ov002_02113de8(t) > 1) {

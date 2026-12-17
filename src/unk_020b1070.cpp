@@ -22,8 +22,8 @@
 
 // ---- what the unit uses from elsewhere ----
 
-// Overlay 2's object at data_ov002_0212e598; only what this file reads.
-struct Unk_ov002_0212e598 {
+// Overlay 2's object at raceTrack; only what this file reads.
+struct RaceTrack {
     u8 unk_0000[0x24a4];
     s32 unk_24A4;
 };
@@ -33,9 +33,9 @@ struct RecordingManager {
     void func_0209d79c(int a, int b);
 };
 
-struct Unk_ov002_02119484 {
+struct CarAudio {
     u8 unk_00[0x318];
-    Unk_ov002_02119484();
+    CarAudio();
 };
 
 // Overlay 2's grid of pieces (0x02126548 is its destructor) and the object at data_ov002_0212e240 (0x02106604).
@@ -49,25 +49,25 @@ struct Unk_ov002_0212e240 {
 
 extern "C" {
 extern RecordingManager* recordingManager;
-extern Unk_ov002_0212e598* data_ov002_0212e598;
-extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern RaceTrack* raceTrack;
+extern CarAudio* carAudio;
 extern Unk_ov002_0212e674* data_ov002_0212e674;
 extern Unk_ov002_0212e240* data_ov002_0212e240;
 extern void* cameraManager;
 
-void updateRace(Unk_ov002_0212e598* p, int arg);
+void updateRace(RaceTrack* p, int arg);
 void func_ov002_0211b320(Unk_0212e5c0* p);
 void func_ov002_0211b50c(Unk_0212e5c0* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, int a, int b);
-void func_ov002_02116eb4(Unk_ov002_02119484* p, int a);
+void carAudioFadeOut(CarAudio* p, int a);
 }
 
-static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
-    if (data_ov002_0212e5bc == 0) {
-        data_ov002_0212e5bc = new Unk_ov002_02119484();
+static inline CarAudio* carAudioGetInstance() {
+    if (carAudio == 0) {
+        carAudio = new CarAudio();
     }
-    return data_ov002_0212e5bc;
+    return carAudio;
 }
 
 // ---- the unit ----
@@ -108,7 +108,7 @@ void Unk_020b1410::vf13() {
     finished = 0;
     unk_59 = 0;
     Unk_ov002_0212426c::vf13();
-    if (data_ov002_0212e598->unk_24A4 == 0) {
+    if (raceTrack->unk_24A4 == 0) {
         recordingManager->func_0209d79c(0, 0);
     }
 }
@@ -131,10 +131,10 @@ void Unk_020b1410::update(int arg) {
         }
         return;
     }
-    if (data_ov002_0212e598->unk_24A4 == 1) {
+    if (raceTrack->unk_24A4 == 1) {
         return;
     }
-    if (data_ov002_0212e598->unk_24A4 == 2 && data_020e54c0->vf4(8)) {
+    if (raceTrack->unk_24A4 == 2 && data_020e54c0->vf4(8)) {
         unk_5B = 1;
         func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
         finished = 0;
@@ -146,14 +146,14 @@ void Unk_020b1410::update(int arg) {
     if (finished) {
         Unk_0212e5c0* race = data_ov002_0212e5c0;
         if (!unk_5A) {
-            Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
+            Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
             e->vf6();
-            e->vf10(race->unk_150);
+            e->setFinishTime(race->unk_150);
             unk_5A = 1;
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
-            func_ov002_02116eb4(Unk_ov002_02119484_getInstance(), 0x1e);
+            carAudioFadeOut(carAudioGetInstance(), 0x1e);
         }
         unk_23 = 0;
         unk_10 -= arg;
@@ -164,7 +164,7 @@ void Unk_020b1410::update(int arg) {
         }
     }
     RaceState::update(arg);
-    updateRace(data_ov002_0212e598, arg);
+    updateRace(raceTrack, arg);
 }
 
 void Unk_020b1410::onCheckpoint(int index, int arg) {

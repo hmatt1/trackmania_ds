@@ -25,21 +25,21 @@ struct PlayerCar {
     VecFx32 unk_2D0;  // how far the last transform moved it
 };
 
-// EVIDENCE: the base of the race's players: the players manager data_027e0bb4 (src/unk_ov002_0211fa40.cpp) news
+// EVIDENCE: the base of the race's players: the players manager playerManager (src/unk_ov002_0211fa40.cpp) news
 //   its three derived classes (0x0211feec the local player, 0x0211fd7c the network player, 0x0211fb90 the ghosts),
 //   keeps them in its vectors and calls load (slot 2) on all of them, reset (slot 8) and update (slot 9) on all of
 //   them every frame; src/unk_02091efc.cpp gives each one a vehicle (setVehicle) before the race. Was
 //   Unk_ov002_02110e00.
 // NOTE: slots 4, 6, 7, 13 and 14 are kept as vfN: vf4 stores unk_AC (which gates update's movement and the local
 //   player's start) and passes it to the car's 0x0210c270; vf13 copies the race clock to finishTime once unk_54
-//   equals the race's lap count (data_ov002_0212e598->unk_24AC); no caller of vf13/vf14 in src/ yet.
+//   equals the race's lap count (raceTrack->lapCount); no caller of vf13/vf14 in src/ yet.
 struct Player {
     Unk_020069b8 vehicleName;  // EVIDENCE: getCarParams/getWheels/createCar are passed it; setVehicle sets it. Was unk_04.
     s32 unk_08;  // NOTE: src/unk_02091efc.cpp sets it from the race entry's unk_08 (a name/colour index, passed to the car)
     char unk_0C[0x40];  // NOTE: a text; func_ov002_02110d34 copies one in (src/unk_02091efc.cpp passes "")
     PlayerCar* car;  // EVIDENCE: load makes it with data_027e0ba8->func_020aa4fc (the cars) and puts it at the start. Was unk_4C.
     s32 index;  // EVIDENCE: the constructor's argument, the players vector's size when it is added; the manager sorts by it. Was unk_50.
-    s32 unk_54;  // NOTE: compared with the race's lap count (data_ov002_0212e598->unk_24AC) by vf13
+    s32 unk_54;  // NOTE: compared with the race's lap count (raceTrack->lapCount) by vf13
     s32 unk_58;
     s64 distance;  // EVIDENCE: update adds speed * the frame time (data_020f3638) every frame. Was unk_5C.
     MtxFx43 matrix;  // EVIDENCE: the car's matrix at the last update (the start matrix after load/reset). Was unk_64.

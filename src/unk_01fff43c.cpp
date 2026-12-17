@@ -1,7 +1,7 @@
 // 0x01fff43c..0x01fffa74 (ITCM): one function, func_01fff43c, the only part of its translation unit in the arm9
 // binary. All ARM code.
 //
-// It is slot 9 of overlay 2's vtable at 0x0212d370 (a player of data_027e0bb4, src/unk_027e0bb4.h: the vehicle at
+// It is slot 9 of overlay 2's vtable at 0x0212d370 (a player of playerManager, src/unk_027e0bb4.h: the vehicle at
 // unk_B4, the player's index at unk_50) and ends with the call to the base class's slot 9 (0x02110954). The rest of
 // the class's code is overlay 2's (0x021118xx, not delinked), so this file has only the ITCM part.
 // Names are placeholders except where the code shows what a thing is.
@@ -14,7 +14,7 @@
 #include <nitro/code32.h>
 
 // The players (src/unk_027e0bb4.h); only unk_34 is read here.
-// REVISIT: a view of Unk_027e0bb4 (its header is not included: its Unk_027e0bb4_Elem has no room for the fields
+// REVISIT: a view of PlayerManager (its header is not included: its Unk_027e0bb4_Elem has no room for the fields
 // this function uses).
 struct Unk_01fff43c_Players {
     u8 unk_00[0x34];
@@ -64,10 +64,10 @@ struct Unk_ov002_0212d370 {
     s32 unk_F4;
 };
 
-// Overlay 2's object data_ov002_0212e5bc (0x318 bytes, made on first use).
-struct Unk_ov002_02119484 {
+// Overlay 2's object carAudio (0x318 bytes, made on first use).
+struct CarAudio {
     u8 unk_00[0x318];
-    Unk_ov002_02119484();
+    CarAudio();
 };
 
 // The Rumble Pak's requests (src/unk_020a759c.cpp), made on first use.
@@ -89,8 +89,8 @@ struct Unk_020f35e0_View {
 };
 
 extern "C" {
-extern Unk_ov002_02119484* data_ov002_0212e5bc;
-extern Unk_01fff43c_Players* data_027e0bb4;
+extern CarAudio* carAudio;
+extern Unk_01fff43c_Players* playerManager;
 extern Unk_020a79ac* data_020ffca4;
 extern Unk_020f35e0_View* data_020f35e0;
 extern fx32 data_020f3638;  // the frame time
@@ -105,20 +105,20 @@ void _ZN6Player6updateEi(Unk_ov002_0212d370* p, s32 a);
 Unk_01fff43c_Target* getPlayerCarMatrix(Unk_ov002_0212d370* p);
 void func_ov002_0210cbcc(Unk_01fff43c_4C* p, BOOL b);
 void func_ov002_0210cb80(Unk_01fff43c_4C* p, BOOL b);
-void func_ov002_02117d08(Unk_ov002_02119484* p, BOOL a, BOOL b, BOOL c);
-void func_ov002_02116f7c(Unk_ov002_02119484* p);
-void func_ov002_02116ffc(Unk_ov002_02119484* p, s32 r, VecFx32* v, fx32 a, fx32 dot);
+void carAudioUpdateSkids(CarAudio* p, BOOL a, BOOL b, BOOL c);
+void func_ov002_02116f7c(CarAudio* p);
+void func_ov002_02116ffc(CarAudio* p, s32 r, VecFx32* v, fx32 a, fx32 dot);
 Unk_01fff43c_Item* cameraManagerGetCamera(CameraManager* p, int i);
 s32 cameraManagerGetMainKind(CameraManager* p);
 void cameraManagerSetSwitchEnabled(CameraManager* p, int a);
 void cameraManagerFadeTo(CameraManager* p, s32 a, s32 b);
 }
 
-static inline Unk_ov002_02119484* Unk_ov002_02119484_getInstance() {
-    if (data_ov002_0212e5bc == 0) {
-        data_ov002_0212e5bc = new Unk_ov002_02119484();
+static inline CarAudio* carAudioGetInstance() {
+    if (carAudio == 0) {
+        carAudio = new CarAudio();
     }
-    return data_ov002_0212e5bc;
+    return carAudio;
 }
 
 static inline Unk_020a79ac* Unk_020a79ac_getInstance() {
@@ -157,8 +157,8 @@ static inline const Unk_020738a0_Vec& Unk_01fff43c_pos(const Unk_ov002_0212d370*
 extern "C" void _ZN11LocalPlayer6updateEi(Unk_ov002_0212d370* p, s32 a) {
     p->unk_E5 = 0;
     Unk_01fff43c_4C* m = p->unk_4C;
-    Unk_ov002_02119484* o = Unk_ov002_02119484_getInstance();
-    Unk_01fff43c_Players* players = data_027e0bb4;
+    CarAudio* o = carAudioGetInstance();
+    Unk_01fff43c_Players* players = playerManager;
     _ZN11LocalPlayer13applyControlsEv(p);
     _ZN6Player8placeCarEPK7MtxFx43(p, &p->unk_B4->matrix);
     Gearbox* s = p->unk_B4->gearbox;
@@ -178,7 +178,7 @@ extern "C" void _ZN11LocalPlayer6updateEi(Unk_ov002_0212d370* p, s32 a) {
         BOOL c = w2 != 0 || w3 != 0;
         s32 v = p->unk_B4->sideSpeed;
         BOOL fast = v > 0x1666 || v < -0x1665;
-        func_ov002_02117d08(o, fast && p->unk_B4->onGround, b, c);
+        carAudioUpdateSkids(o, fast && p->unk_B4->onGround, b, c);
         if (fast && p->unk_B4->onGround) {
             func_020a78ac(Unk_020a79ac_getInstance(), v);
         }

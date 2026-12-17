@@ -1,6 +1,6 @@
 // Overlay 2, 0x0211e660..0x0211e7ac (.text), 0x0212d900..0x0212d92c (.data): one translation unit, all ARM code.
 //
-// Unk_ov002_0211e76c ("SoundSource" handler): reads "Sample" and "MinDistance" properties, computes max distance from
+// SoundSourceHandler ("SoundSource" handler): reads "Sample" and "MinDistance" properties, computes max distance from
 // VEC_Mag(r0), and registers a 3D world sound with data_020f35d4.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -23,26 +23,29 @@ struct Unk_020f35d4 {
 
 extern Unk_020f35d4* data_020f35d4;
 
-struct Unk_020e03b8_V {
+struct TrackObjectHandler {
     u8 unk_04;
-    Unk_020e03b8_V() : unk_04(1) {}
-    virtual ~Unk_020e03b8_V() {}
-    virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
+    TrackObjectHandler() : unk_04(1) {}
+    virtual ~TrackObjectHandler() {}
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
                      LuaRef* t) = 0;
 };
 
-struct Unk_ov002_0211e76c : Unk_020e03b8_V {
+// EVIDENCE: overlay 2 registers it as the handler of the track's "SoundSource" objects (src/unk_ov002_0211e7ac.cpp);
+//   create reads "Sample" and "MinDistance" and plays the sample in the world at the object's position. Was
+//   Unk_ov002_0211e76c.
+struct SoundSourceHandler : TrackObjectHandler {
     Unk_020069b8_T<Unk_020f360c> unk_08;
 
-    Unk_ov002_0211e76c();
-    virtual ~Unk_ov002_0211e76c() {}
-    virtual BOOL vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
+    SoundSourceHandler();
+    virtual ~SoundSourceHandler() {}
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
                      LuaRef* t);
 };
 
-Unk_ov002_0211e76c::Unk_ov002_0211e76c() : unk_08("NONE") {}
+SoundSourceHandler::SoundSourceHandler() : unk_08("NONE") {}
 
-BOOL Unk_ov002_0211e76c::vf2(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1,
+BOOL SoundSourceHandler::create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1,
                              const VecFx32* r2, LuaRef* t) {
     Unk_020069b8_T<Unk_020f360c> sample(t->getString("Sample"));
     if (sample.id != unk_08.id) {

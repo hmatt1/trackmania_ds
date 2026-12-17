@@ -2,7 +2,7 @@
 //
 // Unk_020b8ad0, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x5a), on RaceState
 // (src/unk_020052cc.cpp). Close to Unk_020b104c (src/unk_020b0cb0.cpp): vf3 takes states 46 and 35, vf4 watches
-// data_ov002_0212e598's unk_24A4 and counts unk_10 down from 100, then starts a fade (data_020ffc44) and goes to
+// raceTrack's unk_24A4 and counts unk_10 down from 100, then starts a fade (data_020ffc44) and goes to
 // state 46 when the fade is over. vf8 counts its calls in unk_48 except the first after state 35. The functions come
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -19,7 +19,7 @@
 
 // ---- what the unit uses from elsewhere ----
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_0000[0x24a4];
     s32 unk_24A4;
 };
@@ -31,15 +31,15 @@ struct RecordingManager {
 
 extern "C" {
 extern RecordingManager* recordingManager;
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern void* cameraManager;
 
-void updateRace(Unk_ov002_0212e598* p, int arg);
+void updateRace(RaceTrack* p, int arg);
 void func_ov002_0211b318(Unk_0212e5c0* p, u32 i);
 void func_ov002_0211b320(Unk_0212e5c0* p);
 void func_ov002_0211b3b0(Unk_0212e5c0* p);
-void func_ov002_02115bac(Unk_ov002_0212e598* p);
-void func_ov002_021201e0(Unk_027e0bb4* p);
+void func_ov002_02115bac(RaceTrack* p);
+void playerManagerStartAll(PlayerManager* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, int a, int b);
 }
@@ -79,8 +79,8 @@ void Unk_020b8ad0::enter(int arg) {
         unk_4C = 1;
         recordingManager->func_0209d79c(0, 0);
         u32 none = 0;  // REVISIT: a local 0 for the ROM's unsigned "> 0" (bls); a literal gives "!= 0"
-        if (data_027e0bb4->unk_28 > none) {
-            func_ov002_02120068(data_027e0bb4, 0)->vf4(0);
+        if (playerManager->unk_28 > none) {
+            playerManagerGetGhost(playerManager, 0)->vf4(0);
         }
     } else {
         recordingManager->func_0209d79c(0, 0);
@@ -96,17 +96,17 @@ void Unk_020b8ad0::update(int arg) {
         }
         return;
     }
-    Unk_ov002_0212e598* p;
-    Unk_027e0bb4* players;
-    players = data_027e0bb4;
-    p = data_ov002_0212e598;
+    RaceTrack* p;
+    PlayerManager* players;
+    players = playerManager;
+    p = raceTrack;
     updateRace(p, arg);
     if (p->unk_24A4 == 1) {
-        Unk_027e0bb4_Elem* e = func_ov002_02120068(players, 0);
+        Unk_027e0bb4_Elem* e = playerManagerGetGhost(players, 0);
         if (e->unk_D4->unk_16) {
-            e->vf8();
+            e->reset();
             func_ov002_02115bac(p);
-            func_ov002_021201e0(data_027e0bb4);
+            playerManagerStartAll(playerManager);
         }
         RaceState::update(arg);
         return;
@@ -123,9 +123,9 @@ void Unk_020b8ad0::update(int arg) {
     if (finished) {
         Unk_0212e5c0* race = data_ov002_0212e5c0;
         if (!unk_4D) {
-            Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
+            Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
             e->vf6();
-            e->vf10(race->unk_150);
+            e->setFinishTime(race->unk_150);
             unk_4D = 1;
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 0);

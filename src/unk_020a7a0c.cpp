@@ -45,23 +45,23 @@ struct Unk_020c6ffc {
     void func_020c6010(fx32 v);
 };
 
-struct Unk_ov002_0212e598 {
+struct RaceTrack {
     u8 unk_0000[0x24a0];
     u8 unk_24A0;
 };
 
-struct Unk_ov002_02119484 {
+struct CarAudio {
     u8 unk_000[0x318];
-    Unk_ov002_02119484();
+    CarAudio();
 };
 
 extern "C" {
-extern Unk_ov002_0212e598* data_ov002_0212e598;
-extern Unk_ov002_02119484* data_ov002_0212e5bc;
+extern RaceTrack* raceTrack;
+extern CarAudio* carAudio;
 extern void* cameraManager;
 extern fx32 data_020f3638;
 
-void updateRace(Unk_ov002_0212e598* p, int arg);
+void updateRace(RaceTrack* p, int arg);
 BOOL func_02095320(Unk_020ffc5c* p);
 void func_ov002_0211b50c(Unk_0212e5c0* p);
 void func_ov002_0211b320(Unk_0212e5c0* p);
@@ -73,9 +73,9 @@ void func_ov002_0210e908(Unk_ov002_0210f04c* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 s32 cameraManagerGetMainKind(void* p);
 void cameraManagerSwitchTo(void* p, int a, int b);
-void func_ov002_02116eb4(Unk_ov002_02119484* p, int a);
-void func_ov002_021201e0(Unk_027e0bb4* p);
-void func_ov002_021200f8(Unk_027e0bb4* p);
+void carAudioFadeOut(CarAudio* p, int a);
+void playerManagerStartAll(PlayerManager* p);
+void playerManagerResetAll(PlayerManager* p);
 }
 
 // ---- the unit ----
@@ -187,10 +187,10 @@ void NetworkRace::enter(int arg) {
         Unk_020f3618* s = data_020f3618;
         s->func_02041170();
         s->func_02040708();
-        func_ov002_021200f8(data_027e0bb4);
-        Hud(data_ov002_0212e5c0)->func_020c6694(data_027e0bb4->unk_00.size(), unk_5C, unk_5C ? unk_48 : unk_4C);
+        playerManagerResetAll(playerManager);
+        Hud(data_ov002_0212e5c0)->func_020c6694(playerManager->players.size(), unk_5C, unk_5C ? unk_48 : unk_4C);
         if (unk_5C) {
-            Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
+            Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
             Hud(data_ov002_0212e5c0)->func_020c62fc(s->unk_92C[e->unk_50]);
         }
     }
@@ -212,7 +212,7 @@ void NetworkRace::restart(BOOL arg) {
         }
         countdownStep = -1;
         if (!unk_5A && !unk_60 && unk_5C) {
-            func_ov002_021201e0(data_027e0bb4);
+            playerManagerStartAll(playerManager);
             countdownRunning = 0;
         } else {
             func_ov002_0211d3ac(race, 1);
@@ -236,13 +236,13 @@ void NetworkRace::restart(BOOL arg) {
             Hud(race)->func_020c6438();
         }
     } else {
-        func_ov002_021201e0(data_027e0bb4);
+        playerManagerStartAll(playerManager);
     }
 }
 
 inline void NetworkRace::func_reset() {
     SoundStop();
-    func_ov002_02120074(data_027e0bb4)->vf6();
+    playerManagerGetLocalPlayer(playerManager)->vf6();
     unk_5F = 0;
     unk_5B = 0;
     unk_5D = 0;
@@ -253,11 +253,11 @@ inline void NetworkRace::func_reset() {
 }
 
 void NetworkRace::update(int arg) {
-    Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
+    Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
     Unk_0212e5c0* race = data_ov002_0212e5c0;
     Unk_020f3618* s = data_020f3618;
     s->func_02040f70(arg);
-    updateRace(data_ov002_0212e598, arg);
+    updateRace(raceTrack, arg);
     s->func_02040f28(arg);
     if (unk_5E) {
         if (data_020ffc44->unk_1D) {
@@ -270,13 +270,13 @@ void NetworkRace::update(int arg) {
     }
     if (!data_020ffc5c->func_02095484() || func_02095320(data_020ffc5c)) {
         unk_5E = 1;
-        if (data_ov002_0212e5bc == 0) {
-            data_ov002_0212e5bc = new Unk_ov002_02119484();
+        if (carAudio == 0) {
+            carAudio = new CarAudio();
         }
-        func_ov002_02116eb4(data_ov002_0212e5bc, 15);
+        carAudioFadeOut(carAudio, 15);
         func_02091a18(data_020ffc44, 63, 63, 246);
     }
-    if (!unk_5E && s->unk_B4 && data_ov002_0212e598->unk_24A0) {
+    if (!unk_5E && s->unk_B4 && raceTrack->unk_24A0) {
         stateMachine->setNextState(80);
     }
     if (unk_5A && s->func_020406c0()) {
@@ -301,7 +301,7 @@ void NetworkRace::update(int arg) {
         void* q = cameraManager;
         if (!unk_60) {
             e->vf6();
-            e->vf10(race->unk_150 & ~31);
+            e->setFinishTime(race->unk_150 & ~31);
             Counter(race)->func_0210e8e0(e->unk_A8);
             func_ov002_0211d078(race);
             func_ov002_0211ab18(race, 1, 0, 1);
@@ -319,8 +319,8 @@ void NetworkRace::update(int arg) {
         }
     }
     BOOL changed = FALSE;
-    for (int i = 0; i < (int)data_027e0bb4->unk_00.size(); i++) {
-        s32 t = data_027e0bb4->unk_00[i]->unk_A8;
+    for (int i = 0; i < (int)playerManager->players.size(); i++) {
+        s32 t = playerManager->players[i]->unk_A8;
         if (t != 0 && t < s->func_02040064()) {
             if (t < Hud(race)->func_020c63a8(i) || Hud(race)->func_020c63a8(i) == 0) {
                 changed = TRUE;
@@ -340,7 +340,7 @@ void NetworkRace::update(int arg) {
         Hud(race)->func_020c6010(unk_50);
         if (unk_50 < 0x1000) {
             unk_50 = 0;
-            if (!func_ov002_02120074(data_027e0bb4)->unk_AD) {
+            if (!playerManagerGetLocalPlayer(playerManager)->unk_AD) {
                 func_020a7a5c();
             }
         }
@@ -364,11 +364,11 @@ void NetworkRace::func_020a7a5c() {
     HudStop();
     Hud(data_ov002_0212e5c0)->func_020c6140();
     SoundStop();
-    Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
+    Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
     e->vf6();
     e->unk_AD = 1;
-    e->vf10(0x7fffffff);
-    data_ov002_0212e598->unk_24A0 = 0;
+    e->setFinishTime(0x7fffffff);
+    raceTrack->unk_24A0 = 0;
     unk_5F = 1;
     unk_59 = 0;
 }

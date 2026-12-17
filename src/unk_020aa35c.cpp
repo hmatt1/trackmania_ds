@@ -3,7 +3,7 @@
 // Unk_027e0ba8 (data_027e0ba8, created and deleted by src/unk_02091efc.cpp): a std::vector of pairs, each an object
 // of overlay 2's class Unk_0210d6a4 (0x2e4 bytes, made with new by func_020aa4fc) and a word. The constructor
 // reserves room for 8. func_020aa35c and func_020aa418 call 0x0210c2f4 on the entries whose index is
-// data_027e0bb4's unk_34 or unk_23C; func_020aa418 then calls 0x0210c45c on every entry. The functions come in the
+// playerManager's unk_34 or unk_23C; func_020aa418 then calls 0x0210c45c on every entry. The functions come in the
 // reverse of their order here, then the copies of std::vector's templates and the unit's string pool ("Memory
 // allocation failure", "vector length error"). Names are placeholders except where the code shows what a thing is.
 // DTCM .bss 0x027e0ba8: data_027e0ba8 itself (2026-12-10, docs/2026-12-10_dtcm_notes.md).
@@ -83,7 +83,7 @@ Unk_0210d6a4* Unk_027e0ba8::func_020aa4fc(int a, int b, int c) {
 
 void Unk_027e0ba8::func_020aa418() {
     void* q;
-    Unk_027e0bb4* g;
+    PlayerManager* g;
     BOOL m;
     u32 a;
     u32 b;
@@ -95,10 +95,10 @@ void Unk_027e0ba8::func_020aa418() {
     u32 n2;
     u32 j;
     q = cameraManager;
-    g = data_027e0bb4;
+    g = playerManager;
     m = cameraManagerGetMainKind(q) == 3;
     n = unk_00.size();
-    a = g->unk_34;
+    a = g->localPlayerIndex;
     b = g->unk_23C;
     z0 = 0;
     z1 = 0;
@@ -118,7 +118,7 @@ void Unk_027e0ba8::func_020aa418() {
 
 void Unk_027e0ba8::func_020aa35c() {
     void* q;
-    Unk_027e0bb4* g;
+    PlayerManager* g;
     BOOL m;
     u32 a;
     u32 b;
@@ -128,10 +128,10 @@ void Unk_027e0ba8::func_020aa35c() {
     int z1;
     int z2;
     q = cameraManager;
-    g = data_027e0bb4;
+    g = playerManager;
     m = cameraManagerGetMainKind(q) == 3;
     n = unk_00.size();
-    a = g->unk_34;
+    a = g->localPlayerIndex;
     b = g->unk_23C;
     z0 = 0;
     z1 = 0;

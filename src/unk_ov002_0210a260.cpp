@@ -3,7 +3,7 @@
 //
 // Unk_ov002_0210a6c4, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x57), on
 // RaceState (src/unk_020052cc.cpp): the track editor's test drive, the twin of main's Unk_020b104c
-// (src/unk_020b0cb0.cpp). vf3 takes states 43 and 35 (and 88); vf4 watches data_ov002_0212e598's unk_24A4 (1 or 2):
+// (src/unk_020b0cb0.cpp). vf3 takes states 43 and 35 (and 88); vf4 watches raceTrack's unk_24A4 (1 or 2):
 // B leaves through a fade (unk_47) to state 43, the end of the race waits unk_10 frames and does the same. The
 // functions come in the reverse of their order here. Names are placeholders except where the code shows what a thing
 // is.
@@ -30,10 +30,10 @@ struct Unk_ov002_0212e598_58 {
     virtual void vf4(int arg);
 };
 
-// Overlay 2's object at data_ov002_0212e598; only what this file reads.
-struct Unk_ov002_0212e598 {
+// Overlay 2's object at raceTrack; only what this file reads.
+struct RaceTrack {
     u8 unk_0000[0x58];
-    Unk_ov002_0212e598_58* unk_0058;
+    Unk_ov002_0212e598_58* state;  // See src/unk_ov002_021134b8.cpp. Was unk_0058.
     u8 unk_005C[0x24a4 - 0x5c];
     s32 unk_24A4;
 };
@@ -45,14 +45,14 @@ struct RecordingManager {
 
 extern "C" {
 extern RecordingManager* recordingManager;
-extern Unk_ov002_0212e598* data_ov002_0212e598;
+extern RaceTrack* raceTrack;
 extern void* cameraManager;
 
-void updateRace(Unk_ov002_0212e598* p, int arg);
+void updateRace(RaceTrack* p, int arg);
 void func_ov002_0211b320(Unk_0212e5c0* p);
 void func_ov002_0211b3b0(Unk_0212e5c0* p);
-void func_ov002_02115bac(Unk_ov002_0212e598* p);
-void func_ov002_021201e0(Unk_027e0bb4* p);
+void func_ov002_02115bac(RaceTrack* p);
+void playerManagerStartAll(PlayerManager* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, int a, int b);
 }
@@ -100,8 +100,8 @@ void Unk_ov002_0210a6c4::enter(int arg) {
             func_ov002_0211b3b0(data_ov002_0212e5c0);
             recordingManager->func_0209d79c(0, 0);
             for (int i = 0; i < 4; i++) {
-                if ((u32)i < data_027e0bb4->unk_28) {
-                    func_ov002_02120068(data_027e0bb4, i)->vf4(0);
+                if ((u32)i < playerManager->unk_28) {
+                    playerManagerGetGhost(playerManager, i)->vf4(0);
                 }
             }
         } else {
@@ -109,7 +109,7 @@ void Unk_ov002_0210a6c4::enter(int arg) {
             stateMachine->setNextState(88);
             u8 saved = countdownRunning;
             countdownRunning = 0;
-            data_ov002_0212e598->unk_0058->vf4(0);
+            raceTrack->state->vf4(0);
             countdownRunning = saved;
         }
     } else if (arg == 88) {
@@ -127,14 +127,14 @@ void Unk_ov002_0210a6c4::update(int arg) {
         }
         return;
     }
-    Unk_ov002_0212e598* p = data_ov002_0212e598;
+    RaceTrack* p = raceTrack;
     updateRace(p, arg);
     if (p->unk_24A4 == 1) {
-        Unk_027e0bb4_Elem* e = func_ov002_02120068(data_027e0bb4, 3);
+        Unk_027e0bb4_Elem* e = playerManagerGetGhost(playerManager, 3);
         if (e->unk_D4->unk_16) {
-            e->vf8();
+            e->reset();
             func_ov002_02115bac(p);
-            func_ov002_021201e0(data_027e0bb4);
+            playerManagerStartAll(playerManager);
         }
         RaceState::update(arg);
         return;
@@ -142,7 +142,7 @@ void Unk_ov002_0210a6c4::update(int arg) {
     if (p->unk_24A4 == 2) {
         Unk_020e54c0* in = data_020e54c0;
         if (in->vf4(unk_22 ? 0x400 : 0x40)) {
-            func_ov002_02120068(data_027e0bb4, 3)->vf8();
+            playerManagerGetGhost(playerManager, 3)->reset();
             func_ov002_02115bac(p);
             restart(TRUE);
             return;
@@ -158,11 +158,11 @@ void Unk_ov002_0210a6c4::update(int arg) {
         updateCountdown();
     }
     if (finished) {
-        Unk_027e0bb4_Elem* e = func_ov002_02120074(data_027e0bb4);
+        Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
         Unk_0212e5c0* race = data_ov002_0212e5c0;
         if (!unk_46) {
             e->vf6();
-            e->vf10(race->unk_150);
+            e->setFinishTime(race->unk_150);
             unk_46 = 1;
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 0);
