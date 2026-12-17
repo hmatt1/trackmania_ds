@@ -1,27 +1,30 @@
 // 0x02046e5c..0x02053314 (.text; game code up to 0x0204e844, then template copies), 0x020d37dc (.init, __sinit),
 // 0x020da12c..0x020da154 (.rodata), 0x020db5f0 (.ctor), 0x020dd440..0x020dd8e8 (.data), 0x020f3640..0x020f56e8
 // (.bss), DTCM 0x027e049c..0x027e0504, ITCM 0x01ff842c..0x01ff9748 (.itcm) and 0x01ffff20..0x01ffff58 (.itcm.bss):
-// one translation unit, Thumb except vf6/vf7 and two ITCM functions (ARM). The functions stand in the reverse of
+// one translation unit, Thumb except worldToScreen/screenToWorldLine and two ITCM functions (ARM). The functions stand in the reverse of
 // their order in the ROM.
 //
 // GraphicsManager (0xb80 bytes, created by NitroMain, singleton pointer graphicsManager) is the 2D/3D graphics and text
-// manager: VRAM and BG modes (vf2), fonts and glyphs (func_0204e580 maps characters to glyphs), palettes, lights,
+// manager: VRAM and BG modes (setDisplayMode), fonts and glyphs (charToGlyph maps characters to glyphs), palettes, lights,
 // fog, and the ten resource tables (ResourceTable, one per table instance, keyed by an NameId id) that load
 // models and animations from "graphics/" files. Its abstract base GraphicsManagerBase has 79 pure virtual functions.
 
 // The unit's own .bss, 0x020f3640..0x020f56c0 (before the resource tables' s_instance copies, a later batch): the
-// glyph table and the two screens' BG1 maps (func_020498cc fills them, vf3 loads them).
+// shininess table and the two screens' BG1 text maps (printMain.. fill them, flushTextMaps loads them).
 // REVISIT: match-only placement. The data items' size sort (docs, "The .bss order is the size sort's heapsort")
 // gives the ROM's order of the .data constants only with the table made before <vector>'s nibble tables and the
 // two maps between those and <string>'s items; defined anywhere in the file (289 places tried) they reshuffle the
 // 2- and 4-byte .data items. The original's header items or order were probably not ours.
 extern "C" {
-unsigned char data_020f3640[128];
+// EVIDENCE: initialize fills it (a power curve of 2i + 1 over 128 steps) and passes it to G3_Shininess. Was data_020f3640.
+unsigned char shininessTable[128];
 }
 #include <vector>
 extern "C" {
-unsigned short data_020f36c0[64][32];
-unsigned short data_020f46c0[64][32];
+// EVIDENCE: the sub screen's BG1 text map (printSub writes glyphs, flushTextMaps GXS_LoadBG1Scr). Was data_020f36c0.
+unsigned short subTextMap[64][32];
+// EVIDENCE: the main screen's BG1 text map (printMain, GX_LoadBG1Scr). Was data_020f46c0.
+unsigned short mainTextMap[64][32];
 }
 
 #include "unk_02046e5c.h"
@@ -35,16 +38,18 @@ unsigned short data_020f46c0[64][32];
 #include <stdarg.h>
 #include <stdio.h>
 
-// 0x80 (data_020da150, this unit's last .rodata word): the number of glyphs (func_0204e580 returns it less 1,
-// func_020498cc loops over them, setTextColor recolours 32 bytes each). It is loaded, not folded, and comes
-// after func_0204d574's local initializers in .rodata: a class template's static member does both (instantiated
+// 0x80 (data_020da150, this unit's last .rodata word): the number of glyphs (charToGlyph returns it less 1,
+// setupTextLayer loops over them, setTextColor recolours 32 bytes each). It is loaded, not folded, and comes
+// after drawPerfBars's local initializers in .rodata: a class template's static member does both (instantiated
 // late); a const global or a class's static member is folded or comes first. T says nothing.
+// EVIDENCE: holds the font's glyph count (n = 0x80): charToGlyph's last glyph, setupTextLayer's and setTextColor's
+//   loop count. Was Unk_020da150_T.
 template <class T>
-struct Unk_020da150_T {
+struct GlyphCount {
     static const u32 n;
 };
 template <class T>
-const u32 Unk_020da150_T<T>::n = 0x80;
+const u32 GlyphCount<T>::n = 0x80;
 
 // ======== outside things ========
 
@@ -64,11 +69,11 @@ extern Unk_020fbef4 data_020fc160;
 extern Unk_020fbef4 extendedMapContextPool;
 void func_0207a6e4(Unk_020fbef4* pool, void* p, u32 size, u32 b);
 
-extern u8 data_020f3640[128];
-extern u16 data_020f36c0[64][32];
-extern u16 data_020f46c0[64][32];
-extern u32 data_020ddfd4;
-extern u32 data_020ddfd8;
+extern u8 shininessTable[128];
+extern u16 subTextMap[64][32];
+extern u16 mainTextMap[64][32];
+extern u32 fontNclr;
+extern u32 fontNcgr;
 extern u32 objCharShift[2];
 extern u32 data_027e089c;
 extern u32 data_027e08a0;
@@ -76,20 +81,20 @@ extern s32 loadingPaletteLevel;
 
 void beginOamFrame(void);
 void flushOam(int a);
-void func_01ff95a0(void);
-int func_01ffa9b4(Visual3dContext* p, u32 frame, u32 camera, BOOL a);
+void hblankHandler(void);
+int drawVisual3dContext(Visual3dContext* p, u32 frame, u32 camera, BOOL a);
 void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v);
 void func_01ffc744(Unk_020fc150* p);
 void func_02091624(Visual2dTileMapContextExtended* p);
-void func_0207ebf8(u32 a);
+void flushTileMap(u32 a);
 void drawAffineMap(u32 a);
 void hideAffineMap(Visual2dTileMapContextAffine* p);
 void func_02089244(Visual2dTileMapContextAffine* p);
-void func_0207f000(Visual2dTileMapContext* p);
+void updateTileMap(Visual2dTileMapContext* p);
 void drawDebugShapes(void);
 int func_02077294(void);
 u8* toUpperLatin1(char* s);
-void func_0207fe4c(Visual2dTileMapContext* p, u8 i, u16 v);
+void setTileMapColor(Visual2dTileMapContext* p, u8 i, u16 v);
 
 int func_020912f8(Visual2dTileMapContextExtended* p, int x, int y);
 void func_02091344(Visual2dTileMapContextExtended* p, u32 a, u32 b);
@@ -123,7 +128,7 @@ WirelessLayer* getWirelessLayer();
 
 #include "nns_g3d_glb.h"
 
-// NitroSystem G3D's model resources (nnsys/g3d/binres/res_struct.h), the parts vf54 reads.
+// NitroSystem G3D's model resources (nnsys/g3d/binres/res_struct.h), the parts getModelSize reads.
 struct NNSG3dResMdlInfo {
     u8 sbcType;
     u8 scalingRule;
@@ -192,13 +197,15 @@ static inline NNSG3dResMdlInfo* NNS_G3dGetMdlInfo(const NNSG3dResMdl* mdl) {
 #include "unk_020fc150.h"
 #include "unk_020fc1b4.h"
 
-static inline VideoPlayer* getUnk_020fc1b4() {
+// EVIDENCE: gets or makes the VideoPlayer (data_020fc1b4). Was getUnk_020fc1b4.
+static inline VideoPlayer* getVideoPlayer() {
     if (data_020fc1b4 == 0) {
         data_020fc1b4 = new VideoPlayer();
     }
     return data_020fc1b4;
 }
-static inline DebugDraw* getUnk_020f5728() {
+// EVIDENCE: gets or makes debugDraw (as src/unk_0206daa8.cpp's getDebugDraw). Was getUnk_020f5728.
+static inline DebugDraw* getDebugDraw() {
     if (debugDraw == 0) {
         debugDraw = new DebugDraw();
     }
@@ -207,10 +214,10 @@ static inline DebugDraw* getUnk_020f5728() {
 
 #include "unk_020dd5b8.h"
 
-// What func_0204ab30 and the ITCM frame code walk (data_020f5724, made by func_02058424): unk_14 is the next one.
-struct Unk_02057a08_Elem : Unk_020578d4 {
+// What deleteContexts and the ITCM frame code walk (data_020f5724, made by func_02058424): unk_14 is the next one.
+struct Unk_02057a08_Elem : Visual {
     Unk_0203fb84_T<Unk_02057a08_Elem> unk_14;
-    Unk_0203fb84_T<Unk_02057a08_Elem> func_0204d558();
+    Unk_0203fb84_T<Unk_02057a08_Elem> getNext();  // EVIDENCE: returns unk_14, the next element drawFrame draws. Was func_0204d558.
 };
 struct Layer;  // src/unk_0203df5c.h
 extern "C" Unk_02057a08_Elem** func_02057a0c(Layer* p);
@@ -223,9 +230,10 @@ extern "C" Unk_020f5724* data_020f5724;
 // the game). REVISIT: that these two are this object's is read from their place and use (2026-12-10,
 // docs/2026-12-10_dtcm_notes.md), not shown.
 #include <nitro/dtcm_begin.h>
-extern "C" Unk_027e04b0 data_027e04b0[3];
-Unk_027e04b0 data_027e04b0[3];
-u8 data_027e049c;  // the mirror flag (unk_05)
+extern "C" LinePaletteTransfer linePaletteTransfers[3];
+// EVIDENCE: setLinePalette's three LinePaletteTransfers (hblankHandler, onVBlank run them). Was data_027e04b0.
+LinePaletteTransfer linePaletteTransfers[3];
+u8 data_027e049c;  // the mirror flag (mirrored)
 extern "C" GraphicsManager* graphicsManagerObject;
 // EVIDENCE: NitroMain's own pointer to the GraphicsManager it creates (as the class, where graphicsManager is the
 //   same object as GraphicsManagerBase); NitroMain and many files call the class's functions through it.
@@ -234,7 +242,7 @@ GraphicsManager* graphicsManagerObject;
 #include <nitro/dtcm_end.h>
 
 // The tables' vector code (0x0204e8cc..0x020500b0) comes in the order the file first needs their classes:
-// Unk_027e04b0 needs MapPaletteTable's, then these. This unused function (no code) stands for what did that.
+// LinePaletteTransfer needs MapPaletteTable's, then these. This unused function (no code) stands for what did that.
 static inline void func_classes() {
     (void)sizeof(ResourceTable<ModelTable>);
     (void)sizeof(ResourceTable<PvsTable>);
@@ -257,12 +265,14 @@ template <class T>
 inline GraphicsManagerHolder<T>::GraphicsManagerHolder() { graphicsManager = static_cast<T*>(this); }
 template <class T>
 inline GraphicsManagerHolder<T>::~GraphicsManagerHolder() { graphicsManager = 0; }
-inline GraphicsManagerBase::GraphicsManagerBase() : unk_04(0), unk_05(0) {}
+inline GraphicsManagerBase::GraphicsManagerBase() : paused(0), mirrored(0) {}
 
 
 // ======== 0x0204e580: characters to glyph numbers ========
+// EVIDENCE: a character (upper-cased Latin-1) to its glyph number in the font: ASCII less 0x20, the accented letters
+//   96..145, else the last glyph; printMain looks the glyph's slot up with it. Was func_0204e580.
 
-extern "C" u16 func_0204e580(char c) {
+extern "C" u16 charToGlyph(char c) {
     char s[2] = {0, 0};
     s[0] = c;
     u8 ch = *toUpperLatin1(s);
@@ -321,60 +331,60 @@ extern "C" u16 func_0204e580(char c) {
     if (ch == 0xa1) return 143;
     if (ch == 0xd1) return 144;
     if (ch == 0xbf) return 145;
-    return Unk_020da150_T<int>::n - 1;
+    return GlyphCount<int>::n - 1;
 }
 
 // ======== the manager: 0x0204e0b8 .. 0x0204d4dc ========
 
 GraphicsManager::GraphicsManager()
-    : unk_008(0), unk_00C(0), unk_010(0), unk_70C(0), unk_70D(0), unk_730(0), unk_734(0), unk_738(0), unk_73C(0),
-      unk_740(0), unk_744(0), unk_748(0), unk_74C(0), unk_750(0), unk_754(0), unk_758(0), unk_75C(0), unk_760(0),
-      unk_764(-1.0f), unk_768(0), unk_769(0), unk_76C(0), unk_770(0), unk_774(0), unk_778(0), unk_77C(0),
-      unk_780(0), unk_784(0), unk_785(0), unk_7AC(4), unk_7B0(4), unk_7B4(0), unk_7B5(4), unk_7B6(12), unk_89C(3),
-      unk_8A0(0x400), unk_8A4(0), unk_8E8(0), unk_8EC(0), unk_900(0), unk_90C(0), unk_90D(0), unk_90E(0),
-      unk_90F(0), unk_A14(0), unk_A30(0), unk_A31(0), unk_A32(0) {
-    unk_018.reserve(8);
-    unk_024.reserve(4);
-    unk_03C.reserve(48);
-    unk_048.reserve(0x100);
-    unk_054.reserve(192);
-    unk_060.resize(1);
+    : currentCamera(0), manualSort(0), frameCount(0), unk_70C(0), unk_70D(0), fontScreen(0), font(0), fontPalette(0), unk_73C(0),
+      unk_740(0), unk_744(0), displayMode(0), texVramWork(0), plttVramWork(0), unk_754(0), unk_758(0), unk_75C(0), unk_760(0),
+      unk_764(-1.0f), showPerfBars(0), unk_769(0), unk_76C(0), polygonCount(0), vertexCount(0), plttVramSize(0), texVramSize(0),
+      tex4x4VramSize(0), listRamOverflow(0), lineBufferUnderflow(0), mainTextColorCount(4), subTextColorCount(4), captureEnabled(0), captureEva(4), captureEvb(12), fogSlope(3),
+      fogOffset(0x400), fogEnabled(0), canvasChars(0), canvasScreen(0), canvasDirty(0), unk_90C(0), unk_90D(0), waitForVBlank(0),
+      mainOnBottom(0), scrollTextActive(0), scrollTextLoop(0), hblankEnabled(0), paletteCopiesPending(0) {
+    tileMapCopies.reserve(8);
+    affineMapDraws.reserve(4);
+    deferredParticles.reserve(48);
+    sortedSprites.reserve(0x100);
+    unsortedSprites.reserve(192);
+    immediateParticle.resize(1);
     for (int i = 0; i < 2; i++) {
-        unk_904[i] = 0;
+        bitmapBgs[i] = 0;
         unk_708[i] = 0;
-        unk_8D0[i] = 0;
-        unk_014[i] = 0;
-        unk_8E4[i] = 0;
-        unk_8E6[i] = 0;
+        textScrollPending[i] = 0;
+        autoClearText[i] = 0;
+        wideTextMap[i] = 0;
+        extendedBg[i] = 0;
     }
     for (int i = 0; i < 4; i++) {
-        unk_878[i] = 1;
+        materialLights[i] = 1;
     }
     for (int i = 0; i < 4; i++) {
-        unk_5EC[i] = unk_5DC[i] = 0;
+        subCharAreas[i] = mainCharAreas[i] = 0;
     }
-    for (int i = 0; i < unk_7AC; i++) {
-        unk_78C[0][i] = unk_78C[1][i] = -1;
+    for (int i = 0; i < mainTextColorCount; i++) {
+        textColorPalettes[0][i] = textColorPalettes[1][i] = -1;
     }
     for (u32 i = 0; i < 3; i++) {
-        data_027e04b0[i].unk_04 = 0;
-        data_027e04b0[i].unk_08 = 0;
-        data_027e04b0[i].unk_00 = 0x10000;
-        data_027e04b0[i].unk_0C = -1;
-        data_027e04b0[i].unk_10 = 0;
-        data_027e04b0[i].unk_14 = 0;
+        linePaletteTransfers[i].src = 0;
+        linePaletteTransfers[i].dst = 0;
+        linePaletteTransfers[i].line = 0x10000;
+        linePaletteTransfers[i].paletteIndex = -1;
+        linePaletteTransfers[i].size = 0;
+        linePaletteTransfers[i].done = 0;
     }
     for (u32 i = 0; i < 8; i++) {
-        unk_A34[i].unk_00 = 0;
-        unk_A34[i].unk_24 = 0;
+        paletteCopies[i].dst = 0;
+        paletteCopies[i].size = 0;
     }
 }
 
 GraphicsManager::~GraphicsManager() {}
 
-int GraphicsManager::vf15() { return func_02077294(); }
+int GraphicsManager::getFreeMemory() { return func_02077294(); }
 
-BOOL GraphicsManager::func_0204d8e4() {
+BOOL GraphicsManager::initialize() {
     GX_SetBankForLCDC(GX_VRAM_LCDC_ALL);
     MI_CpuClearFast((void*)HW_LCDC_VRAM, HW_LCDC_VRAM_SIZE);
     GX_DisableBankForLCDC();
@@ -391,7 +401,7 @@ BOOL GraphicsManager::func_0204d8e4() {
     G3X_SetShading(GX_SHADING_TOON);
     G3X_AntiAlias(TRUE);
     G3X_EdgeMarking(FALSE);
-    func_020499d8();
+    loadFont();
     G3X_AlphaTest(FALSE, 0);
     G3X_AlphaBlend(TRUE);
     G3_ViewPort(0, 0, 255, 191);
@@ -402,7 +412,7 @@ BOOL GraphicsManager::func_0204d8e4() {
                                GX_BLEND_PLANEMASK_BG3 | GX_BLEND_PLANEMASK_OBJ | GX_BLEND_PLANEMASK_BD,
                            15);
     GX_SetMasterBrightness(0);
-    u8* table = data_020f3640;
+    u8* table = shininessTable;
     for (u8 i = 0; i < 127; i++) {
         u8 n = 9;
         u8 x = 2 * i + 1;
@@ -419,35 +429,35 @@ BOOL GraphicsManager::func_0204d8e4() {
         fog[i] = (i * 16) | ((i * 16 + 4) << 8) | ((i * 16 + 8) << 16) | ((i * 16 + 12) << 24);
     }
     G3X_SetFogTable(fog);
-    Unk_020dd464_7B8 c0(0, 0, 0, 0);
+    FxColor c0(0, 0, 0, 0);
     setClearColor(&c0);
     {
         VecFx32 d;
-        Unk_020dd464_7B8 c(FX32_ONE, FX32_ONE, FX32_ONE, FX32_ONE);
+        FxColor c(FX32_ONE, FX32_ONE, FX32_ONE, FX32_ONE);
         VEC_Set(&d, -0x93d, -0x93d, -0x93d);
-        vf10(0, &d, &c);
+        setLight(0, &d, &c);
     }
     {
         VecFx32 d;
-        Unk_020dd464_7B8 c(0x666, 0x666, 0x666, FX32_ONE);
+        FxColor c(0x666, 0x666, 0x666, FX32_ONE);
         VEC_Set(&d, 0x93d, 0x93d, 0x93d);
-        vf10(1, &d, &c);
+        setLight(1, &d, &c);
     }
     {
         VecFx32 d;
-        Unk_020dd464_7B8 c(0x19a, 0x19a, 0x19a, FX32_ONE);
+        FxColor c(0x19a, 0x19a, 0x19a, FX32_ONE);
         VEC_Set(&d, 0, -FX32_ONE, 0);
-        vf10(2, &d, &c);
+        setLight(2, &d, &c);
     }
     {
         VecFx32 d;
-        Unk_020dd464_7B8 c(0x19a, 0x19a, 0x19a, FX32_ONE);
+        FxColor c(0x19a, 0x19a, 0x19a, FX32_ONE);
         VEC_Set(&d, 0, 0xfff, 0);
-        vf10(3, &d, &c);
+        setLight(3, &d, &c);
     }
-    vf2(1);
+    setDisplayMode(1);
     G3_SwapBuffers(GX_SORTMODE_AUTO, GX_BUFFERMODE_W);
-    getUnk_020fc1b4();
+    getVideoPlayer();
     func_0207a6e4(&spritePool, func_0207a784(&spritePool, 88, 88), 88, 88);
     func_0207a6e4(&mapPool, func_0207a784(&mapPool, 120, 120), 120, 120);
     func_0207a6e4(&visual3dPool, func_0207a784(&visual3dPool, 144, 144), 144, 144);
@@ -469,8 +479,8 @@ BOOL GraphicsManager::func_0204d8e4() {
     ResourceTable<PvsTable>::reserve(0x180);
     ResourceTable<ModelTable>::reserve(0x180);
     ResourceTable<AnimTable>::reserve(8);
-    unk_B74.reserve(64);
-    getUnk_020f5728();
+    keptModels.reserve(64);
+    getDebugDraw();
     getUnk_020fc150();
     GX_DispOn();
     GXS_DispOn();
@@ -479,14 +489,15 @@ BOOL GraphicsManager::func_0204d8e4() {
 }
 
 void GraphicsManager::setMainOnBottom(u8 v) {
-    if (v != unk_90F) {
-        unk_90F = v;
+    if (v != mainOnBottom) {
+        mainOnBottom = v;
         GX_SetDispSelect(v ? GX_DISP_SELECT_SUB_MAIN : GX_DISP_SELECT_MAIN_SUB);
     }
 }
 
 // A filled rectangle on the 3D screen.
-void func_0204d804(GXRgb color, int x, int y, int w, int h) {
+// EVIDENCE: a G3_Begin(GX_BEGIN_QUADS) quad of the colour at (x, y, w, h); drawPerfBars' bars. Was func_0204d804.
+void drawDebugRect(GXRgb color, int x, int y, int w, int h) {
     if (w == 0 || h == 0) {
         return;
     }
@@ -513,7 +524,7 @@ void func_0204d804(GXRgb color, int x, int y, int w, int h) {
 // c0 before the DTCM data_027e049c and graphicsManagerObject joined the batch, 2026-12-10): the permutation depends on
 // every item's size and place, so adding or moving a data item changes which order is needed. The heapsort
 // compares sizes only, so the permutation of these slots can be read off one compile and inverted. Where it stands
-// matters too: anywhere from the root's section to here it gives .rodata's three vectors (func_0204d574's) the ROM's
+// matters too: anywhere from the root's section to here it gives .rodata's three vectors (drawPerfBars's) the ROM's
 // order.
 // REVISIT: stand-in. Which original functions created these temporaries first is not known (unused functions of
 // this object the link removed, most likely). Try the overlays' callers of the tables' functions; when found,
@@ -531,7 +542,7 @@ void func_tables_standin(const NameId<GraphicsNames>& a, const NameId<AnimNames>
     ResourceTable<PvsTable>::Single::getInstance()->get(a, 0);
 }
 
-void GraphicsManager::func_0204d574() {
+void GraphicsManager::drawPerfBars() {
     MtxFx33 rot;
     MTX_Identity33(&rot);
     NNS_G3dGlbSetBaseRot(&rot);
@@ -549,49 +560,49 @@ void GraphicsManager::func_0204d574() {
     G3_PushMtx();
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 62, 31, 0);
     int y = 20;
-    func_0204d804(0x3ff, 7, 2, 1, 24);
-    func_0204d804(0x3ff, 249, 2, 1, 24);
-    if (unk_784) {
+    drawDebugRect(0x3ff, 7, 2, 1, 24);
+    drawDebugRect(0x3ff, 249, 2, 1, 24);
+    if (listRamOverflow) {
         G3X_ResetListRamOverflow();
     }
-    if (unk_785) {
+    if (lineBufferUnderflow) {
         G3X_ResetLineBufferUnderflow();
     }
-    s32 w = unk_770 * 240 / 1900;
+    s32 w = polygonCount * 240 / 1900;
     if (w > 240) {
         w = 240;
     }
-    func_0204d804(0x3f0, 8, y + 1, w, 4);
+    drawDebugRect(0x3f0, 8, y + 1, w, 4);
     y -= 6;
-    if (unk_77C != 0) {
-        w = getUnk_020fc150()->unk_00 * 240 / unk_77C;
-        func_0204d804(0x701f, 8, y + 1, w, 4);
+    if (texVramSize != 0) {
+        w = getUnk_020fc150()->unk_00 * 240 / texVramSize;
+        drawDebugRect(0x701f, 8, y + 1, w, 4);
         y -= 6;
     }
-    if (unk_780 != 0) {
-        w = getUnk_020fc150()->unk_04 * 240 / unk_780;
-        func_0204d804(0x7f00, 8, y + 1, w, 4);
+    if (tex4x4VramSize != 0) {
+        w = getUnk_020fc150()->unk_04 * 240 / tex4x4VramSize;
+        drawDebugRect(0x7f00, 8, y + 1, w, 4);
         y -= 6;
     }
-    if (unk_778 != 0) {
-        w = getUnk_020fc150()->unk_08 * 240 / unk_778;
-        func_0204d804(0x1317, 8, y + 1, w, 4);
+    if (plttVramSize != 0) {
+        w = getUnk_020fc150()->unk_08 * 240 / plttVramSize;
+        drawDebugRect(0x1317, 8, y + 1, w, 4);
         y -= 6;
     }
     G3_PopMtx(1);
 }
 
-Unk_0203fb84_T<Unk_02057a08_Elem> Unk_02057a08_Elem::func_0204d558() { return unk_14; }
+Unk_0203fb84_T<Unk_02057a08_Elem> Unk_02057a08_Elem::getNext() { return unk_14; }
 
 #include <nitro/code32.h>
 
-BOOL GraphicsManager::vf6(u32 a, const VecFx32* pWorld, int* px, int* py) {
-    func_01ff8484((Camera*)a, 0);
+BOOL GraphicsManager::worldToScreen(u32 a, const VecFx32* pWorld, int* px, int* py) {
+    setupCamera((Camera*)a, 0);
     return NNS_G3dWorldPosToScrPos(pWorld, px, py) == 0;
 }
 
-BOOL GraphicsManager::vf7(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar) {
-    func_01ff8484((Camera*)a, 0);
+BOOL GraphicsManager::screenToWorldLine(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar) {
+    setupCamera((Camera*)a, 0);
     return NNS_G3dScrPosToWorldLine(px, py, pNear, pFar) == 0;
 }
 
@@ -739,34 +750,34 @@ void GraphicsManager::releaseAllMaps() {
     ResourceTable<MapCharTable>::releaseAll();
 }
 
-void GraphicsManager::setClearColor(const Unk_020dd464_7B8* c) {
+void GraphicsManager::setClearColor(const FxColor* c) {
     G3X_SetClearColor(GX_RGB(c->unk_00 / 0x84, c->unk_04 / 0x84, c->unk_08 / 0x84), c->unk_0C * 31 / 0x1000, 0x7fff,
                       63, FALSE);
 }
 
-void GraphicsManager::func_0204ae7c(u32 x) {
-    for (u32* p = &*unk_018.begin(); p != &*unk_018.end(); p++) {
+void GraphicsManager::queueTileMapCopy(u32 x) {
+    for (u32* p = &*tileMapCopies.begin(); p != &*tileMapCopies.end(); p++) {
         if (*p == x) {
             return;
         }
     }
-    unk_018.push_back(x);
+    tileMapCopies.push_back(x);
 }
 
-void GraphicsManager::func_0204ae04(u32 x) {
-    for (u32* p = &*unk_024.begin(); p != &*unk_024.end(); p++) {
+void GraphicsManager::queueAffineMapDraw(u32 x) {
+    for (u32* p = &*affineMapDraws.begin(); p != &*affineMapDraws.end(); p++) {
         if (*p == x) {
             return;
         }
     }
-    unk_024.push_back(x);
+    affineMapDraws.push_back(x);
 }
 
-void GraphicsManager::vf52(const NameId<GraphicsNames>& k, int b) {
+void GraphicsManager::keepModel(const NameId<GraphicsNames>& k, int b) {
     ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(k, 0);
     Resource<GraphicsNames>* o = h.p.ptr;
     if (o != 0 && o != 0 && o->loaded != 0) {
-        unk_B74.push_back(h);
+        keptModels.push_back(h);
         func_020548b4(o);
         if (b == 0) {
             func_02053e08(o);
@@ -774,76 +785,80 @@ void GraphicsManager::vf52(const NameId<GraphicsNames>& k, int b) {
     }
 }
 
-void GraphicsManager::vf53() {
-    u32 n = unk_B74.size();
+void GraphicsManager::releaseKeptModels() {
+    u32 n = keptModels.size();
     for (u32 i = 0; i < n; i++) {
-        func_020548cc(unk_B74[i].p);
+        func_020548cc(keptModels[i].p);
     }
-    unk_B74.clear();
+    keptModels.clear();
 }
 
-Unk_02077d68* GraphicsManager::func_0204ac04(int a, int i) {
+Unk_02077d68* GraphicsManager::getCharArea(int a, int i) {
     if (a != 0) {
-        return unk_5EC[i];
+        return subCharAreas[i];
     }
-    return unk_5DC[i];
+    return mainCharAreas[i];
 }
 
-Unk_0207841c* GraphicsManager::func_0204abf0(int i) {
-    return &unk_294[i];
+Unk_0207841c* GraphicsManager::getBgPalette(int i) {
+    return &bgPalettes[i];
 }
 
-Unk_0207841c* GraphicsManager::func_0204abe0(int i) {
-    return &unk_06C[i];
+Unk_0207841c* GraphicsManager::getObjPalette(int i) {
+    return &objPalettes[i];
 }
 
-Unk_0207a648* GraphicsManager::func_0204abd0(int i) {
-    return &unk_710[i];
+Unk_0207a648* GraphicsManager::getObjVram(int i) {
+    return &objVram[i];
 }
 
 // ======== ITCM (0x01ff842c .. 0x01ff9748) ========
-// vf10 (vtable slot 10), 0x01ff8484 (projection and camera, ARM), the frame code 0x01ff897c (ARM), the HBlank handler
+// setLight (vtable slot 10), 0x01ff8484 setupCamera (projection and camera, ARM), the frame code 0x01ff897c (ARM), the HBlank handler
 // 0x01ff95a0 and std::sort's copy 0x01ff95f4 (instantiated here, so in .itcm, Thumb). The functions before
 // 0x01ff842c (0x01ff831c, NitroMain's VBlank handler, and its DMA callback) are another object's. Where the block
 // stands decides where the inline functions' copies it shares with .text code go: a copy is in the section of the
 // first function that needs it and comes after the last one: anywhere from loadAnim to here, the copies the frame
 // code shares with .text code (NameId<GraphicsNames>'s, Unk_020dd5b8's destructor) are .text ones placed
-// after func_0204ab30 and vf80, as in the ROM. See docs/2026-12-01_func_01ff8484.md.
+// after deleteContexts and makeVisual3dContext, as in the ROM. See docs/2026-12-01_func_01ff8484.md.
 #include <nitro/itcm_begin.h>
 
-// The HBlank handler (vf2 sets it): the palette transfers due at or before this line.
-extern "C" void func_01ff95a0(void) {
+// The HBlank handler (setLinePalette sets it): the palette transfers due at or before this line.
+// EVIDENCE: set by OS_SetIrqFunction(OS_IE_H_BLANK) in setLinePalette; copies each linePaletteTransfers entry once
+//   GX_GetVCount() reaches its line, then OS_SetIrqCheckFlag(OS_IE_H_BLANK). Was func_01ff95a0.
+extern "C" void hblankHandler(void) {
     int line = GX_GetVCount();
     if (line < 192) {
         for (u32 i = 0; i < 3; i++) {
-            Unk_027e04b0& e = data_027e04b0[i];
-            if (line >= e.unk_00 && e.unk_14 == 0) {
-                MIi_CpuCopy16(e.unk_04, e.unk_08, e.unk_10);
-                e.unk_14 = 1;
+            LinePaletteTransfer& e = linePaletteTransfers[i];
+            if (line >= e.line && e.done == 0) {
+                MIi_CpuCopy16(e.src, e.dst, e.size);
+                e.done = 1;
             }
         }
     }
     OS_SetIrqCheckFlag(OS_IE_H_BLANK);
 }
 
-// The end of the frame: each of unk_018 and unk_024 passed on and emptied (as inline functions: written in
+// EVIDENCE (the two helpers): flushTileMap on each queued tile map context, drawAffineMap on each queued affine
+//   map, then the vectors emptied. Were Unk_flush018, Unk_flush024.
+// The end of the frame: each of tileMapCopies and affineMapDraws passed on and emptied (as inline functions: written in
 // the frame code, the vectors' clear() temporaries get other stack slots).
 // REVISIT: the helpers exist only for the stack layout. The original may have had a member function or a
 // shared helper of the vector type here.
-static inline void Unk_flush018(GraphicsManager* m) {
-    if (m->unk_018.size() != 0) {
-        for (u32* q = &*m->unk_018.begin(); q != &*m->unk_018.end(); q++) {
-            func_0207ebf8(*q);
+static inline void flushTileMapCopies(GraphicsManager* m) {
+    if (m->tileMapCopies.size() != 0) {
+        for (u32* q = &*m->tileMapCopies.begin(); q != &*m->tileMapCopies.end(); q++) {
+            flushTileMap(*q);
         }
-        m->unk_018.clear();
+        m->tileMapCopies.clear();
     }
 }
-static inline void Unk_flush024(GraphicsManager* m) {
-    if (m->unk_024.size() != 0) {
-        for (u32* q = &*m->unk_024.begin(); q != &*m->unk_024.end(); q++) {
+static inline void drawAffineMaps(GraphicsManager* m) {
+    if (m->affineMapDraws.size() != 0) {
+        for (u32* q = &*m->affineMapDraws.begin(); q != &*m->affineMapDraws.end(); q++) {
             drawAffineMap(*q);
         }
-        m->unk_024.clear();
+        m->affineMapDraws.clear();
     }
 }
 
@@ -851,20 +866,20 @@ static inline void Unk_flush024(GraphicsManager* m) {
 
 // The frame: 3D state, then each layer of data_020f5724 with its camera and viewport and its objects by type,
 // the 2D objects sorted, then the buffers swapped and the blends and the capture set for the next frame.
-void GraphicsManager::func_01ff897c() {
+void GraphicsManager::drawFrame() {
     G3X_AlphaTest(FALSE, 0);
     G3X_AlphaBlend(TRUE);
     G3X_EdgeMarking(FALSE);
     G3X_Reset();
-    G3X_SetFog(unk_8A4, GX_FOGBLEND_COLOR_ALPHA, (GXFogSlope)unk_89C, unk_8A0);
+    G3X_SetFog(fogEnabled, GX_FOGBLEND_COLOR_ALPHA, (GXFogSlope)fogSlope, fogOffset);
     NNS_G3dGlbFlushP();
-    if (!unk_04) {
-        unk_010++;
+    if (!paused) {
+        frameCount++;
     }
-    data_027e049c = unk_05;
+    data_027e049c = mirrored;
     beginOamFrame();
-    if (unk_768) {
-        func_0204d574();
+    if (showPerfBars) {
+        drawPerfBars();
     }
     if (data_020f5724 == 0) {
         data_020f5724 = new Unk_020f5724();
@@ -875,9 +890,9 @@ void GraphicsManager::func_01ff897c() {
         if (!layer->unk_2C) {
             continue;
         }
-        unk_008 = (u32)layer->camera.ptr;
-        if (unk_008) {
-            func_01ff8484((Camera*)unk_008, layer);
+        currentCamera = (u32)layer->camera.ptr;
+        if (currentCamera) {
+            setupCamera((Camera*)currentCamera, layer);
         }
         NNS_G3dGlb.prmViewPort =
             layer->viewportX1 | (layer->viewportY1 << 8) | (layer->viewportX2 << 16) | (layer->viewportY2 << 24);
@@ -923,14 +938,14 @@ void GraphicsManager::func_01ff897c() {
             }
             if (e->unk_10) {
                 u32 type = e->unk_04;
-                if (type == 1 && unk_748 != 7) {
+                if (type == 1 && displayMode != 7) {
                     int done = 0;
                     BOOL first = ((Visual3d*)e)->unk_86_5;
                     Unk_02057a08_Elem* c = e;
                     while (c != 0 && done == 0) {
                         Visual3d* e1 = (Visual3d*)c;
                         Visual3dContext* obj = (Visual3dContext*)e1->unk_0C;
-                        if (obj != 0 && obj->unk_08 != e1->unk_1C.id) {
+                        if (obj != 0 && obj->modelId != e1->unk_1C.id) {
                             delete (Unk_020dd5b8*)obj;
                             obj = 0;
                         }
@@ -939,27 +954,27 @@ void GraphicsManager::func_01ff897c() {
                             e1->unk_0C = (Unk_020dd5b8*)obj;
                         }
                         if (c->unk_10) {
-                            done = func_01ffa9b4(obj, unk_010, unk_008, !first);
+                            done = drawVisual3dContext(obj, frameCount, currentCamera, !first);
                         }
                         first = FALSE;
-                        c = c->func_0204d558();
+                        c = c->getNext();
                     }
-                } else if (type == 4 && unk_748 != 7) {
-                    if (((Unk_02057a08_E4*)e)->drawImmediately) {
-                        unk_060[0] = (u32)e;
-                        drawVisualParticles(unk_010, &((Camera*)unk_008)->matrix, &unk_060);
+                } else if (type == 4 && displayMode != 7) {
+                    if (((VisualParticleView*)e)->drawImmediately) {
+                        immediateParticle[0] = (u32)e;
+                        drawVisualParticles(frameCount, &((Camera*)currentCamera)->matrix, &immediateParticle);
                     } else {
-                        // REVISIT: unk_03C is a vector<u32> holding element pointers, and the pun gives the
+                        // REVISIT: deferredParticles is a vector<u32> holding element pointers, and the pun gives the
                         // ROM's code (the element is stored, then passed by address). Its real element type is
                         // probably a pointer; see the std::vector<u32> stand-in in unk_02046e5c.h.
-                        unk_03C.push_back(*(u32*)&e);
+                        deferredParticles.push_back(*(u32*)&e);
                     }
                 } else if (type == 2) {
                     Visual2dSprite* o = (Visual2dSprite*)e;
                     if (o->depth == 0) {
-                        unk_054.push_back(o);
+                        unsortedSprites.push_back(o);
                     } else {
-                        unk_048.push_back(o);
+                        sortedSprites.push_back(o);
                     }
                 } else if (type == 3) {
                     Visual2dMap* e3 = (Visual2dMap*)e;
@@ -982,7 +997,7 @@ void GraphicsManager::func_01ff897c() {
                             q = new (mapContextPool) Visual2dTileMapContext(&e3->unk_38, e3);
                             e3->unk_0C = (Unk_020dd5b8*)q;
                         }
-                        func_0207f000(q);
+                        updateTileMap(q);
                     }
                 }
             } else if (e->unk_04 == 2) {
@@ -992,82 +1007,82 @@ void GraphicsManager::func_01ff897c() {
                 }
             }
         }
-        if (unk_048.size() != 0 || unk_054.size() != 0) {
-            std::sort(unk_048.begin(), unk_048.end());
+        if (sortedSprites.size() != 0 || unsortedSprites.size() != 0) {
+            std::sort(sortedSprites.begin(), sortedSprites.end());
             for (int k = 0; k < 2; k++) {
-                std::vector<Unk_020dd464_48>& v = k == 0 ? unk_048 : unk_054;
+                std::vector<SpriteSortEntry>& v = k == 0 ? sortedSprites : unsortedSprites;
                 u32 m = v.size();
                 for (int j = 0; j < m; j++) {
                     v[j].unk_00->getContext()->drawSprite();
                 }
             }
-            unk_048.clear();
-            unk_054.clear();
+            sortedSprites.clear();
+            unsortedSprites.clear();
         }
-        if (unk_008 && unk_03C.size() != 0) {
-            drawVisualParticles(unk_010, &((Camera*)unk_008)->matrix, &unk_03C);
-            unk_03C.clear();
+        if (currentCamera && deferredParticles.size() != 0) {
+            drawVisualParticles(frameCount, &((Camera*)currentCamera)->matrix, &deferredParticles);
+            deferredParticles.clear();
         }
     }
     drawDebugShapes();
     for (u32 i = 0; i < 8; i++) {
-        if (unk_87C[i]) {
-            ((Visual2dSpriteContextFast*)unk_87C[i]->unk_0C)->drawSprite();
+        if (loadingSprites[i]) {
+            ((Visual2dSpriteContextFast*)loadingSprites[i]->unk_0C)->drawSprite();
         }
     }
-    func_02049140();
-    if (getUnk_020fc1b4()->func_0207cd60()) {
-        getUnk_020fc1b4()->func_0207cd60();
+    flushTextMaps();
+    if (getVideoPlayer()->func_0207cd60()) {
+        getVideoPlayer()->func_0207cd60();
     }
-    unk_784 = G3X_IsListRamOverflow() != 0;
-    unk_785 = G3X_IsLineBufferUnderflow() != 0;
-    if (unk_785) {
-        unk_788 = 0;
+    listRamOverflow = G3X_IsListRamOverflow() != 0;
+    lineBufferUnderflow = G3X_IsLineBufferUnderflow() != 0;
+    if (lineBufferUnderflow) {
+        framesSinceUnderflow = 0;
     } else {
-        unk_788++;
+        framesSinceUnderflow++;
     }
-    if (unk_788 > 60) {
-        unk_788 = 60;
+    if (framesSinceUnderflow > 60) {
+        framesSinceUnderflow = 60;
     }
-    G3_SwapBuffers(unk_00C ? GX_SORTMODE_MANUAL : GX_SORTMODE_AUTO, GX_BUFFERMODE_W);
-    unk_770 = G3X_GetPolygonListRamCount();
-    unk_774 = G3X_GetVtxListRamCount();
+    G3_SwapBuffers(manualSort ? GX_SORTMODE_MANUAL : GX_SORTMODE_AUTO, GX_BUFFERMODE_W);
+    polygonCount = G3X_GetPolygonListRamCount();
+    vertexCount = G3X_GetVtxListRamCount();
     OS_WaitVBlankIntr();
     func_01ffc744(getUnk_020fc150());
     getWirelessLayer()->update();
-    if (unk_7B4) {
+    if (captureEnabled) {
         GX_SetCapture(GX_CAPTURE_SIZE_256x192, GX_CAPTURE_MODE_AB, GX_CAPTURE_SRCA_2D3D, GX_CAPTURE_SRCB_VRAM_0x00000,
-                      GX_CAPTURE_DEST_VRAM_C_0x00000, unk_7B5, unk_7B6);
+                      GX_CAPTURE_DEST_VRAM_C_0x00000, captureEva, captureEvb);
     }
-    if (unk_8A8[0].unk_10) {
-        G2_SetBlendAlpha(unk_8A8[0].unk_00, unk_8A8[0].unk_04, unk_8A8[0].unk_08, unk_8A8[0].unk_0C);
+    if (blends[0].alphaPending) {
+        G2_SetBlendAlpha(blends[0].unk_00, blends[0].unk_04, blends[0].unk_08, blends[0].unk_0C);
     }
-    if (unk_8A8[1].unk_10) {
-        G2S_SetBlendAlpha(unk_8A8[1].unk_00, unk_8A8[1].unk_04, unk_8A8[1].unk_08, unk_8A8[1].unk_0C);
+    if (blends[1].alphaPending) {
+        G2S_SetBlendAlpha(blends[1].unk_00, blends[1].unk_04, blends[1].unk_08, blends[1].unk_0C);
     }
-    if (unk_8A8[0].unk_11) {
-        G2_SetBlendBrightness(unk_8A8[0].unk_00, unk_8A8[0].unk_04);
+    if (blends[0].brightnessPending) {
+        G2_SetBlendBrightness(blends[0].unk_00, blends[0].unk_04);
     }
-    if (unk_8A8[1].unk_11) {
-        G2S_SetBlendBrightness(unk_8A8[1].unk_00, unk_8A8[1].unk_04);
+    if (blends[1].brightnessPending) {
+        G2S_SetBlendBrightness(blends[1].unk_00, blends[1].unk_04);
     }
-    unk_8A8[0].unk_10 = 0;
-    unk_8A8[1].unk_10 = 0;
-    unk_8A8[0].unk_11 = 0;
-    unk_8A8[1].unk_11 = 0;
-    if (unk_900) {
-        func_02048714();
+    blends[0].alphaPending = 0;
+    blends[1].alphaPending = 0;
+    blends[0].brightnessPending = 0;
+    blends[1].brightnessPending = 0;
+    if (canvasDirty) {
+        flushCanvas();
     }
-    if (unk_904[0]) {
-        func_02091624(unk_904[0]);
+    if (bitmapBgs[0]) {
+        func_02091624(bitmapBgs[0]);
     }
-    if (unk_904[1]) {
-        func_02091624(unk_904[1]);
+    if (bitmapBgs[1]) {
+        func_02091624(bitmapBgs[1]);
     }
-    getUnk_020fc1b4()->func_0207cd10();
-    Unk_flush018(this);
-    Unk_flush024(this);
-    flushOam(unk_90E);
+    getVideoPlayer()->func_0207cd10();
+    flushTileMapCopies(this);
+    drawAffineMaps(this);
+    flushOam(waitForVBlank);
 }
 
 #include <nitro/codereset.h>
@@ -1100,11 +1115,11 @@ struct Unk_01ffff28 {
 
 #include <nitro/code32.h>
 
-void GraphicsManager::func_01ff8484(Camera* c, Layer* v) {
+void GraphicsManager::setupCamera(Camera* c, Layer* v) {
     NNS_G3dGlbPerspectiveW(c->fovSin, c->fovCos, c->aspect, c->nearClip, c->farClip, FX32_ONE);
     MtxFx43 m;
     MI_CpuCopyFast(&c->matrix, &m, sizeof(MtxFx43));
-    if (unk_05) {
+    if (mirrored) {
         static bool s_init;
         static Unk_01ffff28 s_mirror;
         if (!s_init) {
@@ -1156,14 +1171,14 @@ void GraphicsManager::func_01ff8484(Camera* c, Layer* v) {
 
 #include <nitro/codereset.h>
 
-void GraphicsManager::vf10(int i, const VecFx32* a, const Unk_020dd464_7B8* b) {
+void GraphicsManager::setLight(int i, const VecFx32* a, const FxColor* b) {
     NNS_G3dGlbLightVector((GXLightId)i, (fx16)a->x, (fx16)a->y, (fx16)a->z);
     NNS_G3dGlbLightColor((GXLightId)i, GX_RGB(b->unk_00 / 0x84, b->unk_04 / 0x84, b->unk_08 / 0x84));
 }
 
 #include <nitro/itcm_end.h>
 
-void GraphicsManager::func_0204ab30() {
+void GraphicsManager::deleteContexts() {
     if (data_020f5724 == 0) {
         data_020f5724 = new Unk_020f5724();
     }
@@ -1184,14 +1199,14 @@ void GraphicsManager::func_0204ab30() {
 
 // ======== 0x02049d30 .. 0x02049744 ========
 
-void GraphicsManager::vf2(int mode) {
-    if (unk_748 == mode) {
+void GraphicsManager::setDisplayMode(int mode) {
+    if (displayMode == mode) {
         return;
     }
     func_02077290(1);
     OS_WaitVBlankIntr();
-    vf53();
-    func_0204ab30();
+    releaseKeptModels();
+    deleteContexts();
     int subPlanes = GX_PLANEMASK_BG1 | GX_PLANEMASK_OBJ;
     GX_SetVisiblePlane(0);
     GXS_SetVisiblePlane(0);
@@ -1206,31 +1221,31 @@ void GraphicsManager::vf2(int mode) {
     GX_DisableBankForSubOBJ();
     GX_DisableBankForSubBGExtPltt();
     GX_DisableBankForSubOBJExtPltt();
-    delete[] unk_74C;
-    delete[] unk_750;
-    unk_74C = 0;
-    unk_750 = 0;
+    delete[] texVramWork;
+    delete[] plttVramWork;
+    texVramWork = 0;
+    plttVramWork = 0;
     for (int i = 0; i < 4; i++) {
-        unk_5DC[i] = unk_5EC[i] = 0;
+        mainCharAreas[i] = subCharAreas[i] = 0;
     }
     for (int i = 0; i < 6; i++) {
-        func_02077944(&unk_4BC[i]);
-        func_02077d18(&unk_4BC[i]);
+        func_02077944(&charAreas[i]);
+        func_02077d18(&charAreas[i]);
     }
-    func_020783d4(&unk_06C[0]);
-    func_020783d4(&unk_06C[1]);
-    func_020783d4(&unk_294[0]);
-    func_020783d4(&unk_294[1]);
-    func_0207a5f0(&unk_710[0]);
-    func_0207a5f0(&unk_710[1]);
-    delete[] unk_8E8;
-    delete[] unk_8EC;
-    unk_8E8 = 0;
-    unk_8EC = 0;
-    delete unk_904[0];
-    delete unk_904[1];
-    unk_904[0] = 0;
-    unk_904[1] = 0;
+    func_020783d4(&objPalettes[0]);
+    func_020783d4(&objPalettes[1]);
+    func_020783d4(&bgPalettes[0]);
+    func_020783d4(&bgPalettes[1]);
+    func_0207a5f0(&objVram[0]);
+    func_0207a5f0(&objVram[1]);
+    delete[] canvasChars;
+    delete[] canvasScreen;
+    canvasChars = 0;
+    canvasScreen = 0;
+    delete bitmapBgs[0];
+    delete bitmapBgs[1];
+    bitmapBgs[0] = 0;
+    bitmapBgs[1] = 0;
 
     int mainChar = 0;
     int subChar = 0;
@@ -1241,18 +1256,18 @@ void GraphicsManager::vf2(int mode) {
     BOOL flag = FALSE;
     GXBGScrSizeText scrSize[2][4];
     GXBGScrBase scrBase[2][4];
-    unk_77C = 0x80000;
-    unk_780 = 0x20000;
-    unk_778 = 0x10000;
-    unk_90E = 0;
-    unk_788 = 60;
+    texVramSize = 0x80000;
+    tex4x4VramSize = 0x20000;
+    plttVramSize = 0x10000;
+    waitForVBlank = 0;
+    framesSinceUnderflow = 60;
     unk_90C = 0;
     unk_90D = 0;
-    unk_8E6[0] = 0;
-    unk_8E6[1] = 0;
-    unk_8E4[0] = 0;
-    unk_8E4[1] = 0;
-    unk_7B4 = 0;
+    extendedBg[0] = 0;
+    extendedBg[1] = 0;
+    wideTextMap[0] = 0;
+    wideTextMap[1] = 0;
+    captureEnabled = 0;
     scrSize[0][1] = (GXBGScrSizeText)0;
     scrSize[0][2] = (GXBGScrSizeText)1;
     scrSize[0][3] = (GXBGScrSizeText)1;
@@ -1281,7 +1296,7 @@ void GraphicsManager::vf2(int mode) {
         GX_SetBankForSubOBJ(GX_VRAM_SUB_OBJ_128_D);
         GX_SetBankForSubBG(GX_VRAM_SUB_BG_128_C);
         mainObjSize = 0;
-        unk_77C = unk_780 = unk_778 = 0;
+        texVramSize = tex4x4VramSize = plttVramSize = 0;
         mainBgSize = 0;
         subObjSize = 0x10000;
         subBgSize = 0x10000;
@@ -1299,15 +1314,15 @@ void GraphicsManager::vf2(int mode) {
         GXS_SetGraphicsMode(GX_BGMODE_0);
         G2S_SetBG0Priority(2);
         G2S_SetBG2Priority(1);
-        unk_77C = 0x60000;
+        texVramSize = 0x60000;
         subObjSize = 0x20000;
-        unk_780 = 0x20000;
-        unk_778 = 0x10000;
+        tex4x4VramSize = 0x20000;
+        plttVramSize = 0x10000;
         mainBgSize = 0x3000;
         mainObjSize = 0x4000;
         subBgSize = 0x2000;
         subChar = 0;
-        unk_8E4[0] = 0;
+        wideTextMap[0] = 0;
         scrSize[0][1] = (GXBGScrSizeText)0;
         scrSize[0][2] = (GXBGScrSizeText)0;
         scrSize[0][3] = (GXBGScrSizeText)0;
@@ -1339,15 +1354,15 @@ void GraphicsManager::vf2(int mode) {
         G2_SetBG1Priority(0);
         G2_SetBG2Priority(1);
         OS_WaitVBlankIntr();
-        unk_77C = 0x60000;
+        texVramSize = 0x60000;
         subObjSize = 0x20000;
-        unk_780 = 0x20000;
-        unk_778 = 0x10000;
+        tex4x4VramSize = 0x20000;
+        plttVramSize = 0x10000;
         mainBgSize = 0x3000;
         mainObjSize = 0x4000;
         subBgSize = 0x1800;
         subChar = 0;
-        unk_8E4[0] = 0;
+        wideTextMap[0] = 0;
         scrSize[0][1] = (GXBGScrSizeText)0;
         scrSize[0][2] = (GXBGScrSizeText)0;
         scrSize[0][3] = (GXBGScrSizeText)0;
@@ -1383,17 +1398,17 @@ void GraphicsManager::vf2(int mode) {
         scrBase[1][2] = (GXBGScrBase)28;
         scrBase[1][3] = (GXBGScrBase)30;
         scrSize[0][1] = (GXBGScrSizeText)1;
-        unk_8E4[0] = 1;
+        wideTextMap[0] = 1;
         scrBase[0][1] = (GXBGScrBase)6;
         scrBase[0][2] = (GXBGScrBase)6;
         scrBase[0][3] = (GXBGScrBase)6;
         subChar = 7;
-        unk_8E6[1] = 1;
-        unk_8E4[0] = 1;
-        unk_8E4[1] = 1;
-        unk_77C = 0x40000;
-        unk_780 = 0x10000;
-        unk_778 = 0x10000;
+        extendedBg[1] = 1;
+        wideTextMap[0] = 1;
+        wideTextMap[1] = 1;
+        texVramSize = 0x40000;
+        tex4x4VramSize = 0x10000;
+        plttVramSize = 0x10000;
         mainBgSize = 0x3000;
         mainObjSize = 0x4000;
         subBgSize = 0x4000;
@@ -1427,14 +1442,14 @@ void GraphicsManager::vf2(int mode) {
         scrBase[0][3] = (GXBGScrBase)30;
         subChar = 7;
         mainChar = 7;
-        unk_90E = 1;
-        unk_8E6[0] = 1;
-        unk_8E6[1] = 1;
-        unk_8E4[0] = 1;
-        unk_8E4[1] = 1;
-        unk_77C = 0;
-        unk_780 = 0;
-        unk_778 = 0x8000;
+        waitForVBlank = 1;
+        extendedBg[0] = 1;
+        extendedBg[1] = 1;
+        wideTextMap[0] = 1;
+        wideTextMap[1] = 1;
+        texVramSize = 0;
+        tex4x4VramSize = 0;
+        plttVramSize = 0x8000;
         mainBgSize = 0x4000;
         mainObjSize = 0x20000;
         subBgSize = mainBgSize;
@@ -1460,12 +1475,12 @@ void GraphicsManager::vf2(int mode) {
         scrBase[1][3] = (GXBGScrBase)30;
         scrSize[0][1] = (GXBGScrSizeText)1;
         subChar = 7;
-        unk_8E6[1] = 1;
-        unk_8E4[0] = 1;
-        unk_8E4[1] = 1;
-        unk_77C = 0x40000;
-        unk_780 = 0x10000;
-        unk_778 = 0x10000;
+        extendedBg[1] = 1;
+        wideTextMap[0] = 1;
+        wideTextMap[1] = 1;
+        texVramSize = 0x40000;
+        tex4x4VramSize = 0x10000;
+        plttVramSize = 0x10000;
         mainBgSize = 0;
         mainObjSize = 0x8000;
         subBgSize = 0x4000;
@@ -1491,17 +1506,17 @@ void GraphicsManager::vf2(int mode) {
         scrBase[1][1] = (GXBGScrBase)18;
         scrBase[1][2] = (GXBGScrBase)20;
         scrBase[1][3] = (GXBGScrBase)22;
-        unk_8E8 = new u8[0x20000];
-        unk_8EC = new u16[0x1000];
-        MI_CpuClearFast(unk_8E8, 0x20000);
-        MI_CpuClearFast(unk_8EC, 0x2000);
+        canvasChars = new u8[0x20000];
+        canvasScreen = new u16[0x1000];
+        MI_CpuClearFast(canvasChars, 0x20000);
+        MI_CpuClearFast(canvasScreen, 0x2000);
         flag = TRUE;
-        unk_8E4[0] = 1;
+        wideTextMap[0] = 1;
         scrSize[0][1] = (GXBGScrSizeText)1;
         scrBase[0][1] = (GXBGScrBase)22;
-        unk_77C = 0x40000;
-        unk_780 = 0x10000;
-        unk_778 = 0x8000;
+        texVramSize = 0x40000;
+        tex4x4VramSize = 0x10000;
+        plttVramSize = 0x8000;
         mainBgSize = 0xc800;
         mainObjSize = 0x4000;
         subBgSize = 0x1c000;
@@ -1519,14 +1534,14 @@ void GraphicsManager::vf2(int mode) {
     G2_BG3Mosaic(FALSE);
     G2_SetBG1Control(scrSize[0][1], GX_BG_COLORMODE_16, scrBase[0][1],
                      (GXBGCharBase)mainChar, GX_BG_EXTPLTT_01);
-    if (unk_8E6[0]) {
+    if (extendedBg[0]) {
         G2_SetBG2Control256x16Pltt((GXBGScrSize256x16Pltt)scrSize[0][2], GX_BG_AREAOVER_REPEAT,
                                    scrBase[0][2], GX_BG_CHARBASE_0x00000);
     } else {
         G2_SetBG2ControlText(scrSize[0][2], GX_BG_COLORMODE_16, scrBase[0][2],
                              (GXBGCharBase)mainChar);
     }
-    if (unk_8E6[0]) {
+    if (extendedBg[0]) {
         G2_SetBG3Control256x16Pltt((GXBGScrSize256x16Pltt)scrSize[0][3], GX_BG_AREAOVER_REPEAT,
                                    scrBase[0][3], GX_BG_CHARBASE_0x10000);
     } else if (unk_90D) {
@@ -1540,14 +1555,14 @@ void GraphicsManager::vf2(int mode) {
     G2S_BG1Mosaic(FALSE);
     G2S_BG2Mosaic(FALSE);
     G2S_BG3Mosaic(FALSE);
-    // [vf2] written out: G2S_SetBG0Control (inline, parameters loaded first) gives other registers here
+    // [setDisplayMode] written out: G2S_SetBG0Control (inline, parameters loaded first) gives other registers here
     reg_G2S_DB_BG0CNT = (u16)((reg_G2S_DB_BG0CNT & (REG_G2S_DB_BG0CNT_PRIORITY_MASK | REG_G2S_DB_BG0CNT_MOSAIC_MASK)) |
                               (scrSize[1][0] << REG_G2S_DB_BG0CNT_SCREENSIZE_SHIFT) |
                               (scrBase[1][0] << REG_G2S_DB_BG0CNT_SCREENBASE_SHIFT) |
                               (subChar << REG_G2S_DB_BG0CNT_CHARBASE_SHIFT));
     G2S_SetBG1Control(scrSize[1][1], GX_BG_COLORMODE_16, scrBase[1][1],
                       (GXBGCharBase)subChar, GX_BG_EXTPLTT_01);
-    if (unk_8E6[1]) {
+    if (extendedBg[1]) {
         G2S_SetBG2Control256x16Pltt((GXBGScrSize256x16Pltt)scrSize[1][2], GX_BG_AREAOVER_REPEAT,
                                     scrBase[1][2], GX_BG_CHARBASE_0x00000);
     } else if (unk_90C) {
@@ -1557,7 +1572,7 @@ void GraphicsManager::vf2(int mode) {
         G2S_SetBG2ControlText(scrSize[1][2], GX_BG_COLORMODE_16, scrBase[1][2],
                               (GXBGCharBase)subChar);
     }
-    if (unk_8E6[1]) {
+    if (extendedBg[1]) {
         G2S_SetBG3Control256x16Pltt((GXBGScrSize256x16Pltt)scrSize[1][3], GX_BG_AREAOVER_REPEAT,
                                     scrBase[1][3], GX_BG_CHARBASE_0x10000);
     } else if (flag) {
@@ -1573,31 +1588,31 @@ void GraphicsManager::vf2(int mode) {
     if (subBgSize > 0x8000) {
         subBgSize = 0x8000;
     }
-    func_02077b94(&unk_4BC[0], 0, (void*)(HW_BG_VRAM + mainChar * 0x4000), mainBgSize, 32, 1);
-    func_02077b94(&unk_4BC[1], 1, (void*)(HW_DB_BG_VRAM + subChar * 0x4000), subBgSize, 32, 1);
+    func_02077b94(&charAreas[0], 0, (void*)(HW_BG_VRAM + mainChar * 0x4000), mainBgSize, 32, 1);
+    func_02077b94(&charAreas[1], 1, (void*)(HW_DB_BG_VRAM + subChar * 0x4000), subBgSize, 32, 1);
     for (int i = 0; i < 4; i++) {
-        unk_5DC[i] = &unk_4BC[0];
-        unk_5EC[i] = &unk_4BC[1];
+        mainCharAreas[i] = &charAreas[0];
+        subCharAreas[i] = &charAreas[1];
     }
     if (unk_90D) {
-        func_02077b94(&unk_4BC[2], 0, (void*)(HW_BG_VRAM + 0x10000), 0x8000, 32, 1);
-        unk_5DC[3] = &unk_4BC[2];
-    } else if (unk_8E6[0]) {
-        func_02077b94(&unk_4BC[2], 0, (void*)HW_BG_VRAM, 0xc000, 64, 0);
-        func_02077b94(&unk_4BC[3], 0, (void*)(HW_BG_VRAM + 0x10000), 0xc000, 64, 0);
-        unk_5DC[2] = &unk_4BC[2];
-        unk_5DC[3] = &unk_4BC[3];
-        unk_904[0] = new (extendedMapContextPool) Visual2dTileMapContextExtended(2);
+        func_02077b94(&charAreas[2], 0, (void*)(HW_BG_VRAM + 0x10000), 0x8000, 32, 1);
+        mainCharAreas[3] = &charAreas[2];
+    } else if (extendedBg[0]) {
+        func_02077b94(&charAreas[2], 0, (void*)HW_BG_VRAM, 0xc000, 64, 0);
+        func_02077b94(&charAreas[3], 0, (void*)(HW_BG_VRAM + 0x10000), 0xc000, 64, 0);
+        mainCharAreas[2] = &charAreas[2];
+        mainCharAreas[3] = &charAreas[3];
+        bitmapBgs[0] = new (extendedMapContextPool) Visual2dTileMapContextExtended(2);
     }
     if (unk_90C) {
-        func_02077b94(&unk_4BC[4], 1, (void*)(HW_DB_BG_VRAM + 0x4000), 0x8000, 32, 1);
-        unk_5EC[2] = &unk_4BC[4];
-    } else if (unk_8E6[1]) {
-        func_02077b94(&unk_4BC[4], 1, (void*)HW_DB_BG_VRAM, 0xc000, 64, 0);
-        func_02077b94(&unk_4BC[5], 1, (void*)(HW_DB_BG_VRAM + 0x10000), 0xc000, 64, 0);
-        unk_5EC[2] = &unk_4BC[4];
-        unk_5EC[3] = &unk_4BC[5];
-        unk_904[1] = new (extendedMapContextPool) Visual2dTileMapContextExtended(6);
+        func_02077b94(&charAreas[4], 1, (void*)(HW_DB_BG_VRAM + 0x4000), 0x8000, 32, 1);
+        subCharAreas[2] = &charAreas[4];
+    } else if (extendedBg[1]) {
+        func_02077b94(&charAreas[4], 1, (void*)HW_DB_BG_VRAM, 0xc000, 64, 0);
+        func_02077b94(&charAreas[5], 1, (void*)(HW_DB_BG_VRAM + 0x10000), 0xc000, 64, 0);
+        subCharAreas[2] = &charAreas[4];
+        subCharAreas[3] = &charAreas[5];
+        bitmapBgs[1] = new (extendedMapContextPool) Visual2dTileMapContextExtended(6);
     }
     GX_SetOBJVRamModeChar(mainObjSize > 0x10000 ? GX_OBJVRAMMODE_CHAR_1D_128K
                           : mainObjSize > 0x8000 ? GX_OBJVRAMMODE_CHAR_1D_64K
@@ -1607,89 +1622,89 @@ void GraphicsManager::vf2(int mode) {
                                                  : GX_OBJVRAMMODE_CHAR_1D_32K);
     objCharShift[0] = mainObjSize > 0x10000 ? 2 : mainObjSize > 0x8000 ? 1 : 0;
     objCharShift[1] = subObjSize > 0x10000 ? 2 : subObjSize > 0x8000 ? 1 : 0;
-    func_0207a600(&unk_710[0], (void*)HW_OBJ_VRAM, mainObjSize, 0);
-    func_0207a600(&unk_710[1], (void*)HW_DB_OBJ_VRAM, subObjSize, 1);
-    func_020783e0(&unk_294[0], (void*)HW_BG_PLTT);
-    func_020783e0(&unk_294[1], (void*)HW_DB_BG_PLTT);
-    func_020783e0(&unk_06C[0], (void*)HW_OBJ_PLTT);
-    func_020783e0(&unk_06C[1], (void*)HW_DB_OBJ_PLTT);
-    if (unk_77C != 0) {
+    func_0207a600(&objVram[0], (void*)HW_OBJ_VRAM, mainObjSize, 0);
+    func_0207a600(&objVram[1], (void*)HW_DB_OBJ_VRAM, subObjSize, 1);
+    func_020783e0(&bgPalettes[0], (void*)HW_BG_PLTT);
+    func_020783e0(&bgPalettes[1], (void*)HW_DB_BG_PLTT);
+    func_020783e0(&objPalettes[0], (void*)HW_OBJ_PLTT);
+    func_020783e0(&objPalettes[1], (void*)HW_DB_OBJ_PLTT);
+    if (texVramSize != 0) {
         u32 size = NNS_GfdGetLnkTexVramManagerWorkSize(128);
-        unk_74C = new u8[size];
-        NNS_GfdInitLnkTexVramManager(unk_77C, unk_780, unk_74C, size, TRUE);
+        texVramWork = new u8[size];
+        NNS_GfdInitLnkTexVramManager(texVramSize, tex4x4VramSize, texVramWork, size, TRUE);
     }
-    if (unk_778 != 0) {
+    if (plttVramSize != 0) {
         u32 size = NNS_GfdGetLnkTexVramManagerWorkSize(128);
-        unk_750 = new u8[size];
-        NNS_GfdInitLnkPlttVramManager(unk_778, unk_750, size, TRUE);
+        plttVramWork = new u8[size];
+        NNS_GfdInitLnkPlttVramManager(plttVramSize, plttVramWork, size, TRUE);
     }
-    func_020498cc();
+    setupTextLayer();
     if (mode == 6) {
-        vf58();
+        clearCanvas();
     }
     MtxFx22 mtx;
     mtx._00 = FX32_ONE;
     mtx._01 = 0;
     mtx._10 = 0;
     mtx._11 = FX32_ONE;
-    if (unk_8E6[0]) {
+    if (extendedBg[0]) {
         G2_SetBG2Affine(&mtx, 0, 0, 0, 0);
         G2_SetBG3Affine(&mtx, 0, 0, 0, 0);
     }
-    if (unk_8E6[1]) {
+    if (extendedBg[1]) {
         G2S_SetBG2Affine(&mtx, 0, 0, 0, 0);
         G2S_SetBG3Affine(&mtx, 0, 0, 0, 0);
     }
     GX_SetVisiblePlane(GX_PLANEMASK_BG0 | GX_PLANEMASK_BG1 | GX_PLANEMASK_OBJ);
     GXS_SetVisiblePlane(subPlanes);
     func_02077290(0);
-    unk_748 = mode;
+    displayMode = mode;
 }
 
-void GraphicsManager::vf48(u32 i, u8 a, Unk_020dd464_7B8 b, Unk_020dd464_7B8 c, Unk_020dd464_7B8 d) {
+void GraphicsManager::setMaterialColors(u32 i, u8 a, FxColor b, FxColor c, FxColor d) {
     if (i <= 3) {
-        unk_7B8[i] = b;
-        unk_7F8[i] = c;
-        unk_838[i] = d;
-        unk_878[i] = a;
+        materialAmbient[i] = b;
+        materialDiffuse[i] = c;
+        materialSpecular[i] = d;
+        materialLights[i] = a;
     }
 }
 
-u8 GraphicsManager::func_02049bd8(u32 i, Unk_020dd464_7B8* a, Unk_020dd464_7B8* b, Unk_020dd464_7B8* c) {
+u8 GraphicsManager::getMaterialColors(u32 i, FxColor* a, FxColor* b, FxColor* c) {
     if (i > 3) {
         return 0;
     }
-    *a = unk_7B8[i];
-    *b = unk_7F8[i];
-    *c = unk_838[i];
-    return unk_878[i];
+    *a = materialAmbient[i];
+    *b = materialDiffuse[i];
+    *c = materialSpecular[i];
+    return materialLights[i];
 }
 
-void GraphicsManager::vf49(u32 a, Unk_020dd464_7B8 color, s32 b, int c) {
+void GraphicsManager::setFog(u32 a, FxColor color, s32 b, int c) {
     G3X_SetFogColor(GX_RGB(color.unk_00 / 0x84, color.unk_04 / 0x84, color.unk_08 / 0x84), 0);
-    unk_8A4 = a;
-    unk_89C = b;
-    unk_8A0 = c;
+    fogEnabled = a;
+    fogSlope = b;
+    fogOffset = c;
 }
 
-void GraphicsManager::func_020499d8() {
-    if (unk_730 != 0) {
+void GraphicsManager::loadFont() {
+    if (fontScreen != 0) {
         return;
     }
-    unk_730 = new MapScreen();
-    unk_734 = new MapCharacters();
-    unk_738 = new MapPalette();
-    unk_730->func_020714c8(0x20, 0x20);
-    unk_734->func_0207197c((void*)data_020ddfd8);
-    unk_738->func_02070f2c(data_020ddfd4);
-    unk_73C = (u32)unk_730->unk_18.unk_1C;
-    unk_740 = unk_734->unk_18->unk_14;
-    unk_744 = (u32)unk_738->unk_18->unk_0C;
-    MI_CpuClearFast(data_020f46c0, sizeof(data_020f46c0));
-    MI_CpuClearFast(data_020f36c0, sizeof(data_020f36c0));
+    fontScreen = new MapScreen();
+    font = new MapCharacters();
+    fontPalette = new MapPalette();
+    fontScreen->func_020714c8(0x20, 0x20);
+    font->func_0207197c((void*)fontNcgr);
+    fontPalette->func_02070f2c(fontNclr);
+    unk_73C = (u32)fontScreen->unk_18.unk_1C;
+    unk_740 = font->unk_18->unk_14;
+    unk_744 = (u32)fontPalette->unk_18->unk_0C;
+    MI_CpuClearFast(mainTextMap, sizeof(mainTextMap));
+    MI_CpuClearFast(subTextMap, sizeof(subTextMap));
 }
 
-void GraphicsManager::func_020498cc() {
+void GraphicsManager::setupTextLayer() {
     for (int i = 0; i < 16; i++) {
         unk_688[0][i] = -1;
         unk_688[1][i] = -1;
@@ -1697,18 +1712,18 @@ void GraphicsManager::func_020498cc() {
         unk_608[1][i] = 0;
     }
     for (int j = 0; j < 2; j++) {
-        s32 n = func_02078394(&unk_294[j], unk_738, 7, 0);
+        s32 n = func_02078394(&bgPalettes[j], fontPalette, 7, 0);
         if (n != -1) {
-            unk_738->unk_24[j][7] = n;
+            fontPalette->unk_24[j][7] = n;
             unk_688[j][n] = 7;
             unk_608[j][7] = 1;
-            func_020782bc(&unk_294[j], n);
+            func_020782bc(&bgPalettes[j], n);
         }
     }
     for (int k = 0; k < 2; k++) {
-        Unk_02077d68* p = k != 0 ? unk_5EC[1] : unk_5DC[1];
-        for (u32 n = 0; n < Unk_020da150_T<int>::n; n++) {
-            func_02077ae0(p, unk_734, n);
+        Unk_02077d68* p = k != 0 ? subCharAreas[1] : mainCharAreas[1];
+        for (u32 n = 0; n < GlyphCount<int>::n; n++) {
+            func_02077ae0(p, font, n);
         }
     }
     G2_SetBG1Offset(0, 0);
@@ -1716,15 +1731,15 @@ void GraphicsManager::func_020498cc() {
     *(u16*)HW_DB_BG_PLTT = 0x7fff;
 }
 
-void GraphicsManager::vf27(int a) {
+void GraphicsManager::clearMainText(int a) {
     int row;
     int col;
     u16* p;
     for (row = 0; row < 24; row++) {
         if (a != 0) {
-            p = data_020f46c0[row + 32];
+            p = mainTextMap[row + 32];
         } else {
-            p = data_020f46c0[row];
+            p = mainTextMap[row];
         }
         for (col = 0; col < 32; col++) {
             *p++ = 0;
@@ -1732,15 +1747,15 @@ void GraphicsManager::vf27(int a) {
     }
 }
 
-void GraphicsManager::vf28(int a) {
+void GraphicsManager::clearSubText(int a) {
     int row;
     int col;
     u16* p;
     for (row = 0; row < 24; row++) {
         if (a != 0) {
-            p = data_020f36c0[row + 32];
+            p = subTextMap[row + 32];
         } else {
-            p = data_020f36c0[row];
+            p = subTextMap[row];
         }
         for (col = 0; col < 32; col++) {
             *p++ = 0;
@@ -1748,28 +1763,28 @@ void GraphicsManager::vf28(int a) {
     }
 }
 
-// vf29 and vf30 (screens 0 and 1) share this code.
-inline void GraphicsManager::func_02049744_inl(int s, int a) {
-    Unk_0207841c* p = &unk_294[s];
+// loadMainTextColors and loadSubTextColors (screens 0 and 1) share this code.
+inline void GraphicsManager::loadTextColors(int s, int a) {
+    Unk_0207841c* p = &bgPalettes[s];
     for (int i = 0; i < 4; i++) {
         if (a != 0) {
-            unk_78C[s][i] = func_02078394(p, unk_738, i, 0);
-            if (unk_78C[s][i] != -1) {
-                MIi_CpuCopy16((void*)(data_020ddfd4 + 0x28 + (i + 1) * 0x10),
-                              (u8*)p->unk_108 + unk_78C[s][i] * 0x20, 0x10);
+            textColorPalettes[s][i] = func_02078394(p, fontPalette, i, 0);
+            if (textColorPalettes[s][i] != -1) {
+                MIi_CpuCopy16((void*)(fontNclr + 0x28 + (i + 1) * 0x10),
+                              (u8*)p->unk_108 + textColorPalettes[s][i] * 0x20, 0x10);
             }
-        } else if (unk_78C[s][i] != -1) {
-            func_020782bc(p, unk_78C[s][i]);
+        } else if (textColorPalettes[s][i] != -1) {
+            func_020782bc(p, textColorPalettes[s][i]);
         }
     }
 }
 
-void GraphicsManager::vf29(int a) {
-    func_02049744_inl(0, a);
+void GraphicsManager::loadMainTextColors(int a) {
+    loadTextColors(0, a);
 }
 
-void GraphicsManager::vf30(int a) {
-    func_02049744_inl(1, a);
+void GraphicsManager::loadSubTextColors(int a) {
+    loadTextColors(1, a);
 }
 
 // ======== 0x02049684 .. 0x020485b0 ========
@@ -1783,22 +1798,22 @@ void GraphicsManager::printMain(int x, int y, int color, const char* fmt, ...) {
     if (color < 0) {
         pal = -1 - color;
     } else {
-        color %= unk_7AC;
-        pal = unk_78C[0][color] & 15;
+        color %= mainTextColorCount;
+        pal = textColorPalettes[0][color] & 15;
     }
     for (const char* p = buf; *p != 0; p++) {
-        u32 g = func_0204e580(p[0]);
-        data_020f46c0[y][x] = (u16)(pal << 12) | unk_734->unk_20[0][g];
+        u32 g = charToGlyph(p[0]);
+        mainTextMap[y][x] = (u16)(pal << 12) | font->unk_20[0][g];
         if (++x >= 0x100) {
             break;
         }
     }
-    if (unk_A14) {
-        func_02049140();
+    if (scrollTextActive) {
+        flushTextMaps();
     }
 }
 
-void GraphicsManager::vf17(int x, int y, int color, const char* fmt, ...) {
+void GraphicsManager::printMainRight(int x, int y, int color, const char* fmt, ...) {
     char buf[33];
     va_list va;
     va_start(va, fmt);
@@ -1807,13 +1822,13 @@ void GraphicsManager::vf17(int x, int y, int color, const char* fmt, ...) {
     if (color < 0) {
         pal = -1 - color;
     } else {
-        color %= unk_7AC;
-        pal = unk_78C[0][color] & 15;
+        color %= mainTextColorCount;
+        pal = textColorPalettes[0][color] & 15;
     }
     y += 32;
     for (const char* p = buf; *p != 0; p++) {
-        u32 g = func_0204e580(p[0]);
-        data_020f46c0[y][x] = (u16)(pal << 12) | unk_734->unk_20[0][g];
+        u32 g = charToGlyph(p[0]);
+        mainTextMap[y][x] = (u16)(pal << 12) | font->unk_20[0][g];
         if (++x >= 0x100) {
             break;
         }
@@ -1829,19 +1844,19 @@ void GraphicsManager::printSub(int x, int y, int color, const char* fmt, ...) {
     if (color < 0) {
         pal = -1 - color;
     } else {
-        color %= unk_7B0;
-        pal = unk_78C[1][color] & 15;
+        color %= subTextColorCount;
+        pal = textColorPalettes[1][color] & 15;
     }
     for (const char* p = buf; *p != 0; p++) {
-        u32 g = func_0204e580(p[0]);
-        data_020f36c0[y][x] = (u16)(pal << 12) | unk_734->unk_20[1][g];
+        u32 g = charToGlyph(p[0]);
+        subTextMap[y][x] = (u16)(pal << 12) | font->unk_20[1][g];
         if (++x >= 0x100) {
             break;
         }
     }
 }
 
-void GraphicsManager::vf19(int x, int y, int color, const char* fmt, ...) {
+void GraphicsManager::printSubRight(int x, int y, int color, const char* fmt, ...) {
     char buf[33];
     va_list va;
     va_start(va, fmt);
@@ -1850,13 +1865,13 @@ void GraphicsManager::vf19(int x, int y, int color, const char* fmt, ...) {
     if (color < 0) {
         pal = -1 - color;
     } else {
-        color %= unk_7B0;
-        pal = unk_78C[1][color] & 15;
+        color %= subTextColorCount;
+        pal = textColorPalettes[1][color] & 15;
     }
     y += 32;
     for (const char* p = buf; *p != 0; p++) {
-        u32 g = func_0204e580(p[0]);
-        data_020f36c0[y][x] = (u16)(pal << 12) | unk_734->unk_20[1][g];
+        u32 g = charToGlyph(p[0]);
+        subTextMap[y][x] = (u16)(pal << 12) | font->unk_20[1][g];
         if (++x >= 0x100) {
             break;
         }
@@ -1866,18 +1881,18 @@ void GraphicsManager::vf19(int x, int y, int color, const char* fmt, ...) {
 void GraphicsManager::setTextColor(u32 color, int sel) {
     Unk_02077d68* t;
     if (sel) {
-        t = unk_5EC[1];
+        t = subCharAreas[1];
     } else {
-        t = unk_5DC[1];
+        t = mainCharAreas[1];
     }
-    u8* buf = unk_734->unk_18->unk_14;
+    u8* buf = font->unk_18->unk_14;
     u8* dst = t->unk_20;
     u8 lo = color & 15;
     u8 hi = lo << 4;
     u8 both = hi | lo;
     u8* p = buf;
     u32 size;
-    u32 n = Unk_020da150_T<int>::n;
+    u32 n = GlyphCount<int>::n;
     size = n * 32;
     for (u32 i = 0; i < size; p++, i++) {
         u8 b = *p;
@@ -1896,7 +1911,7 @@ void GraphicsManager::setTextColor(u32 color, int sel) {
     }
     DC_FlushRange(buf, size);
     for (u32 i = 0; i < n; i++) {
-        MI_DmaCopy16(3, buf, dst + unk_734->unk_20[sel][(u16)i] * 32, 32);
+        MI_DmaCopy16(3, buf, dst + font->unk_20[sel][(u16)i] * 32, 32);
         buf += 32;
     }
 }
@@ -1919,45 +1934,45 @@ void GraphicsManager::printSubCentered(int y, int color, const char* fmt, ...) {
     printSub(16 - (len >> 1), y, color, buf);
 }
 
-void GraphicsManager::vf23(s32 a, s32 b) {
-    unk_8D0[0] = 1;
-    unk_8D4 = a;
-    unk_8D8 = b;
+void GraphicsManager::setMainTextScroll(s32 a, s32 b) {
+    textScrollPending[0] = 1;
+    mainTextScrollX = a;
+    mainTextScrollY = b;
 }
 
-void GraphicsManager::vf24(s32 a, s32 b) {
-    unk_8D0[1] = 1;
-    unk_8DC = a;
-    unk_8E0 = b;
+void GraphicsManager::setSubTextScroll(s32 a, s32 b) {
+    textScrollPending[1] = 1;
+    subTextScrollX = a;
+    subTextScrollY = b;
 }
 
-void GraphicsManager::func_02049140() {
-    if ((GX_GetVisiblePlane() & GX_PLANEMASK_BG1) && unk_748 != 7 && unk_748 != 5) {
-        if (unk_8D0[0]) {
-            unk_8D0[0] = 0;
-            *(vu32*)0x4000014 = (unk_8D4 & 0xffff) | (unk_8D8 << 16);
-            DC_FlushRange(data_020f46c0, (unk_8E4[0] ? 4 : 2) << 10);
-            GX_LoadBG1Scr(data_020f46c0, 0, (unk_8E4[0] ? 4 : 2) << 10);
+void GraphicsManager::flushTextMaps() {
+    if ((GX_GetVisiblePlane() & GX_PLANEMASK_BG1) && displayMode != 7 && displayMode != 5) {
+        if (textScrollPending[0]) {
+            textScrollPending[0] = 0;
+            *(vu32*)0x4000014 = (mainTextScrollX & 0xffff) | (mainTextScrollY << 16);
+            DC_FlushRange(mainTextMap, (wideTextMap[0] ? 4 : 2) << 10);
+            GX_LoadBG1Scr(mainTextMap, 0, (wideTextMap[0] ? 4 : 2) << 10);
         } else {
-            DC_FlushRange(data_020f46c0, (unk_8E4[0] ? 4 : 2) << 10);
-            GX_LoadBG1Scr(data_020f46c0, 0, (unk_8E4[0] ? 4 : 2) << 10);
+            DC_FlushRange(mainTextMap, (wideTextMap[0] ? 4 : 2) << 10);
+            GX_LoadBG1Scr(mainTextMap, 0, (wideTextMap[0] ? 4 : 2) << 10);
         }
-        if (unk_014[0]) {
-            vf27(0);
+        if (autoClearText[0]) {
+            clearMainText(0);
         }
     }
     if (GXS_GetVisiblePlane() & GX_PLANEMASK_BG1) {
-        if (unk_8D0[1]) {
-            unk_8D0[1] = 0;
-            *(vu32*)0x4001014 = (unk_8DC & 0xffff) | (unk_8E0 << 16);
-            DC_FlushRange(data_020f36c0, (unk_8E4[1] ? 4 : 2) << 10);
-            GXS_LoadBG1Scr(data_020f36c0, 0, (unk_8E4[1] ? 4 : 2) << 10);
+        if (textScrollPending[1]) {
+            textScrollPending[1] = 0;
+            *(vu32*)0x4001014 = (subTextScrollX & 0xffff) | (subTextScrollY << 16);
+            DC_FlushRange(subTextMap, (wideTextMap[1] ? 4 : 2) << 10);
+            GXS_LoadBG1Scr(subTextMap, 0, (wideTextMap[1] ? 4 : 2) << 10);
         } else {
-            DC_FlushRange(data_020f36c0, (unk_8E4[1] ? 4 : 2) << 10);
-            GXS_LoadBG1Scr(data_020f36c0, 0, (unk_8E4[1] ? 4 : 2) << 10);
+            DC_FlushRange(subTextMap, (wideTextMap[1] ? 4 : 2) << 10);
+            GXS_LoadBG1Scr(subTextMap, 0, (wideTextMap[1] ? 4 : 2) << 10);
         }
-        if (unk_014[1]) {
-            vf28(0);
+        if (autoClearText[1]) {
+            clearSubText(0);
         }
     }
 }
@@ -1966,40 +1981,40 @@ void GraphicsManager::setBlendAlpha(u32 a, s32 b, s32 c, s32 d, u8 sub) {
     s32 cc = c << 12;
     s32 dd = d << 12;
     if (sub) {
-        unk_8A8[1].unk_11 = 0;
-        unk_8A8[1].unk_10 = 1;
-        unk_8A8[1].unk_00 = a;
-        unk_8A8[1].unk_04 = b;
-        unk_8A8[1].unk_08 = cc / 0x6400;
-        unk_8A8[1].unk_0C = dd / 0x6400;
+        blends[1].brightnessPending = 0;
+        blends[1].alphaPending = 1;
+        blends[1].unk_00 = a;
+        blends[1].unk_04 = b;
+        blends[1].unk_08 = cc / 0x6400;
+        blends[1].unk_0C = dd / 0x6400;
     } else {
-        unk_8A8[0].unk_11 = 0;
-        unk_8A8[0].unk_10 = 1;
-        unk_8A8[0].unk_00 = a;
-        unk_8A8[0].unk_04 = b;
-        unk_8A8[0].unk_08 = cc / 0x6400;
-        unk_8A8[0].unk_0C = dd / 0x6400;
+        blends[0].brightnessPending = 0;
+        blends[0].alphaPending = 1;
+        blends[0].unk_00 = a;
+        blends[0].unk_04 = b;
+        blends[0].unk_08 = cc / 0x6400;
+        blends[0].unk_0C = dd / 0x6400;
     }
 }
 
 void GraphicsManager::setBrightness(u32 a, s32 b, BOOL sub) {
     b = (b << 4) >> 12;
     if (sub) {
-        unk_8A8[1].unk_11 = 1;
-        unk_8A8[1].unk_10 = 0;
-        unk_8A8[1].unk_00 = a;
-        unk_8A8[1].unk_04 = b;
+        blends[1].brightnessPending = 1;
+        blends[1].alphaPending = 0;
+        blends[1].unk_00 = a;
+        blends[1].unk_04 = b;
     } else {
-        unk_8A8[0].unk_11 = 1;
-        unk_8A8[0].unk_10 = 0;
-        unk_8A8[0].unk_00 = a;
-        unk_8A8[0].unk_04 = b;
+        blends[0].brightnessPending = 1;
+        blends[0].alphaPending = 0;
+        blends[0].unk_00 = a;
+        blends[0].unk_04 = b;
     }
 }
 
 void GraphicsManager::setLoadingSprites(Visual2dSprite** objs, u32 n, int mode, u8 flag) {
     for (u32 i = 0; i < n; i++) {
-        unk_87C[i] = objs[i];
+        loadingSprites[i] = objs[i];
     }
     if (n != 0) {
         G2_SetBlendBrightness(63, 16);
@@ -2011,12 +2026,12 @@ void GraphicsManager::setLoadingSprites(Visual2dSprite** objs, u32 n, int mode, 
         }
         G3_SwapBuffers(GX_SORTMODE_MANUAL, GX_BUFFERMODE_W);
         for (u32 i = 0; i < n; i++) {
-            if (unk_87C[i]) {
-                Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)unk_87C[i]->unk_0C;
+            if (loadingSprites[i]) {
+                Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)loadingSprites[i]->unk_0C;
                 if (q == 0) {
-                    q = new (spriteContextPool) Visual2dSpriteContextFast(&unk_87C[i]->cellsName, unk_87C[i]);
+                    q = new (spriteContextPool) Visual2dSpriteContextFast(&loadingSprites[i]->cellsName, loadingSprites[i]);
                 }
-                unk_87C[i]->unk_0C = (Unk_020dd5b8*)q;
+                loadingSprites[i]->unk_0C = (Unk_020dd5b8*)q;
                 q->drawSprite();
             }
         }
@@ -2165,18 +2180,18 @@ void GraphicsManager::setLoadingSprites(Visual2dSprite** objs, u32 n, int mode, 
         setLoadingAnimDma(a, b, c);
     } else {
         for (u32 i = 0; i < 8; i++) {
-            unk_87C[i] = 0;
+            loadingSprites[i] = 0;
         }
-        unk_A14 = 0;
+        scrollTextActive = 0;
         setLoadingAnimDma(0, 0, 0);
         OS_WaitVBlankIntr();
         G2_SetBlendBrightness(63, 16);
     }
 }
 
-void GraphicsManager::vf51(int i, s32 v) {
-    if (i >= 0 && i < sizeof(unk_87C) / sizeof(unk_87C[0])) {
-        Visual2dSprite* o = unk_87C[i];
+void GraphicsManager::setLoadingSpriteCell(int i, s32 v) {
+    if (i >= 0 && i < sizeof(loadingSprites) / sizeof(loadingSprites[0])) {
+        Visual2dSprite* o = loadingSprites[i];
         if (o != 0) {
             Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)o->unk_0C;
             if (q != 0) {
@@ -2188,7 +2203,7 @@ void GraphicsManager::vf51(int i, s32 v) {
     }
 }
 
-BOOL GraphicsManager::vf54(const NameId<GraphicsNames>& k, VecFx32* out) {
+BOOL GraphicsManager::getModelSize(const NameId<GraphicsNames>& k, VecFx32* out) {
     ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(k, 0);
     bool ok = h.p.ptr != 0 && h.p.ptr->loaded != 0;
     Model* o = static_cast<Model*>(h.p.ptr);
@@ -2206,15 +2221,15 @@ BOOL GraphicsManager::vf54(const NameId<GraphicsNames>& k, VecFx32* out) {
     return FALSE;
 }
 
-void GraphicsManager::vf55(Visual2dSprite* obj, u32 a) {
-    if (unk_8EC != 0) {
-        obj->getContext()->stampCell((const fx32*)a, unk_8EC, unk_8E8);
-        unk_900 = 1;
+void GraphicsManager::stampSpriteOnCanvas(Visual2dSprite* obj, u32 a) {
+    if (canvasScreen != 0) {
+        obj->getContext()->stampCell((const fx32*)a, canvasScreen, canvasChars);
+        canvasDirty = 1;
     }
 }
 
-void GraphicsManager::vf56(const VecFx32* pos) {
-    if (unk_8EC != 0) {
+void GraphicsManager::clearCanvasTile(const VecFx32* pos) {
+    if (canvasScreen != 0) {
         int base = 0;
         int x = (pos->x >> 12) / 8;
         int y = (pos->y >> 12) / 8;
@@ -2225,44 +2240,44 @@ void GraphicsManager::vf56(const VecFx32* pos) {
         } else if (y > 31) {
             base = 0x800;
         }
-        MI_CpuClearFast(unk_8E8 + (base + x % 32 + (y % 32) * 32) * 32, 32);
-        unk_900 = 1;
+        MI_CpuClearFast(canvasChars + (base + x % 32 + (y % 32) * 32) * 32, 32);
+        canvasDirty = 1;
     }
 }
 
-void GraphicsManager::vf57(const VecFx32* a, const VecFx32* b) {
-    unk_8F0 = a->x;
-    unk_8F4 = a->y;
-    if (unk_8F0 < 0) {
-        unk_8F0 = 0;
+void GraphicsManager::setCanvasScroll(const VecFx32* a, const VecFx32* b) {
+    canvasX = a->x;
+    canvasY = a->y;
+    if (canvasX < 0) {
+        canvasX = 0;
     }
-    if (unk_8F0 > 0xff000) {
-        unk_8F0 = 0xff000;
+    if (canvasX > 0xff000) {
+        canvasX = 0xff000;
     }
-    if (unk_8F4 < 0) {
-        unk_8F4 = 0;
+    if (canvasY < 0) {
+        canvasY = 0;
     }
-    if (unk_8F4 > 0xff000) {
-        unk_8F4 = 0xff000;
+    if (canvasY > 0xff000) {
+        canvasY = 0xff000;
     }
-    unk_8F8 = b->x;
-    unk_8FC = b->y;
-    unk_900 = 1;
+    canvasOffsetX = b->x;
+    canvasOffsetY = b->y;
+    canvasDirty = 1;
 }
 
-void GraphicsManager::vf58() {
+void GraphicsManager::clearCanvas() {
     GXS_SetVisiblePlane(GXS_GetVisiblePlane() | GX_PLANEMASK_BG3);
-    MI_CpuClearFast(unk_8E8, 0x20000);
-    MI_CpuClearFast(unk_8EC, 0x2000);
-    unk_900 = 1;
+    MI_CpuClearFast(canvasChars, 0x20000);
+    MI_CpuClearFast(canvasScreen, 0x2000);
+    canvasDirty = 1;
 }
 
-void GraphicsManager::func_02048714() {
-    unk_900 = 0;
-    if (unk_8E8 != 0) {
-        int px = unk_8F0 >> 12;
+void GraphicsManager::flushCanvas() {
+    canvasDirty = 0;
+    if (canvasChars != 0) {
+        int px = canvasX >> 12;
         int tx = px / 8;
-        int py = unk_8F4 >> 12;
+        int py = canvasY >> 12;
         int ty = py / 8;
         if (tx < 0) {
             tx = 0;
@@ -2270,7 +2285,7 @@ void GraphicsManager::func_02048714() {
         if (ty < 0) {
             ty = 0;
         }
-        *(vu32*)0x400101c = ((px % 8 - (unk_8F8 >> 12)) & 0xffff) | ((py % 8 - (unk_8FC >> 12)) << 16);
+        *(vu32*)0x400101c = ((px % 8 - (canvasOffsetX >> 12)) & 0xffff) | ((py % 8 - (canvasOffsetY >> 12)) << 16);
         int n = 0;
         for (int row = 0; row < 25; row++) {
             for (int col = 0; col < 32; col++) {
@@ -2285,9 +2300,9 @@ void GraphicsManager::func_02048714() {
                     base = 0x800;
                 }
                 int t = base + x % 32 + (y % 32) * 32;
-                DC_FlushRange(unk_8E8 + t * 32, 32);
-                MI_CpuCopy16(unk_8E8 + t * 32, (u8*)0x6210000 + n * 32, 32);
-                ((u16*)0x620b000)[n] = (n & 0x3ff) | (unk_8EC[t] & 0xf000);
+                DC_FlushRange(canvasChars + t * 32, 32);
+                MI_CpuCopy16(canvasChars + t * 32, (u8*)0x6210000 + n * 32, 32);
+                ((u16*)0x620b000)[n] = (n & 0x3ff) | (canvasScreen[t] & 0xf000);
                 n++;
             }
         }
@@ -2302,52 +2317,52 @@ void GraphicsManager::func_02048714() {
                 base = 0x800;
             }
             int t = base + x % 32 + (y % 32) * 32;
-            DC_FlushRange(unk_8E8 + t * 32, 32);
-            MI_CpuCopy16(unk_8E8 + t * 32, (void*)(0x6210000 + (0x32f + row) * 32), 32);
-            ((u16*)0x620b000)[0x400 + row * 32] = ((0x32f + row) & 0x3ff) | (unk_8EC[t] & 0xf000);
+            DC_FlushRange(canvasChars + t * 32, 32);
+            MI_CpuCopy16(canvasChars + t * 32, (void*)(0x6210000 + (0x32f + row) * 32), 32);
+            ((u16*)0x620b000)[0x400 + row * 32] = ((0x32f + row) & 0x3ff) | (canvasScreen[t] & 0xf000);
         }
         OS_WaitVBlankIntr();
     }
 }
 
-void GraphicsManager::vf59(Unk_020486a8_A* a, Visual2dSprite* b, u32 c, u8 d) {
+void GraphicsManager::addSpriteToMap(Unk_020486a8_A* a, Visual2dSprite* b, u32 c, u8 d) {
     addSpriteToAffineMap(a->getContext(), b->getContext(), c, d);
 }
 
-void GraphicsManager::vf60(Visual2dSprite* obj, u32 a, u32 b) {
+void GraphicsManager::drawSpriteToBitmap(Visual2dSprite* obj, u32 a, u32 b) {
     Visual2dSpriteContextFast* q = obj->getContext();
-    if (unk_904[obj->screen] != 0) {
-        func_020913ac(unk_904[obj->screen], q, a, b);
+    if (bitmapBgs[obj->screen] != 0) {
+        func_020913ac(bitmapBgs[obj->screen], q, a, b);
     }
 }
 
-void GraphicsManager::vf61(int i) {
-    if (unk_904[i] != 0) {
-        func_020915f4(unk_904[i]);
+void GraphicsManager::clearBitmap(int i) {
+    if (bitmapBgs[i] != 0) {
+        func_020915f4(bitmapBgs[i]);
     }
 }
 
-void GraphicsManager::vf62(const VecFx32* pos, u32 a, int i) {
-    if (unk_904[i] != 0) {
-        func_02091354(unk_904[i], pos->x >> 12, pos->y >> 12, a);
+void GraphicsManager::setBitmapPixel(const VecFx32* pos, u32 a, int i) {
+    if (bitmapBgs[i] != 0) {
+        func_02091354(bitmapBgs[i], pos->x >> 12, pos->y >> 12, a);
     }
 }
 
-void GraphicsManager::vf63(u32 a, u32 b, int i) {
-    if (unk_904[i] != 0) {
-        func_02091344(unk_904[i], a, b);
+void GraphicsManager::setBitmapColor(u32 a, u32 b, int i) {
+    if (bitmapBgs[i] != 0) {
+        func_02091344(bitmapBgs[i], a, b);
     }
 }
 
-int GraphicsManager::vf64(const VecFx32* pos, int i) {
-    if (unk_904[i] != 0) {
-        return func_020912f8(unk_904[i], pos->x >> 12, pos->y >> 12);
+int GraphicsManager::getBitmapPixel(const VecFx32* pos, int i) {
+    if (bitmapBgs[i] != 0) {
+        return func_020912f8(bitmapBgs[i], pos->x >> 12, pos->y >> 12);
     }
     return 0;
 }
 
 BOOL GraphicsManager::func_020485b0() {
-    if (unk_748 != 6) {
+    if (displayMode != 6) {
         return TRUE;
     }
     return FALSE;
@@ -2355,24 +2370,24 @@ BOOL GraphicsManager::func_020485b0() {
 
 // ======== 0x0204820c .. 0x02046db4 ========
 
-void GraphicsManager::vf67(u32 a, int b, const NameId<MapNames>& id, u8 sub) {
+void GraphicsManager::setLinePalette(u32 a, int b, const NameId<MapNames>& id, u8 sub) {
     if (a == 0) {
         a = 0x200;
     }
-    u16* pal = sub ? unk_294[1].unk_108 : unk_294[0].unk_108;
-    Unk_027e04b0* found = 0;
+    u16* pal = sub ? bgPalettes[1].unk_108 : bgPalettes[0].unk_108;
+    LinePaletteTransfer* found = 0;
     BOOL same = FALSE;
     for (u32 i = 0; i < 3; i++) {
-        if (a == data_027e04b0[i].unk_00 && b == data_027e04b0[i].unk_0C && data_027e04b0[i].unk_08 == pal + b * 16) {
+        if (a == linePaletteTransfers[i].line && b == linePaletteTransfers[i].paletteIndex && linePaletteTransfers[i].dst == pal + b * 16) {
             same = TRUE;
-            found = &data_027e04b0[i];
+            found = &linePaletteTransfers[i];
             break;
         }
     }
     if (found == 0) {
         for (u32 i = 0; i < 3; i++) {
-            if (data_027e04b0[i].unk_04 == 0) {
-                found = &data_027e04b0[i];
+            if (linePaletteTransfers[i].src == 0) {
+                found = &linePaletteTransfers[i];
                 break;
             }
         }
@@ -2387,76 +2402,76 @@ void GraphicsManager::vf67(u32 a, int b, const NameId<MapNames>& id, u8 sub) {
     if (p != 0) {
         if (same && p != 0 && p->unk_18 != 0) {
             state = OS_DisableInterrupts();
-            found->unk_18 = h;
-            found->unk_04 = p->unk_18->unk_0C;
-            found->unk_08 = pal + b * 16;
-            found->unk_10 = p->unk_20 << 5;
+            found->paletteHandle = h;
+            found->src = p->unk_18->unk_0C;
+            found->dst = pal + b * 16;
+            found->size = p->unk_20 << 5;
             fail = FALSE;
             OS_RestoreInterrupts(state);
         } else if (p != 0 && p->unk_18 != 0) {
-            found->unk_18 = h;
-            found->unk_04 = p->unk_18->unk_0C;
-            found->unk_08 = pal + b * 16;
-            found->unk_10 = p->unk_20 << 5;
+            found->paletteHandle = h;
+            found->src = p->unk_18->unk_0C;
+            found->dst = pal + b * 16;
+            found->size = p->unk_20 << 5;
             fail = FALSE;
         }
     }
     if (fail) {
-        found->unk_00 = 0x10000;
-        found->unk_18.reset();
-        found->unk_04 = 0;
-        found->unk_0C = -1;
-        found->unk_10 = 0;
-        found->unk_14 = 0;
+        found->line = 0x10000;
+        found->paletteHandle.reset();
+        found->src = 0;
+        found->paletteIndex = -1;
+        found->size = 0;
+        found->done = 0;
         BOOL any = FALSE;
         for (u32 i = 0; i < 3; i++) {
-            if (data_027e04b0[i].unk_04 != 0 && data_027e04b0[i].unk_00 != 0x200) {
+            if (linePaletteTransfers[i].src != 0 && linePaletteTransfers[i].line != 0x200) {
                 any = TRUE;
                 break;
             }
         }
         if (!any) {
             OS_DisableIrqMask(2);
-            unk_A31 = 0;
+            hblankEnabled = 0;
         }
         return;  // the ROM destroys h on each path
     }
-    found->unk_0C = b;
-    found->unk_00 = a;
-    if (!unk_A31 && a != 0x200) {
-        OS_SetIrqFunction(2, func_01ff95a0);
+    found->paletteIndex = b;
+    found->line = a;
+    if (!hblankEnabled && a != 0x200) {
+        OS_SetIrqFunction(2, hblankHandler);
         OS_EnableIrqMask(2);
         GX_HBlankIntr(TRUE);
-        unk_A31 = 1;
+        hblankEnabled = 1;
     }
 }
 
-void GraphicsManager::vf68() {
-    if (unk_A31) {
+void GraphicsManager::clearLinePalettes() {
+    if (hblankEnabled) {
         OS_DisableIrqMask(2);
     }
-    unk_A31 = 0;
+    hblankEnabled = 0;
     for (u32 i = 0; i < 3; i++) {
-        Unk_027e04b0& e = data_027e04b0[i];
-        e.unk_18.reset();
-        e.unk_04 = 0;
-        e.unk_08 = 0;
-        e.unk_00 = 0x10000;
-        e.unk_0C = -1;
-        e.unk_10 = 0;
-        e.unk_14 = 0;
+        LinePaletteTransfer& e = linePaletteTransfers[i];
+        e.paletteHandle.reset();
+        e.src = 0;
+        e.dst = 0;
+        e.line = 0x10000;
+        e.paletteIndex = -1;
+        e.size = 0;
+        e.done = 0;
     }
 }
 
-void GraphicsManager::vf69(BOOL sub, int start, int count, const void* src) {
+void GraphicsManager::queuePaletteCopy(BOOL sub, int start, int count, const void* src) {
     u16* dst = (sub ? (u16*)0x5000600 : (u16*)0x5000200) + start;
     OSIntrMode state = OS_DisableInterrupts();
     BOOL found = FALSE;
-    if (unk_A32) {
+    if (paletteCopiesPending) {
         for (u32 i = 0; i < 8; i++) {
-            if (unk_A34[i].unk_00 == dst) {
-                memcpy(unk_A34[i].unk_04, src, count * 2);
-                unk_A34[i].unk_24 = count * 2;
+            if (paletteCopies[i].dst == dst) {
+                memcpy(paletteCopies[i].unk_04, src, count * 2);
+                paletteCopies[i].size = count * 2;
                 found = TRUE;
                 break;
             }
@@ -2464,127 +2479,127 @@ void GraphicsManager::vf69(BOOL sub, int start, int count, const void* src) {
     }
     if (!found) {
         for (u32 i = 0; i < 8; i++) {
-            if (unk_A34[i].unk_24 == 0) {
-                memcpy(unk_A34[i].unk_04, src, count * 2);
-                unk_A34[i].unk_00 = dst;
-                unk_A34[i].unk_24 = count * 2;
+            if (paletteCopies[i].size == 0) {
+                memcpy(paletteCopies[i].unk_04, src, count * 2);
+                paletteCopies[i].dst = dst;
+                paletteCopies[i].size = count * 2;
                 break;
             }
         }
     }
-    unk_A32 = 1;
+    paletteCopiesPending = 1;
     OS_RestoreInterrupts(state);
 }
 
-void GraphicsManager::func_02047ffc() {
+void GraphicsManager::onVBlank() {
     for (u32 i = 0; i < 3; i++) {
-        Unk_027e04b0& e = data_027e04b0[i];
-        if (e.unk_00 == 0x200) {
-            MIi_CpuCopy16(e.unk_04, e.unk_08, e.unk_10);
-            e.unk_14 = 1;
+        LinePaletteTransfer& e = linePaletteTransfers[i];
+        if (e.line == 0x200) {
+            MIi_CpuCopy16(e.src, e.dst, e.size);
+            e.done = 1;
         } else {
-            e.unk_14 = 0;
+            e.done = 0;
         }
     }
-    if (unk_A32) {
+    if (paletteCopiesPending) {
         for (u32 i = 0; i < 8; i++) {
-            if (unk_A34[i].unk_24 != 0) {
-                MIi_CpuCopy16(unk_A34[i].unk_04, unk_A34[i].unk_00, unk_A34[i].unk_24);
-                unk_A34[i].unk_24 = 0;
+            if (paletteCopies[i].size != 0) {
+                MIi_CpuCopy16(paletteCopies[i].unk_04, paletteCopies[i].dst, paletteCopies[i].size);
+                paletteCopies[i].size = 0;
             }
         }
-        unk_A32 = 0;
+        paletteCopiesPending = 0;
     }
-    if (unk_A14) {
-        func_02047d30();
+    if (scrollTextActive) {
+        updateScrollingText();
     }
 }
 
-void GraphicsManager::vf65(const u8* str, s32 a, s32 b, s32 c, u8 d, s32 e) {
-    vf27(TRUE);
-    vf27(FALSE);
+void GraphicsManager::startScrollingText(const u8* str, s32 a, s32 b, s32 c, u8 d, s32 e) {
+    clearMainText(TRUE);
+    clearMainText(FALSE);
     if (str == 0 || *str == 0) {
-        unk_A14 = 0;
+        scrollTextActive = 0;
         return;
     }
-    unk_A2C = e;
-    unk_A28 = c;
-    unk_A20 = b;
-    unk_A24 = a;
-    unk_A1C = 0;
-    unk_A18 = 0x100;
-    unk_A14 = 1;
-    unk_910 = unk_914;
-    unk_A30 = d;
-    if (unk_914 != str) {
-        formatString((char*)unk_914, 0x100, "%s", str);
+    scrollTextOffsetY = e;
+    scrollTextSpeed = c;
+    scrollTextY = b;
+    scrollTextColor = a;
+    scrollTextBlanks = 0;
+    scrollTextPos = 0x100;
+    scrollTextActive = 1;
+    scrollTextNext = scrollText;
+    scrollTextLoop = d;
+    if (scrollText != str) {
+        formatString((char*)scrollText, 0x100, "%s", str);
     }
-    vf23(unk_A18, 0);
+    setMainTextScroll(scrollTextPos, 0);
     u8 buf[40];
     s8 i = 0;
     u8* p = buf;
     for (; i < 32 && *str; i++) {
         *p = *str++;
-        unk_910++;
+        scrollTextNext++;
         p++;
     }
     buf[i] = 0;
-    printMain(0, unk_A20, unk_A24, (char*)buf);
+    printMain(0, scrollTextY, scrollTextColor, (char*)buf);
 }
 
-void GraphicsManager::vf66(s32 v) { unk_A28 = v; }
+void GraphicsManager::setScrollingTextSpeed(s32 v) { scrollTextSpeed = v; }
 
-void GraphicsManager::func_02047d30() {
-    unk_A18 += unk_A28;
-    s32 r = unk_A18 % unk_A28;
+void GraphicsManager::updateScrollingText() {
+    scrollTextPos += scrollTextSpeed;
+    s32 r = scrollTextPos % scrollTextSpeed;
     if (r != 0) {
-        unk_A18 -= r;
+        scrollTextPos -= r;
     }
-    if (unk_A18 >= 0x3ff) {
-        unk_A18 = 0x1ff;
+    if (scrollTextPos >= 0x3ff) {
+        scrollTextPos = 0x1ff;
     }
-    if (unk_A18 >= 0x200 && unk_A18 < 0x300) {
-        if (unk_A18 % 8 == 0) {
-            int i = (unk_A18 - 0x200) / 8;
+    if (scrollTextPos >= 0x200 && scrollTextPos < 0x300) {
+        if (scrollTextPos % 8 == 0) {
+            int i = (scrollTextPos - 0x200) / 8;
             char c[2];
-            if (unk_910 != 0 && *unk_910 != 0) {
-                c[0] = *unk_910;
-                unk_910++;
+            if (scrollTextNext != 0 && *scrollTextNext != 0) {
+                c[0] = *scrollTextNext;
+                scrollTextNext++;
             } else {
-                unk_A1C++;
+                scrollTextBlanks++;
                 c[0] = ' ';
             }
             c[1] = 0;
-            vf17(i, unk_A20, unk_A24, c);
+            printMainRight(i, scrollTextY, scrollTextColor, c);
         }
-    } else if (unk_A18 >= 0x300 && unk_A18 % 8 == 0) {
-        int i = (unk_A18 - 0x300) / 8;
+    } else if (scrollTextPos >= 0x300 && scrollTextPos % 8 == 0) {
+        int i = (scrollTextPos - 0x300) / 8;
         char c[2];
-        if (unk_910 != 0 && *unk_910 != 0) {
-            c[0] = *unk_910;
-            unk_910++;
+        if (scrollTextNext != 0 && *scrollTextNext != 0) {
+            c[0] = *scrollTextNext;
+            scrollTextNext++;
         } else {
-            unk_A1C++;
+            scrollTextBlanks++;
             c[0] = ' ';
         }
         c[1] = 0;
-        printMain(i, unk_A20, unk_A24, c);
+        printMain(i, scrollTextY, scrollTextColor, c);
     }
-    if (unk_A1C == 33) {
-        if (unk_A30) {
-            vf65(unk_914, unk_A24, unk_A20, unk_A28, 1, unk_A2C);
+    if (scrollTextBlanks == 33) {
+        if (scrollTextLoop) {
+            startScrollingText(scrollText, scrollTextColor, scrollTextY, scrollTextSpeed, 1, scrollTextOffsetY);
         } else {
-            vf65(0, 0, 0, 0, 0, 0);
+            startScrollingText(0, 0, 0, 0, 0, 0);
         }
     }
-    vf23(unk_A18, unk_A2C);
-    func_02049140();
+    setMainTextScroll(scrollTextPos, scrollTextOffsetY);
+    flushTextMaps();
 }
 
-u8 GraphicsManager::func_02047d24(int i) { return unk_8E6[i]; }
+u8 GraphicsManager::isExtendedBg(int i) { return extendedBg[i]; }
 
 void GraphicsManager::setSpritePalette(const NameId<SpriteNames>& id, int which) {
-    Unk_0207841c& t = unk_06C[which];
+    Unk_0207841c& t = objPalettes[which];
     ResourceTable<SpritePaletteTable>::Handle h = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(id, 0);
     SpritePaletteView* o = static_cast<SpritePaletteView*>(h.p.ptr);
     if (h.p.ptr != 0) {
@@ -2607,10 +2622,10 @@ void GraphicsManager::clearSpritePalette(BOOL which) {
     }
 }
 
-void GraphicsManager::vf74(Visual2dMap* p, u32 i, u16 v) {
+void GraphicsManager::setMapColor(Visual2dMap* p, u32 i, u16 v) {
     if (p == 0) {
-        unk_294[1].unk_108[i] = v;
-        unk_294[0].unk_108[i] = v;
+        bgPalettes[1].unk_108[i] = v;
+        bgPalettes[0].unk_108[i] = v;
         return;
     }
     Visual2dTileMapContext* q = (Visual2dTileMapContext*)p->unk_0C;
@@ -2618,7 +2633,7 @@ void GraphicsManager::vf74(Visual2dMap* p, u32 i, u16 v) {
         q = new (mapContextPool) Visual2dTileMapContext(&p->unk_38, p);
         p->unk_0C = (Unk_020dd5b8*)q;
     }
-    func_0207fe4c(q, i, v);
+    setTileMapColor(q, i, v);
 }
 
 BOOL GraphicsManager::copySpritePalette(const NameId<SpriteNames>& id, void* dst, int start, int count) {
@@ -2646,33 +2661,33 @@ void GraphicsManager::vf79(const NameId<GraphicsNames>& id) {
     }
 }
 
-void GraphicsManager::vf80(Visual3d* p) {
+void GraphicsManager::makeVisual3dContext(Visual3d* p) {
     if (p != 0 && p->unk_0C == 0) {
         Visual3dContext* q = new (visual3dContextPool) Visual3dContext(p->unk_1C, p);
         p->unk_0C = (Unk_020dd5b8*)q;
     }
 }
 
-void GraphicsManager::vf78(u8 v) { unk_90E = v; }
-u8 GraphicsManager::vf77() { return unk_784; }
-BOOL GraphicsManager::vf76() { return unk_788 < 15; }
-u8 GraphicsManager::vf75() { return unk_785; }
-void GraphicsManager::vf47(u8 a, u8 b) {
-    unk_7B5 = a;
-    unk_7B6 = b;
+void GraphicsManager::setWaitForVBlank(u8 v) { waitForVBlank = v; }
+u8 GraphicsManager::hasListRamOverflow() { return listRamOverflow; }
+BOOL GraphicsManager::hadRecentUnderflow() { return framesSinceUnderflow < 15; }
+u8 GraphicsManager::hasLineBufferUnderflow() { return lineBufferUnderflow; }
+void GraphicsManager::setCaptureBlend(u8 a, u8 b) {
+    captureEva = a;
+    captureEvb = b;
 }
 
-u8 GraphicsManager::vf82() { return unk_014[1]; }
-u8 GraphicsManager::vf81() { return unk_014[0]; }
-void GraphicsManager::vf26(u8 v) { unk_014[1] = v; }
-void GraphicsManager::vf25(u8 v) { unk_014[0] = v; }
-u32 GraphicsManager::vf14() { return unk_774; }
-u32 GraphicsManager::vf13() { return unk_770; }
+u8 GraphicsManager::getAutoClearSubText() { return autoClearText[1]; }
+u8 GraphicsManager::getAutoClearMainText() { return autoClearText[0]; }
+void GraphicsManager::setAutoClearSubText(u8 v) { autoClearText[1] = v; }
+void GraphicsManager::setAutoClearMainText(u8 v) { autoClearText[0] = v; }
+u32 GraphicsManager::getVertexCount() { return vertexCount; }
+u32 GraphicsManager::getPolygonCount() { return polygonCount; }
 u32 GraphicsManager::vf12() { return unk_76C; }
 void GraphicsManager::vf11(u8 v) { unk_769 = v; }
-void GraphicsManager::vf8(u8 v) { unk_00C = v; }
-u8 GraphicsManager::vf5() { return unk_90F; }
-u32 GraphicsManager::vf3() { return unk_748; }
+void GraphicsManager::setManualSort(u8 v) { manualSort = v; }
+u8 GraphicsManager::isMainOnBottom() { return mainOnBottom; }
+u32 GraphicsManager::getDisplayMode() { return displayMode; }
 
 // 0x02046db4 (std::operator+(const string&, const char*)) and 0x02046e28 (string::replace) are not this unit's:
 // instantiating them here brings do_replace/reserve and their strings into this pool, which the ROM's (0x020dd894)

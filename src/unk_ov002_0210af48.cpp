@@ -50,7 +50,7 @@ struct ParticleSystem : virtual Unk_020065f0 {
     virtual BOOL isHidden() { return FALSE; }
 };
 
-struct VisualParticle : Unk_020578d4 {
+struct VisualParticle : Visual {
     NameId<GraphicsNames> textureName;
     Unk_0203fb84_T<ParticleSystem> system;
     s32 posX;

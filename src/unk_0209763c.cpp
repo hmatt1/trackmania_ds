@@ -54,7 +54,7 @@ Unk_02097e6c::~Unk_02097e6c() {
 }
 
 void Unk_02097e6c::enter(int arg) {
-    unk_35 = graphicsManager->vf5();
+    unk_35 = graphicsManager->isMainOnBottom();
     cardBackup->setBusy(1);
     SaveTables* tables = saveTables;
     Unk_0203fb84_T<Layer> a = application->getLayer(0);

@@ -66,7 +66,7 @@ static inline void normalizePath(char* s) {
     }
 }
 
-FileSystem::FileSystem() : Unk_0207a984(0x10) {
+FileSystem::FileSystem() : Thread(0x10) {
     currentLoad = -1;
     loading = 0;
     nextLoadId = 0;
@@ -96,9 +96,9 @@ void FileSystem::create() {
     fileSystem = fileSystemObject;
     func_0207a6e4(&data_020fc090, func_0207a784(&data_020fc090, 84, 84), 84, 84);
     func_0207a6e4(&data_020fc058, func_0207a784(&data_020fc058, 32, 32), 32, 32);
-    fileSystemObject->func_0207a928();
+    fileSystemObject->createThread();
     OS_InitMessageQueue(&loaderQueue, loaderMessages, 10);
-    fileSystemObject->func_0207a918();
+    fileSystemObject->wakeThread();
 }
 
 FileStream* FileSystem::open(const char* path, int mode) {

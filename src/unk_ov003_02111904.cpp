@@ -130,7 +130,7 @@ void FrontEndScreen::enter(int arg) {
     const char* top = topScreenBackground();
     const char* bottom = bottomScreenBackground();
     BackgroundFader* f = backgroundFader;
-    if (graphicsManager->vf5()) {
+    if (graphicsManager->isMainOnBottom()) {
         const char* t = top;
         top = bottom;
         bottom = t;
@@ -198,9 +198,9 @@ void FrontEndScreen::update(int arg) {
     Input* in = inputDevice;
     GraphicsManagerBase* gfx = graphicsManager;
     if (in->isHeld(0x200) || in->isHeld(0x100)) {
-        gfx->vf66(4);
+        gfx->setScrollingTextSpeed(4);
     } else {
-        gfx->vf66(1);
+        gfx->setScrollingTextSpeed(1);
     }
     switch (leaving) {
     case 0:

@@ -26,7 +26,7 @@ struct Unk_02047bfc_V {
 // EVIDENCE: the class of the pool mapPool, which src/unk_02070a04.cpp makes with the name "elVisual2dMap" (pool
 //   names are the pooled class's name, as "elVisual2dSprite" for Visual2dSprite); a layer element of type 3 drawn
 //   as a 2D BG map by its tile map context. Was Unk_02047bfc.
-struct Visual2dMap : Unk_020578d4 {
+struct Visual2dMap : Visual {
     typedef NameId<MapNames> H;
 
     s32 unk_14;

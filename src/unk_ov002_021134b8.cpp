@@ -200,7 +200,7 @@ struct Unk_ov002_0212e598_04a0 {
     virtual void vf10();
     virtual void vf11();
     virtual void vf12();
-    virtual s32 vf13();
+    virtual s32 getPolygonCount();  // GraphicsManager::getPolygonCount
 };
 
 struct RecordingManager {
@@ -1179,7 +1179,7 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset) {
         p->unk_2438.y = pos->y;
         p->unk_2438.z = pos->z;
     }
-    s32 t = graphicsManagerObject->vf13();
+    s32 t = graphicsManagerObject->getPolygonCount();
     if (t > 2000) {
         s32 n = 7;
         if (g->environment == 1 && g->difficulty == 0 && g->trackNumber == 3) {

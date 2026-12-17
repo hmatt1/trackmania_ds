@@ -2,7 +2,7 @@
 // a FileStream: a dsRawFile with "raw:" or when no zip is used, else a dsPackedFile of the zip), tells whether one
 // exists and its size, and loads files in the background: queueLoad queues a load and gives its id, getLoadState
 // tells its state (1 waiting, 2 loading, 3 done, 4 failed), cancelLoad cancels it. A thread of its own
-// (Unk_0207a984) does the loads; wakeLoader (called each frame) wakes it, and code it runs waits through waitForWork.
+// (Thread) does the loads; wakeLoader (called each frame) wakes it, and code it runs waits through waitForWork.
 #ifndef UNK_020F5720_H
 #define UNK_020F5720_H
 
@@ -41,9 +41,9 @@ struct FileSystemBase {
 // REVISIT: a guess. A guard object explains the unused stack word the ROM's vf6, vf7 and vf8 have (an aggregate
 // gets a slot, then lives in registers) and the unlock before each return.
 struct FileSystemLock {
-    Unk_0207a8fc* unk_00;
-    FileSystemLock(Unk_0207a8fc* m) : unk_00(m) { unk_00->func_0207a8d8(); }
-    ~FileSystemLock() { unk_00->func_0207a8c4(); }
+    Mutex* unk_00;
+    FileSystemLock(Mutex* m) : unk_00(m) { unk_00->lock(); }
+    ~FileSystemLock() { unk_00->unlock(); }
 };
 
 // An entry of the zip index's tree (8 bytes; the constructor is 0x02088b64).
@@ -431,11 +431,11 @@ struct NNSFndArchive;
 // EVIDENCE: the game's file system: open/exists/getFileSize by path over the ROM's FS ("raw:" paths) or the zip
 //   vfs.zip (unzOpen; index vfs.dat/vfs.bin), the "HRZ" archive mount, a thread that loads queued files; every
 //   resource loader opens its file through fileSystem->open. Was Unk_020f5720.
-struct FileSystem : FileSystemBase, Unk_0207a984 {
+struct FileSystem : FileSystemBase, Thread {
     Unk_02075508_List50 queuedLoads;  // EVIDENCE: queueLoad pushes, run pops. Was unk_1CCC.
     Unk_02075508_List8 loadStates;    // EVIDENCE: run's states of the loads taken; getLoadState reads. Was unk_1CE8.
-    Unk_0207a8fc queueMutex;          // EVIDENCE: locked by queueLoad/getLoadState/cancelLoad. Was unk_1D04.
-    Unk_0207a8fc unk_1D20;
+    Mutex queueMutex;          // EVIDENCE: locked by queueLoad/getLoadState/cancelLoad. Was unk_1D04.
+    Mutex unk_1D20;
     s32 currentLoad;     // EVIDENCE: the id run is loading (-1 none); cancelLoad waits on it. Was unk_1D3C.
     u8 loading;          // EVIDENCE: set by run while requests are queued; isLoading returns it. Was unk_1D40.
     s32 nextLoadId;      // EVIDENCE: queueLoad's next id (wraps after 0x800). Was unk_1D44.

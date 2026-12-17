@@ -15,7 +15,7 @@ struct Unk_ov002_021236e0_Sim : virtual Unk_020065f0 {
     u8 unk_04[0x28];
 };
 
-struct Unk_ov002_021231bc_Visual : Unk_020578d4 {
+struct Unk_ov002_021231bc_Visual : Visual {
     u8 unk_14[8];
     VecFx32 unk_1C;
 };

@@ -97,7 +97,7 @@ struct Unk_027e0bfc_Layer {
 // EVIDENCE: shows a background on a screen at once (on the layer given, or the other of its two), dropping any fade.
 //   Was func_ov003_02115b94.
 void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int layer) {
-    u32 mode = graphicsManager->vf3();
+    u32 mode = graphicsManager->getDisplayMode();
     if (bg->shown.ptr != 0 && bg->shown->unk_38 == key && o->unk_34 == mode && layer == -1) {
         bg->shown->unk_10 = 1;
         return;

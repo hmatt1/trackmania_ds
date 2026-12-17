@@ -131,7 +131,7 @@ struct CountdownDisplay {
 // src/unk_020cdfec.cpp.
 struct SplitTimeDisplay {
     Unk_0203fb84_T<Visual2dSprite> sprites[9];
-    Unk_0203fb84_T<Unk_020578d4> unk_24;
+    Unk_0203fb84_T<Visual> unk_24;
     Unk_0203fb84_T<Layer> currentLayer;
     fx32 timeValue;
     u8 unk_30;

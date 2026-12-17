@@ -1,7 +1,7 @@
 // VisualParticle: the layer elements of type 4 (0x40 bytes, from the pool particlePool, which its file names
 // "elVisualParticle" and makes room for 0x40 of). src/unk_02077390.cpp has its functions; the ITCM frame code
 // hands the ones with drawImmediately set to drawVisualParticles at once and the others after the sprites
-// (src/unk_02046e5c.cpp, Unk_02057a08_E4).
+// (src/unk_02046e5c.cpp, VisualParticleView).
 #ifndef UNK_02077390_H
 #define UNK_02077390_H
 
@@ -67,7 +67,7 @@ struct ParticleSystem : virtual Unk_020065f0 {
 
 // EVIDENCE: the class's pool is named "elVisualParticle" (particlePool, src/unk_02077390.cpp); the prefix dropped
 //   as for Visual2dSprite. Was elVisualParticle.
-struct VisualParticle : Unk_020578d4 {
+struct VisualParticle : Visual {
     NameId<GraphicsNames> textureName;  // EVIDENCE: the model whose texture the particles use (ParticleContext's key; visualParticleSetTexture). Was unk_14.
     Unk_0203fb84_T<ParticleSystem> system;  // EVIDENCE: the system drawVisualParticles draws (visualParticleGetSystem returns it). Was unk_18.
     s32 posX;  // EVIDENCE: the G3_Translate x (negated when mirrored) before the particles are drawn. Was unk_1C.

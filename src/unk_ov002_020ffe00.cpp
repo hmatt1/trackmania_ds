@@ -172,7 +172,7 @@ PauseScreen::PauseScreen() : MenuScreen(0x50) {
 }
 
 void PauseScreen::enter(int arg) {
-    graphicsManager->vf78(1);
+    graphicsManager->setWaitForVBlank(1);
     unk_18 = 0;
     if (arg == 0x51) {
         if (func_020bd698()) {
@@ -185,7 +185,7 @@ void PauseScreen::enter(int arg) {
         bottomWasShown = r->bottomShown;
         raceHudHideTop(r);
         raceHudHideBottom(r);
-        graphicsManager->unk_04 = 1;
+        graphicsManager->paused = 1;
         if (carAudio == 0) {
             carAudio = new CarAudio();
         }
@@ -222,14 +222,14 @@ void PauseScreen::leave(int arg) {
         } else {
             raceHudSetMenuOpen(raceHud, 0, 0, 1);
         }
-        graphicsManager->unk_04 = 0;
+        graphicsManager->paused = 0;
         if (carAudio == 0) {
             carAudio = new CarAudio();
         }
         carAudioFadeIn(carAudio, 30);
     }
     MenuScreen::leave(arg);
-    graphicsManager->vf78(0);
+    graphicsManager->setWaitForVBlank(0);
 }
 
 void PauseScreen::updateScreen(int arg) {

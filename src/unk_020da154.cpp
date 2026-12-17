@@ -1,8 +1,8 @@
 // 0x020da154..0x020db3bc (.rodata), 0x020ddfd4..0x020ddfdc (.data): one data-only translation unit.
 //
 // Embedded Nitro 2D font resources used by the graphics manager (src/unk_02046e5c.cpp):
-// - data_020da154 (0x228 bytes): NCLR palette ('RLCN' / 'PLTT'), exposed via data_020ddfd4
-// - data_020da37c (0x1040 bytes): NCGR character data ('RGCN' / 'CHAR' / 'CPOS'), exposed via data_020ddfd8
+// - data_020da154 (0x228 bytes): NCLR palette ('RLCN' / 'PLTT'), exposed via fontNclr
+// - data_020da37c (0x1040 bytes): NCGR character data ('RGCN' / 'CHAR' / 'CPOS'), exposed via fontNcgr
 #include <nitro/types.h>
 
 extern "C" {
@@ -308,7 +308,10 @@ extern const u8 data_020da37c[0x1040] __attribute__((aligned(4))) = {
     0x53, 0x4F, 0x50, 0x43, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x00, 0x03, 0x00,
 };
 
-const u8* data_020ddfd4 = data_020da154;
-const u8* data_020ddfd8 = data_020da37c;
+// EVIDENCE: the built-in font's palette file (NCLR): GraphicsManager::loadFont makes its MapPalette from it and
+//   loadTextColors copies its colours. Was data_020ddfd4.
+const u8* fontNclr = data_020da154;
+// EVIDENCE: the built-in font's characters (NCGR): loadFont makes its MapCharacters (font) from it. Was data_020ddfd8.
+const u8* fontNcgr = data_020da37c;
 
 }

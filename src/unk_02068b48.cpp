@@ -57,8 +57,8 @@ static inline int Unk_radToIdx(fx32 rad) {
 extern "C" void drawDebugShapes(void) {
     DebugDraw* d = getDebugDraw();
     if (d->ellipses.size() != 0 || d->lines.size() != 0 || d->boxes.size() != 0 || d->triangles.size() != 0) {
-        if (graphicsManagerObject->unk_008 != 0) {
-            graphicsManagerObject->func_01ff8484((Camera*)graphicsManagerObject->unk_008, 0);
+        if (graphicsManagerObject->currentCamera != 0) {
+            graphicsManagerObject->setupCamera((Camera*)graphicsManagerObject->currentCamera, 0);
         }
         G3X_AlphaTest(FALSE, 0);
         G3X_AlphaBlend(TRUE);

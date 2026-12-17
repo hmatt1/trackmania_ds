@@ -381,7 +381,7 @@ void NetworkFileTransfer::update(int arg) {
     }
     // REVISIT: the ROM reads graphicsManager before it calls vf30; written in one expression it reads it after.
     GraphicsManagerBase* g = graphicsManager;
-    g->vf51(1, wirelessLayer->getLinkLevel() + 10);
+    g->setLoadingSpriteCell(1, wirelessLayer->getLinkLevel() + 10);
 }
 
 void NetworkFileTransfer::leave(int arg) {

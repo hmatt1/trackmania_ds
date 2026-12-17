@@ -119,11 +119,11 @@ void FrontEndMode::enter() {
     application->switchToOverlay3();
     application->unk_44 = 0;
     g = graphicsManager;
-    g->vf2(4);
-    g->vf25(0);
-    g->vf26(0);
-    g->vf27(0);
-    g->vf28(0);
+    g->setDisplayMode(4);
+    g->setAutoClearMainText(0);
+    g->setAutoClearSubText(0);
+    g->clearMainText(0);
+    g->clearSubText(0);
     if (data_020e1450) {
         data_020ffc48->vf0(1);
     }

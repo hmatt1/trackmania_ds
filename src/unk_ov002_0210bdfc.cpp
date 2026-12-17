@@ -400,7 +400,7 @@ static inline fx32 safeDiv(fx32 a, fx32 b) {
 }
 
 // REVISIT: an inline setter: the assignment written at the call keeps the counted pointer's address in a register.
-static inline void setMat(Visual3d* v, Unk_020578d4* m) {
+static inline void setMat(Visual3d* v, Visual* m) {
     v->unk_18 = m;
 }
 
@@ -480,15 +480,15 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         lodModels[i].assign(path);
         g->loadModel(lodModels[i], FALSE);
         if (i == 0) {
-            g->vf52(lodModels[i], 0);
-            g->vf54(lodModels[i], (VecFx32*)&unk_278);
+            g->keepModel(lodModels[i], 0);
+            g->getModelSize(lodModels[i], (VecFx32*)&unk_278);
         }
         i = n;
     }
     body->unk_86_5 = 1;
     setModel(body, lodModels[0]);
     // REVISIT: Visual3d's unk_18 holds the material; the counted pointer's code is the same for either type.
-    setMat(body, (Unk_020578d4*)new Unk_027e0bb8_9C_18());
+    setMat(body, (Visual*)new Unk_027e0bb8_9C_18());
     matOf(body)->unk_04 = 0;
     matOf(body)->unk_05 = 0;
     matOf(body)->unk_06 = 0;
@@ -532,7 +532,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         layer->func_02057ba4(wheels[i]);
         g->loadModel(NameId<GraphicsNames>(path), FALSE);
         if (i <= 1) {
-            g->vf52(NameId<GraphicsNames>(path), 0);
+            g->keepModel(NameId<GraphicsNames>(path), 0);
         }
         MTX_Identity43(&unk_C4[i]);
         unk_264[i] = 1;
@@ -560,7 +560,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
             setMat(hubs[i], body->unk_18);
             layer->func_02057ba4(hubs[i]);
             g->loadModel(NameId<GraphicsNames>(hubs[i]->unk_1C.c_str()), FALSE);
-            g->vf52(hubs[i]->unk_1C, 1);
+            g->keepModel(hubs[i]->unk_1C, 1);
         }
     }
 
@@ -590,7 +590,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     }
     layer->func_02057ba4(shadow);
     g->loadModel(shadowKey, FALSE);
-    g->vf52(shadowKey, 1);
+    g->keepModel(shadowKey, 1);
 
     for (int i = 0; i < 4; i++) {
         FineSmokeEmitter* e = (FineSmokeEmitter*)::operator new(0x6c);

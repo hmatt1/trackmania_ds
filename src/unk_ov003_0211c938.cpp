@@ -156,8 +156,8 @@ NameEntryScreen::~NameEntryScreen() {
 
 void NameEntryScreen::enter(int arg) {
     GraphicsManagerBase* g = graphicsManager;
-    unk_60 = g->vf3();
-    g->vf2(4);
+    unk_60 = g->getDisplayMode();
+    g->setDisplayMode(4);
     s32 old = prevScreen;
     FrontEndScreen::enter(arg);
     prevScreen = arg;
@@ -315,7 +315,7 @@ void NameEntryScreen::leave(int arg) {
         profileSetName((Profile*)q->tables[q->profile * 3].table, (char*)nameBuf);
         profileSetInUse((Profile*)q->tables[q->profile * 3].table, 1);
     }
-    graphicsManager->vf2(unk_60);
+    graphicsManager->setDisplayMode(unk_60);
     unk_60 = -1;
 }
 

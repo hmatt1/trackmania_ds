@@ -2,7 +2,7 @@
 // 0x020e0f80..0x020e0fa8 (.data), 0x020ff968..0x020ff9a0 (.bss), DTCM .bss 0x027e0b40..0x027e0ba4 (data_027e0b40,
 // data_027e0b44, data_027e0b74): one translation unit, Thumb, its ITCM code ARM.
 //
-// Unk_02088ba8, one of Visual3dContext's light objects (src/unk_02071d9c.cpp makes them with a kind 0..2 and a
+// LampMaterial, one of Visual3dContext's light objects (src/unk_02071d9c.cpp makes them with a kind 0..2 and a
 // colour): vf2 sets a material's polygon ID (49 - kind) and alpha (the byte at kind + 4 of data_027e0b40) and both
 // material colours to the colour, vf3 sends a shape's display list when that byte is not 0. And the pool
 // "elVisualShader" (16 blocks), made by the static initializer; nothing here takes blocks from it.
@@ -56,29 +56,31 @@ MtxFx43 data_027e0b74;
 #include <nitro/dtcm_end.h>
 
 // The lights' base (vtable 0x020e02e8, src/unk_02071d9c.cpp).
-struct Unk_020e02e8 {
-    virtual ~Unk_020e02e8() {}
-    virtual void vf2(NNSG3dRS_* rs) = 0;
-    virtual void vf3(u32 idx, const void* shp, NNSG3dRS_* rs) = 0;
+// EVIDENCE: see src/unk_02071d9c.cpp (Visual3dContext's per-material handler). Was Unk_020e02e8.
+struct MaterialHandler {
+    virtual ~MaterialHandler() {}
+    virtual void applyMaterial(NNSG3dRS_* rs) = 0;
+    virtual void drawShape(u32 idx, const void* shp, NNSG3dRS_* rs) = 0;
 };
 
-struct Unk_02088ba8 : Unk_020e02e8 {
+// EVIDENCE: see src/unk_02071d9c.cpp (made for the lamp materials). Was Unk_02088ba8.
+struct LampMaterial : MaterialHandler {
     int unk_04;
     u32 unk_08;
-    Unk_02088ba8(int kind, u16 color);
-    virtual ~Unk_02088ba8();
-    virtual void vf2(NNSG3dRS_* rs);
-    virtual void vf3(u32 idx, const void* shp, NNSG3dRS_* rs);
+    LampMaterial(int kind, u16 color);
+    virtual ~LampMaterial();
+    virtual void applyMaterial(NNSG3dRS_* rs);
+    virtual void drawShape(u32 idx, const void* shp, NNSG3dRS_* rs);
 };
 
-Unk_02088ba8::Unk_02088ba8(int kind, u16 color) : unk_04(kind), unk_08(color | (color << 16)) {}
+LampMaterial::LampMaterial(int kind, u16 color) : unk_04(kind), unk_08(color | (color << 16)) {}
 
-Unk_02088ba8::~Unk_02088ba8() {}
+LampMaterial::~LampMaterial() {}
 
 #include <nitro/itcm_begin.h>
 #include <nitro/code32.h>
 
-void Unk_02088ba8::vf2(NNSG3dRS_* rs) {
+void LampMaterial::applyMaterial(NNSG3dRS_* rs) {
     Unk_02088ba8_MatAnmResult* m = rs->pMatAnmResult;
     s8 a = data_027e0b40->unk_04[unk_04];
     m->prmPolygonAttr &= 0xc0e0ffff;
@@ -88,7 +90,7 @@ void Unk_02088ba8::vf2(NNSG3dRS_* rs) {
     m->prmMatColor1 = unk_08;
 }
 
-void Unk_02088ba8::vf3(u32 idx, const void* shp, NNSG3dRS_* rs) {
+void LampMaterial::drawShape(u32 idx, const void* shp, NNSG3dRS_* rs) {
     if (data_027e0b40->unk_04[unk_04] != 0) {
         const Unk_02088ba8_Shp* s = (const Unk_02088ba8_Shp*)shp;
         NNS_G3dGeSendDL((const u8*)s + s->ofsDL, s->sizeDL);

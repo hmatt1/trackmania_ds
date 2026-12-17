@@ -33,7 +33,7 @@ Layer::~Layer() {
     getUnk_020f5724()->func_02058368(this);
 }
 
-void Layer::func_02057ba4(Unk_020578d4* e) {
+void Layer::func_02057ba4(Visual* e) {
     for (u32 i = 0; i < elements.size(); i++) {
         if (elements[i].ptr == e) {
             return;
@@ -42,7 +42,7 @@ void Layer::func_02057ba4(Unk_020578d4* e) {
     elements.push_back(e);
 }
 
-void Layer::func_02057a10(Unk_020578d4* e) {
+void Layer::func_02057a10(Visual* e) {
     u32 n = elements.size();
     for (u32 i = 0; i < n; i++) {
         if (e == elements[i].ptr) {
@@ -59,7 +59,7 @@ void Layer::func_02057a10(Unk_020578d4* e) {
     }
 }
 
-extern "C" Unk_0203fb84_T<Unk_020578d4>* func_02057a0c(Layer* p) { return &*p->elements.begin(); }
+extern "C" Unk_0203fb84_T<Visual>* func_02057a0c(Layer* p) { return &*p->elements.begin(); }
 
 extern "C" u32 func_02057a08(Layer* p) { return p->elements.size(); }
 
@@ -72,7 +72,7 @@ void Layer::func_020578f0() {
         swapped = FALSE;
         for (u32 i = 0; i < elements.size() - 1; i++) {
             if (elements[i]->unk_08 > elements[i + 1]->unk_08) {
-                Unk_0203fb84_T<Unk_020578d4> t = elements[i];
+                Unk_0203fb84_T<Visual> t = elements[i];
                 elements[i] = elements[i + 1];
                 elements[i + 1] = t;
                 swapped = TRUE;
@@ -110,7 +110,7 @@ void Layer::func_01ff9950() {
         u8 key = elements[i]->unk_08;
         u32 j = i + 1;
         if (key > elements[j]->unk_08) {
-            Unk_020578d4* t = elements[i].ptr;
+            Visual* t = elements[i].ptr;
             elements[i].ptr = elements[j].ptr;
             elements[j].ptr = t;
         }

@@ -59,7 +59,7 @@ Unk_020ffae0 data_020ffae0[64];
 
 Unk_020ffadc* data_020ffadc;
 
-Unk_020ffadc::Unk_020ffadc() : Unk_0207a984(16) { unk_2B53 = 0; }
+Unk_020ffadc::Unk_020ffadc() : Thread(16) { unk_2B53 = 0; }
 
 Unk_020ffadc::~Unk_020ffadc() {}
 

@@ -1,4 +1,4 @@
-// Unk_020578d4: the base of the layer elements (a layer's objects, func_02057a0c/func_02057a08; the ITCM frame code
+// Visual: the base of the layer elements (a layer's objects, func_02057a0c/func_02057a08; the ITCM frame code
 // draws them by unk_04), and the pool the elements are made in. The base's own functions (its constructor 0x020578d4,
 // its destructors 0x02057850..0x020578d4) are another object's; the elements' files only call them.
 #ifndef UNK_020578D4_H
@@ -29,16 +29,21 @@ extern "C" void* func_0207a784(Unk_020fbef4* pool, u32 size, u32 b);
 extern "C" void func_0207a6e4(Unk_020fbef4* pool, void* p, u32 size, u32 b);
 
 // The elements' base (vtable 0x020de1f4; the counted virtual base at +0x14). unk_04 is the element's type (1
-// Visual3d, 2 Visual2dSprite, 3 and 4 in src/unk_02046e5c.h), unk_10 whether it is drawn, unk_0C what the
-// graphics manager made for it (deleted with the element).
-struct Unk_020578d4 : virtual Unk_020065f0 {
+// Visual3d, 2 Visual2dSprite, 3 Visual2dMap, 4 VisualParticle), unk_10 whether it is drawn, unk_0C what the
+// graphics manager made for it (its context; deleted with the element).
+// EVIDENCE: the common base of the classes whose pools are named "elVisual3d", "elVisual2dSprite", "elVisual2dMap"
+//   and "elVisualParticle" (the pools' names are their classes' names; "elVisualShader" is a fifth pool), as
+//   Visual3d is "elVisual3d" without the prefix. Was Unk_020578d4.
+// NOTE: the fields stay placeholders: unk_04/unk_0C/unk_10 are read through 700-odd uses in many files (the rename
+//   tool's compiler check refuses them).
+struct Visual : virtual Unk_020065f0 {
     u32 unk_04;
     u8 unk_08;
     Unk_020dd5b8* unk_0C;
     u8 unk_10;
 
-    Unk_020578d4();
-    virtual ~Unk_020578d4();
+    Visual();
+    virtual ~Visual();
 };
 
 #endif

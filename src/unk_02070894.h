@@ -21,7 +21,7 @@ extern "C" Unk_020fbef4 spritePool;
 //   names are the pooled class's name: "elVisual3d", "dsVisual3dContext", ...); a layer element of type 2 (the
 //   constructors set unk_04 = 2) drawn as a 2D sprite by Visual2dSpriteContextFast (drawSprite: OAM entries from its
 //   cell or animation). Was Unk_02070894.
-struct Visual2dSprite : Unk_020578d4 {
+struct Visual2dSprite : Visual {
     typedef NameId<SpriteNames> H;
 
     H cellsName;  // EVIDENCE: SpriteCellTable name loadCells reads when hasCells ("cells"). Was unk_14.

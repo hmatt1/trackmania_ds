@@ -11,7 +11,7 @@
 // object's runFrames (Application, src/unk_0203df5c.h). See docs/2026-12-10_object_02003000_notes.md.
 // The VBlank handler (vblankHandler, ITCM, set with OS_SetIrqFunction) starts a DMA of block (frames / 4) % 6 of
 // six 0x800-byte blocks, steps the level in sprite 0's palette number up to 14 and down to 0, flags a closed lid,
-// and calls the graphics manager's palette copies (func_02047ffc).
+// and calls the graphics manager's palette copies (GraphicsManager::onVBlank, 0x02047ffc).
 // 0x027e049c..0x027e04a4 (data_027e049c, graphicsManagerObject) come next in DTCM .bss but are not this object's:
 // .bss is sorted by size, and in one object with lidClosed the u8 data_027e049c would come before the six words.
 // They are src/unk_02046e5c.cpp's (2026-12-10).
@@ -41,9 +41,9 @@ extern "C" void createOwnerInfo(void);
 struct GraphicsManager {
     u8 unk_00[0xb80];
     GraphicsManager();
-    void func_01ff897c();
-    void func_02047ffc();
-    BOOL func_0204d8e4();
+    void drawFrame();
+    void onVBlank();
+    BOOL initialize();
 };
 
 struct Unk_020f35e4;
@@ -288,7 +288,7 @@ extern "C" void vblankHandler(void) {
         lidClosed = 1;
     }
     if (vblankGraphicsManager != 0) {
-        vblankGraphicsManager->func_02047ffc();
+        vblankGraphicsManager->onVBlank();
     }
     pendingFrames++;
     vblankCount++;
@@ -328,7 +328,7 @@ void NitroMain(void) {
     if (graphicsManagerObject == 0) {
         graphicsManagerObject = new GraphicsManager();
     }
-    graphicsManagerObject->func_0204d8e4();
+    graphicsManagerObject->initialize();
     Unk_027e0504_get()->initTouchPanel();
     createWirelessLayer();
     getWirelessLayer()->setDmaNo(0);
@@ -394,7 +394,7 @@ void NitroMain(void) {
         }
         Unk_020fc1b0_get()->func_0207beb0();
         fileSystem->wakeLoader();
-        graphicsManagerObject->func_01ff897c();
+        graphicsManagerObject->drawFrame();
         func_0208a060(data_020ffadc);
         worldSoundsObject->update();
         soundSystemObject->update();

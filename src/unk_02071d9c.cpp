@@ -3,8 +3,8 @@
 // 0x020fbf90 (.bss): one translation unit, ARM (the six NitroSystem accessors at 0x02071d9c.. and a few copies Thumb).
 //
 // Visual3dContext, the 3D context of a Visual3d (0x78 bytes from the pool visual3dContextPool, named
-// "dsVisual3dContext"): its model, animations, lights and the ITCM drawing the frame code calls (func_01ffa9b4).
-// The functions come in the reverse of their order here; the ITCM block is split around func_02071e04 so that the
+// "dsVisual3dContext"): its model, animations, lights and the ITCM drawing the frame code calls (drawVisual3dContext).
+// The functions come in the reverse of their order here; the ITCM block is split around addAnimations so that the
 // copies each part needs land in the ROM's section (docs/2026-11-30_mwcc_compiler_behaviour.md).
 // REVISIT: the file ends in ARM (no codereset.h after code32.h): with it, the vector copies come out Thumb and do
 // not match. The Thumb functions (0x02071d9c.., 0x02072608, 0x02072fb4, 0x02073338, 0x02073d20) still come out Thumb.
@@ -229,48 +229,68 @@ struct Unk_020738a0_Src {
     u32 unk_24;
 };
 
-extern "C" int func_01ffb49c(NNSG3dRS_* rs);
+extern "C" int materialCallback(NNSG3dRS_* rs);
 
 // ---- the lights' objects (vtable 0x020e02e8: only a virtual destructor) ----
-struct Unk_020e02e8 {
-    virtual ~Unk_020e02e8() {}
-    virtual void vf2(NNSG3dRS_* rs) = 0;
-    virtual void vf3(u32 idx, const void* shp, NNSG3dRS_* rs) = 0;
+// EVIDENCE: the object loadModelSlot makes per material by its name ("blight", "rlight", "hlight", "StartRed",
+//   "StartAmber", "StartGreen": LampMaterial; "matt": PaletteMaterial); materialCallback calls applyMaterial for
+//   the material and has shapeCallback call drawShape for its shapes. Was Unk_020e02e8.
+// NOTE: the pool "elVisualShader" sits in LampMaterial's file (src/unk_02088b78.cpp) but nothing takes blocks from it.
+struct MaterialHandler {
+    virtual ~MaterialHandler() {}
+    // EVIDENCE: called with the render state when the material is set (materialCallback). Was vf2.
+    virtual void applyMaterial(NNSG3dRS_* rs) = 0;
+    // EVIDENCE: called for each of the material's shapes with the shape's data (shapeCallback); sends its display
+    //   list (NNS_G3dGeSendDL). Was vf3.
+    virtual void drawShape(u32 idx, const void* shp, NNSG3dRS_* rs) = 0;
 };
-struct Unk_02088ba8 : Unk_020e02e8 {
+// EVIDENCE: made for the lamp materials ("blight"/"rlight"/"hlight", "StartRed"/"StartAmber"/"StartGreen") with a
+//   kind 0..2 and a colour; applyMaterial sets the colour and an alpha from the lamp byte of the kind, drawShape draws
+//   only while that byte is set (src/unk_02088b78.cpp). Was Unk_02088ba8.
+struct LampMaterial : MaterialHandler {
     u8 unk_04[8];
-    Unk_02088ba8(int kind, u16 color);
-    virtual void vf2(NNSG3dRS_* rs);
-    virtual void vf3(u32 idx, const void* shp, NNSG3dRS_* rs);
+    LampMaterial(int kind, u16 color);
+    virtual void applyMaterial(NNSG3dRS_* rs);
+    virtual void drawShape(u32 idx, const void* shp, NNSG3dRS_* rs);
 };
-struct Unk_0208a1fc : Unk_020e02e8 {
+// EVIDENCE: made for the "matt" material with a VRAM palette address; applyMaterial sets the material's texture
+//   palette (prmTexPltt) to it (src/unk_0208a1b4.cpp). Was Unk_0208a1fc.
+struct PaletteMaterial : MaterialHandler {
     u32 unk_04;
-    Unk_0208a1fc(u32 v);
-    virtual void vf2(NNSG3dRS_* rs);
-    virtual void vf3(u32 idx, const void* shp, NNSG3dRS_* rs);
+    PaletteMaterial(u32 v);
+    virtual void applyMaterial(NNSG3dRS_* rs);
+    virtual void drawShape(u32 idx, const void* shp, NNSG3dRS_* rs);
 };
 
 // What the DTCM global 0x027e0894 points to while a context draws.
-struct Unk_027e0894 {
+// EVIDENCE: the animation set's object nodeCallback asks for each node (name, index, the joint's rotation matrix to
+//   change); TRUE ends the callback for the model. Was Unk_027e0894.
+// NOTE: vf0's meaning beyond that is not shown; no class in src derives from it.
+struct JointHandler {
     virtual BOOL vf0(const NNSG3dResName* name, int node, MtxFx33* rot) = 0;
 };
 
 
-// An animation set (unk_10): its animations by key.
-struct Unk_020738a0_Anm {
+// An animation set (animSet): its animations by key.
+// EVIDENCE: one animation of a Visual3d's animation set: the AnimTable name addAnimations makes its NNSG3dAnmObj
+//   from, and the frame, blend ratio, node mask and loop flag drawVisual3dContext applies each frame. Was
+//   Unk_020738a0_Anm.
+struct Visual3dAnim {
     u32 unk_00;
-    NameId<AnimNames> unk_04;
-    fx32 unk_08;
-    fx32 unk_0C;
-    fx32 unk_10;
-    u32 unk_14;
-    u8 unk_18;
-    u8 unk_19;
+    NameId<AnimNames> name;  // EVIDENCE: the AnimTable entry (addAnimations' get). Was unk_04.
+    fx32 ratio;  // EVIDENCE: the NNSG3dAnmObj's ratio (0 unless enabled). Was unk_08.
+    fx32 frame;  // EVIDENCE: the NNSG3dAnmObj's frame (modulo its length). Was unk_0C.
+    fx32 numFrames;  // EVIDENCE: written back: the animation's numFrame << 12. Was unk_10.
+    u32 nodeMask;  // EVIDENCE: bit j set: NNS_G3dAnmObjDisableID(j), else EnableID. Was unk_14.
+    u8 enabled;  // EVIDENCE: ratio 0 when clear. Was unk_18.
+    u8 loop;  // EVIDENCE: sets / clears bit 0 of the animation resource's flag (its loop bit). Was unk_19.
 };
-struct Unk_020738a0_AnmSet : virtual Unk_020065f0 {
-    Unk_027e0894* unk_04;
-    std::vector<Unk_020738a0_Anm*> unk_08;
-    u8 unk_14;
+// EVIDENCE: what a Visual3d's unk_5C holds (func_0203cfe0): its animations, which drawVisual3dContext binds to the
+//   context (addAnimations) and steps. Was Unk_020738a0_AnmSet.
+struct Visual3dAnimSet : virtual Unk_020065f0 {
+    JointHandler* jointHandler;  // EVIDENCE: the context's activeJointHandler; nodeCallback is set while it is not 0. Was unk_04.
+    std::vector<Visual3dAnim*> anims;  // EVIDENCE: the animations addAnimations makes objects for. Was unk_08.
+    u8 changed;  // EVIDENCE: drawVisual3dContext removes the context's animations when set; addAnimations clears it. Was unk_14.
 };
 
 // REVISIT: the animation list's at() (0x0207421c) is this class's at, not vector::at: the ROM has it among the copies
@@ -310,53 +330,65 @@ struct FxVec3 : VecFx32 {
 };
 
 // One model of the context (0x80 bytes).
-struct Unk_020738a0_Entry {
-    NameId<GraphicsNames> unk_00;
-    NNSG3dRenderObj unk_04;
-    NNSG3dResMdl* unk_58;
-    Unk_020738a0_MdlH unk_5C;
-    std::vector<NNSG3dAnmObj*> unk_60;
-    u8 unk_6C;
-    u8 unk_6D;
+// EVIDENCE: one model of a Visual3dContext (its own, or each model its PvsData lists): name, render object, the
+//   model's handle and its .nsbta/.nsbma animation objects; loadModelSlot / unloadModelSlot fill and empty it.
+//   Was Unk_020738a0_Entry.
+struct ModelSlot {
+    NameId<GraphicsNames> name;  // EVIDENCE: the ModelTable name (addModelSlot). Was unk_00.
+    NNSG3dRenderObj renderObj;  // EVIDENCE: NNS_G3dRenderObjInit'ed with the model (loadModelSlot). Was unk_04.
+    NNSG3dResMdl* resMdl;  // EVIDENCE: the model's NNSG3dResMdl (Model::unk_20). Was unk_58.
+    Unk_020738a0_MdlH model;  // EVIDENCE: the ModelTable handle. Was unk_5C.
+    std::vector<NNSG3dAnmObj*> animObjs;  // EVIDENCE: the model's own .nsbta/.nsbma animation objects, stepped a frame each draw. Was unk_60.
+    u8 loaded;  // EVIDENCE: set by loadModelSlot, cleared by unloadModelSlot; only loaded slots are drawn. Was unk_6C.
+    u8 failed;  // EVIDENCE: the model could not be loaded; drawVisual3dContext does not try again. Was unk_6D.
     FxVec3 unk_70;
     fx32 unk_7C;
 
-    Unk_020738a0_Entry(NameId<GraphicsNames> id) : unk_00(id), unk_58(0), unk_6C(0), unk_6D(0), unk_7C(0) {}
+    ModelSlot(NameId<GraphicsNames> id) : name(id), resMdl(0), loaded(0), failed(0), unk_7C(0) {}
 };
 
 // EVIDENCE: the class's pool is named "dsVisual3dContext" (visual3dContextPool, below); the prefix dropped as for
 //   Visual2dSprite. Was dsVisual3dContext.
 struct Visual3dContext : Unk_020dd5b8 {
-    Unk_020738a0_PvsH unk_04;
-    NameId<GraphicsNames> unk_08;
-    Visual3d* unk_0C;
-    Unk_020738a0_AnmSet* unk_10;
-    Unk_027e0894* unk_14;
-    std::vector<NNSG3dAnmObj*> unk_18;
-    std::vector<s32> unk_24;
-    std::vector<Unk_020738a0_AnmH> unk_30;
-    std::vector<Unk_020738a0_Entry> unk_3C;
-    Unk_020738a0_MdlH unk_48;
-    Unk_020738a0_MdlH unk_4C;
-    Model* unk_50;
-    s32 unk_54;
-    u32 unk_58;
-    u16* unk_5C;
-    u16 unk_60;
-    u16 unk_62;
-    u32 unk_64;
-    std::vector<Unk_020e02e8*> unk_68;
-    u8 unk_74;
+    Unk_020738a0_PvsH pvsHandle;  // EVIDENCE: the PvsTable handle of the id when it has a .pvs (the constructor). Was unk_04.
+    NameId<GraphicsNames> modelId;  // EVIDENCE: the id it was made for; the frame code remakes it when the Visual3d's differs. Was unk_08.
+    Visual3d* visual;  // EVIDENCE: the Visual3d it draws (the constructor's p). Was unk_0C.
+    Visual3dAnimSet* animSet;  // EVIDENCE: the Visual3d's animation set the animation objects were made for. Was unk_10.
+    JointHandler* activeJointHandler;  // EVIDENCE: animSet's jointHandler when nodeCallback was set (addAnimations). Was unk_14.
+    std::vector<NNSG3dAnmObj*> animObjs;  // EVIDENCE: one NNSG3dAnmObj per animation of animSet (0 when not loaded). Was unk_18.
+    std::vector<s32> animNodeMasks;  // EVIDENCE: the node mask each animation object was last set to. Was unk_24.
+    std::vector<Unk_020738a0_AnmH> animHandles;  // EVIDENCE: the AnimTable handles of those animations. Was unk_30.
+    std::vector<ModelSlot> slots;  // EVIDENCE: its models: the id's, or each model the PvsData lists. Was unk_3C.
+    Unk_020738a0_MdlH textureBatch;  // EVIDENCE: the PvsData's TextureBatch model (ModelTable handle). Was unk_48.
+    Unk_020738a0_MdlH paintModelHandle;  // EVIDENCE: the "matt" material's palette model given by the Visual3d's unk_18 (+0x1c). Was unk_4C.
+    Model* paintModel;  // EVIDENCE: the model whose palette variants the "matt" material uses (that one, else the slot's). Was unk_50.
+    s32 lastFrame;  // EVIDENCE: the frame drawVisual3dContext last stepped the animations for. Was unk_54.
+    u32 paletteVram;  // EVIDENCE: the palette VRAM the texture manager gave for the "matt" palette (func_02078464); given back in the destructor. Was unk_58.
+    u16* paletteBuffer;  // EVIDENCE: paletteSize colours, filled by Model::func_02053ea0 with the variant. Was unk_5C.
+    u16 paletteSize;  // EVIDENCE: the paint model's palette size in colours (func_02053ea4 / 2). Was unk_60.
+    u16 paletteVariant;  // EVIDENCE: the variant (Visual3d unk_18's +0x20) last loaded into paletteVram. Was unk_62.
+    u32 nodeCount;  // EVIDENCE: the model's numNode: the node IDs the animation masks walk. Was unk_64.
+    std::vector<MaterialHandler*> materialHandlers;  // EVIDENCE: one per material (0: none), materialCallback's. Was unk_68.
+    u8 hasMaterialHandlers;  // EVIDENCE: set when loadModelSlot set materialCallback. Was unk_74.
     u8 unk_75;
-    u8 unk_76;
+    u8 usesPvs;  // EVIDENCE: made from a PvsData: each frame its visible models are loaded and drawn, the others unloaded. Was unk_76.
 
     Visual3dContext(NameId<GraphicsNames> id, Visual3d* p);
     virtual ~Visual3dContext();
-    void func_02071e04();
-    void func_0207223c();
-    void func_02072384(u32 i);
-    void func_0207261c(u32 i);
-    void func_02072fdc(const NameId<GraphicsNames>& id);
+    // EVIDENCE: makes the NNSG3dAnmObj of each of animSet's animations not made yet (AnimTable get,
+    //   NNS_G3dRenderObjAddAnmObj) and sets or resets nodeCallback for its joint handler. Was func_02071e04.
+    void addAnimations();
+    // EVIDENCE: NNS_G3dRenderObjRemoveAnmObj and frees each animation object, empties the animation vectors.
+    //   Was func_0207223c.
+    void removeAnimations();
+    // EVIDENCE: frees the slot's animation objects, unbinds its model's textures (func_020548cc), drops the handle
+    //   and the material handlers. Was func_02072384.
+    void unloadModelSlot(u32 i);
+    // EVIDENCE: gets the slot's model, binds its textures (func_020548b4), NNS_G3dRenderObjInit, adds its .nsbta /
+    //   .nsbma animations and makes the material handlers by material name. Was func_0207261c.
+    void loadModelSlot(u32 i);
+    // EVIDENCE: pushes a ModelSlot for the name. Was func_02072fdc.
+    void addModelSlot(const NameId<GraphicsNames>& id);
 
     static void operator delete(void* p, size_t size) { func_0207a6e4(&visual3dContextPool, p, size, size); }
 };
@@ -408,12 +440,15 @@ static inline void NNS_G3dGeScale(fx32 x, fx32 y, fx32 z) {
 }
 
 #include <nitro/dtcm_begin.h>
-Unk_020e02e8* data_027e0898;
-Unk_027e0894* data_027e0894;
-Visual3dContext* data_027e0890;
+// EVIDENCE: set by materialCallback to the material's handler; shapeCallback calls its drawShape. Was data_027e0898.
+MaterialHandler* currentMaterialHandler;
+// EVIDENCE: set by drawVisual3dContext to the context's activeJointHandler; nodeCallback calls it. Was data_027e0894.
+JointHandler* jointHandler;
+// EVIDENCE: the context drawVisual3dContext is drawing; materialCallback reads its materialHandlers. Was data_027e0890.
+Visual3dContext* drawingContext;
 #include <nitro/dtcm_end.h>
 
-int func_01ffa7c0(Visual3dContext* c, Visual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a);
+int drawShadowVolume(Visual3dContext* c, Visual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a);
 
 static inline void Unk_geScale(fx32 x, fx32 y, fx32 z) {
     u32 a[3];
@@ -436,58 +471,58 @@ static inline NNSG3dAnmObj* Unk_newAnmObj(void* anm, NNSG3dResMdl* mdl, NNSG3dRe
     return o;
 }
 
-extern "C" int func_01ffb448(NNSG3dRS_* rs);
+extern "C" int shapeCallback(NNSG3dRS_* rs);
 Visual3dContext::Visual3dContext(NameId<GraphicsNames> id, Visual3d* p)
-    : unk_08(id), unk_0C(p), unk_10(0), unk_14(0), unk_50(0), unk_54(-1), unk_58(0), unk_5C(0), unk_60(0),
-      unk_62(0xffff), unk_64(0), unk_74(0), unk_75(0), unk_76(0) {
+    : modelId(id), visual(p), animSet(0), activeJointHandler(0), paintModel(0), lastFrame(-1), paletteVram(0), paletteBuffer(0), paletteSize(0),
+      paletteVariant(0xffff), nodeCount(0), hasMaterialHandlers(0), unk_75(0), usesPvs(0) {
     Unk_020738a0_PvsH h = ResourceTable<PvsTable>::Single::getInstance()->get(id, 0);
     if (h.isLoaded()) {
-        unk_04 = h;
-        unk_76 = 1;
-        PvsData* pvs = (PvsData*)unk_04.p.ptr;
+        pvsHandle = h;
+        usesPvs = 1;
+        PvsData* pvs = (PvsData*)pvsHandle.p.ptr;
         if (pvs->hasTextureBatch) {
             NameId<GraphicsNames> k(pvs->textureBatch.c_str());
-            unk_48 = ResourceTable<ModelTable>::Single::getInstance()->get(k, 0);
+            textureBatch = ResourceTable<ModelTable>::Single::getInstance()->get(k, 0);
         }
         // REVISIT: the vector through a reference only so that the loop walks it by a byte offset, as the ROM does.
         std::vector<NameId<GraphicsNames> >& v = pvs->modelNames;
         u32 n = v.size();
         for (u32 i = 0; i < n; i++) {
-            func_02072fdc(v[i]);
+            addModelSlot(v[i]);
         }
     } else {
-        unk_3C.reserve(1);
-        func_02072fdc(id);
-        func_0207261c(0);
+        slots.reserve(1);
+        addModelSlot(id);
+        loadModelSlot(0);
     }
 }
 
 Visual3dContext::~Visual3dContext() {
-    u32 n = unk_3C.size();
+    u32 n = slots.size();
     for (u32 i = 0; i < n; i++) {
-        func_02072384(i);
+        unloadModelSlot(i);
     }
-    if (unk_58 != 0) {
-        getUnk_020fc150()->func_02078450(unk_58);
+    if (paletteVram != 0) {
+        getUnk_020fc150()->func_02078450(paletteVram);
     }
-    delete[] unk_5C;
-    func_0207223c();
+    delete[] paletteBuffer;
+    removeAnimations();
 }
 
-void Visual3dContext::func_02072fdc(const NameId<GraphicsNames>& id) {
-    unk_3C.push_back(Unk_020738a0_Entry(id));
+void Visual3dContext::addModelSlot(const NameId<GraphicsNames>& id) {
+    slots.push_back(ModelSlot(id));
 }
 
-void Visual3dContext::func_0207261c(u32 i) {
-    Unk_020738a0_Entry& e = unk_3C[i];
-    Unk_020738a0_MdlH h = ResourceTable<ModelTable>::Single::getInstance()->get(e.unk_00, 1);
+void Visual3dContext::loadModelSlot(u32 i) {
+    ModelSlot& e = slots[i];
+    Unk_020738a0_MdlH h = ResourceTable<ModelTable>::Single::getInstance()->get(e.name, 1);
     Model* m = (Model*)h.p.ptr;
     if (m != 0 && h.p.ptr != 0 && h.p.ptr->loaded != 0) {
-        NNSG3dRenderObj* ro = &e.unk_04;
-        e.unk_5C = h;
+        NNSG3dRenderObj* ro = &e.renderObj;
+        e.model = h;
         func_020548b4(m);
-        e.unk_58 = m->unk_20;
-        e.unk_6C = 1;
+        e.resMdl = m->unk_20;
+        e.loaded = 1;
         e.unk_7C = m->unk_58;
         fx32 y = m->unk_60;
         fx32 z = m->unk_64;
@@ -507,7 +542,7 @@ void Visual3dContext::func_0207261c(u32 i) {
                 NNSG3dResMdl* mdl = m->unk_20;
                 NNSG3dAnmObj* o = Unk_newAnmObj(anm, mdl, ro);
                 if (o != 0) {
-                    e.unk_60.push_back(o);
+                    e.animObjs.push_back(o);
                 }
             }
         }
@@ -521,112 +556,114 @@ void Visual3dContext::func_0207261c(u32 i) {
                 NNSG3dResMdl* mdl = m->unk_20;
                 NNSG3dAnmObj* o = Unk_newAnmObj(anm, mdl, ro);
                 if (o != 0) {
-                    e.unk_60.push_back(o);
+                    e.animObjs.push_back(o);
                 }
             }
         }
-        Unk_020738a0_Src* src = (Unk_020738a0_Src*)unk_0C->unk_18.ptr;
+        Unk_020738a0_Src* src = (Unk_020738a0_Src*)visual->unk_18.ptr;
         if (src != 0) {
-            NNS_G3dRenderObjSetCallBack(ro, (NNSG3dSbcCallBackFunc)func_01ffb49c, 0, 4, 2);
-            unk_68.resize(e.unk_58->info.numMat);
-            for (k = 0; k < e.unk_58->info.numMat; k++) {
-                const char* name = (const char*)Unk_matName(e.unk_58, k);
+            NNS_G3dRenderObjSetCallBack(ro, (NNSG3dSbcCallBackFunc)materialCallback, 0, 4, 2);
+            materialHandlers.resize(e.resMdl->info.numMat);
+            for (k = 0; k < e.resMdl->info.numMat; k++) {
+                const char* name = (const char*)Unk_matName(e.resMdl, k);
                 if (stricmp(name, "blight") == 0) {
-                    unk_68[k] = new Unk_02088ba8(0, 0x1f);
+                    materialHandlers[k] = new LampMaterial(0, 0x1f);
                 } else if (stricmp(name, "rlight") == 0) {
-                    unk_68[k] = new Unk_02088ba8(1, 0x7fff);
+                    materialHandlers[k] = new LampMaterial(1, 0x7fff);
                 } else if (stricmp(name, "hlight") == 0) {
-                    unk_68[k] = new Unk_02088ba8(2, 0x7fff);
+                    materialHandlers[k] = new LampMaterial(2, 0x7fff);
                 } else if (stricmp(name, "StartRed") == 0) {
-                    unk_68[k] = new Unk_02088ba8(0, 0x1f);
+                    materialHandlers[k] = new LampMaterial(0, 0x1f);
                 } else if (stricmp(name, "StartAmber") == 0) {
-                    unk_68[k] = new Unk_02088ba8(1, 0x3ef);
+                    materialHandlers[k] = new LampMaterial(1, 0x3ef);
                 } else if (stricmp(name, "StartGreen") == 0) {
-                    unk_68[k] = new Unk_02088ba8(2, 0x3e0);
+                    materialHandlers[k] = new LampMaterial(2, 0x3e0);
                 } else if (stricmp(name, "matt") == 0) {
-                    unk_50 = m;
-                    Unk_020738a0_Src* t = (Unk_020738a0_Src*)unk_0C->unk_18.ptr;
+                    paintModel = m;
+                    Unk_020738a0_Src* t = (Unk_020738a0_Src*)visual->unk_18.ptr;
                     if (t->unk_1C.id >= 0) {
-                        unk_4C = ResourceTable<ModelTable>::Single::getInstance()->get(t->unk_1C, 0);
-                        if (unk_4C.p.ptr != 0 && unk_4C.p.ptr != 0 && unk_4C.p.ptr->loaded != 0) {
-                            unk_50 = (Model*)unk_4C.p.ptr;
+                        paintModelHandle = ResourceTable<ModelTable>::Single::getInstance()->get(t->unk_1C, 0);
+                        if (paintModelHandle.p.ptr != 0 && paintModelHandle.p.ptr != 0 && paintModelHandle.p.ptr->loaded != 0) {
+                            paintModel = (Model*)paintModelHandle.p.ptr;
                         }
                     }
-                    if (((Unk_020738a0_Src*)unk_0C->unk_18.ptr)->unk_24 == 0) {
-                        unk_60 = unk_50->func_02053ea4() >> 1;
-                        if (unk_60 != 0) {
-                            unk_5C = new u16[unk_60];
-                            unk_58 = getUnk_020fc150()->func_02078464(unk_60 * 2);
-                            ((Unk_020738a0_Src*)unk_0C->unk_18.ptr)->unk_24 = unk_58;
-                            unk_68[k] = new Unk_0208a1fc(unk_58);
+                    if (((Unk_020738a0_Src*)visual->unk_18.ptr)->unk_24 == 0) {
+                        paletteSize = paintModel->func_02053ea4() >> 1;
+                        if (paletteSize != 0) {
+                            paletteBuffer = new u16[paletteSize];
+                            paletteVram = getUnk_020fc150()->func_02078464(paletteSize * 2);
+                            ((Unk_020738a0_Src*)visual->unk_18.ptr)->unk_24 = paletteVram;
+                            materialHandlers[k] = new PaletteMaterial(paletteVram);
                         }
                     } else {
-                        unk_68[k] = new Unk_0208a1fc(((Unk_020738a0_Src*)unk_0C->unk_18.ptr)->unk_24);
+                        materialHandlers[k] = new PaletteMaterial(((Unk_020738a0_Src*)visual->unk_18.ptr)->unk_24);
                     }
                 } else {
-                    unk_68[k] = 0;
+                    materialHandlers[k] = 0;
                 }
             }
-            unk_74 = 1;
+            hasMaterialHandlers = 1;
         }
-        unk_64 = m->unk_20->info.numNode;
+        nodeCount = m->unk_20->info.numNode;
     } else if (h.p.ptr == 0 || !h.p.ptr->vf6()) {
-        e.unk_6D = 1;
+        e.failed = 1;
     }
 }
 
-void Visual3dContext::func_02072384(u32 i) {
-    Unk_020738a0_Entry& e = unk_3C[i];
-    u32 n = e.unk_60.size();
+void Visual3dContext::unloadModelSlot(u32 i) {
+    ModelSlot& e = slots[i];
+    u32 n = e.animObjs.size();
     for (u32 j = 0; j < n; j++) {
-        delete[] (u8*)e.unk_60[j];
+        delete[] (u8*)e.animObjs[j];
     }
-    e.unk_60.clear();
-    if (e.unk_5C.p.ptr != 0 && e.unk_5C.p.ptr != 0 && e.unk_5C.p.ptr->loaded != 0) {
-        func_020548cc((Model*)e.unk_5C.p.ptr);
+    e.animObjs.clear();
+    if (e.model.p.ptr != 0 && e.model.p.ptr != 0 && e.model.p.ptr->loaded != 0) {
+        func_020548cc((Model*)e.model.p.ptr);
     }
-    e.unk_5C.reset();
-    e.unk_58 = 0;
-    e.unk_6C = 0;
+    e.model.reset();
+    e.resMdl = 0;
+    e.loaded = 0;
     e.unk_7C = 0;
-    unk_64 = 0;
-    unk_50 = 0;
-    unk_4C.reset();
-    for (int j = 0; j < unk_68.size(); j++) {
-        delete unk_68[j];
+    nodeCount = 0;
+    paintModel = 0;
+    paintModelHandle.reset();
+    for (int j = 0; j < materialHandlers.size(); j++) {
+        delete materialHandlers[j];
     }
-    unk_68.clear();
+    materialHandlers.clear();
 }
 
-static int func_0207230c(NNSG3dRS* rs) {
+// EVIDENCE: the NNSG3dSbcCallBackFunc addAnimations sets (timing 6): passes each node's name, index and joint
+//   rotation to jointHandler. Was func_0207230c.
+static int nodeCallback(NNSG3dRS* rs) {
     int id = (rs->flag & 0x10) ? rs->currentNodeDesc : -1;
     NNSG3dResMdl* mdl = rs->pRenderObj->resMdl;
-    if (data_027e0894->vf0(Unk_nodeName(mdl, id), id, &rs->pJntAnmResult->rot)) {
+    if (jointHandler->vf0(Unk_nodeName(mdl, id), id, &rs->pJntAnmResult->rot)) {
         rs->cbVecFunc[6] = 0;
         rs->cbVecTiming[6] = 0;
     }
     return 0;
 }
 
-void Visual3dContext::func_0207223c() {
-    NNSG3dRenderObj* ro = &unk_3C[0].unk_04;
-    u32 n = unk_18.size();
+void Visual3dContext::removeAnimations() {
+    NNSG3dRenderObj* ro = &slots[0].renderObj;
+    u32 n = animObjs.size();
     for (u32 i = 0; i < n; i++) {
-        if (unk_18[i] != 0) {
-            NNS_G3dRenderObjRemoveAnmObj(ro, unk_18[i]);
-            delete[] (u8*)unk_18[i];
+        if (animObjs[i] != 0) {
+            NNS_G3dRenderObjRemoveAnmObj(ro, animObjs[i]);
+            delete[] (u8*)animObjs[i];
         }
     }
-    unk_30.clear();
-    unk_18.clear();
-    unk_24.clear();
-    unk_10 = 0;
+    animHandles.clear();
+    animObjs.clear();
+    animNodeMasks.clear();
+    animSet = 0;
 }
 
 // ======== ITCM (0x01ffa7c0 .. 0x01ffb7c0) ========
 
 extern "C" {
-Unk_0203fb84_T<Unk_020738a0_AnmSet> func_0203cfe0(Visual3d* v);
+Unk_0203fb84_T<Visual3dAnimSet> func_0203cfe0(Visual3d* v);
 int func_01ffd518(NNSG3dRenderObj* ro, u32 camera, Visual3d* v, VecFx32* center, fx32 radius, BOOL a);
 void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 void NNS_G3dAnmObjEnableID(NNSG3dAnmObj* pAnmObj, int id);
@@ -649,8 +686,10 @@ struct Unk_020738a0_AnmRes {
 
 
 #include <nitro/itcm_begin.h>
-static u32 data_01ffff58[16];
-static u32 data_01ffff98[16];
+// EVIDENCE: the first 16 materials' diffAmb, kept while drawVisual3dContext draws with the Visual3d's colours. Was data_01ffff58.
+static u32 savedDiffAmb[16];
+// EVIDENCE: the same for polyAttr (the Visual3d's alpha). Was data_01ffff98.
+static u32 savedPolyAttr[16];
 
 // A model's first material and first shape, drawn with the model's position scale (NNS_G3dDraw1Mat1Shp, cut down).
 static inline void Unk_draw1Mat1Shp(const NNSG3dResMdl* mdl) {
@@ -672,17 +711,19 @@ static inline void Unk_draw1Mat1Shp(const NNSG3dResMdl* mdl) {
 }
 
 // The material callback (0x0207261c sets it): the material's light object, if it has one.
-extern "C" int func_01ffb49c(NNSG3dRS* rs) {
+// EVIDENCE: set by loadModelSlot (NNS_G3dRenderObjSetCallBack, timing 4): applyMaterial of the material's handler,
+//   shapeCallback for its shapes. Was func_01ffb49c.
+extern "C" int materialCallback(NNSG3dRS* rs) {
     int id = (rs->flag & 8) ? rs->currentMat : -1;
-    Unk_020e02e8* l = data_027e0890->unk_68[id];
+    MaterialHandler* l = drawingContext->materialHandlers[id];
     if (l != 0) {
-        data_027e0898 = l;
-        l->vf2(rs);
-        rs->cbVecFunc[5] = (NNSG3dSbcCallBackFunc)func_01ffb448;
+        currentMaterialHandler = l;
+        l->applyMaterial(rs);
+        rs->cbVecFunc[5] = (NNSG3dSbcCallBackFunc)shapeCallback;
         rs->cbVecTiming[5] = 1;
         return 1;
     } else {
-        data_027e0898 = 0;
+        currentMaterialHandler = 0;
         rs->cbVecFunc[5] = 0;
         rs->cbVecTiming[5] = 0;
         return 0;
@@ -690,125 +731,129 @@ extern "C" int func_01ffb49c(NNSG3dRS* rs) {
 }
 
 // The shape callback the material callback sets: the light object draws the shape.
-// vf3 takes rs as a third argument: the ROM keeps rs in r3 up to the call.
-extern "C" int func_01ffb448(NNSG3dRS* rs) {
-    data_027e0898->vf3(rs->c[1], NNS_G3dGetShpDataByIdx(rs->pResShp, rs->c[1]), (NNSG3dRS_*)rs);
+// drawShape takes rs as a third argument: the ROM keeps rs in r3 up to the call.
+// EVIDENCE: set by materialCallback for the shapes (cbVecFunc[5]): currentMaterialHandler's drawShape. Was func_01ffb448.
+extern "C" int shapeCallback(NNSG3dRS* rs) {
+    currentMaterialHandler->drawShape(rs->c[1], NNS_G3dGetShpDataByIdx(rs->pResShp, rs->c[1]), (NNSG3dRS_*)rs);
     return 1;
 }
 
 #include <nitro/itcm_end.h>
 // Stand-in (nothing calls it; the link drops it). The object's two 4-byte .data temporaries are sorted by size only,
 // so their order comes from the order they are created: func_0204c04c<AnimTable>'s 0 (0x020e02d4) has to exist
-// before func_02071e04's -1 (0x020e02d0). Created by addUser<AnimTable> at the end of the file, it comes
+// before addAnimations's -1 (0x020e02d0). Created by addUser<AnimTable> at the end of the file, it comes
 // second and the two swap.
-// REVISIT: stand-in. Find what in the original used the animation table's func_0204c04c before func_02071e04 (a
+// REVISIT: stand-in. Find what in the original used the animation table's func_0204c04c before addAnimations (a
 // function the link removed?).
 void func_tmp_standin(const ResourceTable<AnimTable>::Key& k) {
     ResourceTable<AnimTable>::Single::getInstance()->func_0204c04c(k);
 }
 
-void Visual3dContext::func_02071e04() {
-    if (unk_3C.size() == 0) {
+void Visual3dContext::addAnimations() {
+    if (slots.size() == 0) {
         return;
     }
-    Model* m = (Model*)unk_3C[0].unk_5C.p.ptr;
+    Model* m = (Model*)slots[0].model.p.ptr;
     if (m == 0) {
         return;
     }
     if (m != 0 && m->vf6()) {
         return;
     }
-    u32 n = unk_10->unk_08.size();
-    for (u32 i = unk_18.size(); i < n;) {
-        Unk_020738a0_Anm* a = Unk_AtT<std::vector<Unk_020738a0_Anm*> >::ref(unk_10->unk_08, i);
-        Unk_020738a0_AnmH h = ResourceTable<AnimTable>::Single::getInstance()->get(a->unk_04, 0);
+    u32 n = animSet->anims.size();
+    for (u32 i = animObjs.size(); i < n;) {
+        Visual3dAnim* a = Unk_AtT<std::vector<Visual3dAnim*> >::ref(animSet->anims, i);
+        Unk_020738a0_AnmH h = ResourceTable<AnimTable>::Single::getInstance()->get(a->name, 0);
         if (!(h.p.ptr != 0 && m != 0 && h.isLoaded())) {
-            unk_18.push_back(0);
+            animObjs.push_back(0);
             i++;
             continue;
         }
-        NNSG3dRenderObj* ro = &unk_3C[0].unk_04;
+        NNSG3dRenderObj* ro = &slots[0].renderObj;
         void* anm = ((void**)h.p.ptr)[5];
         NNSG3dResMdl* mdl = m->unk_20;
         NNSG3dAnmObj* o = Unk_newAnmObj(anm, mdl, ro);
-        unk_30.push_back(h);
-        unk_18.push_back(o);
-        unk_24.push_back(-1);
+        animHandles.push_back(h);
+        animObjs.push_back(o);
+        animNodeMasks.push_back(-1);
         i++;
     }
-    NNSG3dRenderObj* ro = &unk_3C[0].unk_04;
-    if (unk_14 != 0 && unk_10->unk_04 == 0) {
+    NNSG3dRenderObj* ro = &slots[0].renderObj;
+    if (activeJointHandler != 0 && animSet->jointHandler == 0) {
         NNS_G3dRenderObjResetCallBack(ro);
     }
-    if (unk_10->unk_04 != 0) {
-        NNS_G3dRenderObjSetCallBack(ro, (NNSG3dSbcCallBackFunc)func_0207230c, 0, 6, 2);
+    if (animSet->jointHandler != 0) {
+        NNS_G3dRenderObjSetCallBack(ro, (NNSG3dSbcCallBackFunc)nodeCallback, 0, 6, 2);
     }
-    unk_14 = unk_10->unk_04;
-    unk_10->unk_14 = 0;
+    activeJointHandler = animSet->jointHandler;
+    animSet->changed = 0;
 }
 
 #include <nitro/itcm_begin.h>
-extern "C" int func_01ffa9b4(Visual3dContext* c, u32 frame, u32 camera, BOOL a) {
+// EVIDENCE: what drawFrame calls for each element of type 1: steps the animations (once per frame), loads,
+//   unloads and draws the PvsData's visible models or the one model (func_01ffd518), with the Visual3d's colours
+//   and alpha, or drawShadowVolume. Was func_01ffa9b4.
+extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BOOL a) {
     int ret = 0;
-    Unk_020738a0_AnmSet* set = func_0203cfe0(c->unk_0C);
-    if (c->unk_10 != set || (set != 0 && set->unk_14)) {
-        c->func_0207223c();
+    Visual3dAnimSet* set = func_0203cfe0(c->visual);
+    if (c->animSet != set || (set != 0 && set->changed)) {
+        c->removeAnimations();
     }
-    if (set != 0 && c->unk_10 == 0) {
-        c->unk_10 = set;
+    if (set != 0 && c->animSet == 0) {
+        c->animSet = set;
     }
-    if (c->unk_10 != 0 && (c->unk_10->unk_08.size() != c->unk_18.size() || c->unk_14 != c->unk_10->unk_04)) {
-        c->func_02071e04();
+    if (c->animSet != 0 && (c->animSet->anims.size() != c->animObjs.size() || c->activeJointHandler != c->animSet->jointHandler)) {
+        c->addAnimations();
     }
-    if (c->unk_10 != 0 && c->unk_54 != frame) {
-        u32 n = c->unk_10->unk_08.size();
+    if (c->animSet != 0 && c->lastFrame != frame) {
+        u32 n = c->animSet->anims.size();
         for (u32 i = 0; i < n; i++) {
             NNSG3dAnmObj* o;
-            if (i < c->unk_18.size() && (o = c->unk_18[i]) != 0) {
+            if (i < c->animObjs.size() && (o = c->animObjs[i]) != 0) {
                 u32 j;
-                Unk_020738a0_Anm* an = Unk_AtT<std::vector<Unk_020738a0_Anm*> >::ref(c->unk_10->unk_08, i);
-                fx32 ratio = an->unk_08;
-                if (!an->unk_18) {
+                Visual3dAnim* an = Unk_AtT<std::vector<Visual3dAnim*> >::ref(c->animSet->anims, i);
+                fx32 ratio = an->ratio;
+                if (!an->enabled) {
                     ratio = 0;
                 }
-                if (an->unk_19) {
+                if (an->loop) {
                     ((Unk_020738a0_AnmRes*)o->resAnm)->flag |= 1;
                 } else {
                     ((Unk_020738a0_AnmRes*)o->resAnm)->flag &= ~1;
                 }
                 fx32 end = ((Unk_020738a0_AnmRes*)o->resAnm)->numFrame << 12;
-                o->frame = an->unk_0C;
+                o->frame = an->frame;
                 if (o->frame >= end) {
                     o->frame %= end;
                 }
                 o->ratio = ratio;
-                s32& mask = c->unk_24[i];
-                if (mask != an->unk_14) {
-                    mask = an->unk_14;
-                    for (j = 0; j < c->unk_64; j++) {
-                        if ((1 << j) & c->unk_24[i]) {
+                s32& mask = c->animNodeMasks[i];
+                if (mask != an->nodeMask) {
+                    mask = an->nodeMask;
+                    for (j = 0; j < c->nodeCount; j++) {
+                        if ((1 << j) & c->animNodeMasks[i]) {
                             NNS_G3dAnmObjDisableID(o, j);
                         } else {
                             NNS_G3dAnmObjEnableID(o, j);
                         }
                     }
                 }
-                an->unk_10 = end;
+                an->numFrames = end;
             }
         }
-        data_027e0894 = c->unk_14;
+        jointHandler = c->activeJointHandler;
     }
-    if (c->unk_54 != frame) {
-        u32 n = c->unk_3C.size();
-        BOOL f = c->unk_0C->unk_86_0;
+    if (c->lastFrame != frame) {
+        u32 n = c->slots.size();
+        BOOL f = c->visual->unk_86_0;
         for (u32 i = 0; i < n; i++) {
-            Unk_020738a0_Entry& e = c->unk_3C[i];
-            if (e.unk_6C) {
-                u32 m = e.unk_60.size();
+            ModelSlot& e = c->slots[i];
+            if (e.loaded) {
+                u32 m = e.animObjs.size();
                 for (u32 j = 0; j < m; j++) {
-                    NNSG3dAnmObj* o = e.unk_60[j];
+                    NNSG3dAnmObj* o = e.animObjs[j];
                     if (f) {
-                        o->frame = c->unk_0C->unk_60;
+                        o->frame = c->visual->unk_60;
                     } else {
                         o->frame += FX32_ONE;
                     }
@@ -819,11 +864,11 @@ extern "C" int func_01ffa9b4(Visual3dContext* c, u32 frame, u32 camera, BOOL a) 
             }
         }
     }
-    if (c->unk_74 || c->unk_75) {
+    if (c->hasMaterialHandlers || c->unk_75) {
         MtxFx43 m;
-        MI_CpuCopyFast(&c->unk_0C->unk_20, &m, sizeof(MtxFx43));
+        MI_CpuCopyFast(&c->visual->unk_20, &m, sizeof(MtxFx43));
         MTX_Inverse43(&m, &m);
-        MI_CpuCopyFast(&((Camera*)graphicsManagerObject->unk_008)->matrix, &data_027e0b44, sizeof(MtxFx43));
+        MI_CpuCopyFast(&((Camera*)graphicsManagerObject->currentCamera)->matrix, &data_027e0b44, sizeof(MtxFx43));
         MTX_Concat43(&data_027e0b44, &m, &data_027e0b44);
         if (c->unk_75) {
             VecFx32 s;
@@ -842,95 +887,95 @@ extern "C" int func_01ffa9b4(Visual3dContext* c, u32 frame, u32 camera, BOOL a) 
             MTX_Concat43(&data_027e0b74, &m, &data_027e0b74);
         }
     }
-    Unk_020738a0_Src* src = (Unk_020738a0_Src*)c->unk_0C->unk_18.ptr;
+    Unk_020738a0_Src* src = (Unk_020738a0_Src*)c->visual->unk_18.ptr;
     data_027e0b40 = src;
-    if (src != 0 && c->unk_62 != src->unk_20 && c->unk_58 != 0 && c->unk_3C[0].unk_6C) {
-        Model* mm = c->unk_50;
+    if (src != 0 && c->paletteVariant != src->unk_20 && c->paletteVram != 0 && c->slots[0].loaded) {
+        Model* mm = c->paintModel;
         if (mm == 0) {
-            mm = (Model*)c->unk_3C[0].unk_5C.p.ptr;
+            mm = (Model*)c->slots[0].model.p.ptr;
         }
         if (mm != 0) {
             BOOL b = FALSE;
-            if (c->unk_3C[0].unk_5C.p.ptr != 0 && c->unk_3C[0].unk_5C.p.ptr->loaded) {
+            if (c->slots[0].model.p.ptr != 0 && c->slots[0].model.p.ptr->loaded) {
                 b = TRUE;
             }
-            if (b && mm->func_02053ea0(src->unk_20, c->unk_58, c->unk_5C, c->unk_60)) {
-                c->unk_62 = data_027e0b40->unk_20;
+            if (b && mm->func_02053ea0(src->unk_20, c->paletteVram, c->paletteBuffer, c->paletteSize)) {
+                c->paletteVariant = data_027e0b40->unk_20;
             }
         }
     }
-    data_027e0890 = c;
-    if (c->unk_76) {
-        PvsData* pvs = (PvsData*)c->unk_04.p.ptr;
-        u32 n = c->unk_3C.size();
+    drawingContext = c;
+    if (c->usesPvs) {
+        PvsData* pvs = (PvsData*)c->pvsHandle.p.ptr;
+        u32 n = c->slots.size();
         pvs->updateVisibility();
         std::vector<bool>& bits = pvs->visible;
         for (u32 i = 0; i < n; i++) {
-            Unk_020738a0_Entry& e = c->unk_3C[i];
-            if (!bits[i] && e.unk_6C) {
-                c->func_02072384(i);
+            ModelSlot& e = c->slots[i];
+            if (!bits[i] && e.loaded) {
+                c->unloadModelSlot(i);
             }
         }
         for (u32 i = 0; i < n; i++) {
-            Unk_020738a0_Entry& e = c->unk_3C[i];
-            if (bits[i] && !e.unk_6C && !e.unk_6D) {
-                c->func_0207261c(i);
+            ModelSlot& e = c->slots[i];
+            if (bits[i] && !e.loaded && !e.failed) {
+                c->loadModelSlot(i);
             }
         }
         for (u32 i = 0; i < n; i++) {
-            Unk_020738a0_Entry& e = c->unk_3C[i];
-            if (e.unk_6C && bits[i]) {
-                func_01ffd518(&e.unk_04, camera, c->unk_0C, &e.unk_70, e.unk_7C, 0);
+            ModelSlot& e = c->slots[i];
+            if (e.loaded && bits[i]) {
+                func_01ffd518(&e.renderObj, camera, c->visual, &e.unk_70, e.unk_7C, 0);
             }
         }
     } else {
-        if (!c->unk_3C[0].unk_6C && !c->unk_3C[0].unk_6D) {
-            c->func_0207261c(0);
+        if (!c->slots[0].loaded && !c->slots[0].failed) {
+            c->loadModelSlot(0);
         }
-        Unk_020738a0_Entry& e = c->unk_3C[0];
-        if (e.unk_6C) {
-            Visual3d* v = c->unk_0C;
+        ModelSlot& e = c->slots[0];
+        if (e.loaded) {
+            Visual3d* v = c->visual;
             if (v->unk_86_1) {
-                ret = func_01ffa7c0(c, v, camera, &e.unk_70, e.unk_7C, a);
+                ret = drawShadowVolume(c, v, camera, &e.unk_70, e.unk_7C, a);
             } else {
                 BOOL b4 = v->unk_86_4;
                 BOOL b3 = v->unk_86_3;
                 BOOL b2 = v->unk_86_2;
                 u32 k;
                 if (b4 || b3 || b2) {
-                    for (k = 0; k < c->unk_3C[0].unk_58->info.numMat && k < 16; k++) {
-                        NNSG3dResMatData* md = NNS_G3dGetMatDataByIdx(NNS_G3dGetMat(c->unk_3C[0].unk_58), k);
+                    for (k = 0; k < c->slots[0].resMdl->info.numMat && k < 16; k++) {
+                        NNSG3dResMatData* md = NNS_G3dGetMatDataByIdx(NNS_G3dGetMat(c->slots[0].resMdl), k);
                         if (md->itemTag == 0) {
                             if (b3 || b2) {
-                                data_01ffff58[k] = md->diffAmb;
+                                savedDiffAmb[k] = md->diffAmb;
                                 if (b2) {
-                                    const VecFx32* col = (const VecFx32*)&c->unk_0C->unk_64;
+                                    const VecFx32* col = (const VecFx32*)&c->visual->unk_64;
                                     md->diffAmb = (md->diffAmb & 0x8000ffff) |
                                                   ((u32)(GXRgb)GX_RGB(col->x / 132, col->y / 132, col->z / 132) << 16);
                                 }
                                 if (b3) {
-                                    const VecFx32* col = (const VecFx32*)&c->unk_0C->unk_74;
+                                    const VecFx32* col = (const VecFx32*)&c->visual->unk_74;
                                     md->diffAmb = (md->diffAmb & 0xffff8000) |
                                                   (GXRgb)GX_RGB(col->x / 132, col->y / 132, col->z / 132);
                                 }
                             }
                             if (b4) {
-                                data_01ffff98[k] = md->polyAttr;
-                                md->polyAttr = (md->polyAttr & ~0x1f0000) | (c->unk_0C->unk_85 << 16);
+                                savedPolyAttr[k] = md->polyAttr;
+                                md->polyAttr = (md->polyAttr & ~0x1f0000) | (c->visual->unk_85 << 16);
                             }
                         }
                     }
                 }
-                ret = func_01ffd518(&c->unk_3C[0].unk_04, camera, c->unk_0C, &c->unk_3C[0].unk_70, c->unk_3C[0].unk_7C, a);
+                ret = func_01ffd518(&c->slots[0].renderObj, camera, c->visual, &c->slots[0].unk_70, c->slots[0].unk_7C, a);
                 if (b4 || b3 || b2) {
-                    for (k = 0; k < c->unk_3C[0].unk_58->info.numMat && k < 16; k++) {
-                        NNSG3dResMatData* md = NNS_G3dGetMatDataByIdx(NNS_G3dGetMat(c->unk_3C[0].unk_58), k);
+                    for (k = 0; k < c->slots[0].resMdl->info.numMat && k < 16; k++) {
+                        NNSG3dResMatData* md = NNS_G3dGetMatDataByIdx(NNS_G3dGetMat(c->slots[0].resMdl), k);
                         if (md->itemTag == 0) {
                             if (b3 || b2) {
-                                md->diffAmb = data_01ffff58[k];
+                                md->diffAmb = savedDiffAmb[k];
                             }
                             if (b4) {
-                                md->polyAttr = data_01ffff98[k];
+                                md->polyAttr = savedPolyAttr[k];
                             }
                         }
                     }
@@ -938,13 +983,17 @@ extern "C" int func_01ffa9b4(Visual3dContext* c, u32 frame, u32 camera, BOOL a) 
             }
         }
     }
-    c->unk_54 = frame;
+    c->lastFrame = frame;
     return ret;
 }
 
 // The "matt" model: drawn twice, as the shadow volume's back faces and then its front faces.
-int func_01ffa7c0(Visual3dContext* c, Visual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a) {
-    if (c->unk_3C[0].unk_58 == 0) {
+// EVIDENCE: the model's first material and shape drawn twice as shadow polygons (polygon mode 3): back faces with
+//   polygon ID 0 (the mask), then with ID 2 (the shadow), the DS's shadow volume sequence; drawVisual3dContext calls
+//   it for a Visual3d with unk_86_1.
+//   Was func_01ffa7c0.
+int drawShadowVolume(Visual3dContext* c, Visual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a) {
+    if (c->slots[0].resMdl == 0) {
         return 0;
     }
     MI_Copy48B(&v->unk_20, &NNS_G3dGlb.prmBaseRot);
@@ -952,7 +1001,7 @@ int func_01ffa7c0(Visual3dContext* c, Visual3d* v, u32 camera, VecFx32* center, 
     NNS_G3dGlb.prmBaseScale = *sc;
     NNS_G3dGlb.flag &= ~0xa4;
     NNS_G3dGlbFlushP_TM();
-    NNSG3dResMdl* mdl = c->unk_3C[0].unk_58;
+    NNSG3dResMdl* mdl = c->slots[0].resMdl;
     NNSG3dResMatData* md = NNS_G3dGetMatDataByIdx(NNS_G3dGetMat(mdl), 0);
     md->polyAttr = (md->polyAttr & 0xc0e0ff00) | 0x000e0070;
     Unk_draw1Mat1Shp(mdl);

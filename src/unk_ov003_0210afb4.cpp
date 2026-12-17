@@ -70,34 +70,34 @@ void ScrollingTextScreen::enter(int arg) {
     removeBackgrounds(o, &o->unk_04);
     removeBackgrounds(o, &o->unk_1C);
     GraphicsManagerBase* g = graphicsManager;
-    unk_60 = g->vf3();
+    unk_60 = g->getDisplayMode();
     if (unk_60 != 4) {
-        g->vf2(4);
+        g->setDisplayMode(4);
     }
     FrontEndScreen::enter(arg);
     Unk_H cells(spriteCells());
-    g->vf61(1);
+    g->clearBitmap(1);
     {
         UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x1c);
         Unk_0203fb84_T<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 1, e->idleCell);
         s->screen = 1;
         s->unk_10 = 1;
         // REVISIT: vf60's second parameter is a u32 in src/unk_02046e5c.h; here it is a position.
-        g->vf60(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
+        g->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
     }
     {
         UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x1d);
         Unk_0203fb84_T<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 1, e->idleCell);
         s->screen = 1;
         s->unk_10 = 1;
-        g->vf60(s, (u32)&Unk_Vec2(0, 0), -1);
+        g->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, 0), -1);
     }
     {
         UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x19);
         Unk_0203fb84_T<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 0, e->idleCell);
         s->screen = 1;
         s->unk_10 = 1;
-        g->vf60(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
+        g->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
     }
     g->setSpritePalette(cells, 0);
     g->setSpritePalette(cells, 1);
@@ -109,10 +109,10 @@ void ScrollingTextScreen::leave(int arg) {
     GraphicsManagerBase* g = graphicsManager;
     g->clearSpritePalette(0);
     g->clearSpritePalette(1);
-    g->vf61(1);
+    g->clearBitmap(1);
     FrontEndScreen::leave(arg);
     if (unk_60 != 4) {
-        g->vf2(unk_60);
+        g->setDisplayMode(unk_60);
     }
 }
 
@@ -179,7 +179,7 @@ void ScrollingTextScreen::updateScreen(int arg) {
                 new (spritePool) Visual2dSprite(e->cellsName, Unk_H(spriteCells()), 1, 0, e->pressedCell);
             s->screen = 1;
             s->unk_10 = 1;
-            graphicsManager->vf60(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
+            graphicsManager->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
             goTo(backScreen(), 2, 0, 0, 1);
         }
     }

@@ -43,7 +43,7 @@ struct ShopBlockListScreen {
 };
 
 struct GroundParticles : ParticleSystem {
-    Unk_020dd464_7B8 unk_14;
+    FxColor unk_14;
     GroundParticles(const char* name);
     virtual ~GroundParticles();
     virtual void update(u32 frame);
@@ -211,14 +211,14 @@ struct TrackScene {
     Unk_0203fb84_T<Visual3d> sky;  // EVIDENCE: the "Sky/%s/sky_%s" model (trackSceneLoad), turned and moved by trackSceneUpdateSky. Was unk_00.
     std::vector<Unk_027e0bb8_E04> unk_04;
     std::vector<u32> unk_10;
-    Unk_020dd464_7B8 unk_1C;
-    Unk_020dd464_7B8 unk_2C;
-    Unk_020dd464_7B8 unk_3C;
-    Unk_020dd464_7B8 unk_4C;
-    Unk_020dd464_7B8 unk_5C;
-    Unk_020dd464_7B8 unk_6C;
-    Unk_020dd464_7B8 unk_7C;
-    Unk_020dd464_7B8 unk_8C;
+    FxColor unk_1C;
+    FxColor unk_2C;
+    FxColor unk_3C;
+    FxColor unk_4C;
+    FxColor unk_5C;
+    FxColor unk_6C;
+    FxColor unk_7C;
+    FxColor unk_8C;
     Unk_0203fb84_T<Unk_027e0bb8_9C> unk_9C;
     Unk_0203fb84_T<VisualParticle> groundParticles;  // EVIDENCE: the particle visual of "misc/<ground>/<ground>" (raceSetupGetGroundName). Was unk_A0.
     Unk_027e0bb8_Vec unk_A4;
@@ -339,7 +339,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     *(Unk_027e0bb8_Vec*)&self->sky->unk_50 = Unk_027e0bb8_Vec(0x1b85, 0x1800, 0x1b85);
     layer->func_02057ba4(self->sky);
     gfx->loadModel(NameId<GraphicsNames>(buf), FALSE);
-    gfx->vf52(NameId<GraphicsNames>(buf), 0);
+    gfx->keepModel(NameId<GraphicsNames>(buf), 0);
 
     self->unk_04.resize(12);
     self->unk_10.resize(12);
@@ -358,7 +358,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     self->groundParticles->unk_08 = 4;
     self->groundParticles->drawImmediately = 1;
     gfx->loadModel(self->groundParticles->textureName, FALSE);
-    gfx->vf52(self->groundParticles->textureName, 0);
+    gfx->keepModel(self->groundParticles->textureName, 0);
     application->getLayer(0)->func_02057ba4(self->groundParticles);
     application->getLayer(0)->func_020578f0();
 
@@ -376,7 +376,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
 
     snprintf(buf, sizeof(buf), "Tracks/%s/textureBatch", raceSetupGetEnvironmentShortName(cfg));
     gfx->loadModel(NameId<GraphicsNames>(buf), FALSE);
-    gfx->vf52(NameId<GraphicsNames>(buf), 1);
+    gfx->keepModel(NameId<GraphicsNames>(buf), 1);
 
     TrackPieceCatalog* pieces = trackPieceCatalog;
     pieces->loadLayout(raceSetupGetEnvironmentShortName(cfg));
@@ -403,17 +403,17 @@ extern "C" void trackSceneSetLights(TrackScene* self) {
 
     Unk_027e0bb8_Vec dir0(-0xfff, -0x13ff, 0);
     dir0.normalize();
-    gfx->vf10(0, (const VecFx32*)&dir0, &Unk_020dd464_7B8());
-    gfx->vf10(1, (const VecFx32*)&dir0, &Unk_020dd464_7B8());
+    gfx->setLight(0, (const VecFx32*)&dir0, &FxColor());
+    gfx->setLight(1, (const VecFx32*)&dir0, &FxColor());
 
     Unk_027e0bb8_Vec dir1(0x800, -0x1a65, 0x800);
     dir1.normalize();
-    gfx->vf10(2, (const VecFx32*)&dir1, &Unk_020dd464_7B8());
-    gfx->vf10(3, (const VecFx32*)&dir1, &Unk_020dd464_7B8());
+    gfx->setLight(2, (const VecFx32*)&dir1, &FxColor());
+    gfx->setLight(3, (const VecFx32*)&dir1, &FxColor());
 
-    gfx->vf48(0, 3, self->unk_2C, self->unk_3C, self->unk_4C);
-    gfx->vf48(1, 12, self->unk_6C, self->unk_7C, self->unk_8C);
-    gfx->vf49(1, self->unk_1C, 1, 0x60);
+    gfx->setMaterialColors(0, 3, self->unk_2C, self->unk_3C, self->unk_4C);
+    gfx->setMaterialColors(1, 12, self->unk_6C, self->unk_7C, self->unk_8C);
+    gfx->setFog(1, self->unk_1C, 1, 0x60);
 }
 
 extern "C" void func_ov002_02122338(TrackScene*) {
@@ -463,11 +463,11 @@ extern "C" void trackSceneUpdate(TrackScene* self) {
 
     Unk_027e0bb8_Vec l1(dir.x, -0x2665, dir.z);
     l1.normalize();
-    gfx->vf10(1, (const VecFx32*)&l1, &Unk_020dd464_7B8(0x385, 0x385, 0x385, 0x385));
+    gfx->setLight(1, (const VecFx32*)&l1, &FxColor(0x385, 0x385, 0x385, 0x385));
 
     Unk_027e0bb8_Vec l2(dir.x, -0x665, dir.z);
     l2.normalize();
-    gfx->vf10(2, (const VecFx32*)&l2, &Unk_020dd464_7B8(0x68f, 0x68f, 0x68f, 0x68f));
+    gfx->setLight(2, (const VecFx32*)&l2, &FxColor(0x68f, 0x68f, 0x68f, 0x68f));
 }
 
 // EVIDENCE: turns the sky by skySpinSpeed and puts it at pos (at height 0). Was func_ov002_02121d94.

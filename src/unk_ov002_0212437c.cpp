@@ -141,7 +141,7 @@ struct Unk_020e54c4 {
     virtual void vf37();
     virtual void vf38();
     virtual void vf39();
-    virtual void vf40();
+    virtual void releaseAllModels();  // GraphicsManager::releaseAllModels
 };
 
 extern "C" {
@@ -342,7 +342,7 @@ extern "C" void editorGridUpdate(EditorGrid* self) {
             }
         }
         if (count == 0) {
-            graphicsManager->vf40();
+            graphicsManager->releaseAllModels();
             CollisionWorldBase::s_instance->releaseMeshes();
         }
     }

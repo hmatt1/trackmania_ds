@@ -106,7 +106,7 @@ static inline int Unk_ov003_0211e1b0_idx(fx32 rad) {
 
 // REVISIT: as src/unk_020cf7e8.cpp's helpers (their locals come after the caller's on the stack).
 static inline void Unk_ov003_0211e1b0_setClear(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
-    Unk_020dd464_7B8 c(r, gg, b, a);
+    FxColor c(r, gg, b, a);
     g->setClearColor(&c);
 }
 
@@ -124,14 +124,14 @@ static inline void Unk_ov003_0211e1b0_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z)
 }
 
 static inline void Unk_ov003_0211e1b0_setLight(GraphicsManagerBase* g, int i, const VecFx32* dir) {
-    Unk_020dd464_7B8 color;
-    g->vf10(i, dir, &color);
+    FxColor color;
+    g->setLight(i, dir, &color);
 }
 
 static inline void Unk_ov003_0211e1b0_setLightC(GraphicsManagerBase* g, int i, const VecFx32* dir, fx32 r, fx32 gg, fx32 b,
                                                 fx32 a) {
-    Unk_020dd464_7B8 c(r, gg, b, a);
-    g->vf10(i, dir, &c);
+    FxColor c(r, gg, b, a);
+    g->setLight(i, dir, &c);
 }
 
 static inline void Unk_ov003_0211e1b0_lookAt(Camera* cam, const VecFx32* eye, const ShopSkinListScreen* self) {
@@ -200,16 +200,16 @@ void ShopSkinListScreen::enter(int arg) {
         return;
     }
     GraphicsManagerBase* g = graphicsManager;
-    unk_F0 = g->vf3();
-    g->vf2(1);
-    g->vf78(1);
+    unk_F0 = g->getDisplayMode();
+    g->setDisplayMode(1);
+    g->setWaitForVBlank(1);
     Unk_ov003_0211e1b0_setClear(g, 0x1000, 0x1000, 0x1000, 0);
     removeBackgrounds(backgroundFader, &backgroundFader->unk_04);
     showBackground(backgroundFader, &backgroundFader->unk_04, NameId<MapNames>(data_ov003_021268a8), 3);
-    Unk_020dd464_7B8 a(0x148, 0x148, 0x148, 0x1000);
-    Unk_020dd464_7B8 b(0x852, 0x852, 0x852, 0x1000);
-    Unk_020dd464_7B8 c;
-    g->vf48(0, 3, a, b, c);
+    FxColor a(0x148, 0x148, 0x148, 0x1000);
+    FxColor b(0x852, 0x852, 0x852, 0x1000);
+    FxColor c;
+    g->setMaterialColors(0, 3, a, b, c);
     VecFx32 dir;
     Unk_ov003_0211e1b0_setDir(&dir, 0, -0x17ff, -0xfff);
     Unk_ov003_0211e1b0_setLight(g, 0, &dir);
@@ -252,12 +252,12 @@ void ShopSkinListScreen::leave(int arg) {
         unk_F8 = 0;
         unk_F4 = 0;
         GraphicsManagerBase* g = graphicsManager;
-        g->vf47(15, 0);
-        g->vf53();
+        g->setCaptureBlend(15, 0);
+        g->releaseKeptModels();
         g->releaseAllModels();
-        Unk_020dd464_7B8 clear(0, 0, 0, 0);
+        FxColor clear(0, 0, 0, 0);
         g->setClearColor(&clear);
-        g->vf2(unk_F0);
+        g->setDisplayMode(unk_F0);
         break;
     }
     }
@@ -269,7 +269,7 @@ void ShopSkinListScreen::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
     if (unk_F4 != 0) {
         unk_F8->func_02057a10(unk_F4);
     }
-    g->vf53();
+    g->releaseKeptModels();
     g->releaseAllModels();
     char path[128];
     char lod1[128];
@@ -284,8 +284,8 @@ void ShopSkinListScreen::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
         unk_F4->unk_08 = 14;
         unk_F8->func_02057ba4(unk_F4);
         unk_F8->func_020578f0();
-        g->vf52(NameId<GraphicsNames>(lod1), 1);
-        g->vf52(NameId<GraphicsNames>(wheel), 1);
+        g->keepModel(NameId<GraphicsNames>(lod1), 1);
+        g->keepModel(NameId<GraphicsNames>(wheel), 1);
         g->loadModel(NameId<GraphicsNames>(path), FALSE);
     } else {
         unk_F4 = 0;

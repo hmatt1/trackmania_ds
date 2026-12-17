@@ -36,7 +36,7 @@ struct SplitTimeDisplay {
     typedef NameId<SpriteNames> H;
 
     Unk_0203fb84_T<Visual2dSprite> sprites[9];  // EVIDENCE: the sign, digits and separators (see above). Was unk_00.
-    Unk_0203fb84_T<Unk_020578d4> unk_24;
+    Unk_0203fb84_T<Visual> unk_24;
     Unk_0203fb84_T<Layer> currentLayer;  // the layer the sprites are in. EVIDENCE: set by createSprites / setLayer. Was unk_28.
     fx32 timeValue;      // the time shown. EVIDENCE: setTime; redraw draws it. Was unk_2C.
     u8 unk_30;
@@ -68,7 +68,7 @@ struct SplitTimeDisplay {
 };
 
 SplitTimeDisplay::SplitTimeDisplay()
-    : unk_24((Unk_020578d4*)0), timeValue(0), unk_30(0), digitFrame(26), separatorFrame(36), signFrame(37), shown(0), unk_41(0), unk_44(0),
+    : unk_24((Visual*)0), timeValue(0), unk_30(0), digitFrame(26), separatorFrame(36), signFrame(37), shown(0), unk_41(0), unk_44(0),
       unk_48(0), palette(0), unk_50(0), resetTime(0) {
     {
         H h(data_020e4cf8);
@@ -131,7 +131,7 @@ void SplitTimeDisplay::removeSprites() {
     if (unk_24.ptr != 0 && currentLayer.ptr != 0) {
         currentLayer->func_02057a10(unk_24.ptr);
     }
-    unk_24 = (Unk_020578d4*)0;
+    unk_24 = (Visual*)0;
     currentLayer = (Layer*)0;
     shown = 0;
     unk_41 = 0;

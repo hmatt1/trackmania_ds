@@ -118,8 +118,8 @@ ShareNameEntryScreen::~ShareNameEntryScreen() {
 
 void ShareNameEntryScreen::enter(int arg) {
     GraphicsManagerBase* g = graphicsManager;
-    unk_60 = g->vf3();
-    g->vf2(4);
+    unk_60 = g->getDisplayMode();
+    g->setDisplayMode(4);
     s32 old = prevScreen;
     FrontEndScreen::enter(arg);
     returnState = arg;
@@ -252,7 +252,7 @@ void ShareNameEntryScreen::leave(int arg) {
             }
         }
     }
-    graphicsManager->vf2(unk_60);
+    graphicsManager->setDisplayMode(unk_60);
     unk_60 = -1;
 }
 

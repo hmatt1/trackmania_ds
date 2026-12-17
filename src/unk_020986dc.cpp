@@ -657,7 +657,7 @@ struct TrackEditor : RaceState {
     s32 moveSoundTimer;  // EVIDENCE: frames since the move sound; the sound plays again at 5 or more. Was unk_120.
     u8 modified;  // EVIDENCE: set by every change to the grid, cleared by saveTrack/loadTrack; quit and load ask to save while set. Was unk_124.
     Unk_0203fb84_T<EditorGridOverlay> gridOverlay;  // EVIDENCE: the EditorGridOverlay made in enter (box, grid lines). Was unk_128.
-    Unk_0203fb84_T<Unk_020578d4> overlayParticle;  // EVIDENCE: the VisualParticle that draws gridOverlay (its system). Was unk_12C.
+    Unk_0203fb84_T<Visual> overlayParticle;  // EVIDENCE: the VisualParticle that draws gridOverlay (its system). Was unk_12C.
 
     TrackEditor();
     virtual ~TrackEditor();
@@ -1221,8 +1221,8 @@ void TrackEditor::update(int arg) {
         MtxFx43* m = &application->getLayer(0)->camera->matrix;
         raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
         GraphicsManager* gm = graphicsManagerObject;
-        if (gm->unk_008 != 0) {
-            gm->func_01ff8484((Camera*)gm->unk_008, 0);
+        if (gm->currentCamera != 0) {
+            gm->setupCamera((Camera*)gm->currentCamera, 0);
         }
         {
         Unk_0203fb84_T<Layer> c = application->getLayer(0);
@@ -1758,7 +1758,7 @@ void TrackEditor::touchToGrid(fx32 h, s32* outX, s32* outZ) {
     Camera* cam = application->getLayer(0)->camera;
     Unk_0209d25c_Vec nearPos;
     Unk_0209d25c_Vec farPos;
-    graphicsManager->vf7((u32)cam, lastTouchX, lastTouchY, &nearPos, &farPos);
+    graphicsManager->screenToWorldLine((u32)cam, lastTouchX, lastTouchY, &nearPos, &farPos);
     fx64c t = FX_DivFx64c(nearPos.y - h, nearPos.y - farPos.y);
     Unk_0209d25c_Vec hit = (farPos - nearPos) * t;
     hit += nearPos;
@@ -2297,7 +2297,7 @@ void TrackEditor::toggleTestDrive() {
     hoverPiece = 0;
     editorGridUpdateMarkers(editorGrid, 0);
     editorUiHide(editorUi);
-    graphicsManagerObject->func_01ff897c();
+    graphicsManagerObject->drawFrame();
     graphicsManager->releaseAllModels();
     CollisionWorldHolder<CollisionWorldBase>::s_instance->releaseMeshes();
     if (p598->unk_24A4 == 0) {

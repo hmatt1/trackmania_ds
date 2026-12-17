@@ -33,7 +33,7 @@ UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 int compareStrings(const char* a, const char* b);
 u32 func_02057a08(Layer* p);
-Unk_0203fb84_T<Unk_020578d4>* func_02057a0c(Layer* p);
+Unk_0203fb84_T<Visual>* func_02057a0c(Layer* p);
 }
 
 // A text by its name (textTable's).
@@ -73,7 +73,7 @@ void SavedTrackScreen::enter(int arg) {
     if (arg == 0x56 || arg == 0x55 || arg == 0x97) {
         GraphicsManagerBase* m = graphicsManager;
         func_020c8120();
-        m->vf78(1);
+        m->setWaitForVBlank(1);
     }
     sortOrder = 0;
     envFilter = 0;
@@ -91,7 +91,7 @@ void SavedTrackScreen::leave(int arg) {
     if (arg == 0x55 || arg == 0x56) {
         GraphicsManagerBase* m = graphicsManager;
         func_020c8048();
-        m->vf78(0);
+        m->setWaitForVBlank(0);
     }
 }
 
@@ -103,7 +103,7 @@ void SavedTrackScreen::func_020c8120() {
     application->setLayers(0, 0, 0);
     s32 n = func_02057a08(unk_F4.ptr);
     for (s32 i = 0; i < n; i++) {
-        Unk_020578d4* e = func_02057a0c(unk_F4.ptr)[i].ptr;
+        Visual* e = func_02057a0c(unk_F4.ptr)[i].ptr;
         if (e->unk_04 == 2 || e->unk_04 == 3) {
             delete e->unk_0C;
             e->unk_0C = 0;

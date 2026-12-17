@@ -12,7 +12,7 @@
 
 #include "unk_0207a984.h"
 
-struct Unk_020ffadc : Unk_0207a984 {
+struct Unk_020ffadc : Thread {
     u8 unk_1CC8[0x2b53 - 0x1cc8];
     u8 unk_2B53;
     u8 unk_2B54;

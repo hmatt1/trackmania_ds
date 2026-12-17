@@ -65,15 +65,15 @@ Unk_0209d574::Unk_0209d574() : GameMode(2) {}
 
 void Unk_0209d574::enter() {
     GraphicsManagerBase* g = graphicsManager;
-    g->vf2(1);
+    g->setDisplayMode(1);
     g->setMainOnBottom(1);
     if (data_020e1c24) {
         data_020ffc48->vf0(3);
     }
-    Unk_020dd464_7B8 a(0xf6, 0xf6, 0xf6, 0x1000);
-    Unk_020dd464_7B8 b(0xa14, 0xa14, 0xa14, 0x1000);
-    Unk_020dd464_7B8 c;
-    g->vf48(0, 15, a, b, c);
+    FxColor a(0xf6, 0xf6, 0xf6, 0x1000);
+    FxColor b(0xa14, 0xa14, 0xa14, 0x1000);
+    FxColor c;
+    g->setMaterialColors(0, 15, a, b, c);
     func_0203d934(audioManager);
     audioManagerLoadEditorSounds(audioManager);
 }

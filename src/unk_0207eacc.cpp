@@ -22,20 +22,20 @@ extern "C" GraphicsManager* graphicsManagerObject;
 #include <nitro/code32.h>
 
 extern "C" {
-void func_0207eacc(Visual2dTileMapContext* p);
-void func_0207ebf8(Visual2dTileMapContext* p);
-void func_0207f000(Visual2dTileMapContext* p);
-void func_0207f288(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy, int dx, int dy, int w, int h);
-void func_0207f6f8(Visual2dTileMapContext* p, int x, int y, int w, int h);
-BOOL func_0207f8c4(Visual2dTileMapContext* p, Unk_02080778_R* r);
-BOOL func_0207f99c(Visual2dTileMapContext* p, Unk_02080778_P* pt);
-int func_0207faa8(Visual2dTileMapContext* p, Unk_02080778_R* r);
-int func_0207fba0(Visual2dTileMapContext* p, Unk_02080778_R* r);
-BOOL func_0207fd98(Visual2dTileMapContext* p);
-void func_0207fe4c(Visual2dTileMapContext* p, int i, u16 v);
-void func_0207fec0(Visual2dTileMapContext* p);
-void func_0207ff9c(Visual2dTileMapContext* p);
-void func_020800b4(Visual2dTileMapContext* p, int bg);
+void clearTileMap(Visual2dTileMapContext* p);
+void flushTileMap(Visual2dTileMapContext* p);
+void updateTileMap(Visual2dTileMapContext* p);
+void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy, int dx, int dy, int w, int h);
+void releaseTiles(Visual2dTileMapContext* p, int x, int y, int w, int h);
+BOOL wrapRect(Visual2dTileMapContext* p, Unk_02080778_R* r);
+BOOL wrapPosition(Visual2dTileMapContext* p, Unk_02080778_P* pt);
+int getUpdateRects(Visual2dTileMapContext* p, Unk_02080778_R* r);
+int splitRect(Visual2dTileMapContext* p, Unk_02080778_R* r);
+BOOL clampPosition(Visual2dTileMapContext* p);
+void setTileMapColor(Visual2dTileMapContext* p, int i, u16 v);
+void hideTileMap(Visual2dTileMapContext* p);
+void showTileMap(Visual2dTileMapContext* p);
+void initTileMap(Visual2dTileMapContext* p, int bg);
 }
 
 // A BG offset register's value.
@@ -45,109 +45,113 @@ static inline u32 Unk_bgOfs(int h, int v) { return (h & 0x1ff) | (v & 0x1ff) << 
 Unk_020fbef4 mapContextPool(4, "dsVisual2dTileMapContext");
 
 Visual2dTileMapContext::Visual2dTileMapContext(void* a, Visual2dMap* p)
-    : unk_14(0), unk_18(0), unk_1C(0), unk_20(0xfffff), unk_24(0xffffe), unk_44(0), unk_48(0), unk_4C(0), unk_50(0),
-      unk_58(0), unk_5C(0), unk_D6(0), unk_D7(0), unk_D8(0), unk_DC(p) {
-    Visual2dMap* e = unk_DC;
+    : screen(0), chars(0), palette(0), lastX(0xfffff), lastY(0xffffe), vramScreen(0), vramChars(0), offsetReg(0), placed(0),
+      changedPalette(0), charArea(0), paletteDirty(0), flipped(0), extendedPalette(0), map(p) {
+    Visual2dMap* e = map;
     u32 bg = e->unk_34;
     if (e->unk_6D_2) {
-        unk_08 = ResourceTable<MapScreenTable>::Single::getInstance()->get(e->unk_38, 0);
-        if (unk_08.p.ptr != 0) {
-            unk_14 = (MapScreen*)unk_08.p.ptr;
+        screenHandle = ResourceTable<MapScreenTable>::Single::getInstance()->get(e->unk_38, 0);
+        if (screenHandle.p.ptr != 0) {
+            screen = (MapScreen*)screenHandle.p.ptr;
         } else {
-            unk_14 = 0;
+            screen = 0;
         }
     }
     if (e->unk_6D_3) {
-        unk_0C = ResourceTable<MapCharTable>::Single::getInstance()->get(e->unk_3C, 0);
-        if (unk_0C.p.ptr != 0) {
-            unk_18 = (MapCharacters*)unk_0C.p.ptr;
+        charHandle = ResourceTable<MapCharTable>::Single::getInstance()->get(e->unk_3C, 0);
+        if (charHandle.p.ptr != 0) {
+            chars = (MapCharacters*)charHandle.p.ptr;
         } else {
-            unk_18 = 0;
+            chars = 0;
         }
     }
     if (e->unk_6D_4) {
-        unk_10 = ResourceTable<MapPaletteTable>::Single::getInstance()->get(e->unk_40, 0);
-        if (unk_10.p.ptr != 0) {
-            unk_1C = (MapPalette*)unk_10.p.ptr;
+        paletteHandle = ResourceTable<MapPaletteTable>::Single::getInstance()->get(e->unk_40, 0);
+        if (paletteHandle.p.ptr != 0) {
+            palette = (MapPalette*)paletteHandle.p.ptr;
         } else {
-            unk_1C = 0;
+            palette = 0;
         }
     }
     bool ok = false;
-    if (unk_08.p.ptr != 0 && unk_08.p.ptr->loaded != 0) {
+    if (screenHandle.p.ptr != 0 && screenHandle.p.ptr->loaded != 0) {
         ok = true;
     }
     if (ok) {
-        func_020800b4(this, bg);
+        initTileMap(this, bg);
     }
 }
 
 Visual2dTileMapContext::~Visual2dTileMapContext() {
-    unk_DC->unk_10 = 0;
-    func_0207fec0(this);
-    if (unk_4C != 0) {
-        *unk_4C = 0;
+    map->unk_10 = 0;
+    hideTileMap(this);
+    if (offsetReg != 0) {
+        *offsetReg = 0;
     }
-    delete[] unk_50;
-    unk_50 = 0;
-    delete[] unk_58;
-    unk_58 = 0;
+    delete[] placed;
+    placed = 0;
+    delete[] changedPalette;
+    changedPalette = 0;
 }
 
-void func_020800b4(Visual2dTileMapContext* p, int bg) {
+// EVIDENCE: reads the BG's control register (screen and character base), sets the VRAM addresses, offset
+//   register, character area and palette mode, clears the BG and allocates placed. Was func_020800b4.
+void initTileMap(Visual2dTileMapContext* p, int bg) {
     volatile GXBg01Control* cnt;
     if (bg <= 3) {
         cnt = (volatile GXBg01Control*)&reg_G2_BG0CNT + bg;
     } else {
         cnt = (volatile GXBg01Control*)&reg_G2S_DB_BG0CNT + (bg - 4);
     }
-    p->unk_3C = cnt->screenBase;
-    p->unk_40 = cnt->charBase;
-    int w = (u16)p->unk_14->unk_18.unk_04;
-    int h = (u16)p->unk_14->unk_18.unk_08;
-    p->unk_28 = w;
-    p->unk_2C = h;
-    p->unk_30 = w >> 3;
-    p->unk_34 = h >> 3;
+    p->screenBase = cnt->screenBase;
+    p->charBase = cnt->charBase;
+    int w = (u16)p->screen->unk_18.unk_04;
+    int h = (u16)p->screen->unk_18.unk_08;
+    p->width = w;
+    p->height = h;
+    p->widthTiles = w >> 3;
+    p->heightTiles = h >> 3;
     GraphicsManager* gm = graphicsManagerObject;
     if (bg <= 3) {
-        p->unk_44 = (u16*)(HW_BG_VRAM + p->unk_3C * 0x800);
-        p->unk_4C = (u32*)&reg_G2_BG0OFS + bg;
-        p->unk_48 = (void*)(HW_BG_VRAM + p->unk_40 * 0x4000);
-        p->unk_5C = gm->func_0204ac04(0, bg);
-        p->unk_38 = 0;
-        p->unk_D8 = gm->func_02047d24(0) && (bg == 2 || bg == 3);
+        p->vramScreen = (u16*)(HW_BG_VRAM + p->screenBase * 0x800);
+        p->offsetReg = (u32*)&reg_G2_BG0OFS + bg;
+        p->vramChars = (void*)(HW_BG_VRAM + p->charBase * 0x4000);
+        p->charArea = gm->getCharArea(0, bg);
+        p->subScreen = 0;
+        p->extendedPalette = gm->isExtendedBg(0) && (bg == 2 || bg == 3);
     } else {
-        p->unk_44 = (u16*)(HW_DB_BG_VRAM + p->unk_3C * 0x800);
-        p->unk_4C = (u32*)&reg_G2S_DB_BG0OFS + (bg - 4);
-        p->unk_48 = (void*)(HW_DB_BG_VRAM + p->unk_40 * 0x4000);
-        p->unk_5C = gm->func_0204ac04(1, bg - 4);
-        p->unk_38 = 1;
-        p->unk_D8 = gm->func_02047d24(1) && (bg == 6 || bg == 7);
+        p->vramScreen = (u16*)(HW_DB_BG_VRAM + p->screenBase * 0x800);
+        p->offsetReg = (u32*)&reg_G2S_DB_BG0OFS + (bg - 4);
+        p->vramChars = (void*)(HW_DB_BG_VRAM + p->charBase * 0x4000);
+        p->charArea = gm->getCharArea(1, bg - 4);
+        p->subScreen = 1;
+        p->extendedPalette = gm->isExtendedBg(1) && (bg == 6 || bg == 7);
     }
-    MI_CpuClear16(p->unk_48, 0x20);
-    MI_CpuClear16(p->unk_44, 0x600);
-    p->unk_14->unk_11 = 1;
-    p->unk_D7 = p->unk_DC->unk_6D_6;
-    p->unk_54 = p->unk_DC->unk_6D_1 ? 0x400 : 0x35a;
-    if (p->unk_14->unk_18.unk_0C != 0) {
-        p->unk_54 *= 2;
+    MI_CpuClear16(p->vramChars, 0x20);
+    MI_CpuClear16(p->vramScreen, 0x600);
+    p->screen->unk_11 = 1;
+    p->flipped = p->map->unk_6D_6;
+    p->placedSize = p->map->unk_6D_1 ? 0x400 : 0x35a;
+    if (p->screen->unk_18.unk_0C != 0) {
+        p->placedSize *= 2;
     }
-    u32 n = p->unk_54;
+    u32 n = p->placedSize;
     if (n & 1) {
         n++;
     }
-    if (p->unk_50 != 0) {
+    if (p->placed != 0) {
         return;
     }
-    p->unk_50 = new u16[n];
+    p->placed = new u16[n];
     for (int i = 0; i < (int)n; i++) {
-        p->unk_50[i] = 0xffff;
+        p->placed[i] = 0xffff;
     }
 }
 
-void func_0207ff9c(Visual2dTileMapContext* p) {
-    Visual2dMap* e = p->unk_DC;
+// EVIDENCE: when the map becomes visible: takes BG palettes for its palette (or marks the palette for loading).
+//   Was func_0207ff9c.
+void showTileMap(Visual2dTileMapContext* p) {
+    Visual2dMap* e = p->map;
     if (e->unk_10 != 1) {
         return;
     }
@@ -155,60 +159,65 @@ void func_0207ff9c(Visual2dTileMapContext* p) {
         return;
     }
     GraphicsManager* gm = graphicsManagerObject;
-    if (e->unk_6C == 0xff && !p->unk_D8) {
-        Unk_0207841c* s = gm->func_0204abf0(p->unk_38);
-        MapPalette* q = p->unk_1C;
+    if (e->unk_6C == 0xff && !p->extendedPalette) {
+        Unk_0207841c* s = gm->getBgPalette(p->subScreen);
+        MapPalette* q = p->palette;
         for (int i = 0; i < q->unk_20; i++) {
-            if (q->unk_24[p->unk_38][i] == -1) {
-                p->unk_1C->unk_24[p->unk_38][i] = func_02078394(s, q, i, 1);
+            if (q->unk_24[p->subScreen][i] == -1) {
+                p->palette->unk_24[p->subScreen][i] = func_02078394(s, q, i, 1);
             }
-            q = p->unk_1C;
+            q = p->palette;
         }
-    } else if (e->unk_6D_0 || p->unk_D8) {
-        p->unk_D6 = 1;
+    } else if (e->unk_6D_0 || p->extendedPalette) {
+        p->paletteDirty = 1;
     }
     e->unk_6D_5 = e->unk_10;
 }
 
-void func_0207fec0(Visual2dTileMapContext* p) {
-    Visual2dMap* e = p->unk_DC;
+// EVIDENCE: when the map is hidden: clearTileMap and gives its BG palettes back. Was func_0207fec0.
+void hideTileMap(Visual2dTileMapContext* p) {
+    Visual2dMap* e = p->map;
     if (e->unk_10 != 0) {
         return;
     }
     if (e->unk_6D_5 != 1) {
         return;
     }
-    func_0207eacc(p);
-    if (e->unk_6C == 0xff && !p->unk_D8) {
-        Unk_0207841c* s = graphicsManagerObject->func_0204abf0(p->unk_38);
-        MapPalette* q = p->unk_1C;
+    clearTileMap(p);
+    if (e->unk_6C == 0xff && !p->extendedPalette) {
+        Unk_0207841c* s = graphicsManagerObject->getBgPalette(p->subScreen);
+        MapPalette* q = p->palette;
         for (int i = 0; i < q->unk_20; i++) {
-            if (q->unk_24[p->unk_38][i] != -1) {
-                func_020782bc(s, q->unk_24[p->unk_38][i]);
-                p->unk_1C->unk_24[p->unk_38][i] = -1;
+            if (q->unk_24[p->subScreen][i] != -1) {
+                func_020782bc(s, q->unk_24[p->subScreen][i]);
+                p->palette->unk_24[p->subScreen][i] = -1;
             }
-            q = p->unk_1C;
+            q = p->palette;
         }
     }
     e->unk_6D_5 = e->unk_10;
 }
 
-void func_0207fe4c(Visual2dTileMapContext* p, int i, u16 v) {
-    if (p->unk_58 == 0) {
-        p->unk_58 = new u16[0x100];
-        if (p->unk_1C != 0) {
-            memcpy(p->unk_58, p->unk_1C->unk_18->unk_0C, 0x200);
+// EVIDENCE: colour i of the map's palette set to v (a changed copy of the palette), loaded at the next flush.
+//   Was func_0207fe4c.
+void setTileMapColor(Visual2dTileMapContext* p, int i, u16 v) {
+    if (p->changedPalette == 0) {
+        p->changedPalette = new u16[0x100];
+        if (p->palette != 0) {
+            memcpy(p->changedPalette, p->palette->unk_18->unk_0C, 0x200);
         } else {
-            memset(p->unk_58, 0, 0x200);
+            memset(p->changedPalette, 0, 0x200);
         }
     }
-    p->unk_58[i] = v;
-    p->unk_D6 = 1;
+    p->changedPalette[i] = v;
+    p->paletteDirty = 1;
 }
 
-BOOL func_0207fd98(Visual2dTileMapContext* p) {
+// EVIDENCE: for an axis in mode 2 (the map's unk_24 / unk_28) clamps the position to the map; FALSE when both
+//   were clamped. Was func_0207fd98.
+BOOL clampPosition(Visual2dTileMapContext* p) {
     int n = 0;
-    Visual2dMap* e = p->unk_DC;
+    Visual2dMap* e = p->map;
     Unk_02080778_P* q = (Unk_02080778_P*)&e->unk_14;
     s32 x = q->unk_00;
     s32 y = q->unk_04;
@@ -217,7 +226,7 @@ BOOL func_0207fd98(Visual2dTileMapContext* p) {
             n++;
             x = 0;
         } else {
-            s32 lim = (p->unk_28 - 0x100) * 0x1000;
+            s32 lim = (p->width - 0x100) * 0x1000;
             if (x >= lim) {
                 n++;
                 x = lim;
@@ -229,7 +238,7 @@ BOOL func_0207fd98(Visual2dTileMapContext* p) {
             n++;
             y = 0;
         } else {
-            s32 lim = (p->unk_2C - 0xc0) * 0x1000;
+            s32 lim = (p->height - 0xc0) * 0x1000;
             if (y >= lim) {
                 n++;
                 y = lim;
@@ -247,7 +256,9 @@ BOOL func_0207fd98(Visual2dTileMapContext* p) {
     return TRUE;
 }
 
-int func_0207fba0(Visual2dTileMapContext* p, Unk_02080778_R* r) {
+// EVIDENCE: splits the view rectangle r[1] where it crosses the map r[0]'s edges into r[2..] (edge flags 1, 2, 4,
+//   8); returns the rectangle count. Was func_0207fba0.
+int splitRect(Visual2dTileMapContext* p, Unk_02080778_R* r) {
     Unk_02080778_R* v = &r[1];
     Unk_02080778_R* q = &r[2];
     int n = 1;
@@ -322,26 +333,28 @@ int func_0207fba0(Visual2dTileMapContext* p, Unk_02080778_R* r) {
     return n;
 }
 
-int func_0207faa8(Visual2dTileMapContext* p, Unk_02080778_R* r) {
-    Visual2dMap* e = p->unk_DC;
-    BOOL in = func_0207fd98(p);
+// EVIDENCE: the map and the view's rectangles (r[0], r[1], split by splitRect) from the clamped and wrapped
+//   position. Was func_0207faa8.
+int getUpdateRects(Visual2dTileMapContext* p, Unk_02080778_R* r) {
+    Visual2dMap* e = p->map;
+    BOOL in = clampPosition(p);
     // REVISIT: the element's position read through a pointer to it (unk_14/unk_18 are probably one struct)
     Unk_02080778_P* q = (Unk_02080778_P*)&e->unk_14;
     Unk_02080778_P pt(*q);
     Unk_02080778_R* v = &r[1];
     if (in) {
-        func_0207f99c(p, &pt);
+        wrapPosition(p, &pt);
         r[0].unk_00 = 0;
         r[0].unk_04 = 0;
         r[0].unk_08 = 0;
-        r[0].unk_0C = p->unk_28 << 12;
-        r[0].unk_10 = p->unk_2C << 12;
+        r[0].unk_0C = p->width << 12;
+        r[0].unk_10 = p->height << 12;
         v->unk_00 = 0;
         v->unk_04 = pt.unk_00 & ~0x7fff;
         v->unk_08 = pt.unk_04 & ~0x7fff;
         v->unk_0C = v->unk_04 + 0x108000;
         v->unk_10 = v->unk_08 + 0xc8000;
-        return func_0207fba0(p, r);
+        return splitRect(p, r);
     }
     v->unk_00 = 0;
     v->unk_04 = pt.unk_00;
@@ -351,10 +364,12 @@ int func_0207faa8(Visual2dTileMapContext* p, Unk_02080778_R* r) {
     return 2;
 }
 
-BOOL func_0207f99c(Visual2dTileMapContext* p, Unk_02080778_P* pt) {
-    Visual2dMap* e = p->unk_DC;
-    s32 w = p->unk_28;
-    s32 h = p->unk_2C;
+// EVIDENCE: for an axis in mode 1 wraps the position into the map (modulo its size); TRUE when it did.
+//   Was func_0207f99c.
+BOOL wrapPosition(Visual2dTileMapContext* p, Unk_02080778_P* pt) {
+    Visual2dMap* e = p->map;
+    s32 w = p->width;
+    s32 h = p->height;
     s32 W = w * 0x1000;
     s32 H = h * 0x1000;
     BOOL r = FALSE;
@@ -389,12 +404,14 @@ BOOL func_0207f99c(Visual2dTileMapContext* p, Unk_02080778_P* pt) {
     return r;
 }
 
-BOOL func_0207f8c4(Visual2dTileMapContext* p, Unk_02080778_R* r) {
-    Visual2dMap* e = p->unk_DC;
+// EVIDENCE: moves a rectangle past an edge to the map's other side (mode 1); TRUE when it is off a non-wrapping
+//   map (mode 0), which flushTileMap then clears. Was func_0207f8c4.
+BOOL wrapRect(Visual2dTileMapContext* p, Unk_02080778_R* r) {
+    Visual2dMap* e = p->map;
     s32 dx = r->unk_0C - r->unk_04;
     s32 dy = r->unk_10 - r->unk_08;
-    s32 w = p->unk_28 * 0x1000;
-    s32 h = p->unk_2C * 0x1000;
+    s32 w = p->width * 0x1000;
+    s32 h = p->height * 0x1000;
     if (e->unk_24 == 0) {
         if (r->unk_00 & 3) {
             return TRUE;
@@ -424,16 +441,18 @@ BOOL func_0207f8c4(Visual2dTileMapContext* p, Unk_02080778_R* r) {
     return FALSE;
 }
 
-void func_0207f6f8(Visual2dTileMapContext* p, int x, int y, int w, int h) {
-    if (p->unk_14->unk_18.unk_0C != 0) {
+// EVIDENCE: frees the characters of the placed tiles in the rectangle (func_02077a34) and empties them.
+//   Was func_0207f6f8.
+void releaseTiles(Visual2dTileMapContext* p, int x, int y, int w, int h) {
+    if (p->screen->unk_18.unk_0C != 0) {
         for (int j = y; j < y + h; j++) {
             for (int i = x; i < x + w; i++) {
                 int k = i < 32 ? i + (j << 5) : j + 0x340;
                 k = k * 2 + 1;
-                u16 v = p->unk_50[k];
+                u16 v = p->placed[k];
                 if (v != 0xffff) {
-                    func_02077a34(p->unk_5C, p->unk_18->unk_20[p->unk_38][v], 0);
-                    p->unk_50[k] = 0xffff;
+                    func_02077a34(p->charArea, p->chars->unk_20[p->subScreen][v], 0);
+                    p->placed[k] = 0xffff;
                 }
             }
         }
@@ -441,25 +460,27 @@ void func_0207f6f8(Visual2dTileMapContext* p, int x, int y, int w, int h) {
         for (int j = y; j < y + h; j++) {
             for (int i = x; i < x + w; i++) {
                 int k = i < 32 ? i + (j << 5) : j + 0x340;
-                u16 v = p->unk_50[k];
+                u16 v = p->placed[k];
                 u16 c = v & 0x3ff;
                 if (v != 0xffff) {
-                    func_02077a34(p->unk_5C, c, 0);
+                    func_02077a34(p->charArea, c, 0);
                 }
-                p->unk_50[k] = 0xffff;
+                p->placed[k] = 0xffff;
             }
         }
     }
 }
 
-void func_0207f288(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy, int dx, int dy, int w, int h) {
+// EVIDENCE: copies a rectangle of the map's screen into placed, allocating each new tile's character in the
+//   character area (func_02077ae0) and freeing the replaced one, with palette and flip. Was func_0207f288.
+void placeTiles(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy, int dx, int dy, int w, int h) {
     u32 sw = (u32)scr->unk_04 >> 3;
     u32 sh = (u32)scr->unk_08 >> 3;
     int skip = sw - w;
     // REVISIT: volatile load keeps scr->unk_1C hoisted before the wide-screen branch as in the ROM.
     u16* src = *(u16* volatile*)&scr->unk_1C;
-    int flip = p->unk_D7 ? 0x400 : 0;
-    u32 pal = p->unk_DC->unk_6C;
+    int flip = p->flipped ? 0x400 : 0;
+    u32 pal = p->map->unk_6C;
     if (scr->unk_0C != 0) {
         src += sy * sw + sx * 2;
         skip *= 2;
@@ -485,57 +506,57 @@ void func_0207f288(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int 
                         k = x < 32 ? x + row : dy + 0x340;
                     }
                     t = *src++;
-                    cur = p->unk_50[k];
+                    cur = p->placed[k];
                     if (t != cur) {
                         u16 ti = t & 0x3ff;
-                        c = p->unk_18->unk_20[p->unk_38][ti];
+                        c = p->chars->unk_20[p->subScreen][ti];
                         if (c == 0xffff) {
-                            c = func_02077ae0(p->unk_5C, p->unk_18, ti);
+                            c = func_02077ae0(p->charArea, p->chars, ti);
                         } else {
-                            p->unk_5C->unk_04[c]++;
+                            p->charArea->unk_04[c]++;
                         }
                         if (cur != 0xffff) {
-                            func_02077a34(p->unk_5C, cur & 0x3ff, 1);
+                            func_02077a34(p->charArea, cur & 0x3ff, 1);
                         }
-                        if (pal == 0xff && !p->unk_D8) {
-                            u32 m = p->unk_1C->unk_24[p->unk_38][t >> 12] & 0xf;
-                            p->unk_50[k] = c | ((t & 0xc00 ^ flip) | m << 12);
+                        if (pal == 0xff && !p->extendedPalette) {
+                            u32 m = p->palette->unk_24[p->subScreen][t >> 12] & 0xf;
+                            p->placed[k] = c | ((t & 0xc00 ^ flip) | m << 12);
                         } else {
                             int pi = t >> 12;
-                            u32 m = p->unk_D8 ? 0 : pi + pal & 0xf;
-                            p->unk_50[k] = c | ((t & 0xc00 ^ flip) | m << 12);
+                            u32 m = p->extendedPalette ? 0 : pi + pal & 0xf;
+                            p->placed[k] = c | ((t & 0xc00 ^ flip) | m << 12);
                         }
                     }
                 } else {
                     k = (x < 32 ? x + row : dy + 0x340) * 2;
                     int k1 = k + 1;
                     u16 t = src[0];
-                    u16 cur = p->unk_50[k1];
+                    u16 cur = p->placed[k1];
                     u16 a = src[1];
                     src += 2;
                     if (t != cur) {
-                        u16* tbl = p->unk_18->unk_20[p->unk_38];
+                        u16* tbl = p->chars->unk_20[p->subScreen];
                         u16 c = tbl[t];
                         if (c == 0xffff) {
                             if (cur != 0xffff) {
-                                func_02077a34(p->unk_5C, tbl[cur], 1);
+                                func_02077a34(p->charArea, tbl[cur], 1);
                             }
-                            c = func_02077ae0(p->unk_5C, p->unk_18, t);
+                            c = func_02077ae0(p->charArea, p->chars, t);
                         } else {
-                            p->unk_5C->unk_04[c]++;
+                            p->charArea->unk_04[c]++;
                             if (cur != 0xffff) {
-                                func_02077a34(p->unk_5C, p->unk_18->unk_20[p->unk_38][cur], 1);
+                                func_02077a34(p->charArea, p->chars->unk_20[p->subScreen][cur], 1);
                             }
                         }
                         u32 pi = a & 0xf;
                         u32 m;
-                        if (pal == 0xff && !p->unk_D8) {
-                            m = p->unk_1C->unk_24[p->unk_38][pi] & 0xf;
+                        if (pal == 0xff && !p->extendedPalette) {
+                            m = p->palette->unk_24[p->subScreen][pi] & 0xf;
                         } else {
-                            m = p->unk_D8 ? 0 : pi + pal & 0xf;
+                            m = p->extendedPalette ? 0 : pi + pal & 0xf;
                         }
-                        p->unk_50[k] = (a & 0xc00 | m << 12) | (u16)(c & 0x3ff);
-                        p->unk_50[k1] = t;
+                        p->placed[k] = (a & 0xc00 | m << 12) | (u16)(c & 0x3ff);
+                        p->placed[k1] = t;
                     }
                 }
                 if ((u32)(src - (u16*)scr->unk_1C) >= n) {
@@ -550,106 +571,110 @@ void func_0207f288(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int 
             row += 32;
         } while (--h != 0);
     }
-    func_02077968(p->unk_5C);
+    func_02077968(p->charArea);
 }
 
-void func_0207f000(Visual2dTileMapContext* p) {
+// EVIDENCE: what drawFrame calls for each visible map element of type 3: when shown or moved, computes the
+//   rectangles to redo and the BG offset and queues the flush (queueTileMapCopy). Was func_0207f000.
+void updateTileMap(Visual2dTileMapContext* p) {
     BOOL dirty = FALSE;
-    if (p->unk_14 == 0) {
+    if (p->screen == 0) {
         return;
     }
-    if (p->unk_50 != 0) {
-        Visual2dMap* e = p->unk_DC;
+    if (p->placed != 0) {
+        Visual2dMap* e = p->map;
         if (e->unk_10 == 1 && !e->unk_6D_5) {
-            func_0207ff9c(p);
+            showTileMap(p);
             dirty = TRUE;
         }
-        Unk_02080778_P* q = (Unk_02080778_P*)&p->unk_DC->unk_14;
+        Unk_02080778_P* q = (Unk_02080778_P*)&p->map->unk_14;
         Unk_02080778_P pos(*q);
         BOOL moved;
-        if (pos.unk_00 >> 12 != p->unk_20 >> 12) {
+        if (pos.unk_00 >> 12 != p->lastX >> 12) {
             moved = TRUE;
-        } else if (pos.unk_04 >> 12 != p->unk_24 >> 12) {
+        } else if (pos.unk_04 >> 12 != p->lastY >> 12) {
             moved = TRUE;
         } else {
             moved = FALSE;
         }
-        if (moved && p->unk_14 != 0) {
+        if (moved && p->screen != 0) {
             dirty = TRUE;
-            p->unk_14->unk_11 = 1;
+            p->screen->unk_11 = 1;
         }
-        if (p->unk_14 == 0 || p->unk_18 == 0 || p->unk_1C == 0) {
+        if (p->screen == 0 || p->chars == 0 || p->palette == 0) {
             dirty = FALSE;
         }
         if (dirty) {
             p->unk_D4 = 0;
-            if (p->unk_DC->unk_6D_1) {
-                p->unk_64 = 2;
-                p->unk_68[0].unk_08 = 0;
-                p->unk_68[0].unk_04 = 0;
-                p->unk_68[0].unk_0C = 0x100000;
-                p->unk_68[0].unk_10 = 0x100000;
-                p->unk_68[1].unk_08 = 0;
-                p->unk_68[1].unk_04 = 0;
-                p->unk_68[1].unk_0C = 0x100000;
-                p->unk_68[1].unk_10 = 0x100000;
-                p->unk_CC = p->unk_D0 = 0;
-                p->unk_60 = 0;
+            if (p->map->unk_6D_1) {
+                p->rectCount = 2;
+                p->rects[0].unk_08 = 0;
+                p->rects[0].unk_04 = 0;
+                p->rects[0].unk_0C = 0x100000;
+                p->rects[0].unk_10 = 0x100000;
+                p->rects[1].unk_08 = 0;
+                p->rects[1].unk_04 = 0;
+                p->rects[1].unk_0C = 0x100000;
+                p->rects[1].unk_10 = 0x100000;
+                p->tileX = p->tileY = 0;
+                p->bgOffset = 0;
             } else {
-                p->unk_64 = func_0207faa8(p, p->unk_68);
-                if (p->unk_64 == 1) {
-                    p->unk_64++;
-                    p->unk_D4 = (p->unk_68[1].unk_10 > p->unk_68[0].unk_08 && p->unk_68[1].unk_08 < p->unk_68[0].unk_10 &&
-                                 p->unk_68[1].unk_0C > p->unk_68[0].unk_04 && p->unk_68[1].unk_04 < p->unk_68[0].unk_0C)
+                p->rectCount = getUpdateRects(p, p->rects);
+                if (p->rectCount == 1) {
+                    p->rectCount++;
+                    p->unk_D4 = (p->rects[1].unk_10 > p->rects[0].unk_08 && p->rects[1].unk_08 < p->rects[0].unk_10 &&
+                                 p->rects[1].unk_0C > p->rects[0].unk_04 && p->rects[1].unk_04 < p->rects[0].unk_0C)
                                     ? 0
                                     : 1;
                 }
                 Unk_02080778_P* q2 = (Unk_02080778_P*)&e->unk_14;
                 Unk_02080778_P pt(*q2);
-                func_0207f99c(p, &pt);
+                wrapPosition(p, &pt);
                 s32 x = pt.unk_00;
                 s32 y = pt.unk_04;
                 int ox = x >> 12 & 7;
                 int oy = y >> 12 & 7;
-                p->unk_CC = x >> 15;
-                p->unk_D0 = pt.unk_04 >> 15;
-                p->unk_60 = Unk_bgOfs(ox, oy);
+                p->tileX = x >> 15;
+                p->tileY = pt.unk_04 >> 15;
+                p->bgOffset = Unk_bgOfs(ox, oy);
             }
-            graphicsManagerObject->func_0204ae7c((u32)p);
-            p->unk_D5 = 1;
-        } else if (p->unk_D6) {
-            graphicsManagerObject->func_0204ae7c((u32)p);
+            graphicsManagerObject->queueTileMapCopy((u32)p);
+            p->screenDirty = 1;
+        } else if (p->paletteDirty) {
+            graphicsManagerObject->queueTileMapCopy((u32)p);
         }
         if (e->unk_6D_1) {
-            graphicsManagerObject->func_0204ae7c((u32)p);
+            graphicsManagerObject->queueTileMapCopy((u32)p);
         }
         e->unk_6D_5 = e->unk_10;
     }
 }
 
-void func_0207ebf8(Visual2dTileMapContext* p) {
-    Visual2dMap* e = p->unk_DC;
+// EVIDENCE: run for each queued context at the frame's end: the BG offset, the palette, then each rectangle placed
+//   or released and placed copied to the BG screen in VRAM; makes the BG visible. Was func_0207ebf8.
+void flushTileMap(Visual2dTileMapContext* p) {
+    Visual2dMap* e = p->map;
     GraphicsManager* gm = graphicsManagerObject;
     if (e->unk_6D_1) {
         Unk_02080778_P* o = (Unk_02080778_P*)&e->unk_2C;
-        *p->unk_4C = Unk_bgOfs(o->unk_00 >> 12, o->unk_04 >> 12);
+        *p->offsetReg = Unk_bgOfs(o->unk_00 >> 12, o->unk_04 >> 12);
     } else {
-        *p->unk_4C = p->unk_60;
+        *p->offsetReg = p->bgOffset;
     }
-    if (p->unk_D6) {
-        u16* pal = p->unk_58;
+    if (p->paletteDirty) {
+        u16* pal = p->changedPalette;
         if (pal == 0) {
-            pal = p->unk_1C->unk_18->unk_0C;
+            pal = p->palette->unk_18->unk_0C;
         }
-        Unk_0207841c* s = gm->func_0204abf0(p->unk_38);
+        Unk_0207841c* s = gm->getBgPalette(p->subScreen);
         DC_FlushRange(pal, 0x200);
-        if (gm->unk_90E) {
+        if (gm->waitForVBlank) {
             int v = GX_GetVCount();
             if (v > 0 && v < 192) {
                 OS_WaitVBlankIntr();
             }
         }
-        if (p->unk_D8) {
+        if (p->extendedPalette) {
             if ((int)e->unk_34 <= 3) {
                 GX_BeginLoadBGExtPltt();
                 GX_LoadBGExtPltt(pal, e->unk_34 << 13, 0x200);
@@ -662,67 +687,67 @@ void func_0207ebf8(Visual2dTileMapContext* p) {
         } else {
             MI_DmaCopy16(3, pal, s->unk_108, 0x200);
         }
-        p->unk_D6 = 0;
+        p->paletteDirty = 0;
     }
-    if (p->unk_50 == 0) {
+    if (p->placed == 0) {
         return;
     }
-    if (!p->unk_D5) {
+    if (!p->screenDirty) {
         return;
     }
-    p->unk_D5 = 0;
-    Unk_0207179c_18* sd = &p->unk_14->unk_18;
-    for (u32 i = 1; i < p->unk_64; i++) {
+    p->screenDirty = 0;
+    Unk_0207179c_18* sd = &p->screen->unk_18;
+    for (u32 i = 1; i < p->rectCount; i++) {
         // REVISIT: the rectangles' address as a byte offset, only so that it is computed after the loop's guard as in
-        // the ROM (p->unk_68 or &p->unk_68[0] there is computed before it or folded).
+        // the ROM (p->rects or &p->rects[0] there is computed before it or folded).
         Unk_02080778_R* rs = (Unk_02080778_R*)((u8*)p + 0x68);
-        int dx = (p->unk_68[i].unk_04 >> 15) - p->unk_CC;
-        int dy = (p->unk_68[i].unk_08 >> 15) - p->unk_D0;
-        int w = (p->unk_68[i].unk_0C - p->unk_68[i].unk_04) >> 15;
-        int h = (p->unk_68[i].unk_10 - p->unk_68[i].unk_08) >> 15;
-        if (func_0207f8c4(p, &rs[i]) || p->unk_D4) {
-            func_0207f6f8(p, dx, dy, w, h);
+        int dx = (p->rects[i].unk_04 >> 15) - p->tileX;
+        int dy = (p->rects[i].unk_08 >> 15) - p->tileY;
+        int w = (p->rects[i].unk_0C - p->rects[i].unk_04) >> 15;
+        int h = (p->rects[i].unk_10 - p->rects[i].unk_08) >> 15;
+        if (wrapRect(p, &rs[i]) || p->unk_D4) {
+            releaseTiles(p, dx, dy, w, h);
         } else {
-            func_0207f288(p, sd, p->unk_68[i].unk_04 >> 15, p->unk_68[i].unk_08 >> 15, dx, dy, w, h);
+            placeTiles(p, sd, p->rects[i].unk_04 >> 15, p->rects[i].unk_08 >> 15, dx, dy, w, h);
         }
     }
-    if (gm->unk_90E) {
+    if (gm->waitForVBlank) {
         int v = GX_GetVCount();
         if (v > 0 && v < 192) {
             OS_WaitVBlankIntr();
         }
     }
     if (sd->unk_0C != 0) {
-        u16* dst = p->unk_44;
-        u16* src = p->unk_50;
+        u16* dst = p->vramScreen;
+        u16* src = p->placed;
         for (int i = 0; i < 800; i++) {
             *dst++ = *src;
             src += 2;
         }
-        dst = p->unk_44 + 0x400;
-        src = p->unk_50 + 0x680;
+        dst = p->vramScreen + 0x400;
+        src = p->placed + 0x680;
         for (int i = 0; i < 25; i++) {
             *dst = *src;
             dst += 32;
             src += 2;
         }
     } else if (!e->unk_6D_1) {
-        DC_FlushRange(p->unk_50, 0x640);
-        MI_DmaCopy16(3, p->unk_50, p->unk_44, 0x640);
-        u16* dst = p->unk_44 + 0x400;
-        u16* src = p->unk_50 + 0x340;
+        DC_FlushRange(p->placed, 0x640);
+        MI_DmaCopy16(3, p->placed, p->vramScreen, 0x640);
+        u16* dst = p->vramScreen + 0x400;
+        u16* src = p->placed + 0x340;
         for (int i = 0; i < 25; i++) {
             *dst = *src;
             dst += 32;
             src++;
         }
     } else {
-        DC_FlushRange(p->unk_50, 0x800);
-        MI_DmaCopy16(3, p->unk_50, p->unk_44, 0x800);
+        DC_FlushRange(p->placed, 0x800);
+        MI_DmaCopy16(3, p->placed, p->vramScreen, 0x800);
     }
     Unk_02080778_P* q = (Unk_02080778_P*)&e->unk_14;
-    p->unk_20 = q->unk_00;
-    p->unk_24 = q->unk_04;
+    p->lastX = q->unk_00;
+    p->lastY = q->unk_04;
     int bg = e->unk_34;
     if (bg <= 3) {
         GX_SetVisiblePlane(1 << bg | GX_GetVisiblePlane());
@@ -731,32 +756,33 @@ void func_0207ebf8(Visual2dTileMapContext* p) {
     }
 }
 
-void func_0207eacc(Visual2dTileMapContext* p) {
-    if (p->unk_DC->unk_04 != 3) {
+// EVIDENCE: clears the BG screen in VRAM and frees every placed tile's character. Was func_0207eacc.
+void clearTileMap(Visual2dTileMapContext* p) {
+    if (p->map->unk_04 != 3) {
         return;
     }
-    if (p->unk_44 == 0) {
+    if (p->vramScreen == 0) {
         return;
     }
-    MI_CpuClear16(p->unk_44, 0x600);
-    if (p->unk_50 == 0) {
+    MI_CpuClear16(p->vramScreen, 0x600);
+    if (p->placed == 0) {
         return;
     }
-    if (p->unk_14->unk_18.unk_0C != 0) {
-        for (u32 i = 1; i < p->unk_54; i += 2) {
-            u16 v = p->unk_50[i];
+    if (p->screen->unk_18.unk_0C != 0) {
+        for (u32 i = 1; i < p->placedSize; i += 2) {
+            u16 v = p->placed[i];
             if (v != 0xffff) {
-                func_02077a34(p->unk_5C, p->unk_18->unk_20[p->unk_38][v], 0);
-                p->unk_50[i] = 0xffff;
+                func_02077a34(p->charArea, p->chars->unk_20[p->subScreen][v], 0);
+                p->placed[i] = 0xffff;
             }
         }
     } else {
-        for (u32 i = 0; i < p->unk_54; i++) {
-            u16 v = p->unk_50[i];
+        for (u32 i = 0; i < p->placedSize; i++) {
+            u16 v = p->placed[i];
             if (v != 0xffff) {
-                func_02077a34(p->unk_5C, v & 0x3ff, 0);
+                func_02077a34(p->charArea, v & 0x3ff, 0);
             }
-            p->unk_50[i] = 0xffff;
+            p->placed[i] = 0xffff;
         }
     }
 }

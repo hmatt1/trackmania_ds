@@ -135,9 +135,9 @@ void Application::start() {
     readRegion();
     setLayers(TRUE, 0, 0);
     GraphicsManagerBase* p = graphicsManager;
-    p->vf8(1);
-    p->vf25(0);
-    p->vf26(0);
+    p->setManualSort(1);
+    p->setAutoClearMainText(0);
+    p->setAutoClearSubText(0);
     TextTable* q = textTable;
     switch (region) {
     case 0:

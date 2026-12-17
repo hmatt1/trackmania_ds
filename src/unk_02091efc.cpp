@@ -285,7 +285,7 @@ void InGameMode::enter() {
     rec = (Unk_02092458_Rec*)tables->tables[tables->profile * 3].table;
     g = graphicsManager;
     list = raceSetup;
-    g->vf2(1);
+    g->setDisplayMode(1);
     if (list->mode != 7 && list->mode != 6) {
         g->setMainOnBottom(rec->unk_10 == 0);
     }
@@ -294,11 +294,11 @@ void InGameMode::enter() {
         list->mode = 3;
         raceSetupNextShuffledTrack(list);
     }
-    g->vf25(0);
-    g->vf26(0);
-    g->vf27(0);
-    g->vf28(0);
-    g->vf8(1);
+    g->setAutoClearMainText(0);
+    g->setAutoClearSubText(0);
+    g->clearMainText(0);
+    g->clearSubText(0);
+    g->setManualSort(1);
     if (data_020e13c0) {
         data_020ffc48->vf0(2);
     }
@@ -409,10 +409,10 @@ void InGameMode::enter() {
     trackSceneLoad(trackScene);
     func_ov002_0211e7ac(data_027e0bb0);
     playerManagerLoadAll(playerManager);
-    g->vf52(NameId<GraphicsNames>("particles/spray"), 0);
-    g->vf52(NameId<GraphicsNames>("particles/finesmoke"), 0);
-    g->vf52(NameId<GraphicsNames>("network/font"), 0);
-    g->vf52(NameId<GraphicsNames>("hud/backing"), 0);
+    g->keepModel(NameId<GraphicsNames>("particles/spray"), 0);
+    g->keepModel(NameId<GraphicsNames>("particles/finesmoke"), 0);
+    g->keepModel(NameId<GraphicsNames>("network/font"), 0);
+    g->keepModel(NameId<GraphicsNames>("hud/backing"), 0);
     func_ov002_02122338(trackScene);
     if (raceTrack == 0) {
         raceTrack = new RaceTrack();
@@ -488,7 +488,7 @@ void InGameMode::leave() {
     CollisionWorldHolder<CollisionWorldBase>::s_instance->removeAllShapes();
     GraphicsManagerBase* g = graphicsManager;
     g->setMainOnBottom(0);
-    g->vf53();
+    g->releaseKeptModels();
     g->releaseAllModels();
     g->releaseAllAnims();
     g->releaseAll2d();

@@ -104,7 +104,7 @@ static inline int Unk_radToIdx(fx32 rad) {
 // the clear colour, a light (its direction normalized, (0, 0, 1) when zero, as src/unk_020567e0.cpp's vector does)
 // and the camera's matrix.
 static inline void Unk_setClear(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
-    Unk_020dd464_7B8 c(r, gg, b, a);
+    FxColor c(r, gg, b, a);
     g->setClearColor(&c);
 }
 
@@ -122,8 +122,8 @@ static inline void Unk_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z) {
 }
 
 static inline void Unk_setLight(GraphicsManagerBase* g, int i, const VecFx32* dir) {
-    Unk_020dd464_7B8 color;
-    g->vf10(i, dir, &color);
+    FxColor color;
+    g->setLight(i, dir, &color);
 }
 
 static inline void Unk_lookAt(Camera* cam, const VecFx32* eye) {
@@ -198,16 +198,16 @@ void ShopBlockListScreen::enter(int arg) {
         return;
     }
     GraphicsManagerBase* g = graphicsManager;
-    unk_F0 = g->vf3();
-    g->vf2(1);
-    g->vf78(1);
+    unk_F0 = g->getDisplayMode();
+    g->setDisplayMode(1);
+    g->setWaitForVBlank(1);
     Unk_setClear(g, 0x1000, 0x1000, 0x1000, 0);
     removeBackgrounds(backgroundFader, &backgroundFader->unk_04);
     showBackground(backgroundFader, &backgroundFader->unk_04, NameId<MapNames>(data_020e4ef4), 3);
-    Unk_020dd464_7B8 a(0x47b, 0x47b, 0x47b, 0x1000);
-    Unk_020dd464_7B8 b(0x852, 0x852, 0x852, 0x1000);
-    Unk_020dd464_7B8 c;
-    g->vf48(1, 12, a, b, c);
+    FxColor a(0x47b, 0x47b, 0x47b, 0x1000);
+    FxColor b(0x852, 0x852, 0x852, 0x1000);
+    FxColor c;
+    g->setMaterialColors(1, 12, a, b, c);
     VecFx32 dir;
     Unk_setDir(&dir, 0, -0x17ff, -0xfff);
     Unk_setLight(g, 2, &dir);
@@ -235,7 +235,7 @@ void ShopBlockListScreen::enter(int arg) {
     char batch[128];
     snprintf(batch, 128, "Tracks/%s/textureBatch", name);
     g->loadModel(NameId<GraphicsNames>(batch), FALSE);
-    g->vf52(NameId<GraphicsNames>(batch), 1);
+    g->keepModel(NameId<GraphicsNames>(batch), 1);
     onSelectionChanged(selected);
 }
 
@@ -259,12 +259,12 @@ void ShopBlockListScreen::leave(int arg) {
         unk_F8 = 0;
         unk_F4 = 0;
         GraphicsManagerBase* g = graphicsManager;
-        g->vf47(15, 0);
-        g->vf53();
+        g->setCaptureBlend(15, 0);
+        g->releaseKeptModels();
         g->releaseAllModels();
-        Unk_020dd464_7B8 clear(0, 0, 0, 0);
+        FxColor clear(0, 0, 0, 0);
         g->setClearColor(&clear);
-        g->vf2(unk_F0);
+        g->setDisplayMode(unk_F0);
         break;
     }
     }
@@ -294,7 +294,7 @@ void ShopBlockListScreen::func_020cfce8(int id) {
         unk_F8->func_02057ba4(unk_F4);
         unk_F8->func_020578f0();
         g->loadModel(NameId<GraphicsNames>(path), FALSE);
-        g->vf54(NameId<GraphicsNames>(path), &unk_10C);
+        g->getModelSize(NameId<GraphicsNames>(path), &unk_10C);
     } else {
         unk_F4 = 0;
     }

@@ -1054,7 +1054,7 @@ extern "C" void editorUiHideTop(EditorUi* p) {
 // EVIDENCE: hides the touch screen's buttons (touchMenu) and the bottom background. Was func_ov002_02103f2c.
 extern "C" void editorUiHideBottom(EditorUi* p) {
     p->touchMenu.ptr->setNodesVisible(0);
-    graphicsManagerObject->func_01ff897c();
+    graphicsManagerObject->drawFrame();
     if (p->toolbarMoving != 0) {
         for (int i = 0; i < p->toolbarCount; i++) {
             p->toolbarButtons[i].ptr->finishMoves();

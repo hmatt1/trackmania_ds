@@ -205,13 +205,13 @@ void attachAffineMapToBg(Visual2dTileMapContextAffine* p, int bg) {
         p->screenVram = (u8*)(HW_BG_VRAM + p->screenBase * 0x800);
         p->offsetReg = (u32*)&reg_G2_BG0OFS + bg;
         p->charVram = (void*)(HW_BG_VRAM + p->charBase * 0x4000);
-        p->unk_58 = gm->func_0204ac04(0, bg);
+        p->unk_58 = gm->getCharArea(0, bg);
         p->subScreen = 0;
     } else {
         p->screenVram = (u8*)(HW_DB_BG_VRAM + p->screenBase * 0x800);
         p->offsetReg = (u32*)&reg_G2S_DB_BG0OFS + (bg - 4);
         p->charVram = (void*)(HW_DB_BG_VRAM + p->charBase * 0x4000);
-        p->unk_58 = gm->func_0204ac04(1, bg - 4);
+        p->unk_58 = gm->getCharArea(1, bg - 4);
         p->subScreen = 1;
     }
     MI_CpuClear16(p->charVram, 0x20);
@@ -260,7 +260,7 @@ void func_02089244(Visual2dTileMapContextAffine* p) {
         return;
     }
     Visual2dMap* e = p->element;
-    graphicsManagerObject->func_0204ae04((u32)p);
+    graphicsManagerObject->queueAffineMapDraw((u32)p);
     e->unk_6D_5 = e->unk_10;
 }
 
@@ -280,7 +280,7 @@ void drawAffineMap(Visual2dTileMapContextAffine* p) {
             GXS_SetVisiblePlane(1 << (bg - 4) | GXS_GetVisiblePlane());
         }
         u16* pal = p->palette->unk_18->unk_0C;
-        Unk_0207841c* s = graphicsManagerObject->func_0204abf0(p->subScreen);
+        Unk_0207841c* s = graphicsManagerObject->getBgPalette(p->subScreen);
         DC_FlushRange(pal, 0x200);
         MI_DmaCopy16(3, pal, s->unk_108, 0x200);
         Unk_02047bfc_V a;

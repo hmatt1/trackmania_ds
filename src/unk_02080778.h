@@ -1,7 +1,7 @@
 // Visual2dTileMapContext (src/unk_0207eacc.cpp): the 2D map context of a layer element of type 3 (0xe0 bytes from the pool
 // mapContextPool, named "dsVisual2dTileMapContext"). It holds the element's screen, characters and palette (the
 // tables MapScreenTable, MapCharTable, MapPaletteTable), keeps a copy of the BG screen (unk_50) whose characters it
-// places in a character area (unk_5C), and copies it to VRAM once a frame (func_0207ebf8, from the graphics
+// places in a character area (unk_5C), and copies it to VRAM once a frame (flushTileMap, from the graphics
 // manager's end of frame). Needs src/unk_02046e5c.h's table templates, src/unk_0207179c.h, src/unk_02071cc4.h and
 // src/unk_020711d4.h.
 #ifndef UNK_02080778_H
@@ -40,39 +40,39 @@ struct Unk_02080778_P {
 //   Was Unk_02080778.
 struct Visual2dTileMapContext : Unk_020dd5b8 {
     NameId<MapNames> unk_04;
-    ResourceHandle<MapScreenTable> unk_08;
-    ResourceHandle<MapCharTable> unk_0C;
-    ResourceHandle<MapPaletteTable> unk_10;
-    MapScreen* unk_14;  // the screen
-    MapCharacters* unk_18;  // the characters
-    MapPalette* unk_1C;  // the palette
-    s32 unk_20;            // the element's position when the screen was last copied
-    s32 unk_24;
-    s32 unk_28;  // the screen's size in pixels
-    s32 unk_2C;
-    s32 unk_30;  // and in tiles
-    s32 unk_34;
-    s32 unk_38;    // 0 main screen, 1 sub screen
-    u32 unk_3C;    // the BG's screen base
-    u32 unk_40;    // and character base
-    u16* unk_44;   // the BG screen in VRAM
-    void* unk_48;  // the BG characters in VRAM
-    u32* unk_4C;   // the BG offset register
-    u16* unk_50;   // the screen as placed (0xffff: empty)
-    u32 unk_54;    // its size in u16
-    u16* unk_58;   // the palette, when changed (func_0207fe4c)
-    Unk_02077d68* unk_5C;
-    u32 unk_60;  // the BG offset
-    u32 unk_64;  // how many of unk_68 are used
-    Unk_02080778_R unk_68[5];
-    s32 unk_CC;  // the position in tiles
-    s32 unk_D0;
+    ResourceHandle<MapScreenTable> screenHandle;  // EVIDENCE: MapScreenTable get of the map's screen name (the constructor). Was unk_08.
+    ResourceHandle<MapCharTable> charHandle;  // EVIDENCE: MapCharTable get of its character name. Was unk_0C.
+    ResourceHandle<MapPaletteTable> paletteHandle;  // EVIDENCE: MapPaletteTable get of its palette name. Was unk_10.
+    MapScreen* screen;  // EVIDENCE: the screen (screenHandle's object). Was unk_14.
+    MapCharacters* chars;  // EVIDENCE: the characters (charHandle's object). Was unk_18.
+    MapPalette* palette;  // EVIDENCE: the palette (paletteHandle's object). Was unk_1C.
+    s32 lastX;  // EVIDENCE: the element's position when the screen was last copied (flushTileMap); updateTileMap compares. Was unk_20.
+    s32 lastY;  // EVIDENCE: as lastX. Was unk_24.
+    s32 width;  // EVIDENCE: the screen's width in pixels (initTileMap). Was unk_28.
+    s32 height;  // EVIDENCE: its height in pixels. Was unk_2C.
+    s32 widthTiles;  // EVIDENCE: width / 8. Was unk_30.
+    s32 heightTiles;  // EVIDENCE: height / 8. Was unk_34.
+    s32 subScreen;  // EVIDENCE: 0 for BG 0..3 (main), 1 for 4..7 (sub) (initTileMap); the palettes' index. Was unk_38.
+    u32 screenBase;  // EVIDENCE: the BG control's screen base (initTileMap). Was unk_3C.
+    u32 charBase;  // EVIDENCE: the BG control's character base. Was unk_40.
+    u16* vramScreen;  // EVIDENCE: the BG screen in VRAM (screenBase * 0x800). Was unk_44.
+    void* vramChars;  // EVIDENCE: the BG characters in VRAM (charBase * 0x4000). Was unk_48.
+    u32* offsetReg;  // EVIDENCE: the BG offset register (REG_BGxOFS); cleared by the destructor. Was unk_4C.
+    u16* placed;  // EVIDENCE: the screen as placed, copied to vramScreen (0xffff: empty). Was unk_50.
+    u32 placedSize;  // EVIDENCE: placed's size in u16. Was unk_54.
+    u16* changedPalette;  // EVIDENCE: the palette's copy setTileMapColor changes; flushTileMap loads it instead. Was unk_58.
+    Unk_02077d68* charArea;  // EVIDENCE: the BG's character area (GraphicsManager::getCharArea); placeTiles allocates in it. Was unk_5C.
+    u32 bgOffset;  // EVIDENCE: the BG offset flushTileMap writes to offsetReg. Was unk_60.
+    u32 rectCount;  // EVIDENCE: how many of rects are used (getUpdateRects' count). Was unk_64.
+    Unk_02080778_R rects[5];  // EVIDENCE: [0] the map, [1..] the view's rectangles split at its edges (getUpdateRects, splitRect). Was unk_68.
+    s32 tileX;  // EVIDENCE: the position in tiles the rectangles are relative to. Was unk_CC.
+    s32 tileY;  // EVIDENCE: as tileX. Was unk_D0.
     u8 unk_D4;
-    u8 unk_D5;  // the screen is to be copied
-    u8 unk_D6;  // the palette is to be copied
-    u8 unk_D7;  // flipped
-    u8 unk_D8;  // the BG uses an extended palette
-    Visual2dMap* unk_DC;
+    u8 screenDirty;  // EVIDENCE: set by updateTileMap; flushTileMap redoes the screen when set. Was unk_D5.
+    u8 paletteDirty;  // EVIDENCE: flushTileMap loads the palette when set (showTileMap, setTileMapColor). Was unk_D6.
+    u8 flipped;  // EVIDENCE: placeTiles mirrors the columns and flips each tile (0x400) when set (the map's unk_6D_6). Was unk_D7.
+    u8 extendedPalette;  // EVIDENCE: BG2/3 of an extended-BG screen: the palette goes to the BG extended palette (GX_LoadBGExtPltt). Was unk_D8.
+    Visual2dMap* map;  // EVIDENCE: the Visual2dMap it draws (the constructor's p). Was unk_DC.
 
     Visual2dTileMapContext(void* a, Visual2dMap* p);
     virtual ~Visual2dTileMapContext();

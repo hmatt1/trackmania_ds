@@ -189,7 +189,7 @@ void SplashScreen::func_0211c0a4(BOOL last) {
             return;
         }
         videoPlayer->stop();
-        graphicsManager->vf2(4);
+        graphicsManager->setDisplayMode(4);
         stateMachine->setNextState(1);
         return;
     }
@@ -203,9 +203,9 @@ void SplashScreen::func_0211bf74(const Rec* rec, BOOL fade) {
     BackgroundFader* f = backgroundFader;
     g->releaseAllMaps();
     if (rec->unk_0C && !unk_24) {
-        g->vf2(7);
+        g->setDisplayMode(7);
     } else if (unk_24 && !rec->unk_0C) {
-        g->vf2(4);
+        g->setDisplayMode(4);
     }
     unk_24 = rec->unk_0C;
     if (rec->unk_0C && rec->unk_00 != 0) {

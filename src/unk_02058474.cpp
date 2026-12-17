@@ -254,7 +254,7 @@ void PvsData::updateVisibility() {
     }
     bool none = true;
     u32 cnt = viewVolumes.size();
-    const VecFx32& c = *(const VecFx32*)((Camera*)graphicsManagerObject->unk_008)->matrix.m[3];
+    const VecFx32& c = *(const VecFx32*)((Camera*)graphicsManagerObject->currentCamera)->matrix.m[3];
     fx32 x = c.x;
     fx32 y = c.y;
     fx32 z = c.z;

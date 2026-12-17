@@ -667,7 +667,7 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
     trackPieceUpdateTransform(e);
     layer->func_02057ba4(e->model.ptr);
     gfx->loadModel(key, FALSE);
-    gfx->vf80(e->model.ptr);
+    gfx->makeVisual3dContext(e->model.ptr);
     if (e->unk_A0) {
         e->lowModel = new (visual3dPool) Visual3d();
         setModel(e->lowModel.ptr, NameId<GraphicsNames>(e->lowModelPath.c_str()));
@@ -677,7 +677,7 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
         e->lowModel.ptr->unk_86_5 = flag;
         layer->func_02057ba4(e->lowModel.ptr);
         gfx->loadModel(NameId<GraphicsNames>(e->lowModelPath.c_str()), FALSE);
-        gfx->vf80(e->lowModel.ptr);
+        gfx->makeVisual3dContext(e->lowModel.ptr);
     } else {
         e->model.ptr->unk_10 = 1;
     }

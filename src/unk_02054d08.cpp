@@ -358,15 +358,15 @@ extern "C" void func_020548b4(Resource<GraphicsNames>* p) {
     }
 }
 
-static inline GXRgb Unk_toRgb(const Unk_020dd464_7B8& c) {
+static inline GXRgb Unk_toRgb(const FxColor& c) {
     return GX_RGB(c.unk_00 / 132, c.unk_04 / 132, c.unk_08 / 132);
 }
 
 void Model::func_020543ac() {
-    Unk_020dd464_7B8 amb(0x11f, 0x11f, 0x11f, 0x1000);
-    Unk_020dd464_7B8 diff(0x9ec, 0x9ec, 0x9ec, 0x1000);
-    Unk_020dd464_7B8 spec;
-    u8 light = graphicsManagerObject->func_02049bd8(0, &amb, &diff, &spec);
+    FxColor amb(0x11f, 0x11f, 0x11f, 0x1000);
+    FxColor diff(0x9ec, 0x9ec, 0x9ec, 0x1000);
+    FxColor spec;
+    u8 light = graphicsManagerObject->getMaterialColors(0, &amb, &diff, &spec);
     for (int i = 0; i < unk_20->info.numMat; i++) {
         const char* name = (const char*)NNS_G3dGetMatNameByIdx(NNS_G3dGetMat(unk_20), i);
         if (NNS_G3dMdlGetMdlLightEnableFlag(unk_20, i)) {
@@ -394,18 +394,18 @@ void Model::func_020543ac() {
             }
         } else {
             if (unk_69) {
-                Unk_020dd464_7B8 amb2(0x4a4, 0x4a4, 0x4a4, 0x1000);
-                Unk_020dd464_7B8 diff2(0x51f, 0x51f, 0x51f, 0x1000);
-                Unk_020dd464_7B8 spec2(0x5ec, 0x5ec, 0x68f, 0x1000);
-                graphicsManagerObject->func_02049bd8(1, &amb2, &diff2, &spec2);
+                FxColor amb2(0x4a4, 0x4a4, 0x4a4, 0x1000);
+                FxColor diff2(0x51f, 0x51f, 0x51f, 0x1000);
+                FxColor spec2(0x5ec, 0x5ec, 0x68f, 0x1000);
+                graphicsManagerObject->getMaterialColors(1, &amb2, &diff2, &spec2);
                 if (stricmp(name, "Cliff") == 0 || stricmp(name, "DirtRoad_LOD") == 0 || stricmp(name, "DirtRoad") == 0 ||
                     stricmp(name, "RallyGrass") == 0 || stricmp(name, "RallyTroncs") == 0 ||
                     stricmp(name, "Trunk2") == 0 || stricmp(name, "Trunk") == 0 || stricmp(name, "WoodToDirt") == 0 ||
                     stricmp(name, "Foliage") == 0 || stricmp(name, "GrassBorder1") == 0 ||
                     stricmp(name, "GrassBorder1") == 0 || stricmp(name, "GrassBorder2") == 0) {
-                    spec2 = Unk_020dd464_7B8(0, 0, 0, 0x1000);
+                    spec2 = FxColor(0, 0, 0, 0x1000);
                 } else if (stricmp(name, "dunes") == 0) {
-                    spec2 = Unk_020dd464_7B8(spec2.unk_00 >> 1, spec2.unk_04 >> 1, spec2.unk_08 >> 1, 0x1000);
+                    spec2 = FxColor(spec2.unk_00 >> 1, spec2.unk_04 >> 1, spec2.unk_08 >> 1, 0x1000);
                 }
                 NNS_G3dMdlSetMdlAmb(unk_20, i, Unk_toRgb(amb2));
                 NNS_G3dMdlSetMdlSpec(unk_20, i, Unk_toRgb(spec2));

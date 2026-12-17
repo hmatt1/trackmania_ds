@@ -42,13 +42,13 @@ struct ShopBlockListScreen {
 
 // As in src/unk_020cf7e8.cpp (the locals of inline functions go after the caller's on the stack).
 static inline void Unk_ov003_0210e594_setClear(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
-    Unk_020dd464_7B8 c(r, gg, b, a);
+    FxColor c(r, gg, b, a);
     g->setClearColor(&c);
 }
 
 static inline void Unk_ov003_0210e594_setLight(GraphicsManagerBase* g, int i, const VecFx32* dir) {
-    Unk_020dd464_7B8 color;
-    g->vf10(i, dir, &color);
+    FxColor color;
+    g->setLight(i, dir, &color);
 }
 
 CarViewerScreen::CarViewerScreen(u32 index) : GameState(index, 1) {
@@ -59,15 +59,15 @@ CarViewerScreen::~CarViewerScreen() {}
 
 void CarViewerScreen::enter(int arg) {
     GraphicsManagerBase* g = graphicsManager;
-    unk_10 = g->vf3();
+    unk_10 = g->getDisplayMode();
     g->setMainOnBottom(1);
-    g->vf2(1);
-    g->vf78(1);
+    g->setDisplayMode(1);
+    g->setWaitForVBlank(1);
     Unk_ov003_0210e594_setClear(g, 0x1000, 0x1000, 0x1000, 0x1000);
-    Unk_020dd464_7B8 a(0x148, 0x148, 0x148, 0x1000);
-    Unk_020dd464_7B8 b(0x852, 0x852, 0x852, 0x1000);
-    Unk_020dd464_7B8 c;
-    g->vf48(0, 3, a, b, c);
+    FxColor a(0x148, 0x148, 0x148, 0x1000);
+    FxColor b(0x852, 0x852, 0x852, 0x1000);
+    FxColor c;
+    g->setMaterialColors(0, 3, a, b, c);
     unk_18 = application->getLayer(0);
     unk_2C = 0;
     unk_28.assign("");
@@ -108,13 +108,13 @@ void CarViewerScreen::leave(int arg) {
     std::string none;
     unk_1C.swap(none);
     GraphicsManagerBase* g = graphicsManager;
-    g->vf47(15, 0);
-    g->vf53();
+    g->setCaptureBlend(15, 0);
+    g->releaseKeptModels();
     g->releaseAllModels();
     g->setMainOnBottom(0);
-    Unk_020dd464_7B8 clear(0, 0, 0, 0);
+    FxColor clear(0, 0, 0, 0);
     g->setClearColor(&clear);
-    g->vf2(unk_10);
+    g->setDisplayMode(unk_10);
 }
 
 void CarViewerScreen::func_0210dfc0(Unk_020069b8& name, s32 a, s32 b) {
@@ -122,7 +122,7 @@ void CarViewerScreen::func_0210dfc0(Unk_020069b8& name, s32 a, s32 b) {
     if (unk_14 != 0) {
         unk_18->func_02057a10(unk_14);
     }
-    g->vf53();
+    g->releaseKeptModels();
     if (!unk_3F) {
         g->releaseAllModels();
     }
