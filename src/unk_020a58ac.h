@@ -121,24 +121,13 @@ struct RowMtx43 {
     }
 };
 
-// Five words and a byte; CarPhysics::reset copies carSurfaceParams to surfaceParams.
-// NOTE: the same layout as SurfaceParams (src/unk_020ffca8_car.h: five fx32 and the byte `loaded`), and the fields
-//   hold the same five numbers (CarPhysics::loadCarParams, updateSurface); probably that type. Fields named after
-//   SurfaceParams' (EVIDENCE: loadCarParams copies CarParams' sideFriction, steerWhenFast, steerWhenSlow,
-//   angularFrictionYGround, normalDrivingFriction into them in that order; updateSurface scales each by the
-//   SurfaceParams field of the same name. Were unk_00, unk_04, unk_08, unk_0C, unk_10).
-// EVIDENCE: CarPhysics' carSurfaceParams / surfaceParams: SurfaceParams' five numbers and a byte (see the NOTE). Was Unk_020a58ac_00.
-struct CarSurfaceParams {
-    s32 sideFriction;
-    s32 steerWhenFast;
-    s32 steerWhenSlow;
-    s32 angularFrictionYGround;
-    s32 normalDrivingFriction;
-    u8 unk_14;
-    CarSurfaceParams()
-        : sideFriction(0), steerWhenFast(0), steerWhenSlow(0), angularFrictionYGround(0), normalDrivingFriction(0),
-          unk_14(0) {}
-};
+// CarPhysics' carSurfaceParams / surfaceParams are SurfaceParams (src/unk_020ffca8_car.h, included here after this
+// header's FxVec3, as that header asks); CarPhysics::reset copies carSurfaceParams to surfaceParams.
+// EVIDENCE: the same layout (five fx32 and the byte `loaded`) and the same five numbers: loadCarParams copies
+//   CarParams' sideFriction, steerWhenFast, steerWhenSlow, angularFrictionYGround, normalDrivingFriction into them
+//   in that order; updateSurface scales each by the SurfaceParams field of the same name; the byte is only cleared
+//   by the constructor. Was the separate type CarSurfaceParams (Unk_020a58ac_00); the ROM is the same with one type.
+#include "unk_020ffca8_car.h"
 
 // One of the car's four wheels (0x48 bytes; constructor 0x020a037c, reset 0x020a0350, the destructor 0x020a0378 is
 // empty; its per-frame methods are ITCM code, src/unk_020a0350.cpp).
@@ -241,9 +230,9 @@ struct Gearbox {
 //   Was Unk_020a58ac.
 struct CarPhysics {
     // EVIDENCE: the car's own SurfaceParams-keyed numbers (loadCarParams copies CarParams'). Was unk_000.
-    CarSurfaceParams carSurfaceParams;
+    SurfaceParams carSurfaceParams;
     // EVIDENCE: carSurfaceParams scaled by the SurfaceParams under most wheels (updateSurface). Was unk_018.
-    CarSurfaceParams surfaceParams;
+    SurfaceParams surfaceParams;
     fx32 frontRadius;  // EVIDENCE: loadCarParams copies CarParams::frontRadius. Was unk_030.
     fx32 rearRadius;  // EVIDENCE: loadCarParams copies CarParams::rearRadius. Was unk_034.
     // EVIDENCE: -0x29fff (-0x257ff desert, -0x2cfff rally), added to velocityY (applyFrictionAndGravity). Was unk_038.
@@ -354,6 +343,8 @@ struct CarPhysics {
     s32 angularVelocityX;
     s32 angularVelocityY;  // EVIDENCE: see angularVelocityX. Was unk_268.
     s32 angularVelocityZ;  // EVIDENCE: see angularVelocityX. Was unk_26C.
+    // NOTE: unk_270, unk_278, unk_27C: only written (constructor and reset clear them; setMatrix clears unk_270/unk_278
+    //   and sets unk_27C); nothing reads them, and session 20261217-125958 shows no other writer.
     u8 unk_270;
     s32 time;  // EVIDENCE: += 0x44 (1/60 s) per update. Was unk_274.
     s32 unk_278;
@@ -406,7 +397,7 @@ struct CarPhysics {
     // EVIDENCE: drive when a wheel first touched SURFACE_SpeedTrap (updateSurface); the drive on the trap unless
     //   braking; corner hits lower it. Was unk_320.
     s32 speedTrapDrive;
-    s32 unk_324;
+    s32 unk_324;  // NOTE: -0x1fff from the constructor and reset; nothing reads or otherwise writes it (also in session 20261217-125958)
     // EVIDENCE: 1, speedBoostTorque on SURFACE_SpeedBoost, decays by speedTrapTorque on SURFACE_SpeedTrap.
     //   Was unk_328.
     fx32 torqueScale;

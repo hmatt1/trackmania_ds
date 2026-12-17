@@ -59,12 +59,12 @@ struct GameModes {
     void leaveMode(int i);
 };
 
-// EVIDENCE: a view of HeapControl (data_020ffc48, src/unk_020771d0.cpp). Was Unk_020e061c_I.
+// EVIDENCE: a view of HeapControl (heapControl, src/unk_020771d0.cpp). Was Unk_020e061c_I.
 struct HeapControlView {
-    virtual void vf0(int a);
-    virtual void vf1();
+    virtual void onModeEnter(int mode);
+    virtual void onModeLeave();
     virtual void vf2();
-    virtual void vf3();
+    virtual void trimHeap();
 };
 
 struct RaceTrack {
@@ -113,7 +113,7 @@ struct TrackFileName : std::string {};
 extern "C" {
 extern RaceSetup* raceSetup;
 extern GameModes* gameModes;
-extern HeapControlView* data_020ffc48;
+extern HeapControlView* heapControl;
 extern RaceTrack* raceTrack;
 extern TrackPieceCatalog* trackPieceCatalog;
 extern TrackLoader* trackLoader;
@@ -497,7 +497,7 @@ void NetworkFileTransfer::onAnswer(FileTransferMsg* msg, u32 from) {
                 } else {
                     state = 1;
                 }
-                data_020ffc48->vf3();
+                heapControl->trimHeap();
             }
         }
     }

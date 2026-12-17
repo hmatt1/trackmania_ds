@@ -120,7 +120,7 @@ static Unk_Vec2 data_ov003_02126e40(FX32_CONST(240), FX32_CONST(90));
 const char* data_ov003_021249f8 = "FE/Cell/FrontEnd";
 
 // The record of the current profile (as src/unk_020b536c.cpp reads it).
-// REVISIT: read through a cast, as there; which SaveTable class the entry holds is not shown here.
+// Read through a cast, as there; the entry holds Profile (src/unk_02042600.h: SaveTables::tables[profile * 3]).
 static inline Profile* Unk_ov003_0210f504_rec() {
     SaveTables* t = saveTables;
     return (Profile*)t->tables[t->profile * 3].table;

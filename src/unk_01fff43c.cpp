@@ -82,11 +82,11 @@ struct CarRumble {
     CarRumble();
 };
 
-// One of cameraManager's items (overlay 2's 0x0211dc34 gives them); only unk_84 is written here.
-// EVIDENCE: a view of CarMountedCamera: cameraManagerGetCamera(.., 3) gives kind 3 (src/unk_02097eb0.h), its unk_84 in CarMountedCamera's own fields (0x68..0x88). Was Unk_01fff43c_Item.
+// One of cameraManager's items (overlay 2's 0x0211dc34 gives them); only loopMode is written here.
+// EVIDENCE: a view of CarMountedCamera: cameraManagerGetCamera(.., 3) gives kind 3 (src/unk_02097eb0.h), its loopMode in CarMountedCamera's own fields (0x68..0x88). Was Unk_01fff43c_Item.
 struct CarMountedCameraView {
     u8 unk_00[0x84];
-    u8 unk_84;
+    u8 loopMode;  // See src/unk_ov002_0211f2e4.cpp. Was unk_84.
 };
 struct CameraManager;
 
@@ -216,7 +216,7 @@ extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* p, s32 a) {
     }
     CameraManager* items = cameraManager;
     if (p->physics != 0 && p->physics->onLoopDeLoop && !p->loopCamera) {
-        cameraManagerGetCamera(items, 3)->unk_84 = 1;
+        cameraManagerGetCamera(items, 3)->loopMode = 1;
         p->savedCameraKind = cameraManagerGetMainKind(items);
         cameraManagerSetSwitchEnabled(items, 0);
         cameraManagerFadeTo(items, 3, 0x1800);
@@ -228,7 +228,7 @@ extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* p, s32 a) {
             p->loopCamera = 0;
             cameraManagerSetSwitchEnabled(items, 1);
             cameraManagerFadeTo(items, p->savedCameraKind, 0x20cd);
-            cameraManagerGetCamera(items, 3)->unk_84 = 0;
+            cameraManagerGetCamera(items, 3)->loopMode = 0;
         }
     }
     _ZN6Player6updateEi(p, a);

@@ -54,10 +54,10 @@ struct BackgroundFader {
 // EVIDENCE: a view of BlockShopEntry (src/unk_02042600.h; what getBlockShopEntry returns, its four numbers at 0x0c). Was Unk_020bce94_Rec.
 struct BlockShopEntryView {
     u8 unk_00[0x0C];
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
+    s32 modelScale;  // See src/unk_02042600.h. Was unk_0C.
+    s32 offsetZ;  // See src/unk_02042600.h. Was unk_10.
+    s32 offsetY;  // See src/unk_02042600.h. Was unk_14.
+    s32 offsetX;  // See src/unk_02042600.h. Was unk_18.
 };
 
 extern "C" {
@@ -281,10 +281,10 @@ void ShopBlockListScreen::loadBlockModel(int id) {
     g->releaseAllModels();
     const char* name = getEnvironmentShortNameOf(environment);
     BlockShopEntryView* r = getBlockShopEntry(progression, environment, selected);
-    modelScale = (int)((double)(r->unk_0C << 12) + 0.5) / 1000;
-    offsetZ = (int)((double)(r->unk_10 << 12) + 0.5) / 1000;
-    offsetX = (int)((double)(r->unk_18 << 12) + 0.5) / 1000;
-    offsetY = (int)((double)(r->unk_14 << 12) + 0.5) / 1000;
+    modelScale = (int)((double)(r->modelScale << 12) + 0.5) / 1000;
+    offsetZ = (int)((double)(r->offsetZ << 12) + 0.5) / 1000;
+    offsetX = (int)((double)(r->offsetX << 12) + 0.5) / 1000;
+    offsetY = (int)((double)(r->offsetY << 12) + 0.5) / 1000;
     char path[256];
     snprintf(path, 0x100, "Tracks/%s/%s", name, blockModelNames[id].c_str());
     if (g->modelExists(NameId<GraphicsNames>(path))) {

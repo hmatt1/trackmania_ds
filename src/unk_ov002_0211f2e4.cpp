@@ -6,7 +6,7 @@
 // the car's frame. Kind 3 reads its place from the script "config/cameras", as src/unk_020abbc8.cpp does: the table
 // in "cameras" whose key is the name raceSetupGetEnvironmentShortName(raceSetup) gives holds "BumperCamPos", "BumperCamTarget",
 // "BumperCamFOV" and "BumperCamUpDamp" ("BonnetCam..." for the other branch, which kind 3 never takes); the fields are
-// named after their keys. update raises the up row by upDamp and, with unk_84 set, moves the camera 0.15 along it.
+// named after their keys. update raises the up row by upDamp and, with loopMode set, moves the camera 0.15 along it.
 // The functions come in the reverse of their order here, after the copies of the class's inline functions. Names
 // are placeholders except where the code shows what a thing is.
 #include <nitro.h>
@@ -65,10 +65,10 @@ struct CarMountedCamera : CameraController {
     VecFx32 camPos;  // EVIDENCE: "BumperCamPos"
     VecFx32 camTarget;  // EVIDENCE: "BumperCamTarget"
     fx32 upDamp;  // EVIDENCE: "BumperCamUpDamp"
-    // REVISIT: nothing in this unit sets it; with it set update moves the camera along the up row.
-    // NOTE: the player's ITCM slot 9 (src/unk_01fff43c.cpp) sets it and fades to kind 3 while its vehicle's unk_36A is
-    //   set, and clears it when fading back.
-    u8 unk_84;
+    // EVIDENCE: LocalPlayer's update (src/unk_01fff43c.cpp) sets it when its car gets on a loop-de-loop (CarPhysics::onLoopDeLoop)
+    //   and starts the loop camera (fade to kind 3, camera switching off), and clears it when fading back; with it
+    //   set update skips upDamp and lifts the camera 0.15 along the car's up row. Was unk_84.
+    u8 loopMode;
 
     CarMountedCamera(s32 kind);
     virtual ~CarMountedCamera() {}
@@ -87,7 +87,7 @@ CarMountedCamera::CarMountedCamera(s32 kind) : CameraController(kind) {
     camTarget.y = 0;
     camTarget.z = 0;
     upDamp = 0;
-    unk_84 = 0;
+    loopMode = 0;
     switch (kind) {
     case 0:
     case 1:
@@ -160,7 +160,7 @@ void CarMountedCamera::update(const CameraTarget* target, const VecFx32* vel, in
         pos.x = position.x;
         pos.y = position.y;
         pos.z = position.z;
-        if (upDamp != 0 && !unk_84) {
+        if (upDamp != 0 && !loopMode) {
             up.y += upDamp;
             if (up.x == 0 && up.y == 0 && up.z == 0) {
                 up.x = 0;
@@ -170,7 +170,7 @@ void CarMountedCamera::update(const CameraTarget* target, const VecFx32* vel, in
                 VEC_Normalize(&up, &up);
             }
         }
-        if (unk_84) {
+        if (loopMode) {
             pos += up * FX32_CONST(0.15);
         }
         if (up.y < 0 && pos.y < FX32_ONE) {

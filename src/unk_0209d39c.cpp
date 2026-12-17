@@ -16,15 +16,15 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// HeapControl's interface (data_020ffc48), as src/unk_02091efc.cpp declares it.
-// EVIDENCE: a view of HeapControl (data_020ffc48, src/unk_020771d0.cpp). Was Unk_020e061c_I.
+// HeapControl's interface (heapControl), as src/unk_02091efc.cpp declares it.
+// EVIDENCE: a view of HeapControl (heapControl, src/unk_020771d0.cpp). Was Unk_020e061c_I.
 struct HeapControlView {
-    virtual void vf0(int a);
-    virtual void vf1();
+    virtual void onModeEnter(int mode);
+    virtual void onModeLeave();
     virtual void vf2();
-    virtual void vf3();
+    virtual void trimHeap();
 };
-extern "C" HeapControlView* data_020ffc48;
+extern "C" HeapControlView* heapControl;
 
 extern "C" {
 void audioManagerUnloadSounds(AudioManager* self);
@@ -36,7 +36,7 @@ void audioManagerLoadEditorSounds(AudioManager* self);
 
 // ---- the unit ----
 
-// HeapControl's slots vf0/vf1 (data_020ffc48, src/unk_020771d0.cpp; empty in this build) are called while this is set (as data_020e13c0 in src/unk_02091efc.cpp).
+// HeapControl's onModeEnter/onModeLeave (heapControl, src/unk_020771d0.cpp; empty in this build) are called while this is set (as data_020e13c0 in src/unk_02091efc.cpp).
 u8 data_020e1c24 = 1;
 
 // The interface of GameModes's objects, as src/unk_02091efc.cpp declares it (its vtable and destructor copies
@@ -69,7 +69,7 @@ void Unk_0209d574::enter() {
     g->setDisplayMode(1);
     g->setMainOnBottom(1);
     if (data_020e1c24) {
-        data_020ffc48->vf0(3);
+        heapControl->onModeEnter(3);
     }
     FxColor a(0xf6, 0xf6, 0xf6, 0x1000);
     FxColor b(0xa14, 0xa14, 0xa14, 0x1000);
@@ -82,7 +82,7 @@ void Unk_0209d574::enter() {
 void Unk_0209d574::leave() {
     audioManagerUnloadSounds(audioManager);
     if (data_020e1c24) {
-        data_020ffc48->vf1();
+        heapControl->onModeLeave();
     }
     application->setLayers(TRUE, 0, 0);
 }

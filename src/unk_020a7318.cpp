@@ -27,7 +27,7 @@ struct PadInput {
     s32 unk_28;
     s32 keyScheme;  // EVIDENCE: padInputSetKeys' first argument (0 or 1: the two key tables). Was unk_2C.
     u8 swapHands;  // EVIDENCE: padInputSetKeys' second argument: the key tables with the hands swapped. Was unk_30.
-    s32 unk_34;
+    s32 gearCount;  // EVIDENCE: InGameMode::enter copies the local car's forward gear count (Gearbox::gears.size()) into it after padInputReset; nothing reads it (a bound for gear?). Was unk_34.
 
     PadInput();
     virtual ~PadInput();
@@ -65,7 +65,7 @@ PadInput::PadInput() {
     unk_0C = 0;
     keyScheme = 0;
     swapHands = 0;
-    unk_34 = 0;
+    gearCount = 0;
 }
 
 PadInput::~PadInput() {}
@@ -77,7 +77,7 @@ void padInputReset(PadInput* p) {
     p->steer = 0;
     p->gear = 0;
     p->unk_0C = 0;
-    p->unk_34 = 0;
+    p->gearCount = 0;
 }
 
 // EVIDENCE: see the class (inputDevice->isHeld on each key mask). Was func_020a743c.

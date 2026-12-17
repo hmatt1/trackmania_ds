@@ -3802,10 +3802,10 @@ _ZdlPv kind:function(thumb,size=0x8) addr:0x02077280
 _Znwm kind:function(thumb,size=0x8) addr:0x02077288
 func_02077290 kind:function(thumb,size=0x2) addr:0x02077290
 heapFreeBytes kind:function(thumb,size=0x2c) addr:0x02077294
-_ZN11HeapControl3vf3Ev kind:function(thumb,size=0xc) addr:0x020772c0
+_ZN11HeapControl8trimHeapEv kind:function(thumb,size=0xc) addr:0x020772c0
 _ZN11HeapControl3vf2Ev kind:function(thumb,size=0x2) addr:0x020772cc
-_ZN11HeapControl3vf1Ev kind:function(thumb,size=0x2) addr:0x020772d0
-_ZN11HeapControl3vf0Ev kind:function(thumb,size=0x2) addr:0x020772d4
+_ZN11HeapControl11onModeLeaveEv kind:function(thumb,size=0x2) addr:0x020772d0
+_ZN11HeapControl11onModeEnterEv kind:function(thumb,size=0x2) addr:0x020772d4
 initMainHeap kind:function(thumb,size=0x6c) addr:0x020772d8
 _ZN15HeapControlBaseD1Ev kind:function(thumb,size=0xc) addr:0x02077344
 _ZN15HeapControlBaseD0Ev kind:function(thumb,size=0x14) addr:0x02077350
@@ -7746,7 +7746,7 @@ data_020fc0bc kind:bss addr:0x020fc0bc
 mainHeap kind:bss addr:0x020fc0c0
 data_020fc0c4 kind:bss addr:0x020fc0c4
 data_020fc0c8 kind:bss addr:0x020fc0c8
-data_020fc0cc kind:bss addr:0x020fc0cc
+heapControlObject kind:bss addr:0x020fc0cc
 data_020fc0d0 kind:bss addr:0x020fc0d0
 data_020fc0d4 kind:bss addr:0x020fc0d4
 data_020fc0e0 kind:bss addr:0x020fc0e0
@@ -7814,7 +7814,7 @@ extendedMapContextPool kind:bss addr:0x020ffc18
 data_020ffc20 kind:bss addr:0x020ffc20
 data_020ffc2c kind:bss addr:0x020ffc2c
 brightnessFade kind:bss addr:0x020ffc44
-data_020ffc48 kind:bss addr:0x020ffc48
+heapControl kind:bss addr:0x020ffc48
 rumblePakInstance kind:bss addr:0x020ffc4c
 rumblePak kind:bss addr:0x020ffc50
 gameModes kind:bss addr:0x020ffc54

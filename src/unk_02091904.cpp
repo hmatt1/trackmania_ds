@@ -1,4 +1,4 @@
-// 0x02091904..0x02091b64 (.text), 0x020ffc44..0x020ffc4c (.bss, brightnessFade, data_020ffc48): one translation
+// 0x02091904..0x02091b64 (.text), 0x020ffc44..0x020ffc4c (.bss, brightnessFade, heapControl): one translation
 // unit, Thumb.
 //
 // BrightnessFade (src/unk_020ffc44.h), the screens' brightness fade. The functions come in the reverse of their order
@@ -11,12 +11,12 @@
 // EVIDENCE: the one BrightnessFade (NitroMain creates it). Was data_020ffc44.
 BrightnessFade* brightnessFade;
 
-// HeapControl's interface (earlier read as Rumble's; its only non-empty slot trims the heap): points to the static object src/unk_020771d0.cpp's __sinit builds (data_020fc0cc).
+// HeapControl's interface (earlier read as Rumble's; its only non-empty slot trims the heap): points to the static object src/unk_020771d0.cpp's __sinit builds (heapControlObject).
 // REVISIT: owner picked, not shown: nothing in this file uses it; the link order allows only this unit (after
 // brightnessFade) or src/unk_02091b64.cpp (before its 0x020ffc4c), and neither refers to it.
 struct HeapControlView;
 extern "C" {
-HeapControlView* data_020ffc48;
+HeapControlView* heapControl;
 }
 
 BrightnessFade::BrightnessFade() {

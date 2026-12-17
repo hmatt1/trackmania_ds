@@ -21,8 +21,8 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: the object in the save tables' entry 3 * unk_02 (the current profile's); only that its bytes from 0x2d
-// are what nameEntryScreenSetName takes is known.
+// The object in the save tables' entry 3 * profile: Profile (src/unk_02042600.h); only its name (0x2d, what
+// nameEntryScreenSetName takes) is used here.
 // EVIDENCE: a view of Profile (name at 0x2d). Was Unk_ov003_02100bfc_Profile.
 struct ProfileView {
     u8 unk_00[0x2d];

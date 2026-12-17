@@ -66,10 +66,10 @@ struct BlockShopEntry {
     u8 owned;   // EVIDENCE: owned: set from ShopLocks (flag 0) by getBlockShopEntry; 0x98 "owned" in the shop. Was unk_03.
     u8 pieceId;   // EVIDENCE: pieceId: the editor asks isBlockLocked with its piece's id (src/unk_ov002_02101cd0.cpp). Was unk_04.
     char* name;  // EVIDENCE: name: the shop item's name. Was unk_08.
-    s32 unk_0C;    // NOTE: four numbers in thousandths (src/unk_020cf7e8.cpp's view of the record).
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
+    s32 modelScale;  // EVIDENCE: "config/BlockShop" value 5, in thousandths; ShopBlockListScreen::loadBlockModel scales the shop's piece model by it (its modelScale). Was unk_0C.
+    s32 offsetZ;  // EVIDENCE: value 6, thousandths; loadBlockModel copies it to ShopBlockListScreen::offsetZ (model position offset). Was unk_10.
+    s32 offsetY;  // EVIDENCE: value 7, thousandths; to ShopBlockListScreen::offsetY. Was unk_14.
+    s32 offsetX;  // EVIDENCE: value 8, thousandths; to ShopBlockListScreen::offsetX. Was unk_18.
 };
 struct TrackShopEntry {
     u8 unk_00;   // NOTE: the shop list puts it in the item's id ((unk_00 << 3) | kind); what it is is not shown.

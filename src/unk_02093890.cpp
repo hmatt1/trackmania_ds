@@ -24,7 +24,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // The record of the current profile (SaveTables::tables[profile * 3].table); only what this file reads.
-// REVISIT: which of the SaveTable classes this is is not known (0x020b00a4's is 0xa8 bytes); read through a cast.
+// It is Profile (src/unk_02042600.h, was Unk_020b00a4: SaveTables::tables[profile * 3]); read through a cast.
 // EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_020942c0_Rec.
 struct ProfileView {
     u8 unk_00[0xa4];

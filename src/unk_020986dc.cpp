@@ -119,12 +119,12 @@ inline TrackEditorVec operator-(const TrackEditorVec& a) {
 }
 
 
-// EVIDENCE: a view of HeapControl (data_020ffc48, src/unk_020771d0.cpp). Was Unk_020e061c_I.
+// EVIDENCE: a view of HeapControl (heapControl, src/unk_020771d0.cpp). Was Unk_020e061c_I.
 struct HeapControlView {
-    virtual void vf0(int a);
-    virtual void vf1();
+    virtual void onModeEnter(int mode);
+    virtual void onModeLeave();
     virtual void vf2();
-    virtual void vf3();
+    virtual void trimHeap();
 };
 
 struct CollisionWorldBase {
@@ -300,7 +300,7 @@ struct RoadPainter {
 };
 
 // The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
-// REVISIT: which of the SaveTable classes this is is not known; the name is read through a cast.
+// It is Profile (src/unk_02042600.h: Profile is SaveTables::tables[profile * 3]); the name is read through a cast.
 // EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_02098704_Rec.
 struct ProfileView {
     u8 unk_00[0xc];
@@ -386,7 +386,7 @@ struct SaveTrackScreen {
 };
 
 extern "C" {
-extern HeapControlView* data_020ffc48;
+extern HeapControlView* heapControl;
 extern RaceHud* raceHud;
 extern u8 showPieceMarkers;
 void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
@@ -1680,7 +1680,7 @@ done:
         if (!isPuzzle) {
             selectedPiece = 0;
             hoverPiece = 0;
-            data_020ffc48->vf3();
+            heapControl->trimHeap();
             triggerListClear(triggerList);
             RaceTrack* p598 = raceTrack;
             raceTrackSetPieces(p598, editorGrid, 0);
@@ -2279,7 +2279,7 @@ void TrackEditor::pickTestStart() {
     }
     placingTestStart = 1;
     setEditMode(1);
-    data_020ffc48->vf3();
+    heapControl->trimHeap();
 }
 
 // EVIDENCE: starts the test drive (EditorUi buttons 18/19 in puzzles, key [5], the start placed): editorTestDriveSetStart,
@@ -2515,7 +2515,7 @@ void TrackEditor::setEditMode(int mode) {
 void TrackEditor::checkTrack() {
     selectedPiece = 0;
     hoverPiece = 0;
-    data_020ffc48->vf3();
+    heapControl->trimHeap();
     triggerListClear(triggerList);
     RaceTrack* p = raceTrack;
     raceTrackSetPieces(p, editorGrid, 0);

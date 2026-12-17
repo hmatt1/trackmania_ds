@@ -169,7 +169,7 @@ struct HotSeatRace : RaceState {
     s32 unk_54;
     s32 triesLimit;  // EVIDENCE: the tries each player has: raceSetup's unk_34, HotSeatPanel::setTriesLimit; a turn ends past it. Was unk_58.
     u8 byTime;   // EVIDENCE: by time (raceSetup->mode 4), else by tries; chooses timeLimit or triesLimit. Was unk_5C.
-    u8 unk_5D;
+    u8 reopenMenuAfterPause;  // EVIDENCE: endTurn sets it (tries mode, the "HotSeatNoTries" message up, also when the pause menu ends the turn); enter(0x50), back from PauseScreen, then calls raceHudSetMenuOpen(1, 0, 1) again (leaving the pause screen closed it) and clears it. Was unk_5D.
     u8 turnOver;  // EVIDENCE: set once update handled the finish (time, records, camera); restart does nothing while set. Was unk_5E.
     u8 waitingForKey;  // EVIDENCE: a panel message is up (start, out of time, no tries); a key press (isPressed(1)) goes on. Was unk_5F.
     u8 turnFinished;  // EVIDENCE: set on the finish line; then waitFrames counts to the next player. Was unk_60.
@@ -205,7 +205,7 @@ struct HotSeatRace : RaceState {
 };
 
 HotSeatRace::HotSeatRace()
-    : RaceState(0x29), waitFrames(0), currentPlayer(0), timeLimit(0), triesLimit(0), byTime(1), unk_5D(0), turnOver(0), waitingForKey(0),
+    : RaceState(0x29), waitFrames(0), currentPlayer(0), timeLimit(0), triesLimit(0), byTime(1), reopenMenuAfterPause(0), turnOver(0), waitingForKey(0),
       restartAllowed(1), roundOver(0), ghostBufferSize(0) {
     for (int i = 0; i < 8; i++) {
         ghostBuffers[i] = 0;
@@ -217,9 +217,9 @@ void HotSeatRace::enter(int arg) {
     // the other way round from the ROM (docs/2026-11-30_mwcc_compiler_behaviour.md, "Found finishing the hot seat race").
     int i;
     RaceSetup* s;
-    if (arg == 0x50 && unk_5D) {
+    if (arg == 0x50 && reopenMenuAfterPause) {
         raceHudSetMenuOpen(raceHud, 1, 0, 1);
-        unk_5D = 0;
+        reopenMenuAfterPause = 0;
     }
     if (arg == 0x50 || arg == 0x51) {
         return;
@@ -253,7 +253,7 @@ void HotSeatRace::enter(int arg) {
         turnOver = 0;
         turnFinished = 0;
         newBest = 0;
-        unk_5D = 0;
+        reopenMenuAfterPause = 0;
         records.clear();
         records.resize(s->playerCount);
         ghosts->startRecordingIn((int)ghostBuffers[currentPlayer], ghostBufferSize);
@@ -327,7 +327,7 @@ void HotSeatRace::enter(int arg) {
         turnOver = 0;
         turnFinished = 0;
         newBest = 0;
-        unk_5D = 0;
+        reopenMenuAfterPause = 0;
         // REVISIT: the loop stand-in (docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object") keeps
         // the name's load before the call, as in the ROM.
         s32 name;
@@ -503,7 +503,7 @@ void HotSeatRace::update(int arg) {
             stateMachine->setNextState(0x29);
             waitingForKey = 0;
             turnFinished = 0;
-            unk_5D = 0;
+            reopenMenuAfterPause = 0;
         }
     }
     if (turnFinished) {
@@ -538,7 +538,7 @@ void HotSeatRace::endTurn() {
         restartAllowed = 0;
         turnOver = 0;
         countdownRunning = 0;
-        unk_5D = 1;
+        reopenMenuAfterPause = 1;
         RaceHud* race = raceHud;
         raceClockOf(race)->setTime(0);
         raceHudSetMenuOpen(race, 1, 0, 1);

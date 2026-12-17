@@ -491,10 +491,10 @@ void loadBlockShop(Progression* p) {
         d[n] = 0;
         r->name = d;
         r->owned = 1;
-        r->unk_0C = v.getNumber(5) >> 12;
-        r->unk_10 = v.getNumber(6) >> 12;
-        r->unk_14 = v.getNumber(7) >> 12;
-        r->unk_18 = v.getNumber(8) >> 12;
+        r->modelScale = v.getNumber(5) >> 12;
+        r->offsetZ = v.getNumber(6) >> 12;
+        r->offsetY = v.getNumber(7) >> 12;
+        r->offsetX = v.getNumber(8) >> 12;
         list >>= 12;
         p->blocks[list][p->blockCounts[list]] = r;
         p->blockCounts[list]++;

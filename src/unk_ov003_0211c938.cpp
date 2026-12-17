@@ -47,7 +47,7 @@ struct SoundEffectNames {
     SoundEffectNames();
 };
 
-// REVISIT: a profile (saveTables's entries), only its name (as src/unk_ov003_02100a00.cpp has it).
+// A Profile (src/unk_02042600.h; saveTables's entries 3 * profile), only its name (as src/unk_ov003_02100a00.cpp has it).
 // EVIDENCE: a view of Profile (name at 0x2d). Was Unk_ov003_0211c938_Profile.
 struct ProfileView {
     u8 unk_00[0x2d];

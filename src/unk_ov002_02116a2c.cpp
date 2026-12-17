@@ -272,7 +272,10 @@ struct CarAudio {
     s32 volume;  // EVIDENCE: the volume every sound is capped at (127; the fades move it). Was unk_00.
     s32 targetVolume;  // EVIDENCE: carAudioFadeIn sets 127, carAudioFadeOut 0; carAudioUpdate moves volume to it. Was unk_04.
     s32 fadeStep;  // EVIDENCE: 127 / the fade's frames; 0 when done. Was unk_08.
-    u8 unk_0C;
+    u8 rpmFromSpeed;  // EVIDENCE: clear: carAudioUpdateEngine gives carAudioUpdateRpm own (the player's rpm and gear from its car); set: made up from the speed like the other cars'. Was unk_0C.
+    // NOTE: set: carAudioUpdateEngine gives the player's own car a Doppler pitch too, and carAudioUpdateDoppler takes
+    //   the listener as still (no local player's speed subtracted), as if the listener were off the car. Only
+    //   carAudioReset writes it (0); nothing found sets it.
     u8 unk_0D;
     FxVec3 listener;  // EVIDENCE: carAudioUpdate's matrix position (the world sounds' setListenerFromCamera). Was unk_10.
     std::vector<CarSound> cars;  // EVIDENCE: the CarSounds (carAudioLoad). Was unk_1C.
@@ -310,7 +313,7 @@ void carAudioUpdateCar(Self* self, u32 i);
 void carAudioUpdateEngine(Self* self, PlayerView* p, EngineSound* s);
 void carAudioUpdateRpm(Self* self, PlayerView* p, BOOL own, Car* e);
 void carAudioUpdateSkids(Self* self, BOOL a, BOOL b, BOOL c);
-void func_ov002_02118020(Self* self, u8 a);
+void carAudioSetRpmFromSpeed(Self* self, u8 a);
 void carAudioReset(Self* self);
 void carAudioUpdate(Self* self, const MtxFx43* mtx);
 void carAudioUnload(Self* self);
@@ -349,7 +352,7 @@ s32 carAudioScaleRpm(fx32 rpm, s32 maxRpm) {
 #pragma auto_inline reset
 
 CarAudio::CarAudio()
-    : volume(127), targetVolume(127), fadeStep(0), unk_0C(0), unk_0D(0), playerCar(0), minDistance(5), maxDistance(100), unk_314(-1) {}
+    : volume(127), targetVolume(127), fadeStep(0), rpmFromSpeed(0), unk_0D(0), playerCar(0), minDistance(5), maxDistance(100), unk_314(-1) {}
 
 // REVISIT: callers declare this as extern "C" func_ov002_02119420 (src/unk_0203d16c.cpp).
 CarAudio::~CarAudio() {
@@ -670,7 +673,7 @@ void carAudioReset(Self* self) {
     self->volume = 127;
     self->targetVolume = 127;
     self->fadeStep = 0;
-    self->unk_0C = 0;
+    self->rpmFromSpeed = 0;
     self->unk_0D = 0;
     self->minDistance = 5;
     self->maxDistance = 100;
@@ -695,8 +698,9 @@ void carAudioReset(Self* self) {
     self->playerCar->playerIndex = playerManagerGetLocalPlayer(playerManager)->index;
 }
 
-void func_ov002_02118020(Self* self, u8 a) {
-    self->unk_0C = a;
+// EVIDENCE: sets rpmFromSpeed; LocalPlayer::reset passes 0. Was func_ov002_02118020.
+void carAudioSetRpmFromSpeed(Self* self, u8 a) {
+    self->rpmFromSpeed = a;
 }
 
 // REVISIT: the world sounds read through an inline getter here only (the ROM's registers; a plain read of
@@ -812,7 +816,7 @@ void carAudioUpdateEngine(Self* self, PlayerView* p, EngineSound* s) {
     } else {
         carAudioUpdateDoppler(self, self->playerCar);
     }
-    carAudioUpdateRpm(self, p, self->unk_0C == 0, e);
+    carAudioUpdateRpm(self, p, self->rpmFromSpeed == 0, e);
     s32 gear = s->reverseGear;
     s32 g = e->gear;
     if (g >= 0) {

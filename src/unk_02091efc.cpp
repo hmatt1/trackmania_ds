@@ -46,7 +46,7 @@ struct RaceSetup {
 extern "C" RaceSetup* raceSetup;
 
 // The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
-// REVISIT: which of the SaveTable classes this is is not known; the fields are read through a cast.
+// It is Profile (src/unk_02042600.h: Profile is SaveTables::tables[profile * 3]); the fields are read through a cast.
 // EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_02092458_Rec.
 struct ProfileView {
     u8 unk_00[0xf];
@@ -59,14 +59,14 @@ struct ProfileView {
     s32 soundMode;  // See src/unk_02042600.h (Profile). Was unk_28.
 };
 
-// EVIDENCE: a view of HeapControl (data_020ffc48, src/unk_020771d0.cpp). Was Unk_020e061c_I.
+// EVIDENCE: a view of HeapControl (heapControl, src/unk_020771d0.cpp). Was Unk_020e061c_I.
 struct HeapControlView {
-    virtual void vf0(int a);
-    virtual void vf1();
+    virtual void onModeEnter(int mode);
+    virtual void onModeLeave();
     virtual void vf2();
-    virtual void vf3();
+    virtual void trimHeap();
 };
-extern "C" HeapControlView* data_020ffc48;
+extern "C" HeapControlView* heapControl;
 
 // The collision world's interface (src/unk_0205e334.h); only its slot 15 is called here.
 struct CollisionWorldBase {
@@ -153,7 +153,7 @@ struct CarRumble {
 struct PadInput {
     virtual ~PadInput();
     u8 unk_04[0x30];
-    s32 unk_34;
+    s32 gearCount;  // See src/unk_020a7318.cpp. Was unk_34.
     PadInput();
 };
 
@@ -194,7 +194,7 @@ struct GearboxView {
     u8 unk_00[0x10];
     u8 automatic;  // See src/unk_020a58ac.h (Gearbox). Was unk_10.
     u8 unk_11[0xb];
-    s32 unk_1C;
+    s32 gearCount;  // EVIDENCE: Gearbox::gears' size (MSL vector: data_ 0x18, size_ 0x1c, capacity_ 0x20), the car's forward gears. Was unk_1C.
 };
 
 extern "C" {
@@ -244,7 +244,7 @@ static inline void clearPieces(TrackPieceCatalog* p) {
 
 // ---- the unit ----
 
-// HeapControl's slots vf0/vf1 (data_020ffc48, src/unk_020771d0.cpp; empty in this build) are called while this is set.
+// HeapControl's onModeEnter/onModeLeave (heapControl, src/unk_020771d0.cpp; empty in this build) are called while this is set.
 u8 data_020e13c0 = 1;
 
 // The interface of GameModes's objects (src/unk_02091d48.cpp declares only its first two functions; its vtable
@@ -306,7 +306,7 @@ void InGameMode::enter() {
     g->clearSubText(0);
     g->setManualSort(1);
     if (data_020e13c0) {
-        data_020ffc48->vf0(2);
+        heapControl->onModeEnter(2);
     }
     audioManagerSetSoundsOn(audioManager, rec->raceSounds, 0);
     audioManagerSetMusicOn(audioManager, rec->raceMusic, 0, 0);
@@ -437,7 +437,7 @@ void InGameMode::enter() {
     PadInput* p = padInput;
     GearboxView* q = ((GearboxView**)playerManagerGetLocalPlayer(playerManager)->unk_B4)[0xc2];
     padInputReset(p);
-    p->unk_34 = q->unk_1C;
+    p->gearCount = q->gearCount;
     padInputSetKeys(p, 0, 0);
     q->automatic = 1;
     RaceHud* r = raceHud;
@@ -502,9 +502,9 @@ void InGameMode::leave() {
     func_clearTable<LayerNames>();
     func_clearTable<GraphicsNames>();
     func_clearTable<AnimNames>();
-    data_020ffc48->vf3();
+    heapControl->trimHeap();
     if (data_020e13c0) {
-        data_020ffc48->vf1();
+        heapControl->onModeLeave();
     }
     application->setLayers(TRUE, 0, 0);
     g->setMainOnBottom(0);

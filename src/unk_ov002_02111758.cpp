@@ -98,7 +98,7 @@ extern void* cameraManager;
 MtxFx43* getPlayerCarMatrix(Player* p);
 void func_ov002_0210c26c(PlayerCar* car, int a);
 void playerCarResetParticles(PlayerCar* car);
-void func_ov002_02118020(CarAudio* p, int a);
+void carAudioSetRpmFromSpeed(CarAudio* p, int a);
 void gearboxSetGear(Gearbox* p, s32 a);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, s32 a, int b);
@@ -256,7 +256,7 @@ void LocalPlayer::reset() {
     input.unk_08 = 0;
     Player::reset();
     physics->reset();
-    func_ov002_02118020(carAudioGetInstance(), 0);
+    carAudioSetRpmFromSpeed(carAudioGetInstance(), 0);
     unk_B8 = 0;
     unk_E4 = 0;
     unk_E5 = 0;

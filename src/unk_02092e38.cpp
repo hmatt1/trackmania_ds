@@ -30,8 +30,8 @@ struct RaceSetup;
 extern "C" RaceSetup* raceSetup;
 
 // The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
-// REVISIT: which of the SaveTable classes this is is not known; the fields are read through a cast (as in
-// src/unk_02091efc.cpp).
+// It is Profile (src/unk_02042600.h: Profile is SaveTables::tables[profile * 3]); the fields are read through a cast
+// (as in src/unk_02091efc.cpp).
 // EVIDENCE: a partial view of Profile (src/unk_02042600.h), the current profile's record. Was Unk_02093194_Rec.
 struct ProfileView {
     u8 unk_00[0x23];
@@ -42,14 +42,14 @@ struct ProfileView {
     s32 soundMode;  // See src/unk_02042600.h (Profile). Was unk_28.
 };
 
-// EVIDENCE: a view of HeapControl (data_020ffc48, src/unk_020771d0.cpp). Was Unk_020e061c_I.
+// EVIDENCE: a view of HeapControl (heapControl, src/unk_020771d0.cpp). Was Unk_020e061c_I.
 struct HeapControlView {
-    virtual void vf0(int a);
-    virtual void vf1();
+    virtual void onModeEnter(int mode);
+    virtual void onModeLeave();
     virtual void vf2();
-    virtual void vf3();
+    virtual void trimHeap();
 };
-extern "C" HeapControlView* data_020ffc48;
+extern "C" HeapControlView* heapControl;
 
 // src/unk_02006600.cpp has its functions.
 struct VehicleAndTrackNames {
@@ -88,7 +88,7 @@ void raceSetupReset(RaceSetup* p);
 
 // ---- the unit ----
 
-// HeapControl's slots vf0/vf1 (data_020ffc48, src/unk_020771d0.cpp; empty in this build) are called while this is set (src/unk_02091efc.cpp has its own).
+// HeapControl's onModeEnter/onModeLeave (heapControl, src/unk_020771d0.cpp; empty in this build) are called while this is set (src/unk_02091efc.cpp has its own).
 u8 data_020e1450 = 1;
 
 // The interface of GameModes's objects (src/unk_02091efc.cpp).
@@ -127,7 +127,7 @@ void FrontEndMode::enter() {
     g->clearMainText(0);
     g->clearSubText(0);
     if (data_020e1450) {
-        data_020ffc48->vf0(1);
+        heapControl->onModeEnter(1);
     }
     func_0203d938(audioManager);
     textTableLoad(textTable, 1);
@@ -182,9 +182,9 @@ void FrontEndMode::leave() {
     func_clearTable<LayerNames>();
     func_clearTable<GraphicsNames>();
     func_clearTable<AnimNames>();
-    data_020ffc48->vf3();
+    heapControl->trimHeap();
     if (data_020e1450) {
-        data_020ffc48->vf1();
+        heapControl->onModeLeave();
     }
     application->setLayers(TRUE, 0, 0);
 }

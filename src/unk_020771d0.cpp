@@ -5,7 +5,7 @@
 // and game_free: the names are this project's, see windows/build_vendor_libs.py) on dlmalloc 2.8.3's heap
 // (src/vendor/dlmalloc, its own object), which grows by func_02077218 (its MORECORE: a block taken from the main
 // arena once), the main arena's heap (initMainHeap)
-// and data_020fc0cc, an object whose four virtual functions do little. The object's functions come in the
+// and heapControlObject, an object whose four virtual functions do little. The object's functions come in the
 // reverse of their order here.
 #include <nitro.h>
 
@@ -20,25 +20,27 @@ int dlmalloc_trim(size_t pad);
 // vtable 0x020e063c: four pure slots and the destructor (its copies 0x02077344, 0x02077350 come last).
 // EVIDENCE: HeapControl's abstract base (vtable 0x020e063c): its four pure slots and the destructor. Was Unk_020e063c.
 struct HeapControlBase {
-    virtual void vf0() = 0;
-    virtual void vf1() = 0;
+    virtual void onModeEnter() = 0;
+    virtual void onModeLeave() = 0;
     virtual void vf2() = 0;
-    virtual void vf3() = 0;
+    virtual void trimHeap() = 0;
     virtual ~HeapControlBase() {}
 };
 
 // vtable 0x020e061c.
-// EVIDENCE: the allocation unit's object behind data_020ffc48 (vtable 0x020e061c): vf3 trims dlmalloc's heap (dlmalloc_trim(0)), the mode objects call it when they leave (vf0(mode) / vf1 around it are empty in this build). Medium: only vf3 does something. Was Unk_020e061c.
+// EVIDENCE: the allocation unit's object behind heapControl (vtable 0x020e061c): trimHeap trims dlmalloc's heap (dlmalloc_trim(0)), the mode objects call it when they leave (onModeEnter(mode) / onModeLeave around it are empty in this build). Medium: only trimHeap does something. Was Unk_020e061c.
 struct HeapControl : HeapControlBase {
     HeapControl();
-    virtual void vf0();
-    virtual void vf1();
+    virtual void onModeEnter();
+    virtual void onModeLeave();
     virtual void vf2();
-    virtual void vf3();
+    virtual void trimHeap();
     virtual ~HeapControl() {}
 };
 
-extern "C" HeapControl* data_020ffc48;
+// EVIDENCE: points to heapControlObject (its constructor sets it); the game modes, src/unk_02095904.cpp and the
+//   track editor call its slots through it. Defined in src/unk_02091904.cpp. Was data_020ffc48.
+extern "C" HeapControl* heapControl;
 
 // REVISIT: defined in this order only for the ROM's .bss order (0x020fc0bc..0x020fc0d0). The compiler gives each
 // item a section of its own, and their order follows no simple rule of the definition order (the nitro.h inline's
@@ -46,7 +48,7 @@ extern "C" HeapControl* data_020ffc48;
 // found by compiling all of them. Whether any of them was static in the original is not known (mainHeap is
 // used elsewhere).
 extern "C" {
-HeapControl data_020fc0cc;
+HeapControl heapControlObject;  // EVIDENCE: the one HeapControl, built by this unit's __sinit; heapControl points to it. Was data_020fc0cc.
 u32 data_020fc0c8;
 u8* data_020fc0c4;
 u32 data_020fc0d0;
@@ -55,7 +57,7 @@ OSHeapHandle mainHeap;  // EVIDENCE: the main arena's heap (initMainHeap); src/u
 }
 
 inline HeapControl::HeapControl() {
-    data_020ffc48 = this;
+    heapControl = this;
 }
 
 // EVIDENCE: OS_InitAlloc and OS_CreateHeap over the main arena (32-byte aligned), made the current heap; NitroMain
@@ -73,13 +75,21 @@ extern "C" void initMainHeap(void) {
     mainHeap = OS_SetCurrentHeap(OS_ARENA_MAIN, mainHeap);
 }
 
-void HeapControl::vf0() {}
+// EVIDENCE: empty; each GameMode's enter calls it with its mode number + 1 (FrontEndMode 1, InGameMode 2,
+//   Unk_0209d574 3; src/unk_02092e38.cpp, src/unk_02091efc.cpp, src/unk_0209d39c.cpp) when that unit's flag is
+//   set. Named by its callers (medium). Was vf0.
+void HeapControl::onModeEnter() {}
 
-void HeapControl::vf1() {}
+// EVIDENCE: empty; each GameMode's leave calls it last, after trimHeap (same units, same flags). Named by its
+//   callers (medium). Was vf1.
+void HeapControl::onModeLeave() {}
 
+// NOTE: empty and never called through any view found.
 void HeapControl::vf2() {}
 
-void HeapControl::vf3() {
+// EVIDENCE: dlmalloc_trim(0); the modes' leave calls it after releasing their resources, src/unk_02095904.cpp and the
+//   track editor (src/unk_020986dc.cpp: checkTrack, test drive start) call it too. Was vf3.
+void HeapControl::trimHeap() {
     dlmalloc_trim(0);
 }
 
