@@ -2237,6 +2237,27 @@ how a value enters the function: through an inline getter, a one-field struct, a
   - So "the value given last gets r4" is "the highest virtual register is coloured first". A one-field struct, an
     inline getter or a use site changes which object a value belongs to, and so its number. Spill slots are given
     in virtual-register order too, which is why declared scalars come first and CSE temporaries last.
+- **More from the decompiled compiler (worker run, 2026-12-16; PPC source plus tests here, ARM back end inferred):**
+  - Copies are coalesced only between compiler / expression temporaries (or with a physical register); named locals
+    and arguments never merge with each other (`InterferenceGraph.c` `SpillCode_CoalesceCopies`).
+  - Colouring order depends on degree as much as on numbering: simplify pushes nodes with fewer neighbours than
+    registers; when none is left it pushes the lowest spill cost / degree (cost 2 per use, 1 per definition, times
+    the block weight, `SpillCode.c`). With 13 usable registers and values of degree 15..29, a block's colouring can
+    depend on the whole function: in `func_020a0a74` only distant edits that change spilling moved J's registers.
+  - A spilled constant is stored to the stack and reloaded, not rematerialised (`mov r5, #0; str r5, [fp, #80]` ...
+    `ldrpl r0, [fp, #80]`).
+  - Value numbering removes a repeated `mov #imm` within a block and its single-predecessor successors (a join starts
+    fresh); that is how an inlined `normalize()`'s zero stores reuse a 0 from an earlier block (`ValueNumbering.c`).
+  - CSE never shares constants or variable references; it shares memory loads and widening casts (`IroSubable.c`).
+    Forwarding replaces a local assigned and used once in the same block (`IroPropagate.c`): in J, `px` is forwarded
+    and named or not makes no difference, while `py`/`pz` stay variables (a field store between blocks it).
+  - **Optimisation pragmas apply at code generation.** A deferred function (any C function, compiled at the end of
+    the file) uses the `#pragma opt_*` settings in force at the end of the file; pragmas around the function itself
+    do nothing, the same pragmas at the end of the file change it. Not in every unit: in `src/unk_02081fd0.cpp`
+    (DTCM/ITCM sections, `#include <nitro/itcm_end.h>` at its end) pragmas at the end of the file did nothing and the
+    same pragmas just before `func_02081ff4`'s draft applied. A sweep of every `opt_*`, `peephole`,
+    `optimize_for_size`, `global_optimizer` and `optimization_level` setting at the place that acts matched neither
+    remaining stand-in (2026-12-16: `func_020a0a74` 23 rows at best, `func_02081ff4` 5).
 - **Spill slots follow the order values become objects** (`func_020a0a74`, worker run): named locals first; then
   struct parts scalarized in the optimizer's first pass; then its CSE temporaries; then struct parts scalarized only
   in the second pass (a struct whose address is held in a pointer local, `T* pd = &d; pd->x = ...`); then later CSE
