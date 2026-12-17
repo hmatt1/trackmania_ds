@@ -437,7 +437,7 @@ void InGameMode::enter() {
     }
     stateMachine->loadAll(2);
     PadInput* p = padInput;
-    GearboxView* q = ((GearboxView**)playerManagerGetLocalPlayer(playerManager)->unk_B4)[0xc2];
+    GearboxView* q = ((GearboxView**)playerManagerGetLocalPlayer(playerManager)->physics)[0xc2];
     padInputReset(p);
     p->gearCount = q->gearCount;
     padInputSetKeys(p, 0, 0);

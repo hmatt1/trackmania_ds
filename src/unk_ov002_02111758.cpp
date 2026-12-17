@@ -138,7 +138,8 @@ struct LocalPlayer : Player {
     s32 unk_DC;
     s32 unk_E0;
     u8 unk_E4;
-    u8 unk_E5;  // NOTE: placeAtStart sets it; update (ITCM) clears it at its start every frame
+    // EVIDENCE: set by placeAtStart, cleared by reset and at the start of every update (ITCM): the car was put at the start since the last update; nothing reads it. Workbench sessions 20261217-141502 f12697 (respawn), -143328: placeAtStart 1, then update 0 on the next frame. Was unk_E5.
+    u8 justPlaced;
     u8 started;  // EVIDENCE: start sets it (when active); applyControls cuts throttle and brake until it is set. Was unk_E6.
     SmallRandom random;  // EVIDENCE: a random number generator (func_0205d338 seeds it with the player's index). Was unk_E8.
     // EVIDENCE: set while update has the loop camera (camera 3) on for CarPhysics::onLoopDeLoop; placeAtStart and
@@ -193,7 +194,7 @@ LocalPlayer::LocalPlayer(s32 a) : Player(a) {
     unk_DC = 0;
     unk_E0 = 0;
     unk_E4 = 0;
-    unk_E5 = 0;
+    justPlaced = 0;
     started = 0;
     loopCamera = 0;
     loopCameraTime = 0;
@@ -244,7 +245,7 @@ void LocalPlayer::placeAtStart() {
     if (car) {
         playerCarResetParticles(car);
     }
-    unk_E5 = 1;
+    justPlaced = 1;
 }
 
 void LocalPlayer::reset() {
@@ -264,7 +265,7 @@ void LocalPlayer::reset() {
     carAudioSetRpmFromSpeed(carAudioGetInstance(), 0);
     unk_B8 = 0;
     unk_E4 = 0;
-    unk_E5 = 0;
+    justPlaced = 0;
     started = 0;
     random.setSeed(index);
     placeAtStart();

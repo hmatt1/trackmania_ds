@@ -633,7 +633,7 @@ struct TrackEditor : RaceState {
     EditorTestDriveView* testDrive;  // EVIDENCE: EditorTestDrive / PuzzleTestDrive made in enter; update runs it while testDriving. Was unk_54.
     RoadPainter* roadPainter;  // EVIDENCE: the RoadPainter the draw mode (0) paints with (roadPainterPaint). Was unk_58.
     fx32 zoom;  // EVIDENCE: the camera's distance (updateCamera); setZoom from the EditorUi zoom slider. Was unk_5C.
-    fx32 unk_60;  // NOTE: 0xc000 at the start; moved with the cursor's height (moveUp/moveDown/liftSelectedPiece), read by nothing here
+    fx32 cursorHeight;  // EVIDENCE: cursor.y + 0xc000 (0xc000 at the start), +-0x8000 per level with cursor.y in moveUp/moveDown/liftSelectedPiece; Workbench session 20261217-142304 f10723-f11027: L+up/down 0x14000, 0x1c000, 0x24000; read by nothing here. Was unk_60.
     s32 cameraYaw;  // EVIDENCE: updateCamera's MTX_RotY43 angle; dragging with key [10] held changes it. Was unk_64.
     s32 cameraPitch;  // EVIDENCE: updateCamera's MTX_RotX43 angle (kept in -0x7ff..0x800). Was unk_68.
     s32 testDriveCamera;  // EVIDENCE: the camera toggleTestDrive fades to (cameraManagerFadeTo), from the profile's choice for the environment. Was unk_6C.
@@ -647,7 +647,7 @@ struct TrackEditor : RaceState {
     u8 savedCamera[0xdc - 0xac];  // EVIDENCE: the camera matrix kept by toggleTestDrive and put back after the drive. Was unk_AC.
     u8 gridShown;  // EVIDENCE: toggleGrid / key [7] flip it into gridOverlay->showGrid. Was unk_DC.
     u8 unk_DD;  // NOTE: cleared by the constructor and enter; nothing reads it
-    s32 unk_E0;  // NOTE: 3 (a piece held) or 4 (none) while key [10] is held, else 0; then keys [0]/[1] call moveDown/moveUp
+    s32 lKeyMode;  // EVIDENCE: handleInput: 3 (newPiece or selectedPiece) or 4 (none) while key [10] (L) is held, else 0; then [0]/[1] call moveDown/moveUp, 3 also lets [2]/[3] rotatePiece, 0 moves the camera; Workbench session 20261217-142304 f10718-f10999: 4 on L+up/down, 3 on L+left/right with a piece. Was unk_E0.
     u8 isPuzzle;  // EVIDENCE: raceSetup->mode == 7 (enter); loads "puz/%s/%d", forbids covering fixed pieces. Was unk_E4.
     u8 testDriving;  // EVIDENCE: toggled by toggleTestDrive; update runs testDrive while set; PauseScreen reads it. Was unk_E5.
     u8 endTestDrive;  // EVIDENCE: set by PauseScreen's and PuzzleResultScreen's "back to the editor"; update ends the drive. Was unk_E6.
@@ -726,9 +726,9 @@ struct TrackEditor : RaceState {
 };
 
 TrackEditor::TrackEditor()
-    : RaceState(0x56), unk_48(0), unk_4C(0x1000), unk_50(0), testDrive(0), roadPainter(0), zoom(0x5f000), unk_60(0xc000),
+    : RaceState(0x56), unk_48(0), unk_4C(0x1000), unk_50(0), testDrive(0), roadPainter(0), zoom(0x5f000), cursorHeight(0xc000),
       cameraYaw(0), cameraPitch(0), cameraTarget(0x140000, 0, 0x140000), unk_7C(cameraTarget), lastTouchX(0x7fffffff), lastTouchY(0x7fffffff),
-      forward(0, 0, 0x1000), cursor(0x140000, 0x59a, 0x140000), editMode(4), gridShown(0), unk_DD(0), unk_E0(0), isPuzzle(0),
+      forward(0, 0, 0x1000), cursor(0x140000, 0x59a, 0x140000), editMode(4), gridShown(0), unk_DD(0), lKeyMode(0), isPuzzle(0),
       testDriving(0), placingTestStart(0), loadAfterSave(0), hideTop(0), hideBottom(0), nextState(0x98), newPiece(0), selectedPiece(0), unk_11D(0),
       controlScheme(0) {
 }
@@ -1018,7 +1018,7 @@ void TrackEditor::enter(int arg) {
     editMode = 4;
     gridShown = 0;
     unk_DD = 0;
-    unk_E0 = 0;
+    lKeyMode = 0;
     testDriving = 0;
     endTestDrive = 0;
     placingTestStart = 0;
@@ -1035,7 +1035,7 @@ void TrackEditor::enter(int arg) {
     cursor.y = 0x59a;
     cursor.z = 0x140000;
     zoom = 0x5f000;
-    unk_60 = 0xc000;
+    cursorHeight = 0xc000;
     cameraYaw = 0;
     cameraPitch = 0;
     CameraManager* items = cameraManager;
@@ -1454,11 +1454,11 @@ void TrackEditor::handleInput(u32 arg) {
                 u8 t = roadPainter->family;
                 if (t == 0) {
                     cursor.y = 0;
-                    unk_60 = 0xc000;
+                    cursorHeight = 0xc000;
                     cameraTarget.y = 0;
                 } else if (t == 45 && cursor.y > 0x78000) {
                     cursor.y = 0x7859a;
-                    unk_60 = cursor.y + 0xc000;
+                    cursorHeight = cursor.y + 0xc000;
                     cameraTarget.y = cursor.y;
                 }
             }
@@ -1599,12 +1599,12 @@ done:
     wasTouching = in->isTouching();
     speed = (fx32)(((fx64)FX_Div(zoom - 0x28000, 0x6e000) * 0xd2000 + 0x800) >> 12) + 0x41000;
     speed = (fx32)(((fx64)speed * dt + 0x800) >> 12);
-    unk_E0 = 0;
+    lKeyMode = 0;
     if (in->isHeld(Unk_0209d25c_keys[controlScheme][10])) {
         if (newPiece != 0 || selectedPiece != 0) {
-            unk_E0 = 3;
+            lKeyMode = 3;
         } else {
-            unk_E0 = 4;
+            lKeyMode = 4;
         }
         if (newPiece == 0 && !placingTestStart) {
             func_ov002_02101cd0(ui, 1);
@@ -1613,7 +1613,7 @@ done:
         func_ov002_02101cd0(ui, 0);
     }
     if (in->isPressed(Unk_0209d25c_keys[controlScheme][0])) {
-        switch (unk_E0) {
+        switch (lKeyMode) {
         case 3:
         case 4:
             place = moveDown();
@@ -1621,14 +1621,14 @@ done:
             break;
         }
     } else if (in->isHeld(Unk_0209d25c_keys[controlScheme][0])) {
-        if (unk_E0 == 0) {
+        if (lKeyMode == 0) {
             cameraTarget += TrackEditorVec((fx32)(((fx64)forward.x * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.y * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.z * speed + 0x800) >> 12));
             Unk_0209d25c_clamp(&cameraTarget);
         }
     } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][1])) {
-        switch (unk_E0) {
+        switch (lKeyMode) {
         case 3:
         case 4:
             place = moveUp();
@@ -1636,18 +1636,18 @@ done:
             break;
         }
     } else if (in->isHeld(Unk_0209d25c_keys[controlScheme][1])) {
-        if (unk_E0 == 0) {
+        if (lKeyMode == 0) {
             cameraTarget -= TrackEditorVec((fx32)(((fx64)forward.x * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.y * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.z * speed + 0x800) >> 12));
             Unk_0209d25c_clamp(&cameraTarget);
         }
     } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][2])) {
-        if (unk_E0 == 3 && (newPiece != 0 || selectedPiece != 0)) {
+        if (lKeyMode == 3 && (newPiece != 0 || selectedPiece != 0)) {
             rotatePiece(0);
         }
     } else if (in->isHeld(Unk_0209d25c_keys[controlScheme][2])) {
-        if (unk_E0 == 0) {
+        if (lKeyMode == 0) {
             TrackEditorVec side((fx32)((0x800 - (fx64)forward.z * FX32_ONE) >> 12), 0,
                                   (fx32)(((fx64)forward.x * FX32_ONE + 0x800) >> 12));
             cameraTarget += TrackEditorVec((fx32)(((fx64)side.x * speed + 0x800) >> 12),
@@ -1656,11 +1656,11 @@ done:
             Unk_0209d25c_clamp(&cameraTarget);
         }
     } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][3])) {
-        if (unk_E0 == 3 && (newPiece != 0 || selectedPiece != 0)) {
+        if (lKeyMode == 3 && (newPiece != 0 || selectedPiece != 0)) {
             rotatePiece(1);
         }
     } else if (in->isHeld(Unk_0209d25c_keys[controlScheme][3])) {
-        if (unk_E0 == 0) {
+        if (lKeyMode == 0) {
             TrackEditorVec side((fx32)((0x800 - (fx64)forward.z * FX32_ONE) >> 12), 0,
                                   (fx32)(((fx64)forward.x * FX32_ONE + 0x800) >> 12));
             cameraTarget -= TrackEditorVec((fx32)(((fx64)side.x * speed + 0x800) >> 12),
@@ -1911,7 +1911,7 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
     if (q != 0) {
         TrackEditorVec pos(cursor);
         TrackEditorVec target(cameraTarget);
-        fx32 dist = unk_60;
+        fx32 dist = cursorHeight;
         // REVISIT: stand-ins. The table pointer as a field of a local struct takes its stack slot after the two
         // vectors (sp+40), as in the ROM; as a plain local it sits right after `dist`. The one-trip loop makes
         // the id before the table is loaded, which keeps `q` in r0 through the copies above.
@@ -1930,7 +1930,7 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
                 lim = 0;
             }
             if (cursor.y < lim) {
-                unk_60 += 0x8000;
+                cursorHeight += 0x8000;
                 cameraTarget.y += 0x8000;
                 cursor.y += 0x8000;
                 moved = TRUE;
@@ -1961,7 +1961,7 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
                 }
             }
             if (cursor.y > lim) {
-                unk_60 -= 0x8000;
+                cursorHeight -= 0x8000;
                 cameraTarget.y -= 0x8000;
                 cursor.y -= 0x8000;
                 moved = TRUE;
@@ -1971,7 +1971,7 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
             trackPieceSetPosition(selectedPiece, &cursor);
             if (!commitMove()) {
                 cursor = pos;
-                unk_60 = dist;
+                cursorHeight = dist;
                 cameraTarget = target;
                 moved = FALSE;
                 trackPieceSetPosition(selectedPiece, &cursor);
@@ -2015,7 +2015,7 @@ BOOL TrackEditor::moveUp() {
     if (cursor.y < lim) {
         moved = TRUE;
         cursor.y += 0x8000;
-        unk_60 += 0x8000;
+        cursorHeight += 0x8000;
         cameraTarget.y += 0x8000;
         AudioManager* snd = audioManager;
         snd->playSound(soundEffectNamesGetInstance()->unk_24);
@@ -2068,7 +2068,7 @@ BOOL TrackEditor::moveDown() {
     BOOL moved = FALSE;
     if (cursor.y > lim) {
         moved = TRUE;
-        unk_60 -= 0x8000;
+        cursorHeight -= 0x8000;
         cameraTarget.y -= 0x8000;
         cursor.y -= 0x8000;
         AudioManager* snd = audioManager;
@@ -2571,7 +2571,7 @@ void TrackEditor::takePiece(u32 id, BOOL keep) {
     }
     if (e->name2 == 0) {
         h = 0;
-        unk_60 = 0xc000;
+        cursorHeight = 0xc000;
         cameraTarget.y = h;
     }
     fx32 lo = 0x59a;

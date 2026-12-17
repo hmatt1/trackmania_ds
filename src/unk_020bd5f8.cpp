@@ -35,8 +35,11 @@ struct YesNoQueryScreen : MenuScreen {
     u8 showMessage;  // EVIDENCE: makeMenus adds the message while set (yesNoQueryShowMessage). Was unk_1B5.
     char message[0x100];  // EVIDENCE: the message's text name (yesNoQuerySetMessage; makeTextByName). Was unk_1B6.
     u8 answeredYes;  // EVIDENCE: onItemChosen: 1 for item 0 ("YesButtonText"); yesNoQueryAnsweredYes. Was unk_2B6.
-    u8 unk_2B7;
-    u8 unk_2B8;
+    // EVIDENCE: "YesButtonText"'s MenuItem::fade is 2 (to white) while set, else 0 (makeItems); func_020bd664's first
+    //   argument. Workbench session 20261217-143041 f11310: 1 for Quick Race's pause Quit query; -143328 f14008: 0 for
+    //   the hot seat's Drop Out query. Was unk_2B7.
+    u8 yesFadesWhite;
+    u8 noFadesWhite;  // EVIDENCE: the same for "NoButtonText" and the back key (layout backFade); func_020bd664's second argument. Was unk_2B8.
     s32 yesState;  // EVIDENCE: the state "YesButtonText" leads to (152: back where it came from); yesNoQuerySetTargets. Was unk_2BC.
     s32 noState;  // EVIDENCE: the state "NoButtonText" and back lead to (152: back); yesNoQuerySetTargets. Was unk_2C0.
     u8 editorBackground;  // EVIDENCE: the top screen is the editor's ("Editor/Screen/PauseTopBG", "Editor/Screen/help_all") while set. Was unk_2C4.
@@ -74,8 +77,8 @@ YesNoQueryScreen::YesNoQueryScreen() : MenuScreen(0x51) {
     showTitle = 0;
     showMessage = 0;
     answeredYes = 0;
-    unk_2B7 = 0;
-    unk_2B8 = 0;
+    yesFadesWhite = 0;
+    noFadesWhite = 0;
     yesState = 152;
     noState = 152;
     editorBackground = 0;
@@ -113,10 +116,10 @@ void YesNoQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     if (no == 152) {
         no = prevScreen;
     }
-    items->push_back(MenuItem("YesButtonText", yes, unk_2B7 != 0 ? 2 : 0, 0));
-    items->push_back(MenuItem("NoButtonText", no, unk_2B8 != 0 ? 2 : 0, 0));
+    items->push_back(MenuItem("YesButtonText", yes, yesFadesWhite != 0 ? 2 : 0, 0));
+    items->push_back(MenuItem("NoButtonText", no, noFadesWhite != 0 ? 2 : 0, 0));
     p->backScreen = no;
-    p->backFade = unk_2B8 != 0 ? 2 : 0;
+    p->backFade = noFadesWhite != 0 ? 2 : 0;
     p->hasBack = 1;
     p->shownCount = 2;
     p->firstY = FX32_CONST(85);
@@ -153,7 +156,7 @@ const char* YesNoQueryScreen::bottomScreenPalette() {
 // EVIDENCE: the setters of the instance 0x51 (YesNoQueryScreen's fields of the same names). Were func_020bd768
 //   (SetTargets), func_020bd744 (ShowTitle), func_020bd718 (SetTitle), func_020bd6f4 (ShowMessage), func_020bd6c0
 //   (SetMessage), func_020bd698 (AnsweredYes), func_020bd640 (SetEditorBackground).
-// NOTE: func_020bd664 sets unk_2B7/unk_2B8 (the yes/no items' second value 2 or 0 and the layout's unk_0C).
+// NOTE: func_020bd664 sets yesFadesWhite/noFadesWhite (the yes/no items' fade 2 or 0 and the layout's backFade).
 void yesNoQuerySetTargets(s32 a, s32 b) {
     YesNoQueryScreen* p = getYesNoQueryScreen();
     p->yesState = a;
@@ -182,8 +185,8 @@ u8 yesNoQueryAnsweredYes() {
 
 void func_020bd664(u8 a, u8 b) {
     YesNoQueryScreen* p = getYesNoQueryScreen();
-    p->unk_2B7 = a;
-    p->unk_2B8 = b;
+    p->yesFadesWhite = a;
+    p->noFadesWhite = b;
 }
 
 void yesNoQuerySetEditorBackground(u8 a) {

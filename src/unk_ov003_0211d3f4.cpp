@@ -221,7 +221,7 @@ void ShopSkinListScreen::enter(int arg) {
     layer = application->getLayer(0);
     requestedCar.assign("");
     requestedLod = 0;
-    unk_11C = 2;
+    loadedCar = 2;
     loadPending = 0;
     firstLoad = 1;
     fov = 0x37000;
@@ -305,7 +305,7 @@ void ShopSkinListScreen::updateSkinView() {
     if (loadPending && !brightnessFade->fading) {
         loadPending = 0;
         loadSkinModel(requestedCar, requestedLod, skin);
-        unk_11C = car;
+        loadedCar = car;
         updateSkinView();
         brightnessFadeToNormal(brightnessFade, 1, 1, 0xf6);
     }

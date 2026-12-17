@@ -33,7 +33,13 @@ struct AudioManagerImpl {
     VolumeFade sfxFade;  // EVIDENCE: drives the sound system's setSfxVolume (audioManagerUpdate). Was unk_14.
     VolumeFade musicFade;  // EVIDENCE: drives the sound system's setMusicVolume (audioManagerUpdate). Was unk_20.
     u8 stopMusicAfterFade;  // EVIDENCE: when set, the music is stopped once musicFade reaches 0 (audioManagerUpdate); audioManagerFadeOutAll sets it. Was unk_2C.
-    u8 unk_2D;  // NOTE: see src/unk_020f35d0.h (unk_2C[1]).
+    // EVIDENCE: audioManagerUnloadSounds unloads everything only while set (else just CarAudio), and
+    //   audioManagerFadeOutAll leaves the music playing while clear; the menu/editor sets and the test drive's set it,
+    //   a race's load clears it, and the screens leaving a race set it (PauseScreen Quit, the result screens; cleared
+    //   only for the same track again, src/unk_020b8b00.cpp). Workbench session 20261217-143041 f10819 Quick Race:
+    //   audioManagerLoadRaceSounds 0; f11371 pause Quit: PauseScreen::runConfirmedItem 1. src/unk_020f35d0.h has it as
+    //   unk_2C[1]. Was unk_2D.
+    u8 fullUnload;
     u8 unk_2E[2];
 };
 
@@ -200,7 +206,7 @@ AudioManager::AudioManager() {
     self->ambientOn = 1;
     self->soundsOn = 1;
     self->stopMusicAfterFade = 0;
-    self->unk_2D = 0;
+    self->fullUnload = 0;
     self->sfxFade.fadingIn = 0;
     self->sfxFade.framesLeft = 0;
     self->sfxFade.frames = 0;
@@ -277,7 +283,7 @@ extern "C" void audioManagerUpdate(AudioManagerImpl* self) {
 // EVIDENCE: fades the effects (and the music, then stops it) out over the seconds. Was func_0203da28.
 extern "C" void audioManagerFadeOutAll(AudioManagerImpl* self, fx32 seconds) {
     audioManagerFadeOut(self, &self->sfxFade, seconds);
-    if (self->unk_2D == 0) {
+    if (self->fullUnload == 0) {
         audioManagerFadeOut(self, &self->musicFade, seconds);
         self->stopMusicAfterFade = 1;
     }
@@ -356,7 +362,7 @@ extern "C" void audioManagerLoadMenuSounds(AudioManagerImpl* self) {
 
     self->musicTrack = 0;
     self->musicHandle = drv->noHandle();
-    self->unk_2D = 1;
+    self->fullUnload = 1;
     self->loadedSounds = 1;
 }
 
@@ -385,7 +391,7 @@ extern "C" void audioManagerLoadEditorSounds(AudioManagerImpl* self) {
 
     self->musicTrack = 0;
     self->musicHandle = drv->noHandle();
-    self->unk_2D = 1;
+    self->fullUnload = 1;
     self->loadedSounds = 3;
 }
 
@@ -497,14 +503,14 @@ extern "C" void audioManagerLoadRaceSounds(AudioManagerImpl* self, s32 env, s32 
         drv->load(&carBank);
     }
 
-    self->unk_2D = (env == 3 || env == 4 || env == 5) ? 1 : 0;
+    self->fullUnload = (env == 3 || env == 4 || env == 5) ? 1 : 0;
     carAudioLoad(carAudioGetInstance());
     self->loadedSounds = 4;
 }
 
 // EVIDENCE: destroys CarAudio, stops the music and every sound (world sounds too), unloads all. Was func_0203d350.
 extern "C" void audioManagerUnloadSounds(AudioManagerImpl* self) {
-    if (self->unk_2D == 0) {
+    if (self->fullUnload == 0) {
         Unk_ov002_02119484_destroy();
         return;
     }

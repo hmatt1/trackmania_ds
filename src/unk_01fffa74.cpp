@@ -18,7 +18,7 @@
 #include <nitro/code32.h>
 
 // The object at the race object's unk_58 (src/unk_02006588.h's RaceState); only what is used here.
-// EVIDENCE: a view of RaceState (raceTrack->state; vf11 is RaceState::canRestart, unk_40 checkpointsPassed). Was Unk_01fffa74_58.
+// EVIDENCE: a view of RaceState (raceTrack->state; vf11 is RaceState::canRestart, checkpointsPassed). Was Unk_01fffa74_58.
 struct RaceStateView {
     virtual void vf0();
     virtual void vf1();
@@ -33,7 +33,7 @@ struct RaceStateView {
     virtual void vf10();
     virtual BOOL canRestart();  // See src/unk_02006588.h (RaceState). Was vf11.
     u8 unk_04[0x40 - 0x04];
-    u32 unk_40;
+    u32 checkpointsPassed;  // See src/unk_02006588.h (RaceState). Was unk_40.
 };
 
 // One of the race object's unk_60 entries; only unk_00 is read.
@@ -224,13 +224,13 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
         if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && p->replayMode != 2 && p->state != 0 &&
             p->state->canRestart()) {
             if (keys->isPressed(p->respawnKey)) {
-                if (p->state->unk_40 != 0) {
+                if (p->state->checkpointsPassed != 0) {
                     p->respawnCount++;
                 } else {
                     p->respawnCount = 0;
                 }
                 BOOL b = FALSE;
-                if (raceSetup->environment == 0 && p->state->unk_40 == 1) {
+                if (raceSetup->environment == 0 && p->state->checkpointsPassed == 1) {
                     // REVISIT: the entry read twice (the compiler loads it once): with a u8 local the two
                     // compares become one range check. What the original wrote is not known.
                     if ((u8)p->pieces[p->lastCheckpointPiece]->unk_00 == 0x81 ||

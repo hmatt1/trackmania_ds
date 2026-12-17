@@ -81,7 +81,7 @@ struct PlayerManager {
     s32 localPlayerIndex;  // See src/unk_ov002_0211fa40.cpp. Was unk_34.
     u8 unk_38[4];
     fx64 distances[8][8];  // See src/unk_ov002_0211fa40.cpp. Was unk_3C.
-    s32 unk_23C;
+    s32 lastRecordingGhost;  // See src/unk_ov002_0211fa40.cpp. Was unk_23C.
 };
 
 struct RaceTrack;
@@ -366,7 +366,7 @@ struct PlayerCar : RefCounted {
     s32 bodyRoll;
     fx32 rpmMin;  // EVIDENCE: CarParams::rpmMin (constructor). Was unk_2BC.
     fx32 rpmMax;  // EVIDENCE: CarParams::rpmMax (constructor). Was unk_2C0.
-    fx32 unk_2C4;  // NOTE: rpmMin * 1.25 (constructor); nothing in this unit reads it
+    fx32 unk_2C4;  // NOTE: rpmMin * 1.25 (constructor); nothing in this unit reads it (session 20261217-143328 f15719/f15726: 0x2ee000 then 0x3e8000, the two writes of the constructor)
     // EVIDENCE: the lowest the body material's brake light level (lampAlpha0) goes (playerCarSetBrakeLights); 10 for
     //   environment 1. Was unk_2C8.
     u8 brakeLightMin;
@@ -415,9 +415,9 @@ void playerCarSetReverseLights(PlayerCar* car, BOOL on);
 void playerCarSetBrakeLights(PlayerCar* car, BOOL on);
 }
 
-// Whether the player is the ghost (playerManager's unk_23C, -1 when none).
+// Whether the player is the ghost (playerManager's lastRecordingGhost, -1 when none).
 static inline BOOL isGhost(PlayerManager* p, s32 who) {
-    s32 g = p->unk_23C;
+    s32 g = p->lastRecordingGhost;
     if (g < 0 || g >= p->players.size()) {
         return FALSE;
     }

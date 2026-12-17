@@ -110,8 +110,11 @@ struct PauseScreen : MenuScreen {
     u8 backPressed;      // EVIDENCE: set by onBack; updateScreen then resumes. Was unk_B9.
     u8 topWasShown;      // EVIDENCE: raceHud->topShown when the screen opened; resumeRace shows it again. Was unk_BA.
     u8 bottomWasShown;   // EVIDENCE: raceHud->bottomShown, the same. Was unk_BB.
-    // NOTE: network race: set when this player's pause is the one kept (makeItems), cleared by resumeRace.
-    u8 unk_BC;
+    // EVIDENCE: network race: makeItems sets it when this player pauses the game (no pause on yet: networkGame->pause())
+    //   and clears it when another player's pause is on; then only the pauser gets the B button and can resume, the
+    //   others wait for anyPaused to clear (ready, updateScreen). enter clears it (session 20261217-143041 f11243, not a
+    //   network race). Was unk_BC.
+    u8 ownsPause;
     u8 networkLost;      // the network game was left. EVIDENCE: set when networkLink->func_02095484() fails;
                          //   updateScreen then leaves for screen 60. Was unk_BD.
 
@@ -158,7 +161,7 @@ struct PauseScreen : MenuScreen {
         BOOL ok = TRUE;
         NetworkGame* g = networkGame;
         if (g->inNetworkGame) {
-            if (unk_BC || !g->anyPaused) {
+            if (ownsPause || !g->anyPaused) {
                 g->resume();
             } else {
                 ok = FALSE;
@@ -203,7 +206,7 @@ void PauseScreen::enter(int arg) {
             editorItems = ((TrackEditorView*)stateMachine->getState(0x56))->testDriving;
             setCellPalettes = 1;
         }
-        unk_BC = 0;
+        ownsPause = 0;
     }
     raceHudSetMenuOpen(raceHud, 1, 0, 1);
     MenuScreen::enter(arg);
@@ -244,7 +247,7 @@ void PauseScreen::updateScreen(int arg) {
         g->receiveMessages(arg);
         g->sendUpdate(arg);
         raceHudUpdateNetIcon(raceHud);
-        if (!unk_BC && !g->anyPaused) {
+        if (!ownsPause && !g->anyPaused) {
             resumeRace();
             goTo(prevScreen, 0, 0, 0, 1);
         }
@@ -253,7 +256,7 @@ void PauseScreen::updateScreen(int arg) {
             audioManagerFadeOutAll(audioManager, 0xc00);
             networkLost = 1;
         }
-        check = unk_BC;
+        check = ownsPause;
     } else {
         check = TRUE;
     }
@@ -284,7 +287,7 @@ void PauseScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(toNodePtr(t.ptr));
     BOOL show = TRUE;
     RaceSetup* s = raceSetup;
-    if (networkGame->inNetworkGame && !unk_BC) {
+    if (networkGame->inNetworkGame && !ownsPause) {
         show = FALSE;
     }
     if (show) {
@@ -303,14 +306,14 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     s32 next;
     NetworkGame* g = networkGame;
     if (g->inNetworkGame) {
-        if (!g->anyPaused || unk_BC) {
+        if (!g->anyPaused || ownsPause) {
             resume = prevScreen;
             selected = 0;
-            unk_BC = 1;
+            ownsPause = 1;
             g->pause();
         } else {
             selected = 2;
-            unk_BC = 0;
+            ownsPause = 0;
             resume = 0x98;
         }
     }
@@ -536,7 +539,7 @@ void PauseScreen::resumeRace() {
     if (bottomWasShown) {
         raceHudShowBottom(r);
     }
-    unk_BC = 0;
+    ownsPause = 0;
 }
 
 void PauseScreen::restartRace() {

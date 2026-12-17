@@ -30,7 +30,10 @@ struct ShopSkinListScreen : ShopListScreen {
     std::vector<Unk_020069b8> carNames;  // EVIDENCE: enter pushes raceSetupGetEnvironmentName(raceSetup, 0..2); onSelectionChanged passes carNames[car]. Was unk_108.
     Unk_020069b8 requestedCar;  // EVIDENCE: the name the request stores; updateSkinView loads it (loadSkinModel's name). Was unk_114.
     s32 requestedLod;  // EVIDENCE: the lod the request stores (loadSkinModel's lod; 0 from enter). Was unk_118.
-    s32 unk_11C;  // NOTE: 2 from enter, set to car after a delayed load; nothing here reads it.
+    // EVIDENCE: the car of the skin model updateSkinView last loaded (set to car after loadSkinModel); 2 from enter;
+    //   nothing here reads it. Workbench session 20261217-143041 f12557 enter 2, f12627 updateSkinView 0 (Stadium
+    //   skins), f12811 enter 2 (Desert). Was unk_11C.
+    s32 loadedCar;
     u8 loadPending;  // EVIDENCE: set by the request after starting a fade; updateSkinView loads the skin when the fade is over and clears it. Was unk_120.
     u8 firstLoad;  // EVIDENCE: set by enter; the request loads at once (no fade) while set, then clears it. Was unk_121.
     s32 fov;  // EVIDENCE: updateSkinView passes it to the camera's setFov (0x37000). Was unk_124.

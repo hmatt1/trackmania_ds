@@ -34,7 +34,7 @@ struct ShopBlockListScreen : ShopListScreen {
     fx32 fov;  // EVIDENCE: enter passes it to the camera's setFov (0x37000). Was unk_128.
     fx32 angle;  // EVIDENCE: the model's Y rotation (MTX_RotY43), updateBlockModel adds 41 each frame. Was unk_12C.
     fx32 unk_130;
-    fx32 unk_134;
+    fx32 unk_134;  // NOTE: cleared by enter (src/unk_020cf7e8.cpp), nothing reads it (session 20261217-143041 f13311)
 
     ShopBlockListScreen(u32 index);
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).

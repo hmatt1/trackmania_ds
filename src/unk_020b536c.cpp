@@ -63,7 +63,8 @@ struct HotSeatPanelEntry {
 struct HotSeatPanel {
     typedef NameId<SpriteNames> H;
 
-    // NOTE: 1 from the constructor, 0 from destroy; update does nothing while clear.
+    // NOTE: 1 from the constructor, 0 from destroy; update does nothing while clear. Nothing sets it again (create does
+    //   not): sessions 20261217-142025 f11473 and -143328 show only the constructor's 1 and destroy's 0.
     u8 unk_000;
     Unk_Ptr<Menu> topTree;      // EVIDENCE: a Menu on layer 0; the "HotSeat*" texts. Was unk_004.
     Unk_Ptr<Menu> bottomTree;   // EVIDENCE: a Menu on layer 1; the names. Was unk_008.

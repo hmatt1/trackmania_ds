@@ -8,9 +8,9 @@
 //   editor's and race's "SEQARC_*" sets, plays the "SEQARC_*Music" tracks, fades the music and effect volumes and
 //   keeps the options' music/sounds switches (src/unk_0203d16c.cpp, its fields in AudioManagerImpl there).
 //   Was Unk_020f35d0.
-// NOTE: unk_2C[1] (AudioManagerImpl::unk_2D) is set to 1 for the menu, editor and editor test drive sets, 0 for a
-//   race's; audioManagerUnloadSounds does a full unload only when it is set (callers set it first), and
-//   audioManagerFadeOutAll fades the music only when it is clear. What it means is not known.
+// NOTE: unk_2C[1] is AudioManagerImpl::fullUnload (src/unk_0203d16c.cpp): 1 for the menu, editor and editor test
+//   drive sets, 0 for a race's; audioManagerUnloadSounds does a full unload only when it is set (callers set it
+//   first), and audioManagerFadeOutAll fades the music only when it is clear.
 struct AudioManager {
     u8 unk_00[0x14];
     u8 unk_14[0xc];

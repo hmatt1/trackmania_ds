@@ -2,7 +2,7 @@
 // 0x027e0bb4 (playerManager).
 //
 // PlayerManager (playerManager, 0x244 bytes): the players manager. Holds four player pointer vectors (all players,
-// two auxiliary/sorted lists, ghosts), the local player's index (localPlayerIndex), a ghost's index (unk_23C), and an
+// two auxiliary/sorted lists, ghosts), the local player's index (localPlayerIndex), a ghost's index (lastRecordingGhost), and an
 // 8x8 symmetric fx64 squared-distance table between players (distances).
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro.h>
@@ -79,7 +79,8 @@ struct PlayerManager {
     s32 localPlayerIndex;  // EVIDENCE: playerManagerAddLocalPlayer sets it to the LocalPlayer's index; playerManagerGetLocalPlayer returns players[it]. Was unk_34.
     u32 unk_38;
     fx64 distances[8][8];  // EVIDENCE: playerManagerUpdateDistances: the squared distances between players i and j's cars. Was unk_3C.
-    s32 unk_23C;  // NOTE: -1, or the index of the ghost added with flag set (src/unk_02091efc.cpp: entry unk_0C == -1); main's car list (src/unk_020aa35c.cpp) passes its car to 0x0210c2f4 as it does the local player's
+    // EVIDENCE: the players index of the ghost added with flag set, -1 for none: InGameMode sets flag for a race entry with ghostIndex -1, the ghost that replays the last race's recording (recordingManager->lastRecording, src/unk_ov002_02110e78.cpp); main's car list (src/unk_020aa35c.cpp) gives its car lod 0 as the local player's. Workbench session 20261217-143328 f15672: the constructor's -1 (hot seat: no such ghost). Was unk_23C.
+    s32 lastRecordingGhost;
     u32 unk_240;
 
     PlayerManager();
@@ -121,7 +122,7 @@ bool playerIndexLess(PlayerView* a, PlayerView* b) {
 }
 
 PlayerManager::PlayerManager()
-    : unk_30(0), localPlayerIndex(0), unk_38(0), unk_23C(-1), unk_240(0) {
+    : unk_30(0), localPlayerIndex(0), unk_38(0), lastRecordingGhost(-1), unk_240(0) {
     for (u32 i = 0; i < 8; i++) {
         for (u32 j = 0; j < 8; j++) {
             distances[i][j] = 0;
@@ -223,7 +224,7 @@ PlayerView* playerManagerAddNetworkPlayer(PlayerManager* self) {
     return e;
 }
 
-// EVIDENCE: news a GhostPlayer with the next index and adds it to the players and ghosts; flag makes it unk_23C.
+// EVIDENCE: news a GhostPlayer with the next index and adds it to the players and ghosts; flag makes it lastRecordingGhost.
 //   Was func_ov002_0211fb90.
 PlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag) {
     PlayerView* e = new GhostPlayer(self->players.size());
@@ -232,7 +233,7 @@ PlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag) {
     self->unk_0C.push_back(e);
     self->unk_18.push_back(e);
     if (flag) {
-        self->unk_23C = self->players.size() - 1;
+        self->lastRecordingGhost = self->players.size() - 1;
     }
     return e;
 }

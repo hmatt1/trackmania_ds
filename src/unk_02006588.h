@@ -56,6 +56,9 @@ struct RaceState : GameState {
     //   restart (raceTrackRestart f15150, seen f15153), cleared at f15157 by the first crossing. Was unk_20.
     u8 skipFinishLine;
     u8 finished;  // EVIDENCE: set when the last lap or checkpoint is done (with 0x0211d078 on the HUD); update stops. Was unk_21.
+    // NOTE: set by enter(0x23) only (no code clears it; the constructor leaves it); in replay mode 2 the two result
+    //   replays (src/unk_020b0cb0.cpp, src/unk_ov002_0210a260.cpp) restart on key 0x400 (X) while it is set, else 0x40
+    //   (Up). Workbench session 20261217-143041 f10959: QuickRace's enter writes 1.
     u8 unk_22;
     // EVIDENCE: the subclasses' canRestart returns it (QuickRace, PlatformRace, RaceModeRace, EditorTestDrive; as
     //   HotSeatRace's restartAllowed): set on enter, cleared from the finish until the next state. Was unk_23.

@@ -528,7 +528,7 @@ void NetworkGame::setupPlayerCars() {
         }
         s->timeOfDay = v;
     }
-    for (u32 i = 0; i < s->unk_08; i++) {
+    for (u32 i = 0; i < s->playersSize; i++) {
         u32 v = i;
         if (inNetworkGame) {
             PlayerByteShifts sh = s_shifts;

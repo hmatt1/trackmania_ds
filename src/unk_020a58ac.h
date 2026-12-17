@@ -15,7 +15,7 @@
 // "SURFACE_Tarmac", .., "SURFACE_Wood", "SURFACE_SpeedBoost", "SURFACE_SpeedTrap", "SURFACE_LoopDeLoop",
 // "SURFACE_Count") is the same list from -1: what updateSurface does on 4, 7, 8 and 9 matches Rumble (the Rumble
 // Pak), SpeedBoost (torqueScale = speedBoostTorque), SpeedTrap (speedTrapTorque) and LoopDeLoop (gravity toward the
-// track). 10 (unk_36B) behaves like 9 but has no name in the table (it is where "SURFACE_Count" falls).
+// track). 10 (onSurface10) behaves like 9 but has no name in the table (it is where "SURFACE_Count" falls).
 #ifndef UNK_020A58AC_H
 #define UNK_020A58AC_H
 
@@ -285,8 +285,11 @@ struct CarPhysics {
     s32 collisionPushX;
     s32 collisionPushY;  // EVIDENCE: see collisionPushX. Was unk_110.
     s32 collisionPushZ;  // EVIDENCE: see collisionPushX. Was unk_114.
-    u8 unk_118;  // NOTE: cleared by updateContacts, never set here; while set applySuspension keeps unk_11C at 0
-    s32 unk_11C;  // NOTE: grows by 0x44 (1/60 s) a frame unless unk_118; the unk_28C sum runs while it is < 0x19a
+    u8 unk_118;  // NOTE: cleared by updateContacts, never set here; while set applySuspension keeps timeSincePlaced at 0
+    // EVIDENCE: the time since the car was placed: setMatrix and reset clear it, applySuspension adds 0x44 (1/60 s) a
+    //   frame (unless unk_118); the settleMove sum runs while it is < 0x19a. Workbench sessions 20261217-141502..
+    //   -143328: reset's 0 at every respawn/restart (A f12696, f12896), then 0xd04.. growing every frame. Was unk_11C.
+    s32 timeSincePlaced;
     // EVIDENCE: collisionImpulseX..Z: collideCorner adds each corner's impulse along the hit's normal (over the mass);
     //   updateContacts adds their average to velocity. Was unk_120.
     s32 collisionImpulseX;
@@ -344,19 +347,25 @@ struct CarPhysics {
     s32 angularVelocityY;  // EVIDENCE: see angularVelocityX. Was unk_268.
     s32 angularVelocityZ;  // EVIDENCE: see angularVelocityX. Was unk_26C.
     // NOTE: unk_270, unk_278, unk_27C: only written (constructor and reset clear them; setMatrix clears unk_270/unk_278
-    //   and sets unk_27C); nothing reads them, and session 20261217-125958 shows no other writer.
+    //   and sets unk_27C); nothing reads them, and session 20261217-125958 shows no other writer. Sessions
+    //   20261217-141502..-143328: at every respawn/restart reset writes unk_27C 0 and setMatrix 1 (16 times), nothing else.
     u8 unk_270;
     s32 time;  // EVIDENCE: += 0x44 (1/60 s) per update. Was unk_274.
     s32 unk_278;
     u8 unk_27C;
     s32 lastUprightTime;  // EVIDENCE: time while matrix row 1 points up (applySuspension). Was unk_280.
-    s32 unk_284;  // NOTE: time while 0, 3 or 4 wheels touch (applySuspension); nothing here reads it
-    // NOTE: unk_288..unk_294: applySuspension sums the position's change into unk_28C..unk_294 for up to 0x119a
-    //   (unk_288 counts the time) while unk_11C < 0x19a, else clears them; nothing here reads them.
-    s32 unk_288;
-    s32 unk_28C;
-    s32 unk_290;
-    s32 unk_294;
+    // NOTE: the last time (time) when not exactly 1 or 2 wheels touched (applySuspension); nothing here reads it.
+    //   Sessions 20261217-141502..-143328: follows time nearly every frame; reset clears it.
+    s32 unk_284;
+    // EVIDENCE: settleTime, settleMoveX..Z: applySuspension sums the position's change (matrix row 3 - prevMatrix's)
+    //   into settleMoveX..Z, settleTime counting the time, while timeSincePlaced < 0x19a (the first 6 frames after
+    //   setMatrix/reset), else clears them; nothing here reads them. Workbench session 20261217-141502 f12696 (respawn
+    //   X): settleTime 0x44, 0x88, .., 0x198 then 0; settleMoveY small negatives (the drop onto the track).
+    //   Was unk_288 (unk_28C, unk_290, unk_294).
+    s32 settleTime;
+    s32 settleMoveX;  // EVIDENCE: see settleTime. Was unk_28C.
+    s32 settleMoveY;  // EVIDENCE: see settleTime. Was unk_290.
+    s32 settleMoveZ;  // EVIDENCE: see settleTime. Was unk_294.
     // EVIDENCE: matrix copied at the end of update (last frame's, collideCorner's velocity). Was unk_298.
     RowMtx43 prevMatrix;
     s32 steerRate;  // EVIDENCE: loadCarParams copies CarParams::steerRate. Was unk_2C8.
@@ -385,7 +394,7 @@ struct CarPhysics {
     // EVIDENCE: CarParams::gearSpeed[0] / 2 (loadCarParams); below it, throttle and brake together give full drive
     //   (updateSteeringAndThrottle). Was unk_310.
     s32 halfFirstGearSpeed;
-    u8 unk_314;  // NOTE: updateWheels hands playerCar the wheels only while set; reset sets it, nothing clears it
+    u8 unk_314;  // NOTE: updateWheels hands playerCar the wheels only while set; reset sets it, nothing clears it (session 20261217-143328: the constructor's 1 only)
     // EVIDENCE: VehicleConfig::updateCars calls update only while it is set; LocalPlayer::setActive passes its flag
     //   through setCarActive. Was unk_315.
     u8 active;
@@ -398,7 +407,7 @@ struct CarPhysics {
     //   braking; corner hits lower it. Was unk_320. Session 20261217-135014: 0 for the test car dropped standing on a
     //   trap (f10817), and the drive stayed 0 on it (updateSteeringAndThrottle).
     s32 speedTrapDrive;
-    s32 unk_324;  // NOTE: -0x1fff from the constructor and reset; nothing reads or otherwise writes it (also in session 20261217-125958)
+    s32 unk_324;  // NOTE: -0x1fff from the constructor and reset; nothing reads or otherwise writes it (also in sessions 20261217-125958, -143328)
     // EVIDENCE: 1, speedBoostTorque on SURFACE_SpeedBoost, decays by speedTrapTorque on SURFACE_SpeedTrap.
     //   Was unk_328. Session 20261217-135014: on a trap 4096 -> 3481 -> 2958 -> ... (x 3481/4096 a step, f10977..10978).
     fx32 torqueScale;
@@ -434,7 +443,9 @@ struct CarPhysics {
     // EVIDENCE: a wheel on surface 9, SURFACE_LoopDeLoop (updateSurface; gravity leans to the track). Was unk_36A.
     //   Session 20261217-131449 (StadiumB3's loop): LocalPlayer::update turns the loop camera on by it at f12382.
     u8 onLoopDeLoop;
-    u8 unk_36B;  // NOTE: a wheel on surface 10 (loop-like, no name in the SURFACE_ table; unk_3F4 counts its frames)
+    // EVIDENCE: a wheel on surface 10 (updateSurface; loop-like: gravity toward the track, the speed cap and the loop ray as onLoopDeLoop, but not the loop camera; no
+    //   name in the SURFACE_ table; surface10Frames counts its frames). No session reached it. Was unk_36B.
+    u8 onSurface10;
     u8 atBounds;  // EVIDENCE: set when steerAndMove clamps the position to the track's bounds. Was unk_36C.
     u8 unk_36D[0x370 - 0x36d];
     // EVIDENCE: loadCarParams copies CarParams::chassisExtentRightFront. Was unk_370.
@@ -478,7 +489,9 @@ struct CarPhysics {
     // EVIDENCE: upside down, the height of the ground above (bodyHits[4]'s first hit + 1, updateContacts); steerAndMove
     //   keeps the car from sinking below it. Was unk_3F0.
     s32 upsideDownFloorY;
-    s32 unk_3F4;  // NOTE: frames on surface 10 (unk_36B, updateSurface); past 6 the corners are not cast nor collided
+    // EVIDENCE: frames with onSurface10 set (updateSurface counts, else 0); past 6 the corners are not cast nor
+    //   collided. Was unk_3F4.
+    s32 surface10Frames;
     // EVIDENCE: set while the loop ray (bodyHits[5]) is queued (updateContacts), cleared once its hit is used.
     //   Was unk_3F8.
     u8 loopRayQueued;

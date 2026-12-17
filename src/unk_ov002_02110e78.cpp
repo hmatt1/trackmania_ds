@@ -139,7 +139,7 @@ void GhostPlayer::update(int a) {
         recording.ptr->stepFrame();
         const MtxFx43* m = Unk_0209f3d8_getMtx(recording.ptr);
         placeCar(m);
-        CAR(car)->bodyRoll = recording.ptr->unk_80;
+        CAR(car)->bodyRoll = recording.ptr->bodyRoll;
         if (CAR(car)->shownLod == 0) {
             MtxFx43 tilt;
             MtxFx43 steer;

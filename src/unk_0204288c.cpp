@@ -54,10 +54,10 @@ void StateMachine::updateCurrent(int arg) {
 
 void StateMachine::loadAll(u32 flags) {
     if (flags & 1) {
-        unk_24++;
+        frontEndLoadCount++;
     }
     if (flags & 2) {
-        unk_28++;
+        raceLoadCount++;
     }
     u32 mask = application->loadedOverlays;
     for (int i = 0; i < states.size(); i++) {
@@ -70,10 +70,10 @@ void StateMachine::loadAll(u32 flags) {
 
 void StateMachine::unloadAll(u32 flags) {
     if (flags & 1) {
-        unk_24--;
+        frontEndLoadCount--;
     }
     if (flags & 2) {
-        unk_28--;
+        raceLoadCount--;
     }
     u32 mask = application->loadedOverlays;
     for (int i = 0; i < states.size(); i++) {

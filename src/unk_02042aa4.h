@@ -50,8 +50,13 @@ struct StateMachine {
     std::vector<GameState*> states;  // per index: the state. EVIDENCE: states. Was unk_10.
     GameState* current;              // EVIDENCE: current: the state updateCurrent updates. Was unk_1C.
     GameState* pending;              // EVIDENCE: pending: set by setNextState, cleared by the switch. Was unk_20.
-    s32 unk_24;  // NOTE: loadAll(1) increments, unloadAll(1) decrements
-    s32 unk_28;  // NOTE: the same for flag 2
+    // EVIDENCE: loadAll(1) increments it, unloadAll(1) decrements it: the front end's states are loaded while 1.
+    //   Workbench session 20261217-143041: unloadAll 0 at f10780 (Quick Race starts), loadAll 1 at f11386 (after Quit);
+    //   -142025 f11486 loadAll 1. Was unk_24.
+    s32 frontEndLoadCount;
+    // EVIDENCE: the same for flag 2, a race's states: session 20261217-143041 loadAll 1 at f10940 (the Quick Race
+    //   loads), unloadAll 0 after Quit; -143328 0 then 1 at f15849 (Revenge reloads the race). Was unk_28.
+    s32 raceLoadCount;
 };
 
 // EVIDENCE: stateMachine: the one StateMachine (created at boot by 0x0203df5c's setup). Was data_020f3634.

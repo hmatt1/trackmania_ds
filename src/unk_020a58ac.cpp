@@ -151,16 +151,16 @@ CarPhysics::CarPhysics(const Unk_020069b8& id)
       unk_084(0), collisionElasticity(0), selfRightingTorque(0), handbrakeFriction(0), brakeFriction(0),
       frontWheel(0, 0, 0), rearWheel(0, 0, 0), frontWheelPhysicsPos(0, 0, 0), rearWheelPhysicsPos(0, 0, 0), wheelTravelPhys(0),
       wheelTravelVisualMin(0), wheelTravelVisualMax(0), onGround(0), collisionPushX(0), collisionPushY(0), collisionPushZ(0), unk_118(0),
-      unk_11C(0), collisionImpulseX(0), collisionImpulseY(0), collisionImpulseZ(0), collisionSpinX(0), collisionSpinY(0), collisionSpinZ(0), collisionCount(0), collisionNormalX(0),
+      timeSincePlaced(0), collisionImpulseX(0), collisionImpulseY(0), collisionImpulseZ(0), collisionSpinX(0), collisionSpinY(0), collisionSpinZ(0), collisionCount(0), collisionNormalX(0),
       collisionNormalY(1), collisionNormalZ(0), collisionPointX(0), collisionPointY(0), collisionPointZ(0), invFrontRadius(FX32_ONE), invRearRadius(FX32_ONE),
       forwardSpeed(0), sideSpeed(0), velocityX(0), velocityY(0), velocityZ(0), speedMagnitude(0), topSpeed(0),
       frontWheelAngle(0), rearWheelAngle(0), steering(0), useSpringSteering(0), steeringSpeed(0), steerSpring(0), steerFriction(0),
       angularVelocityX(0), angularVelocityY(0), angularVelocityZ(0), unk_270(0), time(0), unk_278(0), unk_27C(0),
-      lastUprightTime(0), unk_284(0), unk_288(0), unk_28C(0), unk_290(0), unk_294(0), steerRate(0), random(0), fixRowIndex(0),
+      lastUprightTime(0), unk_284(0), settleTime(0), settleMoveX(0), settleMoveY(0), settleMoveZ(0), steerRate(0), random(0), fixRowIndex(0),
       powerSlide(0), throttle(0), brake(0), steerInput(0), unk_2F4(0), wheelSteerAngle(0), frameCount(0),
       speedFraction(0), playerCar(0), gearbox(0), collided(0), halfFirstGearSpeed(0), unk_314(1), active(1), vehicleName(id),
       drive(0), speedTrapDrive(0), unk_324(-0x1fff), torqueScale(FX32_ONE), collisionMagnitude(0), onSpeedBoost(0), onSpeedTrap(0),
-      onLoopDeLoop(0), unk_36B(0), atBounds(0), bodyRoll(0), bodyRollMultiplier(0x10), bodyRollMax(0x5666),
+      onLoopDeLoop(0), onSurface10(0), atBounds(0), bodyRoll(0), bodyRollMultiplier(0x10), bodyRollMax(0x5666),
       centreOfGravityInZ(0x3666), speedBoostTorque(0x3800), speedTrapTorque(0x800), steerBrakeFriction(0),
       steerBrakeFrictionLow(0), steerBrakeFrictionHigh(0), rampedSteering(0), upsideDown(0), upsideDownFloorY(0), loopRayQueued(0),
       restingUpsideDown(0), isDesert(0), isRally(0) {
@@ -198,7 +198,7 @@ void CarPhysics::reset() {
     collisionPushY = 0;
     collisionPushZ = 0;
     unk_118 = 0;
-    unk_11C = 0;
+    timeSincePlaced = 0;
     collisionImpulseX = 0;
     collisionImpulseY = 0;
     collisionImpulseZ = 0;
@@ -227,15 +227,15 @@ void CarPhysics::reset() {
     unk_278 = 0;
     unk_27C = 0;
     unk_284 = 0;
-    unk_288 = 0;
-    unk_28C = 0;
-    unk_290 = 0;
-    unk_294 = 0;
+    settleTime = 0;
+    settleMoveX = 0;
+    settleMoveY = 0;
+    settleMoveZ = 0;
     powerSlide = 0;
     onSpeedBoost = 0;
     onSpeedTrap = 0;
     onLoopDeLoop = 0;
-    unk_36B = 0;
+    onSurface10 = 0;
     atBounds = 0;
     restingUpsideDown = 0;
     driftEnergy = 0;
@@ -245,7 +245,7 @@ void CarPhysics::reset() {
     upsideDown = 0;
     upsideDownFloorY = 0;
     loopRayQueued = 0;
-    unk_3F4 = 0;
+    surface10Frames = 0;
     airControlStarted = 0;
     airTurnStep = 0;
     framesOnGround = 0;
@@ -467,7 +467,7 @@ void CarPhysics::applyFrictionAndGravity() {
         t = 0;
     }
     fx32 r = FX_Div(t, 0x14000);
-    if (!onLoopDeLoop && !unk_36B) {
+    if (!onLoopDeLoop && !onSurface10) {
         r = 0;
     }
     FxVec3 g(gx, gy - grav, gz);
@@ -608,7 +608,7 @@ void CarPhysics::steerAndMove() {
 // angularFrictionXZGround), and its roll part tilts bodyRoll (desert), clamped to bodyRollMax and given to overlay 2's
 // object. In the air, row 0 times centreOfGravityInZ rights the car. The speed along row 1 is damped by
 // suspensionFrictionLinear per wheel; F and T over a frame (0x44) go into velocityX and angularVelocityX, both capped.
-// lastUprightTime, unk_284, unk_11C and the drift sum unk_28C follow. OK. What made it match: f and r copied then scaled field
+// lastUprightTime, unk_284, timeSincePlaced and the drift sum settleMoveX follow. OK. What made it match: f and r copied then scaled field
 // by field, ang as an if, g declared before s (its stack slot comes first), s copied with the copy constructor, row 1
 // bound to a reference after the second MTX_MultVec33, T += g before the dot, the drift as a Vec of the differences
 // added field by field, and the torque added by func_020a35c0_addCross (T += f.cross(r) rotates fp, sl and r9; binding
@@ -705,7 +705,7 @@ void CarPhysics::applySuspension() {
     if (isDesert) {
         cap = 0x30000;
     }
-    if ((onLoopDeLoop || unk_36B) && speed > cap) {
+    if ((onLoopDeLoop || onSurface10) && speed > cap) {
         V3(velocityX).normalize();
         velocityX = FX_Mul(velocityX, cap);
         velocityY = FX_Mul(velocityY, cap);
@@ -724,22 +724,22 @@ void CarPhysics::applySuspension() {
         unk_284 = time;
     }
     if (unk_118) {
-        unk_11C = 0;
+        timeSincePlaced = 0;
     } else {
-        unk_11C += 0x44;
+        timeSincePlaced += 0x44;
     }
-    if (unk_11C < 0x19a && unk_288 < 0x119a) {
+    if (timeSincePlaced < 0x19a && settleTime < 0x119a) {
         FxVec3 d(matrix.row3.x - prevMatrix.row3.x, matrix.row3.y - prevMatrix.row3.y,
                            matrix.row3.z - prevMatrix.row3.z);
-        unk_28C += d.x;
-        unk_290 += d.y;
-        unk_294 += d.z;
-        unk_288 += 0x44;
+        settleMoveX += d.x;
+        settleMoveY += d.y;
+        settleMoveZ += d.z;
+        settleTime += 0x44;
     } else {
-        unk_28C = 0;
-        unk_290 = 0;
-        unk_294 = 0;
-        unk_288 = 0;
+        settleMoveX = 0;
+        settleMoveY = 0;
+        settleMoveZ = 0;
+        settleTime = 0;
     }
 }
 
@@ -848,7 +848,7 @@ void CarPhysics::setMatrix(const MtxFx43* m, BOOL withWheels) {
     collisionPushY = 0;
     collisionPushZ = 0;
     unk_118 = 0;
-    unk_11C = 0;
+    timeSincePlaced = 0;
     collisionImpulseX = 0;
     collisionImpulseY = 0;
     collisionImpulseZ = 0;
@@ -868,10 +868,10 @@ void CarPhysics::setMatrix(const MtxFx43* m, BOOL withWheels) {
     unk_278 = 0;
     unk_27C = 1;
     unk_284 = 0;
-    unk_288 = 0;
-    unk_28C = 0;
-    unk_290 = 0;
-    unk_294 = 0;
+    settleTime = 0;
+    settleMoveX = 0;
+    settleMoveY = 0;
+    settleMoveZ = 0;
     powerSlide = 0;
     restingUpsideDown = 0;
     if (withWheels) {
@@ -1163,7 +1163,7 @@ void CarPhysics::updateContacts() {
         seg.length = 0x2000;
         CollisionWorldHolder<CollisionWorldBase>::s_instance->queueSegment(&seg, &bodyHits[4]);
     }
-    if (onLoopDeLoop || unk_36B) {
+    if (onLoopDeLoop || onSurface10) {
         loopRayQueued = 1;
         CollisionSegment seg;
         seg.start.x = matrix.row3.x;
@@ -1329,7 +1329,7 @@ void CarPhysics::castCornerSegment(int i, const FxVec3& to, const FxVec3& from) 
     if (onLoopDeLoop) {
         return;
     }
-    if (unk_3F4 > 6) {
+    if (surface10Frames > 6) {
         return;
     }
     CollisionSegment seg;
@@ -1387,7 +1387,7 @@ void CarPhysics::collideCorner(int i, const FxVec3& p) {
     if (onLoopDeLoop) {
         return;
     }
-    if (unk_3F4 > 6) {
+    if (surface10Frames > 6) {
         return;
     }
     if (bodyHits[i].size() == 0) {
@@ -1510,7 +1510,7 @@ void CarPhysics::collideCorner(int i, const FxVec3& p) {
 
 // 0x020a074c, OK (step 1 of update): the surface most wheels are on (wheels[i]->unk_44; -1 none) scales the vehicle's
 // surface numbers (carSurfaceParams into surfaceParams); surfaces 4, 7, 8, 9 and 10 under any wheel set flags (rumble,
-// onSpeedBoost, onSpeedTrap, onLoopDeLoop, unk_36B).
+// onSpeedBoost, onSpeedTrap, onLoopDeLoop, onSurface10).
 // EVIDENCE: the SurfaceType most wheels are on picks the surface's SurfaceParams (VehicleConfig::getSurfaceParams) that
 //   scale carSurfaceParams into surfaceParams; Rumble, SpeedBoost, SpeedTrap and loop surfaces under any wheel set the
 //   rumble and the flags. Was func_020a074c.
@@ -1591,11 +1591,11 @@ void CarPhysics::updateSurface() {
         onSpeedTrap = 0;
     }
     onLoopDeLoop = f9;
-    unk_36B = f10;
-    if (unk_36B) {
-        unk_3F4++;
+    onSurface10 = f10;
+    if (onSurface10) {
+        surface10Frames++;
     } else {
-        unk_3F4 = 0;
+        surface10Frames = 0;
     }
     if (onSpeedBoost) {
         return;

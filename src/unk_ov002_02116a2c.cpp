@@ -290,7 +290,7 @@ struct CarAudio {
     fx32 gearTime[6];  // EVIDENCE: CarParams gearTime. Was unk_2F4.
     s32 minDistance;  // EVIDENCE: the min distance carAudioPlay passes to the world sounds' playAt (5). Was unk_30C.
     s32 maxDistance;  // EVIDENCE: the max distance carAudioPlay passes to the world sounds' playAt (100). Was unk_310.
-    s32 unk_314;
+    s32 unk_314;  // NOTE: only ever set to -1 (constructor, carAudioLoad, carAudioReset); nothing reads it (session 20261217-143328 f15680: the constructor's -1)
 
     CarAudio();
     ~CarAudio();

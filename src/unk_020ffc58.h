@@ -8,7 +8,11 @@
 
 struct RaceSetup {
     u8 unk_00[8];
-    u32 unk_08;
+    // EVIDENCE: the size word of RaceSetup::players (the vector at 0x04, src/unk_02093890.cpp): NetworkGame's setup
+    //   loop calls raceSetupSetPlayerCar for i below it; Workbench sessions 20261217-142025 f11487 / -143041 f10791..
+    //   f11387: raceSetupNextShuffledTrack (Quick Race) 1, 2, .. 5 as raceSetupAddPlayer adds players, raceSetupReset's
+    //   players.clear() 0. Was unk_08.
+    u32 playersSize;
     u8 unk_0C[4];
     s32 mode;  // See src/unk_02093890.cpp. Was unk_10.
     u8 unk_14[4];

@@ -35,7 +35,10 @@ struct CarRecording : RefCounted {
     MtxFx43 packedMatrix;  // EVIDENCE: the matrix as packed so far (the differences are added to it). Was unk_1C.
     MtxFx43 matrix;  // EVIDENCE: packedMatrix with its rows made orthonormal; the ghost puts its car there. Was unk_4C.
     s32 steerAngle;  // EVIDENCE: the car's unk_290 >> 6 (flag 0x40); the ghost turns its front wheels by half of it (MTX_RotY43). Was unk_7C.
-    s32 unk_80;  // NOTE: the car's unk_2B8 >> 3 (flag 4); the ghost writes it back to its car's unk_2B8
+    // EVIDENCE: the car's bodyRoll >> 3, clamped to +-0x7f (writeFrame, flag 4); readFrame makes it back << 3 and the
+    //   ghost writes it to its car's bodyRoll. Workbench sessions 20261217-141502/-142025: readFrame on the three ghosts'
+    //   recordings, writeFrame on the player's, every frame; rewind clears it (restart f12896). Was unk_80.
+    s32 bodyRoll;
     fx32 wheelRoll;  // EVIDENCE: goes down 0x800 (wrapping at 2 pi) each frame the car moved; the ghost turns its wheels by it (MTX_RotX43). Was unk_84.
     u32 wheelHeights;  // EVIDENCE: a byte per wheel (the car's unk_244[i] >> 1, flag 0x80); the ghost raises each wheel by twice its byte. Was unk_88.
     u8 bufferNotOwned;   // EVIDENCE: the buffer is not this object's (the destructor does not delete it). Was unk_8C.
@@ -47,7 +50,9 @@ struct CarRecording : RefCounted {
     std::vector<u32> checkpointTimes;  // EVIDENCE: numCheckpoints * numLaps race clock values (setCheckpointTime). Was unk_A4.
     u32 finishTime;  // EVIDENCE: LocalPlayer::setFinishTime stores the player's time here; the file's second word. Was unk_B0.
     u32 bufferSize;  // EVIDENCE: writeFrame stops 0x30 bytes before it. Was unk_B4.
-    u8 unk_B8;  // NOTE: set: writeFrame also records steerAngle, unk_80 and wheelHeights (the hot seat race clears it)
+    // EVIDENCE: set (constructor): writeFrame also records steerAngle, bodyRoll and wheelHeights; the hot seat race
+    //   clears it on its recordings. Session 20261217-142025 f10804: the constructor's 1. Was unk_B8.
+    u8 recordDetail;
 
     CarRecording();
     virtual ~CarRecording();

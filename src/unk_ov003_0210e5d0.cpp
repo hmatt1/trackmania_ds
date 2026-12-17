@@ -83,7 +83,7 @@ struct VehicleSelectScreen : CarViewerScreen {
     fx32 cameraAngle;  // EVIDENCE: the camera's angle around the car (updateCarView adds 41 a frame). Was unk_5C.
     fx32 cameraHeight;  // EVIDENCE: the camera's height, eased toward targetHeight. Was unk_60.
     fx32 targetHeight;  // EVIDENCE: see cameraHeight (at least 0x800). Was unk_64.
-    s32 unk_68;
+    s32 unk_68;  // NOTE: unk_68, unk_6C: cleared by enter, nothing reads them (session 20261217-143041 f13851: enter's 0s only)
     s32 unk_6C;
     Unk_Ptr<Menu> buttonMenu;  // EVIDENCE: the buttons' tree (A, B, L, R, the arrows, the texts). Was unk_70.
     Unk_Ptr<Menu> titleMenu;  // EVIDENCE: the title's and the colours' tree. Was unk_74.

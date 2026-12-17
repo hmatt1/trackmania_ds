@@ -171,7 +171,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
     Unk_Ptr<MenuNode> upArrow;  // EVIDENCE: makeUpButton (0x22/0x24). Was unk_C8.
     Unk_Ptr<MenuNode> downArrow;  // EVIDENCE: makeDownButton (0x23/0x25). Was unk_CC.
     s32 widestText;  // EVIDENCE: the widest item text's width (makeMenus, when useWidestText). Was unk_D0.
-    s32 unk_D4;  // NOTE: unk_D4..unk_E4: set by the constructor and enter (0, 0, 1, 0, 0); nothing in src reads them
+    s32 unk_D4;  // NOTE: unk_D4..unk_E4: set by the constructor and enter (0, 0, 1, 0, 0); nothing in src reads them (session 20261217-143041: only enter's writes, 15 menu screens)
     s32 unk_D8;
     s32 unk_DC;
     s32 unk_E0;

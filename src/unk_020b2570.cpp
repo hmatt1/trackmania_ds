@@ -162,6 +162,8 @@ struct HotSeatTimeEntry {
 //   "HotSeatNoTries", and the result screen (src/unk_020bdbf0.cpp, "HotSeatWinner") asks it for the winner.
 //   Was Unk_020b39f4.
 struct HotSeatRace : RaceState {
+    // NOTE: enter sets it at every turn's start, then calls restart(TRUE), which clears it again; nothing reads it.
+    //   Workbench session 20261217-143328 f14438/f14439 and f15873/f15874: enter's 1, then restart's 0.
     u8 unk_46;
     s32 waitFrames;  // EVIDENCE: frames since the turn finished; past 0x78 update goes on to the next player (0x29). Was unk_48.
     s32 currentPlayer;  // EVIDENCE: the player whose turn it is (panel showRanking/showStart, the records' index). Was unk_4C.
@@ -257,7 +259,7 @@ void HotSeatRace::enter(int arg) {
         records.clear();
         records.resize(s->playerCount);
         ghosts->startRecordingIn((int)ghostBuffers[currentPlayer], ghostBufferSize);
-        ghosts->currentRecording.ptr->unk_B8 = 0;
+        ghosts->currentRecording.ptr->recordDetail = 0;
         timeLimit = s->timeLimit;
         triesLimit = s->tries;
         byTime = s->mode == 4;
@@ -337,7 +339,7 @@ void HotSeatRace::enter(int arg) {
         playerCarSetSkin(playerManagerGetLocalPlayer(playerManager)->car, name);
         ghosts->startRecordingIn((int)ghostBuffers[currentPlayer], ghostBufferSize);
         int k = 0;
-        ghosts->currentRecording.ptr->unk_B8 = 0;
+        ghosts->currentRecording.ptr->recordDetail = 0;
         std::vector<HotSeatTimeEntry> order;
         for (int i = 0; i < records.size(); i++) {
             order.push_back(HotSeatTimeEntry(i, records[i].bestTime));

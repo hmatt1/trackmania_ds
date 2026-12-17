@@ -55,13 +55,13 @@ struct PlayerView {
     u8 active;  // See src/unk_ov002_02110e00.h. Was unk_AC.
     u8 done;  // See src/unk_ov002_02110e00.h. Was unk_AD.
     u8 unk_AE[6];
-    void* unk_B4;
+    void* physics;  // See src/unk_ov002_02111758.cpp (LocalPlayer::physics, a CarPhysics; src/unk_02091efc.cpp reads its gearbox). Was unk_B4.
     u8 unk_B8[0x1c];
     // See src/unk_ov002_02110e78.cpp (GhostPlayer::recording; read only through playerManagerGetGhost's players).
     //   Was unk_D4.
     CarRecordingView* recording;
     u8 unk_D8[0xe];
-    u8 unk_E6;
+    u8 started;  // See src/unk_ov002_02111758.cpp (LocalPlayer::started); RecordingManager records only once it is set. Was unk_E6.
 };
 
 // 0x244 bytes; its constructor and destructor are overlay 2's (src/unk_02091efc.cpp creates it). Was Unk_027e0bb4.
@@ -74,7 +74,7 @@ struct PlayerManager {
     u8 unk_2C[8];
     s32 localPlayerIndex;  // EVIDENCE: the local player's index (src/unk_ov002_0211fa40.cpp). Was unk_34.
     u8 unk_38[0x23c - 0x38];
-    s32 unk_23C;  // compared with an index by src/unk_020aa35c.cpp
+    s32 lastRecordingGhost;  // See src/unk_ov002_0211fa40.cpp. Was unk_23C.
     u8 unk_240[4];
 
     PlayerManager();

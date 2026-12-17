@@ -539,7 +539,7 @@ struct RaceTrack {
     //   2 the replay chosen with "ViewReplayButton" (the result screens' leave); the result screens set 0 again. While 1
     //   raceTrackOnCheckpoint/OnFinishLine ignore the triggers, while not 0 no pause, countdown or rumble. Was unk_24A4.
     s32 replayMode;
-    u8 unk_24A8;  // NOTE: raceTrackResetWithHud sets it; nothing reads it
+    u8 unk_24A8;  // NOTE: raceTrackResetWithHud sets it; nothing reads or clears it (sessions 20261217-142025 f10800: 1 as the race loads; -143328: the constructor's 0)
     u8 multilap;  // EVIDENCE: lapCount != 1 (raceTrackLoad; TrackSettingsScreen and EditorTestDrive set it with lapCount). Was unk_24A9.
     s32 lapCount;  // EVIDENCE: raceTrackLoad sets it from the track record's first byte (1 by default); RaceState::restart sets lapsLeft from it. Was unk_24AC.
     s32 respawnCount;  // EVIDENCE: updateRace counts the respawns (respawnKey) with it, 0 on restartKey; the HUD shows it in RetriesPanel ("Retries", 0x020b7f84). Was unk_24B0.

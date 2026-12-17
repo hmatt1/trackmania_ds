@@ -116,7 +116,7 @@ void RecordingManager::startRecording() {
 //   is set. Was func_0209d5a0.
 void RecordingManager::stepRecording() {
     PlayerView* e = playerManagerGetLocalPlayer(playerManager);
-    if (currentRecording.ptr != 0 && e->unk_E6) {
+    if (currentRecording.ptr != 0 && e->started) {
         currentRecording.ptr->stepFrame();
     }
 }

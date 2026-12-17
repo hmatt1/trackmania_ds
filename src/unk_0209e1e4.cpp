@@ -62,9 +62,9 @@ static inline V operator-(const V& a, const V& b) {
 // ---- the unit ----
 
 CarRecording::CarRecording()
-    : frame(0), unk_0C(0), mode(0), running(0), unk_15(0), atEnd(0), fromFile(0), unk_18(0), steerAngle(0), unk_80(0),
+    : frame(0), unk_0C(0), mode(0), running(0), unk_15(0), atEnd(0), fromFile(0), unk_18(0), steerAngle(0), bodyRoll(0),
       wheelRoll(0), wheelHeights(0), bufferNotOwned(0), buffer(0), position(0), dataSize(0), numCheckpoints(0), numLaps(0), finishTime(0),
-      bufferSize(recordingBufferSize), unk_B8(1) {}
+      bufferSize(recordingBufferSize), recordDetail(1) {}
 
 CarRecording::~CarRecording() {
     if (!bufferNotOwned) {
@@ -85,7 +85,7 @@ void CarRecording::rewind() {
     MTX_Identity43(&packedMatrix);
     MTX_Identity43(&matrix);
     steerAngle = 0;
-    unk_80 = 0;
+    bodyRoll = 0;
     wheelRoll = 0;
     wheelHeights = 0;
 }
@@ -106,7 +106,7 @@ void CarRecording::begin(s32 mode, u8* buf, u32 size) {
     unk_0C = 0;
     frame = unk_0C;
     steerAngle = 0;
-    unk_80 = 0;
+    bodyRoll = 0;
     position = 0;
     MTX_Identity43(&packedMatrix);
     atEnd = 0;
@@ -176,7 +176,7 @@ void CarRecording::writeFrame() {
     }
     s32 a = 0;
     s32 b = 0;
-    if (unk_B8) {
+    if (recordDetail) {
         a = CAR->steering >> 6;
         if (steerAngle != a) {
             flags |= 0x40;
@@ -188,7 +188,7 @@ void CarRecording::writeFrame() {
         if (b > 0x7f) {
             b = 0x7f;
         }
-        if (unk_80 != b) {
+        if (bodyRoll != b) {
             flags |= 4;
         }
         u32 w = 0;
@@ -280,7 +280,7 @@ void CarRecording::writeFrame() {
     if (flags & 4) {
         buffer[position] = b;
         position++;
-        unk_80 = b;
+        bodyRoll = b;
     }
     if (flags & 0x80) {
         buffer[position] = wheelHeights;
@@ -407,9 +407,9 @@ void CarRecording::readFrame() {
     if (flags & 4) {
         u8 v = buffer[position];
         position++;
-        unk_80 = v << 3;
+        bodyRoll = v << 3;
         if (v & 0x80) {
-            unk_80 |= 0xfffff800;
+            bodyRoll |= 0xfffff800;
         }
     }
     if (flags & 0x80) {

@@ -3,7 +3,7 @@
 // PlayerCarList (playerCarList, created and deleted by src/unk_02091efc.cpp): a std::vector of pairs, each an object
 // of overlay 2's class PlayerCar (0x2e4 bytes, made with new by func_020aa4fc) and a word. The constructor
 // reserves room for 8. func_020aa35c and func_020aa418 call 0x0210c2f4 on the entries whose index is
-// playerManager's unk_34 or unk_23C; func_020aa418 then calls 0x0210c45c on every entry. The functions come in the
+// playerManager's unk_34 or lastRecordingGhost; func_020aa418 then calls 0x0210c45c on every entry. The functions come in the
 // reverse of their order here, then the copies of std::vector's templates and the unit's string pool ("Memory
 // allocation failure", "vector length error"). Names are placeholders except where the code shows what a thing is.
 // DTCM .bss 0x027e0ba8: playerCarList itself (2026-12-10, docs/2026-12-10_dtcm_notes.md).
@@ -56,7 +56,7 @@ struct PlayerCarList {
     PlayerCar* createCar(int a, int b, int c);
     // EVIDENCE: updateLods' work, then playerCarUpdate on every car. Was func_020aa418.
     void update();
-    // EVIDENCE: playerCarSetLod on every car (the local player's and playerManager->unk_23C's 0, or 4 with camera kind 3; the others 2). Was func_020aa35c.
+    // EVIDENCE: playerCarSetLod on every car (the local player's and playerManager->lastRecordingGhost's 0, or 4 with camera kind 3; the others 2). Was func_020aa35c.
     void updateLods();
 };
 
@@ -107,7 +107,7 @@ void PlayerCarList::update() {
     m = cameraManagerGetMainKind(q) == 3;
     n = cars.size();
     a = g->localPlayerIndex;
-    b = g->unk_23C;
+    b = g->lastRecordingGhost;
     z0 = 0;
     z1 = 0;
     z2 = 0;
@@ -140,7 +140,7 @@ void PlayerCarList::updateLods() {
     m = cameraManagerGetMainKind(q) == 3;
     n = cars.size();
     a = g->localPlayerIndex;
-    b = g->unk_23C;
+    b = g->lastRecordingGhost;
     z0 = 0;
     z1 = 0;
     z2 = 0;

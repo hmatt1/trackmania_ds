@@ -348,7 +348,7 @@ CardBackupBase* cardBackup;
 struct OwnerInfoBase;
 OwnerInfoBase* ownerInfo;
 
-StateMachine::StateMachine() : current(NULL), pending(NULL), unk_24(0), unk_28(0) {
+StateMachine::StateMachine() : current(NULL), pending(NULL), frontEndLoadCount(0), raceLoadCount(0) {
     stateMasks.resize(0x99);
     states.resize(0x99);
     for (int i = 0; i < 0x99; i++) {

@@ -5,7 +5,7 @@
 // and the hot seat race hold them). digits are its eight digit sprites (minutes, ':', seconds, ':', hundredths; font
 // "Fonts/Cell/Font40" or "Fonts/Cell/Font28", palette "HUD/cell/HUD_UI_palette"), put in currentLayer by
 // createSprites. time is the time (counting down when its unk_04 is set); dashes set shows dashes instead.
-// update runs it a frame: the time, the highlight (unk_3C frames of digitCell/separatorCell other than 15/25) and the
+// update runs it a frame: the time, the highlight (cellResetFrames frames of digitCell/separatorCell other than 15/25) and the
 // blinking (blinkFrames frames, every 10th toggles the sprites). The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -50,15 +50,21 @@ struct HudTimer {
     // EVIDENCE: mm:ss:hh, [2] and [5] the separators (createSprites makes eight; updateDigits sets their cells).
     //   Was unk_00.
     RefPtr<Visual2dSprite> digits[8];
-    RefPtr<Visual2dSprite> unk_20;  // NOTE: shown, blinked and moved with the digits; nothing here makes it
+    RefPtr<Visual2dSprite> unk_20;  // NOTE: shown, blinked and moved with the digits; nothing here makes it (session 20261217-143328: only the constructor's 0, for all three timers)
     RefPtr<Layer> currentLayer;  // EVIDENCE: the sprites' layer (createSprites, moveToLayer). Was unk_24.
     Timer time;  // EVIDENCE: the time the digits show (updateDigits: minutes, seconds, hundredths). Was unk_28.
     s32 digitCell;  // EVIDENCE: the digits' first cell (15): updateDigits adds the digit to it. Was unk_30.
     s32 separatorCell;  // EVIDENCE: the separators' cell (25): digits[2] and [5] (updateDigits). Was unk_34.
     u8 shown;    // EVIDENCE: setShown stores it. Was unk_38.
     u8 running;  // EVIDENCE: update moves the time on only while set; hudTimerStart/hudTimerStop. Was unk_39.
-    s32 unk_3C;
-    s32 unk_40;
+    // EVIDENCE: frames left until update puts digitCell/separatorCell back to 15/25 (counted down there; set by
+    //   func_ov002_0210e974); Workbench session 20261217-143328 f13383..: HotSeatRace::restart sets 180 (the 3 s start
+    //   countdown), update counts 0xb3, 0xb2, .. down. No code sets other cells, so nothing visible changes. Was unk_3C.
+    s32 cellResetFrames;
+    // EVIDENCE: while > 0, update counts it down and updateDigits is skipped (update, setTime, func_ov002_0210e974);
+    //   only ever cleared in this ROM (constructor, hudTimerReset, func_ov002_0210e908; session 20261217-143328 shows
+    //   only the constructor's 0). Was unk_40.
+    s32 redrawHoldFrames;
     s32 blinkFrames;  // EVIDENCE: hudTimerBlink sets it; update toggles the sprites every 10th frame. Was unk_44.
     s32 palette;  // EVIDENCE: updateDigits gives it to every sprite's paletteOffset. Was unk_48.
     u8 dashes;   // EVIDENCE: updateDigits shows cell 12 (a dash) in every digit while set. Was unk_4C.
@@ -103,8 +109,8 @@ HudTimer::HudTimer() {
     separatorCell = 25;
     shown = 0;
     running = 0;
-    unk_3C = 0;
-    unk_40 = 0;
+    cellResetFrames = 0;
+    redrawHoldFrames = 0;
     blinkFrames = 0;
     palette = 0;
     dashes = 0;
@@ -229,8 +235,8 @@ void hudTimerReset(HudTimer* p) {
     p->separatorCell = 25;
     p->shown = 1;
     p->running = 0;
-    p->unk_3C = 0;
-    p->unk_40 = 0;
+    p->cellResetFrames = 0;
+    p->redrawHoldFrames = 0;
     p->blinkFrames = 0;
     if (p->dashes) {
         p->time.countDown(p->resetTime);
@@ -273,15 +279,15 @@ void HudTimer::update(s32 v) {
     if (running) {
         time.advanceFrames(v);
     }
-    if (unk_3C > 0) {
-        unk_3C--;
-        if (unk_3C == 0) {
+    if (cellResetFrames > 0) {
+        cellResetFrames--;
+        if (cellResetFrames == 0) {
             digitCell = 15;
             separatorCell = 25;
         }
     }
-    if (unk_40 > 0) {
-        unk_40--;
+    if (redrawHoldFrames > 0) {
+        redrawHoldFrames--;
     }
     if (blinkFrames != 0) {
         blinkFrames--;
@@ -298,28 +304,28 @@ void HudTimer::update(s32 v) {
             }
         }
     }
-    if (digits[0] && unk_40 == 0) {
+    if (digits[0] && redrawHoldFrames == 0) {
         updateDigits();
     }
 }
 
-// NOTE: unk_3C = v frames with the cells 15/25 (the ones update goes back to when unk_3C runs out), redraws unless
-//   unk_40; e938 is the same with 0. HotSeatPanel::showRanking calls e938 on every row then this with 0 on the
+// NOTE: cellResetFrames = v frames with the cells 15/25 (the ones update goes back to when cellResetFrames runs out), redraws unless
+//   redrawHoldFrames; e938 is the same with 0. HotSeatPanel::showRanking calls e938 on every row then this with 0 on the
 //   selected player's, so a highlight is likely but the cells set here are the normal ones.
 void func_ov002_0210e974(HudTimer* p, int v) {
-    p->unk_3C = v;
+    p->cellResetFrames = v;
     p->digitCell = 15;
     p->separatorCell = 25;
-    if (p->unk_40 == 0) {
+    if (p->redrawHoldFrames == 0) {
         p->updateDigits();
     }
 }
 
 void func_ov002_0210e938(HudTimer* p) {
-    p->unk_3C = 0;
+    p->cellResetFrames = 0;
     p->digitCell = 15;
     p->separatorCell = 25;
-    if (p->unk_40 == 0) {
+    if (p->redrawHoldFrames == 0) {
         p->updateDigits();
     }
 }
@@ -336,17 +342,17 @@ void HudTimer::setDashes(int v) {
     updateDigits();
 }
 
-// NOTE: clears blinkFrames and unk_40 (which holds updateDigits off while counting down); NetworkRace calls it when a
-//   round restarts. What unk_40 is, is not known.
+// NOTE: clears blinkFrames and redrawHoldFrames (which holds updateDigits off while counting down); NetworkRace calls it when a
+//   round restarts.
 void func_ov002_0210e908(HudTimer* p) {
     p->blinkFrames = 0;
-    p->unk_40 = 0;
+    p->redrawHoldFrames = 0;
 }
 
 // EVIDENCE: stores the time and redraws. Was func_0210e8e0.
 void HudTimer::setTime(s32 v) {
     time.seconds = v;
-    if (unk_40 == 0) {
+    if (redrawHoldFrames == 0) {
         updateDigits();
     }
 }

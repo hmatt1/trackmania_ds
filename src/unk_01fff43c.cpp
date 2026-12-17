@@ -63,7 +63,7 @@ struct LocalPlayerView {
     u8 unk_D0[0xd8 - 0xd0];
     fx32 maxSpeed;  // See src/unk_ov002_02111758.cpp. Was unk_D8.
     u8 unk_DC[0xe5 - 0xdc];
-    u8 unk_E5;  // NOTE: cleared here every frame; LocalPlayer::placeAtStart sets it
+    u8 justPlaced;  // See src/unk_ov002_02111758.cpp (LocalPlayer). Was unk_E5.
     u8 unk_E6[0xec - 0xe6];
     u8 loopCamera;  // See src/unk_ov002_02111758.cpp. Was unk_EC.
     fx32 loopCameraTime;  // See src/unk_ov002_02111758.cpp. Was unk_F0.
@@ -168,7 +168,7 @@ static inline const FxVec3& Unk_01fff43c_pos(const LocalPlayerView* p) {
 // cameraManagerFadeTo(3); off the loop loopCameraTime counts down (f12659..12671), then switching is enabled again, the
 // camera fades back to kind 1 and loopMode is cleared (f12671).
 extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* p, s32 a) {
-    p->unk_E5 = 0;
+    p->justPlaced = 0;
     PlayerCarSpeedView* m = p->car;
     CarAudio* o = carAudioGetInstance();
     PlayerManagerView* players = playerManager;
