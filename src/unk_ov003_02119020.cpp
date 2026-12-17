@@ -44,7 +44,7 @@ struct ShopTracksStadiumScreen : ShopListScreen {
     virtual ~ShopTracksStadiumScreen();
     virtual void onLButton();
     virtual void onRButton();
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
     virtual const char* listTitle() { return "ShopTracksButton"; }
 };
 
@@ -55,7 +55,7 @@ struct ShopTracksDesertScreen : ShopListScreen {
     virtual ~ShopTracksDesertScreen();
     virtual void onLButton();
     virtual void onRButton();
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
     virtual const char* listTitle() { return "ShopTracksButton"; }
 };
 
@@ -66,7 +66,7 @@ struct ShopTracksRallyScreen : ShopListScreen {
     virtual ~ShopTracksRallyScreen();
     virtual void onLButton();
     virtual void onRButton();
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
     virtual const char* listTitle() { return "ShopTracksButton"; }
 };
 
@@ -76,9 +76,9 @@ ShopTracksStadiumScreen::ShopTracksStadiumScreen() : ShopListScreen(0x84) {}
 
 ShopTracksStadiumScreen::~ShopTracksStadiumScreen() {}
 
-void ShopTracksStadiumScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
-    ShopListScreen::makeItems(items, p);
-    p->backScreen = 0x7d;
+void ShopTracksStadiumScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+    ShopListScreen::makeItems(items, layout);
+    layout->backScreen = 0x7d;
     s32 n = progression->trackCount;
     for (int i = 0; i < n; i++) {
         if (getTrackShopEntry(progression, i)->environment == 0) {
@@ -102,9 +102,9 @@ ShopTracksDesertScreen::ShopTracksDesertScreen() : ShopListScreen(0x85) {}
 
 ShopTracksDesertScreen::~ShopTracksDesertScreen() {}
 
-void ShopTracksDesertScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
-    ShopListScreen::makeItems(items, p);
-    p->backScreen = 0x7d;
+void ShopTracksDesertScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+    ShopListScreen::makeItems(items, layout);
+    layout->backScreen = 0x7d;
     s32 n = progression->trackCount;
     for (int i = 0; i < n; i++) {
         if (getTrackShopEntry(progression, i)->environment == 1) {
@@ -128,9 +128,9 @@ ShopTracksRallyScreen::ShopTracksRallyScreen() : ShopListScreen(0x86) {}
 
 ShopTracksRallyScreen::~ShopTracksRallyScreen() {}
 
-void ShopTracksRallyScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
-    ShopListScreen::makeItems(items, p);
-    p->backScreen = 0x7d;
+void ShopTracksRallyScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+    ShopListScreen::makeItems(items, layout);
+    layout->backScreen = 0x7d;
     s32 n = progression->trackCount;
     for (int i = 0; i < n; i++) {
         if (getTrackShopEntry(progression, i)->environment == 2) {

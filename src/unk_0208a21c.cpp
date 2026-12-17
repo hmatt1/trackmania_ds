@@ -129,7 +129,7 @@ void textTableUnload(TextTable* self) {
 }
 
 // EVIDENCE: textTableSetLanguage: sets language (the language select, the profile's language). Was func_0208a6dc.
-void textTableSetLanguage(TextTable* self, int a) { self->language = a; }
+void textTableSetLanguage(TextTable* self, int language) { self->language = language; }
 
 // EVIDENCE: textTableGetLanguageCode: "gb".."es" for the language read (or chosen, or the region's default); the
 //   2D map and sprite loaders append it to their paths. Was func_0208a684.

@@ -25,9 +25,9 @@ enum { Unk_0205e334_tablesize = sizeof(CollisionMeshResourceTable) };
 
 // The pair tests the constructor sets (src/unk_02079064.cpp, src/unk_0207c090.cpp).
 extern "C" BOOL collideSphereSphere(CollisionShape* a, CollisionShape* b, CollisionHit* hit, u8 swap);
-extern "C" BOOL collideSphereBox(CollisionShape* shape, CollisionShape* b, CollisionHit* hit, u8 swap);
-extern "C" BOOL collideSphereTrimesh(CollisionShape* a, CollisionShape* b, CollisionHit* hit, u8 swap);
-extern "C" void trimeshCreateGrid(TrimeshPrimitive* self, u32 a, u32 b, u32 c);
+extern "C" BOOL collideSphereBox(CollisionShape* shape, CollisionShape* box, CollisionHit* hit, u8 swap);
+extern "C" BOOL collideSphereTrimesh(CollisionShape* sphere, CollisionShape* trimesh, CollisionHit* hit, u8 swap);
+extern "C" void trimeshCreateGrid(TrimeshPrimitive* self, u32 cellsX, u32 cellsY, u32 cellsZ);
 
 // The shapes' pools (their files define them).
 extern "C" ObjectPool spherePrimitivePool;
@@ -48,13 +48,13 @@ ShapePairTest shapePairTests[4][4];
 // the ROM's order: their destructor copies (0x0205f4ac..) come sphere then plane, after the interface's, and the
 // thunks (0x020604a8..) likewise. With out-of-class destructors they came after the interface's in the other order.
 struct SpherePrimitive : SphereShape {
-    SpherePrimitive(fx32 r, u32 mask) : SphereShape(r, mask) {}
+    SpherePrimitive(fx32 radius, u32 mask) : SphereShape(radius, mask) {}
     virtual ~SpherePrimitive() {}
     static void operator delete(void* p, size_t size) { poolFree(&spherePrimitivePool, p, size, size); }
 };
 
 struct Plane3dPrimitive : PlaneShape {
-    Plane3dPrimitive(const VecFx32* n, fx32 d, u32 mask, s32 v) : PlaneShape(n, d, mask, v) {}
+    Plane3dPrimitive(const VecFx32* normal, fx32 offset, u32 mask, s32 surface) : PlaneShape(normal, offset, mask, surface) {}
     virtual ~Plane3dPrimitive() {}
     static void operator delete(void* p, size_t size) { poolFree(&plane3dPrimitivePool, p, size, size); }
 };
@@ -88,25 +88,25 @@ CollisionWorld::CollisionWorld() : unk_3C(0), unk_40(0) {
 
 CollisionWorld::~CollisionWorld() {}
 
-CollisionShape* CollisionWorld::createSphere(fx32 r, u32 mask) {
-    return new (spherePrimitivePool) SpherePrimitive(r, mask);
+CollisionShape* CollisionWorld::createSphere(fx32 radius, u32 mask) {
+    return new (spherePrimitivePool) SpherePrimitive(radius, mask);
 }
 
 CollisionShape* CollisionWorld::createBox(const VecFx32* half, u32 mask) {
     return new (box3dPrimitivePool) Box3dPrimitive(half, mask);
 }
 
-CollisionShape* CollisionWorld::createPlane(const VecFx32* n, fx32 d, u32 mask, s32 v) {
-    return new (plane3dPrimitivePool) Plane3dPrimitive(n, d, mask, v);
+CollisionShape* CollisionWorld::createPlane(const VecFx32* normal, fx32 offset, u32 mask, s32 surface) {
+    return new (plane3dPrimitivePool) Plane3dPrimitive(normal, offset, mask, surface);
 }
 
-CollisionShape* CollisionWorld::createTrimesh(const NameId<GraphicsNames>& k, u32 v) {
-    return new (trimeshPrimitivePool) TrimeshPrimitive(k, v);
+CollisionShape* CollisionWorld::createTrimesh(const NameId<GraphicsNames>& name, u32 mask) {
+    return new (trimeshPrimitivePool) TrimeshPrimitive(name, mask);
 }
 
-CollisionShape* CollisionWorld::createTrimeshWithGrid(const NameId<GraphicsNames>& k, u32 a, u32 b, u32 c, u32 v) {
-    TrimeshPrimitive* p = new (trimeshPrimitivePool) TrimeshPrimitive(k, v);
-    trimeshCreateGrid(p, a, b, c);
+CollisionShape* CollisionWorld::createTrimeshWithGrid(const NameId<GraphicsNames>& name, u32 cellsX, u32 cellsY, u32 cellsZ, u32 mask) {
+    TrimeshPrimitive* p = new (trimeshPrimitivePool) TrimeshPrimitive(name, mask);
+    trimeshCreateGrid(p, cellsX, cellsY, cellsZ);
     return p;
 }
 
@@ -256,21 +256,21 @@ BOOL CollisionWorld::castQueuedSegments() {
     return ret;
 }
 
-BOOL CollisionWorld::collideShape(CollisionShape* s, CollisionHit* hit, u32 mask, u32 exclude) {
+BOOL CollisionWorld::collideShape(CollisionShape* shape, CollisionHit* hit, u32 mask, u32 exclude) {
     u32 n = shapes.size();
     if (n != 0) {
     RefPtr<CollisionShape>* p = &shapes[0];
     BOOL ret = FALSE;
-    u32 t = s->type;
+    u32 t = shape->type;
     u32 i;
     for (i = 0; i < n; i++) {
         CollisionShape* o = p->ptr;
-        if ((o->mask & mask) != 0 && (o->mask & exclude) == 0 && s != o) {
+        if ((o->mask & mask) != 0 && (o->mask & exclude) == 0 && shape != o) {
             ShapePairTest& e = shapePairTests[t][o->type];
             if (e.test != 0) {
                 bool b = e.swap == 0;
-                CollisionShape* x = b ? s : o;
-                CollisionShape* y = b ? o : s;
+                CollisionShape* x = b ? shape : o;
+                CollisionShape* y = b ? o : shape;
                 if (e.test(x, y, hit, e.swap)) {
                     if (hit != 0) {
                         ret = TRUE;
@@ -287,18 +287,18 @@ BOOL CollisionWorld::collideShape(CollisionShape* s, CollisionHit* hit, u32 mask
     return FALSE;
 }
 
-void CollisionWorld::addShape(CollisionShape* s) {
-    shapes.push_back(s);
+void CollisionWorld::addShape(CollisionShape* shape) {
+    shapes.push_back(shape);
 }
 
-void CollisionWorld::removeShape(CollisionShape* s) {
+void CollisionWorld::removeShape(CollisionShape* shape) {
     u32 n = shapes.size();
     if (n == 0) {
         return;
     }
     RefPtr<CollisionShape>* p = &shapes[0];
     for (u32 i = 0; i < n; i++) {
-        if (p[i].ptr == s) {
+        if (p[i].ptr == shape) {
             u32 last = n - 1;
             if (i < last) {
                 p[i] = p[last];
@@ -341,9 +341,9 @@ static inline void Unk_0205e334_row(fx32* r, fx32 x, fx32 y, fx32 z) {
     r[2] = z;
 }
 
-void CollisionWorld::drawDebug(u32 a, u32 b) {
+void CollisionWorld::drawDebug(u32 center, u32 withGrid) {
     u32 i;
-    DebugDraw* d;
+    DebugDraw* draw;
     // REVISIT: the rows' values as scalars declared up here (not in their case) only for the ROM's stack slots.
     fx32 y0, z0, y2, z2;
     fx32 x0, x2;
@@ -351,19 +351,19 @@ void CollisionWorld::drawDebug(u32 a, u32 b) {
     if (::debugDraw == 0) {
         ::debugDraw = new DebugDraw();
     }
-    d = ::debugDraw;
+    draw = ::debugDraw;
     for (i = 0; i < n; i++) {
-        CollisionShape* s = shapes[i].ptr;
-        d->color = DebugColor();
-        switch (s->type) {
+        CollisionShape* shape = shapes[i].ptr;
+        draw->color = DebugColor();
+        switch (shape->type) {
         case 0: {
-            const VecFx32* c = &((SphereShape*)s)->center;
-            d->addSphere(c, ((const fx32*)c)[3]);
+            const VecFx32* c = &((SphereShape*)shape)->center;
+            draw->addSphere(c, ((const fx32*)c)[3]);
             break;
         }
         case 1: {
-            BoxShape* p = (BoxShape*)s;
-            const VecFx32* c = &p->center;
+            BoxShape* box = (BoxShape*)shape;
+            const VecFx32* c = &box->center;
             MtxFx43 m;
             z0 = -c[2].z;
             y0 = -c[2].y;
@@ -394,11 +394,11 @@ void CollisionWorld::drawDebug(u32 a, u32 b) {
             m._30 = c->x;
             m._31 = c->y;
             m._32 = c->z;
-            d->addBox(&m);
+            draw->addBox(&m);
             break;
         }
         case 2:
-            ((TrimeshShape*)s)->drawDebug(a, b);
+            ((TrimeshShape*)shape)->drawDebug(center, withGrid);
             break;
         }
     }

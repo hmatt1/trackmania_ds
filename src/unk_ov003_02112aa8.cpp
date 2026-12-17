@@ -59,25 +59,25 @@ struct StartRaceState : GameState {
 StartRaceState::StartRaceState() : GameState(0x5b, 1) {}
 
 void StartRaceState::enter(int prevState) {
-    MenuState* o = menuState;
+    MenuState* state = menuState;
     // The order of the declarations is the order of the stack slots (the three numbers below the pointers).
     s32 env;
     s32 diff;
     s32 count;
-    RaceSetup* g = raceSetup;
-    SaveTables* t = saveTables;
-    s32 a = menuStateGetTrack(o);
-    env = menuStateGetEnvironment(o);
-    diff = menuStateGetDifficulty(o);
-    if (menuStateGetMainMenuItem(o) == 1) {
-        switch (menuStateGetRaceMode(o)) {
+    RaceSetup* setup = raceSetup;
+    SaveTables* tables = saveTables;
+    s32 track = menuStateGetTrack(state);
+    env = menuStateGetEnvironment(state);
+    diff = menuStateGetDifficulty(state);
+    if (menuStateGetMainMenuItem(state) == 1) {
+        switch (menuStateGetRaceMode(state)) {
         case 1: {
             s32 next = 0x57;
             s32 mode = 1;
             s32 d = 3;
             if (diff == 6) {
                 TrackInfo rec;
-                savedTracks->getInfo(a, &rec);
+                savedTracks->getInfo(track, &rec);
                 env = rec.environment;
                 d = rec.timeOfDay;
                 if (rec.isPlatform == 1) {
@@ -85,47 +85,47 @@ void StartRaceState::enter(int prevState) {
                     mode = 8;
                 }
             }
-            raceSetupSetRace(g, mode, a, diff, env, d);
+            raceSetupSetRace(setup, mode, track, diff, env, d);
             switchMode(1, next, 1);
             return;
         }
         case 7:
-            raceSetupSetRace(g, 7, a, diff, 3, 3);
+            raceSetupSetRace(setup, 7, track, diff, 3, 3);
             switchMode(1, 0x56, 1);
             return;
         case 8:
-            raceSetupSetRace(g, 8, a, diff, 3, 3);
+            raceSetupSetRace(setup, 8, track, diff, 3, 3);
             switchMode(1, 0x5a, 1);
             return;
         case 3:
-            g->mode = 3;
-            raceSetupShuffleTracks(g);
+            setup->mode = 3;
+            raceSetupShuffleTracks(setup);
             switchMode(1, 0x59, 1);
             return;
         }
-    } else if (menuStateGetMainMenuItem(o) == 3) {
+    } else if (menuStateGetMainMenuItem(state) == 3) {
         NetworkGame* n = networkGame;
-        count = menuStateGetTrackCount(o);
+        count = menuStateGetTrackCount(state);
         for (int i = 0; i < 5; i++) {
             if (i < count) {
-                n->tracks[i] = menuStateGetListTrack(o, i);
+                n->tracks[i] = menuStateGetListTrack(state, i);
             } else {
                 n->tracks[i] = -1;
             }
         }
         n->trackIndex = 0;
-        switch (menuStateGetRaceMode(o)) {
+        switch (menuStateGetRaceMode(state)) {
         case 4:
         case 5: {
-            Profile* rec = (Profile*)t->tables[t->profile * 3].table;
+            Profile* rec = (Profile*)tables->tables[tables->profile * 3].table;
             s32 k = rec->nextTimeOfDay++;
             if ((u32)rec->nextTimeOfDay > 2) {
                 rec->nextTimeOfDay = 0;
             }
-            raceSetupSetRace(g, menuStateGetRaceMode(o), menuStateGetListTrack(o, 0), diff, env, k);
-            g->playerCount = menuStateGetPlayerCount(o);
-            g->timeLimit = menuStateGetTimeLimit(o);
-            g->tries = menuStateGetTries(o);
+            raceSetupSetRace(setup, menuStateGetRaceMode(state), menuStateGetListTrack(state, 0), diff, env, k);
+            setup->playerCount = menuStateGetPlayerCount(state);
+            setup->timeLimit = menuStateGetTimeLimit(state);
+            setup->tries = menuStateGetTries(state);
             n->setupPlayerCars();
             switchMode(1, 0x29, 1);
             break;
@@ -134,8 +134,8 @@ void StartRaceState::enter(int prevState) {
             n->setupRace(networkLink->isHost());
             break;
         }
-    } else if (menuStateGetMainMenuItem(o) == 2) {
-        raceSetupSetRace(g, 6, menuStateGetTrack(o), 6, env, menuStateGetTimeOfDay(o));
+    } else if (menuStateGetMainMenuItem(state) == 2) {
+        raceSetupSetRace(setup, 6, menuStateGetTrack(state), 6, env, menuStateGetTimeOfDay(state));
         switchMode(1, 0x56, 1);
     }
 }

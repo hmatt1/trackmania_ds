@@ -23,14 +23,14 @@ struct TriggerPlane {
     //   triggers' reset (with the saved matrix) call it. Was func_020a674c.
     void setFromMatrix(const MtxFx43* m);
     // EVIDENCE: sets center; the triggers' setPosition calls it. Was func_020a68b4.
-    void setCenter(const VecFx32* v);
+    void setCenter(const VecFx32* center_);
     void func_020a68d0();
     // REVISIT: gaTrigger passes a pointer to a 0 byte as a third argument that nothing here reads.
     // EVIDENCE: records the side point sideIndex is on; TRUE when it changed side within radius of center and inside the
     //   square (|x|, |y| < 0.55 through inverse); the triggers' testPoint calls it. Was func_020a68d4.
-    BOOL crossedInside(const VecFx32* v, int sideIndex, u8* unused);
+    BOOL crossedInside(const VecFx32* point, int sideIndex, u8* unused);
     // EVIDENCE: records the side point sideIndex is on (no test); the triggers' resetPoint calls it. Was func_020a6a18.
-    void recordSide(int sideIndex, const VecFx32* v);
+    void recordSide(int sideIndex, const VecFx32* point);
 };
 
 #endif

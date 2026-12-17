@@ -54,7 +54,7 @@ struct ShopEnvironmentSelectScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EnvironmentTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
     // the screens the three environments lead to
     virtual u32 stadiumScreen() = 0;
     virtual u32 desertScreen() = 0;
@@ -82,17 +82,17 @@ void ShopEnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Me
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "RaceEnviromentSelectMenuTitle"));
 }
 
-void ShopEnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+void ShopEnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
     items->push_back(FrontEndMenuItem("EnvironmentStadiumButton", stadiumScreen(), 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("EnvironmentDesertButton", desertScreen(), 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("EnvironmentRallyButton", rallyScreen(), 2, 0, 0, 0));
-    p->backScreen = 0x78;
-    p->hasBack = 1;
-    p->backFade = 0;
-    p->shownCount = 3;
-    p->firstY = FX32_CONST(7);
-    p->itemStep = FX32_CONST(26);
-    p->wraps = 1;
+    layout->backScreen = 0x78;
+    layout->hasBack = 1;
+    layout->backFade = 0;
+    layout->shownCount = 3;
+    layout->firstY = FX32_CONST(7);
+    layout->itemStep = FX32_CONST(26);
+    layout->wraps = 1;
 }
 
 // EVIDENCE: ShopTracksEnvironmentScreen: screen 0x7d (the shop menu's "ShopTracksButton"): its items lead to the

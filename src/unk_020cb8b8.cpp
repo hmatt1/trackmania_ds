@@ -11,7 +11,7 @@
 #include "unk_02042600.h"
 
 struct Progression;
-extern "C" BOOL isCheatOn(Progression* self, int n);
+extern "C" BOOL isCheatOn(Progression* self, int cheat);
 
 // The mapping of a mode to 0..4 every function taking a mode starts with.
 static inline int modeIndex(int mode) {
@@ -32,8 +32,8 @@ static inline int modeIndex(int mode) {
 }
 
 // The index into the 90-entry tables.
-static inline u32 index90(int a, int b, int c) {
-    u32 n = b * 15 + a * 5 + c;
+static inline u32 index90(int environment, int difficulty, int challenge) {
+    u32 n = difficulty * 15 + environment * 5 + challenge;
     if (n >= 90) {
         n = 0;
     }
@@ -89,48 +89,48 @@ void SaveReader::readBytes(u32 count, void* p) {
 #pragma auto_inline reset
 #include <nitro/codereset.h>
 
-void ProfileProgress::load(SaveReader* r) {
-    coppers = r->readBits(20);
-    raceCoppers = r->readBits(20);
-    platformCoppers = r->readBits(20);
-    puzzleCoppers = r->readBits(20);
-    networkCoppers = r->readBits(20);
+void ProfileProgress::load(SaveReader* reader) {
+    coppers = reader->readBits(20);
+    raceCoppers = reader->readBits(20);
+    platformCoppers = reader->readBits(20);
+    puzzleCoppers = reader->readBits(20);
+    networkCoppers = reader->readBits(20);
     for (int i = 0; i < 3; i++) {
-        medalCounts[i][2] = r->readBits(10);
-        medalCounts[i][1] = r->readBits(10);
-        medalCounts[i][0] = r->readBits(10);
-        medalCounts[i][3] = r->readBits(10);
+        medalCounts[i][2] = reader->readBits(10);
+        medalCounts[i][1] = reader->readBits(10);
+        medalCounts[i][0] = reader->readBits(10);
+        medalCounts[i][3] = reader->readBits(10);
     }
-    trackSaved = r->readBits(1) ? 1 : 0;
-    r->readBytes(sizeof(playTime), playTime);
+    trackSaved = reader->readBits(1) ? 1 : 0;
+    reader->readBytes(sizeof(playTime), playTime);
     for (int i = 0; i < 5; i++) {
-        challengeCount[i] = r->readBits(10);
+        challengeCount[i] = reader->readBits(10);
     }
     for (int i = 0; i < 3; i++) {
-        resetCount[i] = r->readBits(10);
-        finishCount[i] = r->readBits(10);
+        resetCount[i] = reader->readBits(10);
+        finishCount[i] = reader->readBits(10);
     }
     for (int i = 0; i < 90; i++) {
-        raceBestTimes[i] = r->readBits(32);
-        raceMedals[i] = r->readBits(4);
-        raceFinishes[i] = r->readBits(11);
-        unk_3A8[i] = r->readBits(11);
+        raceBestTimes[i] = reader->readBits(32);
+        raceMedals[i] = reader->readBits(4);
+        raceFinishes[i] = reader->readBits(11);
+        unk_3A8[i] = reader->readBits(11);
     }
     for (int i = 0; i < 15; i++) {
-        platformBestRetries[i] = r->readBits(8);
-        platformMedals[i] = r->readBits(4);
-        platformFinishes[i] = r->readBits(11);
+        platformBestRetries[i] = reader->readBits(8);
+        platformMedals[i] = reader->readBits(4);
+        platformFinishes[i] = reader->readBits(11);
     }
     for (int i = 0; i < 15; i++) {
-        puzzleBestTimes[i] = r->readBits(32);
-        puzzleMedals[i] = r->readBits(4);
-        puzzleFinishes[i] = r->readBits(11);
+        puzzleBestTimes[i] = reader->readBits(32);
+        puzzleMedals[i] = reader->readBits(4);
+        puzzleFinishes[i] = reader->readBits(11);
     }
     for (int i = 0; i < 3; i++) {
-        networkModeCounts[i] = r->readBits(20);
+        networkModeCounts[i] = reader->readBits(20);
     }
-    racesWon = r->readBits(20);
-    racesLost = r->readBits(20);
+    racesWon = reader->readBits(20);
+    racesLost = reader->readBits(20);
 }
 
 #include <nitro/code32.h>
@@ -144,48 +144,48 @@ void SaveWriter::writeBytes(const void* p, u32 count) {
 #pragma auto_inline reset
 #include <nitro/codereset.h>
 
-void ProfileProgress::save(SaveWriter* w) {
-    w->writeBits(coppers, 20);
-    w->writeBits(raceCoppers, 20);
-    w->writeBits(platformCoppers, 20);
-    w->writeBits(puzzleCoppers, 20);
-    w->writeBits(networkCoppers, 20);
+void ProfileProgress::save(SaveWriter* writer) {
+    writer->writeBits(coppers, 20);
+    writer->writeBits(raceCoppers, 20);
+    writer->writeBits(platformCoppers, 20);
+    writer->writeBits(puzzleCoppers, 20);
+    writer->writeBits(networkCoppers, 20);
     for (int i = 0; i < 3; i++) {
-        w->writeBits(medalCounts[i][2], 10);
-        w->writeBits(medalCounts[i][1], 10);
-        w->writeBits(medalCounts[i][0], 10);
-        w->writeBits(medalCounts[i][3], 10);
+        writer->writeBits(medalCounts[i][2], 10);
+        writer->writeBits(medalCounts[i][1], 10);
+        writer->writeBits(medalCounts[i][0], 10);
+        writer->writeBits(medalCounts[i][3], 10);
     }
-    w->writeByteBits(trackSaved, 1);
-    w->writeBytes(playTime, sizeof(playTime));
+    writer->writeByteBits(trackSaved, 1);
+    writer->writeBytes(playTime, sizeof(playTime));
     for (int i = 0; i < 5; i++) {
-        w->writeBits(challengeCount[i], 10);
+        writer->writeBits(challengeCount[i], 10);
     }
     for (int i = 0; i < 3; i++) {
-        w->writeBits(resetCount[i], 10);
-        w->writeBits(finishCount[i], 10);
+        writer->writeBits(resetCount[i], 10);
+        writer->writeBits(finishCount[i], 10);
     }
     for (int i = 0; i < 90; i++) {
-        w->writeBits(raceBestTimes[i], 32);
-        w->writeByteBits(raceMedals[i], 4);
-        w->writeBits(raceFinishes[i], 11);
-        w->writeBits(unk_3A8[i], 11);
+        writer->writeBits(raceBestTimes[i], 32);
+        writer->writeByteBits(raceMedals[i], 4);
+        writer->writeBits(raceFinishes[i], 11);
+        writer->writeBits(unk_3A8[i], 11);
     }
     for (int i = 0; i < 15; i++) {
-        w->writeByteBits(platformBestRetries[i], 8);
-        w->writeByteBits(platformMedals[i], 4);
-        w->writeBits(platformFinishes[i], 11);
+        writer->writeByteBits(platformBestRetries[i], 8);
+        writer->writeByteBits(platformMedals[i], 4);
+        writer->writeBits(platformFinishes[i], 11);
     }
     for (int i = 0; i < 15; i++) {
-        w->writeBits(puzzleBestTimes[i], 32);
-        w->writeByteBits(puzzleMedals[i], 4);
-        w->writeBits(puzzleFinishes[i], 11);
+        writer->writeBits(puzzleBestTimes[i], 32);
+        writer->writeByteBits(puzzleMedals[i], 4);
+        writer->writeBits(puzzleFinishes[i], 11);
     }
     for (int i = 0; i < 3; i++) {
-        w->writeBits(networkModeCounts[i], 20);
+        writer->writeBits(networkModeCounts[i], 20);
     }
-    w->writeBits(racesWon, 20);
-    w->writeBits(racesLost, 20);
+    writer->writeBits(racesWon, 20);
+    writer->writeBits(racesLost, 20);
 }
 
 // EVIDENCE: getCoppers: coppers by kind (0 race, 1 puzzle, 2 platform, 3 all, 4 network), 99999 under the "Coppers"
@@ -212,8 +212,8 @@ u32 ProfileProgress::getCoppers(u32 kind) {
 
 // EVIDENCE: addCoppers: adds a result's coppers to the total and the mode's share (RaceResultScreen, "%uc"). Was
 //   func_020cc200.
-u32 ProfileProgress::addCoppers(u32 v, u32 kind) {
-    coppers += v;
+u32 ProfileProgress::addCoppers(u32 amount, u32 kind) {
+    coppers += amount;
     if (coppers > 0xfffff) {
         coppers = 0xfffff;
     }
@@ -221,25 +221,25 @@ u32 ProfileProgress::addCoppers(u32 v, u32 kind) {
     switch (kind) {
     case 1:
     case 3:
-        raceCoppers += v;
+        raceCoppers += amount;
         if (raceCoppers > 0xfffff) {
             raceCoppers = 0xfffff;
         }
         break;
     case 8:
-        platformCoppers += v;
+        platformCoppers += amount;
         if (platformCoppers > 0xfffff) {
             platformCoppers = 0xfffff;
         }
         break;
     case 7:
-        puzzleCoppers += v;
+        puzzleCoppers += amount;
         if (puzzleCoppers > 0xfffff) {
             puzzleCoppers = 0xfffff;
         }
         break;
     case 2:
-        networkCoppers += v;
+        networkCoppers += amount;
         if (networkCoppers > 0xfffff) {
             networkCoppers = 0xfffff;
         }
@@ -253,9 +253,9 @@ u32 ProfileProgress::addCoppers(u32 v, u32 kind) {
 
 // EVIDENCE: spendCoppers: takes a price from the total (the shop's purchase, src/unk_ov003_021196dc.cpp). Was
 //   func_020cc1c0.
-u32 ProfileProgress::spendCoppers(u32 v) {
+u32 ProfileProgress::spendCoppers(u32 amount) {
     if (!isCheatOn(progression, 4)) {
-        coppers = (v <= coppers) ? coppers - v : 0;
+        coppers = (amount <= coppers) ? coppers - amount : 0;
     } else {
         return 99999;
     }
@@ -265,51 +265,51 @@ u32 ProfileProgress::spendCoppers(u32 v) {
 
 // EVIDENCE: getMedalCount: medalCounts of one medal for a mode (the three summed for modes 2, 9); the menus'
 //   drawMedalCounts and the unlock conditions' requiredMedals. Was func_020cc164.
-u32 ProfileProgress::getMedalCount(u32 a, int mode) {
+u32 ProfileProgress::getMedalCount(u32 medal, int mode) {
     int m = modeIndex(mode);
     if (m == 4 || m == 5) {
         m = 3;
     }
     if (m == 3) {
-        u32 s = medalCounts[0][a];
-        s += medalCounts[1][a];
-        s += medalCounts[2][a];
+        u32 s = medalCounts[0][medal];
+        s += medalCounts[1][medal];
+        s += medalCounts[2][medal];
         return s;
     }
-    return medalCounts[m][a];
+    return medalCounts[m][medal];
 }
 
 // EVIDENCE: awardMedal: counts a medal (0 gold, 1 silver, 2 bronze, 3 author) and sets its bit in the track's medals
 //   (RaceResultScreen::saveMedal). Was func_020cc070.
-u32 ProfileProgress::awardMedal(u32 a, int mode, u32 b, u32 c, u8 d) {
+u32 ProfileProgress::awardMedal(u32 medal, int mode, u32 environment, u32 difficulty, u8 challenge) {
     if (mode == 2) {
         return 0;
     }
     u32 m = modeIndex(mode);
-    u32* p = &medalCounts[m][a];
+    u32* p = &medalCounts[m][medal];
     (*p)++;
     if (*p > 0x7ff) {
         *p = 0x7ff;
     }
     u8 flag = 8;
-    if (a == 0) {
+    if (medal == 0) {
         flag = 2;
-    } else if (a == 1) {
+    } else if (medal == 1) {
         flag = 4;
-    } else if (a == 3) {
+    } else if (medal == 3) {
         flag = 1;
     }
     switch (m) {
     case 0:
-        raceMedals[index90(b, c, d)] |= flag;
+        raceMedals[index90(environment, difficulty, challenge)] |= flag;
         break;
     case 1: {
-        u32 n = d + c * 3;
+        u32 n = challenge + difficulty * 3;
         puzzleMedals[n] |= flag;
         break;
     }
     case 2: {
-        u32 n = d + c * 3;
+        u32 n = challenge + difficulty * 3;
         platformMedals[n] |= flag;
         break;
     }
@@ -319,7 +319,7 @@ u32 ProfileProgress::awardMedal(u32 a, int mode, u32 b, u32 c, u8 d) {
 }
 
 // EVIDENCE: getMedals: a track's medal bits (RaceResultScreen::saveMedal, the track lists' icons). Was func_020cbfa8.
-u8 ProfileProgress::getMedals(int mode, u32 a, u32 b, u8 c) {
+u8 ProfileProgress::getMedals(int mode, u32 environment, u32 difficulty, u8 challenge) {
     if (mode == 2) {
         return 0;
     }
@@ -329,12 +329,12 @@ u8 ProfileProgress::getMedals(int mode, u32 a, u32 b, u8 c) {
     }
     switch (m) {
     case 0:
-        return raceMedals[index90(a, b, c)];
+        return raceMedals[index90(environment, difficulty, challenge)];
     case 1:
-        u32 n = c + b * 3;
+        u32 n = challenge + difficulty * 3;
         return puzzleMedals[n];
     case 2: {
-        u32 n2 = c + b * 3;
+        u32 n2 = challenge + difficulty * 3;
         return platformMedals[n2];
     }
     }
@@ -343,24 +343,24 @@ u8 ProfileProgress::getMedals(int mode, u32 a, u32 b, u8 c) {
 
 // EVIDENCE: getRaceBestTime: a race track's best time (0: none; the race HUD's best, the track list). Was
 //   func_020cbf78.
-s32 ProfileProgress::getRaceBestTime(u32 a, u32 b, u8 c) {
-    if (b != 6) {
-        return raceBestTimes[index90(a, b, c)];
+s32 ProfileProgress::getRaceBestTime(u32 environment, u32 difficulty, u8 challenge) {
+    if (difficulty != 6) {
+        return raceBestTimes[index90(environment, difficulty, challenge)];
     }
     return 0;
 }
 
 // EVIDENCE: recordRaceTime: counts a finish of a race track and keeps the lower time; TRUE for a new best
 //   (RaceResultScreen::saveRecord, modes 1 and 3). Was func_020cbf18.
-BOOL ProfileProgress::recordRaceTime(u32 a, u32 b, u32 c, s32 v) {
-    if (b != 6) {
-        u32 n = index90(a, b, c);
+BOOL ProfileProgress::recordRaceTime(u32 environment, u32 difficulty, u32 challenge, s32 time) {
+    if (difficulty != 6) {
+        u32 n = index90(environment, difficulty, challenge);
         raceFinishes[n]++;
         if (raceFinishes[n] > 0xfff) {
             raceFinishes[n] = 0xfff;
         }
-        if (raceBestTimes[n] > v || raceBestTimes[n] == 0) {
-            raceBestTimes[n] = v;
+        if (raceBestTimes[n] > time || raceBestTimes[n] == 0) {
+            raceBestTimes[n] = time;
             dirty = 1;
             return TRUE;
         }
@@ -370,33 +370,33 @@ BOOL ProfileProgress::recordRaceTime(u32 a, u32 b, u32 c, s32 v) {
 
 // EVIDENCE: getPlatformBestRetries: a platform track's fewest retries (99 outside mode 8; a saved track's TrackInfo
 //   for difficulty 6); the RetriesPanel's best. Was func_020cbed0.
-u8 ProfileProgress::getPlatformBestRetries(int mode, u32 a, u32 b) {
-    if (a != 6) {
-        u32 n = a * 3 + b;
+u8 ProfileProgress::getPlatformBestRetries(int mode, u32 difficulty, u32 challenge) {
+    if (difficulty != 6) {
+        u32 n = difficulty * 3 + challenge;
         if (mode == 8) {
             return platformBestRetries[n];
         }
         return 99;
     }
     TrackInfo r;
-    savedTracks->getInfo(b, &r);
+    savedTracks->getInfo(challenge, &r);
     return r.authorRetries;
 }
 
 // EVIDENCE: recordPlatformRetries: counts a finish of a platform track and keeps the fewest retries
 //   (RaceResultScreen::saveRecord, mode 8, RetriesPanel::getRetries). Was func_020cbe6c.
-BOOL ProfileProgress::recordPlatformRetries(int mode, u32 a, u32 b, u8 v) {
-    if (mode == 8 && a != 6) {
-        if (b > 2) {
-            b = 0;
+BOOL ProfileProgress::recordPlatformRetries(int mode, u32 difficulty, u32 challenge, u8 retries) {
+    if (mode == 8 && difficulty != 6) {
+        if (challenge > 2) {
+            challenge = 0;
         }
-        u32 n = a * 3 + b;
+        u32 n = difficulty * 3 + challenge;
         platformFinishes[n]++;
         if (platformFinishes[n] > 0xfff) {
             platformFinishes[n] = 0xfff;
         }
-        if (platformBestRetries[n] > v) {
-            platformBestRetries[n] = v;
+        if (platformBestRetries[n] > retries) {
+            platformBestRetries[n] = retries;
             dirty = 1;
             return TRUE;
         }
@@ -405,26 +405,26 @@ BOOL ProfileProgress::recordPlatformRetries(int mode, u32 a, u32 b, u8 v) {
 }
 
 // EVIDENCE: getPuzzleBestTime: a puzzle track's best time. Was func_020cbe50.
-s32 ProfileProgress::getPuzzleBestTime(u32 a, u32 b) {
-    if (b > 2) {
-        b = 0;
+s32 ProfileProgress::getPuzzleBestTime(u32 difficulty, u32 challenge) {
+    if (challenge > 2) {
+        challenge = 0;
     }
-    return puzzleBestTimes[a * 3 + b];
+    return puzzleBestTimes[difficulty * 3 + challenge];
 }
 
 // EVIDENCE: recordPuzzleTime: counts a finish of a puzzle track and keeps the lower time
 //   (RaceResultScreen::saveRecord, mode 7). Was func_020cbdf4.
-BOOL ProfileProgress::recordPuzzleTime(u32 a, u32 b, s32 v) {
-    if (b > 2) {
-        b = 0;
+BOOL ProfileProgress::recordPuzzleTime(u32 difficulty, u32 challenge, s32 time) {
+    if (challenge > 2) {
+        challenge = 0;
     }
-    u32 n = a * 3 + b;
+    u32 n = difficulty * 3 + challenge;
     puzzleFinishes[n]++;
     if (puzzleFinishes[n] > 0xfff) {
         puzzleFinishes[n] = 0xfff;
     }
-    if (puzzleBestTimes[n] > v || puzzleBestTimes[n] == 0) {
-        puzzleBestTimes[n] = v;
+    if (puzzleBestTimes[n] > time || puzzleBestTimes[n] == 0) {
+        puzzleBestTimes[n] = time;
         dirty = 1;
         return TRUE;
     }
@@ -432,11 +432,11 @@ BOOL ProfileProgress::recordPuzzleTime(u32 a, u32 b, s32 v) {
 }
 
 // EVIDENCE: addPlayTime: adds a race's raceTime to the mode's playTime ("StatisticsPlayTime"). Was func_020cbd98.
-void ProfileProgress::addPlayTime(int mode, s32 v) {
+void ProfileProgress::addPlayTime(int mode, s32 time) {
     int m = modeIndex(mode);
     if (m < 5) {
         if (playTime[m] < 0x0fffffff) {
-            playTime[m] += v;
+            playTime[m] += time;
             dirty = 1;
         }
     }
@@ -524,7 +524,7 @@ u32 ProfileProgress::getFavouriteEnvironment() {
 
 // EVIDENCE: getFavouriteChallenge: the track with the most finishes of a mode index, split by splitChallengeIndex;
 //   "StatisticsFavouriteChallenge". Was func_020cba44.
-BOOL ProfileProgress::getFavouriteChallenge(u32 kind, u32* p3, u32* p4, u8* p5) {
+BOOL ProfileProgress::getFavouriteChallenge(u32 kind, u32* environment, u32* difficulty, u8* challenge) {
     u8 best = 0;
     u16 max = 0;
     switch (kind) {
@@ -538,7 +538,7 @@ BOOL ProfileProgress::getFavouriteChallenge(u32 kind, u32* p3, u32* p4, u8* p5) 
         if (max == 0) {
             return FALSE;
         }
-        splitChallengeIndex(kind, best, p3, p4, p5);
+        splitChallengeIndex(kind, best, environment, difficulty, challenge);
         return TRUE;
     case 2:
         for (u8 i = 0; i < 15; i++) {
@@ -550,7 +550,7 @@ BOOL ProfileProgress::getFavouriteChallenge(u32 kind, u32* p3, u32* p4, u8* p5) 
         if (max == 0) {
             return FALSE;
         }
-        splitChallengeIndex(kind, best, p3, p4, p5);
+        splitChallengeIndex(kind, best, environment, difficulty, challenge);
         return TRUE;
     case 1:
         for (u8 i = 0; i < 15; i++) {
@@ -562,7 +562,7 @@ BOOL ProfileProgress::getFavouriteChallenge(u32 kind, u32* p3, u32* p4, u8* p5) 
         if (max == 0) {
             return FALSE;
         }
-        splitChallengeIndex(kind, best, p3, p4, p5);
+        splitChallengeIndex(kind, best, environment, difficulty, challenge);
         return TRUE;
     case 4:
         for (u8 i = 0; i < 90; i++) {
@@ -574,16 +574,16 @@ BOOL ProfileProgress::getFavouriteChallenge(u32 kind, u32* p3, u32* p4, u8* p5) 
         if (max == 0) {
             return FALSE;
         }
-        splitChallengeIndex(kind, best, p3, p4, p5);
+        splitChallengeIndex(kind, best, environment, difficulty, challenge);
         return TRUE;
     }
     return FALSE;
 }
 
 // EVIDENCE: countNetworkMode: a network race's mode, at its start (src/unk_020a7a0c.cpp). Was func_020cba28.
-void ProfileProgress::countNetworkMode(u32 i) {
-    if (i < 3) {
-        networkModeCounts[i]++;
+void ProfileProgress::countNetworkMode(u32 networkMode) {
+    if (networkMode < 3) {
+        networkModeCounts[networkMode]++;
         dirty = 1;
     }
 }
@@ -626,36 +626,36 @@ void ProfileProgress::setTrackSaved() {
 
 // EVIDENCE: splitChallengeIndex: a table index back into difficulty, environment and track number (90-entry) or
 //   difficulty and number (15-entry). Was func_020cb8f0.
-void ProfileProgress::splitChallengeIndex(u32 kind, u32 n, u32* p3, u32* p4, u8* p5) {
+void ProfileProgress::splitChallengeIndex(u32 kind, u32 index, u32* environment, u32* difficulty, u8* challenge) {
     switch (kind) {
     case 0:
     case 4:
-        if (n >= 90) {
-            n = 0;
+        if (index >= 90) {
+            index = 0;
         }
-        *p4 = n / 15;
-        n %= 15;
-        *p3 = n / 5;
-        *p5 = n % 5;
+        *difficulty = index / 15;
+        index %= 15;
+        *environment = index / 5;
+        *challenge = index % 5;
         return;
     case 2:
-        if (n >= 15) {
-            n = 0;
+        if (index >= 15) {
+            index = 0;
         }
-        *p4 = n / 3;
-        *p5 = n % 3;
+        *difficulty = index / 3;
+        *challenge = index % 3;
         return;
     case 1:
-        if (n >= 15) {
-            n = 0;
+        if (index >= 15) {
+            index = 0;
         }
-        *p4 = n / 3;
-        *p5 = n % 3;
+        *difficulty = index / 3;
+        *challenge = index % 3;
         return;
     }
-    *p3 = 0;
-    *p4 = 0;
-    *p5 = 0;
+    *environment = 0;
+    *difficulty = 0;
+    *challenge = 0;
 }
 
 #include <nitro/code32.h>

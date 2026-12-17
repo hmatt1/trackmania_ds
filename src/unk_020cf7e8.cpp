@@ -63,10 +63,10 @@ struct BlockShopEntryView {
 extern "C" {
 extern BackgroundFader* backgroundFader;
 
-const char* getEnvironmentShortNameOf(s32 n);
+const char* getEnvironmentShortNameOf(s32 environment);
 BlockShopEntryView* getBlockShopEntry(Progression* self, s32 environment, s32 blockIndex);
 void audioManagerUpdate(AudioManager* p);
-void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
 
 // backgroundFader's functions (overlay 3, ARM)
 void updateBackgroundFades(BackgroundFader* self);

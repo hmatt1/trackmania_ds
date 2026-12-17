@@ -59,7 +59,7 @@ struct PlatformRace : RaceState {
     virtual ~PlatformRace() {}
     virtual void enter(int prevState);
     virtual void update(int frames);
-    virtual void restart(BOOL arg);
+    virtual void restart(BOOL toStart);
     virtual BOOL canRestart();
 };
 
@@ -146,8 +146,8 @@ void PlatformRace::update(int frames) {
     RaceState::update(frames);
 }
 
-void PlatformRace::restart(BOOL arg) {
-    RaceState::restart(arg);
+void PlatformRace::restart(BOOL toStart) {
+    RaceState::restart(toStart);
     if (firstStart) {
         firstStart = 0;
     } else {

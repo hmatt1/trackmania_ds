@@ -204,8 +204,8 @@ struct SaveTable {
     SaveTable() : dirty(0), unk_05(1) {}
     virtual ~SaveTable() {}
     virtual void reset() = 0;
-    virtual void load(SaveReader* r) = 0;
-    virtual void save(SaveWriter* w) = 0;
+    virtual void load(SaveReader* reader) = 0;
+    virtual void save(SaveWriter* writer) = 0;
     virtual u32 vf5() = 0;  // NOTE: 22, 0x84, 12, 410 by class; SaveTables::needsSavingMessage sums it over dirty tables (>= 400)
 
     // EVIDENCE: dirty: the setters set it, SaveTables::save writes only tables with it set and clears it, isDirty
@@ -298,15 +298,15 @@ struct SavedTracks {
     u32 readU32(const u8* buf);
     void parseInfo(const u8* buf, TrackInfo* out);
     void setPackedTrackName(u8* dst, const u8* src);
-    void deleteTrack(int a);
+    void deleteTrack(int slot);
     int repairCopy();
     int writeTrack();
-    void storeTrack(int a, u32 pendingSize_, const u8* src);
-    u8* readCopy(int a, u16* size, s32* error, u8 second);
+    void storeTrack(int slot, u32 pendingSize_, const u8* src);
+    u8* readCopy(int slot, u16* size, s32* error, u8 second);
     u8* readTrack(int repairSlot_, u16* size, s32* error);
-    void getInfo(int a, TrackInfo* out);
-    u8 getPieceCount(int a);
-    s32 getEnvironment(int a);
+    void getInfo(int slot, TrackInfo* out);
+    u8 getPieceCount(int slot);
+    s32 getEnvironment(int slot);
     BOOL hasFreeSlot();
     u32 freeSlotCount();
     int savedCount();
@@ -345,8 +345,8 @@ struct Profile : SaveTable {
     Profile();
     virtual ~Profile();
     virtual void reset();
-    virtual void load(SaveReader* r);
-    virtual void save(SaveWriter* w);
+    virtual void load(SaveReader* reader);
+    virtual void save(SaveWriter* writer);
     virtual u32 vf5();
 
     u8 unk_06;  // NOTE: 1 bit, 1 by default; no reader found
@@ -418,33 +418,33 @@ struct Profile : SaveTable {
 struct ProfileProgress : SaveTable {
     ProfileProgress();
     virtual void reset();
-    virtual void load(SaveReader* r);
-    virtual void save(SaveWriter* w);
+    virtual void load(SaveReader* reader);
+    virtual void save(SaveWriter* writer);
     virtual u32 vf5();
-    void splitChallengeIndex(u32 kind, u32 n, u32* p3, u32* p4, u8* p5);
+    void splitChallengeIndex(u32 kind, u32 index, u32* environment, u32* difficulty, u8* challenge);
     void setTrackSaved();
     void countRaceLost();
     void countRaceWon();
     u32 getFavouriteNetworkMode();
-    void countNetworkMode(u32 i);
-    BOOL getFavouriteChallenge(u32 kind, u32* p3, u32* p4, u8* p5);
+    void countNetworkMode(u32 networkMode);
+    BOOL getFavouriteChallenge(u32 kind, u32* environment, u32* difficulty, u8* challenge);
     u32 getFavouriteEnvironment();
     BOOL hasRacedEveryEnvironment();
     void countFinish(int mode);
     void countChallenge(int mode);
     void countReset(int mode);
-    void addPlayTime(int mode, s32 v);
-    BOOL recordPuzzleTime(u32 a, u32 b, s32 v);
-    s32 getPuzzleBestTime(u32 a, u32 b);
-    BOOL recordPlatformRetries(int mode, u32 a, u32 b, u8 v);
-    u8 getPlatformBestRetries(int mode, u32 a, u32 b);
-    BOOL recordRaceTime(u32 a, u32 b, u32 c, s32 v);
-    s32 getRaceBestTime(u32 a, u32 b, u8 c);
-    u8 getMedals(int mode, u32 a, u32 b, u8 c);
-    u32 awardMedal(u32 a, int mode, u32 b, u32 c, u8 d);
-    u32 getMedalCount(u32 a, int mode);
-    u32 spendCoppers(u32 v);
-    u32 addCoppers(u32 v, u32 kind);
+    void addPlayTime(int mode, s32 time);
+    BOOL recordPuzzleTime(u32 difficulty, u32 challenge, s32 time);
+    s32 getPuzzleBestTime(u32 difficulty, u32 challenge);
+    BOOL recordPlatformRetries(int mode, u32 difficulty, u32 challenge, u8 retries);
+    u8 getPlatformBestRetries(int mode, u32 difficulty, u32 challenge);
+    BOOL recordRaceTime(u32 environment, u32 difficulty, u32 challenge, s32 time);
+    s32 getRaceBestTime(u32 environment, u32 difficulty, u8 challenge);
+    u8 getMedals(int mode, u32 environment, u32 difficulty, u8 challenge);
+    u32 awardMedal(u32 medal, int mode, u32 environment, u32 difficulty, u8 challenge);
+    u32 getMedalCount(u32 medal, int mode);
+    u32 spendCoppers(u32 amount);
+    u32 addCoppers(u32 amount, u32 kind);
     u32 getCoppers(u32 kind);
 
     // The statistics pages' counts (StatisticsPageScreen), by mode index (0 race, 1 puzzle, 2 platform, 4 network).
@@ -490,8 +490,8 @@ struct ProfileProgress : SaveTable {
 struct ShopLocks : SaveTable {
     ShopLocks();
     virtual void reset();
-    virtual void load(SaveReader* r);
-    virtual void save(SaveWriter* w);
+    virtual void load(SaveReader* reader);
+    virtual void save(SaveWriter* writer);
     virtual u32 vf5();
     u8 getBlockLock(u32 environment, u32 blockIndex);
     void setBlockLock(u32 environment, u32 blockIndex, u8 locked);
@@ -512,8 +512,8 @@ struct SavedTrackSlots : SaveTable {
     SavedTrackSlots();
     virtual ~SavedTrackSlots();
     virtual void reset();
-    virtual void load(SaveReader* r);
-    virtual void save(SaveWriter* w);
+    virtual void load(SaveReader* reader);
+    virtual void save(SaveWriter* writer);
     virtual u32 vf5();
 
     u16 sizes[60];  // EVIDENCE: each slot's saved data size (10 bits), 0 for a free slot; SavedTracks::storeTrack sets it. Was unk_06.

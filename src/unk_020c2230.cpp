@@ -50,7 +50,7 @@ Unk_Ptr<MenuNode> toNodePtr(TextNode* p);
 
 TrackPiece* editorGridFindStart(EditorGrid* p);
 BOOL trackPieceIsMultilap(TrackPiece* elem);
-void editorUiBlinkMeter(EditorUi* self, int arg);  // as src/unk_020c45f8.cpp calls it
+void editorUiBlinkMeter(EditorUi* self, int frames);  // as src/unk_020c45f8.cpp calls it
 }
 
 // ---- the unit ----
@@ -93,7 +93,7 @@ struct TrackSettingsScreen : MenuScreen {
     virtual void leave(int nextState);
     virtual BOOL onBack();
     virtual void onConfirmNoItem();
-    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 
@@ -167,17 +167,17 @@ void TrackSettingsScreen::update(int frames) {
     // The selected node's id. The node is released right after its pointer was read: the ROM decrements through a
     // second read of the pointer and tests the count through the first (Unk_020ba574_Ptr, src/unk_0208a960.h).
     {
-        Unk_Ptr<Menu> t = getItemMenu();
-        Unk_020ba574_Ptr<MenuNode> n = t.ptr->getSelectedNode();
+        Unk_Ptr<Menu> menu = getItemMenu();
+        Unk_020ba574_Ptr<MenuNode> n = menu.ptr->getSelectedNode();
         id = n.ptr != 0 ? n->id : -1;
     }
-    TrackInfo* g = &raceTrack->trackInfo;
+    TrackInfo* info = &raceTrack->trackInfo;
     if (id == 0 && isPlatform != typeChoice->choice) {
         showMedalRows();
         updateMedalTexts();
     }
-    if (isPlatform == 0 && g->authorTime != 0) {
-        s32 min = g->authorTime;
+    if (isPlatform == 0 && info->authorTime != 0) {
+        s32 min = info->authorTime;
         u32 cC4 = goldTimeArrows->choice;
         if (cC4 > 1) {
             if (medalTimes[0] + 0x19a <= medalTimes[1] - 0x19a) {
@@ -222,8 +222,8 @@ void TrackSettingsScreen::update(int frames) {
             }
             updateMedalTexts();
         }
-    } else if (isPlatform == 1 && g->authorRetries != 0xff) {
-        u32 min = g->authorRetries;
+    } else if (isPlatform == 1 && info->authorRetries != 0xff) {
+        u32 min = info->authorRetries;
         u32 cD0 = goldRetriesArrows->choice;
         if (cD0 > 1) {
             if (medalRetries[0] + 1 <= medalRetries[1]) {
@@ -263,9 +263,9 @@ void TrackSettingsScreen::update(int frames) {
     }
 }
 
-void TrackSettingsScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    p->backScreen = 0x56;
-    p->backFade = 2;
+void TrackSettingsScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
+    layout->backScreen = 0x56;
+    layout->backFade = 2;
 }
 
 // REVISIT: the counted pointer to the node from a choice node's (ARM, as 0x020b06d8 in src/unk_020b00e8.cpp); its
@@ -278,21 +278,21 @@ Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p) { return Unk_Ptr<MenuNode>(p); }
 
 void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
-    TrackInfo* g = &raceTrack->trackInfo;
-    TrackPiece* e = editorGridFindStart(editorGrid);
-    multilapStart = (e != 0 && trackPieceIsMultilap(e)) ? 1 : 0;
+    TrackInfo* info = &raceTrack->trackInfo;
+    TrackPiece* start = editorGridFindStart(editorGrid);
+    multilapStart = (start != 0 && trackPieceIsMultilap(start)) ? 1 : 0;
     if (multilapStart == 0) {
-        g->lapCount = 1;
-        Unk_020c4580_setMode(&g->lapCount);
+        info->lapCount = 1;
+        Unk_020c4580_setMode(&info->lapCount);
     }
     unk_F4 = 0;
-    medalTimes[0] = g->goldTime;
-    medalTimes[1] = g->silverTime;
-    medalTimes[2] = g->bronzeTime;
-    medalRetries[0] = g->goldRetries;
-    medalRetries[1] = g->silverRetries;
-    medalRetries[2] = g->bronzeRetries;
-    isPlatform = g->isPlatform;
+    medalTimes[0] = info->goldTime;
+    medalTimes[1] = info->silverTime;
+    medalTimes[2] = info->bronzeTime;
+    medalRetries[0] = info->goldRetries;
+    medalRetries[1] = info->silverRetries;
+    medalRetries[2] = info->bronzeRetries;
+    isPlatform = info->isPlatform;
 
     typeChoice = new ChoiceNode(0x80000, trackSettingsRowY[0], 0xd2000, 0, 3, 0, 0x80000);
     typeChoice->setLabelByName("ChallengeType");
@@ -310,14 +310,14 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
     difficultyChoice->addChoiceByName("DifficultyHard");
     difficultyChoice->addChoiceByName("DifficultyExtreme");
     difficultyChoice->wraps = 0;
-    difficultyChoice->setChoice(g->difficulty);
+    difficultyChoice->setChoice(info->difficulty);
     itemMenu_.ptr->addNode(choiceNodePtr(difficultyChoice.ptr));
 
     u32 laps;
-    if (g->lapCount < 2) {
+    if (info->lapCount < 2) {
         laps = 0;
     } else {
-        laps = g->lapCount - 2;
+        laps = info->lapCount - 2;
     }
     lapsChoice = new ChoiceNode(0x80000, trackSettingsRowY[2], 0xd2000, 2, 99, 0, 0x80000);
     lapsChoice->setLabelByName("NumberOfLaps");
@@ -438,19 +438,19 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
 
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 25));
 
-    UiFactory* m = uiFactory;
-    goldIcon = makeEntryNode(m, 0x87, Unk_Vec2(0x55000, trackSettingsRowY[3] + 0x11000));
-    silverIcon = makeEntryNode(m, 0x86, Unk_Vec2(0x55000, trackSettingsRowY[4] + 0x11000));
-    bronzeIcon = makeEntryNode(m, 0x85, Unk_Vec2(0x55000, trackSettingsRowY[5] + 0x11000));
+    UiFactory* factory = uiFactory;
+    goldIcon = makeEntryNode(factory, 0x87, Unk_Vec2(0x55000, trackSettingsRowY[3] + 0x11000));
+    silverIcon = makeEntryNode(factory, 0x86, Unk_Vec2(0x55000, trackSettingsRowY[4] + 0x11000));
+    bronzeIcon = makeEntryNode(factory, 0x85, Unk_Vec2(0x55000, trackSettingsRowY[5] + 0x11000));
     itemMenu_.ptr->addNode(goldIcon);
     itemMenu_.ptr->addNode(silverIcon);
     itemMenu_.ptr->addNode(bronzeIcon);
 
-    Unk_Ptr<Font> font = getFont(m, 0);
-    fx32 h = font->lineHeight;
-    goldText = makeText(m, "", 0x80000, trackSettingsRowY[3] + h, 0, 1, 0, 0xfc000);
-    silverText = makeText(m, "", 0x80000, trackSettingsRowY[4] + h, 0, 1, 0, 0xfc000);
-    bronzeText = makeText(m, "", 0x80000, trackSettingsRowY[5] + h, 0, 1, 0, 0xfc000);
+    Unk_Ptr<Font> font = getFont(factory, 0);
+    fx32 lineHeight = font->lineHeight;
+    goldText = makeText(factory, "", 0x80000, trackSettingsRowY[3] + lineHeight, 0, 1, 0, 0xfc000);
+    silverText = makeText(factory, "", 0x80000, trackSettingsRowY[4] + lineHeight, 0, 1, 0, 0xfc000);
+    bronzeText = makeText(factory, "", 0x80000, trackSettingsRowY[5] + lineHeight, 0, 1, 0, 0xfc000);
     itemMenu_.ptr->addNode(toNodePtr(goldText.ptr));
     itemMenu_.ptr->addNode(toNodePtr(silverText.ptr));
     itemMenu_.ptr->addNode(toNodePtr(bronzeText.ptr));

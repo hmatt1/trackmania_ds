@@ -49,9 +49,9 @@ PvsData::PvsData() : unk_68(0), hasTextureBatch(0) {}
 
 PvsData::~PvsData() {}
 
-RefPtr<Resource<GraphicsNames> > PvsTable::create(const NameId<GraphicsNames>& k, BOOL) {
+RefPtr<Resource<GraphicsNames> > PvsTable::create(const NameId<GraphicsNames>& name, BOOL) {
     RefPtr<PvsData> p = new PvsData();
-    BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(k).c_str());
+    BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(name).c_str());
     p->loading = 0;
     if (ok) {
         PvsData* o = p.ptr;
@@ -65,7 +65,7 @@ RefPtr<Resource<GraphicsNames> > PvsTable::create(const NameId<GraphicsNames>& k
 // REVISIT: the rows read through a cast in a macro: an inline accessor (or references to the rows) gives other code
 // (the rows' addresses kept in registers, other stack slots). What the original read the rows with is not known.
 #define ROW(i) (*(const VecFx32*)m->m[i])
-void PvsData::buildPlanes(const MtxFx43* m, PvsViewVolume* s) {
+void PvsData::buildPlanes(const MtxFx43* m, PvsViewVolume* volume) {
     PvsVector hu(ROW(1).x >> 1, ROW(1).y >> 1, ROW(1).z >> 1);
     PvsVector hd(ROW(2).x >> 1, ROW(2).y >> 1, ROW(2).z >> 1);
     PvsVector hl(ROW(0).x >> 1, ROW(0).y >> 1, ROW(0).z >> 1);
@@ -76,32 +76,32 @@ void PvsData::buildPlanes(const MtxFx43* m, PvsViewVolume* s) {
     a = ROW(3) + ROW(2) + hu + ROW(0);
     b = ROW(3) - ROW(2) + hu + ROW(0);
     c = ROW(3) - ROW(2) + hu - ROW(0);
-    planeFromPoints(&s->planes[0], &b, &a, &c);
+    planeFromPoints(&volume->planes[0], &b, &a, &c);
 
     a = ROW(3) + ROW(2) - hu + ROW(0);
     b = ROW(3) - ROW(2) - hu + ROW(0);
     c = ROW(3) - ROW(2) - hu - ROW(0);
-    planeFromPoints(&s->planes[1], &b, &a, &c);
+    planeFromPoints(&volume->planes[1], &b, &a, &c);
 
     a = ROW(3) - hd + ROW(1) + ROW(0);
     b = ROW(3) - hd - ROW(1) + ROW(0);
     c = ROW(3) - hd - ROW(1) - ROW(0);
-    planeFromPoints(&s->planes[2], &b, &a, &c);
+    planeFromPoints(&volume->planes[2], &b, &a, &c);
 
     a = ROW(3) + hd + ROW(1) + ROW(0);
     b = ROW(3) + hd - ROW(1) + ROW(0);
     c = ROW(3) + hd - ROW(1) - ROW(0);
-    planeFromPoints(&s->planes[3], &b, &a, &c);
+    planeFromPoints(&volume->planes[3], &b, &a, &c);
 
     a = ROW(3) + ROW(2) + ROW(1) + hl;
     b = ROW(3) + ROW(2) - ROW(1) + hl;
     c = ROW(3) - ROW(2) - ROW(1) + hl;
-    planeFromPoints(&s->planes[4], &b, &a, &c);
+    planeFromPoints(&volume->planes[4], &b, &a, &c);
 
     a = ROW(3) + ROW(2) + ROW(1) - hl;
     b = ROW(3) + ROW(2) - ROW(1) - hl;
     c = ROW(3) - ROW(2) - ROW(1) - hl;
-    planeFromPoints(&s->planes[5], &b, &a, &c);
+    planeFromPoints(&volume->planes[5], &b, &a, &c);
 }
 #undef ROW
 
@@ -134,14 +134,14 @@ BOOL PvsData::load(const char* name) {
     if (pos != std::string::npos) {
         dir.erase(pos + 1);
     }
-    FileStream* f = fileSystem->open(path.c_str(), 1);
-    if (f->isOpen()) {
-        s32 size = f->getSize();
+    FileStream* file = fileSystem->open(path.c_str(), 1);
+    if (file->isOpen()) {
+        s32 size = file->getSize();
         if (size != 0) {
             char* buf = new char[size + 1];
-            if (buf != 0 && f->read(buf, size)) {
-                f->close();
-                delete f;
+            if (buf != 0 && file->read(buf, size)) {
+                file->close();
+                delete file;
                 buf[size] = 0;
                 if (xmlReader == 0) {
                     xmlReader = new XmlReader;
@@ -157,21 +157,21 @@ BOOL PvsData::load(const char* name) {
                 }
                 std::vector<NameId<GraphicsNames> > names;
                 std::string str;
-                for (XmlElement* e = (XmlElement*)root->firstChild; e != 0; e = (XmlElement*)e->next) {
-                    if (e->name == NameId<XmlNames>("sets")) {
-                        const char* count = e->getAttribute(NameId<XmlNames>("count"));
+                for (XmlElement* element = (XmlElement*)root->firstChild; element != 0; element = (XmlElement*)element->next) {
+                    if (element->name == NameId<XmlNames>("sets")) {
+                        const char* count = element->getAttribute(NameId<XmlNames>("count"));
                         if (count != 0) {
                             names.reserve(atoi(count));
                         }
-                        for (XmlElement* c = (XmlElement*)e->firstChild; c != 0; c = (XmlElement*)c->next) {
-                            if (c->name == NameId<XmlNames>("Set")) {
-                                std::string s(c->getAttribute(NameId<XmlNames>("name")));
+                        for (XmlElement* child = (XmlElement*)element->firstChild; child != 0; child = (XmlElement*)child->next) {
+                            if (child->name == NameId<XmlNames>("Set")) {
+                                std::string s(child->getAttribute(NameId<XmlNames>("name")));
                                 names.push_back(NameId<GraphicsNames>(s.c_str()));
                                 s.insert(0, dir);
                                 modelNames.push_back(NameId<GraphicsNames>(s.c_str()));
                             }
                         }
-                    } else if (e->name == NameId<XmlNames>("viewVolume")) {
+                    } else if (element->name == NameId<XmlNames>("viewVolume")) {
                         PvsViewVolume set;
                         VecFx32 scale;
                         // REVISIT: through a pointer only so that the compiler takes the matrix's address again at
@@ -185,19 +185,19 @@ BOOL PvsData::load(const char* name) {
                             set.streamed.push_back(false);
                             set.visible.push_back(false);
                         }
-                        for (XmlElement* c = (XmlElement*)e->firstChild; c != 0; c = (XmlElement*)c->next) {
-                            if (c->name == NameId<XmlNames>("Translate")) {
-                                readVector((VecFx32*)mtx->m[3], c->attributes);
-                            } else if (c->name == NameId<XmlNames>("Scale")) {
-                                readVector(&scale, c->attributes);
-                            } else if (c->name == NameId<XmlNames>("Up")) {
-                                readVector((VecFx32*)mtx->m[1], c->attributes);
-                            } else if (c->name == NameId<XmlNames>("Dir")) {
-                                readVector((VecFx32*)mtx->m[2], c->attributes);
-                            } else if (c->name == NameId<XmlNames>("Lateral")) {
-                                readVector((VecFx32*)mtx->m[0], c->attributes);
-                            } else if (c->name == NameId<XmlNames>("VisibleSet")) {
-                                NameId<GraphicsNames> n(c->getAttribute(NameId<XmlNames>("name")));
+                        for (XmlElement* child = (XmlElement*)element->firstChild; child != 0; child = (XmlElement*)child->next) {
+                            if (child->name == NameId<XmlNames>("Translate")) {
+                                readVector((VecFx32*)mtx->m[3], child->attributes);
+                            } else if (child->name == NameId<XmlNames>("Scale")) {
+                                readVector(&scale, child->attributes);
+                            } else if (child->name == NameId<XmlNames>("Up")) {
+                                readVector((VecFx32*)mtx->m[1], child->attributes);
+                            } else if (child->name == NameId<XmlNames>("Dir")) {
+                                readVector((VecFx32*)mtx->m[2], child->attributes);
+                            } else if (child->name == NameId<XmlNames>("Lateral")) {
+                                readVector((VecFx32*)mtx->m[0], child->attributes);
+                            } else if (child->name == NameId<XmlNames>("VisibleSet")) {
+                                NameId<GraphicsNames> n(child->getAttribute(NameId<XmlNames>("name")));
                                 bool found = false;
                                 u32 cnt = names.size();
                                 for (u32 i = 0; i < cnt && !found; i++) {
@@ -206,8 +206,8 @@ BOOL PvsData::load(const char* name) {
                                         set.visible[i] = true;
                                     }
                                 }
-                            } else if (c->name == NameId<XmlNames>("Streaming")) {
-                                NameId<GraphicsNames> n(c->getAttribute(NameId<XmlNames>("name")));
+                            } else if (child->name == NameId<XmlNames>("Streaming")) {
+                                NameId<GraphicsNames> n(child->getAttribute(NameId<XmlNames>("name")));
                                 bool found = false;
                                 u32 cnt = names.size();
                                 for (u32 i = 0; i < cnt && !found; i++) {
@@ -220,8 +220,8 @@ BOOL PvsData::load(const char* name) {
                         }
                         buildPlanes(mtx, &set);
                         viewVolumes.push_back(set);
-                    } else if (e->name == NameId<XmlNames>("TextureBatch")) {
-                        textureBatch = e->getAttribute(NameId<XmlNames>("name"));
+                    } else if (element->name == NameId<XmlNames>("TextureBatch")) {
+                        textureBatch = element->getAttribute(NameId<XmlNames>("name"));
                         textureBatch.insert(0, dir);
                         hasTextureBatch = 1;
                     }
@@ -240,7 +240,7 @@ BOOL PvsData::load(const char* name) {
             }
         }
     }
-    delete f;
+    delete file;
     return FALSE;
 }
 

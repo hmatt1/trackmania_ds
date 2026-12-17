@@ -328,14 +328,14 @@ void SavedTrackScreen::addEntry(MenuItems* items, int kind, int slotIndex) {
     }
 }
 
-void SavedTrackScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    p->shownCount = 3;
-    p->firstY = 0x2b000;
-    p->itemStep = 0x23000;
-    p->wraps = 0;
-    p->backScreen = 0x56;
-    p->backFade = 2;
-    p->hasBack = 1;
+void SavedTrackScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
+    layout->shownCount = 3;
+    layout->firstY = 0x2b000;
+    layout->itemStep = 0x23000;
+    layout->wraps = 0;
+    layout->backScreen = 0x56;
+    layout->backFade = 2;
+    layout->hasBack = 1;
     if (hasBlankSlot != 0) {
         items->push_back(MenuItem("CustomDataBlankSlot", blankSlotState, 2, 0));
     }

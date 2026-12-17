@@ -41,7 +41,7 @@ const char* textTableGetText(TextTable* self, int id);
 int textTableFindId(TextTable* self, const char* name);
 void textTableReadPart(TextTable* self, const char* path, int part);
 const char* textTableGetLanguageCode(TextTable* self);
-void textTableSetLanguage(TextTable* self, int a);
+void textTableSetLanguage(TextTable* self, int language);
 void textTableUnload(TextTable* self);
 void textTableLoad(TextTable* self, int part);
 }

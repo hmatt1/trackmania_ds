@@ -64,8 +64,8 @@ struct CarRecording : RefCounted {
     void readFrame();  // Was func_0209e470.
     void func_0209e46c();
     void loadFile(const char* path);  // Was func_0209e254.
-    u32 getCheckpointTime(u32 a, u32 b);  // Was func_0209e220.
-    void setCheckpointTime(u32 a, u32 b, u32 v);  // Was func_0209e1e4.
+    u32 getCheckpointTime(u32 checkpoint, u32 lap);  // Was func_0209e220.
+    void setCheckpointTime(u32 checkpoint, u32 lap, u32 time);  // Was func_0209e1e4.
 };
 
 #endif

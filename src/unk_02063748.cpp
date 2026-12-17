@@ -95,18 +95,18 @@ static inline u32 Unk_02063748_handle(WorldSoundId id) {
 
 struct WorldSoundsBase : WorldSoundsHolder<WorldSoundsBase> {
     virtual void setListener(const MtxFx43* m) = 0;  // EVIDENCE: copies the matrix into listener. Was vf2.
-    virtual void setListenerFromCamera(const MtxFx43* m) = 0;  // EVIDENCE: inverts a camera matrix into listener (carAudioUpdate passes the race camera's). Was vf3.
+    virtual void setListenerFromCamera(const MtxFx43* cameraMatrix) = 0;  // EVIDENCE: inverts a camera matrix into listener (carAudioUpdate passes the race camera's). Was vf3.
     virtual u32 playAtXyz(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z, s32 minDistance, s32 maxDistance, u8 loop) = 0;  // EVIDENCE: takes a free slot for the name at x, y, z with a min/max distance; returns its id. Was vf4.
     virtual u32 playAtMatrix(const Unk_02060e30_Name& name, const MtxFx43* m, s32 min, s32 max, u8 flag) = 0;  // EVIDENCE: playAtXyz at the matrix's translation. Was vf5.
     virtual u32 playAt(const Unk_02060e30_Name& name, const VecFx32* pos, s32 minDistance, s32 maxDistance, u8 loop) = 0;  // EVIDENCE: playAtXyz at the vector; SoundSourceHandler plays a track's "Sample" with it, CarAudio its engine sounds. Was vf6.
-    virtual u32 playWaveAt(const Unk_02060e30_Name& name, u32 index, const VecFx32* v, s32 min, s32 max) = 0;  // EVIDENCE: as playAtXyz, played with the sound system's playWave(index). Was vf7.
+    virtual u32 playWaveAt(const Unk_02060e30_Name& name, u32 index, const VecFx32* position, s32 min, s32 max) = 0;  // EVIDENCE: as playAtXyz, played with the sound system's playWave(index). Was vf7.
     virtual u32 stop(u32 handle, int fade) = 0;  // EVIDENCE: the sound system's stop of the sound's handle, the slot freed. Was vf8.
     virtual void stopAll(int fade) = 0;  // EVIDENCE: stops and frees every slot. Was vf9.
-    virtual void setPositionXyz(u32 h, fx32 x, fx32 y, fx32 z) = 0;  // EVIDENCE: sets the slot's position. Was vf10.
-    virtual void setPositionMatrix(u32 h, const MtxFx43* m) = 0;  // EVIDENCE: setPositionXyz with the matrix's translation. Was vf11.
-    virtual void setPosition(u32 h, const VecFx32* v) = 0;  // EVIDENCE: setPositionXyz with the vector. Was vf12.
-    virtual void setVolume(u32 h, int volume) = 0;  // EVIDENCE: the slot's volume, clamped to 0..127 (the sound system's setVolume for other ids). Was vf13.
-    virtual void setPitch(u32 h, int pitch) = 0;  // EVIDENCE: the sound system's setPitch of the slot's handle. Was vf14.
+    virtual void setPositionXyz(u32 handle, fx32 x, fx32 y, fx32 z) = 0;  // EVIDENCE: sets the slot's position. Was vf10.
+    virtual void setPositionMatrix(u32 handle, const MtxFx43* m) = 0;  // EVIDENCE: setPositionXyz with the matrix's translation. Was vf11.
+    virtual void setPosition(u32 handle, const VecFx32* position) = 0;  // EVIDENCE: setPositionXyz with the vector. Was vf12.
+    virtual void setVolume(u32 handle, int volume) = 0;  // EVIDENCE: the slot's volume, clamped to 0..127 (the sound system's setVolume for other ids). Was vf13.
+    virtual void setPitch(u32 handle, int pitch) = 0;  // EVIDENCE: the sound system's setPitch of the slot's handle. Was vf14.
     virtual BOOL isValid(u32 handle) = 0;  // EVIDENCE: whether an id is still its slot's (the sound system's isValid for other ids). Was vf15.
     virtual u32 noHandle() = 0;  // EVIDENCE: the sound system's noHandle. Was vf16.
 };
@@ -123,18 +123,18 @@ struct WorldSounds : WorldSoundsBase {
     WorldSounds();
     virtual ~WorldSounds();
     virtual void setListener(const MtxFx43* m);
-    virtual void setListenerFromCamera(const MtxFx43* m);
+    virtual void setListenerFromCamera(const MtxFx43* cameraMatrix);
     virtual u32 playAtXyz(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z, s32 minDistance, s32 maxDistance, u8 loop);
     virtual u32 playAtMatrix(const Unk_02060e30_Name& name, const MtxFx43* m, s32 min, s32 max, u8 flag);
     virtual u32 playAt(const Unk_02060e30_Name& name, const VecFx32* pos, s32 minDistance, s32 maxDistance, u8 loop);
-    virtual u32 playWaveAt(const Unk_02060e30_Name& name, u32 index, const VecFx32* v, s32 min, s32 max);
+    virtual u32 playWaveAt(const Unk_02060e30_Name& name, u32 index, const VecFx32* position, s32 min, s32 max);
     virtual u32 stop(u32 handle, int fade);
     virtual void stopAll(int fade);
-    virtual void setPositionXyz(u32 h, fx32 x, fx32 y, fx32 z);
-    virtual void setPositionMatrix(u32 h, const MtxFx43* m);
-    virtual void setPosition(u32 h, const VecFx32* v);
-    virtual void setVolume(u32 h, int volume);
-    virtual void setPitch(u32 h, int pitch);
+    virtual void setPositionXyz(u32 handle, fx32 x, fx32 y, fx32 z);
+    virtual void setPositionMatrix(u32 handle, const MtxFx43* m);
+    virtual void setPosition(u32 handle, const VecFx32* position);
+    virtual void setVolume(u32 handle, int volume);
+    virtual void setPitch(u32 handle, int pitch);
     virtual BOOL isValid(u32 handle);
     virtual u32 noHandle();
     virtual void update();  // EVIDENCE: NitroMain calls it each frame; updateVolumes, sort, startAudible. Was vf17.
@@ -246,53 +246,53 @@ void WorldSounds::updateVolumes() {
     u32 next;
     for (i = sounds.nextOf(1); i != 1; i = next) {
         next = sounds.nodes[i].next;
-        WorldSound* e = &sounds.nodes[i];
-        id = e->id;
-        if (!e->loop && !e->unk_2C_1 && !snd->isPlaying(e->handle)) {
+        WorldSound* sound = &sounds.nodes[i];
+        id = sound->id;
+        if (!sound->loop && !sound->unk_2C_1 && !snd->isPlaying(sound->handle)) {
             this->stop(Unk_02063748_handle(id), 0);
             playingCount--;
         } else {
-            pos.x = e->position.x;
-            pos.y = e->position.y;
-            pos.z = e->position.z;
+            pos.x = sound->position.x;
+            pos.y = sound->position.y;
+            pos.z = sound->position.z;
             MTX_MultVec43(&pos, &listener, &pos);
-            s32 d = VEC_Mag(&pos) >> FX32_SHIFT;
-            s32 max = e->maxDistance;
-            slope = e->falloff;
-            s32 min = e->minDistance;
-            vol = e->volume;
-            if (d > min) {
-                if (d >= max) {
+            s32 distance = VEC_Mag(&pos) >> FX32_SHIFT;
+            s32 max = sound->maxDistance;
+            slope = sound->falloff;
+            s32 min = sound->minDistance;
+            vol = sound->volume;
+            if (distance > min) {
+                if (distance >= max) {
                     vol = 0;
                 } else {
-                    fx64 t = (fx64)vol * (d - min);
+                    fx64 t = (fx64)vol * (distance - min);
                     vol -= (s32)(t * slope >> 30);
                 }
             }
             stop = FALSE;
             update = FALSE;
             restart = FALSE;
-            if (!e->loop) {
-                if (d >= max) {
+            if (!sound->loop) {
+                if (distance >= max) {
                     stop = TRUE;
                 } else {
                     update = TRUE;
                 }
-            } else if (snd->isValid(e->handle)) {
-                if (!snd->isPlaying(e->handle) || d >= max) {
+            } else if (snd->isValid(sound->handle)) {
+                if (!snd->isPlaying(sound->handle) || distance >= max) {
                     restart = TRUE;
                 } else {
                     update = TRUE;
                 }
-            } else if (d < max) {
+            } else if (distance < max) {
                 update = TRUE;
             }
             if (stop) {
                 this->stop(Unk_02063748_handle(id), 0);
             } else if (restart) {
-                e->handle = snd->stop(e->handle, 0);
-                e->heardVolume = 0;
-                e->unk_2C_1 = 0;
+                sound->handle = snd->stop(sound->handle, 0);
+                sound->heardVolume = 0;
+                sound->unk_2C_1 = 0;
                 playingCount--;
             } else if (update) {
                 fx32 z = pos.z;
@@ -315,9 +315,9 @@ void WorldSounds::updateVolumes() {
                 } else {
                     pan = -worldSoundPanByAngle[k] << 1;
                 }
-                e->heardVolume = v;
-                e->pan = pan;
-                e->unk_2C_1 = 0;
+                sound->heardVolume = v;
+                sound->pan = pan;
+                sound->unk_2C_1 = 0;
             }
         }
     }
@@ -372,19 +372,19 @@ void WorldSounds::setListener(const MtxFx43* m) {
 }
 
 // The listener from a camera matrix: its inverse (the rotation transposed, the position turned back).
-void WorldSounds::setListenerFromCamera(const MtxFx43* m) {
-    listener._00 = m->_00;
-    listener._01 = m->_10;
-    listener._02 = m->_20;
-    listener._10 = m->_01;
-    listener._11 = m->_11;
-    listener._12 = m->_21;
-    listener._20 = m->_02;
-    listener._21 = m->_12;
-    listener._22 = m->_22;
-    fx64 x = -m->_30;
-    fx64 y = -m->_31;
-    fx64 z = -m->_32;
+void WorldSounds::setListenerFromCamera(const MtxFx43* cameraMatrix) {
+    listener._00 = cameraMatrix->_00;
+    listener._01 = cameraMatrix->_10;
+    listener._02 = cameraMatrix->_20;
+    listener._10 = cameraMatrix->_01;
+    listener._11 = cameraMatrix->_11;
+    listener._12 = cameraMatrix->_21;
+    listener._20 = cameraMatrix->_02;
+    listener._21 = cameraMatrix->_12;
+    listener._22 = cameraMatrix->_22;
+    fx64 x = -cameraMatrix->_30;
+    fx64 y = -cameraMatrix->_31;
+    fx64 z = -cameraMatrix->_32;
     listener._30 = (fx32)((x * listener._00 + y * listener._10 + z * listener._20) >> FX32_SHIFT);
     listener._31 = (fx32)((x * listener._01 + y * listener._11 + z * listener._21) >> FX32_SHIFT);
     listener._32 = (fx32)((x * listener._02 + y * listener._12 + z * listener._22) >> FX32_SHIFT);
@@ -440,22 +440,22 @@ u32 WorldSounds::playAt(const Unk_02060e30_Name& name, const VecFx32* pos, s32 m
     return playAtXyz(name, pos->x, pos->y, pos->z, minDistance, maxDistance, loop);
 }
 
-u32 WorldSounds::playWaveAt(const Unk_02060e30_Name& name, u32 index, const VecFx32* v, s32 min, s32 max) {
+u32 WorldSounds::playWaveAt(const Unk_02060e30_Name& name, u32 index, const VecFx32* position, s32 min, s32 max) {
     if (!sounds.isFull()) {
         return soundSystem->noHandle();
     }
     VecFx32 t;
-    t.x = v->x;
-    t.y = v->y;
-    t.z = v->z;
+    t.x = position->x;
+    t.y = position->y;
+    t.z = position->z;
     MTX_MultVec43(&t, &listener, &t);
     WorldSound* e = alloc();
     if (e == 0) {
         return soundSystem->noHandle();
     }
-    e->position.x = v->x;
-    e->position.y = v->y;
-    e->position.z = v->z;
+    e->position.x = position->x;
+    e->position.y = position->y;
+    e->position.z = position->z;
     e->name = name;
     e->minDistance = min;
     e->maxDistance = max;
@@ -473,9 +473,9 @@ u32 WorldSounds::playWaveAt(const Unk_02060e30_Name& name, u32 index, const VecF
     return *(u32*)&e->id;
 }
 
-void WorldSounds::setPositionXyz(u32 h, fx32 x, fx32 y, fx32 z) {
+void WorldSounds::setPositionXyz(u32 handle, fx32 x, fx32 y, fx32 z) {
     WorldSoundId id;
-    *(u32*)&id = h;
+    *(u32*)&id = handle;
     s32 slot = id.slot;
     if (slot < 64) {
         WorldSound& e = sounds.nodes[slot];
@@ -485,12 +485,12 @@ void WorldSounds::setPositionXyz(u32 h, fx32 x, fx32 y, fx32 z) {
     }
 }
 
-void WorldSounds::setPositionMatrix(u32 h, const MtxFx43* m) {
-    setPositionXyz(h, m->_30, m->_31, m->_32);
+void WorldSounds::setPositionMatrix(u32 handle, const MtxFx43* m) {
+    setPositionXyz(handle, m->_30, m->_31, m->_32);
 }
 
-void WorldSounds::setPosition(u32 h, const VecFx32* v) {
-    setPositionXyz(h, v->x, v->y, v->z);
+void WorldSounds::setPosition(u32 handle, const VecFx32* position) {
+    setPositionXyz(handle, position->x, position->y, position->z);
 }
 
 BOOL WorldSounds::isValid(u32 handle) {
@@ -537,11 +537,11 @@ u32 WorldSounds::stop(u32 handle, int fade) {
     return handle;
 }
 
-void WorldSounds::setVolume(u32 h, int volume) {
+void WorldSounds::setVolume(u32 handle, int volume) {
     WorldSoundId id;
-    *(u32*)&id = h;
+    *(u32*)&id = handle;
     if (id.type != 3) {
-        soundSystem->setVolume(h, volume);
+        soundSystem->setVolume(handle, volume);
         return;
     }
     s32 slot = id.slot;
@@ -551,9 +551,9 @@ void WorldSounds::setVolume(u32 h, int volume) {
     }
 }
 
-void WorldSounds::setPitch(u32 h, int pitch) {
+void WorldSounds::setPitch(u32 handle, int pitch) {
     WorldSoundId id;
-    *(u32*)&id = h;
+    *(u32*)&id = handle;
     if (id.type == 3) {
         s32 slot = id.slot;
         if (slot < 64) {

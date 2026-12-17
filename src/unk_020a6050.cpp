@@ -23,10 +23,10 @@ Trigger::Trigger(const char* name, const MtxFx43* matrix_) : name(name) {
     unk_7E_4 = 0;
 }
 
-void Trigger::setPosition(const VecFx32* v) {
-    matrix.m[3][0] = v->x;
-    matrix.m[3][1] = v->y;
-    matrix.m[3][2] = v->z;
+void Trigger::setPosition(const VecFx32* position) {
+    matrix.m[3][0] = position->x;
+    matrix.m[3][1] = position->y;
+    matrix.m[3][2] = position->z;
 }
 
 void Trigger::setMatrix(const MtxFx43* m) {

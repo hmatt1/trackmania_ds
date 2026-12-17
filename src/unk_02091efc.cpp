@@ -220,7 +220,7 @@ void audioManagerLoadRaceSounds(AudioManager* self, s32 env, s32 horn, s32 sound
 // REVISIT: src/unk_0203d16c.cpp defines it with no parameter (it is empty); the ROM passes audioManager here.
 void func_0203d930(AudioManager* self);
 void raceSetupNextShuffledTrack(RaceSetup* self);
-const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 n);
+const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
 void raceSetupReset(RaceSetup* self);
 void padInputSetKeys(PadInput* self, int keyScheme, int swapHands);
 void padInputReset(PadInput* self);
@@ -229,7 +229,7 @@ void raceTrackSetFollowedPlayer(RaceTrack* self, s32 followedPlayer);
 void raceTrackResetToStart(RaceTrack* self);
 void raceTrackLoad(RaceTrack* self);
 void raceHudLoadPalette(RaceHud* self);
-void func_ov002_0211e7ac(TrackObjectSetup* p);
+void func_ov002_0211e7ac(TrackObjectSetup* self);
 GhostPlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag);
 GhostPlayerView* playerManagerAddNetworkPlayer(PlayerManager* self);
 GhostPlayerView* playerManagerAddLocalPlayer(PlayerManager* self);
@@ -282,7 +282,7 @@ InGameMode::InGameMode() : GameMode(1) {}
 void InGameMode::enter() {
     s32 last;
     ProfileView* rec;
-    GraphicsManagerBase* g;
+    GraphicsManagerBase* gfx;
     u32 i;
     RaceSetup* list;
     PlayerManager* players;
@@ -291,22 +291,22 @@ void InGameMode::enter() {
     application->switchToOverlay2();
     tables = saveTables;
     rec = (ProfileView*)tables->tables[tables->profile * 3].table;
-    g = graphicsManager;
+    gfx = graphicsManager;
     list = raceSetup;
-    g->setDisplayMode(1);
+    gfx->setDisplayMode(1);
     if (list->mode != 7 && list->mode != 6) {
-        g->setMainOnBottom(rec->mainOnTop == 0);
+        gfx->setMainOnBottom(rec->mainOnTop == 0);
     }
     if (list->mode == 3) {
         raceSetupReset(list);
         list->mode = 3;
         raceSetupNextShuffledTrack(list);
     }
-    g->setAutoClearMainText(0);
-    g->setAutoClearSubText(0);
-    g->clearMainText(0);
-    g->clearSubText(0);
-    g->setManualSort(1);
+    gfx->setAutoClearMainText(0);
+    gfx->setAutoClearSubText(0);
+    gfx->clearMainText(0);
+    gfx->clearSubText(0);
+    gfx->setManualSort(1);
     if (inGameModeNotifiesHeap) {
         heapControl->onModeEnter(2);
     }
@@ -364,26 +364,26 @@ void InGameMode::enter() {
     players = playerManager;
     last = 0;
     for (i = 0; i < list->players.size(); i++) {
-        RaceSetupPlayer& e = list->players.at(i);
-        switch (e.kind) {
+        RaceSetupPlayer& playerSetup = list->players.at(i);
+        switch (playerSetup.kind) {
         case 0: {
-            GhostPlayerView* o = playerManagerAddLocalPlayer(players);
-            o->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
-            o->func_ov002_02110d34("");
-            last = e.carModel;
+            GhostPlayerView* player = playerManagerAddLocalPlayer(players);
+            player->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, playerSetup.environment)), playerSetup.carModel);
+            player->func_ov002_02110d34("");
+            last = playerSetup.carModel;
             break;
         }
         case 1: {
-            GhostPlayerView* o = playerManagerAddGhost(players, e.ghostIndex == -1 ? TRUE : FALSE);
-            o->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
-            o->func_ov002_02110d34("");
-            o->ghostIndex = e.ghostIndex;
+            GhostPlayerView* player = playerManagerAddGhost(players, playerSetup.ghostIndex == -1 ? TRUE : FALSE);
+            player->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, playerSetup.environment)), playerSetup.carModel);
+            player->func_ov002_02110d34("");
+            player->ghostIndex = playerSetup.ghostIndex;
             break;
         }
         case 2: {
-            GhostPlayerView* o = playerManagerAddNetworkPlayer(players);
-            o->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, e.environment)), e.carModel);
-            o->func_ov002_02110d34("");
+            GhostPlayerView* player = playerManagerAddNetworkPlayer(players);
+            player->setVehicle(NameId<GeneralNames>(raceSetupGetEnvironmentName(list, playerSetup.environment)), playerSetup.carModel);
+            player->func_ov002_02110d34("");
             break;
         }
         }
@@ -417,10 +417,10 @@ void InGameMode::enter() {
     trackSceneLoad(trackScene);
     func_ov002_0211e7ac(trackObjectSetup);
     playerManagerLoadAll(playerManager);
-    g->keepModel(NameId<GraphicsNames>("particles/spray"), 0);
-    g->keepModel(NameId<GraphicsNames>("particles/finesmoke"), 0);
-    g->keepModel(NameId<GraphicsNames>("network/font"), 0);
-    g->keepModel(NameId<GraphicsNames>("hud/backing"), 0);
+    gfx->keepModel(NameId<GraphicsNames>("particles/spray"), 0);
+    gfx->keepModel(NameId<GraphicsNames>("particles/finesmoke"), 0);
+    gfx->keepModel(NameId<GraphicsNames>("network/font"), 0);
+    gfx->keepModel(NameId<GraphicsNames>("hud/backing"), 0);
     func_ov002_02122338(trackScene);
     if (raceTrack == 0) {
         raceTrack = new RaceTrack();
@@ -436,20 +436,20 @@ void InGameMode::enter() {
         carRumbleDisable(carRumble);
     }
     stateMachine->loadAll(2);
-    PadInput* p = padInput;
-    GearboxView* q = ((GearboxView**)playerManagerGetLocalPlayer(playerManager)->physics)[0xc2];
-    padInputReset(p);
-    p->gearCount = q->gearCount;
-    padInputSetKeys(p, 0, 0);
-    q->automatic = 1;
-    RaceHud* r = raceHud;
-    r->load();
+    PadInput* pad = padInput;
+    GearboxView* gearbox = ((GearboxView**)playerManagerGetLocalPlayer(playerManager)->physics)[0xc2];
+    padInputReset(pad);
+    pad->gearCount = gearbox->gearCount;
+    padInputSetKeys(pad, 0, 0);
+    gearbox->automatic = 1;
+    RaceHud* hud = raceHud;
+    hud->load();
     raceTrackResetToStart(raceTrack);
     raceTrackSetFollowedPlayer(raceTrack, playerManager->localPlayerIndex);
-    Application* s = application;
-    s->newRandomSeeds();
-    s->showLoadingScreen(FALSE, 0, 1);
-    raceHudLoadPalette(r);
+    Application* app = application;
+    app->newRandomSeeds();
+    app->showLoadingScreen(FALSE, 0, 1);
+    raceHudLoadPalette(hud);
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
 }
 

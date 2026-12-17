@@ -40,12 +40,12 @@ CarRumble* carRumble;
 extern "C" {
 void carRumbleApplyOption(CarRumble* self);
 void carRumbleDisable(CarRumble* self);
-void carRumbleOnImpact(CarRumble* self, s32 a);
+void carRumbleOnImpact(CarRumble* self, s32 strength);
 void carRumbleStop(CarRumble* self);
-void carRumbleShake(CarRumble* self, s32 a, u8 b, u8 c, u8 d);
-void carRumbleOnSkid(CarRumble* self, s32 a);
-void carRumbleOnBrake(CarRumble* self, s32 a);
-void carRumbleOnRumbleStrip(CarRumble* self, s32 a);
+void carRumbleShake(CarRumble* self, s32 strength, u8 rumbleStrip, u8 braking, u8 skidding);
+void carRumbleOnSkid(CarRumble* self, s32 strength);
+void carRumbleOnBrake(CarRumble* self, s32 strength);
+void carRumbleOnRumbleStrip(CarRumble* self, s32 strength);
 }
 
 #include <nitro/code32.h>
@@ -67,64 +67,64 @@ CarRumble::~CarRumble() {
 }
 
 // EVIDENCE: CarPhysics asks for it while a wheel is on SURFACE_RUMBLE (src/unk_020a58ac.cpp). Was func_020a78ec.
-void carRumbleOnRumbleStrip(CarRumble* self, s32 a) {
-    carRumbleShake(self, a, 1, 0, 0);
+void carRumbleOnRumbleStrip(CarRumble* self, s32 strength) {
+    carRumbleShake(self, strength, 1, 0, 0);
 }
 
 // EVIDENCE: CarPhysics asks for it while the gearbox brakes. Was func_020a78cc.
-void carRumbleOnBrake(CarRumble* self, s32 a) {
-    carRumbleShake(self, a, 0, 1, 0);
+void carRumbleOnBrake(CarRumble* self, s32 strength) {
+    carRumbleShake(self, strength, 0, 1, 0);
 }
 
 // EVIDENCE: LocalPlayer's update asks for it while the car skids fast on the ground (src/unk_01fff43c.cpp). Was
 //   func_020a78ac.
-void carRumbleOnSkid(CarRumble* self, s32 a) {
-    carRumbleShake(self, a, 0, 1, 1);
+void carRumbleOnSkid(CarRumble* self, s32 strength) {
+    carRumbleShake(self, strength, 0, 1, 1);
 }
 
-// EVIDENCE: the common rumble: a pulse set from the speed a and the kind (b strip, c brake, d skid) handed to the
+// EVIDENCE: the common rumble: a pulse set from the speed strength and the kind (rumbleStrip, braking, skidding) handed to the
 //   Rumble Pak's startRumble. Was func_020a7704.
-void carRumbleShake(CarRumble* self, s32 a, u8 b, u8 c, u8 d) {
+void carRumbleShake(CarRumble* self, s32 strength, u8 rumbleStrip, u8 braking, u8 skidding) {
     if (self->disabled != 0) {
         return;
     }
     if (!getRumblePak()->isInserted()) {
         return;
     }
-    if (a < 0) {
-        a = -a;
+    if (strength < 0) {
+        strength = -strength;
     }
-    a -= 0x2000;
-    if (a < 0) {
-        a = 0;
+    strength -= 0x2000;
+    if (strength < 0) {
+        strength = 0;
     }
-    if (a > 0x1ffff) {
-        a = 0x1ffff;
+    if (strength > 0x1ffff) {
+        strength = 0x1ffff;
     }
-    if (a > 0 && self->holdFrames == 0) {
-        // REVISIT: one variable for both shifts (a >> 13, then t >> 14) gives the ROM's registers; two locals do not.
-        s32 n = a >> 13;
-        s32 k = n + ((b != 0 || d != 0) ? 9 : 1);
-        s32 t = 0x20000 - a;
+    if (strength > 0 && self->holdFrames == 0) {
+        // REVISIT: one variable for both shifts (strength >> 13, then t >> 14) gives the ROM's registers; two locals do not.
+        s32 n = strength >> 13;
+        s32 k = n + ((rumbleStrip != 0 || skidding != 0) ? 9 : 1);
+        s32 t = 0x20000 - strength;
         n = t >> 14;
-        if (b == 0 && k > 4) {
+        if (rumbleStrip == 0 && k > 4) {
             k = 4;
         }
-        if (c != 0 && k > 3) {
+        if (braking != 0 && k > 3) {
             k = 3;
         }
         if (k > 15) {
             k = 15;
         }
         self->pulses.pulses[0].onTime = k * 100;
-        self->pulses.pulses[1].onTime = b != 0 ? 1500 : (c != 0 ? 200 : 300);
+        self->pulses.pulses[1].onTime = rumbleStrip != 0 ? 1500 : (braking != 0 ? 200 : 300);
         self->pulses.pulses[1].offTime = self->pulses.pulses[0].offTime = 1500;
-        self->pulses.restTime = (b != 0 ? t >> 24 : t >> 16) + 50000;
-        if (d != 0) {
+        self->pulses.restTime = (rumbleStrip != 0 ? t >> 24 : t >> 16) + 50000;
+        if (skidding != 0) {
             self->holdFrames = n + 4;
-        } else if (b != 0) {
+        } else if (rumbleStrip != 0) {
             self->holdFrames = n + 5;
-        } else if (c != 0) {
+        } else if (braking != 0) {
             self->holdFrames = 1;
         } else {
             self->holdFrames = 2;
@@ -149,17 +149,17 @@ void carRumbleStop(CarRumble* self) {
 }
 
 // EVIDENCE: a full pulse; LocalPlayer's update asks for it when the car hits the bounds fast. Was func_020a7614.
-void carRumbleOnImpact(CarRumble* self, s32 a) {
+void carRumbleOnImpact(CarRumble* self, s32 strength) {
     if (self->disabled != 0) {
         return;
     }
     if (!getRumblePak()->isInserted()) {
         return;
     }
-    if (a < 0) {
-        a = -a;
+    if (strength < 0) {
+        strength = -strength;
     }
-    if (a < 64) {
+    if (strength < 64) {
         return;
     }
     self->pulses.pulses[0].onTime = self->pulses.pulses[0].offTime = 1500;

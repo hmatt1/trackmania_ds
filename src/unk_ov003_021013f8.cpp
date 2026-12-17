@@ -53,15 +53,15 @@ Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 void copyString(char* dst, const char* src);
 
 // the progression tables' (src/unk_020bc444.cpp)
-void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
-BOOL isLocked(Progression* self, s32 mode, s32 a, s32 b, s32 c);
-void getPuzzleMedalTargets(Progression* t, s32* a, s32* b, s32* c, s32 mode, s32 x, s32 y);
-void getPlatformMedalTargets(Progression* t, u32* a, u32* b, u32* c, s32 mode, s32 x, s32 y);
+void getRequiredMedals(Progression* self, u32* x, u32* y, u32* z, s32 mode, s32 difficulty, s32 challenge, s32 environment);
+BOOL isLocked(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment);
+void getPuzzleMedalTargets(Progression* self, s32* a, s32* b, s32* c, s32 mode, s32 difficulty, s32 challenge);
+void getPlatformMedalTargets(Progression* self, u32* a, u32* b, u32* c, s32 mode, s32 difficulty, s32 challenge);
 
 // the names of the environments, difficulties and ghosts (src/unk_02093890.cpp)
-const char* getEnvironmentShortNameOf(s32 n);
-const char* raceSetupGetDifficultyNameOf(RaceSetup* self, s32 n);
-const char* raceSetupGetMedalName(RaceSetup* self, s32 n);
+const char* getEnvironmentShortNameOf(s32 environment);
+const char* raceSetupGetDifficultyNameOf(RaceSetup* self, s32 difficulty);
+const char* raceSetupGetMedalName(RaceSetup* self, s32 medal);
 
 // menuState's functions (overlay 3, ARM)
 void menuStateSetTrack(MenuState* self, s32 track);
@@ -149,7 +149,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     virtual void onRButton();
     virtual void onSelectionChanged(int itemIndex);
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
     virtual u32 backScreen() = 0;
     virtual u32 itemScreen() { return 0x5b; }
     // REVISIT: declared after vf28 for the order of the ARM copies (vf28's first, as in the ROM).
@@ -226,19 +226,19 @@ void ChallengeSelectScreen::leave(int nextState) {
     FrontEndMenuScreen::leave(nextState);
 }
 
-void ChallengeSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+void ChallengeSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
     MenuState* o = menuState;
     s32 n = getChallengeCount(menuStateGetRaceMode(o), menuStateGetDifficulty(o));
     for (int i = 0; i < n; i++) {
         addChallengeItem(items, i);
     }
-    p->backScreen = backScreen();
-    p->hasBack = 1;
-    p->backFade = 0;
-    p->shownCount = 7;
-    p->firstY = FX32_CONST(7);
-    p->itemStep = FX32_CONST(26);
-    p->wraps = 1;
+    layout->backScreen = backScreen();
+    layout->hasBack = 1;
+    layout->backFade = 0;
+    layout->shownCount = 7;
+    layout->firstY = FX32_CONST(7);
+    layout->itemStep = FX32_CONST(26);
+    layout->wraps = 1;
 }
 
 // EVIDENCE: adds challenge challengeNameIndex's item: its name (getChallengeName), leading to 0x95 when locked, else to itemScreen
@@ -334,8 +334,8 @@ void ChallengeSelectScreen::onSelectionChanged(int itemIndex) {
     silverIcon->setVisible(1);
     goldIcon->setVisible(1);
     bestIcon->setVisible(1);
-    MenuState* o = menuState;
-    if (menuStateGetRaceMode(o) == 8) {
+    MenuState* state = menuState;
+    if (menuStateGetRaceMode(state) == 8) {
         if (challengeTimes[itemIndex].bronzeRetries == 0xff) {
             formatString(buf, 12, "--");
         } else {
@@ -347,7 +347,7 @@ void ChallengeSelectScreen::onSelectionChanged(int itemIndex) {
     if (bronzeText.ptr != 0) {
         bronzeText->setText(buf);
     }
-    if (menuStateGetRaceMode(o) == 8) {
+    if (menuStateGetRaceMode(state) == 8) {
         if (challengeTimes[itemIndex].silverRetries == 0xff) {
             formatString(buf, 12, "--");
         } else {
@@ -359,7 +359,7 @@ void ChallengeSelectScreen::onSelectionChanged(int itemIndex) {
     if (silverText.ptr != 0) {
         silverText->setText(buf);
     }
-    if (menuStateGetRaceMode(o) == 8) {
+    if (menuStateGetRaceMode(state) == 8) {
         if (challengeTimes[itemIndex].goldRetries == 0xff) {
             formatString(buf, 12, "--");
         } else {
@@ -372,34 +372,34 @@ void ChallengeSelectScreen::onSelectionChanged(int itemIndex) {
         goldText->setText(buf);
     }
     int rank;
-    if (menuStateGetRaceMode(o) == 8) {
+    if (menuStateGetRaceMode(state) == 8) {
         if (challengeTimes[itemIndex].bestRetries == 0xff) {
             formatString(buf, 12, "--");
         } else {
             formatString(buf, 12, "%u", challengeTimes[itemIndex].bestRetries);
         }
-        u32 v = challengeTimes[itemIndex].bestRetries;
-        if (v == 0xff) {
+        u32 bestRetries = challengeTimes[itemIndex].bestRetries;
+        if (bestRetries == 0xff) {
             rank = 3;
-        } else if (v <= challengeTimes[itemIndex].goldRetries) {
+        } else if (bestRetries <= challengeTimes[itemIndex].goldRetries) {
             rank = 0;
-        } else if (v <= challengeTimes[itemIndex].silverRetries) {
+        } else if (bestRetries <= challengeTimes[itemIndex].silverRetries) {
             rank = 1;
-        } else if (v <= challengeTimes[itemIndex].bronzeRetries) {
+        } else if (bestRetries <= challengeTimes[itemIndex].bronzeRetries) {
             rank = 2;
         } else {
             rank = 3;
         }
     } else {
         formatTime(challengeTimes[itemIndex].bestTime, buf);
-        s32 t = challengeTimes[itemIndex].bestTime;
-        if (t == 0) {
+        s32 bestTime = challengeTimes[itemIndex].bestTime;
+        if (bestTime == 0) {
             rank = 3;
-        } else if (t < challengeTimes[itemIndex].goldTime) {
+        } else if (bestTime < challengeTimes[itemIndex].goldTime) {
             rank = 0;
-        } else if (t < challengeTimes[itemIndex].silverTime) {
+        } else if (bestTime < challengeTimes[itemIndex].silverTime) {
             rank = 1;
-        } else if (t < challengeTimes[itemIndex].bronzeTime) {
+        } else if (bestTime < challengeTimes[itemIndex].bronzeTime) {
             rank = 2;
         } else {
             rank = 3;
@@ -410,7 +410,7 @@ void ChallengeSelectScreen::onSelectionChanged(int itemIndex) {
     }
     fx32 x;
     fx32 y;
-    if (menuStateGetRaceMode(o) == 8) {
+    if (menuStateGetRaceMode(state) == 8) {
         x = challengeMode8MedalPos.x;
         y = challengeMode8MedalPos.y;
     } else {
@@ -549,15 +549,15 @@ void ChallengeSelectScreen::showLockedMessage() {
     char need[100];
     char msg[255];
     // REVISIT: declared C style in this order for the stack slots (medals before g, as in the ROM).
-    MenuState* o;
+    MenuState* state;
     s32 d;
     const char* level;
     const char* locked;
     const char* medals;
     Progression* g;
     g = progression;
-    o = menuState;
-    d = menuStateGetDifficulty(o);
+    state = menuState;
+    d = menuStateGetDifficulty(state);
     if (d == 0) {
         level = "DifficultyPracticeButton";
     } else if (d == 1) {
@@ -571,8 +571,8 @@ void ChallengeSelectScreen::showLockedMessage() {
     } else if (d == 5) {
         level = "DifficultyInsaneButton";
     }
-    getRequiredMedals(g, &a, &b, &c, menuStateGetRaceMode(o), d, 0, 0);
-    switch (menuStateGetRaceMode(o)) {
+    getRequiredMedals(g, &a, &b, &c, menuStateGetRaceMode(state), d, 0, 0);
+    switch (menuStateGetRaceMode(state)) {
     case 1:
         locked = "LockedRaceMessage";
         break;

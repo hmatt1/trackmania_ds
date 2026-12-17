@@ -40,15 +40,15 @@ void SavedTrackSlots::reset() {
     dirty = 1;
 }
 
-void SavedTrackSlots::load(SaveReader* r) {
+void SavedTrackSlots::load(SaveReader* reader) {
     for (int i = 0; i < 60; i++) {
-        sizes[i] = r->readBits(10);
+        sizes[i] = reader->readBits(10);
     }
 }
 
-void SavedTrackSlots::save(SaveWriter* w) {
+void SavedTrackSlots::save(SaveWriter* writer) {
     for (int i = 0; i < 60; i++) {
-        w->writeBits(sizes[i], 10);
+        writer->writeBits(sizes[i], 10);
     }
 }
 

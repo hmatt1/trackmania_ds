@@ -122,7 +122,7 @@ extern TrackScene* trackScene;
 
 void audioManagerUnloadSounds(AudioManager* self);
 const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
-const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 n);
+const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
 const char* raceSetupGetTimeOfDayName(RaceSetup* self);
 const char* raceSetupGetDifficultyName(RaceSetup* self);
 void trackSceneSetLights(TrackScene* p);
@@ -217,14 +217,14 @@ void NetworkFileTransfer::enter(int prevState) {
     application->switchToOverlay2();
     application->showLoadingScreen(TRUE, 5, 1);
     if (networkLink->isHost()) {
-        RaceSetup* p = raceSetup;
+        RaceSetup* setup = raceSetup;
         state = 1;
         u32 i;
-        sprintf(path, "graphics/tracks/%s/texturebatch.nsbmd", raceSetupGetEnvironmentShortName(p));
+        sprintf(path, "graphics/tracks/%s/texturebatch.nsbmd", raceSetupGetEnvironmentShortName(setup));
         fileList.push_back(std::string(path));
-        sprintf(path, "graphics/sky/%s/sky_%s.nsbmd", raceSetupGetEnvironmentShortName(p), raceSetupGetTimeOfDayName(p));
+        sprintf(path, "graphics/sky/%s/sky_%s.nsbmd", raceSetupGetEnvironmentShortName(setup), raceSetupGetTimeOfDayName(setup));
         fileList.push_back(std::string(path));
-        sprintf(path, "scenes/%s/%s/%d.dcsc", raceSetupGetEnvironmentShortName(p), raceSetupGetDifficultyName(p), p->trackNumber);
+        sprintf(path, "scenes/%s/%s/%d.dcsc", raceSetupGetEnvironmentShortName(setup), raceSetupGetDifficultyName(setup), setup->trackNumber);
         fileList.push_back(std::string(path));
         if (trackLoader == 0) {
             trackLoader = new TrackLoader;
@@ -233,8 +233,8 @@ void NetworkFileTransfer::enter(int prevState) {
             trackPieceCatalog = new TrackPieceCatalog;
         }
         // REVISIT: the ROM reads trackPieceCatalog before it calls raceSetupGetEnvironmentShortName.
-        TrackPieceCatalog* e = trackPieceCatalog;
-        loadLayout(e, raceSetupGetEnvironmentShortName(p));
+        TrackPieceCatalog* catalog = trackPieceCatalog;
+        loadLayout(catalog, raceSetupGetEnvironmentShortName(setup));
         if (cameraManager == 0) {
             cameraManager = new CameraManager;
         }
@@ -245,13 +245,13 @@ void NetworkFileTransfer::enter(int prevState) {
             trackScene = new TrackScene;
         }
         trackSceneSetLights(trackScene);
-        RaceTrack* q = raceTrack;
-        raceTrackLoad(q);
+        RaceTrack* track = raceTrack;
+        raceTrackLoad(track);
         std::vector<TrackFileName> files;
-        s32 n = p->trackNumber;
-        TrackLoader* t = trackLoader;
-        const char* env = raceSetupGetEnvironmentShortName(p);
-        trackLoaderListFiles(t, n, env, raceSetupGetDifficultyName(p), &files, q->pieceCount, q->pieces, q->maxDupIndex);
+        s32 n = setup->trackNumber;
+        TrackLoader* loader = trackLoader;
+        const char* env = raceSetupGetEnvironmentShortName(setup);
+        trackLoaderListFiles(loader, n, env, raceSetupGetDifficultyName(setup), &files, track->pieceCount, track->pieces, track->maxDupIndex);
         for (int j = 0; j < files.size(); j++) {
             std::string s(files[j]);
             s.replace(0, 0, "graphics/");
@@ -266,30 +266,30 @@ void NetworkFileTransfer::enter(int prevState) {
         clearPieces(trackPieceCatalog);
         delete trackPieceCatalog;
         trackPieceCatalog = 0;
-        for (i = 0; i < p->players.size(); i++) {
+        for (i = 0; i < setup->players.size(); i++) {
             char buf[0x100];
-            sprintf(buf, "graphics/cars/%s/%d/lod1.nsbmd", raceSetupGetEnvironmentName(p, p->environment), p->func_at(i).carModel);
+            sprintf(buf, "graphics/cars/%s/%d/lod1.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), setup->func_at(i).carModel);
             fileList.push_back(std::string(buf));
-            sprintf(buf, "graphics/cars/%s/%d/lod3.nsbmd", raceSetupGetEnvironmentName(p, p->environment), p->func_at(i).carModel);
+            sprintf(buf, "graphics/cars/%s/%d/lod3.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), setup->func_at(i).carModel);
             fileList.push_back(std::string(buf));
-            sprintf(buf, "graphics/cars/%s/lwheel.nsbmd", raceSetupGetEnvironmentName(p, p->environment));
+            sprintf(buf, "graphics/cars/%s/lwheel.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment));
             fileList.push_back(std::string(buf));
-            sprintf(buf, "graphics/cars/%s/rwheel.nsbmd", raceSetupGetEnvironmentName(p, p->environment));
+            sprintf(buf, "graphics/cars/%s/rwheel.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment));
             fileList.push_back(std::string(buf));
-            sprintf(buf, "graphics/cars/%s/shadow.nsbmd", raceSetupGetEnvironmentName(p, p->environment));
+            sprintf(buf, "graphics/cars/%s/shadow.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment));
             fileList.push_back(std::string(buf));
-            if (p->environment == 0) {
-                sprintf(buf, "graphics/cars/%s/%d/fl.nsbmd", raceSetupGetEnvironmentName(p, p->environment), p->func_at(i).carModel);
+            if (setup->environment == 0) {
+                sprintf(buf, "graphics/cars/%s/%d/fl.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), setup->func_at(i).carModel);
                 fileList.push_back(std::string(buf));
-                sprintf(buf, "graphics/cars/%s/%d/fr.nsbmd", raceSetupGetEnvironmentName(p, p->environment), p->func_at(i).carModel);
+                sprintf(buf, "graphics/cars/%s/%d/fr.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), setup->func_at(i).carModel);
                 fileList.push_back(std::string(buf));
-                sprintf(buf, "graphics/cars/%s/%d/rl.nsbmd", raceSetupGetEnvironmentName(p, p->environment), p->func_at(i).carModel);
+                sprintf(buf, "graphics/cars/%s/%d/rl.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), setup->func_at(i).carModel);
                 fileList.push_back(std::string(buf));
-                sprintf(buf, "graphics/cars/%s/%d/rr.nsbmd", raceSetupGetEnvironmentName(p, p->environment), p->func_at(i).carModel);
+                sprintf(buf, "graphics/cars/%s/%d/rr.nsbmd", raceSetupGetEnvironmentName(setup, setup->environment), setup->func_at(i).carModel);
                 fileList.push_back(std::string(buf));
             }
         }
-        if (p->environment == 0) {
+        if (setup->environment == 0) {
             fileList.push_back(std::string("graphics/tracks/sta/stadiumside.nsbmd"));
             fileList.push_back(std::string("graphics/tracks/sta/stadiumscreen.nsbmd"));
             fileList.push_back(std::string("graphics/misc/stadiumgrass/stadiumgrass.nsbmd"));
@@ -387,8 +387,8 @@ void NetworkFileTransfer::update(int frames) {
         switchMode(0, 0x3c, 0);
     }
     // REVISIT: the ROM reads graphicsManager before it calls vf30; written in one expression it reads it after.
-    GraphicsManagerBase* g = graphicsManager;
-    g->setLoadingSpriteCell(1, wirelessLayer->getLinkLevel() + 10);
+    GraphicsManagerBase* gfx = graphicsManager;
+    gfx->setLoadingSpriteCell(1, wirelessLayer->getLinkLevel() + 10);
 }
 
 void NetworkFileTransfer::leave(int nextState) {

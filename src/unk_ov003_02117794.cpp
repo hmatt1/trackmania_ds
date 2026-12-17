@@ -32,8 +32,8 @@ Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 void saveScreenStart(int a, int b, int c, int d);
-void func_020af8b4(Profile* p, u8 v);
-void profileSetName(Profile* self, const char* s);
+void func_020af8b4(Profile* self, u8 v);
+void profileSetName(Profile* self, const char* name);
 }
 
 // ---- the unit ----
@@ -58,7 +58,7 @@ struct DeleteDataScreen : FrontEndMenuScreen {
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankBottom_1bit"; }
     virtual BOOL onItemChosen(int itemIndex);
     virtual BOOL onBack();
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
 };
 
 #include <nitro/codereset.h>
@@ -86,22 +86,22 @@ void DeleteDataScreen::enter(int prevState) {
     FrontEndMenuScreen::enter(prevState);
 }
 
-void DeleteDataScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+void DeleteDataScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
     items->push_back(FrontEndMenuItem("DeleteDataNo", backScreen, 0, 0, 0, 0));
     if (askedOnce != 0) {
         items->push_back(FrontEndMenuItem("DeleteDataYes", backScreen, 0, 0, 0, 0));
     } else {
         items->push_back(FrontEndMenuItem("DeleteDataYes", 0xd, 0, 0, 0, 0));
     }
-    p->itemTextX = FX32_CONST(150);
-    p->itemTextY = FX32_CONST(11);
-    p->backScreen = backScreen;
-    p->hasBack = 1;
-    p->backFade = 0;
-    p->shownCount = 2;
-    p->firstY = FX32_CONST(106);
-    p->itemStep = FX32_CONST(26);
-    p->wraps = 1;
+    layout->itemTextX = FX32_CONST(150);
+    layout->itemTextY = FX32_CONST(11);
+    layout->backScreen = backScreen;
+    layout->hasBack = 1;
+    layout->backFade = 0;
+    layout->shownCount = 2;
+    layout->firstY = FX32_CONST(106);
+    layout->itemStep = FX32_CONST(26);
+    layout->wraps = 1;
 }
 
 void DeleteDataScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {

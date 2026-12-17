@@ -135,8 +135,8 @@ EditorTestDrive::EditorTestDrive() : RaceState(0x98) {
 
 EditorTestDrive::~EditorTestDrive() {}
 
-void EditorTestDrive::restart(BOOL arg) {
-    RaceState::restart(arg);
+void EditorTestDrive::restart(BOOL toStart) {
+    RaceState::restart(toStart);
     if (hasStart) {
         VecFx32 pos;
         pos.x = startPos.x;

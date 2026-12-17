@@ -84,15 +84,15 @@ struct NetworkPanel {
     void destroy();             // EVIDENCE: lets go of everything (the destructor). Was func_020c6468.
     void resetBestTimes();      // EVIDENCE: bestTimes = 0 (NetworkRace::restart). Was func_020c6438.
     void update();              // EVIDENCE: raceHudUpdate; bestTimes into bestTimers. Was func_020c63b4.
-    s32 getBestTime(int i);     // EVIDENCE: returns bestTimes[i]. Was func_020c63a8.
-    void setBestTime(int i, s32 v);  // EVIDENCE: NetworkRace::update, a player's better finish time. Was func_020c639c.
+    s32 getBestTime(int player);     // EVIDENCE: returns bestTimes[i]. Was func_020c63a8.
+    void setBestTime(int player, s32 time);  // EVIDENCE: NetworkRace::update, a player's better finish time. Was func_020c639c.
     void setTimeLeft(s32 limitValue);    // EVIDENCE: NetworkRace::update passes its time left (timeLeft). Was func_020c6374.
     void setScore(s32 score_);       // EVIDENCE: the local player's points (networkGame->points[...]). Was func_020c62fc.
     void show();                // EVIDENCE: raceHudShowBottom. Was func_020c6260.
     void hide();                // EVIDENCE: raceHudHideBottom. Was func_020c6168.
     void showRetired();         // EVIDENCE: shows retiredText (NetworkRace::retire). Was func_020c6140.
     void setFinished(u8 finished_);     // EVIDENCE: shows completeText and waitText; NetworkRace passes 1 at the finish. Was func_020c60c8.
-    void setEndCountdown(fx32 v);  // EVIDENCE: the two digits of NetworkRace's 15-second countdown (endCountdown) after a
+    void setEndCountdown(fx32 time);  // EVIDENCE: the two digits of NetworkRace's 15-second countdown (endCountdown) after a
                                    //   player's finish. Was func_020c6010.
 
     void setLimit(s32 limitValue_) {
@@ -124,8 +124,8 @@ static inline const char* Unk_020c6010_text(const char* name) {
 // REVISIT: the font set read through an inline getter: its value then takes the last spill slot (sp+44), as in the
 // ROM's create (0x020c6694); read directly it is slotted with the declared locals.
 static inline UiFactory* Unk_020c6010_fonts() { return uiFactory; }
-static inline s32 Unk_020c6010_width(const Unk_Ptr<Font>& f, const char* s) {
-    return getTextWidth(f.ptr, s);
+static inline s32 Unk_020c6010_width(const Unk_Ptr<Font>& font, const char* text) {
+    return getTextWidth(font.ptr, text);
 }
 
 NetworkPanel::NetworkPanel() {
@@ -256,12 +256,12 @@ void NetworkPanel::update() {
     }
 }
 
-s32 NetworkPanel::getBestTime(int i) {
-    return bestTimes[i];
+s32 NetworkPanel::getBestTime(int player) {
+    return bestTimes[player];
 }
 
-void NetworkPanel::setBestTime(int i, s32 v) {
-    bestTimes[i] = v;
+void NetworkPanel::setBestTime(int player, s32 time) {
+    bestTimes[player] = time;
 }
 
 void NetworkPanel::setTimeLeft(s32 limitValue) {
@@ -335,8 +335,8 @@ void NetworkPanel::setFinished(u8 finished_) {
     }
 }
 
-void NetworkPanel::setEndCountdown(fx32 v) {
-    s32 n = v >> FX32_SHIFT;
+void NetworkPanel::setEndCountdown(fx32 time) {
+    s32 n = time >> FX32_SHIFT;
     if (countdownDigits[0].ptr != 0) {
         s32 tens = n / 10;
         countdownDigits[0]->setCell(tens);

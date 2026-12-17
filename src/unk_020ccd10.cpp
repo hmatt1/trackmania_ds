@@ -35,7 +35,7 @@ struct NameAlreadyUsedScreen : MenuScreen {
     NameAlreadyUsedScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~NameAlreadyUsedScreen() {}
-    virtual void makeItems(MenuItems* items, MenuItemLayout* p) {}
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout) {}
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }

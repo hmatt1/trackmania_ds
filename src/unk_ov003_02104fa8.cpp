@@ -39,12 +39,12 @@ struct MultiCardPlayMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
 };
 
 MultiCardPlayMenuScreen::MultiCardPlayMenuScreen() : FrontEndMenuScreen(0x36) {}
 
-void MultiCardPlayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+void MultiCardPlayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
     items->push_back(FrontEndMenuItem("ButtonCreateGame", 0x35, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ButtonJoinGame", 0x35, 0, 0, 0, 0));
     for (int i = 0; i < items->size(); i++) {
@@ -55,13 +55,13 @@ void MultiCardPlayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIt
         (*items)[i].sprite = 1;
     }
     TextTable* t = textTable;
-    p->title = textTableFindId(t, "MultiCardTitle");
-    p->backScreen = 0x34;
-    p->hasBack = 1;
-    p->backFade = 0;
-    p->wraps = 1;
-    p->firstY = FX32_CONST(7);
-    p->itemStep = FX32_CONST(26);
+    layout->title = textTableFindId(t, "MultiCardTitle");
+    layout->backScreen = 0x34;
+    layout->hasBack = 1;
+    layout->backFade = 0;
+    layout->wraps = 1;
+    layout->firstY = FX32_CONST(7);
+    layout->itemStep = FX32_CONST(26);
 }
 
 BOOL MultiCardPlayMenuScreen::onItemChosen(int itemIndex) {

@@ -39,7 +39,7 @@ struct Unk_020c45f8_Piece;
 extern "C" {
 extern EditorUi* editorUi;
 extern RaceTrackView* raceTrack;
-void editorUiBlinkMeter(EditorUi* self, int arg);
+void editorUiBlinkMeter(EditorUi* self, int frames);
 void editorUiShowHelp(EditorUi* self, int help, int force);
 Unk_020c45f8_Piece* raceTrackGetStart(RaceTrackView* self);
 u32 raceTrackCountStarts(RaceTrackView* self);
@@ -76,7 +76,7 @@ struct TrackCheckScreen : MenuScreen {
     virtual ~TrackCheckScreen() {}
     virtual void enter(int prevState);
     virtual void onConfirmNoItem();
-    virtual void makeItems(MenuItems* items, MenuItemLayout* p) {}
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout) {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
     virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);

@@ -78,12 +78,12 @@ struct NetworkBarriers {
     std::vector<RefPtr<NetworkBarrier> > unk_00;
 
     NetworkBarriers();
-    void create(int i);  // EVIDENCE: new NetworkBarrier(i). Was func_02041a08.
-    void reset(int i);  // EVIDENCE: NetworkBarrier::reset. Was func_020419f4.
-    BOOL exists(int i);  // EVIDENCE: whether entry i was created. Was func_020419dc.
-    BOOL onMessage(int i, void* msg, u32 from);  // EVIDENCE: NetworkBarrier::onMessage. Was func_020419c0.
-    void start(int i);  // EVIDENCE: NetworkBarrier::start. Was func_020419ac.
-    u8 update(int i);  // EVIDENCE: NetworkBarrier::update. Was func_02041998.
+    void create(int barrier);  // EVIDENCE: new NetworkBarrier(i). Was func_02041a08.
+    void reset(int barrier);  // EVIDENCE: NetworkBarrier::reset. Was func_020419f4.
+    BOOL exists(int barrier);  // EVIDENCE: whether entry i was created. Was func_020419dc.
+    BOOL onMessage(int barrier, void* msg, u32 from);  // EVIDENCE: NetworkBarrier::onMessage. Was func_020419c0.
+    void start(int barrier);  // EVIDENCE: NetworkBarrier::start. Was func_020419ac.
+    u8 update(int barrier);  // EVIDENCE: NetworkBarrier::update. Was func_02041998.
 };
 
 #endif

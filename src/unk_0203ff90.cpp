@@ -62,7 +62,7 @@ CameraTargetView* getPlayerCarMatrix(PlayerView* self);
 void networkPlayerUpdate(PlayerView* self, u32 n);
 void networkPlayerPark(PlayerView* self);
 void raceSetupSetPlayerCar(RaceSetup* self, u32 playerIndex, s32 environment, u32 carModel);
-void raceSetupAddPlayer(RaceSetup* self, int a, u32 b, u32 c, int d);
+void raceSetupAddPlayer(RaceSetup* self, int kind, u32 environment, u32 carModel, int ghostIndex);
 }
 
 // Message 4: one player's state.
@@ -182,13 +182,13 @@ void NetworkGame::reset() {
     barriers.reset(6);
 }
 
-void NetworkGame::setPlayerName(int i, const char* name) {
-    memset(names[i].unk_00, 0, 10);
-    copyString(names[i].unk_00, name);
+void NetworkGame::setPlayerName(int player, const char* name) {
+    memset(names[player].unk_00, 0, 10);
+    copyString(names[player].unk_00, name);
 }
 
-NetworkPlayerName* NetworkGame::getPlayerName(int i) {
-    return &names[i];
+NetworkPlayerName* NetworkGame::getPlayerName(int player) {
+    return &names[player];
 }
 
 void NetworkGame::setLocalPlayer(u32 localPlayer_) {
@@ -250,13 +250,13 @@ void NetworkGame::receiveMessages(u32 count) {
     }
 }
 
-void NetworkGame::sendUpdate(u32 n) {
-    if (n > 1) {
+void NetworkGame::sendUpdate(u32 frames) {
+    if (frames > 1) {
         frameSkipped = 1;
     }
-    frameCount += n;
+    frameCount += frames;
     if (networkLink->useWifi == 0) {
-        sendStates(n);
+        sendStates(frames);
     }
 }
 
@@ -271,7 +271,7 @@ static PackedPlayerState* copyPlayerState(PackedPlayerState* dst, const PackedPl
 }
 #pragma auto_inline reset
 
-void NetworkGame::sendStates(u32 n) {
+void NetworkGame::sendStates(u32 frames) {
     checkPlayersLeft();
     checkPlayersDone();
     PlayerManager* players = playerManager;
@@ -288,44 +288,44 @@ void NetworkGame::sendStates(u32 n) {
         copyPlayerState(&msg.states[3], &playerStates[3]);
         msg.playerMask = playerMask;
         msg.updatedMask = updatedMask;
-        if (n == 1) {
+        if (frames == 1) {
             net->send(&msg, sizeof(msg), 1);
             frameSkipped = 0;
             updatedMask = 0;
         }
     } else {
         PlayerStateMessage msg;
-        PlayerView* p = playerManagerGetLocalPlayer(players);
-        const VecFx32& v1 = getPlayerCarMatrix(p)->row2;
-        const VecFx32& v0 = getPlayerCarMatrix(p)->row1;
+        PlayerView* local = playerManagerGetLocalPlayer(players);
+        const VecFx32& v1 = getPlayerCarMatrix(local)->row2;
+        const VecFx32& v0 = getPlayerCarMatrix(local)->row1;
         msg.state.directions.unk_00 = (v0.x & 0xffff) | ((v0.y & 0xffff) << 16);
         msg.state.directions.unk_04 = (v0.z & 0xffff) | ((v1.x & 0xffff) << 16);
         msg.state.directions.unk_08 = (v1.y & 0xffff) | ((v1.z & 0xffff) << 16);
-        const VecFx32& pos = getPlayerCarMatrix(p)->position;
+        const VecFx32& pos = getPlayerCarMatrix(local)->position;
         msg.state.posX = pos.x;
         msg.state.posY = pos.y;
         msg.state.posZ = pos.z;
         msg.state.flags = frameCount & 0xff;
-        msg.state.flags |= p->done ? 0x10000 : 0;
+        msg.state.flags |= local->done ? 0x10000 : 0;
         msg.state.flags |= frameSkipped ? 0x800000 : 0;
-        msg.state.flags |= p->car->braking ? 0x8000000 : 0;
-        msg.state.flags |= p->car->reversing ? 0x10000000 : 0;
+        msg.state.flags |= local->car->braking ? 0x8000000 : 0;
+        msg.state.flags |= local->car->reversing ? 0x10000000 : 0;
         if (paused) {
             msg.state.flags |= 0x40000;
         }
-        u32 s = p->finishTime >> 5;
+        u32 s = local->finishTime >> 5;
         msg.state.flags |= (s & 0x10000) << 1;
         msg.state.finishTimeLow = s;
-        s32 v = p->car->wheelStep;
-        if (v > 0x3ff) {
-            v = 0x3ff;
+        s32 wheelStep = local->car->wheelStep;
+        if (wheelStep > 0x3ff) {
+            wheelStep = 0x3ff;
         }
-        if (v < -0x3ff) {
-            v = -0x3ff;
+        if (wheelStep < -0x3ff) {
+            wheelStep = -0x3ff;
         }
-        v = (v >> 4) & 0x7f;
-        msg.state.flags |= v << 8;
-        if (n == 1) {
+        wheelStep = (wheelStep >> 4) & 0x7f;
+        msg.state.flags |= wheelStep << 8;
+        if (frames == 1) {
             net->send(&msg, sizeof(msg), 1);
             frameSkipped = 0;
             updatedMask = 0;
@@ -353,7 +353,7 @@ void NetworkGame::sendStates(u32 n) {
     }
 }
 
-void NetworkGame::storePlayerState(u32 playerIndex, PlayerView* p) {
+void NetworkGame::storePlayerState(u32 playerIndex, PlayerView* player) {
     BOOL clear;
     BOOL first;
     const VecFx32* v1;
@@ -365,25 +365,25 @@ void NetworkGame::storePlayerState(u32 playerIndex, PlayerView* p) {
     if (!first && !clear) {
         return;
     }
-    v1 = &getPlayerCarMatrix(p)->row2;
-    v0 = &getPlayerCarMatrix(p)->row1;
+    v1 = &getPlayerCarMatrix(player)->row2;
+    v0 = &getPlayerCarMatrix(player)->row1;
     playerStates[playerIndex].directions.unk_00 = (v0->x & 0xffff) | ((v0->y & 0xffff) << 16);
     playerStates[playerIndex].directions.unk_04 = (v0->z & 0xffff) | ((v1->x & 0xffff) << 16);
     playerStates[playerIndex].directions.unk_08 = (v1->y & 0xffff) | ((v1->z & 0xffff) << 16);
-    const VecFx32& pos = getPlayerCarMatrix(p)->position;
+    const VecFx32& pos = getPlayerCarMatrix(player)->position;
     playerStates[playerIndex].posX = pos.x;
     playerStates[playerIndex].posY = pos.y;
     playerStates[playerIndex].posZ = pos.z;
     playerStates[playerIndex].flags = frameCount & 0xff;
-    playerStates[playerIndex].flags |= p->done ? 0x10000 : 0;
+    playerStates[playerIndex].flags |= player->done ? 0x10000 : 0;
     playerStates[playerIndex].flags |= frameSkipped ? 0x800000 : 0;
-    playerStates[playerIndex].flags |= (p->unk_58 & 7) << 24;
-    playerStates[playerIndex].flags |= p->car->braking ? 0x8000000 : 0;
-    playerStates[playerIndex].flags |= p->car->reversing ? 0x10000000 : 0;
-    u32 s = p->finishTime >> 5;
+    playerStates[playerIndex].flags |= (player->unk_58 & 7) << 24;
+    playerStates[playerIndex].flags |= player->car->braking ? 0x8000000 : 0;
+    playerStates[playerIndex].flags |= player->car->reversing ? 0x10000000 : 0;
+    u32 s = player->finishTime >> 5;
     playerStates[playerIndex].flags |= (s & 0x10000) << 1;
     playerStates[playerIndex].finishTimeLow = s;
-    s32 v = p->car->wheelStep;
+    s32 v = player->car->wheelStep;
     if (v > 0x3ff) {
         v = 0x3ff;
     }
@@ -407,8 +407,8 @@ void NetworkGame::storePlayerState(u32 playerIndex, PlayerView* p) {
     updatedMask |= bit;
 }
 
-BOOL NetworkGame::onAllStates(void* m, u32 from) {
-    AllStatesMessage* msg = (AllStatesMessage*)m;
+BOOL NetworkGame::onAllStates(void* message, u32 from) {
+    AllStatesMessage* msg = (AllStatesMessage*)message;
     playerMask = msg->playerMask;
     for (u32 i = 0; i < 4; i++) {
         if ((msg->updatedMask & (1 << i)) && ((1 << i) & remotePlayerMask)) {
@@ -425,8 +425,8 @@ BOOL NetworkGame::onAllStates(void* m, u32 from) {
     return TRUE;
 }
 
-BOOL NetworkGame::onPlayerState(void* m, u32 from) {
-    PlayerStateMessage* msg = (PlayerStateMessage*)m;
+BOOL NetworkGame::onPlayerState(void* message, u32 from) {
+    PlayerStateMessage* msg = (PlayerStateMessage*)message;
     u32 bit = 1 << from;
     if (bit & remotePlayerMask) {
         networkPlayerReceiveState(playerManager->players[from], &msg->state);
@@ -565,8 +565,8 @@ void NetworkGame::checkPlayersLeft() {
     }
 }
 
-BOOL NetworkGame::onSyncPlayerState(void* m, u32 from) {
-    PlayerStateMessage* msg = (PlayerStateMessage*)m;
+BOOL NetworkGame::onSyncPlayerState(void* message, u32 from) {
+    PlayerStateMessage* msg = (PlayerStateMessage*)message;
     PlayerView* p = playerManager->players[from];
     u32 bit = 1 << from;
     if (bit & remotePlayerMask) {

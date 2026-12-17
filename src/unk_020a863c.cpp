@@ -39,7 +39,7 @@ struct RaceSetup {
 
 extern "C" {
 extern RaceSetup* raceSetup;
-const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 n);
+const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
 }
 
 // src/unk_020a58ac.h's object (0x3fc bytes); only what this file uses (that header's FxVec3 differs from
@@ -178,94 +178,94 @@ void VehicleConfig::loadParams() {
             }
         }
         if (found) {
-            CarParams c;
+            CarParams params;
             LuaRef front = car.get("FrontWheel");
-            c.frontWheel.x = front.getNumber(0);
-            c.frontWheel.y = front.getNumber(1);
-            c.frontWheel.z = front.getNumber(2);
+            params.frontWheel.x = front.getNumber(0);
+            params.frontWheel.y = front.getNumber(1);
+            params.frontWheel.z = front.getNumber(2);
             LuaRef rear = car.get("RearWheel");
-            c.rearWheel.x = rear.getNumber(0);
-            c.rearWheel.y = rear.getNumber(1);
-            c.rearWheel.z = rear.getNumber(2);
-            c.frontRadius = car.getNumber("FrontRadius");
-            c.rearRadius = car.getNumber("RearRadius");
-            c.sideFriction = car.getNumber("SideFriction");
-            c.steerEffectSpeedFraction1 = car.getNumber("SteerEffectSpeedFraction1");
-            c.steerEffectSpeedFraction2 = car.getNumber("SteerEffectSpeedFraction2");
-            c.steerWhenSlow = car.getNumber("SteerWhenSlow");
-            c.steerWhenFast = car.getNumber("SteerWhenFast");
-            c.steerSpeedMultiplier = car.getNumber("SteerSpeedMultiplier");
-            c.suspensionForceLinearY = car.getNumber("SuspensionForceLinearY");
-            c.suspensionForceLinearXZ = car.getNumber("SuspensionForceLinearXZ");
-            c.suspensionFrictionLinear = car.getNumber("SuspensionFrictionLinear");
-            c.suspensionForceRoll = car.getNumber("SuspensionForceRoll");
-            c.suspensionForcePitch = car.getNumber("SuspensionForcePitch");
-            c.angularFrictionYAir = car.getNumber("AngularFrictionYAir");
-            c.angularFrictionYGround = car.getNumber("AngularFrictionYGround");
-            c.angularFrictionYHandbrake = car.getNumber("AngularFrictionYHandbrake");
-            c.angularFrictionXZAir = car.getNumber("AngularFrictionXZAir");
-            c.angularFrictionXZGround = car.getNumber("AngularFrictionXZGround");
+            params.rearWheel.x = rear.getNumber(0);
+            params.rearWheel.y = rear.getNumber(1);
+            params.rearWheel.z = rear.getNumber(2);
+            params.frontRadius = car.getNumber("FrontRadius");
+            params.rearRadius = car.getNumber("RearRadius");
+            params.sideFriction = car.getNumber("SideFriction");
+            params.steerEffectSpeedFraction1 = car.getNumber("SteerEffectSpeedFraction1");
+            params.steerEffectSpeedFraction2 = car.getNumber("SteerEffectSpeedFraction2");
+            params.steerWhenSlow = car.getNumber("SteerWhenSlow");
+            params.steerWhenFast = car.getNumber("SteerWhenFast");
+            params.steerSpeedMultiplier = car.getNumber("SteerSpeedMultiplier");
+            params.suspensionForceLinearY = car.getNumber("SuspensionForceLinearY");
+            params.suspensionForceLinearXZ = car.getNumber("SuspensionForceLinearXZ");
+            params.suspensionFrictionLinear = car.getNumber("SuspensionFrictionLinear");
+            params.suspensionForceRoll = car.getNumber("SuspensionForceRoll");
+            params.suspensionForcePitch = car.getNumber("SuspensionForcePitch");
+            params.angularFrictionYAir = car.getNumber("AngularFrictionYAir");
+            params.angularFrictionYGround = car.getNumber("AngularFrictionYGround");
+            params.angularFrictionYHandbrake = car.getNumber("AngularFrictionYHandbrake");
+            params.angularFrictionXZAir = car.getNumber("AngularFrictionXZAir");
+            params.angularFrictionXZGround = car.getNumber("AngularFrictionXZGround");
             if (overrideElasticity != 0) {
-                c.collisionElasticity = elasticityOverride;
+                params.collisionElasticity = elasticityOverride;
             } else {
-                c.collisionElasticity = car.getNumber("CollisionElasticity");
+                params.collisionElasticity = car.getNumber("CollisionElasticity");
             }
-            c.selfRightingTorque = car.getNumber("SelfRightingTorque");
-            c.handbrakeFriction = car.getNumber("HandbrakeFriction");
-            c.brakeFriction = car.getNumber("BrakeFriction");
-            c.normalDrivingFriction = car.getNumber("NormalDrivingFriction");
-            c.wheelTravelPhys = car.getNumber("WheelTravelPhys");
-            c.wheelTravelVisualMin = car.getNumber("WheelTravelVisualMin");
-            c.wheelTravelVisualMax = car.getNumber("WheelTravelVisualMax");
-            c.useSpringSteering = car.getBool("UseSpringSteering");
-            c.steerRate = car.getNumber("SteerRate");
-            c.steerSpring = car.getNumber("SteerSpring");
-            c.steerFriction = car.getNumber("SteerFriction");
-            c.steerBrakeFriction = car.getNumber("SteerBrakeFriction");
-            c.steerBrakeFrictionLow = car.getNumber("SteerBrakeFrictionLow");
-            c.steerBrakeFrictionHigh = car.getNumber("SteerBrakeFrictionHigh");
-            c.steerBrakeRamp = car.getNumber("SteerBrakeRamp");
-            c.torqueEngineBraking = car.getNumber("TorqueEngineBraking");
-            c.rpmMin = car.getNumber("RpmMin");
-            c.rpmMax = car.getNumber("RpmMax");
-            c.rpmFullEngineBraking = car.getNumber("RpmFullEngineBraking");
-            c.rpmAutoUpshift = car.getNumber("RpmAutoUpshift");
-            c.fallingRpmFriction = car.getNumber("FallingRpmFriction");
-            c.driftForwardMultiplier = car.getNumber("DriftForwardMultiplier");
-            c.driftEnergyDecay = car.getNumber("DriftEnergyDecay");
-            c.powerSlideIncrement = car.getNumber("PowerSlideIncrement");
-            c.powerSlideDecrement = car.getNumber("PowerSlideDecrement");
+            params.selfRightingTorque = car.getNumber("SelfRightingTorque");
+            params.handbrakeFriction = car.getNumber("HandbrakeFriction");
+            params.brakeFriction = car.getNumber("BrakeFriction");
+            params.normalDrivingFriction = car.getNumber("NormalDrivingFriction");
+            params.wheelTravelPhys = car.getNumber("WheelTravelPhys");
+            params.wheelTravelVisualMin = car.getNumber("WheelTravelVisualMin");
+            params.wheelTravelVisualMax = car.getNumber("WheelTravelVisualMax");
+            params.useSpringSteering = car.getBool("UseSpringSteering");
+            params.steerRate = car.getNumber("SteerRate");
+            params.steerSpring = car.getNumber("SteerSpring");
+            params.steerFriction = car.getNumber("SteerFriction");
+            params.steerBrakeFriction = car.getNumber("SteerBrakeFriction");
+            params.steerBrakeFrictionLow = car.getNumber("SteerBrakeFrictionLow");
+            params.steerBrakeFrictionHigh = car.getNumber("SteerBrakeFrictionHigh");
+            params.steerBrakeRamp = car.getNumber("SteerBrakeRamp");
+            params.torqueEngineBraking = car.getNumber("TorqueEngineBraking");
+            params.rpmMin = car.getNumber("RpmMin");
+            params.rpmMax = car.getNumber("RpmMax");
+            params.rpmFullEngineBraking = car.getNumber("RpmFullEngineBraking");
+            params.rpmAutoUpshift = car.getNumber("RpmAutoUpshift");
+            params.fallingRpmFriction = car.getNumber("FallingRpmFriction");
+            params.driftForwardMultiplier = car.getNumber("DriftForwardMultiplier");
+            params.driftEnergyDecay = car.getNumber("DriftEnergyDecay");
+            params.powerSlideIncrement = car.getNumber("PowerSlideIncrement");
+            params.powerSlideDecrement = car.getNumber("PowerSlideDecrement");
             LuaRef gears = car.get("Gears");
-            c.numGears = gears.count() - 1;
-            for (int i = 1; i < c.numGears + 1; i++) {
+            params.numGears = gears.count() - 1;
+            for (int i = 1; i < params.numGears + 1; i++) {
                 LuaRef gear = gears.get(i);
                 fx32 speed = FX_Div(gear.getNumber(0), 0x23cb);
-                c.gearSpeed[i - 1] = speed;
-                c.gearTime[i - 1] = gear.getNumber(1);
+                params.gearSpeed[i - 1] = speed;
+                params.gearTime[i - 1] = gear.getNumber(1);
             }
             LuaRef reverse = gears.get(0);
-            c.reverseSpeed = FX_Div(reverse.getNumber(0), 0x23cb);
-            c.reverseTime = reverse.getNumber(1);
-            c.gearUpShiftDelay = car.getNumber("GearUpShiftDelay");
-            c.slipstreamBoost = car.getNumber("SlipstreamBoost");
+            params.reverseSpeed = FX_Div(reverse.getNumber(0), 0x23cb);
+            params.reverseTime = reverse.getNumber(1);
+            params.gearUpShiftDelay = car.getNumber("GearUpShiftDelay");
+            params.slipstreamBoost = car.getNumber("SlipstreamBoost");
             LuaRef chassisFront = car.get("ChassisExtentRightFront");
-            c.chassisExtentRightFront.x = chassisFront.getNumber(0);
-            c.chassisExtentRightFront.y = chassisFront.getNumber(1);
-            c.chassisExtentRightFront.z = chassisFront.getNumber(2);
+            params.chassisExtentRightFront.x = chassisFront.getNumber(0);
+            params.chassisExtentRightFront.y = chassisFront.getNumber(1);
+            params.chassisExtentRightFront.z = chassisFront.getNumber(2);
             LuaRef chassisRear = car.get("ChassisExtentRightRear");
-            c.chassisExtentRightRear.x = chassisRear.getNumber(0);
-            c.chassisExtentRightRear.y = chassisRear.getNumber(1);
-            c.chassisExtentRightRear.z = chassisRear.getNumber(2);
-            c.bodyRollMultiplier = car.getNumber("BodyRollMultiplier");
-            c.bodyRollMax = car.getNumber("BodyRollMax");
-            c.centreOfGravityInZ = car.getNumber("CentreOfGravityInZ");
-            c.speedBoostTorque = car.getNumber("SpeedBoostTorque");
-            c.speedTrapTorque = car.getNumber("SpeedTrapTorque");
-            c.airBrakeFactor = car.getNumber("AirBrakeFactor");
-            c.airDragFactor = car.getNumber("AirDragFactor");
-            c.airTurnFactor = car.getNumber("AirTurnFactor");
-            c.airTurnDecay = car.getNumber("AirTurnDecay");
-            carParams.push_back(c);
+            params.chassisExtentRightRear.x = chassisRear.getNumber(0);
+            params.chassisExtentRightRear.y = chassisRear.getNumber(1);
+            params.chassisExtentRightRear.z = chassisRear.getNumber(2);
+            params.bodyRollMultiplier = car.getNumber("BodyRollMultiplier");
+            params.bodyRollMax = car.getNumber("BodyRollMax");
+            params.centreOfGravityInZ = car.getNumber("CentreOfGravityInZ");
+            params.speedBoostTorque = car.getNumber("SpeedBoostTorque");
+            params.speedTrapTorque = car.getNumber("SpeedTrapTorque");
+            params.airBrakeFactor = car.getNumber("AirBrakeFactor");
+            params.airDragFactor = car.getNumber("AirDragFactor");
+            params.airTurnFactor = car.getNumber("AirTurnFactor");
+            params.airTurnDecay = car.getNumber("AirTurnDecay");
+            carParams.push_back(params);
             carNames.push_back(name);
             carIndices[name] = carParams.size() - 1;
         }
@@ -281,16 +281,16 @@ void VehicleConfig::loadParams() {
     surfaces["Dirt"] = SURFACE_DIRT;
     surfaces["Wood"] = SURFACE_WOOD;
     for (LuaRef key = surfaceTable.first(); !key.isNilType(); key = surfaceTable.next(key)) {
-        LuaRef v = surfaceTable.get(key);
+        LuaRef surface = surfaceTable.get(key);
         std::map<std::string, SurfaceType>::iterator it = surfaces.find(std::string(key.toString()));
         if (it != surfaces.end()) {
             int i = it->second;
-            surfaceParams[i].sideFriction = v.getNumber("SideFriction");
-            surfaceParams[i].steerWhenFast = v.getNumber("SteerWhenFast");
-            surfaceParams[i].steerWhenSlow = v.getNumber("SteerWhenSlow");
-            surfaceParams[i].angularFrictionYGround = v.getNumber("AngularFrictionYGround");
-            surfaceParams[i].normalDrivingFriction = v.getNumber("NormalDrivingFriction");
-            surfaceParams[i].sideFriction = v.getNumber("SideFriction");
+            surfaceParams[i].sideFriction = surface.getNumber("SideFriction");
+            surfaceParams[i].steerWhenFast = surface.getNumber("SteerWhenFast");
+            surfaceParams[i].steerWhenSlow = surface.getNumber("SteerWhenSlow");
+            surfaceParams[i].angularFrictionYGround = surface.getNumber("AngularFrictionYGround");
+            surfaceParams[i].normalDrivingFriction = surface.getNumber("NormalDrivingFriction");
+            surfaceParams[i].sideFriction = surface.getNumber("SideFriction");
             surfaceParams[i].loaded = 1;
         }
     }

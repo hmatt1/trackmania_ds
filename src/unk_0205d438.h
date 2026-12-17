@@ -80,13 +80,13 @@ struct CollisionShape : virtual RefCounted {
     std::vector<ShapeMaterial> materials;
 
     // The constructors are src/unk_0205e334.cpp's (inlined into its derived classes' base constructors there).
-    CollisionShape(u32 t, u32 m) : type(t), mask(m), unk_0C(0) { MTX_Identity43(&matrix); }
+    CollisionShape(u32 type_, u32 mask_) : type(type_), mask(mask_), unk_0C(0) { MTX_Identity43(&matrix); }
 
     // EVIDENCE: the segment against the shape; the hit's distance, point, normal, surface and shape when hit is not 0
     //   (each override). Was vf0.
     virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit) = 0;
     // EVIDENCE: the sphere's |p - centre| <= radius, the box's three projections within the half sizes. Was vf1.
-    virtual BOOL containsPoint(const VecFx32* p) = 0;
+    virtual BOOL containsPoint(const VecFx32* point) = 0;
     // EVIDENCE: copies the matrix into `matrix`; the sphere and box take their centre (and axes) from it. Was vf2.
     virtual void setMatrix(MtxFx43* m) {
         MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
@@ -95,9 +95,9 @@ struct CollisionShape : virtual RefCounted {
         }
     }
     // EVIDENCE: TrimeshPrimitive's override transforms its mesh's vertices (CollisionMesh::transform). Was vf3.
-    virtual void transform(u32 a, u32 b) {
+    virtual void transform(u32 matrix, u32 keep) {
         if (unk_40) {
-            unk_40->transform(a, b);
+            unk_40->transform(matrix, keep);
         }
     }
     virtual void vf4(u32 a, u32 b) {
@@ -107,9 +107,9 @@ struct CollisionShape : virtual RefCounted {
     }
     // NOTE: TrimeshPrimitive's override calls CollisionMesh's empty vf4 slot function (0x0206b10c, returns FALSE).
     // EVIDENCE: TrimeshPrimitive's override rebuilds its mesh's grid with the three cell counts. Was vf5.
-    virtual void rebuildGrid(u32 a, u32 b, u32 c) {
+    virtual void rebuildGrid(u32 cellsX, u32 cellsY, u32 cellsZ) {
         if (unk_40) {
-            unk_40->rebuildGrid(a, b, c);
+            unk_40->rebuildGrid(cellsX, cellsY, cellsZ);
         }
     }
     virtual ~CollisionShape() {}
@@ -143,10 +143,10 @@ struct SphereShape : NonMeshShape {
     }
     virtual ~SphereShape() {}
     VecFx32 center;  // EVIDENCE: the matrix's translation (setMatrix). Was unk_50.
-    fx32 radius;  // EVIDENCE: r of createSphere; containsPoint: |p - centre|^2 <= radius^2. Was unk_5C.
+    fx32 radius;  // EVIDENCE: radius of createSphere; containsPoint: |p - centre|^2 <= radius^2. Was unk_5C.
 
     virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit);
-    virtual BOOL containsPoint(const VecFx32* p);
+    virtual BOOL containsPoint(const VecFx32* point);
     virtual void setMatrix(MtxFx43* m);
 };
 
@@ -173,7 +173,7 @@ struct BoxShape : NonMeshShape {
     VecFx32 halfSize;  // EVIDENCE: createBox's half; the projections' limits (containsPoint). Was unk_5C.
     VecFx32 axes[3];  // EVIDENCE: the matrix's rows (0 and 2 negated); the projections' axes. Was unk_68.
 
-    virtual BOOL containsPoint(const VecFx32* p);
+    virtual BOOL containsPoint(const VecFx32* point);
     virtual void setMatrix(MtxFx43* m);
 };
 
@@ -191,7 +191,7 @@ struct PlaneShape : NonMeshShape {
     s32 surface;  // EVIDENCE: copied to the hit's surface; overlay 2's ground plane passes 1 or 3. Was unk_60.
 
     virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit);
-    virtual BOOL containsPoint(const VecFx32* p);
+    virtual BOOL containsPoint(const VecFx32* point);
 };
 
 // EVIDENCE: the base of TrimeshPrimitive (type 2, "dsTrimeshPrimitive"): CollisionShape with containsPoint (FALSE), its
@@ -202,14 +202,14 @@ struct TrimeshShape : CollisionShape {
     // src/unk_0206daa8.cpp's shape of type 2 (inlined there).
     TrimeshShape(u32 type, u32 mask) : CollisionShape(type, mask) {}
     virtual ~TrimeshShape() {}
-    virtual BOOL containsPoint(const VecFx32* p);
+    virtual BOOL containsPoint(const VecFx32* point);
     virtual void setMatrix(MtxFx43* m);
-    virtual void transform(u32 a, u32 b);
+    virtual void transform(u32 matrix, u32 keep);
     virtual void vf4(u32 a, u32 b);
-    virtual void rebuildGrid(u32 a, u32 b, u32 c);
+    virtual void rebuildGrid(u32 cellsX, u32 cellsY, u32 cellsZ);
     // EVIDENCE: the collision world's drawDebug calls it for type 2; TrimeshPrimitive's adds the triangles near point a
     //   (and the grid when b) to debugDraw (the DebugDraw object). Was vf8, then debugDraw.
-    virtual void drawDebug(u32 a, u32 b) = 0;
+    virtual void drawDebug(u32 center, u32 withGrid) = 0;
 };
 
 #endif

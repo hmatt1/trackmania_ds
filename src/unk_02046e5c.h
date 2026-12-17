@@ -58,7 +58,7 @@ struct Visual2dSpriteContextFast {
     void* getCell();  // the cell (NNSG2dCellData) of the element's cell index
     void getCellChars(u8** chr, u32* size);
     void freeVram();
-    void stampCell(const fx32* b, u16* c, u8* d);
+    void stampCell(const fx32* position, u16* screen, u8* chars_);
     void drawSprite();  // ITCM
     u8 unk_00[0x38];
     s32 vramOffset;  // See src/unk_02081fd0.cpp (-1: the ITCM frame code does not call freeVram for it). Was unk_38.
@@ -168,7 +168,7 @@ struct Resource : virtual RefCounted {
     u8 loaded;  // EVIDENCE: set by the loaders once load succeeded; ResourceHandle::isLoaded. Was unk_08.
 
     u8 isLoaded() { return loaded; }  // EVIDENCE: returns loaded. Was func_02047290.
-    void setName(const Id& k) { name = k; }  // EVIDENCE: sets name. Was func_020472d0.
+    void setName(const Id& name_) { name = name_; }  // EVIDENCE: sets name. Was func_020472d0.
     // 0x020485ac (MapNames), 0x0204add0 (GraphicsNames)
     const Id& getName() const { return name; }  // EVIDENCE: returns name. Was func_020485ac.
 };
@@ -275,12 +275,12 @@ struct ResourceTable {
 
     ResourceTable();
     typedef Singleton<ResourceTable> Single;
-    static void reserve(u32 n) { Single::getInstance()->entries.reserve(n); }
+    static void reserve(u32 count) { Single::getInstance()->entries.reserve(count); }
 
     // 0x02048584 (MapPaletteTable): an entry's user is gone.
     // EVIDENCE: counts the entry's users down, onLastUser at 0. Was func_02048584.
-    void removeUser(const Key& k) {
-        Elem& e = entries.at(k.id + 1);
+    void removeUser(const Key& name) {
+        Elem& e = entries.at(name.id + 1);
         e.users--;
         if (e.users == 0 && e.object.ptr != 0) {
             e.object.ptr->onLastUser();
@@ -310,10 +310,10 @@ struct ResourceTable {
         }
     }
     // Release the entry of a name (modelExists, animExists, releaseModel, releaseAnim).
-    static void release(const Key& k) {  // EVIDENCE: ResourceEntry::release on the name's entry. Was func_0204d050_b.
+    static void release(const Key& name) {  // EVIDENCE: ResourceEntry::release on the name's entry. Was func_0204d050_b.
         ResourceTable* t = Single::getInstance();
-        if (k.hasName()) {
-            u32 i = k.tableIndex();
+        if (name.hasName()) {
+            u32 i = name.tableIndex();
             if (i < t->entries.size()) {
                 t->entries.at(i).release();
             }
@@ -322,9 +322,9 @@ struct ResourceTable {
     // The same on this table (src/unk_02060598.cpp): inlined, its calls stay calls.
     // REVISIT: a member twin of release only because 0x02060598 uses the table it already has (no second
     // getInstance) while what it calls stays out of line; the original may have had release call this.
-    void func_0204d050_c(const Key& k) {
-        if (k.hasName()) {
-            u32 i = k.tableIndex();
+    void func_0204d050_c(const Key& name) {
+        if (name.hasName()) {
+            u32 i = name.tableIndex();
             if (i < entries.size()) {
                 entries.at(i).release();
             }
@@ -332,9 +332,9 @@ struct ResourceTable {
     }
     // 0x0204d208, 0x0204d490
     // EVIDENCE: the name's entry exists and has a name. Was func_0204d208.
-    BOOL hasNamedEntry(const Key& k) {
+    BOOL hasNamedEntry(const Key& name) {
         BOOL ok = TRUE;
-        u32 i = k.tableIndex();
+        u32 i = name.tableIndex();
         if (i >= entries.size()) {
             ok = FALSE;
         } else if (!entries.at(i).name.hasName()) {
@@ -345,8 +345,8 @@ struct ResourceTable {
     // 0x0204d138, 0x0204d3c0
     // EVIDENCE: grows entries to the name's index and names the entry; called when hasNamedEntry is FALSE. Was
     //   func_0204d138.
-    Elem& makeEntry(const Key& k) {
-        u32 i = k.tableIndex();
+    Elem& makeEntry(const Key& name) {
+        u32 i = name.tableIndex();
         if (i >= entries.size()) {
             if (i + 1 > entryHighWater) {
                 entryHighWater = i + 1;
@@ -358,28 +358,28 @@ struct ResourceTable {
             entries.resize(i + 1);
         }
         Elem& e = entries.at(i);
-        e.name = k;
+        e.name = name;
         return e;
     }
     // 0x0204d12c, 0x0204d3b4
     // EVIDENCE: the name's entry. Was func_0204d12c.
-    Elem* entryOf(const Key& k) { return &entries.at(k.id + 1); }
+    Elem* entryOf(const Key& name) { return &entries.at(name.id + 1); }
 
     Handle get(const Key& k, bool flag);  // EVIDENCE: the name's entry (made if new) as a handle. Was func_0204c114.
-    static BOOL func_0204d050_a(const Key& k) {
+    static BOOL func_0204d050_a(const Key& name) {
         ResourceTable* t = Single::getInstance();
-        if (!t->hasNamedEntry(k)) {
-            t->makeEntry(k);
+        if (!t->hasNamedEntry(name)) {
+            t->makeEntry(name);
         }
-        Elem* e = t->entryOf(k);
+        Elem* e = t->entryOf(name);
         e->finishLoadingIfPending();
         return e->isObjectLoaded();
     }
     void addUser(const Key& k, bool flag);  // EVIDENCE: ResourceEntry::addUser on the name's entry. Was func_0204c1d4.
     // EVIDENCE: puts the name's index at the front of loadedList (ResourceEntry::addUser keeps the place in
     //   listPos when the object is made). Was func_0204c04c.
-    std::list<ResourceListEntry>::iterator addLoaded(const Key& k) {
-        u32 i = k.tableIndex();
+    std::list<ResourceListEntry>::iterator addLoaded(const Key& name) {
+        u32 i = name.tableIndex();
         loadedList.push_front(ResourceListEntry(i, 0));
         return loadedList.begin();
     }
@@ -578,17 +578,17 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     // EVIDENCE: returns mainOnBottom (setMainOnBottom's setting). Was vf5.
     virtual u8 isMainOnBottom() = 0;
     // EVIDENCE: setupCamera(a), then NNS_G3dWorldPosToScrPos(pWorld, px, py) == 0. Was vf6.
-    virtual BOOL worldToScreen(u32 a, const VecFx32* pWorld, int* px, int* py) = 0;
+    virtual BOOL worldToScreen(u32 camera, const VecFx32* pWorld, int* px, int* py) = 0;
     // EVIDENCE: setupCamera(a), then NNS_G3dScrPosToWorldLine(px, py, pNear, pFar) == 0 (the editor's touch picking).
     //   Was vf7.
-    virtual BOOL screenToWorldLine(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar) = 0;
+    virtual BOOL screenToWorldLine(u32 camera, int px, int py, VecFx32* pNear, VecFx32* pFar) = 0;
     // EVIDENCE: sets manualSort, which makes the frame code's G3_SwapBuffers use GX_SORTMODE_MANUAL. Was vf8.
     virtual void setManualSort(u8 manualSort_) = 0;
     // EVIDENCE: G3X_SetClearColor from the colour (each component / 0x84). Was vf9.
-    virtual void setClearColor(const FxColor* c) = 0;
+    virtual void setClearColor(const FxColor* color) = 0;
     // EVIDENCE: NNS_G3dGlbLightVector(lightID, a) and NNS_G3dGlbLightColor(lightID, b as GXRgb); initialize sets the four lights.
     //   Was vf10.
-    virtual void setLight(int lightID, const VecFx32* a, const FxColor* b) = 0;
+    virtual void setLight(int lightID, const VecFx32* direction, const FxColor* color) = 0;
     // NOTE: stores v in unk_769, which nothing reads.
     virtual void vf11(u8 v) = 0;
     // NOTE: returns unk_76C, which only the constructor writes (0).
@@ -623,9 +623,9 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     // EVIDENCE: the same for the sub engine's BG1 (0x04001014). Was vf24.
     virtual void setSubTextScroll(s32 subTextScrollX_, s32 subTextScrollY_) = 0;
     // EVIDENCE: sets autoClearText[0]: flushTextMaps clears the main text map (clearMainText) after loading it. Was vf25.
-    virtual void setAutoClearMainText(u8 v) = 0;
+    virtual void setAutoClearMainText(u8 enabled) = 0;
     // EVIDENCE: the same for the sub text map (clearSubText). Was vf26.
-    virtual void setAutoClearSubText(u8 v) = 0;
+    virtual void setAutoClearSubText(u8 enabled) = 0;
     // EVIDENCE: zeroes 24 rows of mainTextMap (rows 32.. when a: the right half). Was vf27.
     virtual void clearMainText(int a) = 0;
     // EVIDENCE: the same for subTextMap. Was vf28.
@@ -637,28 +637,28 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void loadSubTextColors(int load) = 0;
     // EVIDENCE: TRUE when ModelTable has it loaded or "graphics/<name>.pvs" or ".nsbmd" exists (vf1 of the file
     //   system). Was vf31.
-    virtual BOOL modelExists(const NameId<GraphicsNames>& k) = 0;
+    virtual BOOL modelExists(const NameId<GraphicsNames>& name) = 0;
     // EVIDENCE: TRUE when AnimTable has it loaded or "graphics/<name>.nsbca" exists. Was vf32.
-    virtual BOOL animExists(const NameId<AnimNames>& k) = 0;
+    virtual BOOL animExists(const NameId<AnimNames>& name) = 0;
     // EVIDENCE: get on PvsTable and ModelTable (makes the objects). Was vf33.
-    virtual void loadModel(const NameId<GraphicsNames>& k, BOOL flag) = 0;
+    virtual void loadModel(const NameId<GraphicsNames>& name, BOOL flag) = 0;
     // EVIDENCE: get on AnimTable. Was vf34.
-    virtual void loadAnim(const NameId<AnimNames>& k) = 0;
+    virtual void loadAnim(const NameId<AnimNames>& name) = 0;
     // EVIDENCE: get on ModelTable for each model the name's PvsData lists (and its TextureBatch). Was vf35.
-    virtual void loadPvsModels(const NameId<GraphicsNames>& k) = 0;
+    virtual void loadPvsModels(const NameId<GraphicsNames>& name) = 0;
     // EVIDENCE: get on MapScreenTable and MapCharTable, and MapPaletteTable when flag. Was vf36.
-    virtual void loadMap(const NameId<MapNames>& k, BOOL flag) = 0;
+    virtual void loadMap(const NameId<MapNames>& name, BOOL flag) = 0;
     // EVIDENCE: get on SpritePaletteTable. Was vf37.
-    virtual void loadSpritePalette(const NameId<SpriteNames>& k) = 0;
+    virtual void loadSpritePalette(const NameId<SpriteNames>& name) = 0;
     // EVIDENCE: get on SpriteCellTable and SpriteCharTable. Was vf38.
-    virtual void loadSprite(const NameId<SpriteNames>& k) = 0;
+    virtual void loadSprite(const NameId<SpriteNames>& name) = 0;
     // EVIDENCE: ResourceTable::release of the PvsData's models, then of the name in ModelTable and PvsTable.
     //   Was vf39.
-    virtual void releaseModel(const NameId<GraphicsNames>& k) = 0;
+    virtual void releaseModel(const NameId<GraphicsNames>& name) = 0;
     // EVIDENCE: releaseAll on ModelTable and PvsTable. Was vf40.
     virtual void releaseAllModels() = 0;
     // EVIDENCE: release of the name in AnimTable. Was vf41.
-    virtual void releaseAnim(const NameId<AnimNames>& k) = 0;
+    virtual void releaseAnim(const NameId<AnimNames>& name) = 0;
     // EVIDENCE: releaseAll on AnimTable. Was vf42.
     virtual void releaseAllAnims() = 0;
     // EVIDENCE: releaseAllMaps, then releaseAll on the four sprite tables. Was vf43.
@@ -689,30 +689,30 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     // EVIDENCE: keeps a ModelTable handle of k in keptModels and binds its textures (modelAcquireTextures); unless b, also
     //   modelFreeTextureData (flushes and frees the model's texture data). Callers keep "particles/spray", "hud/backing", the
     //   cars' LOD models. Was vf52.
-    virtual void keepModel(const NameId<GraphicsNames>& k, int b) = 0;
+    virtual void keepModel(const NameId<GraphicsNames>& name, int keepTextureData) = 0;
     // EVIDENCE: unbinds (modelReleaseTextures) and drops every handle keepModel kept. Was vf53.
     virtual void releaseKeptModels() = 0;
     // EVIDENCE: the model's bounding box size (NNSG3dResMdlInfo boxW, boxH, boxD times posScale). Was vf54.
-    virtual BOOL getModelSize(const NameId<GraphicsNames>& k, VecFx32* out) = 0;
+    virtual BOOL getModelSize(const NameId<GraphicsNames>& name, VecFx32* out) = 0;
     // EVIDENCE: Visual2dSpriteContextFast::stampCell of the sprite into canvasScreen / canvasChars (display mode 6's
     //   sub BG3) and marks the canvas for flushCanvas. Was vf55.
-    virtual void stampSpriteOnCanvas(Visual2dSprite* obj, u32 a) = 0;
+    virtual void stampSpriteOnCanvas(Visual2dSprite* obj, u32 position) = 0;
     // EVIDENCE: zeroes the canvas tile under pos (its 32 bytes in canvasChars). Was vf56.
     virtual void clearCanvasTile(const VecFx32* pos) = 0;
     // EVIDENCE: sets canvasX/Y (a, clamped to 0..0xff000) and canvasOffsetX/Y (b), flushCanvas's scroll. Was vf57.
-    virtual void setCanvasScroll(const VecFx32* a, const VecFx32* b) = 0;
+    virtual void setCanvasScroll(const VecFx32* scroll, const VecFx32* offset) = 0;
     // EVIDENCE: shows sub BG3 and zeroes canvasChars and canvasScreen; setDisplayMode(6) calls it. Was vf58.
     virtual void clearCanvas() = 0;
     // EVIDENCE: addSpriteToAffineMap(a's Visual2dTileMapContextAffine, made on first use, b's sprite context, pos, id):
     //   only for an affine map layer (the free function is the one that copies the sprite). Was vf59, then addSpriteToMap.
-    virtual void addSpriteToAffineLayer(Visual2dMapView* a, Visual2dSprite* b, u32 pos, u8 id) = 0;
+    virtual void addSpriteToAffineLayer(Visual2dMapView* map, Visual2dSprite* sprite, u32 pos, u8 id) = 0;
     // EVIDENCE: bitmapBgDrawSprite on the sprite's screen's bitmap BG (bitmapBgs): draws the sprite's cell into the
     //   bitmap at the position a with palette pal (ScrollingTextScreen's frame). Was vf60.
     virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 pos, u32 pal) = 0;
     // EVIDENCE: bitmapBgClear on bitmapBgs[bitmapBgIndex]: clears the bitmap and hides the BG. Was vf61.
     virtual void clearBitmap(int bitmapBgIndex) = 0;
     // EVIDENCE: bitmapBgSetPixel on bitmapBgs[bitmapBgIndex]: the pixel at pos set to a. Was vf62.
-    virtual void setBitmapPixel(const VecFx32* pos, u32 a, int bitmapBgIndex) = 0;
+    virtual void setBitmapPixel(const VecFx32* pos, u32 color, int bitmapBgIndex) = 0;
     // EVIDENCE: bitmapBgSetColor on bitmapBgs[bitmapBgIndex]: colour a of its extended palette set to b. Was vf63.
     virtual void setBitmapColor(u32 paletteIndex, u32 color, int bitmapBgIndex) = 0;
     // EVIDENCE: bitmapBgGetPixel on bitmapBgs[bitmapBgIndex]: the pixel at pos. Was vf64.
@@ -742,7 +742,7 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void clearSpritePalette(BOOL which) = 0;
     // EVIDENCE: colour i of the map's palette set to v (setTileMapColor, the context made if needed); with no map,
     //   colour i of both BG palettes. Was vf74.
-    virtual void setMapColor(Visual2dMap* map, u32 i, u16 v) = 0;
+    virtual void setMapColor(Visual2dMap* map, u32 colorIndex, u16 color) = 0;
     // EVIDENCE: returns lineBufferUnderflow (G3X_IsLineBufferUnderflow, last frame). Was vf75.
     virtual u8 hasLineBufferUnderflow() = 0;
     // EVIDENCE: framesSinceUnderflow < 15. Was vf76.
@@ -877,11 +877,11 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual u32 getDisplayMode();
     virtual void setMainOnBottom(u8 mainOnBottom_);
     virtual u8 isMainOnBottom();
-    virtual BOOL worldToScreen(u32 a, const VecFx32* pWorld, int* px, int* py);
-    virtual BOOL screenToWorldLine(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar);
+    virtual BOOL worldToScreen(u32 camera, const VecFx32* pWorld, int* px, int* py);
+    virtual BOOL screenToWorldLine(u32 camera, int px, int py, VecFx32* pNear, VecFx32* pFar);
     virtual void setManualSort(u8 manualSort_);
-    virtual void setClearColor(const FxColor* c);
-    virtual void setLight(int lightID, const VecFx32* a, const FxColor* b);
+    virtual void setClearColor(const FxColor* color);
+    virtual void setLight(int lightID, const VecFx32* direction, const FxColor* color);
     virtual void vf11(u8 v);
     virtual u32 vf12();
     virtual u32 getPolygonCount();
@@ -896,23 +896,23 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void printSubCentered(int y, int color, const char* fmt, ...);
     virtual void setMainTextScroll(s32 mainTextScrollX_, s32 mainTextScrollY_);
     virtual void setSubTextScroll(s32 subTextScrollX_, s32 subTextScrollY_);
-    virtual void setAutoClearMainText(u8 v);
-    virtual void setAutoClearSubText(u8 v);
+    virtual void setAutoClearMainText(u8 enabled);
+    virtual void setAutoClearSubText(u8 enabled);
     virtual void clearMainText(int a);
     virtual void clearSubText(int a);
     virtual void loadMainTextColors(int load);
     virtual void loadSubTextColors(int load);
-    virtual BOOL modelExists(const NameId<GraphicsNames>& k);
-    virtual BOOL animExists(const NameId<AnimNames>& k);
-    virtual void loadModel(const NameId<GraphicsNames>& k, BOOL flag);
-    virtual void loadAnim(const NameId<AnimNames>& k);
-    virtual void loadPvsModels(const NameId<GraphicsNames>& k);
-    virtual void loadMap(const NameId<MapNames>& k, BOOL flag);
-    virtual void loadSpritePalette(const NameId<SpriteNames>& k);
-    virtual void loadSprite(const NameId<SpriteNames>& k);
-    virtual void releaseModel(const NameId<GraphicsNames>& k);
+    virtual BOOL modelExists(const NameId<GraphicsNames>& name);
+    virtual BOOL animExists(const NameId<AnimNames>& name);
+    virtual void loadModel(const NameId<GraphicsNames>& name, BOOL flag);
+    virtual void loadAnim(const NameId<AnimNames>& name);
+    virtual void loadPvsModels(const NameId<GraphicsNames>& name);
+    virtual void loadMap(const NameId<MapNames>& name, BOOL flag);
+    virtual void loadSpritePalette(const NameId<SpriteNames>& name);
+    virtual void loadSprite(const NameId<SpriteNames>& name);
+    virtual void releaseModel(const NameId<GraphicsNames>& name);
     virtual void releaseAllModels();
-    virtual void releaseAnim(const NameId<AnimNames>& k);
+    virtual void releaseAnim(const NameId<AnimNames>& name);
     virtual void releaseAllAnims();
     virtual void releaseAll2d();
     virtual void releaseAllMaps();
@@ -923,17 +923,17 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void setFog(u32 fogEnabled_, FxColor color, s32 fogSlope_, int fogOffset_);
     virtual void setLoadingSprites(Visual2dSprite** objs, u32 count, int mode, u8 flag);
     virtual void setLoadingSpriteCell(int loadingSpriteIndex, s32 cell);
-    virtual void keepModel(const NameId<GraphicsNames>& k, int b);
+    virtual void keepModel(const NameId<GraphicsNames>& name, int keepTextureData);
     virtual void releaseKeptModels();
-    virtual BOOL getModelSize(const NameId<GraphicsNames>& k, VecFx32* out);
-    virtual void stampSpriteOnCanvas(Visual2dSprite* obj, u32 a);
+    virtual BOOL getModelSize(const NameId<GraphicsNames>& name, VecFx32* out);
+    virtual void stampSpriteOnCanvas(Visual2dSprite* obj, u32 position);
     virtual void clearCanvasTile(const VecFx32* pos);
-    virtual void setCanvasScroll(const VecFx32* a, const VecFx32* b);
+    virtual void setCanvasScroll(const VecFx32* scroll, const VecFx32* offset);
     virtual void clearCanvas();
-    virtual void addSpriteToAffineLayer(Visual2dMapView* a, Visual2dSprite* b, u32 pos, u8 id);
+    virtual void addSpriteToAffineLayer(Visual2dMapView* map, Visual2dSprite* sprite, u32 pos, u8 id);
     virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 pos, u32 pal);
     virtual void clearBitmap(int bitmapBgIndex);
-    virtual void setBitmapPixel(const VecFx32* pos, u32 a, int bitmapBgIndex);
+    virtual void setBitmapPixel(const VecFx32* pos, u32 color, int bitmapBgIndex);
     virtual void setBitmapColor(u32 paletteIndex, u32 color, int bitmapBgIndex);
     virtual int getBitmapPixel(const VecFx32* pos, int bitmapBgIndex);
     virtual void startScrollingText(const u8* str, s32 scrollTextColor_, s32 scrollTextY_, s32 scrollTextSpeed_, u8 scrollTextLoop_, s32 scrollTextOffsetY_);
@@ -945,7 +945,7 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual BOOL copyMapPalette(const NameId<MapNames>& id, void* dst, int start, int count);
     virtual void setSpritePalette(const NameId<SpriteNames>& id, int which);
     virtual void clearSpritePalette(BOOL which);
-    virtual void setMapColor(Visual2dMap* map, u32 i, u16 v);
+    virtual void setMapColor(Visual2dMap* map, u32 colorIndex, u16 color);
     virtual u8 hasLineBufferUnderflow();
     virtual BOOL hadRecentUnderflow();
     virtual u8 hasListRamOverflow();
@@ -960,12 +960,12 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual u8 getAutoClearSubText();
     // EVIDENCE: the camera's projection (NNS_G3dGlbPerspectiveW) and view (NNS_G3dGlbLookAt), mirrored when
     //   mirrored; with a layer also its side vectors (docs/2026-12-01_func_01ff8484.md). Was func_01ff8484.
-    void setupCamera(Camera* c, Layer* v);
+    void setupCamera(Camera* camera, Layer* layer);
     // EVIDENCE: NitroMain's per-frame draw: 3D state, each layer's camera, viewport and elements by type, the sorted
     //   sprites, the swap (G3_SwapBuffers), the blends, capture and the queued 2D copies. Was func_01ff897c.
     void drawFrame();
     // EVIDENCE: returns extendedBg[i]; Visual2dTileMapContext uses extended palettes for BG2/3 when set. Was func_02047d24.
-    u8 isExtendedBg(int i);
+    u8 isExtendedBg(int bg);
     // EVIDENCE: scrollTextPos += scrollTextSpeed; prints the next character of scrollText every 8 pixels (in the
     //   right half at 0x200..0x2ff, the left from 0x300) and sets the BG1 scroll. Was func_02047d30.
     void updateScrollingText();
@@ -1004,9 +1004,9 @@ struct GraphicsManager : GraphicsManagerBase {
     //   Was func_0204ac04.
     CharArea* getCharArea(int sub, int bg);
     // EVIDENCE: adds x to affineMapDraws once (the affine map contexts' draw at the frame's end). Was func_0204ae04.
-    void queueAffineMapDraw(u32 x);
+    void queueAffineMapDraw(u32 context);
     // EVIDENCE: adds x to tileMapCopies once (updateTileMap; flushTileMap at the frame's end). Was func_0204ae7c.
-    void queueTileMapCopy(u32 x);
+    void queueTileMapCopy(u32 context);
     // EVIDENCE: in an orthographic view, bars of polygonCount / 1900 and the texture manager's texture, 4x4 and
     //   palette VRAM use over texVramSize, tex4x4VramSize, plttVramSize (drawDebugRect). Was func_0204d574.
     void drawPerfBars();

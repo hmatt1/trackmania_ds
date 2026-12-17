@@ -84,7 +84,7 @@ struct FileNameEntryScreen : MenuScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual BOOL onItemChosen(u32 itemIndex);
-    virtual void makeItems(MenuItems* items, MenuItemLayout* p) {}
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout) {}
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual const char* bottomScreenBackground() { return "Editor/screen/NameEntryBottomBG"; }

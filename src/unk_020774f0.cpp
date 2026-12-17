@@ -57,21 +57,21 @@ static inline s32 Unk_texSize(s32 n) {
 //   unk_10..unk_24), then sets unk_28. Was func_020775f8.
 extern "C" void particleContextFindTexture(ParticleContext* self) {
     self->model = (Model*)(Resource<GraphicsNames>*)self->modelHandle.p;
-    Model* m = self->model;
-    if (m != 0 && self->modelHandle.isLoaded()) {
+    Model* model = self->model;
+    if (model != 0 && self->modelHandle.isLoaded()) {
         modelAcquireTextures(self->model);
-        std::vector<RefPtr<Texture> >& v = self->model->textures;
-        if (v.size() != 0) {
+        std::vector<RefPtr<Texture> >& textures = self->model->textures;
+        if (textures.size() != 0) {
             u32 best = 0;
             s16 w = 0;
-            for (int i = 0; i < v.size(); i++) {
-                s16 x = v[i]->extraParam & 0x7ff;
+            for (int i = 0; i < textures.size(); i++) {
+                s16 x = textures[i]->extraParam & 0x7ff;
                 if (x > w) {
                     w = x;
                     best = i;
                 }
             }
-            self->texture = v[best];
+            self->texture = textures[best];
         }
         if (self->texture == 0) {
             return;
@@ -130,7 +130,7 @@ extern "C" void particleContextFindTexture(ParticleContext* self) {
         self->textureFound = 1;
         return;
     }
-    if (m == 0 || !m->isLoading()) {
+    if (model == 0 || !model->isLoading()) {
         self->textureFound = 1;
     }
 }
@@ -214,14 +214,14 @@ extern "C" void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v) 
     fx32 ay = m->_21;
     fx32 az = m->_22;
     MTX_MultVec33(&up, (const MtxFx33*)m, &up);
-    VecFx32 r;
+    VecFx32 right;
     VecFx32 u;
     u.x = up.x;
     u.y = up.y;
     u.z = up.z;
-    r.x = -(fx32)(((fx64)ay * up.z - (fx64)az * up.y + 0x800) >> 12);
-    r.y = -(fx32)(((fx64)az * up.x - (fx64)ax * up.z + 0x800) >> 12);
-    r.z = -(fx32)(((fx64)ax * up.y - (fx64)ay * up.x + 0x800) >> 12);
+    right.x = -(fx32)(((fx64)ay * up.z - (fx64)az * up.y + 0x800) >> 12);
+    right.y = -(fx32)(((fx64)az * up.x - (fx64)ax * up.z + 0x800) >> 12);
+    right.z = -(fx32)(((fx64)ax * up.y - (fx64)ay * up.x + 0x800) >> 12);
 
     u32 alpha = 0xff;
     u8 polyid = 0xff;
@@ -229,102 +229,102 @@ extern "C" void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v) 
     std::vector<VisualParticle*>& pv = *(std::vector<VisualParticle*>*)v;
     u32 n = pv.size();
     for (u32 i = 0; i < n; i++) {
-        VisualParticle* e;
-        ParticleContext* c;
+        VisualParticle* element;
+        ParticleContext* context;
         u32 np;
         BOOL tex;
         Particle** pp;
         u32 j;
         fx32 s0, s1, t0, t1;
-        ParticleSystem* s;
-        e = pv[i];
-        s = visualParticleGetSystem(e);
-        if (s != 0 && e->visible && !s->isHidden()) {
-            c = (ParticleContext*)e->context;
-            if (c != 0 && c->modelName.id != e->textureName.id) {
-                delete c;
-                c = 0;
+        ParticleSystem* system;
+        element = pv[i];
+        system = visualParticleGetSystem(element);
+        if (system != 0 && element->visible && !system->isHidden()) {
+            context = (ParticleContext*)element->context;
+            if (context != 0 && context->modelName.id != element->textureName.id) {
+                delete context;
+                context = 0;
             }
-            if (c == 0) {
-                c = new ParticleContext(e->textureName);
-                e->context = c;
+            if (context == 0) {
+                context = new ParticleContext(element->textureName);
+                element->context = context;
             }
-            s->update(frame);
-            np = s->particles.size();
+            system->update(frame);
+            np = system->particles.size();
             if (np != 0) {
                 G3_MaterialColorDiffAmb(0, 0, FALSE);
                 G3_MaterialColorSpecEmi(0, 0, FALSE);
                 G3_PushMtx();
                 if (data_027e049c) {
-                    G3_Translate(-e->posX, e->posY, e->posZ);
+                    G3_Translate(-element->posX, element->posY, element->posZ);
                 } else {
-                    G3_Translate(e->posX, e->posY, e->posZ);
+                    G3_Translate(element->posX, element->posY, element->posZ);
                 }
-                G3_Scale(e->scaleX, e->scaleY, e->scaleZ);
-                tex = particleContextBindTexture(c, FALSE);
+                G3_Scale(element->scaleX, element->scaleY, element->scaleZ);
+                tex = particleContextBindTexture(context, FALSE);
                 // REVISIT: the vector's data pointer, read again for every particle through its address.
-                pp = (Particle**)&s->particles;
+                pp = (Particle**)&system->particles;
                 for (j = 0; j < np; j++) {
-                    Particle* p = &(*pp)[j];
-                    if (p->visible) {
+                    Particle* particle = &(*pp)[j];
+                    if (particle->visible) {
                         s0 = 0;
                         s1 = 0;
                         t0 = 0;
                         t1 = 0;
                         if (tex) {
-                            s0 = FX_MUL(p->u0, c->width);
-                            t0 = FX_MUL(p->v0, c->height);
-                            s1 = FX_MUL(p->u1, c->width);
-                            t1 = FX_MUL(p->v1, c->height);
+                            s0 = FX_MUL(particle->u0, context->width);
+                            t0 = FX_MUL(particle->v0, context->height);
+                            s1 = FX_MUL(particle->u1, context->width);
+                            t1 = FX_MUL(particle->v1, context->height);
                         }
-                        if (alpha != p->alpha || polyid != p->polyid || !begun) {
+                        if (alpha != particle->alpha || polyid != particle->polyid || !begun) {
                             if (begun) {
                                 G3_End();
                             }
                             begun = TRUE;
-                            alpha = p->alpha;
-                            polyid = p->polyid;
+                            alpha = particle->alpha;
+                            polyid = particle->polyid;
                             G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, polyid, alpha, 0);
                             G3_Begin(GX_BEGIN_QUADS);
                         }
-                        G3_Color(p->color);
+                        G3_Color(particle->color);
                         PVec A, B;
-                        if (p->angle != 0) {
-                            fx32 sn = FX_SinIdx(Unk_radToIdx(p->angle));
-                            fx32 cs = FX_CosIdx(Unk_radToIdx(p->angle));
-                            PVec U = u * p->size;
-                            PVec R = r * p->size;
+                        if (particle->angle != 0) {
+                            fx32 sn = FX_SinIdx(Unk_radToIdx(particle->angle));
+                            fx32 cs = FX_CosIdx(Unk_radToIdx(particle->angle));
+                            PVec U = u * particle->size;
+                            PVec R = right * particle->size;
                             A = R * cs - U * sn;
                             B = U * cs + R * sn;
                         } else {
-                            A = r * p->size;
-                            B = u * p->size;
+                            A = right * particle->size;
+                            B = u * particle->size;
                         }
                         VecFx32 v0, v1;
-                        v0.x = p->x - (A.x >> 1) + (B.x >> 1);
-                        v0.y = p->y - (A.y >> 1) + (B.y >> 1);
-                        v0.z = p->z - (A.z >> 1) + (B.z >> 1);
+                        v0.x = particle->x - (A.x >> 1) + (B.x >> 1);
+                        v0.y = particle->y - (A.y >> 1) + (B.y >> 1);
+                        v0.z = particle->z - (A.z >> 1) + (B.z >> 1);
                         v1.x = v0.x + A.x;
                         v1.y = v0.y + A.y;
                         v1.z = v0.z + A.z;
                         fx32 x2, y2, z2, x3, y3, z3;
-                        if (p->trail) {
-                            fx32 dx = p->x - p->px;
-                            fx32 dy = p->y - p->py;
-                            fx32 dz = p->z - p->pz;
-                            fx32 h = p->size >> 1;
-                            x3 = dx + FX_MUL(A.x, -h);
-                            y3 = dy + FX_MUL(A.y, -h);
-                            z3 = dz + FX_MUL(A.z, -h);
-                            x2 = dx + FX_MUL(A.x, h);
-                            y2 = dy + FX_MUL(A.y, h);
-                            z2 = dz + FX_MUL(A.z, h);
-                        } else if (p->stretched) {
+                        if (particle->trail) {
+                            fx32 dx = particle->x - particle->px;
+                            fx32 dy = particle->y - particle->py;
+                            fx32 dz = particle->z - particle->pz;
+                            fx32 halfSize = particle->size >> 1;
+                            x3 = dx + FX_MUL(A.x, -halfSize);
+                            y3 = dy + FX_MUL(A.y, -halfSize);
+                            z3 = dz + FX_MUL(A.z, -halfSize);
+                            x2 = dx + FX_MUL(A.x, halfSize);
+                            y2 = dy + FX_MUL(A.y, halfSize);
+                            z2 = dz + FX_MUL(A.z, halfSize);
+                        } else if (particle->stretched) {
                             // REVISIT: p->stretch (s16) vs st (fx32) keeps both smull pairs unshared with B.* first.
-                            fx32 st = p->stretch;
-                            x2 = v1.x - FX_MUL(B.x, p->stretch);
-                            y2 = v1.y - FX_MUL(B.y, p->stretch);
-                            z2 = v1.z - FX_MUL(B.z, p->stretch);
+                            fx32 st = particle->stretch;
+                            x2 = v1.x - FX_MUL(B.x, particle->stretch);
+                            y2 = v1.y - FX_MUL(B.y, particle->stretch);
+                            z2 = v1.z - FX_MUL(B.z, particle->stretch);
                             x3 = v0.x - FX_MUL(B.x, st);
                             y3 = v0.y - FX_MUL(B.y, st);
                             z3 = v0.z - FX_MUL(B.z, st);
@@ -366,16 +366,16 @@ extern "C" void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v) 
                 G3_PopMtx(1);
                 begun = FALSE;
             }
-            if (s->hasCustomDraw()) {
+            if (system->hasCustomDraw()) {
                 G3_MaterialColorDiffAmb(0, 0, FALSE);
                 G3_MaterialColorSpecEmi(0, 0, FALSE);
                 G3_PushMtx();
-                if (!s->setupOwnMatrix()) {
-                    G3_Translate(e->posX, e->posY, e->posZ);
-                    G3_Scale(e->scaleX, e->scaleY, e->scaleZ);
+                if (!system->setupOwnMatrix()) {
+                    G3_Translate(element->posX, element->posY, element->posZ);
+                    G3_Scale(element->scaleX, element->scaleY, element->scaleZ);
                 }
-                particleContextBindTexture(c, TRUE);
-                s->draw(&r, &u);
+                particleContextBindTexture(context, TRUE);
+                system->draw(&right, &u);
                 G3_PopMtx(1);
             }
         }

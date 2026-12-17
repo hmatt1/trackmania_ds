@@ -150,13 +150,13 @@ struct NetworkGame {
     BOOL onAllStates(void* msg, u32 from);
     // EVIDENCE: packs player playerIndex's car matrix, speed and flags into playerStates[playerIndex] (the host does it for all). Was
     //   func_020408d8.
-    void storePlayerState(u32 playerIndex, PlayerView* p);
+    void storePlayerState(u32 playerIndex, PlayerView* player);
     // EVIDENCE: the host sends every player's state as message 5, the others their own as message 4
     //   (networkLink->send); then updates anyPaused. Was func_02040b5c.
-    void sendStates(u32 n);
+    void sendStates(u32 frames);
     // EVIDENCE: after updateRace each frame (NetworkRace, NetworkRaceResultScreen): counts frameCount and, on the
     //   wireless backend, sendStates. Was func_02040f28.
-    void sendUpdate(u32 n);
+    void sendUpdate(u32 frames);
     // EVIDENCE: before updateRace each frame: networkLink->receive until empty, to handlers[type] or barriers; then
     //   networkPlayerUpdate for the remote players. Was func_02040f70.
     void receiveMessages(u32 count);
@@ -164,8 +164,8 @@ struct NetworkGame {
     void pause();  // EVIDENCE: sets paused; PauseScreen::makeItems in a network race. Was func_020410e4.
     u32 getLocalPlayer();  // EVIDENCE: returns localPlayer. Was func_020410f4.
     void setLocalPlayer(u32 localPlayer_);  // EVIDENCE: the lobby passes wirelessLayer->getLocalPlayer() (0 for the host). Was func_020410fc.
-    NetworkPlayerName* getPlayerName(int i);  // EVIDENCE: &names[i]. Was func_02041104.
-    void setPlayerName(int i, const char* name);  // EVIDENCE: clears names[i] and copies the name. Was func_02041114.
+    NetworkPlayerName* getPlayerName(int player);  // EVIDENCE: &names[i]. Was func_02041104.
+    void setPlayerName(int player, const char* name);  // EVIDENCE: clears names[i] and copies the name. Was func_02041114.
     // EVIDENCE: drains the queued messages, resets the states, handlers (4, 5, 0x10), flags and barrier 6;
     //   NetworkRace::enter calls it at the start of a race. Was func_02041170.
     void reset();

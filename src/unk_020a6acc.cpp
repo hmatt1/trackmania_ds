@@ -28,16 +28,16 @@ void CameraTriggerPart::setMode(s32 kind) {
     mode = kind;
 }
 
-void CameraTriggerPart::onEnter(int i) {}
+void CameraTriggerPart::onEnter(int sideIndex) {}
 
-void CameraTriggerPart::onStay(int i) {}
+void CameraTriggerPart::onStay(int sideIndex) {}
 
-void CameraTriggerPart::onLeave(int i) {}
+void CameraTriggerPart::onLeave(int sideIndex) {}
 
 void CameraTriggerPart::update() {}
 
 void CameraTriggerPart::reset(const MtxFx43* m) {}
 
-void CameraTriggerPart::setPosition(const VecFx32* v) {}
+void CameraTriggerPart::setPosition(const VecFx32* position) {}
 
 void CameraTriggerPart::setMatrix(const MtxFx43* m) {}

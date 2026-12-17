@@ -319,7 +319,7 @@ BOOL trackPieceIsCheckpoint(TrackPiece* self);
 BOOL trackPieceIsMultilap(TrackPiece* self);
 void trackPieceUpdateMarkers(TrackPiece* self);
 void trackPieceCreatePillars(TrackPiece* self);
-void trackPieceUpdatePillars(TrackPiece* self, VecFx32* v, BOOL a);
+void trackPieceUpdatePillars(TrackPiece* self, VecFx32* oldPos, BOOL force);
 void trackPieceUpdateTransform(TrackPiece* piece);
 void trackPieceLoadModel(TrackPiece* piece, const NameId<GraphicsNames>& key);
 void trackPieceSetCollision(TrackPiece* self, int collisionEnabled);
@@ -440,21 +440,21 @@ extern "C" void trackPieceSetPosition(TrackPiece* piece, VecFx32* pos) {
         }
         raised = false;
     } else {
-        TrackScene* g = trackScene;
+        TrackScene* scene = trackScene;
         if (stricmp(entry->name2, "balloon") == 0) {
-            s32 v = g->balloonVariant;
-            if (v == 1) {
+            s32 variant = scene->balloonVariant;
+            if (variant == 1) {
                 piece->modelPath += "balloonF";
-            } else if (v == 2) {
+            } else if (variant == 2) {
                 piece->modelPath += "balloonFB";
             } else {
                 piece->modelPath += "balloon";
             }
         } else if (stricmp(entry->name2, "zeppelin") == 0) {
-            s32 v = g->balloonVariant;
-            if (v == 1) {
+            s32 variant = scene->balloonVariant;
+            if (variant == 1) {
                 piece->modelPath += "zeppelinF";
-            } else if (v == 2) {
+            } else if (variant == 2) {
                 piece->modelPath += "zeppelinFB";
             } else {
                 piece->modelPath += "zeppelin";
@@ -715,11 +715,11 @@ extern "C" void trackPieceSetDupCollision(TrackPiece* self, int dupIndex) {
 // EVIDENCE: sets the detail level a: the models' draw order (s_unk_0212b650[a]) and their unk_10 flags (model or
 //   lowModel by level); RaceTrack sets 0 for the near pieces and 1.. by distance (raceTrackSetDetailLevels). Was
 //   trackPieceSetDetailLevel.
-extern "C" void trackPieceSetDetailLevel(TrackPiece* self, int detailLevel, u8 b) {
+extern "C" void trackPieceSetDetailLevel(TrackPiece* self, int detailLevel, u8 lowOrderOffset) {
     u8 v = s_unk_0212b650[detailLevel];
     self->model.ptr->drawOrder = v;
     if (self->lowModel.ptr != 0) {
-        self->lowModel.ptr->drawOrder = v + b;
+        self->lowModel.ptr->drawOrder = v + lowOrderOffset;
     }
     self->detailLevel = detailLevel;
     if (!self->hasLowModel && detailLevel == 1) {
@@ -809,7 +809,7 @@ extern "C" void trackPieceUpdateTransform(TrackPiece* piece) {
 
 // EVIDENCE: deletes the pillars if not raised, else (re)creates them when the height changed. Was
 //   func_ov002_02107bb4.
-extern "C" void trackPieceUpdatePillars(TrackPiece* self, VecFx32* v, BOOL a) {
+extern "C" void trackPieceUpdatePillars(TrackPiece* self, VecFx32* oldPos, BOOL force) {
     if (!self->raised) {
         for (u8 i = 0; i < 4; i++) {
             if (self->pillars[i] != 0) {
@@ -823,7 +823,7 @@ extern "C" void trackPieceUpdatePillars(TrackPiece* self, VecFx32* v, BOOL a) {
         trackPieceCreatePillars(self);
         return;
     }
-    if (!a && v->y == self->position.y) {
+    if (!force && oldPos->y == self->position.y) {
         return;
     }
     for (int i = 0; i < 4; i++) {

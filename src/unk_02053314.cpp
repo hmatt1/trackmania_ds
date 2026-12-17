@@ -114,11 +114,11 @@ void PadTouchInput::update() {
     case 0:
         break;
     case 1: {
-        TPData d;
-        TP_RequestCalibratedSampling(&d);
-        if (d.touch && d.validity == 0) {
-            touchX = d.x;
-            touchY = d.y;
+        TPData touch;
+        TP_RequestCalibratedSampling(&touch);
+        if (touch.touch && touch.validity == 0) {
+            touchX = touch.x;
+            touchY = touch.y;
             touchPointCount = 1;
             touching = 1;
         }

@@ -47,7 +47,7 @@ struct TrackEditor {
     void quit();
     void openLoadScreen(int arg);
     void fadeToState(s32 next, BOOL hideTop_, BOOL hideBottom_);
-    void setZoom(fx32 zoom_, int b);
+    void setZoom(fx32 zoom_, int withZoomLimit);
     void setEditMode(int mode);
     void checkTrack();
     void takePiece(u32 id, BOOL keep);
@@ -313,37 +313,37 @@ EditorUi* editorUi;
 
 // REVISIT: editorUiBlinkMeter's and editorUiIsOnPanel's bodies, which editorUiUpdate has inline although it
 // comes before them in the source (the compiler inlines only what is defined above); static inline helpers here.
-static inline void Unk_ov002_02101cd0_blinkCounter(EditorUi* p, s32 arg) {
-    MenuNode* n = p->meter.ptr;
+static inline void Unk_ov002_02101cd0_blinkCounter(EditorUi* self, s32 frames) {
+    MenuNode* n = self->meter.ptr;
     if (n->sprites.size() == 0) {
         return;
     }
     NodeSprite& g = n->sprites[0];
     if (editorGridIsFull(editorGrid)) {
-        p->meterBlinkTimer += arg;
-        if (p->meterBlinkTimer < 30) {
+        self->meterBlinkTimer += frames;
+        if (self->meterBlinkTimer < 30) {
             g.sprite.ptr->setCell(0);
             return;
         }
-        if (p->meterBlinkTimer > 60) {
-            p->meterBlinkTimer = 0;
+        if (self->meterBlinkTimer > 60) {
+            self->meterBlinkTimer = 0;
         }
     } else {
-        p->meterBlinkTimer = 0;
+        self->meterBlinkTimer = 0;
     }
-    g.sprite.ptr->setCell(p->meterLevel);
+    g.sprite.ptr->setCell(self->meterLevel);
 }
 
 // Whether a touch at (x, y) is on the editor's panels (not on the track).
-static inline BOOL Unk_ov002_02101cd0_onPanel(EditorUi* p, s32 x, s32 y, BOOL a) {
+static inline BOOL Unk_ov002_02101cd0_onPanel(EditorUi* self, s32 x, s32 y, BOOL a) {
     s32 limit = 230;
-    if (a && !p->editor->placingTestStart) {
-        BOOL keyHeld = inputDevice->isHeld(Unk_0209d25c_keys[p->controlScheme][10]);
-        if (p->editor->selectedPiece != 0 || keyHeld) {
+    if (a && !self->editor->placingTestStart) {
+        BOOL keyHeld = inputDevice->isHeld(Unk_0209d25c_keys[self->controlScheme][10]);
+        if (self->editor->selectedPiece != 0 || keyHeld) {
             limit = 195;
         }
     }
-    return (y >= 160 || (y > 136 && x > 200) || (y < 32 && x < ((p->toolbarShown || p->toolbarMoving) ? 168 : 32)) || x > limit);
+    return (y >= 160 || (y > 136 && x > 200) || (y < 32 && x < ((self->toolbarShown || self->toolbarMoving) ? 168 : 32)) || x > limit);
 }
 
 static inline SoundEffectNames* soundEffectNamesGetInstance() {
@@ -406,11 +406,11 @@ EditorUi::~EditorUi() {
     editorUiDestroy(this);
 }
 
-static inline BOOL Unk_ov002_02101cd0_busy(EditorUi* p) {
-    return p->editor->newPiece != 0 || p->selectedPiece != 0;
+static inline BOOL Unk_ov002_02101cd0_busy(EditorUi* self) {
+    return self->editor->newPiece != 0 || self->selectedPiece != 0;
 }
-static inline BOOL Unk_ov002_02101cd0_busy2(EditorUi* p) {
-    return Unk_ov002_02101cd0_busy(p) || p->editor->placingTestStart != 0;
+static inline BOOL Unk_ov002_02101cd0_busy2(EditorUi* self) {
+    return Unk_ov002_02101cd0_busy(self) || self->editor->placingTestStart != 0;
 }
 
 // The editor's frame: the blinking counter, the slide-in of the pieces bar, the zoom slider, then the touch screen's
@@ -448,17 +448,17 @@ extern "C" BOOL editorUiUpdate(EditorUi* ui, s32 dt) {
             s32 x;
             s32 y = 0;
             in->getTouchPoint(0, &x, &y);
-            fx32 v = ui->sliderGrab + (fx32)((double)(y << 12) + 0.5);
+            fx32 sliderValue = ui->sliderGrab + (fx32)((double)(y << 12) + 0.5);
             fx32 maxY = FX_MulInline(ui->sliderLimit, FX32_CONST(41)) + FX32_CONST(61);
-            if (v < FX32_CONST(61)) {
-                v = FX32_CONST(61);
+            if (sliderValue < FX32_CONST(61)) {
+                sliderValue = FX32_CONST(61);
             }
-            if (v > maxY) {
-                v = maxY;
+            if (sliderValue > maxY) {
+                sliderValue = maxY;
             }
-            ui->zoomSlider.ptr->setPos(ui->zoomSlider.ptr->pos.x, v);
+            ui->zoomSlider.ptr->setPos(ui->zoomSlider.ptr->pos.x, sliderValue);
             fx32 val = FX32_CONST(40);
-            val += FX_MulInline(FX_Div(v - FX32_CONST(61), FX32_CONST(41)), FX32_CONST(110));
+            val += FX_MulInline(FX_Div(sliderValue - FX32_CONST(61), FX32_CONST(41)), FX32_CONST(110));
             ui->editor->setZoom(val, 1);
         } else {
             ui->sliderHeld = 0;
@@ -467,7 +467,7 @@ extern "C" BOOL editorUiUpdate(EditorUi* ui, s32 dt) {
     }
     if (ui->buttonTouched != 0) {
         if (in->isTouching()) {
-            TrackEditor* e = ui->editor;
+            TrackEditor* editor = ui->editor;
             return !Unk_ov002_02101cd0_busy2(ui);
         }
         ui->buttonTouched = 0;
@@ -486,10 +486,10 @@ extern "C" BOOL editorUiUpdate(EditorUi* ui, s32 dt) {
         }
     }
     if (in->isTouching() && !held) {
-        TrackEditor* e = ui->editor;
-        s32 mode = e->editMode;
+        TrackEditor* editor = ui->editor;
+        s32 mode = editor->editMode;
         // REVISIT: written as a negated && chain: the || form merges mode == 2 || mode == 3 into a range test.
-        if (!(mode != 0 && e->newPiece == 0 && e->selectedPiece == 0 && e->placingTestStart == 0 && mode != 2 && mode != 3)) {
+        if (!(mode != 0 && editor->newPiece == 0 && editor->selectedPiece == 0 && editor->placingTestStart == 0 && mode != 2 && mode != 3)) {
             return 0;
         }
     }
@@ -657,20 +657,20 @@ extern "C" BOOL editorUiUpdate(EditorUi* ui, s32 dt) {
         }
         break;
     case 31: {
-        EditorFolder* f = ui->currentFolder;
-        if (f->scroll == 0) {
+        EditorFolder* folder = ui->currentFolder;
+        if (folder->scroll == 0) {
             break;
         }
-        f->scroll--;
+        folder->scroll--;
         editorUiShowFolder(ui, ui->currentFolder, 1);
         break;
     }
     case 32: {
-        EditorFolder* f = ui->currentFolder;
-        if (f->count - f->scroll <= 3) {
+        EditorFolder* folder = ui->currentFolder;
+        if (folder->count - folder->scroll <= 3) {
             break;
         }
-        f->scroll++;
+        folder->scroll++;
         editorUiShowFolder(ui, ui->currentFolder, 1);
         break;
     }
@@ -685,21 +685,21 @@ extern "C" BOOL editorUiUpdate(EditorUi* ui, s32 dt) {
     case 4: {
         editorUiShowToolbar(ui, 0);
         s32 idx = id;
-        EditorFolder* f = ui->currentFolder;
+        EditorFolder* folder = ui->currentFolder;
         // REVISIT: the cast gives the ROM's signed compare (ble); editorUiShowFolder's same test is unsigned.
-        if ((s32)f->count > 5) {
-            idx = id + (f->scroll - 1);
+        if ((s32)folder->count > 5) {
+            idx = id + (folder->scroll - 1);
         }
-        u8 piece = f->pieceIds[idx];
+        u8 piece = folder->pieceIds[idx];
         if (piece == 255) {
-            editorUiOpenFolder(ui, f->folderNames[idx]);
+            editorUiOpenFolder(ui, folder->folderNames[idx]);
             if (ui->currentFolder->pieceIds[0] == 255) {
                 editorUiShowHelp(ui, 6, 0);
             }
             break;
         }
-        RaceSetup* m = raceSetup;
-        if (m->mode == 7 && f->stock[idx] == 0) {
+        RaceSetup* setup = raceSetup;
+        if (setup->mode == 7 && folder->stock[idx] == 0) {
             ui->editor->setEditMode(3);
             ui->selectedPiece = 0;
             break;
@@ -710,7 +710,7 @@ extern "C" BOOL editorUiUpdate(EditorUi* ui, s32 dt) {
         Progression* prog = progression;
         BOOL locked = 0;
         if (raceSetup->mode != 7) {
-            locked = isBlockLocked(prog, m->environment, piece);
+            locked = isBlockLocked(prog, setup->environment, piece);
         }
         if (!(busy || locked) || prog->unk_00 != 0) {
             ui->selectedPiece = piece;
@@ -738,8 +738,8 @@ extern "C" BOOL editorUiUpdate(EditorUi* ui, s32 dt) {
 
 // EVIDENCE: the meter's blinking alone (cell 0 for 30 frames while editorGridIsFull); the track check and clear-all
 //   screens call it each frame. Was func_ov002_02105bac.
-extern "C" void editorUiBlinkMeter(EditorUi* self, s32 arg) {
-    Unk_ov002_02101cd0_blinkCounter(self, arg);
+extern "C" void editorUiBlinkMeter(EditorUi* self, s32 frames) {
+    Unk_ov002_02101cd0_blinkCounter(self, frames);
 }
 
 static inline fx32 Unk_ov002_02101cd0_lerp(fx32 a, fx32 b, fx32 t) {
@@ -828,11 +828,11 @@ static inline GraphicsManagerBase* Unk_ov002_02101cd0_res() {
 //   help texts, the pieces bar ("Editor/cell/StadiumBlocks", ...) and the buttons; TrackEditor::enter calls it right
 //   after creating editorUi. Was func_ov002_02104000.
 extern "C" void editorUiBuild(EditorUi* ui) {
-    UiFactory* m = uiFactory;
+    UiFactory* factory = uiFactory;
     ui->layer = _ZN11Application8getLayerEl(application, 0);
-    GraphicsManagerBase* g = Unk_ov002_02101cd0_res();
+    GraphicsManagerBase* gfx = Unk_ov002_02101cd0_res();
     BOOL puzzle = raceSetup->mode == 7 ? TRUE : FALSE;
-    g->setSpritePalette(NameId<SpriteNames>("Editor/cell/EditorTop"), 1);
+    gfx->setSpritePalette(NameId<SpriteNames>("Editor/cell/EditorTop"), 1);
     ui->topMenu = new Menu(_ZN11Application8getLayerEl(application, 0), 1);
     Visual2dMap::H bg("editor/screen/ContextSensitiveTopBG");
     if (ui->topBg.ptr != 0) {
@@ -848,39 +848,39 @@ extern "C" void editorUiBuild(EditorUi* ui) {
     ui->topBg.ptr->func_02070a04(0, 1);
     ui->topBg.ptr->visible = 1;
     ui->layer.ptr->addVisual(ui->topBg.ptr);
-    ui->helpTitle = makeText(m, "", FX32_CONST(4), FX32_CONST(23), 1, 0, 0, FX32_CONST(252));
+    ui->helpTitle = makeText(factory, "", FX32_CONST(4), FX32_CONST(23), 1, 0, 0, FX32_CONST(252));
     ui->topMenu.ptr->addNode(Unk_Ptr<MenuNode>(ui->helpTitle));
-    ui->helpTitleIcon = makeEntryNode(m, 125, Unk_Vec2(0, 0));
+    ui->helpTitleIcon = makeEntryNode(factory, 125, Unk_Vec2(0, 0));
     ui->topMenu.ptr->addNode(ui->helpTitleIcon);
     for (int i = 0; i < 3; i++) {
-        ui->helpLines[i] = makeText(m, "", FX32_CONST(100), FX32_CONST(30), 0, 0, 0, FX32_CONST(252));
+        ui->helpLines[i] = makeText(factory, "", FX32_CONST(100), FX32_CONST(30), 0, 0, 0, FX32_CONST(252));
         ui->topMenu.ptr->addNode(Unk_Ptr<MenuNode>(ui->helpLines[i]));
     }
     for (int i = 0; i < 7; i++) {
-        ui->helpIcons[i] = makeEntryNode(m, 125, Unk_Vec2(0, 0));
+        ui->helpIcons[i] = makeEntryNode(factory, 125, Unk_Vec2(0, 0));
         ui->helpIcons[i].ptr->setVisible(0);
         ui->topMenu.ptr->addNode(ui->helpIcons[i]);
     }
-    ui->meter = makeEntryNode(m, 117, Unk_Vec2(FX32_CONST(115), FX32_CONST(173)));
+    ui->meter = makeEntryNode(factory, 117, Unk_Vec2(FX32_CONST(115), FX32_CONST(173)));
     ui->topMenu.ptr->addNode(ui->meter);
-    ui->pieceCountText = makeText(m, "0", FX32_CONST(40), FX32_CONST(183), 1, 0, 0, FX32_CONST(252));
+    ui->pieceCountText = makeText(factory, "0", FX32_CONST(40), FX32_CONST(183), 1, 0, 0, FX32_CONST(252));
     ui->topMenu.ptr->addNode(Unk_Ptr<MenuNode>(ui->pieceCountText));
-    g->setSpritePalette(NameId<SpriteNames>(editorPaletteNames[Unk_ov002_02101cd0_env()]), 0);
+    gfx->setSpritePalette(NameId<SpriteNames>(editorPaletteNames[Unk_ov002_02101cd0_env()]), 0);
     ui->touchMenu = new Menu(_ZN11Application8getLayerEl(application, 0), 0);
-    ui->pieceMoveButtons[0] = makeSilentButton(m, 121, 27, 0, Unk_Vec2(FX32_CONST(206), 0));
-    ui->pieceMoveButtons[1] = makeSilentButton(m, 122, 28, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
-    ui->pieceMoveButtons[2] = makeSilentButton(m, 124, 30, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(72)));
-    ui->pieceMoveButtons[3] = makeSilentButton(m, 123, 29, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(104)));
+    ui->pieceMoveButtons[0] = makeSilentButton(factory, 121, 27, 0, Unk_Vec2(FX32_CONST(206), 0));
+    ui->pieceMoveButtons[1] = makeSilentButton(factory, 122, 28, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
+    ui->pieceMoveButtons[2] = makeSilentButton(factory, 124, 30, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(72)));
+    ui->pieceMoveButtons[3] = makeSilentButton(factory, 123, 29, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(104)));
     for (int i = 0; i < 4; i++) {
         ui->pieceMoveButtons[i].ptr->depth = 2;
         ui->touchMenu.ptr->addNode(ui->pieceMoveButtons[i]);
     }
-    ui->scrollLeftButton = makeSilentButton(m, 118, 31, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(pieceButtonX[0]), FX32_CONST(160)));
+    ui->scrollLeftButton = makeSilentButton(factory, 118, 31, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(pieceButtonX[0]), FX32_CONST(160)));
     ui->scrollLeftButton.ptr->unk_50 = 0;
     ui->scrollLeftButton.ptr->unk_51 = 0;
     ui->scrollLeftButton.ptr->setVisible(0);
     ui->touchMenu.ptr->addNode(ui->scrollLeftButton);
-    ui->scrollRightButton = makeSilentButton(m, 119, 32, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(pieceButtonX[4]), FX32_CONST(160)));
+    ui->scrollRightButton = makeSilentButton(factory, 119, 32, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(pieceButtonX[4]), FX32_CONST(160)));
     ui->scrollRightButton.ptr->unk_50 = 0;
     ui->scrollRightButton.ptr->unk_51 = 0;
     ui->scrollRightButton.ptr->setVisible(0);
@@ -891,9 +891,9 @@ extern "C" void editorUiBuild(EditorUi* ui) {
     graphicsManager->loadSprite(NameId<SpriteNames>(blocks));
     graphicsManager->loadSprite(NameId<SpriteNames>(folders));
     for (int i = 0; i < 5; i++) {
-        const Unk_02060e30_Name& s24 = Unk_ov002_02101cd0_snd1(m);
-        const Unk_02060e30_Name& s2c = Unk_ov002_02101cd0_snd2(m);
-        ui->pieceButtons[i] = makeSpriteNode(m, NameId<SpriteNames>(blocks), 0,
+        const Unk_02060e30_Name& s24 = Unk_ov002_02101cd0_snd1(factory);
+        const Unk_02060e30_Name& s2c = Unk_ov002_02101cd0_snd2(factory);
+        ui->pieceButtons[i] = makeSpriteNode(factory, NameId<SpriteNames>(blocks), 0,
                                       Unk_Vec2(Unk_ov002_02101cd0_FX(pieceButtonX[i]), FX32_CONST(160)));
         ui->pieceButtons[i].ptr->id = i;
         ui->pieceButtons[i].ptr->selectSound = s24;
@@ -904,7 +904,7 @@ extern "C" void editorUiBuild(EditorUi* ui) {
         ui->pieceButtons[i].ptr->depth = 2;
         Unk_ov002_02101cd0_size(ui->pieceButtons[i].ptr, FX32_CONST(32), FX32_CONST(32));
         ui->touchMenu.ptr->addNode(ui->pieceButtons[i]);
-        ui->folderButtons[i] = makeSpriteNode(m, NameId<SpriteNames>(folders), 0,
+        ui->folderButtons[i] = makeSpriteNode(factory, NameId<SpriteNames>(folders), 0,
                                       Unk_Vec2(Unk_ov002_02101cd0_FX(pieceButtonX[i]), FX32_CONST(160)));
         ui->folderButtons[i].ptr->selectSound = s24;
         ui->folderButtons[i].ptr->moveSound = s2c;
@@ -917,7 +917,7 @@ extern "C" void editorUiBuild(EditorUi* ui) {
         ui->touchMenu.ptr->addNode(ui->folderButtons[i]);
     }
     ui->pieceButtons[0].ptr->depth = -2;
-    ui->pieceCursor = makeSilentButton(m, 120, 0, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(pieceButtonX[0]), FX32_CONST(160)));
+    ui->pieceCursor = makeSilentButton(factory, 120, 0, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(pieceButtonX[0]), FX32_CONST(160)));
     ui->pieceCursor.ptr->depth = -4;
     ui->pieceCursor.ptr->inputEnabled = 0;
     ui->pieceCursor.ptr->setVisible(0);
@@ -933,33 +933,33 @@ extern "C" void editorUiBuild(EditorUi* ui) {
     ui->bottomBg.ptr->func_02070a04(0, 1);
     ui->layer.ptr->addVisual(ui->bottomBg.ptr);
     for (int i = 0; i < 5; i++) {
-        ui->lockIcons[i] = makeEntryNode(m, 115, Unk_Vec2(Unk_ov002_02101cd0_FX(pieceButtonX[i] + 4), FX32_CONST(162)));
+        ui->lockIcons[i] = makeEntryNode(factory, 115, Unk_Vec2(Unk_ov002_02101cd0_FX(pieceButtonX[i] + 4), FX32_CONST(162)));
         ui->lockIcons[i].ptr->depth = -2;
         ui->touchMenu.ptr->addNode(ui->lockIcons[i]);
     }
-    Unk_Ptr<MenuNode> n = makeSilentButton(m, 100, 6, 0, Unk_Vec2(FX32_CONST(1), FX32_CONST(160)));
+    Unk_Ptr<MenuNode> n = makeSilentButton(factory, 100, 6, 0, Unk_Vec2(FX32_CONST(1), FX32_CONST(160)));
     ui->upButtonId = n.ptr->id;
     ui->touchMenu.ptr->addNode(n);
-    n = makeSilentButton(m, 108, 11, 0, Unk_Vec2(FX32_CONST(211), FX32_CONST(137)));
-    n.ptr->selectSound = m->selectSound;
-    n.ptr->moveSound = m->moveSound;
+    n = makeSilentButton(factory, 108, 11, 0, Unk_Vec2(FX32_CONST(211), FX32_CONST(137)));
+    n.ptr->selectSound = factory->selectSound;
+    n.ptr->moveSound = factory->moveSound;
     ui->undoButtonId = n.ptr->id;
     ui->touchMenu.ptr->addNode(n);
-    n = makeSilentButton(m, 109, 12, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(137)));
-    n.ptr->selectSound = m->selectSound;
-    n.ptr->moveSound = m->moveSound;
+    n = makeSilentButton(factory, 109, 12, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(137)));
+    n.ptr->selectSound = factory->selectSound;
+    n.ptr->moveSound = factory->moveSound;
     ui->redoButtonId = n.ptr->id;
     ui->touchMenu.ptr->addNode(n);
-    n = makeSilentButton(m, 112, 9, 0, Unk_Vec2(FX32_CONST(188), FX32_CONST(161)));
-    n.ptr->selectSound = m->selectSound;
-    n.ptr->moveSound = m->moveSound;
+    n = makeSilentButton(factory, 112, 9, 0, Unk_Vec2(FX32_CONST(188), FX32_CONST(161)));
+    n.ptr->selectSound = factory->selectSound;
+    n.ptr->moveSound = factory->moveSound;
     n.ptr->unk_51 = 1;
     ui->selectButtonId = n.ptr->id;
     ui->touchMenu.ptr->addNode(n);
-    n = makeSilentButton(m, 113, 7, 0, Unk_Vec2(FX32_CONST(211), FX32_CONST(161)));
+    n = makeSilentButton(factory, 113, 7, 0, Unk_Vec2(FX32_CONST(211), FX32_CONST(161)));
     n.ptr->unk_51 = 1;
-    n.ptr->selectSound = m->selectSound;
-    n.ptr->moveSound = m->moveSound;
+    n.ptr->selectSound = factory->selectSound;
+    n.ptr->moveSound = factory->moveSound;
     ui->drawButtonId = n.ptr->id;
     ui->touchMenu.ptr->addNode(n);
     if (puzzle) {
@@ -967,54 +967,54 @@ extern "C" void editorUiBuild(EditorUi* ui) {
         n.ptr->inputEnabled = 0;
         setNodeSpriteCell(&n.ptr->sprites[0], 43);
     }
-    n = makeSilentButton(m, 114, 8, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(161)));
+    n = makeSilentButton(factory, 114, 8, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(161)));
     n.ptr->unk_51 = 1;
-    n.ptr->selectSound = m->selectSound;
-    n.ptr->moveSound = m->moveSound;
+    n.ptr->selectSound = factory->selectSound;
+    n.ptr->moveSound = factory->moveSound;
     ui->deleteButtonId = n.ptr->id;
     ui->touchMenu.ptr->addNode(n);
-    n = makeSilentButton(m, 111, 19, 0, Unk_Vec2(FX32_CONST(232), 0));
-    n.ptr->selectSound = m->selectSound;
-    n.ptr->moveSound = m->moveSound;
+    n = makeSilentButton(factory, 111, 19, 0, Unk_Vec2(FX32_CONST(232), 0));
+    n.ptr->selectSound = factory->selectSound;
+    n.ptr->moveSound = factory->moveSound;
     ui->touchMenu.ptr->addNode(n);
-    n = makeSilentButton(m, 110, 18, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(24)));
-    n.ptr->selectSound = m->selectSound;
-    n.ptr->moveSound = m->moveSound;
+    n = makeSilentButton(factory, 110, 18, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(24)));
+    n.ptr->selectSound = factory->selectSound;
+    n.ptr->moveSound = factory->moveSound;
     ui->touchMenu.ptr->addNode(n);
-    ui->zoomSlider = makeSilentButton(m, 116, 14, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(80)));
+    ui->zoomSlider = makeSilentButton(factory, 116, 14, 0, Unk_Vec2(FX32_CONST(234), FX32_CONST(80)));
     ui->touchMenu.ptr->addNode(ui->zoomSlider);
     ui->toolbarTimer = 600;
     ui->toolbarShown = 1;
-    ui->toolbarTab = makeSilentButton(m, 106, 35, 0, Unk_Vec2(0, 0));
+    ui->toolbarTab = makeSilentButton(factory, 106, 35, 0, Unk_Vec2(0, 0));
     ui->toolbarTab.ptr->depth = 2;
-    ui->toolbarTab.ptr->selectSound = m->selectSound;
-    ui->toolbarTab.ptr->moveSound = m->moveSound;
+    ui->toolbarTab.ptr->selectSound = factory->selectSound;
+    ui->toolbarTab.ptr->moveSound = factory->moveSound;
     ui->touchMenu.ptr->addNode(ui->toolbarTab);
     ui->toolbarCount = 0;
     s32 x = 0;
     if (!puzzle) {
-        ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(m, 105, 20, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+        ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(factory, 105, 20, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
         x += 24;
-        ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(m, 102, 16, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+        ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(factory, 102, 16, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
         x += 24;
-        ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(m, 103, 17, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+        ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(factory, 103, 17, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
         x += 24;
     }
-    ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(m, 104, 13, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
-    ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(m, 101, 5, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x + 24), 0));
+    ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(factory, 104, 13, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+    ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(factory, 101, 5, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x + 24), 0));
     x += 48;
-    ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(m, 107, 35, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
+    ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(factory, 107, 35, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
     for (int i = 0; i < ui->toolbarCount; i++) {
-        const Unk_02060e30_Name& s24 = Unk_ov002_02101cd0_snd1(m);
-        const Unk_02060e30_Name& s2c = Unk_ov002_02101cd0_snd2(m);
+        const Unk_02060e30_Name& s24 = Unk_ov002_02101cd0_snd1(factory);
+        const Unk_02060e30_Name& s2c = Unk_ov002_02101cd0_snd2(factory);
         ui->toolbarButtons[i].ptr->selectSound = s24;
         ui->toolbarButtons[i].ptr->moveSound = s2c;
         ui->touchMenu.ptr->addNode(ui->toolbarButtons[i]);
     }
-    ui->moveUpButton = makeSilentButton(m, 121, 33, 0, Unk_Vec2(FX32_CONST(206), 0));
+    ui->moveUpButton = makeSilentButton(factory, 121, 33, 0, Unk_Vec2(FX32_CONST(206), 0));
     ui->moveUpButton.ptr->depth = 2;
     ui->touchMenu.ptr->addNode(ui->moveUpButton);
-    ui->moveDownButton = makeSilentButton(m, 122, 34, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
+    ui->moveDownButton = makeSilentButton(factory, 122, 34, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
     ui->moveDownButton.ptr->depth = 2;
     ui->touchMenu.ptr->addNode(ui->moveDownButton);
     if (puzzle) {
@@ -1023,7 +1023,7 @@ extern "C" void editorUiBuild(EditorUi* ui) {
             if (stock != 255) {
                 char buf[3];
                 snprintf(buf, 3, "%d", stock);
-                ui->stockTexts[i] = makeText(m, buf, Unk_ov002_02101cd0_FX(pieceButtonX[i] + 4), FX32_CONST(174), 1, 0,
+                ui->stockTexts[i] = makeText(factory, buf, Unk_ov002_02101cd0_FX(pieceButtonX[i] + 4), FX32_CONST(174), 1, 0,
                                               0, FX32_CONST(252));
                 ui->stockTexts[i]->depth = -2;
                 ui->touchMenu.ptr->addNode(Unk_Ptr<MenuNode>(ui->stockTexts[i]));

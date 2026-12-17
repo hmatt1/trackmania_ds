@@ -35,7 +35,7 @@ MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* s);
+void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
 Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
 TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);

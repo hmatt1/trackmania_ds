@@ -156,8 +156,8 @@ u32 SoundSystem::archiveHeapSize(const char* path) {
                         }
                     }
                     seq += bank;
-                    const NNSSndArcPlayerInfo* p = NNS_SndArcGetPlayerInfo(info->playerNo);
-                    s = seq + p->seqMax * p->heapSize;
+                    const NNSSndArcPlayerInfo* player = NNS_SndArcGetPlayerInfo(info->playerNo);
+                    s = seq + player->seqMax * player->heapSize;
                 }
                 if (seqMax <= s) {
                     seqMax = s;
@@ -197,8 +197,8 @@ u32 SoundSystem::archiveHeapSize(const char* path) {
         for (u32 i = 0; i < NNS_SndArcGetSeqCount(); i++) {
             const NNSSndArcSeqInfo* info = NNS_SndArcGetSeqInfo(i);
             if (info != 0) {
-                const NNSSndArcPlayerInfo* p = NNS_SndArcGetPlayerInfo(info->playerNo);
-                u32 s = p->seqMax * p->heapSize;
+                const NNSSndArcPlayerInfo* player = NNS_SndArcGetPlayerInfo(info->playerNo);
+                u32 s = player->seqMax * player->heapSize;
                 if (s > max) {
                     max = s;
                 }

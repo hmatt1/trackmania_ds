@@ -58,7 +58,7 @@ void keyboardFilterText(char* s);
 
 // the profile record's (the save tables' first object of a profile, src/unk_020af860.cpp)
 void profileSetInUse(Profile* self, u8 inUse);
-void profileSetLanguage(Profile* self, s32 v);
+void profileSetLanguage(Profile* self, s32 language);
 
 // the name entry's (src/unk_ov003_0211c938.cpp)
 u8 nameEntryScreenWasCancelled();
@@ -97,7 +97,7 @@ struct ProfileSelectScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericThreeButtonBottomBG"; }
     virtual BOOL onBack();
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
 
     void addProfileItem(u8 profile, FrontEndMenuItems* items, Unk_Ptr<Menu> itemMenu_);
 };
@@ -139,17 +139,17 @@ void ProfileSelectScreen::leave(int nextState) {
     FrontEndMenuScreen::leave(nextState);
 }
 
-void ProfileSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+void ProfileSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
     for (u8 i = 0; i < 3; i++) {
         addProfileItem(i, items, getItemMenu());
     }
-    p->hasBack = 0;
-    p->backFade = 0;
-    p->itemRightX = FX32_CONST(247);
-    p->shownCount = 3;
-    p->firstY = FX32_CONST(7);
-    p->itemStep = FX32_CONST(52);
-    p->wraps = 1;
+    layout->hasBack = 0;
+    layout->backFade = 0;
+    layout->itemRightX = FX32_CONST(247);
+    layout->shownCount = 3;
+    layout->firstY = FX32_CONST(7);
+    layout->itemStep = FX32_CONST(52);
+    layout->wraps = 1;
 }
 
 void ProfileSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {

@@ -49,13 +49,13 @@ struct TrimeshPrimitive : TrimeshShape {
     ResourceHandle<CollisionMeshTable> mesh;  // EVIDENCE: the CollisionMesh got by name. Was unk_54.
     TrimeshQueuedHit queuedHits[12];  // EVIDENCE: one per queued segment (intersectQueuedSegments). Was unk_58.
 
-    TrimeshPrimitive(NameId<GraphicsNames> k, u32 v);
+    TrimeshPrimitive(NameId<GraphicsNames> name_, u32 mask);
     virtual ~TrimeshPrimitive();
     virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit);
-    virtual void transform(u32 a, u32 b);
+    virtual void transform(u32 matrix, u32 keep);
     virtual void vf4(u32 a, u32 b);
-    virtual void rebuildGrid(u32 a, u32 b, u32 c);
-    virtual void drawDebug(u32 a, u32 b);
+    virtual void rebuildGrid(u32 cellsX, u32 cellsY, u32 cellsZ);
+    virtual void drawDebug(u32 center, u32 withGrid);
     // EVIDENCE: all queued segments at once against the mesh's triangles in the box lo..hi; the nearest hit of each
     //   to its list (castQueuedSegments calls it for type 2). Was vf9 (ITCM 0x01ff9d5c).
     virtual BOOL intersectQueuedSegments(std::vector<QueuedSegment>* segs, VecFx32* lo, VecFx32* hi);
@@ -86,22 +86,22 @@ public:
     // REVISIT: declared (inline) only for the order of the destructor copies (0x0205f4ac..: the base's D0, then
     // this class's D1, D0); left implicit, they came after the shapes'.
     virtual ~CollisionWorldBase() {}
-    virtual CollisionShape* createSphere(fx32 r, u32 mask) = 0;
+    virtual CollisionShape* createSphere(fx32 radius, u32 mask) = 0;
     virtual CollisionShape* createBox(const VecFx32* half, u32 mask) = 0;
-    virtual CollisionShape* createPlane(const VecFx32* n, fx32 d, u32 mask, s32 v) = 0;
-    virtual CollisionShape* createTrimesh(const NameId<GraphicsNames>& k, u32 v) = 0;
-    virtual CollisionShape* createTrimeshWithGrid(const NameId<GraphicsNames>& k, u32 a, u32 b, u32 c, u32 v) = 0;
+    virtual CollisionShape* createPlane(const VecFx32* normal, fx32 offset, u32 mask, s32 surface) = 0;
+    virtual CollisionShape* createTrimesh(const NameId<GraphicsNames>& name, u32 mask) = 0;
+    virtual CollisionShape* createTrimeshWithGrid(const NameId<GraphicsNames>& name, u32 cellsX, u32 cellsY, u32 cellsZ, u32 mask) = 0;
     virtual BOOL collideShapes(CollisionShape* a, CollisionShape* b, CollisionHit* hit) = 0;
     virtual BOOL castSegment(const CollisionSegment* seg, std::vector<CollisionHit>* hits, u32 mask, u32 exclude) = 0;
     virtual void setQueryMasks(u32 mask, u32 exclude) = 0;
     virtual void queueSegment(const CollisionSegment* seg, std::vector<CollisionHit>* hits) = 0;
     virtual BOOL castQueuedSegments() = 0;
-    virtual BOOL collideShape(CollisionShape* s, CollisionHit* hit, u32 mask, u32 exclude) = 0;
-    virtual void addShape(CollisionShape* s) = 0;
-    virtual void removeShape(CollisionShape* s) = 0;
+    virtual BOOL collideShape(CollisionShape* shape, CollisionHit* hit, u32 mask, u32 exclude) = 0;
+    virtual void addShape(CollisionShape* shape) = 0;
+    virtual void removeShape(CollisionShape* shape) = 0;
     virtual void removeAllShapes() = 0;
     virtual void releaseMeshes() = 0;
-    virtual void drawDebug(u32 a, u32 b) = 0;
+    virtual void drawDebug(u32 center, u32 withGrid) = 0;
     virtual void vf18(u8 v) = 0;
     virtual u8 vf19() = 0;
     virtual u32 vf20() = 0;
@@ -133,22 +133,22 @@ public:
     //   removeShape (vf14) / removeAllShapes (vf15) also releasing the meshes / releaseMeshes (vf16) through
     //   CollisionMeshTable::releaseAll; drawDebug (vf17) every shape to debugDraw, the DebugDraw object (it was named
     //   debugDraw before F18). Were vf7..vf17.
-    virtual CollisionShape* createSphere(fx32 r, u32 mask);
+    virtual CollisionShape* createSphere(fx32 radius, u32 mask);
     virtual CollisionShape* createBox(const VecFx32* half, u32 mask);
-    virtual CollisionShape* createPlane(const VecFx32* n, fx32 d, u32 mask, s32 v);
-    virtual CollisionShape* createTrimesh(const NameId<GraphicsNames>& k, u32 v);
-    virtual CollisionShape* createTrimeshWithGrid(const NameId<GraphicsNames>& k, u32 a, u32 b, u32 c, u32 v);
+    virtual CollisionShape* createPlane(const VecFx32* normal, fx32 offset, u32 mask, s32 surface);
+    virtual CollisionShape* createTrimesh(const NameId<GraphicsNames>& name, u32 mask);
+    virtual CollisionShape* createTrimeshWithGrid(const NameId<GraphicsNames>& name, u32 cellsX, u32 cellsY, u32 cellsZ, u32 mask);
     virtual BOOL collideShapes(CollisionShape* a, CollisionShape* b, CollisionHit* hit);
     virtual BOOL castSegment(const CollisionSegment* seg, std::vector<CollisionHit>* hits, u32 mask, u32 exclude);
     virtual void setQueryMasks(u32 mask, u32 exclude);
     virtual void queueSegment(const CollisionSegment* seg, std::vector<CollisionHit>* hits);
     virtual BOOL castQueuedSegments();
-    virtual BOOL collideShape(CollisionShape* s, CollisionHit* hit, u32 mask, u32 exclude);
-    virtual void addShape(CollisionShape* s);
-    virtual void removeShape(CollisionShape* s);
+    virtual BOOL collideShape(CollisionShape* shape, CollisionHit* hit, u32 mask, u32 exclude);
+    virtual void addShape(CollisionShape* shape);
+    virtual void removeShape(CollisionShape* shape);
     virtual void removeAllShapes();
     virtual void releaseMeshes();
-    virtual void drawDebug(u32 a, u32 b);
+    virtual void drawDebug(u32 center, u32 withGrid);
     virtual void vf18(u8 v) { unk_3C = v; }
     virtual u8 vf19() { return unk_3C; }
     virtual u32 vf20() { return unk_40; }

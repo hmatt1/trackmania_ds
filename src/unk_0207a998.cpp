@@ -132,63 +132,63 @@ void OwnerInfo::getTime(u32* hour, u32* minute, u32* second) {
 // EVIDENCE: upper-cases a nul-ended 8-bit string in place ('a'..'z' and the accented Latin-1 letters). Was vf8.
 void OwnerInfo::toUpperCase(u8* s) {
     while (*s != 0) {
-        u8 c = *s;
-        if (c >= 'a' && c <= 'z') {
-            c -= 'a' - 'A';
-        } else if (c == 0xe4) {
-            c = 0xc4;
-        } else if (c == 0xeb) {
-            c = 0xcb;
-        } else if (c == 0xef) {
-            c = 0xcf;
-        } else if (c == 0xf6) {
-            c = 0xd6;
-        } else if (c == 0xfc) {
-            c = 0xdc;
-        } else if (c == 0xe0) {
-            c = 0xc0;
-        } else if (c == 0xe8) {
-            c = 0xc8;
-        } else if (c == 0xec) {
-            c = 0xcc;
-        } else if (c == 0xf2) {
-            c = 0xd2;
-        } else if (c == 0xf9) {
-            c = 0xd9;
-        } else if (c == 0xe1) {
-            c = 0xc1;
-        } else if (c == 0xe9) {
-            c = 0xc9;
-        } else if (c == 0xed) {
-            c = 0xcd;
-        } else if (c == 0xf3) {
-            c = 0xd3;
-        } else if (c == 0xfa) {
-            c = 0xda;
-        } else if (c == 0xe2) {
-            c = 0xc2;
-        } else if (c == 0xea) {
-            c = 0xca;
-        } else if (c == 0xee) {
-            c = 0xce;
-        } else if (c == 0xf4) {
-            c = 0xd4;
-        } else if (c == 0xfb) {
-            c = 0xdb;
-        } else if (c == 0x9c) {
-            c = 0x8c;
-        } else if (c == 0xe7) {
-            c = 0xc7;
-        } else if (c == 0xf1) {
-            c = 0xd1;
-        } else if (c == 0xe6) {
-            c = 0xc6;
-        } else if (c == 0xe5) {
-            c = 0xc5;
-        } else if (c == 0xf8) {
-            c = 0xd8;
+        u8 ch = *s;
+        if (ch >= 'a' && ch <= 'z') {
+            ch -= 'a' - 'A';
+        } else if (ch == 0xe4) {
+            ch = 0xc4;
+        } else if (ch == 0xeb) {
+            ch = 0xcb;
+        } else if (ch == 0xef) {
+            ch = 0xcf;
+        } else if (ch == 0xf6) {
+            ch = 0xd6;
+        } else if (ch == 0xfc) {
+            ch = 0xdc;
+        } else if (ch == 0xe0) {
+            ch = 0xc0;
+        } else if (ch == 0xe8) {
+            ch = 0xc8;
+        } else if (ch == 0xec) {
+            ch = 0xcc;
+        } else if (ch == 0xf2) {
+            ch = 0xd2;
+        } else if (ch == 0xf9) {
+            ch = 0xd9;
+        } else if (ch == 0xe1) {
+            ch = 0xc1;
+        } else if (ch == 0xe9) {
+            ch = 0xc9;
+        } else if (ch == 0xed) {
+            ch = 0xcd;
+        } else if (ch == 0xf3) {
+            ch = 0xd3;
+        } else if (ch == 0xfa) {
+            ch = 0xda;
+        } else if (ch == 0xe2) {
+            ch = 0xc2;
+        } else if (ch == 0xea) {
+            ch = 0xca;
+        } else if (ch == 0xee) {
+            ch = 0xce;
+        } else if (ch == 0xf4) {
+            ch = 0xd4;
+        } else if (ch == 0xfb) {
+            ch = 0xdb;
+        } else if (ch == 0x9c) {
+            ch = 0x8c;
+        } else if (ch == 0xe7) {
+            ch = 0xc7;
+        } else if (ch == 0xf1) {
+            ch = 0xd1;
+        } else if (ch == 0xe6) {
+            ch = 0xc6;
+        } else if (ch == 0xe5) {
+            ch = 0xc5;
+        } else if (ch == 0xf8) {
+            ch = 0xd8;
         }
-        *s = c;
+        *s = ch;
         s++;
     }
 }

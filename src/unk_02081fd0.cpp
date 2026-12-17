@@ -175,8 +175,8 @@ struct Visual2dSpriteContextFast : VisualContext {
     void drawCell();
     void drawAnimation();
     NNSG2dCellDataWithBR* getCell();
-    void getCellChars(u8** chr, u32* b);
-    void stampCell(const fx32* b, u16* c, u8* d);
+    void getCellChars(u8** chr, u32* size_);
+    void stampCell(const fx32* position, u16* screen, u8* chars_);
     BOOL isOffScreen(const NNSG2dCellData* cell);
     void freeVram();
     void allocVram(u32 vramTiles_);
@@ -184,7 +184,7 @@ struct Visual2dSpriteContextFast : VisualContext {
     void loadCells();
     void loadChars();
     void loadPalette();
-    void reportMissing(const char* s);
+    void reportMissing(const char* prefix);
 
     static void operator delete(void* p, size_t size) { poolFree(&spriteContextPool, p, size, size); }
 };
@@ -270,16 +270,16 @@ GXOamAttr oamBufferMain[128] ATTRIBUTE_ALIGN(32);
 
 // The .text functions, highest address first: the compiler writes them out in reverse order.
 // EVIDENCE: returns the first queued VRAM copy of vramTransfers (zeros when empty). Was func_02084470.
-extern "C" void getFirstVramTransfer(void** a, void** b, u32* c) {
+extern "C" void getFirstVramTransfer(void** src, void** dst, u32* size) {
     if (!vramTransfers.empty()) {
         VramTransfer& e = vramTransfers[0];
-        *a = e.src;
-        *b = e.dst;
-        *c = e.size;
+        *src = e.src;
+        *dst = e.dst;
+        *size = e.size;
     } else {
-        *c = 0;
-        *b = (void*)*c;
-        *a = *b;
+        *size = 0;
+        *dst = (void*)*size;
+        *src = *dst;
     }
 }
 
@@ -313,29 +313,29 @@ Visual2dSpriteContextFast::~Visual2dSpriteContextFast() {
 // build strips: without such code-free statements the function is inlined into its four callers.
 // EVIDENCE: called with "animation", "cells", "char" or "palette" when that resource is off or not loaded; only reads
 //   the sprite's names (debug output stripped). Was func_02083d10.
-void Visual2dSpriteContextFast::reportMissing(const char* s) {
+void Visual2dSpriteContextFast::reportMissing(const char* prefix) {
     Visual2dSprite* o = sprite;
     if (o == 0) {
         return;
     }
     if (o->hasCells) {
         const char* name = o->cellsName.c_str();
-        OS_Printf("%s %s\n", s, name);
+        OS_Printf("%s %s\n", prefix, name);
         return;
     }
     if (o->hasChars) {
         const char* name = o->charsName.c_str();
-        OS_Printf("%s %s\n", s, name);
+        OS_Printf("%s %s\n", prefix, name);
         return;
     }
     if (o->hasAnimation) {
         const char* name = o->animationName.c_str();
-        OS_Printf("%s %s\n", s, name);
+        OS_Printf("%s %s\n", prefix, name);
         return;
     }
     if (o->hasPalette) {
         const char* name = o->paletteName.c_str();
-        OS_Printf("%s %s\n", s, name);
+        OS_Printf("%s %s\n", prefix, name);
     }
 }
 
@@ -646,9 +646,9 @@ void Visual2dSpriteContextFast::drawAnimation() {
     if (NNS_G2dCellDataBankHasVramTransferData(bank)) {
         el = (const u16*)NNS_G2dGetAnimCtrlCurrentElement(&cellAnimation->animCtrl);
         if (*el != transferredCell) {
-            const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, *el);
-            void* srcp = (void*)((u32)chars->characterData->pRawData + t->srcDataOffset);
-            func_push(srcp, func_objVramAddr(screen, vramOffset), t->szByte);
+            const NNSG2dCellVramTransferData* transfer = NNSi_G2dGetCellVramTransferData(bank, *el);
+            void* srcp = (void*)((u32)chars->characterData->pRawData + transfer->srcDataOffset);
+            func_push(srcp, func_objVramAddr(screen, vramOffset), transfer->szByte);
             transferredCell = *el;
             if (shownSequence != -1) {
                 const NNSG2dCellDataWithBR* cb = (const NNSG2dCellDataWithBR*)cellAnimation->pCurrentCell;
@@ -817,7 +817,7 @@ void Visual2dSpriteContextFast::drawAnimation() {
 
 // EVIDENCE: copies the sprite's cell, tile by tile (MI_DmaCopy16Async), into a 64x64-tile screen and characters
 //   (GraphicsManager::stampSpriteOnCanvas's canvas). Was func_02082070.
-void Visual2dSpriteContextFast::stampCell(const fx32* b, u16* c, u8* d) {
+void Visual2dSpriteContextFast::stampCell(const fx32* position, u16* screen, u8* chars_) {
     s32 i = sprite->cell;
     if (i == -1) {
         return;
@@ -827,8 +827,8 @@ void Visual2dSpriteContextFast::stampCell(const fx32* b, u16* c, u8* d) {
     }
     NNSG2dCellDataBank* bank = cells->cellBank;
     NNS_G2dGetCellDataByIdx(bank, i);
-    const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
-    u8* src = (u8*)(t->srcDataOffset + (u32)chars->characterData->pRawData);
+    const NNSG2dCellVramTransferData* transfer = NNSi_G2dGetCellVramTransferData(bank, i);
+    u8* src = (u8*)(transfer->srcDataOffset + (u32)chars->characterData->pRawData);
     MIi_CpuCopy16(((SpritePaletteDataView*)palette)->paletteData->pRawData + 2, (void*)0x05000402, 0x1fe);
     BOOL flag = TRUE;
     Visual2dSprite* o = sprite;
@@ -875,8 +875,8 @@ void Visual2dSpriteContextFast::stampCell(const fx32* b, u16* c, u8* d) {
         }
         s16 tx = x / 8;
         ty = y / 8;
-        s32 bx = b[0] >> FX32_SHIFT;
-        s32 by = b[1] >> FX32_SHIFT;
+        s32 bx = position[0] >> FX32_SHIFT;
+        s32 by = position[1] >> FX32_SHIFT;
         tx += bx / 8;
         ty += 32;
         ty += by / 8;
@@ -897,8 +897,8 @@ void Visual2dSpriteContextFast::stampCell(const fx32* b, u16* c, u8* d) {
                     tile = (u8*)((u32)src + j * (w / 8) * 32);
                     tile += col * 32;
                     DC_FlushRange(tile, 32);
-                    MI_DmaCopy16Async(3, tile, d + m * 32, 32, func_01ffe5a4, 0);
-                    c[m] = pal << 12;
+                    MI_DmaCopy16Async(3, tile, chars_ + m * 32, 32, func_01ffe5a4, 0);
+                    screen[m] = pal << 12;
                 }
             }
         }
@@ -913,7 +913,7 @@ void Visual2dSpriteContextFast::stampCell(const fx32* b, u16* c, u8* d) {
 // ---- ITCM ----
 extern "C" {
 void beginOamFrame(void);
-void flushOam(int a);
+void flushOam(int waitForVBlank);
 void drawSprite(Visual2dSpriteContextFast* p);
 }
 
@@ -923,7 +923,7 @@ void drawSprite(Visual2dSpriteContextFast* p);
 // also need the entry's address made twice, once per field, so `r[k]` is written out and not kept in a pointer
 // (docs/2026-11-30_mwcc_compiler_behaviour.md, "Reading the allocator's state").
 // EVIDENCE: returns the cell's characters (pRawData + its VRAM transfer offset) and their size. Was func_02081ff4.
-void Visual2dSpriteContextFast::getCellChars(u8** chr, u32* b) {
+void Visual2dSpriteContextFast::getCellChars(u8** chr, u32* size_) {
     enum Offset { OFFSET_MAX = 0x7fffffff };
     s32 i = sprite->cell;
     if (i == -1) {
@@ -939,7 +939,7 @@ void Visual2dSpriteContextFast::getCellChars(u8** chr, u32* b) {
     Offset offset = (Offset)r[k].srcDataOffset;
     u32 size = r[k].szByte;
     *chr = (u8*)((u32)offset + (u32)chars->characterData->pRawData);
-    *b = size;
+    *size_ = size;
 }
 
 // EVIDENCE: returns the cell bank's cell of the sprite's cell index. Was func_02081fd0.
@@ -970,7 +970,7 @@ static void func_01ffe5a4(void* arg) {}
 
 // EVIDENCE: hides the unused OAM entries, loads both OAM buffers (GX_LoadOAM, GXS_LoadOAM) and runs the queued VRAM
 //   copies. Was func_01ffe380.
-void flushOam(int a) {
+void flushOam(int waitForVBlank) {
     DC_FlushRange(oamBufferMain, sizeof(oamBufferMain));
     DC_FlushRange(oamBufferSub, sizeof(oamBufferSub));
     if (oamCountMain > 127) {
@@ -1000,7 +1000,7 @@ void flushOam(int a) {
         MI_DmaFill32(3, &oamBufferSub[oamCountSub], 192, (128 - oamCountSub) * sizeof(GXOamAttr));
     }
     int line = GX_GetVCount();
-    if (a != 0 && line > 0 && line < 192) {
+    if (waitForVBlank != 0 && line > 0 && line < 192) {
         OS_WaitVBlankIntr();
     }
     GX_LoadOAM(oamBufferMain, 0, sizeof(oamBufferMain));
@@ -1036,7 +1036,7 @@ void Visual2dSpriteContextFast::drawCell() {
     const u16* q;
     s32 fh;
     s32 fv;
-    const NNSG2dCellVramTransferData* t;
+    const NNSG2dCellVramTransferData* transfer;
     u32 nTiles;
     const NNSG2dCellDataWithBR* cb;
     u32* loaded;
@@ -1100,10 +1100,10 @@ void Visual2dSpriteContextFast::drawCell() {
             // in the subscript they are swapped. What the source had is not known.
             u32 kk = i;
             kk = (u16)kk;
-            t = &bank2->pVramTransferData->pCellTransferDataArray[kk];
-            size = t->szByte;
+            transfer = &bank2->pVramTransferData->pCellTransferDataArray[kk];
+            size = transfer->szByte;
             nTiles = size >> 5;
-            offset = t->srcDataOffset;
+            offset = transfer->srcDataOffset;
             if (nTiles != vramTiles) {
                 freeVram();
             }

@@ -189,9 +189,9 @@ static inline void crossVec(const GeometryVec& a, const GeometryVec& b, Geometry
     VEC_CrossProduct(&a, &b, out);
 }
 
-// EVIDENCE: the point of the triangle tri nearest p (vertex, edge and face regions by barycentric tests);
+// EVIDENCE: the point of the triangle tri nearest point (vertex, edge and face regions by barycentric tests);
 //   collideSphereTrimesh tests it against the sphere. Was func_0207aed0.
-extern "C" void closestPointOnTriangle(GeometryVec* out, const GeometryVec* tri, const GeometryVec* p) {
+extern "C" void closestPointOnTriangle(GeometryVec* out, const GeometryVec* tri, const GeometryVec* point) {
     // REVISIT: declared at the top and computed inline (rather than through a helper returning fx64)
     // so mwcc assigns their stack slots (sp+72..140) before the scalarized vectors (sp+144..188).
     fx64 snom, sdenom, tnom, tdenom, unom, udenom, vc, va, vb;
@@ -199,9 +199,9 @@ extern "C" void closestPointOnTriangle(GeometryVec* out, const GeometryVec* tri,
     GeometryVec ac = tri[2] - tri[0];
     GeometryVec bc = tri[2] - tri[1];
 
-    GeometryVec ap = *p - tri[0];
-    GeometryVec bp = *p - tri[1];
-    GeometryVec cp = *p - tri[2];
+    GeometryVec ap = *point - tri[0];
+    GeometryVec bp = *point - tri[1];
+    GeometryVec cp = *point - tri[2];
 
     snom = (fx64)ap.x * ab.x + (fx64)ap.y * ab.y + (fx64)ap.z * ab.z;
     sdenom = (fx64)bp.x * (-ab.x) + (fx64)bp.y * (-ab.y) + (fx64)bp.z * (-ab.z);

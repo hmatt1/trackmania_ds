@@ -124,14 +124,14 @@ static inline s32 Unk_selectedOf(Menu* self) {
 
 void FrontEndMenuScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    Unk_Ptr<Menu> t = getItemMenu();
+    Unk_Ptr<Menu> menu = getItemMenu();
     s32 old = selected;
-    s32 sel = Unk_selectedOf(t.get());
+    s32 sel = Unk_selectedOf(menu.get());
     if (sel >= 0 && sel < menuItems.size()) {
         selected = sel;
     }
-    s32 r = t->update();
-    switch (r) {
+    s32 result = menu->update();
+    switch (result) {
     case 1000:
         if (menuItems.size() == 0) {
             onConfirmNoItem();
@@ -178,7 +178,7 @@ void FrontEndMenuScreen::updateScreen(int frames) {
         } else if (selected < 0) {
             selected = 0;
         }
-        t->selectNodeById(selected);
+        menu->selectNodeById(selected);
         break;
     case 1007:
         selected++;
@@ -189,13 +189,13 @@ void FrontEndMenuScreen::updateScreen(int frames) {
         } else if (selected >= menuItems.size()) {
             selected = menuItems.size() - 1;
         }
-        t->selectNodeById(selected);
+        menu->selectNodeById(selected);
         break;
     default:
-        if (r >= 0 && r < menuItems.size()) {
-            chooseItem(r);
+        if (result >= 0 && result < menuItems.size()) {
+            chooseItem(result);
         } else {
-            onOtherResult(r);
+            onOtherResult(result);
         }
         break;
     }
@@ -323,13 +323,13 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
     menuItems.clear();
     makeItems(&menuItems, &layout);
     u32 i;
-    TextTable* t = textTable;
-    UiFactory* m;
-    UiSpriteTable* c = uiSpriteTable;
-    m = uiFactory;
+    TextTable* texts = textTable;
+    UiFactory* factory;
+    UiSpriteTable* sprites = uiSpriteTable;
+    factory = uiFactory;
     if (layout.title != -1) {
         Unk_Ptr<MenuNode> title;
-        title = makeFittedText(c, textTableGetText(t, layout.title));
+        title = makeFittedText(sprites, textTableGetText(texts, layout.title));
         titleMenu_.ptr->addNode(title);
     }
     selected = startItem;
@@ -338,13 +338,13 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
     } else {
         s32 maxH = 0;
         for (i = 0; i < menuItems.size(); i++) {
-            Unk_Ptr<TextNode> n = makeText(m, (const char*)menuItems[i].text, layout.itemTextX, layout.itemTextY,
+            Unk_Ptr<TextNode> n = makeText(factory, (const char*)menuItems[i].text, layout.itemTextX, layout.itemTextY,
                                                     itemFont, layout.itemHAlign, 1, 0xd0000);
             if (n.ptr->size.y > maxH) {
                 maxH = n.ptr->size.y;
             }
         }
-        BOOL big = maxH > getFont(m, itemFont).ptr->lineHeight * 2;
+        BOOL big = maxH > getFont(factory, itemFont).ptr->lineHeight * 2;
         if (big) {
             itemFont = 1;
         }
@@ -352,7 +352,7 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
     if (useWidestText) {
         widestText = 0;
         for (i = 0; i < menuItems.size(); i++) {
-            Unk_Ptr<TextNode> n = makeText(m, (const char*)menuItems[i].text, layout.itemTextX, layout.itemTextY,
+            Unk_Ptr<TextNode> n = makeText(factory, (const char*)menuItems[i].text, layout.itemTextX, layout.itemTextY,
                                                     itemFont, 0, 1, 0xd0000);
             if (n.ptr->size.x > widestText) {
                 widestText = n.ptr->size.x;
@@ -361,18 +361,18 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
     }
     makeItemNodes(titleMenu_, itemMenu_);
     if (itemRows.size() != 0 && selected != 0) {
-        upArrow = makeUpButton(c, 0x22);
+        upArrow = makeUpButton(sprites, 0x22);
     } else {
-        upArrow = makeUpButton(c, 0x24);
+        upArrow = makeUpButton(sprites, 0x24);
     }
-    upArrow.ptr->selectSound = m->moveSound;
+    upArrow.ptr->selectSound = factory->moveSound;
     itemMenu_.ptr->addNode(upArrow);
     if (selected < menuItems.size() - 1 && menuItems.size() > layout.shownCount) {
-        downArrow = makeDownButton(c, 0x23);
+        downArrow = makeDownButton(sprites, 0x23);
     } else {
-        downArrow = makeDownButton(c, 0x25);
+        downArrow = makeDownButton(sprites, 0x25);
     }
-    downArrow.ptr->selectSound = m->moveSound;
+    downArrow.ptr->selectSound = factory->moveSound;
     itemMenu_.ptr->addNode(downArrow);
     if (layout.wraps && menuItems.size() <= layout.shownCount) {
         upArrow.ptr->setVisible(0);
@@ -381,10 +381,10 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
     // REVISIT: the ROM passes copies (the fields' real type may differ from the parameters'), as in the twin.
     itemMenu_.ptr->setUpNode(Unk_Ptr<MenuNode>(upArrow));
     itemMenu_.ptr->setDownNode(Unk_Ptr<MenuNode>(downArrow));
-    aButton = makeAButton(c, 0x17);
+    aButton = makeAButton(sprites, 0x17);
     aButton.ptr->moveDelay = 0;
     itemMenu_.ptr->addNode(aButton);
-    bButton = makeBButton(c, 0x19);
+    bButton = makeBButton(sprites, 0x19);
     bButton.ptr->moveDelay = 0;
     itemMenu_.ptr->addNode(bButton);
     frontEndMenuScreenUpdateABButtons(this);

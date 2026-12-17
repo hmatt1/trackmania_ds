@@ -148,28 +148,28 @@ static inline s32 Unk_abs(s32 x) {
 }
 
 // REVISIT: no local for the pointer: with one, three registers of the block are permuted.
-#define CAR ((PlayerCarWheelsView*)e->car)
+#define CAR ((PlayerCarWheelsView*)player->car)
 
 void CarRecording::writeFrame() {
-    PlayerView* e = playerManagerGetLocalPlayer(playerManager);
+    PlayerView* player = playerManagerGetLocalPlayer(playerManager);
     if (buffer == 0) {
         return;
     }
     if (position + 0x30 >= bufferSize) {
         return;
     }
-    RowMtx43* t = getPlayerCarMatrix(e);
-    RowMtx43* m = (RowMtx43*)&packedMatrix;
+    RowMtx43* carMatrix = getPlayerCarMatrix(player);
+    RowMtx43* packed = (RowMtx43*)&packedMatrix;
     u32 flags = 0;
-    V d0 = t->row1 - m->row1;
+    V d0 = carMatrix->row1 - packed->row1;
     if (VEC_Mag(&d0) > 0xf) {
         flags |= 1;
     }
-    V d1 = t->row2 - m->row2;
+    V d1 = carMatrix->row2 - packed->row2;
     if (VEC_Mag(&d1) > 0xf) {
         flags |= 2;
     }
-    V d2 = t->row3 - m->row3;
+    V d2 = carMatrix->row3 - packed->row3;
     BOOL moved = FALSE;
     if (VEC_Mag(&d2) > 0xf) {
         moved = TRUE;
@@ -254,22 +254,22 @@ void CarRecording::writeFrame() {
             packedMatrix.m[3][2] += d2.z;
         } else {
             flags |= 0x20;
-            buffer[position] = t->row3.x;
-            buffer[position + 1] = t->row3.x >> 8;
-            buffer[position + 2] = t->row3.x >> 16;
-            buffer[position + 3] = t->row3.x >> 24;
-            buffer[position + 4] = t->row3.y;
-            buffer[position + 5] = t->row3.y >> 8;
-            buffer[position + 6] = t->row3.y >> 16;
-            buffer[position + 7] = t->row3.y >> 24;
-            buffer[position + 8] = t->row3.z;
-            buffer[position + 9] = t->row3.z >> 8;
-            buffer[position + 10] = t->row3.z >> 16;
-            buffer[position + 11] = t->row3.z >> 24;
+            buffer[position] = carMatrix->row3.x;
+            buffer[position + 1] = carMatrix->row3.x >> 8;
+            buffer[position + 2] = carMatrix->row3.x >> 16;
+            buffer[position + 3] = carMatrix->row3.x >> 24;
+            buffer[position + 4] = carMatrix->row3.y;
+            buffer[position + 5] = carMatrix->row3.y >> 8;
+            buffer[position + 6] = carMatrix->row3.y >> 16;
+            buffer[position + 7] = carMatrix->row3.y >> 24;
+            buffer[position + 8] = carMatrix->row3.z;
+            buffer[position + 9] = carMatrix->row3.z >> 8;
+            buffer[position + 10] = carMatrix->row3.z >> 16;
+            buffer[position + 11] = carMatrix->row3.z >> 24;
             position += 12;
-            packedMatrix.m[3][0] = t->row3.x;
-            packedMatrix.m[3][1] = t->row3.y;
-            packedMatrix.m[3][2] = t->row3.z;
+            packedMatrix.m[3][0] = carMatrix->row3.x;
+            packedMatrix.m[3][1] = carMatrix->row3.y;
+            packedMatrix.m[3][2] = carMatrix->row3.z;
         }
     }
     if (flags & 0x40) {
@@ -312,10 +312,10 @@ void CarRecording::readFrame() {
     u32 flags = buffer[position];
     position++;
     if (flags & 1) {
-        const u8* p = buffer + position;
-        s32 x = p[0] | (p[1] << 8);
-        s32 y = p[2] | (p[3] << 8);
-        s32 z = p[4] | (p[5] << 8);
+        const u8* data = buffer + position;
+        s32 x = data[0] | (data[1] << 8);
+        s32 y = data[2] | (data[3] << 8);
+        s32 z = data[4] | (data[5] << 8);
         if (x & 0x8000) {
             x |= 0xffff0000;
         }
@@ -331,10 +331,10 @@ void CarRecording::readFrame() {
         packedMatrix.m[1][2] += z;
     }
     if (flags & 2) {
-        const u8* p = buffer + position;
-        s32 x = p[0] | (p[1] << 8);
-        s32 y = p[2] | (p[3] << 8);
-        s32 z = p[4] | (p[5] << 8);
+        const u8* data = buffer + position;
+        s32 x = data[0] | (data[1] << 8);
+        s32 y = data[2] | (data[3] << 8);
+        s32 z = data[4] | (data[5] << 8);
         if (x & 0x8000) {
             x |= 0xffff0000;
         }
@@ -350,9 +350,9 @@ void CarRecording::readFrame() {
         packedMatrix.m[2][2] += z;
     }
     if (flags & 8) {
-        const u8* p = buffer + position;
-        s32 x = p[0] | (p[1] << 8);
-        s32 z = p[2] | (p[3] << 8);
+        const u8* data = buffer + position;
+        s32 x = data[0] | (data[1] << 8);
+        s32 z = data[2] | (data[3] << 8);
         if (x & 0x8000) {
             x |= 0xffff0000;
         }
@@ -363,10 +363,10 @@ void CarRecording::readFrame() {
         packedMatrix.m[3][0] += x;
         packedMatrix.m[3][2] += z;
     } else if (flags & 0x10) {
-        const u8* p = buffer + position;
-        s32 x = p[0] | (p[1] << 8);
-        s32 y = p[2] | (p[3] << 8);
-        s32 z = p[4] | (p[5] << 8);
+        const u8* data = buffer + position;
+        s32 x = data[0] | (data[1] << 8);
+        s32 y = data[2] | (data[3] << 8);
+        s32 z = data[4] | (data[5] << 8);
         if (x & 0x8000) {
             x |= 0xffff0000;
         }
@@ -381,10 +381,10 @@ void CarRecording::readFrame() {
         packedMatrix.m[3][1] += y;
         packedMatrix.m[3][2] += z;
     } else if (flags & 0x20) {
-        const u8* p = buffer + position;
-        s32 x = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
-        s32 y = p[4] | (p[5] << 8) | (p[6] << 16) | (p[7] << 24);
-        s32 z = p[8] | (p[9] << 8) | (p[10] << 16) | (p[11] << 24);
+        const u8* data = buffer + position;
+        s32 x = data[0] | (data[1] << 8) | (data[2] << 16) | (data[3] << 24);
+        s32 y = data[4] | (data[5] << 8) | (data[6] << 16) | (data[7] << 24);
+        s32 z = data[8] | (data[9] << 8) | (data[10] << 16) | (data[11] << 24);
         position += 12;
         packedMatrix.m[3][0] = x;
         packedMatrix.m[3][1] = y;
@@ -413,8 +413,8 @@ void CarRecording::readFrame() {
         }
     }
     if (flags & 0x80) {
-        const u8* p = buffer + position;
-        wheelCompression = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
+        const u8* data = buffer + position;
+        wheelCompression = data[0] | (data[1] << 8) | (data[2] << 16) | (data[3] << 24);
         position += 4;
     }
     MI_CpuCopyFast(&packedMatrix, &matrix, sizeof(MtxFx43));
@@ -455,23 +455,23 @@ void CarRecording::loadFile(const char* path) {
     delete f;
 }
 
-u32 CarRecording::getCheckpointTime(u32 a, u32 b) {
-    if (a == checkpointCount - 1 && b != 0) {
-        b--;
+u32 CarRecording::getCheckpointTime(u32 checkpoint, u32 lap) {
+    if (checkpoint == checkpointCount - 1 && lap != 0) {
+        lap--;
     }
-    u32 i = b * checkpointCount + a;
+    u32 i = lap * checkpointCount + checkpoint;
     if (i < checkpointTimes.size()) {
         return checkpointTimes[i];
     }
     return 0;
 }
 
-void CarRecording::setCheckpointTime(u32 a, u32 b, u32 v) {
-    if (a == checkpointCount - 1 && b != 0) {
-        b--;
+void CarRecording::setCheckpointTime(u32 checkpoint, u32 lap, u32 time) {
+    if (checkpoint == checkpointCount - 1 && lap != 0) {
+        lap--;
     }
-    u32 i = b * checkpointCount + a;
+    u32 i = lap * checkpointCount + checkpoint;
     if (i < checkpointTimes.size()) {
-        checkpointTimes[i] = v;
+        checkpointTimes[i] = time;
     }
 }

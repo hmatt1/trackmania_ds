@@ -69,9 +69,9 @@ char keyboardGetChar(OnScreenKeyboard* self, s32 key);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 int compareStrings(const char* a, const char* b);
-int findCheat(Progression* self, const char* s);
-void setCheat(Progression* self, int n);
-void profileSetName(Profile* self, const char* s);
+int findCheat(Progression* self, const char* code);
+void setCheat(Progression* self, int cheat);
+void profileSetName(Profile* self, const char* name);
 void profileSetInUse(Profile* self, u8 inUse);
 
 // the message screen's setters (src/unk_ov003_0211b4c4.cpp)
@@ -363,8 +363,8 @@ BOOL NameEntryScreen::checkName() {
     int cheat = findCheat(t, (char*)nameBuf);
     if (cheat != 0) {
         setCheat(t, cheat);
-        AudioManager* o = audioManager;
-        o->playSound(Unk_ov003_0211c938_getInstance()->unk_30);
+        AudioManager* audio = audioManager;
+        audio->playSound(Unk_ov003_0211c938_getInstance()->unk_30);
         switch (cheat) {
         case 1:
             messageScreenSetLine1ByName("CheatUnlockMsgTracks");
@@ -416,11 +416,11 @@ BOOL NameEntryScreen::checkName() {
         stateMachine->setNextState(0x96);
         return FALSE;
     }
-    SaveTables* q = saveTables;
-    u8 cur = q->profile;
+    SaveTables* tables = saveTables;
+    u8 cur = tables->profile;
     for (u8 i = 0; i < 3; i++) {
-        q->profile = i;
-        if (i != cur && compareStrings((char*)nameBuf, Unk_ov003_0211c938_name(q)) == 0) {
+        tables->profile = i;
+        if (i != cur && compareStrings((char*)nameBuf, Unk_ov003_0211c938_name(tables)) == 0) {
             messageScreenSetTitleByName("NameEntryDuplicateErrorTitle");
             messageScreenSetLine1ByName("NameEntryDuplicateErrorMsg1");
             messageScreenSetLine2ByName("NameEntryDuplicateErrorMsg2");
@@ -431,10 +431,10 @@ BOOL NameEntryScreen::checkName() {
             cancelled = 1;
             storeName = 0;
             stateMachine->setNextState(0x96);
-            q->profile = cur;
+            tables->profile = cur;
             return FALSE;
         }
     }
-    q->profile = cur;
+    tables->profile = cur;
     return TRUE;
 }

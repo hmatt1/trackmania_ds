@@ -37,7 +37,7 @@ MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 
 // the progression tables' (src/unk_020bc444.cpp)
-BOOL isDifficultyLocked(Progression* self, s32 mode, s32 a);
+BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty);
 
 // menuState's functions (overlay 3, ARM)
 void menuStateSetListTrack(MenuState* self, int trackIndex, s32 v);
@@ -219,43 +219,43 @@ void NetworkGameSetupScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> i
 // EVIDENCE: key 1000: writes the choices to networkGame's settings and the menu state (the track order: sorted,
 //   random, or 0x45 to select them), sends them (sendSettings) and goes on to 0x5b. Was func_02116574.
 void NetworkGameSetupScreen::applySettings() {
-    // REVISIT: declared here (used only in the random order's loop) for the ROM's stack slots (found below s).
+    // REVISIT: declared here (used only in the random order's loop) for the ROM's stack slots (found below settings).
     BOOL found;
-    NetworkGame* g = networkGame;
-    NetworkGameSettings* s = &g->settings;
-    s->playerMask = networkLink->getPlayerMask();
-    s->mode = modeChoice->choice;
-    s->environment = environmentChoice->choice;
-    s->difficulty = choiceDifficulties[difficultyChoice->choice];
-    MenuState* o = menuState;
-    menuStateSetEnvironment(o, environmentChoice->choice);
-    menuStateSetDifficulty(o, choiceDifficulties[difficultyChoice->choice]);
-    if (s->mode == 1) {
-        s->limit = timeLimitChoice->choice + 1;
+    NetworkGame* game = networkGame;
+    NetworkGameSettings* settings = &game->settings;
+    settings->playerMask = networkLink->getPlayerMask();
+    settings->mode = modeChoice->choice;
+    settings->environment = environmentChoice->choice;
+    settings->difficulty = choiceDifficulties[difficultyChoice->choice];
+    MenuState* state = menuState;
+    menuStateSetEnvironment(state, environmentChoice->choice);
+    menuStateSetDifficulty(state, choiceDifficulties[difficultyChoice->choice]);
+    if (settings->mode == 1) {
+        settings->limit = timeLimitChoice->choice + 1;
     } else {
-        s->limit = pointsChoice->choice + 1;
+        settings->limit = pointsChoice->choice + 1;
     }
     if (orderChoice->choice == 0) {
-        menuStateSetTrack(o, 0);
-        menuStateSetTrackCount(o, 5);
+        menuStateSetTrack(state, 0);
+        menuStateSetTrackCount(state, 5);
         for (int i = 0; i < 5; i++) {
-            menuStateSetListTrack(o, i, i);
-            s->tracks[i] = i;
+            menuStateSetListTrack(state, i, i);
+            settings->tracks[i] = i;
         }
     } else if (orderChoice->choice == 1) {
-        menuStateSetTrack(o, 1);
-        menuStateSetTrackCount(o, 5);
+        menuStateSetTrack(state, 1);
+        menuStateSetTrackCount(state, 5);
         for (int i = 0; i < 5; i++) {
             s32 r = application->random.next() & 0x7fff;
-            if (s->difficulty == 6) {
-                SavedTracks* t = savedTracks;
-                s32 n = t->savedCount();
+            if (settings->difficulty == 6) {
+                SavedTracks* tracks = savedTracks;
+                s32 n = tracks->savedCount();
                 TrackInfo rec;
                 r %= n;
-                t->getInfo(r, &rec);
+                tracks->getInfo(r, &rec);
                 if (rec.isValidated()) {
-                    menuStateSetListTrack(o, i, r);
-                    s->tracks[i] = r;
+                    menuStateSetListTrack(state, i, r);
+                    settings->tracks[i] = r;
                 } else {
                     i--;
                 }
@@ -263,24 +263,24 @@ void NetworkGameSetupScreen::applySettings() {
                 r %= 5;
                 found = FALSE;
                 for (int j = 0; j < i; j++) {
-                    if (r == menuStateGetListTrack(o, j)) {
+                    if (r == menuStateGetListTrack(state, j)) {
                         found = TRUE;
                     }
                 }
                 if (!found) {
-                    menuStateSetListTrack(o, i, r);
-                    s->tracks[i] = r;
+                    menuStateSetListTrack(state, i, r);
+                    settings->tracks[i] = r;
                 } else {
                     i--;
                 }
             }
         }
     } else {
-        menuStateSetTrack(o, 2);
+        menuStateSetTrack(state, 2);
         goTo(0x45, 0, 0, 0, 1);
         return;
     }
-    g->sendSettings();
+    game->sendSettings();
     goTo(0x5b, 2, 0, 0, 1);
 }
 

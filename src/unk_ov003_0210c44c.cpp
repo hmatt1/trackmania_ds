@@ -53,7 +53,7 @@ struct ShareMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "Frontend/Screen/MultiPlayerTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
 };
 
 #include <nitro/codereset.h>
@@ -70,7 +70,7 @@ void ShareMenuScreen::leave(int nextState) {
     FrontEndMenuScreen::leave(nextState);
 }
 
-void ShareMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+void ShareMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
     items->push_back(FrontEndMenuItem("ButtonSend", 0x46, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ButtonReceive", 0x47, 0, 0, 0, 0));
     // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the Unk_Vec2 spritePos).
@@ -87,13 +87,13 @@ void ShareMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout
     } else {
         prevScreen = 0x34;
     }
-    p->backScreen = prevScreen;
-    p->hasBack = 1;
-    p->backFade = 0;
-    p->shownCount = 3;
-    p->firstY = FX32_CONST(7);
-    p->itemStep = FX32_CONST(26);
-    p->wraps = 1;
+    layout->backScreen = prevScreen;
+    layout->hasBack = 1;
+    layout->backFade = 0;
+    layout->shownCount = 3;
+    layout->firstY = FX32_CONST(7);
+    layout->itemStep = FX32_CONST(26);
+    layout->wraps = 1;
 }
 
 BOOL ShareMenuScreen::onItemChosen(int itemIndex) {

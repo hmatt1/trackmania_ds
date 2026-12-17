@@ -90,7 +90,7 @@ void hudTimerBlink(HudTimer* self, int blinkFrames);
 void hudTimerResetCellsFor(HudTimer* self, int cellResetFrames);
 void hudTimerReset(HudTimer* self);
 void raceTrackUpdateDetail(RaceTrack* self, void* pos, BOOL reset);
-void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
+void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c);
 void raceHudHideBottom(RaceHud* self);
 void raceHudHideTop(RaceHud* race);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
@@ -190,7 +190,7 @@ struct HotSeatRace : RaceState {
     virtual void enter(int prevState);
     virtual void update(int frames);
     virtual void unload(u32 flags);
-    virtual void restart(BOOL arg);
+    virtual void restart(BOOL toStart);
     virtual BOOL canRestart() { return turnRestartAllowed; }
 
     // A player's best ghost and best time. 0x020b273c reads the ghost twice and forms the record's address for
@@ -218,10 +218,10 @@ HotSeatRace::HotSeatRace()
 }
 
 void HotSeatRace::enter(int prevState) {
-    // The buffers' loop index is declared here, before s: as a local of the loop the settings take r4 and prevState r5,
+    // The buffers' loop index is declared here, before setup: as a local of the loop the settings take r4 and prevState r5,
     // the other way round from the ROM (docs/2026-11-30_mwcc_compiler_behaviour.md, "Found finishing the hot seat race").
     int i;
-    RaceSetup* s;
+    RaceSetup* setup;
     if (prevState == 0x50 && reopenMenuAfterPause) {
         raceHudSetMenuOpen(raceHud, 1, 0, 1);
         reopenMenuAfterPause = 0;
@@ -237,15 +237,15 @@ void HotSeatRace::enter(int prevState) {
     u32 fastest;
     RecordingManager* ghosts = recordingManager;
     if (prevState == 0x23 || prevState == 0x30) {
-        s = raceSetup;
+        setup = raceSetup;
         if (prevState == 0x23) {
             ghostBufferSize = 0x19000;
-            if (s->playerCount >= 6) {
+            if (setup->playerCount >= 6) {
                 ghostBufferSize -= 0x8000;
-            } else if (s->playerCount >= 4) {
+            } else if (setup->playerCount >= 4) {
                 ghostBufferSize -= 0x4000;
             }
-            for (i = 0; i < s->playerCount; i++) {
+            for (i = 0; i < setup->playerCount; i++) {
                 ghostBuffers[i] = new u8[ghostBufferSize];
             }
         }
@@ -260,12 +260,12 @@ void HotSeatRace::enter(int prevState) {
         newBest = 0;
         reopenMenuAfterPause = 0;
         records.clear();
-        records.resize(s->playerCount);
+        records.resize(setup->playerCount);
         ghosts->startRecordingIn((int)ghostBuffers[currentPlayer], ghostBufferSize);
         ghosts->currentRecording.ptr->recordDetail = 0;
-        timeLimit = s->timeLimit;
-        triesLimit = s->tries;
-        byTime = s->mode == 4;
+        timeLimit = setup->timeLimit;
+        triesLimit = setup->tries;
+        byTime = setup->mode == 4;
         lowestActiveBestTime = 0;
         restart(TRUE);
         HotSeatPanel* panel = hotSeatPanelOf(raceHud);
@@ -351,10 +351,10 @@ void HotSeatRace::enter(int prevState) {
         for (int i = 0; i < records.size(); i++) {
             s32 j = order[i].player;
             if (j != currentPlayer && records[j].bestGhost.ptr != 0 && k < 3) {
-                PlayerView* e = playerManagerGetGhost(playerManager, k);
-                ghostViewOf(e)->setGhost(records[j].bestGhost.ptr);
-                e->setActive(1);
-                playerCarSetSkin(e->car, playerManager->players[j % 4]->carModel);
+                PlayerView* ghost = playerManagerGetGhost(playerManager, k);
+                ghostViewOf(ghost)->setGhost(records[j].bestGhost.ptr);
+                ghost->setActive(1);
+                playerCarSetSkin(ghost->car, playerManager->players[j % 4]->carModel);
                 k++;
             }
         }
@@ -379,17 +379,17 @@ void HotSeatRace::unload(u32 flags) {
     currentPlayer = 0;
 }
 
-void HotSeatRace::restart(BOOL arg) {
+void HotSeatRace::restart(BOOL toStart) {
     int i;
     if (turnOver) {
         return;
     }
-    if (arg == FALSE && checkpointsPassed == 0) {
-        arg = TRUE;
+    if (toStart == FALSE && checkpointsPassed == 0) {
+        toStart = TRUE;
     }
-    RaceState::restart(arg);
+    RaceState::restart(toStart);
     RaceHud* race = raceHud;
-    if (arg != FALSE) {
+    if (toStart != FALSE) {
     turnOver = 0;
     unk_46 = 0;
     countdownRunning = 1;
@@ -442,29 +442,29 @@ void HotSeatRace::update(int frames) {
         if (!countdownRunning) {
             turnRestartAllowed = 1;
             for (int i = 0; i < 3; i++) {
-                PlayerView* e = playerManagerGetGhost(playerManager, i);
-                if (e->active && e->recording != 0) {
-                    ghostViewOf(e)->recording.ptr->resume();
+                PlayerView* ghost = playerManagerGetGhost(playerManager, i);
+                if (ghost->active && ghost->recording != 0) {
+                    ghostViewOf(ghost)->recording.ptr->resume();
                 }
             }
         }
     }
     if (!waitingForKey && !turnFinished && !countdownRunning) {
-        HotSeatPlayerRecord& r = records[currentPlayer];
+        HotSeatPlayerRecord& record = records[currentPlayer];
         fx32 step = (u32)(frames << 12) + 0.5;
-        r.timeUsed += FX_MUL(step, frameTime);
+        record.timeUsed += FX_MUL(step, frameTime);
     }
     hotSeatPanelOf(race)->setTimeUsed(currentPlayer, records[currentPlayer].timeUsed);
     if (finished) {
-        void* q = cameraManager;
+        void* camera = cameraManager;
         if (!turnOver) {
             s32 t = race->raceTime;
             me->vf6();
             me->setFinishTime(t);
             records[currentPlayer].lastTime = t;
-            HotSeatPlayerRecord& r = records[currentPlayer];
-            if (t < r.bestTime || r.bestTime == 0) {
-                r.bestTime = t;
+            HotSeatPlayerRecord& record = records[currentPlayer];
+            if (t < record.bestTime || record.bestTime == 0) {
+                record.bestTime = t;
                 newBest = 1;
             } else {
                 newBest = 0;
@@ -474,8 +474,8 @@ void HotSeatRace::update(int frames) {
             hudTimerBlink(raceClockOf(race), 1000);
             hotSeatPanelOf(race)->setBestTime(currentPlayer, records[currentPlayer].bestTime);
             hotSeatPanelOf(race)->setTries(currentPlayer, records[currentPlayer].tries);
-            cameraManagerSetSwitchEnabled(q, 0);
-            cameraManagerSwitchTo(q, 4, 0);
+            cameraManagerSetSwitchEnabled(camera, 0);
+            cameraManagerSwitchTo(camera, 4, 0);
             turnOver = 1;
             turnFinished = 1;
             waitFrames = 0;
@@ -491,9 +491,9 @@ void HotSeatRace::update(int frames) {
         records[currentPlayer].timeUsed = timeLimit;
         turnRestartAllowed = 0;
         recordingManager->stopRecording(FALSE, FALSE);
-        void* q = cameraManager;
-        cameraManagerSetSwitchEnabled(q, 0);
-        cameraManagerSwitchTo(q, 4, 0);
+        void* camera = cameraManager;
+        cameraManagerSetSwitchEnabled(camera, 0);
+        cameraManagerSwitchTo(camera, 4, 0);
         waitingForKey = 1;
         waitFrames = 0;
     }
@@ -517,10 +517,10 @@ void HotSeatRace::update(int frames) {
             if (newBest) {
                 records[currentPlayer].bestGhost = recordingManager->currentRecording.ptr;
             }
-            CarRecording* g = records[currentPlayer].bestGhost.ptr;
-            if (g != 0) {
-                g->dataSize = g->position;
-                g->fromFile = 1;
+            CarRecording* bestGhost = records[currentPlayer].bestGhost.ptr;
+            if (bestGhost != 0) {
+                bestGhost->dataSize = bestGhost->position;
+                bestGhost->fromFile = 1;
             }
             recordingManager->stopRecording(FALSE, FALSE);
             stateMachine->setNextState(0x29);

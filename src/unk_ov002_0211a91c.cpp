@@ -227,8 +227,8 @@ UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
 u32 stringLength(const char* s);
-void getPuzzleMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
-void getPlatformMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
+void getPuzzleMedalTargets(Progression* self, s32* a, s32* b, s32* c, int mode, u32 difficulty, u32 challenge);
+void getPlatformMedalTargets(Progression* self, s32* a, s32* b, s32* c, int mode, u32 difficulty, u32 challenge);
 Unk_Ptr<Menu> raceHudGetTopTree(struct RaceHud* race);
 Unk_Vec2 hudTimerGetSize(int a);
 void hudTimerStop(HudTimer* self);
@@ -371,8 +371,8 @@ RaceHud* raceHud;
 extern "C" {
 void raceHudShowCountdownBacking(RaceHud* self, u8 showCountdown);
 void getTrackName(char* buf, u32 size);
-void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize);
-void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
+void getTrackNameAndAuthor(char* name, u32 nameSize, char* author, u32 authorSize);
+void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c);
 void getNextTargetTime(s32 bronze, s32 silver, s32 gold, s32 best, s32* out, s32* idx);
 void getGhostFinishTimes(s32* bronze, s32* silver, s32* gold);
 void raceHudSetupTargets(RaceHud* self);
@@ -384,7 +384,7 @@ void raceHudShowTop(RaceHud* self);
 void raceHudUpdateLetterbox(RaceHud* self);
 void raceHudUpdateNetIcon(RaceHud* self);
 void raceHudReset(RaceHud* self);
-void raceHudUpdate(RaceHud* self, int arg);
+void raceHudUpdate(RaceHud* self, int frames);
 void raceHudCreateBacking(RaceHud* self);
 void raceHudUpdateTrackName(RaceHud* self);
 void raceHudCreateTrackName(RaceHud* self, fx32 x, fx32 y);
@@ -395,7 +395,7 @@ void raceHudOnFinish(RaceHud* self);
 void raceHudShowSplitHotSeat(RaceHud* self, u32 sel);
 void raceHudShowSplitGhost(RaceHud* self, u32 sel);
 void raceHudOnCheckpoint(RaceHud* self, u32 sel);
-void raceHudRestart(RaceHud* self, u8 a);
+void raceHudRestart(RaceHud* self, u8 withCountdown);
 void raceHudLoadPalette(RaceHud* self);
 }
 
@@ -414,12 +414,12 @@ void raceHudLoadPalette(RaceHud* self) {
     g->setSpritePalette(Unk_0212e5c0_H(raceHudSpritePaletteName), 0);
 }
 
-// EVIDENCE: resets the race clock (to 3.0 counting down with the start countdown shown when `a`, else 0),
+// EVIDENCE: resets the race clock (to 3.0 counting down with the start countdown shown when `withCountdown`, else 0),
 //   the targets, the split times, then starts the clock; raceTrack's reset (raceTrackResetWithHud) calls it with
 //   replayMode == 0, RaceState's countdown with countdownRunning. Was func_ov002_0211d3ac.
-void raceHudRestart(RaceHud* self, u8 a) {
+void raceHudRestart(RaceHud* self, u8 withCountdown) {
     hudTimerReset(&self->raceClock);
-    if (a) {
+    if (withCountdown) {
         self->raceClock.setTime(0x3000);
         hudTimerSetCountDown(&self->raceClock);
         self->countdownShown = 1;
@@ -654,18 +654,18 @@ static inline void Unk_0212e5c0_placeTimes(RaceHud* self) {
 }
 
 // The network icon (mode 2).
-static inline void Unk_0212e5c0_netIcon(RaceHud* self, UiFactory* m) {
+static inline void Unk_0212e5c0_netIcon(RaceHud* self, UiFactory* factory) {
     NetworkLink* net = networkLink;
     if (net->isConnected()) {
         u32 kind = net->useWifi ? 15 : 7;
-        self->netIcon = makeEntryNode(m, kind, raceHudNetIconPos);
+        self->netIcon = makeEntryNode(factory, kind, raceHudNetIconPos);
         self->bottomTree->addNode(self->netIcon);
-        self->netIconFrame = getSpriteEntry(m, kind)->selectedCell;
+        self->netIconFrame = getSpriteEntry(factory, kind)->selectedCell;
     }
 }
 
 void RaceHud::load() {
-    UiFactory* m;
+    UiFactory* factory;
     Unk_Vec2 namePos;
     RefPtr<Layer> layer = application->getLayer(0);
     topTree = new Menu(layer, 0);
@@ -692,8 +692,8 @@ void RaceHud::load() {
         break;
     }
     case 2:
-        m = uiFactory;
-        Unk_0212e5c0_netIcon(this, m);
+        factory = uiFactory;
+        Unk_0212e5c0_netIcon(this, factory);
         break;
     case 4:
     case 5:
@@ -734,18 +734,18 @@ void RaceHud::load() {
     topStrip->func_02070a04(0, 1);
     topStrip->visible = 0;
     layer->addVisual(topStrip);
-    GraphicsManagerBase* g = graphicsManager;
-    g->loadMap(Visual2dMap::H("HUD/Screen/BlankTextStrip"), 0);
-    g->loadMap(Visual2dMap::H("HUD/Screen/BlankTextStrip2"), 0);
-    g->loadMap(Visual2dMap::H("HUD/Screen/pausebottomscreen"), 0);
-    g->loadSprite(Unk_0212e5c0_H("fonts/cell/font48"));
-    g->loadSprite(Unk_0212e5c0_H("fonts/cell/font32"));
-    g->loadSprite(Unk_0212e5c0_H("fonts/cell/font20"));
-    g->loadSprite(Unk_0212e5c0_H("hud/cell/pausedividers"));
-    g->loadSprite(Unk_0212e5c0_H("hud/cell/timericon"));
-    g->loadSprite(Unk_0212e5c0_H("hud/cell/coppers"));
-    g->loadSprite(Unk_0212e5c0_H("hud/cell/ab"));
-    g->loadSprite(Unk_0212e5c0_H("fe/cell/arrows_cursor"));
+    GraphicsManagerBase* gfx = graphicsManager;
+    gfx->loadMap(Visual2dMap::H("HUD/Screen/BlankTextStrip"), 0);
+    gfx->loadMap(Visual2dMap::H("HUD/Screen/BlankTextStrip2"), 0);
+    gfx->loadMap(Visual2dMap::H("HUD/Screen/pausebottomscreen"), 0);
+    gfx->loadSprite(Unk_0212e5c0_H("fonts/cell/font48"));
+    gfx->loadSprite(Unk_0212e5c0_H("fonts/cell/font32"));
+    gfx->loadSprite(Unk_0212e5c0_H("fonts/cell/font20"));
+    gfx->loadSprite(Unk_0212e5c0_H("hud/cell/pausedividers"));
+    gfx->loadSprite(Unk_0212e5c0_H("hud/cell/timericon"));
+    gfx->loadSprite(Unk_0212e5c0_H("hud/cell/coppers"));
+    gfx->loadSprite(Unk_0212e5c0_H("hud/cell/ab"));
+    gfx->loadSprite(Unk_0212e5c0_H("fe/cell/arrows_cursor"));
     bottomScrolls = 0;
     switch (mode) {
     case 1:
@@ -773,11 +773,11 @@ void RaceHud::load() {
         setMapPalette(bottomBackground, Visual2dMap::H(raceHudBottomPaletteName));
         bottomBackground->func_02070a04(0, 1);
         layer->addVisual(bottomBackground);
-        g->loadMap(Visual2dMap::H("HUD/Screen/singlemulticardendofracebottombg"), 0);
+        gfx->loadMap(Visual2dMap::H("HUD/Screen/singlemulticardendofracebottombg"), 0);
         break;
     }
     if (bottomBackground.ptr) {
-        g->loadMap(Visual2dMap::H(bottomBackground->screenName.c_str()), 0);
+        gfx->loadMap(Visual2dMap::H(bottomBackground->screenName.c_str()), 0);
     }
     raceHudHideBottom(this);
     raceHudHideTop(this);
@@ -901,7 +901,7 @@ void raceHudCreateBacking(RaceHud* self) {
 
 // EVIDENCE: runs every part a frame (the clock's update, the split time's countdown, the panels);
 //   src/unk_01fffa74.cpp calls it last in the race's frame. Was func_ov002_0211b924.
-void raceHudUpdate(RaceHud* self, int arg) {
+void raceHudUpdate(RaceHud* self, int frames) {
     if (self->bottomBackground.ptr && self->bottomScrolls) {
         self->bottomScrollX += 0x800;
         self->bottomScrollY += 0x800;
@@ -911,22 +911,22 @@ void raceHudUpdate(RaceHud* self, int arg) {
         bg->fullScreen = 1;
     }
     if (networkGame->inNetworkGame == 0) {
-        arg = 1;
+        frames = 1;
     }
     if (self->topShown) {
-        _ZN11Speedometer6updateEv(&self->speedometer, arg);
-        _ZN10LapCounter6updateEv(&self->lapCounter, arg);
-        _ZN11HudMessages6updateEv(&self->messages, arg);
+        _ZN11Speedometer6updateEv(&self->speedometer, frames);
+        _ZN10LapCounter6updateEv(&self->lapCounter, frames);
+        _ZN11HudMessages6updateEv(&self->messages, frames);
     }
-    self->raceClock.update(arg);
+    self->raceClock.update(frames);
     if (self->targetPanelShown) {
-        self->targetPanel.update(arg);
+        self->targetPanel.update(frames);
     }
     if (self->retriesShown) {
-        _ZN12RetriesPanel6updateEv(&self->retriesPanel, arg);
+        _ZN12RetriesPanel6updateEv(&self->retriesPanel, frames);
     }
     if (self->countdownShown) {
-        self->countdown.update(arg);
+        self->countdown.update(frames);
     }
     if (self->splitShown) {
         self->splitFrames--;
@@ -937,8 +937,8 @@ void raceHudUpdate(RaceHud* self, int arg) {
             self->backing->showSplit = self->splitShown;
         }
     }
-    _ZN12HotSeatPanel6updateEv(&self->hotSeatPanel, arg);
-    _ZN12NetworkPanel6updateEv(&self->networkPanel, arg);
+    _ZN12HotSeatPanel6updateEv(&self->hotSeatPanel, frames);
+    _ZN12NetworkPanel6updateEv(&self->networkPanel, frames);
     raceHudUpdateNetIcon(self);
     if (self->letterboxOn) {
         raceHudUpdateLetterbox(self);
@@ -1114,7 +1114,7 @@ void raceHudSetGhostChoice(RaceHud* self, s32 ghostChoice) {
 //   one to beat) or retriesPanel's numbers, by game mode. Was func_ov002_0211ae08.
 void raceHudSetupTargets(RaceHud* self) {
     SaveTables* sv = saveTables;
-    RaceSetup* g = raceSetup;
+    RaceSetup* setup = raceSetup;
     u8 track;
     u32 diff;
     s32 a, b;
@@ -1124,10 +1124,10 @@ void raceHudSetupTargets(RaceHud* self) {
     s32 env;
     tracks = progression;
     rec = (ProfileProgress*)sv->tables[sv->profile * 3 + 2].table;
-    track = g->trackNumber;
-    mode = g->mode;
-    env = g->environment;
-    diff = g->difficulty;
+    track = setup->trackNumber;
+    mode = setup->mode;
+    env = setup->environment;
+    diff = setup->difficulty;
     if (mode == 8) {
         self->retriesPanel.reset();
         self->retriesPanel.setBest(rec->getPlatformBestRetries(mode, diff, track));
@@ -1137,10 +1137,10 @@ void raceHudSetupTargets(RaceHud* self) {
         return;
     }
     if (mode == 7) {
-        s32 t = rec->getPuzzleBestTime(diff, track);
+        s32 time = rec->getPuzzleBestTime(diff, track);
         hudTimerReset(&self->targetPanel.bestTime);
-        self->targetPanel.bestTime.setTime(t);
-        if (t == 0) {
+        self->targetPanel.bestTime.setTime(time);
+        if (time == 0) {
             self->targetPanel.bestTime.setDashes(1);
         }
         s32 a, b, c;
@@ -1156,56 +1156,56 @@ void raceHudSetupTargets(RaceHud* self) {
         return;
     }
     if (mode == 6) {
-        TrackInfo* r = &raceTrack->trackInfo;
-        if (r->isPlatform == 0) {
-            s32 t = g->authorTime;
+        TrackInfo* info = &raceTrack->trackInfo;
+        if (info->isPlatform == 0) {
+            s32 time = setup->authorTime;
             hudTimerReset(&self->targetPanel.bestTime);
-            self->targetPanel.bestTime.setTime(t);
-            if (t == 0) {
+            self->targetPanel.bestTime.setTime(time);
+            if (time == 0) {
                 self->targetPanel.bestTime.setDashes(1);
             }
             hudTimerReset(&self->targetPanel.targetTime);
-            self->targetPanel.targetTime.setTime(t + 0x2000);
+            self->targetPanel.targetTime.setTime(time + 0x2000);
             return;
         }
         self->retriesPanel.reset();
-        self->retriesPanel.setBest(r->authorRetries);
-        self->retriesPanel.setTarget(r->goldRetries);
+        self->retriesPanel.setBest(info->authorRetries);
+        self->retriesPanel.setTarget(info->goldRetries);
         return;
     }
     if (mode != 1 && mode != 3) {
         return;
     }
     if (diff == 6) {
-        TrackInfo r = raceTrack->trackInfo;
+        TrackInfo info = raceTrack->trackInfo;
         hudTimerReset(&self->targetPanel.bestTime);
-        s32 t = r.authorTime;
-        self->targetPanel.bestTime.setTime(t);
+        s32 time = info.authorTime;
+        self->targetPanel.bestTime.setTime(time);
         hudTimerReset(&self->targetPanel.targetTime);
         s32 out = 0;
         if (self->ghostChoice == 4) {
-            getNextTargetTime(r.bronzeTime, r.silverTime, r.goldTime, t, &out, &self->targetGhost);
+            getNextTargetTime(info.bronzeTime, info.silverTime, info.goldTime, time, &out, &self->targetGhost);
             self->targetPanel.targetTime.setTime(out);
         } else if (self->ghostChoice <= 1) {
-            self->targetPanel.targetTime.setTime(r.goldTime);
+            self->targetPanel.targetTime.setTime(info.goldTime);
         } else if (self->ghostChoice == 2) {
-            self->targetPanel.targetTime.setTime(r.silverTime);
+            self->targetPanel.targetTime.setTime(info.silverTime);
         } else if (self->ghostChoice == 3) {
-            self->targetPanel.targetTime.setTime(r.bronzeTime);
+            self->targetPanel.targetTime.setTime(info.bronzeTime);
         }
         self->targetGhost = 3;
         return;
     }
-    s32 t = rec->getRaceBestTime(env, diff, track);
+    s32 time = rec->getRaceBestTime(env, diff, track);
     hudTimerReset(&self->targetPanel.bestTime);
-    self->targetPanel.bestTime.setTime(t);
-    if (t == 0) {
+    self->targetPanel.bestTime.setTime(time);
+    if (time == 0) {
         self->targetPanel.bestTime.setDashes(1);
     }
     s32 out = 0;
     s32 c = 0;
     getGhostFinishTimes(&a, &b, &c);
-    getNextTargetTime(a, b, c, t, &out, &self->targetGhost);
+    getNextTargetTime(a, b, c, time, &out, &self->targetGhost);
     if (self->ghostChoice == 4) {
     } else if (self->ghostChoice <= 1) {
         self->targetGhost = 2;
@@ -1265,12 +1265,12 @@ void getNextTargetTime(s32 bronze, s32 silver, s32 gold, s32 best, s32* out, s32
 }
 
 // EVIDENCE: the pause, result and ghost select screens call it on entering (1, 0, 1) and leaving (0, b, c): with
-//   `a` it shows topStrip and hides the top HUD; else it hides the strip (now with b, after 2 frames without) and
+//   `open` it shows topStrip and hides the top HUD; else it hides the strip (now with b, after 2 frames without) and
 //   shows the top HUD again with c. Was func_ov002_0211ab18.
-void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c) {
+void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c) {
     if (race->topStrip.ptr) {
         race->topStripHideFrames = 0;
-        if (a == 0) {
+        if (open == 0) {
             if (b == 0) {
                 race->topStripHideFrames = 2;
             } else {
@@ -1280,19 +1280,19 @@ void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c) {
             race->topStrip->visible = 1;
         }
     }
-    if (a) {
+    if (open) {
         raceHudHideTop(race);
     } else if (c) {
         raceHudShowTop(race);
     }
-    if (a == 0) {
+    if (open == 0) {
         if (race->countdownShown && c) {
             race->countdown.setShown(1);
         }
     } else {
         race->countdown.setShown(0);
     }
-    if (a) {
+    if (open) {
         race->messages.setShown(0);
     }
 }
@@ -1303,21 +1303,21 @@ extern "C" const char* func_ov002_0211a9fc_replay() {
     return textTableGetText(t, textTableFindId(t, "ReplayText"));
 }
 
-// EVIDENCE: a: the track's name (getTrackName, or the record's unk_14 for an editor track), b: the record's
+// EVIDENCE: name: the track's name (getTrackName, or the record's unk_14 for an editor track), author: the record's
 //   unk_20 or "Firebrand" (the developer, so the author). Was func_ov002_0211a9fc.
-void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize) {
+void getTrackNameAndAuthor(char* name, u32 nameSize, char* author, u32 authorSize) {
     RaceSetup* g = raceSetup;
     if (g->mode == 6) {
-        copyString(a, raceTrack->trackInfo.trackName);
-        copyString(b, raceTrack->trackInfo.authorName);
+        copyString(name, raceTrack->trackInfo.trackName);
+        copyString(author, raceTrack->trackInfo.authorName);
         return;
     }
     if (g->difficulty != 6) {
-        getTrackName(a, aSize);
+        getTrackName(name, nameSize);
         if (*(u8*)raceTrack->trackInfo.authorName) {
-            copyString(b, raceTrack->trackInfo.authorName);
+            copyString(author, raceTrack->trackInfo.authorName);
         } else {
-            copyString(b, "Firebrand");
+            copyString(author, "Firebrand");
         }
         return;
     }
@@ -1328,8 +1328,8 @@ void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize) {
     } else {
         m->getInfo(g->trackNumber, &r);
     }
-    copyString(a, r.trackName);
-    copyString(b, r.authorName);
+    copyString(name, r.trackName);
+    copyString(author, r.authorName);
 }
 
 // EVIDENCE: "%s%c%d" of the environment's or mode's text ("StadiumEnvironment", "PuzzleMode", ...), the
@@ -1366,15 +1366,15 @@ void raceHudShowCountdownBacking(RaceHud* self, u8 showCountdown) {
 
 // REVISIT: functions nothing in the ROM calls (the link drops them); their strings are in the ROM's pool where the
 // file's compile order puts them: a time as text (compiled first, as the last function of the file).
-extern "C" void func_ov002_0211a91c_time(char* buf, u32 size, s32 t, BOOL none) {
+extern "C" void func_ov002_0211a91c_time(char* buf, u32 size, s32 time, BOOL none) {
     if (none) {
         copyString(buf, "--:--:--");
         return;
     }
-    if (t < 0) {
-        t = -t;
-        formatString(buf, size, "-%.2d:%.2d:%.2d", t / 60000, t / 1000 % 60, t / 10 % 100);
+    if (time < 0) {
+        time = -time;
+        formatString(buf, size, "-%.2d:%.2d:%.2d", time / 60000, time / 1000 % 60, time / 10 % 100);
     } else {
-        formatString(buf, size, "%.2d:%.2d:%.2d", t / 60000, t / 1000 % 60, t / 10 % 100);
+        formatString(buf, size, "%.2d:%.2d:%.2d", time / 60000, time / 1000 % 60, time / 10 % 100);
     }
 }

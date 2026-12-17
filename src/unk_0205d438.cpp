@@ -67,10 +67,10 @@ BOOL SphereShape::intersectSegment(const CollisionSegment* seg, CollisionHit* hi
     return FALSE;
 }
 
-BOOL SphereShape::containsPoint(const VecFx32* p) {
-    fx32 x = p->x;
-    fx32 y = p->y;
-    fx32 z = p->z;
+BOOL SphereShape::containsPoint(const VecFx32* point) {
+    fx32 x = point->x;
+    fx32 y = point->y;
+    fx32 z = point->z;
     x -= center.x;
     y -= center.y;
     z -= center.z;
@@ -87,10 +87,10 @@ void SphereShape::setMatrix(MtxFx43* m) {
 
 // ---- the box (vtable 0x020de978) ----
 
-BOOL BoxShape::containsPoint(const VecFx32* p) {
-    fx32 x = p->x - center.x;
-    fx32 y = p->y - center.y;
-    fx32 z = p->z - center.z;
+BOOL BoxShape::containsPoint(const VecFx32* point) {
+    fx32 x = point->x - center.x;
+    fx32 y = point->y - center.y;
+    fx32 z = point->z - center.z;
     fx32 c = (fx32)(((fx64)x * axes[2].x + (fx64)y * axes[2].y + (fx64)z * axes[2].z + 0x800) >> 12);
     fx32 b = (fx32)(((fx64)x * axes[1].x + (fx64)y * axes[1].y + (fx64)z * axes[1].z + 0x800) >> 12);
     fx32 a = (fx32)(((fx64)x * axes[0].x + (fx64)y * axes[0].y + (fx64)z * axes[0].z + 0x800) >> 12);
@@ -124,7 +124,7 @@ static inline fx32 Unk_0205d9e8_sign(fx32 v) {
     return r;
 }
 
-BOOL PlaneShape::containsPoint(const VecFx32* p) { return FALSE; }
+BOOL PlaneShape::containsPoint(const VecFx32* point) { return FALSE; }
 
 BOOL PlaneShape::intersectSegment(const CollisionSegment* seg, CollisionHit* hit) {
     VecFx32 e;
@@ -168,7 +168,7 @@ BOOL PlaneShape::intersectSegment(const CollisionSegment* seg, CollisionHit* hit
 
 // ---- TrimeshShape (vtable 0x020dea38) ----
 
-BOOL TrimeshShape::containsPoint(const VecFx32* p) { return FALSE; }
+BOOL TrimeshShape::containsPoint(const VecFx32* point) { return FALSE; }
 
 void TrimeshShape::setMatrix(MtxFx43* m) {
     MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
@@ -177,9 +177,9 @@ void TrimeshShape::setMatrix(MtxFx43* m) {
     }
 }
 
-void TrimeshShape::transform(u32 a, u32 b) {
+void TrimeshShape::transform(u32 matrix, u32 keep) {
     if (unk_40) {
-        unk_40->transform(a, b);
+        unk_40->transform(matrix, keep);
     }
 }
 
@@ -189,8 +189,8 @@ void TrimeshShape::vf4(u32 a, u32 b) {
     }
 }
 
-void TrimeshShape::rebuildGrid(u32 a, u32 b, u32 c) {
+void TrimeshShape::rebuildGrid(u32 cellsX, u32 cellsY, u32 cellsZ) {
     if (unk_40) {
-        unk_40->rebuildGrid(a, b, c);
+        unk_40->rebuildGrid(cellsX, cellsY, cellsZ);
     }
 }

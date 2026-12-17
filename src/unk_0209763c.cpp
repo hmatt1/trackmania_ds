@@ -92,24 +92,24 @@ void SaveScreen::update(int frames_) {
     switch (step) {
     case 0: {
         menu = new Menu(layer, 1);
-        const char* s = 0;
+        const char* text = 0;
         switch (job) {
         case 0:
             break;
         case 1:
-            s = "Saving";
+            text = "Saving";
             break;
         case 2:
-            s = "Saving";
+            text = "Saving";
             break;
         case 3:
-            s = "Deleting";
+            text = "Deleting";
             break;
         case 4:
             break;
         }
-        if (s) {
-            menu->addNode(makeTextByName(uiFactory, s, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
+        if (text) {
+            menu->addNode(makeTextByName(uiFactory, text, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
         }
         if (job != 4) {
             application->showLoadingScreen(TRUE, 6, 1);
@@ -170,23 +170,23 @@ void SaveScreen::update(int frames_) {
             step = 6;
             return;
         }
-        const char* s = 0;
+        const char* text = 0;
         switch (result) {
         case 1:
-            s = "ErrorSaveFailed";
+            text = "ErrorSaveFailed";
             break;
         case 2:
-            s = "ErrorLoadFailed";
+            text = "ErrorLoadFailed";
             break;
         case 3:
-            s = "SaveCorrupt";
+            text = "SaveCorrupt";
             break;
         }
         cardBackup->setBusy(0);
         brightnessFadeToNormal(brightnessFade, 0x10, 0x10, 0xf6);
         UiFactory* fonts = uiFactory;
         menu = new Menu(layer, 1);
-        menu->addNode(makeTextByName(fonts, s, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
+        menu->addNode(makeTextByName(fonts, text, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
         if (result == 3) {
             Unk_Ptr<MenuNode> n = new MenuNode(0, 0, 0x100000, 0xc0000, 0);
             menu->addNode(n);

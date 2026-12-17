@@ -52,18 +52,18 @@ void func_0208afb8_standin(const Unk_H& a) {
 }
 
 // REVISIT: see above.
-void func_0208af88_standin(Font* f) {
-    delete f;
+void func_0208af88_standin(Font* font) {
+    delete font;
 }
 
 // Lays the string out with the font into glyphs, from (x0, y0), wrapping at width; halign/valign: 0 left/top,
 // 1 centre, 2 right/bottom. size gets the text's width and height.
 // EVIDENCE: lays a string out with a Font into NodeSprites (word wrap at the width, alignment) and returns its size.
 //   Was func_0208a9fc.
-extern "C" void layoutText(Unk_Size* size, Font* f, const char* s, std::vector<NodeSprite>& glyphs,
+extern "C" void layoutText(Unk_Size* size, Font* font, const char* text, std::vector<NodeSprite>& glyphs,
                               fx32 x0, fx32 y0, int halign, int valign, fx32 width) {
     BOOL place;
-    u32 len = stringLength(s);
+    u32 len = stringLength(text);
     glyphs.resize(len);
     fx32 x = x0;
     fx32 y = y0;
@@ -74,41 +74,41 @@ extern "C" void layoutText(Unk_Size* size, Font* f, const char* s, std::vector<N
     size->x = count;
     size->y = count;
     for (u32 i = 0; i < len; i++) {
-        u8 c = s[i];
+        u8 c = text[i];
         place = TRUE;
         BOOL newline = FALSE;
-        if (f->cells[c] == 0xff) {
+        if (font->cells[c] == 0xff) {
             if (c == '\n') {
                 newline = TRUE;
                 place = FALSE;
             } else if (c == ' ') {
-                x += Unk_fx(f->widths[' ']);
+                x += Unk_fx(font->widths[' ']);
                 place = FALSE;
             } else {
                 c = '1';
-                if (f->cells['1'] == 0xff) {
+                if (font->cells['1'] == 0xff) {
                     place = FALSE;
                 }
             }
         }
         if (place) {
-            NodeSprite& g = glyphs[count];
-            g.offset.x = x;
-            g.offset.y = y;
-            g.depth = 0;
-            g.idleCell = f->cells[c];
-            g.selectedCell = f->cells[c];
-            g.pressedCell = f->cells[c];
-            g.animated = 0;
-            g.cellsName = f->cellsName;
-            if (g.sprite != 0) {
-                g.sprite->visible = 1;
-                g.sprite->setCellsName(g.cellsName);
-                g.sprite->setCharsName(g.cellsName);
-                g.sprite->setPaletteName(f->paletteName);
-                g.sprite->setCell(g.idleCell);
+            NodeSprite& glyph = glyphs[count];
+            glyph.offset.x = x;
+            glyph.offset.y = y;
+            glyph.depth = 0;
+            glyph.idleCell = font->cells[c];
+            glyph.selectedCell = font->cells[c];
+            glyph.pressedCell = font->cells[c];
+            glyph.animated = 0;
+            glyph.cellsName = font->cellsName;
+            if (glyph.sprite != 0) {
+                glyph.sprite->visible = 1;
+                glyph.sprite->setCellsName(glyph.cellsName);
+                glyph.sprite->setCharsName(glyph.cellsName);
+                glyph.sprite->setPaletteName(font->paletteName);
+                glyph.sprite->setCell(glyph.idleCell);
             }
-            x += Unk_fx(f->widths[c]);
+            x += Unk_fx(font->widths[c]);
         }
         fx32 wordWidth = 0;
         int breakGlyph = count;
@@ -116,31 +116,31 @@ extern "C" void layoutText(Unk_Size* size, Font* f, const char* s, std::vector<N
         if (x > right) {
             newline = TRUE;
             for (; j >= lineStart; j--) {
-                u8 ch = s[j];
+                u8 ch = text[j];
                 if (ch == ' ' || ch == '\n') {
                     break;
                 }
-                if (f->cells[ch] == 0xff) {
-                    wordWidth += Unk_fx(f->widths['1']);
+                if (font->cells[ch] == 0xff) {
+                    wordWidth += Unk_fx(font->widths['1']);
                 } else {
-                    wordWidth += Unk_fx(f->widths[ch]);
+                    wordWidth += Unk_fx(font->widths[ch]);
                 }
             }
             if (j < lineStart) {
                 j = i;
-                wordWidth = Unk_fx(f->widths[c]);
+                wordWidth = Unk_fx(font->widths[c]);
                 breakGlyph = count;
             } else {
                 breakGlyph = count - (i - j) + 1;
-                if ((u8)s[i] == ' ' || (u8)s[i] == '\n') {
+                if ((u8)text[i] == ' ' || (u8)text[i] == '\n') {
                     breakGlyph--;
                 }
             }
-            if ((u8)s[j] == ' ') {
+            if ((u8)text[j] == ' ') {
                 do {
                     j++;
-                    wordWidth += Unk_fx(f->widths[' ']);
-                } while ((u8)s[j] == ' ');
+                    wordWidth += Unk_fx(font->widths[' ']);
+                } while ((u8)text[j] == ' ');
             }
         }
         if (newline) {
@@ -161,13 +161,13 @@ extern "C" void layoutText(Unk_Size* size, Font* f, const char* s, std::vector<N
             }
             lineStart = i;
             x = x0;
-            y += f->lineHeight;
+            y += font->lineHeight;
             lineGlyph = breakGlyph;
             for (; (u32)j <= i; j++) {
-                NodeSprite& g = glyphs[breakGlyph];
-                g.offset.x = x;
-                g.offset.y = y;
-                x += Unk_fx(f->widths[(u8)s[j]]);
+                NodeSprite& glyph = glyphs[breakGlyph];
+                glyph.offset.x = x;
+                glyph.offset.y = y;
+                x += Unk_fx(font->widths[(u8)text[j]]);
                 breakGlyph++;
             }
         }
@@ -193,11 +193,11 @@ extern "C" void layoutText(Unk_Size* size, Font* f, const char* s, std::vector<N
     }
     u32 k;
     s32 vshift = 0;
-    size->y = f->lineHeight + (y - y0);
+    size->y = font->lineHeight + (y - y0);
     if (valign == 1) {
-        vshift = -size->y / 2 + f->lineHeight;
+        vshift = -size->y / 2 + font->lineHeight;
     } else if (valign == 2) {
-        vshift = f->lineHeight - size->y;
+        vshift = font->lineHeight - size->y;
     }
     if (vshift != 0) {
         for (k = 0; k < glyphs.size(); k++) {
@@ -207,10 +207,10 @@ extern "C" void layoutText(Unk_Size* size, Font* f, const char* s, std::vector<N
 }
 
 // EVIDENCE: the width of a string in a Font (the sum of its characters' widths). Was func_0208a960.
-extern "C" s32 getTextWidth(Font* self, const char* s) {
+extern "C" s32 getTextWidth(Font* self, const char* text) {
     s32 w = 0;
-    while ((u8)*s != 0) {
-        u8 c = *s++;
+    while ((u8)*text != 0) {
+        u8 c = *text++;
         if (self->cells[c] == 0xff) {
             if (c == ' ') {
                 w += Unk_fx(self->widths[' ']);

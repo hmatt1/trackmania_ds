@@ -79,9 +79,9 @@ BOOL SpritePalette::load(const char* name) {
     return TRUE;
 }
 
-RefPtr<Resource<SpriteNames> > SpritePaletteTable::create(const NameId<SpriteNames>& k, BOOL) {
+RefPtr<Resource<SpriteNames> > SpritePaletteTable::create(const NameId<SpriteNames>& name, BOOL) {
     RefPtr<SpritePalette> p = new SpritePalette();
-    BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(k).c_str());
+    BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(name).c_str());
     p->loading = 0;
     if (ok) {
         SpritePalette* o = p.ptr;

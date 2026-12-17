@@ -34,9 +34,9 @@ struct ChallengeFinishBoxPart : TriggerMarker {
     // REVISIT: the parameters are read from overlay 2's box trigger, which passes its matrix and the index of the
     // point; these functions do not use them.
     void reset(const MtxFx43* m);
-    void onLeave(int i);
-    void onStay(int i);
-    void onEnter(int i);
+    void onLeave(int sideIndex);
+    void onStay(int sideIndex);
+    void onEnter(int sideIndex);
 };
 
 #include <nitro/code32.h>
@@ -49,11 +49,11 @@ ChallengeFinishBoxPart::ChallengeFinishBoxPart(Trigger* boxTrigger_, int b, int 
 
 ChallengeFinishBoxPart::~ChallengeFinishBoxPart() {}
 
-void ChallengeFinishBoxPart::onEnter(int i) {}
+void ChallengeFinishBoxPart::onEnter(int sideIndex) {}
 
-void ChallengeFinishBoxPart::onStay(int i) {}
+void ChallengeFinishBoxPart::onStay(int sideIndex) {}
 
-void ChallengeFinishBoxPart::onLeave(int i) {}
+void ChallengeFinishBoxPart::onLeave(int sideIndex) {}
 
 void ChallengeFinishBoxPart::reset(const MtxFx43* m) {
     place(m);

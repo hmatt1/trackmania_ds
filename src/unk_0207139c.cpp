@@ -84,21 +84,21 @@ BOOL MapScreen::load(const char* name) {
         f->read(fileData, size);
         delete f;
         NnsFileHeaderView* file = (NnsFileHeaderView*)fileData;
-        ScreenBlock* b;
+        ScreenBlock* block;
         u16 i = 0;
         BOOL scrn = FALSE;
         BOOL escr = FALSE;
-        b = (ScreenBlock*)((u8*)file + file->headerSize);
+        block = (ScreenBlock*)((u8*)file + file->headerSize);
         for (; i < file->dataBlocks; i++) {
-            if (b->kind == 0x4e524353) {
+            if (block->kind == 0x4e524353) {
                 scrn = TRUE;
                 break;
             }
-            b = (ScreenBlock*)((u8*)b + b->size);
+            block = (ScreenBlock*)((u8*)block + block->size);
         }
         if (scrn) {
-            s32 w = b->widthTiles;
-            s32 h = b->heightTiles;
+            s32 w = block->widthTiles;
+            s32 h = block->heightTiles;
             screenData.byteSize = w * h * 2;
             screenData.width = w << 3;
             screenData.height = h << 3;
@@ -106,21 +106,21 @@ BOOL MapScreen::load(const char* name) {
             screenData.unk_10 = 0;
             screenData.unk_14 = 0;
             screenData.unk_18 = 0x3ff;
-            screenData.entries = b->entries;
+            screenData.entries = block->entries;
         }
         if ((u32)(screenData.width * screenData.height) >> 6 > 0x400) {
             i = 0;
-            b = (ScreenBlock*)((u8*)file + file->headerSize);
+            block = (ScreenBlock*)((u8*)file + file->headerSize);
             for (; i < file->dataBlocks; i++) {
-                if (b->kind == 0x52435345) {
+                if (block->kind == 0x52435345) {
                     escr = TRUE;
                     break;
                 }
-                b = (ScreenBlock*)((u8*)b + b->size);
+                block = (ScreenBlock*)((u8*)block + block->size);
             }
             if (escr) {
-                s32 w = b->widthTiles;
-                s32 h = b->heightTiles;
+                s32 w = block->widthTiles;
+                s32 h = block->heightTiles;
                 screenData.byteSize = w * h * 4;
                 screenData.width = w << 3;
                 screenData.height = h << 3;
@@ -128,7 +128,7 @@ BOOL MapScreen::load(const char* name) {
                 screenData.unk_10 = 0;
                 screenData.unk_14 = 0;
                 screenData.unk_18 = 0x3ff;
-                screenData.entries = b->entries;
+                screenData.entries = block->entries;
             }
         }
         if (!scrn && !escr) {
@@ -161,9 +161,9 @@ BOOL MapScreen::createBlank(int w, int h) {
     return FALSE;
 }
 
-RefPtr<Resource<MapNames> > MapScreenTable::create(const NameId<MapNames>& k, BOOL) {
+RefPtr<Resource<MapNames> > MapScreenTable::create(const NameId<MapNames>& name, BOOL) {
     RefPtr<MapScreen> p = new MapScreen();
-    BOOL ok = p->load(const_cast<NameId<MapNames>&>(k).c_str());
+    BOOL ok = p->load(const_cast<NameId<MapNames>&>(name).c_str());
     p->loading = 0;
     if (ok) {
         MapScreen* o = p.ptr;

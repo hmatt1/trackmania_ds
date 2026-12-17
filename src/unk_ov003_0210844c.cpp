@@ -205,14 +205,14 @@ void SendTrackScreen::updateScreen(int frames) {
                 return;
             }
         } else {
-            WirelessLayerBase* v = wirelessLayer;
+            WirelessLayerBase* wireless = wirelessLayer;
             if (chosenKey == 1001) {
-                v->end();
+                wireless->end();
                 done = 1;
                 return;
             }
-            if (v->getOtherPlayerCount() && v->canRequestStart()) {
-                if (v->requestStart()) {
+            if (wireless->getOtherPlayerCount() && wireless->canRequestStart()) {
+                if (wireless->requestStart()) {
                     done = 1;
                     return;
                 }

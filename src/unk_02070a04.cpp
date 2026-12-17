@@ -29,16 +29,16 @@ Visual2dMap::Visual2dMap(const H& name)
 
 Visual2dMap::~Visual2dMap() {}
 
-void Visual2dMap::getAffine(s32* a, s32* b, FxVec2* c, FxVec2* d) {
-    *c = affineCenter;
-    *d = affineOffset;
-    *a = affineCos;
-    *b = affineSin;
+void Visual2dMap::getAffine(s32* outCos, s32* outSin, FxVec2* outCenter, FxVec2* outOffset) {
+    *outCenter = affineCenter;
+    *outOffset = affineOffset;
+    *outCos = affineCos;
+    *outSin = affineSin;
 }
 
-void Visual2dMap::getWindow(FxVec2* a, FxVec2* b) {
-    *a = windowMin;
-    *b = windowMax;
+void Visual2dMap::getWindow(FxVec2* outMin, FxVec2* outMax) {
+    *outMin = windowMin;
+    *outMax = windowMax;
 }
 
 void Visual2dMap::func_02070a04(u8 a, u8 b) {

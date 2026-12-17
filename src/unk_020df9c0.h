@@ -35,9 +35,9 @@ struct MaterialProperties : virtual RefCounted {
 
     // EVIDENCE: the index of the entry named k in v, -1 if none (parseMaterialValues). Were func_0206a640,
     //   func_0206a5a8, func_0206a510.
-    int findFloat(const Unk_02069814_Id& k, const MaterialFloats& v);
-    int findBool(const Unk_02069814_Id& k, const MaterialBools& v);
-    int findString(const Unk_02069814_Id& k, const MaterialStrings& v);
+    int findFloat(const Unk_02069814_Id& name, const MaterialFloats& properties);
+    int findBool(const Unk_02069814_Id& name, const MaterialBools& properties);
+    int findString(const Unk_02069814_Id& name, const MaterialStrings& properties);
 };
 
 // EVIDENCE: a triangle of the .hzc (6 bytes): three indices into CollisionMesh::vertices. Was Unk_02069814_Tri.
@@ -80,7 +80,7 @@ struct CollisionMeshMaterial {
     RefPtr<MaterialProperties> properties;  // EVIDENCE: the parsed values. Was unk_04.
 };
 
-extern "C" BOOL triangleOverlapsUnitCube(const VecFx32* p, const VecFx32* tri);
+extern "C" BOOL triangleOverlapsUnitCube(const VecFx32* center, const VecFx32* tri);
 
 struct CollisionMesh;
 // EVIDENCE: a sphere: queryTrianglesInSphere's box is center +- radius; collideSphereSphere reads a SphereShape's
@@ -139,15 +139,15 @@ struct CollisionMesh : FileResource<GraphicsNames> {
     //   (triangleOverlapsUnitCube). Was func_02069ca8.
     void buildGrid(const u32* dims);
     // EVIDENCE: parses "type(name)=value, ..." ("float", "bool", "string") into t. Was func_0206a1c4.
-    void parseMaterialValues(MaterialProperties* t, const char* str);
+    void parseMaterialValues(MaterialProperties* properties, const char* str);
     // EVIDENCE: the per-triangle surfaces and hdr[3] materials (name, value string) of the .hzc. Was func_0206a668.
-    BOOL loadMaterials(const u16* hdr, FileStream* f);
+    BOOL loadMaterials(const u16* hdr, FileStream* file);
     // EVIDENCE: normals again from the (transformed) vertices. Was func_0206a928.
     void recomputeNormals();
     // EVIDENCE: keeps (first call) or restores originalVertices, then transform. Was func_0206abc0.
-    void transformFromOriginal(const MtxFx43* m, const MtxFx43* keep);
+    void transformFromOriginal(const MtxFx43* matrix, const MtxFx43* keep);
     // EVIDENCE: every vertex times m, normals again, keep as queryTransform. Was func_0206ad28.
-    void transform(const MtxFx43* m, const MtxFx43* keep);
+    void transform(const MtxFx43* matrix, const MtxFx43* keep);
     // EVIDENCE: normals again, the cells and links freed, createGrid. Was func_0206b07c.
     void rebuildGrid(u32 x, u32 y, u32 z);
     void func_0206b108();
@@ -157,9 +157,9 @@ struct CollisionMesh : FileResource<GraphicsNames> {
     // EVIDENCE: the grid's lines in the 7x7x7 cells around p as debugDraw lines. Was func_0206b42c.
     void debugDrawGrid(const VecFx32* p);
     // EVIDENCE: the triangles of the cells the sphere's box touches (collisionMeshQueryBox). Was func_0206b73c.
-    void queryTrianglesInSphere(const CollisionSphere* p, std::vector<u32>* out);
+    void queryTrianglesInSphere(const CollisionSphere* sphere, std::vector<u32>* out);
     // EVIDENCE: the triangles of the cells along the segment (walkGridSegment, collectCellTriangles). Was func_0206b83c.
-    void queryTrianglesAlongSegment(const CollisionMeshSegment* p, std::vector<u32>* out);
+    void queryTrianglesAlongSegment(const CollisionMeshSegment* segment, std::vector<u32>* out);
 };
 
 #endif

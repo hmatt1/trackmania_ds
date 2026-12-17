@@ -56,11 +56,11 @@ static inline const fx32& vecElem(const CollisionVec& v, u32 i) {
     return (&v.x)[i];
 }
 
-static inline void setHitPos(const SphereGeom* s, const CollisionVec* n, CollisionHit* hit, fx32 offset) {
+static inline void setHitPos(const SphereGeom* sphere, const CollisionVec* normal, CollisionHit* hit, fx32 offset) {
     fx64 d = offset;
-    fx32 oz = s->center.z - (fx32)((n->z * d + 0x800) >> 12);
-    fx32 oy = s->center.y - (fx32)((n->y * d + 0x800) >> 12);
-    fx32 ox = s->center.x - (fx32)((n->x * d + 0x800) >> 12);
+    fx32 oz = sphere->center.z - (fx32)((normal->z * d + 0x800) >> 12);
+    fx32 oy = sphere->center.y - (fx32)((normal->y * d + 0x800) >> 12);
+    fx32 ox = sphere->center.x - (fx32)((normal->x * d + 0x800) >> 12);
     VEC_Set((VecFx32*)&hit->point, ox, oy, oz);
 }
 
@@ -310,18 +310,18 @@ extern "C" BOOL sphereBoxLocal(const BoxGeom* box, const SphereGeom* sphere, Col
 }
 
 // EVIDENCE: the pair test CollisionWorld sets for a sphere and a box (shapePairTests[0][1]). Was func_0207c090.
-extern "C" BOOL collideSphereBox(CollisionShape* shape, CollisionShape* b, std::vector<CollisionHit>* hits, BOOL swap) {
-    const SphereGeom* s = (const SphereGeom*)&((SphereShape*)shape)->center;
-    const BoxGeom* bx = (const BoxGeom*)&((BoxShape*)b)->center;
-    fx64 dy = s->center.y - bx->center.y;
-    fx64 dx = s->center.x - bx->center.x;
-    fx64 dz = s->center.z - bx->center.z;
+extern "C" BOOL collideSphereBox(CollisionShape* shape, CollisionShape* box, std::vector<CollisionHit>* hits, BOOL swap) {
+    const SphereGeom* sphere = (const SphereGeom*)&((SphereShape*)shape)->center;
+    const BoxGeom* bx = (const BoxGeom*)&((BoxShape*)box)->center;
+    fx64 dy = sphere->center.y - bx->center.y;
+    fx64 dx = sphere->center.x - bx->center.x;
+    fx64 dz = sphere->center.z - bx->center.z;
     SphereGeom localSphere;
     VEC_Set((VecFx32*)&localSphere.center,
             (fx32)((dz * bx->axes[0].z + (dx * bx->axes[0].x + dy * bx->axes[0].y) + 0x800) >> 12),
             (fx32)((dz * bx->axes[1].z + (dx * bx->axes[1].x + dy * bx->axes[1].y) + 0x800) >> 12),
             (fx32)((dz * bx->axes[2].z + (dx * bx->axes[2].x + dy * bx->axes[2].y) + 0x800) >> 12));
-    localSphere.radius = s->radius;
+    localSphere.radius = sphere->radius;
 
     CollisionHit hit;
     CollisionHit* hitPtr = (hits != NULL) ? &hit : NULL;
@@ -362,8 +362,8 @@ extern "C" BOOL collideSphereBox(CollisionShape* shape, CollisionShape* b, std::
                 hitPtr->normal.x = nx;
                 hitPtr->normal.y = ny;
                 hitPtr->normal.z = nz;
-                hitPtr->shape = b;
-                hitPtr->surface = b->materials.size() - 1;
+                hitPtr->shape = box;
+                hitPtr->surface = box->materials.size() - 1;
             } else {
                 hitPtr->normal.x = -nx;
                 hitPtr->normal.y = -ny;

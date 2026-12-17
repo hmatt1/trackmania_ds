@@ -29,31 +29,31 @@ void ShopLocks::reset() {
     }
 }
 
-void ShopLocks::load(SaveReader* r) {
+void ShopLocks::load(SaveReader* reader) {
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 64; j++) {
-            blockLocks[i][j] = r->readBits(1) ? 1 : 0;
+            blockLocks[i][j] = reader->readBits(1) ? 1 : 0;
         }
     }
     for (int i = 0; i < 48; i++) {
-        trackLocks[i] = r->readBits(1) ? 1 : 0;
+        trackLocks[i] = reader->readBits(1) ? 1 : 0;
     }
     for (int i = 0; i < 49; i++) {
-        skinLocks[i] = r->readBits(1) ? 1 : 0;
+        skinLocks[i] = reader->readBits(1) ? 1 : 0;
     }
 }
 
-void ShopLocks::save(SaveWriter* w) {
+void ShopLocks::save(SaveWriter* writer) {
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 64; j++) {
-            w->writeByteBits(blockLocks[i][j] != 0, 1);
+            writer->writeByteBits(blockLocks[i][j] != 0, 1);
         }
     }
     for (int i = 0; i < 48; i++) {
-        w->writeByteBits(trackLocks[i] != 0, 1);
+        writer->writeByteBits(trackLocks[i] != 0, 1);
     }
     for (int i = 0; i < 49; i++) {
-        w->writeByteBits(skinLocks[i] != 0, 1);
+        writer->writeByteBits(skinLocks[i] != 0, 1);
     }
 }
 

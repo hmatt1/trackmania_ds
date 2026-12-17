@@ -149,7 +149,7 @@ struct TriggerListIterT {
 };
 
 template <class T>
-TriggerListIterT<T>::TriggerListIterT(s16 i, TriggerListSlots* slots_) : index(i), slots(slots_) {}
+TriggerListIterT<T>::TriggerListIterT(s16 index_, TriggerListSlots* slots_) : index(index_), slots(slots_) {}
 
 template <class T>
 TriggerListIterT<T> TriggerListIterT<T>::next(int) {
@@ -210,15 +210,15 @@ struct TriggerSlotList {
     // REVISIT: defined out of the class, before triggerListAdd (its copy follows that function in the ROM).
     s16 func_findFree(int skip);
 
-    bool push_back(const Unk_ov002_0212e518_P& e) {
+    bool push_back(const Unk_ov002_0212e518_P& entry) {
         if (count == capacity) {
             return false;
         }
         // REVISIT: a statement that makes no code (an assertion?): with it the calls in push_back stay calls (findFree,
         // placement new), as in the ROM.
         ((void)0);
-        Unk_ov002_0212e518_P* n = new (&slots.entries[freeSlot]) Unk_ov002_0212e518_P(e);
-        *n = e;
+        Unk_ov002_0212e518_P* n = new (&slots.entries[freeSlot]) Unk_ov002_0212e518_P(entry);
+        *n = entry;
         if (count != 0) {
             slots.prev[freeSlot] = tail;
         } else {
@@ -361,7 +361,7 @@ void triggerListReset(TriggerList* self);
 void triggerListUpdate(TriggerList* self);
 void triggerListResetPoint(TriggerList* self, s32 sideIndex, VecFx32* pos);
 TriggerView* triggerListFind(TriggerList* self, const char* name);
-void triggerListAdd(TriggerList* self, TriggerView* t);
+void triggerListAdd(TriggerList* self, TriggerView* trigger);
 }
 
 TriggerList::TriggerList() : testCameraTriggers(0), unk_48(0), unk_4C(0), showDebug(0) {
@@ -401,8 +401,8 @@ s16 TriggerSlotList::func_findFree(int skip) {
 
 // EVIDENCE: appends the trigger to the list; CameraTriggerHandler::create, the challenge handlers and
 //   raceTrackMakeCheckpoints/MakeFinishLine call it with each trigger they make. Was func_ov002_02110230.
-extern "C" void triggerListAdd(TriggerList* self, TriggerView* t) {
-    self->triggers.push_back(t);
+extern "C" void triggerListAdd(TriggerList* self, TriggerView* trigger) {
+    self->triggers.push_back(trigger);
 }
 
 template TriggerListIter TriggerListIter::next(int);
@@ -528,24 +528,24 @@ void TriggerList::startGroup() {
 }
 
 // Sorts the triggers by address.
-inline void Unk_ov002_0212e518_sort(TriggerSlotList* l) {
-    if (l->count == 0) {
+inline void Unk_ov002_0212e518_sort(TriggerSlotList* list) {
+    if (list->count == 0) {
         return;
     }
-    if (l->count == 1) {
+    if (list->count == 1) {
         return;
     }
-    for (u32 i = 0; i < l->count - 1; i++) {
-        s16 idx = l->head;
-        for (s16 j = l->count - 1 - i; j > 0; j--) {
-            Unk_ov002_0212e518_P* a = &l->slots.entries[idx];
-            if (l->slots.entries[l->slots.next[idx]] < *a) {
+    for (u32 i = 0; i < list->count - 1; i++) {
+        s16 idx = list->head;
+        for (s16 j = list->count - 1 - i; j > 0; j--) {
+            Unk_ov002_0212e518_P* a = &list->slots.entries[idx];
+            if (list->slots.entries[list->slots.next[idx]] < *a) {
                 Unk_ov002_0212e518_P t;
                 memcpy(&t, a, sizeof(t));
-                memcpy(&l->slots.entries[idx], &l->slots.entries[l->slots.next[idx]], sizeof(t));
-                memcpy(&l->slots.entries[l->slots.next[idx]], &t, sizeof(t));
+                memcpy(&list->slots.entries[idx], &list->slots.entries[list->slots.next[idx]], sizeof(t));
+                memcpy(&list->slots.entries[list->slots.next[idx]], &t, sizeof(t));
             }
-            idx = l->slots.next[idx];
+            idx = list->slots.next[idx];
         }
     }
 }

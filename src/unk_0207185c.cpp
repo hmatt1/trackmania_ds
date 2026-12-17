@@ -59,15 +59,15 @@ BOOL MapCharacters::load(const char* name) {
         strcat(path, name);
         strcat(path, ".ncgr");
     }
-    FileStream* f = fileSystem->open(path, 1);
-    if (f->isOpen()) {
-        s32 size = f->getSize();
+    FileStream* file = fileSystem->open(path, 1);
+    if (file->isOpen()) {
+        s32 size = file->getSize();
         fileData = new u8[size];
-        f->read(fileData, size);
-        delete f;
+        file->read(fileData, size);
+        delete file;
         NNS_G2dGetUnpackedBGCharacterData(fileData, &characterData);
     } else {
-        delete f;
+        delete file;
         return FALSE;
     }
     u32 n = characterData->unk_02 * characterData->unk_00;
@@ -144,9 +144,9 @@ BOOL MapCharacters::loadFromMemory(void* data) {
     return FALSE;
 }
 
-RefPtr<Resource<MapNames> > MapCharTable::create(const NameId<MapNames>& k, BOOL) {
+RefPtr<Resource<MapNames> > MapCharTable::create(const NameId<MapNames>& name, BOOL) {
     RefPtr<MapCharacters> p = new MapCharacters();
-    BOOL ok = p->load(const_cast<NameId<MapNames>&>(k).c_str());
+    BOOL ok = p->load(const_cast<NameId<MapNames>&>(name).c_str());
     p->loading = 0;
     if (ok) {
         MapCharacters* o = p.ptr;

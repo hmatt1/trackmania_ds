@@ -289,8 +289,8 @@ static inline s32 Unk_020ffc58_getUnk20() {
 }
 
 void MenuScreen::update(int frames) {
-    AudioManager* g = audioManager;
-    audioManagerUpdate(g);
+    AudioManager* audio = audioManager;
+    audioManagerUpdate(audio);
     switch (leaving) {
     case 0:
         updateScreen(frames);
@@ -303,7 +303,7 @@ void MenuScreen::update(int frames) {
     titleMenu.ptr->update();
     itemMenu.ptr->update();
     // REVISIT: the two fades' "running" words (0x1C, 0x28) through the header's byte arrays.
-    if (brightnessFade->fading != 0 || *(s32*)&g->sfxFade[8] != 0 || *(s32*)&g->musicFade[8] != 0 ||
+    if (brightnessFade->fading != 0 || *(s32*)&audio->sfxFade[8] != 0 || *(s32*)&audio->musicFade[8] != 0 ||
         titleMenu.ptr->root.ptr->isAnyMoving() || itemMenu.ptr->root.ptr->isAnyMoving()) {
         return;
     }
@@ -382,14 +382,14 @@ static inline s32 Unk_selectedOf(Menu* self) {
 
 void MenuScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    Unk_Ptr<Menu> t = getItemMenu();
+    Unk_Ptr<Menu> menu = getItemMenu();
     u32 old = selected;
-    s32 sel = Unk_selectedOf(t.get());
+    s32 sel = Unk_selectedOf(menu.get());
     if (sel >= 0 && sel < menuItems.size()) {
         selected = sel;
     }
-    s32 r = t->update();
-    switch (r) {
+    s32 result = menu->update();
+    switch (result) {
     case 1000:
         if (menuItems.size() == 0) {
             onConfirmNoItem();
@@ -431,20 +431,20 @@ void MenuScreen::updateScreen(int frames) {
         if ((s32)selected < 0) {
             selected = menuItems.size() - 1;
         }
-        t->selectNodeById(selected);
+        menu->selectNodeById(selected);
         break;
     case 1007:
         selected++;
         if (selected >= menuItems.size()) {
             selected = 0;
         }
-        t->selectNodeById(selected);
+        menu->selectNodeById(selected);
         break;
     default:
-        if (r >= 0 && r < menuItems.size()) {
-            chooseItem(r);
+        if (result >= 0 && result < menuItems.size()) {
+            chooseItem(result);
         } else {
-            onOtherResult(r);
+            onOtherResult(result);
         }
         break;
     }
@@ -538,12 +538,12 @@ void MenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     layout.fixedItemFont = 0;
     menuItems.clear();
     makeItems(&menuItems, &layout);
-    TextTable* t = textTable;
-    UiFactory* m;
-    UiSpriteTable* c = uiSpriteTable;
-    m = uiFactory;
+    TextTable* texts = textTable;
+    UiFactory* factory;
+    UiSpriteTable* sprites = uiSpriteTable;
+    factory = uiFactory;
     if (layout.title != -1) {
-        titleMenu_.ptr->addNode(makeFittedText(c, textTableGetText(t, layout.title)));
+        titleMenu_.ptr->addNode(makeFittedText(sprites, textTableGetText(texts, layout.title)));
     }
     if (layout.fixedItemFont) {
         itemFont = 1;
@@ -551,13 +551,13 @@ void MenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
         itemFont = 1;
         s32 maxH = 0;
         for (u32 i = 0; i < menuItems.size(); i++) {
-            Unk_Ptr<TextNode> n = makeText(m, menuItems[i].text, layout.itemTextX, layout.itemTextY, itemFont,
+            Unk_Ptr<TextNode> n = makeText(factory, menuItems[i].text, layout.itemTextX, layout.itemTextY, itemFont,
                                                     layout.itemHAlign, 1, 0xd0000);
             if (n.ptr->size.y > maxH) {
                 maxH = n.ptr->size.y;
             }
         }
-        BOOL big = maxH > getFont(m, itemFont).ptr->lineHeight * 2;
+        BOOL big = maxH > getFont(factory, itemFont).ptr->lineHeight * 2;
         if (big) {
             itemFont = 1;
         }
@@ -566,20 +566,20 @@ void MenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     onItemsMade();
     makeItemNodes(titleMenu_, itemMenu_);
     if (itemRows.size() != 0 && selected != 0) {
-        upArrow = makeUpButton(c, 38);
+        upArrow = makeUpButton(sprites, 38);
     } else {
-        upArrow = makeUpButton(c, 40);
+        upArrow = makeUpButton(sprites, 40);
     }
     upArrow.ptr->setPos(0x78000, 0x12000);
-    upArrow.ptr->selectSound = m->moveSound;
+    upArrow.ptr->selectSound = factory->moveSound;
     itemMenu_.ptr->addNode(upArrow);
     if (selected < menuItems.size() - 1 && menuItems.size() > layout.shownCount) {
-        downArrow = makeDownButton(c, 39);
+        downArrow = makeDownButton(sprites, 39);
     } else {
-        downArrow = makeDownButton(c, 41);
+        downArrow = makeDownButton(sprites, 41);
     }
     downArrow.ptr->setPos(0x78000, 0x94000);
-    downArrow.ptr->selectSound = m->moveSound;
+    downArrow.ptr->selectSound = factory->moveSound;
     itemMenu_.ptr->addNode(downArrow);
     if (layout.wraps && menuItems.size() <= layout.shownCount) {
         upArrow.ptr->setVisible(0);

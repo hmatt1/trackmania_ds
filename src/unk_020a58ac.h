@@ -515,11 +515,11 @@ struct CarPhysics {
     // updateContacts, applySuspension, updateWheels.
     void updateSurface();
     void applyAirControl();
-    void castCornerSegment(int i, const FxVec3& to, const FxVec3& from);
-    u8 setWheelContact(CarWheel* w, const std::vector<CollisionHit>& hits);
-    void castWheelRay(CarWheel* w, std::vector<CollisionHit>* hits);
+    void castCornerSegment(int corner, const FxVec3& to, const FxVec3& from);
+    u8 setWheelContact(CarWheel* wheel, const std::vector<CollisionHit>& hits);
+    void castWheelRay(CarWheel* wheel, std::vector<CollisionHit>* hits);
     void updateContacts();
-    void collideCorner(int i, const FxVec3& p);
+    void collideCorner(int corner, const FxVec3& cornerPos);
     void updateWheels();
     void loadCarParams(const Unk_020069b8& id);
     void init(const Unk_020069b8& id);

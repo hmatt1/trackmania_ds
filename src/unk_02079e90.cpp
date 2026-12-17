@@ -79,9 +79,9 @@ BOOL SpriteCharacters::load(const char* name) {
     return TRUE;
 }
 
-RefPtr<Resource<SpriteNames> > SpriteCharTable::create(const NameId<SpriteNames>& k, BOOL) {
+RefPtr<Resource<SpriteNames> > SpriteCharTable::create(const NameId<SpriteNames>& name, BOOL) {
     RefPtr<SpriteCharacters> p = new SpriteCharacters();
-    BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(k).c_str());
+    BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(name).c_str());
     p->loading = 0;
     if (ok) {
         SpriteCharacters* o = p.ptr;

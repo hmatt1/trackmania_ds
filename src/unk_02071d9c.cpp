@@ -385,10 +385,10 @@ struct Visual3dContext : VisualContext {
     void removeAnimations();
     // EVIDENCE: frees the slot's animation objects, unbinds its model's textures (modelReleaseTextures), drops the handle
     //   and the material handlers. Was func_02072384.
-    void unloadModelSlot(u32 i);
+    void unloadModelSlot(u32 slotIndex);
     // EVIDENCE: gets the slot's model, binds its textures (modelAcquireTextures), NNS_G3dRenderObjInit, adds its .nsbta /
     //   .nsbma animations and makes the material handlers by material name. Was func_0207261c.
-    void loadModelSlot(u32 i);
+    void loadModelSlot(u32 slotIndex);
     // EVIDENCE: pushes a ModelSlot for the name. Was func_02072fdc.
     void addModelSlot(const NameId<GraphicsNames>& id);
 
@@ -450,7 +450,7 @@ JointHandler* jointHandler;
 Visual3dContext* drawingContext;
 #include <nitro/dtcm_end.h>
 
-int drawShadowVolume(Visual3dContext* c, Visual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a);
+int drawShadowVolume(Visual3dContext* context, Visual3d* visual, u32 camera, VecFx32* center, fx32 radius, BOOL a);
 
 static inline void Unk_geScale(fx32 x, fx32 y, fx32 z) {
     u32 a[3];
@@ -515,59 +515,59 @@ void Visual3dContext::addModelSlot(const NameId<GraphicsNames>& id) {
     slots.push_back(ModelSlot(id));
 }
 
-void Visual3dContext::loadModelSlot(u32 i) {
-    ModelSlot& e = slots[i];
-    Unk_020738a0_MdlH h = ResourceTable<ModelTable>::Single::getInstance()->get(e.name, 1);
-    Model* m = (Model*)h.p.ptr;
-    if (m != 0 && h.p.ptr != 0 && h.p.ptr->loaded != 0) {
-        NNSG3dRenderObj* ro = &e.renderObj;
-        e.model = h;
-        modelAcquireTextures(m);
-        e.resMdl = m->model;
-        e.loaded = 1;
-        e.radius = m->boundingRadius;
-        fx32 y = m->boundingY;
-        fx32 z = m->boundingZ;
-        e.center.x = m->boundingX;
-        e.center.y = y;
-        e.center.z = z;
-        NNS_G3dRenderObjInit(ro, m->model);
+void Visual3dContext::loadModelSlot(u32 slotIndex) {
+    ModelSlot& slot = slots[slotIndex];
+    Unk_020738a0_MdlH handle = ResourceTable<ModelTable>::Single::getInstance()->get(slot.name, 1);
+    Model* model = (Model*)handle.p.ptr;
+    if (model != 0 && handle.p.ptr != 0 && handle.p.ptr->loaded != 0) {
+        NNSG3dRenderObj* ro = &slot.renderObj;
+        slot.model = handle;
+        modelAcquireTextures(model);
+        slot.resMdl = model->model;
+        slot.loaded = 1;
+        slot.radius = model->boundingRadius;
+        fx32 y = model->boundingY;
+        fx32 z = model->boundingZ;
+        slot.center.x = model->boundingX;
+        slot.center.y = y;
+        slot.center.z = z;
+        NNS_G3dRenderObjInit(ro, model->model);
         u32 n = 0;
         u32 n2;
         u32 k;
-        if (m->hasTexAnim) {
-            n = m->getAnimationCount((const NNSG3dResFileHeader*)m->texAnimData);
+        if (model->hasTexAnim) {
+            n = model->getAnimationCount((const NNSG3dResFileHeader*)model->texAnimData);
         }
-        if (m->hasTexAnim) {
+        if (model->hasTexAnim) {
             for (u32 j = 0; j < n; j++) {
-                void* anm = NNS_G3dGetAnmByIdx(m->texAnimData, j);
-                NNSG3dResMdl* mdl = m->model;
-                NNSG3dAnmObj* o = Unk_newAnmObj(anm, mdl, ro);
-                if (o != 0) {
-                    e.animObjs.push_back(o);
+                void* anm = NNS_G3dGetAnmByIdx(model->texAnimData, j);
+                NNSG3dResMdl* mdl = model->model;
+                NNSG3dAnmObj* anmObj = Unk_newAnmObj(anm, mdl, ro);
+                if (anmObj != 0) {
+                    slot.animObjs.push_back(anmObj);
                 }
             }
         }
         n2 = 0;
-        if (m->hasMatAnim) {
-            n2 = m->getAnimationCount((const NNSG3dResFileHeader*)m->matAnimData);
+        if (model->hasMatAnim) {
+            n2 = model->getAnimationCount((const NNSG3dResFileHeader*)model->matAnimData);
         }
-        if (m->hasMatAnim) {
+        if (model->hasMatAnim) {
             for (u32 j = 0; j < n2; j++) {
-                void* anm = NNS_G3dGetAnmByIdx(m->matAnimData, j);
-                NNSG3dResMdl* mdl = m->model;
-                NNSG3dAnmObj* o = Unk_newAnmObj(anm, mdl, ro);
-                if (o != 0) {
-                    e.animObjs.push_back(o);
+                void* anm = NNS_G3dGetAnmByIdx(model->matAnimData, j);
+                NNSG3dResMdl* mdl = model->model;
+                NNSG3dAnmObj* anmObj = Unk_newAnmObj(anm, mdl, ro);
+                if (anmObj != 0) {
+                    slot.animObjs.push_back(anmObj);
                 }
             }
         }
         VisualShader* src = (VisualShader*)visual->shader.ptr;
         if (src != 0) {
             NNS_G3dRenderObjSetCallBack(ro, (NNSG3dSbcCallBackFunc)materialCallback, 0, 4, 2);
-            materialHandlers.resize(e.resMdl->info.numMat);
-            for (k = 0; k < e.resMdl->info.numMat; k++) {
-                const char* name = (const char*)Unk_matName(e.resMdl, k);
+            materialHandlers.resize(slot.resMdl->info.numMat);
+            for (k = 0; k < slot.resMdl->info.numMat; k++) {
+                const char* name = (const char*)Unk_matName(slot.resMdl, k);
                 if (stricmp(name, "blight") == 0) {
                     materialHandlers[k] = new LampMaterial(0, 0x1f);
                 } else if (stricmp(name, "rlight") == 0) {
@@ -581,10 +581,10 @@ void Visual3dContext::loadModelSlot(u32 i) {
                 } else if (stricmp(name, "StartGreen") == 0) {
                     materialHandlers[k] = new LampMaterial(2, 0x3e0);
                 } else if (stricmp(name, "matt") == 0) {
-                    paintModel = m;
-                    VisualShader* t = (VisualShader*)visual->shader.ptr;
-                    if (t->paintModelName.id >= 0) {
-                        paintModelHandle = ResourceTable<ModelTable>::Single::getInstance()->get(t->paintModelName, 0);
+                    paintModel = model;
+                    VisualShader* shader = (VisualShader*)visual->shader.ptr;
+                    if (shader->paintModelName.id >= 0) {
+                        paintModelHandle = ResourceTable<ModelTable>::Single::getInstance()->get(shader->paintModelName, 0);
                         if (paintModelHandle.p.ptr != 0 && paintModelHandle.p.ptr != 0 && paintModelHandle.p.ptr->loaded != 0) {
                             paintModel = (Model*)paintModelHandle.p.ptr;
                         }
@@ -606,14 +606,14 @@ void Visual3dContext::loadModelSlot(u32 i) {
             }
             hasMaterialHandlers = 1;
         }
-        nodeCount = m->model->info.numNode;
-    } else if (h.p.ptr == 0 || !h.p.ptr->isLoading()) {
-        e.failed = 1;
+        nodeCount = model->model->info.numNode;
+    } else if (handle.p.ptr == 0 || !handle.p.ptr->isLoading()) {
+        slot.failed = 1;
     }
 }
 
-void Visual3dContext::unloadModelSlot(u32 i) {
-    ModelSlot& e = slots[i];
+void Visual3dContext::unloadModelSlot(u32 slotIndex) {
+    ModelSlot& e = slots[slotIndex];
     u32 n = e.animObjs.size();
     for (u32 j = 0; j < n; j++) {
         delete[] (u8*)e.animObjs[j];
@@ -670,7 +670,7 @@ RefPtr<Visual3dAnimSet> visual3dGetAnimSet(Visual3d* self);
 //   against the camera (returns 1 without drawing), then sets NNS_G3dGlb's base matrix and scale from the visual and
 //   runs ro's SBC. Was func_01ffd518.
 int drawRenderObj(NNSG3dRenderObj* ro, u32 camera, Visual3d* v, VecFx32* center, fx32 radius, BOOL a);
-void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
 void NNS_G3dAnmObjEnableID(NNSG3dAnmObj* pAnmObj, int id);
 void NNS_G3dAnmObjDisableID(NNSG3dAnmObj* pAnmObj, int id);
 void NNS_G3dGlbFlushP_TM(void);
@@ -751,8 +751,8 @@ extern "C" int shapeCallback(NNSG3dRS* rs) {
 // second and the two swap.
 // REVISIT: stand-in. Find what in the original used the animation table's addLoaded before addAnimations (a
 // function the link removed?).
-void func_tmp_standin(const ResourceTable<AnimTable>::Key& k) {
-    ResourceTable<AnimTable>::Single::getInstance()->addLoaded(k);
+void func_tmp_standin(const ResourceTable<AnimTable>::Key& name) {
+    ResourceTable<AnimTable>::Single::getInstance()->addLoaded(name);
 }
 
 void Visual3dContext::addAnimations() {
@@ -814,8 +814,8 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
     if (drawingContext_->animSet != 0 && drawingContext_->lastFrame != frame) {
         u32 n = drawingContext_->animSet->anims.size();
         for (u32 i = 0; i < n; i++) {
-            NNSG3dAnmObj* o;
-            if (i < drawingContext_->animObjs.size() && (o = drawingContext_->animObjs[i]) != 0) {
+            NNSG3dAnmObj* anmObj;
+            if (i < drawingContext_->animObjs.size() && (anmObj = drawingContext_->animObjs[i]) != 0) {
                 u32 j;
                 Visual3dAnim* an = Unk_AtT<std::vector<Visual3dAnim*> >::ref(drawingContext_->animSet->anims, i);
                 fx32 ratio = an->ratio;
@@ -823,24 +823,24 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
                     ratio = 0;
                 }
                 if (an->loop) {
-                    ((AnimResHeader*)o->resAnm)->flag |= 1;
+                    ((AnimResHeader*)anmObj->resAnm)->flag |= 1;
                 } else {
-                    ((AnimResHeader*)o->resAnm)->flag &= ~1;
+                    ((AnimResHeader*)anmObj->resAnm)->flag &= ~1;
                 }
-                fx32 end = ((AnimResHeader*)o->resAnm)->numFrame << 12;
-                o->frame = an->frame;
-                if (o->frame >= end) {
-                    o->frame %= end;
+                fx32 end = ((AnimResHeader*)anmObj->resAnm)->numFrame << 12;
+                anmObj->frame = an->frame;
+                if (anmObj->frame >= end) {
+                    anmObj->frame %= end;
                 }
-                o->ratio = ratio;
+                anmObj->ratio = ratio;
                 s32& mask = drawingContext_->animNodeMasks[i];
                 if (mask != an->nodeMask) {
                     mask = an->nodeMask;
                     for (j = 0; j < drawingContext_->nodeCount; j++) {
                         if ((1 << j) & drawingContext_->animNodeMasks[i]) {
-                            NNS_G3dAnmObjDisableID(o, j);
+                            NNS_G3dAnmObjDisableID(anmObj, j);
                         } else {
-                            NNS_G3dAnmObjEnableID(o, j);
+                            NNS_G3dAnmObjEnableID(anmObj, j);
                         }
                     }
                 }
@@ -851,20 +851,20 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
     }
     if (drawingContext_->lastFrame != frame) {
         u32 n = drawingContext_->slots.size();
-        BOOL f = drawingContext_->visual->useAnimFrame;
+        BOOL useAnimFrame = drawingContext_->visual->useAnimFrame;
         for (u32 i = 0; i < n; i++) {
-            ModelSlot& e = drawingContext_->slots[i];
-            if (e.loaded) {
-                u32 m = e.animObjs.size();
+            ModelSlot& slot = drawingContext_->slots[i];
+            if (slot.loaded) {
+                u32 m = slot.animObjs.size();
                 for (u32 j = 0; j < m; j++) {
-                    NNSG3dAnmObj* o = e.animObjs[j];
-                    if (f) {
-                        o->frame = drawingContext_->visual->animFrame;
+                    NNSG3dAnmObj* anmObj = slot.animObjs[j];
+                    if (useAnimFrame) {
+                        anmObj->frame = drawingContext_->visual->animFrame;
                     } else {
-                        o->frame += FX32_ONE;
+                        anmObj->frame += FX32_ONE;
                     }
-                    if (o->frame >= (fx32)(((AnimResHeader*)o->resAnm)->numFrame << 12)) {
-                        o->frame %= ((AnimResHeader*)o->resAnm)->numFrame << 12;
+                    if (anmObj->frame >= (fx32)(((AnimResHeader*)anmObj->resAnm)->numFrame << 12)) {
+                        anmObj->frame %= ((AnimResHeader*)anmObj->resAnm)->numFrame << 12;
                     }
                 }
             }
@@ -877,19 +877,19 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
         MI_CpuCopyFast(&((Camera*)graphicsManagerObject->currentCamera)->matrix, &cameraInModelSpace, sizeof(MtxFx43));
         MTX_Concat43(&cameraInModelSpace, &m, &cameraInModelSpace);
         if (drawingContext_->unk_75) {
-            VecFx32 s;
-            VecFx32 t;
-            VecFx32 r;
-            s.x = -0x93d;
-            s.y = -0x93d;
-            s.z = -0x93d;
-            r.x = 0;
-            r.y = FX32_ONE;
-            r.z = 0;
-            t.x = 0;
-            t.y = 0;
-            t.z = 0;
-            mtxLookAt(&data_027e0b74, &t, &s, &r);
+            VecFx32 target;
+            VecFx32 eye;
+            VecFx32 up;
+            target.x = -0x93d;
+            target.y = -0x93d;
+            target.z = -0x93d;
+            up.x = 0;
+            up.y = FX32_ONE;
+            up.z = 0;
+            eye.x = 0;
+            eye.y = 0;
+            eye.z = 0;
+            mtxLookAt(&data_027e0b74, &eye, &target, &up);
             MTX_Concat43(&data_027e0b74, &m, &data_027e0b74);
         }
     }
@@ -917,55 +917,55 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
         pvs->updateVisibility();
         std::vector<bool>& bits = pvs->visible;
         for (u32 i = 0; i < n; i++) {
-            ModelSlot& e = drawingContext_->slots[i];
-            if (!bits[i] && e.loaded) {
+            ModelSlot& slot = drawingContext_->slots[i];
+            if (!bits[i] && slot.loaded) {
                 drawingContext_->unloadModelSlot(i);
             }
         }
         for (u32 i = 0; i < n; i++) {
-            ModelSlot& e = drawingContext_->slots[i];
-            if (bits[i] && !e.loaded && !e.failed) {
+            ModelSlot& slot = drawingContext_->slots[i];
+            if (bits[i] && !slot.loaded && !slot.failed) {
                 drawingContext_->loadModelSlot(i);
             }
         }
         for (u32 i = 0; i < n; i++) {
-            ModelSlot& e = drawingContext_->slots[i];
-            if (e.loaded && bits[i]) {
-                drawRenderObj(&e.renderObj, camera, drawingContext_->visual, &e.center, e.radius, 0);
+            ModelSlot& slot = drawingContext_->slots[i];
+            if (slot.loaded && bits[i]) {
+                drawRenderObj(&slot.renderObj, camera, drawingContext_->visual, &slot.center, slot.radius, 0);
             }
         }
     } else {
         if (!drawingContext_->slots[0].loaded && !drawingContext_->slots[0].failed) {
             drawingContext_->loadModelSlot(0);
         }
-        ModelSlot& e = drawingContext_->slots[0];
-        if (e.loaded) {
-            Visual3d* v = drawingContext_->visual;
-            if (v->shadowVolume) {
-                ret = drawShadowVolume(drawingContext_, v, camera, &e.center, e.radius, a);
+        ModelSlot& slot = drawingContext_->slots[0];
+        if (slot.loaded) {
+            Visual3d* visual = drawingContext_->visual;
+            if (visual->shadowVolume) {
+                ret = drawShadowVolume(drawingContext_, visual, camera, &slot.center, slot.radius, a);
             } else {
-                BOOL b4 = v->useAlpha;
-                BOOL b3 = v->useDiffuse;
-                BOOL b2 = v->useAmbient;
+                BOOL useAlpha = visual->useAlpha;
+                BOOL useDiffuse = visual->useDiffuse;
+                BOOL useAmbient = visual->useAmbient;
                 u32 k;
-                if (b4 || b3 || b2) {
+                if (useAlpha || useDiffuse || useAmbient) {
                     for (k = 0; k < drawingContext_->slots[0].resMdl->info.numMat && k < 16; k++) {
                         NNSG3dResMatData* md = NNS_G3dGetMatDataByIdx(NNS_G3dGetMat(drawingContext_->slots[0].resMdl), k);
                         if (md->itemTag == 0) {
-                            if (b3 || b2) {
+                            if (useDiffuse || useAmbient) {
                                 savedDiffAmb[k] = md->diffAmb;
-                                if (b2) {
+                                if (useAmbient) {
                                     const VecFx32* col = (const VecFx32*)&drawingContext_->visual->ambientR;
                                     md->diffAmb = (md->diffAmb & 0x8000ffff) |
                                                   ((u32)(GXRgb)GX_RGB(col->x / 132, col->y / 132, col->z / 132) << 16);
                                 }
-                                if (b3) {
+                                if (useDiffuse) {
                                     const VecFx32* col = (const VecFx32*)&drawingContext_->visual->diffuseR;
                                     md->diffAmb = (md->diffAmb & 0xffff8000) |
                                                   (GXRgb)GX_RGB(col->x / 132, col->y / 132, col->z / 132);
                                 }
                             }
-                            if (b4) {
+                            if (useAlpha) {
                                 savedPolyAttr[k] = md->polyAttr;
                                 md->polyAttr = (md->polyAttr & ~0x1f0000) | (drawingContext_->visual->alpha << 16);
                             }
@@ -973,14 +973,14 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
                     }
                 }
                 ret = drawRenderObj(&drawingContext_->slots[0].renderObj, camera, drawingContext_->visual, &drawingContext_->slots[0].center, drawingContext_->slots[0].radius, a);
-                if (b4 || b3 || b2) {
+                if (useAlpha || useDiffuse || useAmbient) {
                     for (k = 0; k < drawingContext_->slots[0].resMdl->info.numMat && k < 16; k++) {
                         NNSG3dResMatData* md = NNS_G3dGetMatDataByIdx(NNS_G3dGetMat(drawingContext_->slots[0].resMdl), k);
                         if (md->itemTag == 0) {
-                            if (b3 || b2) {
+                            if (useDiffuse || useAmbient) {
                                 md->diffAmb = savedDiffAmb[k];
                             }
-                            if (b4) {
+                            if (useAlpha) {
                                 md->polyAttr = savedPolyAttr[k];
                             }
                         }
@@ -998,16 +998,16 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
 //   polygon ID 0 (the mask), then with ID 2 (the shadow), the DS's shadow volume sequence; drawVisual3dContext calls
 //   it for a Visual3d with shadowVolume.
 //   Was func_01ffa7c0.
-int drawShadowVolume(Visual3dContext* c, Visual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a) {
-    if (c->slots[0].resMdl == 0) {
+int drawShadowVolume(Visual3dContext* context, Visual3d* visual, u32 camera, VecFx32* center, fx32 radius, BOOL a) {
+    if (context->slots[0].resMdl == 0) {
         return 0;
     }
-    MI_Copy48B(&v->matrix, &NNS_G3dGlb.prmBaseRot);
-    const VecFx32* sc = (const VecFx32*)&v->scaleX;
+    MI_Copy48B(&visual->matrix, &NNS_G3dGlb.prmBaseRot);
+    const VecFx32* sc = (const VecFx32*)&visual->scaleX;
     NNS_G3dGlb.prmBaseScale = *sc;
     NNS_G3dGlb.flag &= ~0xa4;
     NNS_G3dGlbFlushP_TM();
-    NNSG3dResMdl* mdl = c->slots[0].resMdl;
+    NNSG3dResMdl* mdl = context->slots[0].resMdl;
     NNSG3dResMatData* md = NNS_G3dGetMatDataByIdx(NNS_G3dGetMat(mdl), 0);
     md->polyAttr = (md->polyAttr & 0xc0e0ff00) | 0x000e0070;
     Unk_draw1Mat1Shp(mdl);

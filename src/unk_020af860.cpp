@@ -30,19 +30,19 @@ struct Unk_020af860 {
 };
 
 extern "C" {
-void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 v);
+void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 skin);
 u32 profileGetCarSkins(Profile* self);
 s32 profileGetCarSkin(Profile* self, u32 carSkinIndex);
-void func_020af8b4(Profile* p, u8 v);
-void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* s);
-void profileSetName(Profile* self, const char* s);
+void func_020af8b4(Profile* self, u8 v);
+void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
+void profileSetName(Profile* self, const char* name);
 void profileSetInUse(Profile* self, u8 inUse);
 void profileSetSoundMode(Profile* self, s32 soundMode);
 void profileSetShowOpponentNames(Profile* self, u8 showOpponentNames);
-void profileSetCamera(Profile* self, u32 cameraIndex, s32 v);
+void profileSetCamera(Profile* self, u32 cameraIndex, s32 kind);
 void profileSetRumble(Profile* self, u8 rumble);
 void profileSetRightHanded(Profile* self, u8 rightHanded);
-void profileSetLanguage(Profile* self, s32 v);
+void profileSetLanguage(Profile* self, s32 language);
 }
 
 #include <nitro/code32.h>
@@ -109,41 +109,41 @@ static char* readSaveText(SaveReader* self) {
 }
 #pragma auto_inline reset
 
-void Profile::load(SaveReader* r) {
-    unk_06 = r->readBits(1) ? 1 : 0;
-    language = r->readBits(3);
+void Profile::load(SaveReader* reader) {
+    unk_06 = reader->readBits(1) ? 1 : 0;
+    language = reader->readBits(3);
     if (language == 7) {
         language = -1;
     }
-    rightHanded = r->readBits(1) ? 1 : 0;
-    unk_0D = r->readBits(1) ? 1 : 0;
-    unk_0E = r->readBits(1) ? 1 : 0;
-    rumble = r->readBits(1) ? 1 : 0;
-    mainOnTop = r->readBits(1) ? 1 : 0;
+    rightHanded = reader->readBits(1) ? 1 : 0;
+    unk_0D = reader->readBits(1) ? 1 : 0;
+    unk_0E = reader->readBits(1) ? 1 : 0;
+    rumble = reader->readBits(1) ? 1 : 0;
+    mainOnTop = reader->readBits(1) ? 1 : 0;
     for (int i = 0; i < 3; i++) {
-        cameras[i] = r->readBits(2);
+        cameras[i] = reader->readBits(2);
     }
-    unk_20 = r->readBits(1) ? 1 : 0;
-    unk_21 = r->readBits(1) ? 1 : 0;
-    showOpponentNames = r->readBits(1) ? 1 : 0;
-    menuMusic = r->readBits(1) ? 1 : 0;
-    menuSounds = r->readBits(1) ? 1 : 0;
-    raceMusic = r->readBits(1) ? 1 : 0;
-    soundMode = r->readBits(2);
+    unk_20 = reader->readBits(1) ? 1 : 0;
+    unk_21 = reader->readBits(1) ? 1 : 0;
+    showOpponentNames = reader->readBits(1) ? 1 : 0;
+    menuMusic = reader->readBits(1) ? 1 : 0;
+    menuSounds = reader->readBits(1) ? 1 : 0;
+    raceMusic = reader->readBits(1) ? 1 : 0;
+    soundMode = reader->readBits(2);
     if (soundMode == 3) {
         soundMode = 0;
     }
-    inUse = r->readBits(1) ? 1 : 0;
-    copyString(name, readSaveText(r));
-    unk_90 = r->readBits(1) ? 1 : 0;
+    inUse = reader->readBits(1) ? 1 : 0;
+    copyString(name, readSaveText(reader));
+    unk_90 = reader->readBits(1) ? 1 : 0;
     for (int i = 0; i < 8; i++) {
-        copyString(hotSeatNames[i], readSaveText(r));
+        copyString(hotSeatNames[i], readSaveText(reader));
     }
-    unk_94 = r->readBits(7);
+    unk_94 = reader->readBits(7);
     for (int i = 0; i < 3; i++) {
-        carSkins[i] = r->readBits(4);
+        carSkins[i] = reader->readBits(4);
     }
-    nextTimeOfDay = r->readBits(3);
+    nextTimeOfDay = reader->readBits(3);
 }
 
 // Writes a text: its length in 4 bits, then 10 characters, spaces after the text.
@@ -151,11 +151,11 @@ void Profile::load(SaveReader* r) {
 #pragma auto_inline off
 // EVIDENCE: writeSaveText: writes a text: its length in 4 bits, then 10 characters (spaces after the text). Was
 //   func_020afc2c.
-static void writeSaveText(SaveWriter* self, const char* s) {
-    s32 n = stringLength(s);
+static void writeSaveText(SaveWriter* self, const char* text) {
+    s32 n = stringLength(text);
     self->writeByteBits(n, 4);
     for (u32 i = 0; i < n; i++) {
-        self->writeByteBits(s[i], 8);
+        self->writeByteBits(text[i], 8);
     }
     for (; n < 10; n++) {
         self->writeByteBits(' ', 8);
@@ -163,46 +163,46 @@ static void writeSaveText(SaveWriter* self, const char* s) {
 }
 #pragma auto_inline reset
 
-void Profile::save(SaveWriter* w) {
-    w->writeByteBits(unk_06, 1);
+void Profile::save(SaveWriter* writer) {
+    writer->writeByteBits(unk_06, 1);
     s32 v = language;
     if (v == -1) {
         v = 7;
     }
-    w->writeByteBits(v, 3);
-    w->writeByteBits(rightHanded, 1);
-    w->writeByteBits(unk_0D, 1);
-    w->writeByteBits(unk_0E, 1);
-    w->writeByteBits(rumble, 1);
-    w->writeByteBits(mainOnTop, 1);
+    writer->writeByteBits(v, 3);
+    writer->writeByteBits(rightHanded, 1);
+    writer->writeByteBits(unk_0D, 1);
+    writer->writeByteBits(unk_0E, 1);
+    writer->writeByteBits(rumble, 1);
+    writer->writeByteBits(mainOnTop, 1);
     for (int i = 0; i < 3; i++) {
-        w->writeByteBits(cameras[i], 2);
+        writer->writeByteBits(cameras[i], 2);
     }
-    w->writeByteBits(unk_20, 1);
-    w->writeByteBits(unk_21, 1);
-    w->writeByteBits(showOpponentNames, 1);
-    w->writeByteBits(menuMusic, 1);
-    w->writeByteBits(menuSounds, 1);
-    w->writeByteBits(raceMusic, 1);
-    w->writeByteBits(soundMode, 2);
-    w->writeByteBits(inUse, 1);
-    writeSaveText(w, name);
-    w->writeByteBits(unk_90, 1);
+    writer->writeByteBits(unk_20, 1);
+    writer->writeByteBits(unk_21, 1);
+    writer->writeByteBits(showOpponentNames, 1);
+    writer->writeByteBits(menuMusic, 1);
+    writer->writeByteBits(menuSounds, 1);
+    writer->writeByteBits(raceMusic, 1);
+    writer->writeByteBits(soundMode, 2);
+    writer->writeByteBits(inUse, 1);
+    writeSaveText(writer, name);
+    writer->writeByteBits(unk_90, 1);
     for (int i = 0; i < 8; i++) {
-        writeSaveText(w, hotSeatNames[i]);
+        writeSaveText(writer, hotSeatNames[i]);
     }
-    w->writeByteBits(unk_94, 7);
+    writer->writeByteBits(unk_94, 7);
     for (int i = 0; i < 3; i++) {
-        w->writeByteBits(carSkins[i], 4);
+        writer->writeByteBits(carSkins[i], 4);
     }
-    w->writeByteBits(nextTimeOfDay, 3);
+    writer->writeByteBits(nextTimeOfDay, 3);
 }
 
 // EVIDENCE: profileSetLanguage: sets language (the language select, the profile screens). Was func_020afa38.
-void profileSetLanguage(Profile* self, s32 v) {
-    if (self->language != v) {
+void profileSetLanguage(Profile* self, s32 language) {
+    if (self->language != language) {
         self->dirty = 1;
-        self->language = v;
+        self->language = language;
     }
 }
 
@@ -224,10 +224,10 @@ void profileSetRumble(Profile* self, u8 rumble) {
 
 // EVIDENCE: profileSetCamera: DisplayOptionsScreen's camera choice per environment; the race's camera switch. Was
 //   func_020af9ec.
-void profileSetCamera(Profile* self, u32 cameraIndex, s32 v) {
-    if (self->cameras[cameraIndex] != v) {
+void profileSetCamera(Profile* self, u32 cameraIndex, s32 kind) {
+    if (self->cameras[cameraIndex] != kind) {
         self->dirty = 1;
-        self->cameras[cameraIndex] = v;
+        self->cameras[cameraIndex] = kind;
     }
 }
 
@@ -258,37 +258,37 @@ void profileSetInUse(Profile* self, u8 inUse) {
 
 // EVIDENCE: profileSetName: the name entry's name (up to 10 characters); DeleteDataScreen clears it. Was
 //   func_020af948.
-void profileSetName(Profile* self, const char* s) {
-    u32 n = stringLength(s);
-    if (compareStrings(self->name, s) != 0) {
+void profileSetName(Profile* self, const char* name) {
+    u32 n = stringLength(name);
+    if (compareStrings(self->name, name) != 0) {
         self->dirty = 1;
         if (n > 10) {
             n = 10;
         }
-        memcpy(self->name, s, n);
+        memcpy(self->name, name, n);
         self->name[n] = 0;
     }
 }
 
 // EVIDENCE: profileSetHotSeatName: a hot seat player's name (HotSeatPlayersScreen, HotSeatSetupScreen). Was
 //   func_020af8cc.
-void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* s) {
-    u32 n = stringLength(s);
-    if (compareStrings(self->hotSeatNames[playerIndex], s) != 0) {
+void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name) {
+    u32 n = stringLength(name);
+    if (compareStrings(self->hotSeatNames[playerIndex], name) != 0) {
         self->dirty = 1;
         if (n > 10) {
             n = 10;
         }
-        memcpy(self->hotSeatNames[playerIndex], s, n);
+        memcpy(self->hotSeatNames[playerIndex], name, n);
         self->hotSeatNames[playerIndex][n] = 0;
     }
 }
 
 // NOTE: sets unk_90 (DeleteDataScreen, after resetting a profile); what unk_90 is is not known.
-void func_020af8b4(Profile* p, u8 v) {
-    if (p->unk_90 != v) {
-        p->dirty = 1;
-        p->unk_90 = v;
+void func_020af8b4(Profile* self, u8 v) {
+    if (self->unk_90 != v) {
+        self->dirty = 1;
+        self->unk_90 = v;
     }
 }
 
@@ -304,10 +304,10 @@ u32 profileGetCarSkins(Profile* self) {
 }
 
 // EVIDENCE: profileSetCarSkin: VehicleSelectScreen's choice. Was func_020af874.
-void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 v) {
-    if (self->carSkins[carSkinIndex] != v) {
+void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 skin) {
+    if (self->carSkins[carSkinIndex] != skin) {
         self->dirty = 1;
-        self->carSkins[carSkinIndex] = v;
+        self->carSkins[carSkinIndex] = skin;
     }
 }
 

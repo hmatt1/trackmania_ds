@@ -270,7 +270,7 @@ struct MenuNode : RefCounted {
     std::vector<Unk_0208e034_Link> children;  // EVIDENCE: addChild/removeChild. Was unk_7C.
     std::vector<NodeSprite> sprites;  // EVIDENCE: addSprite; drawn by addToLayer. Was unk_88.
 
-    MenuNode(fx32 x, fx32 y, u32 c, u32 d, u32 e);
+    MenuNode(fx32 x, fx32 y, u32 width, u32 height, u32 id_);
     virtual ~MenuNode();
     // EVIDENCE: moves the node and its children one frame and returns the id of the node activated (key, touch) or
     //   -1; Menu::update calls it on the root. Was vf2.
@@ -282,13 +282,13 @@ struct MenuNode : RefCounted {
     virtual void activate();
     // EVIDENCE: called at the end of removeFromLayer. Was vf5.
     virtual void onRemovedFromLayer() {}
-    void setState(int s);
+    void setState(int state_);
     void updatePositions();
     void showPressedCells();
     void showSelectedCells();
     void showIdleCells();
     void showDisabledCells();
-    bool visit(u32 mask, struct NodeVisitor* v);
+    bool visit(u32 mask, struct NodeVisitor* visitor);
     void setInputEnabled(u8 inputEnabled_);
     Unk_Ptr<MenuNode> findById(u32 id);
     Unk_Ptr<MenuNode> getSelected();
@@ -314,7 +314,7 @@ struct MenuNode : RefCounted {
     Unk_Vec2 getPos() const { return Unk_Vec2(pos.x, pos.y); }
     void removeFromLayer(RefPtr<Layer> layer);
     void addToLayer(RefPtr<Layer> layer, s32 screen_, u8 spansScreens_);
-    void addSprite(const NodeSprite& g);
+    void addSprite(const NodeSprite& sprite);
     void removeAllChildren();
     void removeChild(Unk_Ptr<MenuNode> child);
     void addChild(Unk_Ptr<MenuNode> child);
@@ -416,8 +416,8 @@ struct Menu : RefCounted {
 #include <nitro/codereset.h>
 #endif
 
-extern "C" s32 getTextWidth(Font* self, const char* s);
-extern "C" void layoutText(Unk_Size* size, Font* f, const char* s, std::vector<NodeSprite>& glyphs,
+extern "C" s32 getTextWidth(Font* self, const char* text);
+extern "C" void layoutText(Unk_Size* size, Font* font, const char* text, std::vector<NodeSprite>& glyphs,
                               fx32 x0, fx32 y0, int halign, int valign, fx32 width);
 
 // A text node (vtable 0x020e1220).

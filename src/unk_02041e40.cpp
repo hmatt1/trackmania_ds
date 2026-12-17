@@ -171,25 +171,25 @@ int SaveTables::load() {
     u32 pos = 0;
     for (u32 i = 0; i < 10; i++) {
         if (tables[i].table != NULL) {
-            SaveReader r;
-            r.init(0x200, 0x3a44, 0x100, pos, size - pos);
+            SaveReader reader;
+            reader.init(0x200, 0x3a44, 0x100, pos, size - pos);
             tables[i].offset = pos;
-            tables[i].table->load(&r);
-            a += r.blockCount;
-            b += r.goodBlocks;
-            u32 x = r.crc;
-            u32 y = r.readBits(32);
-            if (r.failed) {
+            tables[i].table->load(&reader);
+            a += reader.blockCount;
+            b += reader.goodBlocks;
+            u32 x = reader.crc;
+            u32 y = reader.readBits(32);
+            if (reader.failed) {
                 c = TRUE;
             } else if (x != y) {
                 d = TRUE;
             }
-            pos += r.bitsRead >> 3;
-            if (r.bitsRead & 7) {
+            pos += reader.bitsRead >> 3;
+            if (reader.bitsRead & 7) {
                 pos++;
             }
             tables[i].size = pos - tables[i].offset;
-            delete[] r.buffer;
+            delete[] reader.buffer;
         }
     }
     if (c) {

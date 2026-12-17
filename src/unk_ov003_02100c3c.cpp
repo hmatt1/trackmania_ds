@@ -38,8 +38,8 @@ extern MenuState* menuState;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
 // the progression tables' (src/unk_020bc444.cpp)
-void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
-BOOL isEnvironmentLocked(Progression* self, s32 unused, s32 a, s32 c);
+void getRequiredMedals(Progression* self, u32* x, u32* y, u32* z, s32 mode, s32 difficulty, s32 challenge, s32 environment);
+BOOL isEnvironmentLocked(Progression* self, s32 unused, s32 difficulty, s32 environment);
 
 // menuState's functions (overlay 3, ARM)
 s32 menuStateGetDifficulty(MenuState* self);
@@ -83,7 +83,7 @@ struct EnvironmentSelectScreen : FrontEndMenuScreen {
     virtual void chooseItem(int menuItemIndex);
     virtual void onConfirmNoItem();
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
     virtual u32 itemScreen() = 0;
     virtual u32 backScreen() = 0;
     virtual void showLockedMessage(u32 text, int env);
@@ -102,17 +102,17 @@ static inline const char* Unk_ov003_02100c3c_text(const char* name) {
     return textTableGetText(t, textTableFindId(t, name));
 }
 
-void EnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+void EnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
     addEnvironmentItem(items, 0, "EnvironmentStadiumButton");
     addEnvironmentItem(items, 1, "EnvironmentDesertButton");
     addEnvironmentItem(items, 2, "EnvironmentRallyButton");
-    p->backScreen = backScreen();
-    p->hasBack = 1;
-    p->backFade = 0;
-    p->shownCount = 3;
-    p->firstY = FX32_CONST(7);
-    p->itemStep = FX32_CONST(26);
-    p->wraps = 1;
+    layout->backScreen = backScreen();
+    layout->hasBack = 1;
+    layout->backFade = 0;
+    layout->shownCount = 3;
+    layout->firstY = FX32_CONST(7);
+    layout->itemStep = FX32_CONST(26);
+    layout->wraps = 1;
 }
 
 // REVISIT: the menu state read through an inline function in func_021010f8: its local then takes r4 and `this` r5,
@@ -199,10 +199,10 @@ void EnvironmentSelectScreen::showLockedMessage(u32 text, int env) {
     char need[100];
     char msg[255];
     Progression* g = progression;
-    MenuState* o = menuState;
-    getRequiredMedals(g, &a, &b, &c, menuStateGetRaceMode(o), menuStateGetDifficulty(o), 0, env);
+    MenuState* state = menuState;
+    getRequiredMedals(g, &a, &b, &c, menuStateGetRaceMode(state), menuStateGetDifficulty(state), 0, env);
     const char* level;
-    switch (menuStateGetDifficulty(o)) {
+    switch (menuStateGetDifficulty(state)) {
     case 0:
         level = "DifficultyPracticeButton";
         break;

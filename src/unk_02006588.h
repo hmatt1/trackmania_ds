@@ -27,7 +27,7 @@ struct RaceState : GameState {
     virtual void enter(int prevState);
     virtual void update(int frames);
     virtual void vf7() {}
-    virtual void restart(BOOL arg);
+    virtual void restart(BOOL toStart);
     virtual void onFinishLine(int arg);
     virtual void onCheckpoint(int index, int arg);
     virtual BOOL canRestart() { return TRUE; }

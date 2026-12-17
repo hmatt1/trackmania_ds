@@ -67,7 +67,7 @@ struct PackedFileArray {
     u32 unk_04;  // NOTE: 0 from the constructor; nothing else touches it.
     u32 size;  // EVIDENCE: the constructor's n; openZip sets it again to the count read (func_0208889c/98/94). Was unk_08.
 
-    PackedFileArray(int n) : data(0), unk_04(0), size(n) { data = new T[n]; }
+    PackedFileArray(int count) : data(0), unk_04(0), size(count) { data = new T[count]; }
     ~PackedFileArray() {
         delete[] data;
         data = 0;
@@ -147,7 +147,7 @@ template <class E, class A>
 struct SlotListIter {
     s16 index;  // EVIDENCE: the entry it is at (get returns slots->entries[index]; next/advance follow slots->next). Was unk_04.
     A* slots;  // EVIDENCE: the list's arrays (the lists pass &slots). Was unk_08.
-    SlotListIter(s16 i, A* slots_) : index(i), slots(slots_) {}
+    SlotListIter(s16 index_, A* slots_) : index(index_), slots(slots_) {}
     virtual SlotListIter next(int) {
         index = slots->next[index];
         return SlotListIter(slots->next[index], slots);
@@ -187,10 +187,10 @@ struct FileLoadRequestList {
         l->slots.prev = 0;
         l->slots.next = 0;
     }
-    // Room for n entries, all free.
-    // EVIDENCE: frees and makes the arrays for n entries, all free (FileSystem's constructor: 8). Was func_reset.
-    void reset(const u32& n) {
-        u32 m = n;
+    // Room for count_ entries, all free.
+    // EVIDENCE: frees and makes the arrays for count_ entries, all free (FileSystem's constructor: 8). Was func_reset.
+    void reset(const u32& count_) {
+        u32 m = count_;
         delete[] (u8*)slots.entries;
         delete[] slots.prev;
         delete[] slots.next;
@@ -220,12 +220,12 @@ struct FileLoadRequestList {
         return -1;
     }
     FileLoadRequest front() { return slots.entries[head]; }
-    bool push_back(const FileLoadRequest& e) {
+    bool push_back(const FileLoadRequest& entry) {
         if (count == capacity) {
             return false;
         }
-        FileLoadRequest* n = new (&slots.entries[freeSlot]) FileLoadRequest(e);
-        *n = e;
+        FileLoadRequest* n = new (&slots.entries[freeSlot]) FileLoadRequest(entry);
+        *n = entry;
         if (count != 0) {
             slots.prev[freeSlot] = tail;
         } else {
@@ -327,10 +327,10 @@ struct FileLoadStatusList {
         l->slots.prev = 0;
         l->slots.next = 0;
     }
-    // Room for n entries, all free.
-    // EVIDENCE: frees and makes the arrays for n entries, all free (FileSystem's constructor: 8). Was func_reset.
-    void reset(const u32& n) {
-        u32 m = n;
+    // Room for count_ entries, all free.
+    // EVIDENCE: frees and makes the arrays for count_ entries, all free (FileSystem's constructor: 8). Was func_reset.
+    void reset(const u32& count_) {
+        u32 m = count_;
         delete[] (u8*)slots.entries;
         delete[] slots.prev;
         delete[] slots.next;
@@ -360,12 +360,12 @@ struct FileLoadStatusList {
         return -1;
     }
     FileLoadStatus front() { return slots.entries[head]; }
-    bool push_back(const FileLoadStatus& e) {
+    bool push_back(const FileLoadStatus& entry) {
         if (count == capacity) {
             return false;
         }
-        FileLoadStatus* n = new (&slots.entries[freeSlot]) FileLoadStatus(e);
-        *n = e;
+        FileLoadStatus* n = new (&slots.entries[freeSlot]) FileLoadStatus(entry);
+        *n = entry;
         if (count != 0) {
             slots.prev[freeSlot] = tail;
         } else {

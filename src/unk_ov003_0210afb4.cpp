@@ -147,17 +147,17 @@ void ScrollingTextScreen::updateScreen(int frames) {
             // node (named first, the registers come out the other way round).
             fx32 now = textNodes[i]->pos.y - scrollY;
             fx32 before = textNodes[i]->pos.y - old;
-            MenuNode* t = textNodes[i].ptr;
+            MenuNode* node = textNodes[i].ptr;
             if (old < scrollY) {
                 if (before >= -FX32_CONST(30) && now < -FX32_CONST(30)) {
-                    textTree->removeNode(t);
+                    textTree->removeNode(node);
                 }
                 if (before >= FX32_CONST(414) && now < FX32_CONST(414)) {
                     textTree->addNode(textNodes[i]);
                 }
             } else {
                 if (before <= -FX32_CONST(30) && now > -FX32_CONST(30)) {
-                    textTree->addNode(t);
+                    textTree->addNode(node);
                 }
                 if (before <= FX32_CONST(414) && now > FX32_CONST(414)) {
                     textTree->removeNode(textNodes[i]);
@@ -173,12 +173,12 @@ void ScrollingTextScreen::updateScreen(int frames) {
             return;
         }
         if (key == 1001) {
-            UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x19);
-            RefPtr<Visual2dSprite> s =
-                new (spritePool) Visual2dSprite(e->cellsName, Unk_H(spriteCells()), 1, 0, e->pressedCell);
-            s->screen = 1;
-            s->visible = 1;
-            graphicsManager->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
+            UiSpriteEntry* entry = getSpriteEntry(uiFactory, 0x19);
+            RefPtr<Visual2dSprite> sprite =
+                new (spritePool) Visual2dSprite(entry->cellsName, Unk_H(spriteCells()), 1, 0, entry->pressedCell);
+            sprite->screen = 1;
+            sprite->visible = 1;
+            graphicsManager->drawSpriteToBitmap(sprite, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
             goTo(backScreen(), 2, 0, 0, 1);
         }
     }

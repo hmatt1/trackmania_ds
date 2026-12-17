@@ -55,9 +55,9 @@ Animation::~Animation() {
     fileData = 0;
 }
 
-RefPtr<Resource<AnimNames> > AnimTable::create(const NameId<AnimNames>& k, BOOL) {
+RefPtr<Resource<AnimNames> > AnimTable::create(const NameId<AnimNames>& name, BOOL) {
     RefPtr<Animation> p = new Animation();
-    BOOL ok = p->load(const_cast<NameId<AnimNames>&>(k).c_str());
+    BOOL ok = p->load(const_cast<NameId<AnimNames>&>(name).c_str());
     p->loading = 0;
     if (ok) {
         Animation* o = p.ptr;

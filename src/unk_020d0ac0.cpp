@@ -16,7 +16,7 @@
 struct EditorUi;
 extern "C" {
 extern EditorUi* editorUi;
-void editorUiBlinkMeter(EditorUi* self, int arg);
+void editorUiBlinkMeter(EditorUi* self, int frames);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
@@ -37,7 +37,7 @@ struct QuitQueryScreen : MenuScreen {
     virtual void update(int frames);
     virtual BOOL onItemChosen(u32 itemIndex);
     virtual BOOL onBack();
-    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
     virtual const char* topScreenCells();
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
@@ -65,13 +65,13 @@ void QuitQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu
     itemMenu_.ptr->addNode(makeTextByName(uiFactory, "QueryClearAll", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
 }
 
-void QuitQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    p->backScreen = prevScreen;
-    p->backFade = 2;
-    p->hasBack = 1;
-    p->shownCount = 2;
-    p->firstY = FX32_CONST(100);
-    p->itemStep = FX32_CONST(30);
+void QuitQueryScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
+    layout->backScreen = prevScreen;
+    layout->backFade = 2;
+    layout->hasBack = 1;
+    layout->shownCount = 2;
+    layout->firstY = FX32_CONST(100);
+    layout->itemStep = FX32_CONST(30);
     items->push_back(MenuItem("NoButtonText", prevScreen, 2, 0));
     items->push_back(MenuItem("YesButtonText", prevScreen, 2, 0));
 }

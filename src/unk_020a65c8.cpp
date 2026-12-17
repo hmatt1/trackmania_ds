@@ -25,8 +25,8 @@ TriggerPlane::TriggerPlane(const MtxFx43* m) {
     }
 }
 
-void TriggerPlane::recordSide(int sideIndex, const VecFx32* v) {
-    fx32 d = distance + (fx32)(((fx64)normal.x * v->x + (fx64)normal.y * v->y + (fx64)normal.z * v->z + 0x800) >>
+void TriggerPlane::recordSide(int sideIndex, const VecFx32* point) {
+    fx32 d = distance + (fx32)(((fx64)normal.x * point->x + (fx64)normal.y * point->y + (fx64)normal.z * point->z + 0x800) >>
                              FX32_SHIFT);
     fx32 s = 0;
     if (d < 0) {
@@ -37,8 +37,8 @@ void TriggerPlane::recordSide(int sideIndex, const VecFx32* v) {
     sides[sideIndex] = s;
 }
 
-BOOL TriggerPlane::crossedInside(const VecFx32* v, int sideIndex, u8* unused) {
-    fx32 d = distance + (fx32)(((fx64)normal.x * v->x + (fx64)normal.y * v->y + (fx64)normal.z * v->z + 0x800) >>
+BOOL TriggerPlane::crossedInside(const VecFx32* point, int sideIndex, u8* unused) {
+    fx32 d = distance + (fx32)(((fx64)normal.x * point->x + (fx64)normal.y * point->y + (fx64)normal.z * point->z + 0x800) >>
                              FX32_SHIFT);
     fx32 s = 0;
     if (d < 0) {
@@ -49,11 +49,11 @@ BOOL TriggerPlane::crossedInside(const VecFx32* v, int sideIndex, u8* unused) {
     fx32* side = &sides[sideIndex];
     if (s != *side) {
         *side = s;
-        if (VEC_Distance(&center, v) <= radius) {
+        if (VEC_Distance(&center, point) <= radius) {
             VecFx32 p;
-            p.x = v->x;
-            p.y = v->y;
-            p.z = v->z;
+            p.x = point->x;
+            p.y = point->y;
+            p.z = point->z;
             MTX_MultVec43(&p, &inverse, &p);
             return p.x > -FX32_CONST(0.55) && p.x < FX32_CONST(0.55) && p.y > -FX32_CONST(0.55) &&
                    p.y < FX32_CONST(0.55);
@@ -65,10 +65,10 @@ BOOL TriggerPlane::crossedInside(const VecFx32* v, int sideIndex, u8* unused) {
 
 void TriggerPlane::func_020a68d0() {}
 
-void TriggerPlane::setCenter(const VecFx32* v) {
-    center.x = v->x;
-    center.y = v->y;
-    center.z = v->z;
+void TriggerPlane::setCenter(const VecFx32* center_) {
+    center.x = center_->x;
+    center.y = center_->y;
+    center.z = center_->z;
 }
 
 void TriggerPlane::setFromMatrix(const MtxFx43* m) {

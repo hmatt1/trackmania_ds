@@ -27,8 +27,8 @@ struct TrackObjectHandler {
     u8 unk_04;
     TrackObjectHandler() : unk_04(1) {}
     virtual ~TrackObjectHandler() {}
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     LuaRef* t) = 0;
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table) = 0;
 };
 
 // EVIDENCE: overlay 2 registers it as the handler of the track's "SoundSource" objects (src/unk_ov002_0211e7ac.cpp);
@@ -39,18 +39,18 @@ struct SoundSourceHandler : TrackObjectHandler {
 
     SoundSourceHandler();
     virtual ~SoundSourceHandler() {}
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     LuaRef* t);
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table);
 };
 
 SoundSourceHandler::SoundSourceHandler() : noSample("NONE") {}
 
-BOOL SoundSourceHandler::create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1,
-                             const VecFx32* r2, LuaRef* t) {
-    NameId<SoundNames> sample(t->getString("Sample"));
+BOOL SoundSourceHandler::create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY,
+                             const VecFx32* axisZ, LuaRef* table) {
+    NameId<SoundNames> sample(table->getString("Sample"));
     if (sample.id != noSample.id) {
-        fx32 minDist = t->getNumber("MinDistance");
-        s32 maxDist = VEC_Mag(r0) >> 12;
+        fx32 minDist = table->getNumber("MinDistance");
+        s32 maxDist = VEC_Mag(axisX) >> 12;
         worldSounds->playAt(sample, pos, minDist >> 12, maxDist, TRUE);
     }
     return FALSE;

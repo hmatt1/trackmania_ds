@@ -207,14 +207,14 @@ Model::~Model() {
     delete[] (u8*)matAnimData;
 }
 
-RefPtr<Resource<GraphicsNames> > ModelTable::create(const NameId<GraphicsNames>& k, BOOL) {
+RefPtr<Resource<GraphicsNames> > ModelTable::create(const NameId<GraphicsNames>& name, BOOL) {
     u8 flag = 0;
-    if (strstr(const_cast<NameId<GraphicsNames>&>(k).c_str(), "texturebatch") != 0 ||
-        strstr(const_cast<NameId<GraphicsNames>&>(k).c_str(), "textureBatch") != 0) {
+    if (strstr(const_cast<NameId<GraphicsNames>&>(name).c_str(), "texturebatch") != 0 ||
+        strstr(const_cast<NameId<GraphicsNames>&>(name).c_str(), "textureBatch") != 0) {
         flag = 1;
     }
     RefPtr<Model> p = new Model(flag);
-    BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(k).c_str());
+    BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(name).c_str());
     p->loading = 0;
     if (ok) {
         p->func_02054d08_a();
@@ -282,64 +282,64 @@ BOOL Model::readWholeFile(std::string path, const char* ext, void** out) {
 
 BOOL Model::loadModelFile(std::string path, const char* ext) {
     path += ext;
-    FileStream* f = fileSystem->open(path.c_str(), 1);
-    if (f->isOpen()) {
-        if (f->getSize()) {
+    FileStream* file = fileSystem->open(path.c_str(), 1);
+    if (file->isOpen()) {
+        if (file->getSize()) {
             NNSG3dResFileHeader hdr;
-            if (!f->read(&hdr, sizeof(hdr))) {
-                delete f;
+            if (!file->read(&hdr, sizeof(hdr))) {
+                delete file;
                 return FALSE;
             }
             for (int i = 0; i < hdr.dataBlocks; i++) {
                 u32 ofs;
-                if (!f->read(&ofs, sizeof(ofs))) {
-                    delete f;
+                if (!file->read(&ofs, sizeof(ofs))) {
+                    delete file;
                     return FALSE;
                 }
             }
             NNSG3dResDataBlockHeader blk;
-            if (!f->read(&blk, sizeof(blk))) {
-                delete f;
+            if (!file->read(&blk, sizeof(blk))) {
+                delete file;
                 return FALSE;
             }
             u32 size = blk.size;
             modelSet = (NNSG3dResMdlSet*)new u8[size];
             if (modelSet == 0) {
-                delete f;
+                delete file;
                 return FALSE;
             }
-            if (!f->read((u8*)modelSet + sizeof(blk), size - sizeof(blk))) {
+            if (!file->read((u8*)modelSet + sizeof(blk), size - sizeof(blk))) {
                 delete[] (u8*)modelSet;
-                delete f;
+                delete file;
                 return FALSE;
             }
             memcpy(modelSet, &blk, sizeof(blk));
             DC_FlushRange(modelSet, size);
             if (hdr.dataBlocks > 1) {
                 NNSG3dResDataBlockHeader tex;
-                if (!f->read(&tex, sizeof(tex))) {
+                if (!file->read(&tex, sizeof(tex))) {
                     delete[] (u8*)modelSet;
-                    delete f;
+                    delete file;
                     return FALSE;
                 }
                 u32 texSize = tex.size;
                 textureData = new u8[texSize];
                 if (textureData == 0) {
                     delete[] (u8*)modelSet;
-                    delete f;
+                    delete file;
                     return FALSE;
                 }
                 textureDataSize = texSize;
-                if (!f->read((u8*)textureData + sizeof(tex), texSize - sizeof(tex))) {
+                if (!file->read((u8*)textureData + sizeof(tex), texSize - sizeof(tex))) {
                     delete[] (u8*)textureData;
                     delete[] (u8*)modelSet;
-                    delete f;
+                    delete file;
                     return FALSE;
                 }
                 memcpy(textureData, &tex, sizeof(tex));
             }
         }
-        delete f;
+        delete file;
         return TRUE;
     }
     return FALSE;
@@ -378,9 +378,9 @@ void Model::setupMaterials() {
             NNS_G3dMdlSetMdlLightEnableFlag(model, i, light);
         }
         if (strncmp(name, "sky0", 4) != 0 && strncmp(name, "Sky0", 4) != 0 && strncmp(name, "SKY0", 4) != 0) {
-            NNSG3dResMatData* m = NNSi_G3dGetMatDataByIdx(NNS_G3dGetMat(model), i);
-            m->polyAttr |= 0x8000;
-            m->polyAttr |= 0x1000;
+            NNSG3dResMatData* material = NNSi_G3dGetMatDataByIdx(NNS_G3dGetMat(model), i);
+            material->polyAttr |= 0x8000;
+            material->polyAttr |= 0x1000;
         }
         if (isCar) {
             NNS_G3dMdlSetMdlPolygonID(model, i, 2);
@@ -421,12 +421,12 @@ void Model::setupMaterials() {
         if (stricmp(name, "tracklight") == 0) {
             NNSi_G3dGetMatDataByIdx(NNS_G3dGetMat(model), i)->diffAmb = 0x7fff7fff;
         } else if (stricmp(name, "shadowback") == 0) {
-            NNSG3dResMatData* m = NNSi_G3dGetMatDataByIdx(NNS_G3dGetMat(model), i);
-            m->polyAttr = (m->polyAttr & 0xc0e0ff00) | 0x000c0070;
-            m->polyAttr = (m->polyAttr & 0xc0ffff30) | 0x030000c0;
+            NNSG3dResMatData* material = NNSi_G3dGetMatDataByIdx(NNS_G3dGetMat(model), i);
+            material->polyAttr = (material->polyAttr & 0xc0e0ff00) | 0x000c0070;
+            material->polyAttr = (material->polyAttr & 0xc0ffff30) | 0x030000c0;
         } else if (stricmp(name, "shadowfront") == 0) {
-            NNSG3dResMatData* m = NNSi_G3dGetMatDataByIdx(NNS_G3dGetMat(model), i);
-            m->polyAttr = (m->polyAttr & 0xc0e0ff00) | 0x000c0070;
+            NNSG3dResMatData* material = NNSi_G3dGetMatDataByIdx(NNS_G3dGetMat(model), i);
+            material->polyAttr = (material->polyAttr & 0xc0e0ff00) | 0x000c0070;
         }
     }
 }
@@ -443,14 +443,14 @@ BOOL Model::bindTextures() {
         TextureManager* tb = getTextureManager();
         int i;
         for (i = 0; i < texDict->numEntry; i++) {
-            Texture* t;
+            Texture* texture;
             if (textureData != 0) {
-                t = tb->createTexture(this, textureData, i);
+                texture = tb->createTexture(this, textureData, i);
             } else {
-                t = tb->findTexture(this, NNS_G3dGetResNameByIdx(texDict, i));
+                texture = tb->findTexture(this, NNS_G3dGetResNameByIdx(texDict, i));
             }
-            if (t != 0) {
-                TextureRef p(t);
+            if (texture != 0) {
+                TextureRef p(texture);
                 textures.push_back(reinterpret_cast<const RefPtr<Texture>&>(p));
             }
         }
@@ -459,16 +459,16 @@ BOOL Model::bindTextures() {
             NNSG3dResDictTexToMatIdxData* data = (NNSG3dResDictTexToMatIdxData*)NNS_G3dGetResDataByIdx(texDict, j);
             u32 count = textures.size();
             for (u32 k = 0; k < count; k++) {
-                Texture* t = textures[k];
-                if (t->name[0] == name->val[0] && t->name[1] == name->val[1] && t->name[2] == name->val[2] &&
-                    t->name[3] == name->val[3]) {
+                Texture* texture = textures[k];
+                if (texture->name[0] == name->val[0] && texture->name[1] == name->val[1] && texture->name[2] == name->val[2] &&
+                    texture->name[3] == name->val[3]) {
                     u8* idx = (u8*)mat + data->offset;
-                    u32 param = t->texVramKey & 0xffff;
+                    u32 param = texture->texVramKey & 0xffff;
                     for (u32 n = 0; n < data->numIdx; n++) {
                         NNSG3dResMatData* m = NNSi_G3dGetMatDataByIdx(mat, idx[n]);
-                        m->texImageParam = (m->texImageParam & 0xffff0000) | ((t->texImageParam & 0xffff0000) + param);
-                        u32 w = t->extraParam & 0x7ff;
-                        u32 h = (t->extraParam >> 11) & 0x7ff;
+                        m->texImageParam = (m->texImageParam & 0xffff0000) | ((texture->texImageParam & 0xffff0000) + param);
+                        u32 w = texture->extraParam & 0x7ff;
+                        u32 h = (texture->extraParam >> 11) & 0x7ff;
                         m->magW = (w != m->origWidth) ? FX_Div(w << FX32_SHIFT, m->origWidth << FX32_SHIFT) : FX32_ONE;
                         m->magH = (h != m->origHeight) ? FX_Div(h << FX32_SHIFT, m->origHeight << FX32_SHIFT) : FX32_ONE;
                     }
@@ -481,14 +481,14 @@ BOOL Model::bindTextures() {
             NNSG3dResDictPlttToMatIdxData* data = (NNSG3dResDictPlttToMatIdxData*)NNS_G3dGetResDataByIdx(plttDict, j);
             u32 count = textures.size();
             for (u32 k = 0; k < count; k++) {
-                Texture* t = textures[k];
-                if (t->paletteName[0] == name->val[0] && t->paletteName[1] == name->val[1] && t->paletteName[2] == name->val[2] &&
-                    t->paletteName[3] == name->val[3]) {
+                Texture* texture = textures[k];
+                if (texture->paletteName[0] == name->val[0] && texture->paletteName[1] == name->val[1] && texture->paletteName[2] == name->val[2] &&
+                    texture->paletteName[3] == name->val[3]) {
                     // As NitroSystem's bindMdlPltt_Internal_ (kernel.c), with the palette at offset 0.
                     u8* base = (u8*)mat + data->offset;
                     u16 plttBase = 0;
-                    u16 vramOffset = (u16)(t->plttVramKey & 0xffff);
-                    if (!(t->plttFlag & 1)) {
+                    u16 vramOffset = (u16)(texture->plttVramKey & 0xffff);
+                    if (!(texture->plttFlag & 1)) {
                         plttBase >>= 1;
                         vramOffset >>= 1;
                     }

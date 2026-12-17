@@ -32,7 +32,7 @@ struct ProfileView {
 };
 
 extern "C" {
-int isLocked(Progression* self, int mode, s32 b, u8 c, s32 d);
+int isLocked(Progression* self, int mode, s32 difficulty, u8 challenge, s32 environment);
 s32 profileGetCarSkin(ProfileView* self, s32 carSkinIndex);
 }
 
@@ -98,7 +98,7 @@ static const char* s_tbl_020e14d4[7] = {"practice", "easy", "medium", "hard", "e
 extern "C" {
 void raceSetupShuffleTracks(RaceSetup* self);
 void raceSetupReset(RaceSetup* self);
-void raceSetupAddPlayer(RaceSetup* self, s32 a, s32 b, s32 c, s32 d);
+void raceSetupAddPlayer(RaceSetup* self, s32 kind, s32 environment, s32 carModel, s32 ghostIndex);
 }
 
 static inline ProfileView* rec() {
@@ -125,8 +125,8 @@ RaceSetup::RaceSetup() {
 }
 
 // EVIDENCE: pushes a RaceSetupPlayer {kind, environment, carModel, ghostIndex} onto players. Was func_02094c78.
-extern "C" void raceSetupAddPlayer(RaceSetup* self, s32 a, s32 b, s32 c, s32 d) {
-    RaceSetupPlayer e = {a, b, c, d};
+extern "C" void raceSetupAddPlayer(RaceSetup* self, s32 kind, s32 environment, s32 carModel, s32 ghostIndex) {
+    RaceSetupPlayer e = {kind, environment, carModel, ghostIndex};
     self->players.push_back(e);
 }
 
@@ -157,9 +157,9 @@ extern "C" const char* raceSetupGetGroundName(RaceSetup* self) {
     return s_tbl_020e149c[self->environment];
 }
 
-// EVIDENCE: "stadium"/"desert"/"rally" for n: the car's name in "graphics/cars/%s/...". Was func_02094bdc.
-extern "C" const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 n) {
-    return s_tbl_020e14b4[n];
+// EVIDENCE: "stadium"/"desert"/"rally" for environment: the car's name in "graphics/cars/%s/...". Was func_02094bdc.
+extern "C" const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment) {
+    return s_tbl_020e14b4[environment];
 }
 
 // EVIDENCE: "rise"/"day"/"set" by timeOfDay: "graphics/sky/%s/sky_%s.nsbmd". Was func_02094bc8.
@@ -172,22 +172,22 @@ extern "C" const char* raceSetupGetDifficultyName(RaceSetup* self) {
     return s_tbl_020e14d4[self->difficulty];
 }
 
-// EVIDENCE: "practice".."custom" for n. Was func_02094ba4.
-extern "C" const char* raceSetupGetDifficultyNameOf(RaceSetup* self, s32 n) {
-    return s_tbl_020e14d4[n];
+// EVIDENCE: "practice".."custom" for difficulty. Was func_02094ba4.
+extern "C" const char* raceSetupGetDifficultyNameOf(RaceSetup* self, s32 difficulty) {
+    return s_tbl_020e14d4[difficulty];
 }
 
-// EVIDENCE: "none"/"bronze"/"silver"/"gold"/"author" for n + 1: the ghost file "ghosts/%s/%s/%d/%s.bin". Was
+// EVIDENCE: "none"/"bronze"/"silver"/"gold"/"author" for medal + 1: the ghost file "ghosts/%s/%s/%d/%s.bin". Was
 //   func_02094b90.
-extern "C" const char* raceSetupGetMedalName(RaceSetup* self, s32 n) {
-    // REVISIT: written as tbl[n + 1] the compiler folds the + 1 into the table's address; the ROM adds it to n.
-    n++;
-    return s_tbl_020e14c0[n];
+extern "C" const char* raceSetupGetMedalName(RaceSetup* self, s32 medal) {
+    // REVISIT: written as tbl[medal + 1] the compiler folds the + 1 into the table's address; the ROM adds it to medal.
+    medal++;
+    return s_tbl_020e14c0[medal];
 }
 
-// EVIDENCE: "sta"/"des"/"ral" for n ("Tracks/%s/...", src/unk_020cf7e8.cpp). Was func_02094b80.
-extern "C" const char* getEnvironmentShortNameOf(s32 n) {
-    return s_tbl_020e14a8[n];
+// EVIDENCE: "sta"/"des"/"ral" for environment ("Tracks/%s/...", src/unk_020cf7e8.cpp). Was func_02094b80.
+extern "C" const char* getEnvironmentShortNameOf(s32 environment) {
+    return s_tbl_020e14a8[environment];
 }
 
 extern "C" void raceSetupReadTrackInfo(RaceSetup* self, const char* path, s32* env, s32* tod, s32* lap, s32* time);
@@ -205,7 +205,7 @@ extern "C" void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32
     s32 time;
     s32 picked[3];
     char buf[200];
-    SaveTables* t;
+    SaveTables* tables;
     ProfileView* rp;
 
     raceSetupReset(self);
@@ -225,9 +225,9 @@ extern "C" void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32
             timeOfDay = 1;
             time = 0;
             raceSetupReadTrackInfo(self, buf, &environment, &timeOfDay, &lap, &time);
-            t = saveTables;
-            timeOfDay = ((ProfileView*)t->tables[t->profile * 3].table)->nextTimeOfDay;
-            rp = (ProfileView*)t->tables[t->profile * 3].table;
+            tables = saveTables;
+            timeOfDay = ((ProfileView*)tables->tables[tables->profile * 3].table)->nextTimeOfDay;
+            rp = (ProfileView*)tables->tables[tables->profile * 3].table;
             rp->nextTimeOfDay++;
             if (rp->nextTimeOfDay > 2) {
                 rp->nextTimeOfDay = 0;

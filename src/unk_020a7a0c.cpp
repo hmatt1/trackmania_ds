@@ -35,14 +35,14 @@ struct HudTimer {
 struct NetworkPanel {
     void create(s32 count, u8 points, s32 limit);
     void resetBestTimes();
-    s32 getBestTime(int i);
-    void setBestTime(int i, s32 v);
+    s32 getBestTime(int player);
+    void setBestTime(int player, s32 time);
     void setTimeLeft(s32 limitValue);
     void setScore(s32 score_);
     void hide();
     void showRetired();
     void setFinished(u8 finished_);
-    void setEndCountdown(fx32 v);
+    void setEndCountdown(fx32 time);
 };
 
 struct RaceTrack {
@@ -66,8 +66,8 @@ BOOL func_02095320(NetworkLink* p);
 void raceHudHideTop(RaceHud* race);
 void raceHudHideBottom(RaceHud* self);
 void raceHudOnFinish(RaceHud* self);
-void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
-void raceHudRestart(RaceHud* self, u8 a);
+void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c);
+void raceHudRestart(RaceHud* self, u8 withCountdown);
 void hudTimerStop(HudTimer* self);
 void hudTimerClearBlinkAndHold(HudTimer* self);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
@@ -104,7 +104,7 @@ struct NetworkRace : RaceState {
     virtual ~NetworkRace() {}
     virtual void enter(int prevState);
     virtual void update(int frames);
-    virtual void restart(BOOL arg);
+    virtual void restart(BOOL toStart);
     virtual BOOL canRestart() { return networkRestartAllowed; }
     virtual void onStart();
 
@@ -205,17 +205,17 @@ void NetworkRace::enter(int prevState) {
     application->unk_44 = 1;
 }
 
-void NetworkRace::restart(BOOL arg) {
+void NetworkRace::restart(BOOL toStart) {
     if (localPlayerDone) {
         return;
     }
-    if (!arg && checkpointsPassed == 0) {
-        arg = TRUE;
+    if (!toStart && checkpointsPassed == 0) {
+        toStart = TRUE;
     }
-    RaceState::restart(arg);
+    RaceState::restart(toStart);
     RaceHud* race = raceHud;
-    if (inFinishView || arg) {
-        if (inFinishView || arg) {
+    if (inFinishView || toStart) {
+        if (inFinishView || toStart) {
             countdownRunning = 1;
         }
         countdownStep = -1;
@@ -261,12 +261,12 @@ inline void NetworkRace::endRace() {
 }
 
 void NetworkRace::update(int frames) {
-    PlayerView* e = playerManagerGetLocalPlayer(playerManager);
+    PlayerView* local = playerManagerGetLocalPlayer(playerManager);
     RaceHud* race = raceHud;
-    NetworkGame* s = networkGame;
-    s->receiveMessages(frames);
+    NetworkGame* game = networkGame;
+    game->receiveMessages(frames);
     updateRace(raceTrack, frames);
-    s->sendUpdate(frames);
+    game->sendUpdate(frames);
     if (connectionLost) {
         if (brightnessFade->fading) {
             return;
@@ -284,10 +284,10 @@ void NetworkRace::update(int frames) {
         carAudioFadeOut(carAudio, 15);
         brightnessFadeToWhite(brightnessFade, 63, 63, 246);
     }
-    if (!connectionLost && s->anyPaused && raceTrack->pauseAllowed) {
+    if (!connectionLost && game->anyPaused && raceTrack->pauseAllowed) {
         stateMachine->setNextState(80);
     }
-    if (waitingForPlayers && s->isSynced()) {
+    if (waitingForPlayers && game->isSynced()) {
         countdownRunning = 1;
         waitingForPlayers = 0;
     }
@@ -306,21 +306,21 @@ void NetworkRace::update(int frames) {
         Hud(race)->setTimeLeft(timeLeft);
     }
     if (finished) {
-        void* q = cameraManager;
+        void* camera = cameraManager;
         if (!finishHandled) {
-            e->vf6();
-            e->setFinishTime(race->raceTime & ~31);
-            Counter(race)->setTime(e->finishTime);
+            local->vf6();
+            local->setFinishTime(race->raceTime & ~31);
+            Counter(race)->setTime(local->finishTime);
             raceHudOnFinish(race);
             raceHudSetMenuOpen(race, 1, 0, 1);
             Hud(race)->setFinished(1);
-            savedCameraKind = cameraManagerGetMainKind(q);
-            cameraManagerSetSwitchEnabled(q, 0);
-            cameraManagerSwitchTo(q, 4, 0);
+            savedCameraKind = cameraManagerGetMainKind(camera);
+            cameraManagerSetSwitchEnabled(camera, 0);
+            cameraManagerSwitchTo(camera, 4, 0);
             finishHandled = 1;
             inFinishView = 1;
             if (pointsMode) {
-                e->done = 1;
+                local->done = 1;
                 localPlayerDone = 1;
                 networkRestartAllowed = 0;
             }
@@ -328,16 +328,16 @@ void NetworkRace::update(int frames) {
     }
     BOOL changed = FALSE;
     for (int i = 0; i < (int)playerManager->players.size(); i++) {
-        s32 t = playerManager->players[i]->finishTime;
-        if (t != 0 && t < s->maxRaceTime()) {
-            if (t < Hud(race)->getBestTime(i) || Hud(race)->getBestTime(i) == 0) {
+        s32 finishTime = playerManager->players[i]->finishTime;
+        if (finishTime != 0 && finishTime < game->maxRaceTime()) {
+            if (finishTime < Hud(race)->getBestTime(i) || Hud(race)->getBestTime(i) == 0) {
                 changed = TRUE;
-                Hud(race)->setBestTime(i, t);
+                Hud(race)->setBestTime(i, finishTime);
             }
         }
     }
     s32 done = race->raceTime;
-    if (done >= s->maxRaceTime()) {
+    if (done >= game->maxRaceTime()) {
         retire();
     }
     if (pointsMode && roundsMode && changed && endCountdown == 0) {
@@ -353,7 +353,7 @@ void NetworkRace::update(int frames) {
             }
         }
     }
-    if (localPlayerDone && s->allDone) {
+    if (localPlayerDone && game->allDone) {
         endRace();
     }
     RaceState::update(frames);

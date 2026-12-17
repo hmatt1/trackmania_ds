@@ -38,7 +38,7 @@ struct OptionsMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/OptionsTopScreenBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onBack();
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
 };
 
 #include <nitro/codereset.h>
@@ -92,20 +92,20 @@ void OptionsMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMe
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "OptionsMenuTitle"));
 }
 
-void OptionsMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+void OptionsMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
     items->push_back(FrontEndMenuItem("OptionsLangSelectButton", 7, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("OptionsControlOptionsButton", 10, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("OptionsDisplayOptionsButton", 0xb, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("OptionsSoundButton", 9, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("OptionsCreditsButton", 0x53, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("DeleteCustomButton", 0xd, 0, 0, 0, 0));
-    p->backScreen = 5;
-    p->hasBack = 1;
-    p->backFade = 0;
-    p->shownCount = 6;
-    p->firstY = FX32_CONST(7);
-    p->itemStep = FX32_CONST(26);
-    p->wraps = 1;
+    layout->backScreen = 5;
+    layout->hasBack = 1;
+    layout->backFade = 0;
+    layout->shownCount = 6;
+    layout->firstY = FX32_CONST(7);
+    layout->itemStep = FX32_CONST(26);
+    layout->wraps = 1;
 }
 
 BOOL OptionsMenuScreen::onBack() {

@@ -99,7 +99,7 @@ struct SavedTrackScreen : MenuScreen {
         return 1;
     }
     virtual void onOtherResult(s32 r);
-    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
     virtual void onItemsMade();
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }

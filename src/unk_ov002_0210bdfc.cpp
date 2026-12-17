@@ -114,7 +114,7 @@ extern RaceTrack* raceTrack;
 extern SaveTablesView* saveTables;
 extern ObjectPool visualShaderPool;
 
-const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 n);
+const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
 s32 raceTrackGetFollowedPlayer(RaceTrack* self);
 s32 trackSceneGetSurface(TrackScene* self, u32 idx);
 void visualParticleSetTexture(VisualParticle* self, NameId<GraphicsNames> key);
@@ -517,7 +517,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     const Unk_020069b8& carName = *(const Unk_020069b8*)name;
     s32 surface;
     PlayerManager* players = playerManager;
-    GraphicsManagerBase* g = gfx();
+    GraphicsManagerBase* graphics = gfx();
     RefPtr<Layer> layer = application->getLayer(0);
     for (int i = 0; i < 4; i++) {
         wheelSurface[i] = 0;
@@ -534,10 +534,10 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         char path[128];
         snprintf(path, sizeof(path), "Cars/%s/%d/lod%d", ((Unk_020069b8&)carName).c_str(), variant, lod);
         lodModels[i].assign(path);
-        g->loadModel(lodModels[i], FALSE);
+        graphics->loadModel(lodModels[i], FALSE);
         if (i == 0) {
-            g->keepModel(lodModels[i], 0);
-            g->getModelSize(lodModels[i], (VecFx32*)&modelSizeX);
+            graphics->keepModel(lodModels[i], 0);
+            graphics->getModelSize(lodModels[i], (VecFx32*)&modelSizeX);
         }
         i = n;
     }
@@ -558,16 +558,16 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     matOf(body)->paintModelName.assign(buf);
     layer->addVisual(body);
 
-    const CarParams* c = vehicleConfig->getCarParams(carName);
-    fx32 ratio = safeDiv(c->rearRadius, c->frontRadius);  // REVISIT: unused
-    frontWheelX = c->frontWheel[0];
-    frontWheelY = c->frontWheel[1];
-    frontWheelZ = c->frontWheel[2];
-    rearWheelX = c->rearWheel[0];
-    rearWheelY = c->rearWheel[1];
-    rearWheelZ = c->rearWheel[2];
-    rpmMin = c->rpmMin;
-    rpmMax = c->rpmMax;
+    const CarParams* params = vehicleConfig->getCarParams(carName);
+    fx32 ratio = safeDiv(params->rearRadius, params->frontRadius);  // REVISIT: unused
+    frontWheelX = params->frontWheel[0];
+    frontWheelY = params->frontWheel[1];
+    frontWheelZ = params->frontWheel[2];
+    rearWheelX = params->rearWheel[0];
+    rearWheelY = params->rearWheel[1];
+    rearWheelZ = params->rearWheel[2];
+    rpmMin = params->rpmMin;
+    rpmMax = params->rpmMax;
     unk_2C4 = rpmMin + (rpmMin >> 2);
     surface = trackSceneGetSurface(trackScene, -1);
 
@@ -586,9 +586,9 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         Visual3d* w = wheels[i];
         w->drawOrder = (i == 0 || i == 2) ? 16 : 18;
         layer->addVisual(wheels[i]);
-        g->loadModel(NameId<GraphicsNames>(path), FALSE);
+        graphics->loadModel(NameId<GraphicsNames>(path), FALSE);
         if (i <= 1) {
-            g->keepModel(NameId<GraphicsNames>(path), 0);
+            graphics->keepModel(NameId<GraphicsNames>(path), 0);
         }
         MTX_Identity43(&wheelMatrices[i]);
         wheelContact[i] = 1;
@@ -611,12 +611,12 @@ PlayerCar::PlayerCar(int player, int name, int variant)
             }
             setModel(hubs[i], NameId<GraphicsNames>(path));
             hubs[i]->cull = 0;
-            Visual3d* h = hubs[i];
-            h->drawOrder = (i == 0 || i == 2) ? 19 : 20;
+            Visual3d* hub = hubs[i];
+            hub->drawOrder = (i == 0 || i == 2) ? 19 : 20;
             setMat(hubs[i], body->shader);
             layer->addVisual(hubs[i]);
-            g->loadModel(NameId<GraphicsNames>(hubs[i]->modelName.c_str()), FALSE);
-            g->keepModel(hubs[i]->modelName, 1);
+            graphics->loadModel(NameId<GraphicsNames>(hubs[i]->modelName.c_str()), FALSE);
+            graphics->keepModel(hubs[i]->modelName, 1);
         }
     }
 
@@ -645,15 +645,15 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         shadow->drawOrder = 24;
     }
     layer->addVisual(shadow);
-    g->loadModel(shadowKey, FALSE);
-    g->keepModel(shadowKey, 1);
+    graphics->loadModel(shadowKey, FALSE);
+    graphics->keepModel(shadowKey, 1);
 
     for (int i = 0; i < 4; i++) {
-        FineSmokeEmitter* e = (FineSmokeEmitter*)::operator new(0x6c);
-        if (e != 0) {
-            e = _ZN16FineSmokeEmitterC1Ev(e);
+        FineSmokeEmitter* smoke = (FineSmokeEmitter*)::operator new(0x6c);
+        if (smoke != 0) {
+            smoke = _ZN16FineSmokeEmitterC1Ev(smoke);
         }
-        fineSmokes[i] = e;
+        fineSmokes[i] = smoke;
         fineSmokeVisuals[i] = fineSmokeEmitterCreateVisual(fineSmokes[i]);
         layer->addVisual(fineSmokeVisuals[i]);
     }
@@ -809,15 +809,15 @@ void playerCarUpdate(PlayerCar* car) {
         car->wheels[2]->alpha = 31;
         car->wheels[3]->alpha = 31;
         if (car->shadowShown) {
-            MtxFx43* m = &car->shadow->matrix;
-            MI_CpuCopyFast(&car->matrix, m, sizeof(MtxFx43));
+            MtxFx43* shadowMatrix = &car->shadow->matrix;
+            MI_CpuCopyFast(&car->matrix, shadowMatrix, sizeof(MtxFx43));
             fx32 z = (fx32)(((fx64)car->shadowDirZ * 0x11fLL + 0x800) >> FX32_SHIFT);
             fx32 y = (fx32)(((fx64)car->shadowDirY * 0x11fLL + 0x800) >> FX32_SHIFT);
             fx32 x = (fx32)(((fx64)car->shadowDirX * 0x11fLL + 0x800) >> FX32_SHIFT);
-            m->_30 += x;
-            m->_31 += y;
-            m->_32 += z;
-            m->_31 -= 0x666;
+            shadowMatrix->_30 += x;
+            shadowMatrix->_31 += y;
+            shadowMatrix->_32 += z;
+            shadowMatrix->_31 -= 0x666;
             car->shadow->visible = shadow;
         }
         if (car->shownLod == 0) {

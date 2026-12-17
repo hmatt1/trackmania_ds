@@ -86,8 +86,8 @@ struct TrackPieceView {
     RefPtr<Visual3dView> getModel();
 };
 
-static inline TrackPieceView* Unk_ov002_0212e598_elem(TrackPiece* e) {
-    return (TrackPieceView*)e;
+static inline TrackPieceView* Unk_ov002_0212e598_elem(TrackPiece* piece) {
+    return (TrackPieceView*)piece;
 }
 
 // What overlay 2's 0x02126ee4 gives for a kind.
@@ -255,12 +255,12 @@ struct CheckpointTriggerPart {
 
     CheckpointTriggerPart(Trigger* base, const char* name, const MtxFx43* m);
     void setMatrix(const MtxFx43* m);
-    void setPosition(const VecFx32* v);
+    void setPosition(const VecFx32* position);
     void reset(const MtxFx43* m);
     void update();
-    void onLeave(int i);
-    void onStay(int i);
-    void onEnter(int i);
+    void onLeave(int sideIndex);
+    void onStay(int sideIndex);
+    void onEnter(int sideIndex);
 };
 
 // The part of a finish line; its functions are overlay 2's 0x0212679c..0x021267d0 (src/unk_ov002_0212437c.cpp,
@@ -303,16 +303,16 @@ void finishLinePartReset(FinishLineTriggerPart* p, const MtxFx43* m);
 void finishLinePartSetPosition(FinishLineTriggerPart* p, const VecFx32* v);
 void finishLinePartSetMatrix(FinishLineTriggerPart* p, const MtxFx43* m);
 
-void triggerListAdd(TriggerList* self, Trigger* t);
+void triggerListAdd(TriggerList* self, Trigger* trigger);
 void triggerListReset(TriggerList* self);
 BOOL trackPieceIsCheckpoint(TrackPiece* self);
 BOOL trackPieceIsMultilap(TrackPiece* self);
 BOOL trackPieceIsFinish(TrackPiece* self);
 BOOL trackPieceIsStart(TrackPiece* self);
 void trackPieceGetGridPos(TrackPiece* self, s32* x, s32* y, s32* z);
-void trackPieceUpdatePillars(TrackPiece* self, VecFx32* v, BOOL a);
+void trackPieceUpdatePillars(TrackPiece* self, VecFx32* oldPos, BOOL force);
 void trackPieceSetLowModelTranslucent(TrackPiece* self, int useAlpha);
-void trackPieceSetDetailLevel(TrackPiece* self, int detailLevel, u8 b);
+void trackPieceSetDetailLevel(TrackPiece* self, int detailLevel, u8 lowOrderOffset);
 void trackPieceSetDupCollision(TrackPiece* self, int dupIndex);
 void trackPieceSetCollision(TrackPiece* self, int collisionEnabled);
 u8* rotateShapeGrid(u8 turn, TrackPieceShapeView* info);
@@ -330,7 +330,7 @@ MtxFx43* getPlayerCarMatrix(PlayerView* self);
 void carAudioReset(CarAudio* self);
 void raceHudReset(RaceHudView* self);
 void raceHudOnCheckpoint(RaceHudView* self, u8 sel);
-void raceHudRestart(RaceHudView* self, BOOL a);
+void raceHudRestart(RaceHudView* self, BOOL withCountdown);
 }
 
 // ---- the triggers ----
@@ -372,25 +372,25 @@ struct CheckpointTrigger_T : Trigger {
 
     CheckpointTrigger_T(const char* name, const MtxFx43* matrix) : Trigger(name, matrix), plane(matrix), part(this, name, matrix) {}
     virtual ~CheckpointTrigger_T() {}
-    virtual void setPosition(const VecFx32* v) {
-        Trigger::setPosition(v);
-        plane.setCenter(v);
-        part.setPosition(v);
+    virtual void setPosition(const VecFx32* position) {
+        Trigger::setPosition(position);
+        plane.setCenter(position);
+        part.setPosition(position);
     }
     virtual void setMatrix(const MtxFx43* m) {
         Trigger::setMatrix(m);
         part.setMatrix(m);
     }
     virtual void vf4(fx32 s) { plane.func_020a68d0(); }
-    virtual void resetPoint(int sideIndex, const VecFx32* v) {
-        plane.recordSide(sideIndex, v);
+    virtual void resetPoint(int sideIndex, const VecFx32* point) {
+        plane.recordSide(sideIndex, point);
         insideMask &= ~(1 << sideIndex);
     }
-    virtual void testPoint(int sideIndex, const VecFx32* v) {
+    virtual void testPoint(int sideIndex, const VecFx32* point) {
         if (enabled) {
             s32 bit = 1 << sideIndex;
             u8 b = 0;
-            if (plane.crossedInside(v, sideIndex, &b)) {
+            if (plane.crossedInside(point, sideIndex, &b)) {
                 if (!(insideMask & bit)) {
                     part.onEnter(sideIndex);
                     insideMask |= bit;
@@ -414,7 +414,7 @@ struct CheckpointTrigger_T : Trigger {
     virtual void update() { part.update(); }
     virtual void drawDebug(const MtxFx43* m) { plane.drawDebug(m); }
     virtual u8 isDebugDrawn() { return s_unk; }
-    virtual void setDebugDrawn(u8 v);
+    virtual void setDebugDrawn(u8 drawn);
 
     static void* operator new(size_t size) {
         return poolAlloc(&CheckpointTriggerPool<0>::s_pool, size, size);
@@ -443,25 +443,25 @@ struct FinishLineTrigger_T : Trigger {
         finishLinePartInit(&part, this, name, plane_);
     }
     virtual ~FinishLineTrigger_T() {}
-    virtual void setPosition(const VecFx32* v) {
-        Trigger::setPosition(v);
-        plane.setCenter(v);
-        finishLinePartSetPosition(&part, v);
+    virtual void setPosition(const VecFx32* position) {
+        Trigger::setPosition(position);
+        plane.setCenter(position);
+        finishLinePartSetPosition(&part, position);
     }
     virtual void setMatrix(const MtxFx43* m) {
         Trigger::setMatrix(m);
         finishLinePartSetMatrix(&part, m);
     }
     virtual void vf4(fx32 s) { plane.func_020a68d0(); }
-    virtual void resetPoint(int sideIndex, const VecFx32* v) {
-        plane.recordSide(sideIndex, v);
+    virtual void resetPoint(int sideIndex, const VecFx32* point) {
+        plane.recordSide(sideIndex, point);
         insideMask &= ~(1 << sideIndex);
     }
-    virtual void testPoint(int sideIndex, const VecFx32* v) {
+    virtual void testPoint(int sideIndex, const VecFx32* point) {
         if (enabled) {
             s32 bit = 1 << sideIndex;
             u8 b = 0;
-            if (plane.crossedInside(v, sideIndex, &b)) {
+            if (plane.crossedInside(point, sideIndex, &b)) {
                 if (!(insideMask & bit)) {
                     finishLinePartOnEnter(&part, sideIndex);
                     insideMask |= bit;
@@ -485,7 +485,7 @@ struct FinishLineTrigger_T : Trigger {
     virtual void update() { finishLinePartUpdate(&part); }
     virtual void drawDebug(const MtxFx43* m) { plane.drawDebug(m); }
     virtual u8 isDebugDrawn() { return s_unk; }
-    virtual void setDebugDrawn(u8 v) { s_unk = v; }
+    virtual void setDebugDrawn(u8 drawn) { s_unk = drawn; }
 
     static void* operator new(size_t size) {
         return poolAlloc(&FinishLineTriggerPool<0>::s_pool, size, size);
@@ -571,8 +571,8 @@ RaceTrack* raceTrack;
 static u32 Unk_ov002_0212e598_unused[4];
 
 extern "C" {
-s32 raceTrackFindNeighboursOfKind(RaceTrack* self, TrackPiece* e, u8* out);
-void raceTrackMakeFinishLine(RaceTrack* self, TrackPiece* e);
+s32 raceTrackFindNeighboursOfKind(RaceTrack* self, TrackPiece* piece, u8* out);
+void raceTrackMakeFinishLine(RaceTrack* self, TrackPiece* piece);
 void raceTrackMakeCheckpoints(RaceTrack* self);
 void raceTrackMakeFinishLines(RaceTrack* self);
 s32 raceTrackCountFinishes(RaceTrack* self);
@@ -580,16 +580,16 @@ s32 raceTrackCountStarts(RaceTrack* self);
 TrackPiece* raceTrackGetStart(RaceTrack* self);
 void raceTrackFillGrid(RaceTrack* self);
 void raceTrackSetPieces(RaceTrack* self, TrackPiece** list, BOOL fill);
-void raceTrackRestart(RaceTrack* self, BOOL a);
+void raceTrackRestart(RaceTrack* self, BOOL toStart);
 void raceTrackSetDetailLevels(RaceTrack* self);
-void raceTrackAddDetailPiece(RaceTrack* self, TrackPiece* e, u32 d);
+void raceTrackAddDetailPiece(RaceTrack* self, TrackPiece* piece, u32 distance);
 void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset);
 TrackPiece* raceTrackGetPieceAt(RaceTrack* self, VecFx32* pos);
-s32 raceTrackIndexOf(RaceTrack* self, TrackPiece* e);
+s32 raceTrackIndexOf(RaceTrack* self, TrackPiece* piece);
 void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir);
-TrackPiece* raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, s32* c0, s32* c1);
+TrackPiece* raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, s32* c0, s32* cell);
 BOOL raceTrackSetCurrentPieceAt(RaceTrack* self, VecFx32* pos);
-BOOL raceTrackIsPieceNear(RaceTrack* self, s32* c, TrackPiece* e);
+BOOL raceTrackIsPieceNear(RaceTrack* self, s32* cell, TrackPiece* piece);
 void raceTrackOnFinishLine(RaceTrack* self, s32 a);
 void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex);
 void raceTrackResetWithHud(RaceTrack* self);
@@ -659,10 +659,10 @@ static inline TrackPiece* Unk_ov002_0212e598_start(RaceTrack* self) {
 }
 
 // REVISIT: the goto gives the ROM's shape (the index kept in its register, 0 when not found).
-static inline s32 Unk_ov002_0212e598_indexOf(RaceTrack* self, TrackPiece* e) {
+static inline s32 Unk_ov002_0212e598_indexOf(RaceTrack* self, TrackPiece* piece) {
     u32 i;
     for (i = 0; i < self->pieceCount; i++) {
-        if (self->pieces[i] == e) {
+        if (self->pieces[i] == piece) {
             goto found;
         }
     }
@@ -947,14 +947,14 @@ void raceTrackOnFinishLine(RaceTrack* self, s32 a) {
     self->state->onFinishLine(a);
 }
 
-// Whether a piece with e's index is within one cell of c.
-// EVIDENCE: see the line above (the grid cells around c hold e's index); raceTrackSetCurrentPiece lets the near
+// Whether a piece with piece's index is within one cell of cell.
+// EVIDENCE: see the line above (the grid cells around cell hold piece's index); raceTrackSetCurrentPiece lets the near
 //   pieces for which it is FALSE go. Was func_ov002_021159f8.
-BOOL raceTrackIsPieceNear(RaceTrack* self, s32* c, TrackPiece* e) {
-    u8 idx = Unk_ov002_0212e598_indexOf(self, e);
-    u8 x = c[0];
-    u8 y = c[1];
-    u8 z = c[2];
+BOOL raceTrackIsPieceNear(RaceTrack* self, s32* cell, TrackPiece* piece) {
+    u8 idx = Unk_ov002_0212e598_indexOf(self, piece);
+    u8 x = cell[0];
+    u8 y = cell[1];
+    u8 z = cell[2];
     if (x != 0) {
         x--;
     }
@@ -1006,21 +1006,21 @@ BOOL raceTrackSetCurrentPieceAt(RaceTrack* self, VecFx32* pos) {
     return TRUE;
 }
 
-// Piece pieceIndex becomes the current one: the near pieces not within a cell of c1 (the piece's place when 0) let go.
+// Piece pieceIndex becomes the current one: the near pieces not within a cell of cell (the piece's place when 0) let go.
 // EVIDENCE: piece pieceIndex becomes one of nearPieces (switched on), those not near it are let go; raceTrackUpdate stores the
 //   result in currentPiece. Was func_ov002_02115730.
-TrackPiece* raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, s32* c0, s32* c1) {
+TrackPiece* raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, s32* c0, s32* cell) {
     TrackPiece* e = self->pieces[pieceIndex];
     for (u8 j = 0; j < 5; j++) {
         if (e == self->nearPieces[j]) {
             return e;
         }
     }
-    if (c1 == 0) {
-        c1 = (s32*)&e->gridPos;
+    if (cell == 0) {
+        cell = (s32*)&e->gridPos;
     }
     for (u8 j = 0; j < 5; j++) {
-        if (self->nearPieces[j] != 0 && !raceTrackIsPieceNear(self, c1, self->nearPieces[j])) {
+        if (self->nearPieces[j] != 0 && !raceTrackIsPieceNear(self, cell, self->nearPieces[j])) {
             trackPieceSetCollision(self->nearPieces[j], 0);
             self->nearPieces[j] = 0;
         }
@@ -1045,14 +1045,14 @@ TrackPiece* raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, s32* c0, s
 // EVIDENCE: updateRace calls it every frame with the followed player's car position and velocity; it updates the
 //   detailed pieces and currentPiece. Was func_ov002_021150e4.
 void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir) {
-    RaceSetup* g = raceSetup;
-    if (g->mode == 6 || g->mode == 7) {
+    RaceSetup* setup = raceSetup;
+    if (setup->mode == 6 || setup->mode == 7) {
         CameraManagerView* bac = cameraManager;
         CameraControllerView* it = cameraManagerGetCamera(bac, cameraManagerGetChosenKind(bac));
         if (self->detailFollowsCamera != 0) {
             if (it->getWeight() < 0xf33) {
-                MtxFx43* m = &application->getLayer(0)->camera->matrix;
-                raceTrackUpdateDetail(self, (VecFx32*)&m->_30, FALSE);
+                MtxFx43* cameraMatrix = &application->getLayer(0)->camera->matrix;
+                raceTrackUpdateDetail(self, (VecFx32*)&cameraMatrix->_30, FALSE);
             } else {
                 raceTrackUpdateDetail(self, pos, TRUE);
                 self->detailFollowsCamera = 0;
@@ -1126,11 +1126,11 @@ void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir) {
 }
 
 // REVISIT: written out (as the inline is, without the goto): through the inline the returns are not predicated.
-// EVIDENCE: e's index in pieces (0 if not there); the checkpoint code passes it to raceTrackOnCheckpoint and
+// EVIDENCE: piece's index in pieces (0 if not there); the checkpoint code passes it to raceTrackOnCheckpoint and
 //   raceTrackSetCurrentPiece. Was func_ov002_021150ac.
-s32 raceTrackIndexOf(RaceTrack* self, TrackPiece* e) {
+s32 raceTrackIndexOf(RaceTrack* self, TrackPiece* piece) {
     for (u32 i = 0; i < self->pieceCount; i++) {
-        if (self->pieces[i] == e) {
+        if (self->pieces[i] == piece) {
             return i;
         }
     }
@@ -1166,25 +1166,25 @@ void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset) {
         memset(self->detailPieces, 0, sizeof(self->detailPieces));
         memset(self->detailDistances, 0, sizeof(self->detailDistances));
     }
-    RaceSetup* g = raceSetup;
+    RaceSetup* setup = raceSetup;
     fx32 cx = FX_Div(pos->x, 0x20000);
     fx32 cy = FX_Div(pos->y, 0x8000);
     fx32 cz = FX_Div(pos->z, 0x20000);
     BOOL editor = TRUE;
-    if (g->mode != 6 && g->mode != 7) {
+    if (setup->mode != 6 && setup->mode != 7) {
         editor = FALSE;
     }
     for (s32 i = self->nextDetailPiece; i <= (s32)last; i++) {
-        TrackPiece* e = self->pieces[i];
-        if (e->collisionEnabled != 0) {
-            trackPieceSetDetailLevel(e, 0, 0);
+        TrackPiece* piece = self->pieces[i];
+        if (piece->collisionEnabled != 0) {
+            trackPieceSetDetailLevel(piece, 0, 0);
             continue;
         }
         // REVISIT: a reference: the ROM takes the field's address before reading z and y through it.
-        const VecFx32& c = e->centre;
-        fx32 dx = cx - c.x;
-        fx32 dz = cz - c.z;
-        fx32 d2 = Unk_ov002_0212e598_mul(dx, dx) + Unk_ov002_0212e598_mul(dz, dz) - e->size;
+        const VecFx32& centre = piece->centre;
+        fx32 dx = cx - centre.x;
+        fx32 dz = cz - centre.z;
+        fx32 d2 = Unk_ov002_0212e598_mul(dx, dx) + Unk_ov002_0212e598_mul(dz, dz) - piece->size;
         if (d2 < 0) {
             d2 = 0x1000;
         }
@@ -1196,11 +1196,11 @@ void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset) {
         }
         BOOL far = TRUE;
         if (self->detailFollowsCamera == 0 && d2 <= self->detailRangeSq) {
-            fx32 dy = cy - c.y;
+            fx32 dy = cy - centre.y;
             if (dy < 0) {
                 dy = -dy;
             }
-            if (dy < lim || e->cull == 0) {
+            if (dy < lim || piece->cull == 0) {
                 far = FALSE;
             }
         }
@@ -1211,12 +1211,12 @@ void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset) {
             } else if (s >= 0xf000) {
                 s = 0xf000;
             }
-            trackPieceSetDetailLevel(e, far, s >> 12);
+            trackPieceSetDetailLevel(piece, far, s >> 12);
         } else {
-            trackPieceSetDetailLevel(e, far, 0);
+            trackPieceSetDetailLevel(piece, far, 0);
         }
         if (far) {
-            raceTrackAddDetailPiece(self, e, (d2 + 0x800) >> 12);
+            raceTrackAddDetailPiece(self, piece, (d2 + 0x800) >> 12);
         }
     }
     BOOL moved;
@@ -1233,7 +1233,7 @@ void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset) {
     s32 t = graphicsManagerObject->getPolygonCount();
     if (t > 2000) {
         s32 n = 7;
-        if (g->environment == 1 && g->difficulty == 0 && g->trackNumber == 3) {
+        if (setup->environment == 1 && setup->difficulty == 0 && setup->trackNumber == 3) {
             n = 4;
         }
         self->maxDetailPieces++;
@@ -1269,17 +1269,17 @@ void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset) {
     }
 }
 
-// e (at distance d) shows in detail, in place of the farthest one if all nine are taken.
+// piece (at distance distance) shows in detail, in place of the farthest one if all nine are taken.
 // EVIDENCE: see the line above (detailPieces/detailDistances). Was func_ov002_021147f8.
-void raceTrackAddDetailPiece(RaceTrack* self, TrackPiece* e, u32 d) {
-    BOOL flag = Unk_ov002_0212e598_elem(e)->getModel()->cull;
+void raceTrackAddDetailPiece(RaceTrack* self, TrackPiece* piece, u32 distance) {
+    BOOL flag = Unk_ov002_0212e598_elem(piece)->getModel()->cull;
     if (!flag) {
-        Unk_ov002_0212e598_elem(e)->getModel()->drawOrder = 0x22;
+        Unk_ov002_0212e598_elem(piece)->getModel()->drawOrder = 0x22;
         return;
     }
     for (s32 i = 0; i < 9; i++) {
-        if (self->detailPieces[i] == e) {
-            trackPieceSetLowModelTranslucent(e, 0);
+        if (self->detailPieces[i] == piece) {
+            trackPieceSetLowModelTranslucent(piece, 0);
             self->detailPieces[i] = 0;
             self->detailDistances[i] = 0;
             break;
@@ -1289,12 +1289,12 @@ void raceTrackAddDetailPiece(RaceTrack* self, TrackPiece* e, u32 d) {
     s32 j = -1;
     for (s32 i = 0; i < 9; i++) {
         if (self->detailDistances[i] == 0) {
-            self->detailPieces[i] = e;
-            self->detailDistances[i] = d;
+            self->detailPieces[i] = piece;
+            self->detailDistances[i] = distance;
             found = TRUE;
             break;
         }
-        if (self->detailDistances[i] < d) {
+        if (self->detailDistances[i] < distance) {
             j = i;
         }
     }
@@ -1305,8 +1305,8 @@ void raceTrackAddDetailPiece(RaceTrack* self, TrackPiece* e, u32 d) {
         return;
     }
     trackPieceSetLowModelTranslucent(self->detailPieces[j], 0);
-    self->detailPieces[j] = e;
-    self->detailDistances[j] = d;
+    self->detailPieces[j] = piece;
+    self->detailDistances[j] = distance;
 }
 
 // The detailed pieces, nearest first: the first maxDetailPieces + 1 at the finest level, two more at the next.
@@ -1366,13 +1366,13 @@ void raceTrackSetDetailLevels(RaceTrack* self) {
     } while (more);
 }
 
-// EVIDENCE: updateRace calls it on respawnKey (a FALSE: the last checkpoint) and restartKey (a TRUE: the start)
+// EVIDENCE: updateRace calls it on respawnKey (toStart FALSE: the last checkpoint) and restartKey (toStart TRUE: the start)
 //   when the race state's canRestart allows it; it resets the cameras and car audio and calls the state's
-//   restart(a). Was func_ov002_021144d8.
+//   restart(toStart). Was func_ov002_021144d8.
 //   Workbench session 20261217-122327 (StadiumA1): three calls: PauseScreen::restartRace (pause menu "Restart", f7070),
 //   updateRace's respawnKey branch (X, 0x01fffcb0, f7552) and its restartKey branch (Y, 0x01fffd3c, f7563); each
 //   reset Chase1Camera/Chase2Camera and car audio and called RaceState::restart.
-void raceTrackRestart(RaceTrack* self, BOOL a) {
+void raceTrackRestart(RaceTrack* self, BOOL toStart) {
     if (self->state == 0) {
         return;
     }
@@ -1381,7 +1381,7 @@ void raceTrackRestart(RaceTrack* self, BOOL a) {
     }
     RaceSetup* g = raceSetup;
     RecordingManager* h = recordingManager;
-    if (g->mode != 6 && (a != 0 || self->state->checkpointsPassed == 0) && h->currentRecording != 0) {
+    if (g->mode != 6 && (toStart != 0 || self->state->checkpointsPassed == 0) && h->currentRecording != 0) {
         h->startRecording();
     }
     CameraManagerView* bac = cameraManager;
@@ -1390,7 +1390,7 @@ void raceTrackRestart(RaceTrack* self, BOOL a) {
     bac->fovKickRising = 0;
     bac->fovKick = 0;
     carAudioReset(carAudioGetInstance());
-    self->state->restart(a);
+    self->state->restart(toStart);
     if (self->detailFollowsCamera == 0) {
         raceTrackUpdateDetail(self, &trackScene->startPosition, TRUE);
     }
@@ -1444,12 +1444,12 @@ void raceTrackFillGrid(RaceTrack* self) {
     memset(self->grid, 0xff, sizeof(self->grid));
     memset(self->maxDupIndex, 0, sizeof(self->maxDupIndex));
     for (u8 i = 0; i < self->pieceCount; i++) {
-        TrackPiece* e = self->pieces[i];
+        TrackPiece* piece = self->pieces[i];
         s32 gx, gy, gz;
-        trackPieceGetGridPos(e, &gx, &gy, &gz);
-        TrackPieceShapeView* info = trackPieceCatalog->getShape(e->shapeId);
-        u8* shape = rotateShapeGrid(e->rotation, info);
-        u8 turn = e->rotation;
+        trackPieceGetGridPos(piece, &gx, &gy, &gz);
+        TrackPieceShapeView* info = trackPieceCatalog->getShape(piece->shapeId);
+        u8* shape = rotateShapeGrid(piece->rotation, info);
+        u8 turn = piece->rotation;
         s32 w = info->sx;
         s32 d = info->sz;
         // REVISIT: the swap reads the width again (the ROM keeps the loaded width in a register for it).
@@ -1457,9 +1457,9 @@ void raceTrackFillGrid(RaceTrack* self) {
             w = d;
             d = info->sx;
         }
-        if (e->pillars != 0) {
+        if (piece->pillars != 0) {
             BOOL mode2 = raceSetup->environment == 2 ? TRUE : FALSE;
-            s32 kind = e->id;
+            s32 kind = piece->id;
             for (s32 y = 0; y < gy; y++) {
                 s32 k = 0;
                 for (s32 z = 0; z < d; z++) {
@@ -1468,7 +1468,7 @@ void raceTrackFillGrid(RaceTrack* self) {
                         if (mode2 && kind == 0x2d && (idx = Unk_ov002_0212e598_cell(self, gx + x, y, gz + z)) != 0xff &&
                             self->pieces[idx]->id == 0x39) {
                             k++;
-                            trackPieceUpdatePillars(e, &e->position, TRUE);
+                            trackPieceUpdatePillars(piece, &piece->position, TRUE);
                         } else if (shape[k++] != 0) {
                             Unk_ov002_0212e598_cell(self, gx + x, y, gz + z) = i;
                         }
@@ -1579,17 +1579,17 @@ void raceTrackMakeFinishLines(RaceTrack* self) {
 
 // REVISIT: the checkpoint's setDebugDrawn is here in the ROM, among the file's own functions: an explicit specialization.
 template <>
-void CheckpointTrigger_T<0>::setDebugDrawn(u8 v) {
-    s_unk = v;
+void CheckpointTrigger_T<0>::setDebugDrawn(u8 drawn) {
+    s_unk = drawn;
 }
 
 // Makes the checkpoints ("cp<n>"), numbering them in their order; the start gets the next number.
 // EVIDENCE: makes the "cp%d" CheckpointTriggers, numbering the pieces (checkpointNumber) and counting checkpointCount. Was
 //   func_ov002_02113844.
 void raceTrackMakeCheckpoints(RaceTrack* self) {
-    // REVISIT: g read after the store (the ROM's order).
+    // REVISIT: setup read after the store (the ROM's order).
     self->checkpointCount = 0;
-    RaceSetup* g = raceSetup;
+    RaceSetup* setup = raceSetup;
     for (u32 i = 0; i < self->pieceCount; i++) {
         if (trackPieceIsCheckpoint(self->pieces[i])) {
             // REVISIT: the one-pass loop is the loop stand-in (docs/2026-11-30_mwcc_compiler_behaviour.md, "a call's
@@ -1600,9 +1600,9 @@ void raceTrackMakeCheckpoints(RaceTrack* self) {
                 id = self->pieces[i]->id;
             }
             TrackPieceInfoView* ent = trackPieceCatalog->getPiece(id);
-            TrackPiece* e = self->pieces[i];
-            u8 kind = e->id;
-            e->checkpointNumber = self->checkpointCount;
+            TrackPiece* piece = self->pieces[i];
+            u8 kind = piece->id;
+            piece->checkpointNumber = self->checkpointCount;
             self->checkpointCount++;
             MtxFx43 m;
             VecFx32 v;
@@ -1612,7 +1612,7 @@ void raceTrackMakeCheckpoints(RaceTrack* self) {
             m.m[3][0] = t.x;
             m.m[3][1] = t.y;
             m.m[3][2] = t.z;
-            if (g->environment == 0 && kind == 0x81) {
+            if (setup->environment == 0 && kind == 0x81) {
                 MTX_Identity43(&m);
                 VecFx32 axis;
                 axis.x = -0xfff;
@@ -1655,16 +1655,16 @@ void raceTrackMakeCheckpoints(RaceTrack* self) {
     }
 }
 
-// Makes the finish line of piece e.
-// EVIDENCE: makes the FinishLineTrigger "finish" at piece e. Was func_ov002_02113654.
-void raceTrackMakeFinishLine(RaceTrack* self, TrackPiece* e) {
-    if (e == 0) {
+// Makes the finish line of piece.
+// EVIDENCE: makes the FinishLineTrigger "finish" at piece. Was func_ov002_02113654.
+void raceTrackMakeFinishLine(RaceTrack* self, TrackPiece* piece) {
+    if (piece == 0) {
         return;
     }
-    TrackPieceInfoView* ent = trackPieceCatalog->getPiece(e->id);
+    TrackPieceInfoView* ent = trackPieceCatalog->getPiece(piece->id);
     MtxFx43 m;
-    MI_CpuCopyFast(&e->model->matrix, &m, sizeof(MtxFx43));
-    const VecFx32& t = *(VecFx32*)e->model->matrix.m[3];
+    MI_CpuCopyFast(&piece->model->matrix, &m, sizeof(MtxFx43));
+    const VecFx32& t = *(VecFx32*)piece->model->matrix.m[3];
     m.m[3][0] = t.x;
     m.m[3][1] = t.y;
     m.m[3][2] = t.z;
@@ -1691,21 +1691,21 @@ void raceTrackMakeFinishLine(RaceTrack* self, TrackPiece* e) {
     triggerListAdd(triggerList, f);
 }
 
-// Whether another piece of e's kind is within a cell of e (on e's row); out[that piece's dupIndex] = 1 for each.
+// Whether another piece of piece's kind is within a cell of piece (on piece's row); out[that piece's dupIndex] = 1 for each.
 // EVIDENCE: see the line above; raceTrackFillGrid gives each piece the first index its same-kind neighbours do not
 //   have (trackPieceSetDupCollision). Was func_ov002_021134b8.
-s32 raceTrackFindNeighboursOfKind(RaceTrack* self, TrackPiece* e, u8* out) {
+s32 raceTrackFindNeighboursOfKind(RaceTrack* self, TrackPiece* piece, u8* out) {
     s32 found = 0;
     s32 y;
     s32 x;
-    const VecFx32& c = e->gridPos;
-    u8 kind = e->id;
+    const VecFx32& c = piece->gridPos;
+    u8 kind = piece->id;
     // REVISIT: found, y and x declared before the reference only for the ROM's stack slots.
     for (y = c.y; y < c.y + 1; y++) {
         for (x = 0; x < 20; x++) {
             for (s32 z = 0; z < 20; z++) {
                 u8 idx = self->grid[y][x][z];
-                if (idx != 0 && self->pieces[idx] == e) {
+                if (idx != 0 && self->pieces[idx] == piece) {
                     s32 x0 = x > 0 ? x - 1 : x;
                     s32 z0 = z > 0 ? z - 1 : z;
                     s32 x1 = x0 + 2;
@@ -1721,7 +1721,7 @@ s32 raceTrackFindNeighboursOfKind(RaceTrack* self, TrackPiece* e, u8* out) {
                             u8 k = self->grid[y][i][j];
                             if (k != 0xff) {
                                 TrackPiece* o = self->pieces[k];
-                                if (o != e && kind == o->id) {
+                                if (o != piece && kind == o->id) {
                                     found = 1;
                                     out[o->dupIndex] = 1;
                                 }

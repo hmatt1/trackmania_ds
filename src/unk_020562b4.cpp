@@ -45,9 +45,9 @@ BOOL FileResource<Tag>::poll() { return TRUE; }
 template <class Tag>
 BOOL FileResource<Tag>::isLoading() { return loading; }
 
-RefPtr<Resource<ScriptNames> > ScriptTable::create(const NameId<ScriptNames>& k, BOOL) {
+RefPtr<Resource<ScriptNames> > ScriptTable::create(const NameId<ScriptNames>& name, BOOL) {
     RefPtr<ScriptFile> p = new ScriptFile();
-    BOOL ok = p->load(const_cast<NameId<ScriptNames>&>(k).c_str());
+    BOOL ok = p->load(const_cast<NameId<ScriptNames>&>(name).c_str());
     p->loading = 0;
     if (ok) {
         ScriptFile* o = p.ptr;

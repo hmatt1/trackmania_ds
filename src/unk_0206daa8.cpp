@@ -25,9 +25,9 @@ typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
 // compiler_behaviour.md, "ARM and Thumb").
 // REVISIT: the wrappers are a guess at what the original had (non-template members of a class read in Thumb, such as
 // a vector class of the shapes' header, would do the same); their names are ours.
-inline u32 shapeMaterialsSize(const std::vector<ShapeMaterial>& v) { return v.size(); }
-inline void shapeMaterialsResize(std::vector<ShapeMaterial>& v, u32 n) { v.resize(n); }
-inline ShapeMaterial& shapeMaterialsAt(std::vector<ShapeMaterial>& v, u32 i) { return v[i]; }
+inline u32 shapeMaterialsSize(const std::vector<ShapeMaterial>& materials) { return materials.size(); }
+inline void shapeMaterialsResize(std::vector<ShapeMaterial>& materials, u32 count) { materials.resize(count); }
+inline ShapeMaterial& shapeMaterialsAt(std::vector<ShapeMaterial>& materials, u32 i) { return materials[i]; }
 inline RefPtr<CollisionShape>& setShapeMaterialProperties(RefPtr<CollisionShape>& r, CollisionShape* p) {
     return r = p;
 }
@@ -41,12 +41,12 @@ inline RefPtr<CollisionShape>& setShapeMaterialProperties(RefPtr<CollisionShape>
 // each other's registers (r7/r8).
 // REVISIT: the parameter as MaterialProperties* and the cast in the body follow the entry's guessed counted-pointer type
 // (src/unk_0205d438.h): with the entry's pointer as RefPtr<MaterialProperties> the cast would go.
-static inline void addShapeMaterial(CollisionShape* self, const Unk_02069814_Id& id, MaterialProperties* p) {
+static inline void addShapeMaterial(CollisionShape* self, const Unk_02069814_Id& id, MaterialProperties* properties) {
     u32 n = shapeMaterialsSize(self->materials);
     shapeMaterialsResize(self->materials, n + 1);
     ShapeMaterial& e = shapeMaterialsAt(self->materials, n);
     e.name = id;
-    setShapeMaterialProperties(e.properties, (CollisionShape*)(void*)p);
+    setShapeMaterialProperties(e.properties, (CollisionShape*)(void*)properties);
 }
 
 #include <nitro/code32.h>
@@ -109,7 +109,7 @@ static inline DebugDraw* getDebugDraw() {
 
 static inline CollisionMesh* trimeshMesh(TrimeshPrimitive* self) { return (CollisionMesh*)self->mesh.p.ptr; }
 
-TrimeshPrimitive::TrimeshPrimitive(NameId<GraphicsNames> k, u32 v) : TrimeshShape(2, v), name(k) {
+TrimeshPrimitive::TrimeshPrimitive(NameId<GraphicsNames> name_, u32 mask) : TrimeshShape(2, mask), name(name_) {
     mesh = CollisionMeshResourceTable::Single::getInstance()->get(name, 0);
     std::vector<CollisionMeshMaterial>& mats = trimeshMesh(this)->materials;
     u32 n = mats.size();
@@ -133,7 +133,7 @@ BOOL TrimeshPrimitive::intersectSegment(const CollisionSegment* seg, CollisionHi
         candidateTriangles.clear();
         m->queryTrianglesAlongSegment((const CollisionMeshSegment*)seg, &candidateTriangles);
         n = candidateTriangles.size();
-        CollisionVertex* v = &*m->vertices.begin();
+        CollisionVertex* verts = &*m->vertices.begin();
         nrm = &*m->normals.begin();
         tris = &*m->triangles.begin();
         best_i = (u32)-1;
@@ -141,19 +141,19 @@ BOOL TrimeshPrimitive::intersectSegment(const CollisionSegment* seg, CollisionHi
         CollisionHit best;
         ph = hit != 0 ? &h : 0;
         for (u32 i = 0; i < n; i++) {
-            u32 t = candidateTriangles[i];
-            CollisionTriangle* tri = &tris[t];
-            CollisionVertex& a = v[tri->v0];
+            u32 triangle = candidateTriangles[i];
+            CollisionTriangle* tri = &tris[triangle];
+            CollisionVertex& a = verts[tri->v0];
             CollisionVertex d;
             d.z = seg->start.z - a.z;
             d.y = seg->start.y - a.y;
             d.x = seg->start.x - a.x;
-            CollisionVertex& b = v[tri->v1];
+            CollisionVertex& b = verts[tri->v1];
             CollisionVertex e1;
             e1.z = b.z - a.z;
             e1.y = b.y - a.y;
             e1.x = b.x - a.x;
-            CollisionVertex& c = v[tri->v2];
+            CollisionVertex& c = verts[tri->v2];
             CollisionVertex e2;
             e2.z = c.z - a.z;
             e2.x = c.x - a.x;
@@ -162,9 +162,9 @@ BOOL TrimeshPrimitive::intersectSegment(const CollisionSegment* seg, CollisionHi
                 if (ph != 0) {
                     if ((s32)best_i < 0 || h.distance < best.distance) {
                         best.distance = h.distance;
-                        best.normal.x = nrm[t * 3];
-                        best.normal.y = nrm[t * 3 + 1];
-                        best.normal.z = nrm[t * 3 + 2];
+                        best.normal.x = nrm[triangle * 3];
+                        best.normal.y = nrm[triangle * 3 + 1];
+                        best.normal.z = nrm[triangle * 3 + 2];
                         best_i = i;
                     }
                 } else {
@@ -202,9 +202,9 @@ void TrimeshPrimitive::transformMeshFromOriginal(u32 matrix, u32 keep) {
     }
 }
 
-void TrimeshPrimitive::transform(u32 a, u32 b) {
+void TrimeshPrimitive::transform(u32 matrix, u32 keep) {
     if (mesh.p.ptr != 0 && mesh.p.ptr != 0 && mesh.p.ptr->loaded) {
-        trimeshMesh(this)->transform((const MtxFx43*)a, (const MtxFx43*)b);
+        trimeshMesh(this)->transform((const MtxFx43*)matrix, (const MtxFx43*)keep);
     }
 }
 
@@ -214,14 +214,14 @@ void TrimeshPrimitive::vf4(u32 a, u32 b) {
     }
 }
 
-void TrimeshPrimitive::rebuildGrid(u32 a, u32 b, u32 c) {
+void TrimeshPrimitive::rebuildGrid(u32 cellsX, u32 cellsY, u32 cellsZ) {
     if (mesh.p.ptr != 0 && mesh.p.ptr != 0 && mesh.p.ptr->loaded) {
-        trimeshMesh(this)->rebuildGrid(a, b, c);
+        trimeshMesh(this)->rebuildGrid(cellsX, cellsY, cellsZ);
     }
 }
 
-void TrimeshPrimitive::drawDebug(u32 a, u32 b) {
-    const VecFx32* p = (const VecFx32*)a;
+void TrimeshPrimitive::drawDebug(u32 center, u32 withGrid) {
+    const VecFx32* p = (const VecFx32*)center;
     CollisionMesh* m = trimeshMesh(this);
     u16 n = m->triangles.size();
     CollisionTriangle* t = &*m->triangles.begin();
@@ -257,14 +257,14 @@ void TrimeshPrimitive::drawDebug(u32 a, u32 b) {
         t++;
     } while (i < n);
     }
-    if (b) {
+    if (withGrid) {
         m->debugDrawGrid(p);
     }
 }
 
 // EVIDENCE: the mesh's createGrid with the three cell counts (createTrimeshWithGrid calls it). Was func_0206daa8.
-extern "C" void trimeshCreateGrid(TrimeshPrimitive* self, u32 a, u32 b, u32 c) {
-    trimeshMesh(self)->createGrid(a, b, c);
+extern "C" void trimeshCreateGrid(TrimeshPrimitive* self, u32 cellsX, u32 cellsY, u32 cellsZ) {
+    trimeshMesh(self)->createGrid(cellsX, cellsY, cellsZ);
 }
 
 // ======== ITCM (0x01ff9d5c .. 0x01ffa7c0) ========
@@ -332,42 +332,42 @@ BOOL TrimeshPrimitive::intersectQueuedSegments(std::vector<QueuedSegment>* segs,
     if (mesh.p.ptr != 0 && mesh.p.ptr != 0 && mesh.p.ptr->loaded && n != 0) {
         candidateTriangles.clear();
         collisionMeshQueryBox(m, lo, hi, &candidateTriangles);
-        CollisionHit h;
+        CollisionHit hit;
         for (u32 i = 0; i < n; i++) {
-            QueuedSegment& s = (*segs)[i];
-            TrimeshQueuedHit& e = queuedHits[i];
-            e.triangle = -1;
-            e.hitOut = (u32)(s.hits != 0 ? &h : 0);
+            QueuedSegment& segment = (*segs)[i];
+            TrimeshQueuedHit& queued = queuedHits[i];
+            queued.triangle = -1;
+            queued.hitOut = (u32)(segment.hits != 0 ? &hit : 0);
         }
         u32 nt = candidateTriangles.size();
-        CollisionVertex* v = &*m->vertices.begin();
+        CollisionVertex* verts = &*m->vertices.begin();
         s16* nrm = &*m->normals.begin();
         CollisionTriangle* tris = &*m->triangles.begin();
         for (u32 k = 0; k < nt; k++) {
-            u32 t = candidateTriangles[k];
-            CollisionTriangle* tri = &tris[t];
-            CollisionVertex& a = v[tri->v0];
-            CollisionVertex& b = v[tri->v1];
+            u32 triangle = candidateTriangles[k];
+            CollisionTriangle* tri = &tris[triangle];
+            CollisionVertex& a = verts[tri->v0];
+            CollisionVertex& b = verts[tri->v1];
             CollisionVertex e1;
             e1.x = b.x - a.x;
             e1.y = b.y - a.y;
             e1.z = b.z - a.z;
-            CollisionVertex& c = v[tri->v2];
+            CollisionVertex& c = verts[tri->v2];
             CollisionVertex e2;
             e2.x = c.x - a.x;
             e2.y = c.y - a.y;
             e2.z = c.z - a.z;
             for (u32 j = 0; j < n; j++) {
-                QueuedSegment& s = (*segs)[j];
-                TrimeshQueuedHit& e = queuedHits[j];
-                CollisionVertex d = Unk_0206daa8_sub(s.segment.start, v[tri->v0]);
-                if (intersectSegmentTriangle(&s.segment, e1, e2, d, (CollisionHit*)e.hitOut)) {
-                    if (e.hitOut != 0 && ((s32)e.triangle < 0 || h.distance < e.hit.distance)) {
-                        e.triangle = k;
-                        e.hit.distance = h.distance;
-                        e.hit.normal.x = nrm[t * 3];
-                        e.hit.normal.y = nrm[t * 3 + 1];
-                        e.hit.normal.z = nrm[t * 3 + 2];
+                QueuedSegment& segment = (*segs)[j];
+                TrimeshQueuedHit& queued = queuedHits[j];
+                CollisionVertex d = Unk_0206daa8_sub(segment.segment.start, verts[tri->v0]);
+                if (intersectSegmentTriangle(&segment.segment, e1, e2, d, (CollisionHit*)queued.hitOut)) {
+                    if (queued.hitOut != 0 && ((s32)queued.triangle < 0 || hit.distance < queued.hit.distance)) {
+                        queued.triangle = k;
+                        queued.hit.distance = hit.distance;
+                        queued.hit.normal.x = nrm[triangle * 3];
+                        queued.hit.normal.y = nrm[triangle * 3 + 1];
+                        queued.hit.normal.z = nrm[triangle * 3 + 2];
                     }
                     ret = TRUE;
                 }
@@ -375,28 +375,28 @@ BOOL TrimeshPrimitive::intersectQueuedSegments(std::vector<QueuedSegment>* segs,
         }
         if (ret) {
             for (u32 l = 0; l < n; l++) {
-                QueuedSegment& s = (*segs)[l];
-                TrimeshQueuedHit& e = queuedHits[l];
-                if ((s32)e.triangle >= 0) {
-                    u32 j = s.hits->size();
-                    s.hits->resize(j + 1);
-                    CollisionHit& o = (*s.hits)[j];
-                    o.distance = e.hit.distance;
-                    o.normal = e.hit.normal;
-                    o.depth = 0;
-                    o.point = s.segment.dir;
-                    fx32 dist = e.hit.distance;
-                    o.point.x = FX_MulInline(o.point.x, dist);
-                    o.point.y = FX_MulInline(o.point.y, dist);
-                    o.point.z = FX_MulInline(o.point.z, dist);
-                    o.point.x += s.segment.start.x;
-                    o.point.y += s.segment.start.y;
-                    o.point.z += s.segment.start.z;
-                    o.shape = this;
+                QueuedSegment& segment = (*segs)[l];
+                TrimeshQueuedHit& queued = queuedHits[l];
+                if ((s32)queued.triangle >= 0) {
+                    u32 j = segment.hits->size();
+                    segment.hits->resize(j + 1);
+                    CollisionHit& out = (*segment.hits)[j];
+                    out.distance = queued.hit.distance;
+                    out.normal = queued.hit.normal;
+                    out.depth = 0;
+                    out.point = segment.segment.dir;
+                    fx32 dist = queued.hit.distance;
+                    out.point.x = FX_MulInline(out.point.x, dist);
+                    out.point.y = FX_MulInline(out.point.y, dist);
+                    out.point.z = FX_MulInline(out.point.z, dist);
+                    out.point.x += segment.segment.start.x;
+                    out.point.y += segment.segment.start.y;
+                    out.point.z += segment.segment.start.z;
+                    out.shape = this;
                     if (materials.size() == 0) {
-                        o.surface = -1;
+                        out.surface = -1;
                     } else {
-                        o.surface = m->triangleSurfaces[candidateTriangles[e.triangle]];
+                        out.surface = m->triangleSurfaces[candidateTriangles[queued.triangle]];
                     }
                 }
             }

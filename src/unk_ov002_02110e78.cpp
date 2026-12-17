@@ -50,7 +50,7 @@ extern RecordingManager* recordingManager;
 
 const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
 const char* raceSetupGetDifficultyName(RaceSetup* self);
-const char* raceSetupGetMedalName(RaceSetup* self, s32 n);
+const char* raceSetupGetMedalName(RaceSetup* self, s32 medal);
 void playerCarSetVisible(PlayerCar* car, int visible);
 }
 

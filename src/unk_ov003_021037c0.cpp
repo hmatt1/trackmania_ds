@@ -38,8 +38,8 @@ extern MenuState* menuState;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
 // the progression tables' (src/unk_020bc444.cpp)
-void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
-BOOL isDifficultyLocked(Progression* self, s32 mode, s32 a);
+void getRequiredMedals(Progression* self, u32* x, u32* y, u32* z, s32 mode, s32 difficulty, s32 challenge, s32 environment);
+BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty);
 
 // menuState's functions (overlay 3, ARM)
 void menuStateSetDifficulty(MenuState* self, int difficulty);
@@ -82,7 +82,7 @@ struct DifficultySelectScreen : FrontEndMenuScreen {
     virtual void chooseItem(int menuItemIndex);
     virtual void onConfirmNoItem();
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
     virtual u32 itemScreen() = 0;
     virtual u32 backScreen() = 0;
     virtual void showLockedMessage(u32 text, int level);
@@ -101,7 +101,7 @@ static inline const char* Unk_ov003_021037c0_text(const char* name) {
     return textTableGetText(t, textTableFindId(t, name));
 }
 
-void DifficultySelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+void DifficultySelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
     addDifficultyItem(items, 0, "DifficultyPracticeButton");
     addDifficultyItem(items, 1, "DifficultyEasyButton");
     addDifficultyItem(items, 2, "DifficultyMediumButton");
@@ -110,13 +110,13 @@ void DifficultySelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIte
     if (insaneOffered != 0) {
         addDifficultyItem(items, 5, "DifficultyInsaneButton");
     }
-    p->shownCount = 6;
-    p->backScreen = backScreen();
-    p->hasBack = 1;
-    p->backFade = 0;
-    p->firstY = FX32_CONST(7);
-    p->itemStep = FX32_CONST(26);
-    p->wraps = 1;
+    layout->shownCount = 6;
+    layout->backScreen = backScreen();
+    layout->hasBack = 1;
+    layout->backFade = 0;
+    layout->firstY = FX32_CONST(7);
+    layout->itemStep = FX32_CONST(26);
+    layout->wraps = 1;
 }
 
 // EVIDENCE: adds the button of one difficulty ("DifficultyPracticeButton" ...): to 0x95 when the progression locks

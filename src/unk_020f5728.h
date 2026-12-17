@@ -101,15 +101,15 @@ struct DebugDraw {
     // EVIDENCE: the colour back to white and the four lists emptied. Was func_0205b1e0.
     void clear();
     // EVIDENCE: adds a DebugLine a..b in the colour (alpha not 0). Was func_0205b12c.
-    void addLine(const VecFx32* a, const VecFx32* b);
+    void addLine(const VecFx32* from, const VecFx32* to);
     // EVIDENCE: adds three axis ellipses of radius s around p (the collision world's spheres). Was func_0205afc0.
-    void addSphere(const VecFx32* p, fx32 s);
+    void addSphere(const VecFx32* center, fx32 radius);
     // EVIDENCE: adds a DebugBox (the collision world's boxes, scaled by the half sizes * 2). Was func_0205af28.
-    void addBox(const MtxFx43* m);
+    void addBox(const MtxFx43* matrix);
     // EVIDENCE: adds a DebugTriangle (TrimeshPrimitive::drawDebug's triangles). Was func_0205ae14.
     void addTriangle(const VecFx32* a, const VecFx32* b, const VecFx32* c);
     // EVIDENCE: adds a DebugEllipse (centre a, axes b and c). Was func_0205b018.
-    void addEllipse(const VecFx32* a, const VecFx32* b, const VecFx32* c);
+    void addEllipse(const VecFx32* center, const VecFx32* axisA, const VecFx32* axisB);
 };
 
 // EVIDENCE: the DebugDraw object, made on first use. Was data_020f5728.

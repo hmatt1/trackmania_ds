@@ -34,7 +34,7 @@ void saveScreenStart(int a, int b, int c, int d);
 
 // the profile record's (the save tables' first object of a profile, src/unk_020af860.cpp)
 void profileSetInUse(Profile* self, u8 inUse);
-void profileSetLanguage(Profile* self, s32 v);
+void profileSetLanguage(Profile* self, s32 language);
 
 // REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd.
 void deleteDataScreenSetTarget(s32 a, u8 b);
@@ -66,7 +66,7 @@ struct ProfileSlotMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
 
     static void setSlot(u8 profile);
 };
@@ -110,19 +110,19 @@ void ProfileSlotMenuScreen::enter(int prevState) {
     }
 }
 
-void ProfileSlotMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+void ProfileSlotMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
     s32 free = Unk_ov003_0211e1fc_free(saveTables);
     items->push_back(FrontEndMenuItem("ProfilePlayButton", 5, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileBackupButton", free != -1 ? 0x90 : 0x98, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileEraseButton", 0xd, 0, 0, 0, 0));
-    p->backScreen = 0x90;
-    p->hasBack = 1;
-    p->backFade = 0;
-    p->itemRightX = FX32_CONST(247);
-    p->shownCount = 3;
-    p->firstY = FX32_CONST(7);
-    p->itemStep = FX32_CONST(26);
-    p->wraps = 1;
+    layout->backScreen = 0x90;
+    layout->hasBack = 1;
+    layout->backFade = 0;
+    layout->itemRightX = FX32_CONST(247);
+    layout->shownCount = 3;
+    layout->firstY = FX32_CONST(7);
+    layout->itemStep = FX32_CONST(26);
+    layout->wraps = 1;
 }
 
 BOOL ProfileSlotMenuScreen::onItemChosen(int itemIndex) {

@@ -86,7 +86,7 @@ static inline void Unk_setPos(Visual2dSprite* self, s32 x, s32 y) {
         }                                                                                                              \
     }
 
-fx32 directionalDistance(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir);
+fx32 directionalDistance(Unk_Vec2 from, Unk_Vec2 to, const Unk_Vec2& dir);
 
 // One direction of 0x0208ce90: the sibling on that side nearest by directionalDistance, else, if the node wraps, the one
 // nearest to (WX, WY) by WDIR.
@@ -129,17 +129,17 @@ extern s32 menuNodeCount;
 
 
 
-// How far b is from a in the direction dir: the distance, weighted by the angle; 0x7fffffff when b is behind.
+// How far `to` is from `from` in the direction dir: the distance, weighted by the angle; 0x7fffffff when `to` is behind.
 // EVIDENCE: as above; navigateByDirection picks the sibling with the smallest. Was func_0208e1f4.
 // REVISIT: the asserts make no code; they keep the function from being inlined into 0x0208ce90's eight calls, as the
 // ROM has it (see the README's "Inlining": a function called more than once is inlined only while compact). What made it
 // a call in the original is not known.
-fx32 directionalDistance(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir) {
-    SDK_ASSERT(&a.x != 0);
-    SDK_ASSERT(&b.x != 0);
+fx32 directionalDistance(Unk_Vec2 from, Unk_Vec2 to, const Unk_Vec2& dir) {
+    SDK_ASSERT(&from.x != 0);
+    SDK_ASSERT(&to.x != 0);
     SDK_ASSERT(&dir != 0);
-    fx32 dy = b.y - a.y;
-    fx32 dx = b.x - a.x;
+    fx32 dy = to.y - from.y;
+    fx32 dx = to.x - from.x;
     CP_SetSqrt64((u64)dx * (u64)dx + (u64)dy * (u64)dy);
     fx32 len = (fx32)CP_GetSqrtResult32();
     fx64c inv = FX_InvFx64c(len);
@@ -157,9 +157,9 @@ fx32 directionalDistance(Unk_Vec2 a, Unk_Vec2 b, const Unk_Vec2& dir) {
 // EVIDENCE: MenuNode's constructor adds 1, its destructor takes 1. Was data_020ffbe4.
 s32 menuNodeCount;
 
-MenuNode::MenuNode(fx32 x, fx32 y, u32 c, u32 d, u32 e)
-    : id(e), state(0), pressState(0), navMode(0), navAxes(3), parent(0), pos(x, y), absX(0), absY(0),
-      size(c, d), keys(0), pressedKey(0), visitMask(0), screen(0), depth(-1), paletteOffset(0), spansScreens(0), visible(1),
+MenuNode::MenuNode(fx32 x, fx32 y, u32 width, u32 height, u32 id_)
+    : id(id_), state(0), pressState(0), navMode(0), navAxes(3), parent(0), pos(x, y), absX(0), absY(0),
+      size(width, height), keys(0), pressedKey(0), visitMask(0), screen(0), depth(-1), paletteOffset(0), spansScreens(0), visible(1),
       unk_50(1), unk_51(1), wraps(1), inputEnabled(1), touchable(1), repeatWhileHeld(0), unk_56(1), stepX(0), stepY(0), targetX(0),
       targetY(0), moveDelay(0), delayLeft(0), selectSoundCount(1) {
     sprites.reserve(8);
@@ -209,8 +209,8 @@ void MenuNode::removeAllChildren() {
 }
 
 // EVIDENCE: pushes a NodeSprite into sprites. Was func_0208db68.
-void MenuNode::addSprite(const NodeSprite& g) {
-    sprites.push_back(g);
+void MenuNode::addSprite(const NodeSprite& sprite) {
+    sprites.push_back(sprite);
 }
 
 // Puts the sprites of this node and the nodes below on the layer.
@@ -651,12 +651,12 @@ void MenuNode::setInputEnabled(u8 inputEnabled_) {
 }
 
 // EVIDENCE: calls the NodeVisitor for each node below with a bit of mask in visitMask. Was func_0208bdb0.
-bool MenuNode::visit(u32 mask, NodeVisitor* v) {
-    if ((visitMask & mask) != 0 && !v->visit(this)) {
+bool MenuNode::visit(u32 mask, NodeVisitor* visitor) {
+    if ((visitMask & mask) != 0 && !visitor->visit(this)) {
         return false;
     }
     for (std::vector<Unk_0208e034_Link>::const_iterator it = children.begin(); it != children.end(); ++it) {
-        if (!(*it)->visit(mask, v)) {
+        if (!(*it)->visit(mask, visitor)) {
             return false;
         }
     }
@@ -716,11 +716,11 @@ void MenuNode::updatePositions() {
 
 // EVIDENCE: sets state (0 idle, 1 selected, 3 pressed) and its cells; selecting one unselects its siblings. Was
 //   func_0208b8f0.
-void MenuNode::setState(int s) {
-    if (s == state) {
+void MenuNode::setState(int state_) {
+    if (state_ == state) {
         return;
     }
-    state = s;
+    state = state_;
     switch (state) {
     case 0:
         showIdleCells();
@@ -736,7 +736,7 @@ void MenuNode::setState(int s) {
     if (p == 0) {
         return;
     }
-    if (s == 1 || (s == 3 && unk_51 != 0)) {
+    if (state_ == 1 || (state_ == 3 && unk_51 != 0)) {
         for (std::vector<Unk_0208e034_Link>::iterator it = p->children.begin(); it != p->children.end(); it++) {
             MenuNode* c = it->ptr;
             if (c != this && c->state == 1) {

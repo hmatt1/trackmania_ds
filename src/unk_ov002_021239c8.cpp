@@ -14,8 +14,8 @@ struct TrackObjectHandler {
     u8 unk_04;
     TrackObjectHandler() : unk_04(1) {}
     virtual ~TrackObjectHandler() {}
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     LuaRef* t) = 0;
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table) = 0;
 };
 
 // EVIDENCE: overlay 2 registers it as the handler of the track's "FixedCamera" objects (src/unk_ov002_0211e7ac.cpp:408);
@@ -23,8 +23,8 @@ struct TrackObjectHandler {
 //   Was Unk_ov002_021239c8.
 struct FixedCameraHandler : TrackObjectHandler {
     virtual ~FixedCameraHandler() {}
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     LuaRef* t);
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table);
 };
 
 extern "C" {
@@ -32,11 +32,11 @@ extern void* cameraManager;
 void cameraManagerAddFixedCamera(void* self, const NameId<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov);
 }
 
-BOOL FixedCameraHandler::create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1,
-                             const VecFx32* r2, LuaRef* t) {
+BOOL FixedCameraHandler::create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY,
+                             const VecFx32* axisZ, LuaRef* table) {
     fx32 fov = FX32_CONST(65.0);
-    if (t->has("FOV")) {
-        fov = t->getNumber("FOV");
+    if (table->has("FOV")) {
+        fov = table->getNumber("FOV");
     }
     cameraManagerAddFixedCamera(cameraManager, NameId<Unk_020f35fc>(name), pos, fov);
     return FALSE;

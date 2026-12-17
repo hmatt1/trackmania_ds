@@ -48,7 +48,7 @@ struct MessageQueueArrays {
 struct MessageQueueIter {
     s16 index;  // See src/unk_020f5720.h (SlotListIter). Was unk_04.
     MessageQueueArrays* slots;  // See src/unk_020f5720.h. Was unk_08.
-    MessageQueueIter(s16 i, MessageQueueArrays* slots_);
+    MessageQueueIter(s16 index_, MessageQueueArrays* slots_);
     // REVISIT: declared (never defined) only so that get's copy comes out before next's and advance's, as in the ROM:
     // a vtable's copies come out in the order the class body first declares each name. The original probably had
     // a const overload of this accessor.
@@ -122,10 +122,10 @@ struct MessageQueue {
         count--;
         return MessageQueueIter(next, &slots);
     }
-    void push_back(const ReceivedMessage& m) {
+    void push_back(const ReceivedMessage& message) {
         if (count != capacity) {
-            ReceivedMessage* n = new (&slots.entries[freeSlot]) ReceivedMessage(m);
-            *n = m;
+            ReceivedMessage* n = new (&slots.entries[freeSlot]) ReceivedMessage(message);
+            *n = message;
             if (count != 0) {
                 slots.prev[freeSlot] = tail;
             } else {
@@ -344,7 +344,7 @@ struct WirelessLayer : WirelessLayerBase {
     virtual BOOL isReadyToStart();
     virtual void refuseChildren();
     virtual void acceptChildren();
-    virtual BOOL isPlayerDownloading(u32 i);
+    virtual BOOL isPlayerDownloading(u32 player);
     virtual BOOL hasLinkLevel();
     virtual s32 getLinkLevel();
     virtual BOOL getParentName(int peerIndex, char* buf, u32 size);
@@ -352,7 +352,7 @@ struct WirelessLayer : WirelessLayerBase {
     virtual BOOL selectParent(int peerIndex);
     virtual int getOtherPlayerCount();
     virtual u32 takeDisconnectedMask();
-    virtual void updateGameInfo(u32 v);
+    virtual void updateGameInfo(u32 status);
     virtual void vf44() {}
     virtual void vf45() {}
     virtual void vf46() {}
@@ -366,7 +366,7 @@ struct WirelessLayer : WirelessLayerBase {
     void onFakeChildState(u32 state, void* arg);
     // EVIDENCE: MB_CommSetParentStateCallback's callback: MB_COMM_PSTATE_CONNECTED, REQUESTED (accept), WAIT_TO_SEND (download), SEND_COMPLETE, BOOT_STARTABLE, END, ERROR. Was func_02064c38.
     void onDownloadParentState(u16 aid, u32 state, void* arg);
-    inline u32 slotOf(u8 a);
+    inline u32 slotOf(u8 aid);
     // EVIDENCE: MB_CommResponseRequest(.., MB_COMM_RESPONSE_REQUEST_BOOT) to every sent child (MB_DisconnectChild on failure). Was func_02065094.
     void bootDownloadChildren();
     // EVIDENCE: MB_GetSegmentLength, MB_ReadSegment and MB_RegisterFile for the registry's ROM file. Was func_02065164.
@@ -776,15 +776,15 @@ s16 MessageQueue::findFree(int skip) {
     return -1;
 }
 
-MessageQueueIter::MessageQueueIter(s16 i, MessageQueueArrays* slots_) : index(i), slots(slots_) {}
+MessageQueueIter::MessageQueueIter(s16 index_, MessageQueueArrays* slots_) : index(index_), slots(slots_) {}
 
 void WirelessLayer::onDataReceived(WMPortRecvCallback* cb) {
     if (cb->errcode == WM_ERRCODE_SUCCESS && cb->state == WM_STATECODE_PORT_RECV) {
         OSIntrMode e = OS_DisableInterrupts();
-        ReceivedMessage m;
-        m.flags = 0;
-        m.aid = cb->aid;
-        m.port = cb->port;
+        ReceivedMessage message;
+        message.flags = 0;
+        message.aid = cb->aid;
+        message.port = cb->port;
         u32* buf;
         for (int i = 0; i < 12; i++) {
             u32 bit = 1 << i;
@@ -797,17 +797,17 @@ void WirelessLayer::onDataReceived(WMPortRecvCallback* cb) {
         }
         buf = 0;
     found:
-        m.buffer = buf;
-        if (m.buffer != 0) {
-            MI_CpuCopy8(cb->data, m.buffer, cb->length);
-                        receivedQueue.push_back(m);
+        message.buffer = buf;
+        if (message.buffer != 0) {
+            MI_CpuCopy8(cb->data, message.buffer, cb->length);
+                        receivedQueue.push_back(message);
         } else if (cb->port == 0xe) {
                                 s16 i = receivedQueue.head;
-                MessageQueueArrays* a = &receivedQueue.slots;
+                MessageQueueArrays* slots = &receivedQueue.slots;
                 while (i != receivedQueue.freeSlot) {
-                    ReceivedMessage* p = &a->entries[i];
-                    if (p->port == 4 && p->flags == 0) {
-                        u32* b = p->buffer;
+                    ReceivedMessage* entry = &slots->entries[i];
+                    if (entry->port == 4 && entry->flags == 0) {
+                        u32* b = entry->buffer;
                         u32 k = 0;
                         for (u32* q = receivePool.buffers[0]; q < receivePool.buffers[12]; q += 0x80) {
                             if (q == b) {
@@ -819,7 +819,7 @@ void WirelessLayer::onDataReceived(WMPortRecvCallback* cb) {
                         }
                         MessageQueueIter it = receivedQueue.erase(i);
                         i = it.index;
-                        a = it.slots;
+                        slots = it.slots;
                         for (int j = 0; j < 12; j++) {
                             u32 bit = 1 << j;
                             if ((receivePool.usedMask & bit) == 0) {
@@ -831,14 +831,14 @@ void WirelessLayer::onDataReceived(WMPortRecvCallback* cb) {
                         }
                         buf = 0;
                     found2:
-                        m.buffer = buf;
-                        if (m.buffer != 0) {
-                            MI_CpuCopy8(cb->data, m.buffer, cb->length);
-                            receivedQueue.push_back(m);
+                        message.buffer = buf;
+                        if (message.buffer != 0) {
+                            MI_CpuCopy8(cb->data, message.buffer, cb->length);
+                            receivedQueue.push_back(message);
                             break;
                         }
                     } else {
-                        i = a->next[i];
+                        i = slots->next[i];
                     }
                 }
         }
@@ -2428,8 +2428,8 @@ static void parentFoundCallback(WMBssDesc* desc) {
 // EVIDENCE: WM_SetGameInfo's callback (empty). Was func_02065ca8.
 static void setGameInfoCallback(void* arg) {}
 
-void WirelessLayer::updateGameInfo(u32 v) {
-    localGameInfo.status = v;
+void WirelessLayer::updateGameInfo(u32 status) {
+    localGameInfo.status = status;
     WM_SetGameInfo(setGameInfoCallback, (u16*)&localGameInfo, 0x60, currentGgid, wmTgid, 1);
 }
 
@@ -2487,9 +2487,9 @@ void WirelessLayer::acceptChildren() {
     joinFlags.refuseChildren = 0;
 }
 
-BOOL WirelessLayer::isPlayerDownloading(u32 i) {
+BOOL WirelessLayer::isPlayerDownloading(u32 player) {
     u32 slot;
-    if (!isParent() || i >= 16 || !sessionFlags.downloadPlay || (slot = aidOfPlayer[i]) == 0x7f || !(dlSending & (1 << slot))) {
+    if (!isParent() || player >= 16 || !sessionFlags.downloadPlay || (slot = aidOfPlayer[player]) == 0x7f || !(dlSending & (1 << slot))) {
         return FALSE;
     }
     return TRUE;
@@ -2796,8 +2796,8 @@ s32 WirelessLayer::getLinkLevel() {
 
 // REVISIT: the pool reset reads the list's count again at each use (the ROM reloads it after every store), while
 // the destructor's identical loop does not; a volatile read here only. What the original wrote is unknown.
-static inline u32 Unk_count(MessageQueue& l) {
-    return *(volatile u32*)&l.count;
+static inline u32 Unk_count(MessageQueue& queue) {
+    return *(volatile u32*)&queue.count;
 }
 
 void WirelessLayer::resetBuffers() {
@@ -2930,12 +2930,12 @@ void WirelessLayer::bootDownloadChildren() {
 // REVISIT: an inline helper only because its u8 parameter takes these uses off aid: with them in
 // onDownloadParentState itself aid has more uses than arg and bit and gets r5 (the allocator gives the most used the lowest
 // register); the ROM has bit r5, arg r6, aid r7.
-inline u32 WirelessLayer::slotOf(u8 a) {
+inline u32 WirelessLayer::slotOf(u8 aid) {
     u32 slot;
-    if (a == 0x7f) {
+    if (aid == 0x7f) {
         slot = 0x7f;
     } else {
-        slot = playerOfAid[a];
+        slot = playerOfAid[aid];
     }
     return slot;
 }

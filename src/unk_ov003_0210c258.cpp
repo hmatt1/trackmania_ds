@@ -42,12 +42,12 @@ void DataShareConfirmScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> i
     itemMenu_.ptr->addNode(makeText(fonts, msg, FX32_CONST(246), FX32_CONST(35), 1, 2, 1, FX32_CONST(252)));
 }
 
-void DataShareConfirmScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+void DataShareConfirmScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
     items->push_back(FrontEndMenuItem("YesButtonText", prevScreen, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("NoButtonText", prevScreen, 0, 0, 0, 0));
-    p->shownCount = 2;
-    p->firstY = FX32_CONST(80);
-    p->itemStep = FX32_CONST(36);
+    layout->shownCount = 2;
+    layout->firstY = FX32_CONST(80);
+    layout->itemStep = FX32_CONST(36);
 }
 
 BOOL DataShareConfirmScreen::onItemChosen(int itemIndex) {

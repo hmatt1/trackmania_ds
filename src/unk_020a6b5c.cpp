@@ -33,11 +33,11 @@ struct TrackObjectHandler {
     u8 unk_04;
     TrackObjectHandler() : unk_04(1) {}
     virtual ~TrackObjectHandler() {}
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     LuaRef* t) = 0;
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table) = 0;
 };
 
-extern "C" void triggerListAdd(TriggerList* self, Trigger* t);
+extern "C" void triggerListAdd(TriggerList* self, Trigger* trigger);
 
 // REVISIT: a class template's static member stands for the guarded pool (its __sinit tests data_020ffca0); what
 // the original's template was is not known. Its name is written in the initializer: the ROM's pool has "gaTrigger"
@@ -70,25 +70,25 @@ struct gaTrigger : Trigger {
 
     gaTrigger(const char* name, const MtxFx43* matrix) : Trigger(name, matrix), plane(matrix), part(this, name, matrix) {}
     virtual ~gaTrigger() {}
-    virtual void setPosition(const VecFx32* v) {
-        Trigger::setPosition(v);
-        plane.setCenter(v);
-        part.setPosition(v);
+    virtual void setPosition(const VecFx32* position) {
+        Trigger::setPosition(position);
+        plane.setCenter(position);
+        part.setPosition(position);
     }
     virtual void setMatrix(const MtxFx43* m) {
         Trigger::setMatrix(m);
         part.setMatrix(m);
     }
     virtual void vf4(fx32 s) { plane.func_020a68d0(); }
-    virtual void resetPoint(int sideIndex, const VecFx32* v) {
-        plane.recordSide(sideIndex, v);
+    virtual void resetPoint(int sideIndex, const VecFx32* point) {
+        plane.recordSide(sideIndex, point);
         insideMask &= ~(1 << sideIndex);
     }
-    virtual void testPoint(int sideIndex, const VecFx32* v) {
+    virtual void testPoint(int sideIndex, const VecFx32* point) {
         if (enabled) {
             s32 bit = 1 << sideIndex;
             u8 b = 0;
-            if (plane.crossedInside(v, sideIndex, &b)) {
+            if (plane.crossedInside(point, sideIndex, &b)) {
                 if (!(insideMask & bit)) {
                     part.onEnter(sideIndex);
                     insideMask |= bit;
@@ -112,7 +112,7 @@ struct gaTrigger : Trigger {
     virtual void update() { part.update(); }
     virtual void drawDebug(const MtxFx43* m) { plane.drawDebug(m); }
     virtual u8 isDebugDrawn() { return Unk_020a6b5c_Flag<gaTrigger>::s_unk; }
-    virtual void setDebugDrawn(u8 v) { Unk_020a6b5c_Flag<gaTrigger>::s_unk = v; }
+    virtual void setDebugDrawn(u8 drawn) { Unk_020a6b5c_Flag<gaTrigger>::s_unk = drawn; }
 
     static void* operator new(size_t size) {
         return poolAlloc(&Unk_020a6b5c_Pool<gaTrigger>::s_pool, size, size);
@@ -140,46 +140,46 @@ struct CameraTriggerHandler : TrackObjectHandler {
 
     CameraTriggerHandler(s32 kind);
     virtual ~CameraTriggerHandler() {}
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     LuaRef* t);
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table);
 };
 
 CameraTriggerHandler::CameraTriggerHandler(s32 kind)
     : triggerKind(kind), followName("follow"), bonnetName("bonnet"), bumperName("bumper"), leftName("left"),
       rightName("right"), backName("back"), frontName("front") {}
 
-BOOL CameraTriggerHandler::create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1,
-                       const VecFx32* r2, LuaRef* t) {
-    MtxFx43 m;
-    m.m[0][0] = r0->x;
-    m.m[0][1] = r0->y;
-    m.m[0][2] = r0->z;
-    m.m[1][0] = r1->x;
-    m.m[1][1] = r1->y;
-    m.m[1][2] = r1->z;
-    m.m[2][0] = r2->x;
-    m.m[2][1] = r2->y;
-    m.m[2][2] = r2->z;
-    m.m[3][0] = pos->x;
-    m.m[3][1] = pos->y;
-    m.m[3][2] = pos->z;
-    gaTrigger* g = new gaTrigger(name, &m);
-    CameraTriggerPart* part = g->getPart();
+BOOL CameraTriggerHandler::create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY,
+                       const VecFx32* axisZ, LuaRef* table) {
+    MtxFx43 matrix;
+    matrix.m[0][0] = axisX->x;
+    matrix.m[0][1] = axisX->y;
+    matrix.m[0][2] = axisX->z;
+    matrix.m[1][0] = axisY->x;
+    matrix.m[1][1] = axisY->y;
+    matrix.m[1][2] = axisY->z;
+    matrix.m[2][0] = axisZ->x;
+    matrix.m[2][1] = axisZ->y;
+    matrix.m[2][2] = axisZ->z;
+    matrix.m[3][0] = pos->x;
+    matrix.m[3][1] = pos->y;
+    matrix.m[3][2] = pos->z;
+    gaTrigger* trigger = new gaTrigger(name, &matrix);
+    CameraTriggerPart* part = trigger->getPart();
     switch (triggerKind) {
     case 0:
-        if (t->has("CameraName")) {
-            NameId<Unk_020f35fc> id(t->getString("CameraName"));
+        if (table->has("CameraName")) {
+            NameId<Unk_020f35fc> id(table->getString("CameraName"));
             part->setMode(0);
             part->setCameraName(id);
         } else {
-            delete g;
-            g = 0;
+            delete trigger;
+            trigger = 0;
         }
         break;
     case 1: {
         s32 kind = 4;
-        if (t->has("CamMode")) {
-            NameId<Unk_020f35fc> id(t->getString("CamMode"));
+        if (table->has("CamMode")) {
+            NameId<Unk_020f35fc> id(table->getString("CamMode"));
             if (id == followName) {
                 kind = 1;
             } else if (id == bonnetName) {
@@ -200,21 +200,21 @@ BOOL CameraTriggerHandler::create(const char* name, const VecFx32* pos, const Ve
         break;
     }
     case 2:
-        if (t->has("NewFOV") || !t->has("LERPDuration")) {
-            g->part.setFovLerp(t->getNumber("NewFOV"), t->getNumber("LERPDuration"));
+        if (table->has("NewFOV") || !table->has("LERPDuration")) {
+            trigger->part.setFovLerp(table->getNumber("NewFOV"), table->getNumber("LERPDuration"));
         } else {
-            delete g;
-            g = 0;
+            delete trigger;
+            trigger = 0;
         }
         break;
     default:
-        delete g;
-        g = 0;
+        delete trigger;
+        trigger = 0;
         break;
     }
-    if (g == 0) {
+    if (trigger == 0) {
         return TRUE;
     }
-    triggerListAdd(triggerList, g);
+    triggerListAdd(triggerList, trigger);
     return FALSE;
 }

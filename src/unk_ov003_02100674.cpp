@@ -36,7 +36,7 @@ struct ShopMenuScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ShopTopScreenBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
 };
 
 #include <nitro/codereset.h>
@@ -48,15 +48,15 @@ void ShopMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ShopMenuTitle"));
 }
 
-void ShopMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+void ShopMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
     items->push_back(FrontEndMenuItem("ShopSkinsButton", 0x7c, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ShopBlocksButton", 0x7b, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ShopTracksButton", 0x7d, 0, 0, 0, 0));
-    p->backScreen = 5;
-    p->hasBack = 1;
-    p->backFade = 0;
-    p->shownCount = 3;
-    p->firstY = FX32_CONST(7);
-    p->itemStep = FX32_CONST(26);
-    p->wraps = 1;
+    layout->backScreen = 5;
+    layout->hasBack = 1;
+    layout->backFade = 0;
+    layout->shownCount = 3;
+    layout->firstY = FX32_CONST(7);
+    layout->itemStep = FX32_CONST(26);
+    layout->wraps = 1;
 }

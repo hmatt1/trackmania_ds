@@ -65,10 +65,10 @@ struct Visual2dMap : Visual {
     void func_02070a04(u8 a, u8 b);
     // EVIDENCE: returns windowMin and windowMax; the affine tile map context passes them (>> 12) to
     //   G2S_SetWnd0Position (src/unk_02088bc4.cpp). Was func_02070a20.
-    void getWindow(FxVec2* a, FxVec2* b);
+    void getWindow(FxVec2* outMin, FxVec2* outMax);
     // EVIDENCE: returns affineCos, affineSin, affineCenter and affineOffset; the affine tile map context builds
     //   G2S_SetBG2Affine's matrix and arguments from them (src/unk_02088bc4.cpp). Was func_02070a34.
-    void getAffine(s32* a, s32* b, FxVec2* c, FxVec2* d);
+    void getAffine(s32* outCos, s32* outSin, FxVec2* outCenter, FxVec2* outOffset);
 
     static void operator delete(void* p, size_t size) { poolFree(&mapPool, p, size, size); }
 };

@@ -155,7 +155,7 @@ void audioManagerUpdate(AudioManager* p);
 void padInputUpdate(PadInput* self);
 s32 cameraManagerGetMainKind(void* self);
 void trackPieceSetCollision(void* self, int collisionEnabled);
-void raceTrackRestart(RaceTrack* self, BOOL a);
+void raceTrackRestart(RaceTrack* self, BOOL toStart);
 void carAudioPlayHorn(CarAudio* self);
 void playerManagerUpdateAll(PlayerManagerView* self, int arg);
 CameraTargetView* getPlayerCarMatrix(PlayerView* self);
@@ -164,7 +164,7 @@ void triggerListUpdate(void* self);
 void cameraManagerUpdate(void* self, CameraTargetView* target, VecFx32* vel, s32 flag);
 void trackSceneUpdate(void* p);
 void particleManagerUpdate(void* p);
-void raceHudUpdate(RaceHudView* self, int arg);
+void raceHudUpdate(RaceHudView* self, int frames);
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -253,8 +253,8 @@ extern "C" void updateRace(RaceTrack* self, int arg) {
                 raceTrackRestart(self, TRUE);
                 s32 mode = raceSetup->mode;
                 if (mode == 8 || mode == 7 || mode == 1 || mode == 3) {
-                    SaveTables* q = saveTables;
-                    ((ProfileProgress*)q->tables[q->profile * 3 + 2].table)->countReset(mode);
+                    SaveTables* tables = saveTables;
+                    ((ProfileProgress*)tables->tables[tables->profile * 3 + 2].table)->countReset(mode);
                 }
             }
             if (keys->isPressed(self->hornKey)) {

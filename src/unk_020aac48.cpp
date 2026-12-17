@@ -31,15 +31,15 @@ struct CheckpointTriggerPart {
     // EVIDENCE: called from the trigger's slot of the same name with what it was given (setMatrix, setPosition, reset
     //   with the saved matrix, update). Were func_020aac48, func_020aac4c, func_020aac50, func_020aac5c.
     void setMatrix(const MtxFx43* m);
-    void setPosition(const VecFx32* v);
+    void setPosition(const VecFx32* position);
     void reset(const MtxFx43* m);
     void update();
     // EVIDENCE: the checkpoint trigger's testPoint calls onEnter when point i comes inside its plane square, onStay while
     //   it stays inside, onLeave when it leaves, as gaTrigger's CameraTriggerPart. Were func_020aac68, func_020aac64,
     //   func_020aac60.
-    void onLeave(int i);
-    void onStay(int i);
-    void onEnter(int i);
+    void onLeave(int sideIndex);
+    void onStay(int sideIndex);
+    void onEnter(int sideIndex);
 };
 
 #include <nitro/code32.h>
@@ -49,16 +49,16 @@ CheckpointTriggerPart::CheckpointTriggerPart(Trigger* base, const char* name, co
     armed = 1;
 }
 
-void CheckpointTriggerPart::onEnter(int i) {
+void CheckpointTriggerPart::onEnter(int sideIndex) {
     if (armed) {
         raceTrackOnCheckpoint(raceTrack, pieceIndex);
     }
     armed = 0;
 }
 
-void CheckpointTriggerPart::onStay(int i) {}
+void CheckpointTriggerPart::onStay(int sideIndex) {}
 
-void CheckpointTriggerPart::onLeave(int i) {}
+void CheckpointTriggerPart::onLeave(int sideIndex) {}
 
 void CheckpointTriggerPart::update() {}
 
@@ -66,7 +66,7 @@ void CheckpointTriggerPart::reset(const MtxFx43* m) {
     armed = 1;
 }
 
-void CheckpointTriggerPart::setPosition(const VecFx32* v) {}
+void CheckpointTriggerPart::setPosition(const VecFx32* position) {}
 
 void CheckpointTriggerPart::setMatrix(const MtxFx43* m) {}
 

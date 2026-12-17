@@ -33,7 +33,7 @@ struct Trigger {
     virtual ~Trigger();
     // EVIDENCE: writes v into the matrix's position row (matrix.m[3]); the derived classes pass it on to their plane
     //   and part. Was vf2.
-    virtual void setPosition(const VecFx32* v);
+    virtual void setPosition(const VecFx32* position);
     // EVIDENCE: copies m into the matrix in use (matrix). Was vf3.
     virtual void setMatrix(const MtxFx43* m);
     // REVISIT: the parameter is read from the box trigger's (overlay 2), which passes it on to a scale.
@@ -41,10 +41,10 @@ struct Trigger {
     // EVIDENCE: triggerListResetPoint calls it for every trigger with a player's index and position when the player
     //   is loaded, placed at the start or reset (Player::load/placeAtStart/reset); the derived classes give the point
     //   to their plane and clear the player's bit in insideMask. Was vf5.
-    virtual void resetPoint(int sideIndex, const VecFx32* v) = 0;
+    virtual void resetPoint(int sideIndex, const VecFx32* point) = 0;
     // EVIDENCE: triggerListUpdate calls it every frame with the local player's index and car position; the derived
     //   classes test the point against their plane and call their part's onEnter/onStay/onLeave. Was vf6.
-    virtual void testPoint(int sideIndex, const VecFx32* v) = 0;
+    virtual void testPoint(int sideIndex, const VecFx32* point) = 0;
     // EVIDENCE: triggerListUpdate calls it every frame for every trigger, after testPoint. Was vf7.
     virtual void update() = 0;
     // EVIDENCE: puts back the saved matrix (savedMatrix) and the flags (enabled = 1); triggerListReset (race restart) calls
@@ -56,7 +56,7 @@ struct Trigger {
     // EVIDENCE: get/set a per-class static byte whose only reader is triggerListUpdate's drawDebug test;
     //   raceTrackMakeCheckpoints/MakeFinishLine set it to 1. Were vf10, vf11.
     virtual u8 isDebugDrawn() = 0;
-    virtual void setDebugDrawn(u8 v) = 0;
+    virtual void setDebugDrawn(u8 drawn) = 0;
 
     // EVIDENCE: sets cullIndex; the challenge handlers pass the table's "CullIndex" (src/unk_ov002_0211e7ac.cpp).
     //   Was func_020a60a0.

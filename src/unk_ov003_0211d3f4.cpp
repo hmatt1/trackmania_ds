@@ -55,9 +55,9 @@ struct BackgroundFader {
 extern "C" {
 extern BackgroundFader* backgroundFader;
 
-const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 n);
+const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
 void audioManagerUpdate(AudioManager* p);
-void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
 
 // backgroundFader's functions (overlay 3, ARM)
 void updateBackgroundFades(BackgroundFader* self);

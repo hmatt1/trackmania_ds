@@ -170,32 +170,32 @@ void FrontEndScreen::enter(int prevState) {
 }
 
 void FrontEndScreen::update(int frames) {
-    AudioManager* g = audioManager;
-    audioManagerUpdate(g);
+    AudioManager* audio = audioManager;
+    audioManagerUpdate(audio);
     updateBackgroundFades(backgroundFader);
     if (linkIcon.ptr != 0) {
-        u8 v = linkIconCell + networkLink->getLinkLevel();
-        NodeSprite* c = &linkIcon.ptr->sprites[0];
-        c->idleCell = v;
-        c->selectedCell = v;
-        c->pressedCell = v;
-        Visual2dSprite* sp = c->sprite.ptr;
+        u8 cell = linkIconCell + networkLink->getLinkLevel();
+        NodeSprite* icon = &linkIcon.ptr->sprites[0];
+        icon->idleCell = cell;
+        icon->selectedCell = cell;
+        icon->pressedCell = cell;
+        Visual2dSprite* sp = icon->sprite.ptr;
         if (sp != 0) {
             sp->animated = 0;
-            sp->cell = v;
-            c->sprite.ptr->visible = linkIconVisible;
+            sp->cell = cell;
+            icon->sprite.ptr->visible = linkIconVisible;
         }
     }
     if (waitIcon.ptr != 0) {
-        NodeSprite* c = &waitIcon.ptr->sprites[0];
-        int frame = c->sprite.ptr->cell;
+        NodeSprite* icon = &waitIcon.ptr->sprites[0];
+        int frame = icon->sprite.ptr->cell;
         if (++waitIconTimer > 12) {
             if (++frame > 2) {
                 frame = 0;
             }
             waitIconTimer = 0;
         }
-        Visual2dSprite* sp = c->sprite.ptr;
+        Visual2dSprite* sp = icon->sprite.ptr;
         sp->animated = 0;
         sp->cell = frame;
         waitIcon.ptr->setVisible(waitIconVisible);
@@ -215,7 +215,7 @@ void FrontEndScreen::update(int frames) {
         titleMenu.ptr->update();
         itemMenu.ptr->update();
         // REVISIT: the two fades' "running" words (0x1C, 0x28) through the header's byte arrays, as the twin.
-        if (brightnessFade->fading == 0 && *(s32*)&g->sfxFade[8] == 0 && *(s32*)&g->musicFade[8] == 0 &&
+        if (brightnessFade->fading == 0 && *(s32*)&audio->sfxFade[8] == 0 && *(s32*)&audio->musicFade[8] == 0 &&
             !titleMenu.ptr->root.ptr->isAnyMoving() && !itemMenu.ptr->root.ptr->isAnyMoving() &&
             backgroundFader->screens[0].fadeLeft <= 0 && backgroundFader->screens[1].fadeLeft <= 0) {
             switch (nextHow) {

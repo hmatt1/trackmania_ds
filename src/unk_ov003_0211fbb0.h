@@ -201,7 +201,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
     virtual void onSelectionChanged(int itemIndex) {}                // 0x021004c4
     virtual BOOL onItemChosen(int itemIndex) { return TRUE; }  // 0x020cf990
     virtual BOOL onBack() { return TRUE; }       // 0x020c5d94
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) = 0;
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) = 0;
     // 0x0210f948: makes the items' nodes (FrontEndSavedTrackScreen::onOtherResult calls it again after sorting).
     virtual void makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
@@ -244,7 +244,7 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual void onOtherResult(s32 r);
     virtual void onSelectionChanged(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
     virtual int vf27() = 0;
     virtual void showItemDetails(u32 menuItemIndex);
 
@@ -278,7 +278,7 @@ struct ShopListScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 #endif
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
     virtual const char* listTitle() { return "ShopMenuTitle"; }
     // Adds the item entryIndex of kind 0 (progression's tracks), 1 (the blocks of the current environment) or 2 (the skins)
     // to the items, with its price; the derived classes' vf25 call it for each.

@@ -47,7 +47,7 @@ struct ClipPolygon {
 };
 
 extern "C" BOOL clipPolygonToPlane(ClipPolygon* dst, const ClipPolygon* src, const CollidePlane* plane);
-extern "C" void closestPointOnTriangle(VecFx32* out, const VecFx32* tri, const VecFx32* p);
+extern "C" void closestPointOnTriangle(VecFx32* out, const VecFx32* tri, const VecFx32* point);
 
 // EVIDENCE: the unit X axis: triangleOverlapsUnitCube clips the triangle to the planes +-X at 0.5. Was data_020fc18c.
 static CollideVec cubeAxisX(FX32_ONE, 0, 0);
@@ -100,11 +100,11 @@ extern "C" BOOL collideSphereSphere(CollisionShape* a, CollisionShape* b, std::v
 }
 
 // REVISIT: inline bool helper keeps closest.x/y from being CSE-spilled across the 64-bit multiplies in collideSphereTrimesh.
-static inline bool Unk_020791c0_inSphere(const CollisionSphere* s, const VecFx32* p) {
-    fx64 Y = p->y - s->center.y;
-    fx64 X = p->x - s->center.x;
-    fx64 Z = p->z - s->center.z;
-    fx64 R = s->radius;
+static inline bool Unk_020791c0_inSphere(const CollisionSphere* sphere, const VecFx32* point) {
+    fx64 Y = point->y - sphere->center.y;
+    fx64 X = point->x - sphere->center.x;
+    fx64 Z = point->z - sphere->center.z;
+    fx64 R = sphere->radius;
     return X * X + Y * Y + Z * Z <= R * R;
 }
 
@@ -113,13 +113,13 @@ static inline bool Unk_020791c0_inSphere(const CollisionSphere* s, const VecFx32
 //   hit with the triangle's normal and surface. Was func_020791c0.
 // REVISIT: mats, found, i, tris are declared at the top and tris reads unk_2C's data pointer directly so the spilled
 // locals land in the ROM's slot order (sp+28..48); tri[4] matches the 48-byte slot before closest (sp+96..144).
-extern "C" BOOL collideSphereTrimesh(CollisionShape* a, CollisionShape* b, std::vector<CollisionHit>* hits, u8 swap) {
+extern "C" BOOL collideSphereTrimesh(CollisionShape* sphere, CollisionShape* trimesh, std::vector<CollisionHit>* hits, u8 swap) {
     s16* mats;
     BOOL found;
     u32 i;
     CollisionTriangle* tris;
-    CollisionSphere* s = (CollisionSphere*)&((SphereShape*)a)->center;
-    CollisionMesh* m = (CollisionMesh*)((TrimeshPrimitive*)b)->mesh.p.ptr;
+    CollisionSphere* s = (CollisionSphere*)&((SphereShape*)sphere)->center;
+    CollisionMesh* m = (CollisionMesh*)((TrimeshPrimitive*)trimesh)->mesh.p.ptr;
     tris = *(CollisionTriangle**)&m->triangles;
     CollisionVertex* verts = &*m->vertices.begin();
     VecFx16* normals = (VecFx16*)&*m->normals.begin();
@@ -132,9 +132,9 @@ extern "C" BOOL collideSphereTrimesh(CollisionShape* a, CollisionShape* b, std::
     VecFx32 closest;
     CollisionHit hit;
     bool notSwap = swap == 0;
-    hit.shape = notSwap ? b : a;
+    hit.shape = notSwap ? trimesh : sphere;
     if (swap != 0) {
-        hit.surface = a->materials.size() - 1;
+        hit.surface = sphere->materials.size() - 1;
     }
     for (i = 0; i < count; ++i) {
         CollisionTriangle* t = &tris[candidateTriangles[i]];
@@ -169,13 +169,13 @@ extern "C" BOOL collideSphereTrimesh(CollisionShape* a, CollisionShape* b, std::
     return found;
 }
 
-// Triangle against unit cube centered at p (six plane clips via clipPolygonToPlane).
+// Triangle against the unit cube centred at center (six plane clips via clipPolygonToPlane).
 // EVIDENCE: buildGrid links a triangle into a cell when this is TRUE for the cell's centre. Was func_02079064.
-extern "C" BOOL triangleOverlapsUnitCube(const VecFx32* p, const VecFx32* tri) {
+extern "C" BOOL triangleOverlapsUnitCube(const VecFx32* center, const VecFx32* tri) {
     CollideTriangle t;
-    t.v[0] = CollideVec(tri[0].x - p->x, tri[0].y - p->y, tri[0].z - p->z);
-    t.v[1] = CollideVec(tri[1].x - p->x, tri[1].y - p->y, tri[1].z - p->z);
-    t.v[2] = CollideVec(tri[2].x - p->x, tri[2].y - p->y, tri[2].z - p->z);
+    t.v[0] = CollideVec(tri[0].x - center->x, tri[0].y - center->y, tri[0].z - center->z);
+    t.v[1] = CollideVec(tri[1].x - center->x, tri[1].y - center->y, tri[1].z - center->z);
+    t.v[2] = CollideVec(tri[2].x - center->x, tri[2].y - center->y, tri[2].z - center->z);
     ClipPolygon polyA;
     ClipPolygon polyB;
     polyA.count = 3;

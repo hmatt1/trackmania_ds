@@ -90,17 +90,17 @@ void ShopListScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_
     itemMenu_.ptr->addNode(makeText(uiFactory, coins, 0x80000, 0xb8000, 1, 1, 2, 0xfc000));
 }
 
-void ShopListScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
-    p->backScreen = 0x78;
-    p->hasBack = 1;
-    p->backFade = 0;
-    p->shownCount = 4;
-    p->itemRightX = 0xf8000;
-    p->firstY = 0x21000;
-    p->itemStep = 0x1a000;
-    p->wraps = 0;
-    p->rowSpritePos.x = -0x19fff;
-    p->rowSpritePos.y = 0x1000;
+void ShopListScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+    layout->backScreen = 0x78;
+    layout->hasBack = 1;
+    layout->backFade = 0;
+    layout->shownCount = 4;
+    layout->itemRightX = 0xf8000;
+    layout->firstY = 0x21000;
+    layout->itemStep = 0x1a000;
+    layout->wraps = 0;
+    layout->rowSpritePos.x = -0x19fff;
+    layout->rowSpritePos.y = 0x1000;
 }
 
 void ShopListScreen::leave(int nextState) {

@@ -155,7 +155,7 @@ extern fx32 frameTime;
 extern RaceSetup* raceSetup;
 
 void mtxInterpolate43(MtxFx43* dst, const MtxFx43* a, const MtxFx43* b, fx32 t);
-void profileSetCamera(void* self, u32 cameraIndex, s32 v);
+void profileSetCamera(void* self, u32 cameraIndex, s32 kind);
 
 void cameraManagerSetSwitchEnabled(CameraManager* self, u8 allow);
 s32 cameraManagerGetChosenKind(CameraManager* self);

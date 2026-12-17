@@ -21,7 +21,7 @@ struct EditorUi;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern EditorUi* editorUi;
-void editorUiBlinkMeter(EditorUi* self, int arg);
+void editorUiBlinkMeter(EditorUi* self, int frames);
 
 TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -62,7 +62,7 @@ struct EditorMessageScreen : MenuScreen {
     virtual void update(int frames);
     virtual void leave(int nextState);
     virtual BOOL onBack();
-    virtual void makeItems(MenuItems* items, MenuItemLayout* p) {}
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout) {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
     virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);

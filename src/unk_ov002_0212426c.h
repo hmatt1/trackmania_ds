@@ -24,7 +24,7 @@ struct EditorTestDrive : RaceState {
     virtual void update(int frames);
     virtual void leave(int nextState);
     virtual void vf7() {}
-    virtual void restart(BOOL arg);
+    virtual void restart(BOOL toStart);
     virtual void onFinishLine(int arg);
     virtual void onCheckpoint(int index, int arg);
     virtual BOOL canRestart();

@@ -46,9 +46,9 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern BackgroundFader* backgroundFader;
 
-void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
-const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 n);
-void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 v);
+void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
+const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
+void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 skin);
 s32 profileGetCarSkin(Profile* self, u32 carSkinIndex);
 u8 isSkinLocked(Progression* self, s32 a, s32 b);
 TextNode* makeFittedTextByName(UiSpriteTable* self, const char* name);

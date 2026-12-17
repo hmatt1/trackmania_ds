@@ -35,8 +35,8 @@ struct TrackObjectHandler {
     u8 unk_04;
     TrackObjectHandler() : unk_04(1) {}
     virtual ~TrackObjectHandler() {}
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     LuaRef* t) = 0;
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table) = 0;
 };
 
 // The handlers by name (src/unk_02074d0c.cpp, 0x18 bytes); only what this file calls.
@@ -55,8 +55,8 @@ struct CameraTriggerHandler : TrackObjectHandler {
 
     CameraTriggerHandler(s32 kind);
     virtual ~CameraTriggerHandler();
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     LuaRef* t);
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table);
 };
 
 // Overlay 2's "SoundSource" handler (12 bytes; 0x0211e660..0x0211e7ac is its object).
@@ -65,8 +65,8 @@ struct SoundSourceHandler : TrackObjectHandler {
 
     SoundSourceHandler();
     virtual ~SoundSourceHandler();
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     LuaRef* t);
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table);
 };
 
 // Overlay 2's "FOV" handler (8 bytes; its object is 0x021239c8..0x02123a88, vtable 0x0212dcb8). Its constructor is
@@ -74,8 +74,8 @@ struct SoundSourceHandler : TrackObjectHandler {
 struct FixedCameraHandler : TrackObjectHandler {
     FixedCameraHandler() {}
     virtual ~FixedCameraHandler();
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     LuaRef* t);
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table);
 };
 
 // The box (src/unk_020a6218.cpp).
@@ -104,9 +104,9 @@ struct ChallengeFinishBoxPart {
     virtual ~ChallengeFinishBoxPart();
     void update();
     void reset(const MtxFx43* m);
-    void onLeave(int i);
-    void onStay(int i);
-    void onEnter(int i);
+    void onLeave(int sideIndex);
+    void onStay(int sideIndex);
+    void onEnter(int sideIndex);
 };
 
 // The plane trigger's part (4 bytes). REVISIT: main's functions for it (src/unk_020a7318.cpp) are empty and have C
@@ -131,7 +131,7 @@ void func_020a7334(Unk_ov002_0211f014_F4* p, Trigger* base, const char* name, co
 // REVISIT: members of the marker's base, TriggerMarker.
 void triggerMarkerSetMatrix(ChallengeFinishBoxPart* self, const MtxFx43* m);
 void triggerMarkerSetPosition(ChallengeFinishBoxPart* self, const VecFx32* v);
-void triggerListAdd(TriggerList* self, Trigger* t);
+void triggerListAdd(TriggerList* self, Trigger* trigger);
 }
 
 static inline TrackObjectHandlers* trackObjectHandlersGetInstance() {
@@ -165,25 +165,25 @@ struct ChallengeFinishLineTrigger_T : Trigger {
         func_020a7334(&part, this, name, plane_);
     }
     virtual ~ChallengeFinishLineTrigger_T() {}
-    virtual void setPosition(const VecFx32* v) {
-        Trigger::setPosition(v);
-        plane.setCenter(v);
-        func_020a731c(&part, v);
+    virtual void setPosition(const VecFx32* position) {
+        Trigger::setPosition(position);
+        plane.setCenter(position);
+        func_020a731c(&part, position);
     }
     virtual void setMatrix(const MtxFx43* m) {
         Trigger::setMatrix(m);
         func_020a7318(&part, m);
     }
     virtual void vf4(fx32 s) { plane.func_020a68d0(); }
-    virtual void resetPoint(int sideIndex, const VecFx32* v) {
-        plane.recordSide(sideIndex, v);
+    virtual void resetPoint(int sideIndex, const VecFx32* point) {
+        plane.recordSide(sideIndex, point);
         insideMask &= ~(1 << sideIndex);
     }
-    virtual void testPoint(int sideIndex, const VecFx32* v) {
+    virtual void testPoint(int sideIndex, const VecFx32* point) {
         if (enabled) {
             s32 bit = 1 << sideIndex;
             u8 b = 0;
-            if (plane.crossedInside(v, sideIndex, &b)) {
+            if (plane.crossedInside(point, sideIndex, &b)) {
                 if (!(insideMask & bit)) {
                     func_020a7330(&part, sideIndex);
                     insideMask |= bit;
@@ -207,7 +207,7 @@ struct ChallengeFinishLineTrigger_T : Trigger {
     virtual void update() { func_020a7324(&part); }
     virtual void drawDebug(const MtxFx43* m) { plane.drawDebug(m); }
     virtual u8 isDebugDrawn() { return s_unk; }
-    virtual void setDebugDrawn(u8 v) { s_unk = v; }
+    virtual void setDebugDrawn(u8 drawn) { s_unk = drawn; }
 
     static void* operator new(size_t size) {
         return poolAlloc(&s_pool, size, size);
@@ -239,25 +239,25 @@ struct ChallengeFinishBoxTrigger_T : Trigger {
     ChallengeFinishBoxTrigger_T(const char* name, const MtxFx43* matrix)
         : Trigger(name, matrix), box(matrix), part(this, (int)name, (int)matrix) {}
     virtual ~ChallengeFinishBoxTrigger_T() {}
-    virtual void setPosition(const VecFx32* v) {
-        Trigger::setPosition(v);
-        box.moveBy(v);
-        triggerMarkerSetPosition(&part, v);
+    virtual void setPosition(const VecFx32* position) {
+        Trigger::setPosition(position);
+        box.moveBy(position);
+        triggerMarkerSetPosition(&part, position);
     }
     virtual void setMatrix(const MtxFx43* m) {
         Trigger::setMatrix(m);
         triggerMarkerSetMatrix(&part, m);
     }
     virtual void vf4(fx32 s) { box.scaleBy(s); }
-    virtual void resetPoint(int sideIndex, const VecFx32* v) {
+    virtual void resetPoint(int sideIndex, const VecFx32* point) {
         box.func_020a64d4();
         insideMask &= ~(1 << sideIndex);
     }
-    virtual void testPoint(int sideIndex, const VecFx32* v) {
+    virtual void testPoint(int sideIndex, const VecFx32* point) {
         if (enabled) {
             s32 bit = 1 << sideIndex;
             u8 b = 0;
-            if (box.isInside(v, sideIndex, &b)) {
+            if (box.isInside(point, sideIndex, &b)) {
                 if (!(insideMask & bit)) {
                     part.onEnter(sideIndex);
                     insideMask |= bit;
@@ -281,7 +281,7 @@ struct ChallengeFinishBoxTrigger_T : Trigger {
     virtual void update() { part.update(); }
     virtual void drawDebug(const MtxFx43* m) { box.drawDebug(m); }
     virtual u8 isDebugDrawn() { return s_unk; }
-    virtual void setDebugDrawn(u8 v) { s_unk = v; }
+    virtual void setDebugDrawn(u8 drawn) { s_unk = drawn; }
 
     static void* operator new(size_t size) {
         return poolAlloc(&s_pool, size, size);
@@ -316,11 +316,11 @@ ObjectPool Unk_020a6b5c_Pool<T>::s_pool(0x38, "gaTrigger");
 // REVISIT: a function template stands for the four separate "CullIndex" strings (the strings of an inline function
 // with external linkage are data items of their own, one pair per instance); what the original had is not known.
 template <class T>
-inline void Unk_ov002_0211e7ac_setCull(T* g, LuaRef* t) {
-    if (t->has("CullIndex")) {
-        int i = t->getNumber("CullIndex");
+inline void Unk_ov002_0211e7ac_setCull(T* trigger, LuaRef* table) {
+    if (table->has("CullIndex")) {
+        int i = table->getNumber("CullIndex");
         if (i >= 0) {
-            g->setCullIndex(i >> FX32_SHIFT);
+            trigger->setCullIndex(i >> FX32_SHIFT);
         }
     }
 }
@@ -330,8 +330,8 @@ inline void Unk_ov002_0211e7ac_setCull(T* g, LuaRef* t) {
 //   ChallengeFinishLineTrigger. Was Unk_ov002_0211eb14.
 struct ChallengeFinishLineHandler : TrackObjectHandler {
     virtual ~ChallengeFinishLineHandler();
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     LuaRef* t);
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table);
 };
 
 // The "ChallengeFinishBox" handler (vtable 0x0212d92c): a box trigger.
@@ -339,8 +339,8 @@ struct ChallengeFinishLineHandler : TrackObjectHandler {
 //   Was Unk_ov002_0211eb5c.
 struct ChallengeFinishBoxHandler : TrackObjectHandler {
     virtual ~ChallengeFinishBoxHandler();
-    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                     LuaRef* t);
+    virtual BOOL create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                     LuaRef* table);
 };
 
 // What the list holds (MovableObjectList, src/unk_ov002_0210f770.cpp; was Unk_027e0bb0_Elem). The callers of
@@ -370,46 +370,46 @@ TrackObjectSetup* trackObjectSetup;
 #include <nitro/dtcm_end.h>
 
 // REVISIT: main calls it by address (src/unk_02091efc.cpp); it does nothing.
-extern "C" void func_ov002_0211e7ac(TrackObjectSetup* p);
+extern "C" void func_ov002_0211e7ac(TrackObjectSetup* self);
 
-BOOL ChallengeFinishBoxHandler::create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                                LuaRef* t) {
+BOOL ChallengeFinishBoxHandler::create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                                LuaRef* table) {
     MtxFx43 m;
     m.m[3][0] = pos->x;
     m.m[3][1] = pos->y;
     m.m[3][2] = pos->z;
-    m.m[0][0] = r0->x;
-    m.m[0][1] = r0->y;
-    m.m[0][2] = r0->z;
-    m.m[2][0] = r2->x;
-    m.m[2][1] = r2->y;
-    m.m[2][2] = r2->z;
-    m.m[1][0] = r1->x;
-    m.m[1][1] = r1->y;
-    m.m[1][2] = r1->z;
+    m.m[0][0] = axisX->x;
+    m.m[0][1] = axisX->y;
+    m.m[0][2] = axisX->z;
+    m.m[2][0] = axisZ->x;
+    m.m[2][1] = axisZ->y;
+    m.m[2][2] = axisZ->z;
+    m.m[1][0] = axisY->x;
+    m.m[1][1] = axisY->y;
+    m.m[1][2] = axisY->z;
     ChallengeFinishBoxTrigger* g = new ChallengeFinishBoxTrigger(name, &m);
-    Unk_ov002_0211e7ac_setCull(g, t);
+    Unk_ov002_0211e7ac_setCull(g, table);
     triggerListAdd(triggerList, g);
     return FALSE;
 }
 
-BOOL ChallengeFinishLineHandler::create(const char* name, const VecFx32* pos, const VecFx32* r0, const VecFx32* r1, const VecFx32* r2,
-                                LuaRef* t) {
+BOOL ChallengeFinishLineHandler::create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
+                                LuaRef* table) {
     MtxFx43 m;
     m.m[3][0] = pos->x;
     m.m[3][1] = pos->y;
     m.m[3][2] = pos->z;
-    m.m[0][0] = r0->x;
-    m.m[0][1] = r0->y;
-    m.m[0][2] = r0->z;
-    m.m[2][0] = r2->x;
-    m.m[2][1] = r2->y;
-    m.m[2][2] = r2->z;
-    m.m[1][0] = r1->x;
-    m.m[1][1] = r1->y;
-    m.m[1][2] = r1->z;
+    m.m[0][0] = axisX->x;
+    m.m[0][1] = axisX->y;
+    m.m[0][2] = axisX->z;
+    m.m[2][0] = axisZ->x;
+    m.m[2][1] = axisZ->y;
+    m.m[2][2] = axisZ->z;
+    m.m[1][0] = axisY->x;
+    m.m[1][1] = axisY->y;
+    m.m[1][2] = axisY->z;
     ChallengeFinishLineTrigger* g = new ChallengeFinishLineTrigger(name, &m);
-    Unk_ov002_0211e7ac_setCull(g, t);
+    Unk_ov002_0211e7ac_setCull(g, table);
     triggerListAdd(triggerList, g);
     return FALSE;
 }
@@ -458,4 +458,4 @@ void TrackObjectSetup::removeElement(MovableObjectList* e) {
     }
 }
 
-void func_ov002_0211e7ac(TrackObjectSetup* p) {}
+void func_ov002_0211e7ac(TrackObjectSetup* self) {}

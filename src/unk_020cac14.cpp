@@ -28,7 +28,7 @@ struct LoadTrackScreen : SavedTrackScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual BOOL onItemChosen(u32 itemIndex);
-    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
@@ -60,13 +60,13 @@ void LoadTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "CustomDataLoadTrackTitle"));
 }
 
-void LoadTrackScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    p->shownCount = 3;
-    p->firstY = 0x2b000;
-    p->itemStep = 0x23000;
-    p->backScreen = 0x56;
-    p->backFade = 2;
-    p->hasBack = 1;
+void LoadTrackScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
+    layout->shownCount = 3;
+    layout->firstY = 0x2b000;
+    layout->itemStep = 0x23000;
+    layout->backScreen = 0x56;
+    layout->backFade = 2;
+    layout->hasBack = 1;
     s32 n = savedTracks->savedCount();
     for (s32 i = 0; i < n; i++) {
         addEntry(items, 0, i);

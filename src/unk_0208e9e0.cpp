@@ -27,18 +27,18 @@ ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compa
     int leftKind;
     int rightKind;
     fx32 arrow;
-    UiFactory* m = uiFactory;
+    UiFactory* factory = uiFactory;
     unk_50 = 1;
     unk_51 = 1;
-    moveSound = m->moveSound;
-    Unk_Ptr<Font> font = getFont(m, 0);
+    moveSound = factory->moveSound;
+    Unk_Ptr<Font> font = getFont(factory, 0);
     fx32 lineHeight = Unk_0208f1e8_height(font);
     s32 textX;
     Unk_Vec2 leftPos;
     Unk_Vec2 rightPos;
     if (compact) {
         size.y = 0xf000;
-        arrow = (fx32)(0.5 + (double)(getSpriteEntry(m, 20)->width << 12));
+        arrow = (fx32)(0.5 + (double)(getSpriteEntry(factory, 20)->width << 12));
         textX = width / 2 - arrow;
         leftPos.x = -width / 2 + textX;
         leftPos.y = 0x4000;
@@ -52,7 +52,7 @@ ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compa
     } else {
         // REVISIT: the else branch's arrow as a local of its own: it then keeps the early slot (sp+28), before the
         // temporaries, as in the ROM; one `arrow` for both branches is slotted after them.
-        fx32 arrowB = (fx32)(0.5 + (double)(getSpriteEntry(m, 20)->width << 12));
+        fx32 arrowB = (fx32)(0.5 + (double)(getSpriteEntry(factory, 20)->width << 12));
         textX = width / 2 - arrowB;
         leftPos.x = -width / 2 + textX;
         leftPos.y = 0xa000;
@@ -67,18 +67,18 @@ ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compa
     pos.x -= textX;
     addChild(toNodePtr(label.ptr));
     addChild(toNodePtr(valueText.ptr));
-    leftArrow = makeButton(m, leftKind, 1008, 0, leftPos);
+    leftArrow = makeButton(factory, leftKind, 1008, 0, leftPos);
     leftArrow->unk_50 = 0;
     leftArrow->unk_51 = 0;
     leftArrow->visitMask = 0x10000000;
-    leftArrow->selectSound = m->moveSound;
+    leftArrow->selectSound = factory->moveSound;
     leftArrow->moveSound = Unk_02060e30_Name();
     addChild(leftArrow);
-    rightArrow = makeButton(m, rightKind, 1009, 0, rightPos);
+    rightArrow = makeButton(factory, rightKind, 1009, 0, rightPos);
     rightArrow->unk_50 = 0;
     rightArrow->unk_51 = 0;
     rightArrow->visitMask = 0x20000000;
-    rightArrow->selectSound = m->moveSound;
+    rightArrow->selectSound = factory->moveSound;
     rightArrow->moveSound = Unk_02060e30_Name();
     addChild(rightArrow);
 }

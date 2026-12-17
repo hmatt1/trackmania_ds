@@ -88,13 +88,13 @@ void yesNoQueryShowTitle(u8 showTitle);
 
 void raceTrackReleaseNearPieces(RaceTrack* self);
 void raceTrackResetWithHud(RaceTrack* self);
-void raceTrackRestart(RaceTrack* self, int a);
+void raceTrackRestart(RaceTrack* self, int toStart);
 void raceHudShowTop(RaceHud* self);
 void raceHudShowBottom(RaceHud* self);
 void raceHudHideTop(RaceHud* race);
 void raceHudHideBottom(RaceHud* self);
 void raceHudUpdateNetIcon(RaceHud* self);
-void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
+void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c);
 void carAudioFadeOut(CarAudio* self, int frames);
 void carAudioFadeIn(CarAudio* self, int frames);
 }
@@ -125,7 +125,7 @@ struct PauseScreen : MenuScreen {
     virtual void leave(int nextState);
     virtual BOOL onItemChosen(u32 itemIndex);
     virtual BOOL onBack();
-    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
     virtual const char* topScreenBackground();
     virtual const char* topScreenPalette();
     virtual void updateScreen(int frames);
@@ -301,16 +301,16 @@ void PauseScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     }
 }
 
-void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
+void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
     s32 resume;
     s32 next;
-    NetworkGame* g = networkGame;
-    if (g->inNetworkGame) {
-        if (!g->anyPaused || ownsPause) {
+    NetworkGame* game = networkGame;
+    if (game->inNetworkGame) {
+        if (!game->anyPaused || ownsPause) {
             resume = prevScreen;
             selected = 0;
             ownsPause = 1;
-            g->pause();
+            game->pause();
         } else {
             selected = 2;
             ownsPause = 0;
@@ -322,26 +322,26 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
         items->push_back(MenuItem("ResumeMsg", resume, 0, 0));
         items->push_back(MenuItem("RetireMsg", 0x51, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        p->shownCount = 3;
-        p->firstY = FX32_CONST(26);
-        p->itemStep = FX32_CONST(36);
+        layout->shownCount = 3;
+        layout->firstY = FX32_CONST(26);
+        layout->itemStep = FX32_CONST(36);
         break;
     case 4:
     case 5:
         items->push_back(MenuItem("ResumeMsg", prevScreen, 0, 0));
         items->push_back(MenuItem("DropOutMsg", 0x51, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        p->shownCount = 3;
-        p->firstY = FX32_CONST(26);
-        p->itemStep = FX32_CONST(36);
+        layout->shownCount = 3;
+        layout->firstY = FX32_CONST(26);
+        layout->itemStep = FX32_CONST(36);
         break;
     case 6:
         items->push_back(MenuItem("ResumeMsg", prevScreen, 0, 0));
         items->push_back(MenuItem("RestartRaceMsg", prevScreen, 0, 0));
         items->push_back(MenuItem("EditorMsg", prevScreen, 0, 0));
-        p->shownCount = 3;
-        p->firstY = FX32_CONST(26);
-        p->itemStep = FX32_CONST(36);
+        layout->shownCount = 3;
+        layout->firstY = FX32_CONST(26);
+        layout->itemStep = FX32_CONST(36);
         break;
     case 7:
         if (editorItems) {
@@ -355,9 +355,9 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
             items->push_back(MenuItem("ChangeTrackMsg", 0x51, 2, 0));
             items->push_back(MenuItem("QuitMsg", 0x51, 2, 0));
         }
-        p->shownCount = 5;
-        p->firstY = FX32_CONST(18);
-        p->itemStep = FX32_CONST(30);
+        layout->shownCount = 5;
+        layout->firstY = FX32_CONST(18);
+        layout->itemStep = FX32_CONST(30);
         break;
     case 1:
         next = raceSetup->difficulty == 6 ? 0x57 : 0x58;
@@ -365,9 +365,9 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
         items->push_back(MenuItem("RestartRaceMsg", next, 0, 0));
         items->push_back(MenuItem("ChangeTrackMsg", 0x51, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        p->shownCount = 4;
-        p->firstY = FX32_CONST(24);
-        p->itemStep = FX32_CONST(37);
+        layout->shownCount = 4;
+        layout->firstY = FX32_CONST(24);
+        layout->itemStep = FX32_CONST(37);
         break;
     case 3:
         next = 0x98;
@@ -378,9 +378,9 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
         items->push_back(MenuItem("RestartRaceMsg", 0x58, 0, 0));
         items->push_back(MenuItem("SkipTrackMsg", next, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        p->shownCount = 4;
-        p->firstY = FX32_CONST(24);
-        p->itemStep = FX32_CONST(37);
+        layout->shownCount = 4;
+        layout->firstY = FX32_CONST(24);
+        layout->itemStep = FX32_CONST(37);
         break;
     case 8:
     default:
@@ -388,9 +388,9 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
         items->push_back(MenuItem("RestartRaceMsg", prevScreen, 0, 0));
         items->push_back(MenuItem("ChangeTrackMsg", 0x51, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        p->shownCount = 4;
-        p->firstY = FX32_CONST(24);
-        p->itemStep = FX32_CONST(37);
+        layout->shownCount = 4;
+        layout->firstY = FX32_CONST(24);
+        layout->itemStep = FX32_CONST(37);
         break;
     }
 }
@@ -456,10 +456,10 @@ void PauseScreen::runConfirmedItem(u32 i) {
         if (i == 1) {
             changeTrack();
         } else if (i == 2) {
-            NetworkGame* g = networkGame;
-            g->unk_B3 = 0;
-            g->downloadPlay = 0;
-            g->inNetworkGame = 0;
+            NetworkGame* game = networkGame;
+            game->unk_B3 = 0;
+            game->downloadPlay = 0;
+            game->inNetworkGame = 0;
             s32 next = 5;
             networkLink->end(0);
             if (wirelessLayer->isMultiBootChild()) {
@@ -471,9 +471,9 @@ void PauseScreen::runConfirmedItem(u32 i) {
     case 4:
     case 5:
         if (i == 1) {
-            HotSeatRace* s = (HotSeatRace*)stateMachine->getState(0x29);
-            if (s) {
-                s->endTurn();
+            HotSeatRace* hotSeat = (HotSeatRace*)stateMachine->getState(0x29);
+            if (hotSeat) {
+                hotSeat->endTurn();
             }
             resumeRace();
             stateMachine->setNextState(prevScreen);

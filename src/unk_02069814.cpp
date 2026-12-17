@@ -38,9 +38,9 @@ BOOL FileResource<Tag>::poll() { return TRUE; }
 template <class Tag>
 BOOL FileResource<Tag>::isLoading() { return loading; }
 
-RefPtr<Resource<GraphicsNames> > CollisionMeshTable::create(const NameId<GraphicsNames>& k, BOOL) {
+RefPtr<Resource<GraphicsNames> > CollisionMeshTable::create(const NameId<GraphicsNames>& name, BOOL) {
     RefPtr<CollisionMesh> p = new CollisionMesh();
-    BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(k).c_str());
+    BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(name).c_str());
     p->loading = 0;
     if (ok) {
         CollisionMesh* o = p.ptr;
@@ -51,26 +51,26 @@ RefPtr<Resource<GraphicsNames> > CollisionMeshTable::create(const NameId<Graphic
 }
 
 // EVIDENCE: walkGridSegment's callback: adds each triangle of the cell's list to queryResult once. Was func_02069b0c.
-static BOOL collectCellTriangles(u32* cell, CollisionMesh* o);
+static BOOL collectCellTriangles(u32* cell, CollisionMesh* mesh);
 
-void CollisionMesh::queryTrianglesAlongSegment(const CollisionMeshSegment* p, std::vector<u32>* out) {
+void CollisionMesh::queryTrianglesAlongSegment(const CollisionMeshSegment* segment, std::vector<u32>* out) {
     if (cells != 0) {
         queryResult = out;
         CollisionVertex e;
-        e.x = p->dir.x;
-        e.y = p->dir.y;
-        e.z = p->dir.z;
-        fx32 len = p->length;
+        e.x = segment->dir.x;
+        e.y = segment->dir.y;
+        e.z = segment->dir.z;
+        fx32 len = segment->length;
         e.x = FX_MulInline(e.x, len);
         e.y = FX_MulInline(e.y, len);
         e.z = FX_MulInline(e.z, len);
-        e.x += p->start.x;
-        e.y += p->start.y;
-        e.z += p->start.z;
+        e.x += segment->start.x;
+        e.y += segment->start.y;
+        e.z += segment->start.z;
         CollisionVertex s;
-        s.x = p->start.x;
-        s.y = p->start.y;
-        s.z = p->start.z;
+        s.x = segment->start.x;
+        s.y = segment->start.y;
+        s.z = segment->start.z;
         if (hasQueryTransform) {
             MTX_MultVec43(&s, &queryTransform, &s);
             MTX_MultVec43(&e, &queryTransform, &e);
@@ -112,26 +112,26 @@ void CollisionMesh::queryTrianglesAlongSegment(const CollisionMeshSegment* p, st
     }
 }
 
-void CollisionMesh::queryTrianglesInSphere(const CollisionSphere* p, std::vector<u32>* out) {
+void CollisionMesh::queryTrianglesInSphere(const CollisionSphere* sphere, std::vector<u32>* out) {
     if (cells != 0) {
         CollisionVertex lo;
-        lo.x = p->center.x;
-        lo.y = p->center.y;
-        lo.z = p->center.z;
+        lo.x = sphere->center.x;
+        lo.y = sphere->center.y;
+        lo.z = sphere->center.z;
         CollisionVertex hi;
-        hi.x = p->center.x;
-        hi.y = p->center.y;
-        hi.z = p->center.z;
+        hi.x = sphere->center.x;
+        hi.y = sphere->center.y;
+        hi.z = sphere->center.z;
         if (hasQueryTransform) {
             MTX_MultVec43(&lo, &queryTransform, &lo);
             MTX_MultVec43(&hi, &queryTransform, &hi);
         }
-        lo.x -= p->radius;
-        lo.y -= p->radius;
-        lo.z -= p->radius;
-        hi.x += p->radius;
-        hi.y += p->radius;
-        hi.z += p->radius;
+        lo.x -= sphere->radius;
+        lo.y -= sphere->radius;
+        lo.z -= sphere->radius;
+        hi.x += sphere->radius;
+        hi.y += sphere->radius;
+        hi.z += sphere->radius;
         collisionMeshQueryBox(this, &lo, &hi, out);
         return;
     }
@@ -358,10 +358,10 @@ BOOL CollisionMesh::load(const char* name) {
 }
 #pragma c99 reset
 
-void CollisionMesh::transform(const MtxFx43* m, const MtxFx43* keep) {
+void CollisionMesh::transform(const MtxFx43* matrix, const MtxFx43* keep) {
     u32 n = vertices.size();
     for (u32 i = 0; i < n; i++) {
-        MTX_MultVec43(&vertices[i], m, &vertices[i]);
+        MTX_MultVec43(&vertices[i], matrix, &vertices[i]);
     }
     func_0206b108();
     recomputeNormals();
@@ -369,7 +369,7 @@ void CollisionMesh::transform(const MtxFx43* m, const MtxFx43* keep) {
     hasQueryTransform = 1;
 }
 
-void CollisionMesh::transformFromOriginal(const MtxFx43* m, const MtxFx43* keep) {
+void CollisionMesh::transformFromOriginal(const MtxFx43* matrix, const MtxFx43* keep) {
     u32 n = vertices.size();
     if (originalVertices.size() != 0) {
         vertices.clear();
@@ -382,7 +382,7 @@ void CollisionMesh::transformFromOriginal(const MtxFx43* m, const MtxFx43* keep)
             originalVertices.push_back(vertices[i]);
         }
     }
-    transform(m, keep);
+    transform(matrix, keep);
 }
 
 void CollisionMesh::recomputeNormals() {
@@ -412,10 +412,10 @@ void CollisionMesh::recomputeNormals() {
     }
 }
 
-BOOL CollisionMesh::loadMaterials(const u16* hdr, FileStream* f) {
+BOOL CollisionMesh::loadMaterials(const u16* hdr, FileStream* file) {
     if (hdr[3] != 0) {
         triangleSurfaces.resize(hdr[2]);
-        if (f->read(&triangleSurfaces[0], hdr[2] * 2)) {
+        if (file->read(&triangleSurfaces[0], hdr[2] * 2)) {
             std::string name;
             std::string values;
             materials.resize(hdr[3]);
@@ -424,16 +424,16 @@ BOOL CollisionMesh::loadMaterials(const u16* hdr, FileStream* f) {
                 m.properties = new MaterialProperties();
                 MaterialProperties* t = m.properties.ptr;
                 u16 nlen;
-                f->read(&nlen, 2);
+                file->read(&nlen, 2);
                 name.resize(nlen);
                 if (nlen != 0) {
-                    f->read(&name.at(0), nlen);
+                    file->read(&name.at(0), nlen);
                 }
                 u16 vlen;
-                f->read(&vlen, 2);
+                file->read(&vlen, 2);
                 values.resize(vlen);
                 if (vlen != 0) {
-                    f->read(&values.at(0), vlen);
+                    file->read(&values.at(0), vlen);
                 }
                 m.name.assign(name.c_str());
                 parseMaterialValues(t, values.c_str());
@@ -446,10 +446,10 @@ BOOL CollisionMesh::loadMaterials(const u16* hdr, FileStream* f) {
 
 #pragma auto_inline off
 // REVISIT: the pragma stands for whatever kept these small functions out of line in the original.
-int MaterialProperties::findFloat(const Unk_02069814_Id& k, const MaterialFloats& v) {
-    u32 n = v.size();
+int MaterialProperties::findFloat(const Unk_02069814_Id& name, const MaterialFloats& properties) {
+    u32 n = properties.size();
     for (u32 i = 0; i < n; i++) {
-        if (v[i].name == k) {
+        if (properties[i].name == name) {
             return i;
         }
     }
@@ -457,39 +457,39 @@ int MaterialProperties::findFloat(const Unk_02069814_Id& k, const MaterialFloats
 }
 
 // EVIDENCE: parseMaterialValues' helpers on a property vector, by their bodies: propertyCount its size,
-//   resizeProperties resize, propertyAt &v[i], assignString s = p (copyChars, inline: n characters of s). Each
+//   resizeProperties resize, propertyAt &properties[i], assignString s = p (copyChars, inline: n characters of s). Each
 //   one's old name is on its first definition.
-static u32 propertyCount(const MaterialFloats& v) { return v.size(); }  // Was Unk_size.
-static void resizeProperties(MaterialFloats& v, u32 n) { v.resize(n); }  // Was Unk_resize.
-static MaterialProperty<fx32>* propertyAt(MaterialFloats& v, u32 i) { return &v[i]; }  // Was Unk_at.
+static u32 propertyCount(const MaterialFloats& properties) { return properties.size(); }  // Was Unk_size.
+static void resizeProperties(MaterialFloats& properties, u32 count) { properties.resize(count); }  // Was Unk_resize.
+static MaterialProperty<fx32>* propertyAt(MaterialFloats& properties, u32 i) { return &properties[i]; }  // Was Unk_at.
 
-int MaterialProperties::findBool(const Unk_02069814_Id& k, const MaterialBools& v) {
-    u32 n = v.size();
+int MaterialProperties::findBool(const Unk_02069814_Id& name, const MaterialBools& properties) {
+    u32 n = properties.size();
     for (u32 i = 0; i < n; i++) {
-        if (v[i].name == k) {
+        if (properties[i].name == name) {
             return i;
         }
     }
     return -1;
 }
 
-static u32 propertyCount(const MaterialBools& v) { return v.size(); }
-static void resizeProperties(MaterialBools& v, u32 n) { v.resize(n); }
-static MaterialProperty<u8>* propertyAt(MaterialBools& v, u32 i) { return &v[i]; }
+static u32 propertyCount(const MaterialBools& properties) { return properties.size(); }
+static void resizeProperties(MaterialBools& properties, u32 count) { properties.resize(count); }
+static MaterialProperty<u8>* propertyAt(MaterialBools& properties, u32 i) { return &properties[i]; }
 
-int MaterialProperties::findString(const Unk_02069814_Id& k, const MaterialStrings& v) {
-    u32 n = v.size();
+int MaterialProperties::findString(const Unk_02069814_Id& name, const MaterialStrings& properties) {
+    u32 n = properties.size();
     for (u32 i = 0; i < n; i++) {
-        if (v[i].name == k) {
+        if (properties[i].name == name) {
             return i;
         }
     }
     return -1;
 }
 
-static u32 propertyCount(const MaterialStrings& v) { return v.size(); }
-static void resizeProperties(MaterialStrings& v, u32 n) { v.resize(n); }
-static MaterialProperty<std::string>* propertyAt(MaterialStrings& v, u32 i) { return &v[i]; }
+static u32 propertyCount(const MaterialStrings& properties) { return properties.size(); }
+static void resizeProperties(MaterialStrings& properties, u32 count) { properties.resize(count); }
+static MaterialProperty<std::string>* propertyAt(MaterialStrings& properties, u32 i) { return &properties[i]; }
 static void assignString(std::string& s, const char* p) { s = p; }  // Was Unk_assign.
 #pragma auto_inline reset
 
@@ -498,7 +498,7 @@ static inline void copyChars(std::string& d, const char* s, u32 n) {  // Was Unk
     d.resize(n);
 }
 
-void CollisionMesh::parseMaterialValues(MaterialProperties* t, const char* str) {
+void CollisionMesh::parseMaterialValues(MaterialProperties* properties, const char* str) {
     const char* s = str;
     std::string type;
     std::string name;
@@ -521,60 +521,60 @@ void CollisionMesh::parseMaterialValues(MaterialProperties* t, const char* str) 
         if (type.compare("float") == 0) {
             Unk_02069814_Id k(name.c_str());
             fx32 v = (fx32)(atof(value.c_str()) * 4096.0 + 0.5);
-            int i = t->findFloat(k, t->floats);
+            int i = properties->findFloat(k, properties->floats);
             if (i < 0) {
-                i = propertyCount(t->floats);
-                resizeProperties(t->floats, i + 1);
-                propertyAt(t->floats, i)->name = k;
+                i = propertyCount(properties->floats);
+                resizeProperties(properties->floats, i + 1);
+                propertyAt(properties->floats, i)->name = k;
             }
-            propertyAt(t->floats, i)->value = v;
+            propertyAt(properties->floats, i)->value = v;
         } else if (type.compare("bool") == 0) {
             Unk_02069814_Id k(name.c_str());
             bool b = value.compare("true") == 0;
-            int i = t->findBool(k, t->bools);
+            int i = properties->findBool(k, properties->bools);
             if (i < 0) {
-                i = propertyCount(t->bools);
-                resizeProperties(t->bools, i + 1);
-                propertyAt(t->bools, i)->name = k;
+                i = propertyCount(properties->bools);
+                resizeProperties(properties->bools, i + 1);
+                propertyAt(properties->bools, i)->name = k;
             }
-            propertyAt(t->bools, i)->value = b;
+            propertyAt(properties->bools, i)->value = b;
         } else if (type.compare("string") == 0) {
             Unk_02069814_Id k(name.c_str());
             const char* v = value.c_str();
-            int i = t->findString(k, t->strings);
+            int i = properties->findString(k, properties->strings);
             if (i < 0) {
-                i = propertyCount(t->strings);
-                resizeProperties(t->strings, i + 1);
-                propertyAt(t->strings, i)->name = k;
+                i = propertyCount(properties->strings);
+                resizeProperties(properties->strings, i + 1);
+                propertyAt(properties->strings, i)->name = k;
             }
-            assignString(propertyAt(t->strings, i)->value, v);
+            assignString(propertyAt(properties->strings, i)->value, v);
         }
     }
 }
 
 // EVIDENCE: links gridInsertTriangle at the head of the cell's list (a new GridCellLink). Was func_02069be4.
-static BOOL addTriangleToCell(u32* cell, CollisionMesh* o);
+static BOOL addTriangleToCell(u32* cell, CollisionMesh* mesh);
 
 void CollisionMesh::buildGrid(const u32* dims) {
     u32 n = vertices.size();
     CollisionVertex min = vertices[0];
     CollisionVertex max = vertices[0];
     for (u32 i = 1; i < n; i++) {
-        VecFx32& v = vertices[i];
-        if (v.x < min.x) {
-            min.x = v.x;
-        } else if (v.x > max.x) {
-            max.x = v.x;
+        VecFx32& vertex = vertices[i];
+        if (vertex.x < min.x) {
+            min.x = vertex.x;
+        } else if (vertex.x > max.x) {
+            max.x = vertex.x;
         }
-        if (v.y < min.y) {
-            min.y = v.y;
-        } else if (v.y > max.y) {
-            max.y = v.y;
+        if (vertex.y < min.y) {
+            min.y = vertex.y;
+        } else if (vertex.y > max.y) {
+            max.y = vertex.y;
         }
-        if (v.z < min.z) {
-            min.z = v.z;
-        } else if (v.z > max.z) {
-            max.z = v.z;
+        if (vertex.z < min.z) {
+            min.z = vertex.z;
+        } else if (vertex.z > max.z) {
+            max.z = vertex.z;
         }
     }
     CollisionVertex size = max - min;
@@ -655,46 +655,46 @@ void CollisionMesh::buildGrid(const u32* dims) {
 // REVISIT: the ROM calls this from buildGrid (and passes no pointer to it), so something kept it out of line;
 // the pragma stands for it.
 #pragma auto_inline off
-static BOOL addTriangleToCell(u32* cell, CollisionMesh* o) {
-    u16 k = (u16)o->cellLinks.size();
-    o->cellLinks.resize(k + 1);
+static BOOL addTriangleToCell(u32* cell, CollisionMesh* mesh) {
+    u16 k = (u16)mesh->cellLinks.size();
+    mesh->cellLinks.resize(k + 1);
     // REVISIT: the index in separate statements, only so that the compiler does not factor nx out (as the ROM).
-    u32 nx = o->grid.cellCount[0];
+    u32 nx = mesh->grid.cellCount[0];
     u32 c = cell[0];
     u32 i = cell[1] * nx;
-    i += cell[2] * (nx * o->grid.cellCount[1]);
+    i += cell[2] * (nx * mesh->grid.cellCount[1]);
     c += i;
-    GridCellLink& l = o->cellLinks[k];
+    GridCellLink& l = mesh->cellLinks[k];
     l.triangle = gridInsertTriangle;
-    l.next = o->cells[c];
-    o->cells[c] = k;
+    l.next = mesh->cells[c];
+    mesh->cells[c] = k;
     return TRUE;
 }
 #pragma auto_inline reset
 
-static BOOL collectCellTriangles(u32* cell, CollisionMesh* o) {
-    u32* d = o->grid.cellCount;
+static BOOL collectCellTriangles(u32* cell, CollisionMesh* mesh) {
+    u32* d = mesh->grid.cellCount;
     if (cell[0] < d[0] && cell[1] < d[1] && cell[2] < d[2]) {
         // REVISIT: the cells' pointer moved by the index and the index in separate statements, only for the ROM's
         // order (the pointer read first, nx not factored out).
-        u16* cells = o->cells;
+        u16* cells = mesh->cells;
         u32 c = cell[0];
-        u32 i = cell[1] * o->grid.cellCount[0];
-        i += cell[2] * (o->grid.cellCount[0] * o->grid.cellCount[1]);
+        u32 i = cell[1] * mesh->grid.cellCount[0];
+        i += cell[2] * (mesh->grid.cellCount[0] * mesh->grid.cellCount[1]);
         c += i;
         cells += c;
         u32 e = *cells;
-        u32 n = o->queryResult->size();
+        u32 n = mesh->queryResult->size();
         while (e != 0xffff) {
-            GridCellLink* l = &o->cellLinks[e];
+            GridCellLink* l = &mesh->cellLinks[e];
             u32 i;
             for (i = 0; i < n; i++) {
-                if (l->triangle == (*o->queryResult)[i]) {
+                if (l->triangle == (*mesh->queryResult)[i]) {
                     break;
                 }
             }
             if (i >= n) {
-                o->queryResult->push_back(l->triangle);
+                mesh->queryResult->push_back(l->triangle);
                 n++;
             }
             e = l->next;
@@ -803,42 +803,42 @@ extern "C" void collisionMeshQueryBox(CollisionMesh* self, const VecFx32* lo_, c
         c1[1] = b.y >> FX32_SHIFT;
         c1[2] = b.z >> FX32_SHIFT;
         u32 n = out->size();
-        s32* d = (s32*)self->grid.cellCount;
+        s32* cellCount = (s32*)self->grid.cellCount;
         if (c0[0] < 0) {
             c0[0] = 0;
         }
-        if (c0[0] >= d[0]) {
-            c0[0] = d[0] - 1;
+        if (c0[0] >= cellCount[0]) {
+            c0[0] = cellCount[0] - 1;
         }
         if (c0[1] < 0) {
             c0[1] = 0;
         }
-        if (c0[1] >= d[1]) {
-            c0[1] = d[1] - 1;
+        if (c0[1] >= cellCount[1]) {
+            c0[1] = cellCount[1] - 1;
         }
         if (c0[2] < 0) {
             c0[2] = 0;
         }
-        if (c0[2] >= d[2]) {
-            c0[2] = d[2] - 1;
+        if (c0[2] >= cellCount[2]) {
+            c0[2] = cellCount[2] - 1;
         }
         if (c1[0] < 0) {
             c1[0] = 0;
         }
-        if (c1[0] >= d[0]) {
-            c1[0] = d[0] - 1;
+        if (c1[0] >= cellCount[0]) {
+            c1[0] = cellCount[0] - 1;
         }
         if (c1[1] < 0) {
             c1[1] = 0;
         }
-        if (c1[1] >= d[1]) {
-            c1[1] = d[1] - 1;
+        if (c1[1] >= cellCount[1]) {
+            c1[1] = cellCount[1] - 1;
         }
         if (c1[2] < 0) {
             c1[2] = 0;
         }
-        if (c1[2] >= d[2]) {
-            c1[2] = d[2] - 1;
+        if (c1[2] >= cellCount[2]) {
+            c1[2] = cellCount[2] - 1;
         }
         for (; c0[1] <= c1[1]; c0[1]++) {
             for (s32 x = c0[0]; x <= c1[0]; x++) {
@@ -852,20 +852,20 @@ extern "C" void collisionMeshQueryBox(CollisionMesh* self, const VecFx32* lo_, c
                         u32 k = x;
                         k += i;
                         cells += k;
-                        u32 e = *cells;
-                        while (e != 0xffff) {
-                            GridCellLink* l = &self->cellLinks[e];
+                        u32 linkIndex = *cells;
+                        while (linkIndex != 0xffff) {
+                            GridCellLink* link = &self->cellLinks[linkIndex];
                             u32 j;
                             for (j = 0; j < n; j++) {
-                                if (l->triangle == (*out)[j]) {
+                                if (link->triangle == (*out)[j]) {
                                     break;
                                 }
                             }
                             if (j >= n) {
-                                out->push_back(l->triangle);
+                                out->push_back(link->triangle);
                                 n++;
                             }
-                            e = l->next;
+                            linkIndex = link->next;
                         }
                     }
                 }

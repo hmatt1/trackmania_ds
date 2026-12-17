@@ -185,7 +185,7 @@ struct MenuScreen : GameState {
     virtual void vf13() {}
     virtual void onOtherResult(s32 r) {}
 #endif
-    virtual void makeItems(MenuItems* items, MenuItemLayout* p) = 0;
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout) = 0;
     virtual void makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual void chooseItem(u32 menuItemIndex);
 #ifndef UNK_020BB914_OWN

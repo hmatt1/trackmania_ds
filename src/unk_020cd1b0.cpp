@@ -94,7 +94,7 @@ struct OverwriteQueryScreen : MenuScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual BOOL onItemChosen(u32 itemIndex);
-    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
@@ -221,13 +221,13 @@ void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
     }
 }
 
-void OverwriteQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    p->shownCount = 2;
-    p->firstY = 0x3b000;
-    p->itemStep = 0x1a000;
-    p->backScreen = prevScreen;
-    p->hasBack = 1;
-    p->backFade = 2;
+void OverwriteQueryScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
+    layout->shownCount = 2;
+    layout->firstY = 0x3b000;
+    layout->itemStep = 0x1a000;
+    layout->backScreen = prevScreen;
+    layout->hasBack = 1;
+    layout->backFade = 2;
     items->push_back(MenuItem("CustomDataDeleteButton", 0x51, 2, 0));
     items->push_back(MenuItem("CustomDataOverwriteButton", confirmOverwrite ? 0x51 : 0x98, 2, 0));
 }

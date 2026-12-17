@@ -57,7 +57,7 @@ struct MultiplayerMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
 };
 
 MultiplayerMenuScreen::MultiplayerMenuScreen() : FrontEndMenuScreen(0x34) {}
@@ -73,7 +73,7 @@ void MultiplayerMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> it
     titleMenu_.ptr->addNode(toNodePtr(title.ptr));
 }
 
-void MultiplayerMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+void MultiplayerMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
     items->push_back(FrontEndMenuItem("ButtonHotseat", 0x39, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ButtonMultiCardPlay", 0x36, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ButtonSingleCardPlay", 0x35, 0, 0, 0, 0));
@@ -84,13 +84,13 @@ void MultiplayerMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
     v->x = 0x5000;
     v->y = 0x2000;
     (*items)[2].sprite = 1;
-    p->backScreen = 5;
-    p->hasBack = 1;
-    p->backFade = 0;
-    p->shownCount = 4;
-    p->firstY = FX32_CONST(7);
-    p->itemStep = FX32_CONST(26);
-    p->wraps = 1;
+    layout->backScreen = 5;
+    layout->hasBack = 1;
+    layout->backFade = 0;
+    layout->shownCount = 4;
+    layout->firstY = FX32_CONST(7);
+    layout->itemStep = FX32_CONST(26);
+    layout->wraps = 1;
 }
 
 BOOL MultiplayerMenuScreen::onItemChosen(int itemIndex) {

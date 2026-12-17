@@ -167,30 +167,30 @@ void networkPlayerUpdate(NetworkPlayer* self, u32 n) {
     } else {
         self->waiting = 0;
     }
-    NetworkPlayerState* e = &self->states[self->slot];
-    if (e->received) {
+    NetworkPlayerState* state = &self->states[self->slot];
+    if (state->received) {
         MtxFx43 m;
-        if (!e->newRows) {
+        if (!state->newRows) {
             MI_CpuCopyFast(getPlayerCarMatrix(self), &m, sizeof(MtxFx43));
         } else {
-            m.m[1][0] = e->row1X;
-            m.m[1][1] = e->row1Y;
-            m.m[1][2] = e->row1Z;
-            m.m[2][0] = e->row2X;
-            m.m[2][1] = e->row2Y;
-            m.m[2][2] = e->row2Z;
+            m.m[1][0] = state->row1X;
+            m.m[1][1] = state->row1Y;
+            m.m[1][2] = state->row1Z;
+            m.m[2][0] = state->row2X;
+            m.m[2][1] = state->row2Y;
+            m.m[2][2] = state->row2Z;
             m.m[0][0] = (m.m[1][1] * m.m[2][2] - m.m[1][2] * m.m[2][1] + 0x800) >> FX32_SHIFT;
             m.m[0][1] = (m.m[1][2] * m.m[2][0] - m.m[1][0] * m.m[2][2] + 0x800) >> FX32_SHIFT;
             m.m[0][2] = (m.m[1][0] * m.m[2][1] - m.m[1][1] * m.m[2][0] + 0x800) >> FX32_SHIFT;
         }
-        m.m[3][0] = e->posX;
-        m.m[3][1] = e->posY;
-        m.m[3][2] = e->posZ;
+        m.m[3][0] = state->posX;
+        m.m[3][1] = state->posY;
+        m.m[3][2] = state->posZ;
         PlayerCar* car = self->car;
-        const VecFx32& c = *(const VecFx32*)car->matrix.m[3];
-        fx32 cx = c.x;
-        fx32 cy = c.y;
-        fx32 cz = c.z;
+        const VecFx32& carPos = *(const VecFx32*)car->matrix.m[3];
+        fx32 cx = carPos.x;
+        fx32 cy = carPos.y;
+        fx32 cz = carPos.z;
         FxVec3 d;
         d.x = m.m[3][0] - cx;
         d.y = m.m[3][1] - cy;
@@ -217,16 +217,16 @@ void networkPlayerUpdate(NetworkPlayer* self, u32 n) {
         self->smoothing.y = py - cy;
         self->smoothing.z = pz - cz;
         self->placeCar(&m);
-        if (e->newRows) {
-            playerCarSetBrakeLights(car, ((e->flags >> 27) & 1) != 0);
-            playerCarSetReverseLights(car, ((e->flags >> 28) & 1) != 0);
-            self->wheelStep = ((e->flags >> 8) & 0x7f) << 4;
+        if (state->newRows) {
+            playerCarSetBrakeLights(car, ((state->flags >> 27) & 1) != 0);
+            playerCarSetReverseLights(car, ((state->flags >> 28) & 1) != 0);
+            self->wheelStep = ((state->flags >> 8) & 0x7f) << 4;
             if (self->wheelStep & 0x400) {
                 self->wheelStep |= 0xfffff800;
             }
         }
-        e->received = 0;
-        e->newRows = 0;
+        state->received = 0;
+        state->newRows = 0;
     } else if (!self->waiting) {
         fx32 k[7] = {FX32_CONST(1.0 / 1), FX32_CONST(1.0 / 2), FX32_CONST(1.0 / 3), FX32_CONST(1.0 / 4),
                      FX32_CONST(1.0 / 5), FX32_CONST(1.0 / 6), FX32_CONST(1.0 / 7)};
@@ -244,10 +244,10 @@ void networkPlayerUpdate(NetworkPlayer* self, u32 n) {
                 m.m[3][0] = x;
                 m.m[3][1] = y;
                 m.m[3][2] = z;
-                const VecFx32& c = *(const VecFx32*)car->matrix.m[3];
-                fx32 cx = c.x;
-                fx32 cy = c.y;
-                fx32 cz = c.z;
+                const VecFx32& carPos = *(const VecFx32*)car->matrix.m[3];
+                fx32 cx = carPos.x;
+                fx32 cy = carPos.y;
+                fx32 cz = carPos.z;
                 fx32 ox = self->smoothing.x;
                 fx32 oy = self->smoothing.y;
                 fx32 oz = self->smoothing.z;

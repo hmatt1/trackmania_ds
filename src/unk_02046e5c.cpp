@@ -81,7 +81,7 @@ extern u32 mainObjPaletteState;
 extern s32 loadingPaletteLevel;
 
 void beginOamFrame(void);
-void flushOam(int a);
+void flushOam(int waitForVBlank);
 void hblankHandler(void);
 int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, u32 camera, BOOL a);
 void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v);
@@ -95,7 +95,7 @@ void updateTileMap(Visual2dTileMapContext* self);
 void drawDebugShapes(void);
 int heapFreeBytes(void);
 u8* toUpperLatin1(char* str);
-void setTileMapColor(Visual2dTileMapContext* self, u8 i, u16 v);
+void setTileMapColor(Visual2dTileMapContext* self, u8 colorIndex, u16 color);
 
 int bitmapBgGetPixel(Visual2dTileMapContextExtended* self, int x, int y);
 void bitmapBgSetColor(Visual2dTileMapContextExtended* self, u32 paletteIndex, u32 color);
@@ -103,7 +103,7 @@ void bitmapBgSetPixel(Visual2dTileMapContextExtended* self, int x, int y, u32 a)
 void bitmapBgClear(Visual2dTileMapContextExtended* self);
 void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Visual2dSpriteContextFast* q, u32 pos, u32 pal);
 void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteContextFast* b, u32 pos, u8 id);
-void getFirstVramTransfer(s32* a, s32* b, s32* c);
+void getFirstVramTransfer(s32* src, s32* dst, s32* size);
 
 void func_02077290(int a);
 void objVramRelease(ObjVramAllocator* self);
@@ -433,31 +433,31 @@ BOOL GraphicsManager::initialize() {
         fog[i] = (i * 16) | ((i * 16 + 4) << 8) | ((i * 16 + 8) << 16) | ((i * 16 + 12) << 24);
     }
     G3X_SetFogTable(fog);
-    FxColor c0(0, 0, 0, 0);
-    setClearColor(&c0);
+    FxColor clearColor(0, 0, 0, 0);
+    setClearColor(&clearColor);
     {
-        VecFx32 d;
-        FxColor c(FX32_ONE, FX32_ONE, FX32_ONE, FX32_ONE);
-        VEC_Set(&d, -0x93d, -0x93d, -0x93d);
-        setLight(0, &d, &c);
+        VecFx32 direction;
+        FxColor color(FX32_ONE, FX32_ONE, FX32_ONE, FX32_ONE);
+        VEC_Set(&direction, -0x93d, -0x93d, -0x93d);
+        setLight(0, &direction, &color);
     }
     {
-        VecFx32 d;
-        FxColor c(0x666, 0x666, 0x666, FX32_ONE);
-        VEC_Set(&d, 0x93d, 0x93d, 0x93d);
-        setLight(1, &d, &c);
+        VecFx32 direction;
+        FxColor color(0x666, 0x666, 0x666, FX32_ONE);
+        VEC_Set(&direction, 0x93d, 0x93d, 0x93d);
+        setLight(1, &direction, &color);
     }
     {
-        VecFx32 d;
-        FxColor c(0x19a, 0x19a, 0x19a, FX32_ONE);
-        VEC_Set(&d, 0, -FX32_ONE, 0);
-        setLight(2, &d, &c);
+        VecFx32 direction;
+        FxColor color(0x19a, 0x19a, 0x19a, FX32_ONE);
+        VEC_Set(&direction, 0, -FX32_ONE, 0);
+        setLight(2, &direction, &color);
     }
     {
-        VecFx32 d;
-        FxColor c(0x19a, 0x19a, 0x19a, FX32_ONE);
-        VEC_Set(&d, 0, 0xfff, 0);
-        setLight(3, &d, &c);
+        VecFx32 direction;
+        FxColor color(0x19a, 0x19a, 0x19a, FX32_ONE);
+        VEC_Set(&direction, 0, 0xfff, 0);
+        setLight(3, &direction, &color);
     }
     setDisplayMode(1);
     G3_SwapBuffers(GX_SORTMODE_AUTO, GX_BUFFERMODE_W);
@@ -533,17 +533,17 @@ void drawDebugRect(GXRgb color, int x, int y, int w, int h) {
 // REVISIT: stand-in. Which original functions created these temporaries first is not known (unused functions of
 // this object the link removed, most likely). Try the overlays' callers of the tables' functions; when found,
 // replace this and re-check .data 0x020dd440..0x020dd460.
-void func_tables_standin(const NameId<GraphicsNames>& a, const NameId<AnimNames>& b,
-                         const NameId<MapNames>& c, const NameId<SpriteNames>& d) {
-    ResourceTable<SpritePaletteTable>::Single::getInstance()->get(d, 0);
-    ResourceTable<SpriteCellTable>::Single::getInstance()->get(d, 0);
-    ResourceTable<MapCharTable>::Single::getInstance()->get(c, 0);
-    ResourceTable<MapPaletteTable>::Single::getInstance()->get(c, 0);
-    ResourceTable<ModelTable>::Single::getInstance()->get(a, 0);
-    ResourceTable<SpriteCharTable>::Single::getInstance()->get(d, 0);
-    ResourceTable<MapScreenTable>::Single::getInstance()->get(c, 0);
-    ResourceTable<AnimTable>::Single::getInstance()->get(b, 0);
-    ResourceTable<PvsTable>::Single::getInstance()->get(a, 0);
+void func_tables_standin(const NameId<GraphicsNames>& modelName, const NameId<AnimNames>& animName,
+                         const NameId<MapNames>& mapName, const NameId<SpriteNames>& spriteName) {
+    ResourceTable<SpritePaletteTable>::Single::getInstance()->get(spriteName, 0);
+    ResourceTable<SpriteCellTable>::Single::getInstance()->get(spriteName, 0);
+    ResourceTable<MapCharTable>::Single::getInstance()->get(mapName, 0);
+    ResourceTable<MapPaletteTable>::Single::getInstance()->get(mapName, 0);
+    ResourceTable<ModelTable>::Single::getInstance()->get(modelName, 0);
+    ResourceTable<SpriteCharTable>::Single::getInstance()->get(spriteName, 0);
+    ResourceTable<MapScreenTable>::Single::getInstance()->get(mapName, 0);
+    ResourceTable<AnimTable>::Single::getInstance()->get(animName, 0);
+    ResourceTable<PvsTable>::Single::getInstance()->get(modelName, 0);
 }
 
 void GraphicsManager::drawPerfBars() {
@@ -600,13 +600,13 @@ RefPtr<Visual3dChainView> Visual3dChainView::getNext() { return next; }
 
 #include <nitro/code32.h>
 
-BOOL GraphicsManager::worldToScreen(u32 a, const VecFx32* pWorld, int* px, int* py) {
-    setupCamera((Camera*)a, 0);
+BOOL GraphicsManager::worldToScreen(u32 camera, const VecFx32* pWorld, int* px, int* py) {
+    setupCamera((Camera*)camera, 0);
     return NNS_G3dWorldPosToScrPos(pWorld, px, py) == 0;
 }
 
-BOOL GraphicsManager::screenToWorldLine(u32 a, int px, int py, VecFx32* pNear, VecFx32* pFar) {
-    setupCamera((Camera*)a, 0);
+BOOL GraphicsManager::screenToWorldLine(u32 camera, int px, int py, VecFx32* pNear, VecFx32* pFar) {
+    setupCamera((Camera*)camera, 0);
     return NNS_G3dScrPosToWorldLine(px, py, pNear, pFar) == 0;
 }
 
@@ -618,18 +618,18 @@ BOOL GraphicsManager::screenToWorldLine(u32 a, int px, int py, VecFx32* pNear, V
 // makes the copies of the small functions (size, capacity, the pointer's members, ...) and keeps strcpy a call.
 
 
-BOOL GraphicsManager::modelExists(const NameId<GraphicsNames>& k) {
-    if (ResourceTable<ModelTable>::func_0204d050_a(k)) {
+BOOL GraphicsManager::modelExists(const NameId<GraphicsNames>& name) {
+    if (ResourceTable<ModelTable>::func_0204d050_a(name)) {
         return TRUE;
     }
-    ResourceTable<ModelTable>::release(k);
+    ResourceTable<ModelTable>::release(name);
     char path[256];
     // Through a pointer: strcpy with the literal itself is expanded inline, the ROM calls it.
     // REVISIT: the pointer is only there to keep strcpy a call. The original may have had the directory
     // elsewhere (a constant, a macro, a member) or used another copy function.
     const char* const dir = "graphics/";
     strcpy(path, dir);
-    strcat(path, const_cast<NameId<GraphicsNames>&>(k).c_str());
+    strcat(path, const_cast<NameId<GraphicsNames>&>(name).c_str());
     strcat(path, ".pvs");
     if (fileSystem->exists(path)) {
         return TRUE;
@@ -639,33 +639,33 @@ BOOL GraphicsManager::modelExists(const NameId<GraphicsNames>& k) {
     return fileSystem->exists(path);
 }
 
-BOOL GraphicsManager::animExists(const NameId<AnimNames>& k) {
-    if (ResourceTable<AnimTable>::func_0204d050_a(k)) {
+BOOL GraphicsManager::animExists(const NameId<AnimNames>& name) {
+    if (ResourceTable<AnimTable>::func_0204d050_a(name)) {
         return TRUE;
     }
-    ResourceTable<AnimTable>::release(k);
+    ResourceTable<AnimTable>::release(name);
     char path[256];
     // Through a pointer: strcpy with the literal itself is expanded inline, the ROM calls it.
     // REVISIT: the pointer is only there to keep strcpy a call. The original may have had the directory
     // elsewhere (a constant, a macro, a member) or used another copy function.
     const char* const dir = "graphics/";
     strcpy(path, dir);
-    strcat(path, const_cast<NameId<AnimNames>&>(k).c_str());
+    strcat(path, const_cast<NameId<AnimNames>&>(name).c_str());
     strcat(path, ".nsbca");
     return fileSystem->exists(path);
 }
 
-void GraphicsManager::loadModel(const NameId<GraphicsNames>& k, BOOL flag) {
-    ResourceTable<PvsTable>::Single::getInstance()->get(k, 0);
-    ResourceTable<ModelTable>::Single::getInstance()->get(k, flag ? true : false);
+void GraphicsManager::loadModel(const NameId<GraphicsNames>& name, BOOL flag) {
+    ResourceTable<PvsTable>::Single::getInstance()->get(name, 0);
+    ResourceTable<ModelTable>::Single::getInstance()->get(name, flag ? true : false);
 }
 
-void GraphicsManager::loadAnim(const NameId<AnimNames>& k) {
-    ResourceTable<AnimTable>::Single::getInstance()->get(k, 0);
+void GraphicsManager::loadAnim(const NameId<AnimNames>& name) {
+    ResourceTable<AnimTable>::Single::getInstance()->get(name, 0);
 }
 
-void GraphicsManager::loadPvsModels(const NameId<GraphicsNames>& k) {
-    ResourceTable<PvsTable>::Handle h = ResourceTable<PvsTable>::Single::getInstance()->get(k, 0);
+void GraphicsManager::loadPvsModels(const NameId<GraphicsNames>& name) {
+    ResourceTable<PvsTable>::Handle h = ResourceTable<PvsTable>::Single::getInstance()->get(name, 0);
     BOOL ok = FALSE;
     if (h.p.ptr != 0 && h.p.ptr->loaded != 0) {
         ok = TRUE;
@@ -685,27 +685,27 @@ void GraphicsManager::loadPvsModels(const NameId<GraphicsNames>& k) {
     }
 }
 
-void GraphicsManager::loadMap(const NameId<MapNames>& k, BOOL flag) {
+void GraphicsManager::loadMap(const NameId<MapNames>& name, BOOL flag) {
     if (flag) {
-        ResourceTable<MapPaletteTable>::Single::getInstance()->get(k, 0);
+        ResourceTable<MapPaletteTable>::Single::getInstance()->get(name, 0);
     }
-    ResourceTable<MapScreenTable>::Single::getInstance()->get(k, 0);
-    ResourceTable<MapCharTable>::Single::getInstance()->get(k, 0);
+    ResourceTable<MapScreenTable>::Single::getInstance()->get(name, 0);
+    ResourceTable<MapCharTable>::Single::getInstance()->get(name, 0);
 }
 
-void GraphicsManager::loadSpritePalette(const NameId<SpriteNames>& k) {
-    ResourceTable<SpritePaletteTable>::Single::getInstance()->get(k, 0);
+void GraphicsManager::loadSpritePalette(const NameId<SpriteNames>& name) {
+    ResourceTable<SpritePaletteTable>::Single::getInstance()->get(name, 0);
 }
 
 // ======== 0x0204bde8 .. 0x0204ab30 ========
 
-void GraphicsManager::loadSprite(const NameId<SpriteNames>& k) {
-    ResourceTable<SpriteCellTable>::Single::getInstance()->get(k, 0);
-    ResourceTable<SpriteCharTable>::Single::getInstance()->get(k, 0);
+void GraphicsManager::loadSprite(const NameId<SpriteNames>& name) {
+    ResourceTable<SpriteCellTable>::Single::getInstance()->get(name, 0);
+    ResourceTable<SpriteCharTable>::Single::getInstance()->get(name, 0);
 }
 
-void GraphicsManager::releaseModel(const NameId<GraphicsNames>& k) {
-    ResourceTable<PvsTable>::Handle h = ResourceTable<PvsTable>::Single::getInstance()->get(k, 0);
+void GraphicsManager::releaseModel(const NameId<GraphicsNames>& name) {
+    ResourceTable<PvsTable>::Handle h = ResourceTable<PvsTable>::Single::getInstance()->get(name, 0);
     BOOL ok = FALSE;
     PvsData* o = static_cast<PvsData*>(h.p.ptr);
     if (o != 0 && o->loaded != 0) {
@@ -723,8 +723,8 @@ void GraphicsManager::releaseModel(const NameId<GraphicsNames>& k) {
         }
         h.reset();
     }
-    ResourceTable<ModelTable>::release(k);
-    ResourceTable<PvsTable>::release(k);
+    ResourceTable<ModelTable>::release(name);
+    ResourceTable<PvsTable>::release(name);
 }
 
 void GraphicsManager::releaseAllModels() {
@@ -732,8 +732,8 @@ void GraphicsManager::releaseAllModels() {
     ResourceTable<PvsTable>::releaseAll();
 }
 
-void GraphicsManager::releaseAnim(const NameId<AnimNames>& k) {
-    ResourceTable<AnimTable>::release(k);
+void GraphicsManager::releaseAnim(const NameId<AnimNames>& name) {
+    ResourceTable<AnimTable>::release(name);
 }
 
 void GraphicsManager::releaseAllAnims() {
@@ -754,36 +754,36 @@ void GraphicsManager::releaseAllMaps() {
     ResourceTable<MapCharTable>::releaseAll();
 }
 
-void GraphicsManager::setClearColor(const FxColor* c) {
-    G3X_SetClearColor(GX_RGB(c->r / 0x84, c->g / 0x84, c->b / 0x84), c->a * 31 / 0x1000, 0x7fff,
+void GraphicsManager::setClearColor(const FxColor* color) {
+    G3X_SetClearColor(GX_RGB(color->r / 0x84, color->g / 0x84, color->b / 0x84), color->a * 31 / 0x1000, 0x7fff,
                       63, FALSE);
 }
 
-void GraphicsManager::queueTileMapCopy(u32 x) {
+void GraphicsManager::queueTileMapCopy(u32 context) {
     for (u32* p = &*tileMapCopies.begin(); p != &*tileMapCopies.end(); p++) {
-        if (*p == x) {
+        if (*p == context) {
             return;
         }
     }
-    tileMapCopies.push_back(x);
+    tileMapCopies.push_back(context);
 }
 
-void GraphicsManager::queueAffineMapDraw(u32 x) {
+void GraphicsManager::queueAffineMapDraw(u32 context) {
     for (u32* p = &*affineMapDraws.begin(); p != &*affineMapDraws.end(); p++) {
-        if (*p == x) {
+        if (*p == context) {
             return;
         }
     }
-    affineMapDraws.push_back(x);
+    affineMapDraws.push_back(context);
 }
 
-void GraphicsManager::keepModel(const NameId<GraphicsNames>& k, int b) {
-    ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(k, 0);
+void GraphicsManager::keepModel(const NameId<GraphicsNames>& name, int keepTextureData) {
+    ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(name, 0);
     Resource<GraphicsNames>* o = h.p.ptr;
     if (o != 0 && o != 0 && o->loaded != 0) {
         keptModels.push_back(h);
         modelAcquireTextures(o);
-        if (b == 0) {
+        if (keepTextureData == 0) {
             modelFreeTextureData(o);
         }
     }
@@ -888,8 +888,8 @@ void GraphicsManager::drawFrame() {
     if (layerList == 0) {
         layerList = new LayerList();
     }
-    LayerList* p = layerList;
-    for (std::vector<Layer*>::iterator it = p->layers.begin(); it != p->layers.end(); it++) {
+    LayerList* layers = layerList;
+    for (std::vector<Layer*>::iterator it = layers->layers.begin(); it != layers->layers.end(); it++) {
         Layer* layer = *it;
         if (!layer->unk_2C) {
             continue;
@@ -903,16 +903,16 @@ void GraphicsManager::drawFrame() {
         Visual3dChainView** arr = layerGetVisuals(layer);
         u32 n = layerGetVisualCount(layer);
         for (u32 i = 0; i < n; i++) {
-            Visual3dChainView* e = arr[i];
-            if (e == 0 || e->visualType != 3 || e->visible) {
+            Visual3dChainView* element = arr[i];
+            if (element == 0 || element->visualType != 3 || element->visible) {
                 continue;
             }
-            Visual2dMap* e3 = (Visual2dMap*)e;
-            if (e3->wasVisible != 1) {
+            Visual2dMap* map = (Visual2dMap*)element;
+            if (map->wasVisible != 1) {
                 continue;
             }
-            if (e->context) {
-                u32 bg = e3->bgLayer;
+            if (element->context) {
+                u32 bg = map->bgLayer;
                 if (bg <= 3) {
                     u32 planes = GX_GetVisiblePlane();
                     u32 bit = 1 << bg;
@@ -926,98 +926,98 @@ void GraphicsManager::drawFrame() {
                         GXS_SetVisiblePlane(planes & ~bit);
                     }
                 }
-                if (!e3->affine) {
-                    delete e->context;
-                    e->context = 0;
-                } else if (e->context) {
-                    hideAffineMap((Visual2dTileMapContextAffine*)e->context);
+                if (!map->affine) {
+                    delete element->context;
+                    element->context = 0;
+                } else if (element->context) {
+                    hideAffineMap((Visual2dTileMapContextAffine*)element->context);
                 }
             }
-            e3->wasVisible = e->visible;
+            map->wasVisible = element->visible;
         }
         for (u32 i = 0; i < n; i++) {
-            Visual3dChainView* e = arr[i];
-            if (e == 0) {
+            Visual3dChainView* element = arr[i];
+            if (element == 0) {
                 continue;
             }
-            if (e->visible) {
-                u32 type = e->visualType;
+            if (element->visible) {
+                u32 type = element->visualType;
                 if (type == 1 && displayMode != 7) {
                     int done = 0;
-                    BOOL first = ((Visual3d*)e)->cull;
-                    Visual3dChainView* c = e;
-                    while (c != 0 && done == 0) {
-                        Visual3d* e1 = (Visual3d*)c;
-                        Visual3dContext* obj = (Visual3dContext*)e1->context;
-                        if (obj != 0 && obj->modelId != e1->modelName.id) {
+                    BOOL first = ((Visual3d*)element)->cull;
+                    Visual3dChainView* chain = element;
+                    while (chain != 0 && done == 0) {
+                        Visual3d* visual3d = (Visual3d*)chain;
+                        Visual3dContext* obj = (Visual3dContext*)visual3d->context;
+                        if (obj != 0 && obj->modelId != visual3d->modelName.id) {
                             delete (VisualContext*)obj;
                             obj = 0;
                         }
                         if (obj == 0) {
-                            obj = new (visual3dContextPool) Visual3dContext(e1->modelName, e1);
-                            e1->context = (VisualContext*)obj;
+                            obj = new (visual3dContextPool) Visual3dContext(visual3d->modelName, visual3d);
+                            visual3d->context = (VisualContext*)obj;
                         }
-                        if (c->visible) {
+                        if (chain->visible) {
                             done = drawVisual3dContext(obj, frameCount, currentCamera, !first);
                         }
                         first = FALSE;
-                        c = c->getNext();
+                        chain = chain->getNext();
                     }
                 } else if (type == 4 && displayMode != 7) {
-                    if (((VisualParticleView*)e)->drawImmediately) {
-                        immediateParticle[0] = (u32)e;
+                    if (((VisualParticleView*)element)->drawImmediately) {
+                        immediateParticle[0] = (u32)element;
                         drawVisualParticles(frameCount, &((Camera*)currentCamera)->matrix, &immediateParticle);
                     } else {
                         // REVISIT: deferredParticles is a vector<u32> holding element pointers, and the pun gives the
                         // ROM's code (the element is stored, then passed by address). Its real element type is
                         // probably a pointer; see the std::vector<u32> stand-in in unk_02046e5c.h.
-                        deferredParticles.push_back(*(u32*)&e);
+                        deferredParticles.push_back(*(u32*)&element);
                     }
                 } else if (type == 2) {
-                    Visual2dSprite* o = (Visual2dSprite*)e;
-                    if (o->depth == 0) {
-                        unsortedSprites.push_back(o);
+                    Visual2dSprite* sprite = (Visual2dSprite*)element;
+                    if (sprite->depth == 0) {
+                        unsortedSprites.push_back(sprite);
                     } else {
-                        sortedSprites.push_back(o);
+                        sortedSprites.push_back(sprite);
                     }
                 } else if (type == 3) {
-                    Visual2dMap* e3 = (Visual2dMap*)e;
-                    if (e3->affine) {
-                        Visual2dTileMapContextAffine* q = (Visual2dTileMapContextAffine*)e3->context;
-                        if (q == 0) {
-                            if (!e3->hasScreen) {
+                    Visual2dMap* map = (Visual2dMap*)element;
+                    if (map->affine) {
+                        Visual2dTileMapContextAffine* context = (Visual2dTileMapContextAffine*)map->context;
+                        if (context == 0) {
+                            if (!map->hasScreen) {
                                 continue;
                             }
-                            q = new (affineMapContextPool) Visual2dTileMapContextAffine(&e3->screenName, e3, 0);
-                            e3->context = (VisualContext*)q;
+                            context = new (affineMapContextPool) Visual2dTileMapContextAffine(&map->screenName, map, 0);
+                            map->context = (VisualContext*)context;
                         }
-                        queueAffineMap(q);
+                        queueAffineMap(context);
                     } else {
-                        Visual2dTileMapContext* q = (Visual2dTileMapContext*)e3->context;
-                        if (q == 0) {
-                            if (!e3->hasScreen) {
+                        Visual2dTileMapContext* context = (Visual2dTileMapContext*)map->context;
+                        if (context == 0) {
+                            if (!map->hasScreen) {
                                 continue;
                             }
-                            q = new (mapContextPool) Visual2dTileMapContext(&e3->screenName, e3);
-                            e3->context = (VisualContext*)q;
+                            context = new (mapContextPool) Visual2dTileMapContext(&map->screenName, map);
+                            map->context = (VisualContext*)context;
                         }
-                        updateTileMap(q);
+                        updateTileMap(context);
                     }
                 }
-            } else if (e->visualType == 2) {
-                Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)((Visual2dSprite*)e)->context;
-                if (q != 0 && q->vramOffset != -1) {
-                    q->freeVram();
+            } else if (element->visualType == 2) {
+                Visual2dSpriteContextFast* context = (Visual2dSpriteContextFast*)((Visual2dSprite*)element)->context;
+                if (context != 0 && context->vramOffset != -1) {
+                    context->freeVram();
                 }
             }
         }
         if (sortedSprites.size() != 0 || unsortedSprites.size() != 0) {
             std::sort(sortedSprites.begin(), sortedSprites.end());
             for (int k = 0; k < 2; k++) {
-                std::vector<SpriteSortEntry>& v = k == 0 ? sortedSprites : unsortedSprites;
-                u32 m = v.size();
+                std::vector<SpriteSortEntry>& sprites = k == 0 ? sortedSprites : unsortedSprites;
+                u32 m = sprites.size();
                 for (int j = 0; j < m; j++) {
-                    v[j].sprite->getContext()->drawSprite();
+                    sprites[j].sprite->getContext()->drawSprite();
                 }
             }
             sortedSprites.clear();
@@ -1120,10 +1120,10 @@ struct MirrorMatrix {
 
 #include <nitro/code32.h>
 
-void GraphicsManager::setupCamera(Camera* c, Layer* v) {
-    NNS_G3dGlbPerspectiveW(c->fovSin, c->fovCos, c->aspect, c->nearClip, c->farClip, FX32_ONE);
+void GraphicsManager::setupCamera(Camera* camera, Layer* layer) {
+    NNS_G3dGlbPerspectiveW(camera->fovSin, camera->fovCos, camera->aspect, camera->nearClip, camera->farClip, FX32_ONE);
     MtxFx43 m;
-    MI_CpuCopyFast(&c->matrix, &m, sizeof(MtxFx43));
+    MI_CpuCopyFast(&camera->matrix, &m, sizeof(MtxFx43));
     if (mirrored) {
         static bool s_init;
         static MirrorMatrix s_mirror;
@@ -1143,12 +1143,12 @@ void GraphicsManager::setupCamera(Camera* c, Layer* v) {
     // is not known (a macro or function taking the address as an integer?). docs/tests/lookat_target_reload.cpp
     // has the shapes tried.
     NNS_G3dGlbLookAt(pos, up, (const VecFx32*)(u32)&target);
-    if (v == 0) {
+    if (layer == 0) {
         return;
     }
-    s32 half = c->fov / 2;
-    fx32 dy = v->viewportY2 - v->viewportY1;
-    fx32 dx = v->viewportX2 - v->viewportX1;
+    s32 half = camera->fov / 2;
+    fx32 dy = layer->viewportY2 - layer->viewportY1;
+    fx32 dx = layer->viewportX2 - layer->viewportX1;
     fx32 t = FX_Mul(dy == 0 ? 0 : FX_Div(dx, dy), half);
     MtxFx43 r;
     VecFx32 w[2];
@@ -1162,7 +1162,7 @@ void GraphicsManager::setupCamera(Camera* c, Layer* v) {
     w[1].z = 0;
     MTX_RotY43(&r, FX_SinIdx(Unk_degToIdx(-t)), FX_CosIdx(Unk_degToIdx(-t)));
     MTX_MultVec43(&w[1], &r, &w[1]);
-    MI_CpuCopyFast(&c->matrix, &r, sizeof(MtxFx43));
+    MI_CpuCopyFast(&camera->matrix, &r, sizeof(MtxFx43));
     r._30 = 0;
     r._31 = 0;
     r._32 = 0;
@@ -1170,15 +1170,15 @@ void GraphicsManager::setupCamera(Camera* c, Layer* v) {
     VecFx32* p;
     for (i = 0, p = w; i < 2; i++, p++) {
         MTX_MultVec43(p, &r, p);
-        c->sidePlaneNormals[i] = *p;
+        camera->sidePlaneNormals[i] = *p;
     }
 }
 
 #include <nitro/codereset.h>
 
-void GraphicsManager::setLight(int lightID, const VecFx32* a, const FxColor* b) {
-    NNS_G3dGlbLightVector((GXLightId)lightID, (fx16)a->x, (fx16)a->y, (fx16)a->z);
-    NNS_G3dGlbLightColor((GXLightId)lightID, GX_RGB(b->r / 0x84, b->g / 0x84, b->b / 0x84));
+void GraphicsManager::setLight(int lightID, const VecFx32* direction, const FxColor* color) {
+    NNS_G3dGlbLightVector((GXLightId)lightID, (fx16)direction->x, (fx16)direction->y, (fx16)direction->z);
+    NNS_G3dGlbLightColor((GXLightId)lightID, GX_RGB(color->r / 0x84, color->g / 0x84, color->b / 0x84));
 }
 
 #include <nitro/itcm_end.h>
@@ -2032,12 +2032,12 @@ void GraphicsManager::setLoadingSprites(Visual2dSprite** objs, u32 count, int mo
         G3_SwapBuffers(GX_SORTMODE_MANUAL, GX_BUFFERMODE_W);
         for (u32 i = 0; i < count; i++) {
             if (loadingSprites[i]) {
-                Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)loadingSprites[i]->context;
-                if (q == 0) {
-                    q = new (spriteContextPool) Visual2dSpriteContextFast(&loadingSprites[i]->cellsName, loadingSprites[i]);
+                Visual2dSpriteContextFast* context = (Visual2dSpriteContextFast*)loadingSprites[i]->context;
+                if (context == 0) {
+                    context = new (spriteContextPool) Visual2dSpriteContextFast(&loadingSprites[i]->cellsName, loadingSprites[i]);
                 }
-                loadingSprites[i]->context = (VisualContext*)q;
-                q->drawSprite();
+                loadingSprites[i]->context = (VisualContext*)context;
+                context->drawSprite();
             }
         }
         s32 a = 0;
@@ -2208,8 +2208,8 @@ void GraphicsManager::setLoadingSpriteCell(int loadingSpriteIndex, s32 cell) {
     }
 }
 
-BOOL GraphicsManager::getModelSize(const NameId<GraphicsNames>& k, VecFx32* out) {
-    ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(k, 0);
+BOOL GraphicsManager::getModelSize(const NameId<GraphicsNames>& name, VecFx32* out) {
+    ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(name, 0);
     bool ok = h.p.ptr != 0 && h.p.ptr->loaded != 0;
     Model* o = static_cast<Model*>(h.p.ptr);
     if (ok && o->modelSet != 0) {
@@ -2226,9 +2226,9 @@ BOOL GraphicsManager::getModelSize(const NameId<GraphicsNames>& k, VecFx32* out)
     return FALSE;
 }
 
-void GraphicsManager::stampSpriteOnCanvas(Visual2dSprite* obj, u32 a) {
+void GraphicsManager::stampSpriteOnCanvas(Visual2dSprite* obj, u32 position) {
     if (canvasScreen != 0) {
-        obj->getContext()->stampCell((const fx32*)a, canvasScreen, canvasChars);
+        obj->getContext()->stampCell((const fx32*)position, canvasScreen, canvasChars);
         canvasDirty = 1;
     }
 }
@@ -2250,9 +2250,9 @@ void GraphicsManager::clearCanvasTile(const VecFx32* pos) {
     }
 }
 
-void GraphicsManager::setCanvasScroll(const VecFx32* a, const VecFx32* b) {
-    canvasX = a->x;
-    canvasY = a->y;
+void GraphicsManager::setCanvasScroll(const VecFx32* scroll, const VecFx32* offset) {
+    canvasX = scroll->x;
+    canvasY = scroll->y;
     if (canvasX < 0) {
         canvasX = 0;
     }
@@ -2265,8 +2265,8 @@ void GraphicsManager::setCanvasScroll(const VecFx32* a, const VecFx32* b) {
     if (canvasY > 0xff000) {
         canvasY = 0xff000;
     }
-    canvasOffsetX = b->x;
-    canvasOffsetY = b->y;
+    canvasOffsetX = offset->x;
+    canvasOffsetY = offset->y;
     canvasDirty = 1;
 }
 
@@ -2330,8 +2330,8 @@ void GraphicsManager::flushCanvas() {
     }
 }
 
-void GraphicsManager::addSpriteToAffineLayer(Visual2dMapView* a, Visual2dSprite* b, u32 pos, u8 id) {
-    addSpriteToAffineMap(a->getContext(), b->getContext(), pos, id);
+void GraphicsManager::addSpriteToAffineLayer(Visual2dMapView* map, Visual2dSprite* sprite, u32 pos, u8 id) {
+    addSpriteToAffineMap(map->getContext(), sprite->getContext(), pos, id);
 }
 
 void GraphicsManager::drawSpriteToBitmap(Visual2dSprite* obj, u32 pos, u32 pal) {
@@ -2347,9 +2347,9 @@ void GraphicsManager::clearBitmap(int bitmapBgIndex) {
     }
 }
 
-void GraphicsManager::setBitmapPixel(const VecFx32* pos, u32 a, int bitmapBgIndex) {
+void GraphicsManager::setBitmapPixel(const VecFx32* pos, u32 color, int bitmapBgIndex) {
     if (bitmapBgs[bitmapBgIndex] != 0) {
-        bitmapBgSetPixel(bitmapBgs[bitmapBgIndex], pos->x >> 12, pos->y >> 12, a);
+        bitmapBgSetPixel(bitmapBgs[bitmapBgIndex], pos->x >> 12, pos->y >> 12, color);
     }
 }
 
@@ -2401,23 +2401,23 @@ void GraphicsManager::setLinePalette(u32 line, int paletteIndex, const NameId<Ma
         return;
     }
     BOOL fail = TRUE;
-    OSIntrMode state;  // declared here: with the declaration at its assignment the stack slots of p and state swap
-    ResourceTable<MapPaletteTable>::Handle h = ResourceTable<MapPaletteTable>::Single::getInstance()->get(id, 0);
-    MapPalette* p = static_cast<MapPalette*>(h.p.ptr);
-    if (p != 0) {
-        if (same && p != 0 && p->paletteData != 0) {
+    OSIntrMode state;  // declared here: with the declaration at its assignment the stack slots of palette and state swap
+    ResourceTable<MapPaletteTable>::Handle handle = ResourceTable<MapPaletteTable>::Single::getInstance()->get(id, 0);
+    MapPalette* palette = static_cast<MapPalette*>(handle.p.ptr);
+    if (palette != 0) {
+        if (same && palette != 0 && palette->paletteData != 0) {
             state = OS_DisableInterrupts();
-            found->paletteHandle = h;
-            found->src = p->paletteData->unk_0C;
+            found->paletteHandle = handle;
+            found->src = palette->paletteData->unk_0C;
             found->dst = pal + paletteIndex * 16;
-            found->size = p->usedPalettes << 5;
+            found->size = palette->usedPalettes << 5;
             fail = FALSE;
             OS_RestoreInterrupts(state);
-        } else if (p != 0 && p->paletteData != 0) {
-            found->paletteHandle = h;
-            found->src = p->paletteData->unk_0C;
+        } else if (palette != 0 && palette->paletteData != 0) {
+            found->paletteHandle = handle;
+            found->src = palette->paletteData->unk_0C;
             found->dst = pal + paletteIndex * 16;
-            found->size = p->usedPalettes << 5;
+            found->size = palette->usedPalettes << 5;
             fail = FALSE;
         }
     }
@@ -2439,7 +2439,7 @@ void GraphicsManager::setLinePalette(u32 line, int paletteIndex, const NameId<Ma
             OS_DisableIrqMask(2);
             hblankEnabled = 0;
         }
-        return;  // the ROM destroys h on each path
+        return;  // the ROM destroys handle on each path
     }
     found->paletteIndex = paletteIndex;
     found->line = line;
@@ -2601,7 +2601,7 @@ void GraphicsManager::updateScrollingText() {
     flushTextMaps();
 }
 
-u8 GraphicsManager::isExtendedBg(int i) { return extendedBg[i]; }
+u8 GraphicsManager::isExtendedBg(int bg) { return extendedBg[bg]; }
 
 void GraphicsManager::setSpritePalette(const NameId<SpriteNames>& id, int which) {
     PaletteSlots& t = objPalettes[which];
@@ -2627,10 +2627,10 @@ void GraphicsManager::clearSpritePalette(BOOL which) {
     }
 }
 
-void GraphicsManager::setMapColor(Visual2dMap* map, u32 i, u16 v) {
+void GraphicsManager::setMapColor(Visual2dMap* map, u32 colorIndex, u16 color) {
     if (map == 0) {
-        bgPalettes[1].paletteMemory[i] = v;
-        bgPalettes[0].paletteMemory[i] = v;
+        bgPalettes[1].paletteMemory[colorIndex] = color;
+        bgPalettes[0].paletteMemory[colorIndex] = color;
         return;
     }
     Visual2dTileMapContext* q = (Visual2dTileMapContext*)map->context;
@@ -2638,7 +2638,7 @@ void GraphicsManager::setMapColor(Visual2dMap* map, u32 i, u16 v) {
         q = new (mapContextPool) Visual2dTileMapContext(&map->screenName, map);
         map->context = (VisualContext*)q;
     }
-    setTileMapColor(q, i, v);
+    setTileMapColor(q, colorIndex, color);
 }
 
 BOOL GraphicsManager::copySpritePalette(const NameId<SpriteNames>& id, void* dst, int start, int count) {
@@ -2684,8 +2684,8 @@ void GraphicsManager::setCaptureBlend(u8 captureEva_, u8 captureEvb_) {
 
 u8 GraphicsManager::getAutoClearSubText() { return autoClearText[1]; }
 u8 GraphicsManager::getAutoClearMainText() { return autoClearText[0]; }
-void GraphicsManager::setAutoClearSubText(u8 v) { autoClearText[1] = v; }
-void GraphicsManager::setAutoClearMainText(u8 v) { autoClearText[0] = v; }
+void GraphicsManager::setAutoClearSubText(u8 enabled) { autoClearText[1] = enabled; }
+void GraphicsManager::setAutoClearMainText(u8 enabled) { autoClearText[0] = enabled; }
 u32 GraphicsManager::getVertexCount() { return vertexCount; }
 u32 GraphicsManager::getPolygonCount() { return polygonCount; }
 u32 GraphicsManager::vf12() { return unk_76C; }

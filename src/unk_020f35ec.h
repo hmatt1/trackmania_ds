@@ -51,7 +51,7 @@ struct WirelessLayerBase : WirelessLayerHolder<WirelessLayerBase> {
     virtual BOOL isReadyToStart() = 0;  // EVIDENCE: the flag the parent update sets once every player is in after requestStart; the lobby then updateGameInfo(1)s and refuseChildren. Was vf25.
     virtual void refuseChildren() = 0;  // EVIDENCE: sets the flag that makes the connection test (acceptChild, acceptRejoiningChild) refuse every new child. Was vf26.
     virtual void acceptChildren() = 0;  // EVIDENCE: clears it. Was vf27.
-    virtual BOOL isPlayerDownloading(u32 i) = 0;  // EVIDENCE: parent in Download Play: player i's aid is being sent the program (between MB_COMM_RESPONSE_REQUEST_DOWNLOAD and MB_COMM_PSTATE_SEND_COMPLETE). Was vf28.
+    virtual BOOL isPlayerDownloading(u32 player) = 0;  // EVIDENCE: parent in Download Play: player i's aid is being sent the program (between MB_COMM_RESPONSE_REQUEST_DOWNLOAD and MB_COMM_PSTATE_SEND_COMPLETE). Was vf28.
     virtual BOOL hasLinkLevel() { return 0; }  // EVIDENCE: WirelessLayer: the last WM_GetLinkLevel() is >= 0 (-1 while idle). Was vf29.
     virtual s32 getLinkLevel() { return 0; }  // EVIDENCE: WirelessLayer: the last WM_GetLinkLevel(), 0 without one; the HUD and menus add it to their network icon frame. Was vf30.
     virtual u32 vf31() = 0;
@@ -65,7 +65,7 @@ struct WirelessLayerBase : WirelessLayerHolder<WirelessLayerBase> {
     virtual int getOtherPlayerCount() = 0;  // EVIDENCE: parent: the connected children; child: 1 while connected. Was vf39.
     virtual u32 takeDisconnectedMask() = 0;  // EVIDENCE: returns and clears the bits of players whose WM_STATECODE_DISCONNECTED came. Was vf40.
     virtual u8 getLocalPlayer() = 0;  // EVIDENCE: this console's player number (its aid through the parent's table); the lobby passes it to networkGame->setLocalPlayer. Was vf41.
-    virtual void updateGameInfo(u32 v) = 0;  // EVIDENCE: WM_SetGameInfo with the current user game info (the lobby and SendTrackScreen call it). Was vf42.
+    virtual void updateGameInfo(u32 status) = 0;  // EVIDENCE: WM_SetGameInfo with the current user game info (the lobby and SendTrackScreen call it). Was vf42.
     virtual u8 startTimedOut() = 0;  // EVIDENCE: the parent gave up waiting for all booted Download Play children (0x2d0 frames). Was vf43.
 };
 

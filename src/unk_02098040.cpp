@@ -13,7 +13,7 @@
 #include "unk_02097eb0.h"
 
 extern fx32 frameTime;
-extern "C" void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+extern "C" void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
 
 #include <nitro/code32.h>
 

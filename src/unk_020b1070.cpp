@@ -83,7 +83,7 @@ struct PuzzleTestDrive : EditorTestDrive {
     virtual ~PuzzleTestDrive();
     virtual void update(int frames);
     virtual void leave(int nextState);
-    virtual void restart(BOOL arg);
+    virtual void restart(BOOL toStart);
     virtual void onFinishLine(int arg);
     virtual void onCheckpoint(int index, int arg);
     virtual void startTestDrive();
@@ -98,8 +98,8 @@ PuzzleTestDrive::PuzzleTestDrive() {
 PuzzleTestDrive::~PuzzleTestDrive() {
 }
 
-void PuzzleTestDrive::restart(BOOL arg) {
-    RaceState::restart(arg);
+void PuzzleTestDrive::restart(BOOL toStart) {
+    RaceState::restart(toStart);
 }
 
 // EVIDENCE: see EditorTestDrive::startTestDrive (src/unk_ov002_02123a88.cpp); also clears this class's flags. Was

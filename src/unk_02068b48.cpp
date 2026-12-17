@@ -14,7 +14,7 @@
 extern "C" GraphicsManager* graphicsManagerObject;
 
 void drawDebugLines(void);
-void drawDebugEllipse(const VecFx32* c, const VecFx32* a, const VecFx32* b, const DebugColor* col);
+void drawDebugEllipse(const VecFx32* center, const VecFx32* axisA, const VecFx32* axisB, const DebugColor* col);
 void drawDebugBoxes(void);
 void drawDebugTriangles(void);
 
@@ -129,8 +129,8 @@ static inline void Unk_set(fx32& x, fx32& y, fx32& z, const PvsVector& v) {
 // slots. a0 and a1 are declared z, y, x, the vectors go into them through Unk_set, and each sum has the sine's term
 // on the left; only that gives the ROM's slots and operand order. The original may have had its own vector type or
 // macros working on components.
-// EVIDENCE: c + a cos t + b sin t for 15 steps of t as lines. Was func_02069074.
-void drawDebugEllipse(const VecFx32* c, const VecFx32* a, const VecFx32* b, const DebugColor* col) {
+// EVIDENCE: center + axisA cos t + axisB sin t for 15 steps of t as lines. Was func_02069074.
+void drawDebugEllipse(const VecFx32* center, const VecFx32* axisA, const VecFx32* axisB, const DebugColor* col) {
     int i;
     fx32 p0x, p0y, p0z;
     fx32 step;
@@ -141,18 +141,18 @@ void drawDebugEllipse(const VecFx32* c, const VecFx32* a, const VecFx32* b, cons
         return;
     }
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 31, 0);
-    fx32 s = Unk_max(VEC_Mag(a), VEC_Mag(b));
+    fx32 s = Unk_max(VEC_Mag(axisA), VEC_Mag(axisB));
     if (s == 0) {
         return;
     }
     GXRgb rgb = Unk_rgb(*col);
     G3_MaterialColorDiffAmb(rgb, rgb, TRUE);
     G3_PushMtx();
-    G3_Translate(c->x, c->y, c->z);
+    G3_Translate(center->x, center->y, center->z);
     G3_Scale(s, s, s);
     G3_Begin(GX_BEGIN_TRIANGLES);
-    PvsVector ua = *a * FX_Inv(s);
-    PvsVector ub = *b * FX_Inv(s);
+    PvsVector ua = *axisA * FX_Inv(s);
+    PvsVector ub = *axisB * FX_Inv(s);
     step = FX_Div(0x6488, 15);
     for (i = 0, t = 0; i < 15; i++) {
         fx32 t1 = t + step;

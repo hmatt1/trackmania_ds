@@ -122,32 +122,32 @@ inline void* Unk_020d1ff8_grid() {
 }
 
 void EditorGridOverlay::drawSelectionBox() {
-    TrackEditorView* o = (TrackEditorView*)editor;
-    s32 mode = o->editMode;
+    TrackEditorView* view = (TrackEditorView*)editor;
+    s32 mode = view->editMode;
     void* grid = Unk_020d1ff8_grid();
-    TrackPieceView* p = o->selectedPiece;
-    TrackPieceView* q = o->hoverPiece;
-    TrackPieceView* r = o->newPiece;
+    TrackPieceView* selected = view->selectedPiece;
+    TrackPieceView* hovered = view->hoverPiece;
+    TrackPieceView* placing = view->newPiece;
     MtxFx43 m;
-    if (mode == 1 && r == 0) {
+    if (mode == 1 && placing == 0) {
         return;
     }
-    if (q != 0) {
-        drawPieceBox((TrackPiece*)q);
+    if (hovered != 0) {
+        drawPieceBox((TrackPiece*)hovered);
         return;
     }
-    if (mode == 3 && p == 0) {
+    if (mode == 3 && selected == 0) {
         return;
     }
     BOOL ok = FALSE;
-    if (mode == 1 || (mode == 3 && p != 0)) {
-        if (p == 0) {
-            p = r;
+    if (mode == 1 || (mode == 3 && selected != 0)) {
+        if (selected == 0) {
+            selected = placing;
         }
-        UNK_020D1FF8_MTX(m, p)
-        ok = !editorGridFits(grid, p);
+        UNK_020D1FF8_MTX(m, selected)
+        ok = !editorGridFits(grid, selected);
         if (!ok) {
-            ok = editorGridFindOverlap(grid, p) != 0;
+            ok = editorGridFindOverlap(grid, selected) != 0;
         }
     } else {
         m._00 = 16 * FX32_ONE;

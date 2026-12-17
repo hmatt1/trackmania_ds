@@ -84,9 +84,9 @@ BOOL SpriteCellBank::load(const char* name) {
     return TRUE;
 }
 
-RefPtr<Resource<SpriteNames> > SpriteCellTable::create(const NameId<SpriteNames>& k, BOOL) {
+RefPtr<Resource<SpriteNames> > SpriteCellTable::create(const NameId<SpriteNames>& name, BOOL) {
     RefPtr<SpriteCellBank> p = new SpriteCellBank();
-    BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(k).c_str());
+    BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(name).c_str());
     p->loading = 0;
     if (ok) {
         SpriteCellBank* o = p.ptr;

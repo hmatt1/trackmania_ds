@@ -178,8 +178,8 @@ BOOL trackPieceIsMultilap(TrackPiece* elem);
 void raceHudOnFinish(RaceHud* self);
 TriggerView* triggerListFind(void* self, const char* str);
 void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex);
-void raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, int c0, int c1);
-void raceHudRestart(RaceHud* self, u8 a);
+void raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, int c0, int cell);
+void raceHudRestart(RaceHud* self, u8 withCountdown);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
 int cameraManagerGetChosenKind(void* self);
 void cameraManagerSwitchTo(void* self, int kind, BOOL reset);
@@ -267,50 +267,50 @@ void RaceState::enter(int prevState) {
     }
 }
 
-void RaceState::restart(BOOL arg) {
-    RaceTrack* p598 = raceTrack;
+void RaceState::restart(BOOL toStart) {
+    RaceTrack* track = raceTrack;
     PlayerManager* p0bb4 = playerManager;
-    p598->state = this;
+    track->state = this;
     RaceSetup* pffc58 = raceSetup;
     if (finished) {
-        arg = TRUE;
+        toStart = TRUE;
     }
-    if (!arg && checkpointsPassed == 0) {
-        arg = TRUE;
+    if (!toStart && checkpointsPassed == 0) {
+        toStart = TRUE;
     }
     if (pffc58->mode != 2 && pffc58->mode != 4 && pffc58->mode != 5) {
-        RaceHud* p = raceHud;
-        if (arg) {
+        RaceHud* hud = raceHud;
+        if (toStart) {
             playerManagerResetAll(p0bb4);
-            countdownRunning = p598->replayMode == 0;
+            countdownRunning = track->replayMode == 0;
             countdownStep = -1;
-            raceHudRestart(p, countdownRunning);
+            raceHudRestart(hud, countdownRunning);
         } else {
             playerManagerStartAll(p0bb4);
         }
     }
     if (pffc58->mode != 6 && pffc58->mode != 7) {
         cameraManagerSetSwitchEnabled(cameraManager, 1);
-        void* q = cameraManager;
-        cameraManagerSwitchTo(q, cameraManagerGetChosenKind(q), 1);
+        void* camera = cameraManager;
+        cameraManagerSwitchTo(camera, cameraManagerGetChosenKind(camera), 1);
     }
     TrackPiece* elem = 0;
     finished = 0;
-    if (arg) {
+    if (toStart) {
         checkpointsPassed = 0;
-        lapsLeft = p598->lapCount;
+        lapsLeft = track->lapCount;
         triggerListClear(triggerList);
-        elem = raceTrackGetStart(p598);
-        raceTrackMakeFinishLines(p598);
-        raceTrackMakeCheckpoints(p598);
+        elem = raceTrackGetStart(track);
+        raceTrackMakeFinishLines(track);
+        raceTrackMakeCheckpoints(track);
     }
-    if (arg || checkpointsPassed == 0) {
+    if (toStart || checkpointsPassed == 0) {
         skipFinishLine = 1;
         if (elem != 0) {
-            raceTrackSetCurrentPiece(p598, raceTrackIndexOf(p598, elem), 0, 0);
+            raceTrackSetCurrentPiece(track, raceTrackIndexOf(track, elem), 0, 0);
             setRespawnPoint(&elem->position, elem->rotation, elem);
         }
-        if (p598->replayMode == 2) {
+        if (track->replayMode == 2) {
             countdownRunning = 0;
             playerManagerGetLocalPlayer(p0bb4)->reset();
             playerManagerStartAll(p0bb4);
@@ -318,12 +318,12 @@ void RaceState::restart(BOOL arg) {
             playerManagerGetLocalPlayer(p0bb4)->reset();
         }
     } else {
-        raceTrackSetCurrentPiece(p598, respawnCheckpoint, 0, 0);
+        raceTrackSetCurrentPiece(track, respawnCheckpoint, 0, 0);
         trackSceneSetStartPoint(trackScene, &respawnPosition, &respawnDirection);
         playerManagerGetLocalPlayer(p0bb4)->reset();
         playerManagerStartAll(p0bb4);
     }
-    if (p598->replayMode == 0) {
+    if (track->replayMode == 0) {
         carRumbleApplyOption(Unk_020a79ac_getInstance());
     }
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);

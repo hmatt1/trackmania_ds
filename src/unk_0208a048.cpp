@@ -67,16 +67,16 @@ WifiBackend::WifiBackend() : Thread(16) { unk_2B53 = 0; }
 
 WifiBackend::~WifiBackend() {}
 
-extern "C" void func_0208a06c(WifiBackend* p) {}
+extern "C" void func_0208a06c(WifiBackend* self) {}
 
 int WifiBackend::run() { return 0; }
 
 extern "C" {
 void wifiBackendEnd(WifiBackend* self) {}
-void func_0208a060(WifiBackend* p) {}
-void func_0208a05c(WifiBackend* p) {}
+void func_0208a060(WifiBackend* self) {}
+void func_0208a05c(WifiBackend* self) {}
 u32 wifiBackendGetPlayerMask(WifiBackend* self) { return 0; }
-void func_0208a054(WifiBackend* p, void* buf, u32 size, int a) {}
+void func_0208a054(WifiBackend* self, void* buf, u32 size, int a) {}
 void wifiBackendSend(WifiBackend* self, void* buf, u32 size, int a) {}
 void* wifiBackendReceive(WifiBackend* self, u32* size, u8* aid) { return 0; }
 int wifiBackendGetLinkLevel(WifiBackend* self) { return 0; }

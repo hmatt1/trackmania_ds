@@ -46,7 +46,7 @@ extern BackgroundFader* backgroundFader;
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-void profileSetLanguage(Profile* self, s32 v);
+void profileSetLanguage(Profile* self, s32 language);
 
 // backgroundFader's (overlay 3, ARM)
 void fadeToBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int frames);

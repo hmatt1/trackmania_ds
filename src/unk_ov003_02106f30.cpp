@@ -253,8 +253,8 @@ void ReceiveTrackScreen::updateScreen(int frames) {
         return;
     }
     if (saveWhenFaded != 0 && brightnessFade->fading == 0) {
-        SavedTracks* s = savedTracks;
-        s->storeTrack(s->savedCount(), trackSize, trackData);
+        SavedTracks* tracks = savedTracks;
+        tracks->storeTrack(tracks->savedCount(), trackSize, trackData);
         saveScreenStart(0x38, 2, 1, 3);
         return;
     }

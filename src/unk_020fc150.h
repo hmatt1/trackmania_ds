@@ -53,15 +53,15 @@ struct TextureManager {
     u32 getPaletteSize(void* tex, const char* name, int fmt);
     // EVIDENCE: adds the model to models (the models findTexture searches) and, in one mode, makes all its textures
     //   into v; Model::load calls it. Was func_02078528.
-    void registerModel(Model* model, std::vector<RefPtr<Texture> >* v);
+    void registerModel(Model* model, std::vector<RefPtr<Texture> >* textures);
     // EVIDENCE: the texture named name: made from a registered model's texture data, or one already made. Was
     //   func_02078664.
-    Texture* findTexture(Model* o, const NNSG3dResName* name);
+    Texture* findTexture(Model* model, const NNSG3dResName* name);
     // EVIDENCE: drops the model's queued loads and removes it from models; Model's destructor calls it. Was
     //   func_02078748.
-    void unregisterModel(Model* o);
+    void unregisterModel(Model* model);
     // EVIDENCE: Texture's destructor calls it: gives back its VRAM, its slot and its queued load. Was func_0207880c.
-    void freeTexture(Texture* t);
+    void freeTexture(Texture* texture);
     // EVIDENCE: a new Texture for entry idx of the texture data (or the one of that name already made): VRAM allocated,
     //   its load queued. Was func_020788a4.
     Texture* createTexture(Model* model, void* tex, int idx);

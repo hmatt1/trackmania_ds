@@ -82,23 +82,23 @@ BOOL SavedTracks::hasFreeSlot() {
     return savedTrackSlotsCount(saveTables->tables[9].table) < 60;
 }
 
-// EVIDENCE: track a's TrackInfo::environment (the screens' environment filter). Was func_020d1a30.
-s32 SavedTracks::getEnvironment(int a) {
+// EVIDENCE: track slot's TrackInfo::environment (the screens' environment filter). Was func_020d1a30.
+s32 SavedTracks::getEnvironment(int slot) {
     TrackInfo r;
-    r.copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, a)]);
+    r.copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, slot)]);
     return r.environment;
 }
 
-// EVIDENCE: track a's TrackInfo::pieceCount (the screens' "%u CustomDataBlocks"). Was func_020d19e0.
-u8 SavedTracks::getPieceCount(int a) {
+// EVIDENCE: track slot's TrackInfo::pieceCount (the screens' "%u CustomDataBlocks"). Was func_020d19e0.
+u8 SavedTracks::getPieceCount(int slot) {
     TrackInfo r;
-    r.copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, a)]);
+    r.copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, slot)]);
     return r.pieceCount;
 }
 
-// EVIDENCE: copies track a's TrackInfo (infos, through its slot). Was func_020d199c.
-void SavedTracks::getInfo(int a, TrackInfo* out) {
-    out->copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, a)]);
+// EVIDENCE: copies track slot's TrackInfo (infos, through its slot). Was func_020d199c.
+void SavedTracks::getInfo(int slot, TrackInfo* out) {
+    out->copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, slot)]);
 }
 
 // EVIDENCE: reads track a's data (readCopy); when the first copy fails its check (3) the second is read and kept for
@@ -120,12 +120,12 @@ u8* SavedTracks::readTrack(int repairSlot_, u16* size, s32* error) {
     return p;
 }
 
-// EVIDENCE: reads a's slot from the save (0xd00 + slot * 0x1fc, or the second copy at 0x8500) into trackBuffer, checking
+// EVIDENCE: reads slot's place in the save (0xd00 + slot * 0x1fc, or the second copy at 0x8500) into trackBuffer, checking
 //   its sum: error 2 unreadable, 3 a bad sum. Was func_020d17bc.
-u8* SavedTracks::readCopy(int a, u16* size, s32* error, u8 second) {
+u8* SavedTracks::readCopy(int slot, u16* size, s32* error, u8 second) {
     BOOL c = FALSE;
     BOOL d = FALSE;
-    u32 off = savedTrackSlotsFind(saveTables->tables[9].table, a) * 0x1fc;
+    u32 off = savedTrackSlotsFind(saveTables->tables[9].table, slot) * 0x1fc;
     u32 pos = off + 0xd00;
     if (second) {
         pos = off + 0x8500;
@@ -133,7 +133,7 @@ u8* SavedTracks::readCopy(int a, u16* size, s32* error, u8 second) {
     u32 total = cardBackup->getSize();
     SaveReader r;
     r.init(0x200, 0x3a44, 0x100, pos, total - pos);
-    u16 n = savedTrackSlotsGetSize(saveTables->tables[9].table, a);
+    u16 n = savedTrackSlotsGetSize(saveTables->tables[9].table, slot);
     r.readBytes(n, trackBuffer);
     u32 x = r.crc;
     u32 y = r.readBits(32);
@@ -153,10 +153,10 @@ u8* SavedTracks::readCopy(int a, u16* size, s32* error, u8 second) {
     return trackBuffer;
 }
 
-// EVIDENCE: takes pendingSize_ bytes of a packed track for slot a (savedTrackSlotsSet), parses its header into infos and keeps the
+// EVIDENCE: takes pendingSize_ bytes of a packed track for slot (savedTrackSlotsSet), parses its header into infos and keeps the
 //   data for writeTrack. Was func_020d174c.
-void SavedTracks::storeTrack(int a, u32 pendingSize_, const u8* src) {
-    u32 idx = savedTrackSlotsSet(saveTables->tables[9].table, a, pendingSize_);
+void SavedTracks::storeTrack(int slot, u32 pendingSize_, const u8* src) {
+    u32 idx = savedTrackSlotsSet(saveTables->tables[9].table, slot, pendingSize_);
     parseInfo(src, &infos[idx]);
     memcpy(trackBuffer, src, pendingSize_);
     pendingIndex = idx;
@@ -209,9 +209,9 @@ int SavedTracks::repairCopy() {
     return 0;
 }
 
-// EVIDENCE: frees track a's slot (savedTrackSlotsClear); the save screen's overwrite/delete path. Was func_020d145c.
-void SavedTracks::deleteTrack(int a) {
-    savedTrackSlotsClear(saveTables->tables[9].table, a);
+// EVIDENCE: frees track slot's slot (savedTrackSlotsClear); the save screen's overwrite/delete path. Was func_020d145c.
+void SavedTracks::deleteTrack(int slot) {
+    savedTrackSlotsClear(saveTables->tables[9].table, slot);
 }
 
 // EVIDENCE: copies a 12-character track name into packed track data, every second byte (parseInfo reads the track

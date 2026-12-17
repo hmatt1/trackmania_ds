@@ -134,23 +134,23 @@ void RaceModeRace::update(int frames) {
         }
         return;
     }
-    RaceTrack* p = raceTrack;
-    updateRace(p, frames);
-    if (p->replayMode == 1) {
+    RaceTrack* track = raceTrack;
+    updateRace(track, frames);
+    if (track->replayMode == 1) {
         PlayerView* e = playerManagerGetGhost(playerManager, 3);
         if (e->recording->atEnd) {
             e->reset();
-            raceTrackResetWithHud(p);
+            raceTrackResetWithHud(track);
             playerManagerStartAll(playerManager);
         }
         RaceState::update(frames);
         return;
     }
-    if (p->replayMode == 2) {
+    if (track->replayMode == 2) {
         Input* in = inputDevice;
         if (in->isPressed(unk_22 ? 0x400 : 0x40)) {
             playerManagerGetGhost(playerManager, 3)->reset();
-            raceTrackResetWithHud(p);
+            raceTrackResetWithHud(track);
             restart(TRUE);
             return;
         }
@@ -171,9 +171,9 @@ void RaceModeRace::update(int frames) {
             e->vf6();
             e->setFinishTime(race->raceTime);
             finishHandled = 1;
-            void* q = cameraManager;
-            cameraManagerSetSwitchEnabled(q, 0);
-            cameraManagerSwitchTo(q, 4, 0);
+            void* camera = cameraManager;
+            cameraManagerSetSwitchEnabled(camera, 0);
+            cameraManagerSwitchTo(camera, 4, 0);
         }
         restartAllowed = 0;
         unk_10 -= frames;

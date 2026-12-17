@@ -34,9 +34,9 @@ MenuNode* makeSubtitle(UiSpriteTable* self, const char* s);
 void updateRace(RaceTrack* p);
 
 void getGhostFinishTimes(s32* bronze, s32* silver, s32* gold);
-void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize);
+void getTrackNameAndAuthor(char* name, u32 nameSize, char* author, u32 authorSize);
 void raceHudSetGhostChoice(RaceHud* self, u32 ghostChoice);
-void raceHudSetMenuOpen(RaceHud* race, int a, int b, int c);
+void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c);
 void raceHudShowTop(RaceHud* self);
 void raceHudShowBottom(RaceHud* self);
 void raceHudHideTop(RaceHud* race);
@@ -58,7 +58,7 @@ struct GhostSelectScreen : MenuScreen {
     virtual void enter(int prevState);
     virtual void update(int frames);
     virtual void leave(int nextState);
-    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual void addGhostItem(const char* name, s32 sprite, fx32 time, MenuItems* items);
 
@@ -140,7 +140,7 @@ inline void func_020c5174_inline(SaveTables* m, RaceSetup* s, s32* out) {
     ((ProfileProgress*)e)->getRaceBestTime(a, b, c);
 }
 
-void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
+void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
     s32 gold;
     s32 silver;
     s32 bronze;
@@ -151,9 +151,9 @@ void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     addGhostItem("GhostSilver", 143, silver, items);
     addGhostItem("GhostBronze", 142, bronze, items);
     addGhostItem("GhostNone", 0, 0, items);
-    p->shownCount = 5;
-    p->firstY = FX32_CONST(19);
-    p->itemStep = FX32_CONST(30);
+    layout->shownCount = 5;
+    layout->firstY = FX32_CONST(19);
+    layout->itemStep = FX32_CONST(30);
 }
 
 // EVIDENCE: adds one ghost's item (its name, e.g. "GhostGold", and its time through formatGhostTime) to the list;

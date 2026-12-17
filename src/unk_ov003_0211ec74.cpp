@@ -276,14 +276,14 @@ void FrontEndSavedTrackScreen::addEntry(FrontEndMenuItems* items, int kind, int 
     }
 }
 
-void FrontEndSavedTrackScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
-    p->backScreen = prevScreen;
-    p->hasBack = 1;
-    p->backFade = 0;
-    p->shownCount = 4;
-    p->firstY = 0x21000;
-    p->itemStep = 0x1a000;
-    p->wraps = 0;
+void FrontEndSavedTrackScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+    layout->backScreen = prevScreen;
+    layout->hasBack = 1;
+    layout->backFade = 0;
+    layout->shownCount = 4;
+    layout->firstY = 0x21000;
+    layout->itemStep = 0x1a000;
+    layout->wraps = 0;
     s32 n = savedTracks->savedCount();
     for (s32 i = 0; i < n; i++) {
         addEntry(items, 0, i);

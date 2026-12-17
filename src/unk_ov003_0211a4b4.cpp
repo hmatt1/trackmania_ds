@@ -39,10 +39,10 @@ MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* s);
+void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
 
 // the progression tables' (src/unk_020bc444.cpp)
-BOOL isDifficultyLocked(Progression* self, s32 mode, s32 a);
+BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty);
 
 // menuState's functions (overlay 3, ARM)
 void menuStateSetListTrack(MenuState* self, int trackIndex, s32 v);
@@ -156,104 +156,104 @@ void HotSeatSetupScreen::enter(int prevState) {
 }
 
 void HotSeatSetupScreen::leave(int nextState) {
-    MenuState* o = menuState;
+    MenuState* state = menuState;
     if (modeChoice->choice == 0) {
-        menuStateSetRaceMode(o, 5);
+        menuStateSetRaceMode(state, 5);
     } else {
-        menuStateSetRaceMode(o, 4);
+        menuStateSetRaceMode(state, 4);
     }
     switch (triesChoice->choice) {
     case 0:
-        menuStateSetTries(o, 1);
+        menuStateSetTries(state, 1);
         break;
     case 1:
-        menuStateSetTries(o, 2);
+        menuStateSetTries(state, 2);
         break;
     case 2:
-        menuStateSetTries(o, 3);
+        menuStateSetTries(state, 3);
         break;
     case 3:
-        menuStateSetTries(o, 4);
+        menuStateSetTries(state, 4);
         break;
     case 4:
-        menuStateSetTries(o, 5);
+        menuStateSetTries(state, 5);
         break;
     case 5:
-        menuStateSetTries(o, 6);
+        menuStateSetTries(state, 6);
         break;
     case 6:
-        menuStateSetTries(o, 7);
+        menuStateSetTries(state, 7);
         break;
     case 7:
-        menuStateSetTries(o, 8);
+        menuStateSetTries(state, 8);
         break;
     case 8:
-        menuStateSetTries(o, 9);
+        menuStateSetTries(state, 9);
         break;
     case 9:
-        menuStateSetTries(o, 10);
+        menuStateSetTries(state, 10);
         break;
     }
     switch (timeLimitChoice->choice) {
     case 0:
-        menuStateSetTimeLimit(o, FX32_CONST(60));
+        menuStateSetTimeLimit(state, FX32_CONST(60));
         break;
     case 1:
-        menuStateSetTimeLimit(o, FX32_CONST(120));
+        menuStateSetTimeLimit(state, FX32_CONST(120));
         break;
     case 2:
-        menuStateSetTimeLimit(o, FX32_CONST(180));
+        menuStateSetTimeLimit(state, FX32_CONST(180));
         break;
     case 3:
-        menuStateSetTimeLimit(o, FX32_CONST(240));
+        menuStateSetTimeLimit(state, FX32_CONST(240));
         break;
     case 4:
-        menuStateSetTimeLimit(o, FX32_CONST(300));
+        menuStateSetTimeLimit(state, FX32_CONST(300));
         break;
     case 5:
-        menuStateSetTimeLimit(o, FX32_CONST(360));
+        menuStateSetTimeLimit(state, FX32_CONST(360));
         break;
     }
     switch (environmentChoice->choice) {
     case 0:
-        menuStateSetEnvironment(o, 0);
+        menuStateSetEnvironment(state, 0);
         break;
     case 1:
-        menuStateSetEnvironment(o, 1);
+        menuStateSetEnvironment(state, 1);
         break;
     case 2:
-        menuStateSetEnvironment(o, 2);
+        menuStateSetEnvironment(state, 2);
         break;
     }
-    menuStateSetDifficulty(o, choiceDifficulties[difficultyChoice->choice]);
+    menuStateSetDifficulty(state, choiceDifficulties[difficultyChoice->choice]);
     switch (orderChoice->choice) {
     case 0:
-        menuStateSetTrack(o, 0);
+        menuStateSetTrack(state, 0);
         break;
     case 1:
-        menuStateSetTrack(o, 1);
+        menuStateSetTrack(state, 1);
         break;
     case 2:
-        menuStateSetTrack(o, 2);
+        menuStateSetTrack(state, 2);
         break;
     }
     if (orderChoice->choice == 0) {
-        menuStateSetTrackCount(o, 5);
+        menuStateSetTrackCount(state, 5);
         for (int i = 0; i < 5; i++) {
-            menuStateSetListTrack(o, i, i);
+            menuStateSetListTrack(state, i, i);
         }
     } else if (orderChoice->choice == 1) {
-        menuStateSetTrackCount(o, 5);
+        menuStateSetTrackCount(state, 5);
         for (int i = 0; i < 5; i++) {
             s32 r = application->random.next() & 0x7fff;
-            if (menuStateGetDifficulty(o) == 6) {
-                SavedTracks* t = savedTracks;
-                s32 n = t->savedCount();
+            if (menuStateGetDifficulty(state) == 6) {
+                SavedTracks* tracks = savedTracks;
+                s32 n = tracks->savedCount();
                 TrackInfo rec;
                 r %= n;
-                t->getInfo(r, &rec);
+                tracks->getInfo(r, &rec);
                 if (rec.isValidated()) {
-                    menuStateSetListTrack(o, i, r);
+                    menuStateSetListTrack(state, i, r);
                 } else {
                     i--;
                 }
@@ -261,12 +261,12 @@ void HotSeatSetupScreen::leave(int nextState) {
                 r %= 5;
                 BOOL found = FALSE;
                 for (int j = 0; j < i; j++) {
-                    if (r == menuStateGetListTrack(o, j)) {
+                    if (r == menuStateGetListTrack(state, j)) {
                         found = TRUE;
                     }
                 }
                 if (!found) {
-                    menuStateSetListTrack(o, i, r);
+                    menuStateSetListTrack(state, i, r);
                 } else {
                     i--;
                 }

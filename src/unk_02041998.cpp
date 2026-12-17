@@ -11,26 +11,26 @@
 NetworkBarriers::NetworkBarriers() : unk_00(0x16) {
 }
 
-void NetworkBarriers::create(int i) {
-    unk_00[i] = new NetworkBarrier(i);
+void NetworkBarriers::create(int barrier) {
+    unk_00[barrier] = new NetworkBarrier(barrier);
 }
 
-void NetworkBarriers::reset(int i) {
-    unk_00[i]->reset();
+void NetworkBarriers::reset(int barrier) {
+    unk_00[barrier]->reset();
 }
 
-BOOL NetworkBarriers::exists(int i) {
-    return unk_00[i] != 0;
+BOOL NetworkBarriers::exists(int barrier) {
+    return unk_00[barrier] != 0;
 }
 
-BOOL NetworkBarriers::onMessage(int i, void* msg, u32 from) {
-    return unk_00[i]->onMessage(msg, from);
+BOOL NetworkBarriers::onMessage(int barrier, void* msg, u32 from) {
+    return unk_00[barrier]->onMessage(msg, from);
 }
 
-void NetworkBarriers::start(int i) {
-    unk_00[i]->start();
+void NetworkBarriers::start(int barrier) {
+    unk_00[barrier]->start();
 }
 
-u8 NetworkBarriers::update(int i) {
-    return unk_00[i]->update();
+u8 NetworkBarriers::update(int barrier) {
+    return unk_00[barrier]->update();
 }

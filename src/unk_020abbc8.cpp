@@ -14,7 +14,7 @@
 
 extern "C" {
 const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
-void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
+void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
 }
 
 // ---- the unit ----

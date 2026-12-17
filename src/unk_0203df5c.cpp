@@ -136,17 +136,17 @@ void Application::start() {
     buildName->unk_04 = 0;
     readRegion();
     setLayers(TRUE, 0, 0);
-    GraphicsManagerBase* p = graphicsManager;
-    p->setManualSort(1);
-    p->setAutoClearMainText(0);
-    p->setAutoClearSubText(0);
-    TextTable* q = textTable;
+    GraphicsManagerBase* gfx = graphicsManager;
+    gfx->setManualSort(1);
+    gfx->setAutoClearMainText(0);
+    gfx->setAutoClearSubText(0);
+    TextTable* texts = textTable;
     switch (region) {
     case 0:
-        q->loadTokens(0);
+        texts->loadTokens(0);
         break;
     case 1:
-        q->loadTokens(1);
+        texts->loadTokens(1);
         break;
     }
     if (uiSpriteTable == 0) {

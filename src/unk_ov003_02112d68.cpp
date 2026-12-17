@@ -31,7 +31,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 v);
+void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 skin);
 u32 profileGetCarSkins(Profile* self);
 void keyboardFilterText(char* s);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
@@ -457,17 +457,17 @@ void NetworkLobbyScreen::updateScreen(int frames) {
                         }
                     } else if (netState == 1) {
                         int aid = net->getLocalPlayer();
-                        NetworkGame* g = networkGame;
+                        NetworkGame* game = networkGame;
                         SaveTables* save = saveTables;
                         if (err) {
                             Profile* prof = (Profile*)save->tables[save->profile * 3].table;
                             profileSetCarSkin(prof, 0, wirelessLayer->getLocalPlayer());
                         }
-                        g->setLocalPlayer(aid);
-                        g->setPlayerName(aid, ((Profile*)save->tables[save->profile * 3].table)->name);
+                        game->setLocalPlayer(aid);
+                        game->setPlayerName(aid, ((Profile*)save->tables[save->profile * 3].table)->name);
                         u32 val = profileGetCarSkins((Profile*)save->tables[save->profile * 3].table);
                         if (aid < 4) {
-                            g->playerCars[aid] = val;
+                            game->playerCars[aid] = val;
                         }
                         NetworkGame* g2 = networkGame;
                         const char* pname = g2->getPlayerName(aid)->unk_00;
@@ -572,8 +572,8 @@ void NetworkLobbyScreen::updateScreen(int frames) {
                             net->updateGameInfo(1);
                         }
                         net->refuseChildren();
-                        NetworkGame* g = networkGame;
-                        g->setLocalPlayer(net->getLocalPlayer());
+                        NetworkGame* game = networkGame;
+                        game->setLocalPlayer(net->getLocalPlayer());
                         step = 7;
                         timeout = 180;
                     }
@@ -616,20 +616,20 @@ void NetworkLobbyScreen::updateScreen(int frames) {
                         if ((playerInfoMask & net->getPlayerMask()) == net->getPlayerMask()) {
                             for (u32 i = 0; i < 4; i++) {
                                 if (playerInfoMask & (1 << i)) {
-                                    NetworkGame* g = networkGame;
-                                    const char* pname = g->getPlayerName(i)->unk_00;
+                                    NetworkGame* game = networkGame;
+                                    const char* pname = game->getPlayerName(i)->unk_00;
                                     LobbyPlayerMessage msg;
                                     msg.type = 3;
                                     msg.id = i;
-                                    msg.unk_14 = get_8f0(g, i);
+                                    msg.unk_14 = get_8f0(game, i);
                                     memcpy(msg.name, pname, 10);
                                     msg.name[10] = 0;
                                     wirelessLayer->send(&msg, 0x18, 0);
                                 }
                             }
                             if (send_cmd_u32(wirelessLayer, 1)) {
-                                NetworkGame* g = networkGame;
-                                g->setLocalPlayer(net->getLocalPlayer());
+                                NetworkGame* game = networkGame;
+                                game->setLocalPlayer(net->getLocalPlayer());
                                 step = 8;
                             }
                         }

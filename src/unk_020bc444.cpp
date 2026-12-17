@@ -51,9 +51,9 @@ static inline ProfileProgress* Unk_020bc444_progress() {
 }
 
 // The index of a difficulty's name (its first four characters), 7 if none.
-static inline int Unk_020bc444_difficulty(const char* s) {
+static inline int Unk_020bc444_difficulty(const char* name) {
     for (int i = 0; i < 7; i++) {
-        if (strncmp(s, difficultyNames[i], 4) == 0) {
+        if (strncmp(name, difficultyNames[i], 4) == 0) {
             return i;
         }
     }
@@ -69,7 +69,7 @@ static void Unk_020bc444_unused(char* buf, const char* a, const char* b, int n) 
 }
 
 extern "C" {
-BOOL isRaceLocked(Progression* self, s32 a, s32 b, s32 c);
+BOOL isRaceLocked(Progression* self, s32 difficulty, s32 challenge, s32 environment);
 void loadPlatformProgression(Progression* self);
 void loadRaceProgression(Progression* self);
 void loadPuzzleProgression(Progression* self);
@@ -102,8 +102,8 @@ extern "C" {
 // EVIDENCE: getRequiredMedals: the gold, silver, bronze medals needed for a level (mode 8 platform, 1 race, 7 puzzle);
 //   the difficulty menu prints them in "LockedRequirementBronzeSilverGold" (src/unk_ov003_021037c0.cpp vf29).
 //   Was func_020bd4dc.
-void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c) {
-    if (a == 6) {
+void getRequiredMedals(Progression* self, u32* x, u32* y, u32* z, s32 mode, s32 difficulty, s32 challenge, s32 environment) {
+    if (difficulty == 6) {
         *x = 0;
         *y = 0;
         *z = 0;
@@ -111,21 +111,21 @@ void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, 
     }
     switch (mode) {
     case 8: {
-        PlatformProgressionEntry* r = p->platforms[b + a * 3];
+        PlatformProgressionEntry* r = self->platforms[challenge + difficulty * 3];
         *x = r->medals[0];
         *y = r->medals[1];
         *z = r->medals[2];
         return;
     }
     case 1: {
-        RaceProgressionEntry* r = p->races[b + (a * 15 + c * 5)];
+        RaceProgressionEntry* r = self->races[challenge + (difficulty * 15 + environment * 5)];
         *x = r->requiredMedals[0];
         *y = r->requiredMedals[1];
         *z = r->requiredMedals[2];
         return;
     }
     case 7: {
-        PuzzleProgressionEntry* r = p->puzzles[b + a * 3];
+        PuzzleProgressionEntry* r = self->puzzles[challenge + difficulty * 3];
         *x = r->requiredMedals[0];
         *y = r->requiredMedals[1];
         *z = r->requiredMedals[2];
@@ -139,16 +139,16 @@ void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, 
 
 // EVIDENCE: getPlatformMedalTargets: the result screen calls its outputs gold, silver, bronze and grades the run against
 //   them (src/unk_020bdbf0.cpp 0x020c0664). Was func_020bd480.
-void getPlatformMedalTargets(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b) {
+void getPlatformMedalTargets(Progression* self, u32* x, u32* y, u32* z, s32 mode, s32 difficulty, s32 challenge) {
     if (mode == 8) {
-        if (a != 6) {
-            PlatformProgressionEntry* r = p->platforms[b + a * 3];
+        if (difficulty != 6) {
+            PlatformProgressionEntry* r = self->platforms[challenge + difficulty * 3];
             *x = r->medals[3];
             *y = r->medals[4];
             *z = r->medals[5];
         } else {
             TrackInfo rec;
-            savedTracks->getInfo(b, &rec);
+            savedTracks->getInfo(challenge, &rec);
             *x = rec.goldRetries;
             *y = rec.silverRetries;
             *z = rec.bronzeRetries;
@@ -157,9 +157,9 @@ void getPlatformMedalTargets(Progression* p, u32* x, u32* y, u32* z, s32 mode, s
 }
 
 // EVIDENCE: getPuzzleMedalTargets: as getPlatformMedalTargets, for puzzles (0x020c0604). Was func_020bd440.
-void getPuzzleMedalTargets(Progression* p, s32* x, s32* y, s32* z, s32 mode, s32 a, s32 b) {
+void getPuzzleMedalTargets(Progression* self, s32* x, s32* y, s32* z, s32 mode, s32 difficulty, s32 challenge) {
     if (mode == 7) {
-        PuzzleProgressionEntry* r = p->puzzles[b + a * 3];
+        PuzzleProgressionEntry* r = self->puzzles[challenge + difficulty * 3];
         *x = r->goldTarget;
         *y = r->silverTarget;
         *z = r->bronzeTarget;
@@ -172,18 +172,18 @@ void getPuzzleMedalTargets(Progression* p, s32* x, s32* y, s32* z, s32 mode, s32
 
 // EVIDENCE: getCopperReward: the result screen adds its value (cut for lesser medals) to the profile's coppers
 //   (ProfileProgress::addCoppers, the count the shop prices "%dc" are compared with). Was func_020bd368.
-u16 getCopperReward(Progression* p, s32 mode, s32 a, s32 b, s32 c, s32 d, s32 e) {
-    if (a == 6 && mode != 2) {
+u16 getCopperReward(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment, s32 d, s32 e) {
+    if (difficulty == 6 && mode != 2) {
         return 0;
     }
     switch (mode) {
     case 1:
     case 3:
-        return p->races[b + (a * 15 + c * 5)]->coppers;
+        return self->races[challenge + (difficulty * 15 + environment * 5)]->coppers;
     case 8:
-        return p->platforms[b + a * 3]->coppers;
+        return self->platforms[challenge + difficulty * 3]->coppers;
     case 7:
-        return p->puzzles[b + a * 3]->coppers;
+        return self->puzzles[challenge + difficulty * 3]->coppers;
     case 2: {
         u16 t[7][4] = {{5, 15, 20, 25},      {10, 25, 40, 50},     {20, 50, 80, 100}, {30, 75, 120, 150},
                        {40, 100, 160, 200}, {50, 125, 200, 250}, {10, 25, 50, 100}};
@@ -196,7 +196,7 @@ u16 getCopperReward(Progression* p, s32 mode, s32 a, s32 b, s32 c, s32 d, s32 e)
         if (i < 0) {
             return 0;
         }
-        return t[a][i];
+        return t[difficulty][i];
     }
     case 4:
     case 5:
@@ -206,14 +206,14 @@ u16 getCopperReward(Progression* p, s32 mode, s32 a, s32 b, s32 c, s32 d, s32 e)
     }
 }
 
-static inline BOOL Unk_020bc444_platform(Progression* self, s32 a, s32 b) {
-    if (a == 6) {
+static inline BOOL Unk_020bc444_platform(Progression* self, s32 difficulty, s32 challenge) {
+    if (difficulty == 6) {
         return TRUE;
     }
     if (self->cheats & 2) {
         return FALSE;
     }
-    PlatformProgressionEntry* r = self->platforms[(u32)(b + a * 3)];
+    PlatformProgressionEntry* r = self->platforms[(u32)(challenge + difficulty * 3)];
     ProfileProgress* q = Unk_020bc444_progress();
     if (r->medals[0] <= q->getMedalCount(0, 8) && r->medals[1] <= q->getMedalCount(1, 8) &&
         r->medals[2] <= q->getMedalCount(2, 8)) {
@@ -222,14 +222,14 @@ static inline BOOL Unk_020bc444_platform(Progression* self, s32 a, s32 b) {
     return TRUE;
 }
 
-static inline BOOL Unk_020bc444_puzzle(Progression* self, s32 a, s32 b) {
-    if (a == 6) {
+static inline BOOL Unk_020bc444_puzzle(Progression* self, s32 difficulty, s32 challenge) {
+    if (difficulty == 6) {
         return TRUE;
     }
     if (self->cheats & 2) {
         return FALSE;
     }
-    PuzzleProgressionEntry* r = self->puzzles[(u32)(b + a * 3)];
+    PuzzleProgressionEntry* r = self->puzzles[(u32)(challenge + difficulty * 3)];
     ProfileProgress* q = Unk_020bc444_progress();
     if (r->requiredMedals[0] <= q->getMedalCount(0, 7) && r->requiredMedals[1] <= q->getMedalCount(1, 7) &&
         r->requiredMedals[2] <= q->getMedalCount(2, 7)) {
@@ -241,14 +241,14 @@ static inline BOOL Unk_020bc444_puzzle(Progression* self, s32 a, s32 b) {
 // EVIDENCE: isLocked: TRUE while the profile's medal counts are below the entry's requiredMedals (FALSE with the tracks
 //   cheat); menus lead a locked item to 0x95 / "Locked*Message" (src/unk_ov003_021013f8.cpp, _021037c0.cpp).
 //   Was func_020bd234.
-BOOL isLocked(Progression* self, s32 mode, s32 a, s32 b, s32 c) {
+BOOL isLocked(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment) {
     switch (mode) {
     case 8:
-        return Unk_020bc444_platform(self, a, b);
+        return Unk_020bc444_platform(self, difficulty, challenge);
     case 1:
-        return isRaceLocked(self, a, b, c);
+        return isRaceLocked(self, difficulty, challenge, environment);
     case 7:
-        return Unk_020bc444_puzzle(self, a, b);
+        return Unk_020bc444_puzzle(self, difficulty, challenge);
     case 6:
         return TRUE;
     default:
@@ -256,15 +256,15 @@ BOOL isLocked(Progression* self, s32 mode, s32 a, s32 b, s32 c) {
     }
 }
 
-static inline BOOL Unk_020bc444_races(Progression* self, s32 a, s32 c) {
-    if (a == 6) {
+static inline BOOL Unk_020bc444_races(Progression* self, s32 difficulty, s32 environment) {
+    if (difficulty == 6) {
         return savedTracks->savedCount() == 0;
     }
     if (self->cheats & 2) {
         return FALSE;
     }
     for (int i = 0; i < 5; i++) {
-        if (!isRaceLocked(self, a, i, c)) {
+        if (!isRaceLocked(self, difficulty, i, environment)) {
             return FALSE;
         }
     }
@@ -273,35 +273,35 @@ static inline BOOL Unk_020bc444_races(Progression* self, s32 a, s32 c) {
 
 // EVIDENCE: isDifficultyLocked: every level of the mode's difficulty is locked; the difficulty menu (src/unk_ov003_021037c0.cpp)
 //   leads such a difficulty to 0x95. Was func_020bcfc4.
-BOOL isDifficultyLocked(Progression* self, s32 mode, s32 a) {
+BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty) {
     switch (mode) {
     case 8:
-        if (a == 6) {
+        if (difficulty == 6) {
             return TRUE;
         }
         if (self->cheats & 2) {
             return FALSE;
         }
         for (int i = 0; i < 3; i++) {
-            if (!Unk_020bc444_platform(self, a, i)) {
+            if (!Unk_020bc444_platform(self, difficulty, i)) {
                 return FALSE;
             }
         }
         return TRUE;
     case 1:
-        if (Unk_020bc444_races(self, a, 0) && Unk_020bc444_races(self, a, 1)) {
-            return Unk_020bc444_races(self, a, 2);
+        if (Unk_020bc444_races(self, difficulty, 0) && Unk_020bc444_races(self, difficulty, 1)) {
+            return Unk_020bc444_races(self, difficulty, 2);
         }
         return FALSE;
     case 7:
-        if (a == 6) {
+        if (difficulty == 6) {
             return TRUE;
         }
         if (self->cheats & 2) {
             return FALSE;
         }
         for (int i = 0; i < 3; i++) {
-            if (!Unk_020bc444_puzzle(self, a, i)) {
+            if (!Unk_020bc444_puzzle(self, difficulty, i)) {
                 return FALSE;
             }
         }
@@ -312,12 +312,12 @@ BOOL isDifficultyLocked(Progression* self, s32 mode, s32 a) {
 
 // EVIDENCE: isEnvironmentLocked: all five races of the difficulty in the environment are locked; the environment menu
 //   (src/unk_ov003_02100c3c.cpp) leads it to 0x95. Was func_020bcf84.
-BOOL isEnvironmentLocked(Progression* self, s32 unused, s32 a, s32 c) {
+BOOL isEnvironmentLocked(Progression* self, s32 unused, s32 difficulty, s32 environment) {
     if (self->cheats & 2) {
         return FALSE;
     }
     for (int i = 0; i < 5; i++) {
-        if (!isRaceLocked(self, a, i, c)) {
+        if (!isRaceLocked(self, difficulty, i, environment)) {
             return FALSE;
         }
     }
@@ -326,19 +326,19 @@ BOOL isEnvironmentLocked(Progression* self, s32 unused, s32 a, s32 c) {
 
 // REVISIT: kept out of line only because the ROM's callers call it; how the original did so is not known.
 #pragma auto_inline off
-// EVIDENCE: isRaceLocked: isLocked for a race (difficulty a, race b, environment c); the fifth race of a difficulty is
+// EVIDENCE: isRaceLocked: isLocked for a race (difficulty, race challenge, environment); the fifth race of a difficulty is
 //   locked while its TrackShop flag is (ShopLocks::getTrackLock). Was func_020bced8.
-BOOL isRaceLocked(Progression* self, s32 a, s32 b, s32 c) {
-    if (a == 6) {
+BOOL isRaceLocked(Progression* self, s32 difficulty, s32 challenge, s32 environment) {
+    if (difficulty == 6) {
         return TRUE;
     }
     if (self->cheats & 2) {
         return FALSE;
     }
-    if (b == 4 && a != 5) {
-        return Unk_020bc444_flags()->getTrackLock(a + c * 5);
+    if (challenge == 4 && difficulty != 5) {
+        return Unk_020bc444_flags()->getTrackLock(difficulty + environment * 5);
     }
-    RaceProgressionEntry* r = self->races[b + (a * 15 + c * 5)];
+    RaceProgressionEntry* r = self->races[challenge + (difficulty * 15 + environment * 5)];
     ProfileProgress* q = Unk_020bc444_progress();
     if (r->requiredMedals[0] <= q->getMedalCount(0, 1) && r->requiredMedals[1] <= q->getMedalCount(1, 1) &&
         r->requiredMedals[2] <= q->getMedalCount(2, 1)) {
@@ -562,10 +562,10 @@ void loadSkinShop(Progression* self) {  // Was func_020bc498.
     }
 }
 
-// EVIDENCE: isCheatOn: tests Progression::cheats bit n; ProfileProgress reports 99999 coppers while cheat 4 ("Coppers") is
+// EVIDENCE: isCheatOn: tests Progression::cheats bit cheat; ProfileProgress reports 99999 coppers while cheat 4 ("Coppers") is
 //   on. Was func_020bc484.
-BOOL isCheatOn(Progression* self, int n) {
-    if (self->cheats & (1 << n)) {
+BOOL isCheatOn(Progression* self, int cheat) {
+    if (self->cheats & (1 << cheat)) {
         return TRUE;
     }
     return FALSE;
@@ -575,20 +575,20 @@ BOOL isCheatOn(Progression* self, int n) {
 // EVIDENCE: findCheat: the index of a name in cheatCodes; the name entry calls it on the typed name and passes the result to
 //   setCheat. Was func_020bc450.
 //   Session 20261217-130435: called only by NameEntryScreen::checkName, 4 times (f8035..9983), once per code typed.
-int findCheat(Progression* self, const char* s) {
+int findCheat(Progression* self, const char* code) {
     for (int i = 1; i < 7; i++) {
-        if (strncmp(cheatCodes[i], s, 10) == 0) {
+        if (strncmp(cheatCodes[i], code, 10) == 0) {
             return i;
         }
     }
     return 0;
 }
 
-// EVIDENCE: setCheat: sets Progression::cheats bit n (the name entry, after findCheat). Was func_020bc444.
+// EVIDENCE: setCheat: sets Progression::cheats bit cheat (the name entry, after findCheat). Was func_020bc444.
 //   Session 20261217-130435: called only by NameEntryScreen::checkName (f8035, f8913, f9448, f9983, codes 1..4); its
 //   store (pc 0x020bc44c) made cheats 2 -> 6 -> 0xe -> 0x1e.
-void setCheat(Progression* self, int n) {
-    self->cheats |= 1 << n;
+void setCheat(Progression* self, int cheat) {
+    self->cheats |= 1 << cheat;
 }
 
 }

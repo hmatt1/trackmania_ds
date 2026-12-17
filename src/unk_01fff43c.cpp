@@ -105,8 +105,8 @@ extern fx32 frameTime;  // the frame time
 extern CameraManager* cameraManager;
 
 s32 _Z15getWheelSurfaceP10CarPhysicsi(CarPhysics* p, int i);
-void carRumbleOnImpact(CarRumble* self, s32 a);
-void carRumbleOnSkid(CarRumble* self, s32 a);
+void carRumbleOnImpact(CarRumble* self, s32 strength);
+void carRumbleOnSkid(CarRumble* self, s32 strength);
 void _ZN11LocalPlayer13applyControlsEv(LocalPlayerView* p);
 void _ZN6Player8placeCarEPK7MtxFx43(LocalPlayerView* p, RowMtx43* m);
 void _ZN6Player6updateEi(LocalPlayerView* p, s32 a);
@@ -115,7 +115,7 @@ void playerCarSetBrakeLights(PlayerCarSpeedView* car, BOOL on);
 void playerCarSetReverseLights(PlayerCarSpeedView* car, BOOL on);
 void carAudioUpdateSkids(CarAudio* self, BOOL a, BOOL b, BOOL c);
 void carAudioPlayBoundsHit(CarAudio* self);
-void carAudioPlayCollision(CarAudio* self, s32 collisionVoiceIndex, VecFx32* v, fx32 speed, fx32 dot);
+void carAudioPlayCollision(CarAudio* self, s32 collisionVoiceIndex, VecFx32* position, fx32 speed, fx32 dot);
 CarMountedCameraView* cameraManagerGetCamera(CameraManager* self, int cameraIndex);
 s32 cameraManagerGetMainKind(CameraManager* self);
 void cameraManagerSetSwitchEnabled(CameraManager* self, int allow);
@@ -169,31 +169,31 @@ static inline const FxVec3& Unk_01fff43c_pos(const LocalPlayerView* self) {
 // camera fades back to kind 1 and loopMode is cleared (f12671).
 extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 a) {
     self->justPlaced = 0;
-    PlayerCarSpeedView* m = self->car;
-    CarAudio* o = carAudioGetInstance();
+    PlayerCarSpeedView* car = self->car;
+    CarAudio* audio = carAudioGetInstance();
     PlayerManagerView* players = playerManager;
     _ZN11LocalPlayer13applyControlsEv(self);
     _ZN6Player8placeCarEPK7MtxFx43(self, &self->physics->matrix);
-    Gearbox* s = self->physics->gearbox;
-    m->gear = s->gear;
-    fx32 cur = m->rpm;
-    fx32 tgt = s->rpm;
+    Gearbox* gearbox = self->physics->gearbox;
+    car->gear = gearbox->gear;
+    fx32 cur = car->rpm;
+    fx32 tgt = gearbox->rpm;
     fx32 k = cur > tgt ? 0x4cd : 0x19a;
-    m->rpm = cur + FX_Mul(tgt - cur, k);
-    playerCarSetBrakeLights(m, (self->inputBrake && s->gear >= 0) || (self->inputThrottle && s->gear < 0));
-    playerCarSetReverseLights(m, s->gear < 0);
-    m->forwardSpeed = self->physics->forwardSpeed;
-    m->sideSpeed = self->physics->sideSpeed;
+    car->rpm = cur + FX_Mul(tgt - cur, k);
+    playerCarSetBrakeLights(car, (self->inputBrake && gearbox->gear >= 0) || (self->inputThrottle && gearbox->gear < 0));
+    playerCarSetReverseLights(car, gearbox->gear < 0);
+    car->forwardSpeed = self->physics->forwardSpeed;
+    car->sideSpeed = self->physics->sideSpeed;
     if (players->localPlayerIndex == self->index) {
         s32 w2 = _Z15getWheelSurfaceP10CarPhysicsi(self->physics, 2);
         s32 w3 = _Z15getWheelSurfaceP10CarPhysicsi(self->physics, 3);
         BOOL b = w2 == 0 || w3 == 0;
         BOOL c = w2 != 0 || w3 != 0;
-        s32 v = self->physics->sideSpeed;
-        BOOL fast = v > 0x1666 || v < -0x1665;
-        carAudioUpdateSkids(o, fast && self->physics->onGround, b, c);
+        s32 sideSpeed = self->physics->sideSpeed;
+        BOOL fast = sideSpeed > 0x1666 || sideSpeed < -0x1665;
+        carAudioUpdateSkids(audio, fast && self->physics->onGround, b, c);
         if (fast && self->physics->onGround) {
-            carRumbleOnSkid(Unk_020a79ac_getInstance(), v);
+            carRumbleOnSkid(Unk_020a79ac_getInstance(), sideSpeed);
         }
         if (self->speed > self->maxSpeed) {
             self->maxSpeed = self->speed;
@@ -201,17 +201,17 @@ extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 a) {
         if (self->physics->atBounds && self->physics->speedMagnitude > 0x2000 && self->collisionSoundDelay <= 0) {
             if (Unk_01fff43c_distance(Unk_01fff43c_pos(self), getPlayerCarMatrix(self)->position) > 50) {
                 carRumbleOnImpact(Unk_020a79ac_getInstance(), 0x14000);
-                carAudioPlayBoundsHit(o);
+                carAudioPlayBoundsHit(audio);
                 self->collisionSoundDelay = 0x800;
             }
         } else if (self->physics->collided && self->collisionSoundDelay <= 0) {
-            FxVec3 u(V3(self->physics->collisionNormalX));
-            u.normalize();
+            FxVec3 normal(V3(self->physics->collisionNormalX));
+            normal.normalize();
             FxVec3 n(V3(self->physics->velocityX));
             n.normalize();
             LocalPlayerVec dv = (*(LocalPlayerVec*)&self->physics->collisionPointX - self->physics->matrix.row3) * 0x5000;
             s32 r = application->random.next() & 3;
-            carAudioPlayCollision(o, r, &dv, self->speed, u.dot(n));
+            carAudioPlayCollision(audio, r, &dv, self->speed, normal.dot(n));
             self->collisionSoundDelay = 0x800;
         }
     }

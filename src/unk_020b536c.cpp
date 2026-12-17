@@ -310,16 +310,16 @@ void HotSeatPanel::showRanking(int sel) {
         hudTimerResetCells(&bestTimers[i]);
     }
     selected = sel;
-    std::vector<HotSeatPanelEntry> v(playerCount);
+    std::vector<HotSeatPanelEntry> entries(playerCount);
     for (int i = 0; i < playerCount; i++) {
-        v[i].player = i;
-        v[i].time = bestTimes[i];
+        entries[i].player = i;
+        entries[i].time = bestTimes[i];
     }
-    std::sort(v.begin(), v.end());
+    std::sort(entries.begin(), entries.end());
     s32 pos = 0;
     for (int i = 0; i < playerCount; i++) {
         playerRow[i] = -1;
-        if (sel == v[i].player) {
+        if (sel == entries[i].player) {
             pos = i;
         }
     }
@@ -337,15 +337,15 @@ void HotSeatPanel::showRanking(int sel) {
         last = n;
     }
     s32 row = 0;
-    SaveTables* t = saveTables;
-    Profile* rec = (Profile*)t->tables[t->profile * 3].table;
+    SaveTables* tables = saveTables;
+    Profile* rec = (Profile*)tables->tables[tables->profile * 3].table;
     for (; first < last; first++) {
-        rowPlayer[row] = v[first].player;
-        playerRow[v[first].player] = row;
-        nameTexts[row]->setPaletteOffset(sel == v[first].player ? (u8)4 : (u8)0);
+        rowPlayer[row] = entries[first].player;
+        playerRow[entries[first].player] = row;
+        nameTexts[row]->setPaletteOffset(sel == entries[first].player ? (u8)4 : (u8)0);
         nameTexts[row]->setVisible(1);
         char buf[64];
-        copyString(buf, rec->hotSeatNames[v[first].player]);
+        copyString(buf, rec->hotSeatNames[entries[first].player]);
         u32 len = stringLength(buf);
         char* end = buf + len;
         while (getTextWidth(getFont(uiFactory, 0).ptr, buf) > 0x42000) {
@@ -356,12 +356,12 @@ void HotSeatPanel::showRanking(int sel) {
             len--;
         }
         nameTexts[row]->setText(buf);
-        if (sel == v[first].player) {
+        if (sel == entries[first].player) {
             hudTimerResetCellsFor(&bestTimers[row], 0);
         }
         bestTimers[row].setShown(1);
-        bestTimers[row].setTime(bestTimes[v[first].player]);
-        updateBar(v[first].player);
+        bestTimers[row].setTime(bestTimes[entries[first].player]);
+        updateBar(entries[first].player);
         row++;
     }
     if (downArrow.ptr != 0) {

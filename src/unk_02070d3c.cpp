@@ -104,9 +104,9 @@ BOOL MapPalette::loadFromMemory(u32 data) {
     return func_init();
 }
 
-RefPtr<Resource<MapNames> > MapPaletteTable::create(const NameId<MapNames>& k, BOOL) {
+RefPtr<Resource<MapNames> > MapPaletteTable::create(const NameId<MapNames>& name, BOOL) {
     RefPtr<MapPalette> p = new MapPalette();
-    BOOL ok = p->load(const_cast<NameId<MapNames>&>(k).c_str());
+    BOOL ok = p->load(const_cast<NameId<MapNames>&>(name).c_str());
     p->loading = 0;
     if (ok) {
         MapPalette* o = p.ptr;

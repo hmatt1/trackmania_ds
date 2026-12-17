@@ -24,15 +24,15 @@ struct CameraTriggerPart {
     // EVIDENCE: called from the trigger's slot of the same name with what it was given (setMatrix, setPosition, reset
     //   with the saved matrix, update). Were func_020a6acc, func_020a6ad0, func_020a6ad4, func_020a6ad8 (all empty).
     void setMatrix(const MtxFx43* m);
-    void setPosition(const VecFx32* v);
+    void setPosition(const VecFx32* position);
     void reset(const MtxFx43* m);
     void update();
     // EVIDENCE: gaTrigger::testPoint calls onEnter when point i comes inside the trigger's plane square, onStay while it
     //   stays inside, onLeave when it leaves (its bit in insideMask). All three are empty. Were func_020a6adc,
     //   func_020a6ae0, func_020a6ae4.
-    void onLeave(int i);
-    void onStay(int i);
-    void onEnter(int i);
+    void onLeave(int sideIndex);
+    void onStay(int sideIndex);
+    void onEnter(int sideIndex);
     // EVIDENCE: sets mode; CameraTriggerHandler passes the "CamMode" value's number. Was func_020a6ae8.
     void setMode(s32 kind);
     // EVIDENCE: mode 8 and the two numbers; CameraTriggerHandler passes "NewFOV" and "LERPDuration". Was func_020a6af0.
