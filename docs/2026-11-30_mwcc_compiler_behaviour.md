@@ -2190,6 +2190,26 @@ shapes (`docs/2026-12-05_object_02081fd0_notes.md`, "Sixth run"):
 Register swaps that hundreds of declaration orders, helpers and loop stand-ins had not moved. What moved them was
 how a value enters the function: through an inline getter, a one-field struct, a reference, or another loop form.
 
+**Playbook for a register swap** (what worked on all ten stand-ins of 2026-12-16; details below and in the next
+section):
+1. Find what decides it before rewriting anything: `windows/probe.py` deletes or rewrites one statement at a time and
+   prints the registers you ask for. Often nothing near the two swapped values matters.
+2. Check forwarding. A local read once in the same block, with the same type, nothing volatile and nothing it depends
+   on changed in between, is moved into its use: naming it, its declaration order or a copy then changes nothing.
+   That is why thousands of variants can give one code. To keep a load as a statement of its own (numbered where it
+   stands), give the local another type than its value: a local `enum` with a 32-bit range adds no instruction
+   (`Offset o = (Offset)r[k].srcDataOffset;`). This matched the last two stand-ins.
+3. Think in numbers: parameters and named locals are numbered first, then temporaries as code is generated (result,
+   then left operand, then right; a load's address first; 64-bit constants last). The highest number is coloured
+   first and takes the lowest free register. With mwccarm's allocator dumped (next section), search the numbering
+   that gives the ROM's registers in a simulator, then write source that numbers the values that way.
+4. Levers that change which object a value is, and so its number: a one-field struct (`struct { T v; } x;`), an
+   inline getter, a use site read from the member instead of the local, a reference to an array, a type-changing
+   local, `do`/`while` for `for`, `VEC_Set` for separate stores. Try them on a third value, not only the two that swap.
+5. Sweep combinations with `windows/multivariant.py` (hundreds of variants per unit compile). decomp-permuter
+   (random mode, a plain-C or `PERM_IGNORE`d C++ reproduction) found nothing on these two in 141,000 and 35,000
+   iterations: its edits do not produce type-changing locals or the numbering the ROM needs.
+
 - **A getter for one value and a one-field struct for the other.** `func_ov002_02115c74`: `bac`
   (`data_027e0bac`) and the player (`players->unk_00[i]`) came out r6/r7 against the ROM's r7/r6 in every
   declaration and statement order, with use counts changed both ways, `const` globals and inline wrappers. The
@@ -2237,6 +2257,8 @@ how a value enters the function: through an inline getter, a one-field struct, a
   - So "the value given last gets r4" is "the highest virtual register is coloured first". A one-field struct, an
     inline getter or a use site changes which object a value belongs to, and so its number. Spill slots are given
     in virtual-register order too, which is why declared scalars come first and CSE temporaries last.
+  - mwccarm's own values (13 registers, numbering from 16, the order of operands, the order of free registers in
+    select) were later measured in the compiler itself: see the next section.
 - **More from the decompiled compiler (worker run, 2026-12-16; PPC source plus tests here, ARM back end inferred):**
   - Copies are coalesced only between compiler / expression temporaries (or with a physical register); named locals
     and arguments never merge with each other (`InterferenceGraph.c` `SpillCode_CoalesceCopies`).
@@ -2257,12 +2279,13 @@ how a value enters the function: through an inline getter, a one-field struct, a
     (DTCM/ITCM sections, `#include <nitro/itcm_end.h>` at its end) pragmas at the end of the file did nothing and the
     same pragmas just before `func_02081ff4`'s draft applied. A sweep of every `opt_*`, `peephole`,
     `optimize_for_size`, `global_optimizer` and `optimization_level` setting at the place that acts matched neither
-    remaining stand-in (2026-12-16: `func_020a0a74` 23 rows at best, `func_02081ff4` 5).
+    remaining stand-in (2026-12-16: `func_020a0a74` 23 rows at best, `func_02081ff4` 5). Both matched later the same
+    day without pragmas, through the numbering (next section).
 - **Spill slots follow the order values become objects** (`func_020a0a74`, worker run): named locals first; then
   struct parts scalarized in the optimizer's first pass; then its CSE temporaries; then struct parts scalarized only
   in the second pass (a struct whose address is held in a pointer local, `T* pd = &d; pd->x = ...`); then later CSE
   temporaries. The slots of a struct's parts follow their first stores, so dead stores in the wanted order fix it.
-  That gave the ROM's slots in the draft; J's registers are still off.
+  That gave the ROM's slots in the draft; J's registers matched later the same day (next section).
 - **Probe: cut the function down and print registers, not rows.** Delete one line range of the draft at a time
   (or apply replacement variants), compile in parallel, and print regex captures from the disassembly (the
   register of `add r2, rX, #148`, ...) instead of row counts. It answers "which statement decides" quickly. In `func_ov002_02117790` it
