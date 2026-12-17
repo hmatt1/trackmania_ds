@@ -17,6 +17,20 @@ that object's .itcm/.dtcm sections are what the link puts over the placeholder's
 functions with the ROM's and the report counts them. objdiff pairs the functions by name; the object's other
 sections have no counterpart in the placeholder and are not counted there. Such a unit is `complete`.
 
+dsd delinks ITCM code as `.text`; the compiled object has it in `.itcm` (the placeholders above, and the units that
+lie in ITCM whole, src/unk_01fff43c). objdiff pairs a function by name only within sections of one name, so without
+more each of these functions would be unpaired and count as matched only because the unit is `complete`. A unit whose
+base object has an `.itcm` section gets `symbol_mappings` (`name: name`) for the functions of the target's `.text`
+that the base defines in `.itcm`: objdiff pairs mapped symbols by section kind (code with code), so they are compared
+instruction by instruction. (Renaming the target's section instead fails: its other sections then do not line up.)
+objdiff's report warns "Failed to find right side symbol for paired left side symbol" for each: that is its order
+check (by section name) only. The same mappings pair the functions whose name symbols.txt keeps on purpose although
+the compiler's differs (windows/sync_symbol_names.py's `protected` and `twice`): AutoloadCallback (lcf_symbols.txt's
+second name of crt0's _start_AutoloadDoneCallback), parse_format__printf and the other library locals told apart by
+their object, and the `__sinit_<addr>` static initializers (symbol_mappings below has the rules; each pair has one
+size). The objects are read when objdiff.json is made: made before `ninja`, the mappings of a missing object are left
+out (and it says so).
+
 Bytes the linker script reserves after an object's section (lcf_symbols.txt's `NAME = . after obj.o(.sect)` and
 `. = . + N after ...` lines: the overlay digests 0x020e5444..0x020e54c0 after unk_020d2f14.o's .data) are in the
 delinked object only so dsd makes no gap object; its compiled object cannot have them. The unit's `target_path`
@@ -145,6 +159,81 @@ def cut_reserved(src: str, dst: str, section: str, names: set[str]) -> int | Non
     return cut
 
 
+def section_functions(path: str) -> dict[str, dict[str, int]]:
+    """{section name: {function symbol name: size}} of an ELF object."""
+    import struct
+    data = open(path, "rb").read()
+    if data[:4] != b"\x7fELF" or data[4] != 1 or data[5] != 1:
+        return {}
+    shoff, = struct.unpack_from("<I", data, 0x20)
+    shentsize, shnum, shstrndx = struct.unpack_from("<HHH", data, 0x2e)
+    shdrs = [struct.unpack_from("<10I", data, shoff + i * shentsize) for i in range(shnum)]
+    strs_off = shdrs[shstrndx][4]
+
+    def cstr(off: int) -> str:
+        return data[off:data.index(0, off)].decode("latin-1")
+
+    out: dict[str, dict[str, int]] = {}
+    for h in shdrs:
+        if h[1] != 2:  # SHT_SYMTAB
+            continue
+        str_off = shdrs[h[6]][4]
+        for i in range(h[5] // 16):
+            name, _, size, info, _, shndx = struct.unpack_from("<IIIBBH", data, h[4] + i * 16)
+            if info & 0xf == 2 and 0 < shndx < len(shdrs):  # STT_FUNC
+                out.setdefault(cstr(strs_off + shdrs[shndx][0]), {})[cstr(str_off + name)] = size
+    return out
+
+
+def second_names() -> dict[str, str]:
+    """{second name: name} from lcf_symbols.txt's `A = B` lines (AutoloadCallback = _start_AutoloadDoneCallback)."""
+    out = {}
+    with open(LCF_SYMBOLS, encoding="utf-8") as f:
+        for line in f:
+            m = re.fullmatch(r"(\w+)\s*=\s*(\w+)", line.split("#", 1)[0].strip())
+            if m:
+                out[m[1]] = m[2]
+    return out
+
+
+def symbol_mappings(unit: dict, seconds: dict[str, str]) -> dict[str, str] | None:
+    """`symbol_mappings` (target name: base name) for functions objdiff would not pair by name; None when an object
+    is missing. Each pair has one size:
+      - the target's `.text` functions that the base defines in `.itcm` (same name);
+      - a name symbols.txt keeps on purpose for a function the compiler names otherwise (windows/sync_symbol_names.py
+        lists them as `protected` or `twice`): lcf_symbols.txt's second name (AutoloadCallback for crt0's
+        _start_AutoloadDoneCallback), a library local told apart by its object (parse_format__printf: parse_format),
+        the unit's one static initializer (__sinit_020d37b0: __sinit_unk_020437a0.cpp)."""
+    target, base = unit.get("target_path"), unit.get("base_path")
+    if not target or not base:
+        return {}
+    if not os.path.exists(base) or not os.path.exists(target):
+        return None
+    t, b = section_functions(target), section_functions(base)
+    out = {}
+    for n, size in t.get(".text", {}).items():
+        if b.get(".itcm", {}).get(n) == size:
+            out[n] = n
+    t_all = {n: s for sec in t.values() for n, s in sec.items()}
+    b_all = {n: s for sec in b.values() for n, s in sec.items()}
+    t_left = {n: s for n, s in t_all.items() if n not in b_all and n not in out}
+    b_left = {n: s for n, s in b_all.items() if n not in t_all}
+    sinits = [n for n in b_left if n.startswith("__sinit_")]
+    for n, size in t_left.items():
+        head = n.rsplit("__", 1)[0] if "__" in n.lstrip("_") else ""
+        if seconds.get(n) in b_left:
+            m = seconds[n]
+        elif head and not head.endswith("_") and head in b_left:
+            m = head
+        elif n.startswith("__sinit_") and len(sinits) == 1:
+            m = sinits[0]
+        else:
+            continue
+        if b_left[m] == size and m not in out.values():
+            out[n] = m
+    return out
+
+
 def main() -> int:
     dsd, objects_txt, out = sys.argv[1:4]
     text = subprocess.run([dsd, "objdiff", "--config-path", CONFIG, "--stdout", "--custom-make", "ninja"],
@@ -155,7 +244,8 @@ def main() -> int:
     linked = {norm(p) for p in paths}
     placeholders = replaced_by(paths)
     reserved = reservations()
-    dropped = mapped = 0
+    dropped = mapped = map_units = map_itcm = map_names = 0
+    seconds = second_names()
     cuts = []
     for unit in config["units"]:
         target = unit.get("target_path")
@@ -181,13 +271,23 @@ def main() -> int:
             unit["base_path"] = placeholders[stem]
             unit.setdefault("metadata", {})["complete"] = True
             mapped += 1
+        m = symbol_mappings(unit, seconds)
+        if m is None:
+            print(f"{unit['name']}: an object is not built yet (run `ninja`), so its functions are not mapped")
+        elif m:
+            unit["symbol_mappings"] = m
+            map_units += 1
+            map_itcm += sum(1 for k, v in m.items() if k == v)
+            map_names += sum(1 for k, v in m.items() if k != v)
     tmp = out + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(config, f, indent=2)
         f.write("\n")
     os.replace(tmp, out)
     print(f"{out}: {len(config['units'])} units, base_path left out of {dropped}, "
-          f"{mapped} placeholders given their linked object, reserved tail cut from {', '.join(cuts) or 'none'}")
+          f"{mapped} placeholders given their linked object, functions mapped in {map_units} units ({map_itcm} .itcm, "
+          f"{map_names} by another name), "
+          f"reserved tail cut from {', '.join(cuts) or 'none'}")
     return 0
 
 
