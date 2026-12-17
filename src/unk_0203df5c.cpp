@@ -132,13 +132,13 @@ void Unk_020f35e0::vf0() {
     p->vf8(1);
     p->vf25(0);
     p->vf26(0);
-    Unk_020ffbe0* q = data_020ffbe0;
+    TextTable* q = textTable;
     switch (unk_40) {
     case 0:
-        q->func_0208a7c0(0);
+        q->loadTokens(0);
         break;
     case 1:
-        q->func_0208a7c0(1);
+        q->loadTokens(1);
         break;
     }
     if (uiSpriteTable == 0) {
@@ -150,8 +150,8 @@ void Unk_020f35e0::vf0() {
     if (stateMachine == 0) {
         stateMachine = new StateMachine();
     }
-    if (data_020ffbe0 == 0) {
-        data_020ffbe0 = new Unk_020ffbe0();
+    if (textTable == 0) {
+        textTable = new TextTable();
     }
     if (progression == 0) {
         progression = new Progression();

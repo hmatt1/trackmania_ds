@@ -15,8 +15,8 @@
 #include <new>
 #include <nitro/codereset.h>
 
-extern "C" u32 func_0208a390(const char* s);
-extern "C" void func_0208a398(char* s);
+extern "C" u32 stringLength(const char* s);
+extern "C" void toUpperLatin1(char* s);
 extern "C" OSHeapHandle data_020fc0c0;
 
 #include "unk_020f35ec.h"
@@ -1004,7 +1004,7 @@ void WirelessLayer::func_02067bd0(u32 flags, const char* name, const void* data,
             k++;
         }
     }
-    data_020f58a0.unk_1A = func_0208a390(name);
+    data_020f58a0.unk_1A = stringLength(name);
     MI_CpuCopy8(data, data_020f58a0.unk_1D, dataSize);
     if (flags & 1) {
         unk_DC0.b0 = 1;
@@ -2177,7 +2177,7 @@ static void func_02065fd4(const u16* name, u16 len, char* out) {
         } while (len != 0);
     }
     *p = 0;
-    func_0208a398(out);
+    toUpperLatin1(out);
 }
 
 static BOOL func_02065f04(void* arg) {
@@ -2548,8 +2548,8 @@ void WirelessLayer::func_02065680() {
 }
 
 void WirelessLayer::setDownloadGameInfo(const char* name, const char* intro) {
-    u32 n = func_0208a390(name) + 1;
-    u32 m = func_0208a390(intro) + 1;
+    u32 n = stringLength(name) + 1;
+    u32 m = stringLength(intro) + 1;
     u32 total = (n + m) * 2;
     u16* p = (u16*)unk_04;
     data_020f5820.gameNamep = p;

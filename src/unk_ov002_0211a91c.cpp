@@ -225,7 +225,7 @@ MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-u32 func_0208a390(const char* s);
+u32 stringLength(const char* s);
 void getPuzzleMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
 void getPlatformMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
 Unk_Ptr<Menu> raceHudGetTopTree(struct RaceHud* p);
@@ -813,8 +813,8 @@ void raceHudCreateTrackName(RaceHud* p, fx32 x, fx32 y) {
         BOOL big = getTextWidth(getFont(uiFactory, 0).ptr, name) > 0x64000;
         if (big) {
             char t[64];
-            func_0208a388(t, name);
-            u32 n = func_0208a390(t);
+            copyString(t, name);
+            u32 n = stringLength(t);
             char* e = t + n;
             while (getTextWidth(getFont(uiFactory, 0).ptr, t) > 0x64000) {
                 if (n == 1) {
@@ -824,7 +824,7 @@ void raceHudCreateTrackName(RaceHud* p, fx32 x, fx32 y) {
                 n--;
                 *e = 0;
             }
-            func_0208a388(name, t);
+            copyString(name, t);
         }
     }
     p->trackNameText = makeText(m, name, x, y, small, 1, 0, 0xfc000);
@@ -833,8 +833,8 @@ void raceHudCreateTrackName(RaceHud* p, fx32 x, fx32 y) {
     w = getTextWidth(getFont(uiFactory, 0).ptr, car);
     if (w > 0x64000) {
         char t[64];
-        func_0208a388(t, car);
-        u32 n = func_0208a390(t);
+        copyString(t, car);
+        u32 n = stringLength(t);
         char* e = t + n;
         while (getTextWidth(getFont(uiFactory, 0).ptr, t) > 0x64000) {
             if (n == 1) {
@@ -844,7 +844,7 @@ void raceHudCreateTrackName(RaceHud* p, fx32 x, fx32 y) {
             n--;
             *e = 0;
         }
-        func_0208a388(car, t);
+        copyString(car, t);
     }
     p->authorText = makeText(m, car, x, y + FX32_CONST(15), 0, 1, 0, 0xfc000);
     p->bottomTree->addNode(func_0208f868(p->authorText.ptr));
@@ -1283,8 +1283,8 @@ void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c) {
 
 // REVISIT: see func_ov002_0211a91c_time; the replay's text.
 extern "C" const char* func_ov002_0211a9fc_replay() {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, "ReplayText"));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, "ReplayText"));
 }
 
 // EVIDENCE: a: the track's name (getTrackName, or the record's unk_14 for an editor track), b: the record's
@@ -1292,16 +1292,16 @@ extern "C" const char* func_ov002_0211a9fc_replay() {
 void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize) {
     RaceSetup* g = raceSetup;
     if (g->mode == 6) {
-        func_0208a388(a, raceTrack->unk_04.trackName);
-        func_0208a388(b, raceTrack->unk_04.authorName);
+        copyString(a, raceTrack->unk_04.trackName);
+        copyString(b, raceTrack->unk_04.authorName);
         return;
     }
     if (g->difficulty != 6) {
         getTrackName(a, aSize);
         if (*(u8*)raceTrack->unk_04.authorName) {
-            func_0208a388(b, raceTrack->unk_04.authorName);
+            copyString(b, raceTrack->unk_04.authorName);
         } else {
-            func_0208a388(b, "Firebrand");
+            copyString(b, "Firebrand");
         }
         return;
     }
@@ -1312,8 +1312,8 @@ void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize) {
     } else {
         m->getInfo(g->trackNumber, &r);
     }
-    func_0208a388(a, r.trackName);
-    func_0208a388(b, r.authorName);
+    copyString(a, r.trackName);
+    copyString(b, r.authorName);
 }
 
 // EVIDENCE: "%s%c%d" of the environment's or mode's text ("StadiumEnvironment", "PuzzleMode", ...), the
@@ -1333,11 +1333,11 @@ void getTrackName(char* buf, u32 size) {
         name = "RallyEnvironment";
     }
     // REVISIT: declared in this order for the ROM's registers.
-    Unk_020ffbe0* t = data_020ffbe0;
+    TextTable* t = textTable;
     s32 n = g->trackNumber;
     s32 track = g->difficulty;
-    const char* s = func_0208a4a4(t, func_0208a4c8(t, name));
-    func_0208a344(buf, size, "%s%c%d", s, (s8)track + 'A', n + 1);
+    const char* s = textTableGetText(t, textTableFindId(t, name));
+    formatString(buf, size, "%s%c%d", s, (s8)track + 'A', n + 1);
 }
 
 // EVIDENCE: sets backing's showCountdown; NetworkPanel (src/unk_020c6010.cpp) calls it with 1 when it shows its
@@ -1352,13 +1352,13 @@ void raceHudShowCountdownBacking(RaceHud* p, u8 v) {
 // file's compile order puts them: a time as text (compiled first, as the last function of the file).
 extern "C" void func_ov002_0211a91c_time(char* buf, u32 size, s32 t, BOOL none) {
     if (none) {
-        func_0208a388(buf, "--:--:--");
+        copyString(buf, "--:--:--");
         return;
     }
     if (t < 0) {
         t = -t;
-        func_0208a344(buf, size, "-%.2d:%.2d:%.2d", t / 60000, t / 1000 % 60, t / 10 % 100);
+        formatString(buf, size, "-%.2d:%.2d:%.2d", t / 60000, t / 1000 % 60, t / 10 % 100);
     } else {
-        func_0208a344(buf, size, "%.2d:%.2d:%.2d", t / 60000, t / 1000 % 60, t / 10 % 100);
+        formatString(buf, size, "%.2d:%.2d:%.2d", t / 60000, t / 1000 % 60, t / 10 % 100);
     }
 }

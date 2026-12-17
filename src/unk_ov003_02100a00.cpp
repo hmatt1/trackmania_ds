@@ -6,7 +6,7 @@
 // leading to 8, "ProfileVehicleButton" 0x8f, "ProfileStatisticsButton" 0x88, "ProfileSwitchButton" 0x90), five shown,
 // the first at y 7, step 26, back to screen 5 (the main menu); its vf8 adds the title "ProfileMenuTitle"; its vf24
 // refuses to leave while the save tables' func_02041c40 is true (a message, screen 0x55); its vf5, leaving for the
-// name entry (8), hands the current profile's name to func_ov003_0211cbfc. The object starts with the copies of its
+// name entry (8), hands the current profile's name to nameEntryScreenSetName. The object starts with the copies of its
 // inline functions (D1, vf10, vf11, D0), then its Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_02100a00_notes.md. Names are placeholders except where the code shows what a thing
 // is.
@@ -22,7 +22,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // REVISIT: the object in the save tables' entry 3 * unk_02 (the current profile's); only that its bytes from 0x2d
-// are what func_ov003_0211cbfc takes is known.
+// are what nameEntryScreenSetName takes is known.
 struct Unk_ov003_02100bfc_Profile {
     u8 unk_00[0x2d];
     char unk_2D[1];
@@ -36,7 +36,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 void func_0209763c(int a, int b, int c, int d);
 
 // overlay 3 (Thumb)
-void func_ov003_0211cbfc(char* name);
+void nameEntryScreenSetName(char* name);
 }
 
 // ---- the unit ----
@@ -64,7 +64,7 @@ void ProfileMenuScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
     if (arg == 8) {
         SaveTables* q = saveTables;
-        func_ov003_0211cbfc(((Unk_ov003_02100bfc_Profile*)q->tables[q->profile * 3].table)->unk_2D);
+        nameEntryScreenSetName(((Unk_ov003_02100bfc_Profile*)q->tables[q->profile * 3].table)->unk_2D);
     }
 }
 

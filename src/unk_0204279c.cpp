@@ -30,8 +30,8 @@ void Unk_02042858::update(int arg) {
     if (data_020ffc44->unk_1D) {
         return;
     }
-    Unk_020ffbe0* p = data_020ffbe0;
-    func_0208a6dc(p, func_0208a2b0(p));
+    TextTable* p = textTable;
+    textTableSetLanguage(p, textTableDefaultLanguage(p));
     func_020935ac(0, 3, 1);
 }
 

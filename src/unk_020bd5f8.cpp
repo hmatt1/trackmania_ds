@@ -157,7 +157,7 @@ void func_020bd744(u8 a) {
 }
 
 void func_020bd718(const char* s) {
-    func_0208a388(Unk_020bdba4_get()->unk_B5, s);
+    copyString(Unk_020bdba4_get()->unk_B5, s);
 }
 
 void func_020bd6f4(u8 a) {
@@ -165,7 +165,7 @@ void func_020bd6f4(u8 a) {
 }
 
 void func_020bd6c0(const char* s) {
-    func_0208a388(Unk_020bdba4_get()->unk_1B6, s);
+    copyString(Unk_020bdba4_get()->unk_1B6, s);
 }
 
 u8 func_020bd698() {

@@ -48,7 +48,7 @@ void Unk_02095884::enter(int arg) {
             Unk_020957d4_Rec* rec = (Unk_020957d4_Rec*)tables->tables[tables->profile * 3].table;
             audioManagerSetMusicOn(audioManager, rec->unk_23, 0xc00, 1);
         }
-        if (data_020ffbe0->unk_00 != data_020ffbe0->unk_0C) {
+        if (textTable->language != textTable->loadedLanguage) {
             func_020935ac(0, 2, 1);
         } else {
             stateMachine->setNextState(2);

@@ -6,8 +6,8 @@
 #include <nitro/types.h>
 
 extern "C" {
-char* func_0208a344(char* buf, u32 size, const char* fmt, ...);
-void func_0208a388(char* dst, const char* src);
+char* formatString(char* buf, u32 size, const char* fmt, ...);
+void copyString(char* dst, const char* src);
 }
 
 #endif

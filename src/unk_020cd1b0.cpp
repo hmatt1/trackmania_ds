@@ -99,10 +99,10 @@ struct Unk_020cdb4c : MenuScreen {
 
 #include <nitro/codereset.h>
 
-// A text by its name (data_020ffbe0's), as src/unk_02090c14.cpp's makeTextByName reads it.
+// A text by its name (textTable's), as src/unk_02090c14.cpp's makeTextByName reads it.
 inline const char* func_020cdb4c_text(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 Unk_020cdb4c::Unk_020cdb4c() : MenuScreen(0x77), unk_B4(2), unk_B8(1), unk_C4(0) {
@@ -158,14 +158,14 @@ void Unk_020cdb4c::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     func_020cd380(a, b);
     if (unk_C4 != 0) {
         m = uiFactory;
-        Unk_020ffbe0* t = data_020ffbe0;
+        TextTable* t = textTable;
         s32 env = 3;
         char blocks[0x100];
         char date[0x100];
         if (unk_BC == 0) {
             TrackInfo r;
             savedTracks->getInfo(unk_C0, &r);
-            func_0208a344(blocks, 0x100, "%s (%u %s)", r.trackName, r.pieceCount, func_0208a4a4(t, func_0208a4c8(t, "CustomDataBlocks")));
+            formatString(blocks, 0x100, "%s (%u %s)", r.trackName, r.pieceCount, textTableGetText(t, textTableFindId(t, "CustomDataBlocks")));
             unk_C8 = makeText(m, blocks, data_020ffda0.x, data_020ffda0.y, 0, 2, 0, 0xfc000);
             env = r.environment;
             day = r.day;
@@ -174,8 +174,8 @@ void Unk_020cdb4c::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
                 day = r.month;
                 month = r.day;
             }
-            func_0208a344(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
-                          func_0208a4a4(t, func_0208a4c8(t, "CustomDataLastUpdate")), day, month, r.year, r.hour,
+            formatString(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
+                          textTableGetText(t, textTableFindId(t, "CustomDataLastUpdate")), day, month, r.year, r.hour,
                           r.minute);
         } else if (unk_BC != 1) {
             return;
@@ -191,8 +191,8 @@ void Unk_020cdb4c::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         // REVISIT: the name in a local gives the ROM's order (its address loaded before t is passed).
         const char* modeName = "RaceMode";
         char envText[0x100];
-        mode = func_0208a4a4(t, func_0208a4c8(t, modeName));
-        func_0208a344(envText, 0x100, "%s >> %s", func_0208a4a4(t, func_0208a4c8(t, envName)), mode);
+        mode = textTableGetText(t, textTableFindId(t, modeName));
+        formatString(envText, 0x100, "%s >> %s", textTableGetText(t, textTableFindId(t, envName)), mode);
         unk_D0 = makeText(m, date, data_020ffda8.x, data_020ffda8.y, 0, 2, 0, 0xfc000);
         unk_CC = makeText(m, envText, data_020ffdb0.x, data_020ffdb0.y, 0, 2, 0, 0xfc000);
         if (unk_C8.ptr != 0) {
@@ -233,9 +233,9 @@ void Unk_020cdb4c::func_020cd380(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];
-    func_0208a344(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cdb4c_text("CustomDataBlocks"));
+    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cdb4c_text("CustomDataBlocks"));
     int count = savedTracks->freeSlotCount();
-    func_0208a344(avail, 0x100, "%s %d", func_020cdb4c_text("CustomDataAvailableBlocks"), count);
+    formatString(avail, 0x100, "%s %d", func_020cdb4c_text("CustomDataAvailableBlocks"), count);
     a.ptr->addNode(makeText(uiFactory, blocks, data_020ffdc0.x, data_020ffdc0.y, 0, 2, 0, 0xfc000));
     a.ptr->addNode(makeText(uiFactory, avail, data_020ffdb8.x, data_020ffdb8.y, 0, 2, 0, 0xfc000));
 }

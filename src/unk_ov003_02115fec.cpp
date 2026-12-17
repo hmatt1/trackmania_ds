@@ -2,11 +2,11 @@
 // translation unit, Thumb code but the copies of the inline functions (ARM).
 //
 // The hot seat's game setup ("SetupGameTitle"): NetworkGameSetupScreen (index 0x37), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). Its vf8 makes six choice nodes: the game mode (unk_58: rounds, time attack,
-// championship), the time limit (unk_5C, shown in time attack) or the points (unk_60, the other modes), the
-// environment (unk_64; Desert and Rally only off line, networkGame->downloadPlay clear), the difficulty (unk_68, made by
+// (src/unk_ov003_0211fbb0.h). Its vf8 makes six choice nodes: the game mode (modeChoice: rounds, time attack,
+// championship), the time limit (timeLimitChoice, shown in time attack) or the points (pointsChoice, the other modes), the
+// environment (environmentChoice; Desert and Rally only off line, networkGame->downloadPlay clear), the difficulty (difficultyChoice, made by
 // func_021162f4: the difficulties the progression tables do not lock, and "custom" when a saved track exists) and the
-// order of the tracks (unk_6C: sorted, random, select). Key 1000 (vf7) writes the choices to networkGame's
+// order of the tracks (orderChoice: sorted, random, select). Key 1000 (vf7) writes the choices to networkGame's
 // unk_8DC and the menu state (func_02116574) and goes on to 0x5b (or, to select the tracks, to 0x45); 1001 goes back
 // to 0x41. In a network game that has changed or ended it goes to 0x3c.
 // The object starts with the copies of the inline functions (D1, vf10, vf11, D0), then its Thumb functions in the
@@ -28,10 +28,10 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeAButton(UiSpriteTable* p, int i);
@@ -40,13 +40,13 @@ MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // the progression tables' (src/unk_020bc444.cpp)
 BOOL isDifficultyLocked(Progression* p, s32 mode, s32 a);
 
-// data_027e0c00's functions (overlay 3, ARM)
-void func_ov003_0211bca8(Unk_027e0c00* o, int i, s32 v);
-s32 func_ov003_0211bcb4(Unk_027e0c00* o, int i);
-void func_ov003_0211bcc0(Unk_027e0c00* o, int n);
-void func_ov003_0211bcf8(Unk_027e0c00* o, s32 v);
-void func_ov003_0211bd08(Unk_027e0c00* o, int v);
-void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
+// menuState's functions (overlay 3, ARM)
+void menuStateSetListTrack(MenuState* o, int i, s32 v);
+s32 menuStateGetListTrack(MenuState* o, int i);
+void menuStateSetTrackCount(MenuState* o, int n);
+void menuStateSetTrack(MenuState* o, s32 v);
+void menuStateSetDifficulty(MenuState* o, int v);
+void menuStateSetEnvironment(MenuState* o, s32 v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
 void func_ov003_02111908(FrontEndScreen* p);
@@ -61,16 +61,16 @@ Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
 //   ("HotseatDifficultyPrefix"..), order; writes them to the network game (networkGame->settings); back to 0x41
 //   (NetworkWarningScreen). Was Unk_ov003_02116fe4.
 struct NetworkGameSetupScreen : FrontEndScreen {
-    Unk_Ptr<ChoiceNode> unk_58;  // the game mode (0 rounds, 1 time attack, 2 championship)
-    Unk_Ptr<ChoiceNode> unk_5C;  // the time limit
-    Unk_Ptr<ChoiceNode> unk_60;  // the points
-    Unk_Ptr<ChoiceNode> unk_64;  // the environment
-    Unk_Ptr<ChoiceNode> unk_68;  // the difficulty
-    Unk_Ptr<ChoiceNode> unk_6C;  // the order of the tracks (0 sorted, 1 random, 2 select)
-    s32 unk_70[7];                 // the difficulty of each of unk_68's choices
-    s32 unk_8C;                    // how many unk_70 holds
-    s32 unk_90;                    // unk_6C's last choice
-    u32 unk_94;                    // networkLink's func_02095428 when vf3 ran
+    Unk_Ptr<ChoiceNode> modeChoice;  // the game mode (0 rounds, 1 time attack, 2 championship). EVIDENCE. Was unk_58.
+    Unk_Ptr<ChoiceNode> timeLimitChoice;  // the time limit. EVIDENCE. Was unk_5C.
+    Unk_Ptr<ChoiceNode> pointsChoice;  // the points. EVIDENCE. Was unk_60.
+    Unk_Ptr<ChoiceNode> environmentChoice;  // the environment. EVIDENCE. Was unk_64.
+    Unk_Ptr<ChoiceNode> difficultyChoice;  // the difficulty. EVIDENCE. Was unk_68.
+    Unk_Ptr<ChoiceNode> orderChoice;  // the order of the tracks (0 sorted, 1 random, 2 select). EVIDENCE. Was unk_6C.
+    s32 choiceDifficulties[7];  // the difficulty of each of difficultyChoice's choices. EVIDENCE. Was unk_70.
+    s32 choiceDifficultyCount;  // how many choiceDifficulties holds. EVIDENCE. Was unk_8C.
+    s32 lastOrderChoice;  // orderChoice's last choice. EVIDENCE. Was unk_90.
+    u32 playerMask;  // EVIDENCE: networkLink->getPlayerMask() when enter ran. Was unk_94.
 
     NetworkGameSetupScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
@@ -91,112 +91,112 @@ struct NetworkGameSetupScreen : FrontEndScreen {
 // the choice nodes' heights
 static const fx32 s_ys[5] = {FX32_CONST(12), FX32_CONST(41), FX32_CONST(68), FX32_CONST(97), FX32_CONST(126)};
 
-NetworkGameSetupScreen::NetworkGameSetupScreen() : FrontEndScreen(0x37), unk_90(0) {}
+NetworkGameSetupScreen::NetworkGameSetupScreen() : FrontEndScreen(0x37), lastOrderChoice(0) {}
 
 void NetworkGameSetupScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
-    unk_58->setChoice(1);
-    unk_5C->setChoice(2);
-    unk_60->setChoice(4);
-    unk_64->setChoice(0);
-    unk_68->setChoice(unk_68->choices.size() > 1);
-    unk_6C->setChoice(1);
-    unk_94 = networkLink->getPlayerMask();
+    modeChoice->setChoice(1);
+    timeLimitChoice->setChoice(2);
+    pointsChoice->setChoice(4);
+    environmentChoice->setChoice(0);
+    difficultyChoice->setChoice(difficultyChoice->choices.size() > 1);
+    orderChoice->setChoice(1);
+    playerMask = networkLink->getPlayerMask();
 }
 
 void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     u8 net = networkGame->downloadPlay;
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "SetupGameTitle"));
 
-    unk_58 = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 2, 0, FX32_CONST(128));
-    unk_58->setLabelByName("HotseatGameModePrefix");
-    unk_58->addChoiceByName("NetRoundMode");
-    unk_58->addChoiceByName("HotseatGameModeTimeAttack");
-    unk_58->addChoiceByName("NetChampMode");
-    b.ptr->addNode(func_020c4198(unk_58.ptr));
+    modeChoice = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 2, 0, FX32_CONST(128));
+    modeChoice->setLabelByName("HotseatGameModePrefix");
+    modeChoice->addChoiceByName("NetRoundMode");
+    modeChoice->addChoiceByName("HotseatGameModeTimeAttack");
+    modeChoice->addChoiceByName("NetChampMode");
+    b.ptr->addNode(func_020c4198(modeChoice.ptr));
 
-    unk_5C = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 1, 6, 0, FX32_CONST(128));
-    unk_5C->setLabelByName("HotseatTimeLimitPrefix");
-    unk_5C->addChoiceByName("HotseatTimeLimit_1");
-    unk_5C->addChoiceByName("HotseatTimeLimit_2");
-    unk_5C->addChoiceByName("HotseatTimeLimit_3");
-    unk_5C->addChoiceByName("HotseatTimeLimit_4");
-    unk_5C->addChoiceByName("HotseatTimeLimit_5");
-    unk_5C->addChoiceByName("HotseatTimeLimit_6");
-    b.ptr->addNode(func_020c4198(unk_5C.ptr));
+    timeLimitChoice = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 1, 6, 0, FX32_CONST(128));
+    timeLimitChoice->setLabelByName("HotseatTimeLimitPrefix");
+    timeLimitChoice->addChoiceByName("HotseatTimeLimit_1");
+    timeLimitChoice->addChoiceByName("HotseatTimeLimit_2");
+    timeLimitChoice->addChoiceByName("HotseatTimeLimit_3");
+    timeLimitChoice->addChoiceByName("HotseatTimeLimit_4");
+    timeLimitChoice->addChoiceByName("HotseatTimeLimit_5");
+    timeLimitChoice->addChoiceByName("HotseatTimeLimit_6");
+    b.ptr->addNode(func_020c4198(timeLimitChoice.ptr));
 
-    unk_60 = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 2, 5, 0, FX32_CONST(128));
-    unk_60->setLabelByName("NetPoints");
-    unk_60->addChoiceByName("NetPoints10");
-    unk_60->addChoiceByName("NetPoints20");
-    unk_60->addChoiceByName("NetPoints30");
-    unk_60->addChoiceByName("NetPoints40");
-    unk_60->addChoiceByName("NetPoints50");
-    unk_60->addChoiceByName("NetPoints60");
-    unk_60->addChoiceByName("NetPoints70");
-    unk_60->addChoiceByName("NetPoints80");
-    unk_60->addChoiceByName("NetPoints90");
-    unk_60->addChoiceByName("NetPoints100");
-    b.ptr->addNode(func_020c4198(unk_60.ptr));
+    pointsChoice = new ChoiceNode(FX32_CONST(128), s_ys[1], FX32_CONST(240), 2, 5, 0, FX32_CONST(128));
+    pointsChoice->setLabelByName("NetPoints");
+    pointsChoice->addChoiceByName("NetPoints10");
+    pointsChoice->addChoiceByName("NetPoints20");
+    pointsChoice->addChoiceByName("NetPoints30");
+    pointsChoice->addChoiceByName("NetPoints40");
+    pointsChoice->addChoiceByName("NetPoints50");
+    pointsChoice->addChoiceByName("NetPoints60");
+    pointsChoice->addChoiceByName("NetPoints70");
+    pointsChoice->addChoiceByName("NetPoints80");
+    pointsChoice->addChoiceByName("NetPoints90");
+    pointsChoice->addChoiceByName("NetPoints100");
+    b.ptr->addNode(func_020c4198(pointsChoice.ptr));
 
-    unk_64 = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 3, 3, 0, FX32_CONST(128));
-    unk_64->setLabelByName("HotseatEnvironmentPrefix");
-    unk_64->addChoiceByName("HotseatEnvironmentStadium");
+    environmentChoice = new ChoiceNode(FX32_CONST(128), s_ys[2], FX32_CONST(240), 3, 3, 0, FX32_CONST(128));
+    environmentChoice->setLabelByName("HotseatEnvironmentPrefix");
+    environmentChoice->addChoiceByName("HotseatEnvironmentStadium");
     if (net == 0) {
-        unk_64->addChoiceByName("HotseatEnvironmentDesert");
-        unk_64->addChoiceByName("HotseatEnvironmentRally");
+        environmentChoice->addChoiceByName("HotseatEnvironmentDesert");
+        environmentChoice->addChoiceByName("HotseatEnvironmentRally");
     }
-    b.ptr->addNode(func_020c4198(unk_64.ptr));
+    b.ptr->addNode(func_020c4198(environmentChoice.ptr));
 
     func_021162f4(a, b);
 
-    unk_6C = new ChoiceNode(FX32_CONST(128), s_ys[4], FX32_CONST(240), 5, 3, 0, FX32_CONST(128));
-    unk_6C->setLabelByName("HotseatOrderPrefix");
-    unk_6C->addChoiceByName("HotseatOrderSorted");
-    unk_6C->addChoiceByName("HotseatOrderRandom");
-    unk_6C->addChoiceByName("HotseatOrderSelect");
-    b.ptr->addNode(func_020c4198(unk_6C.ptr));
+    orderChoice = new ChoiceNode(FX32_CONST(128), s_ys[4], FX32_CONST(240), 5, 3, 0, FX32_CONST(128));
+    orderChoice->setLabelByName("HotseatOrderPrefix");
+    orderChoice->addChoiceByName("HotseatOrderSorted");
+    orderChoice->addChoiceByName("HotseatOrderRandom");
+    orderChoice->addChoiceByName("HotseatOrderSelect");
+    b.ptr->addNode(func_020c4198(orderChoice.ptr));
 
     b.ptr->addNode(makeAButton(uiSpriteTable, 23));
     b.ptr->addNode(makeBButton(uiSpriteTable, 25));
 }
 
 void NetworkGameSetupScreen::updateScreen(int arg) {
-    if (!networkLink->isConnected() || unk_94 != networkLink->getPlayerMask()) {
+    if (!networkLink->isConnected() || playerMask != networkLink->getPlayerMask()) {
         networkLink->end(0);
         goTo(0x3c, 2, 0, 0, 1);
         return;
     }
-    s32 mode = unk_58->choice;
+    s32 mode = modeChoice->choice;
     if (mode == 0 || mode == 2) {
-        unk_5C->setVisible(0);
-        unk_60->setVisible(1);
-        if (unk_58->choice == 2) {
-            unk_60->setChoice(4);
-            unk_60->func_0208e9fc(1, 1);
+        timeLimitChoice->setVisible(0);
+        pointsChoice->setVisible(1);
+        if (modeChoice->choice == 2) {
+            pointsChoice->setChoice(4);
+            pointsChoice->func_0208e9fc(1, 1);
         } else {
-            unk_60->func_0208e9fc(0, 0);
+            pointsChoice->func_0208e9fc(0, 0);
         }
     } else if (mode == 1) {
-        unk_5C->setVisible(1);
-        unk_60->setVisible(0);
+        timeLimitChoice->setVisible(1);
+        pointsChoice->setVisible(0);
     }
-    if (unk_70[unk_68->choice] == 6) {
-        unk_64->func_0208e9fc(1, 1);
+    if (choiceDifficulties[difficultyChoice->choice] == 6) {
+        environmentChoice->func_0208e9fc(1, 1);
     } else {
-        unk_64->func_0208e9fc(0, 0);
+        environmentChoice->func_0208e9fc(0, 0);
     }
     func_020d0714().ptr->update();
     s32 key = func_020d06f4().ptr->update();
-    if (unk_70[unk_68->choice] == 6 && unk_6C->choice == 0) {
-        if (unk_90 == 1) {
-            unk_90 = 2;
+    if (choiceDifficulties[difficultyChoice->choice] == 6 && orderChoice->choice == 0) {
+        if (lastOrderChoice == 1) {
+            lastOrderChoice = 2;
         } else {
-            unk_90 = 1;
+            lastOrderChoice = 1;
         }
-        unk_6C->setChoice(unk_90);
+        orderChoice->setChoice(lastOrderChoice);
     }
-    unk_90 = unk_6C->choice;
+    lastOrderChoice = orderChoice->choice;
     switch (key) {
     case 1000:
         func_02116574();
@@ -209,12 +209,12 @@ void NetworkGameSetupScreen::updateScreen(int arg) {
 }
 
 void NetworkGameSetupScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    unk_58 = (ChoiceNode*)0;
-    unk_5C = (ChoiceNode*)0;
-    unk_60 = (ChoiceNode*)0;
-    unk_64 = (ChoiceNode*)0;
-    unk_68 = (ChoiceNode*)0;
-    unk_6C = (ChoiceNode*)0;
+    modeChoice = (ChoiceNode*)0;
+    timeLimitChoice = (ChoiceNode*)0;
+    pointsChoice = (ChoiceNode*)0;
+    environmentChoice = (ChoiceNode*)0;
+    difficultyChoice = (ChoiceNode*)0;
+    orderChoice = (ChoiceNode*)0;
 }
 
 void NetworkGameSetupScreen::func_02116574() {
@@ -223,27 +223,27 @@ void NetworkGameSetupScreen::func_02116574() {
     NetworkGame* g = networkGame;
     NetworkGameSettings* s = &g->settings;
     s->playerMask = networkLink->getPlayerMask();
-    s->mode = unk_58->choice;
-    s->environment = unk_64->choice;
-    s->difficulty = unk_70[unk_68->choice];
-    Unk_027e0c00* o = data_027e0c00;
-    func_ov003_0211bd18(o, unk_64->choice);
-    func_ov003_0211bd08(o, unk_70[unk_68->choice]);
+    s->mode = modeChoice->choice;
+    s->environment = environmentChoice->choice;
+    s->difficulty = choiceDifficulties[difficultyChoice->choice];
+    MenuState* o = menuState;
+    menuStateSetEnvironment(o, environmentChoice->choice);
+    menuStateSetDifficulty(o, choiceDifficulties[difficultyChoice->choice]);
     if (s->mode == 1) {
-        s->limit = unk_5C->choice + 1;
+        s->limit = timeLimitChoice->choice + 1;
     } else {
-        s->limit = unk_60->choice + 1;
+        s->limit = pointsChoice->choice + 1;
     }
-    if (unk_6C->choice == 0) {
-        func_ov003_0211bcf8(o, 0);
-        func_ov003_0211bcc0(o, 5);
+    if (orderChoice->choice == 0) {
+        menuStateSetTrack(o, 0);
+        menuStateSetTrackCount(o, 5);
         for (int i = 0; i < 5; i++) {
-            func_ov003_0211bca8(o, i, i);
+            menuStateSetListTrack(o, i, i);
             s->tracks[i] = i;
         }
-    } else if (unk_6C->choice == 1) {
-        func_ov003_0211bcf8(o, 1);
-        func_ov003_0211bcc0(o, 5);
+    } else if (orderChoice->choice == 1) {
+        menuStateSetTrack(o, 1);
+        menuStateSetTrackCount(o, 5);
         for (int i = 0; i < 5; i++) {
             s32 r = data_020f35e0->unk_20.func_0205d2ac() & 0x7fff;
             if (s->difficulty == 6) {
@@ -253,7 +253,7 @@ void NetworkGameSetupScreen::func_02116574() {
                 r %= n;
                 t->getInfo(r, &rec);
                 if (rec.func_020936dc()) {
-                    func_ov003_0211bca8(o, i, r);
+                    menuStateSetListTrack(o, i, r);
                     s->tracks[i] = r;
                 } else {
                     i--;
@@ -262,12 +262,12 @@ void NetworkGameSetupScreen::func_02116574() {
                 r %= 5;
                 found = FALSE;
                 for (int j = 0; j < i; j++) {
-                    if (r == func_ov003_0211bcb4(o, j)) {
+                    if (r == menuStateGetListTrack(o, j)) {
                         found = TRUE;
                     }
                 }
                 if (!found) {
-                    func_ov003_0211bca8(o, i, r);
+                    menuStateSetListTrack(o, i, r);
                     s->tracks[i] = r;
                 } else {
                     i--;
@@ -275,7 +275,7 @@ void NetworkGameSetupScreen::func_02116574() {
             }
         }
     } else {
-        func_ov003_0211bcf8(o, 2);
+        menuStateSetTrack(o, 2);
         goTo(0x45, 0, 0, 0, 1);
         return;
     }
@@ -285,34 +285,34 @@ void NetworkGameSetupScreen::func_02116574() {
 
 void NetworkGameSetupScreen::func_021162f4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     Progression* g = progression;
-    unk_8C = 0;
+    choiceDifficultyCount = 0;
     u8 net = networkGame->downloadPlay;
-    unk_68 = new ChoiceNode(FX32_CONST(128), s_ys[3], FX32_CONST(240), 4, 6, 0, FX32_CONST(128));
-    unk_68->setLabelByName("HotseatDifficultyPrefix");
+    difficultyChoice = new ChoiceNode(FX32_CONST(128), s_ys[3], FX32_CONST(240), 4, 6, 0, FX32_CONST(128));
+    difficultyChoice->setLabelByName("HotseatDifficultyPrefix");
     if (!isDifficultyLocked(g, 1, 0)) {
-        unk_68->addChoiceByName("HotseatDifficultyPractice");
-        unk_70[unk_8C++] = 0;
+        difficultyChoice->addChoiceByName("HotseatDifficultyPractice");
+        choiceDifficulties[choiceDifficultyCount++] = 0;
     }
     if (!isDifficultyLocked(g, 1, 1)) {
-        unk_68->addChoiceByName("HotseatDifficultyEasy");
-        unk_70[unk_8C++] = 1;
+        difficultyChoice->addChoiceByName("HotseatDifficultyEasy");
+        choiceDifficulties[choiceDifficultyCount++] = 1;
     }
     if (net == 0) {
         if (!isDifficultyLocked(g, 1, 2)) {
-            unk_68->addChoiceByName("HotseatDifficultyMedium");
-            unk_70[unk_8C++] = 2;
+            difficultyChoice->addChoiceByName("HotseatDifficultyMedium");
+            choiceDifficulties[choiceDifficultyCount++] = 2;
         }
         if (!isDifficultyLocked(g, 1, 3)) {
-            unk_68->addChoiceByName("HotseatDifficultyHard");
-            unk_70[unk_8C++] = 3;
+            difficultyChoice->addChoiceByName("HotseatDifficultyHard");
+            choiceDifficulties[choiceDifficultyCount++] = 3;
         }
         if (!isDifficultyLocked(g, 1, 4)) {
-            unk_68->addChoiceByName("HotseatDifficultyExpert");
-            unk_70[unk_8C++] = 4;
+            difficultyChoice->addChoiceByName("HotseatDifficultyExpert");
+            choiceDifficulties[choiceDifficultyCount++] = 4;
         }
         if (!isDifficultyLocked(g, 1, 5)) {
-            unk_68->addChoiceByName("HotseatDifficultyInsane");
-            unk_70[unk_8C++] = 5;
+            difficultyChoice->addChoiceByName("HotseatDifficultyInsane");
+            choiceDifficulties[choiceDifficultyCount++] = 5;
         }
         BOOL found;
         SavedTracks* t = savedTracks;
@@ -327,9 +327,9 @@ void NetworkGameSetupScreen::func_021162f4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             }
         }
         if (found) {
-            unk_68->addChoiceByName("HotseatDifficultyCustom");
-            unk_70[unk_8C++] = 6;
+            difficultyChoice->addChoiceByName("HotseatDifficultyCustom");
+            choiceDifficulties[choiceDifficultyCount++] = 6;
         }
     }
-    b.ptr->addNode(func_020c4198(unk_68.ptr));
+    b.ptr->addNode(func_020c4198(difficultyChoice.ptr));
 }

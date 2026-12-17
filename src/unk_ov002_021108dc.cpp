@@ -75,7 +75,7 @@ extern Unk_ov002_0212e518* data_ov002_0212e518;
 extern s32 data_020dd38c;
 extern fx32 data_020f3638;
 
-void func_0208a388(char* dst, const char* src);
+void copyString(char* dst, const char* src);
 void playerCarSetVisible(PlayerCar* car, int a);
 void func_ov002_021100e0(Unk_ov002_0212e518* p, s32 a, VecFx32* pos);
 }
@@ -112,7 +112,7 @@ void Player::setVehicle(const Unk_020069b8& name, s32 b) {
 }
 
 void Player::func_ov002_02110d34(const char* name) {
-    func_0208a388(unk_0C, name);
+    copyString(unk_0C, name);
 }
 
 void Player::load() {

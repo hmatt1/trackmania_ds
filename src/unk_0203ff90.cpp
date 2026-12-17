@@ -183,7 +183,7 @@ void NetworkGame::reset() {
 
 void NetworkGame::setPlayerName(int i, const char* name) {
     memset(names[i].unk_00, 0, 10);
-    func_0208a388(names[i].unk_00, name);
+    copyString(names[i].unk_00, name);
 }
 
 NetworkPlayerName* NetworkGame::getPlayerName(int i) {
@@ -546,9 +546,9 @@ void NetworkGame::checkPlayersLeft() {
                 if (networkLink->isConnected()) {
                     char buf[0x100];
                     char* name = names[i].unk_00;
-                    Unk_020ffbe0* loc = data_020ffbe0;
-                    const char* fmt = func_0208a4a4(loc, func_0208a4c8(loc, "NetErrorLeft"));
-                    func_0208a344(buf, sizeof(buf), fmt, name);
+                    TextTable* loc = textTable;
+                    const char* fmt = textTableGetText(loc, textTableFindId(loc, "NetErrorLeft"));
+                    formatString(buf, sizeof(buf), fmt, name);
                     ((HudMessages*)raceHud->unk_03C)->showMessage(buf, 0, 0xb4);
                 }
                 if (!networkLink->isConnected()) {

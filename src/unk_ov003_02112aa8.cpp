@@ -2,7 +2,7 @@
 // the copies of the inline destructor and vf4 (ARM).
 //
 // StartRaceState, the screen 0x5b that 0x02042b70 creates (src/unk_02042a10.cpp): its vf3 starts what the menus
-// chose (data_027e0c00, src/unk_ov003_0211bc88.cpp): a single player race of the mode in the menu state (1: a
+// chose (menuState, src/unk_ov003_0211bc88.cpp): a single player race of the mode in the menu state (1: a
 // challenge, or a saved one; 3, 7, 8), a network race (3: the chosen tracks into networkGame, then mode 2 or 4/5)
 // or a race of mode 6 (2), and goes to the next screen. The object starts with the ARM copies (D1, vf4, D0), then
 // the Thumb functions in the reverse of their order here.
@@ -19,24 +19,24 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
 void raceSetupShuffleTracks(RaceSetup* p);
 
-s32 func_ov003_0211bc88(Unk_027e0c00* o);
-s32 func_ov003_0211bc98(Unk_027e0c00* o);
-s32 func_ov003_0211bcb4(Unk_027e0c00* o, int i);
-s32 func_ov003_0211bcc8(Unk_027e0c00* o);
-s32 func_ov003_0211bcd0(Unk_027e0c00* o);
-s32 func_ov003_0211bce0(Unk_027e0c00* o);
-s32 func_ov003_0211bcf0(Unk_027e0c00* o);
-s32 func_ov003_0211bd00(Unk_027e0c00* o);
-s32 func_ov003_0211bd10(Unk_027e0c00* o);
-s32 func_ov003_0211bd20(Unk_027e0c00* o);
-s32 func_ov003_0211bd30(Unk_027e0c00* o);
+s32 menuStateGetTimeOfDay(MenuState* o);
+s32 menuStateGetPlayerCount(MenuState* o);
+s32 menuStateGetListTrack(MenuState* o, int i);
+s32 menuStateGetTrackCount(MenuState* o);
+s32 menuStateGetTries(MenuState* o);
+s32 menuStateGetTimeLimit(MenuState* o);
+s32 menuStateGetTrack(MenuState* o);
+s32 menuStateGetDifficulty(MenuState* o);
+s32 menuStateGetEnvironment(MenuState* o);
+s32 menuStateGetRaceMode(MenuState* o);
+s32 menuStateGetMainMenuItem(MenuState* o);
 }
 
 // ---- the unit ----
@@ -57,18 +57,18 @@ struct StartRaceState : GameState {
 StartRaceState::StartRaceState() : GameState(0x5b, 1) {}
 
 void StartRaceState::enter(int arg) {
-    Unk_027e0c00* o = data_027e0c00;
+    MenuState* o = menuState;
     // The order of the declarations is the order of the stack slots (the three numbers below the pointers).
     s32 env;
     s32 diff;
     s32 count;
     RaceSetup* g = raceSetup;
     SaveTables* t = saveTables;
-    s32 a = func_ov003_0211bcf0(o);
-    env = func_ov003_0211bd10(o);
-    diff = func_ov003_0211bd00(o);
-    if (func_ov003_0211bd30(o) == 1) {
-        switch (func_ov003_0211bd20(o)) {
+    s32 a = menuStateGetTrack(o);
+    env = menuStateGetEnvironment(o);
+    diff = menuStateGetDifficulty(o);
+    if (menuStateGetMainMenuItem(o) == 1) {
+        switch (menuStateGetRaceMode(o)) {
         case 1: {
             s32 next = 0x57;
             s32 mode = 1;
@@ -101,18 +101,18 @@ void StartRaceState::enter(int arg) {
             func_020935ac(1, 0x59, 1);
             return;
         }
-    } else if (func_ov003_0211bd30(o) == 3) {
+    } else if (menuStateGetMainMenuItem(o) == 3) {
         NetworkGame* n = networkGame;
-        count = func_ov003_0211bcc8(o);
+        count = menuStateGetTrackCount(o);
         for (int i = 0; i < 5; i++) {
             if (i < count) {
-                n->tracks[i] = func_ov003_0211bcb4(o, i);
+                n->tracks[i] = menuStateGetListTrack(o, i);
             } else {
                 n->tracks[i] = -1;
             }
         }
         n->trackIndex = 0;
-        switch (func_ov003_0211bd20(o)) {
+        switch (menuStateGetRaceMode(o)) {
         case 4:
         case 5: {
             Unk_020b00a4* rec = (Unk_020b00a4*)t->tables[t->profile * 3].table;
@@ -120,10 +120,10 @@ void StartRaceState::enter(int arg) {
             if ((u32)rec->unk_A4 > 2) {
                 rec->unk_A4 = 0;
             }
-            raceSetupSetRace(g, func_ov003_0211bd20(o), func_ov003_0211bcb4(o, 0), diff, env, k);
-            g->unk_38 = func_ov003_0211bc98(o);
-            g->unk_30 = func_ov003_0211bce0(o);
-            g->unk_34 = func_ov003_0211bcd0(o);
+            raceSetupSetRace(g, menuStateGetRaceMode(o), menuStateGetListTrack(o, 0), diff, env, k);
+            g->unk_38 = menuStateGetPlayerCount(o);
+            g->unk_30 = menuStateGetTimeLimit(o);
+            g->unk_34 = menuStateGetTries(o);
             n->setupPlayerCars();
             func_020935ac(1, 0x29, 1);
             break;
@@ -132,8 +132,8 @@ void StartRaceState::enter(int arg) {
             n->setupRace(networkLink->isHost());
             break;
         }
-    } else if (func_ov003_0211bd30(o) == 2) {
-        raceSetupSetRace(g, 6, func_ov003_0211bcf0(o), 6, env, func_ov003_0211bc88(o));
+    } else if (menuStateGetMainMenuItem(o) == 2) {
+        raceSetupSetRace(g, 6, menuStateGetTrack(o), 6, env, menuStateGetTimeOfDay(o));
         func_020935ac(1, 0x56, 1);
     }
 }

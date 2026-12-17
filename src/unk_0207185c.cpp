@@ -19,7 +19,7 @@
 
 extern "C" BOOL NNS_G2dGetUnpackedBGCharacterData(void* file, Unk_02071cc4_18** data);
 extern "C" BOOL NNS_G2dGetUnpackedCharacterPosInfo(void* file, void** info);
-extern "C" const char* func_0208a684(Unk_020ffbe0* p);
+extern "C" const char* textTableGetLanguageCode(TextTable* p);
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
 template <class Tag>
@@ -49,7 +49,7 @@ BOOL MapCharacters::load(const char* name) {
     // src/unk_02070d3c.cpp; the original may have had the directories elsewhere.
     const char* const dir = "graphics/2dmaps/";
     strcpy(path, dir);
-    strcat(path, func_0208a684(data_020ffbe0));
+    strcat(path, textTableGetLanguageCode(textTable));
     strcat(path, "/");
     strcat(path, name);
     strcat(path, ".ncgr");

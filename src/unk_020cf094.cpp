@@ -40,7 +40,7 @@ struct PlayerNameBacking : ParticleSystem {
     fx32 scale;  // EVIDENCE: from the camera's distance (updateFromPosition); the quads' size. Was unk_20.
     u8 polygonId;  // EVIDENCE: the polygon id (G3_PolygonAttr), the constructor's second argument. Was unk_24.
     u8 alpha;  // EVIDENCE: the polygon alpha, 0 to 31, stepped by updateFromPosition; 0 hides it (isHidden). Was unk_25.
-    u8 length;  // EVIDENCE: as PlayerNameText's: the text's length (func_0208a390). Was unk_26.
+    u8 length;  // EVIDENCE: as PlayerNameText's: the text's length (stringLength). Was unk_26.
 
     PlayerNameBacking(const u8* text, u8 id);
     virtual ~PlayerNameBacking();
@@ -55,7 +55,7 @@ struct PlayerNameBacking : ParticleSystem {
 PlayerNameBacking::PlayerNameBacking(const u8* text, u8 id) {
     polygonId = id;
     alpha = 0;
-    length = func_0208a390((const char*)text);
+    length = stringLength((const char*)text);
     for (u8 i = 0; i < length; i++) {
         chars[i] = *text++;
     }

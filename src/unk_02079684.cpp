@@ -16,7 +16,7 @@
 #include "unk_020ffbe0.h"
 
 extern "C" {
-const char* func_0208a684(Unk_020ffbe0* p);
+const char* textTableGetLanguageCode(TextTable* p);
 void NNS_G2dGetUnpackedAnimBank(void* data, void** bank);
 }
 
@@ -55,7 +55,7 @@ BOOL SpriteAnimBank::load(const char* name) {
     // src/unk_02055e14.cpp; the original may have had the directories elsewhere.
     const char* const dir = "graphics/2dsprites/";
     strcpy(path, dir);
-    strcat(path, func_0208a684(data_020ffbe0));
+    strcat(path, textTableGetLanguageCode(textTable));
     strcat(path, "/");
     strcat(path, name);
     strcat(path, ".nanr");

@@ -63,7 +63,7 @@ void func_0208af88_standin(Font* f) {
 extern "C" void layoutText(Unk_Size* size, Font* f, const char* s, std::vector<NodeSprite>& glyphs,
                               fx32 x0, fx32 y0, int halign, int valign, fx32 width) {
     BOOL place;
-    u32 len = func_0208a390(s);
+    u32 len = stringLength(s);
     glyphs.resize(len);
     fx32 x = x0;
     fx32 y = y0;

@@ -2,10 +2,10 @@
 // 0x021266bc..0x021268a4 (.data), 0x02126e90..0x02126e98 (.bss): one translation unit, Thumb.
 //
 // The name entry: NameEntryScreen (index 8), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h), the
-// overlay's twin of the editor's src/unk_020caeec.cpp. unk_64 is the name (at most unk_80 characters, unk_7C typed)
-// with a keyboard node (unk_88) of uiSpriteTable's; vf8 keeps the name as it was (unk_6F) and makes the text node
-// (unk_58) that shows it; vf7 types the keys into it (0x100 a space, 0x102 deletes, 0x101 the keyboard's vf7, 1000
-// accepts it if func_0211c938 does, 1001 puts the old name back); func_0211c938 refuses a name of spaces, unlocks
+// overlay's twin of the editor's src/unk_020caeec.cpp. nameBuf is the name (at most maxChars characters, typed typed)
+// with a keyboard node (keyboard) of uiSpriteTable's; vf8 keeps the name as it was (oldName) and makes the text node
+// (nameNode) that shows it; vf7 types the keys into it (0x100 a space, 0x102 deletes, 0x101 the keyboard's vf7, 1000
+// accepts it if checkName does, 1001 puts the old name back); checkName refuses a name of spaces, unlocks
 // the cheat a name is (findCheat: tracks, blocks, skins, coppers, two messages) and refuses a name another
 // profile has, through the message screen (0x96); vf5 trims the spaces and stores the name in the current profile.
 // The functions come in the reverse of their order here.
@@ -67,26 +67,26 @@ void func_020b06f4(OnScreenKeyboard* p, BOOL lock);
 char func_020b07c0(OnScreenKeyboard* p, s32 key);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-int func_0208a368(const char* a, const char* b);
+int compareStrings(const char* a, const char* b);
 int findCheat(Progression* p, const char* s);
 void setCheat(Progression* p, int n);
 void func_020af948(Unk_020b00a4* p, const char* s);
 void func_020af9a4(Unk_020b00a4* p, u8 v);
 
 // the message screen's setters (src/unk_ov003_0211b4c4.cpp)
-void func_ov003_0211b714(s32 next, u8 flag);
-void func_ov003_0211b6fc(u8 v);
-void func_ov003_0211b6c4(const char* name);
-void func_ov003_0211b6a8(const char* s);
-void func_ov003_0211b68c(u8 v);
-void func_ov003_0211b62c(const char* s);
-void func_ov003_0211b610(u8 v);
-void func_ov003_0211b5d4(const char* name);
-void func_ov003_0211b5b0(const char* s);
-void func_ov003_0211b594(u8 v);
-void func_ov003_0211b558(const char* name);
-void func_ov003_0211b534(const char* s);
-void func_ov003_0211b518(u8 v);
+void messageScreenSetNext(s32 next, u8 flag);
+void messageScreenShowTitle(u8 v);
+void messageScreenSetTitleByName(const char* name);
+void messageScreenSetTitle(const char* s);
+void messageScreenShowText(u8 v);
+void messageScreenSetText(const char* s);
+void messageScreenShowLine1(u8 v);
+void messageScreenSetLine1ByName(const char* name);
+void messageScreenSetLine1(const char* s);
+void messageScreenShowLine2(u8 v);
+void messageScreenSetLine2ByName(const char* name);
+void messageScreenSetLine2(const char* s);
+void messageScreenSetTextAlone(u8 v);
 }
 
 // REVISIT: the ARM copy of the counted pointers' conversion in src/unk_020caeec.cpp.
@@ -98,16 +98,18 @@ Unk_Ptr<MenuNode> func_020cb6e4(OnScreenKeyboard* p);
 //   checks the cheat names ("CheatUnlockMsgTracks", "CheatUnlockMsgBlocks", ...) and stores the name in the
 //   profile; the twin of the editor's name entry (src/unk_020caeec.cpp). Was Unk_ov003_0211d388.
 struct NameEntryScreen : FrontEndScreen {
-    Unk_Ptr<TextNode> unk_58;  // the name's text node
-    s32 unk_5C;                    // the screen to go on to
-    s32 unk_60;                    // the graphics manager's mode before
-    u8 unk_64[11];                 // the name
-    u8 unk_6F[11];                 // the name before the entry
-    s32 unk_7C;                    // the characters typed
-    s32 unk_80;                    // the most
-    u8 unk_84;                     // the entry was cancelled
-    u8 unk_85;                     // store the name in the profile
-    Unk_Ptr<OnScreenKeyboard> unk_88;  // the keyboard
+    Unk_Ptr<TextNode> nameNode;  // EVIDENCE: the text node showing nameBuf (setText after each key). Was unk_58.
+    s32 returnState;  // EVIDENCE: the screen goTo leads to once the name is accepted (enter's arg). Was unk_5C.
+    s32 unk_60;       // the graphics manager's mode before (vf3 in enter, vf2 back in leave)
+    u8 nameBuf[11];   // EVIDENCE: the name typed ('_' for the free places; nameEntryScreenSetName/GetName). Was unk_64.
+    u8 oldName[11];   // EVIDENCE: nameBuf copied by makeMenus, put back on 1001. Was unk_6F.
+    s32 typed;        // EVIDENCE: the characters typed (the key 0x102 takes one off). Was unk_7C.
+    s32 maxChars;     // EVIDENCE: the most characters (10); the keyboard is locked at it. Was unk_80.
+    // EVIDENCE: set on 1001 (back) and when checkName refuses a duplicate, cleared when a name is accepted
+    //   (nameEntryScreenWasCancelled). Was unk_84.
+    u8 cancelled;
+    u8 storeName;  // EVIDENCE: leave stores nameBuf in the current profile if set. Was unk_85.
+    Unk_Ptr<OnScreenKeyboard> keyboard;  // EVIDENCE: the OnScreenKeyboard node typed with. Was unk_88.
 
     NameEntryScreen();
     virtual ~NameEntryScreen();
@@ -118,7 +120,7 @@ struct NameEntryScreen : FrontEndScreen {
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 
-    BOOL func_0211c938();
+    BOOL checkName();
 };
 
 // The text's place.
@@ -141,15 +143,15 @@ static inline char* Unk_ov003_0211c938_name(SaveTables* q) {
 }
 
 NameEntryScreen::NameEntryScreen()
-    : FrontEndScreen(8), unk_5C(0x98), unk_60(-1), unk_7C(0), unk_80(10), unk_84(0), unk_85(0),
-      unk_88((OnScreenKeyboard*)0) {
+    : FrontEndScreen(8), returnState(0x98), unk_60(-1), typed(0), maxChars(10), cancelled(0), storeName(0),
+      keyboard((OnScreenKeyboard*)0) {
     for (u32 i = 0; i < 11; i++) {
-        unk_64[i] = unk_6F[i] = 0;
+        nameBuf[i] = oldName[i] = 0;
     }
 }
 
 NameEntryScreen::~NameEntryScreen() {
-    unk_88 = (OnScreenKeyboard*)0;
+    keyboard = (OnScreenKeyboard*)0;
 }
 
 void NameEntryScreen::enter(int arg) {
@@ -159,13 +161,13 @@ void NameEntryScreen::enter(int arg) {
     s32 old = prevScreen;
     FrontEndScreen::enter(arg);
     prevScreen = arg;
-    unk_5C = arg;
+    returnState = arg;
     if (arg == 0x96) {
         prevScreen = old;
-        unk_5C = old;
+        returnState = old;
     }
     if (prevScreen == 0x90) {
-        unk_5C = 0x91;
+        returnState = 0x91;
     }
 }
 
@@ -173,15 +175,15 @@ void NameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     OnScreenKeyboard* keys;
     TextNode* text;
     UiFactory* m = uiFactory;
-    func_0208a388((char*)unk_6F, (char*)unk_64);
-    u32 len = func_0208a390((char*)unk_64);
-    for (u32 i = len; i < unk_80; i++) {
-        unk_64[i] = '_';
+    copyString((char*)oldName, (char*)nameBuf);
+    u32 len = stringLength((char*)nameBuf);
+    for (u32 i = len; i < maxChars; i++) {
+        nameBuf[i] = '_';
     }
-    unk_64[unk_80] = 0;
-    unk_7C = len;
+    nameBuf[maxChars] = 0;
+    typed = len;
     BOOL single = FALSE;
-    if (unk_80 == 1) {
+    if (maxChars == 1) {
         single = TRUE;
     }
     if (!single) {
@@ -189,18 +191,18 @@ void NameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         a.ptr->addNode(func_0208f868(title.ptr));
     }
     keys = makeKeyboard(uiSpriteTable, 0);
-    unk_88 = keys;
-    unk_88->func_vf6(Unk_020ffbe0_getUnk00());
-    b.ptr->addNode(func_020cb6e4(unk_88.ptr));
-    text = makeText(m, (char*)unk_64, s_pos.x, s_pos.y, 2, 1, 0, 0xfc000);
-    unk_58 = text;
+    keyboard = keys;
+    keyboard->func_vf6(textTableLanguageArg());
+    b.ptr->addNode(func_020cb6e4(keyboard.ptr));
+    text = makeText(m, (char*)nameBuf, s_pos.x, s_pos.y, 2, 1, 0, 0xfc000);
+    nameNode = text;
     if (!single) {
-        a.ptr->addNode(func_0208f868(unk_58.ptr));
+        a.ptr->addNode(func_0208f868(nameNode.ptr));
     }
     if (!single) {
         b.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
     }
-    if (unk_5C != 2) {
+    if (returnState != 2) {
         b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
     }
 }
@@ -212,58 +214,58 @@ void NameEntryScreen::updateScreen(int arg) {
     case -1:
         break;
     case 1000:
-        unk_64[unk_7C] = 0;
-        unk_85 = 1;
-        if (func_0211c938()) {
-            goTo(unk_5C, 2, 0, 0, 1);
-            unk_84 = 0;
-            if (unk_5C == 0x3a) {
-                unk_85 = 0;
+        nameBuf[typed] = 0;
+        storeName = 1;
+        if (checkName()) {
+            goTo(returnState, 2, 0, 0, 1);
+            cancelled = 0;
+            if (returnState == 0x3a) {
+                storeName = 0;
             }
         }
         break;
     case 1001:
-        func_0208a388((char*)unk_64, (char*)unk_6F);
+        copyString((char*)nameBuf, (char*)oldName);
         goTo(prevScreen, 2, 0, 0, 1);
-        unk_84 = 1;
-        unk_85 = 0;
+        cancelled = 1;
+        storeName = 0;
         break;
     case 0x101:
-        unk_88->vf7();
+        keyboard->vf7();
         break;
     case 0x102:
-        if (unk_7C == unk_80) {
-            func_020b06f4(unk_88.ptr, FALSE);
-            unk_7C--;
-            unk_64[unk_7C] = '_';
-        } else if (unk_7C > 0) {
-            unk_7C--;
-            unk_64[unk_7C] = '_';
+        if (typed == maxChars) {
+            func_020b06f4(keyboard.ptr, FALSE);
+            typed--;
+            nameBuf[typed] = '_';
+        } else if (typed > 0) {
+            typed--;
+            nameBuf[typed] = '_';
         }
-        unk_58->setText((char*)unk_64);
+        nameNode->setText((char*)nameBuf);
         break;
     case 0x100:
-        if (unk_7C < unk_80) {
-            unk_64[unk_7C] = ' ';
-            unk_58->setText((char*)unk_64);
-            unk_7C++;
-            if (unk_7C == unk_80) {
-                func_020b06f4(unk_88.ptr, TRUE);
+        if (typed < maxChars) {
+            nameBuf[typed] = ' ';
+            nameNode->setText((char*)nameBuf);
+            typed++;
+            if (typed == maxChars) {
+                func_020b06f4(keyboard.ptr, TRUE);
             }
         }
         break;
     default:
-        if (func_020b07c0(unk_88.ptr, r) != ' ' && unk_7C < unk_80) {
-            unk_64[unk_7C] = func_020b07c0(unk_88.ptr, r);
-            unk_7C++;
-            unk_58->setText((char*)unk_64);
-            if (unk_7C == unk_80) {
-                func_020b06f4(unk_88.ptr, TRUE);
+        if (func_020b07c0(keyboard.ptr, r) != ' ' && typed < maxChars) {
+            nameBuf[typed] = func_020b07c0(keyboard.ptr, r);
+            typed++;
+            nameNode->setText((char*)nameBuf);
+            if (typed == maxChars) {
+                func_020b06f4(keyboard.ptr, TRUE);
             }
-            if (unk_80 == 1) {
-                unk_64[unk_7C] = 0;
-                goTo(unk_5C, 2, 0, 0, 1);
-                unk_84 = 0;
+            if (maxChars == 1) {
+                nameBuf[typed] = 0;
+                goTo(returnState, 2, 0, 0, 1);
+                cancelled = 0;
             }
         }
         break;
@@ -280,37 +282,37 @@ const char* NameEntryScreen::bottomScreenBackground() {
 
 void NameEntryScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
-    unk_58 = (TextNode*)0;
-    unk_80 = 10;
-    unk_88 = (OnScreenKeyboard*)0;
-    if (unk_84 == 0) {
+    nameNode = (TextNode*)0;
+    maxChars = 10;
+    keyboard = (OnScreenKeyboard*)0;
+    if (cancelled == 0) {
         u32 i;
-        s32 n = unk_7C;
+        s32 n = typed;
         for (i = 0; i < n; i++) {
-            if (unk_64[i] != ' ') {
+            if (nameBuf[i] != ' ') {
                 break;
             }
         }
         if (i == n) {
             for (u32 j = 0; j < 11; j++) {
-                unk_64[j] = 0;
+                nameBuf[j] = 0;
             }
         } else {
-            memmove(unk_64, unk_64 + i, 11 - i);
+            memmove(nameBuf, nameBuf + i, 11 - i);
             int k;
             for (k = n - 1; k >= 0; k--) {
-                if (unk_64[k] != ' ') {
+                if (nameBuf[k] != ' ') {
                     break;
                 }
             }
             for (u32 j = k + 1; j < 11; j++) {
-                unk_64[j] = 0;
+                nameBuf[j] = 0;
             }
         }
     }
-    if (unk_85) {
+    if (storeName) {
         SaveTables* q = saveTables;
-        func_020af948((Unk_020b00a4*)q->tables[q->profile * 3].table, (char*)unk_64);
+        func_020af948((Unk_020b00a4*)q->tables[q->profile * 3].table, (char*)nameBuf);
         func_020af9a4((Unk_020b00a4*)q->tables[q->profile * 3].table, 1);
     }
     graphicsManager->vf2(unk_60);
@@ -319,26 +321,33 @@ void NameEntryScreen::leave(int arg) {
 
 extern "C" {
 // REVISIT: C functions (other units call them by these names); in the editor's twin they are static members.
-void func_ov003_0211cbfc(const char* name) {
-    func_0208a388((char*)Unk_ov003_0211c938_screen()->unk_64, name);
+// EVIDENCE: the name entry's (getState(8)) name before it is entered (ProfileMenuScreen hands it the profile's name,
+//   HotSeatPlayersScreen a player's), the name after (HotSeatPlayersScreen stores it in the profile) and whether it
+//   was cancelled (ProfileSlotMenuScreen/ProfileSelectScreen test it on return from 8). Were func_ov003_0211cbfc,
+//   func_ov003_0211cbe4, func_ov003_0211cbc8.
+void nameEntryScreenSetName(const char* name) {
+    copyString((char*)Unk_ov003_0211c938_screen()->nameBuf, name);
 }
 
-char* func_ov003_0211cbe4() {
-    return (char*)Unk_ov003_0211c938_screen()->unk_64;
+char* nameEntryScreenGetName() {
+    return (char*)Unk_ov003_0211c938_screen()->nameBuf;
 }
 
-u8 func_ov003_0211cbc8() {
-    return Unk_ov003_0211c938_screen()->unk_84;
+u8 nameEntryScreenWasCancelled() {
+    return Unk_ov003_0211c938_screen()->cancelled;
 }
 }
 
-BOOL NameEntryScreen::func_0211c938() {
-    if (func_0208a390((char*)unk_64) == 0) {
+// EVIDENCE: checkName (as the twin ShareNameEntryScreen::checkName): FALSE for an empty name or one of spaces, a
+//   cheat name (findCheat; "CheatUnlockMsg...") or a name another profile has ("NameEntryDuplicateErrorTitle");
+//   updateScreen accepts the name on 1000 only when it returns TRUE. Was func_0211c938.
+BOOL NameEntryScreen::checkName() {
+    if (stringLength((char*)nameBuf) == 0) {
         return FALSE;
     }
     BOOL found = FALSE;
-    for (u32 j = 0; j < func_0208a390((char*)unk_64); j++) {
-        if (unk_64[j] != ' ') {
+    for (u32 j = 0; j < stringLength((char*)nameBuf); j++) {
+        if (nameBuf[j] != ' ') {
             found = TRUE;
             break;
         }
@@ -347,59 +356,59 @@ BOOL NameEntryScreen::func_0211c938() {
         return FALSE;
     }
     Progression* t = progression;
-    int cheat = findCheat(t, (char*)unk_64);
+    int cheat = findCheat(t, (char*)nameBuf);
     if (cheat != 0) {
         setCheat(t, cheat);
         AudioManager* o = audioManager;
         o->playSound(Unk_ov003_0211c938_getInstance()->unk_30);
         switch (cheat) {
         case 1:
-            func_ov003_0211b5d4("CheatUnlockMsgTracks");
+            messageScreenSetLine1ByName("CheatUnlockMsgTracks");
             break;
         case 2:
-            func_ov003_0211b5d4("CheatUnlockMsgBlocks");
+            messageScreenSetLine1ByName("CheatUnlockMsgBlocks");
             break;
         case 3:
-            func_ov003_0211b5d4("CheatUnlockMsgSkins");
+            messageScreenSetLine1ByName("CheatUnlockMsgSkins");
             break;
         case 4:
-            func_ov003_0211b5d4("CheatUnlockMsgCoppers");
+            messageScreenSetLine1ByName("CheatUnlockMsgCoppers");
             break;
         case 5:
-            func_ov003_0211b6a8("Hi Cheryl, Andrew, William and James!");
-            func_ov003_0211b5b0("Thanks for all your support and testing!");
-            func_ov003_0211b534("I hope you enjoy the game.  Adam");
-            func_ov003_0211b6fc(1);
-            func_ov003_0211b68c(0);
-            func_ov003_0211b610(1);
-            func_ov003_0211b594(1);
-            func_ov003_0211b714(5, 1);
-            func_ov003_0211b518(1);
+            messageScreenSetTitle("Hi Cheryl, Andrew, William and James!");
+            messageScreenSetLine1("Thanks for all your support and testing!");
+            messageScreenSetLine2("I hope you enjoy the game.  Adam");
+            messageScreenShowTitle(1);
+            messageScreenShowText(0);
+            messageScreenShowLine1(1);
+            messageScreenShowLine2(1);
+            messageScreenSetNext(5, 1);
+            messageScreenSetTextAlone(1);
             stateMachine->setNextState(0x96);
             return FALSE;
         case 6:
-            func_ov003_0211b6a8("Love to Alex and Chrissie");
-            func_ov003_0211b5b0("From Bryan");
-            func_ov003_0211b534("");
-            func_ov003_0211b6fc(1);
-            func_ov003_0211b68c(0);
-            func_ov003_0211b610(1);
-            func_ov003_0211b594(1);
-            func_ov003_0211b714(5, 1);
-            func_ov003_0211b518(1);
+            messageScreenSetTitle("Love to Alex and Chrissie");
+            messageScreenSetLine1("From Bryan");
+            messageScreenSetLine2("");
+            messageScreenShowTitle(1);
+            messageScreenShowText(0);
+            messageScreenShowLine1(1);
+            messageScreenShowLine2(1);
+            messageScreenSetNext(5, 1);
+            messageScreenSetTextAlone(1);
             stateMachine->setNextState(0x96);
             return FALSE;
         }
-        func_ov003_0211b6c4("NameEntryTitle");
-        func_ov003_0211b62c((char*)unk_64);
-        func_ov003_0211b558("CheatUnlockMsgReboot");
-        func_ov003_0211b6fc(1);
-        func_ov003_0211b68c(1);
-        func_ov003_0211b610(1);
-        func_ov003_0211b594(1);
-        func_ov003_0211b714(5, 1);
-        func_ov003_0211b518(1);
-        unk_85 = 0;
+        messageScreenSetTitleByName("NameEntryTitle");
+        messageScreenSetText((char*)nameBuf);
+        messageScreenSetLine2ByName("CheatUnlockMsgReboot");
+        messageScreenShowTitle(1);
+        messageScreenShowText(1);
+        messageScreenShowLine1(1);
+        messageScreenShowLine2(1);
+        messageScreenSetNext(5, 1);
+        messageScreenSetTextAlone(1);
+        storeName = 0;
         stateMachine->setNextState(0x96);
         return FALSE;
     }
@@ -407,16 +416,16 @@ BOOL NameEntryScreen::func_0211c938() {
     u8 cur = q->profile;
     for (u8 i = 0; i < 3; i++) {
         q->profile = i;
-        if (i != cur && func_0208a368((char*)unk_64, Unk_ov003_0211c938_name(q)) == 0) {
-            func_ov003_0211b6c4("NameEntryDuplicateErrorTitle");
-            func_ov003_0211b5d4("NameEntryDuplicateErrorMsg1");
-            func_ov003_0211b558("NameEntryDuplicateErrorMsg2");
-            func_ov003_0211b6fc(1);
-            func_ov003_0211b68c(0);
-            func_ov003_0211b610(1);
-            func_ov003_0211b594(1);
-            unk_84 = 1;
-            unk_85 = 0;
+        if (i != cur && compareStrings((char*)nameBuf, Unk_ov003_0211c938_name(q)) == 0) {
+            messageScreenSetTitleByName("NameEntryDuplicateErrorTitle");
+            messageScreenSetLine1ByName("NameEntryDuplicateErrorMsg1");
+            messageScreenSetLine2ByName("NameEntryDuplicateErrorMsg2");
+            messageScreenShowTitle(1);
+            messageScreenShowText(0);
+            messageScreenShowLine1(1);
+            messageScreenShowLine2(1);
+            cancelled = 1;
+            storeName = 0;
             stateMachine->setNextState(0x96);
             q->profile = cur;
             return FALSE;

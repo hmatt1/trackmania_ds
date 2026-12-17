@@ -63,8 +63,8 @@ void Unk_freeVector(std::vector<T>& v) {
 
 // The text of a name.
 static inline const char* Unk_textOf(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 // The place of an item's second sprite (unk_18), and the default place of the sprite 0x82 every item has (vf8 copies
@@ -160,10 +160,10 @@ void FrontEndMenuScreen::updateScreen(int arg) {
         vf20();
         break;
     case 1004:
-        vf17();
+        onLButton();
         break;
     case 1005:
-        vf18();
+        onRButton();
         break;
     case 1006:
         selected--;
@@ -314,13 +314,13 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_64.clear();
     makeItems(&unk_64, &unk_7C);
     u32 i;
-    Unk_020ffbe0* t = data_020ffbe0;
+    TextTable* t = textTable;
     UiFactory* m;
     UiSpriteTable* c = uiSpriteTable;
     m = uiFactory;
     if (unk_7C.unk_00 != -1) {
         Unk_Ptr<MenuNode> title;
-        title = makeFittedText(c, func_0208a4a4(t, unk_7C.unk_00));
+        title = makeFittedText(c, textTableGetText(t, unk_7C.unk_00));
         a.ptr->addNode(title);
     }
     selected = unk_60;

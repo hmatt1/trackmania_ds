@@ -168,7 +168,7 @@ void GhostSelectScreen::vf28(const char* name, s32 a, fx32 time, Unk_020bb914_It
     item.unk_34.x = FX32_CONST(20);
     item.unk_34.y = FX32_CONST(19);
     func_020c4fac(time, buf);
-    func_0208a388(item.unk_19, buf);
+    copyString(item.unk_19, buf);
     item.unk_28.x = FX32_CONST(46);
     item.unk_28.y = 0;
     if (a == 145 || a == 0) {
@@ -191,7 +191,7 @@ void GhostSelectScreen::func_020c4fac(fx32 time, char* buf) {
         time = 0x176ffd7;
     }
     if (time == 0) {
-        func_0208a344(buf, 12, "-- :-- :--");
+        formatString(buf, 12, "-- :-- :--");
         return;
     }
     s32 seconds = time >> FX32_SHIFT;
@@ -200,8 +200,8 @@ void GhostSelectScreen::func_020c4fac(fx32 time, char* buf) {
     seconds -= minutes * 60;
     s32 hundredths = FX_Mul(time, FX32_CONST(100)) >> FX32_SHIFT;
     if (negative) {
-        func_0208a344(buf, 10, "-%.2d:%.2d:%.2d", minutes, seconds, hundredths);
+        formatString(buf, 10, "-%.2d:%.2d:%.2d", minutes, seconds, hundredths);
     } else {
-        func_0208a344(buf, 10, "%.2d:%.2d:%.2d", minutes, seconds, hundredths);
+        formatString(buf, 10, "%.2d:%.2d:%.2d", minutes, seconds, hundredths);
     }
 }

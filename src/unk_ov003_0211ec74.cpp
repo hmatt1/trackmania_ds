@@ -38,7 +38,7 @@ void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
 UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
 // REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-int func_0208a368(const char* a, const char* b);
+int compareStrings(const char* a, const char* b);
 
 // Non-virtual functions of FrontEndMenuScreen (src/unk_ov003_0210f570.cpp, which declares them the same way). What
 // vf21 calls around vf25 and vf26 to fill the items again (as SavedTrackScreen::onButton's clearItems, updateScrollArrows).
@@ -72,9 +72,9 @@ static Unk_Vec2 data_ov003_02126eb8(FX32_CONST(247), FX32_CONST(160));
 static Unk_Vec2 data_ov003_02126eb0(FX32_CONST(247), FX32_CONST(175));
 static int Unk_ov003_0211ec74_unused5[2];
 
-// A text by its name (data_020ffbe0's).
-inline const char* Unk_ov003_0211fbb0_text(Unk_020ffbe0* t, const char* name) {
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+// A text by its name (textTable's).
+inline const char* Unk_ov003_0211fbb0_text(TextTable* t, const char* name) {
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 // ---- the unit ----
@@ -186,7 +186,7 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
         unk_3D0->setText("");
         return;
     }
-    Unk_020ffbe0* t = data_020ffbe0;
+    TextTable* t = textTable;
     Unk_020d1c4c* e = &unk_64[i];
     s32 kind = (e->unk_14 >> 2) & 7;
     u8 platform = 0;
@@ -201,11 +201,11 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
             day = r.month;
             month = r.day;
         }
-        func_0208a344(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
+        formatString(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
                       Unk_ov003_0211fbb0_text(t, "LoadChallengeLastUpdate"), day, month, r.year, r.hour,
                       r.minute);
         u32 n = savedTracks->getPieceCount(e->unk_10);
-        func_0208a344(blocks, 0x100, "%s %u", Unk_ov003_0211fbb0_text(t, "LoadChallengeBlocks"), n);
+        formatString(blocks, 0x100, "%s %u", Unk_ov003_0211fbb0_text(t, "LoadChallengeBlocks"), n);
         platform = r.unk_01;
     }
     const char* envName;
@@ -228,7 +228,7 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
         modeName = "PlatformMode";
     }
     const char* mode = Unk_ov003_0211fbb0_text(t, modeName);
-    func_0208a344(envText, 0x100, "%s >> %s", Unk_ov003_0211fbb0_text(t, envName), mode);
+    formatString(envText, 0x100, "%s >> %s", Unk_ov003_0211fbb0_text(t, envName), mode);
     unk_3C4->setText((const char*)e->unk_00);
     unk_3CC->setText(date);
     unk_3C8->setText(envText);
@@ -287,7 +287,7 @@ void FrontEndSavedTrackScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov
 }
 
 bool func_ov003_0211ed3c(Unk_020d1c4c a, Unk_020d1c4c b) {
-    if (func_0208a368((const char*)a.unk_00, (const char*)b.unk_00) < 0) {
+    if (compareStrings((const char*)a.unk_00, (const char*)b.unk_00) < 0) {
         return 1;
     }
     return 0;

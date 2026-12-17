@@ -13,7 +13,7 @@
 #include "unk_02042750.h"
 #include "unk_0208a960.h"
 
-// A 0x48-byte item (0x020bb9d0 is its constructor): unk_00 the text of the name (data_020ffbe0's), then the three
+// A 0x48-byte item (0x020bb9d0 is its constructor): unk_00 the text of the name (textTable's), then the three
 // values given. GhostSelectScreen (src/unk_020c4f64.cpp) sets the fields from unk_18 on.
 // REVISIT: the item's own text as a struct, as the ROM copies it with a byte loop in member order.
 struct Unk_020bb9d0_Text {

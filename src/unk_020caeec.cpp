@@ -34,7 +34,7 @@ struct OnScreenKeyboard : MenuNode {
     virtual ~OnScreenKeyboard();
     virtual void setLanguage(s32 lang);
     virtual void vf7();
-    // REVISIT: a non-virtual wrapper; with Unk_020ffbe0_getUnk00() it gives the ROM's order of vf26's loads.
+    // REVISIT: a non-virtual wrapper; with textTableLanguageArg() it gives the ROM's order of vf26's loads.
     void func_vf6(s32 lang) { setLanguage(lang); }
 };
 
@@ -52,7 +52,7 @@ char func_020b07c0(OnScreenKeyboard* p, s32 key);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-int func_0208a368(const char* a, const char* b);
+int compareStrings(const char* a, const char* b);
 }
 
 // ---- the unit ----
@@ -135,8 +135,8 @@ void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     TextNode* text;
     UiFactory* m = uiFactory;
     UiSpriteTable* c = uiSpriteTable;
-    func_0208a388((char*)oldName, (char*)nameBuf);
-    u32 len = func_0208a390((char*)nameBuf);
+    copyString((char*)oldName, (char*)nameBuf);
+    u32 len = stringLength((char*)nameBuf);
     for (u32 i = len; i < maxChars; i++) {
         nameBuf[i] = '_';
     }
@@ -151,7 +151,7 @@ void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
     keys = makeKeyboard(uiSpriteTable, 0);
     keyboard = keys;
-    keyboard->func_vf6(Unk_020ffbe0_getUnk00());
+    keyboard->func_vf6(textTableLanguageArg());
     b.ptr->addNode(func_020cb6e4(keyboard.ptr));
     text = makeText(m, (char*)nameBuf, data_020ffd98.x, data_020ffd98.y, 2, 1, 0, 0xfc000);
     nameNode = text;
@@ -195,7 +195,7 @@ void FileNameEntryScreen::updateScreen(int arg) {
         }
         break;
     case 1001:
-        func_0208a388((char*)nameBuf, (char*)oldName);
+        copyString((char*)nameBuf, (char*)oldName);
         goTo(prevScreen, 2, 0, 0, 1);
         cancelled = 1;
         break;
@@ -276,11 +276,11 @@ void FileNameEntryScreen::leave(int arg) {
 }
 
 BOOL FileNameEntryScreen::onItemChosen(u32 i) {
-    if (func_0208a390((char*)nameBuf) == 0) {
+    if (stringLength((char*)nameBuf) == 0) {
         return FALSE;
     }
     BOOL found = FALSE;
-    for (u32 j = 0; j < func_0208a390((char*)nameBuf); j++) {
+    for (u32 j = 0; j < stringLength((char*)nameBuf); j++) {
         if (nameBuf[j] != ' ') {
             found = TRUE;
             break;
@@ -289,12 +289,12 @@ BOOL FileNameEntryScreen::onItemChosen(u32 i) {
     if (!found) {
         return FALSE;
     }
-    if (!allowOldName || func_0208a368((char*)nameBuf, (char*)oldName) != 0) {
+    if (!allowOldName || compareStrings((char*)nameBuf, (char*)oldName) != 0) {
         TrackInfo r;
         SavedTracks* d = savedTracks;
         for (int k = 0; k < d->savedCount(); k++) {
             d->getInfo(k, &r);
-            if (func_0208a368((char*)nameBuf, r.trackName) == 0) {
+            if (compareStrings((char*)nameBuf, r.trackName) == 0) {
                 goTo(0x75, 2, 0, 0, 1);
                 return FALSE;
             }
@@ -305,7 +305,7 @@ BOOL FileNameEntryScreen::onItemChosen(u32 i) {
 
 // EVIDENCE: copies a name into nameBuf of the state 0x74 object; the save screen passes the track's. Was func_020caf6c.
 void FileNameEntryScreen::setName(const char* name) {
-    func_0208a388((char*)func_020cb834_get()->nameBuf, name);
+    copyString((char*)func_020cb834_get()->nameBuf, name);
 }
 
 // EVIDENCE: sets allowOldName of the state 0x74 object; SaveTrackScreen sets it (with that entry's name as the old

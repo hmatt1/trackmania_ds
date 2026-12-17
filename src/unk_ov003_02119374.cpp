@@ -6,7 +6,7 @@
 // creates (src/unk_02042a10.cpp): ShopTracksEnvironmentScreen (index 0x7d), ShopBlocksEnvironmentScreen (0x7b) and ShopSkinsEnvironmentScreen
 // (0x7c). They differ only in vf27..vf29, the screens its three items ("EnvironmentStadiumButton",
 // "EnvironmentDesertButton", "EnvironmentRallyButton") lead to; back to 0x78 (the shop). vf5 stores the chosen
-// environment in the menu state (func_ov003_0211bd18); vf3, entered from one of the nine screens 0x7e..0x86, goes
+// environment in the menu state (menuStateSetEnvironment); vf3, entered from one of the nine screens 0x7e..0x86, goes
 // straight back to its own screen (func_0209763c).
 // The object starts with the copies of the base's inline functions (D1, vf10, vf11, D0), then the derived classes'
 // constructors and the base's Thumb functions in the reverse of their order here, then the derived classes' copies
@@ -24,16 +24,16 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 void func_0209763c(int a, int b, int c, int d);
 
-// data_027e0c00's functions (overlay 3, ARM)
-void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
+// menuState's functions (overlay 3, ARM)
+void menuStateSetEnvironment(MenuState* o, s32 v);
 }
 
 // ---- the unit ----
@@ -74,7 +74,7 @@ void ShopEnvironmentSelectScreen::enter(int arg) {
 }
 
 void ShopEnvironmentSelectScreen::leave(int arg) {
-    func_ov003_0211bd18(data_027e0c00, selected);
+    menuStateSetEnvironment(menuState, selected);
     FrontEndMenuScreen::leave(arg);
 }
 

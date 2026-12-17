@@ -169,7 +169,7 @@ void LanguageSelectScreen::updateScreen(int arg) {
     switch (b->update()) {
     case 1000:
         func_021043cc(unk_58);
-        goTo(prevScreen, 2, data_020ffbe0->unk_00 != data_020ffbe0->unk_0C, 0, 1);
+        goTo(prevScreen, 2, textTable->language != textTable->loadedLanguage, 0, 1);
         break;
     case 1001:
         goTo(prevScreen, 0, 0, 0, 1);
@@ -238,7 +238,7 @@ BOOL LanguageSelectScreen::func_021043cc(int i) {
         lang = 0;
         break;
     }
-    func_0208a6dc(data_020ffbe0, lang);
+    textTableSetLanguage(textTable, lang);
     SaveTables* q = saveTables;
     if (q->unk_01 != 0) {
         func_020afa38((Unk_020b00a4*)q->tables[q->profile * 3].table, lang);
@@ -256,7 +256,7 @@ s32 LanguageSelectScreen::func_02104364() {
         lang = ((Unk_020b00a4*)q->tables[q->profile * 3].table)->unk_08;
     }
     if (lang < 0) {
-        lang = data_020ffbe0->unk_00;
+        lang = textTable->language;
     }
     if (lang < 0) {
         lang = 0;

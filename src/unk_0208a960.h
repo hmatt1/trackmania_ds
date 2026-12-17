@@ -19,7 +19,7 @@
 #include "unk_0208a344.h"
 
 extern "C" {
-u32 func_0208a390(const char* s);
+u32 stringLength(const char* s);
 }
 
 typedef NameId<SpriteNames> Unk_H;
@@ -433,7 +433,7 @@ struct TextNode : MenuNode {
     void setTextByName(const char* name);
 };
 
-// One choice of a choice node: a string of its own (deleted with the node) or a text number of data_020ffbe0.
+// One choice of a choice node: a string of its own (deleted with the node) or a text number of textTable.
 // EVIDENCE: one choice of a ChoiceNode (addChoice/addChoiceByName). Was Unk_0208eeec_Entry.
 struct ChoiceEntry {
     u8 isTextId;  // EVIDENCE: text is a string table id (addChoiceByName), else a string of its own. Was unk_00.
@@ -467,7 +467,7 @@ struct ChoiceNode : MenuNode {
         const ChoiceEntry& e = choices[choice];
         const char* s = (const char*)e.text;
         if (e.isTextId != 0) {
-            s = func_0208a4a4(data_020ffbe0, e.text);
+            s = textTableGetText(textTable, e.text);
         }
         return s;
     }

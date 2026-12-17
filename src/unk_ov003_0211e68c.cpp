@@ -61,21 +61,21 @@ void func_020af9a4(Unk_020b00a4* p, u8 v);
 void func_020afa38(Unk_020b00a4* p, s32 v);
 
 // the name entry's (src/unk_ov003_0211c938.cpp)
-u8 func_ov003_0211cbc8();
-void func_ov003_0211cbfc(const char* name);
+u8 nameEntryScreenWasCancelled();
+void nameEntryScreenSetName(const char* name);
 
 // the message screen's setters (src/unk_ov003_0211b4c4.cpp)
-void func_ov003_0211b6fc(u8 v);
-void func_ov003_0211b6c4(const char* name);
-void func_ov003_0211b68c(u8 v);
-void func_ov003_0211b610(u8 v);
-void func_ov003_0211b5d4(const char* name);
-void func_ov003_0211b594(u8 v);
-void func_ov003_0211b558(const char* name);
+void messageScreenShowTitle(u8 v);
+void messageScreenSetTitleByName(const char* name);
+void messageScreenShowText(u8 v);
+void messageScreenShowLine1(u8 v);
+void messageScreenSetLine1ByName(const char* name);
+void messageScreenShowLine2(u8 v);
+void messageScreenSetLine2ByName(const char* name);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -114,10 +114,10 @@ ProfileSelectScreen::ProfileSelectScreen() : FrontEndMenuScreen(0x90), unk_3E8(0
 
 void ProfileSelectScreen::enter(int arg) {
     saveTables->unk_01 = 1;
-    if (arg == 8 && saveTables->isDirty() && !func_ov003_0211cbc8()) {
-        Unk_020ffbe0* t = data_020ffbe0;
+    if (arg == 8 && saveTables->isDirty() && !nameEntryScreenWasCancelled()) {
+        TextTable* t = textTable;
         func_020af9a4((Unk_020b00a4*)UNK_OV003_0211E68C_REC(saveTables, 0), 1);
-        func_020afa38((Unk_020b00a4*)UNK_OV003_0211E68C_REC(saveTables, 0), t->unk_00);
+        func_020afa38((Unk_020b00a4*)UNK_OV003_0211E68C_REC(saveTables, 0), t->language);
         func_0209763c(0x90, 1, 1, 3);
         return;
     }
@@ -131,9 +131,9 @@ void ProfileSelectScreen::leave(int arg) {
     if (arg == 8) {
         saveTables->profile = selected;
         char name[68];
-        func_0208a388(name, (char*)data_020f3630->vf5());
+        copyString(name, (char*)data_020f3630->vf5());
         func_020b0750(name);
-        func_ov003_0211cbfc(name);
+        nameEntryScreenSetName(name);
     }
     ProfileSlotMenuScreen::func_0211e25c(selected);
     FrontEndMenuScreen::leave(arg);
@@ -171,13 +171,13 @@ BOOL ProfileSelectScreen::onBack() {
     if (((Unk_020b00a4*)UNK_OV003_0211E68C_REC(saveTables, 0))->unk_2C) {
         return TRUE;
     }
-    func_ov003_0211b6c4("ProfileMissingErrorTitle");
-    func_ov003_0211b5d4("ProfileMissingErrorMsg1");
-    func_ov003_0211b558("ProfileMissingErrorMsg2");
-    func_ov003_0211b6fc(1);
-    func_ov003_0211b68c(0);
-    func_ov003_0211b610(1);
-    func_ov003_0211b594(1);
+    messageScreenSetTitleByName("ProfileMissingErrorTitle");
+    messageScreenSetLine1ByName("ProfileMissingErrorMsg1");
+    messageScreenSetLine2ByName("ProfileMissingErrorMsg2");
+    messageScreenShowTitle(1);
+    messageScreenShowText(0);
+    messageScreenShowLine1(1);
+    messageScreenShowLine2(1);
     stateMachine->setNextState(0x96);
     return FALSE;
 }
@@ -195,10 +195,10 @@ void ProfileSelectScreen::func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* it
     } else {
         items->push_back(Unk_020d1c4c(rec->unk_2D, 0x91, 0, 0, 0, 0));
         Unk_020cc8b0* r = (Unk_020cc8b0*)UNK_OV003_0211E68C_REC(saveTables, 2);
-        func_ov003_02111978(this, b, r->func_020cc164(2, 9), r->func_020cc164(1, 9), r->func_020cc164(0, 9),
+        drawMedalCounts(this, b, r->func_020cc164(2, 9), r->func_020cc164(1, 9), r->func_020cc164(0, 9),
                             &Unk_Vec2(FX32_CONST(141), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 2)));
         char coins[12];
-        func_0208a344(coins, 10, "[%uc]", ((Unk_020cc8b0*)UNK_OV003_0211E68C_REC(q, 2))->func_020cc2a4(3));
+        formatString(coins, 10, "[%uc]", ((Unk_020cc8b0*)UNK_OV003_0211E68C_REC(q, 2))->func_020cc2a4(3));
         b.ptr->addNode(makeText(m, coins, FX32_CONST(3), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 7), 1, 0, 0,
                                            FX32_CONST(252)));
     }

@@ -330,8 +330,8 @@ void NitroMain(void) {
     }
     func_0208a06c(data_020ffadc);
     data_027e0488 = data_027e04a0;
-    if (data_020ffbe0 == 0) {
-        data_020ffbe0 = new Unk_020ffbe0();
+    if (textTable == 0) {
+        textTable = new TextTable();
     }
     if (data_020ffc44 == 0) {
         data_020ffc44 = new Unk_020ffc44();

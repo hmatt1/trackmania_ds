@@ -17,7 +17,7 @@
 #include "unk_020f5720.h"
 #include "unk_020ffbe0.h"
 
-extern "C" const char* func_0208a684(Unk_020ffbe0* p);
+extern "C" const char* textTableGetLanguageCode(TextTable* p);
 
 // A NitroSystem file's header and blocks, the parts used.
 struct Unk_0207139c_File {
@@ -65,7 +65,7 @@ BOOL MapScreen::load(const char* name) {
     // src/unk_02070d3c.cpp; the original may have had the directories elsewhere.
     const char* const dir = "graphics/2dmaps/";
     strcpy(path, dir);
-    strcat(path, func_0208a684(data_020ffbe0));
+    strcat(path, textTableGetLanguageCode(textTable));
     strcat(path, "/");
     strcat(path, name);
     strcat(path, ".nsc");

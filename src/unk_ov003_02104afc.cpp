@@ -31,17 +31,17 @@ struct Unk_ov003_02104b44_35 {
 };
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
-// data_027e0c00's functions (overlay 3, ARM)
-void func_ov003_0211bd38(Unk_027e0c00* o, int v);
+// menuState's functions (overlay 3, ARM)
+void menuStateSetMainMenuItem(MenuState* o, int v);
 }
 
 // ---- the unit ----
@@ -96,7 +96,7 @@ BOOL MultiplayerMenuScreen::onItemChosen(int i) {
     if (i == 2) {
         ((Unk_ov003_02104b44_35*)stateMachine->getState(0x35))->unk_5C = 3;
     }
-    func_ov003_0211bd38(data_027e0c00, 3);
+    menuStateSetMainMenuItem(menuState, 3);
     return TRUE;
 }
 

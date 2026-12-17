@@ -71,10 +71,10 @@ struct Unk_020ced38 : MenuScreen {
 
 #include <nitro/codereset.h>
 
-// A text by its name (data_020ffbe0's), as src/unk_02090c14.cpp's makeTextByName reads it.
+// A text by its name (textTable's), as src/unk_02090c14.cpp's makeTextByName reads it.
 inline const char* func_020ced38_text(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 inline Unk_020ced38* func_020ced38_get() {
@@ -161,5 +161,5 @@ void Unk_020ced38::func_020ce958(u8 v) {
 
 void Unk_020ced38::func_020ce91c(const char* name) {
     Unk_020ced38* p = func_020ced38_get();
-    func_0208a388(p->unk_2B7, func_020ced38_text(name));
+    copyString(p->unk_2B7, func_020ced38_text(name));
 }

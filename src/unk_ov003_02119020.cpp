@@ -5,8 +5,8 @@
 // (src/unk_ov003_0211fbb0.h), one per environment, which 0x02042b70 creates (src/unk_02042a10.cpp):
 // ShopTracksStadiumScreen (index 0x84, environment 0), ShopTracksDesertScreen (0x85, 1) and ShopTracksRallyScreen (0x86, 2).
 // vf25 adds the environment's tracks (progression's tracks whose environment is the list's, the base's vf28 of kind
-// 0) and goes back to the shop's environment menu (0x7d); vf27 is the title "ShopTracksButton". vf17 makes the next
-// environment the menu state's and goes to its list; vf18 goes to a skin list (0x81..0x83).
+// 0) and goes back to the shop's environment menu (0x7d); vf27 is the title "ShopTracksButton". onLButton makes the next
+// environment the menu state's and goes to its list; onRButton goes to a skin list (0x81..0x83).
 // The object starts with the copies of the inline vf27 (ARM), then the Thumb functions in the reverse of their order
 // here. The destructors are out of line; their D2 is not used and the link drops it, as the constructors' C2.
 // See docs/2026-12-10_object_ov003_02119020_notes.md. Names are placeholders except where the code shows what a thing
@@ -23,15 +23,15 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 void func_0209763c(int a, int b, int c, int d);
 TrackShopEntry* getTrackShopEntry(Progression* s, s32 i);
 
-// data_027e0c00's functions (overlay 3, ARM)
-void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
+// menuState's functions (overlay 3, ARM)
+void menuStateSetEnvironment(MenuState* o, s32 v);
 }
 
 // ---- the unit ----
@@ -43,8 +43,8 @@ void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
 struct ShopTracksStadiumScreen : ShopListScreen {
     ShopTracksStadiumScreen();
     virtual ~ShopTracksStadiumScreen();
-    virtual void vf17();
-    virtual void vf18();
+    virtual void onLButton();
+    virtual void onRButton();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual const char* listTitle() { return "ShopTracksButton"; }
 };
@@ -54,8 +54,8 @@ struct ShopTracksStadiumScreen : ShopListScreen {
 struct ShopTracksDesertScreen : ShopListScreen {
     ShopTracksDesertScreen();
     virtual ~ShopTracksDesertScreen();
-    virtual void vf17();
-    virtual void vf18();
+    virtual void onLButton();
+    virtual void onRButton();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual const char* listTitle() { return "ShopTracksButton"; }
 };
@@ -65,8 +65,8 @@ struct ShopTracksDesertScreen : ShopListScreen {
 struct ShopTracksRallyScreen : ShopListScreen {
     ShopTracksRallyScreen();
     virtual ~ShopTracksRallyScreen();
-    virtual void vf17();
-    virtual void vf18();
+    virtual void onLButton();
+    virtual void onRButton();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual const char* listTitle() { return "ShopTracksButton"; }
 };
@@ -88,13 +88,13 @@ void ShopTracksStadiumScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov0
     }
 }
 
-void ShopTracksStadiumScreen::vf18() {
+void ShopTracksStadiumScreen::onRButton() {
     func_0209763c(0x81, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-void ShopTracksStadiumScreen::vf17() {
-    func_ov003_0211bd18(data_027e0c00, 1);
+void ShopTracksStadiumScreen::onLButton() {
+    menuStateSetEnvironment(menuState, 1);
     func_0209763c(0x85, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
@@ -114,13 +114,13 @@ void ShopTracksDesertScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov00
     }
 }
 
-void ShopTracksDesertScreen::vf18() {
+void ShopTracksDesertScreen::onRButton() {
     func_0209763c(0x82, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-void ShopTracksDesertScreen::vf17() {
-    func_ov003_0211bd18(data_027e0c00, 2);
+void ShopTracksDesertScreen::onLButton() {
+    menuStateSetEnvironment(menuState, 2);
     func_0209763c(0x86, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
@@ -140,13 +140,13 @@ void ShopTracksRallyScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003
     }
 }
 
-void ShopTracksRallyScreen::vf18() {
+void ShopTracksRallyScreen::onRButton() {
     func_0209763c(0x83, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-void ShopTracksRallyScreen::vf17() {
-    func_ov003_0211bd18(data_027e0c00, 0);
+void ShopTracksRallyScreen::onLButton() {
+    menuStateSetEnvironment(menuState, 0);
     func_0209763c(0x84, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }

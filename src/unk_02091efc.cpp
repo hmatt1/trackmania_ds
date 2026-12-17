@@ -302,7 +302,7 @@ void Unk_02092da0::vf0() {
     audioManagerSetAmbientOn(audioManager, rec->unk_27);
     func_0203d930(audioManager);
     data_020f35e0->func_0203e19c(TRUE, list->environment + 1, 1);
-    func_0208a728(data_020ffbe0, 2);
+    textTableLoad(textTable, 2);
     if (trackLoader == 0) {
         trackLoader = new TrackLoader();
     }
@@ -473,7 +473,7 @@ void Unk_02092da0::vf1() {
     trackScene = 0;
     delete trackLoader;
     trackLoader = 0;
-    func_0208a6e0(data_020ffbe0);
+    textTableUnload(textTable);
     audioManagerUnloadSounds(audioManager);
     delete playerManager;
     playerManager = 0;

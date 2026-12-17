@@ -88,7 +88,7 @@ void func_02089244(Visual2dTileMapContextAffine* p);
 void func_0207f000(Visual2dTileMapContext* p);
 void func_020696e8(void);
 int func_02077294(void);
-u8* func_0208a398(char* s);
+u8* toUpperLatin1(char* s);
 void func_0207fe4c(Visual2dTileMapContext* p, u8 i, u16 v);
 
 int func_020912f8(Visual2dTileMapContextExtended* p, int x, int y);
@@ -262,7 +262,7 @@ inline GraphicsManagerBase::GraphicsManagerBase() : unk_04(0), unk_05(0) {}
 extern "C" u16 func_0204e580(char c) {
     char s[2] = {0, 0};
     s[0] = c;
-    u8 ch = *func_0208a398(s);
+    u8 ch = *toUpperLatin1(s);
     if (ch < 0x80) {
         return ch - 0x20;
     }
@@ -2514,7 +2514,7 @@ void GraphicsManager::vf65(const u8* str, s32 a, s32 b, s32 c, u8 d, s32 e) {
     unk_910 = unk_914;
     unk_A30 = d;
     if (unk_914 != str) {
-        func_0208a344((char*)unk_914, 0x100, "%s", str);
+        formatString((char*)unk_914, 0x100, "%s", str);
     }
     vf23(unk_A18, 0);
     u8 buf[40];

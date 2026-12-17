@@ -22,10 +22,10 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 extern SavedTracks* savedTracks;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
@@ -34,17 +34,17 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 BOOL isPlatformModeOpen(Progression* p);
 u8 isPuzzleModeOpen(Progression* p);
 
-// data_027e0c00's functions (overlay 3, ARM)
-void func_ov003_0211bd08(Unk_027e0c00* o, int v);
-void func_ov003_0211bd28(Unk_027e0c00* o, s32 v);
+// menuState's functions (overlay 3, ARM)
+void menuStateSetDifficulty(MenuState* o, int v);
+void menuStateSetRaceMode(MenuState* o, s32 v);
 
 // the message box (overlay 3, Thumb)
-void func_ov003_0211b558(const char* s);
-void func_ov003_0211b594(int v);
-void func_ov003_0211b5d4(const char* s);
-void func_ov003_0211b610(int v);
-void func_ov003_0211b6c4(const char* s);
-void func_ov003_0211b6fc(int v);
+void messageScreenSetLine2ByName(const char* s);
+void messageScreenShowLine2(int v);
+void messageScreenSetLine1ByName(const char* s);
+void messageScreenShowLine1(int v);
+void messageScreenSetTitleByName(const char* s);
+void messageScreenShowTitle(int v);
 }
 
 // ---- the unit ----
@@ -110,17 +110,17 @@ void SoloMenuScreen::chooseItem(int i) {
     FrontEndMenuScreen::chooseItem(i);
     if (unk_64[i].unk_04 == 0x95) {
         if (i == 1) {
-            func_ov003_0211b6c4("PlatformButton");
-            func_ov003_0211b5d4("LockedPlatformMessage");
-            func_ov003_0211b558("LockedPlatformMode");
+            messageScreenSetTitleByName("PlatformButton");
+            messageScreenSetLine1ByName("LockedPlatformMessage");
+            messageScreenSetLine2ByName("LockedPlatformMode");
         } else {
-            func_ov003_0211b6c4("PuzzleButton");
-            func_ov003_0211b5d4("LockedPuzzleMessage");
-            func_ov003_0211b558("LockedPuzzleMode");
+            messageScreenSetTitleByName("PuzzleButton");
+            messageScreenSetLine1ByName("LockedPuzzleMessage");
+            messageScreenSetLine2ByName("LockedPuzzleMode");
         }
-        func_ov003_0211b6fc(1);
-        func_ov003_0211b610(1);
-        func_ov003_0211b594(1);
+        messageScreenShowTitle(1);
+        messageScreenShowLine1(1);
+        messageScreenShowLine2(1);
         goTo(0x96, 0, 0, 0, 1);
     }
 }
@@ -128,42 +128,42 @@ void SoloMenuScreen::chooseItem(int i) {
 void SoloMenuScreen::onConfirmNoItem() {
     if (unk_64[selected].unk_04 == 0x95) {
         if (selected == 1) {
-            func_ov003_0211b6c4("PlatformButton");
-            func_ov003_0211b5d4("LockedPlatformMessage");
-            func_ov003_0211b558("LockedPlatformMode");
+            messageScreenSetTitleByName("PlatformButton");
+            messageScreenSetLine1ByName("LockedPlatformMessage");
+            messageScreenSetLine2ByName("LockedPlatformMode");
         } else {
-            func_ov003_0211b6c4("PuzzleButton");
-            func_ov003_0211b5d4("LockedPuzzleMessage");
-            func_ov003_0211b558("LockedPuzzleMode");
+            messageScreenSetTitleByName("PuzzleButton");
+            messageScreenSetLine1ByName("LockedPuzzleMessage");
+            messageScreenSetLine2ByName("LockedPuzzleMode");
         }
-        func_ov003_0211b6fc(1);
-        func_ov003_0211b610(1);
-        func_ov003_0211b594(1);
+        messageScreenShowTitle(1);
+        messageScreenShowLine1(1);
+        messageScreenShowLine2(1);
         goTo(0x96, 0, 0, 0, 1);
     }
 }
 
 BOOL SoloMenuScreen::onItemChosen(int i) {
-    Unk_027e0c00* o = data_027e0c00;
+    MenuState* o = menuState;
     switch (i) {
     case 0:
-        func_ov003_0211bd28(o, 1);
+        menuStateSetRaceMode(o, 1);
         break;
     case 1:
-        func_ov003_0211bd28(o, 8);
+        menuStateSetRaceMode(o, 8);
         break;
     case 2:
-        func_ov003_0211bd28(o, 7);
+        menuStateSetRaceMode(o, 7);
         break;
     case 3:
-        func_ov003_0211bd28(o, 3);
+        menuStateSetRaceMode(o, 3);
         break;
     case 4:
         if (unk_64[4].unk_04 == 0x98) {
             return FALSE;
         }
-        func_ov003_0211bd28(o, 1);
-        func_ov003_0211bd08(o, 6);
+        menuStateSetRaceMode(o, 1);
+        menuStateSetDifficulty(o, 6);
         break;
     default:
         return FALSE;

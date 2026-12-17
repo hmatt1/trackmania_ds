@@ -10,10 +10,10 @@ TextNode::TextNode(const char* s, fx32 x, fx32 y, const Unk_Ptr<Font>& font, s32
     this->size = Unk_Size(size.x, size.y);
 }
 
-// EVIDENCE: setText of the string table's text of that name (func_0208a4c8, func_0208a4a4). Was func_0208fd64.
+// EVIDENCE: setText of the string table's text of that name (textTableFindId, textTableGetText). Was func_0208fd64.
 void TextNode::setTextByName(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    setText(func_0208a4a4(t, func_0208a4c8(t, name)));
+    TextTable* t = textTable;
+    setText(textTableGetText(t, textTableFindId(t, name)));
 }
 
 // EVIDENCE: lays the string out again (layoutText) and puts the sprites back on the layer. Was func_0208fbfc.

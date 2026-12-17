@@ -1,11 +1,12 @@
-// Overlay 3, 0x0211bc88..0x0211bd7c (.text), DTCM .bss 0x027e0c00 (data_027e0c00; the block's ALIGN(32) pads it
+// Overlay 3, 0x0211bc88..0x0211bd7c (.text), DTCM .bss 0x027e0c00 (menuState; the block's ALIGN(32) pads it
 // to 0x027e0c20): one translation unit, ARM code.
 //
-// The menu state Unk_027e0c00 (0x44 bytes, in DTCM: data_027e0c00, which the main module's 0x02092e38 creates): what
-// the front end's screens remember between them (the challenge mode at 0x00, the environment at 0x0c, the difficulty
-// at 0x10, the chosen challenges at 0x30, ...), its constructor and its getters and setters. The screens call the
-// accessors (src/unk_020c5d20.cpp, src/unk_ov003_020ffe00.cpp, ...); the functions come in the reverse of their order
-// here.
+// The menu state MenuState (0x44 bytes, in DTCM: menuState, which the main module's 0x02092e38 creates): what
+// the front end's screens remember between them (the main menu's item, the race mode, the environment, the
+// difficulty, the track, the multiplayer setups' limits and players, the time of day, the chosen tracks), its
+// constructor and its getters and setters. The screens call the accessors (src/unk_020c5d20.cpp,
+// src/unk_ov003_020ffe00.cpp, ...) and StartRaceState (src/unk_ov003_02112aa8.cpp) starts the race they describe; the
+// functions come in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0211bc88_notes.md. Names are placeholders except where the code shows what a thing
 // is.
 #include <nitro/types.h>
@@ -14,69 +15,86 @@
 
 // ---- the unit ----
 
-struct Unk_027e0c00 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;  // the environment
-    s32 unk_10;  // the difficulty
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-    s32 unk_20;
-    s32 unk_24;
-    s32 unk_28;
-    s32 unk_2C;
-    s32 unk_30[5];
+// EVIDENCE: MenuState: what the front-end menus chose, read back by StartRaceState::enter (state 0x5b) to set the
+//   race up: raceSetupSetRace(raceMode, track, difficulty, environment, timeOfDay), networkGame's tracks from
+//   tracks[0..trackCount), raceSetup's unk_30/34/38 from timeLimit/tries/playerCount. Was Unk_027e0c00.
+struct MenuState {
+    // EVIDENCE: MainMenuScreen::onItemChosen stores item i + 1 (1 "SoloButton", 2 "EditorButton", 3 "NetworkButton",
+    //   4 shop, 5 profile, 6 options); StartRaceState: 1 a single player race, 2 the editor's (mode 6), 3 a network or
+    //   hot seat race; ShareMenuScreen goes back to the editor menu (0x67) on 2. Was unk_00.
+    s32 mainMenuItem;
+    s32 unk_04;  // NOTE: no accessor; only the constructor writes it.
+    // EVIDENCE: the race mode (raceSetupSetRace's mode: 1 race, 7 puzzle, 8 platform, 3, 2 network, 4/5 hot seat
+    //   tries/time attack), set by the mode menus and HotSeatSetupScreen. Was unk_08.
+    s32 raceMode;
+    s32 environment;  // EVIDENCE: the environment menus store 0..2; raceSetupSetRace's c. Was unk_0C.
+    s32 difficulty;   // EVIDENCE: the difficulty menus; raceSetupSetRace's b (6 custom). Was unk_10.
+    // EVIDENCE: the chosen challenge (ChallengeSelectScreen), saved track (LoadChallengeScreen) or, in the multiplayer
+    //   setups, the order of the tracks (0 sorted, 1 random, 2 select); raceSetupSetRace's a. Was unk_14.
+    s32 track;
+    s32 timeLimit;  // EVIDENCE: HotSeatSetupScreen stores 60..360 s (fx32); raceSetup->unk_30. Was unk_18.
+    s32 tries;      // EVIDENCE: HotSeatSetupScreen stores 1..10 ("tries"); raceSetup->unk_34. Was unk_1C.
+    s32 unk_20;     // NOTE: no accessor; only the constructor writes it.
+    s32 playerCount;  // EVIDENCE: HotSeatPlayersScreen stores 2..8; raceSetup->unk_38 (the players). Was unk_24.
+    // EVIDENCE: TimeOfDayMenuScreen stores 0..2 (sunrise, day, sunset; the constructor 2), LoadChallengeScreen the
+    //   saved track's timeOfDay; raceSetupSetRace's d. Was unk_28.
+    s32 timeOfDay;
+    s32 trackCount;  // EVIDENCE: how many of tracks are set (the network/hot seat setups). Was unk_2C.
+    s32 tracks[5];   // EVIDENCE: the chosen tracks, copied to networkGame->tracks by StartRaceState. Was unk_30.
 
-    Unk_027e0c00();
+    MenuState();
 };
 
-// The one Unk_027e0c00 (the main module's src/unk_02092e38.cpp makes it), in DTCM.
+// The one MenuState (the main module's src/unk_02092e38.cpp makes it), in DTCM.
 // REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
 // 2026-12-10_dtcm_notes.md), not shown.
+// EVIDENCE: menuState: the one MenuState. Was data_027e0c00.
 #include <nitro/dtcm_begin.h>
-Unk_027e0c00* data_027e0c00;
+MenuState* menuState;
 #include <nitro/dtcm_end.h>
 
-Unk_027e0c00::Unk_027e0c00() {
-    unk_00 = 0;
+MenuState::MenuState() {
+    mainMenuItem = 0;
     unk_04 = 0;
-    unk_08 = 0;
-    unk_0C = 0;
-    unk_10 = 0;
-    unk_14 = 0;
-    unk_18 = 0;
-    unk_1C = 0;
+    raceMode = 0;
+    environment = 0;
+    difficulty = 0;
+    track = 0;
+    timeLimit = 0;
+    tries = 0;
     unk_20 = 0;
-    unk_24 = 0;
-    unk_28 = 2;
-    unk_2C = 0;
+    playerCount = 0;
+    timeOfDay = 2;
+    trackCount = 0;
 }
 
-// REVISIT: probably the class's member functions; C functions with dsd's names here because the units that call
-// them declare them so (each with the types it uses).
+// REVISIT: probably the class's member functions; C functions here because the units that call them declare them so
+// (each with the types it uses).
+// EVIDENCE: each reads or writes the field it is named after (see the fields above). Were func_ov003_0211bd38
+//   (SetMainMenuItem), bd30, bd28 (SetRaceMode), bd20, bd18 (SetEnvironment), bd10, bd08 (SetDifficulty), bd00, bcf8
+//   (SetTrack), bcf0, bce8 (SetTimeLimit), bce0, bcd8 (SetTries), bcd0, bcc8 (GetTrackCount), bcc0, bcb4
+//   (GetListTrack), bca8, bca0 (SetPlayerCount), bc98, bc90 (SetTimeOfDay), bc88.
 extern "C" {
-void func_ov003_0211bd38(Unk_027e0c00* o, s32 v) { o->unk_00 = v; }
-s32 func_ov003_0211bd30(Unk_027e0c00* o) { return o->unk_00; }
-void func_ov003_0211bd28(Unk_027e0c00* o, s32 v) { o->unk_08 = v; }
-s32 func_ov003_0211bd20(Unk_027e0c00* o) { return o->unk_08; }
-void func_ov003_0211bd18(Unk_027e0c00* o, s32 v) { o->unk_0C = v; }
-s32 func_ov003_0211bd10(Unk_027e0c00* o) { return o->unk_0C; }
-void func_ov003_0211bd08(Unk_027e0c00* o, s32 v) { o->unk_10 = v; }
-s32 func_ov003_0211bd00(Unk_027e0c00* o) { return o->unk_10; }
-void func_ov003_0211bcf8(Unk_027e0c00* o, s32 v) { o->unk_14 = v; }
-s32 func_ov003_0211bcf0(Unk_027e0c00* o) { return o->unk_14; }
-void func_ov003_0211bce8(Unk_027e0c00* o, s32 v) { o->unk_18 = v; }
-s32 func_ov003_0211bce0(Unk_027e0c00* o) { return o->unk_18; }
-void func_ov003_0211bcd8(Unk_027e0c00* o, s32 v) { o->unk_1C = v; }
-s32 func_ov003_0211bcd0(Unk_027e0c00* o) { return o->unk_1C; }
-s32 func_ov003_0211bcc8(Unk_027e0c00* o) { return o->unk_2C; }
-void func_ov003_0211bcc0(Unk_027e0c00* o, s32 v) { o->unk_2C = v; }
-s32 func_ov003_0211bcb4(Unk_027e0c00* o, int i) { return o->unk_30[i]; }
-void func_ov003_0211bca8(Unk_027e0c00* o, int i, s32 v) { o->unk_30[i] = v; }
-void func_ov003_0211bca0(Unk_027e0c00* o, s32 v) { o->unk_24 = v; }
-s32 func_ov003_0211bc98(Unk_027e0c00* o) { return o->unk_24; }
-void func_ov003_0211bc90(Unk_027e0c00* o, s32 v) { o->unk_28 = v; }
-s32 func_ov003_0211bc88(Unk_027e0c00* o) { return o->unk_28; }
+void menuStateSetMainMenuItem(MenuState* o, s32 v) { o->mainMenuItem = v; }
+s32 menuStateGetMainMenuItem(MenuState* o) { return o->mainMenuItem; }
+void menuStateSetRaceMode(MenuState* o, s32 v) { o->raceMode = v; }
+s32 menuStateGetRaceMode(MenuState* o) { return o->raceMode; }
+void menuStateSetEnvironment(MenuState* o, s32 v) { o->environment = v; }
+s32 menuStateGetEnvironment(MenuState* o) { return o->environment; }
+void menuStateSetDifficulty(MenuState* o, s32 v) { o->difficulty = v; }
+s32 menuStateGetDifficulty(MenuState* o) { return o->difficulty; }
+void menuStateSetTrack(MenuState* o, s32 v) { o->track = v; }
+s32 menuStateGetTrack(MenuState* o) { return o->track; }
+void menuStateSetTimeLimit(MenuState* o, s32 v) { o->timeLimit = v; }
+s32 menuStateGetTimeLimit(MenuState* o) { return o->timeLimit; }
+void menuStateSetTries(MenuState* o, s32 v) { o->tries = v; }
+s32 menuStateGetTries(MenuState* o) { return o->tries; }
+s32 menuStateGetTrackCount(MenuState* o) { return o->trackCount; }
+void menuStateSetTrackCount(MenuState* o, s32 v) { o->trackCount = v; }
+s32 menuStateGetListTrack(MenuState* o, int i) { return o->tracks[i]; }
+void menuStateSetListTrack(MenuState* o, int i, s32 v) { o->tracks[i] = v; }
+void menuStateSetPlayerCount(MenuState* o, s32 v) { o->playerCount = v; }
+s32 menuStateGetPlayerCount(MenuState* o) { return o->playerCount; }
+void menuStateSetTimeOfDay(MenuState* o, s32 v) { o->timeOfDay = v; }
+s32 menuStateGetTimeOfDay(MenuState* o) { return o->timeOfDay; }
 }

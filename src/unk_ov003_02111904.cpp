@@ -7,7 +7,7 @@
 // are kept, unk_21) and filled by vf8, the back button (makeBackButton), the top and bottom backgrounds through
 // the cross-fader (backgroundFader), the fades and the choice of the next screen (vf13, then vf4 once the fades are
 // done), the top backgrounds' cycle (vf14), the palette cycle (func_ov003_02111908) and the three counts
-// (func_ov003_02111978). The object starts with the copies of the class's inline virtual functions (vf7..vf12, ARM;
+// (drawMedalCounts). The object starts with the copies of the class's inline virtual functions (vf7..vf12, ARM;
 // the link keeps vf7's, the others are earlier objects'), then its functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_02111904_notes.md. Names are placeholders except where the code shows what a thing
 // is.
@@ -64,7 +64,7 @@ Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
 void makeBackButton(FrontEndScreen* p);
 void func_ov003_02111908(FrontEndScreen* p);
-void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -333,23 +333,26 @@ void FrontEndScreen::cycleTopBackground() {
 // REVISIT: a non-virtual function of FrontEndScreen (p is not read); its real form is not known. The casts
 // stand for whatever kept the second and third counts' x + 43 - width apart from the - 2 (written out, mwcc folds the
 // two constants; the ROM loads 0x2b000 and 0x2000 apart).
-void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos) {
+// EVIDENCE: drawMedalCounts: the callers (challenge, difficulty, environment, statistics and profile screens) pass
+//   the profile record's func_020cc164(2..0, mode) (its medal counts, unk_5C), each drawn as "%d" after one of the
+//   sprites 0x85..0x87. Was func_ov003_02111978.
+void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos) {
     char buf[4];
     UiFactory* m = uiFactory;
     fx32 px = pos->x;
     fx32 py = pos->y;
     b.ptr->addNode(makeEntryNode(m, 0x85, Unk_Vec2(px, py)));
-    func_0208a344(buf, 4, "%d", x);
+    formatString(buf, 4, "%d", x);
     Unk_Ptr<TextNode> t = makeText(m, buf, px, py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos(px - t.ptr->size.x - FX32_CONST(2), py - 0x4fff);
     b.ptr->addNode(func_0208f868(t.ptr));
     b.ptr->addNode(makeEntryNode(m, 0x86, Unk_Vec2(px + FX32_CONST(43), py)));
-    func_0208a344(buf, 4, "%d", y);
+    formatString(buf, 4, "%d", y);
     t = makeText(m, buf, px + FX32_CONST(43), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos((fx32)(px + FX32_CONST(43) - t.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
     b.ptr->addNode(func_0208f868(t.ptr));
     b.ptr->addNode(makeEntryNode(m, 0x87, Unk_Vec2(px + FX32_CONST(86), py)));
-    func_0208a344(buf, 4, "%d", z);
+    formatString(buf, 4, "%d", z);
     t = makeText(m, buf, px + FX32_CONST(86), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos((fx32)(px + FX32_CONST(86) - t.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
     b.ptr->addNode(func_0208f868(t.ptr));

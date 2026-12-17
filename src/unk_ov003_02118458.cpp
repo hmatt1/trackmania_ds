@@ -5,8 +5,8 @@
 // environment, which 0x02042b70 creates (src/unk_02042a10.cpp): ShopBlocksStadiumScreen (index 0x7e, the stadium's
 // blocks), ShopBlocksDesertScreen (0x7f, the desert's) and ShopBlocksRallyScreen (0x80, the rally's). The constructor sets
 // the environment (unk_E8); vf25 adds the environment's blocks (progression's count, the base's vf28 of kind 1)
-// and goes back to the shop's environment menu (0x7b); vf27 is the title "ShopBlocksButton". vf17 makes the next
-// environment the menu state's and goes to its block list; vf18 goes to the screen 0x84..0x86 of the same
+// and goes back to the shop's environment menu (0x7b); vf27 is the title "ShopBlocksButton". onLButton makes the next
+// environment the menu state's and goes to its block list; onRButton goes to the screen 0x84..0x86 of the same
 // environment.
 // The object starts with the copies of the inline vf27 (ARM), then the Thumb functions in the reverse of their order
 // here. The destructors are out of line (an implicit one is a copy at the start of the object); their D2 is not used
@@ -31,14 +31,14 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 void func_0209763c(int a, int b, int c, int d);
 
-// data_027e0c00's functions (overlay 3, ARM)
-void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
+// menuState's functions (overlay 3, ARM)
+void menuStateSetEnvironment(MenuState* o, s32 v);
 }
 
 // ---- the unit ----
@@ -51,8 +51,8 @@ void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
 struct ShopBlocksStadiumScreen : ShopBlockListScreen {
     ShopBlocksStadiumScreen();
     virtual ~ShopBlocksStadiumScreen();
-    virtual void vf17();
-    virtual void vf18();
+    virtual void onLButton();
+    virtual void onRButton();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual const char* listTitle() { return "ShopBlocksButton"; }
 };
@@ -62,8 +62,8 @@ struct ShopBlocksStadiumScreen : ShopBlockListScreen {
 struct ShopBlocksDesertScreen : ShopBlockListScreen {
     ShopBlocksDesertScreen();
     virtual ~ShopBlocksDesertScreen();
-    virtual void vf17();
-    virtual void vf18();
+    virtual void onLButton();
+    virtual void onRButton();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual const char* listTitle() { return "ShopBlocksButton"; }
 };
@@ -73,8 +73,8 @@ struct ShopBlocksDesertScreen : ShopBlockListScreen {
 struct ShopBlocksRallyScreen : ShopBlockListScreen {
     ShopBlocksRallyScreen();
     virtual ~ShopBlocksRallyScreen();
-    virtual void vf17();
-    virtual void vf18();
+    virtual void onLButton();
+    virtual void onRButton();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
     virtual const char* listTitle() { return "ShopBlocksButton"; }
 };
@@ -96,13 +96,13 @@ void ShopBlocksStadiumScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov0
     }
 }
 
-void ShopBlocksStadiumScreen::vf18() {
+void ShopBlocksStadiumScreen::onRButton() {
     func_0209763c(0x84, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-void ShopBlocksStadiumScreen::vf17() {
-    func_ov003_0211bd18(data_027e0c00, 1);
+void ShopBlocksStadiumScreen::onLButton() {
+    menuStateSetEnvironment(menuState, 1);
     func_0209763c(0x7f, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
@@ -122,13 +122,13 @@ void ShopBlocksDesertScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov00
     }
 }
 
-void ShopBlocksDesertScreen::vf18() {
+void ShopBlocksDesertScreen::onRButton() {
     func_0209763c(0x85, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-void ShopBlocksDesertScreen::vf17() {
-    func_ov003_0211bd18(data_027e0c00, 2);
+void ShopBlocksDesertScreen::onLButton() {
+    menuStateSetEnvironment(menuState, 2);
     func_0209763c(0x80, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
@@ -148,13 +148,13 @@ void ShopBlocksRallyScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003
     }
 }
 
-void ShopBlocksRallyScreen::vf18() {
+void ShopBlocksRallyScreen::onRButton() {
     func_0209763c(0x86, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
-void ShopBlocksRallyScreen::vf17() {
-    func_ov003_0211bd18(data_027e0c00, 0);
+void ShopBlocksRallyScreen::onLButton() {
+    menuStateSetEnvironment(menuState, 0);
     func_0209763c(0x7e, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }

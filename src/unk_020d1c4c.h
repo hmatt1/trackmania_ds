@@ -23,7 +23,7 @@ enum Unk_020d1c4c_04 { Unk_020d1c4c_04_0 };
 // class, which has one. REVISIT: that both positions are Unk_Vec2 is not shown by the code (one is enough). The other
 // members' types are from the copy's widths and the constructor's stores only.
 struct Unk_020d1c4c {
-    u32 unk_00;  // the text (0x021111e0: the name's text through data_020ffbe0)
+    u32 unk_00;  // the text (0x021111e0: the name's text through textTable)
     Unk_020d1c4c_04 unk_04;  // what the item leads to
     u32 unk_08;
     u8 unk_0C;

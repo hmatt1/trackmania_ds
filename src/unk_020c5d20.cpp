@@ -3,7 +3,7 @@
 // LoadChallengeScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp), derived from overlay 3's
 // FrontEndSavedTrackScreen (src/unk_ov003_0211fbb0.h) with the index 0x68. Its vf10 and vf11 return the names
 // "FrontEnd/Screen/SaveLoadChallengeTopBG" and "FrontEnd/Screen/ShopFourButtonBottomBG"; its vf8 adds a node made
-// from "LoadChallengeButton"; its vf23 reads record i of savedTracks (its items' unk_10) into data_027e0c00; its vf3
+// from "LoadChallengeButton"; its vf23 reads record i of savedTracks (its items' unk_10) into menuState; its vf3
 // looks for a record whose func_020936dc is true and shows "LoadChallengeNoTracksTitle" and
 // "LoadChallengeNoTracksMsg" when there is none. The object starts with the copies of its inline functions (D1, vf10,
 // vf11, D0) and of its bases' (vf16..vf20, vf24, vf9, vf12), then its Thumb functions in the reverse of their order
@@ -23,30 +23,30 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 
-// data_027e0c00's functions (overlay 3, ARM)
-void func_ov003_0211bc90(Unk_027e0c00* o, s32 v);
-void func_ov003_0211bcf8(Unk_027e0c00* o, s32 v);
-void func_ov003_0211bd08(Unk_027e0c00* o, int v);
-void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
-void func_ov003_0211bd28(Unk_027e0c00* o, s32 v);
-BOOL func_ov003_0211bd30(Unk_027e0c00* o);
-void func_ov003_0211bd38(Unk_027e0c00* o, int v);
+// menuState's functions (overlay 3, ARM)
+void menuStateSetTimeOfDay(MenuState* o, s32 v);
+void menuStateSetTrack(MenuState* o, s32 v);
+void menuStateSetDifficulty(MenuState* o, int v);
+void menuStateSetEnvironment(MenuState* o, s32 v);
+void menuStateSetRaceMode(MenuState* o, s32 v);
+BOOL menuStateGetMainMenuItem(MenuState* o);
+void menuStateSetMainMenuItem(MenuState* o, int v);
 
 // the message box (overlay 3, Thumb)
-void func_ov003_0211b594(int v);
-void func_ov003_0211b5d4(const char* s);
-void func_ov003_0211b610(int v);
-void func_ov003_0211b68c(int v);
-void func_ov003_0211b6c4(const char* s);
-void func_ov003_0211b6fc(int v);
-void func_ov003_0211b714(int a, int b);
+void messageScreenShowLine2(int v);
+void messageScreenSetLine1ByName(const char* s);
+void messageScreenShowLine1(int v);
+void messageScreenShowText(int v);
+void messageScreenSetTitleByName(const char* s);
+void messageScreenShowTitle(int v);
+void messageScreenSetNext(int a, int b);
 }
 
 // ---- the unit ----
@@ -76,13 +76,13 @@ void LoadChallengeScreen::enter(int arg) {
     } else {
         unk_E8 = 0;
     }
-    Unk_027e0c00* o = data_027e0c00;
+    MenuState* o = menuState;
     RaceSetup* t = raceSetup;
-    if (!func_ov003_0211bd30(o)) {
-        func_ov003_0211bd38(o, 1);
-        func_ov003_0211bd28(o, t->mode);
-        func_ov003_0211bd18(o, t->environment);
-        func_ov003_0211bd08(o, 6);
+    if (!menuStateGetMainMenuItem(o)) {
+        menuStateSetMainMenuItem(o, 1);
+        menuStateSetRaceMode(o, t->mode);
+        menuStateSetEnvironment(o, t->environment);
+        menuStateSetDifficulty(o, 6);
         unk_E8 = 1;
     }
     int i;
@@ -103,13 +103,13 @@ void LoadChallengeScreen::enter(int arg) {
         found = FALSE;
     }
     if (unk_E8 != 0 && found == FALSE) {
-        func_ov003_0211b714(arg, 0);
-        func_ov003_0211b6c4("LoadChallengeNoTracksTitle");
-        func_ov003_0211b5d4("LoadChallengeNoTracksMsg");
-        func_ov003_0211b6fc(1);
-        func_ov003_0211b68c(0);
-        func_ov003_0211b610(1);
-        func_ov003_0211b594(0);
+        messageScreenSetNext(arg, 0);
+        messageScreenSetTitleByName("LoadChallengeNoTracksTitle");
+        messageScreenSetLine1ByName("LoadChallengeNoTracksMsg");
+        messageScreenShowTitle(1);
+        messageScreenShowText(0);
+        messageScreenShowLine1(1);
+        messageScreenShowLine2(0);
         stateMachine->setNextState(150);
         return;
     }
@@ -130,11 +130,11 @@ BOOL LoadChallengeScreen::onItemChosen(int i) {
     raceSetup->trackNumber = it->unk_10;
     TrackInfo rec;
     savedTracks->getInfo(it->unk_10, &rec);
-    Unk_027e0c00* o = data_027e0c00;
-    func_ov003_0211bd08(o, 6);
-    func_ov003_0211bd18(o, rec.environment);
-    func_ov003_0211bc90(o, rec.timeOfDay);
-    func_ov003_0211bcf8(o, it->unk_10);
+    MenuState* o = menuState;
+    menuStateSetDifficulty(o, 6);
+    menuStateSetEnvironment(o, rec.environment);
+    menuStateSetTimeOfDay(o, rec.timeOfDay);
+    menuStateSetTrack(o, it->unk_10);
     return TRUE;
 }
 

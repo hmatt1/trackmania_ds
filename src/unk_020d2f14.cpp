@@ -30,7 +30,7 @@ struct OnScreenKeyboard : MenuNode {
     virtual ~OnScreenKeyboard();
     virtual void setLanguage(s32 language);
     virtual void vf7();
-    // REVISIT: a non-virtual wrapper; with Unk_020ffbe0_getUnk00() it gives the ROM's order of vf8's loads.
+    // REVISIT: a non-virtual wrapper; with textTableLanguageArg() it gives the ROM's order of vf8's loads.
     void func_vf6(s32 language) { setLanguage(language); }
 };
 
@@ -38,7 +38,7 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-int func_0208a368(const char* a, const char* b);
+int compareStrings(const char* a, const char* b);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
@@ -52,13 +52,13 @@ void func_020b06f4(OnScreenKeyboard* p, int v);
 char func_020b07c0(OnScreenKeyboard* p, s32 key);
 
 // the message box (overlay 3, Thumb)
-void func_ov003_0211b558(const char* s);
-void func_ov003_0211b594(int v);
-void func_ov003_0211b5d4(const char* s);
-void func_ov003_0211b610(int v);
-void func_ov003_0211b68c(int v);
-void func_ov003_0211b6c4(const char* s);
-void func_ov003_0211b6fc(int v);
+void messageScreenSetLine2ByName(const char* s);
+void messageScreenShowLine2(int v);
+void messageScreenSetLine1ByName(const char* s);
+void messageScreenShowLine1(int v);
+void messageScreenShowText(int v);
+void messageScreenSetTitleByName(const char* s);
+void messageScreenShowTitle(int v);
 }
 // 0x020cb6e4 (ARM, src/unk_020caeec.cpp) makes the keyboard's node.
 Unk_Ptr<MenuNode> func_020cb6e4(OnScreenKeyboard* p);
@@ -131,8 +131,8 @@ void ShareNameEntryScreen::enter(int arg) {
 
 void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiFactory* m = uiFactory;
-    func_0208a388((char*)oldName, (char*)nameBuf);
-    u32 len = func_0208a390((char*)nameBuf);
+    copyString((char*)oldName, (char*)nameBuf);
+    u32 len = stringLength((char*)nameBuf);
     for (u32 i = len; i < maxChars; i++) {
         nameBuf[i] = '_';
     }
@@ -147,7 +147,7 @@ void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         a.ptr->addNode(func_0208f868(title.get()));
     }
     keyboard = makeKeyboard(uiSpriteTable, 0);
-    keyboard->func_vf6(Unk_020ffbe0_getUnk00());
+    keyboard->func_vf6(textTableLanguageArg());
     b.ptr->addNode(func_020cb6e4(keyboard.ptr));
     nameNode = makeText(m, (char*)nameBuf, data_020ffdcc.x, data_020ffdcc.y, 2, 1, 0, 0xfc000);
     if (!one) {
@@ -259,7 +259,7 @@ void ShareNameEntryScreen::leave(int arg) {
 // EVIDENCE: copies a name into nameBuf of the state 0x4a object; ReceiveTrackScreen passes the received track's.
 //   Was func_020d3090.
 void ShareNameEntryScreen::setEnteredName(const char* name) {
-    func_0208a388((char*)((ShareNameEntryScreen*)stateMachine->getState(0x4a))->nameBuf, name);
+    copyString((char*)((ShareNameEntryScreen*)stateMachine->getState(0x4a))->nameBuf, name);
 }
 
 // EVIDENCE: nameBuf of the state 0x4a object; ReceiveTrackScreen writes it into the track (setPackedTrackName). Was
@@ -280,7 +280,7 @@ BOOL ShareNameEntryScreen::isNameFree(const char* name) {
     SavedTracks* s = savedTracks;
     for (int i = 0; i < s->savedCount(); i++) {
         s->getInfo(i, &rec);
-        if (func_0208a368(name, rec.trackName) == 0) {
+        if (compareStrings(name, rec.trackName) == 0) {
             return FALSE;
         }
     }
@@ -290,11 +290,11 @@ BOOL ShareNameEntryScreen::isNameFree(const char* name) {
 // EVIDENCE: the name typed is accepted when not empty, not only spaces and free (isNameFree), else the duplicate
 //   message ("NameEntryDuplicateErrorTitle") and rejected. Was func_020d2f14.
 BOOL ShareNameEntryScreen::checkName() {
-    if (func_0208a390((char*)nameBuf) == 0) {
+    if (stringLength((char*)nameBuf) == 0) {
         return FALSE;
     }
     BOOL any = FALSE;
-    for (u32 i = 0; i < func_0208a390((char*)nameBuf); i++) {
+    for (u32 i = 0; i < stringLength((char*)nameBuf); i++) {
         if (nameBuf[i] != ' ') {
             any = TRUE;
             break;
@@ -304,13 +304,13 @@ BOOL ShareNameEntryScreen::checkName() {
         return FALSE;
     }
     if (!isNameFree((char*)nameBuf)) {
-        func_ov003_0211b6c4("NameEntryDuplicateErrorTitle");
-        func_ov003_0211b5d4("NameEntryDuplicateErrorMsg1");
-        func_ov003_0211b558("NameEntryDuplicateErrorMsg2");
-        func_ov003_0211b6fc(1);
-        func_ov003_0211b68c(0);
-        func_ov003_0211b610(1);
-        func_ov003_0211b594(1);
+        messageScreenSetTitleByName("NameEntryDuplicateErrorTitle");
+        messageScreenSetLine1ByName("NameEntryDuplicateErrorMsg1");
+        messageScreenSetLine2ByName("NameEntryDuplicateErrorMsg2");
+        messageScreenShowTitle(1);
+        messageScreenShowText(0);
+        messageScreenShowLine1(1);
+        messageScreenShowLine2(1);
         rejected = 1;
         unk_85 = 0;
         stateMachine->setNextState(150);

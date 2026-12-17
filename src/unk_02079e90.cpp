@@ -15,7 +15,7 @@
 #include "unk_020ffbe0.h"
 
 extern "C" {
-const char* func_0208a684(Unk_020ffbe0* p);
+const char* textTableGetLanguageCode(TextTable* p);
 void NNS_G2dGetUnpackedBGCharacterData(void* data, void** chr);
 }
 
@@ -55,7 +55,7 @@ BOOL SpriteCharacters::load(const char* name) {
     // src/unk_02079684.cpp; the original may have had the directories elsewhere.
     const char* const dir = "graphics/2dsprites/";
     strcpy(path, dir);
-    strcat(path, func_0208a684(data_020ffbe0));
+    strcat(path, textTableGetLanguageCode(textTable));
     strcat(path, "/");
     strcat(path, name);
     strcat(path, ".ncgr");

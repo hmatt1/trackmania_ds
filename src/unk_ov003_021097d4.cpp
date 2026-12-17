@@ -56,7 +56,7 @@ void func_0209763c(int a, int b, int c, int d);
 
 // REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd (its 0xf0,
 // 0xf4) and clears its 0xec.
-void func_ov003_021177f4(s32 a, u8 b);
+void deleteDataScreenSetTarget(s32 a, u8 b);
 }
 
 // ---- the unit ----
@@ -71,8 +71,8 @@ void OptionsMenuScreen::enter(int arg) {
     } else if (arg == 0x55) {
         func_020935ac(0, 6, 1);
     } else if (arg == 7) {
-        // REVISIT: volatile load forces MWCC to load data_020ffbe0->unk_00 into r1 before unk_E8 into r0 (`cmp r0, r1`).
-        s32 lang = *(volatile s32*)&data_020ffbe0->unk_00;
+        // REVISIT: volatile load forces MWCC to load textTable->language into r1 before unk_E8 into r0 (`cmp r0, r1`).
+        s32 lang = *(volatile s32*)&textTable->language;
         if (unk_E8 != lang) {
             func_0209763c(6, 1, 1, 3);
         }
@@ -82,9 +82,9 @@ void OptionsMenuScreen::enter(int arg) {
 void OptionsMenuScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
     if (arg == 7) {
-        unk_E8 = data_020ffbe0->unk_00;
+        unk_E8 = textTable->language;
     } else if (arg == 0xd) {
-        func_ov003_021177f4(3, 0xff);
+        deleteDataScreenSetTarget(3, 0xff);
     }
 }
 

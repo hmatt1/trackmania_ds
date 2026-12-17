@@ -4,9 +4,9 @@
 //
 // The message screen: MessageScreen (index 0x96), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h).
 // Other screens fill it in before going to it through the C functions at the end of this file (each gets the screen
-// from stateMachine): a title (unk_58/unk_59), a second text on the top screen (unk_159/unk_15A, shown under the
-// title, or as a text of its own where unk_464 is set), two lines on the bottom screen (unk_25A/unk_25B,
-// unk_35B/unk_35C), each a string or a text's name, and the screen keys 1000 and 1001 lead to (unk_460, 0x98: back to
+// from stateMachine): a title (showTitle/titleText), a second text on the top screen (showText/text, shown under the
+// title, or as a text of its own where textAlone is set), two lines on the bottom screen (showLine1/line1,
+// showLine2/line2), each a string or a text's name, and the screen keys 1000 and 1001 lead to (exitScreen, 0x98: back to
 // unk_10) with its vf13 argument (unk_45C). vf5 clears them all when it is left.
 // The object starts with the copies of the inline functions (D1, vf11, D0), then its Thumb functions in the reverse
 // of their order here.
@@ -43,19 +43,20 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 
 // EVIDENCE: MessageScreen: screen 0x96: a title, a top text and two bottom lines that the fourteen C setters after
 //   it fill in before goTo(0x96) (the locked-item messages, "ProfileMissingErrorTitle", ...), keys 1000/1001 lead
-//   to the screen set (unk_460) or back. Was Unk_ov003_0211badc.
+//   to the screen set (exitScreen) or back. Was Unk_ov003_0211badc.
 struct MessageScreen : FrontEndScreen {
-    u8 unk_58;           // the title is shown
-    char unk_59[0x100];  // the title
-    u8 unk_159;          // the second text is shown
-    char unk_15A[0x100];
-    u8 unk_25A;          // the first bottom line is shown
-    char unk_25B[0x100];
-    u8 unk_35B;          // the second bottom line is shown
-    char unk_35C[0x100];
-    u8 unk_45C;          // vf13's second argument: 2 if set, else 0
-    s32 unk_460;         // the screen keys 1000 and 1001 go to (0x98: unk_10)
-    u8 unk_464;          // the second text is a text of its own (not under the title)
+    u8 showTitle;           // EVIDENCE: makeMenus shows titleText if set. Was unk_58.
+    char titleText[0x100];  // EVIDENCE: the title (makeFittedText). Was unk_59.
+    u8 showText;            // EVIDENCE: makeMenus shows text if set. Was unk_159.
+    char text[0x100];       // EVIDENCE: the second top text (under the title, or alone). Was unk_15A.
+    u8 showLine1;           // EVIDENCE: makeMenus shows line1 if set. Was unk_25A.
+    char line1[0x100];      // EVIDENCE: the first bottom line (y 40). Was unk_25B.
+    u8 showLine2;           // EVIDENCE: makeMenus shows line2 if set. Was unk_35B.
+    char line2[0x100];      // EVIDENCE: the second bottom line (y 100). Was unk_35C.
+    // NOTE: goTo's second argument (2 if set, else 0: picks FrontEndScreen::goTo's fade); messageScreenSetNext's flag.
+    u8 unk_45C;
+    s32 exitScreen;  // EVIDENCE: the screen keys 1000 and 1001 go to (0x98: prevScreen). Was unk_460.
+    u8 textAlone;    // EVIDENCE: text is drawn on its own at s_pos (not under the title). Was unk_464.
 
     MessageScreen();
     virtual ~MessageScreen() {}
@@ -75,24 +76,24 @@ static inline MessageScreen* Unk_ov003_0211b4c4_screen() {
 }
 
 MessageScreen::MessageScreen() : FrontEndScreen(0x96) {
-    unk_58 = 0;
-    unk_159 = 0;
-    unk_25A = 0;
-    unk_35B = 0;
+    showTitle = 0;
+    showText = 0;
+    showLine1 = 0;
+    showLine2 = 0;
     unk_45C = 0;
-    unk_460 = 0x98;
-    unk_464 = 0;
+    exitScreen = 0x98;
+    textAlone = 0;
 }
 
 void MessageScreen::leave(int arg) {
     FrontEndScreen::leave(arg);
-    unk_58 = 0;
-    unk_159 = 0;
-    unk_25A = 0;
-    unk_35B = 0;
+    showTitle = 0;
+    showText = 0;
+    showLine1 = 0;
+    showLine2 = 0;
     unk_45C = 0;
-    unk_460 = 0x98;
-    unk_464 = 0;
+    exitScreen = 0x98;
+    textAlone = 0;
 }
 
 void MessageScreen::updateScreen(int arg) {
@@ -100,7 +101,7 @@ void MessageScreen::updateScreen(int arg) {
     Unk_Ptr<Menu> bottom = func_020d06f4();
     s32 key = bottom->update();
     if ((u32)(key - 1000) <= 1) {
-        s32 next = unk_460;
+        s32 next = exitScreen;
         if (next == 0x98) {
             next = prevScreen;
         }
@@ -112,74 +113,81 @@ void MessageScreen::updateScreen(int arg) {
 void MessageScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiSpriteTable* c = uiSpriteTable;
     UiFactory* fonts = uiFactory;
-    if (unk_58) {
-        Unk_Ptr<MenuNode> title = makeFittedText(c, unk_59);
-        if (unk_464 && unk_159) {
-            a.ptr->addNode(makeText(uiFactory, unk_15A, s_pos.x, s_pos.y, 2, 1, 0, FX32_CONST(252)));
-        } else if (unk_159) {
+    if (showTitle) {
+        Unk_Ptr<MenuNode> title = makeFittedText(c, titleText);
+        if (textAlone && showText) {
+            a.ptr->addNode(makeText(uiFactory, text, s_pos.x, s_pos.y, 2, 1, 0, FX32_CONST(252)));
+        } else if (showText) {
             title->setPos(FX32_CONST(247), FX32_CONST(56));
-            a.ptr->addNode(func_020acabc(uiSpriteTable, unk_15A));
+            a.ptr->addNode(func_020acabc(uiSpriteTable, text));
         }
         a.ptr->addNode(func_0208f868(title.get()));
     }
-    if (unk_25A) {
-        b.ptr->addNode(makeText(fonts, unk_25B, FX32_CONST(128), FX32_CONST(40), 1, 1, 1, FX32_CONST(256)));
+    if (showLine1) {
+        b.ptr->addNode(makeText(fonts, line1, FX32_CONST(128), FX32_CONST(40), 1, 1, 1, FX32_CONST(256)));
     }
-    if (unk_35B) {
-        b.ptr->addNode(makeText(fonts, unk_35C, FX32_CONST(128), FX32_CONST(100), 1, 1, 1, FX32_CONST(256)));
+    if (showLine2) {
+        b.ptr->addNode(makeText(fonts, line2, FX32_CONST(128), FX32_CONST(100), 1, 1, 1, FX32_CONST(256)));
     }
     b.ptr->addNode(makeAButton(c, 23));
     b.ptr->addNode(makeBButton(c, 25));
 }
 
-// REVISIT: probably the class's static member functions; C functions with dsd's names here because the units that
-// call them declare them so (each with the types it uses).
+// REVISIT: probably the class's static member functions; C functions here because the units that call them declare
+// them so (each with the types it uses).
+// EVIDENCE: the fourteen setters of the message screen (getState(0x96)), each writing the field it is named after
+//   (Show*: the flag, Set*: the string, Set*ByName: the text of that name from textTable; SetNext: exitScreen and
+//   unk_45C; SetTextAlone: textAlone). The callers fill them in before setNextState(0x96) (NameEntryScreen's
+//   "NameEntryDuplicateErrorTitle"/"...Msg1"/"...Msg2" go to title/line1/line2). Were func_ov003_0211b714 (SetNext),
+//   b6fc (ShowTitle), b6c4 (SetTitleByName), b6a8 (SetTitle), b68c (ShowText), b650 (SetTextByName), b62c
+//   (SetText), b610 (ShowLine1), b5d4 (SetLine1ByName), b5b0 (SetLine1), b594 (ShowLine2), b558 (SetLine2ByName),
+//   b534 (SetLine2), b518 (SetTextAlone).
 extern "C" {
-void func_ov003_0211b714(s32 next, u8 flag) {
+void messageScreenSetNext(s32 next, u8 flag) {
     MessageScreen* p = Unk_ov003_0211b4c4_screen();
-    p->unk_460 = next;
+    p->exitScreen = next;
     p->unk_45C = flag;
 }
 
-void func_ov003_0211b6fc(u8 v) { Unk_ov003_0211b4c4_screen()->unk_58 = v; }
+void messageScreenShowTitle(u8 v) { Unk_ov003_0211b4c4_screen()->showTitle = v; }
 
-void func_ov003_0211b6c4(const char* name) {
+void messageScreenSetTitleByName(const char* name) {
     MessageScreen* p = Unk_ov003_0211b4c4_screen();
-    Unk_020ffbe0* t = data_020ffbe0;
-    func_0208a388(p->unk_59, func_0208a4a4(t, func_0208a4c8(t, name)));
+    TextTable* t = textTable;
+    copyString(p->titleText, textTableGetText(t, textTableFindId(t, name)));
 }
 
-void func_ov003_0211b6a8(const char* s) { func_0208a388(Unk_ov003_0211b4c4_screen()->unk_59, s); }
+void messageScreenSetTitle(const char* s) { copyString(Unk_ov003_0211b4c4_screen()->titleText, s); }
 
-void func_ov003_0211b68c(u8 v) { Unk_ov003_0211b4c4_screen()->unk_159 = v; }
+void messageScreenShowText(u8 v) { Unk_ov003_0211b4c4_screen()->showText = v; }
 
-void func_ov003_0211b650(const char* name) {
+void messageScreenSetTextByName(const char* name) {
     MessageScreen* p = Unk_ov003_0211b4c4_screen();
-    Unk_020ffbe0* t = data_020ffbe0;
-    func_0208a388(p->unk_15A, func_0208a4a4(t, func_0208a4c8(t, name)));
+    TextTable* t = textTable;
+    copyString(p->text, textTableGetText(t, textTableFindId(t, name)));
 }
 
-void func_ov003_0211b62c(const char* s) { func_0208a388(Unk_ov003_0211b4c4_screen()->unk_15A, s); }
+void messageScreenSetText(const char* s) { copyString(Unk_ov003_0211b4c4_screen()->text, s); }
 
-void func_ov003_0211b610(u8 v) { Unk_ov003_0211b4c4_screen()->unk_25A = v; }
+void messageScreenShowLine1(u8 v) { Unk_ov003_0211b4c4_screen()->showLine1 = v; }
 
-void func_ov003_0211b5d4(const char* name) {
+void messageScreenSetLine1ByName(const char* name) {
     MessageScreen* p = Unk_ov003_0211b4c4_screen();
-    Unk_020ffbe0* t = data_020ffbe0;
-    func_0208a388(p->unk_25B, func_0208a4a4(t, func_0208a4c8(t, name)));
+    TextTable* t = textTable;
+    copyString(p->line1, textTableGetText(t, textTableFindId(t, name)));
 }
 
-void func_ov003_0211b5b0(const char* s) { func_0208a388(Unk_ov003_0211b4c4_screen()->unk_25B, s); }
+void messageScreenSetLine1(const char* s) { copyString(Unk_ov003_0211b4c4_screen()->line1, s); }
 
-void func_ov003_0211b594(u8 v) { Unk_ov003_0211b4c4_screen()->unk_35B = v; }
+void messageScreenShowLine2(u8 v) { Unk_ov003_0211b4c4_screen()->showLine2 = v; }
 
-void func_ov003_0211b558(const char* name) {
+void messageScreenSetLine2ByName(const char* name) {
     MessageScreen* p = Unk_ov003_0211b4c4_screen();
-    Unk_020ffbe0* t = data_020ffbe0;
-    func_0208a388(p->unk_35C, func_0208a4a4(t, func_0208a4c8(t, name)));
+    TextTable* t = textTable;
+    copyString(p->line2, textTableGetText(t, textTableFindId(t, name)));
 }
 
-void func_ov003_0211b534(const char* s) { func_0208a388(Unk_ov003_0211b4c4_screen()->unk_35C, s); }
+void messageScreenSetLine2(const char* s) { copyString(Unk_ov003_0211b4c4_screen()->line2, s); }
 
-void func_ov003_0211b518(u8 v) { Unk_ov003_0211b4c4_screen()->unk_464 = v; }
+void messageScreenSetTextAlone(u8 v) { Unk_ov003_0211b4c4_screen()->textAlone = v; }
 }

@@ -5,7 +5,7 @@
 // MultiplayerChallengeSelectScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x45), derived from
 // FrontEndScreen (src/unk_ov003_0211fbb0.h): the hot seat's challenge screen ("MultiplayerChallengeSelectMenuTitle").
 // Its vf8 makes five choice nodes (ChoiceNode, "MultiplayerChallengeItemTitle"), each listing the challenges: with
-// the menu state's mode 6 (func_ov003_0211bd00) the names of the records of savedTracks whose func_020936dc is true,
+// the menu state's mode 6 (menuStateGetDifficulty) the names of the records of savedTracks whose func_020936dc is true,
 // else func_ov003_02102278's count of names made by func_ov003_021021c4; nodes 1..4 also have
 // "MultiplayerChallengeNone" after them. Key 1000 (vf7) confirms (screen 0x5b), 1001 goes back; vf5 then writes the
 // chosen challenges to the menu state (and, in a network game, unk_58, to networkGame). The functions come in the
@@ -27,21 +27,21 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeAButton(UiSpriteTable* p, int i);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 
-// data_027e0c00's functions (overlay 3, ARM)
-void func_ov003_0211bca8(Unk_027e0c00* o, int i, s32 v);
-void func_ov003_0211bcc0(Unk_027e0c00* o, int n);
-s32 func_ov003_0211bd00(Unk_027e0c00* o);
-s32 func_ov003_0211bd10(Unk_027e0c00* o);
-s32 func_ov003_0211bd20(Unk_027e0c00* o);
+// menuState's functions (overlay 3, ARM)
+void menuStateSetListTrack(MenuState* o, int i, s32 v);
+void menuStateSetTrackCount(MenuState* o, int n);
+s32 menuStateGetDifficulty(MenuState* o);
+s32 menuStateGetEnvironment(MenuState* o);
+s32 menuStateGetRaceMode(MenuState* o);
 
 // the records screen's (overlay 3, Thumb): how many challenges a mode has, and the name of one
 s32 func_ov003_02102278(s32 a, s32 mode);
@@ -99,7 +99,7 @@ void MultiplayerChallengeSelectScreen::enter(int arg) {
 void MultiplayerChallengeSelectScreen::leave(int arg) {
     if (unk_59 != 0) {
         NetworkGameSettings* s;
-        Unk_027e0c00* o = data_027e0c00;
+        MenuState* o = menuState;
         NetworkGame* g = networkGame;
         s = &g->settings;
         int n = 0;
@@ -109,14 +109,14 @@ void MultiplayerChallengeSelectScreen::leave(int arg) {
             }
             if (unk_5C != unk_64[i]->choice) {
                 s32 v = func_021002e0(unk_64[i]->choice);
-                func_ov003_0211bca8(o, n, v);
+                menuStateSetListTrack(o, n, v);
                 if (unk_58 != 0) {
                     s->tracks[n] = v;
                 }
                 n++;
             }
         }
-        func_ov003_0211bcc0(o, n);
+        menuStateSetTrackCount(o, n);
         if (unk_58 != 0) {
             g->sendSettings();
         }
@@ -126,8 +126,8 @@ void MultiplayerChallengeSelectScreen::leave(int arg) {
 
 s32 MultiplayerChallengeSelectScreen::func_021002e0(u32 n) {
     SavedTracks* s = savedTracks;
-    Unk_027e0c00* o = data_027e0c00;
-    if (func_ov003_0211bd00(o) == 6) {
+    MenuState* o = menuState;
+    if (menuStateGetDifficulty(o) == 6) {
         u32 k = 0;
         TrackInfo rec;
         for (int i = 0; i < s->savedCount(); i++) {
@@ -140,7 +140,7 @@ s32 MultiplayerChallengeSelectScreen::func_021002e0(u32 n) {
             }
         }
     } else {
-        s32 count = func_ov003_02102278(func_ov003_0211bd20(o), func_ov003_0211bd00(o));
+        s32 count = func_ov003_02102278(menuStateGetRaceMode(o), menuStateGetDifficulty(o));
         u32 k = 0;
         for (int i = 0; i < count; i++) {
             if (k == n) {
@@ -207,8 +207,8 @@ void MultiplayerChallengeSelectScreen::func_020fff60(Unk_Ptr<Menu> a, Unk_Ptr<Me
 
 void MultiplayerChallengeSelectScreen::func_020ffe98(Unk_Ptr<ChoiceNode> node) {
     SavedTracks* s = savedTracks;
-    Unk_027e0c00* o = data_027e0c00;
-    if (func_ov003_0211bd00(o) == 6) {
+    MenuState* o = menuState;
+    if (menuStateGetDifficulty(o) == 6) {
         s32 n = 0;
         TrackInfo rec;
         for (int i = 0; i < s->savedCount(); i++) {
@@ -220,11 +220,11 @@ void MultiplayerChallengeSelectScreen::func_020ffe98(Unk_Ptr<ChoiceNode> node) {
         }
         unk_5C = n;
     } else {
-        s32 count = func_ov003_02102278(func_ov003_0211bd20(o), func_ov003_0211bd00(o));
+        s32 count = func_ov003_02102278(menuStateGetRaceMode(o), menuStateGetDifficulty(o));
         s32 n = 0;
         char name[32];
         for (int i = 0; i < count; i++) {
-            func_ov003_021021c4(name, 30, func_ov003_0211bd20(o), func_ov003_0211bd00(o), i, func_ov003_0211bd10(o));
+            func_ov003_021021c4(name, 30, menuStateGetRaceMode(o), menuStateGetDifficulty(o), i, menuStateGetEnvironment(o));
             node.ptr->addChoice(name);
             n++;
         }

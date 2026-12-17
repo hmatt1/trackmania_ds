@@ -223,7 +223,7 @@ void VehicleSelectScreen::enter(int arg) {
     for (int i = 0; i < 3; i++) {
         unk_8C[i] = func_020af8a8(Unk_ov003_0210f504_rec(), i);
         char s[8];
-        func_0208a344(s, 7, "%d/%d", unk_8C[i] + 1, 16);
+        formatString(s, 7, "%d/%d", unk_8C[i] + 1, 16);
         unk_80[i] = makeText(uiFactory, s, x, 0x4b000, 1, 0, 0, 0xfc000);
         unk_74->addNode(func_0208f868(unk_80[i].ptr));
         x += 0x50000;
@@ -348,9 +348,9 @@ void VehicleSelectScreen::update(int arg) {
 void VehicleSelectScreen::vf7() {
     char count[7];
     char name[0x40];
-    func_0208a344(name, 0x40, "CarName%s", unk_40[unk_4C].c_str());
+    formatString(name, 0x40, "CarName%s", unk_40[unk_4C].c_str());
     unk_78->setTextByName(name);
-    func_0208a344(count, 7, "%d/%d", unk_54 + 1, 16);
+    formatString(count, 7, "%d/%d", unk_54 + 1, 16);
     unk_7C->setText(count);
     unk_80[unk_4C]->setText(count);
     unk_50 = unk_4C;

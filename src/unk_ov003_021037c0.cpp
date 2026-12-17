@@ -3,7 +3,7 @@
 // the inline functions of the base class and the derived classes' vf10/vf27/vf28 (ARM).
 //
 // The difficulty menu of a game mode (titles "RaceModeTitle", "PuzzleModeTitle", "PlatformModeTitle" by the menu
-// state's func_ov003_0211bd20): DifficultySelectScreen, an abstract class derived from FrontEndMenuScreen
+// state's menuStateGetRaceMode): DifficultySelectScreen, an abstract class derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h), and three classes derived from it, which 0x02042b70 creates (src/unk_02042a10.cpp):
 // RaceDifficultySelectScreen (index 0x5d, race, all six difficulties), PuzzleDifficultySelectScreen (0x5e, puzzle) and
 // PlatformDifficultySelectScreen (0x5f, platform). Its vf25 makes an item per difficulty ("DifficultyPracticeButton" ..
@@ -30,10 +30,10 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 
@@ -41,26 +41,26 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
 BOOL isDifficultyLocked(Progression* p, s32 mode, s32 a);
 
-// data_027e0c00's functions (overlay 3, ARM)
-void func_ov003_0211bd08(Unk_027e0c00* o, int v);
-s32 func_ov003_0211bd20(Unk_027e0c00* o);
+// menuState's functions (overlay 3, ARM)
+void menuStateSetDifficulty(MenuState* o, int v);
+s32 menuStateGetRaceMode(MenuState* o);
 
 // the message box (overlay 3, Thumb)
-void func_ov003_0211b534(const char* s);
-void func_ov003_0211b594(int v);
-void func_ov003_0211b5b0(const char* s);
-void func_ov003_0211b610(int v);
-void func_ov003_0211b6c4(const char* s);
-void func_ov003_0211b6fc(int v);
+void messageScreenSetLine2(const char* s);
+void messageScreenShowLine2(int v);
+void messageScreenSetLine1(const char* s);
+void messageScreenShowLine1(int v);
+void messageScreenSetTitleByName(const char* s);
+void messageScreenShowTitle(int v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
 
-static const char* Unk_ov003_021037c0_title(Unk_027e0c00* o);
+static const char* Unk_ov003_021037c0_title(MenuState* o);
 
 
 // REVISIT: named after its vtable (its constructor is inline in the three derived classes' constructors).
@@ -96,8 +96,8 @@ struct DifficultySelectScreen : FrontEndMenuScreen {
 static Unk_Vec2 data_ov003_02126e00(FX32_CONST(6), FX32_CONST(19));
 
 static inline const char* Unk_ov003_021037c0_text(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 void DifficultySelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
@@ -123,11 +123,11 @@ void DifficultySelectScreen::func_02103c70(Unk_ov003_0211113c_Items* items, int 
     if (level == 6) {
         next = 0x5b;
     }
-    Unk_027e0c00* o = data_027e0c00;
+    MenuState* o = menuState;
     Progression* g = progression;
     SaveTables* q = saveTables;
     Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
-    if (isDifficultyLocked(g, func_ov003_0211bd20(o), level)) {
+    if (isDifficultyLocked(g, menuStateGetRaceMode(o), level)) {
         if (level != 5) {
             items->push_back(Unk_020d1c4c(name, 0x95, 0, 0, 0, 0));
         }
@@ -141,7 +141,7 @@ void DifficultySelectScreen::func_02103c70(Unk_ov003_0211113c_Items* items, int 
             n = 5;
         }
         for (int i = 0; i < n; i++) {
-            u8 r = rec->func_020cbfa8(func_ov003_0211bd20(o), k, level, i);
+            u8 r = rec->func_020cbfa8(menuStateGetRaceMode(o), k, level, i);
             u8 m = ((u8)(r & 1) << 3) | (r >> 1);
             if (m == 0) {
                 best = 0;
@@ -169,19 +169,19 @@ void DifficultySelectScreen::func_02103c70(Unk_ov003_0211113c_Items* items, int 
 }
 
 BOOL DifficultySelectScreen::onItemChosen(int i) {
-    func_ov003_0211bd08(data_027e0c00, i);
+    menuStateSetDifficulty(menuState, i);
     return TRUE;
 }
 
 void DifficultySelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
-    Unk_027e0c00* o = data_027e0c00;
+    MenuState* o = menuState;
     UiSpriteTable* c = uiSpriteTable;
     a.ptr->addNode(makeFittedTextByName(c, Unk_ov003_021037c0_title(o)));
     SaveTables* q = saveTables;
     Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
-    func_ov003_02111978(this, b, rec->func_020cc164(2, func_ov003_0211bd20(o)),
-                        rec->func_020cc164(1, func_ov003_0211bd20(o)), rec->func_020cc164(0, func_ov003_0211bd20(o)),
+    drawMedalCounts(this, b, rec->func_020cc164(2, menuStateGetRaceMode(o)),
+                        rec->func_020cc164(1, menuStateGetRaceMode(o)), rec->func_020cc164(0, menuStateGetRaceMode(o)),
                         &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
 }
 
@@ -211,7 +211,7 @@ void DifficultySelectScreen::showLockedMessage(u32 text, int level) {
         return;
     }
     Progression* g = progression;
-    getRequiredMedals(g, &a, &b, &c, func_ov003_0211bd20(data_027e0c00), level, 0, 0);
+    getRequiredMedals(g, &a, &b, &c, menuStateGetRaceMode(menuState), level, 0, 0);
     const char* locked;
     switch (index) {
     case 0x5d:
@@ -224,13 +224,13 @@ void DifficultySelectScreen::showLockedMessage(u32 text, int level) {
         locked = "LockedPlatformMessage";
         break;
     }
-    func_0208a344(title, sizeof(title), "%s %s", text, Unk_ov003_021037c0_text(locked));
+    formatString(title, sizeof(title), "%s %s", text, Unk_ov003_021037c0_text(locked));
     if (a != 0 && b != 0) {
-        func_0208a344(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronzeSilverGold"), c, b, a);
+        formatString(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronzeSilverGold"), c, b, a);
     } else if (b != 0) {
-        func_0208a344(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronzeSilver"), c, b);
+        formatString(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronzeSilver"), c, b);
     } else {
-        func_0208a344(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronze"), c);
+        formatString(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronze"), c);
     }
     const char* medals;
     switch (index) {
@@ -244,14 +244,14 @@ void DifficultySelectScreen::showLockedMessage(u32 text, int level) {
         medals = "LockedRequirementPlatformMedals";
         break;
     }
-    func_0208a344(msg, sizeof(msg), "%s %s %s", need, Unk_ov003_021037c0_text(medals),
+    formatString(msg, sizeof(msg), "%s %s %s", need, Unk_ov003_021037c0_text(medals),
                   Unk_ov003_021037c0_text("LockedRequirementDifficulty"));
-    func_ov003_0211b6c4(Unk_ov003_021037c0_title(data_027e0c00));
-    func_ov003_0211b5b0(title);
-    func_ov003_0211b534(msg);
-    func_ov003_0211b6fc(1);
-    func_ov003_0211b610(1);
-    func_ov003_0211b594(1);
+    messageScreenSetTitleByName(Unk_ov003_021037c0_title(menuState));
+    messageScreenSetLine1(title);
+    messageScreenSetLine2(msg);
+    messageScreenShowTitle(1);
+    messageScreenShowLine1(1);
+    messageScreenShowLine2(1);
     goTo(0x96, 0, 0, 0, 1);
 }
 
@@ -291,10 +291,10 @@ PlatformDifficultySelectScreen::PlatformDifficultySelectScreen() : DifficultySel
 // The title by the menu state's mode (1 race, 7 puzzle, else platform). Both callers inline it.
 // REVISIT: a static function defined last, for the place of its strings in the pool (right after the inline
 // functions', before vf29's); its unused copy is dropped by the link. What the original had is not known.
-static const char* Unk_ov003_021037c0_title(Unk_027e0c00* o) {
-    if (func_ov003_0211bd20(o) == 1) {
+static const char* Unk_ov003_021037c0_title(MenuState* o) {
+    if (menuStateGetRaceMode(o) == 1) {
         return "RaceModeTitle";
-    } else if (func_ov003_0211bd20(o) == 7) {
+    } else if (menuStateGetRaceMode(o) == 7) {
         return "PuzzleModeTitle";
     }
     return "PlatformModeTitle";

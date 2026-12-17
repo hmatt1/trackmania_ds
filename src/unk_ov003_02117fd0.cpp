@@ -27,10 +27,10 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 MenuNode* makeLButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeRButton(UiSpriteTable* p, u32 kind);
@@ -45,8 +45,8 @@ TrackShopEntry* getTrackShopEntry(Progression* s, s32 i);
 BlockShopEntry* getBlockShopEntry(Progression* s, s32 env, s32 i);
 SkinShopEntry* getSkinShopEntry(Progression* s, s32 i);
 
-// data_027e0c00's functions (overlay 3, ARM)
-s32 func_ov003_0211bd10(Unk_027e0c00* o);
+// menuState's functions (overlay 3, ARM)
+s32 menuStateGetEnvironment(MenuState* o);
 }
 
 // Screen 0x79 (the object 0x02119694, ARM).
@@ -71,7 +71,7 @@ void ShopListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(makeLButton(m, 0));
     b.ptr->addNode(makeRButton(m, 0));
     const char* title;
-    switch (func_ov003_0211bd10(data_027e0c00)) {
+    switch (menuStateGetEnvironment(menuState)) {
     case 0:
         title = "EnvironmentStadiumTitle";
         break;
@@ -86,7 +86,7 @@ void ShopListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     m = uiSpriteTable;
     a.ptr->addNode(func_020acaec(m, listTitle()));
     char coins[12];
-    func_0208a344(coins, 10, "%uc", Unk_ov003_02117fd0_coins()->func_020cc2a4(3));
+    formatString(coins, 10, "%uc", Unk_ov003_02117fd0_coins()->func_020cc2a4(3));
     b.ptr->addNode(makeText(uiFactory, coins, 0x80000, 0xb8000, 1, 1, 2, 0xfc000));
 }
 
@@ -131,7 +131,7 @@ void ShopListScreen::addShopItem(Unk_ov003_0211113c_Items* items, u32 kind, s32 
         owned = getTrackShopEntry(s, i)->owned;
         name = getTrackShopEntry(s, i)->name;
     } else if (kind == 1) {
-        BlockShopEntry* b = getBlockShopEntry(s, func_ov003_0211bd10(data_027e0c00), i);
+        BlockShopEntry* b = getBlockShopEntry(s, menuStateGetEnvironment(menuState), i);
         env = b->pieceId;
         price = (u16)b->price;
         owned = b->owned;
@@ -156,8 +156,8 @@ void ShopListScreen::addShopItem(Unk_ov003_0211113c_Items* items, u32 kind, s32 
     item.unk_10 = i;
     item.unk_14 = id;
     char text[12];
-    func_0208a344(text, 10, "%dc", price);
-    func_0208a388((char*)item.unk_1D, text);
+    formatString(text, 10, "%dc", price);
+    copyString((char*)item.unk_1D, text);
     item.unk_28.x = 0x5000;
     item.unk_28.y = 0;
     item.unk_1C = 1;

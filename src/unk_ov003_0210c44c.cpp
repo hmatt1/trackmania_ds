@@ -4,7 +4,7 @@
 // The share menu ("ButtonShare" as its title): ShareMenuScreen (index 0x38), derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h); the multiplayer menu's fourth item leads to it. Its vf25 makes two items,
 // "ButtonSend" (to screen 0x46) and "ButtonReceive" (0x47), each with its unk_30..unk_38 set as the multiplayer
-// menu's third item, three shown, back to the multiplayer menu (0x34) or, when the menu state's func_ov003_0211bd30
+// menu's third item, three shown, back to the multiplayer menu (0x34) or, when the menu state's menuStateGetMainMenuItem
 // gives 2, to 0x67 (kept in unk_10). vf3, vf5 and vf7 only call the base's.
 // The object starts with the copies of the inline functions (vf27, vf10, vf11), then its Thumb functions in the
 // reverse of their order here.
@@ -21,17 +21,17 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
-// data_027e0c00's functions (overlay 3, ARM)
-s32 func_ov003_0211bd30(Unk_027e0c00* o);
+// menuState's functions (overlay 3, ARM)
+s32 menuStateGetMainMenuItem(MenuState* o);
 }
 
 // ---- the unit ----
@@ -82,7 +82,7 @@ void ShareMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_02111
     v->x = 0x5000;
     v->y = 0x2000;
     (*items)[1].unk_30 = 1;
-    if (func_ov003_0211bd30(data_027e0c00) == 2) {
+    if (menuStateGetMainMenuItem(menuState) == 2) {
         prevScreen = 0x67;
     } else {
         prevScreen = 0x34;

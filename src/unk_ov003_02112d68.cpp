@@ -25,11 +25,11 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 void func_020af874(Unk_020b00a4* p, u32 i, s32 v);
 u32 func_020af890(Unk_020b00a4* p);
@@ -45,7 +45,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
 void func_ov003_02111908(FrontEndScreen* p);
-void func_ov003_0211bd28(Unk_027e0c00* o, s32 v);
+void menuStateSetRaceMode(MenuState* o, s32 v);
 
 
 // ---- stand-in for string pool order (matches ROM at 0x02124c4c) ----
@@ -239,7 +239,7 @@ void NetworkLobbyScreen::enter(int arg) {
         }
     }
     networkLink->unk_00 = 0;
-    func_ov003_0211bd28(data_027e0c00, 2);
+    menuStateSetRaceMode(menuState, 2);
     switch (unk_5C) {
         case 1:
             func_ov003_02113368(0);
@@ -803,14 +803,14 @@ void NetworkLobbyScreen::func_ov003_02113368(BOOL dlPlay) {
 #pragma dont_inline on
 static void func_ov003_021132a4() {
     WirelessLayerBase* net = wirelessLayer;
-    Unk_020ffbe0* str = data_020ffbe0;
-    std::string desc(func_0208a4a4(str, func_0208a4c8(str, "NetDownloadDesc")));
+    TextTable* str = textTable;
+    std::string desc(textTableGetText(str, textTableFindId(str, "NetDownloadDesc")));
     for (u32 i = 0; i < desc.length(); i++) {
         if (desc[i] == '@') {
             desc[i] = '\n';
         }
     }
-    net->setDownloadGameInfo(func_0208a4a4(str, func_0208a4c8(str, "NetDownloadTitle")), desc.c_str());
+    net->setDownloadGameInfo(textTableGetText(str, textTableFindId(str, "NetDownloadTitle")), desc.c_str());
 }
 #pragma dont_inline reset
 

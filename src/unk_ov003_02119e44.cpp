@@ -25,7 +25,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 
 // REVISIT: as src/unk_020cf7e8.cpp has it.
 struct BackgroundFaderScreen {
@@ -56,7 +56,7 @@ struct ShopSkinListScreen {
 
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 extern BackgroundFader* backgroundFader;
 
 TextNode* func_020acaec(UiSpriteTable* p, const char* s);
@@ -65,8 +65,8 @@ MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
-// data_027e0c00's functions (overlay 3, ARM)
-s32 func_ov003_0211bd10(Unk_027e0c00* o);
+// menuState's functions (overlay 3, ARM)
+s32 menuStateGetEnvironment(MenuState* o);
 
 // backgroundFader's functions (overlay 3, ARM)
 void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int n);
@@ -132,7 +132,7 @@ void ShopInsufficientFundsScreen::updateScreen(int arg) {
 void ShopInsufficientFundsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndScreen::makeMenus(a, b);
     const char* title;
-    switch (func_ov003_0211bd10(data_027e0c00)) {
+    switch (menuStateGetEnvironment(menuState)) {
     case 0:
         title = "EnvironmentStadiumTitle";
         break;

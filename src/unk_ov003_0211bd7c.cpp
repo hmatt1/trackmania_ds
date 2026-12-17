@@ -4,7 +4,7 @@
 // The time of day menu ("DaytimeMenuTitle"): TimeOfDayMenuScreen (index 0x69), derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h). Its vf25 makes three items ("DaytimeSunriseButton", "DaytimeDaytimButton",
 // "DaytimeSunsetButton"), each leading to 0x5b, three shown, back to 99 (the last of the environment menus); its vf23
-// stores the chosen time (0..2) in the menu state (func_ov003_0211bc90).
+// stores the chosen time (0..2) in the menu state (menuStateSetTimeOfDay).
 // The object starts with the copies of the inline functions (D1, vf11, vf10, D0), then its Thumb functions in the
 // reverse of their order here.
 // See docs/2026-12-10_object_ov003_0211bd7c_notes.md. Names are placeholders except where the code shows what a thing
@@ -20,15 +20,15 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 
-// data_027e0c00's functions (overlay 3, ARM, src/unk_ov003_0211bc88.cpp)
-void func_ov003_0211bc90(Unk_027e0c00* o, s32 v);
+// menuState's functions (overlay 3, ARM, src/unk_ov003_0211bc88.cpp)
+void menuStateSetTimeOfDay(MenuState* o, s32 v);
 }
 
 // ---- the unit ----
@@ -66,16 +66,16 @@ void TimeOfDayMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0
 }
 
 BOOL TimeOfDayMenuScreen::onItemChosen(int i) {
-    Unk_027e0c00* o = data_027e0c00;
+    MenuState* o = menuState;
     switch (i) {
     case 0:
-        func_ov003_0211bc90(o, 0);
+        menuStateSetTimeOfDay(o, 0);
         break;
     case 1:
-        func_ov003_0211bc90(o, 1);
+        menuStateSetTimeOfDay(o, 1);
         break;
     case 2:
-        func_ov003_0211bc90(o, 2);
+        menuStateSetTimeOfDay(o, 2);
         break;
     default:
         return FALSE;

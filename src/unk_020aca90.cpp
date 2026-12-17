@@ -326,8 +326,8 @@ void UiSpriteTable::fillUiSprites() {
 
 // A text of the string table by its name, as makeTextByName takes it.
 static inline const char* text(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 extern "C" {

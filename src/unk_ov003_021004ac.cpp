@@ -4,7 +4,7 @@
 // MainMenuScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 5), derived from
 // FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the main menu. Its vf25 makes six items ("SoloButton" leading to
 // 0x5c, "EditorButton" 0x67, "NetworkButton" 0x34, "ShopButton" 0x78, "ProfileButton" 0x87, "OptionsButton" 6), all
-// six shown, the first at y 7, step 26; its vf23 writes the item chosen (1..6) to the menu state data_027e0c00. The
+// six shown, the first at y 7, step 26; its vf23 writes the item chosen (1..6) to the menu state menuState. The
 // object starts with the copies of its inline functions (vf10, vf11) and of its base's vf22, then its Thumb functions
 // in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_021004ac_notes.md. Names are placeholders except where the code shows what a thing
@@ -20,12 +20,12 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
-// data_027e0c00's functions (overlay 3, ARM)
-void func_ov003_0211bd38(Unk_027e0c00* o, int v);
+// menuState's functions (overlay 3, ARM)
+void menuStateSetMainMenuItem(MenuState* o, int v);
 }
 
 // ---- the unit ----
@@ -77,25 +77,25 @@ void MainMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_021111
 }
 
 BOOL MainMenuScreen::onItemChosen(int i) {
-    Unk_027e0c00* o = data_027e0c00;
+    MenuState* o = menuState;
     switch (i) {
     case 0:
-        func_ov003_0211bd38(o, 1);
+        menuStateSetMainMenuItem(o, 1);
         break;
     case 1:
-        func_ov003_0211bd38(o, 2);
+        menuStateSetMainMenuItem(o, 2);
         break;
     case 2:
-        func_ov003_0211bd38(o, 3);
+        menuStateSetMainMenuItem(o, 3);
         break;
     case 3:
-        func_ov003_0211bd38(o, 4);
+        menuStateSetMainMenuItem(o, 4);
         break;
     case 4:
-        func_ov003_0211bd38(o, 5);
+        menuStateSetMainMenuItem(o, 5);
         break;
     case 5:
-        func_ov003_0211bd38(o, 6);
+        menuStateSetMainMenuItem(o, 6);
         break;
     default:
         return FALSE;

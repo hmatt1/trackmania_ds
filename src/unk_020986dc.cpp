@@ -398,8 +398,8 @@ extern EditorGrid* editorGrid;
 extern void* trackPieceCatalog;
 extern void* trackLoader;
 
-int func_0208a368(const char* a, const char* b);
-char* func_0208a398(char* str);
+int compareStrings(const char* a, const char* b);
+char* toUpperLatin1(char* str);
 void editorGridClear(void* p, int a);
 void audioManagerFadeOutAll(AudioManager* p, fx32 seconds);
 void func_02097604(s32 error, BOOL now, s32 next, s32 how);
@@ -2597,7 +2597,7 @@ void TrackEditor::makeDefaultName() {
     RaceSetup* list = raceSetup;
     RaceTrack* p = raceTrack;
     if ((u8)p->unk_0004.authorName[0] == 0) {
-        func_0208a388(p->unk_0004.authorName, func_02098704_name());
+        copyString(p->unk_0004.authorName, func_02098704_name());
     }
     const char* env;
     if (list->environment == 0) {
@@ -2611,9 +2611,9 @@ void TrackEditor::makeDefaultName() {
     BOOL done = FALSE;
     char buf[0x100];
     do {
-        Unk_020ffbe0* texts = data_020ffbe0;
-        func_0208a344(buf, 0x100, "%s%d", func_0208a4a4(texts, func_0208a4c8(texts, env)), i);
-        func_0208a398(buf);
+        TextTable* texts = textTable;
+        formatString(buf, 0x100, "%s%d", textTableGetText(texts, textTableFindId(texts, env)), i);
+        toUpperLatin1(buf);
         SavedTracks* save = savedTracks;
         TrackInfo rec;
         BOOL used;
@@ -2621,7 +2621,7 @@ void TrackEditor::makeDefaultName() {
         if (save->savedCount() > 0) {
             do {
                 save->getInfo(j, &rec);
-                if (func_0208a368(rec.trackName, buf) == 0) {
+                if (compareStrings(rec.trackName, buf) == 0) {
                     used = TRUE;
                     goto found;
                 }
@@ -2635,7 +2635,7 @@ void TrackEditor::makeDefaultName() {
         }
         i++;
     } while (!done);
-    func_0208a388(p->unk_0004.trackName, buf);
+    copyString(p->unk_0004.trackName, buf);
 }
 
 #include <nitro/code32.h>

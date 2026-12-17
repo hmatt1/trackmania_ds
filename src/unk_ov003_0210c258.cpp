@@ -37,8 +37,8 @@ void DataShareConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiFactory* fonts = uiFactory;
     char msg[255];
     char name[100] = "PlayerNameHere";
-    Unk_020ffbe0* t = data_020ffbe0;
-    func_0208a344(msg, sizeof(msg), func_0208a4a4(t, func_0208a4c8(t, "NetConfirmTransferMsg")), unk_F0, name);
+    TextTable* t = textTable;
+    formatString(msg, sizeof(msg), textTableGetText(t, textTableFindId(t, "NetConfirmTransferMsg")), unk_F0, name);
     b.ptr->addNode(makeText(fonts, msg, FX32_CONST(246), FX32_CONST(35), 1, 2, 1, FX32_CONST(252)));
 }
 
@@ -57,5 +57,5 @@ BOOL DataShareConfirmScreen::onItemChosen(int i) {
 void DataShareConfirmScreen::func_ov003_0210c270(s32 a, s32 b, const char* name) {
     unk_E8 = a;
     unk_EC = b;
-    func_0208a388(unk_F0, name);
+    copyString(unk_F0, name);
 }

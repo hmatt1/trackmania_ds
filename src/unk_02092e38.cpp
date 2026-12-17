@@ -62,17 +62,17 @@ struct BackgroundFader {
     BackgroundFader();
 };
 
-struct Unk_027e0c00 {
+struct MenuState {
     u8 unk_00[0x44];
-    Unk_027e0c00();
+    MenuState();
     // REVISIT: declared only so that delete tests the pointer first, as the ROM does (with none, it does not).
-    ~Unk_027e0c00() {}
+    ~MenuState() {}
 };
 
 extern "C" {
 extern VehicleAndTrackNames* vehicleAndTrackNames;
 extern BackgroundFader* backgroundFader;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 void audioManagerSetSoundsOn(AudioManager* self, u8 enable, fx32 fadeSeconds);
 void audioManagerSetAmbientOn(AudioManager* self, u8 enable);
@@ -125,9 +125,9 @@ void Unk_02093408::vf0() {
         data_020ffc48->vf0(1);
     }
     func_0203d938(audioManager);
-    func_0208a728(data_020ffbe0, 1);
-    if (data_027e0c00 == 0) {
-        data_027e0c00 = new Unk_027e0c00();
+    textTableLoad(textTable, 1);
+    if (menuState == 0) {
+        menuState = new MenuState();
     }
     if (backgroundFader == 0) {
         backgroundFader = new BackgroundFader();
@@ -165,9 +165,9 @@ void Unk_02093408::vf1() {
     delete vehicleAndTrackNames;
     vehicleAndTrackNames = 0;
     stateMachine->unloadAll(1);
-    delete data_027e0c00;
-    data_027e0c00 = 0;
-    func_0208a6e0(data_020ffbe0);
+    delete menuState;
+    menuState = 0;
+    textTableUnload(textTable);
     audioManagerUnloadSounds(audioManager);
     data_020f35e0->func_0203e970();
     ResourceTable<ScriptTable>::func_releaseAll_b();

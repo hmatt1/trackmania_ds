@@ -5,9 +5,9 @@
 // 0x02042b70 creates (src/unk_02042a10.cpp). The profile select (0x0211ec74's object) gives it the profile
 // (func_0211e25c, unk_E8). Its vf25 makes three items: "ProfilePlayButton" (screen 5), "ProfileBackupButton" (0x90,
 // or 0x98 when no profile is free) and "ProfileEraseButton" (0xd), back to 0x90; vf8 shows the profile's name, its
-// coins ("[%uc]") and its medal counts (func_ov003_02111978 at data_ov003_02126e98); vf23 on play makes the profile
+// coins ("[%uc]") and its medal counts (drawMedalCounts at data_ov003_02126e98); vf23 on play makes the profile
 // the current one (with its language), on backup copies it to the first free profile (func_02042568), on erase tells
-// the delete data screen which profile (func_ov003_021177f4). vf3 entered from the name entry (8) marks the profile
+// the delete data screen which profile (deleteDataScreenSetTarget). vf3 entered from the name entry (8) marks the profile
 // as named and gives it the texts' language.
 // The object starts with the copies of its inline functions (D1, vf10, vf11, D0), then its Thumb functions in the
 // reverse of their order here.
@@ -37,14 +37,14 @@ void func_020af9a4(Unk_020b00a4* p, u8 v);
 void func_020afa38(Unk_020b00a4* p, s32 v);
 
 // REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd.
-void func_ov003_021177f4(s32 a, u8 b);
+void deleteDataScreenSetTarget(s32 a, u8 b);
 
 // the name entry's (src/unk_ov003_0211c938.cpp)
-u8 func_ov003_0211cbc8();
+u8 nameEntryScreenWasCancelled();
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -98,10 +98,10 @@ ProfileSlotMenuScreen::ProfileSlotMenuScreen() : FrontEndMenuScreen(0x91), unk_E
 
 void ProfileSlotMenuScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
-    if (arg == 8 && saveTables->isDirty() && !func_ov003_0211cbc8()) {
-        Unk_020ffbe0* t = data_020ffbe0;
+    if (arg == 8 && saveTables->isDirty() && !nameEntryScreenWasCancelled()) {
+        TextTable* t = textTable;
         func_020af9a4((Unk_020b00a4*)UNK_OV003_0211E1FC_REC(saveTables, 0), 1);
-        func_020afa38((Unk_020b00a4*)UNK_OV003_0211E1FC_REC(saveTables, 0), t->unk_00);
+        func_020afa38((Unk_020b00a4*)UNK_OV003_0211E1FC_REC(saveTables, 0), t->language);
         func_0209763c(0x91, 1, 1, 3);
     }
 }
@@ -129,10 +129,10 @@ BOOL ProfileSlotMenuScreen::onItemChosen(int i) {
         Unk_020b00a4* rec = (Unk_020b00a4*)UNK_OV003_0211E1FC_REC(q, 0);
         s32 lang = rec->unk_08;
         if (lang == -1) {
-            lang = data_020ffbe0->unk_00;
+            lang = textTable->language;
             func_020afa38(rec, lang);
         }
-        func_0208a6dc(data_020ffbe0, lang);
+        textTableSetLanguage(textTable, lang);
         stateMachine->setNextState(1);
         return FALSE;
     }
@@ -146,7 +146,7 @@ BOOL ProfileSlotMenuScreen::onItemChosen(int i) {
         break;
     }
     case 2:
-        func_ov003_021177f4(1, unk_E8);
+        deleteDataScreenSetTarget(1, unk_E8);
         break;
     default:
         return FALSE;
@@ -160,13 +160,13 @@ void ProfileSlotMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     u8 cur = q->profile;
     q->profile = unk_E8;
     char name[12];
-    func_0208a388(name, ((Unk_020b00a4*)UNK_OV003_0211E1FC_REC(q, 0))->unk_2D);
+    copyString(name, ((Unk_020b00a4*)UNK_OV003_0211E1FC_REC(q, 0))->unk_2D);
     a.ptr->addNode(makeText(uiFactory, name, FX32_CONST(247), FX32_CONST(35), 1, 2, 0, FX32_CONST(252)));
     char coins[10];
-    func_0208a344(coins, 10, "[%uc]", ((Unk_020cc8b0*)UNK_OV003_0211E1FC_REC(q, 2))->func_020cc2a4(3));
+    formatString(coins, 10, "[%uc]", ((Unk_020cc8b0*)UNK_OV003_0211E1FC_REC(q, 2))->func_020cc2a4(3));
     a.ptr->addNode(makeText(uiFactory, coins, FX32_CONST(3), FX32_CONST(70), 1, 0, 0, FX32_CONST(252)));
     Unk_020cc8b0* rec = (Unk_020cc8b0*)UNK_OV003_0211E1FC_REC(saveTables, 2);
-    func_ov003_02111978(this, a, rec->func_020cc164(2, 9), rec->func_020cc164(1, 9), rec->func_020cc164(0, 9),
+    drawMedalCounts(this, a, rec->func_020cc164(2, 9), rec->func_020cc164(1, 9), rec->func_020cc164(0, 9),
                         &Unk_Vec2(data_ov003_02126e98));
     q->profile = cur;
 }

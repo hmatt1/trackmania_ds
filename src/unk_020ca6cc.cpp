@@ -83,10 +83,10 @@ struct SaveTrackScreen : SavedTrackScreen {
 
 #include <nitro/codereset.h>
 
-// A text by its name (data_020ffbe0's).
+// A text by its name (textTable's).
 inline const char* func_020cabfc_text(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 SaveTrackScreen::SaveTrackScreen() : SavedTrackScreen(0x71) {}
@@ -168,9 +168,9 @@ void SaveTrackScreen::makeBlockTexts(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];
-    func_0208a344(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cabfc_text("CustomDataBlocks"));
+    formatString(blocks, 0x100, "%s (%d %s)", raceTrack->unk_18, n, func_020cabfc_text("CustomDataBlocks"));
     int count = savedTracks->freeSlotCount();
-    func_0208a344(avail, 0x100, "%s %d", func_020cabfc_text("CustomDataAvailableBlocks"), count);
+    formatString(avail, 0x100, "%s %d", func_020cabfc_text("CustomDataAvailableBlocks"), count);
     a.ptr->addNode(makeText(uiFactory, blocks, data_020ffd88.x, data_020ffd88.y, 0, 2, 0, 0xfc000));
     a.ptr->addNode(makeText(uiFactory, avail, data_020ffd90.x, data_020ffd90.y, 0, 2, 0, 0xfc000));
 }

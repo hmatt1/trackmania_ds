@@ -11,7 +11,7 @@
 // say is locked leads to 0x95 instead (only for index 0x60), and choosing it (vf15/vf16 call vf29) shows a message
 // with the medals still needed for the menu state's difficulty. For index 0x60 each item also gets a medal mark
 // (unk_30) from the third save table and the place data_ov003_02126de0, and vf8 draws the medal counts
-// (func_ov003_02111978). vf23 stores the chosen environment in the menu state (func_ov003_0211bd18).
+// (drawMedalCounts). vf23 stores the chosen environment in the menu state (menuStateSetEnvironment).
 // The object starts with the copies of the base's inline functions (D1, vf10, vf11, D0), then the derived classes'
 // constructors and the base's Thumb functions in the reverse of their order here, then the derived classes' copies.
 // See docs/2026-12-10_object_ov003_02100c3c_notes.md. Names are placeholders except where the code shows what a thing
@@ -30,10 +30,10 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 
@@ -41,22 +41,22 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 void getRequiredMedals(Progression* p, u32* x, u32* y, u32* z, s32 mode, s32 a, s32 b, s32 c);
 BOOL isEnvironmentLocked(Progression* p, s32 unused, s32 a, s32 c);
 
-// data_027e0c00's functions (overlay 3, ARM)
-s32 func_ov003_0211bd00(Unk_027e0c00* o);
-void func_ov003_0211bd18(Unk_027e0c00* o, s32 v);
-s32 func_ov003_0211bd20(Unk_027e0c00* o);
+// menuState's functions (overlay 3, ARM)
+s32 menuStateGetDifficulty(MenuState* o);
+void menuStateSetEnvironment(MenuState* o, s32 v);
+s32 menuStateGetRaceMode(MenuState* o);
 
 // the message box (overlay 3, Thumb)
-void func_ov003_0211b534(const char* s);
-void func_ov003_0211b594(int v);
-void func_ov003_0211b5b0(const char* s);
-void func_ov003_0211b610(int v);
-void func_ov003_0211b6c4(const char* s);
-void func_ov003_0211b6fc(int v);
+void messageScreenSetLine2(const char* s);
+void messageScreenShowLine2(int v);
+void messageScreenSetLine1(const char* s);
+void messageScreenShowLine1(int v);
+void messageScreenSetTitleByName(const char* s);
+void messageScreenShowTitle(int v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -97,8 +97,8 @@ struct EnvironmentSelectScreen : FrontEndMenuScreen {
 static Unk_Vec2 data_ov003_02126de0(FX32_CONST(6), FX32_CONST(19));
 
 static inline const char* Unk_ov003_02100c3c_text(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 void EnvironmentSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
@@ -116,13 +116,13 @@ void EnvironmentSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov0
 
 // REVISIT: the menu state read through an inline function in func_021010f8: its local then takes r4 and `this` r5,
 // as in the ROM (read from the global, the two are swapped); what the original had is not known.
-static inline Unk_027e0c00* Unk_ov003_02100c3c_state() { return data_027e0c00; }
+static inline MenuState* Unk_ov003_02100c3c_state() { return menuState; }
 
 void EnvironmentSelectScreen::addEnvironmentItem(Unk_ov003_0211113c_Items* items, int env, const char* name) {
     u32 next = itemScreen();
-    Unk_027e0c00* o = Unk_ov003_02100c3c_state();
+    MenuState* o = Unk_ov003_02100c3c_state();
     Progression* g = progression;
-    if (index == 0x60 && isEnvironmentLocked(g, 1, func_ov003_0211bd00(o), env)) {
+    if (index == 0x60 && isEnvironmentLocked(g, 1, menuStateGetDifficulty(o), env)) {
         items->push_back(Unk_020d1c4c(name, 0x95, unk_E8 ? 2 : 0, 0, 0, 0));
         return;
     }
@@ -132,7 +132,7 @@ void EnvironmentSelectScreen::addEnvironmentItem(Unk_ov003_0211113c_Items* items
         Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
         u8 best = 7;
         for (int i = 0; i < 5; i++) {
-            u8 r = rec->func_020cbfa8(func_ov003_0211bd20(o), env, func_ov003_0211bd00(o), i);
+            u8 r = rec->func_020cbfa8(menuStateGetRaceMode(o), env, menuStateGetDifficulty(o), i);
             u8 m = ((u8)(r & 1) << 3) | (r >> 1);
             if (m == 0) {
                 best = 0;
@@ -160,7 +160,7 @@ void EnvironmentSelectScreen::addEnvironmentItem(Unk_ov003_0211113c_Items* items
 }
 
 BOOL EnvironmentSelectScreen::onItemChosen(int i) {
-    func_ov003_0211bd18(data_027e0c00, i);
+    menuStateSetEnvironment(menuState, i);
     return TRUE;
 }
 
@@ -170,7 +170,7 @@ void EnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     if (index == 0x60) {
         SaveTables* q = saveTables;
         Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
-        func_ov003_02111978(this, b, rec->func_020cc164(2, 1), rec->func_020cc164(1, 1), rec->func_020cc164(0, 1),
+        drawMedalCounts(this, b, rec->func_020cc164(2, 1), rec->func_020cc164(1, 1), rec->func_020cc164(0, 1),
                             &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
     }
 }
@@ -198,10 +198,10 @@ void EnvironmentSelectScreen::showLockedMessage(u32 text, int env) {
     char need[100];
     char msg[255];
     Progression* g = progression;
-    Unk_027e0c00* o = data_027e0c00;
-    getRequiredMedals(g, &a, &b, &c, func_ov003_0211bd20(o), func_ov003_0211bd00(o), 0, env);
+    MenuState* o = menuState;
+    getRequiredMedals(g, &a, &b, &c, menuStateGetRaceMode(o), menuStateGetDifficulty(o), 0, env);
     const char* level;
-    switch (func_ov003_0211bd00(o)) {
+    switch (menuStateGetDifficulty(o)) {
     case 0:
         level = "DifficultyPracticeButton";
         break;
@@ -233,22 +233,22 @@ void EnvironmentSelectScreen::showLockedMessage(u32 text, int env) {
         locked = "LockedRallyMessage";
         break;
     }
-    func_0208a344(title, sizeof(title), "%s %s", Unk_ov003_02100c3c_text(level), Unk_ov003_02100c3c_text(locked));
+    formatString(title, sizeof(title), "%s %s", Unk_ov003_02100c3c_text(level), Unk_ov003_02100c3c_text(locked));
     if (a != 0 && b != 0) {
-        func_0208a344(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronzeSilverGold"), c, b, a);
+        formatString(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronzeSilverGold"), c, b, a);
     } else if (b != 0) {
-        func_0208a344(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronzeSilver"), c, b);
+        formatString(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronzeSilver"), c, b);
     } else {
-        func_0208a344(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronze"), c);
+        formatString(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronze"), c);
     }
-    func_0208a344(msg, sizeof(msg), "%s %s %s", need, Unk_ov003_02100c3c_text("LockedRequirementRaceMedals"),
+    formatString(msg, sizeof(msg), "%s %s %s", need, Unk_ov003_02100c3c_text("LockedRequirementRaceMedals"),
                   Unk_ov003_02100c3c_text("LockedRequirementEnvironment"));
-    func_ov003_0211b6c4("RaceEnviromentSelectMenuTitle");
-    func_ov003_0211b5b0(title);
-    func_ov003_0211b534(msg);
-    func_ov003_0211b6fc(1);
-    func_ov003_0211b610(1);
-    func_ov003_0211b594(1);
+    messageScreenSetTitleByName("RaceEnviromentSelectMenuTitle");
+    messageScreenSetLine1(title);
+    messageScreenSetLine2(msg);
+    messageScreenShowTitle(1);
+    messageScreenShowLine1(1);
+    messageScreenShowLine2(1);
     goTo(0x96, 0, 0, 0, 1);
 }
 

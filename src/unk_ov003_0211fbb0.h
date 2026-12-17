@@ -135,7 +135,11 @@ struct Unk_ov003_0211113c_70 {
 //   up/down, an item's node (chooseItem), another node (onButton); onSelectionChanged when the selection moves.
 //   Slots (was vf15..vf26): chooseItem vf15, onConfirmNoItem vf16, onButton vf21, onSelectionChanged vf22,
 //   onItemChosen vf23, onBack vf24, makeItems vf25, makeItemNodes vf26. Was Unk_ov003_0211113c.
-// NOTE: vf17..vf20 are the menu results 1004, 1005, 1002, 1003 (which keys or nodes give them is not decoded).
+// EVIDENCE: onLButton/onRButton (were vf17/vf18, overrides renamed with them): updateScreen calls them on the menu
+//   results 1004/1005, the ids of UiSpriteTable's L and R buttons (makeButton keys PAD_BUTTON_L/PAD_BUTTON_R); the
+//   shop lists' overrides go to the next environment's list (L) or another kind of list (R), ChallengeSelectScreen's
+//   change the environment (L) and the difficulty (R).
+// NOTE: vf19, vf20 are the menu results 1002, 1003 (no UiSpriteTable button has those ids; nothing overrides them).
 struct FrontEndMenuScreen : FrontEndScreen {
     u8 unk_58;   // makeMenus measures the widest item's text (unk_D0)
     s32 selected;  // the current item (chooseItem, updateScreen). EVIDENCE: selected. Was unk_5C.
@@ -164,8 +168,8 @@ struct FrontEndMenuScreen : FrontEndScreen {
     virtual void goTo(s32 a, int b, int c, int d, u8 e);
     virtual void chooseItem(int i);  // 0x0210fbc8: makes item i the current one (unk_5C)
     virtual void onConfirmNoItem() {}  // 0x020c5d80
-    virtual void vf17() {}  // 0x020c5d84
-    virtual void vf18() {}  // 0x020c5d88
+    virtual void onLButton() {}  // 0x020c5d84. EVIDENCE: menu result 1004 (the L button). Was vf17.
+    virtual void onRButton() {}  // 0x020c5d88. EVIDENCE: menu result 1005 (the R button). Was vf18.
     virtual void vf19() {}  // 0x020c5d8c
     virtual void vf20() {}  // 0x020c5d90
     // A key's code (0x1f4..0x1f6) from the bottom screen's nodes (FrontEndSavedTrackScreen's sort and filter buttons).

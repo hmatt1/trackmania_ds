@@ -4,7 +4,7 @@
 // DeleteDataMenuScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0xc), derived from
 // FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the delete data menu. Its vf25 makes two items ("DeleteCustomButton"
 // and "DeleteAllButton", both leading to 0xd, the delete data screen), the first at y 7, step 26, back to screen 6
-// (the options menu); its vf23 tells screen 0xd what to delete (3 or 4, func_ov003_021177f4); its vf8 adds the title
+// (the options menu); its vf23 tells screen 0xd what to delete (3 or 4, deleteDataScreenSetTarget); its vf8 adds the title
 // "DataMenuTitle". The object starts with the copies of its inline functions (D1, vf10, vf11, D0), then its Thumb
 // functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_02117e0c_notes.md. Names are placeholders except where the code shows what a thing
@@ -27,7 +27,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 
 // REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd (its 0xf0,
 // 0xf4) and clears its 0xec.
-void func_ov003_021177f4(s32 a, u8 b);
+void deleteDataScreenSetTarget(s32 a, u8 b);
 }
 
 // ---- the unit ----
@@ -70,10 +70,10 @@ void DeleteDataMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 BOOL DeleteDataMenuScreen::onItemChosen(int i) {
     switch (i) {
     case 0:
-        func_ov003_021177f4(3, 0xff);
+        deleteDataScreenSetTarget(3, 0xff);
         break;
     case 1:
-        func_ov003_021177f4(4, 0xff);
+        deleteDataScreenSetTarget(4, 0xff);
         break;
     }
     return TRUE;

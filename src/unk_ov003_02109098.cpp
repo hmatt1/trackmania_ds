@@ -4,7 +4,7 @@
 // The single card play's waiting screen: HostSettingsWaitScreen (index 0x3b), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). It shows "MultiCardTitle", the host's name and "NetWaitFor" until the wireless layer
 // (wirelessLayer) brings the host's settings (message 2): they go to networkGame's settings, the challenge mode and
-// the chosen challenges to the menu state (data_027e0c00), and it goes on to 0x5b. When the network layer loses the
+// the chosen challenges to the menu state (menuState), and it goes on to 0x5b. When the network layer loses the
 // connection it goes to the network error screen (0x3c).
 // The object starts with the implicit destructor's copies and those of vf10 and vf11 (ARM), then its other functions in the
 // reverse of their order here.
@@ -26,10 +26,10 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -37,11 +37,11 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
-// data_027e0c00's functions (src/unk_ov003_0211bc88.cpp)
-void func_ov003_0211bd38(Unk_027e0c00* o, s32 v);
-void func_ov003_0211bd28(Unk_027e0c00* o, s32 v);
-void func_ov003_0211bca8(Unk_027e0c00* o, int i, s32 v);
-void func_ov003_0211bcc0(Unk_027e0c00* o, s32 v);
+// menuState's functions (src/unk_ov003_0211bc88.cpp)
+void menuStateSetMainMenuItem(MenuState* o, s32 v);
+void menuStateSetRaceMode(MenuState* o, s32 v);
+void menuStateSetListTrack(MenuState* o, int i, s32 v);
+void menuStateSetTrackCount(MenuState* o, s32 v);
 }
 
 // ---- the unit ----
@@ -99,17 +99,17 @@ void HostSettingsWaitScreen::func_021090e0() {
             NetworkGameSettings* d = &networkGame->settings;
             memcpy(d, msg, sizeof(*d));
             done = TRUE;
-            Unk_027e0c00* st = data_027e0c00;
-            func_ov003_0211bd38(st, 3);
-            func_ov003_0211bd28(st, 2);
+            MenuState* st = menuState;
+            menuStateSetMainMenuItem(st, 3);
+            menuStateSetRaceMode(st, 2);
             int n = 0;
             for (int i = 0; i < 5; i++) {
                 if (d->tracks[i] != -1) {
-                    func_ov003_0211bca8(st, n, d->tracks[i]);
+                    menuStateSetListTrack(st, n, d->tracks[i]);
                     n++;
                 }
             }
-            func_ov003_0211bcc0(st, n);
+            menuStateSetTrackCount(st, n);
             goTo(0x5b, 2, 0, 0, 1);
         }
         wirelessLayer->releaseReceived();

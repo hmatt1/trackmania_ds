@@ -357,8 +357,8 @@ static inline BOOL Unk_020bdbf0_nextRace(Progression* t, RaceSetup* s, s32 kind,
 }
 
 static inline const char* Unk_020bdbf0_text(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 // The next player of a hot seat game (networkGame's tracks, trackIndex).
@@ -508,7 +508,7 @@ void RaceResultScreen::addResult(Unk_Ptr<Menu> a) {
     }
     case 8: {
         char buf[4];
-        func_0208a344(buf, sizeof(buf), "%d", retries);
+        formatString(buf, sizeof(buf), "%d", retries);
         a.ptr->addNode(makeText(m, buf, x + 0xa0000, 0x40000, 1, 2, 0, 0xfc000));
         break;
     }
@@ -527,17 +527,17 @@ void RaceResultScreen::addTrackTargets(Unk_Ptr<Menu> a) {
         text.x += 0x28000;
         icon.x += 0x28000;
         char buf[10];
-        func_0208a344(buf, sizeof(buf), "%u", r->unk_50);
+        formatString(buf, sizeof(buf), "%u", r->unk_50);
         a.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
         a.ptr->addNode(makeEntryNode(m, 135, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
-        func_0208a344(buf, sizeof(buf), "%u", r->unk_51);
+        formatString(buf, sizeof(buf), "%u", r->unk_51);
         a.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
         a.ptr->addNode(makeEntryNode(m, 134, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
-        func_0208a344(buf, sizeof(buf), "%u", r->unk_52);
+        formatString(buf, sizeof(buf), "%u", r->unk_52);
         a.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
         a.ptr->addNode(makeEntryNode(m, 133, icon));
     } else {
@@ -585,7 +585,7 @@ void RaceResultScreen::addCoppersText(Unk_Ptr<Menu> a, u32 n, fx32* x) {
         return;
     }
     char buf[7];
-    func_0208a344(buf, sizeof(buf), "%uc", n);
+    formatString(buf, sizeof(buf), "%uc", n);
     a.ptr->addNode(makeText(uiFactory, buf, *x + 0xf7000, 0x40000, 1, 2, 0, 0xfc000));
 }
 
@@ -827,7 +827,7 @@ void RaceResultScreen::addUnlockText(Unk_Ptr<Menu> a, s32 before, s32 after) {
         break;
     }
     char buf[100];
-    func_0208a344(buf, sizeof(buf), Unk_020bdbf0_text("UnlockChallenges"), Unk_020bdbf0_text(levelName),
+    formatString(buf, sizeof(buf), Unk_020bdbf0_text("UnlockChallenges"), Unk_020bdbf0_text(levelName),
                   Unk_020bdbf0_text(kindName));
     a.ptr->addNode(makeText(uiFactory, buf, 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
 }
@@ -940,7 +940,7 @@ void RaceResultScreen::addWinnerText(Unk_Ptr<Menu> a, BOOL draw, const char* nam
         a.ptr->addNode(makeTextByName(m, "HotSeatDraw", 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
     } else {
         char buf[100];
-        func_0208a344(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), name);
+        formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), name);
         a.ptr->addNode(makeText(m, buf, 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
     }
 }
@@ -1253,10 +1253,10 @@ void HotSeatResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         s32 w = ((HotSeatRace*)o)->func_020b25d8();
         char buf[256];
         if (w == -1) {
-            func_0208a344(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatDraw"));
+            formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatDraw"));
         } else {
             Unk_020bdbf0_Names* n = (Unk_020bdbf0_Names*)saveTables->tables[saveTables->profile * 3].table;
-            func_0208a344(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), n->unk_38[w]);
+            formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), n->unk_38[w]);
         }
         BOOL big = getTextWidth(getFont(uiFactory, 2).ptr, buf) > 0xf2000;
         Unk_Ptr<TextNode> t(makeText(uiFactory, buf, 0xf7000, 0x40000, big ? 2 : 1, 2, 0, 0xfc000));
@@ -1450,8 +1450,8 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         }
         if (idle) {
             char buf[64];
-            func_0208a388(buf, g->getPlayerName(player)->unk_00);
-            u32 len = func_0208a390(buf);
+            copyString(buf, g->getPlayerName(player)->unk_00);
+            u32 len = stringLength(buf);
             char* p = buf + len;
             while (getTextWidth(getFont(uiFactory, 0).ptr, buf) > 0x42000) {
                 if (len == 1) {
@@ -1463,7 +1463,7 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             }
             nameTexts[k] = makeText(m, buf, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
             s32 points = g->points[player];
-            func_0208a344(buf, sizeof(buf), Unk_020bdbf0_text("PointsResult"), points);
+            formatString(buf, sizeof(buf), Unk_020bdbf0_text("PointsResult"), points);
             pointsTexts[k] = makeText(m, buf, 0xf2000, ys.y, 0, 2, 0, 0xfc000);
             b.ptr->addNode(func_0208f868(pointsTexts[k].ptr));
         } else {

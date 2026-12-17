@@ -123,8 +123,8 @@ struct HotSeatPanel {
 };
 
 static inline const char* Unk_020b536c_text(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 static inline const char* Unk_020b536c_name(int i) {
@@ -339,8 +339,8 @@ void HotSeatPanel::showRanking(int sel) {
         nameTexts[row]->setPaletteOffset(sel == v[first].unk_04 ? (u8)4 : (u8)0);
         nameTexts[row]->setVisible(1);
         char buf[64];
-        func_0208a388(buf, rec->unk_38[v[first].unk_04]);
-        u32 len = func_0208a390(buf);
+        copyString(buf, rec->unk_38[v[first].unk_04]);
+        u32 len = stringLength(buf);
         char* end = buf + len;
         while (getTextWidth(getFont(uiFactory, 0).ptr, buf) > 0x42000) {
             if (len == 1) {
@@ -415,7 +415,7 @@ void HotSeatPanel::hide() {
 void HotSeatPanel::setName(int i) {
     char buf[256];
     const char* name = Unk_020b536c_name(i);
-    func_0208a344(buf, sizeof(buf), Unk_020b536c_text("HotSeatPlayer"), name);
+    formatString(buf, sizeof(buf), Unk_020b536c_text("HotSeatPlayer"), name);
     playerText->setText(buf);
     playerTextSmall->setText(buf);
     bool wide = getTextWidth(getFont(uiFactory, 3).ptr, buf) > 0xf2000;
@@ -427,7 +427,7 @@ void HotSeatPanel::showStart(int i) {
     char buf[256];
     SaveTables* t = saveTables;
     Unk_020b00a4* rec = (Unk_020b00a4*)t->tables[t->profile * 3].table;
-    func_0208a344(buf, sizeof(buf), Unk_020b536c_text("HotSeatPlayer"), rec->unk_38[i]);
+    formatString(buf, sizeof(buf), Unk_020b536c_text("HotSeatPlayer"), rec->unk_38[i]);
     playerText->setText(buf);
     playerTextSmall->setText(buf);
     bool wide = getTextWidth(getFont(uiFactory, 3).ptr, buf) > 0xf2000;

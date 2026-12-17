@@ -99,8 +99,8 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 // EVIDENCE: makeText of the string table's text of that name. Was func_02091010.
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    const char* s = func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    const char* s = textTableGetText(t, textTableFindId(t, name));
     return makeText(m, s, x, y, font, halign, valign, width);
 }
 

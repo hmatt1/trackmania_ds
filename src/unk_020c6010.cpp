@@ -107,18 +107,18 @@ struct NetworkPanel {
 // in the body they get pools of their own. The calls inline it, and the link drops the unreferenced copy.
 void NetworkPanel::updatePoints() {
     const char* name = limitValue == 0 ? "PointsLimitText2" : "PointsLimitText";
-    Unk_020ffbe0* t = data_020ffbe0;
-    const char* fmt = func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    const char* fmt = textTableGetText(t, textTableFindId(t, name));
     char buf[128];
-    func_0208a344(buf, sizeof(buf), fmt, score, limitValue);
+    formatString(buf, sizeof(buf), fmt, score, limitValue);
     limitText->setText(buf);
 }
 
 
 // The font for a text: `font` if the text fits in it, else `smaller`.
 static inline const char* Unk_020c6010_text(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 // REVISIT: the font set read through an inline getter: its value then takes the last spill slot (sp+44), as in the

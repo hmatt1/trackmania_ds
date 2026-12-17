@@ -34,7 +34,7 @@ static inline SoundEffectNames* soundEffectNamesGetInstance() {
 }
 
 extern "C" {
-u8* func_0208a398(char* s);
+u8* toUpperLatin1(char* s);
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -149,7 +149,7 @@ void OnScreenKeyboard::setLanguage(s32 language) {
 
 void OnScreenKeyboard::vf7() {
     if (unk_144 == data_020db4d8) {
-        unk_144 = data_020e2e1c[data_020ffbe0->unk_00];
+        unk_144 = data_020e2e1c[textTable->language];
     } else {
         unk_144 = data_020db4d8;
     }
@@ -170,8 +170,8 @@ extern "C" u8 func_020b07c0(OnScreenKeyboard* p, s32 key) { return p->unk_144[ke
 
 // Every character of s (made upper case) that is on no layout becomes '?'.
 extern "C" void func_020b0750(char* s) {
-    func_0208a398(s);
-    u32 n = func_0208a390(s);
+    toUpperLatin1(s);
+    u32 n = stringLength(s);
     for (u32 i = 0; i < n; i++) {
         BOOL found = FALSE;
         for (u32 j = 0; j < 41; j++) {

@@ -2,9 +2,9 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The hot seat's player count ("HotseatPlayersSelectMenuTitle"): HotSeatPlayersScreen (index 0x3a), derived from
-// FrontEndScreen (src/unk_ov003_0211fbb0.h). Its vf8 makes a choice node (unk_58: 2..8 players) and eight name
-// buttons (unk_5C, ids 0x40..0x47, two columns) with the profile's eight player names, each cut until it fits;
-// vf7 shows as many buttons as players. A name button opens the name entry (8) on that name (unk_80); vf3, coming
+// FrontEndScreen (src/unk_ov003_0211fbb0.h). Its vf8 makes a choice node (playerCountChoice: 2..8 players) and eight name
+// buttons (nameButtons, ids 0x40..0x47, two columns) with the profile's eight player names, each cut until it fits;
+// vf7 shows as many buttons as players. A name button opens the name entry (8) on that name (editedPlayer); vf3, coming
 // back from it, writes the name entered to the profile. Key 1000 stores the count in the menu state (vf5) and goes
 // on to 0x5b, or to the challenge screen 0x45 when the order is "select"; 1001 goes back to 0x39.
 // The object starts with the copies of vf10 and vf11 (ARM), then its Thumb functions in the reverse of their order
@@ -25,10 +25,10 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 MenuNode* makeAButton(UiSpriteTable* p, int i);
@@ -40,13 +40,13 @@ Unk_Ptr<Font> getFont(UiFactory* m, int i);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
-// data_027e0c00's functions (overlay 3, ARM)
-void func_ov003_0211bca0(Unk_027e0c00* o, s32 v);
-s32 func_ov003_0211bcf0(Unk_027e0c00* o);
+// menuState's functions (overlay 3, ARM)
+void menuStateSetPlayerCount(MenuState* o, s32 v);
+s32 menuStateGetTrack(MenuState* o);
 
 // the name entry's (overlay 3, Thumb): the name entered, and the name to start from
-const char* func_ov003_0211cbe4();
-void func_ov003_0211cbfc(char* name);
+const char* nameEntryScreenGetName();
+void nameEntryScreenSetName(char* name);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
 void func_ov003_02111908(FrontEndScreen* p);
@@ -60,11 +60,11 @@ Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
 //   "HotseatPlayersSelectMenuTitle", "HotseatPlayersPrefix" (2..8 players) and the players' name buttons; back to
 //   0x39 (HotSeatSetupScreen). Was Unk_ov003_02117748.
 struct HotSeatPlayersScreen : FrontEndScreen {
-    Unk_Ptr<ChoiceNode> unk_58;     // how many players (0: two)
-    Unk_Ptr<MenuNode> unk_5C[8];  // the players' name buttons
-    u8 unk_7C;                        // confirmed (key 1000)
-    s32 unk_80;                       // the player whose name is being entered
-    s32 unk_84;                       // unk_58's choice to show again
+    Unk_Ptr<ChoiceNode> playerCountChoice;  // how many players (0: two). EVIDENCE. Was unk_58.
+    Unk_Ptr<MenuNode> nameButtons[8];  // the players' name buttons. EVIDENCE. Was unk_5C.
+    u8 confirmed;  // confirmed (key 1000). EVIDENCE. Was unk_7C.
+    s32 editedPlayer;  // the player whose name is being entered. EVIDENCE. Was unk_80.
+    s32 lastPlayerCountChoice;  // playerCountChoice's choice to show again. EVIDENCE. Was unk_84.
 
     HotSeatPlayersScreen();
     virtual ~HotSeatPlayersScreen();
@@ -93,7 +93,7 @@ static inline char* Unk_ov003_02117010_name(Unk_020b00a4* p, u32 i) {
     return p->unk_38[i];
 }
 
-HotSeatPlayersScreen::HotSeatPlayersScreen() : FrontEndScreen(0x3a), unk_7C(0), unk_80(0), unk_84(0) {}
+HotSeatPlayersScreen::HotSeatPlayersScreen() : FrontEndScreen(0x3a), confirmed(0), editedPlayer(0), lastPlayerCountChoice(0) {}
 
 HotSeatPlayersScreen::~HotSeatPlayersScreen() {}
 
@@ -101,36 +101,36 @@ void HotSeatPlayersScreen::enter(int arg) {
     if (arg == 8) {
         Unk_020b00a4* p = Unk_ov003_02117010_profile();
         stateMachine->getState(8);
-        func_020af8cc(p, unk_80, func_ov003_0211cbe4());
+        func_020af8cc(p, editedPlayer, nameEntryScreenGetName());
     }
     FrontEndScreen::enter(arg);
-    unk_58->setChoice(unk_84);
+    playerCountChoice->setChoice(lastPlayerCountChoice);
 }
 
 void HotSeatPlayersScreen::leave(int arg) {
-    if (unk_7C != 0) {
-        Unk_027e0c00* o = data_027e0c00;
-        switch (unk_58->choice) {
+    if (confirmed != 0) {
+        MenuState* o = menuState;
+        switch (playerCountChoice->choice) {
         case 0:
-            func_ov003_0211bca0(o, 2);
+            menuStateSetPlayerCount(o, 2);
             break;
         case 1:
-            func_ov003_0211bca0(o, 3);
+            menuStateSetPlayerCount(o, 3);
             break;
         case 2:
-            func_ov003_0211bca0(o, 4);
+            menuStateSetPlayerCount(o, 4);
             break;
         case 3:
-            func_ov003_0211bca0(o, 5);
+            menuStateSetPlayerCount(o, 5);
             break;
         case 4:
-            func_ov003_0211bca0(o, 6);
+            menuStateSetPlayerCount(o, 6);
             break;
         case 5:
-            func_ov003_0211bca0(o, 7);
+            menuStateSetPlayerCount(o, 7);
             break;
         case 6:
-            func_ov003_0211bca0(o, 8);
+            menuStateSetPlayerCount(o, 8);
             break;
         }
     }
@@ -142,30 +142,30 @@ void HotSeatPlayersScreen::updateScreen(int arg) {
     s32 key = func_020d06f4().ptr->update();
     switch (key) {
     case 1000:
-        unk_7C = 1;
-        if (func_ov003_0211bcf0(data_027e0c00) == 2) {
+        confirmed = 1;
+        if (menuStateGetTrack(menuState) == 2) {
             goTo(0x45, 0, 0, 0, 1);
         } else {
             goTo(0x5b, 2, 0, 0, 1);
         }
         break;
     case 1001:
-        unk_84 = unk_58->choice;
-        unk_7C = 0;
+        lastPlayerCountChoice = playerCountChoice->choice;
+        confirmed = 0;
         goTo(0x39, 0, 0, 0, 1);
         break;
     }
     if (key >= 0x40 && key < 0x48) {
         Unk_020b00a4* p = Unk_ov003_02117010_profile();
         stateMachine->getState(8);
-        unk_84 = unk_58->choice;
-        unk_80 = key - 0x40;
-        func_ov003_0211cbfc(Unk_ov003_02117010_name(p, unk_80));
+        lastPlayerCountChoice = playerCountChoice->choice;
+        editedPlayer = key - 0x40;
+        nameEntryScreenSetName(Unk_ov003_02117010_name(p, editedPlayer));
         goTo(8, 2, 0, 0, 1);
     }
     for (int i = 0; i < 8; i++) {
         // REVISIT: a signed compare in the ROM (bge); unk_A0 is u32 in the header.
-        unk_5C[i]->setVisible(i < (s32)unk_58->choice + 2);
+        nameButtons[i]->setVisible(i < (s32)playerCountChoice->choice + 2);
     }
     func_ov003_02111908(this);
 }
@@ -174,21 +174,21 @@ void HotSeatPlayersScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiFactory* fonts = uiFactory;
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "HotseatPlayersSelectMenuTitle");
     a.ptr->addNode(func_0208f868(title.get()));
-    unk_58 = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0x10, 7, 0, FX32_CONST(128));
-    unk_58->setLabelByName("HotseatPlayersPrefix");
-    unk_58->addChoiceByName("HotseatPlayers_2");
-    unk_58->addChoiceByName("HotseatPlayers_3");
-    unk_58->addChoiceByName("HotseatPlayers_4");
-    unk_58->addChoiceByName("HotseatPlayers_5");
-    unk_58->addChoiceByName("HotseatPlayers_6");
-    unk_58->addChoiceByName("HotseatPlayers_7");
-    unk_58->addChoiceByName("HotseatPlayers_8");
-    b.ptr->addNode(func_020c4198(unk_58.ptr));
+    playerCountChoice = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0x10, 7, 0, FX32_CONST(128));
+    playerCountChoice->setLabelByName("HotseatPlayersPrefix");
+    playerCountChoice->addChoiceByName("HotseatPlayers_2");
+    playerCountChoice->addChoiceByName("HotseatPlayers_3");
+    playerCountChoice->addChoiceByName("HotseatPlayers_4");
+    playerCountChoice->addChoiceByName("HotseatPlayers_5");
+    playerCountChoice->addChoiceByName("HotseatPlayers_6");
+    playerCountChoice->addChoiceByName("HotseatPlayers_7");
+    playerCountChoice->addChoiceByName("HotseatPlayers_8");
+    b.ptr->addNode(func_020c4198(playerCountChoice.ptr));
     Unk_020b00a4* p = Unk_ov003_02117010_profile();
     for (int i = 0; i < 8; i++) {
         char name[64];
-        func_0208a388(name, Unk_ov003_02117010_name(p, i));
-        u32 len = func_0208a390(name);
+        copyString(name, Unk_ov003_02117010_name(p, i));
+        u32 len = stringLength(name);
         char* end = name + len;
         while (getTextWidth(getFont(uiFactory, 0).ptr, name) > FX32_CONST(124)) {
             if (len == 1) {
@@ -199,12 +199,12 @@ void HotSeatPlayersScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             *end = 0;
         }
         Unk_Ptr<TextNode> text = makeText(fonts, name, 0, FX32_CONST(16), 0, 1, 0, FX32_CONST(252));
-        unk_5C[i] = new MenuNode((i & 1) ? FX32_CONST(192) : FX32_CONST(64), FX32_CONST(26) * (i >> 1) + FX32_CONST(48),
+        nameButtons[i] = new MenuNode((i & 1) ? FX32_CONST(192) : FX32_CONST(64), FX32_CONST(26) * (i >> 1) + FX32_CONST(48),
                                      FX32_CONST(128), FX32_CONST(16), i + 0x40);
-        unk_5C[i]->addChild(func_0208f868(text.get()));
-        unk_5C[i]->setVisible(0);
-        unk_5C[i]->unk_50 = 0;
-        b.ptr->addNode(unk_5C[i]);
+        nameButtons[i]->addChild(func_0208f868(text.get()));
+        nameButtons[i]->setVisible(0);
+        nameButtons[i]->unk_50 = 0;
+        b.ptr->addNode(nameButtons[i]);
     }
     b.ptr->addNode(makeAButton(uiSpriteTable, 23));
     b.ptr->addNode(makeBButton(uiSpriteTable, 25));
@@ -212,9 +212,9 @@ void HotSeatPlayersScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
 void HotSeatPlayersScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     for (int i = 0; i < 8; i++) {
-        unk_5C[i] = (MenuNode*)0;
+        nameButtons[i] = (MenuNode*)0;
     }
-    unk_58 = (ChoiceNode*)0;
+    playerCountChoice = (ChoiceNode*)0;
 }
 
 #include <nitro/code32.h>

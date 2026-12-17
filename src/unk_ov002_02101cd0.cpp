@@ -154,7 +154,7 @@ extern TrackPieceCatalog* trackPieceCatalog;
 extern SoundEffectNames* soundEffectNames;
 extern GraphicsManager* data_027e04a0;
 
-void func_0208a388(char* dst, const char* src);
+void copyString(char* dst, const char* src);
 void setNodeSpriteCell(NodeSprite* g, u8 cell);
 const char* raceSetupGetDifficultyName(RaceSetup* m);
 const char* raceSetupGetEnvironmentShortName(RaceSetup* m);
@@ -1516,7 +1516,7 @@ extern "C" void editorUiSetTrackName(EditorUi* p, char* name) {
     (void)p;
     TrackInfo* s = &raceTrack->unk_04;
     memset(s->trackName, 0, 12);
-    func_0208a388(s->trackName, name);
+    copyString(s->trackName, name);
 }
 
 // Shows the help for an item (by id) on the top screen: a title, up to three lines and the icons next to them.

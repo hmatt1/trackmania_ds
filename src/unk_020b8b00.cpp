@@ -117,8 +117,8 @@ static Unk_Vec2 data_020ffd24(-0x1bfff, 0x1000);
 
 // The text of a name.
 static inline const char* Unk_textOf(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 Unk_020bb9d0::Unk_020bb9d0(const char* name, s32 a, s32 b, u8 c)
@@ -534,12 +534,12 @@ void MenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_2C.unk_25 = 0;
     unk_64.clear();
     makeItems(&unk_64, &unk_2C);
-    Unk_020ffbe0* t = data_020ffbe0;
+    TextTable* t = textTable;
     UiFactory* m;
     UiSpriteTable* c = uiSpriteTable;
     m = uiFactory;
     if (unk_2C.unk_00 != -1) {
-        a.ptr->addNode(makeFittedText(c, func_0208a4a4(t, unk_2C.unk_00)));
+        a.ptr->addNode(makeFittedText(c, textTableGetText(t, unk_2C.unk_00)));
     }
     if (unk_2C.unk_25) {
         unk_90 = 1;

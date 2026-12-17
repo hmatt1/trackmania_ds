@@ -1,9 +1,9 @@
 // Overlay 3, 0x0211bb2c..0x0211bc88 (.text), 0x02126464..0x02126488 (.data): one translation unit, Thumb.
 //
 // FrontEndEntryState, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp), derived from GameState
-// directly. Its vf3 runs when it is entered: from 2 it applies the language chosen (the texts' func_0208a6dc), then,
-// while the language shown differs from the language read (data_020ffbe0's unk_00 and unk_0C), it calls
-// func_020935ac(0, 1, 1), else it goes on to 0x90 (or back to 7 when func_0208a21c says no); from 7 the same test;
+// directly. Its vf3 runs when it is entered: from 2 it applies the language chosen (the texts' textTableSetLanguage), then,
+// while the language shown differs from the language read (textTable's language and loadedLanguage), it calls
+// func_020935ac(0, 1, 1), else it goes on to 0x90 (or back to 7 when textTableHasConsoleLanguage says no); from 7 the same test;
 // from 0x23 (and from 0x91, which sets unk_0E) it takes both of the cross-fader's backgrounds off and calls
 // func_0209763c(5, 1, 1, 3). The functions come in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0211bb2c_notes.md. Names are placeholders except where the code shows what a thing
@@ -64,20 +64,20 @@ FrontEndEntryState::~FrontEndEntryState() {}
 void FrontEndEntryState::enter(int arg) {
     if (arg == 2) {
         unk_0E = 0;
-        Unk_020ffbe0* t = data_020ffbe0;
-        if (!func_0208a21c(t)) {
+        TextTable* t = textTable;
+        if (!textTableHasConsoleLanguage(t)) {
             stateMachine->setNextState(7);
             return;
         }
-        func_0208a6dc(t, func_0208a2b0(t));
-        if (t->unk_00 != t->unk_0C) {
+        textTableSetLanguage(t, textTableDefaultLanguage(t));
+        if (t->language != t->loadedLanguage) {
             func_020935ac(0, 1, 1);
             return;
         }
         stateMachine->setNextState(0x90);
     } else if (arg == 7) {
-        Unk_020ffbe0* t = data_020ffbe0;
-        if (t->unk_00 != t->unk_0C) {
+        TextTable* t = textTable;
+        if (t->language != t->loadedLanguage) {
             func_020935ac(0, 1, 1);
             return;
         }
@@ -91,8 +91,8 @@ void FrontEndEntryState::enter(int arg) {
         stateMachine->setNextState(0x90);
     } else if (arg == 0x91) {
         unk_0E = 1;
-        Unk_020ffbe0* t = data_020ffbe0;
-        if (t->unk_00 != t->unk_0C) {
+        TextTable* t = textTable;
+        if (t->language != t->loadedLanguage) {
             func_020935ac(0, 1, 1);
             return;
         }

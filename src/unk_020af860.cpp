@@ -13,9 +13,9 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-u32 func_0208a390(const char* s);
-int func_0208a368(const char* a, const char* b);
-void func_0208a388(char* dst, const char* src);
+u32 stringLength(const char* s);
+int compareStrings(const char* a, const char* b);
+void copyString(char* dst, const char* src);
 // The buffer vf3's texts are read into. Not this file's: the link order puts it in src/unk_02041e40.cpp's .bss
 // (picked there, see that file), between saveTables and data_020f362c.
 extern char data_020f3620[11];
@@ -132,10 +132,10 @@ void Unk_020b00a4::load(SaveReader* r) {
         unk_28 = 0;
     }
     unk_2C = r->readBits(1) ? 1 : 0;
-    func_0208a388(unk_2D, func_020aff40(r));
+    copyString(unk_2D, func_020aff40(r));
     unk_90 = r->readBits(1) ? 1 : 0;
     for (int i = 0; i < 8; i++) {
-        func_0208a388(unk_38[i], func_020aff40(r));
+        copyString(unk_38[i], func_020aff40(r));
     }
     unk_94 = r->readBits(7);
     for (int i = 0; i < 3; i++) {
@@ -148,7 +148,7 @@ void Unk_020b00a4::load(SaveReader* r) {
 // REVISIT: the ROM calls it from vf4; without the pragma the compiler inlines it there.
 #pragma auto_inline off
 static void func_020afc2c(SaveWriter* w, const char* s) {
-    s32 n = func_0208a390(s);
+    s32 n = stringLength(s);
     w->writeByteBits(n, 4);
     for (u32 i = 0; i < n; i++) {
         w->writeByteBits(s[i], 8);
@@ -244,8 +244,8 @@ void func_020af9a4(Unk_020b00a4* p, u8 v) {
 }
 
 void func_020af948(Unk_020b00a4* p, const char* s) {
-    u32 n = func_0208a390(s);
-    if (func_0208a368(p->unk_2D, s) != 0) {
+    u32 n = stringLength(s);
+    if (compareStrings(p->unk_2D, s) != 0) {
         p->dirty = 1;
         if (n > 10) {
             n = 10;
@@ -256,8 +256,8 @@ void func_020af948(Unk_020b00a4* p, const char* s) {
 }
 
 void func_020af8cc(Unk_020b00a4* p, u32 i, const char* s) {
-    u32 n = func_0208a390(s);
-    if (func_0208a368(p->unk_38[i], s) != 0) {
+    u32 n = stringLength(s);
+    if (compareStrings(p->unk_38[i], s) != 0) {
         p->dirty = 1;
         if (n > 10) {
             n = 10;

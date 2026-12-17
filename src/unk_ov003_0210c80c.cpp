@@ -42,7 +42,7 @@ void func_0208a380(char* dst, const char* src);
 
 void func_ov003_021021c4(char* buf, int size, s32 a, s32 mode, int i, s32 c);
 // REVISIT: as in src/unk_ov003_02100c3c.cpp.
-void func_ov003_02111978(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -85,8 +85,8 @@ static inline Unk_020cc8b0* Unk_ov003_0210c80c_rec() {
 
 // A text by its name.
 static inline const char* Unk_ov003_0210c80c_text(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 // The names of the favourite environment and mode.
@@ -116,7 +116,7 @@ static inline void Unk_ov003_0210c80c_time(char* buf, char* tbuf, fx32 t) {
     s -= h * 3600;
     s32 m = s / 60;
     s -= m * 60;
-    func_0208a344(buf, 30, "%s", func_0208a344(tbuf, 15, "%d:%02d:%02d", h, m, s));
+    formatString(buf, 30, "%s", formatString(tbuf, 15, "%d:%02d:%02d", h, m, s));
 }
 
 StatisticsPageScreen::~StatisticsPageScreen() {}
@@ -212,16 +212,16 @@ void StatisticsPageScreen::func_0210d250(Unk_Ptr<Menu> a, int mode) {
         Unk_ov003_0210c80c_time(buf, tbuf, rec->unk_08[mode]);
         a.ptr->addNode(makeTextByName(m, "StatisticsPlayTime", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
         a.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
-        func_0208a344(buf, 30, "%u", rec->unk_1C[mode]);
+        formatString(buf, 30, "%u", rec->unk_1C[mode]);
         y += FX32_CONST(35);
         a.ptr->addNode(makeTextByName(m, "StatisticsResetCount", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
         a.ptr->addNode(makeText(m, buf, FX32_CONST(128), y + FX32_CONST(15), 0, 1, 0, FX32_CONST(252)));
     }
-    func_0208a344(buf, 30, "%u", rec->unk_28[mode]);
+    formatString(buf, 30, "%u", rec->unk_28[mode]);
     a.ptr->addNode(
         makeTextByName(m, "StatisticsNumChallenges", FX32_CONST(128), y + FX32_CONST(35), 0, 1, 0, FX32_CONST(252)));
     a.ptr->addNode(makeText(m, buf, FX32_CONST(128), y + FX32_CONST(50), 0, 1, 0, FX32_CONST(252)));
-    func_0208a344(buf, 30, "%u", rec->unk_3C[mode]);
+    formatString(buf, 30, "%u", rec->unk_3C[mode]);
     a.ptr->addNode(
         makeTextByName(m, "StatisticsFinishCount", FX32_CONST(128), y + FX32_CONST(70), 0, 1, 0, FX32_CONST(252)));
     a.ptr->addNode(makeText(m, buf, FX32_CONST(128), y + FX32_CONST(85), 0, 1, 0, FX32_CONST(252)));
@@ -267,7 +267,7 @@ void StatisticsPageScreen::func_0210ce54(Unk_Ptr<Menu> b, int mode) {
     Unk_020cc8b0* rec = Unk_ov003_0210c80c_rec();
     fx32 y = FX32_CONST(50);
     b.ptr->addNode(makeTextByName(m, "StatisticsCoppers", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
-    func_0208a344(buf, 30, "%uc", rec->func_020cc2a4(mode));
+    formatString(buf, 30, "%uc", rec->func_020cc2a4(mode));
     b.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(65), 0, 1, 0, FX32_CONST(252)));
     if (mode == 0) {
         Unk_ov003_0210c80c_envName(buf);
@@ -289,7 +289,7 @@ void StatisticsPageScreen::func_0210ce54(Unk_Ptr<Menu> b, int mode) {
     } else if (mode == 2) {
         k = 8;
     }
-    func_ov003_02111978(this, b, rec->func_020cc164(2, k), rec->func_020cc164(1, k), rec->func_020cc164(0, k),
+    drawMedalCounts(this, b, rec->func_020cc164(2, k), rec->func_020cc164(1, k), rec->func_020cc164(0, k),
                         &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
 }
 
@@ -309,19 +309,19 @@ void StatisticsPageScreen::func_0210c8b8(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(
         makeTextByName(m, "StatisticsPlayTime", FX32_CONST(128), FX32_CONST(60), 0, 1, 0, FX32_CONST(252)));
     a.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
-    func_0208a344(buf, 30, "%d", rec->unk_28[i]);
+    formatString(buf, 30, "%d", rec->unk_28[i]);
     a.ptr->addNode(
         makeTextByName(m, "StatisticsNumRaces", FX32_CONST(128), FX32_CONST(95), 0, 1, 0, FX32_CONST(252)));
     a.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(110), 0, 1, 0, FX32_CONST(252)));
-    func_0208a344(buf, 30, "%u", rec->unk_46C);
+    formatString(buf, 30, "%u", rec->unk_46C);
     a.ptr->addNode(
         makeTextByName(m, "StatisticsRacesWon", FX32_CONST(128), FX32_CONST(130), 0, 1, 0, FX32_CONST(252)));
     a.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(145), 0, 1, 0, FX32_CONST(252)));
-    func_0208a344(buf, 30, "%u", rec->unk_470);
+    formatString(buf, 30, "%u", rec->unk_470);
     a.ptr->addNode(
         makeTextByName(m, "StatisticsRacesLost", FX32_CONST(128), FX32_CONST(165), 0, 1, 0, FX32_CONST(252)));
     a.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(180), 0, 1, 0, FX32_CONST(252)));
-    func_0208a344(buf, 30, "%dc", rec->func_020cc2a4(4));
+    formatString(buf, 30, "%dc", rec->func_020cc2a4(4));
     b.ptr->addNode(
         makeTextByName(m, "StatisticsCoppers", FX32_CONST(128), FX32_CONST(50), 0, 1, 0, FX32_CONST(252)));
     b.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(65), 0, 1, 0, FX32_CONST(252)));
@@ -374,13 +374,13 @@ PerformanceStatisticsScreen::PerformanceStatisticsScreen() : StatisticsPageScree
 static void Unk_ov003_0210c80c_modeName(char* buf) {
     switch (Unk_ov003_0210c80c_rec()->func_020cb9d4()) {
     case 0:
-        func_0208a344(buf, 30, "%s", Unk_ov003_0210c80c_text("NetRoundMode"));
+        formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("NetRoundMode"));
         break;
     case 1:
-        func_0208a344(buf, 30, "%s", Unk_ov003_0210c80c_text("HotseatGameModeTimeAttack"));
+        formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("HotseatGameModeTimeAttack"));
         break;
     case 2:
-        func_0208a344(buf, 30, "%s", Unk_ov003_0210c80c_text("NetChampMode"));
+        formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("NetChampMode"));
         break;
     case 0xffff:  // none (func_020cb9d4)
     default:
@@ -392,13 +392,13 @@ static void Unk_ov003_0210c80c_modeName(char* buf) {
 static void Unk_ov003_0210c80c_envName(char* buf) {
     switch (Unk_ov003_0210c80c_rec()->func_020cbb68()) {
     case 0:
-        func_0208a344(buf, 30, "%s", Unk_ov003_0210c80c_text("TrackStadiumPrefix"));
+        formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("TrackStadiumPrefix"));
         break;
     case 1:
-        func_0208a344(buf, 30, "%s", Unk_ov003_0210c80c_text("TrackDesertPrefix"));
+        formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("TrackDesertPrefix"));
         break;
     case 2:
-        func_0208a344(buf, 30, "%s", Unk_ov003_0210c80c_text("TrackRallyPrefix"));
+        formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("TrackRallyPrefix"));
         break;
     case 3:
         func_0208a380(buf, "--");

@@ -2,7 +2,7 @@
 //
 // The game's texts (src/unk_020ffbe0.h: reading "tokens.dat" and the parts' ".str" files, finding a text by name)
 // and some string functions (formatting, copying, an upper-casing that knows Latin-1's accented letters).
-// func_0208a21c says whether the console's language has texts in the region, func_0208a2b0 which language to use
+// textTableHasConsoleLanguage says whether the console's language has texts in the region, textTableDefaultLanguage which language to use
 // (the first of "gb"/"us" otherwise). The functions come in the reverse of their order here.
 #include <nitro.h>
 #include <new>
@@ -23,32 +23,35 @@ struct Unk_020f3630 {
 };
 extern Unk_020f3630* data_020f3630;
 
-Unk_020ffbe0* data_020ffbe0;
+// EVIDENCE: textTable: the one TextTable (src/unk_020ffbe0.h). Was data_020ffbe0.
+TextTable* textTable;
 
 const char* data_020e105c[1] = {"strings/Main"};
 const char* data_020e1060[3] = {"Common", "FrontEnd", "BackEnd"};
 const char* data_020e106c[6] = {"gb", "us", "fr", "it", "de", "es"};
 
-Unk_020ffbe0::Unk_020ffbe0() {
-    unk_00 = -1;
-    unk_04 = 2;
-    unk_08 = -1;
-    unk_0C = -1;
-    unk_10 = 0;
-    unk_14 = 0;
-    unk_30 = 0;
-    unk_234 = 0;
+TextTable::TextTable() {
+    language = -1;
+    region = 2;
+    loadedPart = -1;
+    loadedLanguage = -1;
+    buffer = 0;
+    bufferNext = 0;
+    names = 0;
+    texts = 0;
     for (u32 i = 0; i < 3; i++) {
-        unk_18[i] = 0;
-        unk_24[i] = 0;
+        partSizes[i] = 0;
+        partCounts[i] = 0;
     }
     for (u32 i = 0; i < 0x100; i++) {
-        unk_34[i] = 0;
-        unk_238[i] = 0;
+        bucketOffsets[i] = 0;
+        bucketFirstIds[i] = 0;
     }
 }
 
-void Unk_020ffbe0::func_0208a7c0(int region) {
+// EVIDENCE: loadTokens: reads "%s/tokens.dat" ("strings/Main"): the parts' counts and sizes, the names and their
+//   hash lists; sets the region. Was func_0208a7c0.
+void TextTable::loadTokens(int region) {
     u16 n;
     u16 counts[0x100];
     char path[128];
@@ -57,95 +60,102 @@ void Unk_020ffbe0::func_0208a7c0(int region) {
     u32 total = 0;
     for (u32 i = 0; i < 3; i++) {
         f->vf3(&n, 2);
-        unk_24[i] = n;
+        partCounts[i] = n;
         total += n;
-        f->vf3(&unk_18[i], 4);
+        f->vf3(&partSizes[i], 4);
     }
     f->vf3(counts, sizeof(counts));
     s32 size = f->vf6() - 0x212;
-    unk_30 = new char[size];
-    f->vf3(unk_30, size);
-    unk_234 = new char*[total];
-    memset(unk_234, 0, total * 4);
+    names = new char[size];
+    f->vf3(names, size);
+    texts = new char*[total];
+    memset(texts, 0, total * 4);
     f->vf5();
     delete f;
     u16 off = 0;
     u16 idx = 0;
     for (u32 i = 0; i < 0x100; i++) {
-        unk_34[i] = off;
+        bucketOffsets[i] = off;
         off += counts[i];
-        unk_238[i] = idx;
-        const char* s = unk_30 + unk_34[i] + 1;
-        const char* end = unk_30 + off + 1;
+        bucketFirstIds[i] = idx;
+        const char* s = names + bucketOffsets[i] + 1;
+        const char* end = names + off + 1;
         while (s != end) {
             s += strlen(s) + 2;
             idx++;
         }
     }
-    unk_04 = region;
+    this->region = region;
 }
 
 extern "C" {
 
-void func_0208a728(Unk_020ffbe0* p, int part) {
+// EVIDENCE: textTableLoad: reads "strings/Main/Common/<language>.str" and the part's ("FrontEnd" 1 when the front end
+//   loads, "BackEnd" 2: src/unk_02092e38.cpp, src/unk_02091efc.cpp). Was func_0208a728.
+void textTableLoad(TextTable* p, int part) {
     char path[128];
-    p->unk_10 = new char[part == 0 ? p->unk_18[0] : p->unk_18[0] + p->unk_18[part]];
-    p->unk_08 = part;
-    p->unk_14 = p->unk_10;
-    snprintf(path, sizeof(path), "%s/%s/%s.str", data_020e105c[0], data_020e1060[0], data_020e106c[p->unk_00]);
-    func_0208a5a4(p, path, 0);
-    if (p->unk_08 != 0) {
-        snprintf(path, sizeof(path), "%s/%s/%s.str", data_020e105c[0], data_020e1060[p->unk_08],
-                 data_020e106c[p->unk_00]);
-        func_0208a5a4(p, path, p->unk_08);
+    p->buffer = new char[part == 0 ? p->partSizes[0] : p->partSizes[0] + p->partSizes[part]];
+    p->loadedPart = part;
+    p->bufferNext = p->buffer;
+    snprintf(path, sizeof(path), "%s/%s/%s.str", data_020e105c[0], data_020e1060[0], data_020e106c[p->language]);
+    textTableReadPart(p, path, 0);
+    if (p->loadedPart != 0) {
+        snprintf(path, sizeof(path), "%s/%s/%s.str", data_020e105c[0], data_020e1060[p->loadedPart],
+                 data_020e106c[p->language]);
+        textTableReadPart(p, path, p->loadedPart);
     }
-    p->unk_0C = p->unk_00;
+    p->loadedLanguage = p->language;
 }
 
-void func_0208a6e0(Unk_020ffbe0* p) {
+// EVIDENCE: textTableUnload: frees what textTableLoad read (the same callers' unload). Was func_0208a6e0.
+void textTableUnload(TextTable* p) {
     u32 n = 0;
     for (u32 i = 0; i < 3; i++) {
-        n += p->unk_24[i];
+        n += p->partCounts[i];
     }
-    p->unk_08 = -1;
-    p->unk_0C = -1;
-    delete[] p->unk_10;
-    p->unk_10 = 0;
-    p->unk_14 = 0;
+    p->loadedPart = -1;
+    p->loadedLanguage = -1;
+    delete[] p->buffer;
+    p->buffer = 0;
+    p->bufferNext = 0;
     for (u32 i = 0; i < n; i++) {
-        p->unk_234[i] = 0;
+        p->texts[i] = 0;
     }
 }
 
-void func_0208a6dc(Unk_020ffbe0* p, int a) { p->unk_00 = a; }
+// EVIDENCE: textTableSetLanguage: sets language (the language select, the profile's language). Was func_0208a6dc.
+void textTableSetLanguage(TextTable* p, int a) { p->language = a; }
 
-const char* func_0208a684(Unk_020ffbe0* p) {
-    if (p->unk_0C == -1) {
-        if (p->unk_00 == -1) {
-            switch (p->unk_04) {
+// EVIDENCE: textTableGetLanguageCode: "gb".."es" for the language read (or chosen, or the region's default); the
+//   2D map and sprite loaders append it to their paths. Was func_0208a684.
+const char* textTableGetLanguageCode(TextTable* p) {
+    if (p->loadedLanguage == -1) {
+        if (p->language == -1) {
+            switch (p->region) {
             case 0:
                 return data_020e106c[0];
             case 1:
                 return data_020e106c[1];
             }
         } else {
-            switch (p->unk_04) {
+            switch (p->region) {
             case 0:
-                return data_020e106c[p->unk_00];
+                return data_020e106c[p->language];
             case 1:
-                return data_020e106c[p->unk_00];
+                return data_020e106c[p->language];
             }
         }
         return data_020e106c[0];
     }
-    return data_020e106c[p->unk_0C];
+    return data_020e106c[p->loadedLanguage];
 }
 
-void func_0208a5a4(Unk_020ffbe0* p, const char* path, int part) {
+// EVIDENCE: textTableReadPart: reads a ".str" file's texts of a part into buffer and texts. Was func_0208a5a4.
+void textTableReadPart(TextTable* p, const char* path, int part) {
     Unk_020dd150* f = data_020f5720->vf0(path, 1);
-    const char* s = p->unk_30;
+    const char* s = p->names;
     int idx = 0;
-    for (u32 i = 0; i < p->unk_24[part]; i++) {
+    for (u32 i = 0; i < p->partCounts[part]; i++) {
         u16 len = 0;
         if (f->vf3(&len, 2) != 2) {
             break;
@@ -154,12 +164,12 @@ void func_0208a5a4(Unk_020ffbe0* p, const char* path, int part) {
             s += strlen(s + 1) + 2;
             idx++;
         }
-        if (f->vf3(p->unk_14, len) != len) {
+        if (f->vf3(p->bufferNext, len) != len) {
             break;
         }
-        p->unk_14[len] = 0;
-        p->unk_234[idx] = p->unk_14;
-        p->unk_14 += len + 1;
+        p->bufferNext[len] = 0;
+        p->texts[idx] = p->bufferNext;
+        p->bufferNext += len + 1;
         s += strlen(s + 1) + 2;
         idx++;
     }
@@ -168,7 +178,7 @@ void func_0208a5a4(Unk_020ffbe0* p, const char* path, int part) {
 }
 
 // The hash of a text's name (djb2 of its upper-cased letters, low 8 bits).
-static inline u32 func_0208a4c8_hash(const char* c) {
+static inline u32 textNameHash(const char* c) {
     u32 h = 0x1505;
     while (*c != 0) {
         h = (*c++ & 0xDF) + (h + (h << 5));
@@ -177,7 +187,7 @@ static inline u32 func_0208a4c8_hash(const char* c) {
 }
 
 // Whether name is s (case ignored); *len is s's length.
-static inline BOOL func_0208a4c8_eq(const char* s, const char* name, int* len) {
+static inline BOOL textNameEquals(const char* s, const char* name, int* len) {
     const char* b;
     const char* a = name;
     b = s;
@@ -197,16 +207,17 @@ static inline BOOL func_0208a4c8_eq(const char* s, const char* name, int* len) {
     }
 }
 
-int func_0208a4c8(Unk_020ffbe0* p, const char* name) {
+// EVIDENCE: textTableFindId: a text's number by its name (the hash list of the name; -1 none). Was func_0208a4c8.
+int textTableFindId(TextTable* p, const char* name) {
     if (name[0] == 0) {
         return -1;
     }
-    u32 h = func_0208a4c8_hash(name);
-    const char* s = p->unk_30 + p->unk_34[h] + 1;
-    u16 idx = p->unk_238[h];
+    u32 h = textNameHash(name);
+    const char* s = p->names + p->bucketOffsets[h] + 1;
+    u16 idx = p->bucketFirstIds[h];
     int len;
-    while (!func_0208a4c8_eq(s, name, &len)) {
-        if (h != func_0208a4c8_hash(s)) {
+    while (!textNameEquals(s, name, &len)) {
+        if (h != textNameHash(s)) {
             return -1;
         }
         s += len + 2;
@@ -215,11 +226,12 @@ int func_0208a4c8(Unk_020ffbe0* p, const char* name) {
     return idx;
 }
 
-const char* func_0208a4a4(Unk_020ffbe0* p, int id) {
+// EVIDENCE: textTableGetText: the text of a number ("" for -1 or none). Was func_0208a4a4.
+const char* textTableGetText(TextTable* p, int id) {
     if (id == -1) {
         return "";
     }
-    const char* s = p->unk_234[id];
+    const char* s = p->texts[id];
     if (s == 0) {
         return "";
     }
@@ -227,7 +239,7 @@ const char* func_0208a4a4(Unk_020ffbe0* p, int id) {
 }
 
 // Upper-cases a Latin-1 character (and the Windows-1252 oe).
-static inline u8 func_0208a398_upper(u8 c) {
+static inline u8 toUpperLatin1Char(u8 c) {
     if (c >= 'a' && c <= 'z') {
         c -= 0x20;
     } else if (c == 0xE4) {
@@ -286,37 +298,45 @@ static inline u8 func_0208a398_upper(u8 c) {
     return c;
 }
 
-char* func_0208a398(char* str) {
+// EVIDENCE: toUpperLatin1: upper-cases str in place (a-z and Latin-1's accented letters). Was func_0208a398.
+char* toUpperLatin1(char* str) {
     char* s = str;
     while ((u8)*s != 0) {
-        *s = func_0208a398_upper((u8)*s);
+        *s = toUpperLatin1Char((u8)*s);
         s++;
     }
     return str;
 }
 
-u32 func_0208a390(const char* s) { return strlen(s); }
+// EVIDENCE: stringLength: strlen. Was func_0208a390.
+u32 stringLength(const char* s) { return strlen(s); }
 
-void func_0208a388(char* dst, const char* src) { strcpy(dst, src); }
+// EVIDENCE: copyString: strcpy. Was func_0208a388.
+void copyString(char* dst, const char* src) { strcpy(dst, src); }
 
+// NOTE: strcpy too (as copyString).
 void func_0208a380(char* dst, const char* src) { strcpy(dst, src); }
 
-int func_0208a368(const char* a, const char* b) {
+// EVIDENCE: compareStrings: strcmp (0 for the same pointer). Was func_0208a368.
+int compareStrings(const char* a, const char* b) {
     if (a == b) {
         return 0;
     }
     return strcmp(a, b);
 }
 
-char* func_0208a344(char* buf, u32 size, const char* fmt, ...) {
+// EVIDENCE: formatString: vsnprintf into buf, returns buf. Was func_0208a344.
+char* formatString(char* buf, u32 size, const char* fmt, ...) {
     va_list va;
     va_start(va, fmt);
     vsnprintf(buf, size, fmt, va);
     return buf;
 }
 
-int func_0208a2b0(Unk_020ffbe0* p) {
-    switch (p->unk_04) {
+// EVIDENCE: textTableDefaultLanguage: the language for the console's language (data_020f3630->vf2) in the region,
+//   else "gb" (0) or "us" (1). Was func_0208a2b0.
+int textTableDefaultLanguage(TextTable* p) {
+    switch (p->region) {
     case 0:
         switch (data_020f3630->vf2()) {
         case 0:
@@ -345,8 +365,10 @@ int func_0208a2b0(Unk_020ffbe0* p) {
     return 0;
 }
 
-BOOL func_0208a21c(Unk_020ffbe0* p) {
-    switch (p->unk_04) {
+// EVIDENCE: textTableHasConsoleLanguage: whether the region has texts in the console's language (FrontEndEntryState
+//   goes to LanguageSelectScreen (7) when not, else sets textTableDefaultLanguage's, src/unk_ov003_0211bb2c.cpp). Was func_0208a21c.
+BOOL textTableHasConsoleLanguage(TextTable* p) {
+    switch (p->region) {
     case 0:
         switch (data_020f3630->vf2()) {
         case 0:

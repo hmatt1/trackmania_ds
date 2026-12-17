@@ -53,8 +53,8 @@ void MultiCardPlayMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov0
         v->y = 0x2000;
         (*items)[i].unk_30 = 1;
     }
-    Unk_020ffbe0* t = data_020ffbe0;
-    p->unk_00 = func_0208a4c8(t, "MultiCardTitle");
+    TextTable* t = textTable;
+    p->unk_00 = textTableFindId(t, "MultiCardTitle");
     p->unk_04 = 0x34;
     p->unk_08 = 1;
     p->unk_0C = 0;

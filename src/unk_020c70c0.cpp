@@ -31,15 +31,15 @@ UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-int func_0208a368(const char* a, const char* b);
+int compareStrings(const char* a, const char* b);
 u32 func_02057a08(Layer* p);
 Unk_0203fb84_T<Unk_020578d4>* func_02057a0c(Layer* p);
 }
 
-// A text by its name (data_020ffbe0's).
+// A text by its name (textTable's).
 inline const char* func_020c846c_text(const char* name) {
-    Unk_020ffbe0* t = data_020ffbe0;
-    return func_0208a4a4(t, func_0208a4c8(t, name));
+    TextTable* t = textTable;
+    return textTableGetText(t, textTableFindId(t, name));
 }
 
 // ---- the unit ----
@@ -250,7 +250,7 @@ void SavedTrackScreen::showItemDetails(u32 i) {
     // REVISIT: `&unk_64[i]` takes other registers for `this` and `i` (16 bytes in 5 runs); `&unk_64.front() + i`
     // matches too.
     Unk_020bb9d0* e = &unk_64[0] + i;
-    Unk_020ffbe0* t = data_020ffbe0;
+    TextTable* t = textTable;
     u32 kind = (e->unk_14 >> 2) & 7;
     u8 platform = 0;
     char blocks[0x100];
@@ -264,8 +264,8 @@ void SavedTrackScreen::showItemDetails(u32 i) {
             day = r.month;
             month = r.day;
         }
-        func_0208a344(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
-                      func_0208a4a4(t, func_0208a4c8(t, "CustomDataLastUpdate")), day, month, r.year, r.hour,
+        formatString(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
+                      textTableGetText(t, textTableFindId(t, "CustomDataLastUpdate")), day, month, r.year, r.hour,
                       r.minute);
         platform = r.unk_01;
     }
@@ -284,10 +284,10 @@ void SavedTrackScreen::showItemDetails(u32 i) {
     } else {
         modeName = "PlatformMode";
     }
-    const char* mode = func_0208a4a4(t, func_0208a4c8(t, modeName));
-    func_0208a344(envText, 0x100, "%s >> %s", func_0208a4a4(t, func_0208a4c8(t, envName)), mode);
-    const char* label = func_0208a4a4(t, func_0208a4c8(t, "CustomDataBlocks"));
-    func_0208a344(blocks, 0x100, "%s (%u %s)", e->unk_00, savedTracks->getPieceCount(e->unk_10), label);
+    const char* mode = textTableGetText(t, textTableFindId(t, modeName));
+    formatString(envText, 0x100, "%s >> %s", textTableGetText(t, textTableFindId(t, envName)), mode);
+    const char* label = textTableGetText(t, textTableFindId(t, "CustomDataBlocks"));
+    formatString(blocks, 0x100, "%s (%u %s)", e->unk_00, savedTracks->getPieceCount(e->unk_10), label);
     blocksText->setText(blocks);
     dateText->setText(date);
     environmentText->setText(envText);
@@ -353,7 +353,7 @@ void SavedTrackScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) 
 }
 
 bool func_020c7548(Unk_020bb9d0 a, Unk_020bb9d0 b) {
-    if (func_0208a368(a.unk_00, b.unk_00) < 0) {
+    if (compareStrings(a.unk_00, b.unk_00) < 0) {
         return 1;
     }
     return 0;

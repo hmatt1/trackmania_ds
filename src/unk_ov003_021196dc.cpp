@@ -28,7 +28,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 struct UiSpriteTable;
-struct Unk_027e0c00;
+struct MenuState;
 
 // REVISIT: as src/unk_020cf7e8.cpp has it.
 struct BackgroundFaderScreen {
@@ -59,7 +59,7 @@ struct ShopSkinListScreen {
 
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
-extern Unk_027e0c00* data_027e0c00;
+extern MenuState* menuState;
 extern BackgroundFader* backgroundFader;
 
 TextNode* func_020acaec(UiSpriteTable* p, const char* s);
@@ -73,8 +73,8 @@ TrackShopEntry* getTrackShopEntry(Progression* s, s32 i);
 BlockShopEntry* getBlockShopEntry(Progression* s, s32 env, s32 i);
 SkinShopEntry* getSkinShopEntry(Progression* s, s32 i);
 
-// data_027e0c00's functions (overlay 3, ARM)
-s32 func_ov003_0211bd10(Unk_027e0c00* o);
+// menuState's functions (overlay 3, ARM)
+s32 menuStateGetEnvironment(MenuState* o);
 
 // backgroundFader's functions (overlay 3, ARM)
 void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int n);
@@ -147,7 +147,7 @@ void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     const char* title;
     u16 price;
     Progression* s = progression;
-    switch (func_ov003_0211bd10(data_027e0c00)) {
+    switch (menuStateGetEnvironment(menuState)) {
     case 0:
         title = "EnvironmentStadiumTitle";
         break;
@@ -167,13 +167,13 @@ void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     if (kind == 0) {
         price = getTrackShopEntry(s, unk_E8)->price;
     } else if (kind == 1) {
-        price = getBlockShopEntry(s, func_ov003_0211bd10(data_027e0c00), unk_E8)->price;
+        price = getBlockShopEntry(s, menuStateGetEnvironment(menuState), unk_E8)->price;
     } else if (kind == 2) {
         price = getSkinShopEntry(s, unk_E8)->price;
     }
-    Unk_020ffbe0* t = data_020ffbe0;
+    TextTable* t = textTable;
     char buf[100];
-    func_0208a344(buf, 100, func_0208a4a4(t, func_0208a4c8(t, "ShopConfirmPurchase")), unk_F0, price);
+    formatString(buf, 100, textTableGetText(t, textTableFindId(t, "ShopConfirmPurchase")), unk_F0, price);
     b.ptr->addNode(makeText(uiFactory, buf, 0xf7000, 0x1e000, 1, 2, 1, 0xf2000));
 }
 
@@ -199,8 +199,8 @@ BOOL ShopPurchaseConfirmScreen::onItemChosen(int i) {
             flags->setTrackLock(unk_E8, 0);
             coins->func_020cc1c0((u16)getTrackShopEntry(s, unk_E8)->price);
         } else if (kind == 1) {
-            BlockShopEntry* b = getBlockShopEntry(s, func_ov003_0211bd10(data_027e0c00), unk_E8);
-            flags->setBlockLock(func_ov003_0211bd10(data_027e0c00), unk_E8, 0);
+            BlockShopEntry* b = getBlockShopEntry(s, menuStateGetEnvironment(menuState), unk_E8);
+            flags->setBlockLock(menuStateGetEnvironment(menuState), unk_E8, 0);
             coins->func_020cc1c0((u16)b->price);
         } else if (kind == 2) {
             flags->setSkinLock(unk_E8, 0);
@@ -213,7 +213,7 @@ BOOL ShopPurchaseConfirmScreen::onItemChosen(int i) {
 void ShopPurchaseConfirmScreen::func_ov003_021196f4(s32 a, s32 b, const char* name) {
     unk_E8 = a;
     unk_EC = b;
-    func_0208a388(unk_F0, name);
+    copyString(unk_F0, name);
 }
 
 const char* ShopPurchaseConfirmScreen::bottomScreenBackground() {

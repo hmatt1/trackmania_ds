@@ -90,7 +90,7 @@ void CreditsScreen::update(int arg) {
 
 void CreditsScreen::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
     UiFactory* m = uiFactory;
-    Unk_020ffbe0* t = data_020ffbe0;
+    TextTable* t = textTable;
     texts->reserve(320);
     fx32 y = FX32_CONST(352);
     LuaScriptPtr script = ScriptLoader::getInstance()->load(ScriptName("config/credits"));
@@ -105,7 +105,7 @@ void CreditsScreen::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
         s32 isId = line.getNumber(1);
         s32 font = line.getNumber(2) >> FX32_SHIFT;
         if ((isId >> FX32_SHIFT) != 0) {
-            s = func_0208a4a4(t, func_0208a4c8(t, s));
+            s = textTableGetText(t, textTableFindId(t, s));
         }
         // REVISIT: the ROM reads the byte unsigned here (ldrb), signed in the test above.
         if (*(const u8*)s != 0) {
