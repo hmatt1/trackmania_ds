@@ -57,7 +57,7 @@ struct RaceTrack {
     Unk_ov002_0212e598_Elem* pieces[(0x2498 - 0x60) / 4];  // See src/unk_ov002_021134b8.cpp. Was unk_0060.
     u8 checkpointCount;  // See src/unk_ov002_021134b8.cpp. Was unk_2498.
     u8 unk_2499[7];
-    u8 unk_24A0;
+    u8 pauseAllowed;
     u8 unk_24A1[3];
     s32 unk_24A4;
     u8 unk_24A8[4];
@@ -325,7 +325,7 @@ void RaceState::update(int arg) {
     if (finished) {
         return;
     }
-    if (!p598->unk_24A0) {
+    if (!p598->pauseAllowed) {
         return;
     }
     if (pe54c0->isHeld(0x100)) {

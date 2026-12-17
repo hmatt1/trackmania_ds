@@ -4,9 +4,9 @@
 // The hot seat's game setup ("SetupGameTitle"): NetworkGameSetupScreen (index 0x37), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Its vf8 makes six choice nodes: the game mode (unk_58: rounds, time attack,
 // championship), the time limit (unk_5C, shown in time attack) or the points (unk_60, the other modes), the
-// environment (unk_64; Desert and Rally only off line, data_020f3618->unk_B8 clear), the difficulty (unk_68, made by
+// environment (unk_64; Desert and Rally only off line, networkGame->downloadPlay clear), the difficulty (unk_68, made by
 // func_021162f4: the difficulties the progression tables do not lock, and "custom" when a saved track exists) and the
-// order of the tracks (unk_6C: sorted, random, select). Key 1000 (vf7) writes the choices to data_020f3618's
+// order of the tracks (unk_6C: sorted, random, select). Key 1000 (vf7) writes the choices to networkGame's
 // unk_8DC and the menu state (func_02116574) and goes on to 0x5b (or, to select the tracks, to 0x45); 1001 goes back
 // to 0x41. In a network game that has changed or ended it goes to 0x3c.
 // The object starts with the copies of the inline functions (D1, vf10, vf11, D0), then its Thumb functions in the
@@ -58,7 +58,7 @@ Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
 
 // EVIDENCE: NetworkGameSetupScreen: screen 0x37: title "SetupGameTitle", top "Frontend/Screen/MultiPlayerTopBG",
 //   mode (rounds, time attack, championship), limit, environment (Desert and Rally only off line), difficulty
-//   ("HotseatDifficultyPrefix"..), order; writes them to the network game (data_020f3618->unk_8DC); back to 0x41
+//   ("HotseatDifficultyPrefix"..), order; writes them to the network game (networkGame->settings); back to 0x41
 //   (NetworkWarningScreen). Was Unk_ov003_02116fe4.
 struct NetworkGameSetupScreen : FrontEndScreen {
     Unk_Ptr<ChoiceNode> unk_58;  // the game mode (0 rounds, 1 time attack, 2 championship)
@@ -70,7 +70,7 @@ struct NetworkGameSetupScreen : FrontEndScreen {
     s32 unk_70[7];                 // the difficulty of each of unk_68's choices
     s32 unk_8C;                    // how many unk_70 holds
     s32 unk_90;                    // unk_6C's last choice
-    u32 unk_94;                    // data_020ffc5c's func_02095428 when vf3 ran
+    u32 unk_94;                    // networkLink's func_02095428 when vf3 ran
 
     NetworkGameSetupScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
@@ -101,11 +101,11 @@ void NetworkGameSetupScreen::enter(int arg) {
     unk_64->setChoice(0);
     unk_68->setChoice(unk_68->choices.size() > 1);
     unk_6C->setChoice(1);
-    unk_94 = data_020ffc5c->func_02095428();
+    unk_94 = networkLink->getPlayerMask();
 }
 
 void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    u8 net = data_020f3618->unk_B8;
+    u8 net = networkGame->downloadPlay;
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "SetupGameTitle"));
 
     unk_58 = new ChoiceNode(FX32_CONST(128), s_ys[0], FX32_CONST(240), 0, 2, 0, FX32_CONST(128));
@@ -162,8 +162,8 @@ void NetworkGameSetupScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void NetworkGameSetupScreen::updateScreen(int arg) {
-    if (!data_020ffc5c->func_02095484() || unk_94 != data_020ffc5c->func_02095428()) {
-        data_020ffc5c->func_020953c0(0);
+    if (!networkLink->isConnected() || unk_94 != networkLink->getPlayerMask()) {
+        networkLink->end(0);
         goTo(0x3c, 2, 0, 0, 1);
         return;
     }
@@ -220,33 +220,33 @@ void NetworkGameSetupScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 void NetworkGameSetupScreen::func_02116574() {
     // REVISIT: declared here (used only in the random order's loop) for the ROM's stack slots (found below s).
     BOOL found;
-    Unk_020f3618* g = data_020f3618;
-    Unk_020f3618_8DC* s = &g->unk_8DC;
-    s->unk_04 = data_020ffc5c->func_02095428();
-    s->unk_0F = unk_58->choice;
-    s->unk_11 = unk_64->choice;
-    s->unk_12 = unk_70[unk_68->choice];
+    NetworkGame* g = networkGame;
+    NetworkGameSettings* s = &g->settings;
+    s->playerMask = networkLink->getPlayerMask();
+    s->mode = unk_58->choice;
+    s->environment = unk_64->choice;
+    s->difficulty = unk_70[unk_68->choice];
     Unk_027e0c00* o = data_027e0c00;
     func_ov003_0211bd18(o, unk_64->choice);
     func_ov003_0211bd08(o, unk_70[unk_68->choice]);
-    if (s->unk_0F == 1) {
-        s->unk_10 = unk_5C->choice + 1;
+    if (s->mode == 1) {
+        s->limit = unk_5C->choice + 1;
     } else {
-        s->unk_10 = unk_60->choice + 1;
+        s->limit = unk_60->choice + 1;
     }
     if (unk_6C->choice == 0) {
         func_ov003_0211bcf8(o, 0);
         func_ov003_0211bcc0(o, 5);
         for (int i = 0; i < 5; i++) {
             func_ov003_0211bca8(o, i, i);
-            s->unk_06[i] = i;
+            s->tracks[i] = i;
         }
     } else if (unk_6C->choice == 1) {
         func_ov003_0211bcf8(o, 1);
         func_ov003_0211bcc0(o, 5);
         for (int i = 0; i < 5; i++) {
             s32 r = data_020f35e0->unk_20.func_0205d2ac() & 0x7fff;
-            if (s->unk_12 == 6) {
+            if (s->difficulty == 6) {
                 SavedTracks* t = savedTracks;
                 s32 n = t->savedCount();
                 TrackInfo rec;
@@ -254,7 +254,7 @@ void NetworkGameSetupScreen::func_02116574() {
                 t->getInfo(r, &rec);
                 if (rec.func_020936dc()) {
                     func_ov003_0211bca8(o, i, r);
-                    s->unk_06[i] = r;
+                    s->tracks[i] = r;
                 } else {
                     i--;
                 }
@@ -268,7 +268,7 @@ void NetworkGameSetupScreen::func_02116574() {
                 }
                 if (!found) {
                     func_ov003_0211bca8(o, i, r);
-                    s->unk_06[i] = r;
+                    s->tracks[i] = r;
                 } else {
                     i--;
                 }
@@ -279,14 +279,14 @@ void NetworkGameSetupScreen::func_02116574() {
         goTo(0x45, 0, 0, 0, 1);
         return;
     }
-    g->func_0204006c();
+    g->sendSettings();
     goTo(0x5b, 2, 0, 0, 1);
 }
 
 void NetworkGameSetupScreen::func_021162f4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     Progression* g = progression;
     unk_8C = 0;
-    u8 net = data_020f3618->unk_B8;
+    u8 net = networkGame->downloadPlay;
     unk_68 = new ChoiceNode(FX32_CONST(128), s_ys[3], FX32_CONST(240), 4, 6, 0, FX32_CONST(128));
     unk_68->setLabelByName("HotseatDifficultyPrefix");
     if (!isDifficultyLocked(g, 1, 0)) {

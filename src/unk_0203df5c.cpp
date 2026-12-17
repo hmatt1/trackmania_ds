@@ -80,16 +80,18 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 }
 
-// 0x0203e19c reads data_020ffc5c through a function: a local loaded straight from the global gets another register.
-static inline Unk_020ffc5c* Unk_020ffc5c_get() {
-    return data_020ffc5c;
+// 0x0203e19c reads networkLink through a function: a local loaded straight from the global gets another register.
+static inline NetworkLink* Unk_020ffc5c_get() {
+    return networkLink;
 }
 
 // The object's .bss has these at 0x020f35e0, 0x020f35e4, 0x020f35e8, 0x020f35ec; the compiler puts globals in
 // the reverse of their order here, but the last one last.
 extern "C" {
 Unk_020f35e4 data_020f35e4;
-Unk_020f35ec* data_020f35ec;
+// EVIDENCE: the wireless layer (WirelessLayer, src/unk_0206472c.cpp, WM and MB calls), kept by Unk_020df4ec_T.
+//   Was data_020f35ec.
+WirelessLayerBase* wirelessLayer;
 Unk_020f35e0* data_020f35e0;
 Unk_020f35e8* data_020f35e8;
 }
@@ -160,13 +162,13 @@ void Unk_020f35e0::vf0() {
     if (raceSetup == 0) {
         raceSetup = new RaceSetup();
     }
-    if (data_020ffc5c == 0) {
-        data_020ffc5c = new Unk_020ffc5c();
+    if (networkLink == 0) {
+        networkLink = new NetworkLink();
     }
-    if (data_020f3618 == 0) {
-        data_020f3618 = new Unk_020f3618();
+    if (networkGame == 0) {
+        networkGame = new NetworkGame();
     }
-    data_020f35ec->vf8(0x80022a);
+    wirelessLayer->setGgid(0x80022a);
     inputDevice->setTouchMode(1, 1);
     stateMachine->setNextState(0);
 }
@@ -304,8 +306,8 @@ void Unk_020f35e0::func_0203e19c(BOOL show, int a, u8 b) {
         s1->animated = 0;
         s1->cell = 0;
         Visual2dSprite* s2 = 0;
-        Unk_020ffc5c* c = Unk_020ffc5c_get();
-        if (data_020f3618->unk_B7 != 0 && c->func_02095370() != 0) {
+        NetworkLink* c = Unk_020ffc5c_get();
+        if (networkGame->inNetworkGame != 0 && c->getLinkLevel() != 0) {
             s2 = new (spritePool) Visual2dSprite();
             s2->setCellsName(Visual2dSprite::H("FrontEnd/cell/loading"));
             s2->setCharsName(Visual2dSprite::H("FrontEnd/cell/loading"));
@@ -315,7 +317,7 @@ void Unk_020f35e0::func_0203e19c(BOOL show, int a, u8 b) {
             s2->screen = 0;
             s2->depth = 0;
             s2->unk_10 = 1;
-            s16 v = c->func_02095370() + 10;
+            s16 v = c->getLinkLevel() + 10;
             s2->animated = 0;
             s2->cell = v;
         }

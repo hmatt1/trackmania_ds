@@ -70,7 +70,7 @@ BOOL MultiCardPlayMenuScreen::onItemChosen(int i) {
     } else if (i == 0) {
         s->unk_5C = 2;
     }
-    data_020ffc5c->unk_00 = 0;
+    networkLink->unk_00 = 0;
     return TRUE;
 }
 

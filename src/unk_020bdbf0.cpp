@@ -361,22 +361,22 @@ static inline const char* Unk_020bdbf0_text(const char* name) {
     return func_0208a4a4(t, func_0208a4c8(t, name));
 }
 
-// The next player of a hot seat game (data_020f3618's unk_914, unk_928).
-static inline void Unk_020bdbf0_nextPlayer(Unk_020f3618* g) {
-    s32 n = g->unk_928 + 1;
+// The next player of a hot seat game (networkGame's tracks, trackIndex).
+static inline void Unk_020bdbf0_nextPlayer(NetworkGame* g) {
+    s32 n = g->trackIndex + 1;
     if (n >= 5) {
         n = 0;
     }
     if (raceSetup->difficulty == 6) {
         audioManager->unk_2C[1] = 1;
     }
-    g->unk_928 = n;
-    raceSetup->trackNumber = g->unk_914[n];
-    g->func_0204037c();
+    g->trackIndex = n;
+    raceSetup->trackNumber = g->tracks[n];
+    g->setupPlayerCars();
 }
 
-static inline void Unk_020bdbf0_wait(MenuScreen* self, Unk_020f3618* g) {
-    if (g->unk_B8 != 0) {
+static inline void Unk_020bdbf0_wait(MenuScreen* self, NetworkGame* g) {
+    if (g->downloadPlay != 0) {
         audioManager->unk_2C[1] = 1;
         self->goTo(61, 2, 1, 0, 1);
     } else {
@@ -390,12 +390,12 @@ static inline void Unk_020bdbf0_wait(MenuScreen* self, Unk_020f3618* g) {
 }
 
 static inline void Unk_020bdbf0_end(MenuScreen* self) {
-    if (!data_020ffc5c->func_02095484()) {
+    if (!networkLink->isConnected()) {
         audioManager->unk_2C[1] = 1;
-        Unk_020f3618* g = data_020f3618;
+        NetworkGame* g = networkGame;
         g->unk_B3 = 0;
-        g->unk_B8 = 0;
-        g->unk_B7 = 0;
+        g->downloadPlay = 0;
+        g->inNetworkGame = 0;
         self->goTo(60, 2, 1, 2, 1);
     }
 }
@@ -737,7 +737,7 @@ s32 RaceResultScreen::getNetworkMedal(s32 player) {
     std::sort(v.begin(), v.end());
     for (s32 i = 0; i < n; i++) {
         v[i].unk_04 = 3 - i;
-        if (v[i].unk_04 < 0 || v[i].unk_0C >= data_020f3618->func_02040064()) {
+        if (v[i].unk_04 < 0 || v[i].unk_0C >= networkGame->maxRaceTime()) {
             v[i].unk_04 = 0;
         }
     }
@@ -1265,9 +1265,9 @@ void HotSeatResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void HotSeatResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
-    Unk_020f3618* g = data_020f3618;
-    s32 n = g->unk_928;
-    if (n == 4 || g->unk_914[++n] == -1) {
+    NetworkGame* g = networkGame;
+    s32 n = g->trackIndex;
+    if (n == 4 || g->tracks[++n] == -1) {
         items->push_back(Unk_020bb9d0("HotSeatNext", 152, 2, 1));
     } else {
         items->push_back(Unk_020bb9d0("HotSeatNext", 41, 2, 1));
@@ -1280,14 +1280,14 @@ void HotSeatResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* 
 }
 
 BOOL HotSeatResultScreen::onItemChosen(u32 i) {
-    Unk_020f3618* g = data_020f3618;
-    s32 n = g->unk_928;
+    NetworkGame* g = networkGame;
+    s32 n = g->trackIndex;
     if (i == 0) {
         n++;
     }
-    g->unk_928 = n;
-    raceSetup->trackNumber = g->unk_914[n];
-    g->func_0204037c();
+    g->trackIndex = n;
+    raceSetup->trackNumber = g->tracks[n];
+    g->setupPlayerCars();
     return TRUE;
 }
 
@@ -1295,17 +1295,17 @@ BOOL HotSeatResultScreen::onItemChosen(u32 i) {
 
 NetworkNextRaceScreen::NetworkNextRaceScreen() : RaceResultScreen(0x32) {}
 void NetworkNextRaceScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
-    if (data_020ffc5c->func_02095580()) {
-        Unk_020f3618* g = data_020f3618;
+    if (networkLink->isHost()) {
+        NetworkGame* g = networkGame;
         s32 a = 39;
         if (raceSetup->difficulty == 6) {
             a = 62;
         }
-        s32 n = g->unk_928;
+        s32 n = g->trackIndex;
         s32 out = 0;
-        if (n == 4 || g->unk_914[++n] == -1 || g->func_0203ff90(&out)) {
+        if (n == 4 || g->tracks[++n] == -1 || g->getPointsWinner(&out)) {
             items->push_back(Unk_020bb9d0("NextRaceButton", 152, 2, 1));
-        } else if (g->unk_B8 != 0) {
+        } else if (g->downloadPlay != 0) {
             items->push_back(Unk_020bb9d0("NextRaceButton", 61, 2, 1));
         } else {
             items->push_back(Unk_020bb9d0("NextRaceButton", a, 2, 1));
@@ -1324,9 +1324,9 @@ static inline int Unk_020bdbf0_players(PlayerManager* p) {
     return p->players.size();
 }
 
-static inline BOOL Unk_020bdbf0_isIdle(Unk_020f3618* g) {
+static inline BOOL Unk_020bdbf0_isIdle(NetworkGame* g) {
     BOOL r = TRUE;
-    u8 s = g->unk_8DC.unk_0F;
+    u8 s = g->settings.mode;
     if (s != 0 && s != 2) {
         r = FALSE;
     }
@@ -1335,7 +1335,7 @@ static inline BOOL Unk_020bdbf0_isIdle(Unk_020f3618* g) {
 
 void NetworkNextRaceScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     RaceResultScreen::makeMenus(a, b);
-    if (!data_020ffc5c->func_02095580()) {
+    if (!networkLink->isHost()) {
         clientText = makeTextByName(uiFactory, "NetClientResult", 0x80000, 0x5a000, 1, 1, 0, 0xfc000);
         b.ptr->addNode(func_0208f868(clientText.ptr));
         if (unk_24 != 0) {
@@ -1345,11 +1345,11 @@ void NetworkNextRaceScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     if (unk_28 != 0) {
         unk_28->setVisible(0);
     }
-    Unk_020f3618* g = data_020f3618;
+    NetworkGame* g = networkGame;
     if (Unk_020bdbf0_isIdle(g)) {
         s32 out = -2;
-        if (g->func_0203ff90(&out)) {
-            addWinnerText(a, out < 0, out >= 0 ? g->func_02041104(out)->unk_00 : "");
+        if (g->getPointsWinner(&out)) {
+            addWinnerText(a, out < 0, out >= 0 ? g->getPlayerName(out)->unk_00 : "");
         }
     }
 }
@@ -1359,22 +1359,22 @@ void NetworkNextRaceScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void NetworkNextRaceScreen::update(int arg) {
-    Unk_020f3618* g = data_020f3618;
-    g->func_02040f70(arg);
+    NetworkGame* g = networkGame;
+    g->receiveMessages(arg);
     updateRace(raceTrack, arg);
-    g->func_02040f28(arg);
+    g->sendUpdate(arg);
     MenuScreen::update(arg);
 }
 
 void NetworkNextRaceScreen::updateScreen(int arg) {
     MenuScreen::updateScreen(arg);
-    if (!data_020ffc5c->func_02095580()) {
-        Unk_020f3618* g = data_020f3618;
-        if (g->unk_14[0].unk_18 & 0x80000000) {
+    if (!networkLink->isHost()) {
+        NetworkGame* g = networkGame;
+        if (g->playerStates[0].unk_18 & 0x80000000) {
             Unk_020bdbf0_nextPlayer(g);
             Unk_020bdbf0_wait(this, g);
-        } else if (g->unk_14[0].unk_18 & 0x40000000) {
-            if (data_020f35ec->vf6()) {
+        } else if (g->playerStates[0].unk_18 & 0x40000000) {
+            if (wirelessLayer->isMultiBootChild()) {
                 goTo(63, 2, 1, 2, 1);
             } else {
                 goTo(5, 2, 1, 2, 1);
@@ -1385,12 +1385,12 @@ void NetworkNextRaceScreen::updateScreen(int arg) {
 }
 
 BOOL NetworkNextRaceScreen::onItemChosen(u32 i) {
-    Unk_020f3618* g = data_020f3618;
+    NetworkGame* g = networkGame;
     if (i == 1) {
         g->func_020400b4();
     } else {
         g->func_020400a8();
-        Unk_020bdbf0_nextPlayer(data_020f3618);
+        Unk_020bdbf0_nextPlayer(networkGame);
     }
     return TRUE;
 }
@@ -1419,20 +1419,20 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         ys.y = ys.x += 0x8000;
         step = 0x16000;
     }
-    Unk_020f3618* g = data_020f3618;
+    NetworkGame* g = networkGame;
     BOOL idle = Unk_020bdbf0_isIdle(g);
     if (idle) {
         pos.x -= 0x46000;
         for (s32 i = 0; i < n; i++) {
             s32 points[4] = {0, 4, 6, 10};
-            s32 cur = g->unk_92C[i];
-            g->unk_92C[i] = cur + points[getNetworkMedal(i)];
+            s32 cur = g->points[i];
+            g->points[i] = cur + points[getNetworkMedal(i)];
         }
     }
     std::vector<Unk_020bdbf0_Rank> v(n);
     for (s32 i = 0; i < n; i++) {
         v[i].unk_10 = !idle;
-        v[i].unk_00 = g->unk_92C[i];
+        v[i].unk_00 = g->points[i];
         v[i].unk_08 = i;
         v[i].unk_0C = Unk_020bdbf0_hud(raceHud)->getBestTime(i);
         if (v[i].unk_0C == 0) {
@@ -1445,12 +1445,12 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         s32 time = Unk_020bdbf0_hud(raceHud)->getBestTime(player);
         times[k].createSprites(pos, 1, 0, 0, 0, 1);
         times[k].setTime(time);
-        if (time == 0 || time >= g->func_02040064()) {
+        if (time == 0 || time >= g->maxRaceTime()) {
             times[k].setDashes(1);
         }
         if (idle) {
             char buf[64];
-            func_0208a388(buf, g->func_02041104(player)->unk_00);
+            func_0208a388(buf, g->getPlayerName(player)->unk_00);
             u32 len = func_0208a390(buf);
             char* p = buf + len;
             while (getTextWidth(getFont(uiFactory, 0).ptr, buf) > 0x42000) {
@@ -1462,12 +1462,12 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
                 *p = 0;
             }
             nameTexts[k] = makeText(m, buf, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
-            s32 points = g->unk_92C[player];
+            s32 points = g->points[player];
             func_0208a344(buf, sizeof(buf), Unk_020bdbf0_text("PointsResult"), points);
             pointsTexts[k] = makeText(m, buf, 0xf2000, ys.y, 0, 2, 0, 0xfc000);
             b.ptr->addNode(func_0208f868(pointsTexts[k].ptr));
         } else {
-            nameTexts[k] = makeText(m, g->func_02041104(player)->unk_00, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
+            nameTexts[k] = makeText(m, g->getPlayerName(player)->unk_00, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
         }
         nameTexts[k].ptr->setPaletteOffset(player == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
         b.ptr->addNode(func_0208f868(nameTexts[k].ptr));
@@ -1477,8 +1477,8 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
     if (idle) {
         s32 out = -2;
-        if (g->func_0203ff90(&out)) {
-            addWinnerText(a, out < 0, out >= 0 ? g->func_02041104(out)->unk_00 : "");
+        if (g->getPointsWinner(&out)) {
+            addWinnerText(a, out < 0, out >= 0 ? g->getPlayerName(out)->unk_00 : "");
         }
     }
     Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
@@ -1490,7 +1490,7 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     } else {
         rec->func_020cb9ac();
     }
-    if (!data_020ffc5c->func_02095580()) {
+    if (!networkLink->isHost()) {
         if (unk_24 != 0) {
             unk_24->setVisible(0);
         }
@@ -1508,17 +1508,17 @@ void NetworkRaceResultScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void NetworkRaceResultScreen::update(int arg) {
-    Unk_020f3618* g = data_020f3618;
-    g->func_02040f70(arg);
+    NetworkGame* g = networkGame;
+    g->receiveMessages(arg);
     updateRace(raceTrack, arg);
-    g->func_02040f28(arg);
+    g->sendUpdate(arg);
     MenuScreen::update(arg);
 }
 
 void NetworkRaceResultScreen::updateScreen(int arg) {
     MenuScreen::updateScreen(arg);
-    if (!data_020ffc5c->func_02095580()) {
-        if (data_020f3618->unk_14[0].unk_18 & 0x20000000) {
+    if (!networkLink->isHost()) {
+        if (networkGame->playerStates[0].unk_18 & 0x20000000) {
             checkMatchWon();
         }
     }
@@ -1526,23 +1526,23 @@ void NetworkRaceResultScreen::updateScreen(int arg) {
 }
 
 void NetworkRaceResultScreen::onConfirmNoItem() {
-    data_020f3618->func_0204009c();
+    networkGame->confirmResults();
     checkMatchWon();
 }
 
 void NetworkRaceResultScreen::checkMatchWon() {
-    Unk_020f3618* g = data_020f3618;
-    Unk_020f3618_8DC* e = &g->unk_8DC;
-    if (e->unk_0F == 0) {
-        s32 need = e->unk_10 * 10;
+    NetworkGame* g = networkGame;
+    NetworkGameSettings* e = &g->settings;
+    if (e->mode == 0) {
+        s32 need = e->limit * 10;
         BOOL found = FALSE;
         for (int i = 0; i < Unk_020bdbf0_players(playerManager); i++) {
-            if (g->unk_92C[i] >= need) {
+            if (g->points[i] >= need) {
                 found = TRUE;
             }
         }
         if (found) {
-            g->func_02040044();
+            g->clearPoints();
             goTo(50, 0, 0, 0, 1);
         } else {
             Unk_020bdbf0_wait(this, g);

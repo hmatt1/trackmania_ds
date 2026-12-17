@@ -1,4 +1,4 @@
-// Unk_020f3618 (data_020f3618): the network game's state. src/unk_0203ff90.cpp has its functions and says what its
+// NetworkGame (networkGame): the network game's state. src/unk_0203ff90.cpp has its functions and says what its
 // fields hold.
 #ifndef UNK_0203FF90_H
 #define UNK_0203FF90_H
@@ -13,64 +13,81 @@
 struct Unk_027e0bb4_Elem;
 
 // A player's two direction vectors, packed to 16 bits a component.
-struct Unk_020f3618_14_0C {
+// EVIDENCE: sendStates/storePlayerState pack the player's car matrix rows (x, y, z of two vectors, the low 16 bits
+//   each, two to a word) into it; networkPlayerReceiveState unpacks them. Was Unk_020f3618_14_0C.
+struct PackedDirections {
     u32 unk_00;
     u32 unk_04;
     u32 unk_08;
 };
 
 // A player's state as sent in messages 4 and 5.
-struct Unk_020f3618_14 {
+// EVIDENCE: the position, the PackedDirections and flags of a player's car, as sendStates sends it (message 4, or
+//   the four in message 5) and the handlers store it in NetworkGame::playerStates. Was Unk_020f3618_14.
+struct PackedPlayerState {
     fx32 unk_00;  // position
     fx32 unk_04;
     fx32 unk_08;
-    Unk_020f3618_14_0C unk_0C;
+    PackedDirections unk_0C;
     u32 unk_18;  // flags
     u16 unk_1C;
-    Unk_020f3618_14() : unk_18(0), unk_1C(0) {}
+    PackedPlayerState() : unk_18(0), unk_1C(0) {}
 };
 
 // A player's name: up to 10 characters (cleared by 0x02041114), in 12 bytes.
-struct Unk_020f3618_00 {
+// EVIDENCE: NetworkGame::names' element; setPlayerName copies a profile name in, "NetErrorLeft" and the HUD show
+//   it. Was Unk_020f3618_00.
+struct NetworkPlayerName {
     char unk_00[12];
 };
 
-struct Unk_020f3618_8DC {
-    s32 unk_00;
-    u16 unk_04;
-    s8 unk_06[9];
-    u8 unk_0F;
-    u8 unk_10;
-    u8 unk_11;
-    u8 unk_12;
+// EVIDENCE: the network game's settings, which the host sends to the other players as message 2 (sendSettings;
+//   HostSettingsWaitScreen (src/unk_ov003_02109098.cpp) copies a received one here). NetworkGameSetupScreen (screen 0x37) fills
+//   it from its "HotseatGameModePrefix", "HotseatTimeLimitPrefix"/"NetPoints", "HotseatEnvironmentPrefix",
+//   difficulty and "HotseatOrderPrefix" choices; setupRace and NetworkRace::enter read it. Was Unk_020f3618_8DC.
+struct NetworkGameSettings {
+    s32 type;  // EVIDENCE: the message type, 2 (the constructor; the struct is sent whole). Was unk_00.
+    u16 playerMask;  // EVIDENCE: networkLink->getPlayerMask() when the host chose; setupRace adds those players. Was unk_04.
+    s8 tracks[9];  // EVIDENCE: the chosen tracks in order (sorted, random or selected; -1 none), into the menu state's list. Was unk_06.
+    u8 mode;  // EVIDENCE: the game mode choice: 0 "NetRoundMode", 1 "HotseatGameModeTimeAttack", 2 "NetChampMode". Was unk_0F.
+    u8 limit;  // EVIDENCE: time attack: the time limit choice + 1 (minutes: NetworkRace sets timeLeft to limit * 60 s); else the points choice + 1 ("NetPoints10".., getPointsWinner needs limit * 10). Was unk_10.
+    u8 environment;  // EVIDENCE: the "HotseatEnvironmentPrefix" choice; setupRace sets raceSetup->environment to it. Was unk_11.
+    u8 difficulty;  // EVIDENCE: the difficulty choice; setupRace sets raceSetup->difficulty (6: saved tracks). Was unk_12.
     u8 unk_13;
 };
 
-struct Unk_020f3618;
-typedef BOOL (Unk_020f3618::*Unk_020f3618_Handler)(void* msg, u32 from);
+struct NetworkGame;
+// EVIDENCE: the type of NetworkGame::handlers' entries (onPlayerState, onAllStates, ...), each called with a
+//   received message and its sender. Was Unk_020f3618_Handler.
+typedef BOOL (NetworkGame::*NetworkMessageHandler)(void* msg, u32 from);
 
-struct Unk_020f3618 {
-    std::vector<Unk_020f3618_00> unk_00;
-    u32 unk_0C;  // this player's index
-    u32 unk_10;
-    Unk_020f3618_14 unk_14[4];
-    u8 unk_94;
-    u8 unk_95;
-    std::vector<Unk_020f3618_Handler> unk_98;
-    Unk_02041ab0 unk_A4;
+// EVIDENCE: the network game's state (README "src/unk_0203ff90.cpp ..."): the players' names ("NetErrorLeft" shows
+//   one), the four players' last states sent and received as messages 4 and 5 over networkLink, the host's settings
+//   (message 2), the chosen tracks and the points; NetworkRace (state 0x27) runs receiveMessages/sendUpdate around
+//   updateRace each frame; the lobby (NetworkLobbyScreen) sets inNetworkGame and downloadPlay. Made by
+//   Unk_020f35e0::vf0. Was Unk_020f3618.
+struct NetworkGame {
+    std::vector<NetworkPlayerName> names;  // EVIDENCE: getPlayerName/setPlayerName; the HUD and result screens show them. Was unk_00.
+    u32 localPlayer;  // EVIDENCE: this console's player index (getLocalPlayer; the lobby sets it from wirelessLayer->getLocalPlayer()). Was unk_0C.
+    u32 frameCount;  // EVIDENCE: sendUpdate adds the frames; its low byte goes into each sent state's flags. Was unk_10.
+    PackedPlayerState playerStates[4];  // EVIDENCE: each player's last state, sent (message 4/5) and received. Was unk_14.
+    u8 playerMask;  // EVIDENCE: the connected players: the host's networkLink->getPlayerMask(), sent to the others in message 5; checkPlayersLeft compares it. Was unk_94.
+    u8 updatedMask;  // EVIDENCE: the players whose state was stored or received since the last send; message 5 carries it and receivers take only those. Was unk_95.
+    std::vector<NetworkMessageHandler> handlers;  // EVIDENCE: a member function per message type (4, 5, 0x10), called by receiveMessages. Was unk_98.
+    NetworkBarriers barriers;  // EVIDENCE: the NetworkBarrier table (startSync/isSynced use number 6). Was unk_A4.
     u8 unk_B0;
-    u8 unk_B1;
+    u8 paused;  // EVIDENCE: set by pause (PauseScreen opening in a network race), cleared by resume; sent as state flag 0x40000. Was unk_B1.
     u8 unk_B2;
     u8 unk_B3;
-    u8 unk_B4;
+    u8 anyPaused;  // EVIDENCE: a player's pause flag is on (host: own or any player's in pausedMask; others: the host's); NetworkRace then goes to the pause state 80. Was unk_B4.
     u8 unk_B5;
     u8 unk_B6;
-    u8 unk_B7;
-    u8 unk_B8;
-    u16 unk_BA;
+    u8 inNetworkGame;  // EVIDENCE: set by the lobby (screen 0x35) when the game starts, cleared on leaving or on a network error; tested by ~10 files for network-race behaviour. Was unk_B7.
+    u8 downloadPlay;  // EVIDENCE: the lobby's Download Play flag (NetworkLobbyScreen::unk_176 "dlPlay"); Desert and Rally are offered only while clear; setupRace then goes to the file transfer state 0x3d. Was unk_B8.
+    u16 pausedMask;  // EVIDENCE: a bit per player whose received state has the pause flag 0x40000. Was unk_BA.
     u16 unk_BC;
     u16 unk_BE;
-    u16 unk_C0;
+    u16 remotePlayerMask;  // EVIDENCE: setupRace sets a bit for each other player it adds to raceSetup; only those players' received states are applied and updated. Was unk_C0.
     u8 unk_C2;
     u8 unk_C3;
     u8 unk_C4;
@@ -78,47 +95,79 @@ struct Unk_020f3618 {
     u8 unk_C6;
     u8 unk_C7;
     u8 unk_C8[0x10];
-    u8 unk_D8[0x8d8 - 0xd8];  // passed to parseInfo by func_0204037c
+    u8 trackData[0x8d8 - 0xd8];  // EVIDENCE: the host's saved track, sent to the others in 0x100-byte pieces (src/unk_02098398.cpp); setupPlayerCars parses it with savedTracks->parseInfo. Was unk_D8.
     s32 unk_8D8;
-    Unk_020f3618_8DC unk_8DC;
-    u32 unk_8F0[4];
+    NetworkGameSettings settings;  // EVIDENCE: see NetworkGameSettings. Was unk_8DC.
+    u32 playerCars[4];  // EVIDENCE: a car per environment for each player, a byte each (shift 0, 8, 16 by environment), passed to raceSetupAddPlayer/raceSetupSetPlayerCar. Was unk_8F0.
     u8 unk_900[0xc];
     s32 unk_90C;
     u8 unk_910;
-    s32 unk_914[5];
-    s32 unk_928;
-    s32 unk_92C[4];
+    s32 tracks[5];  // EVIDENCE: the game's tracks (StartRaceState, screen 0x5b, copies the menu state's chosen ones in, -1 past the count); setupRace races tracks[trackIndex]. Was unk_914.
+    s32 trackIndex;  // EVIDENCE: the track being raced (setupRace: raceSetup->trackNumber = tracks[trackIndex]; the result screens count it up, wrapping at 5). Was unk_928.
+    s32 points[4];  // EVIDENCE: each player's points; getPointsWinner compares them with settings.limit * 10, the HUD shows the local player's. Was unk_92C.
 
-    Unk_020f3618();
-    BOOL func_0203ff90(s32* out);
-    void func_02040044();
-    s32 func_02040064();
-    void func_0204006c();
-    void func_0204009c();
+    NetworkGame();
+    // EVIDENCE: the player whose points reached settings.limit * 10 first (-1 for a tie), in the modes 0 and 2;
+    //   the result screens show it as the winner. Was func_0203ff90.
+    BOOL getPointsWinner(s32* out);
+    void clearPoints();  // EVIDENCE: points[] = 0 (a new match after a winner). Was func_02040044.
+    // EVIDENCE: a constant 0x258000; a finish time at or above it counts as none (HUD best times, results) and
+    //   NetworkRace retires the player when raceHud->raceTime reaches it. Was func_02040064.
+    s32 maxRaceTime();
+    void sendSettings();  // EVIDENCE: networkLink->send(&settings) (message 2); NetworkGameSetupScreen calls it. Was func_0204006c.
+    // EVIDENCE: NetworkRaceResultScreen::onConfirmNoItem: sets the flag the host's state carries as 0x20000000,
+    //   on which the others' result screens go on (checkMatchWon). Was func_0204009c.
+    void confirmResults();
+    // NOTE: sets unk_C6 (state flag 0x80000000), NetworkNextRaceScreen's item other than 1.
     void func_020400a8();
+    // NOTE: sets unk_C5 (state flag 0x40000000), NetworkNextRaceScreen's item 1.
     void func_020400b4();
+    // NOTE: unk_B6 = every connected player's unk_AD is set; on the host unk_B5 = every racing player has a time.
     void func_020400c0();
+    // NOTE: the handler of message 0x10: a player's state as message 4, also counting unk_90C (isSynced on the
+    //   second backend waits for 8 of them).
     BOOL func_020401ac(void* msg, u32 from);
-    void func_02040250();
-    void func_0204037c();
-    void func_020404ac(BOOL a);
-    u8 func_020406c0();
-    void func_02040708();
-    BOOL func_0204071c(void* msg, u32 from);
-    BOOL func_020407dc(void* msg, u32 from);
-    void func_020408d8(u32 i, Unk_027e0bb4_Elem* p);
-    void func_02040b5c(u32 n);
-    void func_02040f28(u32 n);
-    void func_02040f70(u32 n);
-    void func_020410d0();
-    void func_020410e4();
-    u32 func_020410f4();
-    void func_020410fc(u32 a);
-    Unk_020f3618_00* func_02041104(int i);
-    void func_02041114(int i, const char* name);
-    void func_02041170();
+    // EVIDENCE: a player gone from playerMask shows "NetErrorLeft" with their name (on the HUD's messages), or
+    //   ends the link when no longer connected. Was func_02040250.
+    void checkPlayersLeft();
+    // EVIDENCE: raceSetupSetPlayerCar for each player from playerCars (the track's environment; saved tracks from
+    //   trackData or savedTracks). Was func_0204037c.
+    void setupPlayerCars();
+    // EVIDENCE: fills raceSetup (mode 2, settings' difficulty/environment, tracks[trackIndex], raceSetupAddPlayer
+    //   per player) and goes to the race (state 0x27) or a transfer first (0x3d Download Play, 0x3e saved track);
+    //   StartRaceState calls it with networkLink->isHost(). Was func_020404ac.
+    void setupRace(BOOL a);
+    u8 isSynced();  // EVIDENCE: barrier 6 passed (or 8 messages 0x10 on the second backend); NetworkRace starts the countdown then. Was func_020406c0.
+    void startSync();  // EVIDENCE: barriers.start(6); NetworkRace::enter. Was func_02040708.
+    // EVIDENCE: the handler of message 4: one player's PackedPlayerState, to networkPlayerReceiveState and
+    //   playerStates[from]; its pause flag into pausedMask. Was func_0204071c.
+    BOOL onPlayerState(void* msg, u32 from);
+    // EVIDENCE: the handler of message 5 (from the host): every updated player's state and playerMask. Was
+    //   func_020407dc.
+    BOOL onAllStates(void* msg, u32 from);
+    // EVIDENCE: packs player i's car matrix, speed and flags into playerStates[i] (the host does it for all). Was
+    //   func_020408d8.
+    void storePlayerState(u32 i, Unk_027e0bb4_Elem* p);
+    // EVIDENCE: the host sends every player's state as message 5, the others their own as message 4
+    //   (networkLink->send); then updates anyPaused. Was func_02040b5c.
+    void sendStates(u32 n);
+    // EVIDENCE: after updateRace each frame (NetworkRace, NetworkRaceResultScreen): counts frameCount and, on the
+    //   wireless backend, sendStates. Was func_02040f28.
+    void sendUpdate(u32 n);
+    // EVIDENCE: before updateRace each frame: networkLink->receive until empty, to handlers[type] or barriers; then
+    //   networkPlayerUpdate for the remote players. Was func_02040f70.
+    void receiveMessages(u32 n);
+    void resume();  // EVIDENCE: clears paused; PauseScreen::ready when leaving the pause. Was func_020410d0.
+    void pause();  // EVIDENCE: sets paused; PauseScreen::makeItems in a network race. Was func_020410e4.
+    u32 getLocalPlayer();  // EVIDENCE: returns localPlayer. Was func_020410f4.
+    void setLocalPlayer(u32 a);  // EVIDENCE: the lobby passes wirelessLayer->getLocalPlayer() (0 for the host). Was func_020410fc.
+    NetworkPlayerName* getPlayerName(int i);  // EVIDENCE: &names[i]. Was func_02041104.
+    void setPlayerName(int i, const char* name);  // EVIDENCE: clears names[i] and copies the name. Was func_02041114.
+    // EVIDENCE: drains the queued messages, resets the states, handlers (4, 5, 0x10), flags and barrier 6;
+    //   NetworkRace::enter calls it at the start of a race. Was func_02041170.
+    void reset();
 };
 
-extern "C" Unk_020f3618* data_020f3618;
+extern "C" NetworkGame* networkGame;
 
 #endif

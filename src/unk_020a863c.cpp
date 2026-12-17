@@ -96,7 +96,7 @@ struct VehicleConfig {
     CarParams defaultCarParams;              // EVIDENCE: getCarParams' answer for an unknown name. Was unk_28.
     std::vector<CarPhysics*> cars;         // EVIDENCE: createCar's objects; updateCars walks it. Was unk_174.
     SurfaceParams surfaceParams[12];         // EVIDENCE: "surfaceParams" by SurfaceType. Was unk_180.
-    u8 overrideElasticity;   // EVIDENCE: set in a network race (data_020f3618->unk_B7). Was unk_2A0.
+    u8 overrideElasticity;   // EVIDENCE: set in a network race (networkGame->inNetworkGame). Was unk_2A0.
     s32 elasticityOverride;  // EVIDENCE: every car's CollisionElasticity then (205). Was unk_2A4.
     u8 unk_2A8;  // NOTE: while set, updateCars updates no car; nothing in this unit sets it.
     std::vector<Unk_020ffca8_2AC> unk_2AC;
@@ -159,7 +159,7 @@ VehicleConfig::VehicleConfig() : overrideElasticity(0), elasticityOverride(0), u
     defaultCarParams.frontRadius = 1;
     defaultCarParams.rearRadius = 1;
     cars.reserve(8);
-    if (data_020f3618->unk_B7 != 0) {
+    if (networkGame->inNetworkGame != 0) {
         overrideElasticity = 1;
         elasticityOverride = 205;
     }

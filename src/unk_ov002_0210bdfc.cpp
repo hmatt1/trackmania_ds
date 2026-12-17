@@ -602,19 +602,19 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         layer->func_02057ba4(fineSmokeVisuals[i]);
     }
 
-    Unk_020f3618* net = data_020f3618;
+    NetworkGame* net = networkGame;
     Unk_ov002_0210bddc_Save* save = saveTables;
     Unk_ov002_0210bddc_SaveEntry* entry = save->unk_04[save->unk_02 * 3].unk_00;
-    if (net->unk_B7 && entry->unk_22 && net->func_020410f4() != playerId(player) &&
+    if (net->inNetworkGame && entry->unk_22 && net->getLocalPlayer() != playerId(player) &&
         (net->unk_BE & (1 << playerId(player)))) {
-        nameText = new PlayerNameText((const u8*)net->func_02041104(((Unk_027e0bb4_Elem*)player)->unk_50), 0x3e - ((Unk_027e0bb4_Elem*)player)->unk_50);
+        nameText = new PlayerNameText((const u8*)net->getPlayerName(((Unk_027e0bb4_Elem*)player)->unk_50), 0x3e - ((Unk_027e0bb4_Elem*)player)->unk_50);
         nameTextVisual = new elVisualParticle();
         setSys(nameTextVisual, nameText);
         visualParticleSetTexture(nameTextVisual, NameId<GraphicsNames>("network/font"));
         *(Vec*)&nameTextVisual->scaleX = Vec(0x3b85, 0x3b85, 0x3b85);
         nameTextVisual->unk_10 = 0;
         layer->func_02057ba4(nameTextVisual);
-        nameBacking = new PlayerNameBacking((const u8*)net->func_02041104(((Unk_027e0bb4_Elem*)player)->unk_50), 0x34 - ((Unk_027e0bb4_Elem*)player)->unk_50);
+        nameBacking = new PlayerNameBacking((const u8*)net->getPlayerName(((Unk_027e0bb4_Elem*)player)->unk_50), 0x34 - ((Unk_027e0bb4_Elem*)player)->unk_50);
         nameBackingVisual = new elVisualParticle();
         setSys(nameBackingVisual, nameBacking);
         visualParticleSetTexture(nameBackingVisual, NameId<GraphicsNames>("hud/backing"));

@@ -155,8 +155,8 @@ void Unk_02093408::vf0() {
     if (vehicleAndTrackNames == 0) {
         vehicleAndTrackNames = new VehicleAndTrackNames();
     }
-    data_020ffc5c->func_020953c0(0);
-    data_020f3618->unk_B7 = 0;
+    networkLink->end(0);
+    networkGame->inNetworkGame = 0;
 }
 
 void Unk_02093408::vf1() {

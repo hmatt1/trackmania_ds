@@ -1,11 +1,12 @@
 // 0x0206472c..0x02068b48 (.text), .data 0x020def34..(vtables, the size tables, the strings), .bss 0x020f57c0..0x020fbde8:
 // one translation unit, Thumb.
 //
-// The object behind data_020f35ec: the game's wireless layer (WM and multiboot, parent and child, as NitroSDK's
-// wireless helper demo code does it, made a class). Unk_020df4ec_T keeps data_020f35ec pointing at it, the
-// interface Unk_020f35ec has the slots the game calls, and Unk_020def3c is the class; s_instance (data_020f57c0)
+// The object behind wirelessLayer: the game's wireless layer (WM and multiboot, parent and child, as NitroSDK's
+// wireless helper demo code does it, made a class). Unk_020df4ec_T keeps wirelessLayer pointing at it, the
+// interface WirelessLayerBase has the slots the game calls, and WirelessLayer is the class; s_instance (data_020f57c0)
 // is the same object for the WM callbacks.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names are placeholders (an address, a vtable slot or an offset) except the batch-19 names, whose evidence is at
+// their declarations here and in src/unk_020f35ec.h.
 #include <nitro.h>
 #include <nitro/mb.h>
 #include <string.h>
@@ -166,7 +167,10 @@ struct Unk_0206472c_Parent {
     char unk_CC[12];
 };
 
-struct Unk_020def3c : Unk_020f35ec {
+// EVIDENCE: the game's wireless layer: WM parent/child and MB (Download Play) parent/child through NitroSDK (WM_Initialize,
+//   WM_StartParent, WM_StartScan, WM_StartConnectEx, WM_StartMPEx, MB_Init, MB_Fake*), behind wirelessLayer; NitroMain
+//   creates it (createWirelessLayer) and runs update every frame. Was Unk_020def3c.
+struct WirelessLayer : WirelessLayerBase {
     void* unk_04;
     s32 unk_08;
     void* (*unk_0C)(u32 size, void* p);
@@ -243,31 +247,31 @@ struct Unk_020def3c : Unk_020f35ec {
     s32 unk_1114;
     void* unk_1118;
 
-    static Unk_020def3c* s_instance;
+    static WirelessLayer* s_instance;
 
-    Unk_020def3c();
+    WirelessLayer();
     // REVISIT: the order of these declarations is only for the function order. The 16 small overriders below are
     // defined `inline` (after the class), and the destructor and vf44..vf49 in the class, so all of them are the
-    // vtable's copies, which come out in the order the class body declares them (not slot order): vf2 .. vf9,
+    // vtable's copies, which come out in the order the class body declares them (not slot order): vf2 .. getGgid,
     // D1, vf44..vf49, D0, as at 0x0206472c..0x02064a88. An overrider's slot comes from the interface, so the
     // declaration order does not change the vtable.
     virtual BOOL vf2();
     virtual BOOL vf3();
     virtual BOOL vf4();
-    virtual BOOL vf13(u32 flags, int size, const char* name, const void* data, u32 dataSize);
-    virtual BOOL vf14(u32 flags, int size, const char* name, const void* data, u32 dataSize);
-    virtual BOOL vf15();
-    virtual BOOL vf16();
+    virtual BOOL startParent(u32 flags, int size, const char* name, const void* data, u32 dataSize);
+    virtual BOOL startChild(u32 flags, int size, const char* name, const void* data, u32 dataSize);
+    virtual BOOL isParent();
+    virtual BOOL isChild();
     virtual s32 vf22();
     virtual u32 vf31();
     virtual u32 vf32();
     virtual u32 vf33();
     virtual BOOL vf38();
-    virtual u8 vf41();
-    virtual u32 vf34();
+    virtual u8 getLocalPlayer();
+    virtual u32 getPlayerMask();
     virtual u8 vf43();
-    virtual u32 vf9();
-    virtual ~Unk_020def3c() {
+    virtual u32 getGgid();
+    virtual ~WirelessLayer() {
             while (unk_EE8.unk_04 != 0) {
             if (unk_EE8.unk_04 != 0) {
                 if (unk_EE8.unk_0C == -1) {
@@ -295,31 +299,31 @@ struct Unk_020def3c : Unk_020f35ec {
         delete[] unk_EE8.unk_10.unk_08;
     }
     virtual BOOL vf5();
-    virtual BOOL vf6();
-    virtual u32 vf7(u32 max, u32 parentSize, u32 childSize);
-    virtual void vf8(u32 ggid);
-    virtual void vf10(const char* name, const char* intro);
-    virtual void vf11(const u16* name, const u16* intro);
-    virtual BOOL vf12(const char* path);
-    virtual u32 vf17();
-    virtual void vf18();
-    virtual int vf19(const void* data, u16 size, int a);
-    virtual void* vf20(u32* aid);
-    virtual void vf21();
+    virtual BOOL isMultiBootChild();
+    virtual u32 setCustomCommSize(u32 max, u32 parentSize, u32 childSize);
+    virtual void setGgid(u32 ggid);
+    virtual void setDownloadGameInfo(const char* name, const char* intro);
+    virtual void setDownloadGameInfoW(const u16* name, const u16* intro);
+    virtual BOOL setDownloadRomPath(const char* path);
+    virtual u32 getState();
+    virtual void end();
+    virtual int send(const void* data, u16 size, int a);
+    virtual void* receive(u32* aid);
+    virtual void releaseReceived();
     virtual BOOL vf23();
     virtual BOOL vf24();
     virtual BOOL vf25();
     virtual void vf26();
     virtual void vf27();
     virtual BOOL vf28(u32 i);
-    virtual BOOL vf29();
-    virtual s32 vf30();
-    virtual BOOL vf35(int i, char* buf, u32 size);
-    virtual u32 vf36(int i, void* buf, u32 size);
-    virtual BOOL vf37(int i);
-    virtual int vf39();
-    virtual u32 vf40();
-    virtual void vf42(u32 v);
+    virtual BOOL hasLinkLevel();
+    virtual s32 getLinkLevel();
+    virtual BOOL getParentName(int i, char* buf, u32 size);
+    virtual u32 getParentUserData(int i, void* buf, u32 size);
+    virtual BOOL selectParent(int i);
+    virtual int getOtherPlayerCount();
+    virtual u32 takeDisconnectedMask();
+    virtual void updateGameInfo(u32 v);
     virtual void vf44() {}
     virtual void vf45() {}
     virtual void vf46() {}
@@ -358,9 +362,11 @@ struct Unk_020def3c : Unk_020f35ec {
     void func_02067550(WMMeasureChannelCallback* cb);
     void func_0206765c(WMStartParentCallback* cb);
     void func_0206788c(WMStartMPCallback* cb);
-    void func_02067a7c();
+    // EVIDENCE: the per-frame state machine (by mode: parent, child, Download Play child), then WM_GetLinkLevel();
+    //   NitroMain's loop and the sleep callback call it. Was func_02067a7c.
+    void update();
     void func_02067bd0(u32 flags, const char* name, const void* data, u32 dataSize);
-    BOOL func_02067da4(u32 dma);
+    BOOL setDmaNo(u32 dma);  // EVIDENCE: keeps the DMA channel (0..3) WM_Initialize is given; NitroMain passes 0. Was func_02067da4.
     void func_02068134(WMPortRecvCallback* cb);
     void func_02068274(WMPortRecvCallback* cb);
     BOOL func_02068660(const void* data, u16 size, u16 dest);
@@ -382,7 +388,7 @@ struct Unk_020f58a0 {
     u8 unk_1D[0x43];
 };
 
-Unk_020def3c* Unk_020def3c::s_instance;
+WirelessLayer* WirelessLayer::s_instance;
 Unk_020f57e0 data_020f57e0 ATTRIBUTE_ALIGN(32);
 WMScanParam data_020f5800 ATTRIBUTE_ALIGN(32);
 MBGameRegistry data_020f5820 ATTRIBUTE_ALIGN(32);
@@ -415,8 +421,8 @@ u8 data_020f76a0[WM_SYSTEM_BUF_SIZE] ATTRIBUTE_ALIGN(32);
 Unk_0206472c_Pool<8> data_020f85a0 ATTRIBUTE_ALIGN(32);
 Unk_0206472c_Pool<12> data_020fa5e0 ATTRIBUTE_ALIGN(32);
 
-// The tables vf13 and vf14 take a size from (index 0x57 keeps the one vf7 set).
-// vf13/vf14's tables, indexed by their size argument.
+// The tables startParent and startChild take a size from (index 0x57 keeps the one setCustomCommSize set).
+// startParent/startChild's tables, indexed by their size argument.
 u32 data_020df004[0x57] = {
     0x1, 0x2, 0x2, 0x3, 0x3, 0x3, 0x3, 0x4, 0x4, 0x4, 0x4, 0x4,
     0x5, 0x5, 0x5, 0x5, 0x5, 0x5, 0x6, 0x6, 0x6, 0x6, 0x6, 0x6,
@@ -477,23 +483,25 @@ static void func_020666b8(void* arg);
 static void func_02065834(void* arg);
 
 
-void func_02068a18() {
-    if (Unk_020def3c::s_instance != 0) {
+// EVIDENCE: makes the one WirelessLayer (OS_Terminate if there is one); NitroMain calls it at start. Was func_02068a18.
+void createWirelessLayer() {
+    if (WirelessLayer::s_instance != 0) {
         OS_Terminate();
     }
-    if (Unk_020def3c::s_instance == 0) {
-        Unk_020def3c::s_instance = new Unk_020def3c();
+    if (WirelessLayer::s_instance == 0) {
+        WirelessLayer::s_instance = new WirelessLayer();
     }
 }
 
-Unk_020def3c* func_020689e8() {
-    if (Unk_020def3c::s_instance == 0) {
-        Unk_020def3c::s_instance = new Unk_020def3c();
+// EVIDENCE: WirelessLayer::s_instance, made if missing. Was func_020689e8.
+WirelessLayer* getWirelessLayer() {
+    if (WirelessLayer::s_instance == 0) {
+        WirelessLayer::s_instance = new WirelessLayer();
     }
-    return Unk_020def3c::s_instance;
+    return WirelessLayer::s_instance;
 }
 
-void Unk_020def3c::func_02068944(WMPortSendCallback* cb) {
+void WirelessLayer::func_02068944(WMPortSendCallback* cb) {
     if (cb->state != WM_STATECODE_PORT_SEND) {
         OS_Terminate();
     }
@@ -525,10 +533,10 @@ void Unk_020def3c::func_02068944(WMPortSendCallback* cb) {
 }
 
 static void func_02068930(void* arg) {
-    Unk_020def3c::s_instance->func_02068944((WMPortSendCallback*)arg);
+    WirelessLayer::s_instance->func_02068944((WMPortSendCallback*)arg);
 }
 
-int Unk_020def3c::vf19(const void* data, u16 size, int a) {
+int WirelessLayer::send(const void* data, u16 size, int a) {
     if (data == 0) {
         return 0;
     }
@@ -626,7 +634,7 @@ static void func_02068730(void* arg) {
     }
 }
 
-BOOL Unk_020def3c::func_02068660(const void* data, u16 size, u16 dest) {
+BOOL WirelessLayer::func_02068660(const void* data, u16 size, u16 dest) {
     if (data == 0) {
         return FALSE;
     }
@@ -686,7 +694,7 @@ s16 Unk_0206472c_List::func_020685f8(int skip) {
 
 Unk_020df420::Unk_020df420(s16 i, Unk_0206472c_Arr* a) : unk_04(i), unk_08(a) {}
 
-void Unk_020def3c::func_02068274(WMPortRecvCallback* cb) {
+void WirelessLayer::func_02068274(WMPortRecvCallback* cb) {
     if (cb->errcode == WM_ERRCODE_SUCCESS && cb->state == WM_STATECODE_PORT_RECV) {
         OSIntrMode e = OS_DisableInterrupts();
         Unk_0206472c_Msg m;
@@ -755,10 +763,10 @@ void Unk_020def3c::func_02068274(WMPortRecvCallback* cb) {
 }
 
 static void func_02068260(void* arg) {
-    Unk_020def3c::s_instance->func_02068274((WMPortRecvCallback*)arg);
+    WirelessLayer::s_instance->func_02068274((WMPortRecvCallback*)arg);
 }
 
-void Unk_020def3c::func_02068134(WMPortRecvCallback* cb) {
+void WirelessLayer::func_02068134(WMPortRecvCallback* cb) {
     if (cb->errcode == WM_ERRCODE_SUCCESS && cb->state == WM_STATECODE_PORT_RECV) {
         u32 type;
         MI_CpuCopy8(cb->data, &type, 4);
@@ -814,10 +822,10 @@ void Unk_020def3c::func_02068134(WMPortRecvCallback* cb) {
 }
 
 static void func_02068120(void* arg) {
-    Unk_020def3c::s_instance->func_02068134((WMPortRecvCallback*)arg);
+    WirelessLayer::s_instance->func_02068134((WMPortRecvCallback*)arg);
 }
 
-void* Unk_020def3c::vf20(u32* aid) {
+void* WirelessLayer::receive(u32* aid) {
     void* ret = 0;
     OSIntrMode e = OS_DisableInterrupts();
     if (unk_EE8.unk_04 != 0) {
@@ -836,7 +844,7 @@ void* Unk_020def3c::vf20(u32* aid) {
     return ret;
 }
 
-void Unk_020def3c::vf21() {
+void WirelessLayer::releaseReceived() {
     OSIntrMode e = OS_DisableInterrupts();
     Unk_0206472c_Msg m = unk_EE8.unk_10.unk_00[unk_EE8.unk_08];
     u32* d = m.unk_00;
@@ -876,7 +884,7 @@ static void func_02067a44(void* arg);
 static void* func_02067d68(u32 size, void* p);
 static void func_02065fd4(const u16* name, u16 len, char* out);
 
-Unk_020def3c::Unk_020def3c() {
+WirelessLayer::WirelessLayer() {
     s_instance = this;
     unk_0C = func_02067d68;
     // REVISIT: the cast (func_02065fd4 takes a u32 length) only for the ROM's code at its uses.
@@ -918,7 +926,7 @@ Unk_020def3c::Unk_020def3c() {
     unk_EE8.unk_08 = 0;
     unk_EE8.unk_0C = unk_EE8.unk_08;
     unk_EE8.unk_0A = unk_EE8.unk_0C;
-    vf8(0);
+    setGgid(0);
     unk_14 = 0;
     unk_1C = 0x58;
     unk_DE0 = -1;
@@ -932,7 +940,7 @@ Unk_020def3c::Unk_020def3c() {
     PM_AppendPreSleepCallback(&unk_E38);
 }
 
-BOOL Unk_020def3c::func_02067da4(u32 dma) {
+BOOL WirelessLayer::setDmaNo(u32 dma) {
     if (dma > 3) {
         return FALSE;
     }
@@ -940,7 +948,7 @@ BOOL Unk_020def3c::func_02067da4(u32 dma) {
     return TRUE;
 }
 
-void Unk_020def3c::vf8(u32 ggid) {
+void WirelessLayer::setGgid(u32 ggid) {
     unk_DF4 = ggid;
     data_020f5820.ggid = unk_DF4;
 }
@@ -954,7 +962,7 @@ static void* func_02067d68(u32 size, void* p) {
     return 0;
 }
 
-u32 Unk_020def3c::vf7(u32 max, u32 parentSize, u32 childSize) {
+u32 WirelessLayer::setCustomCommSize(u32 max, u32 parentSize, u32 childSize) {
     u32 ret = 0x58;
     u32 p = parentSize + (parentSize & 1);
     u32 c = childSize + (childSize & 1);
@@ -968,7 +976,7 @@ u32 Unk_020def3c::vf7(u32 max, u32 parentSize, u32 childSize) {
     return ret;
 }
 
-void Unk_020def3c::func_02067bd0(u32 flags, const char* name, const void* data, u32 dataSize) {
+void WirelessLayer::func_02067bd0(u32 flags, const char* name, const void* data, u32 dataSize) {
     int k = 0;
     unk_08 = 0;
     unk_DD4 = 0xfffffff;
@@ -1010,7 +1018,7 @@ void Unk_020def3c::func_02067bd0(u32 flags, const char* name, const void* data, 
     unk_F10 = 0;
 }
 
-void Unk_020def3c::func_02067a7c() {
+void WirelessLayer::update() {
     if (unk_DC0.b4) {
         unk_DC0.b4 = 0;
     }
@@ -1046,7 +1054,7 @@ void Unk_020def3c::func_02067a7c() {
         break;
     case 2:
         func_02066b64();
-        if (vf17() == 0) {
+        if (getState() == 0) {
             Unk_0206472c_Parent* p = unk_30;
             for (u32 i = 0; i < 16; p++, i++) {
                 if (p->unk_00 != 0 && p->unk_08 != 0x7fffffff && --p->unk_08 == 0) {
@@ -1070,18 +1078,18 @@ void Unk_020def3c::func_02067a7c() {
 }
 
 static void func_02067a44(void* arg) {
-    Unk_020def3c* p = Unk_020def3c::s_instance;
-    if (p->vf17() != 3) {
-        p->vf18();
+    WirelessLayer* p = WirelessLayer::s_instance;
+    if (p->getState() != 3) {
+        p->end();
         do {
             OS_WaitVBlankIntr();
-            p->func_02067a7c();
-        } while (p->vf17() != 3);
+            p->update();
+        } while (p->getState() != 3);
     }
 }
 
 static void func_020679d8(void* arg) {
-    Unk_020def3c* p = Unk_020def3c::s_instance;
+    WirelessLayer* p = WirelessLayer::s_instance;
     p->unk_DE8 = 3;
     p->unk_08 = 2;
     p->unk_E04 = 0;
@@ -1112,10 +1120,10 @@ static void func_02067988(void* arg) {
 }
 
 static void func_02067974(void* arg) {
-    Unk_020def3c::s_instance->func_0206788c((WMStartMPCallback*)arg);
+    WirelessLayer::s_instance->func_0206788c((WMStartMPCallback*)arg);
 }
 
-void Unk_020def3c::func_0206788c(WMStartMPCallback* cb) {
+void WirelessLayer::func_0206788c(WMStartMPCallback* cb) {
     if (cb->errcode == WM_ERRCODE_SUCCESS && (u16)(cb->state + 0xfff5) <= 2) {
         return;
     }
@@ -1151,10 +1159,10 @@ void Unk_020def3c::func_0206788c(WMStartMPCallback* cb) {
 }
 
 static void func_02067878(void* arg) {
-    Unk_020def3c::s_instance->func_0206765c((WMStartParentCallback*)arg);
+    WirelessLayer::s_instance->func_0206765c((WMStartParentCallback*)arg);
 }
 
-void Unk_020def3c::func_0206765c(WMStartParentCallback* cb) {
+void WirelessLayer::func_0206765c(WMStartParentCallback* cb) {
     if (cb->errcode == WM_ERRCODE_SUCCESS && cb->state == WM_STATECODE_BEACON_SENT) {
         return;
     }
@@ -1239,16 +1247,16 @@ static void func_02067620(void* arg) {
         err = TRUE;
     }
     if (err) {
-        Unk_020def3c::s_instance->unk_F24 = 1;
-        Unk_020def3c::s_instance->func_02067334();
+        WirelessLayer::s_instance->unk_F24 = 1;
+        WirelessLayer::s_instance->func_02067334();
     }
 }
 
 static void func_0206760c(void* arg) {
-    Unk_020def3c::s_instance->func_02067550((WMMeasureChannelCallback*)arg);
+    WirelessLayer::s_instance->func_02067550((WMMeasureChannelCallback*)arg);
 }
 
-void Unk_020def3c::func_02067550(WMMeasureChannelCallback* cb) {
+void WirelessLayer::func_02067550(WMMeasureChannelCallback* cb) {
     BOOL err = FALSE;
     if (cb->errcode != WM_ERRCODE_SUCCESS) {
         err = TRUE;
@@ -1279,10 +1287,10 @@ void Unk_020def3c::func_02067550(WMMeasureChannelCallback* cb) {
 }
 
 static void func_0206753c(void* arg) {
-    Unk_020def3c::s_instance->func_02067448((WMCallback*)arg);
+    WirelessLayer::s_instance->func_02067448((WMCallback*)arg);
 }
 
-void Unk_020def3c::func_02067448(WMCallback* cb) {
+void WirelessLayer::func_02067448(WMCallback* cb) {
     BOOL err = FALSE;
     if (cb->errcode != WM_ERRCODE_SUCCESS) {
         err = TRUE;
@@ -1315,7 +1323,7 @@ void Unk_020def3c::func_02067448(WMCallback* cb) {
     }
 }
 
-void Unk_020def3c::func_02067334() {
+void WirelessLayer::func_02067334() {
     vf46();
     unk_08 = 2;
     switch (unk_F20) {
@@ -1359,7 +1367,7 @@ void Unk_020def3c::func_02067334() {
     }
 }
 
-void Unk_020def3c::func_02067224() {
+void WirelessLayer::func_02067224() {
     RTCTime t;
     RTC_GetTime(&t);
     unk_DBE = (t.hour << 12) | (t.minute << 6) | t.second;
@@ -1395,7 +1403,7 @@ void Unk_020def3c::func_02067224() {
 static BOOL func_02065d94(void* arg);
 static BOOL func_02065f04(void* arg);
 
-void Unk_020def3c::func_02067138() {
+void WirelessLayer::func_02067138() {
     if (unk_DC0.b0) {
         unk_08 = 8;
         func_02065204();
@@ -1431,7 +1439,7 @@ void Unk_020def3c::func_02067138() {
     }
 }
 
-void Unk_020def3c::func_02066e98() {
+void WirelessLayer::func_02066e98() {
     switch (unk_F44) {
     case 1: {
         data_020f5820.romFilePathp = 0;
@@ -1546,7 +1554,7 @@ void Unk_020def3c::func_02066e98() {
     }
 }
 
-void Unk_020def3c::func_02066da8() {
+void WirelessLayer::func_02066da8() {
     if (unk_F20 == 3) {
         if (unk_DC0.b0) {
             int a = 0;
@@ -1587,7 +1595,7 @@ void Unk_020def3c::func_02066da8() {
 static void func_02066a48(void* arg);
 static void func_020666b8(void* arg);
 
-void Unk_020def3c::func_02066b64() {
+void WirelessLayer::func_02066b64() {
     switch (unk_08) {
     case 4:
         unk_F2C = 0;
@@ -1689,7 +1697,7 @@ void Unk_020def3c::func_02066b64() {
 }
 
 static void func_02066af8(void* arg) {
-    Unk_020def3c* p = Unk_020def3c::s_instance;
+    WirelessLayer* p = WirelessLayer::s_instance;
     p->unk_DE8 = 3;
     p->unk_08 = 2;
     p->unk_E04 = 0;
@@ -1705,8 +1713,8 @@ static void func_02066af8(void* arg) {
 
 static void func_02066aa4(void* arg) {
     WMCallback* cb = (WMCallback*)arg;
-    Unk_020def3c* p;
-    if (cb->errcode != WM_ERRCODE_SUCCESS || (p = Unk_020def3c::s_instance)->unk_F30 != 0 || p->unk_F34 != 0) {
+    WirelessLayer* p;
+    if (cb->errcode != WM_ERRCODE_SUCCESS || (p = WirelessLayer::s_instance)->unk_F30 != 0 || p->unk_F34 != 0) {
         if (WM_End(func_02066af8) != WM_ERRCODE_OPERATING) {
             WM_Reset(func_02066a94);
         }
@@ -1722,10 +1730,10 @@ static void func_02066a94(void* arg) {
 static void func_02066a48(void* arg) {
     WMCallback* cb = (WMCallback*)arg;
     if (cb->errcode == WM_ERRCODE_SUCCESS) {
-        Unk_020def3c::s_instance->unk_F30 = 0;
-        Unk_020def3c::s_instance->unk_F2C = 1;
-        Unk_020def3c::s_instance->unk_08 = 10;
-        Unk_020def3c::s_instance->unk_DD0 = 0x1e;
+        WirelessLayer::s_instance->unk_F30 = 0;
+        WirelessLayer::s_instance->unk_F2C = 1;
+        WirelessLayer::s_instance->unk_08 = 10;
+        WirelessLayer::s_instance->unk_DD0 = 0x1e;
         return;
     }
     WM_End(func_02066af8);
@@ -1744,10 +1752,10 @@ static void func_02066a04(void* arg) {
 }
 
 static void func_020669f0(void* arg) {
-    Unk_020def3c::s_instance->func_02066900((WMStartMPCallback*)arg);
+    WirelessLayer::s_instance->func_02066900((WMStartMPCallback*)arg);
 }
 
-void Unk_020def3c::func_02066900(WMStartMPCallback* cb) {
+void WirelessLayer::func_02066900(WMStartMPCallback* cb) {
     if (cb->errcode != WM_ERRCODE_SUCCESS || (u16)(cb->state + 0xfff5) > 2) {
         BOOL err = FALSE;
         if ((u16)(cb->state + 0xfff5) > 2) {
@@ -1788,10 +1796,10 @@ void Unk_020def3c::func_02066900(WMStartMPCallback* cb) {
 }
 
 static void func_020668ec(void* arg) {
-    Unk_020def3c::s_instance->func_020667c4((WMStartConnectCallback*)arg);
+    WirelessLayer::s_instance->func_020667c4((WMStartConnectCallback*)arg);
 }
 
-void Unk_020def3c::func_020667c4(WMStartConnectCallback* cb) {
+void WirelessLayer::func_020667c4(WMStartConnectCallback* cb) {
     BOOL err = FALSE;
     if (cb->errcode != WM_ERRCODE_SUCCESS) {
         err = TRUE;
@@ -1829,7 +1837,7 @@ void Unk_020def3c::func_020667c4(WMStartConnectCallback* cb) {
         case WM_STATECODE_DISCONNECTED:
             unk_DC0.b8 = 1;
             unk_F30 = 4;
-            vf18();
+            end();
             break;
         }
     }
@@ -1839,10 +1847,10 @@ void Unk_020def3c::func_020667c4(WMStartConnectCallback* cb) {
 }
 
 static void func_020667b0(void* arg) {
-    Unk_020def3c::s_instance->func_020666cc((WMStartScanCallback*)arg);
+    WirelessLayer::s_instance->func_020666cc((WMStartScanCallback*)arg);
 }
 
-void Unk_020def3c::func_020666cc(WMStartScanCallback* cb) {
+void WirelessLayer::func_020666cc(WMStartScanCallback* cb) {
     BOOL err = FALSE;
     if (cb->errcode != WM_ERRCODE_SUCCESS) {
         err = TRUE;
@@ -1876,12 +1884,12 @@ void Unk_020def3c::func_020666cc(WMStartScanCallback* cb) {
 }
 
 static void func_020666b8(void* arg) {
-    Unk_020def3c::s_instance->func_02066570((WMCallback*)arg);
+    WirelessLayer::s_instance->func_02066570((WMCallback*)arg);
 }
 
 static void func_02065cac(WMBssDesc* desc);
 
-void Unk_020def3c::func_02066570(WMCallback* cb) {
+void WirelessLayer::func_02066570(WMCallback* cb) {
     BOOL err = FALSE;
     if (cb->errcode != WM_ERRCODE_SUCCESS) {
         err = TRUE;
@@ -1928,7 +1936,7 @@ void Unk_020def3c::func_02066570(WMCallback* cb) {
     }
 }
 
-void Unk_020def3c::func_020663f0() {
+void WirelessLayer::func_020663f0() {
     unk_08 = 2;
     unk_F34 = 1;
     vf48();
@@ -1992,7 +2000,7 @@ void Unk_020def3c::func_020663f0() {
 static void func_02064c20(u32 state, void* arg);
 static void func_02064b54(u16 state, void* arg);
 
-void Unk_020def3c::func_02066230() {
+void WirelessLayer::func_02066230() {
     switch (unk_1114) {
     case 0: {
         MBUserInfo user;
@@ -2063,7 +2071,7 @@ void Unk_020def3c::func_02066230() {
     }
 }
 
-void Unk_020def3c::func_0206617c() {
+void WirelessLayer::func_0206617c() {
     if (unk_DC0.b2) {
         unk_DC0.b2 = 0;
         func_020663f0();
@@ -2087,8 +2095,8 @@ void Unk_020def3c::func_0206617c() {
     }
 }
 
-BOOL Unk_020def3c::func_020660a0(u32 flags, int size, const char* name, const void* data, u32 dataSize) {
-    if (vf17() != 3) {
+BOOL WirelessLayer::func_020660a0(u32 flags, int size, const char* name, const void* data, u32 dataSize) {
+    if (getState() != 3) {
         return FALSE;
     }
     BOOL ok;
@@ -2129,7 +2137,7 @@ done:
     return TRUE;
 }
 
-BOOL Unk_020def3c::vf35(int i, char* buf, u32 size) {
+BOOL WirelessLayer::getParentName(int i, char* buf, u32 size) {
     BOOL ret = FALSE;
     OSIntrMode e = OS_DisableInterrupts();
     if (unk_30[i].unk_00 != 0 && unk_30[i].unk_04 == 0) {
@@ -2145,7 +2153,7 @@ BOOL Unk_020def3c::vf35(int i, char* buf, u32 size) {
     return ret;
 }
 
-u32 Unk_020def3c::vf36(int i, void* buf, u32 size) {
+u32 WirelessLayer::getParentUserData(int i, void* buf, u32 size) {
     OSIntrMode e = OS_DisableInterrupts();
     u32 ret = 0;
     if (unk_30[i].unk_00 != 0 && unk_30[i].unk_04 == 0) {
@@ -2174,7 +2182,7 @@ static void func_02065fd4(const u16* name, u16 len, char* out) {
 
 static BOOL func_02065f04(void* arg) {
     WMStartParentCallback* cb = (WMStartParentCallback*)arg;
-    Unk_020def3c* p = Unk_020def3c::s_instance;
+    WirelessLayer* p = WirelessLayer::s_instance;
     if (p->unk_DC8.b0) {
         return FALSE;
     }
@@ -2212,7 +2220,7 @@ static inline u16 Unk_clamp11(u16 n) {
     return n;
 }
 
-BOOL Unk_020def3c::func_02065da8(WMStartParentCallback* cb) {
+BOOL WirelessLayer::func_02065da8(WMStartParentCallback* cb) {
     if (unk_DC8.b0) {
         return FALSE;
     }
@@ -2258,10 +2266,10 @@ found:
 }
 
 static BOOL func_02065d94(void* arg) {
-    return Unk_020def3c::s_instance->func_02065da8((WMStartParentCallback*)arg);
+    return WirelessLayer::s_instance->func_02065da8((WMStartParentCallback*)arg);
 }
 
-void Unk_020def3c::func_02065cc0(WMBssDesc* desc) {
+void WirelessLayer::func_02065cc0(WMBssDesc* desc) {
     Unk_0206472c_Parent* p = unk_30;
     Unk_0206472c_Parent* empty = 0;
     for (u32 i = 0; i < 16; p++, i++) {
@@ -2303,17 +2311,17 @@ void Unk_020def3c::func_02065cc0(WMBssDesc* desc) {
 }
 
 static void func_02065cac(WMBssDesc* desc) {
-    Unk_020def3c::s_instance->func_02065cc0(desc);
+    WirelessLayer::s_instance->func_02065cc0(desc);
 }
 
 static void func_02065ca8(void* arg) {}
 
-void Unk_020def3c::vf42(u32 v) {
+void WirelessLayer::updateGameInfo(u32 v) {
     data_020f58a0.unk_00 = v;
     WM_SetGameInfo(func_02065ca8, (u16*)&data_020f58a0, 0x60, unk_DF4, unk_DBE, 1);
 }
 
-BOOL Unk_020def3c::vf37(int i) {
+BOOL WirelessLayer::selectParent(int i) {
     if (unk_30[i].unk_00 == 0 || unk_30[i].unk_04 == 1) {
         return FALSE;
     }
@@ -2332,14 +2340,14 @@ BOOL Unk_020def3c::vf37(int i) {
     }
 }
 
-BOOL Unk_020def3c::vf23() {
+BOOL WirelessLayer::vf23() {
     if (unk_DC0.b0 && (unk_F3C != 0 || unk_F3A != 0 || unk_F3E != 0)) {
         return FALSE;
     }
     return TRUE;
 }
 
-BOOL Unk_020def3c::vf24() {
+BOOL WirelessLayer::vf24() {
     if (unk_DC0.b0 && (unk_F3C != 0 || unk_F3A != 0 || unk_F3E != 0)) {
         unk_DC0.b6 = 0;
     } else {
@@ -2352,49 +2360,49 @@ BOOL Unk_020def3c::vf24() {
     return FALSE;
 }
 
-BOOL Unk_020def3c::vf25() {
+BOOL WirelessLayer::vf25() {
     if (unk_DC0.b7) {
         return TRUE;
     }
     return FALSE;
 }
 
-void Unk_020def3c::vf26() {
+void WirelessLayer::vf26() {
     unk_DC8.b0 = 1;
 }
 
-void Unk_020def3c::vf27() {
+void WirelessLayer::vf27() {
     unk_DC8.b0 = 0;
 }
 
-BOOL Unk_020def3c::vf28(u32 i) {
+BOOL WirelessLayer::vf28(u32 i) {
     u32 slot;
-    if (!vf15() || i >= 16 || !unk_DC0.b0 || (slot = unk_E44[i]) == 0x7f || !(unk_F3E & (1 << slot))) {
+    if (!isParent() || i >= 16 || !unk_DC0.b0 || (slot = unk_E44[i]) == 0x7f || !(unk_F3E & (1 << slot))) {
         return FALSE;
     }
     return TRUE;
 }
 
-BOOL Unk_020def3c::vf5() {
+BOOL WirelessLayer::vf5() {
     if (unk_E00 == 0) {
         return TRUE;
     }
     return FALSE;
 }
 
-BOOL Unk_020def3c::vf6() {
+BOOL WirelessLayer::isMultiBootChild() {
     if (unk_E00 != 0) {
         return TRUE;
     }
     return FALSE;
 }
 
-int Unk_020def3c::vf39() {
+int WirelessLayer::getOtherPlayerCount() {
     int mode = unk_DE4;
     switch (mode) {
     case 2:
     case 3:
-        if (vf17() == 1) {
+        if (getState() == 1) {
             return 1;
         }
         return 0;
@@ -2411,20 +2419,20 @@ int Unk_020def3c::vf39() {
     return 0;
 }
 
-u32 Unk_020def3c::vf40() {
+u32 WirelessLayer::takeDisconnectedMask() {
     u32 v = unk_DDC;
     unk_DDC = 0;
     return v;
 }
 
-void Unk_020def3c::vf18() {
+void WirelessLayer::end() {
     unk_DC0.b2 = 1;
     if (unk_DE8 == 1) {
         unk_DE8 = 2;
     }
 }
 
-void Unk_020def3c::func_02065848() {
+void WirelessLayer::func_02065848() {
     MB_ReadMultiBootParentBssDesc(&data_020f5900, (u16)unk_20, (u16)unk_24, FALSE, FALSE);
     unk_DB4 = data_020f5900.channel;
     data_020f5900.gameInfo.tgid++;
@@ -2472,10 +2480,10 @@ void Unk_020def3c::func_02065848() {
 }
 
 static void func_02065834(void* arg) {
-    Unk_020def3c::s_instance->unk_E34 = 1;
+    WirelessLayer::s_instance->unk_E34 = 1;
 }
 
-void Unk_020def3c::func_02065680() {
+void WirelessLayer::func_02065680() {
     switch (unk_08) {
     case 10:
         MI_CpuFill8(&data_020f57e0, 0, sizeof(data_020f57e0));
@@ -2539,7 +2547,7 @@ void Unk_020def3c::func_02065680() {
     }
 }
 
-void Unk_020def3c::vf10(const char* name, const char* intro) {
+void WirelessLayer::setDownloadGameInfo(const char* name, const char* intro) {
     u32 n = func_0208a390(name) + 1;
     u32 m = func_0208a390(intro) + 1;
     u32 total = (n + m) * 2;
@@ -2587,7 +2595,7 @@ void Unk_020def3c::vf10(const char* name, const char* intro) {
     DC_WaitWriteBufferEmpty();
 }
 
-void Unk_020def3c::vf11(const u16* name, const u16* intro) {
+void WirelessLayer::setDownloadGameInfoW(const u16* name, const u16* intro) {
     int n = 0;
     const u16* p = name;
     for (;;) {
@@ -2626,7 +2634,7 @@ void Unk_020def3c::vf11(const u16* name, const u16* intro) {
     DC_WaitWriteBufferEmpty();
 }
 
-BOOL Unk_020def3c::vf12(const char* path) {
+BOOL WirelessLayer::setDownloadRomPath(const char* path) {
     if (path == 0) {
         unk_EC6[0] = 0;
         return TRUE;
@@ -2641,7 +2649,7 @@ BOOL Unk_020def3c::vf12(const char* path) {
     return FALSE;
 }
 
-void Unk_020def3c::func_020653f0() {
+void WirelessLayer::func_020653f0() {
     unk_DF8 = 0;
     if (unk_DC0.b9 && (unk_DE4 != 1 || (unk_F18 & 0xfffe) != 0)) {
         WMErrCode r = WM_StepDataSharing(&data_020f6260, data_020f5c60, &data_020f6060);
@@ -2659,15 +2667,15 @@ void Unk_020def3c::func_020653f0() {
     }
 }
 
-BOOL Unk_020def3c::vf29() {
+BOOL WirelessLayer::hasLinkLevel() {
     if (unk_DE0 >= 0) {
         return TRUE;
     }
     return FALSE;
 }
 
-s32 Unk_020def3c::vf30() {
-    if (vf29()) {
+s32 WirelessLayer::getLinkLevel() {
+    if (hasLinkLevel()) {
         return unk_DE0;
     }
     return 0;
@@ -2679,7 +2687,7 @@ static inline u32 Unk_count(Unk_0206472c_List& l) {
     return *(volatile u32*)&l.unk_04;
 }
 
-void Unk_020def3c::func_020652d8() {
+void WirelessLayer::func_020652d8() {
     OSIntrMode e = OS_DisableInterrupts();
     data_020f95c0.unk_count = 0;
     data_020f95c0.unk_mask = 0;
@@ -2717,7 +2725,7 @@ void Unk_020def3c::func_020652d8() {
 
 static void func_02065144(u16 aid, u32 state, void* arg);
 
-BOOL Unk_020def3c::func_02065204() {
+BOOL WirelessLayer::func_02065204() {
     unk_F44 = 0;
     unk_F38 = 0;
     unk_F3A = 0;
@@ -2740,7 +2748,7 @@ BOOL Unk_020def3c::func_02065204() {
     return TRUE;
 }
 
-BOOL Unk_020def3c::func_02065164(MBGameRegistry* reg) {
+BOOL WirelessLayer::func_02065164(MBGameRegistry* reg) {
     FSFile f;
     FSFile* file = 0;
     if (reg->romFilePathp != 0) {
@@ -2774,10 +2782,10 @@ BOOL Unk_020def3c::func_02065164(MBGameRegistry* reg) {
 }
 
 static void func_02065144(u16 aid, u32 state, void* arg) {
-    Unk_020def3c::s_instance->func_02064c38(aid, state, arg);
+    WirelessLayer::s_instance->func_02064c38(aid, state, arg);
 }
 
-void Unk_020def3c::func_02065094() {
+void WirelessLayer::func_02065094() {
     u16 booted = 0;
     for (u16 i = 1; i < 16; i++) {
         u32 bit = 1 << i;
@@ -2808,7 +2816,7 @@ void Unk_020def3c::func_02065094() {
 // REVISIT: an inline helper only because its u8 parameter takes these uses off aid: with them in
 // func_02064c38 itself aid has more uses than arg and bit and gets r5 (the allocator gives the most used the lowest
 // register); the ROM has bit r5, arg r6, aid r7.
-inline u32 Unk_020def3c::slotOf(u8 a) {
+inline u32 WirelessLayer::slotOf(u8 a) {
     u32 slot;
     if (a == 0x7f) {
         slot = 0x7f;
@@ -2818,7 +2826,7 @@ inline u32 Unk_020def3c::slotOf(u8 a) {
     return slot;
 }
 
-void Unk_020def3c::func_02064c38(u16 aid, u32 state, void* arg) {
+void WirelessLayer::func_02064c38(u16 aid, u32 state, void* arg) {
     u32 b = 1;
     b <<= aid;
     u16 bit = b;
@@ -2990,10 +2998,10 @@ void Unk_020def3c::func_02064c38(u16 aid, u32 state, void* arg) {
 }
 
 static void func_02064c20(u32 state, void* arg) {
-    Unk_020def3c::s_instance->func_02064b6c(state, arg);
+    WirelessLayer::s_instance->func_02064b6c(state, arg);
 }
 
-void Unk_020def3c::func_02064b6c(u32 state, void* arg) {
+void WirelessLayer::func_02064b6c(u32 state, void* arg) {
     switch (state) {
     case 0xb:
         (void)unk_2C;
@@ -3040,7 +3048,7 @@ void Unk_020def3c::func_02064b6c(u32 state, void* arg) {
 }
 
 static void func_02064b54(u16 state, void* arg) {
-    Unk_020def3c::s_instance->func_02064a88(state, arg);
+    WirelessLayer::s_instance->func_02064a88(state, arg);
 }
 
 struct Unk_02064a88_Arg {
@@ -3050,7 +3058,7 @@ struct Unk_02064a88_Arg {
     WMBssDesc* unk_08;
 };
 
-void Unk_020def3c::func_02064a88(u32 state, void* arg) {
+void WirelessLayer::func_02064a88(u32 state, void* arg) {
     Unk_02064a88_Arg* a = (Unk_02064a88_Arg*)arg;
     switch (state) {
     case 0: {
@@ -3091,24 +3099,24 @@ void Unk_020def3c::func_02064a88(u32 state, void* arg) {
 }
 
 
-inline u32 Unk_020def3c::vf9() { return unk_DF4; }
-inline u8 Unk_020def3c::vf43() { return unk_EC5; }
-inline u32 Unk_020def3c::vf34() { return unk_F1A; }
-inline u8 Unk_020def3c::vf41() { return unk_E54[unk_DBC]; }
+inline u32 WirelessLayer::getGgid() { return unk_DF4; }
+inline u8 WirelessLayer::vf43() { return unk_EC5; }
+inline u32 WirelessLayer::getPlayerMask() { return unk_F1A; }
+inline u8 WirelessLayer::getLocalPlayer() { return unk_E54[unk_DBC]; }
 
-inline BOOL Unk_020def3c::vf38() {
+inline BOOL WirelessLayer::vf38() {
     if (unk_E04 != 0) {
         return TRUE;
     }
     return FALSE;
 }
 
-inline u32 Unk_020def3c::vf33() { return 0xc; }
-inline u32 Unk_020def3c::vf32() { return 0x10; }
-inline u32 Unk_020def3c::vf31() { return 0x10; }
-inline s32 Unk_020def3c::vf22() { return unk_F04; }
+inline u32 WirelessLayer::vf33() { return 0xc; }
+inline u32 WirelessLayer::vf32() { return 0x10; }
+inline u32 WirelessLayer::vf31() { return 0x10; }
+inline s32 WirelessLayer::vf22() { return unk_F04; }
 
-inline BOOL Unk_020def3c::vf16() {
+inline BOOL WirelessLayer::isChild() {
     BOOL ret = FALSE;
     if (unk_DE8 != 3) {
         BOOL b = TRUE;
@@ -3122,19 +3130,19 @@ inline BOOL Unk_020def3c::vf16() {
     return ret;
 }
 
-inline BOOL Unk_020def3c::vf15() {
+inline BOOL WirelessLayer::isParent() {
     if (unk_DE8 != 3 && unk_DE4 == 1) {
         return TRUE;
     }
     return FALSE;
 }
 
-inline BOOL Unk_020def3c::vf14(u32 flags, int size, const char* name, const void* data, u32 dataSize) {
+inline BOOL WirelessLayer::startChild(u32 flags, int size, const char* name, const void* data, u32 dataSize) {
     return func_020660a0(flags, size, name, data, dataSize);
 }
 
-inline BOOL Unk_020def3c::vf13(u32 flags, int size, const char* name, const void* data, u32 dataSize) {
-    if (vf17() != 3) {
+inline BOOL WirelessLayer::startParent(u32 flags, int size, const char* name, const void* data, u32 dataSize) {
+    if (getState() != 3) {
         return FALSE;
     }
     BOOL ok;
@@ -3167,9 +3175,9 @@ done:
     return TRUE;
 }
 
-inline BOOL Unk_020def3c::vf4() { return TRUE; }
-inline BOOL Unk_020def3c::vf3() { return FALSE; }
-inline BOOL Unk_020def3c::vf2() { return TRUE; }
+inline BOOL WirelessLayer::vf4() { return TRUE; }
+inline BOOL WirelessLayer::vf3() { return FALSE; }
+inline BOOL WirelessLayer::vf2() { return TRUE; }
 
 // REVISIT: stand-in. Nothing refers to the state names (no table of them is in the ROM), but the string pool
 // has them first; arrays the link removes give the pool's bytes. Probably the SDK demo's debug name tables.

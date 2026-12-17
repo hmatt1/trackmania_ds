@@ -641,8 +641,8 @@ static inline void Unk_0212e5c0_placeTimes(RaceHud* p) {
 
 // The network icon (mode 2).
 static inline void Unk_0212e5c0_netIcon(RaceHud* p, UiFactory* m) {
-    Unk_020ffc5c* net = data_020ffc5c;
-    if (net->func_02095484()) {
+    NetworkLink* net = networkLink;
+    if (net->isConnected()) {
         u32 kind = net->unk_00 ? 15 : 7;
         p->netIcon = makeEntryNode(m, kind, data_ov002_0212e5cc);
         p->bottomTree->addNode(p->netIcon);
@@ -896,7 +896,7 @@ void raceHudUpdate(RaceHud* p, int arg) {
         bg->unk_30 = p->bottomScrollY;
         bg->unk_6D_1 = 1;
     }
-    if (data_020f3618->unk_B7 == 0) {
+    if (networkGame->inNetworkGame == 0) {
         arg = 1;
     }
     if (p->topShown) {
@@ -956,11 +956,11 @@ void raceHudReset(RaceHud* p) {
     p->messages.reset();
 }
 
-// EVIDENCE: sets netIcon's frame to netIconFrame plus data_020ffc5c->func_02095370() and shows it while
+// EVIDENCE: sets netIcon's frame to netIconFrame plus networkLink->func_02095370() and shows it while
 //   func_02095484 (connected); the pause screen calls it each frame in a network race. Was func_ov002_0211b860.
 void raceHudUpdateNetIcon(RaceHud* p) {
     if (p->netIcon.ptr) {
-        u8 v = p->netIconFrame + data_020ffc5c->func_02095370();
+        u8 v = p->netIconFrame + networkLink->getLinkLevel();
         NodeSprite* c = &p->netIcon->sprites[0];
         c->idleCell = v;
         c->selectedCell = v;
@@ -969,7 +969,7 @@ void raceHudUpdateNetIcon(RaceHud* p) {
         if (sp != 0) {
             sp->animated = 0;
             sp->cell = v;
-            c->sprite.ptr->unk_10 = data_020ffc5c->func_02095484();
+            c->sprite.ptr->unk_10 = networkLink->isConnected();
         }
     }
 }
@@ -1307,8 +1307,8 @@ void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize) {
     }
     SavedTracks* m = savedTracks;
     TrackInfo r;
-    if (data_020f3618->unk_B7) {
-        savedTracks->parseInfo(data_020f3618->unk_D8, &r);
+    if (networkGame->inNetworkGame) {
+        savedTracks->parseInfo(networkGame->trackData, &r);
     } else {
         m->getInfo(g->trackNumber, &r);
     }

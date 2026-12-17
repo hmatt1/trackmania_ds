@@ -3,7 +3,7 @@
 //
 // StartRaceState, the screen 0x5b that 0x02042b70 creates (src/unk_02042a10.cpp): its vf3 starts what the menus
 // chose (data_027e0c00, src/unk_ov003_0211bc88.cpp): a single player race of the mode in the menu state (1: a
-// challenge, or a saved one; 3, 7, 8), a network race (3: the chosen tracks into data_020f3618, then mode 2 or 4/5)
+// challenge, or a saved one; 3, 7, 8), a network race (3: the chosen tracks into networkGame, then mode 2 or 4/5)
 // or a race of mode 6 (2), and goes to the next screen. The object starts with the ARM copies (D1, vf4, D0), then
 // the Thumb functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_02112aa8_notes.md. Names are placeholders except where the code shows what a thing
@@ -102,16 +102,16 @@ void StartRaceState::enter(int arg) {
             return;
         }
     } else if (func_ov003_0211bd30(o) == 3) {
-        Unk_020f3618* n = data_020f3618;
+        NetworkGame* n = networkGame;
         count = func_ov003_0211bcc8(o);
         for (int i = 0; i < 5; i++) {
             if (i < count) {
-                n->unk_914[i] = func_ov003_0211bcb4(o, i);
+                n->tracks[i] = func_ov003_0211bcb4(o, i);
             } else {
-                n->unk_914[i] = -1;
+                n->tracks[i] = -1;
             }
         }
-        n->unk_928 = 0;
+        n->trackIndex = 0;
         switch (func_ov003_0211bd20(o)) {
         case 4:
         case 5: {
@@ -124,12 +124,12 @@ void StartRaceState::enter(int arg) {
             g->unk_38 = func_ov003_0211bc98(o);
             g->unk_30 = func_ov003_0211bce0(o);
             g->unk_34 = func_ov003_0211bcd0(o);
-            n->func_0204037c();
+            n->setupPlayerCars();
             func_020935ac(1, 0x29, 1);
             break;
         }
         case 2:
-            n->func_020404ac(data_020ffc5c->func_02095580());
+            n->setupRace(networkLink->isHost());
             break;
         }
     } else if (func_ov003_0211bd30(o) == 2) {

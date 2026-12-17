@@ -6,7 +6,7 @@
 // its ITCM code and DTCM data where the object stands in the link order: before every other game object's (the
 // VBlank handler is the first game code in ITCM, its DTCM data and .bss come right after the SDK's and minizip's).
 // NitroMain starts the SDK, creates the game's singletons, then runs the frame loop: the lid closed (the screens off
-// while data_020ffadc->unk_2B53 is set, else sleep when func_020689e8()'s vf17 gives 3 and data_020f5730's
+// while data_020ffadc->unk_2B53 is set, else sleep when getWirelessLayer()'s vf17 gives 3 and data_020f5730's
 // func_0204382c gives 0) or opened (the screens on), the frames counted by the VBlank handler passed to the startup
 // object's vf1. See docs/2026-12-10_object_02003000_notes.md.
 // The VBlank handler (func_01ff831c, ITCM, set with OS_SetIrqFunction) starts a DMA of block (frames / 4) % 6 of
@@ -174,12 +174,12 @@ struct Unk_020f35e8 {
     Unk_020f35e8();
 };
 
-struct Unk_020def3c : Unk_020f35ec {
-    BOOL func_02067da4(u32 dma);
-    void func_02067a7c();
+struct WirelessLayer : WirelessLayerBase {
+    BOOL setDmaNo(u32 dma);
+    void update();
 };
-void func_02068a18();
-Unk_020def3c* func_020689e8();
+void createWirelessLayer();
+WirelessLayer* getWirelessLayer();
 
 // Other objects' singletons and globals (all in .bss gaps but data_020ffc4c, data_020fc1b0).
 extern Unk_020f35e8* data_020ff964;
@@ -316,9 +316,9 @@ void NitroMain(void) {
     }
     data_027e04a0->func_0204d8e4();
     Unk_027e0504_get()->initTouchPanel();
-    func_02068a18();
-    func_020689e8()->func_02067da4(0);
-    if (!data_020f35ec->vf6()) {
+    createWirelessLayer();
+    getWirelessLayer()->setDmaNo(0);
+    if (!wirelessLayer->isMultiBootChild()) {
         Unk_020f5730_get()->func_0205cdd0(2);
     }
     Unk_02091c98::getInstance()->func_02091c1c();
@@ -345,8 +345,8 @@ void NitroMain(void) {
     BOOL on = TRUE;
     for (;;) {
         if (data_027e0480) {
-            func_020689e8()->vf18();
-            func_020689e8()->func_02067a7c();
+            getWirelessLayer()->end();
+            getWirelessLayer()->update();
             data_027e0480 = 0;
         }
         if (PAD_DetectFold()) {
@@ -355,7 +355,7 @@ void NitroMain(void) {
                     PM_SetLCDPower(PM_LCD_POWER_OFF);
                     on = FALSE;
                 }
-            } else if (func_020689e8()->vf17() == 3) {
+            } else if (getWirelessLayer()->getState() == 3) {
                 data_020f363c->vf3();
                 if (Unk_020f5730_get()->func_0204382c() == 0) {
                     PM_GoSleepMode(PM_TRIGGER_COVER_OPEN | PM_TRIGGER_CARD, 0, 0);
@@ -375,7 +375,7 @@ void NitroMain(void) {
         Unk_020f35e0::getInstance()->vf1(frames);
         if (Unk_020f35e0::getInstance()->vf3() && data_027e048c == 0) {
             OS_WaitVBlankIntr();
-            func_020689e8()->func_02067a7c();
+            getWirelessLayer()->update();
             func_0208a060(data_020ffadc);
         }
         Unk_020fc1b0_get()->func_0207beb0();

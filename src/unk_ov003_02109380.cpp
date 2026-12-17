@@ -71,7 +71,7 @@ void NetworkWarningScreen::enter(int arg) {
         unk_24.y = FX32_CONST(171);
     }
     FrontEndScreen::enter(arg);
-    unk_5C = data_020ffc5c->func_02095428();
+    unk_5C = networkLink->getPlayerMask();
     unk_58 = arg;
 }
 
@@ -80,8 +80,8 @@ void NetworkWarningScreen::leave(int arg) {
 }
 
 void NetworkWarningScreen::updateScreen(int arg) {
-    if (!data_020ffc5c->func_02095484() || unk_5C != data_020ffc5c->func_02095428()) {
-        data_020ffc5c->func_020953c0(0);
+    if (!networkLink->isConnected() || unk_5C != networkLink->getPlayerMask()) {
+        networkLink->end(0);
         goTo(0x3c, 2, 0, 0, 1);
         return;
     }
@@ -92,11 +92,11 @@ void NetworkWarningScreen::updateScreen(int arg) {
         return;
     }
     if (key == 1000) {
-        Unk_020f3618* s = data_020f3618;
+        NetworkGame* s = networkGame;
         s->unk_B3 = 0;
-        s->unk_B8 = 0;
-        s->unk_B7 = 0;
-        data_020ffc5c->func_020953c0(0);
+        s->downloadPlay = 0;
+        s->inNetworkGame = 0;
+        networkLink->end(0);
         goTo(0x34, 2, 0, 0, 1);
     }
 }

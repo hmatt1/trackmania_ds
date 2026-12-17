@@ -177,7 +177,7 @@ struct Unk_ov002_0212e598_3634 {
     Unk_ov002_0212e598_3634_1C* unk_1C;
 };
 
-// The received track (data_020f3618); only what is used here.
+// The received track (networkGame); only what is used here.
 struct Unk_ov002_0212e598_3618 {
     u8 unk_000[0xb7];
     u8 unk_0B7;
@@ -269,7 +269,7 @@ extern Unk_027e0ba8* data_027e0ba8;
 extern Unk_ov002_0212e598_04a0* data_027e04a0;
 extern RecordingManager* recordingManager;
 extern Unk_ov002_0212e598_3634* stateMachine;
-extern Unk_ov002_0212e598_3618* data_020f3618;
+extern Unk_ov002_0212e598_3618* networkGame;
 
 const char* raceSetupGetDifficultyName(RaceSetup* p);
 const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
@@ -509,12 +509,12 @@ struct RaceTrack {
     u32 unk_2494;                        // the next piece raceTrackUpdateDetail looks at
     u8 checkpointCount;  // EVIDENCE: raceTrackMakeCheckpoints counts the "cp%d" triggers it makes (and the start when it is one). Was unk_2498.
     s32 lastCheckpointPiece;  // EVIDENCE: raceTrackOnCheckpoint stores the passed checkpoint's piece index; updateRace tests that piece's kind before a restart. Was unk_249C.
-    u8 unk_24A0;
+    u8 pauseAllowed;  // EVIDENCE: RaceState::update opens PauseScreen (state 0x50) on START only while it is set; NetworkRace::retire clears it, HotSeatRace sets it to !unk_5F; 1 by default. Was unk_24A0.
     s32 unk_24A4;  // NOTE: 1 makes raceTrackOnCheckpoint/OnFinishLine ignore the triggers; 2 stops updateRace's restart keys
     u8 unk_24A8;
     u8 unk_24A9;
     s32 lapCount;  // EVIDENCE: raceTrackLoad sets it from the track record's first byte (1 by default); RaceState::restart sets lapsLeft from it. Was unk_24AC.
-    s32 unk_24B0;  // NOTE: updateRace counts the respawns with it and shows it on the HUD (0x020b7f84)
+    s32 respawnCount;  // EVIDENCE: updateRace counts the respawns (respawnKey) with it, 0 on restartKey; the HUD shows it in RetriesPanel ("Retries", 0x020b7f84). Was unk_24B0.
     s32 followedPlayer;  // EVIDENCE: raceTrackSetFollowedPlayer/GetFollowedPlayer; < 0 means playerManager's local player; updateRace's camera follows it. Was unk_24B4.
     s32 respawnKey;  // EVIDENCE: updateRace: this key (0x400) calls raceTrackRestart(FALSE), back to the last checkpoint. Was unk_24B8.
     s32 restartKey;  // EVIDENCE: updateRace: this key (0x800) calls raceTrackRestart(TRUE), back to the start. Was unk_24BC.
@@ -678,8 +678,8 @@ static inline u8& Unk_ov002_0212e598_cell(RaceTrack* p, s32 x, s32 y, s32 z) {
 // The functions come out in the reverse of their order here.
 
 RaceTrack::RaceTrack()
-    : state(0), pieceCount(0), startPiece(0), unk_248C(0), unk_248D(0), unk_2494(0), checkpointCount(0), unk_24A0(1),
-      unk_24A4(0), unk_24A8(0), unk_24A9(0), lapCount(1), unk_24B0(0), followedPlayer(-1) {
+    : state(0), pieceCount(0), startPiece(0), unk_248C(0), unk_248D(0), unk_2494(0), checkpointCount(0), pauseAllowed(1),
+      unk_24A4(0), unk_24A8(0), unk_24A9(0), lapCount(1), respawnCount(0), followedPlayer(-1) {
     RaceSetup* g = raceSetup;
     memset(pieces, 0, sizeof(pieces));
     unk_0000 = 0x2000;
@@ -737,7 +737,7 @@ BOOL raceTrackLoad(RaceTrack* p) {
     } else {
         u16 size = 0;
         void* data;
-        Unk_ov002_0212e598_3618* r = data_020f3618;
+        Unk_ov002_0212e598_3618* r = networkGame;
         if (r->unk_0B7 != 0) {
             size = r->unk_8D8;
             data = r->unk_0D8;
@@ -816,8 +816,8 @@ void raceTrackResetToStart(RaceTrack* p) {
     Unk_ov002_0212e598_Players* players = playerManager;
     playerManagerResetAll(players);
     raceHudReset(raceHud);
-    p->unk_24B0 = 0;
-    raceHud->retriesPanel.setRetries(p->unk_24B0);
+    p->respawnCount = 0;
+    raceHud->retriesPanel.setRetries(p->respawnCount);
     Unk_ov002_0212e598_Bac* bac = Unk_ov002_0212e598_bac();
     Unk_ov002_0212e598_PlayerBox pl;
     pl.p = players->players[Unk_ov002_0212e598_player(p)];

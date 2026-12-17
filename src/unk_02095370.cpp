@@ -1,8 +1,8 @@
-// 0x02095370..0x020957d0 (.text), 0x020ffc5c (.bss, data_020ffc5c): one translation unit. All of it is ARM code.
+// 0x02095370..0x020957d0 (.text), 0x020ffc5c (.bss, networkLink): one translation unit. All of it is ARM code.
 //
-// Unk_020ffc5c (data_020ffc5c, created by Unk_020f35e0::vf0 in unk_0203df5c.cpp) is the layer the game sends and
+// NetworkLink (networkLink, created by Unk_020f35e0::vf0 in unk_0203df5c.cpp) is the layer the game sends and
 // receives its messages through (see unk_0203ff90.cpp). It has two backends: while unk_00 is 0 it forwards every
-// call to the object behind data_020f35ec (through its vtable); while unk_00 is set it calls functions on
+// call to the object behind wirelessLayer (through its vtable); while unk_00 is set it calls functions on
 // data_020ffadc instead (0x0208a048.., each a few bytes) and keeps per-player bits and timers itself.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -15,10 +15,11 @@
 #include <nitro/code32.h>
 
 extern "C" {
-Unk_020ffc5c* data_020ffc5c;
+// EVIDENCE: the one NetworkLink (see src/unk_020416bc.h). Was data_020ffc5c.
+NetworkLink* networkLink;
 }
 
-Unk_020ffc5c::Unk_020ffc5c() {
+NetworkLink::NetworkLink() {
     unk_00 = 0;
     unk_04 = 0;
     unk_08 = 0;
@@ -30,7 +31,7 @@ Unk_020ffc5c::Unk_020ffc5c() {
 }
 
 // The size is written as a halfword (callers' variables are words; unk_0203ff90.cpp reads them whole).
-void* Unk_020ffc5c::func_02095678(u32* from, u32* size) {
+void* NetworkLink::receive(u32* from, u32* size) {
     if (unk_00 != 0) {
         u8 aid = 0;
         u32 len = 0;
@@ -55,7 +56,7 @@ void* Unk_020ffc5c::func_02095678(u32* from, u32* size) {
         return msg;
     }
     u32 n = 0;
-    void* msg = data_020f35ec->vf20(&n);
+    void* msg = wirelessLayer->receive(&n);
     if (msg != 0) {
         *from = n;
     }
@@ -63,13 +64,13 @@ void* Unk_020ffc5c::func_02095678(u32* from, u32* size) {
     return msg;
 }
 
-void Unk_020ffc5c::func_02095640() {
+void NetworkLink::release() {
     if (unk_00 == 0) {
-        data_020f35ec->vf21();
+        wirelessLayer->releaseReceived();
     }
 }
 
-void Unk_020ffc5c::func_020955d8(void* buf, u32 size, int a) {
+void NetworkLink::send(void* buf, u32 size, int a) {
     if (unk_00 != 0) {
         Unk_020ffadc* q = data_020ffadc;
         if (a == 0) {
@@ -79,17 +80,17 @@ void Unk_020ffc5c::func_020955d8(void* buf, u32 size, int a) {
         }
         return;
     }
-    data_020f35ec->vf19(buf, size, a);
+    wirelessLayer->send(buf, size, a);
 }
 
-BOOL Unk_020ffc5c::func_02095580() {
+BOOL NetworkLink::isHost() {
     if (unk_00 != 0) {
-        return data_020f3618->func_020410f4() == 0;
+        return networkGame->getLocalPlayer() == 0;
     }
-    return data_020f35ec->vf15();
+    return wirelessLayer->isParent();
 }
 
-BOOL Unk_020ffc5c::func_02095484() {
+BOOL NetworkLink::isConnected() {
     if (unk_00 != 0) {
         Unk_020ffadc* p = data_020ffadc;
         BOOL r = FALSE;
@@ -101,25 +102,25 @@ BOOL Unk_020ffc5c::func_02095484() {
         }
         return r;
     }
-    if (func_02095370() == 0) {
+    if (getLinkLevel() == 0) {
         unk_20++;
     } else {
         unk_20 = 0;
     }
-    if (data_020f35ec->vf17() != 2 && data_020f35ec->vf17() != 3 && data_020f35ec->vf39() != 0 && unk_20 <= 0x2d) {
+    if (wirelessLayer->getState() != 2 && wirelessLayer->getState() != 3 && wirelessLayer->getOtherPlayerCount() != 0 && unk_20 <= 0x2d) {
         return TRUE;
     }
     return FALSE;
 }
 
-u16 Unk_020ffc5c::func_02095428() {
+u16 NetworkLink::getPlayerMask() {
     if (unk_00 != 0) {
         return unk_0C & func_0208a058(data_020ffadc);
     }
-    return data_020f35ec->vf34();
+    return wirelessLayer->getPlayerMask();
 }
 
-void Unk_020ffc5c::func_020953c0(int a) {
+void NetworkLink::end(int a) {
     if (unk_00 != 0) {
         if (a != 0) {
             func_0208a05c(data_020ffadc);
@@ -128,12 +129,12 @@ void Unk_020ffc5c::func_020953c0(int a) {
         }
         return;
     }
-    data_020f35ec->vf18();
+    wirelessLayer->end();
 }
 
-int Unk_020ffc5c::func_02095370() {
+int NetworkLink::getLinkLevel() {
     if (unk_00 != 0) {
         return func_0208a048(data_020ffadc) + 9;
     }
-    return data_020f35ec->vf30();
+    return wirelessLayer->getLinkLevel();
 }

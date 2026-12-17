@@ -1,5 +1,5 @@
-// The network layer (data_020ffc5c), and the objects that wait until every player has answered a message:
-// Unk_020418d0 (0x020416bc..0x02041998) and its table Unk_02041ab0 (0x02041998..0x02041c40), each a file of its
+// The network layer (networkLink), and the objects that wait until every player has answered a message:
+// NetworkBarrier (0x020416bc..0x02041998) and its table NetworkBarriers (0x02041998..0x02041c40), each a file of its
 // own (calls between the three are never inlined, though most of the functions are one line).
 #ifndef UNK_020416BC_H
 #define UNK_020416BC_H
@@ -10,53 +10,76 @@
 
 #include "unk_020065f0.h"
 
-// The network layer (data_020ffc5c).
-struct Unk_020ffc5c {
-    u8 unk_00;  // set: the second backend (data_020ffadc); Unk_020418d0 then waits 0x78 frames instead of 0x3c
+// EVIDENCE: the layer the game sends and receives its messages through (NetworkGame, NetworkBarrier, the screens):
+//   with unk_00 clear every call goes to wirelessLayer (WirelessLayerBase: send, receive, releaseReceived, isParent,
+//   getPlayerMask, getLinkLevel, end), else to the second backend data_020ffadc (src/unk_020ffadc.h). Was
+//   Unk_020ffc5c.
+struct NetworkLink {
+    u8 unk_00;  // set: the second backend (data_020ffadc); NetworkBarrier then waits 0x78 frames instead of 0x3c. NOTE: the decompiled code only ever stores 0 (the lobby, ReceiveTrackScreen, src/unk_ov003_02104fa8.cpp)
     u32 unk_04;
     u32 unk_08;
     u32 unk_0C;  // a bit per player (second backend)
     s32 unk_10[4];  // frames left per player (second backend; 0x438 when a message comes)
-    u32 unk_20;  // counts calls of func_02095484 while the first backend's vf30 gives 0
-    Unk_020ffc5c();
-    int func_02095370();
-    BOOL func_02095580();
-    u16 func_02095428();
-    BOOL func_02095484();
-    void func_020953c0(int a);
-    void func_020955d8(void* buf, u32 size, int a);
-    void* func_02095678(u32* from, u32* size);
-    void func_02095640();
+    u32 unk_20;  // counts calls of isConnected while the first backend's getLinkLevel gives 0
+    NetworkLink();
+    // EVIDENCE: wirelessLayer->getLinkLevel() (WM_GetLinkLevel), or the second backend's value + 9. Was func_02095370.
+    int getLinkLevel();
+    // EVIDENCE: wirelessLayer->isParent(), or the local player is 0. Was func_02095580.
+    BOOL isHost();
+    // EVIDENCE: wirelessLayer->getPlayerMask() (the players that joined), or the second backend's mask. Was
+    //   func_02095428.
+    u16 getPlayerMask();
+    // EVIDENCE: FALSE when the wireless state is ending (2) or idle (3), no other player is connected or the link
+    //   level stayed 0 for over 45 calls; NetworkRace and the screens drop out of the game when it is FALSE. Was
+    //   func_02095484.
+    BOOL isConnected();
+    // EVIDENCE: wirelessLayer->end(); called on leaving the network game. Was func_020953c0.
+    void end(int a);
+    // EVIDENCE: wirelessLayer->send(buf, size, a) (WM_SetMPDataToPortEx). Was func_020955d8.
+    void send(void* buf, u32 size, int a);
+    // EVIDENCE: wirelessLayer->receive(&aid): the oldest received message and its sender. Was func_02095678.
+    void* receive(u32* from, u32* size);
+    // EVIDENCE: wirelessLayer->releaseReceived(): drops the message receive gave. Was func_02095640.
+    void release();
 };
 
-extern "C" Unk_020ffc5c* data_020ffc5c;
+extern "C" NetworkLink* networkLink;
 
-// Waits until every player has answered a message.
-struct Unk_020418d0 : virtual Unk_020065f0 {
-    u32 unk_04;  // a bit per player that has answered
-    s32 unk_08;  // what it sends
-    u8 unk_0C;
+// EVIDENCE: sends a message (its own type) and waits until every player has answered it: the host waits for every
+//   player in networkLink->getPlayerMask() to send it, then sends it back; the others send it every 0x3c (0x78)
+//   frames until the host's comes. NetworkRace waits on number 6 before its countdown (startSync/isSynced). Was
+//   Unk_020418d0.
+struct NetworkBarrier : virtual Unk_020065f0 {
+    u32 answeredMask;  // EVIDENCE: a bit per player whose message came (host). Was unk_04.
+    s32 type;  // EVIDENCE: the message type it sends and answers to (its index in NetworkBarriers). Was unk_08.
+    u8 passed;  // EVIDENCE: what update returns: set when the host's message came, or the frame after the host sent it. Was unk_0C.
     u8 unk_0D;
-    s32 unk_10;  // frames until it sends again
+    s32 resendFrames;  // EVIDENCE: frames until a non-host sends again (0x3c, 0x78 on the second backend). Was unk_10.
 
-    Unk_020418d0(s32 a);
-    BOOL func_020416bc(void* msg, u32 from);
-    u8 func_02041704();
-    void func_0204182c();
-    void func_020418b8();
+    NetworkBarrier(s32 a);
+    // EVIDENCE: a message of its type came: the host marks the sender, the others are through. Was func_020416bc.
+    BOOL onMessage(void* msg, u32 from);
+    // EVIDENCE: per frame: the host sends once every player answered; the others resend; returns passed. Was
+    //   func_02041704.
+    u8 update();
+    // EVIDENCE: clears passed and sends its message (the host marks itself instead). Was func_0204182c.
+    void start();
+    // EVIDENCE: clears every field but the type. Was func_020418b8.
+    void reset();
 };
 
-// A table of 0x16 of them (Unk_020f3618::unk_A4).
-struct Unk_02041ab0 {
-    std::vector<Unk_0203fb84_T<Unk_020418d0> > unk_00;
+// EVIDENCE: a table of 0x16 NetworkBarrier by message type (NetworkGame::barriers); each function forwards to the
+//   barrier at its index. Was Unk_02041ab0.
+struct NetworkBarriers {
+    std::vector<Unk_0203fb84_T<NetworkBarrier> > unk_00;
 
-    Unk_02041ab0();
-    void func_02041a08(int i);
-    void func_020419f4(int i);
-    BOOL func_020419dc(int i);
-    BOOL func_020419c0(int i, void* msg, u32 from);
-    void func_020419ac(int i);
-    u8 func_02041998(int i);
+    NetworkBarriers();
+    void create(int i);  // EVIDENCE: new NetworkBarrier(i). Was func_02041a08.
+    void reset(int i);  // EVIDENCE: NetworkBarrier::reset. Was func_020419f4.
+    BOOL exists(int i);  // EVIDENCE: whether entry i was created. Was func_020419dc.
+    BOOL onMessage(int i, void* msg, u32 from);  // EVIDENCE: NetworkBarrier::onMessage. Was func_020419c0.
+    void start(int i);  // EVIDENCE: NetworkBarrier::start. Was func_020419ac.
+    u8 update(int i);  // EVIDENCE: NetworkBarrier::update. Was func_02041998.
 };
 
 #endif

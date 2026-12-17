@@ -1,45 +1,48 @@
-// data_020f35ec: the object behind the network layer's first backend (see src/unk_02095370.cpp), the wireless
-// layer of src/unk_0206472c.cpp. Unk_020df4ec_T keeps data_020f35ec pointing at the object; Unk_020f35ec is the
+// wirelessLayer: the object behind the network layer's first backend (see src/unk_02095370.cpp), the wireless
+// layer of src/unk_0206472c.cpp. Unk_020df4ec_T keeps wirelessLayer pointing at the object; WirelessLayerBase is the
 // interface (vtable 0x020df434, 44 slots), whose slots the game calls.
 #ifndef UNK_020F35EC_H
 #define UNK_020F35EC_H
 
 #include <nitro/types.h>
 
-struct Unk_020f35ec;
-extern "C" Unk_020f35ec* data_020f35ec;
+struct WirelessLayerBase;
+extern "C" WirelessLayerBase* wirelessLayer;
 
-// ---- the base: keeps data_020f35ec ----
+// ---- the base: keeps wirelessLayer ----
 
 template <class T>
 struct Unk_020df4ec_T {
-    Unk_020df4ec_T() { data_020f35ec = (T*)this; }
-    virtual ~Unk_020df4ec_T() { data_020f35ec = 0; }
+    Unk_020df4ec_T() { wirelessLayer = (T*)this; }
+    virtual ~Unk_020df4ec_T() { wirelessLayer = 0; }
 };
 
 // ---- the interface (vtable 0x020df434) ----
-
-struct Unk_020f35ec : Unk_020df4ec_T<Unk_020f35ec> {
+// EVIDENCE: the interface behind wirelessLayer: its one implementation WirelessLayer (src/unk_0206472c.cpp) runs
+//   NitroSDK WM (WM_Initialize, WM_StartParent, WM_StartScan, WM_StartConnectEx, WM_StartMPEx,
+//   WM_SetMPDataToPortEx) and MB (MB_Init, MB_StartParentFromIdle, MB_Fake*) as parent and child; NetworkLink, the
+//   lobby and the share screens call it. Slot names: each one's body in WirelessLayer. Was Unk_020f35ec.
+struct WirelessLayerBase : Unk_020df4ec_T<WirelessLayerBase> {
     virtual BOOL vf2() = 0;
     virtual BOOL vf3() = 0;
     virtual BOOL vf4() = 0;
-    virtual BOOL vf5() = 0;
-    virtual BOOL vf6() = 0;
-    virtual u32 vf7(u32 max, u32 parentSize, u32 childSize) = 0;
-    virtual void vf8(u32 ggid) = 0;
-    virtual u32 vf9() = 0;
-    virtual void vf10(const char* name, const char* intro) = 0;
-    virtual void vf11(const u16* name, const u16* intro) = 0;
-    virtual BOOL vf12(const char* path) = 0;
-    virtual BOOL vf13(u32 flags, int size, const char* name, const void* data, u32 dataSize) = 0;
-    virtual BOOL vf14(u32 flags, int size, const char* name, const void* data, u32 dataSize) = 0;
-    virtual BOOL vf15() = 0;
-    virtual BOOL vf16() = 0;
-    virtual u32 vf17() = 0;
-    virtual void vf18() = 0;
-    virtual int vf19(const void* data, u16 size, int a) = 0;
-    virtual void* vf20(u32* aid) = 0;
-    virtual void vf21() = 0;
+    virtual BOOL vf5() = 0;  // NOTE: the opposite of isMultiBootChild.
+    virtual BOOL isMultiBootChild() = 0;  // EVIDENCE: MB_IsMultiBootChild() at construction; NitroMain, the error screens and the lobby test it. Was vf6.
+    virtual u32 setCustomCommSize(u32 max, u32 parentSize, u32 childSize) = 0;  // EVIDENCE: checks the MP sizes for max children against the WM limit (0x15e0) and keeps them as size 0x57; returns 0x57 or 0x58 (refused). Was vf7.
+    virtual void setGgid(u32 ggid) = 0;  // EVIDENCE: stores the GGID into the MBGameRegistry (0x80022a/0x80022b are passed). Was vf8.
+    virtual u32 getGgid() = 0;  // EVIDENCE: returns it; scans keep parents with that gameInfo.ggid. Was vf9.
+    virtual void setDownloadGameInfo(const char* name, const char* intro) = 0;  // EVIDENCE: the MBGameRegistry's gameNamep/gameIntroductionp (to UTF-16), "download.char"/"download.plt" icons. Was vf10.
+    virtual void setDownloadGameInfoW(const u16* name, const u16* intro) = 0;  // EVIDENCE: the same from UTF-16 strings. Was vf11.
+    virtual BOOL setDownloadRomPath(const char* path) = 0;  // EVIDENCE: keeps the path that becomes MBGameRegistry.romFilePathp (MB_ReadSegment), FALSE when FS_OpenFile fails. Was vf12.
+    virtual BOOL startParent(u32 flags, int size, const char* name, const void* data, u32 dataSize) = 0;  // EVIDENCE: mode 1: WM_Initialize, WM_SetParentParameter, WM_StartParent, MB parent; SendTrackScreen and the lobby (NetworkLobbyScreen) call it. Was vf13.
+    virtual BOOL startChild(u32 flags, int size, const char* name, const void* data, u32 dataSize) = 0;  // EVIDENCE: mode 2: WM_Initialize, WM_StartScan for parents of the GGID (a Download Play child rejoins its parent); ReceiveTrackScreen and the lobby call it. Was vf14.
+    virtual BOOL isParent() = 0;  // EVIDENCE: running in mode 1 (startParent). Was vf15.
+    virtual BOOL isChild() = 0;  // EVIDENCE: running in mode 2 or 3 (startChild). Was vf16.
+    virtual u32 getState() = 0;  // EVIDENCE: 0 starting, 1 connected, 2 ending, 3 idle (set around WM_End/WM_Reset). Was vf17.
+    virtual void end() = 0;  // EVIDENCE: asks the per-frame update to end (WM_EndMP/WM_EndParent/WM_Disconnect, WM_End). Was vf18.
+    virtual int send(const void* data, u16 size, int a) = 0;  // EVIDENCE: copies the data into a buffer and WM_SetMPDataToPortEx to every aid. Was vf19.
+    virtual void* receive(u32* aid) = 0;  // EVIDENCE: the oldest message the port callback queued and its sender's player number. Was vf20.
+    virtual void releaseReceived() = 0;  // EVIDENCE: frees the oldest queued message's buffer and drops it from the queue. Was vf21.
     virtual s32 vf22() = 0;
     virtual BOOL vf23() = 0;
     virtual BOOL vf24() = 0;
@@ -47,20 +50,20 @@ struct Unk_020f35ec : Unk_020df4ec_T<Unk_020f35ec> {
     virtual void vf26() = 0;
     virtual void vf27() = 0;
     virtual BOOL vf28(u32 i) = 0;
-    virtual BOOL vf29() { return 0; }
-    virtual s32 vf30() { return 0; }
+    virtual BOOL hasLinkLevel() { return 0; }  // EVIDENCE: WirelessLayer: the last WM_GetLinkLevel() is >= 0 (-1 while idle). Was vf29.
+    virtual s32 getLinkLevel() { return 0; }  // EVIDENCE: WirelessLayer: the last WM_GetLinkLevel(), 0 without one; the HUD and menus add it to their network icon frame. Was vf30.
     virtual u32 vf31() = 0;
     virtual u32 vf32() = 0;
     virtual u32 vf33() = 0;
-    virtual u32 vf34() = 0;
-    virtual BOOL vf35(int i, char* buf, u32 size) = 0;
-    virtual u32 vf36(int i, void* buf, u32 size) = 0;
-    virtual BOOL vf37(int i) = 0;
+    virtual u32 getPlayerMask() = 0;  // EVIDENCE: a bit per player number that joined (the parent sends it to all on each join, system message 1). Was vf34.
+    virtual BOOL getParentName(int i, char* buf, u32 size) = 0;  // EVIDENCE: found parent i's player name (from its beacon's user game info). Was vf35.
+    virtual u32 getParentUserData(int i, void* buf, u32 size) = 0;  // EVIDENCE: found parent i's user data from its beacon's user game info (what startParent was given). Was vf36.
+    virtual BOOL selectParent(int i) = 0;  // EVIDENCE: takes found parent i's WMBssDesc (MB_FakeReadParentBssDesc on a Download Play child) to connect to. Was vf37.
     virtual BOOL vf38() = 0;
-    virtual int vf39() = 0;
-    virtual u32 vf40() = 0;
-    virtual u8 vf41() = 0;
-    virtual void vf42(u32 v) = 0;
+    virtual int getOtherPlayerCount() = 0;  // EVIDENCE: parent: the connected children; child: 1 while connected. Was vf39.
+    virtual u32 takeDisconnectedMask() = 0;  // EVIDENCE: returns and clears the bits of players whose WM_STATECODE_DISCONNECTED came. Was vf40.
+    virtual u8 getLocalPlayer() = 0;  // EVIDENCE: this console's player number (its aid through the parent's table); the lobby passes it to networkGame->setLocalPlayer. Was vf41.
+    virtual void updateGameInfo(u32 v) = 0;  // EVIDENCE: WM_SetGameInfo with the current user game info (the lobby and SendTrackScreen call it). Was vf42.
     virtual u8 vf43() = 0;
 };
 

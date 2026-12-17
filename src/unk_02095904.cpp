@@ -171,7 +171,7 @@ struct NetworkFileTransfer : GameState {
     u8* sendData;  // EVIDENCE: the file being sent, read in by readFileToSend. Was unk_3C.
     void* receiveData;  // EVIDENCE: the file being received (data_020f5720's vf10). Was unk_40.
     s32 doneFrames;  // EVIDENCE: frames left in state 4 before the switch to the race. Was unk_44.
-    s32 playerMask;  // EVIDENCE: a bit per player (data_020f35ec's vf34). Was unk_48.
+    s32 playerMask;  // EVIDENCE: a bit per player (wirelessLayer->getPlayerMask()). Was unk_48.
     s32 otherPlayerCount;  // EVIDENCE: the number of other players (vf39), the answers to wait for. Was unk_4C.
     s32 answers[3];  // EVIDENCE: per other player: its answer (1, or the offset it has). Was unk_50.
 
@@ -209,7 +209,7 @@ void NetworkFileTransfer::enter(int arg) {
     }
     data_020f35e0->func_0203e0f4();
     data_020f35e0->func_0203e19c(TRUE, 5, 1);
-    if (data_020ffc5c->func_02095580()) {
+    if (networkLink->isHost()) {
         RaceSetup* p = raceSetup;
         state = 1;
         u32 i;
@@ -308,8 +308,8 @@ void NetworkFileTransfer::enter(int arg) {
         trackScene = 0;
         state = 0;
     }
-    playerMask = data_020f35ec->vf34();
-    otherPlayerCount = data_020f35ec->vf39();
+    playerMask = wirelessLayer->getPlayerMask();
+    otherPlayerCount = wirelessLayer->getOtherPlayerCount();
     answers[0] = answers[1] = answers[2] = 0;
     fileIndex = 0;
     pieceAhead = 0;
@@ -320,7 +320,7 @@ void NetworkFileTransfer::update(int arg) {
     u32 size;
     u32 from;
     Unk_02097188_Msg* msg;
-    while ((msg = (Unk_02097188_Msg*)data_020ffc5c->func_02095678(&from, &size)) != 0) {
+    while ((msg = (Unk_02097188_Msg*)networkLink->receive(&from, &size)) != 0) {
         s32 type = msg->unk_00;
         if (type == 17) {
             onFileStart(msg, from);
@@ -329,7 +329,7 @@ void NetworkFileTransfer::update(int arg) {
         } else if (type == 19) {
             onFilePiece(msg, from);
         }
-        data_020ffc5c->func_02095640();
+        networkLink->release();
     }
     if (state == 1) {
         readFileToSend();
@@ -340,7 +340,7 @@ void NetworkFileTransfer::update(int arg) {
         m.unk_04 = fileIndex | 0x10000000;
         m.unk_08 = fileSize;
         strcpy(m.unk_0C, fileList[fileIndex].c_str());
-        data_020f35ec->vf19(&m, sizeof(m), 0);
+        wirelessLayer->send(&m, sizeof(m), 0);
     } else if (state == 3) {
         Unk_02097188_Msg19 m;
         m.unk_00 = 19;
@@ -357,12 +357,12 @@ void NetworkFileTransfer::update(int arg) {
         if (pieceAhead == 3) {
             pieceAhead = 0;
         }
-        data_020f35ec->vf19(&m, sizeof(m), 1);
+        wirelessLayer->send(&m, sizeof(m), 1);
     } else if (state == 2) {
         Unk_02097188_Msg8 m;
         m.unk_00 = 18;
         m.unk_04 = offset | 0x30000000;
-        data_020f35ec->vf19(&m, sizeof(m), 1);
+        wirelessLayer->send(&m, sizeof(m), 1);
     } else if (state == 4) {
         doneFrames--;
         if (doneFrames == 0) {
@@ -371,17 +371,17 @@ void NetworkFileTransfer::update(int arg) {
             return;
         }
     }
-    if (!data_020ffc5c->func_02095484() ||
-        (data_020ffc5c->func_02095580() && data_020f35ec->vf34() != playerMask)) {
+    if (!networkLink->isConnected() ||
+        (networkLink->isHost() && wirelessLayer->getPlayerMask() != playerMask)) {
         audioManager->unk_2C[1] = 1;
         audioManagerUnloadSounds(audioManager);
         data_020f35e0->func_0203e19c(FALSE, 0, 1);
-        data_020ffc5c->func_020953c0(0);
+        networkLink->end(0);
         func_020935ac(0, 0x3c, 0);
     }
     // REVISIT: the ROM reads graphicsManager before it calls vf30; written in one expression it reads it after.
     GraphicsManagerBase* g = graphicsManager;
-    g->vf51(1, data_020f35ec->vf30() + 10);
+    g->vf51(1, wirelessLayer->getLinkLevel() + 10);
 }
 
 void NetworkFileTransfer::leave(int arg) {
@@ -419,7 +419,7 @@ void NetworkFileTransfer::onFileStart(Unk_02097188_Msg* msg, u32 from) {
         Unk_02097188_Msg8 m;
         m.unk_00 = 18;
         m.unk_04 = (msg->unk_04 & 0xffffff) | 0x10000000;
-        data_020f35ec->vf19(&m, sizeof(m), 0);
+        wirelessLayer->send(&m, sizeof(m), 0);
     } else if (kind == 3) {
         state = 4;
         doneFrames = 8;
@@ -484,7 +484,7 @@ void NetworkFileTransfer::onAnswer(Unk_02097188_Msg* msg, u32 from) {
                     m.unk_00 = 17;
                     m.unk_04 = 0x30ffffff;
                     m.unk_08 = 0xffffff;
-                    data_020f35ec->vf19(&m, sizeof(m), 0);
+                    wirelessLayer->send(&m, sizeof(m), 0);
                     state = 4;
                     doneFrames = 8;
                 } else {

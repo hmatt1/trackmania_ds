@@ -68,7 +68,7 @@ struct HotSeatPanel {
 // Overlay 2's object at raceTrack; only what this file uses.
 struct RaceTrack {
     u8 unk_0000[0x24a0];
-    u8 unk_24A0;
+    u8 pauseAllowed;
 };
 
 struct TrackScene {
@@ -154,11 +154,11 @@ struct Unk_020b39f4_Entry {
 struct HotSeatRace : RaceState {
     u8 unk_46;
     s32 unk_48;
-    s32 unk_4C;  // the player
-    s32 unk_50;  // the time each player has
+    s32 currentPlayer;  // EVIDENCE: the player whose turn it is (panel showRanking/showStart, the records' index). Was unk_4C.
+    s32 timeLimit;  // EVIDENCE: the time each player has: raceSetup's unk_30, HotSeatPanel::setTimeLimit; a turn ends when the time used reaches it. Was unk_50.
     s32 unk_54;
-    s32 unk_58;  // the tries each player has
-    u8 unk_5C;   // by time (else by tries)
+    s32 triesLimit;  // EVIDENCE: the tries each player has: raceSetup's unk_34, HotSeatPanel::setTriesLimit; a turn ends past it. Was unk_58.
+    u8 byTime;   // EVIDENCE: by time (raceSetup->mode 4), else by tries; chooses timeLimit or triesLimit. Was unk_5C.
     u8 unk_5D;
     u8 unk_5E;
     u8 unk_5F;
@@ -189,7 +189,7 @@ struct HotSeatRace : RaceState {
 };
 
 HotSeatRace::HotSeatRace()
-    : RaceState(0x29), unk_48(0), unk_4C(0), unk_50(0), unk_58(0), unk_5C(1), unk_5D(0), unk_5E(0), unk_5F(0),
+    : RaceState(0x29), unk_48(0), currentPlayer(0), timeLimit(0), triesLimit(0), byTime(1), unk_5D(0), unk_5E(0), unk_5F(0),
       unk_61(1), unk_62(0), unk_70(0) {
     for (int i = 0; i < 8; i++) {
         unk_74[i] = 0;
@@ -231,7 +231,7 @@ void HotSeatRace::enter(int arg) {
         unk_48 = 0;
         unk_62 = 0;
         unk_46 = 1;
-        unk_4C = 0;
+        currentPlayer = 0;
         unk_5F = 1;
         unk_61 = 1;
         unk_5E = 0;
@@ -240,27 +240,27 @@ void HotSeatRace::enter(int arg) {
         unk_5D = 0;
         unk_64.clear();
         unk_64.resize(s->unk_38);
-        ghosts->func_0209d79c((int)unk_74[unk_4C], unk_70);
+        ghosts->func_0209d79c((int)unk_74[currentPlayer], unk_70);
         ghosts->unk_10.ptr->unk_B8 = 0;
-        unk_50 = s->unk_30;
-        unk_58 = s->unk_34;
-        unk_5C = s->mode == 4;
+        timeLimit = s->unk_30;
+        triesLimit = s->unk_34;
+        byTime = s->mode == 4;
         unk_54 = 0;
         restart(TRUE);
         HotSeatPanel* panel = Unk_020b39f4_panel(raceHud);
         if (arg == 0x23) {
             panel->create(unk_64.size());
-            if (unk_5C) {
-                panel->setTimeLimit(unk_50);
+            if (byTime) {
+                panel->setTimeLimit(timeLimit);
             } else {
-                panel->setTriesLimit(unk_58);
+                panel->setTriesLimit(triesLimit);
             }
         } else {
             panel->resetPlayers();
             panel->show();
         }
-        panel->showRanking(unk_4C);
-        panel->showStart(unk_4C);
+        panel->showRanking(currentPlayer);
+        panel->showStart(currentPlayer);
         raceHudSetMenuOpen(raceHud, 1, 0, 1);
         return;
     }
@@ -274,10 +274,10 @@ void HotSeatRace::enter(int arg) {
     s32 best = 0x7ffffffe;
     for (int i = 0; i < unk_64.size(); i++) {
         bool on;
-        if (unk_5C) {
-            on = unk_64[i].unk_08 < unk_50;
+        if (byTime) {
+            on = unk_64[i].unk_08 < timeLimit;
         } else {
-            on = unk_64[i].unk_10 < unk_58 ? true : false;
+            on = unk_64[i].unk_10 < triesLimit ? true : false;
         }
         if (on) {
             left++;
@@ -294,8 +294,8 @@ void HotSeatRace::enter(int arg) {
             fastest = i;
         }
     }
-    if (!(next != (u32)-1 && (!unk_5C || left != 1 || unk_64[next].unk_04 == 0x7fffffff) &&
-          (unk_5C || left != 1 || next != fastest))) {
+    if (!(next != (u32)-1 && (!byTime || left != 1 || unk_64[next].unk_04 == 0x7fffffff) &&
+          (byTime || left != 1 || next != fastest))) {
         RaceHud* race = raceHud;
         raceHudHideTop(race);
         raceHudHideBottom(race);
@@ -306,7 +306,7 @@ void HotSeatRace::enter(int arg) {
     } else {
         unk_48 = 0;
         unk_46 = 1;
-        unk_4C = next;
+        currentPlayer = next;
         unk_5F = 1;
         unk_5E = 0;
         unk_60 = 0;
@@ -316,10 +316,10 @@ void HotSeatRace::enter(int arg) {
         // the name's load before the call, as in the ROM.
         s32 name;
         for (int i = 0; i < 1; i++) {
-            name = playerManager->players[unk_4C % 4]->unk_08;
+            name = playerManager->players[currentPlayer % 4]->unk_08;
         }
         func_ov002_0210bdfc(playerManagerGetLocalPlayer(playerManager)->unk_4C, name);
-        ghosts->func_0209d79c((int)unk_74[unk_4C], unk_70);
+        ghosts->func_0209d79c((int)unk_74[currentPlayer], unk_70);
         int k = 0;
         ghosts->unk_10.ptr->unk_B8 = 0;
         std::vector<Unk_020b39f4_Entry> order;
@@ -329,7 +329,7 @@ void HotSeatRace::enter(int arg) {
         std::sort(order.begin(), order.end());
         for (int i = 0; i < unk_64.size(); i++) {
             s32 j = order[i].unk_00;
-            if (j != unk_4C && unk_64[j].unk_00.ptr != 0 && k < 3) {
+            if (j != currentPlayer && unk_64[j].unk_00.ptr != 0 && k < 3) {
                 Unk_027e0bb4_Elem* e = playerManagerGetGhost(playerManager, k);
                 Unk_020b39f4_ghost(e)->setGhost(unk_64[j].unk_00.ptr);
                 e->vf4(1);
@@ -342,8 +342,8 @@ void HotSeatRace::enter(int arg) {
         }
         restart(TRUE);
         HotSeatPanel* panel = Unk_020b39f4_panel(raceHud);
-        panel->showRanking(unk_4C);
-        panel->showStart(unk_4C);
+        panel->showRanking(currentPlayer);
+        panel->showStart(currentPlayer);
         raceHudSetMenuOpen(raceHud, 1, 0, 1);
     }
 }
@@ -355,7 +355,7 @@ void HotSeatRace::unload(u32 flags) {
     }
     std::vector<Unk_020b39f4_Rec> none;
     none.swap(unk_64);
-    unk_4C = 0;
+    currentPlayer = 0;
 }
 
 void HotSeatRace::restart(BOOL arg) {
@@ -379,7 +379,7 @@ void HotSeatRace::restart(BOOL arg) {
     Unk_020b39f4_counter(race)->setTime(0x3000);
     hudTimerSetCountDown(Unk_020b39f4_counter(race));
     func_ov002_0210e974(Unk_020b39f4_counter(race), 0xb4);
-    u8* buf = unk_74[unk_4C];
+    u8* buf = unk_74[currentPlayer];
     if (buf != 0) {
         recordingManager->func_0209d79c((int)buf, unk_70);
         for (i = 0; i < 3; i++) {
@@ -392,16 +392,16 @@ void HotSeatRace::restart(BOOL arg) {
             }
         }
     }
-    if (!unk_62 && !unk_5C && unk_4C >= 0 && (u32)unk_4C < unk_64.size()) {
-        Unk_020b39f4_Rec& r = unk_64[unk_4C];
+    if (!unk_62 && !byTime && currentPlayer >= 0 && (u32)currentPlayer < unk_64.size()) {
+        Unk_020b39f4_Rec& r = unk_64[currentPlayer];
         if (!r.unk_14) {
             r.unk_10++;
         }
-        unk_64[unk_4C].unk_14 = 0;
-        if (unk_64[unk_4C].unk_10 > unk_58) {
+        unk_64[currentPlayer].unk_14 = 0;
+        if (unk_64[currentPlayer].unk_10 > triesLimit) {
             func_020b28b8();
         }
-        Unk_020b39f4_panel(race)->setTries(unk_4C, unk_64[unk_4C].unk_10);
+        Unk_020b39f4_panel(race)->setTries(currentPlayer, unk_64[currentPlayer].unk_10);
     }
     raceTrackUpdateDetail(raceTrack, trackScene->unk_E8, 1);
     } else {
@@ -429,30 +429,30 @@ void HotSeatRace::update(int arg) {
         }
     }
     if (!unk_5F && !unk_60 && !countdownRunning) {
-        Unk_020b39f4_Rec& r = unk_64[unk_4C];
+        Unk_020b39f4_Rec& r = unk_64[currentPlayer];
         fx32 step = (u32)(arg << 12) + 0.5;
         r.unk_08 += FX_MUL(step, data_020f3638);
     }
-    Unk_020b39f4_panel(race)->setTimeUsed(unk_4C, unk_64[unk_4C].unk_08);
+    Unk_020b39f4_panel(race)->setTimeUsed(currentPlayer, unk_64[currentPlayer].unk_08);
     if (finished) {
         void* q = cameraManager;
         if (!unk_5E) {
             s32 t = race->raceTime;
             me->vf6();
             me->setFinishTime(t);
-            unk_64[unk_4C].unk_0C = t;
-            Unk_020b39f4_Rec& r = unk_64[unk_4C];
+            unk_64[currentPlayer].unk_0C = t;
+            Unk_020b39f4_Rec& r = unk_64[currentPlayer];
             if (t < r.unk_04 || r.unk_04 == 0) {
                 r.unk_04 = t;
                 unk_63 = 1;
             } else {
                 unk_63 = 0;
             }
-            unk_64[unk_4C].unk_10++;
+            unk_64[currentPlayer].unk_10++;
             hudTimerStop(Unk_020b39f4_counter(race));
             hudTimerBlink(Unk_020b39f4_counter(race), 1000);
-            Unk_020b39f4_panel(race)->setBestTime(unk_4C, unk_64[unk_4C].unk_04);
-            Unk_020b39f4_panel(race)->setTries(unk_4C, unk_64[unk_4C].unk_10);
+            Unk_020b39f4_panel(race)->setBestTime(currentPlayer, unk_64[currentPlayer].unk_04);
+            Unk_020b39f4_panel(race)->setTries(currentPlayer, unk_64[currentPlayer].unk_10);
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
             unk_5E = 1;
@@ -460,14 +460,14 @@ void HotSeatRace::update(int arg) {
             unk_48 = 0;
         }
     }
-    if (unk_5C && !unk_5F && !unk_60 && unk_64[unk_4C].unk_08 >= unk_50) {
+    if (byTime && !unk_5F && !unk_60 && unk_64[currentPlayer].unk_08 >= timeLimit) {
         raceHudSetMenuOpen(race, 1, 0, 1);
         hudTimerStop(Unk_020b39f4_counter(race));
         hudTimerBlink(Unk_020b39f4_counter(race), 1000);
-        Unk_020b39f4_panel(race)->showOutOfTime(unk_4C);
+        Unk_020b39f4_panel(race)->showOutOfTime(currentPlayer);
         me->vf6();
-        me->setFinishTime(unk_50);
-        unk_64[unk_4C].unk_08 = unk_50;
+        me->setFinishTime(timeLimit);
+        unk_64[currentPlayer].unk_08 = timeLimit;
         unk_61 = 0;
         recordingManager->func_0209d690(FALSE, FALSE);
         void* q = cameraManager;
@@ -494,9 +494,9 @@ void HotSeatRace::update(int arg) {
         unk_48++;
         if (!((u8*)race)[0xa8] && unk_48 > 0x78) {
             if (unk_63) {
-                unk_64[unk_4C].unk_00 = recordingManager->unk_10.ptr;
+                unk_64[currentPlayer].unk_00 = recordingManager->unk_10.ptr;
             }
-            CarRecording* g = unk_64[unk_4C].unk_00.ptr;
+            CarRecording* g = unk_64[currentPlayer].unk_00.ptr;
             if (g != 0) {
                 g->dataSize = g->position;
                 g->fromFile = 1;
@@ -509,15 +509,15 @@ void HotSeatRace::update(int arg) {
             return;
         }
     }
-    raceTrack->unk_24A0 = !unk_5F;
+    raceTrack->pauseAllowed = !unk_5F;
     RaceState::update(arg);
 }
 
 void HotSeatRace::func_020b28b8() {
-    if (unk_5C) {
-        unk_64[unk_4C].unk_08 = unk_50;
+    if (byTime) {
+        unk_64[currentPlayer].unk_08 = timeLimit;
     } else {
-        unk_64[unk_4C].unk_10 = unk_58;
+        unk_64[currentPlayer].unk_10 = triesLimit;
         finished = 0;
         unk_61 = 0;
         unk_5E = 0;
@@ -528,8 +528,8 @@ void HotSeatRace::func_020b28b8() {
         raceHudSetMenuOpen(race, 1, 0, 1);
         hudTimerStop(Unk_020b39f4_counter(race));
         hudTimerBlink(Unk_020b39f4_counter(race), 1000);
-        Unk_020b39f4_panel(race)->showNoTries(unk_4C);
-        Unk_020b39f4_panel(race)->setTries(unk_4C, unk_64[unk_4C].unk_10);
+        Unk_020b39f4_panel(race)->showNoTries(currentPlayer);
+        Unk_020b39f4_panel(race)->setTries(currentPlayer, unk_64[currentPlayer].unk_10);
         void* q = cameraManager;
         cameraManagerSetSwitchEnabled(q, 0);
         cameraManagerSwitchTo(q, 4, 0);
@@ -548,7 +548,7 @@ CarRecording* HotSeatRace::func_020b273c() {
     std::sort(order.begin(), order.end());
     for (int i = 0; i < unk_64.size(); i++) {
         s32 j = order[i].unk_00;
-        if (j != unk_4C) {
+        if (j != currentPlayer) {
             if (ghostOf(j) && bestOf(j)) {
                 return ghostOf(j);
             }

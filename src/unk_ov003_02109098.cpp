@@ -3,7 +3,7 @@
 //
 // The single card play's waiting screen: HostSettingsWaitScreen (index 0x3b), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). It shows "MultiCardTitle", the host's name and "NetWaitFor" until the wireless layer
-// (data_020f35ec) brings the host's settings (message 2): they go to data_020f3618's unk_8DC, the challenge mode and
+// (wirelessLayer) brings the host's settings (message 2): they go to networkGame's settings, the challenge mode and
 // the chosen challenges to the menu state (data_027e0c00), and it goes on to 0x5b. When the network layer loses the
 // connection it goes to the network error screen (0x3c).
 // The object starts with the implicit destructor's copies and those of vf10 and vf11 (ARM), then its other functions in the
@@ -71,7 +71,7 @@ void HostSettingsWaitScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_31 = 1;
     unk_32 = 1;
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "MultiCardTitle"));
-    b.ptr->addNode(makeText(m, data_020f3618->func_02041104(0)->unk_00, FX32_CONST(128), s_ys[1], 1, 1, 0,
+    b.ptr->addNode(makeText(m, networkGame->getPlayerName(0)->unk_00, FX32_CONST(128), s_ys[1], 1, 1, 0,
                                        FX32_CONST(252)));
     b.ptr->addNode(makeTextByName(m, "NetWaitFor", FX32_CONST(128), s_ys[0], 0, 1, 0, FX32_CONST(252)));
 }
@@ -79,8 +79,8 @@ void HostSettingsWaitScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 void HostSettingsWaitScreen::updateScreen(int arg) {
     func_020d0714().ptr->update();
     func_020d06f4().ptr->update();
-    if (!data_020ffc5c->func_02095484()) {
-        data_020ffc5c->func_020953c0(0);
+    if (!networkLink->isConnected()) {
+        networkLink->end(0);
         goTo(0x3c, 2, 0, 0, 1);
         return;
     }
@@ -93,10 +93,10 @@ void HostSettingsWaitScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
 void HostSettingsWaitScreen::func_021090e0() {
     BOOL done = FALSE;
     u32 from;
-    s32* msg = (s32*)data_020f35ec->vf20(&from);
+    s32* msg = (s32*)wirelessLayer->receive(&from);
     while (msg != 0) {
         if (*msg == 2) {
-            Unk_020f3618_8DC* d = &data_020f3618->unk_8DC;
+            NetworkGameSettings* d = &networkGame->settings;
             memcpy(d, msg, sizeof(*d));
             done = TRUE;
             Unk_027e0c00* st = data_027e0c00;
@@ -104,19 +104,19 @@ void HostSettingsWaitScreen::func_021090e0() {
             func_ov003_0211bd28(st, 2);
             int n = 0;
             for (int i = 0; i < 5; i++) {
-                if (d->unk_06[i] != -1) {
-                    func_ov003_0211bca8(st, n, d->unk_06[i]);
+                if (d->tracks[i] != -1) {
+                    func_ov003_0211bca8(st, n, d->tracks[i]);
                     n++;
                 }
             }
             func_ov003_0211bcc0(st, n);
             goTo(0x5b, 2, 0, 0, 1);
         }
-        data_020f35ec->vf21();
+        wirelessLayer->releaseReceived();
         if (done) {
             break;
         }
-        msg = (s32*)data_020f35ec->vf20(&from);
+        msg = (s32*)wirelessLayer->receive(&from);
     }
 }
 

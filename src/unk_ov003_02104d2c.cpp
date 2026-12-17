@@ -2,7 +2,7 @@
 // copies of vf10 and vf11 (ARM).
 //
 // The network error screen: NetworkErrorScreen (index 0x3c), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). Its vf8 shows "NetworkErrorTitle" and, while the wireless layer's vf6 is set,
+// (src/unk_ov003_0211fbb0.h). Its vf8 shows "NetworkErrorTitle" and, while the wireless layer's isMultiBootChild is set,
 // "NetError"; otherwise "NetErrorOkWifi" (the network layer on its second backend) or "NetErrorOk" and the OK button
 // (makeAButton(.., 0x17)), on which vf7 clears three of the network game's flags and goes back to the multiplayer
 // menu (0x34). Like the multiplayer menu (src/unk_ov003_02104afc.cpp) it declares no destructor: the implicit one's
@@ -53,11 +53,11 @@ NetworkErrorScreen::NetworkErrorScreen() : FrontEndScreen(0x3c) {}
 void NetworkErrorScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiSpriteTable* c = uiSpriteTable;
     a.ptr->addNode(makeFittedTextByName(c, "NetworkErrorTitle"));
-    if (data_020f35ec->vf6()) {
+    if (wirelessLayer->isMultiBootChild()) {
         b.ptr->addNode(
             makeTextByName(uiFactory, "NetError", FX32_CONST(128), FX32_CONST(78), 1, 1, 0, FX32_CONST(252)));
     } else {
-        const char* ok = data_020ffc5c->unk_00 != 0 ? "NetErrorOkWifi" : "NetErrorOk";
+        const char* ok = networkLink->unk_00 != 0 ? "NetErrorOkWifi" : "NetErrorOk";
         b.ptr->addNode(
             makeTextByName(uiFactory, ok, FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252)));
         b.ptr->addNode(makeAButton(c, 0x17));
@@ -67,11 +67,11 @@ void NetworkErrorScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 void NetworkErrorScreen::updateScreen(int arg) {
     func_020d0714().ptr->update();
     s32 r = func_020d06f4().ptr->update();
-    if (!data_020f35ec->vf6() && r == 1000) {
-        Unk_020f3618* s = data_020f3618;
+    if (!wirelessLayer->isMultiBootChild() && r == 1000) {
+        NetworkGame* s = networkGame;
         s->unk_B3 = 0;
-        s->unk_B8 = 0;
-        s->unk_B7 = 0;
+        s->downloadPlay = 0;
+        s->inNetworkGame = 0;
         goTo(0x34, 0, 0, 0, 1);
     }
 }

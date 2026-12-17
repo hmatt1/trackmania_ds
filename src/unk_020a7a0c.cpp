@@ -1,9 +1,9 @@
 // 0x020a7a0c..0x020a863c (.text), 0x020e2084..0x020e20c0 (.data): one translation unit, ARM.
 //
 // NetworkRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x27), on RaceState
-// (src/unk_020052cc.cpp): a race state with a time limit (unk_4C, counted down by data_020f3638 a frame) and a
-// second countdown (unk_50) shown by the HUD (raceHud's NetworkPanel at +0x4ec, src/unk_020c6010.cpp).
-// data_020f3618->unk_8DC.unk_0F (0..2) chooses the mode in vf3. Overlay 2 calls func_020a7a5c. The functions come
+// (src/unk_020052cc.cpp): a race state with a time limit (timeLeft, counted down by data_020f3638 a frame) and a
+// second countdown (endCountdown) shown by the HUD (raceHud's NetworkPanel at +0x4ec, src/unk_020c6010.cpp).
+// networkGame->settings.mode (0..2) chooses the mode in vf3. Overlay 2 calls retire. The functions come
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 
@@ -47,7 +47,7 @@ struct NetworkPanel {
 
 struct RaceTrack {
     u8 unk_0000[0x24a0];
-    u8 unk_24A0;
+    u8 pauseAllowed;
 };
 
 struct CarAudio {
@@ -62,7 +62,7 @@ extern void* cameraManager;
 extern fx32 data_020f3638;
 
 void updateRace(RaceTrack* p, int arg);
-BOOL func_02095320(Unk_020ffc5c* p);
+BOOL func_02095320(NetworkLink* p);
 void raceHudHideTop(RaceHud* p);
 void raceHudHideBottom(RaceHud* p);
 void raceHudOnFinish(RaceHud* p);
@@ -80,25 +80,25 @@ void playerManagerResetAll(PlayerManager* p);
 
 // ---- the unit ----
 
-// EVIDENCE: the network race (state 0x27): every frame update runs the network game state (data_020f3618,
-//   Unk_020f3618, "the network game's state", src/unk_0203ff90.h: func_02040f70 before updateRace, func_02040f28 after),
-//   leaves (state 80) when that state's unk_B4 is set, and keeps the HUD's per-player best times from the players'
-//   finishTime; its mode and time limit come from data_020f3618->unk_8DC. Was Unk_020a85ec.
+// EVIDENCE: the network race (state 0x27): every frame update runs the network game state (networkGame,
+//   NetworkGame, "the network game's state", src/unk_0203ff90.h: receiveMessages before updateRace, sendUpdate after),
+//   leaves (state 80) when that state's anyPaused is set, and keeps the HUD's per-player best times from the players'
+//   finishTime; its mode and time limit come from networkGame->settings. Was Unk_020a85ec.
 struct NetworkRace : RaceState {
-    s32 unk_48;
-    s32 unk_4C;  // the time left (fx32 seconds)
-    s32 unk_50;
-    s32 unk_54;
+    s32 pointsLimit;  // EVIDENCE: settings.limit * 10 (0 in championship, mode 2); NetworkPanel::create's limit in a points game. Was unk_48.
+    s32 timeLeft;  // EVIDENCE: the time left (fx32 seconds): settings.limit minutes, counted down while timerRunning, shown by NetworkPanel::setTimeLeft; at 0 the race ends. Was unk_4C.
+    s32 endCountdown;  // EVIDENCE: in rounds mode set to ~15 s when a player's best time improves, counted down and shown by NetworkPanel::setEndCountdown; at its end an unfinished local player retires. Was unk_50.
+    s32 savedCameraKind;  // EVIDENCE: cameraManagerGetMainKind at the finish; restart switches back to it. Was unk_54.
     u8 unk_58;
     u8 unk_59;
-    u8 unk_5A;
+    u8 waitingForPlayers;  // EVIDENCE: set on entering; the countdown starts once networkGame->isSynced(). Was unk_5A.
     u8 unk_5B;
-    u8 unk_5C;
-    u8 unk_5D;
-    u8 unk_5E;
+    u8 pointsMode;  // EVIDENCE: modes 0 (rounds) and 2 (championship): NetworkPanel::create's points flag, setScore from networkGame->points; no time limit. Was unk_5C.
+    u8 timerRunning;  // EVIDENCE: set by onStart (the countdown's end); timeLeft only counts down while it is set. Was unk_5D.
+    u8 connectionLost;  // EVIDENCE: set when networkLink->isConnected() fails: the car audio fades, then networkLink->end() and state 60. Was unk_5E.
     u8 unk_5F;
     u8 unk_60;
-    u8 unk_61;
+    u8 roundsMode;  // EVIDENCE: mode 0 ("NetRoundMode") only: the end countdown runs after a best time. Was unk_61.
 
     NetworkRace();
     virtual ~NetworkRace() {}
@@ -108,7 +108,9 @@ struct NetworkRace : RaceState {
     virtual BOOL canRestart() { return unk_59; }
     virtual void onStart();
 
-    void func_020a7a5c();
+    // EVIDENCE: hides the HUD, NetworkPanel::showRetired, finish time 0x7fffffff, no more pausing; PauseScreen
+    //   (its item 2), raceTime reaching maxRaceTime and the end countdown call it. Was func_020a7a5c.
+    void retire();
     void func_reset();
 };
 
@@ -135,63 +137,63 @@ static inline void SoundStop() {
 }
 
 NetworkRace::NetworkRace() : RaceState(0x27) {
-    unk_48 = 0;
-    unk_4C = 0;
-    unk_50 = 0;
+    pointsLimit = 0;
+    timeLeft = 0;
+    endCountdown = 0;
     unk_58 = 0;
     unk_59 = 1;
     unk_5B = 0;
-    unk_5C = 0;
-    unk_5E = 0;
-    unk_61 = 0;
+    pointsMode = 0;
+    connectionLost = 0;
+    roundsMode = 0;
 }
 
 void NetworkRace::enter(int arg) {
     if (arg == 35) {
         unk_58 = 0;
         unk_59 = 1;
-        unk_5A = 1;
-        unk_5D = 0;
-        unk_5E = 0;
+        waitingForPlayers = 1;
+        timerRunning = 0;
+        connectionLost = 0;
         unk_60 = 0;
         unk_5F = 0;
         unk_5B = 0;
-        Unk_020f3618_8DC* c = &data_020f3618->unk_8DC;
-        switch (c->unk_0F) {
+        NetworkGameSettings* c = &networkGame->settings;
+        switch (c->mode) {
         case 0:
-            unk_5C = 1;
-            unk_61 = 1;
+            pointsMode = 1;
+            roundsMode = 1;
             break;
         case 1:
-            unk_5C = 0;
-            unk_61 = 0;
+            pointsMode = 0;
+            roundsMode = 0;
             break;
         case 2:
-            unk_5C = 1;
-            unk_61 = 0;
+            pointsMode = 1;
+            roundsMode = 0;
             break;
         }
-        unk_48 = c->unk_10 * 10;
-        if (unk_5C && !unk_61) {
-            unk_48 = 0;
+        pointsLimit = c->limit * 10;
+        if (pointsMode && !roundsMode) {
+            pointsLimit = 0;
         }
-        unk_4C = c->unk_10 * 0x3c000;
-        unk_50 = 0;
+        timeLeft = c->limit * 0x3c000;
+        endCountdown = 0;
         SaveTables* t = saveTables;
-        ((Unk_020cc8b0*)t->tables[t->profile * 3 + 2].table)->func_020cba28(c->unk_0F);
+        ((Unk_020cc8b0*)t->tables[t->profile * 3 + 2].table)->func_020cba28(c->mode);
     }
     RaceState::enter(arg);
     if (arg == 35) {
         countdownRunning = 0;
-        unk_5D = 0;
-        Unk_020f3618* s = data_020f3618;
-        s->func_02041170();
-        s->func_02040708();
+        timerRunning = 0;
+        NetworkGame* s = networkGame;
+        s->reset();
+        s->startSync();
         playerManagerResetAll(playerManager);
-        Hud(raceHud)->create(playerManager->players.size(), unk_5C, unk_5C ? unk_48 : unk_4C);
-        if (unk_5C) {
+        Hud(raceHud)->create(playerManager->players.size(), pointsMode, pointsMode ? pointsLimit : timeLeft);
+        if (pointsMode) {
             Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
-            Hud(raceHud)->setScore(s->unk_92C[e->unk_50]);
+            Hud(raceHud)->setScore(s->points[e->unk_50]);
         }
     }
     data_020f35e0->unk_44 = 1;
@@ -211,14 +213,14 @@ void NetworkRace::restart(BOOL arg) {
             countdownRunning = 1;
         }
         countdownStep = -1;
-        if (!unk_5A && !unk_60 && unk_5C) {
+        if (!waitingForPlayers && !unk_60 && pointsMode) {
             playerManagerStartAll(playerManager);
             countdownRunning = 0;
         } else {
             raceHudRestart(race, 1);
         }
         Counter(race)->setShown(1);
-        if (unk_5A) {
+        if (waitingForPlayers) {
             hudTimerStop(Counter(race));
         } else {
             Hud(race)->setFinished(0);
@@ -229,10 +231,10 @@ void NetworkRace::restart(BOOL arg) {
         if (unk_5B) {
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 1);
-            cameraManagerSwitchTo(q, unk_54, 1);
+            cameraManagerSwitchTo(q, savedCameraKind, 1);
             raceHudSetMenuOpen(race, 0, 0, 1);
             unk_5B = 0;
-        } else if (unk_5C) {
+        } else if (pointsMode) {
             Hud(race)->resetBestTimes();
         }
     } else {
@@ -245,7 +247,7 @@ inline void NetworkRace::func_reset() {
     playerManagerGetLocalPlayer(playerManager)->vf6();
     unk_5F = 0;
     unk_5B = 0;
-    unk_5D = 0;
+    timerRunning = 0;
     countdownRunning = 0;
     unk_58 = 0;
     stateMachine->setNextState(49);
@@ -255,47 +257,47 @@ inline void NetworkRace::func_reset() {
 void NetworkRace::update(int arg) {
     Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
     RaceHud* race = raceHud;
-    Unk_020f3618* s = data_020f3618;
-    s->func_02040f70(arg);
+    NetworkGame* s = networkGame;
+    s->receiveMessages(arg);
     updateRace(raceTrack, arg);
-    s->func_02040f28(arg);
-    if (unk_5E) {
+    s->sendUpdate(arg);
+    if (connectionLost) {
         if (data_020ffc44->unk_1D) {
             return;
         }
         audioManager->unk_2C[1] = 1;
-        data_020ffc5c->func_020953c0(0);
+        networkLink->end(0);
         func_020935ac(0, 60, 1);
         return;
     }
-    if (!data_020ffc5c->func_02095484() || func_02095320(data_020ffc5c)) {
-        unk_5E = 1;
+    if (!networkLink->isConnected() || func_02095320(networkLink)) {
+        connectionLost = 1;
         if (carAudio == 0) {
             carAudio = new CarAudio();
         }
         carAudioFadeOut(carAudio, 15);
         func_02091a18(data_020ffc44, 63, 63, 246);
     }
-    if (!unk_5E && s->unk_B4 && raceTrack->unk_24A0) {
+    if (!connectionLost && s->anyPaused && raceTrack->pauseAllowed) {
         stateMachine->setNextState(80);
     }
-    if (unk_5A && s->func_020406c0()) {
+    if (waitingForPlayers && s->isSynced()) {
         countdownRunning = 1;
-        unk_5A = 0;
+        waitingForPlayers = 0;
     }
     if (countdownRunning) {
         updateCountdown();
     }
-    if (!unk_5C) {
-        if (unk_5D) {
-            unk_4C -= arg * data_020f3638;
+    if (!pointsMode) {
+        if (timerRunning) {
+            timeLeft -= arg * data_020f3638;
         }
-        if (unk_4C < 0) {
-            unk_4C = 0;
+        if (timeLeft < 0) {
+            timeLeft = 0;
             unk_59 = 0;
             func_reset();
         }
-        Hud(race)->setTimeLeft(unk_4C);
+        Hud(race)->setTimeLeft(timeLeft);
     }
     if (finished) {
         void* q = cameraManager;
@@ -306,12 +308,12 @@ void NetworkRace::update(int arg) {
             raceHudOnFinish(race);
             raceHudSetMenuOpen(race, 1, 0, 1);
             Hud(race)->setFinished(1);
-            unk_54 = cameraManagerGetMainKind(q);
+            savedCameraKind = cameraManagerGetMainKind(q);
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
             unk_60 = 1;
             unk_5B = 1;
-            if (unk_5C) {
+            if (pointsMode) {
                 e->unk_AD = 1;
                 unk_5F = 1;
                 unk_59 = 0;
@@ -321,7 +323,7 @@ void NetworkRace::update(int arg) {
     BOOL changed = FALSE;
     for (int i = 0; i < (int)playerManager->players.size(); i++) {
         s32 t = playerManager->players[i]->unk_A8;
-        if (t != 0 && t < s->func_02040064()) {
+        if (t != 0 && t < s->maxRaceTime()) {
             if (t < Hud(race)->getBestTime(i) || Hud(race)->getBestTime(i) == 0) {
                 changed = TRUE;
                 Hud(race)->setBestTime(i, t);
@@ -329,19 +331,19 @@ void NetworkRace::update(int arg) {
         }
     }
     s32 done = race->raceTime;
-    if (done >= s->func_02040064()) {
-        func_020a7a5c();
+    if (done >= s->maxRaceTime()) {
+        retire();
     }
-    if (unk_5C && unk_61 && changed && unk_50 == 0) {
-        unk_50 = 0xefd7;
+    if (pointsMode && roundsMode && changed && endCountdown == 0) {
+        endCountdown = 0xefd7;
     }
-    if (unk_61 && unk_50 != 0) {
-        unk_50 -= arg * data_020f3638;
-        Hud(race)->setEndCountdown(unk_50);
-        if (unk_50 < 0x1000) {
-            unk_50 = 0;
+    if (roundsMode && endCountdown != 0) {
+        endCountdown -= arg * data_020f3638;
+        Hud(race)->setEndCountdown(endCountdown);
+        if (endCountdown < 0x1000) {
+            endCountdown = 0;
             if (!playerManagerGetLocalPlayer(playerManager)->unk_AD) {
-                func_020a7a5c();
+                retire();
             }
         }
     }
@@ -352,7 +354,7 @@ void NetworkRace::update(int arg) {
 }
 
 void NetworkRace::onStart() {
-    unk_5D = 1;
+    timerRunning = 1;
 }
 
 // The players' base class's vf6 (src/unk_ov002_02110e00.h): its vtable and its derived classes' (overlay 2,
@@ -360,7 +362,7 @@ void NetworkRace::onStart() {
 void Player::vf6() {
 }
 
-void NetworkRace::func_020a7a5c() {
+void NetworkRace::retire() {
     HudStop();
     Hud(raceHud)->showRetired();
     SoundStop();
@@ -368,7 +370,7 @@ void NetworkRace::func_020a7a5c() {
     e->vf6();
     e->unk_AD = 1;
     e->setFinishTime(0x7fffffff);
-    raceTrack->unk_24A0 = 0;
+    raceTrack->pauseAllowed = 0;
     unk_5F = 1;
     unk_59 = 0;
 }

@@ -213,7 +213,7 @@ struct RaceTrack {
     u8 unk_248E[0x24a4 - 0x248e];
     s32 unk_24A4;
     u8 unk_24A8[8];
-    s32 unk_24B0;
+    s32 respawnCount;
 };
 
 struct Unk_ov002_0212e240_8_8 {
@@ -2291,7 +2291,7 @@ void TrackEditor::toggleTestDrive() {
         if (editorGrid->pieceCount == 0) {
             return;
         }
-        p598->unk_24B0 = 0;
+        p598->respawnCount = 0;
     }
     selectedPiece = 0;
     hoverPiece = 0;

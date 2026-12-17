@@ -2,7 +2,7 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The send track screen's sending side: SendTrackScreen (index 0x46), derived from FrontEndScreen
-// (src/unk_ov003_0211fbb0.h). vf3 makes the wireless layer (data_020f35ec) offer the track chosen in the share host
+// (src/unk_ov003_0211fbb0.h). vf3 makes the wireless layer (wirelessLayer) offer the track chosen in the share host
 // menu (data_ov003_02126e0c, src/unk_ov003_0210c0b0.cpp) as a game (func_02108580); a client that connects (state
 // 4) is sent the track in 0x100-byte pieces (func_02108464, message 0x14) until it answers (message 0x15), then
 // "NetShareComplete". The receiving side is src/unk_ov003_02106f30.cpp.
@@ -53,7 +53,7 @@ struct Unk_ov003_02109074_Msg {
     u8 unk_09[0x100];
 };
 
-// What the game offers (the wireless layer's vf13): the player's name and a flag.
+// What the game offers (the wireless layer's startParent): the player's name and a flag.
 // REVISIT: the receiving side reads it as 14 bytes (Unk_ov003_021083cc_Info).
 struct Unk_ov003_02109074_Info {
     char unk_00[11];
@@ -115,12 +115,12 @@ void SendTrackScreen::enter(int arg) {
     unk_80 = 1;
     unk_84 = -1;
     unk_88 = 0;
-    data_020f35ec->vf8(0x0080022b);
-    Unk_020f3618* s = data_020f3618;
+    wirelessLayer->setGgid(0x0080022b);
+    NetworkGame* s = networkGame;
     for (int i = 0; i < 4; i++) {
         char name[8];
         name[0] = 0;
-        s->func_02041114(i, name);
+        s->setPlayerName(i, name);
     }
     if (has == 0) {
         unk_64->setVisible(0);
@@ -159,13 +159,13 @@ void SendTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 static void Unk_ov003_0210844c_done(SendTrackScreen* s);
 
 void SendTrackScreen::updateScreen(int arg) {
-    Unk_020f35ec* w = data_020f35ec;
+    WirelessLayerBase* w = wirelessLayer;
     func_020d0714().ptr->update();
     s32 key = func_020d06f4().ptr->update();
     if (key != -1 && unk_5C == -1) {
         unk_5C = key;
     }
-    u32 st = w->vf17();
+    u32 st = w->getState();
     BOOL lost = st == 3;
     switch (unk_58) {
     case 0:
@@ -182,7 +182,7 @@ void SendTrackScreen::updateScreen(int arg) {
         break;
     case 3:
         if (lost) {
-            data_020f35ec->vf18();
+            wirelessLayer->end();
             goTo(0x3c, 2, 0, 0, 1);
             return;
         }
@@ -200,13 +200,13 @@ void SendTrackScreen::updateScreen(int arg) {
                 return;
             }
         } else {
-            Unk_020f35ec* v = data_020f35ec;
+            WirelessLayerBase* v = wirelessLayer;
             if (unk_5C == 1001) {
-                v->vf18();
+                v->end();
                 unk_60 = 1;
                 return;
             }
-            if (v->vf39() && v->vf23()) {
+            if (v->getOtherPlayerCount() && v->vf23()) {
                 if (v->vf24()) {
                     unk_60 = 1;
                     return;
@@ -218,7 +218,7 @@ void SendTrackScreen::updateScreen(int arg) {
         break;
     case 4:
         if (w->vf25()) {
-            w->vf42(1);
+            w->updateGameInfo(1);
             w->vf26();
             s32 n = unk_84;
             unk_64->setVisible(0);
@@ -234,7 +234,7 @@ void SendTrackScreen::updateScreen(int arg) {
         }
         unk_7C--;
         if (unk_7C == 0) {
-            data_020f35ec->vf18();
+            wirelessLayer->end();
             goTo(0x3c, 2, 0, 0, 1);
             return;
         }
@@ -252,7 +252,7 @@ void SendTrackScreen::updateScreen(int arg) {
                 unk_60 = 1;
                 func_020d06f4()->slideOut(0xc);
                 func_020d0714()->slideOut(0xc);
-                w->vf18();
+                w->end();
                 return;
             }
             if (func_02108464()) {
@@ -260,7 +260,7 @@ void SendTrackScreen::updateScreen(int arg) {
                 return;
             }
             if (lost) {
-                w->vf18();
+                w->end();
                 goTo(0x3c, 0, 0, 0, 1);
                 return;
             }
@@ -278,17 +278,17 @@ void SendTrackScreen::updateScreen(int arg) {
 void SendTrackScreen::func_02108580() {
     SaveTables* q = saveTables;
     const char* name = ((Unk_020b00a4*)q->tables[q->profile * 3].table)->unk_2D;
-    Unk_020f3618* s = data_020f3618;
-    s->func_020410fc(0);
-    s->func_02041114(0, name);
-    Unk_020f35ec* w = data_020f35ec;
+    NetworkGame* s = networkGame;
+    s->setLocalPlayer(0);
+    s->setPlayerName(0, name);
+    WirelessLayerBase* w = wirelessLayer;
     s32 rec = data_ov003_02126e0c;
     Unk_ov003_02109074_Info info;
     TrackInfo d;
     savedTracks->getInfo(rec, &d);
     memcpy(info.unk_00, d.trackName, sizeof(info.unk_00));
     info.unk_0B = 1;
-    w->vf13(0, 0, name, &info, 0xe);
+    w->startParent(0, 0, name, &info, 0xe);
     unk_70->setVisible(1);
     unk_64->setVisible(0);
     unk_32 = 1;
@@ -308,7 +308,7 @@ BOOL SendTrackScreen::func_02108464() {
     Unk_ov003_02109074_Msg msg;
     u8* data = savedTracks->readTrack(data_ov003_02126e0c, &size, &error);
     if (error != 0) {
-        data_020ffc5c->func_020953c0(0);
+        networkLink->end(0);
         func_02097604(error, 1, 5, 3);
         return FALSE;
     }
@@ -327,7 +327,7 @@ BOOL SendTrackScreen::func_02108464() {
         if (n != 0) {
             memcpy(msg.unk_09, data + (unk_74 >> 1) * 0x100, n);
         }
-        data_020ffc5c->func_020955d8(&msg, sizeof(msg), 0);
+        networkLink->send(&msg, sizeof(msg), 0);
     }
     unk_74++;
     if (unk_74 > 15) {
@@ -335,13 +335,13 @@ BOOL SendTrackScreen::func_02108464() {
     }
     s32* ans;
     // REVISIT: the size is a u16 here (sp+2), as it is passed.
-    while ((ans = (s32*)data_020ffc5c->func_02095678(&from, (u32*)&got)) != 0) {
+    while ((ans = (s32*)networkLink->receive(&from, (u32*)&got)) != 0) {
         if (*ans == 0x15) {
             unk_80 |= 1 << from;
         }
-        data_020ffc5c->func_02095640();
+        networkLink->release();
     }
-    if (data_020ffc5c->func_02095428() == 1) {
+    if (networkLink->getPlayerMask() == 1) {
         return TRUE;
     }
     return FALSE;
@@ -352,7 +352,7 @@ BOOL SendTrackScreen::func_02108464() {
 static void Unk_ov003_0210844c_done(SendTrackScreen* s) {
     s->unk_30 = 0;
     s->unk_32 = 0;
-    data_020f35ec->vf18();
+    wirelessLayer->end();
     s->unk_6C->setTextByName("NetShareComplete");
     s->unk_5C = -1;
     s->unk_58 = 6;

@@ -8,7 +8,7 @@
 // the menu state's mode 6 (func_ov003_0211bd00) the names of the records of savedTracks whose func_020936dc is true,
 // else func_ov003_02102278's count of names made by func_ov003_021021c4; nodes 1..4 also have
 // "MultiplayerChallengeNone" after them. Key 1000 (vf7) confirms (screen 0x5b), 1001 goes back; vf5 then writes the
-// chosen challenges to the menu state (and, in a network game, unk_58, to data_020f3618). The functions come in the
+// chosen challenges to the menu state (and, in a network game, unk_58, to networkGame). The functions come in the
 // reverse of their order here, after the copies of the inline functions (D1, vf10, vf11, D0); the last one is the
 // copy of Unk_Ptr's default constructor that the array's __cxa_vec_ctor takes.
 // See docs/2026-12-10_object_ov003_020ffe00_notes.md. Names are placeholders except where the code shows what a thing
@@ -63,7 +63,7 @@ struct MultiplayerChallengeSelectScreen : FrontEndScreen {
     u8 unk_58;   // a network game (vf3's argument 0x37)
     u8 unk_59;   // confirmed (key 1000)
     s32 unk_5C;  // how many challenges the nodes list
-    u32 unk_60;  // data_020ffc5c's func_02095428 when vf3 ran
+    u32 unk_60;  // networkLink's func_02095428 when vf3 ran
     Unk_Ptr<ChoiceNode> unk_64[5];
 
     MultiplayerChallengeSelectScreen();
@@ -89,7 +89,7 @@ MultiplayerChallengeSelectScreen::MultiplayerChallengeSelectScreen() : FrontEndS
 void MultiplayerChallengeSelectScreen::enter(int arg) {
     unk_58 = arg == 0x37;
     if (unk_58 != 0) {
-        unk_60 = data_020ffc5c->func_02095428();
+        unk_60 = networkLink->getPlayerMask();
     } else {
         unk_60 = 0;
     }
@@ -98,27 +98,27 @@ void MultiplayerChallengeSelectScreen::enter(int arg) {
 
 void MultiplayerChallengeSelectScreen::leave(int arg) {
     if (unk_59 != 0) {
-        Unk_020f3618_8DC* s;
+        NetworkGameSettings* s;
         Unk_027e0c00* o = data_027e0c00;
-        Unk_020f3618* g = data_020f3618;
-        s = &g->unk_8DC;
+        NetworkGame* g = networkGame;
+        s = &g->settings;
         int n = 0;
         for (int i = 0; i < 5; i++) {
             if (unk_58 != 0) {
-                s->unk_06[i] = -1;
+                s->tracks[i] = -1;
             }
             if (unk_5C != unk_64[i]->choice) {
                 s32 v = func_021002e0(unk_64[i]->choice);
                 func_ov003_0211bca8(o, n, v);
                 if (unk_58 != 0) {
-                    s->unk_06[n] = v;
+                    s->tracks[n] = v;
                 }
                 n++;
             }
         }
         func_ov003_0211bcc0(o, n);
         if (unk_58 != 0) {
-            g->func_0204006c();
+            g->sendSettings();
         }
     }
     FrontEndScreen::leave(arg);
@@ -155,8 +155,8 @@ s32 MultiplayerChallengeSelectScreen::func_021002e0(u32 n) {
 void MultiplayerChallengeSelectScreen::updateScreen(int arg) {
     func_020d0714().ptr->update();
     s32 key = func_020d06f4().ptr->update();
-    if (unk_58 != 0 && (!data_020ffc5c->func_02095484() || unk_60 != data_020ffc5c->func_02095428())) {
-        data_020ffc5c->func_020953c0(0);
+    if (unk_58 != 0 && (!networkLink->isConnected() || unk_60 != networkLink->getPlayerMask())) {
+        networkLink->end(0);
         goTo(0x3c, 2, 0, 0, 1);
         return;
     }

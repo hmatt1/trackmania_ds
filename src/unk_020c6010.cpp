@@ -2,7 +2,7 @@
 // small functions, between nitro/code32.h and nitro/codereset.h) then Thumb code.
 //
 // NetworkPanel: the texts and sprites shown over a network race (not a class 0x02042b70 creates; overlay 2 and the
-// ARM code at 0x020a7a78.. use it). create sets it up for playerCount players: their names (data_020f3618's,
+// ARM code at 0x020a7a78.. use it). create sets it up for playerCount players: their names (networkGame's,
 // 0x02041104) in nameTexts with an overlay 2 counter each (bestTimers), a points limit ("PointsLimitText") or a time
 // ("TimeRemainingText", with overlay 2's counter limitTimer), "NetRaceComplete", "NetRaceWait"/"NetRaceWaitRetry",
 // "NetRetired" and two digit sprites ("HUD/cell/HUD_Small", countdownDigits) that setEndCountdown sets. The
@@ -25,7 +25,7 @@
 
 extern "C" {
 extern UiFactory* uiFactory;
-extern Unk_020f3618* data_020f3618;
+extern NetworkGame* networkGame;
 
 Unk_Ptr<Font> getFont(UiFactory* m, int i);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
@@ -87,10 +87,10 @@ struct NetworkPanel {
     s32 getBestTime(int i);     // EVIDENCE: returns bestTimes[i]. Was func_020c63a8.
     void setBestTime(int i, s32 v);  // EVIDENCE: NetworkRace::update, a player's better finish time. Was func_020c639c.
     void setTimeLeft(s32 v);    // EVIDENCE: NetworkRace::update passes its time left (unk_4C). Was func_020c6374.
-    void setScore(s32 v);       // EVIDENCE: the local player's points (data_020f3618->unk_92C[...]). Was func_020c62fc.
+    void setScore(s32 v);       // EVIDENCE: the local player's points (networkGame->points[...]). Was func_020c62fc.
     void show();                // EVIDENCE: raceHudShowBottom. Was func_020c6260.
     void hide();                // EVIDENCE: raceHudHideBottom. Was func_020c6168.
-    void showRetired();         // EVIDENCE: shows retiredText (NetworkRace::func_020a7a5c). Was func_020c6140.
+    void showRetired();         // EVIDENCE: shows retiredText (NetworkRace::retire). Was func_020c6140.
     void setFinished(u8 v);     // EVIDENCE: shows completeText and waitText; NetworkRace passes 1 at the finish. Was func_020c60c8.
     void setEndCountdown(fx32 v);  // EVIDENCE: the two digits of NetworkRace's 15-second countdown (unk_50) after a
                                    //   player's finish. Was func_020c6010.
@@ -170,7 +170,7 @@ void NetworkPanel::create(s32 count, u8 points, s32 limit) {
     for (int i = 0; i < playerCount; i++) {
         bestTimers[i].createSprites(pos, 1, 0, 0, 0, 1);
         bestTimers[i].setDashes(1);
-        nameTexts[i] = makeText(fonts, data_020f3618->func_02041104(i)->unk_00, namePos.x, namePos.y, 0, 0, 0, 0xfc000);
+        nameTexts[i] = makeText(fonts, networkGame->getPlayerName(i)->unk_00, namePos.x, namePos.y, 0, 0, 0, 0xfc000);
         nameTexts[i]->setPaletteOffset(i == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
         bottomTree->addNode(func_0208f868(nameTexts[i].ptr));
         pos.y += step;
@@ -250,7 +250,7 @@ void NetworkPanel::resetBestTimes() {
 void NetworkPanel::update() {
     for (int i = 0; i < playerCount; i++) {
         bestTimers[i].setTime(bestTimes[i]);
-        if (bestTimes[i] != 0 && bestTimes[i] < data_020f3618->func_02040064()) {
+        if (bestTimes[i] != 0 && bestTimes[i] < networkGame->maxRaceTime()) {
             bestTimers[i].setDashes(0);
         }
     }

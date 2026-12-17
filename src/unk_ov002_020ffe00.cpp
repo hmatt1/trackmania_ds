@@ -3,7 +3,7 @@
 // PauseScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x50), derived from
 // MenuScreen (src/unk_020bb914.h): the pause screen. Its items depend on the game mode (raceSetup->mode):
 // "ResumeMsg", "RetireMsg", "DropOutMsg", "RestartRaceMsg", "EditorMsg", "ChangeTrackMsg", "SkipTrackMsg",
-// "QuitMsg" (which asks "QuitConfirmMsg" on screen 0x51 first). In a network race (data_020f3618->unk_B7) the
+// "QuitMsg" (which asks "QuitConfirmMsg" on screen 0x51 first). In a network race (networkGame->inNetworkGame) the
 // players' pauses are kept in step. The functions come in the reverse of their order here, after the destructor's
 // copies. See docs/2026-12-10_object_ov002_020ffe00_notes.md. Names are placeholders except where the code shows
 // what a thing is.
@@ -46,7 +46,7 @@ struct Unk_020a79ac {
 
 // Two of the classes 0x02042b70 creates (src/unk_02042a10.cpp): only the functions this file calls.
 struct NetworkRace {
-    void func_020a7a5c();
+    void retire();
 };
 struct HotSeatRace {
     void func_020b28b8();
@@ -111,7 +111,7 @@ struct PauseScreen : MenuScreen {
     u8 bottomWasShown;   // EVIDENCE: raceHud->bottomShown, the same. Was unk_BB.
     // NOTE: network race: set when this player's pause is the one kept (makeItems), cleared by resumeRace.
     u8 unk_BC;
-    u8 networkLost;      // the network game was left. EVIDENCE: set when data_020ffc5c->func_02095484() fails;
+    u8 networkLost;      // the network game was left. EVIDENCE: set when networkLink->func_02095484() fails;
                          //   updateScreen then leaves for screen 60. Was unk_BD.
 
     PauseScreen();
@@ -151,10 +151,10 @@ struct PauseScreen : MenuScreen {
     // FALSE while another player's pause is still on (a network race).
     BOOL ready() {
         BOOL ok = TRUE;
-        Unk_020f3618* g = data_020f3618;
-        if (g->unk_B7) {
-            if (unk_BC || !g->unk_B4) {
-                g->func_020410d0();
+        NetworkGame* g = networkGame;
+        if (g->inNetworkGame) {
+            if (unk_BC || !g->anyPaused) {
+                g->resume();
             } else {
                 ok = FALSE;
             }
@@ -234,16 +234,16 @@ void PauseScreen::leave(int arg) {
 
 void PauseScreen::updateScreen(int arg) {
     BOOL check;
-    Unk_020f3618* g = data_020f3618;
-    if (g->unk_B7) {
-        g->func_02040f70(arg);
-        g->func_02040f28(arg);
+    NetworkGame* g = networkGame;
+    if (g->inNetworkGame) {
+        g->receiveMessages(arg);
+        g->sendUpdate(arg);
         raceHudUpdateNetIcon(raceHud);
-        if (!unk_BC && !g->unk_B4) {
+        if (!unk_BC && !g->anyPaused) {
             resumeRace();
             goTo(prevScreen, 0, 0, 0, 1);
         }
-        if (!data_020ffc5c->func_02095484()) {
+        if (!networkLink->isConnected()) {
             func_02091a18(data_020ffc44, 63, 63, 246);
             audioManagerFadeOutAll(audioManager, 0xc00);
             networkLost = 1;
@@ -254,11 +254,11 @@ void PauseScreen::updateScreen(int arg) {
     }
     if (networkLost) {
         if (!data_020ffc44->unk_1D) {
-            Unk_020f3618* g = data_020f3618;
+            NetworkGame* g = networkGame;
             g->unk_B3 = 0;
-            g->unk_B8 = 0;
-            g->unk_B7 = 0;
-            data_020ffc5c->func_020953c0(0);
+            g->downloadPlay = 0;
+            g->inNetworkGame = 0;
+            networkLink->end(0);
             audioManager->unk_2C[1] = 1;
             func_020935ac(0, 60, 1);
         }
@@ -279,7 +279,7 @@ void PauseScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(func_0208f868(t.ptr));
     BOOL show = TRUE;
     RaceSetup* s = raceSetup;
-    if (data_020f3618->unk_B7 && !unk_BC) {
+    if (networkGame->inNetworkGame && !unk_BC) {
         show = FALSE;
     }
     if (show) {
@@ -296,13 +296,13 @@ void PauseScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 void PauseScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     s32 resume;
     s32 next;
-    Unk_020f3618* g = data_020f3618;
-    if (g->unk_B7) {
-        if (!g->unk_B4 || unk_BC) {
+    NetworkGame* g = networkGame;
+    if (g->inNetworkGame) {
+        if (!g->anyPaused || unk_BC) {
             resume = prevScreen;
             selected = 0;
             unk_BC = 1;
-            g->func_020410e4();
+            g->pause();
         } else {
             selected = 2;
             unk_BC = 0;
@@ -448,13 +448,13 @@ void PauseScreen::runConfirmedItem(u32 i) {
         if (i == 1) {
             changeTrack();
         } else if (i == 2) {
-            Unk_020f3618* g = data_020f3618;
+            NetworkGame* g = networkGame;
             g->unk_B3 = 0;
-            g->unk_B8 = 0;
-            g->unk_B7 = 0;
+            g->downloadPlay = 0;
+            g->inNetworkGame = 0;
             s32 next = 5;
-            data_020ffc5c->func_020953c0(0);
-            if (data_020f35ec->vf6()) {
+            networkLink->end(0);
+            if (wirelessLayer->isMultiBootChild()) {
                 next = 63;
             }
             exitPause(next);
@@ -589,7 +589,7 @@ void PauseScreen::changeTrack() {
         stateMachine->setNextState(prevScreen);
         NetworkRace* r = (NetworkRace*)stateMachine->getState(0x27);
         if (r) {
-            r->func_020a7a5c();
+            r->retire();
         }
         return;
     }

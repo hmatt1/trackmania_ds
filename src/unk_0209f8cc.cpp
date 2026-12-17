@@ -36,7 +36,7 @@ extern Unk_020f3630* data_020f3630;
 // ---- the unit ----
 
 // EVIDENCE: PlayerCar makes it in a network race for another player's car with the player's name
-//   (data_020f3618->func_02041104) and draws it with "network/font", one quad a character, over the car (its
+//   (networkGame->func_02041104) and draws it with "network/font", one quad a character, over the car (its
 //   nameText). Was Unk_020a0210.
 struct PlayerNameText : ParticleSystem {
     u8 chars[12];  // EVIDENCE: the text (8-bit characters, nul-ended; data_020f3630's vf8 rewrites it). Was unk_14.

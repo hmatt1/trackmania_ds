@@ -54,7 +54,7 @@ struct RaceTrack {
     u8 unk_24A0[4];
     s32 unk_24A4;
     u8 unk_24A8[0x24b0 - 0x24a8];
-    s32 unk_24B0;
+    s32 respawnCount;
     s32 followedPlayer;  // See src/unk_ov002_021134b8.cpp. Was unk_24B4.
     s32 respawnKey;  // the buttons of the three actions; see src/unk_ov002_021134b8.cpp. Was unk_24B8.
     s32 restartKey;  // See src/unk_ov002_021134b8.cpp. Was unk_24BC.
@@ -215,9 +215,9 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
             p->state->vf11()) {
             if (keys->isPressed(p->respawnKey)) {
                 if (p->state->unk_40 != 0) {
-                    p->unk_24B0++;
+                    p->respawnCount++;
                 } else {
-                    p->unk_24B0 = 0;
+                    p->respawnCount = 0;
                 }
                 BOOL b = FALSE;
                 if (raceSetup->environment == 0 && p->state->unk_40 == 1) {
@@ -228,16 +228,16 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
                         b = TRUE;
                     }
                     if (b) {
-                        p->unk_24B0 = 0;
+                        p->respawnCount = 0;
                     }
                 }
-                hud->retriesPanel.setRetries(p->unk_24B0);
+                hud->retriesPanel.setRetries(p->respawnCount);
                 Unk_01fffa74_clear(p);
                 raceTrackRestart(p, b);
             }
             if (keys->isPressed(p->restartKey)) {
-                p->unk_24B0 = 0;
-                hud->retriesPanel.setRetries(p->unk_24B0);
+                p->respawnCount = 0;
+                hud->retriesPanel.setRetries(p->respawnCount);
                 Unk_01fffa74_clear(p);
                 raceTrackRestart(p, TRUE);
                 s32 mode = raceSetup->mode;

@@ -1,7 +1,7 @@
 // 0x02098398..0x020986dc (.text), 0x020e1b6c..0x020e1b90 (.data): one translation unit, Thumb.
 //
 // Unk_020986b8, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x3e): sends a 0x800-byte
-// block (data_020f3618's unk_D8) to the other players over the network layer in eight 0x100-byte pieces, message 20
+// block (networkGame's trackData) to the other players over the network layer in eight 0x100-byte pieces, message 20
 // carrying a piece and message 21 the pieces a player has. unk_10 1 is the sender, 2 a receiver. The functions come
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -64,10 +64,10 @@ Unk_020986b8::~Unk_020986b8() {
 }
 
 void Unk_020986b8::enter(int arg) {
-    unk_24 = data_020f3618->unk_D8;
+    unk_24 = networkGame->trackData;
     BOOL sender = FALSE;
-    if (!data_020ffc5c->unk_00) {
-        sender = data_020ffc5c->func_02095580();
+    if (!networkLink->unk_00) {
+        sender = networkLink->isHost();
     }
     if (sender) {
         unk_10 = 1;
@@ -77,18 +77,18 @@ void Unk_020986b8::enter(int arg) {
         if (error) {
             audioManager->unk_2C[1] = 1;
             audioManagerUnloadSounds(audioManager);
-            data_020ffc5c->func_020953c0(0);
+            networkLink->end(0);
             func_02097604(error, 1, 5, 0);
             return;
         }
         unk_1C = size;
         memcpy(unk_24, src, unk_1C);
-        data_020f3618->unk_8D8 = unk_1C;
+        networkGame->unk_8D8 = unk_1C;
     } else {
         unk_10 = 2;
         unk_1C = 0;
     }
-    unk_28 = data_020ffc5c->func_02095428();
+    unk_28 = networkLink->getPlayerMask();
     for (s32 i = 0; i < 8; i++) {
         unk_2C[i] = 0;
     }
@@ -104,19 +104,19 @@ void Unk_020986b8::update(int arg) {
     Unk_02098398_Have have;
     Unk_02098398_Piece piece;
     Unk_02098398_Piece* m;
-    for (m = (Unk_02098398_Piece*)data_020ffc5c->func_02095678(&from, &size); m != 0;
-         m = (Unk_02098398_Piece*)data_020ffc5c->func_02095678(&from, &size)) {
+    for (m = (Unk_02098398_Piece*)networkLink->receive(&from, &size); m != 0;
+         m = (Unk_02098398_Piece*)networkLink->receive(&from, &size)) {
         if (m->unk_00 == 20) {
             memcpy(unk_24 + ((m->unk_06 & 15) << 8), m->unk_09, 0x100);
             unk_2C[0] |= 1 << (m->unk_06 & 15);
-            data_020f3618->unk_8D8 = m->unk_04;
+            networkGame->unk_8D8 = m->unk_04;
             if (m->unk_109) {
                 unk_20 = 16;
             }
         } else if (m->unk_00 == 21) {
             unk_2C[from & 7] |= m->unk_04;
         }
-        data_020ffc5c->func_02095640();
+        networkLink->release();
     }
     if (unk_14 % 3 == 0) {
         if (unk_10 == 1) {
@@ -129,10 +129,10 @@ void Unk_020986b8::update(int arg) {
             if (unk_18 > 7) {
                 unk_18 = 0;
             }
-            data_020ffc5c->func_020955d8(&piece, sizeof(piece), 0);
+            networkLink->send(&piece, sizeof(piece), 0);
             unk_4C = 1;
             for (s32 i = 0; i < 8; i++) {
-                if (((1 << i) & unk_28) && i != data_020f3618->func_020410f4() && unk_2C[i] != 0xff) {
+                if (((1 << i) & unk_28) && i != networkGame->getLocalPlayer() && unk_2C[i] != 0xff) {
                     unk_4C = 0;
                 }
             }
@@ -142,34 +142,34 @@ void Unk_020986b8::update(int arg) {
         } else if (unk_10 == 2) {
             have.unk_00 = 21;
             have.unk_04 = (u8)unk_2C[0];
-            data_020ffc5c->func_020955d8(&have, sizeof(have), 0);
+            networkLink->send(&have, sizeof(have), 0);
         }
     }
     if (unk_20 != 0) {
         unk_20--;
         if (unk_20 == 0) {
-            data_020f3618->func_0204037c();
+            networkGame->setupPlayerCars();
             func_020935ac(1, 0x27, 1);
             return;
         }
     }
     unk_14++;
     BOOL lost = FALSE;
-    if (!data_020ffc5c->func_02095484()) {
+    if (!networkLink->isConnected()) {
         lost = TRUE;
     }
-    if (data_020ffc5c->unk_00) {
-        if (unk_28 != data_020ffc5c->func_02095428()) {
+    if (networkLink->unk_00) {
+        if (unk_28 != networkLink->getPlayerMask()) {
             lost = TRUE;
         }
-    } else if (data_020ffc5c->func_02095580()) {
-        if (unk_28 != data_020ffc5c->func_02095428()) {
+    } else if (networkLink->isHost()) {
+        if (unk_28 != networkLink->getPlayerMask()) {
             lost = TRUE;
         }
     }
     if (lost) {
-        if (!data_020ffc5c->unk_00) {
-            data_020ffc5c->func_020953c0(0);
+        if (!networkLink->unk_00) {
+            networkLink->end(0);
         }
         audioManager->unk_2C[1] = 1;
         audioManagerUnloadSounds(audioManager);

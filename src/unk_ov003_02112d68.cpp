@@ -228,17 +228,17 @@ void NetworkLobbyScreen::enter(int arg) {
         unk_114[i] = 0;
     }
     unk_174 = 0;
-    data_020f35ec->vf8(0x0080022a);
-    Unk_020f3618* g = data_020f3618;
+    wirelessLayer->setGgid(0x0080022a);
+    NetworkGame* g = networkGame;
     for (int i = 0; i < 4; i++) {
         char empty[4];
         empty[0] = 0;
-        g->func_02041114(i, empty);
+        g->setPlayerName(i, empty);
         if (i < 4) {
-            g->unk_8F0[i] = 0;
+            g->playerCars[i] = 0;
         }
     }
-    data_020ffc5c->unk_00 = 0;
+    networkLink->unk_00 = 0;
     func_ov003_0211bd28(data_027e0c00, 2);
     switch (unk_5C) {
         case 1:
@@ -270,30 +270,30 @@ struct Unk_ov003_02113700_Msg {
     u32 unk_14;
 };
 
-static inline int send_cmd_u32(Unk_020f35ec* n, u32 t) {
-    return n->vf19(&t, 4, 0);
+static inline int send_cmd_u32(WirelessLayerBase* n, u32 t) {
+    return n->send(&t, 4, 0);
 }
 
-static inline u32 get_8f0(Unk_020f3618* g, int i) {
+static inline u32 get_8f0(NetworkGame* g, int i) {
     if (i < 4) {
-        return g->unk_8F0[i];
+        return g->playerCars[i];
     }
     return 0;
 }
 
 void NetworkLobbyScreen::updateScreen(int arg) {
-    Unk_020f35ec* net = data_020f35ec;
+    WirelessLayerBase* net = wirelessLayer;
     func_ov003_02111908(this);
     func_020d0714()->update();
     s32 btn = func_020d06f4()->update();
     if (btn != -1 && unk_FC == -1) {
         unk_FC = btn;
     }
-    u32 netState = net->vf17();
+    u32 netState = net->getState();
     bool inactive = netState == 3;
-    BOOL err = net->vf6();
-    if (unk_A0.ptr != 0 && net->vf15()) {
-        unk_A0->setVisible(net->vf39() != 0 && net->vf23() && unk_178 != 0);
+    BOOL err = net->isMultiBootChild();
+    if (unk_A0.ptr != 0 && net->isParent()) {
+        unk_A0->setVisible(net->getOtherPlayerCount() != 0 && net->vf23() && unk_178 != 0);
     }
     switch (unk_58) {
         case 2:
@@ -309,12 +309,12 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                             func_ov003_0211355c();
                             return;
                         }
-                        data_020f3618->unk_B8 = 0;
-                        data_020f35ec->vf18();
+                        networkGame->downloadPlay = 0;
+                        wirelessLayer->end();
                         goTo(0x3c, 2, 0, 0, 1);
                         return;
                     }
-                    if (unk_FC == 1000 || net->vf39() == 3) {
+                    if (unk_FC == 1000 || net->getOtherPlayerCount() == 3) {
                         func_ov003_02112fb4();
                         func_ov003_02112fb4();
                         unk_E8->setVisible(0);
@@ -332,22 +332,22 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             } else {
                 if (!func_020d06f4()->root->isAnyMoving()) {
                     if (func_ov003_02113050()) {
-                        net->vf18();
-                        data_020f3618->unk_B8 = 0;
-                        data_020f35ec->vf18();
+                        net->end();
+                        networkGame->downloadPlay = 0;
+                        wirelessLayer->end();
                         goTo(0x3c, 2, 0, 0, 1);
                         return;
                     }
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (unk_FC == 1001) {
-                            net->vf18();
+                            net->end();
                         }
                         unk_177 = 1;
                         func_020d06f4()->slideOut(0xc);
                         func_020d0714()->slideOut(0xc);
                         return;
-                    } else if (unk_FC == 1000 || net->vf39() == 3) {
-                        if (net->vf39() == 0) {
+                    } else if (unk_FC == 1000 || net->getOtherPlayerCount() == 3) {
+                        if (net->getOtherPlayerCount() == 0) {
                             unk_FC = -1;
                         } else if (net->vf23()) {
                             if (net->vf24()) {
@@ -372,8 +372,8 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                             if (!err && unk_FC == 1001) {
                                 func_ov003_0211355c();
                             } else {
-                                data_020f3618->unk_B8 = 0;
-                                data_020f35ec->vf18();
+                                networkGame->downloadPlay = 0;
+                                wirelessLayer->end();
                                 goTo(0x3c, 2, 0, 0, 1);
                             }
                         }
@@ -392,9 +392,9 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                 }
                 if (--unk_104 == 0) {
                     func_ov003_02112fb4();
-                    net->vf18();
-                    data_020f3618->unk_B8 = 0;
-                    data_020f35ec->vf18();
+                    net->end();
+                    networkGame->downloadPlay = 0;
+                    wirelessLayer->end();
                     goTo(0x3c, 2, 0, 0, 1);
                     return;
                 }
@@ -406,16 +406,16 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     }
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (unk_FC == 1001) {
-                            net->vf18();
+                            net->end();
                         }
                         unk_177 = 1;
                         func_020d06f4()->slideOut(0xc);
                         func_020d0714()->slideOut(0xc);
                         return;
                     } else if (unk_FC >= 0 && unk_FC < 4) {
-                        net->vf35(unk_17C[unk_FC], (char*)unk_60, 0x40);
+                        net->getParentName(unk_17C[unk_FC], (char*)unk_60, 0x40);
                         func_020b0750((char*)unk_60);
-                        if (net->vf37(unk_17C[unk_FC])) {
+                        if (net->selectParent(unk_17C[unk_FC])) {
                             unk_177 = 1;
                             func_020d06f4()->slideOut(0xc);
                         } else {
@@ -436,34 +436,34 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                             if (!unk_176 && unk_FC == 1001) {
                                 func_ov003_0211355c();
                             } else {
-                                data_020f3618->unk_B8 = 0;
-                                data_020f35ec->vf18();
+                                networkGame->downloadPlay = 0;
+                                wirelessLayer->end();
                                 goTo(0x3c, 2, 0, 0, 1);
                             }
                         }
                     } else if (netState == 1) {
-                        int aid = net->vf41();
-                        Unk_020f3618* g = data_020f3618;
+                        int aid = net->getLocalPlayer();
+                        NetworkGame* g = networkGame;
                         SaveTables* save = saveTables;
                         if (err) {
                             Unk_020b00a4* prof = (Unk_020b00a4*)save->tables[save->profile * 3].table;
-                            func_020af874(prof, 0, data_020f35ec->vf41());
+                            func_020af874(prof, 0, wirelessLayer->getLocalPlayer());
                         }
-                        g->func_020410fc(aid);
-                        g->func_02041114(aid, ((Unk_020b00a4*)save->tables[save->profile * 3].table)->unk_2D);
+                        g->setLocalPlayer(aid);
+                        g->setPlayerName(aid, ((Unk_020b00a4*)save->tables[save->profile * 3].table)->unk_2D);
                         u32 val = func_020af890((Unk_020b00a4*)save->tables[save->profile * 3].table);
                         if (aid < 4) {
-                            g->unk_8F0[aid] = val;
+                            g->playerCars[aid] = val;
                         }
-                        Unk_020f3618* g2 = data_020f3618;
-                        const char* pname = g2->func_02041104(aid)->unk_00;
+                        NetworkGame* g2 = networkGame;
+                        const char* pname = g2->getPlayerName(aid)->unk_00;
                         Unk_ov003_02113700_Msg msg;
                         msg.type = 3;
                         msg.id = aid;
                         msg.unk_14 = get_8f0(g2, aid);
                         memcpy(msg.name, pname, 10);
                         msg.name[10] = 0;
-                        data_020f35ec->vf19(&msg, 0x18, 0);
+                        wirelessLayer->send(&msg, 0x18, 0);
                         func_ov003_02112fb4();
                         func_ov003_02112fb4();
                         unk_E8->setVisible(1);
@@ -480,7 +480,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                 if (!func_020d06f4()->root->isAnyMoving()) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (unk_FC == 1001) {
-                            net->vf18();
+                            net->end();
                         }
                         unk_177 = 1;
                         func_020d06f4()->slideOut(0xc);
@@ -492,9 +492,9 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             }
             if (--unk_104 == 0) {
                 func_ov003_02112fb4();
-                net->vf18();
-                data_020f3618->unk_B8 = 0;
-                data_020f35ec->vf18();
+                net->end();
+                networkGame->downloadPlay = 0;
+                wirelessLayer->end();
                 goTo(0x3c, 2, 0, 0, 1);
                 return;
             }
@@ -508,8 +508,8 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                             func_ov003_0211355c();
                             return;
                         }
-                        data_020f3618->unk_B8 = 0;
-                        data_020f35ec->vf18();
+                        networkGame->downloadPlay = 0;
+                        wirelessLayer->end();
                         goTo(0x3c, 2, 0, 0, 1);
                         return;
                     }
@@ -518,7 +518,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                 if (!func_020d06f4()->root->isAnyMoving()) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (unk_FC == 1001) {
-                            net->vf18();
+                            net->end();
                         }
                         unk_177 = 1;
                         func_020d06f4()->slideOut(0xc);
@@ -538,8 +538,8 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                         if (!unk_176 && unk_FC == 1001) {
                             func_ov003_0211355c();
                         } else {
-                            data_020f3618->unk_B8 = 0;
-                            data_020f35ec->vf18();
+                            networkGame->downloadPlay = 0;
+                            wirelessLayer->end();
                             goTo(0x3c, 2, 0, 0, 1);
                         }
                     }
@@ -548,18 +548,18 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                 if (!func_020d06f4()->root->isAnyMoving()) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (unk_FC == 1001) {
-                            net->vf18();
+                            net->end();
                         }
                         unk_177 = 1;
                         func_020d06f4()->slideOut(0xc);
                         func_020d0714()->slideOut(0xc);
                     } else if (net->vf25()) {
                         if (!unk_176) {
-                            net->vf42(1);
+                            net->updateGameInfo(1);
                         }
                         net->vf26();
-                        Unk_020f3618* g = data_020f3618;
-                        g->func_020410fc(net->vf41());
+                        NetworkGame* g = networkGame;
+                        g->setLocalPlayer(net->getLocalPlayer());
                         unk_58 = 7;
                         unk_104 = 180;
                     }
@@ -567,9 +567,9 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             }
             if (--unk_104 == 0) {
                 func_ov003_02112fb4();
-                net->vf18();
-                data_020f3618->unk_B8 = 0;
-                data_020f35ec->vf18();
+                net->end();
+                networkGame->downloadPlay = 0;
+                wirelessLayer->end();
                 goTo(0x3c, 2, 0, 0, 1);
                 return;
             }
@@ -582,8 +582,8 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                         if (!unk_176 && unk_FC == 1001) {
                             func_ov003_0211355c();
                         } else {
-                            data_020f3618->unk_B8 = 0;
-                            data_020f35ec->vf18();
+                            networkGame->downloadPlay = 0;
+                            wirelessLayer->end();
                             goTo(0x3c, 2, 0, 0, 1);
                         }
                     }
@@ -592,30 +592,30 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                 if (!func_020d06f4()->root->isAnyMoving()) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (unk_FC == 1001) {
-                            net->vf18();
+                            net->end();
                         }
                         unk_177 = 1;
                         func_020d06f4()->slideOut(0xc);
                         func_020d0714()->slideOut(0xc);
                     } else {
                         func_ov003_02113604();
-                        if ((unk_F8 & net->vf34()) == net->vf34()) {
+                        if ((unk_F8 & net->getPlayerMask()) == net->getPlayerMask()) {
                             for (u32 i = 0; i < 4; i++) {
                                 if (unk_F8 & (1 << i)) {
-                                    Unk_020f3618* g = data_020f3618;
-                                    const char* pname = g->func_02041104(i)->unk_00;
+                                    NetworkGame* g = networkGame;
+                                    const char* pname = g->getPlayerName(i)->unk_00;
                                     Unk_ov003_02113700_Msg msg;
                                     msg.type = 3;
                                     msg.id = i;
                                     msg.unk_14 = get_8f0(g, i);
                                     memcpy(msg.name, pname, 10);
                                     msg.name[10] = 0;
-                                    data_020f35ec->vf19(&msg, 0x18, 0);
+                                    wirelessLayer->send(&msg, 0x18, 0);
                                 }
                             }
-                            if (send_cmd_u32(data_020f35ec, 1)) {
-                                Unk_020f3618* g = data_020f3618;
-                                g->func_020410fc(net->vf41());
+                            if (send_cmd_u32(wirelessLayer, 1)) {
+                                NetworkGame* g = networkGame;
+                                g->setLocalPlayer(net->getLocalPlayer());
                                 unk_58 = 8;
                             }
                         }
@@ -624,9 +624,9 @@ void NetworkLobbyScreen::updateScreen(int arg) {
             }
             if (--unk_104 == 0) {
                 func_ov003_02112fb4();
-                net->vf18();
-                data_020f3618->unk_B8 = 0;
-                data_020f35ec->vf18();
+                net->end();
+                networkGame->downloadPlay = 0;
+                wirelessLayer->end();
                 goTo(0x3c, 2, 0, 0, 1);
                 return;
             }
@@ -641,15 +641,15 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                                 func_ov003_0211355c();
                                 return;
                             }
-                            data_020f3618->unk_B8 = 0;
-                            data_020f35ec->vf18();
+                            networkGame->downloadPlay = 0;
+                            wirelessLayer->end();
                             goTo(0x3c, 2, 0, 0, 1);
                             return;
                         }
                     } else {
                         func_ov003_02112fb4();
-                        data_020f3618->unk_B7 = 1;
-                        if (net->vf15()) {
+                        networkGame->inNetworkGame = 1;
+                        if (net->isParent()) {
                             goTo(0x37, 2, 0, 0, 1);
                         } else {
                             goTo(0x3b, 0, 0, 0, 1);
@@ -661,7 +661,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                 if (!func_020d06f4()->root->isAnyMoving()) {
                     if ((!err && unk_FC == 1001) || inactive) {
                         if (unk_FC == 1001) {
-                            net->vf18();
+                            net->end();
                         }
                         unk_177 = 1;
                         func_020d06f4()->slideOut(0xc);
@@ -687,7 +687,7 @@ void NetworkLobbyScreen::func_ov003_02113604() {
     u32 aid;
     BOOL done = 0;
     Unk_ov003_02113604_Msg* msg;
-    while ((msg = (Unk_ov003_02113604_Msg*)data_020f35ec->vf20(&aid)) != NULL) {
+    while ((msg = (Unk_ov003_02113604_Msg*)wirelessLayer->receive(&aid)) != NULL) {
         switch (msg->type) {
             case 1:
                 unk_177 = 1;
@@ -698,18 +698,18 @@ void NetworkLobbyScreen::func_ov003_02113604() {
                 break;
             case 3: {
                 unk_F8 |= 1 << msg->id;
-                Unk_020f3618* g = data_020f3618;
-                g->func_02041114(msg->id, msg->name);
+                NetworkGame* g = networkGame;
+                g->setPlayerName(msg->id, msg->name);
                 u32 v = msg->unk_14;
                 if (msg->id < 4) {
-                    g->unk_8F0[msg->id] = v;
+                    g->playerCars[msg->id] = v;
                 }
                 break;
             }
             case 7:
                 break;
         }
-        data_020f35ec->vf21();
+        wirelessLayer->releaseReceived();
         if (done) {
             break;
         }
@@ -719,14 +719,14 @@ void NetworkLobbyScreen::func_ov003_02113604() {
 
 #pragma auto_inline off
 void NetworkLobbyScreen::func_ov003_0211355c() {
-    Unk_020f3618* g = data_020f3618;
-    g->unk_B8 = 0;
-    g->unk_B7 = 0;
-    if (data_020f35ec->vf6() && data_020f35ec->vf17() == 3) {
-        data_020ffc5c->func_020953c0(0);
+    NetworkGame* g = networkGame;
+    g->downloadPlay = 0;
+    g->inNetworkGame = 0;
+    if (wirelessLayer->isMultiBootChild() && wirelessLayer->getState() == 3) {
+        networkLink->end(0);
         goTo(0x3c, 2, 0, 0, 1);
     } else {
-        data_020f35ec->vf18();
+        wirelessLayer->end();
         if (unk_176) {
             goTo(0x34, 2, 0, 0, 1);
         } else {
@@ -742,25 +742,25 @@ void NetworkLobbyScreen::func_ov003_02113428(BOOL dlPlay) {
     unk_176 = dlPlay;
     func_ov003_021132a4();
     SaveTables* save = saveTables;
-    Unk_020f3618* g = data_020f3618;
-    g->func_020410fc(0);
-    g->func_02041114(0, ((Unk_020b00a4*)save->tables[save->profile * 3].table)->unk_2D);
-    g->unk_8F0[0] = func_020af890((Unk_020b00a4*)save->tables[save->profile * 3].table);
-    Unk_020f35ec* net = data_020f35ec;
+    NetworkGame* g = networkGame;
+    g->setLocalPlayer(0);
+    g->setPlayerName(0, ((Unk_020b00a4*)save->tables[save->profile * 3].table)->unk_2D);
+    g->playerCars[0] = func_020af890((Unk_020b00a4*)save->tables[save->profile * 3].table);
+    WirelessLayerBase* net = wirelessLayer;
     if (dlPlay) {
         if (data_020f35e0->func_0203e0a0() == 0) {
-            net->vf12("download.srl");
+            net->setDownloadRomPath("download.srl");
         } else {
-            net->vf12("downloadus.srl");
+            net->setDownloadRomPath("downloadus.srl");
         }
     }
     // REVISIT: assigned twice so the profile name is computed before the stack arguments (NULL, 0) are stored.
     const char* name = (const char*)save;
     name += (save->profile * 3) << 4;
     name = (*(Unk_020b00a4* const*)(name + 4))->unk_2D;
-    net->vf13(dlPlay, 3, name, NULL, 0);
+    net->startParent(dlPlay, 3, name, NULL, 0);
     unk_F8 = 1;
-    g->unk_B8 = unk_176;
+    g->downloadPlay = unk_176;
     unk_FC = -1;
     unk_177 = 0;
     unk_32 = 1;
@@ -781,12 +781,12 @@ void NetworkLobbyScreen::func_ov003_02113368(BOOL dlPlay) {
     const char* name = (const char*)save;
     name += (save->profile * 3) << 4;
     name = (*(Unk_020b00a4* const*)(name + 4))->unk_2D;
-    data_020f35ec->vf14(dlPlay, 3, name, NULL, 0);
+    wirelessLayer->startChild(dlPlay, 3, name, NULL, 0);
     unk_176 = dlPlay;
-    data_020f3618->unk_B8 = unk_176;
+    networkGame->downloadPlay = unk_176;
     func_ov003_02112fb4();
     unk_A4->setVisible(1);
-    if (!data_020f35ec->vf38()) {
+    if (!wirelessLayer->vf38()) {
         unk_EC->setVisible(1);
     }
     unk_32 = 1;
@@ -794,7 +794,7 @@ void NetworkLobbyScreen::func_ov003_02113368(BOOL dlPlay) {
     unk_177 = 0;
     unk_104 = 180;
     unk_58 = 3;
-    if (data_020f35ec->vf38()) {
+    if (wirelessLayer->vf38()) {
         unk_58 = 4;
     }
 }
@@ -802,7 +802,7 @@ void NetworkLobbyScreen::func_ov003_02113368(BOOL dlPlay) {
 // REVISIT: dont_inline keeps it a call in 0x02113368 and 0x02113428, as in the ROM.
 #pragma dont_inline on
 static void func_ov003_021132a4() {
-    Unk_020f35ec* net = data_020f35ec;
+    WirelessLayerBase* net = wirelessLayer;
     Unk_020ffbe0* str = data_020ffbe0;
     std::string desc(func_0208a4a4(str, func_0208a4c8(str, "NetDownloadDesc")));
     for (u32 i = 0; i < desc.length(); i++) {
@@ -810,12 +810,12 @@ static void func_ov003_021132a4() {
             desc[i] = '\n';
         }
     }
-    net->vf10(func_0208a4a4(str, func_0208a4c8(str, "NetDownloadTitle")), desc.c_str());
+    net->setDownloadGameInfo(func_0208a4a4(str, func_0208a4c8(str, "NetDownloadTitle")), desc.c_str());
 }
 #pragma dont_inline reset
 
 void NetworkLobbyScreen::func_ov003_021130d4() {
-    Unk_020f35ec* net = data_020f35ec;
+    WirelessLayerBase* net = wirelessLayer;
     s32 curId = get_cur_id(func_020d06f4().ptr);
     u8 hasSel = 0;
     int shown = 0;
@@ -830,7 +830,7 @@ void NetworkLobbyScreen::func_ov003_021130d4() {
             break;
         }
         char name[64];
-        if (net->vf35(i, name, 64)) {
+        if (net->getParentName(i, name, 64)) {
             func_020b0750(name);
             unk_C8[shown]->setText(name);
             unk_A8[shown]->setVisible(1);
@@ -852,12 +852,12 @@ void NetworkLobbyScreen::func_ov003_021130d4() {
 
 #pragma auto_inline off
 BOOL NetworkLobbyScreen::func_ov003_02113050() {
-    Unk_020f35ec* net = data_020f35ec;
+    WirelessLayerBase* net = wirelessLayer;
     BOOL left = 0;
     for (u32 i = 1; i < 4; i++) {
         char name[64];
         name[0] = 0;
-        if (net->vf35(i, name, 64)) {
+        if (net->getParentName(i, name, 64)) {
             unk_174 |= 1 << i;
         } else {
             if (unk_174 & (1 << i)) {

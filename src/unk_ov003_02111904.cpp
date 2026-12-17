@@ -169,7 +169,7 @@ void FrontEndScreen::update(int arg) {
     audioManagerUpdate(g);
     updateBackgroundFades(backgroundFader);
     if (unk_48.ptr != 0) {
-        u8 v = unk_2C + data_020ffc5c->func_02095370();
+        u8 v = unk_2C + networkLink->getLinkLevel();
         NodeSprite* c = &unk_48.ptr->sprites[0];
         c->idleCell = v;
         c->selectedCell = v;
@@ -282,8 +282,8 @@ void FrontEndScreen::goTo(s32 a, int b, int c, int d, u8 e) {
 //   by load/enter right after makeMenus. Was func_ov003_02111ccc.
 void makeBackButton(FrontEndScreen* p) {
     UiFactory* m = uiFactory;
-    Unk_020ffc5c* n = data_020ffc5c;
-    if (n->func_02095484() || p->unk_2F) {
+    NetworkLink* n = networkLink;
+    if (n->isConnected() || p->unk_2F) {
         u32 kind;
         if (n->unk_00 != 0) {
             if (p->unk_2E != 0) {

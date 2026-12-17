@@ -42,8 +42,8 @@ void playerCarSetReverseLights(PlayerCar* car, BOOL on);
 
 // ---- the unit ----
 
-// A state received: the position, two direction vectors and the flags (Unk_020f3618_14 unpacked).
-// EVIDENCE: networkPlayerReceiveState fills one from the network game's messages 4 and 5 (Unk_020f3618_14,
+// A state received: the position, two direction vectors and the flags (PackedPlayerState unpacked).
+// EVIDENCE: networkPlayerReceiveState fills one from the network game's messages 4 and 5 (PackedPlayerState,
 //   src/unk_0203ff90.cpp); networkPlayerUpdate places the car from it. Was Unk_ov002_02112538_State.
 struct NetworkPlayerState {
     fx32 unk_00;  // position
@@ -63,7 +63,7 @@ struct NetworkPlayerState {
 };
 
 // EVIDENCE: the player another console drives: the players manager's 0x0211fd7c news it; the network game state
-//   (Unk_020f3618, src/unk_0203ff90.cpp) passes it the states received in messages 4 and 5
+//   (NetworkGame, src/unk_0203ff90.cpp) passes it the states received in messages 4 and 5
 //   (networkPlayerReceiveState) and moves it once a frame (networkPlayerUpdate). Was Unk_ov002_02112538.
 struct NetworkPlayer : Player {
     Unk_020738a0_Vec frontWheels;  // EVIDENCE: getWheels' front wheel place (load). Was unk_B4.
@@ -87,7 +87,7 @@ struct NetworkPlayer : Player {
 };
 
 // REVISIT: members (main calls them by these names, src/unk_0203ff90.cpp, with its view of the player).
-// EVIDENCE: networkPlayerReceiveState: Unk_020f3618's message 4 and 5 handlers pass it a player's received state,
+// EVIDENCE: networkPlayerReceiveState: NetworkGame's message 4 and 5 handlers pass it a player's received state,
 //   which it unpacks into the ring. Was func_ov002_02111d54.
 // EVIDENCE: networkPlayerUpdate: the network game calls it for each remote player every frame; it places the car from
 //   the ring's state (or eases it towards the next one) and steps the ring. Was func_ov002_02111f44.
@@ -95,7 +95,7 @@ struct NetworkPlayer : Player {
 //   calls it for a player whose bit is set in its unk_BE but not in unk_BC. Was func_ov002_02111d04.
 extern "C" {
 void networkPlayerPark(NetworkPlayer* p);
-void networkPlayerReceiveState(NetworkPlayer* p, const Unk_020f3618_14* s);
+void networkPlayerReceiveState(NetworkPlayer* p, const PackedPlayerState* s);
 void networkPlayerUpdate(NetworkPlayer* p, u32 n);
 }
 
@@ -125,7 +125,7 @@ void NetworkPlayer::reset() {
     Player::reset();
     lastCounter = 0;
     waiting = 1;
-    unk_E0 = data_020ffc5c->unk_00 ? 11 : 2;
+    unk_E0 = networkLink->unk_00 ? 11 : 2;
     waitFrames = 0;
     slot = 0;
     wheelAngle = 0;
@@ -272,7 +272,7 @@ void networkPlayerUpdate(NetworkPlayer* p, u32 n) {
     }
 }
 
-void networkPlayerReceiveState(NetworkPlayer* p, const Unk_020f3618_14* s) {
+void networkPlayerReceiveState(NetworkPlayer* p, const PackedPlayerState* s) {
     u32 seq = s->unk_18 & 0xff;
     if (p->waitFrames == p->unk_E0) {
         p->lastCounter = seq - 1;
