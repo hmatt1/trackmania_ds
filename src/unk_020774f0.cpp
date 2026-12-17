@@ -2,7 +2,7 @@
 // (.ctor), 0x020db3f0..0x020db3fc (.rodata), 0x020e06d0..0x020e0724 (.data), 0x020fc118..0x020fc150 (.bss): one
 // translation unit, Thumb, then ARM from the ITCM part on (the static initializer and the template copies are ARM).
 //
-// dsParticleContext (src/unk_020774f0.h) and the particles' drawing (func_01ffb7c0, which the ITCM frame code calls
+// dsParticleContext (src/unk_020774f0.h) and the particles' drawing (drawVisualParticles, which the ITCM frame code calls
 // with the elVisualParticles to draw). The object's functions come in the reverse of their order here.
 #include <nitro.h>
 
@@ -15,13 +15,14 @@ extern "C" void func_020548cc(Resource<GraphicsNames>* p);
 
 extern u8 data_027e049c;  // the mirror flag (the frame code's)
 
-Unk_020fbef4 data_020fc124(0x1c, "dsParticleContext");
+// EVIDENCE: the pool of dsParticleContext, named "dsParticleContext" here. Was data_020fc124.
+Unk_020fbef4 particleContextPool(0x1c, "dsParticleContext");
 
 dsParticleContext::dsParticleContext(const NameId<GraphicsNames>& k)
-    : unk_04(0), unk_08(0), unk_10(0), unk_14(0), unk_18(0), unk_20(0), unk_24(0), unk_28(0) {
-    unk_1C = k;
-    unk_0C = Table::Single::getInstance()->get(k, TRUE);
-    func_020775f8(this);
+    : model(0), texture(0), texFormat(0), texSizeS(0), texSizeT(0), width(0), height(0), textureFound(0) {
+    modelName = k;
+    modelHandle = Table::Single::getInstance()->get(k, TRUE);
+    particleContextFindTexture(this);
 }
 
 static inline s32 Unk_texSize(s32 n) {
@@ -52,12 +53,14 @@ static inline s32 Unk_texSize(s32 n) {
     return r;
 }
 
-extern "C" void func_020775f8(dsParticleContext* c) {
-    c->unk_04 = (Model*)(Resource<GraphicsNames>*)c->unk_0C.p;
-    Model* m = c->unk_04;
-    if (m != 0 && c->unk_0C.isLoaded()) {
-        func_020548b4(c->unk_04);
-        std::vector<Unk_0203fb84_T<dsTexture> >& v = c->unk_04->unk_14;
+// EVIDENCE: takes the context's model when loaded and finds its widest bound texture, its format and size (unk_08,
+//   unk_10..unk_24), then sets unk_28. Was func_020775f8.
+extern "C" void particleContextFindTexture(dsParticleContext* c) {
+    c->model = (Model*)(Resource<GraphicsNames>*)c->modelHandle.p;
+    Model* m = c->model;
+    if (m != 0 && c->modelHandle.isLoaded()) {
+        func_020548b4(c->model);
+        std::vector<Unk_0203fb84_T<dsTexture> >& v = c->model->unk_14;
         if (v.size() != 0) {
             u32 best = 0;
             s16 w = 0;
@@ -68,73 +71,73 @@ extern "C" void func_020775f8(dsParticleContext* c) {
                     best = i;
                 }
             }
-            c->unk_08 = v[best];
+            c->texture = v[best];
         }
-        if (c->unk_08 == 0) {
+        if (c->texture == 0) {
             return;
         }
-        c->unk_20 = (s16)(c->unk_08->unk_2C & 0x7ff);
-        c->unk_24 = (s16)((c->unk_08->unk_2C >> 11) & 0x7ff);
-        c->unk_10 = (c->unk_08->unk_28 & 0x1c000000) >> 26;
-        switch (c->unk_20) {
+        c->width = (s16)(c->texture->unk_2C & 0x7ff);
+        c->height = (s16)((c->texture->unk_2C >> 11) & 0x7ff);
+        c->texFormat = (c->texture->unk_28 & 0x1c000000) >> 26;
+        switch (c->width) {
         case 8:
-            c->unk_14 = 0;
+            c->texSizeS = 0;
             break;
         case 16:
-            c->unk_14 = 1;
+            c->texSizeS = 1;
             break;
         case 32:
-            c->unk_14 = 2;
+            c->texSizeS = 2;
             break;
         case 64:
-            c->unk_14 = 3;
+            c->texSizeS = 3;
             break;
         case 128:
-            c->unk_14 = 4;
+            c->texSizeS = 4;
             break;
         case 256:
-            c->unk_14 = 5;
+            c->texSizeS = 5;
             break;
         case 512:
-            c->unk_14 = 6;
+            c->texSizeS = 6;
             break;
         }
-        switch (c->unk_24) {
+        switch (c->height) {
         case 8:
-            c->unk_18 = 0;
+            c->texSizeT = 0;
             break;
         case 16:
-            c->unk_18 = 1;
+            c->texSizeT = 1;
             break;
         case 32:
-            c->unk_18 = 2;
+            c->texSizeT = 2;
             break;
         case 64:
-            c->unk_18 = 3;
+            c->texSizeT = 3;
             break;
         case 128:
-            c->unk_18 = 4;
+            c->texSizeT = 4;
             break;
         case 256:
-            c->unk_18 = 5;
+            c->texSizeT = 5;
             break;
         case 512:
-            c->unk_18 = 6;
+            c->texSizeT = 6;
             break;
         }
-        c->unk_20 <<= 12;
-        c->unk_24 <<= 12;
-        c->unk_28 = 1;
+        c->width <<= 12;
+        c->height <<= 12;
+        c->textureFound = 1;
         return;
     }
     if (m == 0 || !m->vf6()) {
-        c->unk_28 = 1;
+        c->textureFound = 1;
     }
 }
 
 dsParticleContext::~dsParticleContext() {
-    if (unk_04 != 0) {
-        func_020548cc(unk_04);
+    if (model != 0) {
+        func_020548cc(model);
     }
 }
 
@@ -155,21 +158,23 @@ static inline int Unk_radToIdx(fx32 rad) {
     return rad * 0xffff / 0x6488;
 }
 
-extern "C" BOOL func_01ffc658(dsParticleContext* c, BOOL trns) {
-    if (!c->unk_28) {
-        func_020775f8(c);
+// EVIDENCE: G3_TexImageParam/G3_TexPlttBase with the context's texture (or no texture, returning FALSE). Was
+//   func_01ffc658.
+extern "C" BOOL particleContextBindTexture(dsParticleContext* c, BOOL trns) {
+    if (!c->textureFound) {
+        particleContextFindTexture(c);
     }
-    dsTexture* t = c->unk_08;
-    if (t == 0 || c->unk_20 == 0 || c->unk_24 == 0) {
+    dsTexture* t = c->texture;
+    if (t == 0 || c->width == 0 || c->height == 0) {
         G3_TexImageParam(GX_TEXFMT_NONE, GX_TEXGEN_NONE, GX_TEXSIZE_S8, GX_TEXSIZE_T8, GX_TEXREPEAT_ST, GX_TEXFLIP_NONE,
                          GX_TEXPLTTCOLOR0_USE, 0);
         return FALSE;
     }
     u32 tex = (t->unk_30 & 0xffff) << 3;
     u32 pltt = (t->unk_34 & 0xffff) << 3;
-    G3_TexImageParam((GXTexFmt)c->unk_10, GX_TEXGEN_TEXCOORD, (GXTexSizeS)c->unk_14, (GXTexSizeT)c->unk_18,
+    G3_TexImageParam((GXTexFmt)c->texFormat, GX_TEXGEN_TEXCOORD, (GXTexSizeS)c->texSizeS, (GXTexSizeT)c->texSizeT,
                      GX_TEXREPEAT_ST, GX_TEXFLIP_NONE, trns ? GX_TEXPLTTCOLOR0_TRNS : GX_TEXPLTTCOLOR0_USE, tex);
-    G3_TexPlttBase(pltt, (GXTexFmt)c->unk_10);
+    G3_TexPlttBase(pltt, (GXTexFmt)c->texFormat);
     return TRUE;
 }
 
@@ -182,7 +187,9 @@ struct PVec : VecFx32 {
 };
 static inline PVec operator*(const VecFx32& a, fx32 s) { return PVec(FX_MUL(a.x, s), FX_MUL(a.y, s), FX_MUL(a.z, s)); }
 
-extern "C" void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v) {
+// EVIDENCE: the frame code (src/unk_02046e5c.cpp) calls it with the elVisualParticles (layer elements of type 4) to
+//   draw: for each, the system's particles as camera-facing quads, then its own draw. Was func_01ffb7c0.
+extern "C" void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v) {
     VecFx32 scale = {FX32_ONE, FX32_ONE, FX32_ONE};
     VecFx32 trans = {0, 0, 0};
     MtxFx43 rot;
@@ -226,49 +233,49 @@ extern "C" void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v) {
         dsParticleContext* c;
         u32 np;
         BOOL tex;
-        Unk_02077374_P** pp;
+        Particle** pp;
         u32 j;
         fx32 s0, s1, t0, t1;
-        Unk_02077374_Sys* s;
+        ParticleSystem* s;
         e = pv[i];
-        s = func_02077374(e);
-        if (s != 0 && e->unk_10 && !s->vf4()) {
+        s = visualParticleGetSystem(e);
+        if (s != 0 && e->unk_10 && !s->isHidden()) {
             c = (dsParticleContext*)e->unk_0C;
-            if (c != 0 && c->unk_1C.id != e->unk_14.id) {
+            if (c != 0 && c->modelName.id != e->textureName.id) {
                 delete c;
                 c = 0;
             }
             if (c == 0) {
-                c = new dsParticleContext(e->unk_14);
+                c = new dsParticleContext(e->textureName);
                 e->unk_0C = c;
             }
-            s->vf0(frame);
-            np = s->unk_04.size();
+            s->update(frame);
+            np = s->particles.size();
             if (np != 0) {
                 G3_MaterialColorDiffAmb(0, 0, FALSE);
                 G3_MaterialColorSpecEmi(0, 0, FALSE);
                 G3_PushMtx();
                 if (data_027e049c) {
-                    G3_Translate(-e->unk_1C, e->unk_20, e->unk_24);
+                    G3_Translate(-e->posX, e->posY, e->posZ);
                 } else {
-                    G3_Translate(e->unk_1C, e->unk_20, e->unk_24);
+                    G3_Translate(e->posX, e->posY, e->posZ);
                 }
-                G3_Scale(e->unk_28, e->unk_2C, e->unk_30);
-                tex = func_01ffc658(c, FALSE);
+                G3_Scale(e->scaleX, e->scaleY, e->scaleZ);
+                tex = particleContextBindTexture(c, FALSE);
                 // REVISIT: the vector's data pointer, read again for every particle through its address.
-                pp = (Unk_02077374_P**)&s->unk_04;
+                pp = (Particle**)&s->particles;
                 for (j = 0; j < np; j++) {
-                    Unk_02077374_P* p = &(*pp)[j];
+                    Particle* p = &(*pp)[j];
                     if (p->visible) {
                         s0 = 0;
                         s1 = 0;
                         t0 = 0;
                         t1 = 0;
                         if (tex) {
-                            s0 = FX_MUL(p->u0, c->unk_20);
-                            t0 = FX_MUL(p->v0, c->unk_24);
-                            s1 = FX_MUL(p->u1, c->unk_20);
-                            t1 = FX_MUL(p->v1, c->unk_24);
+                            s0 = FX_MUL(p->u0, c->width);
+                            t0 = FX_MUL(p->v0, c->height);
+                            s1 = FX_MUL(p->u1, c->width);
+                            t1 = FX_MUL(p->v1, c->height);
                         }
                         if (alpha != p->alpha || polyid != p->polyid || !begun) {
                             if (begun) {
@@ -359,16 +366,16 @@ extern "C" void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v) {
                 G3_PopMtx(1);
                 begun = FALSE;
             }
-            if (s->vf1()) {
+            if (s->hasCustomDraw()) {
                 G3_MaterialColorDiffAmb(0, 0, FALSE);
                 G3_MaterialColorSpecEmi(0, 0, FALSE);
                 G3_PushMtx();
-                if (!s->vf2()) {
-                    G3_Translate(e->unk_1C, e->unk_20, e->unk_24);
-                    G3_Scale(e->unk_28, e->unk_2C, e->unk_30);
+                if (!s->setupOwnMatrix()) {
+                    G3_Translate(e->posX, e->posY, e->posZ);
+                    G3_Scale(e->scaleX, e->scaleY, e->scaleZ);
                 }
-                func_01ffc658(c, TRUE);
-                s->vf3(&r, &u);
+                particleContextBindTexture(c, TRUE);
+                s->draw(&r, &u);
                 G3_PopMtx(1);
             }
         }

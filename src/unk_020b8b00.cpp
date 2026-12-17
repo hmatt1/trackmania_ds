@@ -41,8 +41,8 @@ struct Unk_020bb914_70;  // the second vector's element (src/unk_020bb914.h)
     u8 unk_7C;                                                                                                       \
     Unk_Ptr<Menu> unk_80;                                                                                    \
     Unk_Ptr<Menu> unk_84;                                                                                    \
-    Unk_0203fb84_T<Unk_02047bfc> unk_88;                                                                             \
-    Unk_0203fb84_T<Unk_02047bfc> unk_8C;                                                                             \
+    Unk_0203fb84_T<Visual2dMap> unk_88;                                                                             \
+    Unk_0203fb84_T<Visual2dMap> unk_8C;                                                                             \
     u32 unk_90;                                                                                                      \
     u32 unk_94;                                                                                                      \
     u8 unk_98;                                                                                                       \
@@ -224,7 +224,7 @@ void MenuScreen::leave(int arg) {
 // Sets an element's second picture and a flag (ARM).
 // REVISIT: not inlined in the ROM; auto_inline off keeps it out of line.
 #pragma auto_inline off
-void func_020baafc(Unk_02047bfc* e, const Unk_02047bfc::H& h) {
+void func_020baafc(Visual2dMap* e, const Visual2dMap::H& h) {
     e->unk_40 = h;
     e->unk_6D_4 = 1;
 }
@@ -235,9 +235,9 @@ void func_020baafc(Unk_02047bfc* e, const Unk_02047bfc::H& h) {
 //   topScreenBackground/Palette (BG layers 6 and 2, swapped when side is 1). Was func_020ba8c8.
 void MenuScreen::makeBackgrounds(int side) {
     if (unk_88.ptr == 0 && bottomScreenBackground() && bottomScreenPalette()) {
-        Unk_02047bfc::H h;
-        unk_88 = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(bottomScreenBackground()));
-        func_020baafc(unk_88.ptr, Unk_02047bfc::H(bottomScreenPalette()));
+        Visual2dMap::H h;
+        unk_88 = new (mapPool) Visual2dMap(Visual2dMap::H(bottomScreenBackground()));
+        func_020baafc(unk_88.ptr, Visual2dMap::H(bottomScreenPalette()));
         if (side == 0) {
             unk_88.ptr->unk_34 = 6;
         } else {
@@ -248,9 +248,9 @@ void MenuScreen::makeBackgrounds(int side) {
         unk_B0.ptr->func_02057ba4(unk_88.ptr);
     }
     if (unk_8C.ptr == 0 && topScreenBackground() && topScreenPalette()) {
-        Unk_02047bfc::H h;
-        unk_8C = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(topScreenBackground()));
-        func_020baafc(unk_8C.ptr, Unk_02047bfc::H(topScreenPalette()));
+        Visual2dMap::H h;
+        unk_8C = new (mapPool) Visual2dMap(Visual2dMap::H(topScreenBackground()));
+        func_020baafc(unk_8C.ptr, Visual2dMap::H(topScreenPalette()));
         if (side == 0) {
             unk_8C.ptr->unk_34 = 2;
         } else {
@@ -268,11 +268,11 @@ void MenuScreen::freeBackgrounds() {
     if (unk_88.ptr != 0) {
         layer.ptr->func_02057a10(unk_88.ptr);
     }
-    unk_88 = (Unk_02047bfc*)0;
+    unk_88 = (Visual2dMap*)0;
     if (unk_8C.ptr != 0) {
         layer.ptr->func_02057a10(unk_8C.ptr);
     }
-    unk_8C = (Unk_02047bfc*)0;
+    unk_8C = (Visual2dMap*)0;
 }
 
 // REVISIT: the save's track read first (a one-pass loop makes it a load the compiler places before the other side of

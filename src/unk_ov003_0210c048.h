@@ -12,7 +12,7 @@
 
 #include "unk_ov003_0211fbb0.h"
 
-struct Unk_02047bfc;
+struct Visual2dMap;
 
 // constructor 0x0210c048 (its argument is the index, as GameState's).
 // The fields' types are what the class's functions (src/unk_ov003_0210afb4.cpp) and its inline destructor's copy show.
@@ -31,9 +31,9 @@ struct ScrollingTextScreen : FrontEndScreen {
     s32 unk_60;                                 // the graphics manager's mode before (vf3; -1 none)
     Unk_Ptr<MenuNode> unk_64;               // the up and down arrows, nodes 1008 and 1009 (vf8, if vf16)
     Unk_Ptr<MenuNode> unk_68;
-    Unk_0203fb84_T<Unk_02047bfc> unk_6C;        // the backgrounds named by vf18, vf19 and vf20 (BG layers 2, 3, 7)
-    Unk_0203fb84_T<Unk_02047bfc> unk_70;
-    Unk_0203fb84_T<Unk_02047bfc> unk_74;
+    Unk_0203fb84_T<Visual2dMap> unk_6C;        // the backgrounds named by vf18, vf19 and vf20 (BG layers 2, 3, 7)
+    Unk_0203fb84_T<Visual2dMap> unk_70;
+    Unk_0203fb84_T<Visual2dMap> unk_74;
     std::vector<Unk_0208e034_Link> unk_78;      // the texts vf15 makes
     Unk_Ptr<Menu> unk_84;               // the texts' tree (0x0210b300)
 

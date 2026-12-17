@@ -2,7 +2,7 @@
 // (backgroundFader).
 //
 // The backgrounds' cross-fader: BackgroundFader (backgroundFader, made by src/unk_02092e38.cpp), two parts (the main and
-// the sub screen's backgrounds), each with the shown background (an Unk_02047bfc on layer 0), the one fading in, the
+// the sub screen's backgrounds), each with the shown background (an Visual2dMap on layer 0), the one fading in, the
 // time left and the step. fadeToBackground fades a part to another background (showBackground sets one at
 // once), updateBackgroundFades runs the fades every frame (blending the two BG layers through the graphics manager's
 // vf45), removeBackgrounds takes a part's backgrounds off the layer.
@@ -22,7 +22,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // src/unk_020b8b00.cpp
-void func_020baafc(Unk_02047bfc* e, const Unk_02047bfc::H& h);
+void func_020baafc(Visual2dMap* e, const Visual2dMap::H& h);
 
 // ---- the unit ----
 
@@ -30,8 +30,8 @@ void func_020baafc(Unk_02047bfc* e, const Unk_02047bfc::H& h);
 // EVIDENCE: one screen's part of the BackgroundFader: the background shown, the one fading in, the fade left and its
 //   step, and its two BG layers. Was Unk_027e0bfc_Bg.
 struct BackgroundFaderScreen {
-    Unk_0203fb84_T<Unk_02047bfc> shown;  // shown  // EVIDENCE: the background shown. Was unk_00.
-    Unk_0203fb84_T<Unk_02047bfc> incoming;  // fading in  // EVIDENCE: the one fading in. Was unk_04.
+    Unk_0203fb84_T<Visual2dMap> shown;  // shown  // EVIDENCE: the background shown. Was unk_00.
+    Unk_0203fb84_T<Visual2dMap> incoming;  // fading in  // EVIDENCE: the one fading in. Was unk_04.
     fx32 fadeLeft;                          // the fade left (100 at the start)  // EVIDENCE: 100 at the start of a fade, down to 0. Was unk_08.
     fx32 fadeStep;                          // its step a frame  // EVIDENCE: 100 / frames. Was unk_0C.
     u32 bgLayerA;                           // the BG layers the two use  // EVIDENCE: 2 main, 6 sub (the constructor). Was unk_10.
@@ -50,13 +50,13 @@ struct BackgroundFader {
 
 extern "C" {
 void updateBackgroundFades(BackgroundFader* o);
-void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Unk_02047bfc::H& key, int frames);
-void func_ov003_021159b8(Unk_02047bfc* e, const Unk_02047bfc::H& h);
+void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int frames);
+void func_ov003_021159b8(Visual2dMap* e, const Visual2dMap::H& h);
 // REVISIT: not inlined in the ROM (as func_020baafc); auto_inline off keeps them out of line.
 #pragma auto_inline off
-void func_ov003_021159d8(Unk_02047bfc* e, const Unk_02047bfc::H& h);
+void func_ov003_021159d8(Visual2dMap* e, const Visual2dMap::H& h);
 void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Unk_02047bfc::H& key, int layer);
+void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int layer);
 #pragma auto_inline reset
 }
 
@@ -96,7 +96,7 @@ struct Unk_027e0bfc_Layer {
 // Shows a background on a part at once (on the layer given, or else the other of the part's two).
 // EVIDENCE: shows a background on a screen at once (on the layer given, or the other of its two), dropping any fade.
 //   Was func_ov003_02115b94.
-void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Unk_02047bfc::H& key, int layer) {
+void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int layer) {
     u32 mode = graphicsManager->vf3();
     if (bg->shown.ptr != 0 && bg->shown->unk_38 == key && o->unk_34 == mode && layer == -1) {
         bg->shown->unk_10 = 1;
@@ -109,7 +109,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Unk_020
     }
     if (bg->incoming.ptr != 0) {
         l->func_02057a10(bg->incoming);
-        bg->incoming = (Unk_02047bfc*)0;
+        bg->incoming = (Visual2dMap*)0;
         bg->fadeLeft = 0;
         bg->fadeStep = 0;
     }
@@ -125,7 +125,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Unk_020
     if (layer != -1) {
         n.v = layer;
     }
-    bg->shown = new (data_020fbf2c) Unk_02047bfc();
+    bg->shown = new (mapPool) Visual2dMap();
     bg->shown->unk_34 = n.v;
     func_ov003_021159d8(bg->shown, key);
     func_ov003_021159b8(bg->shown, key);
@@ -140,22 +140,22 @@ void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg) {
     if (bg->shown.ptr != 0) {
         l->func_02057a10(bg->shown);
     }
-    bg->shown = (Unk_02047bfc*)0;
+    bg->shown = (Visual2dMap*)0;
     if (bg->incoming.ptr != 0) {
         l->func_02057a10(bg->incoming);
     }
-    bg->incoming = (Unk_02047bfc*)0;
+    bg->incoming = (Visual2dMap*)0;
     bg->fadeLeft = 0;
 }
 
 // REVISIT: not inlined in the ROM (as func_020baafc); auto_inline off keeps them out of line.
 #pragma auto_inline off
-void func_ov003_021159d8(Unk_02047bfc* e, const Unk_02047bfc::H& h) {
+void func_ov003_021159d8(Visual2dMap* e, const Visual2dMap::H& h) {
     e->unk_38 = h;
     e->unk_6D_2 = 1;
 }
 
-void func_ov003_021159b8(Unk_02047bfc* e, const Unk_02047bfc::H& h) {
+void func_ov003_021159b8(Visual2dMap* e, const Visual2dMap::H& h) {
     e->unk_3C = h;
     e->unk_6D_3 = 1;
 }
@@ -165,7 +165,7 @@ void func_ov003_021159b8(Unk_02047bfc* e, const Unk_02047bfc::H& h) {
 // fade runs).
 // EVIDENCE: starts a cross-fade of a screen to another background over frames (at once when none is shown). Was
 //   func_ov003_02115794.
-void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Unk_02047bfc::H& key, int frames) {
+void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2dMap::H& key, int frames) {
     if (bg->shown.ptr == 0) {
         showBackground(o, bg, key, -1);
         return;
@@ -182,7 +182,7 @@ void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Unk_0
     if (n == bg->shown->unk_34) {
         n = bg->bgLayerB;
     }
-    bg->incoming = new (data_020fbf2c) Unk_02047bfc();
+    bg->incoming = new (mapPool) Visual2dMap();
     bg->incoming->unk_34 = n;
     func_ov003_021159d8(bg->incoming, key);
     func_ov003_021159b8(bg->incoming, key);
@@ -232,7 +232,7 @@ void updateBackgroundFades(BackgroundFader* o) {
             if (bg->fadeLeft == 0) {
                 data_020f35e0->func_0203dc64(0)->func_02057a10(bg->shown);
                 bg->shown = bg->incoming;
-                bg->incoming = (Unk_02047bfc*)0;
+                bg->incoming = (Visual2dMap*)0;
             }
         }
     }

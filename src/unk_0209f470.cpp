@@ -1,8 +1,8 @@
 // 0x0209f470..0x0209f724 (.text), 0x01ffeb58..0x01ffeddc (ITCM), 0x020e1c84..0x020e1d48 (.data): one translation
 // unit, all ARM code.
 //
-// Unk_0209f5b8, a particle system (Unk_02077374_Sys, src/unk_02077390.h) that has no particles: it draws 5 by 5
-// textured quads in a plane whose height follows the camera of view 0's, in the color trackScene has at 0x5c. It is the first object in link order with a class derived from Unk_02077374_Sys, so the
+// GroundParticles, a particle system (ParticleSystem, src/unk_02077390.h) that has no particles: it draws 5 by 5
+// textured quads in a plane whose height follows the camera of view 0's, in the color trackScene has at 0x5c. It is the first object in link order with a class derived from ParticleSystem, so the
 // link keeps its copies of that class's destructors, their thunks, its vtable and the destructor of its vector.
 // The functions come in the reverse of their order here. Names are placeholders except where the code shows what
 // a thing is.
@@ -37,32 +37,35 @@ extern Unk_0209f470_027e0bb8* trackScene;
 
 // ---- the unit ----
 
-struct Unk_0209f5b8 : Unk_02077374_Sys {
+// EVIDENCE: TrackScene's load (trackSceneLoad, src/unk_ov002_02120bf4.cpp) makes it with "misc/<ground>/<ground>"
+//   (raceSetupGetGroundName) as the system of its groundParticles element. NOTE: it has no particles of its own (it
+//   draws 5 by 5 quads, see above); what the quads look like in game was not checked. Was Unk_0209f5b8.
+struct GroundParticles : ParticleSystem {
     Unk_0209f5b8_Col unk_14;
 
-    Unk_0209f5b8(const char* name);
-    virtual ~Unk_0209f5b8();
-    virtual void vf0(u32 frame);
-    virtual BOOL vf1();
-    virtual void vf3(VecFx32* right, VecFx32* up);
+    GroundParticles(const char* name);
+    virtual ~GroundParticles();
+    virtual void update(u32 frame);
+    virtual BOOL hasCustomDraw();
+    virtual void draw(VecFx32* right, VecFx32* up);
 };
 
-Unk_0209f5b8::Unk_0209f5b8(const char* name) {
+GroundParticles::GroundParticles(const char* name) {
     graphicsManager->loadModel(NameId<GraphicsNames>(name), 0);
     unk_14 = trackScene->getUnk5C();
 }
 
-Unk_0209f5b8::~Unk_0209f5b8() {}
+GroundParticles::~GroundParticles() {}
 
-BOOL Unk_0209f5b8::vf1() {
+BOOL GroundParticles::hasCustomDraw() {
     return TRUE;
 }
 
 #include <nitro/itcm_begin.h>
 
-void Unk_0209f5b8::vf0(u32 frame) {}
+void GroundParticles::update(u32 frame) {}
 
-void Unk_0209f5b8::vf3(VecFx32* right, VecFx32* up) {
+void GroundParticles::draw(VecFx32* right, VecFx32* up) {
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 31, GX_POLYGON_ATTR_MISC_FOG);
     // REVISIT: one variable and two compound assignments: "(y - 0x2666) >> 2" adds a negative literal, the ROM
     // subtracts a positive one.

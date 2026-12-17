@@ -1,8 +1,8 @@
 // Overlay 2, 0x0210b578..0x0210bdfc (.text), 0x0212d084..0x0212d138 (.data), 0x0212c278..0x0212c2b4 (.init),
 // 0x0212c720..0x0212c724 (.ctor), 0x0212e500..0x0212e518 (.bss): one translation unit, all ARM code.
 //
-// Unk_ov002_0210ba58 (0x6c bytes): a car wheel's fine smoke particle emitter (src/unk_ov002_0210bdfc.cpp's
-// Unk_0210d6a4::unk_3C[4]). It inherits Unk_02077374_Sys (with virtual base Unk_020065f0 at +0x64) and manages 4
+// FineSmokeEmitter (0x6c bytes): a car wheel's fine smoke particle emitter (src/unk_ov002_0210bdfc.cpp's
+// PlayerCar::fineSmokes[4]). It inherits ParticleSystem (with virtual base Unk_020065f0 at +0x64) and manages 4
 // particles ("particles/finesmoke").
 // The functions come in the reverse of their order here.
 #include <nitro.h>
@@ -19,7 +19,7 @@
 
 // ---- what the unit uses from elsewhere ----
 
-extern "C" Unk_020fbef4 data_020fc0ec;
+extern "C" Unk_020fbef4 particlePool;
 
 struct TrackScene {
     u8 unk_00[0x3c];
@@ -30,8 +30,8 @@ struct TrackScene {
 
 extern "C" TrackScene* trackScene;
 
-// A particle (0x22 bytes), matching src/unk_02077390.h's Unk_02077374_P with its default constructor.
-struct Unk_02077374_P {
+// A particle (0x22 bytes), matching src/unk_02077390.h's Particle with its default constructor.
+struct Particle {
     s16 x, y, z;
     s16 u0, v0, u1, v1;
     s16 size;
@@ -45,40 +45,40 @@ struct Unk_02077374_P {
     u8 alpha;
     u8 polyid;
 
-    Unk_02077374_P()
+    Particle()
         : size(FX32_ONE), angle(0), color(0x7fff), visible(0), trail(0), stretched(0), alpha(31), polyid(0) {}
 };
 
-struct Unk_02077374_Sys : virtual Unk_020065f0 {
-    std::vector<Unk_02077374_P> unk_04;
+struct ParticleSystem : virtual Unk_020065f0 {
+    std::vector<Particle> particles;
     u32 unk_10;
-    Unk_02077374_Sys() : unk_10(0) {}
-    virtual void vf0(u32 frame) = 0;
-    virtual BOOL vf1() { return FALSE; }
-    virtual BOOL vf2() { return FALSE; }
-    virtual void vf3(VecFx32* right, VecFx32* up) {}
-    virtual BOOL vf4() { return FALSE; }
+    ParticleSystem() : unk_10(0) {}
+    virtual void update(u32 frame) = 0;
+    virtual BOOL hasCustomDraw() { return FALSE; }
+    virtual BOOL setupOwnMatrix() { return FALSE; }
+    virtual void draw(VecFx32* right, VecFx32* up) {}
+    virtual BOOL isHidden() { return FALSE; }
 };
 
 struct elVisualParticle : Unk_020578d4 {
-    NameId<GraphicsNames> unk_14;
-    Unk_0203fb84_T<Unk_02077374_Sys> unk_18;
-    s32 unk_1C;
-    s32 unk_20;
-    s32 unk_24;
-    fx32 unk_28;
-    fx32 unk_2C;
-    fx32 unk_30;
-    u8 unk_34;
+    NameId<GraphicsNames> textureName;
+    Unk_0203fb84_T<ParticleSystem> system;
+    s32 posX;
+    s32 posY;
+    s32 posZ;
+    fx32 scaleX;
+    fx32 scaleY;
+    fx32 scaleZ;
+    u8 drawImmediately;
 
     elVisualParticle();
     virtual ~elVisualParticle();
 
-    static void* operator new(size_t size) { return func_0207a784(&data_020fc0ec, size, size); }
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fc0ec, p, size, size); }
+    static void* operator new(size_t size) { return func_0207a784(&particlePool, size, size); }
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&particlePool, p, size, size); }
 };
 
-extern "C" void func_ov002_0210af48(elVisualParticle* p, NameId<GraphicsNames> key);
+extern "C" void visualParticleSetTexture(elVisualParticle* p, NameId<GraphicsNames> key);
 
 // ---- the unit ----
 
@@ -108,31 +108,34 @@ struct Unk_ov002_0210ba58_Item {
     Unk_ov002_0210ba58_Item() : age(0) {}
 };
 
-struct Unk_ov002_0210ba58 : Unk_02077374_Sys {
+// EVIDENCE: 4 particles textured "particles/finesmoke" (its constructor loads it, fineSmokeEmitterCreateVisual
+//   sets it), each growing and fading as it drifts; PlayerCar makes one per wheel (fineSmokes). Was
+//   Unk_ov002_0210ba58.
+struct FineSmokeEmitter : ParticleSystem {
     Unk_ov002_0210ba58_Item unk_14[4];
     Unk_0205d338 unk_54;
     s32 unk_58;
     s32 unk_5C;
     u32 unk_60;
 
-    Unk_ov002_0210ba58();
-    virtual ~Unk_ov002_0210ba58();
-    virtual void vf0(u32 frame);
-    virtual BOOL vf4();
+    FineSmokeEmitter();
+    virtual ~FineSmokeEmitter();
+    virtual void update(u32 frame);
+    virtual BOOL isHidden();
 };
 
 extern "C" {
-elVisualParticle* func_ov002_0210b58c(Unk_ov002_0210ba58* self);
-void func_ov002_0210b680(Unk_ov002_0210ba58* self);
-void func_ov002_0210b7b4(Unk_ov002_0210ba58* self);
-void func_ov002_0210b7e4(Unk_ov002_0210ba58* self, Vec vel, BOOL on);
+elVisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self);
+void fineSmokeEmitterSpawn(FineSmokeEmitter* self);
+void fineSmokeEmitterReset(FineSmokeEmitter* self);
+void fineSmokeEmitterUpdate(FineSmokeEmitter* self, Vec vel, BOOL on);
 }
 
 static inline GXRgb makeColor(fx32 r, fx32 g, fx32 b) {
     return (r / 132) | ((g / 132) << 5) | ((b / 132) << 10);
 }
 
-Unk_ov002_0210ba58::Unk_ov002_0210ba58() : unk_58(0), unk_5C(0), unk_60(0) {
+FineSmokeEmitter::FineSmokeEmitter() : unk_58(0), unk_5C(0), unk_60(0) {
     TrackScene* env = trackScene;
     fx32 r = env->unk_3C;
     fx32 g = env->unk_40;
@@ -149,9 +152,9 @@ Unk_ov002_0210ba58::Unk_ov002_0210ba58() : unk_58(0), unk_5C(0), unk_60(0) {
     g += d;
     b += d;
 
-    unk_04.resize(4);
+    particles.resize(4);
     for (u32 i = 0; i < 4; i++) {
-        Unk_02077374_P& p = unk_04[i];
+        Particle& p = particles[i];
         unk_14[i].age = 0;
         p.visible = 0;
         p.u0 = p.v0 = 0;
@@ -167,13 +170,15 @@ Unk_ov002_0210ba58::Unk_ov002_0210ba58() : unk_58(0), unk_5C(0), unk_60(0) {
     graphicsManager->loadModel(NameId<GraphicsNames>(data_ov002_0212d084), FALSE);
 }
 
-Unk_ov002_0210ba58::~Unk_ov002_0210ba58() {}
+FineSmokeEmitter::~FineSmokeEmitter() {}
 
-void Unk_ov002_0210ba58::vf0(u32 frame) {}
+void FineSmokeEmitter::update(u32 frame) {}
 
-void func_ov002_0210b7e4(Unk_ov002_0210ba58* self, Vec vel, BOOL on) {
+// EVIDENCE: spawns (fineSmokeEmitterSpawn) when on, then moves the live particles against vel, grows them and
+//   fades them, hiding them at size 0x3800 or alpha 1. Was func_ov002_0210b7e4.
+void fineSmokeEmitterUpdate(FineSmokeEmitter* self, Vec vel, BOOL on) {
     if (on) {
-        func_ov002_0210b680(self);
+        fineSmokeEmitterSpawn(self);
     }
     if (self->unk_60 == 0) {
         return;
@@ -183,7 +188,7 @@ void func_ov002_0210b7e4(Unk_ov002_0210ba58* self, Vec vel, BOOL on) {
     vel.z = FX_Mul(vel.z, 0x66);
     for (u32 i = 0; i < 4; i++) {
         Unk_ov002_0210ba58_Item& item = self->unk_14[i];
-        Unk_02077374_P& p = self->unk_04[i];
+        Particle& p = self->particles[i];
         if (!p.visible) {
             continue;
         }
@@ -206,21 +211,24 @@ void func_ov002_0210b7e4(Unk_ov002_0210ba58* self, Vec vel, BOOL on) {
     }
 }
 
-void func_ov002_0210b7b4(Unk_ov002_0210ba58* self) {
+// EVIDENCE: hides the 4 particles and clears the live mask unk_60. Was func_ov002_0210b7b4.
+void fineSmokeEmitterReset(FineSmokeEmitter* self) {
     for (u32 i = 0; i < 4; i++) {
-        self->unk_04[i].visible = 0;
+        self->particles[i].visible = 0;
     }
     self->unk_60 = 0;
 }
 
-void func_ov002_0210b680(Unk_ov002_0210ba58* self) {
+// EVIDENCE: every 10th call shows the next of the 4 particles at a random place near the wheel (size 205,
+//   alpha 21). Was func_ov002_0210b680.
+void fineSmokeEmitterSpawn(FineSmokeEmitter* self) {
     self->unk_5C++;
     if (self->unk_5C < 10) {
         return;
     }
     s32 idx = self->unk_58;
     Unk_ov002_0210ba58_Item& item = self->unk_14[idx];
-    Unk_02077374_P& p = self->unk_04[idx];
+    Particle& p = self->particles[idx];
     item.pos = Vec(self->unk_54.func_0205d2dc(data_ov002_0212e50c.x, data_ov002_0212e500.x),
                    self->unk_54.func_0205d2dc(data_ov002_0212e50c.y, data_ov002_0212e500.y),
                    self->unk_54.func_0205d2dc(data_ov002_0212e50c.z, data_ov002_0212e500.z));
@@ -237,11 +245,13 @@ void func_ov002_0210b680(Unk_ov002_0210ba58* self) {
     self->unk_5C = 0;
 }
 
-elVisualParticle* func_ov002_0210b58c(Unk_ov002_0210ba58* self) {
+// EVIDENCE: a new elVisualParticle with this emitter as its system and "particles/finesmoke" as its texture
+//   (PlayerCar's fineSmokeVisuals). Was func_ov002_0210b58c.
+elVisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self) {
     elVisualParticle* v = new elVisualParticle();
-    v->unk_18 = self;
-    func_ov002_0210af48(v, NameId<GraphicsNames>(data_ov002_0212d084));
-    Vec* s = (Vec*)&v->unk_28;
+    v->system = self;
+    visualParticleSetTexture(v, NameId<GraphicsNames>(data_ov002_0212d084));
+    Vec* s = (Vec*)&v->scaleX;
     s->x = FX32_ONE;
     s->y = FX32_ONE;
     s->z = FX32_ONE;
@@ -249,6 +259,6 @@ elVisualParticle* func_ov002_0210b58c(Unk_ov002_0210ba58* self) {
     return v;
 }
 
-BOOL Unk_ov002_0210ba58::vf4() {
+BOOL FineSmokeEmitter::isHidden() {
     return unk_60 == 0;
 }

@@ -53,15 +53,15 @@ struct Unk_020fc1b4;
 
 extern "C" {
 // pools (func_0207a784 takes a block, func_0207a6e4 gives one back)
-extern Unk_020fbef4 data_020fbf2c;
-extern Unk_020fbef4 data_020f56f4;
+extern Unk_020fbef4 mapPool;
+extern Unk_020fbef4 visual3dPool;
 extern Unk_020fbef4 data_020ff974;
-extern Unk_020fbef4 data_020fc0ec;
-extern Unk_020fbef4 data_020fc124;
-extern Unk_020fbef4 data_020fc3b4;
-extern Unk_020fbef4 data_020fbf64;
+extern Unk_020fbef4 particlePool;
+extern Unk_020fbef4 particleContextPool;
+extern Unk_020fbef4 mapContextPool;
+extern Unk_020fbef4 visual3dContextPool;
 extern Unk_020fbef4 data_020fc160;
-extern Unk_020fbef4 data_020ffc18;
+extern Unk_020fbef4 extendedMapContextPool;
 void func_0207a6e4(Unk_020fbef4* pool, void* p, u32 size, u32 b);
 
 extern u8 data_020f3640[128];
@@ -78,24 +78,24 @@ void beginOamFrame(void);
 void flushOam(int a);
 void func_01ff95a0(void);
 int func_01ffa9b4(dsVisual3dContext* p, u32 frame, u32 camera, BOOL a);
-void func_01ffb7c0(u32 frame, MtxFx43* m, std::vector<u32>* v);
+void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v);
 void func_01ffc744(Unk_020fc150* p);
-void func_02091624(Unk_020918c4* p);
+void func_02091624(Visual2dTileMapContextExtended* p);
 void func_0207ebf8(u32 a);
 void drawAffineMap(u32 a);
 void hideAffineMap(Visual2dTileMapContextAffine* p);
 void func_02089244(Visual2dTileMapContextAffine* p);
-void func_0207f000(Unk_02080778* p);
+void func_0207f000(Visual2dTileMapContext* p);
 void func_020696e8(void);
 int func_02077294(void);
 u8* func_0208a398(char* s);
-void func_0207fe4c(Unk_02080778* p, u8 i, u16 v);
+void func_0207fe4c(Visual2dTileMapContext* p, u8 i, u16 v);
 
-int func_020912f8(Unk_020918c4* p, int x, int y);
-void func_02091344(Unk_020918c4* p, u32 a, u32 b);
-void func_02091354(Unk_020918c4* p, int x, int y, u32 a);
-void func_020915f4(Unk_020918c4* p);
-void func_020913ac(Unk_020918c4* p, Visual2dSpriteContextFast* q, u32 a, u32 b);
+int func_020912f8(Visual2dTileMapContextExtended* p, int x, int y);
+void func_02091344(Visual2dTileMapContextExtended* p, u32 a, u32 b);
+void func_02091354(Visual2dTileMapContextExtended* p, int x, int y, u32 a);
+void func_020915f4(Visual2dTileMapContextExtended* p);
+void func_020913ac(Visual2dTileMapContextExtended* p, Visual2dSpriteContextFast* q, u32 a, u32 b);
 void addSpriteToAffineMap(Visual2dTileMapContextAffine* a, Visual2dSpriteContextFast* b, u32 c, u8 d);
 void getFirstVramTransfer(s32* a, s32* b, s32* c);
 
@@ -446,15 +446,15 @@ BOOL GraphicsManager::func_0204d8e4() {
     G3_SwapBuffers(GX_SORTMODE_AUTO, GX_BUFFERMODE_W);
     getUnk_020fc1b4();
     func_0207a6e4(&spritePool, func_0207a784(&spritePool, 88, 88), 88, 88);
-    func_0207a6e4(&data_020fbf2c, func_0207a784(&data_020fbf2c, 120, 120), 120, 120);
-    func_0207a6e4(&data_020f56f4, func_0207a784(&data_020f56f4, 144, 144), 144, 144);
+    func_0207a6e4(&mapPool, func_0207a784(&mapPool, 120, 120), 120, 120);
+    func_0207a6e4(&visual3dPool, func_0207a784(&visual3dPool, 144, 144), 144, 144);
     func_0207a6e4(&data_020ff974, func_0207a784(&data_020ff974, 76, 76), 76, 76);
-    func_0207a6e4(&data_020fc0ec, func_0207a784(&data_020fc0ec, 64, 64), 64, 64);
-    func_0207a6e4(&data_020fc124, func_0207a784(&data_020fc124, 44, 44), 44, 44);
-    func_0207a6e4(&data_020fc3b4, func_0207a784(&data_020fc3b4, 224, 224), 224, 224);
+    func_0207a6e4(&particlePool, func_0207a784(&particlePool, 64, 64), 64, 64);
+    func_0207a6e4(&particleContextPool, func_0207a784(&particleContextPool, 44, 44), 44, 44);
+    func_0207a6e4(&mapContextPool, func_0207a784(&mapContextPool, 224, 224), 224, 224);
     func_0207a6e4(&affineMapContextPool, func_0207a784(&affineMapContextPool, 128, 128), 128, 128);
     func_0207a6e4(&spriteContextPool, func_0207a784(&spriteContextPool, 80, 80), 80, 80);
-    func_0207a6e4(&data_020fbf64, func_0207a784(&data_020fbf64, 120, 120), 120, 120);
+    func_0207a6e4(&visual3dContextPool, func_0207a784(&visual3dContextPool, 120, 120), 120, 120);
     func_0207a6e4(&data_020fc160, func_0207a784(&data_020fc160, 68, 68), 68, 68);
     ResourceTable<MapPaletteTable>::reserve(32);
     ResourceTable<MapScreenTable>::reserve(32);
@@ -885,7 +885,7 @@ void GraphicsManager::func_01ff897c() {
             if (e == 0 || e->unk_04 != 3 || e->unk_10) {
                 continue;
             }
-            Unk_02047bfc* e3 = (Unk_02047bfc*)e;
+            Visual2dMap* e3 = (Visual2dMap*)e;
             if (e3->unk_6D_5 != 1) {
                 continue;
             }
@@ -932,7 +932,7 @@ void GraphicsManager::func_01ff897c() {
                             obj = 0;
                         }
                         if (obj == 0) {
-                            obj = new (data_020fbf64) dsVisual3dContext(e1->unk_1C, e1);
+                            obj = new (visual3dContextPool) dsVisual3dContext(e1->unk_1C, e1);
                             e1->unk_0C = (Unk_020dd5b8*)obj;
                         }
                         if (c->unk_10) {
@@ -942,9 +942,9 @@ void GraphicsManager::func_01ff897c() {
                         c = c->func_0204d558();
                     }
                 } else if (type == 4 && unk_748 != 7) {
-                    if (((Unk_02057a08_E4*)e)->unk_34) {
+                    if (((Unk_02057a08_E4*)e)->drawImmediately) {
                         unk_060[0] = (u32)e;
-                        func_01ffb7c0(unk_010, &((Camera*)unk_008)->matrix, &unk_060);
+                        drawVisualParticles(unk_010, &((Camera*)unk_008)->matrix, &unk_060);
                     } else {
                         // REVISIT: unk_03C is a vector<u32> holding element pointers, and the pun gives the
                         // ROM's code (the element is stored, then passed by address). Its real element type is
@@ -959,7 +959,7 @@ void GraphicsManager::func_01ff897c() {
                         unk_048.push_back(o);
                     }
                 } else if (type == 3) {
-                    Unk_02047bfc* e3 = (Unk_02047bfc*)e;
+                    Visual2dMap* e3 = (Visual2dMap*)e;
                     if (e3->unk_6D_7) {
                         Visual2dTileMapContextAffine* q = (Visual2dTileMapContextAffine*)e3->unk_0C;
                         if (q == 0) {
@@ -971,12 +971,12 @@ void GraphicsManager::func_01ff897c() {
                         }
                         func_02089244(q);
                     } else {
-                        Unk_02080778* q = (Unk_02080778*)e3->unk_0C;
+                        Visual2dTileMapContext* q = (Visual2dTileMapContext*)e3->unk_0C;
                         if (q == 0) {
                             if (!e3->unk_6D_2) {
                                 continue;
                             }
-                            q = new (data_020fc3b4) Unk_02080778(&e3->unk_38, e3);
+                            q = new (mapContextPool) Visual2dTileMapContext(&e3->unk_38, e3);
                             e3->unk_0C = (Unk_020dd5b8*)q;
                         }
                         func_0207f000(q);
@@ -1002,7 +1002,7 @@ void GraphicsManager::func_01ff897c() {
             unk_054.clear();
         }
         if (unk_008 && unk_03C.size() != 0) {
-            func_01ffb7c0(unk_010, &((Camera*)unk_008)->matrix, &unk_03C);
+            drawVisualParticles(unk_010, &((Camera*)unk_008)->matrix, &unk_03C);
             unk_03C.clear();
         }
     }
@@ -1584,7 +1584,7 @@ void GraphicsManager::vf2(int mode) {
         func_02077b94(&unk_4BC[3], 0, (void*)(HW_BG_VRAM + 0x10000), 0xc000, 64, 0);
         unk_5DC[2] = &unk_4BC[2];
         unk_5DC[3] = &unk_4BC[3];
-        unk_904[0] = new (data_020ffc18) Unk_020918c4(2);
+        unk_904[0] = new (extendedMapContextPool) Visual2dTileMapContextExtended(2);
     }
     if (unk_90C) {
         func_02077b94(&unk_4BC[4], 1, (void*)(HW_DB_BG_VRAM + 0x4000), 0x8000, 32, 1);
@@ -1594,7 +1594,7 @@ void GraphicsManager::vf2(int mode) {
         func_02077b94(&unk_4BC[5], 1, (void*)(HW_DB_BG_VRAM + 0x10000), 0xc000, 64, 0);
         unk_5EC[2] = &unk_4BC[4];
         unk_5EC[3] = &unk_4BC[5];
-        unk_904[1] = new (data_020ffc18) Unk_020918c4(6);
+        unk_904[1] = new (extendedMapContextPool) Visual2dTileMapContextExtended(6);
     }
     GX_SetOBJVRamModeChar(mainObjSize > 0x10000 ? GX_OBJVRAMMODE_CHAR_1D_128K
                           : mainObjSize > 0x8000 ? GX_OBJVRAMMODE_CHAR_1D_64K
@@ -2604,15 +2604,15 @@ void GraphicsManager::clearSpritePalette(BOOL which) {
     }
 }
 
-void GraphicsManager::vf74(Unk_02047bfc* p, u32 i, u16 v) {
+void GraphicsManager::vf74(Visual2dMap* p, u32 i, u16 v) {
     if (p == 0) {
         unk_294[1].unk_108[i] = v;
         unk_294[0].unk_108[i] = v;
         return;
     }
-    Unk_02080778* q = (Unk_02080778*)p->unk_0C;
+    Visual2dTileMapContext* q = (Visual2dTileMapContext*)p->unk_0C;
     if (q == 0) {
-        q = new (data_020fc3b4) Unk_02080778(&p->unk_38, p);
+        q = new (mapContextPool) Visual2dTileMapContext(&p->unk_38, p);
         p->unk_0C = (Unk_020dd5b8*)q;
     }
     func_0207fe4c(q, i, v);
@@ -2645,7 +2645,7 @@ void GraphicsManager::vf79(const NameId<GraphicsNames>& id) {
 
 void GraphicsManager::vf80(elVisual3d* p) {
     if (p != 0 && p->unk_0C == 0) {
-        dsVisual3dContext* q = new (data_020fbf64) dsVisual3dContext(p->unk_1C, p);
+        dsVisual3dContext* q = new (visual3dContextPool) dsVisual3dContext(p->unk_1C, p);
         p->unk_0C = (Unk_020dd5b8*)q;
     }
 }

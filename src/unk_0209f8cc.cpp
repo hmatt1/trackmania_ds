@@ -1,11 +1,11 @@
 // 0x0209f8cc..0x020a0350 (.text), 0x020e1dd0..0x020e1e68 (.data): one translation unit, all ARM code.
 //
-// Unk_020a0210, a particle system (Unk_02077374_Sys, src/unk_02077390.h) that draws a text, one quad for each
-// character, centred on a position and facing the camera. It is the twin of Unk_020cf6a8 (src/unk_020cf094.cpp),
-// which draws the same kind of text as one quad: the same members, constructor and func_020a0004 (the alpha and
-// the size from the distance between the camera of view 0 and a position), and only vf3 differs. The texture is
+// PlayerNameText, a particle system (ParticleSystem, src/unk_02077390.h) that draws a text, one quad for each
+// character, centred on a position and facing the camera. It is the twin of PlayerNameBacking (src/unk_020cf094.cpp),
+// which draws the same kind of text as one quad: the same members, constructor and updateFromPosition (the alpha and
+// the size from the distance between the camera of view 0 and a position), and only draw differs. The texture is
 // "network/font", 16 by 16 characters of 16 texels. As the first object in link order with a class whose virtual
-// base is at 40, it has the link's copy of the construction vtable _ZTV16Unk_02077374_Sys__12Unk_020065f0_at_40.
+// base is at 40, it has the link's copy of the construction vtable _ZTV14ParticleSystem__12Unk_020065f0_at_40.
 // The functions come in the reverse of their order here, then the virtual base thunks.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro.h>
@@ -35,57 +35,62 @@ extern Unk_020f3630* data_020f3630;
 
 // ---- the unit ----
 
-struct Unk_020a0210 : Unk_02077374_Sys {
-    u8 unk_14[12];
-    fx32 unk_20;
-    u8 unk_24;  // the polygon id
-    u8 unk_25;  // the alpha, 0 to 31
-    u8 unk_26;  // the text's length
+// EVIDENCE: PlayerCar makes it in a network race for another player's car with the player's name
+//   (data_020f3618->func_02041104) and draws it with "network/font", one quad a character, over the car (its
+//   nameText). Was Unk_020a0210.
+struct PlayerNameText : ParticleSystem {
+    u8 chars[12];  // EVIDENCE: the text (8-bit characters, nul-ended; data_020f3630's vf8 rewrites it). Was unk_14.
+    fx32 scale;  // EVIDENCE: from the camera's distance (updateFromPosition); the quads' size. Was unk_20.
+    u8 polygonId;  // EVIDENCE: the polygon id (G3_PolygonAttr), the constructor's second argument. Was unk_24.
+    u8 alpha;  // EVIDENCE: the polygon alpha, 0 to 31, stepped by updateFromPosition; 0 hides it (isHidden). Was unk_25.
+    u8 length;  // EVIDENCE: the text's length (func_0208a390). Was unk_26.
 
-    Unk_020a0210(const u8* text, u8 id);
-    virtual ~Unk_020a0210();
-    virtual void vf0(u32 frame);
-    virtual BOOL vf1();
-    virtual void vf3(VecFx32* right, VecFx32* up);
-    virtual BOOL vf4();
+    PlayerNameText(const u8* text, u8 id);
+    virtual ~PlayerNameText();
+    virtual void update(u32 frame);
+    virtual BOOL hasCustomDraw();
+    virtual void draw(VecFx32* right, VecFx32* up);
+    virtual BOOL isHidden();
 
-    void func_020a0004(VecFx32* pos);
+    void updateFromPosition(VecFx32* pos);
 };
 
-Unk_020a0210::Unk_020a0210(const u8* text, u8 id) {
-    unk_24 = id;
-    unk_25 = 0;
-    unk_26 = func_0208a390((const char*)text);
-    for (u8 i = 0; i < unk_26; i++) {
-        unk_14[i] = *text++;
+PlayerNameText::PlayerNameText(const u8* text, u8 id) {
+    polygonId = id;
+    alpha = 0;
+    length = func_0208a390((const char*)text);
+    for (u8 i = 0; i < length; i++) {
+        chars[i] = *text++;
     }
-    unk_14[unk_26] = 0;
-    data_020f3630->vf8(unk_14);
+    chars[length] = 0;
+    data_020f3630->vf8(chars);
     graphicsManager->loadModel(NameId<GraphicsNames>("network/font"), 0);
 }
 
-Unk_020a0210::~Unk_020a0210() {}
+PlayerNameText::~PlayerNameText() {}
 
-void Unk_020a0210::func_020a0004(VecFx32* pos) {
+// EVIDENCE: PlayerCar's update (playerCarUpdate) calls it with the car's position: alpha and scale follow the
+//   distance from the camera to it. Was func_020a0004.
+void PlayerNameText::updateFromPosition(VecFx32* pos) {
     fx32 d = VEC_Distance((VecFx32*)&data_020f35e0->func_0203dc64(0)->camera->matrix.m[3], pos);
-    if (unk_25 != 0 && (d > 0x37000 || d < 0x4b33)) {
-        unk_25--;
+    if (alpha != 0 && (d > 0x37000 || d < 0x4b33)) {
+        alpha--;
     } else {
-        unk_25++;
+        alpha++;
     }
-    if (unk_25 > 0x1f) {
-        unk_25 = 0x1f;
+    if (alpha > 0x1f) {
+        alpha = 0x1f;
     }
     if (d > 0x37000) {
         d = 0x37000;
     }
-    unk_20 = d - 0x4b33;
-    unk_20 = FX_MUL(unk_20, 0x28f);
-    unk_20 += 0xff8;
-    unk_20 >>= 1;
+    scale = d - 0x4b33;
+    scale = FX_MUL(scale, 0x28f);
+    scale += 0xff8;
+    scale >>= 1;
 }
 
-void Unk_020a0210::vf0(u32 frame) {}
+void PlayerNameText::update(u32 frame) {}
 
 // REVISIT: FX_MUL through an inline function: written as nested FX_MUL macros the second multiply comes out with
 // its operands the other way round (smull lo, hi, w, t; the ROM has t, w and a new register for the low word).
@@ -93,8 +98,8 @@ inline fx32 Unk_020a0210_mul(fx32 a, fx32 b) {
     return FX_MUL(a, b);
 }
 
-void Unk_020a0210::vf3(VecFx32* right, VecFx32* up) {
-    if (unk_25 == 0) {
+void PlayerNameText::draw(VecFx32* right, VecFx32* up) {
+    if (alpha == 0) {
         return;
     }
     // REVISIT: the locals are declared first and in this order because the order decides the registers and the
@@ -115,10 +120,10 @@ void Unk_020a0210::vf3(VecFx32* right, VecFx32* up) {
     fx32 hx, hy, hz;
     int c;
     fx32 t0;
-    G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, unk_24, unk_25, 0);
+    G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, polygonId, alpha, 0);
     G3_Begin(GX_BEGIN_QUADS);
     G3_Color(0x7fff);
-    s = unk_20;
+    s = scale;
     rx = Unk_020a0210_mul(Unk_020a0210_mul(right->x, 0x400), s);
     ry = Unk_020a0210_mul(Unk_020a0210_mul(right->y, 0x400), s);
     rz = Unk_020a0210_mul(Unk_020a0210_mul(right->z, 0x400), s);
@@ -146,7 +151,7 @@ void Unk_020a0210::vf3(VecFx32* right, VecFx32* up) {
     gx = FX_MUL(rx, 0x8cdu);
     gy = FX_MUL(ry, 0x8cdu);
     gz = FX_MUL(rz, 0x8cdu);
-    n = unk_26 / 2;
+    n = length / 2;
     for (i = 0; i < n; i++) {
         ax += gx;
         ay += gy;
@@ -177,7 +182,7 @@ void Unk_020a0210::vf3(VecFx32* right, VecFx32* up) {
     dx += hx;
     dy += hy;
     dz += hz;
-    for (p = unk_14; *p != 0; p++) {
+    for (p = chars; *p != 0; p++) {
         c = *p;
         s0 = (fx32)(0.5 + (s8)(c % 16) * FX32_ONE) << 4;
         t0 = (fx32)(0.5 + (s8)(c >> 4) * FX32_ONE) << 4;
@@ -205,10 +210,10 @@ void Unk_020a0210::vf3(VecFx32* right, VecFx32* up) {
     G3_End();
 }
 
-BOOL Unk_020a0210::vf1() {
+BOOL PlayerNameText::hasCustomDraw() {
     return TRUE;
 }
 
-BOOL Unk_020a0210::vf4() {
-    return unk_25 == 0;
+BOOL PlayerNameText::isHidden() {
+    return alpha == 0;
 }

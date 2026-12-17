@@ -1,7 +1,7 @@
 // 0x020912f8..0x02091904 (.text), 0x020d400c (.init), 0x020db650 (.ctor), 0x020e1300..0x020e1334 (.data),
 // 0x020ffc0c..0x020ffc44 (.bss): one translation unit, Thumb.
 //
-// Unk_020918c4 (src/unk_020918c4.h), the bitmap BG of each screen, and its pool data_020ffc18
+// Visual2dTileMapContextExtended (src/unk_020918c4.h), the bitmap BG of each screen, and its pool extendedMapContextPool
 // ("dsVisual2dTileMapContextExtended"). The functions come in the reverse of their order here.
 #include <nitro.h>
 
@@ -40,24 +40,26 @@ extern "C" {
 extern s16 objWidths[16];
 extern s16 objHeights[16];
 
-void func_02091770(Unk_020918c4* p, int bg);
-void func_02091624(Unk_020918c4* p);
-void func_020915f4(Unk_020918c4* p);
-void func_020913ac(Unk_020918c4* p, Unk_020918c4_Sprite* q, const VecFx32* pos, int pal);
-void func_02091354(Unk_020918c4* p, int x, int y, u8 v);
-void func_02091344(Unk_020918c4* p, u32 i, u16 v);
-u8 func_020912f8(Unk_020918c4* p, int x, int y);
+void func_02091770(Visual2dTileMapContextExtended* p, int bg);
+void func_02091624(Visual2dTileMapContextExtended* p);
+void func_020915f4(Visual2dTileMapContextExtended* p);
+void func_020913ac(Visual2dTileMapContextExtended* p, Unk_020918c4_Sprite* q, const VecFx32* pos, int pal);
+void func_02091354(Visual2dTileMapContextExtended* p, int x, int y, u8 v);
+void func_02091344(Visual2dTileMapContextExtended* p, u32 i, u16 v);
+u8 func_020912f8(Visual2dTileMapContextExtended* p, int x, int y);
 }
 
-Unk_020fbef4 data_020ffc18(2, "dsVisual2dTileMapContextExtended");
+// EVIDENCE: the pool of Visual2dTileMapContextExtended, named "dsVisual2dTileMapContextExtended". Was
+//   data_020ffc18.
+Unk_020fbef4 extendedMapContextPool(2, "dsVisual2dTileMapContextExtended");
 
-Unk_020918c4::Unk_020918c4(int bg)
+Visual2dTileMapContextExtended::Visual2dTileMapContextExtended(int bg)
     : unk_10(0), unk_14(0), unk_18(0), unk_1C(0), unk_20(0), unk_24(0), unk_28(0), unk_29(0), unk_2A(0), unk_2B(0),
       unk_2C(0) {
     func_02091770(this, bg);
 }
 
-Unk_020918c4::~Unk_020918c4() {
+Visual2dTileMapContextExtended::~Visual2dTileMapContextExtended() {
     if (unk_18 != 0) {
         *unk_18 = 0;
     }
@@ -79,7 +81,7 @@ struct Unk_020918c4_BgCnt {
     u16 screenSize : 2;
 };
 
-void func_02091770(Unk_020918c4* p, int bg) {
+void func_02091770(Visual2dTileMapContextExtended* p, int bg) {
     volatile Unk_020918c4_BgCnt* cnt;
     if (bg <= 3) {
         cnt = (volatile Unk_020918c4_BgCnt*)REG_BG0CNT_ADDR + bg;
@@ -109,7 +111,7 @@ void func_02091770(Unk_020918c4* p, int bg) {
     func_020915f4(p);
 }
 
-void func_02091624(Unk_020918c4* p) {
+void func_02091624(Visual2dTileMapContextExtended* p) {
     if (p->unk_2C) {
         if (p->unk_04 == 0) {
             GX_SetVisiblePlane(GX_GetVisiblePlane() & ~GX_PLANEMASK_BG2);
@@ -151,7 +153,7 @@ void func_02091624(Unk_020918c4* p) {
 }
 
 // Clears the bitmap and hides the BG.
-void func_020915f4(Unk_020918c4* p) {
+void func_020915f4(Visual2dTileMapContextExtended* p) {
     MI_CpuClear16(p->unk_20, 0xc000);
     p->unk_29 = 1;
     p->unk_28 = 1;
@@ -161,7 +163,7 @@ void func_020915f4(Unk_020918c4* p) {
 
 // Draws the sprite's cell into the bitmap at pos (its pixels of colour 0 are left out), in palette pal for a 16-colour
 // cell (0..15), and takes the sprite's palette.
-void func_020913ac(Unk_020918c4* p, Unk_020918c4_Sprite* q, const VecFx32* pos, int pal) {
+void func_020913ac(Visual2dTileMapContextExtended* p, Unk_020918c4_Sprite* q, const VecFx32* pos, int pal) {
     u8* chr = 0;
     u32 size = 0;
     q->getCellChars(&chr, &size);
@@ -226,7 +228,7 @@ void func_020913ac(Unk_020918c4* p, Unk_020918c4_Sprite* q, const VecFx32* pos, 
     }
 }
 
-void func_02091354(Unk_020918c4* p, int x, int y, u8 v) {
+void func_02091354(Visual2dTileMapContextExtended* p, int x, int y, u8 v) {
     if (x < 0 || x > 255 || y < 0 || y > 191) {
         return;
     }
@@ -239,12 +241,12 @@ void func_02091354(Unk_020918c4* p, int x, int y, u8 v) {
     p->unk_2B = 1;
 }
 
-void func_02091344(Unk_020918c4* p, u32 i, u16 v) {
+void func_02091344(Visual2dTileMapContextExtended* p, u32 i, u16 v) {
     p->unk_24[i] = v;
     p->unk_2A = 1;
 }
 
-u8 func_020912f8(Unk_020918c4* p, int x, int y) {
+u8 func_020912f8(Visual2dTileMapContextExtended* p, int x, int y) {
     if (x < 0 || x > 255 || y < 0 || y > 191) {
         return 0;
     }

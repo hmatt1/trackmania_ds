@@ -88,7 +88,7 @@ struct TrackPieceCatalog {
 EditorGridOverlay::EditorGridOverlay(TrackEditor* owner)
     : editor(owner), showBox(0), showGrid(0), unk_1A(0), alpha(0), alphaRising(1) {}
 
-void EditorGridOverlay::vf3(VecFx32* right, VecFx32* up) {
+void EditorGridOverlay::draw(VecFx32* right, VecFx32* up) {
     if (!showBox) {
         return;
     }
@@ -330,8 +330,8 @@ void EditorGridOverlay::func_020d20c4() {
 
 EditorGridOverlay::~EditorGridOverlay() {}
 
-BOOL EditorGridOverlay::vf1() {
+BOOL EditorGridOverlay::hasCustomDraw() {
     return TRUE;
 }
 
-void EditorGridOverlay::vf0(u32 frame) {}
+void EditorGridOverlay::update(u32 frame) {}

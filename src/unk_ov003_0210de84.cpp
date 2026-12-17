@@ -131,7 +131,7 @@ void CarViewerScreen::func_0210dfc0(Unk_020069b8& name, s32 a, s32 b) {
     snprintf(path, 0x100, "cars/%s/%d/lod%d", name.c_str(), b, a);
     unk_1C = path;
     if (g->modelExists(NameId<GraphicsNames>(path))) {
-        unk_14 = new (data_020f56f4) elVisual3d();
+        unk_14 = new (visual3dPool) elVisual3d();
         ShopBlockListScreen::func_020cff7c(unk_14, NameId<GraphicsNames>(path));
         unk_14->unk_08 = 14;
         unk_18->func_02057ba4(unk_14);

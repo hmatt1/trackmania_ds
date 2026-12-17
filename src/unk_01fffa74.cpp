@@ -139,7 +139,7 @@ extern RecordingManager* recordingManager;
 extern VehicleConfig* vehicleConfig;
 extern void* data_ov002_0212e518;
 extern void* trackScene;
-extern void* data_ov002_0212e670;
+extern void* particleManager;
 extern Unk_027e0ba8* data_027e0ba8;
 
 void func_02097604(s32 error, int b, int c, int d);
@@ -155,7 +155,7 @@ void raceTrackUpdate(RaceTrack* p, VecFx32* a, VecFx32* b);
 void func_ov002_0210fdb4(void* p);
 void cameraManagerUpdate(void* p, Unk_01fffa74_Target* t, VecFx32* v, s32 a);
 void trackSceneUpdate(void* p);
-void func_ov002_021231bc(void* p);
+void particleManagerUpdate(void* p);
 void raceHudUpdate(Unk_01fffa74_Hud* p, int arg);
 }
 
@@ -261,7 +261,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     void* items = cameraManager;
     cameraManagerUpdate(items, getPlayerCarMatrix(pl), &pl->unk_94, pl->vf11());
     trackSceneUpdate(trackScene);
-    func_ov002_021231bc(data_ov002_0212e670);
+    particleManagerUpdate(particleManager);
     audioManagerUpdate(audioManager);
     data_027e0ba8->func_020aa418();
     raceHudUpdate(hud, arg);

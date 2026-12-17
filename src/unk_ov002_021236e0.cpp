@@ -1,6 +1,6 @@
 // Overlay 2, 0x021236e0..0x021239c8 (.text): one translation unit, all ARM code.
 //
-// Particle simulation update (called from Unk_ov002_0212e670::func_ov002_021231bc).
+// Particle simulation update (called from ParticleManager::particleManagerUpdate).
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 #include <nitro/fx/fx_cp.h>
@@ -74,7 +74,10 @@ struct Unk_ov002_021236e0_Sim : virtual Unk_020065f0 {
     fx32 unk_28;
 };
 
-extern "C" void func_ov002_021236e0(Unk_ov002_021236e0_Sim* sim, const VecFx32* camPos) {
+// EVIDENCE: one step of the particles' physics (gravity, velocity, position, spin) and their place relative
+//   to the camera (its position divided by unk_20/24/28), shown within 7.5 of it; the ones that have fallen fade.
+//   Was func_ov002_021236e0.
+extern "C" void particleSimUpdate(Unk_ov002_021236e0_Sim* sim, const VecFx32* camPos) {
     fx32 cx = camPos->x;
     fx32 cy = camPos->y;
     fx32 cz = camPos->z;

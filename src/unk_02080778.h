@@ -1,5 +1,5 @@
-// Unk_02080778 (src/unk_0207eacc.cpp): the 2D map context of a layer element of type 3 (0xe0 bytes from the pool
-// data_020fc3b4, named "dsVisual2dTileMapContext"). It holds the element's screen, characters and palette (the
+// Visual2dTileMapContext (src/unk_0207eacc.cpp): the 2D map context of a layer element of type 3 (0xe0 bytes from the pool
+// mapContextPool, named "dsVisual2dTileMapContext"). It holds the element's screen, characters and palette (the
 // tables MapScreenTable, MapCharTable, MapPaletteTable), keeps a copy of the BG screen (unk_50) whose characters it
 // places in a character area (unk_5C), and copies it to VRAM once a frame (func_0207ebf8, from the graphics
 // manager's end of frame). Needs src/unk_02046e5c.h's table templates, src/unk_0207179c.h, src/unk_02071cc4.h and
@@ -12,9 +12,9 @@
 #include "unk_020dd5b8.h"
 #include "unk_020578d4.h"
 
-extern Unk_020fbef4 data_020fc3b4;
+extern Unk_020fbef4 mapContextPool;
 
-struct Unk_02047bfc;
+struct Visual2dMap;
 struct Unk_02077d68;
 
 // A rectangle of the map (fx32), and which edges it wraps over (unk_00: 1 left, 2 right, 4 top, 8 bottom).
@@ -35,7 +35,10 @@ struct Unk_02080778_P {
     Unk_02080778_P(const Unk_02080778_P& o) : unk_00(o.unk_00), unk_04(o.unk_04) {}
 };
 
-struct Unk_02080778 : Unk_020dd5b8 {
+// EVIDENCE: the class of the pool mapContextPool, named "dsVisual2dTileMapContext" (src/unk_0207eacc.cpp); the
+//   frame code makes it for a Visual2dMap that is not affine (as Visual2dTileMapContextAffine for one that is).
+//   Was Unk_02080778.
+struct Visual2dTileMapContext : Unk_020dd5b8 {
     NameId<MapNames> unk_04;
     ResourceHandle<MapScreenTable> unk_08;
     ResourceHandle<MapCharTable> unk_0C;
@@ -69,12 +72,12 @@ struct Unk_02080778 : Unk_020dd5b8 {
     u8 unk_D6;  // the palette is to be copied
     u8 unk_D7;  // flipped
     u8 unk_D8;  // the BG uses an extended palette
-    Unk_02047bfc* unk_DC;
+    Visual2dMap* unk_DC;
 
-    Unk_02080778(void* a, Unk_02047bfc* p);
-    virtual ~Unk_02080778();
+    Visual2dTileMapContext(void* a, Visual2dMap* p);
+    virtual ~Visual2dTileMapContext();
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fc3b4, p, size, size); }
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&mapContextPool, p, size, size); }
 };
 
 #endif

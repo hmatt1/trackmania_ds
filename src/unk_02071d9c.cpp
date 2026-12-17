@@ -2,7 +2,7 @@
 // 0x027e089c (DTCM .bss), 0x020d3b30 (.init), 0x020db610 (.ctor), 0x020e02d0..0x020e03b8 (.data), 0x020fbf58..
 // 0x020fbf90 (.bss): one translation unit, ARM (the six NitroSystem accessors at 0x02071d9c.. and a few copies Thumb).
 //
-// dsVisual3dContext, the 3D context of an elVisual3d (0x78 bytes from the pool data_020fbf64, named
+// dsVisual3dContext, the 3D context of an elVisual3d (0x78 bytes from the pool visual3dContextPool, named
 // "dsVisual3dContext"): its model, animations, lights and the ITCM drawing the frame code calls (func_01ffa9b4).
 // The functions come in the reverse of their order here; the ITCM block is split around func_02071e04 so that the
 // copies each part needs land in the ROM's section (docs/2026-11-30_mwcc_compiler_behaviour.md).
@@ -290,7 +290,8 @@ u32& Unk_AtT<V>::at(V& v, u32 i) {
     return (u32&)v[i];
 }
 
-Unk_020fbef4 data_020fbf64(0x145, "dsVisual3dContext");
+// EVIDENCE: the pool of dsVisual3dContext, named "dsVisual3dContext". Was data_020fbf64.
+Unk_020fbef4 visual3dContextPool(0x145, "dsVisual3dContext");
 
 typedef ResourceHandle<ModelTable> Unk_020738a0_MdlH;
 typedef ResourceHandle<PvsTable> Unk_020738a0_PvsH;
@@ -355,7 +356,7 @@ struct dsVisual3dContext : Unk_020dd5b8 {
     void func_0207261c(u32 i);
     void func_02072fdc(const NameId<GraphicsNames>& id);
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fbf64, p, size, size); }
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&visual3dContextPool, p, size, size); }
 };
 
 struct NNSG3dResShp {

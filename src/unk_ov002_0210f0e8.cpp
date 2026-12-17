@@ -59,7 +59,7 @@ static inline void Unk_ov002_0210f624_normalize(VecFx32* v) {
 
 Unk_ov002_0210f624::Unk_ov002_0210f624(Unk_020a6154* a, int b, int c, NameId<GraphicsNames> id) {
     unk_08 = a;
-    unk_04 = new (data_020f56f4) elVisual3d();
+    unk_04 = new (visual3dPool) elVisual3d();
     _ZN19ShopBlockListScreen13func_020cff7cEP10elVisual3d6NameIdI13GraphicsNamesE(unk_04, id);
     func_0210f128((const MtxFx43*)c);
     data_020f35e0->func_0203dc64(0)->func_02057ba4(unk_04);

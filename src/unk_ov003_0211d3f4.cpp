@@ -279,7 +279,7 @@ void ShopSkinListScreen::func_0211d940(Unk_020069b8& name, s32 lod, s32 skin) {
     snprintf(wheel, 0x80, "cars/%s/lwheel", name.c_str());
     unk_FC = path;
     if (g->modelExists(NameId<GraphicsNames>(path))) {
-        unk_F4 = new (data_020f56f4) elVisual3d();
+        unk_F4 = new (visual3dPool) elVisual3d();
         ShopBlockListScreen::func_020cff7c(unk_F4, NameId<GraphicsNames>(path));
         unk_F4->unk_08 = 14;
         unk_F8->func_02057ba4(unk_F4);

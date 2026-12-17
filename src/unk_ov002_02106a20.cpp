@@ -658,7 +658,7 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
         }
     }
     u8 flag = e->unk_5C;
-    e->model = new (data_020f56f4) elVisual3d();
+    e->model = new (visual3dPool) elVisual3d();
     setModel(e->model.ptr, key);
     e->model.ptr->unk_08 = s_unk_0212b650[0];
     e->model.ptr->unk_10 = 0;
@@ -669,7 +669,7 @@ extern "C" void trackPieceLoadModel(TrackPiece* e, const NameId<GraphicsNames>& 
     gfx->loadModel(key, FALSE);
     gfx->vf80(e->model.ptr);
     if (e->unk_A0) {
-        e->lowModel = new (data_020f56f4) elVisual3d();
+        e->lowModel = new (visual3dPool) elVisual3d();
         setModel(e->lowModel.ptr, NameId<GraphicsNames>(e->lowModelPath.c_str()));
         e->lowModel.ptr->unk_08 = s_unk_0212b650[1];
         MI_CpuCopyFast(&e->model.ptr->unk_20, &e->lowModel.ptr->unk_20, sizeof(MtxFx43));
@@ -952,7 +952,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
                 suffix = 0;
             }
             name += suffix;
-            e->arrow = new (data_020f56f4) elVisual3d();
+            e->arrow = new (visual3dPool) elVisual3d();
             setModel(e->arrow.ptr, NameId<GraphicsNames>(name.c_str()));
             e->arrow.ptr->unk_08 = 20;
             graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);
@@ -1004,7 +1004,7 @@ extern "C" void trackPieceUpdateMarkers(TrackPiece* e) {
                 suffix = 0;
             }
             name += suffix;
-            e->arch = new (data_020f56f4) elVisual3d();
+            e->arch = new (visual3dPool) elVisual3d();
             setModel(e->arch.ptr, NameId<GraphicsNames>(name.c_str()));
             e->arch.ptr->unk_08 = 20;
             graphicsManager->loadModel(NameId<GraphicsNames>(name.c_str()), FALSE);

@@ -76,7 +76,7 @@ extern s32 data_020dd38c;
 extern fx32 data_020f3638;
 
 void func_0208a388(char* dst, const char* src);
-void func_ov002_0210c270(PlayerCar* car, int a);
+void playerCarSetVisible(PlayerCar* car, int a);
 void func_ov002_021100e0(Unk_ov002_0212e518* p, s32 a, VecFx32* pos);
 }
 
@@ -135,7 +135,7 @@ void Player::unload() {
 
 void Player::vf4(u8 a) {
     unk_AC = a;
-    func_ov002_0210c270(car, a);
+    playerCarSetVisible(car, a);
 }
 
 // Puts the car at m.

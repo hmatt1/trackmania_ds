@@ -32,21 +32,21 @@ extern const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 extern const char* raceSetupGetTimeOfDayName(RaceSetup* p);
 extern const char* raceSetupGetGroundName(RaceSetup* p);
 extern void func_02057654(MtxFx43* dst, const VecFx32* pos, const VecFx32* dir, const VecFx32* up);
-extern void func_ov002_0210af48(elVisualParticle* p, NameId<GraphicsNames> key);
+extern void visualParticleSetTexture(elVisualParticle* p, NameId<GraphicsNames> key);
 }
 
-static inline void setParticleSys(elVisualParticle* e, Unk_02077374_Sys* p) {
-    e->unk_18 = p;
+static inline void setParticleSys(elVisualParticle* e, ParticleSystem* p) {
+    e->system = p;
 }
 struct ShopBlockListScreen {
     static void func_020cff7c(elVisual3d* v, NameId<GraphicsNames> key);
 };
 
-struct Unk_0209f5b8 : Unk_02077374_Sys {
+struct GroundParticles : ParticleSystem {
     Unk_020dd464_7B8 unk_14;
-    Unk_0209f5b8(const char* name);
-    virtual ~Unk_0209f5b8();
-    virtual void vf0(u32 frame);
+    GroundParticles(const char* name);
+    virtual ~GroundParticles();
+    virtual void update(u32 frame);
 };
 
 struct TrackPieceCatalog {
@@ -333,7 +333,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
 
     char buf[128];
     snprintf(buf, sizeof(buf), "Sky/%s/sky_%s", raceSetupGetEnvironmentShortName(cfg), raceSetupGetTimeOfDayName(cfg));
-    self->sky = new (data_020f56f4) elVisual3d();
+    self->sky = new (visual3dPool) elVisual3d();
     ShopBlockListScreen::func_020cff7c(self->sky, NameId<GraphicsNames>(buf));
     self->sky->unk_08 = 11;
     *(Unk_027e0bb8_Vec*)&self->sky->unk_50 = Unk_027e0bb8_Vec(0x1b85, 0x1800, 0x1b85);
@@ -349,16 +349,16 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     }
 
     snprintf(buf, sizeof(buf), "misc/%s/%s", raceSetupGetGroundName(cfg), raceSetupGetGroundName(cfg));
-    Unk_0203fb84_T<Unk_02077374_Sys> sim(new Unk_0209f5b8(buf));
+    Unk_0203fb84_T<ParticleSystem> sim(new GroundParticles(buf));
     self->groundParticles = new elVisualParticle();
     setParticleSys(self->groundParticles, sim);
-    func_ov002_0210af48(self->groundParticles, NameId<GraphicsNames>(buf));
-    *(Unk_027e0bb8_Vec*)&self->groundParticles->unk_28 = Unk_027e0bb8_Vec(FX32_ONE, FX32_ONE, FX32_ONE);
+    visualParticleSetTexture(self->groundParticles, NameId<GraphicsNames>(buf));
+    *(Unk_027e0bb8_Vec*)&self->groundParticles->scaleX = Unk_027e0bb8_Vec(FX32_ONE, FX32_ONE, FX32_ONE);
     self->groundParticles->unk_10 = 1;
     self->groundParticles->unk_08 = 4;
-    self->groundParticles->unk_34 = 1;
-    gfx->loadModel(self->groundParticles->unk_14, FALSE);
-    gfx->vf52(self->groundParticles->unk_14, 0);
+    self->groundParticles->drawImmediately = 1;
+    gfx->loadModel(self->groundParticles->textureName, FALSE);
+    gfx->vf52(self->groundParticles->textureName, 0);
     data_020f35e0->func_0203dc64(0)->func_02057ba4(self->groundParticles);
     data_020f35e0->func_0203dc64(0)->func_020578f0();
 
@@ -492,7 +492,7 @@ extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self) {
         Unk_027e0bb8_Vec(0, 0,  0x1d8000)
     };
     for (int i = 0; i < 4; i++) {
-        self->backdrop[i] = new (data_020f56f4) elVisual3d();
+        self->backdrop[i] = new (visual3dPool) elVisual3d();
         ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
         self->backdrop[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
@@ -516,7 +516,7 @@ extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self) {
         Unk_027e0bb8_Vec(0, 0,  0x271000)
     };
     for (int i = 0; i < 4; i++) {
-        self->backdrop[i] = new (data_020f56f4) elVisual3d();
+        self->backdrop[i] = new (visual3dPool) elVisual3d();
         ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
         self->backdrop[i]->unk_08 = 21;
         if (i == 1 || i == 3) {
@@ -540,7 +540,7 @@ extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self) {
         Unk_027e0bb8_Vec(0, 0,  0x244000)
     };
     for (int i = 0; i < 4; i++) {
-        self->backdrop[i] = new (data_020f56f4) elVisual3d();
+        self->backdrop[i] = new (visual3dPool) elVisual3d();
         ShopBlockListScreen::func_020cff7c(self->backdrop[i], NameId<GraphicsNames>(names[i >> 1]));
         self->backdrop[i]->unk_08 = 21;
         if (i == 1 || i == 3) {

@@ -1,7 +1,7 @@
-// dsParticleContext: what the ITCM particle drawing (func_01ffb7c0) makes for an elVisualParticle (its unk_0C), from
-// the pool data_020fc124, which its file names "dsParticleContext" and makes room for 0x1c of. It holds the element's
-// model (unk_0C, the 9th table's handle for the element's key unk_1C) and, from it, the texture the particles are
-// drawn with: the model's widest bound texture (unk_08), its format and its size as GX_TEXSIZE values and in fx32.
+// dsParticleContext: what the ITCM particle drawing (drawVisualParticles) makes for an elVisualParticle (its unk_0C), from
+// the pool particleContextPool, which its file names "dsParticleContext" and makes room for 0x1c of. It holds the element's
+// model (modelHandle, the 9th table's handle for the element's key modelName) and, from it, the texture the particles
+// are drawn with: the model's widest bound texture (texture), its format and its size as GX_TEXSIZE values and in fx32.
 #ifndef UNK_020774F0_H
 #define UNK_020774F0_H
 
@@ -9,29 +9,29 @@
 #include "unk_020dd5b8.h"
 #include "unk_02077390.h"
 
-extern "C" Unk_020fbef4 data_020fc124;
+extern "C" Unk_020fbef4 particleContextPool;
 
 struct dsParticleContext : Unk_020dd5b8 {
     typedef ResourceTable<ModelTable> Table;
 
-    Model* unk_04;  // the model, while its textures are bound (func_020548b4)
-    dsTexture* unk_08;  // the texture
-    Table::Handle unk_0C;
-    s32 unk_10;  // GXTexFmt
-    s32 unk_14;  // GXTexSizeS
-    s32 unk_18;  // GXTexSizeT
-    NameId<GraphicsNames> unk_1C;
-    fx32 unk_20;  // width
-    fx32 unk_24;  // height
-    u8 unk_28;    // set once func_020775f8 has looked
+    Model* model;  // EVIDENCE: the model, while its textures are bound (func_020548b4). Was unk_04.
+    dsTexture* texture;  // EVIDENCE: the texture particleContextBindTexture binds. Was unk_08.
+    Table::Handle modelHandle;  // EVIDENCE: the model table's handle for modelName (the constructor). Was unk_0C.
+    s32 texFormat;  // EVIDENCE: GXTexFmt (G3_TexImageParam). Was unk_10.
+    s32 texSizeS;  // EVIDENCE: GXTexSizeS. Was unk_14.
+    s32 texSizeT;  // EVIDENCE: GXTexSizeT. Was unk_18.
+    NameId<GraphicsNames> modelName;  // EVIDENCE: the element's textureName it was made for (a new one is made when they differ). Was unk_1C.
+    fx32 width;  // EVIDENCE: the texture's width in fx32, scales the particles' u. Was unk_20.
+    fx32 height;  // EVIDENCE: its height, scales v. Was unk_24.
+    u8 textureFound;  // EVIDENCE: set once particleContextFindTexture has looked. Was unk_28.
 
     dsParticleContext(const NameId<GraphicsNames>& k);
     virtual ~dsParticleContext();
 
-    static void* operator new(size_t size) { return func_0207a784(&data_020fc124, size, size); }
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fc124, p, size, size); }
+    static void* operator new(size_t size) { return func_0207a784(&particleContextPool, size, size); }
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&particleContextPool, p, size, size); }
 };
 
-extern "C" void func_020775f8(dsParticleContext* c);
+extern "C" void particleContextFindTexture(dsParticleContext* c);
 
 #endif

@@ -35,7 +35,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-void func_ov002_0211a91c(RaceHud* p, int v);
+void raceHudShowCountdownBacking(RaceHud* p, int v);
 }
 
 // A counter of overlay 2's (84 bytes; its functions are overlay 2's: 0x0210f04c constructs it, 0x0210efa0 destroys
@@ -314,7 +314,7 @@ void NetworkPanel::hide() {
     if (countdownDigits[1].ptr != 0) {
         countdownDigits[1]->unk_10 = 0;
     }
-    func_ov002_0211a91c(raceHud, 0);
+    raceHudShowCountdownBacking(raceHud, 0);
     limitTimer.setShown(0);
     shown = 0;
 }
@@ -346,7 +346,7 @@ void NetworkPanel::setEndCountdown(fx32 v) {
         countdownDigits[1]->setCell(n % 10);
         countdownDigits[1]->unk_10 = 1;
     }
-    func_ov002_0211a91c(raceHud, 1);
+    raceHudShowCountdownBacking(raceHud, 1);
 }
 
 #include <nitro/codereset.h>

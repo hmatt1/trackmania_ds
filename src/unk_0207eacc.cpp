@@ -1,19 +1,19 @@
 // 0x0207eacc..0x02080cf4 (.text), 0x020d3d98 (.init), 0x020db630 (.ctor), 0x020e0dd0..0x020e0e2c (.data),
 // 0x020fc3a8..0x020fc3e0 (.bss): one translation unit, ARM.
 //
-// Unk_02080778 (src/unk_02080778.h), the 2D map context of a layer element of type 3, and its pool data_020fc3b4
+// Visual2dTileMapContext (src/unk_02080778.h), the 2D map context of a layer element of type 3, and its pool mapContextPool
 // ("dsVisual2dTileMapContext"). The functions come in the reverse of their order here, then the copies of the tables'
 // release (0x02080c4c, 0x02080ca0).
-// REVISIT: unk_02046e5c.h has a view of Unk_02080778 (what the graphics manager uses); this file renames it with a
+// REVISIT: unk_02046e5c.h has a view of Visual2dTileMapContext (what the graphics manager uses); this file renames it with a
 // #define while including the header.
 #include <nitro.h>
 #include <string.h>
 #include <vector>
 #include <new>
 
-#define Unk_02080778 Unk_02080778_View
+#define Visual2dTileMapContext Unk_02080778_View
 #include "unk_02046e5c.h"
-#undef Unk_02080778
+#undef Visual2dTileMapContext
 #include "unk_0204c114_impl.h"
 #include "unk_02080778.h"
 
@@ -22,31 +22,32 @@ extern "C" GraphicsManager* data_027e04a0;
 #include <nitro/code32.h>
 
 extern "C" {
-void func_0207eacc(Unk_02080778* p);
-void func_0207ebf8(Unk_02080778* p);
-void func_0207f000(Unk_02080778* p);
-void func_0207f288(Unk_02080778* p, Unk_0207179c_18* scr, int sx, int sy, int dx, int dy, int w, int h);
-void func_0207f6f8(Unk_02080778* p, int x, int y, int w, int h);
-BOOL func_0207f8c4(Unk_02080778* p, Unk_02080778_R* r);
-BOOL func_0207f99c(Unk_02080778* p, Unk_02080778_P* pt);
-int func_0207faa8(Unk_02080778* p, Unk_02080778_R* r);
-int func_0207fba0(Unk_02080778* p, Unk_02080778_R* r);
-BOOL func_0207fd98(Unk_02080778* p);
-void func_0207fe4c(Unk_02080778* p, int i, u16 v);
-void func_0207fec0(Unk_02080778* p);
-void func_0207ff9c(Unk_02080778* p);
-void func_020800b4(Unk_02080778* p, int bg);
+void func_0207eacc(Visual2dTileMapContext* p);
+void func_0207ebf8(Visual2dTileMapContext* p);
+void func_0207f000(Visual2dTileMapContext* p);
+void func_0207f288(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy, int dx, int dy, int w, int h);
+void func_0207f6f8(Visual2dTileMapContext* p, int x, int y, int w, int h);
+BOOL func_0207f8c4(Visual2dTileMapContext* p, Unk_02080778_R* r);
+BOOL func_0207f99c(Visual2dTileMapContext* p, Unk_02080778_P* pt);
+int func_0207faa8(Visual2dTileMapContext* p, Unk_02080778_R* r);
+int func_0207fba0(Visual2dTileMapContext* p, Unk_02080778_R* r);
+BOOL func_0207fd98(Visual2dTileMapContext* p);
+void func_0207fe4c(Visual2dTileMapContext* p, int i, u16 v);
+void func_0207fec0(Visual2dTileMapContext* p);
+void func_0207ff9c(Visual2dTileMapContext* p);
+void func_020800b4(Visual2dTileMapContext* p, int bg);
 }
 
 // A BG offset register's value.
 static inline u32 Unk_bgOfs(int h, int v) { return (h & 0x1ff) | (v & 0x1ff) << 16; }
 
-Unk_020fbef4 data_020fc3b4(4, "dsVisual2dTileMapContext");
+// EVIDENCE: the pool of Visual2dTileMapContext, named "dsVisual2dTileMapContext". Was data_020fc3b4.
+Unk_020fbef4 mapContextPool(4, "dsVisual2dTileMapContext");
 
-Unk_02080778::Unk_02080778(void* a, Unk_02047bfc* p)
+Visual2dTileMapContext::Visual2dTileMapContext(void* a, Visual2dMap* p)
     : unk_14(0), unk_18(0), unk_1C(0), unk_20(0xfffff), unk_24(0xffffe), unk_44(0), unk_48(0), unk_4C(0), unk_50(0),
       unk_58(0), unk_5C(0), unk_D6(0), unk_D7(0), unk_D8(0), unk_DC(p) {
-    Unk_02047bfc* e = unk_DC;
+    Visual2dMap* e = unk_DC;
     u32 bg = e->unk_34;
     if (e->unk_6D_2) {
         unk_08 = ResourceTable<MapScreenTable>::Single::getInstance()->get(e->unk_38, 0);
@@ -81,7 +82,7 @@ Unk_02080778::Unk_02080778(void* a, Unk_02047bfc* p)
     }
 }
 
-Unk_02080778::~Unk_02080778() {
+Visual2dTileMapContext::~Visual2dTileMapContext() {
     unk_DC->unk_10 = 0;
     func_0207fec0(this);
     if (unk_4C != 0) {
@@ -93,7 +94,7 @@ Unk_02080778::~Unk_02080778() {
     unk_58 = 0;
 }
 
-void func_020800b4(Unk_02080778* p, int bg) {
+void func_020800b4(Visual2dTileMapContext* p, int bg) {
     volatile GXBg01Control* cnt;
     if (bg <= 3) {
         cnt = (volatile GXBg01Control*)&reg_G2_BG0CNT + bg;
@@ -145,8 +146,8 @@ void func_020800b4(Unk_02080778* p, int bg) {
     }
 }
 
-void func_0207ff9c(Unk_02080778* p) {
-    Unk_02047bfc* e = p->unk_DC;
+void func_0207ff9c(Visual2dTileMapContext* p) {
+    Visual2dMap* e = p->unk_DC;
     if (e->unk_10 != 1) {
         return;
     }
@@ -169,8 +170,8 @@ void func_0207ff9c(Unk_02080778* p) {
     e->unk_6D_5 = e->unk_10;
 }
 
-void func_0207fec0(Unk_02080778* p) {
-    Unk_02047bfc* e = p->unk_DC;
+void func_0207fec0(Visual2dTileMapContext* p) {
+    Visual2dMap* e = p->unk_DC;
     if (e->unk_10 != 0) {
         return;
     }
@@ -192,7 +193,7 @@ void func_0207fec0(Unk_02080778* p) {
     e->unk_6D_5 = e->unk_10;
 }
 
-void func_0207fe4c(Unk_02080778* p, int i, u16 v) {
+void func_0207fe4c(Visual2dTileMapContext* p, int i, u16 v) {
     if (p->unk_58 == 0) {
         p->unk_58 = new u16[0x100];
         if (p->unk_1C != 0) {
@@ -205,9 +206,9 @@ void func_0207fe4c(Unk_02080778* p, int i, u16 v) {
     p->unk_D6 = 1;
 }
 
-BOOL func_0207fd98(Unk_02080778* p) {
+BOOL func_0207fd98(Visual2dTileMapContext* p) {
     int n = 0;
-    Unk_02047bfc* e = p->unk_DC;
+    Visual2dMap* e = p->unk_DC;
     Unk_02080778_P* q = (Unk_02080778_P*)&e->unk_14;
     s32 x = q->unk_00;
     s32 y = q->unk_04;
@@ -246,7 +247,7 @@ BOOL func_0207fd98(Unk_02080778* p) {
     return TRUE;
 }
 
-int func_0207fba0(Unk_02080778* p, Unk_02080778_R* r) {
+int func_0207fba0(Visual2dTileMapContext* p, Unk_02080778_R* r) {
     Unk_02080778_R* v = &r[1];
     Unk_02080778_R* q = &r[2];
     int n = 1;
@@ -321,8 +322,8 @@ int func_0207fba0(Unk_02080778* p, Unk_02080778_R* r) {
     return n;
 }
 
-int func_0207faa8(Unk_02080778* p, Unk_02080778_R* r) {
-    Unk_02047bfc* e = p->unk_DC;
+int func_0207faa8(Visual2dTileMapContext* p, Unk_02080778_R* r) {
+    Visual2dMap* e = p->unk_DC;
     BOOL in = func_0207fd98(p);
     // REVISIT: the element's position read through a pointer to it (unk_14/unk_18 are probably one struct)
     Unk_02080778_P* q = (Unk_02080778_P*)&e->unk_14;
@@ -350,8 +351,8 @@ int func_0207faa8(Unk_02080778* p, Unk_02080778_R* r) {
     return 2;
 }
 
-BOOL func_0207f99c(Unk_02080778* p, Unk_02080778_P* pt) {
-    Unk_02047bfc* e = p->unk_DC;
+BOOL func_0207f99c(Visual2dTileMapContext* p, Unk_02080778_P* pt) {
+    Visual2dMap* e = p->unk_DC;
     s32 w = p->unk_28;
     s32 h = p->unk_2C;
     s32 W = w * 0x1000;
@@ -388,8 +389,8 @@ BOOL func_0207f99c(Unk_02080778* p, Unk_02080778_P* pt) {
     return r;
 }
 
-BOOL func_0207f8c4(Unk_02080778* p, Unk_02080778_R* r) {
-    Unk_02047bfc* e = p->unk_DC;
+BOOL func_0207f8c4(Visual2dTileMapContext* p, Unk_02080778_R* r) {
+    Visual2dMap* e = p->unk_DC;
     s32 dx = r->unk_0C - r->unk_04;
     s32 dy = r->unk_10 - r->unk_08;
     s32 w = p->unk_28 * 0x1000;
@@ -423,7 +424,7 @@ BOOL func_0207f8c4(Unk_02080778* p, Unk_02080778_R* r) {
     return FALSE;
 }
 
-void func_0207f6f8(Unk_02080778* p, int x, int y, int w, int h) {
+void func_0207f6f8(Visual2dTileMapContext* p, int x, int y, int w, int h) {
     if (p->unk_14->unk_18.unk_0C != 0) {
         for (int j = y; j < y + h; j++) {
             for (int i = x; i < x + w; i++) {
@@ -451,7 +452,7 @@ void func_0207f6f8(Unk_02080778* p, int x, int y, int w, int h) {
     }
 }
 
-void func_0207f288(Unk_02080778* p, Unk_0207179c_18* scr, int sx, int sy, int dx, int dy, int w, int h) {
+void func_0207f288(Visual2dTileMapContext* p, Unk_0207179c_18* scr, int sx, int sy, int dx, int dy, int w, int h) {
     u32 sw = (u32)scr->unk_04 >> 3;
     u32 sh = (u32)scr->unk_08 >> 3;
     int skip = sw - w;
@@ -552,13 +553,13 @@ void func_0207f288(Unk_02080778* p, Unk_0207179c_18* scr, int sx, int sy, int dx
     func_02077968(p->unk_5C);
 }
 
-void func_0207f000(Unk_02080778* p) {
+void func_0207f000(Visual2dTileMapContext* p) {
     BOOL dirty = FALSE;
     if (p->unk_14 == 0) {
         return;
     }
     if (p->unk_50 != 0) {
-        Unk_02047bfc* e = p->unk_DC;
+        Visual2dMap* e = p->unk_DC;
         if (e->unk_10 == 1 && !e->unk_6D_5) {
             func_0207ff9c(p);
             dirty = TRUE;
@@ -626,8 +627,8 @@ void func_0207f000(Unk_02080778* p) {
     }
 }
 
-void func_0207ebf8(Unk_02080778* p) {
-    Unk_02047bfc* e = p->unk_DC;
+void func_0207ebf8(Visual2dTileMapContext* p) {
+    Visual2dMap* e = p->unk_DC;
     GraphicsManager* gm = data_027e04a0;
     if (e->unk_6D_1) {
         Unk_02080778_P* o = (Unk_02080778_P*)&e->unk_2C;
@@ -730,7 +731,7 @@ void func_0207ebf8(Unk_02080778* p) {
     }
 }
 
-void func_0207eacc(Unk_02080778* p) {
+void func_0207eacc(Visual2dTileMapContext* p) {
     if (p->unk_DC->unk_04 != 3) {
         return;
     }

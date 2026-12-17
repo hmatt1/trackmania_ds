@@ -1,4 +1,4 @@
-// Unk_020918c4 (src/unk_020912f8.cpp): what the graphics manager makes from the pool data_020ffc18
+// Visual2dTileMapContextExtended (src/unk_020912f8.cpp): what the graphics manager makes from the pool extendedMapContextPool
 // ("dsVisual2dTileMapContextExtended", 0x30 bytes) for BG 2 of each screen (GraphicsManager::unk_904). It keeps a
 // bitmap of 256x192 pixels, one byte each, as 8x8 tiles of 64 bytes in 32 columns (unk_20), a screen that shows the
 // tiles in order (unk_1C) and an extended palette (unk_24), and copies what changed to VRAM once a frame
@@ -11,9 +11,11 @@
 
 #include "unk_020578d4.h"
 
-extern Unk_020fbef4 data_020ffc18;
+extern Unk_020fbef4 extendedMapContextPool;
 
-struct Unk_020918c4 {
+// EVIDENCE: the class of the pool extendedMapContextPool, named "dsVisual2dTileMapContextExtended"
+//   (src/unk_020912f8.cpp). Was Unk_020918c4.
+struct Visual2dTileMapContextExtended {
     s32 unk_04;     // 0 main screen, 1 sub screen
     u32 unk_08;     // the BG's screen base
     u32 unk_0C;     // and character base
@@ -29,10 +31,10 @@ struct Unk_020918c4 {
     u8 unk_2B;      // the BG is to be shown
     u8 unk_2C;      // and hidden
 
-    Unk_020918c4(int bg);
-    virtual ~Unk_020918c4();
+    Visual2dTileMapContextExtended(int bg);
+    virtual ~Visual2dTileMapContextExtended();
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020ffc18, p, size, size); }
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&extendedMapContextPool, p, size, size); }
 };
 
 #endif

@@ -59,7 +59,7 @@ struct Visual2dTileMapContextAffine : Unk_020dd5b8 {
     u8 forSprites;    // made for a sprite  // EVIDENCE: the constructor's third argument (GraphicsManager::vf59 passes 1): no screen resource, an empty screen addSpriteToAffineMap fills. Was unk_73.
     s32 nextFreeChar;   // the next free character of the area  // EVIDENCE: starts at 1; the next character addSpriteToAffineMap uses. Was unk_74.
     u8* spriteChars;   // which character each sprite got (0xff: none)  // EVIDENCE: 0x100 bytes of 0xff when forSprites. Was unk_78.
-    Unk_02047bfc* element;  // EVIDENCE: the layer element (Unk_02047bfc) it draws, the constructor's second argument. Was unk_7C.
+    Visual2dMap* element;  // EVIDENCE: the layer element (Visual2dMap) it draws, the constructor's second argument. Was unk_7C.
 
     Visual2dTileMapContextAffine(void* a, void* b, int c);
     virtual ~Visual2dTileMapContextAffine();
@@ -106,8 +106,8 @@ static inline bool Unk_02089b20_loaded(const ResourceHandle<MapScreenTable>& t) 
 
 Visual2dTileMapContextAffine::Visual2dTileMapContextAffine(void* a, void* b, int c)
     : screen(0), chars(0), palette(0), unk_20(0xfffff), unk_24(0xffffe), screenVram(0), charVram(0), offsetReg(0), placed(0),
-      unk_58(0), flipped(0), forSprites(c), nextFreeChar(1), spriteChars(0), element((Unk_02047bfc*)b) {
-    Unk_02047bfc* e = element;
+      unk_58(0), flipped(0), forSprites(c), nextFreeChar(1), spriteChars(0), element((Visual2dMap*)b) {
+    Visual2dMap* e = element;
     u32 bg = e->unk_34;
     screen = 0;
     chars = 0;
@@ -259,7 +259,7 @@ void func_02089244(Visual2dTileMapContextAffine* p) {
     if (p->placed == 0) {
         return;
     }
-    Unk_02047bfc* e = p->element;
+    Visual2dMap* e = p->element;
     data_027e04a0->func_0204ae04((u32)p);
     e->unk_6D_5 = e->unk_10;
 }
@@ -267,7 +267,7 @@ void func_02089244(Visual2dTileMapContextAffine* p) {
 // EVIDENCE: outside the display lines: shows the BG, copies palette and screen (dirty), sets window 0 and
 //   G2S_SetBG2Affine. Was func_02089010.
 void drawAffineMap(Visual2dTileMapContextAffine* p) {
-    Unk_02047bfc* e = p->element;
+    Visual2dMap* e = p->element;
     int v = GX_GetVCount();
     if (v >= 0 && v < 192) {
         return;

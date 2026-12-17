@@ -657,7 +657,7 @@ struct TrackEditor : RaceState {
     s32 moveSoundTimer;  // EVIDENCE: frames since the move sound; the sound plays again at 5 or more. Was unk_120.
     u8 modified;  // EVIDENCE: set by every change to the grid, cleared by saveTrack/loadTrack; quit and load ask to save while set. Was unk_124.
     Unk_0203fb84_T<EditorGridOverlay> gridOverlay;  // EVIDENCE: the EditorGridOverlay made in enter (box, grid lines). Was unk_128.
-    Unk_0203fb84_T<Unk_020578d4> overlayParticle;  // EVIDENCE: the elVisualParticle that draws gridOverlay (its unk_18 the system). Was unk_12C.
+    Unk_0203fb84_T<Unk_020578d4> overlayParticle;  // EVIDENCE: the elVisualParticle that draws gridOverlay (its system). Was unk_12C.
 
     TrackEditor();
     virtual ~TrackEditor();
@@ -1039,14 +1039,14 @@ void TrackEditor::enter(int arg) {
     gridOverlay = new EditorGridOverlay(this);
     overlayParticle = new elVisualParticle();
     // REVISIT: gridOverlay is the particle's system; read through casts.
-    Unk_02077374_Sys* sys = (Unk_02077374_Sys*)gridOverlay.ptr;
+    ParticleSystem* sys = (ParticleSystem*)gridOverlay.ptr;
     elVisualParticle* part = (elVisualParticle*)overlayParticle.ptr;
-    part->unk_18 = sys;
-    // REVISIT: the ROM sets unk_28..unk_30 as one vector (through its address).
-    *(Unk_0209d25c_Vec*)&((elVisualParticle*)overlayParticle.ptr)->unk_28 = Unk_0209d25c_Vec(0x1000, 0x1000, 0x1000);
+    part->system = sys;
+    // REVISIT: the ROM sets scaleX..scaleZ as one vector (through its address).
+    *(Unk_0209d25c_Vec*)&((elVisualParticle*)overlayParticle.ptr)->scaleX = Unk_0209d25c_Vec(0x1000, 0x1000, 0x1000);
     overlayParticle->unk_10 = 1;
     overlayParticle->unk_08 = 4;
-    ((elVisualParticle*)overlayParticle.ptr)->unk_34 = 1;
+    ((elVisualParticle*)overlayParticle.ptr)->drawImmediately = 1;
     data_020f35e0->func_0203dc64(0)->func_02057ba4(overlayParticle.ptr);
     data_020f35e0->func_0203dc64(0)->func_020578f0();
     TrackInfo* rec = &raceTrack->unk_0004;

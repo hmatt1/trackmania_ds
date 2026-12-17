@@ -104,7 +104,7 @@ void _ZN6Player8placeCarEPK7MtxFx43(Unk_ov002_0212d370* p, Unk_020a58ac_Mtx* m);
 void _ZN6Player6updateEi(Unk_ov002_0212d370* p, s32 a);
 Unk_01fff43c_Target* getPlayerCarMatrix(Unk_ov002_0212d370* p);
 void func_ov002_0210cbcc(Unk_01fff43c_4C* p, BOOL b);
-void func_ov002_0210cb80(Unk_01fff43c_4C* p, BOOL b);
+void playerCarSetReverseLights(Unk_01fff43c_4C* p, BOOL b);
 void carAudioUpdateSkids(CarAudio* p, BOOL a, BOOL b, BOOL c);
 void func_ov002_02116f7c(CarAudio* p);
 void func_ov002_02116ffc(CarAudio* p, s32 r, VecFx32* v, fx32 a, fx32 dot);
@@ -168,7 +168,7 @@ extern "C" void _ZN11LocalPlayer6updateEi(Unk_ov002_0212d370* p, s32 a) {
     fx32 k = cur > tgt ? 0x4cd : 0x19a;
     m->unk_284 = cur + FX_Mul(tgt - cur, k);
     func_ov002_0210cbcc(m, (p->unk_C1 && s->gear >= 0) || (p->unk_C0 && s->gear < 0));
-    func_ov002_0210cb80(m, s->gear < 0);
+    playerCarSetReverseLights(m, s->gear < 0);
     m->unk_26C = p->unk_B4->forwardSpeed;
     m->unk_270 = p->unk_B4->sideSpeed;
     if (players->unk_34 == p->unk_50) {

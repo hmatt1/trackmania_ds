@@ -10,7 +10,8 @@
 
 #include "unk_020069b8.h"
 
-// The player's car (overlay 2's Unk_0210d6a4, 0x2e4 bytes, src/unk_020aa35c.cpp makes it); only what the players'
+// The player's car (overlay 2's PlayerCar, src/unk_ov002_0210bdfc.cpp, 0x2e4 bytes, src/unk_020aa35c.cpp makes it);
+// only what the players'
 // base class uses.
 // EVIDENCE: Player::car, what data_027e0ba8->func_020aa4fc (the cars) returns for the player in load. Was
 //   Unk_ov002_02110e00_Car.

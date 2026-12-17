@@ -51,7 +51,7 @@ extern RecordingManager* recordingManager;
 const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 const char* raceSetupGetDifficultyName(RaceSetup* p);
 const char* raceSetupGetMedalName(RaceSetup* p, s32 n);
-void func_ov002_0210c270(PlayerCar* car, int a);
+void playerCarSetVisible(PlayerCar* car, int a);
 }
 
 static inline const MtxFx43* Unk_0209f3d8_getMtx(CarRecording* r) { return &r->matrix; }
@@ -128,7 +128,7 @@ void GhostPlayer::load() {
 
 void GhostPlayer::vf4(u8 a) {
     Player::vf4(a);
-    func_ov002_0210c270(car, a);
+    playerCarSetVisible(car, a);
 }
 
 void GhostPlayer::update(int a) {

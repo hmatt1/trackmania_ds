@@ -37,7 +37,7 @@ extern VehicleConfig* vehicleConfig;
 
 MtxFx43* getPlayerCarMatrix(Player* p);
 void func_ov002_0210cbcc(PlayerCar* car, BOOL on);
-void func_ov002_0210cb80(PlayerCar* car, BOOL on);
+void playerCarSetReverseLights(PlayerCar* car, BOOL on);
 }
 
 // ---- the unit ----
@@ -219,7 +219,7 @@ void networkPlayerUpdate(NetworkPlayer* p, u32 n) {
         p->placeCar(&m);
         if (e->newRows) {
             func_ov002_0210cbcc(car, ((e->flags >> 27) & 1) != 0);
-            func_ov002_0210cb80(car, ((e->flags >> 28) & 1) != 0);
+            playerCarSetReverseLights(car, ((e->flags >> 28) & 1) != 0);
             p->wheelStep = ((e->flags >> 8) & 0x7f) << 4;
             if (p->wheelStep & 0x400) {
                 p->wheelStep |= 0xfffff800;

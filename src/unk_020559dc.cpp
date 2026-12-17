@@ -2,14 +2,15 @@
 // (.data), 0x020f56e8..0x020f5720 (.bss): one translation unit, Thumb.
 //
 // elVisual3d (src/unk_020559dc.h), the layer elements of type 1: its constructor and destructors, and its pool
-// data_020f56f4 (made by the static initializer, its destructor 0x02055d44 registered for the end). The object's
+// visual3dPool (made by the static initializer, its destructor 0x02055d44 registered for the end). The object's
 // functions come in the reverse of their order here, then the pool's destructor and the virtual base thunks (the
 // base's two come first: the base's own object, later in the link, has copies of them).
 #include <nitro.h>
 
 #include "unk_020559dc.h"
 
-Unk_020fbef4 data_020f56f4(0x136, "elVisual3d");
+// EVIDENCE: the pool of elVisual3d, named "elVisual3d". Was data_020f56f4.
+Unk_020fbef4 visual3dPool(0x136, "elVisual3d");
 
 elVisual3d::elVisual3d()
     : unk_50(FX32_ONE), unk_54(FX32_ONE), unk_58(FX32_ONE), unk_60(0), unk_64(0), unk_68(0), unk_6C(0), unk_70(FX32_ONE),

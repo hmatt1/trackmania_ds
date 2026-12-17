@@ -1,7 +1,7 @@
 // 0x020aa35c..0x020aac48 (.text), 0x020e2990..0x020e29c0 (.data): one translation unit, ARM.
 //
 // Unk_027e0ba8 (data_027e0ba8, created and deleted by src/unk_02091efc.cpp): a std::vector of pairs, each an object
-// of overlay 2's class Unk_0210d6a4 (0x2e4 bytes, made with new by func_020aa4fc) and a word. The constructor
+// of overlay 2's class PlayerCar (0x2e4 bytes, made with new by func_020aa4fc) and a word. The constructor
 // reserves room for 8. func_020aa35c and func_020aa418 call 0x0210c2f4 on the entries whose index is
 // playerManager's unk_34 or unk_23C; func_020aa418 then calls 0x0210c45c on every entry. The functions come in the
 // reverse of their order here, then the copies of std::vector's templates and the unit's string pool ("Memory
@@ -18,9 +18,9 @@
 // ---- what the unit uses from elsewhere ----
 
 // Overlay 2's class (constructor 0x0210d6a4, Thumb); only what this file uses.
-struct Unk_0210d6a4 {
-    Unk_0210d6a4(int a, int b, int c);
-    virtual ~Unk_0210d6a4();
+struct PlayerCar {
+    PlayerCar(int a, int b, int c);
+    virtual ~PlayerCar();
     u8 unk_04[0x2e4 - 4];
 };
 
@@ -28,14 +28,14 @@ extern "C" {
 extern void* cameraManager;
 
 s32 cameraManagerGetMainKind(void* p);
-void func_ov002_0210c2f4(Unk_0210d6a4* p, int a, int b);
-void func_ov002_0210c45c(Unk_0210d6a4* p);
+void playerCarSetLod(PlayerCar* p, int a, int b);
+void playerCarUpdate(PlayerCar* p);
 }
 
 // ---- the unit ----
 
 struct Unk_027e0ba8_Elem {
-    Unk_0210d6a4* unk_00;
+    PlayerCar* unk_00;
     s32 unk_04;
 
     // REVISIT: a declared (empty) constructor makes the vector's copies move the pair field by field, as the ROM's do.
@@ -48,7 +48,7 @@ struct Unk_027e0ba8 {
 
     Unk_027e0ba8();
     ~Unk_027e0ba8();
-    Unk_0210d6a4* func_020aa4fc(int a, int b, int c);
+    PlayerCar* func_020aa4fc(int a, int b, int c);
     void func_020aa418();
     void func_020aa35c();
 };
@@ -72,8 +72,8 @@ Unk_027e0ba8::~Unk_027e0ba8() {
     unk_00.clear();
 }
 
-Unk_0210d6a4* Unk_027e0ba8::func_020aa4fc(int a, int b, int c) {
-    Unk_0210d6a4* p = new Unk_0210d6a4(a, b, c);
+PlayerCar* Unk_027e0ba8::func_020aa4fc(int a, int b, int c) {
+    PlayerCar* p = new PlayerCar(a, b, c);
     Unk_027e0ba8_Elem e;
     e.unk_00 = p;
     e.unk_04 = -0xfff;
@@ -105,14 +105,14 @@ void Unk_027e0ba8::func_020aa418() {
     z2 = 0;
     for (i = 0; i < n; i++) {
         if (i == a || i == b) {
-            func_ov002_0210c2f4(unk_00[i].unk_00, m ? 4 : z0, z1);
+            playerCarSetLod(unk_00[i].unk_00, m ? 4 : z0, z1);
         } else {
-            func_ov002_0210c2f4(unk_00[i].unk_00, 2, z2);
+            playerCarSetLod(unk_00[i].unk_00, 2, z2);
         }
     }
     n2 = unk_00.size();
     for (j = 0; j < n2; j++) {
-        func_ov002_0210c45c(unk_00[j].unk_00);
+        playerCarUpdate(unk_00[j].unk_00);
     }
 }
 
@@ -138,9 +138,9 @@ void Unk_027e0ba8::func_020aa35c() {
     z2 = 0;
     for (i = 0; i < n; i++) {
         if (i == a || i == b) {
-            func_ov002_0210c2f4(unk_00[i].unk_00, m ? 4 : z0, z1);
+            playerCarSetLod(unk_00[i].unk_00, m ? 4 : z0, z1);
         } else {
-            func_ov002_0210c2f4(unk_00[i].unk_00, 2, z2);
+            playerCarSetLod(unk_00[i].unk_00, 2, z2);
         }
     }
 }

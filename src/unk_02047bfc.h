@@ -1,6 +1,6 @@
-// Unk_02047bfc: the layer elements of type 3 (0x78 bytes, from the pool data_020fbf2c, which src/unk_02070a04.cpp
+// Visual2dMap: the layer elements of type 3 (0x78 bytes, from the pool mapPool, which src/unk_02070a04.cpp
 // names "elVisual2dMap" and makes room for 0x10 of). The ITCM frame code draws it through unk_0C, an Visual2dTileMapContextAffine
-// when unk_6D_7, else an Unk_02080778 (the graphics manager's vf74 makes one too); unk_34 is its BG layer (4.. the
+// when unk_6D_7, else an Visual2dTileMapContext (the graphics manager's vf74 makes one too); unk_34 is its BG layer (4.. the
 // sub screen's). src/unk_02070a04.cpp has its constructors, destructors and three accessors.
 #ifndef UNK_02047BFC_H
 #define UNK_02047BFC_H
@@ -12,7 +12,7 @@
 #include "unk_020069b8.h"
 #include "unk_020578d4.h"
 
-extern "C" Unk_020fbef4 data_020fbf2c;
+extern "C" Unk_020fbef4 mapPool;
 
 // Two fx32 (the accessors copy them a word at a time).
 struct Unk_02047bfc_V {
@@ -23,7 +23,10 @@ struct Unk_02047bfc_V {
     Unk_02047bfc_V(fx32 a, fx32 b) : unk_00(a), unk_04(b) {}
 };
 
-struct Unk_02047bfc : Unk_020578d4 {
+// EVIDENCE: the class of the pool mapPool, which src/unk_02070a04.cpp makes with the name "elVisual2dMap" (pool
+//   names are the pooled class's name, as "elVisual2dSprite" for Visual2dSprite); a layer element of type 3 drawn
+//   as a 2D BG map by its tile map context. Was Unk_02047bfc.
+struct Visual2dMap : Unk_020578d4 {
     typedef NameId<MapNames> H;
 
     s32 unk_14;
@@ -55,14 +58,14 @@ struct Unk_02047bfc : Unk_020578d4 {
     u8 unk_6D_6 : 1;
     u8 unk_6D_7 : 1;
 
-    Unk_02047bfc();
-    Unk_02047bfc(const H& h);
-    virtual ~Unk_02047bfc();
+    Visual2dMap();
+    Visual2dMap(const H& h);
+    virtual ~Visual2dMap();
     void func_02070a04(u8 a, u8 b);
     void func_02070a20(Unk_02047bfc_V* a, Unk_02047bfc_V* b);
     void func_02070a34(s32* a, s32* b, Unk_02047bfc_V* c, Unk_02047bfc_V* d);
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020fbf2c, p, size, size); }
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&mapPool, p, size, size); }
 };
 
 #endif

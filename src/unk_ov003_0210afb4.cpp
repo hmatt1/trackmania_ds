@@ -212,13 +212,13 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     p->size.y = h;
     b.ptr->addNode(n);
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
-    unk_70 = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(topBackground()));
+    unk_70 = new (mapPool) Visual2dMap(Visual2dMap::H(topBackground()));
     unk_70->unk_34 = 3;
     layer->func_02057ba4(unk_70);
-    unk_6C = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(overlayBackground()));
+    unk_6C = new (mapPool) Visual2dMap(Visual2dMap::H(overlayBackground()));
     unk_6C->unk_34 = 2;
     layer->func_02057ba4(unk_6C);
-    unk_74 = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H(bottomBackground()));
+    unk_74 = new (mapPool) Visual2dMap(Visual2dMap::H(bottomBackground()));
     unk_74->unk_34 = 7;
     layer->func_02057ba4(unk_74);
 }
@@ -228,15 +228,15 @@ void ScrollingTextScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     if (unk_6C.ptr != 0) {
         layer->func_02057a10(unk_6C);
     }
-    unk_6C = (Unk_02047bfc*)0;
+    unk_6C = (Visual2dMap*)0;
     if (unk_70.ptr != 0) {
         layer->func_02057a10(unk_70);
     }
-    unk_70 = (Unk_02047bfc*)0;
+    unk_70 = (Visual2dMap*)0;
     if (unk_74.ptr != 0) {
         layer->func_02057a10(unk_74);
     }
-    unk_74 = (Unk_02047bfc*)0;
+    unk_74 = (Visual2dMap*)0;
     unk_84 = (Menu*)0;
     unk_64 = (MenuNode*)0;
     unk_68 = (MenuNode*)0;

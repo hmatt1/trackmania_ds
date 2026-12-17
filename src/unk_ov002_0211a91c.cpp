@@ -178,20 +178,20 @@ struct NetworkPanel {
 };
 
 // The HUD's backing quads (src/unk_0209f724.cpp).
-struct Unk_0209f7ec : Unk_02077374_Sys {
-    u8 unk_14;
-    u8 unk_15;
-    u8 unk_16;
-    u8 unk_17;
-    s32 unk_18;
+struct HudBacking : ParticleSystem {
+    u8 showCountdown;  // See src/unk_0209f724.cpp. Was unk_14.
+    u8 showLaps;  // See src/unk_0209f724.cpp. Was unk_15.
+    u8 showSplit;  // See src/unk_0209f724.cpp. Was unk_16.
+    u8 splitTimeOnly;  // See src/unk_0209f724.cpp. Was unk_17.
+    s32 lapsX;  // See src/unk_0209f724.cpp. Was unk_18.
 
-    Unk_0209f7ec(const char* name);
-    virtual ~Unk_0209f7ec();
-    virtual void vf0(u32 frame);
-    virtual BOOL vf1();
-    virtual BOOL vf2();
-    virtual void vf3(VecFx32* right, VecFx32* up);
-    void func_01ffeddc(BOOL b);
+    HudBacking(const char* name);
+    virtual ~HudBacking();
+    virtual void update(u32 frame);
+    virtual BOOL hasCustomDraw();
+    virtual BOOL setupOwnMatrix();
+    virtual void draw(VecFx32* right, VecFx32* up);
+    void setSingleDigitLaps(BOOL b);
 };
 
 // Overlay 2's race object (raceTrack); only what this file uses.
@@ -236,7 +236,7 @@ void hudTimerSetCountDown(HudTimer* p);
 void hudTimerSetCountUp(HudTimer* p);
 void hudTimerBlink(HudTimer* p, int v);
 void hudTimerReset(HudTimer* p);
-void func_ov002_0210af48(elVisualParticle* p, NameId<GraphicsNames> key);
+void visualParticleSetTexture(elVisualParticle* p, NameId<GraphicsNames> key);
 
 // REVISIT: these members take an argument in the ROM (the callers pass it in r1) though dsd's names (and the units
 // that define them) have none: called by their symbol names with the argument.
@@ -250,7 +250,7 @@ void _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihl(SplitTimeDisplay* p, c
                                                       int e);
 }
 
-void func_020baafc(Unk_02047bfc* e, const Unk_02047bfc::H& h);
+void func_020baafc(Visual2dMap* e, const Visual2dMap::H& h);
 
 // ---- the unit ----
 
@@ -273,17 +273,17 @@ struct RaceHud {
     SplitTimeDisplay splitDiff;   // EVIDENCE: shows the difference to the ghost's / hot seat time there. Was unk_0C0.
     s32 splitFrames;          // EVIDENCE: 120 frames the split times stay (raceHudUpdate). Was unk_118.
     u8 splitShown;            // EVIDENCE: set with the split times shown. Was unk_11C.
-    Unk_0203fb84_T<Unk_0209f7ec> backing;  // EVIDENCE: made with "HUD/Backing" (raceHudCreateBacking). Was unk_120.
-    Unk_0203fb84_T<elVisualParticle> backingVisual;  // EVIDENCE: draws backing (its unk_18). Was unk_124.
+    Unk_0203fb84_T<HudBacking> backing;  // EVIDENCE: made with "HUD/Backing" (raceHudCreateBacking). Was unk_120.
+    Unk_0203fb84_T<elVisualParticle> backingVisual;  // EVIDENCE: draws backing (its system). Was unk_124.
     HudTimer raceClock;       // EVIDENCE: the race time (its time is read as the race clock by the race states,
                               //   the players' finish times and the result screens). Was unk_128.
     u8 clockShown;            // EVIDENCE: raceHudShowClock sets it, raceHudShowRetries clears it. Was unk_17C.
     Unk_Ptr<TextNode> trackNameText;  // EVIDENCE: getTrackNameAndAuthor's track name. Was unk_180.
     Unk_Ptr<TextNode> authorText;     // EVIDENCE: its author ("Firebrand" when none). Was unk_184.
     u8 showTrackName;         // EVIDENCE: load makes the two texts only when set. Was unk_188.
-    Unk_0203fb84_T<Unk_02047bfc> topStrip;  // EVIDENCE: "HUD/Screen/BlankTextStrip" (or 2, or
+    Unk_0203fb84_T<Visual2dMap> topStrip;  // EVIDENCE: "HUD/Screen/BlankTextStrip" (or 2, or
                                             //   "Editor/Screen/PauseTopBG"); raceHudSetMenuOpen shows it. Was unk_18C.
-    Unk_0203fb84_T<Unk_02047bfc> bottomBackground;  // EVIDENCE: "HUD/Screen/*HUDBottomScreen". Was unk_190.
+    Unk_0203fb84_T<Visual2dMap> bottomBackground;  // EVIDENCE: "HUD/Screen/*HUDBottomScreen". Was unk_190.
     fx32 bottomScrollX;       // EVIDENCE: moved by 0x800 a frame into bottomBackground's unk_2C. Was unk_194.
     fx32 bottomScrollY;       // EVIDENCE: the same into its unk_30. Was unk_198.
     u8 bottomScrolls;         // EVIDENCE: the scroll runs only when set. Was unk_19C.
@@ -325,14 +325,14 @@ struct RaceHud {
             lapsShown = 1;
             lapCounter.setLapCount(n);
             if (n > 9) {
-                backing->func_01ffeddc(0);
+                backing->setSingleDigitLaps(0);
             } else {
-                backing->func_01ffeddc(1);
+                backing->setSingleDigitLaps(1);
             }
         } else {
             lapsShown = 0;
         }
-        backing->unk_15 = lapsShown;
+        backing->showLaps = lapsShown;
         if (lapsShown) {
             lapCounter.setShown(1);
         }
@@ -361,7 +361,7 @@ extern "C" RaceHud* raceHud;
 RaceHud* raceHud;
 
 extern "C" {
-void func_ov002_0211a91c(RaceHud* p, u8 v);
+void raceHudShowCountdownBacking(RaceHud* p, u8 v);
 void getTrackName(char* buf, u32 size);
 void getTrackNameAndAuthor(char* a, u32 aSize, char* b, u32 bSize);
 void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
@@ -425,7 +425,7 @@ void raceHudRestart(RaceHud* p, u8 a) {
     raceHudSetupTargets(p);
     p->splitFrames = 0;
     p->splitShown = 0;
-    p->backing->unk_16 = p->splitShown;
+    p->backing->showSplit = p->splitShown;
     p->splitTime.setShown(0);
     p->splitDiff.setShown(0);
     hudTimerStart(&p->raceClock);
@@ -449,8 +449,8 @@ void raceHudOnCheckpoint(RaceHud* p, u32 sel) {
         p->splitDiff.setShown(0);
         p->splitFrames = 120;
         p->splitShown = 1;
-        p->backing->unk_16 = 1;
-        p->backing->unk_17 = 1;
+        p->backing->showSplit = 1;
+        p->backing->splitTimeOnly = 1;
     }
 }
 
@@ -480,14 +480,14 @@ void raceHudShowSplitGhost(RaceHud* p, u32 sel) {
     p->splitDiff.setTime(d);
     p->splitTime.setShown(1);
     if (raceSetup->difficulty != 6) {
-        p->backing->unk_17 = 0;
+        p->backing->splitTimeOnly = 0;
         p->splitDiff.setShown(1);
     } else {
-        p->backing->unk_17 = 1;
+        p->backing->splitTimeOnly = 1;
     }
     p->splitFrames = 120;
     p->splitShown = 1;
-    p->backing->unk_16 = p->splitShown;
+    p->backing->showSplit = p->splitShown;
 }
 
 // EVIDENCE: the same against the hot seat race's (state 0x29) recording. Was func_ov002_0211d144.
@@ -521,8 +521,8 @@ void raceHudShowSplitHotSeat(RaceHud* p, u32 sel) {
     p->splitDiff.setShown(best != 0 ? (u8)1 : (u8)0);
     p->splitFrames = 120;
     p->splitShown = 1;
-    p->backing->unk_16 = p->splitShown;
-    p->backing->unk_17 = best != 0 ? 0 : 1;
+    p->backing->showSplit = p->splitShown;
+    p->backing->splitTimeOnly = best != 0 ? 0 : 1;
 }
 
 // EVIDENCE: the split times for 255 (the finish), stops the race clock (hudTimerStop), raceHudUpdateBest, and
@@ -541,8 +541,8 @@ void raceHudOnFinish(RaceHud* p) {
         p->splitDiff.setShown(0);
         p->splitFrames = 120;
         p->splitShown = 1;
-        p->backing->unk_16 = 1;
-        p->backing->unk_17 = 1;
+        p->backing->showSplit = 1;
+        p->backing->splitTimeOnly = 1;
     }
     hudTimerStop(&p->raceClock);
     raceHudUpdateBest(p);
@@ -705,25 +705,25 @@ void RaceHud::load() {
         break;
     }
     if (mode == 7) {
-        topStrip = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H("Editor/Screen/PauseTopBG"));
+        topStrip = new (mapPool) Visual2dMap(Visual2dMap::H("Editor/Screen/PauseTopBG"));
         topStrip->unk_34 = 6;
-        func_020baafc(topStrip, Unk_02047bfc::H("Editor/Screen/Help_All"));
+        func_020baafc(topStrip, Visual2dMap::H("Editor/Screen/Help_All"));
     } else if (mode == 6) {
-        topStrip = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H("HUD/Screen/BlankTextStrip2"));
+        topStrip = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/BlankTextStrip2"));
         topStrip->unk_34 = 2;
-        func_020baafc(topStrip, Unk_02047bfc::H("HUD/Screen/hud_palette"));
+        func_020baafc(topStrip, Visual2dMap::H("HUD/Screen/hud_palette"));
     } else {
-        topStrip = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H("HUD/Screen/BlankTextStrip"));
+        topStrip = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/BlankTextStrip"));
         topStrip->unk_34 = 2;
-        func_020baafc(topStrip, Unk_02047bfc::H("HUD/Screen/hud_palette"));
+        func_020baafc(topStrip, Visual2dMap::H("HUD/Screen/hud_palette"));
     }
     topStrip->func_02070a04(0, 1);
     topStrip->unk_10 = 0;
     layer->func_02057ba4(topStrip);
     GraphicsManagerBase* g = graphicsManager;
-    g->loadMap(Unk_02047bfc::H("HUD/Screen/BlankTextStrip"), 0);
-    g->loadMap(Unk_02047bfc::H("HUD/Screen/BlankTextStrip2"), 0);
-    g->loadMap(Unk_02047bfc::H("HUD/Screen/pausebottomscreen"), 0);
+    g->loadMap(Visual2dMap::H("HUD/Screen/BlankTextStrip"), 0);
+    g->loadMap(Visual2dMap::H("HUD/Screen/BlankTextStrip2"), 0);
+    g->loadMap(Visual2dMap::H("HUD/Screen/pausebottomscreen"), 0);
     g->loadSprite(Unk_0212e5c0_H("fonts/cell/font48"));
     g->loadSprite(Unk_0212e5c0_H("fonts/cell/font32"));
     g->loadSprite(Unk_0212e5c0_H("fonts/cell/font20"));
@@ -739,31 +739,31 @@ void RaceHud::load() {
     case 6:
     case 7:
     case 8:
-        bottomBackground = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H("HUD/Screen/SoloHUDBottomScreen"));
+        bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/SoloHUDBottomScreen"));
         bottomBackground->unk_34 = 4;
-        func_020baafc(bottomBackground, Unk_02047bfc::H(data_ov002_0212d5f4));
+        func_020baafc(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
         bottomBackground->func_02070a04(0, 1);
         layer->func_02057ba4(bottomBackground);
         break;
     case 4:
     case 5:
-        bottomBackground = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H("HUD/Screen/HotSeatHUDBottomScreen"));
+        bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/HotSeatHUDBottomScreen"));
         bottomBackground->unk_34 = 4;
-        func_020baafc(bottomBackground, Unk_02047bfc::H(data_ov002_0212d5f4));
+        func_020baafc(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
         bottomBackground->func_02070a04(0, 1);
         layer->func_02057ba4(bottomBackground);
         break;
     case 2:
-        bottomBackground = new (data_020fbf2c) Unk_02047bfc(Unk_02047bfc::H("HUD/Screen/MultiHUDBottomScreen"));
+        bottomBackground = new (mapPool) Visual2dMap(Visual2dMap::H("HUD/Screen/MultiHUDBottomScreen"));
         bottomBackground->unk_34 = 4;
-        func_020baafc(bottomBackground, Unk_02047bfc::H(data_ov002_0212d5f4));
+        func_020baafc(bottomBackground, Visual2dMap::H(data_ov002_0212d5f4));
         bottomBackground->func_02070a04(0, 1);
         layer->func_02057ba4(bottomBackground);
-        g->loadMap(Unk_02047bfc::H("HUD/Screen/singlemulticardendofracebottombg"), 0);
+        g->loadMap(Visual2dMap::H("HUD/Screen/singlemulticardendofracebottombg"), 0);
         break;
     }
     if (bottomBackground.ptr) {
-        g->loadMap(Unk_02047bfc::H(bottomBackground->unk_38.c_str()), 0);
+        g->loadMap(Visual2dMap::H(bottomBackground->unk_38.c_str()), 0);
     }
     raceHudHideBottom(this);
     raceHudHideTop(this);
@@ -865,19 +865,19 @@ void raceHudUpdateTrackName(RaceHud* p) {
 // EVIDENCE: makes backing ("HUD/Backing", data_ov002_0212d5f8) and its visual in layer 0. Was func_ov002_0211bb78.
 void raceHudCreateBacking(RaceHud* p) {
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
-    p->backing = new Unk_0209f7ec(data_ov002_0212d5f8);
-    p->backing->unk_15 = p->lapsShown;
-    p->backing->unk_16 = 0;
+    p->backing = new HudBacking(data_ov002_0212d5f8);
+    p->backing->showLaps = p->lapsShown;
+    p->backing->showSplit = 0;
     p->backingVisual = new elVisualParticle();
     // REVISIT: both pointers read into locals first (the ROM's order of the loads).
-    Unk_0209f7ec* sys = p->backing.ptr;
+    HudBacking* sys = p->backing.ptr;
     elVisualParticle* e = p->backingVisual.ptr;
-    e->unk_18 = sys;
-    func_ov002_0210af48(p->backingVisual, NameId<GraphicsNames>(data_ov002_0212d5f8));
-    VEC_Set((VecFx32*)&p->backingVisual->unk_28, FX32_ONE, FX32_ONE, FX32_ONE);
+    e->system = sys;
+    visualParticleSetTexture(p->backingVisual, NameId<GraphicsNames>(data_ov002_0212d5f8));
+    VEC_Set((VecFx32*)&p->backingVisual->scaleX, FX32_ONE, FX32_ONE, FX32_ONE);
     p->backingVisual->unk_10 = 0;
     p->backingVisual->unk_08 = 255;
-    p->backing->unk_17 = 0;
+    p->backing->splitTimeOnly = 0;
     layer->func_02057ba4(p->backingVisual);
 }
 
@@ -891,7 +891,7 @@ void raceHudUpdate(RaceHud* p, int arg) {
     if (p->bottomBackground.ptr && p->bottomScrolls) {
         p->bottomScrollX += 0x800;
         p->bottomScrollY += 0x800;
-        Unk_02047bfc* bg = p->bottomBackground.ptr;
+        Visual2dMap* bg = p->bottomBackground.ptr;
         bg->unk_2C = p->bottomScrollX;
         bg->unk_30 = p->bottomScrollY;
         bg->unk_6D_1 = 1;
@@ -920,7 +920,7 @@ void raceHudUpdate(RaceHud* p, int arg) {
             p->splitTime.setShown(0);
             p->splitDiff.setShown(0);
             p->splitShown = 0;
-            p->backing->unk_16 = p->splitShown;
+            p->backing->showSplit = p->splitShown;
         }
     }
     _ZN12HotSeatPanel6updateEv(&p->hotSeatPanel, arg);
@@ -1030,7 +1030,7 @@ void raceHudHideTop(RaceHud* p) {
     p->splitTime.setShown(0);
     p->splitDiff.setShown(0);
     p->splitShown = 0;
-    p->backing->unk_16 = p->splitShown;
+    p->backing->showSplit = p->splitShown;
     p->backingVisual->unk_10 = 0;
     p->messages.setShown(0);
     p->countdown.setShown(0);
@@ -1340,10 +1340,11 @@ void getTrackName(char* buf, u32 size) {
     func_0208a344(buf, size, "%s%c%d", s, (s8)track + 'A', n + 1);
 }
 
-// NOTE: sets backing's unk_14; src/unk_020c6010.cpp (the network texts) calls it with 0 and 1.
-void func_ov002_0211a91c(RaceHud* p, u8 v) {
+// EVIDENCE: sets backing's showCountdown; NetworkPanel (src/unk_020c6010.cpp) calls it with 1 when it shows its
+//   countdown digits and 0 when it hides them. Was func_ov002_0211a91c.
+void raceHudShowCountdownBacking(RaceHud* p, u8 v) {
     if (p->backing.ptr) {
-        p->backing->unk_14 = v;
+        p->backing->showCountdown = v;
     }
 }
 

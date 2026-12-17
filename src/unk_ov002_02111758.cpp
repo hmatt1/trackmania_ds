@@ -96,7 +96,7 @@ extern void* cameraManager;
 
 MtxFx43* getPlayerCarMatrix(Player* p);
 void func_ov002_0210c26c(PlayerCar* car, int a);
-void func_ov002_0210c288(PlayerCar* car);
+void playerCarResetParticles(PlayerCar* car);
 void func_ov002_02118020(CarAudio* p, int a);
 void gearboxSetGear(Gearbox* p, s32 a);
 void cameraManagerSetSwitchEnabled(void* p, int a);
@@ -231,7 +231,7 @@ void LocalPlayer::placeAtStart() {
         unk_EC = 0;
     }
     if (car) {
-        func_ov002_0210c288(car);
+        playerCarResetParticles(car);
     }
     unk_E5 = 1;
 }

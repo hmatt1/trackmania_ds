@@ -55,7 +55,7 @@ struct TrackEditor {
 
 extern const u32 Unk_0209d25c_keys[2][12];
 
-void func_020baafc(Unk_02047bfc* e, const NameId<MapNames>& h);
+void func_020baafc(Visual2dMap* e, const NameId<MapNames>& h);
 
 struct RaceTrack {
     u8 unk_00[4];
@@ -241,7 +241,7 @@ struct EditorUi {
     Unk_0203fb84_T<Layer> layer;  // EVIDENCE: the Layer the menus and backgrounds go on. Was unk_004.
     Unk_Ptr<Menu> touchMenu;  // EVIDENCE: Menu(layer, 0) holding every button; update() gives the button id. Was unk_008.
     Unk_Ptr<Menu> topMenu;    // EVIDENCE: Menu(layer, 1) holding the help texts and icons. Was unk_00C.
-    Unk_0203fb84_T<Unk_02047bfc> bottomBg;  // EVIDENCE: "editor/screen/EditorBottomBG". Was unk_010.
+    Unk_0203fb84_T<Visual2dMap> bottomBg;  // EVIDENCE: "editor/screen/EditorBottomBG". Was unk_010.
     s32 deleteButtonId;  // EVIDENCE: button id 8 (mode 2, "HelpDeleteTitle"), editorUiShowMode. Was unk_014.
     s32 drawButtonId;    // EVIDENCE: button id 7 (mode 0, "HelpFreedrawTitle"), editorUiShowMode. Was unk_018.
     s32 selectButtonId;  // EVIDENCE: button id 9 (mode 3, "HelpSelectTitle"), editorUiShowMode. Was unk_01C.
@@ -256,7 +256,7 @@ struct EditorUi {
     u8 controlScheme;    // EVIDENCE: the row of Unk_0209d25c_keys and of the help icons; from the profile's unk_0C. Was unk_03C.
     u8 pieceMoveButtonsShown;  // EVIDENCE: editorUiShowPieceMoveButtons. Was unk_03D, then cameraButtonsShown.
     u8 unk_03E[2];
-    Unk_0203fb84_T<Unk_02047bfc> topBg;  // EVIDENCE: "editor/screen/ContextSensitiveTopBG". Was unk_040.
+    Unk_0203fb84_T<Visual2dMap> topBg;  // EVIDENCE: "editor/screen/ContextSensitiveTopBG". Was unk_040.
     Unk_Ptr<MenuNode> helpIcons[7];      // EVIDENCE: editorUiSetHelpIcon(idx >= 0). Was unk_044.
     TextNode* helpTitle;                 // EVIDENCE: editorUiShowHelp sets "Help...Title". Was unk_060.
     Unk_Ptr<MenuNode> helpTitleIcon;     // EVIDENCE: editorUiSetHelpIcon(-1). Was unk_064.
@@ -772,12 +772,12 @@ extern "C" BOOL editorUiIsOnPanel(EditorUi* p, s32 x, s32 y, BOOL a) {
 // line (as overlay 3's func_ov003_021159d8 / func_ov003_021159b8).
 #include <nitro/code32.h>
 #pragma auto_inline off
-extern "C" void func_ov002_02105a4c(Unk_02047bfc* e, const Unk_02047bfc::H& h) {
+extern "C" void func_ov002_02105a4c(Visual2dMap* e, const Visual2dMap::H& h) {
     e->unk_38 = h;
     e->unk_6D_2 = 1;
 }
 
-extern "C" void func_ov002_02105a2c(Unk_02047bfc* e, const Unk_02047bfc::H& h) {
+extern "C" void func_ov002_02105a2c(Visual2dMap* e, const Visual2dMap::H& h) {
     e->unk_3C = h;
     e->unk_6D_3 = 1;
 }
@@ -818,17 +818,17 @@ extern "C" void editorUiBuild(EditorUi* p) {
     BOOL puzzle = raceSetup->mode == 7 ? TRUE : FALSE;
     g->setSpritePalette(NameId<SpriteNames>("Editor/cell/EditorTop"), 1);
     p->topMenu = new Menu(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 1);
-    Unk_02047bfc::H bg("editor/screen/ContextSensitiveTopBG");
+    Visual2dMap::H bg("editor/screen/ContextSensitiveTopBG");
     if (p->topBg.ptr != 0) {
         p->topBg.ptr->unk_10 = 0;
         p->layer.ptr->func_02057a10(p->topBg.ptr);
     }
-    p->topBg = (Unk_02047bfc*)0;
-    p->topBg = new (data_020fbf2c) Unk_02047bfc();
+    p->topBg = (Visual2dMap*)0;
+    p->topBg = new (mapPool) Visual2dMap();
     p->topBg.ptr->unk_34 = 6;
     func_ov002_02105a4c(p->topBg.ptr, bg);
     func_ov002_02105a2c(p->topBg.ptr, bg);
-    func_020baafc(p->topBg.ptr, Unk_02047bfc::H("editor/screen/help_all"));
+    func_020baafc(p->topBg.ptr, Visual2dMap::H("editor/screen/help_all"));
     p->topBg.ptr->func_02070a04(0, 1);
     p->topBg.ptr->unk_10 = 1;
     p->layer.ptr->func_02057ba4(p->topBg.ptr);
@@ -908,7 +908,7 @@ extern "C" void editorUiBuild(EditorUi* p) {
     p->touchMenu.ptr->addNode(p->pieceCursor);
     editorUiLoadLayout(p);
     bg.assign("editor/screen/EditorBottomBG");
-    p->bottomBg = new (data_020fbf2c) Unk_02047bfc();
+    p->bottomBg = new (mapPool) Visual2dMap();
     p->bottomBg.ptr->unk_34 = 2;
     func_ov002_02105a4c(p->bottomBg.ptr, bg);
     func_ov002_02105a2c(p->bottomBg.ptr, bg);

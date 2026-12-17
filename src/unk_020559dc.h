@@ -1,4 +1,4 @@
-// elVisual3d: the layer elements of type 1 (0x90 bytes, from the pool data_020f56f4, which its file names
+// elVisual3d: the layer elements of type 1 (0x90 bytes, from the pool visual3dPool, which its file names
 // "elVisual3d" and makes room for 0x136 of). src/unk_020559dc.cpp has its functions; the ITCM frame code draws it
 // through unk_0C (a dsVisual3dContext it makes for unk_1C) and walks unk_14.
 #ifndef UNK_020559DC_H
@@ -11,7 +11,7 @@
 #include "unk_020069b8.h"
 #include "unk_020578d4.h"
 
-extern "C" Unk_020fbef4 data_020f56f4;
+extern "C" Unk_020fbef4 visual3dPool;
 
 struct elVisual3d : Unk_020578d4 {
     Unk_0203fb84_T<Unk_020578d4> unk_14;  // the next one (the frame code draws the chain)
@@ -44,7 +44,7 @@ struct elVisual3d : Unk_020578d4 {
     elVisual3d();
     virtual ~elVisual3d();
 
-    static void operator delete(void* p, size_t size) { func_0207a6e4(&data_020f56f4, p, size, size); }
+    static void operator delete(void* p, size_t size) { func_0207a6e4(&visual3dPool, p, size, size); }
 };
 
 #endif

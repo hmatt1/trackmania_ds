@@ -286,7 +286,7 @@ void ShopBlockListScreen::func_020cfce8(int id) {
     char path[256];
     snprintf(path, 0x100, "Tracks/%s/%s", name, unk_FC[id].c_str());
     if (g->modelExists(NameId<GraphicsNames>(path))) {
-        unk_F4 = new (data_020f56f4) elVisual3d();
+        unk_F4 = new (visual3dPool) elVisual3d();
         func_020cff7c(unk_F4, NameId<GraphicsNames>(path));
         unk_F4->unk_08 = 14;
         fx32 s = unk_118;

@@ -106,10 +106,10 @@ struct Unk_ov002_0212e518 {
     Unk_ov002_0212e518();
 };
 
-struct Unk_ov002_0212e670 {
-    virtual ~Unk_ov002_0212e670();
+struct ParticleManager {
+    virtual ~ParticleManager();
     u8 unk_04[0xc];
-    Unk_ov002_0212e670();
+    ParticleManager();
 };
 
 struct TrackPieceCatalog {
@@ -195,7 +195,7 @@ struct Unk_02092458_308 {
 extern "C" {
 extern RaceTrack* raceTrack;
 extern Unk_ov002_0212e518* data_ov002_0212e518;
-extern Unk_ov002_0212e670* data_ov002_0212e670;
+extern ParticleManager* particleManager;
 extern TrackPieceCatalog* trackPieceCatalog;
 extern TrackLoader* trackLoader;
 extern VehicleConfig* vehicleConfig;
@@ -309,8 +309,8 @@ void Unk_02092da0::vf0() {
     if (data_027e0ba4 == 0) {
         data_027e0ba4 = new Unk_027e0ba4();
     }
-    if (data_ov002_0212e670 == 0) {
-        data_ov002_0212e670 = new Unk_ov002_0212e670();
+    if (particleManager == 0) {
+        particleManager = new ParticleManager();
     }
     if (cameraManager == 0) {
         cameraManager = new CameraManager();
@@ -449,8 +449,8 @@ void Unk_02092da0::vf1() {
     raceHud = 0;
     delete data_ov002_0212e518;
     data_ov002_0212e518 = 0;
-    delete data_ov002_0212e670;
-    data_ov002_0212e670 = 0;
+    delete particleManager;
+    particleManager = 0;
     delete vehicleConfig;
     vehicleConfig = 0;
     delete playerManager;

@@ -42,11 +42,11 @@ struct MapScreen;  // src/unk_0207179c.h
 struct MapCharacters;  // the font: src/unk_02071cc4.h
 struct MapPalette;  // src/unk_020711d4.h
 
-// Made by vf2 from the pool data_020ffc18 (0x30 bytes, deleted through a virtual destructor). A light view of the
+// Made by vf2 from the pool extendedMapContextPool (0x30 bytes, deleted through a virtual destructor). A light view of the
 // class of src/unk_020918c4.h (the bitmap BG of each screen).
-struct Unk_020918c4 {
-    Unk_020918c4(int a);
-    virtual ~Unk_020918c4();
+struct Visual2dTileMapContextExtended {
+    Visual2dTileMapContextExtended(int a);
+    virtual ~Visual2dTileMapContextExtended();
     u8 unk_04[0x2c];
 };
 
@@ -446,7 +446,7 @@ typedef s32 Unk_020dd464_608[16];
 typedef s32 Unk_020dd464_78C[4];
 
 // vf80's argument (the draw list's elements of type 1) and what it makes for it (0x78 bytes from the pool
-// data_020fbf64; the constructor is ARM code at 0x020738a0). A view: the class is in src/unk_02071d9c.cpp.
+// visual3dContextPool; the constructor is ARM code at 0x020738a0). A view: the class is in src/unk_02071d9c.cpp.
 #include "unk_020559dc.h"
 struct dsVisual3dContext {
     u8 unk_00[0x8];
@@ -455,19 +455,19 @@ struct dsVisual3dContext {
     dsVisual3dContext(NameId<GraphicsNames> id, elVisual3d* p);
 };
 
-// vf74's argument and what it makes (0xe0 bytes from the pool data_020fc3b4; the constructor is ARM code at
+// vf74's argument and what it makes (0xe0 bytes from the pool mapContextPool; the constructor is ARM code at
 // 0x02080778).
-struct Unk_02047bfc;
-struct Unk_02080778 {
+struct Visual2dMap;
+struct Visual2dTileMapContext {
     u8 unk_00[0xe0];
-    Unk_02080778(void* a, Unk_02047bfc* p);
+    Visual2dTileMapContext(void* a, Visual2dMap* p);
 };
 // The draw list's elements of type 3 (src/unk_02047bfc.h).
 #include "unk_02047bfc.h"
 // Elements of type 4.
 struct Unk_02057a08_E4 {
     u8 unk_00[0x34];
-    u8 unk_34;
+    u8 drawImmediately;
 };
 
 // vf59's first argument: +0x0c made on first use, from +0x38.
@@ -631,7 +631,7 @@ struct GraphicsManagerBase : Unk_020dd714_T<GraphicsManagerBase> {
     virtual void setSpritePalette(const NameId<SpriteNames>& id, int which) = 0;
     // EVIDENCE: clears setSpritePalette's mark for the screen (data_027e089c / data_027e08a0 = 0). Was vf73.
     virtual void clearSpritePalette(BOOL which) = 0;
-    virtual void vf74(Unk_02047bfc* p, u32 i, u16 v) = 0;
+    virtual void vf74(Visual2dMap* p, u32 i, u16 v) = 0;
     virtual u8 vf75() = 0;
     virtual BOOL vf76() = 0;
     virtual u8 vf77() = 0;
@@ -730,7 +730,7 @@ struct GraphicsManager : GraphicsManagerBase {
     s32 unk_8FC;
     u8 unk_900;
     u8 unk_901[0x3];
-    Unk_020918c4* unk_904[2];
+    Visual2dTileMapContextExtended* unk_904[2];
     u8 unk_90C;
     u8 unk_90D;
     u8 unk_90E;
@@ -825,7 +825,7 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual BOOL copyMapPalette(const NameId<MapNames>& id, void* dst, int start, int count);
     virtual void setSpritePalette(const NameId<SpriteNames>& id, int which);
     virtual void clearSpritePalette(BOOL which);
-    virtual void vf74(Unk_02047bfc* p, u32 i, u16 v);
+    virtual void vf74(Visual2dMap* p, u32 i, u16 v);
     virtual u8 vf75();
     virtual BOOL vf76();
     virtual u8 vf77();
