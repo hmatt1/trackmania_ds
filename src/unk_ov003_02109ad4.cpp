@@ -36,7 +36,7 @@ void profileSetRumble(Profile* p, u8 v);
 void profileSetRightHanded(Profile* p, u8 v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
-void func_ov003_02111908(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* p);
 }
 
 // REVISIT: see src/unk_020c2230.cpp.
@@ -149,7 +149,7 @@ void ControlOptionsScreen::updateScreen(int arg) {
         }
         unk_60 = unk_68->choice;
     }
-    func_ov003_02111908(this);
+    frontEndCyclePalette(this);
 }
 
 void ControlOptionsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {

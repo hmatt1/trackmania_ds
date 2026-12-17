@@ -47,8 +47,8 @@ struct VehicleConfig {
 // The recordings (src/unk_0209d598.cpp); unk_10 is the one being written.
 struct RecordingManager {
     u8 unk_00[0x10];
-    Unk_Ptr<CarRecording> unk_10;
-    Unk_Ptr<CarRecording> unk_14;
+    Unk_Ptr<CarRecording> currentRecording;
+    Unk_Ptr<CarRecording> lastRecording;
 };
 
 // The race object raceTrack; only what this file reads.
@@ -261,8 +261,8 @@ void LocalPlayer::reset() {
 
 void LocalPlayer::setFinishTime(u32 a) {
     finishTime = a & ~0x1f;
-    if (recordingManager->unk_10.ptr) {
-        recordingManager->unk_10.ptr->finishTime = a;
+    if (recordingManager->currentRecording.ptr) {
+        recordingManager->currentRecording.ptr->finishTime = a;
     }
 }
 
@@ -333,9 +333,9 @@ void localPlayerPassCheckpoint(LocalPlayer* p, int idx, u32 v) {
     }
     AudioManager* snd = audioManager;
     snd->playSound(soundEffectNamesGetInstance()->unk_48);
-    if (recordingManager->unk_10.ptr) {
+    if (recordingManager->currentRecording.ptr) {
         RaceTrack* race = raceTrack;
-        recordingManager->unk_10.ptr->setCheckpointTime(v, race->lapCount - race->state->unk_1C,
+        recordingManager->currentRecording.ptr->setCheckpointTime(v, race->lapCount - race->state->unk_1C,
                                                  raceHud->raceTime);
     }
 }

@@ -126,11 +126,11 @@ struct CollisionMesh : FileResource<GraphicsNames> {
 
     CollisionMesh();
     virtual ~CollisionMesh();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
+    virtual void onFirstUser();
+    virtual void onLastUser();
+    virtual void onLoaded();
     virtual BOOL load(const char* name);
-    virtual void vf10();
+    virtual void freeFileData();
 
     // EVIDENCE: each triangle's cross product to faceNormals and its normalized s16 copy to normals (load). Was
     //   func_02069824.

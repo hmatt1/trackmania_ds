@@ -27,12 +27,12 @@ struct MapPalette : FileResource<MapNames> {
 
     MapPalette();
     virtual ~MapPalette();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
+    virtual void onFirstUser();
+    virtual void onLastUser();
+    virtual void onLoaded();
     virtual BOOL load(const char* name);
-    virtual void vf10();
-    BOOL func_02070f2c(u32 data);
+    virtual void freeFileData();
+    BOOL loadFromMemory(u32 data);
     inline BOOL func_init();
 };
 

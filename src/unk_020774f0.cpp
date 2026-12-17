@@ -130,7 +130,7 @@ extern "C" void particleContextFindTexture(ParticleContext* c) {
         c->textureFound = 1;
         return;
     }
-    if (m == 0 || !m->vf6()) {
+    if (m == 0 || !m->isLoading()) {
         c->textureFound = 1;
     }
 }

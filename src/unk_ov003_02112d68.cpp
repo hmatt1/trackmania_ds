@@ -44,7 +44,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
-void func_ov003_02111908(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* p);
 void menuStateSetRaceMode(MenuState* o, s32 v);
 
 
@@ -297,7 +297,7 @@ static inline u32 get_8f0(NetworkGame* g, int i) {
 
 void NetworkLobbyScreen::updateScreen(int arg) {
     WirelessLayerBase* net = wirelessLayer;
-    func_ov003_02111908(this);
+    frontEndCyclePalette(this);
     getTitleMenu()->update();
     s32 btn = getItemMenu()->update();
     if (btn != -1 && choice == -1) {

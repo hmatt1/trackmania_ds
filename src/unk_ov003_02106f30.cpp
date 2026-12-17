@@ -52,7 +52,7 @@ void keyboardFilterText(char* s);
 void saveScreenStart(int a, int b, int c, int d);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
-void func_ov003_02111908(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* p);
 }
 
 // ---- the unit ----
@@ -237,7 +237,7 @@ static void Unk_ov003_02106f30_wait(ReceiveTrackScreen* s);
 
 void ReceiveTrackScreen::updateScreen(int arg) {
     WirelessLayerBase* w = wirelessLayer;
-    func_ov003_02111908(this);
+    frontEndCyclePalette(this);
     getTitleMenu().ptr->update();
     s32 key = getItemMenu().ptr->update();
     if (key != -1 && unk_5C == -1) {

@@ -46,13 +46,17 @@ struct TrackPiece {
     TrackPiece(u32 id, VecFx32* pos, int rot);
 };
 
-struct Unk_ov002_0212a500_Piece {
-    s32 unk_00;
+// EVIDENCE: a view of TrackPiece (src/unk_ov002_02106a20.cpp): id at 0, the collision model's name at 0x20 and
+//   dupIndex at 0x24 are TrackPiece's; trackLoaderListFiles reads the race's pieces through it. Was
+//   Unk_ov002_0212a500_Piece.
+// REVISIT: a second view beside TrackPiece above only because the ROM's code reads these members as declared here.
+struct TrackPieceView {
+    s32 id;  // See TrackPiece::id. Was unk_00.
     u8 unk_04[0x1c];
-    NameId<GraphicsNames> unk_20;
-    u8 unk_24;
+    NameId<GraphicsNames> unk_20;  // See TrackPiece::unk_20 ("%s%d_dup", the collision model's name).
+    u8 dupIndex;  // See TrackPiece::dupIndex. Was unk_24.
 
-    u8 getUnk24() const { return unk_24; }
+    u8 getDupIndex() const { return dupIndex; }  // EVIDENCE: returns dupIndex. Was getUnk24.
 };
 
 // EVIDENCE: an element of the file list trackLoaderListFiles / trackLoaderAddPieceFiles fill: a track file's path
@@ -164,7 +168,7 @@ extern "C" void trackLoaderLoadTrack(TrackLoader* self, TrackInfo* rec, const ch
 //   "Tracks/<env>/") and of the given pieces (".hzc", "%s%s%d_dup.hzc"); NetworkFileTransfer sends them. Was
 //   func_ov002_0212a500.
 extern "C" void trackLoaderListFiles(TrackLoader* self, s32 n, const char* env, const char* mode,
-                                    std::vector<TrackFileName>* files, u8 count, Unk_ov002_0212a500_Piece** pieces,
+                                    std::vector<TrackFileName>* files, u8 count, TrackPieceView** pieces,
                                     void* unused) {
     (void)unused;
     std::string dir("Tracks/");
@@ -190,12 +194,12 @@ extern "C" void trackLoaderListFiles(TrackLoader* self, s32 n, const char* env, 
         }
         // REVISIT: volatile read only to prevent copy-propagation so the scheduler emits
         // ldr r1, [r9, r7, lsl #2] before ldr r0, [pc, #488], matching the ROM.
-        s32 pieceId = *(volatile s32*)&pieces[i]->unk_00;
+        s32 pieceId = *(volatile s32*)&pieces[i]->id;
         TrackPieceInfo* piece = trackPieceCatalog->getPiece(pieceId);
         if (piece->unk_30[0] != 0xff) {
             for (int j = 0; j < 4; j++) {
                 TrackPieceInfo* sub = trackPieceCatalog->getPiece(piece->unk_30[j]);
-                snprintf(buf, 256, "%s%s%d_dup.hzc", dir.c_str(), sub->name1, pieces[i]->getUnk24());
+                snprintf(buf, 256, "%s%s%d_dup.hzc", dir.c_str(), sub->name1, pieces[i]->getDupIndex());
                 TrackFileName dup(buf);
                 if (std::find(files->begin(), files->end(), dup) == files->end()) {
                     files->push_back(dup);
@@ -225,8 +229,8 @@ extern "C" u16 trackLoaderPack(TrackLoader* self, TrackInfo* rec, TrackPiece** g
     }
 
     self->writeBits(buf, rec->lapCount, 8);
-    self->writeBits(buf, rec->unk_01, 1);
-    self->writeBits(buf, rec->unk_02, 8);
+    self->writeBits(buf, rec->isPlatform, 1);
+    self->writeBits(buf, rec->authorRetries, 8);
     self->writeBits(buf, (u8)rec->environment, 2);
     self->writeBits(buf, (u8)rec->timeOfDay, 2);
     self->writeBits(buf, (u8)rec->unk_0C, 4);
@@ -242,9 +246,9 @@ extern "C" u16 trackLoaderPack(TrackLoader* self, TrackInfo* rec, TrackPiece** g
     trackLoaderWriteU32(self, buf, rec->silverTime);
     trackLoaderWriteU32(self, buf, rec->bronzeTime);
 
-    self->writeBits(buf, rec->unk_50, 8);
-    self->writeBits(buf, rec->unk_51, 8);
-    self->writeBits(buf, rec->unk_52, 8);
+    self->writeBits(buf, rec->goldRetries, 8);
+    self->writeBits(buf, rec->silverRetries, 8);
+    self->writeBits(buf, rec->bronzeRetries, 8);
 
     u8 count = 0;
     for (int i = 0; i < 127; i++) {
@@ -310,8 +314,8 @@ extern "C" void trackLoaderUnpackInfo(TrackLoader* self, TrackInfo* rec, const u
     }
 
     rec->lapCount = (u8)self->readBits(buf, 8);
-    rec->unk_01 = (u8)self->readBits(buf, 1);
-    rec->unk_02 = (u8)self->readBits(buf, 8);
+    rec->isPlatform = (u8)self->readBits(buf, 1);
+    rec->authorRetries = (u8)self->readBits(buf, 8);
     rec->environment = (Unk_02093828_04)self->readBits(buf, 2);
     rec->timeOfDay = (s32)self->readBits(buf, 2);
     rec->unk_0C = (s32)self->readBits(buf, 4);
@@ -327,9 +331,9 @@ extern "C" void trackLoaderUnpackInfo(TrackLoader* self, TrackInfo* rec, const u
     rec->silverTime = (s32)trackLoaderReadU32(self, buf);
     rec->bronzeTime = (s32)trackLoaderReadU32(self, buf);
 
-    rec->unk_50 = (u8)self->readBits(buf, 8);
-    rec->unk_51 = (u8)self->readBits(buf, 8);
-    rec->unk_52 = (u8)self->readBits(buf, 8);
+    rec->goldRetries = (u8)self->readBits(buf, 8);
+    rec->silverRetries = (u8)self->readBits(buf, 8);
+    rec->bronzeRetries = (u8)self->readBits(buf, 8);
     rec->pieceCount = (u8)self->readBits(buf, 7);
 }
 

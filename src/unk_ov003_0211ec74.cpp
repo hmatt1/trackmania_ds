@@ -208,7 +208,7 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
                       r.minute);
         u32 n = savedTracks->getPieceCount(e->unk_10);
         formatString(blocks, 0x100, "%s %u", Unk_ov003_0211fbb0_text(t, "LoadChallengeBlocks"), n);
-        platform = r.unk_01;
+        platform = r.isPlatform;
     }
     const char* envName;
     char envText[0x100];

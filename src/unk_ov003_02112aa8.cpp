@@ -78,7 +78,7 @@ void StartRaceState::enter(int arg) {
                 savedTracks->getInfo(a, &rec);
                 env = rec.environment;
                 d = rec.timeOfDay;
-                if (rec.unk_01 == 1) {
+                if (rec.isPlatform == 1) {
                     next = 0x5a;
                     mode = 8;
                 }

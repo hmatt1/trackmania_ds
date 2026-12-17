@@ -2,7 +2,7 @@
 //
 // GhostPlayer, a player that drives a recorded ghost (CarRecording, src/unk_0209f3d8.h), derived from the
 // players' base class (src/unk_ov002_02110e00.h). load reads the recording "ghosts/<track>/<...>/<n>/<name>.bin"
-// unless ghostIndex is -1, 3 or 4 (-1: the last race's recording, recordingManager->unk_14, taken by reset); update puts the car
+// unless ghostIndex is -1, 3 or 4 (-1: the last race's recording, recordingManager->lastRecording, taken by reset); update puts the car
 // and its four wheels where the recording says. The functions come in the reverse of their order here. See
 // docs/2026-12-10_object_ov002_02110e78_notes.md. Names are placeholders except where the code shows what a thing is.
 #include <nitro.h>
@@ -28,7 +28,7 @@ struct VehicleConfig {
 // The recordings (src/unk_0209d598.cpp); only what this file uses.
 struct RecordingManager {
     u8 unk_00[0x14];
-    Unk_Ptr<CarRecording> unk_14;  // the last race's
+    Unk_Ptr<CarRecording> lastRecording;  // the last race's
     Unk_Ptr<CarRecording> newRecording();
 };
 
@@ -86,7 +86,7 @@ struct GhostPlayer : Player {
     u8 waiting;  // EVIDENCE: set by reset, cleared by start; update does not move the car while it is set. Was unk_B5.
     FxVec3 frontWheels;  // EVIDENCE: getWheels' front wheel place (CarParams), the first two wheels' x/z. Was unk_B8.
     FxVec3 rearWheels;  // EVIDENCE: getWheels' rear wheel place, the last two wheels'. Was unk_C4.
-    s32 ghostIndex;  // EVIDENCE: the last %s of the ghost's path is raceSetupGetMedalName(ghostIndex); -1: the last race's recording (recordingManager->unk_14); src/unk_02091efc.cpp sets it from the race entry. Was unk_D0.
+    s32 ghostIndex;  // EVIDENCE: the last %s of the ghost's path is raceSetupGetMedalName(ghostIndex); -1: the last race's recording (recordingManager->lastRecording); src/unk_02091efc.cpp sets it from the race entry. Was unk_D0.
     Unk_Ptr<CarRecording> recording;  // EVIDENCE: the CarRecording load reads and update steps. Was unk_D4.
     s32 unk_D8;
 
@@ -213,7 +213,7 @@ void GhostPlayer::vf14() {
 void GhostPlayer::reset() {
     Player::reset();
     if (ghostIndex == -1) {
-        recording = recordingManager->unk_14.ptr;
+        recording = recordingManager->lastRecording.ptr;
         if (recording.ptr) {
             recording.ptr->begin(1, 0, 0);
         }

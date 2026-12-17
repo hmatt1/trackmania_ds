@@ -28,12 +28,12 @@ struct MapScreen : FileResource<MapNames> {
 
     MapScreen();
     virtual ~MapScreen();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
+    virtual void onFirstUser();
+    virtual void onLastUser();
+    virtual void onLoaded();
     virtual BOOL load(const char* name);
-    virtual void vf10();
-    BOOL func_020714c8(int w, int h);
+    virtual void freeFileData();
+    BOOL createBlank(int w, int h);
 };
 
 #endif

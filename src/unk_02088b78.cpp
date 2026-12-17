@@ -5,7 +5,7 @@
 // LampMaterial, one of Visual3dContext's light objects (src/unk_02071d9c.cpp makes them with a kind 0..2 and a
 // colour): vf2 sets a material's polygon ID (49 - kind) and alpha (the byte at kind + 4 of data_027e0b40) and both
 // material colours to the colour, vf3 sends a shape's display list when that byte is not 0. And the pool
-// "elVisualShader" (16 blocks), made by the static initializer; nothing here takes blocks from it.
+// "elVisualShader" (16 blocks), made by the static initializer; nothing here takes blocks from it (VisualShader does).
 #include <nitro.h>
 
 #include "unk_020578d4.h"
@@ -13,7 +13,9 @@
 // REVISIT: the name as a global array, not a string literal: the ROM has it before the vtable, as the size sort
 // of the object's data puts a 15-byte item, where the string pool would come after it.
 char data_020e0f80[] = "elVisualShader";
-ObjectPool data_020ff974(0x10, data_020e0f80);
+// EVIDENCE: the pool "elVisualShader"; VisualShader's new and delete use it (overlay 2), the graphics manager
+//   takes and gives back one 76-byte block at start. Was data_020ff974.
+ObjectPool visualShaderPool(0x10, data_020e0f80);
 
 // The parts of NitroSystem's G3D types these functions use.
 struct Unk_02088ba8_MatAnmResult {

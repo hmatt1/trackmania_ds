@@ -49,7 +49,7 @@ const char* nameEntryScreenGetName();
 void nameEntryScreenSetName(char* name);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
-void func_ov003_02111908(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* p);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
 Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
@@ -167,7 +167,7 @@ void HotSeatPlayersScreen::updateScreen(int arg) {
         // REVISIT: a signed compare in the ROM (bge); unk_A0 is u32 in the header.
         nameButtons[i]->setVisible(i < (s32)playerCountChoice->choice + 2);
     }
-    func_ov003_02111908(this);
+    frontEndCyclePalette(this);
 }
 
 void HotSeatPlayersScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {

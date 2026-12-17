@@ -51,7 +51,7 @@ struct FrontEndScreen : GameState {
     Unk_Ptr<Menu> unk_44;
     Unk_Ptr<MenuNode> unk_48;  // the back button
     Unk_Ptr<MenuNode> unk_4C;  // the second sprite
-    s32 unk_50;  // the palette cycle's counter and position (func_ov003_02111908)
+    s32 unk_50;  // the palette cycle's counter and position (frontEndCyclePalette)
     s32 unk_54;
 
     FrontEndScreen(u32 index);

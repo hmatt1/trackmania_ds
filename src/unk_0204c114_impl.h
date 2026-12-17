@@ -68,16 +68,16 @@ inline void ResourceEntry<T>::addUser(bool flag) {
             if (object) {
                 listPos = Table::Single::getInstance()->addLoaded(name);
                 if (flag == 0) {
-                    object->vf5();
+                    object->finishLoading();
                 }
             }
         }
         if (object) {
-            object->vf2();
+            object->onFirstUser();
         }
     }
     if (object && !object->isLoaded() && flag == 0) {
-        object->vf5();
+        object->finishLoading();
     }
 }
 

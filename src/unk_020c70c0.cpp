@@ -267,7 +267,7 @@ void SavedTrackScreen::showItemDetails(u32 i) {
         formatString(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
                       textTableGetText(t, textTableFindId(t, "CustomDataLastUpdate")), day, month, r.year, r.hour,
                       r.minute);
-        platform = r.unk_01;
+        platform = r.isPlatform;
     }
     const char* envName;
     char envText[0x100];

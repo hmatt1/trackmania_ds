@@ -46,17 +46,17 @@ template <class Tag>
 void FileResource<Tag>::vf0() {}
 
 template <class Tag>
-BOOL FileResource<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::poll() { return TRUE; }
 
 template <class Tag>
-BOOL FileResource<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::isLoading() { return loading; }
 
 MapScreen::MapScreen() : unk_11(0), unk_14(0) {
     MI_CpuClear32(&unk_18, sizeof(unk_18));
 }
 
 MapScreen::~MapScreen() {
-    vf10();
+    freeFileData();
 }
 
 BOOL MapScreen::load(const char* name) {
@@ -140,7 +140,7 @@ BOOL MapScreen::load(const char* name) {
     return TRUE;
 }
 
-BOOL MapScreen::func_020714c8(int w, int h) {
+BOOL MapScreen::createBlank(int w, int h) {
     u32 size = w * h * 2;
     unk_14 = new u8[size];
     if (unk_14 != 0) {
@@ -162,16 +162,16 @@ BOOL MapScreen::func_020714c8(int w, int h) {
 RefPtr<Resource<MapNames> > MapScreenTable::create(const NameId<MapNames>& k, BOOL) {
     RefPtr<MapScreen> p = new MapScreen();
     BOOL ok = p->load(const_cast<NameId<MapNames>&>(k).c_str());
-    p->unk_10 = 0;
+    p->loading = 0;
     if (ok) {
         MapScreen* o = p.ptr;
         o->loaded = 1;
-        o->vf4();
+        o->onLoaded();
     }
     return p.ptr;
 }
 
-void MapScreen::vf10() {
+void MapScreen::freeFileData() {
     if (unk_14 != 0) {
         delete[] unk_14;
         unk_14 = 0;
@@ -179,6 +179,6 @@ void MapScreen::vf10() {
     }
 }
 
-void MapScreen::vf4() {}
-void MapScreen::vf3() {}
-void MapScreen::vf2() {}
+void MapScreen::onLoaded() {}
+void MapScreen::onLastUser() {}
+void MapScreen::onFirstUser() {}

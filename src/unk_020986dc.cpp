@@ -357,7 +357,7 @@ struct Unk_0209d25c_e598Elem {
     // REVISIT: an inline getter as TrackPiece's; the name is a placeholder.
     const Unk_0209d25c_Vec& getUnk28() const { return unk_28; }
 
-    RefPtr<Unk_0209d25c_94> func_0209d150();
+    RefPtr<Unk_0209d25c_94> getModel();
 };
 
 struct RaceHud;
@@ -385,7 +385,7 @@ void raceHudSetGhostChoice(RaceHud* p);
 void editorUiBuild(EditorUi* p);
 void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
 Unk_0209d25c_e598Elem* raceTrackGetStart(RaceTrack* p);
-void func_ov002_02120d64(TrackScene* p, Unk_0209d25c_94* q);
+void trackSceneSetStartModel(TrackScene* p, Unk_0209d25c_94* q);
 extern SoundEffectNames* soundEffectNames;
 extern RaceTrack* raceTrack;
 extern CameraManager* cameraManager;
@@ -723,7 +723,9 @@ TrackEditor::~TrackEditor() {
 }
 
 #include <nitro/code32.h>
-RefPtr<Unk_0209d25c_94> Unk_0209d25c_e598Elem::func_0209d150() {
+// EVIDENCE: returns the counted pointer at 0x94, TrackPiece::model (the visual of the piece's model). Was
+//   func_0209d150.
+RefPtr<Unk_0209d25c_94> Unk_0209d25c_e598Elem::getModel() {
     return unk_94;
 }
 #include <nitro/codereset.h>
@@ -1050,8 +1052,8 @@ void TrackEditor::enter(int arg) {
     application->getLayer(0)->addVisual(overlayParticle.ptr);
     application->getLayer(0)->sortVisuals();
     TrackInfo* rec = &raceTrack->unk_0004;
-    rec->func_02093808(1, 0, g->environment, g->timeOfDay, 2);
-    rec->unk_01 = 0;
+    rec->setup(1, 0, g->environment, g->timeOfDay, 2);
+    rec->isPlatform = 0;
     raceHudHideBottom(raceHud);
     if (!isPuzzle) {
         testDrive = new EditorTestDrive();
@@ -1086,7 +1088,7 @@ void TrackEditor::enter(int arg) {
         Unk_0209d25c_toCamera(1);
         Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
         if (e != 0) {
-            func_ov002_02120d64(trackScene, e->func_0209d150().ptr);
+            trackSceneSetStartModel(trackScene, e->getModel().ptr);
             cursor = e->getUnk28();
             TrackPiece* p = selectedPiece;
             if (p == 0) {
@@ -1156,7 +1158,7 @@ void TrackEditor::restart(BOOL arg) {
         roadPainterReset(roadPainter);
         modified = 1;
         raceTrack->unk_0004.setAuthorTime(0);
-        raceTrack->unk_0004.func_020935fc(0xff);
+        raceTrack->unk_0004.setAuthorRetries(0xff);
         graphicsManager->releaseAllModels();
         CollisionWorldHolder<CollisionWorldBase>::s_instance->releaseMeshes();
         return;
@@ -1499,7 +1501,7 @@ void TrackEditor::handleInput(u32 arg) {
     editorGridRemovePieceAt(grid.p, &cursor, 1, 0);
     modified = 1;
     raceTrack->unk_0004.setAuthorTime(0);
-    raceTrack->unk_0004.func_020935fc(0xff);
+    raceTrack->unk_0004.setAuthorRetries(0xff);
     snd->playSound(soundEffectNamesGetInstance()->unk_3C);
     snd->playSound(soundEffectNamesGetInstance()->unk_24);
     goto done;
@@ -1537,7 +1539,7 @@ released:
             updateCamera(1);
             modified = 1;
             raceTrack->unk_0004.setAuthorTime(0);
-            raceTrack->unk_0004.func_020935fc(0xff);
+            raceTrack->unk_0004.setAuthorRetries(0xff);
         }
         roadPainterReset(roadPainter);
         goto done;
@@ -1748,7 +1750,7 @@ BOOL TrackEditor::placeNewPiece(TrackPiece* p) {
     }
     modified = 1;
     raceTrack->unk_0004.setAuthorTime(0);
-    raceTrack->unk_0004.func_020935fc(0xff);
+    raceTrack->unk_0004.setAuthorRetries(0xff);
     return TRUE;
 }
 
@@ -1871,7 +1873,7 @@ void TrackEditor::rotatePiece(int dir) {
         }
         modified = 1;
         raceTrack->unk_0004.setAuthorTime(0);
-        raceTrack->unk_0004.func_020935fc(0xff);
+        raceTrack->unk_0004.setAuthorRetries(0xff);
     }
     AudioManager* snd = audioManager;
     snd->playSound(soundEffectNamesGetInstance()->unk_40);
@@ -1967,7 +1969,7 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
                 snd->playSound(soundEffectNamesGetInstance()->unk_24);
                 modified = 1;
                 raceTrack->unk_0004.setAuthorTime(0);
-                raceTrack->unk_0004.func_020935fc(0xff);
+                raceTrack->unk_0004.setAuthorRetries(0xff);
             }
         } else {
             AudioManager* snd = audioManager;
@@ -2102,7 +2104,7 @@ BOOL TrackEditor::commitMove() {
         selectedFromRot = selectedPiece->rotation;
         modified = 1;
         raceTrack->unk_0004.setAuthorTime(0);
-        raceTrack->unk_0004.func_020935fc(0xff);
+        raceTrack->unk_0004.setAuthorRetries(0xff);
     } else {
         cursor = selectedPiece->position;
     }
@@ -2210,7 +2212,7 @@ void TrackEditor::onUndo() {
     }
     modified = 1;
     raceTrack->unk_0004.setAuthorTime(0);
-    raceTrack->unk_0004.func_020935fc(0xff);
+    raceTrack->unk_0004.setAuthorRetries(0xff);
     AudioManager* snd = audioManager;
     snd->playSound(soundEffectNamesGetInstance()->unk_38);
 }
@@ -2224,7 +2226,7 @@ void TrackEditor::onRedo() {
     }
     modified = 1;
     raceTrack->unk_0004.setAuthorTime(0);
-    raceTrack->unk_0004.func_020935fc(0xff);
+    raceTrack->unk_0004.setAuthorRetries(0xff);
     AudioManager* snd = audioManager;
     snd->playSound(soundEffectNamesGetInstance()->unk_38);
 }

@@ -64,7 +64,7 @@ struct TrackScene {
 };
 
 struct Unk_0209d25c_e598Elem {
-    RefPtr<Visual3d> func_0209d150();
+    RefPtr<Visual3d> getModel();
 };
 
 extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13GraphicsNamesE(
@@ -550,9 +550,9 @@ extern "C" void trackPiecePlace(TrackPiece* e, u8 rot, VecFx32* pos) {
     }
     for (int i = 0; i < 4; i++) {
         if (e->pillars[i] != 0) {
-            fx32 y = ((Unk_0209d25c_e598Elem*)e->pillars[i])->func_0209d150()->unk_20._31;
+            fx32 y = ((Unk_0209d25c_e598Elem*)e->pillars[i])->getModel()->unk_20._31;
             mtx._31 = y;
-            MI_CpuCopyFast(&mtx, &((Unk_0209d25c_e598Elem*)e->pillars[i])->func_0209d150()->unk_20, sizeof(MtxFx43));
+            MI_CpuCopyFast(&mtx, &((Unk_0209d25c_e598Elem*)e->pillars[i])->getModel()->unk_20, sizeof(MtxFx43));
         }
     }
 }

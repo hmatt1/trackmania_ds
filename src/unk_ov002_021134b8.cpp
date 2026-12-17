@@ -38,7 +38,7 @@ struct Unk_ov002_0212e598_Node {
     MtxFx43 unk_20;
 };
 
-// What Unk_0209d25c_e598Elem::func_0209d150 gives (src/unk_020986dc.cpp's Unk_0209d25c_94); only what is used here.
+// What Unk_0209d25c_e598Elem::getModel gives (src/unk_020986dc.cpp's Unk_0209d25c_94); only what is used here.
 struct Unk_ov002_0212e598_94 : virtual RefCounted {
     u8 unk_04[4];
     u8 unk_08;
@@ -80,7 +80,7 @@ struct TrackPiece {
 // The main module's class with the counted getter of a piece's unk_94 (src/unk_020986dc.cpp).
 // REVISIT: the pieces are read through a cast to it.
 struct Unk_0209d25c_e598Elem {
-    RefPtr<Unk_ov002_0212e598_94> func_0209d150();
+    RefPtr<Unk_ov002_0212e598_94> getModel();
 };
 
 static inline Unk_0209d25c_e598Elem* Unk_ov002_0212e598_elem(TrackPiece* e) {
@@ -205,7 +205,7 @@ struct Unk_ov002_0212e598_04a0 {
 
 struct RecordingManager {
     u8 unk_00[0x10];
-    s32 unk_10;
+    s32 currentRecording;
     void startRecording();
 };
 
@@ -301,7 +301,7 @@ void trackPieceSetCollision(TrackPiece* e, int a);
 u8* rotateShapeGrid(u8 turn, Unk_ov002_0212e598_Info* info);
 void trackLoaderLoadTrack(void* p, TrackInfo* rec, const char* name, std::vector<u32>* v);
 void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vector<u32>* out);
-void func_ov002_02120d64(Unk_ov002_0212e598_Bb8* p, Unk_ov002_0212e598_94* q);
+void trackSceneSetStartModel(Unk_ov002_0212e598_Bb8* p, Unk_ov002_0212e598_94* q);
 void trackSceneUpdate(Unk_ov002_0212e598_Bb8* p);
 void playerManagerResetAll(Unk_ov002_0212e598_Players* p);
 Unk_ov002_0212e598_Item* cameraManagerGetCamera(Unk_ov002_0212e598_Bac* p, s32 i);
@@ -523,7 +523,7 @@ struct RaceTrack {
     s32 followedPlayer;  // EVIDENCE: raceTrackSetFollowedPlayer/GetFollowedPlayer; < 0 means playerManager's local player; updateRace's camera follows it. Was unk_24B4.
     s32 respawnKey;  // EVIDENCE: updateRace: this key (0x400) calls raceTrackRestart(FALSE), back to the last checkpoint. Was unk_24B8.
     s32 restartKey;  // EVIDENCE: updateRace: this key (0x800) calls raceTrackRestart(TRUE), back to the start. Was unk_24BC.
-    s32 unk_24C0;  // NOTE: updateRace: this key (0x100) plays carAudio's sound 0x02116f0c
+    s32 hornKey;  // EVIDENCE: updateRace: this key (0x100, PAD_BUTTON_R) plays the horn (carAudioPlayHorn). Was unk_24C0.
 
     RaceTrack();
     ~RaceTrack();
@@ -717,7 +717,7 @@ RaceTrack::RaceTrack()
     }
     respawnKey = 0x400;
     restartKey = 0x800;
-    unk_24C0 = 0x100;
+    hornKey = 0x100;
     memset(grid, 0xff, sizeof(grid));
     memset(unk_23B4, 0, sizeof(unk_23B4));
 }
@@ -780,7 +780,7 @@ BOOL raceTrackLoad(RaceTrack* p) {
     }
     raceTrackFillGrid(p);
     if (Unk_ov002_0212e598_start(p) != 0 && trackScene != 0) {
-        func_ov002_02120d64(trackScene, Unk_ov002_0212e598_elem(p->startPiece)->func_0209d150().ptr);
+        trackSceneSetStartModel(trackScene, Unk_ov002_0212e598_elem(p->startPiece)->getModel().ptr);
     }
     }
     return TRUE;
@@ -844,7 +844,7 @@ void raceTrackResetToStart(RaceTrack* p) {
     if (Unk_ov002_0212e598_start(p) == 0) {
         return;
     }
-    func_ov002_02120d64(trackScene, Unk_ov002_0212e598_elem(p->startPiece)->func_0209d150().ptr);
+    trackSceneSetStartModel(trackScene, Unk_ov002_0212e598_elem(p->startPiece)->getModel().ptr);
     raceTrackSetCurrentPiece(p, Unk_ov002_0212e598_indexOf(p, p->startPiece), 0, 0);
     p->unk_2434 = Unk_ov002_0212e598_maxDetail();
     p->unk_0000 = 0x2000;
@@ -1234,9 +1234,9 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset) {
 // e (at distance d) shows in detail, in place of the farthest one if all nine are taken.
 // EVIDENCE: see the line above (detailPieces/detailDistances). Was func_ov002_021147f8.
 void raceTrackAddDetailPiece(RaceTrack* p, TrackPiece* e, u32 d) {
-    BOOL flag = Unk_ov002_0212e598_elem(e)->func_0209d150()->unk_86_5;
+    BOOL flag = Unk_ov002_0212e598_elem(e)->getModel()->unk_86_5;
     if (!flag) {
-        Unk_ov002_0212e598_elem(e)->func_0209d150()->unk_08 = 0x22;
+        Unk_ov002_0212e598_elem(e)->getModel()->unk_08 = 0x22;
         return;
     }
     for (s32 i = 0; i < 9; i++) {
@@ -1340,7 +1340,7 @@ void raceTrackRestart(RaceTrack* p, BOOL a) {
     }
     RaceSetup* g = raceSetup;
     RecordingManager* h = recordingManager;
-    if (g->mode != 6 && (a != 0 || p->state->unk_40 == 0) && h->unk_10 != 0) {
+    if (g->mode != 6 && (a != 0 || p->state->unk_40 == 0) && h->currentRecording != 0) {
         h->startRecording();
     }
     Unk_ov002_0212e598_Bac* bac = cameraManager;

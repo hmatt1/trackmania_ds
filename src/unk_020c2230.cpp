@@ -125,17 +125,17 @@ void TrackSettingsScreen::leave(int arg) {
     if (unk_B4 != 0) {
         TrackInfo* s = &raceTrack->unk_0004;
         s->unk_0C = unk_BC->choice;
-        s->unk_01 = unk_B8->choice;
+        s->isPlatform = unk_B8->choice;
         s->goldTime = unk_FC[0];
         s->silverTime = unk_FC[1];
         s->bronzeTime = unk_FC[2];
-        s->unk_50 = unk_108[0];
-        s->unk_51 = unk_108[1];
-        s->unk_52 = unk_108[2];
+        s->goldRetries = unk_108[0];
+        s->silverRetries = unk_108[1];
+        s->bronzeRetries = unk_108[2];
         if (unk_10B != 0) {
             u8 v = unk_C0->choice + 2;
             if (v != s->lapCount) {
-                s->func_020935fc(0xff);
+                s->setAuthorRetries(0xff);
                 s->setAuthorTime(0);
                 s->lapCount = v;
             }
@@ -219,8 +219,8 @@ void TrackSettingsScreen::update(int arg) {
             }
             updateMedalTexts();
         }
-    } else if (unk_F8 == 1 && g->unk_02 != 0xff) {
-        u32 min = g->unk_02;
+    } else if (unk_F8 == 1 && g->authorRetries != 0xff) {
+        u32 min = g->authorRetries;
         u32 cD0 = unk_D0->choice;
         if (cD0 > 1) {
             if (unk_108[0] + 1 <= unk_108[1]) {
@@ -284,10 +284,10 @@ void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     unk_FC[0] = g->goldTime;
     unk_FC[1] = g->silverTime;
     unk_FC[2] = g->bronzeTime;
-    unk_108[0] = g->unk_50;
-    unk_108[1] = g->unk_51;
-    unk_108[2] = g->unk_52;
-    unk_F8 = g->unk_01;
+    unk_108[0] = g->goldRetries;
+    unk_108[1] = g->silverRetries;
+    unk_108[2] = g->bronzeRetries;
+    unk_F8 = g->isPlatform;
 
     unk_B8 = new ChoiceNode(0x80000, data_020db5bc[0], 0xd2000, 0, 3, 0, 0x80000);
     unk_B8->setLabelByName("ChallengeType");

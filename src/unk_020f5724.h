@@ -1,5 +1,5 @@
-// The list of layers (data_020f5724, made on first use by the layers' constructor): src/unk_02058368.cpp has its
-// functions, src/unk_02046e5c.cpp's frame code walks unk_00.
+// The list of layers (layerList, made on first use by the layers' constructor): src/unk_02058368.cpp has its
+// functions, src/unk_02046e5c.cpp's frame code walks layers.
 #ifndef UNK_020F5724_H
 #define UNK_020F5724_H
 
@@ -8,11 +8,13 @@
 
 struct Layer;  // src/unk_0203df5c.h
 
-struct Unk_020f5724 {
-    std::vector<Layer*> unk_00;
-    Unk_020f5724();  // 0x02058424
-    void func_02058368(Layer* p);
-    void func_020583c8(Layer* p);
+// EVIDENCE: every Layer adds itself in its constructor and removes itself in its destructor; the graphics manager's
+//   frame code draws the layers in this order. Was Unk_020f5724 (the global layerList was data_020f5724).
+struct LayerList {
+    std::vector<Layer*> layers;  // EVIDENCE: what add pushes and the frame code walks. Was unk_00.
+    LayerList();  // 0x02058424
+    void remove(Layer* p);  // EVIDENCE: erases every entry equal to p (Layer's destructor). Was func_02058368.
+    void add(Layer* p);     // EVIDENCE: push_back (Layer's constructor). Was func_020583c8.
 };
 
 #endif

@@ -173,8 +173,8 @@ void editorUiLoadLayout(EditorUi* p);
 void _ZN11TrackEditor14openLoadScreenEi(TrackEditor* self);
 void editorGridUndo(EditorGrid* g);
 void editorGridRedo(EditorGrid* g);
-s32 func_ov002_02125208(EditorGrid* g);
-s32 func_ov002_021252d8(EditorGrid* g);
+s32 editorGridEnvCostLevel(EditorGrid* g);
+s32 editorGridCostLevel(EditorGrid* g);
 
 void editorUiHideBottom(EditorUi* p);
 void editorUiDestroy(EditorUi* p);
@@ -1233,8 +1233,8 @@ extern "C" void editorUiUpdateMeter(EditorUi* p) {
         v = FX32_CONST(10);
     }
     s32 bar = v >> 12;
-    p->meterLevel = func_ov002_021252d8(g);
-    s32 m1 = func_ov002_02125208(g);
+    p->meterLevel = editorGridCostLevel(g);
+    s32 m1 = editorGridEnvCostLevel(g);
     if (m1 > p->meterLevel) {
         p->meterLevel = m1;
     }

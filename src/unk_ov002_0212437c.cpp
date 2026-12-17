@@ -169,7 +169,9 @@ const u8* rotateShapeGrid(u8 rot, TrackPieceShape* shape);
 
 // ---- rodata ----
 
-static const s32 data_ov002_0212b784[3] = { 310, 300, 290 };
+// EVIDENCE: envCost's limit by raceSetup->environment (editorGridIsFull, editorGridEnvCostLevel). Was
+//   data_ov002_0212b784.
+static const s32 envCostLimits[3] = { 310, 300, 290 };
 static const s32 data_ov002_0212b790[16] = {
     0, 2, 2, 4, 2, 4, 4, 5, 2, 4, 4, 5, 4, 5, 4, 6
 };
@@ -201,8 +203,13 @@ struct EditorGrid {
     s32 unloadTimer;             // EVIDENCE: 300 frames between two of those drops (editorGridUpdate). Was unk_22c.
     u8 grid[20][20][20];                      // 0x230..0x2170 (y, x, z)
     s32 pieceCount;  // EVIDENCE: +1 per piece added, -1 per removed; full at 126 (editorGridIsFull). Was unk_2170.
-    s32 unk_2174;  // NOTE: a cost: + the piece's TrackPieceInfo::unk_08 (and pillars); full at 260 (editorGridIsFull).
-    s32 unk_2178;  // NOTE: a cost: + unk_09 for the first piece of an id (1 for repeats); full at 310/300/290 by environment.
+    // EVIDENCE: + the piece's TrackPieceInfo::unk_08 (and pillars) per piece; full at 260 (editorGridIsFull); the
+    //   meter shows it (editorGridCostLevel). Was unk_2174.
+    // NOTE: what the cost stands for (memory, polygons, ...) is not known.
+    s32 cost;
+    // EVIDENCE: + unk_09 for the first piece of an id (1 for repeats); full at envCostLimits[environment]
+    //   (310/300/290); the meter shows it (editorGridEnvCostLevel). Was unk_2178.
+    s32 envCost;
     u16 undoGroup;   // EVIDENCE: the last undo group id (editorGridNewUndoGroup, never 0). Was unk_217c.
 
     EditorGrid();
@@ -232,8 +239,8 @@ void editorGridClear(EditorGrid* self, BOOL forceAll);
 TrackPiece* editorGridPieceAt(EditorGrid* self, VecFx32* pos);
 TrackPiece* editorGridFindStart(EditorGrid* self);
 BOOL editorGridIsOccupied(EditorGrid* self, VecFx32* pos);
-s32 func_ov002_021252d8(EditorGrid* self);
-s32 func_ov002_02125208(EditorGrid* self);
+s32 editorGridCostLevel(EditorGrid* self);
+s32 editorGridEnvCostLevel(EditorGrid* self);
 BOOL editorGridFits(EditorGrid* self, TrackPiece* piece);
 TrackPiece* editorGridFindOverlap(EditorGrid* self, TrackPiece* piece);
 BOOL editorGridOverlapsFixed(EditorGrid* self, TrackPiece* piece);
@@ -280,8 +287,8 @@ EditorGrid::EditorGrid() {
     memset(grid, 0, sizeof(grid));
     memset(pieces, 0, sizeof(pieces));
     pieceCount = 0;
-    unk_2174 = 0;
-    unk_2178 = 0;
+    cost = 0;
+    envCost = 0;
     undoGroup = 0;
     unusedIds.reserve(127);
     unloadTimer = 300;
@@ -486,12 +493,12 @@ extern "C" EditorUndoEntry* editorGridAddPiece(
                 add1 += data_ov002_0212b790[y] * 2;
             }
         }
-        self->unk_2174 += add1;
-        self->unk_2178 += add2;
+        self->cost += add1;
+        self->envCost += add2;
     }
 
     TrackPieceInfo* pinfo = trackPieceCatalog->getPiece(piece->id);
-    self->unk_2174 += pinfo->unk_08;
+    self->cost += pinfo->unk_08;
     s32 count = 0;
     s32 pid = piece->id;
     for (s32 i = 0; i < 127; i++) {
@@ -500,13 +507,13 @@ extern "C" EditorUndoEntry* editorGridAddPiece(
         }
     }
     if (count == 1) {
-        self->unk_2178 += pinfo->unk_09;
+        self->envCost += pinfo->unk_09;
         piece->unk_a2 = 1;
     } else if (editorGridHasSameNeighbour(self, piece)) {
-        self->unk_2178 += pinfo->unk_09;
+        self->envCost += pinfo->unk_09;
         piece->unk_a2 = 1;
     } else {
-        self->unk_2178 += 1;
+        self->envCost += 1;
     }
     editorUiUpdateMeter(editorUi);
     return undo;
@@ -607,8 +614,8 @@ extern "C" BOOL editorGridRemovePiece(
                 sub1 += data_ov002_0212b790[y] * 2;
             }
         }
-        self->unk_2174 -= sub1;
-        self->unk_2178 -= sub2;
+        self->cost -= sub1;
+        self->envCost -= sub2;
     }
 
     delete self->pieces[slot];
@@ -638,8 +645,8 @@ extern "C" BOOL editorGridRemovePiece(
     }
 
     pinfo = trackPieceCatalog->getPiece(pid);
-    self->unk_2174 -= pinfo->unk_08;
-    self->unk_2178 -= (fullCost != 0) ? pinfo->unk_09 : 1;
+    self->cost -= pinfo->unk_08;
+    self->envCost -= (fullCost != 0) ? pinfo->unk_09 : 1;
     editorUiUpdateMeter(editorUi);
     return TRUE;
 }
@@ -667,8 +674,8 @@ extern "C" void editorGridClear(EditorGrid* self, BOOL forceAll) {
         memset(self->pieces, 0, sizeof(self->pieces));
         memset(self->grid, 0, sizeof(self->grid));
         self->pieceCount = 0;
-        self->unk_2174 = 0;
-        self->unk_2178 = 0;
+        self->cost = 0;
+        self->envCost = 0;
         self->unusedIds.clear();
     } else {
         for (s32 i = 0; i < 127; i++) {
@@ -727,8 +734,10 @@ extern "C" BOOL editorGridIsOccupied(EditorGrid* self, VecFx32* pos) {
     return self->grid[gy][gx][gz] != 0;
 }
 
-extern "C" s32 func_ov002_021252d8(EditorGrid* self) {
-    fx32 cur = (fx32)(self->unk_2174 * FX32_ONE + 0.5);
+// EVIDENCE: cost as 0..10 of its limit 260 (rounded); editorUiUpdateMeter takes the highest of this, the env
+//   cost level and the piece count's. Was func_ov002_021252d8.
+extern "C" s32 editorGridCostLevel(EditorGrid* self) {
+    fx32 cur = (fx32)(self->cost * FX32_ONE + 0.5);
     fx32 ratio = FX_Div(cur, 260 * FX32_ONE);
     fx32 scaled = FX_Mul(ratio, 10 * FX32_ONE) + 0x800;
     if (scaled < 0) {
@@ -739,9 +748,11 @@ extern "C" s32 func_ov002_021252d8(EditorGrid* self) {
     return scaled >> FX32_SHIFT;
 }
 
-extern "C" s32 func_ov002_02125208(EditorGrid* self) {
-    fx32 maxCost = (fx32)(data_ov002_0212b784[raceSetup->environment] * FX32_ONE + 0.5);
-    fx32 cur = (fx32)(self->unk_2178 * FX32_ONE + 0.5);
+// EVIDENCE: envCost as 0..10 of envCostLimits[environment] (rounded); editorUiUpdateMeter. Was
+//   func_ov002_02125208.
+extern "C" s32 editorGridEnvCostLevel(EditorGrid* self) {
+    fx32 maxCost = (fx32)(envCostLimits[raceSetup->environment] * FX32_ONE + 0.5);
+    fx32 cur = (fx32)(self->envCost * FX32_ONE + 0.5);
     fx32 ratio = (maxCost != 0) ? FX_Div(cur, maxCost) : 0;
     fx32 scaled = FX_Mul(ratio, 10 * FX32_ONE) + 0x800;
     if (scaled < 0) {
@@ -866,14 +877,14 @@ extern "C" BOOL editorGridIsFull(EditorGrid* self) {
     BOOL full = (self->pieceCount >= 126);
     if (raceSetup->mode != 7 && *progression == 0) {
         if (!full) {
-            full = (self->unk_2174 >= 260);
+            full = (self->cost >= 260);
         }
         if (!full) {
             // REVISIT: the no-op `env = (s32)env;` (a second assignment with a cast) gives the ROM's registers
             // (env r3, count r2); one assignment, every operand/local order, types and helpers give them swapped.
             s32 env = raceSetup->environment;
             env = (s32)env;
-            full = (self->unk_2178 >= data_ov002_0212b784[env]);
+            full = (self->envCost >= envCostLimits[env]);
         }
     }
     return full;

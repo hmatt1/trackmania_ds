@@ -305,11 +305,12 @@ struct RaceHud {
     Unk_Ptr<Menu> bottomTree;  // EVIDENCE: the tree of layer 1, shown with bottomShown. Was unk_6F8.
     Unk_Ptr<MenuNode> netIcon;     // EVIDENCE: the network icon (kind 15 or 7) in mode 2. Was unk_6FC.
     s32 netIconFrame;         // EVIDENCE: the icon's first frame; raceHudUpdateNetIcon adds the link's. Was unk_700.
-    // NOTE: unk_704 turns on 0x0211b748, which moves unk_708 by 1.0 a frame towards unk_70C and sets layer 0's
-    //   visible rows and scale from it (a vertical zoom of the top screen?); nothing in this file sets them.
-    u8 unk_704;
-    fx32 unk_708;
-    fx32 unk_70C;
+    // NOTE: letterboxOn turns on raceHudUpdateLetterbox, which moves viewHeight by 1.0 a frame towards
+    //   viewHeightTarget and narrows layer 0's viewport to that many rows, centred; nothing in the ROM sets them
+    //   (only the constructor's 0), so it never runs.
+    u8 letterboxOn;           // EVIDENCE: update calls raceHudUpdateLetterbox while it is set. Was unk_704.
+    fx32 viewHeight;          // EVIDENCE: layer 0's viewport height in rows (fx32); the camera aspect is 256 / it. Was unk_708.
+    fx32 viewHeightTarget;    // EVIDENCE: what viewHeight moves towards. Was unk_70C.
 
     RaceHud();
     // EVIDENCE: load/unload: src/unk_02091efc.cpp calls load when the race is set up and unload before deleting
@@ -373,7 +374,7 @@ void raceHudHideBottom(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
 void raceHudHideTop(RaceHud* p);
 void raceHudShowTop(RaceHud* p);
-void func_ov002_0211b748(RaceHud* p);
+void raceHudUpdateLetterbox(RaceHud* p);
 void raceHudUpdateNetIcon(RaceHud* p);
 void raceHudReset(RaceHud* p);
 void raceHudUpdate(RaceHud* p, int arg);
@@ -393,8 +394,8 @@ void raceHudLoadPalette(RaceHud* p);
 
 RaceHud::RaceHud()
     : lapsShown(0), countdownShown(1), splitFrames(0), splitShown(0), clockShown(1), showTrackName(1), bottomScrollX(0), bottomScrollY(0), topStripHideFrames(0),
-      ghostChoice(0), targetGhost(0), targetPanelShown(0), retriesShown(0), topShown(0), bottomShown(0), netIconFrame(0), unk_704(0), unk_708(0),
-      unk_70C(0) {}
+      ghostChoice(0), targetGhost(0), targetPanelShown(0), retriesShown(0), topShown(0), bottomShown(0), netIconFrame(0), letterboxOn(0), viewHeight(0),
+      viewHeightTarget(0) {}
 
 RaceHud::~RaceHud() {}
 
@@ -567,7 +568,7 @@ void raceHudUpdateBest(RaceHud* p) {
     }
     if (mode == 6) {
         RaceTrack* race = raceTrack;
-        if (race->unk_04.unk_01 == 0) {
+        if (race->unk_04.isPlatform == 0) {
             s32 t = p->raceClock.time;
             s32 lim = g->unk_18;
             if (t < lim || lim == 0) {
@@ -578,7 +579,7 @@ void raceHudUpdateBest(RaceHud* p) {
             return;
         }
         s32 v = p->retriesPanel.getRetries();
-        if (v < race->unk_04.unk_02) {
+        if (v < race->unk_04.authorRetries) {
             p->retriesPanel.setBest(v);
             p->retriesPanel.blinkBest(1000);
         }
@@ -926,10 +927,10 @@ void raceHudUpdate(RaceHud* p, int arg) {
     _ZN12HotSeatPanel6updateEv(&p->hotSeatPanel, arg);
     _ZN12NetworkPanel6updateEv(&p->networkPanel, arg);
     raceHudUpdateNetIcon(p);
-    if (p->unk_704) {
-        func_ov002_0211b748(p);
+    if (p->letterboxOn) {
+        raceHudUpdateLetterbox(p);
     }
-    if (p->topShown || p->unk_704) {
+    if (p->topShown || p->letterboxOn) {
         p->topTree->update();
     }
     if (p->bottomShown) {
@@ -974,20 +975,22 @@ void raceHudUpdateNetIcon(RaceHud* p) {
     }
 }
 
-// NOTE: see unk_704 (a vertical zoom of layer 0?); the meaning is not shown.
-void func_ov002_0211b748(RaceHud* p) {
-    if (p->unk_70C < p->unk_708) {
-        p->unk_708 -= FX32_ONE;
-        if (p->unk_708 < p->unk_70C) {
-            p->unk_708 = p->unk_70C;
+// EVIDENCE: steps viewHeight 1.0 towards viewHeightTarget, sets layer 0's viewport to rows (192 - h) / 2 ..
+//   (192 + h) / 2 - 1 of the full width and its camera's aspect to 256 / h: bars above and below the 3D view.
+//   Was func_ov002_0211b748.
+void raceHudUpdateLetterbox(RaceHud* p) {
+    if (p->viewHeightTarget < p->viewHeight) {
+        p->viewHeight -= FX32_ONE;
+        if (p->viewHeight < p->viewHeightTarget) {
+            p->viewHeight = p->viewHeightTarget;
         }
     } else {
-        p->unk_708 += FX32_ONE;
-        if (p->unk_708 > p->unk_70C) {
-            p->unk_708 = p->unk_70C;
+        p->viewHeight += FX32_ONE;
+        if (p->viewHeight > p->viewHeightTarget) {
+            p->viewHeight = p->viewHeightTarget;
         }
     }
-    fx32 s = p->unk_708;
+    fx32 s = p->viewHeight;
     fx32 h = (FX32_CONST(192) - s) / 2;
     RefPtr<Layer> layer = application->getLayer(0);
     fx32 bottom = s + h - FX32_ONE;
@@ -997,8 +1000,8 @@ void func_ov002_0211b748(RaceHud* p) {
     l->viewportX2 = 255;
     l->viewportY2 = bottom >> 12;
     fx32 r = 0;
-    if (p->unk_708 != 0) {
-        r = FX_Div(FX32_CONST(256), p->unk_708);
+    if (p->viewHeight != 0) {
+        r = FX_Div(FX32_CONST(256), p->viewHeight);
     }
     layer->camera->aspect = r;
 }
@@ -1141,7 +1144,7 @@ void raceHudSetupTargets(RaceHud* p) {
     }
     if (mode == 6) {
         TrackInfo* r = &raceTrack->unk_04;
-        if (r->unk_01 == 0) {
+        if (r->isPlatform == 0) {
             s32 t = g->unk_18;
             hudTimerReset(&p->targetPanel.bestTime);
             p->targetPanel.bestTime.setTime(t);
@@ -1153,8 +1156,8 @@ void raceHudSetupTargets(RaceHud* p) {
             return;
         }
         p->retriesPanel.reset();
-        p->retriesPanel.setBest(r->unk_02);
-        p->retriesPanel.setTarget(r->unk_50);
+        p->retriesPanel.setBest(r->authorRetries);
+        p->retriesPanel.setTarget(r->goldRetries);
         return;
     }
     if (mode != 1 && mode != 3) {

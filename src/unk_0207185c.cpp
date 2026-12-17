@@ -29,10 +29,10 @@ template <class Tag>
 void FileResource<Tag>::vf0() {}
 
 template <class Tag>
-BOOL FileResource<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::poll() { return TRUE; }
 
 template <class Tag>
-BOOL FileResource<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::isLoading() { return loading; }
 
 MapCharacters::MapCharacters() : unk_11(0), unk_14(0), unk_18(0), unk_1C(0), unk_1028(0), unk_102C(0) {
     unk_20[0] = 0;
@@ -40,7 +40,7 @@ MapCharacters::MapCharacters() : unk_11(0), unk_14(0), unk_18(0), unk_1C(0), unk
 }
 
 MapCharacters::~MapCharacters() {
-    vf10();
+    freeFileData();
 }
 
 BOOL MapCharacters::load(const char* name) {
@@ -106,7 +106,7 @@ BOOL MapCharacters::load(const char* name) {
     return FALSE;
 }
 
-BOOL MapCharacters::func_0207197c(void* data) {
+BOOL MapCharacters::loadFromMemory(void* data) {
     if (unk_14 != 0) {
         return FALSE;
     }
@@ -147,16 +147,16 @@ BOOL MapCharacters::func_0207197c(void* data) {
 RefPtr<Resource<MapNames> > MapCharTable::create(const NameId<MapNames>& k, BOOL) {
     RefPtr<MapCharacters> p = new MapCharacters();
     BOOL ok = p->load(const_cast<NameId<MapNames>&>(k).c_str());
-    p->unk_10 = 0;
+    p->loading = 0;
     if (ok) {
         MapCharacters* o = p.ptr;
         o->loaded = 1;
-        o->vf4();
+        o->onLoaded();
     }
     return p.ptr;
 }
 
-void MapCharacters::vf10() {
+void MapCharacters::freeFileData() {
     if (unk_14 != 0) {
         delete[] unk_14;
         delete[] unk_20[0];
@@ -183,6 +183,6 @@ void MapCharacters::func_02071868(int s, int g) {
     }
 }
 
-void MapCharacters::vf4() {}
-void MapCharacters::vf3() {}
-void MapCharacters::vf2() {}
+void MapCharacters::onLoaded() {}
+void MapCharacters::onLastUser() {}
+void MapCharacters::onFirstUser() {}

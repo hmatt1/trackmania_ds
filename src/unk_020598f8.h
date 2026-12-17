@@ -75,11 +75,11 @@ struct PvsData : FileResource<GraphicsNames> {
 
     PvsData();
     virtual ~PvsData();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
+    virtual void onFirstUser();
+    virtual void onLastUser();
+    virtual void onLoaded();
     virtual BOOL load(const char* name);
-    virtual void vf10();
+    virtual void freeFileData();
 
     // EVIDENCE: (ARM, from the ITCM model drawing) sets visible to the union of the visible sets of the volumes the
     //   camera (graphicsManagerObject's camera matrix row 3) is inside. Was func_02058484.

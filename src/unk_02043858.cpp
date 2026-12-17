@@ -41,7 +41,7 @@ template <class T>
 const char* NameId<T>::c_str() {
     const char* r = NULL;
     if (id >= 0) {
-        r = M::lookup(id)->unk_00.c_str();
+        r = M::lookup(id)->name.c_str();
     }
     return r;
 }
@@ -101,10 +101,10 @@ NameId<T>& NameId<T>::assign(const char* str) {
 template <class T>
 int NameTable<T>::find(const char* name) {
     int r = -1;
-    u32 n = getInstance()->unk_04.unk_30;
+    u32 n = getInstance()->storage.count;
     for (u32 i = 0; i < n; i++) {
-        if (strcmp(getInstance()->unk_04.unk_24.at(i).unk_00.c_str(), name) == 0) {
-            r = getInstance()->unk_04.unk_0C[i];
+        if (strcmp(getInstance()->storage.entries.at(i).name.c_str(), name) == 0) {
+            r = getInstance()->storage.idOfSlot[i];
             break;
         }
     }
@@ -113,14 +113,14 @@ int NameTable<T>::find(const char* name) {
 
 template <class T>
 int NameTable<T>::add(const char* name) {
-    int id = getInstance()->getUnk04()->add();
-    lookup(id)->unk_00.func_02080f4c(name);
+    int id = getInstance()->getStorage()->add();
+    lookup(id)->name.assign(name);
     return id;
 }
 
 template <class T>
 void NameTable<T>::remove(int id) {
-    getInstance()->getUnk04()->remove(id);
+    getInstance()->getStorage()->remove(id);
 }
 
 template <class T>
@@ -129,11 +129,11 @@ std::string NameTable<T>::normalize(const char* name) {
     u32 n = s.size();
     for (u32 i = 0; i < n; i++) {
         u32 c = s[i];
-        if (!getInstance()->unk_3C.unk_00 && c >= 'A' && c <= 'Z') {
+        if (!getInstance()->options.keepCase && c >= 'A' && c <= 'Z') {
             c += 0x20;
         }
-        if (getInstance()->unk_3C.unk_01 && (c == '/' || c == '\\')) {
-            c = getInstance()->unk_3C.unk_02;
+        if (getInstance()->options.mapSlashes && (c == '/' || c == '\\')) {
+            c = getInstance()->options.slash;
         }
         s[i] = c;
     }

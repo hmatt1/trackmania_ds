@@ -67,7 +67,7 @@ struct Unk_0209d25c_94 : virtual RefCounted {
 
 // An element of overlay 2's 0x0212e598 list; its counted getter is main's (src/unk_020986dc.cpp).
 struct Unk_0209d25c_e598Elem {
-    RefPtr<Unk_0209d25c_94> func_0209d150();
+    RefPtr<Unk_0209d25c_94> getModel();
 };
 
 // The race's RetriesPanel at 0x264 (src/unk_020b7f00.h); only the function called here.
@@ -104,7 +104,7 @@ void raceHudShowRetries(RaceHud* p);
 void raceHudShowClock(RaceHud* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, int a, int b);
-void func_ov002_02120d64(TrackScene* p, Unk_0209d25c_94* q);
+void trackSceneSetStartModel(TrackScene* p, Unk_0209d25c_94* q);
 }
 
 static inline CarAudio* carAudioGetInstance() {
@@ -167,7 +167,7 @@ void EditorTestDrive::restart(BOOL arg) {
         countdownRunning = 0;
         Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
         if (e != 0) {
-            Unk_0209d25c_94* q = e->func_0209d150();
+            Unk_0209d25c_94* q = e->getModel();
             if (q != 0) {
                 q->unk_18[4] = 13;
                 q->unk_18[5] = 0;
@@ -193,7 +193,7 @@ void EditorTestDrive::startTestDrive() {
     Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
     if (e != 0) {
         func_ov002_02108b28(e);
-        func_ov002_02120d64(trackScene, e->func_0209d150().ptr);
+        trackSceneSetStartModel(trackScene, e->getModel().ptr);
     }
     graphicsManager->setSpritePalette(NameId<SpriteNames>("HUD/cell/HUD_UI_palette"), 0);
     RaceTrack* p = raceTrack;

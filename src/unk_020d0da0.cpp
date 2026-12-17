@@ -234,8 +234,8 @@ void SavedTracks::parseInfo(const u8* buf, TrackInfo* out) {
     out->trackName[11] = 0;
     out->authorName[11] = 0;
     out->lapCount = readBits(buf, 8);
-    out->unk_01 = readBits(buf, 1);
-    out->unk_02 = readBits(buf, 8);
+    out->isPlatform = readBits(buf, 1);
+    out->authorRetries = readBits(buf, 8);
     out->environment = (Unk_02093828_04)readBits(buf, 2);
     out->timeOfDay = readBits(buf, 2);
     out->unk_0C = readBits(buf, 4);
@@ -249,9 +249,9 @@ void SavedTracks::parseInfo(const u8* buf, TrackInfo* out) {
     out->goldTime = readU32(buf);
     out->silverTime = readU32(buf);
     out->bronzeTime = readU32(buf);
-    out->unk_50 = readBits(buf, 8);
-    out->unk_51 = readBits(buf, 8);
-    out->unk_52 = readBits(buf, 8);
+    out->goldRetries = readBits(buf, 8);
+    out->silverRetries = readBits(buf, 8);
+    out->bronzeRetries = readBits(buf, 8);
     out->pieceCount = readBits(buf, 7);
 }
 

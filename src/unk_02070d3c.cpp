@@ -30,15 +30,15 @@ template <class Tag>
 void FileResource<Tag>::vf0() {}
 
 template <class Tag>
-BOOL FileResource<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::poll() { return TRUE; }
 
 template <class Tag>
-BOOL FileResource<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::isLoading() { return loading; }
 
 MapPalette::MapPalette() : unk_11(0), unk_14(0), unk_18(0), unk_1C(0), unk_20(0) {}
 
 MapPalette::~MapPalette() {
-    vf10();
+    freeFileData();
 }
 
 inline BOOL MapPalette::func_init() {
@@ -98,7 +98,7 @@ BOOL MapPalette::load(const char* name) {
     return func_init();
 }
 
-BOOL MapPalette::func_02070f2c(u32 data) {
+BOOL MapPalette::loadFromMemory(u32 data) {
     unk_14 = (u8*)data;
     NNS_G2dGetUnpackedPaletteData(unk_14, &unk_18);
     return func_init();
@@ -107,16 +107,16 @@ BOOL MapPalette::func_02070f2c(u32 data) {
 RefPtr<Resource<MapNames> > MapPaletteTable::create(const NameId<MapNames>& k, BOOL) {
     RefPtr<MapPalette> p = new MapPalette();
     BOOL ok = p->load(const_cast<NameId<MapNames>&>(k).c_str());
-    p->unk_10 = 0;
+    p->loading = 0;
     if (ok) {
         MapPalette* o = p.ptr;
         o->loaded = 1;
-        o->vf4();
+        o->onLoaded();
     }
     return p.ptr;
 }
 
-void MapPalette::vf10() {
+void MapPalette::freeFileData() {
     if (unk_14 != 0) {
         delete[] unk_14;
         unk_14 = 0;
@@ -125,6 +125,6 @@ void MapPalette::vf10() {
     }
 }
 
-void MapPalette::vf4() {}
-void MapPalette::vf3() {}
-void MapPalette::vf2() {}
+void MapPalette::onLoaded() {}
+void MapPalette::onLastUser() {}
+void MapPalette::onFirstUser() {}

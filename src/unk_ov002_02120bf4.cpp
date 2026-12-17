@@ -27,7 +27,7 @@ struct CollisionMeshTable { typedef GraphicsNames Tag; };
 #include "unk_020ffc58.h"
 
 extern "C" {
-extern ObjectPool data_020ff974;
+extern ObjectPool visualShaderPool;
 extern const char* raceSetupGetEnvironmentShortName(RaceSetup* p);
 extern const char* raceSetupGetTimeOfDayName(RaceSetup* p);
 extern const char* raceSetupGetGroundName(RaceSetup* p);
@@ -61,8 +61,11 @@ struct RaceTrack {
 };
 extern "C" RaceTrack* raceTrack;
 
-// 0x4c-byte object allocated from data_020ff974 (inlined ctor in func_ov002_02120d64).
-struct Unk_027e0bb8_9C_18 : virtual RefCounted {
+// 0x4c-byte object allocated from visualShaderPool (inlined ctor in trackSceneSetStartModel).
+// EVIDENCE: its operator new / delete take 0x4c-byte blocks from visualShaderPool, the ObjectPool named
+//   "elVisualShader" (src/unk_02088b78.cpp), the el prefix dropped as for Visual3d; it is set as a Visual3d's
+//   unk_18. Was Unk_027e0bb8_9C_18.
+struct VisualShader : virtual RefCounted {
     s8 unk_04;
     s8 unk_05;
     s8 unk_06;
@@ -87,7 +90,7 @@ struct Unk_027e0bb8_9C_18 : virtual RefCounted {
     u16 unk_3E;
     u32 unk_40;
 
-    Unk_027e0bb8_9C_18()
+    VisualShader()
         : unk_08(0),
           unk_0C(FX32_ONE),
           unk_10(FX32_ONE),
@@ -106,10 +109,10 @@ struct Unk_027e0bb8_9C_18 : virtual RefCounted {
         unk_04 = unk_05 = unk_06 = unk_07 = 0;
         unk_28 = unk_29 = unk_2A = unk_2B = -1;
     }
-    virtual ~Unk_027e0bb8_9C_18();
+    virtual ~VisualShader();
 
-    static void* operator new(size_t size) { return poolAlloc(&data_020ff974, size, size); }
-    static void operator delete(void* p, size_t size) { poolFree(&data_020ff974, p, size, size); }
+    static void* operator new(size_t size) { return poolAlloc(&visualShaderPool, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&visualShaderPool, p, size, size); }
 };
 
 struct Unk_027e0bb8_9C_0C {
@@ -120,8 +123,8 @@ struct Unk_027e0bb8_9C : virtual RefCounted {
     u8 unk_04[0x08];
     Unk_027e0bb8_9C_0C* unk_0C;
     u8 unk_10[0x08];
-    RefPtr<Unk_027e0bb8_9C_18> unk_18;
-    void setUnk18(Unk_027e0bb8_9C_18* p) { unk_18 = p; }
+    RefPtr<VisualShader> unk_18;
+    void setUnk18(VisualShader* p) { unk_18 = p; }
 };
 
 struct Unk_027e0bb8_Vec {
@@ -225,7 +228,9 @@ struct TrackScene {
     Unk_027e0bb8_Vec unk_A4;
     Unk_02005a3c backdrop[4];  // EVIDENCE: the four models trackSceneCreate*Backdrop place around the track. Was unk_B0.
     RefPtr<CollisionShape> groundCollision;  // EVIDENCE: the collision world's plane of normal (0, 1, 0) (vf4), added (vf13) and removed (vf14). Was unk_C0.
-    MtxFx43 unk_C4;
+    // EVIDENCE: where the players' cars are put (Player::load, reset, placeAtStart copy it); set by
+    //   trackSceneSetStartPoint. Was unk_C4.
+    MtxFx43 startMatrix;
     fx32 skyAngle;  // EVIDENCE: the sky's Y turn; trackSceneUpdateSky adds skySpinSpeed and wraps at 0x6488 (2 pi). Was unk_F4.
     fx32 skySpinSpeed;  // EVIDENCE: config/tracks entry's 25th number * 0x29, added to skyAngle each frame. Was unk_F8.
     u32 unk_FC;  // NOTE: random 0..2 in modes 1 and 8; picks "balloon"/"balloonF"/"balloonFB" piece models
@@ -296,7 +301,7 @@ TrackScene::TrackScene()
       skyAngle(0),
       skySpinSpeed(1),
       unk_FC(0) {
-    MTX_Identity43(&unk_C4);
+    MTX_Identity43(&startMatrix);
     trackSceneLoadConfig(this);
 }
 
@@ -605,13 +610,15 @@ extern "C" void trackSceneLoadConfig(TrackScene* self) {
     }
 }
 
-extern "C" void func_ov002_02120d64(TrackScene* self, Unk_027e0bb8_9C* q) {
+// EVIDENCE: keeps q, the start piece's model (getModel of raceTrack's startPiece; the editor passes its start piece's)
+//   in unk_9C and gives it a VisualShader (13, 0, 0 when raceTrack->unk_24A4 is 0). Was func_ov002_02120d64.
+extern "C" void trackSceneSetStartModel(TrackScene* self, Unk_027e0bb8_9C* q) {
     self->unk_9C = q;
     if (self->unk_9C != 0) {
         if (self->unk_9C->unk_18 == 0) {
             delete self->unk_9C->unk_0C;
             self->unk_9C->unk_0C = 0;
-            Unk_027e0bb8_9C_18* p = new Unk_027e0bb8_9C_18();
+            VisualShader* p = new VisualShader();
             self->unk_9C->setUnk18(p);
         }
         if (raceTrack->unk_24A4 == 0) {
@@ -622,9 +629,10 @@ extern "C" void func_ov002_02120d64(TrackScene* self, Unk_027e0bb8_9C* q) {
     }
 }
 
-// NOTE: puts unk_C4 at the ground below a (a ray down through the collision world) looking along b; called with
-//   the respawn position/direction (src/unk_020052cc.cpp).
-extern "C" void func_ov002_02120bf4(TrackScene* self, VecFx32* a, VecFx32* b) {
+// EVIDENCE: puts startMatrix (where Player::reset puts the car) on the ground below a (a ray down through the
+//   collision world) looking along b; RaceState calls it with the respawn position and direction before resetting
+//   the local player. Was func_ov002_02120bf4.
+extern "C" void trackSceneSetStartPoint(TrackScene* self, VecFx32* a, VecFx32* b) {
     Unk_027e0bb8_Vec pos(*a);
     CollisionSegment seg;
     seg.start.x = a->x;
@@ -648,11 +656,11 @@ extern "C" void func_ov002_02120bf4(TrackScene* self, VecFx32* a, VecFx32* b) {
         up.x = 0;
         up.y = FX32_ONE;
         up.z = 0;
-        mtxBasisFromDirection(&self->unk_C4, (const VecFx32*)&pos, dp, &up);
+        mtxBasisFromDirection(&self->startMatrix, (const VecFx32*)&pos, dp, &up);
     } else {
         up.x = 0;
         up.y = FX32_ONE;
         up.z = 0;
-        mtxBasisFromDirection(&self->unk_C4, (const VecFx32*)&pos, b, &up);
+        mtxBasisFromDirection(&self->startMatrix, (const VecFx32*)&pos, b, &up);
     }
 }

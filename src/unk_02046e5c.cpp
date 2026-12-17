@@ -60,7 +60,7 @@ extern "C" {
 // pools (poolAlloc takes a block, poolFree gives one back)
 extern ObjectPool mapPool;
 extern ObjectPool visual3dPool;
-extern ObjectPool data_020ff974;
+extern ObjectPool visualShaderPool;
 extern ObjectPool particlePool;
 extern ObjectPool particleContextPool;
 extern ObjectPool mapContextPool;
@@ -92,7 +92,7 @@ void hideAffineMap(Visual2dTileMapContextAffine* p);
 void func_02089244(Visual2dTileMapContextAffine* p);
 void updateTileMap(Visual2dTileMapContext* p);
 void drawDebugShapes(void);
-int func_02077294(void);
+int heapFreeBytes(void);
 u8* toUpperLatin1(char* s);
 void setTileMapColor(Visual2dTileMapContext* p, u8 i, u16 v);
 
@@ -105,8 +105,8 @@ void addSpriteToAffineMap(Visual2dTileMapContextAffine* a, Visual2dSpriteContext
 void getFirstVramTransfer(s32* a, s32* b, s32* c);
 
 void func_02077290(int a);
-void func_0207a5f0(Unk_0207a648* p);
-void func_0207a600(Unk_0207a648* p, void* vram, u32 size, int engine);
+void objVramRelease(ObjVramAllocator* p);
+void objVramInit(ObjVramAllocator* p, void* vram, u32 size, int engine);
 u32 NNS_GfdGetLnkTexVramManagerWorkSize(u32 numMemBlk);
 void NNS_GfdInitLnkTexVramManager(u32 szByte, u32 szByteFor4x4, void* pManagementWork, u32 szByteManagementWork,
                                   BOOL bUseAsDefault);
@@ -214,14 +214,14 @@ static inline DebugDraw* getDebugDraw() {
 
 #include "unk_020dd5b8.h"
 
-// What deleteContexts and the ITCM frame code walk (data_020f5724, made by func_02058424): unk_14 is the next one.
+// What deleteContexts and the ITCM frame code walk (layerList, made by func_02058424): unk_14 is the next one.
 struct Unk_02057a08_Elem : Visual {
     RefPtr<Unk_02057a08_Elem> unk_14;
     RefPtr<Unk_02057a08_Elem> getNext();  // EVIDENCE: returns unk_14, the next element drawFrame draws. Was func_0204d558.
 };
 struct Layer;  // src/unk_0203df5c.h
 extern "C" Unk_02057a08_Elem** layerGetVisuals(Layer* p);
-extern "C" Unk_020f5724* data_020f5724;
+extern "C" LayerList* layerList;
 
 // Defined here, in DTCM: the static initializer (__sinit_020d37dc) constructs them (0x0205330c) and registers
 // their destructor (0x020532b8, element 0x020532d4) with the chain object at 0x027e04a4. Before them (the size
@@ -382,7 +382,7 @@ GraphicsManager::GraphicsManager()
 
 GraphicsManager::~GraphicsManager() {}
 
-int GraphicsManager::getFreeMemory() { return func_02077294(); }
+int GraphicsManager::getFreeMemory() { return heapFreeBytes(); }
 
 BOOL GraphicsManager::initialize() {
     GX_SetBankForLCDC(GX_VRAM_LCDC_ALL);
@@ -461,7 +461,7 @@ BOOL GraphicsManager::initialize() {
     poolFree(&spritePool, poolAlloc(&spritePool, 88, 88), 88, 88);
     poolFree(&mapPool, poolAlloc(&mapPool, 120, 120), 120, 120);
     poolFree(&visual3dPool, poolAlloc(&visual3dPool, 144, 144), 144, 144);
-    poolFree(&data_020ff974, poolAlloc(&data_020ff974, 76, 76), 76, 76);
+    poolFree(&visualShaderPool, poolAlloc(&visualShaderPool, 76, 76), 76, 76);
     poolFree(&particlePool, poolAlloc(&particlePool, 64, 64), 64, 64);
     poolFree(&particleContextPool, poolAlloc(&particleContextPool, 44, 44), 44, 44);
     poolFree(&mapContextPool, poolAlloc(&mapContextPool, 224, 224), 224, 224);
@@ -800,15 +800,15 @@ CharArea* GraphicsManager::getCharArea(int a, int i) {
     return mainCharAreas[i];
 }
 
-Unk_0207841c* GraphicsManager::getBgPalette(int i) {
+PaletteSlots* GraphicsManager::getBgPalette(int i) {
     return &bgPalettes[i];
 }
 
-Unk_0207841c* GraphicsManager::getObjPalette(int i) {
+PaletteSlots* GraphicsManager::getObjPalette(int i) {
     return &objPalettes[i];
 }
 
-Unk_0207a648* GraphicsManager::getObjVram(int i) {
+ObjVramAllocator* GraphicsManager::getObjVram(int i) {
     return &objVram[i];
 }
 
@@ -864,7 +864,7 @@ static inline void drawAffineMaps(GraphicsManager* m) {
 
 #include <nitro/code32.h>
 
-// The frame: 3D state, then each layer of data_020f5724 with its camera and viewport and its objects by type,
+// The frame: 3D state, then each layer of layerList with its camera and viewport and its objects by type,
 // the 2D objects sorted, then the buffers swapped and the blends and the capture set for the next frame.
 void GraphicsManager::drawFrame() {
     G3X_AlphaTest(FALSE, 0);
@@ -881,11 +881,11 @@ void GraphicsManager::drawFrame() {
     if (showPerfBars) {
         drawPerfBars();
     }
-    if (data_020f5724 == 0) {
-        data_020f5724 = new Unk_020f5724();
+    if (layerList == 0) {
+        layerList = new LayerList();
     }
-    Unk_020f5724* p = data_020f5724;
-    for (std::vector<Layer*>::iterator it = p->unk_00.begin(); it != p->unk_00.end(); it++) {
+    LayerList* p = layerList;
+    for (std::vector<Layer*>::iterator it = p->layers.begin(); it != p->layers.end(); it++) {
         Layer* layer = *it;
         if (!layer->unk_2C) {
             continue;
@@ -1179,11 +1179,11 @@ void GraphicsManager::setLight(int i, const VecFx32* a, const FxColor* b) {
 #include <nitro/itcm_end.h>
 
 void GraphicsManager::deleteContexts() {
-    if (data_020f5724 == 0) {
-        data_020f5724 = new Unk_020f5724();
+    if (layerList == 0) {
+        layerList = new LayerList();
     }
-    Unk_020f5724* p = data_020f5724;
-    for (std::vector<Layer*>::iterator it = p->unk_00.begin(); it != p->unk_00.end(); it++) {
+    LayerList* p = layerList;
+    for (std::vector<Layer*>::iterator it = p->layers.begin(); it != p->layers.end(); it++) {
         Layer* q = *it;
         Unk_02057a08_Elem** arr = layerGetVisuals(q);
         u32 n = layerGetVisualCount(q);
@@ -1232,12 +1232,12 @@ void GraphicsManager::setDisplayMode(int mode) {
         charAreaClear(&charAreas[i]);
         charAreaFree(&charAreas[i]);
     }
-    func_020783d4(&objPalettes[0]);
-    func_020783d4(&objPalettes[1]);
-    func_020783d4(&bgPalettes[0]);
-    func_020783d4(&bgPalettes[1]);
-    func_0207a5f0(&objVram[0]);
-    func_0207a5f0(&objVram[1]);
+    paletteSlotsClose(&objPalettes[0]);
+    paletteSlotsClose(&objPalettes[1]);
+    paletteSlotsClose(&bgPalettes[0]);
+    paletteSlotsClose(&bgPalettes[1]);
+    objVramRelease(&objVram[0]);
+    objVramRelease(&objVram[1]);
     delete[] canvasChars;
     delete[] canvasScreen;
     canvasChars = 0;
@@ -1622,12 +1622,12 @@ void GraphicsManager::setDisplayMode(int mode) {
                                                  : GX_OBJVRAMMODE_CHAR_1D_32K);
     objCharShift[0] = mainObjSize > 0x10000 ? 2 : mainObjSize > 0x8000 ? 1 : 0;
     objCharShift[1] = subObjSize > 0x10000 ? 2 : subObjSize > 0x8000 ? 1 : 0;
-    func_0207a600(&objVram[0], (void*)HW_OBJ_VRAM, mainObjSize, 0);
-    func_0207a600(&objVram[1], (void*)HW_DB_OBJ_VRAM, subObjSize, 1);
-    func_020783e0(&bgPalettes[0], (void*)HW_BG_PLTT);
-    func_020783e0(&bgPalettes[1], (void*)HW_DB_BG_PLTT);
-    func_020783e0(&objPalettes[0], (void*)HW_OBJ_PLTT);
-    func_020783e0(&objPalettes[1], (void*)HW_DB_OBJ_PLTT);
+    objVramInit(&objVram[0], (void*)HW_OBJ_VRAM, mainObjSize, 0);
+    objVramInit(&objVram[1], (void*)HW_DB_OBJ_VRAM, subObjSize, 1);
+    paletteSlotsInit(&bgPalettes[0], (void*)HW_BG_PLTT);
+    paletteSlotsInit(&bgPalettes[1], (void*)HW_DB_BG_PLTT);
+    paletteSlotsInit(&objPalettes[0], (void*)HW_OBJ_PLTT);
+    paletteSlotsInit(&objPalettes[1], (void*)HW_DB_OBJ_PLTT);
     if (texVramSize != 0) {
         u32 size = NNS_GfdGetLnkTexVramManagerWorkSize(128);
         texVramWork = new u8[size];
@@ -1694,9 +1694,9 @@ void GraphicsManager::loadFont() {
     fontScreen = new MapScreen();
     font = new MapCharacters();
     fontPalette = new MapPalette();
-    fontScreen->func_020714c8(0x20, 0x20);
-    font->func_0207197c((void*)fontNcgr);
-    fontPalette->func_02070f2c(fontNclr);
+    fontScreen->createBlank(0x20, 0x20);
+    font->loadFromMemory((void*)fontNcgr);
+    fontPalette->loadFromMemory(fontNclr);
     unk_73C = (u32)fontScreen->unk_18.unk_1C;
     unk_740 = font->unk_18->unk_14;
     unk_744 = (u32)fontPalette->unk_18->unk_0C;
@@ -1712,12 +1712,12 @@ void GraphicsManager::setupTextLayer() {
         unk_608[1][i] = 0;
     }
     for (int j = 0; j < 2; j++) {
-        s32 n = func_02078394(&bgPalettes[j], fontPalette, 7, 0);
+        s32 n = paletteSlotsAcquire(&bgPalettes[j], fontPalette, 7, 0);
         if (n != -1) {
             fontPalette->unk_24[j][7] = n;
             unk_688[j][n] = 7;
             unk_608[j][7] = 1;
-            func_020782bc(&bgPalettes[j], n);
+            paletteSlotsRelease(&bgPalettes[j], n);
         }
     }
     for (int k = 0; k < 2; k++) {
@@ -1765,16 +1765,16 @@ void GraphicsManager::clearSubText(int a) {
 
 // loadMainTextColors and loadSubTextColors (screens 0 and 1) share this code.
 inline void GraphicsManager::loadTextColors(int s, int a) {
-    Unk_0207841c* p = &bgPalettes[s];
+    PaletteSlots* p = &bgPalettes[s];
     for (int i = 0; i < 4; i++) {
         if (a != 0) {
-            textColorPalettes[s][i] = func_02078394(p, fontPalette, i, 0);
+            textColorPalettes[s][i] = paletteSlotsAcquire(p, fontPalette, i, 0);
             if (textColorPalettes[s][i] != -1) {
                 MIi_CpuCopy16((void*)(fontNclr + 0x28 + (i + 1) * 0x10),
                               (u8*)p->unk_108 + textColorPalettes[s][i] * 0x20, 0x10);
             }
         } else if (textColorPalettes[s][i] != -1) {
-            func_020782bc(p, textColorPalettes[s][i]);
+            paletteSlotsRelease(p, textColorPalettes[s][i]);
         }
     }
 }
@@ -2599,7 +2599,7 @@ void GraphicsManager::updateScrollingText() {
 u8 GraphicsManager::isExtendedBg(int i) { return extendedBg[i]; }
 
 void GraphicsManager::setSpritePalette(const NameId<SpriteNames>& id, int which) {
-    Unk_0207841c& t = objPalettes[which];
+    PaletteSlots& t = objPalettes[which];
     ResourceTable<SpritePaletteTable>::Handle h = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(id, 0);
     SpritePaletteView* o = static_cast<SpritePaletteView*>(h.p.ptr);
     if (h.p.ptr != 0) {

@@ -49,7 +49,7 @@ void menuStateSetDifficulty(MenuState* o, int v);
 void menuStateSetEnvironment(MenuState* o, s32 v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
-void func_ov003_02111908(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* p);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
 Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
@@ -205,7 +205,7 @@ void NetworkGameSetupScreen::updateScreen(int arg) {
         goTo(0x41, 2, 0, 0, 1);
         break;
     }
-    func_ov003_02111908(this);
+    frontEndCyclePalette(this);
 }
 
 void NetworkGameSetupScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {

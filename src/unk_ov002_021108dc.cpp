@@ -55,7 +55,7 @@ struct PlayerCarList {
 // trackScene (an overlay 2 object in DTCM); only the matrix is read here.
 struct TrackScene {
     u8 unk_00[0xc4];
-    MtxFx43 unk_C4;
+    MtxFx43 startMatrix;  // See src/unk_ov002_02120bf4.cpp. Was unk_C4.
 };
 
 // The race object raceTrack; only unk_24AC is read here.
@@ -120,7 +120,7 @@ void Player::load() {
     const CarParams* c = vehicleConfig->getCarParams(vehicleName);
     s32 top = c->numGears - 1;
     topGearSpeed = c->gearSpeed[top];
-    MI_CpuCopyFast(&trackScene->unk_C4, &matrix, sizeof(MtxFx43));
+    MI_CpuCopyFast(&trackScene->startMatrix, &matrix, sizeof(MtxFx43));
     PlayerCar* car = this->car;
     if (car) {
         car->unk_2D0 = POS(matrix) - POS(car->unk_088);
@@ -148,7 +148,7 @@ void Player::placeCar(const MtxFx43* m) {
 }
 
 void Player::placeAtStart() {
-    MI_CpuCopyFast(&trackScene->unk_C4, &matrix, sizeof(MtxFx43));
+    MI_CpuCopyFast(&trackScene->startMatrix, &matrix, sizeof(MtxFx43));
     PlayerCar* car = this->car;
     if (car) {
         car->unk_2D0 = POS(matrix) - POS(car->unk_088);
@@ -172,7 +172,7 @@ void Player::reset() {
     unk_A4 = 0;
     unk_AC = 1;
     MTX_Identity43(&matrix);
-    MI_CpuCopyFast(&trackScene->unk_C4, &matrix, sizeof(MtxFx43));
+    MI_CpuCopyFast(&trackScene->startMatrix, &matrix, sizeof(MtxFx43));
     PlayerCar* car = this->car;
     if (car) {
         car->unk_2D0 = POS(matrix) - POS(car->unk_088);

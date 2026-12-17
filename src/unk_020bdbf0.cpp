@@ -58,7 +58,7 @@ struct CarRumble {
 // src/unk_0209d598.cpp.
 struct RecordingManager {
     u8 unk_00[0x14];
-    Unk_Ptr<CarRecording> unk_14;
+    Unk_Ptr<CarRecording> lastRecording;
 
     void stopRecording(BOOL keep, BOOL b);
     void startRecording();
@@ -525,21 +525,21 @@ void RaceResultScreen::addTrackTargets(Unk_Ptr<Menu> a) {
     Unk_Vec2 icon = data_020ffd30;
     TrackInfo* r = &raceTrack->unk_0004;
     UiFactory* m = uiFactory;
-    if (r->unk_01 == 1) {
+    if (r->isPlatform == 1) {
         text.x += 0x28000;
         icon.x += 0x28000;
         char buf[10];
-        formatString(buf, sizeof(buf), "%u", r->unk_50);
+        formatString(buf, sizeof(buf), "%u", r->goldRetries);
         a.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
         a.ptr->addNode(makeEntryNode(m, 135, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
-        formatString(buf, sizeof(buf), "%u", r->unk_51);
+        formatString(buf, sizeof(buf), "%u", r->silverRetries);
         a.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
         a.ptr->addNode(makeEntryNode(m, 134, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
-        formatString(buf, sizeof(buf), "%u", r->unk_52);
+        formatString(buf, sizeof(buf), "%u", r->bronzeRetries);
         a.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
         a.ptr->addNode(makeEntryNode(m, 133, icon));
     } else {
@@ -884,7 +884,7 @@ void RaceResultScreen::saveRecord() {
         } else if (mode == 6) {
             RaceTrack* r = raceTrack;
             TrackInfo* e = &r->unk_0004;
-            if (e->unk_01 == 0) {
+            if (e->isPlatform == 0) {
                 if (s->unk_18 == 0 || s->unk_18 > time) {
                     r->unk_0004.setAuthorTime(time);
                     raceSetup->unk_18 = time;
@@ -892,8 +892,8 @@ void RaceResultScreen::saveRecord() {
                 }
             } else {
                 u8 v = ((RetriesPanel*)raceHud->unk_264)->getRetries();
-                if (e->unk_02 == 255 || e->unk_02 > v) {
-                    e->func_020935fc(v);
+                if (e->authorRetries == 255 || e->authorRetries > v) {
+                    e->setAuthorRetries(v);
                 }
             }
         }
@@ -983,7 +983,7 @@ void RaceModeResultScreen::leave(int arg) {
     case 0:
         {
             RecordingManager* m = recordingManager;
-            m->unk_14 = (CarRecording*)0;
+            m->lastRecording = (CarRecording*)0;
         }
         recordingManager->startRecording();
         raceTrackResetWithHud(r);
@@ -1015,7 +1015,7 @@ void RaceModeResultScreen::leave(int arg) {
         break;
     case 5:
         if (data_020dd334 != 0) {
-            Unk_Ptr<CarRecording> q = recordingManager->unk_14;
+            Unk_Ptr<CarRecording> q = recordingManager->lastRecording;
             if (q.ptr != 0) {
                 q.ptr->func_0209e46c();
             }
@@ -1072,7 +1072,7 @@ void PuzzleResultScreen::leave(int arg) {
         raceTrackSetFollowedPlayer(r, 0);
         {
             RecordingManager* m = recordingManager;
-            m->unk_14 = (CarRecording*)0;
+            m->lastRecording = (CarRecording*)0;
         }
         recordingManager->startRecording();
         break;
@@ -1080,7 +1080,7 @@ void PuzzleResultScreen::leave(int arg) {
     case 1:
         {
             RecordingManager* m = recordingManager;
-            m->unk_14 = (CarRecording*)0;
+            m->lastRecording = (CarRecording*)0;
         }
         if (replayGhost < pl->unk_28) {
             playerManagerGetGhost(pl, replayGhost)->vf4(0);
@@ -1162,7 +1162,7 @@ void PlatformResultScreen::leave(int arg) {
             raceSetupSetRace(s, 8, i, kind, 3, 3);
         }
         RecordingManager* m = recordingManager;
-        m->unk_14 = (CarRecording*)0;
+        m->lastRecording = (CarRecording*)0;
         recordingManager->startRecording();
         break;
     }
@@ -1215,7 +1215,7 @@ void QuickRaceResultScreen::leave(int arg) {
     case 0:
         {
             RecordingManager* m = recordingManager;
-            m->unk_14 = (CarRecording*)0;
+            m->lastRecording = (CarRecording*)0;
         }
         recordingManager->startRecording();
         raceTrackResetWithHud(r);

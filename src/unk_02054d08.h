@@ -68,17 +68,24 @@ struct Unk_02053f14_Ref {
 // EVIDENCE: the base of every table object made from a file: each derived class's load reads its file by
 //   name, the loaders (T::create) call load and then set loaded. Was Unk_020ddadc_T.
 template <class Tag>
-struct FileResource : Resource<Tag>, Unk_020ddbbc {
-    u8 unk_10;
-    FileResource() : unk_10(1) {}
+struct FileResource : Resource<Tag>, PolledTask {
+    // EVIDENCE: 1 from construction until the loader (T::create) has called load, then 0; isLoading returns it.
+    //   Was unk_10.
+    u8 loading;
+    FileResource() : loading(1) {}
     // EVIDENCE: reads the object's file by name ("graphics/<name>.nsbmd", ".nsbca", ...); FALSE when it is
     //   missing. Was vf7.
     virtual BOOL load(const char* name) = 0;
+    // NOTE: PolledTask's first slot; nothing calls it (the vtables' readers and the code have no call), every
+    //   override is empty. Kept as vf0.
     virtual void vf0();
-    virtual BOOL vf1();
-    // REVISIT: declared after vf1 only for the ROM's order of their code (vf1, then vf6); vf6 overrides the base's
-    // slot, so its place here changes nothing else.
-    virtual BOOL vf6();
+    // EVIDENCE: PolledTask's poll (PolledTaskList::pollAll calls it each frame and drops the object when it returns
+    //   TRUE); TRUE here, FALSE for Model. Was vf1.
+    virtual BOOL poll();
+    // REVISIT: declared after poll only for the ROM's order of their code (poll, then isLoading); isLoading
+    // overrides the base's slot, so its place here changes nothing else.
+    // EVIDENCE: returns loading (1 until the loader has called load). Was vf6.
+    virtual BOOL isLoading();
 };
 
 // A model (.nsbmd, with .nsbta and .nsbma when there are such files): unk_30 its model set, unk_34 its textures
@@ -112,13 +119,16 @@ struct Model : FileResource<GraphicsNames> {
 
     Model(u8 flag);
     virtual ~Model();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
+    virtual void onFirstUser();
+    virtual void onLastUser();
+    virtual void onLoaded();
     virtual BOOL load(const char* name);
     virtual void vf0();
-    virtual BOOL vf1();
-    virtual void vf10();
+    virtual BOOL poll();
+    // EVIDENCE: the slot each file resource's destructor calls; MapPalette's, MapScreen's, MapCharacters' and the
+    //   sprite banks' delete the file data they read (load) and clear the pointers into it; Model's is empty.
+    //   Was vf10.
+    virtual void freeFileData();
 
     // EVIDENCE: the paint context (src/unk_02071d9c.cpp) calls it to fill its paletteBuffer with a colour variant and
     //   uploads the buffer when it returns TRUE; this class's returns FALSE. Was func_02053ea0.
@@ -153,7 +163,7 @@ struct Model : FileResource<GraphicsNames> {
     // in one register for both statements; written in the loader it reloads it. What the original had is not known.
     void func_02054d08_a() {
         loaded = 1;
-        vf4();
+        onLoaded();
     }
 };
 

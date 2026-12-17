@@ -107,8 +107,8 @@ Unk_01fff43c_Target* getPlayerCarMatrix(Unk_ov002_0212d370* p);
 void func_ov002_0210cbcc(Unk_01fff43c_4C* p, BOOL b);
 void playerCarSetReverseLights(Unk_01fff43c_4C* p, BOOL b);
 void carAudioUpdateSkids(CarAudio* p, BOOL a, BOOL b, BOOL c);
-void func_ov002_02116f7c(CarAudio* p);
-void func_ov002_02116ffc(CarAudio* p, s32 r, VecFx32* v, fx32 a, fx32 dot);
+void carAudioPlayBoundsHit(CarAudio* p);
+void carAudioPlayCollision(CarAudio* p, s32 r, VecFx32* v, fx32 a, fx32 dot);
 Unk_01fff43c_Item* cameraManagerGetCamera(CameraManager* p, int i);
 s32 cameraManagerGetMainKind(CameraManager* p);
 void cameraManagerSetSwitchEnabled(CameraManager* p, int a);
@@ -189,7 +189,7 @@ extern "C" void _ZN11LocalPlayer6updateEi(Unk_ov002_0212d370* p, s32 a) {
         if (p->unk_B4->atBounds && p->unk_B4->speedMagnitude > 0x2000 && p->unk_CC <= 0) {
             if (Unk_01fff43c_distance(Unk_01fff43c_pos(p), getPlayerCarMatrix(p)->unk_24) > 50) {
                 carRumbleOnImpact(Unk_020a79ac_getInstance(), 0x14000);
-                func_ov002_02116f7c(o);
+                carAudioPlayBoundsHit(o);
                 p->unk_CC = 0x800;
             }
         } else if (p->unk_B4->unk_30C && p->unk_CC <= 0) {
@@ -199,7 +199,7 @@ extern "C" void _ZN11LocalPlayer6updateEi(Unk_ov002_0212d370* p, s32 a) {
             n.normalize();
             Unk_01fff43c_Vec dv = (*(Unk_01fff43c_Vec*)&p->unk_B4->unk_148 - p->unk_B4->matrix.row3) * 0x5000;
             s32 r = application->random.next() & 3;
-            func_ov002_02116ffc(o, r, &dv, p->unk_A0, u.dot(n));
+            carAudioPlayCollision(o, r, &dv, p->unk_A0, u.dot(n));
             p->unk_CC = 0x800;
         }
     }

@@ -222,16 +222,24 @@ enum Unk_02093828_04 { Unk_02093828_04_0 };
 //   before the pieces; RaceTrack keeps one, the 60 saved tracks are 60 of them (SavedTracks). Was Unk_02093828.
 struct TrackInfo {
     TrackInfo();
-    void func_02093808(u8 a, u8 b, s32 c, s32 d, s32 e);  // NOTE: sets lapCount, pieceCount, environment, timeOfDay, unk_0C
+    // EVIDENCE: sets lapCount, pieceCount, environment, timeOfDay and unk_0C in one call (the track editor's start:
+    //   1, 0, the environment, the time of day, 2). Was func_02093808.
+    void setup(u8 a, u8 b, s32 c, s32 d, s32 e);
     void copyFrom(const TrackInfo& other);
     BOOL isValidated();
     void stampDate();
     void setAuthorTime(s32 v);
-    void func_020935fc(u8 v);
+    // EVIDENCE: authorRetries = v (at most 250) and the gold/silver/bronze retries v + 1, + 2, + 3 (0xff: none); the
+    //   result screen calls it with the retries of the editor's platform test drive, as setAuthorTime with the time.
+    //   Was func_020935fc.
+    void setAuthorRetries(u8 v);
 
     u8 lapCount;  // EVIDENCE: the "LapCount" key (trackLoaderLoadTrack). Was unk_00.
-    u8 unk_01;
-    u8 unk_02;
+    // EVIDENCE: 1 a platform track, 0 a race track: isValidated wants authorRetries or authorTime by it, the result
+    //   screen shows retries targets or the gold time by it, the editor test drive records retries or the time.
+    //   Was unk_01.
+    u8 isPlatform;
+    u8 authorRetries;  // EVIDENCE: the retries of the editor's platform test drive (setAuthorRetries); 0xff none. Was unk_02.
     u8 pieceCount;  // EVIDENCE: trackLoaderPack counts the grid's pieces into it and writes that many. Was unk_03.
     Unk_02093828_04 environment;  // EVIDENCE: the "Environment" key; copied to RaceSetup::environment by 0x0204037c and 0x020404ac. Was unk_04.
     s32 timeOfDay;  // EVIDENCE: the "TimeOfDay" key; copied to RaceSetup::timeOfDay. Was unk_08.
@@ -248,9 +256,9 @@ struct TrackInfo {
     s32 goldTime;  // EVIDENCE: authorTime + 0x2000 (setAuthorTime); read as gold beside silver and bronze (src/unk_020bdbf0.cpp), the HUD's target times (src/unk_ov002_0211a91c.cpp). Was unk_44.
     s32 silverTime;  // EVIDENCE: goldTime + 0x3000; the silver time beside it. Was unk_48.
     s32 bronzeTime;  // EVIDENCE: silverTime + 0x5000; the bronze time beside it. Was unk_4C.
-    u8 unk_50;
-    u8 unk_51;
-    u8 unk_52;
+    u8 goldRetries;    // EVIDENCE: authorRetries + 1 (setAuthorRetries); getPlatformMedalTargets' gold, shown by the gold icon (135). Was unk_50.
+    u8 silverRetries;  // EVIDENCE: goldRetries + 1; the silver target. Was unk_51.
+    u8 bronzeRetries;  // EVIDENCE: silverRetries + 1; the bronze target. Was unk_52.
 };
 
 // The table of 60 records (TrackInfo) and two save buffers (src/unk_020d0da0.cpp, all ARM code). The records are

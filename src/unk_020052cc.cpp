@@ -71,7 +71,8 @@ struct Unk_ov002_0211015c_Obj {
     u8 unk_F8;
 };
 
-struct Unk_027e0bb8_9C_18 {
+// See src/unk_ov002_02120bf4.cpp. Was Unk_027e0bb8_9C_18.
+struct VisualShader {
     u8 unk_00[4];
     u8 unk_04;
     u8 unk_05;
@@ -80,7 +81,7 @@ struct Unk_027e0bb8_9C_18 {
 
 struct Unk_027e0bb8_9C : virtual RefCounted {
     u8 unk_04[0x14];
-    Unk_027e0bb8_9C_18* unk_18;
+    VisualShader* unk_18;
 };
 
 struct Unk_02005a3c {
@@ -156,7 +157,7 @@ static inline Unk_02126ee4_Entry* getPiece(void* table, u32 id) {
 }
 extern "C" {
 s32 raceTrackIndexOf(RaceTrack* p, TrackPiece* elem);
-void func_ov002_02120bf4(TrackScene* p, VecFx32* a, VecFx32* b);
+void trackSceneSetStartPoint(TrackScene* p, VecFx32* a, VecFx32* b);
 void hudTimerStart(void* p);
 void hudTimerSetCountUp(void* p);
 void hudTimerReset(void* p);
@@ -311,7 +312,7 @@ void RaceState::restart(BOOL arg) {
         }
     } else {
         raceTrackSetCurrentPiece(p598, respawnCheckpoint, 0, 0);
-        func_ov002_02120bf4(trackScene, &respawnPosition, &respawnDirection);
+        trackSceneSetStartPoint(trackScene, &respawnPosition, &respawnDirection);
         playerManagerGetLocalPlayer(p0bb4)->reset();
         playerManagerStartAll(p0bb4);
     }
@@ -542,6 +543,6 @@ void RaceState::setRespawnPoint(const VecFx32* src, int rot, TrackPiece* elem) {
     respawnPosition = v24;
     respawnDirection = v30;
     respawnCheckpoint = raceTrackIndexOf(raceTrack, elem);
-    func_ov002_02120bf4(trackScene, &v24, &v30);
+    trackSceneSetStartPoint(trackScene, &v24, &v30);
 }
 

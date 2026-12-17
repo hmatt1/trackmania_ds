@@ -48,7 +48,7 @@ s32 getChallengeCount(s32 a, s32 mode);
 void getChallengeName(char* buf, int size, s32 a, s32 mode, int i, s32 c);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
-void func_ov003_02111908(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* p);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
 Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
@@ -172,7 +172,7 @@ void MultiplayerChallengeSelectScreen::updateScreen(int arg) {
         goTo(prevScreen, 0, 0, 0, 1);
         break;
     }
-    func_ov003_02111908(this);
+    frontEndCyclePalette(this);
 }
 
 void MultiplayerChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {

@@ -7,9 +7,9 @@
 // car's matrix (matrix) and the wheels' matrices the physics hand it (PlayerCarView::setWheel/setHubMatrix,
 // main's name for this class). The object starts at 0x0210bdfc: 0x0210bddc and 0x0210bdec are virtual base thunks of
 // the object before (its vtable slots 0x0212d0cc/0x0212d0d0). It ends with the destructor of the car's material
-// Unk_027e0bb8_9C_18 (ARM, the class's key function; src/unk_ov002_02120bf4.cpp makes one too) and its thunks.
+// VisualShader (ARM, the class's key function; src/unk_ov002_02120bf4.cpp makes one too) and its thunks.
 // The ARM functions come in the reverse of their order here, then the Thumb counted pointers' destructors, the
-// destructor, the constructor with the copies of the arrays' constructors, then Unk_027e0bb8_9C_18's destructors.
+// destructor, the constructor with the copies of the arrays' constructors, then VisualShader's destructors.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro.h>
 #include <stdio.h>
@@ -110,7 +110,7 @@ extern PlayerManager* playerManager;
 extern TrackScene* trackScene;
 extern RaceTrack* raceTrack;
 extern Unk_ov002_0210bddc_Save* saveTables;
-extern ObjectPool data_020ff974;
+extern ObjectPool visualShaderPool;
 
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 s32 raceTrackGetFollowedPlayer(RaceTrack* p);
@@ -215,7 +215,8 @@ struct RefPtr<EditorGridOverlay> {
 };
 
 // The car's material (src/unk_ov002_02120bf4.cpp makes one too); its destructor is this unit's.
-struct Unk_027e0bb8_9C_18 : virtual RefCounted {
+// EVIDENCE: see src/unk_ov002_02120bf4.cpp (blocks of the "elVisualShader" pool). Was Unk_027e0bb8_9C_18.
+struct VisualShader : virtual RefCounted {
     s8 unk_04;
     s8 unk_05;
     s8 unk_06;
@@ -240,7 +241,7 @@ struct Unk_027e0bb8_9C_18 : virtual RefCounted {
     u16 unk_3E;
     u32 unk_40;
 
-    Unk_027e0bb8_9C_18()
+    VisualShader()
         : unk_08(0),
           unk_0C(FX32_ONE),
           unk_10(FX32_ONE),
@@ -256,15 +257,15 @@ struct Unk_027e0bb8_9C_18 : virtual RefCounted {
         unk_04 = unk_05 = unk_06 = unk_07 = 0;
         unk_28 = unk_29 = unk_2A = unk_2B = -1;
     }
-    virtual ~Unk_027e0bb8_9C_18();
+    virtual ~VisualShader();
 
-    static void* operator new(size_t size) { return poolAlloc(&data_020ff974, size, size); }
-    static void operator delete(void* p, size_t size) { poolFree(&data_020ff974, p, size, size); }
+    static void* operator new(size_t size) { return poolAlloc(&visualShaderPool, size, size); }
+    static void operator delete(void* p, size_t size) { poolFree(&visualShaderPool, p, size, size); }
 };
 
 // REVISIT: Visual3d's unk_18 holds the material.
-static inline RefPtr<Unk_027e0bb8_9C_18>& matOf(Visual3d* v) {
-    return *(RefPtr<Unk_027e0bb8_9C_18>*)&v->unk_18;
+static inline RefPtr<VisualShader>& matOf(Visual3d* v) {
+    return *(RefPtr<VisualShader>*)&v->unk_18;
 }
 
 // ---- the car ----
@@ -383,7 +384,7 @@ static inline int Unk_radToIdx(fx32 rad) {
 // ---- the unit ----
 
 #include <nitro/code32.h>
-Unk_027e0bb8_9C_18::~Unk_027e0bb8_9C_18() {}
+VisualShader::~VisualShader() {}
 #include <nitro/codereset.h>
 
 // As src/unk_ov002_02120bf4.cpp's setParticleSys.
@@ -488,7 +489,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     body->unk_86_5 = 1;
     setModel(body, lodModels[0]);
     // REVISIT: Visual3d's unk_18 holds the material; the counted pointer's code is the same for either type.
-    setMat(body, (Visual*)new Unk_027e0bb8_9C_18());
+    setMat(body, (Visual*)new VisualShader());
     matOf(body)->unk_04 = 0;
     matOf(body)->unk_05 = 0;
     matOf(body)->unk_06 = 0;
@@ -677,7 +678,7 @@ PlayerCar::~PlayerCar() {
 //   LocalPlayer's update passes (unk_C1 and a forward gear) or (unk_C0 and reverse): perhaps the brake lights, but
 //   the two player bytes are not named.
 void func_ov002_0210cbcc(PlayerCar* car, BOOL on) {
-    Unk_027e0bb8_9C_18* m = matOf(car->body);
+    VisualShader* m = matOf(car->body);
     car->unk_294 = on;
     if (on) {
         m->unk_04 += 3;
@@ -695,7 +696,7 @@ void func_ov002_0210cbcc(PlayerCar* car, BOOL on) {
 // EVIDENCE: LocalPlayer's update calls it with (gear < 0) every frame (the network player with a flag of its
 //   state): steps the body material's unk_05 up by 3 to 24 when on, down to 0 when off. Was func_ov002_0210cb80.
 void playerCarSetReverseLights(PlayerCar* car, BOOL on) {
-    Unk_027e0bb8_9C_18* m = matOf(car->body);
+    VisualShader* m = matOf(car->body);
     car->unk_295 = on;
     if (on) {
         m->unk_05 += 3;

@@ -1,7 +1,7 @@
 // 0x020578f0..0x02058368 (.text), 0x020de210..0x020de268 (.data), 0x01ff9950..0x01ff99c0 (.itcm): one translation unit,
 // Thumb.
 //
-// The layers' functions (Layer, src/unk_0203df5c.h): the constructor (the layer enters data_020f5724's list
+// The layers' functions (Layer, src/unk_0203df5c.h): the constructor (the layer enters layerList's list
 // and reserves room for b elements), the destructor, adding and removing an element, the elements' array and
 // count, and sorting them by their unk_08 (all at once, or one odd-even round a call in ITCM). The object's functions come in the reverse of their order here, then the
 // copies of the element vector's code and the virtual base thunks.
@@ -13,24 +13,24 @@
 #include "unk_020dd5b8.h"
 #include "unk_020f5724.h"
 
-extern "C" Unk_020f5724* data_020f5724;
+extern "C" LayerList* layerList;
 
-static inline Unk_020f5724* getUnk_020f5724() {
-    if (data_020f5724 == 0) {
-        data_020f5724 = new Unk_020f5724();
+static inline LayerList* getLayerList() {
+    if (layerList == 0) {
+        layerList = new LayerList();
     }
-    return data_020f5724;
+    return layerList;
 }
 
 Layer::Layer(const NameId<LayerNames>&, int a, u32 b)
     : unk_10(a), viewportX1(0), viewportY1(0), viewportX2(255), viewportY2(191), unk_24(0), unk_2C(1) {
-    getUnk_020f5724()->func_020583c8(this);
+    getLayerList()->add(this);
     elements.reserve(b);
 }
 
 Layer::~Layer() {
     elements.clear();
-    getUnk_020f5724()->func_02058368(this);
+    getLayerList()->remove(this);
 }
 
 // EVIDENCE: appends e to elements unless it is there already; TrackScene adds its sky, ground particles and backdrop

@@ -29,7 +29,7 @@
 #include "unk_020ffc44.h"
 
 extern "C" void func_020052c8(void);
-extern "C" void func_020772d8(void);
+extern "C" void initMainHeap(void);
 extern "C" void createOwnerInfo(void);
 
 // REVISIT: stand-ins for four classes whose headers (unk_02046e5c.h, unk_0203df5c.h, unk_0208a960.h,
@@ -183,14 +183,14 @@ struct WirelessLayer : WirelessLayerBase {
 void createWirelessLayer();
 WirelessLayer* getWirelessLayer();
 
-// Other objects' singletons and globals (all in .bss gaps but data_020ffc4c, data_020fc1b0). buildNameObject,
+// Other objects' singletons and globals (all in .bss gaps but data_020ffc4c, polledTaskList). buildNameObject,
 // graphicsManagerObject, soundSystemObject and worldSoundsObject: see their definitions.
 extern BuildName* buildNameObject;
 extern "C" GraphicsManager* graphicsManagerObject;
 extern PadTouchInput* padTouchInput;
 extern CardBackup* cardBackupObject;
 extern "C" Unk_02091c98* data_020ffc4c;
-extern "C" Unk_020fc1b0* data_020fc1b0;
+extern "C" PolledTaskList* polledTaskList;
 extern SoundSystem* soundSystemObject;
 extern WorldSounds* worldSoundsObject;
 
@@ -218,11 +218,11 @@ static inline CardBackup* getCardBackup() {
     return cardBackupObject;
 }
 
-static inline Unk_020fc1b0* Unk_020fc1b0_get() {
-    if (data_020fc1b0 == 0) {
-        data_020fc1b0 = new Unk_020fc1b0();
+static inline PolledTaskList* getPolledTaskList() {
+    if (polledTaskList == 0) {
+        polledTaskList = new PolledTaskList();
     }
-    return data_020fc1b0;
+    return polledTaskList;
 }
 
 // The definitions are in the order the size sort turns into the ROM's (0x027e0484 upwards; see
@@ -316,7 +316,7 @@ void NitroMain(void) {
     GX_SetDefaultDMA(3);
     (void)GX_VBlankIntr(TRUE);
 
-    func_020772d8();
+    initMainHeap();
     createOwnerInfo();
     FileSystem::create();
     if (Application::getInstance()->getArchive()) {
@@ -353,7 +353,7 @@ void NitroMain(void) {
     if (uiFactory == 0) {
         uiFactory = new UiFactory();
     }
-    Unk_020fc1b0_get();
+    getPolledTaskList();
     Application::getInstance()->start();
 
     BOOL on = TRUE;
@@ -392,7 +392,7 @@ void NitroMain(void) {
             getWirelessLayer()->update();
             func_0208a060(data_020ffadc);
         }
-        Unk_020fc1b0_get()->func_0207beb0();
+        getPolledTaskList()->pollAll();
         fileSystem->wakeLoader();
         graphicsManagerObject->drawFrame();
         func_0208a060(data_020ffadc);

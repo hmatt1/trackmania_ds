@@ -16,7 +16,7 @@
 extern "C" void* NNS_G3dGetAnmByIdx(const void* pRes, u32 idx);
 
 // The file system (src/unk_020f5720.h), made by FileSystem::create (src/unk_02075508.cpp).
-// REVISIT: owner picked, not shown: it has to come before src/unk_02058368.cpp's data_020f5724; of the units the link
+// REVISIT: owner picked, not shown: it has to come before src/unk_02058368.cpp's layerList; of the units the link
 // order allows, this one and src/unk_020562b4.cpp use it (their load slots), and this one comes first.
 extern "C" {
 FileSystem* fileSystem;
@@ -30,11 +30,11 @@ struct Animation : FileResource<AnimNames> {
 
     Animation() : unk_14(0), unk_18(0) {}
     virtual ~Animation();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
+    virtual void onFirstUser();
+    virtual void onLastUser();
+    virtual void onLoaded();
     virtual BOOL load(const char* name);
-    virtual void vf10();
+    virtual void freeFileData();
 };
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
@@ -45,10 +45,10 @@ template <class Tag>
 void FileResource<Tag>::vf0() {}
 
 template <class Tag>
-BOOL FileResource<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::poll() { return TRUE; }
 
 template <class Tag>
-BOOL FileResource<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::isLoading() { return loading; }
 
 Animation::~Animation() {
     delete[] unk_18;
@@ -58,11 +58,11 @@ Animation::~Animation() {
 RefPtr<Resource<AnimNames> > AnimTable::create(const NameId<AnimNames>& k, BOOL) {
     RefPtr<Animation> p = new Animation();
     BOOL ok = p->load(const_cast<NameId<AnimNames>&>(k).c_str());
-    p->unk_10 = 0;
+    p->loading = 0;
     if (ok) {
         Animation* o = p.ptr;
         o->loaded = 1;
-        o->vf4();
+        o->onLoaded();
     }
     return p.ptr;
 }
@@ -95,7 +95,7 @@ BOOL Animation::load(const char* name) {
     return FALSE;
 }
 
-void Animation::vf10() {}
-void Animation::vf4() {}
-void Animation::vf3() {}
-void Animation::vf2() {}
+void Animation::freeFileData() {}
+void Animation::onLoaded() {}
+void Animation::onLastUser() {}
+void Animation::onFirstUser() {}

@@ -6,7 +6,7 @@
 // main module's MenuScreen (src/unk_020b8b00.cpp): the two menus (unk_40, unk_44) made in vf3 (or in vf2 when they
 // are kept, unk_21) and filled by vf8, the back button (makeBackButton), the top and bottom backgrounds through
 // the cross-fader (backgroundFader), the fades and the choice of the next screen (vf13, then vf4 once the fades are
-// done), the top backgrounds' cycle (vf14), the palette cycle (func_ov003_02111908) and the three counts
+// done), the top backgrounds' cycle (vf14), the palette cycle (frontEndCyclePalette) and the three counts
 // (drawMedalCounts). The object starts with the copies of the class's inline virtual functions (vf7..vf12, ARM;
 // the link keeps vf7's, the others are earlier objects'), then its functions in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_02111904_notes.md. Names are placeholders except where the code shows what a thing
@@ -63,13 +63,13 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
 void makeBackButton(FrontEndScreen* p);
-void func_ov003_02111908(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* p);
 void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
 
-// The colours func_ov003_02111908 cycles through (.rodata 0x0212189c), as the main module's 0x020db554.
+// The colours frontEndCyclePalette cycles through (.rodata 0x0212189c), as the main module's 0x020db554.
 static const u16 data_ov003_0212189c[16] = {0x7c00, 0x7c80, 0x7d00, 0x7d80, 0x7e00, 0x7e80, 0x7f00, 0x7f80,
                                             0x7fe0, 0x7f80, 0x7f00, 0x7e80, 0x7e00, 0x7d80, 0x7d00, 0x7c80};
 
@@ -360,7 +360,9 @@ void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Un
 
 // Every fourth call steps the cycle (unk_54, 0..15) and writes three of its colours to the sub screen's OBJ palette
 // (as the main module's cyclePalette, which can also choose the main screen's).
-void func_ov003_02111908(FrontEndScreen* p) {
+// EVIDENCE: the overlay's copy of cyclePalette (src/unk_020b8b00.cpp) on the sub screen's OBJ palette; the front-end
+//   screens call it each frame. Was func_ov003_02111908.
+void frontEndCyclePalette(FrontEndScreen* p) {
     p->unk_50++;
     if (p->unk_50 >= 4) {
         p->unk_54++;

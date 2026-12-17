@@ -30,10 +30,10 @@
 
 // src/unk_0209d598.cpp.
 struct RecordingManager {
-    std::vector<Unk_Ptr<CarRecording> > unk_00;
-    u8* unk_0C;
-    Unk_Ptr<CarRecording> unk_10;
-    Unk_Ptr<CarRecording> unk_14;
+    std::vector<Unk_Ptr<CarRecording> > recordings;
+    u8* sharedBuffer;
+    Unk_Ptr<CarRecording> currentRecording;
+    Unk_Ptr<CarRecording> lastRecording;
 
     void startRecordingIn(int a, int b);
     void stopRecording(BOOL keep, BOOL b);
@@ -257,7 +257,7 @@ void HotSeatRace::enter(int arg) {
         records.clear();
         records.resize(s->playerCount);
         ghosts->startRecordingIn((int)ghostBuffers[currentPlayer], ghostBufferSize);
-        ghosts->unk_10.ptr->unk_B8 = 0;
+        ghosts->currentRecording.ptr->unk_B8 = 0;
         timeLimit = s->timeLimit;
         triesLimit = s->tries;
         byTime = s->mode == 4;
@@ -337,7 +337,7 @@ void HotSeatRace::enter(int arg) {
         playerCarSetSkin(playerManagerGetLocalPlayer(playerManager)->unk_4C, name);
         ghosts->startRecordingIn((int)ghostBuffers[currentPlayer], ghostBufferSize);
         int k = 0;
-        ghosts->unk_10.ptr->unk_B8 = 0;
+        ghosts->currentRecording.ptr->unk_B8 = 0;
         std::vector<HotSeatTimeEntry> order;
         for (int i = 0; i < records.size(); i++) {
             order.push_back(HotSeatTimeEntry(i, records[i].bestTime));
@@ -510,7 +510,7 @@ void HotSeatRace::update(int arg) {
         waitFrames++;
         if (!((u8*)race)[0xa8] && waitFrames > 0x78) {
             if (newBest) {
-                records[currentPlayer].bestGhost = recordingManager->unk_10.ptr;
+                records[currentPlayer].bestGhost = recordingManager->currentRecording.ptr;
             }
             CarRecording* g = records[currentPlayer].bestGhost.ptr;
             if (g != 0) {

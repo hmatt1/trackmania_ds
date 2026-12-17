@@ -17,7 +17,7 @@
 
 extern "C" u32 stringLength(const char* s);
 extern "C" void toUpperLatin1(char* s);
-extern "C" OSHeapHandle data_020fc0c0;
+extern "C" OSHeapHandle mainHeap;
 
 #include "unk_020f35ec.h"
 
@@ -1169,7 +1169,7 @@ static void parentEndCallback(void* arg) {
     p->rejoinParent = 0;
     p->unk_DC4 = 0;
     if (p->mpBuffer != 0) {
-        OS_FreeToHeap(OS_ARENA_MAIN, data_020fc0c0, p->mpBuffer);
+        OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, p->mpBuffer);
         p->recvBuffer = 0;
         p->sendBuffer = p->recvBuffer;
         p->mpBuffer = (void*)p->sendBuffer;
@@ -1259,7 +1259,7 @@ void WirelessLayer::onStartParent(WMStartParentCallback* cb) {
             u16 send = WM_GetMPSendBufferSize();
             u16 recv = WM_GetMPReceiveBufferSize();
             if (mpBuffer != 0) {
-                OS_FreeToHeap(OS_ARENA_MAIN, data_020fc0c0, mpBuffer);
+                OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, mpBuffer);
                 recvBuffer = 0;
                 sendBuffer = recvBuffer;
                 mpBuffer = (void*)sendBuffer;
@@ -1269,7 +1269,7 @@ void WirelessLayer::onStartParent(WMStartParentCallback* cb) {
             // other arguments, as in the ROM (a single expression or a one-use local is evaluated with them).
             u32 r = recv;
             r = (r + 0x3f) & ~0x3f;
-            mpBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, data_020fc0c0, s + (r + 0x20));
+            mpBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, mainHeap, s + (r + 0x20));
             sendBuffer = ((u32)mpBuffer + 0x1f) & ~0x1f;
             recvBuffer = sendBuffer + s;
             if (WM_StartMPEx(parentStartMPCallback, (u16*)recvBuffer, recv, (u16*)sendBuffer, send, 1, 0, FALSE, FALSE,
@@ -1415,7 +1415,7 @@ void WirelessLayer::endParent() {
         rejoinParent = 0;
         unk_DC4 = 0;
         if (mpBuffer != 0) {
-            OS_FreeToHeap(OS_ARENA_MAIN, data_020fc0c0, mpBuffer);
+            OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, mpBuffer);
             recvBuffer = 0;
             sendBuffer = recvBuffer;
             mpBuffer = (void*)sendBuffer;
@@ -1473,7 +1473,7 @@ void WirelessLayer::initializeParent() {
         rejoinParent = 0;
         unk_DC4 = 0;
         if (mpBuffer != 0) {
-            OS_FreeToHeap(OS_ARENA_MAIN, data_020fc0c0, mpBuffer);
+            OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, mpBuffer);
             recvBuffer = 0;
             sendBuffer = recvBuffer;
             mpBuffer = (void*)sendBuffer;
@@ -1692,7 +1692,7 @@ void WirelessLayer::updateChild() {
             rejoinParent = 0;
             unk_DC4 = 0;
             if (mpBuffer != 0) {
-                OS_FreeToHeap(OS_ARENA_MAIN, data_020fc0c0, mpBuffer);
+                OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, mpBuffer);
                 recvBuffer = 0;
                 sendBuffer = recvBuffer;
                 mpBuffer = (void*)sendBuffer;
@@ -1786,7 +1786,7 @@ static void childEndCallback(void* arg) {
     p->rejoinParent = 0;
     p->unk_DC4 = 0;
     if (p->mpBuffer != 0) {
-        OS_FreeToHeap(OS_ARENA_MAIN, data_020fc0c0, p->mpBuffer);
+        OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, p->mpBuffer);
         p->recvBuffer = 0;
         p->sendBuffer = p->recvBuffer;
         p->mpBuffer = (void*)p->sendBuffer;
@@ -1903,7 +1903,7 @@ void WirelessLayer::onStartConnect(WMStartConnectCallback* cb) {
             u16 send = WM_GetMPSendBufferSize();
             u16 recv = WM_GetMPReceiveBufferSize();
             if (mpBuffer != 0) {
-                OS_FreeToHeap(OS_ARENA_MAIN, data_020fc0c0, mpBuffer);
+                OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, mpBuffer);
                 recvBuffer = 0;
                 sendBuffer = recvBuffer;
                 mpBuffer = (void*)sendBuffer;
@@ -1913,7 +1913,7 @@ void WirelessLayer::onStartConnect(WMStartConnectCallback* cb) {
             // other arguments, as in the ROM (a single expression or a one-use local is evaluated with them).
             u32 r = recv;
             r = (r + 0x3f) & ~0x3f;
-            mpBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, data_020fc0c0, s + (r + 0x20));
+            mpBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, mainHeap, s + (r + 0x20));
             sendBuffer = ((u32)mpBuffer + 0x1f) & ~0x1f;
             recvBuffer = sendBuffer + s;
             if (WM_StartMPEx(childStartMPCallback, (u16*)recvBuffer, recv, (u16*)sendBuffer, send, 1, 0, FALSE, FALSE,
@@ -2040,7 +2040,7 @@ void WirelessLayer::endChild() {
         rejoinParent = 0;
         unk_DC4 = 0;
         if (mpBuffer != 0) {
-            OS_FreeToHeap(OS_ARENA_MAIN, data_020fc0c0, mpBuffer);
+            OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, mpBuffer);
             recvBuffer = 0;
             sendBuffer = recvBuffer;
             mpBuffer = (void*)sendBuffer;
@@ -2567,7 +2567,7 @@ void WirelessLayer::rejoinDownloadParent() {
         rejoinParent = 0;
         unk_DC4 = 0;
         if (mpBuffer != 0) {
-            OS_FreeToHeap(OS_ARENA_MAIN, data_020fc0c0, mpBuffer);
+            OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, mpBuffer);
             recvBuffer = 0;
             sendBuffer = recvBuffer;
             mpBuffer = (void*)sendBuffer;

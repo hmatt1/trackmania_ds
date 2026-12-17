@@ -605,7 +605,7 @@ void Visual3dContext::loadModelSlot(u32 i) {
             hasMaterialHandlers = 1;
         }
         nodeCount = m->unk_20->info.numNode;
-    } else if (h.p.ptr == 0 || !h.p.ptr->vf6()) {
+    } else if (h.p.ptr == 0 || !h.p.ptr->isLoading()) {
         e.failed = 1;
     }
 }
@@ -664,6 +664,9 @@ void Visual3dContext::removeAnimations() {
 
 extern "C" {
 RefPtr<Visual3dAnimSet> func_0203cfe0(Visual3d* v);
+// NOTE: the game's NNS_G3dDraw (src/vendor/nns_g3d/src/sbc_tm.c): culls a sphere (center, radius) against the
+//   camera (returns 1 without drawing), then draws ro with the visual's matrix and scale. Kept as func_01ffd518: it
+//   is defined in the vendor file, which is not edited.
 int func_01ffd518(NNSG3dRenderObj* ro, u32 camera, Visual3d* v, VecFx32* center, fx32 radius, BOOL a);
 void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 void NNS_G3dAnmObjEnableID(NNSG3dAnmObj* pAnmObj, int id);
@@ -757,7 +760,7 @@ void Visual3dContext::addAnimations() {
     if (m == 0) {
         return;
     }
-    if (m != 0 && m->vf6()) {
+    if (m != 0 && m->isLoading()) {
         return;
     }
     u32 n = animSet->anims.size();

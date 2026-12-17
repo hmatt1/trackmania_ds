@@ -1,6 +1,6 @@
 // Tables of named, counted entries, one per tag type, and counted ids into them.
 //
-// NameTable<T> is a table (a singleton, created on first use) of entries with a name (Unk_02080fc4) and a
+// NameTable<T> is a table (a singleton, created on first use) of entries with a name (PooledString) and a
 // count; NameId<T> holds an id into it (-1: none), counting the entry up while it does. Ten tag types use
 // them (src/unk_02043858.cpp has their functions). The tags were named after their table's s_instance; those
 // with a known kind of name are named after it (their EVIDENCE comments keep the address).
@@ -13,24 +13,35 @@
 #include <string>
 #include <vector>
 
-// A name kept in a pool (data_020fc3e0, 0x4000 bytes made on first use); unk_00 is its offset there, 0 for none
+// A name kept in a pool (stringPool, 0x4000 bytes made on first use); offset is its offset there, 0 for none
 // (src/unk_02080cf4.cpp has the functions).
-extern char* data_020fc3e0;
+// EVIDENCE: a string copied into a block of the shared pool stringPool (allocate/useBlock strcpy it there, free gives
+//   the block back); the unit right after its pool's (src/unk_020fc3f0.cpp) makes an ObjectPool named
+//   "elPooledString", the el prefix dropped as for Visual3d. Was Unk_02080fc4.
+// EVIDENCE: stringPool: the 0x4000 bytes the strings' blocks are cut from. Was data_020fc3e0.
+extern char* stringPool;
 
-struct Unk_02080fc4 {
-    u32 unk_00;
+struct PooledString {
+    u32 offset;  // EVIDENCE: where its block starts in stringPool (the name at +4); 0 for none. Was unk_00.
 
-    Unk_02080fc4();
-    Unk_02080fc4(const Unk_02080fc4& other);
-    ~Unk_02080fc4();
-    Unk_02080fc4& operator=(const Unk_02080fc4& other);
-    Unk_02080fc4& func_02080f4c(const char* str);
-    void func_02080cf4();
-    void func_02080dd8(u32* b, const char* str, u32 need);
-    void func_02080e9c(const char* str);
-    const char* c_str() const { return data_020fc3e0 + unk_00 + 4; }
+    PooledString();
+    PooledString(const PooledString& other);
+    ~PooledString();
+    PooledString& operator=(const PooledString& other);
+    // EVIDENCE: frees the string it holds, then allocate(str); returns *this. Was func_02080f4c.
+    PooledString& assign(const char* str);
+    // EVIDENCE: marks its block free, joins it with free neighbours and clears offset. Was func_02080cf4.
+    void free();
+    // EVIDENCE: takes block b for str (need bytes), copies str in and splits off the rest as a free block. Was
+    //   func_02080dd8.
+    void useBlock(u32* b, const char* str, u32 need);
+    // EVIDENCE: finds the first free block of strlen(str) + 5 bytes (rounded to 8) and calls useBlock; offset 0 for
+    //   "". Was func_02080e9c.
+    void allocate(const char* str);
+    const char* c_str() const { return stringPool + offset + 4; }
     // The name's length (0x0204d244 is a copy).
-    int func_0204d244() const { return strlen(data_020fc3e0 + unk_00 + 4); }
+    // EVIDENCE: strlen of the name. Was func_0204d244.
+    int length() const { return strlen(stringPool + offset + 4); }
 };
 
 // addRef is ARM code in the ROM (0x02006768); the constructor is Thumb (0x020449a4).
@@ -38,7 +49,7 @@ struct Unk_02080fc4 {
 // EVIDENCE: NameTable's entries: a name and the count of the NameIds that hold it (addRef; remove frees the entry at
 //   0). Was Unk_02006a40_Elem.
 struct NameTableEntry {
-    Unk_02080fc4 unk_00;
+    PooledString name;  // EVIDENCE: the entry's name (find strcmp's it, c_str returns it). Was unk_00.
     s32 refCount;
 
     NameTableEntry();
@@ -48,61 +59,63 @@ struct NameTableEntry {
 
 inline NameTableEntry::NameTableEntry() : refCount(0) {}
 
-// unk_00: id -> slot, unk_0C: slot -> id, unk_18: free ids, unk_24: the entries by slot; unk_30 entries,
-// unk_32 the most there have been, unk_34 ids handed out.
-struct Unk_02006a40 {
-    std::vector<s16> unk_00;
-    std::vector<s16> unk_0C;
-    std::vector<s16> unk_18;
-    std::vector<NameTableEntry> unk_24;
-    s16 unk_30;
-    s16 unk_32;
-    s16 unk_34;
+// slotOfId: id -> slot, idOfSlot: slot -> id, freeIds: free ids, entries: the entries by slot; count entries,
+// maxCount the most there have been, nextId ids handed out.
+// EVIDENCE: NameTable's storage of its entries: add takes a free id (or the next) and the next slot, remove moves the
+//   last entry into the freed slot and keeps the id; find walks entries. Was Unk_02006a40.
+struct NameTableStorage {
+    std::vector<s16> slotOfId;  // EVIDENCE: add sets [id] = slot; getElem reads the entry through it. Was unk_00.
+    std::vector<s16> idOfSlot;  // EVIDENCE: add sets [slot] = id; find returns [i] for the entry it matched. Was unk_0C.
+    std::vector<s16> freeIds;  // EVIDENCE: remove pushes the id; add pops one before handing out a new id. Was unk_18.
+    std::vector<NameTableEntry> entries;  // EVIDENCE: the entries by slot (getElem, find). Was unk_24.
+    s16 count;     // EVIDENCE: entries in use: add ++, remove --, find's loop bound. Was unk_30.
+    s16 maxCount;  // EVIDENCE: the highest count there has been (add). Was unk_32.
+    s16 nextId;    // EVIDENCE: the next new id when freeIds is empty (add). Was unk_34.
 
-    Unk_02006a40() : unk_30(0), unk_32(0), unk_34(0) {}
-    NameTableEntry* getElem(int index) { return &unk_24[unk_00[index]]; }
+    NameTableStorage() : count(0), maxCount(0), nextId(0) {}
+    NameTableEntry* getElem(int index) { return &entries[slotOfId[index]]; }
     void reserve(u32 n);
 
     // NameTable<T>::remove's and add's work (inlined into them).
     void remove(int id) {
-        s16 slot = unk_00.at(id);
-        unk_30--;
-        if (slot != unk_30) {
-            s16 other = unk_0C.at(unk_30);
-            unk_24.at(slot) = unk_24.at(unk_30);
-            unk_00.at(other) = slot;
-            unk_0C.at(slot) = other;
+        s16 slot = slotOfId.at(id);
+        count--;
+        if (slot != count) {
+            s16 other = idOfSlot.at(count);
+            entries.at(slot) = entries.at(count);
+            slotOfId.at(other) = slot;
+            idOfSlot.at(slot) = other;
         }
-        unk_24.at(unk_30) = NameTableEntry();
-        unk_18.push_back(id);
+        entries.at(count) = NameTableEntry();
+        freeIds.push_back(id);
     }
     // Its two -1 temporaries are data of every object that reads this header; a file whose object in the ROM has
     // none defines UNK_020069B8_NO_FUNC_02044DB4 first (src/unk_0205d438.cpp).
 #ifndef UNK_020069B8_NO_FUNC_02044DB4
     int add() {
-        s16 slot = unk_30++;
-        if (unk_30 > unk_32) {
-            unk_32 = unk_30;
+        s16 slot = count++;
+        if (count > maxCount) {
+            maxCount = count;
         }
-        if (slot >= (int)unk_24.size()) {
-            unk_00.capacity();
+        if (slot >= (int)entries.size()) {
+            slotOfId.capacity();
             u32 n = (slot + 8) & ~7;
-            unk_24.resize(n);
-            unk_0C.resize(n, -1);
+            entries.resize(n);
+            idOfSlot.resize(n, -1);
         }
         int id;
-        if (unk_18.size() != 0) {
-            id = unk_18.back();
-            unk_18.pop_back();
+        if (freeIds.size() != 0) {
+            id = freeIds.back();
+            freeIds.pop_back();
         } else {
-            id = unk_34++;
-            if (id >= (int)unk_00.size()) {
-                unk_00.capacity();
-                unk_00.resize((id + 8) & ~7, -1);
+            id = nextId++;
+            if (id >= (int)slotOfId.size()) {
+                slotOfId.capacity();
+                slotOfId.resize((id + 8) & ~7, -1);
             }
         }
-        unk_00.at(id) = slot;
-        unk_0C.at(slot) = id;
+        slotOfId.at(id) = slot;
+        idOfSlot.at(slot) = id;
         return id;
     }
 #endif
@@ -110,11 +123,11 @@ struct Unk_02006a40 {
 
 // ARM code in the ROM (0x0203f460, in src/unk_0203df5c.cpp's object).
 #include <nitro/code32.h>
-inline void Unk_02006a40::reserve(u32 n) {
-    unk_00.reserve(n);
-    unk_18.reserve(n);
-    unk_0C.reserve(n);
-    unk_24.reserve(n);
+inline void NameTableStorage::reserve(u32 n) {
+    slotOfId.reserve(n);
+    freeIds.reserve(n);
+    idOfSlot.reserve(n);
+    entries.reserve(n);
 }
 #include <nitro/codereset.h>
 
@@ -124,6 +137,7 @@ inline void Unk_02006a40::reserve(u32 n) {
 template <class T>
 struct NameTable {
     // Per tag (each tag's getInstance copy in src/unk_0203df5c.cpp calls its own copies of their constructors).
+    // NOTE: Unk_02006a70 is set as NormalizeOptions is (0, 1, 0x5c) but nothing reads it; kept as a placeholder.
     struct Unk_02006a70 {
         u8 unk_00;
         u8 unk_01;
@@ -135,21 +149,22 @@ struct NameTable {
         }
     };
 
-    // Unk_02006a30's unk_00: 0 makes names lower case; unk_01: '/' and '\\' in names become unk_02.
-    struct Unk_02006a30 {
-        u8 unk_00;
-        u8 unk_01;
-        s8 unk_02;
-        Unk_02006a30() {
-            unk_00 = 0;
-            unk_01 = 1;
-            unk_02 = 0x5c;
+    // NormalizeOptions's keepCase: 0 makes names lower case; mapSlashes: '/' and '\\' in names become slash.
+    // EVIDENCE: what normalize reads: keepCase 0 lower-cases A..Z, mapSlashes makes '/' and '\\' slash. Was Unk_02006a30.
+    struct NormalizeOptions {
+        u8 keepCase;    // EVIDENCE: normalize lower-cases when 0. Was unk_00.
+        u8 mapSlashes;  // EVIDENCE: normalize replaces '/' and '\\' when set. Was unk_01.
+        s8 slash;       // EVIDENCE: what normalize writes for '/' and '\\' ('\\'). Was unk_02.
+        NormalizeOptions() {
+            keepCase = 0;
+            mapSlashes = 1;
+            slash = 0x5c;
         }
     };
 
     Unk_02006a70 unk_00;
-    Unk_02006a40 unk_04;
-    Unk_02006a30 unk_3C;
+    NameTableStorage storage;  // EVIDENCE: its entries (NameTableStorage). Was unk_04.
+    NormalizeOptions options;  // EVIDENCE: normalize's settings. Was unk_3C.
 
     static NameTable* s_instance;
     static NameTable* getInstance() {
@@ -158,17 +173,18 @@ struct NameTable {
         }
         return s_instance;
     }
-    Unk_02006a40* getUnk04() { return &unk_04; }
+    // EVIDENCE: returns storage. Was getUnk04.
+    NameTableStorage* getStorage() { return &storage; }
     // src/unk_0203df5c.cpp calls this; inlined there, its three calls stay calls (README, src/unk_0203df5c.cpp).
-    static void reserve(u32 n) { getInstance()->getUnk04()->reserve(n); }
-    static NameTableEntry* lookup(int id) { return getInstance()->getUnk04()->getElem(id); }
+    static void reserve(u32 n) { getInstance()->getStorage()->reserve(n); }
+    static NameTableEntry* lookup(int id) { return getInstance()->getStorage()->getElem(id); }
 
     // The object has these in the reverse of their order here.
     // EVIDENCE: the id of the entry whose name strcmp's equal, -1 if none. Was func_02044ea4.
     static int find(const char* name);
     static int add(const char* name);   // EVIDENCE: a new entry (a free id) given the name. Was func_02044db4.
     static void remove(int id);         // EVIDENCE: frees the entry (release, at count 0). Was func_02044d1c.
-    // EVIDENCE: the name lower case, '/' and '\\' made unk_3C.unk_02 (NameId's constructor, assign). Was func_02044c4c.
+    // EVIDENCE: the name lower case, '/' and '\\' made options.slash (NameId's constructor, assign). Was func_02044c4c.
     static std::string normalize(const char* name);
 };
 
@@ -194,12 +210,12 @@ struct NameId {
     // The id names an entry with a name (0x02047380, 0x0204779c, 0x0204b774, 0x02047bb8 are copies).
     BOOL hasName() const {  // EVIDENCE: the entry's name is not empty. Was func_02047380.
         BOOL r = FALSE;
-        if (isValid() && M::lookup(id)->unk_00.func_0204d244() > 0) {
+        if (isValid() && M::lookup(id)->name.length() > 0) {
             r = TRUE;
         }
         return r;
     }
-    const char* c_str();  // EVIDENCE: the entry's name (Unk_02080fc4::c_str), NULL for none. Was func_020444e4.
+    const char* c_str();  // EVIDENCE: the entry's name (PooledString::c_str), NULL for none. Was func_020444e4.
     // Compares the ids (0x0205be40 and 0x0205c5a4 compare through these: written out, the compiler orders the loads
     // otherwise).
     bool operator==(const NameId& other) const { return id == other.id; }

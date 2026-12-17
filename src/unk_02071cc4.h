@@ -34,12 +34,12 @@ struct MapCharacters : FileResource<MapNames> {
 
     MapCharacters();
     virtual ~MapCharacters();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
+    virtual void onFirstUser();
+    virtual void onLastUser();
+    virtual void onLoaded();
     virtual BOOL load(const char* name);
-    virtual void vf10();
-    BOOL func_0207197c(void* data);
+    virtual void freeFileData();
+    BOOL loadFromMemory(void* data);
     void func_02071868(int s, int g);
     void func_02071898(int s, int a, int b);
 };

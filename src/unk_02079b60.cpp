@@ -27,11 +27,11 @@ struct SpriteCellBank : FileResource<SpriteNames> {
 
     SpriteCellBank() : unk_18(0), unk_1C(0) {}
     virtual ~SpriteCellBank();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
+    virtual void onFirstUser();
+    virtual void onLastUser();
+    virtual void onLoaded();
     virtual BOOL load(const char* name);
-    virtual void vf10();
+    virtual void freeFileData();
 };
 
 // REVISIT: the ROM materializes this test as 0/1 before it reads the size, as an inline BOOL function gives; probably
@@ -46,12 +46,12 @@ template <class Tag>
 void FileResource<Tag>::vf0() {}
 
 template <class Tag>
-BOOL FileResource<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::poll() { return TRUE; }
 
 template <class Tag>
-BOOL FileResource<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::isLoading() { return loading; }
 
-SpriteCellBank::~SpriteCellBank() { vf10(); }
+SpriteCellBank::~SpriteCellBank() { freeFileData(); }
 
 BOOL SpriteCellBank::load(const char* name) {
     char path[304];
@@ -87,16 +87,16 @@ BOOL SpriteCellBank::load(const char* name) {
 RefPtr<Resource<SpriteNames> > SpriteCellTable::create(const NameId<SpriteNames>& k, BOOL) {
     RefPtr<SpriteCellBank> p = new SpriteCellBank();
     BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(k).c_str());
-    p->unk_10 = 0;
+    p->loading = 0;
     if (ok) {
         SpriteCellBank* o = p.ptr;
         o->loaded = 1;
-        o->vf4();
+        o->onLoaded();
     }
     return p.ptr;
 }
 
-void SpriteCellBank::vf10() {
+void SpriteCellBank::freeFileData() {
     unk_18 = 0;
     if (unk_1C != 0) {
         delete[] unk_1C;
@@ -104,6 +104,6 @@ void SpriteCellBank::vf10() {
     }
 }
 
-void SpriteCellBank::vf4() {}
-void SpriteCellBank::vf3() {}
-void SpriteCellBank::vf2() {}
+void SpriteCellBank::onLoaded() {}
+void SpriteCellBank::onLastUser() {}
+void SpriteCellBank::onFirstUser() {}

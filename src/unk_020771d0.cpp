@@ -4,7 +4,7 @@
 // The game's allocation: operator new and delete and the allocators the libraries call (game_malloc, game_realloc
 // and game_free: the names are this project's, see windows/build_vendor_libs.py) on dlmalloc 2.8.3's heap
 // (src/vendor/dlmalloc, its own object), which grows by func_02077218 (its MORECORE: a block taken from the main
-// arena once), the main arena's heap (func_020772d8)
+// arena once), the main arena's heap (initMainHeap)
 // and data_020fc0cc, an object whose four virtual functions do little. The object's functions come in the
 // reverse of their order here.
 #include <nitro.h>
@@ -41,7 +41,7 @@ extern "C" Unk_020e061c* data_020ffc48;
 // REVISIT: defined in this order only for the ROM's .bss order (0x020fc0bc..0x020fc0d0). The compiler gives each
 // item a section of its own, and their order follows no simple rule of the definition order (the nitro.h inline's
 // unused vblank_count$N, dropped by the link, takes part too): this is the one order of the 720 that gives the ROM's,
-// found by compiling all of them. Whether any of them was static in the original is not known (data_020fc0c0 is
+// found by compiling all of them. Whether any of them was static in the original is not known (mainHeap is
 // used elsewhere).
 extern "C" {
 Unk_020e061c data_020fc0cc;
@@ -49,24 +49,26 @@ u32 data_020fc0c8;
 u8* data_020fc0c4;
 u32 data_020fc0d0;
 u32 data_020fc0bc;
-OSHeapHandle data_020fc0c0;  // the main arena's heap (src/unk_0206472c.cpp uses it)
+OSHeapHandle mainHeap;  // EVIDENCE: the main arena's heap (initMainHeap); src/unk_0206472c.cpp allocates from it. Was data_020fc0c0.
 }
 
 inline Unk_020e061c::Unk_020e061c() {
     data_020ffc48 = this;
 }
 
-extern "C" void func_020772d8(void) {
+// EVIDENCE: OS_InitAlloc and OS_CreateHeap over the main arena (32-byte aligned), made the current heap; NitroMain
+//   calls it at start. Was func_020772d8.
+extern "C" void initMainHeap(void) {
     void* lo = (void*)(((u32)OS_GetArenaLo(OS_ARENA_MAIN) + 0x1f) & ~0x1f);
     void* hi = (void*)((u32)OS_GetArenaHi(OS_ARENA_MAIN) & ~0x1f);
     data_020fc0c8 = (u32)hi - (u32)lo;
     lo = OS_InitAlloc(OS_ARENA_MAIN, lo, hi, 1);
     OS_SetArenaLo(OS_ARENA_MAIN, lo);
-    data_020fc0c0 = OS_CreateHeap(OS_ARENA_MAIN, lo, hi);
-    if (data_020fc0c0 < 0) {
+    mainHeap = OS_CreateHeap(OS_ARENA_MAIN, lo, hi);
+    if (mainHeap < 0) {
         OS_Terminate();
     }
-    data_020fc0c0 = OS_SetCurrentHeap(OS_ARENA_MAIN, data_020fc0c0);
+    mainHeap = OS_SetCurrentHeap(OS_ARENA_MAIN, mainHeap);
 }
 
 void Unk_020e061c::vf0() {}
@@ -89,7 +91,9 @@ struct Unk_0207d01c_Info {
 
 extern "C" Unk_0207d01c_Info dlmallinfo(void);
 
-extern "C" int func_02077294(void) {
+// EVIDENCE: data_020fc0d0 (the block MORECORE took) less dlmallinfo's in-use bytes; GraphicsManager::getFreeMemory
+//   returns it. Was func_02077294.
+extern "C" int heapFreeBytes(void) {
     Unk_0207d01c_Info a = dlmallinfo();
     return data_020fc0d0 - a.unk_1C;
 }
@@ -112,11 +116,13 @@ void operator delete[](void* p) {
     dlfree(p);
 }
 
+// NOTE: dlmalloc's MORECORE (src/vendor/dlmalloc/tm_dlconf.h names it): kept as func_02077218, as the vendor file is
+//   not edited.
 extern "C" void* func_02077218(u32 size) {
     u32 off = data_020fc0bc;
     if (data_020fc0c4 == 0) {
-        data_020fc0d0 = OS_GetMaxFreeSize(OS_ARENA_MAIN, data_020fc0c0) - 0x800;
-        data_020fc0c4 = (u8*)OS_AllocFromHeap(OS_ARENA_MAIN, data_020fc0c0, data_020fc0d0);
+        data_020fc0d0 = OS_GetMaxFreeSize(OS_ARENA_MAIN, mainHeap) - 0x800;
+        data_020fc0c4 = (u8*)OS_AllocFromHeap(OS_ARENA_MAIN, mainHeap, data_020fc0d0);
     }
     data_020fc0bc += size;
     return data_020fc0c4 + off;

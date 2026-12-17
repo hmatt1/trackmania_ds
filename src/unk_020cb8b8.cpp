@@ -380,7 +380,7 @@ u8 ProfileProgress::getPlatformBestRetries(int mode, u32 a, u32 b) {
     }
     TrackInfo r;
     savedTracks->getInfo(b, &r);
-    return r.unk_02;
+    return r.authorRetries;
 }
 
 // EVIDENCE: recordPlatformRetries: counts a finish of a platform track and keeps the fewest retries

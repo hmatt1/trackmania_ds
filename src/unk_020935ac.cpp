@@ -41,14 +41,14 @@ struct ModeSwitchState : GameState {
 
 // EVIDENCE: see src/unk_02042600.h. Was Unk_02093828::Unk_02093828.
 TrackInfo::TrackInfo()
-    : lapCount(1), unk_01(0), unk_02(0xff), pieceCount(0), environment((Unk_02093828_04)0), timeOfDay(1), unk_0C(0), authorTime(0), year(0),
-      month(0), day(0), hour(0), minute(0), second(0), goldTime(0), silverTime(0), bronzeTime(0), unk_50(0xff),
-      unk_51(0xff), unk_52(0xff) {
+    : lapCount(1), isPlatform(0), authorRetries(0xff), pieceCount(0), environment((Unk_02093828_04)0), timeOfDay(1), unk_0C(0), authorTime(0), year(0),
+      month(0), day(0), hour(0), minute(0), second(0), goldTime(0), silverTime(0), bronzeTime(0), goldRetries(0xff),
+      silverRetries(0xff), bronzeRetries(0xff) {
     trackName[0] = 0;
     authorName[0] = 0;
 }
 
-void TrackInfo::func_02093808(u8 a, u8 b, s32 c, s32 d, s32 e) {
+void TrackInfo::setup(u8 a, u8 b, s32 c, s32 d, s32 e) {
     lapCount = a;
     pieceCount = b;
     environment = (Unk_02093828_04)c;
@@ -61,8 +61,8 @@ void TrackInfo::func_02093808(u8 a, u8 b, s32 c, s32 d, s32 e) {
 // EVIDENCE: copies every member of other. Was func_02093718.
 void TrackInfo::copyFrom(const TrackInfo& other) {
     lapCount = other.lapCount;
-    unk_01 = other.unk_01;
-    unk_02 = other.unk_02;
+    isPlatform = other.isPlatform;
+    authorRetries = other.authorRetries;
     pieceCount = other.pieceCount;
     environment = other.environment;
     timeOfDay = other.timeOfDay;
@@ -79,19 +79,19 @@ void TrackInfo::copyFrom(const TrackInfo& other) {
     goldTime = other.goldTime;
     silverTime = other.silverTime;
     bronzeTime = other.bronzeTime;
-    unk_50 = other.unk_50;
-    unk_51 = other.unk_51;
-    unk_52 = other.unk_52;
+    goldRetries = other.goldRetries;
+    silverRetries = other.silverRetries;
+    bronzeRetries = other.bronzeRetries;
 }
 
-// EVIDENCE: a race track (unk_01 0) with an author time, or a platform track (unk_01 1, StartRaceState runs it as
-//   0x5a) with unk_02 set; the editor saves only such a track (else "CustomDataSaveValidateMsg") and the saved-track
+// EVIDENCE: a race track (isPlatform 0) with an author time, or a platform track (isPlatform 1, StartRaceState runs it as
+//   0x5a) with authorRetries set; the editor saves only such a track (else "CustomDataSaveValidateMsg") and the saved-track
 //   lists offer only them. Was func_020936dc.
 BOOL TrackInfo::isValidated() {
-    if (unk_01 == 0 && authorTime != 0) {
+    if (isPlatform == 0 && authorTime != 0) {
         return TRUE;
     }
-    if (unk_01 == 1 && unk_02 != 0xff) {
+    if (isPlatform == 1 && authorRetries != 0xff) {
         return TRUE;
     }
     return FALSE;
@@ -118,20 +118,20 @@ void TrackInfo::setAuthorTime(s32 v) {
     bronzeTime = silverTime + 0x5000;
 }
 
-void TrackInfo::func_020935fc(u8 v) {
+void TrackInfo::setAuthorRetries(u8 v) {
     if (v != 0xff) {
         if (v > 250) {
             v = 250;
         }
-        unk_50 = v + 1;
-        unk_51 = unk_50 + 1;
-        unk_52 = unk_51 + 1;
+        goldRetries = v + 1;
+        silverRetries = goldRetries + 1;
+        bronzeRetries = silverRetries + 1;
     } else {
-        unk_50 = 0xff;
-        unk_51 = 0xff;
-        unk_52 = 0xff;
+        goldRetries = 0xff;
+        silverRetries = 0xff;
+        bronzeRetries = 0xff;
     }
-    unk_02 = v;
+    authorRetries = v;
 }
 
 // EVIDENCE: fills ModeSwitchState (state 0x23) with the mode to enter (a: 0 FrontEndMode, which loads overlay 3,

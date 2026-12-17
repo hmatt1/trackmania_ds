@@ -29,10 +29,10 @@ inline Resource<Tag>::~Resource() {}
 
 
 template <class Tag>
-BOOL FileResource<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::poll() { return TRUE; }
 
 template <class Tag>
-BOOL FileResource<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::isLoading() { return loading; }
 
 // Stand-in (nothing calls it; the link drops it): the object's string pool has "vector::at index out of range"
 // between std::string's copies' strings and the bit vector's, which only a copy (a template function's instance) that
@@ -52,11 +52,11 @@ PvsData::~PvsData() {}
 RefPtr<Resource<GraphicsNames> > PvsTable::create(const NameId<GraphicsNames>& k, BOOL) {
     RefPtr<PvsData> p = new PvsData();
     BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(k).c_str());
-    p->unk_10 = 0;
+    p->loading = 0;
     if (ok) {
         PvsData* o = p.ptr;
         o->loaded = 1;
-        o->vf4();
+        o->onLoaded();
     }
     return p.ptr;
 }
@@ -280,7 +280,7 @@ void PvsData::updateVisibility() {
 
 #include <nitro/codereset.h>
 
-void PvsData::vf10() {}
-void PvsData::vf4() {}
-void PvsData::vf3() {}
-void PvsData::vf2() {}
+void PvsData::freeFileData() {}
+void PvsData::onLoaded() {}
+void PvsData::onLastUser() {}
+void PvsData::onFirstUser() {}

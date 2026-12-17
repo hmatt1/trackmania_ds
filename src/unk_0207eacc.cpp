@@ -160,11 +160,11 @@ void showTileMap(Visual2dTileMapContext* p) {
     }
     GraphicsManager* gm = graphicsManagerObject;
     if (e->unk_6C == 0xff && !p->extendedPalette) {
-        Unk_0207841c* s = gm->getBgPalette(p->subScreen);
+        PaletteSlots* s = gm->getBgPalette(p->subScreen);
         MapPalette* q = p->palette;
         for (int i = 0; i < q->unk_20; i++) {
             if (q->unk_24[p->subScreen][i] == -1) {
-                p->palette->unk_24[p->subScreen][i] = func_02078394(s, q, i, 1);
+                p->palette->unk_24[p->subScreen][i] = paletteSlotsAcquire(s, q, i, 1);
             }
             q = p->palette;
         }
@@ -185,11 +185,11 @@ void hideTileMap(Visual2dTileMapContext* p) {
     }
     clearTileMap(p);
     if (e->unk_6C == 0xff && !p->extendedPalette) {
-        Unk_0207841c* s = graphicsManagerObject->getBgPalette(p->subScreen);
+        PaletteSlots* s = graphicsManagerObject->getBgPalette(p->subScreen);
         MapPalette* q = p->palette;
         for (int i = 0; i < q->unk_20; i++) {
             if (q->unk_24[p->subScreen][i] != -1) {
-                func_020782bc(s, q->unk_24[p->subScreen][i]);
+                paletteSlotsRelease(s, q->unk_24[p->subScreen][i]);
                 p->palette->unk_24[p->subScreen][i] = -1;
             }
             q = p->palette;
@@ -666,7 +666,7 @@ void flushTileMap(Visual2dTileMapContext* p) {
         if (pal == 0) {
             pal = p->palette->unk_18->unk_0C;
         }
-        Unk_0207841c* s = gm->getBgPalette(p->subScreen);
+        PaletteSlots* s = gm->getBgPalette(p->subScreen);
         DC_FlushRange(pal, 0x200);
         if (gm->waitForVBlank) {
             int v = GX_GetVCount();

@@ -276,8 +276,10 @@ struct CarAudio {
     CarSound* playerCar;  // the player's
     EngineSound engine;  // EVIDENCE: the local player's engine (carAudioLoadParams, carAudioUpdateEngine). Was unk_2C.
     CarAudioVoice skids[2];  // EVIDENCE: "SKID_TARMAC", "SKID_DIRT" (carAudioUpdateSkids). Was unk_1FC.
-    CarAudioVoice unk_23C[4];
-    CarAudioVoice unk_2BC;
+    // EVIDENCE: named "COLLISION_METAL1".."3" and "COLLISION_WOOD1" (the sound names' collisionMetal1..collisionWood1).
+    //   Was unk_23C.
+    CarAudioVoice collisionVoices[4];
+    CarAudioVoice hornVoice;  // EVIDENCE: its name is the sound names' horn ("HORN"); carAudioPlayHorn plays it. Was unk_2BC.
     fx32 gearSpeed[6];  // EVIDENCE: CarParams gearSpeed; carAudioUpdateRpm picks the other cars' gear by it. Was unk_2DC.
     fx32 gearTime[6];  // EVIDENCE: CarParams gearTime. Was unk_2F4.
     s32 minDistance;  // EVIDENCE: the min distance carAudioPlay passes to the world sounds' playAt (5). Was unk_30C.
@@ -297,9 +299,9 @@ void carAudioUpdateDoppler(Self* self, Car* e);
 void carAudioStopAll(Self* self);
 void carAudioFadeOut(Self* self, int frames);
 void carAudioFadeIn(Self* self, int frames);
-void func_ov002_02116f0c(Self* self);
-void func_ov002_02116f7c(Self* self);
-void func_ov002_02116ffc(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 dot);
+void carAudioPlayHorn(Self* self);
+void carAudioPlayBoundsHit(Self* self);
+void carAudioPlayCollision(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 dot);
 void carAudioPlay(Self* self, const VecFx32* pos, Voice* v, u8 loop);
 void carAudioUpdateCar(Self* self, u32 i);
 void carAudioUpdateEngine(Self* self, Unk_ov002_02119484_Player* p, EngineSound* s);
@@ -504,17 +506,17 @@ void carAudioLoad(Self* self) {
         snprintf(buf, sizeof(buf), "%s", skids.n[j]);
         self->skids[j].name.assign(buf);
     }
-    self->unk_23C[0].name = names->collisionMetal1;
-    self->unk_23C[0].vol = 0;
-    self->unk_23C[1].name = names->collisionMetal2;
-    self->unk_23C[1].vol = 0;
-    self->unk_23C[2].name = names->collisionMetal3;
-    self->unk_23C[2].vol = 0;
-    self->unk_23C[3].name = names->collisionWood1;
-    self->unk_23C[3].vol = 0;
+    self->collisionVoices[0].name = names->collisionMetal1;
+    self->collisionVoices[0].vol = 0;
+    self->collisionVoices[1].name = names->collisionMetal2;
+    self->collisionVoices[1].vol = 0;
+    self->collisionVoices[2].name = names->collisionMetal3;
+    self->collisionVoices[2].vol = 0;
+    self->collisionVoices[3].name = names->collisionWood1;
+    self->collisionVoices[3].vol = 0;
     self->unk_314 = -1;
-    self->unk_2BC.name = names->horn;
-    self->unk_2BC.vol = 0;
+    self->hornVoice.name = names->horn;
+    self->hornVoice.vol = 0;
 }
 
 // EVIDENCE: stops every sound and empties the cars; the destructor and main's sound object call it. Was
@@ -534,9 +536,9 @@ void carAudioUnload(Self* self) {
         self->skids[i].stop();
     }
     for (int i = 0; i < 4; i++) {
-        self->unk_23C[i].stop();
+        self->collisionVoices[i].stop();
     }
-    self->unk_2BC.stop();
+    self->hornVoice.stop();
     self->playerCar = 0;
 }
 
@@ -633,12 +635,12 @@ void carAudioUpdate(Self* self, const MtxFx43* mtx) {
         Car* c = self->playerCar;
         WorldSoundsBase* s = worldSounds;
         for (int j = 0; j < 2; j++) {
-            if (s->isValid(self->unk_23C[i].h[j])) {
-                if (self->unk_23C[i].vol >= self->volume) {
-                    s->setVolume(self->unk_23C[i].h[j], self->volume);
+            if (s->isValid(self->collisionVoices[i].h[j])) {
+                if (self->collisionVoices[i].vol >= self->volume) {
+                    s->setVolume(self->collisionVoices[i].h[j], self->volume);
                 }
-                FxVec3 p(c->position.x + self->unk_23C[i].pos.x, c->position.y + self->unk_23C[i].pos.y, c->position.z + self->unk_23C[i].pos.z);
-                s->setPosition(self->unk_23C[i].h[j], &p);
+                FxVec3 p(c->position.x + self->collisionVoices[i].pos.x, c->position.y + self->collisionVoices[i].pos.y, c->position.z + self->collisionVoices[i].pos.z);
+                s->setPosition(self->collisionVoices[i].h[j], &p);
             }
         }
     }
@@ -646,12 +648,12 @@ void carAudioUpdate(Self* self, const MtxFx43* mtx) {
         Car* c = self->playerCar;
         WorldSoundsBase* s = worldSounds;
         for (int j = 0; j < 2; j++) {
-            if (s->isValid(self->unk_2BC.h[j])) {
-                if (self->unk_2BC.vol >= self->volume) {
-                    s->setVolume(self->unk_2BC.h[j], self->volume);
+            if (s->isValid(self->hornVoice.h[j])) {
+                if (self->hornVoice.vol >= self->volume) {
+                    s->setVolume(self->hornVoice.h[j], self->volume);
                 }
-                FxVec3 p(c->position.x + self->unk_2BC.pos.x, c->position.y + self->unk_2BC.pos.y, c->position.z + self->unk_2BC.pos.z);
-                s->setPosition(self->unk_2BC.h[j], &p);
+                FxVec3 p(c->position.x + self->hornVoice.pos.x, c->position.y + self->hornVoice.pos.y, c->position.z + self->hornVoice.pos.z);
+                s->setPosition(self->hornVoice.h[j], &p);
             }
         }
     }
@@ -962,13 +964,14 @@ void carAudioPlay(Self* self, const VecFx32* pos, Voice* v, u8 loop) {
     snd->setVolume(v->h[0], v->vol);
 }
 
-// NOTE: plays one of the four voices at 0x23c (picked at random by LocalPlayer::update when CarPhysics unk_30C is
-//   set), louder with the speed and the angle (a hit?).
-void func_ov002_02116ffc(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 dot) {
+// EVIDENCE: plays collision voice r (LocalPlayer::update picks it at random when CarPhysics unk_30C is set),
+//   louder with the speed and the angle; the voices are the "COLLISION_*" sounds. Was
+//   carAudioPlayCollision.
+void carAudioPlayCollision(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 dot) {
     WorldSoundsBase* snd = worldSounds;
     fx32 d;
     fx32 k;
-    if (snd->isValid(self->unk_23C[r].h[0])) {
+    if (snd->isValid(self->collisionVoices[r].h[0])) {
         return;
     }
     d = dot < 0 ? -dot : dot;
@@ -979,7 +982,7 @@ void func_ov002_02116ffc(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 d
     } else if (vol > 254) {
         vol = 254;
     }
-    Voice& c = self->unk_23C[r];
+    Voice& c = self->collisionVoices[r];
     c.vol = vol;
     if (c.vol > self->volume) {
         c.vol = self->volume;
@@ -1002,11 +1005,11 @@ void func_ov002_02116ffc(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 d
     } while (++i < 2);
 }
 
-// NOTE: plays voice 0 of the four at 0x23c at full volume; LocalPlayer::update calls it when CarPhysics atBounds
-//   (and the car moved fast).
-void func_ov002_02116f7c(Self* self) {
+// EVIDENCE: plays collision voice 0 ("COLLISION_METAL1") at full volume; LocalPlayer::update calls it when
+//   CarPhysics atBounds and the car moved fast, with carRumbleOnImpact. Was func_ov002_02116f7c.
+void carAudioPlayBoundsHit(Self* self) {
     WorldSoundsBase* snd = worldSounds;
-    Voice& v = self->unk_23C[0];
+    Voice& v = self->collisionVoices[0];
     if (snd->isValid(v.h[0])) {
         return;
     }
@@ -1020,11 +1023,11 @@ void func_ov002_02116f7c(Self* self) {
     v.pos.z = 0;
 }
 
-// NOTE: plays the voice at 0x2bc (the sound names' unk_60) at the player's car; updateRace calls it on the race
-//   track's third key (0x100).
-void func_ov002_02116f0c(Self* self) {
+// EVIDENCE: plays hornVoice (the sound "HORN", src/unk_0203ddb0.cpp) at the player's car unless it is still
+//   playing; updateRace calls it when raceTrack's hornKey (0x100, PAD_BUTTON_R) is pressed. Was func_ov002_02116f0c.
+void carAudioPlayHorn(Self* self) {
     WorldSoundsBase* snd = worldSounds;
-    Voice& v = self->unk_2BC;
+    Voice& v = self->hornVoice;
     if (snd->isValid(v.h[0])) {
         return;
     }
@@ -1063,7 +1066,7 @@ void carAudioStopAll(Self* self) {
         self->skids[i].stop();
     }
     for (int i = 0; i < 4; i++) {
-        self->unk_23C[i].stop();
+        self->collisionVoices[i].stop();
     }
     for (int i = 0; i < 3; i++) {
         self->engine.v[i].stop();

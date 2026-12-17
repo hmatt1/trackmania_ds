@@ -33,19 +33,19 @@ template <class Tag>
 inline Resource<Tag>::~Resource() {}
 
 template <class Tag>
-BOOL FileResource<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::poll() { return TRUE; }
 
 template <class Tag>
-BOOL FileResource<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::isLoading() { return loading; }
 
 RefPtr<Resource<GraphicsNames> > CollisionMeshTable::create(const NameId<GraphicsNames>& k, BOOL) {
     RefPtr<CollisionMesh> p = new CollisionMesh();
     BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(k).c_str());
-    p->unk_10 = 0;
+    p->loading = 0;
     if (ok) {
         CollisionMesh* o = p.ptr;
         o->loaded = 1;
-        o->vf4();
+        o->onLoaded();
     }
     return p.ptr;
 }
@@ -730,13 +730,13 @@ void CollisionMesh::computeNormals() {
     }
 }
 
-void CollisionMesh::vf10() {}
+void CollisionMesh::freeFileData() {}
 
-void CollisionMesh::vf4() {}
+void CollisionMesh::onLoaded() {}
 
-void CollisionMesh::vf3() {}
+void CollisionMesh::onLastUser() {}
 
-void CollisionMesh::vf2() {}
+void CollisionMesh::onFirstUser() {}
 
 // ======== ITCM (0x01ff99c0 .. 0x01ff9d5c) ========
 // The box query: the triangles of the grid's cells that the box lo..hi (taken through queryTransform when

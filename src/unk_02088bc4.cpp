@@ -280,7 +280,7 @@ void drawAffineMap(Visual2dTileMapContextAffine* p) {
             GXS_SetVisiblePlane(1 << (bg - 4) | GXS_GetVisiblePlane());
         }
         u16* pal = p->palette->unk_18->unk_0C;
-        Unk_0207841c* s = graphicsManagerObject->getBgPalette(p->subScreen);
+        PaletteSlots* s = graphicsManagerObject->getBgPalette(p->subScreen);
         DC_FlushRange(pal, 0x200);
         MI_DmaCopy16(3, pal, s->unk_108, 0x200);
         Unk_02047bfc_V a;

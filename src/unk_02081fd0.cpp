@@ -147,8 +147,8 @@ struct Visual2dSpriteContextFast : Unk_020dd5b8 {
     Unk_02084368_Cells* cells;  // EVIDENCE: the loaded cell bank (loadCells; NNS_G2dGetCellDataByIdx's bank). Was unk_18.
     Unk_02084368_Char* chars;  // EVIDENCE: the loaded characters (loadChars; the DMA source). Was unk_1C.
     Obj* palette;  // EVIDENCE: the loaded palette (loadPalette; copied to the OBJ palette). Was unk_20.
-    Unk_0207a648* unk_24;
-    Unk_0207841c* unk_28;
+    ObjVramAllocator* unk_24;
+    PaletteSlots* unk_28;
     NNSG2dCellAnimation* cellAnimation;  // EVIDENCE: NNS_G2dInitCellAnimation's object (drawAnimation). Was unk_2C.
     s32 lastX;  // EVIDENCE: the sprite's x when last drawn; drawSprite reuses the OAM entries while unchanged. Was unk_30.
     s32 lastY;  // EVIDENCE: as lastX. Was unk_34.
@@ -399,7 +399,7 @@ void Visual2dSpriteContextFast::loadAnimation() {
     reportMissing("animation");
 }
 
-// EVIDENCE: takes n tiles from the screen's OBJ VRAM allocator (func_0207a4f8) into vramOffset. Was func_020830b8.
+// EVIDENCE: takes n tiles from the screen's OBJ VRAM allocator (objVramAlloc) into vramOffset. Was func_020830b8.
 void Visual2dSpriteContextFast::allocVram(u32 n) {
     if (chars == 0) {
         return;
@@ -421,7 +421,7 @@ void Visual2dSpriteContextFast::allocVram(u32 n) {
     if (n == 0) {
         n = cells->unk_14;
     }
-    u16 i = func_0207a4f8(unk_24, n);
+    u16 i = objVramAlloc(unk_24, n);
     if (i == 0xffff) {
         return;
     }
@@ -429,7 +429,7 @@ void Visual2dSpriteContextFast::allocVram(u32 n) {
     vramTiles = n;
 }
 
-// EVIDENCE: gives vramOffset back (func_0207a4c0) and resets it to -1. Was func_02083018.
+// EVIDENCE: gives vramOffset back (objVramFree) and resets it to -1. Was func_02083018.
 void Visual2dSpriteContextFast::freeVram() {
     if (chars == 0) {
         return;
@@ -448,7 +448,7 @@ void Visual2dSpriteContextFast::freeVram() {
     sprite->width = 0;
     sprite->height = 0;
     if (vramOffset != (u32)-1 && vramOffset != 0xffff) {
-        func_0207a4c0(unk_24, (u16)(vramOffset >> (objCharShift[screen] + 5)));
+        objVramFree(unk_24, (u16)(vramOffset >> (objCharShift[screen] + 5)));
     }
     vramTiles = 0;
     vramOffset = -1;
@@ -624,7 +624,7 @@ void Visual2dSpriteContextFast::drawAnimation() {
                 if (*loaded == 0) {
                     *loaded = 1;
                     paletteLoaded = 1;
-                    func_02078244(unk_28, 1);
+                    paletteSlotsTakeAll(unk_28, 1);
                     MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->unk_14->pRawData, unk_28->unk_108, 512);
                     break;
                 }
@@ -1115,7 +1115,7 @@ void Visual2dSpriteContextFast::drawCell() {
             if (*loaded == 0) {
                 *loaded = 1;
                 paletteLoaded = 1;
-                func_02078244(unk_28, 1);
+                paletteSlotsTakeAll(unk_28, 1);
                 MIi_CpuCopy16(((Unk_02084368_Pal*)palette)->unk_14->pRawData, unk_28->unk_108, 512);
             }
             o2 = sprite;

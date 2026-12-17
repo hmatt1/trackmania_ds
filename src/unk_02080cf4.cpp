@@ -1,6 +1,6 @@
 // 0x02080cf4..0x0208100c (.text), 0x020fc3e0 (.bss): one translation unit, Thumb.
 //
-// The pool of Unk_02080fc4's names (src/unk_020069b8.h): 0x4000 bytes made on first use, cut into blocks of 8-byte
+// The pool of PooledString's names (src/unk_020069b8.h): 0x4000 bytes made on first use, cut into blocks of 8-byte
 // units, each with a header word (its size, the previous block's size, a flag for the last block and one for a block
 // in use) and the name after it. func_02080e9c takes the first free block big enough (func_02080dd8 cuts it),
 // func_02080cf4 gives it back and joins it with free neighbours. The object's functions come in the reverse of their
@@ -15,62 +15,63 @@
 #define UNK_BLOCK_LAST 0x20000000
 #define UNK_BLOCK_USED 0x40000000
 
-char* data_020fc3e0;
+char* stringPool;
 
-static inline void Unk_02080fc4_init() {
-    if (data_020fc3e0 == 0) {
-        data_020fc3e0 = new char[0x4000];
-        MI_CpuClear16(data_020fc3e0, 0x4000);
+// EVIDENCE: makes stringPool on first use (one used unit, the rest one free last block). Was Unk_02080fc4_init.
+static inline void initStringPool() {
+    if (stringPool == 0) {
+        stringPool = new char[0x4000];
+        MI_CpuClear16(stringPool, 0x4000);
         // a block of one unit in use, then the rest free and last
-        *(u32*)data_020fc3e0 = UNK_BLOCK_USED | 1;
-        *(u32*)(data_020fc3e0 + 8) = UNK_BLOCK_LAST | (1 << 14) | 0x7ff;
+        *(u32*)stringPool = UNK_BLOCK_USED | 1;
+        *(u32*)(stringPool + 8) = UNK_BLOCK_LAST | (1 << 14) | 0x7ff;
     }
 }
 
-Unk_02080fc4::Unk_02080fc4() {
-    unk_00 = 0;
-    Unk_02080fc4_init();
+PooledString::PooledString() {
+    offset = 0;
+    initStringPool();
 }
 
-Unk_02080fc4::Unk_02080fc4(const Unk_02080fc4& other) { func_02080e9c(data_020fc3e0 + other.unk_00 + 4); }
+PooledString::PooledString(const PooledString& other) { allocate(stringPool + other.offset + 4); }
 
-Unk_02080fc4::~Unk_02080fc4() { func_02080cf4(); }
+PooledString::~PooledString() { free(); }
 
-Unk_02080fc4& Unk_02080fc4::operator=(const Unk_02080fc4& other) {
+PooledString& PooledString::operator=(const PooledString& other) {
     if (&other == this) {
         return *this;
     }
-    if (unk_00 != 0) {
-        func_02080cf4();
+    if (offset != 0) {
+        free();
     }
-    func_02080e9c(data_020fc3e0 + other.unk_00 + 4);
+    allocate(stringPool + other.offset + 4);
     return *this;
 }
 
-Unk_02080fc4& Unk_02080fc4::func_02080f4c(const char* str) {
-    if (unk_00 != 0) {
-        func_02080cf4();
+PooledString& PooledString::assign(const char* str) {
+    if (offset != 0) {
+        free();
     }
-    func_02080e9c(str);
+    allocate(str);
     return *this;
 }
 
-void Unk_02080fc4::func_02080e9c(const char* str) {
-    Unk_02080fc4_init();
+void PooledString::allocate(const char* str) {
+    initStringPool();
     if (str[0] == 0) {
-        unk_00 = 0;
+        offset = 0;
         return;
     }
     u32 need = strlen(str) + 5;
     if (need & 7) {
         need += 8 - (need & 7);
     }
-    u32* b = (u32*)data_020fc3e0;
+    u32* b = (u32*)stringPool;
     for (;;) {
         u32 w = *b;
         u32 sz = (w & UNK_BLOCK_SIZE) << 3;
         if (!(w & UNK_BLOCK_USED) && sz >= need) {
-            func_02080dd8(b, str, need);
+            useBlock(b, str, need);
             return;
         }
         if (w & UNK_BLOCK_LAST) {
@@ -80,7 +81,7 @@ void Unk_02080fc4::func_02080e9c(const char* str) {
     }
 }
 
-void Unk_02080fc4::func_02080dd8(u32* b, const char* str, u32 need) {
+void PooledString::useBlock(u32* b, const char* str, u32 need) {
     u32 w = *b;
     BOOL last = (w & UNK_BLOCK_LAST) ? TRUE : FALSE;
     int len = strlen(str);
@@ -90,7 +91,7 @@ void Unk_02080fc4::func_02080dd8(u32* b, const char* str, u32 need) {
     *b = (units & UNK_BLOCK_SIZE) | UNK_BLOCK_USED | w;
     strcpy((char*)(b + 1), str);
     ((char*)(b + 1))[len] = 0;
-    unk_00 = (char*)b - data_020fc3e0;
+    offset = (char*)b - stringPool;
     if (need != sz) {
         u32 rest = sz - need;
         u32* n = (u32*)((char*)b + need);
@@ -107,9 +108,9 @@ void Unk_02080fc4::func_02080dd8(u32* b, const char* str, u32 need) {
     }
 }
 
-void Unk_02080fc4::func_02080cf4() {
-    if (unk_00 != 0) {
-        u32* b = (u32*)(data_020fc3e0 + unk_00);
+void PooledString::free() {
+    if (offset != 0) {
+        u32* b = (u32*)(stringPool + offset);
         *b &= ~UNK_BLOCK_USED;
         u32 sz = (*b & UNK_BLOCK_SIZE) << 3;
         u32 nw = *(u32*)((char*)b + sz);
@@ -123,7 +124,7 @@ void Unk_02080fc4::func_02080cf4() {
         u32 bw = *b;
         BOOL last = (bw & UNK_BLOCK_LAST) ? TRUE : FALSE;
         u32* p = (u32*)((char*)b - (((bw & UNK_BLOCK_PREV) >> 14) << 3));
-        if ((char*)p != data_020fc3e0) {
+        if ((char*)p != stringPool) {
             u32 pw = *p;
             if (!(pw & UNK_BLOCK_USED)) {
                 sz += (pw & UNK_BLOCK_SIZE) << 3;
@@ -138,6 +139,6 @@ void Unk_02080fc4::func_02080cf4() {
             u32* n = (u32*)((char*)b + sz);
             *n = (*n & ~UNK_BLOCK_PREV) | (((sz >> 3) & UNK_BLOCK_SIZE) << 14);
         }
-        unk_00 = 0;
+        offset = 0;
     }
 }

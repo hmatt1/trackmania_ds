@@ -33,7 +33,7 @@ Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 void profileSetSoundMode(Profile* p, s32 v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
-void func_ov003_02111908(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* p);
 }
 
 // REVISIT: see src/unk_020c2230.cpp.
@@ -107,7 +107,7 @@ void SoundOptionsScreen::updateScreen(int arg) {
         goTo(6, 0, 0, 0, 1);
         break;
     }
-    func_ov003_02111908(this);
+    frontEndCyclePalette(this);
 }
 
 void SoundOptionsScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {

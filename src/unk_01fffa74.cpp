@@ -58,7 +58,7 @@ struct RaceTrack {
     s32 followedPlayer;  // See src/unk_ov002_021134b8.cpp. Was unk_24B4.
     s32 respawnKey;  // the buttons of the three actions; see src/unk_ov002_021134b8.cpp. Was unk_24B8.
     s32 restartKey;  // See src/unk_ov002_021134b8.cpp. Was unk_24BC.
-    s32 unk_24C0;
+    s32 hornKey;  // See src/unk_ov002_021134b8.cpp. Was unk_24C0.
 };
 
 // A player (src/unk_027e0bb4.h's PlayerView); only what is used here.
@@ -148,7 +148,7 @@ void padInputUpdate(PadInput* p);
 s32 cameraManagerGetMainKind(void* p);
 void trackPieceSetCollision(void* p, int a);
 void raceTrackRestart(RaceTrack* p, BOOL a);
-void func_ov002_02116f0c(CarAudio* p);
+void carAudioPlayHorn(CarAudio* p);
 void playerManagerUpdateAll(Unk_01fffa74_Players* p, int arg);
 Unk_01fffa74_Target* getPlayerCarMatrix(Unk_01fffa74_Player* p);
 void raceTrackUpdate(RaceTrack* p, VecFx32* a, VecFx32* b);
@@ -246,8 +246,8 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
                     ((ProfileProgress*)q->tables[q->profile * 3 + 2].table)->countReset(mode);
                 }
             }
-            if (keys->isPressed(p->unk_24C0)) {
-                func_ov002_02116f0c(carAudioGetInstance());
+            if (keys->isPressed(p->hornKey)) {
+                carAudioPlayHorn(carAudioGetInstance());
             }
         }
     }

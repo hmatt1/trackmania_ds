@@ -142,18 +142,27 @@ struct Unk_020f3614_0C {
 // The tables' counted objects, one class per tag (the vtables 0x020dddf0 and 0x020dd9ec of classes derived from
 // it have slots 2..4 pure, slot 5 0x0204ce98 / 0x02047294, slot 6 0x0204d128 / 0x0204d3b0).
 // EVIDENCE: what the resource tables hold: a counted object with its name and a loaded flag, made by the table's
-//   loader (T::create) and told through vf2/vf3 when it gains its first user and loses its last
+//   loader (T::create) and told through onFirstUser/onLastUser when it gains its first user and loses its last
 //   (ResourceEntry::addUser, ResourceTable::removeUser). Was Unk_0204ce98_T.
 template <class Tag>
 struct Resource : virtual RefCounted {
     typedef NameId<Tag> Id;
     Resource() : loaded(0) {}
     virtual ~Resource();
-    virtual void vf2() = 0;
-    virtual void vf3() = 0;
-    virtual void vf4() = 0;
-    virtual void vf5() {}
-    virtual BOOL vf6() { return FALSE; }
+    // EVIDENCE: ResourceEntry::addUser calls it when the entry's user count goes from 0 to 1. Was vf2.
+    virtual void onFirstUser() = 0;
+    // EVIDENCE: ResourceTable::removeUser calls it when the entry's user count drops to 0. Was vf3.
+    virtual void onLastUser() = 0;
+    // EVIDENCE: every loader (T::create) calls it right after load succeeded and loaded was set. Was vf4.
+    virtual void onLoaded() = 0;
+    // EVIDENCE: called when the object is not loaded yet: by addUser when the caller passed flag 0 (most do; the
+    //   3D element's 1 and the particle context's TRUE skip it) and by ResourceEntry::finishLoadingIfPending when isLoading.
+    //   Empty here and never overridden. Was vf5.
+    virtual void finishLoading() {}
+    // EVIDENCE: FileResource's returns its loading flag (1 until the loader has called load); finishLoadingIfPending calls
+    //   finishLoading when it is TRUE, the 3D element marks a model failed when it is neither loaded nor loading.
+    //   Was vf6.
+    virtual BOOL isLoading() { return FALSE; }
     Id name;    // EVIDENCE: the name it was loaded by (setName from the entry's name). Was unk_04.
     u8 loaded;  // EVIDENCE: set by the loaders once load succeeded; ResourceHandle::isLoaded. Was unk_08.
 
@@ -193,9 +202,11 @@ struct ResourceEntry {
     // EVIDENCE: the object exists and is loaded (the table's exists checks, func_0204d050_a). Was func_0204d0f4.
     BOOL isObjectLoaded() { return object.ptr != 0 && object.ptr->loaded != 0; }
     // 0x0204d108, 0x0204d390
-    void func_0204d108() {
-        if (object.ptr != 0 && object.ptr->vf6()) {
-            object.ptr->vf5();
+    // EVIDENCE: finishLoading on the object when isLoading; the table's exists checks (func_0204d050_a) call it
+    //   before isObjectLoaded. Was func_0204d108.
+    void finishLoadingIfPending() {
+        if (object.ptr != 0 && object.ptr->isLoading()) {
+            object.ptr->finishLoading();
         }
     }
     // 0x0204b0c4 and its copies
@@ -266,12 +277,12 @@ struct ResourceTable {
     static void reserve(u32 n) { Single::getInstance()->entries.reserve(n); }
 
     // 0x02048584 (MapPaletteTable): an entry's user is gone.
-    // EVIDENCE: counts the entry's users down, vf3 at 0. Was func_02048584.
+    // EVIDENCE: counts the entry's users down, onLastUser at 0. Was func_02048584.
     void removeUser(const Key& k) {
         Elem& e = entries.at(k.id + 1);
         e.users--;
         if (e.users == 0 && e.object.ptr != 0) {
-            e.object.ptr->vf3();
+            e.object.ptr->onLastUser();
         }
     }
     // Release every entry, last first (releaseAllModels, releaseAllAnims, releaseAll2d, releaseAllMaps).
@@ -360,7 +371,7 @@ struct ResourceTable {
             t->makeEntry(k);
         }
         Elem* e = t->entryOf(k);
-        e->func_0204d108();
+        e->finishLoadingIfPending();
         return e->isObjectLoaded();
     }
     void addUser(const Key& k, bool flag);  // EVIDENCE: ResourceEntry::addUser on the name's entry. Was func_0204c1d4.
@@ -584,7 +595,7 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual u32 getPolygonCount() = 0;
     // EVIDENCE: returns vertexCount (G3X_GetVtxListRamCount after each swap). Was vf14.
     virtual u32 getVertexCount() = 0;
-    // EVIDENCE: func_02077294: the heap's size less dlmallinfo's in-use bytes. Was vf15.
+    // EVIDENCE: heapFreeBytes: the heap's size less dlmallinfo's in-use bytes. Was vf15.
     virtual int getFreeMemory() = 0;
     // EVIDENCE: vsnprintf, then each character's glyph slot (font) at x, y in the main screen's text
     //   map (mainTextMap, palettes textColorPalettes[0]). Was vf16.
@@ -760,8 +771,8 @@ struct GraphicsManager : GraphicsManagerBase {
     std::vector<SpriteSortEntry> sortedSprites;  // EVIDENCE: the frame's sprites with a depth, std::sort-ed by it before drawing. Was unk_048.
     std::vector<SpriteSortEntry> unsortedSprites;  // EVIDENCE: the frame's sprites of depth 0, drawn after sortedSprites unsorted. Was unk_054.
     std::vector<u32> immediateParticle;  // EVIDENCE: one element: a VisualParticle with drawImmediately, drawn at once. Was unk_060.
-    Unk_0207841c objPalettes[2];  // EVIDENCE: on HW_OBJ_PLTT / HW_DB_OBJ_PLTT (setDisplayMode); getObjPalette. Was unk_06C.
-    Unk_0207841c bgPalettes[2];  // EVIDENCE: on HW_BG_PLTT / HW_DB_BG_PLTT (setDisplayMode); getBgPalette. Was unk_294.
+    PaletteSlots objPalettes[2];  // EVIDENCE: on HW_OBJ_PLTT / HW_DB_OBJ_PLTT (setDisplayMode); getObjPalette. Was unk_06C.
+    PaletteSlots bgPalettes[2];  // EVIDENCE: on HW_BG_PLTT / HW_DB_BG_PLTT (setDisplayMode); getBgPalette. Was unk_294.
     CharArea charAreas[6];  // EVIDENCE: the BG character areas setDisplayMode sets up (charAreaInit) per mode. Was unk_4BC.
     CharArea* mainCharAreas[4];  // EVIDENCE: the character area of main BG0..3 (getCharArea(0, bg)). Was unk_5DC.
     CharArea* subCharAreas[4];  // EVIDENCE: the same for the sub BGs (getCharArea(1, bg)). Was unk_5EC.
@@ -772,7 +783,7 @@ struct GraphicsManager : GraphicsManagerBase {
     u8 unk_70C;
     u8 unk_70D;
     u8 unk_70E[0x2];
-    Unk_0207a648 objVram[2];  // EVIDENCE: func_0207a600 on HW_OBJ_VRAM / HW_DB_OBJ_VRAM (setDisplayMode); getObjVram. Was unk_710.
+    ObjVramAllocator objVram[2];  // EVIDENCE: objVramInit on HW_OBJ_VRAM / HW_DB_OBJ_VRAM (setDisplayMode); getObjVram. Was unk_710.
     RefPtr<MapScreen> fontScreen;  // EVIDENCE: loadFont's MapScreen (32x32). Was unk_730.
     RefPtr<MapCharacters> font;  // EVIDENCE: loadFont's MapCharacters from fontNcgr; its glyph slots in printMain. Was unk_734.
     RefPtr<MapPalette> fontPalette;  // EVIDENCE: loadFont's MapPalette from fontNclr. Was unk_738.
@@ -976,11 +987,11 @@ struct GraphicsManager : GraphicsManagerBase {
     //   Was func_0204ab30.
     void deleteContexts();
     // EVIDENCE: returns &objVram[i] (Visual2dSpriteContextFast's OBJ VRAM). Was func_0204abd0.
-    Unk_0207a648* getObjVram(int i);
+    ObjVramAllocator* getObjVram(int i);
     // EVIDENCE: returns &objPalettes[i]. Was func_0204abe0.
-    Unk_0207841c* getObjPalette(int i);
+    PaletteSlots* getObjPalette(int i);
     // EVIDENCE: returns &bgPalettes[i] (the tile map contexts' palettes). Was func_0204abf0.
-    Unk_0207841c* getBgPalette(int i);
+    PaletteSlots* getBgPalette(int i);
     // EVIDENCE: returns subCharAreas[i] when a, else mainCharAreas[i] (the tile map contexts' character areas).
     //   Was func_0204ac04.
     CharArea* getCharArea(int a, int i);

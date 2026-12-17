@@ -162,14 +162,14 @@ void NNS_G3dMdlSetMdlDiff(NNSG3dResMdl* pMdl, u32 matID, GXRgb col);
 // Singletons made on first use.
 #include "unk_020fc150.h"
 #include "unk_020fc1b0.h"
-extern "C" Unk_020fc1b0* data_020fc1b0;
+extern "C" PolledTaskList* polledTaskList;
 extern "C" GraphicsManager* graphicsManagerObject;
 
-static inline Unk_020fc1b0* getUnk_020fc1b0() {
-    if (data_020fc1b0 == 0) {
-        data_020fc1b0 = new Unk_020fc1b0();
+static inline PolledTaskList* getPolledTaskList() {
+    if (polledTaskList == 0) {
+        polledTaskList = new PolledTaskList();
     }
-    return data_020fc1b0;
+    return polledTaskList;
 }
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
@@ -177,10 +177,10 @@ template <class Tag>
 inline Resource<Tag>::~Resource() {}
 
 template <class Tag>
-BOOL FileResource<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::poll() { return TRUE; }
 
 template <class Tag>
-BOOL FileResource<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::isLoading() { return loading; }
 
 Model::Model(u8 flag)
     : unk_20(0), unk_24(0), unk_28(0), unk_2C(0), unk_30(0), unk_34(0), unk_3C(0), unk_40(0), unk_44(0), unk_45(0),
@@ -198,7 +198,7 @@ Model::~Model() {
     if (unk_50 != -1) {
         fs->cancelLoad(unk_50);
     }
-    getUnk_020fc1b0()->func_0207bdbc(this);
+    getPolledTaskList()->remove(this);
     unk_14.clear();
     getTextureManager()->unregisterModel(this);
     delete[] (u8*)unk_30;
@@ -215,7 +215,7 @@ RefPtr<Resource<GraphicsNames> > ModelTable::create(const NameId<GraphicsNames>&
     }
     RefPtr<Model> p = new Model(flag);
     BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(k).c_str());
-    p->unk_10 = 0;
+    p->loading = 0;
     if (ok) {
         p->func_02054d08_a();
     }
@@ -224,7 +224,7 @@ RefPtr<Resource<GraphicsNames> > ModelTable::create(const NameId<GraphicsNames>&
 
 void Model::vf0() {}
 
-BOOL Model::vf1() { return FALSE; }
+BOOL Model::poll() { return FALSE; }
 
 BOOL Model::load(const char* name) {
     std::string path(name);
@@ -580,10 +580,10 @@ extern "C" void modelFreeTextureData(Resource<GraphicsNames>* p) {
     o->unk_34 = 0;
 }
 
-void Model::vf10() {}
-void Model::vf4() {}
-void Model::vf3() {}
-void Model::vf2() {}
+void Model::freeFileData() {}
+void Model::onLoaded() {}
+void Model::onLastUser() {}
+void Model::onFirstUser() {}
 
 // REVISIT: defined for this tag only, last in the file, so that its code comes with the base's destructors as in the
 // ROM; a member template definition puts it with vf1 and vf6. How the original defined it is not known.

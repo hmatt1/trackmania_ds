@@ -62,7 +62,7 @@ s32 menuStateGetRaceMode(MenuState* o);
 void menuStateSetRaceMode(MenuState* o, s32 v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
-void func_ov003_02111908(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* p);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
 Unk_Ptr<MenuNode> func_020c4198(ChoiceNode* p);
@@ -363,7 +363,7 @@ void HotSeatSetupScreen::updateScreen(int arg) {
         goTo(0x34, 0, 0, 0, 1);
         break;
     }
-    func_ov003_02111908(this);
+    frontEndCyclePalette(this);
 }
 
 void HotSeatSetupScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {

@@ -25,11 +25,11 @@ struct ScriptFile : FileResource<ScriptNames> {
 
     ScriptFile() : unk_14(0), unk_18(0) {}
     virtual ~ScriptFile();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
+    virtual void onFirstUser();
+    virtual void onLastUser();
+    virtual void onLoaded();
     virtual BOOL load(const char* name);
-    virtual void vf10();
+    virtual void freeFileData();
 };
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
@@ -40,19 +40,19 @@ template <class Tag>
 void FileResource<Tag>::vf0() {}
 
 template <class Tag>
-BOOL FileResource<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::poll() { return TRUE; }
 
 template <class Tag>
-BOOL FileResource<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::isLoading() { return loading; }
 
 RefPtr<Resource<ScriptNames> > ScriptTable::create(const NameId<ScriptNames>& k, BOOL) {
     RefPtr<ScriptFile> p = new ScriptFile();
     BOOL ok = p->load(const_cast<NameId<ScriptNames>&>(k).c_str());
-    p->unk_10 = 0;
+    p->loading = 0;
     if (ok) {
         ScriptFile* o = p.ptr;
         o->loaded = 1;
-        o->vf4();
+        o->onLoaded();
     }
     return p.ptr;
 }
@@ -100,7 +100,7 @@ BOOL ScriptFile::load(const char* name) {
 
 ScriptFile::~ScriptFile() { delete[] unk_14; }
 
-void ScriptFile::vf10() {}
-void ScriptFile::vf4() {}
-void ScriptFile::vf3() {}
-void ScriptFile::vf2() {}
+void ScriptFile::freeFileData() {}
+void ScriptFile::onLoaded() {}
+void ScriptFile::onLastUser() {}
+void ScriptFile::onFirstUser() {}

@@ -27,11 +27,11 @@ struct SpriteCharacters : FileResource<SpriteNames> {
 
     SpriteCharacters() : unk_14(0), unk_18(0) {}
     virtual ~SpriteCharacters();
-    virtual void vf2();
-    virtual void vf3();
-    virtual void vf4();
+    virtual void onFirstUser();
+    virtual void onLastUser();
+    virtual void onLoaded();
     virtual BOOL load(const char* name);
-    virtual void vf10();
+    virtual void freeFileData();
 };
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h).
@@ -42,12 +42,12 @@ template <class Tag>
 void FileResource<Tag>::vf0() {}
 
 template <class Tag>
-BOOL FileResource<Tag>::vf1() { return TRUE; }
+BOOL FileResource<Tag>::poll() { return TRUE; }
 
 template <class Tag>
-BOOL FileResource<Tag>::vf6() { return unk_10; }
+BOOL FileResource<Tag>::isLoading() { return loading; }
 
-SpriteCharacters::~SpriteCharacters() { vf10(); }
+SpriteCharacters::~SpriteCharacters() { freeFileData(); }
 
 BOOL SpriteCharacters::load(const char* name) {
     char path[304];
@@ -82,16 +82,16 @@ BOOL SpriteCharacters::load(const char* name) {
 RefPtr<Resource<SpriteNames> > SpriteCharTable::create(const NameId<SpriteNames>& k, BOOL) {
     RefPtr<SpriteCharacters> p = new SpriteCharacters();
     BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(k).c_str());
-    p->unk_10 = 0;
+    p->loading = 0;
     if (ok) {
         SpriteCharacters* o = p.ptr;
         o->loaded = 1;
-        o->vf4();
+        o->onLoaded();
     }
     return p.ptr;
 }
 
-void SpriteCharacters::vf10() {
+void SpriteCharacters::freeFileData() {
     unk_14 = 0;
     if (unk_18 != 0) {
         delete[] unk_18;
@@ -99,6 +99,6 @@ void SpriteCharacters::vf10() {
     }
 }
 
-void SpriteCharacters::vf4() {}
-void SpriteCharacters::vf3() {}
-void SpriteCharacters::vf2() {}
+void SpriteCharacters::onLoaded() {}
+void SpriteCharacters::onLastUser() {}
+void SpriteCharacters::onFirstUser() {}

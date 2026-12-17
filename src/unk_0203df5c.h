@@ -39,7 +39,7 @@ struct Camera : virtual RefCounted {
 
 // A layer of things to draw: elements (layerGetVisuals, layerGetVisualCount: their array and count; sortVisuals sorts them
 // by their unk_08), with its camera and viewport (viewportX1..viewportY2; the ITCM frame code puts them in
-// NNS_G3dGlb.prmViewPort). Every layer is in data_020f5724's list. src/unk_020578f0.cpp has its functions.
+// NNS_G3dGlb.prmViewPort). Every layer is in layerList's list. src/unk_020578f0.cpp has its functions.
 // EVIDENCE: the frame code draws each layer's elements with its camera and viewport, as above (src/unk_02046e5c.cpp
 //   func_01ff897c). Was Unk_02057d90.
 struct Layer : virtual RefCounted {

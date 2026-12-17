@@ -41,7 +41,7 @@ void setNodeSpriteEntry(NodeSprite* g, const UiSpriteEntry* e);
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
 // FrontEndScreen's palette cycle (src/unk_ov003_02111904.cpp).
-void func_ov003_02111908(FrontEndScreen* p);
+void frontEndCyclePalette(FrontEndScreen* p);
 
 // REVISIT: non-virtual functions of FrontEndMenuScreen with C names (the saved tracks' list,
 // src/unk_ov003_0211ec74.cpp, calls the first three); their real form is not known. As the twin's clearItems,
@@ -251,7 +251,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
         frontEndMenuScreenUpdateScrollArrows(this);
         onSelectionChanged(selected);
     }
-    func_ov003_02111908(this);
+    frontEndCyclePalette(this);
 }
 
 // EVIDENCE: the twin of MenuScreen::updateScrollArrows (the up/down arrows unk_C8/unk_CC lit or dim by the

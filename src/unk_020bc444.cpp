@@ -137,9 +137,9 @@ void getPlatformMedalTargets(Progression* p, u32* x, u32* y, u32* z, s32 mode, s
         } else {
             TrackInfo rec;
             savedTracks->getInfo(b, &rec);
-            *x = rec.unk_50;
-            *y = rec.unk_51;
-            *z = rec.unk_52;
+            *x = rec.goldRetries;
+            *y = rec.silverRetries;
+            *z = rec.bronzeRetries;
         }
     }
 }

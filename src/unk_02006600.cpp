@@ -5,7 +5,7 @@
 // src/unk_020069b8.h (the table, its element and the handle, as instances of the templates there) and
 // src/unk_02053a78.h, and the compiler's own choice of what to inline and what to emit out of line gives the ROM's
 // functions, in the ROM's order, once the linker has removed the ones nothing refers to (the C2/D2 copies,
-// LuaScriptPtr's destructor, ~Unk_02006a40, ~__vec_deleter<Elem>).
+// LuaScriptPtr's destructor, ~NameTableStorage, ~__vec_deleter<Elem>).
 // Flags: manifest.toml's cflags (-O4,p -thumb -inline on,auto -str pool).
 #include <nitro/types.h>
 
