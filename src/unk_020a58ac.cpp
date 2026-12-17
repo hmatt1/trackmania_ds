@@ -8,9 +8,7 @@
 // most fields; func_020a5320 is the per-frame step, which calls the physics steps (func_020a074c .. func_020a25a8).
 // See docs/2026-12-09_object_020a0330_notes.md.
 //
-// One function does not match yet: 0x020a0a74 is linked as the ROM's instructions (an `asm` body in
-// src/asm/unk_020a58ac/, made by windows/asm_func.py); its C draft is under NONMATCHING
-// (`python windows/match.py compile src/unk_020a58ac.cpp <dir> -DNONMATCHING`).
+// Linked; every function matches from C.
 #include <nitro.h>
 
 // The object has no data of src/unk_020069b8.h's func_02044db4.
@@ -133,16 +131,6 @@ static inline Unk_020738a0_Vec func_020a49a0_scale(const Unk_020738a0_Vec& v, fx
     return Unk_020738a0_Vec(FX_Mul(v.x, k), FX_Mul(v.y, k), FX_Mul(v.z, k));
 }
 
-// What the asm bodies call or load by their symbol names (mangled C++ names, which C++ cannot spell, declared as C
-// names so that the assembler takes them as they are). Members of Unk_020a58ac are called by their short names.
-extern "C" {
-void _Znwm();
-void _ZN12Unk_020a79acC1Ev();
-void _ZNSt13__vec_deleterI16Unk_0205d438_HitSaIS0_EE12erase_at_endEmN10Metrowerks8int2typeILi0EEE();
-}
-
-
-
 // The surfaces' names: the first strings of the pool, which no code loads (the link left the table out).
 static const char* s_surfaceNames[] = {
     "SURFACE_Unknown", "SURFACE_Tarmac", "SURFACE_Grass", "SURFACE_Gravel", "SURFACE_Sand", "SURFACE_Rumble",
@@ -150,336 +138,8 @@ static const char* s_surfaceNames[] = {
 };
 
 // The order of the functions. The compiler defers each function to the end of the file and then writes them in the
-// reverse of their order here, so the source had them highest address first; whether a call is inlined depends on
-// it. An `asm` function is written at once, though, ahead of all the deferred ones. So while some functions are asm,
-// the source is in runs: each run of C functions highest address first, as the original, and the runs and asm
-// functions in the ROM's order, with `#pragma defer_codegen off` around the asm ones. A function defined while it is
-// off makes the compiler write the functions deferred so far, then that one, then the template copies those needed
-// (tested). The copies must stay at the end, after the constructor: the run written early (0x020a074c, 0x020a0444)
-// needs none, but a break after 0x020a2f1c or 0x020a3fe4 would move vector<unsigned long>'s copies or operator*
-// forward (and change how vec_deleter<Hit>::allocate compiles). So everything after the asm function is one run, and
-// 0x020a17c0, 0x020a15f0, 0x020a1550 and 0x020a13e8, which come right after it in the ROM, are the last functions of
-// the file. Once it matches, the source goes back to one order. The NONMATCHING build leaves the pragmas out.
-
-// 0x020a074c, OK (step 1 of func_020a5320): the surface most wheels are on (unk_244[i]->unk_44; -1 none) scales the
-// vehicle's surface numbers (unk_000 into unk_018); surfaces 4, 7, 8, 9 and 10 under any wheel set flags (rumble,
-// unk_368, unk_369, unk_36A, unk_36B).
-void Unk_020a58ac::func_020a074c() {
-    s32 best = -1;
-    u8 f4 = 0;
-    u8 f7 = 0;
-    u8 f8 = 0;
-    u8 f9 = 0;
-    u8 f10 = 0;
-    u32 bestCount = 0;
-    for (s32 t = -1; t < 12; t++) {
-        u32 count = 0;
-        for (u32 i = 0; i < 4; i++) {
-            s32 s = unk_244[i]->unk_44;
-            if (s == t) {
-                count++;
-            }
-            if (s == 4) {
-                f4 = 1;
-            } else if (s == 7) {
-                f7 = 1;
-            } else if (s == 8) {
-                f8 = 1;
-            } else if (s == 9) {
-                f9 = 1;
-            } else if (s == 10) {
-                f10 = 1;
-            }
-        }
-        if (count > bestCount) {
-            best = t;
-            bestCount = count;
-        }
-    }
-    Unk_020a79ac* r = Unk_020a79ac_getInstance();
-    if (f4) {
-        func_020a78ec(r, unk_220);
-    } else if (unk_308->unk_4C > 0) {
-        func_020a78cc(r, unk_220);
-    } else {
-        func_020a76c8(r);
-    }
-    Unk_020ffca8_Surface surf;
-    if (data_020ffca8->func_020a863c(best, &surf)) {
-        unk_018.unk_00 = FX_Mul(unk_000.unk_00, surf.sideFriction);
-        unk_018.unk_04 = FX_Mul(unk_000.unk_04, surf.steerWhenFast);
-        unk_018.unk_08 = FX_Mul(unk_000.unk_08, surf.steerWhenSlow);
-        unk_018.unk_0C = FX_Mul(unk_000.unk_0C, surf.angularFrictionYGround);
-        unk_018.unk_10 = surf.normalDrivingFriction;
-    } else {
-        unk_018 = unk_000;
-    }
-    if (f7) {
-        if (unk_328 != unk_3BC) {
-            Unk_020f35d0* o = data_020f35d0;
-            o->func_0203d16c(Unk_0203ddb0_getInstance()->unk_50);
-            data_027e0bac->unk_2C = 1;
-        }
-        unk_328 = unk_3BC;
-    }
-    unk_368 = f7;
-    if (f8) {
-        if (!unk_369) {
-            unk_320 = unk_31C;
-        }
-        unk_369 = 1;
-    }
-    if (unk_369 && f7) {
-        unk_369 = 0;
-    }
-    unk_36A = f9;
-    unk_36B = f10;
-    if (unk_36B) {
-        unk_3F4++;
-    } else {
-        unk_3F4 = 0;
-    }
-    if (unk_368) {
-        return;
-    }
-    if (!unk_369) {
-        unk_328 = FX32_ONE;
-    }
-}
-
-// 0x020a0444, OK (step 6 of func_020a5320): the pad changes the motion while unk_334 > 8. Left and Right (0x20, 0x10)
-// move unk_268 by a step that shrinks each frame (unk_340 *= unk_33C), the first one held deciding the side; B or Down
-// (2, 0x80) and, unless A (1) is held, each frame, take row 2 times unk_348 / unk_34C off unk_228 while it still
-// points the way it did at the start (unk_350).
-void Unk_020a58ac::func_020a0444() {
-    if (unk_334 > 8) {
-        Unk_020e54c0* pad = data_020e54c0;
-        if (!unk_338) {
-            unk_340 = unk_344;
-            unk_339 = unk_33A = 0;
-            unk_350.x = unk_228;
-            unk_350.y = unk_22C;
-            unk_350.z = unk_230;
-            unk_35C = unk_0D4.row2;
-        }
-        unk_338 = 1;
-        if (pad->vf2(0x20)) {
-            if (!unk_33A) {
-                unk_339 = 1;
-            }
-            if (unk_339) {
-                unk_268 -= unk_340;
-                unk_340 = FX_Mul(unk_340, unk_33C);
-            }
-        }
-        if (pad->vf2(0x10)) {
-            if (!unk_339) {
-                unk_33A = 1;
-            }
-            if (unk_33A) {
-                unk_268 += unk_340;
-                unk_340 = FX_Mul(unk_340, unk_33C);
-            }
-        }
-        if (pad->vf2(2) || pad->vf2(0x80)) {
-            Unk_020738a0_Vec t(FX_Mul(unk_0D4.row2.x, unk_348), FX_Mul(unk_0D4.row2.y, unk_348),
-                               FX_Mul(unk_0D4.row2.z, unk_348));
-            Unk_020738a0_Vec v(unk_228 - t.x, unk_22C - t.y, unk_230 - t.z);
-            if (v.dot(unk_350) > 0) {
-                unk_228 = v.x;
-                unk_22C = v.y;
-                unk_230 = v.z;
-            }
-        }
-        if (!pad->vf2(1)) {
-            Unk_020738a0_Vec t(FX_Mul(unk_0D4.row2.x, unk_34C), FX_Mul(unk_0D4.row2.y, unk_34C),
-                               FX_Mul(unk_0D4.row2.z, unk_34C));
-            Unk_020738a0_Vec v(unk_228 - t.x, unk_22C - t.y, unk_230 - t.z);
-            if (v.dot(unk_350) > 0) {
-                unk_228 = v.x;
-                unk_22C = v.y;
-                unk_230 = v.z;
-            }
-        }
-    } else {
-        unk_338 = 0;
-    }
-}
-
-#ifndef NONMATCHING
-#pragma defer_codegen off
-#endif
-
-// 0x020a0a74 (called from 0x020a17c0 for each wheel): the wheel's first hit in unk_1B4[i] pushes the body back. The
-// wheel's point p moved by this frame's and last frame's matrices gives its velocity; the impulse along the hit's
-// normal (with the collision elasticity unk_088, a mass of 10 and an inertia of 2) goes to unk_120 and unk_32C; after
-// 8 frames in the air a spin (unk_12C); the normal less 3/4 of the lever arm, flattened and scaled by the depth, to
-// unk_10C; the hit's point and normal to unk_148 and unk_13C; a rumble; the list is cleared.
-// REVISIT: asm stand-in; the C draft below is close (2026-12-16: windows/normdiff.py 24, 1 with --noregs; size and
-// frame as in the ROM). It differs in one stack slot: the compiler's temporary for &unk_1B4[i] (the object clear()
-// gets) is at sp+60 where the ROM has it at sp+8 (after rx and rz, before dy), so the slots between move by 4; and
-// in J's registers (0x36c..0x3e0). The draft's shape: rx, ry, rz, dx, dy, dz and the s64 ny, nz, nx declared at the
-// top (C style), r computed z, y, x, the s64 copies of r declared after the vn clamp, J from named s64 products.
-// Every named form of the vector pointer changes the code (clear() then reads the size through it). Earlier notes
-// (normdiff 65 then): the moved points
-// through an inline helper with an out parameter (its temporaries then get the last stack slots, after J, t, u and w);
-// r a copy of a with row 3 taken off in place (x, z, y); the lever arm and the normal as s64 locals (rz, ry, rx then
-// nx, nz, ny) before the dot, so the cross is a full 64 x 64 multiply; imp after the cross; FX_Div(c.dot(c)) then
-// FX_Inv into locals, added inverse first; J's fields multiplied by f into a Vec added field by field; w a copy of n
-// with the lever arm taken off in place; unk_12C, unk_10C and unk_13C added field by field. Not found: the ROM builds
-// r z, y, x and sign-extends r after imp's product (every source that does so moves this to r7 and spills 24 more
-// bytes, unless `-(unk_088 + 1)` is a local, which gives other differences: normdiff about 210), and it multiplies J's
-// fields y, z, x with x rounded and stored first. Also tried without effect (2026-12-16, ~250 variants): the cross in
-// an inline helper with r as its own s64 locals (544..568); r sign-extended late (s64 locals after the clamp, after
-// imp, or at the top; `(s64)` casts at the cross; each in all 6 r orders: 270..480); every order of the r subtractions
-// and of the s64 r / n declarations, n declared before r, v or inv; r built by the constructor, field by field or
-// through a `const&` to row 3; r before d; the hit in a one-field struct, `std::vector&` for the hits, n as a
-// reference; imp's coefficient as a local or an inline getter (`FX_Mul(vn, -(unk_088 + FX32_ONE))`: 59/29, other
-// differences); 17 forms of J (func_020a49a0_scale, FX_MulInline, `m.y += ONE`, three fx32 locals in 6 orders x 2);
-// 4 forms of the vn clamp, inv as FX_Div.
-static inline void func_020a0a74_mulo(Unk_020738a0_Vec& out, const Unk_020738a0_Vec& v, const Unk_020a58ac_Mtx& m) {
-    Unk_020738a0_Vec t = v;
-    MTX_MultVec43(&t, (const MtxFx43*)&m, &t);
-    out = t;
-}
-#ifdef NONMATCHING
-// REVISIT: draft-only shapes (2026-12-16): d, n and the s64 copies of r written through pointers to local structs
-// (they are then scalarized in the optimizer's second pass, which gives the ROM's stack slots), with dead stores
-// for the slot order. Only J's registers (0x36c..0x3e0) are left: normdiff 24, 0 with --noregs.
-struct Unk_020a0a74_S64 {
-    s64 x, y, z;
-};
-void Unk_020a58ac::func_020a0a74(int i, const Unk_020738a0_Vec& p) {
-    fx32 rx, ry, rz;
-    if (unk_36A) {
-        return;
-    }
-    if (unk_3F4 > 6) {
-        return;
-    }
-    if (unk_1B4[i].size() == 0) {
-        return;
-    }
-    const Unk_0205d438_Hit& h = unk_1B4[i][0];
-    Unk_020738a0_Vec a;
-    func_020a0a74_mulo(a, p, unk_0D4);
-    Unk_020738a0_Vec b;
-    func_020a0a74_mulo(b, p, unk_298);
-    Unk_020738a0_Vec d;
-    Unk_020738a0_Vec* pd = &d;
-    pd->x = a.x - b.x;
-    pd->y = a.y - b.y;
-    pd->z = a.z - b.z;
-#define n (*(const Unk_020738a0_Vec*)&h.unk_14)
-    fx32 inv = FX_Inv(0x44);
-    Unk_020738a0_Vec v(FX_Mul(pd->x, inv), FX_Mul(pd->y, inv), FX_Mul(pd->z, inv));
-    rz = a.z - unk_0D4.row3.z;
-    ry = a.y - unk_0D4.row3.y;
-    rx = a.x - unk_0D4.row3.x;
-    Unk_020a0a74_S64 N;
-    Unk_020a0a74_S64* pn = &N;
-    pn->y = 0;
-    pn->z = 0;
-    pn->x = 0;
-    pn->y = n.y;
-    pn->x = n.x;
-    pn->z = n.z;
-    fx32 vn = v.dot(n);
-    if (vn >= 0) {
-        vn = 0;
-    }
-    Unk_020a0a74_S64 R;
-    Unk_020a0a74_S64* pr = &R;
-    pr->x = 0;
-    pr->y = 0;
-    pr->z = 0;
-    pr->z = rz;
-    pr->y = ry;
-    pr->x = rx;
-    Unk_020738a0_Vec c;
-    c.x = (fx32)((R.y * N.z - R.z * N.y + 0x800) >> FX32_SHIFT);
-    c.y = (fx32)((R.z * N.x - R.x * N.z + 0x800) >> FX32_SHIFT);
-    c.z = (fx32)((R.x * N.y - R.y * N.x + 0x800) >> FX32_SHIFT);
-    fx32 imp = FX_Mul(-(unk_088 + FX32_ONE), vn);
-    fx32 cc = FX_Div(c.dot(c), 0x1ffe);
-    fx32 im = FX_Inv(0xa000);
-    fx32 j = func_020a0350_div(imp, im + cc);
-    s64 px = (s64)n.x * j;
-    s64 py = (s64)(n.y + FX32_ONE) * j;
-    s64 pz = (s64)n.z * j;
-    Unk_020738a0_Vec J((fx32)((px + 0x800) >> FX32_SHIFT), (fx32)((py + 0x800) >> FX32_SHIFT), (fx32)((pz + 0x800) >> FX32_SHIFT));
-    J.y = FX_Mul(J.y, n.y);
-    if (unk_334 > 8) {
-        Unk_020738a0_Vec t = Unk_020738a0_Vec(rx, ry, rz);
-        t.normalize();
-        t.y = -t.y;
-        t.x = -t.x;
-        t.z = -t.z;
-        t.y = FX_Mul(t.y, 0x333);
-        Unk_020738a0_Vec u = t.cross(n);
-        fx32 k = (0x3000 - h.unk_00) / 2;
-        if (k < 0) {
-            k = 0;
-        }
-        k = FX_Mul(k, 0x3c000);
-        u.x = FX_Mul(u.x, k);
-        u.y = FX_Mul(u.y, k);
-        u.z = FX_Mul(u.z, k);
-        fx32 s = FX_Mul(n.y, 0x19a);
-        if (s < 0) {
-            s = -s;
-        }
-        u.x = FX_Mul(u.x, s);
-        u.z = FX_Mul(u.z, s);
-        if (!unk_3FB) {
-            u.y = -u.y;
-        }
-        unk_12C += u.x;
-        unk_130 += u.y;
-        unk_134 += u.z;
-        unk_32C += VEC_Mag(&u);
-    }
-    fx32 f = FX_Div(FX32_ONE, 0xa000);
-    Unk_020738a0_Vec g(FX_Mul(J.x, f), FX_Mul(J.y, f), FX_Mul(J.z, f));
-    unk_120 += g.x;
-    unk_124 += g.y;
-    unk_128 += g.z;
-    unk_148 = h.unk_08.x;
-    unk_14C = h.unk_08.y;
-    unk_150 = h.unk_08.z;
-    Unk_020738a0_Vec w(n);
-    w.x -= (fx32)((R.x * 0xc00 + 0x800) >> FX32_SHIFT);
-    w.y -= (fx32)((R.y * 0xc00 + 0x800) >> FX32_SHIFT);
-    w.z -= (fx32)((R.z * 0xc00 + 0x800) >> FX32_SHIFT);
-    w.normalize();
-    w.y = 0;
-    fx32 q = FX_Mul(h.unk_00, 0x4400);
-    w.x = FX_Mul(w.x, q);
-    w.y = FX_Mul(w.y, q);
-    w.z = FX_Mul(w.z, q);
-    unk_10C += w.x;
-    unk_110 += w.y;
-    unk_114 += w.z;
-    unk_13C += n.x;
-    unk_140 += n.y;
-    unk_144 += n.z;
-    unk_138++;
-    func_020a7614(Unk_020a79ac_getInstance(), unk_300);
-    unk_1B4[i].clear();
-    unk_30C = 1;
-    unk_32C += VEC_Mag(&J);
-}
-#undef n
-#else
-asm void Unk_020a58ac::func_020a0a74(int i, const Unk_020738a0_Vec& p) {
-#include "asm/unk_020a58ac/func_020a0a74.inc"
-}
-#endif
-
-#ifndef NONMATCHING
-#pragma defer_codegen reset
-#endif
-
+// reverse of their order here, so the source has them highest address first; whether a call is inlined depends on it.
+// The template copies those functions need come after the constructor, at the end of the object.
 
 Unk_020a58ac::Unk_020a58ac(const Unk_020069b8& id)
     : unk_030(0), unk_034(0), unk_038(0), unk_040(0), unk_044(0), unk_050(0), unk_054(FX32_ONE), unk_058(0),
@@ -1628,4 +1288,295 @@ void Unk_020a58ac::func_020a13e8(int i, const Unk_020738a0_Vec& to, const Unk_02
     seg.unk_0C.y = FX_Mul32x64c(seg.unk_0C.y, inv);
     seg.unk_0C.z = FX_Mul32x64c(seg.unk_0C.z, inv);
     Unk_020dec44_T<Unk_020debe8>::s_instance->vf10(&seg, &unk_1B4[i]);
+}
+
+static inline void func_020a0a74_mulo(Unk_020738a0_Vec& out, const Unk_020738a0_Vec& v, const Unk_020a58ac_Mtx& m) {
+    Unk_020738a0_Vec t = v;
+    MTX_MultVec43(&t, (const MtxFx43*)&m, &t);
+    out = t;
+}
+struct Unk_020a0a74_S64 {
+    s64 x, y, z;
+};
+
+// 0x020a0a74 (called from 0x020a17c0 for each wheel): the wheel's first hit in unk_1B4[i] pushes the body back. The
+// wheel's point p moved by this frame's and last frame's matrices gives its velocity; the impulse along the hit's
+// normal (with the collision elasticity unk_088, a mass of 10 and an inertia of 2) goes to unk_120 and unk_32C; after
+// 8 frames in the air a spin (unk_12C); the normal less 3/4 of the lever arm, flattened and scaled by the depth, to
+// unk_10C; the hit's point and normal to unk_148 and unk_13C; a rumble; the list is cleared.
+// REVISIT: shapes only the registers and stack slots ask for (2026-12-16). d, n and the s64 copies of r are written
+// through pointers to local structs (they become scalars in the optimizer's second pass, which gives the slots),
+// with dead stores for the slot order. J's z and x factors are read into enum locals: a local of another type than
+// the value is not forwarded into its one use, so n.z is loaded before y's product is numbered, and that number
+// decides J's registers (docs/2026-11-30_mwcc_compiler_behaviour.md, "Reading the allocator's state"). The original
+// source probably had another form with the same order.
+void Unk_020a58ac::func_020a0a74(int i, const Unk_020738a0_Vec& p) {
+    fx32 rx, ry, rz;
+    if (unk_36A) {
+        return;
+    }
+    if (unk_3F4 > 6) {
+        return;
+    }
+    if (unk_1B4[i].size() == 0) {
+        return;
+    }
+    const Unk_0205d438_Hit& h = unk_1B4[i][0];
+    Unk_020738a0_Vec a;
+    func_020a0a74_mulo(a, p, unk_0D4);
+    Unk_020738a0_Vec b;
+    func_020a0a74_mulo(b, p, unk_298);
+    Unk_020738a0_Vec d;
+    Unk_020738a0_Vec* pd = &d;
+    pd->x = a.x - b.x;
+    pd->y = a.y - b.y;
+    pd->z = a.z - b.z;
+#define n (*(const Unk_020738a0_Vec*)&h.unk_14)
+    fx32 inv = FX_Inv(0x44);
+    Unk_020738a0_Vec v(FX_Mul(pd->x, inv), FX_Mul(pd->y, inv), FX_Mul(pd->z, inv));
+    rz = a.z - unk_0D4.row3.z;
+    ry = a.y - unk_0D4.row3.y;
+    rx = a.x - unk_0D4.row3.x;
+    Unk_020a0a74_S64 N;
+    Unk_020a0a74_S64* pn = &N;
+    pn->y = 0;
+    pn->z = 0;
+    pn->x = 0;
+    pn->y = n.y;
+    pn->x = n.x;
+    pn->z = n.z;
+    fx32 vn = v.dot(n);
+    if (vn >= 0) {
+        vn = 0;
+    }
+    Unk_020a0a74_S64 R;
+    Unk_020a0a74_S64* pr = &R;
+    pr->x = 0;
+    pr->y = 0;
+    pr->z = 0;
+    pr->z = rz;
+    pr->y = ry;
+    pr->x = rx;
+    Unk_020738a0_Vec c;
+    c.x = (fx32)((R.y * N.z - R.z * N.y + 0x800) >> FX32_SHIFT);
+    c.y = (fx32)((R.z * N.x - R.x * N.z + 0x800) >> FX32_SHIFT);
+    c.z = (fx32)((R.x * N.y - R.y * N.x + 0x800) >> FX32_SHIFT);
+    fx32 imp = FX_Mul(-(unk_088 + FX32_ONE), vn);
+    fx32 cc = FX_Div(c.dot(c), 0x1ffe);
+    fx32 im = FX_Inv(0xa000);
+    fx32 j = func_020a0350_div(imp, im + cc);
+    enum Factor { FACTOR_MAX = 0x7fffffff };
+    Factor jz = (Factor)n.z;
+    Factor jx = (Factor)n.x;
+    s64 jy = n.y + FX32_ONE;
+    Unk_020738a0_Vec J;
+    J.x = (fx32)(((s64)(fx32)jx * j + 0x800) >> FX32_SHIFT);
+    J.y = (fx32)((jy * j + 0x800) >> FX32_SHIFT);
+    J.z = (fx32)(((s64)(fx32)jz * j + 0x800) >> FX32_SHIFT);
+    J.y = FX_Mul(J.y, n.y);
+    if (unk_334 > 8) {
+        Unk_020738a0_Vec t = Unk_020738a0_Vec(rx, ry, rz);
+        t.normalize();
+        t.y = -t.y;
+        t.x = -t.x;
+        t.z = -t.z;
+        t.y = FX_Mul(t.y, 0x333);
+        Unk_020738a0_Vec u = t.cross(n);
+        fx32 k = (0x3000 - h.unk_00) / 2;
+        if (k < 0) {
+            k = 0;
+        }
+        k = FX_Mul(k, 0x3c000);
+        u.x = FX_Mul(u.x, k);
+        u.y = FX_Mul(u.y, k);
+        u.z = FX_Mul(u.z, k);
+        fx32 s = FX_Mul(n.y, 0x19a);
+        if (s < 0) {
+            s = -s;
+        }
+        u.x = FX_Mul(u.x, s);
+        u.z = FX_Mul(u.z, s);
+        if (!unk_3FB) {
+            u.y = -u.y;
+        }
+        unk_12C += u.x;
+        unk_130 += u.y;
+        unk_134 += u.z;
+        unk_32C += VEC_Mag(&u);
+    }
+    fx32 f = FX_Div(FX32_ONE, 0xa000);
+    Unk_020738a0_Vec g(FX_Mul(J.x, f), FX_Mul(J.y, f), FX_Mul(J.z, f));
+    unk_120 += g.x;
+    unk_124 += g.y;
+    unk_128 += g.z;
+    unk_148 = h.unk_08.x;
+    unk_14C = h.unk_08.y;
+    unk_150 = h.unk_08.z;
+    Unk_020738a0_Vec w(n);
+    w.x -= (fx32)((R.x * 0xc00 + 0x800) >> FX32_SHIFT);
+    w.y -= (fx32)((R.y * 0xc00 + 0x800) >> FX32_SHIFT);
+    w.z -= (fx32)((R.z * 0xc00 + 0x800) >> FX32_SHIFT);
+    w.normalize();
+    w.y = 0;
+    fx32 q = FX_Mul(h.unk_00, 0x4400);
+    w.x = FX_Mul(w.x, q);
+    w.y = FX_Mul(w.y, q);
+    w.z = FX_Mul(w.z, q);
+    unk_10C += w.x;
+    unk_110 += w.y;
+    unk_114 += w.z;
+    unk_13C += n.x;
+    unk_140 += n.y;
+    unk_144 += n.z;
+    unk_138++;
+    func_020a7614(Unk_020a79ac_getInstance(), unk_300);
+    unk_1B4[i].clear();
+    unk_30C = 1;
+    unk_32C += VEC_Mag(&J);
+}
+#undef n
+
+// 0x020a074c, OK (step 1 of func_020a5320): the surface most wheels are on (unk_244[i]->unk_44; -1 none) scales the
+// vehicle's surface numbers (unk_000 into unk_018); surfaces 4, 7, 8, 9 and 10 under any wheel set flags (rumble,
+// unk_368, unk_369, unk_36A, unk_36B).
+void Unk_020a58ac::func_020a074c() {
+    s32 best = -1;
+    u8 f4 = 0;
+    u8 f7 = 0;
+    u8 f8 = 0;
+    u8 f9 = 0;
+    u8 f10 = 0;
+    u32 bestCount = 0;
+    for (s32 t = -1; t < 12; t++) {
+        u32 count = 0;
+        for (u32 i = 0; i < 4; i++) {
+            s32 s = unk_244[i]->unk_44;
+            if (s == t) {
+                count++;
+            }
+            if (s == 4) {
+                f4 = 1;
+            } else if (s == 7) {
+                f7 = 1;
+            } else if (s == 8) {
+                f8 = 1;
+            } else if (s == 9) {
+                f9 = 1;
+            } else if (s == 10) {
+                f10 = 1;
+            }
+        }
+        if (count > bestCount) {
+            best = t;
+            bestCount = count;
+        }
+    }
+    Unk_020a79ac* r = Unk_020a79ac_getInstance();
+    if (f4) {
+        func_020a78ec(r, unk_220);
+    } else if (unk_308->unk_4C > 0) {
+        func_020a78cc(r, unk_220);
+    } else {
+        func_020a76c8(r);
+    }
+    Unk_020ffca8_Surface surf;
+    if (data_020ffca8->func_020a863c(best, &surf)) {
+        unk_018.unk_00 = FX_Mul(unk_000.unk_00, surf.sideFriction);
+        unk_018.unk_04 = FX_Mul(unk_000.unk_04, surf.steerWhenFast);
+        unk_018.unk_08 = FX_Mul(unk_000.unk_08, surf.steerWhenSlow);
+        unk_018.unk_0C = FX_Mul(unk_000.unk_0C, surf.angularFrictionYGround);
+        unk_018.unk_10 = surf.normalDrivingFriction;
+    } else {
+        unk_018 = unk_000;
+    }
+    if (f7) {
+        if (unk_328 != unk_3BC) {
+            Unk_020f35d0* o = data_020f35d0;
+            o->func_0203d16c(Unk_0203ddb0_getInstance()->unk_50);
+            data_027e0bac->unk_2C = 1;
+        }
+        unk_328 = unk_3BC;
+    }
+    unk_368 = f7;
+    if (f8) {
+        if (!unk_369) {
+            unk_320 = unk_31C;
+        }
+        unk_369 = 1;
+    }
+    if (unk_369 && f7) {
+        unk_369 = 0;
+    }
+    unk_36A = f9;
+    unk_36B = f10;
+    if (unk_36B) {
+        unk_3F4++;
+    } else {
+        unk_3F4 = 0;
+    }
+    if (unk_368) {
+        return;
+    }
+    if (!unk_369) {
+        unk_328 = FX32_ONE;
+    }
+}
+
+// 0x020a0444, OK (step 6 of func_020a5320): the pad changes the motion while unk_334 > 8. Left and Right (0x20, 0x10)
+// move unk_268 by a step that shrinks each frame (unk_340 *= unk_33C), the first one held deciding the side; B or Down
+// (2, 0x80) and, unless A (1) is held, each frame, take row 2 times unk_348 / unk_34C off unk_228 while it still
+// points the way it did at the start (unk_350).
+void Unk_020a58ac::func_020a0444() {
+    if (unk_334 > 8) {
+        Unk_020e54c0* pad = data_020e54c0;
+        if (!unk_338) {
+            unk_340 = unk_344;
+            unk_339 = unk_33A = 0;
+            unk_350.x = unk_228;
+            unk_350.y = unk_22C;
+            unk_350.z = unk_230;
+            unk_35C = unk_0D4.row2;
+        }
+        unk_338 = 1;
+        if (pad->vf2(0x20)) {
+            if (!unk_33A) {
+                unk_339 = 1;
+            }
+            if (unk_339) {
+                unk_268 -= unk_340;
+                unk_340 = FX_Mul(unk_340, unk_33C);
+            }
+        }
+        if (pad->vf2(0x10)) {
+            if (!unk_339) {
+                unk_33A = 1;
+            }
+            if (unk_33A) {
+                unk_268 += unk_340;
+                unk_340 = FX_Mul(unk_340, unk_33C);
+            }
+        }
+        if (pad->vf2(2) || pad->vf2(0x80)) {
+            Unk_020738a0_Vec t(FX_Mul(unk_0D4.row2.x, unk_348), FX_Mul(unk_0D4.row2.y, unk_348),
+                               FX_Mul(unk_0D4.row2.z, unk_348));
+            Unk_020738a0_Vec v(unk_228 - t.x, unk_22C - t.y, unk_230 - t.z);
+            if (v.dot(unk_350) > 0) {
+                unk_228 = v.x;
+                unk_22C = v.y;
+                unk_230 = v.z;
+            }
+        }
+        if (!pad->vf2(1)) {
+            Unk_020738a0_Vec t(FX_Mul(unk_0D4.row2.x, unk_34C), FX_Mul(unk_0D4.row2.y, unk_34C),
+                               FX_Mul(unk_0D4.row2.z, unk_34C));
+            Unk_020738a0_Vec v(unk_228 - t.x, unk_22C - t.y, unk_230 - t.z);
+            if (v.dot(unk_350) > 0) {
+                unk_228 = v.x;
+                unk_22C = v.y;
+                unk_230 = v.z;
+            }
+        }
+    } else {
+        unk_338 = 0;
+    }
 }

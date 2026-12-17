@@ -2,9 +2,7 @@
 // .bss 0x020fc41c..0x020fcc60, DTCM 0x027e0284..0x027e0310 and 0x027e08a8..0x027e08d0: the pool
 // "dsVisual2dSpriteContextFast" (data_020fc428) and its class Unk_02084368, what Unk_02070894::getUnk0C makes for a
 // layer element of type 2 (docs/2026-12-05_object_02081fd0_notes.md).
-// Linked. 50 of its 51 functions are C that matches; func_02081ff4 is an `asm` stand-in
-// (src/asm/unk_02081fd0/, made by windows/asm_func.py), 5 rows off as C; its C draft is under NONMATCHING
-// (`python windows/match.py compile src/unk_02081fd0.cpp build/match/nm -DNONMATCHING`).
+// Linked; all 51 functions match from C.
 #include <nitro.h>
 #include <string.h>
 
@@ -207,18 +205,17 @@ extern u32 data_027e08b0[2];
 
 #include <nitro/dtcm_begin.h>
 // REVISIT: the order of these definitions is a searched one. Items of one size come out in an order that depends on
-// the order and number of the definitions (and on where the first `defer_codegen off` flush falls), not simply the
-// source's: with the vector last, .dtcm is 0x027e0284, 0x027e0288, the two tables, and .dtcm.bss is 0x027e08a8,
-// 0x027e08ac, 0x027e08b0, the vector and then its destructor record, as in the ROM. What the original's order was is
-// not known; check it again when the asm stand-ins go.
-u32 data_027e0288 = (u32)-1;
-u32 data_027e0284 = (u32)-1;
-s16 data_027e028c[16] = {8, 16, 32, 64, 16, 32, 32, 64, 8, 8, 16, 32, 0, 0, 0, 0};
+// the order and number of the definitions, not simply the source's. With this one .dtcm is 0x027e0284, 0x027e0288, the
+// two tables, and .dtcm.bss is 0x027e08a8, 0x027e08ac, 0x027e08b0, the vector and then its destructor record, as in
+// the ROM. What the original's order was is not known.
 s16 data_027e02ac[16] = {8, 16, 32, 64, 8, 8, 16, 32, 16, 32, 32, 64, 0, 0, 0, 0};
+s16 data_027e028c[16] = {8, 16, 32, 64, 16, 32, 32, 64, 8, 8, 16, 32, 0, 0, 0, 0};
+u32 data_027e0284 = (u32)-1;
+u32 data_027e0288 = (u32)-1;
 u32 data_027e08ac;
-u32 data_027e08b0[2];
-u32 data_027e08a8;
 std::vector<Unk_027e08b8_E> data_027e08b8;
+u32 data_027e08a8;
+u32 data_027e08b0[2];
 #include <nitro/dtcm_end.h>
 
 static void func_01ffe5a4(void* arg);
@@ -248,67 +245,7 @@ static inline void* func_objVramAddr(u8 sub, u32 offset) {
 GXOamAttr data_020fc460[128] ATTRIBUTE_ALIGN(32);
 GXOamAttr data_020fc860[128] ATTRIBUTE_ALIGN(32);
 
-// The .text functions. func_02081ff4 is an `asm` stand-in (see below), and an asm function is written to the object
-// at once while C functions wait for the end of the file and come out in reverse order. So the file starts with the
-// two lowest functions in the ROM's order, with `#pragma defer_codegen off` before the stand-in (it writes
-// func_02081fd0 first); everything after is highest address first, and func_020824a4 and func_02082070 end the
-// .text part. When func_02081ff4 matches, it and func_02081fd0 go there too (after func_02082070) and the pragmas go.
-// Under NONMATCHING the pragmas are left out and the C draft is compiled:
-// `python windows/match.py compile src/unk_02081fd0.cpp build/match/nm -DNONMATCHING`.
-NNSG2dCellDataWithBR* Unk_02084368::func_02081fd0() {
-    if (unk_18 == 0) {
-        return 0;
-    }
-    return &unk_18->unk_18->pCellDataArrayHead[unk_4C->unk_46];
-}
-
-#ifndef NONMATCHING
-#pragma defer_codegen off
-#endif
-
-// REVISIT: asm stand-in (src/asm/unk_02081fd0/func_02081ff4.inc, the ROM's instructions). The C draft is 5 rows off:
-// the ROM has the transfer array in r3 and the entry in r2, the draft the other way round. Stepping the entry in
-// place (`t = array; t += (u16)i;`) with the sum written data pointer first gives the ROM's two registers and other
-// ones for the offset, the data pointer and the size, 5 rows again (docs/2026-12-05_object_02081fd0_notes.md, "Fifth
-// run", lists what was tried). Also tried without effect (2026-12-16, ~210 variants, all 5 rows): a one-field struct
-// around the entry, the data pointer, the offset, the size, both outputs, or entry and data; the two early returns as
-// `||`, a nested `if` or two; `const u32*` to the entry's size and offset fields (6 read orders x 2 sum orders);
-// `const u32&` locals for offset and size, `u8* const&` for the data; inline getters for the transfer data, the
-// array, the data pointer, the offset and the size (x 5 entry forms x 2 sum orders). Round 3 (2026-12-16, ~12,000
-// more in stand-alone reproductions and multi-variant unit compiles, all in the two known colourings): boxes on the
-// index, bank and transfer data; each use of bank/i read straight from the members; index types; the entry named,
-// unnamed, stepped, through a reference, a copy, `const u32*`, offset and size through different expression forms;
-// member accessors on the bank (`at`, `ptr`, `arr`, `off`/`sz`); the char data through a local; all load and store
-// orders; folded second adds in the sum; return values; the call's result used or sunk; goto/flag/loop wrappers;
-// output structs and split store helpers; whole-body helpers in every parameter order.
-#ifdef NONMATCHING
-void Unk_02084368::func_02081ff4(u8** a, u32* b) {
-    s32 i = unk_4C->unk_46;
-    if (i == -1) {
-        return;
-    }
-    if (unk_18 == 0) {
-        return;
-    }
-    NNSG2dCellDataBank* bank = unk_18->unk_18;
-    NNS_G2dGetCellDataByIdx(bank, i);
-    const NNSG2dCellVramTransferData* t = NNSi_G2dGetCellVramTransferData(bank, i);
-    u32 offset = t->srcDataOffset;
-    u8* data = unk_1C->unk_14->pRawData;
-    u32 size = t->szByte;
-    *a = (u8*)(offset + (u32)data);
-    *b = size;
-}
-#else
-asm void Unk_02084368::func_02081ff4(u8** a, u32* b) {
-#include "asm/unk_02081fd0/func_02081ff4.inc"
-}
-#endif
-
-#ifndef NONMATCHING
-#pragma defer_codegen reset
-#endif
-
+// The .text functions, highest address first: the compiler writes them out in reverse order.
 extern "C" void func_02084470(void** a, void** b, u32* c) {
     if (!data_027e08b8.empty()) {
         Unk_027e08b8_E& e = data_027e08b8[0];
@@ -936,6 +873,37 @@ extern "C" {
 void func_01ffe5a8(void);
 void func_01ffe380(int a);
 void func_01ffd97c(Unk_02084368* p);
+}
+
+// REVISIT: a searched shape (2026-12-16); what matters is how it is compiled, not what the original wrote. The ROM's
+// registers need the offset's load to stay a statement of its own: the optimizer moves a local that is read once into
+// its use, unless the types differ, hence the local enum type (a `volatile` read of the offset does the same). They
+// also need the entry's address made twice, once per field, so `r[k]` is written out and not kept in a pointer
+// (docs/2026-11-30_mwcc_compiler_behaviour.md, "Reading the allocator's state").
+void Unk_02084368::func_02081ff4(u8** a, u32* b) {
+    enum Offset { OFFSET_MAX = 0x7fffffff };
+    s32 i = unk_4C->unk_46;
+    if (i == -1) {
+        return;
+    }
+    if (unk_18 == 0) {
+        return;
+    }
+    NNSG2dCellDataBank* bank = unk_18->unk_18;
+    NNS_G2dGetCellDataByIdx(bank, i);
+    const NNSG2dCellVramTransferData* r = bank->pVramTransferData->pCellTransferDataArray;
+    u16 k = i;
+    Offset offset = (Offset)r[k].srcDataOffset;
+    u32 size = r[k].szByte;
+    *a = (u8*)((u32)offset + (u32)unk_1C->unk_14->pRawData);
+    *b = size;
+}
+
+NNSG2dCellDataWithBR* Unk_02084368::func_02081fd0() {
+    if (unk_18 == 0) {
+        return 0;
+    }
+    return &unk_18->unk_18->pCellDataArrayHead[unk_4C->unk_46];
 }
 
 #include <nitro/itcm_begin.h>

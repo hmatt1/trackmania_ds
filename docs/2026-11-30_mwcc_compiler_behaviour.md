@@ -2242,8 +2242,8 @@ how a value enters the function: through an inline getter, a one-field struct, a
     and arguments never merge with each other (`InterferenceGraph.c` `SpillCode_CoalesceCopies`).
   - Colouring order depends on degree as much as on numbering: simplify pushes nodes with fewer neighbours than
     registers; when none is left it pushes the lowest spill cost / degree (cost 2 per use, 1 per definition, times
-    the block weight, `SpillCode.c`). With 13 usable registers and values of degree 15..29, a block's colouring can
-    depend on the whole function: in `func_020a0a74` only distant edits that change spilling moved J's registers.
+    the block weight, `SpillCode.c`). (An earlier note here said J's registers in `func_020a0a74` depend on the whole
+    function's spilling. They do not: the numbering inside J decides them, see the next section.)
   - A spilled constant is stored to the stack and reloaded, not rematerialised (`mov r5, #0; str r5, [fp, #80]` ...
     `ldrpl r0, [fp, #80]`).
   - Value numbering removes a repeated `mov #imm` within a block and its single-predecessor successors (a join starts
@@ -2269,3 +2269,41 @@ how a value enters the function: through an inline getter, a one-field struct, a
   showed that the car's only use that pushes it above the range pointer's induction variable is the placement
   loop's `q(e->unk_10.x + v->pos.x, ...)`. With it removed, the range pointer gets r8 as in the ROM. (It matched
   later the same day through another use of the car; see above.)
+
+## Reading the allocator's state (2026-12-16)
+
+`func_02081ff4` and `func_020a0a74`, the last two `asm` stand-ins, matched after mwccarm 1.2/sp3 was run under a small
+debugger that dumps its register allocator. The steps: dump the graph, give the ROM's register for each virtual
+register, search the numbering for one that gives those registers, then write source with that numbering.
+
+**Where to stop in the compiler** (the exe loads at 0x400000, no relocation): build the graph 0x4ebc50; simplify
+0x4f03a0, called from the driver 0x4f0a30 and returning the stack's head (pushed at 0x4f0b2e); select 0x4f0780 (result
+at 0x4f0b34); commit 0x4f0930. Nodes: array pointer 0x5ed4e4, count 0x5ed894; in a node +4 the object, +0xc the cost,
++0x28 the virtual register, +0x2a the physical one, +0x2c flags (1 spilled, 2 removed, 4 coalesced), +0x2e the degree,
++0x32 the neighbours. Instructions: blocks from 0x5ed230, first instruction at block+0x14, next at +0, opcode at
++0x2c, operand count at +0x30, operands of 0xe bytes from +0x36.
+
+**The ARM back end's rules** (a simulator with these gives every register of `func_020a0a74`'s 868 nodes):
+- 13 registers; virtual ones start at 16. Simplify scans them in ascending order, again and again, removing each with
+  fewer than 13 neighbours left. If none goes, the lowest cost / degree is spilled, a tie going to the highest number.
+- Select goes backwards. A value takes the lowest free of r0-r3, r12, r14, or else of the r4..r10 already in use, or
+  else the next new one from r4.
+- Numbers: parameters and named locals, then temporaries as code is generated. For an operation the result is numbered
+  first, then the left operand, then the right. For a load the address comes first. 64-bit constants (the 0x800 of a
+  rounding) are numbered last, when they are expanded.
+
+**What moves a number from the source.** A local read once is put into its use when the read is in the same block, the
+types agree, nothing is volatile and nothing it depends on changes in between. Naming it or reordering the declarations
+then changes nothing, which is why thousands of variants of both functions gave the same code. **A local of another
+type than its value is not moved**: it stays a statement and is numbered there. A local `enum` with a 32-bit range does
+this without adding an instruction (`Offset o = (Offset)r[k].srcDataOffset;`). `u32` for an `fx32` does not.
+
+- `func_02081ff4` (5 rows): the offset read into an enum local, and `r[k]` written out for each field.
+- `func_020a0a74` (23 rows, J's registers): of 72,510 orders of J's loads, products and roundings tried in the
+  simulator, the ones that give the ROM's registers all have x's load and product numbered first, then n.z's load, then
+  y's product, then z's. The positions of the 0x800 and of the zero do not matter. Source: n.z and n.x read into enum
+  locals, `n.y + FX32_ONE` into an `s64`, then J.x, J.y, J.z. Enum locals for n.x and n.z in the first sweep went from 23
+  rows to 4; the statement orders around that gave 0 (`windows/multivariant.py`, 60,000 variants in 2 minutes).
+
+Inline helpers that take the vector or its fields by value, and a copied vector with `y += FX32_ONE`, stay at 25 rows
+or more, so what the original wrote is not known.
