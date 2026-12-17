@@ -214,10 +214,10 @@ static inline DebugDraw* getDebugDraw() {
 
 #include "unk_020dd5b8.h"
 
-// What deleteContexts and the ITCM frame code walk (layerList, made by func_02058424): unk_14 is the next one.
+// What deleteContexts and the ITCM frame code walk (layerList, made by func_02058424): next is the next one.
 struct Unk_02057a08_Elem : Visual {
-    RefPtr<Unk_02057a08_Elem> unk_14;
-    RefPtr<Unk_02057a08_Elem> getNext();  // EVIDENCE: returns unk_14, the next element drawFrame draws. Was func_0204d558.
+    RefPtr<Unk_02057a08_Elem> next;  // See src/unk_020559dc.h (Visual3d). Was unk_14.
+    RefPtr<Unk_02057a08_Elem> getNext();  // EVIDENCE: returns next (was unk_14), the next element drawFrame draws. Was func_0204d558.
 };
 struct Layer;  // src/unk_0203df5c.h
 extern "C" Unk_02057a08_Elem** layerGetVisuals(Layer* p);
@@ -592,7 +592,7 @@ void GraphicsManager::drawPerfBars() {
     G3_PopMtx(1);
 }
 
-RefPtr<Unk_02057a08_Elem> Unk_02057a08_Elem::getNext() { return unk_14; }
+RefPtr<Unk_02057a08_Elem> Unk_02057a08_Elem::getNext() { return next; }
 
 #include <nitro/code32.h>
 
@@ -940,17 +940,17 @@ void GraphicsManager::drawFrame() {
                 u32 type = e->visualType;
                 if (type == 1 && displayMode != 7) {
                     int done = 0;
-                    BOOL first = ((Visual3d*)e)->unk_86_5;
+                    BOOL first = ((Visual3d*)e)->cull;
                     Unk_02057a08_Elem* c = e;
                     while (c != 0 && done == 0) {
                         Visual3d* e1 = (Visual3d*)c;
                         Visual3dContext* obj = (Visual3dContext*)e1->context;
-                        if (obj != 0 && obj->modelId != e1->unk_1C.id) {
+                        if (obj != 0 && obj->modelId != e1->modelName.id) {
                             delete (Unk_020dd5b8*)obj;
                             obj = 0;
                         }
                         if (obj == 0) {
-                            obj = new (visual3dContextPool) Visual3dContext(e1->unk_1C, e1);
+                            obj = new (visual3dContextPool) Visual3dContext(e1->modelName, e1);
                             e1->context = (Unk_020dd5b8*)obj;
                         }
                         if (c->visible) {
@@ -2663,7 +2663,7 @@ void GraphicsManager::vf79(const NameId<GraphicsNames>& id) {
 
 void GraphicsManager::makeVisual3dContext(Visual3d* p) {
     if (p != 0 && p->context == 0) {
-        Visual3dContext* q = new (visual3dContextPool) Visual3dContext(p->unk_1C, p);
+        Visual3dContext* q = new (visual3dContextPool) Visual3dContext(p->modelName, p);
         p->context = (Unk_020dd5b8*)q;
     }
 }

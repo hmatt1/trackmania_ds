@@ -291,7 +291,7 @@ void ShopBlockListScreen::loadBlockModel(int id) {
         func_020cff7c(model, NameId<GraphicsNames>(path));
         model->drawOrder = 14;
         fx32 s = modelScale;
-        VEC_Set((VecFx32*)&model->unk_50, s, s, s);
+        VEC_Set((VecFx32*)&model->scaleX, s, s, s);
         layer->addVisual(model);
         layer->sortVisuals();
         g->loadModel(NameId<GraphicsNames>(path), FALSE);
@@ -331,11 +331,11 @@ void ShopBlockListScreen::updateBlockModel() {
     Visual3d* p = model;
     if (p != 0) {
         fx32 b = angle;
-        MtxFx43* pm = &p->unk_20;
+        MtxFx43* pm = &p->matrix;
         MTX_RotY43(pm, FX_SinIdx(Unk_radToIdx(b)), FX_CosIdx(Unk_radToIdx(b)));
-        model->unk_20._30 += v.x;
-        model->unk_20._32 += v.z;
-        model->unk_20._31 += offsetY;
+        model->matrix._30 += v.x;
+        model->matrix._32 += v.z;
+        model->matrix._31 += offsetY;
     }
     angle += 41;
 }

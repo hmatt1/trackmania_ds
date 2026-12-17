@@ -88,8 +88,8 @@ u8 TriggerMarker::updateVisible() {
 // from being inlined (as in src/unk_0203ff90.cpp).
 #pragma auto_inline off
 void TriggerMarker::place(const MtxFx43* m) {
-    MI_CpuCopyFast(m, &unk_04->unk_20, sizeof(MtxFx43));
-    VecFx32* rows = (VecFx32*)&unk_04->unk_20;
+    MI_CpuCopyFast(m, &unk_04->matrix, sizeof(MtxFx43));
+    VecFx32* rows = (VecFx32*)&unk_04->matrix;
     Unk_ov002_0210f624_normalize(&rows[0]);
     Unk_ov002_0210f624_normalize(&rows[1]);
     Unk_ov002_0210f624_normalize(&rows[2]);
@@ -97,12 +97,12 @@ void TriggerMarker::place(const MtxFx43* m) {
 #pragma auto_inline reset
 
 void triggerMarkerSetPosition(TriggerMarker* p, const VecFx32* v) {
-    VecFx32* t = (VecFx32*)p->unk_04->unk_20.m[3];
+    VecFx32* t = (VecFx32*)p->unk_04->matrix.m[3];
     t->x = v->x;
     t->y = v->y;
     t->z = v->z;
 }
 
 void triggerMarkerSetMatrix(TriggerMarker* p, const MtxFx43* m) {
-    MI_CpuCopyFast(m, &p->unk_04->unk_20, sizeof(MtxFx43));
+    MI_CpuCopyFast(m, &p->unk_04->matrix, sizeof(MtxFx43));
 }

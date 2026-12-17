@@ -9,11 +9,11 @@ struct Unk_0203cfe0_Target : virtual RefCounted {};
 
 struct Unk_0203cfe0_Holder {
     u8 unk_00[0x5c];
-    RefPtr<Unk_0203cfe0_Target> unk_5C;
+    RefPtr<Unk_0203cfe0_Target> animSet;  // See src/unk_020559dc.h (Visual3d). Was unk_5C.
 };
 
-// EVIDENCE: returns the Visual3d's unk_5C, its Visual3dAnimSet, which drawVisual3dContext binds to the model
+// EVIDENCE: returns the Visual3d's animSet, its Visual3dAnimSet, which drawVisual3dContext binds to the model
 //   (src/unk_02071d9c.cpp). Was func_0203cfe0.
 extern "C" RefPtr<Unk_0203cfe0_Target> visual3dGetAnimSet(Unk_0203cfe0_Holder* v) {
-    return v->unk_5C;
+    return v->animSet;
 }

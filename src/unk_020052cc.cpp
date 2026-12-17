@@ -81,7 +81,7 @@ struct VisualShader {
 
 struct Unk_027e0bb8_9C : virtual RefCounted {
     u8 unk_04[0x14];
-    VisualShader* unk_18;
+    VisualShader* shader;  // See src/unk_020559dc.h (Visual3d). Was unk_18.
 };
 
 struct Unk_02005a3c {
@@ -450,9 +450,9 @@ void RaceState::updateCountdown() {
     Unk_02005a3c ref(trackScene->startModel);
     if (n150 > 0x2000) {
         if (ref.ptr != 0) {
-            ref.ptr->unk_18->lampAlpha0 = 13;
-            ref.ptr->unk_18->lampAlpha1 = 0;
-            ref.ptr->unk_18->lampAlpha2 = 0;
+            ref.ptr->shader->lampAlpha0 = 13;
+            ref.ptr->shader->lampAlpha1 = 0;
+            ref.ptr->shader->lampAlpha2 = 0;
         }
         if (countdownStep != 0) {
             AudioManager* q = audioManager;
@@ -461,9 +461,9 @@ void RaceState::updateCountdown() {
         }
     } else if (n150 > 0x1000) {
         if (ref.ptr != 0) {
-            ref.ptr->unk_18->lampAlpha0 = 13;
-            ref.ptr->unk_18->lampAlpha1 = 0;
-            ref.ptr->unk_18->lampAlpha2 = 0;
+            ref.ptr->shader->lampAlpha0 = 13;
+            ref.ptr->shader->lampAlpha1 = 0;
+            ref.ptr->shader->lampAlpha2 = 0;
         }
         if (countdownStep != 1) {
             AudioManager* q = audioManager;
@@ -472,9 +472,9 @@ void RaceState::updateCountdown() {
         }
     } else if (n150 > 0) {
         if (ref.ptr != 0) {
-            ref.ptr->unk_18->lampAlpha0 = 0;
-            ref.ptr->unk_18->lampAlpha1 = 13;
-            ref.ptr->unk_18->lampAlpha2 = 0;
+            ref.ptr->shader->lampAlpha0 = 0;
+            ref.ptr->shader->lampAlpha1 = 13;
+            ref.ptr->shader->lampAlpha2 = 0;
         }
         if (countdownStep != 2) {
             AudioManager* q = audioManager;
@@ -483,9 +483,9 @@ void RaceState::updateCountdown() {
         }
     } else if (n150 == 0) {
         if (ref.ptr != 0) {
-            ref.ptr->unk_18->lampAlpha0 = 0;
-            ref.ptr->unk_18->lampAlpha1 = 0;
-            ref.ptr->unk_18->lampAlpha2 = 13;
+            ref.ptr->shader->lampAlpha0 = 0;
+            ref.ptr->shader->lampAlpha1 = 0;
+            ref.ptr->shader->lampAlpha2 = 13;
         }
         countdownRunning = 0;
         hudTimerSetCountUp(p->unk_128);

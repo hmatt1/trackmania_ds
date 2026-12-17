@@ -133,8 +133,8 @@ struct Unk_027e0bb8_9C : virtual RefCounted {
     u8 unk_04[0x08];
     Unk_027e0bb8_9C_0C* unk_0C;
     u8 unk_10[0x08];
-    RefPtr<VisualShader> unk_18;
-    void setUnk18(VisualShader* p) { unk_18 = p; }
+    RefPtr<VisualShader> shader;  // See src/unk_020559dc.h (Visual3d). Was unk_18.
+    void setShader(VisualShader* p) { shader = p; }
 };
 
 struct Unk_027e0bb8_Vec {
@@ -296,7 +296,7 @@ static inline void rotY43(fx32 rad, MtxFx43* m) {
 // REVISIT: the visual's matrix through an inline accessor; `&v->unk_20` written at the call swaps the matrix
 // pointer's register with the sign test's / cosine's (4 rows in each of the four users).
 static inline MtxFx43* mtxOf(Visual3d* v) {
-    return &v->unk_20;
+    return &v->matrix;
 }
 
 
@@ -357,7 +357,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     self->sky = new (visual3dPool) Visual3d();
     ShopBlockListScreen::func_020cff7c(self->sky, NameId<GraphicsNames>(buf));
     self->sky->drawOrder = 11;
-    *(Unk_027e0bb8_Vec*)&self->sky->unk_50 = Unk_027e0bb8_Vec(0x1b85, 0x1800, 0x1b85);
+    *(Unk_027e0bb8_Vec*)&self->sky->scaleX = Unk_027e0bb8_Vec(0x1b85, 0x1800, 0x1b85);
     layer->addVisual(self->sky);
     gfx->loadModel(NameId<GraphicsNames>(buf), FALSE);
     gfx->keepModel(NameId<GraphicsNames>(buf), 0);
@@ -498,8 +498,8 @@ extern "C" void trackSceneUpdateSky(TrackScene* self, const VecFx32* pos) {
         self->skyAngle = 0;
     }
     rotY43(self->skyAngle, mtxOf(self->sky));
-    *(Unk_027e0bb8_Vec*)&self->sky->unk_20._30 = *pos;
-    self->sky->unk_20._31 = 0;
+    *(Unk_027e0bb8_Vec*)&self->sky->matrix._30 = *pos;
+    self->sky->matrix._31 = 0;
 }
 
 // EVIDENCE: places "tracks/sta/StadiumSide" and "tracks/sta/StadiumScreen" around the track (environment 0). Was
@@ -519,10 +519,10 @@ extern "C" void trackSceneCreateStadiumBackdrop(TrackScene* self) {
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
         }
-        *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
-        self->backdrop[i]->unk_86_5 = 0;
+        *(Unk_027e0bb8_Vec*)&self->backdrop[i]->matrix._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
+        self->backdrop[i]->cull = 0;
         application->getLayer(0)->addVisual(self->backdrop[i]);
-        graphicsManager->loadModel(self->backdrop[i]->unk_1C, FALSE);
+        graphicsManager->loadModel(self->backdrop[i]->modelName, FALSE);
     }
 }
 
@@ -543,10 +543,10 @@ extern "C" void trackSceneCreateDesertBackdrop(TrackScene* self) {
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
         }
-        *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
-        self->backdrop[i]->unk_86_5 = 0;
+        *(Unk_027e0bb8_Vec*)&self->backdrop[i]->matrix._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
+        self->backdrop[i]->cull = 0;
         application->getLayer(0)->addVisual(self->backdrop[i]);
-        graphicsManager->loadModel(self->backdrop[i]->unk_1C, FALSE);
+        graphicsManager->loadModel(self->backdrop[i]->modelName, FALSE);
     }
 }
 
@@ -567,10 +567,10 @@ extern "C" void trackSceneCreateRallyBackdrop(TrackScene* self) {
         if (i == 1 || i == 3) {
             rotY43(0x3244, mtxOf(self->backdrop[i]));
         }
-        *(Unk_027e0bb8_Vec*)&self->backdrop[i]->unk_20._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
-        self->backdrop[i]->unk_86_5 = 0;
+        *(Unk_027e0bb8_Vec*)&self->backdrop[i]->matrix._30 = Unk_027e0bb8_Vec(offsets[i].x + 0x140000, offsets[i].y, offsets[i].z + 0x140000);
+        self->backdrop[i]->cull = 0;
         application->getLayer(0)->addVisual(self->backdrop[i]);
-        graphicsManager->loadModel(self->backdrop[i]->unk_1C, FALSE);
+        graphicsManager->loadModel(self->backdrop[i]->modelName, FALSE);
     }
 }
 
@@ -627,16 +627,16 @@ extern "C" void trackSceneLoadConfig(TrackScene* self) {
 extern "C" void trackSceneSetStartModel(TrackScene* self, Unk_027e0bb8_9C* q) {
     self->startModel = q;
     if (self->startModel != 0) {
-        if (self->startModel->unk_18 == 0) {
+        if (self->startModel->shader == 0) {
             delete self->startModel->unk_0C;
             self->startModel->unk_0C = 0;
             VisualShader* p = new VisualShader();
-            self->startModel->setUnk18(p);
+            self->startModel->setShader(p);
         }
         if (raceTrack->replayMode == 0) {
-            self->startModel->unk_18->lampAlpha0 = 13;
-            self->startModel->unk_18->lampAlpha1 = 0;
-            self->startModel->unk_18->lampAlpha2 = 0;
+            self->startModel->shader->lampAlpha0 = 13;
+            self->startModel->shader->lampAlpha1 = 0;
+            self->startModel->shader->lampAlpha2 = 0;
         }
     }
 }

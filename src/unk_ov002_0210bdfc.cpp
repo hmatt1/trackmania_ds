@@ -263,9 +263,9 @@ struct VisualShader : virtual RefCounted {
     static void operator delete(void* p, size_t size) { poolFree(&visualShaderPool, p, size, size); }
 };
 
-// REVISIT: Visual3d's unk_18 holds the material.
+// REVISIT: Visual3d's shader holds the material (a RefPtr<Visual> in src/unk_020559dc.h).
 static inline RefPtr<VisualShader>& matOf(Visual3d* v) {
-    return *(RefPtr<VisualShader>*)&v->unk_18;
+    return *(RefPtr<VisualShader>*)&v->shader;
 }
 
 // ---- the car ----
@@ -449,7 +449,7 @@ static inline fx32 safeDiv(fx32 a, fx32 b) {
 
 // REVISIT: an inline setter: the assignment written at the call keeps the counted pointer's address in a register.
 static inline void setMat(Visual3d* v, Visual* m) {
-    v->unk_18 = m;
+    v->shader = m;
 }
 
 // REVISIT: graphicsManager read through an inline: `g = graphicsManager` written out gives `g` the first of the
@@ -533,9 +533,9 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         }
         i = n;
     }
-    body->unk_86_5 = 1;
+    body->cull = 1;
     setModel(body, lodModels[0]);
-    // REVISIT: Visual3d's unk_18 holds the material; the counted pointer's code is the same for either type.
+    // REVISIT: Visual3d's shader holds the material; the counted pointer's code is the same for either type.
     setMat(body, (Visual*)new VisualShader());
     matOf(body)->lampAlpha0 = 0;
     matOf(body)->lampAlpha1 = 0;
@@ -574,7 +574,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         snprintf(path, sizeof(path), "Cars/%s/%s", ((Unk_020069b8&)carName).c_str(), wheel);
         wheels[i] = new (visual3dPool) Visual3d();
         setModel(wheels[i], NameId<GraphicsNames>(path));
-        wheels[i]->unk_86_5 = 0;
+        wheels[i]->cull = 0;
         Visual3d* w = wheels[i];
         w->drawOrder = (i == 0 || i == 2) ? 16 : 18;
         layer->addVisual(wheels[i]);
@@ -602,13 +602,13 @@ PlayerCar::PlayerCar(int player, int name, int variant)
                 break;
             }
             setModel(hubs[i], NameId<GraphicsNames>(path));
-            hubs[i]->unk_86_5 = 0;
+            hubs[i]->cull = 0;
             Visual3d* h = hubs[i];
             h->drawOrder = (i == 0 || i == 2) ? 19 : 20;
-            setMat(hubs[i], body->unk_18);
+            setMat(hubs[i], body->shader);
             layer->addVisual(hubs[i]);
-            g->loadModel(NameId<GraphicsNames>(hubs[i]->unk_1C.c_str()), FALSE);
-            g->keepModel(hubs[i]->unk_1C, 1);
+            g->loadModel(NameId<GraphicsNames>(hubs[i]->modelName.c_str()), FALSE);
+            g->keepModel(hubs[i]->modelName, 1);
         }
     }
 
@@ -628,9 +628,9 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     NameId<GraphicsNames> shadowKey(buf);
     shadow = new (visual3dPool) Visual3d();
     setModel(shadow, shadowKey);
-    shadow->unk_86_1 = 1;
+    shadow->shadowVolume = 1;
     shadow->visible = 1;
-    shadow->unk_86_5 = 0;
+    shadow->cull = 0;
     if (this->player == (s32)players->players[players->localPlayerIndex] || isGhost(players, this->player)) {
         shadow->drawOrder = 16;
     } else {
@@ -785,7 +785,7 @@ void playerCarUpdate(PlayerCar* car) {
         }
     }
     if (car->body->visible) {
-        MI_CpuCopyFast(&car->matrix, &car->body->unk_20, sizeof(MtxFx43));
+        MI_CpuCopyFast(&car->matrix, &car->body->matrix, sizeof(MtxFx43));
         if (car->bodyRoll != 0) {
             fx32 a = car->bodyRoll;
             MtxFx43 rot;
@@ -793,15 +793,15 @@ void playerCarUpdate(PlayerCar* car) {
             fx16 s = FX_SinIdx(Unk_radToIdx(a));
             fx16 c = FX_CosIdx(Unk_radToIdx(a));
             MTX_RotAxis43(&rot, axis, s, c);
-            MTX_Concat33((const MtxFx33*)&car->body->unk_20, (const MtxFx33*)&rot, (MtxFx33*)&car->body->unk_20);
+            MTX_Concat33((const MtxFx33*)&car->body->matrix, (const MtxFx33*)&rot, (MtxFx33*)&car->body->matrix);
         }
-        car->body->unk_85 = 31;
-        car->wheels[0]->unk_85 = 31;
-        car->wheels[1]->unk_85 = 31;
-        car->wheels[2]->unk_85 = 31;
-        car->wheels[3]->unk_85 = 31;
+        car->body->alpha = 31;
+        car->wheels[0]->alpha = 31;
+        car->wheels[1]->alpha = 31;
+        car->wheels[2]->alpha = 31;
+        car->wheels[3]->alpha = 31;
         if (car->shadowShown) {
-            MtxFx43* m = &car->shadow->unk_20;
+            MtxFx43* m = &car->shadow->matrix;
             MI_CpuCopyFast(&car->matrix, m, sizeof(MtxFx43));
             fx32 z = (fx32)(((fx64)car->shadowDirZ * 0x11fLL + 0x800) >> FX32_SHIFT);
             fx32 y = (fx32)(((fx64)car->shadowDirY * 0x11fLL + 0x800) >> FX32_SHIFT);
@@ -841,10 +841,10 @@ void playerCarUpdate(PlayerCar* car) {
             if (car->wheelsSet) {
                 for (int i = 0; i < 4; i++) {
                     if (car->wheels[i]->visible) {
-                        MI_CpuCopyFast(&car->wheelMatrices[i], &car->wheels[i]->unk_20, sizeof(MtxFx43));
+                        MI_CpuCopyFast(&car->wheelMatrices[i], &car->wheels[i]->matrix, sizeof(MtxFx43));
                     }
                     if (car->hubs[i] != 0 && car->hubs[i]->visible) {
-                        MI_CpuCopyFast(&car->hubMatrices[i], &car->hubs[i]->unk_20, sizeof(MtxFx43));
+                        MI_CpuCopyFast(&car->hubMatrices[i], &car->hubs[i]->matrix, sizeof(MtxFx43));
                     }
                 }
             } else if (!car->wheelsPlaced) {

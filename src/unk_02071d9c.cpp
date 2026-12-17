@@ -221,9 +221,10 @@ static inline const NNSG3dResName* Unk_matName(const NNSG3dResMdl* mdl, u32 idx)
     return (const NNSG3dResName*)((u8*)hdr + hdr->ofsName + idx * sizeof(NNSG3dResName));
 }
 
-// What Visual3d::unk_18 points to when the model has lights or a "matt" material: a view of overlay 2's VisualShader
+// What Visual3d::shader points to when the model has lights or a "matt" material: a view of overlay 2's VisualShader
 // (src/unk_ov002_02120bf4.cpp; the DTCM pointer data_027e0b40 is the one being drawn).
-struct Unk_020738a0_Src {
+// EVIDENCE: see src/unk_ov002_02120bf4.cpp (VisualShader); this is its partial view. Was Unk_020738a0_Src.
+struct VisualShader {
     u8 unk_00[0x1c];
     NameId<GraphicsNames> paintModelName;  // See src/unk_ov002_02120bf4.cpp (VisualShader). Was unk_1C.
     u8 paletteVariant;  // See src/unk_ov002_02120bf4.cpp. Was unk_20.
@@ -286,7 +287,7 @@ struct Visual3dAnim {
     u8 enabled;  // EVIDENCE: ratio 0 when clear. Was unk_18.
     u8 loop;  // EVIDENCE: sets / clears bit 0 of the animation resource's flag (its loop bit). Was unk_19.
 };
-// EVIDENCE: what a Visual3d's unk_5C holds (visual3dGetAnimSet): its animations, which drawVisual3dContext binds to the
+// EVIDENCE: what a Visual3d's animSet holds (visual3dGetAnimSet): its animations, which drawVisual3dContext binds to the
 //   context (addAnimations) and steps. Was Unk_020738a0_AnmSet.
 struct Visual3dAnimSet : virtual RefCounted {
     JointHandler* jointHandler;  // EVIDENCE: the context's activeJointHandler; nodeCallback is set while it is not 0. Was unk_04.
@@ -342,7 +343,7 @@ struct ModelSlot {
     std::vector<NNSG3dAnmObj*> animObjs;  // EVIDENCE: the model's own .nsbta/.nsbma animation objects, stepped a frame each draw. Was unk_60.
     u8 loaded;  // EVIDENCE: set by loadModelSlot, cleared by unloadModelSlot; only loaded slots are drawn. Was unk_6C.
     u8 failed;  // EVIDENCE: the model could not be loaded; drawVisual3dContext does not try again. Was unk_6D.
-    FxVec3 center;  // EVIDENCE: Model::boundingX..Z (loadModelSlot); func_01ffd518 and drawShadowVolume take it with radius (a bounding sphere). Was unk_70.
+    FxVec3 center;  // EVIDENCE: Model::boundingX..Z (loadModelSlot); drawRenderObj and drawShadowVolume take it with radius (a bounding sphere). Was unk_70.
     fx32 radius;  // EVIDENCE: Model::boundingRadius (loadModelSlot; 0 when unloaded). Was unk_7C.
 
     ModelSlot(NameId<GraphicsNames> id) : name(id), resMdl(0), loaded(0), failed(0), radius(0) {}
@@ -361,13 +362,13 @@ struct Visual3dContext : Unk_020dd5b8 {
     std::vector<Unk_020738a0_AnmH> animHandles;  // EVIDENCE: the AnimTable handles of those animations. Was unk_30.
     std::vector<ModelSlot> slots;  // EVIDENCE: its models: the id's, or each model the PvsData lists. Was unk_3C.
     Unk_020738a0_MdlH textureBatch;  // EVIDENCE: the PvsData's TextureBatch model (ModelTable handle). Was unk_48.
-    Unk_020738a0_MdlH paintModelHandle;  // EVIDENCE: the "matt" material's palette model given by the Visual3d's unk_18 (+0x1c). Was unk_4C.
+    Unk_020738a0_MdlH paintModelHandle;  // EVIDENCE: the "matt" material's palette model given by the Visual3d's shader (+0x1c). Was unk_4C.
     Model* paintModel;  // EVIDENCE: the model whose palette variants the "matt" material uses (that one, else the slot's). Was unk_50.
     s32 lastFrame;  // EVIDENCE: the frame drawVisual3dContext last stepped the animations for. Was unk_54.
     u32 paletteVram;  // EVIDENCE: the palette VRAM the texture manager gave for the "matt" palette (allocPaletteVram); given back in the destructor. Was unk_58.
     u16* paletteBuffer;  // EVIDENCE: paletteSize colours, filled by Model::fillPaletteVariant with the variant. Was unk_5C.
     u16 paletteSize;  // EVIDENCE: the paint model's palette size in colours (getCustomPaletteSize / 2). Was unk_60.
-    u16 paletteVariant;  // EVIDENCE: the variant (Visual3d unk_18's +0x20) last loaded into paletteVram. Was unk_62.
+    u16 paletteVariant;  // EVIDENCE: the variant (Visual3d shader's +0x20) last loaded into paletteVram. Was unk_62.
     u32 nodeCount;  // EVIDENCE: the model's numNode: the node IDs the animation masks walk. Was unk_64.
     std::vector<MaterialHandler*> materialHandlers;  // EVIDENCE: one per material (0: none), materialCallback's. Was unk_68.
     u8 hasMaterialHandlers;  // EVIDENCE: set when loadModelSlot set materialCallback. Was unk_74.
@@ -561,7 +562,7 @@ void Visual3dContext::loadModelSlot(u32 i) {
                 }
             }
         }
-        Unk_020738a0_Src* src = (Unk_020738a0_Src*)visual->unk_18.ptr;
+        VisualShader* src = (VisualShader*)visual->shader.ptr;
         if (src != 0) {
             NNS_G3dRenderObjSetCallBack(ro, (NNSG3dSbcCallBackFunc)materialCallback, 0, 4, 2);
             materialHandlers.resize(e.resMdl->info.numMat);
@@ -581,23 +582,23 @@ void Visual3dContext::loadModelSlot(u32 i) {
                     materialHandlers[k] = new LampMaterial(2, 0x3e0);
                 } else if (stricmp(name, "matt") == 0) {
                     paintModel = m;
-                    Unk_020738a0_Src* t = (Unk_020738a0_Src*)visual->unk_18.ptr;
+                    VisualShader* t = (VisualShader*)visual->shader.ptr;
                     if (t->paintModelName.id >= 0) {
                         paintModelHandle = ResourceTable<ModelTable>::Single::getInstance()->get(t->paintModelName, 0);
                         if (paintModelHandle.p.ptr != 0 && paintModelHandle.p.ptr != 0 && paintModelHandle.p.ptr->loaded != 0) {
                             paintModel = (Model*)paintModelHandle.p.ptr;
                         }
                     }
-                    if (((Unk_020738a0_Src*)visual->unk_18.ptr)->paletteVram == 0) {
+                    if (((VisualShader*)visual->shader.ptr)->paletteVram == 0) {
                         paletteSize = paintModel->getCustomPaletteSize() >> 1;
                         if (paletteSize != 0) {
                             paletteBuffer = new u16[paletteSize];
                             paletteVram = getTextureManager()->allocPaletteVram(paletteSize * 2);
-                            ((Unk_020738a0_Src*)visual->unk_18.ptr)->paletteVram = paletteVram;
+                            ((VisualShader*)visual->shader.ptr)->paletteVram = paletteVram;
                             materialHandlers[k] = new PaletteMaterial(paletteVram);
                         }
                     } else {
-                        materialHandlers[k] = new PaletteMaterial(((Unk_020738a0_Src*)visual->unk_18.ptr)->paletteVram);
+                        materialHandlers[k] = new PaletteMaterial(((VisualShader*)visual->shader.ptr)->paletteVram);
                     }
                 } else {
                     materialHandlers[k] = 0;
@@ -665,10 +666,10 @@ void Visual3dContext::removeAnimations() {
 
 extern "C" {
 RefPtr<Visual3dAnimSet> visual3dGetAnimSet(Visual3d* v);
-// NOTE: the game's NNS_G3dDraw (src/vendor/nns_g3d/src/sbc_tm.c): culls a sphere (center, radius) against the
-//   camera (returns 1 without drawing), then draws ro with the visual's matrix and scale. Kept as func_01ffd518: it
-//   is defined in the vendor file, which is not edited.
-int func_01ffd518(NNSG3dRenderObj* ro, u32 camera, Visual3d* v, VecFx32* center, fx32 radius, BOOL a);
+// EVIDENCE: the game's NNS_G3dDraw (src/vendor/nns_g3d/src/sbc_tm.c): unless a, culls a sphere (center, radius)
+//   against the camera (returns 1 without drawing), then sets NNS_G3dGlb's base matrix and scale from the visual and
+//   runs ro's SBC. Was func_01ffd518.
+int drawRenderObj(NNSG3dRenderObj* ro, u32 camera, Visual3d* v, VecFx32* center, fx32 radius, BOOL a);
 void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 void NNS_G3dAnmObjEnableID(NNSG3dAnmObj* pAnmObj, int id);
 void NNS_G3dAnmObjDisableID(NNSG3dAnmObj* pAnmObj, int id);
@@ -676,7 +677,7 @@ void NNS_G3dGlbFlushP_TM(void);
 void NNS_G3dGeSendDL(const void* pDL, u32 size);
 extern MtxFx43 data_027e0b44;
 extern MtxFx43 data_027e0b74;
-extern Unk_020738a0_Src* data_027e0b40;
+extern VisualShader* data_027e0b40;
 }
 extern "C" GraphicsManager* graphicsManagerObject;
 
@@ -795,7 +796,7 @@ void Visual3dContext::addAnimations() {
 
 #include <nitro/itcm_begin.h>
 // EVIDENCE: what drawFrame calls for each element of type 1: steps the animations (once per frame), loads,
-//   unloads and draws the PvsData's visible models or the one model (func_01ffd518), with the Visual3d's colours
+//   unloads and draws the PvsData's visible models or the one model (drawRenderObj), with the Visual3d's colours
 //   and alpha, or drawShadowVolume. Was func_01ffa9b4.
 extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BOOL a) {
     int ret = 0;
@@ -849,7 +850,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
     }
     if (c->lastFrame != frame) {
         u32 n = c->slots.size();
-        BOOL f = c->visual->unk_86_0;
+        BOOL f = c->visual->useAnimFrame;
         for (u32 i = 0; i < n; i++) {
             ModelSlot& e = c->slots[i];
             if (e.loaded) {
@@ -857,7 +858,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
                 for (u32 j = 0; j < m; j++) {
                     NNSG3dAnmObj* o = e.animObjs[j];
                     if (f) {
-                        o->frame = c->visual->unk_60;
+                        o->frame = c->visual->animFrame;
                     } else {
                         o->frame += FX32_ONE;
                     }
@@ -870,7 +871,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
     }
     if (c->hasMaterialHandlers || c->unk_75) {
         MtxFx43 m;
-        MI_CpuCopyFast(&c->visual->unk_20, &m, sizeof(MtxFx43));
+        MI_CpuCopyFast(&c->visual->matrix, &m, sizeof(MtxFx43));
         MTX_Inverse43(&m, &m);
         MI_CpuCopyFast(&((Camera*)graphicsManagerObject->currentCamera)->matrix, &data_027e0b44, sizeof(MtxFx43));
         MTX_Concat43(&data_027e0b44, &m, &data_027e0b44);
@@ -891,7 +892,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
             MTX_Concat43(&data_027e0b74, &m, &data_027e0b74);
         }
     }
-    Unk_020738a0_Src* src = (Unk_020738a0_Src*)c->visual->unk_18.ptr;
+    VisualShader* src = (VisualShader*)c->visual->shader.ptr;
     data_027e0b40 = src;
     if (src != 0 && c->paletteVariant != src->paletteVariant && c->paletteVram != 0 && c->slots[0].loaded) {
         Model* mm = c->paintModel;
@@ -929,7 +930,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
         for (u32 i = 0; i < n; i++) {
             ModelSlot& e = c->slots[i];
             if (e.loaded && bits[i]) {
-                func_01ffd518(&e.renderObj, camera, c->visual, &e.center, e.radius, 0);
+                drawRenderObj(&e.renderObj, camera, c->visual, &e.center, e.radius, 0);
             }
         }
     } else {
@@ -939,12 +940,12 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
         ModelSlot& e = c->slots[0];
         if (e.loaded) {
             Visual3d* v = c->visual;
-            if (v->unk_86_1) {
+            if (v->shadowVolume) {
                 ret = drawShadowVolume(c, v, camera, &e.center, e.radius, a);
             } else {
-                BOOL b4 = v->unk_86_4;
-                BOOL b3 = v->unk_86_3;
-                BOOL b2 = v->unk_86_2;
+                BOOL b4 = v->useAlpha;
+                BOOL b3 = v->useDiffuse;
+                BOOL b2 = v->useAmbient;
                 u32 k;
                 if (b4 || b3 || b2) {
                     for (k = 0; k < c->slots[0].resMdl->info.numMat && k < 16; k++) {
@@ -953,24 +954,24 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
                             if (b3 || b2) {
                                 savedDiffAmb[k] = md->diffAmb;
                                 if (b2) {
-                                    const VecFx32* col = (const VecFx32*)&c->visual->unk_64;
+                                    const VecFx32* col = (const VecFx32*)&c->visual->ambientR;
                                     md->diffAmb = (md->diffAmb & 0x8000ffff) |
                                                   ((u32)(GXRgb)GX_RGB(col->x / 132, col->y / 132, col->z / 132) << 16);
                                 }
                                 if (b3) {
-                                    const VecFx32* col = (const VecFx32*)&c->visual->unk_74;
+                                    const VecFx32* col = (const VecFx32*)&c->visual->diffuseR;
                                     md->diffAmb = (md->diffAmb & 0xffff8000) |
                                                   (GXRgb)GX_RGB(col->x / 132, col->y / 132, col->z / 132);
                                 }
                             }
                             if (b4) {
                                 savedPolyAttr[k] = md->polyAttr;
-                                md->polyAttr = (md->polyAttr & ~0x1f0000) | (c->visual->unk_85 << 16);
+                                md->polyAttr = (md->polyAttr & ~0x1f0000) | (c->visual->alpha << 16);
                             }
                         }
                     }
                 }
-                ret = func_01ffd518(&c->slots[0].renderObj, camera, c->visual, &c->slots[0].center, c->slots[0].radius, a);
+                ret = drawRenderObj(&c->slots[0].renderObj, camera, c->visual, &c->slots[0].center, c->slots[0].radius, a);
                 if (b4 || b3 || b2) {
                     for (k = 0; k < c->slots[0].resMdl->info.numMat && k < 16; k++) {
                         NNSG3dResMatData* md = NNS_G3dGetMatDataByIdx(NNS_G3dGetMat(c->slots[0].resMdl), k);
@@ -994,14 +995,14 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
 // The "matt" model: drawn twice, as the shadow volume's back faces and then its front faces.
 // EVIDENCE: the model's first material and shape drawn twice as shadow polygons (polygon mode 3): back faces with
 //   polygon ID 0 (the mask), then with ID 2 (the shadow), the DS's shadow volume sequence; drawVisual3dContext calls
-//   it for a Visual3d with unk_86_1.
+//   it for a Visual3d with shadowVolume.
 //   Was func_01ffa7c0.
 int drawShadowVolume(Visual3dContext* c, Visual3d* v, u32 camera, VecFx32* center, fx32 radius, BOOL a) {
     if (c->slots[0].resMdl == 0) {
         return 0;
     }
-    MI_Copy48B(&v->unk_20, &NNS_G3dGlb.prmBaseRot);
-    const VecFx32* sc = (const VecFx32*)&v->unk_50;
+    MI_Copy48B(&v->matrix, &NNS_G3dGlb.prmBaseRot);
+    const VecFx32* sc = (const VecFx32*)&v->scaleX;
     NNS_G3dGlb.prmBaseScale = *sc;
     NNS_G3dGlb.flag &= ~0xa4;
     NNS_G3dGlbFlushP_TM();

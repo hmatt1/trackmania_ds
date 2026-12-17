@@ -59,10 +59,10 @@ struct CarRumble {
 };
 
 // What TrackPieceView::unk_94 points to (src/unk_020986dc.cpp); only what this file writes.
-// REVISIT: unk_18's type is not known; three of its bytes are written.
+// REVISIT: shader is a VisualShader (src/unk_ov002_02120bf4.cpp; bytes 4..6 its lampAlpha0..2), written here as bytes.
 struct Unk_0209d25c_94 : virtual RefCounted {
     u8 unk_04[0x14];
-    u8* unk_18;
+    u8* shader;  // See src/unk_020559dc.h (Visual3d). Was unk_18.
 };
 
 // An element of overlay 2's 0x0212e598 list; its counted getter is main's (src/unk_020986dc.cpp).
@@ -170,9 +170,9 @@ void EditorTestDrive::restart(BOOL arg) {
         if (e != 0) {
             Unk_0209d25c_94* q = e->getModel();
             if (q != 0) {
-                q->unk_18[4] = 13;
-                q->unk_18[5] = 0;
-                q->unk_18[6] = 0;
+                q->shader[4] = 13;
+                q->shader[5] = 0;
+                q->shader[6] = 0;
             }
         }
     }

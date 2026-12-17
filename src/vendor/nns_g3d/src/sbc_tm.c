@@ -181,13 +181,13 @@ void NNSi_G3dFuncSbc_MAT_InternalDefault(struct NNSG3dRS_* rs,
 /* TM: a DTCM flag of the game's, defined elsewhere: BB and BBY write -FX32_ONE to the matrix's _00 while it is set */
 extern u8 data_027e049c;
 
-/* TM: a DTCM flag, set by func_01ffd518 from the visual it draws: MAT swaps the two cull bits while it is set */
+/* TM: a DTCM flag, set by drawRenderObj from the visual it draws: MAT swaps the two cull bits while it is set */
 #include <nitro/dtcm_begin.h>
 u8 data_027e08a4;
 #include <nitro/dtcm_end.h>
 #define REG_G3_POLYGON_ATTR_BK_MASK_TM 0xc0   /* the two cull bits (FR and BK) */
 
-/* TM: the game's camera and 3D visual (C++ classes of the game's), the parts func_01ffd518 reads */
+/* TM: the game's camera and 3D visual (C++ classes of the game's), the parts drawRenderObj reads */
 typedef struct TMCamera_
 {
     u8       unk_00[0x10];
@@ -199,11 +199,11 @@ TMCamera;
 typedef struct TMVisual3d_
 {
     u8       unk_00[0x20];
-    MtxFx43  unk_20;
-    VecFx32  unk_50;
+    MtxFx43  matrix;        /* TM: the game's names (Visual3d); were unk_20, unk_50 and unk_86_6 */
+    VecFx32  scale;
     u8       unk_5C[0x2a];
     u8       unk_86_0 : 6;
-    u8       unk_86_6 : 1;
+    u8       swapCulling : 1;
 }
 TMVisual3d;
 
@@ -249,12 +249,12 @@ G3dDrawInternal_(NNSG3dRS* pRS, NNSG3dRenderObj* pRenderObj)
 /* TM: NNS_G3dDraw and updateHintVec_ are gone. In their place, the game's draw function: when radius is not 0 and
    a is 0, it first tests a sphere around the visual (center, in the visual's coordinates) against the camera, and
    returns 1 without drawing when it is outside. Then it sets the base matrix and scale from the visual and runs the
-   SBC. */
+   SBC. The name drawRenderObj is ours (it draws pRenderObj, as NNS_G3dDraw did); was func_01ffd518. */
 /* the dot product of (dx, dy, dz), 64-bit variables, with a vector */
 #define TM_DOT(v) ((fx32)((dx * (v).x + dy * (v).y + dz * (v).z + 0x800) >> FX32_SHIFT))
 
 int
-func_01ffd518(NNSG3dRenderObj* pRenderObj, const TMCamera* camera, const TMVisual3d* v, const VecFx32* center,
+drawRenderObj(NNSG3dRenderObj* pRenderObj, const TMCamera* camera, const TMVisual3d* v, const VecFx32* center,
               fx32 radius, u8 a)
 {
     NNSG3dRS rs;
@@ -270,8 +270,8 @@ func_01ffd518(NNSG3dRenderObj* pRenderObj, const TMCamera* camera, const TMVisua
         p.x = center->x;
         p.y = center->y;
         p.z = center->z;
-        MTX_MultVec33(&p, (const MtxFx33*)&v->unk_20, &p);
-        trans = (const VecFx32*)&v->unk_20.m[3];
+        MTX_MultVec33(&p, (const MtxFx33*)&v->matrix, &p);
+        trans = (const VecFx32*)&v->matrix.m[3];
         p.x += trans->x;
         p.y += trans->y;
         p.z += trans->z;
@@ -305,10 +305,10 @@ func_01ffd518(NNSG3dRenderObj* pRenderObj, const TMCamera* camera, const TMVisua
         }
     }
 
-    data_027e08a4 = v->unk_86_6;
-    MI_Copy48B(&v->unk_20, &NNS_G3dGlb.prmBaseRot);
+    data_027e08a4 = v->swapCulling;
+    MI_Copy48B(&v->matrix, &NNS_G3dGlb.prmBaseRot);
     {
-        const VecFx32* scale = &v->unk_50;
+        const VecFx32* scale = &v->scale;
         NNS_G3dGlb.prmBaseScale.x = scale->x;
         NNS_G3dGlb.prmBaseScale.y = scale->y;
         NNS_G3dGlb.prmBaseScale.z = scale->z;

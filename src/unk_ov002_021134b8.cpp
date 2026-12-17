@@ -35,7 +35,7 @@
 // What a piece's model points to: its place (a matrix, the position in its last row).
 struct Unk_ov002_0212e598_Node {
     u8 unk_00[0x20];
-    MtxFx43 unk_20;
+    MtxFx43 matrix;  // See src/unk_020559dc.h (Visual3d). Was unk_20.
 };
 
 // What TrackPieceView::getModel gives (src/unk_020986dc.cpp's Unk_0209d25c_94); only what is used here.
@@ -43,12 +43,12 @@ struct Unk_ov002_0212e598_94 : virtual RefCounted {
     u8 unk_04[4];
     u8 unk_08;
     u8 unk_09[0x86 - 0x09];
-    u8 unk_86_0 : 1;
-    u8 unk_86_1 : 1;
-    u8 unk_86_2 : 1;
-    u8 unk_86_3 : 1;
-    u8 unk_86_4 : 1;
-    u8 unk_86_5 : 1;
+    u8 useAnimFrame : 1;  // See src/unk_020559dc.h (Visual3d). Was unk_86_0.
+    u8 shadowVolume : 1;  // See src/unk_020559dc.h. Was unk_86_1.
+    u8 useAmbient : 1;  // See src/unk_020559dc.h. Was unk_86_2.
+    u8 useDiffuse : 1;  // See src/unk_020559dc.h. Was unk_86_3.
+    u8 useAlpha : 1;  // See src/unk_020559dc.h. Was unk_86_4.
+    u8 cull : 1;  // See src/unk_020559dc.h. Was unk_86_5.
 };
 
 // A piece of the track (0xc0 bytes; overlay 2's 0x0210a098 makes it); only what is used here.
@@ -1244,7 +1244,7 @@ void raceTrackUpdateDetail(RaceTrack* p, VecFx32* pos, BOOL reset) {
 // e (at distance d) shows in detail, in place of the farthest one if all nine are taken.
 // EVIDENCE: see the line above (detailPieces/detailDistances). Was func_ov002_021147f8.
 void raceTrackAddDetailPiece(RaceTrack* p, TrackPiece* e, u32 d) {
-    BOOL flag = Unk_ov002_0212e598_elem(e)->getModel()->unk_86_5;
+    BOOL flag = Unk_ov002_0212e598_elem(e)->getModel()->cull;
     if (!flag) {
         Unk_ov002_0212e598_elem(e)->getModel()->unk_08 = 0x22;
         return;
@@ -1576,8 +1576,8 @@ void raceTrackMakeCheckpoints(RaceTrack* p) {
             MtxFx43 m;
             VecFx32 v;
             char name[20];
-            MI_CpuCopyFast(&p->pieces[i]->model->unk_20, &m, sizeof(MtxFx43));
-            const VecFx32& t = *(VecFx32*)p->pieces[i]->model->unk_20.m[3];
+            MI_CpuCopyFast(&p->pieces[i]->model->matrix, &m, sizeof(MtxFx43));
+            const VecFx32& t = *(VecFx32*)p->pieces[i]->model->matrix.m[3];
             m.m[3][0] = t.x;
             m.m[3][1] = t.y;
             m.m[3][2] = t.z;
@@ -1590,7 +1590,7 @@ void raceTrackMakeCheckpoints(RaceTrack* p) {
                 fx16 sn = FX_SinIdx(Unk_ov002_0212e598_radToIdx(0x1922));
                 fx16 cs = FX_CosIdx(Unk_ov002_0212e598_radToIdx(0x1922));
                 MTX_RotAxis43(&m, &axis, sn, cs);
-                const VecFx32& t2 = *(VecFx32*)p->pieces[i]->model->unk_20.m[3];
+                const VecFx32& t2 = *(VecFx32*)p->pieces[i]->model->matrix.m[3];
                 m.m[3][0] = t2.x;
                 m.m[3][1] = t2.y;
                 m.m[3][2] = t2.z;
@@ -1632,8 +1632,8 @@ void raceTrackMakeFinishLine(RaceTrack* p, TrackPiece* e) {
     }
     Unk_ov002_0212e598_Entry* ent = trackPieceCatalog->getPiece(e->id);
     MtxFx43 m;
-    MI_CpuCopyFast(&e->model->unk_20, &m, sizeof(MtxFx43));
-    const VecFx32& t = *(VecFx32*)e->model->unk_20.m[3];
+    MI_CpuCopyFast(&e->model->matrix, &m, sizeof(MtxFx43));
+    const VecFx32& t = *(VecFx32*)e->model->matrix.m[3];
     m.m[3][0] = t.x;
     m.m[3][1] = t.y;
     m.m[3][2] = t.z;

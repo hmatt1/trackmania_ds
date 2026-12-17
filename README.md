@@ -351,7 +351,7 @@ keeps no numbers. Every library object placed in `dsd-config/arm9/delinks.txt` i
   `-nothumb`), unit `lib/NitroSystem/libnnsg3d/sbc_tm.o`: `.text` `0x0208100c` to `0x02081fd0`, ITCM `0x01ffcc58` to
   `0x01ffd97c`, `.data` `0x020e0e3c`, DTCM data `0x027e0128` to `0x027e0284` and DTCM `.bss` `0x027e08a4`, 18 functions.
   It is linked in the game's order (after `unk_02080cf4`), not with the library, and holds the SBC functions with the
-  game's changes and the game's draw function `func_01ffd518` (a sphere test against the camera, then the SBC run)
+  game's changes and the game's draw function `drawRenderObj` (was `func_01ffd518`; a sphere test against the camera, then the SBC run)
   where `NNS_G3dDraw` was. Of the library's `sbc.o` the ROM has `NNS_G3dRS` and `NNS_G3dRSOnGlb` only; both objects
   define the same function names, which mwldarm refuses for objects, so `sbc.c` is built with `-DTM_SBC_GLOBALS_ONLY`.
   `docs/2026-12-05_object_0208100c_notes.md` has the map, the changes and what `#pragma section` does (a function's
