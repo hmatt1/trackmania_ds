@@ -39,10 +39,10 @@ int SaveTables::save() {
 // EVIDENCE: erase: writes zeros over the whole storage and marks every table dirty; the save screen's "Deleting" job.
 //   Was func_02041cf0.
 BOOL SaveTables::erase() {
-    u32 size = data_020f362c->vf2();
+    u32 size = cardBackup->getSize();
     u8* buf = new u8[size];
     memset(buf, 0, size);
-    if (data_020f362c->vf4(0, buf, size) == 0) {
+    if (cardBackup->write(0, buf, size) == 0) {
         delete[] buf;
         return TRUE;
     }
@@ -59,7 +59,7 @@ BOOL SaveTables::erase() {
 //   error 2 otherwise. Was func_02041cc8.
 BOOL SaveTables::canReadStorage() {
     u8 b;
-    if (data_020f362c->vf3(0, &b, 1) == 1) {
+    if (cardBackup->read(0, &b, 1) == 1) {
         return TRUE;
     }
     return FALSE;

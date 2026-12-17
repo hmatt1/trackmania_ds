@@ -40,7 +40,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 // A point.
-// REVISIT: guessed, as Unk_020598f8_Vec in src/unk_020598f8.h: a vector class whose constructor takes the components
+// REVISIT: guessed, as PvsVector in src/unk_020598f8.h: a vector class whose constructor takes the components
 // (evaluated z, y, x) gives the constructor's member order and the eye's sums in updateCamera; the original's vector
 // type is not known.
 struct Unk_0209d25c_Vec : VecFx32 {

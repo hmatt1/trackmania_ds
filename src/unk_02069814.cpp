@@ -321,32 +321,32 @@ BOOL CollisionMesh::load(const char* name) {
     std::string path("graphics/");
     path.append(buf);
     path.append(".hzc");
-    Unk_020dd150* f = data_020f5720->vf0(path.c_str(), 1);
+    FileStream* f = fileSystem->open(path.c_str(), 1);
     BOOL ret = FALSE;
     u16 hdr[4];
-    if (f->vf2() && f->vf3(hdr, 8) && hdr[0] == 0x10c) {
+    if (f->isOpen() && f->read(hdr, 8) && hdr[0] == 0x10c) {
         vertices.resize(hdr[1]);
         originalVertices.reserve(hdr[1]);
-        if (f->vf3(&vertices[0], hdr[1] * sizeof(VecFx32))) {
+        if (f->read(&vertices[0], hdr[1] * sizeof(VecFx32))) {
             triangles.resize(hdr[2]);
-            if (f->vf3(&triangles[0], hdr[2] * sizeof(CollisionTriangle))) {
+            if (f->read(&triangles[0], hdr[2] * sizeof(CollisionTriangle))) {
                 computeNormals();
                 s32 ncells = 0;
-                f->vf3(&ncells, 4);
+                f->read(&ncells, 4);
                 if (ncells != 0) {
                     cells = new u16[ncells];
-                    f->vf3(cells, ncells * 2);
+                    f->read(cells, ncells * 2);
                     u32 dims[3];
                     VecFx32 min;
                     VecFx32 size;
-                    f->vf3(dims, 0xc);
-                    f->vf3(&min, 0xc);
-                    f->vf3(&size, 0xc);
+                    f->read(dims, 0xc);
+                    f->read(&min, 0xc);
+                    f->read(&size, 0xc);
                     initCollisionGrid(&grid, dims, &min, &size);
                     u32 nlinks = 0;
-                    f->vf3(&nlinks, 4);
+                    f->read(&nlinks, 4);
                     cellLinks.resize(nlinks);
-                    f->vf3(&cellLinks[0], nlinks * 4);
+                    f->read(&cellLinks[0], nlinks * 4);
                 }
                 loadMaterials(hdr, f);
                 ret = TRUE;
@@ -412,10 +412,10 @@ void CollisionMesh::recomputeNormals() {
     }
 }
 
-BOOL CollisionMesh::loadMaterials(const u16* hdr, Unk_020dd150* f) {
+BOOL CollisionMesh::loadMaterials(const u16* hdr, FileStream* f) {
     if (hdr[3] != 0) {
         triangleSurfaces.resize(hdr[2]);
-        if (f->vf3(&triangleSurfaces[0], hdr[2] * 2)) {
+        if (f->read(&triangleSurfaces[0], hdr[2] * 2)) {
             std::string name;
             std::string values;
             materials.resize(hdr[3]);
@@ -424,16 +424,16 @@ BOOL CollisionMesh::loadMaterials(const u16* hdr, Unk_020dd150* f) {
                 m.properties = new MaterialProperties();
                 MaterialProperties* t = m.properties.ptr;
                 u16 nlen;
-                f->vf3(&nlen, 2);
+                f->read(&nlen, 2);
                 name.resize(nlen);
                 if (nlen != 0) {
-                    f->vf3(&name.at(0), nlen);
+                    f->read(&name.at(0), nlen);
                 }
                 u16 vlen;
-                f->vf3(&vlen, 2);
+                f->read(&vlen, 2);
                 values.resize(vlen);
                 if (vlen != 0) {
-                    f->vf3(&values.at(0), vlen);
+                    f->read(&values.at(0), vlen);
                 }
                 m.name.assign(name.c_str());
                 parseMaterialValues(t, values.c_str());

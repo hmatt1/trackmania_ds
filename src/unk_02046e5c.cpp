@@ -616,12 +616,12 @@ BOOL GraphicsManager::modelExists(const NameId<GraphicsNames>& k) {
     strcpy(path, dir);
     strcat(path, const_cast<NameId<GraphicsNames>&>(k).c_str());
     strcat(path, ".pvs");
-    if (data_020f5720->vf1(path)) {
+    if (fileSystem->exists(path)) {
         return TRUE;
     }
     path[strlen(path) - 3] = 0;
     strcat(path, "nsbmd");
-    return data_020f5720->vf1(path);
+    return fileSystem->exists(path);
 }
 
 BOOL GraphicsManager::animExists(const NameId<AnimNames>& k) {
@@ -637,7 +637,7 @@ BOOL GraphicsManager::animExists(const NameId<AnimNames>& k) {
     strcpy(path, dir);
     strcat(path, const_cast<NameId<AnimNames>&>(k).c_str());
     strcat(path, ".nsbca");
-    return data_020f5720->vf1(path);
+    return fileSystem->exists(path);
 }
 
 void GraphicsManager::loadModel(const NameId<GraphicsNames>& k, BOOL flag) {
@@ -657,11 +657,11 @@ void GraphicsManager::loadPvsModels(const NameId<GraphicsNames>& k) {
     }
     if (ok) {
         PvsData* o = static_cast<PvsData*>(h.p.ptr);
-        if (o->unk_6C != 0) {
-            NameId<GraphicsNames> n(o->unk_5C.c_str());
+        if (o->hasTextureBatch != 0) {
+            NameId<GraphicsNames> n(o->textureBatch.c_str());
             ResourceTable<ModelTable>::Single::getInstance()->get(n, 0);
         }
-        std::vector<NameId<GraphicsNames> >& v = o->unk_20;
+        std::vector<NameId<GraphicsNames> >& v = o->modelNames;
         u32 cnt = v.size();
         for (u32 i = 0; i < cnt; i++) {
             ResourceTable<ModelTable>::Single::getInstance()->get(v[i], 0);
@@ -697,11 +697,11 @@ void GraphicsManager::releaseModel(const NameId<GraphicsNames>& k) {
         ok = TRUE;
     }
     if (ok) {
-        if (o->unk_6C != 0) {
-            NameId<GraphicsNames> n(o->unk_5C.c_str());
+        if (o->hasTextureBatch != 0) {
+            NameId<GraphicsNames> n(o->textureBatch.c_str());
             ResourceTable<ModelTable>::release(n);
         }
-        std::vector<NameId<GraphicsNames> >& v = o->unk_20;
+        std::vector<NameId<GraphicsNames> >& v = o->modelNames;
         u32 cnt = v.size();
         for (u32 i = 0; i < cnt; i++) {
             ResourceTable<ModelTable>::release(v[i]);

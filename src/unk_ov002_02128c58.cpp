@@ -351,7 +351,7 @@ extern "C" void trackLoaderAddPieceFiles(TrackLoader* self, const std::string* d
         files->push_back(*reinterpret_cast<const Unk_0212a500_Str*>(&nsbmd));
         std::string low = base + "_low.nsbmd";
         std::string lowPath = "Graphics/" + low;
-        if (data_020f5720->vf1(lowPath.c_str())) {
+        if (fileSystem->exists(lowPath.c_str())) {
             files->push_back(*reinterpret_cast<const Unk_0212a500_Str*>(&low));
         }
     }

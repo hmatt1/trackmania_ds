@@ -51,13 +51,13 @@ BuildName* buildNameObject;
 char* data_020e0f20 = "BUILDNAME INVALID";
 
 BuildName::BuildName() : name(0) {
-    Unk_020dd150* f = data_020f5720->vf0("raw:buildname.bin", 1);
-    if (f->vf2()) {
-        s32 n = f->vf6();
+    FileStream* f = fileSystem->open("raw:buildname.bin", 1);
+    if (f->isOpen()) {
+        s32 n = f->getSize();
         name = new char[n + 1];
-        f->vf3(name, n);
+        f->read(name, n);
         name[n] = 0;
-        f->vf5();
+        f->close();
     } else {
         name = new char[(strlen(data_020e0f20) + 1) * sizeof(char)];
         strcpy(name, data_020e0f20);

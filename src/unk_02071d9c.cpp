@@ -445,12 +445,12 @@ Visual3dContext::Visual3dContext(NameId<GraphicsNames> id, Visual3d* p)
         unk_04 = h;
         unk_76 = 1;
         PvsData* pvs = (PvsData*)unk_04.p.ptr;
-        if (pvs->unk_6C) {
-            NameId<GraphicsNames> k(pvs->unk_5C.c_str());
+        if (pvs->hasTextureBatch) {
+            NameId<GraphicsNames> k(pvs->textureBatch.c_str());
             unk_48 = ResourceTable<ModelTable>::Single::getInstance()->get(k, 0);
         }
         // REVISIT: the vector through a reference only so that the loop walks it by a byte offset, as the ROM does.
-        std::vector<NameId<GraphicsNames> >& v = pvs->unk_20;
+        std::vector<NameId<GraphicsNames> >& v = pvs->modelNames;
         u32 n = v.size();
         for (u32 i = 0; i < n; i++) {
             func_02072fdc(v[i]);
@@ -863,8 +863,8 @@ extern "C" int func_01ffa9b4(Visual3dContext* c, u32 frame, u32 camera, BOOL a) 
     if (c->unk_76) {
         PvsData* pvs = (PvsData*)c->unk_04.p.ptr;
         u32 n = c->unk_3C.size();
-        pvs->func_02058484();
-        std::vector<bool>& bits = pvs->unk_2C;
+        pvs->updateVisibility();
+        std::vector<bool>& bits = pvs->visible;
         for (u32 i = 0; i < n; i++) {
             Unk_020738a0_Entry& e = c->unk_3C[i];
             if (!bits[i] && e.unk_6C) {

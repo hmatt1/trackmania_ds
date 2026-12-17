@@ -4,7 +4,7 @@
 // race needs from one player's card to the others over the network layer, a file at a time in pieces of 0x1f0 bytes.
 // vf3 makes the list of files (fileList: the track's texture batch, its sky, its scene, the cars' models, the HUD's
 // graphics, ...), vf4 runs the transfer and handles the messages (types 17..19), vf5 frees what is left. The
-// receiving side keeps each file in memory (data_020f5720's vf10) and hands it to the loader its name's ending asks
+// receiving side keeps each file in memory (fileSystem's vf10) and hands it to the loader its name's ending asks
 // for (".hzc", ".dcsc", ".ncgr"). The functions come in the reverse of their order here, then the copies of the
 // vector's templates.
 // Names are placeholders except where the code shows what a thing is.
@@ -169,7 +169,7 @@ struct NetworkFileTransfer : GameState {
     std::vector<std::string> fileList;  // EVIDENCE: the files to send, made by enter. Was unk_2C.
     s32 fileIndex;  // EVIDENCE: the index in fileList of the file being sent. Was unk_38.
     u8* sendData;  // EVIDENCE: the file being sent, read in by readFileToSend. Was unk_3C.
-    void* receiveData;  // EVIDENCE: the file being received (data_020f5720's vf10). Was unk_40.
+    void* receiveData;  // EVIDENCE: the file being received (fileSystem's vf10). Was unk_40.
     s32 doneFrames;  // EVIDENCE: frames left in state 4 before the switch to the race. Was unk_44.
     s32 playerMask;  // EVIDENCE: a bit per player (wirelessLayer->getPlayerMask()). Was unk_48.
     s32 otherPlayerCount;  // EVIDENCE: the number of other players (vf39), the answers to wait for. Was unk_4C.
@@ -388,7 +388,7 @@ void NetworkFileTransfer::leave(int arg) {
     delete[] sendData;
     sendData = 0;
     if (receiveData != 0) {
-        data_020f5720->vf11(receiveData);
+        fileSystem->freeMemoryFile(receiveData);
     }
     receiveData = 0;
     std::string s;
@@ -414,7 +414,7 @@ void NetworkFileTransfer::onFileStart(Unk_02097188_Msg* msg, u32 from) {
                 s.append(".hzc");
             }
             fileName = msg->unk_0C;
-            receiveData = data_020f5720->vf10(s.c_str(), fileSize);
+            receiveData = fileSystem->createMemoryFile(s.c_str(), fileSize);
         }
         Unk_02097188_Msg8 m;
         m.unk_00 = 18;
@@ -550,7 +550,7 @@ void NetworkFileTransfer::onFilePiece(Unk_02097188_Msg* msg, u32 from) {
     } else {
         graphicsManager->loadModel(NameId<GraphicsNames>(fileName.c_str()), 0);
     }
-    data_020f5720->vf11(receiveData);
+    fileSystem->freeMemoryFile(receiveData);
     receiveData = 0;
 }
 
@@ -566,12 +566,12 @@ void NetworkFileTransfer::readFileToSend() {
         s.erase(len - 9, len);
         s.append(".hzc");
     }
-    Unk_020dd150* f = data_020f5720->vf0(s.c_str(), 1);
+    FileStream* f = fileSystem->open(s.c_str(), 1);
     if (f != 0) {
-        fileSize = f->vf6();
+        fileSize = f->getSize();
         sendData = new u8[fileSize];
-        f->vf3(sendData, fileSize);
-        f->vf5();
+        f->read(sendData, fileSize);
+        f->close();
         delete f;
     }
 }

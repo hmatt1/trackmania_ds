@@ -56,21 +56,21 @@ void TextTable::loadTokens(int region) {
     u16 counts[0x100];
     char path[128];
     snprintf(path, sizeof(path), "%s/tokens.dat", data_020e105c[0]);
-    Unk_020dd150* f = data_020f5720->vf0(path, 1);
+    FileStream* f = fileSystem->open(path, 1);
     u32 total = 0;
     for (u32 i = 0; i < 3; i++) {
-        f->vf3(&n, 2);
+        f->read(&n, 2);
         partCounts[i] = n;
         total += n;
-        f->vf3(&partSizes[i], 4);
+        f->read(&partSizes[i], 4);
     }
-    f->vf3(counts, sizeof(counts));
-    s32 size = f->vf6() - 0x212;
+    f->read(counts, sizeof(counts));
+    s32 size = f->getSize() - 0x212;
     names = new char[size];
-    f->vf3(names, size);
+    f->read(names, size);
     texts = new char*[total];
     memset(texts, 0, total * 4);
-    f->vf5();
+    f->close();
     delete f;
     u16 off = 0;
     u16 idx = 0;
@@ -152,19 +152,19 @@ const char* textTableGetLanguageCode(TextTable* p) {
 
 // EVIDENCE: textTableReadPart: reads a ".str" file's texts of a part into buffer and texts. Was func_0208a5a4.
 void textTableReadPart(TextTable* p, const char* path, int part) {
-    Unk_020dd150* f = data_020f5720->vf0(path, 1);
+    FileStream* f = fileSystem->open(path, 1);
     const char* s = p->names;
     int idx = 0;
     for (u32 i = 0; i < p->partCounts[part]; i++) {
         u16 len = 0;
-        if (f->vf3(&len, 2) != 2) {
+        if (f->read(&len, 2) != 2) {
             break;
         }
         while (s[0] != part) {
             s += strlen(s + 1) + 2;
             idx++;
         }
-        if (f->vf3(p->bufferNext, len) != len) {
+        if (f->read(p->bufferNext, len) != len) {
             break;
         }
         p->bufferNext[len] = 0;
@@ -173,7 +173,7 @@ void textTableReadPart(TextTable* p, const char* path, int part) {
         s += strlen(s + 1) + 2;
         idx++;
     }
-    f->vf5();
+    f->close();
     delete f;
 }
 

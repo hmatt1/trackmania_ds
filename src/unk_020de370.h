@@ -1,12 +1,10 @@
 // The tree of parsed elements and the reader that makes it (src/unk_0205be40.cpp, src/unk_0205c348.cpp).
 //
-// Unk_0205cc88 is a node of a tree: first child (unk_04), next sibling (unk_08), parent (unk_0C), last child
-// (unk_10); its constructor, destructors and its two list functions (insert 0x0205cb78, remove 0x0205cb28) are
-// another object's (0x0205cb28..). Unk_020de370 (vtable 0x020de370) is such a node with a name (unk_14) and a list
-// of name/value pairs (unk_18); its vtable and destructors are the first user's copies (0x02058474's object).
-// Unk_0205ca80 (0x400 bytes, a buffer for names and values) reads text into a tree of Unk_020de370, with
-// Unk_0205c594 holding the place in the text (unk_04 up to unk_08) and the line (unk_0C).
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// XmlNode is a node of a tree; its constructor, destructors and its two list functions (insert 0x0205cb78, remove
+// 0x0205cb28) are another object's (0x0205cb28..). XmlElement (vtable 0x020de370) is such a node with a name and a
+// list of name/value pairs; its vtable and destructors are the first user's copies (0x02058474's object).
+// XmlReader (0x400 bytes, a buffer for names and values) reads text into a tree of XmlElement, with XmlCursor holding
+// the place in the text. Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #ifndef UNK_020DE370_H
 #define UNK_020DE370_H
 
@@ -16,65 +14,75 @@
 
 #include "unk_020069b8.h"
 
-struct Unk_0205cc88 {
-    Unk_0205cc88* unk_04;
-    Unk_0205cc88* unk_08;
-    Unk_0205cc88* unk_0C;
-    Unk_0205cc88* unk_10;
+// EVIDENCE: the tree node under XmlElement: readElement inserts each child element into its parent, PvsData::load
+//   walks the children; only the XML code uses it. Was Unk_0205cc88.
+struct XmlNode {
+    XmlNode* firstChild;  // EVIDENCE: insertChild sets it for the first child; loops start at it. Was unk_04.
+    XmlNode* next;        // EVIDENCE: the next sibling (insertChild links after another; loops step through it). Was unk_08.
+    XmlNode* parent;      // EVIDENCE: insertChild sets it; the destructor takes the node out of it. Was unk_0C.
+    XmlNode* lastChild;   // EVIDENCE: insertChild appends after it (no "after" given). Was unk_10.
 
-    Unk_0205cc88();
-    virtual ~Unk_0205cc88();
-    BOOL func_0205cb28(Unk_0205cc88* child);
-    BOOL func_0205cb78(Unk_0205cc88* child, Unk_0205cc88* after);
+    XmlNode();
+    virtual ~XmlNode();
+    BOOL removeChild(XmlNode* child);  // EVIDENCE: unlinks the child from firstChild/next, fixes lastChild, clears its next/parent. Was func_0205cb28.
+    BOOL insertChild(XmlNode* child, XmlNode* after);  // EVIDENCE: takes the child out of its parent, links it after "after" (or last). Was func_0205cb78.
 };
 
-struct Unk_020de370_Attr {
-    NameId<XmlNames> unk_00;
-    std::string unk_04;
+// EVIDENCE: an element's name="value" pair: readElement reads the name, '=', the quoted value (entities unescaped).
+//   Was Unk_020de370_Attr.
+struct XmlAttribute {
+    NameId<XmlNames> name;  // Was unk_00.
+    std::string value;      // Was unk_04.
 };
 
-struct Unk_020de370 : Unk_0205cc88 {
-    NameId<XmlNames> unk_14;
-    std::vector<Unk_020de370_Attr> unk_18;
+// EVIDENCE: an element of the parsed text: its tag name ("pvs", "sets", "Set", "viewVolume", ..., or "__EmbeddedData"
+//   for text) and its attributes; PvsData::load compares the names. Was Unk_020de370.
+struct XmlElement : XmlNode {
+    NameId<XmlNames> name;                 // EVIDENCE: the tag read after '<' (closing tag must match). Was unk_14.
+    std::vector<XmlAttribute> attributes;  // EVIDENCE: the pairs read before '>' or "/>". Was unk_18.
 
-    const char* func_0205be40(const NameId<XmlNames>& key) const;
+    const char* getAttribute(const NameId<XmlNames>& key) const;  // EVIDENCE: the value of the pair named key, 0 if none (load asks "count", "name"). Was func_0205be40.
 };
 
-struct Unk_0205c594 {
-    const char* unk_00;
-    const char* unk_04;
-    const char* unk_08;
-    s32 unk_0C;
+// EVIDENCE: the reader's place in the text: init(str, len) sets start/pos/end; its functions skip spaces (counting
+//   '\n'), "<?...>", text, and read names and quoted values. Was Unk_0205c594.
+struct XmlCursor {
+    const char* start;  // Was unk_00.
+    const char* pos;    // EVIDENCE: advanced by every read and skip. Was unk_04.
+    const char* end;    // EVIDENCE: str + len; reads stop there. Was unk_08.
+    s32 line;           // EVIDENCE: incremented for each '\n' skipped. Was unk_0C.
 
     // REVISIT: the end test and the skipping of spaces are inline functions only so that the compiler reads
-    // unk_04 and unk_08 again where the ROM does; func_0205c564 (called once, from func_0205c5a4) is the skipping
+    // pos and end again where the ROM does; skipSpaces (called once, from readElement) is the skipping
     // out of line, which the ROM has as a function of its own.
-    bool func_0205c594_a() const { return unk_04 < unk_08; }
-    void func_0205c564_a() {
-        while (unk_04 < unk_08 && *unk_04 <= ' ') {
-            if (*unk_04 == '\n') {
-                unk_0C++;
+    bool notAtEnd() const { return pos < end; }
+    void skipSpacesInline() {
+        while (pos < end && *pos <= ' ') {
+            if (*pos == '\n') {
+                line++;
             }
-            unk_04++;
+            pos++;
         }
     }
-    void func_0205c594(const char* str, int len);
-    BOOL func_0205c564();
-    void func_0205c4f0();
-    void func_0205c4c4();
-    BOOL func_0205c468(const char* str);
-    BOOL func_0205c3d4(char* out, int max);
-    BOOL func_0205c348(char* out, int max);
+    void init(const char* str, int len);  // Was func_0205c594.
+    BOOL skipSpaces();                     // EVIDENCE: skips characters <= ' '. Was func_0205c564.
+    void skipDeclaration();                // EVIDENCE: skips spaces, then a "<?" ... '>' declaration. Was func_0205c4f0.
+    void skipText();                       // EVIDENCE: moves to the next '<' (the text of "__EmbeddedData"). Was func_0205c4c4.
+    BOOL accept(const char* str);          // EVIDENCE: strnicmp at pos; on a match steps over it and the spaces after ("<", "=", "/", ">", "</"). Was func_0205c468.
+    BOOL readName(char* out, int max);     // EVIDENCE: copies [A-Za-z_][A-Za-z0-9_]* (tag and attribute names). Was func_0205c3d4.
+    BOOL readQuoted(char* out, int max);   // EVIDENCE: copies what is between '"' and '"' (attribute values). Was func_0205c348.
 };
 
-struct Unk_0205ca80 {
-    char unk_000[0x400];
+// EVIDENCE: reads XML text into a tree of XmlElement (tags, name="value" pairs, children up to "</name>", text as
+//   "__EmbeddedData", &lt; &gt; &amp; &quot;); PvsData::load makes it (xmlReader) for each .pvs file. Was Unk_0205ca80.
+struct XmlReader {
+    char buffer[0x400];  // EVIDENCE: where readName/readQuoted put each name and value (max 0x3ff). Was unk_000.
 
-    Unk_0205ca80();
-    ~Unk_0205ca80();
-    Unk_020de370* func_0205ca20(const char* str, int len);
-    void func_0205c964(char* str);
-    BOOL func_0205c5a4(Unk_0205c594* p, Unk_020de370* e);
+    XmlReader();
+    ~XmlReader();
+    XmlElement* parse(const char* str, int len);  // EVIDENCE: a new root element read from the text (after "<?...>"), 0 on error. Was func_0205ca20.
+    void unescape(char* str);                     // EVIDENCE: turns &lt; &gt; &amp; &quot; back into < > & " in place. Was func_0205c964.
+    BOOL readElement(XmlCursor* p, XmlElement* e);  // EVIDENCE: one element: "<name", pairs, "/>" or '>' children "</name>". Was func_0205c5a4.
 };
 
 #endif

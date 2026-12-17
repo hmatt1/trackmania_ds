@@ -187,15 +187,15 @@ Model::Model(u8 flag)
       unk_64(0), unk_68(0), unk_69(0) {}
 
 Model::~Model() {
-    Unk_020f5720* fs = data_020f5720;
+    FileSystem* fs = fileSystem;
     if (unk_48 != -1) {
-        fs->vf8(unk_48);
+        fs->cancelLoad(unk_48);
     }
     if (unk_4C != -1) {
-        fs->vf8(unk_4C);
+        fs->cancelLoad(unk_4C);
     }
     if (unk_50 != -1) {
-        fs->vf8(unk_50);
+        fs->cancelLoad(unk_50);
     }
     getUnk_020fc1b0()->func_0207bdbc(this);
     unk_14.clear();
@@ -262,14 +262,14 @@ BOOL Model::load(const char* name) {
 
 BOOL Model::func_02054aec(std::string path, const char* ext, void** out) {
     path += ext;
-    Unk_020dd150* f = data_020f5720->vf0(path.c_str(), 1);
-    if (f->vf2()) {
-        s32 size = f->vf6();
+    FileStream* f = fileSystem->open(path.c_str(), 1);
+    if (f->isOpen()) {
+        s32 size = f->getSize();
         if (size != 0) {
             delete[] (u8*)*out;
             *out = new u8[size];
-            if (*out != 0 && f->vf3(*out, size)) {
-                f->vf5();
+            if (*out != 0 && f->read(*out, size)) {
+                f->close();
                 delete f;
                 return TRUE;
             }
@@ -281,23 +281,23 @@ BOOL Model::func_02054aec(std::string path, const char* ext, void** out) {
 
 BOOL Model::func_02054908(std::string path, const char* ext) {
     path += ext;
-    Unk_020dd150* f = data_020f5720->vf0(path.c_str(), 1);
-    if (f->vf2()) {
-        if (f->vf6()) {
+    FileStream* f = fileSystem->open(path.c_str(), 1);
+    if (f->isOpen()) {
+        if (f->getSize()) {
             NNSG3dResFileHeader hdr;
-            if (!f->vf3(&hdr, sizeof(hdr))) {
+            if (!f->read(&hdr, sizeof(hdr))) {
                 delete f;
                 return FALSE;
             }
             for (int i = 0; i < hdr.dataBlocks; i++) {
                 u32 ofs;
-                if (!f->vf3(&ofs, sizeof(ofs))) {
+                if (!f->read(&ofs, sizeof(ofs))) {
                     delete f;
                     return FALSE;
                 }
             }
             NNSG3dResDataBlockHeader blk;
-            if (!f->vf3(&blk, sizeof(blk))) {
+            if (!f->read(&blk, sizeof(blk))) {
                 delete f;
                 return FALSE;
             }
@@ -307,7 +307,7 @@ BOOL Model::func_02054908(std::string path, const char* ext) {
                 delete f;
                 return FALSE;
             }
-            if (!f->vf3((u8*)unk_30 + sizeof(blk), size - sizeof(blk))) {
+            if (!f->read((u8*)unk_30 + sizeof(blk), size - sizeof(blk))) {
                 delete[] (u8*)unk_30;
                 delete f;
                 return FALSE;
@@ -316,7 +316,7 @@ BOOL Model::func_02054908(std::string path, const char* ext) {
             DC_FlushRange(unk_30, size);
             if (hdr.dataBlocks > 1) {
                 NNSG3dResDataBlockHeader tex;
-                if (!f->vf3(&tex, sizeof(tex))) {
+                if (!f->read(&tex, sizeof(tex))) {
                     delete[] (u8*)unk_30;
                     delete f;
                     return FALSE;
@@ -329,7 +329,7 @@ BOOL Model::func_02054908(std::string path, const char* ext) {
                     return FALSE;
                 }
                 unk_38 = texSize;
-                if (!f->vf3((u8*)unk_34 + sizeof(tex), texSize - sizeof(tex))) {
+                if (!f->read((u8*)unk_34 + sizeof(tex), texSize - sizeof(tex))) {
                     delete[] (u8*)unk_34;
                     delete[] (u8*)unk_30;
                     delete f;

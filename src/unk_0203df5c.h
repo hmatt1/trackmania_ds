@@ -69,7 +69,7 @@ struct Unk_020f35e4 {
     s32 unk_00;
 };
 
-// The abstract base of Application (0x020dd174 is its vtable). It is defined before Unk_020dd150: the order of
+// The abstract base of Application (0x020dd174 is its vtable). It is defined before FileStream: the order of
 // the two classes decides the order of their vtables in .data and of their functions' copies.
 // EVIDENCE: Application's base: its slots are the ones NitroMain calls (start once, runFrames each frame, getArchive,
 //   vf3). Was Unk_020dd174.

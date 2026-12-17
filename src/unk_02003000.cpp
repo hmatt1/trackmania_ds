@@ -6,8 +6,8 @@
 // its ITCM code and DTCM data where the object stands in the link order: before every other game object's (the
 // VBlank handler is the first game code in ITCM, its DTCM data and .bss come right after the SDK's and minizip's).
 // NitroMain starts the SDK, creates the game's singletons, then runs the frame loop: the lid closed (the screens off
-// while data_020ffadc->unk_2B53 is set, else sleep when getWirelessLayer()'s vf17 gives 3 and data_020f5730's
-// func_0204382c gives 0) or opened (the screens on), the frames counted by the VBlank handler passed to the root
+// while data_020ffadc->unk_2B53 is set, else sleep when getWirelessLayer()'s vf17 gives 3 and cardBackupObject's
+// isBusy gives 0) or opened (the screens on), the frames counted by the VBlank handler passed to the root
 // object's runFrames (Application, src/unk_0203df5c.h). See docs/2026-12-10_object_02003000_notes.md.
 // The VBlank handler (vblankHandler, ITCM, set with OS_SetIrqFunction) starts a DMA of block (frames / 4) % 6 of
 // six 0x800-byte blocks, steps the level in sprite 0's palette number up to 14 and down to 0, flags a closed lid,
@@ -121,16 +121,16 @@ struct PadTouchInput : Input {
     BOOL initTouchPanel();
 };
 
-struct Unk_0204382c {
-    virtual ~Unk_0204382c();
-    virtual u32 vf2();
-    virtual u32 vf3(u32 src, void* dst, u32 len);
-    virtual BOOL vf4(u32 dst, const void* src, u32 len);
-    virtual void vf5(u8 v);
-    virtual u8 func_0204382c();
+struct CardBackup {
+    virtual ~CardBackup();
+    virtual u32 getSize();
+    virtual u32 read(u32 src, void* dst, u32 len);
+    virtual BOOL write(u32 dst, const void* src, u32 len);
+    virtual void setBusy(u8 v);
+    virtual u8 isBusy();
     u8 unk_04[0xc - 4];
-    Unk_0204382c();
-    void func_0205cdd0(u32 type);
+    CardBackup();
+    void identify(u32 type);
 };
 
 struct Unk_02091c98 {
@@ -188,7 +188,7 @@ WirelessLayer* getWirelessLayer();
 extern BuildName* buildNameObject;
 extern "C" GraphicsManager* graphicsManagerObject;
 extern PadTouchInput* padTouchInput;
-extern Unk_0204382c* data_020f5730;
+extern CardBackup* cardBackupObject;
 extern "C" Unk_02091c98* data_020ffc4c;
 extern "C" Unk_020fc1b0* data_020fc1b0;
 extern SoundSystem* soundSystemObject;
@@ -210,11 +210,12 @@ inline Unk_02091c98* Unk_02091c98::getInstance() {
     return data_020ffc4c;
 }
 
-static inline Unk_0204382c* Unk_020f5730_get() {
-    if (data_020f5730 == 0) {
-        data_020f5730 = new Unk_0204382c();
+// EVIDENCE: cardBackupObject, made if missing. Was Unk_020f5730_get.
+static inline CardBackup* getCardBackup() {
+    if (cardBackupObject == 0) {
+        cardBackupObject = new CardBackup();
     }
-    return data_020f5730;
+    return cardBackupObject;
 }
 
 static inline Unk_020fc1b0* Unk_020fc1b0_get() {
@@ -317,12 +318,12 @@ void NitroMain(void) {
 
     func_020772d8();
     createOwnerInfo();
-    Unk_020f5720::func_02076560();
+    FileSystem::create();
     if (Application::getInstance()->getArchive()) {
-        Unk_020f5720* fs = data_020f5720;  // read before the call, as in the ROM
-        fs->vf5(Application::getInstance()->getArchive());
+        FileSystem* fs = fileSystem;  // read before the call, as in the ROM
+        fs->mountArchive(Application::getInstance()->getArchive());
     }
-    data_020f5720->vf3(1);
+    fileSystem->setUseZip(1);
     buildNameObject = new BuildName();
     if (graphicsManagerObject == 0) {
         graphicsManagerObject = new GraphicsManager();
@@ -332,7 +333,7 @@ void NitroMain(void) {
     createWirelessLayer();
     getWirelessLayer()->setDmaNo(0);
     if (!wirelessLayer->isMultiBootChild()) {
-        Unk_020f5730_get()->func_0205cdd0(2);
+        getCardBackup()->identify(2);
     }
     Unk_02091c98::getInstance()->func_02091c1c();
     soundSystemObject = new SoundSystem();
@@ -370,7 +371,7 @@ void NitroMain(void) {
                 }
             } else if (getWirelessLayer()->getState() == 3) {
                 videoPlayer->stop();
-                if (Unk_020f5730_get()->func_0204382c() == 0) {
+                if (getCardBackup()->isBusy() == 0) {
                     PM_GoSleepMode(PM_TRIGGER_COVER_OPEN | PM_TRIGGER_CARD, 0, 0);
                     lidClosed = 0;
                 }
@@ -392,7 +393,7 @@ void NitroMain(void) {
             func_0208a060(data_020ffadc);
         }
         Unk_020fc1b0_get()->func_0207beb0();
-        data_020f5720->func_0207583c();
+        fileSystem->wakeLoader();
         graphicsManagerObject->func_01ff897c();
         func_0208a060(data_020ffadc);
         worldSoundsObject->update();

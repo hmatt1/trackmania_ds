@@ -1,6 +1,6 @@
 // 0x02088894..0x02088b78 (.text), no data: one translation unit, Thumb.
 //
-// Unk_02088b08 (src/unk_020f5720.h): the zip's index, a tree of entries (Unk_02088b08_E) under a root, with the
+// PackedFileIndex (src/unk_020f5720.h): the zip's index, a tree of entries (Unk_02088b08_E) under a root, with the
 // names in one block. A path's parts are separated by '\'. func_02088a48 finds a path's entry and gives its word
 // in unk_0C; func_020888b4 puts the names of the entries below a path into a vector.
 #include <nitro.h>
@@ -9,14 +9,14 @@
 
 #include "unk_020f5720.h"
 
-Unk_02088b08::Unk_02088b08(int w, int h, int d) : unk_00(w), unk_0C(h), unk_18(d) {}
+PackedFileIndex::PackedFileIndex(int w, int h, int d) : unk_00(w), unk_0C(h), unk_18(d) {}
 
 static inline char* Unk_02088b08_name(char* names, const Unk_02088b08_E* e) {
     return names + (e->unk_00 | ((e->unk_06 & 0x8000) << 1));
 }
 
 // The entry named s below dir, or 0.
-static inline Unk_02088b08_E* Unk_02088b08_find(Unk_02088b08* t, Unk_02088b08_E* dir, const char* s) {
+static inline Unk_02088b08_E* Unk_02088b08_find(PackedFileIndex* t, Unk_02088b08_E* dir, const char* s) {
     u16 i = dir->unk_04;
     if (i != 0xffff) {
         Unk_02088b08_E* entries = t->unk_00.unk_00;
@@ -32,7 +32,7 @@ static inline Unk_02088b08_E* Unk_02088b08_find(Unk_02088b08* t, Unk_02088b08_E*
     return 0;
 }
 
-u32* Unk_02088b08::func_02088a48(const char* name) {
+u32* PackedFileIndex::find(const char* name) {
     u32 k;
     u32 n;
     char buf[0x200];
@@ -57,7 +57,7 @@ u32* Unk_02088b08::func_02088a48(const char* name) {
     return &unk_0C.unk_00[e->unk_06 & 0x7fff];
 }
 
-void Unk_02088b08::func_020888b4(u32 a, void* v) {
+void PackedFileIndex::func_020888b4(u32 a, void* v) {
     u32 k;
     u32 n;
     char buf[0x200];
@@ -92,34 +92,34 @@ void Unk_02088b08::func_020888b4(u32 a, void* v) {
     }
 }
 
-void* Unk_02088b08::func_020888b0() {
+void* PackedFileIndex::func_020888b0() {
     return unk_00.unk_00;
 }
 
-u32* Unk_02088b08::func_020888ac() {
+u32* PackedFileIndex::func_020888ac() {
     return unk_0C.unk_00;
 }
 
-void* Unk_02088b08::func_020888a8() {
+void* PackedFileIndex::func_020888a8() {
     return unk_18.unk_00;
 }
 
-s32 Unk_02088b08::func_020888a4() {
+s32 PackedFileIndex::func_020888a4() {
     return sizeof(Unk_02088b08_E);
 }
 
-s32 Unk_02088b08::func_020888a0() {
+s32 PackedFileIndex::func_020888a0() {
     return sizeof(u32);
 }
 
-void Unk_02088b08::func_0208889c(int w) {
+void PackedFileIndex::func_0208889c(int w) {
     unk_00.unk_08 = w;
 }
 
-void Unk_02088b08::func_02088898(int h) {
+void PackedFileIndex::func_02088898(int h) {
     unk_0C.unk_08 = h;
 }
 
-void Unk_02088b08::func_02088894(int d) {
+void PackedFileIndex::func_02088894(int d) {
     unk_18.unk_08 = d;
 }

@@ -69,7 +69,7 @@ struct TrimeshPrimitive : TrimeshShape {
 //   Unk_020dec44_T.
 // REVISIT: a guess that the pointer is the template's static member: as a plain global it is sorted with the file's
 // other data and comes before the pair-test table, as a class template static it comes after it, as in the ROM.
-// The backup object's base (src/unk_0205cc9c.cpp, data_020f362c) may be the same.
+// The backup object's base (src/unk_0205cc9c.cpp, cardBackup) may be the same.
 template <class T>
 struct CollisionWorldHolder {
     static T* s_instance;

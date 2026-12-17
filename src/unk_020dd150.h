@@ -1,4 +1,4 @@
-// A file (0x020dd150 is its vtable, with no functions of its own but the destructor): what data_020f5720's vf0
+// A file (0x020dd150 is its vtable, with no functions of its own but the destructor): what fileSystem's open
 // opens (src/unk_020f5720.h). Its constructor (inlined in the derived ones, src/unk_02076d24.cpp and
 // src/unk_02076fec.cpp) clears unk_04 and unk_08.
 // REVISIT: src/unk_0203df5c.cpp includes this after its first classes, where it defined the class: included with
@@ -8,17 +8,20 @@
 
 #include <nitro/types.h>
 
-struct Unk_020dd150 {
+// EVIDENCE: what FileSystem::open returns: an open file read by its slots (dsRawFile over FS_ReadFile, dsPackedFile
+//   over unzReadCurrentFile, MemoryFile over a buffer); every loader tests isOpen, reads, closes and deletes it.
+//   Was Unk_020dd150.
+struct FileStream {
     u32 unk_04;
     u8 unk_08;
 
-    Unk_020dd150() : unk_04(0), unk_08(0) {}
-    virtual ~Unk_020dd150() {}
-    virtual BOOL vf2() = 0;  // open
-    virtual s32 vf3(void* buf, s32 size) = 0;  // read
-    virtual s32 vf4(const void* buf, u32 size) = 0;  // write
-    virtual void vf5() = 0;  // close
-    virtual s32 vf6() = 0;  // size
+    FileStream() : unk_04(0), unk_08(0) {}
+    virtual ~FileStream() {}
+    virtual BOOL isOpen() = 0;  // EVIDENCE: dsRawFile: FS_OpenFile succeeded; dsPackedFile: the zip entry was opened; MemoryFile: TRUE. Was vf2.
+    virtual s32 read(void* buf, s32 size) = 0;  // EVIDENCE: FS_ReadFile / unzReadCurrentFile / memcpy from the buffer; returns the bytes read. Was vf3.
+    virtual s32 write(const void* buf, u32 size) = 0;  // EVIDENCE: MemoryFile: memcpy into the buffer at the position; dsRawFile -1, dsPackedFile 0 (read-only). Was vf4.
+    virtual void close() = 0;  // EVIDENCE: FS_CloseFile / unzCloseCopy / position 0; the loaders call it after reading. Was vf5.
+    virtual s32 getSize() = 0;  // EVIDENCE: FS_GetLength / the zip entry's uncompressed_size / the buffer's size. Was vf6.
 };
 
 #endif

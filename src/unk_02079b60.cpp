@@ -63,17 +63,17 @@ BOOL SpriteCellBank::load(const char* name) {
     strcat(path, "/");
     strcat(path, name);
     strcat(path, ".ncer");
-    if (!data_020f5720->vf1(path)) {
+    if (!fileSystem->exists(path)) {
         const char* const common = "graphics/2dsprites/common/";
         strcpy(path, common);
         strcat(path, name);
         strcat(path, ".ncer");
     }
-    Unk_020dd150* f = data_020f5720->vf0(path, 1);
-    if (f->vf2()) {
-        s32 size = f->vf6();
+    FileStream* f = fileSystem->open(path, 1);
+    if (f->isOpen()) {
+        s32 size = f->getSize();
         unk_1C = new u8[size];
-        f->vf3(unk_1C, size);
+        f->read(unk_1C, size);
         delete f;
         NNS_G2dGetUnpackedCellBank(unk_1C, &unk_18);
         unk_14 = (Unk_cellBankHasVram(unk_18) ? *((u32**)unk_18)[3] : 0) >> 5;

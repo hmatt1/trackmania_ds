@@ -1,8 +1,8 @@
-// data_020f5720: the file system (src/unk_02075508.cpp, 0x02075508..0x02076d24). It opens files by path (vf0, giving
-// an Unk_020dd150: a dsRawFile with "raw:" or when no zip is used, else a dsPackedFile of the zip), tells whether one
-// exists (vf1) and its size (vf2), and loads files in the background: vf6 queues a load and gives its id, vf7 tells
-// its state (1 waiting, 2 loading, 3 done, 4 failed), vf8 cancels it. A thread of its own (Unk_0207a984) does the
-// loads; func_0207583c (called each frame) wakes it, and code it runs waits through func_0207586c.
+// fileSystem: the file system (src/unk_02075508.cpp, 0x02075508..0x02076d24). It opens files by path (open, giving
+// a FileStream: a dsRawFile with "raw:" or when no zip is used, else a dsPackedFile of the zip), tells whether one
+// exists and its size, and loads files in the background: queueLoad queues a load and gives its id, getLoadState
+// tells its state (1 waiting, 2 loading, 3 done, 4 failed), cancelLoad cancels it. A thread of its own
+// (Unk_0207a984) does the loads; wakeLoader (called each frame) wakes it, and code it runs waits through waitForWork.
 #ifndef UNK_020F5720_H
 #define UNK_020F5720_H
 
@@ -11,35 +11,39 @@
 #include "unk_0207a8fc.h"
 #include "unk_0207a984.h"
 
-struct Unk_020dd150;  // src/unk_020dd150.h
+struct FileStream;  // src/unk_020dd150.h
 
-// The file system's interface (vtable 0x020e0548: all pure).
-struct Unk_020e0548 {
-    virtual Unk_020dd150* vf0(const char* path, int mode) = 0;
-    virtual BOOL vf1(const char* path) = 0;
-    virtual s32 vf2(const char* path) = 0;
-    virtual void vf3(u8 zip) = 0;
-    virtual u8 vf4() = 0;
-    virtual void vf5(void* archive) = 0;
-    virtual s32 vf6(const char* path, void* buf, s32 size) = 0;
-    virtual s32 vf7(s32 id) = 0;
-    virtual void vf8(s32 id) = 0;
-    virtual u8 vf9() = 0;
-    virtual void* vf10(const char* path, u32 size) = 0;
-    virtual void vf11(void* buf) = 0;
+// The file system's interface (vtable 0x020e0548: all pure). Slot names: each one's body in FileSystem.
+// EVIDENCE: the interface of the file system (its one implementation FileSystem, below); every file of the game is
+//   opened through its slot 0. Was Unk_020e0548.
+struct FileSystemBase {
+    virtual FileStream* open(const char* path, int mode) = 0;  // EVIDENCE: strips "raw:", lower-cases the path and makes a MemoryFile / dsRawFile (FS_OpenFile) / dsPackedFile (the zip) for it; every loader calls it. Was vf0.
+    virtual BOOL exists(const char* path) = 0;  // EVIDENCE: the same choice, then dsRawFile/dsPackedFile::fileExists; the loaders test it before open. Was vf1.
+    virtual s32 getFileSize(const char* path) = 0;  // EVIDENCE: the same choice, then FS_GetLength or the zip entry's uncompressed_size (-1 when missing). Was vf2.
+    virtual void setUseZip(u8 zip) = 0;  // EVIDENCE: keeps the flag; when set opens "vfs.zip" with its index "vfs.dat"/"vfs.bin" (NitroMain passes 1). Was vf3.
+    virtual u8 getUseZip() = 0;  // EVIDENCE: returns that flag. Was vf4.
+    virtual void mountArchive(void* archive) = 0;  // EVIDENCE: NNS_FndMountArchive(.., "HRZ", archive), then FS_ChangeDir("HRZ:/"); NitroMain passes Application::getArchive(). Was vf5.
+    virtual s32 queueLoad(const char* path, void* buf, s32 size) = 0;  // EVIDENCE: queues a FileLoadRequest (state 1) for the loading thread and returns its id. Was vf6.
+    virtual s32 getLoadState(s32 id) = 0;  // EVIDENCE: the request's state (1 waiting, 2 loading, 3 done, 4 failed; done/failed entries are dropped when read). Was vf7.
+    virtual void cancelLoad(s32 id) = 0;  // EVIDENCE: waits while the thread loads it, then erases it from both lists; resources cancel their loads in their destructors. Was vf8.
+    virtual u8 isLoading() = 0;  // EVIDENCE: returns the flag run() sets while it has requests. Was vf9.
+    virtual void* createMemoryFile(const char* path, u32 size) = 0;  // EVIDENCE: allocates size bytes and keeps them under path: open gives a MemoryFile of them; the track receive screen puts a received file there. Was vf10.
+    virtual void freeMemoryFile(void* buf) = 0;  // EVIDENCE: deletes that buffer and forgets the file. Was vf11.
     virtual void vf12(u32 a, void* v) = 0;  // v: a std::vector<u32> (src/unk_02075508.cpp)
     // REVISIT: declared (not virtual) because the ROM's destructor stores this class's vtable last, which the
     // implicit destructor does not do.
-    ~Unk_020e0548() {}
+    ~FileSystemBase() {}
 };
 
 // Holds a mutex locked while it lives.
+// EVIDENCE: locks the file system's request mutex (queueMutex) for queueLoad/getLoadState/cancelLoad. Was
+//   Unk_02075508_Lock.
 // REVISIT: a guess. A guard object explains the unused stack word the ROM's vf6, vf7 and vf8 have (an aggregate
 // gets a slot, then lives in registers) and the unlock before each return.
-struct Unk_02075508_Lock {
+struct FileSystemLock {
     Unk_0207a8fc* unk_00;
-    Unk_02075508_Lock(Unk_0207a8fc* m) : unk_00(m) { unk_00->func_0207a8d8(); }
-    ~Unk_02075508_Lock() { unk_00->func_0207a8c4(); }
+    FileSystemLock(Unk_0207a8fc* m) : unk_00(m) { unk_00->func_0207a8d8(); }
+    ~FileSystemLock() { unk_00->func_0207a8c4(); }
 };
 
 // An entry of the zip index's tree (8 bytes; the constructor is 0x02088b64).
@@ -68,13 +72,15 @@ struct Unk_02088b08_A {
 
 // What the zip's index file holds (0x2c bytes; its functions 0x02088894..0x02088b78, src/unk_02088894.cpp): the
 // tree's entries, a table of words, the names, and the root entry.
-struct Unk_02088b08 {
+// EVIDENCE: the index of the packed files (vfs.zip), read by FileSystem::openZip from vfs.dat (its three counts) and
+//   vfs.bin (the tables); find(name) gives a file's central directory offset. Was Unk_02088b08.
+struct PackedFileIndex {
     Unk_02088b08_A<Unk_02088b08_E> unk_00;
     Unk_02088b08_A<u32> unk_0C;
     Unk_02088b08_A<char> unk_18;
     Unk_02088b08_E unk_24;
 
-    Unk_02088b08(int w, int h, int d);
+    PackedFileIndex(int w, int h, int d);
     void func_02088894(int d);
     void func_02088898(int h);
     void func_0208889c(int w);
@@ -84,38 +90,40 @@ struct Unk_02088b08 {
     u32* func_020888ac();
     void* func_020888b0();
     void func_020888b4(u32 a, void* v);
-    u32* func_02088a48(const char* name);
+    u32* find(const char* name);  // EVIDENCE: walks the tree by the path's parts and returns the entry's word (FileSystem::findPackedEntry). Was func_02088a48.
 };
 
 // ---- the two lists of loads: a fixed number of entries in arrays, linked by index ----
 
 // A queued load (0x50 bytes).
-struct Unk_02075508_E50 {
-    char unk_00[0x40];  // the path
-    void* unk_40;       // the buffer
-    s32 unk_44;         // its size
-    s32 unk_48;         // the id
-    s32 unk_4C;         // the state
+// EVIDENCE: what FileSystem::queueLoad queues (path, buffer, size, id, state) and run takes. Was Unk_02075508_E50.
+struct FileLoadRequest {
+    char path[0x40];  // EVIDENCE: strcpy'd from queueLoad's path, opened by run. Was unk_00.
+    void* buffer;     // EVIDENCE: run reads the file into it. Was unk_40.
+    s32 size;         // EVIDENCE: the bytes run reads (read must give that many). Was unk_44.
+    s32 id;           // EVIDENCE: what queueLoad returns; getLoadState/cancelLoad find it. Was unk_48.
+    s32 state;        // EVIDENCE: 1 waiting (set by queueLoad), returned by getLoadState. Was unk_4C.
 
-    Unk_02075508_E50() : unk_40(0), unk_44(0), unk_48(-1) {}
-    ~Unk_02075508_E50() {}
+    FileLoadRequest() : buffer(0), size(0), id(-1) {}
+    ~FileLoadRequest() {}
 };
 // A load's state (8 bytes).
-struct Unk_02075508_E8 {
-    s32 unk_00;  // the id
-    s32 unk_04;  // the state
+// EVIDENCE: run's record of a taken load (id, state 2/3/4) that getLoadState reads. Was Unk_02075508_E8.
+struct FileLoadStatus {
+    s32 id;     // EVIDENCE: the request's id. Was unk_00.
+    s32 state;  // EVIDENCE: 2 loading, then 3 done or 4 failed (run); getLoadState returns it. Was unk_04.
 
-    Unk_02075508_E8() : unk_00(-1) {}
-    ~Unk_02075508_E8() {}
+    FileLoadStatus() : id(-1) {}
+    ~FileLoadStatus() {}
 };
 
 struct Unk_02075508_Arr50 {
-    Unk_02075508_E50* unk_00;
+    FileLoadRequest* unk_00;
     s16* unk_04;  // the previous entry
     s16* unk_08;  // the next entry
 };
 struct Unk_02075508_Arr8 {
-    Unk_02075508_E8* unk_00;
+    FileLoadStatus* unk_00;
     s16* unk_04;
     s16* unk_08;
 };
@@ -139,8 +147,8 @@ struct Unk_02075508_Iter {
     }
     virtual E* vf2() { return &unk_08->unk_00[unk_04]; }
 };
-typedef Unk_02075508_Iter<Unk_02075508_E50, Unk_02075508_Arr50> Unk_020e053c;
-typedef Unk_02075508_Iter<Unk_02075508_E8, Unk_02075508_Arr8> Unk_020e0528;
+typedef Unk_02075508_Iter<FileLoadRequest, Unk_02075508_Arr50> Unk_020e053c;
+typedef Unk_02075508_Iter<FileLoadStatus, Unk_02075508_Arr8> Unk_020e0528;
 
 // A list of up to unk_00 entries: unk_04 of them, head unk_08, tail unk_0A, a free entry unk_0C.
 struct Unk_02075508_List50 {
@@ -170,7 +178,7 @@ struct Unk_02075508_List50 {
         delete[] (u8*)unk_10.unk_00;
         delete[] unk_10.unk_04;
         delete[] unk_10.unk_08;
-        unk_10.unk_00 = (Unk_02075508_E50*)new u8[m * sizeof(Unk_02075508_E50)];
+        unk_10.unk_00 = (FileLoadRequest*)new u8[m * sizeof(FileLoadRequest)];
         unk_10.unk_04 = new s16[m];
         unk_10.unk_08 = new s16[m];
         for (u32 i = 0; i < m; i++) {
@@ -193,12 +201,12 @@ struct Unk_02075508_List50 {
         }
         return -1;
     }
-    Unk_02075508_E50 front() { return unk_10.unk_00[unk_08]; }
-    bool push_back(const Unk_02075508_E50& e) {
+    FileLoadRequest front() { return unk_10.unk_00[unk_08]; }
+    bool push_back(const FileLoadRequest& e) {
         if (unk_04 == unk_00) {
             return false;
         }
-        Unk_02075508_E50* n = new (&unk_10.unk_00[unk_0C]) Unk_02075508_E50(e);
+        FileLoadRequest* n = new (&unk_10.unk_00[unk_0C]) FileLoadRequest(e);
         *n = e;
         if (unk_04 != 0) {
             unk_10.unk_04[unk_0C] = unk_0A;
@@ -213,7 +221,7 @@ struct Unk_02075508_List50 {
         return true;
     }
     Unk_020e053c erase(s16 i) {
-        unk_10.unk_00[i].~Unk_02075508_E50();
+        unk_10.unk_00[i].~FileLoadRequest();
         if (unk_0C == -1) {
             unk_0C = i;
             unk_10.unk_08[unk_0A] = unk_0C;
@@ -246,7 +254,7 @@ struct Unk_02075508_List50 {
     }
     void pop_front() {
         if (unk_04 != 0) {
-            unk_10.unk_00[unk_08].~Unk_02075508_E50();
+            unk_10.unk_00[unk_08].~FileLoadRequest();
             if (unk_0C == -1) {
                 unk_0C = unk_08;
             }
@@ -306,7 +314,7 @@ struct Unk_02075508_List8 {
         delete[] (u8*)unk_10.unk_00;
         delete[] unk_10.unk_04;
         delete[] unk_10.unk_08;
-        unk_10.unk_00 = (Unk_02075508_E8*)new u8[m * sizeof(Unk_02075508_E8)];
+        unk_10.unk_00 = (FileLoadStatus*)new u8[m * sizeof(FileLoadStatus)];
         unk_10.unk_04 = new s16[m];
         unk_10.unk_08 = new s16[m];
         for (u32 i = 0; i < m; i++) {
@@ -329,12 +337,12 @@ struct Unk_02075508_List8 {
         }
         return -1;
     }
-    Unk_02075508_E8 front() { return unk_10.unk_00[unk_08]; }
-    bool push_back(const Unk_02075508_E8& e) {
+    FileLoadStatus front() { return unk_10.unk_00[unk_08]; }
+    bool push_back(const FileLoadStatus& e) {
         if (unk_04 == unk_00) {
             return false;
         }
-        Unk_02075508_E8* n = new (&unk_10.unk_00[unk_0C]) Unk_02075508_E8(e);
+        FileLoadStatus* n = new (&unk_10.unk_00[unk_0C]) FileLoadStatus(e);
         *n = e;
         if (unk_04 != 0) {
             unk_10.unk_04[unk_0C] = unk_0A;
@@ -349,7 +357,7 @@ struct Unk_02075508_List8 {
         return true;
     }
     Unk_020e0528 erase(s16 i) {
-        unk_10.unk_00[i].~Unk_02075508_E8();
+        unk_10.unk_00[i].~FileLoadStatus();
         if (unk_0C == -1) {
             unk_0C = i;
             unk_10.unk_08[unk_0A] = unk_0C;
@@ -382,7 +390,7 @@ struct Unk_02075508_List8 {
     }
     void pop_front() {
         if (unk_04 != 0) {
-            unk_10.unk_00[unk_08].~Unk_02075508_E8();
+            unk_10.unk_00[unk_08].~FileLoadStatus();
             if (unk_0C == -1) {
                 unk_0C = unk_08;
             }
@@ -420,50 +428,55 @@ struct Unk_02075508_List8 {
 
 struct NNSFndArchive;
 
-struct Unk_020f5720 : Unk_020e0548, Unk_0207a984 {
-    Unk_02075508_List50 unk_1CCC;  // the queued loads
-    Unk_02075508_List8 unk_1CE8;   // the loads' states
-    Unk_0207a8fc unk_1D04;
+// EVIDENCE: the game's file system: open/exists/getFileSize by path over the ROM's FS ("raw:" paths) or the zip
+//   vfs.zip (unzOpen; index vfs.dat/vfs.bin), the "HRZ" archive mount, a thread that loads queued files; every
+//   resource loader opens its file through fileSystem->open. Was Unk_020f5720.
+struct FileSystem : FileSystemBase, Unk_0207a984 {
+    Unk_02075508_List50 queuedLoads;  // EVIDENCE: queueLoad pushes, run pops. Was unk_1CCC.
+    Unk_02075508_List8 loadStates;    // EVIDENCE: run's states of the loads taken; getLoadState reads. Was unk_1CE8.
+    Unk_0207a8fc queueMutex;          // EVIDENCE: locked by queueLoad/getLoadState/cancelLoad. Was unk_1D04.
     Unk_0207a8fc unk_1D20;
-    s32 unk_1D3C;    // the load being done
-    u8 unk_1D40;     // loading
-    s32 unk_1D44;    // the next id
-    u8 unk_1D48;     // use the zip
-    u8 unk_1D49;     // the zip is open
-    void* unk_1D4C;  // the packed files' zip (an unzFile)
-    Unk_02088b08* unk_1D50;
+    s32 currentLoad;     // EVIDENCE: the id run is loading (-1 none); cancelLoad waits on it. Was unk_1D3C.
+    u8 loading;          // EVIDENCE: set by run while requests are queued; isLoading returns it. Was unk_1D40.
+    s32 nextLoadId;      // EVIDENCE: queueLoad's next id (wraps after 0x800). Was unk_1D44.
+    u8 useZip;           // EVIDENCE: setUseZip's flag; without it open uses the ROM FS. Was unk_1D48.
+    u8 zipOpen;          // EVIDENCE: unzOpen("vfs.zip") succeeded. Was unk_1D49.
+    void* zipFile;       // EVIDENCE: the unzFile of vfs.zip (dsPackedFile reads its central directory). Was unk_1D4C.
+    PackedFileIndex* zipIndex;  // EVIDENCE: made from vfs.dat's counts, filled from vfs.bin. Was unk_1D50.
     u32 unk_1D54;
-    u8* unk_1D58;    // a file in memory (vf10): its data, name and size
-    char unk_1D5C[0x80];
-    u32 unk_1DDC;
+    u8* memoryFile;              // EVIDENCE: createMemoryFile's buffer (open makes a MemoryFile of it). Was unk_1D58.
+    char memoryFileName[0x80];   // EVIDENCE: its path, normalized. Was unk_1D5C.
+    u32 memoryFileSize;          // EVIDENCE: its size. Was unk_1DDC.
     u8 unk_1DE0;
 
-    Unk_020f5720();
+    FileSystem();
     // REVISIT: run() is declared before the destructor for the vtable's order (run, then D1, D0, after the
     // interface's slots); where the original declared them is not known.
     virtual int run();
-    virtual ~Unk_020f5720();
-    static void func_02076560();  // creates the file system and starts its thread
-    virtual Unk_020dd150* vf0(const char* path, int mode);
-    virtual BOOL vf1(const char* path);
-    virtual s32 vf2(const char* path);
-    virtual void* vf10(const char* path, u32 size);
-    virtual void vf11(void* buf);
-    virtual void vf5(void* archive);
-    virtual void vf3(u8 zip);
-    void func_02075f38(const char* zip, const char* dat, const char* bin);
-    u32* func_02075f18(const char* name);  // a packed file's entry: its central directory offset
+    virtual ~FileSystem();
+    // EVIDENCE: makes the one FileSystem (fileSystemObject), points fileSystem at it, sets up the dsRawFile and
+    //   dsPackedFile pools, creates and starts its thread; NitroMain calls it at start. Was func_02076560.
+    static void create();
+    virtual FileStream* open(const char* path, int mode);
+    virtual BOOL exists(const char* path);
+    virtual s32 getFileSize(const char* path);
+    virtual void* createMemoryFile(const char* path, u32 size);
+    virtual void freeMemoryFile(void* buf);
+    virtual void mountArchive(void* archive);
+    virtual void setUseZip(u8 zip);
+    void openZip(const char* zip, const char* dat, const char* bin);  // EVIDENCE: reads the index ("%d, %d, %d" from dat, the tables from bin) into a PackedFileIndex, then unzOpen(zip). Was func_02075f38.
+    u32* findPackedEntry(const char* name);  // EVIDENCE: the zip index's entry for the name: its central directory offset (dsPackedFile locates the file with it). Was func_02075f18.
     u32* func_02075ef8();                  // the first entry
     virtual void vf12(u32 a, void* v);
-    virtual s32 vf6(const char* path, void* buf, s32 size);
-    virtual s32 vf7(s32 id);
-    virtual void vf8(s32 id);
-    virtual u8 vf9();
-    void func_0207586c();  // on the loading thread: waits to be woken
-    void func_0207583c();  // wakes the loading thread when there is work
-    virtual u8 vf4();
+    virtual s32 queueLoad(const char* path, void* buf, s32 size);
+    virtual s32 getLoadState(s32 id);
+    virtual void cancelLoad(s32 id);
+    virtual u8 isLoading();
+    void waitForWork();  // EVIDENCE: on the loading thread only: OS_ReceiveMessage (blocking) on its queue; run and dsPackedFile::read call it. Was func_0207586c.
+    void wakeLoader();   // EVIDENCE: OS_SendMessage to the loading thread when requests are queued or it is loading; NitroMain calls it each frame. Was func_0207583c.
+    virtual u8 getUseZip();
 };
 
-extern "C" Unk_020f5720* data_020f5720;
+extern "C" FileSystem* fileSystem;
 
 #endif

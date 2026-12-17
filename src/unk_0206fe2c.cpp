@@ -12,7 +12,7 @@ static inline fx32 Unk_abs(fx32 a) { return a < 0 ? -a : a; }
 
 static inline fx32 Unk_max(fx32 a, fx32 b) { return a > b ? a : b; }
 
-extern "C" Unk_020598f8_Plane* func_0206fe2c(Unk_020598f8_Plane* p, const VecFx32* a, const VecFx32* b,
+extern "C" PvsPlane* planeFromPoints(PvsPlane* p, const VecFx32* a, const VecFx32* b,
                                              const VecFx32* c) {
     fx32 ux, uy, uz;
     uz = b->z - a->z;

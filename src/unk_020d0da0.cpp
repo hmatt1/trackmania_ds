@@ -12,7 +12,7 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020f362c;
+struct CardBackupBase;
 extern "C" {
 u32 savedTrackSlotsFind(SaveTable* p, u8 a);
 u16 savedTrackSlotsGetSize(SaveTable* p, u8 a);
@@ -130,7 +130,7 @@ u8* SavedTracks::readCopy(int a, u16* size, s32* error, u8 second) {
     if (second) {
         pos = off + 0x8500;
     }
-    u32 total = data_020f362c->vf2();
+    u32 total = cardBackup->getSize();
     SaveReader r;
     r.init(0x200, 0x3a44, 0x100, pos, total - pos);
     u16 n = savedTrackSlotsGetSize(saveTables->tables[9].table, a);

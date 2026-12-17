@@ -426,30 +426,30 @@ void CarRecording::readFrame() {
 void CarRecording::func_0209e46c() {}
 
 void CarRecording::loadFile(const char* path) {
-    Unk_020dd150* f = data_020f5720->vf0(path, 1);
-    if (f != 0 && f->vf2()) {
+    FileStream* f = fileSystem->open(path, 1);
+    if (f != 0 && f->isOpen()) {
         f->unk_08 = 0;
         s32 version = 0;
         u32 size = 0;
-        f->vf3(&version, 4);
+        f->read(&version, 4);
         if (version == 4) {
-            f->vf3(&finishTime, 4);
-            f->vf3(&size, 4);
-            f->vf3(&numLaps, 4);
-            f->vf3(&numCheckpoints, 4);
+            f->read(&finishTime, 4);
+            f->read(&size, 4);
+            f->read(&numLaps, 4);
+            f->read(&numCheckpoints, 4);
             if (numLaps != 0 && numCheckpoints != 0) {
                 checkpointTimes.clear();
                 checkpointTimes.resize(numLaps * numCheckpoints);
-                f->vf3(&checkpointTimes[0], checkpointTimes.size() * 4);
+                f->read(&checkpointTimes[0], checkpointTimes.size() * 4);
             }
             delete[] buffer;
             buffer = new u8[size];
-            f->vf3(buffer, size);
+            f->read(buffer, size);
             position = 0;
             dataSize = size;
             fromFile = 1;
         }
-        f->vf5();
+        f->close();
     }
     delete f;
 }

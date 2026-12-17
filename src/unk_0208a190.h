@@ -1,6 +1,5 @@
-// Unk_0208a190: a file in memory (0x1c bytes): unk_0C its data, unk_10 its size, unk_14 the position; the data is
-// deleted with it when unk_18 is set. data_020f5720's vf0 makes one for its file in memory. src/unk_0208a048.cpp
-// has its functions.
+// MemoryFile: a file in memory (0x1c bytes); the data is deleted with it when ownsData is set. fileSystem's open
+// makes one for its file in memory. src/unk_0208a048.cpp has its functions.
 #ifndef UNK_0208A190_H
 #define UNK_0208A190_H
 
@@ -8,19 +7,21 @@
 
 #include "unk_020dd150.h"
 
-struct Unk_0208a190 : Unk_020dd150 {
-    u8* unk_0C;
-    u32 unk_10;
-    u32 unk_14;
-    u8 unk_18;
+// EVIDENCE: a FileStream over a buffer (read/write memcpy at a position, bounded by the size); FileSystem::open makes
+//   one for the file createMemoryFile keeps. Was Unk_0208a190.
+struct MemoryFile : FileStream {
+    u8* data;        // EVIDENCE: the buffer read and written; deleted with the object when ownsData. Was unk_0C.
+    u32 dataSize;    // EVIDENCE: the buffer's size; getSize returns it, reads stop at it. Was unk_10.
+    u32 position;    // EVIDENCE: where read/write go next; close sets it to 0. Was unk_14.
+    u8 ownsData;     // EVIDENCE: the destructor deletes data when set (the constructor's third argument). Was unk_18.
 
-    Unk_0208a190(void* buf, u32 size, int own);
-    virtual ~Unk_0208a190();
-    virtual BOOL vf2();
-    virtual s32 vf3(void* buf, s32 size);
-    virtual s32 vf4(const void* buf, u32 size);
-    virtual void vf5();
-    virtual s32 vf6();
+    MemoryFile(void* buf, u32 size, int own);
+    virtual ~MemoryFile();
+    virtual BOOL isOpen();
+    virtual s32 read(void* buf, s32 size);
+    virtual s32 write(const void* buf, u32 size);
+    virtual void close();
+    virtual s32 getSize();
 };
 
 #endif

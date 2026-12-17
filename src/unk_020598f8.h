@@ -1,8 +1,8 @@
 // The tables' objects of PvsTable (tag GraphicsNames): PvsData, loaded by its loader (0x020598f8) from
 // "graphics/<name>.pvs", an XML file of sets of model names, each with a volume (a matrix, six planes made from it)
-// and the models visible (unk_00) and streamed (unk_0C) from inside it. src/unk_02058474.cpp has the functions.
+// and the models visible and streamed from inside it. src/unk_02058474.cpp has the functions.
 // Included by src/unk_02046e5c.h, after src/unk_02054d08.h.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// Names are placeholders except where an EVIDENCE comment gives the reason for one.
 #ifndef UNK_020598F8_H
 #define UNK_020598F8_H
 
@@ -12,62 +12,66 @@
 #include <string>
 #include <vector>
 
-struct Unk_020de370_Attr;
+struct XmlAttribute;
 
 #include "unk_0206fe2c.h"
 
-// A point (func_02059520 makes the volume's corners with these operators).
+// A point (buildPlanes makes the volume's corners with these operators).
+// EVIDENCE: the VecFx32 buildPlanes adds and subtracts for the view volume's corners. Was Unk_020598f8_Vec.
 // REVISIT: guessed: a vector class whose constructor takes the components (evaluated z, y, x) and operators that
-// build one give func_02059520's order of operations; the original's vector type is not known.
-struct Unk_020598f8_Vec : VecFx32 {
-    Unk_020598f8_Vec() {}
-    Unk_020598f8_Vec(fx32 x_, fx32 y_, fx32 z_) {
+// build one give buildPlanes's order of operations; the original's vector type is not known.
+struct PvsVector : VecFx32 {
+    PvsVector() {}
+    PvsVector(fx32 x_, fx32 y_, fx32 z_) {
         x = x_;
         y = y_;
         z = z_;
     }
 };
 
-inline Unk_020598f8_Vec operator+(const VecFx32& a, const VecFx32& b) {
-    return Unk_020598f8_Vec(a.x + b.x, a.y + b.y, a.z + b.z);
+inline PvsVector operator+(const VecFx32& a, const VecFx32& b) {
+    return PvsVector(a.x + b.x, a.y + b.y, a.z + b.z);
 }
 
-inline Unk_020598f8_Vec operator-(const VecFx32& a, const VecFx32& b) {
-    return Unk_020598f8_Vec(a.x - b.x, a.y - b.y, a.z - b.z);
+inline PvsVector operator-(const VecFx32& a, const VecFx32& b) {
+    return PvsVector(a.x - b.x, a.y - b.y, a.z - b.z);
 }
 
 // A matrix copied with MI_CpuCopyFast (load makes it the identity).
-struct Unk_020598f8_Mtx {
-    MtxFx43 unk_00;
+// EVIDENCE: the view volume's matrix (rows Lateral, Up, Dir, Translate from <viewVolume>). Was Unk_020598f8_Mtx.
+struct PvsMatrix {
+    MtxFx43 mtx;  // Was unk_00.
 
-    Unk_020598f8_Mtx() {}
-    Unk_020598f8_Mtx(const Unk_020598f8_Mtx& o) { MI_CpuCopyFast(&o.unk_00, &unk_00, sizeof(MtxFx43)); }
+    PvsMatrix() {}
+    PvsMatrix(const PvsMatrix& o) { MI_CpuCopyFast(&o.mtx, &mtx, sizeof(MtxFx43)); }
 };
 
-// A set (0xa8 bytes): the models visible from inside it (unk_00) and those streamed (unk_0C), its volume's planes
-// and its matrix (rows: Lateral, Up, Dir, Translate).
-struct Unk_020598f8_Set {
-    std::vector<bool> unk_00;
-    std::vector<bool> unk_0C;
-    Unk_020598f8_Plane unk_18[6];
-    Unk_020598f8_Mtx unk_78;
+// A set (0xa8 bytes): the models visible from inside it and those streamed, its volume's planes and its matrix
+// (rows: Lateral, Up, Dir, Translate).
+// EVIDENCE: what load makes of each <viewVolume> element (Translate/Up/Dir/Lateral, VisibleSet, Streaming).
+//   Was Unk_020598f8_Set.
+struct PvsViewVolume {
+    std::vector<bool> visible;   // EVIDENCE: a bit per model, set for each <VisibleSet name=..>. Was unk_00.
+    std::vector<bool> streamed;  // EVIDENCE: a bit per model, set for each <Streaming name=..>. Was unk_0C.
+    PvsPlane planes[6];          // EVIDENCE: buildPlanes' six faces; updateVisibility tests the camera against them. Was unk_18.
+    PvsMatrix matrix;            // Was unk_78.
 
     // REVISIT: declared only so that load inlines it (the implicit one is made after load and stays a call).
-    ~Unk_020598f8_Set() {}
+    ~PvsViewVolume() {}
 };
 
 // EVIDENCE: load reads "graphics/<name>.pvs" (XML root <pvs>: sets of model names, view volumes, VisibleSet,
 //   Streaming); PvsTable's object. Was Unk_020598f8.
 struct PvsData : FileResource<GraphicsNames> {
-    std::vector<Unk_020598f8_Set> unk_14;
-    std::vector<NameId<GraphicsNames> > unk_20;
-    std::vector<bool> unk_2C;
-    std::vector<bool> unk_38;
+    std::vector<PvsViewVolume> viewVolumes;          // EVIDENCE: one per <viewVolume>. Was unk_14.
+    std::vector<NameId<GraphicsNames> > modelNames;  // EVIDENCE: <Set name=..> under <sets>, with the file's directory; the graphics manager gets each from ModelTable. Was unk_20.
+    std::vector<bool> visible;      // EVIDENCE: updateVisibility's result (a bit per model); the ITCM model drawing reads it. Was unk_2C.
+    std::vector<bool> lastVisible;  // EVIDENCE: the previous result, kept when the camera is in no volume. Was unk_38.
     std::vector<bool> unk_44;
     std::vector<bool> unk_50;
-    std::string unk_5C;
+    std::string textureBatch;  // EVIDENCE: <TextureBatch name=..> with the file's directory. Was unk_5C.
     u32 unk_68;
-    u8 unk_6C;
+    u8 hasTextureBatch;        // EVIDENCE: set when <TextureBatch> was read; the graphics manager loads it then. Was unk_6C.
 
     PvsData();
     virtual ~PvsData();
@@ -77,10 +81,12 @@ struct PvsData : FileResource<GraphicsNames> {
     virtual BOOL load(const char* name);
     virtual void vf10();
 
-    void func_02058484();
+    // EVIDENCE: (ARM, from the ITCM model drawing) sets visible to the union of the visible sets of the volumes the
+    //   camera (graphicsManagerObject's camera matrix row 3) is inside. Was func_02058484.
+    void updateVisibility();
 
-    void func_020593fc(VecFx32* v, const std::vector<Unk_020de370_Attr>& attrs);
-    void func_02059520(const MtxFx43* m, Unk_020598f8_Set* s);
+    void readVector(VecFx32* v, const std::vector<XmlAttribute>& attrs);  // EVIDENCE: atof of the "x", "y", "z" attributes into fx32. Was func_020593fc.
+    void buildPlanes(const MtxFx43* m, PvsViewVolume* s);  // EVIDENCE: the volume's six planes (planeFromPoints of three corners each). Was func_02059520.
 };
 
 #endif

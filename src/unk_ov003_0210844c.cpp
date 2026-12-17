@@ -206,8 +206,8 @@ void SendTrackScreen::updateScreen(int arg) {
                 unk_60 = 1;
                 return;
             }
-            if (v->getOtherPlayerCount() && v->vf23()) {
-                if (v->vf24()) {
+            if (v->getOtherPlayerCount() && v->canRequestStart()) {
+                if (v->requestStart()) {
                     unk_60 = 1;
                     return;
                 }
@@ -217,9 +217,9 @@ void SendTrackScreen::updateScreen(int arg) {
         }
         break;
     case 4:
-        if (w->vf25()) {
+        if (w->isReadyToStart()) {
             w->updateGameInfo(1);
-            w->vf26();
+            w->refuseChildren();
             s32 n = unk_84;
             unk_64->setVisible(0);
             unk_70->setVisible(0);

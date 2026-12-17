@@ -1,6 +1,6 @@
 // 0x0205cb28..0x0205cc9c (.text), 0x020de6b8..0x020de6c8 (.data): one translation unit, Thumb.
 //
-// Unk_0205cc88, a node of a tree (src/unk_020de370.h): its constructor, its destructor (taking itself out of its
+// XmlNode, a node of a tree (src/unk_020de370.h): its constructor, its destructor (taking itself out of its
 // parent and deleting its children), inserting a child after another (or last) and taking a child out. The
 // object's functions come in the reverse of their order here.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
@@ -8,72 +8,72 @@
 
 #include "unk_020de370.h"
 
-Unk_0205cc88::Unk_0205cc88() : unk_04(0), unk_08(0), unk_0C(0), unk_10(0) {}
+XmlNode::XmlNode() : firstChild(0), next(0), parent(0), lastChild(0) {}
 
-Unk_0205cc88::~Unk_0205cc88() {
-    if (unk_0C != 0) {
-        unk_0C->func_0205cb28(this);
+XmlNode::~XmlNode() {
+    if (parent != 0) {
+        parent->removeChild(this);
     }
-    Unk_0205cc88* c = unk_04;
+    XmlNode* c = firstChild;
     while (c != 0) {
-        Unk_0205cc88* next = c->unk_08;
+        XmlNode* next = c->next;
         delete c;
         c = next;
     }
 }
 
-BOOL Unk_0205cc88::func_0205cb78(Unk_0205cc88* child, Unk_0205cc88* after) {
+BOOL XmlNode::insertChild(XmlNode* child, XmlNode* after) {
     if (child == 0) {
         return FALSE;
     }
-    if (child->unk_0C != 0) {
-        child->unk_0C->func_0205cb28(child);
+    if (child->parent != 0) {
+        child->parent->removeChild(child);
     }
-    child->unk_0C = this;
-    Unk_0205cc88* p = unk_04;
+    child->parent = this;
+    XmlNode* p = firstChild;
     if (p == 0) {
-        unk_04 = child;
-        unk_10 = child;
+        firstChild = child;
+        lastChild = child;
         return TRUE;
     }
     if (after == 0) {
-        unk_10->unk_08 = child;
-        unk_10 = child;
+        lastChild->next = child;
+        lastChild = child;
     } else {
-        for (; p != 0; p = p->unk_08) {
+        for (; p != 0; p = p->next) {
             if (p == after) {
-                child->unk_08 = p->unk_08;
-                p->unk_08 = child;
-                if (p == unk_10) {
-                    unk_10 = child;
+                child->next = p->next;
+                p->next = child;
+                if (p == lastChild) {
+                    lastChild = child;
                 }
                 return TRUE;
             }
         }
-        unk_10->unk_08 = child;
-        unk_10 = child;
+        lastChild->next = child;
+        lastChild = child;
     }
     return TRUE;
 }
 
-BOOL Unk_0205cc88::func_0205cb28(Unk_0205cc88* child) {
+BOOL XmlNode::removeChild(XmlNode* child) {
     if (child == 0) {
         return FALSE;
     }
-    Unk_0205cc88* prev = 0;
+    XmlNode* prev = 0;
     BOOL found = FALSE;
-    for (Unk_0205cc88* p = unk_04; p != 0; p = p->unk_08) {
+    for (XmlNode* p = firstChild; p != 0; p = p->next) {
         if (p == child) {
             if (prev != 0) {
-                prev->unk_08 = child->unk_08;
+                prev->next = child->next;
             } else {
-                unk_04 = child->unk_08;
+                firstChild = child->next;
             }
-            if (child == unk_10) {
-                unk_10 = prev;
+            if (child == lastChild) {
+                lastChild = prev;
             }
-            child->unk_08 = 0;
-            child->unk_0C = 0;
+            child->next = 0;
+            child->parent = 0;
             found = TRUE;
             break;
         }

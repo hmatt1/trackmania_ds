@@ -1,6 +1,6 @@
 // The save tables: SaveTables holds ten objects derived from SaveTable (entries 3i, 3i + 1, 3i + 2 for
 // i = 0..2, and 9) and creates the one SavedTracks (savedTracks). Its functions write each object's data through
-// SaveWriter to the object behind data_020f362c, and read it back through SaveReader. Both put the bits through
+// SaveWriter to the object behind cardBackup, and read it back through SaveReader. Both put the bits through
 // a shift register with the polynomial 0x04c11db7 (unk_04), and a 16-bit word (unk_10 / unk_14) at the start of
 // every unk_14 / unk_18 bytes. src/unk_02041c40.cpp and src/unk_02041e40.cpp have the functions.
 // SaveTable's and SavedTracks's inline destructors are ARM code in the ROM: their classes are read in ARM mode.
@@ -12,12 +12,12 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-struct Unk_020f362c {
-    virtual ~Unk_020f362c();
-    virtual u32 vf2();
-    virtual u32 vf3(u32 a, void* buf, u32 n);
-    virtual int vf4(u32 a, void* buf, u32 n);
-    virtual void vf5(u8 v);
+struct CardBackupBase {
+    virtual ~CardBackupBase();
+    virtual u32 getSize();
+    virtual u32 read(u32 a, void* buf, u32 n);
+    virtual int write(u32 a, void* buf, u32 n);
+    virtual void setBusy(u8 v);
 };
 
 // The tables of the game's progression and shops (src/unk_020bc444.cpp reads them from the scripts
@@ -111,7 +111,7 @@ struct Progression {
     Progression();
 };
 
-extern Unk_020f362c* data_020f362c;
+extern CardBackupBase* cardBackup;
 extern Progression* progression;
 
 struct SavedTracks;
@@ -122,7 +122,7 @@ extern SavedTracks* savedTracks;
 
 // EVIDENCE: SaveWriter: SaveTables::save hands it to each table's save, which writes its fields through writeBits /
 //   writeByteBits (n bits, lowest first, into a CRC-like register, polynomial 0x04c11db7, unk_24); flush writes the
-//   buffer to the object behind data_020f362c at unk_1C; a 16-bit word (unk_10, 0x3a44) starts every unk_14 bytes.
+//   buffer to the object behind cardBackup at unk_1C; a 16-bit word (unk_10, 0x3a44) starts every unk_14 bytes.
 //   Was Unk_02041e40; flush/writeBits/writeByteBits were func_02041e40/func_02041f34/func_02041fcc.
 struct SaveWriter {
     u8* unk_00;
@@ -255,7 +255,7 @@ struct TrackInfo {
 
 // The table of 60 records (TrackInfo) and two save buffers (src/unk_020d0da0.cpp, all ARM code). The records are
 // read back from a buffer's bits (bitPos: the bit position); the buffers go through SaveWriter / SaveReader to
-// 0xd00 + slot * 0x1fc of the object behind data_020f362c (0x8500 + slot * 0x1fc: the second copy).
+// 0xd00 + slot * 0x1fc of the object behind cardBackup (0x8500 + slot * 0x1fc: the second copy).
 // EVIDENCE: the saved tracks: 60 TrackInfo records (infos) with their packed data in the save, slot by slot through
 //   SavedTrackSlots; TrackEditor::saveTrack stores the grid with storeTrack, loadTrack reads it with readTrack; the
 //   save/load screens (SavedTrackScreen, LoadChallengeScreen) list savedCount() records by getInfo. Was
@@ -513,7 +513,7 @@ struct SaveTableEntry {
 };
 
 // EVIDENCE: SaveTables: holds the ten SaveTables (three per profile, entries 3i..3i + 2, and one shared, entry 9) and
-//   saves (save), loads (load) and erases (erase) them on the object behind data_020f362c; the save screen
+//   saves (save), loads (load) and erases (erase) them on the object behind cardBackup; the save screen
 //   (src/unk_0209763c.cpp, "savescreen") calls load for job 0, save for 1 and 2 ("Saving"), erase for 3
 //   ("Deleting"), canReadStorage for 4. Was Unk_02042600 (global data_020f361c, now saveTables).
 struct SaveTables {

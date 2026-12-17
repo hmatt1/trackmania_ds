@@ -16,17 +16,17 @@ extern s32 loadingAnimSize;
 extern s32 loadingAnimFrames;
 extern s32 loadingAnimDest;
 
-struct Unk_0204382c {
+struct CardBackup {
     u8 unk_00[8];
-    u8 unk_08;
-    u8 func_0204382c();
+    u8 busy;
+    u8 isBusy();
 };
 
 // The wireless layer's class (src/unk_0206472c.cpp): its vtable slot 17 is this object's function. A view with
 // the one field it reads.
 struct WirelessLayer {
     u8 unk_000[0xde8];
-    u32 unk_DE8;
+    u32 linkState;
     u32 getState();
 };
 
@@ -66,11 +66,11 @@ void setLoadingAnimDma(s32 a, s32 b, s32 c) {
 }
 
 u32 WirelessLayer::getState() {
-    return unk_DE8;
+    return linkState;
 }
 
-u8 Unk_0204382c::func_0204382c() {
-    return unk_08;
+u8 CardBackup::isBusy() {
+    return busy;
 }
 
 #include <nitro/code32.h>

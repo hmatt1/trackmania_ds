@@ -1,7 +1,7 @@
 // 0x02075508..0x02076d24 (.text), 0x020e04bc..0x020e05b8 (.data), 0x020fbf94..0x020fc04c (.bss): one translation
 // unit, Thumb.
 //
-// The file system data_020f5720 (src/unk_020f5720.h): files by path from the ROM's file system or from its zip
+// The file system fileSystem (src/unk_020f5720.h): files by path from the ROM's file system or from its zip
 // (vfs.zip, with the index vfs.dat/vfs.bin), a file in memory, and loads queued for its own thread. The object's
 // functions come in the reverse of their order here; the copies of inline functions follow the first function (in
 // the object's order) that needs them.
@@ -39,16 +39,20 @@ inline void* operator new(size_t size, Unk_020fbef4& pool) {
 
 #include "unk_0208a190.h"
 
-static u8 data_020fbf94;  // set while unzOpen runs
-static Unk_020f5720* data_020fbf98;
-static OSMessageQueue data_020fbf9c;
-static OSMessage data_020fbfbc[10];
-static NNSFndArchive data_020fbfe4;
+static u8 openingZip;  // EVIDENCE: set to 1 around unzOpen("vfs.zip") in openZip. Was data_020fbf94.
+// EVIDENCE: the one FileSystem, made by create (which points fileSystem at it). Was data_020fbf98.
+static FileSystem* fileSystemObject;
+// EVIDENCE: the loading thread's message queue (wakeLoader sends, waitForWork receives) and its 10 messages.
+//   Was data_020fbf9c, data_020fbfbc.
+static OSMessageQueue loaderQueue;
+static OSMessage loaderMessages[10];
+static NNSFndArchive hrzArchive;  // EVIDENCE: mountArchive's NNS_FndMountArchive(.., "HRZ", ..). Was data_020fbfe4.
 
 // ---- the lists ----
 
 // Upper case to lower case and '/' to '\\'.
-static inline void Unk_02075508_path(char* s) {
+// EVIDENCE: what open/exists/getFileSize/createMemoryFile do to a path before using it. Was Unk_02075508_path.
+static inline void normalizePath(char* s) {
     if (s != 0) {
         u32 n = strlen(s);
         for (u32 i = 0; i < n; i++) {
@@ -62,42 +66,42 @@ static inline void Unk_02075508_path(char* s) {
     }
 }
 
-Unk_020f5720::Unk_020f5720() : Unk_0207a984(0x10) {
-    unk_1D3C = -1;
-    unk_1D40 = 0;
-    unk_1D44 = 0;
-    unk_1D48 = 0;
-    unk_1D49 = 0;
-    unk_1D4C = 0;
-    unk_1D50 = 0;
+FileSystem::FileSystem() : Unk_0207a984(0x10) {
+    currentLoad = -1;
+    loading = 0;
+    nextLoadId = 0;
+    useZip = 0;
+    zipOpen = 0;
+    zipFile = 0;
+    zipIndex = 0;
     unk_1D54 = 0;
-    unk_1D58 = 0;
-    unk_1DDC = 0;
+    memoryFile = 0;
+    memoryFileSize = 0;
     unk_1DE0 = 0;
-    unk_1CCC.func_reset(8);
-    unk_1CE8.func_reset(8);
+    queuedLoads.func_reset(8);
+    loadStates.func_reset(8);
 }
 
-Unk_020f5720::~Unk_020f5720() {
-    if (unk_1D4C != 0) {
-        unzClose(unk_1D4C);
+FileSystem::~FileSystem() {
+    if (zipFile != 0) {
+        unzClose(zipFile);
     }
-    delete unk_1D50;
+    delete zipIndex;
 }
 
-void Unk_020f5720::func_02076560() {
-    if (data_020fbf98 == 0) {
-        data_020fbf98 = new Unk_020f5720();
+void FileSystem::create() {
+    if (fileSystemObject == 0) {
+        fileSystemObject = new FileSystem();
     }
-    data_020f5720 = data_020fbf98;
+    fileSystem = fileSystemObject;
     func_0207a6e4(&data_020fc090, func_0207a784(&data_020fc090, 84, 84), 84, 84);
     func_0207a6e4(&data_020fc058, func_0207a784(&data_020fc058, 32, 32), 32, 32);
-    data_020fbf98->func_0207a928();
-    OS_InitMessageQueue(&data_020fbf9c, data_020fbfbc, 10);
-    data_020fbf98->func_0207a918();
+    fileSystemObject->func_0207a928();
+    OS_InitMessageQueue(&loaderQueue, loaderMessages, 10);
+    fileSystemObject->func_0207a918();
 }
 
-Unk_020dd150* Unk_020f5720::vf0(const char* path, int mode) {
+FileStream* FileSystem::open(const char* path, int mode) {
     char buf[0x80];
     int n = 0x80;
     char* dst = buf;
@@ -105,7 +109,7 @@ Unk_020dd150* Unk_020f5720::vf0(const char* path, int mode) {
     if (strnicmp(path, "raw:", 4) == 0) {
         path += 4;
         packed = FALSE;
-    } else if (!unk_1D48) {
+    } else if (!useZip) {
         packed = FALSE;
     }
     while (*path != 0 && n != 0) {
@@ -113,19 +117,19 @@ Unk_020dd150* Unk_020f5720::vf0(const char* path, int mode) {
         n--;
     }
     *dst = 0;
-    Unk_02075508_path(buf);
-    Unk_020dd150* f = 0;
-    if (unk_1D58 != 0 && strcmp(buf, unk_1D5C) == 0) {
-        f = new Unk_0208a190(unk_1D58, unk_1DDC, 0);
+    normalizePath(buf);
+    FileStream* f = 0;
+    if (memoryFile != 0 && strcmp(buf, memoryFileName) == 0) {
+        f = new MemoryFile(memoryFile, memoryFileSize, 0);
     } else if (!packed) {
         f = new (data_020fc090) dsRawFile(buf);
-    } else if (unk_1D49) {
+    } else if (zipOpen) {
         f = new (data_020fc058) dsPackedFile(buf, OS_GetCurrentThread() == (OSThread*)unk_1C08);
     }
     return f;
 }
 
-BOOL Unk_020f5720::vf1(const char* path) {
+BOOL FileSystem::exists(const char* path) {
     char buf[0x80];
     int n = 0x80;
     char* dst = buf;
@@ -133,7 +137,7 @@ BOOL Unk_020f5720::vf1(const char* path) {
     if (strnicmp(path, "raw:", 4) == 0) {
         path += 4;
         packed = FALSE;
-    } else if (!unk_1D48) {
+    } else if (!useZip) {
         packed = FALSE;
     }
     while (*path != 0 && n != 0) {
@@ -142,22 +146,22 @@ BOOL Unk_020f5720::vf1(const char* path) {
     }
     *dst = 0;
     // REVISIT: the flag is negated into a variable of its own only because the ROM keeps a second flag here
-    // (vf1 and vf2; vf0 tests packed itself); the original's shape is not known.
+    // (exists and getFileSize; open tests packed itself); the original's shape is not known.
     BOOL raw = !packed;
-    Unk_02075508_path(buf);
-    if (unk_1D58 != 0 && strcmp(buf, unk_1D5C) == 0) {
+    normalizePath(buf);
+    if (memoryFile != 0 && strcmp(buf, memoryFileName) == 0) {
         return TRUE;
     }
     if (raw) {
-        return dsRawFile::func_020770d4(buf);
+        return dsRawFile::fileExists(buf);
     }
-    if (unk_1D49) {
-        return dsPackedFile::func_02076e90(buf);
+    if (zipOpen) {
+        return dsPackedFile::fileExists(buf);
     }
     return FALSE;
 }
 
-s32 Unk_020f5720::vf2(const char* path) {
+s32 FileSystem::getFileSize(const char* path) {
     char buf[0x80];
     int n = 0x80;
     char* dst = buf;
@@ -165,7 +169,7 @@ s32 Unk_020f5720::vf2(const char* path) {
     if (strnicmp(path, "raw:", 4) == 0) {
         path += 4;
         packed = FALSE;
-    } else if (!unk_1D48) {
+    } else if (!useZip) {
         packed = FALSE;
     }
     while (*path != 0 && n != 0) {
@@ -174,156 +178,156 @@ s32 Unk_020f5720::vf2(const char* path) {
     }
     *dst = 0;
     BOOL raw = !packed;
-    Unk_02075508_path(buf);
-    if (unk_1D58 != 0 && strcmp(buf, unk_1D5C) == 0) {
-        return unk_1DDC;
+    normalizePath(buf);
+    if (memoryFile != 0 && strcmp(buf, memoryFileName) == 0) {
+        return memoryFileSize;
     }
     if (raw) {
-        return dsRawFile::func_02077040(buf);
+        return dsRawFile::getFileSize(buf);
     }
-    if (unk_1D49) {
-        return dsPackedFile::func_02076e08(buf);
+    if (zipOpen) {
+        return dsPackedFile::getFileSize(buf);
     }
     return -1;
 }
 
-void* Unk_020f5720::vf10(const char* path, u32 size) {
+void* FileSystem::createMemoryFile(const char* path, u32 size) {
     u8* buf = new u8[size];
     if (buf != 0) {
-        unk_1D58 = buf;
-        strcpy(unk_1D5C, path);
-        Unk_02075508_path(unk_1D5C);
-        unk_1DDC = size;
+        memoryFile = buf;
+        strcpy(memoryFileName, path);
+        normalizePath(memoryFileName);
+        memoryFileSize = size;
     }
     return buf;
 }
 
-void Unk_020f5720::vf11(void* buf) {
+void FileSystem::freeMemoryFile(void* buf) {
     delete[] (u8*)buf;
-    unk_1D58 = 0;
-    unk_1DDC = 0;
+    memoryFile = 0;
+    memoryFileSize = 0;
 }
 
-void Unk_020f5720::vf5(void* archive) {
-    if (NNS_FndMountArchive(&data_020fbfe4, "HRZ", archive)) {
+void FileSystem::mountArchive(void* archive) {
+    if (NNS_FndMountArchive(&hrzArchive, "HRZ", archive)) {
         FS_ChangeDir("HRZ:/");
     }
 }
 
-void Unk_020f5720::vf3(u8 zip) {
-    unk_1D48 = zip;
-    if (unk_1D48) {
-        func_02075f38("vfs.zip", "vfs.dat", "vfs.bin");
+void FileSystem::setUseZip(u8 zip) {
+    useZip = zip;
+    if (useZip) {
+        openZip("vfs.zip", "vfs.dat", "vfs.bin");
     }
 }
 
-void Unk_020f5720::func_02075f38(const char* zip, const char* dat, const char* bin) {
+void FileSystem::openZip(const char* zip, const char* dat, const char* bin) {
     u8 ok;
     {
         dsRawFile z(zip);
-        ok = z.unk_09;
+        ok = z.opened;
     }
     int w = 0;
     int h = 0;
     int d = 0;
     if (ok) {
         dsRawFile f(dat);
-        ok = f.unk_09;
+        ok = f.opened;
         if (ok) {
             char buf[0x80];
             buf[0] = 0;
-            f.vf3(buf, 0x80);
+            f.read(buf, 0x80);
             sscanf(buf, "%d, %d, %d\n", &w, &h, &d);
-            unk_1D50 = new Unk_02088b08(w, h, d + 2);
-            f.vf5();
+            zipIndex = new PackedFileIndex(w, h, d + 2);
+            f.close();
             dsRawFile g(bin);
-            if (g.unk_09) {
-                Unk_02088b08* x = unk_1D50;
-                g.vf3(&x->unk_24, x->func_020888a4());
-                g.vf3(unk_1D50->func_020888b0(), w * unk_1D50->func_020888a4());
-                g.vf3(unk_1D50->func_020888ac(), h * unk_1D50->func_020888a0());
-                g.vf3(unk_1D50->func_020888a8(), d);
-                g.vf5();
-                unk_1D50->func_0208889c(w);
-                unk_1D50->func_02088898(h);
-                unk_1D50->func_02088894(d);
+            if (g.opened) {
+                PackedFileIndex* x = zipIndex;
+                g.read(&x->unk_24, x->func_020888a4());
+                g.read(zipIndex->func_020888b0(), w * zipIndex->func_020888a4());
+                g.read(zipIndex->func_020888ac(), h * zipIndex->func_020888a0());
+                g.read(zipIndex->func_020888a8(), d);
+                g.close();
+                zipIndex->func_0208889c(w);
+                zipIndex->func_02088898(h);
+                zipIndex->func_02088894(d);
             }
         }
     }
     if (ok) {
-        data_020fbf94 = 1;
+        openingZip = 1;
         // REVISIT: through a reference only so that the zip is read back after the store, as the ROM does.
-        void*& z = unk_1D4C;
+        void*& z = zipFile;
         z = unzOpen(zip, 0);
         if (z != 0) {
-            unk_1D49 = 1;
+            zipOpen = 1;
         } else {
-            unk_1D49 = 0;
+            zipOpen = 0;
         }
-        data_020fbf94 = 0;
+        openingZip = 0;
     }
 }
 
-u32* Unk_020f5720::func_02075f18(const char* name) {
-    if (unk_1D50 != 0) {
-        return unk_1D50->func_02088a48(name);
+u32* FileSystem::findPackedEntry(const char* name) {
+    if (zipIndex != 0) {
+        return zipIndex->find(name);
     }
     return 0;
 }
 
-u32* Unk_020f5720::func_02075ef8() {
-    if (unk_1D50 != 0) {
-        return unk_1D50->func_020888ac();
+u32* FileSystem::func_02075ef8() {
+    if (zipIndex != 0) {
+        return zipIndex->func_020888ac();
     }
     return 0;
 }
 
 // REVISIT: the vector's type is a guess (its clear() is all the code shows); the header takes it as void* so as not
 // to include <vector> in the files that use the file system.
-void Unk_020f5720::vf12(u32 a, void* p) {
+void FileSystem::vf12(u32 a, void* p) {
     std::vector<u32>* v = (std::vector<u32>*)p;
     v->clear();
-    if (unk_1D50 != 0) {
-        unk_1D50->func_020888b4(a, v);
+    if (zipIndex != 0) {
+        zipIndex->func_020888b4(a, v);
     }
 }
 
-s32 Unk_020f5720::vf6(const char* path, void* buf, s32 size) {
-    Unk_02075508_Lock lock(&unk_1D04);
-    Unk_02075508_E50 r;
-    strcpy(r.unk_00, path);
-    r.unk_40 = buf;
-    r.unk_44 = size;
-    r.unk_48 = unk_1D44++;
-    r.unk_4C = 1;
-    if (unk_1D44 > 0x800) {
-        unk_1D44 = 0;
+s32 FileSystem::queueLoad(const char* path, void* buf, s32 size) {
+    FileSystemLock lock(&queueMutex);
+    FileLoadRequest r;
+    strcpy(r.path, path);
+    r.buffer = buf;
+    r.size = size;
+    r.id = nextLoadId++;
+    r.state = 1;
+    if (nextLoadId > 0x800) {
+        nextLoadId = 0;
     }
-    if (!unk_1CCC.push_back(r)) {
+    if (!queuedLoads.push_back(r)) {
         return -1;
     }
-    return r.unk_48;
+    return r.id;
 }
 
-s32 Unk_020f5720::vf7(s32 id) {
-    Unk_02075508_Lock lock(&unk_1D04);
-    // REVISIT: begin()/end() here and the iterators' constructors in vf8 give each function's registers; one way of
+s32 FileSystem::getLoadState(s32 id) {
+    FileSystemLock lock(&queueMutex);
+    // REVISIT: begin()/end() here and the iterators' constructors in cancelLoad give each function's registers; one way of
     // walking the lists in both would be more likely in the original.
-    for (Unk_020e053c it = unk_1CCC.begin(); it.unk_04 != unk_1CCC.end().unk_04; it.vf1(0)) {
-        Unk_02075508_E50* e = it.vf2();
-        if (e->unk_48 == id) {
-            s32 s = e->unk_4C;
+    for (Unk_020e053c it = queuedLoads.begin(); it.unk_04 != queuedLoads.end().unk_04; it.vf1(0)) {
+        FileLoadRequest* e = it.vf2();
+        if (e->id == id) {
+            s32 s = e->state;
             return s;
         }
     }
-    for (Unk_020e0528 it = unk_1CE8.begin(); it.unk_04 != unk_1CE8.end().unk_04; it.vf1(0)) {
-        Unk_02075508_E8* e = it.vf2();
-        if (e->unk_00 == id) {
-            s32 s = e->unk_04;
+    for (Unk_020e0528 it = loadStates.begin(); it.unk_04 != loadStates.end().unk_04; it.vf1(0)) {
+        FileLoadStatus* e = it.vf2();
+        if (e->id == id) {
+            s32 s = e->state;
             switch (s) {
             case 3:
             case 4:
-                unk_1CE8.erase(it.unk_04);
+                loadStates.erase(it.unk_04);
                 break;
             }
             return s;
@@ -332,24 +336,24 @@ s32 Unk_020f5720::vf7(s32 id) {
     return 0;
 }
 
-void Unk_020f5720::vf8(s32 id) {
+void FileSystem::cancelLoad(s32 id) {
     if (id != -1) {
-        while (unk_1D3C == id) {
-            OS_SendMessage(&data_020fbf9c, (OSMessage)1, OS_MESSAGE_BLOCK);
+        while (currentLoad == id) {
+            OS_SendMessage(&loaderQueue, (OSMessage)1, OS_MESSAGE_BLOCK);
         }
-        Unk_02075508_Lock lock(&unk_1D04);
-        for (Unk_020e053c it(unk_1CCC.unk_08, &unk_1CCC.unk_10); it.unk_04 != unk_1CCC.unk_0C;) {
-            Unk_02075508_E50* e = it.vf2();
-            if (e->unk_48 == id) {
-                it = unk_1CCC.erase(it.unk_04);
+        FileSystemLock lock(&queueMutex);
+        for (Unk_020e053c it(queuedLoads.unk_08, &queuedLoads.unk_10); it.unk_04 != queuedLoads.unk_0C;) {
+            FileLoadRequest* e = it.vf2();
+            if (e->id == id) {
+                it = queuedLoads.erase(it.unk_04);
             } else {
                 it.vf1(0);
             }
         }
-        for (Unk_020e0528 it(unk_1CE8.unk_08, &unk_1CE8.unk_10); it.unk_04 != unk_1CE8.unk_0C;) {
-            Unk_02075508_E8* e = it.vf2();
-            if (e->unk_00 == id) {
-                it = unk_1CE8.erase(it.unk_04);
+        for (Unk_020e0528 it(loadStates.unk_08, &loadStates.unk_10); it.unk_04 != loadStates.unk_0C;) {
+            FileLoadStatus* e = it.vf2();
+            if (e->id == id) {
+                it = loadStates.erase(it.unk_04);
             } else {
                 it.vf1(0);
             }
@@ -357,59 +361,59 @@ void Unk_020f5720::vf8(s32 id) {
     }
 }
 
-u8 Unk_020f5720::vf9() { return unk_1D40; }
+u8 FileSystem::isLoading() { return loading; }
 
-void Unk_020f5720::func_0207586c() {
+void FileSystem::waitForWork() {
     if (OS_GetCurrentThread() == (OSThread*)unk_1C08) {
         OSMessage msg;
-        OS_ReceiveMessage(&data_020fbf9c, &msg, OS_MESSAGE_BLOCK);
+        OS_ReceiveMessage(&loaderQueue, &msg, OS_MESSAGE_BLOCK);
     }
 }
 
-void Unk_020f5720::func_0207583c() {
-    if (unk_1CCC.unk_04 != 0 || unk_1D40) {
-        OS_SendMessage(&data_020fbf9c, (OSMessage)1, OS_MESSAGE_BLOCK);
+void FileSystem::wakeLoader() {
+    if (queuedLoads.unk_04 != 0 || loading) {
+        OS_SendMessage(&loaderQueue, (OSMessage)1, OS_MESSAGE_BLOCK);
     }
 }
 
-int Unk_020f5720::run() {
+int FileSystem::run() {
     for (;;) {
-        func_0207586c();
-        while (unk_1CCC.unk_04 != 0) {
-            unk_1D40 = 1;
-            if (unk_1CE8.unk_04 < unk_1CE8.unk_00) {
-                Unk_02075508_E50 r = unk_1CCC.front();
-                Unk_02075508_E8 d;
-                Unk_020dd150* f;
+        waitForWork();
+        while (queuedLoads.unk_04 != 0) {
+            loading = 1;
+            if (loadStates.unk_04 < loadStates.unk_00) {
+                FileLoadRequest r = queuedLoads.front();
+                FileLoadStatus d;
+                FileStream* f;
                 BOOL failed;
-                d.unk_00 = r.unk_48;
-                d.unk_04 = 2;
-                unk_1CE8.push_back(d);
-                unk_1CCC.pop_front();
-                unk_1D3C = d.unk_00;
+                d.id = r.id;
+                d.state = 2;
+                loadStates.push_back(d);
+                queuedLoads.pop_front();
+                currentLoad = d.id;
                 failed = TRUE;
-                f = vf0(r.unk_00, 1);
+                f = open(r.path, 1);
                 if (f != 0) {
                     // REVISIT: the count in a local gives the ROM's compare (result first); in the if it is swapped.
-                    s32 n = f->vf3(r.unk_40, r.unk_44);
-                    if (n == r.unk_44) {
+                    s32 n = f->read(r.buffer, r.size);
+                    if (n == r.size) {
                         failed = FALSE;
                     }
                     delete f;
                 }
-                for (Unk_020e0528 it = unk_1CE8.begin(); it.unk_04 != unk_1CE8.end().unk_04; it.vf1(0)) {
-                    Unk_02075508_E8* e = it.vf2();
-                    e->unk_04 = failed ? 4 : 3;
+                for (Unk_020e0528 it = loadStates.begin(); it.unk_04 != loadStates.end().unk_04; it.vf1(0)) {
+                    FileLoadStatus* e = it.vf2();
+                    e->state = failed ? 4 : 3;
                 }
-                unk_1D3C = -1;
+                currentLoad = -1;
             } else {
-                func_0207586c();
+                waitForWork();
             }
-            func_0207586c();
+            waitForWork();
         }
-        unk_1D40 = 0;
-        func_0207586c();
+        loading = 0;
+        waitForWork();
     }
 }
 
-u8 Unk_020f5720::vf4() { return unk_1D48; }
+u8 FileSystem::getUseZip() { return useZip; }

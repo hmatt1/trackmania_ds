@@ -141,7 +141,7 @@ struct CollisionMesh : FileResource<GraphicsNames> {
     // EVIDENCE: parses "type(name)=value, ..." ("float", "bool", "string") into t. Was func_0206a1c4.
     void parseMaterialValues(MaterialProperties* t, const char* s);
     // EVIDENCE: the per-triangle surfaces and hdr[3] materials (name, value string) of the .hzc. Was func_0206a668.
-    BOOL loadMaterials(const u16* hdr, Unk_020dd150* f);
+    BOOL loadMaterials(const u16* hdr, FileStream* f);
     // EVIDENCE: normals again from the (transformed) vertices. Was func_0206a928.
     void recomputeNormals();
     // EVIDENCE: keeps (first call) or restores originalVertices, then transform. Was func_0206abc0.

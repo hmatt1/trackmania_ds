@@ -17,7 +17,7 @@ u32 stringLength(const char* s);
 int compareStrings(const char* a, const char* b);
 void copyString(char* dst, const char* src);
 // The buffer vf3's texts are read into. Not this file's: the link order puts it in src/unk_02041e40.cpp's .bss
-// (picked there, see that file), between saveTables and data_020f362c.
+// (picked there, see that file), between saveTables and cardBackup.
 extern char data_020f3620[11];
 }
 

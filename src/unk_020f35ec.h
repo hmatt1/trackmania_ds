@@ -45,13 +45,13 @@ struct WirelessLayerBase : WirelessLayerHolder<WirelessLayerBase> {
     virtual int send(const void* data, u16 size, int a) = 0;  // EVIDENCE: copies the data into a buffer and WM_SetMPDataToPortEx to every aid. Was vf19.
     virtual void* receive(u32* aid) = 0;  // EVIDENCE: the oldest message the port callback queued and its sender's player number. Was vf20.
     virtual void releaseReceived() = 0;  // EVIDENCE: frees the oldest queued message's buffer and drops it from the queue. Was vf21.
-    virtual s32 vf22() = 0;
-    virtual BOOL vf23() = 0;
-    virtual BOOL vf24() = 0;
-    virtual BOOL vf25() = 0;
-    virtual void vf26() = 0;
-    virtual void vf27() = 0;
-    virtual BOOL vf28(u32 i) = 0;
+    virtual s32 getPendingSendCount() = 0;  // EVIDENCE: WirelessLayer: send()s not yet confirmed by their WM_SetMPDataToPortEx callback; the lobby waits for 0. Was vf22.
+    virtual BOOL canRequestStart() = 0;  // EVIDENCE: FALSE while a Download Play child is requested/waiting/being sent the program (MB states); the lobby tests it before requestStart. Was vf23.
+    virtual BOOL requestStart() = 0;  // EVIDENCE: asks to start when canRequestStart (flag the parent then waits on: Download Play children booted, then all back); TRUE if asked. Was vf24.
+    virtual BOOL isReadyToStart() = 0;  // EVIDENCE: the flag the parent update sets once every player is in after requestStart; the lobby then updateGameInfo(1)s and refuseChildren. Was vf25.
+    virtual void refuseChildren() = 0;  // EVIDENCE: sets the flag that makes the connection test (acceptChild, acceptRejoiningChild) refuse every new child. Was vf26.
+    virtual void acceptChildren() = 0;  // EVIDENCE: clears it. Was vf27.
+    virtual BOOL isPlayerDownloading(u32 i) = 0;  // EVIDENCE: parent in Download Play: player i's aid is being sent the program (between MB_COMM_RESPONSE_REQUEST_DOWNLOAD and MB_COMM_PSTATE_SEND_COMPLETE). Was vf28.
     virtual BOOL hasLinkLevel() { return 0; }  // EVIDENCE: WirelessLayer: the last WM_GetLinkLevel() is >= 0 (-1 while idle). Was vf29.
     virtual s32 getLinkLevel() { return 0; }  // EVIDENCE: WirelessLayer: the last WM_GetLinkLevel(), 0 without one; the HUD and menus add it to their network icon frame. Was vf30.
     virtual u32 vf31() = 0;
@@ -61,12 +61,12 @@ struct WirelessLayerBase : WirelessLayerHolder<WirelessLayerBase> {
     virtual BOOL getParentName(int i, char* buf, u32 size) = 0;  // EVIDENCE: found parent i's player name (from its beacon's user game info). Was vf35.
     virtual u32 getParentUserData(int i, void* buf, u32 size) = 0;  // EVIDENCE: found parent i's user data from its beacon's user game info (what startParent was given). Was vf36.
     virtual BOOL selectParent(int i) = 0;  // EVIDENCE: takes found parent i's WMBssDesc (MB_FakeReadParentBssDesc on a Download Play child) to connect to. Was vf37.
-    virtual BOOL vf38() = 0;
+    virtual BOOL shouldRejoinParent() = 0;  // EVIDENCE: TRUE on a Download Play child until its first session ends; startChild then rejoins the parent that sent it (MB_ReadMultiBootParentBssDesc). Was vf38.
     virtual int getOtherPlayerCount() = 0;  // EVIDENCE: parent: the connected children; child: 1 while connected. Was vf39.
     virtual u32 takeDisconnectedMask() = 0;  // EVIDENCE: returns and clears the bits of players whose WM_STATECODE_DISCONNECTED came. Was vf40.
     virtual u8 getLocalPlayer() = 0;  // EVIDENCE: this console's player number (its aid through the parent's table); the lobby passes it to networkGame->setLocalPlayer. Was vf41.
     virtual void updateGameInfo(u32 v) = 0;  // EVIDENCE: WM_SetGameInfo with the current user game info (the lobby and SendTrackScreen call it). Was vf42.
-    virtual u8 vf43() = 0;
+    virtual u8 startTimedOut() = 0;  // EVIDENCE: the parent gave up waiting for all booted Download Play children (0x2d0 frames). Was vf43.
 };
 
 #endif

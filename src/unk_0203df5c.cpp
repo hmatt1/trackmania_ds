@@ -390,16 +390,16 @@ s32 Application::getRegion() {
 
 // EVIDENCE: reads "raw:sku.bin": "eu" sets region 0, "us" 1, anything else 0. Was func_0203df64.
 void Application::readRegion() {
-    Unk_020dd150* f = data_020f5720->vf0("raw:sku.bin", 1);
-    if (f->vf2()) {
-        u32 n = f->vf6();
+    FileStream* f = fileSystem->open("raw:sku.bin", 1);
+    if (f->isOpen()) {
+        u32 n = f->getSize();
         if (n > 8) {
             n = 8;
         }
         char* buf = new char[n + 1];
-        f->vf3(buf, n);
+        f->read(buf, n);
         buf[n] = 0;
-        f->vf5();
+        f->close();
         BOOL found = TRUE;
         if (strcmp(buf, "eu") == 0) {
             region = 0;

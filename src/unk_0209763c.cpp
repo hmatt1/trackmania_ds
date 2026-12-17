@@ -55,7 +55,7 @@ Unk_02097e6c::~Unk_02097e6c() {
 
 void Unk_02097e6c::enter(int arg) {
     unk_35 = graphicsManager->vf5();
-    data_020f362c->vf5(1);
+    cardBackup->setBusy(1);
     SaveTables* tables = saveTables;
     Unk_0203fb84_T<Layer> a = application->getLayer(0);
     Unk_0203fb84_T<Layer> b = application->getLayer(1);
@@ -179,7 +179,7 @@ void Unk_02097e6c::update(int arg) {
             s = "SaveCorrupt";
             break;
         }
-        data_020f362c->vf5(0);
+        cardBackup->setBusy(0);
         brightnessFadeToNormal(brightnessFade, 0x10, 0x10, 0xf6);
         UiFactory* fonts = uiFactory;
         unk_2C = new Menu(unk_30, 1);
@@ -214,7 +214,7 @@ void Unk_02097e6c::update(int arg) {
 }
 
 void Unk_02097e6c::leave(int arg) {
-    data_020f362c->vf5(0);
+    cardBackup->setBusy(0);
     unk_2C = 0;
     unk_30 = 0;
     graphicsManager->setMainOnBottom(unk_35);

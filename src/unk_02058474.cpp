@@ -1,10 +1,10 @@
 // 0x02058474..0x0205ae14 (.text), 0x020de268..0x020de4f0 (.data): one translation unit, Thumb with ARM parts.
 //
 // PvsData, the objects of the table PvsTable (tag GraphicsNames): "graphics/<name>.pvs" read as XML (the
-// reader data_020f572c, made for the file and deleted after it). <pvs> holds <sets count=n> of <Set name=model>
-// (unk_20: the model names, prefixed with the file's directory), <viewVolume> (a matrix from Translate/Up/Dir/
+// reader xmlReader, made for the file and deleted after it). <pvs> holds <sets count=n> of <Set name=model>
+// (modelNames: the model names, prefixed with the file's directory), <viewVolume> (a matrix from Translate/Up/Dir/
 // Lateral, six planes from it, and the models visible and streamed from inside: VisibleSet, Streaming) and
-// <TextureBatch name=model> (unk_5C, unk_6C). func_02058484 (ARM, called from the ITCM model drawing) sets unk_2C,
+// <TextureBatch name=model> (textureBatch). updateVisibility (ARM, called from the ITCM model drawing) sets visible,
 // the models visible from the camera. The object's functions come in the reverse of their order here, then the
 // copies.
 // Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
@@ -19,7 +19,7 @@
 #include "unk_020de370.h"
 #include "unk_020f5720.h"
 
-extern "C" Unk_0205ca80* data_020f572c;
+extern "C" XmlReader* xmlReader;
 extern "C" GraphicsManager* graphicsManagerObject;
 
 // The tables' objects' destructor (declared in src/unk_02046e5c.h) and the base's slots, as in src/unk_02055e14.cpp
@@ -45,7 +45,7 @@ void func_02058474_at(std::vector<T>& v) {
 }
 void func_02058474_standin(std::vector<NameId<GraphicsNames> >& v) { func_02058474_at(v); }
 
-PvsData::PvsData() : unk_68(0), unk_6C(0) {}
+PvsData::PvsData() : unk_68(0), hasTextureBatch(0) {}
 
 PvsData::~PvsData() {}
 
@@ -65,61 +65,61 @@ Unk_0203fb84_T<Resource<GraphicsNames> > PvsTable::create(const NameId<GraphicsN
 // REVISIT: the rows read through a cast in a macro: an inline accessor (or references to the rows) gives other code
 // (the rows' addresses kept in registers, other stack slots). What the original read the rows with is not known.
 #define ROW(i) (*(const VecFx32*)m->m[i])
-void PvsData::func_02059520(const MtxFx43* m, Unk_020598f8_Set* s) {
-    Unk_020598f8_Vec hu(ROW(1).x >> 1, ROW(1).y >> 1, ROW(1).z >> 1);
-    Unk_020598f8_Vec hd(ROW(2).x >> 1, ROW(2).y >> 1, ROW(2).z >> 1);
-    Unk_020598f8_Vec hl(ROW(0).x >> 1, ROW(0).y >> 1, ROW(0).z >> 1);
-    Unk_020598f8_Vec a;
-    Unk_020598f8_Vec b;
-    Unk_020598f8_Vec c;
+void PvsData::buildPlanes(const MtxFx43* m, PvsViewVolume* s) {
+    PvsVector hu(ROW(1).x >> 1, ROW(1).y >> 1, ROW(1).z >> 1);
+    PvsVector hd(ROW(2).x >> 1, ROW(2).y >> 1, ROW(2).z >> 1);
+    PvsVector hl(ROW(0).x >> 1, ROW(0).y >> 1, ROW(0).z >> 1);
+    PvsVector a;
+    PvsVector b;
+    PvsVector c;
 
     a = ROW(3) + ROW(2) + hu + ROW(0);
     b = ROW(3) - ROW(2) + hu + ROW(0);
     c = ROW(3) - ROW(2) + hu - ROW(0);
-    func_0206fe2c(&s->unk_18[0], &b, &a, &c);
+    planeFromPoints(&s->planes[0], &b, &a, &c);
 
     a = ROW(3) + ROW(2) - hu + ROW(0);
     b = ROW(3) - ROW(2) - hu + ROW(0);
     c = ROW(3) - ROW(2) - hu - ROW(0);
-    func_0206fe2c(&s->unk_18[1], &b, &a, &c);
+    planeFromPoints(&s->planes[1], &b, &a, &c);
 
     a = ROW(3) - hd + ROW(1) + ROW(0);
     b = ROW(3) - hd - ROW(1) + ROW(0);
     c = ROW(3) - hd - ROW(1) - ROW(0);
-    func_0206fe2c(&s->unk_18[2], &b, &a, &c);
+    planeFromPoints(&s->planes[2], &b, &a, &c);
 
     a = ROW(3) + hd + ROW(1) + ROW(0);
     b = ROW(3) + hd - ROW(1) + ROW(0);
     c = ROW(3) + hd - ROW(1) - ROW(0);
-    func_0206fe2c(&s->unk_18[3], &b, &a, &c);
+    planeFromPoints(&s->planes[3], &b, &a, &c);
 
     a = ROW(3) + ROW(2) + ROW(1) + hl;
     b = ROW(3) + ROW(2) - ROW(1) + hl;
     c = ROW(3) - ROW(2) - ROW(1) + hl;
-    func_0206fe2c(&s->unk_18[4], &b, &a, &c);
+    planeFromPoints(&s->planes[4], &b, &a, &c);
 
     a = ROW(3) + ROW(2) + ROW(1) - hl;
     b = ROW(3) + ROW(2) - ROW(1) - hl;
     c = ROW(3) - ROW(2) - ROW(1) - hl;
-    func_0206fe2c(&s->unk_18[5], &b, &a, &c);
+    planeFromPoints(&s->planes[5], &b, &a, &c);
 }
 #undef ROW
 
-void PvsData::func_020593fc(VecFx32* v, const std::vector<Unk_020de370_Attr>& attrs) {
+void PvsData::readVector(VecFx32* v, const std::vector<XmlAttribute>& attrs) {
     for (u32 i = 0; i < attrs.size(); i++) {
-        if (attrs[i].unk_00 == NameId<XmlNames>("x")) {
+        if (attrs[i].name == NameId<XmlNames>("x")) {
             // REVISIT: the pair through a pointer only so that the string's fields are read off it (+5, +12) as
             // in the ROM; with attrs[i].unk_04.c_str() the string's address is kept in a register.
-            const Unk_020de370_Attr* a = &attrs[i];
-            v->x = (fx32)((f32)atof(a->unk_04.c_str()) * 4096.0f);
+            const XmlAttribute* a = &attrs[i];
+            v->x = (fx32)((f32)atof(a->value.c_str()) * 4096.0f);
         }
-        if (attrs[i].unk_00 == NameId<XmlNames>("y")) {
-            const Unk_020de370_Attr* a = &attrs[i];
-            v->y = (fx32)((f32)atof(a->unk_04.c_str()) * 4096.0f);
+        if (attrs[i].name == NameId<XmlNames>("y")) {
+            const XmlAttribute* a = &attrs[i];
+            v->y = (fx32)((f32)atof(a->value.c_str()) * 4096.0f);
         }
-        if (attrs[i].unk_00 == NameId<XmlNames>("z")) {
-            const Unk_020de370_Attr* a = &attrs[i];
-            v->z = (fx32)((f32)atof(a->unk_04.c_str()) * 4096.0f);
+        if (attrs[i].name == NameId<XmlNames>("z")) {
+            const XmlAttribute* a = &attrs[i];
+            v->z = (fx32)((f32)atof(a->value.c_str()) * 4096.0f);
         }
     }
 }
@@ -134,107 +134,107 @@ BOOL PvsData::load(const char* name) {
     if (pos != std::string::npos) {
         dir.erase(pos + 1);
     }
-    Unk_020dd150* f = data_020f5720->vf0(path.c_str(), 1);
-    if (f->vf2()) {
-        s32 size = f->vf6();
+    FileStream* f = fileSystem->open(path.c_str(), 1);
+    if (f->isOpen()) {
+        s32 size = f->getSize();
         if (size != 0) {
             char* buf = new char[size + 1];
-            if (buf != 0 && f->vf3(buf, size)) {
-                f->vf5();
+            if (buf != 0 && f->read(buf, size)) {
+                f->close();
                 delete f;
                 buf[size] = 0;
-                if (data_020f572c == 0) {
-                    data_020f572c = new Unk_0205ca80;
+                if (xmlReader == 0) {
+                    xmlReader = new XmlReader;
                 }
-                Unk_020de370* root = data_020f572c->func_0205ca20(buf, size);
+                XmlElement* root = xmlReader->parse(buf, size);
                 delete[] buf;
                 if (root == 0) {
                     return FALSE;
                 }
-                if (root->unk_14 != NameId<XmlNames>("pvs")) {
+                if (root->name != NameId<XmlNames>("pvs")) {
                     delete root;
                     return FALSE;
                 }
                 std::vector<NameId<GraphicsNames> > names;
                 std::string str;
-                for (Unk_020de370* e = (Unk_020de370*)root->unk_04; e != 0; e = (Unk_020de370*)e->unk_08) {
-                    if (e->unk_14 == NameId<XmlNames>("sets")) {
-                        const char* count = e->func_0205be40(NameId<XmlNames>("count"));
+                for (XmlElement* e = (XmlElement*)root->firstChild; e != 0; e = (XmlElement*)e->next) {
+                    if (e->name == NameId<XmlNames>("sets")) {
+                        const char* count = e->getAttribute(NameId<XmlNames>("count"));
                         if (count != 0) {
                             names.reserve(atoi(count));
                         }
-                        for (Unk_020de370* c = (Unk_020de370*)e->unk_04; c != 0; c = (Unk_020de370*)c->unk_08) {
-                            if (c->unk_14 == NameId<XmlNames>("Set")) {
-                                std::string s(c->func_0205be40(NameId<XmlNames>("name")));
+                        for (XmlElement* c = (XmlElement*)e->firstChild; c != 0; c = (XmlElement*)c->next) {
+                            if (c->name == NameId<XmlNames>("Set")) {
+                                std::string s(c->getAttribute(NameId<XmlNames>("name")));
                                 names.push_back(NameId<GraphicsNames>(s.c_str()));
                                 s.insert(0, dir);
-                                unk_20.push_back(NameId<GraphicsNames>(s.c_str()));
+                                modelNames.push_back(NameId<GraphicsNames>(s.c_str()));
                             }
                         }
-                    } else if (e->unk_14 == NameId<XmlNames>("viewVolume")) {
-                        Unk_020598f8_Set set;
+                    } else if (e->name == NameId<XmlNames>("viewVolume")) {
+                        PvsViewVolume set;
                         VecFx32 scale;
                         // REVISIT: through a pointer only so that the compiler takes the matrix's address again at
                         // each use, as the ROM does; with the identity in the matrix's constructor it reuses the
                         // planes' end pointer.
-                        MtxFx43* mtx = &set.unk_78.unk_00;
+                        MtxFx43* mtx = &set.matrix.mtx;
                         MTX_Identity43(mtx);
-                        set.unk_0C.reserve(unk_20.size());
-                        set.unk_00.reserve(unk_20.size());
-                        for (u32 i = 0; i < unk_20.size(); i++) {
-                            set.unk_0C.push_back(false);
-                            set.unk_00.push_back(false);
+                        set.streamed.reserve(modelNames.size());
+                        set.visible.reserve(modelNames.size());
+                        for (u32 i = 0; i < modelNames.size(); i++) {
+                            set.streamed.push_back(false);
+                            set.visible.push_back(false);
                         }
-                        for (Unk_020de370* c = (Unk_020de370*)e->unk_04; c != 0; c = (Unk_020de370*)c->unk_08) {
-                            if (c->unk_14 == NameId<XmlNames>("Translate")) {
-                                func_020593fc((VecFx32*)mtx->m[3], c->unk_18);
-                            } else if (c->unk_14 == NameId<XmlNames>("Scale")) {
-                                func_020593fc(&scale, c->unk_18);
-                            } else if (c->unk_14 == NameId<XmlNames>("Up")) {
-                                func_020593fc((VecFx32*)mtx->m[1], c->unk_18);
-                            } else if (c->unk_14 == NameId<XmlNames>("Dir")) {
-                                func_020593fc((VecFx32*)mtx->m[2], c->unk_18);
-                            } else if (c->unk_14 == NameId<XmlNames>("Lateral")) {
-                                func_020593fc((VecFx32*)mtx->m[0], c->unk_18);
-                            } else if (c->unk_14 == NameId<XmlNames>("VisibleSet")) {
-                                NameId<GraphicsNames> n(c->func_0205be40(NameId<XmlNames>("name")));
+                        for (XmlElement* c = (XmlElement*)e->firstChild; c != 0; c = (XmlElement*)c->next) {
+                            if (c->name == NameId<XmlNames>("Translate")) {
+                                readVector((VecFx32*)mtx->m[3], c->attributes);
+                            } else if (c->name == NameId<XmlNames>("Scale")) {
+                                readVector(&scale, c->attributes);
+                            } else if (c->name == NameId<XmlNames>("Up")) {
+                                readVector((VecFx32*)mtx->m[1], c->attributes);
+                            } else if (c->name == NameId<XmlNames>("Dir")) {
+                                readVector((VecFx32*)mtx->m[2], c->attributes);
+                            } else if (c->name == NameId<XmlNames>("Lateral")) {
+                                readVector((VecFx32*)mtx->m[0], c->attributes);
+                            } else if (c->name == NameId<XmlNames>("VisibleSet")) {
+                                NameId<GraphicsNames> n(c->getAttribute(NameId<XmlNames>("name")));
                                 bool found = false;
                                 u32 cnt = names.size();
                                 for (u32 i = 0; i < cnt && !found; i++) {
                                     if (n == names[i]) {
                                         found = true;
-                                        set.unk_00[i] = true;
+                                        set.visible[i] = true;
                                     }
                                 }
-                            } else if (c->unk_14 == NameId<XmlNames>("Streaming")) {
-                                NameId<GraphicsNames> n(c->func_0205be40(NameId<XmlNames>("name")));
+                            } else if (c->name == NameId<XmlNames>("Streaming")) {
+                                NameId<GraphicsNames> n(c->getAttribute(NameId<XmlNames>("name")));
                                 bool found = false;
                                 u32 cnt = names.size();
                                 for (u32 i = 0; i < cnt && !found; i++) {
                                     if (n == names[i]) {
                                         found = true;
-                                        set.unk_0C[i] = true;
+                                        set.streamed[i] = true;
                                     }
                                 }
                             }
                         }
-                        func_02059520(mtx, &set);
-                        unk_14.push_back(set);
-                    } else if (e->unk_14 == NameId<XmlNames>("TextureBatch")) {
-                        unk_5C = e->func_0205be40(NameId<XmlNames>("name"));
-                        unk_5C.insert(0, dir);
-                        unk_6C = 1;
+                        buildPlanes(mtx, &set);
+                        viewVolumes.push_back(set);
+                    } else if (e->name == NameId<XmlNames>("TextureBatch")) {
+                        textureBatch = e->getAttribute(NameId<XmlNames>("name"));
+                        textureBatch.insert(0, dir);
+                        hasTextureBatch = 1;
                     }
                 }
                 delete root;
-                delete data_020f572c;
-                data_020f572c = 0;
-                unk_38.resize(unk_20.size());
-                unk_2C.resize(unk_20.size(), false);
-                unk_44.resize(unk_20.size(), false);
-                unk_50.resize(unk_20.size(), false);
-                for (u32 i = 0; i < unk_20.size(); i++) {
-                    unk_50[i] = unk_38[i] = unk_2C[i] = unk_44[i] = false;
+                delete xmlReader;
+                xmlReader = 0;
+                lastVisible.resize(modelNames.size());
+                visible.resize(modelNames.size(), false);
+                unk_44.resize(modelNames.size(), false);
+                unk_50.resize(modelNames.size(), false);
+                for (u32 i = 0; i < modelNames.size(); i++) {
+                    unk_50[i] = lastVisible[i] = visible[i] = unk_44[i] = false;
                 }
                 return TRUE;
             }
@@ -246,34 +246,34 @@ BOOL PvsData::load(const char* name) {
 
 #include <nitro/code32.h>
 
-void PvsData::func_02058484() {
-    u32 n = unk_20.size();
+void PvsData::updateVisibility() {
+    u32 n = modelNames.size();
     for (u32 i = 0; i < n; i++) {
-        unk_38[i] = unk_2C[i];
-        unk_2C[i] = unk_44[i] = false;
+        lastVisible[i] = visible[i];
+        visible[i] = unk_44[i] = false;
     }
     bool none = true;
-    u32 cnt = unk_14.size();
+    u32 cnt = viewVolumes.size();
     const VecFx32& c = *(const VecFx32*)((Camera*)graphicsManagerObject->unk_008)->matrix.m[3];
     fx32 x = c.x;
     fx32 y = c.y;
     fx32 z = c.z;
     for (u32 i = 0; i < cnt; i++) {
         // REVISIT: the sign tested with & 0x80000000 only because the ROM does (ands); < 0 gives a bpl.
-        if ((unk_14[i].unk_18[2].func_02058484_a(x, y, z) & 0x80000000) && !(unk_14[i].unk_18[3].func_02058484_a(x, y, z) & 0x80000000) &&
-            (unk_14[i].unk_18[4].func_02058484_a(x, y, z) & 0x80000000) && !(unk_14[i].unk_18[5].func_02058484_a(x, y, z) & 0x80000000)) {
+        if ((viewVolumes[i].planes[2].distanceTo(x, y, z) & 0x80000000) && !(viewVolumes[i].planes[3].distanceTo(x, y, z) & 0x80000000) &&
+            (viewVolumes[i].planes[4].distanceTo(x, y, z) & 0x80000000) && !(viewVolumes[i].planes[5].distanceTo(x, y, z) & 0x80000000)) {
             none = false;
-            u32 m = unk_14[i].unk_00.size();
+            u32 m = viewVolumes[i].visible.size();
             for (u32 j = 0; j < m; j++) {
-                if (unk_14[i].unk_00[j]) {
-                    unk_2C[j] = true;
+                if (viewVolumes[i].visible[j]) {
+                    visible[j] = true;
                 }
             }
         }
     }
     if (none) {
         for (u32 i = 0; i < n; i++) {
-            unk_2C[i] = unk_38[i];
+            visible[i] = lastVisible[i];
         }
     }
 }

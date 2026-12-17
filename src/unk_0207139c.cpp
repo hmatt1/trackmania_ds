@@ -69,17 +69,17 @@ BOOL MapScreen::load(const char* name) {
     strcat(path, "/");
     strcat(path, name);
     strcat(path, ".nsc");
-    if (!data_020f5720->vf1(path)) {
+    if (!fileSystem->exists(path)) {
         const char* const common = "graphics/2dmaps/common/";
         strcpy(path, common);
         strcat(path, name);
         strcat(path, ".nsc");
     }
-    Unk_020dd150* f = data_020f5720->vf0(path, 1);
-    if (f->vf2()) {
-        s32 size = f->vf6();
+    FileStream* f = fileSystem->open(path, 1);
+    if (f->isOpen()) {
+        s32 size = f->getSize();
         unk_14 = new u8[size];
-        f->vf3(unk_14, size);
+        f->read(unk_14, size);
         delete f;
         Unk_0207139c_File* file = (Unk_0207139c_File*)unk_14;
         Unk_0207139c_Blk* b;

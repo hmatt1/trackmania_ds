@@ -94,7 +94,7 @@ void SaveReader::init(u32 size, u16 a, u32 b, u32 c, u32 d) {
     u32 r = unk_24 % unk_18;
     if (r != 0) {
         u32 n = unk_18 - r;
-        u32 got = data_020f362c->vf3(unk_24, unk_00, n);
+        u32 got = cardBackup->read(unk_24, unk_00, n);
         if (got != n) {
             unk_28 = 1;
         }
@@ -115,7 +115,7 @@ void SaveReader::readBlockHeader() {
         if (n == 0) {
             unk_28 = 1;
         } else {
-            u32 got = data_020f362c->vf3(unk_24, unk_00, n);
+            u32 got = cardBackup->read(unk_24, unk_00, n);
             if (got != n) {
                 unk_28 = 1;
             }
@@ -165,7 +165,7 @@ int SaveTables::load() {
     u32 b = 0;
     BOOL c = FALSE;
     BOOL d = FALSE;
-    u32 size = data_020f362c->vf2();
+    u32 size = cardBackup->getSize();
     u32 pos = 0;
     for (u32 i = 0; i < 10; i++) {
         if (tables[i].table != NULL) {
@@ -280,15 +280,15 @@ BOOL SaveWriter::flush() {
         unk_08 |= 7;
         unk_08++;
     }
-    Unk_020f362c* p = data_020f362c;
+    CardBackupBase* p = cardBackup;
     u32 bits = unk_08;
     int n = bits >> 3;
-    if (unk_1C + (bits >> 3) >= p->vf2()) {
-        n = p->vf2() - unk_1C;
+    if (unk_1C + (bits >> 3) >= p->getSize()) {
+        n = p->getSize() - unk_1C;
     }
     if (n <= 0) {
         unk_20 = 1;
-    } else if (p->vf4(unk_1C, unk_00, n) == 0) {
+    } else if (p->write(unk_1C, unk_00, n) == 0) {
         unk_20 = 1;
     }
     unk_1C += unk_08 >> 3;

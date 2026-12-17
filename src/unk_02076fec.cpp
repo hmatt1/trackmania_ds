@@ -9,61 +9,61 @@
 
 Unk_020fbef4 data_020fc090(8, "dsRawFile");
 
-dsRawFile::dsRawFile(const char* path) : unk_09(0) {
-    FS_InitFile(&unk_0C);
-    unk_09 = FS_OpenFile(&unk_0C, path) > 0;
+dsRawFile::dsRawFile(const char* path) : opened(0) {
+    FS_InitFile(&fsFile);
+    opened = FS_OpenFile(&fsFile, path) > 0;
 }
 
 // REVISIT: read volatile as in dsPackedFile's destructor (src/unk_02076d24.cpp): the statics' destructors read
 // the flag again where a plain read reuses the value just tested.
 dsRawFile::~dsRawFile() {
-    if (*(volatile u8*)&unk_09) {
-        vf5();
+    if (*(volatile u8*)&opened) {
+        close();
     }
 }
 
-BOOL dsRawFile::func_020770d4(const char* path) {
+BOOL dsRawFile::fileExists(const char* path) {
     dsRawFile f(path);
-    return f.vf2();
+    return f.isOpen();
 }
 
 inline s32 dsRawFile::getLength() {
-    if (unk_09) {
-        return FS_GetLength(&unk_0C);
+    if (opened) {
+        return FS_GetLength(&fsFile);
     }
     return -1;
 }
 
-s32 dsRawFile::func_02077040(const char* path) {
+s32 dsRawFile::getFileSize(const char* path) {
     dsRawFile f(path);
-    if (f.unk_09) {
+    if (f.opened) {
         return f.getLength();
     }
     return -1;
 }
 
-void dsRawFile::vf5() {
-    if (unk_09) {
-        FS_CloseFile(&unk_0C);
-        unk_09 = 0;
+void dsRawFile::close() {
+    if (opened) {
+        FS_CloseFile(&fsFile);
+        opened = 0;
     }
 }
 
-s32 dsRawFile::vf3(void* buf, s32 size) {
-    if (unk_09) {
-        return FS_ReadFile(&unk_0C, buf, size);
+s32 dsRawFile::read(void* buf, s32 size) {
+    if (opened) {
+        return FS_ReadFile(&fsFile, buf, size);
     }
     return -1;
 }
 
-s32 dsRawFile::vf6() {
+s32 dsRawFile::getSize() {
     return getLength();
 }
 
-s32 dsRawFile::vf4(const void* buf, u32 size) {
+s32 dsRawFile::write(const void* buf, u32 size) {
     return -1;
 }
 
-BOOL dsRawFile::vf2() {
-    return unk_09;
+BOOL dsRawFile::isOpen() {
+    return opened;
 }

@@ -1,4 +1,4 @@
-// 0x02055e14..0x020562b4 (.text), 0x020dddd8..0x020ddfd4 (.data), 0x020f5720 (.bss, data_020f5720): one translation
+// 0x02055e14..0x020562b4 (.text), 0x020dddd8..0x020ddfd4 (.data), 0x020f5720 (.bss, fileSystem): one translation
 // unit, Thumb.
 //
 // Animation, the objects of the table AnimTable (tag AnimNames): an animation loaded by name from
@@ -15,11 +15,11 @@
 
 extern "C" void* NNS_G3dGetAnmByIdx(const void* pRes, u32 idx);
 
-// The file system (src/unk_020f5720.h), made by Unk_020f5720::func_02076560 (src/unk_02075508.cpp).
+// The file system (src/unk_020f5720.h), made by FileSystem::create (src/unk_02075508.cpp).
 // REVISIT: owner picked, not shown: it has to come before src/unk_02058368.cpp's data_020f5724; of the units the link
 // order allows, this one and src/unk_020562b4.cpp use it (their load slots), and this one comes first.
 extern "C" {
-Unk_020f5720* data_020f5720;
+FileSystem* fileSystem;
 }
 
 // EVIDENCE: load reads "graphics/<name>.nsbca" (NitroSystem character animation) and keeps its first
@@ -75,14 +75,14 @@ BOOL Animation::load(const char* name) {
     strcpy(path, dir);
     strcat(path, name);
     strcat(path, ".nsbca");
-    Unk_020dd150* f = data_020f5720->vf0(path, 1);
-    if (f->vf2()) {
-        s32 size = f->vf6();
+    FileStream* f = fileSystem->open(path, 1);
+    if (f->isOpen()) {
+        s32 size = f->getSize();
         if (size != 0) {
             delete[] unk_18;
             unk_18 = new u8[size];
-            if (unk_18 != 0 && f->vf3(unk_18, size)) {
-                f->vf5();
+            if (unk_18 != 0 && f->read(unk_18, size)) {
+                f->close();
                 delete f;
                 unk_14 = NNS_G3dGetAnmByIdx(unk_18, 0);
                 return TRUE;

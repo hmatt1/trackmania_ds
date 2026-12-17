@@ -58,17 +58,17 @@ BOOL SpritePalette::load(const char* name) {
     strcat(path, "/");
     strcat(path, name);
     strcat(path, ".nclr");
-    if (!data_020f5720->vf1(path)) {
+    if (!fileSystem->exists(path)) {
         const char* const common = "graphics/2dsprites/common/";
         strcpy(path, common);
         strcat(path, name);
         strcat(path, ".nclr");
     }
-    Unk_020dd150* f = data_020f5720->vf0(path, 1);
-    if (f->vf2()) {
-        u32 size = f->vf6();
+    FileStream* f = fileSystem->open(path, 1);
+    if (f->isOpen()) {
+        u32 size = f->getSize();
         unk_18 = new u8[size];
-        f->vf3(unk_18, size);
+        f->read(unk_18, size);
         delete f;
         DC_FlushRange(unk_18, size);
         NNS_G2dGetUnpackedPaletteData(unk_18, &unk_14);

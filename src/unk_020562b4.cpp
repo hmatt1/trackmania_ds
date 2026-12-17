@@ -60,28 +60,28 @@ Unk_0203fb84_T<Resource<ScriptNames> > ScriptTable::create(const NameId<ScriptNa
 BOOL ScriptFile::load(const char* name) {
     char path[256];
     int n = snprintf(path, sizeof(path), "scripts/%s.lua", name);
-    if (!data_020f5720->vf1(path)) {
+    if (!fileSystem->exists(path)) {
         path[n] = 'c';
         path[n + 1] = 0;
-        if (!data_020f5720->vf1(path)) {
+        if (!fileSystem->exists(path)) {
             n = snprintf(path, sizeof(path), "scenes/%s.dcs", name);
-            if (!data_020f5720->vf1(path)) {
+            if (!fileSystem->exists(path)) {
                 path[n] = 'c';
                 path[n + 1] = 0;
-                if (!data_020f5720->vf1(path)) {
+                if (!fileSystem->exists(path)) {
                     return FALSE;
                 }
             }
         }
     }
-    Unk_020dd150* f = data_020f5720->vf0(path, 1);
+    FileStream* f = fileSystem->open(path, 1);
     if (f != 0) {
-        if (f->vf2()) {
-            unk_18 = f->vf6();
+        if (f->isOpen()) {
+            unk_18 = f->getSize();
             unk_14 = new char[unk_18 + 1];
             if (unk_14 != 0) {
                 s32 size = unk_18;
-                if (size == f->vf3(unk_14, size)) {
+                if (size == f->read(unk_14, size)) {
                     if (!(unk_14[0] == LUA_SIGNATURE[0] && unk_14[1] == LUA_SIGNATURE[1] &&
                           unk_14[2] == LUA_SIGNATURE[2] && unk_14[3] == LUA_SIGNATURE[3])) {
                         unk_14[size] = 0;

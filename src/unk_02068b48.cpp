@@ -26,8 +26,8 @@ static inline DebugDraw* getDebugDraw() {
     return debugDraw;
 }
 
-static inline Unk_020598f8_Vec operator*(const VecFx32& v, fx32 s) {
-    return Unk_020598f8_Vec(FX_MulInline(v.x, s), FX_MulInline(v.y, s), FX_MulInline(v.z, s));
+static inline PvsVector operator*(const VecFx32& v, fx32 s) {
+    return PvsVector(FX_MulInline(v.x, s), FX_MulInline(v.y, s), FX_MulInline(v.z, s));
 }
 
 static inline fx32 Unk_abs(fx32 a) { return a < 0 ? -a : a; }
@@ -119,7 +119,7 @@ void drawDebugLines(void) {
 }
 
 // A vector into three scalars, z first.
-static inline void Unk_set(fx32& x, fx32& y, fx32& z, const Unk_020598f8_Vec& v) {
+static inline void Unk_set(fx32& x, fx32& y, fx32& z, const PvsVector& v) {
     z = v.z;
     y = v.y;
     x = v.x;
@@ -152,15 +152,15 @@ void drawDebugEllipse(const VecFx32* c, const VecFx32* a, const VecFx32* b, cons
     G3_Translate(c->x, c->y, c->z);
     G3_Scale(s, s, s);
     G3_Begin(GX_BEGIN_TRIANGLES);
-    Unk_020598f8_Vec ua = *a * FX_Inv(s);
-    Unk_020598f8_Vec ub = *b * FX_Inv(s);
+    PvsVector ua = *a * FX_Inv(s);
+    PvsVector ub = *b * FX_Inv(s);
     step = FX_Div(0x6488, 15);
     for (i = 0, t = 0; i < 15; i++) {
         fx32 t1 = t + step;
         Unk_set(a0x, a0y, a0z, ua * FX_CosIdx(Unk_radToIdx(t)));
-        Unk_set(p0x, p0y, p0z, ub * FX_SinIdx(Unk_radToIdx(t)) + Unk_020598f8_Vec(a0x, a0y, a0z));
+        Unk_set(p0x, p0y, p0z, ub * FX_SinIdx(Unk_radToIdx(t)) + PvsVector(a0x, a0y, a0z));
         Unk_set(a1x, a1y, a1z, ua * FX_CosIdx(Unk_radToIdx(t1)));
-        Unk_020598f8_Vec p1 = ub * FX_SinIdx(Unk_radToIdx(t1)) + Unk_020598f8_Vec(a1x, a1y, a1z);
+        PvsVector p1 = ub * FX_SinIdx(Unk_radToIdx(t1)) + PvsVector(a1x, a1y, a1z);
         G3_Vtx((fx16)p0x, (fx16)p0y, (fx16)p0z);
         G3_Vtx((fx16)p0x, (fx16)p0y, (fx16)p0z);
         G3_Vtx((fx16)p1.x, (fx16)p1.y, (fx16)p1.z);
@@ -231,9 +231,9 @@ void drawDebugTriangles(void) {
         G3_MaterialColorDiffAmb(rgb, rgb, TRUE);
         G3_PushMtx();
         G3_Translate(e.a.x, e.a.y, e.a.z);
-        Unk_020598f8_Vec a(e.b.x - e.a.x, e.b.y - e.a.y, e.b.z - e.a.z);
-        Unk_020598f8_Vec b(e.c.x - e.a.x, e.c.y - e.a.y, e.c.z - e.a.z);
-        Unk_020598f8_Vec c(e.c.x - e.b.x, e.c.y - e.b.y, e.c.z - e.b.z);
+        PvsVector a(e.b.x - e.a.x, e.b.y - e.a.y, e.b.z - e.a.z);
+        PvsVector b(e.c.x - e.a.x, e.c.y - e.a.y, e.c.z - e.a.z);
+        PvsVector c(e.c.x - e.b.x, e.c.y - e.b.y, e.c.z - e.b.z);
         fx32 s = Unk_max(VEC_Mag(&a), VEC_Mag(&b));
         s = Unk_max(s, VEC_Mag(&c));
         s = FX_Div(s, 0x7fd7);

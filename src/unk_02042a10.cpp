@@ -1,4 +1,4 @@
-// 0x02042a10..0x020437a0 (.text), 0x020dd35c..0x020dd388 (.data), 0x020f362c..0x020f3638 (.bss, data_020f362c,
+// 0x02042a10..0x020437a0 (.text), 0x020dd35c..0x020dd388 (.data), 0x020f362c..0x020f3638 (.bss, cardBackup,
 // ownerInfo, stateMachine): one translation unit, Thumb.
 //
 // StateMachine's constructor, destructor (and vtable) and 0x02042b70, which creates the 108 classes declared here
@@ -158,7 +158,7 @@ struct NetworkGameSetupScreen : FrontEndScreen { NetworkGameSetupScreen(); VF3; 
 struct NetworkWarningScreen : FrontEndScreen { NetworkWarningScreen(); VF3; VF5; u8 unk_10[0x60 - 0x10]; };
 struct ShareMenuScreen : FrontEndMenuScreen { ShareMenuScreen(); VF3; VF5; u8 unk_10[0xfc - 0x10]; };
 struct ShareNameEntryScreen : FrontEndScreen { ShareNameEntryScreen(); VF3; VF5; u8 unk_10[0x8c - 0x10]; };
-struct Unk_020986b8 : GameState { Unk_020986b8(); VF3; VF4; VF5; u8 unk_10[0x50 - 0x10]; };
+struct SavedTrackTransfer : GameState { SavedTrackTransfer(); VF3; VF4; VF5; u8 unk_10[0x50 - 0x10]; };
 struct MultiplayerMenuScreen : FrontEndMenuScreen { MultiplayerMenuScreen(); VF3; u8 unk_10[0xe8 - 0x10]; };
 struct MultiplayerChallengeSelectScreen : FrontEndScreen { MultiplayerChallengeSelectScreen(); VF3; VF5; u8 unk_10[0x78 - 0x10]; };
 struct HotSeatSetupScreen : FrontEndScreen { HotSeatSetupScreen(); VF3; VF5; u8 unk_10[0x94 - 0x10]; };
@@ -271,7 +271,7 @@ void StateMachine::createStates() {
     addState(new NetworkWarningScreen);
     addState(new ShareMenuScreen);
     addState(new ShareNameEntryScreen);
-    addState(new Unk_020986b8);
+    addState(new SavedTrackTransfer);
     addState(new MultiplayerMenuScreen);
     addState(new MultiplayerChallengeSelectScreen);
     addState(new HotSeatSetupScreen);
@@ -333,12 +333,14 @@ void StateMachine::createStates() {
 // EVIDENCE: stateMachine: the one StateMachine (src/unk_02042aa4.h). Was data_020f3634.
 StateMachine* stateMachine;
 
-// The save data's backup object (src/unk_0205cc9c.cpp's Unk_0204382c; its base BackupHolder keeps this pointing
+// The save data's backup object (src/unk_0205cc9c.cpp's CardBackup; its base BackupHolder keeps this pointing
 // at it). REVISIT: owner picked, not shown: src/unk_02041e40.cpp is the only unit the link order allows that uses
 // it (its save tables), but there the size sort would put it before that file's 11-byte data_020f3620, not after;
 // so it stands here with the next interface pointers.
-struct Unk_020f362c;
-Unk_020f362c* data_020f362c;
+struct CardBackupBase;
+// EVIDENCE: points at the CardBackup (BackupHolder sets it); the save tables size, read and write the card through it.
+//   Was data_020f362c.
+CardBackupBase* cardBackup;
 
 // The console's owner settings (src/unk_0207a998.cpp's object; its base OwnerInfoHolder keeps this pointing at it).
 // REVISIT: owner picked, not shown: nothing in this file uses it; the link order allows only this unit or

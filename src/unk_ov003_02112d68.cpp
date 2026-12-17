@@ -293,7 +293,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
     bool inactive = netState == 3;
     BOOL err = net->isMultiBootChild();
     if (unk_A0.ptr != 0 && net->isParent()) {
-        unk_A0->setVisible(net->getOtherPlayerCount() != 0 && net->vf23() && unk_178 != 0);
+        unk_A0->setVisible(net->getOtherPlayerCount() != 0 && net->canRequestStart() && unk_178 != 0);
     }
     switch (unk_58) {
         case 2:
@@ -349,8 +349,8 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                     } else if (unk_FC == 1000 || net->getOtherPlayerCount() == 3) {
                         if (net->getOtherPlayerCount() == 0) {
                             unk_FC = -1;
-                        } else if (net->vf23()) {
-                            if (net->vf24()) {
+                        } else if (net->canRequestStart()) {
+                            if (net->requestStart()) {
                                 unk_177 = 1;
                                 unk_178 = 0;
                                 func_020d06f4()->slideOut(0xc);
@@ -553,11 +553,11 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                         unk_177 = 1;
                         func_020d06f4()->slideOut(0xc);
                         func_020d0714()->slideOut(0xc);
-                    } else if (net->vf25()) {
+                    } else if (net->isReadyToStart()) {
                         if (!unk_176) {
                             net->updateGameInfo(1);
                         }
-                        net->vf26();
+                        net->refuseChildren();
                         NetworkGame* g = networkGame;
                         g->setLocalPlayer(net->getLocalPlayer());
                         unk_58 = 7;
@@ -667,7 +667,7 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                         func_020d06f4()->slideOut(0xc);
                         func_020d0714()->slideOut(0xc);
                         return;
-                    } else if (net->vf22() == 0) {
+                    } else if (net->getPendingSendCount() == 0) {
                         unk_177 = 1;
                         func_020d06f4()->slideOut(0xc);
                     }
@@ -786,7 +786,7 @@ void NetworkLobbyScreen::func_ov003_02113368(BOOL dlPlay) {
     networkGame->downloadPlay = unk_176;
     func_ov003_02112fb4();
     unk_A4->setVisible(1);
-    if (!wirelessLayer->vf38()) {
+    if (!wirelessLayer->shouldRejoinParent()) {
         unk_EC->setVisible(1);
     }
     unk_32 = 1;
@@ -794,7 +794,7 @@ void NetworkLobbyScreen::func_ov003_02113368(BOOL dlPlay) {
     unk_177 = 0;
     unk_104 = 180;
     unk_58 = 3;
-    if (wirelessLayer->vf38()) {
+    if (wirelessLayer->shouldRejoinParent()) {
         unk_58 = 4;
     }
 }

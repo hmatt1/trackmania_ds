@@ -723,15 +723,15 @@ s32 ChallengeSelectScreen::func_02101f5c(s32 env, s32 diff, int i, s32 kind) {
     snprintf(path, sizeof(path), "ghosts/%s/%s/%d/%s.bin", getEnvironmentShortNameOf(env), raceSetupGetDifficultyNameOf(s, diff), i,
              raceSetupGetMedalName(s, kind));
     s32 time = 0;
-    Unk_020dd150* f = data_020f5720->vf0(path, 1);
-    if (f != 0 && f->vf2()) {
+    FileStream* f = fileSystem->open(path, 1);
+    if (f != 0 && f->isOpen()) {
         f->unk_08 = 0;
         s32 v = 0;
-        f->vf3(&v, 4);
+        f->read(&v, 4);
         if (v == 4) {
-            f->vf3(&time, 4);
+            f->read(&time, 4);
         }
-        f->vf5();
+        f->close();
     }
     delete f;
     return time;
