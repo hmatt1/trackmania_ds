@@ -46,7 +46,7 @@ const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
 // this file's).
 struct CarPhysics {
     u8 unk_000[0x315];
-    u8 unk_315;
+    u8 active;  // See src/unk_020a58ac.h. Was unk_315.
     u8 unk_316[0x3fc - 0x316];
 
     CarPhysics(const Unk_020069b8& id);
@@ -331,7 +331,7 @@ void VehicleConfig::getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* r
 //   from updateRace (src/unk_01fffa74.cpp). Was func_020a869c.
 void VehicleConfig::updateCars() {
     for (std::vector<CarPhysics*>::iterator it = cars.begin(); it != cars.end(); ++it) {
-        if ((*it)->unk_315 != 0 && unk_2A8 == 0) {
+        if ((*it)->active != 0 && unk_2A8 == 0) {
             (*it)->update();
         }
     }

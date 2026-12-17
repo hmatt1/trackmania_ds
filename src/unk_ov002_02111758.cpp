@@ -29,7 +29,7 @@ struct CarControls {
 };
 
 void clearSpeedTrap(CarPhysics* p);
-void func_020a0408(CarPhysics* p, u8 v);
+void setCarActive(CarPhysics* p, u8 v);
 void setControls(CarPhysics* p, const CarControls* s);
 
 // The sound effect names (src/unk_0203ddb0.cpp), made on first use; only the size and unk_48 matter here.
@@ -128,19 +128,24 @@ struct LocalPlayer : Player {
     s32 unk_B8;
     s32 unk_BC;  // 0: the controls are read from padInput
     PlayerInput input;  // EVIDENCE: copied from padInput->unk_04 by applyControls. Was unk_C0.
-    s32 unk_CC;
+    // EVIDENCE: update (ITCM, src/unk_01fff43c.cpp) sets it to 0x800 when it plays a bounds-hit or collision sound,
+    //   plays none while it is > 0, and counts it down by frameTime. Was unk_CC.
+    s32 collisionSoundDelay;
     s32 unk_D0;  // raceHud->raceTime at the last vf14
     s32 unk_D4;  // the shortest time between two vf14s
-    s32 unk_D8;
+    s32 maxSpeed;  // EVIDENCE: update keeps the highest speed (Player::speed) in it. Was unk_D8.
     s32 unk_DC;
     s32 unk_E0;
     u8 unk_E4;
-    u8 unk_E5;
-    u8 started;  // EVIDENCE: start sets it (when unk_AC); applyControls cuts throttle and brake until it is set. Was unk_E6.
+    u8 unk_E5;  // NOTE: placeAtStart sets it; update (ITCM) clears it at its start every frame
+    u8 started;  // EVIDENCE: start sets it (when active); applyControls cuts throttle and brake until it is set. Was unk_E6.
     SmallRandom random;  // EVIDENCE: a random number generator (func_0205d338 seeds it with the player's index). Was unk_E8.
-    u8 unk_EC;
-    s32 unk_F0;
-    s32 unk_F4;
+    // EVIDENCE: set while update has the loop camera (camera 3) on for CarPhysics::onLoopDeLoop; placeAtStart and
+    //   update switch back to savedCameraKind and clear it. Was unk_EC.
+    u8 loopCamera;
+    s32 loopCameraTime;  // EVIDENCE: 0x333 after the loop; update switches back when it runs out. Was unk_F0.
+    // EVIDENCE: cameraManagerGetMainKind before the loop camera; switched back to after it. Was unk_F4.
+    s32 savedCameraKind;
 
     LocalPlayer(s32 a);
     virtual ~LocalPlayer();
@@ -175,18 +180,18 @@ LocalPlayer::LocalPlayer(s32 a) : Player(a) {
     input.steer = 0;
     input.gear = 0;
     input.unk_08 = 0;
-    unk_CC = 0;
+    collisionSoundDelay = 0;
     unk_D0 = 0;
     unk_D4 = 0;
-    unk_D8 = 0;
+    maxSpeed = 0;
     unk_DC = 0;
     unk_E0 = 0;
     unk_E4 = 0;
     unk_E5 = 0;
     started = 0;
-    unk_EC = 0;
-    unk_F0 = 0;
-    unk_F4 = 0;
+    loopCamera = 0;
+    loopCameraTime = 0;
+    savedCameraKind = 0;
     random.setSeed(index);
 }
 
@@ -211,7 +216,7 @@ void LocalPlayer::unload() {
 }
 
 void LocalPlayer::start() {
-    if (unk_AC) {
+    if (active) {
         started = 1;
     }
 }
@@ -224,11 +229,11 @@ void LocalPlayer::placeAtStart() {
             physics->update();
         }
     }
-    if (unk_EC) {
+    if (loopCamera) {
         void* p = cameraManager;
         cameraManagerSetSwitchEnabled(p, 1);
-        cameraManagerSwitchTo(p, unk_F4, 0);
-        unk_EC = 0;
+        cameraManagerSwitchTo(p, savedCameraKind, 0);
+        loopCamera = 0;
     }
     if (car) {
         playerCarResetParticles(car);
@@ -237,12 +242,12 @@ void LocalPlayer::placeAtStart() {
 }
 
 void LocalPlayer::reset() {
-    unk_CC = 0;
+    collisionSoundDelay = 0;
     unk_D0 = 0;
     unk_D4 = 0;
-    unk_EC = 0;
-    unk_F0 = 0;
-    unk_F4 = 0;
+    loopCamera = 0;
+    loopCameraTime = 0;
+    savedCameraKind = 0;
     input.throttle = 0;
     input.brake = 0;
     input.steer = 0;
@@ -317,7 +322,7 @@ void LocalPlayer::vf13() {
 
 void LocalPlayer::setActive(u8 a) {
     Player::setActive(a);
-    func_020a0408(physics, a);
+    setCarActive(physics, a);
 }
 
 s32 LocalPlayer::isInAir() {

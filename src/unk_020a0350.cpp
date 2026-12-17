@@ -40,8 +40,10 @@ s32 getWheelSurface(CarPhysics* p, int i) {
 }
 
 // 0x020a0408 (called from overlay 2).
-void func_020a0408(CarPhysics* p, u8 v) {
-    p->unk_315 = v;
+// EVIDENCE: sets CarPhysics::active (VehicleConfig::updateCars steps the car only while it is set);
+//   LocalPlayer::setActive passes its flag on to it. Was func_020a0408.
+void setCarActive(CarPhysics* p, u8 v) {
+    p->active = v;
 }
 
 // 0x020a03fc (called from overlay 2).
@@ -52,7 +54,7 @@ void clearSpeedTrap(CarPhysics* p) {
 
 // 0x020a037c: CarWheel's constructor (0x020a2f1c makes the four with new).
 CarWheel::CarWheel(const FxVec3& a, const FxVec3& b, s32 v30, s32 v34, s32 v3C, s32 v40)
-    : touching(0), contactNormal(0, 0, 0), unk_10(a), unk_1C(b), compression(0), unk_2C(0), travel(v30),
+    : touching(0), contactNormal(0, 0, 0), visualPos(a), physicsPos(b), compression(0), rawCompression(0), travel(v30),
       radius(v34), rotation(0), visualTravelMin(v3C), visualTravelMax(v40), surface(0) {}
 
 // 0x020a0378 (empty, kept out of line).
@@ -63,7 +65,7 @@ CarWheel::~CarWheel() {}
 //   Was func_020a0350.
 void CarWheel::reset() {
     compression = 0;
-    unk_2C = 0;
+    rawCompression = 0;
     touching = 0;
     contactNormal.x = 0;
     contactNormal.y = 0;
@@ -111,11 +113,11 @@ void CarWheel::clampCompression() {
     }
 }
 
-// 0x01fff384: unk_10 raised by getVisualCompression's value, through m.
+// 0x01fff384: visualPos raised by getVisualCompression's value, through m.
 // EVIDENCE: the wheel model's place: updateWheels hands overlay 2's car model a matrix at this point.
 //   Was func_01fff384.
 FxVec3 CarWheel::getVisualPosition(const RowMtx43& m) {
-    FxVec3 v(unk_10);
+    FxVec3 v(visualPos);
     v.y += Unk_020a58ac_244_clamp(compression, visualTravelMin, visualTravelMax);
     MTX_MultVec43(&v, (const MtxFx43*)&m, &v);
     FxVec3 r(v);
@@ -129,12 +131,12 @@ s32 CarWheel::getVisualCompression() {
     return Unk_020a58ac_244_clamp(compression, visualTravelMin, visualTravelMax);
 }
 
-// 0x01fff308: unk_1C through m.
+// 0x01fff308: physicsPos through m.
 // EVIDENCE: see src/unk_020a58ac.h. Was func_01fff308.
 // REVISIT: the copy into r is only for the ROM's code (the product made in a local and copied out; returning v
 // itself writes the result in place).
 FxVec3 CarWheel::getPhysicsPosition(const RowMtx43& m) {
-    FxVec3 v(unk_1C);
+    FxVec3 v(physicsPos);
     MTX_MultVec43(&v, (const MtxFx43*)&m, &v);
     FxVec3 r(v);
     return r;

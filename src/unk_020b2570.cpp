@@ -332,9 +332,9 @@ void HotSeatRace::enter(int arg) {
         // the name's load before the call, as in the ROM.
         s32 name;
         for (int i = 0; i < 1; i++) {
-            name = playerManager->players[currentPlayer % 4]->unk_08;
+            name = playerManager->players[currentPlayer % 4]->carModel;
         }
-        playerCarSetSkin(playerManagerGetLocalPlayer(playerManager)->unk_4C, name);
+        playerCarSetSkin(playerManagerGetLocalPlayer(playerManager)->car, name);
         ghosts->startRecordingIn((int)ghostBuffers[currentPlayer], ghostBufferSize);
         int k = 0;
         ghosts->currentRecording.ptr->unk_B8 = 0;
@@ -349,7 +349,7 @@ void HotSeatRace::enter(int arg) {
                 PlayerView* e = playerManagerGetGhost(playerManager, k);
                 ghostViewOf(e)->setGhost(records[j].bestGhost.ptr);
                 e->setActive(1);
-                playerCarSetSkin(e->unk_4C, playerManager->players[j % 4]->unk_08);
+                playerCarSetSkin(e->car, playerManager->players[j % 4]->carModel);
                 k++;
             }
         }
@@ -400,7 +400,7 @@ void HotSeatRace::restart(BOOL arg) {
         recordingManager->startRecordingIn((int)buf, ghostBufferSize);
         for (i = 0; i < 3; i++) {
             PlayerView* e = playerManagerGetGhost(playerManager, i);
-            if (e->unk_AC && e->unk_D4 != 0) {
+            if (e->active && e->unk_D4 != 0) {
                 CarRecording* g = ghostViewOf(e)->unk_D4.ptr;
                 g->rewind();
                 ghostViewOf(e)->unk_D4.ptr->begin(1, 0, 0);
@@ -438,7 +438,7 @@ void HotSeatRace::update(int arg) {
             restartAllowed = 1;
             for (int i = 0; i < 3; i++) {
                 PlayerView* e = playerManagerGetGhost(playerManager, i);
-                if (e->unk_AC && e->unk_D4 != 0) {
+                if (e->active && e->unk_D4 != 0) {
                     ghostViewOf(e)->unk_D4.ptr->resume();
                 }
             }

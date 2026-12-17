@@ -36,7 +36,7 @@ extern "C" {
 extern VehicleConfig* vehicleConfig;
 
 MtxFx43* getPlayerCarMatrix(Player* p);
-void func_ov002_0210cbcc(PlayerCar* car, BOOL on);
+void playerCarSetBrakeLights(PlayerCar* car, BOOL on);
 void playerCarSetReverseLights(PlayerCar* car, BOOL on);
 }
 
@@ -68,7 +68,7 @@ struct NetworkPlayerState {
 struct NetworkPlayer : Player {
     FxVec3 frontWheels;  // EVIDENCE: getWheels' front wheel place (load). Was unk_B4.
     FxVec3 rearWheels;   // EVIDENCE: getWheels' rear wheel place (load). Was unk_C0.
-    s32 wheelAngle;  // EVIDENCE: update adds wheelStep, wraps at 0x6488 (2 pi) and gives it to the car's unk_2B4. Was unk_CC.
+    s32 wheelAngle;  // EVIDENCE: update adds wheelStep, wraps at 0x6488 (2 pi) and gives it to the car's wheelAngle. Was unk_CC.
     s32 wheelStep;   // EVIDENCE: from the received flags' bits 8..14; update adds it to wheelAngle. Was unk_D0.
     s32 slot;  // EVIDENCE: the ring's slot for this frame (networkPlayerUpdate steps it, wraps at 16). Was unk_D4.
     s32 lastCounter;  // EVIDENCE: the last counter (flags bits 0..7) received, compared by networkPlayerReceiveState. Was unk_D8.
@@ -141,7 +141,7 @@ void NetworkPlayer::reset() {
 void NetworkPlayer::update(int a) {
     Player::update(a);
     PlayerCar* car = this->car;
-    if (car->unk_084 != 0) {
+    if (car->shownLod != 0) {
         return;
     }
     getPlayerCarMatrix(this);
@@ -149,7 +149,7 @@ void NetworkPlayer::update(int a) {
     while (wheelAngle > 0x6488) {
         wheelAngle -= 0x6488;
     }
-    car->unk_2B4 = wheelAngle;
+    car->wheelAngle = wheelAngle;
 }
 
 void networkPlayerUpdate(NetworkPlayer* p, u32 n) {
@@ -187,7 +187,7 @@ void networkPlayerUpdate(NetworkPlayer* p, u32 n) {
         m.m[3][1] = e->unk_04;
         m.m[3][2] = e->unk_08;
         PlayerCar* car = p->car;
-        const VecFx32& c = *(const VecFx32*)car->unk_088.m[3];
+        const VecFx32& c = *(const VecFx32*)car->matrix.m[3];
         fx32 cx = c.x;
         fx32 cy = c.y;
         fx32 cz = c.z;
@@ -218,7 +218,7 @@ void networkPlayerUpdate(NetworkPlayer* p, u32 n) {
         p->smoothing.z = pz - cz;
         p->placeCar(&m);
         if (e->newRows) {
-            func_ov002_0210cbcc(car, ((e->flags >> 27) & 1) != 0);
+            playerCarSetBrakeLights(car, ((e->flags >> 27) & 1) != 0);
             playerCarSetReverseLights(car, ((e->flags >> 28) & 1) != 0);
             p->wheelStep = ((e->flags >> 8) & 0x7f) << 4;
             if (p->wheelStep & 0x400) {
@@ -244,7 +244,7 @@ void networkPlayerUpdate(NetworkPlayer* p, u32 n) {
                 m.m[3][0] = x;
                 m.m[3][1] = y;
                 m.m[3][2] = z;
-                const VecFx32& c = *(const VecFx32*)car->unk_088.m[3];
+                const VecFx32& c = *(const VecFx32*)car->matrix.m[3];
                 fx32 cx = c.x;
                 fx32 cy = c.y;
                 fx32 cz = c.z;
@@ -314,7 +314,7 @@ void networkPlayerReceiveState(NetworkPlayer* p, const PackedPlayerState* s) {
     u32 f = s->unk_18;
     u16 h = s->unk_1C;
     u32 a = h | ((f & 0x20000) >> 1);
-    p->unk_AD = (f & 0x10000) != 0;
+    p->done = (f & 0x10000) != 0;
     p->setFinishTime(a << 5);
 }
 

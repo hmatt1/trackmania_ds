@@ -36,14 +36,14 @@ struct RaceTrack {
 };
 extern RaceTrack* raceTrack;
 
-// REVISIT: a view of the player's unk_4C (overlay 2's object, src/unk_020a58ac.h's PlayerCarView).
+// REVISIT: a view of the player's car (overlay 2's PlayerCar, src/unk_020a58ac.h's PlayerCarView).
 struct Unk_0209e1e4_Car {
     u8 unk_000[0x244];
-    s32 unk_244[4];
+    s32 wheelCompression[4];  // See src/unk_ov002_0210bdfc.cpp. Was unk_244.
     u8 unk_254[0x290 - 0x254];
-    s32 unk_290;
+    s32 steering;  // See src/unk_ov002_0210bdfc.cpp. Was unk_290.
     u8 unk_294[0x2b8 - 0x294];
-    s32 unk_2B8;
+    s32 bodyRoll;  // See src/unk_ov002_0210bdfc.cpp. Was unk_2B8.
 };
 
 extern "C" RowMtx43* getPlayerCarMatrix(PlayerView* p);
@@ -147,7 +147,7 @@ static inline s32 Unk_abs(s32 x) {
 }
 
 // REVISIT: no local for the pointer: with one, three registers of the block are permuted.
-#define CAR ((Unk_0209e1e4_Car*)e->unk_4C)
+#define CAR ((Unk_0209e1e4_Car*)e->car)
 
 void CarRecording::writeFrame() {
     PlayerView* e = playerManagerGetLocalPlayer(playerManager);
@@ -176,11 +176,11 @@ void CarRecording::writeFrame() {
     s32 a = 0;
     s32 b = 0;
     if (unk_B8) {
-        a = CAR->unk_290 >> 6;
+        a = CAR->steering >> 6;
         if (steerAngle != a) {
             flags |= 0x40;
         }
-        b = CAR->unk_2B8 >> 3;
+        b = CAR->bodyRoll >> 3;
         if (b < -0x7f) {
             b = -0x7f;
         }
@@ -192,7 +192,7 @@ void CarRecording::writeFrame() {
         }
         u32 w = 0;
         for (int i = 0; i < 4; i++) {
-            s32 v = CAR->unk_244[i] >> 1;
+            s32 v = CAR->wheelCompression[i] >> 1;
             if (v > 0xff) {
                 v = 0xff;
             }

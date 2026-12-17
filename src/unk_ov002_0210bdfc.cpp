@@ -274,7 +274,8 @@ static inline RefPtr<VisualShader>& matOf(Visual3d* v) {
 //   playerCarList->func_020aa4fc makes for each player; it shows the car (body lods "Cars/<name>/<variant>/lod<n>",
 //   wheels, hubs, shadow, spray and fine smoke, the network name tag). Was Unk_0210d6a4.
 struct PlayerCar : RefCounted {
-    s32 unk_08;  // the player (PlayerView*)
+    // EVIDENCE: the constructor's player (the PlayerView whose index unk_50 playerCarUpdate reads). Was unk_08.
+    s32 player;
     RefPtr<Visual3d> body;  // EVIDENCE: the body, shown with lodModels[shownLod] (playerCarSetLod). Was unk_0C.
     RefPtr<Visual3d> shadow;  // EVIDENCE: "Cars/<name>/shadow". Was unk_10.
     Unk_02005a3c wheels[4];  // EVIDENCE: "Cars/<name>/lwheel" / "rwheel". Was unk_14.
@@ -290,51 +291,97 @@ struct PlayerCar : RefCounted {
     NameId<GraphicsNames> lodModels[4];  // EVIDENCE: the body's models "Cars/<name>/<variant>/lod<n>". Was unk_74.
     s32 shownLod;  // EVIDENCE: the lod playerCarSetLod last showed (4: no body). Was unk_84.
     MtxFx43 matrix;  // EVIDENCE: the car's transform the parts are placed from (playerCarUpdate, playerCarPlaceWheels). Was unk_88.
-    fx32 unk_B8;
-    fx32 unk_BC;
-    fx32 unk_C0;
-    MtxFx43 unk_C4[4];
-    MtxFx43 unk_184[4];
-    s32 unk_244[4];
-    s32 unk_254[4];
-    u8 unk_264[4];
-    u8 unk_268;
-    s32 unk_26C;
-    s32 unk_270;
+    // EVIDENCE: shadowDirX..Z: (1, -0x1b32, 0) normalized (constructor); playerCarUpdate moves the shadow by it times
+    //   0x11f. Was unk_B8.
+    fx32 shadowDirX;
+    fx32 shadowDirY;  // EVIDENCE: see shadowDirX. Was unk_BC.
+    fx32 shadowDirZ;  // EVIDENCE: see shadowDirX. Was unk_C0.
+    // EVIDENCE: the wheels' matrices: setWheel (CarPhysics::updateWheels) or playerCarPlaceWheels fills them;
+    //   playerCarUpdate copies them to wheels[i] and puts the fine smoke under them. Was unk_C4.
+    MtxFx43 wheelMatrices[4];
+    // EVIDENCE: the hubs' matrices (setHubMatrix: the wheel's matrix without its roll); playerCarUpdate copies them to
+    //   hubs[i]. Was unk_184.
+    MtxFx43 hubMatrices[4];
+    // EVIDENCE: setWheel's last argument, CarWheel::getVisualCompression (updateWheels); CarRecording::writeFrame
+    //   records it per wheel. Was unk_244.
+    s32 wheelCompression[4];
+    // EVIDENCE: setWheel's surface (the SurfaceType under the wheel, -1 none); trackSceneGetSurface(-1) at first.
+    //   Was unk_254.
+    s32 wheelSurface[4];
+    // EVIDENCE: setWheel's contact (the wheel touches); a wheel's fine smoke is on only while it is set. Was unk_264.
+    u8 wheelContact[4];
+    // EVIDENCE: set when playerCarUpdate placed the wheels itself (playerCarPlaceWheels), cleared at its end.
+    //   Was unk_268.
+    u8 wheelsPlaced;
+    // EVIDENCE: CarPhysics::forwardSpeed (LocalPlayer::update copies it); the front fine smoke needs it above
+    //   frontSmokeSpeed. Was unk_26C.
+    s32 forwardSpeed;
+    // EVIDENCE: CarPhysics::sideSpeed (LocalPlayer::update copies it); the rear fine smoke starts beyond
+    //   +-rearSmokeSideSpeed. Was unk_270.
+    s32 sideSpeed;
     u8 visible;  // EVIDENCE: playerCarSetVisible's flag: the body and (lods 0..2) the shadow are shown with it. Was unk_274.
-    fx32 unk_278;
-    fx32 unk_27C;
-    fx32 unk_280;
-    s32 unk_284;
-    s32 unk_288;
-    s32 unk_28C;
-    s32 unk_290;
-    u8 unk_294;
-    u8 unk_295;
+    // EVIDENCE: modelSizeX..Z: GraphicsManager::getModelSize of the lod 1 body (constructor); CarPhysics raises the
+    //   corners' segments by half the height (modelSizeY). Was unk_278.
+    fx32 modelSizeX;
+    fx32 modelSizeY;  // EVIDENCE: see modelSizeX. Was unk_27C.
+    fx32 modelSizeZ;  // EVIDENCE: see modelSizeX. Was unk_280.
+    // EVIDENCE: eased toward the Gearbox's rpm by LocalPlayer::update; carAudio's engine sounds follow it. Was unk_284.
+    s32 rpm;
+    s32 gear;  // EVIDENCE: the Gearbox's gear (LocalPlayer::update); carAudio reads it. Was unk_288.
+    // EVIDENCE: the wheels' turn this frame (speed / 60 over the radius, capped; CarPhysics::updateWheels); the
+    //   network game sends it, NetworkPlayer::wheelStep. Was unk_28C.
+    s32 wheelStep;
+    // EVIDENCE: CarPhysics::steering (updateWheels); CarRecording::writeFrame records it (steerAngle). Was unk_290.
+    s32 steering;
+    // EVIDENCE: playerCarSetBrakeLights' flag; the network game sends it (flag 27), the front fine smoke needs it.
+    //   Was unk_294.
+    u8 braking;
+    // EVIDENCE: playerCarSetReverseLights' flag; the network game sends it (flag 28). Was unk_295.
+    u8 reversing;
     u8 unk_296;
-    u8 unk_297;
-    s32 unk_298;
-    fx32 unk_29C;
-    fx32 unk_2A0;
-    fx32 unk_2A4;
-    fx32 unk_2A8;
-    fx32 unk_2AC;
-    fx32 unk_2B0;
-    s32 unk_2B4;
-    s32 unk_2B8;
-    fx32 unk_2BC;
-    fx32 unk_2C0;
-    fx32 unk_2C4;
-    u8 unk_2C8;
-    u8 unk_2C9;
+    // EVIDENCE: the shadow is placed and shown only while set: visible at lods 0..2 (playerCarSetLod). Was unk_297.
+    u8 shadowShown;
+    s32 unk_298;  // NOTE: counted down by playerCarUpdate; while not 0 the rear fine smoke is on; lods > 0 clear it
+    // EVIDENCE: frontWheelX..Z: CarParams::frontWheel (constructor); playerCarPlaceWheels places the front wheels
+    //   there. Was unk_29C.
+    fx32 frontWheelX;
+    fx32 frontWheelY;  // EVIDENCE: see frontWheelX. Was unk_2A0.
+    fx32 frontWheelZ;  // EVIDENCE: see frontWheelX. Was unk_2A4.
+    // EVIDENCE: rearWheelX..Z: CarParams::rearWheel (constructor); playerCarPlaceWheels places the rear wheels there.
+    //   Was unk_2A8.
+    fx32 rearWheelX;
+    fx32 rearWheelY;  // EVIDENCE: see rearWheelX. Was unk_2AC.
+    fx32 rearWheelZ;  // EVIDENCE: see rearWheelX. Was unk_2B0.
+    // EVIDENCE: the wheels' roll angle playerCarPlaceWheels turns them by (wrapped at 2 pi); NetworkPlayer::update
+    //   sets it (wheelAngle). Was unk_2B4.
+    s32 wheelAngle;
+    // EVIDENCE: CarPhysics::bodyRoll (applySuspension; the ghost from its recording); playerCarUpdate turns the body
+    //   about matrix row 2 by it. Was unk_2B8.
+    s32 bodyRoll;
+    fx32 rpmMin;  // EVIDENCE: CarParams::rpmMin (constructor). Was unk_2BC.
+    fx32 rpmMax;  // EVIDENCE: CarParams::rpmMax (constructor). Was unk_2C0.
+    fx32 unk_2C4;  // NOTE: rpmMin * 1.25 (constructor); nothing in this unit reads it
+    // EVIDENCE: the lowest the body material's brake light level (unk_04) goes (playerCarSetBrakeLights); 10 for
+    //   environment 1. Was unk_2C8.
+    u8 brakeLightMin;
+    // EVIDENCE: the highest it goes (16; 23 for environment 1). Was unk_2C9.
+    u8 brakeLightMax;
     u8 unk_2CA;
-    u8 unk_2CB;
-    u8 unk_2CC;
-    fx32 unk_2D0;
-    fx32 unk_2D4;
-    fx32 unk_2D8;
-    fx32 unk_2DC;
-    fx32 unk_2E0;
+    u8 unk_2CB;  // NOTE: cleared by playerCarUpdate; while set, the smoke moves along row 2 and the rear smoke is on
+    // EVIDENCE: set by setWheel (the physics gave the wheels' matrices this frame); playerCarUpdate copies
+    //   wheelMatrices/hubMatrices then, else places the wheels itself; cleared at its end. Was unk_2CC.
+    u8 wheelsSet;
+    // EVIDENCE: lastMoveX..Z: how far the last placement moved the car (Player::placeCar, load, reset); the fine
+    //   smoke's velocity. Was unk_2D0.
+    fx32 lastMoveX;
+    fx32 lastMoveY;  // EVIDENCE: see lastMoveX. Was unk_2D4.
+    fx32 lastMoveZ;  // EVIDENCE: see lastMoveX. Was unk_2D8.
+    // EVIDENCE: the forwardSpeed above which braking smokes the front wheels (0x26000; 0x2c000, 0x24000 by
+    //   environment). Was unk_2DC.
+    fx32 frontSmokeSpeed;
+    // EVIDENCE: the |sideSpeed| beyond which the rear wheels smoke (0x14000; 0xc000, 0xa000 by environment).
+    //   Was unk_2E0.
+    fx32 rearSmokeSideSpeed;
 
     PlayerCar(int player, int name, int variant);
     virtual ~PlayerCar();
@@ -357,7 +404,7 @@ void playerCarResetParticles(PlayerCar* car);
 void playerCarSetLod(PlayerCar* car, u32 lod, int force);
 void playerCarUpdate(PlayerCar* car);
 void playerCarSetReverseLights(PlayerCar* car, BOOL on);
-void func_ov002_0210cbcc(PlayerCar* car, BOOL on);
+void playerCarSetBrakeLights(PlayerCar* car, BOOL on);
 }
 
 // Whether the player is the ghost (playerManager's unk_23C, -1 when none).
@@ -422,51 +469,51 @@ static inline u32 playerId(int p) {
 enum CarLod { CAR_LOD_0, CAR_LOD_1, CAR_LOD_2, CAR_LOD_3, CAR_LOD_COUNT };
 
 PlayerCar::PlayerCar(int player, int name, int variant)
-    : unk_08(player),
+    : player(player),
       shownLod(1),
-      unk_268(0),
-      unk_26C(0),
-      unk_270(0),
+      wheelsPlaced(0),
+      forwardSpeed(0),
+      sideSpeed(0),
       visible(1),
-      unk_278(0),
-      unk_27C(0),
-      unk_280(0),
-      unk_284(0),
-      unk_288(0),
-      unk_28C(0),
-      unk_290(0),
-      unk_294(0),
-      unk_295(0),
-      unk_297(1),
+      modelSizeX(0),
+      modelSizeY(0),
+      modelSizeZ(0),
+      rpm(0),
+      gear(0),
+      wheelStep(0),
+      steering(0),
+      braking(0),
+      reversing(0),
+      shadowShown(1),
       unk_298(0),
-      unk_29C(0),
-      unk_2A0(0),
-      unk_2A4(0),
-      unk_2A8(0),
-      unk_2AC(0),
-      unk_2B0(0),
-      unk_2B4(0),
-      unk_2B8(0),
-      unk_2BC(0x1f4000),
-      unk_2C0(0x1f40000),
+      frontWheelX(0),
+      frontWheelY(0),
+      frontWheelZ(0),
+      rearWheelX(0),
+      rearWheelY(0),
+      rearWheelZ(0),
+      wheelAngle(0),
+      bodyRoll(0),
+      rpmMin(0x1f4000),
+      rpmMax(0x1f40000),
       unk_2C4(0x2ee000),
-      unk_2C8(0),
-      unk_2C9(16),
+      brakeLightMin(0),
+      brakeLightMax(16),
       unk_2CB(0),
-      unk_2CC(0),
-      unk_2D0(0),
-      unk_2D4(0),
-      unk_2D8(0),
-      unk_2DC(0x26000),
-      unk_2E0(0x14000) {
+      wheelsSet(0),
+      lastMoveX(0),
+      lastMoveY(0),
+      lastMoveZ(0),
+      frontSmokeSpeed(0x26000),
+      rearSmokeSideSpeed(0x14000) {
     const Unk_020069b8& carName = *(const Unk_020069b8*)name;
     s32 surface;
     PlayerManager* players = playerManager;
     GraphicsManagerBase* g = gfx();
     RefPtr<Layer> layer = application->getLayer(0);
     for (int i = 0; i < 4; i++) {
-        unk_254[i] = 0;
-        unk_244[i] = 0;
+        wheelSurface[i] = 0;
+        wheelCompression[i] = 0;
     }
     MTX_Identity43(&matrix);
     body = new (visual3dPool) Visual3d();
@@ -482,7 +529,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         g->loadModel(lodModels[i], FALSE);
         if (i == 0) {
             g->keepModel(lodModels[i], 0);
-            g->getModelSize(lodModels[i], (VecFx32*)&unk_278);
+            g->getModelSize(lodModels[i], (VecFx32*)&modelSizeX);
         }
         i = n;
     }
@@ -493,7 +540,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     matOf(body)->unk_04 = 0;
     matOf(body)->unk_05 = 0;
     matOf(body)->unk_06 = 0;
-    if (unk_08 == (s32)players->players[players->localPlayerIndex] || isGhost(players, unk_08)) {
+    if (this->player == (s32)players->players[players->localPlayerIndex] || isGhost(players, this->player)) {
         body->unk_08 = 14;
     } else {
         body->unk_08 = 21;
@@ -505,15 +552,15 @@ PlayerCar::PlayerCar(int player, int name, int variant)
 
     const CarParams* c = vehicleConfig->getCarParams(carName);
     fx32 ratio = safeDiv(c->rearRadius, c->frontRadius);  // REVISIT: unused
-    unk_29C = c->frontWheel[0];
-    unk_2A0 = c->frontWheel[1];
-    unk_2A4 = c->frontWheel[2];
-    unk_2A8 = c->rearWheel[0];
-    unk_2AC = c->rearWheel[1];
-    unk_2B0 = c->rearWheel[2];
-    unk_2BC = c->rpmMin;
-    unk_2C0 = c->rpmMax;
-    unk_2C4 = unk_2BC + (unk_2BC >> 2);
+    frontWheelX = c->frontWheel[0];
+    frontWheelY = c->frontWheel[1];
+    frontWheelZ = c->frontWheel[2];
+    rearWheelX = c->rearWheel[0];
+    rearWheelY = c->rearWheel[1];
+    rearWheelZ = c->rearWheel[2];
+    rpmMin = c->rpmMin;
+    rpmMax = c->rpmMax;
+    unk_2C4 = rpmMin + (rpmMin >> 2);
     surface = trackSceneGetSurface(trackScene, -1);
 
     char path[128];
@@ -535,9 +582,9 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         if (i <= 1) {
             g->keepModel(NameId<GraphicsNames>(path), 0);
         }
-        MTX_Identity43(&unk_C4[i]);
-        unk_264[i] = 1;
-        unk_254[i] = surface;
+        MTX_Identity43(&wheelMatrices[i]);
+        wheelContact[i] = 1;
+        wheelSurface[i] = surface;
         if (carName == Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0))) {
             hubs[i] = new (visual3dPool) Visual3d();
             switch (i) {
@@ -566,15 +613,15 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     }
 
     if (carName == Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 1))) {
-        unk_2C8 = 10;
-        unk_2C9 = 23;
-        matOf(body)->unk_04 = unk_2C8;
+        brakeLightMin = 10;
+        brakeLightMax = 23;
+        matOf(body)->unk_04 = brakeLightMin;
         matOf(body)->unk_06 = 19;
-        unk_2DC = 0x2c000;
-        unk_2E0 = 0xc000;
+        frontSmokeSpeed = 0x2c000;
+        rearSmokeSideSpeed = 0xc000;
     } else if (carName == Unk_020069b8(raceSetupGetEnvironmentName(raceSetup, 0))) {
-        unk_2DC = 0x24000;
-        unk_2E0 = 0xa000;
+        frontSmokeSpeed = 0x24000;
+        rearSmokeSideSpeed = 0xa000;
     }
 
     snprintf(buf, sizeof(buf), "Cars/%s/shadow", ((Unk_020069b8&)carName).c_str());
@@ -584,7 +631,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     shadow->unk_86_1 = 1;
     shadow->unk_10 = 1;
     shadow->unk_86_5 = 0;
-    if (unk_08 == (s32)players->players[players->localPlayerIndex] || isGhost(players, unk_08)) {
+    if (this->player == (s32)players->players[players->localPlayerIndex] || isGhost(players, this->player)) {
         shadow->unk_08 = 16;
     } else {
         shadow->unk_08 = 24;
@@ -624,15 +671,15 @@ PlayerCar::PlayerCar(int player, int name, int variant)
         layer->addVisual(nameBackingVisual);
     }
 
-    unk_B8 = FX32_ONE;
-    unk_BC = -0x1b32;
-    unk_C0 = 0;
-    if (unk_B8 == 0 && unk_BC == 0 && unk_C0 == 0) {
-        unk_B8 = 0;
-        unk_BC = 0;
-        unk_C0 = FX32_ONE;
+    shadowDirX = FX32_ONE;
+    shadowDirY = -0x1b32;
+    shadowDirZ = 0;
+    if (shadowDirX == 0 && shadowDirY == 0 && shadowDirZ == 0) {
+        shadowDirX = 0;
+        shadowDirY = 0;
+        shadowDirZ = FX32_ONE;
     } else {
-        VEC_Normalize((VecFx32*)&unk_B8, (VecFx32*)&unk_B8);
+        VEC_Normalize((VecFx32*)&shadowDirX, (VecFx32*)&shadowDirX);
     }
 }
 
@@ -674,22 +721,23 @@ PlayerCar::~PlayerCar() {
 
 #include <nitro/code32.h>
 
-// NOTE: like playerCarSetReverseLights for the body material's unk_04 (between unk_2C8 and unk_2C9) and unk_294;
-//   LocalPlayer's update passes (unk_C1 and a forward gear) or (unk_C0 and reverse): perhaps the brake lights, but
-//   the two player bytes are not named.
-void func_ov002_0210cbcc(PlayerCar* car, BOOL on) {
+// EVIDENCE: like playerCarSetReverseLights for the body material's unk_04 (kept between brakeLightMin and
+//   brakeLightMax) and braking. LocalPlayer's update (src/unk_01fff43c.cpp) passes (the brake key held
+//   (input.brake) and a forward gear) or (the throttle key held (input.throttle) and reverse): the car is braking;
+//   the network player passes the received braking flag. Was func_ov002_0210cbcc.
+void playerCarSetBrakeLights(PlayerCar* car, BOOL on) {
     VisualShader* m = matOf(car->body);
-    car->unk_294 = on;
+    car->braking = on;
     if (on) {
         m->unk_04 += 3;
     } else {
         m->unk_04 -= 3;
     }
-    if (m->unk_04 > car->unk_2C9) {
-        m->unk_04 = car->unk_2C9;
+    if (m->unk_04 > car->brakeLightMax) {
+        m->unk_04 = car->brakeLightMax;
     }
-    if (m->unk_04 < car->unk_2C8) {
-        m->unk_04 = car->unk_2C8;
+    if (m->unk_04 < car->brakeLightMin) {
+        m->unk_04 = car->brakeLightMin;
     }
 }
 
@@ -697,7 +745,7 @@ void func_ov002_0210cbcc(PlayerCar* car, BOOL on) {
 //   state): steps the body material's unk_05 up by 3 to 24 when on, down to 0 when off. Was func_ov002_0210cb80.
 void playerCarSetReverseLights(PlayerCar* car, BOOL on) {
     VisualShader* m = matOf(car->body);
-    car->unk_295 = on;
+    car->reversing = on;
     if (on) {
         m->unk_05 += 3;
     } else {
@@ -716,10 +764,10 @@ void playerCarSetReverseLights(PlayerCar* car, BOOL on) {
 void playerCarUpdate(PlayerCar* car) {
     RaceTrack* race = raceTrack;
     PlayerManager* players = playerManager;
-    u8 shadow = car->unk_297;
+    u8 shadow = car->shadowShown;
     s32 local = raceTrackGetFollowedPlayer(race);
     s32 d;  // REVISIT: declared before idx for the registers
-    s32 idx = ((PlayerView*)car->unk_08)->unk_50;
+    s32 idx = ((PlayerView*)car->player)->unk_50;
     if (local != idx) {
         d = (s32)players->distances[local][idx];
         if (d < 0x5000) {
@@ -738,8 +786,8 @@ void playerCarUpdate(PlayerCar* car) {
     }
     if (car->body->unk_10) {
         MI_CpuCopyFast(&car->matrix, &car->body->unk_20, sizeof(MtxFx43));
-        if (car->unk_2B8 != 0) {
-            fx32 a = car->unk_2B8;
+        if (car->bodyRoll != 0) {
+            fx32 a = car->bodyRoll;
             MtxFx43 rot;
             const VecFx32* axis = (const VecFx32*)car->matrix.m[2];
             fx16 s = FX_SinIdx(Unk_radToIdx(a));
@@ -752,12 +800,12 @@ void playerCarUpdate(PlayerCar* car) {
         car->wheels[1]->unk_85 = 31;
         car->wheels[2]->unk_85 = 31;
         car->wheels[3]->unk_85 = 31;
-        if (car->unk_297) {
+        if (car->shadowShown) {
             MtxFx43* m = &car->shadow->unk_20;
             MI_CpuCopyFast(&car->matrix, m, sizeof(MtxFx43));
-            fx32 z = (fx32)(((fx64)car->unk_C0 * 0x11fLL + 0x800) >> FX32_SHIFT);
-            fx32 y = (fx32)(((fx64)car->unk_BC * 0x11fLL + 0x800) >> FX32_SHIFT);
-            fx32 x = (fx32)(((fx64)car->unk_B8 * 0x11fLL + 0x800) >> FX32_SHIFT);
+            fx32 z = (fx32)(((fx64)car->shadowDirZ * 0x11fLL + 0x800) >> FX32_SHIFT);
+            fx32 y = (fx32)(((fx64)car->shadowDirY * 0x11fLL + 0x800) >> FX32_SHIFT);
+            fx32 x = (fx32)(((fx64)car->shadowDirX * 0x11fLL + 0x800) >> FX32_SHIFT);
             m->_30 += x;
             m->_31 += y;
             m->_32 += z;
@@ -765,10 +813,10 @@ void playerCarUpdate(PlayerCar* car) {
             car->shadow->unk_10 = shadow;
         }
         if (car->shownLod == 0) {
-            posOf(car->fineSmokeVisuals[0]) = Vec(car->unk_C4[0]._30, car->unk_C4[0]._31 - 0x400, car->unk_C4[0]._32);
-            posOf(car->fineSmokeVisuals[1]) = Vec(car->unk_C4[1]._30, car->unk_C4[1]._31 - 0x400, car->unk_C4[1]._32);
-            posOf(car->fineSmokeVisuals[2]) = Vec(car->unk_C4[2]._30, car->unk_C4[2]._31 - 0x400, car->unk_C4[2]._32);
-            posOf(car->fineSmokeVisuals[3]) = Vec(car->unk_C4[3]._30, car->unk_C4[3]._31 - 0x400, car->unk_C4[3]._32);
+            posOf(car->fineSmokeVisuals[0]) = Vec(car->wheelMatrices[0]._30, car->wheelMatrices[0]._31 - 0x400, car->wheelMatrices[0]._32);
+            posOf(car->fineSmokeVisuals[1]) = Vec(car->wheelMatrices[1]._30, car->wheelMatrices[1]._31 - 0x400, car->wheelMatrices[1]._32);
+            posOf(car->fineSmokeVisuals[2]) = Vec(car->wheelMatrices[2]._30, car->wheelMatrices[2]._31 - 0x400, car->wheelMatrices[2]._32);
+            posOf(car->fineSmokeVisuals[3]) = Vec(car->wheelMatrices[3]._30, car->wheelMatrices[3]._31 - 0x400, car->wheelMatrices[3]._32);
             Vec tmp;
             const Vec* v;
             if (car->unk_2CB) {
@@ -776,32 +824,32 @@ void playerCarUpdate(PlayerCar* car) {
                           FX_Mul(car->matrix._22, data_ov002_0212d138));
                 v = &tmp;
             } else {
-                v = (const Vec*)&car->unk_2D0;
+                v = (const Vec*)&car->lastMoveX;
             }
             Vec vel = *v;
-            BOOL front = car->unk_26C > car->unk_2DC && car->unk_294;
-            BOOL rear = car->unk_298 != 0 || car->unk_270 > car->unk_2E0 || car->unk_270 < -car->unk_2E0 || car->unk_2CB;
-            fineSmokeEmitterUpdate(car->fineSmokes[0], vel, front && car->unk_264[0]);
-            fineSmokeEmitterUpdate(car->fineSmokes[1], vel, front && car->unk_264[1]);
-            fineSmokeEmitterUpdate(car->fineSmokes[2], vel, rear && car->unk_264[2]);
-            fineSmokeEmitterUpdate(car->fineSmokes[3], vel, rear && car->unk_264[3]);
+            BOOL front = car->forwardSpeed > car->frontSmokeSpeed && car->braking;
+            BOOL rear = car->unk_298 != 0 || car->sideSpeed > car->rearSmokeSideSpeed || car->sideSpeed < -car->rearSmokeSideSpeed || car->unk_2CB;
+            fineSmokeEmitterUpdate(car->fineSmokes[0], vel, front && car->wheelContact[0]);
+            fineSmokeEmitterUpdate(car->fineSmokes[1], vel, front && car->wheelContact[1]);
+            fineSmokeEmitterUpdate(car->fineSmokes[2], vel, rear && car->wheelContact[2]);
+            fineSmokeEmitterUpdate(car->fineSmokes[3], vel, rear && car->wheelContact[3]);
             if (car->unk_298 != 0) {
                 car->unk_298--;
             }
         }
         if (car->shownLod == 0) {
-            if (car->unk_2CC) {
+            if (car->wheelsSet) {
                 for (int i = 0; i < 4; i++) {
                     if (car->wheels[i]->unk_10) {
-                        MI_CpuCopyFast(&car->unk_C4[i], &car->wheels[i]->unk_20, sizeof(MtxFx43));
+                        MI_CpuCopyFast(&car->wheelMatrices[i], &car->wheels[i]->unk_20, sizeof(MtxFx43));
                     }
                     if (car->hubs[i] != 0 && car->hubs[i]->unk_10) {
-                        MI_CpuCopyFast(&car->unk_184[i], &car->hubs[i]->unk_20, sizeof(MtxFx43));
+                        MI_CpuCopyFast(&car->hubMatrices[i], &car->hubs[i]->unk_20, sizeof(MtxFx43));
                     }
                 }
-            } else if (!car->unk_268) {
+            } else if (!car->wheelsPlaced) {
                 playerCarPlaceWheels(car);
-                car->unk_268 = 1;
+                car->wheelsPlaced = 1;
             }
             car->wheels[0]->unk_10 = 1;
             car->wheels[1]->unk_10 = 1;
@@ -829,8 +877,8 @@ void playerCarUpdate(PlayerCar* car) {
         car->nameTextVisual->unk_10 = car->body->unk_10;
         car->nameBackingVisual->unk_10 = car->body->unk_10;
     }
-    car->unk_268 = 0;
-    car->unk_2CC = 0;
+    car->wheelsPlaced = 0;
+    car->wheelsSet = 0;
     car->unk_2CB = 0;
 }
 
@@ -869,10 +917,10 @@ void playerCarSetLod(PlayerCar* car, u32 lod, int force) {
     }
     if (lod <= 2) {
         car->shadow->unk_10 = car->visible;
-        car->unk_297 = car->visible;
+        car->shadowShown = car->visible;
     } else {
         car->shadow->unk_10 = 0;
-        car->unk_297 = 0;
+        car->shadowShown = 0;
     }
     if (lod == 4) {
         car->body->unk_10 = 0;
@@ -913,58 +961,58 @@ void playerCarSetVisible(PlayerCar* car, int a) {
 
 void func_ov002_0210c26c(PlayerCar* car, int a) {}
 
-// EVIDENCE: the four wheels' matrices (unk_C4) from matrix, CarParams frontWheel/rearWheel (unk_29C.., unk_2A8..,
-//   x mirrored for the right side) and the spin angle unk_2B4 (MTX_RotX43). Was func_ov002_0210c040.
+// EVIDENCE: the four wheels' matrices (wheelMatrices) from matrix, CarParams frontWheel/rearWheel (frontWheelX.., rearWheelX..,
+//   x mirrored for the right side) and the spin angle wheelAngle (MTX_RotX43). Was func_ov002_0210c040.
 void playerCarPlaceWheels(PlayerCar* car) {
-    while (car->unk_2B4 > 0x6488) {
-        car->unk_2B4 -= 0x6488;
+    while (car->wheelAngle > 0x6488) {
+        car->wheelAngle -= 0x6488;
     }
-    fx32 a = car->unk_2B4;
+    fx32 a = car->wheelAngle;
     MtxFx43 rot;
     MTX_RotX43(&rot, FX_SinIdx(Unk_radToIdx(a)), FX_CosIdx(Unk_radToIdx(a)));
     MtxFx43 m;
     MI_CpuCopyFast(&rot, &m, sizeof(MtxFx43));
     MTX_Concat43(&m, &car->matrix, &m);
-    m._30 = car->unk_29C;
-    m._31 = car->unk_2A0;
-    m._32 = car->unk_2A4;
+    m._30 = car->frontWheelX;
+    m._31 = car->frontWheelY;
+    m._32 = car->frontWheelZ;
     MTX_MultVec43((VecFx32*)m.m[3], &car->matrix, (VecFx32*)m.m[3]);
-    MI_CpuCopyFast(&m, &car->unk_C4[0], sizeof(MtxFx43));
-    m._30 = car->unk_29C;
-    m._31 = car->unk_2A0;
-    m._32 = car->unk_2A4;
+    MI_CpuCopyFast(&m, &car->wheelMatrices[0], sizeof(MtxFx43));
+    m._30 = car->frontWheelX;
+    m._31 = car->frontWheelY;
+    m._32 = car->frontWheelZ;
     m._30 = -m._30;
     MTX_MultVec43((VecFx32*)m.m[3], &car->matrix, (VecFx32*)m.m[3]);
-    MI_CpuCopyFast(&m, &car->unk_C4[1], sizeof(MtxFx43));
-    m._30 = car->unk_2A8;
-    m._31 = car->unk_2AC;
-    m._32 = car->unk_2B0;
+    MI_CpuCopyFast(&m, &car->wheelMatrices[1], sizeof(MtxFx43));
+    m._30 = car->rearWheelX;
+    m._31 = car->rearWheelY;
+    m._32 = car->rearWheelZ;
     MTX_MultVec43((VecFx32*)m.m[3], &car->matrix, (VecFx32*)m.m[3]);
-    MI_CpuCopyFast(&m, &car->unk_C4[2], sizeof(MtxFx43));
-    m._30 = car->unk_2A8;
-    m._31 = car->unk_2AC;
-    m._32 = car->unk_2B0;
+    MI_CpuCopyFast(&m, &car->wheelMatrices[2], sizeof(MtxFx43));
+    m._30 = car->rearWheelX;
+    m._31 = car->rearWheelY;
+    m._32 = car->rearWheelZ;
     m._30 = -m._30;
     MTX_MultVec43((VecFx32*)m.m[3], &car->matrix, (VecFx32*)m.m[3]);
-    MI_CpuCopyFast(&m, &car->unk_C4[3], sizeof(MtxFx43));
+    MI_CpuCopyFast(&m, &car->wheelMatrices[3], sizeof(MtxFx43));
 }
 
 void PlayerCarView::setHubMatrix(int i, const MtxFx43* m) {
     if (i >= 4) {
         return;
     }
-    MI_CpuCopyFast(m, &unk_184[i], sizeof(MtxFx43));
+    MI_CpuCopyFast(m, &hubMatrices[i], sizeof(MtxFx43));
 }
 
 void PlayerCarView::setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v) {
     if (i >= 4) {
         return;
     }
-    MI_CpuCopyFast(m, &unk_C4[i], sizeof(MtxFx43));
-    unk_264[i] = contact;
-    unk_254[i] = surface;
-    unk_244[i] = v;
-    unk_2CC = 1;
+    MI_CpuCopyFast(m, &wheelMatrices[i], sizeof(MtxFx43));
+    wheelContact[i] = contact;
+    wheelSurface[i] = surface;
+    wheelCompression[i] = v;
+    wheelsSet = 1;
 }
 
 // EVIDENCE: sets the car's models to skin variant ("Cars/<env>/<variant>/lod1..3", the wheel hubs "fl".."rr" in the

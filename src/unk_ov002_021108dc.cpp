@@ -48,7 +48,7 @@ struct VehicleConfig {
 
 // The cars (src/unk_020aa35c.cpp).
 struct PlayerCarList {
-    // REVISIT: its parameters are ints in src/unk_020aa35c.cpp; they are the player, its name and unk_08.
+    // REVISIT: its parameters are ints in src/unk_020aa35c.cpp; they are the player, its name and carModel.
     PlayerCar* createCar(int a, int b, int c);
 };
 
@@ -83,7 +83,7 @@ void triggerListResetPoint(TriggerList* p, s32 a, VecFx32* pos);
 // ---- the unit ----
 
 Player::Player(s32 a) {
-    unk_08 = 0;
+    carModel = 0;
     car = 0;
     index = a;
     unk_54 = 0;
@@ -95,8 +95,8 @@ Player::Player(s32 a) {
     speed = 0;
     unk_A4 = 0;
     finishTime = 0;
-    unk_AC = 1;
-    unk_AD = 0;
+    active = 1;
+    done = 0;
     topGearSpeed = 0;
     unk_0C[0] = 0;
     MTX_Identity43(&matrix);
@@ -108,7 +108,7 @@ Player::~Player() {
 
 void Player::setVehicle(const Unk_020069b8& name, s32 b) {
     vehicleName = name;
-    unk_08 = b;
+    carModel = b;
 }
 
 void Player::func_ov002_02110d34(const char* name) {
@@ -116,15 +116,15 @@ void Player::func_ov002_02110d34(const char* name) {
 }
 
 void Player::load() {
-    car = playerCarList->createCar((int)this, (int)&vehicleName, unk_08);
+    car = playerCarList->createCar((int)this, (int)&vehicleName, carModel);
     const CarParams* c = vehicleConfig->getCarParams(vehicleName);
     s32 top = c->numGears - 1;
     topGearSpeed = c->gearSpeed[top];
     MI_CpuCopyFast(&trackScene->startMatrix, &matrix, sizeof(MtxFx43));
     PlayerCar* car = this->car;
     if (car) {
-        car->unk_2D0 = POS(matrix) - POS(car->unk_088);
-        MI_CpuCopyFast(&matrix, &car->unk_088, sizeof(MtxFx43));
+        car->lastMove = POS(matrix) - POS(car->matrix);
+        MI_CpuCopyFast(&matrix, &car->matrix, sizeof(MtxFx43));
     }
     triggerListResetPoint(triggerList, index, (VecFx32*)matrix.m[3]);
 }
@@ -134,7 +134,7 @@ void Player::unload() {
 }
 
 void Player::setActive(u8 a) {
-    unk_AC = a;
+    active = a;
     playerCarSetVisible(car, a);
 }
 
@@ -142,8 +142,8 @@ void Player::setActive(u8 a) {
 void Player::placeCar(const MtxFx43* m) {
     PlayerCar* car = this->car;
     if (car) {
-        car->unk_2D0 = POS(*m) - POS(car->unk_088);
-        MI_CpuCopyFast(m, &car->unk_088, sizeof(MtxFx43));
+        car->lastMove = POS(*m) - POS(car->matrix);
+        MI_CpuCopyFast(m, &car->matrix, sizeof(MtxFx43));
     }
 }
 
@@ -151,8 +151,8 @@ void Player::placeAtStart() {
     MI_CpuCopyFast(&trackScene->startMatrix, &matrix, sizeof(MtxFx43));
     PlayerCar* car = this->car;
     if (car) {
-        car->unk_2D0 = POS(matrix) - POS(car->unk_088);
-        MI_CpuCopyFast(&matrix, &car->unk_088, sizeof(MtxFx43));
+        car->lastMove = POS(matrix) - POS(car->matrix);
+        MI_CpuCopyFast(&matrix, &car->matrix, sizeof(MtxFx43));
     }
     velocity.x = 0;
     velocity.y = 0;
@@ -170,13 +170,13 @@ void Player::reset() {
     velocity.z = 0;
     speed = 0;
     unk_A4 = 0;
-    unk_AC = 1;
+    active = 1;
     MTX_Identity43(&matrix);
     MI_CpuCopyFast(&trackScene->startMatrix, &matrix, sizeof(MtxFx43));
     PlayerCar* car = this->car;
     if (car) {
-        car->unk_2D0 = POS(matrix) - POS(car->unk_088);
-        MI_CpuCopyFast(&matrix, &car->unk_088, sizeof(MtxFx43));
+        car->lastMove = POS(matrix) - POS(car->matrix);
+        MI_CpuCopyFast(&matrix, &car->matrix, sizeof(MtxFx43));
     }
     triggerListResetPoint(triggerList, index, (VecFx32*)matrix.m[3]);
 }
@@ -186,10 +186,10 @@ void Player::update(int a) {
     if (!car) {
         return;
     }
-    if (!unk_AC) {
+    if (!active) {
         return;
     }
-    MtxFx43* m = &car->unk_088;
+    MtxFx43* m = &car->matrix;
     velocity = (POS(*m) - POS(matrix)) * refreshRate;
     speed = VEC_Mag(&velocity);
     MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
@@ -209,10 +209,10 @@ void Player::vf13() {
 
 // REVISIT: C linkage for the main module's files, which call it by this name (src/unk_0203ff90.cpp,
 // src/unk_01fffa74.cpp, src/unk_0209e1e4.cpp); it is probably a member function.
-// EVIDENCE: returns &car->unk_088, the car's matrix (placeCar and load write it); updateRace passes it to the camera.
+// EVIDENCE: returns &car->matrix, the car's matrix (placeCar and load write it); updateRace passes it to the camera.
 //   Was func_ov002_021108fc.
 extern "C" MtxFx43* getPlayerCarMatrix(Player* p) {
-    return &p->car->unk_088;
+    return &p->car->matrix;
 }
 
 void Player::vf14() {

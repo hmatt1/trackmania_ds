@@ -171,7 +171,7 @@ void NetworkPanel::create(s32 count, u8 points, s32 limit) {
         bestTimers[i].createSprites(pos, 1, 0, 0, 0, 1);
         bestTimers[i].setDashes(1);
         nameTexts[i] = makeText(fonts, networkGame->getPlayerName(i)->unk_00, namePos.x, namePos.y, 0, 0, 0, 0xfc000);
-        nameTexts[i]->setPaletteOffset(i == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
+        nameTexts[i]->setPaletteOffset(i == playerManagerGetLocalPlayer(playerManager)->index ? (u8)4 : (u8)0);
         bottomTree->addNode(toNodePtr(nameTexts[i].ptr));
         pos.y += step;
         namePos.y += step;

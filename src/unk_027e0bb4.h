@@ -7,12 +7,13 @@
 
 #include <vector>
 
+// A view of overlay 2's PlayerCar (src/unk_ov002_0210bdfc.cpp), the player's car.
 struct Unk_027e0bb4_4C {
     u8 unk_000[0x28c];
-    s32 unk_28C;
+    s32 wheelStep;  // See src/unk_ov002_0210bdfc.cpp. Was unk_28C.
     u8 unk_290[4];
-    u8 unk_294;
-    u8 unk_295;
+    u8 braking;  // See src/unk_ov002_0210bdfc.cpp. Was unk_294.
+    u8 reversing;  // See src/unk_ov002_0210bdfc.cpp. Was unk_295.
 };
 
 struct Unk_027e0bb4_D4 {
@@ -38,18 +39,18 @@ struct PlayerView {
     virtual void update();
     virtual void setFinishTime(s32 a);
     u8 unk_04[4];
-    s32 unk_08;
+    s32 carModel;  // See src/unk_ov002_02110e00.h. Was unk_08.
     u8 unk_0C[0x40];
-    Unk_027e0bb4_4C* unk_4C;
-    s32 unk_50;
+    Unk_027e0bb4_4C* car;  // See src/unk_ov002_02110e00.h. Was unk_4C.
+    s32 index;  // See src/unk_ov002_02110e00.h. Was unk_50.
     u8 unk_54[4];
     u32 unk_58;
     u8 unk_5C[0x44];
-    s32 unk_A0;  // fx32; src/unk_020b1454.cpp shows it times 3.6
+    s32 speed;  // fx32; src/unk_020b1454.cpp shows it times 3.6. See src/unk_ov002_02110e00.h. Was unk_A0.
     u8 unk_A4[4];
-    s32 unk_A8;
-    u8 unk_AC;
-    u8 unk_AD;
+    s32 finishTime;  // See src/unk_ov002_02110e00.h. Was unk_A8.
+    u8 active;  // See src/unk_ov002_02110e00.h. Was unk_AC.
+    u8 done;  // See src/unk_ov002_02110e00.h. Was unk_AD.
     u8 unk_AE[6];
     void* unk_B4;
     u8 unk_B8[0x1c];

@@ -36,10 +36,10 @@ struct RecordingManager {
 // REVISIT: the player's car is PlayerCar (a view) in the base class's header; cast to this here.
 struct PlayerCarView {
     u8 unk_000[0x84];
-    s32 unk_084;
+    s32 shownLod;  // See src/unk_ov002_0210bdfc.cpp. Was unk_084.
     u8 unk_088[0x2b4 - 0x88];
-    s32 unk_2B4;
-    fx32 unk_2B8;
+    s32 wheelAngle;  // See src/unk_ov002_0210bdfc.cpp. Was unk_2B4.
+    fx32 bodyRoll;  // See src/unk_ov002_0210bdfc.cpp. Was unk_2B8.
     void setWheel(int i, const MtxFx43* m, u8 contact, s32 surface, s32 v);
     void setHubMatrix(int i, const MtxFx43* m);
 };
@@ -139,8 +139,8 @@ void GhostPlayer::update(int a) {
         recording.ptr->stepFrame();
         const MtxFx43* m = Unk_0209f3d8_getMtx(recording.ptr);
         placeCar(m);
-        CAR(car)->unk_2B8 = recording.ptr->unk_80;
-        if (CAR(car)->unk_084 == 0) {
+        CAR(car)->bodyRoll = recording.ptr->unk_80;
+        if (CAR(car)->shownLod == 0) {
             MtxFx43 tilt;
             MtxFx43 steer;
             MtxFx43 t;
@@ -203,7 +203,7 @@ void GhostPlayer::update(int a) {
         }
     }
     Player::update(a);
-    CAR(car)->unk_2B4 = 0;
+    CAR(car)->wheelAngle = 0;
 }
 
 void GhostPlayer::vf14() {

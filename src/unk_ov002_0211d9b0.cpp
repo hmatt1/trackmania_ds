@@ -118,7 +118,7 @@ struct RaceSetup {
 
 struct Unk_027e0bac_Player {
     u8 unk_00[0xB4];
-    CarPhysics* unk_B4;
+    CarPhysics* physics;  // See src/unk_ov002_02111758.cpp (LocalPlayer). Was unk_B4.
 };
 
 // EVIDENCE: owns one CameraController of each kind (indexed by kind), updates them each frame with the car's matrix
@@ -376,7 +376,7 @@ void cameraManagerHandleSwitchButton(CameraManager* self) {
     }
     if (cameraSwitchCycle[prev] == 0) {
         CameraController** cams = &self->cameras[0];
-        CarPhysics* car = ((Unk_027e0bac_Player*)playerManagerGetLocalPlayer(playerManager))->unk_B4;
+        CarPhysics* car = ((Unk_027e0bac_Player*)playerManagerGetLocalPlayer(playerManager))->physics;
         car->setMatrix(cams[0]->getMatrix(), FALSE);
     }
 

@@ -305,17 +305,17 @@ void NetworkGame::sendStates(u32 n) {
         msg.unk_04.unk_04 = pos.y;
         msg.unk_04.unk_08 = pos.z;
         msg.unk_04.unk_18 = frameCount & 0xff;
-        msg.unk_04.unk_18 |= p->unk_AD ? 0x10000 : 0;
+        msg.unk_04.unk_18 |= p->done ? 0x10000 : 0;
         msg.unk_04.unk_18 |= unk_C2 ? 0x800000 : 0;
-        msg.unk_04.unk_18 |= p->unk_4C->unk_294 ? 0x8000000 : 0;
-        msg.unk_04.unk_18 |= p->unk_4C->unk_295 ? 0x10000000 : 0;
+        msg.unk_04.unk_18 |= p->car->braking ? 0x8000000 : 0;
+        msg.unk_04.unk_18 |= p->car->reversing ? 0x10000000 : 0;
         if (paused) {
             msg.unk_04.unk_18 |= 0x40000;
         }
-        u32 s = p->unk_A8 >> 5;
+        u32 s = p->finishTime >> 5;
         msg.unk_04.unk_18 |= (s & 0x10000) << 1;
         msg.unk_04.unk_1C = s;
-        s32 v = p->unk_4C->unk_28C;
+        s32 v = p->car->wheelStep;
         if (v > 0x3ff) {
             v = 0x3ff;
         }
@@ -374,15 +374,15 @@ void NetworkGame::storePlayerState(u32 i, PlayerView* p) {
     playerStates[i].unk_04 = pos.y;
     playerStates[i].unk_08 = pos.z;
     playerStates[i].unk_18 = frameCount & 0xff;
-    playerStates[i].unk_18 |= p->unk_AD ? 0x10000 : 0;
+    playerStates[i].unk_18 |= p->done ? 0x10000 : 0;
     playerStates[i].unk_18 |= unk_C2 ? 0x800000 : 0;
     playerStates[i].unk_18 |= (p->unk_58 & 7) << 24;
-    playerStates[i].unk_18 |= p->unk_4C->unk_294 ? 0x8000000 : 0;
-    playerStates[i].unk_18 |= p->unk_4C->unk_295 ? 0x10000000 : 0;
-    u32 s = p->unk_A8 >> 5;
+    playerStates[i].unk_18 |= p->car->braking ? 0x8000000 : 0;
+    playerStates[i].unk_18 |= p->car->reversing ? 0x10000000 : 0;
+    u32 s = p->finishTime >> 5;
     playerStates[i].unk_18 |= (s & 0x10000) << 1;
     playerStates[i].unk_1C = s;
-    s32 v = p->unk_4C->unk_28C;
+    s32 v = p->car->wheelStep;
     if (v > 0x3ff) {
         v = 0x3ff;
     }
@@ -578,18 +578,18 @@ void NetworkGame::checkPlayersDone() {
     PlayerManager* players = playerManager;
     allDone = 1;
     for (int i = 0; i < 4; i++) {
-        if ((playerMask & (1 << i)) && players->players[i]->unk_AD == 0) {
+        if ((playerMask & (1 << i)) && players->players[i]->done == 0) {
             allDone = 0;
         }
     }
     if (localPlayer == 0) {
         allFinished = 0;
-        if (players->players[0]->unk_A8 == 0) {
+        if (players->players[0]->finishTime == 0) {
             return;
         }
         u32 mask = networkLink->getPlayerMask();
         for (int i = 1; i < 4; i++) {
-            if (((remotePlayerMask >> i) & 1) && ((mask >> i) & 1) && players->players[i]->unk_A8 == 0) {
+            if (((remotePlayerMask >> i) & 1) && ((mask >> i) & 1) && players->players[i]->finishTime == 0) {
                 return;
             }
         }

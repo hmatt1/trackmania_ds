@@ -68,8 +68,8 @@ struct SoundEffectNames {
 
 struct Unk_ov002_02119484_CarData {
     u8 unk_000[0x284];
-    fx32 unk_284;  // rpm
-    s32 unk_288;   // gear
+    fx32 rpm;  // See src/unk_ov002_0210bdfc.cpp (PlayerCar). Was unk_284.
+    s32 gear;  // See src/unk_ov002_0210bdfc.cpp (PlayerCar). Was unk_288.
 };
 
 // A player (src/unk_027e0bb4.h).
@@ -77,12 +77,12 @@ struct Unk_ov002_02119484_Player {
     void* vtable;
     Unk_020069b8 vehicleName;  // EVIDENCE: Player::vehicleName; carAudioLoad passes it to carAudioLoadParams. Was unk_04.
     u8 unk_08[0x4c - 0x08];
-    Unk_ov002_02119484_CarData* car;  // EVIDENCE: Player::car (its rpm and gear at 0x284/0x288). Was unk_4C.
+    Unk_ov002_02119484_CarData* car;  // EVIDENCE: Player::car (its rpm and gear at 0x284/0x288: PlayerCar::rpm, gear). Was unk_4C.
     u32 index;  // EVIDENCE: Player::index. Was unk_50.
     u8 unk_54[0xa0 - 0x54];
     fx32 speed;  // EVIDENCE: Player::speed. Was unk_A0.
     u8 unk_A4[0xac - 0xa4];
-    u8 unk_AC;
+    u8 active;  // See src/unk_ov002_02110e00.h. Was unk_AC.
 };
 
 // The players (src/unk_ov002_0211fa40.cpp's PlayerManager); only its players vector.
@@ -589,7 +589,7 @@ void carAudioUpdate(Self* self, const MtxFx43* mtx) {
     Car* e = &self->cars[0];
     for (u32 i = 0; i < n; i++) {
         u32 idx = dist[i].second;
-        if (ownIndex != idx && players->players[idx]->unk_AC) {
+        if (ownIndex != idx && players->players[idx]->active) {
             (e++)->playerIndex = idx;
             count++;
         }
@@ -759,8 +759,8 @@ void carAudioUpdateSkids(Self* self, BOOL a, BOOL b, BOOL c) {
 //   gearSpeed. Was func_ov002_02117b60.
 void carAudioUpdateRpm(Self* self, Unk_ov002_02119484_Player* p, BOOL own, Car* e) {
     if (own) {
-        e->rpm = p->car->unk_284 >> FX32_SHIFT;
-        e->gear = p->car->unk_288;
+        e->rpm = p->car->rpm >> FX32_SHIFT;
+        e->gear = p->car->gear;
         return;
     }
     fx32 s = e->unk_1C.unk_40 + FX_Mul(p->speed - e->unk_1C.unk_40, 41);
@@ -964,7 +964,7 @@ void carAudioPlay(Self* self, const VecFx32* pos, Voice* v, u8 loop) {
     snd->setVolume(v->h[0], v->vol);
 }
 
-// EVIDENCE: plays collision voice r (LocalPlayer::update picks it at random when CarPhysics unk_30C is set),
+// EVIDENCE: plays collision voice r (LocalPlayer::update picks it at random when CarPhysics collided is set),
 //   louder with the speed and the angle; the voices are the "COLLISION_*" sounds. Was
 //   carAudioPlayCollision.
 void carAudioPlayCollision(Self* self, s32 r, const VecFx32* v, fx32 speed, fx32 dot) {

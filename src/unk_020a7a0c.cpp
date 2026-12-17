@@ -193,7 +193,7 @@ void NetworkRace::enter(int arg) {
         Hud(raceHud)->create(playerManager->players.size(), pointsMode, pointsMode ? pointsLimit : timeLeft);
         if (pointsMode) {
             PlayerView* e = playerManagerGetLocalPlayer(playerManager);
-            Hud(raceHud)->setScore(s->points[e->unk_50]);
+            Hud(raceHud)->setScore(s->points[e->index]);
         }
     }
     application->unk_44 = 1;
@@ -304,7 +304,7 @@ void NetworkRace::update(int arg) {
         if (!unk_60) {
             e->vf6();
             e->setFinishTime(race->raceTime & ~31);
-            Counter(race)->setTime(e->unk_A8);
+            Counter(race)->setTime(e->finishTime);
             raceHudOnFinish(race);
             raceHudSetMenuOpen(race, 1, 0, 1);
             Hud(race)->setFinished(1);
@@ -314,7 +314,7 @@ void NetworkRace::update(int arg) {
             unk_60 = 1;
             unk_5B = 1;
             if (pointsMode) {
-                e->unk_AD = 1;
+                e->done = 1;
                 unk_5F = 1;
                 unk_59 = 0;
             }
@@ -322,7 +322,7 @@ void NetworkRace::update(int arg) {
     }
     BOOL changed = FALSE;
     for (int i = 0; i < (int)playerManager->players.size(); i++) {
-        s32 t = playerManager->players[i]->unk_A8;
+        s32 t = playerManager->players[i]->finishTime;
         if (t != 0 && t < s->maxRaceTime()) {
             if (t < Hud(race)->getBestTime(i) || Hud(race)->getBestTime(i) == 0) {
                 changed = TRUE;
@@ -342,7 +342,7 @@ void NetworkRace::update(int arg) {
         Hud(race)->setEndCountdown(endCountdown);
         if (endCountdown < 0x1000) {
             endCountdown = 0;
-            if (!playerManagerGetLocalPlayer(playerManager)->unk_AD) {
+            if (!playerManagerGetLocalPlayer(playerManager)->done) {
                 retire();
             }
         }
@@ -368,7 +368,7 @@ void NetworkRace::retire() {
     SoundStop();
     PlayerView* e = playerManagerGetLocalPlayer(playerManager);
     e->vf6();
-    e->unk_AD = 1;
+    e->done = 1;
     e->setFinishTime(0x7fffffff);
     raceTrack->pauseAllowed = 0;
     unk_5F = 1;

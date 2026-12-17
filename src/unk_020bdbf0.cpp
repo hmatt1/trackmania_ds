@@ -1471,7 +1471,7 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         } else {
             nameTexts[k] = makeText(m, g->getPlayerName(player)->unk_00, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
         }
-        nameTexts[k].ptr->setPaletteOffset(player == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
+        nameTexts[k].ptr->setPaletteOffset(player == playerManagerGetLocalPlayer(playerManager)->index ? (u8)4 : (u8)0);
         b.ptr->addNode(toNodePtr(nameTexts[k].ptr));
         pos.y += step;
         ys.x += step;
@@ -1487,7 +1487,7 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     rec->addPlayTime(raceSetup->mode, raceHud->raceTime);
     PlayerView* me = playerManagerGetLocalPlayer(playerManager);
     s32 w = v[0].player;
-    if (w == me->unk_50) {
+    if (w == me->index) {
         rec->countRaceWon();
     } else {
         rec->countRaceLost();

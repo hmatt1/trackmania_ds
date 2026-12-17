@@ -3,7 +3,7 @@
 // small ones in src/unk_020a0350.cpp; update calls the physics steps in turn once a frame.
 //
 // What the code shows: matrix is the body's matrix (four rows; update makes one of the first three rows again from
-// the other two, a different one each frame, and copies the matrix to prevMatrix); wheelHits and unk_1B4 are two
+// the other two, a different one each frame, and copies the matrix to prevMatrix); wheelHits and bodyHits are two
 // arrays of eight lists of src/unk_0205d438.h's hits; wheels holds four CarWheel (update calls each one's
 // clampCompression twice); random is a random number generator (src/unk_0205d1ac.h); vehicleName the id it was made
 // with, isDesert set when that id is "desert", isRally when it is "rally".
@@ -148,11 +148,17 @@ struct Unk_020a58ac_00 {
 struct CarWheel {
     u8 touching;  // EVIDENCE: setWheelContact sets it when the ray's hit is closer than the rest length. Was unk_00.
     FxVec3 contactNormal;  // EVIDENCE: setWheelContact copies the hit's normal. Was unk_04.
-    FxVec3 unk_10;  // the wheel's place for the model (frontWheel/rearWheel; getVisualPosition)
-    FxVec3 unk_1C;  // the wheel's place for the ray and the force (castWheelRay, applySuspension)
+    // EVIDENCE: the wheel's place for the model: frontWheel/rearWheel (createWheels); getVisualPosition starts from
+    //   it. Was unk_10.
+    FxVec3 visualPos;
+    // EVIDENCE: the wheel's place for the ray and the force: frontWheelPhysicsPos/rearWheelPhysicsPos
+    //   (createWheels); getPhysicsPosition starts from it (castWheelRay, applySuspension). Was unk_1C.
+    FxVec3 physicsPos;
     s32 compression;  // EVIDENCE: 0x1800 less the hit's distance (setWheelContact); applySuspension pushes by it.
                       //   Was unk_28.
-    s32 unk_2C;
+    // EVIDENCE: the same depth before clampCompression (setWheelContact stores it to both, then clamps compression).
+    //   Was unk_2C.
+    s32 rawCompression;
     s32 travel;  // EVIDENCE: CarParams::wheelTravelPhys; clampCompression keeps compression within +-travel / 2.
                  //   Was unk_30.
     s32 radius;  // EVIDENCE: CarParams::frontRadius / rearRadius (createWheels); spin divides the move by it.
@@ -168,7 +174,7 @@ struct CarWheel {
     ~CarWheel();
     void reset();
     void spin(fx32 speed);
-    // EVIDENCE: unk_1C (the wheel's place for the ray and the force) through the car's matrix m: castWheelRay's start
+    // EVIDENCE: physicsPos (the wheel's place for the ray and the force) through the car's matrix m: castWheelRay's start
     //   point, applySuspension's lever arm; the counterpart of getVisualPosition. Was func_01fff308.
     FxVec3 getPhysicsPosition(const RowMtx43& m);
     s32 getVisualCompression();  // compression kept between visualTravelMin and visualTravelMax
@@ -181,12 +187,14 @@ struct CarWheel {
 //   Unk_020a58ac_304.
 struct PlayerCarView {
     u8 unk_00[0x27c];
-    fx32 unk_27C;  // 0x020a17c0 raises the corners' segments by half of it
+    // EVIDENCE: the body model's height (see src/unk_ov002_0210bdfc.cpp); updateContacts raises the corners'
+    //   segments by half of it. Was unk_27C.
+    fx32 modelSizeY;
     u8 unk_280[0x28c - 0x280];
-    fx32 unk_28C;
-    fx32 unk_290;
+    fx32 wheelStep;  // EVIDENCE: see src/unk_ov002_0210bdfc.cpp; updateWheels: the wheels' turn this frame. Was unk_28C.
+    fx32 steering;  // EVIDENCE: see src/unk_ov002_0210bdfc.cpp; updateWheels: CarPhysics::steering. Was unk_290.
     u8 unk_294[0x2b8 - 0x294];
-    fx32 unk_2B8;  // 0x020a35c0 gives it the tilt bodyRoll
+    fx32 bodyRoll;  // EVIDENCE: see src/unk_ov002_0210bdfc.cpp; applySuspension: CarPhysics::bodyRoll. Was unk_2B8.
 
     // EVIDENCE: wheel i's matrix (with its roll), whether it touches, its surface and visual compression, kept
     //   by PlayerCar for wheels[i] (CarPhysics::updateWheels). Was func_0210bfb8.
@@ -264,8 +272,11 @@ struct CarPhysics {
     // EVIDENCE: loadCarParams copies CarParams::frontWheel (left side; the right one is x negated). Was unk_098.
     FxVec3 frontWheel;
     FxVec3 rearWheel;  // EVIDENCE: loadCarParams copies CarParams::rearWheel. Was unk_0A4.
-    FxVec3 unk_0B0;
-    FxVec3 unk_0BC;
+    // EVIDENCE: loadCarParams copies frontWheel; createWheels gives it to the front wheels as their physicsPos (the
+    //   ray's and the force's place; frontWheel is their visualPos). Was unk_0B0.
+    FxVec3 frontWheelPhysicsPos;
+    // EVIDENCE: the same for the rear wheels (rearWheel). Was unk_0BC.
+    FxVec3 rearWheelPhysicsPos;
     s32 wheelTravelPhys;  // EVIDENCE: loadCarParams copies CarParams::wheelTravelPhys. Was unk_0C8.
     s32 wheelTravelVisualMin;  // EVIDENCE: loadCarParams copies CarParams::wheelTravelVisualMin. Was unk_0CC.
     s32 wheelTravelVisualMax;  // EVIDENCE: loadCarParams copies CarParams::wheelTravelVisualMax. Was unk_0D0.
@@ -276,28 +287,41 @@ struct CarPhysics {
     u8 onGround;
     u8 allWheelsOnGround;  // EVIDENCE: all four wheels touch (updateContacts). Was unk_105.
     u8 wheelOnGround[4];  // EVIDENCE: each wheel's setWheelContact result (updateContacts). Was unk_106.
-    s32 unk_10C;
-    s32 unk_110;
-    s32 unk_114;
-    u8 unk_118;
-    s32 unk_11C;
-    s32 unk_120;
-    s32 unk_124;
-    s32 unk_128;
-    s32 unk_12C;
-    s32 unk_130;
-    s32 unk_134;
-    s32 unk_138;
-    s32 unk_13C;
-    s32 unk_140;
-    s32 unk_144;
-    s32 unk_148;
-    s32 unk_14C;
-    s32 unk_150;
+    // EVIDENCE: collisionPushX..Z: collideCorner adds the hit's normal (flattened, times its depth); steerAndMove moves
+    //   the car by velocity plus it; it decays (applyFrictionAndGravity). Was unk_10C.
+    s32 collisionPushX;
+    s32 collisionPushY;  // EVIDENCE: see collisionPushX. Was unk_110.
+    s32 collisionPushZ;  // EVIDENCE: see collisionPushX. Was unk_114.
+    u8 unk_118;  // NOTE: cleared by updateContacts, never set here; while set applySuspension keeps unk_11C at 0
+    s32 unk_11C;  // NOTE: grows by 0x44 (1/60 s) a frame unless unk_118; the unk_28C sum runs while it is < 0x19a
+    // EVIDENCE: collisionImpulseX..Z: collideCorner adds each corner's impulse along the hit's normal (over the mass);
+    //   updateContacts adds their average to velocity. Was unk_120.
+    s32 collisionImpulseX;
+    s32 collisionImpulseY;  // EVIDENCE: see collisionImpulseX. Was unk_124.
+    s32 collisionImpulseZ;  // EVIDENCE: see collisionImpulseX. Was unk_128.
+    // EVIDENCE: collisionSpinX..Z: collideCorner adds a spin after 8 frames in the air; updateContacts adds the average
+    //   to angularVelocity. Was unk_12C.
+    s32 collisionSpinX;
+    s32 collisionSpinY;  // EVIDENCE: see collisionSpinX. Was unk_130.
+    s32 collisionSpinZ;  // EVIDENCE: see collisionSpinX. Was unk_134.
+    // EVIDENCE: the corners that hit this frame (collideCorner counts them; updateContacts divides by it).
+    //   Was unk_138.
+    s32 collisionCount;
+    // EVIDENCE: collisionNormalX..Z: the sum of the hits' normals (collideCorner), averaged by updateContacts, which
+    //   takes velocity's part along it out; LocalPlayer::update's collision sound uses it. Was unk_13C.
+    s32 collisionNormalX;
+    s32 collisionNormalY;  // EVIDENCE: see collisionNormalX. Was unk_140.
+    s32 collisionNormalZ;  // EVIDENCE: see collisionNormalX. Was unk_144.
+    // EVIDENCE: collisionPointX..Z: the last corner hit's point (collideCorner); LocalPlayer::update places the
+    //   collision sound by it. Was unk_148.
+    s32 collisionPointX;
+    s32 collisionPointY;  // EVIDENCE: see collisionPointX. Was unk_14C.
+    s32 collisionPointZ;  // EVIDENCE: see collisionPointX. Was unk_150.
     std::vector<CollisionHit> wheelHits[8];  // EVIDENCE: each wheel's ray hits (castWheelRay). Was unk_154.
-    // NOTE: hit lists: [0..3] the chassis corners' segments (castCornerSegment, collideCorner), [4] the ray up while
-    //   upside down, [5] the ray down on loop surfaces (updateContacts); 6 and 7 unused here.
-    std::vector<CollisionHit> unk_1B4[8];
+    // EVIDENCE: the body's (not the wheels') segment hits: [0..3] the chassis corners' segments (castCornerSegment,
+    //   collideCorner), [4] the ray up while upside down, [5] the ray down on loop surfaces (updateContacts); 6 and 7
+    //   unused here. Was unk_1B4.
+    std::vector<CollisionHit> bodyHits[8];
     u8 landed;  // EVIDENCE: onGround now and not last frame (updateContacts). Was unk_214.
     fx32 invFrontRadius;  // EVIDENCE: 1 / frontRadius (init). Was unk_218.
     fx32 invRearRadius;  // EVIDENCE: 1 / rearRadius (init). Was unk_21C.
@@ -309,8 +333,10 @@ struct CarPhysics {
     s32 velocityZ;  // EVIDENCE: see velocityX. Was unk_230.
     s32 speedMagnitude;  // EVIDENCE: |velocity| (steerAndMove). Was unk_234.
     s32 topSpeed;  // EVIDENCE: Gearbox::getTopSpeed (rpmMax times the top gear's ratio). Was unk_238.
-    s32 unk_23C;  // NOTE: grows by forwardSpeed * invFrontRadius / 60 (applyDriveForce): the front wheels' turn?
-    s32 unk_240;  // NOTE: the same with invRearRadius
+    // EVIDENCE: grows by forwardSpeed * invFrontRadius / 60 (applyDriveForce): the distance over the radius, the
+    //   front wheels' turn (not wrapped; nothing here reads it). Was unk_23C.
+    s32 frontWheelAngle;
+    s32 rearWheelAngle;  // EVIDENCE: the same with invRearRadius. Was unk_240.
     std::vector<CarWheel*> wheels;  // EVIDENCE: the four CarWheel (createWheels). Was unk_244.
     // EVIDENCE: follows steerInput at steerRate, or as a spring (steerSpring, steerFriction); -1..1. Was unk_250.
     s32 steering;
@@ -328,8 +354,10 @@ struct CarPhysics {
     s32 time;  // EVIDENCE: += 0x44 (1/60 s) per update. Was unk_274.
     s32 unk_278;
     u8 unk_27C;
-    s32 unk_280;
-    s32 unk_284;
+    s32 lastUprightTime;  // EVIDENCE: time while matrix row 1 points up (applySuspension). Was unk_280.
+    s32 unk_284;  // NOTE: time while 0, 3 or 4 wheels touch (applySuspension); nothing here reads it
+    // NOTE: unk_288..unk_294: applySuspension sums the position's change into unk_28C..unk_294 for up to 0x119a
+    //   (unk_288 counts the time) while unk_11C < 0x19a, else clears them; nothing here reads them.
     s32 unk_288;
     s32 unk_28C;
     s32 unk_290;
@@ -338,7 +366,7 @@ struct CarPhysics {
     RowMtx43 prevMatrix;
     s32 steerRate;  // EVIDENCE: loadCarParams copies CarParams::steerRate. Was unk_2C8.
     MersenneTwister random;  // EVIDENCE: a random number generator (src/unk_0205d1ac.h), seeded with 0. Was unk_2CC.
-    s32 unk_2E0;  // which row update makes again (0..3)
+    s32 fixRowIndex;  // EVIDENCE: update passes it to matrix.fixRow, then steps it 0..3. Was unk_2E0.
     // EVIDENCE: rises by powerSlideIncrement while braking and steering, falls by powerSlideDecrement; lowers the side
     //   friction. Was unk_2E4.
     s32 powerSlide;
@@ -347,7 +375,7 @@ struct CarPhysics {
     s32 brake;  // EVIDENCE: the controls' second value, 0..1 (setControls); passed to the gearbox negated. Was unk_2EC.
     // EVIDENCE: the controls' third value, -1..1 (setControls: s8 / 127); steering follows it. Was unk_2F0.
     s32 steerInput;
-    u8 unk_2F4;
+    u8 unk_2F4;  // NOTE: the controls' byte (CarControls unk_0C, setControls); only cleared here
     s32 wheelSteerAngle;  // EVIDENCE: steering * wheelSteerScale, the front wheels' angle (updateWheels). Was unk_2F8.
     s32 frameCount;  // EVIDENCE: update counts it up. Was unk_2FC.
     // EVIDENCE: forwardSpeed / topSpeed (applyDriveForce); steerAndMove blends steering by it. Was unk_300.
@@ -356,24 +384,40 @@ struct CarPhysics {
     //   wheels' matrices. Was unk_304.
     PlayerCarView* playerCar;
     Gearbox* gearbox;  // EVIDENCE: the Gearbox made from the same CarParams (loadCarParams). Was unk_308.
-    u8 unk_30C;
-    s32 unk_310;  // NOTE: CarParams::gearSpeed[0] / 2; below it, throttle and brake together give full drive
-    u8 unk_314;
-    u8 unk_315;  // VehicleConfig::updateCars calls update while it is set (overlay 2 sets it: func_020a0408)
+    // EVIDENCE: set when a chassis corner hit something this frame (collideCorner; updateContacts clears it);
+    //   LocalPlayer::update then plays a collision sound. Was unk_30C.
+    u8 collided;
+    // EVIDENCE: CarParams::gearSpeed[0] / 2 (loadCarParams); below it, throttle and brake together give full drive
+    //   (updateSteeringAndThrottle). Was unk_310.
+    s32 halfFirstGearSpeed;
+    u8 unk_314;  // NOTE: updateWheels hands playerCar the wheels only while set; reset sets it, nothing clears it
+    // EVIDENCE: VehicleConfig::updateCars calls update only while it is set; LocalPlayer::setActive passes its flag
+    //   through setCarActive. Was unk_315.
+    u8 active;
     // EVIDENCE: the vehicle's name the constructor gets ("desert", "rally", ...; getCarParams). Was unk_318.
     Unk_020069b8 vehicleName;
-    s32 unk_31C;  // NOTE: the drive passed to the gearbox (throttle, -brake, 1 on a boost; updateSteeringAndThrottle)
-    s32 unk_320;
+    // EVIDENCE: the drive passed to Gearbox::update (throttle, -brake, 1 on a boost or a standing start;
+    //   updateSteeringAndThrottle). Was unk_31C.
+    s32 drive;
+    // EVIDENCE: drive when a wheel first touched SURFACE_SpeedTrap (updateSurface); the drive on the trap unless
+    //   braking; corner hits lower it. Was unk_320.
+    s32 speedTrapDrive;
     s32 unk_324;
     // EVIDENCE: 1, speedBoostTorque on SURFACE_SpeedBoost, decays by speedTrapTorque on SURFACE_SpeedTrap.
     //   Was unk_328.
     fx32 torqueScale;
-    s32 unk_32C;
+    // EVIDENCE: the sizes of this frame's corner impulses and spins added up (collideCorner; updateContacts clears
+    //   it). Was unk_32C.
+    s32 collisionMagnitude;
     s32 framesOnGround;  // EVIDENCE: frames with a wheel touching (applyFrictionAndGravity). Was unk_330.
     s32 framesInAir;  // EVIDENCE: frames with no wheel touching (applyFrictionAndGravity). Was unk_334.
-    u8 unk_338;
-    u8 unk_339;
-    u8 unk_33A;
+    // EVIDENCE: set once applyAirControl starts (it then takes airTurnStep, airStartVelocity, airStartForward),
+    //   cleared on the ground. Was unk_338.
+    u8 airControlStarted;
+    // EVIDENCE: Left (0x20) was held first in the air: Left turns the car (applyAirControl). Was unk_339.
+    u8 airTurnLeft;
+    // EVIDENCE: Right (0x10) was held first in the air: Right turns the car (applyAirControl). Was unk_33A.
+    u8 airTurnRight;
     // EVIDENCE: loadCarParams copies CarParams::airTurnDecay; airTurnStep *= it (applyAirControl). Was unk_33C.
     fx32 airTurnDecay;
     // EVIDENCE: starts at airTurnFactor in the air; Left/Right add it to the spin (applyAirControl). Was unk_340.
@@ -383,8 +427,9 @@ struct CarPhysics {
     fx32 airBrakeFactor;
     // EVIDENCE: loadCarParams copies CarParams::airDragFactor; in the air without A (applyAirControl). Was unk_34C.
     fx32 airDragFactor;
-    FxVec3 unk_350;  // the velocity when applyAirControl started
-    FxVec3 unk_35C;  // row 2 then
+    // EVIDENCE: the velocity when applyAirControl started; air braking and drag stop before reversing it. Was unk_350.
+    FxVec3 airStartVelocity;
+    FxVec3 airStartForward;  // EVIDENCE: matrix row 2 when applyAirControl started. Was unk_35C.
     // EVIDENCE: a wheel on surface 7, SURFACE_SpeedBoost (updateSurface; torqueScale = speedBoostTorque). Was unk_368.
     u8 onSpeedBoost;
     // EVIDENCE: a wheel on surface 8, SURFACE_SpeedTrap (updateSurface; speedTrapTorque decays torqueScale).
@@ -403,9 +448,11 @@ struct CarPhysics {
     FxVec3 chassisRightRear;
     // EVIDENCE: CarParams::chassisExtentRightRear with x negated (loadCarParams). Was unk_394.
     FxVec3 chassisLeftRear;
-    s32 unk_3A0;
-    fx32 unk_3A4;
-    s32 unk_3A8;
+    // EVIDENCE: groundNormalX..Z: the touching wheels' contact normals averaged, kept while none touches; (0, 1, 0)
+    //   after reset; gravity leans along it on loops (applyFrictionAndGravity). Was unk_3A0.
+    s32 groundNormalX;
+    fx32 groundNormalY;  // EVIDENCE: see groundNormalX. Was unk_3A4.
+    s32 groundNormalZ;  // EVIDENCE: see groundNormalX. Was unk_3A8.
     // EVIDENCE: grows with speedMagnitude * bodyRollMultiplier * the yaw damping, clamped to bodyRollMax; tilts the
     //   model (applySuspension). Was unk_3AC.
     s32 bodyRoll;
@@ -420,7 +467,9 @@ struct CarPhysics {
     s32 steerBrakeFrictionLow;  // EVIDENCE: loadCarParams copies CarParams::steerBrakeFrictionLow. Was unk_3C8.
     s32 steerBrakeFrictionHigh;  // EVIDENCE: loadCarParams copies CarParams::steerBrakeFrictionHigh. Was unk_3CC.
     s32 steerBrakeRamp;  // EVIDENCE: loadCarParams copies CarParams::steerBrakeRamp. Was unk_3D0.
-    s32 unk_3D4;
+    // EVIDENCE: follows steering at steerBrakeRamp (steerAndMove); getForwardFriction scales steerBrakeFriction by
+    //   its size. Was unk_3D4.
+    s32 rampedSteering;
     // EVIDENCE: builds while steering hard, decays by driftEnergyDecay, pushes along row 2 (steerAndMove).
     //   Was unk_3D8.
     s32 driftEnergy;
@@ -429,10 +478,16 @@ struct CarPhysics {
     s32 powerSlideIncrement;  // EVIDENCE: loadCarParams copies CarParams::powerSlideIncrement. Was unk_3E4.
     s32 powerSlideDecrement;  // EVIDENCE: loadCarParams copies CarParams::powerSlideDecrement. Was unk_3E8.
     u8 upsideDown;  // EVIDENCE: matrix row 1 points down (updateContacts). Was unk_3EC.
-    s32 unk_3F0;
-    s32 unk_3F4;
-    u8 unk_3F8;
-    u8 unk_3F9;
+    // EVIDENCE: upside down, the height of the ground above (bodyHits[4]'s first hit + 1, updateContacts); steerAndMove
+    //   keeps the car from sinking below it. Was unk_3F0.
+    s32 upsideDownFloorY;
+    s32 unk_3F4;  // NOTE: frames on surface 10 (unk_36B, updateSurface); past 6 the corners are not cast nor collided
+    // EVIDENCE: set while the loop ray (bodyHits[5]) is queued (updateContacts), cleared once its hit is used.
+    //   Was unk_3F8.
+    u8 loopRayQueued;
+    // EVIDENCE: set when steerAndMove stops the upside-down car on upsideDownFloorY; then it does not move or turn
+    //   and the wheels and corner hits do not push it (steerAndMove, applySuspension, updateContacts). Was unk_3F9.
+    u8 restingUpsideDown;
     u8 isDesert;  // EVIDENCE: the name is "desert" (constructor). Was unk_3FA.
     u8 isRally;  // EVIDENCE: the name is "rally" (constructor). Was unk_3FB.
 
