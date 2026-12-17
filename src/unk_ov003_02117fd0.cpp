@@ -58,9 +58,9 @@ struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
 // ---- the unit ----
 
 // The save tables' third record of the current profile (the coins).
-static inline Unk_020cc8b0* Unk_ov003_02117fd0_coins() {
+static inline ProfileProgress* Unk_ov003_02117fd0_coins() {
     SaveTables* q = saveTables;
-    return (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
+    return (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
 }
 
 ShopListScreen::ShopListScreen(u32 index) : FrontEndMenuScreen(index) {}
@@ -86,7 +86,7 @@ void ShopListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     m = uiSpriteTable;
     a.ptr->addNode(func_020acaec(m, listTitle()));
     char coins[12];
-    formatString(coins, 10, "%uc", Unk_ov003_02117fd0_coins()->func_020cc2a4(3));
+    formatString(coins, 10, "%uc", Unk_ov003_02117fd0_coins()->getCoppers(3));
     b.ptr->addNode(makeText(uiFactory, coins, 0x80000, 0xb8000, 1, 1, 2, 0xfc000));
 }
 
@@ -119,7 +119,7 @@ void ShopListScreen::leave(int arg) {
 }
 
 void ShopListScreen::addShopItem(Unk_ov003_0211113c_Items* items, u32 kind, s32 i) {
-    Unk_020cc8b0* coins = Unk_ov003_02117fd0_coins();
+    ProfileProgress* coins = Unk_ov003_02117fd0_coins();
     Progression* s = progression;
     u32 env = 0;
     u32 price = 0;
@@ -149,7 +149,7 @@ void ShopListScreen::addShopItem(Unk_ov003_0211113c_Items* items, u32 kind, s32 
     s32 next = 0x79;
     if (owned != 0) {
         next = 0x98;
-    } else if (price > coins->func_020cc2a4(3)) {
+    } else if (price > coins->getCoppers(3)) {
         next = 0x7a;
     }
     Unk_020d1c4c item(name, next, 0, 0, 0, 0);

@@ -2,12 +2,12 @@
 // copies of the inline functions (ARM).
 //
 // The profile select: ProfileSelectScreen (index 0x90), derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h),
-// which 0x02042b70 creates (src/unk_02042a10.cpp). Its vf25 makes an item per profile (func_0211e6ec): a profile in
+// which 0x02042b70 creates (src/unk_02042a10.cpp). Its vf25 makes an item per profile (addProfileItem): a profile in
 // use leads to the profile menu (0x91) with its name, its medal counts and its coins on the bottom screen; a free one
 // leads to the name entry (8) with "ProfileSelectNewSlot" / "ProfileSelectBlankSlot". vf8 adds the title and places
 // each item's three nodes. vf24 refuses to leave on a free profile (a message, screen 0x96). vf5 gives the profile
 // menu the profile chosen and, for the name entry, makes it current and gives the name entry the console owner's
-// nickname. vf3 keeps the screen it was entered from (unk_3E8, but for 8, 0x90 and 0x91) and, back from the name
+// nickname. vf3 keeps the screen it was entered from (enteredFrom, but for 8, 0x90 and 0x91) and, back from the name
 // entry with a new name, marks the profile as named and gives it the texts' language.
 // The object starts with the copies of its inline functions (D1, vf10, vf11, D0), then its Thumb functions in the
 // reverse of their order here.
@@ -40,7 +40,7 @@ struct OwnerInfoBase {
 // The profile menu (src/unk_ov003_0211e1fc.cpp): only the function this unit calls (gives it the profile).
 // REVISIT: a one-member stand-in of the class.
 struct ProfileSlotMenuScreen {
-    static void func_0211e25c(u8 profile);
+    static void setSlot(u8 profile);
 };
 
 struct UiSpriteTable;
@@ -57,8 +57,8 @@ void func_0209763c(int a, int b, int c, int d);
 void func_020b0750(char* s);
 
 // the profile record's (the save tables' first object of a profile, src/unk_020af860.cpp)
-void func_020af9a4(Unk_020b00a4* p, u8 v);
-void func_020afa38(Unk_020b00a4* p, s32 v);
+void profileSetInUse(Profile* p, u8 v);
+void profileSetLanguage(Profile* p, s32 v);
 
 // the name entry's (src/unk_ov003_0211c938.cpp)
 u8 nameEntryScreenWasCancelled();
@@ -86,7 +86,7 @@ void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Un
 struct ProfileSelectScreen : FrontEndMenuScreen {
     // REVISIT: not used by this object's code.
     u8 unk_E8[0x3e8 - 0xe8];
-    s32 unk_3E8;  // the screen it was entered from
+    s32 enteredFrom;  // EVIDENCE: the screen it was entered from (enter keeps its argument but for 8, 0x90, 0x91). Was unk_3E8.
 
     ProfileSelectScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
@@ -99,7 +99,7 @@ struct ProfileSelectScreen : FrontEndMenuScreen {
     virtual BOOL onBack();
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
 
-    void func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Menu> b);
+    void addProfileItem(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Menu> b);
 };
 
 #include <nitro/codereset.h>
@@ -110,19 +110,19 @@ struct ProfileSelectScreen : FrontEndMenuScreen {
 // n as fx32, through a double.
 #define UNK_OV003_0211E68C_FX(n) ((fx32)(0.5 + (double)((n) << FX32_SHIFT)))
 
-ProfileSelectScreen::ProfileSelectScreen() : FrontEndMenuScreen(0x90), unk_3E8(0x98) {}
+ProfileSelectScreen::ProfileSelectScreen() : FrontEndMenuScreen(0x90), enteredFrom(0x98) {}
 
 void ProfileSelectScreen::enter(int arg) {
     saveTables->unk_01 = 1;
     if (arg == 8 && saveTables->isDirty() && !nameEntryScreenWasCancelled()) {
         TextTable* t = textTable;
-        func_020af9a4((Unk_020b00a4*)UNK_OV003_0211E68C_REC(saveTables, 0), 1);
-        func_020afa38((Unk_020b00a4*)UNK_OV003_0211E68C_REC(saveTables, 0), t->language);
+        profileSetInUse((Profile*)UNK_OV003_0211E68C_REC(saveTables, 0), 1);
+        profileSetLanguage((Profile*)UNK_OV003_0211E68C_REC(saveTables, 0), t->language);
         func_0209763c(0x90, 1, 1, 3);
         return;
     }
     if (arg != 8 && arg != 0x91 && arg != 0x90) {
-        unk_3E8 = arg;
+        enteredFrom = arg;
     }
     FrontEndMenuScreen::enter(arg);
 }
@@ -135,13 +135,13 @@ void ProfileSelectScreen::leave(int arg) {
         func_020b0750(name);
         nameEntryScreenSetName(name);
     }
-    ProfileSlotMenuScreen::func_0211e25c(selected);
+    ProfileSlotMenuScreen::setSlot(selected);
     FrontEndMenuScreen::leave(arg);
 }
 
 void ProfileSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
     for (u8 i = 0; i < 3; i++) {
-        func_0211e6ec(i, items, func_020d06f4());
+        addProfileItem(i, items, func_020d06f4());
     }
     p->unk_08 = 0;
     p->unk_0C = 0;
@@ -168,7 +168,7 @@ void ProfileSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 BOOL ProfileSelectScreen::onBack() {
-    if (((Unk_020b00a4*)UNK_OV003_0211E68C_REC(saveTables, 0))->unk_2C) {
+    if (((Profile*)UNK_OV003_0211E68C_REC(saveTables, 0))->inUse) {
         return TRUE;
     }
     messageScreenSetTitleByName("ProfileMissingErrorTitle");
@@ -182,23 +182,25 @@ BOOL ProfileSelectScreen::onBack() {
     return FALSE;
 }
 
-void ProfileSelectScreen::func_0211e6ec(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Menu> b) {
+// EVIDENCE: addProfileItem: one profile's item: "ProfileSelectNewSlot"/"ProfileSelectBlankSlot" when not inUse, else its
+//   name (to 0x91), medal counts and coppers. Was func_0211e6ec.
+void ProfileSelectScreen::addProfileItem(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Menu> b) {
     SaveTables* q = saveTables;
     UiFactory* m = uiFactory;
     u8 cur = q->profile;
     q->profile = profile;
-    Unk_020b00a4* rec = (Unk_020b00a4*)UNK_OV003_0211E68C_REC(q, 0);
-    if (!rec->unk_2C) {
+    Profile* rec = (Profile*)UNK_OV003_0211E68C_REC(q, 0);
+    if (!rec->inUse) {
         items->push_back(Unk_020d1c4c("ProfileSelectNewSlot", 8, 0, 0, 0, 0));
         b.ptr->addNode(makeTextByName(uiFactory, "ProfileSelectBlankSlot", FX32_CONST(247),
                                            UNK_OV003_0211E68C_FX((profile + 1) * 52 - 5), 1, 2, 0, FX32_CONST(252)));
     } else {
-        items->push_back(Unk_020d1c4c(rec->unk_2D, 0x91, 0, 0, 0, 0));
-        Unk_020cc8b0* r = (Unk_020cc8b0*)UNK_OV003_0211E68C_REC(saveTables, 2);
-        drawMedalCounts(this, b, r->func_020cc164(2, 9), r->func_020cc164(1, 9), r->func_020cc164(0, 9),
+        items->push_back(Unk_020d1c4c(rec->name, 0x91, 0, 0, 0, 0));
+        ProfileProgress* r = (ProfileProgress*)UNK_OV003_0211E68C_REC(saveTables, 2);
+        drawMedalCounts(this, b, r->getMedalCount(2, 9), r->getMedalCount(1, 9), r->getMedalCount(0, 9),
                             &Unk_Vec2(FX32_CONST(141), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 2)));
         char coins[12];
-        formatString(coins, 10, "[%uc]", ((Unk_020cc8b0*)UNK_OV003_0211E68C_REC(q, 2))->func_020cc2a4(3));
+        formatString(coins, 10, "[%uc]", ((ProfileProgress*)UNK_OV003_0211E68C_REC(q, 2))->getCoppers(3));
         b.ptr->addNode(makeText(m, coins, FX32_CONST(3), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 7), 1, 0, 0,
                                            FX32_CONST(252)));
     }

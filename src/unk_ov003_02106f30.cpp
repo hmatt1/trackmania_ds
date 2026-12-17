@@ -73,7 +73,7 @@ struct Unk_ov003_021083cc_Ack {
     u16 unk_04;
 };
 
-// A player's name (as Unk_020b00a4::unk_2D).
+// A player's name (as Profile::name).
 struct Unk_ov003_021083cc_Name {
     char unk_00[11];
 };
@@ -354,7 +354,7 @@ void ReceiveTrackScreen::func_021072f8() {
         return;
     }
     SaveTables* q = saveTables;
-    wirelessLayer->startChild(0, 0, ((Unk_020b00a4*)q->tables[q->profile * 3].table)->unk_2D, 0, 0);
+    wirelessLayer->startChild(0, 0, ((Profile*)q->tables[q->profile * 3].table)->name, 0, 0);
     for (int i = 0; i < 4; i++) {
         unk_C0[i]->setVisible(0);
         unk_C0[i]->inputEnabled = 0;

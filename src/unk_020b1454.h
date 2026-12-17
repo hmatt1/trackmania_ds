@@ -105,7 +105,7 @@ struct TargetPanel {
     Unk_Ptr<TextNode> targetLabel;  // EVIDENCE: "TargetText". Was unk_04.
     HudTimer targetTime;            // EVIDENCE: under targetLabel; the medal / ghost time to beat. Was unk_08.
     Unk_Ptr<TextNode> bestLabel;    // EVIDENCE: "BestText". Was unk_5C.
-    HudTimer bestTime;              // EVIDENCE: under bestLabel; the saved record (func_020cbf78 ...). Was unk_60.
+    HudTimer bestTime;              // EVIDENCE: under bestLabel; the saved record (getRaceBestTime ...). Was unk_60.
 
     TargetPanel();
     ~TargetPanel();

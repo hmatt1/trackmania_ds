@@ -5,7 +5,7 @@
 // The language select screen: LanguageSelectScreen (index 7), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). unk_58 is the language chosen, as the screen's index (0 English, 1 French, 2 German,
 // 3 Italian, 4 Spanish; the US region offers English, French and Spanish), from the current profile's language
-// (Unk_020b00a4::unk_08) or else the texts' (func_02104364). vf8 adds the buttons (makeButton, kind 0x84) at the
+// (Profile::language) or else the texts' (func_02104364). vf8 adds the buttons (makeButton, kind 0x84) at the
 // places in DTCM (the US region's three, the others' five), vf7 follows the selected one, shows its language's top
 // background (vf10) and, on 1000 (confirm), sets the language (func_021043cc) and leaves.
 // See docs/2026-12-10_object_ov003_0210435c_notes.md. Names are placeholders except where the code shows what a thing
@@ -47,7 +47,7 @@ extern BackgroundFader* backgroundFader;
 MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-void func_020afa38(Unk_020b00a4* p, s32 v);
+void profileSetLanguage(Profile* p, s32 v);
 
 // backgroundFader's (overlay 3, ARM)
 void fadeToBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const NameId<MapNames>& key, int n);
@@ -241,7 +241,7 @@ BOOL LanguageSelectScreen::func_021043cc(int i) {
     textTableSetLanguage(textTable, lang);
     SaveTables* q = saveTables;
     if (q->unk_01 != 0) {
-        func_020afa38((Unk_020b00a4*)q->tables[q->profile * 3].table, lang);
+        profileSetLanguage((Profile*)q->tables[q->profile * 3].table, lang);
     }
     return TRUE;
 }
@@ -253,7 +253,7 @@ s32 LanguageSelectScreen::func_02104364() {
     s32 lang = -1;
     SaveTables* q = saveTables;
     if (q->unk_01 != 0) {
-        lang = ((Unk_020b00a4*)q->tables[q->profile * 3].table)->unk_08;
+        lang = ((Profile*)q->tables[q->profile * 3].table)->language;
     }
     if (lang < 0) {
         lang = textTable->language;

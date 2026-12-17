@@ -389,7 +389,7 @@ EditorUi::EditorUi()
         stockTexts[i] = 0;
     }
     SaveTables* s = saveTables;
-    controlScheme = ((Unk_020b00a4*)s->tables[s->profile * 3].table)->unk_0C == 0;
+    controlScheme = ((Profile*)s->tables[s->profile * 3].table)->rightHanded == 0;
 }
 
 EditorUi::~EditorUi() {

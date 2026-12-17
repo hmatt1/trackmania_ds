@@ -490,7 +490,7 @@ void RaceState::updateCountdown() {
         hudTimerStart(p->unk_128);
         playerManagerStartAll(playerManager);
         SaveTables* q = saveTables;
-        ((Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table)->func_020cbcf0(raceSetup->mode);
+        ((ProfileProgress*)q->tables[q->profile * 3 + 2].table)->countChallenge(raceSetup->mode);
         if (countdownStep != 3) {
             AudioManager* q2 = audioManager;
             q2->playSound(soundEffectNamesGetInstance()->unk_04);

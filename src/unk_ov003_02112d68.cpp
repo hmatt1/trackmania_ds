@@ -31,8 +31,8 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-void func_020af874(Unk_020b00a4* p, u32 i, s32 v);
-u32 func_020af890(Unk_020b00a4* p);
+void profileSetCarSkin(Profile* p, u32 i, s32 v);
+u32 profileGetCarSkins(Profile* p);
 void func_020b0750(char* s);
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
@@ -446,12 +446,12 @@ void NetworkLobbyScreen::updateScreen(int arg) {
                         NetworkGame* g = networkGame;
                         SaveTables* save = saveTables;
                         if (err) {
-                            Unk_020b00a4* prof = (Unk_020b00a4*)save->tables[save->profile * 3].table;
-                            func_020af874(prof, 0, wirelessLayer->getLocalPlayer());
+                            Profile* prof = (Profile*)save->tables[save->profile * 3].table;
+                            profileSetCarSkin(prof, 0, wirelessLayer->getLocalPlayer());
                         }
                         g->setLocalPlayer(aid);
-                        g->setPlayerName(aid, ((Unk_020b00a4*)save->tables[save->profile * 3].table)->unk_2D);
-                        u32 val = func_020af890((Unk_020b00a4*)save->tables[save->profile * 3].table);
+                        g->setPlayerName(aid, ((Profile*)save->tables[save->profile * 3].table)->name);
+                        u32 val = profileGetCarSkins((Profile*)save->tables[save->profile * 3].table);
                         if (aid < 4) {
                             g->playerCars[aid] = val;
                         }
@@ -744,8 +744,8 @@ void NetworkLobbyScreen::func_ov003_02113428(BOOL dlPlay) {
     SaveTables* save = saveTables;
     NetworkGame* g = networkGame;
     g->setLocalPlayer(0);
-    g->setPlayerName(0, ((Unk_020b00a4*)save->tables[save->profile * 3].table)->unk_2D);
-    g->playerCars[0] = func_020af890((Unk_020b00a4*)save->tables[save->profile * 3].table);
+    g->setPlayerName(0, ((Profile*)save->tables[save->profile * 3].table)->name);
+    g->playerCars[0] = profileGetCarSkins((Profile*)save->tables[save->profile * 3].table);
     WirelessLayerBase* net = wirelessLayer;
     if (dlPlay) {
         if (application->getRegion() == 0) {
@@ -757,7 +757,7 @@ void NetworkLobbyScreen::func_ov003_02113428(BOOL dlPlay) {
     // REVISIT: assigned twice so the profile name is computed before the stack arguments (NULL, 0) are stored.
     const char* name = (const char*)save;
     name += (save->profile * 3) << 4;
-    name = (*(Unk_020b00a4* const*)(name + 4))->unk_2D;
+    name = (*(Profile* const*)(name + 4))->name;
     net->startParent(dlPlay, 3, name, NULL, 0);
     unk_F8 = 1;
     g->downloadPlay = unk_176;
@@ -771,7 +771,7 @@ void NetworkLobbyScreen::func_ov003_02113428(BOOL dlPlay) {
     for (int i = 0; i < 4; i++) {
         unk_D8[i]->setVisible(1);
     }
-    unk_D8[0]->setText(((Unk_020b00a4*)save->tables[save->profile * 3].table)->unk_2D);
+    unk_D8[0]->setText(((Profile*)save->tables[save->profile * 3].table)->name);
 }
 
 void NetworkLobbyScreen::func_ov003_02113368(BOOL dlPlay) {
@@ -780,7 +780,7 @@ void NetworkLobbyScreen::func_ov003_02113368(BOOL dlPlay) {
     // REVISIT: assigned twice so the profile name is computed before the stack arguments (NULL, 0) are stored.
     const char* name = (const char*)save;
     name += (save->profile * 3) << 4;
-    name = (*(Unk_020b00a4* const*)(name + 4))->unk_2D;
+    name = (*(Profile* const*)(name + 4))->name;
     wirelessLayer->startChild(dlPlay, 3, name, NULL, 0);
     unk_176 = dlPlay;
     networkGame->downloadPlay = unk_176;

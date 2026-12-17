@@ -21,7 +21,7 @@ extern "C" void func_0209763c(int a, int b, int c, int d);
 // What the save tables' entry 3 * unk_02 points to (src/unk_02091efc.cpp reads the same record).
 struct Unk_020957d4_Rec {
     u8 unk_00[0x23];
-    u8 unk_23;
+    u8 menuMusic;  // See src/unk_02042600.h (Profile). Was unk_23.
 };
 
 // ---- the unit ----
@@ -46,7 +46,7 @@ void Unk_02095884::enter(int arg) {
         SaveTables* tables = saveTables;
         if (tables->unk_01 != 0) {
             Unk_020957d4_Rec* rec = (Unk_020957d4_Rec*)tables->tables[tables->profile * 3].table;
-            audioManagerSetMusicOn(audioManager, rec->unk_23, 0xc00, 1);
+            audioManagerSetMusicOn(audioManager, rec->menuMusic, 0xc00, 1);
         }
         if (textTable->language != textTable->loadedLanguage) {
             switchMode(0, 2, 1);

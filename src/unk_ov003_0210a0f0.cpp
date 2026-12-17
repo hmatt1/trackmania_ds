@@ -4,9 +4,9 @@
 // The display options menu: DisplayOptionsScreen (index 11), derived from FrontEndScreen
 // (src/unk_ov003_0211fbb0.h). Four choice nodes: the camera of each environment (unk_5C stadium, unk_60 desert,
 // unk_64 rally; "CameraTypeChase1"/"CameraTypeBumper"/"CameraTypeChase2") and the opponents' names (unk_68,
-// "OpponentNamesOn"/"OpponentNamesOff"). vf3 shows the player's profile (unk_14[0..2], unk_20[2]); vf7 goes back to
+// "OpponentNamesOn"/"OpponentNamesOff"). vf3 shows the player's profile (cameras[0..2], showOpponentNames); vf7 goes back to
 // the options (6) on 1000 (keeping the choices: unk_58) or 1001; vf5 then writes them to the profile
-// (func_020af9ec, func_020af9d4).
+// (profileSetCamera, profileSetShowOpponentNames).
 // The object starts with the copies of vf10 and vf11 (ARM), then its Thumb functions in the reverse of their order
 // here.
 // See docs/2026-12-10_object_ov003_0210a0f0_notes.md. Names are placeholders except where the code shows what a thing
@@ -32,8 +32,8 @@ MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-void func_020af9d4(Unk_020b00a4* p, u8 v);
-void func_020af9ec(Unk_020b00a4* p, u32 i, s32 v);
+void profileSetShowOpponentNames(Profile* p, u8 v);
+void profileSetCamera(Profile* p, u32 i, s32 v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
 void func_ov003_02111908(FrontEndScreen* p);
@@ -69,9 +69,9 @@ struct DisplayOptionsScreen : FrontEndScreen {
 static const fx32 s_ys[4] = {FX32_CONST(16), FX32_CONST(53), FX32_CONST(90), FX32_CONST(125)};
 
 // The player's profile.
-static inline Unk_020b00a4* Unk_ov003_0210a0f0_profile() {
+static inline Profile* Unk_ov003_0210a0f0_profile() {
     SaveTables* q = saveTables;
-    return (Unk_020b00a4*)q->tables[q->profile * 3].table;
+    return (Profile*)q->tables[q->profile * 3].table;
 }
 
 DisplayOptionsScreen::DisplayOptionsScreen() : FrontEndScreen(11), unk_58(0) {}
@@ -80,20 +80,20 @@ DisplayOptionsScreen::~DisplayOptionsScreen() {}
 
 void DisplayOptionsScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
-    Unk_020b00a4* p = Unk_ov003_0210a0f0_profile();
-    unk_5C->setChoice(p->unk_14[0]);
-    unk_60->setChoice(p->unk_14[1]);
-    unk_64->setChoice(p->unk_14[2]);
-    unk_68->setChoice(p->unk_20[2] == 0);
+    Profile* p = Unk_ov003_0210a0f0_profile();
+    unk_5C->setChoice(p->cameras[0]);
+    unk_60->setChoice(p->cameras[1]);
+    unk_64->setChoice(p->cameras[2]);
+    unk_68->setChoice(p->showOpponentNames == 0);
 }
 
 void DisplayOptionsScreen::leave(int arg) {
     if (unk_58 != 0) {
-        Unk_020b00a4* p = Unk_ov003_0210a0f0_profile();
-        func_020af9ec(p, 0, unk_5C->choice);
-        func_020af9ec(p, 1, unk_60->choice);
-        func_020af9ec(p, 2, unk_64->choice);
-        func_020af9d4(p, unk_68->choice == 0);
+        Profile* p = Unk_ov003_0210a0f0_profile();
+        profileSetCamera(p, 0, unk_5C->choice);
+        profileSetCamera(p, 1, unk_60->choice);
+        profileSetCamera(p, 2, unk_64->choice);
+        profileSetShowOpponentNames(p, unk_68->choice == 0);
     }
     FrontEndScreen::leave(arg);
 }

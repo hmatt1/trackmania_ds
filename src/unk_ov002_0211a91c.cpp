@@ -555,12 +555,12 @@ void raceHudOnFinish(RaceHud* p) {
 }
 
 // EVIDENCE: puts the race clock (or the retries) into the best counter when it beats the saved record
-//   (func_020cbf78 / func_020cbe50 / func_020cbed0 of the profile's record table) and blinks it.
+//   (getRaceBestTime / getPuzzleBestTime / getPlatformBestRetries of the profile's record table) and blinks it.
 //   Was func_ov002_0211cf38.
 void raceHudUpdateBest(RaceHud* p) {
     RaceSetup* g = raceSetup;
     SaveTables* sv = saveTables;
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)sv->tables[sv->profile * 3 + 2].table;
+    ProfileProgress* rec = (ProfileProgress*)sv->tables[sv->profile * 3 + 2].table;
     s32 mode = g->mode;
     if (mode == 2 || mode == 4 || mode == 5) {
         return;
@@ -586,7 +586,7 @@ void raceHudUpdateBest(RaceHud* p) {
     }
     if (mode == 8) {
         s32 v = p->retriesPanel.getRetries();
-        if (v < rec->func_020cbed0(mode, g->difficulty, (u8)g->trackNumber)) {
+        if (v < rec->getPlatformBestRetries(mode, g->difficulty, (u8)g->trackNumber)) {
             p->retriesPanel.setBest(v);
             p->retriesPanel.blinkBest(1000);
         }
@@ -595,9 +595,9 @@ void raceHudUpdateBest(RaceHud* p) {
     s32 t = p->raceClock.time;
     s32 best;
     if (mode == 3 || mode == 1) {
-        best = rec->func_020cbf78(g->environment, g->difficulty, (u8)g->trackNumber);
+        best = rec->getRaceBestTime(g->environment, g->difficulty, (u8)g->trackNumber);
     } else if (mode == 7) {
-        best = rec->func_020cbe50(g->difficulty, (u8)g->trackNumber);
+        best = rec->getPuzzleBestTime(g->difficulty, (u8)g->trackNumber);
     }
     if (t < best || best == 0) {
         p->targetPanel.bestTime.setDashes(0);
@@ -1102,26 +1102,26 @@ void raceHudSetupTargets(RaceHud* p) {
     u8 track;
     u32 diff;
     s32 a, b;
-    Unk_020cc8b0* rec;
+    ProfileProgress* rec;
     s32 mode;
     Progression* tracks;
     s32 env;
     tracks = progression;
-    rec = (Unk_020cc8b0*)sv->tables[sv->profile * 3 + 2].table;
+    rec = (ProfileProgress*)sv->tables[sv->profile * 3 + 2].table;
     track = g->trackNumber;
     mode = g->mode;
     env = g->environment;
     diff = g->difficulty;
     if (mode == 8) {
         p->retriesPanel.reset();
-        p->retriesPanel.setBest(rec->func_020cbed0(mode, diff, track));
+        p->retriesPanel.setBest(rec->getPlatformBestRetries(mode, diff, track));
         s32 a, b, c;
         getPlatformMedalTargets(tracks, &a, &b, &c, mode, diff, track);
         p->retriesPanel.setTarget(a);
         return;
     }
     if (mode == 7) {
-        s32 t = rec->func_020cbe50(diff, track);
+        s32 t = rec->getPuzzleBestTime(diff, track);
         hudTimerReset(&p->targetPanel.bestTime);
         p->targetPanel.bestTime.setTime(t);
         if (t == 0) {
@@ -1180,7 +1180,7 @@ void raceHudSetupTargets(RaceHud* p) {
         p->targetGhost = 3;
         return;
     }
-    s32 t = rec->func_020cbf78(env, diff, track);
+    s32 t = rec->getRaceBestTime(env, diff, track);
     hudTimerReset(&p->targetPanel.bestTime);
     p->targetPanel.bestTime.setTime(t);
     if (t == 0) {

@@ -5,7 +5,7 @@
 // (func_ov003_021196f4: its number unk_E8, its kind unk_EC (0 a track, 1 a block of the current environment, 2 a skin)
 // and its name unk_F0). vf8 shows the environment's title, the list's text and "ShopConfirmPurchase" with the name and
 // the price; vf25 makes "YesButtonText" and "NoButtonText", both back to the list (unk_10); vf23 on yes buys: clears
-// the thing's flag in the profile's flags (setTrackLock/88/48) and takes the price from its coins (func_020cc1c0).
+// the thing's flag in the profile's flags (setTrackLock/88/48) and takes the price from its coins (spendCoppers).
 // vf3, entered from one of the six lists 0x7e..0x83 (unk_1F0), changes the bottom background to
 // "FrontEnd/Screen/BlankConfirmScreen_1Bit"; vf7 then makes that list rebuild itself.
 // The object is ARM throughout: its functions in the reverse of their order here, the destructor's copies (D0, D1)
@@ -191,20 +191,20 @@ void ShopPurchaseConfirmScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_o
 BOOL ShopPurchaseConfirmScreen::onItemChosen(int i) {
     if (i == 0) {
         SaveTables* q = saveTables;
-        Unk_020cc8b0* coins = (Unk_020cc8b0*)UNK_OV003_021196DC_REC(q, 2);
+        ProfileProgress* coins = (ProfileProgress*)UNK_OV003_021196DC_REC(q, 2);
         ShopLocks* flags = (ShopLocks*)UNK_OV003_021196DC_REC(q, 1);
         Progression* s = progression;
         u32 kind = unk_EC & 7;
         if (kind == 0) {
             flags->setTrackLock(unk_E8, 0);
-            coins->func_020cc1c0((u16)getTrackShopEntry(s, unk_E8)->price);
+            coins->spendCoppers((u16)getTrackShopEntry(s, unk_E8)->price);
         } else if (kind == 1) {
             BlockShopEntry* b = getBlockShopEntry(s, menuStateGetEnvironment(menuState), unk_E8);
             flags->setBlockLock(menuStateGetEnvironment(menuState), unk_E8, 0);
-            coins->func_020cc1c0((u16)b->price);
+            coins->spendCoppers((u16)b->price);
         } else if (kind == 2) {
             flags->setSkinLock(unk_E8, 0);
-            coins->func_020cc1c0((u16)getSkinShopEntry(s, unk_E8)->price);
+            coins->spendCoppers((u16)getSkinShopEntry(s, unk_E8)->price);
         }
     }
     return TRUE;

@@ -5,7 +5,7 @@
 // (src/unk_ov003_0211fbb0.h). Two choice nodes: the hand (unk_64, "ControlRight"/"ControlLeft") and the rumble
 // (unk_68, "RumbleOn"/"RumbleOff", or only "RumbleNotFound" without a Rumble Pak). vf3 shows the player's profile
 // (unk_0C, unk_0F); vf7 rumbles once when the rumble is turned on, and goes back to the options (6) on 1000 (keeping
-// the choices: unk_59) or 1001; vf5 then writes them to the profile (func_020afa20, func_020afa08).
+// the choices: unk_59) or 1001; vf5 then writes them to the profile (profileSetRightHanded, profileSetRumble).
 // The object starts with the copies of vf10 and vf11 (ARM), then its Thumb functions in the reverse of their order
 // here.
 // See docs/2026-12-10_object_ov003_02109ad4_notes.md. Names are placeholders except where the code shows what a thing
@@ -32,8 +32,8 @@ MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-void func_020afa08(Unk_020b00a4* p, u8 v);
-void func_020afa20(Unk_020b00a4* p, u8 v);
+void profileSetRumble(Profile* p, u8 v);
+void profileSetRightHanded(Profile* p, u8 v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
 void func_ov003_02111908(FrontEndScreen* p);
@@ -71,9 +71,9 @@ struct ControlOptionsScreen : FrontEndScreen {
 static const fx32 s_ys[2] = {FX32_CONST(50), FX32_CONST(90)};
 
 // The player's profile.
-static inline Unk_020b00a4* Unk_ov003_02109ad4_profile() {
+static inline Profile* Unk_ov003_02109ad4_profile() {
     SaveTables* q = saveTables;
-    return (Unk_020b00a4*)q->tables[q->profile * 3].table;
+    return (Profile*)q->tables[q->profile * 3].table;
 }
 
 // The id of the node the pad is on (-1: none), the node released at once.
@@ -93,12 +93,12 @@ ControlOptionsScreen::~ControlOptionsScreen() {}
 
 void ControlOptionsScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
-    Unk_020b00a4* p = Unk_ov003_02109ad4_profile();
-    unk_64->setChoice(p->unk_0C == 0);
+    Profile* p = Unk_ov003_02109ad4_profile();
+    unk_64->setChoice(p->rightHanded == 0);
     if (Unk_02091cd0_get()->vf4()) {
-        unk_68->setChoice(p->unk_0F == 0);
+        unk_68->setChoice(p->rumble == 0);
     }
-    unk_60 = p->unk_0F == 0;
+    unk_60 = p->rumble == 0;
     for (int i = 0; i < 2; i++) {
         unk_6C[i] = -1;
     }
@@ -106,10 +106,10 @@ void ControlOptionsScreen::enter(int arg) {
 
 void ControlOptionsScreen::leave(int arg) {
     if (unk_59 != 0) {
-        Unk_020b00a4* p = Unk_ov003_02109ad4_profile();
-        func_020afa20(p, unk_64->choice == 0);
+        Profile* p = Unk_ov003_02109ad4_profile();
+        profileSetRightHanded(p, unk_64->choice == 0);
         if (Unk_02091cd0_get()->vf4()) {
-            func_020afa08(p, unk_68->choice == 0);
+            profileSetRumble(p, unk_68->choice == 0);
         }
     }
     Unk_02091cd0_get()->vf3();

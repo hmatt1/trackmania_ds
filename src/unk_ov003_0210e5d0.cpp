@@ -49,8 +49,8 @@ extern BackgroundFader* backgroundFader;
 
 void func_01ff9748(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 const char* raceSetupGetEnvironmentName(RaceSetup* p, s32 n);
-void func_020af874(Unk_020b00a4* p, u32 i, s32 v);
-s32 func_020af8a8(Unk_020b00a4* p, u32 i);
+void profileSetCarSkin(Profile* p, u32 i, s32 v);
+s32 profileGetCarSkin(Profile* p, u32 i);
 u8 isSkinLocked(Progression* p, s32 a, s32 b);
 TextNode* makeFittedTextByName(UiSpriteTable* p, const char* name);
 MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
@@ -122,9 +122,9 @@ const char* data_ov003_021249f8 = "FE/Cell/FrontEnd";
 
 // The record of the current profile (as src/unk_020b536c.cpp reads it).
 // REVISIT: read through a cast, as there; which SaveTable class the entry holds is not shown here.
-static inline Unk_020b00a4* Unk_ov003_0210f504_rec() {
+static inline Profile* Unk_ov003_0210f504_rec() {
     SaveTables* t = saveTables;
-    return (Unk_020b00a4*)t->tables[t->profile * 3].table;
+    return (Profile*)t->tables[t->profile * 3].table;
 }
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_020cf7e8.cpp.
@@ -221,14 +221,14 @@ void VehicleSelectScreen::enter(int arg) {
     unk_70->addNode(func_0208f868(unk_7C.ptr));
     fx32 x = 0x32000;
     for (int i = 0; i < 3; i++) {
-        unk_8C[i] = func_020af8a8(Unk_ov003_0210f504_rec(), i);
+        unk_8C[i] = profileGetCarSkin(Unk_ov003_0210f504_rec(), i);
         char s[8];
         formatString(s, 7, "%d/%d", unk_8C[i] + 1, 16);
         unk_80[i] = makeText(uiFactory, s, x, 0x4b000, 1, 0, 0, 0xfc000);
         unk_74->addNode(func_0208f868(unk_80[i].ptr));
         x += 0x50000;
     }
-    unk_54 = func_020af8a8(Unk_ov003_0210f504_rec(), unk_4C);
+    unk_54 = profileGetCarSkin(Unk_ov003_0210f504_rec(), unk_4C);
     func_0210df58(unk_40[unk_4C], 0, unk_54);
     unk_70->slideIn(15);
     unk_99 = 1;
@@ -279,7 +279,7 @@ void VehicleSelectScreen::update(int arg) {
                         }
                     } while (isSkinLocked(s, unk_4C, unk_54));
                     changed = unk_54 != old;
-                    func_020af874(Unk_ov003_0210f504_rec(), unk_4C, unk_54);
+                    profileSetCarSkin(Unk_ov003_0210f504_rec(), unk_4C, unk_54);
                 }
                 break;
             case 1009:
@@ -296,12 +296,12 @@ void VehicleSelectScreen::update(int arg) {
                         }
                     } while (isSkinLocked(s, unk_4C, unk_54));
                     changed = unk_54 != old;
-                    func_020af874(Unk_ov003_0210f504_rec(), unk_4C, unk_54);
+                    profileSetCarSkin(Unk_ov003_0210f504_rec(), unk_4C, unk_54);
                 }
                 break;
             case 1001:
                 for (int i = 0; i < 3; i++) {
-                    func_020af874(Unk_ov003_0210f504_rec(), i, unk_8C[i]);
+                    profileSetCarSkin(Unk_ov003_0210f504_rec(), i, unk_8C[i]);
                 }
             case 1000:
                 if (!brightnessFade->fading) {
@@ -319,8 +319,8 @@ void VehicleSelectScreen::update(int arg) {
                         unk_4C = old - 1;
                     }
                     changed = unk_4C != old;
-                    func_020af874(Unk_ov003_0210f504_rec(), old, unk_54);
-                    unk_54 = func_020af8a8(Unk_ov003_0210f504_rec(), unk_4C);
+                    profileSetCarSkin(Unk_ov003_0210f504_rec(), old, unk_54);
+                    unk_54 = profileGetCarSkin(Unk_ov003_0210f504_rec(), unk_4C);
                 }
                 break;
             case 1005:
@@ -332,8 +332,8 @@ void VehicleSelectScreen::update(int arg) {
                         unk_4C = old + 1;
                     }
                     changed = unk_4C != old;
-                    func_020af874(Unk_ov003_0210f504_rec(), old, unk_54);
-                    unk_54 = func_020af8a8(Unk_ov003_0210f504_rec(), unk_4C);
+                    profileSetCarSkin(Unk_ov003_0210f504_rec(), old, unk_54);
+                    unk_54 = profileGetCarSkin(Unk_ov003_0210f504_rec(), unk_4C);
                 }
                 break;
             }

@@ -115,15 +115,15 @@ void StartRaceState::enter(int arg) {
         switch (menuStateGetRaceMode(o)) {
         case 4:
         case 5: {
-            Unk_020b00a4* rec = (Unk_020b00a4*)t->tables[t->profile * 3].table;
-            s32 k = rec->unk_A4++;
-            if ((u32)rec->unk_A4 > 2) {
-                rec->unk_A4 = 0;
+            Profile* rec = (Profile*)t->tables[t->profile * 3].table;
+            s32 k = rec->nextTimeOfDay++;
+            if ((u32)rec->nextTimeOfDay > 2) {
+                rec->nextTimeOfDay = 0;
             }
             raceSetupSetRace(g, menuStateGetRaceMode(o), menuStateGetListTrack(o, 0), diff, env, k);
-            g->unk_38 = menuStateGetPlayerCount(o);
-            g->unk_30 = menuStateGetTimeLimit(o);
-            g->unk_34 = menuStateGetTries(o);
+            g->playerCount = menuStateGetPlayerCount(o);
+            g->timeLimit = menuStateGetTimeLimit(o);
+            g->tries = menuStateGetTries(o);
             n->setupPlayerCars();
             switchMode(1, 0x29, 1);
             break;

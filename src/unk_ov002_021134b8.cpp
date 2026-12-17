@@ -651,7 +651,7 @@ static inline void Unk_ov002_0212e598_clearNear(RaceTrack* p) {
     }
 }
 
-// The current profile record's unk_14[i] (as src/unk_020986dc.cpp's Unk_0209d25c_recValue).
+// The current profile record's cameras[i] (Profile) (as src/unk_020986dc.cpp's Unk_0209d25c_recValue).
 static inline s32 Unk_ov002_0212e598_recValue(s32 i) {
     return *(i + (s32*)((u8*)saveTables->tables[saveTables->profile * 3].table + 0x14));
 }

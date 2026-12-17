@@ -39,7 +39,7 @@ MenuNode* makeAButton(UiSpriteTable* p, int i);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-void func_020af8cc(Unk_020b00a4* p, u32 i, const char* s);
+void profileSetHotSeatName(Profile* p, u32 i, const char* s);
 
 // the progression tables' (src/unk_020bc444.cpp)
 BOOL isDifficultyLocked(Progression* p, s32 mode, s32 a);
@@ -106,8 +106,8 @@ static const fx32 s_ys[5] = {FX32_CONST(12), FX32_CONST(41), FX32_CONST(68), FX3
 
 // A player's name in the profile.
 // REVISIT: the u32 index keeps vf3's loop from strength-reducing the address (as src/unk_ov003_02117010.cpp).
-static inline char* Unk_ov003_0211a4b4_name(Unk_020b00a4* p, u32 i) {
-    return p->unk_38[i];
+static inline char* Unk_ov003_0211a4b4_name(Profile* p, u32 i) {
+    return p->hotSeatNames[i];
 }
 
 HotSeatSetupScreen::HotSeatSetupScreen() : FrontEndScreen(0x39), lastOrderChoice(0) {}
@@ -126,14 +126,14 @@ void HotSeatSetupScreen::enter(int arg) {
         // REVISIT: i declared before the profile for the ROM's registers (the profile r4, i r5).
         int i;
         SaveTables* q = saveTables;
-        Unk_020b00a4* p = (Unk_020b00a4*)q->tables[q->profile * 3].table;
-        func_020af8cc(p, 0, p->unk_2D);
+        Profile* p = (Profile*)q->tables[q->profile * 3].table;
+        profileSetHotSeatName(p, 0, p->name);
         for (i = 1; i < 8; i++) {
             char name[12];
             if (*(u8*)Unk_ov003_0211a4b4_name(p, i) == 0) {
                 TextTable* t = textTable;
                 formatString(name, sizeof(name), textTableGetText(t, textTableFindId(t, "HotseatDefault")), i + 1);
-                func_020af8cc(p, i, name);
+                profileSetHotSeatName(p, i, name);
             }
         }
         return;

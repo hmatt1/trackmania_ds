@@ -33,9 +33,9 @@ static inline ShopLocks* Unk_020bc444_flags() {
     return (ShopLocks*)t->tables[t->profile * 3 + 1].table;
 }
 
-static inline Unk_020cc8b0* Unk_020bc444_progress() {
+static inline ProfileProgress* Unk_020bc444_progress() {
     SaveTables* t = saveTables;
-    return (Unk_020cc8b0*)t->tables[t->profile * 3 + 2].table;
+    return (ProfileProgress*)t->tables[t->profile * 3 + 2].table;
 }
 
 // The index of a difficulty's name (its first four characters), 7 if none.
@@ -159,7 +159,7 @@ void getPuzzleMedalTargets(Progression* p, s32* x, s32* y, s32* z, s32 mode, s32
 }
 
 // EVIDENCE: getCopperReward: the result screen adds its value (cut for lesser medals) to the profile's coppers
-//   (Unk_020cc8b0::func_020cc200, the count the shop prices "%dc" are compared with). Was func_020bd368.
+//   (ProfileProgress::addCoppers, the count the shop prices "%dc" are compared with). Was func_020bd368.
 u16 getCopperReward(Progression* p, s32 mode, s32 a, s32 b, s32 c, s32 d, s32 e) {
     if (a == 6 && mode != 2) {
         return 0;
@@ -202,9 +202,9 @@ static inline BOOL Unk_020bc444_platform(Progression* p, s32 a, s32 b) {
         return FALSE;
     }
     PlatformProgressionEntry* r = p->platforms[(u32)(b + a * 3)];
-    Unk_020cc8b0* q = Unk_020bc444_progress();
-    if (r->medals[0] <= q->func_020cc164(0, 8) && r->medals[1] <= q->func_020cc164(1, 8) &&
-        r->medals[2] <= q->func_020cc164(2, 8)) {
+    ProfileProgress* q = Unk_020bc444_progress();
+    if (r->medals[0] <= q->getMedalCount(0, 8) && r->medals[1] <= q->getMedalCount(1, 8) &&
+        r->medals[2] <= q->getMedalCount(2, 8)) {
         return FALSE;
     }
     return TRUE;
@@ -218,9 +218,9 @@ static inline BOOL Unk_020bc444_puzzle(Progression* p, s32 a, s32 b) {
         return FALSE;
     }
     PuzzleProgressionEntry* r = p->puzzles[(u32)(b + a * 3)];
-    Unk_020cc8b0* q = Unk_020bc444_progress();
-    if (r->requiredMedals[0] <= q->func_020cc164(0, 7) && r->requiredMedals[1] <= q->func_020cc164(1, 7) &&
-        r->requiredMedals[2] <= q->func_020cc164(2, 7)) {
+    ProfileProgress* q = Unk_020bc444_progress();
+    if (r->requiredMedals[0] <= q->getMedalCount(0, 7) && r->requiredMedals[1] <= q->getMedalCount(1, 7) &&
+        r->requiredMedals[2] <= q->getMedalCount(2, 7)) {
         return FALSE;
     }
     return TRUE;
@@ -327,9 +327,9 @@ BOOL isRaceLocked(Progression* p, s32 a, s32 b, s32 c) {
         return Unk_020bc444_flags()->getTrackLock(a + c * 5);
     }
     RaceProgressionEntry* r = p->races[b + (a * 15 + c * 5)];
-    Unk_020cc8b0* q = Unk_020bc444_progress();
-    if (r->requiredMedals[0] <= q->func_020cc164(0, 1) && r->requiredMedals[1] <= q->func_020cc164(1, 1) &&
-        r->requiredMedals[2] <= q->func_020cc164(2, 1)) {
+    ProfileProgress* q = Unk_020bc444_progress();
+    if (r->requiredMedals[0] <= q->getMedalCount(0, 1) && r->requiredMedals[1] <= q->getMedalCount(1, 1) &&
+        r->requiredMedals[2] <= q->getMedalCount(2, 1)) {
         return FALSE;
     }
     return TRUE;
@@ -364,7 +364,7 @@ BOOL isPlatformModeOpen(Progression* p) {
     if (p->unk_00 != 0) {
         return TRUE;
     }
-    return Unk_020bc444_progress()->func_020cbc14();
+    return Unk_020bc444_progress()->hasRacedEveryEnvironment();
 }
 
 // EVIDENCE: isPuzzleModeOpen: the same for "PuzzleButton" (0x5e). Was func_020bcdd4.
@@ -372,7 +372,7 @@ u8 isPuzzleModeOpen(Progression* p) {
     if (p->unk_00 != 0) {
         return 1;
     }
-    return Unk_020bc444_progress()->unk_45C;
+    return Unk_020bc444_progress()->trackSaved;
 }
 
 // EVIDENCE: getTrackShopEntry: TrackShop entry i with owned refreshed from ShopLocks. Was func_020bcd98.
@@ -550,7 +550,7 @@ void loadSkinShop(Progression* p) {
     }
 }
 
-// EVIDENCE: isCheatOn: tests Progression::cheats bit n; Unk_020cc8b0 reports 99999 coppers while cheat 4 ("Coppers") is
+// EVIDENCE: isCheatOn: tests Progression::cheats bit n; ProfileProgress reports 99999 coppers while cheat 4 ("Coppers") is
 //   on. Was func_020bc484.
 BOOL isCheatOn(Progression* p, int n) {
     if (p->cheats & (1 << n)) {

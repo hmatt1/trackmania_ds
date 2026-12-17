@@ -11,7 +11,7 @@
 // The save tables' record of the current profile (SaveTables::tables[profile * 3]); only what this file reads.
 struct Unk_020a759c_Rec {
     u8 unk_00[0xf];
-    u8 unk_0F;
+    u8 rumble;  // See src/unk_02042600.h (Profile). Was unk_0F.
 };
 
 struct Unk_020a79ac {
@@ -161,7 +161,7 @@ void func_020a75d0(Unk_020a79ac* p) {
 
 void func_020a759c(Unk_020a79ac* p) {
     SaveTables* t = saveTables;
-    if (((Unk_020a759c_Rec*)t->tables[t->profile * 3].table)->unk_0F != 0) {
+    if (((Unk_020a759c_Rec*)t->tables[t->profile * 3].table)->rumble != 0) {
         p->unk_44 = 0;
     }
 }

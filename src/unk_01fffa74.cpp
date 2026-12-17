@@ -243,7 +243,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
                 s32 mode = raceSetup->mode;
                 if (mode == 8 || mode == 7 || mode == 1 || mode == 3) {
                     SaveTables* q = saveTables;
-                    ((Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table)->func_020cbd44(mode);
+                    ((ProfileProgress*)q->tables[q->profile * 3 + 2].table)->countReset(mode);
                 }
             }
             if (keys->isPressed(p->unk_24C0)) {

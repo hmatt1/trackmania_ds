@@ -126,7 +126,7 @@ void DifficultySelectScreen::func_02103c70(Unk_ov003_0211113c_Items* items, int 
     MenuState* o = menuState;
     Progression* g = progression;
     SaveTables* q = saveTables;
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
+    ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
     if (isDifficultyLocked(g, menuStateGetRaceMode(o), level)) {
         if (level != 5) {
             items->push_back(Unk_020d1c4c(name, 0x95, 0, 0, 0, 0));
@@ -141,7 +141,7 @@ void DifficultySelectScreen::func_02103c70(Unk_ov003_0211113c_Items* items, int 
             n = 5;
         }
         for (int i = 0; i < n; i++) {
-            u8 r = rec->func_020cbfa8(menuStateGetRaceMode(o), k, level, i);
+            u8 r = rec->getMedals(menuStateGetRaceMode(o), k, level, i);
             u8 m = ((u8)(r & 1) << 3) | (r >> 1);
             if (m == 0) {
                 best = 0;
@@ -179,9 +179,9 @@ void DifficultySelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiSpriteTable* c = uiSpriteTable;
     a.ptr->addNode(makeFittedTextByName(c, Unk_ov003_021037c0_title(o)));
     SaveTables* q = saveTables;
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
-    drawMedalCounts(this, b, rec->func_020cc164(2, menuStateGetRaceMode(o)),
-                        rec->func_020cc164(1, menuStateGetRaceMode(o)), rec->func_020cc164(0, menuStateGetRaceMode(o)),
+    ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
+    drawMedalCounts(this, b, rec->getMedalCount(2, menuStateGetRaceMode(o)),
+                        rec->getMedalCount(1, menuStateGetRaceMode(o)), rec->getMedalCount(0, menuStateGetRaceMode(o)),
                         &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
 }
 

@@ -52,10 +52,10 @@ struct Unk_02092458_Rec {
     u8 unk_0F;
     u8 unk_10;
     u8 unk_11[0x14];
-    u8 unk_25;
-    u8 unk_26;
-    u8 unk_27;
-    s32 unk_28;
+    u8 raceMusic;  // See src/unk_02042600.h (Profile). Was unk_25.
+    u8 raceSounds;  // See src/unk_02042600.h (Profile). Was unk_26.
+    u8 ambient;  // See src/unk_02042600.h (Profile). Was unk_27.
+    s32 soundMode;  // See src/unk_02042600.h (Profile). Was unk_28.
 };
 
 struct Unk_020e061c_I {
@@ -297,9 +297,9 @@ void Unk_02092da0::vf0() {
     if (data_020e13c0) {
         data_020ffc48->vf0(2);
     }
-    audioManagerSetSoundsOn(audioManager, rec->unk_26, 0);
-    audioManagerSetMusicOn(audioManager, rec->unk_25, 0, 0);
-    audioManagerSetAmbientOn(audioManager, rec->unk_27);
+    audioManagerSetSoundsOn(audioManager, rec->raceSounds, 0);
+    audioManagerSetMusicOn(audioManager, rec->raceMusic, 0, 0);
+    audioManagerSetAmbientOn(audioManager, rec->ambient);
     func_0203d930(audioManager);
     application->showLoadingScreen(TRUE, list->environment + 1, 1);
     textTableLoad(textTable, 2);
@@ -391,7 +391,7 @@ void Unk_02092da0::vf0() {
         }
     }
     s32 mode = 1;
-    switch (rec->unk_28) {
+    switch (rec->soundMode) {
     case 1:
         mode = 2;
         break;

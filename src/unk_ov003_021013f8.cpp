@@ -249,8 +249,8 @@ void ChallengeSelectScreen::func_02102eb0(Unk_ov003_0211113c_Items* items, u32 i
     }
     Unk_020d1c4c item(unk_E8[i], next, 2, 0, 0, 0);
     SaveTables* q = saveTables;
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
-    u8 r = rec->func_020cbfa8(menuStateGetRaceMode(o), menuStateGetEnvironment(o), menuStateGetDifficulty(o), i);
+    ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
+    u8 r = rec->getMedals(menuStateGetRaceMode(o), menuStateGetEnvironment(o), menuStateGetDifficulty(o), i);
     int m = 0;
     if (r & 1) {
         m = 4;
@@ -294,9 +294,9 @@ void ChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiSpriteTable* c3 = uiSpriteTable;
     a.ptr->addNode(func_020acaec(c3, func_021022a4()));
     SaveTables* q = saveTables;
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
-    drawMedalCounts(this, b, rec->func_020cc164(2, menuStateGetRaceMode(o)),
-                        rec->func_020cc164(1, menuStateGetRaceMode(o)), rec->func_020cc164(0, menuStateGetRaceMode(o)),
+    ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
+    drawMedalCounts(this, b, rec->getMedalCount(2, menuStateGetRaceMode(o)),
+                        rec->getMedalCount(1, menuStateGetRaceMode(o)), rec->getMedalCount(0, menuStateGetRaceMode(o)),
                         &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
     func_02102000();
     func_02101a04(a, b);
@@ -693,7 +693,7 @@ extern "C" void func_ov003_021021c4(char* buf, int size, s32 mode, s32 diff, int
 void ChallengeSelectScreen::func_02102000() {
     MenuState* o = menuState;
     SaveTables* q = saveTables;
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
+    ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
     Progression* g = progression;
     s32 diff = menuStateGetDifficulty(o);
     s32 env = menuStateGetEnvironment(o);
@@ -701,15 +701,15 @@ void ChallengeSelectScreen::func_02102000() {
     for (u32 i = 0; (int)i < n; i++) {
         if (menuStateGetRaceMode(o) == 8) {
             getPlatformMedalTargets(g, &unk_180[i].unk_14, &unk_180[i].unk_18, &unk_180[i].unk_1C, 8, diff, i);
-            unk_180[i].unk_20 = rec->func_020cbed0(8, diff, (u8)i);
+            unk_180[i].unk_20 = rec->getPlatformBestRetries(8, diff, (u8)i);
         } else if (menuStateGetRaceMode(o) == 1) {
             unk_180[i].unk_00 = func_02101f5c(env, diff, (u8)i, 2);
             unk_180[i].unk_04 = func_02101f5c(env, diff, (u8)i, 1);
             unk_180[i].unk_08 = func_02101f5c(env, diff, (u8)i, 0);
-            unk_180[i].unk_0C = rec->func_020cbf78(env, diff, i);
+            unk_180[i].unk_0C = rec->getRaceBestTime(env, diff, i);
         } else if (menuStateGetRaceMode(o) == 7) {
             getPuzzleMedalTargets(g, &unk_180[i].unk_00, &unk_180[i].unk_04, &unk_180[i].unk_08, 7, diff, (u8)i);
-            unk_180[i].unk_0C = rec->func_020cbe50(diff, (u8)i);
+            unk_180[i].unk_0C = rec->getPuzzleBestTime(diff, (u8)i);
         }
     }
 }

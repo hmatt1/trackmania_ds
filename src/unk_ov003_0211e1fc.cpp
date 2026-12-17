@@ -3,7 +3,7 @@
 //
 // The profile menu: ProfileSlotMenuScreen (index 0x91), derived from FrontEndMenuScreen (src/unk_ov003_0211fbb0.h), which
 // 0x02042b70 creates (src/unk_02042a10.cpp). The profile select (0x0211ec74's object) gives it the profile
-// (func_0211e25c, unk_E8). Its vf25 makes three items: "ProfilePlayButton" (screen 5), "ProfileBackupButton" (0x90,
+// (setSlot, slot). Its vf25 makes three items: "ProfilePlayButton" (screen 5), "ProfileBackupButton" (0x90,
 // or 0x98 when no profile is free) and "ProfileEraseButton" (0xd), back to 0x90; vf8 shows the profile's name, its
 // coins ("[%uc]") and its medal counts (drawMedalCounts at data_ov003_02126e98); vf23 on play makes the profile
 // the current one (with its language), on backup copies it to the first free profile (func_02042568), on erase tells
@@ -33,8 +33,8 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
 void func_0209763c(int a, int b, int c, int d);
 
 // the profile record's (the save tables' first object of a profile, src/unk_020af860.cpp)
-void func_020af9a4(Unk_020b00a4* p, u8 v);
-void func_020afa38(Unk_020b00a4* p, s32 v);
+void profileSetInUse(Profile* p, u8 v);
+void profileSetLanguage(Profile* p, s32 v);
 
 // REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd.
 void deleteDataScreenSetTarget(s32 a, u8 b);
@@ -53,7 +53,7 @@ void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Un
 //   "FrontEnd/Screen/ProfileTopBG", the profile's name, coins ("[%uc]") and medals, items "ProfilePlayButton" (5),
 //   "ProfileBackupButton" (0x90), "ProfileEraseButton" (0xd). Was Unk_ov003_0211e66c.
 struct ProfileSlotMenuScreen : FrontEndMenuScreen {
-    u8 unk_E8;  // the profile shown
+    u8 slot;  // EVIDENCE: the profile shown: setSlot from the profile select's choice; play makes it current, backup copies it, erase deletes it. Was unk_E8.
 
     ProfileSlotMenuScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
@@ -65,7 +65,7 @@ struct ProfileSlotMenuScreen : FrontEndMenuScreen {
     virtual BOOL onItemChosen(int i);
     virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
 
-    static void func_0211e25c(u8 profile);
+    static void setSlot(u8 profile);
 };
 
 #include <nitro/codereset.h>
@@ -76,7 +76,7 @@ static Unk_Vec2 data_ov003_02126e98(FX32_CONST(140), FX32_CONST(70));
 // The save tables' object i of the current profile.
 #define UNK_OV003_0211E1FC_REC(q, i) ((q)->tables[(q)->profile * 3 + (i)].table)
 
-// The first profile not in use (its record's unk_2C clear), or -1.
+// The first profile not in use (its Profile's inUse clear), or -1.
 static inline s32 Unk_ov003_0211e1fc_free(SaveTables* q) {
     // REVISIT: found declared first and set after cur, for the ROM's registers and order.
     s32 found;
@@ -85,7 +85,7 @@ static inline s32 Unk_ov003_0211e1fc_free(SaveTables* q) {
     found = -1;
     for (i = 0; i < 3; i++) {
         q->profile = i;
-        if (!((Unk_020b00a4*)UNK_OV003_0211E1FC_REC(q, 0))->unk_2C) {
+        if (!((Profile*)UNK_OV003_0211E1FC_REC(q, 0))->inUse) {
             found = i;
             break;
         }
@@ -94,14 +94,14 @@ static inline s32 Unk_ov003_0211e1fc_free(SaveTables* q) {
     return found;
 }
 
-ProfileSlotMenuScreen::ProfileSlotMenuScreen() : FrontEndMenuScreen(0x91), unk_E8(0) {}
+ProfileSlotMenuScreen::ProfileSlotMenuScreen() : FrontEndMenuScreen(0x91), slot(0) {}
 
 void ProfileSlotMenuScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
     if (arg == 8 && saveTables->isDirty() && !nameEntryScreenWasCancelled()) {
         TextTable* t = textTable;
-        func_020af9a4((Unk_020b00a4*)UNK_OV003_0211E1FC_REC(saveTables, 0), 1);
-        func_020afa38((Unk_020b00a4*)UNK_OV003_0211E1FC_REC(saveTables, 0), t->language);
+        profileSetInUse((Profile*)UNK_OV003_0211E1FC_REC(saveTables, 0), 1);
+        profileSetLanguage((Profile*)UNK_OV003_0211E1FC_REC(saveTables, 0), t->language);
         func_0209763c(0x91, 1, 1, 3);
     }
 }
@@ -125,12 +125,12 @@ BOOL ProfileSlotMenuScreen::onItemChosen(int i) {
     SaveTables* q = saveTables;
     switch (i) {
     case 0: {
-        q->profile = unk_E8;
-        Unk_020b00a4* rec = (Unk_020b00a4*)UNK_OV003_0211E1FC_REC(q, 0);
-        s32 lang = rec->unk_08;
+        q->profile = slot;
+        Profile* rec = (Profile*)UNK_OV003_0211E1FC_REC(q, 0);
+        s32 lang = rec->language;
         if (lang == -1) {
             lang = textTable->language;
-            func_020afa38(rec, lang);
+            profileSetLanguage(rec, lang);
         }
         textTableSetLanguage(textTable, lang);
         stateMachine->setNextState(1);
@@ -139,14 +139,14 @@ BOOL ProfileSlotMenuScreen::onItemChosen(int i) {
     case 1: {
         s32 free = Unk_ov003_0211e1fc_free(q);
         if (free != -1) {
-            q->copyProfile((u8)free, unk_E8);
+            q->copyProfile((u8)free, slot);
             func_0209763c(0x90, 1, 1, 3);
             return FALSE;
         }
         break;
     }
     case 2:
-        deleteDataScreenSetTarget(1, unk_E8);
+        deleteDataScreenSetTarget(1, slot);
         break;
     default:
         return FALSE;
@@ -158,19 +158,21 @@ void ProfileSlotMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     SaveTables* q = saveTables;
     u8 cur = q->profile;
-    q->profile = unk_E8;
+    q->profile = slot;
     char name[12];
-    copyString(name, ((Unk_020b00a4*)UNK_OV003_0211E1FC_REC(q, 0))->unk_2D);
+    copyString(name, ((Profile*)UNK_OV003_0211E1FC_REC(q, 0))->name);
     a.ptr->addNode(makeText(uiFactory, name, FX32_CONST(247), FX32_CONST(35), 1, 2, 0, FX32_CONST(252)));
     char coins[10];
-    formatString(coins, 10, "[%uc]", ((Unk_020cc8b0*)UNK_OV003_0211E1FC_REC(q, 2))->func_020cc2a4(3));
+    formatString(coins, 10, "[%uc]", ((ProfileProgress*)UNK_OV003_0211E1FC_REC(q, 2))->getCoppers(3));
     a.ptr->addNode(makeText(uiFactory, coins, FX32_CONST(3), FX32_CONST(70), 1, 0, 0, FX32_CONST(252)));
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)UNK_OV003_0211E1FC_REC(saveTables, 2);
-    drawMedalCounts(this, a, rec->func_020cc164(2, 9), rec->func_020cc164(1, 9), rec->func_020cc164(0, 9),
+    ProfileProgress* rec = (ProfileProgress*)UNK_OV003_0211E1FC_REC(saveTables, 2);
+    drawMedalCounts(this, a, rec->getMedalCount(2, 9), rec->getMedalCount(1, 9), rec->getMedalCount(0, 9),
                         &Unk_Vec2(data_ov003_02126e98));
     q->profile = cur;
 }
 
-void ProfileSlotMenuScreen::func_0211e25c(u8 profile) {
-    ((ProfileSlotMenuScreen*)stateMachine->getState(0x91))->unk_E8 = profile;
+// EVIDENCE: setSlot: gives screen 0x91 the profile to show (slot); ProfileSelectScreen::leave with its selected item.
+//   Was func_0211e25c.
+void ProfileSlotMenuScreen::setSlot(u8 profile) {
+    ((ProfileSlotMenuScreen*)stateMachine->getState(0x91))->slot = profile;
 }

@@ -15,7 +15,7 @@
 // EVIDENCE: saveTables: the one SaveTables. Was data_020f361c.
 SaveTables* saveTables;
 
-// The buffer func_020aff40 (src/unk_020af860.cpp) reads a save text into through SaveReader (10 characters and the
+// The buffer readSaveText (src/unk_020af860.cpp) reads a save text into through SaveReader (10 characters and the
 // terminator; the next object's .bss starts 4-aligned at 0x020f362c).
 // REVISIT: owner picked, not shown: the only unit the link order allows between saveTables and 0x020f362c, and
 // SaveReader is this file's reader class. The size sort puts it after saveTables (4 bytes, then 11).
@@ -25,10 +25,10 @@ char data_020f3620[11];
 
 SaveTables::SaveTables() : unk_01(0), profile(0) {
     for (int i = 0; i < 3; i++) {
-        tables[i * 3].table = new Unk_020b00a4;
-        tables[i * 3].objectSize = sizeof(Unk_020b00a4);
-        tables[i * 3 + 2].table = new Unk_020cc8b0;
-        tables[i * 3 + 2].objectSize = sizeof(Unk_020cc8b0);
+        tables[i * 3].table = new Profile;
+        tables[i * 3].objectSize = sizeof(Profile);
+        tables[i * 3 + 2].table = new ProfileProgress;
+        tables[i * 3 + 2].objectSize = sizeof(ProfileProgress);
     }
     for (int i = 0; i < 3; i++) {
         tables[i * 3 + 1].table = new ShopLocks;

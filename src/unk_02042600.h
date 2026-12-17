@@ -193,7 +193,7 @@ struct SaveReader {
 // Its vtable has four empty (pure) slots after the destructors; the classes built on it fill them.
 // EVIDENCE: SaveTable: the base of the ten objects SaveTables saves and loads; SaveTables::load calls each one's
 //   load (vf3) with a SaveReader, SaveTables::save each one's save (vf4) with a SaveWriter, and both call reset (vf2)
-//   to put back the defaults (the constructors call it too; ShopLocks' sets every flag, Unk_020cc8b0's zeroes the
+//   to put back the defaults (the constructors call it too; ShopLocks' sets every flag, ProfileProgress's zeroes the
 //   counts). Was Unk_02042710; reset/load/save were vf2/vf3/vf4.
 struct SaveTable {
     // From the derived constructors (src/unk_020c59f8.cpp): dirty 0, unk_05 1.
@@ -323,90 +323,146 @@ struct SavedTracks {
 
 // The first save table (src/unk_020af860.cpp): vf5 gives 22; overlay code reads and sets the fields through the
 // plain functions there.
-struct Unk_020b00a4 : SaveTable {
-    Unk_020b00a4();
-    virtual ~Unk_020b00a4();
+// EVIDENCE: Profile: a player profile's own settings, the first of the three tables per profile (SaveTables::tables
+//   [profile * 3]): the profile's name (the profile select's item text, "ProfileNameButton"), whether the slot is in
+//   use ("ProfileSelectNewSlot" when not), its language, the control, display and sound options' choices, the hot
+//   seat players' names and the car skin per environment (VehicleSelectScreen). Was Unk_020b00a4.
+struct Profile : SaveTable {
+    Profile();
+    virtual ~Profile();
     virtual void reset();
     virtual void load(SaveReader* r);
     virtual void save(SaveWriter* w);
     virtual u32 vf5();
 
-    u8 unk_06;
-    s32 unk_08;  // 3 bits; 7 is kept as -1
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 unk_0F;
-    u8 unk_10;
-    s32 unk_14[3];
-    u8 unk_20[8];  // unk_26, unk_27 are not saved
-    s32 unk_28;    // 2 bits; 3 is kept as 0
-    u8 unk_2C;
-    char unk_2D[11];     // a text of up to 10 characters
-    char unk_38[8][11];  // eight more
-    u8 unk_90;
-    s32 unk_94;
-    s32 unk_98[3];
-    s32 unk_A4;
+    u8 unk_06;  // NOTE: 1 bit, 1 by default; no reader found
+    // EVIDENCE: the language select shows and sets it (profileSetLanguage); ProfileSlotMenuScreen's play sets the
+    //   texts' language from it (-1: none yet, the texts' one is stored). 3 bits; 7 is kept as -1. Was unk_08.
+    s32 language;
+    // EVIDENCE: ControlOptionsScreen's "ControlRight" (choice 0) when 1, "ControlLeft" when 0; the race's
+    //   controlScheme is unk_0C == 0 (src/unk_ov002_02101cd0.cpp). Was unk_0C.
+    u8 rightHanded;
+    u8 unk_0D;  // NOTE: 1 bit, 1 by default; no reader found
+    u8 unk_0E;  // NOTE: 1 bit, 0 by default; no reader found
+    // EVIDENCE: ControlOptionsScreen's "RumbleOn" (choice 0) when 1; the Rumble Pak object (src/unk_020a759c.cpp)
+    //   rumbles only while it is set. Was unk_0F.
+    u8 rumble;
+    u8 unk_10;  // NOTE: 1 bit, 1 by default; the race mode's vf0 passes unk_10 == 0 to the graphics manager's vf4
+    // EVIDENCE: DisplayOptionsScreen's "StadiumCamera", "DesertCamera", "RallyCamera" (0 "CameraTypeChase1", 1
+    //   "CameraTypeBumper", 2 "CameraTypeChase2"), by environment; the race's camera switch stores its choice here
+    //   (profileSetCamera, src/unk_ov002_0211d9b0.cpp). Was unk_14.
+    s32 cameras[3];
+    u8 unk_20;  // NOTE: 1 bit, 1 by default; no reader found. Was unk_20[0].
+    u8 unk_21;  // NOTE: 1 bit, 1 by default; no reader found. Was unk_20[1].
+    // EVIDENCE: DisplayOptionsScreen's "OpponentNamesOn" (choice 0) when 1 (profileSetShowOpponentNames). Was unk_20[2].
+    u8 showOpponentNames;
+    // EVIDENCE: FrontEndMode's vf0 and the state 3 entered from 0x55 turn the music on or off by it
+    //   (audioManagerSetMusicOn). Was unk_20[3] (unk_23 in the partial views).
+    u8 menuMusic;
+    // EVIDENCE: FrontEndMode's vf0 turns the sounds on or off by it (audioManagerSetSoundsOn). Was unk_20[4].
+    u8 menuSounds;
+    // EVIDENCE: the race mode's vf0 (src/unk_02091efc.cpp) turns the music on or off by it (audioManagerSetMusicOn).
+    //   Was unk_20[5] (unk_25 in the partial views).
+    u8 raceMusic;
+    // EVIDENCE: the race mode's vf0 turns the sounds on or off by it (audioManagerSetSoundsOn). Not saved. Was
+    //   unk_20[6].
+    u8 raceSounds;
+    // EVIDENCE: both modes' vf0 turn the ambient sounds on or off by it (audioManagerSetAmbientOn). Not saved. Was
+    //   unk_20[7].
+    u8 ambient;
+    // EVIDENCE: SoundOptionsScreen's "SoundModeStereo" (0), "SoundModeSurround" (1), "SoundModeHeadphones" (2); the
+    //   modes give soundSystem->setSoundMode 1, 2, 3 from it. 2 bits; 3 is kept as 0. Was unk_28.
+    s32 soundMode;
+    // EVIDENCE: the slot holds a profile: ProfileSelectScreen lists it by name (else "ProfileSelectNewSlot"), refuses
+    //   to leave on a profile without it ("ProfileMissingErrorTitle"); set when the name entry stores a name, the
+    //   backup's free slot is the first without it. Was unk_2C.
+    u8 inUse;
+    // EVIDENCE: the profile's name: the name entry stores it (profileSetName), the profile select's item text, the
+    //   network name (startChild), a saved track's authorName. Up to 10 characters. Was unk_2D.
+    char name[11];
+    // EVIDENCE: the hot seat players' names: HotSeatPlayersScreen's eight name buttons, "HotSeatPlayer",
+    //   "HotSeatWinner"; HotSeatSetupScreen sets the first to name and the others to "HotseatDefault". Was unk_38.
+    char hotSeatNames[8][11];
+    u8 unk_90;  // NOTE: 1 bit, 1 by default; DeleteDataScreen sets it (func_020af8b4) after a reset; no reader found
+    s32 unk_94;  // NOTE: 7 bits, 0 by default; no reader found
+    // EVIDENCE: VehicleSelectScreen shows and sets each environment's car's skin ("%d/%d" of 16, skipping the ones
+    //   isSkinLocked refuses; profileGetCarSkin, profileSetCarSkin); raceSetupSetRace gives it to the local player
+    //   (raceSetupAddPlayer's car) and picks the ghosts' others. Was unk_98.
+    s32 carSkins[3];
+    // EVIDENCE: the next race's time of day (RaceSetup::timeOfDay): raceSetupSetRace and the hot seat setup take it
+    //   and move it on, 0..2. Was unk_A4.
+    s32 nextTimeOfDay;
 };
 // The third save table (src/unk_020cb8b8.cpp). The 15-entry tables are indexed a * 3 + b (a < 5, b < 3), the 90-entry
 // ones b * 15 + a * 5 + c; "mode" arguments go through one mapping to 0..4 (src/unk_020cb8b8.cpp).
-struct Unk_020cc8b0 : SaveTable {
-    Unk_020cc8b0();
+// EVIDENCE: ProfileProgress: a profile's progress, the third of its three tables (SaveTables::tables[profile * 3 +
+//   2]): its coppers ("[%uc]" on the profile screens, spent by the shop), medal counts and medals per track, best
+//   times and retries, and the statistics pages' counts ("StatisticsPlayTime", "StatisticsRacesWon", ...);
+//   RaceResultScreen's saveMedal/saveRecord write it. Was Unk_020cc8b0.
+struct ProfileProgress : SaveTable {
+    ProfileProgress();
     virtual void reset();
     virtual void load(SaveReader* r);
     virtual void save(SaveWriter* w);
     virtual u32 vf5();
-    void func_020cb8f0(u32 kind, u32 n, u32* p3, u32* p4, u8* p5);
-    void func_020cb994();
-    void func_020cb9ac();
-    void func_020cb9c0();
-    u32 func_020cb9d4();
-    void func_020cba28(u32 i);
-    BOOL func_020cba44(u32 kind, u32* p3, u32* p4, u8* p5);
-    u32 func_020cbb68();
-    BOOL func_020cbc14();
-    void func_020cbc9c(int mode);
-    void func_020cbcf0(int mode);
-    void func_020cbd44(int mode);
-    void func_020cbd98(int mode, s32 v);
-    BOOL func_020cbdf4(u32 a, u32 b, s32 v);
-    s32 func_020cbe50(u32 a, u32 b);
-    BOOL func_020cbe6c(int mode, u32 a, u32 b, u8 v);
-    u8 func_020cbed0(int mode, u32 a, u32 b);
-    BOOL func_020cbf18(u32 a, u32 b, u32 c, s32 v);
-    s32 func_020cbf78(u32 a, u32 b, u8 c);
-    u8 func_020cbfa8(int mode, u32 a, u32 b, u8 c);
-    u32 func_020cc070(u32 a, int mode, u32 b, u32 c, u8 d);
-    u32 func_020cc164(u32 a, int mode);
-    u32 func_020cc1c0(u32 v);
-    u32 func_020cc200(u32 v, u32 kind);
-    u32 func_020cc2a4(u32 kind);
+    void splitChallengeIndex(u32 kind, u32 n, u32* p3, u32* p4, u8* p5);
+    void setTrackSaved();
+    void countRaceLost();
+    void countRaceWon();
+    u32 getFavouriteNetworkMode();
+    void countNetworkMode(u32 i);
+    BOOL getFavouriteChallenge(u32 kind, u32* p3, u32* p4, u8* p5);
+    u32 getFavouriteEnvironment();
+    BOOL hasRacedEveryEnvironment();
+    void countFinish(int mode);
+    void countChallenge(int mode);
+    void countReset(int mode);
+    void addPlayTime(int mode, s32 v);
+    BOOL recordPuzzleTime(u32 a, u32 b, s32 v);
+    s32 getPuzzleBestTime(u32 a, u32 b);
+    BOOL recordPlatformRetries(int mode, u32 a, u32 b, u8 v);
+    u8 getPlatformBestRetries(int mode, u32 a, u32 b);
+    BOOL recordRaceTime(u32 a, u32 b, u32 c, s32 v);
+    s32 getRaceBestTime(u32 a, u32 b, u8 c);
+    u8 getMedals(int mode, u32 a, u32 b, u8 c);
+    u32 awardMedal(u32 a, int mode, u32 b, u32 c, u8 d);
+    u32 getMedalCount(u32 a, int mode);
+    u32 spendCoppers(u32 v);
+    u32 addCoppers(u32 v, u32 kind);
+    u32 getCoppers(u32 kind);
 
-    s32 unk_08[5];
-    u32 unk_1C[3];
-    u32 unk_28[5];
-    u32 unk_3C[3];
-    u32 unk_48;
-    u32 unk_4C;
-    u32 unk_50;
-    u32 unk_54;
-    u32 unk_58;
-    u32 unk_5C[3][4];
-    s32 unk_8C[90];
-    u8 unk_1F4[15];
-    s32 unk_204[15];
-    u8 unk_240[90];
-    u8 unk_29A[15];
-    u8 unk_2A9[15];
-    u16 unk_2B8[90];
-    u16 unk_36C[15];
-    u16 unk_38A[15];
-    u16 unk_3A8[90];
-    u8 unk_45C;
-    u32 unk_460[3];
-    u32 unk_46C;
-    u32 unk_470;
+    // The statistics pages' counts (StatisticsPageScreen), by mode index (0 race, 1 puzzle, 2 platform, 4 network).
+    s32 playTime[5];  // EVIDENCE: "StatisticsPlayTime" ("StatisticsRaceTime" for puzzle); addPlayTime adds raceHud's raceTime. Was unk_08.
+    u32 resetCount[3];  // EVIDENCE: "StatisticsResetCount"; countReset on the restart key (src/unk_01fffa74.cpp). Was unk_1C.
+    u32 challengeCount[5];  // EVIDENCE: "StatisticsNumChallenges" ("StatisticsNumRaces" for network); countChallenge at the race's start. Was unk_28.
+    u32 finishCount[3];  // EVIDENCE: "StatisticsFinishCount"; countFinish from RaceResultScreen::saveRecord. Was unk_3C.
+    u32 raceCoppers;  // EVIDENCE: addCoppers' share of race modes 1 and 3; getCoppers(0) ("StatisticsCoppers"). Was unk_48.
+    u32 platformCoppers;  // EVIDENCE: addCoppers' share of mode 8 (platform); getCoppers(2). Was unk_4C.
+    u32 puzzleCoppers;  // EVIDENCE: addCoppers' share of mode 7 (puzzle); getCoppers(1). Was unk_50.
+    u32 networkCoppers;  // EVIDENCE: addCoppers' share of mode 2 (network); getCoppers(4) on the performance page. Was unk_54.
+    // EVIDENCE: the coppers to spend: every addCoppers adds to it, spendCoppers takes the shop's prices from it, the
+    //   profile screens show it ("[%uc]", getCoppers(3)); 99999 under the "Coppers" cheat. Was unk_58.
+    u32 coppers;
+    // EVIDENCE: medals won by mode index (0 race, 1 puzzle, 2 platform) and medal (0 gold, 1 silver, 2 bronze, 3
+    //   author: RaceResultScreen::saveMedal); awardMedal counts, getMedalCount reads; the menus' medal counts and the
+    //   unlock conditions (requiredMedals). Was unk_5C.
+    u32 medalCounts[3][4];
+    s32 raceBestTimes[90];  // EVIDENCE: the best time per race track (recordRaceTime keeps the lower; the HUD's "Best"). Was unk_8C.
+    u8 platformBestRetries[15];  // EVIDENCE: the fewest retries per platform track (recordPlatformRetries; 0xff none). Was unk_1F4.
+    s32 puzzleBestTimes[15];  // EVIDENCE: the best time per puzzle track (recordPuzzleTime keeps the lower). Was unk_204.
+    // EVIDENCE: the medals won per race track, a bit each (1 author, 2 gold, 4 silver, 8 bronze: awardMedal); the
+    //   track lists' medal icons (getMedals). Was unk_240.
+    u8 raceMedals[90];
+    u8 platformMedals[15];  // EVIDENCE: as raceMedals, per platform track (mode index 2). Was unk_29A.
+    u8 puzzleMedals[15];  // EVIDENCE: as raceMedals, per puzzle track (mode index 1). Was unk_2A9.
+    u16 raceFinishes[90];  // EVIDENCE: each recordRaceTime counts one; "StatisticsFavouriteEnvironment"/"...Challenge" pick the most. Was unk_2B8.
+    u16 platformFinishes[15];  // EVIDENCE: each recordPlatformRetries counts one; the favourite platform challenge. Was unk_36C.
+    u16 puzzleFinishes[15];  // EVIDENCE: each recordPuzzleTime counts one; the favourite puzzle challenge. Was unk_38A.
+    u16 unk_3A8[90];  // NOTE: getFavouriteChallenge's kind 4 counts; nothing found adds to it
+    u8 trackSaved;  // EVIDENCE: set by setTrackSaved when the editor stores a track (src/unk_020986dc.cpp); isPuzzleModeOpen. Was unk_45C.
+    u32 networkModeCounts[3];  // EVIDENCE: countNetworkMode per network race's mode; "StatisticsFavouriteMode" (getFavouriteNetworkMode). Was unk_460.
+    u32 racesWon;  // EVIDENCE: "StatisticsRacesWon"; countRaceWon when the local player wins a network race. Was unk_46C.
+    u32 racesLost;  // EVIDENCE: "StatisticsRacesLost"; countRaceLost otherwise. Was unk_470.
 };
 
 // Three tables of flags (3 x 64, 48 and 49 bytes), saved and loaded one bit each; src/unk_020c59f8.cpp.

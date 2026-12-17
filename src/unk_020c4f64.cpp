@@ -138,7 +138,7 @@ inline void func_020c5174_inline(SaveTables* m, RaceSetup* s, s32* out) {
     s32 b = s->difficulty;
     s32 c = s->trackNumber;
     *out = 0;
-    ((Unk_020cc8b0*)e)->func_020cbf78(a, b, c);
+    ((ProfileProgress*)e)->getRaceBestTime(a, b, c);
 }
 
 void GhostSelectScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {

@@ -50,7 +50,7 @@ struct SoundEffectNames {
 // REVISIT: a profile (saveTables's entries), only its name (as src/unk_ov003_02100a00.cpp has it).
 struct Unk_ov003_0211c938_Profile {
     u8 unk_00[0x2d];
-    char unk_2D[11];
+    char name[11];  // See src/unk_02042600.h (Profile). Was unk_2D.
 };
 
 extern "C" {
@@ -70,8 +70,8 @@ Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 int compareStrings(const char* a, const char* b);
 int findCheat(Progression* p, const char* s);
 void setCheat(Progression* p, int n);
-void func_020af948(Unk_020b00a4* p, const char* s);
-void func_020af9a4(Unk_020b00a4* p, u8 v);
+void profileSetName(Profile* p, const char* s);
+void profileSetInUse(Profile* p, u8 v);
 
 // the message screen's setters (src/unk_ov003_0211b4c4.cpp)
 void messageScreenSetNext(s32 next, u8 flag);
@@ -139,7 +139,7 @@ static inline SoundEffectNames* Unk_ov003_0211c938_getInstance() {
 
 // The current profile's name.
 static inline char* Unk_ov003_0211c938_name(SaveTables* q) {
-    return ((Unk_ov003_0211c938_Profile*)q->tables[q->profile * 3].table)->unk_2D;
+    return ((Unk_ov003_0211c938_Profile*)q->tables[q->profile * 3].table)->name;
 }
 
 NameEntryScreen::NameEntryScreen()
@@ -312,8 +312,8 @@ void NameEntryScreen::leave(int arg) {
     }
     if (storeName) {
         SaveTables* q = saveTables;
-        func_020af948((Unk_020b00a4*)q->tables[q->profile * 3].table, (char*)nameBuf);
-        func_020af9a4((Unk_020b00a4*)q->tables[q->profile * 3].table, 1);
+        profileSetName((Profile*)q->tables[q->profile * 3].table, (char*)nameBuf);
+        profileSetInUse((Profile*)q->tables[q->profile * 3].table, 1);
     }
     graphicsManager->vf2(unk_60);
     unk_60 = -1;

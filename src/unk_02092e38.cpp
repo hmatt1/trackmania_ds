@@ -34,11 +34,11 @@ extern "C" RaceSetup* raceSetup;
 // src/unk_02091efc.cpp).
 struct Unk_02093194_Rec {
     u8 unk_00[0x23];
-    u8 unk_23;
-    u8 unk_24;
+    u8 menuMusic;  // See src/unk_02042600.h (Profile). Was unk_23.
+    u8 menuSounds;  // See src/unk_02042600.h (Profile). Was unk_24.
     u8 unk_25[2];
-    u8 unk_27;
-    s32 unk_28;
+    u8 ambient;  // See src/unk_02042600.h (Profile). Was unk_27.
+    s32 soundMode;  // See src/unk_02042600.h (Profile). Was unk_28.
 };
 
 struct Unk_020e061c_I {
@@ -140,11 +140,11 @@ void FrontEndMode::vf0() {
     tables = saveTables;
     if (tables->unk_01) {
         rec = (Unk_02093194_Rec*)tables->tables[tables->profile * 3].table;
-        audioManagerSetSoundsOn(audioManager, rec->unk_24, 0);
-        audioManagerSetMusicOn(audioManager, rec->unk_23, 0, 1);
-        audioManagerSetAmbientOn(audioManager, rec->unk_27);
+        audioManagerSetSoundsOn(audioManager, rec->menuSounds, 0);
+        audioManagerSetMusicOn(audioManager, rec->menuMusic, 0, 1);
+        audioManagerSetAmbientOn(audioManager, rec->ambient);
         s32 mode = 1;
-        switch (rec->unk_28) {
+        switch (rec->soundMode) {
         case 1:
             mode = 2;
             break;

@@ -219,12 +219,12 @@ void HotSeatRace::enter(int arg) {
         s = raceSetup;
         if (arg == 0x23) {
             unk_70 = 0x19000;
-            if (s->unk_38 >= 6) {
+            if (s->playerCount >= 6) {
                 unk_70 -= 0x8000;
-            } else if (s->unk_38 >= 4) {
+            } else if (s->playerCount >= 4) {
                 unk_70 -= 0x4000;
             }
-            for (i = 0; i < s->unk_38; i++) {
+            for (i = 0; i < s->playerCount; i++) {
                 unk_74[i] = new u8[unk_70];
             }
         }
@@ -239,11 +239,11 @@ void HotSeatRace::enter(int arg) {
         unk_63 = 0;
         unk_5D = 0;
         unk_64.clear();
-        unk_64.resize(s->unk_38);
+        unk_64.resize(s->playerCount);
         ghosts->func_0209d79c((int)unk_74[currentPlayer], unk_70);
         ghosts->unk_10.ptr->unk_B8 = 0;
-        timeLimit = s->unk_30;
-        triesLimit = s->unk_34;
+        timeLimit = s->timeLimit;
+        triesLimit = s->tries;
         byTime = s->mode == 4;
         unk_54 = 0;
         restart(TRUE);

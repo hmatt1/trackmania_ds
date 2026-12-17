@@ -277,7 +277,7 @@ void SendTrackScreen::updateScreen(int arg) {
 // Offers the track as a game: the player's name to the network game's state and the wireless layer.
 void SendTrackScreen::func_02108580() {
     SaveTables* q = saveTables;
-    const char* name = ((Unk_020b00a4*)q->tables[q->profile * 3].table)->unk_2D;
+    const char* name = ((Profile*)q->tables[q->profile * 3].table)->name;
     NetworkGame* s = networkGame;
     s->setLocalPlayer(0);
     s->setPlayerName(0, name);

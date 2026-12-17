@@ -32,8 +32,8 @@ Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 void func_0209763c(int a, int b, int c, int d);
-void func_020af8b4(Unk_020b00a4* p, u8 v);
-void func_020af948(Unk_020b00a4* p, const char* s);
+void func_020af8b4(Profile* p, u8 v);
+void profileSetName(Profile* p, const char* s);
 }
 
 // ---- the unit ----
@@ -72,8 +72,8 @@ static inline void Unk_ov003_02117794_clear(u8 k) {
     q->tables[q->profile * 3 + 1].table->reset();
     q->tables[q->profile * 3 + 2].table->reset();
     char name[11] = {0};
-    func_020af948((Unk_020b00a4*)q->tables[q->profile * 3].table, name);
-    func_020af8b4((Unk_020b00a4*)q->tables[q->profile * 3].table, 1);
+    profileSetName((Profile*)q->tables[q->profile * 3].table, name);
+    func_020af8b4((Profile*)q->tables[q->profile * 3].table, 1);
     q->profile = cur;
 }
 

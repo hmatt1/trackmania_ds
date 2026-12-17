@@ -152,7 +152,7 @@ extern fx32 frameTime;
 extern Unk_027e0bac_020ffc58* raceSetup;
 
 void func_020567e0(MtxFx43* dst, const MtxFx43* a, const MtxFx43* b, fx32 t);
-void func_020af9ec(void* p, u32 i, s32 v);
+void profileSetCamera(void* p, u32 i, s32 v);
 
 void cameraManagerSetSwitchEnabled(CameraManager* self, u8 allow);
 s32 cameraManagerGetChosenKind(CameraManager* self);
@@ -343,7 +343,7 @@ void cameraManagerAddFixedCamera(CameraManager* self, const NameId<Unk_020f35fc>
 }
 
 // EVIDENCE: while switchEnabled and one camera is active, an input test (inputDevice's vf4(4) and not vf2(0x100):
-//   by the pad bits, SELECT and not R) moves cycleIndex on, saves the choice (func_020af9ec 0/1/2) and switches to
+//   by the pad bits, SELECT and not R) moves cycleIndex on, saves the choice (profileSetCamera 0/1/2) and switches to
 //   the next kind of cameraSwitchCycle. Was func_ov002_0211dae0.
 void cameraManagerHandleSwitchButton(CameraManager* self) {
     Input* inp = inputDevice;
@@ -384,11 +384,11 @@ void cameraManagerHandleSwitchButton(CameraManager* self) {
     void* slot = tables->tables[tables->profile * 3].table;
     s32 cam = cameraSwitchCycle[self->cycleIndex];
     if (cam == 1) {
-        func_020af9ec(slot, list->unk_20, 0);
+        profileSetCamera(slot, list->unk_20, 0);
     } else if (cam == 3) {
-        func_020af9ec(slot, list->unk_20, 1);
+        profileSetCamera(slot, list->unk_20, 1);
     } else if (cam == 2) {
-        func_020af9ec(slot, list->unk_20, 2);
+        profileSetCamera(slot, list->unk_20, 2);
     }
 
     cameraManagerActivate(self, cameraSwitchCycle[self->cycleIndex], TRUE, FX32_ONE);

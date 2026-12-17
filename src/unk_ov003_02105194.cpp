@@ -35,7 +35,7 @@ struct SoundEffectNames {
 // REVISIT: a profile (saveTables's entries), only its name (as src/unk_ov003_02100a00.cpp has it).
 struct Unk_ov003_02106e70_Profile {
     u8 unk_00[0x2d];
-    char unk_2D[11];
+    char name[11];  // See src/unk_02042600.h (Profile). Was unk_2D.
 };
 
 struct UiSpriteTable;
@@ -113,7 +113,7 @@ static inline SoundEffectNames* Unk_ov003_02105194_getInstance() {
 // The player's name.
 static inline char* Unk_ov003_02105194_name() {
     SaveTables* q = saveTables;
-    return ((Unk_ov003_02106e70_Profile*)q->tables[q->profile * 3].table)->unk_2D;
+    return ((Unk_ov003_02106e70_Profile*)q->tables[q->profile * 3].table)->name;
 }
 
 MultiplayerRecordsScreen::MultiplayerRecordsScreen() : FrontEndScreen(0x4b), unk_64(-1), unk_68(0) {}

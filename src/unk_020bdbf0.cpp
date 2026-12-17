@@ -73,7 +73,7 @@ struct Unk_020bdbf0_56 {
 // What a save record's object (saveTables's) keeps at 0x38: names of 11 characters.
 struct Unk_020bdbf0_Names {
     u8 unk_00[0x38];
-    char unk_38[1][11];
+    char hotSeatNames[1][11];  // See src/unk_02042600.h (Profile). Was unk_38.
 };
 
 // What cameraManager points to (overlay 2's); 0x0211dc34 gives one of its parts.
@@ -206,12 +206,12 @@ struct RaceResultScreen : MenuScreen {
     RaceResultScreen(u32 index) : MenuScreen(index), freshResult(1), replayGhost(-1) {}
     // EVIDENCE (the helpers, by the texts and records they use): addWinnerText "HotSeatDraw" / "HotSeatWinner";
     //   startReplay starts replayGhost's recording again (recordingManager, playerManagerStartAll) and follows it;
-    //   saveRecord saves the race time / retries into the profile's records (func_020cbd98, func_020cbf18 ...) and
+    //   saveRecord saves the race time / retries into the profile's records (addPlayTime, recordRaceTime ...) and
     //   sets unk_1A on a new best; getUnlockedBits: a bit per entry isLocked says is open; addUnlockText
     //   "UnlockChallenges" with "Difficulty*" and "UnlockRaces" / "PuzzleMode" / "PlatformMode"; getNetworkMedal
     //   ranks the players by their times (3 for the first); getPuzzleMedal / getPlatformMedal / getRaceMedal
     //   compare raceTime (or retries) with getPuzzleMedalTargets / getPlatformMedalTargets / the ghosts' times (4 =
-    //   the author's); getMedal picks one by game mode; saveMedal stores medal bits (func_020cc070);
+    //   the author's); getMedal picks one by game mode; saveMedal stores medal bits (awardMedal);
     //   addCoppersText "%uc"; addMedalIcon icons 142..146; addTrackTargets the editor track's three targets
     //   (unk_44/48/4C or unk_50/51/52); addResult all of it. Were func_020bff34, func_020c0020, func_020c011c,
     //   func_020c0260, func_020c02f0, func_020c04d0, func_020c0604, func_020c0664, func_020c06c4, func_020c089c,
@@ -482,8 +482,8 @@ void RaceResultScreen::addResult(Unk_Ptr<Menu> a) {
     if (freshResult) {
         saveMedal(medal);
         if (points != 0 && index != 50) {
-            Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
-            rec->func_020cc200(points, raceSetup->mode);
+            ProfileProgress* rec = (ProfileProgress*)saveTables->tables[saveTables->profile * 3 + 2].table;
+            rec->addCoppers(points, raceSetup->mode);
         }
         saveRecord();
     }
@@ -593,35 +593,35 @@ void RaceResultScreen::saveMedal(u32 medal) {
     if (medal == 0 || medal > 4 || index == 50) {
         return;
     }
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
+    ProfileProgress* rec = (ProfileProgress*)saveTables->tables[saveTables->profile * 3 + 2].table;
     RaceSetup* s = raceSetup;
     if (s->difficulty == 6) {
         return;
     }
-    u8 bits = rec->func_020cbfa8(s->mode, s->environment, s->difficulty, s->trackNumber);
+    u8 bits = rec->getMedals(s->mode, s->environment, s->difficulty, s->trackNumber);
     if (bits & 1) {
         return;
     }
     if (medal == 4) {
-        rec->func_020cc070(3, s->mode, s->environment, s->difficulty, s->trackNumber);
+        rec->awardMedal(3, s->mode, s->environment, s->difficulty, s->trackNumber);
     }
     if (bits & 2) {
         return;
     }
     if (medal >= 3) {
-        rec->func_020cc070(0, s->mode, s->environment, s->difficulty, s->trackNumber);
+        rec->awardMedal(0, s->mode, s->environment, s->difficulty, s->trackNumber);
     }
     if (bits & 4) {
         return;
     }
     if (medal >= 2) {
-        rec->func_020cc070(1, s->mode, s->environment, s->difficulty, s->trackNumber);
+        rec->awardMedal(1, s->mode, s->environment, s->difficulty, s->trackNumber);
     }
     if (bits & 8) {
         return;
     }
     if (medal >= 1) {
-        rec->func_020cc070(2, s->mode, s->environment, s->difficulty, s->trackNumber);
+        rec->awardMedal(2, s->mode, s->environment, s->difficulty, s->trackNumber);
     }
 }
 
@@ -859,26 +859,26 @@ u32 RaceResultScreen::getUnlockedBits() {
 
 void RaceResultScreen::saveRecord() {
     RaceSetup* s = raceSetup;
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
+    ProfileProgress* rec = (ProfileProgress*)saveTables->tables[saveTables->profile * 3 + 2].table;
     s32 mode = s->mode;
     if (mode == 8) {
         s32 v = ((RetriesPanel*)raceHud->unk_264)->getRetries();
-        rec->func_020cbc9c(mode);
-        rec->func_020cbd98(mode, raceHud->raceTime);
-        if (rec->func_020cbe6c(mode, s->difficulty, (u8)s->trackNumber, v)) {
+        rec->countFinish(mode);
+        rec->addPlayTime(mode, raceHud->raceTime);
+        if (rec->recordPlatformRetries(mode, s->difficulty, (u8)s->trackNumber, v)) {
             unk_1A = 1;
         }
     } else {
         s32 time = raceHud->raceTime;
         BOOL best = FALSE;
         if (mode == 3 || mode == 1) {
-            rec->func_020cbc9c(mode);
-            rec->func_020cbd98(mode, time);
-            best = rec->func_020cbf18(s->environment, s->difficulty, (u8)s->trackNumber, time);
+            rec->countFinish(mode);
+            rec->addPlayTime(mode, time);
+            best = rec->recordRaceTime(s->environment, s->difficulty, (u8)s->trackNumber, time);
         } else if (mode == 7) {
-            rec->func_020cbc9c(mode);
-            rec->func_020cbd98(mode, time);
-            best = rec->func_020cbdf4(s->difficulty, (u8)s->trackNumber, time);
+            rec->countFinish(mode);
+            rec->addPlayTime(mode, time);
+            best = rec->recordPuzzleTime(s->difficulty, (u8)s->trackNumber, time);
         } else if (mode == 6) {
             RaceTrack* r = raceTrack;
             TrackInfo* e = &r->unk_0004;
@@ -1256,7 +1256,7 @@ void HotSeatResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatDraw"));
         } else {
             Unk_020bdbf0_Names* n = (Unk_020bdbf0_Names*)saveTables->tables[saveTables->profile * 3].table;
-            formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), n->unk_38[w]);
+            formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), n->hotSeatNames[w]);
         }
         BOOL big = getTextWidth(getFont(uiFactory, 2).ptr, buf) > 0xf2000;
         Unk_Ptr<TextNode> t(makeText(uiFactory, buf, 0xf7000, 0x40000, big ? 2 : 1, 2, 0, 0xfc000));
@@ -1481,14 +1481,14 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             addWinnerText(a, out < 0, out >= 0 ? g->getPlayerName(out)->unk_00 : "");
         }
     }
-    Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
-    rec->func_020cbd98(raceSetup->mode, raceHud->raceTime);
+    ProfileProgress* rec = (ProfileProgress*)saveTables->tables[saveTables->profile * 3 + 2].table;
+    rec->addPlayTime(raceSetup->mode, raceHud->raceTime);
     Unk_027e0bb4_Elem* me = playerManagerGetLocalPlayer(playerManager);
     s32 w = v[0].unk_08;
     if (w == me->unk_50) {
-        rec->func_020cb9c0();
+        rec->countRaceWon();
     } else {
-        rec->func_020cb9ac();
+        rec->countRaceLost();
     }
     if (!networkLink->isHost()) {
         if (unk_24 != 0) {

@@ -27,12 +27,12 @@
 // REVISIT: which of the SaveTable classes this is is not known (0x020b00a4's is 0xa8 bytes); read through a cast.
 struct Unk_020942c0_Rec {
     u8 unk_00[0xa4];
-    u32 unk_A4;
+    u32 nextTimeOfDay;  // See src/unk_02042600.h (Profile). Was unk_A4.
 };
 
 extern "C" {
 int isLocked(Progression* p, int a, s32 b, u8 c, s32 d);
-s32 func_020af8a8(Unk_020942c0_Rec* p, s32 a);
+s32 profileGetCarSkin(Unk_020942c0_Rec* p, s32 a);
 }
 
 // ---- RaceSetup ----
@@ -63,9 +63,9 @@ struct RaceSetup {
     s32 timeOfDay;  // EVIDENCE: index into "rise"/"day"/"set"; the Lua "TimeOfDay" key. Was unk_24.
     s32 difficulty;  // EVIDENCE: index into "practice".."custom" (the 2nd %s of a track's path). Was unk_28.
     s32 trackNumber;  // EVIDENCE: the %d of a track's path "%s/%s/%d". Was unk_2C.
-    s32 unk_30;
-    s32 unk_34;
-    s32 unk_38;
+    s32 timeLimit;  // EVIDENCE: the hot seat's time limit (menuStateGetTimeLimit, src/unk_ov003_02112aa8.cpp); HotSeatRace's timeLimit. Was unk_30.
+    s32 tries;  // EVIDENCE: the hot seat's tries (menuStateGetTries); HotSeatRace's triesLimit. Was unk_34.
+    s32 playerCount;  // EVIDENCE: the hot seat's players (menuStateGetPlayerCount); HotSeatRace makes a recording per player. Was unk_38.
     u8 trackOrder[90];  // EVIDENCE: 0..89 shuffled by raceSetupShuffleTracks (difficulty * 15 + environment * 5 + number), 0xff where taken. Was unk_3C.
 
     RaceSetup();
@@ -112,9 +112,9 @@ RaceSetup::RaceSetup() {
     timeOfDay = 2;
     difficulty = 0;
     trackNumber = 0;
-    unk_30 = 0;
-    unk_34 = 0;
-    unk_38 = 0;
+    timeLimit = 0;
+    tries = 0;
+    playerCount = 0;
     players.reserve(8);
     raceSetupShuffleTracks(this);
 }
@@ -221,11 +221,11 @@ extern "C" void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s3
             time = 0;
             raceSetupReadTrackInfo(p, buf, &c, &d, &lap, &time);
             t = saveTables;
-            d = ((Unk_020942c0_Rec*)t->tables[t->profile * 3].table)->unk_A4;
+            d = ((Unk_020942c0_Rec*)t->tables[t->profile * 3].table)->nextTimeOfDay;
             rp = (Unk_020942c0_Rec*)t->tables[t->profile * 3].table;
-            rp->unk_A4++;
-            if (rp->unk_A4 > 2) {
-                rp->unk_A4 = 0;
+            rp->nextTimeOfDay++;
+            if (rp->nextTimeOfDay > 2) {
+                rp->nextTimeOfDay = 0;
             }
         } else if (a != -1) {
             TrackInfo r;
@@ -236,7 +236,7 @@ extern "C" void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s3
     }
     p->environment = c;
     p->timeOfDay = d;
-    x = func_020af8a8(rec(), c);
+    x = profileGetCarSkin(rec(), c);
     memset(picked, 0, sizeof(picked));
     for (n = 0; n < 3; n++) {
         ok = FALSE;
@@ -310,7 +310,7 @@ extern "C" void raceSetupNextShuffledTrack(RaceSetup* p) {
     time = 0;
     raceSetupReadTrackInfo(p, buf, &e, &tod, &lap, &time);
     p->timeOfDay = tod;
-    x = func_020af8a8(rec(), env);
+    x = profileGetCarSkin(rec(), env);
     memset(picked, 0, sizeof(picked));
     for (n = 0; n < 3; n++) {
         ok = FALSE;

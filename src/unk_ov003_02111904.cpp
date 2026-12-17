@@ -334,7 +334,7 @@ void FrontEndScreen::cycleTopBackground() {
 // stand for whatever kept the second and third counts' x + 43 - width apart from the - 2 (written out, mwcc folds the
 // two constants; the ROM loads 0x2b000 and 0x2000 apart).
 // EVIDENCE: drawMedalCounts: the callers (challenge, difficulty, environment, statistics and profile screens) pass
-//   the profile record's func_020cc164(2..0, mode) (its medal counts, unk_5C), each drawn as "%d" after one of the
+//   the profile record's getMedalCount(2..0, mode) (its medal counts, unk_5C), each drawn as "%d" after one of the
 //   sprites 0x85..0x87. Was func_ov003_02111978.
 void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Unk_Vec2* pos) {
     char buf[4];

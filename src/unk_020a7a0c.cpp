@@ -180,7 +180,7 @@ void NetworkRace::enter(int arg) {
         timeLeft = c->limit * 0x3c000;
         endCountdown = 0;
         SaveTables* t = saveTables;
-        ((Unk_020cc8b0*)t->tables[t->profile * 3 + 2].table)->func_020cba28(c->mode);
+        ((ProfileProgress*)t->tables[t->profile * 3 + 2].table)->countNetworkMode(c->mode);
     }
     RaceState::enter(arg);
     if (arg == 35) {

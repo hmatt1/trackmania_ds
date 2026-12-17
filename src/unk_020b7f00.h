@@ -10,7 +10,7 @@
 // EVIDENCE: the "Retries" texts of the platform tracks (raceHudShowRetries shows it instead of the clock and
 //   TargetPanel): "Retries" over the respawn count (raceTrack's unk_24B0, which updateRace counts up on each respawn
 //   and passes to setRetries), "TargetText" over the medal's retries (getPlatformMedalTargets), "BestTriesText" over
-//   the profile's record (func_020cbed0); raceHudUpdateBest blinks a new best. The result screens read the count
+//   the profile's record (getPlatformBestRetries); raceHudUpdateBest blinks a new best. The result screens read the count
 //   (getRetries). RaceHud::retriesPanel. Was Unk_020b86ec.
 struct RetriesPanel {
     u8 shown;                // EVIDENCE: set by setShown. Was unk_00.

@@ -7,8 +7,8 @@
 // records), PlatformStatisticsScreen (0x8a, platform), PuzzleStatisticsScreen (0x8b, puzzle) and PerformanceStatisticsScreen (0x8c,
 // performance), the pages the statistics menu (src/unk_ov003_0210c654.cpp) leads to. They differ only in vf15 and
 // vf16, the pages the left (node 1004) and right (1005) arrows lead to (0x98: none, no arrow). vf8 draws the title and
-// the third save table's (Unk_020cc8b0) counts for the page's mode on the top screen (func_0210d250, func_0210c8b8)
-// and the bottom one (func_0210ce54, func_0210c8b8), then the back button (1001, to the menu 0x88) and the arrows.
+// the third save table's (ProfileProgress) counts for the page's mode on the top screen (addPlayCounts, addPerformance)
+// and the bottom one (addRecords, addPerformance), then the back button (1001, to the menu 0x88) and the arrows.
 // The object starts with the copies of the base's inline functions (vf10, vf11, vf15, vf16), then the derived
 // classes' constructors and the base's Thumb functions in the reverse of their order here, then the derived classes'
 // destructors' and vf15/vf16 copies.
@@ -66,10 +66,10 @@ struct StatisticsPageScreen : FrontEndScreen {
     virtual u32 vf16() { return 0x98; }
 
     // The pages' contents by the screen's index (0x8d, "StatisticsRecentPlayersTitle", has none).
-    void func_0210c8b4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    void func_0210c8b8(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    void func_0210ce54(Unk_Ptr<Menu> b, int mode);
-    void func_0210d250(Unk_Ptr<Menu> a, int mode);
+    void addRecentPlayers(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    void addPerformance(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    void addRecords(Unk_Ptr<Menu> b, int mode);
+    void addPlayCounts(Unk_Ptr<Menu> a, int mode);
 };
 
 #include <nitro/codereset.h>
@@ -78,9 +78,9 @@ struct StatisticsPageScreen : FrontEndScreen {
 static Unk_Vec2 data_ov003_02126e38(FX32_CONST(128), FX32_CONST(25));
 
 // The third save table (as in src/unk_ov003_02100c3c.cpp).
-static inline Unk_020cc8b0* Unk_ov003_0210c80c_rec() {
+static inline ProfileProgress* Unk_ov003_0210c80c_rec() {
     SaveTables* q = saveTables;
-    return (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
+    return (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
 }
 
 // A text by its name.
@@ -103,7 +103,7 @@ static inline s32 Unk_ov003_0210c80c_id(Menu* tree) {
 }
 
 // A time (fx32 seconds, 0..5999.99) as "h:mm:ss".
-// REVISIT: an inline helper (the same code in func_0210d250's two branches and func_0210c8b8); its real form, and
+// REVISIT: an inline helper (the same code in addPlayCounts's two branches and addPerformance); its real form, and
 // how the original wrote the limit 0x0176ffd7, are not known.
 static inline void Unk_ov003_0210c80c_time(char* buf, char* tbuf, fx32 t) {
     if (t < 0) {
@@ -163,30 +163,30 @@ void StatisticsPageScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     case 0x89:
         a.ptr->addNode(makeTextByName(uiFactory, "StatisticsRaceRecordsTitle", data_ov003_02126e38.x,
                                            data_ov003_02126e38.y, 1, 1, 0, FX32_CONST(252)));
-        func_0210d250(a, 0);
-        func_0210ce54(b, 0);
+        addPlayCounts(a, 0);
+        addRecords(b, 0);
         break;
     case 0x8a:
         a.ptr->addNode(makeTextByName(uiFactory, "StatisticsPlatformRecordsTitle", data_ov003_02126e38.x,
                                            data_ov003_02126e38.y, 1, 1, 0, FX32_CONST(252)));
-        func_0210d250(a, 2);
-        func_0210ce54(b, 2);
+        addPlayCounts(a, 2);
+        addRecords(b, 2);
         break;
     case 0x8b:
         a.ptr->addNode(makeTextByName(uiFactory, "StatisticsPuzzleRecordsTitle", data_ov003_02126e38.x,
                                            data_ov003_02126e38.y, 1, 1, 0, FX32_CONST(252)));
-        func_0210d250(a, 1);
-        func_0210ce54(b, 1);
+        addPlayCounts(a, 1);
+        addRecords(b, 1);
         break;
     case 0x8c:
         a.ptr->addNode(makeTextByName(uiFactory, "StatisticsPerformanceTitle", data_ov003_02126e38.x,
                                            data_ov003_02126e38.y, 1, 1, 0, FX32_CONST(252)));
-        func_0210c8b8(a, b);
+        addPerformance(a, b);
         break;
     case 0x8d:
         a.ptr->addNode(makeTextByName(uiFactory, "StatisticsRecentPlayersTitle", data_ov003_02126e38.x,
                                            data_ov003_02126e38.y, 1, 1, 0, FX32_CONST(252)));
-        func_0210c8b4(a, b);
+        addRecentPlayers(a, b);
         break;
     }
     b.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
@@ -198,30 +198,32 @@ void StatisticsPageScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
 }
 
-void StatisticsPageScreen::func_0210d250(Unk_Ptr<Menu> a, int mode) {
+// EVIDENCE: addPlayCounts: the top screen's counts of a mode: "StatisticsPlayTime" ("StatisticsRaceTime" for puzzle),
+//   "StatisticsResetCount", "StatisticsNumChallenges", "StatisticsFinishCount". Was func_0210d250.
+void StatisticsPageScreen::addPlayCounts(Unk_Ptr<Menu> a, int mode) {
     char buf[30];
     char tbuf[15];
     UiFactory* m = uiFactory;
-    Unk_020cc8b0* rec = Unk_ov003_0210c80c_rec();
+    ProfileProgress* rec = Unk_ov003_0210c80c_rec();
     fx32 y = FX32_CONST(60);
     if (mode == 1) {
-        Unk_ov003_0210c80c_time(buf, tbuf, rec->unk_08[mode]);
+        Unk_ov003_0210c80c_time(buf, tbuf, rec->playTime[mode]);
         a.ptr->addNode(makeTextByName(m, "StatisticsRaceTime", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
         a.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
     } else {
-        Unk_ov003_0210c80c_time(buf, tbuf, rec->unk_08[mode]);
+        Unk_ov003_0210c80c_time(buf, tbuf, rec->playTime[mode]);
         a.ptr->addNode(makeTextByName(m, "StatisticsPlayTime", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
         a.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
-        formatString(buf, 30, "%u", rec->unk_1C[mode]);
+        formatString(buf, 30, "%u", rec->resetCount[mode]);
         y += FX32_CONST(35);
         a.ptr->addNode(makeTextByName(m, "StatisticsResetCount", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
         a.ptr->addNode(makeText(m, buf, FX32_CONST(128), y + FX32_CONST(15), 0, 1, 0, FX32_CONST(252)));
     }
-    formatString(buf, 30, "%u", rec->unk_28[mode]);
+    formatString(buf, 30, "%u", rec->challengeCount[mode]);
     a.ptr->addNode(
         makeTextByName(m, "StatisticsNumChallenges", FX32_CONST(128), y + FX32_CONST(35), 0, 1, 0, FX32_CONST(252)));
     a.ptr->addNode(makeText(m, buf, FX32_CONST(128), y + FX32_CONST(50), 0, 1, 0, FX32_CONST(252)));
-    formatString(buf, 30, "%u", rec->unk_3C[mode]);
+    formatString(buf, 30, "%u", rec->finishCount[mode]);
     a.ptr->addNode(
         makeTextByName(m, "StatisticsFinishCount", FX32_CONST(128), y + FX32_CONST(70), 0, 1, 0, FX32_CONST(252)));
     a.ptr->addNode(makeText(m, buf, FX32_CONST(128), y + FX32_CONST(85), 0, 1, 0, FX32_CONST(252)));
@@ -254,20 +256,22 @@ static inline void Unk_ov003_0210c80c_challenge(char* buf, int mode) {
     u32 c;
     u32 d;
     u8 i;
-    if (Unk_ov003_0210c80c_rec()->func_020cba44(mode, &c, &d, &i)) {
+    if (Unk_ov003_0210c80c_rec()->getFavouriteChallenge(mode, &c, &d, &i)) {
         func_ov003_021021c4(buf, 30, Unk_ov003_0210c80c_kind(mode), d, i, c);
     } else {
         func_0208a380(buf, "--");
     }
 }
 
-void StatisticsPageScreen::func_0210ce54(Unk_Ptr<Menu> b, int mode) {
+// EVIDENCE: addRecords: the bottom screen's records of a mode: "StatisticsCoppers", "StatisticsFavouriteEnvironment"
+//   (races), "StatisticsFavouriteChallenge" and the medal counts. Was func_0210ce54.
+void StatisticsPageScreen::addRecords(Unk_Ptr<Menu> b, int mode) {
     char buf[30];
     UiFactory* m = uiFactory;
-    Unk_020cc8b0* rec = Unk_ov003_0210c80c_rec();
+    ProfileProgress* rec = Unk_ov003_0210c80c_rec();
     fx32 y = FX32_CONST(50);
     b.ptr->addNode(makeTextByName(m, "StatisticsCoppers", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
-    formatString(buf, 30, "%uc", rec->func_020cc2a4(mode));
+    formatString(buf, 30, "%uc", rec->getCoppers(mode));
     b.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(65), 0, 1, 0, FX32_CONST(252)));
     if (mode == 0) {
         Unk_ov003_0210c80c_envName(buf);
@@ -289,39 +293,42 @@ void StatisticsPageScreen::func_0210ce54(Unk_Ptr<Menu> b, int mode) {
     } else if (mode == 2) {
         k = 8;
     }
-    drawMedalCounts(this, b, rec->func_020cc164(2, k), rec->func_020cc164(1, k), rec->func_020cc164(0, k),
+    drawMedalCounts(this, b, rec->getMedalCount(2, k), rec->getMedalCount(1, k), rec->getMedalCount(0, k),
                         &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
 }
 
 // The index 0..4 of the save table's counts.
-// REVISIT: an enumeration: in func_0210c8b8 the ROM computes the index 4 times 4 at run time (once for two reads);
+// REVISIT: an enumeration: in addPerformance the ROM computes the index 4 times 4 at run time (once for two reads);
 // an enum-typed local gives that, an int (or a literal, a const, a mapping function) is folded. The enumerators'
 // names are not known.
 enum Unk_ov003_0210c80c_Index { Unk_ov003_0210c80c_Index_0, Unk_ov003_0210c80c_Index_4 = 4 };
 
-void StatisticsPageScreen::func_0210c8b8(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+// EVIDENCE: addPerformance: the performance page (0x8c, "StatisticsPerformanceTitle"): "StatisticsPlayTime",
+//   "StatisticsNumRaces", "StatisticsRacesWon", "StatisticsRacesLost", "StatisticsCoppers", "StatisticsFavouriteMode". Was
+//   func_0210c8b8.
+void StatisticsPageScreen::addPerformance(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     char buf[30];
     char tbuf[15];
     UiFactory* m = uiFactory;
-    Unk_020cc8b0* rec = Unk_ov003_0210c80c_rec();
+    ProfileProgress* rec = Unk_ov003_0210c80c_rec();
     Unk_ov003_0210c80c_Index i = Unk_ov003_0210c80c_Index_4;
-    Unk_ov003_0210c80c_time(buf, tbuf, rec->unk_08[i]);
+    Unk_ov003_0210c80c_time(buf, tbuf, rec->playTime[i]);
     a.ptr->addNode(
         makeTextByName(m, "StatisticsPlayTime", FX32_CONST(128), FX32_CONST(60), 0, 1, 0, FX32_CONST(252)));
     a.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
-    formatString(buf, 30, "%d", rec->unk_28[i]);
+    formatString(buf, 30, "%d", rec->challengeCount[i]);
     a.ptr->addNode(
         makeTextByName(m, "StatisticsNumRaces", FX32_CONST(128), FX32_CONST(95), 0, 1, 0, FX32_CONST(252)));
     a.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(110), 0, 1, 0, FX32_CONST(252)));
-    formatString(buf, 30, "%u", rec->unk_46C);
+    formatString(buf, 30, "%u", rec->racesWon);
     a.ptr->addNode(
         makeTextByName(m, "StatisticsRacesWon", FX32_CONST(128), FX32_CONST(130), 0, 1, 0, FX32_CONST(252)));
     a.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(145), 0, 1, 0, FX32_CONST(252)));
-    formatString(buf, 30, "%u", rec->unk_470);
+    formatString(buf, 30, "%u", rec->racesLost);
     a.ptr->addNode(
         makeTextByName(m, "StatisticsRacesLost", FX32_CONST(128), FX32_CONST(165), 0, 1, 0, FX32_CONST(252)));
     a.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(180), 0, 1, 0, FX32_CONST(252)));
-    formatString(buf, 30, "%dc", rec->func_020cc2a4(4));
+    formatString(buf, 30, "%dc", rec->getCoppers(4));
     b.ptr->addNode(
         makeTextByName(m, "StatisticsCoppers", FX32_CONST(128), FX32_CONST(50), 0, 1, 0, FX32_CONST(252)));
     b.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(65), 0, 1, 0, FX32_CONST(252)));
@@ -331,7 +338,9 @@ void StatisticsPageScreen::func_0210c8b8(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(100), 0, 1, 0, FX32_CONST(252)));
 }
 
-void StatisticsPageScreen::func_0210c8b4(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
+// EVIDENCE: addRecentPlayers: makeMenus calls it for 0x8d after the title "StatisticsRecentPlayersTitle"; empty. Was
+//   func_0210c8b4.
+void StatisticsPageScreen::addRecentPlayers(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {}
 
 // EVIDENCE: RaceStatisticsScreen: screen 0x89, StatisticsPageScreen with "StatisticsRaceRecordsTitle" (the
 //   statistics menu's "StatisticsRaceButton"). Was Unk_ov003_0210c894.
@@ -372,7 +381,7 @@ PuzzleStatisticsScreen::PuzzleStatisticsScreen() : StatisticsPageScreen(0x8b) {}
 PerformanceStatisticsScreen::PerformanceStatisticsScreen() : StatisticsPageScreen(0x8c) {}
 
 static void Unk_ov003_0210c80c_modeName(char* buf) {
-    switch (Unk_ov003_0210c80c_rec()->func_020cb9d4()) {
+    switch (Unk_ov003_0210c80c_rec()->getFavouriteNetworkMode()) {
     case 0:
         formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("NetRoundMode"));
         break;
@@ -382,7 +391,7 @@ static void Unk_ov003_0210c80c_modeName(char* buf) {
     case 2:
         formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("NetChampMode"));
         break;
-    case 0xffff:  // none (func_020cb9d4)
+    case 0xffff:  // none (getFavouriteNetworkMode)
     default:
         func_0208a380(buf, "--");
         break;
@@ -390,7 +399,7 @@ static void Unk_ov003_0210c80c_modeName(char* buf) {
 }
 
 static void Unk_ov003_0210c80c_envName(char* buf) {
-    switch (Unk_ov003_0210c80c_rec()->func_020cbb68()) {
+    switch (Unk_ov003_0210c80c_rec()->getFavouriteEnvironment()) {
     case 0:
         formatString(buf, 30, "%s", Unk_ov003_0210c80c_text("TrackStadiumPrefix"));
         break;

@@ -4,7 +4,7 @@
 // The sound menu: SoundOptionsScreen (index 9), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h). One
 // choice node (unk_5C): the sound mode ("SoundModeStereo"/"SoundModeSurround"/"SoundModeHeadphones"). vf3 shows the
 // player's profile (unk_28); vf7 goes back to the options (6) on 1000 (keeping the choice: unk_58) or 1001; vf5 then
-// writes it to the profile (func_020af9bc) and gives the sound object (soundSystem) its output mode (setSoundMode).
+// writes it to the profile (profileSetSoundMode) and gives the sound object (soundSystem) its output mode (setSoundMode).
 // The object starts with the copies of vf10 and vf11 (ARM), then its Thumb functions in the reverse of their order
 // here.
 // See docs/2026-12-10_object_ov003_0210a828_notes.md. Names are placeholders except where the code shows what a thing
@@ -30,7 +30,7 @@ MenuNode* makeAButton(UiSpriteTable* p, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* p, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-void func_020af9bc(Unk_020b00a4* p, s32 v);
+void profileSetSoundMode(Profile* p, s32 v);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
 void func_ov003_02111908(FrontEndScreen* p);
@@ -62,9 +62,9 @@ struct SoundOptionsScreen : FrontEndScreen {
 static const fx32 s_ys[5] = {FX32_CONST(10), FX32_CONST(39), FX32_CONST(68), FX32_CONST(97), FX32_CONST(126)};
 
 // The player's profile.
-static inline Unk_020b00a4* Unk_ov003_0210a828_profile() {
+static inline Profile* Unk_ov003_0210a828_profile() {
     SaveTables* q = saveTables;
-    return (Unk_020b00a4*)q->tables[q->profile * 3].table;
+    return (Profile*)q->tables[q->profile * 3].table;
 }
 
 SoundOptionsScreen::SoundOptionsScreen() : FrontEndScreen(9), unk_58(0) {}
@@ -73,15 +73,15 @@ SoundOptionsScreen::~SoundOptionsScreen() {}
 
 void SoundOptionsScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
-    unk_5C->setChoice(Unk_ov003_0210a828_profile()->unk_28);
+    unk_5C->setChoice(Unk_ov003_0210a828_profile()->soundMode);
 }
 
 void SoundOptionsScreen::leave(int arg) {
     if (unk_58 != 0) {
-        Unk_020b00a4* p = Unk_ov003_0210a828_profile();
-        func_020af9bc(p, unk_5C->choice);
+        Profile* p = Unk_ov003_0210a828_profile();
+        profileSetSoundMode(p, unk_5C->choice);
         int mode = 1;
-        switch (p->unk_28) {
+        switch (p->soundMode) {
         case 1:
             mode = 2;
             break;

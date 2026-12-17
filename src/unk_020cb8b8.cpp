@@ -1,7 +1,7 @@
 // 0x020cb8b8..0x020cc8d8 (.text), 0x020e47ac..0x020e47cc (.data): one translation unit, Thumb except vf5 and the
 // copies of the byte reader and writer (src/unk_02042600.h).
 //
-// Unk_020cc8b0, the third of the save tables' objects (src/unk_02042600.h; SaveTables's constructor makes three):
+// ProfileProgress, the third of the save tables' objects (src/unk_02042600.h; SaveTables's constructor makes three):
 // counters and best values by track and mode. vf2 clears them, vf3 reads them, vf4 writes them, vf5 gives 0x84; the
 // setters mark the object changed (unk_04). The functions come in the reverse of their order here, after the copies
 // of the destructor the vtable needs.
@@ -40,39 +40,39 @@ static inline u32 index90(int a, int b, int c) {
     return n;
 }
 
-Unk_020cc8b0::Unk_020cc8b0() {
+ProfileProgress::ProfileProgress() {
     reset();
 }
 
-void Unk_020cc8b0::reset() {
-    unk_58 = 0;
-    unk_48 = 0;
-    unk_4C = 0;
-    unk_50 = 0;
-    unk_54 = 0;
-    memset(unk_5C, 0, sizeof(unk_5C));
+void ProfileProgress::reset() {
+    coppers = 0;
+    raceCoppers = 0;
+    platformCoppers = 0;
+    puzzleCoppers = 0;
+    networkCoppers = 0;
+    memset(medalCounts, 0, sizeof(medalCounts));
     for (int i = 0; i < 5; i++) {
-        unk_08[i] = 0;
-        unk_28[i] = 0;
+        playTime[i] = 0;
+        challengeCount[i] = 0;
     }
     for (int i = 0; i < 3; i++) {
-        unk_1C[i] = 0;
-        unk_3C[i] = 0;
+        resetCount[i] = 0;
+        finishCount[i] = 0;
     }
-    memset(unk_8C, 0, sizeof(unk_8C));
-    memset(unk_1F4, 0xff, sizeof(unk_1F4));
-    memset(unk_204, 0, sizeof(unk_204));
-    memset(unk_240, 0, sizeof(unk_240));
-    memset(unk_29A, 0, sizeof(unk_29A));
-    memset(unk_2A9, 0, sizeof(unk_2A9));
-    memset(unk_2B8, 0, sizeof(unk_2B8));
-    memset(unk_36C, 0, sizeof(unk_36C));
-    memset(unk_38A, 0, sizeof(unk_38A));
+    memset(raceBestTimes, 0, sizeof(raceBestTimes));
+    memset(platformBestRetries, 0xff, sizeof(platformBestRetries));
+    memset(puzzleBestTimes, 0, sizeof(puzzleBestTimes));
+    memset(raceMedals, 0, sizeof(raceMedals));
+    memset(platformMedals, 0, sizeof(platformMedals));
+    memset(puzzleMedals, 0, sizeof(puzzleMedals));
+    memset(raceFinishes, 0, sizeof(raceFinishes));
+    memset(platformFinishes, 0, sizeof(platformFinishes));
+    memset(puzzleFinishes, 0, sizeof(puzzleFinishes));
     memset(unk_3A8, 0, sizeof(unk_3A8));
-    unk_45C = 0;
-    memset(unk_460, 0, sizeof(unk_460));
-    unk_46C = 0;
-    unk_470 = 0;
+    trackSaved = 0;
+    memset(networkModeCounts, 0, sizeof(networkModeCounts));
+    racesWon = 0;
+    racesLost = 0;
 }
 
 // SaveReader's and SaveWriter's n bytes, 8 bits each: ARM code between vf2, vf3 and vf4 (the object at
@@ -89,48 +89,48 @@ void SaveReader::func_020cc728(u32 n, void* p) {
 #pragma auto_inline reset
 #include <nitro/codereset.h>
 
-void Unk_020cc8b0::load(SaveReader* r) {
-    unk_58 = r->readBits(20);
-    unk_48 = r->readBits(20);
-    unk_4C = r->readBits(20);
-    unk_50 = r->readBits(20);
-    unk_54 = r->readBits(20);
+void ProfileProgress::load(SaveReader* r) {
+    coppers = r->readBits(20);
+    raceCoppers = r->readBits(20);
+    platformCoppers = r->readBits(20);
+    puzzleCoppers = r->readBits(20);
+    networkCoppers = r->readBits(20);
     for (int i = 0; i < 3; i++) {
-        unk_5C[i][2] = r->readBits(10);
-        unk_5C[i][1] = r->readBits(10);
-        unk_5C[i][0] = r->readBits(10);
-        unk_5C[i][3] = r->readBits(10);
+        medalCounts[i][2] = r->readBits(10);
+        medalCounts[i][1] = r->readBits(10);
+        medalCounts[i][0] = r->readBits(10);
+        medalCounts[i][3] = r->readBits(10);
     }
-    unk_45C = r->readBits(1) ? 1 : 0;
-    r->func_020cc728(sizeof(unk_08), unk_08);
+    trackSaved = r->readBits(1) ? 1 : 0;
+    r->func_020cc728(sizeof(playTime), playTime);
     for (int i = 0; i < 5; i++) {
-        unk_28[i] = r->readBits(10);
+        challengeCount[i] = r->readBits(10);
     }
     for (int i = 0; i < 3; i++) {
-        unk_1C[i] = r->readBits(10);
-        unk_3C[i] = r->readBits(10);
+        resetCount[i] = r->readBits(10);
+        finishCount[i] = r->readBits(10);
     }
     for (int i = 0; i < 90; i++) {
-        unk_8C[i] = r->readBits(32);
-        unk_240[i] = r->readBits(4);
-        unk_2B8[i] = r->readBits(11);
+        raceBestTimes[i] = r->readBits(32);
+        raceMedals[i] = r->readBits(4);
+        raceFinishes[i] = r->readBits(11);
         unk_3A8[i] = r->readBits(11);
     }
     for (int i = 0; i < 15; i++) {
-        unk_1F4[i] = r->readBits(8);
-        unk_29A[i] = r->readBits(4);
-        unk_36C[i] = r->readBits(11);
+        platformBestRetries[i] = r->readBits(8);
+        platformMedals[i] = r->readBits(4);
+        platformFinishes[i] = r->readBits(11);
     }
     for (int i = 0; i < 15; i++) {
-        unk_204[i] = r->readBits(32);
-        unk_2A9[i] = r->readBits(4);
-        unk_38A[i] = r->readBits(11);
+        puzzleBestTimes[i] = r->readBits(32);
+        puzzleMedals[i] = r->readBits(4);
+        puzzleFinishes[i] = r->readBits(11);
     }
     for (int i = 0; i < 3; i++) {
-        unk_460[i] = r->readBits(20);
+        networkModeCounts[i] = r->readBits(20);
     }
-    unk_46C = r->readBits(20);
-    unk_470 = r->readBits(20);
+    racesWon = r->readBits(20);
+    racesLost = r->readBits(20);
 }
 
 #include <nitro/code32.h>
@@ -144,138 +144,149 @@ void SaveWriter::func_020cc4f4(const void* p, u32 n) {
 #pragma auto_inline reset
 #include <nitro/codereset.h>
 
-void Unk_020cc8b0::save(SaveWriter* w) {
-    w->writeBits(unk_58, 20);
-    w->writeBits(unk_48, 20);
-    w->writeBits(unk_4C, 20);
-    w->writeBits(unk_50, 20);
-    w->writeBits(unk_54, 20);
+void ProfileProgress::save(SaveWriter* w) {
+    w->writeBits(coppers, 20);
+    w->writeBits(raceCoppers, 20);
+    w->writeBits(platformCoppers, 20);
+    w->writeBits(puzzleCoppers, 20);
+    w->writeBits(networkCoppers, 20);
     for (int i = 0; i < 3; i++) {
-        w->writeBits(unk_5C[i][2], 10);
-        w->writeBits(unk_5C[i][1], 10);
-        w->writeBits(unk_5C[i][0], 10);
-        w->writeBits(unk_5C[i][3], 10);
+        w->writeBits(medalCounts[i][2], 10);
+        w->writeBits(medalCounts[i][1], 10);
+        w->writeBits(medalCounts[i][0], 10);
+        w->writeBits(medalCounts[i][3], 10);
     }
-    w->writeByteBits(unk_45C, 1);
-    w->func_020cc4f4(unk_08, sizeof(unk_08));
+    w->writeByteBits(trackSaved, 1);
+    w->func_020cc4f4(playTime, sizeof(playTime));
     for (int i = 0; i < 5; i++) {
-        w->writeBits(unk_28[i], 10);
+        w->writeBits(challengeCount[i], 10);
     }
     for (int i = 0; i < 3; i++) {
-        w->writeBits(unk_1C[i], 10);
-        w->writeBits(unk_3C[i], 10);
+        w->writeBits(resetCount[i], 10);
+        w->writeBits(finishCount[i], 10);
     }
     for (int i = 0; i < 90; i++) {
-        w->writeBits(unk_8C[i], 32);
-        w->writeByteBits(unk_240[i], 4);
-        w->writeBits(unk_2B8[i], 11);
+        w->writeBits(raceBestTimes[i], 32);
+        w->writeByteBits(raceMedals[i], 4);
+        w->writeBits(raceFinishes[i], 11);
         w->writeBits(unk_3A8[i], 11);
     }
     for (int i = 0; i < 15; i++) {
-        w->writeByteBits(unk_1F4[i], 8);
-        w->writeByteBits(unk_29A[i], 4);
-        w->writeBits(unk_36C[i], 11);
+        w->writeByteBits(platformBestRetries[i], 8);
+        w->writeByteBits(platformMedals[i], 4);
+        w->writeBits(platformFinishes[i], 11);
     }
     for (int i = 0; i < 15; i++) {
-        w->writeBits(unk_204[i], 32);
-        w->writeByteBits(unk_2A9[i], 4);
-        w->writeBits(unk_38A[i], 11);
+        w->writeBits(puzzleBestTimes[i], 32);
+        w->writeByteBits(puzzleMedals[i], 4);
+        w->writeBits(puzzleFinishes[i], 11);
     }
     for (int i = 0; i < 3; i++) {
-        w->writeBits(unk_460[i], 20);
+        w->writeBits(networkModeCounts[i], 20);
     }
-    w->writeBits(unk_46C, 20);
-    w->writeBits(unk_470, 20);
+    w->writeBits(racesWon, 20);
+    w->writeBits(racesLost, 20);
 }
 
-u32 Unk_020cc8b0::func_020cc2a4(u32 kind) {
+// EVIDENCE: getCoppers: coppers by kind (0 race, 1 puzzle, 2 platform, 3 all, 4 network), 99999 under the "Coppers"
+//   cheat; the profile screens' "[%uc]" (3), the statistics pages' "StatisticsCoppers", the shop's price check. Was
+//   func_020cc2a4.
+u32 ProfileProgress::getCoppers(u32 kind) {
     if (isCheatOn(progression, 4)) {
         return 99999;
     }
     switch (kind) {
     case 0:
-        return unk_48;
+        return raceCoppers;
     case 1:
-        return unk_50;
+        return puzzleCoppers;
     case 2:
-        return unk_4C;
+        return platformCoppers;
     case 4:
-        return unk_54;
+        return networkCoppers;
     case 3:
-        return unk_58;
+        return coppers;
     }
-    return unk_58;
+    return coppers;
 }
 
-u32 Unk_020cc8b0::func_020cc200(u32 v, u32 kind) {
-    unk_58 += v;
-    if (unk_58 > 0xfffff) {
-        unk_58 = 0xfffff;
+// EVIDENCE: addCoppers: adds a result's coppers to the total and the mode's share (RaceResultScreen, "%uc"). Was
+//   func_020cc200.
+u32 ProfileProgress::addCoppers(u32 v, u32 kind) {
+    coppers += v;
+    if (coppers > 0xfffff) {
+        coppers = 0xfffff;
     }
     dirty = 1;
     switch (kind) {
     case 1:
     case 3:
-        unk_48 += v;
-        if (unk_48 > 0xfffff) {
-            unk_48 = 0xfffff;
+        raceCoppers += v;
+        if (raceCoppers > 0xfffff) {
+            raceCoppers = 0xfffff;
         }
         break;
     case 8:
-        unk_4C += v;
-        if (unk_4C > 0xfffff) {
-            unk_4C = 0xfffff;
+        platformCoppers += v;
+        if (platformCoppers > 0xfffff) {
+            platformCoppers = 0xfffff;
         }
         break;
     case 7:
-        unk_50 += v;
-        if (unk_50 > 0xfffff) {
-            unk_50 = 0xfffff;
+        puzzleCoppers += v;
+        if (puzzleCoppers > 0xfffff) {
+            puzzleCoppers = 0xfffff;
         }
         break;
     case 2:
-        unk_54 += v;
-        if (unk_54 > 0xfffff) {
-            unk_54 = 0xfffff;
+        networkCoppers += v;
+        if (networkCoppers > 0xfffff) {
+            networkCoppers = 0xfffff;
         }
         break;
     }
     if (isCheatOn(progression, 4)) {
-        unk_58 = 99999;
+        coppers = 99999;
     }
-    return unk_58;
+    return coppers;
 }
 
-u32 Unk_020cc8b0::func_020cc1c0(u32 v) {
+// EVIDENCE: spendCoppers: takes a price from the total (the shop's purchase, src/unk_ov003_021196dc.cpp). Was
+//   func_020cc1c0.
+u32 ProfileProgress::spendCoppers(u32 v) {
     if (!isCheatOn(progression, 4)) {
-        unk_58 = (v <= unk_58) ? unk_58 - v : 0;
+        coppers = (v <= coppers) ? coppers - v : 0;
     } else {
         return 99999;
     }
     dirty = 1;
-    return unk_58;
+    return coppers;
 }
 
-u32 Unk_020cc8b0::func_020cc164(u32 a, int mode) {
+// EVIDENCE: getMedalCount: medalCounts of one medal for a mode (the three summed for modes 2, 9); the menus'
+//   drawMedalCounts and the unlock conditions' requiredMedals. Was func_020cc164.
+u32 ProfileProgress::getMedalCount(u32 a, int mode) {
     int m = modeIndex(mode);
     if (m == 4 || m == 5) {
         m = 3;
     }
     if (m == 3) {
-        u32 s = unk_5C[0][a];
-        s += unk_5C[1][a];
-        s += unk_5C[2][a];
+        u32 s = medalCounts[0][a];
+        s += medalCounts[1][a];
+        s += medalCounts[2][a];
         return s;
     }
-    return unk_5C[m][a];
+    return medalCounts[m][a];
 }
 
-u32 Unk_020cc8b0::func_020cc070(u32 a, int mode, u32 b, u32 c, u8 d) {
+// EVIDENCE: awardMedal: counts a medal (0 gold, 1 silver, 2 bronze, 3 author) and sets its bit in the track's medals
+//   (RaceResultScreen::saveMedal). Was func_020cc070.
+u32 ProfileProgress::awardMedal(u32 a, int mode, u32 b, u32 c, u8 d) {
     if (mode == 2) {
         return 0;
     }
     u32 m = modeIndex(mode);
-    u32* p = &unk_5C[m][a];
+    u32* p = &medalCounts[m][a];
     (*p)++;
     if (*p > 0x7ff) {
         *p = 0x7ff;
@@ -290,16 +301,16 @@ u32 Unk_020cc8b0::func_020cc070(u32 a, int mode, u32 b, u32 c, u8 d) {
     }
     switch (m) {
     case 0:
-        unk_240[index90(b, c, d)] |= flag;
+        raceMedals[index90(b, c, d)] |= flag;
         break;
     case 1: {
         u32 n = d + c * 3;
-        unk_2A9[n] |= flag;
+        puzzleMedals[n] |= flag;
         break;
     }
     case 2: {
         u32 n = d + c * 3;
-        unk_29A[n] |= flag;
+        platformMedals[n] |= flag;
         break;
     }
     }
@@ -307,7 +318,8 @@ u32 Unk_020cc8b0::func_020cc070(u32 a, int mode, u32 b, u32 c, u8 d) {
     return *p;
 }
 
-u8 Unk_020cc8b0::func_020cbfa8(int mode, u32 a, u32 b, u8 c) {
+// EVIDENCE: getMedals: a track's medal bits (RaceResultScreen::saveMedal, the track lists' icons). Was func_020cbfa8.
+u8 ProfileProgress::getMedals(int mode, u32 a, u32 b, u8 c) {
     if (mode == 2) {
         return 0;
     }
@@ -317,34 +329,38 @@ u8 Unk_020cc8b0::func_020cbfa8(int mode, u32 a, u32 b, u8 c) {
     }
     switch (m) {
     case 0:
-        return unk_240[index90(a, b, c)];
+        return raceMedals[index90(a, b, c)];
     case 1:
         u32 n = c + b * 3;
-        return unk_2A9[n];
+        return puzzleMedals[n];
     case 2: {
         u32 n2 = c + b * 3;
-        return unk_29A[n2];
+        return platformMedals[n2];
     }
     }
     return 0;
 }
 
-s32 Unk_020cc8b0::func_020cbf78(u32 a, u32 b, u8 c) {
+// EVIDENCE: getRaceBestTime: a race track's best time (0: none; the race HUD's best, the track list). Was
+//   func_020cbf78.
+s32 ProfileProgress::getRaceBestTime(u32 a, u32 b, u8 c) {
     if (b != 6) {
-        return unk_8C[index90(a, b, c)];
+        return raceBestTimes[index90(a, b, c)];
     }
     return 0;
 }
 
-BOOL Unk_020cc8b0::func_020cbf18(u32 a, u32 b, u32 c, s32 v) {
+// EVIDENCE: recordRaceTime: counts a finish of a race track and keeps the lower time; TRUE for a new best
+//   (RaceResultScreen::saveRecord, modes 1 and 3). Was func_020cbf18.
+BOOL ProfileProgress::recordRaceTime(u32 a, u32 b, u32 c, s32 v) {
     if (b != 6) {
         u32 n = index90(a, b, c);
-        unk_2B8[n]++;
-        if (unk_2B8[n] > 0xfff) {
-            unk_2B8[n] = 0xfff;
+        raceFinishes[n]++;
+        if (raceFinishes[n] > 0xfff) {
+            raceFinishes[n] = 0xfff;
         }
-        if (unk_8C[n] > v || unk_8C[n] == 0) {
-            unk_8C[n] = v;
+        if (raceBestTimes[n] > v || raceBestTimes[n] == 0) {
+            raceBestTimes[n] = v;
             dirty = 1;
             return TRUE;
         }
@@ -352,11 +368,13 @@ BOOL Unk_020cc8b0::func_020cbf18(u32 a, u32 b, u32 c, s32 v) {
     return FALSE;
 }
 
-u8 Unk_020cc8b0::func_020cbed0(int mode, u32 a, u32 b) {
+// EVIDENCE: getPlatformBestRetries: a platform track's fewest retries (99 outside mode 8; a saved track's TrackInfo
+//   for difficulty 6); the RetriesPanel's best. Was func_020cbed0.
+u8 ProfileProgress::getPlatformBestRetries(int mode, u32 a, u32 b) {
     if (a != 6) {
         u32 n = a * 3 + b;
         if (mode == 8) {
-            return unk_1F4[n];
+            return platformBestRetries[n];
         }
         return 99;
     }
@@ -365,18 +383,20 @@ u8 Unk_020cc8b0::func_020cbed0(int mode, u32 a, u32 b) {
     return r.unk_02;
 }
 
-BOOL Unk_020cc8b0::func_020cbe6c(int mode, u32 a, u32 b, u8 v) {
+// EVIDENCE: recordPlatformRetries: counts a finish of a platform track and keeps the fewest retries
+//   (RaceResultScreen::saveRecord, mode 8, RetriesPanel::getRetries). Was func_020cbe6c.
+BOOL ProfileProgress::recordPlatformRetries(int mode, u32 a, u32 b, u8 v) {
     if (mode == 8 && a != 6) {
         if (b > 2) {
             b = 0;
         }
         u32 n = a * 3 + b;
-        unk_36C[n]++;
-        if (unk_36C[n] > 0xfff) {
-            unk_36C[n] = 0xfff;
+        platformFinishes[n]++;
+        if (platformFinishes[n] > 0xfff) {
+            platformFinishes[n] = 0xfff;
         }
-        if (unk_1F4[n] > v) {
-            unk_1F4[n] = v;
+        if (platformBestRetries[n] > v) {
+            platformBestRetries[n] = v;
             dirty = 1;
             return TRUE;
         }
@@ -384,71 +404,81 @@ BOOL Unk_020cc8b0::func_020cbe6c(int mode, u32 a, u32 b, u8 v) {
     return FALSE;
 }
 
-s32 Unk_020cc8b0::func_020cbe50(u32 a, u32 b) {
+// EVIDENCE: getPuzzleBestTime: a puzzle track's best time. Was func_020cbe50.
+s32 ProfileProgress::getPuzzleBestTime(u32 a, u32 b) {
     if (b > 2) {
         b = 0;
     }
-    return unk_204[a * 3 + b];
+    return puzzleBestTimes[a * 3 + b];
 }
 
-BOOL Unk_020cc8b0::func_020cbdf4(u32 a, u32 b, s32 v) {
+// EVIDENCE: recordPuzzleTime: counts a finish of a puzzle track and keeps the lower time
+//   (RaceResultScreen::saveRecord, mode 7). Was func_020cbdf4.
+BOOL ProfileProgress::recordPuzzleTime(u32 a, u32 b, s32 v) {
     if (b > 2) {
         b = 0;
     }
     u32 n = a * 3 + b;
-    unk_38A[n]++;
-    if (unk_38A[n] > 0xfff) {
-        unk_38A[n] = 0xfff;
+    puzzleFinishes[n]++;
+    if (puzzleFinishes[n] > 0xfff) {
+        puzzleFinishes[n] = 0xfff;
     }
-    if (unk_204[n] > v || unk_204[n] == 0) {
-        unk_204[n] = v;
+    if (puzzleBestTimes[n] > v || puzzleBestTimes[n] == 0) {
+        puzzleBestTimes[n] = v;
         dirty = 1;
         return TRUE;
     }
     return FALSE;
 }
 
-void Unk_020cc8b0::func_020cbd98(int mode, s32 v) {
+// EVIDENCE: addPlayTime: adds a race's raceTime to the mode's playTime ("StatisticsPlayTime"). Was func_020cbd98.
+void ProfileProgress::addPlayTime(int mode, s32 v) {
     int m = modeIndex(mode);
     if (m < 5) {
-        if (unk_08[m] < 0x0fffffff) {
-            unk_08[m] += v;
+        if (playTime[m] < 0x0fffffff) {
+            playTime[m] += v;
             dirty = 1;
         }
     }
 }
 
-void Unk_020cc8b0::func_020cbd44(int mode) {
+// EVIDENCE: countReset: the restart key during a race (src/unk_01fffa74.cpp); "StatisticsResetCount". Was
+//   func_020cbd44.
+void ProfileProgress::countReset(int mode) {
     u32 m = modeIndex(mode);
     if (m < 3) {
-        if (unk_1C[m] < 0x7fe) {
-            unk_1C[m]++;
+        if (resetCount[m] < 0x7fe) {
+            resetCount[m]++;
             dirty = 1;
         }
     }
 }
 
-void Unk_020cc8b0::func_020cbcf0(int mode) {
+// EVIDENCE: countChallenge: at a race's start (src/unk_020052cc.cpp); "StatisticsNumChallenges". Was func_020cbcf0.
+void ProfileProgress::countChallenge(int mode) {
     u32 m = modeIndex(mode);
     if (m < 5) {
-        if (unk_28[m] < 0x7fe) {
-            unk_28[m]++;
+        if (challengeCount[m] < 0x7fe) {
+            challengeCount[m]++;
             dirty = 1;
         }
     }
 }
 
-void Unk_020cc8b0::func_020cbc9c(int mode) {
+// EVIDENCE: countFinish: RaceResultScreen::saveRecord; "StatisticsFinishCount". Was func_020cbc9c.
+void ProfileProgress::countFinish(int mode) {
     u32 m = modeIndex(mode);
     if (m < 3) {
-        if (unk_3C[m] < 0x7fe) {
-            unk_3C[m]++;
+        if (finishCount[m] < 0x7fe) {
+            finishCount[m]++;
             dirty = 1;
         }
     }
 }
 
-BOOL Unk_020cc8b0::func_020cbc14() {
+// EVIDENCE: hasRacedEveryEnvironment: TRUE when each environment's race tracks were finished at least once;
+//   isPlatformModeOpen. Was func_020cbc14.
+BOOL ProfileProgress::hasRacedEveryEnvironment() {
     u32 sum[3];
     sum[0] = 0;
     sum[1] = 0;
@@ -456,7 +486,7 @@ BOOL Unk_020cc8b0::func_020cbc14() {
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 6; j++) {
             for (u8 k = 0; k < 5; k++) {
-                sum[i] += unk_2B8[index90(i, j, k)];
+                sum[i] += raceFinishes[index90(i, j, k)];
             }
         }
     }
@@ -466,7 +496,9 @@ BOOL Unk_020cc8b0::func_020cbc14() {
     return FALSE;
 }
 
-u32 Unk_020cc8b0::func_020cbb68() {
+// EVIDENCE: getFavouriteEnvironment: the environment with the most race finishes (3: none);
+//   "StatisticsFavouriteEnvironment" ("TrackStadiumPrefix", ...). Was func_020cbb68.
+u32 ProfileProgress::getFavouriteEnvironment() {
     u32 sum[3];
     sum[0] = 0;
     sum[1] = 0;
@@ -474,7 +506,7 @@ u32 Unk_020cc8b0::func_020cbb68() {
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 6; j++) {
             for (u8 k = 0; k < 5; k++) {
-                sum[i] += unk_2B8[index90(i, j, k)];
+                sum[i] += raceFinishes[index90(i, j, k)];
             }
         }
     }
@@ -490,45 +522,47 @@ u32 Unk_020cc8b0::func_020cbb68() {
     return 2;
 }
 
-BOOL Unk_020cc8b0::func_020cba44(u32 kind, u32* p3, u32* p4, u8* p5) {
+// EVIDENCE: getFavouriteChallenge: the track with the most finishes of a mode index, split by splitChallengeIndex;
+//   "StatisticsFavouriteChallenge". Was func_020cba44.
+BOOL ProfileProgress::getFavouriteChallenge(u32 kind, u32* p3, u32* p4, u8* p5) {
     u8 best = 0;
     u16 max = 0;
     switch (kind) {
     case 0:
         for (u8 i = 0; i < 90; i++) {
-            if (unk_2B8[i] > max) {
-                max = unk_2B8[i];
+            if (raceFinishes[i] > max) {
+                max = raceFinishes[i];
                 best = i;
             }
         }
         if (max == 0) {
             return FALSE;
         }
-        func_020cb8f0(kind, best, p3, p4, p5);
+        splitChallengeIndex(kind, best, p3, p4, p5);
         return TRUE;
     case 2:
         for (u8 i = 0; i < 15; i++) {
-            if (unk_36C[i] > max) {
-                max = unk_36C[i];
+            if (platformFinishes[i] > max) {
+                max = platformFinishes[i];
                 best = i;
             }
         }
         if (max == 0) {
             return FALSE;
         }
-        func_020cb8f0(kind, best, p3, p4, p5);
+        splitChallengeIndex(kind, best, p3, p4, p5);
         return TRUE;
     case 1:
         for (u8 i = 0; i < 15; i++) {
-            if (unk_38A[i] > max) {
-                max = unk_38A[i];
+            if (puzzleFinishes[i] > max) {
+                max = puzzleFinishes[i];
                 best = i;
             }
         }
         if (max == 0) {
             return FALSE;
         }
-        func_020cb8f0(kind, best, p3, p4, p5);
+        splitChallengeIndex(kind, best, p3, p4, p5);
         return TRUE;
     case 4:
         for (u8 i = 0; i < 90; i++) {
@@ -540,50 +574,59 @@ BOOL Unk_020cc8b0::func_020cba44(u32 kind, u32* p3, u32* p4, u8* p5) {
         if (max == 0) {
             return FALSE;
         }
-        func_020cb8f0(kind, best, p3, p4, p5);
+        splitChallengeIndex(kind, best, p3, p4, p5);
         return TRUE;
     }
     return FALSE;
 }
 
-void Unk_020cc8b0::func_020cba28(u32 i) {
+// EVIDENCE: countNetworkMode: a network race's mode, at its start (src/unk_020a7a0c.cpp). Was func_020cba28.
+void ProfileProgress::countNetworkMode(u32 i) {
     if (i < 3) {
-        unk_460[i]++;
+        networkModeCounts[i]++;
         dirty = 1;
     }
 }
 
-u32 Unk_020cc8b0::func_020cb9d4() {
-    if (unk_460[0] == 0 && unk_460[1] == 0 && unk_460[2] == 0) {
+// EVIDENCE: getFavouriteNetworkMode: the most counted network mode (0xffff: none); "StatisticsFavouriteMode"
+//   ("NetRoundMode", "HotseatGameModeTimeAttack", "NetChampMode"). Was func_020cb9d4.
+u32 ProfileProgress::getFavouriteNetworkMode() {
+    if (networkModeCounts[0] == 0 && networkModeCounts[1] == 0 && networkModeCounts[2] == 0) {
         return 0xffff;
     }
-    if (unk_460[0] > unk_460[1] && unk_460[0] > unk_460[2]) {
+    if (networkModeCounts[0] > networkModeCounts[1] && networkModeCounts[0] > networkModeCounts[2]) {
         return 0;
     }
-    if (unk_460[1] > unk_460[0] && unk_460[1] > unk_460[2]) {
+    if (networkModeCounts[1] > networkModeCounts[0] && networkModeCounts[1] > networkModeCounts[2]) {
         return 1;
     }
     return 2;
 }
 
-void Unk_020cc8b0::func_020cb9c0() {
-    unk_46C++;
+// EVIDENCE: countRaceWon: the network result when the local player won; "StatisticsRacesWon". Was func_020cb9c0.
+void ProfileProgress::countRaceWon() {
+    racesWon++;
     dirty = 1;
 }
 
-void Unk_020cc8b0::func_020cb9ac() {
-    unk_470++;
+// EVIDENCE: countRaceLost: the network result otherwise; "StatisticsRacesLost". Was func_020cb9ac.
+void ProfileProgress::countRaceLost() {
+    racesLost++;
     dirty = 1;
 }
 
-void Unk_020cc8b0::func_020cb994() {
-    if (unk_45C == 0) {
-        unk_45C = 1;
+// EVIDENCE: setTrackSaved: the editor's save of a track (src/unk_020986dc.cpp) sets trackSaved, which
+//   isPuzzleModeOpen returns. Was func_020cb994.
+void ProfileProgress::setTrackSaved() {
+    if (trackSaved == 0) {
+        trackSaved = 1;
         dirty = 1;
     }
 }
 
-void Unk_020cc8b0::func_020cb8f0(u32 kind, u32 n, u32* p3, u32* p4, u8* p5) {
+// EVIDENCE: splitChallengeIndex: a table index back into difficulty, environment and track number (90-entry) or
+//   difficulty and number (15-entry). Was func_020cb8f0.
+void ProfileProgress::splitChallengeIndex(u32 kind, u32 n, u32* p3, u32* p4, u8* p5) {
     switch (kind) {
     case 0:
     case 4:
@@ -617,7 +660,7 @@ void Unk_020cc8b0::func_020cb8f0(u32 kind, u32 n, u32* p3, u32* p4, u8* p5) {
 
 #include <nitro/code32.h>
 
-u32 Unk_020cc8b0::vf5() {
+u32 ProfileProgress::vf5() {
     return 0x84;
 }
 

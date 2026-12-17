@@ -18,9 +18,9 @@ struct RaceSetup {
     s32 timeOfDay;  // See src/unk_02093890.cpp. Was unk_24.
     s32 difficulty;  // See src/unk_02093890.cpp. Was unk_28.
     s32 trackNumber;  // See src/unk_02093890.cpp. Was unk_2C.
-    s32 unk_30;
-    s32 unk_34;
-    s32 unk_38;  // the players (the in-race HUD, src/unk_020b2570.cpp)
+    s32 timeLimit;  // See src/unk_02093890.cpp. Was unk_30.
+    s32 tries;  // See src/unk_02093890.cpp. Was unk_34.
+    s32 playerCount;  // See src/unk_02093890.cpp. Was unk_38.
     u8 unk_3C[0x98 - 0x3c];
 
     RaceSetup();

@@ -129,7 +129,7 @@ static inline const char* Unk_020b536c_text(const char* name) {
 
 static inline const char* Unk_020b536c_name(int i) {
     SaveTables* t = saveTables;
-    return ((Unk_020b00a4*)t->tables[t->profile * 3].table)->unk_38[i];
+    return ((Profile*)t->tables[t->profile * 3].table)->hotSeatNames[i];
 }
 
 static inline fx32 Unk_020b536c_div(fx32 a, fx32 b) {
@@ -332,14 +332,14 @@ void HotSeatPanel::showRanking(int sel) {
     }
     s32 row = 0;
     SaveTables* t = saveTables;
-    Unk_020b00a4* rec = (Unk_020b00a4*)t->tables[t->profile * 3].table;
+    Profile* rec = (Profile*)t->tables[t->profile * 3].table;
     for (; first < last; first++) {
         rowPlayer[row] = v[first].unk_04;
         playerRow[v[first].unk_04] = row;
         nameTexts[row]->setPaletteOffset(sel == v[first].unk_04 ? (u8)4 : (u8)0);
         nameTexts[row]->setVisible(1);
         char buf[64];
-        copyString(buf, rec->unk_38[v[first].unk_04]);
+        copyString(buf, rec->hotSeatNames[v[first].unk_04]);
         u32 len = stringLength(buf);
         char* end = buf + len;
         while (getTextWidth(getFont(uiFactory, 0).ptr, buf) > 0x42000) {
@@ -426,8 +426,8 @@ void HotSeatPanel::setName(int i) {
 void HotSeatPanel::showStart(int i) {
     char buf[256];
     SaveTables* t = saveTables;
-    Unk_020b00a4* rec = (Unk_020b00a4*)t->tables[t->profile * 3].table;
-    formatString(buf, sizeof(buf), Unk_020b536c_text("HotSeatPlayer"), rec->unk_38[i]);
+    Profile* rec = (Profile*)t->tables[t->profile * 3].table;
+    formatString(buf, sizeof(buf), Unk_020b536c_text("HotSeatPlayer"), rec->hotSeatNames[i]);
     playerText->setText(buf);
     playerTextSmall->setText(buf);
     bool wide = getTextWidth(getFont(uiFactory, 3).ptr, buf) > 0xf2000;

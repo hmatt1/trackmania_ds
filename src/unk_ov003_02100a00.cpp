@@ -25,7 +25,7 @@
 // are what nameEntryScreenSetName takes is known.
 struct Unk_ov003_02100bfc_Profile {
     u8 unk_00[0x2d];
-    char unk_2D[1];
+    char name[1];  // See src/unk_02042600.h (Profile). Was unk_2D.
 };
 
 struct UiSpriteTable;
@@ -64,7 +64,7 @@ void ProfileMenuScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
     if (arg == 8) {
         SaveTables* q = saveTables;
-        nameEntryScreenSetName(((Unk_ov003_02100bfc_Profile*)q->tables[q->profile * 3].table)->unk_2D);
+        nameEntryScreenSetName(((Unk_ov003_02100bfc_Profile*)q->tables[q->profile * 3].table)->name);
     }
 }
 

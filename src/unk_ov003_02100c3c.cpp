@@ -129,10 +129,10 @@ void EnvironmentSelectScreen::addEnvironmentItem(Unk_ov003_0211113c_Items* items
     Unk_020d1c4c item(name, next, unk_E8 ? 2 : 0, 0, 0, 0);
     if (index == 0x60) {
         SaveTables* q = saveTables;
-        Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
+        ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
         u8 best = 7;
         for (int i = 0; i < 5; i++) {
-            u8 r = rec->func_020cbfa8(menuStateGetRaceMode(o), env, menuStateGetDifficulty(o), i);
+            u8 r = rec->getMedals(menuStateGetRaceMode(o), env, menuStateGetDifficulty(o), i);
             u8 m = ((u8)(r & 1) << 3) | (r >> 1);
             if (m == 0) {
                 best = 0;
@@ -169,8 +169,8 @@ void EnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "RaceEnviromentSelectMenuTitle"));
     if (index == 0x60) {
         SaveTables* q = saveTables;
-        Unk_020cc8b0* rec = (Unk_020cc8b0*)q->tables[q->profile * 3 + 2].table;
-        drawMedalCounts(this, b, rec->func_020cc164(2, 1), rec->func_020cc164(1, 1), rec->func_020cc164(0, 1),
+        ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
+        drawMedalCounts(this, b, rec->getMedalCount(2, 1), rec->getMedalCount(1, 1), rec->getMedalCount(0, 1),
                             &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
     }
 }
