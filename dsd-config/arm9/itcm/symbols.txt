@@ -83,8 +83,8 @@ _ZN8CarWheel17getVisualPositionERK8RowMtx43 kind:function(arm,size=0x80) addr:0x
 _ZN8CarWheel16clampCompressionEv kind:function(arm,size=0x38) addr:0x01fff404
 _ZN11LocalPlayer6updateEi kind:function(arm,size=0x638) addr:0x01fff43c
 updateRace kind:function(arm,size=0x490) addr:0x01fffa74
-data_01ffff20 kind:bss addr:0x01ffff20
-data_01ffff24 kind:bss addr:0x01ffff24
-data_01ffff28 kind:bss addr:0x01ffff28
+s_init$19690 kind:bss(size=0x1) addr:0x01ffff20
+_ZGVs_mirror$19691 kind:bss addr:0x01ffff24
+s_mirror$19691 kind:bss addr:0x01ffff28
 savedDiffAmb kind:bss addr:0x01ffff58
-savedPolyAttr kind:bss addr:0x01ffff98
+savedPolyAttr kind:bss(size=0x40) addr:0x01ffff98

@@ -172,6 +172,11 @@ python windows/sync_symbol_names.py [--write]                  names given in sr
                                                                 as func_<address>, copied from the linked build/arm9.o
                                                                 (objdiff reads names from symbols.txt); after ninja and
                                                                 objdiff-cli report generate, then ninja check again
+python windows/sync_data_symbols.py [--write]                  the data and bss entries of symbols.txt made the linked
+                                                                build/arm9.o's objects (name, address, size, local);
+                                                                dsd's entries inside one become relocs.txt to:+add:
+                                                                (objdiff pairs data by name and size); after ninja, then
+                                                                ninja, ninja check and the report again
 python windows/unit_bounds.py 02041e00 02042c00                 where objects can begin and end (==== lines): code and
                                                                 data are in the same order, so a cut needs everything
                                                                 the code before it uses (privately, vtables included)
@@ -516,21 +521,28 @@ Commit `92fa0f9` alone gets two things wrong for this game:
 
 Since 2026-12-16 the whole ARM9 binary (main, ITCM, DTCM, the four overlays) is built from source: `ninja check`
 gives the ROM's SHA-1 with nothing copied from it, and objdiff gives 100% of the code (7381 functions, 589 units).
-objdiff's "matched data" figure is lower because it pairs data by name (`@stringBase0`, `@1234` against dsd's
-`data_...`), not because bytes differ: `ninja check` compares every byte.
+objdiff's "matched data" is 96.3% (2026-12-17, `windows/sync_data_symbols.py`): symbols.txt has the compiler's data
+objects (`@stringBase0`, `@1234`, statics, vtables) with their sizes. What is left: 19 vtables whose slots name
+functions that symbols.txt still has under stale names (`makeItems` mangling, D1/D2), and the ITCM/DTCM placeholders:
+mwcc marks `.itcm.bss`/`.dtcm`/`.dtcm.bss` executable, so objdiff takes them for code and cannot pair them with the
+placeholders' `.bss`/`.data`. Their `.text` functions are unpaired too (`.text` against `.itcm`) and count as 100% only
+because the unit is `complete`. `ninja check` compares every byte either way.
 
 What is left is understanding the code:
 
-1. **Names.** About 97% of the game's own code bytes (main, overlays 2 and 3) still have placeholder names
-   (`Unk_<address>`, `func_<address>`, `vf<slot>`, `unk_<offset>`, `data_<address>`). The rule of "Names in `src/`"
-   below holds: a name says what something is only where the code or a recording shows it. Each name given
-   carries an `// EVIDENCE:` comment at its definition with what shows it (strings, Lua bindings, callers,
-   workbench sessions) and the placeholder it replaces, so the address can still be found with `grep`.
+1. **Names.** On 2026-12-17 about 1% of the game's own code bytes (main, overlays 2 and 3) still have placeholder
+   function names (from 97%), with about 460 `unk_<offset>` fields, 31 `Unk_` types and 20 `data_` globals left;
+   most of those are only written, never read, or stand-ins (each with a `// NOTE:`). The rule of "Names in
+   `src/`" below holds: a name says what something is only where the code or a recording shows it. Each name given
+   carries an `// EVIDENCE:` comment at its definition with what shows it (strings, Lua keys, SDK calls, callers,
+   workbench sessions with their frame numbers) and the placeholder it replaces ("Was ..."), so the address can
+   still be found with `grep`.
    Names in `symbols.txt` do not reach the ROM, but `dsd delink` gives them to objdiff's target objects and objdiff
    pairs functions by name, so a name changes in `src/` and `symbols.txt` together: `windows/rename.py`.
 2. **`REVISIT:` notes** (about 850 in 260 files): stand-in shapes, guessed types, object boundaries picked by
    best fit. `grep -rn "REVISIT:" src --include=*.cpp --include=*.h`.
-3. **objdiff's data figure**: name the string pools and compiler-named data so objdiff pairs them.
+3. **objdiff's data figure**: the 19 vtables above (stale function names in symbols.txt) and the ITCM/DTCM
+   placeholders.
 
 ## Notes from the first units (2026-11-28 .. 2026-12-01)
 
