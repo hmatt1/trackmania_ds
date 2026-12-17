@@ -209,9 +209,9 @@ struct Unk_ov002_0210bddc_P3C {
 // REVISIT: the name only: main's copy 0x0209d370, which the array destructor calls, is named for this type.
 struct EditorGridOverlay;
 template <>
-struct Unk_0203fb84_T<EditorGridOverlay> {
-    UNK_OV002_0210BDDC_PTR(Unk_0203fb84_T, VisualParticle)
-    ~Unk_0203fb84_T();
+struct RefPtr<EditorGridOverlay> {
+    UNK_OV002_0210BDDC_PTR(RefPtr, VisualParticle)
+    ~RefPtr();
 };
 
 // The car's material (src/unk_ov002_02120bf4.cpp makes one too); its destructor is this unit's.
@@ -263,8 +263,8 @@ struct Unk_027e0bb8_9C_18 : virtual Unk_020065f0 {
 };
 
 // REVISIT: Visual3d's unk_18 holds the material.
-static inline Unk_0203fb84_T<Unk_027e0bb8_9C_18>& matOf(Visual3d* v) {
-    return *(Unk_0203fb84_T<Unk_027e0bb8_9C_18>*)&v->unk_18;
+static inline RefPtr<Unk_027e0bb8_9C_18>& matOf(Visual3d* v) {
+    return *(RefPtr<Unk_027e0bb8_9C_18>*)&v->unk_18;
 }
 
 // ---- the car ----
@@ -274,18 +274,18 @@ static inline Unk_0203fb84_T<Unk_027e0bb8_9C_18>& matOf(Visual3d* v) {
 //   wheels, hubs, shadow, spray and fine smoke, the network name tag). Was Unk_0210d6a4.
 struct PlayerCar : Unk_020065f0 {
     s32 unk_08;  // the player (Unk_027e0bb4_Elem*)
-    Unk_0203fb84_T<Visual3d> body;  // EVIDENCE: the body, shown with lodModels[shownLod] (playerCarSetLod). Was unk_0C.
-    Unk_0203fb84_T<Visual3d> shadow;  // EVIDENCE: "Cars/<name>/shadow". Was unk_10.
+    RefPtr<Visual3d> body;  // EVIDENCE: the body, shown with lodModels[shownLod] (playerCarSetLod). Was unk_0C.
+    RefPtr<Visual3d> shadow;  // EVIDENCE: "Cars/<name>/shadow". Was unk_10.
     Unk_02005a3c wheels[4];  // EVIDENCE: "Cars/<name>/lwheel" / "rwheel". Was unk_14.
     Unk_02005a3c hubs[4];  // EVIDENCE: "Cars/<name>/<variant>/fl" (fr, rl, rr), on one environment only. Was unk_24.
     Unk_ov002_0210bddc_P34 sprays[2];  // EVIDENCE: SprayEmitters (reset by playerCarResetParticles; never made). Was unk_34.
     Unk_ov002_0210bddc_P3C fineSmokes[4];  // EVIDENCE: the wheels' FineSmokeEmitters, made in the constructor. Was unk_3C.
-    Unk_0203fb84_T<EditorGridOverlay> fineSmokeVisuals[4];  // EVIDENCE: their elements (fineSmokeEmitterCreateVisual), placed under the wheels. Was unk_4C.
-    Unk_0203fb84_T<EditorGridOverlay> sprayVisuals[2];  // EVIDENCE: removed from the layer with sprays in the destructor. Was unk_5C.
-    Unk_0203fb84_T<VisualParticle> nameTextVisual;  // EVIDENCE: draws nameText with "network/font". Was unk_64.
-    Unk_0203fb84_T<VisualParticle> nameBackingVisual;  // EVIDENCE: draws nameBacking with "hud/backing". Was unk_68.
-    Unk_0203fb84_T<PlayerNameText> nameText;  // EVIDENCE: the player's name over the car in a network race. Was unk_6C.
-    Unk_0203fb84_T<PlayerNameBacking> nameBacking;  // EVIDENCE: the quad behind it. Was unk_70.
+    RefPtr<EditorGridOverlay> fineSmokeVisuals[4];  // EVIDENCE: their elements (fineSmokeEmitterCreateVisual), placed under the wheels. Was unk_4C.
+    RefPtr<EditorGridOverlay> sprayVisuals[2];  // EVIDENCE: removed from the layer with sprays in the destructor. Was unk_5C.
+    RefPtr<VisualParticle> nameTextVisual;  // EVIDENCE: draws nameText with "network/font". Was unk_64.
+    RefPtr<VisualParticle> nameBackingVisual;  // EVIDENCE: draws nameBacking with "hud/backing". Was unk_68.
+    RefPtr<PlayerNameText> nameText;  // EVIDENCE: the player's name over the car in a network race. Was unk_6C.
+    RefPtr<PlayerNameBacking> nameBacking;  // EVIDENCE: the quad behind it. Was unk_70.
     NameId<GraphicsNames> lodModels[4];  // EVIDENCE: the body's models "Cars/<name>/<variant>/lod<n>". Was unk_74.
     s32 shownLod;  // EVIDENCE: the lod playerCarSetLod last showed (4: no body). Was unk_84.
     MtxFx43 matrix;  // EVIDENCE: the car's transform the parts are placed from (playerCarUpdate, playerCarPlaceWheels). Was unk_88.
@@ -462,7 +462,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     s32 surface;
     PlayerManager* players = playerManager;
     GraphicsManagerBase* g = gfx();
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     for (int i = 0; i < 4; i++) {
         unk_254[i] = 0;
         unk_244[i] = 0;
@@ -636,7 +636,7 @@ PlayerCar::PlayerCar(int player, int name, int variant)
 }
 
 PlayerCar::~PlayerCar() {
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     for (int i = 0; i < 4; i++) {
         if (hubs[i] != 0) {
             layer->func_02057a10(hubs[i]);

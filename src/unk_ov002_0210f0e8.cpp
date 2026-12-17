@@ -31,7 +31,7 @@ extern "C" void _ZN19ShopBlockListScreen13func_020cff7cEP8Visual3d6NameIdI13Grap
 #include <nitro/code32.h>
 
 struct Unk_ov002_0210f624 {
-    Unk_0203fb84_T<Visual3d> unk_04;
+    RefPtr<Visual3d> unk_04;
     Unk_020a6154* unk_08;
 
     // REVISIT: c is the matrix func_0210f128 places the model with; int keeps the name the main module's

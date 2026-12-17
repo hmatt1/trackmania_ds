@@ -18,7 +18,7 @@ void TextNode::setTextByName(const char* name) {
 
 // EVIDENCE: lays the string out again (layoutText) and puts the sprites back on the layer. Was func_0208fbfc.
 void TextNode::setText(const char* s) {
-    Unk_0203fb84_T<Layer> layer = this->layer;
+    RefPtr<Layer> layer = this->layer;
     Unk_Size size;
     if (layer.ptr != 0) {
         removeFromLayer(layer);

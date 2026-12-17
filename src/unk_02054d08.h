@@ -12,15 +12,15 @@ struct NNSG3dResFileHeader;
 
 #include "unk_020ddbbc.h"
 
-// What Unk_020fc150's func_02078664 and func_020788a4 give (a counted object: unk_04 is its count): unk_08 and
+// What TextureManager's findTexture and createTexture give (a counted object: unk_04 is its count): unk_08 and
 // unk_18 are compared with the names of a model's texture and palette dictionaries, and give the materials'
 // texture parameters (unk_28, unk_2C: width and height, unk_30) and palette base (unk_34, unk_40 bit 0).
-// Made by src/unk_02078434.cpp from the pool data_020fc160 (0x44-byte blocks): unk_08 the texture's name, unk_18
+// Made by src/unk_02078434.cpp from the pool texturePool (0x44-byte blocks): unk_08 the texture's name, unk_18
 // its palette's ("<name>_pl"), unk_28/unk_2C the texture's two dictionary words, unk_30/unk_34 its texture and
 // palette VRAM keys, unk_38 the texture's size, unk_3C the palette's size, unk_3E/unk_40 the palette dictionary's
-// two halfwords. Its destructor gives its VRAM back (Unk_020fc150::func_0207880c). The name: the pool is named
+// two halfwords. Its destructor gives its VRAM back (TextureManager::freeTexture). The name: the pool is named
 // "dsTexture", its blocks are sizeof(Texture), and only this class's D0 frees to it (as Visual3d's pool).
-// EVIDENCE: the pool its blocks come from is named "dsTexture" (data_020fc160, src/unk_02078434.cpp); the prefix
+// EVIDENCE: the pool its blocks come from is named "dsTexture" (texturePool, src/unk_02078434.cpp); the prefix
 //   dropped as for Visual2dSprite. Was dsTexture.
 struct Texture : Unk_020065f0 {
     u32 unk_08[4];
@@ -43,8 +43,8 @@ struct Texture : Unk_020065f0 {
     static void operator delete(void* p, size_t size);
 };
 
-// REVISIT: a counted pointer like Unk_0203fb84_T whose release reads ptr again after the count's decrement, as the
-// temporaries in Model::func_02053f14's first loop and Unk_020fc150::func_02078528 do (Unk_0203fb84_T keeps
+// REVISIT: a counted pointer like RefPtr whose release reads ptr again after the count's decrement, as the
+// temporaries in Model::bindTextures's first loop and TextureManager::registerModel do (RefPtr keeps
 // it, as the vectors' copies need). Which type the original pushed (or what made it read ptr again) is not known.
 struct Unk_02053f14_Ref {
     Texture* ptr;
@@ -85,7 +85,7 @@ struct FileResource : Resource<Tag>, Unk_020ddbbc {
 // (the file's second block, unk_38 bytes), unk_14 the textures bound to it.
 // EVIDENCE: load reads "graphics/<name>" .nsbmd (and .nsbta, .nsbma); ModelTable's object. Was Unk_02054d08.
 struct Model : FileResource<GraphicsNames> {
-    std::vector<Unk_0203fb84_T<Texture> > unk_14;
+    std::vector<RefPtr<Texture> > unk_14;
     NNSG3dResMdl* unk_20;
     u32 unk_24;
     s32 unk_28;
@@ -120,15 +120,35 @@ struct Model : FileResource<GraphicsNames> {
     virtual BOOL vf1();
     virtual void vf10();
 
-    BOOL func_02053ea0(u8 a, u32 b, u16* c, u16 n);
-    u32 func_02053ea4();
-    void* func_02053efc();
-    u8 func_02053f00(const NNSG3dResFileHeader* file);
-    BOOL func_02053f14();
-    void func_020543ac();
-    BOOL func_02054908(std::string path, const char* ext);
-    BOOL func_02054aec(std::string path, const char* ext, void** out);
-    void func_02053e4c();
+    // EVIDENCE: the paint context (src/unk_02071d9c.cpp) calls it to fill its paletteBuffer with a colour variant and
+    //   uploads the buffer when it returns TRUE; this class's returns FALSE. Was func_02053ea0.
+    // NOTE: empty here (returns FALSE); whether another class overrides it is not known (not virtual in the ROM).
+    BOOL fillPaletteVariant(u8 a, u32 b, u16* c, u16 n);
+    // EVIDENCE: getPaletteSize of the palette "custom_pl" in the model's texture data (0 without one); the paint
+    //   context halves it as its palette's colour count. Was func_02053ea4.
+    u32 getCustomPaletteSize();
+    // EVIDENCE: returns unk_34, the .nsbmd's texture block, which the texture manager reads textures from. Was
+    //   func_02053efc.
+    void* getTextureData();
+    // EVIDENCE: the entry count of the file's first block's dictionary; the 3D element calls it on the .nsbta
+    //   (unk_3C) and .nsbma (unk_40) data for their animation count. Was func_02053f00.
+    u8 getAnimationCount(const NNSG3dResFileHeader* file);
+    // EVIDENCE: gets the textures from the texture manager (createTexture/findTexture), writes their VRAM places into
+    //   the materials (texImageParam, texPlttBase) and computes the bounding sphere; called when the first user
+    //   comes (modelAcquireTextures). Was func_02053f14.
+    BOOL bindTextures();
+    // EVIDENCE: sets every material's light flags, polygon attributes and colours (graphicsManager's
+    //   getMaterialColors; "lights", "underside", "tracklight", "shadowback", ... by material name). Was
+    //   func_020543ac.
+    void setupMaterials();
+    // EVIDENCE: reads path + ext (load passes ".nsbmd"): the model set block into unk_30 and the texture block into
+    //   unk_34. Was func_02054908.
+    BOOL loadModelFile(std::string path, const char* ext);
+    // EVIDENCE: reads the whole file path + ext into a new buffer *out (load: ".nsbta", ".nsbma"). Was func_02054aec.
+    BOOL readWholeFile(std::string path, const char* ext, void** out);
+    // EVIDENCE: after the file is read (load): unk_20 = the first model, the texture vector reserved, setupMaterials.
+    //   Was func_02053e4c.
+    void setupModel();
     // REVISIT: the loader's last step once load has loaded it, as an inline only so that 0x02054d08 keeps the object
     // in one register for both statements; written in the loader it reloads it. What the original had is not known.
     void func_02054d08_a() {

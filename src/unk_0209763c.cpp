@@ -36,8 +36,8 @@ struct SaveScreen : GameState {
     s32 step;  // update's state (0 show, 1 work, 2 wait, 3 result, 4/5 error, 6 fade out). EVIDENCE. Was unk_20.
     s32 frames;  // frames in the state. EVIDENCE. Was unk_24.
     s32 result;  // the job's result (0 OK, 1 save failed, 2 load failed, 3 corrupt). EVIDENCE. Was unk_28.
-    Unk_0203fb84_T<Menu> menu;  // EVIDENCE: the Menu with the job's or error's text. Was unk_2C.
-    Unk_0203fb84_T<Layer> layer;  // EVIDENCE: the "savescreen" layer. Was unk_30.
+    RefPtr<Menu> menu;  // EVIDENCE: the Menu with the job's or error's text. Was unk_2C.
+    RefPtr<Layer> layer;  // EVIDENCE: the "savescreen" layer. Was unk_30.
     u8 savedLayerFlag;  // EVIDENCE: layer 0's unk_2C, cleared by enter and given back by leave. Was unk_34.
     u8 savedMainOnBottom;  // EVIDENCE: graphicsManager->isMainOnBottom() at enter, set again by leave. Was unk_35.
 
@@ -60,8 +60,8 @@ void SaveScreen::enter(int arg) {
     savedMainOnBottom = graphicsManager->isMainOnBottom();
     cardBackup->setBusy(1);
     SaveTables* tables = saveTables;
-    Unk_0203fb84_T<Layer> a = application->getLayer(0);
-    Unk_0203fb84_T<Layer> b = application->getLayer(1);
+    RefPtr<Layer> a = application->getLayer(0);
+    RefPtr<Layer> b = application->getLayer(1);
     savedLayerFlag = a->unk_2C;
     a->unk_2C = 0;
     if (b) {
@@ -221,8 +221,8 @@ void SaveScreen::leave(int arg) {
     menu = 0;
     layer = 0;
     graphicsManager->setMainOnBottom(savedMainOnBottom);
-    Unk_0203fb84_T<Layer> a = application->getLayer(0);
-    Unk_0203fb84_T<Layer> b = application->getLayer(1);
+    RefPtr<Layer> a = application->getLayer(0);
+    RefPtr<Layer> b = application->getLayer(1);
     a->unk_2C = savedLayerFlag;
     if (b) {
         b->unk_2C = savedLayerFlag;

@@ -205,8 +205,8 @@ u32 NNS_G3dAnmObjCalcSizeRequired(const void* pAnm, const NNSG3dResMdl* pMdl);
 void NNS_G3dAnmObjInit(NNSG3dAnmObj* pAnmObj, void* pResAnm, const NNSG3dResMdl* pResMdl, const void* pResTex);
 void* NNS_G3dGetAnmByIdx(const void* pRes, u32 idx);
 void NNS_G3dGeBufferOP_N(u32 op, const u32* args, u32 num);
-void func_020548b4(Model* m);
-void func_020548cc(Model* m);
+void modelAcquireTextures(Model* m);
+void modelReleaseTextures(Model* m);
 }
 
 static inline const NNSG3dResName* Unk_nodeName(const NNSG3dResMdl* mdl, int idx) {
@@ -363,9 +363,9 @@ struct Visual3dContext : Unk_020dd5b8 {
     Unk_020738a0_MdlH paintModelHandle;  // EVIDENCE: the "matt" material's palette model given by the Visual3d's unk_18 (+0x1c). Was unk_4C.
     Model* paintModel;  // EVIDENCE: the model whose palette variants the "matt" material uses (that one, else the slot's). Was unk_50.
     s32 lastFrame;  // EVIDENCE: the frame drawVisual3dContext last stepped the animations for. Was unk_54.
-    u32 paletteVram;  // EVIDENCE: the palette VRAM the texture manager gave for the "matt" palette (func_02078464); given back in the destructor. Was unk_58.
-    u16* paletteBuffer;  // EVIDENCE: paletteSize colours, filled by Model::func_02053ea0 with the variant. Was unk_5C.
-    u16 paletteSize;  // EVIDENCE: the paint model's palette size in colours (func_02053ea4 / 2). Was unk_60.
+    u32 paletteVram;  // EVIDENCE: the palette VRAM the texture manager gave for the "matt" palette (allocPaletteVram); given back in the destructor. Was unk_58.
+    u16* paletteBuffer;  // EVIDENCE: paletteSize colours, filled by Model::fillPaletteVariant with the variant. Was unk_5C.
+    u16 paletteSize;  // EVIDENCE: the paint model's palette size in colours (getCustomPaletteSize / 2). Was unk_60.
     u16 paletteVariant;  // EVIDENCE: the variant (Visual3d unk_18's +0x20) last loaded into paletteVram. Was unk_62.
     u32 nodeCount;  // EVIDENCE: the model's numNode: the node IDs the animation masks walk. Was unk_64.
     std::vector<MaterialHandler*> materialHandlers;  // EVIDENCE: one per material (0: none), materialCallback's. Was unk_68.
@@ -381,10 +381,10 @@ struct Visual3dContext : Unk_020dd5b8 {
     // EVIDENCE: NNS_G3dRenderObjRemoveAnmObj and frees each animation object, empties the animation vectors.
     //   Was func_0207223c.
     void removeAnimations();
-    // EVIDENCE: frees the slot's animation objects, unbinds its model's textures (func_020548cc), drops the handle
+    // EVIDENCE: frees the slot's animation objects, unbinds its model's textures (modelReleaseTextures), drops the handle
     //   and the material handlers. Was func_02072384.
     void unloadModelSlot(u32 i);
-    // EVIDENCE: gets the slot's model, binds its textures (func_020548b4), NNS_G3dRenderObjInit, adds its .nsbta /
+    // EVIDENCE: gets the slot's model, binds its textures (modelAcquireTextures), NNS_G3dRenderObjInit, adds its .nsbta /
     //   .nsbma animations and makes the material handlers by material name. Was func_0207261c.
     void loadModelSlot(u32 i);
     // EVIDENCE: pushes a ModelSlot for the name. Was func_02072fdc.
@@ -503,7 +503,7 @@ Visual3dContext::~Visual3dContext() {
         unloadModelSlot(i);
     }
     if (paletteVram != 0) {
-        getUnk_020fc150()->func_02078450(paletteVram);
+        getTextureManager()->freePaletteVram(paletteVram);
     }
     delete[] paletteBuffer;
     removeAnimations();
@@ -520,7 +520,7 @@ void Visual3dContext::loadModelSlot(u32 i) {
     if (m != 0 && h.p.ptr != 0 && h.p.ptr->loaded != 0) {
         NNSG3dRenderObj* ro = &e.renderObj;
         e.model = h;
-        func_020548b4(m);
+        modelAcquireTextures(m);
         e.resMdl = m->unk_20;
         e.loaded = 1;
         e.unk_7C = m->unk_58;
@@ -534,7 +534,7 @@ void Visual3dContext::loadModelSlot(u32 i) {
         u32 n2;
         u32 k;
         if (m->unk_45) {
-            n = m->func_02053f00((const NNSG3dResFileHeader*)m->unk_3C);
+            n = m->getAnimationCount((const NNSG3dResFileHeader*)m->unk_3C);
         }
         if (m->unk_45) {
             for (u32 j = 0; j < n; j++) {
@@ -548,7 +548,7 @@ void Visual3dContext::loadModelSlot(u32 i) {
         }
         n2 = 0;
         if (m->unk_46) {
-            n2 = m->func_02053f00((const NNSG3dResFileHeader*)m->unk_40);
+            n2 = m->getAnimationCount((const NNSG3dResFileHeader*)m->unk_40);
         }
         if (m->unk_46) {
             for (u32 j = 0; j < n2; j++) {
@@ -588,10 +588,10 @@ void Visual3dContext::loadModelSlot(u32 i) {
                         }
                     }
                     if (((Unk_020738a0_Src*)visual->unk_18.ptr)->unk_24 == 0) {
-                        paletteSize = paintModel->func_02053ea4() >> 1;
+                        paletteSize = paintModel->getCustomPaletteSize() >> 1;
                         if (paletteSize != 0) {
                             paletteBuffer = new u16[paletteSize];
-                            paletteVram = getUnk_020fc150()->func_02078464(paletteSize * 2);
+                            paletteVram = getTextureManager()->allocPaletteVram(paletteSize * 2);
                             ((Unk_020738a0_Src*)visual->unk_18.ptr)->unk_24 = paletteVram;
                             materialHandlers[k] = new PaletteMaterial(paletteVram);
                         }
@@ -618,7 +618,7 @@ void Visual3dContext::unloadModelSlot(u32 i) {
     }
     e.animObjs.clear();
     if (e.model.p.ptr != 0 && e.model.p.ptr != 0 && e.model.p.ptr->loaded != 0) {
-        func_020548cc((Model*)e.model.p.ptr);
+        modelReleaseTextures((Model*)e.model.p.ptr);
     }
     e.model.reset();
     e.resMdl = 0;
@@ -663,7 +663,7 @@ void Visual3dContext::removeAnimations() {
 // ======== ITCM (0x01ffa7c0 .. 0x01ffb7c0) ========
 
 extern "C" {
-Unk_0203fb84_T<Visual3dAnimSet> func_0203cfe0(Visual3d* v);
+RefPtr<Visual3dAnimSet> func_0203cfe0(Visual3d* v);
 int func_01ffd518(NNSG3dRenderObj* ro, u32 camera, Visual3d* v, VecFx32* center, fx32 radius, BOOL a);
 void mtxLookAt(MtxFx43* m, const VecFx32* t, const VecFx32* s, const VecFx32* r);
 void NNS_G3dAnmObjEnableID(NNSG3dAnmObj* pAnmObj, int id);
@@ -899,7 +899,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* c, u32 frame, u32 camera, BO
             if (c->slots[0].model.p.ptr != 0 && c->slots[0].model.p.ptr->loaded) {
                 b = TRUE;
             }
-            if (b && mm->func_02053ea0(src->unk_20, c->paletteVram, c->paletteBuffer, c->paletteSize)) {
+            if (b && mm->fillPaletteVariant(src->unk_20, c->paletteVram, c->paletteBuffer, c->paletteSize)) {
                 c->paletteVariant = data_027e0b40->unk_20;
             }
         }

@@ -50,7 +50,7 @@ struct CollisionHit {
     Unk_0205d438_Vec normal;  // EVIDENCE: the triangle's/plane's normal; setWheelContact copies it to contactNormal. Was unk_14.
     s32 surface;  // EVIDENCE: the triangle's surface (CollisionMesh::triangleSurfaces) or the plane's; updateWheels sets
                   //   wheels[i]->surface from it. Was unk_20.
-    Unk_0203fb84_T<CollisionShape> shape;  // EVIDENCE: the shape hit (each test stores `this`). Was unk_24.
+    RefPtr<CollisionShape> shape;  // EVIDENCE: the shape hit (each test stores `this`). Was unk_24.
 
     // src/unk_0205e334.cpp makes them (its hit lists).
     inline CollisionHit();
@@ -61,7 +61,7 @@ struct CollisionHit {
 // REVISIT: the counted pointer's type is a guess: only its virtual base is seen (its release reads the base's offset).
 struct ShapeMaterial {
     NameId<Unk_020f35fc> name;  // EVIDENCE: the material's name (CollisionMeshMaterial::name). Was unk_00.
-    Unk_0203fb84_T<CollisionShape> properties;  // EVIDENCE: the material's MaterialProperties. Was unk_04.
+    RefPtr<CollisionShape> properties;  // EVIDENCE: the material's MaterialProperties. Was unk_04.
 };
 
 // EVIDENCE: the base (vtable 0x020de838) of what the collision world (src/unk_0205e334.cpp) holds and tests in pairs by
@@ -74,7 +74,7 @@ struct CollisionShape : virtual Unk_020065f0 {
     u32 unk_0C;
     MtxFx43 matrix;  // EVIDENCE: setMatrix copies its argument here. Was unk_10.
     // NOTE: the slots 2..5 are passed on to this shape when it is set; nothing seen in the ROM's code sets it.
-    Unk_0203fb84_T<CollisionShape> unk_40;
+    RefPtr<CollisionShape> unk_40;
     // EVIDENCE: a hit's surface is the index of the last one (sphere, box) or the triangle's. Was unk_44.
     std::vector<ShapeMaterial> materials;
 

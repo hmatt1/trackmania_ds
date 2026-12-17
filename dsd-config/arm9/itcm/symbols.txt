@@ -14,7 +14,7 @@ _ZSt4sortISt15__wrap_iteratorISt6vectorI15SpriteSortEntrySaIS2_EEPS2_EEvT_S7_ ki
 mtxLookAt kind:function(thumb,size=0x208) addr:0x01ff9748
 _ZN5Layer13func_01ff9950Ev kind:function(thumb,size=0x70) addr:0x01ff9950
 collisionMeshQueryBox kind:function(thumb,size=0x39c) addr:0x01ff99c0
-func_01ff9d5c kind:function(arm,size=0x6c8) addr:0x01ff9d5c
+_ZN16TrimeshPrimitive23intersectQueuedSegmentsEPSt6vectorI13QueuedSegmentSaIS1_EEP7VecFx32S6_ kind:function(arm,size=0x6c8) addr:0x01ff9d5c
 intersectSegmentTriangle kind:function(arm,size=0x39c) addr:0x01ffa424
 drawShadowVolume kind:function(arm,size=0x1f4) addr:0x01ffa7c0
 drawVisual3dContext kind:function(arm,size=0x924) addr:0x01ffa9b4
@@ -32,7 +32,7 @@ func_01ffb518 kind:function(arm,size=0xb0) addr:0x01ffb518
 func_01ffb5c8 kind:function(arm,size=0x1f8) addr:0x01ffb5c8
 drawVisualParticles kind:function(arm,size=0xe98) addr:0x01ffb7c0
 particleContextBindTexture kind:function(arm,size=0xec) addr:0x01ffc658
-func_01ffc744 kind:function(thumb,size=0x20c) addr:0x01ffc744
+loadQueuedTextures kind:function(thumb,size=0x20c) addr:0x01ffc744
 walkGridSegment kind:function(thumb,size=0x308) addr:0x01ffc950
 NNSi_G3dFuncSbc_ENVMAP kind:function(arm,size=0x238) addr:0x01ffcc58
 NNSi_G3dFuncSbc_POSSCALE kind:function(arm,size=0x54) addr:0x01ffce90

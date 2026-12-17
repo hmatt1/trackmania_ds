@@ -1,10 +1,11 @@
 // 0x02053d2c..0x020559dc (.text), 0x020dd9d4..0x020ddd6c (.data): one translation unit, Thumb.
 //
 // Model, the objects of the table ModelTable: a model loaded by name from "graphics/<name>" (.nsbmd, and
-// .nsbta/.nsbma when they exist), its textures bound from Unk_020fc150, its materials' colours set from the manager
+// .nsbta/.nsbma when they exist), its textures bound from TextureManager, its materials' colours set from the manager
 // (graphicsManagerObject) and its bounding sphere (unk_58..unk_64). The object's functions come in the reverse of their
 // order here, then the copies (std::string's, the vector's, the bases' inline functions) and the thunks.
-// Names are placeholders: an address, a vtable slot or an offset, nothing about what a thing is for.
+// The functions' names (batch 28) carry their evidence in src/unk_02054d08.h (the extern "C" ones here); the
+// fields and slots are still placeholders.
 #include <nitro.h>
 #include <string.h>
 
@@ -199,20 +200,20 @@ Model::~Model() {
     }
     getUnk_020fc1b0()->func_0207bdbc(this);
     unk_14.clear();
-    getUnk_020fc150()->func_02078748(this);
+    getTextureManager()->unregisterModel(this);
     delete[] (u8*)unk_30;
     delete[] (u8*)unk_34;
     delete[] (u8*)unk_3C;
     delete[] (u8*)unk_40;
 }
 
-Unk_0203fb84_T<Resource<GraphicsNames> > ModelTable::create(const NameId<GraphicsNames>& k, BOOL) {
+RefPtr<Resource<GraphicsNames> > ModelTable::create(const NameId<GraphicsNames>& k, BOOL) {
     u8 flag = 0;
     if (strstr(const_cast<NameId<GraphicsNames>&>(k).c_str(), "texturebatch") != 0 ||
         strstr(const_cast<NameId<GraphicsNames>&>(k).c_str(), "textureBatch") != 0) {
         flag = 1;
     }
-    Unk_0203fb84_T<Model> p = new Model(flag);
+    RefPtr<Model> p = new Model(flag);
     BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {
@@ -234,15 +235,15 @@ BOOL Model::load(const char* name) {
     if (strstr(name, "tracks") != 0 || strstr(name, "misc") != 0) {
         unk_69 = 1;
     }
-    if (func_02054908(path, ".nsbmd")) {
+    if (loadModelFile(path, ".nsbmd")) {
         unk_44 = 0;
-        unk_45 = func_02054aec(path, ".nsbta", &unk_3C);
-        unk_46 = func_02054aec(path, ".nsbma", &unk_40);
-        func_02053e4c();
+        unk_45 = readWholeFile(path, ".nsbta", &unk_3C);
+        unk_46 = readWholeFile(path, ".nsbma", &unk_40);
+        setupModel();
         if (unk_55) {
-            getUnk_020fc150()->func_02078528(this, &unk_14);
+            getTextureManager()->registerModel(this, &unk_14);
             if (graphicsManagerObject->func_020485b0()) {
-                getUnk_020fc150()->func_02078434();
+                getTextureManager()->waitForLoads();
                 delete[] (u8*)unk_30;
                 delete[] (u8*)unk_34;
                 delete[] (u8*)unk_3C;
@@ -260,7 +261,7 @@ BOOL Model::load(const char* name) {
     return FALSE;
 }
 
-BOOL Model::func_02054aec(std::string path, const char* ext, void** out) {
+BOOL Model::readWholeFile(std::string path, const char* ext, void** out) {
     path += ext;
     FileStream* f = fileSystem->open(path.c_str(), 1);
     if (f->isOpen()) {
@@ -279,7 +280,7 @@ BOOL Model::func_02054aec(std::string path, const char* ext, void** out) {
     return FALSE;
 }
 
-BOOL Model::func_02054908(std::string path, const char* ext) {
+BOOL Model::loadModelFile(std::string path, const char* ext) {
     path += ext;
     FileStream* f = fileSystem->open(path.c_str(), 1);
     if (f->isOpen()) {
@@ -344,17 +345,21 @@ BOOL Model::func_02054908(std::string path, const char* ext) {
     return FALSE;
 }
 
-extern "C" void func_020548cc(Resource<GraphicsNames>* p) {
+// EVIDENCE: the last user (unk_28 to 0) drops the bound textures; the graphics manager's releaseKeptModels, the 3D
+//   element and the model holder (src/unk_020774f0.cpp) call it when they let a model go. Was func_020548cc.
+extern "C" void modelReleaseTextures(Resource<GraphicsNames>* p) {
     Model* o = static_cast<Model*>(p);
     if (o->unk_28 != 0 && --o->unk_28 == 0) {
         o->unk_14.clear();
     }
 }
 
-extern "C" void func_020548b4(Resource<GraphicsNames>* p) {
+// EVIDENCE: the first user (unk_28 to 1) binds the textures (bindTextures); the same callers as
+//   modelReleaseTextures when they take a model. Was func_020548b4.
+extern "C" void modelAcquireTextures(Resource<GraphicsNames>* p) {
     Model* o = static_cast<Model*>(p);
     if (++o->unk_28 == 1) {
-        o->func_02053f14();
+        o->bindTextures();
     }
 }
 
@@ -362,7 +367,7 @@ static inline GXRgb Unk_toRgb(const FxColor& c) {
     return GX_RGB(c.unk_00 / 132, c.unk_04 / 132, c.unk_08 / 132);
 }
 
-void Model::func_020543ac() {
+void Model::setupMaterials() {
     FxColor amb(0x11f, 0x11f, 0x11f, 0x1000);
     FxColor diff(0x9ec, 0x9ec, 0x9ec, 0x1000);
     FxColor spec;
@@ -426,7 +431,7 @@ void Model::func_020543ac() {
     }
 }
 
-BOOL Model::func_02053f14() {
+BOOL Model::bindTextures() {
     if (unk_55 != 0) {
         return FALSE;
     }
@@ -435,18 +440,18 @@ BOOL Model::func_02053f14() {
         NNSG3dResMdl* mdl = NNS_G3dGetMdlByIdx(mdlSet, 0);
         NNSG3dResMat* mat = NNS_G3dGetMat(mdl);
         NNSG3dResDict* texDict = (NNSG3dResDict*)((u8*)mat + mat->ofsDictTexToMatList);
-        Unk_020fc150* tb = getUnk_020fc150();
+        TextureManager* tb = getTextureManager();
         int i;
         for (i = 0; i < texDict->numEntry; i++) {
             Texture* t;
             if (unk_34 != 0) {
-                t = tb->func_020788a4(this, unk_34, i);
+                t = tb->createTexture(this, unk_34, i);
             } else {
-                t = tb->func_02078664(this, NNS_G3dGetResNameByIdx(texDict, i));
+                t = tb->findTexture(this, NNS_G3dGetResNameByIdx(texDict, i));
             }
             if (t != 0) {
                 Unk_02053f14_Ref p(t);
-                unk_14.push_back(reinterpret_cast<const Unk_0203fb84_T<Texture>&>(p));
+                unk_14.push_back(reinterpret_cast<const RefPtr<Texture>&>(p));
             }
         }
         for (u32 j = 0; j < texDict->numEntry; j++) {
@@ -515,16 +520,16 @@ BOOL Model::func_02053f14() {
     return TRUE;
 }
 
-u8 Model::func_02053f00(const NNSG3dResFileHeader* file) {
+u8 Model::getAnimationCount(const NNSG3dResFileHeader* file) {
     if (file == 0) {
         return 0;
     }
     return ((NNSG3dResMdlSet*)Unk_firstBlock(file))->dict.numEntry;
 }
 
-void* Model::func_02053efc() { return unk_34; }
+void* Model::getTextureData() { return unk_34; }
 
-u32 Model::func_02053ea4() {
+u32 Model::getCustomPaletteSize() {
     if (unk_34 != 0) {
         char name[16];
         MI_CpuClearFast(name, sizeof(name));
@@ -532,17 +537,17 @@ u32 Model::func_02053ea4() {
         // unk_02046e5c.cpp's vf31; what the original wrote is not known (a name defined elsewhere?).
         const char* const s = "custom_pl";
         strcpy(name, s);
-        return getUnk_020fc150()->func_0207847c(unk_34, name, 0);
+        return getTextureManager()->getPaletteSize(unk_34, name, 0);
     }
     return 0;
 }
 
-BOOL Model::func_02053ea0(u8 a, u32 b, u16* c, u16 n) { return FALSE; }
+BOOL Model::fillPaletteVariant(u8 a, u32 b, u16* c, u16 n) { return FALSE; }
 
 // REVISIT: load is its only caller and the compiler would inline it there; the ROM calls it. The pragma stands for
 // whatever kept it out of line in the original (as in unk_0203df5c.cpp).
 #pragma auto_inline off
-void Model::func_02053e4c() {
+void Model::setupModel() {
     NNSG3dResMdlSet* set = unk_30;
     if (set != 0) {
         unk_20 = NNS_G3dGetMdlByIdx(set, 0);
@@ -559,16 +564,18 @@ void Model::func_02053e4c() {
     }
     delete[] (u8*)unk_2C;
     unk_2C = 0;
-    func_020543ac();
+    setupMaterials();
 }
 #pragma auto_inline reset
 
-extern "C" void func_02053e08(Resource<GraphicsNames>* p) {
+// EVIDENCE: flushes the texture data (unk_34), waits for the texture manager's queued loads (waitForLoads), then
+//   frees it; the graphics manager's keepModel does it for kept models. Was func_02053e08.
+extern "C" void modelFreeTextureData(Resource<GraphicsNames>* p) {
     Model* o = static_cast<Model*>(p);
     if (o->unk_34 != 0) {
         DC_FlushRange(o->unk_34, o->unk_38);
     }
-    getUnk_020fc150()->func_02078434();
+    getTextureManager()->waitForLoads();
     delete[] (u8*)o->unk_34;
     o->unk_34 = 0;
 }

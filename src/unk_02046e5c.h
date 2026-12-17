@@ -185,7 +185,7 @@ struct ResourceEntry {
     NameId<Tag> name;  // EVIDENCE: the name the object is made from (T::create). Was unk_04.
     // EVIDENCE: where its index is in ResourceTable::loadedList (erased by release). Was unk_08.
     std::list<Unk_020f3614_0C>::iterator listPos;
-    Unk_0203fb84_T<Obj> object;  // EVIDENCE: what T::create made. Was unk_0C.
+    RefPtr<Obj> object;  // EVIDENCE: what T::create made. Was unk_0C.
 
     ResourceEntry() : users(0) {}
 
@@ -230,12 +230,12 @@ template <class T>
 struct ResourceHandle {
     typedef ResourceTable<T> Table;
     typedef Resource<typename T::Tag> Obj;
-    Unk_0203fb84_T<Obj> p;
+    RefPtr<Obj> p;
 
     ResourceHandle();
     ResourceHandle(const ResourceHandle& o);
     ~ResourceHandle();
-    ResourceHandle(const typename Table::Key& k, bool flag, const Unk_0203fb84_T<Obj>& o);
+    ResourceHandle(const typename Table::Key& k, bool flag, const RefPtr<Obj>& o);
     ResourceHandle& operator=(const ResourceHandle& o);
     void reset();  // EVIDENCE: removes its user and clears p. Was func_0204c9d0_a.
     // EVIDENCE: it has an object and the object is loaded. Was func_isLoaded.
@@ -370,7 +370,7 @@ struct ResourceTable {
 #define UNK_0204C114_TABLE(name, tag)                                                                                 \
     struct name {                                                                                                     \
         typedef tag Tag;                                                                                              \
-        static Unk_0203fb84_T<Resource<tag> > create(const NameId<tag>& k, BOOL flag);                            \
+        static RefPtr<Resource<tag> > create(const NameId<tag>& k, BOOL flag);                            \
     };
 // EVIDENCE: loader func_02079eb4 reads "graphics/2dsprites/.../<name>.ncgr" (src/unk_02079e90.cpp). Was Unk_020f56c0.
 UNK_0204C114_TABLE(SpriteCharTable, SpriteNames)
@@ -651,7 +651,7 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void setBrightness(u32 a, s32 b, BOOL sub) = 0;
     // EVIDENCE: sets captureEva / captureEvb, the frame code's GX_SetCapture blend factors (eva, evb). Was vf47.
     virtual void setCaptureBlend(u8 a, u8 b) = 0;
-    // EVIDENCE: stores ambient b, diffuse c, specular d and light mask a for i (0..3); Model::func_020543ac reads them
+    // EVIDENCE: stores ambient b, diffuse c, specular d and light mask a for i (0..3); Model::setupMaterials reads them
     //   back (getMaterialColors) into NNS_G3dMdlSetMdlAmb / Spec / Diff and NNS_G3dMdlSetMdlLightEnableFlag. Was vf48.
     virtual void setMaterialColors(u32 i, u8 a, FxColor b, FxColor c, FxColor d) = 0;
     // EVIDENCE: G3X_SetFogColor(color), and keeps a, b, c for the frame code's G3X_SetFog(a, ..., slope b, offset c).
@@ -663,11 +663,11 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     // EVIDENCE: sets loading sprite i's cell to v (animation off) and redraws it (the link level icon: 10 + level).
     //   Was vf51.
     virtual void setLoadingSpriteCell(int i, s32 v) = 0;  // v is stored as a u16; 0x02095fec passes it untruncated
-    // EVIDENCE: keeps a ModelTable handle of k in keptModels and binds its textures (func_020548b4); unless b, also
-    //   func_02053e08 (flushes and frees the model's texture data). Callers keep "particles/spray", "hud/backing", the
+    // EVIDENCE: keeps a ModelTable handle of k in keptModels and binds its textures (modelAcquireTextures); unless b, also
+    //   modelFreeTextureData (flushes and frees the model's texture data). Callers keep "particles/spray", "hud/backing", the
     //   cars' LOD models. Was vf52.
     virtual void keepModel(const NameId<GraphicsNames>& k, int b) = 0;
-    // EVIDENCE: unbinds (func_020548cc) and drops every handle keepModel kept. Was vf53.
+    // EVIDENCE: unbinds (modelReleaseTextures) and drops every handle keepModel kept. Was vf53.
     virtual void releaseKeptModels() = 0;
     // EVIDENCE: the model's bounding box size (NNSG3dResMdlInfo boxW, boxH, boxD times posScale). Was vf54.
     virtual BOOL getModelSize(const NameId<GraphicsNames>& k, VecFx32* out) = 0;
@@ -682,16 +682,16 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void clearCanvas() = 0;
     // EVIDENCE: addSpriteToAffineMap(a's Visual2dTileMapContextAffine, b's sprite context, c, d). Was vf59.
     virtual void addSpriteToMap(Unk_020486a8_A* a, Visual2dSprite* b, u32 c, u8 d) = 0;
-    // EVIDENCE: func_020913ac on the sprite's screen's bitmap BG (bitmapBgs): draws the sprite's cell into the
+    // EVIDENCE: bitmapBgDrawSprite on the sprite's screen's bitmap BG (bitmapBgs): draws the sprite's cell into the
     //   bitmap at the position a with palette b (ScrollingTextScreen's frame). Was vf60.
     virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 a, u32 b) = 0;
-    // EVIDENCE: func_020915f4 on bitmapBgs[i]: clears the bitmap and hides the BG. Was vf61.
+    // EVIDENCE: bitmapBgClear on bitmapBgs[i]: clears the bitmap and hides the BG. Was vf61.
     virtual void clearBitmap(int i) = 0;
-    // EVIDENCE: func_02091354 on bitmapBgs[i]: the pixel at pos set to a. Was vf62.
+    // EVIDENCE: bitmapBgSetPixel on bitmapBgs[i]: the pixel at pos set to a. Was vf62.
     virtual void setBitmapPixel(const VecFx32* pos, u32 a, int i) = 0;
-    // EVIDENCE: func_02091344 on bitmapBgs[i]: colour a of its extended palette set to b. Was vf63.
+    // EVIDENCE: bitmapBgSetColor on bitmapBgs[i]: colour a of its extended palette set to b. Was vf63.
     virtual void setBitmapColor(u32 a, u32 b, int i) = 0;
-    // EVIDENCE: func_020912f8 on bitmapBgs[i]: the pixel at pos. Was vf64.
+    // EVIDENCE: bitmapBgGetPixel on bitmapBgs[i]: the pixel at pos. Was vf64.
     virtual int getBitmapPixel(const VecFx32* pos, int i) = 0;
     // EVIDENCE: copies str to scrollText and starts the BG1 text scrolling in from the right (scrollTextColor a, row b,
     //   speed c, loop d, vertical offset e); updateScrollingText prints it a character per 8 pixels. Empty: stops. Was vf65.
@@ -728,7 +728,7 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     // EVIDENCE: sets waitForVBlank: flushOam and flushTileMap then wait for the VBlank when called mid-frame
     //   (OS_WaitVBlankIntr if GX_GetVCount is 1..191); PauseScreen and the 3D menus set it. Was vf78.
     virtual void setWaitForVBlank(u8 v) = 0;
-    // NOTE: func_02053e08 (texture data flushed and freed after the texture manager's func_02078434) on the model
+    // NOTE: modelFreeTextureData (texture data flushed and freed after the texture manager's waitForLoads) on the model
     //   when it is loaded; what that step is for is not shown.
     virtual void vf79(const NameId<GraphicsNames>& id) = 0;
     // EVIDENCE: makes the Visual3d's Visual3dContext (from visual3dContextPool) unless it has one. Was vf80.
@@ -765,9 +765,9 @@ struct GraphicsManager : GraphicsManagerBase {
     u8 unk_70D;
     u8 unk_70E[0x2];
     Unk_0207a648 objVram[2];  // EVIDENCE: func_0207a600 on HW_OBJ_VRAM / HW_DB_OBJ_VRAM (setDisplayMode); getObjVram. Was unk_710.
-    Unk_0203fb84_T<MapScreen> fontScreen;  // EVIDENCE: loadFont's MapScreen (32x32). Was unk_730.
-    Unk_0203fb84_T<MapCharacters> font;  // EVIDENCE: loadFont's MapCharacters from fontNcgr; its glyph slots in printMain. Was unk_734.
-    Unk_0203fb84_T<MapPalette> fontPalette;  // EVIDENCE: loadFont's MapPalette from fontNclr. Was unk_738.
+    RefPtr<MapScreen> fontScreen;  // EVIDENCE: loadFont's MapScreen (32x32). Was unk_730.
+    RefPtr<MapCharacters> font;  // EVIDENCE: loadFont's MapCharacters from fontNcgr; its glyph slots in printMain. Was unk_734.
+    RefPtr<MapPalette> fontPalette;  // EVIDENCE: loadFont's MapPalette from fontNclr. Was unk_738.
     u32 unk_73C;
     u8* unk_740;
     u32 unk_744;
@@ -799,11 +799,11 @@ struct GraphicsManager : GraphicsManagerBase {
     u8 captureEva;  // EVIDENCE: GX_SetCapture's eva (setCaptureBlend). Was unk_7B5.
     u8 captureEvb;  // EVIDENCE: GX_SetCapture's evb (setCaptureBlend). Was unk_7B6.
     u8 unk_7B7[0x1];
-    FxColor materialAmbient[4];  // EVIDENCE: setMaterialColors' ambient; Model::func_020543ac's NNS_G3dMdlSetMdlAmb. Was unk_7B8.
+    FxColor materialAmbient[4];  // EVIDENCE: setMaterialColors' ambient; Model::setupMaterials's NNS_G3dMdlSetMdlAmb. Was unk_7B8.
     FxColor materialDiffuse[4];  // EVIDENCE: setMaterialColors' diffuse (NNS_G3dMdlSetMdlDiff). Was unk_7F8.
     FxColor materialSpecular[4];  // EVIDENCE: setMaterialColors' specular (NNS_G3dMdlSetMdlSpec). Was unk_838.
     u8 materialLights[4];  // EVIDENCE: setMaterialColors' a; Model's NNS_G3dMdlSetMdlLightEnableFlag. Was unk_878.
-    Unk_0203fb84_T<Visual2dSprite> loadingSprites[8];  // EVIDENCE: setLoadingSprites' sprites; drawFrame draws them over the frame. Was unk_87C.
+    RefPtr<Visual2dSprite> loadingSprites[8];  // EVIDENCE: setLoadingSprites' sprites; drawFrame draws them over the frame. Was unk_87C.
     s32 fogSlope;  // EVIDENCE: G3X_SetFog's slope (setFog's b). Was unk_89C.
     u16 fogOffset;  // EVIDENCE: G3X_SetFog's offset (setFog's c). Was unk_8A0.
     u8 unk_8A2[0x2];
@@ -962,7 +962,7 @@ struct GraphicsManager : GraphicsManagerBase {
     // EVIDENCE: makes font, fontScreen, fontPalette once from the built-in fontNcgr / fontNclr and clears the text
     //   maps; initialize calls it. Was func_020499d8.
     void loadFont();
-    // EVIDENCE: returns setMaterialColors' colours and light mask for i (Model::func_020543ac). Was func_02049bd8.
+    // EVIDENCE: returns setMaterialColors' colours and light mask for i (Model::setupMaterials). Was func_02049bd8.
     u8 getMaterialColors(u32 i, FxColor* a, FxColor* b, FxColor* c);
     // EVIDENCE: deletes every layer element's context (unk_0C) before setDisplayMode changes the VRAM layout.
     //   Was func_0204ab30.

@@ -85,8 +85,8 @@ void yesNoQueryShowMessage(u8 a);
 void yesNoQuerySetTitle(const char* s);
 void yesNoQueryShowTitle(u8 a);
 
-void func_ov002_02115c18(RaceTrack* p);
-void func_ov002_02115bac(RaceTrack* p);
+void raceTrackReleaseNearPieces(RaceTrack* p);
+void raceTrackResetWithHud(RaceTrack* p);
 void raceTrackRestart(RaceTrack* p, int a);
 void raceHudShowTop(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
@@ -275,7 +275,7 @@ void PauseScreen::updateScreen(int arg) {
 
 void PauseScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
-    Unk_0203fb84_T<MenuNode> t = makeFittedTextByName(uiSpriteTable, "PauseMsg");
+    RefPtr<MenuNode> t = makeFittedTextByName(uiSpriteTable, "PauseMsg");
     a.ptr->addNode(func_0208f868(t.ptr));
     BOOL show = TRUE;
     RaceSetup* s = raceSetup;
@@ -523,7 +523,7 @@ void PauseScreen::resumeRace() {
     if (func_020b9428().ptr) {
         func_020b9428().ptr->removeAllNodes();
     }
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     RaceHud* r = raceHud;
     if (topWasShown) {
         raceHudShowTop(r);
@@ -538,7 +538,7 @@ void PauseScreen::restartRace() {
     if (!ready()) {
         return;
     }
-    func_ov002_02115c18(raceTrack);
+    raceTrackReleaseNearPieces(raceTrack);
     raceTrackRestart(raceTrack, 1);
     if (func_020ba594().ptr) {
         func_020ba594().ptr->removeAllNodes();
@@ -552,14 +552,14 @@ void PauseScreen::restartRace() {
             RaceHud* r = raceHud;
             raceHudShowTop(r);
             raceHudShowBottom(r);
-            func_ov002_02115bac(raceTrack);
+            raceTrackResetWithHud(raceTrack);
         }
         return;
     }
     if (mode != 6) {
-        func_ov002_02115bac(raceTrack);
+        raceTrackResetWithHud(raceTrack);
     }
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     RaceHud* r = raceHud;
     if (topWasShown) {
         raceHudShowTop(r);

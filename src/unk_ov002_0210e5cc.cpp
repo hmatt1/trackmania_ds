@@ -47,9 +47,9 @@ struct Unk_020437a0 {
 struct HudTimer {
     typedef Visual2dSprite::H H;
 
-    Unk_0203fb84_T<Visual2dSprite> unk_00[8];
-    Unk_0203fb84_T<Visual2dSprite> unk_20;
-    Unk_0203fb84_T<Layer> unk_24;
+    RefPtr<Visual2dSprite> unk_00[8];
+    RefPtr<Visual2dSprite> unk_20;
+    RefPtr<Layer> unk_24;
     Unk_020437a0 time;  // EVIDENCE: the time the digits show (updateDigits: minutes, seconds, hundredths). Was unk_28.
     s32 unk_30;  // the digits' first cell
     s32 unk_34;  // the separators' cell
@@ -69,7 +69,7 @@ struct HudTimer {
     void setDashes(int v);
     void update(s32 v);
     void setShown(u8 show);
-    void func_0210ebb4(const Unk_0203fb84_T<Layer>& layer);
+    void func_0210ebb4(const RefPtr<Layer>& layer);
     void removeSprites();
     // c and e are read as bytes from the stack (ldrb); b is not used. The callers (src/unk_020b1454.h,
     // src/unk_020b536c.cpp, src/unk_020bdbf0.cpp, src/unk_020c6010.cpp) still declare them int.
@@ -111,7 +111,7 @@ HudTimer::HudTimer() {
 
 HudTimer::~HudTimer() {
     if (unk_24) {
-        func_0210ebb4(Unk_0203fb84_T<Layer>((Layer*)0));
+        func_0210ebb4(RefPtr<Layer>((Layer*)0));
     }
 }
 
@@ -124,7 +124,7 @@ void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 
     } else {
         flag = 0;
     }
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     fx32 x = pos.x;
     fx32 y = pos.y;
     H pal("HUD/cell/HUD_UI_palette");
@@ -135,7 +135,7 @@ void HudTimer::createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 
         font.assign(data_ov002_0212d210);
     }
     for (int i = 0; i < 8; i++) {
-        Unk_0203fb84_T<Visual2dSprite> s = new (spritePool) Visual2dSprite();
+        RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite();
         unk_00[i] = s;
         s->setCellsName(font);
         s->setCharsName(font);
@@ -190,7 +190,7 @@ void HudTimer::removeSprites() {
     running = 0;
 }
 
-void HudTimer::func_0210ebb4(const Unk_0203fb84_T<Layer>& layer) {
+void HudTimer::func_0210ebb4(const RefPtr<Layer>& layer) {
     if (unk_24.ptr != layer.ptr) {
         if (unk_24) {
             for (int i = 0; i < 8; i++) {

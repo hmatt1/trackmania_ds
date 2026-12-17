@@ -55,8 +55,8 @@ Animation::~Animation() {
     unk_18 = 0;
 }
 
-Unk_0203fb84_T<Resource<AnimNames> > AnimTable::create(const NameId<AnimNames>& k, BOOL) {
-    Unk_0203fb84_T<Animation> p = new Animation();
+RefPtr<Resource<AnimNames> > AnimTable::create(const NameId<AnimNames>& k, BOOL) {
+    RefPtr<Animation> p = new Animation();
     BOOL ok = p->load(const_cast<NameId<AnimNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {

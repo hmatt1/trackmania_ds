@@ -63,7 +63,7 @@ struct Unk_Size {
 struct NodeSprite {
     Unk_Vec2 offset;  // EVIDENCE: its position in the node (layoutText's character position). Was unk_00.
     Unk_H cellsName;  // EVIDENCE: the cells resource the sprite is made with. Was unk_08.
-    Unk_0203fb84_T<Visual2dSprite> sprite;  // EVIDENCE: the Visual2dSprite made for it (createNodeSpriteVisual). Was unk_0C.
+    RefPtr<Visual2dSprite> sprite;  // EVIDENCE: the Visual2dSprite made for it (createNodeSpriteVisual). Was unk_0C.
     s8 depth;  // EVIDENCE: taken from the node's depth for the sprite's (addToLayer). Was unk_10.
     u8 idleCell;  // EVIDENCE: the cell of state 0 (showIdleCells). Was unk_11.
     u8 selectedCell;  // EVIDENCE: the cell of state 1, the node the pad is on (showSelectedCells). Was unk_12.
@@ -243,7 +243,7 @@ struct MenuNode : Unk_020065f0 {
     u32 keys;  // EVIDENCE: the key bits that activate it (update tests isPressed on each). Was unk_38.
     u32 pressedKey;  // EVIDENCE: the key that activated it (update waits for its release). Was unk_3C.
     u32 visitMask;  // EVIDENCE: visit calls the visitor for nodes with a bit of the mask; the choice arrows set 0x10000000/0x20000000 (Menu::slideOut). Was unk_40.
-    Unk_0203fb84_T<Layer> layer;  // EVIDENCE: the layer addToLayer put the sprites on. Was unk_44.
+    RefPtr<Layer> layer;  // EVIDENCE: the layer addToLayer put the sprites on. Was unk_44.
     u32 screen;  // EVIDENCE: addToLayer's screen argument, given to the sprites. Was unk_48.
     s8 depth;  // EVIDENCE: summed over the parents into the sprites' depth (addToLayer). Was unk_4C.
     u8 paletteOffset;  // EVIDENCE: given to the sprites (setPaletteOffset). Was unk_4D.
@@ -310,8 +310,8 @@ struct MenuNode : Unk_020065f0 {
     void func_0208c898(u32 key);
     void func_0208ce90(u32 key);
     Unk_Vec2 getPos() const { return Unk_Vec2(pos.x, pos.y); }
-    void removeFromLayer(Unk_0203fb84_T<Layer> layer);
-    void addToLayer(Unk_0203fb84_T<Layer> layer, s32 a, u8 b);
+    void removeFromLayer(RefPtr<Layer> layer);
+    void addToLayer(RefPtr<Layer> layer, s32 a, u8 b);
     void addSprite(const NodeSprite& g);
     void removeAllChildren();
     void removeChild(Unk_Ptr<MenuNode> child);
@@ -365,7 +365,7 @@ struct MoveBackVisitor : NodeVisitor {
 //   screens takes it. Was Unk_02090a08.
 struct Menu : Unk_020065f0 {
     Unk_Ptr<MenuNode> root;  // EVIDENCE: the root MenuNode (made by the constructors). Was unk_08.
-    Unk_0203fb84_T<Layer> layer;  // EVIDENCE: attachToLayer's layer. Was unk_0C.
+    RefPtr<Layer> layer;  // EVIDENCE: attachToLayer's layer. Was unk_0C.
     s32 mode;  // EVIDENCE: attachToLayer's: 0 main, 1 sub, else spanning (putNodeOnLayer). Was unk_10.
     Unk_Ptr<MenuNode> selected;  // EVIDENCE: the node the pad is on (getSelected). Was unk_14.
     u8 padEnabled;  // EVIDENCE: update handles the pad only while set (setPadEnabled). Was unk_18.
@@ -378,7 +378,7 @@ struct Menu : Unk_020065f0 {
     Unk_Ptr<MenuNode> upNode;  // EVIDENCE: up (0x40; setUpNode, id -4). Was unk_30.
     Unk_Ptr<MenuNode> downNode;  // EVIDENCE: down (0x80; setDownNode, id -5). Was unk_34.
 
-    Menu(Unk_0203fb84_T<Layer> layer, s32 mode);
+    Menu(RefPtr<Layer> layer, s32 mode);
     Menu();
     virtual ~Menu();
     void putNodeOnLayer(Unk_Ptr<MenuNode> node);
@@ -394,7 +394,7 @@ struct Menu : Unk_020065f0 {
     s32 update();
     void setNodesVisible(u8 v);
     void detachFromLayer();
-    void attachToLayer(Unk_0203fb84_T<Layer> layer, s32 mode);
+    void attachToLayer(RefPtr<Layer> layer, s32 mode);
     void removeAllNodes();
     void removeNode(Unk_Ptr<MenuNode> node);
     void addNode(Unk_Ptr<MenuNode> node);

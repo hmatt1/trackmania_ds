@@ -3,7 +3,7 @@
 //
 // The object behind worldSounds: 64 sounds placed in the world, each played through the sound object
 // (soundSystem, src/unk_02060e30.cpp) with its volume and pan worked out each frame from where it is relative to
-// a listener matrix (listener). They are slots of the same pool template the sound object uses (Unk_027e050c_T,
+// a listener matrix (listener). They are slots of the same pool template the sound object uses (SlotPool,
 // src/unk_027e050c.h), here of 64 entries with a constructor; ids are (serial, slot, type 3). The interface
 // WorldSoundsBase has all its slots pure; Unk_020def2c_T under it keeps worldSounds pointing at the one object, as
 // SoundSystemHolder does for the sound object. The object's functions come in the reverse of their order here, then
@@ -77,7 +77,7 @@ struct WorldSound {
     ~WorldSound();
 };
 
-typedef Unk_027e050c_T<WorldSound, 64> Unk_02063748_Pool;
+typedef SlotPool<WorldSound, 64> Unk_02063748_Pool;
 
 // An id as the handle the functions take.
 // REVISIT: updateVolumes passes its ids to stop through this, by value, only because the ROM copies the id to a
@@ -143,11 +143,11 @@ struct WorldSounds : WorldSoundsBase {
     // A free slot moved to the playing list with a new id, or 0.
     WorldSound* alloc() {
         WorldSound* e;
-        if (!sounds.func_02062b80()) {
+        if (!sounds.isFull()) {
             e = 0;
         } else {
-            u32 i = sounds.func_02062bc0(0);
-            sounds.func_02062b9c(1, i);
+            u32 i = sounds.nextOf(0);
+            sounds.moveToList(1, i);
             e = &sounds.nodes[i];
             e->id.type = 3;
             e->id.slot = i;
@@ -221,7 +221,7 @@ static int compareHeardVolume(WorldSound* a, WorldSound* b) {
 void WorldSounds::update() {
     if (soundSystemObject->paused == 0) {
         updateVolumes();
-        sounds.func_02064440(1, compareHeardVolume);
+        sounds.sortList(1, compareHeardVolume);
         startAudible();
     }
 }
@@ -238,7 +238,7 @@ void WorldSounds::updateVolumes() {
     WorldSoundId id;
     VecFx32 pos;
     u32 next;
-    for (i = sounds.func_02062bc0(1); i != 1; i = next) {
+    for (i = sounds.nextOf(1); i != 1; i = next) {
         next = sounds.nodes[i].next;
         WorldSound* e = &sounds.nodes[i];
         id = e->id;
@@ -322,7 +322,7 @@ void WorldSounds::updateVolumes() {
 void WorldSounds::startAudible() {
     SoundSystemBase* snd = soundSystem;
     u32 next;
-    for (u32 i = sounds.func_02062bc0(1); i != 1; i = next) {
+    for (u32 i = sounds.nextOf(1); i != 1; i = next) {
         next = sounds.nodes[i].next;
         WorldSound* e = &sounds.nodes[i];
         u32 h = e->handle;
@@ -338,7 +338,7 @@ void WorldSounds::startAudible() {
                     playingCount++;
                 }
             } else {
-                for (u32 j = sounds.func_02064664(1); j != 1; j = sounds.nodes[j].prev) {
+                for (u32 j = sounds.prevOf(1); j != 1; j = sounds.nodes[j].prev) {
                     if (snd->isPlaying(e->handle)) {
                         e->handle = snd->stop(e->handle, 0);
                         if (e->isWave) {
@@ -385,7 +385,7 @@ void WorldSounds::setListenerFromCamera(const MtxFx43* m) {
 }
 
 u32 WorldSounds::playAtXyz(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z, s32 min, s32 max, u8 flag) {
-    if (!sounds.func_02062b80()) {
+    if (!sounds.isFull()) {
         return soundSystem->noHandle();
     }
     // REVISIT: zz (and reading it back from v.z) only so z gets a stack slot of its own before v, after x's and
@@ -435,7 +435,7 @@ u32 WorldSounds::playAt(const Unk_02060e30_Name& name, const VecFx32* v, s32 min
 }
 
 u32 WorldSounds::playWaveAt(const Unk_02060e30_Name& name, u32 index, const VecFx32* v, s32 min, s32 max) {
-    if (!sounds.func_02062b80()) {
+    if (!sounds.isFull()) {
         return soundSystem->noHandle();
     }
     VecFx32 t;
@@ -525,7 +525,7 @@ u32 WorldSounds::stop(u32 h, int fade) {
         }
         e.id.slot = 0xfe;
         e.id.serial = 0;
-        sounds.func_02062b9c(0, slot);
+        sounds.moveToList(0, slot);
         return soundSystem->noHandle();
     }
     return h;
@@ -557,18 +557,18 @@ void WorldSounds::setPitch(u32 h, int pitch) {
 }
 
 void WorldSounds::stopAll(int fade) {
-    if (sounds.func_02062bc0(1) != 1) {
+    if (sounds.nextOf(1) != 1) {
         do {
-            WorldSound& e = sounds.nodes[sounds.func_02062bc0(1)];
+            WorldSound& e = sounds.nodes[sounds.nextOf(1)];
             if (soundSystem->isValid(e.handle)) {
                 e.handle = soundSystem->stop(e.handle, fade);
             }
-            u32 i = sounds.func_02062bc0(1);
+            u32 i = sounds.nextOf(1);
             WorldSound& n = sounds.nodes[i];
             n.id.slot = 0xfe;
             n.id.serial = 0;
-            sounds.func_02062b9c(0, i);
-        } while (sounds.func_02062bc0(1) != 1);
+            sounds.moveToList(0, i);
+        } while (sounds.nextOf(1) != 1);
     }
     playingCount = 0;
 }

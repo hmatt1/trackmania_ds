@@ -164,7 +164,7 @@ void trackPieceGetGridPos(TrackPiece* piece, s32* x, s32* y, s32* z);
 void trackPieceUpdateMarkers(TrackPiece* piece);
 void trackPieceUpdatePillars(TrackPiece* piece, VecFx32* pos, s32 flag);
 void raceTrackOnFinishLine(void* p, s32 arg);
-const u8* func_ov002_021284e0(u8 rot, TrackPieceShape* shape);
+const u8* rotateShapeGrid(u8 rot, TrackPieceShape* shape);
 }
 
 // ---- rodata ----
@@ -397,7 +397,7 @@ extern "C" EditorUndoEntry* editorGridAddPiece(
     }
 
     TrackPieceShape* shape = trackPieceCatalog->getShape(piece->shapeId);
-    const u8* occ = func_ov002_021284e0(piece->rotation, shape);
+    const u8* occ = rotateShapeGrid(piece->rotation, shape);
     u8 rot = piece->rotation;
     s32 sx = shape->sx;
     s32 sz = shape->sz;
@@ -781,7 +781,7 @@ extern "C" TrackPiece* editorGridFindOverlap(EditorGrid* self, TrackPiece* piece
     s32 gx, gy, gz;
     editorGridToCell(self, &piece->position, &gx, &gy, &gz);
     TrackPieceShape* shape = trackPieceCatalog->getShape(piece->shapeId);
-    const u8* occ = func_ov002_021284e0(piece->rotation, shape);
+    const u8* occ = rotateShapeGrid(piece->rotation, shape);
     s32 sx = shape->sx;
     s32 sz = shape->sz;
     if (piece->rotation == 1 || piece->rotation == 3) {
@@ -825,7 +825,7 @@ extern "C" BOOL editorGridOverlapsFixed(EditorGrid* self, TrackPiece* piece) {
     s32 gx, gy, gz;
     editorGridToCell(self, &piece->position, &gx, &gy, &gz);
     TrackPieceShape* shape = trackPieceCatalog->getShape(piece->shapeId);
-    const u8* occ = func_ov002_021284e0(piece->rotation, shape);
+    const u8* occ = rotateShapeGrid(piece->rotation, shape);
     s32 idx;
     s32 sx = shape->sx;
     s32 sz = shape->sz;
@@ -1045,7 +1045,7 @@ extern "C" TrackPiece* editorGridFindUndoPiece(
         return self->pieces[self->grid[gy][gx][gz]];
     }
     u8 rot = entry->rot;
-    const u8* occ = func_ov002_021284e0(rot, shape);
+    const u8* occ = rotateShapeGrid(rot, shape);
     s32 idx = 0;
     s32 sx = shape->sx;
     s32 sz = shape->sz;

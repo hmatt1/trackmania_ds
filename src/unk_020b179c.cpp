@@ -58,7 +58,7 @@ LapCounter::~LapCounter() {
 void LapCounter::create(int mode) {
     H palette("HUD/cell/HUD_UI_palette");
     H cell("HUD/cell/HUD_Small");
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     // REVISIT: a switch gives the ROM's order of the two values (0 first), as in src/unk_020cdb94.cpp.
     BOOL flag;
     switch (mode) {
@@ -98,7 +98,7 @@ void LapCounter::create(int mode) {
 }
 
 void LapCounter::destroy() {
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     for (u32 i = 0; i < 5; i++) {
         if (digits[i].ptr != 0) {
             layer->func_02057a10(digits[i].ptr);

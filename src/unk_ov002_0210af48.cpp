@@ -52,7 +52,7 @@ struct ParticleSystem : virtual Unk_020065f0 {
 
 struct VisualParticle : Visual {
     NameId<GraphicsNames> textureName;
-    Unk_0203fb84_T<ParticleSystem> system;
+    RefPtr<ParticleSystem> system;
     s32 posX;
     s32 posY;
     s32 posZ;

@@ -357,7 +357,7 @@ struct Unk_0209d25c_e598Elem {
     // REVISIT: an inline getter as TrackPiece's; the name is a placeholder.
     const Unk_0209d25c_Vec& getUnk28() const { return unk_28; }
 
-    Unk_0203fb84_T<Unk_0209d25c_94> func_0209d150();
+    RefPtr<Unk_0209d25c_94> func_0209d150();
 };
 
 struct RaceHud;
@@ -541,7 +541,7 @@ void editorTestDriveSetStart(Unk_0209d25c_54* p, int a, VecFx32* pos, u8 rot);
 void editorGridUpdateMarkers(EditorGrid* grid, int a);
 void editorUiHideTop(EditorUi* ui);
 void cameraManagerSwitchTo(CameraManager* p, int index, int a);
-void func_ov002_02115c18(RaceTrack* p);
+void raceTrackReleaseNearPieces(RaceTrack* p);
 void carAudioReset(CarAudio* p);
 void editorUiShow(EditorUi* ui, int a);
 void editorGridUpdate(EditorGrid* grid);
@@ -656,8 +656,8 @@ struct TrackEditor : RaceState {
     u8 wasTouching;  // EVIDENCE: inputDevice->isTouching() of the last frame (handleInput). Was unk_11F.
     s32 moveSoundTimer;  // EVIDENCE: frames since the move sound; the sound plays again at 5 or more. Was unk_120.
     u8 modified;  // EVIDENCE: set by every change to the grid, cleared by saveTrack/loadTrack; quit and load ask to save while set. Was unk_124.
-    Unk_0203fb84_T<EditorGridOverlay> gridOverlay;  // EVIDENCE: the EditorGridOverlay made in enter (box, grid lines). Was unk_128.
-    Unk_0203fb84_T<Visual> overlayParticle;  // EVIDENCE: the VisualParticle that draws gridOverlay (its system). Was unk_12C.
+    RefPtr<EditorGridOverlay> gridOverlay;  // EVIDENCE: the EditorGridOverlay made in enter (box, grid lines). Was unk_128.
+    RefPtr<Visual> overlayParticle;  // EVIDENCE: the VisualParticle that draws gridOverlay (its system). Was unk_12C.
 
     TrackEditor();
     virtual ~TrackEditor();
@@ -723,7 +723,7 @@ TrackEditor::~TrackEditor() {
 }
 
 #include <nitro/code32.h>
-Unk_0203fb84_T<Unk_0209d25c_94> Unk_0209d25c_e598Elem::func_0209d150() {
+RefPtr<Unk_0209d25c_94> Unk_0209d25c_e598Elem::func_0209d150() {
     return unk_94;
 }
 #include <nitro/codereset.h>
@@ -1212,7 +1212,7 @@ void TrackEditor::update(int arg) {
         editorGridUpdateMarkers(editorGrid, 1);
         MIi_CpuCopyFast(savedCamera, cameraManagerGetCamera(cameraManager, 5)->vf8(), 0x30);
         cameraManagerSwitchTo(cameraManager, 5, 1);
-        func_ov002_02115c18(raceTrack);
+        raceTrackReleaseNearPieces(raceTrack);
         carAudioReset(carAudioGetInstance());
         editorUiShow(editorUi, 1);
         updateCamera(1);
@@ -1225,7 +1225,7 @@ void TrackEditor::update(int arg) {
             gm->setupCamera((Camera*)gm->currentCamera, 0);
         }
         {
-        Unk_0203fb84_T<Layer> c = application->getLayer(0);
+        RefPtr<Layer> c = application->getLayer(0);
         m = &c->camera->matrix;
         }
         raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 1);

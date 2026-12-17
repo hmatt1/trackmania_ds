@@ -153,7 +153,7 @@ static inline Unk_02126ee4_Entry* getPiece(void* table, u32 id) {
     return ((TrackPieceCatalog*)table)->getPiece((s32)id);
 }
 extern "C" {
-s32 func_ov002_021150ac(RaceTrack* p, Unk_ov002_0212e598_Elem* elem);
+s32 raceTrackIndexOf(RaceTrack* p, Unk_ov002_0212e598_Elem* elem);
 void func_ov002_02120bf4(TrackScene* p, VecFx32* a, VecFx32* b);
 void hudTimerStart(void* p);
 void hudTimerSetCountUp(void* p);
@@ -297,7 +297,7 @@ void RaceState::restart(BOOL arg) {
     if (arg || checkpointsPassed == 0) {
         unk_20 = 1;
         if (elem != 0) {
-            raceTrackSetCurrentPiece(p598, func_ov002_021150ac(p598, elem), 0, 0);
+            raceTrackSetCurrentPiece(p598, raceTrackIndexOf(p598, elem), 0, 0);
             setRespawnPoint(&elem->unk_28, elem->unk_9C, elem);
         }
         if (p598->unk_24A4 == 2) {
@@ -380,7 +380,7 @@ void RaceState::onFinishLine(int arg) {
         raceHudOnFinish(raceHud);
     } else {
         RaceTrack* p598b = raceTrack;
-        raceTrackOnCheckpoint(p598b, func_ov002_021150ac(p598b, elem));
+        raceTrackOnCheckpoint(p598b, raceTrackIndexOf(p598b, elem));
     }
     for (u32 i = 0; i < p598->checkpointCount - 1; i++) {
         char buf[20];
@@ -539,7 +539,7 @@ void RaceState::setRespawnPoint(const VecFx32* src, int rot, Unk_ov002_0212e598_
     v24.z += vAdd.z;
     respawnPosition = v24;
     respawnDirection = v30;
-    respawnCheckpoint = func_ov002_021150ac(raceTrack, elem);
+    respawnCheckpoint = raceTrackIndexOf(raceTrack, elem);
     func_ov002_02120bf4(trackScene, &v24, &v30);
 }
 

@@ -79,8 +79,8 @@ BOOL SpritePalette::load(const char* name) {
     return TRUE;
 }
 
-Unk_0203fb84_T<Resource<SpriteNames> > SpritePaletteTable::create(const NameId<SpriteNames>& k, BOOL) {
-    Unk_0203fb84_T<SpritePalette> p = new SpritePalette();
+RefPtr<Resource<SpriteNames> > SpritePaletteTable::create(const NameId<SpriteNames>& k, BOOL) {
+    RefPtr<SpritePalette> p = new SpritePalette();
     BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {

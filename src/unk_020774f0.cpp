@@ -10,8 +10,8 @@
 #include "unk_0204c114_impl.h"
 #include "nns_g3d_glb.h"
 
-extern "C" void func_020548b4(Resource<GraphicsNames>* p);
-extern "C" void func_020548cc(Resource<GraphicsNames>* p);
+extern "C" void modelAcquireTextures(Resource<GraphicsNames>* p);
+extern "C" void modelReleaseTextures(Resource<GraphicsNames>* p);
 
 extern u8 data_027e049c;  // the mirror flag (the frame code's)
 
@@ -59,8 +59,8 @@ extern "C" void particleContextFindTexture(ParticleContext* c) {
     c->model = (Model*)(Resource<GraphicsNames>*)c->modelHandle.p;
     Model* m = c->model;
     if (m != 0 && c->modelHandle.isLoaded()) {
-        func_020548b4(c->model);
-        std::vector<Unk_0203fb84_T<Texture> >& v = c->model->unk_14;
+        modelAcquireTextures(c->model);
+        std::vector<RefPtr<Texture> >& v = c->model->unk_14;
         if (v.size() != 0) {
             u32 best = 0;
             s16 w = 0;
@@ -137,7 +137,7 @@ extern "C" void particleContextFindTexture(ParticleContext* c) {
 
 ParticleContext::~ParticleContext() {
     if (model != 0) {
-        func_020548cc(model);
+        modelReleaseTextures(model);
     }
 }
 

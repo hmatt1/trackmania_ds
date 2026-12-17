@@ -120,7 +120,7 @@ struct Unk_027e0bb8_9C : virtual Unk_020065f0 {
     u8 unk_04[0x08];
     Unk_027e0bb8_9C_0C* unk_0C;
     u8 unk_10[0x08];
-    Unk_0203fb84_T<Unk_027e0bb8_9C_18> unk_18;
+    RefPtr<Unk_027e0bb8_9C_18> unk_18;
     void setUnk18(Unk_027e0bb8_9C_18* p) { unk_18 = p; }
 };
 
@@ -168,7 +168,7 @@ enum Unk_027e0bb8_E04 { UNK_027E0BB8_E04_MAX = 0x7fffffff };
 
 // REVISIT: the name only. The ROM's array constructor/destructor pointers for backdrop are main's
 // _ZN12Unk_02005a3cD1Ev (0x02005a3c, src/unk_020052cc.cpp) and a Thumb default constructor at 0x0210e4f4, so the four
-// visuals' counted pointer is a class with the name unk_020052cc.cpp gives it; its body is Unk_0203fb84_T's.
+// visuals' counted pointer is a class with the name unk_020052cc.cpp gives it; its body is RefPtr's.
 struct Unk_02005a3c {
     Visual3d* ptr;
 
@@ -208,7 +208,7 @@ struct Unk_02005a3c {
 //   the piece catalog of the environment and four backdrop models (StadiumSide/StadiumScreen, dunes, hills).
 //   InGameMode::enter makes it and calls trackSceneLoad. Was Unk_027e0bb8.
 struct TrackScene {
-    Unk_0203fb84_T<Visual3d> sky;  // EVIDENCE: the "Sky/%s/sky_%s" model (trackSceneLoad), turned and moved by trackSceneUpdateSky. Was unk_00.
+    RefPtr<Visual3d> sky;  // EVIDENCE: the "Sky/%s/sky_%s" model (trackSceneLoad), turned and moved by trackSceneUpdateSky. Was unk_00.
     std::vector<Unk_027e0bb8_E04> unk_04;
     std::vector<u32> unk_10;
     FxColor unk_1C;
@@ -219,11 +219,11 @@ struct TrackScene {
     FxColor unk_6C;
     FxColor unk_7C;
     FxColor unk_8C;
-    Unk_0203fb84_T<Unk_027e0bb8_9C> unk_9C;
-    Unk_0203fb84_T<VisualParticle> groundParticles;  // EVIDENCE: the particle visual of "misc/<ground>/<ground>" (raceSetupGetGroundName). Was unk_A0.
+    RefPtr<Unk_027e0bb8_9C> unk_9C;
+    RefPtr<VisualParticle> groundParticles;  // EVIDENCE: the particle visual of "misc/<ground>/<ground>" (raceSetupGetGroundName). Was unk_A0.
     Unk_027e0bb8_Vec unk_A4;
     Unk_02005a3c backdrop[4];  // EVIDENCE: the four models trackSceneCreate*Backdrop place around the track. Was unk_B0.
-    Unk_0203fb84_T<CollisionShape> groundCollision;  // EVIDENCE: the collision world's plane of normal (0, 1, 0) (vf4), added (vf13) and removed (vf14). Was unk_C0.
+    RefPtr<CollisionShape> groundCollision;  // EVIDENCE: the collision world's plane of normal (0, 1, 0) (vf4), added (vf13) and removed (vf14). Was unk_C0.
     MtxFx43 unk_C4;
     fx32 skyAngle;  // EVIDENCE: the sky's Y turn; trackSceneUpdateSky adds skySpinSpeed and wraps at 0x6488 (2 pi). Was unk_F4.
     fx32 skySpinSpeed;  // EVIDENCE: config/tracks entry's 25th number * 0x29, added to skyAngle each frame. Was unk_F8.
@@ -328,7 +328,7 @@ extern "C" s32 func_ov002_02122b50(TrackScene* self, u32 idx) {
 //   func_ov002_021224f4.
 extern "C" void trackSceneLoad(TrackScene* self) {
     RaceSetup* cfg = raceSetup;
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     GraphicsManagerBase* gfx = graphicsManager;
 
     char buf[128];
@@ -349,7 +349,7 @@ extern "C" void trackSceneLoad(TrackScene* self) {
     }
 
     snprintf(buf, sizeof(buf), "misc/%s/%s", raceSetupGetGroundName(cfg), raceSetupGetGroundName(cfg));
-    Unk_0203fb84_T<ParticleSystem> sim(new GroundParticles(buf));
+    RefPtr<ParticleSystem> sim(new GroundParticles(buf));
     self->groundParticles = new VisualParticle();
     setParticleSys(self->groundParticles, sim);
     visualParticleSetTexture(self->groundParticles, NameId<GraphicsNames>(buf));
@@ -426,7 +426,7 @@ extern "C" void trackSceneUnload(TrackScene* self) {
     std::vector<u32> empty1;
     self->unk_10.swap(empty1);
 
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     layer->func_02057a10(self->sky);
     self->sky = 0;
 

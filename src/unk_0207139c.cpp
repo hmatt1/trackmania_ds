@@ -159,8 +159,8 @@ BOOL MapScreen::func_020714c8(int w, int h) {
     return FALSE;
 }
 
-Unk_0203fb84_T<Resource<MapNames> > MapScreenTable::create(const NameId<MapNames>& k, BOOL) {
-    Unk_0203fb84_T<MapScreen> p = new MapScreen();
+RefPtr<Resource<MapNames> > MapScreenTable::create(const NameId<MapNames>& k, BOOL) {
+    RefPtr<MapScreen> p = new MapScreen();
     BOOL ok = p->load(const_cast<NameId<MapNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {

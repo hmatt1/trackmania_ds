@@ -5,36 +5,42 @@
 
 #include "unk_027e050c.h"
 
-extern Unk_027e050c soundPlaySlots;
+extern SoundPlaySlotPool soundPlaySlots;
 
 // ---- the names ----
 
 typedef NameId<SoundNames> Unk_02060e30_Name;
 
 // A number in the archive.
-struct Unk_02060e30_No {
+// EVIDENCE: the index readNames gives each symbol of NNS_SndArcGet*Symbol (the archive's number of the name).
+//   Was Unk_02060e30_No.
+struct SoundNumber {
     u32 unk_00;
 };
 
 // A sequence of a sequence archive: the archive's and the sequence's numbers, and the heap level it was loaded at.
-struct Unk_02060e30_Seq {
+// EVIDENCE: what loadSeqArc stores per NNS_SndArcGetSeqArcIdxSymbol name and play passes to
+//   NNS_SndArcPlayerStartSeqArc. Was Unk_02060e30_Seq.
+struct SeqArcSeqInfo {
     s16 unk_00;
     s16 unk_02;
     s32 unk_04;
 };
 
 // A name and its number in the archive (8 bytes).
-struct Unk_02060e30_E8 {
+// EVIDENCE: the entries of seqArcs/seqs/streams/waveArcs (readNames). Was Unk_02060e30_E8.
+struct SoundNameEntry {
     Unk_02060e30_Name unk_00;
-    Unk_02060e30_No unk_04;
-    Unk_02060e30_E8(const Unk_02060e30_Name& name, Unk_02060e30_No no) : unk_00(name), unk_04(no) {}
+    SoundNumber unk_04;
+    SoundNameEntry(const Unk_02060e30_Name& name, SoundNumber no) : unk_00(name), unk_04(no) {}
 };
 
 // A sequence archive's sequence by name (12 bytes).
-struct Unk_02060e30_E12 {
+// EVIDENCE: the entries of seqArcSeqs (loadSeqArc). Was Unk_02060e30_E12.
+struct SeqArcSeqEntry {
     Unk_02060e30_Name unk_00;
-    Unk_02060e30_Seq unk_04;
-    Unk_02060e30_E12(const Unk_02060e30_Name& name, Unk_02060e30_Seq seq) : unk_00(name), unk_04(seq) {}
+    SeqArcSeqInfo unk_04;
+    SeqArcSeqEntry(const Unk_02060e30_Name& name, SeqArcSeqInfo seq) : unk_00(name), unk_04(seq) {}
 };
 
 
@@ -75,8 +81,9 @@ struct SoundSystemBase : SoundSystemHolder<SoundSystemBase> {
 };
 
 // The index of the entry with the name, or the vector's size.
+// EVIDENCE: see the line above; load, play, playStream, ... look names up with it. Was Unk_02060e30_find.
 template <class T>
-static inline u32 Unk_02060e30_find(std::vector<T>& v, const Unk_02060e30_Name& name) {
+static inline u32 findSoundName(std::vector<T>& v, const Unk_02060e30_Name& name) {
     for (u32 i = 0; i < v.size(); i++) {
         if (v[i].unk_00 == name) {
             return i;
@@ -109,11 +116,11 @@ struct SoundSystem : SoundSystemBase {
     u8 streamChannels;  // EVIDENCE: the stream player's numChannels (playStream); 1 pans one channel (setPan). Was unk_C7.
     u8* loadFlags;  // EVIDENCE: per bank and wave archive, the flags seqArcLoadSize marks them loaded with. Was unk_C8.
     int loadFlagCount;  // EVIDENCE: the larger of NNS_SndArcGetBankCount and NNS_SndArcGetWaveArcCount (loadFlags' size). Was unk_CC.
-    std::vector<Unk_02060e30_E8> seqArcs;  // EVIDENCE: names and numbers from NNS_SndArcGetSeqArcSymbol. Was unk_D0.
-    std::vector<Unk_02060e30_E8> seqs;  // EVIDENCE: names and numbers from NNS_SndArcGetSeqSymbol. Was unk_DC.
-    std::vector<Unk_02060e30_E8> streams;  // EVIDENCE: names and numbers from NNS_SndArcGetStrmSymbol. Was unk_E8.
-    std::vector<Unk_02060e30_E8> waveArcs;  // EVIDENCE: names and numbers from NNS_SndArcGetWaveArcSymbol. Was unk_F4.
-    std::vector<Unk_02060e30_E12> seqArcSeqs;  // EVIDENCE: NNS_SndArcGetSeqArcIdxSymbol's names of a loaded sequence archive (loadSeqArc); play looks them up. Was unk_100.
+    std::vector<SoundNameEntry> seqArcs;  // EVIDENCE: names and numbers from NNS_SndArcGetSeqArcSymbol. Was unk_D0.
+    std::vector<SoundNameEntry> seqs;  // EVIDENCE: names and numbers from NNS_SndArcGetSeqSymbol. Was unk_DC.
+    std::vector<SoundNameEntry> streams;  // EVIDENCE: names and numbers from NNS_SndArcGetStrmSymbol. Was unk_E8.
+    std::vector<SoundNameEntry> waveArcs;  // EVIDENCE: names and numbers from NNS_SndArcGetWaveArcSymbol. Was unk_F4.
+    std::vector<SeqArcSeqEntry> seqArcSeqs;  // EVIDENCE: NNS_SndArcGetSeqArcIdxSymbol's names of a loaded sequence archive (loadSeqArc); play looks them up. Was unk_100.
     u8 paused;  // EVIDENCE: set by pauseAll, cleared by resumeAll. Was unk_10C.
     u32 frame;  // EVIDENCE: counts up in update; a play's start frame. Was unk_110.
 
@@ -153,7 +160,7 @@ struct SoundSystem : SoundSystemBase {
     // EVIDENCE: the heap size loadArchive needs when given none: the largest sequence and archive loads + 0x2000. Was func_02062520.
     u32 archiveHeapSize(const char* path);
     // EVIDENCE: fills a name table from NNS_SndArcGet*Count and NNS_SndArcGet*Symbol (loadArchive). Was func_020620c8.
-    static void readNames(SoundSystem* self, std::vector<Unk_02060e30_E8>* v, u32 (*count)(),
+    static void readNames(SoundSystem* self, std::vector<SoundNameEntry>* v, u32 (*count)(),
                               const char* (*symbol)(int));
     // EVIDENCE: NNS_SndArcLoadSeqArc and its banks, its sequences' names added to seqArcSeqs (load). Was func_02061e08.
     void loadSeqArc(u32 seqArcNo);
@@ -170,7 +177,7 @@ struct SoundSystem : SoundSystemBase {
             e.unk_00.slot = 0xfe;
             e.unk_00.serial = 0;
             e.unk_0C_1 = 0;
-            soundPlaySlots.func_02062b9c(0, i);
+            soundPlaySlots.moveToList(0, i);
         }
     }
     // Frees the slot of an id that is still the slot's.

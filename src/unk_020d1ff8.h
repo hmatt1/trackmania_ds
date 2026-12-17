@@ -30,11 +30,18 @@ struct EditorGridOverlay : ParticleSystem {
     virtual BOOL hasCustomDraw();
     virtual void draw(VecFx32* right, VecFx32* up);
 
-    void func_020d290c();
-    void func_020d261c(TrackPiece* p);
-    void func_020d24e0(BOOL top);
-    void func_020d2288();
-    void func_020d20c4();
+    // EVIDENCE: draw calls it every frame: the box at the editor's hover piece (drawPieceBox), its selected or new
+    //   piece, or boxPos, coloured by editorGridFits/editorGridFindOverlap. Was func_020d290c.
+    void drawSelectionBox();
+    // EVIDENCE: a box the size of the piece's shape (getShape, turned by its rotation) at its place, alpha blinking.
+    //   Was func_020d261c.
+    void drawPieceBox(TrackPiece* p);
+    // EVIDENCE: the box's four side quads, and a fifth on top when top is set. Was func_020d24e0.
+    void drawBoxFaces(BOOL top);
+    // EVIDENCE: draw calls it when showGrid: a quad scaled 4,1,4 then drawGridLines at four places. Was func_020d2288.
+    void drawGrid();
+    // EVIDENCE: six quads along x and six along z (the grid's lines). Was func_020d20c4.
+    void drawGridLines();
 };
 
 #endif

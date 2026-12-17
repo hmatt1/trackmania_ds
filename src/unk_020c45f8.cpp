@@ -41,8 +41,8 @@ extern Unk_020c45f8_Track* raceTrack;
 void editorUiBlinkMeter(EditorUi* p, int arg);
 void editorUiShowHelp(EditorUi* p, int a, int b);
 Unk_020c45f8_Piece* raceTrackGetStart(Unk_020c45f8_Track* p);
-u32 func_ov002_02113de8(Unk_020c45f8_Track* p);
-s32 func_ov002_02113d88(Unk_020c45f8_Track* p);
+u32 raceTrackCountStarts(Unk_020c45f8_Track* p);
+s32 raceTrackCountFinishes(Unk_020c45f8_Track* p);
 BOOL trackPieceIsMultilap(Unk_020c45f8_Piece* p);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -84,12 +84,12 @@ void TrackCheckScreen::enter(int arg) {
     Unk_020c45f8_Piece* piece = raceTrackGetStart(t);
     if (piece == 0) {
         result = 2;
-    } else if (func_ov002_02113de8(t) > 1) {
+    } else if (raceTrackCountStarts(t) > 1) {
         result = 3;
     }
     if (result == 1) {
         if (trackPieceIsMultilap(piece)) {
-            if (func_ov002_02113d88(t) != 1) {
+            if (raceTrackCountFinishes(t) != 1) {
                 result = 5;
             }
             if (t->unk_2498 == 1) {
@@ -102,7 +102,7 @@ void TrackCheckScreen::enter(int arg) {
                 }
             }
         } else {
-            if (func_ov002_02113d88(t) == 0) {
+            if (raceTrackCountFinishes(t) == 0) {
                 result = 4;
             }
             if (result == 1) {

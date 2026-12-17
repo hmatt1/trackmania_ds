@@ -144,8 +144,8 @@ BOOL MapCharacters::func_0207197c(void* data) {
     return FALSE;
 }
 
-Unk_0203fb84_T<Resource<MapNames> > MapCharTable::create(const NameId<MapNames>& k, BOOL) {
-    Unk_0203fb84_T<MapCharacters> p = new MapCharacters();
+RefPtr<Resource<MapNames> > MapCharTable::create(const NameId<MapNames>& k, BOOL) {
+    RefPtr<MapCharacters> p = new MapCharacters();
     BOOL ok = p->load(const_cast<NameId<MapNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {

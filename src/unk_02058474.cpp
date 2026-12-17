@@ -49,8 +49,8 @@ PvsData::PvsData() : unk_68(0), hasTextureBatch(0) {}
 
 PvsData::~PvsData() {}
 
-Unk_0203fb84_T<Resource<GraphicsNames> > PvsTable::create(const NameId<GraphicsNames>& k, BOOL) {
-    Unk_0203fb84_T<PvsData> p = new PvsData();
+RefPtr<Resource<GraphicsNames> > PvsTable::create(const NameId<GraphicsNames>& k, BOOL) {
+    RefPtr<PvsData> p = new PvsData();
     BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {

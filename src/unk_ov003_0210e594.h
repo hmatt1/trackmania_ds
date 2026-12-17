@@ -19,8 +19,8 @@
 //   Visual3d, lights, camera): the base of VehicleSelectScreen. Was Unk_ov003_0210e594.
 struct CarViewerScreen : GameState {
     u32 unk_10;                            // the graphics manager's vf3 before vf3, given back by vf5
-    Unk_0203fb84_T<Visual3d> unk_14;     // the car's model
-    Unk_0203fb84_T<Layer> unk_18;   // the layer it is on
+    RefPtr<Visual3d> unk_14;     // the car's model
+    RefPtr<Layer> unk_18;   // the layer it is on
     std::string unk_1C;                    // its path
     Unk_020069b8 unk_28;                   // the car's name
     s32 unk_2C;

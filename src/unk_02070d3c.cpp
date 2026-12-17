@@ -104,8 +104,8 @@ BOOL MapPalette::func_02070f2c(u32 data) {
     return func_init();
 }
 
-Unk_0203fb84_T<Resource<MapNames> > MapPaletteTable::create(const NameId<MapNames>& k, BOOL) {
-    Unk_0203fb84_T<MapPalette> p = new MapPalette();
+RefPtr<Resource<MapNames> > MapPaletteTable::create(const NameId<MapNames>& k, BOOL) {
+    RefPtr<MapPalette> p = new MapPalette();
     BOOL ok = p->load(const_cast<NameId<MapNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {

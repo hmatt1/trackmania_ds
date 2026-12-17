@@ -53,7 +53,7 @@ const u32 GlyphCount<T>::n = 0x80;
 
 // ======== outside things ========
 
-struct Unk_020fc150;
+struct TextureManager;
 struct VideoPlayer;
 
 extern "C" {
@@ -65,7 +65,7 @@ extern Unk_020fbef4 particlePool;
 extern Unk_020fbef4 particleContextPool;
 extern Unk_020fbef4 mapContextPool;
 extern Unk_020fbef4 visual3dContextPool;
-extern Unk_020fbef4 data_020fc160;
+extern Unk_020fbef4 texturePool;
 extern Unk_020fbef4 extendedMapContextPool;
 void func_0207a6e4(Unk_020fbef4* pool, void* p, u32 size, u32 b);
 
@@ -84,8 +84,8 @@ void flushOam(int a);
 void hblankHandler(void);
 int drawVisual3dContext(Visual3dContext* p, u32 frame, u32 camera, BOOL a);
 void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v);
-void func_01ffc744(Unk_020fc150* p);
-void func_02091624(Visual2dTileMapContextExtended* p);
+void loadQueuedTextures(TextureManager* p);
+void bitmapBgFlush(Visual2dTileMapContextExtended* p);
 void flushTileMap(u32 a);
 void drawAffineMap(u32 a);
 void hideAffineMap(Visual2dTileMapContextAffine* p);
@@ -96,11 +96,11 @@ int func_02077294(void);
 u8* toUpperLatin1(char* s);
 void setTileMapColor(Visual2dTileMapContext* p, u8 i, u16 v);
 
-int func_020912f8(Visual2dTileMapContextExtended* p, int x, int y);
-void func_02091344(Visual2dTileMapContextExtended* p, u32 a, u32 b);
-void func_02091354(Visual2dTileMapContextExtended* p, int x, int y, u32 a);
-void func_020915f4(Visual2dTileMapContextExtended* p);
-void func_020913ac(Visual2dTileMapContextExtended* p, Visual2dSpriteContextFast* q, u32 a, u32 b);
+int bitmapBgGetPixel(Visual2dTileMapContextExtended* p, int x, int y);
+void bitmapBgSetColor(Visual2dTileMapContextExtended* p, u32 a, u32 b);
+void bitmapBgSetPixel(Visual2dTileMapContextExtended* p, int x, int y, u32 a);
+void bitmapBgClear(Visual2dTileMapContextExtended* p);
+void bitmapBgDrawSprite(Visual2dTileMapContextExtended* p, Visual2dSpriteContextFast* q, u32 a, u32 b);
 void addSpriteToAffineMap(Visual2dTileMapContextAffine* a, Visual2dSpriteContextFast* b, u32 c, u8 d);
 void getFirstVramTransfer(s32* a, s32* b, s32* c);
 
@@ -112,9 +112,9 @@ void NNS_GfdInitLnkTexVramManager(u32 szByte, u32 szByteFor4x4, void* pManagemen
                                   BOOL bUseAsDefault);
 void NNS_GfdInitLnkPlttVramManager(u32 szByte, void* pManagementWork, u32 szByteManagementWork, BOOL bUseAsDefault);
 
-void func_020548cc(Resource<GraphicsNames>* p);
-void func_020548b4(Resource<GraphicsNames>* p);
-void func_02053e08(Resource<GraphicsNames>* p);
+void modelReleaseTextures(Resource<GraphicsNames>* p);
+void modelAcquireTextures(Resource<GraphicsNames>* p);
+void modelFreeTextureData(Resource<GraphicsNames>* p);
 }
 
 void setLoadingAnimDma(s32 a, s32 b, s32 c);
@@ -216,8 +216,8 @@ static inline DebugDraw* getDebugDraw() {
 
 // What deleteContexts and the ITCM frame code walk (data_020f5724, made by func_02058424): unk_14 is the next one.
 struct Unk_02057a08_Elem : Visual {
-    Unk_0203fb84_T<Unk_02057a08_Elem> unk_14;
-    Unk_0203fb84_T<Unk_02057a08_Elem> getNext();  // EVIDENCE: returns unk_14, the next element drawFrame draws. Was func_0204d558.
+    RefPtr<Unk_02057a08_Elem> unk_14;
+    RefPtr<Unk_02057a08_Elem> getNext();  // EVIDENCE: returns unk_14, the next element drawFrame draws. Was func_0204d558.
 };
 struct Layer;  // src/unk_0203df5c.h
 extern "C" Unk_02057a08_Elem** func_02057a0c(Layer* p);
@@ -468,7 +468,7 @@ BOOL GraphicsManager::initialize() {
     func_0207a6e4(&affineMapContextPool, func_0207a784(&affineMapContextPool, 128, 128), 128, 128);
     func_0207a6e4(&spriteContextPool, func_0207a784(&spriteContextPool, 80, 80), 80, 80);
     func_0207a6e4(&visual3dContextPool, func_0207a784(&visual3dContextPool, 120, 120), 120, 120);
-    func_0207a6e4(&data_020fc160, func_0207a784(&data_020fc160, 68, 68), 68, 68);
+    func_0207a6e4(&texturePool, func_0207a784(&texturePool, 68, 68), 68, 68);
     ResourceTable<MapPaletteTable>::reserve(32);
     ResourceTable<MapScreenTable>::reserve(32);
     ResourceTable<MapCharTable>::reserve(32);
@@ -481,7 +481,7 @@ BOOL GraphicsManager::initialize() {
     ResourceTable<AnimTable>::reserve(8);
     keptModels.reserve(64);
     getDebugDraw();
-    getUnk_020fc150();
+    getTextureManager();
     GX_DispOn();
     GXS_DispOn();
     beginOamFrame();
@@ -575,24 +575,24 @@ void GraphicsManager::drawPerfBars() {
     drawDebugRect(0x3f0, 8, y + 1, w, 4);
     y -= 6;
     if (texVramSize != 0) {
-        w = getUnk_020fc150()->unk_00 * 240 / texVramSize;
+        w = getTextureManager()->unk_00 * 240 / texVramSize;
         drawDebugRect(0x701f, 8, y + 1, w, 4);
         y -= 6;
     }
     if (tex4x4VramSize != 0) {
-        w = getUnk_020fc150()->unk_04 * 240 / tex4x4VramSize;
+        w = getTextureManager()->unk_04 * 240 / tex4x4VramSize;
         drawDebugRect(0x7f00, 8, y + 1, w, 4);
         y -= 6;
     }
     if (plttVramSize != 0) {
-        w = getUnk_020fc150()->unk_08 * 240 / plttVramSize;
+        w = getTextureManager()->unk_08 * 240 / plttVramSize;
         drawDebugRect(0x1317, 8, y + 1, w, 4);
         y -= 6;
     }
     G3_PopMtx(1);
 }
 
-Unk_0203fb84_T<Unk_02057a08_Elem> Unk_02057a08_Elem::getNext() { return unk_14; }
+RefPtr<Unk_02057a08_Elem> Unk_02057a08_Elem::getNext() { return unk_14; }
 
 #include <nitro/code32.h>
 
@@ -778,9 +778,9 @@ void GraphicsManager::keepModel(const NameId<GraphicsNames>& k, int b) {
     Resource<GraphicsNames>* o = h.p.ptr;
     if (o != 0 && o != 0 && o->loaded != 0) {
         keptModels.push_back(h);
-        func_020548b4(o);
+        modelAcquireTextures(o);
         if (b == 0) {
-            func_02053e08(o);
+            modelFreeTextureData(o);
         }
     }
 }
@@ -788,7 +788,7 @@ void GraphicsManager::keepModel(const NameId<GraphicsNames>& k, int b) {
 void GraphicsManager::releaseKeptModels() {
     u32 n = keptModels.size();
     for (u32 i = 0; i < n; i++) {
-        func_020548cc(keptModels[i].p);
+        modelReleaseTextures(keptModels[i].p);
     }
     keptModels.clear();
 }
@@ -1048,7 +1048,7 @@ void GraphicsManager::drawFrame() {
     polygonCount = G3X_GetPolygonListRamCount();
     vertexCount = G3X_GetVtxListRamCount();
     OS_WaitVBlankIntr();
-    func_01ffc744(getUnk_020fc150());
+    loadQueuedTextures(getTextureManager());
     getWirelessLayer()->update();
     if (captureEnabled) {
         GX_SetCapture(GX_CAPTURE_SIZE_256x192, GX_CAPTURE_MODE_AB, GX_CAPTURE_SRCA_2D3D, GX_CAPTURE_SRCB_VRAM_0x00000,
@@ -1074,10 +1074,10 @@ void GraphicsManager::drawFrame() {
         flushCanvas();
     }
     if (bitmapBgs[0]) {
-        func_02091624(bitmapBgs[0]);
+        bitmapBgFlush(bitmapBgs[0]);
     }
     if (bitmapBgs[1]) {
-        func_02091624(bitmapBgs[1]);
+        bitmapBgFlush(bitmapBgs[1]);
     }
     getVideoPlayer()->func_0207cd10();
     flushTileMapCopies(this);
@@ -2332,31 +2332,31 @@ void GraphicsManager::addSpriteToMap(Unk_020486a8_A* a, Visual2dSprite* b, u32 c
 void GraphicsManager::drawSpriteToBitmap(Visual2dSprite* obj, u32 a, u32 b) {
     Visual2dSpriteContextFast* q = obj->getContext();
     if (bitmapBgs[obj->screen] != 0) {
-        func_020913ac(bitmapBgs[obj->screen], q, a, b);
+        bitmapBgDrawSprite(bitmapBgs[obj->screen], q, a, b);
     }
 }
 
 void GraphicsManager::clearBitmap(int i) {
     if (bitmapBgs[i] != 0) {
-        func_020915f4(bitmapBgs[i]);
+        bitmapBgClear(bitmapBgs[i]);
     }
 }
 
 void GraphicsManager::setBitmapPixel(const VecFx32* pos, u32 a, int i) {
     if (bitmapBgs[i] != 0) {
-        func_02091354(bitmapBgs[i], pos->x >> 12, pos->y >> 12, a);
+        bitmapBgSetPixel(bitmapBgs[i], pos->x >> 12, pos->y >> 12, a);
     }
 }
 
 void GraphicsManager::setBitmapColor(u32 a, u32 b, int i) {
     if (bitmapBgs[i] != 0) {
-        func_02091344(bitmapBgs[i], a, b);
+        bitmapBgSetColor(bitmapBgs[i], a, b);
     }
 }
 
 int GraphicsManager::getBitmapPixel(const VecFx32* pos, int i) {
     if (bitmapBgs[i] != 0) {
-        return func_020912f8(bitmapBgs[i], pos->x >> 12, pos->y >> 12);
+        return bitmapBgGetPixel(bitmapBgs[i], pos->x >> 12, pos->y >> 12);
     }
     return 0;
 }
@@ -2657,7 +2657,7 @@ BOOL GraphicsManager::copyMapPalette(const NameId<MapNames>& id, void* dst, int 
 void GraphicsManager::vf79(const NameId<GraphicsNames>& id) {
     ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(id, 0);
     if (h.isLoaded()) {
-        func_02053e08(h.p.ptr);
+        modelFreeTextureData(h.p.ptr);
     }
 }
 

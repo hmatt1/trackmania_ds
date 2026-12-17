@@ -77,7 +77,7 @@ struct GridCellLink {
 // EVIDENCE: a material of the .hzc (loadMaterials): its name and its values. Was Unk_02069814_Mat.
 struct CollisionMeshMaterial {
     Unk_02069814_Id name;  // EVIDENCE: the name string read before the values. Was unk_00.
-    Unk_0203fb84_T<MaterialProperties> properties;  // EVIDENCE: the parsed values. Was unk_04.
+    RefPtr<MaterialProperties> properties;  // EVIDENCE: the parsed values. Was unk_04.
 };
 
 extern "C" BOOL triangleOverlapsUnitCube(const VecFx32* p, const VecFx32* tri);

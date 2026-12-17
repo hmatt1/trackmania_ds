@@ -51,7 +51,7 @@ TargetPanel::~TargetPanel() {
 
 void TargetPanel::create(int mode) {
     UiFactory* fonts = uiFactory;
-    Unk_0203fb84_T<Layer> unused = application->getLayer(0);
+    RefPtr<Layer> unused = application->getLayer(0);
     bool second = mode == 1;
     Unk_Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
     Unk_Vec2 size = func_ov002_0210eb0c(1);

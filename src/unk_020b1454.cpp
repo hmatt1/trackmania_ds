@@ -59,7 +59,7 @@ Speedometer::~Speedometer() {
 void Speedometer::create(int mode) {
     H cell(data_020e2f00);
     H palette(data_020e2f04);
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     // REVISIT: a switch gives the ROM's order of the two values (0 first), as in src/unk_020cdb94.cpp.
     BOOL flag;
     switch (mode) {
@@ -81,7 +81,7 @@ void Speedometer::create(int mode) {
 }
 
 void Speedometer::destroy() {
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     for (u32 i = 0; i < 3; i++) {
         layer->func_02057a10(digits[i].ptr);
         digits[i] = 0;

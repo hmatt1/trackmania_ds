@@ -1,7 +1,7 @@
 // 0x020d1ff8..0x020d2f14 (.text), 0x020e52cc..0x020e5354 (.data): one translation unit, all ARM code.
 // EditorGridOverlay, the particle system that TrackEditor (src/unk_020986dc.cpp) keeps in its unk_128: it draws a
-// box at a piece's place (func_020d261c, func_020d290c, func_020d24e0) and a grid of lines (func_020d2288,
-// func_020d20c4) with immediate G3 commands. See docs/2026-12-09_object_020d1ff8_notes.md.
+// box at a piece's place (drawPieceBox, drawSelectionBox, drawBoxFaces) and a grid of lines (drawGrid,
+// drawGridLines) with immediate G3 commands. See docs/2026-12-09_object_020d1ff8_notes.md.
 #include <nitro.h>
 
 #include "unk_020d1ff8.h"
@@ -51,7 +51,7 @@ struct TrackPieceCatalog {
 
 // ---- the unit ----
 
-// REVISIT: a macro, expanded in func_020d261c and func_020d290c. The same code as an inline function leaves the
+// REVISIT: a macro, expanded in drawPieceBox and drawSelectionBox. The same code as an inline function leaves the
 // 64-bit multiply's narrowing as a call. One fx64 temporary reused for the three scales, with the two zeros after
 // the store for the first row and before it for the other two, is what gives the ROM's order of the zero stores.
 #define UNK_020D1FF8_MTX(m, p)                                                                         \
@@ -105,20 +105,20 @@ void EditorGridOverlay::draw(VecFx32* right, VecFx32* up) {
             alphaRising = 1;
         }
     }
-    func_020d290c();
+    drawSelectionBox();
     if (showGrid) {
-        func_020d2288();
+        drawGrid();
     }
     showBox = 0;
 }
 
 // REVISIT: the name is a placeholder. Reading the global through an inline function is what puts the pointer in r4
-// in func_020d290c; a plain local takes r8.
+// in drawSelectionBox; a plain local takes r8.
 inline void* Unk_020d1ff8_grid() {
     return editorGrid;
 }
 
-void EditorGridOverlay::func_020d290c() {
+void EditorGridOverlay::drawSelectionBox() {
     Unk_020d1ff8_Owner* o = (Unk_020d1ff8_Owner*)editor;
     s32 mode = o->editMode;
     void* grid = Unk_020d1ff8_grid();
@@ -130,7 +130,7 @@ void EditorGridOverlay::func_020d290c() {
         return;
     }
     if (q != 0) {
-        func_020d261c((TrackPiece*)q);
+        drawPieceBox((TrackPiece*)q);
         return;
     }
     if (mode == 3 && p == 0) {
@@ -170,14 +170,14 @@ void EditorGridOverlay::func_020d290c() {
     G3_MaterialColorDiffAmb(color, color, TRUE);
     G3_PushMtx();
     G3_MultMtx43(&m);
-    func_020d24e0(FALSE);
+    drawBoxFaces(FALSE);
     G3_PopMtx(1);
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 0, 0);
     G3_MaterialColorDiffAmb(0x6f7b, 0x6f7b, TRUE);
     G3_PushMtx();
     G3_MultMtx43(&m);
     G3_Color(0x6f7b);
-    func_020d24e0(FALSE);
+    drawBoxFaces(FALSE);
     G3_PopMtx(1);
     if (boxPos.y > 3 * FX32_ONE) {
         G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_DECAL, GX_CULL_NONE, 0, 0, 0);
@@ -199,7 +199,7 @@ void EditorGridOverlay::func_020d290c() {
     }
 }
 
-void EditorGridOverlay::func_020d261c(TrackPiece* piece) {
+void EditorGridOverlay::drawPieceBox(TrackPiece* piece) {
     Unk_020d1ff8_Piece* p = (Unk_020d1ff8_Piece*)piece;
     MtxFx43 m;
     UNK_020D1FF8_MTX(m, p)
@@ -207,18 +207,18 @@ void EditorGridOverlay::func_020d261c(TrackPiece* piece) {
     G3_MaterialColorDiffAmb(0x3e0, 0x3e0, TRUE);
     G3_PushMtx();
     G3_MultMtx43(&m);
-    func_020d24e0(TRUE);
+    drawBoxFaces(TRUE);
     G3_PopMtx(1);
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 0, 0);
     G3_MaterialColorDiffAmb(0x6f7b, 0x6f7b, TRUE);
     G3_PushMtx();
     G3_MultMtx43(&m);
     G3_Color(0x6f7b);
-    func_020d24e0(FALSE);
+    drawBoxFaces(FALSE);
     G3_PopMtx(1);
 }
 
-void EditorGridOverlay::func_020d24e0(BOOL top) {
+void EditorGridOverlay::drawBoxFaces(BOOL top) {
     G3_Begin(GX_BEGIN_QUADS);
     G3_Vtx(FX16_ONE, -0x23d, FX16_ONE);
     G3_Vtx(FX16_ONE, FX16_ONE, FX16_ONE);
@@ -252,7 +252,7 @@ void EditorGridOverlay::func_020d24e0(BOOL top) {
     G3_End();
 }
 
-void EditorGridOverlay::func_020d2288() {
+void EditorGridOverlay::drawGrid() {
     MtxFx43 m;
     MTX_Identity43(&m);
     m._00 = 32 * FX32_ONE;
@@ -283,25 +283,25 @@ void EditorGridOverlay::func_020d2288() {
     m._32 = FX32_CONST(A);
     G3_PushMtx();
     G3_MultMtx43(&m);
-    func_020d20c4();
+    drawGridLines();
     G3_PopMtx(1);
     m._30 = FX32_CONST(A);
     m._32 = FX32_CONST(B);
     G3_PushMtx();
     G3_MultMtx43(&m);
-    func_020d20c4();
+    drawGridLines();
     G3_PopMtx(1);
     m._30 = FX32_CONST(B);
     m._32 = FX32_CONST(A);
     G3_PushMtx();
     G3_MultMtx43(&m);
-    func_020d20c4();
+    drawGridLines();
     G3_PopMtx(1);
     m._30 = FX32_CONST(B);
     m._32 = FX32_CONST(B);
     G3_PushMtx();
     G3_MultMtx43(&m);
-    func_020d20c4();
+    drawGridLines();
     G3_PopMtx(1);
 }
 
@@ -311,7 +311,7 @@ inline int Unk_020d1ff8_fx16(int i) {
     return (fx16)(i * FX32_ONE + 0.5);
 }
 
-void EditorGridOverlay::func_020d20c4() {
+void EditorGridOverlay::drawGridLines() {
     G3_Begin(GX_BEGIN_QUADS);
     for (s16 i = -6; i < 5; i += 2) {
         G3_Vtx(Unk_020d1ff8_fx16(i), 0x2000, -0x5fff);

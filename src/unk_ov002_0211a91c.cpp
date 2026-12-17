@@ -49,7 +49,7 @@ struct HudTimer {
 struct Speedometer {
     u8 shown;
     u8 created;
-    Unk_0203fb84_T<Visual2dSprite> digits[3];
+    RefPtr<Visual2dSprite> digits[3];
 
     Speedometer();
     ~Speedometer();
@@ -65,7 +65,7 @@ struct LapCounter {
     s32 lap;
     s32 lapCount;
     fx32 separatorX;
-    Unk_0203fb84_T<Visual2dSprite> digits[5];
+    RefPtr<Visual2dSprite> digits[5];
 
     LapCounter();
     ~LapCounter();
@@ -115,7 +115,7 @@ struct CountdownDisplay {
     u8 visible;
     u8 created;
     u8 shown;
-    Unk_0203fb84_T<Visual2dSprite> sprite;
+    RefPtr<Visual2dSprite> sprite;
     s32 step;
     s32 goFrames;
 
@@ -130,9 +130,9 @@ struct CountdownDisplay {
 
 // src/unk_020cdfec.cpp.
 struct SplitTimeDisplay {
-    Unk_0203fb84_T<Visual2dSprite> sprites[9];
-    Unk_0203fb84_T<Visual> unk_24;
-    Unk_0203fb84_T<Layer> currentLayer;
+    RefPtr<Visual2dSprite> sprites[9];
+    RefPtr<Visual> unk_24;
+    RefPtr<Layer> currentLayer;
     fx32 timeValue;
     u8 unk_30;
     s32 digitFrame;
@@ -273,17 +273,17 @@ struct RaceHud {
     SplitTimeDisplay splitDiff;   // EVIDENCE: shows the difference to the ghost's / hot seat time there. Was unk_0C0.
     s32 splitFrames;          // EVIDENCE: 120 frames the split times stay (raceHudUpdate). Was unk_118.
     u8 splitShown;            // EVIDENCE: set with the split times shown. Was unk_11C.
-    Unk_0203fb84_T<HudBacking> backing;  // EVIDENCE: made with "HUD/Backing" (raceHudCreateBacking). Was unk_120.
-    Unk_0203fb84_T<VisualParticle> backingVisual;  // EVIDENCE: draws backing (its system). Was unk_124.
+    RefPtr<HudBacking> backing;  // EVIDENCE: made with "HUD/Backing" (raceHudCreateBacking). Was unk_120.
+    RefPtr<VisualParticle> backingVisual;  // EVIDENCE: draws backing (its system). Was unk_124.
     HudTimer raceClock;       // EVIDENCE: the race time (its time is read as the race clock by the race states,
                               //   the players' finish times and the result screens). Was unk_128.
     u8 clockShown;            // EVIDENCE: raceHudShowClock sets it, raceHudShowRetries clears it. Was unk_17C.
     Unk_Ptr<TextNode> trackNameText;  // EVIDENCE: getTrackNameAndAuthor's track name. Was unk_180.
     Unk_Ptr<TextNode> authorText;     // EVIDENCE: its author ("Firebrand" when none). Was unk_184.
     u8 showTrackName;         // EVIDENCE: load makes the two texts only when set. Was unk_188.
-    Unk_0203fb84_T<Visual2dMap> topStrip;  // EVIDENCE: "HUD/Screen/BlankTextStrip" (or 2, or
+    RefPtr<Visual2dMap> topStrip;  // EVIDENCE: "HUD/Screen/BlankTextStrip" (or 2, or
                                             //   "Editor/Screen/PauseTopBG"); raceHudSetMenuOpen shows it. Was unk_18C.
-    Unk_0203fb84_T<Visual2dMap> bottomBackground;  // EVIDENCE: "HUD/Screen/*HUDBottomScreen". Was unk_190.
+    RefPtr<Visual2dMap> bottomBackground;  // EVIDENCE: "HUD/Screen/*HUDBottomScreen". Was unk_190.
     fx32 bottomScrollX;       // EVIDENCE: moved by 0x800 a frame into bottomBackground's unk_2C. Was unk_194.
     fx32 bottomScrollY;       // EVIDENCE: the same into its unk_30. Was unk_198.
     u8 bottomScrolls;         // EVIDENCE: the scroll runs only when set. Was unk_19C.
@@ -407,7 +407,7 @@ void raceHudLoadPalette(RaceHud* p) {
 }
 
 // EVIDENCE: resets the race clock (to 3.0 counting down with the start countdown shown when `a`, else 0),
-//   the targets, the split times, then starts the clock; raceTrack's reset (func_ov002_02115bac) calls it with
+//   the targets, the split times, then starts the clock; raceTrack's reset (raceTrackResetWithHud) calls it with
 //   unk_24A4 == 0, RaceState's countdown with countdownRunning. Was func_ov002_0211d3ac.
 void raceHudRestart(RaceHud* p, u8 a) {
     hudTimerReset(&p->raceClock);
@@ -653,7 +653,7 @@ static inline void Unk_0212e5c0_netIcon(RaceHud* p, UiFactory* m) {
 void RaceHud::load() {
     UiFactory* m;
     Unk_Vec2 namePos;
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     topTree = new Menu(layer, 0);
     bottomTree = new Menu(layer, 1);
     messages.create(0);
@@ -770,7 +770,7 @@ void RaceHud::load() {
 }
 
 void RaceHud::unload() {
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     if (bottomBackground.ptr) {
         layer->func_02057a10(bottomBackground);
     }
@@ -864,7 +864,7 @@ void raceHudUpdateTrackName(RaceHud* p) {
 
 // EVIDENCE: makes backing ("HUD/Backing", data_ov002_0212d5f8) and its visual in layer 0. Was func_ov002_0211bb78.
 void raceHudCreateBacking(RaceHud* p) {
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     p->backing = new HudBacking(data_ov002_0212d5f8);
     p->backing->showLaps = p->lapsShown;
     p->backing->showSplit = 0;
@@ -989,7 +989,7 @@ void func_ov002_0211b748(RaceHud* p) {
     }
     fx32 s = p->unk_708;
     fx32 h = (FX32_CONST(192) - s) / 2;
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     fx32 bottom = s + h - FX32_ONE;
     Layer* l = layer.ptr;
     l->viewportX1 = 0;

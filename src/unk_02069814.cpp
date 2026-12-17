@@ -38,8 +38,8 @@ BOOL FileResource<Tag>::vf1() { return TRUE; }
 template <class Tag>
 BOOL FileResource<Tag>::vf6() { return unk_10; }
 
-Unk_0203fb84_T<Resource<GraphicsNames> > CollisionMeshTable::create(const NameId<GraphicsNames>& k, BOOL) {
-    Unk_0203fb84_T<CollisionMesh> p = new CollisionMesh();
+RefPtr<Resource<GraphicsNames> > CollisionMeshTable::create(const NameId<GraphicsNames>& k, BOOL) {
+    RefPtr<CollisionMesh> p = new CollisionMesh();
     BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {
@@ -456,9 +456,12 @@ int MaterialProperties::findFloat(const Unk_02069814_Id& k, const MaterialFloats
     return -1;
 }
 
-static u32 Unk_size(const MaterialFloats& v) { return v.size(); }
-static void Unk_resize(MaterialFloats& v, u32 n) { v.resize(n); }
-static MaterialProperty<fx32>* Unk_at(MaterialFloats& v, u32 i) { return &v[i]; }
+// EVIDENCE: parseMaterialValues' helpers on a property vector, by their bodies: propertyCount its size,
+//   resizeProperties resize, propertyAt &v[i], assignString s = p (copyChars, inline: n characters of s). Were
+//   Unk_size, Unk_resize, Unk_at, Unk_assign, Unk_copy.
+static u32 propertyCount(const MaterialFloats& v) { return v.size(); }
+static void resizeProperties(MaterialFloats& v, u32 n) { v.resize(n); }
+static MaterialProperty<fx32>* propertyAt(MaterialFloats& v, u32 i) { return &v[i]; }
 
 int MaterialProperties::findBool(const Unk_02069814_Id& k, const MaterialBools& v) {
     u32 n = v.size();
@@ -470,9 +473,9 @@ int MaterialProperties::findBool(const Unk_02069814_Id& k, const MaterialBools& 
     return -1;
 }
 
-static u32 Unk_size(const MaterialBools& v) { return v.size(); }
-static void Unk_resize(MaterialBools& v, u32 n) { v.resize(n); }
-static MaterialProperty<u8>* Unk_at(MaterialBools& v, u32 i) { return &v[i]; }
+static u32 propertyCount(const MaterialBools& v) { return v.size(); }
+static void resizeProperties(MaterialBools& v, u32 n) { v.resize(n); }
+static MaterialProperty<u8>* propertyAt(MaterialBools& v, u32 i) { return &v[i]; }
 
 int MaterialProperties::findString(const Unk_02069814_Id& k, const MaterialStrings& v) {
     u32 n = v.size();
@@ -484,13 +487,13 @@ int MaterialProperties::findString(const Unk_02069814_Id& k, const MaterialStrin
     return -1;
 }
 
-static u32 Unk_size(const MaterialStrings& v) { return v.size(); }
-static void Unk_resize(MaterialStrings& v, u32 n) { v.resize(n); }
-static MaterialProperty<std::string>* Unk_at(MaterialStrings& v, u32 i) { return &v[i]; }
-static void Unk_assign(std::string& s, const char* p) { s = p; }
+static u32 propertyCount(const MaterialStrings& v) { return v.size(); }
+static void resizeProperties(MaterialStrings& v, u32 n) { v.resize(n); }
+static MaterialProperty<std::string>* propertyAt(MaterialStrings& v, u32 i) { return &v[i]; }
+static void assignString(std::string& s, const char* p) { s = p; }
 #pragma auto_inline reset
 
-static inline void Unk_copy(std::string& d, const char* s, u32 n) {
+static inline void copyChars(std::string& d, const char* s, u32 n) {
     d.replace(0, n, s, n);
     d.resize(n);
 }
@@ -502,16 +505,16 @@ void CollisionMesh::parseMaterialValues(MaterialProperties* t, const char* str) 
     std::string value;
     while (*s != 0) {
         const char* p = strchr(s, '(');
-        Unk_copy(type, s, p - s);
+        copyChars(type, s, p - s);
         s = p + 1;
         const char* q = strchr(s, ')');
-        Unk_copy(name, s, q - s);
+        copyChars(name, s, q - s);
         const char* v = q + 2;
         s = strchr(v, ',');
         if (s == 0) {
             s = v + strlen(v);
         }
-        Unk_copy(value, v, s - v);
+        copyChars(value, v, s - v);
         if (*s != 0) {
             s++;
         }
@@ -520,31 +523,31 @@ void CollisionMesh::parseMaterialValues(MaterialProperties* t, const char* str) 
             fx32 v = (fx32)(atof(value.c_str()) * 4096.0 + 0.5);
             int i = t->findFloat(k, t->floats);
             if (i < 0) {
-                i = Unk_size(t->floats);
-                Unk_resize(t->floats, i + 1);
-                Unk_at(t->floats, i)->name = k;
+                i = propertyCount(t->floats);
+                resizeProperties(t->floats, i + 1);
+                propertyAt(t->floats, i)->name = k;
             }
-            Unk_at(t->floats, i)->value = v;
+            propertyAt(t->floats, i)->value = v;
         } else if (type.compare("bool") == 0) {
             Unk_02069814_Id k(name.c_str());
             bool b = value.compare("true") == 0;
             int i = t->findBool(k, t->bools);
             if (i < 0) {
-                i = Unk_size(t->bools);
-                Unk_resize(t->bools, i + 1);
-                Unk_at(t->bools, i)->name = k;
+                i = propertyCount(t->bools);
+                resizeProperties(t->bools, i + 1);
+                propertyAt(t->bools, i)->name = k;
             }
-            Unk_at(t->bools, i)->value = b;
+            propertyAt(t->bools, i)->value = b;
         } else if (type.compare("string") == 0) {
             Unk_02069814_Id k(name.c_str());
             const char* v = value.c_str();
             int i = t->findString(k, t->strings);
             if (i < 0) {
-                i = Unk_size(t->strings);
-                Unk_resize(t->strings, i + 1);
-                Unk_at(t->strings, i)->name = k;
+                i = propertyCount(t->strings);
+                resizeProperties(t->strings, i + 1);
+                propertyAt(t->strings, i)->name = k;
             }
-            Unk_assign(Unk_at(t->strings, i)->value, v);
+            assignString(propertyAt(t->strings, i)->value, v);
         }
     }
 }

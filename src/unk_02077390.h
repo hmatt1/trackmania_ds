@@ -69,7 +69,7 @@ struct ParticleSystem : virtual Unk_020065f0 {
 //   as for Visual2dSprite. Was elVisualParticle.
 struct VisualParticle : Visual {
     NameId<GraphicsNames> textureName;  // EVIDENCE: the model whose texture the particles use (ParticleContext's key; visualParticleSetTexture). Was unk_14.
-    Unk_0203fb84_T<ParticleSystem> system;  // EVIDENCE: the system drawVisualParticles draws (visualParticleGetSystem returns it). Was unk_18.
+    RefPtr<ParticleSystem> system;  // EVIDENCE: the system drawVisualParticles draws (visualParticleGetSystem returns it). Was unk_18.
     s32 posX;  // EVIDENCE: the G3_Translate x (negated when mirrored) before the particles are drawn. Was unk_1C.
     s32 posY;  // EVIDENCE: as posX, y. Was unk_20.
     s32 posZ;  // EVIDENCE: as posX, z. Was unk_24.
@@ -87,6 +87,6 @@ struct VisualParticle : Visual {
 
 // Returns a copy of e->system (src/unk_02077390.cpp); the ITCM particle drawing calls it.
 // EVIDENCE: returns the element's system. Was func_02077374.
-extern "C" Unk_0203fb84_T<ParticleSystem> visualParticleGetSystem(VisualParticle* e);
+extern "C" RefPtr<ParticleSystem> visualParticleGetSystem(VisualParticle* e);
 
 #endif

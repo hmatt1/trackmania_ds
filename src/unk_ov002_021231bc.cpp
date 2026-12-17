@@ -21,8 +21,8 @@ struct Unk_ov002_021231bc_Visual : Visual {
 };
 
 struct Unk_ov002_0212e670_Elem {
-    Unk_0203fb84_T<Unk_ov002_021236e0_Sim> unk_00;
-    Unk_0203fb84_T<Unk_ov002_021231bc_Visual> unk_04;
+    RefPtr<Unk_ov002_021236e0_Sim> unk_00;
+    RefPtr<Unk_ov002_021231bc_Visual> unk_04;
 };
 
 // EVIDENCE: the race's (src/unk_02091efc.cpp news and deletes particleManager with the other race singletons) list
@@ -46,7 +46,7 @@ ParticleManager::ParticleManager() {
 }
 
 ParticleManager::~ParticleManager() {
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     for (std::vector<Unk_ov002_0212e670_Elem>::iterator it = unk_04.begin(); it != unk_04.end(); ++it) {
         Unk_ov002_0212e670_Elem& e = *it;
         layer->func_02057a10(e.unk_04);

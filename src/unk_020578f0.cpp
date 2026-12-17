@@ -59,7 +59,7 @@ void Layer::func_02057a10(Visual* e) {
     }
 }
 
-extern "C" Unk_0203fb84_T<Visual>* func_02057a0c(Layer* p) { return &*p->elements.begin(); }
+extern "C" RefPtr<Visual>* func_02057a0c(Layer* p) { return &*p->elements.begin(); }
 
 extern "C" u32 func_02057a08(Layer* p) { return p->elements.size(); }
 
@@ -72,7 +72,7 @@ void Layer::func_020578f0() {
         swapped = FALSE;
         for (u32 i = 0; i < elements.size() - 1; i++) {
             if (elements[i]->unk_08 > elements[i + 1]->unk_08) {
-                Unk_0203fb84_T<Visual> t = elements[i];
+                RefPtr<Visual> t = elements[i];
                 elements[i] = elements[i + 1];
                 elements[i + 1] = t;
                 swapped = TRUE;

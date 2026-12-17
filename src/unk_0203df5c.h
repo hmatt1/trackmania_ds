@@ -44,14 +44,14 @@ struct Camera : virtual Unk_020065f0 {
 //   func_01ff897c). Was Unk_02057d90.
 struct Layer : virtual Unk_020065f0 {
     // EVIDENCE: the things drawn (func_02057ba4 adds). Was unk_04.
-    std::vector<Unk_0203fb84_T<Visual> > elements;
+    std::vector<RefPtr<Visual> > elements;
     s32 unk_10;
     s32 viewportX1;  // EVIDENCE: prmViewPort's bits 0-7 (0 by default). Was unk_14.
     s32 viewportY1;  // EVIDENCE: prmViewPort's bits 8-15 (0). Was unk_18.
     s32 viewportX2;  // EVIDENCE: prmViewPort's bits 16-23 (255). Was unk_1C.
     s32 viewportY2;  // EVIDENCE: prmViewPort's bits 24-31 (191). Was unk_20.
     s32 unk_24;
-    Unk_0203fb84_T<Camera> camera;  // EVIDENCE: given to func_01ff8484 for the projection and view. Was unk_28.
+    RefPtr<Camera> camera;  // EVIDENCE: given to func_01ff8484 for the projection and view. Was unk_28.
     u8 unk_2C;
     Layer(const NameId<Unk_020f35f8>& name, int a, u32 b);
     virtual ~Layer();
@@ -89,8 +89,8 @@ struct ApplicationBase {
 //   current state that often). Was Unk_020f35e0.
 struct Application : ApplicationBase {
     // EVIDENCE: getLayer(0); setLayers sets it (by default a new Layer with the shared Camera). Was unk_04.
-    Unk_0203fb84_T<Layer> layer0;
-    Unk_0203fb84_T<Layer> layer1;  // EVIDENCE: getLayer(1) (any index but 0); as layer0. Was unk_08.
+    RefPtr<Layer> layer0;
+    RefPtr<Layer> layer1;  // EVIDENCE: getLayer(1) (any index but 0); as layer0. Was unk_08.
     // EVIDENCE: a Mersenne Twister (MersenneTwister, src/unk_0205d1ac.h), seeded with twisterSeed by seedRandom. Was unk_0C.
     MersenneTwister twister;
     // EVIDENCE: the small random generator (SmallRandom) seeded with randomSeed by seedRandom; the game's random
@@ -133,7 +133,7 @@ struct Application : ApplicationBase {
     void setLayers(BOOL a, Layer* b, Layer* c);
     void releaseLayers();
 
-    Unk_0203fb84_T<Layer> getLayer(s32 idx);
+    RefPtr<Layer> getLayer(s32 idx);
 };
 
 extern "C" Application* application;
@@ -147,7 +147,7 @@ inline Application::Application()
 inline u8 Application::vf3() { return unk_44; }
 // EVIDENCE: gives layer0 for 0, else layer1; the 3D code takes its camera from getLayer(0) (camera->matrix) and adds
 //   elements to it. Was func_0203dc64.
-inline Unk_0203fb84_T<Layer> Application::getLayer(s32 idx) {
+inline RefPtr<Layer> Application::getLayer(s32 idx) {
     if (idx != 0) {
         return layer1;
     }

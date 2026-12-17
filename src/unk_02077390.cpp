@@ -24,7 +24,7 @@ VisualParticle::VisualParticle()
 
 VisualParticle::~VisualParticle() {}
 
-Unk_0203fb84_T<ParticleSystem> visualParticleGetSystem(VisualParticle* e) {
+RefPtr<ParticleSystem> visualParticleGetSystem(VisualParticle* e) {
     return e->system;
 }
 

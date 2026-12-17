@@ -126,7 +126,7 @@ void FrontEndScreen::enter(int arg) {
     }
     BrightnessFade* s = brightnessFade;
     brightnessFadeToNormal(s, 63, 63, 246);
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     const char* top = topScreenBackground();
     const char* bottom = bottomScreenBackground();
     BackgroundFader* f = backgroundFader;

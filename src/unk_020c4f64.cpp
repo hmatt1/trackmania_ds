@@ -42,7 +42,7 @@ void raceHudShowTop(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
 void raceHudHideTop(RaceHud* p);
 void raceHudHideBottom(RaceHud* p);
-void func_ov002_02115bac(RaceTrack* p);
+void raceTrackResetWithHud(RaceTrack* p);
 }
 
 // ---- the unit ----
@@ -109,7 +109,7 @@ void GhostSelectScreen::leave(int arg) {
     RaceHud* p = raceHud;
     raceHudShowTop(p);
     raceHudShowBottom(p);
-    func_ov002_02115bac(raceTrack);
+    raceTrackResetWithHud(raceTrack);
     chosenGhost = selected;
     MenuScreen::leave(arg);
 }

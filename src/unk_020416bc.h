@@ -71,7 +71,7 @@ struct NetworkBarrier : virtual Unk_020065f0 {
 // EVIDENCE: a table of 0x16 NetworkBarrier by message type (NetworkGame::barriers); each function forwards to the
 //   barrier at its index. Was Unk_02041ab0.
 struct NetworkBarriers {
-    std::vector<Unk_0203fb84_T<NetworkBarrier> > unk_00;
+    std::vector<RefPtr<NetworkBarrier> > unk_00;
 
     NetworkBarriers();
     void create(int i);  // EVIDENCE: new NetworkBarrier(i). Was func_02041a08.

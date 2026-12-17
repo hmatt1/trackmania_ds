@@ -84,7 +84,7 @@ void func_02077a34(Unk_02077d68* p, u16 i, BOOL later) {
     }
     if (p->unk_04[i] != 0) {
         if (--p->unk_04[i] == 0) {
-            Unk_0203fb84_T<MapCharacters>& r = p->unk_08.at(i);
+            RefPtr<MapCharacters>& r = p->unk_08.at(i);
             r->func_02071868(p->unk_2C, i);
             r = 0;
             p->unk_00[i] = p->unk_18;

@@ -46,7 +46,7 @@ extern void* cameraManager;
 void updateRace(RaceTrack* p, int arg);
 void raceHudHideBottom(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
-void func_ov002_02115bac(RaceTrack* p);
+void raceTrackResetWithHud(RaceTrack* p);
 void playerManagerStartAll(PlayerManager* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, int a, int b);
@@ -95,7 +95,7 @@ void Unk_020b104c::update(int arg) {
         Unk_027e0bb4_Elem* e = playerManagerGetGhost(playerManager, 3);
         if (e->unk_D4->unk_16) {
             e->reset();
-            func_ov002_02115bac(p);
+            raceTrackResetWithHud(p);
             playerManagerStartAll(playerManager);
         }
         RaceState::update(arg);
@@ -105,7 +105,7 @@ void Unk_020b104c::update(int arg) {
         Input* in = inputDevice;
         if (in->isPressed(unk_22 ? 0x400 : 0x40)) {
             playerManagerGetGhost(playerManager, 3)->reset();
-            func_ov002_02115bac(p);
+            raceTrackResetWithHud(p);
             restart(TRUE);
             return;
         }

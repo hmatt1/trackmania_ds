@@ -38,7 +38,7 @@ void updateRace(RaceTrack* p, int arg);
 void raceHudSetGhostChoice(RaceHud* p, u32 i);
 void raceHudHideBottom(RaceHud* p);
 void raceHudShowBottom(RaceHud* p);
-void func_ov002_02115bac(RaceTrack* p);
+void raceTrackResetWithHud(RaceTrack* p);
 void playerManagerStartAll(PlayerManager* p);
 void cameraManagerSetSwitchEnabled(void* p, int a);
 void cameraManagerSwitchTo(void* p, int a, int b);
@@ -105,7 +105,7 @@ void Unk_020b8ad0::update(int arg) {
         Unk_027e0bb4_Elem* e = playerManagerGetGhost(players, 0);
         if (e->unk_D4->unk_16) {
             e->reset();
-            func_ov002_02115bac(p);
+            raceTrackResetWithHud(p);
             playerManagerStartAll(playerManager);
         }
         RaceState::update(arg);

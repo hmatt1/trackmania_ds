@@ -493,8 +493,8 @@ void func_ov003_0210f570(FrontEndMenuScreen* p, FrontEndMenuItemNodes* r, u32 i)
             makeEntryNode(m, e->unk_18, Unk_Vec2(data_ov003_02126e60.x - x0, data_ov003_02126e60.y)));
     }
     if (e->unk_1C) {
-        // REVISIT: released as Unk_0203fb84_T does (no reload), not as Unk_Ptr, as in the twin.
-        Unk_0203fb84_T<TextNode> t = makeText(uiFactory, (const char*)e->unk_1D, e->unk_28.x - x0,
+        // REVISIT: released as RefPtr does (no reload), not as Unk_Ptr, as in the twin.
+        RefPtr<TextNode> t = makeText(uiFactory, (const char*)e->unk_1D, e->unk_28.x - x0,
                                                        half + e->unk_28.y, 1, 0, 1, 0x100000);
         if (e->unk_04 == 152 || e->unk_04 == 149) {
             t.ptr->setPaletteOffset(1);

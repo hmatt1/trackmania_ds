@@ -199,7 +199,7 @@ void VehicleSelectScreen::enter(int arg) {
     showBackground(backgroundFader, &backgroundFader->unk_1C,
                         NameId<MapNames>("FrontEnd/screen/VehicleSelectTopBG"), 6);
     UiSpriteTable* p = uiSpriteTable;
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     unk_70 = new Menu(layer, 0);
     unk_74 = new Menu(layer, 1);
     Unk_Ptr<TextNode> title = makeFittedTextByName(uiSpriteTable, "VehicleEditorMenuTitle");

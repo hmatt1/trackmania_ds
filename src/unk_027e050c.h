@@ -1,5 +1,5 @@
 // The sound object's types (src/unk_02060e30.cpp) up to its pool of play slots: the NitroSystem sound functions it
-// calls, the play ids and slots, SoundSystemHolder, and the pool template Unk_027e050c_T, which
+// calls, the play ids and slots, SoundSystemHolder, and the pool template SlotPool, which
 // src/unk_02063748.cpp uses too. The text stands where it stood in src/unk_02060e30.cpp (the order of the
 // templates decides the order of their copies there).
 #ifndef UNK_027E050C_H
@@ -70,15 +70,18 @@ struct NNSSndSeqParam {
     u16 bankNo;
 };
 // A sequence archive's table entry (12 bytes): the sequence's offset, then its parameters.
-struct Unk_02060e30_SeqArcSeq {
+// EVIDENCE: see the line above (loadSeqArc reads bankNo of each). Was Unk_02060e30_SeqArcSeq.
+struct SeqArcFileSeq {
     u32 unk_00;
     u16 bankNo;
     u8 unk_06[6];
 };
-struct Unk_02060e30_SeqArc {
+// EVIDENCE: a sequence archive file (NNS_SndArcGetFileAddress of its fileId): count, then the sequences. Was
+//   Unk_02060e30_SeqArc.
+struct SeqArcFile {
     u8 unk_00[0x1c];
     u32 count;
-    Unk_02060e30_SeqArcSeq seqs[1];
+    SeqArcFileSeq seqs[1];
 };
 
 extern "C" {
@@ -157,7 +160,8 @@ BOOL NNS_SndWaveOutIsPlaying(NNSSndWaveOutHandle handle);
 }
 
 // Seconds (fx32) to frames: * 60, rounded.
-static inline int Unk_02060e30_frames(fx32 t) {
+// EVIDENCE: see the line above; the fades' frame counts. Was Unk_02060e30_frames.
+static inline int secondsToFrames(fx32 t) {
     return FX_Whole(FX_MulInline(t, FX32_CONST(60)));
 }
 
@@ -195,7 +199,7 @@ struct SoundPlaySlot {
 };
 
 // ---- SoundSystemHolder (vtable 0x020dee2c): keeps soundSystem pointing at the object while it lives ----
-// REVISIT: defined before the pool's template (and the pool's func_02062f64/func_02062fb8 declared first in it) only
+// REVISIT: defined before the pool's template (and the pool's unlinkSlot/linkSlot declared first in it) only
 // because that gives the ROM's order of the template copies (the base's D1 after the pool's first members, those two
 // after the vectors' copies); where the original had them is not known.
 
@@ -211,23 +215,28 @@ struct SoundSystemHolder {
 };
 
 // A pool of N slots in two lists, slot 0 heading the free ones and slot 1 the used ones.
+// EVIDENCE: see the line above (the constructor links them so; the play slots and WorldSounds' slots use it).
+//   Was Unk_027e050c_T. Members: unlinkSlot (was func_02062f64) takes slot i out of its list; linkSlot
+//   (func_02062fb8) puts an unlinked slot after the head `list`; moveToList (func_02062b9c) both; nextOf
+//   (func_02062bc0) / prevOf (func_02064664) the neighbours; isListEmpty (func_02062bc8) the head is its own next;
+//   isFull (func_02062b80) the free list is empty; sortList (func_02064440) the merge sort below.
 template <class T, int N>
-struct Unk_027e050c_T {
+struct SlotPool {
     T nodes[N];
 
-    BOOL func_02062f64(u32 i);
-    BOOL func_02062fb8(u32 list, u32 i);
-    void func_02064440(u32 list, int (*cmp)(T* a, T* b));
-    Unk_027e050c_T();
-    BOOL func_02062b80();
-    BOOL func_02062b9c(u32 list, u32 i);
-    u32 func_02062bc0(u32 i);
-    u32 func_02064664(u32 i);
-    BOOL func_02062bc8(u32 i);
+    BOOL unlinkSlot(u32 i);
+    BOOL linkSlot(u32 list, u32 i);
+    void sortList(u32 list, int (*cmp)(T* a, T* b));
+    SlotPool();
+    BOOL isFull();
+    BOOL moveToList(u32 list, u32 i);
+    u32 nextOf(u32 i);
+    u32 prevOf(u32 i);
+    BOOL isListEmpty(u32 i);
 };
 
 template <class T, int N>
-Unk_027e050c_T<T, N>::Unk_027e050c_T() {
+SlotPool<T, N>::SlotPool() {
     T& used = nodes[1];
     used.prev = 1;
     used.next = used.prev;
@@ -242,28 +251,28 @@ Unk_027e050c_T<T, N>::Unk_027e050c_T() {
 }
 
 template <class T, int N>
-BOOL Unk_027e050c_T<T, N>::func_02062b80() {
-    if (func_02062bc8(0) == 0) {
+BOOL SlotPool<T, N>::isFull() {
+    if (isListEmpty(0) == 0) {
         return TRUE;
     }
     return FALSE;
 }
 
 template <class T, int N>
-BOOL Unk_027e050c_T<T, N>::func_02062b9c(u32 list, u32 i) {
-    if (func_02062f64(i)) {
-        return func_02062fb8(list, i);
+BOOL SlotPool<T, N>::moveToList(u32 list, u32 i) {
+    if (unlinkSlot(i)) {
+        return linkSlot(list, i);
     }
     return FALSE;
 }
 
 template <class T, int N>
-u32 Unk_027e050c_T<T, N>::func_02062bc0(u32 i) {
+u32 SlotPool<T, N>::nextOf(u32 i) {
     return nodes[i].next;
 }
 
 template <class T, int N>
-BOOL Unk_027e050c_T<T, N>::func_02062bc8(u32 i) {
+BOOL SlotPool<T, N>::isListEmpty(u32 i) {
     if (i == nodes[i].next) {
         return TRUE;
     }
@@ -271,7 +280,7 @@ BOOL Unk_027e050c_T<T, N>::func_02062bc8(u32 i) {
 }
 
 template <class T, int N>
-BOOL Unk_027e050c_T<T, N>::func_02062f64(u32 i) {
+BOOL SlotPool<T, N>::unlinkSlot(u32 i) {
     if (i < 2) {
         return FALSE;
     }
@@ -291,7 +300,7 @@ BOOL Unk_027e050c_T<T, N>::func_02062f64(u32 i) {
 }
 
 template <class T, int N>
-BOOL Unk_027e050c_T<T, N>::func_02062fb8(u32 list, u32 i) {
+BOOL SlotPool<T, N>::linkSlot(u32 list, u32 i) {
     if (nodes[i].next != N) {
         return FALSE;
     }
@@ -307,14 +316,14 @@ BOOL Unk_027e050c_T<T, N>::func_02062fb8(u32 list, u32 i) {
 
 // The previous slot in i's list (src/unk_02063748.cpp's pool).
 template <class T, int N>
-u32 Unk_027e050c_T<T, N>::func_02064664(u32 i) {
+u32 SlotPool<T, N>::prevOf(u32 i) {
     return nodes[i].prev;
 }
 
 // Sorts the list headed by slot `list` by cmp (a merge sort of the circular list, run lengths doubling until one
 // pass merges once; src/unk_02063748.cpp's pool).
 template <class T, int N>
-void Unk_027e050c_T<T, N>::func_02064440(u32 list, int (*cmp)(T* a, T* b)) {
+void SlotPool<T, N>::sortList(u32 list, int (*cmp)(T* a, T* b)) {
     u32 insize;
     u32 first;
     u32 tail;
@@ -329,13 +338,13 @@ void Unk_027e050c_T<T, N>::func_02064440(u32 list, int (*cmp)(T* a, T* b)) {
     u32 e;
     u32 k;
     u32 pv;
-    if (func_02062bc8(list)) {
+    if (isListEmpty(list)) {
         return;
     }
     // REVISIT: the compare's arguments below are byte offsets written out: the ROM keeps p * size in a stack slot
     // across the call and reuses it for nodes[p].next (&nodes[p] keeps the address instead), and an inline accessor
     // for them makes this function a later round of copies (after the pool's other members; the ROM has it first,
-    // so its func_02062bc8 stays a call). The original may have had a macro.
+    // so its isListEmpty stays a call). The original may have had a macro.
     // REVISIT: hprev as a byte offset from nodes[0].prev, the list's prev read through it into pv before head is
     // worked out, and pv used again below: only this gives the ROM's first statements (it loads prev through
     // this + 4 and the offset, then head). The original may have had other locals or an accessor here.
@@ -421,6 +430,7 @@ void Unk_027e050c_T<T, N>::func_02064440(u32 list, int (*cmp)(T* a, T* b)) {
     nodes[tail].next = list;
 }
 
-typedef Unk_027e050c_T<SoundPlaySlot, 32> Unk_027e050c;
+// EVIDENCE: the pool of the 32 SoundPlaySlots (soundPlaySlots). Was Unk_027e050c.
+typedef SlotPool<SoundPlaySlot, 32> SoundPlaySlotPool;
 
 #endif

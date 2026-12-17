@@ -33,7 +33,7 @@ UiSpriteEntry* getSpriteEntry(UiFactory* m, u32 i);
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 int compareStrings(const char* a, const char* b);
 u32 func_02057a08(Layer* p);
-Unk_0203fb84_T<Visual>* func_02057a0c(Layer* p);
+RefPtr<Visual>* func_02057a0c(Layer* p);
 }
 
 // A text by its name (textTable's).

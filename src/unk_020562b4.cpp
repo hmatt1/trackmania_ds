@@ -45,8 +45,8 @@ BOOL FileResource<Tag>::vf1() { return TRUE; }
 template <class Tag>
 BOOL FileResource<Tag>::vf6() { return unk_10; }
 
-Unk_0203fb84_T<Resource<ScriptNames> > ScriptTable::create(const NameId<ScriptNames>& k, BOOL) {
-    Unk_0203fb84_T<ScriptFile> p = new ScriptFile();
+RefPtr<Resource<ScriptNames> > ScriptTable::create(const NameId<ScriptNames>& k, BOOL) {
+    RefPtr<ScriptFile> p = new ScriptFile();
     BOOL ok = p->load(const_cast<NameId<ScriptNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {

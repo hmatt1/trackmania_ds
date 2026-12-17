@@ -82,8 +82,8 @@ struct SavedTrackScreen : MenuScreen {
     Unk_Ptr<MenuNode> filterButton;  // EVIDENCE: the button 0x1f6 (sprites 0x95..0x98 by envFilter). Was unk_E8.
     u8 filterEnabled;  // EVIDENCE: the button 0x1f6 changes envFilter only while set (1 from the constructor). Was unk_EC.
     u32 unk_F0;
-    Unk_0203fb84_T<Layer> savedLayer0;  // EVIDENCE: application->getLayer(0) kept by saveLayers, given back by restoreLayers. Was unk_F4.
-    Unk_0203fb84_T<Layer> savedLayer1;  // EVIDENCE: application->getLayer(1), as savedLayer0. Was unk_F8.
+    RefPtr<Layer> savedLayer0;  // EVIDENCE: application->getLayer(0) kept by saveLayers, given back by restoreLayers. Was unk_F4.
+    RefPtr<Layer> savedLayer1;  // EVIDENCE: application->getLayer(1), as savedLayer0. Was unk_F8.
     SavedTrackName entryNames[60];  // EVIDENCE: the saved tracks' names the items show (func_020c767c copies them). Was unk_FC.
 
     SavedTrackScreen(u32 index);

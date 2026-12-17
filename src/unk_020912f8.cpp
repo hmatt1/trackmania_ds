@@ -40,13 +40,13 @@ extern "C" {
 extern s16 objWidths[16];
 extern s16 objHeights[16];
 
-void func_02091770(Visual2dTileMapContextExtended* p, int bg);
-void func_02091624(Visual2dTileMapContextExtended* p);
-void func_020915f4(Visual2dTileMapContextExtended* p);
-void func_020913ac(Visual2dTileMapContextExtended* p, Unk_020918c4_Sprite* q, const VecFx32* pos, int pal);
-void func_02091354(Visual2dTileMapContextExtended* p, int x, int y, u8 v);
-void func_02091344(Visual2dTileMapContextExtended* p, u32 i, u16 v);
-u8 func_020912f8(Visual2dTileMapContextExtended* p, int x, int y);
+void bitmapBgInit(Visual2dTileMapContextExtended* p, int bg);
+void bitmapBgFlush(Visual2dTileMapContextExtended* p);
+void bitmapBgClear(Visual2dTileMapContextExtended* p);
+void bitmapBgDrawSprite(Visual2dTileMapContextExtended* p, Unk_020918c4_Sprite* q, const VecFx32* pos, int pal);
+void bitmapBgSetPixel(Visual2dTileMapContextExtended* p, int x, int y, u8 v);
+void bitmapBgSetColor(Visual2dTileMapContextExtended* p, u32 i, u16 v);
+u8 bitmapBgGetPixel(Visual2dTileMapContextExtended* p, int x, int y);
 }
 
 // EVIDENCE: the pool of Visual2dTileMapContextExtended, named "dsVisual2dTileMapContextExtended". Was
@@ -54,18 +54,18 @@ u8 func_020912f8(Visual2dTileMapContextExtended* p, int x, int y);
 Unk_020fbef4 extendedMapContextPool(2, "dsVisual2dTileMapContextExtended");
 
 Visual2dTileMapContextExtended::Visual2dTileMapContextExtended(int bg)
-    : unk_10(0), unk_14(0), unk_18(0), unk_1C(0), unk_20(0), unk_24(0), unk_28(0), unk_29(0), unk_2A(0), unk_2B(0),
-      unk_2C(0) {
-    func_02091770(this, bg);
+    : screenVram(0), charVram(0), scrollReg(0), screen(0), bitmap(0), palette(0), screenDirty(0), bitmapDirty(0), paletteDirty(0), show(0),
+      hide(0) {
+    bitmapBgInit(this, bg);
 }
 
 Visual2dTileMapContextExtended::~Visual2dTileMapContextExtended() {
-    if (unk_18 != 0) {
-        *unk_18 = 0;
+    if (scrollReg != 0) {
+        *scrollReg = 0;
     }
-    delete[] unk_1C;
-    delete[] unk_20;
-    delete[] unk_24;
+    delete[] screen;
+    delete[] bitmap;
+    delete[] palette;
 }
 
 extern "C" {
@@ -81,89 +81,96 @@ struct Unk_020918c4_BgCnt {
     u16 screenSize : 2;
 };
 
-void func_02091770(Visual2dTileMapContextExtended* p, int bg) {
+// EVIDENCE: the constructor's work: the BG's screen and character bases from its BGxCNT, the VRAM and offset
+//   register addresses, the screen (tiles in order), bitmap and palette buffers, then bitmapBgClear. Was
+//   func_02091770.
+void bitmapBgInit(Visual2dTileMapContextExtended* p, int bg) {
     volatile Unk_020918c4_BgCnt* cnt;
     if (bg <= 3) {
         cnt = (volatile Unk_020918c4_BgCnt*)REG_BG0CNT_ADDR + bg;
     } else {
         cnt = (volatile Unk_020918c4_BgCnt*)REG_DB_BG0CNT_ADDR + (bg - 4);
     }
-    p->unk_08 = cnt->screenBase;
-    p->unk_0C = cnt->charBase;
+    p->screenBase = cnt->screenBase;
+    p->charBase = cnt->charBase;
     if (bg <= 3) {
-        p->unk_10 = (u16*)(p->unk_08 * 0x800 + HW_BG_VRAM);
-        p->unk_18 = (u32*)REG_BG0OFS_ADDR + bg;
-        p->unk_14 = (void*)(p->unk_0C * 0x4000 + HW_BG_VRAM);
-        p->unk_04 = 0;
+        p->screenVram = (u16*)(p->screenBase * 0x800 + HW_BG_VRAM);
+        p->scrollReg = (u32*)REG_BG0OFS_ADDR + bg;
+        p->charVram = (void*)(p->charBase * 0x4000 + HW_BG_VRAM);
+        p->subScreen = 0;
     } else {
-        p->unk_10 = (u16*)(p->unk_08 * 0x800 + HW_DB_BG_VRAM);
-        p->unk_18 = (u32*)REG_DB_BG0OFS_ADDR + (bg - 4);
-        p->unk_14 = (void*)(p->unk_0C * 0x4000 + HW_DB_BG_VRAM);
-        p->unk_04 = 1;
+        p->screenVram = (u16*)(p->screenBase * 0x800 + HW_DB_BG_VRAM);
+        p->scrollReg = (u32*)REG_DB_BG0OFS_ADDR + (bg - 4);
+        p->charVram = (void*)(p->charBase * 0x4000 + HW_DB_BG_VRAM);
+        p->subScreen = 1;
     }
-    p->unk_1C = new u16[0x300];
+    p->screen = new u16[0x300];
     for (int i = 0; i < 0x300; i++) {
-        p->unk_1C[i] = i;
+        p->screen[i] = i;
     }
-    p->unk_28 = 1;
-    p->unk_20 = new u8[0xc000];
-    p->unk_24 = new u16[0x100];
-    func_020915f4(p);
+    p->screenDirty = 1;
+    p->bitmap = new u8[0xc000];
+    p->palette = new u16[0x100];
+    bitmapBgClear(p);
 }
 
-void func_02091624(Visual2dTileMapContextExtended* p) {
-    if (p->unk_2C) {
-        if (p->unk_04 == 0) {
+// EVIDENCE: copies what changed to VRAM (screen, bitmap, extended palette) and shows/hides BG 2; the graphics
+//   manager's drawFrame calls it for each bitmap BG. Was func_02091624.
+void bitmapBgFlush(Visual2dTileMapContextExtended* p) {
+    if (p->hide) {
+        if (p->subScreen == 0) {
             GX_SetVisiblePlane(GX_GetVisiblePlane() & ~GX_PLANEMASK_BG2);
         } else {
             GXS_SetVisiblePlane(GXS_GetVisiblePlane() & ~GX_PLANEMASK_BG2);
         }
-        p->unk_2C = 0;
+        p->hide = 0;
     }
-    if (p->unk_28) {
-        DC_FlushRange(p->unk_1C, 0x600);
-        MI_DmaCopy16(3, p->unk_1C, p->unk_10, 0x600);
-        p->unk_28 = 0;
+    if (p->screenDirty) {
+        DC_FlushRange(p->screen, 0x600);
+        MI_DmaCopy16(3, p->screen, p->screenVram, 0x600);
+        p->screenDirty = 0;
     }
-    if (p->unk_29) {
-        DC_FlushRange(p->unk_20, 0x1000);  // only the first 0x1000 bytes of the 0xc000 copied
-        MI_DmaCopy16(3, p->unk_20, p->unk_14, 0xc000);
-        p->unk_29 = 0;
+    if (p->bitmapDirty) {
+        DC_FlushRange(p->bitmap, 0x1000);  // only the first 0x1000 bytes of the 0xc000 copied
+        MI_DmaCopy16(3, p->bitmap, p->charVram, 0xc000);
+        p->bitmapDirty = 0;
     }
-    if (p->unk_2A) {
-        if (p->unk_04 == 0) {
+    if (p->paletteDirty) {
+        if (p->subScreen == 0) {
             GX_BeginLoadBGExtPltt();
-            GX_LoadBGExtPltt(p->unk_24, 0x4000, 0x200);
+            GX_LoadBGExtPltt(p->palette, 0x4000, 0x200);
             GX_EndLoadBGExtPltt();
         } else {
             GXS_BeginLoadBGExtPltt();
-            GXS_LoadBGExtPltt(p->unk_24, 0x4000, 0x200);
+            GXS_LoadBGExtPltt(p->palette, 0x4000, 0x200);
             GXS_EndLoadBGExtPltt();
         }
-        p->unk_2A = 0;
+        p->paletteDirty = 0;
     }
-    if (p->unk_2B) {
-        if (p->unk_04 == 0) {
+    if (p->show) {
+        if (p->subScreen == 0) {
             GX_SetVisiblePlane(GX_GetVisiblePlane() | GX_PLANEMASK_BG2);
         } else {
             GXS_SetVisiblePlane(GXS_GetVisiblePlane() | GX_PLANEMASK_BG2);
         }
-        p->unk_2B = 0;
+        p->show = 0;
     }
 }
 
 // Clears the bitmap and hides the BG.
-void func_020915f4(Visual2dTileMapContextExtended* p) {
-    MI_CpuClear16(p->unk_20, 0xc000);
-    p->unk_29 = 1;
-    p->unk_28 = 1;
-    p->unk_2B = 0;
-    p->unk_2C = 1;
+// EVIDENCE: see the line above (MI_CpuClear16 of the bitmap, hide set). Was func_020915f4.
+void bitmapBgClear(Visual2dTileMapContextExtended* p) {
+    MI_CpuClear16(p->bitmap, 0xc000);
+    p->bitmapDirty = 1;
+    p->screenDirty = 1;
+    p->show = 0;
+    p->hide = 1;
 }
 
 // Draws the sprite's cell into the bitmap at pos (its pixels of colour 0 are left out), in palette pal for a 16-colour
 // cell (0..15), and takes the sprite's palette.
-void func_020913ac(Visual2dTileMapContextExtended* p, Unk_020918c4_Sprite* q, const VecFx32* pos, int pal) {
+// EVIDENCE: see the lines above (the cell's OAM entries' characters written into the bitmap). Was func_020913ac.
+void bitmapBgDrawSprite(Visual2dTileMapContextExtended* p, Unk_020918c4_Sprite* q, const VecFx32* pos, int pal) {
     u8* chr = 0;
     u32 size = 0;
     q->getCellChars(&chr, &size);
@@ -187,7 +194,7 @@ void func_020913ac(Visual2dTileMapContextExtended* p, Unk_020918c4_Sprite* q, co
                 int dx = x + ((pos->x >> FX32_SHIFT) + col);
                 int dy = y + ((pos->y >> FX32_SHIFT) + row);
                 if (dx >= 0 && dx < 256 && dy >= 0 && dy < 192) {
-                    u8* dst = p->unk_20 + (dx / 8 + (dy / 8) * 32) * 64 + ((dx & 7) + (dy & 7) * 8);
+                    u8* dst = p->bitmap + (dx / 8 + (dy / 8) * 32) * 64 + ((dx & 7) + (dy & 7) * 8);
                     int c = col / 8 + (row / 8) * (w / 8);  // the character in the cell's characters
                     if (pal >= 0 && pal < 16) {
                         c += name;
@@ -212,8 +219,8 @@ void func_020913ac(Visual2dTileMapContextExtended* p, Unk_020918c4_Sprite* q, co
                             *dst = v;
                         }
                     }
-                    p->unk_29 = 1;
-                    p->unk_2B = 1;
+                    p->bitmapDirty = 1;
+                    p->show = 1;
                 }
             }
         }
@@ -222,37 +229,40 @@ void func_020913ac(Visual2dTileMapContextExtended* p, Unk_020918c4_Sprite* q, co
         NNSG2dPaletteData* d = q->unk_20->unk_14;
         void* raw = d->pRawData;
         DC_FlushRange(raw, d->szByte);
-        MI_DmaCopy16(3, raw, p->unk_24, 0x200);
-        p->unk_2A = 1;
-        p->unk_2B = 1;
+        MI_DmaCopy16(3, raw, p->palette, 0x200);
+        p->paletteDirty = 1;
+        p->show = 1;
     }
 }
 
-void func_02091354(Visual2dTileMapContextExtended* p, int x, int y, u8 v) {
+// EVIDENCE: writes v at pixel (x, y) of the bitmap (0..255, 0..191), marking it to be copied. Was func_02091354.
+void bitmapBgSetPixel(Visual2dTileMapContextExtended* p, int x, int y, u8 v) {
     if (x < 0 || x > 255 || y < 0 || y > 191) {
         return;
     }
     int tx = x / 8;
     int ty = y / 8;
-    u8* s = p->unk_20 + tx * 64 + ty * 0x800;
+    u8* s = p->bitmap + tx * 64 + ty * 0x800;
     s += (y & 7) * 8;
     s[x & 7] = v;
-    p->unk_29 = 1;
-    p->unk_2B = 1;
+    p->bitmapDirty = 1;
+    p->show = 1;
 }
 
-void func_02091344(Visual2dTileMapContextExtended* p, u32 i, u16 v) {
-    p->unk_24[i] = v;
-    p->unk_2A = 1;
+// EVIDENCE: palette colour i = v, marking the palette to be copied. Was func_02091344.
+void bitmapBgSetColor(Visual2dTileMapContextExtended* p, u32 i, u16 v) {
+    p->palette[i] = v;
+    p->paletteDirty = 1;
 }
 
-u8 func_020912f8(Visual2dTileMapContextExtended* p, int x, int y) {
+// EVIDENCE: the bitmap's pixel at (x, y), 0 outside. Was func_020912f8.
+u8 bitmapBgGetPixel(Visual2dTileMapContextExtended* p, int x, int y) {
     if (x < 0 || x > 255 || y < 0 || y > 191) {
         return 0;
     }
     int tx = x / 8;
     int ty = y / 8;
-    u8* s = p->unk_20 + tx * 64 + ty * 0x800;
+    u8* s = p->bitmap + tx * 64 + ty * 0x800;
     s += (y & 7) * 8;
     return s[x & 7];
 }

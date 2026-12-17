@@ -74,10 +74,10 @@ struct HotSeatPanel {
     Unk_Ptr<TextNode> startText;     // EVIDENCE: "HotSeatStart". Was unk_174.
     Unk_Ptr<TextNode> timeText;      // EVIDENCE: "HotSeatTime". Was unk_178.
     Unk_Ptr<TextNode> noTriesText;   // EVIDENCE: "HotSeatNoTries". Was unk_17C.
-    Unk_0203fb84_T<Visual2dSprite> barSprites[4];     // EVIDENCE: each row's bar of 8-pixel cells (updateBar). Was unk_180.
-    Unk_0203fb84_T<Visual2dSprite> barEndSprites[4];  // EVIDENCE: the bar's last partial cell, placed after it. Was unk_190.
-    Unk_0203fb84_T<Visual2dSprite> upArrow;    // EVIDENCE: frame 3 at the top; shown when rows are above. Was unk_1A0.
-    Unk_0203fb84_T<Visual2dSprite> downArrow;  // EVIDENCE: frame 2 at the bottom; shown when rows are below. Was unk_1A4.
+    RefPtr<Visual2dSprite> barSprites[4];     // EVIDENCE: each row's bar of 8-pixel cells (updateBar). Was unk_180.
+    RefPtr<Visual2dSprite> barEndSprites[4];  // EVIDENCE: the bar's last partial cell, placed after it. Was unk_190.
+    RefPtr<Visual2dSprite> upArrow;    // EVIDENCE: frame 3 at the top; shown when rows are above. Was unk_1A0.
+    RefPtr<Visual2dSprite> downArrow;  // EVIDENCE: frame 2 at the bottom; shown when rows are below. Was unk_1A4.
     s32 timeLimit;    // EVIDENCE: setTimeLimit (HotSeatRace's time each player has). Was unk_1A8.
     s32 triesLimit;   // EVIDENCE: setTriesLimit (the tries each player has). Was unk_1AC.
     s32 playerCount;  // the players. EVIDENCE: create's count. Was unk_1B0.
@@ -154,7 +154,7 @@ HotSeatPanel::~HotSeatPanel() {
 
 void HotSeatPanel::create(s32 count) {
     UiFactory* fonts = uiFactory;
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     topTree = new Menu(layer, 0);
     bottomTree = new Menu(layer, 1);
     playerCount = count;
@@ -246,7 +246,7 @@ void HotSeatPanel::create(s32 count) {
 }
 
 void HotSeatPanel::destroy() {
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     topTree = 0;
     bottomTree = 0;
     for (int i = 0; i < 4; i++) {

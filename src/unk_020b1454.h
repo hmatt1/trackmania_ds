@@ -36,7 +36,7 @@ struct Speedometer {
 
     u8 shown;     // EVIDENCE: set by setShown; update draws only while set. Was unk_00.
     u8 created;   // EVIDENCE: set at the end of create; setShown/update test it. Was unk_01.
-    Unk_0203fb84_T<Visual2dSprite> digits[3];  // EVIDENCE: hundreds, tens, units (setCell(digit)). Was unk_04.
+    RefPtr<Visual2dSprite> digits[3];  // EVIDENCE: hundreds, tens, units (setCell(digit)). Was unk_04.
 
     Speedometer();
     ~Speedometer();
@@ -60,7 +60,7 @@ struct LapCounter {
     s32 lap;            // EVIDENCE: the lap shown (update); -1 for none (reset). Was unk_04.
     s32 lapCount;       // EVIDENCE: setLapCount's n. Was unk_08.
     fx32 separatorX;    // EVIDENCE: the x of the separator sprite; the lap's digits go left of it. Was unk_0C.
-    Unk_0203fb84_T<Visual2dSprite> digits[5];  // EVIDENCE: see the class. Was unk_10.
+    RefPtr<Visual2dSprite> digits[5];  // EVIDENCE: see the class. Was unk_10.
 
     LapCounter();
     ~LapCounter();

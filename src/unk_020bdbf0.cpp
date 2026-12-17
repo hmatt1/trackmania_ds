@@ -128,9 +128,9 @@ void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c);
 BOOL isLocked(Progression* p, s32 mode, s32 a, s32 b, s32 c);
 BOOL raceSetupHasShuffledTrackLeft(RaceSetup* p);
 void raceSetupSetRace(RaceSetup* p, s32 mode, s32 a, s32 b, s32 c, s32 d);
-void func_ov002_02115c18(RaceTrack* p);
+void raceTrackReleaseNearPieces(RaceTrack* p);
 void raceTrackSetFollowedPlayer(RaceTrack* p, s32 a);
-void func_ov002_02115bac(RaceTrack* p);
+void raceTrackResetWithHud(RaceTrack* p);
 void raceTrackRestart(RaceTrack* p, int a);
 }
 
@@ -924,7 +924,7 @@ void RaceResultScreen::startReplay() {
             playerManagerGetGhost(pl, replayGhost)->vf4(1);
             raceTrackSetFollowedPlayer(r, replayGhost + 1);
             r->unk_24A4 = 1;
-            func_ov002_02115bac(r);
+            raceTrackResetWithHud(r);
             playerManagerStartAll(pl);
             cameraManagerGetCamera(x, 1)->vf6();
             cameraManagerGetCamera(x, 2)->vf6();
@@ -950,7 +950,7 @@ void RaceResultScreen::addWinnerText(Unk_Ptr<Menu> a, BOOL draw, const char* nam
 
 RaceModeResultScreen::RaceModeResultScreen() : RaceResultScreen(0x2b) {}
 void RaceModeResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    func_ov002_02115c18(raceTrack);
+    raceTrackReleaseNearPieces(raceTrack);
     RaceSetup* s = raceSetup;
     s32 kind = s->difficulty;
     u32 i = s->trackNumber;
@@ -970,7 +970,7 @@ void RaceModeResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
 void RaceModeResultScreen::leave(int arg) {
     PlayerManager* pl = playerManager;
     RaceTrack* r = raceTrack;
-    func_ov002_02115c18(r);
+    raceTrackReleaseNearPieces(r);
     if (replayGhost < pl->unk_28) {
         playerManagerGetGhost(pl, replayGhost)->vf4(0);
     }
@@ -984,7 +984,7 @@ void RaceModeResultScreen::leave(int arg) {
             m->unk_14 = (CarRecording*)0;
         }
         recordingManager->func_0209d5dc();
-        func_ov002_02115bac(r);
+        raceTrackResetWithHud(r);
         raceTrackRestart(r, 1);
         break;
     case 1: {
@@ -1008,7 +1008,7 @@ void RaceModeResultScreen::leave(int arg) {
         playerManagerGetLocalPlayer(pl)->vf4(0);
         r->unk_24A4 = 2;
         raceTrackSetFollowedPlayer(r, replayGhost + 1);
-        func_ov002_02115bac(r);
+        raceTrackResetWithHud(r);
         replayChosen = 1;
         break;
     case 5:
@@ -1034,7 +1034,7 @@ PuzzleResultScreen::PuzzleResultScreen() : RaceResultScreen(0x2c) {
     unk_18 = 1;
 }
 void PuzzleResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    func_ov002_02115c18(raceTrack);
+    raceTrackReleaseNearPieces(raceTrack);
     recordingManager->func_0209d690(1, 0);
     RaceSetup* s = raceSetup;
     s32 kind = s->difficulty;
@@ -1096,7 +1096,7 @@ void PuzzleResultScreen::leave(int arg) {
         playerManagerGetLocalPlayer(pl)->vf4(0);
         r2->unk_24A4 = 2;
         raceTrackSetFollowedPlayer(r2, replayGhost + 1);
-        func_ov002_02115bac(r2);
+        raceTrackResetWithHud(r2);
         replayChosen = 1;
         break;
     }
@@ -1110,7 +1110,7 @@ EditorTestResultScreen::EditorTestResultScreen() : RaceResultScreen(0x2d) {
     unk_1B = 1;
 }
 void EditorTestResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    func_ov002_02115c18(raceTrack);
+    raceTrackReleaseNearPieces(raceTrack);
     p->unk_08 = 0;
 }
 
@@ -1122,7 +1122,7 @@ void EditorTestResultScreen::onConfirmNoItem() {
 
 PlatformResultScreen::PlatformResultScreen() : RaceResultScreen(0x2e) {}
 void PlatformResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    func_ov002_02115c18(raceTrack);
+    raceTrackReleaseNearPieces(raceTrack);
     RaceSetup* s = raceSetup;
     s32 kind = s->difficulty;
     u32 i = s->trackNumber;
@@ -1149,7 +1149,7 @@ void PlatformResultScreen::leave(int arg) {
     raceTrackSetFollowedPlayer(r, 0);
     switch (selected) {
     case 0:
-        func_ov002_02115bac(r);
+        raceTrackResetWithHud(r);
         raceTrackRestart(r, 1);
         break;
     case 1: {
@@ -1171,7 +1171,7 @@ void PlatformResultScreen::leave(int arg) {
         playerManagerGetGhost(pl, replayGhost)->vf4(1);
         r->unk_24A4 = 2;
         raceTrackSetFollowedPlayer(r, replayGhost + 1);
-        func_ov002_02115bac(r);
+        raceTrackResetWithHud(r);
         replayChosen = 1;
         break;
     }
@@ -1182,7 +1182,7 @@ void PlatformResultScreen::leave(int arg) {
 
 QuickRaceResultScreen::QuickRaceResultScreen() : RaceResultScreen(0x2f) {}
 void QuickRaceResultScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
-    func_ov002_02115c18(raceTrack);
+    raceTrackReleaseNearPieces(raceTrack);
     items->push_back(MenuItem("RetryButton", 89, 2, 0));
     if (raceSetupHasShuffledTrackLeft(raceSetup)) {
         items->push_back(MenuItem("NextRaceButton", 89, 2, 1));
@@ -1216,7 +1216,7 @@ void QuickRaceResultScreen::leave(int arg) {
             m->unk_14 = (CarRecording*)0;
         }
         recordingManager->func_0209d5dc();
-        func_ov002_02115bac(r);
+        raceTrackResetWithHud(r);
         raceTrackRestart(r, 1);
         break;
     case 1:
@@ -1231,7 +1231,7 @@ void QuickRaceResultScreen::leave(int arg) {
         playerManagerGetGhost(pl, replayGhost)->vf4(1);
         r->unk_24A4 = 2;
         raceTrackSetFollowedPlayer(r, replayGhost + 1);
-        func_ov002_02115bac(r);
+        raceTrackResetWithHud(r);
         replayChosen = 1;
         break;
     }

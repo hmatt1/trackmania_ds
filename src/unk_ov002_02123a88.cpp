@@ -67,7 +67,7 @@ struct Unk_0209d25c_94 : virtual Unk_020065f0 {
 
 // An element of overlay 2's 0x0212e598 list; its counted getter is main's (src/unk_020986dc.cpp).
 struct Unk_0209d25c_e598Elem {
-    Unk_0203fb84_T<Unk_0209d25c_94> func_0209d150();
+    RefPtr<Unk_0209d25c_94> func_0209d150();
 };
 
 // The race's RetriesPanel at 0x264 (src/unk_020b7f00.h); only the function called here.
@@ -91,7 +91,7 @@ void func_020a76c8(Unk_020a79ac* p);
 void func_ov002_02108b28(Unk_0209d25c_e598Elem* e);
 Unk_0209d25c_e598Elem* raceTrackGetStart(RaceTrack* p);
 void raceTrackSetPieces(RaceTrack* p, EditorGrid* grid, int a);
-BOOL func_ov002_0211584c(RaceTrack* p, VecFx32* pos);
+BOOL raceTrackSetCurrentPieceAt(RaceTrack* p, VecFx32* pos);
 void carAudioFadeOut(CarAudio* p, int a);
 void raceHudSetGhostChoice(RaceHud* p, int a);
 void raceHudHideBottom(RaceHud* p);
@@ -140,7 +140,7 @@ void EditorTestDrive::restart(BOOL arg) {
         pos.y = startPos.y;
         pos.z = startPos.z;
         for (; pos.y >= 0; pos.y -= 0x8000) {
-            if (func_ov002_0211584c(raceTrack, &pos)) {
+            if (raceTrackSetCurrentPieceAt(raceTrack, &pos)) {
                 CollisionSegment seg;
                 seg.start.x = pos.x;
                 seg.start.y = pos.y + 0x4000;

@@ -1,6 +1,6 @@
-// Unk_020fc150, the texture manager (the singleton data_020fc150, made on first use): it places the models' textures
+// TextureManager, the texture manager (the singleton textureManager, made on first use): it places the models' textures
 // and palettes in texture and palette VRAM (NitroSystem's default VRAM functions), counts the bytes used (unk_00
-// textures, unk_04 4x4 textures, unk_08 palettes) and queues their loads, which the ITCM function func_01ffc744 does
+// textures, unk_04 4x4 textures, unk_08 palettes) and queues their loads, which the ITCM function loadQueuedTextures does
 // during the vertical blank. src/unk_02078434.cpp has its functions.
 #ifndef UNK_020FC150_H
 #define UNK_020FC150_H
@@ -16,7 +16,9 @@ struct NNSG3dResName;
 
 // A queued load (0x18 bytes): the texture and the model whose file has its data (0: unk_08/unk_0C point at it),
 // the palette's VRAM address (in 8-byte units) and size, and whether it is still to load.
-struct Unk_020fc150_Load {
+// EVIDENCE: what createTexture queues and loadQueuedTextures loads into VRAM (GX_LoadTex, GX_LoadTexPltt) and
+//   clears unk_14 of. Was Unk_020fc150_Load.
+struct TextureLoad {
     Texture* unk_00;
     Model* unk_04;
     void* unk_08;
@@ -25,38 +27,59 @@ struct Unk_020fc150_Load {
     u16 unk_12;
     u8 unk_14;
 
-    Unk_020fc150_Load() : unk_00(0), unk_04(0), unk_08(0), unk_0C(0), unk_14(0) {}
+    TextureLoad() : unk_00(0), unk_04(0), unk_08(0), unk_0C(0), unk_14(0) {}
 };
 
-struct Unk_020fc150 {
+// EVIDENCE: makes the models' Texture objects (pool "dsTexture"), allocates and frees their texture and palette VRAM
+//   (NNS_GfdDefaultFuncAllocTexVram, ...) and queues their loads; Model binds its textures through it. Was
+//   Unk_020fc150.
+struct TextureManager {
     s32 unk_00;
     s32 unk_04;
     s32 unk_08;
-    std::vector<Unk_020fc150_Load> unk_0C;  // the load queue
+    std::vector<TextureLoad> unk_0C;  // the load queue
     std::vector<u32> unk_18;                // 0x60 slots: the textures made (Texture*)
     std::vector<u32> unk_24;                // the registered models (Model*)
 
-    Unk_020fc150();
-    void func_02078434();
-    void func_02078450(u32 key);
-    u32 func_02078464(u32 size);
-    u32 func_0207847c(void* tex, const char* name, int fmt);
-    void func_02078528(Model* o, std::vector<Unk_0203fb84_T<Texture> >* v);
-    Texture* func_02078664(Model* o, const NNSG3dResName* name);
-    void func_02078748(Model* o);
-    void func_0207880c(Texture* t);
-    Texture* func_020788a4(Model* o, void* tex, int i);
+    TextureManager();
+    // EVIDENCE: OS_WaitVBlankIntr and loadQueuedTextures until the load queue is empty. Was func_02078434.
+    void waitForLoads();
+    // EVIDENCE: NNS_GfdDefaultFuncFreePlttVram(key). Was func_02078450.
+    void freePaletteVram(u32 key);
+    // EVIDENCE: NNS_GfdDefaultFuncAllocPlttVram(size, 0, 1). Was func_02078464.
+    u32 allocPaletteVram(u32 size);
+    // EVIDENCE: the byte size of the palette `name` in the texture data (by format, else up to the next palette). Was
+    //   func_0207847c.
+    u32 getPaletteSize(void* tex, const char* name, int fmt);
+    // EVIDENCE: adds the model to unk_24 (the models findTexture searches) and, in one mode, makes all its textures
+    //   into v; Model::load calls it. Was func_02078528.
+    void registerModel(Model* o, std::vector<RefPtr<Texture> >* v);
+    // EVIDENCE: the texture named name: made from a registered model's texture data, or one already made. Was
+    //   func_02078664.
+    Texture* findTexture(Model* o, const NNSG3dResName* name);
+    // EVIDENCE: drops the model's queued loads and removes it from unk_24; Model's destructor calls it. Was
+    //   func_02078748.
+    void unregisterModel(Model* o);
+    // EVIDENCE: Texture's destructor calls it: gives back its VRAM, its slot and its queued load. Was func_0207880c.
+    void freeTexture(Texture* t);
+    // EVIDENCE: a new Texture for entry i of the texture data (or the one of that name already made): VRAM allocated,
+    //   its load queued. Was func_020788a4.
+    Texture* createTexture(Model* o, void* tex, int i);
 };
 
-extern "C" Unk_020fc150* data_020fc150;
+// EVIDENCE: the one TextureManager (getTextureManager makes it). Was data_020fc150.
+extern "C" TextureManager* textureManager;
 
-static inline Unk_020fc150* getUnk_020fc150() {
-    if (data_020fc150 == 0) {
-        data_020fc150 = new Unk_020fc150();
+// EVIDENCE: textureManager, made on first use. Was getUnk_020fc150.
+static inline TextureManager* getTextureManager() {
+    if (textureManager == 0) {
+        textureManager = new TextureManager();
     }
-    return data_020fc150;
+    return textureManager;
 }
 
-extern "C" void func_01ffc744(Unk_020fc150* p);
+// EVIDENCE: in VCount 180..240, GX_LoadTex/GX_LoadTexPltt of the queued loads (up to 0xabe0 bytes a frame); the
+//   graphics manager calls it each frame (ITCM). Was func_01ffc744.
+extern "C" void loadQueuedTextures(TextureManager* p);
 
 #endif

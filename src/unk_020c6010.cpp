@@ -68,7 +68,7 @@ struct NetworkPanel {
     Unk_Ptr<TextNode> retiredText;    // EVIDENCE: "NetRetired". Was unk_1C0.
     Unk_Ptr<TextNode> waitText;       // EVIDENCE: "NetRaceWait" / "NetRaceWaitRetry". Was unk_1C4.
     Unk_Ptr<TextNode> completeText;   // EVIDENCE: "NetRaceComplete". Was unk_1C8.
-    Unk_0203fb84_T<Visual2dSprite> countdownDigits[2];  // EVIDENCE: the tens and units setEndCountdown sets. Was unk_1CC.
+    RefPtr<Visual2dSprite> countdownDigits[2];  // EVIDENCE: the tens and units setEndCountdown sets. Was unk_1CC.
     s32 playerCount;            // EVIDENCE: create's count; every loop's bound. Was unk_1D4.
     s32 bestTimes[4];           // EVIDENCE: getBestTime / setBestTime. Was unk_1D8.
     u8 unk_1E8[0x10];
@@ -144,7 +144,7 @@ void NetworkPanel::create(s32 count, u8 points, s32 limit) {
     fx32 step;
     UiFactory* fonts;
     fonts = Unk_020c6010_fonts();
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     topTree = new Menu(layer, 0);
     bottomTree = new Menu(layer, 1);
     shown = 1;
@@ -215,7 +215,7 @@ void NetworkPanel::create(s32 count, u8 points, s32 limit) {
 }
 
 void NetworkPanel::destroy() {
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     topTree = 0;
     bottomTree = 0;
     for (int i = 0; i < 4; i++) {

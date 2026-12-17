@@ -79,8 +79,8 @@ BOOL SpriteAnimBank::load(const char* name) {
     return TRUE;
 }
 
-Unk_0203fb84_T<Resource<SpriteNames> > SpriteAnimTable::create(const NameId<SpriteNames>& k, BOOL) {
-    Unk_0203fb84_T<SpriteAnimBank> p = new SpriteAnimBank();
+RefPtr<Resource<SpriteNames> > SpriteAnimTable::create(const NameId<SpriteNames>& k, BOOL) {
+    RefPtr<SpriteAnimBank> p = new SpriteAnimBank();
     BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {

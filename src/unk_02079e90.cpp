@@ -79,8 +79,8 @@ BOOL SpriteCharacters::load(const char* name) {
     return TRUE;
 }
 
-Unk_0203fb84_T<Resource<SpriteNames> > SpriteCharTable::create(const NameId<SpriteNames>& k, BOOL) {
-    Unk_0203fb84_T<SpriteCharacters> p = new SpriteCharacters();
+RefPtr<Resource<SpriteNames> > SpriteCharTable::create(const NameId<SpriteNames>& k, BOOL) {
+    RefPtr<SpriteCharacters> p = new SpriteCharacters();
     BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {

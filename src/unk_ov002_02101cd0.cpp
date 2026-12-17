@@ -159,12 +159,12 @@ void setNodeSpriteCell(NodeSprite* g, u8 cell);
 const char* raceSetupGetDifficultyName(RaceSetup* m);
 const char* raceSetupGetEnvironmentShortName(RaceSetup* m);
 u8 isBlockLocked(Progression* p, s32 a, u32 id);
-// REVISIT: Menu::findNode returns Unk_0203fb84_T<MenuNode> (whose release() caches ptr before refCount--),
+// REVISIT: Menu::findNode returns RefPtr<MenuNode> (whose release() caches ptr before refCount--),
 // whereas src/unk_0208a960.h declares it returning Unk_Ptr<MenuNode> (which reloads ptr from the stack in Thumb).
-Unk_0203fb84_T<MenuNode> _ZN4Menu8findNodeEm(Menu* self, u32 id);
+RefPtr<MenuNode> _ZN4Menu8findNodeEm(Menu* self, u32 id);
 
 BOOL editorGridIsFull(EditorGrid* g);
-Unk_0203fb84_T<Layer> _ZN11Application8getLayerEl(Application* self, s32 idx);
+RefPtr<Layer> _ZN11Application8getLayerEl(Application* self, s32 idx);
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign, fx32 width);
 MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeSilentButton(UiFactory* m, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
@@ -238,10 +238,10 @@ static inline fx32 Unk_ov002_02101cd0_FX(int v) {
 //   Unk_ov002_0212e240.
 struct EditorUi {
     TrackEditor* editor;  // EVIDENCE: TrackEditor::enter sets it to `this`; the buttons call its methods. Was unk_000.
-    Unk_0203fb84_T<Layer> layer;  // EVIDENCE: the Layer the menus and backgrounds go on. Was unk_004.
+    RefPtr<Layer> layer;  // EVIDENCE: the Layer the menus and backgrounds go on. Was unk_004.
     Unk_Ptr<Menu> touchMenu;  // EVIDENCE: Menu(layer, 0) holding every button; update() gives the button id. Was unk_008.
     Unk_Ptr<Menu> topMenu;    // EVIDENCE: Menu(layer, 1) holding the help texts and icons. Was unk_00C.
-    Unk_0203fb84_T<Visual2dMap> bottomBg;  // EVIDENCE: "editor/screen/EditorBottomBG". Was unk_010.
+    RefPtr<Visual2dMap> bottomBg;  // EVIDENCE: "editor/screen/EditorBottomBG". Was unk_010.
     s32 deleteButtonId;  // EVIDENCE: button id 8 (mode 2, "HelpDeleteTitle"), editorUiShowMode. Was unk_014.
     s32 drawButtonId;    // EVIDENCE: button id 7 (mode 0, "HelpFreedrawTitle"), editorUiShowMode. Was unk_018.
     s32 selectButtonId;  // EVIDENCE: button id 9 (mode 3, "HelpSelectTitle"), editorUiShowMode. Was unk_01C.
@@ -256,7 +256,7 @@ struct EditorUi {
     u8 controlScheme;    // EVIDENCE: the row of Unk_0209d25c_keys and of the help icons; from the profile's unk_0C. Was unk_03C.
     u8 pieceMoveButtonsShown;  // EVIDENCE: editorUiShowPieceMoveButtons. Was unk_03D, then cameraButtonsShown.
     u8 unk_03E[2];
-    Unk_0203fb84_T<Visual2dMap> topBg;  // EVIDENCE: "editor/screen/ContextSensitiveTopBG". Was unk_040.
+    RefPtr<Visual2dMap> topBg;  // EVIDENCE: "editor/screen/ContextSensitiveTopBG". Was unk_040.
     Unk_Ptr<MenuNode> helpIcons[7];      // EVIDENCE: editorUiSetHelpIcon(idx >= 0). Was unk_044.
     TextNode* helpTitle;                 // EVIDENCE: editorUiShowHelp sets "Help...Title". Was unk_060.
     Unk_Ptr<MenuNode> helpTitleIcon;     // EVIDENCE: editorUiSetHelpIcon(-1). Was unk_064.
@@ -1194,7 +1194,7 @@ extern "C" void editorUiShowMode(EditorUi* p, s32 mode) {
 // EVIDENCE: enables or greys out the undo button (undoButtonId); editorGridPushUndo enables it, editorGridUndo
 //   disables it when the stack is empty. Was func_ov002_021036ec.
 extern "C" void editorUiEnableUndo(EditorUi* p, u8 a) {
-    Unk_0203fb84_T<MenuNode> n = _ZN4Menu8findNodeEm(p->touchMenu.ptr, p->undoButtonId);
+    RefPtr<MenuNode> n = _ZN4Menu8findNodeEm(p->touchMenu.ptr, p->undoButtonId);
     if (a != 0) {
         n.ptr->showIdleCells();
         n.ptr->inputEnabled = a;
@@ -1207,7 +1207,7 @@ extern "C" void editorUiEnableUndo(EditorUi* p, u8 a) {
 // EVIDENCE: enables or greys out the redo button (redoButtonId), as editorUiEnableUndo for the redo stack. Was
 //   func_ov002_0210369c.
 extern "C" void editorUiEnableRedo(EditorUi* p, u8 a) {
-    Unk_0203fb84_T<MenuNode> n = _ZN4Menu8findNodeEm(p->touchMenu.ptr, p->redoButtonId);
+    RefPtr<MenuNode> n = _ZN4Menu8findNodeEm(p->touchMenu.ptr, p->redoButtonId);
     if (a != 0) {
         n.ptr->showIdleCells();
         n.ptr->inputEnabled = a;
@@ -1495,7 +1495,7 @@ extern "C" void editorUiOpenFolder(EditorUi* p, const NameId<Unk_020e54cc>& name
     }
     p->currentFolder = found;
     {
-        Unk_0203fb84_T<MenuNode> n = _ZN4Menu8findNodeEm(p->touchMenu.ptr, p->upButtonId);
+        RefPtr<MenuNode> n = _ZN4Menu8findNodeEm(p->touchMenu.ptr, p->upButtonId);
         if (p->currentFolder->parent == NameId<Unk_020e54cc>((const char*)0)) {
             n.ptr->func_0208bd00();
             n.ptr->inputEnabled = 0;

@@ -24,8 +24,8 @@ struct ShopSkinListScreen : ShopListScreen {
     s32 unk_E8;                            // the car (0..2): its name in unk_108, its camera in the .rodata table
     s32 unk_EC;                            // the skin shown (the item's number + 6)
     u32 unk_F0;                            // the graphics manager's vf3 before vf3, given back by vf5
-    Unk_0203fb84_T<Visual3d> unk_F4;     // the skin's model
-    Unk_0203fb84_T<Layer> unk_F8;   // the layer it is on
+    RefPtr<Visual3d> unk_F4;     // the skin's model
+    RefPtr<Layer> unk_F8;   // the layer it is on
     std::string unk_FC;                    // its path
     std::vector<Unk_020069b8> unk_108;     // the cars' names (raceSetup's)
     Unk_020069b8 unk_114;                  // the car asked for

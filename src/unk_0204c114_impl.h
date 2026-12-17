@@ -86,7 +86,7 @@ inline ResourceHandle<T>::ResourceHandle() {}
 
 // A new user of the entry k (addUser counts it and loads the object on the first), then its object.
 template <class T>
-inline ResourceHandle<T>::ResourceHandle(const typename Table::Key& k, bool flag, const Unk_0203fb84_T<Obj>& o) {
+inline ResourceHandle<T>::ResourceHandle(const typename Table::Key& k, bool flag, const RefPtr<Obj>& o) {
     Table::Single::getInstance()->addUser(k, flag);
     p = o;
 }

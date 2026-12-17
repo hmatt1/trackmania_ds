@@ -30,8 +30,8 @@ void func_020baafc(Visual2dMap* e, const Visual2dMap::H& h);
 // EVIDENCE: one screen's part of the BackgroundFader: the background shown, the one fading in, the fade left and its
 //   step, and its two BG layers. Was Unk_027e0bfc_Bg.
 struct BackgroundFaderScreen {
-    Unk_0203fb84_T<Visual2dMap> shown;  // shown  // EVIDENCE: the background shown. Was unk_00.
-    Unk_0203fb84_T<Visual2dMap> incoming;  // fading in  // EVIDENCE: the one fading in. Was unk_04.
+    RefPtr<Visual2dMap> shown;  // shown  // EVIDENCE: the background shown. Was unk_00.
+    RefPtr<Visual2dMap> incoming;  // fading in  // EVIDENCE: the one fading in. Was unk_04.
     fx32 fadeLeft;                          // the fade left (100 at the start)  // EVIDENCE: 100 at the start of a fade, down to 0. Was unk_08.
     fx32 fadeStep;                          // its step a frame  // EVIDENCE: 100 / frames. Was unk_0C.
     u32 bgLayerA;                           // the BG layers the two use  // EVIDENCE: 2 main, 6 sub (the constructor). Was unk_10.
@@ -103,7 +103,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2
         return;
     }
     o->unk_34 = mode;
-    Unk_0203fb84_T<Layer> l = application->getLayer(0);
+    RefPtr<Layer> l = application->getLayer(0);
     if (bg->shown.ptr != 0) {
         l->func_02057a10(bg->shown);
     }
@@ -136,7 +136,7 @@ void showBackground(BackgroundFader* o, BackgroundFaderScreen* bg, const Visual2
 
 // EVIDENCE: takes a screen's two backgrounds off the layer. Was func_ov003_021159f8.
 void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg) {
-    Unk_0203fb84_T<Layer> l = application->getLayer(0);
+    RefPtr<Layer> l = application->getLayer(0);
     if (bg->shown.ptr != 0) {
         l->func_02057a10(bg->shown);
     }

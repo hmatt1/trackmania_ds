@@ -41,8 +41,8 @@ struct MenuItemNodes;  // the second vector's element (src/unk_020bb914.h)
     u8 unk_7C;                                                                                                       \
     Unk_Ptr<Menu> unk_80;                                                                                    \
     Unk_Ptr<Menu> unk_84;                                                                                    \
-    Unk_0203fb84_T<Visual2dMap> unk_88;                                                                             \
-    Unk_0203fb84_T<Visual2dMap> unk_8C;                                                                             \
+    RefPtr<Visual2dMap> unk_88;                                                                             \
+    RefPtr<Visual2dMap> unk_8C;                                                                             \
     u32 unk_90;                                                                                                      \
     u32 unk_94;                                                                                                      \
     u8 unk_98;                                                                                                       \
@@ -51,7 +51,7 @@ struct MenuItemNodes;  // the second vector's element (src/unk_020bb914.h)
     u8 unk_A4;                                                                                                       \
     s32 unk_A8;                                                                                                      \
     s32 unk_AC;                                                                                                      \
-    Unk_0203fb84_T<Layer> unk_B0;                                                                             \
+    RefPtr<Layer> unk_B0;                                                                             \
                                                                                                                      \
     void freeBackgrounds();                                                                                            \
     void makeBackgrounds(int side);                                                                                    \
@@ -264,7 +264,7 @@ void MenuScreen::makeBackgrounds(int side) {
 
 // EVIDENCE: freeBackgrounds: takes the two BG elements out of the layer. Was func_020ba7d4.
 void MenuScreen::freeBackgrounds() {
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     if (unk_88.ptr != 0) {
         layer.ptr->func_02057a10(unk_88.ptr);
     }
@@ -717,8 +717,8 @@ void MenuScreen::func_020b8c88(MenuItemNodes* r, u32 i) {
             makeEntryNode(m, e->unk_3C, Unk_Vec2(e->unk_40.x - r->unk_00.ptr->getPos().x, e->unk_40.y)));
     }
     if (e->unk_18) {
-        // REVISIT: released as Unk_0203fb84_T does (no reload), not as Unk_Ptr.
-        Unk_0203fb84_T<TextNode> t =
+        // REVISIT: released as RefPtr does (no reload), not as Unk_Ptr.
+        RefPtr<TextNode> t =
             makeText(uiFactory, e->unk_19, e->unk_28.x - x0, half + e->unk_28.y, 1, 0, 1, 0x100000);
         if (e->unk_04 == 152 || e->unk_04 == 149) {
             t.ptr->setPaletteOffset(1);

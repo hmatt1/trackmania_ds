@@ -21,8 +21,8 @@ struct ShopBlockListScreen : ShopListScreen {
     s32 unk_E8;
     s32 unk_EC;
     u32 unk_F0;
-    Unk_0203fb84_T<Visual3d> unk_F4;
-    Unk_0203fb84_T<Layer> unk_F8;
+    RefPtr<Visual3d> unk_F4;
+    RefPtr<Layer> unk_F8;
     std::map<int, std::string> unk_FC;
     u8 unk_108;
     u8 unk_109;

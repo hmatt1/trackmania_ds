@@ -19,7 +19,7 @@ struct Unk_02077d68 {
     ~Unk_02077d68();
     u16* unk_00;
     u32* unk_04;
-    std::vector<Unk_0203fb84_T<MapCharacters> > unk_08;
+    std::vector<RefPtr<MapCharacters> > unk_08;
     u16* unk_14;
     u16 unk_18;
     u32 unk_1C;

@@ -35,9 +35,9 @@ Unk_020e4cfc data_020e4cfc = {"HUD/Cell/SplitTimeSprites", "HUD/Cell/HUD_UI_pale
 struct SplitTimeDisplay {
     typedef NameId<SpriteNames> H;
 
-    Unk_0203fb84_T<Visual2dSprite> sprites[9];  // EVIDENCE: the sign, digits and separators (see above). Was unk_00.
-    Unk_0203fb84_T<Visual> unk_24;
-    Unk_0203fb84_T<Layer> currentLayer;  // the layer the sprites are in. EVIDENCE: set by createSprites / setLayer. Was unk_28.
+    RefPtr<Visual2dSprite> sprites[9];  // EVIDENCE: the sign, digits and separators (see above). Was unk_00.
+    RefPtr<Visual> unk_24;
+    RefPtr<Layer> currentLayer;  // the layer the sprites are in. EVIDENCE: set by createSprites / setLayer. Was unk_28.
     fx32 timeValue;      // the time shown. EVIDENCE: setTime; redraw draws it. Was unk_2C.
     u8 unk_30;
     s32 digitFrame;      // the digits' first frame. EVIDENCE: redraw adds the digit to it. Was unk_34.
@@ -56,7 +56,7 @@ struct SplitTimeDisplay {
     void createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 f);  // EVIDENCE: makes the nine sprites at
                                                                                //   pos (RaceHud::load). Was func_020ce538.
     void removeSprites();       // EVIDENCE: takes them out of currentLayer (RaceHud::unload). Was func_020ce434.
-    void setLayer(const Unk_0203fb84_T<Layer>& layer);  // EVIDENCE: moves the sprites to layer. Was func_020ce38c.
+    void setLayer(const RefPtr<Layer>& layer);  // EVIDENCE: moves the sprites to layer. Was func_020ce38c.
     void reset();               // EVIDENCE: the first frames back, timeValue = resetTime (raceHudReset). Was func_020ce338.
     void setShown(u8 v);        // EVIDENCE: shows or hides the sprites. Was func_020ce2fc.
     static void getSize(Unk_Vec2* pos);  // EVIDENCE: (80, 11); RaceHud::load centres the two with its x. Was func_020ce2e8.
@@ -81,19 +81,19 @@ SplitTimeDisplay::SplitTimeDisplay()
 
 SplitTimeDisplay::~SplitTimeDisplay() {
     if (currentLayer.ptr != 0) {
-        setLayer(Unk_0203fb84_T<Layer>((Layer*)0));
+        setLayer(RefPtr<Layer>((Layer*)0));
     }
 }
 
 void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 f) {
     int flag = b ? 1 : 0;
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     fx32 x = pos.x;
     fx32 y = pos.y;
     H palette(data_020e4cf4);
     H cell(data_020e4cf8);
     for (int i = 0; i < 9; i++) {
-        Unk_0203fb84_T<Visual2dSprite> s = new (spritePool) Visual2dSprite();
+        RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite();
         sprites[i] = s;
         s->setCellsName(cell);
         s->setCharsName(cell);
@@ -137,7 +137,7 @@ void SplitTimeDisplay::removeSprites() {
     unk_41 = 0;
 }
 
-void SplitTimeDisplay::setLayer(const Unk_0203fb84_T<Layer>& layer) {
+void SplitTimeDisplay::setLayer(const RefPtr<Layer>& layer) {
     if (currentLayer.ptr == layer.ptr) {
         return;
     }

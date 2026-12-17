@@ -84,8 +84,8 @@ BOOL SpriteCellBank::load(const char* name) {
     return TRUE;
 }
 
-Unk_0203fb84_T<Resource<SpriteNames> > SpriteCellTable::create(const NameId<SpriteNames>& k, BOOL) {
-    Unk_0203fb84_T<SpriteCellBank> p = new SpriteCellBank();
+RefPtr<Resource<SpriteNames> > SpriteCellTable::create(const NameId<SpriteNames>& k, BOOL) {
+    RefPtr<SpriteCellBank> p = new SpriteCellBank();
     BOOL ok = p->load(const_cast<NameId<SpriteNames>&>(k).c_str());
     p->unk_10 = 0;
     if (ok) {

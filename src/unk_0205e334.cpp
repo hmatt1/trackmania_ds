@@ -138,7 +138,7 @@ BOOL CollisionWorld::collideShapes(CollisionShape* a, CollisionShape* b, Collisi
 BOOL CollisionWorld::castSegment(const CollisionSegment* seg, std::vector<CollisionHit>* hits, u32 mask, u32 exclude) {
     u32 n = shapes.size();
     if (n != 0) {
-        Unk_0203fb84_T<CollisionShape>* p = &shapes[0];
+        RefPtr<CollisionShape>* p = &shapes[0];
         BOOL ret = FALSE;
         CollisionHit h;
         CollisionHit* ph = hits != 0 ? &h : 0;
@@ -228,7 +228,7 @@ BOOL CollisionWorld::castQueuedSegments() {
     u32 n = queuedSegments.size();
     u32 m = shapes.size();
     if (m != 0 && n != 0) {
-        Unk_0203fb84_T<CollisionShape>* p = &shapes[0];
+        RefPtr<CollisionShape>* p = &shapes[0];
         CollisionHit h;
         for (int i = m - 1; i >= 0; i--) {
             CollisionShape* s = p[i].ptr;
@@ -259,7 +259,7 @@ BOOL CollisionWorld::castQueuedSegments() {
 BOOL CollisionWorld::collideShape(CollisionShape* s, CollisionHit* hit, u32 mask, u32 exclude) {
     u32 n = shapes.size();
     if (n != 0) {
-    Unk_0203fb84_T<CollisionShape>* p = &shapes[0];
+    RefPtr<CollisionShape>* p = &shapes[0];
     BOOL ret = FALSE;
     u32 t = s->type;
     u32 i;
@@ -296,7 +296,7 @@ void CollisionWorld::removeShape(CollisionShape* s) {
     if (n == 0) {
         return;
     }
-    Unk_0203fb84_T<CollisionShape>* p = &shapes[0];
+    RefPtr<CollisionShape>* p = &shapes[0];
     for (u32 i = 0; i < n; i++) {
         if (p[i].ptr == s) {
             u32 last = n - 1;

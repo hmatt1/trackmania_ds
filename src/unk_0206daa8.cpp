@@ -28,7 +28,7 @@ typedef ResourceTable<CollisionMeshTable> CollisionMeshResourceTable;
 inline u32 shapeMaterialsSize(const std::vector<ShapeMaterial>& v) { return v.size(); }
 inline void shapeMaterialsResize(std::vector<ShapeMaterial>& v, u32 n) { v.resize(n); }
 inline ShapeMaterial& shapeMaterialsAt(std::vector<ShapeMaterial>& v, u32 i) { return v[i]; }
-inline Unk_0203fb84_T<CollisionShape>& setShapeMaterialProperties(Unk_0203fb84_T<CollisionShape>& r, CollisionShape* p) {
+inline RefPtr<CollisionShape>& setShapeMaterialProperties(RefPtr<CollisionShape>& r, CollisionShape* p) {
     return r = p;
 }
 
@@ -40,7 +40,7 @@ inline Unk_0203fb84_T<CollisionShape>& setShapeMaterialProperties(Unk_0203fb84_T
 // read into a local first (or the parameter a shape pointer), the material's address and the table's pointer take
 // each other's registers (r7/r8).
 // REVISIT: the parameter as MaterialProperties* and the cast in the body follow the entry's guessed counted-pointer type
-// (src/unk_0205d438.h): with the entry's pointer as Unk_0203fb84_T<MaterialProperties> the cast would go.
+// (src/unk_0205d438.h): with the entry's pointer as RefPtr<MaterialProperties> the cast would go.
 static inline void addShapeMaterial(CollisionShape* s, const Unk_02069814_Id& id, MaterialProperties* p) {
     u32 n = shapeMaterialsSize(s->materials);
     shapeMaterialsResize(s->materials, n + 1);

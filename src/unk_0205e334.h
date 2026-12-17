@@ -112,7 +112,7 @@ public:
 //   updateContacts casts them (castQueuedSegments). Was Unk_020deacc.
 class CollisionWorld : public CollisionWorldBase {
 public:
-    std::vector<Unk_0203fb84_T<CollisionShape> > shapes;  // EVIDENCE: addShape pushes, removeShape erases. Was unk_04.
+    std::vector<RefPtr<CollisionShape> > shapes;  // EVIDENCE: addShape pushes, removeShape erases. Was unk_04.
     // EVIDENCE: the segments of this frame: queueSegment adds, castQueuedSegments tests and empties. Was unk_10.
     std::vector<QueuedSegment> queuedSegments;
     u32 queryMask;  // EVIDENCE: setQueryMasks' mask: a shape is tested when its mask has one of these bits. Was unk_1C.

@@ -79,7 +79,7 @@ void ScrollingTextScreen::enter(int arg) {
     g->clearBitmap(1);
     {
         UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x1c);
-        Unk_0203fb84_T<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 1, e->idleCell);
+        RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 1, e->idleCell);
         s->screen = 1;
         s->unk_10 = 1;
         // REVISIT: vf60's second parameter is a u32 in src/unk_02046e5c.h; here it is a position.
@@ -87,14 +87,14 @@ void ScrollingTextScreen::enter(int arg) {
     }
     {
         UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x1d);
-        Unk_0203fb84_T<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 1, e->idleCell);
+        RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 1, e->idleCell);
         s->screen = 1;
         s->unk_10 = 1;
         g->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, 0), -1);
     }
     {
         UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x19);
-        Unk_0203fb84_T<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 0, e->idleCell);
+        RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 0, e->idleCell);
         s->screen = 1;
         s->unk_10 = 1;
         g->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
@@ -175,7 +175,7 @@ void ScrollingTextScreen::updateScreen(int arg) {
         }
         if (key == 1001) {
             UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x19);
-            Unk_0203fb84_T<Visual2dSprite> s =
+            RefPtr<Visual2dSprite> s =
                 new (spritePool) Visual2dSprite(e->cellsName, Unk_H(spriteCells()), 1, 0, e->pressedCell);
             s->screen = 1;
             s->unk_10 = 1;
@@ -211,7 +211,7 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     p->size.x = (fx32)(0.5 + e->width * FX32_ONE);
     p->size.y = h;
     b.ptr->addNode(n);
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     unk_70 = new (mapPool) Visual2dMap(Visual2dMap::H(topBackground()));
     unk_70->unk_34 = 3;
     layer->func_02057ba4(unk_70);
@@ -224,7 +224,7 @@ void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 void ScrollingTextScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     if (unk_6C.ptr != 0) {
         layer->func_02057a10(unk_6C);
     }

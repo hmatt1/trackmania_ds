@@ -35,7 +35,7 @@ struct CountdownDisplay {
     u8 visible;     // EVIDENCE: what func_set gives the sprite's visibility. Was unk_00.
     u8 created;     // the sprite is made. EVIDENCE: set at the end of create. Was unk_01.
     u8 shown;       // EVIDENCE: setShown's value; update does nothing while clear. Was unk_02.
-    Unk_0203fb84_T<Visual2dSprite> sprite;  // EVIDENCE: the one sprite create makes. Was unk_04.
+    RefPtr<Visual2dSprite> sprite;  // EVIDENCE: the one sprite create makes. Was unk_04.
     s32 step;       // EVIDENCE: 3, 2, 1, 0 as the clock passes 2.0, 1.0, 0 (update); -1 for none. Was unk_08.
     s32 goFrames;   // EVIDENCE: 60 frames the last frame (13) stays after step 0. Was unk_0C.
 
@@ -64,7 +64,7 @@ CountdownDisplay::~CountdownDisplay() {}
 void CountdownDisplay::create(BOOL b) {
     H cell(data_020e4c68);
     H palette(data_020e4c6c);
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     // REVISIT: a switch gives the ROM's order of the two values (0 first); b ? 1 : 0 and every if/else put 1 first.
     int flag;
     switch (b) {
@@ -83,7 +83,7 @@ void CountdownDisplay::create(BOOL b) {
 }
 
 void CountdownDisplay::destroy() {
-    Unk_0203fb84_T<Layer> layer = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     layer->func_02057a10(sprite.ptr);
     sprite = (Visual2dSprite*)0;
 }

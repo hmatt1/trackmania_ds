@@ -209,7 +209,7 @@ void MenuNode::addSprite(const NodeSprite& g) {
 // Puts the sprites of this node and the nodes below on the layer.
 // EVIDENCE: makes the sprites (createNodeSpriteVisual), places them and adds them to the layer (func_02057ba4), then
 //   the children's. Was func_0208d99c.
-void MenuNode::addToLayer(Unk_0203fb84_T<Layer> layer, s32 a, u8 b) {
+void MenuNode::addToLayer(RefPtr<Layer> layer, s32 a, u8 b) {
     s32 depth = this->depth;
     for (MenuNode* p = parent; p != 0; p = p->parent) {
         depth += p->depth;
@@ -221,7 +221,7 @@ void MenuNode::addToLayer(Unk_0203fb84_T<Layer> layer, s32 a, u8 b) {
             createNodeSpriteVisual(&*g);
             g->sprite->paletteOffset = paletteOffset;
         }
-        Unk_0203fb84_T<Visual2dSprite> s = g->sprite;
+        RefPtr<Visual2dSprite> s = g->sprite;
         s->depth = depth - g->depth;
         Unk_setPos(s, x + g->offset.x, y + g->offset.y);
         s->screen = a;
@@ -252,9 +252,9 @@ void MenuNode::addToLayer(Unk_0203fb84_T<Layer> layer, s32 a, u8 b) {
 
 // Takes the sprites of this node and the nodes below off the layer.
 // EVIDENCE: takes the sprites of the node and its children off the layer (func_02057a10). Was func_0208d81c.
-void MenuNode::removeFromLayer(Unk_0203fb84_T<Layer> layer) {
+void MenuNode::removeFromLayer(RefPtr<Layer> layer) {
     for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
-        Unk_0203fb84_T<Visual2dSprite> s = g->sprite;
+        RefPtr<Visual2dSprite> s = g->sprite;
         if (s != 0) {
             layer->func_02057a10(s);
             g->sprite = 0;
@@ -402,10 +402,10 @@ void func_0208e4bc_standin(std::vector<Unk_0208e034_Link>* v, u32 n) {
 }
 
 // REVISIT: the pad navigation's nearest node (`best` in 0x0208c898 and 0x0208ce90). A counted pointer as
-// Unk_0203fb84_T, but its assignment from a plain pointer decrements the old node's count through the slot read again
+// RefPtr, but its assignment from a plain pointer decrements the old node's count through the slot read again
 // as a base pointer and tests it (and deletes) through the value read before: at the eight `best = this` of the two
 // functions the ROM holds the pointer in r0 for the compares and loads it again into r2 for the decrement, and
-// Unk_0203fb84_T's own assignment gives the two registers the other way round. In Unk_0203fb84_T's assignment the
+// RefPtr's own assignment gives the two registers the other way round. In RefPtr's assignment the
 // same release breaks 0x0208d81c, so it is a type of its own; what the original had is not known (see
 // Unk_020ba574_Ptr, src/unk_0208a960.h, for the same release in a destructor).
 template <class T>
@@ -668,7 +668,7 @@ void MenuNode::updatePositions() {
     absX = px + pos.x;
     absY = py + pos.y;
     for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
-        Unk_0203fb84_T<Visual2dSprite> s = g->sprite;
+        RefPtr<Visual2dSprite> s = g->sprite;
         if (s == 0) {
             continue;
         }

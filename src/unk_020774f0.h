@@ -16,7 +16,7 @@ extern "C" Unk_020fbef4 particleContextPool;
 struct ParticleContext : Unk_020dd5b8 {
     typedef ResourceTable<ModelTable> Table;
 
-    Model* model;  // EVIDENCE: the model, while its textures are bound (func_020548b4). Was unk_04.
+    Model* model;  // EVIDENCE: the model, while its textures are bound (modelAcquireTextures). Was unk_04.
     Texture* texture;  // EVIDENCE: the texture particleContextBindTexture binds. Was unk_08.
     Table::Handle modelHandle;  // EVIDENCE: the model table's handle for modelName (the constructor). Was unk_0C.
     s32 texFormat;  // EVIDENCE: GXTexFmt (G3_TexImageParam). Was unk_10.
