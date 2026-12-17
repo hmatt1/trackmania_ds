@@ -30,7 +30,7 @@ struct RaceTrack {
 
 // src/unk_0209d598.cpp.
 struct RecordingManager {
-    void startRecordingIn(int a, int size);
+    void startRecordingIn(int buffer, int size);
 };
 
 struct CarAudio {
@@ -55,7 +55,7 @@ extern EditorGrid* editorGrid;
 extern EditorUi* editorUi;
 extern void* cameraManager;
 
-void updateRace(RaceTrack* self, int arg);
+void updateRace(RaceTrack* self, int frames);
 void raceHudHideBottom(RaceHud* self);
 void raceHudHideTop(RaceHud* race);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
@@ -85,7 +85,7 @@ struct PuzzleTestDrive : EditorTestDrive {
     virtual void leave(int nextState);
     virtual void restart(BOOL toStart);
     virtual void onFinishLine(int arg);
-    virtual void onCheckpoint(int index, int arg);
+    virtual void onCheckpoint(int index, int checkpoint);
     virtual void startTestDrive();
 };
 
@@ -151,13 +151,13 @@ void PuzzleTestDrive::update(int frames) {
     if (finished) {
         RaceHud* race = raceHud;
         if (!finishHandled) {
-            PlayerView* e = playerManagerGetLocalPlayer(playerManager);
-            e->vf6();
-            e->setFinishTime(race->raceTime);
+            PlayerView* localPlayer = playerManagerGetLocalPlayer(playerManager);
+            localPlayer->vf6();
+            localPlayer->setFinishTime(race->raceTime);
             finishHandled = 1;
-            void* q = cameraManager;
-            cameraManagerSetSwitchEnabled(q, 0);
-            cameraManagerSwitchTo(q, 4, 0);
+            void* cameraManager_ = cameraManager;
+            cameraManagerSetSwitchEnabled(cameraManager_, 0);
+            cameraManagerSwitchTo(cameraManager_, 4, 0);
             carAudioFadeOut(carAudioGetInstance(), 0x1e);
         }
         restartAllowed = 0;
@@ -172,8 +172,8 @@ void PuzzleTestDrive::update(int frames) {
     updateRace(raceTrack, frames);
 }
 
-void PuzzleTestDrive::onCheckpoint(int index, int arg) {
-    RaceState::onCheckpoint(index, arg);
+void PuzzleTestDrive::onCheckpoint(int index, int checkpoint) {
+    RaceState::onCheckpoint(index, checkpoint);
 }
 
 void PuzzleTestDrive::onFinishLine(int arg) {

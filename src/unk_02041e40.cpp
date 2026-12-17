@@ -58,14 +58,14 @@ SaveTables::~SaveTables() {
     }
 }
 
-// EVIDENCE: copyProfile: copies profile b's three tables onto profile a's (index * 3 + 0/1/2) and marks them dirty; the
-//   profile screen's backup (src/unk_ov003_0211e1fc.cpp). Was func_02042568.
-void SaveTables::copyProfile(int a, int b) {
+// EVIDENCE: copyProfile: copies profile `from`'s three tables onto profile `to`'s (index * 3 + 0/1/2) and marks them
+//   dirty; the profile screen's backup (src/unk_ov003_0211e1fc.cpp). Was func_02042568.
+void SaveTables::copyProfile(int to, int from) {
     if (progression->cheats != 0) {
         return;
     }
-    int s = b * 3;
-    int d = a * 3;
+    int s = from * 3;
+    int d = to * 3;
     memcpy(tables[d].table, tables[s].table, tables[s].objectSize);
     tables[d].table->dirty = 1;
     memcpy(tables[d + 1].table, tables[s + 1].table, tables[s + 1].objectSize);
@@ -163,10 +163,10 @@ u32 SaveReader::readBits(u32 count) {
 // EVIDENCE: load: reads every table through a SaveReader, records its offset and size, checks the 32-bit value; on a
 //   read error or a bad check it resets the tables (returns 2, 0 or 3); the save screen's job 0. Was func_020420f8.
 int SaveTables::load() {
-    u32 a = 0;
-    u32 b = 0;
-    BOOL c = FALSE;
-    BOOL d = FALSE;
+    u32 blockCount = 0;
+    u32 goodBlocks = 0;
+    BOOL readFailed = FALSE;
+    BOOL crcMismatch = FALSE;
     u32 size = cardBackup->getSize();
     u32 pos = 0;
     for (u32 i = 0; i < 10; i++) {
@@ -175,14 +175,14 @@ int SaveTables::load() {
             reader.init(0x200, 0x3a44, 0x100, pos, size - pos);
             tables[i].offset = pos;
             tables[i].table->load(&reader);
-            a += reader.blockCount;
-            b += reader.goodBlocks;
+            blockCount += reader.blockCount;
+            goodBlocks += reader.goodBlocks;
             u32 x = reader.crc;
             u32 y = reader.readBits(32);
             if (reader.failed) {
-                c = TRUE;
+                readFailed = TRUE;
             } else if (x != y) {
-                d = TRUE;
+                crcMismatch = TRUE;
             }
             pos += reader.bitsRead >> 3;
             if (reader.bitsRead & 7) {
@@ -192,7 +192,7 @@ int SaveTables::load() {
             delete[] reader.buffer;
         }
     }
-    if (c) {
+    if (readFailed) {
         for (u32 i = 0; i < 10; i++) {
             if (tables[i].table != NULL) {
                 tables[i].table->reset();
@@ -205,8 +205,8 @@ int SaveTables::load() {
         }
         return 2;
     }
-    if (d) {
-        if (b * 100 / a < 40) {
+    if (crcMismatch) {
+        if (goodBlocks * 100 / blockCount < 40) {
             for (u32 i = 0; i < 10; i++) {
                 if (tables[i].table != NULL) {
                     tables[i].table->reset();
@@ -264,16 +264,16 @@ void SaveWriter::writeByteBits(u8 value, u32 count) {
     }
 }
 
-void SaveWriter::writeBits(u32 value, u32 n) {
-    writeByteBits(value & 0xff, n >= 8 ? 8 : n);
-    if (n > 8) {
-        writeByteBits((value & 0xff00) >> 8, n >= 16 ? 8 : n - 8);
+void SaveWriter::writeBits(u32 value, u32 bitCount) {
+    writeByteBits(value & 0xff, bitCount >= 8 ? 8 : bitCount);
+    if (bitCount > 8) {
+        writeByteBits((value & 0xff00) >> 8, bitCount >= 16 ? 8 : bitCount - 8);
     }
-    if (n > 16) {
-        writeByteBits((value & 0xff0000) >> 16, n >= 24 ? 8 : n - 16);
+    if (bitCount > 16) {
+        writeByteBits((value & 0xff0000) >> 16, bitCount >= 24 ? 8 : bitCount - 16);
     }
-    if (n > 24) {
-        writeByteBits((value & 0xff000000) >> 24, n - 24);
+    if (bitCount > 24) {
+        writeByteBits((value & 0xff000000) >> 24, bitCount - 24);
     }
 }
 
@@ -282,15 +282,15 @@ BOOL SaveWriter::flush() {
         bitPos |= 7;
         bitPos++;
     }
-    CardBackupBase* p = cardBackup;
+    CardBackupBase* cardBackup_ = cardBackup;
     u32 bits = bitPos;
     int n = bits >> 3;
-    if (cardOffset + (bits >> 3) >= p->getSize()) {
-        n = p->getSize() - cardOffset;
+    if (cardOffset + (bits >> 3) >= cardBackup_->getSize()) {
+        n = cardBackup_->getSize() - cardOffset;
     }
     if (n <= 0) {
         failed = 1;
-    } else if (p->write(cardOffset, buffer, n) == 0) {
+    } else if (cardBackup_->write(cardOffset, buffer, n) == 0) {
         failed = 1;
     }
     cardOffset += bitPos >> 3;

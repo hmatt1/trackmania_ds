@@ -69,11 +69,11 @@ static inline void setHitPos(const SphereGeom* sphere, const CollisionVec* norma
 extern "C" BOOL sphereBoxInside(SphereBoxCtx* ctx) {
     if (ctx->hit != NULL) {
         Vec3 pen;
-        fx32 r = ctx->sphere->radius;
+        fx32 radius = ctx->sphere->radius;
         VEC_Set((VecFx32*)&pen,
-                ctx->box->halfSize.x + r - ctx->absCenter.x,
-                ctx->box->halfSize.y + r - ctx->absCenter.y,
-                ctx->box->halfSize.z + r - ctx->absCenter.z);
+                ctx->box->halfSize.x + radius - ctx->absCenter.x,
+                ctx->box->halfSize.y + radius - ctx->absCenter.y,
+                ctx->box->halfSize.z + radius - ctx->absCenter.z);
         u32 minAxis = 0;
         for (u32 i = 1; i < 3; i++) {
             if (pen[i] < pen[minAxis]) {
@@ -127,12 +127,12 @@ extern "C" BOOL sphereBoxFace(SphereBoxCtx* ctx) {
 
 // EVIDENCE: the case of the centre outside on two axes (axis0, axis1): the distance to an edge. Was func_0207c944.
 extern "C" BOOL sphereBoxEdge(SphereBoxCtx* ctx) {
-    u32 a0 = ctx->axis0;
-    u32 a1 = ctx->axis1;
+    u32 axis0 = ctx->axis0;
+    u32 axis1 = ctx->axis1;
     fx32 d0;
     fx32 d1;
-    d1 = vecElem(ctx->absCenter, a1) - vecElem(ctx->box->halfSize, a1);
-    d0 = vecElem(ctx->absCenter, a0) - vecElem(ctx->box->halfSize, a0);
+    d1 = vecElem(ctx->absCenter, axis1) - vecElem(ctx->box->halfSize, axis1);
+    d0 = vecElem(ctx->absCenter, axis0) - vecElem(ctx->box->halfSize, axis0);
     fx64 d1_64 = d1;
     fx64 distSq = (fx64)d0 * d0 + d1_64 * d1_64;
     CP_SetSqrt64((u64)distSq);
@@ -141,33 +141,33 @@ extern "C" BOOL sphereBoxEdge(SphereBoxCtx* ctx) {
             if (distSq != 0) {
                 fx32 dist = (fx32)CP_GetSqrtResult32();
                 ctx->depth = ctx->sphere->radius - dist;
-                if (vecElem(ctx->negCenter, a0) < 0) {
+                if (vecElem(ctx->negCenter, axis0) < 0) {
                     d0 = -d0;
                 }
-                if (vecElem(ctx->negCenter, a1) < 0) {
+                if (vecElem(ctx->negCenter, axis1) < 0) {
                     d1 = -d1;
                 }
                 fx64c invDist = FX_InvFx64c(dist);
-                vecElem(ctx->hit->normal, a0) = -FX_Mul32x64cInline(d0, invDist);
-                vecElem(ctx->hit->normal, a1) = -FX_Mul32x64cInline(d1, invDist);
-                u32 a2 = (0x01000201 >> (a1 * 8)) & 0xFF;
+                vecElem(ctx->hit->normal, axis0) = -FX_Mul32x64cInline(d0, invDist);
+                vecElem(ctx->hit->normal, axis1) = -FX_Mul32x64cInline(d1, invDist);
+                u32 a2 = (0x01000201 >> (axis1 * 8)) & 0xFF;
                 vecElem(ctx->hit->normal, a2) = 0;
                 ctx->hit->depth = ctx->depth;
                 ctx->hit->point = ctx->sphere->center;
                 fx32 offset = ctx->sphere->radius - ctx->depth;
-                vecElem(ctx->hit->point, a0) -= (fx32)(((fx64)offset * vecElem(ctx->hit->normal, a0)) >> 12);
-                vecElem(ctx->hit->point, a1) -= (fx32)(((fx64)offset * vecElem(ctx->hit->normal, a1)) >> 12);
+                vecElem(ctx->hit->point, axis0) -= (fx32)(((fx64)offset * vecElem(ctx->hit->normal, axis0)) >> 12);
+                vecElem(ctx->hit->point, axis1) -= (fx32)(((fx64)offset * vecElem(ctx->hit->normal, axis1)) >> 12);
             } else {
                 ctx->depth = ctx->sphere->radius;
                 ctx->hit->point = ctx->sphere->center;
                 VEC_Set((VecFx32*)&ctx->hit->normal, 0, 0, 0);
                 ctx->hit->depth = ctx->depth;
-                if (vecElem(ctx->negCenter, a0) > 0) {
-                    vecElem(ctx->hit->normal, a0) = FX32_ONE;
-                    vecElem(ctx->hit->point, a0) += ctx->sphere->radius - (ctx->depth >> 1);
+                if (vecElem(ctx->negCenter, axis0) > 0) {
+                    vecElem(ctx->hit->normal, axis0) = FX32_ONE;
+                    vecElem(ctx->hit->point, axis0) += ctx->sphere->radius - (ctx->depth >> 1);
                 } else {
-                    vecElem(ctx->hit->normal, a0) = -FX32_ONE;
-                    vecElem(ctx->hit->point, a0) -= ctx->sphere->radius - (ctx->depth >> 1);
+                    vecElem(ctx->hit->normal, axis0) = -FX32_ONE;
+                    vecElem(ctx->hit->point, axis0) -= ctx->sphere->radius - (ctx->depth >> 1);
                 }
             }
         }
@@ -208,12 +208,12 @@ extern "C" BOOL sphereBoxCorner(SphereBoxCtx* ctx) {
                 n->x = FX_Mul32x64cInline(dx, invDist);
                 n->y = FX_Mul32x64cInline(dy, invDist);
                 n->z = FX_Mul32x64cInline(dz, invDist);
-                const SphereGeom* s = ctx->sphere;
-                VecFx32* n2 = (VecFx32*)&ctx->hit->normal;
+                const SphereGeom* sphere = ctx->sphere;
+                VecFx32* hitNormal = (VecFx32*)&ctx->hit->normal;
                 VEC_Set((VecFx32*)&ctx->hit->point,
-                        s->center.x - FX_MUL(n2->x, s->radius - ctx->depth),
-                        s->center.y - FX_MUL(n2->y, s->radius - ctx->depth),
-                        s->center.z - FX_MUL(n2->z, s->radius - ctx->depth));
+                        sphere->center.x - FX_MUL(hitNormal->x, sphere->radius - ctx->depth),
+                        sphere->center.y - FX_MUL(hitNormal->y, sphere->radius - ctx->depth),
+                        sphere->center.z - FX_MUL(hitNormal->z, sphere->radius - ctx->depth));
             } else {
                 ctx->depth = ctx->sphere->radius;
                 ctx->hit->depth = ctx->depth;

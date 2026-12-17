@@ -11,7 +11,7 @@ static inline fx32 Unk_abs(fx32 a) { return a < 0 ? -a : a; }
 
 static inline fx32 Unk_max(fx32 a, fx32 b) { return a > b ? a : b; }
 
-extern "C" PvsPlane* planeFromPoints(PvsPlane* p, const VecFx32* a, const VecFx32* b,
+extern "C" PvsPlane* planeFromPoints(PvsPlane* out, const VecFx32* a, const VecFx32* b,
                                              const VecFx32* c) {
     fx32 ux, uy, uz;
     uz = b->z - a->z;
@@ -29,16 +29,16 @@ extern "C" PvsPlane* planeFromPoints(PvsPlane* p, const VecFx32* a, const VecFx3
         vy = FX_Mul32x64cInline(vy, inv);
         vz = FX_Mul32x64cInline(vz, inv);
     }
-    p->x = (fx32)(((fx64)vy * uz - (fx64)vz * uy + 0x800) >> FX32_SHIFT);
-    p->y = (fx32)(((fx64)vz * ux - (fx64)vx * uz + 0x800) >> FX32_SHIFT);
-    p->z = (fx32)(((fx64)vx * uy - (fx64)vy * ux + 0x800) >> FX32_SHIFT);
-    if (p->x == 0 && p->y == 0 && p->z == 0) {
-        p->x = 0;
-        p->y = 0;
-        p->z = FX32_ONE;
+    out->x = (fx32)(((fx64)vy * uz - (fx64)vz * uy + 0x800) >> FX32_SHIFT);
+    out->y = (fx32)(((fx64)vz * ux - (fx64)vx * uz + 0x800) >> FX32_SHIFT);
+    out->z = (fx32)(((fx64)vx * uy - (fx64)vy * ux + 0x800) >> FX32_SHIFT);
+    if (out->x == 0 && out->y == 0 && out->z == 0) {
+        out->x = 0;
+        out->y = 0;
+        out->z = FX32_ONE;
     } else {
-        VEC_Normalize((VecFx32*)p, (VecFx32*)p);
+        VEC_Normalize((VecFx32*)out, (VecFx32*)out);
     }
-    p->d = -(fx32)(((fx64)p->z * a->z + ((fx64)p->x * a->x + (fx64)p->y * a->y) + 0x800) >> FX32_SHIFT);
-    return p;
+    out->d = -(fx32)(((fx64)out->z * a->z + ((fx64)out->x * a->x + (fx64)out->y * a->y) + 0x800) >> FX32_SHIFT);
+    return out;
 }

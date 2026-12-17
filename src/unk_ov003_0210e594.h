@@ -48,7 +48,7 @@ struct CarViewerScreen : GameState {
     //   out; VehicleSelectScreen calls it when leaving. Was func_0210de8c.
     void fadeOut(BOOL fade);
     void requestCar(const Unk_020069b8& name, s32 requestedLod_, s32 requestedSkin_);
-    void loadCarModel(Unk_020069b8& name, s32 a, s32 b);
+    void loadCarModel(Unk_020069b8& name, s32 lod, s32 skin);
 };
 
 #endif

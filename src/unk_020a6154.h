@@ -35,9 +35,9 @@ struct Trigger {
     //   and part. Was vf2.
     virtual void setPosition(const VecFx32* position);
     // EVIDENCE: copies m into the matrix in use (matrix). Was vf3.
-    virtual void setMatrix(const MtxFx43* m);
+    virtual void setMatrix(const MtxFx43* matrix_);
     // REVISIT: the parameter is read from the box trigger's (overlay 2), which passes it on to a scale.
-    virtual void vf4(fx32 s) = 0;
+    virtual void vf4(fx32 scale) = 0;
     // EVIDENCE: triggerListResetPoint calls it for every trigger with a player's index and position when the player
     //   is loaded, placed at the start or reset (Player::load/placeAtStart/reset); the derived classes give the point
     //   to their plane and clear the player's bit in insideMask. Was vf5.
@@ -52,7 +52,7 @@ struct Trigger {
     virtual void reset();
     // EVIDENCE: the derived classes draw their plane (TriggerPlane::drawDebug, through DebugDraw); triggerListUpdate calls it
     //   only when its debug flag (unk_54) and isDebugDrawn are set. Was vf9.
-    virtual void drawDebug(const MtxFx43* m) = 0;
+    virtual void drawDebug(const MtxFx43* matrix_) = 0;
     // EVIDENCE: get/set a per-class static byte whose only reader is triggerListUpdate's drawDebug test;
     //   raceTrackMakeCheckpoints/MakeFinishLine set it to 1. Were vf10, vf11.
     virtual u8 isDebugDrawn() = 0;

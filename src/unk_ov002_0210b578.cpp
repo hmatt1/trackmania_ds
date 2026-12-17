@@ -88,8 +88,8 @@ struct FineSmokeVec {
     fx32 y;
     fx32 z;
     FineSmokeVec() {}
-    FineSmokeVec(fx32 a, fx32 b, fx32 c) : x(a), y(b), z(c) {}
-    FineSmokeVec(const FineSmokeVec& o) : x(o.x), y(o.y), z(o.z) {}
+    FineSmokeVec(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
+    FineSmokeVec(const FineSmokeVec& other) : x(other.x), y(other.y), z(other.z) {}
     FineSmokeVec& operator=(const FineSmokeVec& o) {
         x = o.x;
         y = o.y;
@@ -160,17 +160,17 @@ FineSmokeEmitter::FineSmokeEmitter() : nextParticle(0), spawnCounter(0), liveMas
 
     particles.resize(4);
     for (u32 i = 0; i < 4; i++) {
-        Particle& p = particles[i];
+        Particle& particle = particles[i];
         unk_14[i].age = 0;
-        p.visible = 0;
-        p.u0 = p.v0 = 0;
-        p.u1 = p.v1 = FX32_ONE;
+        particle.visible = 0;
+        particle.u0 = particle.v0 = 0;
+        particle.u1 = particle.v1 = FX32_ONE;
         fx32 cb = (fx32)(((fx64)b * random.nextInRange(0xee1, 0xfd7) + 0x800) >> 12);
         fx32 cg = (fx32)(((fx64)g * random.nextInRange(0xee1, 0xfd7) + 0x800) >> 12);
         fx32 cr = (fx32)(((fx64)r * random.nextInRange(0xee1, 0xfd7) + 0x800) >> 12);
-        p.color = GX_RGB(cr / 132, cg / 132, cb / 132);
-        p.angle = 0;
-        p.polyid = i + 10;
+        particle.color = GX_RGB(cr / 132, cg / 132, cb / 132);
+        particle.angle = 0;
+        particle.polyid = i + 10;
     }
 
     graphicsManager->loadModel(NameId<GraphicsNames>(fineSmokeName), FALSE);
@@ -194,24 +194,24 @@ void fineSmokeEmitterUpdate(FineSmokeEmitter* self, Vec vel, BOOL on) {
     vel.z = FX_Mul(vel.z, 0x66);
     for (u32 i = 0; i < 4; i++) {
         FineSmokeParticle& item = self->unk_14[i];
-        Particle& p = self->particles[i];
-        if (!p.visible) {
+        Particle& particle = self->particles[i];
+        if (!particle.visible) {
             continue;
         }
-        if (p.size > 0x3800 || p.alpha < 2) {
-            p.visible = 0;
+        if (particle.size > 0x3800 || particle.alpha < 2) {
+            particle.visible = 0;
             self->liveMask &= ~(1 << i);
         } else {
             if (item.age % 3 == 0) {
-                p.alpha--;
+                particle.alpha--;
             }
             item.pos.x -= vel.x;
             item.pos.y -= vel.y;
             item.pos.z -= vel.z;
-            p.x = item.pos.x;
-            p.y = item.pos.y;
-            p.z = item.pos.z;
-            p.size += 197;
+            particle.x = item.pos.x;
+            particle.y = item.pos.y;
+            particle.z = item.pos.z;
+            particle.size += 197;
         }
         item.age++;
     }
@@ -234,18 +234,18 @@ void fineSmokeEmitterSpawn(FineSmokeEmitter* self) {
     }
     s32 idx = self->nextParticle;
     FineSmokeParticle& item = self->unk_14[idx];
-    Particle& p = self->particles[idx];
+    Particle& particle = self->particles[idx];
     item.pos = Vec(self->random.nextInRange(fineSmokeSpawnMin.x, fineSmokeSpawnMax.x),
                    self->random.nextInRange(fineSmokeSpawnMin.y, fineSmokeSpawnMax.y),
                    self->random.nextInRange(fineSmokeSpawnMin.z, fineSmokeSpawnMax.z));
     item.pos.y -= 0x266;
     item.age = item.pos.x & 15;
-    p.x = item.pos.x;
-    p.y = item.pos.y;
-    p.z = item.pos.z;
-    p.size = 205;
-    p.visible = 1;
-    p.alpha = 21;
+    particle.x = item.pos.x;
+    particle.y = item.pos.y;
+    particle.z = item.pos.z;
+    particle.size = 205;
+    particle.visible = 1;
+    particle.alpha = 21;
     self->liveMask |= 1 << self->nextParticle;
     self->nextParticle = (self->nextParticle + 1) % 4;
     self->spawnCounter = 0;

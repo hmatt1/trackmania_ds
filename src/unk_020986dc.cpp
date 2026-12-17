@@ -51,15 +51,15 @@ struct TrackEditorVec : VecFx32 {
         y = y_;
         z = z_;
     }
-    TrackEditorVec(const TrackEditorVec& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
+    TrackEditorVec(const TrackEditorVec& other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
     }
     // dot and lenSq as in the game's vector (src/unk_020567e0.cpp): 0x0209a0a8's `grabOffset.lenSq()` copies the
     // components to the stack y before x, as the ROM does.
-    fx32 dot(const TrackEditorVec& o) const {
-        return FX32_CAST(((s64)x * o.x + (s64)y * o.y + (s64)z * o.z + 0x800LL) >> FX32_SHIFT);
+    fx32 dot(const TrackEditorVec& other) const {
+        return FX32_CAST(((s64)x * other.x + (s64)y * other.y + (s64)z * other.z + 0x800LL) >> FX32_SHIFT);
     }
     fx32 lenSq() const {
         return dot(*this);
@@ -186,7 +186,7 @@ struct TrackPiece {
     u8 unk_A0[0xc0 - 0xa0];
 
     TrackPiece(u32 id, VecFx32* pos, int rot);
-    TrackPiece(const TrackPiece& o);
+    TrackPiece(const TrackPiece& other);
     ~TrackPiece();
 };
 
@@ -603,12 +603,12 @@ static inline BOOL Unk_0210a098_isE44(TrackPiece* self) {
 static inline fx32 Unk_0210a098_maxHeight(TrackPiece* self) {
     void* table = trackPieceCatalog;
     TrackPieceShapeView* info = getShape(table, self->shapeId);
-    TrackPieceInfoView* e = getPiece(table, self->id);
+    TrackPieceInfoView* piece = getPiece(table, self->id);
     fx32 h = (fx32)(((fx64)Unk_toFx(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
     if (hasCombo(table, self->id)) {
         h = (fx32)((double)((16 - info->sy) << 15) + 0.5);
     }
-    if (e->name2 == 0) {
+    if (piece->name2 == 0) {
         h = 0;
     }
     return h;
@@ -682,7 +682,7 @@ struct TrackEditor : RaceState {
     virtual void unload(u32 flags);
     virtual void restart(BOOL toStart);
     virtual void onFinishLine(int arg);
-    virtual void onCheckpoint(int index, int arg);
+    virtual void onCheckpoint(int index, int checkpoint);
     virtual BOOL canRestart();
 
     void handleInput(u32 frames);
@@ -759,10 +759,10 @@ const u32 Unk_0209d25c_keys[2][12] = {
     {2, 0x400, 0x800, 1, 8, 0, 0, 4, 0, 0, 0x100, 0x200},
 };
 
-// The current profile record's cameras[i].
-// REVISIT: an inline (the ROM loads i before the record); the name is a placeholder.
-static inline s32 Unk_0209d25c_recValue(s32 i) {
-    return *(i + ((ProfileView*)saveTables->tables[saveTables->profile * 3].table)->cameras);
+// The current profile record's cameras[environment].
+// REVISIT: an inline (the ROM loads environment before the record); the name is a placeholder.
+static inline s32 Unk_0209d25c_recValue(s32 environment) {
+    return *(environment + ((ProfileView*)saveTables->tables[saveTables->profile * 3].table)->cameras);
 }
 
 // Keeps the camera target inside the grid.
@@ -813,15 +813,15 @@ inline TrackPiece* TrackEditor::pickPiece() {
 // Points cameraTarget at the held piece's grid cell, or at cursor.
 // REVISIT: an inline; the name is a placeholder.
 inline void TrackEditor::lookAtPiece() {
-    TrackPiece* p = selectedPiece;
-    if (p == 0) {
-        p = newPiece;
+    TrackPiece* selectedPiece_ = selectedPiece;
+    if (selectedPiece_ == 0) {
+        selectedPiece_ = newPiece;
     }
-    if (p != 0) {
-        const VecFx32& c = p->getCentre();
-        cameraTarget.x = (fx32)(((fx64)c.x * FX32_CONST(32) + 0x800) >> 12);
-        cameraTarget.y = (fx32)(((fx64)c.y * FX32_CONST(8) + 0x800) >> 12);
-        cameraTarget.z = (fx32)(((fx64)c.z * FX32_CONST(32) + 0x800) >> 12);
+    if (selectedPiece_ != 0) {
+        const VecFx32& centre = selectedPiece_->getCentre();
+        cameraTarget.x = (fx32)(((fx64)centre.x * FX32_CONST(32) + 0x800) >> 12);
+        cameraTarget.y = (fx32)(((fx64)centre.y * FX32_CONST(8) + 0x800) >> 12);
+        cameraTarget.z = (fx32)(((fx64)centre.z * FX32_CONST(32) + 0x800) >> 12);
     } else {
         cameraTarget.x = cursor.x;
         cameraTarget.y = cursor.y;
@@ -1051,11 +1051,11 @@ void TrackEditor::enter(int prevState) {
     for (int i = 0; i < 1; i++) {
         idx = setup->environment;
     }
-    s32 v = Unk_0209d25c_recValue(idx);
+    s32 savedCamera = Unk_0209d25c_recValue(idx);
     testDriveCamera = 2;
-    if (v == 0) {
+    if (savedCamera == 0) {
         testDriveCamera = 1;
-    } else if (v == 1) {
+    } else if (savedCamera == 1) {
         testDriveCamera = 3;
     }
     gridOverlay = new EditorGridOverlay(this);
@@ -1186,9 +1186,9 @@ void TrackEditor::restart(BOOL toStart) {
     testDrive->restart(toStart);
 }
 
-void TrackEditor::onCheckpoint(int index, int arg) {
+void TrackEditor::onCheckpoint(int index, int checkpoint) {
     if (isPuzzle || testDrive->fullRun) {
-        testDrive->onCheckpoint(index, arg);
+        testDrive->onCheckpoint(index, checkpoint);
     }
 }
 
@@ -1240,17 +1240,17 @@ void TrackEditor::update(int frames) {
         updateCamera(1);
         // REVISIT: the second camera pointer as a named local of an inner block: it then takes sp+0 and the first
         // call's temporary sp+4, as in the ROM; as two temporaries they are slotted in creation order.
-        MtxFx43* m = &application->getLayer(0)->camera->matrix;
-        raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
+        MtxFx43* cameraMatrix = &application->getLayer(0)->camera->matrix;
+        raceTrackUpdateDetail(raceTrack, (VecFx32*)&cameraMatrix->_30, 0);
         GraphicsManager* gm = graphicsManagerObject;
         if (gm->currentCamera != 0) {
             gm->setupCamera((Camera*)gm->currentCamera, 0);
         }
         {
-        RefPtr<Layer> c = application->getLayer(0);
-        m = &c->camera->matrix;
+        RefPtr<Layer> layer = application->getLayer(0);
+        cameraMatrix = &layer->camera->matrix;
         }
-        raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 1);
+        raceTrackUpdateDetail(raceTrack, (VecFx32*)&cameraMatrix->_30, 1);
         setEditMode(3);
         } else {
             testDrive->update(frames);
@@ -1262,20 +1262,20 @@ void TrackEditor::update(int frames) {
     if (!editorUiUpdate(editorUi, frames)) {
         handleInput(frames);
     }
-    MtxFx43 m;
-    MTX_Identity43(&m);
-    m._31 = -0x4fff;
+    MtxFx43 groundBox;
+    MTX_Identity43(&groundBox);
+    groundBox._31 = -0x4fff;
     if (debugDraw == 0) {
         debugDraw = new DebugDraw();
     }
-    debugDraw->addBox(&m);
+    debugDraw->addBox(&groundBox);
     EditorUi* ui = editorUi;
     if (ui->touchMenu != 0 && ui->touchMenu->root->visible) {
         gridOverlay->showBox = 1;
-        EditorGridOverlay* c = gridOverlay;
-        c->boxPos.x = cursor.x;
-        c->boxPos.y = cursor.y;
-        c->boxPos.z = cursor.z;
+        EditorGridOverlay* gridOverlay_ = gridOverlay;
+        gridOverlay_->boxPos.x = cursor.x;
+        gridOverlay_->boxPos.y = cursor.y;
+        gridOverlay_->boxPos.z = cursor.z;
     }
 }
 // EVIDENCE: the editor's touch and key handling (update calls it when editorUiUpdate leaves the input): drags the camera
@@ -1475,10 +1475,10 @@ void TrackEditor::handleInput(u32 frames) {
     }
     if (editMode == 1) {
         if (newPiece == 0) {
-            EditorUi* u = editorUi;
-            s32 id = u->selectedPiece;
+            EditorUi* editorUi_ = editorUi;
+            s32 id = editorUi_->selectedPiece;
             if (id != 0) {
-                editorUiShowHelp(u, 22, 0);
+                editorUiShowHelp(editorUi_, 22, 0);
                 takePiece(id, 0);
                 editorUi->selectedPiece = 0;
                 grabOffset = newPiece->getCentreOffset();
@@ -1589,8 +1589,8 @@ released:
         if (!commitMove()) {
             trackPiecePlace(selectedPiece, selectedFromRot, &selectedFromPos);
             cursor = selectedPiece->getPosition();
-            AudioManager* s2 = audioManager;
-            s2->playSound(soundEffectNamesGetInstance()->unk_2C);
+            AudioManager* audioManager_ = audioManager;
+            audioManager_->playSound(soundEffectNamesGetInstance()->unk_2C);
         }
         lookAtPiece();
         updateCamera(1);
@@ -1748,13 +1748,13 @@ BOOL TrackEditor::placeNewPiece(TrackPiece* piece) {
     k = editorGridNewUndoGroup(grid);
     ok = TRUE;
     if (editorGridFindOverlap(grid, piece)) {
-        for (TrackPiece* q = editorGridFindOverlap(grid, piece); q != 0; q = editorGridFindOverlap(grid, piece)) {
-            if (q->fixed) {
+        for (TrackPiece* overlap = editorGridFindOverlap(grid, piece); overlap != 0; overlap = editorGridFindOverlap(grid, piece)) {
+            if (overlap->fixed) {
                 ok = FALSE;
                 break;
             }
-            editorUiOnPieceRemoved(ui, q);
-            if (!editorGridRemovePiece(grid, q, 1, k)) {
+            editorUiOnPieceRemoved(ui, overlap);
+            if (!editorGridRemovePiece(grid, overlap, 1, k)) {
                 break;
             }
         }
@@ -1818,18 +1818,18 @@ void TrackEditor::rotatePiece(int dir) {
         u8 rot = piece->rotation;
         if (wide) {
             if (rot == 0 || rot == 3) {
-                TrackEditorVec v = piece->getPosition() + piece->getCentreOffset();
-                trackPieceSetPosition(piece, &v);
+                TrackEditorVec newPos = piece->getPosition() + piece->getCentreOffset();
+                trackPieceSetPosition(piece, &newPos);
             } else {
-                TrackEditorVec v = piece->getPosition() - piece->getCentreOffset();
-                trackPieceSetPosition(piece, &v);
+                TrackEditorVec newPos = piece->getPosition() - piece->getCentreOffset();
+                trackPieceSetPosition(piece, &newPos);
             }
         } else if (rot <= 1) {
-            TrackEditorVec v = piece->getPosition() + piece->getCentreOffset();
-            trackPieceSetPosition(piece, &v);
+            TrackEditorVec newPos = piece->getPosition() + piece->getCentreOffset();
+            trackPieceSetPosition(piece, &newPos);
         } else {
-            TrackEditorVec v = piece->getPosition() - piece->getCentreOffset();
-            trackPieceSetPosition(piece, &v);
+            TrackEditorVec newPos = piece->getPosition() - piece->getCentreOffset();
+            trackPieceSetPosition(piece, &newPos);
         }
     }
     trackPieceRotate(piece, dir);
@@ -1837,18 +1837,18 @@ void TrackEditor::rotatePiece(int dir) {
         u8 rot = piece->rotation;
         if (wide) {
             if (rot == 3 || rot == 0) {
-                TrackEditorVec v = piece->getPosition() - piece->getCentreOffset();
-                trackPieceSetPosition(piece, &v);
+                TrackEditorVec newPos = piece->getPosition() - piece->getCentreOffset();
+                trackPieceSetPosition(piece, &newPos);
             } else {
-                TrackEditorVec v = piece->getPosition() + piece->getCentreOffset();
-                trackPieceSetPosition(piece, &v);
+                TrackEditorVec newPos = piece->getPosition() + piece->getCentreOffset();
+                trackPieceSetPosition(piece, &newPos);
             }
         } else if (rot == 2 || rot == 3) {
-            TrackEditorVec v = piece->getPosition() + piece->getCentreOffset();
-            trackPieceSetPosition(piece, &v);
+            TrackEditorVec newPos = piece->getPosition() + piece->getCentreOffset();
+            trackPieceSetPosition(piece, &newPos);
         } else {
-            TrackEditorVec v = piece->getPosition() - piece->getCentreOffset();
-            trackPieceSetPosition(piece, &v);
+            TrackEditorVec newPos = piece->getPosition() - piece->getCentreOffset();
+            trackPieceSetPosition(piece, &newPos);
         }
         if (grabOffset.lenSq() != 0) {
             if (selectedPiece != 0) {
@@ -1929,7 +1929,7 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
         for (int i = 0; i < 1; i++) {
             id = piece->id;
         }
-        TrackPieceInfoView* e = getPiece(table.p, id);
+        TrackPieceInfoView* pieceInfo = getPiece(table.p, id);
         if (up) {
             fx32 lim = Unk_0210a098_maxHeight(selectedPiece);
             if (editorGridIsFull(editorGrid) && Unk_0210a098_isE44In(table.p, selectedPiece)) {
@@ -1943,24 +1943,24 @@ BOOL TrackEditor::liftSelectedPiece(int up) {
             }
         } else {
             fx32 lim = 0x2000;
-            if (e->name1 == 0) {
+            if (pieceInfo->name1 == 0) {
                 lim = 0x859a;
             }
             if (selectedPiece->id == 45 && raceSetup->environment == 2) {
-                VecFx32 v;
+                VecFx32 probe;
                 const VecFx32* src = &selectedPiece->position;
-                v.x = src->x;
-                v.y = src->y;
-                v.z = src->z;
+                probe.x = src->x;
+                probe.y = src->y;
+                probe.z = src->z;
                 for (s32 i = selectedPiece->gridPos.y; i >= 0; i--) {
                     double y = i << 15;
-                    v.y = (fx32)(y + 0.5);
-                    TrackPiece* r = editorGridPieceAt(editorGrid, &v);
-                    if (r != 0 && r->id == 57) {
+                    probe.y = (fx32)(y + 0.5);
+                    TrackPiece* pieceBelow = editorGridPieceAt(editorGrid, &probe);
+                    if (pieceBelow != 0 && pieceBelow->id == 57) {
                         if (i <= 1) {
-                            lim = r->position.y + 0x8000;
+                            lim = pieceBelow->position.y + 0x8000;
                         } else {
-                            lim = r->position.y + 0x10000;
+                            lim = pieceBelow->position.y + 0x10000;
                         }
                         break;
                     }
@@ -2006,13 +2006,13 @@ BOOL TrackEditor::moveUp() {
         return liftSelectedPiece(1);
     }
     fx32 lim = 0x98000;
-    TrackPiece* p = newPiece;
-    if (p != 0 && p->id != -1) {
-        lim = Unk_0210a098_maxHeight(p);
+    TrackPiece* newPiece_ = newPiece;
+    if (newPiece_ != 0 && newPiece_->id != -1) {
+        lim = Unk_0210a098_maxHeight(newPiece_);
     }
-    p = selectedPiece;
-    if (p != 0) {
-        lim = Unk_0210a098_maxHeight(p);
+    newPiece_ = selectedPiece;
+    if (newPiece_ != 0) {
+        lim = Unk_0210a098_maxHeight(newPiece_);
         if (editorGridIsFull(editorGrid) && Unk_0210a098_isE44(selectedPiece)) {
             lim = 0;
         }
@@ -2041,30 +2041,30 @@ BOOL TrackEditor::moveDown() {
     if (wasTouching == 0 && selectedPiece != 0) {
         return liftSelectedPiece(0);
     }
-    TrackPiece* p = newPiece;
-    if ((p != 0 && p->id != -1) || selectedPiece != 0) {
-        TrackPiece* q = selectedPiece;
-        if (q == 0) {
-            q = p;
+    TrackPiece* newPiece_ = newPiece;
+    if ((newPiece_ != 0 && newPiece_->id != -1) || selectedPiece != 0) {
+        TrackPiece* selectedPiece_ = selectedPiece;
+        if (selectedPiece_ == 0) {
+            selectedPiece_ = newPiece_;
         }
-        if (getPiece(trackPieceCatalog, q->id)->name1 == 0) {
+        if (getPiece(trackPieceCatalog, selectedPiece_->id)->name1 == 0) {
             lim = 0x859a;
         }
-        if (q->id == 45 && raceSetup->environment == 2) {
-            VecFx32 v;
-            const VecFx32* src = &q->position;
-            v.x = src->x;
-            v.y = src->y;
-            v.z = src->z;
-            for (s32 i = q->gridPos.y; i >= 0; i--) {
+        if (selectedPiece_->id == 45 && raceSetup->environment == 2) {
+            VecFx32 probe;
+            const VecFx32* src = &selectedPiece_->position;
+            probe.x = src->x;
+            probe.y = src->y;
+            probe.z = src->z;
+            for (s32 i = selectedPiece_->gridPos.y; i >= 0; i--) {
                 double y = i << 15;
-                v.y = (fx32)(y + 0.5);
-                TrackPiece* r = editorGridPieceAt(editorGrid, &v);
-                if (r != 0 && r->id == 57) {
+                probe.y = (fx32)(y + 0.5);
+                TrackPiece* pieceBelow = editorGridPieceAt(editorGrid, &probe);
+                if (pieceBelow != 0 && pieceBelow->id == 57) {
                     if (i <= 1) {
-                        lim = r->position.y + 0x8000;
+                        lim = pieceBelow->position.y + 0x8000;
                     } else {
-                        lim = r->position.y + 0x10000;
+                        lim = pieceBelow->position.y + 0x10000;
                     }
                     break;
                 }
@@ -2103,13 +2103,13 @@ BOOL TrackEditor::commitMove() {
     s32 k = editorGridNewUndoGroup(grid);
     BOOL ok = TRUE;
     if (editorGridFindOverlap(grid, selectedPiece)) {
-        for (TrackPiece* q = editorGridFindOverlap(grid, selectedPiece); q != 0; q = editorGridFindOverlap(grid, selectedPiece)) {
-            if (q->fixed) {
+        for (TrackPiece* overlap = editorGridFindOverlap(grid, selectedPiece); overlap != 0; overlap = editorGridFindOverlap(grid, selectedPiece)) {
+            if (overlap->fixed) {
                 ok = FALSE;
                 break;
             }
-            editorUiOnPieceRemoved(ui, q);
-            if (!editorGridRemovePiece(grid, q, 1, k)) {
+            editorUiOnPieceRemoved(ui, overlap);
+            if (!editorGridRemovePiece(grid, overlap, 1, k)) {
                 break;
             }
         }
@@ -2134,7 +2134,7 @@ BOOL TrackEditor::commitMove() {
 // EVIDENCE: sets the camera: eye at zoom from cameraTarget turned by cameraPitch and cameraYaw (mtxLookAt look-at),
 //   forward from cameraYaw; with withZoomLimit, updateZoomLimit. Was func_020996a8.
 void TrackEditor::updateCamera(int withZoomLimit) {
-    MtxFx43* m = &application->getLayer(0)->camera->matrix;
+    MtxFx43* cameraMatrix = &application->getLayer(0)->camera->matrix;
     VecFx32 v;
     fx32 dist = zoom;
     v.x = 0;
@@ -2160,9 +2160,9 @@ void TrackEditor::updateCamera(int withZoomLimit) {
     eye.x = ex;
     eye.y = ey;
     eye.z = ez;
-    mtxLookAt(m, &eye, &cameraTarget, &up);
+    mtxLookAt(cameraMatrix, &eye, &cameraTarget, &up);
     if (withZoomLimit) {
-        updateZoomLimit(m);
+        updateZoomLimit(cameraMatrix);
     }
     forward = TrackEditorVec(0, 0, 0x1000);
     MTX_MultVec33(&forward, (MtxFx33*)&ry, &forward);
@@ -2263,15 +2263,15 @@ void TrackEditor::toggleGrid() {
 
 // EVIDENCE: EditorUi button 15: cameraTarget to the held piece's cell (or the cursor), then updateCamera. Was func_02099304.
 void TrackEditor::centerCamera() {
-    TrackPiece* p = selectedPiece;
-    if (p == 0) {
-        p = newPiece;
+    TrackPiece* selectedPiece_ = selectedPiece;
+    if (selectedPiece_ == 0) {
+        selectedPiece_ = newPiece;
     }
-    if (p != 0) {
-        VecFx32* v = &p->centre;
-        cameraTarget.x = (fx32)(((fx64)v->x * FX32_CONST(32) + 0x800) >> 12);
-        cameraTarget.y = (fx32)(((fx64)v->y * FX32_CONST(8) + 0x800) >> 12);
-        cameraTarget.z = (fx32)(((fx64)v->z * FX32_CONST(32) + 0x800) >> 12);
+    if (selectedPiece_ != 0) {
+        VecFx32* centre = &selectedPiece_->centre;
+        cameraTarget.x = (fx32)(((fx64)centre->x * FX32_CONST(32) + 0x800) >> 12);
+        cameraTarget.y = (fx32)(((fx64)centre->y * FX32_CONST(8) + 0x800) >> 12);
+        cameraTarget.z = (fx32)(((fx64)centre->z * FX32_CONST(32) + 0x800) >> 12);
     } else {
         cameraTarget.x = cursor.x;
         cameraTarget.y = cursor.y;
@@ -2302,7 +2302,7 @@ void TrackEditor::pickTestStart() {
 //   f11164/11165, 20261217-135433 f4196/4197); the run's finish (EditorTestDrive::onFinishLine -> raceHudOnFinish,
 //   f12152 / f5184) leads to EditorTestResultScreen (0x2d; made f12253 / f5285, A f12485 / f5517).
 void TrackEditor::toggleTestDrive() {
-    RaceTrack* p598 = raceTrack;
+    RaceTrack* raceTrack_ = raceTrack;
     if (placingTestStart) {
         placingTestStart = 0;
         testDrive->fullRun = 0;
@@ -2318,12 +2318,12 @@ void TrackEditor::toggleTestDrive() {
         }
     } else {
         testDrive->fullRun = 1;
-        raceSetup->authorTime = p598->trackInfo.authorTime;
+        raceSetup->authorTime = raceTrack_->trackInfo.authorTime;
         editorTestDriveSetStart(testDrive, 0, &cursor, 0);
         if (editorGrid->pieceCount == 0) {
             return;
         }
-        p598->respawnCount = 0;
+        raceTrack_->respawnCount = 0;
     }
     selectedPiece = 0;
     hoverPiece = 0;
@@ -2332,10 +2332,10 @@ void TrackEditor::toggleTestDrive() {
     graphicsManagerObject->drawFrame();
     graphicsManager->releaseAllModels();
     CollisionWorldHolder<CollisionWorldBase>::s_instance->releaseMeshes();
-    if (p598->replayMode == 0) {
+    if (raceTrack_->replayMode == 0) {
         playerManagerGetLocalPlayer(playerManager)->setActive(1);
     }
-    p598->detailFollowsCamera = 1;
+    raceTrack_->detailFollowsCamera = 1;
     MIi_CpuCopyFast(&application->getLayer(0)->camera->matrix, savedCamera, 0x30);
     testDrive->startTestDrive();
     CameraManager* items = cameraManager;
@@ -2419,12 +2419,12 @@ void TrackEditor::saveTrack(s32 slot, BOOL showSaveScreen) {
     rec->timeOfDay = list->timeOfDay;
     // REVISIT: the ROM reads the profile table, then makes the destination, then indexes the table; the loop is the
     // stand-in that orders it (docs/2026-11-30_mwcc_compiler_behaviour.md, "Argument before the object").
-    SaveTables* t = saveTables;
+    SaveTables* saveTables_ = saveTables;
     AuthorName* dst;
     for (int i = 0; i < 1; i++) {
         dst = (AuthorName*)rec->authorName;
     }
-    *dst = *(AuthorName*)((ProfileView*)t->tables[t->profile * 3].table)->name;
+    *dst = *(AuthorName*)((ProfileView*)saveTables_->tables[saveTables_->profile * 3].table)->name;
     void* r = trackLoaderPack(trackLoader, rec, editorGrid, buf, 0x250);
     ((ProfileProgress*)saveTables->tables[saveTables->profile * 3 + 2].table)->setTrackSaved();
     modified = 0;
@@ -2477,11 +2477,11 @@ void TrackEditor::setEditMode(int mode) {
         {
             // REVISIT: the loop is a stand-in for whatever control flow put the argument's load first (compiler
             // notes, "Argument before the object").
-            int v = 0;
+            int family = 0;
             for (int i = 0; i < 1; i++) {
-                v = ui->selectedPiece;
+                family = ui->selectedPiece;
             }
-            roadPainterSetFamily(roadPainter, (u8)v);
+            roadPainterSetFamily(roadPainter, (u8)family);
         }
         editorUiShowPieceMoveButtons(ui, 0);
         if (editMode != 1) {
@@ -2543,10 +2543,10 @@ void TrackEditor::checkTrack() {
     hoverPiece = 0;
     heapControl->trimHeap();
     triggerListClear(triggerList);
-    RaceTrack* p = raceTrack;
-    raceTrackSetPieces(p, editorGrid, 0);
-    raceTrackMakeFinishLines(p);
-    raceTrackMakeCheckpoints(p);
+    RaceTrack* raceTrack_ = raceTrack;
+    raceTrackSetPieces(raceTrack_, editorGrid, 0);
+    raceTrackMakeFinishLines(raceTrack_);
+    raceTrackMakeCheckpoints(raceTrack_);
     stateMachine->setNextState(110);
     editorUiHideBottom(editorUi);
 }
@@ -2569,19 +2569,19 @@ void TrackEditor::takePiece(u32 id, BOOL keep) {
         return;
     }
     void* table = trackPieceCatalog;
-    TrackPieceInfoView* e = getPiece(table, id);
-    TrackPieceShapeView* info = getShape(table, e->shapeId);
+    TrackPieceInfoView* piece = getPiece(table, id);
+    TrackPieceShapeView* info = getShape(table, piece->shapeId);
     fx32 h = (fx32)(((fx64)Unk_toFx(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
     if (hasCombo(table, id)) {
         h = (fx32)((double)((16 - info->sy) << 15) + 0.5);
     }
-    if (e->name2 == 0) {
+    if (piece->name2 == 0) {
         h = 0;
         cursorHeight = 0xc000;
         cameraTarget.y = h;
     }
     fx32 lo = 0x59a;
-    if (e->name1 == 0) {
+    if (piece->name1 == 0) {
         lo = 0x859a;
     }
     if (cursor.y > h + 0x59a) {
@@ -2637,9 +2637,9 @@ BOOL TrackEditor::fitsGrid(s32 x, s32 y) {
 //   has. Was func_02098704.
 void TrackEditor::makeDefaultName() {
     RaceSetup* list = raceSetup;
-    RaceTrack* p = raceTrack;
-    if ((u8)p->trackInfo.authorName[0] == 0) {
-        copyString(p->trackInfo.authorName, func_02098704_name());
+    RaceTrack* raceTrack_ = raceTrack;
+    if ((u8)raceTrack_->trackInfo.authorName[0] == 0) {
+        copyString(raceTrack_->trackInfo.authorName, func_02098704_name());
     }
     const char* env;
     if (list->environment == 0) {
@@ -2677,7 +2677,7 @@ void TrackEditor::makeDefaultName() {
         }
         i++;
     } while (!done);
-    copyString(p->trackInfo.trackName, buf);
+    copyString(raceTrack_->trackInfo.trackName, buf);
 }
 
 #include <nitro/code32.h>

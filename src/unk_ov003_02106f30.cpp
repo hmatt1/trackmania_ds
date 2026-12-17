@@ -47,8 +47,8 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void keyboardFilterText(char* s);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+void keyboardFilterText(char* text);
 void saveScreenStart(int a, int b, int c, int d);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
@@ -152,10 +152,10 @@ void ReceiveTrackScreen::enter(int prevState) {
     FrontEndScreen::enter(prevState);
     if (prevState == 0x4a) {
         if (!ShareNameEntryScreen::wasNameRejected()) {
-            SavedTracks* s = savedTracks;
-            s->setPackedTrackName(trackData, (const u8*)ShareNameEntryScreen::getEnteredName());
-            s = savedTracks;
-            s->storeTrack(s->savedCount(), trackSize, trackData);
+            SavedTracks* savedTracks_ = savedTracks;
+            savedTracks_->setPackedTrackName(trackData, (const u8*)ShareNameEntryScreen::getEnteredName());
+            savedTracks_ = savedTracks;
+            savedTracks_->storeTrack(savedTracks_->savedCount(), trackSize, trackData);
             saveScreenStart(0x38, 2, 1, 3);
             return;
         }
@@ -194,12 +194,12 @@ void ReceiveTrackScreen::leave(int nextState) {
 }
 
 void ReceiveTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "NetShareClientTitle"));
     aButton = makeAButton(uiSpriteTable, 0x17);
     itemMenu_.ptr->addNode(aButton);
     if (!savedTracks->hasFreeSlot()) {
-        statusText = makeTextByName(m, "NetShareClientNoSpace", FX32_CONST(128), FX32_CONST(80), 1, 1, 0, FX32_CONST(252));
+        statusText = makeTextByName(uiFactory_, "NetShareClientNoSpace", FX32_CONST(128), FX32_CONST(80), 1, 1, 0, FX32_CONST(252));
         itemMenu_.ptr->addNode(toNodePtr(statusText.ptr));
         return;
     }
@@ -208,27 +208,27 @@ void ReceiveTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
     hasWaitIcon = 1;
     waitIconVisible = 0;
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 0x19));
-    chooseGameText = makeTextByName(m, "NetChooseGameData", FX32_CONST(128), FX32_CONST(22), 1, 1, 0, FX32_CONST(252));
+    chooseGameText = makeTextByName(uiFactory_, "NetChooseGameData", FX32_CONST(128), FX32_CONST(22), 1, 1, 0, FX32_CONST(252));
     chooseGameText->setVisible(0);
     itemMenu_.ptr->addNode(toNodePtr(chooseGameText.ptr));
-    waitChooseText = makeTextByName(m, "NetWaitChoose", FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252));
+    waitChooseText = makeTextByName(uiFactory_, "NetWaitChoose", FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252));
     waitChooseText->setVisible(0);
     itemMenu_.ptr->addNode(toNodePtr(waitChooseText.ptr));
-    statusText = makeTextByName(m, "NetShareClientWait", FX32_CONST(128), FX32_CONST(20), 1, 1, 0, FX32_CONST(252));
+    statusText = makeTextByName(uiFactory_, "NetShareClientWait", FX32_CONST(128), FX32_CONST(20), 1, 1, 0, FX32_CONST(252));
     statusText->setVisible(0);
     itemMenu_.ptr->addNode(toNodePtr(statusText.ptr));
-    waitText = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
+    waitText = makeTextByName(uiFactory_, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
     itemMenu_.ptr->addNode(toNodePtr(waitText.ptr));
     for (int i = 0; i < 4; i++) {
         Unk_Vec2 pos(FX32_CONST(72), FX32_CONST(34) + i * FX32_CONST(28));
         gameButtons[i] = makeButton(uiFactory, 0, i, 0, pos);
-        MenuNode* c = gameButtons[i].ptr;
-        c->size.x = FX32_CONST(232);
-        c->size.y = FX32_CONST(16);
-        gameTexts[i] = makeTextByName(m, "", FX32_CONST(56), FX32_CONST(12), 0, 1, 1, FX32_CONST(252));
+        MenuNode* button = gameButtons[i].ptr;
+        button->size.x = FX32_CONST(232);
+        button->size.y = FX32_CONST(16);
+        gameTexts[i] = makeTextByName(uiFactory_, "", FX32_CONST(56), FX32_CONST(12), 0, 1, 1, FX32_CONST(252));
         gameButtons[i]->addChild(toNodePtr(gameTexts[i].ptr));
-        gameButtons[i]->addChild(makeEntryNode(m, 0x82, Unk_Vec2(-0x33fff, FX32_CONST(4))));
-        gameButtons[i]->addChild(makeEntryNode(m, 0x83, Unk_Vec2(FX32_CONST(140), FX32_CONST(4))));
+        gameButtons[i]->addChild(makeEntryNode(uiFactory_, 0x82, Unk_Vec2(-0x33fff, FX32_CONST(4))));
+        gameButtons[i]->addChild(makeEntryNode(uiFactory_, 0x83, Unk_Vec2(FX32_CONST(140), FX32_CONST(4))));
         gameButtons[i]->setVisible(0);
         gameButtons[i]->inputEnabled = 0;
         itemMenu_.ptr->addNode(gameButtons[i]);
@@ -239,7 +239,7 @@ const char* ReceiveTrackScreen::bottomScreenBackground() {
     return "Frontend/Screen/GenericBlankButtonBG";
 }
 
-static void Unk_ov003_02106f30_wait(ReceiveTrackScreen* s);
+static void Unk_ov003_02106f30_wait(ReceiveTrackScreen* self);
 
 void ReceiveTrackScreen::updateScreen(int frames) {
     WirelessLayerBase* w = wirelessLayer;
@@ -361,8 +361,8 @@ void ReceiveTrackScreen::startSearch() {
         screenState = 3;
         return;
     }
-    SaveTables* q = saveTables;
-    wirelessLayer->startChild(0, 0, ((Profile*)q->tables[q->profile * 3].table)->name, 0, 0);
+    SaveTables* saveTables_ = saveTables;
+    wirelessLayer->startChild(0, 0, ((Profile*)saveTables_->tables[saveTables_->profile * 3].table)->name, 0, 0);
     for (int i = 0; i < 4; i++) {
         gameButtons[i]->setVisible(0);
         gameButtons[i]->inputEnabled = 0;
@@ -483,18 +483,18 @@ BOOL ReceiveTrackScreen::receiveTrackPieces() {
 }
 
 // REVISIT: defined last so that its string is pooled first (it is inlined into vf7).
-static void Unk_ov003_02106f30_wait(ReceiveTrackScreen* s) {
-    s->waitText->setTextByName("NetShareClientWait");
-    s->waitText->setVisible(1);
-    s->chooseGameText->setVisible(0);
-    s->waitChooseText->setVisible(0);
-    s->pieceSender = 0;
-    s->piecesReceived = 0;
-    s->completeCount = 0;
-    s->unk_F8 = 0;
-    s->done = 0;
-    s->chosenKey = -1;
-    s->screenState = 2;
+static void Unk_ov003_02106f30_wait(ReceiveTrackScreen* self) {
+    self->waitText->setTextByName("NetShareClientWait");
+    self->waitText->setVisible(1);
+    self->chooseGameText->setVisible(0);
+    self->waitChooseText->setVisible(0);
+    self->pieceSender = 0;
+    self->piecesReceived = 0;
+    self->completeCount = 0;
+    self->unk_F8 = 0;
+    self->done = 0;
+    self->chosenKey = -1;
+    self->screenState = 2;
 }
 
 #include <nitro/code32.h>

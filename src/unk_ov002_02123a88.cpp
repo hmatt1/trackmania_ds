@@ -89,7 +89,7 @@ extern CarRumble* carRumble;
 extern void* cameraManager;
 extern TrackScene* trackScene;
 
-void updateRace(RaceTrack* self, int arg);
+void updateRace(RaceTrack* self, int frames);
 void carRumbleStop(CarRumble* self);
 void trackPieceReloadModel(TrackPieceView* piece);
 TrackPieceView* raceTrackGetStart(RaceTrack* self);
@@ -154,10 +154,10 @@ void EditorTestDrive::restart(BOOL toStart) {
                 seg.length = 0x12000;
                 std::vector<CollisionHit> hits;
                 if (CollisionWorldHolder<CollisionWorldBase>::s_instance->castSegment(&seg, &hits, 1, 0) && hits.size() != 0) {
-                    const CollisionVec& v = hits[0].point;
-                    startPos.x = v.x;
-                    startPos.y = v.y;
-                    startPos.z = v.z;
+                    const CollisionVec& point = hits[0].point;
+                    startPos.x = point.x;
+                    startPos.y = point.y;
+                    startPos.z = point.z;
                     break;
                 }
             }
@@ -168,13 +168,13 @@ void EditorTestDrive::restart(BOOL toStart) {
         setRespawnPoint(&startPos, startDir, 0);
         playerManagerGetLocalPlayer(playerManager)->reset();
         countdownRunning = 0;
-        TrackPieceView* e = raceTrackGetStart(raceTrack);
-        if (e != 0) {
-            Visual3dView* q = e->getModel();
-            if (q != 0) {
-                q->shader[4] = 13;
-                q->shader[5] = 0;
-                q->shader[6] = 0;
+        TrackPieceView* start = raceTrackGetStart(raceTrack);
+        if (start != 0) {
+            Visual3dView* model = start->getModel();
+            if (model != 0) {
+                model->shader[4] = 13;
+                model->shader[5] = 0;
+                model->shader[6] = 0;
             }
         }
     }
@@ -193,24 +193,24 @@ void EditorTestDrive::restart(BOOL toStart) {
 //   restarts the race. Was vf13.
 void EditorTestDrive::startTestDrive() {
     raceTrackSetPieces(raceTrack, editorGrid, 1);
-    TrackPieceView* e = raceTrackGetStart(raceTrack);
-    if (e != 0) {
-        trackPieceReloadModel(e);
-        trackSceneSetStartModel(trackScene, e->getModel().ptr);
+    TrackPieceView* start = raceTrackGetStart(raceTrack);
+    if (start != 0) {
+        trackPieceReloadModel(start);
+        trackSceneSetStartModel(trackScene, start->getModel().ptr);
     }
     graphicsManager->setSpritePalette(NameId<SpriteNames>("HUD/cell/HUD_UI_palette"), 0);
-    RaceTrack* p = raceTrack;
+    RaceTrack* raceTrack_ = raceTrack;
     RaceHud* race = raceHud;
-    TrackInfoView* s = &p->trackInfo;
+    TrackInfoView* trackInfo = &raceTrack_->trackInfo;
     if (fullRun) {
-        u8 v = s->lapCount;
-        p->lapCount = v;
-        p->multilap = v != 1;
+        u8 lapCount = trackInfo->lapCount;
+        raceTrack_->lapCount = lapCount;
+        raceTrack_->multilap = lapCount != 1;
     } else {
-        p->lapCount = 1;
-        p->multilap = 0;
+        raceTrack_->lapCount = 1;
+        raceTrack_->multilap = 0;
     }
-    if (s->isPlatform) {
+    if (trackInfo->isPlatform) {
         raceHudShowRetries(race);
         ((RetriesPanel*)race->unk_264)->setRetries(0);
     } else {
@@ -253,7 +253,7 @@ void EditorTestDrive::update(int frames) {
     if (fullRun && countdownRunning) {
         updateCountdown();
     }
-    PlayerView* e = playerManagerGetLocalPlayer(playerManager);
+    PlayerView* local = playerManagerGetLocalPlayer(playerManager);
     Input* in = inputDevice;
     if (restartAllowed && in->isPressed(8) && !in->isHeld(0x100)) {
         if (fullRun) {
@@ -262,8 +262,8 @@ void EditorTestDrive::update(int frames) {
             }
             return;
         }
-        e->reset();
-        e->setActive(0);
+        local->reset();
+        local->setActive(0);
         cameraManagerSetSwitchEnabled(cameraManager, 0);
         cameraManagerSwitchTo(cameraManager, 5, 1);
         carAudioFadeOut(carAudioGetInstance(), 0);
@@ -280,9 +280,9 @@ void EditorTestDrive::update(int frames) {
             e2->vf6();
             e2->setFinishTime(race->raceTime);
             endHandled = 1;
-            void* q = cameraManager;
-            cameraManagerSetSwitchEnabled(q, 0);
-            cameraManagerSwitchTo(q, 4, 0);
+            void* cameraManager_ = cameraManager;
+            cameraManagerSetSwitchEnabled(cameraManager_, 0);
+            cameraManagerSwitchTo(cameraManager_, 4, 0);
         }
         restartAllowed = 0;
         unk_10 -= frames;
@@ -297,9 +297,9 @@ void EditorTestDrive::update(int frames) {
     RaceState::update(frames);
 }
 
-void EditorTestDrive::onCheckpoint(int index, int arg) {
+void EditorTestDrive::onCheckpoint(int index, int checkpoint) {
     if (fullRun) {
-        RaceState::onCheckpoint(index, arg);
+        RaceState::onCheckpoint(index, checkpoint);
     }
 }
 

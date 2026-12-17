@@ -22,14 +22,14 @@ struct TrackPiece;
 //   (localPlayerPassCheckpoint). canRestart (11): 0x021144d8 and updateRace do not restart unless it returns TRUE.
 //   onStart (12): the players manager's 0x021201e0 (the players' start) calls it. Were vf8, vf9, vf10, vf11, vf12.
 struct RaceState : GameState {
-    RaceState(u32 a);
+    RaceState(u32 index_);
     virtual ~RaceState();
     virtual void enter(int prevState);
     virtual void update(int frames);
     virtual void vf7() {}
     virtual void restart(BOOL toStart);
     virtual void onFinishLine(int arg);
-    virtual void onCheckpoint(int index, int arg);
+    virtual void onCheckpoint(int index, int checkpoint);
     virtual BOOL canRestart() { return TRUE; }
     virtual void onStart() {}
 

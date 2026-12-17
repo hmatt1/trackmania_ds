@@ -36,7 +36,7 @@ struct RaceTrack {
 
 // src/unk_0209d598.cpp.
 struct RecordingManager {
-    void startRecordingIn(int a, int size);
+    void startRecordingIn(int buffer, int size);
 };
 
 extern "C" {
@@ -44,7 +44,7 @@ extern RecordingManager* recordingManager;
 extern RaceTrack* raceTrack;
 extern void* cameraManager;
 
-void updateRace(RaceTrack* self, int arg);
+void updateRace(RaceTrack* self, int frames);
 void raceHudHideBottom(RaceHud* self);
 void raceHudShowBottom(RaceHud* self);
 void raceTrackResetWithHud(RaceTrack* self);
@@ -94,23 +94,23 @@ void QuickRace::enter(int prevState) {
 }
 
 void QuickRace::update(int frames) {
-    RaceTrack* p = raceTrack;
-    updateRace(p, frames);
-    if (p->replayMode == 1) {
-        PlayerView* e = playerManagerGetGhost(playerManager, 3);
-        if (e->recording->atEnd) {
-            e->reset();
-            raceTrackResetWithHud(p);
+    RaceTrack* raceTrack_ = raceTrack;
+    updateRace(raceTrack_, frames);
+    if (raceTrack_->replayMode == 1) {
+        PlayerView* ghost = playerManagerGetGhost(playerManager, 3);
+        if (ghost->recording->atEnd) {
+            ghost->reset();
+            raceTrackResetWithHud(raceTrack_);
             playerManagerStartAll(playerManager);
         }
         RaceState::update(frames);
         return;
     }
-    if (p->replayMode == 2) {
+    if (raceTrack_->replayMode == 2) {
         Input* in = inputDevice;
         if (in->isPressed(unk_22 ? 0x400 : 0x40)) {
             playerManagerGetGhost(playerManager, 3)->reset();
-            raceTrackResetWithHud(p);
+            raceTrackResetWithHud(raceTrack_);
             restart(TRUE);
             return;
         }
@@ -127,13 +127,13 @@ void QuickRace::update(int frames) {
     if (finished) {
         RaceHud* race = raceHud;
         if (!finishHandled) {
-            PlayerView* e = playerManagerGetLocalPlayer(playerManager);
-            e->vf6();
-            e->setFinishTime(race->raceTime);
+            PlayerView* local = playerManagerGetLocalPlayer(playerManager);
+            local->vf6();
+            local->setFinishTime(race->raceTime);
             finishHandled = 1;
-            void* q = cameraManager;
-            cameraManagerSetSwitchEnabled(q, 0);
-            cameraManagerSwitchTo(q, 4, 0);
+            void* cameraManager_ = cameraManager;
+            cameraManagerSetSwitchEnabled(cameraManager_, 0);
+            cameraManagerSwitchTo(cameraManager_, 4, 0);
         }
         restartAllowed = 0;
         unk_10 -= frames;

@@ -40,7 +40,7 @@ struct NetworkLink {
     // EVIDENCE: wirelessLayer->end(); called on leaving the network game. Was func_020953c0.
     void end(int a);
     // EVIDENCE: wirelessLayer->send(buf, size, a) (WM_SetMPDataToPortEx). Was func_020955d8.
-    void send(void* buf, u32 size, int a);
+    void send(void* buf, u32 size, int port4);
     // EVIDENCE: wirelessLayer->receive(&aid): the oldest received message and its sender. Was func_02095678.
     void* receive(u32* from, u32* size);
     // EVIDENCE: wirelessLayer->releaseReceived(): drops the message receive gave. Was func_02095640.
@@ -60,7 +60,7 @@ struct NetworkBarrier : virtual RefCounted {
     u8 unk_0D;
     s32 resendFrames;  // EVIDENCE: frames until a non-host sends again (0x3c, 0x78 on the second backend). Was unk_10.
 
-    NetworkBarrier(s32 a);
+    NetworkBarrier(s32 type_);
     // EVIDENCE: a message of its type came: the host marks the sender, the others are through. Was func_020416bc.
     BOOL onMessage(void* msg, u32 from);
     // EVIDENCE: per frame: the host sends once every player answered; the others resend; returns passed. Was

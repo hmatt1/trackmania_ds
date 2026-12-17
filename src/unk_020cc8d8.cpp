@@ -24,7 +24,7 @@ extern UiSpriteTable* uiSpriteTable;
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
-void updateRace(RaceTrack* self, int arg);
+void updateRace(RaceTrack* self, int frames);
 }
 
 // ---- the unit ----
@@ -48,9 +48,9 @@ InsufficientSpaceScreen::InsufficientSpaceScreen() : MenuScreen(0x76) {}
 
 void InsufficientSpaceScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    s32 r = getItemMenu().ptr->update();
+    s32 menuResult = getItemMenu().ptr->update();
     // REVISIT: the ROM tests -1, 1000 and 1001 one after the other; an if with || gives a range test.
-    switch (r) {
+    switch (menuResult) {
     case -1:
         break;
     case 1000:
@@ -64,8 +64,8 @@ void InsufficientSpaceScreen::updateScreen(int frames) {
 
 void InsufficientSpaceScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
-    UiFactory* m = uiFactory;
-    itemMenu_.ptr->addNode(makeTextByName(m, "CustomDataInsufficentSpace", 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
-    itemMenu_.ptr->addNode(makeTextByName(m, "CustomDataSelectAlternativeSlot", 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
+    UiFactory* uiFactory_ = uiFactory;
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory_, "CustomDataInsufficentSpace", 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory_, "CustomDataSelectAlternativeSlot", 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 25));
 }

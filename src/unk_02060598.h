@@ -48,7 +48,7 @@ struct LuaScript : RefCounted {
     virtual ~LuaScript();
     void collectGarbage();
     LuaRef getGlobal(const char* name);   // lua_gettable(L, LUA_GLOBALSINDEX)
-    BOOL run(LuaChunkView* arg);
+    BOOL run(LuaChunkView* chunk);
     void close();
 };
 

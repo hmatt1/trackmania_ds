@@ -147,16 +147,16 @@ void CollisionMesh::queryTrianglesInSphere(const CollisionSphere* sphere, std::v
     }
 }
 
-// Debug drawing: the grid's lines in the 7x7x7 cells around p, through debugDraw.
-void CollisionMesh::debugDrawGrid(const VecFx32* p) {
+// Debug drawing: the grid's lines in the 7x7x7 cells around point, through debugDraw.
+void CollisionMesh::debugDrawGrid(const VecFx32* point) {
     if (debugDraw == 0) {
         debugDraw = new DebugDraw();
     }
-    DebugDraw* d = debugDraw;
-    d->color.r = 0;
-    d->color.g = FX32_ONE;
-    d->color.b = FX32_ONE;
-    d->color.a = FX32_ONE;
+    DebugDraw* debugDraw_ = debugDraw;
+    debugDraw_->color.r = 0;
+    debugDraw_->color.g = FX32_ONE;
+    debugDraw_->color.b = FX32_ONE;
+    debugDraw_->color.a = FX32_ONE;
     // Declared in the ROM's slot order (y0 sp+16, x0 sp+20, gz sp+24, z0 sp+28, x1 sp+32, y1 sp+36).
     s32 y0;
     s32 x0;
@@ -171,9 +171,9 @@ void CollisionMesh::debugDrawGrid(const VecFx32* p) {
     VecFx32 hi;
     VecFx32 a;
     VecFx32 b;
-    gx = p->x;
-    gy = p->y;
-    gz = p->z;
+    gx = point->x;
+    gy = point->y;
+    gz = point->z;
     gx -= grid.origin.x;
     gy -= grid.origin.y;
     gz -= grid.origin.z;
@@ -231,7 +231,7 @@ void CollisionMesh::debugDrawGrid(const VecFx32* p) {
         a.z = lo.z;
         b.z = hi.z;
         for (s32 i = x0; i <= x1; i++) {
-            d->addLine(&a, &b);
+            debugDraw_->addLine(&a, &b);
             a.x += step[0];
             b.x += step[0];
         }
@@ -239,7 +239,7 @@ void CollisionMesh::debugDrawGrid(const VecFx32* p) {
         a.x = lo.x;
         b.x = hi.x;
         for (s32 i = z0; i <= z1; i++) {
-            d->addLine(&a, &b);
+            debugDraw_->addLine(&a, &b);
             a.z += step[2];
             b.z += step[2];
         }
@@ -254,7 +254,7 @@ void CollisionMesh::debugDrawGrid(const VecFx32* p) {
         a.z = lo.z;
         b.z = lo.z;
         for (s32 i = z0; i <= z1; i++) {
-            d->addLine(&a, &b);
+            debugDraw_->addLine(&a, &b);
             a.z += step[2];
             b.z += step[2];
         }
@@ -321,39 +321,39 @@ BOOL CollisionMesh::load(const char* name) {
     std::string path("graphics/");
     path.append(buf);
     path.append(".hzc");
-    FileStream* f = fileSystem->open(path.c_str(), 1);
+    FileStream* stream = fileSystem->open(path.c_str(), 1);
     BOOL ret = FALSE;
     u16 hdr[4];
-    if (f->isOpen() && f->read(hdr, 8) && hdr[0] == 0x10c) {
+    if (stream->isOpen() && stream->read(hdr, 8) && hdr[0] == 0x10c) {
         vertices.resize(hdr[1]);
         originalVertices.reserve(hdr[1]);
-        if (f->read(&vertices[0], hdr[1] * sizeof(VecFx32))) {
+        if (stream->read(&vertices[0], hdr[1] * sizeof(VecFx32))) {
             triangles.resize(hdr[2]);
-            if (f->read(&triangles[0], hdr[2] * sizeof(CollisionTriangle))) {
+            if (stream->read(&triangles[0], hdr[2] * sizeof(CollisionTriangle))) {
                 computeNormals();
                 s32 ncells = 0;
-                f->read(&ncells, 4);
+                stream->read(&ncells, 4);
                 if (ncells != 0) {
                     cells = new u16[ncells];
-                    f->read(cells, ncells * 2);
+                    stream->read(cells, ncells * 2);
                     u32 dims[3];
                     VecFx32 min;
                     VecFx32 size;
-                    f->read(dims, 0xc);
-                    f->read(&min, 0xc);
-                    f->read(&size, 0xc);
+                    stream->read(dims, 0xc);
+                    stream->read(&min, 0xc);
+                    stream->read(&size, 0xc);
                     initCollisionGrid(&grid, dims, &min, &size);
                     u32 nlinks = 0;
-                    f->read(&nlinks, 4);
+                    stream->read(&nlinks, 4);
                     cellLinks.resize(nlinks);
-                    f->read(&cellLinks[0], nlinks * 4);
+                    stream->read(&cellLinks[0], nlinks * 4);
                 }
-                loadMaterials(hdr, f);
+                loadMaterials(hdr, stream);
                 ret = TRUE;
             }
         }
     }
-    delete f;
+    delete stream;
     return ret;
 }
 #pragma c99 reset
@@ -391,10 +391,10 @@ void CollisionMesh::recomputeNormals() {
     u32 n = triangles.size();
     normals.reserve(n * 3);
     for (u32 i = 0; i < n; i++) {
-        CollisionTriangle& t = triangles[i];
-        CollisionVertex a = vertices[t.v0];
-        CollisionVertex b = vertices[t.v1];
-        CollisionVertex c = vertices[t.v2];
+        CollisionTriangle& triangle = triangles[i];
+        CollisionVertex a = vertices[triangle.v0];
+        CollisionVertex b = vertices[triangle.v1];
+        CollisionVertex c = vertices[triangle.v2];
         CollisionVertex ab = b - a;
         CollisionVertex ac = c - a;
         CollisionVertex nrm;
@@ -420,9 +420,9 @@ BOOL CollisionMesh::loadMaterials(const u16* hdr, FileStream* file) {
             std::string values;
             materials.resize(hdr[3]);
             for (u32 i = 0; i < hdr[3]; i++) {
-                CollisionMeshMaterial& m = materials[i];
-                m.properties = new MaterialProperties();
-                MaterialProperties* t = m.properties.ptr;
+                CollisionMeshMaterial& material = materials[i];
+                material.properties = new MaterialProperties();
+                MaterialProperties* t = material.properties.ptr;
                 u16 nlen;
                 file->read(&nlen, 2);
                 name.resize(nlen);
@@ -435,7 +435,7 @@ BOOL CollisionMesh::loadMaterials(const u16* hdr, FileStream* file) {
                 if (vlen != 0) {
                     file->read(&values.at(0), vlen);
                 }
-                m.name.assign(name.c_str());
+                material.name.assign(name.c_str());
                 parseMaterialValues(t, values.c_str());
             }
             return TRUE;
@@ -493,9 +493,9 @@ static MaterialProperty<std::string>* propertyAt(MaterialStrings& properties, u3
 static void assignString(std::string& s, const char* p) { s = p; }  // Was Unk_assign.
 #pragma auto_inline reset
 
-static inline void copyChars(std::string& d, const char* s, u32 n) {  // Was Unk_copy.
-    d.replace(0, n, s, n);
-    d.resize(n);
+static inline void copyChars(std::string& dst, const char* src, u32 count) {  // Was Unk_copy.
+    dst.replace(0, count, src, count);
+    dst.resize(count);
 }
 
 void CollisionMesh::parseMaterialValues(MaterialProperties* properties, const char* str) {
@@ -590,18 +590,18 @@ void CollisionMesh::buildGrid(const u32* dims) {
     size.z += mz * 2;
     initCollisionGrid(&grid, dims, &min, &size);
     // The vertices in grid space (a cell is FX32_ONE).
-    std::vector<CollisionVertex> g;
-    g.resize(n);
+    std::vector<CollisionVertex> gridVerts;
+    gridVerts.resize(n);
     for (u32 i = 0; i < n; i++) {
-        const CollisionVertex& s = vertices[i];
-        CollisionVertex& p = g[i];
-        p = s;
-        p.x -= grid.origin.x;
-        p.y -= grid.origin.y;
-        p.z -= grid.origin.z;
-        p.x = (fx32)((grid.cellsPerUnit[0] * p.x + 0x80000000LL) >> 32);
-        p.y = (fx32)((grid.cellsPerUnit[1] * p.y + 0x80000000LL) >> 32);
-        p.z = (fx32)((grid.cellsPerUnit[2] * p.z + 0x80000000LL) >> 32);
+        const CollisionVertex& meshVertex = vertices[i];
+        CollisionVertex& gridVert = gridVerts[i];
+        gridVert = meshVertex;
+        gridVert.x -= grid.origin.x;
+        gridVert.y -= grid.origin.y;
+        gridVert.z -= grid.origin.z;
+        gridVert.x = (fx32)((grid.cellsPerUnit[0] * gridVert.x + 0x80000000LL) >> 32);
+        gridVert.y = (fx32)((grid.cellsPerUnit[1] * gridVert.y + 0x80000000LL) >> 32);
+        gridVert.z = (fx32)((grid.cellsPerUnit[2] * gridVert.z + 0x80000000LL) >> 32);
     }
     // Each triangle into the cells of its bounding box that it touches.
     u32 nt = triangles.size();
@@ -613,9 +613,9 @@ void CollisionMesh::buildGrid(const u32* dims) {
         CollisionTriangle& tr = triangles[t];
         gridInsertTriangle = t;
         CollisionVertex tri[3];
-        tri[0] = g[tr.v0];
-        tri[1] = g[tr.v1];
-        tri[2] = g[tr.v2];
+        tri[0] = gridVerts[tr.v0];
+        tri[1] = gridVerts[tr.v1];
+        tri[2] = gridVerts[tr.v2];
         VecFx32 corner;
         s32 c[3][3];
         c[0][0] = tri[0].x >> FX32_SHIFT;
@@ -664,17 +664,17 @@ static BOOL addTriangleToCell(u32* cell, CollisionMesh* mesh) {
     u32 i = cell[1] * nx;
     i += cell[2] * (nx * mesh->grid.cellCount[1]);
     c += i;
-    GridCellLink& l = mesh->cellLinks[k];
-    l.triangle = gridInsertTriangle;
-    l.next = mesh->cells[c];
+    GridCellLink& cellLink = mesh->cellLinks[k];
+    cellLink.triangle = gridInsertTriangle;
+    cellLink.next = mesh->cells[c];
     mesh->cells[c] = k;
     return TRUE;
 }
 #pragma auto_inline reset
 
 static BOOL collectCellTriangles(u32* cell, CollisionMesh* mesh) {
-    u32* d = mesh->grid.cellCount;
-    if (cell[0] < d[0] && cell[1] < d[1] && cell[2] < d[2]) {
+    u32* cellCount = mesh->grid.cellCount;
+    if (cell[0] < cellCount[0] && cell[1] < cellCount[1] && cell[2] < cellCount[2]) {
         // REVISIT: the cells' pointer moved by the index and the index in separate statements, only for the ROM's
         // order (the pointer read first, nx not factored out).
         u16* cells = mesh->cells;
@@ -686,18 +686,18 @@ static BOOL collectCellTriangles(u32* cell, CollisionMesh* mesh) {
         u32 e = *cells;
         u32 n = mesh->queryResult->size();
         while (e != 0xffff) {
-            GridCellLink* l = &mesh->cellLinks[e];
+            GridCellLink* cellLink = &mesh->cellLinks[e];
             u32 i;
             for (i = 0; i < n; i++) {
-                if (l->triangle == (*mesh->queryResult)[i]) {
+                if (cellLink->triangle == (*mesh->queryResult)[i]) {
                     break;
                 }
             }
             if (i >= n) {
-                mesh->queryResult->push_back(l->triangle);
+                mesh->queryResult->push_back(cellLink->triangle);
                 n++;
             }
-            e = l->next;
+            e = cellLink->next;
         }
     }
     return TRUE;
@@ -708,10 +708,10 @@ void CollisionMesh::computeNormals() {
     faceNormals.reserve(n);
     normals.reserve(n * 3);
     for (u32 i = 0; i < n; i++) {
-        CollisionTriangle& t = triangles[i];
-        CollisionVertex a = vertices[t.v0];
-        CollisionVertex b = vertices[t.v1];
-        CollisionVertex c = vertices[t.v2];
+        CollisionTriangle& triangle = triangles[i];
+        CollisionVertex a = vertices[triangle.v0];
+        CollisionVertex b = vertices[triangle.v1];
+        CollisionVertex c = vertices[triangle.v2];
         CollisionVertex ab = b - a;
         CollisionVertex ac = c - a;
         CollisionVertex nrm;
@@ -776,78 +776,79 @@ extern "C" void collisionMeshQueryBox(CollisionMesh* self, const VecFx32* lo_, c
                 hi.z = t;
             }
         }
-        CollisionVertex a = lo;
-        a.x -= self->grid.origin.x;
-        a.y -= self->grid.origin.y;
-        a.z -= self->grid.origin.z;
-        a.x = (fx32)((self->grid.cellsPerUnit[0] * a.x + 0x80000000LL) >> 32);
-        a.y = (fx32)((self->grid.cellsPerUnit[1] * a.y + 0x80000000LL) >> 32);
-        a.z = (fx32)((self->grid.cellsPerUnit[2] * a.z + 0x80000000LL) >> 32);
-        CollisionVertex b = hi;
-        b.x -= self->grid.origin.x;
-        b.y -= self->grid.origin.y;
-        b.z -= self->grid.origin.z;
-        b.x = (fx32)((self->grid.cellsPerUnit[0] * b.x + 0x80000000LL) >> 32);
-        b.y = (fx32)((self->grid.cellsPerUnit[1] * b.y + 0x80000000LL) >> 32);
-        b.z = (fx32)((self->grid.cellsPerUnit[2] * b.z + 0x80000000LL) >> 32);
-        // The box's cells: c0 the low corner's, c1 the high corner's.
-        s32 c0[3];
-        s32 c1[3];
+        CollisionVertex gridLo = lo;
+        gridLo.x -= self->grid.origin.x;
+        gridLo.y -= self->grid.origin.y;
+        gridLo.z -= self->grid.origin.z;
+        gridLo.x = (fx32)((self->grid.cellsPerUnit[0] * gridLo.x + 0x80000000LL) >> 32);
+        gridLo.y = (fx32)((self->grid.cellsPerUnit[1] * gridLo.y + 0x80000000LL) >> 32);
+        gridLo.z = (fx32)((self->grid.cellsPerUnit[2] * gridLo.z + 0x80000000LL) >> 32);
+        CollisionVertex gridHi = hi;
+        gridHi.x -= self->grid.origin.x;
+        gridHi.y -= self->grid.origin.y;
+        gridHi.z -= self->grid.origin.z;
+        gridHi.x = (fx32)((self->grid.cellsPerUnit[0] * gridHi.x + 0x80000000LL) >> 32);
+        gridHi.y = (fx32)((self->grid.cellsPerUnit[1] * gridHi.y + 0x80000000LL) >> 32);
+        gridHi.z = (fx32)((self->grid.cellsPerUnit[2] * gridHi.z + 0x80000000LL) >> 32);
+        // The box's cells: cellLo the low corner's, cellHi the high corner's.
+        s32 cellLo[3];
+        s32 cellHi[3];
         // REVISIT: only c[2] is used (z, the innermost loop's cell); as an array member it gets the ROM's stack slot
-        // (after c0 and c1; a scalar comes before a's and b's members). What the original had is not known.
+        // (after cellLo and cellHi; a scalar comes before gridLo's and gridHi's members). What the original had is not
+        // known.
         s32 c[3];
-        c0[0] = a.x >> FX32_SHIFT;
-        c0[1] = a.y >> FX32_SHIFT;
-        c0[2] = a.z >> FX32_SHIFT;
-        c1[0] = b.x >> FX32_SHIFT;
-        c1[1] = b.y >> FX32_SHIFT;
-        c1[2] = b.z >> FX32_SHIFT;
+        cellLo[0] = gridLo.x >> FX32_SHIFT;
+        cellLo[1] = gridLo.y >> FX32_SHIFT;
+        cellLo[2] = gridLo.z >> FX32_SHIFT;
+        cellHi[0] = gridHi.x >> FX32_SHIFT;
+        cellHi[1] = gridHi.y >> FX32_SHIFT;
+        cellHi[2] = gridHi.z >> FX32_SHIFT;
         u32 n = out->size();
         s32* cellCount = (s32*)self->grid.cellCount;
-        if (c0[0] < 0) {
-            c0[0] = 0;
+        if (cellLo[0] < 0) {
+            cellLo[0] = 0;
         }
-        if (c0[0] >= cellCount[0]) {
-            c0[0] = cellCount[0] - 1;
+        if (cellLo[0] >= cellCount[0]) {
+            cellLo[0] = cellCount[0] - 1;
         }
-        if (c0[1] < 0) {
-            c0[1] = 0;
+        if (cellLo[1] < 0) {
+            cellLo[1] = 0;
         }
-        if (c0[1] >= cellCount[1]) {
-            c0[1] = cellCount[1] - 1;
+        if (cellLo[1] >= cellCount[1]) {
+            cellLo[1] = cellCount[1] - 1;
         }
-        if (c0[2] < 0) {
-            c0[2] = 0;
+        if (cellLo[2] < 0) {
+            cellLo[2] = 0;
         }
-        if (c0[2] >= cellCount[2]) {
-            c0[2] = cellCount[2] - 1;
+        if (cellLo[2] >= cellCount[2]) {
+            cellLo[2] = cellCount[2] - 1;
         }
-        if (c1[0] < 0) {
-            c1[0] = 0;
+        if (cellHi[0] < 0) {
+            cellHi[0] = 0;
         }
-        if (c1[0] >= cellCount[0]) {
-            c1[0] = cellCount[0] - 1;
+        if (cellHi[0] >= cellCount[0]) {
+            cellHi[0] = cellCount[0] - 1;
         }
-        if (c1[1] < 0) {
-            c1[1] = 0;
+        if (cellHi[1] < 0) {
+            cellHi[1] = 0;
         }
-        if (c1[1] >= cellCount[1]) {
-            c1[1] = cellCount[1] - 1;
+        if (cellHi[1] >= cellCount[1]) {
+            cellHi[1] = cellCount[1] - 1;
         }
-        if (c1[2] < 0) {
-            c1[2] = 0;
+        if (cellHi[2] < 0) {
+            cellHi[2] = 0;
         }
-        if (c1[2] >= cellCount[2]) {
-            c1[2] = cellCount[2] - 1;
+        if (cellHi[2] >= cellCount[2]) {
+            cellHi[2] = cellCount[2] - 1;
         }
-        for (; c0[1] <= c1[1]; c0[1]++) {
-            for (s32 x = c0[0]; x <= c1[0]; x++) {
-                c[2] = c0[2];
-                if (c[2] <= c1[2]) {
-                    for (; c[2] <= c1[2]; c[2]++) {
+        for (; cellLo[1] <= cellHi[1]; cellLo[1]++) {
+            for (s32 x = cellLo[0]; x <= cellHi[0]; x++) {
+                c[2] = cellLo[2];
+                if (c[2] <= cellHi[2]) {
+                    for (; c[2] <= cellHi[2]; c[2]++) {
                         u32 nx = self->grid.cellCount[0];
                         u16* cells = self->cells;
-                        u32 i = c0[1] * nx;
+                        u32 i = cellLo[1] * nx;
                         i += c[2] * (nx * self->grid.cellCount[1]);
                         u32 k = x;
                         k += i;

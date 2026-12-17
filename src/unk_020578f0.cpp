@@ -22,10 +22,10 @@ static inline LayerList* getLayerList() {
     return layerList;
 }
 
-Layer::Layer(const NameId<LayerNames>&, int a, u32 b)
+Layer::Layer(const NameId<LayerNames>&, int a, u32 capacity)
     : unk_10(a), viewportX1(0), viewportY1(0), viewportX2(255), viewportY2(191), unk_24(0), unk_2C(1) {
     getLayerList()->add(this);
-    elements.reserve(b);
+    elements.reserve(capacity);
 }
 
 Layer::~Layer() {
@@ -33,24 +33,24 @@ Layer::~Layer() {
     getLayerList()->remove(this);
 }
 
-// EVIDENCE: appends e to elements unless it is there already; TrackScene adds its sky, ground particles and backdrop
+// EVIDENCE: appends visual to elements unless it is there already; TrackScene adds its sky, ground particles and backdrop
 //   with it (removed again by removeVisual). Was func_02057ba4.
-void Layer::addVisual(Visual* e) {
+void Layer::addVisual(Visual* visual) {
     for (u32 i = 0; i < elements.size(); i++) {
-        if (elements[i].ptr == e) {
+        if (elements[i].ptr == visual) {
             return;
         }
     }
-    elements.push_back(e);
+    elements.push_back(visual);
 }
 
 // EVIDENCE: takes e out of elements (deleting its unk_0C) and closes the gap. Was func_02057a10.
-void Layer::removeVisual(Visual* e) {
+void Layer::removeVisual(Visual* visual) {
     u32 n = elements.size();
     for (u32 i = 0; i < n; i++) {
-        if (e == elements[i].ptr) {
-            delete e->context;
-            e->context = 0;
+        if (visual == elements[i].ptr) {
+            delete visual->context;
+            visual->context = 0;
             elements[i] = 0;
             for (u32 j = i; j < n - 1; j++) {
                 elements[j] = elements[j + 1];

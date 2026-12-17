@@ -26,7 +26,7 @@ struct RaceTrack {
 
 // src/unk_0209d598.cpp.
 struct RecordingManager {
-    void startRecordingIn(int a, int size);
+    void startRecordingIn(int buffer, int size);
 };
 
 extern "C" {
@@ -34,7 +34,7 @@ extern RecordingManager* recordingManager;
 extern RaceTrack* raceTrack;
 extern void* cameraManager;
 
-void updateRace(RaceTrack* self, int arg);
+void updateRace(RaceTrack* self, int frames);
 void raceHudSetGhostChoice(RaceHud* self, u32 ghostChoice);
 void raceHudHideBottom(RaceHud* self);
 void raceHudShowBottom(RaceHud* self);
@@ -105,9 +105,9 @@ void PlatformRace::update(int frames) {
     p = raceTrack;
     updateRace(p, frames);
     if (p->replayMode == 1) {
-        PlayerView* e = playerManagerGetGhost(players, 0);
-        if (e->recording->atEnd) {
-            e->reset();
+        PlayerView* ghost = playerManagerGetGhost(players, 0);
+        if (ghost->recording->atEnd) {
+            ghost->reset();
             raceTrackResetWithHud(p);
             playerManagerStartAll(playerManager);
         }
@@ -126,13 +126,13 @@ void PlatformRace::update(int frames) {
     if (finished) {
         RaceHud* race = raceHud;
         if (!finishHandled) {
-            PlayerView* e = playerManagerGetLocalPlayer(playerManager);
-            e->vf6();
-            e->setFinishTime(race->raceTime);
+            PlayerView* local = playerManagerGetLocalPlayer(playerManager);
+            local->vf6();
+            local->setFinishTime(race->raceTime);
             finishHandled = 1;
-            void* q = cameraManager;
-            cameraManagerSetSwitchEnabled(q, 0);
-            cameraManagerSwitchTo(q, 4, 0);
+            void* cameraManager_ = cameraManager;
+            cameraManagerSetSwitchEnabled(cameraManager_, 0);
+            cameraManagerSwitchTo(cameraManager_, 4, 0);
         }
         restartAllowed = 0;
         unk_10 -= frames;

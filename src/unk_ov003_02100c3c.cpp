@@ -38,7 +38,7 @@ extern MenuState* menuState;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
 // the progression tables' (src/unk_020bc444.cpp)
-void getRequiredMedals(Progression* self, u32* x, u32* y, u32* z, s32 mode, s32 difficulty, s32 challenge, s32 environment);
+void getRequiredMedals(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge, s32 environment);
 BOOL isEnvironmentLocked(Progression* self, s32 unused, s32 difficulty, s32 environment);
 
 // menuState's functions (overlay 3, ARM)
@@ -47,9 +47,9 @@ void menuStateSetEnvironment(MenuState* self, s32 environment);
 s32 menuStateGetRaceMode(MenuState* self);
 
 // the message box (overlay 3, Thumb)
-void messageScreenSetLine2(const char* s);
+void messageScreenSetLine2(const char* text);
 void messageScreenShowLine2(int showLine2);
-void messageScreenSetLine1(const char* s);
+void messageScreenSetLine1(const char* text);
 void messageScreenShowLine1(int showLine1);
 void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
@@ -98,8 +98,8 @@ struct EnvironmentSelectScreen : FrontEndMenuScreen {
 static Unk_Vec2 environmentMedalMarkPos(FX32_CONST(6), FX32_CONST(19));
 
 static inline const char* Unk_ov003_02100c3c_text(const char* name) {
-    TextTable* t = textTable;
-    return textTableGetText(t, textTableFindId(t, name));
+    TextTable* textTable_ = textTable;
+    return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 void EnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
@@ -121,20 +121,20 @@ static inline MenuState* Unk_ov003_02100c3c_state() { return menuState; }
 
 void EnvironmentSelectScreen::addEnvironmentItem(FrontEndMenuItems* items, int env, const char* name) {
     u32 next = itemScreen();
-    MenuState* o = Unk_ov003_02100c3c_state();
-    Progression* g = progression;
-    if (index == 0x60 && isEnvironmentLocked(g, 1, menuStateGetDifficulty(o), env)) {
+    MenuState* state = Unk_ov003_02100c3c_state();
+    Progression* progression_ = progression;
+    if (index == 0x60 && isEnvironmentLocked(progression_, 1, menuStateGetDifficulty(state), env)) {
         items->push_back(FrontEndMenuItem(name, 0x95, unk_E8 ? 2 : 0, 0, 0, 0));
         return;
     }
     FrontEndMenuItem item(name, next, unk_E8 ? 2 : 0, 0, 0, 0);
     if (index == 0x60) {
-        SaveTables* q = saveTables;
-        ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
+        SaveTables* saveTables_ = saveTables;
+        ProfileProgress* rec = (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
         u8 best = 7;
         for (int i = 0; i < 5; i++) {
-            u8 r = rec->getMedals(menuStateGetRaceMode(o), env, menuStateGetDifficulty(o), i);
-            u8 m = ((u8)(r & 1) << 3) | (r >> 1);
+            u8 medals = rec->getMedals(menuStateGetRaceMode(state), env, menuStateGetDifficulty(state), i);
+            u8 m = ((u8)(medals & 1) << 3) | (medals >> 1);
             if (m == 0) {
                 best = 0;
                 break;
@@ -169,8 +169,8 @@ void EnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> 
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "RaceEnviromentSelectMenuTitle"));
     if (index == 0x60) {
-        SaveTables* q = saveTables;
-        ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
+        SaveTables* saveTables_ = saveTables;
+        ProfileProgress* rec = (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
         drawMedalCounts(this, itemMenu_, rec->getMedalCount(2, 1), rec->getMedalCount(1, 1), rec->getMedalCount(0, 1),
                             &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
     }
@@ -192,15 +192,15 @@ void EnvironmentSelectScreen::onConfirmNoItem() {
 }
 
 void EnvironmentSelectScreen::showLockedMessage(u32 text, int env) {
-    u32 a;
-    u32 b;
-    u32 c;
+    u32 gold;
+    u32 silver;
+    u32 bronze;
     char title[255];
     char need[100];
     char msg[255];
-    Progression* g = progression;
+    Progression* progression_ = progression;
     MenuState* state = menuState;
-    getRequiredMedals(g, &a, &b, &c, menuStateGetRaceMode(state), menuStateGetDifficulty(state), 0, env);
+    getRequiredMedals(progression_, &gold, &silver, &bronze, menuStateGetRaceMode(state), menuStateGetDifficulty(state), 0, env);
     const char* level;
     switch (menuStateGetDifficulty(state)) {
     case 0:
@@ -235,12 +235,12 @@ void EnvironmentSelectScreen::showLockedMessage(u32 text, int env) {
         break;
     }
     formatString(title, sizeof(title), "%s %s", Unk_ov003_02100c3c_text(level), Unk_ov003_02100c3c_text(locked));
-    if (a != 0 && b != 0) {
-        formatString(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronzeSilverGold"), c, b, a);
-    } else if (b != 0) {
-        formatString(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronzeSilver"), c, b);
+    if (gold != 0 && silver != 0) {
+        formatString(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronzeSilverGold"), bronze, silver, gold);
+    } else if (silver != 0) {
+        formatString(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronzeSilver"), bronze, silver);
     } else {
-        formatString(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronze"), c);
+        formatString(need, sizeof(need), Unk_ov003_02100c3c_text("LockedRequirementBronze"), bronze);
     }
     formatString(msg, sizeof(msg), "%s %s %s", need, Unk_ov003_02100c3c_text("LockedRequirementRaceMedals"),
                   Unk_ov003_02100c3c_text("LockedRequirementEnvironment"));

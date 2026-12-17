@@ -58,10 +58,10 @@ struct CarPhysics {
 
 struct FxVec3 : VecFx32 {
     FxVec3() {}
-    FxVec3(const FxVec3& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
+    FxVec3(const FxVec3& other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
     }
 };
 
@@ -319,12 +319,12 @@ CarPhysics* VehicleConfig::createCar(const Unk_020069b8& id) {
 //   name); callers: overlay 2's ghost and network players. Was func_020a8700.
 void VehicleConfig::getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* rear,
                               fx32* frontRadius, fx32* rearRadius) {
-    const CarParams* c = getCarParams(name);
-    if (c != &defaultCarParams) {
-        *front = c->frontWheel;
-        *rear = c->rearWheel;
-        *frontRadius = c->frontRadius;
-        *rearRadius = c->rearRadius;
+    const CarParams* carParams = getCarParams(name);
+    if (carParams != &defaultCarParams) {
+        *front = carParams->frontWheel;
+        *rear = carParams->rearWheel;
+        *frontRadius = carParams->frontRadius;
+        *rearRadius = carParams->rearRadius;
     }
 }
 

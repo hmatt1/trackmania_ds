@@ -28,7 +28,7 @@ struct RumblePulses {
 };
 
 struct RumblePakBase : RumblePakHolder {
-    virtual void startRumble(const RumblePulses* p) = 0;  // starts a rumble
+    virtual void startRumble(const RumblePulses* pulses) = 0;  // starts a rumble
     virtual void stopRumble() = 0;                               // stops it
     virtual u8 isInserted() = 0;                                 // a Rumble Pak is in
 };

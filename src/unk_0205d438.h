@@ -24,7 +24,7 @@ struct CollisionVec {
     fx32 y;
     fx32 z;
     CollisionVec() {}
-    CollisionVec(const CollisionVec& o) : x(o.x), y(o.y), z(o.z) {}
+    CollisionVec(const CollisionVec& other) : x(other.x), y(other.y), z(other.z) {}
     CollisionVec& operator=(const CollisionVec& o) {
         x = o.x;
         y = o.y;
@@ -88,10 +88,10 @@ struct CollisionShape : virtual RefCounted {
     // EVIDENCE: the sphere's |p - centre| <= radius, the box's three projections within the half sizes. Was vf1.
     virtual BOOL containsPoint(const VecFx32* point) = 0;
     // EVIDENCE: copies the matrix into `matrix`; the sphere and box take their centre (and axes) from it. Was vf2.
-    virtual void setMatrix(MtxFx43* m) {
-        MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
+    virtual void setMatrix(MtxFx43* matrix_) {
+        MI_CpuCopyFast(matrix_, &matrix, sizeof(MtxFx43));
         if (unk_40) {
-            unk_40->setMatrix(m);
+            unk_40->setMatrix(matrix_);
         }
     }
     // EVIDENCE: TrimeshPrimitive's override transforms its mesh's vertices (CollisionMesh::transform). Was vf3.
@@ -147,7 +147,7 @@ struct SphereShape : NonMeshShape {
 
     virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit);
     virtual BOOL containsPoint(const VecFx32* point);
-    virtual void setMatrix(MtxFx43* m);
+    virtual void setMatrix(MtxFx43* matrix_);
 };
 
 // EVIDENCE: a box (vtable 0x020de978, type 1): containsPoint compares p's projections on three axes with three
@@ -174,7 +174,7 @@ struct BoxShape : NonMeshShape {
     VecFx32 axes[3];  // EVIDENCE: the matrix's rows (0 and 2 negated); the projections' axes. Was unk_68.
 
     virtual BOOL containsPoint(const VecFx32* point);
-    virtual void setMatrix(MtxFx43* m);
+    virtual void setMatrix(MtxFx43* matrix_);
 };
 
 // EVIDENCE: a plane through the origin (vtable 0x020de8b8, type 3): the segment test finds where n . p changes sign;
@@ -203,7 +203,7 @@ struct TrimeshShape : CollisionShape {
     TrimeshShape(u32 type, u32 mask) : CollisionShape(type, mask) {}
     virtual ~TrimeshShape() {}
     virtual BOOL containsPoint(const VecFx32* point);
-    virtual void setMatrix(MtxFx43* m);
+    virtual void setMatrix(MtxFx43* matrix_);
     virtual void transform(u32 matrix, u32 keep);
     virtual void vf4(u32 a, u32 b);
     virtual void rebuildGrid(u32 cellsX, u32 cellsY, u32 cellsZ);

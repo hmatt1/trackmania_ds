@@ -31,8 +31,8 @@ void BootState::update(int frames) {
     if (brightnessFade->fading) {
         return;
     }
-    TextTable* p = textTable;
-    textTableSetLanguage(p, textTableDefaultLanguage(p));
+    TextTable* textTable_ = textTable;
+    textTableSetLanguage(textTable_, textTableDefaultLanguage(textTable_));
     switchMode(0, 3, 1);
 }
 

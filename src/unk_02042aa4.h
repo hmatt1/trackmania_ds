@@ -38,9 +38,9 @@ struct StateMachine {
     void updateCurrent(int frames);
     // EVIDENCE: setNextState: keeps states[i] as the state updateCurrent switches to (the screens' goTo, 0x020935ac,
     //   the boot code's setNextState(0)). Was func_020429e8.
-    void setNextState(int i);
+    void setNextState(int index);
     // EVIDENCE: getState: returns states[i] (callers cast it to the state at that index). Was func_020429f4.
-    GameState* getState(int i);
+    GameState* getState(int index);
     // EVIDENCE: addState: stores the state and its mask at its index. Was func_020429fc.
     void addState(GameState* obj);
     // EVIDENCE: createStates: news the 108 state classes and adds each (src/unk_02042a10.cpp). Was func_02042b70.

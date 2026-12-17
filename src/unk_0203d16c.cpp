@@ -193,8 +193,8 @@ static inline CarAudio* carAudioGetInstance() {
 
 static inline void Unk_ov002_02119484_destroy() {
     carAudioUnload(carAudioGetInstance());
-    CarAudio* p = carAudio;
-    delete p;
+    CarAudio* carAudio_ = carAudio;
+    delete carAudio_;
     carAudio = 0;
 }
 
@@ -218,10 +218,10 @@ AudioManager::AudioManager() {
 
     SoundEffectNames* sfx = soundEffectNamesGetInstance();
     soundBankNamesGetInstance();
-    UiFactory* p = uiFactory;
-    p->selectSound = sfx->menuSelect;
-    p->backSound = sfx->menuBack;
-    p->moveSound = sfx->menuMove;
+    UiFactory* uiFactory_ = uiFactory;
+    uiFactory_->selectSound = sfx->menuSelect;
+    uiFactory_->backSound = sfx->menuBack;
+    uiFactory_->moveSound = sfx->menuMove;
 
     s32 heapSize = soundHeapSize;
     if (self->loadedHeapSize != heapSize) {
@@ -241,21 +241,21 @@ extern "C" void audioManagerUpdate(AudioManagerImpl* self) {
     fades[1] = &self->musicFade;
     SoundSystemBase* drv = soundSystem;
     for (int i = 0; i < 2; i++) {
-        VolumeFade* f = fades[i];
-        if (f->frames != 0) {
+        VolumeFade* fade = fades[i];
+        if (fade->frames != 0) {
             s32 vol;
-            if (f->fadingIn != 0) {
-                vol = ((f->frames - f->framesLeft) * 127) / f->frames;
-                f->framesLeft--;
-                if (f->framesLeft == 0) {
-                    f->frames = 0;
+            if (fade->fadingIn != 0) {
+                vol = ((fade->frames - fade->framesLeft) * 127) / fade->frames;
+                fade->framesLeft--;
+                if (fade->framesLeft == 0) {
+                    fade->frames = 0;
                     vol = 127;
                 }
             } else {
-                vol = (f->framesLeft * 127) / f->frames;
-                f->framesLeft--;
-                if (f->framesLeft == 0) {
-                    f->frames = 0;
+                vol = (fade->framesLeft * 127) / fade->frames;
+                fade->framesLeft--;
+                if (fade->framesLeft == 0) {
+                    fade->frames = 0;
                     vol = 0;
                     if (self->stopMusicAfterFade != 0 && i == 1) {
                         SoundSystemBase* drv2 = soundSystem;

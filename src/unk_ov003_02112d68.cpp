@@ -33,7 +33,7 @@ extern MenuState* menuState;
 
 void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 skin);
 u32 profileGetCarSkins(Profile* self);
-void keyboardFilterText(char* s);
+void keyboardFilterText(char* text);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
@@ -42,7 +42,7 @@ MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 void frontEndCyclePalette(FrontEndScreen* self);
 void menuStateSetRaceMode(MenuState* self, s32 raceMode);
@@ -152,30 +152,30 @@ NetworkLobbyScreen::NetworkLobbyScreen()
 static inline UiFactory* Unk_020ffc08_get() { return uiFactory; }
 
 void NetworkLobbyScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    UiFactory& m = *Unk_020ffc08_get();
+    UiFactory& factory = *Unk_020ffc08_get();
     linkIconAlways = 1;
     linkIconVisible = 1;
     hasWaitIcon = 1;
     waitIconVisible = 0;
 
-    chooseGameText = makeTextByName(&m, "NetChooseGame", FX32_CONST(128), FX32_CONST(22), 1, 1, 0, FX32_CONST(252));
+    chooseGameText = makeTextByName(&factory, "NetChooseGame", FX32_CONST(128), FX32_CONST(22), 1, 1, 0, FX32_CONST(252));
     chooseGameText->setVisible(0);
     itemMenu_->addNode(toNodePtr(chooseGameText.ptr));
 
-    waitChooseText = makeTextByName(&m, "NetWaitChoose", FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252));
+    waitChooseText = makeTextByName(&factory, "NetWaitChoose", FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252));
     waitChooseText->setVisible(0);
     itemMenu_->addNode(toNodePtr(waitChooseText.ptr));
 
-    waitText = makeTextByName(&m, "NetWaitPlayers", FX32_CONST(128), FX32_CONST(20), 0, 1, 0, FX32_CONST(252));
+    waitText = makeTextByName(&factory, "NetWaitPlayers", FX32_CONST(128), FX32_CONST(20), 0, 1, 0, FX32_CONST(252));
     waitText->setVisible(0);
     itemMenu_->addNode(toNodePtr(waitText.ptr));
 
-    hostNameText = makeTextByName(&m, "", FX32_CONST(128), FX32_CONST(86), 1, 1, 0, FX32_CONST(252));
+    hostNameText = makeTextByName(&factory, "", FX32_CONST(128), FX32_CONST(86), 1, 1, 0, FX32_CONST(252));
     hostNameText->setVisible(0);
     itemMenu_->addNode(toNodePtr(hostNameText.ptr));
 
     for (int i = 0; i < 4; i++) {
-        playerNameTexts[i] = makeTextByName(&m, "", FX32_CONST(128), (fx32)((60 + i * 29) * FX32_ONE + 0.5), 1, 1, 0, FX32_CONST(252));
+        playerNameTexts[i] = makeTextByName(&factory, "", FX32_CONST(128), (fx32)((60 + i * 29) * FX32_ONE + 0.5), 1, 1, 0, FX32_CONST(252));
         itemMenu_->addNode(toNodePtr(playerNameTexts[i].ptr));
     }
 
@@ -185,10 +185,10 @@ void NetworkLobbyScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
         MenuNode* item = gameButtons[i].ptr;
         item->size.x = FX32_CONST(232);
         item->size.y = FX32_CONST(16);
-        gameNameTexts[i] = makeTextByName(&m, "", FX32_CONST(56), FX32_CONST(12), 0, 1, 1, FX32_CONST(252));
+        gameNameTexts[i] = makeTextByName(&factory, "", FX32_CONST(56), FX32_CONST(12), 0, 1, 1, FX32_CONST(252));
         gameButtons[i]->addChild(toNodePtr(gameNameTexts[i].ptr));
-        gameButtons[i]->addChild(makeEntryNode(&m, 0x82, Unk_Vec2((fx32)(-48 * FX32_ONE + 0.5), FX32_CONST(4))));
-        gameButtons[i]->addChild(makeEntryNode(&m, 0x83, Unk_Vec2(FX32_CONST(136), FX32_CONST(4))));
+        gameButtons[i]->addChild(makeEntryNode(&factory, 0x82, Unk_Vec2((fx32)(-48 * FX32_ONE + 0.5), FX32_CONST(4))));
+        gameButtons[i]->addChild(makeEntryNode(&factory, 0x83, Unk_Vec2(FX32_CONST(136), FX32_CONST(4))));
         gameButtons[i]->setVisible(0);
         gameButtons[i]->inputEnabled = 0;
         itemMenu_->addNode(gameButtons[i]);
@@ -241,13 +241,13 @@ void NetworkLobbyScreen::enter(int prevState) {
     }
     seenPlayers = 0;
     wirelessLayer->setGgid(0x0080022a);
-    NetworkGame* g = networkGame;
+    NetworkGame* networkGame_ = networkGame;
     for (int i = 0; i < 4; i++) {
         char empty[4];
         empty[0] = 0;
-        g->setPlayerName(i, empty);
+        networkGame_->setPlayerName(i, empty);
         if (i < 4) {
-            g->playerCars[i] = 0;
+            networkGame_->playerCars[i] = 0;
         }
     }
     networkLink->useWifi = 0;
@@ -284,8 +284,8 @@ struct LobbyPlayerMessage {
     u32 unk_14;
 };
 
-static inline int send_cmd_u32(WirelessLayerBase* self, u32 t) {
-    return self->send(&t, 4, 0);
+static inline int send_cmd_u32(WirelessLayerBase* self, u32 value) {
+    return self->send(&value, 4, 0);
 }
 
 static inline u32 get_8f0(NetworkGame* self, int playerCarIndex) {
@@ -469,12 +469,12 @@ void NetworkLobbyScreen::updateScreen(int frames) {
                         if (aid < 4) {
                             game->playerCars[aid] = val;
                         }
-                        NetworkGame* g2 = networkGame;
-                        const char* pname = g2->getPlayerName(aid)->unk_00;
+                        NetworkGame* networkGame_ = networkGame;
+                        const char* pname = networkGame_->getPlayerName(aid)->unk_00;
                         LobbyPlayerMessage msg;
                         msg.type = 3;
                         msg.id = aid;
-                        msg.unk_14 = get_8f0(g2, aid);
+                        msg.unk_14 = get_8f0(networkGame_, aid);
                         memcpy(msg.name, pname, 10);
                         msg.name[10] = 0;
                         wirelessLayer->send(&msg, 0x18, 0);
@@ -714,11 +714,11 @@ void NetworkLobbyScreen::handleMessages() {
                 break;
             case 3: {
                 playerInfoMask |= 1 << msg->id;
-                NetworkGame* g = networkGame;
-                g->setPlayerName(msg->id, msg->name);
+                NetworkGame* networkGame_ = networkGame;
+                networkGame_->setPlayerName(msg->id, msg->name);
                 u32 v = msg->unk_14;
                 if (msg->id < 4) {
-                    g->playerCars[msg->id] = v;
+                    networkGame_->playerCars[msg->id] = v;
                 }
                 break;
             }
@@ -735,9 +735,9 @@ void NetworkLobbyScreen::handleMessages() {
 
 #pragma auto_inline off
 void NetworkLobbyScreen::leaveLobby() {
-    NetworkGame* g = networkGame;
-    g->downloadPlay = 0;
-    g->inNetworkGame = 0;
+    NetworkGame* networkGame_ = networkGame;
+    networkGame_->downloadPlay = 0;
+    networkGame_->inNetworkGame = 0;
     if (wirelessLayer->isMultiBootChild() && wirelessLayer->getState() == 3) {
         networkLink->end(0);
         goTo(0x3c, 2, 0, 0, 1);
@@ -758,10 +758,10 @@ void NetworkLobbyScreen::startHost(BOOL dlPlay) {
     isDownloadPlay = dlPlay;
     setLobbyDownloadInfo();
     SaveTables* save = saveTables;
-    NetworkGame* g = networkGame;
-    g->setLocalPlayer(0);
-    g->setPlayerName(0, ((Profile*)save->tables[save->profile * 3].table)->name);
-    g->playerCars[0] = profileGetCarSkins((Profile*)save->tables[save->profile * 3].table);
+    NetworkGame* networkGame_ = networkGame;
+    networkGame_->setLocalPlayer(0);
+    networkGame_->setPlayerName(0, ((Profile*)save->tables[save->profile * 3].table)->name);
+    networkGame_->playerCars[0] = profileGetCarSkins((Profile*)save->tables[save->profile * 3].table);
     WirelessLayerBase* net = wirelessLayer;
     if (dlPlay) {
         if (application->getRegion() == 0) {
@@ -776,7 +776,7 @@ void NetworkLobbyScreen::startHost(BOOL dlPlay) {
     name = (*(Profile* const*)(name + 4))->name;
     net->startParent(dlPlay, 3, name, NULL, 0);
     playerInfoMask = 1;
-    g->downloadPlay = isDownloadPlay;
+    networkGame_->downloadPlay = isDownloadPlay;
     choice = -1;
     slidingOut = 0;
     waitIconVisible = 1;

@@ -324,10 +324,10 @@ typedef ResourceHandle<AnimTable> Unk_020738a0_AnmH;
 // It may be the vector class of the math range 0x020567e0..0x02057850 (not decompiled).
 struct FxVec3 : VecFx32 {
     FxVec3() {}
-    FxVec3(const FxVec3& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
+    FxVec3(const FxVec3& other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
     }
 };
 
@@ -487,10 +487,10 @@ Visual3dContext::Visual3dContext(NameId<GraphicsNames> id, Visual3d* visual_)
             textureBatch = ResourceTable<ModelTable>::Single::getInstance()->get(k, 0);
         }
         // REVISIT: the vector through a reference only so that the loop walks it by a byte offset, as the ROM does.
-        std::vector<NameId<GraphicsNames> >& v = pvs->modelNames;
-        u32 n = v.size();
+        std::vector<NameId<GraphicsNames> >& modelNames = pvs->modelNames;
+        u32 n = modelNames.size();
         for (u32 i = 0; i < n; i++) {
-            addModelSlot(v[i]);
+            addModelSlot(modelNames[i]);
         }
     } else {
         slots.reserve(1);
@@ -533,7 +533,7 @@ void Visual3dContext::loadModelSlot(u32 slotIndex) {
         slot.center.z = z;
         NNS_G3dRenderObjInit(ro, model->model);
         u32 n = 0;
-        u32 n2;
+        u32 matAnimCount;
         u32 k;
         if (model->hasTexAnim) {
             n = model->getAnimationCount((const NNSG3dResFileHeader*)model->texAnimData);
@@ -548,12 +548,12 @@ void Visual3dContext::loadModelSlot(u32 slotIndex) {
                 }
             }
         }
-        n2 = 0;
+        matAnimCount = 0;
         if (model->hasMatAnim) {
-            n2 = model->getAnimationCount((const NNSG3dResFileHeader*)model->matAnimData);
+            matAnimCount = model->getAnimationCount((const NNSG3dResFileHeader*)model->matAnimData);
         }
         if (model->hasMatAnim) {
-            for (u32 j = 0; j < n2; j++) {
+            for (u32 j = 0; j < matAnimCount; j++) {
                 void* anm = NNS_G3dGetAnmByIdx(model->matAnimData, j);
                 NNSG3dResMdl* mdl = model->model;
                 NNSG3dAnmObj* anmObj = Unk_newAnmObj(anm, mdl, ro);
@@ -613,19 +613,19 @@ void Visual3dContext::loadModelSlot(u32 slotIndex) {
 }
 
 void Visual3dContext::unloadModelSlot(u32 slotIndex) {
-    ModelSlot& e = slots[slotIndex];
-    u32 n = e.animObjs.size();
+    ModelSlot& slot = slots[slotIndex];
+    u32 n = slot.animObjs.size();
     for (u32 j = 0; j < n; j++) {
-        delete[] (u8*)e.animObjs[j];
+        delete[] (u8*)slot.animObjs[j];
     }
-    e.animObjs.clear();
-    if (e.model.p.ptr != 0 && e.model.p.ptr != 0 && e.model.p.ptr->loaded != 0) {
-        modelReleaseTextures((Model*)e.model.p.ptr);
+    slot.animObjs.clear();
+    if (slot.model.p.ptr != 0 && slot.model.p.ptr != 0 && slot.model.p.ptr->loaded != 0) {
+        modelReleaseTextures((Model*)slot.model.p.ptr);
     }
-    e.model.reset();
-    e.resMdl = 0;
-    e.loaded = 0;
-    e.radius = 0;
+    slot.model.reset();
+    slot.resMdl = 0;
+    slot.loaded = 0;
+    slot.radius = 0;
     nodeCount = 0;
     paintModel = 0;
     paintModelHandle.reset();
@@ -721,10 +721,10 @@ static inline void Unk_draw1Mat1Shp(const NNSG3dResMdl* mdl) {
 //   shapeCallback for its shapes. Was func_01ffb49c.
 extern "C" int materialCallback(NNSG3dRS* rs) {
     int id = (rs->flag & 8) ? rs->currentMat : -1;
-    MaterialHandler* l = drawingContext->materialHandlers[id];
-    if (l != 0) {
-        currentMaterialHandler = l;
-        l->applyMaterial(rs);
+    MaterialHandler* materialHandler = drawingContext->materialHandlers[id];
+    if (materialHandler != 0) {
+        currentMaterialHandler = materialHandler;
+        materialHandler->applyMaterial(rs);
         rs->cbVecFunc[5] = (NNSG3dSbcCallBackFunc)shapeCallback;
         rs->cbVecTiming[5] = 1;
         return 1;
@@ -759,28 +759,28 @@ void Visual3dContext::addAnimations() {
     if (slots.size() == 0) {
         return;
     }
-    Model* m = (Model*)slots[0].model.p.ptr;
-    if (m == 0) {
+    Model* model = (Model*)slots[0].model.p.ptr;
+    if (model == 0) {
         return;
     }
-    if (m != 0 && m->isLoading()) {
+    if (model != 0 && model->isLoading()) {
         return;
     }
     u32 n = animSet->anims.size();
     for (u32 i = animObjs.size(); i < n;) {
-        Visual3dAnim* a = Unk_AtT<std::vector<Visual3dAnim*> >::ref(animSet->anims, i);
-        Unk_020738a0_AnmH h = ResourceTable<AnimTable>::Single::getInstance()->get(a->name, 0);
-        if (!(h.p.ptr != 0 && m != 0 && h.isLoaded())) {
+        Visual3dAnim* anim = Unk_AtT<std::vector<Visual3dAnim*> >::ref(animSet->anims, i);
+        Unk_020738a0_AnmH h = ResourceTable<AnimTable>::Single::getInstance()->get(anim->name, 0);
+        if (!(h.p.ptr != 0 && model != 0 && h.isLoaded())) {
             animObjs.push_back(0);
             i++;
             continue;
         }
         NNSG3dRenderObj* ro = &slots[0].renderObj;
         void* anm = ((void**)h.p.ptr)[5];
-        NNSG3dResMdl* mdl = m->model;
-        NNSG3dAnmObj* o = Unk_newAnmObj(anm, mdl, ro);
+        NNSG3dResMdl* mdl = model->model;
+        NNSG3dAnmObj* anmObj = Unk_newAnmObj(anm, mdl, ro);
         animHandles.push_back(h);
-        animObjs.push_back(o);
+        animObjs.push_back(anmObj);
         animNodeMasks.push_back(-1);
         i++;
     }
@@ -855,8 +855,8 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
         for (u32 i = 0; i < n; i++) {
             ModelSlot& slot = drawingContext_->slots[i];
             if (slot.loaded) {
-                u32 m = slot.animObjs.size();
-                for (u32 j = 0; j < m; j++) {
+                u32 animCount = slot.animObjs.size();
+                for (u32 j = 0; j < animCount; j++) {
                     NNSG3dAnmObj* anmObj = slot.animObjs[j];
                     if (useAnimFrame) {
                         anmObj->frame = drawingContext_->visual->animFrame;
@@ -871,11 +871,11 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
         }
     }
     if (drawingContext_->hasMaterialHandlers || drawingContext_->unk_75) {
-        MtxFx43 m;
-        MI_CpuCopyFast(&drawingContext_->visual->matrix, &m, sizeof(MtxFx43));
-        MTX_Inverse43(&m, &m);
+        MtxFx43 inverse;
+        MI_CpuCopyFast(&drawingContext_->visual->matrix, &inverse, sizeof(MtxFx43));
+        MTX_Inverse43(&inverse, &inverse);
         MI_CpuCopyFast(&((Camera*)graphicsManagerObject->currentCamera)->matrix, &cameraInModelSpace, sizeof(MtxFx43));
-        MTX_Concat43(&cameraInModelSpace, &m, &cameraInModelSpace);
+        MTX_Concat43(&cameraInModelSpace, &inverse, &cameraInModelSpace);
         if (drawingContext_->unk_75) {
             VecFx32 target;
             VecFx32 eye;
@@ -890,7 +890,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
             eye.y = 0;
             eye.z = 0;
             mtxLookAt(&data_027e0b74, &eye, &target, &up);
-            MTX_Concat43(&data_027e0b74, &m, &data_027e0b74);
+            MTX_Concat43(&data_027e0b74, &inverse, &data_027e0b74);
         }
     }
     VisualShader* src = (VisualShader*)drawingContext_->visual->shader.ptr;
@@ -901,11 +901,11 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
             mm = (Model*)drawingContext_->slots[0].model.p.ptr;
         }
         if (mm != 0) {
-            BOOL b = FALSE;
+            BOOL modelLoaded = FALSE;
             if (drawingContext_->slots[0].model.p.ptr != 0 && drawingContext_->slots[0].model.p.ptr->loaded) {
-                b = TRUE;
+                modelLoaded = TRUE;
             }
-            if (b && mm->fillPaletteVariant(src->paletteVariant, drawingContext_->paletteVram, drawingContext_->paletteBuffer, drawingContext_->paletteSize)) {
+            if (modelLoaded && mm->fillPaletteVariant(src->paletteVariant, drawingContext_->paletteVram, drawingContext_->paletteBuffer, drawingContext_->paletteSize)) {
                 drawingContext_->paletteVariant = drawingShader->paletteVariant;
             }
         }

@@ -29,11 +29,11 @@ struct LuaScriptPtr {
     }
     LuaScript* operator->() const { return ptr; }
     ~LuaScriptPtr() {
-        LuaScript* p = ptr;
-        if (p != 0) {
-            p->refCount--;
-            if (p->refCount == 0) {
-                delete p;
+        LuaScript* ptr_ = ptr;
+        if (ptr_ != 0) {
+            ptr_->refCount--;
+            if (ptr_->refCount == 0) {
+                delete ptr_;
             }
         }
     }

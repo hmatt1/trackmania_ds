@@ -35,7 +35,7 @@ struct WirelessLayer {
 struct Timer {
     fx32 seconds;  // EVIDENCE: fx32 seconds, moved by frames * frameTime (advanceFrames). Was unk_00.
     u8 countingDown;  // EVIDENCE: set: advanceFrames takes the time off (not below 0), else adds it. Was unk_04.
-    void advanceFrames(u32 a);
+    void advanceFrames(u32 frames);
 };
 
 // The video player (src/unk_020fc1b4.h; its base VideoPlayerHolder keeps this pointing at the one object).
@@ -79,10 +79,10 @@ u8 CardBackup::isBusy() {
 
 #include <nitro/code32.h>
 
-// EVIDENCE: adds (or, counting down, takes off, stopping at 0) a frames * frameTime; HudTimer and SplashScreen call
+// EVIDENCE: adds (or, counting down, takes off, stopping at 0) frames * frameTime; HudTimer and SplashScreen call
 //   it once a frame for their shown time. Was func_020437a0.
-void Timer::advanceFrames(u32 a) {
-    fx32 v = FX_Mul((fx32)((double)(a * FX32_ONE) + 0.5), frameTime);
+void Timer::advanceFrames(u32 frames) {
+    fx32 v = FX_Mul((fx32)((double)(frames * FX32_ONE) + 0.5), frameTime);
     if (countingDown) {
         seconds -= v;
         if (seconds < 0) {

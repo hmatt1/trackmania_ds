@@ -65,7 +65,7 @@ struct Player {
     u8 done;
     fx32 topGearSpeed;  // EVIDENCE: load: CarParams gearSpeed[numGears - 1]. Was unk_B0.
 
-    Player(s32 a);
+    Player(s32 index_);
     virtual ~Player();
     // EVIDENCE (slots): load (2): makes the car, the ghost loads its recording, the local player its CarPhysics; the
     //   manager's 0x02120258 calls it on every player. unload (3): drops the car; the destructor and the manager's
@@ -90,7 +90,7 @@ struct Player {
     virtual void vf6();
     virtual void vf7();
     virtual void reset();
-    virtual void update(int a);  // a: passed on by the ghosts' update, not used here
+    virtual void update(int frames);  // a: passed on by the ghosts' update, not used here
     virtual void setFinishTime(u32 finishTime_);
     virtual s32 isInAir();
     virtual void placeAtStart();
@@ -98,7 +98,7 @@ struct Player {
     virtual void vf14();
 
     // EVIDENCE: puts the car at m (copies m into the car's matrix, keeping how far it moved). Was func_ov002_02110bd8.
-    void placeCar(const MtxFx43* m);
+    void placeCar(const MtxFx43* matrix);
     void func_ov002_02110d34(const char* name);
     // EVIDENCE: sets vehicleName and carModel; src/unk_02091efc.cpp passes the race entry's vehicle name
     //   (raceSetupGetEnvironmentName). Was func_ov002_02110d44.

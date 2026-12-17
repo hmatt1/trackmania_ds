@@ -90,20 +90,20 @@ struct GhostPlayer : Player {
     Unk_Ptr<CarRecording> recording;  // EVIDENCE: the CarRecording load reads and update steps. Was unk_D4.
     s32 unk_D8;
 
-    GhostPlayer(s32 a);
+    GhostPlayer(s32 index_);
     virtual ~GhostPlayer();
     virtual void load();
     virtual void setActive(u8 active_);
     virtual void start();
     virtual void reset();
-    virtual void update(int a);
+    virtual void update(int frames);
     virtual void vf14();
     // (Read through this, ghostIndex is loaded again after the calls before it, as in the ROM.)
     s32 getGhostIndex() const { return ghostIndex; }
 };
 
-GhostPlayer::GhostPlayer(s32 a)
-    : Player(a), unk_B4(0), waiting(0), ghostIndex(-1), unk_D8(0) {
+GhostPlayer::GhostPlayer(s32 index_)
+    : Player(index_), unk_B4(0), waiting(0), ghostIndex(-1), unk_D8(0) {
 }
 
 GhostPlayer::~GhostPlayer() {
@@ -112,11 +112,11 @@ GhostPlayer::~GhostPlayer() {
 void GhostPlayer::load() {
     Player::load();
     if (ghostIndex != -1 && ghostIndex != 4 && ghostIndex != 3) {
-        RaceSetup* s = raceSetup;
-        s32 n = s->trackNumber;
+        RaceSetup* raceSetup_ = raceSetup;
+        s32 n = raceSetup_->trackNumber;
         char path[0x60];
-        snprintf(path, sizeof(path), "ghosts/%s/%s/%d/%s.bin", raceSetupGetEnvironmentShortName(s), raceSetupGetDifficultyName(s), n,
-                 raceSetupGetMedalName(s, getGhostIndex()));
+        snprintf(path, sizeof(path), "ghosts/%s/%s/%d/%s.bin", raceSetupGetEnvironmentShortName(raceSetup_), raceSetupGetDifficultyName(raceSetup_), n,
+                 raceSetupGetMedalName(raceSetup_, getGhostIndex()));
         recording = recordingManager->newRecording();
         recording.ptr->loadFile(path);
         recording.ptr->begin(1, 0, 0);
@@ -131,14 +131,14 @@ void GhostPlayer::setActive(u8 active_) {
     playerCarSetVisible(car, active_);
 }
 
-void GhostPlayer::update(int a) {
+void GhostPlayer::update(int frames) {
     if (waiting) {
         return;
     }
     if (recording.ptr) {
         recording.ptr->stepFrame();
-        const MtxFx43* m = Unk_0209f3d8_getMtx(recording.ptr);
-        placeCar(m);
+        const MtxFx43* recorded = Unk_0209f3d8_getMtx(recording.ptr);
+        placeCar(recorded);
         CAR(car)->bodyRoll = recording.ptr->bodyRoll;
         if (CAR(car)->shownLod == 0) {
             MtxFx43 tilt;
@@ -154,14 +154,14 @@ void GhostPlayer::update(int a) {
             MtxFx43 b3;
             fx32 rx = Unk_0209f3d8_getRx(recording.ptr);
             MTX_RotX43(&tilt, FX_SinIdx(radToIdx(rx)), FX_CosIdx(radToIdx(rx)));
-            MI_CpuCopyFast(m, &t, sizeof(MtxFx43));
+            MI_CpuCopyFast(recorded, &t, sizeof(MtxFx43));
             fx32 ry = FX_Mul(Unk_0209f3d8_getRy(recording.ptr), FX32_HALF);
             MTX_RotY43(&steer, FX_SinIdx(radToIdx(ry)), FX_CosIdx(radToIdx(ry)));
             u32 w = Unk_0209f3d8_getW(recording.ptr);
 
             TRANS(t) = frontWheelPos;
             t.m[3][1] += (w & 0xff) * 2;
-            MTX_MultVec43(&TRANS(t), m, &TRANS(t));
+            MTX_MultVec43(&TRANS(t), recorded, &TRANS(t));
             MI_CpuCopyFast(&tilt, &a0, sizeof(MtxFx43));
             MTX_Concat43(&a0, &steer, &a0);
             MI_CpuCopyFast(&a0, &b0, sizeof(MtxFx43));
@@ -174,7 +174,7 @@ void GhostPlayer::update(int a) {
             TRANS(t) = frontWheelPos;
             t.m[3][0] = -t.m[3][0];
             t.m[3][1] += ((w >> 8) & 0xff) * 2;
-            MTX_MultVec43(&TRANS(t), m, &TRANS(t));
+            MTX_MultVec43(&TRANS(t), recorded, &TRANS(t));
             MI_CpuCopyFast(&tilt, &a1, sizeof(MtxFx43));
             MTX_Concat43(&a1, &steer, &a1);
             MI_CpuCopyFast(&a1, &b1, sizeof(MtxFx43));
@@ -186,7 +186,7 @@ void GhostPlayer::update(int a) {
 
             TRANS(t) = rearWheelPos;
             t.m[3][1] += ((w >> 16) & 0xff) * 2;
-            MTX_MultVec43(&TRANS(t), m, &TRANS(t));
+            MTX_MultVec43(&TRANS(t), recorded, &TRANS(t));
             MI_CpuCopyFast(&tilt, &b2, sizeof(MtxFx43));
             MTX_Concat43(&b2, &t, &b2);
             CAR(car)->setWheel(2, &b2, 1, 0, 0);
@@ -195,14 +195,14 @@ void GhostPlayer::update(int a) {
             TRANS(t) = rearWheelPos;
             t.m[3][0] = -t.m[3][0];
             t.m[3][1] += ((w >> 24) & 0xff) * 2;
-            MTX_MultVec43(&TRANS(t), m, &TRANS(t));
+            MTX_MultVec43(&TRANS(t), recorded, &TRANS(t));
             MI_CpuCopyFast(&tilt, &b3, sizeof(MtxFx43));
             MTX_Concat43(&b3, &t, &b3);
             CAR(car)->setWheel(3, &b3, 1, 0, 0);
             CAR(car)->setHubMatrix(3, &t);
         }
     }
-    Player::update(a);
+    Player::update(frames);
     CAR(car)->wheelAngle = 0;
 }
 

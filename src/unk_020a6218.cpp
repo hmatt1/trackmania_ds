@@ -25,59 +25,59 @@ struct TriggerBox {
     fx32 halfY;
     fx32 halfZ;
 
-    TriggerBox(const MtxFx43* m);
+    TriggerBox(const MtxFx43* matrix_);
     // REVISIT: the parameters are read from overlay 2's box trigger, which passes a matrix to both; neither uses it.
     virtual void drawDebug(const MtxFx43* unused);
     void func_020a6278(const MtxFx43* m);
-    void scaleBy(fx32 s);
-    void moveBy(const VecFx32* v);
-    BOOL isInside(const VecFx32* v, int unused, u8* out);
+    void scaleBy(fx32 scale);
+    void moveBy(const VecFx32* delta);
+    BOOL isInside(const VecFx32* point, int unused, u8* out);
     void func_020a64d4();
 };
 
 #include <nitro/code32.h>
 
-TriggerBox::TriggerBox(const MtxFx43* m) {
-    MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
-    MI_CpuCopyFast(m, &inverse, sizeof(MtxFx43));
-    halfX = (fx32)(((fx64)VEC_Mag((const VecFx32*)m->m[0]) * FX32_HALF + 0x800) >> FX32_SHIFT);
-    halfY = (fx32)(((fx64)VEC_Mag((const VecFx32*)m->m[1]) * FX32_HALF + 0x800) >> FX32_SHIFT);
-    halfZ = (fx32)(((fx64)VEC_Mag((const VecFx32*)m->m[2]) * FX32_HALF + 0x800) >> FX32_SHIFT);
+TriggerBox::TriggerBox(const MtxFx43* matrix_) {
+    MI_CpuCopyFast(matrix_, &matrix, sizeof(MtxFx43));
+    MI_CpuCopyFast(matrix_, &inverse, sizeof(MtxFx43));
+    halfX = (fx32)(((fx64)VEC_Mag((const VecFx32*)matrix_->m[0]) * FX32_HALF + 0x800) >> FX32_SHIFT);
+    halfY = (fx32)(((fx64)VEC_Mag((const VecFx32*)matrix_->m[1]) * FX32_HALF + 0x800) >> FX32_SHIFT);
+    halfZ = (fx32)(((fx64)VEC_Mag((const VecFx32*)matrix_->m[2]) * FX32_HALF + 0x800) >> FX32_SHIFT);
     MI_CpuCopyFast(&matrix, &inverse, sizeof(MtxFx43));
     mtxInvert43(&inverse);
 }
 
 void TriggerBox::func_020a64d4() {}
 
-BOOL TriggerBox::isInside(const VecFx32* v, int unused, u8* out) {
+BOOL TriggerBox::isInside(const VecFx32* point, int unused, u8* out) {
     VecFx32 p;
-    p.x = v->x;
-    p.y = v->y;
-    p.z = v->z;
+    p.x = point->x;
+    p.y = point->y;
+    p.z = point->z;
     MTX_MultVec43(&p, &inverse, &p);
     *out = p.x > -FX32_HALF && p.x < FX32_HALF && p.y > -FX32_HALF && p.y < FX32_HALF && p.z > -FX32_HALF &&
            p.z < FX32_HALF;
     return *out;
 }
 
-void TriggerBox::moveBy(const VecFx32* v) {
-    matrix.m[3][0] += v->x;
-    matrix.m[3][1] += v->y;
-    matrix.m[3][2] += v->z;
+void TriggerBox::moveBy(const VecFx32* delta) {
+    matrix.m[3][0] += delta->x;
+    matrix.m[3][1] += delta->y;
+    matrix.m[3][2] += delta->z;
     MI_CpuCopyFast(&matrix, &inverse, sizeof(MtxFx43));
     mtxInvert43(&inverse);
 }
 
-void TriggerBox::scaleBy(fx32 s) {
-    matrix.m[0][0] = (fx32)(((fx64)matrix.m[0][0] * s + 0x800) >> FX32_SHIFT);
-    matrix.m[0][1] = (fx32)(((fx64)matrix.m[0][1] * s + 0x800) >> FX32_SHIFT);
-    matrix.m[0][2] = (fx32)(((fx64)matrix.m[0][2] * s + 0x800) >> FX32_SHIFT);
-    matrix.m[1][0] = (fx32)(((fx64)matrix.m[1][0] * s + 0x800) >> FX32_SHIFT);
-    matrix.m[1][1] = (fx32)(((fx64)matrix.m[1][1] * s + 0x800) >> FX32_SHIFT);
-    matrix.m[1][2] = (fx32)(((fx64)matrix.m[1][2] * s + 0x800) >> FX32_SHIFT);
-    matrix.m[2][0] = (fx32)(((fx64)matrix.m[2][0] * s + 0x800) >> FX32_SHIFT);
-    matrix.m[2][1] = (fx32)(((fx64)matrix.m[2][1] * s + 0x800) >> FX32_SHIFT);
-    matrix.m[2][2] = (fx32)(((fx64)matrix.m[2][2] * s + 0x800) >> FX32_SHIFT);
+void TriggerBox::scaleBy(fx32 scale) {
+    matrix.m[0][0] = (fx32)(((fx64)matrix.m[0][0] * scale + 0x800) >> FX32_SHIFT);
+    matrix.m[0][1] = (fx32)(((fx64)matrix.m[0][1] * scale + 0x800) >> FX32_SHIFT);
+    matrix.m[0][2] = (fx32)(((fx64)matrix.m[0][2] * scale + 0x800) >> FX32_SHIFT);
+    matrix.m[1][0] = (fx32)(((fx64)matrix.m[1][0] * scale + 0x800) >> FX32_SHIFT);
+    matrix.m[1][1] = (fx32)(((fx64)matrix.m[1][1] * scale + 0x800) >> FX32_SHIFT);
+    matrix.m[1][2] = (fx32)(((fx64)matrix.m[1][2] * scale + 0x800) >> FX32_SHIFT);
+    matrix.m[2][0] = (fx32)(((fx64)matrix.m[2][0] * scale + 0x800) >> FX32_SHIFT);
+    matrix.m[2][1] = (fx32)(((fx64)matrix.m[2][1] * scale + 0x800) >> FX32_SHIFT);
+    matrix.m[2][2] = (fx32)(((fx64)matrix.m[2][2] * scale + 0x800) >> FX32_SHIFT);
     MI_CpuCopyFast(&matrix, &inverse, sizeof(MtxFx43));
     mtxInvert43(&inverse);
 }

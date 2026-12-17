@@ -154,11 +154,11 @@ struct SaveWriter {
         memset(buffer, 0, size);
     }
     BOOL flush();
-    void writeBits(u32 value, u32 n);
+    void writeBits(u32 value, u32 bitCount);
     void writeByteBits(u8 value, u32 count);
     // EVIDENCE: writeByteBits(p[i], 8) for count bytes (the profile's playTime, the saved track's buffer). ARM:
     //   src/unk_020cb8b8.cpp. Was func_020cc4f4.
-    void writeBytes(const void* p, u32 count);
+    void writeBytes(const void* src, u32 count);
 };
 
 // EVIDENCE: SaveReader: SaveTables::load hands it to each table's load, which reads its fields through readBits (the same
@@ -187,7 +187,7 @@ struct SaveReader {
     void readBlockHeader();
     u32 readBits(u32 count);
     // EVIDENCE: p[i] = readBits(8) for count bytes (as writeBytes). ARM: src/unk_020cb8b8.cpp. Was func_020cc728.
-    void readBytes(u32 count, void* p);
+    void readBytes(u32 count, void* dst);
 };
 
 // ---- SavedTracks and the objects of SaveTables (vtables 0x020dd2e0, 0x020dd2f0) ----
@@ -496,9 +496,9 @@ struct ShopLocks : SaveTable {
     u8 getBlockLock(u32 environment, u32 blockIndex);
     void setBlockLock(u32 environment, u32 blockIndex, u8 locked);
     u8 getTrackLock(u32 trackIndex);
-    void setTrackLock(u32 trackIndex, u8 v);
+    void setTrackLock(u32 trackIndex, u8 locked);
     u8 getSkinLock(u32 skinIndex);
-    void setSkinLock(u32 skinIndex, u8 v);
+    void setSkinLock(u32 skinIndex, u8 locked);
 
     u8 blockLocks[3][64];  // EVIDENCE: blockLocks: getBlockLock/setBlockLock. Was unk_06.
     u8 trackLocks[48];     // EVIDENCE: trackLocks: getTrackLock/setTrackLock. Was unk_C6.
@@ -542,7 +542,7 @@ struct SaveTables {
 
     SaveTables();
     ~SaveTables();
-    void copyProfile(int a, int b);
+    void copyProfile(int to, int from);
     int load();
     int save();
     BOOL erase();

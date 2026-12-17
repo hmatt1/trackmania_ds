@@ -18,7 +18,7 @@ struct HudTimer {
 
     HudTimer();
     ~HudTimer();
-    void update(s32 v);
+    void update(s32 frames);
     void setShown(u8 show);
     void removeSprites();
     void createSprites(const Unk_Vec2& pos, int screen, int b, u8 dashes_, int resetTime_, u8 smallFont);
@@ -119,7 +119,7 @@ struct TargetPanel {
 
     TargetPanel();
     ~TargetPanel();
-    void update(s32 v);         // Was func_020b223c.
+    void update(s32 frames);         // Was func_020b223c.
     void setShown(u8 show);     // Was func_020b2258.
     void reset();               // empty. Was func_020b2290.
     void destroy();             // Was func_020b2294.

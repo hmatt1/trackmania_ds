@@ -143,9 +143,9 @@ void ShopInsufficientFundsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Me
         break;
     }
     titleMenu_.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
-    UiSpriteTable* m = uiSpriteTable;
+    UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     titleMenu_.ptr->addNode(
-        makeSubtitleByName(m, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
+        makeSubtitleByName(uiSpriteTable_, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
     itemMenu_.ptr->addNode(makeTextByName(uiFactory, "ShopInsufficentFunds", 0x80000, 0x3c000, 1, 1, 1, 0xf2000));
     itemMenu_.ptr->addNode(makeAButton(uiSpriteTable, 0x17));
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 0x19));

@@ -38,7 +38,7 @@ extern MenuState* menuState;
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 
 // the progression tables' (src/unk_020bc444.cpp)
-void getRequiredMedals(Progression* self, u32* x, u32* y, u32* z, s32 mode, s32 difficulty, s32 challenge, s32 environment);
+void getRequiredMedals(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge, s32 environment);
 BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty);
 
 // menuState's functions (overlay 3, ARM)
@@ -46,9 +46,9 @@ void menuStateSetDifficulty(MenuState* self, int difficulty);
 s32 menuStateGetRaceMode(MenuState* self);
 
 // the message box (overlay 3, Thumb)
-void messageScreenSetLine2(const char* s);
+void messageScreenSetLine2(const char* text);
 void messageScreenShowLine2(int showLine2);
-void messageScreenSetLine1(const char* s);
+void messageScreenSetLine1(const char* text);
 void messageScreenShowLine1(int showLine1);
 void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
@@ -97,8 +97,8 @@ struct DifficultySelectScreen : FrontEndMenuScreen {
 static Unk_Vec2 difficultyMedalMarkPos(FX32_CONST(6), FX32_CONST(19));
 
 static inline const char* Unk_ov003_021037c0_text(const char* name) {
-    TextTable* t = textTable;
-    return textTableGetText(t, textTableFindId(t, name));
+    TextTable* textTable_ = textTable;
+    return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 void DifficultySelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
@@ -126,11 +126,11 @@ void DifficultySelectScreen::addDifficultyItem(FrontEndMenuItems* items, int lev
     if (level == 6) {
         next = 0x5b;
     }
-    MenuState* o = menuState;
-    Progression* g = progression;
-    SaveTables* q = saveTables;
-    ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
-    if (isDifficultyLocked(g, menuStateGetRaceMode(o), level)) {
+    MenuState* menuState_ = menuState;
+    Progression* progression_ = progression;
+    SaveTables* saveTables_ = saveTables;
+    ProfileProgress* rec = (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
+    if (isDifficultyLocked(progression_, menuStateGetRaceMode(menuState_), level)) {
         if (level != 5) {
             items->push_back(FrontEndMenuItem(name, 0x95, 0, 0, 0, 0));
         }
@@ -144,8 +144,8 @@ void DifficultySelectScreen::addDifficultyItem(FrontEndMenuItems* items, int lev
             n = 5;
         }
         for (int i = 0; i < n; i++) {
-            u8 r = rec->getMedals(menuStateGetRaceMode(o), k, level, i);
-            u8 m = ((u8)(r & 1) << 3) | (r >> 1);
+            u8 medals = rec->getMedals(menuStateGetRaceMode(menuState_), k, level, i);
+            u8 m = ((u8)(medals & 1) << 3) | (medals >> 1);
             if (m == 0) {
                 best = 0;
                 break;
@@ -178,13 +178,13 @@ BOOL DifficultySelectScreen::onItemChosen(int itemIndex) {
 
 void DifficultySelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
-    MenuState* o = menuState;
-    UiSpriteTable* c = uiSpriteTable;
-    titleMenu_.ptr->addNode(makeFittedTextByName(c, Unk_ov003_021037c0_title(o)));
-    SaveTables* q = saveTables;
-    ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
-    drawMedalCounts(this, itemMenu_, rec->getMedalCount(2, menuStateGetRaceMode(o)),
-                        rec->getMedalCount(1, menuStateGetRaceMode(o)), rec->getMedalCount(0, menuStateGetRaceMode(o)),
+    MenuState* menuState_ = menuState;
+    UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable_, Unk_ov003_021037c0_title(menuState_)));
+    SaveTables* saveTables_ = saveTables;
+    ProfileProgress* rec = (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
+    drawMedalCounts(this, itemMenu_, rec->getMedalCount(2, menuStateGetRaceMode(menuState_)),
+                        rec->getMedalCount(1, menuStateGetRaceMode(menuState_)), rec->getMedalCount(0, menuStateGetRaceMode(menuState_)),
                         &Unk_Vec2(FX32_CONST(82), FX32_CONST(187)));
 }
 
@@ -204,17 +204,17 @@ void DifficultySelectScreen::onConfirmNoItem() {
 }
 
 void DifficultySelectScreen::showLockedMessage(u32 text, int level) {
-    u32 a;
-    u32 b;
-    u32 c;
+    u32 gold;
+    u32 silver;
+    u32 bronze;
     char title[255];
     char need[100];
     char msg[255];
     if (level == 6) {
         return;
     }
-    Progression* g = progression;
-    getRequiredMedals(g, &a, &b, &c, menuStateGetRaceMode(menuState), level, 0, 0);
+    Progression* progression_ = progression;
+    getRequiredMedals(progression_, &gold, &silver, &bronze, menuStateGetRaceMode(menuState), level, 0, 0);
     const char* locked;
     switch (index) {
     case 0x5d:
@@ -228,12 +228,12 @@ void DifficultySelectScreen::showLockedMessage(u32 text, int level) {
         break;
     }
     formatString(title, sizeof(title), "%s %s", text, Unk_ov003_021037c0_text(locked));
-    if (a != 0 && b != 0) {
-        formatString(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronzeSilverGold"), c, b, a);
-    } else if (b != 0) {
-        formatString(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronzeSilver"), c, b);
+    if (gold != 0 && silver != 0) {
+        formatString(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronzeSilverGold"), bronze, silver, gold);
+    } else if (silver != 0) {
+        formatString(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronzeSilver"), bronze, silver);
     } else {
-        formatString(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronze"), c);
+        formatString(need, sizeof(need), Unk_ov003_021037c0_text("LockedRequirementBronze"), bronze);
     }
     const char* medals;
     switch (index) {

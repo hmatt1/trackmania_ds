@@ -119,12 +119,12 @@ CollisionShape* CollisionWorld::createTrimeshWithGrid(const NameId<GraphicsNames
 static inline BOOL testShapePair(CollisionShape* a, CollisionShape* b, CollisionHit* hit) {
     u32 ta = a->type;
     u32 tb = b->type;
-    ShapePairTest* e = &shapePairTests[ta][tb];
-    if (e->test != 0) {
-        bool n = e->swap == 0;
+    ShapePairTest* shapePairTest = &shapePairTests[ta][tb];
+    if (shapePairTest->test != 0) {
+        bool n = shapePairTest->swap == 0;
         CollisionShape* p = n ? a : b;
         CollisionShape* q = n ? b : a;
-        if (e->test(p, q, hit, e->swap)) {
+        if (shapePairTest->test(p, q, hit, shapePairTest->swap)) {
             return TRUE;
         }
     }
@@ -138,12 +138,12 @@ BOOL CollisionWorld::collideShapes(CollisionShape* a, CollisionShape* b, Collisi
 BOOL CollisionWorld::castSegment(const CollisionSegment* seg, std::vector<CollisionHit>* hits, u32 mask, u32 exclude) {
     u32 n = shapes.size();
     if (n != 0) {
-        RefPtr<CollisionShape>* p = &shapes[0];
+        RefPtr<CollisionShape>* shape = &shapes[0];
         BOOL ret = FALSE;
         CollisionHit h;
         CollisionHit* ph = hits != 0 ? &h : 0;
         for (int i = n - 1; i >= 0; i--) {
-            CollisionShape* s = p[i].ptr;
+            CollisionShape* s = shape[i].ptr;
             if ((s->mask & mask) != 0 && (s->mask & exclude) == 0 && s->intersectSegment(seg, ph)) {
                 if (ph != 0) {
                     hits->push_back(h);
@@ -166,9 +166,9 @@ void CollisionWorld::setQueryMasks(u32 mask, u32 exclude) {
 void CollisionWorld::queueSegment(const CollisionSegment* seg, std::vector<CollisionHit>* hits) {
     u32 n = queuedSegments.size();
     queuedSegments.resize(n + 1);
-    QueuedSegment& e = queuedSegments[n];
-    e.segment = *seg;
-    e.hits = hits;
+    QueuedSegment& queuedSegment = queuedSegments[n];
+    queuedSegment.segment = *seg;
+    queuedSegment.hits = hits;
     if (n != 0) {
         if (queuedMin.x > seg->start.x) {
             queuedMin.x = seg->start.x;
@@ -226,12 +226,12 @@ void CollisionWorld::queueSegment(const CollisionSegment* seg, std::vector<Colli
 BOOL CollisionWorld::castQueuedSegments() {
     BOOL ret = FALSE;
     u32 n = queuedSegments.size();
-    u32 m = shapes.size();
-    if (m != 0 && n != 0) {
-        RefPtr<CollisionShape>* p = &shapes[0];
-        CollisionHit h;
-        for (int i = m - 1; i >= 0; i--) {
-            CollisionShape* s = p[i].ptr;
+    u32 count = shapes.size();
+    if (count != 0 && n != 0) {
+        RefPtr<CollisionShape>* shape = &shapes[0];
+        CollisionHit hit;
+        for (int i = count - 1; i >= 0; i--) {
+            CollisionShape* s = shape[i].ptr;
             if ((s->mask & queryMask) != 0 && (s->mask & queryExclude) == 0) {
                 if (s->type == 2) {
                     if (((TrimeshPrimitive*)s)->intersectQueuedSegments(&queuedSegments, &queuedMin, &queuedMax)) {
@@ -239,11 +239,11 @@ BOOL CollisionWorld::castQueuedSegments() {
                     }
                 } else {
                     for (u32 j = 0; j < n; j++) {
-                        QueuedSegment& e = queuedSegments[j];
-                        CollisionHit* ph = e.hits != 0 ? &h : 0;
-                        if (s->intersectSegment(&e.segment, ph)) {
+                        QueuedSegment& queuedSegment = queuedSegments[j];
+                        CollisionHit* ph = queuedSegment.hits != 0 ? &hit : 0;
+                        if (s->intersectSegment(&queuedSegment.segment, ph)) {
                             if (ph != 0) {
-                                e.hits->push_back(h);
+                                queuedSegment.hits->push_back(hit);
                             }
                             ret = TRUE;
                         }
@@ -266,12 +266,12 @@ BOOL CollisionWorld::collideShape(CollisionShape* shape, CollisionHit* hit, u32 
     for (i = 0; i < n; i++) {
         CollisionShape* o = p->ptr;
         if ((o->mask & mask) != 0 && (o->mask & exclude) == 0 && shape != o) {
-            ShapePairTest& e = shapePairTests[t][o->type];
-            if (e.test != 0) {
-                bool b = e.swap == 0;
+            ShapePairTest& shapePairTest = shapePairTests[t][o->type];
+            if (shapePairTest.test != 0) {
+                bool b = shapePairTest.swap == 0;
                 CollisionShape* x = b ? shape : o;
                 CollisionShape* y = b ? o : shape;
-                if (e.test(x, y, hit, e.swap)) {
+                if (shapePairTest.test(x, y, hit, shapePairTest.swap)) {
                     if (hit != 0) {
                         ret = TRUE;
                     } else {
@@ -357,44 +357,44 @@ void CollisionWorld::drawDebug(u32 center, u32 withGrid) {
         draw->color = DebugColor();
         switch (shape->type) {
         case 0: {
-            const VecFx32* c = &((SphereShape*)shape)->center;
-            draw->addSphere(c, ((const fx32*)c)[3]);
+            const VecFx32* shapeCenter = &((SphereShape*)shape)->center;
+            draw->addSphere(shapeCenter, ((const fx32*)shapeCenter)[3]);
             break;
         }
         case 1: {
             BoxShape* box = (BoxShape*)shape;
-            const VecFx32* c = &box->center;
-            MtxFx43 m;
-            z0 = -c[2].z;
-            y0 = -c[2].y;
+            const VecFx32* shapeCenter = &box->center;
+            MtxFx43 matrix;
+            z0 = -shapeCenter[2].z;
+            y0 = -shapeCenter[2].y;
             // REVISIT: x0/x2 assigned twice (copy, then negate) only so the negation is computed at its statement,
-            // before the half size is loaded, as in the ROM; `x0 = -c[2].x` folds it into the product.
-            x0 = c[2].x;
+            // before the half size is loaded, as in the ROM; `x0 = -shapeCenter[2].x` folds it into the product.
+            x0 = shapeCenter[2].x;
             x0 = -x0;
             {
-                fx32 w = c[1].x * 2;
-                m._00 = FX_MUL(x0, w);
-                m._01 = FX_MUL(y0, w);
-                m._02 = FX_MUL(z0, w);
+                fx32 w = shapeCenter[1].x * 2;
+                matrix._00 = FX_MUL(x0, w);
+                matrix._01 = FX_MUL(y0, w);
+                matrix._02 = FX_MUL(z0, w);
             }
             {
-                fx32 w = c[1].y * 2;
-                Unk_0205e334_row(&m._10, FX_MUL(c[3].x, w), FX_MUL(c[3].y, w), FX_MUL(c[3].z, w));
+                fx32 w = shapeCenter[1].y * 2;
+                Unk_0205e334_row(&matrix._10, FX_MUL(shapeCenter[3].x, w), FX_MUL(shapeCenter[3].y, w), FX_MUL(shapeCenter[3].z, w));
             }
-            z2 = -c[4].z;
-            y2 = -c[4].y;
-            x2 = c[4].x;
+            z2 = -shapeCenter[4].z;
+            y2 = -shapeCenter[4].y;
+            x2 = shapeCenter[4].x;
             x2 = -x2;
             {
-                fx32 w = c[1].z * 2;
-                m._20 = FX_MUL(x2, w);
-                m._21 = FX_MUL(y2, w);
-                m._22 = FX_MUL(z2, w);
+                fx32 w = shapeCenter[1].z * 2;
+                matrix._20 = FX_MUL(x2, w);
+                matrix._21 = FX_MUL(y2, w);
+                matrix._22 = FX_MUL(z2, w);
             }
-            m._30 = c->x;
-            m._31 = c->y;
-            m._32 = c->z;
-            draw->addBox(&m);
+            matrix._30 = shapeCenter->x;
+            matrix._31 = shapeCenter->y;
+            matrix._32 = shapeCenter->z;
+            draw->addBox(&matrix);
             break;
         }
         case 2:

@@ -70,17 +70,17 @@ void NetworkLink::release() {
     }
 }
 
-void NetworkLink::send(void* buf, u32 size, int a) {
+void NetworkLink::send(void* buf, u32 size, int port4) {
     if (useWifi != 0) {
-        WifiBackend* q = wifiBackend;
-        if (a == 0) {
-            wifiBackendSend(q, buf, size, a);
+        WifiBackend* wifiBackend_ = wifiBackend;
+        if (port4 == 0) {
+            wifiBackendSend(wifiBackend_, buf, size, port4);
         } else {
-            func_0208a054(q, buf, size, a);
+            func_0208a054(wifiBackend_, buf, size, port4);
         }
         return;
     }
-    wirelessLayer->send(buf, size, a);
+    wirelessLayer->send(buf, size, port4);
 }
 
 BOOL NetworkLink::isHost() {
@@ -92,12 +92,12 @@ BOOL NetworkLink::isHost() {
 
 BOOL NetworkLink::isConnected() {
     if (useWifi != 0) {
-        WifiBackend* p = wifiBackend;
+        WifiBackend* wifiBackend_ = wifiBackend;
         BOOL r = FALSE;
-        if (p->unk_2B53 == 0) {
+        if (wifiBackend_->unk_2B53 == 0) {
             return r;
         }
-        if (p->unk_2B55 == 0) {
+        if (wifiBackend_->unk_2B55 == 0) {
             r = TRUE;
         }
         return r;

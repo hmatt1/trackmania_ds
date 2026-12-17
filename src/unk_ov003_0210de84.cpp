@@ -35,7 +35,7 @@ void audioManagerFadeOut(AudioManager* p, void* fade, fx32 seconds);
 // REVISIT: as in src/unk_020cf7e8.cpp, where this ARM inline function's copy (0x020cff7c) is; whose it was in the
 // original is not known.
 struct ShopBlockListScreen {
-    static void setModelName(Visual3d* v, NameId<GraphicsNames> key);
+    static void setModelName(Visual3d* visual, NameId<GraphicsNames> key);
 };
 
 // ---- the unit ----
@@ -58,16 +58,16 @@ CarViewerScreen::CarViewerScreen(u32 index) : GameState(index, 1) {
 CarViewerScreen::~CarViewerScreen() {}
 
 void CarViewerScreen::enter(int prevState) {
-    GraphicsManagerBase* g = graphicsManager;
-    savedDisplayMode = g->getDisplayMode();
-    g->setMainOnBottom(1);
-    g->setDisplayMode(1);
-    g->setWaitForVBlank(1);
-    Unk_ov003_0210e594_setClear(g, 0x1000, 0x1000, 0x1000, 0x1000);
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
+    savedDisplayMode = graphicsManager_->getDisplayMode();
+    graphicsManager_->setMainOnBottom(1);
+    graphicsManager_->setDisplayMode(1);
+    graphicsManager_->setWaitForVBlank(1);
+    Unk_ov003_0210e594_setClear(graphicsManager_, 0x1000, 0x1000, 0x1000, 0x1000);
     FxColor a(0x148, 0x148, 0x148, 0x1000);
     FxColor b(0x852, 0x852, 0x852, 0x1000);
     FxColor c;
-    g->setMaterialColors(0, 3, a, b, c);
+    graphicsManager_->setMaterialColors(0, 3, a, b, c);
     layer = application->getLayer(0);
     requestedLod = 0;
     requestedCar.assign("");
@@ -87,7 +87,7 @@ void CarViewerScreen::enter(int prevState) {
     } else {
         VEC_Normalize(&dir, &dir);
     }
-    Unk_ov003_0210e594_setLight(g, 0, &dir);
+    Unk_ov003_0210e594_setLight(graphicsManager_, 0, &dir);
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0x7b);
     skipModelRelease = 1;
 }
@@ -95,11 +95,11 @@ void CarViewerScreen::enter(int prevState) {
 void CarViewerScreen::leave(int nextState) {
     if (layer != 0) {
         layer->removeVisual(model);
-        Layer* l = layer;
-        l->viewportX1 = 0;
-        l->viewportY1 = 0;
-        l->viewportX2 = 255;
-        l->viewportY2 = 191;
+        Layer* layer_ = layer;
+        layer_->viewportX1 = 0;
+        layer_->viewportY1 = 0;
+        layer_->viewportX2 = 255;
+        layer_->viewportY2 = 191;
         fx32 aspect = FX_Div(0x100000, 0xc0000);
         layer->camera->aspect = aspect;
     }
@@ -107,37 +107,37 @@ void CarViewerScreen::leave(int nextState) {
     layer = 0;
     std::string none;
     modelPath.swap(none);
-    GraphicsManagerBase* g = graphicsManager;
-    g->setCaptureBlend(15, 0);
-    g->releaseKeptModels();
-    g->releaseAllModels();
-    g->setMainOnBottom(0);
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
+    graphicsManager_->setCaptureBlend(15, 0);
+    graphicsManager_->releaseKeptModels();
+    graphicsManager_->releaseAllModels();
+    graphicsManager_->setMainOnBottom(0);
     FxColor clear(0, 0, 0, 0);
-    g->setClearColor(&clear);
-    g->setDisplayMode(savedDisplayMode);
+    graphicsManager_->setClearColor(&clear);
+    graphicsManager_->setDisplayMode(savedDisplayMode);
 }
 
 // EVIDENCE: loads the car "cars/<name>/<b>/lod<a>" into a Visual3d on the layer. Was func_0210dfc0.
-void CarViewerScreen::loadCarModel(Unk_020069b8& name, s32 a, s32 b) {
-    GraphicsManagerBase* g = graphicsManager;
+void CarViewerScreen::loadCarModel(Unk_020069b8& name, s32 lod, s32 skin) {
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
     if (model != 0) {
         layer->removeVisual(model);
     }
-    g->releaseKeptModels();
+    graphicsManager_->releaseKeptModels();
     if (!skipModelRelease) {
-        g->releaseAllModels();
+        graphicsManager_->releaseAllModels();
     }
     skipModelRelease = 0;
     char path[256];
-    snprintf(path, 0x100, "cars/%s/%d/lod%d", name.c_str(), b, a);
+    snprintf(path, 0x100, "cars/%s/%d/lod%d", name.c_str(), skin, lod);
     modelPath = path;
-    if (g->modelExists(NameId<GraphicsNames>(path))) {
+    if (graphicsManager_->modelExists(NameId<GraphicsNames>(path))) {
         model = new (visual3dPool) Visual3d();
         ShopBlockListScreen::setModelName(model, NameId<GraphicsNames>(path));
         model->drawOrder = 14;
         layer->addVisual(model);
         layer->sortVisuals();
-        g->loadModel(NameId<GraphicsNames>(path), FALSE);
+        graphicsManager_->loadModel(NameId<GraphicsNames>(path), FALSE);
     } else {
         model = 0;
     }
@@ -179,9 +179,9 @@ void CarViewerScreen::fadeOut(BOOL fade) {
     loadPending = 0;
     brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
     if (fade) {
-        AudioManager* p = audioManager;
-        audioManagerFadeOut(p, p->musicFade, 0x1ec);
-        p->stopMusicAfterFade = 1;
+        AudioManager* audioManager_ = audioManager;
+        audioManagerFadeOut(audioManager_, audioManager_->musicFade, 0x1ec);
+        audioManager_->stopMusicAfterFade = 1;
     }
 }
 

@@ -11,15 +11,15 @@ MenuNode* makeButton(UiFactory* self, int kind, u32 id, u32 keys, const Unk_Vec2
 // REVISIT: 0x0208f868 makes the counted pointer to the node from a text node's (Unk_ptrFrom in src/unk_0208a960.h); it
 // is defined here under the plain name the other units call (src/unk_020c4f64.cpp, src/unk_020c6010.cpp, ...). Its
 // real form is not known.
-// EVIDENCE: returns Unk_Ptr<MenuNode>(p); the screens pass a text node's pointer through it to addNode.
+// EVIDENCE: returns Unk_Ptr<MenuNode>(text); the screens pass a text node's pointer through it to addNode.
 //   Was func_0208f868.
-extern "C" Unk_Ptr<MenuNode> toNodePtr(TextNode* p) {
-    return Unk_Ptr<MenuNode>(p);
+extern "C" Unk_Ptr<MenuNode> toNodePtr(TextNode* text) {
+    return Unk_Ptr<MenuNode>(text);
 }
 
 // REVISIT: the line height read through an inline getter: its value then takes the last slot before the font (sp+64)
 // as in the ROM; read directly it is slotted with the declared locals.
-static inline fx32 Unk_0208f1e8_height(const Unk_Ptr<Font>& f) { return f->lineHeight; }
+static inline fx32 Unk_0208f1e8_height(const Unk_Ptr<Font>& font) { return font->lineHeight; }
 
 ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compact, fx32 unused)
     : MenuNode(x, y, width, 0x20000, id), choice(0), leftPressed(0), arrowHeld(0), wasSelected(0), disabledPalette(1) {
@@ -106,16 +106,16 @@ void ChoiceNode::addChoiceByName(const char* name) {
 }
 
 // EVIDENCE: adds a copy of the string. Was func_0208eeec.
-void ChoiceNode::addChoice(const char* s) {
-    u32 len = stringLength(s);
+void ChoiceNode::addChoice(const char* text) {
+    u32 len = stringLength(text);
     ChoiceEntry e;
     e.isTextId = 0;
     char* c = new char[len + 1];
     e.text = (u32)c;
-    copyString(c, s);
+    copyString(c, text);
     choices.push_back(e);
     if (choices.size() == 1) {
-        valueText->setText(s);
+        valueText->setText(text);
     }
 }
 
@@ -242,12 +242,12 @@ void ChoiceNode::setChoice(u32 choice_) {
     show();
 }
 
-void ChoiceNode::setDisabled(bool a, u8 disabledPalette_) {
-    u8 v = a == 0;
+void ChoiceNode::setDisabled(bool disabled, u8 disabledPalette_) {
+    u8 v = disabled == 0;
     setInputEnabled(v);
     unk_50 = v;
     unk_51 = v;
-    if (!a) {
+    if (!disabled) {
         disabledPalette_ = 0;
     }
     disabledPalette = disabledPalette_;

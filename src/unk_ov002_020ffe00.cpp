@@ -76,14 +76,14 @@ void audioManagerFadeOutAll(AudioManager* p, s32 id);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
 // REVISIT: as in src/unk_020bdbf0.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 void yesNoQuerySetEditorBackground(u8 editorBackground);
 void yesNoQuerySetFadesWhite(u8 yesFadesWhite, u8 noFadesWhite);
 u8 yesNoQueryAnsweredYes();
-void yesNoQuerySetMessage(const char* s);
+void yesNoQuerySetMessage(const char* text);
 void yesNoQueryShowMessage(u8 showMessage);
-void yesNoQuerySetTitle(const char* s);
+void yesNoQuerySetTitle(const char* text);
 void yesNoQueryShowTitle(u8 showTitle);
 
 void raceTrackReleaseNearPieces(RaceTrack* self);
@@ -94,7 +94,7 @@ void raceHudShowBottom(RaceHud* self);
 void raceHudHideTop(RaceHud* race);
 void raceHudHideBottom(RaceHud* self);
 void raceHudUpdateNetIcon(RaceHud* self);
-void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c);
+void raceHudSetMenuOpen(RaceHud* race, int open, int hideNow, int showTop);
 void carAudioFadeOut(CarAudio* self, int frames);
 void carAudioFadeIn(CarAudio* self, int frames);
 }
@@ -143,8 +143,8 @@ struct PauseScreen : MenuScreen {
     void changeTrack();
     void restartRace();
     void resumeRace();
-    void runConfirmedItem(u32 i);
-    void runItem(u32 i);
+    void runConfirmedItem(u32 item);
+    void runItem(u32 item);
 
     // Leaves the pause screen for screen `next` (0x020935ac).
     // EVIDENCE: exitPause: renamed so as not to hide GameState::leave (vf5), the slot's new name. Was leave.
@@ -159,10 +159,10 @@ struct PauseScreen : MenuScreen {
     // FALSE while another player's pause is still on (a network race).
     BOOL ready() {
         BOOL ok = TRUE;
-        NetworkGame* g = networkGame;
-        if (g->inNetworkGame) {
-            if (ownsPause || !g->anyPaused) {
-                g->resume();
+        NetworkGame* networkGame_ = networkGame;
+        if (networkGame_->inNetworkGame) {
+            if (ownsPause || !networkGame_->anyPaused) {
+                networkGame_->resume();
             } else {
                 ok = FALSE;
             }
@@ -188,11 +188,11 @@ void PauseScreen::enter(int prevState) {
             return;
         }
     } else {
-        RaceHud* r = raceHud;
-        topWasShown = r->topShown;
-        bottomWasShown = r->bottomShown;
-        raceHudHideTop(r);
-        raceHudHideBottom(r);
+        RaceHud* raceHud_ = raceHud;
+        topWasShown = raceHud_->topShown;
+        bottomWasShown = raceHud_->bottomShown;
+        raceHudHideTop(raceHud_);
+        raceHudHideBottom(raceHud_);
         graphicsManager->paused = 1;
         if (carAudio == 0) {
             carAudio = new CarAudio();
@@ -242,12 +242,12 @@ void PauseScreen::leave(int nextState) {
 
 void PauseScreen::updateScreen(int frames) {
     BOOL check;
-    NetworkGame* g = networkGame;
-    if (g->inNetworkGame) {
-        g->receiveMessages(frames);
-        g->sendUpdate(frames);
+    NetworkGame* networkGame_ = networkGame;
+    if (networkGame_->inNetworkGame) {
+        networkGame_->receiveMessages(frames);
+        networkGame_->sendUpdate(frames);
         raceHudUpdateNetIcon(raceHud);
-        if (!ownsPause && !g->anyPaused) {
+        if (!ownsPause && !networkGame_->anyPaused) {
             resumeRace();
             goTo(prevScreen, 0, 0, 0, 1);
         }
@@ -262,10 +262,10 @@ void PauseScreen::updateScreen(int frames) {
     }
     if (networkLost) {
         if (!brightnessFade->fading) {
-            NetworkGame* g = networkGame;
-            g->unk_B3 = 0;
-            g->downloadPlay = 0;
-            g->inNetworkGame = 0;
+            NetworkGame* networkGame_ = networkGame;
+            networkGame_->unk_B3 = 0;
+            networkGame_->downloadPlay = 0;
+            networkGame_->inNetworkGame = 0;
             networkLink->end(0);
             audioManager->fullUnload = 1;
             switchMode(0, 60, 1);
@@ -286,12 +286,12 @@ void PauseScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     RefPtr<MenuNode> t = makeFittedTextByName(uiSpriteTable, "PauseMsg");
     titleMenu_.ptr->addNode(toNodePtr(t.ptr));
     BOOL show = TRUE;
-    RaceSetup* s = raceSetup;
+    RaceSetup* raceSetup_ = raceSetup;
     if (networkGame->inNetworkGame && !ownsPause) {
         show = FALSE;
     }
     if (show) {
-        if (s->mode != 7 && s->mode != 6) {
+        if (raceSetup_->mode != 7 && raceSetup_->mode != 6) {
             getItemMenu().ptr->addNode(makeBButton(uiSpriteTable, 141));
         } else {
             getItemMenu().ptr->addNode(makeBButton(uiSpriteTable, 25));
@@ -406,56 +406,56 @@ BOOL PauseScreen::onBack() {
     return 0;
 }
 
-void PauseScreen::runItem(u32 i) {
+void PauseScreen::runItem(u32 item) {
     switch (raceSetup->mode) {
     case 2:
-        if (i == 0) {
+        if (item == 0) {
             resumeRace();
         }
         break;
     case 4:
     case 5:
-        if (i == 0) {
+        if (item == 0) {
             resumeRace();
         }
         break;
     case 6:
-        if (i == 0) {
+        if (item == 0) {
             resumeRace();
-        } else if (i == 1) {
+        } else if (item == 1) {
             restartRace();
-        } else if (i == 2) {
+        } else if (item == 2) {
             ((TrackEditorView*)stateMachine->getState(0x56))->endTestDrive = 1;
             goTo(0x56, 2, 0, 0, 1);
         }
         break;
     case 7:
-        if (i == 0) {
+        if (item == 0) {
             resumeRace();
-        } else if (editorItems && i == 1) {
+        } else if (editorItems && item == 1) {
             restartRace();
-        } else if (editorItems && i == 2) {
+        } else if (editorItems && item == 2) {
             ((TrackEditorView*)stateMachine->getState(0x56))->endTestDrive = 1;
             goTo(0x56, 2, 0, 0, 1);
         }
         break;
     case 8:
     default:
-        if (i == 0) {
+        if (item == 0) {
             resumeRace();
-        } else if (i == 1) {
+        } else if (item == 1) {
             restartRace();
         }
         break;
     }
 }
 
-void PauseScreen::runConfirmedItem(u32 i) {
+void PauseScreen::runConfirmedItem(u32 item) {
     switch (raceSetup->mode) {
     case 2:
-        if (i == 1) {
+        if (item == 1) {
             changeTrack();
-        } else if (i == 2) {
+        } else if (item == 2) {
             NetworkGame* game = networkGame;
             game->unk_B3 = 0;
             game->downloadPlay = 0;
@@ -470,51 +470,51 @@ void PauseScreen::runConfirmedItem(u32 i) {
         break;
     case 4:
     case 5:
-        if (i == 1) {
+        if (item == 1) {
             HotSeatRace* hotSeat = (HotSeatRace*)stateMachine->getState(0x29);
             if (hotSeat) {
                 hotSeat->endTurn();
             }
             resumeRace();
             stateMachine->setNextState(prevScreen);
-        } else if (i == 2) {
+        } else if (item == 2) {
             exitPause(5);
         }
         break;
     case 6:
-        if (i == 3) {
+        if (item == 3) {
             exitPause(5);
         }
         break;
     case 7:
         if (editorItems) {
-            if (i == 3) {
+            if (item == 3) {
                 changeTrack();
-            } else if (i == 4) {
+            } else if (item == 4) {
                 exitPause(5);
             }
         } else {
-            if (i == 1) {
+            if (item == 1) {
                 changeTrack();
-            } else if (i == 2) {
+            } else if (item == 2) {
                 exitPause(5);
             }
         }
         break;
     case 3:
-        if (i == 2) {
+        if (item == 2) {
             audioManager->fullUnload = 1;
             switchMode(1, 0x59, 1);
         }
-        if (i == 3) {
+        if (item == 3) {
             exitPause(5);
         }
         break;
     case 8:
     default:
-        if (i == 2) {
+        if (item == 2) {
             changeTrack();
-        } else if (i == 3) {
+        } else if (item == 3) {
             exitPause(5);
         }
         break;
@@ -532,12 +532,12 @@ void PauseScreen::resumeRace() {
         getItemMenu().ptr->removeAllNodes();
     }
     RefPtr<Layer> layer = application->getLayer(0);
-    RaceHud* r = raceHud;
+    RaceHud* raceHud_ = raceHud;
     if (topWasShown) {
-        raceHudShowTop(r);
+        raceHudShowTop(raceHud_);
     }
     if (bottomWasShown) {
-        raceHudShowBottom(r);
+        raceHudShowBottom(raceHud_);
     }
     ownsPause = 0;
 }
@@ -557,9 +557,9 @@ void PauseScreen::restartRace() {
     s32 mode = raceSetup->mode;
     if (mode == 1 || mode == 3) {
         if (raceSetup->difficulty == 6) {
-            RaceHud* r = raceHud;
-            raceHudShowTop(r);
-            raceHudShowBottom(r);
+            RaceHud* raceHud_ = raceHud;
+            raceHudShowTop(raceHud_);
+            raceHudShowBottom(raceHud_);
             raceTrackResetWithHud(raceTrack);
         }
         return;
@@ -568,20 +568,20 @@ void PauseScreen::restartRace() {
         raceTrackResetWithHud(raceTrack);
     }
     RefPtr<Layer> layer = application->getLayer(0);
-    RaceHud* r = raceHud;
+    RaceHud* raceHud_ = raceHud;
     if (topWasShown) {
-        raceHudShowTop(r);
+        raceHudShowTop(raceHud_);
     }
     if (bottomWasShown) {
-        raceHudShowBottom(r);
+        raceHudShowBottom(raceHud_);
     }
 }
 
 void PauseScreen::changeTrack() {
     s32 next;
-    RaceSetup* s = raceSetup;
-    s32 mode = s->mode;
-    s32 kind = s->difficulty;
+    RaceSetup* raceSetup_ = raceSetup;
+    s32 mode = raceSetup_->mode;
+    s32 kind = raceSetup_->difficulty;
     switch (mode) {
     case 1:
         next = kind == 6 ? 104 : 100;

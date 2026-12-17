@@ -40,7 +40,7 @@ MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetListTrack(MenuState* self, int trackIndex, s32 v);
+void menuStateSetListTrack(MenuState* self, int trackIndex, s32 track);
 s32 menuStateGetListTrack(MenuState* self, int trackIndex);
 void menuStateSetTrackCount(MenuState* self, int trackCount);
 void menuStateSetTrack(MenuState* self, s32 track);
@@ -51,7 +51,7 @@ void menuStateSetEnvironment(MenuState* self, s32 environment);
 void frontEndCyclePalette(FrontEndScreen* self);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
-Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----
 
@@ -246,30 +246,30 @@ void NetworkGameSetupScreen::applySettings() {
         menuStateSetTrack(state, 1);
         menuStateSetTrackCount(state, 5);
         for (int i = 0; i < 5; i++) {
-            s32 r = application->random.next() & 0x7fff;
+            s32 randomValue = application->random.next() & 0x7fff;
             if (settings->difficulty == 6) {
                 SavedTracks* tracks = savedTracks;
                 s32 n = tracks->savedCount();
                 TrackInfo rec;
-                r %= n;
-                tracks->getInfo(r, &rec);
+                randomValue %= n;
+                tracks->getInfo(randomValue, &rec);
                 if (rec.isValidated()) {
-                    menuStateSetListTrack(state, i, r);
-                    settings->tracks[i] = r;
+                    menuStateSetListTrack(state, i, randomValue);
+                    settings->tracks[i] = randomValue;
                 } else {
                     i--;
                 }
             } else {
-                r %= 5;
+                randomValue %= 5;
                 found = FALSE;
                 for (int j = 0; j < i; j++) {
-                    if (r == menuStateGetListTrack(state, j)) {
+                    if (randomValue == menuStateGetListTrack(state, j)) {
                         found = TRUE;
                     }
                 }
                 if (!found) {
-                    menuStateSetListTrack(state, i, r);
-                    settings->tracks[i] = r;
+                    menuStateSetListTrack(state, i, randomValue);
+                    settings->tracks[i] = randomValue;
                 } else {
                     i--;
                 }
@@ -287,43 +287,43 @@ void NetworkGameSetupScreen::applySettings() {
 // EVIDENCE: makes difficultyChoice ("HotseatDifficultyPrefix"): the difficulties the progression does not lock,
 //   the custom one when a saved track is validated. Was func_021162f4.
 void NetworkGameSetupScreen::makeDifficultyChoice(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    Progression* g = progression;
+    Progression* progression_ = progression;
     choiceDifficultyCount = 0;
     u8 net = networkGame->downloadPlay;
     difficultyChoice = new ChoiceNode(FX32_CONST(128), s_ys[3], FX32_CONST(240), 4, 6, 0, FX32_CONST(128));
     difficultyChoice->setLabelByName("HotseatDifficultyPrefix");
-    if (!isDifficultyLocked(g, 1, 0)) {
+    if (!isDifficultyLocked(progression_, 1, 0)) {
         difficultyChoice->addChoiceByName("HotseatDifficultyPractice");
         choiceDifficulties[choiceDifficultyCount++] = 0;
     }
-    if (!isDifficultyLocked(g, 1, 1)) {
+    if (!isDifficultyLocked(progression_, 1, 1)) {
         difficultyChoice->addChoiceByName("HotseatDifficultyEasy");
         choiceDifficulties[choiceDifficultyCount++] = 1;
     }
     if (net == 0) {
-        if (!isDifficultyLocked(g, 1, 2)) {
+        if (!isDifficultyLocked(progression_, 1, 2)) {
             difficultyChoice->addChoiceByName("HotseatDifficultyMedium");
             choiceDifficulties[choiceDifficultyCount++] = 2;
         }
-        if (!isDifficultyLocked(g, 1, 3)) {
+        if (!isDifficultyLocked(progression_, 1, 3)) {
             difficultyChoice->addChoiceByName("HotseatDifficultyHard");
             choiceDifficulties[choiceDifficultyCount++] = 3;
         }
-        if (!isDifficultyLocked(g, 1, 4)) {
+        if (!isDifficultyLocked(progression_, 1, 4)) {
             difficultyChoice->addChoiceByName("HotseatDifficultyExpert");
             choiceDifficulties[choiceDifficultyCount++] = 4;
         }
-        if (!isDifficultyLocked(g, 1, 5)) {
+        if (!isDifficultyLocked(progression_, 1, 5)) {
             difficultyChoice->addChoiceByName("HotseatDifficultyInsane");
             choiceDifficulties[choiceDifficultyCount++] = 5;
         }
         BOOL found;
-        SavedTracks* t = savedTracks;
-        s32 n = t->savedCount();
+        SavedTracks* savedTracks_ = savedTracks;
+        s32 n = savedTracks_->savedCount();
         found = FALSE;
         for (int i = 0; i < n; i++) {
             TrackInfo rec;
-            t->getInfo(i, &rec);
+            savedTracks_->getInfo(i, &rec);
             if (rec.isValidated()) {
                 found = TRUE;
                 break;

@@ -70,8 +70,8 @@ u8 ShopLocks::getTrackLock(u32 trackIndex) {
     return trackLocks[trackIndex];
 }
 
-void ShopLocks::setTrackLock(u32 trackIndex, u8 v) {
-    trackLocks[trackIndex] = v;
+void ShopLocks::setTrackLock(u32 trackIndex, u8 locked) {
+    trackLocks[trackIndex] = locked;
     dirty = 1;
 }
 
@@ -79,8 +79,8 @@ u8 ShopLocks::getSkinLock(u32 skinIndex) {
     return skinLocks[skinIndex];
 }
 
-void ShopLocks::setSkinLock(u32 skinIndex, u8 v) {
-    skinLocks[skinIndex] = v;
+void ShopLocks::setSkinLock(u32 skinIndex, u8 locked) {
+    skinLocks[skinIndex] = locked;
     dirty = 1;
 }
 

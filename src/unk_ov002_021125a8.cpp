@@ -83,7 +83,7 @@ extern "C" {
 // NOTE: .bss, never set in the decompiled code; Gearbox::update counts unk_5C down by frameTime only while it is set.
 u8 data_ov002_0212e594;
 
-s32 gearboxGetBrake(Gearbox* self, s32 v);
+s32 gearboxGetBrake(Gearbox* self, s32 drive);
 fx32 gearboxGetTorque(Gearbox* self, fx32 rpm);
 void gearboxSetGear(Gearbox* self, s32 gear);
 void gearboxSetGears(Gearbox* self, const CarParams* car);
@@ -121,19 +121,19 @@ void Gearbox::setParams(const CarParams* car) {
     gearboxSetGears(this, car);
 }
 
-static inline void Unk_020a58ac_308_setGear(GearboxGear* g, int i, fx32 speed, fx32 time, fx32 prev,
+static inline void Unk_020a58ac_308_setGear(GearboxGear* gear, int i, fx32 speed, fx32 time, fx32 prev,
                                             fx32 rpm) {
-    g->ratio = Unk_020a58ac_308_div(speed, rpm >> 10);
-    g->startRpm = 0;
+    gear->ratio = Unk_020a58ac_308_div(speed, rpm >> 10);
+    gear->startRpm = 0;
     if (prev > 0) {
-        g->startRpm = Unk_020a58ac_308_div(prev, g->ratio) << 10;
+        gear->startRpm = Unk_020a58ac_308_div(prev, gear->ratio) << 10;
     }
-    fx32 f = Unk_020a58ac_308_div(rpm - g->startRpm, rpm);
-    g->torque = FX_Mul(speed, g->ratio);
-    g->torque = FX_Mul(g->torque, f);
-    g->torque = Unk_020a58ac_308_div(g->torque, time);
+    fx32 f = Unk_020a58ac_308_div(rpm - gear->startRpm, rpm);
+    gear->torque = FX_Mul(speed, gear->ratio);
+    gear->torque = FX_Mul(gear->torque, f);
+    gear->torque = Unk_020a58ac_308_div(gear->torque, time);
     if (i > 0) {
-        g->downshiftRpm = g->startRpm - FX32_CONST(500);
+        gear->downshiftRpm = gear->startRpm - FX32_CONST(500);
     }
 }
 
@@ -173,19 +173,19 @@ void Gearbox::reset() {
 //   from the gear, and shifts up above rpmAutoUpshift and down below the gear's downshiftRpm. Was func_021127e0.
 void Gearbox::update(fx32 speed_, fx32 drive, fx32 upY) {
     speed = speed_;
-    fx32 t;
+    fx32 throttle_;
     if (automatic) {
         if (drive >= 0 && gear > 0) {
-            t = drive;
+            throttle_ = drive;
         } else if (drive <= 0 && gear < 0) {
-            t = -drive;
+            throttle_ = -drive;
         } else {
-            t = 0;
+            throttle_ = 0;
         }
     } else {
-        t = drive < 0 ? 0 : drive;
+        throttle_ = drive < 0 ? 0 : drive;
     }
-    throttle = t;
+    throttle = throttle_;
     if (shiftDelay > 0) {
         throttle = 0;
         shiftDelay -= frameTime;
@@ -194,7 +194,7 @@ void Gearbox::update(fx32 speed_, fx32 drive, fx32 upY) {
         }
     }
     brake = gearboxGetBrake(this, drive);
-    s32 g0 = gear;
+    s32 prevGear = gear;
     if (automatic) {
         if (upY < 0) {
             upY = -upY;
@@ -207,7 +207,7 @@ void Gearbox::update(fx32 speed_, fx32 drive, fx32 upY) {
         if (sp < lim && brake > 0) {
             reverseHoldTime += frameTime;
             if (reverseHoldTime > 205) {
-                if (g0 == -1) {
+                if (prevGear == -1) {
                     gearboxSetGear(this, 1);
                 } else {
                     gearboxSetGear(this, -1);
@@ -304,32 +304,32 @@ s32 Gearbox::getTopSpeed() {
     return FX_Mul(rpmMax >> 10, gears[gears.size() - 1].ratio);
 }
 
-// EVIDENCE: the part of the drive v that opposes the motion (or the gear's direction): the brake that
+// EVIDENCE: the part of the drive that opposes the motion (or the gear's direction): the brake that
 //   CarPhysics::getForwardFriction scales brakeFriction by. Was func_ov002_021125a8.
-s32 gearboxGetBrake(Gearbox* self, s32 v) {
+s32 gearboxGetBrake(Gearbox* self, s32 drive) {
     if (self->automatic) {
         if (self->gear > 0) {
-            if (self->speed >= 0 && v < 0) {
-                return -v;
+            if (self->speed >= 0 && drive < 0) {
+                return -drive;
             }
-            if (self->speed <= 0 && v > 0) {
-                return v;
+            if (self->speed <= 0 && drive > 0) {
+                return drive;
             }
-            if (self->speed <= 0 && v < 0) {
-                return -v;
+            if (self->speed <= 0 && drive < 0) {
+                return -drive;
             }
         } else {
-            if (self->speed >= 0 && v > 0) {
-                return v;
+            if (self->speed >= 0 && drive > 0) {
+                return drive;
             }
-            if (self->speed >= 0 && v < 0) {
-                return -v;
+            if (self->speed >= 0 && drive < 0) {
+                return -drive;
             }
-            if (self->speed <= 0 && v > 0) {
-                return v;
+            if (self->speed <= 0 && drive > 0) {
+                return drive;
             }
         }
         return 0;
     }
-    return v > 0 ? 0 : -v;
+    return drive > 0 ? 0 : -drive;
 }

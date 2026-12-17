@@ -161,8 +161,8 @@ BOOL NNS_SndWaveOutIsPlaying(NNSSndWaveOutHandle handle);
 
 // Seconds (fx32) to frames: * 60, rounded.
 // EVIDENCE: see the line above; the fades' frame counts. Was Unk_02060e30_frames.
-static inline int secondsToFrames(fx32 t) {
-    return FX_Whole(FX_MulInline(t, FX32_CONST(60)));
+static inline int secondsToFrames(fx32 seconds) {
+    return FX_Whole(FX_MulInline(seconds, FX32_CONST(60)));
 }
 
 // ---- the play slots ----

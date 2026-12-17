@@ -29,7 +29,7 @@ struct OwnerInfoBase {
     virtual u8* getNicknameChars() = 0;
     virtual void getDate(u32* year, u32* month, u32* day) = 0;
     virtual void getTime(u32* hour, u32* minute, u32* second) = 0;
-    virtual void toUpperCase(u8* s) = 0;  // upper-cases s in place
+    virtual void toUpperCase(u8* str) = 0;  // upper-cases s in place
 };
 extern OwnerInfoBase* ownerInfo;
 

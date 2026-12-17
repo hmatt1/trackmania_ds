@@ -54,8 +54,8 @@ static inline int Unk_radToIdx(fx32 rad) {
 // EVIDENCE: when any of debugDraw's lists has entries, sets the camera and the geometry engine's state and draws the
 //   four lists (drawDebugLines .. drawDebugTriangles). Was func_020696e8.
 extern "C" void drawDebugShapes(void) {
-    DebugDraw* d = getDebugDraw();
-    if (d->ellipses.size() != 0 || d->lines.size() != 0 || d->boxes.size() != 0 || d->triangles.size() != 0) {
+    DebugDraw* debugDraw = getDebugDraw();
+    if (debugDraw->ellipses.size() != 0 || debugDraw->lines.size() != 0 || debugDraw->boxes.size() != 0 || debugDraw->triangles.size() != 0) {
         if (graphicsManagerObject->currentCamera != 0) {
             graphicsManagerObject->setupCamera((Camera*)graphicsManagerObject->currentCamera, 0);
         }
@@ -73,12 +73,12 @@ extern "C" void drawDebugShapes(void) {
         NNS_G3dGlbFlushP();
         NNS_G3dGeFlushBuffer();
         drawDebugLines();
-        d = getDebugDraw();
-        std::vector<DebugEllipse>& v = d->ellipses;
-        u32 n = v.size();
+        debugDraw = getDebugDraw();
+        std::vector<DebugEllipse>& ellipses = debugDraw->ellipses;
+        u32 n = ellipses.size();
         for (u32 i = 0; i < n; i++) {
-            DebugEllipse& e = v[i];
-            drawDebugEllipse((const VecFx32*)&e.center, (const VecFx32*)&e.axisA, (const VecFx32*)&e.axisB, &e.color);
+            DebugEllipse& ellipse = ellipses[i];
+            drawDebugEllipse((const VecFx32*)&ellipse.center, (const VecFx32*)&ellipse.axisA, (const VecFx32*)&ellipse.axisB, &ellipse.color);
         }
         drawDebugBoxes();
         drawDebugTriangles();
@@ -88,22 +88,22 @@ extern "C" void drawDebugShapes(void) {
 // EVIDENCE: debugDraw's lines, each a degenerate triangle from `from` to `to`. Was func_02069528.
 void drawDebugLines(void) {
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 31, 0);
-    DebugDraw* d = getDebugDraw();
-    std::vector<DebugLine>& v = d->lines;
-    u32 n = v.size();
+    DebugDraw* debugDraw = getDebugDraw();
+    std::vector<DebugLine>& lines = debugDraw->lines;
+    u32 n = lines.size();
     for (u32 i = 0; i < n; i++) {
-        DebugLine* e = &v[i];
+        DebugLine* line = &lines[i];
         fx32 dx, dy, dz;
-        dz = e->to.z - e->from.z;
-        dy = e->to.y - e->from.y;
-        dx = e->to.x - e->from.x;
+        dz = line->to.z - line->from.z;
+        dy = line->to.y - line->from.y;
+        dx = line->to.x - line->from.x;
         fx32 m = Unk_max(Unk_abs(dx), Unk_abs(dy));
         m = Unk_max(m, Unk_abs(dz));
         if (m != 0) {
-            GXRgb rgb = Unk_rgb(e->color);
+            GXRgb rgb = Unk_rgb(line->color);
             G3_MaterialColorDiffAmb(rgb, rgb, TRUE);
             G3_PushMtx();
-            G3_Translate(e->from.x, e->from.y, e->from.z);
+            G3_Translate(line->from.x, line->from.y, line->from.z);
             G3_Scale(m, m, m);
             fx64c inv = FX_InvFx64c(m);
             G3_Begin(GX_BEGIN_TRIANGLES);
@@ -179,19 +179,19 @@ void drawDebugEllipse(const VecFx32* center, const VecFx32* axisA, const VecFx32
 // EVIDENCE: the unit box's edges (16 lines) through each box's matrix. Was func_02068e0c.
 void drawDebugBoxes(void) {
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 31, 0);
-    DebugDraw* d = getDebugDraw();
-    std::vector<DebugBox>& v = d->boxes;
-    u32 n = v.size();
+    DebugDraw* debugDraw = getDebugDraw();
+    std::vector<DebugBox>& boxes = debugDraw->boxes;
+    u32 n = boxes.size();
     // REVISIT: the ROM tests i < n twice before the first round (cmp, bhi; cmp, bhi); only this outer test with i
     // already 0 gives it. The original may have had another loop shape or a macro here.
     u32 i = 0;
     if (i < n) {
     for (; i < n; i++) {
-        DebugBox& e = v[i];
-        GXRgb rgb = Unk_rgb(e.color);
+        DebugBox& box = boxes[i];
+        GXRgb rgb = Unk_rgb(box.color);
         G3_MaterialColorDiffAmb(rgb, rgb, TRUE);
         G3_PushMtx();
-        G3_MultMtx43(&e.matrix.mtx);
+        G3_MultMtx43(&box.matrix.mtx);
         G3_Begin(GX_BEGIN_TRIANGLES);
         UNK_LINE(H, H, H, H, -H, H);
         UNK_LINE(H, H, H, H, H, -H);
@@ -220,19 +220,19 @@ void drawDebugBoxes(void) {
 
 // EVIDENCE: debugDraw's triangles, filled, with the colour's alpha. Was func_02068b48.
 void drawDebugTriangles(void) {
-    DebugDraw* d = getDebugDraw();
-    std::vector<DebugTriangle>& v = d->triangles;
-    u32 n = v.size();
+    DebugDraw* debugDraw = getDebugDraw();
+    std::vector<DebugTriangle>& triangles = debugDraw->triangles;
+    u32 n = triangles.size();
     for (u32 i = 0; i < n; i++) {
-        DebugTriangle& e = v[i];
-        G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 62, (u8)(e.color.a * 31 >> FX32_SHIFT), 0);
-        GXRgb rgb = Unk_rgb(e.color);
+        DebugTriangle& triangle = triangles[i];
+        G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 62, (u8)(triangle.color.a * 31 >> FX32_SHIFT), 0);
+        GXRgb rgb = Unk_rgb(triangle.color);
         G3_MaterialColorDiffAmb(rgb, rgb, TRUE);
         G3_PushMtx();
-        G3_Translate(e.a.x, e.a.y, e.a.z);
-        PvsVector a(e.b.x - e.a.x, e.b.y - e.a.y, e.b.z - e.a.z);
-        PvsVector b(e.c.x - e.a.x, e.c.y - e.a.y, e.c.z - e.a.z);
-        PvsVector c(e.c.x - e.b.x, e.c.y - e.b.y, e.c.z - e.b.z);
+        G3_Translate(triangle.a.x, triangle.a.y, triangle.a.z);
+        PvsVector a(triangle.b.x - triangle.a.x, triangle.b.y - triangle.a.y, triangle.b.z - triangle.a.z);
+        PvsVector b(triangle.c.x - triangle.a.x, triangle.c.y - triangle.a.y, triangle.c.z - triangle.a.z);
+        PvsVector c(triangle.c.x - triangle.b.x, triangle.c.y - triangle.b.y, triangle.c.z - triangle.b.z);
         fx32 s = Unk_max(VEC_Mag(&a), VEC_Mag(&b));
         s = Unk_max(s, VEC_Mag(&c));
         s = FX_Div(s, 0x7fd7);

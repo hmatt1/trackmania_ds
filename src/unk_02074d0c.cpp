@@ -40,7 +40,7 @@ struct TrackObjectHandlers {
     void remove(const char* name);
     // EVIDENCE: keeps v under name, deleting the handler it replaces; overlay 2 adds each handler with it. Was
     //   func_02074d58.
-    void add(const char* name, TrackObjectHandler* v);
+    void add(const char* name, TrackObjectHandler* handler);
 };
 
 // Stand-in (nothing calls it; the link drops it and the vector code it asks for): the object's string pool starts
@@ -72,9 +72,9 @@ TrackObjectHandlers::~TrackObjectHandlers() {
     }
 }
 
-void TrackObjectHandlers::add(const char* name, TrackObjectHandler* v) {
+void TrackObjectHandlers::add(const char* name, TrackObjectHandler* handler) {
     remove(name);
-    handlers[name] = v;
+    handlers[name] = handler;
 }
 
 void TrackObjectHandlers::remove(const char* name) {

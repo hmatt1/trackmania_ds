@@ -98,13 +98,13 @@ struct SavedTrackScreen : MenuScreen {
         cancelled = 1;
         return 1;
     }
-    virtual void onOtherResult(s32 r);
+    virtual void onOtherResult(s32 result);
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
     virtual void onItemsMade();
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void showItemDetails(u32 i);
+    virtual void showItemDetails(u32 menuItemIndex);
     // EVIDENCE: blankSlotEntry: the entry the blank slot item stands for (onItemChosen's chosenEntry; SaveTrackScreen:
     //   savedCount(), the next free one). Was vf29.
     virtual s32 blankSlotEntry() { return 0; }

@@ -35,7 +35,7 @@ typedef NameId<SoundNames> Unk_ov002_02119484_Name;
 struct WorldSoundsBase {
     virtual void vf0();
     virtual void vf1();
-    virtual void setListener(const MtxFx43* m);
+    virtual void setListener(const MtxFx43* matrix);
     virtual void setListenerFromCamera(const MtxFx43* cameraMatrix);
     virtual void playAtXyz();
     virtual void playAtMatrix();
@@ -134,10 +134,10 @@ struct FxVec3 : VecFx32 {
         y = y_;
         z = z_;
     }
-    FxVec3(const FxVec3& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
+    FxVec3(const FxVec3& other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
     }
     FxVec3& operator=(const FxVec3& o) {
         x = o.x;
@@ -145,8 +145,8 @@ struct FxVec3 : VecFx32 {
         z = o.z;
         return *this;
     }
-    fx32 dot(const VecFx32& o) const {
-        return FX32_CAST(((s64)x * o.x + (s64)y * o.y + (s64)z * o.z + 0x800LL) >> FX32_SHIFT);
+    fx32 dot(const VecFx32& other) const {
+        return FX32_CAST(((s64)x * other.x + (s64)y * other.y + (s64)z * other.z + 0x800LL) >> FX32_SHIFT);
     }
     FxVec3& normalize() {
         if (x == 0 && y == 0 && z == 0) {
@@ -312,7 +312,7 @@ void carAudioPlay(Self* self, const VecFx32* pos, Voice* voice, u8 loop);
 void carAudioUpdateCar(Self* self, u32 carIndex);
 void carAudioUpdateEngine(Self* self, PlayerView* player, EngineSound* engine);
 void carAudioUpdateRpm(Self* self, PlayerView* player, BOOL own, Car* car);
-void carAudioUpdateSkids(Self* self, BOOL a, BOOL b, BOOL c);
+void carAudioUpdateSkids(Self* self, BOOL sliding, BOOL onTarmac, BOOL offTarmac);
 void carAudioSetRpmFromSpeed(Self* self, u8 rpmFromSpeed);
 void carAudioReset(Self* self);
 void carAudioUpdate(Self* self, const MtxFx43* mtx);
@@ -369,13 +369,13 @@ void carAudioLoadParams(Self* self, EngineSound* engine, Unk_020069b8* name) {
     engine->v[0].name.assign("CAR_IDLE");
     engine->v[1].name.assign("CAR_LOW");
     engine->v[2].name.assign("CAR_MED");
-    for (int g = 0; g < 6; g++) {
+    for (int gearIndex = 0; gearIndex < 6; gearIndex++) {
         for (int i = 0; i < 3; i++) {
-            engine->g[g].r[i].maxVolume = 0;
-            engine->g[g].r[i].startRpm = 0;
-            engine->g[g].r[i].sustainRpm = 0;
-            engine->g[g].r[i].decayRpm = 10000;
-            engine->g[g].r[i].releaseRpm = 10000;
+            engine->g[gearIndex].r[i].maxVolume = 0;
+            engine->g[gearIndex].r[i].startRpm = 0;
+            engine->g[gearIndex].r[i].sustainRpm = 0;
+            engine->g[gearIndex].r[i].decayRpm = 10000;
+            engine->g[gearIndex].r[i].releaseRpm = 10000;
         }
     }
     const CarAudioVehicleView* car = vehicleConfig->getCarParams(*name);
@@ -489,21 +489,21 @@ void carAudioLoad(Self* self) {
     self->cars.resize(std::min(maxCarSounds, (int)players->players.size()));
     name.p = &own->vehicleName;
     for (u32 i = 0; i < self->cars.size(); i++) {
-        Car* e = &self->cars[i];
-        e->playerIndex = -1;
-        e->rpm = 0;
-        e->gear = 0;
-        e->dopplerPitch = 0;
-        e->position.x = 0;
-        e->position.y = 0;
-        e->position.z = 0;
-        e->sounds.smoothedSpeed = 0;
-        e->sounds.idling = 1;
-        e->sounds.revVolume = 0;
-        e->sounds.unk_4C = 0;
-        e->sounds.setNames("CAR_IDLE", "CAR_MED");
+        Car* car = &self->cars[i];
+        car->playerIndex = -1;
+        car->rpm = 0;
+        car->gear = 0;
+        car->dopplerPitch = 0;
+        car->position.x = 0;
+        car->position.y = 0;
+        car->position.z = 0;
+        car->sounds.smoothedSpeed = 0;
+        car->sounds.idling = 1;
+        car->sounds.revVolume = 0;
+        car->sounds.unk_4C = 0;
+        car->sounds.setNames("CAR_IDLE", "CAR_MED");
         if (i != self->cars.size() - 1) {
-            carAudioPlay(self, &e->position, &e->sounds.v[0], TRUE);
+            carAudioPlay(self, &car->position, &car->sounds.v[0], TRUE);
         }
     }
     self->playerCar = &self->cars[self->cars.size() - 1];
@@ -532,9 +532,9 @@ void carAudioLoad(Self* self) {
 //   func_ov002_021188bc.
 void carAudioUnload(Self* self) {
     for (u32 k = 0; k < self->cars.size(); k++) {
-        Car& c = self->cars[k];
+        Car& car = self->cars[k];
         for (u32 i = 0; i < 2; i++) {
-            c.sounds.v[i].stop();
+            car.sounds.v[i].stop();
         }
     }
     self->cars.clear();
@@ -583,86 +583,86 @@ void carAudioUpdate(Self* self, const MtxFx43* mtx) {
     std::pair<fx64, int> dist[8];
     u32 n = players->players.size();
     for (u32 i = 0; i < n; i++) {
-        const VecFx32& p = POS(*getPlayerCarMatrix(players->players[i]));
-        FxVec3 d(p.x - self->listener.x, p.y - self->listener.y, p.z - self->listener.z);
+        const VecFx32& carPos = POS(*getPlayerCarMatrix(players->players[i]));
+        FxVec3 toCar(carPos.x - self->listener.x, carPos.y - self->listener.y, carPos.z - self->listener.z);
         fx64 sum = 0;
-        sum += ((fx64)d.x * d.x + 0x800LL) >> FX32_SHIFT;
-        sum += ((fx64)d.y * d.y + 0x800LL) >> FX32_SHIFT;
-        sum += ((fx64)d.z * d.z + 0x800LL) >> FX32_SHIFT;
+        sum += ((fx64)toCar.x * toCar.x + 0x800LL) >> FX32_SHIFT;
+        sum += ((fx64)toCar.y * toCar.y + 0x800LL) >> FX32_SHIFT;
+        sum += ((fx64)toCar.z * toCar.z + 0x800LL) >> FX32_SHIFT;
         dist[i] = std::make_pair(sum, (int)i);
     }
     std::sort(dist, dist + n);
     int last = n - 1;
     int max = std::min(maxOtherCarSounds, last);
     u32 count = 0;
-    Car* e = &self->cars[0];
+    Car* nextCar = &self->cars[0];
     for (u32 i = 0; i < n; i++) {
         u32 idx = dist[i].second;
         if (ownIndex != idx && players->players[idx]->active) {
-            (e++)->playerIndex = idx;
+            (nextCar++)->playerIndex = idx;
             count++;
         }
-        if (e == &self->cars[0] + max) {
+        if (nextCar == &self->cars[0] + max) {
             break;
         }
     }
     for (u32 i = 0; i < count; i++) {
-        Car* c = &self->cars[i];
-        const VecFx32& p = POS(*getPlayerCarMatrix(players->players[c->playerIndex]));
-        c->position.x = p.x;
-        c->position.y = p.y;
-        c->position.z = p.z;
+        Car* car = &self->cars[i];
+        const VecFx32& carPos = POS(*getPlayerCarMatrix(players->players[car->playerIndex]));
+        car->position.x = carPos.x;
+        car->position.y = carPos.y;
+        car->position.z = carPos.z;
         carAudioUpdateCar(self, i);
     }
     for (u32 i = count; i < maxOtherCarSounds; i++) {
-        Car* c = &self->cars[i];
-        if (snd->isValid(c->sounds.v[0].h[0])) {
-            c->sounds.v[1].stop();
+        Car* car = &self->cars[i];
+        if (snd->isValid(car->sounds.v[0].h[0])) {
+            car->sounds.v[1].stop();
         }
-        if (snd->isValid(c->sounds.v[1].h[0])) {
-            c->sounds.v[1].stop();
+        if (snd->isValid(car->sounds.v[1].h[0])) {
+            car->sounds.v[1].stop();
         }
     }
-    const MtxFx43* m = getPlayerCarMatrix(own);
-    self->playerCar->position = FxVec3(m->m[3][0] + FX_Mul(m->m[2][0], 0x19a), m->m[3][1] + FX_Mul(m->m[2][1], 0x19a),
-                                            m->m[3][2] + FX_Mul(m->m[2][2], 0x19a));
+    const MtxFx43* ownMatrix = getPlayerCarMatrix(own);
+    self->playerCar->position = FxVec3(ownMatrix->m[3][0] + FX_Mul(ownMatrix->m[2][0], 0x19a), ownMatrix->m[3][1] + FX_Mul(ownMatrix->m[2][1], 0x19a),
+                                            ownMatrix->m[3][2] + FX_Mul(ownMatrix->m[2][2], 0x19a));
     carAudioUpdateEngine(self, own, &self->engine);
     for (int i = 0; i < 2; i++) {
-        Car* c = self->playerCar;
-        WorldSoundsBase* s = worldSounds;
+        Car* car = self->playerCar;
+        WorldSoundsBase* worldSounds_ = worldSounds;
         for (int j = 0; j < 2; j++) {
-            if (s->isValid(self->skids[i].h[j])) {
+            if (worldSounds_->isValid(self->skids[i].h[j])) {
                 if (self->skids[i].vol >= self->volume) {
-                    s->setVolume(self->skids[i].h[j], self->volume);
+                    worldSounds_->setVolume(self->skids[i].h[j], self->volume);
                 }
-                FxVec3 p(c->position.x + self->skids[i].pos.x, c->position.y + self->skids[i].pos.y, c->position.z + self->skids[i].pos.z);
-                s->setPosition(self->skids[i].h[j], &p);
+                FxVec3 soundPos(car->position.x + self->skids[i].pos.x, car->position.y + self->skids[i].pos.y, car->position.z + self->skids[i].pos.z);
+                worldSounds_->setPosition(self->skids[i].h[j], &soundPos);
             }
         }
     }
     for (int i = 0; i < 4; i++) {
-        Car* c = self->playerCar;
-        WorldSoundsBase* s = worldSounds;
+        Car* car = self->playerCar;
+        WorldSoundsBase* worldSounds_ = worldSounds;
         for (int j = 0; j < 2; j++) {
-            if (s->isValid(self->collisionVoices[i].h[j])) {
+            if (worldSounds_->isValid(self->collisionVoices[i].h[j])) {
                 if (self->collisionVoices[i].vol >= self->volume) {
-                    s->setVolume(self->collisionVoices[i].h[j], self->volume);
+                    worldSounds_->setVolume(self->collisionVoices[i].h[j], self->volume);
                 }
-                FxVec3 p(c->position.x + self->collisionVoices[i].pos.x, c->position.y + self->collisionVoices[i].pos.y, c->position.z + self->collisionVoices[i].pos.z);
-                s->setPosition(self->collisionVoices[i].h[j], &p);
+                FxVec3 soundPos(car->position.x + self->collisionVoices[i].pos.x, car->position.y + self->collisionVoices[i].pos.y, car->position.z + self->collisionVoices[i].pos.z);
+                worldSounds_->setPosition(self->collisionVoices[i].h[j], &soundPos);
             }
         }
     }
     {
-        Car* c = self->playerCar;
-        WorldSoundsBase* s = worldSounds;
+        Car* car = self->playerCar;
+        WorldSoundsBase* worldSounds_ = worldSounds;
         for (int j = 0; j < 2; j++) {
-            if (s->isValid(self->hornVoice.h[j])) {
+            if (worldSounds_->isValid(self->hornVoice.h[j])) {
                 if (self->hornVoice.vol >= self->volume) {
-                    s->setVolume(self->hornVoice.h[j], self->volume);
+                    worldSounds_->setVolume(self->hornVoice.h[j], self->volume);
                 }
-                FxVec3 p(c->position.x + self->hornVoice.pos.x, c->position.y + self->hornVoice.pos.y, c->position.z + self->hornVoice.pos.z);
-                s->setPosition(self->hornVoice.h[j], &p);
+                FxVec3 soundPos(car->position.x + self->hornVoice.pos.x, car->position.y + self->hornVoice.pos.y, car->position.z + self->hornVoice.pos.z);
+                worldSounds_->setPosition(self->hornVoice.h[j], &soundPos);
             }
         }
     }
@@ -681,20 +681,20 @@ void carAudioReset(Self* self) {
     self->maxDistance = 100;
     self->unk_314 = -1;
     for (u32 i = 0; i < self->cars.size(); i++) {
-        Car* e = &self->cars[i];
-        e->playerIndex = -1;
-        e->rpm = 0;
-        e->gear = 0;
-        e->dopplerPitch = 0;
-        e->position.x = 0;
-        e->position.y = 0;
-        e->position.z = 0;
-        e->sounds.smoothedSpeed = 0;
-        e->sounds.idling = 1;
-        e->sounds.revVolume = 0;
-        e->sounds.unk_4C = 0;
+        Car* car = &self->cars[i];
+        car->playerIndex = -1;
+        car->rpm = 0;
+        car->gear = 0;
+        car->dopplerPitch = 0;
+        car->position.x = 0;
+        car->position.y = 0;
+        car->position.z = 0;
+        car->sounds.smoothedSpeed = 0;
+        car->sounds.idling = 1;
+        car->sounds.revVolume = 0;
+        car->sounds.unk_4C = 0;
         if (i != self->cars.size() - 1) {
-            carAudioPlay(self, &e->position, &e->sounds.v[0], TRUE);
+            carAudioPlay(self, &car->position, &car->sounds.v[0], TRUE);
         }
     }
     self->playerCar->playerIndex = playerManagerGetLocalPlayer(playerManager)->index;
@@ -713,10 +713,10 @@ static inline WorldSoundsBase* worldSoundsGetInstance() {
 
 // EVIDENCE: LocalPlayer::update passes whether the car slides on the ground and its wheels' surfaces; it fades
 //   skids[0] (tarmac) and skids[1] (dirt) in or out. Was func_ov002_02117d08.
-void carAudioUpdateSkids(Self* self, BOOL a, BOOL b, BOOL c) {
+void carAudioUpdateSkids(Self* self, BOOL sliding, BOOL onTarmac, BOOL offTarmac) {
     WorldSoundsBase* snd = worldSoundsGetInstance();
-    if (a) {
-        if (b) {
+    if (sliding) {
+        if (onTarmac) {
             self->skids[0].vol += 18;
             if (self->skids[0].vol > self->volume) {
                 self->skids[0].vol = self->volume;
@@ -728,7 +728,7 @@ void carAudioUpdateSkids(Self* self, BOOL a, BOOL b, BOOL c) {
                 snd->setVolume(self->skids[0].h[0], self->skids[0].vol);
             }
         }
-        if (c) {
+        if (offTarmac) {
             self->skids[1].vol += 18;
             if (self->skids[1].vol > self->volume >> 2) {
                 self->skids[1].vol = self->volume >> 2;
@@ -741,7 +741,7 @@ void carAudioUpdateSkids(Self* self, BOOL a, BOOL b, BOOL c) {
             }
         }
     }
-    if (!a || !b) {
+    if (!sliding || !onTarmac) {
         if (snd->isValid(self->skids[0].h[0])) {
             self->skids[0].vol -= 18;
             if (self->skids[0].vol <= 0) {
@@ -752,7 +752,7 @@ void carAudioUpdateSkids(Self* self, BOOL a, BOOL b, BOOL c) {
             }
         }
     }
-    if (!a || !c) {
+    if (!sliding || !offTarmac) {
         if (snd->isValid(self->skids[1].h[0])) {
             self->skids[1].vol -= 18;
             if (self->skids[1].vol <= 0) {
@@ -820,15 +820,15 @@ void carAudioUpdateEngine(Self* self, PlayerView* player, EngineSound* engine) {
     }
     carAudioUpdateRpm(self, player, self->rpmFromSpeed == 0, car);
     s32 gear = engine->reverseGear;
-    s32 g = car->gear;
-    if (g >= 0) {
-        if (g > 0) {
-            g--;
+    s32 carGear = car->gear;
+    if (carGear >= 0) {
+        if (carGear > 0) {
+            carGear--;
         }
-        if (g >= 6) {
-            g = 5;
+        if (carGear >= 6) {
+            carGear = 5;
         }
-        gear = g;
+        gear = carGear;
     }
     rpm = engine->maxRpm;
     if (car->rpm <= rpm) {
@@ -871,14 +871,14 @@ void carAudioUpdateEngine(Self* self, PlayerView* player, EngineSound* engine) {
             }
             snd->setPitch(voice->h[0], voice->vol * 3 + self->playerCar->dopplerPitch);
         }
-        WorldSoundsBase* s2 = worldSounds;
+        WorldSoundsBase* worldSounds_ = worldSounds;
         for (int j = 0; j < 2; j++) {
-            if (s2->isValid(voice->h[j])) {
+            if (worldSounds_->isValid(voice->h[j])) {
                 if (voice->vol >= self->volume) {
-                    s2->setVolume(voice->h[j], self->volume);
+                    worldSounds_->setVolume(voice->h[j], self->volume);
                 }
-                FxVec3 q(car->position.x + voice->pos.x, car->position.y + voice->pos.y, car->position.z + voice->pos.z);
-                s2->setPosition(voice->h[j], &q);
+                FxVec3 soundPos(car->position.x + voice->pos.x, car->position.y + voice->pos.y, car->position.z + voice->pos.z);
+                worldSounds_->setPosition(voice->h[j], &soundPos);
             }
         }
     }
@@ -992,15 +992,15 @@ void carAudioPlayCollision(Self* self, s32 collisionVoiceIndex, const VecFx32* p
     } else if (vol > 254) {
         vol = 254;
     }
-    Voice& c = self->collisionVoices[collisionVoiceIndex];
-    c.vol = vol;
-    if (c.vol > self->volume) {
-        c.vol = self->volume;
+    Voice& collisionVoice = self->collisionVoices[collisionVoiceIndex];
+    collisionVoice.vol = vol;
+    if (collisionVoice.vol > self->volume) {
+        collisionVoice.vol = self->volume;
     }
-    carAudioPlay(self, &self->playerCar->position, &c, FALSE);
-    c.pos.x = position->x;
-    c.pos.y = position->y;
-    c.pos.z = position->z;
+    carAudioPlay(self, &self->playerCar->position, &collisionVoice, FALSE);
+    collisionVoice.pos.x = position->x;
+    collisionVoice.pos.y = position->y;
+    collisionVoice.pos.z = position->z;
     s32 pitch = FX_Mul(k, 600 << FX32_SHIFT) >> FX32_SHIFT;
     if (pitch > 600 << FX32_SHIFT) {
         pitch = 600 << FX32_SHIFT;
@@ -1009,8 +1009,8 @@ void carAudioPlayCollision(Self* self, s32 collisionVoiceIndex, const VecFx32* p
     // the ROM's r9/r7/r8).
     int i = 0;
     do {
-        if (snd->isValid(c.h[i])) {
-            snd->setPitch(c.h[i], pitch);
+        if (snd->isValid(collisionVoice.h[i])) {
+            snd->setPitch(collisionVoice.h[i], pitch);
         }
     } while (++i < 2);
 }
@@ -1019,18 +1019,18 @@ void carAudioPlayCollision(Self* self, s32 collisionVoiceIndex, const VecFx32* p
 //   CarPhysics atBounds and the car moved fast, with carRumbleOnImpact. Was func_ov002_02116f7c.
 void carAudioPlayBoundsHit(Self* self) {
     WorldSoundsBase* snd = worldSounds;
-    Voice& v = self->collisionVoices[0];
-    if (snd->isValid(v.h[0])) {
+    Voice& collisionVoice = self->collisionVoices[0];
+    if (snd->isValid(collisionVoice.h[0])) {
         return;
     }
-    v.vol = 254;
-    if (v.vol > self->volume) {
-        v.vol = self->volume;
+    collisionVoice.vol = 254;
+    if (collisionVoice.vol > self->volume) {
+        collisionVoice.vol = self->volume;
     }
-    carAudioPlay(self, &self->playerCar->position, &v, FALSE);
-    v.pos.x = 0;
-    v.pos.y = 0;
-    v.pos.z = 0;
+    carAudioPlay(self, &self->playerCar->position, &collisionVoice, FALSE);
+    collisionVoice.pos.x = 0;
+    collisionVoice.pos.y = 0;
+    collisionVoice.pos.z = 0;
 }
 
 // EVIDENCE: plays hornVoice (the sound "HORN", src/unk_0203ddb0.cpp) at the player's car unless it is still
@@ -1040,15 +1040,15 @@ void carAudioPlayBoundsHit(Self* self) {
 //   did not call it. The horn sound itself was not listened to.
 void carAudioPlayHorn(Self* self) {
     WorldSoundsBase* snd = worldSounds;
-    Voice& v = self->hornVoice;
-    if (snd->isValid(v.h[0])) {
+    Voice& hornVoice = self->hornVoice;
+    if (snd->isValid(hornVoice.h[0])) {
         return;
     }
-    v.vol = 127;
-    if (v.vol > self->volume) {
-        v.vol = self->volume;
+    hornVoice.vol = 127;
+    if (hornVoice.vol > self->volume) {
+        hornVoice.vol = self->volume;
     }
-    carAudioPlay(self, &self->playerCar->position, &v, FALSE);
+    carAudioPlay(self, &self->playerCar->position, &hornVoice, FALSE);
 }
 
 // EVIDENCE: the volume goes to 127 over frames frames (fadeStep); RaceState (src/unk_020052cc.cpp) calls it. Was
@@ -1096,13 +1096,13 @@ void carAudioStopAll(Self* self) {
 void carAudioUpdateDoppler(Self* self, Car* car) {
     PlayerManagerView* players = playerManager;
     fx32 base = self->unk_0D ? 0 : playerManagerGetLocalPlayer(players)->speed;
-    PlayerView* p = players->players[car->playerIndex];
-    fx32 rel = p->speed - base;
-    const VecFx32& pos = POS(*getPlayerCarMatrix(p));
+    PlayerView* player = players->players[car->playerIndex];
+    fx32 rel = player->speed - base;
+    const VecFx32& pos = POS(*getPlayerCarMatrix(player));
     FxVec3 d(self->listener.x - pos.x, self->listener.y - pos.y, self->listener.z - pos.z);
     d.normalize();
     FxVec3 dir(d);
-    const FxVec3& fwd = *(const FxVec3*)getPlayerCarMatrix(p)->m[2];
+    const FxVec3& fwd = *(const FxVec3*)getPlayerCarMatrix(player)->m[2];
     fx32 v = FX_Mul(rel, fwd.dot(dir));
     fx32 den = 0x157000 - v;
     fx32 q = den == 0 ? 0 : FX_Div(0x157000, den);

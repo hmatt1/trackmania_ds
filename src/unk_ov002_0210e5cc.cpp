@@ -27,7 +27,7 @@
 struct Timer {
     fx32 seconds;  // EVIDENCE: fx32 seconds, moved by frames * frameTime (advanceFrames). Was unk_00.
     u8 countingDown;  // EVIDENCE: set: advanceFrames takes the time off (not below 0), else adds it. Was unk_04.
-    void advanceFrames(u32 a);
+    void advanceFrames(u32 frames);
     // REVISIT: the two shapes of 0x0210e8ac/0x0210e8c4/0x0210eb60 (a store of the value just read); their real form
     // is not known.
     void countDown(fx32 seconds_) {
@@ -75,7 +75,7 @@ struct HudTimer {
     void updateDigits();
     void setTime(s32 seconds);
     void setDashes(int dashes_);
-    void update(s32 v);
+    void update(s32 frames);
     void setShown(u8 show);
     void moveToLayer(const RefPtr<Layer>& layer);
     void removeSprites();
@@ -93,7 +93,7 @@ void hudTimerClearBlinkAndHold(HudTimer* self);
 void hudTimerBlink(HudTimer* self, int blinkFrames);
 void hudTimerResetCells(HudTimer* self);
 void hudTimerResetCellsFor(HudTimer* self, int cellResetFrames);
-Unk_Vec2 hudTimerGetSize(int a);
+Unk_Vec2 hudTimerGetSize(int small);
 void hudTimerReset(HudTimer* self);
 }
 
@@ -145,31 +145,31 @@ void HudTimer::createSprites(const Unk_Vec2& pos, int screen, int b, u8 dashes_,
         font.assign(hudTimerFont40);
     }
     for (int i = 0; i < 8; i++) {
-        RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite();
-        digits[i] = s;
-        s->setCellsName(font);
-        s->setCharsName(font);
-        s->setPaletteName(pal);
-        s->setPos(x, y);
-        s->screen = flag;
+        RefPtr<Visual2dSprite> sprite = new (spritePool) Visual2dSprite();
+        digits[i] = sprite;
+        sprite->setCellsName(font);
+        sprite->setCharsName(font);
+        sprite->setPaletteName(pal);
+        sprite->setPos(x, y);
+        sprite->screen = flag;
         if (i == 2 || i == 5) {
-            s->setCell(separatorCell);
+            sprite->setCell(separatorCell);
             if (smallFont) {
                 x += 0x5000;
             } else {
                 x += 0x8000;
             }
         } else {
-            s->setCell(digitCell);
+            sprite->setCell(digitCell);
             if (smallFont) {
                 x += 0xa000;
             } else {
                 x += 0xf000;
             }
         }
-        s->visible = 1;
+        sprite->visible = 1;
         if (layer) {
-            layer->addVisual(s);
+            layer->addVisual(sprite);
         }
     }
     currentLayer = layer;
@@ -264,8 +264,8 @@ void HudTimer::setShown(u8 show) {
 
 // EVIDENCE: the counter's width and height: (70, 12) small, else (106, 18); TargetPanel and the race HUD centre it
 //   with x = 128 - size.x / 2. Was func_ov002_0210eb0c.
-Unk_Vec2 hudTimerGetSize(int a) {
-    if (a) {
+Unk_Vec2 hudTimerGetSize(int small) {
+    if (small) {
         return Unk_Vec2(0x46000, 0xc000);
     }
     return Unk_Vec2(0x6a000, 0x12000);
@@ -273,11 +273,11 @@ Unk_Vec2 hudTimerGetSize(int a) {
 
 #include <nitro/code32.h>
 
-// EVIDENCE: a frame of v: moves the time on while running, counts the highlight and blinking down, redraws.
+// EVIDENCE: a step of `frames` frames: moves the time on while running, counts the highlight and blinking down, redraws.
 //   Was func_0210e9ac.
-void HudTimer::update(s32 v) {
+void HudTimer::update(s32 frames) {
     if (running) {
-        time.advanceFrames(v);
+        time.advanceFrames(frames);
     }
     if (cellResetFrames > 0) {
         cellResetFrames--;
@@ -363,18 +363,18 @@ void HudTimer::setTime(s32 seconds) {
 
 // EVIDENCE: keeps the time, counts it up (Timer::countUp), no dashes. Was func_ov002_0210e8c4.
 void hudTimerSetCountUp(HudTimer* self) {
-    fx32 t = self->time.seconds;
+    fx32 seconds = self->time.seconds;
     self->time.countUp();
-    self->time.seconds = t;
+    self->time.seconds = seconds;
     self->dashes = 0;
 }
 
 // EVIDENCE: keeps the time, counts it down (unk_04 = 1), shows dashes; raceHudRestart uses it for the start
 //   countdown. Was func_ov002_0210e8ac.
 void hudTimerSetCountDown(HudTimer* self) {
-    fx32 t = self->time.seconds;
+    fx32 seconds = self->time.seconds;
     // REVISIT: volatile keeps the store of the value just read (the ROM has it).
-    *(volatile fx32*)&self->time.seconds = t;
+    *(volatile fx32*)&self->time.seconds = seconds;
     self->time.countingDown = 1;
     self->dashes = 1;
 }

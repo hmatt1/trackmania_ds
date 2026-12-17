@@ -39,7 +39,7 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
                             fx32 width);
 Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 void hudTimerResetCells(HudTimer* self);
 void hudTimerResetCellsFor(HudTimer* self, int cellResetFrames);
 }
@@ -104,8 +104,8 @@ struct HotSeatPanel {
     void showStart(int playerIndex);        // EVIDENCE: "HotSeatStart" with the player's name (each player's turn). Was func_020b58cc.
     void hide();                  // EVIDENCE: raceHudHideBottom. Was func_020b5a10.
     void show();                  // EVIDENCE: raceHudShowBottom. Was func_020b5b00.
-    void setTries(int i, s32 v);      // EVIDENCE: sets tries[i]. Was func_020b5b30.
-    void setTimeUsed(int i, s32 v);   // EVIDENCE: sets timeUsed[i]. Was func_020b5b3c.
+    void setTries(int player, s32 count);      // EVIDENCE: sets tries[i]. Was func_020b5b30.
+    void setTimeUsed(int player, s32 time);   // EVIDENCE: sets timeUsed[i]. Was func_020b5b3c.
     void setBestTime(int playerIndex, s32 time);   // EVIDENCE: sets bestTimes[i] and the row's counter. Was func_020b5b48.
     void showRanking(int sel);    // EVIDENCE: sorts the players by bestTimes into the rows around sel. Was func_020b5b8c.
     void update();                // EVIDENCE: raceHudUpdate; updateBar(selected). Was func_020b5fc4.
@@ -127,14 +127,14 @@ struct HotSeatPanel {
 
 // EVIDENCE: hotSeatPanelText: textTable's text by name ("HotSeatPlayer", "HotSeatStart", ...). Was Unk_020b536c_text.
 static inline const char* hotSeatPanelText(const char* name) {
-    TextTable* t = textTable;
-    return textTableGetText(t, textTableFindId(t, name));
+    TextTable* textTable_ = textTable;
+    return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 // EVIDENCE: hotSeatPlayerName: the profile's hotSeatNames[playerIndex]. Was Unk_020b536c_name.
 static inline const char* hotSeatPlayerName(int playerIndex) {
-    SaveTables* t = saveTables;
-    return ((Profile*)t->tables[t->profile * 3].table)->hotSeatNames[playerIndex];
+    SaveTables* saveTables_ = saveTables;
+    return ((Profile*)saveTables_->tables[saveTables_->profile * 3].table)->hotSeatNames[playerIndex];
 }
 
 // EVIDENCE: divOrZero: FX_Div, 0 when denom is 0. Was Unk_020b536c_div.
@@ -380,12 +380,12 @@ void HotSeatPanel::setBestTime(int playerIndex, s32 time) {
     bestTimes[playerIndex] = time;
 }
 
-void HotSeatPanel::setTimeUsed(int i, s32 v) {
-    timeUsed[i] = v;
+void HotSeatPanel::setTimeUsed(int player, s32 time) {
+    timeUsed[player] = time;
 }
 
-void HotSeatPanel::setTries(int i, s32 v) {
-    tries[i] = v;
+void HotSeatPanel::setTries(int player, s32 count) {
+    tries[player] = count;
 }
 
 void HotSeatPanel::show() {
@@ -431,8 +431,8 @@ void HotSeatPanel::setName(int playerIndex) {
 
 void HotSeatPanel::showStart(int playerIndex) {
     char buf[256];
-    SaveTables* t = saveTables;
-    Profile* rec = (Profile*)t->tables[t->profile * 3].table;
+    SaveTables* saveTables_ = saveTables;
+    Profile* rec = (Profile*)saveTables_->tables[saveTables_->profile * 3].table;
     formatString(buf, sizeof(buf), hotSeatPanelText("HotSeatPlayer"), rec->hotSeatNames[playerIndex]);
     playerText->setText(buf);
     playerTextSmall->setText(buf);
@@ -514,11 +514,11 @@ void HotSeatPanel::updateBar(int playerIndex) {
     barSprites[row]->paletteOffset = playerIndex == selected ? 2 : 0;
     barEndSprites[row]->setCell(f2);
     barEndSprites[row]->visible = lo != 0 && shown ? 1 : 0;
-    Visual2dSprite* a = barSprites[row].ptr;
-    Visual2dSprite* b = barEndSprites[row].ptr;
+    Visual2dSprite* bar = barSprites[row].ptr;
+    Visual2dSprite* barEnd = barEndSprites[row].ptr;
     // REVISIT: the position read and written through pointers to the two words (the ROM's add #44 / ldr [rX, #4]).
-    Unk_Vec2* p = (Unk_Vec2*)&a->x;
-    q = (Unk_Vec2*)&b->x;
+    Unk_Vec2* p = (Unk_Vec2*)&bar->x;
+    q = (Unk_Vec2*)&barEnd->x;
     y = p->y;
     q->x = p->x + (fx32)((hi << 15) + 0.5);
     q->y = y;

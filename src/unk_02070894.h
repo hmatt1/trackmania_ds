@@ -64,9 +64,9 @@ struct Visual2dSprite : Visual {
     // REVISIT: inline setters, from the order of the stores in src/unk_020cdfec.cpp (the values are read before the
     // object is); their real form is not known.
     // EVIDENCE: sets x and y. Was setUnk2C.
-    void setPos(s32 a, s32 b) {
-        x = a;
-        y = b;
+    void setPos(s32 x_, s32 y_) {
+        x = x_;
+        y = y_;
     }
     // EVIDENCE: sets cell and clears animated (a still cell). Was setUnk46.
     void setCell(u16 cell_) {

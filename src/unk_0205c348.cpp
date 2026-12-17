@@ -100,8 +100,8 @@ void func_0205c348_standin(XmlElement* e, int depth) {
         return;
     }
     std::printf(">\n");
-    for (XmlNode* c = e->firstChild; c != 0; c = c->next) {
-        func_0205c348_standin((XmlElement*)c, depth + 1);
+    for (XmlNode* firstChild = e->firstChild; firstChild != 0; firstChild = firstChild->next) {
+        func_0205c348_standin((XmlElement*)firstChild, depth + 1);
     }
     for (i = 0; i < depth; i++) {
         std::printf("\t");
@@ -111,62 +111,62 @@ void func_0205c348_standin(XmlElement* e, int depth) {
     std::printf(">\n");
 }
 
-BOOL XmlReader::readElement(XmlCursor* p, XmlElement* e) {
-    p->skipSpaces();
-    if (!p->accept("<")) {
-        e->name = NameId<XmlNames>("__EmbeddedData");
-        e->attributes.push_back(XmlAttribute());
-        XmlAttribute& a = e->attributes.front();
-        a.name = NameId<XmlNames>("data");
-        a.value = "";
-        p->skipText();
+BOOL XmlReader::readElement(XmlCursor* cursor, XmlElement* element) {
+    cursor->skipSpaces();
+    if (!cursor->accept("<")) {
+        element->name = NameId<XmlNames>("__EmbeddedData");
+        element->attributes.push_back(XmlAttribute());
+        XmlAttribute& attr = element->attributes.front();
+        attr.name = NameId<XmlNames>("data");
+        attr.value = "";
+        cursor->skipText();
         return TRUE;
     }
-    if (!p->readName(buffer, 0x3ff)) {
+    if (!cursor->readName(buffer, 0x3ff)) {
         return FALSE;
     }
-    e->name = NameId<XmlNames>(buffer);
-    while (p->readName(buffer, 0x3ff)) {
-        e->attributes.push_back(XmlAttribute());
-        XmlAttribute& a = e->attributes.back();
-        a.name = NameId<XmlNames>(buffer);
-        if (!p->accept("=")) {
-            e->attributes.resize(e->attributes.size() - 1);
+    element->name = NameId<XmlNames>(buffer);
+    while (cursor->readName(buffer, 0x3ff)) {
+        element->attributes.push_back(XmlAttribute());
+        XmlAttribute& attr = element->attributes.back();
+        attr.name = NameId<XmlNames>(buffer);
+        if (!cursor->accept("=")) {
+            element->attributes.resize(element->attributes.size() - 1);
             return FALSE;
         }
-        if (!p->readQuoted(buffer, 0x3ff)) {
-            e->attributes.resize(e->attributes.size() - 1);
+        if (!cursor->readQuoted(buffer, 0x3ff)) {
+            element->attributes.resize(element->attributes.size() - 1);
             return FALSE;
         }
         unescape(buffer);
-        a.value = buffer;
+        attr.value = buffer;
     }
-    BOOL empty = p->accept("/");
-    if (!p->accept(">")) {
+    BOOL empty = cursor->accept("/");
+    if (!cursor->accept(">")) {
         return FALSE;
     }
     if (empty) {
         return TRUE;
     }
-    while (!p->accept("</")) {
-        XmlElement* c = new XmlElement;
-        p->skipDeclaration();
-        if (!readElement(p, c)) {
-            delete c;
-            c = 0;
+    while (!cursor->accept("</")) {
+        XmlElement* child = new XmlElement;
+        cursor->skipDeclaration();
+        if (!readElement(cursor, child)) {
+            delete child;
+            child = 0;
         }
-        if (c == 0) {
+        if (child == 0) {
             return FALSE;
         }
-        e->insertChild(c, 0);
+        element->insertChild(child, 0);
     }
-    if (!p->readName(buffer, 0x3ff)) {
+    if (!cursor->readName(buffer, 0x3ff)) {
         return FALSE;
     }
-    if (e->name != NameId<XmlNames>(buffer)) {
+    if (element->name != NameId<XmlNames>(buffer)) {
         return FALSE;
     }
-    return p->accept(">");
+    return cursor->accept(">");
 }
 
 void XmlCursor::init(const char* str, int len) {
@@ -214,19 +214,19 @@ BOOL XmlCursor::accept(const char* str) {
 }
 
 BOOL XmlCursor::readName(char* out, int max) {
-    const char* q = pos;
-    if (q >= end || !((*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z') || *q == '_')) {
+    const char* pos_ = pos;
+    if (pos_ >= end || !((*pos_ >= 'a' && *pos_ <= 'z') || (*pos_ >= 'A' && *pos_ <= 'Z') || *pos_ == '_')) {
         return FALSE;
     }
     do {
         if (--max == 0) {
             return FALSE;
         }
-        *out++ = *q++;
-    } while (q < end && ((*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z') || *q == '_' ||
-                            (*q >= '0' && *q <= '9')));
+        *out++ = *pos_++;
+    } while (pos_ < end && ((*pos_ >= 'a' && *pos_ <= 'z') || (*pos_ >= 'A' && *pos_ <= 'Z') || *pos_ == '_' ||
+                            (*pos_ >= '0' && *pos_ <= '9')));
     *out = 0;
-    pos = q;
+    pos = pos_;
     skipSpacesInline();
     return TRUE;
 }

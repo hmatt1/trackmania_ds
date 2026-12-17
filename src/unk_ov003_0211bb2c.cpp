@@ -55,9 +55,9 @@ struct FrontEndEntryState : GameState {
 
 // Takes both of the cross-fader's backgrounds off.
 static inline void Unk_ov003_0211bb2c_clear() {
-    BackgroundFader* f = backgroundFader;
-    removeBackgrounds(f, &f->unk_04[0]);
-    removeBackgrounds(f, &f->unk_04[1]);
+    BackgroundFader* backgroundFader_ = backgroundFader;
+    removeBackgrounds(backgroundFader_, &backgroundFader_->unk_04[0]);
+    removeBackgrounds(backgroundFader_, &backgroundFader_->unk_04[1]);
 }
 
 FrontEndEntryState::FrontEndEntryState() : GameState(1, 1), saveOnReturn(0) {}
@@ -67,20 +67,20 @@ FrontEndEntryState::~FrontEndEntryState() {}
 void FrontEndEntryState::enter(int prevState) {
     if (prevState == 2) {
         saveOnReturn = 0;
-        TextTable* t = textTable;
-        if (!textTableHasConsoleLanguage(t)) {
+        TextTable* textTable_ = textTable;
+        if (!textTableHasConsoleLanguage(textTable_)) {
             stateMachine->setNextState(7);
             return;
         }
-        textTableSetLanguage(t, textTableDefaultLanguage(t));
-        if (t->language != t->loadedLanguage) {
+        textTableSetLanguage(textTable_, textTableDefaultLanguage(textTable_));
+        if (textTable_->language != textTable_->loadedLanguage) {
             switchMode(0, 1, 1);
             return;
         }
         stateMachine->setNextState(0x90);
     } else if (prevState == 7) {
-        TextTable* t = textTable;
-        if (t->language != t->loadedLanguage) {
+        TextTable* textTable_ = textTable;
+        if (textTable_->language != textTable_->loadedLanguage) {
             switchMode(0, 1, 1);
             return;
         }
@@ -94,8 +94,8 @@ void FrontEndEntryState::enter(int prevState) {
         stateMachine->setNextState(0x90);
     } else if (prevState == 0x91) {
         saveOnReturn = 1;
-        TextTable* t = textTable;
-        if (t->language != t->loadedLanguage) {
+        TextTable* textTable_ = textTable;
+        if (textTable_->language != textTable_->loadedLanguage) {
             switchMode(0, 1, 1);
             return;
         }

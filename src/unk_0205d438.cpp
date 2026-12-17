@@ -78,11 +78,11 @@ BOOL SphereShape::containsPoint(const VecFx32* point) {
     return (fx64)x * x + (fx64)y * y + (fx64)z * z <= r * r;
 }
 
-void SphereShape::setMatrix(MtxFx43* m) {
-    CollisionShape::setMatrix(m);
-    center.x = m->_30;
-    center.y = m->_31;
-    center.z = m->_32;
+void SphereShape::setMatrix(MtxFx43* matrix_) {
+    CollisionShape::setMatrix(matrix_);
+    center.x = matrix_->_30;
+    center.y = matrix_->_31;
+    center.z = matrix_->_32;
 }
 
 // ---- the box (vtable 0x020de978) ----
@@ -97,16 +97,16 @@ BOOL BoxShape::containsPoint(const VecFx32* point) {
     return a >= -halfSize.x && a <= halfSize.x && b >= -halfSize.y && b <= halfSize.y && c >= -halfSize.z && c <= halfSize.z;
 }
 
-void BoxShape::setMatrix(MtxFx43* m) {
-    CollisionShape::setMatrix(m);
-    center.x = m->_30;
-    center.y = m->_31;
-    center.z = m->_32;
-    VEC_Set(&axes[0], -m->_00, -m->_01, -m->_02);
-    axes[1].x = m->_10;
-    axes[1].y = m->_11;
-    axes[1].z = m->_12;
-    VEC_Set(&axes[2], -m->_20, -m->_21, -m->_22);
+void BoxShape::setMatrix(MtxFx43* matrix_) {
+    CollisionShape::setMatrix(matrix_);
+    center.x = matrix_->_30;
+    center.y = matrix_->_31;
+    center.z = matrix_->_32;
+    VEC_Set(&axes[0], -matrix_->_00, -matrix_->_01, -matrix_->_02);
+    axes[1].x = matrix_->_10;
+    axes[1].y = matrix_->_11;
+    axes[1].z = matrix_->_12;
+    VEC_Set(&axes[2], -matrix_->_20, -matrix_->_21, -matrix_->_22);
 }
 
 // ---- the plane (vtable 0x020de8b8) ----
@@ -170,10 +170,10 @@ BOOL PlaneShape::intersectSegment(const CollisionSegment* seg, CollisionHit* hit
 
 BOOL TrimeshShape::containsPoint(const VecFx32* point) { return FALSE; }
 
-void TrimeshShape::setMatrix(MtxFx43* m) {
-    MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
+void TrimeshShape::setMatrix(MtxFx43* matrix_) {
+    MI_CpuCopyFast(matrix_, &matrix, sizeof(MtxFx43));
     if (unk_40) {
-        unk_40->setMatrix(m);
+        unk_40->setMatrix(matrix_);
     }
 }
 

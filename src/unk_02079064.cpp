@@ -22,7 +22,7 @@ struct CollideVec {
     fx32 z;
     CollideVec() {}
     CollideVec(fx32 vx, fx32 vy, fx32 vz) : x(vx), y(vy), z(vz) {}
-    CollideVec(const CollideVec& o) : x(o.x), y(o.y), z(o.z) {}
+    CollideVec(const CollideVec& other) : x(other.x), y(other.y), z(other.z) {}
     CollideVec operator-() const { return CollideVec(-x, -y, -z); }
 };
 
@@ -118,15 +118,15 @@ extern "C" BOOL collideSphereTrimesh(CollisionShape* sphere, CollisionShape* tri
     BOOL found;
     u32 i;
     CollisionTriangle* tris;
-    CollisionSphere* s = (CollisionSphere*)&((SphereShape*)sphere)->center;
-    CollisionMesh* m = (CollisionMesh*)((TrimeshPrimitive*)trimesh)->mesh.p.ptr;
-    tris = *(CollisionTriangle**)&m->triangles;
-    CollisionVertex* verts = &*m->vertices.begin();
-    VecFx16* normals = (VecFx16*)&*m->normals.begin();
+    CollisionSphere* sphereGeom = (CollisionSphere*)&((SphereShape*)sphere)->center;
+    CollisionMesh* mesh = (CollisionMesh*)((TrimeshPrimitive*)trimesh)->mesh.p.ptr;
+    tris = *(CollisionTriangle**)&mesh->triangles;
+    CollisionVertex* verts = &*mesh->vertices.begin();
+    VecFx16* normals = (VecFx16*)&*mesh->normals.begin();
     candidateTriangles.clear();
-    m->queryTrianglesInSphere(s, &candidateTriangles);
+    mesh->queryTrianglesInSphere(sphereGeom, &candidateTriangles);
     u32 count = candidateTriangles.size();
-    mats = m->materials.size() != 0 ? &m->triangleSurfaces[0] : 0;
+    mats = mesh->materials.size() != 0 ? &mesh->triangleSurfaces[0] : 0;
     found = FALSE;
     VecFx32 tri[4];
     VecFx32 closest;
@@ -137,12 +137,12 @@ extern "C" BOOL collideSphereTrimesh(CollisionShape* sphere, CollisionShape* tri
         hit.surface = sphere->materials.size() - 1;
     }
     for (i = 0; i < count; ++i) {
-        CollisionTriangle* t = &tris[candidateTriangles[i]];
-        tri[0] = verts[t->v0];
-        tri[1] = verts[t->v1];
-        tri[2] = verts[t->v2];
-        closestPointOnTriangle(&closest, tri, &s->center);
-        if (Unk_020791c0_inSphere(s, &closest)) {
+        CollisionTriangle* triangle = &tris[candidateTriangles[i]];
+        tri[0] = verts[triangle->v0];
+        tri[1] = verts[triangle->v1];
+        tri[2] = verts[triangle->v2];
+        closestPointOnTriangle(&closest, tri, &sphereGeom->center);
+        if (Unk_020791c0_inSphere(sphereGeom, &closest)) {
             if (hits != 0) {
                 hit.depth = 0;
                 hit.point.x = closest.x;

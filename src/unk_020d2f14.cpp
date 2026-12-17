@@ -39,14 +39,14 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
 int compareStrings(const char* a, const char* b);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, int language);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 // REVISIT: the keyboard's functions (0x020b06f4, 0x020b07c0; 0x020cb6e4 makes its node, ARM)
 void keyboardSetLocked(OnScreenKeyboard* self, int keyboardLocked_);
 char keyboardGetChar(OnScreenKeyboard* self, s32 key);
@@ -61,7 +61,7 @@ void messageScreenSetTitleByName(const char* name);
 void messageScreenShowTitle(int showTitle);
 }
 // 0x020cb6e4 (ARM, src/unk_020caeec.cpp) makes the keyboard's node.
-Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* p);
+Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 
 // ---- the unit ----
 
@@ -118,9 +118,9 @@ ShareNameEntryScreen::~ShareNameEntryScreen() {
 }
 
 void ShareNameEntryScreen::enter(int prevState) {
-    GraphicsManagerBase* g = graphicsManager;
-    unk_60 = g->getDisplayMode();
-    g->setDisplayMode(4);
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
+    unk_60 = graphicsManager_->getDisplayMode();
+    graphicsManager_->setDisplayMode(4);
     s32 old = prevScreen;
     FrontEndScreen::enter(prevState);
     returnState = prevState;
@@ -131,7 +131,7 @@ void ShareNameEntryScreen::enter(int prevState) {
 }
 
 void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     copyString((char*)oldName, (char*)nameBuf);
     u32 len = stringLength((char*)nameBuf);
     for (u32 i = len; i < maxChars; i++) {
@@ -150,7 +150,7 @@ void ShareNameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
     keyboard = makeKeyboard(uiSpriteTable, 0);
     keyboard->func_vf6(textTableLanguageArg());
     itemMenu_.ptr->addNode(keyboardNodePtr(keyboard.ptr));
-    nameNode = makeText(m, (char*)nameBuf, shareNameEntryTextPos.x, shareNameEntryTextPos.y, 2, 1, 0, 0xfc000);
+    nameNode = makeText(uiFactory_, (char*)nameBuf, shareNameEntryTextPos.x, shareNameEntryTextPos.y, 2, 1, 0, 0xfc000);
     if (!one) {
         titleMenu_.ptr->addNode(toNodePtr(nameNode.ptr));
     }
@@ -278,9 +278,9 @@ u8 ShareNameEntryScreen::wasNameRejected() {
 // EVIDENCE: TRUE when no saved track (SavedTracks::getInfo) has the name. Was func_020d300c.
 BOOL ShareNameEntryScreen::isNameFree(const char* name) {
     TrackInfo rec;
-    SavedTracks* s = savedTracks;
-    for (int i = 0; i < s->savedCount(); i++) {
-        s->getInfo(i, &rec);
+    SavedTracks* savedTracks_ = savedTracks;
+    for (int i = 0; i < savedTracks_->savedCount(); i++) {
+        savedTracks_->getInfo(i, &rec);
         if (compareStrings(name, rec.trackName) == 0) {
             return FALSE;
         }

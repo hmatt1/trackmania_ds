@@ -13,7 +13,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-u32 stringLength(const char* s);
+u32 stringLength(const char* str);
 int compareStrings(const char* a, const char* b);
 void copyString(char* dst, const char* src);
 // The buffer vf3's texts are read into. Not this file's: the link order puts it in src/unk_02041e40.cpp's .bss
@@ -100,9 +100,9 @@ static char* readSaveText(SaveReader* self) {
         n = 10;
     }
     u32 i = 0;
-    char* d = saveTextBuffer;
+    char* saveTextBuffer_ = saveTextBuffer;
     for (; i < 10; i++) {
-        *d++ = self->readBits(8);
+        *saveTextBuffer_++ = self->readBits(8);
     }
     saveTextBuffer[n] = 0;
     return saveTextBuffer;
@@ -165,11 +165,11 @@ static void writeSaveText(SaveWriter* self, const char* text) {
 
 void Profile::save(SaveWriter* writer) {
     writer->writeByteBits(unk_06, 1);
-    s32 v = language;
-    if (v == -1) {
-        v = 7;
+    s32 language_ = language;
+    if (language_ == -1) {
+        language_ = 7;
     }
-    writer->writeByteBits(v, 3);
+    writer->writeByteBits(language_, 3);
     writer->writeByteBits(rightHanded, 1);
     writer->writeByteBits(unk_0D, 1);
     writer->writeByteBits(unk_0E, 1);

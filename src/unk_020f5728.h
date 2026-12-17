@@ -26,7 +26,7 @@ struct DebugColor {
     DebugColor() : r(FX32_ONE), g(FX32_ONE), b(FX32_ONE), a(FX32_ONE) {}
     // src/unk_0206daa8.cpp's colours.
     DebugColor(fx32 r_, fx32 g_, fx32 b_, fx32 a_) : r(r_), g(g_), b(b_), a(a_) {}
-    DebugColor(const DebugColor& o) : r(o.r), g(o.g), b(o.b), a(o.a) {}
+    DebugColor(const DebugColor& other) : r(other.r), g(other.g), b(other.b), a(other.a) {}
 };
 
 // EVIDENCE: a point in an entry. Was Unk_020f5728_Vec.
@@ -36,7 +36,7 @@ struct DebugPoint {
     fx32 z;
 
     DebugPoint() {}
-    DebugPoint(const DebugPoint& o) : x(o.x), y(o.y), z(o.z) {}
+    DebugPoint(const DebugPoint& other) : x(other.x), y(other.y), z(other.z) {}
     DebugPoint& operator=(const VecFx32& v) {
         x = v.x;
         y = v.y;
@@ -66,7 +66,7 @@ struct DebugMatrix {
     MtxFx43 mtx;  // EVIDENCE: the matrix. Was unk_00.
 
     DebugMatrix() {}
-    DebugMatrix(const DebugMatrix& o) { MI_CpuCopyFast(&o.mtx, &mtx, sizeof(MtxFx43)); }
+    DebugMatrix(const DebugMatrix& other) { MI_CpuCopyFast(&other.mtx, &mtx, sizeof(MtxFx43)); }
     DebugMatrix& operator=(const MtxFx43& m) {
         MI_CpuCopyFast(&m, &mtx, sizeof(MtxFx43));
         return *this;

@@ -29,9 +29,9 @@ BrightnessFade::BrightnessFade() {
     subBrightness = 0x1000;
     subTarget = 0;
     unk_1C = 0;
-    GraphicsManagerBase* g = graphicsManager;
-    g->setBrightness(0x3f, mainBrightness, FALSE);
-    g->setBrightness(0x3f, subBrightness, TRUE);
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
+    graphicsManager_->setBrightness(0x3f, mainBrightness, FALSE);
+    graphicsManager_->setBrightness(0x3f, subBrightness, TRUE);
 }
 
 extern "C" {
@@ -61,12 +61,12 @@ void brightnessFadeUpdate(BrightnessFade* self) {
             }
         }
         if (!self->unk_1C) {
-            GraphicsManagerBase* g = graphicsManager;
+            GraphicsManagerBase* graphicsManager_ = graphicsManager;
             if (self->mainPlanes) {
-                g->setBrightness(self->mainPlanes, self->mainBrightness, FALSE);
+                graphicsManager_->setBrightness(self->mainPlanes, self->mainBrightness, FALSE);
             }
             if (self->subPlanes) {
-                g->setBrightness(self->subPlanes, self->subBrightness, TRUE);
+                graphicsManager_->setBrightness(self->subPlanes, self->subBrightness, TRUE);
             }
         }
     }
@@ -142,9 +142,9 @@ void brightnessFadeSet(BrightnessFade* self, s32 main, s32 sub, u8 mainPlanes, u
     self->mainTarget = main;
     self->subTarget = sub;
     self->fading = 0;
-    GraphicsManagerBase* g = graphicsManager;
-    g->setBrightness(mainPlanes, main, FALSE);
-    g->setBrightness(subPlanes, sub, TRUE);
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
+    graphicsManager_->setBrightness(mainPlanes, main, FALSE);
+    graphicsManager_->setBrightness(subPlanes, sub, TRUE);
 }
 
 }  // extern "C"

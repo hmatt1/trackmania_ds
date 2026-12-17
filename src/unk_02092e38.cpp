@@ -97,7 +97,7 @@ u8 frontEndModeNotifiesHeap = 1;
 struct GameMode {
     u32 index;  // See src/unk_02091efc.cpp. Was unk_04.
 
-    GameMode(u32 n) : index(n) {}
+    GameMode(u32 index_) : index(index_) {}
     virtual void enter() = 0;
     virtual void leave() = 0;
     virtual ~GameMode() {}

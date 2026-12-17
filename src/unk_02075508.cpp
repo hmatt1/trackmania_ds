@@ -52,15 +52,15 @@ static NNSFndArchive hrzArchive;  // EVIDENCE: mountArchive's NNS_FndMountArchiv
 
 // Upper case to lower case and '/' to '\\'.
 // EVIDENCE: what open/exists/getFileSize/createMemoryFile do to a path before using it. Was Unk_02075508_path.
-static inline void normalizePath(char* s) {
-    if (s != 0) {
-        u32 n = strlen(s);
+static inline void normalizePath(char* path) {
+    if (path != 0) {
+        u32 n = strlen(path);
         for (u32 i = 0; i < n; i++) {
-            if (s[i] == '/') {
-                s[i] = '\\';
+            if (path[i] == '/') {
+                path[i] = '\\';
             }
-            if (isupper(s[i])) {
-                s[i] = tolower(s[i]);
+            if (isupper(path[i])) {
+                path[i] = tolower(path[i]);
             }
         }
     }
@@ -231,23 +231,23 @@ void FileSystem::openZip(const char* zip, const char* dat, const char* bin) {
     int h = 0;
     int d = 0;
     if (ok) {
-        dsRawFile f(dat);
-        ok = f.opened;
+        dsRawFile datFile(dat);
+        ok = datFile.opened;
         if (ok) {
             char buf[0x80];
             buf[0] = 0;
-            f.read(buf, 0x80);
+            datFile.read(buf, 0x80);
             sscanf(buf, "%d, %d, %d\n", &w, &h, &d);
             zipIndex = new PackedFileIndex(w, h, d + 2);
-            f.close();
-            dsRawFile g(bin);
-            if (g.opened) {
+            datFile.close();
+            dsRawFile binFile(bin);
+            if (binFile.opened) {
                 PackedFileIndex* x = zipIndex;
-                g.read(&x->root, x->entryByteSize());
-                g.read(zipIndex->getEntries(), w * zipIndex->entryByteSize());
-                g.read(zipIndex->getEntryWords(), h * zipIndex->wordByteSize());
-                g.read(zipIndex->getNames(), d);
-                g.close();
+                binFile.read(&x->root, x->entryByteSize());
+                binFile.read(zipIndex->getEntries(), w * zipIndex->entryByteSize());
+                binFile.read(zipIndex->getEntryWords(), h * zipIndex->wordByteSize());
+                binFile.read(zipIndex->getNames(), d);
+                binFile.close();
                 zipIndex->func_0208889c(w);
                 zipIndex->func_02088898(h);
                 zipIndex->func_02088894(d);
@@ -316,21 +316,21 @@ s32 FileSystem::getLoadState(s32 id) {
     for (FileLoadRequestIter it = queuedLoads.begin(); it.index != queuedLoads.end().index; it.advance(0)) {
         FileLoadRequest* e = it.get();
         if (e->id == id) {
-            s32 s = e->state;
-            return s;
+            s32 state = e->state;
+            return state;
         }
     }
     for (FileLoadStatusIter it = loadStates.begin(); it.index != loadStates.end().index; it.advance(0)) {
         FileLoadStatus* e = it.get();
         if (e->id == id) {
-            s32 s = e->state;
-            switch (s) {
+            s32 state = e->state;
+            switch (state) {
             case 3:
             case 4:
                 loadStates.erase(it.index);
                 break;
             }
-            return s;
+            return state;
         }
     }
     return 0;
@@ -382,24 +382,24 @@ int FileSystem::run() {
         while (queuedLoads.count != 0) {
             loading = 1;
             if (loadStates.count < loadStates.capacity) {
-                FileLoadRequest r = queuedLoads.front();
-                FileLoadStatus d;
-                FileStream* f;
+                FileLoadRequest request = queuedLoads.front();
+                FileLoadStatus status;
+                FileStream* stream;
                 BOOL failed;
-                d.id = r.id;
-                d.state = 2;
-                loadStates.push_back(d);
+                status.id = request.id;
+                status.state = 2;
+                loadStates.push_back(status);
                 queuedLoads.pop_front();
-                currentLoad = d.id;
+                currentLoad = status.id;
                 failed = TRUE;
-                f = open(r.path, 1);
-                if (f != 0) {
+                stream = open(request.path, 1);
+                if (stream != 0) {
                     // REVISIT: the count in a local gives the ROM's compare (result first); in the if it is swapped.
-                    s32 n = f->read(r.buffer, r.size);
-                    if (n == r.size) {
+                    s32 n = stream->read(request.buffer, request.size);
+                    if (n == request.size) {
                         failed = FALSE;
                     }
-                    delete f;
+                    delete stream;
                 }
                 for (FileLoadStatusIter it = loadStates.begin(); it.index != loadStates.end().index; it.advance(0)) {
                     FileLoadStatus* e = it.get();

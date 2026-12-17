@@ -45,7 +45,7 @@ struct TriggerView {
     virtual ~TriggerView();
     virtual void setPosition(const VecFx32* v);
     virtual void setMatrix(const MtxFx43* m);
-    virtual void vf4(fx32 s);
+    virtual void vf4(fx32 scale);
     virtual void resetPoint(int sideIndex, const VecFx32* v);
     virtual void testPoint(int sideIndex, const VecFx32* v);
     virtual void update(const VecFx32* v);
@@ -60,10 +60,10 @@ struct TriggerView {
 // EVIDENCE: the vector type of TriggerList's functions. Was Unk_ov002_0212e518_Vec.
 struct TriggerListVec : VecFx32 {
     TriggerListVec() {}
-    TriggerListVec(const TriggerListVec& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
+    TriggerListVec(const TriggerListVec& other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
     }
 };
 #define POS(mtx) (*(const TriggerListVec*)(mtx)->m[3])
@@ -94,12 +94,12 @@ struct CollisionVertex {
 struct MovableObjectList {
     virtual void startGroup() = 0;
     virtual void sort() = 0;
-    virtual void moveGroup(const MtxFx43* m, BOOL sort) = 0;
+    virtual void moveGroup(const MtxFx43* transform, BOOL sort) = 0;
 };
 
 struct TrackObjectSetup {
-    void removeElement(MovableObjectList* e);
-    void addElement(MovableObjectList* e);
+    void removeElement(MovableObjectList* list);
+    void addElement(MovableObjectList* list);
 };
 
 extern "C" {
@@ -348,7 +348,7 @@ struct TriggerList : MovableObjectList {
     TriggerList();
     virtual void startGroup();
     virtual void sort();
-    virtual void moveGroup(const MtxFx43* m, BOOL sort);
+    virtual void moveGroup(const MtxFx43* transform, BOOL sort);
     virtual ~TriggerList();
 };
 
@@ -440,11 +440,11 @@ extern "C" void triggerListUpdate(TriggerList* self) {
         if (debugDraw == 0) {
             debugDraw = new DebugDraw();
         }
-        DebugDraw* s = debugDraw;
-        s->color.r = FX32_ONE;
-        s->color.g = 0x666;
-        s->color.b = 0x666;
-        s->color.a = 0xb33;
+        DebugDraw* debugDraw_ = debugDraw;
+        debugDraw_->color.r = FX32_ONE;
+        debugDraw_->color.g = 0x666;
+        debugDraw_->color.b = 0x666;
+        debugDraw_->color.a = 0xb33;
     }
     self->unk_4C = 0;
     PlayerVelocityView* list[8];
@@ -453,11 +453,11 @@ extern "C" void triggerListUpdate(TriggerList* self) {
     }
     s32 local = raceTrackGetFollowedPlayer(raceTrack);
     for (TriggerListIter it = self->triggers.begin(); it.index != self->triggers.end().index; it.next(0)) {
-        TriggerView* e = *it.get();
-        if (self->testCameraTriggers == 0 && e->cameraTrigger) {
+        TriggerView* trigger = *it.get();
+        if (self->testCameraTriggers == 0 && trigger->cameraTrigger) {
             continue;
         }
-        s32 mask = e->playerMask;
+        s32 mask = trigger->playerMask;
         for (s32 i = 0; i < n; i++) {
             if (i == local) {
                 PlayerVelocityView* pl = list[i];
@@ -466,7 +466,7 @@ extern "C" void triggerListUpdate(TriggerList* self) {
                     const TriggerListVec* mv = &pl->velocity;
                     TriggerListVec dir = *mv;
                     TriggerListVec pos = POS(getPlayerCarMatrix(pl));
-                    fx32 d = triggerLookAhead[mode];
+                    fx32 lookAhead = triggerLookAhead[mode];
                     if (dir.x == 0 && dir.y == 0 && dir.z == 0) {
                         dir.x = 0;
                         dir.y = 0;
@@ -474,17 +474,17 @@ extern "C" void triggerListUpdate(TriggerList* self) {
                     } else {
                         VEC_Normalize(&dir, &dir);
                     }
-                    pos.x += FX_Mul(dir.x, d);
-                    pos.y += FX_Mul(dir.y, d);
-                    pos.z += FX_Mul(dir.z, d);
-                    e->testPoint(i, &pos);
+                    pos.x += FX_Mul(dir.x, lookAhead);
+                    pos.y += FX_Mul(dir.y, lookAhead);
+                    pos.z += FX_Mul(dir.z, lookAhead);
+                    trigger->testPoint(i, &pos);
                 }
                 break;
             }
         }
-        e->update(&cam);
-        if (self->showDebug && e->enabled && e->isDebugDrawn()) {
-            e->drawDebug(&e->matrix);
+        trigger->update(&cam);
+        if (self->showDebug && trigger->enabled && trigger->isDebugDrawn()) {
+            trigger->drawDebug(&trigger->matrix);
         }
     }
 }
@@ -538,10 +538,10 @@ inline void Unk_ov002_0212e518_sort(TriggerSlotList* list) {
     for (u32 i = 0; i < list->count - 1; i++) {
         s16 idx = list->head;
         for (s16 j = list->count - 1 - i; j > 0; j--) {
-            Unk_ov002_0212e518_P* a = &list->slots.entries[idx];
-            if (list->slots.entries[list->slots.next[idx]] < *a) {
+            Unk_ov002_0212e518_P* entry = &list->slots.entries[idx];
+            if (list->slots.entries[list->slots.next[idx]] < *entry) {
                 Unk_ov002_0212e518_P t;
-                memcpy(&t, a, sizeof(t));
+                memcpy(&t, entry, sizeof(t));
                 memcpy(&list->slots.entries[idx], &list->slots.entries[list->slots.next[idx]], sizeof(t));
                 memcpy(&list->slots.entries[list->slots.next[idx]], &t, sizeof(t));
             }
@@ -555,15 +555,15 @@ void TriggerList::sort() {
     Unk_ov002_0212e518_sort(&triggers);
 }
 
-// Moves the triggers added since startGroup by m (and sorts them all when asked).
+// Moves the triggers added since startGroup by transform (and sorts them all when asked).
 // EVIDENCE: as above: concatenates m to each new trigger's saved matrix and resets it. Was vf2.
-void TriggerList::moveGroup(const MtxFx43* m, BOOL sort) {
+void TriggerList::moveGroup(const MtxFx43* transform, BOOL sort) {
     s32 n = 0;
     for (TriggerListIter it = triggers.begin(); it.index != triggers.end().index; it.next(0), n++) {
         if (n >= groupStart) {
             MtxFx43 t;
             MI_CpuCopyFast(&(*it.get())->savedMatrix, &t, sizeof(MtxFx43));
-            MTX_Concat43(&t, m, &t);
+            MTX_Concat43(&t, transform, &t);
             MI_CpuCopyFast(&t, &(*it.get())->savedMatrix, sizeof(MtxFx43));
             (*it.get())->reset();
         }

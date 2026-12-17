@@ -29,8 +29,8 @@ void Trigger::setPosition(const VecFx32* position) {
     matrix.m[3][2] = position->z;
 }
 
-void Trigger::setMatrix(const MtxFx43* m) {
-    MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
+void Trigger::setMatrix(const MtxFx43* matrix_) {
+    MI_CpuCopyFast(matrix_, &matrix, sizeof(MtxFx43));
 }
 
 void Trigger::setCameraTrigger(u8 cameraTrigger_) {

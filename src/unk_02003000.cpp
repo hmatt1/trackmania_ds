@@ -105,10 +105,10 @@ struct PadTouchInput : Input {
     u8 unk_04[0x2c - 4];
     PadTouchInput();
     virtual ~PadTouchInput();
-    virtual BOOL isHeld(int arg);
-    virtual void ignoreUntilReleased(int arg);
-    virtual BOOL isPressed(int arg);
-    virtual BOOL isReleased(int arg);
+    virtual BOOL isHeld(int mask);
+    virtual void ignoreUntilReleased(int mask);
+    virtual BOOL isPressed(int mask);
+    virtual BOOL isReleased(int mask);
     virtual u16 getPreviousKeys();
     virtual u16 getKeys();
     virtual void setTouchMode(int touchMode_, int autoSampleCount_);

@@ -47,7 +47,7 @@ s32 raceTrackCountFinishes(RaceTrackView* self);
 BOOL trackPieceIsMultilap(Unk_020c45f8_Piece* self);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_Ptr<MenuNode> toNodePtr(TextNode* p);
+Unk_Ptr<MenuNode> toNodePtr(TextNode* text);
 }
 
 // The heights of the texts vf26 shows.
@@ -87,33 +87,33 @@ TrackCheckScreen::TrackCheckScreen() : MenuScreen(0x6e), result(0) {}
 
 void TrackCheckScreen::enter(int prevState) {
     result = 1;
-    RaceTrackView* t = raceTrack;
-    Unk_020c45f8_Piece* piece = raceTrackGetStart(t);
+    RaceTrackView* raceTrack_ = raceTrack;
+    Unk_020c45f8_Piece* piece = raceTrackGetStart(raceTrack_);
     if (piece == 0) {
         result = 2;
-    } else if (raceTrackCountStarts(t) > 1) {
+    } else if (raceTrackCountStarts(raceTrack_) > 1) {
         result = 3;
     }
     if (result == 1) {
         if (trackPieceIsMultilap(piece)) {
-            if (raceTrackCountFinishes(t) != 1) {
+            if (raceTrackCountFinishes(raceTrack_) != 1) {
                 result = 5;
             }
-            if (t->checkpointCount == 1) {
+            if (raceTrack_->checkpointCount == 1) {
                 result = 6;
             }
             if (result == 1) {
-                u8& s = t->trackInfoLapCount;
-                if (s <= 1) {
-                    s = 2;
+                u8& trackInfoLapCount = raceTrack_->trackInfoLapCount;
+                if (trackInfoLapCount <= 1) {
+                    trackInfoLapCount = 2;
                 }
             }
         } else {
-            if (raceTrackCountFinishes(t) == 0) {
+            if (raceTrackCountFinishes(raceTrack_) == 0) {
                 result = 4;
             }
             if (result == 1) {
-                t->trackInfoLapCount = 1;
+                raceTrack_->trackInfoLapCount = 1;
             }
         }
     }

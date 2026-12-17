@@ -34,7 +34,7 @@ struct PooledString {
     void free();
     // EVIDENCE: takes block b for str (need bytes), copies str in and splits off the rest as a free block. Was
     //   func_02080dd8.
-    void useBlock(u32* b, const char* str, u32 need);
+    void useBlock(u32* block, const char* str, u32 need);
     // EVIDENCE: finds the first free block of strlen(str) + 5 bytes (rounded to 8) and calls useBlock; offset 0 for
     //   "". Was func_02080e9c.
     void allocate(const char* str);
@@ -74,7 +74,7 @@ struct NameTableStorage {
 
     NameTableStorage() : count(0), maxCount(0), nextId(0) {}
     NameTableEntry* getElem(int index) { return &entries[slotOfId[index]]; }
-    void reserve(u32 n);
+    void reserve(u32 count);
 
     // NameTable<T>::remove's and add's work (inlined into them).
     void remove(int id) {
@@ -123,11 +123,11 @@ struct NameTableStorage {
 
 // ARM code in the ROM (0x0203f460, in src/unk_0203df5c.cpp's object).
 #include <nitro/code32.h>
-inline void NameTableStorage::reserve(u32 n) {
-    slotOfId.reserve(n);
-    freeIds.reserve(n);
-    idOfSlot.reserve(n);
-    entries.reserve(n);
+inline void NameTableStorage::reserve(u32 count) {
+    slotOfId.reserve(count);
+    freeIds.reserve(count);
+    idOfSlot.reserve(count);
+    entries.reserve(count);
 }
 #include <nitro/codereset.h>
 
@@ -176,7 +176,7 @@ struct NameTable {
     // EVIDENCE: returns storage. Was getUnk04.
     NameTableStorage* getStorage() { return &storage; }
     // src/unk_0203df5c.cpp calls this; inlined there, its three calls stay calls (README, src/unk_0203df5c.cpp).
-    static void reserve(u32 n) { getInstance()->getStorage()->reserve(n); }
+    static void reserve(u32 count) { getInstance()->getStorage()->reserve(count); }
     static NameTableEntry* lookup(int id) { return getInstance()->getStorage()->getElem(id); }
 
     // The object has these in the reverse of their order here.

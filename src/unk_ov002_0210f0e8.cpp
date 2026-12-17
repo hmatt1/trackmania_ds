@@ -43,15 +43,15 @@ struct TriggerMarker {
 
     // REVISIT: c is the matrix place() puts the model at; int keeps the name the main module's
     // src/unk_020a7228.cpp calls.
-    TriggerMarker(Trigger* trigger_, int b, int c, NameId<GraphicsNames> id);
+    TriggerMarker(Trigger* trigger_, int b, int placeMatrix, NameId<GraphicsNames> id);
     virtual ~TriggerMarker();
-    void place(const MtxFx43* m);
+    void place(const MtxFx43* matrix_);
     u8 updateVisible();
 };
 
 extern "C" {
-void triggerMarkerSetMatrix(TriggerMarker* self, const MtxFx43* m);
-void triggerMarkerSetPosition(TriggerMarker* self, const VecFx32* v);
+void triggerMarkerSetMatrix(TriggerMarker* self, const MtxFx43* matrix_);
+void triggerMarkerSetPosition(TriggerMarker* self, const VecFx32* pos);
 }
 
 static inline void Unk_ov002_0210f624_normalize(VecFx32* v) {
@@ -64,11 +64,11 @@ static inline void Unk_ov002_0210f624_normalize(VecFx32* v) {
     }
 }
 
-TriggerMarker::TriggerMarker(Trigger* trigger_, int b, int c, NameId<GraphicsNames> id) {
+TriggerMarker::TriggerMarker(Trigger* trigger_, int b, int placeMatrix, NameId<GraphicsNames> id) {
     trigger = trigger_;
     model = new (visual3dPool) Visual3d();
     _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE(model, id);
-    place((const MtxFx43*)c);
+    place((const MtxFx43*)placeMatrix);
     application->getLayer(0)->addVisual(model);
 }
 
@@ -87,8 +87,8 @@ u8 TriggerMarker::updateVisible() {
 // REVISIT: the constructor is its one caller here and the ROM keeps the call; the pragma stands for whatever kept it
 // from being inlined (as in src/unk_0203ff90.cpp).
 #pragma auto_inline off
-void TriggerMarker::place(const MtxFx43* m) {
-    MI_CpuCopyFast(m, &model->matrix, sizeof(MtxFx43));
+void TriggerMarker::place(const MtxFx43* matrix_) {
+    MI_CpuCopyFast(matrix_, &model->matrix, sizeof(MtxFx43));
     VecFx32* rows = (VecFx32*)&model->matrix;
     Unk_ov002_0210f624_normalize(&rows[0]);
     Unk_ov002_0210f624_normalize(&rows[1]);
@@ -96,13 +96,13 @@ void TriggerMarker::place(const MtxFx43* m) {
 }
 #pragma auto_inline reset
 
-void triggerMarkerSetPosition(TriggerMarker* self, const VecFx32* v) {
+void triggerMarkerSetPosition(TriggerMarker* self, const VecFx32* pos) {
     VecFx32* t = (VecFx32*)self->model->matrix.m[3];
-    t->x = v->x;
-    t->y = v->y;
-    t->z = v->z;
+    t->x = pos->x;
+    t->y = pos->y;
+    t->z = pos->z;
 }
 
-void triggerMarkerSetMatrix(TriggerMarker* self, const MtxFx43* m) {
-    MI_CpuCopyFast(m, &self->model->matrix, sizeof(MtxFx43));
+void triggerMarkerSetMatrix(TriggerMarker* self, const MtxFx43* matrix_) {
+    MI_CpuCopyFast(matrix_, &self->model->matrix, sizeof(MtxFx43));
 }

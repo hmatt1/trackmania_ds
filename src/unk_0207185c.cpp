@@ -176,9 +176,9 @@ void MapCharacters::setCharSlot(int engine, int charIndex, int slot) {
 }
 
 void MapCharacters::freeSlot(int engine, int slot) {
-    u16 v = slotChars[engine][slot];
-    if (v != 0xffff) {
-        charSlots[engine][v] = 0xffff;
+    u16 slotChar = slotChars[engine][slot];
+    if (slotChar != 0xffff) {
+        charSlots[engine][slotChar] = 0xffff;
         slotChars[engine][slot] = 0xffff;
     }
 }

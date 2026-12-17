@@ -128,7 +128,7 @@ void EditorGridOverlay::drawSelectionBox() {
     TrackPieceView* selected = view->selectedPiece;
     TrackPieceView* hovered = view->hoverPiece;
     TrackPieceView* placing = view->newPiece;
-    MtxFx43 m;
+    MtxFx43 box;
     if (mode == 1 && placing == 0) {
         return;
     }
@@ -144,24 +144,24 @@ void EditorGridOverlay::drawSelectionBox() {
         if (selected == 0) {
             selected = placing;
         }
-        UNK_020D1FF8_MTX(m, selected)
+        UNK_020D1FF8_MTX(box, selected)
         ok = !editorGridFits(grid, selected);
         if (!ok) {
             ok = editorGridFindOverlap(grid, selected) != 0;
         }
     } else {
-        m._00 = 16 * FX32_ONE;
-        m._01 = 0;
-        m._02 = 0;
-        m._10 = 0;
-        m._11 = 8 * FX32_ONE;
-        m._12 = 0;
-        m._20 = 0;
-        m._21 = 0;
-        m._22 = 16 * FX32_ONE;
-        m._30 = boxPos.x;
-        m._31 = boxPos.y;
-        m._32 = boxPos.z;
+        box._00 = 16 * FX32_ONE;
+        box._01 = 0;
+        box._02 = 0;
+        box._10 = 0;
+        box._11 = 8 * FX32_ONE;
+        box._12 = 0;
+        box._20 = 0;
+        box._21 = 0;
+        box._22 = 16 * FX32_ONE;
+        box._30 = boxPos.x;
+        box._31 = boxPos.y;
+        box._32 = boxPos.z;
     }
     GXRgb color;
     if (ok) {
@@ -172,25 +172,25 @@ void EditorGridOverlay::drawSelectionBox() {
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 16, 0);
     G3_MaterialColorDiffAmb(color, color, TRUE);
     G3_PushMtx();
-    G3_MultMtx43(&m);
+    G3_MultMtx43(&box);
     drawBoxFaces(FALSE);
     G3_PopMtx(1);
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 0, 0);
     G3_MaterialColorDiffAmb(0x6f7b, 0x6f7b, TRUE);
     G3_PushMtx();
-    G3_MultMtx43(&m);
+    G3_MultMtx43(&box);
     G3_Color(0x6f7b);
     drawBoxFaces(FALSE);
     G3_PopMtx(1);
     if (boxPos.y > 3 * FX32_ONE) {
         G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_DECAL, GX_CULL_NONE, 0, 0, 0);
         G3_MaterialColorDiffAmb(0x6f7b, 0x6f7b, TRUE);
-        m._10 = 0;
-        m._11 = FX32_ONE;
-        m._12 = 0;
-        m._31 = FX32_ONE;
+        box._10 = 0;
+        box._11 = FX32_ONE;
+        box._12 = 0;
+        box._31 = FX32_ONE;
         G3_PushMtx();
-        G3_MultMtx43(&m);
+        G3_MultMtx43(&box);
         G3_Color(0x6f7b);
         G3_Begin(GX_BEGIN_QUADS);
         G3_Vtx(-FX16_ONE, FX16_ONE, -FX16_ONE);

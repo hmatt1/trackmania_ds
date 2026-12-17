@@ -109,11 +109,11 @@ void carRumbleOnImpact(CarRumble* self, s32 strength);
 void carRumbleOnSkid(CarRumble* self, s32 strength);
 void _ZN11LocalPlayer13applyControlsEv(LocalPlayerView* p);
 void _ZN6Player8placeCarEPK7MtxFx43(LocalPlayerView* p, RowMtx43* m);
-void _ZN6Player6updateEi(LocalPlayerView* p, s32 a);
+void _ZN6Player6updateEi(LocalPlayerView* p, s32 frames);
 CameraTargetView* getPlayerCarMatrix(LocalPlayerView* self);
 void playerCarSetBrakeLights(PlayerCarSpeedView* car, BOOL on);
 void playerCarSetReverseLights(PlayerCarSpeedView* car, BOOL on);
-void carAudioUpdateSkids(CarAudio* self, BOOL a, BOOL b, BOOL c);
+void carAudioUpdateSkids(CarAudio* self, BOOL sliding, BOOL onTarmac, BOOL offTarmac);
 void carAudioPlayBoundsHit(CarAudio* self);
 void carAudioPlayCollision(CarAudio* self, s32 collisionVoiceIndex, VecFx32* position, fx32 speed, fx32 dot);
 CarMountedCameraView* cameraManagerGetCamera(CameraManager* self, int cameraIndex);
@@ -167,7 +167,7 @@ static inline const FxVec3& Unk_01fff43c_pos(const LocalPlayerView* self) {
 // savedCameraKind 1, loopCamera 1, loopCameraTime 0x333 and calls cameraManagerSetSwitchEnabled(0) and
 // cameraManagerFadeTo(3); off the loop loopCameraTime counts down (f12659..12671), then switching is enabled again, the
 // camera fades back to kind 1 and loopMode is cleared (f12671).
-extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 a) {
+extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 frames) {
     self->justPlaced = 0;
     PlayerCarSpeedView* car = self->car;
     CarAudio* audio = carAudioGetInstance();
@@ -185,10 +185,10 @@ extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 a) {
     car->forwardSpeed = self->physics->forwardSpeed;
     car->sideSpeed = self->physics->sideSpeed;
     if (players->localPlayerIndex == self->index) {
-        s32 w2 = _Z15getWheelSurfaceP10CarPhysicsi(self->physics, 2);
-        s32 w3 = _Z15getWheelSurfaceP10CarPhysicsi(self->physics, 3);
-        BOOL b = w2 == 0 || w3 == 0;
-        BOOL c = w2 != 0 || w3 != 0;
+        s32 surface2 = _Z15getWheelSurfaceP10CarPhysicsi(self->physics, 2);
+        s32 surface3 = _Z15getWheelSurfaceP10CarPhysicsi(self->physics, 3);
+        BOOL b = surface2 == 0 || surface3 == 0;
+        BOOL c = surface2 != 0 || surface3 != 0;
         s32 sideSpeed = self->physics->sideSpeed;
         BOOL fast = sideSpeed > 0x1666 || sideSpeed < -0x1665;
         carAudioUpdateSkids(audio, fast && self->physics->onGround, b, c);
@@ -235,7 +235,7 @@ extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 a) {
             cameraManagerGetCamera(items, 3)->loopMode = 0;
         }
     }
-    _ZN6Player6updateEi(self, a);
+    _ZN6Player6updateEi(self, frames);
 }
 
 #include <nitro/itcm_end.h>

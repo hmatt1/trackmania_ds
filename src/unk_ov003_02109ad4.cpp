@@ -31,7 +31,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetRumble(Profile* self, u8 rumble);
 void profileSetRightHanded(Profile* self, u8 rightHanded);
 
@@ -40,7 +40,7 @@ void frontEndCyclePalette(FrontEndScreen* self);
 }
 
 // REVISIT: see src/unk_020c2230.cpp.
-Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----
 
@@ -72,8 +72,8 @@ static const fx32 s_ys[2] = {FX32_CONST(50), FX32_CONST(90)};
 
 // The player's profile.
 static inline Profile* Unk_ov003_02109ad4_profile() {
-    SaveTables* q = saveTables;
-    return (Profile*)q->tables[q->profile * 3].table;
+    SaveTables* saveTables_ = saveTables;
+    return (Profile*)saveTables_->tables[saveTables_->profile * 3].table;
 }
 
 // The id of the node the pad is on (-1: none), the node released at once.
@@ -138,14 +138,14 @@ void ControlOptionsScreen::updateScreen(int frames) {
     }
     if (rumbleChoice.ptr != 0) {
         if (lastRumbleChoice == 1 && rumbleChoice->choice == 0) {
-            RumblePulses p;
-            p.pulseNum = 2;
-            p.repeatNum = 1;
-            p.pulses[0].onTime = p.pulses[0].offTime = 1500;
+            RumblePulses pulses;
+            pulses.pulseNum = 2;
+            pulses.repeatNum = 1;
+            pulses.pulses[0].onTime = pulses.pulses[0].offTime = 1500;
             // REVISIT: as the ROM stores them; pulses[1].offTime is left unset.
-            p.pulses[1].onTime = p.pulses[0].offTime = 1500;
-            p.restTime = 50000;
-            getRumblePak()->startRumble(&p);
+            pulses.pulses[1].onTime = pulses.pulses[0].offTime = 1500;
+            pulses.restTime = 50000;
+            getRumblePak()->startRumble(&pulses);
         }
         lastRumbleChoice = rumbleChoice->choice;
     }

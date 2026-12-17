@@ -83,7 +83,7 @@ struct CellDataView {
 };
 
 extern "C" {
-void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteContextFast* s, const FxVec2* pos, u8 id);
+void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteContextFast* sprite, const FxVec2* pos, u8 id);
 void drawAffineMap(Visual2dTileMapContextAffine* self);
 void queueAffineMap(Visual2dTileMapContextAffine* self);
 void attachAffineMapToBg(Visual2dTileMapContextAffine* self, int bg);
@@ -103,9 +103,9 @@ static u8 charConvertIndex;
 static u8 charConvertBuffers[0x100];
 
 // Whether the screen table entry holds a loaded screen.
-static inline bool Unk_02089b20_loaded(const ResourceHandle<MapScreenTable>& t) {
+static inline bool Unk_02089b20_loaded(const ResourceHandle<MapScreenTable>& handle) {
     bool ok = false;
-    if (t.p.ptr != 0 && t.p.ptr->loaded != 0) {
+    if (handle.p.ptr != 0 && handle.p.ptr->loaded != 0) {
         ok = true;
     }
     return ok;
@@ -268,33 +268,33 @@ void queueAffineMap(Visual2dTileMapContextAffine* self) {
     if (self->placed == 0) {
         return;
     }
-    Visual2dMap* e = self->map;
+    Visual2dMap* map = self->map;
     graphicsManagerObject->queueAffineMapDraw((u32)self);
-    e->wasVisible = e->visible;
+    map->wasVisible = map->visible;
 }
 
 // EVIDENCE: outside the display lines: shows the BG, copies palette and screen (dirty), sets window 0 and
 //   G2S_SetBG2Affine. Was func_02089010.
 void drawAffineMap(Visual2dTileMapContextAffine* self) {
-    Visual2dMap* e = self->map;
-    int v = GX_GetVCount();
-    if (v >= 0 && v < 192) {
+    Visual2dMap* map = self->map;
+    int vcount = GX_GetVCount();
+    if (vcount >= 0 && vcount < 192) {
         return;
     }
     if (self->dirty) {
-        u32 bg = e->bgLayer;
+        u32 bg = map->bgLayer;
         if (bg <= 3) {
             GX_SetVisiblePlane(1 << bg | GX_GetVisiblePlane());
         } else {
             GXS_SetVisiblePlane(1 << (bg - 4) | GXS_GetVisiblePlane());
         }
         u16* pal = self->palette->paletteData->unk_0C;
-        PaletteSlots* s = graphicsManagerObject->getBgPalette(self->subScreen);
+        PaletteSlots* bgPalette = graphicsManagerObject->getBgPalette(self->subScreen);
         DC_FlushRange(pal, 0x200);
-        MI_DmaCopy16(3, pal, s->paletteMemory, 0x200);
+        MI_DmaCopy16(3, pal, bgPalette->paletteMemory, 0x200);
         FxVec2 a;
         FxVec2 b;
-        e->getWindow(&a, &b);
+        map->getWindow(&a, &b);
         G2S_SetWndOutsidePlane(GX_WND_PLANEMASK_BG0 | GX_WND_PLANEMASK_BG1 | GX_WND_PLANEMASK_BG3 |
                                    GX_WND_PLANEMASK_OBJ,
                                FALSE);
@@ -309,7 +309,7 @@ void drawAffineMap(Visual2dTileMapContextAffine* self) {
     s32 x = 0;
     FxVec2 c;
     FxVec2 d;
-    e->getAffine(&x, &y, &c, &d);
+    map->getAffine(&x, &y, &c, &d);
     MtxFx22 m;
     m._00 = x;
     m._01 = y;
@@ -321,9 +321,9 @@ void drawAffineMap(Visual2dTileMapContextAffine* self) {
 // Sets a tile of the screen as placed, if it is inside.
 // REVISIT: an inline function for addSpriteToAffineMap's cell loop: with xx and yy as locals of the loop its inner `for`
 // tests w / 8 twice (8 bytes more than the ROM).
-static inline void Unk_setTile(Visual2dTileMapContextAffine* self, int xx, int yy, u8 v) {
+static inline void Unk_setTile(Visual2dTileMapContextAffine* self, int xx, int yy, u8 tile) {
     if (xx >= 0 && xx < 32 && yy >= 0 && yy < 32) {
-        self->placed[xx + yy * 32] = v;
+        self->placed[xx + yy * 32] = tile;
     }
 }
 
@@ -345,12 +345,12 @@ static inline bool Unk_isEmpty(const u8* c_, u32 off) {
 
 // EVIDENCE: copies a Visual2dSpriteContextFast's cell characters into the context's screen
 //   (GraphicsManager::addSpriteToAffineLayer calls it with an element's sprite). Was func_02088bc4.
-void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteContextFast* s, const FxVec2* pos, u8 id) {
+void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteContextFast* sprite, const FxVec2* pos, u8 id) {
     int tx = (u8)((pos->x >> 12) / 8);
     u8 ty = (pos->y >> 12) / 8;
     u8* chr = 0;
     u32 size = 0;
-    s->getCellChars(&chr, &size);
+    sprite->getCellChars(&chr, &size);
     u8 used[0x40];
     for (u32 i = 0; i < size; i += 32) {
         if (Unk_isEmpty(chr, i)) {
@@ -394,13 +394,13 @@ void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteCont
             chr += 32;
         }
     }
-    CellDataView* cell = (CellDataView*)s->getCell();
+    CellDataView* cell = (CellDataView*)sprite->getCell();
     const u16* oam = (const u16*)cell->pOamAttrArrayHead;
     int c = 0;
     for (u16 n = cell->numOAMAttrs; n != 0; n--, oam += 3) {
         int k = (oam[1] >> 14) | ((oam[0] & 0xc000) >> 12);
         int w = objWidths[k];
-        int h = objHeights[k];
+        int objHeight = objHeights[k];
         s16 oy = oam[0] & 0xff;
         s16 ox = oam[1] & 0x1ff;
         if (oy & 0x80) {
@@ -409,7 +409,7 @@ void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteCont
         if (ox & 0x100) {
             ox |= 0xfe00;
         }
-        for (int ry = 0; ry < h / 8; ry++) {
+        for (int ry = 0; ry < objHeight / 8; ry++) {
             for (int rx = 0; rx < w / 8; rx++) {
                 u8 v = 0;
                 if (used[c]) {

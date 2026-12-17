@@ -65,53 +65,53 @@ void Unk_freeVector(std::vector<T>& v) {
 ScrollingTextScreen::ScrollingTextScreen(u32 index) : FrontEndScreen(index), unk_58(0), scrollY(0), prevDisplayMode(-1) {}
 
 void ScrollingTextScreen::enter(int prevState) {
-    BackgroundFader* o = backgroundFader;
-    removeBackgrounds(o, &o->screens[0]);
-    removeBackgrounds(o, &o->screens[1]);
-    GraphicsManagerBase* g = graphicsManager;
-    prevDisplayMode = g->getDisplayMode();
+    BackgroundFader* backgroundFader_ = backgroundFader;
+    removeBackgrounds(backgroundFader_, &backgroundFader_->screens[0]);
+    removeBackgrounds(backgroundFader_, &backgroundFader_->screens[1]);
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
+    prevDisplayMode = graphicsManager_->getDisplayMode();
     if (prevDisplayMode != 4) {
-        g->setDisplayMode(4);
+        graphicsManager_->setDisplayMode(4);
     }
     FrontEndScreen::enter(prevState);
     Unk_H cells(spriteCells());
-    g->clearBitmap(1);
+    graphicsManager_->clearBitmap(1);
     {
-        UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x1c);
-        RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 1, e->idleCell);
-        s->screen = 1;
-        s->visible = 1;
+        UiSpriteEntry* spriteEntry = getSpriteEntry(uiFactory, 0x1c);
+        RefPtr<Visual2dSprite> sprite = new (spritePool) Visual2dSprite(spriteEntry->cellsName, cells, 1, 1, spriteEntry->idleCell);
+        sprite->screen = 1;
+        sprite->visible = 1;
         // REVISIT: vf60's second parameter is a u32 in src/unk_02046e5c.h; here it is a position.
-        g->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
+        graphicsManager_->drawSpriteToBitmap(sprite, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
     }
     {
-        UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x1d);
-        RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 1, e->idleCell);
-        s->screen = 1;
-        s->visible = 1;
-        g->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, 0), -1);
+        UiSpriteEntry* spriteEntry = getSpriteEntry(uiFactory, 0x1d);
+        RefPtr<Visual2dSprite> sprite = new (spritePool) Visual2dSprite(spriteEntry->cellsName, cells, 1, 1, spriteEntry->idleCell);
+        sprite->screen = 1;
+        sprite->visible = 1;
+        graphicsManager_->drawSpriteToBitmap(sprite, (u32)&Unk_Vec2(0, 0), -1);
     }
     {
-        UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x19);
-        RefPtr<Visual2dSprite> s = new (spritePool) Visual2dSprite(e->cellsName, cells, 1, 0, e->idleCell);
-        s->screen = 1;
-        s->visible = 1;
-        g->drawSpriteToBitmap(s, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
+        UiSpriteEntry* spriteEntry = getSpriteEntry(uiFactory, 0x19);
+        RefPtr<Visual2dSprite> sprite = new (spritePool) Visual2dSprite(spriteEntry->cellsName, cells, 1, 0, spriteEntry->idleCell);
+        sprite->screen = 1;
+        sprite->visible = 1;
+        graphicsManager_->drawSpriteToBitmap(sprite, (u32)&Unk_Vec2(0, FX32_CONST(162)), -1);
     }
-    g->setSpritePalette(cells, 0);
-    g->setSpritePalette(cells, 1);
+    graphicsManager_->setSpritePalette(cells, 0);
+    graphicsManager_->setSpritePalette(cells, 1);
     unk_58 = 0;
     scrollY = 0;
 }
 
 void ScrollingTextScreen::leave(int nextState) {
-    GraphicsManagerBase* g = graphicsManager;
-    g->clearSpritePalette(0);
-    g->clearSpritePalette(1);
-    g->clearBitmap(1);
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
+    graphicsManager_->clearSpritePalette(0);
+    graphicsManager_->clearSpritePalette(1);
+    graphicsManager_->clearBitmap(1);
     FrontEndScreen::leave(nextState);
     if (prevDisplayMode != 4) {
-        g->setDisplayMode(prevDisplayMode);
+        graphicsManager_->setDisplayMode(prevDisplayMode);
     }
 }
 
@@ -185,30 +185,30 @@ void ScrollingTextScreen::updateScreen(int frames) {
 }
 
 void ScrollingTextScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    UiFactory* m = uiFactory;
-    UiSpriteTable* c = uiSpriteTable;
+    UiFactory* uiFactory_ = uiFactory;
+    UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     makeTextTree();
     if (showsArrows()) {
-        upArrow = makeButton(m, 0x15, 1008, 0x20, Unk_Vec2(0, FX32_CONST(72)));
+        upArrow = makeButton(uiFactory_, 0x15, 1008, 0x20, Unk_Vec2(0, FX32_CONST(72)));
         upArrow->unk_50 = 0;
         upArrow->visitMask = 0x10000000;
-        upArrow->selectSound = m->moveSound;
+        upArrow->selectSound = uiFactory_->moveSound;
         itemMenu_.ptr->addNode(upArrow);
-        downArrow = makeButton(m, 0x16, 1009, 0x10, Unk_Vec2(FX32_CONST(240), FX32_CONST(72)));
+        downArrow = makeButton(uiFactory_, 0x16, 1009, 0x10, Unk_Vec2(FX32_CONST(240), FX32_CONST(72)));
         downArrow->unk_50 = 0;
         downArrow->visitMask = 0x20000000;
-        downArrow->selectSound = m->moveSound;
+        downArrow->selectSound = uiFactory_->moveSound;
         itemMenu_.ptr->addNode(downArrow);
     }
-    UiSpriteEntry* e = getSpriteEntry(uiFactory, 0x19);
+    UiSpriteEntry* spriteEntry = getSpriteEntry(uiFactory, 0x19);
     // REVISIT: the height declared before the node and the node's pointer named: the ROM keeps the height in a stack
     // slot below the node's and stores both through one register (an Unk_Size assignment kept a pointer to unk_30).
     fx32 h;
-    Unk_Ptr<MenuNode> n(makeBButton(c, 0));
-    h = (fx32)(0.5 + e->height * FX32_ONE);
-    MenuNode* p = n.ptr;
-    p->size.x = (fx32)(0.5 + e->width * FX32_ONE);
-    p->size.y = h;
+    Unk_Ptr<MenuNode> n(makeBButton(uiSpriteTable_, 0));
+    h = (fx32)(0.5 + spriteEntry->height * FX32_ONE);
+    MenuNode* node = n.ptr;
+    node->size.x = (fx32)(0.5 + spriteEntry->width * FX32_ONE);
+    node->size.y = h;
     itemMenu_.ptr->addNode(n);
     RefPtr<Layer> layer = application->getLayer(0);
     topMap = new (mapPool) Visual2dMap(Visual2dMap::H(topBackground()));

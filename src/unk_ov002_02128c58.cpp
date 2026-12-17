@@ -168,7 +168,7 @@ extern "C" void trackLoaderLoadTrack(TrackLoader* self, TrackInfo* rec, const ch
 // EVIDENCE: lists the model files of the track "%s/%s/%d" (each TrackPiece's ".nsbmd"/"_low.nsbmd" under
 //   "Tracks/<env>/") and of the given pieces (".hzc", "%s%s%d_dup.hzc"); NetworkFileTransfer sends them. Was
 //   func_ov002_0212a500.
-extern "C" void trackLoaderListFiles(TrackLoader* self, s32 n, const char* env, const char* mode,
+extern "C" void trackLoaderListFiles(TrackLoader* self, s32 trackNumber, const char* env, const char* mode,
                                     std::vector<TrackFileName>* files, u8 count, TrackPieceView** pieces,
                                     void* unused) {
     (void)unused;
@@ -177,7 +177,7 @@ extern "C" void trackLoaderListFiles(TrackLoader* self, s32 n, const char* env, 
     dir.append("/");
 
     char buf[256];
-    snprintf(buf, 256, "%s/%s/%d", env, mode, n);
+    snprintf(buf, 256, "%s/%s/%d", env, mode, trackNumber);
     LuaScriptPtr script = ScriptLoader::getInstance()->load(ScriptName(buf));
     LuaRef track = script->getGlobal("Track");
     for (LuaRef key = track.first(); key.type != 0; key = track.next(key)) {
@@ -261,12 +261,12 @@ extern "C" u16 trackLoaderPack(TrackLoader* self, TrackInfo* rec, TrackPiece** g
     self->writeBits(buf, count, 7);
 
     for (int i = 0; i < 127; i++) {
-        TrackPiece* p = grid[i];
-        if (p != NULL) {
+        TrackPiece* piece = grid[i];
+        if (piece != NULL) {
             s32 gx, gy, gz;
-            trackPieceGetGridPos(p, &gx, &gy, &gz);
-            self->writeBits(buf, (u8)p->id, 8);
-            self->writeBits(buf, p->rotation, 2);
+            trackPieceGetGridPos(piece, &gx, &gy, &gz);
+            self->writeBits(buf, (u8)piece->id, 8);
+            self->writeBits(buf, piece->rotation, 2);
             self->writeBits(buf, (u8)gx, 6);
             self->writeBits(buf, (u8)gy, 6);
             self->writeBits(buf, (u8)gz, 6);

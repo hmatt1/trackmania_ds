@@ -29,7 +29,7 @@ struct RetriesPanel {
 
     RetriesPanel();
     ~RetriesPanel();
-    void setTarget(s32 v);      // EVIDENCE: sets target and its text. Was func_020b7f00.
+    void setTarget(s32 target_);      // EVIDENCE: sets target and its text. Was func_020b7f00.
     void blinkBest(s32 bestBlinkFrames_);      // EVIDENCE: sets bestBlinkFrames (1000 from raceHudUpdateBest). Was func_020b7f3c.
     void setBest(s32 best_);        // EVIDENCE: sets best and its text. Was func_020b7f40.
     void blinkRetries(s32 retriesBlinkFrames_);   // EVIDENCE: sets retriesBlinkFrames (1000 from raceHudOnFinish). Was func_020b7f7c.

@@ -325,10 +325,10 @@ void CarPhysics::applyDriveForce() {
     for (int i = 0; i < 4; i++) {
         CarWheel* w = wheels[i];
         if (w->touching) {
-            const FxVec3& c = w->contactNormal;
-            n.x += c.x;
-            n.y += c.y;
-            n.z += c.z;
+            const FxVec3& contactNormal = w->contactNormal;
+            n.x += contactNormal.x;
+            n.y += contactNormal.y;
+            n.z += contactNormal.z;
             count++;
         }
     }
@@ -363,13 +363,13 @@ void CarPhysics::applyDriveForce() {
 //   steerBrakeFriction ramped between steerBrakeFrictionLow and steerBrakeFrictionHigh (applyFrictionAndGravity caps
 //   the forward speed's loss by it). Was func_020a4f4c.
 fx32 CarPhysics::getForwardFriction() {
-    Gearbox* o = gearbox;
+    Gearbox* gearbox_ = gearbox;
     fx32 r = 0;
-    if (o->brake > 0) {
-        r = FX_MulInline(o->brake, brakeFriction);
+    if (gearbox_->brake > 0) {
+        r = FX_MulInline(gearbox_->brake, brakeFriction);
     }
-    if (o->shiftDelay == 0 || throttle == 0) {
-        r += o->engineBrakeFriction;
+    if (gearbox_->shiftDelay == 0 || throttle == 0) {
+        r += gearbox_->engineBrakeFriction;
     }
     s32 d = steerBrakeFrictionHigh - steerBrakeFrictionLow;
     fx32 a = FX_MulInline(MATH_ABS(rampedSteering), steerBrakeFriction);
@@ -499,11 +499,11 @@ void CarPhysics::steerAndMove() {
     if (onGround && topSpeed > 0) {
         fx32 k = FX32_ONE;
         if (topSpeed != 0) {
-            fx32 s = speedFraction;
+            fx32 speedFraction_ = speedFraction;
             if (throttle == 0) {
-                s = FX_Mul(s, steerSpeedMultiplier);
+                speedFraction_ = FX_Mul(speedFraction_, steerSpeedMultiplier);
             }
-            fx32 t = func_020a0350_div(s - steerEffectSpeedFraction1,
+            fx32 t = func_020a0350_div(speedFraction_ - steerEffectSpeedFraction1,
                                        steerEffectSpeedFraction2 - steerEffectSpeedFraction1);
             if (t < 0) {
                 t = 0;
@@ -837,11 +837,11 @@ void CarPhysics::createWheels() {
     wheels.push_back(new CarWheel(a1, b1, wheelTravelPhys, rearRadius, wheelTravelVisualMin, wheelTravelVisualMax));
 }
 
-// 0x020a2e48, OK (called from overlay 2): the matrix from m, the motion fields cleared.
-// EVIDENCE: sets matrix and prevMatrix from m and clears the motion (velocity, spin, impulses); overlay 2's player
+// 0x020a2e48, OK (called from overlay 2): the matrix from matrix_, the motion fields cleared.
+// EVIDENCE: sets matrix and prevMatrix from matrix_ and clears the motion (velocity, spin, impulses); overlay 2's player
 //   calls it to place the car, with withWheels to update the wheels at once. Was func_020a2e48.
-void CarPhysics::setMatrix(const MtxFx43* m, BOOL withWheels) {
-    MI_CpuCopyFast(m, &matrix, sizeof(matrix));
+void CarPhysics::setMatrix(const MtxFx43* matrix_, BOOL withWheels) {
+    MI_CpuCopyFast(matrix_, &matrix, sizeof(matrix));
     MI_CpuCopyFast(&matrix, &prevMatrix, sizeof(prevMatrix));
     lastUprightTime = 0;
     onGround = 1;
@@ -903,13 +903,13 @@ void CarPhysics::updateWheels() {
     wheelSteerAngle = 0;
     wheelSteerAngle = FX_Mul(steering, wheelSteerScale);
     MtxFx43 steer;
-    fx32 a = wheelSteerAngle;
-    MTX_RotY43(&steer, FX_SinIdx(func_020a25a8_radToIdx(a)), FX_CosIdx(func_020a25a8_radToIdx(a)));
+    fx32 steerAngle = wheelSteerAngle;
+    MTX_RotY43(&steer, FX_SinIdx(func_020a25a8_radToIdx(steerAngle)), FX_CosIdx(func_020a25a8_radToIdx(steerAngle)));
     MtxFx43 tilt;
     if (isDesert) {
-        fx32 b = bodyRoll;
+        fx32 bodyRoll_ = bodyRoll;
         const VecFx32* axis = &matrix.row2;
-        MTX_RotAxis43(&tilt, axis, FX_SinIdx(func_020a25a8_radToIdx(b)), FX_CosIdx(func_020a25a8_radToIdx(b)));
+        MTX_RotAxis43(&tilt, axis, FX_SinIdx(func_020a25a8_radToIdx(bodyRoll_)), FX_CosIdx(func_020a25a8_radToIdx(bodyRoll_)));
     }
     u8 contact;
     fx32 cs;
@@ -933,35 +933,35 @@ void CarPhysics::updateWheels() {
         if (playerCar != 0 && unk_314) {
             FxVec3 visualPos = wheels[i]->getVisualPosition(matrix);
             contact = wheels[i]->touching;
-            RowMtx43 m;
-            m.row0 = matrix.row0;
-            m.row1 = matrix.row1;
-            m.row2 = matrix.row2;
-            m.row3 = visualPos;
+            RowMtx43 hubMatrix;
+            hubMatrix.row0 = matrix.row0;
+            hubMatrix.row1 = matrix.row1;
+            hubMatrix.row2 = matrix.row2;
+            hubMatrix.row3 = visualPos;
             MtxFx43 roll;
-            fx32 c = wheels[i]->rotation;
-            cs = FX_CosIdx(func_020a25a8_radToIdx(c));
-            MTX_RotX43(&roll, FX_SinIdx(func_020a25a8_radToIdx(c)), cs);
+            fx32 wheelAngle = wheels[i]->rotation;
+            cs = FX_CosIdx(func_020a25a8_radToIdx(wheelAngle));
+            MTX_RotX43(&roll, FX_SinIdx(func_020a25a8_radToIdx(wheelAngle)), cs);
             if (isDesert) {
-                fx32 t = bodyRoll;
-                if (t > 0 && (i == 0 || i == 2)) {
-                    if (t > 0x333) {
+                fx32 bodyRoll_ = bodyRoll;
+                if (bodyRoll_ > 0 && (i == 0 || i == 2)) {
+                    if (bodyRoll_ > 0x333) {
                         contact = 0;
                     }
-                    fx32 k = FX_Mul(t, 0x1333);
+                    fx32 k = FX_Mul(bodyRoll_, 0x1333);
                     FxVec3 up = matrix.row1;
-                    FxVec3 d(FX_Mul(up.x, k), FX_Mul(up.y, k), FX_Mul(up.z, k));
-                    m.row3 += d;
-                    MTX_Concat33((MtxFx33*)&m, (MtxFx33*)&tilt, (MtxFx33*)&m);
-                } else if (t < 0 && (i == 1 || i == 3)) {
-                    if (t < -0x333) {
+                    FxVec3 lift(FX_Mul(up.x, k), FX_Mul(up.y, k), FX_Mul(up.z, k));
+                    hubMatrix.row3 += lift;
+                    MTX_Concat33((MtxFx33*)&hubMatrix, (MtxFx33*)&tilt, (MtxFx33*)&hubMatrix);
+                } else if (bodyRoll_ < 0 && (i == 1 || i == 3)) {
+                    if (bodyRoll_ < -0x333) {
                         contact = 0;
                     }
-                    fx32 k = FX_Mul(-t, 0x1333);
+                    fx32 k = FX_Mul(-bodyRoll_, 0x1333);
                     FxVec3 up = matrix.row1;
-                    FxVec3 d(FX_Mul(up.x, k), FX_Mul(up.y, k), FX_Mul(up.z, k));
-                    m.row3 += d;
-                    MTX_Concat33((MtxFx33*)&m, (MtxFx33*)&tilt, (MtxFx33*)&m);
+                    FxVec3 lift(FX_Mul(up.x, k), FX_Mul(up.y, k), FX_Mul(up.z, k));
+                    hubMatrix.row3 += lift;
+                    MTX_Concat33((MtxFx33*)&hubMatrix, (MtxFx33*)&tilt, (MtxFx33*)&hubMatrix);
                 }
             }
             if (i >= 2) {
@@ -969,7 +969,7 @@ void CarPhysics::updateWheels() {
                 s32 surface = hits.size() == 0 ? -1 : hits[0].surface;
                 MtxFx43 w;
                 MI_CpuCopyFast(&roll, &w, sizeof(MtxFx43));
-                MTX_Concat43(&w, (MtxFx43*)&m, &w);
+                MTX_Concat43(&w, (MtxFx43*)&hubMatrix, &w);
                 playerCar->setWheel(i, &w, contact, surface, wheel->getVisualCompression());
             } else {
                 CarWheel*& wheel = wheels[i];
@@ -979,15 +979,15 @@ void CarPhysics::updateWheels() {
                 MI_CpuCopyFast(&roll, &rs, sizeof(MtxFx43));
                 MTX_Concat43(&rs, &steer, &rs);
                 MI_CpuCopyFast(&rs, &w, sizeof(MtxFx43));
-                MTX_Concat43(&w, (MtxFx43*)&m, &w);
+                MTX_Concat43(&w, (MtxFx43*)&hubMatrix, &w);
                 playerCar->setWheel(i, &w, contact, surface, wheel->getVisualCompression());
             }
             if (i >= 2) {
-                playerCar->setHubMatrix(i, (MtxFx43*)&m);
+                playerCar->setHubMatrix(i, (MtxFx43*)&hubMatrix);
             } else {
                 MtxFx43 w;
                 MI_CpuCopyFast(&steer, &w, sizeof(MtxFx43));
-                MTX_Concat43(&w, (MtxFx43*)&m, &w);
+                MTX_Concat43(&w, (MtxFx43*)&hubMatrix, &w);
                 playerCar->setHubMatrix(i, &w);
             }
         }
@@ -1180,9 +1180,9 @@ void CarPhysics::updateContacts() {
     world->castQueuedSegments();
     int touching = 0;
     for (int i = 0; i < (int)wheels.size(); i++) {
-        u8 c = setWheelContact(wheels[i], wheelHits[i]);
-        wheelOnGround[i] = c;
-        if (c) {
+        u8 contact = setWheelContact(wheels[i], wheelHits[i]);
+        wheelOnGround[i] = contact;
+        if (contact) {
             touching++;
         }
     }
@@ -1211,9 +1211,9 @@ void CarPhysics::updateContacts() {
             if (t < 0) {
                 t = 0;
             }
-            const CollisionHit& h = bodyHits[5][0];
+            const CollisionHit& loopHit = bodyHits[5][0];
             t = FX_Mul(FX_Div(t, 0x5000), 0x2000);
-            FxVec3 m = (h.distance < 0 ? -h.distance : h.distance) * FxVec3(-h.normal.x, -h.normal.y, -h.normal.z);
+            FxVec3 m = (loopHit.distance < 0 ? -loopHit.distance : loopHit.distance) * FxVec3(-loopHit.normal.x, -loopHit.normal.y, -loopHit.normal.z);
             FxVec3 a(FX_Mul(m.x, t), FX_Mul(m.y, t), FX_Mul(m.z, t));
             velocityX += a.x;
             velocityY += a.y;
@@ -1273,9 +1273,9 @@ void CarPhysics::updateContacts() {
 // a with the fields added in place (a Vec made from the sums computes a and s field by field).
 // EVIDENCE: the ray down (-row 1) from the wheel through the collision world (queueSegment) into hits. Was func_020a15f0.
 void CarPhysics::castWheelRay(CarWheel* wheel, std::vector<CollisionHit>* hits) {
-    FxVec3 p = wheel->getPhysicsPosition(matrix);
-    FxVec3 a(p.x - FX_Mul(matrix.row1.x, wheel->radius), p.y - FX_Mul(matrix.row1.y, wheel->radius),
-                       p.z - FX_Mul(matrix.row1.z, wheel->radius));
+    FxVec3 physicsPosition = wheel->getPhysicsPosition(matrix);
+    FxVec3 a(physicsPosition.x - FX_Mul(matrix.row1.x, wheel->radius), physicsPosition.y - FX_Mul(matrix.row1.y, wheel->radius),
+                       physicsPosition.z - FX_Mul(matrix.row1.z, wheel->radius));
     FxVec3 s(a);
     s.x += FX_Mul(matrix.row1.x, 0x1800);
     s.y += FX_Mul(matrix.row1.y, 0x1800);
@@ -1305,14 +1305,14 @@ u8 CarPhysics::setWheelContact(CarWheel* wheel, const std::vector<CollisionHit>&
         wheel->compression = wheel->radius - 0x1332;
         return 0;
     }
-    const CollisionHit& h = hits[0];
-    s32 depth = 0x1800 - h.distance;
+    const CollisionHit& hit = hits[0];
+    s32 depth = 0x1800 - hit.distance;
     wheel->compression = depth;
     wheel->rawCompression = depth;
     wheel->touching = depth > 0;
-    wheel->contactNormal.x = h.normal.x;
-    wheel->contactNormal.y = h.normal.y;
-    wheel->contactNormal.z = h.normal.z;
+    wheel->contactNormal.x = hit.normal.x;
+    wheel->contactNormal.y = hit.normal.y;
+    wheel->contactNormal.z = hit.normal.z;
     wheel->clampCompression();
     if (wheel->touching) {
         onGround = 1;
@@ -1524,38 +1524,38 @@ void CarPhysics::collideCorner(int corner, const FxVec3& cornerPos) {
 //   from f12382, onLoopDeLoop read by LocalPlayer::update (loop camera on f12382, off f12671).
 void CarPhysics::updateSurface() {
     s32 best = -1;
-    u8 f4 = 0;
-    u8 f7 = 0;
-    u8 f8 = 0;
-    u8 f9 = 0;
-    u8 f10 = 0;
+    u8 onRumble = 0;
+    u8 onBoost = 0;
+    u8 onTrap = 0;
+    u8 onLoop = 0;
+    u8 onKind10 = 0;
     u32 bestCount = 0;
-    for (s32 t = -1; t < 12; t++) {
+    for (s32 surfaceId = -1; surfaceId < 12; surfaceId++) {
         u32 count = 0;
         for (u32 i = 0; i < 4; i++) {
             s32 surface = wheels[i]->surface;
-            if (surface == t) {
+            if (surface == surfaceId) {
                 count++;
             }
             if (surface == SURFACE_RUMBLE) {
-                f4 = 1;
+                onRumble = 1;
             } else if (surface == SURFACE_SPEED_BOOST) {
-                f7 = 1;
+                onBoost = 1;
             } else if (surface == SURFACE_SPEED_TRAP) {
-                f8 = 1;
+                onTrap = 1;
             } else if (surface == SURFACE_LOOP_DE_LOOP) {
-                f9 = 1;
+                onLoop = 1;
             } else if (surface == 10) {
-                f10 = 1;
+                onKind10 = 1;
             }
         }
         if (count > bestCount) {
-            best = t;
+            best = surfaceId;
             bestCount = count;
         }
     }
     CarRumble* rumble = Unk_020a79ac_getInstance();
-    if (f4) {
+    if (onRumble) {
         carRumbleOnRumbleStrip(rumble, forwardSpeed);
     } else if (gearbox->brake > 0) {
         carRumbleOnBrake(rumble, forwardSpeed);
@@ -1573,7 +1573,7 @@ void CarPhysics::updateSurface() {
     } else {
         surfaceParams = carSurfaceParams;
     }
-    if (f7) {
+    if (onBoost) {
         if (torqueScale != speedBoostTorque) {
             AudioManager* audio = audioManager;
             audio->playSound(soundEffectNamesGetInstance()->unk_50);
@@ -1581,18 +1581,18 @@ void CarPhysics::updateSurface() {
         }
         torqueScale = speedBoostTorque;
     }
-    onSpeedBoost = f7;
-    if (f8) {
+    onSpeedBoost = onBoost;
+    if (onTrap) {
         if (!onSpeedTrap) {
             speedTrapDrive = drive;
         }
         onSpeedTrap = 1;
     }
-    if (onSpeedTrap && f7) {
+    if (onSpeedTrap && onBoost) {
         onSpeedTrap = 0;
     }
-    onLoopDeLoop = f9;
-    onSurface10 = f10;
+    onLoopDeLoop = onLoop;
+    onSurface10 = onKind10;
     if (onSurface10) {
         surface10Frames++;
     } else {

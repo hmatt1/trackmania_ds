@@ -165,7 +165,7 @@ RefPtr<MenuNode> _ZN4Menu8findNodeEm(Menu* self, u32 id);
 
 BOOL editorGridIsFull(EditorGrid* g);
 RefPtr<Layer> _ZN11Application8getLayerEl(Application* self, s32 idx);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign, fx32 width);
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign, fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 MenuNode* makeSpriteNode(UiFactory* self, const NameId<SpriteNames>& res, int cell, const Unk_Vec2& pos);
@@ -318,11 +318,11 @@ static inline void Unk_ov002_02101cd0_blinkCounter(EditorUi* self, s32 frames) {
     if (n->sprites.size() == 0) {
         return;
     }
-    NodeSprite& g = n->sprites[0];
+    NodeSprite& sprite = n->sprites[0];
     if (editorGridIsFull(editorGrid)) {
         self->meterBlinkTimer += frames;
         if (self->meterBlinkTimer < 30) {
-            g.sprite.ptr->setCell(0);
+            sprite.sprite.ptr->setCell(0);
             return;
         }
         if (self->meterBlinkTimer > 60) {
@@ -331,7 +331,7 @@ static inline void Unk_ov002_02101cd0_blinkCounter(EditorUi* self, s32 frames) {
     } else {
         self->meterBlinkTimer = 0;
     }
-    g.sprite.ptr->setCell(self->meterLevel);
+    sprite.sprite.ptr->setCell(self->meterLevel);
 }
 
 // Whether a touch at (x, y) is on the editor's panels (not on the track).
@@ -398,8 +398,8 @@ EditorUi::EditorUi()
     for (int i = 0; i < 5; i++) {
         stockTexts[i] = 0;
     }
-    SaveTables* s = saveTables;
-    controlScheme = ((Profile*)s->tables[s->profile * 3].table)->rightHanded == 0;
+    SaveTables* saveTables_ = saveTables;
+    controlScheme = ((Profile*)saveTables_->tables[saveTables_->profile * 3].table)->rightHanded == 0;
 }
 
 EditorUi::~EditorUi() {
@@ -891,13 +891,13 @@ extern "C" void editorUiBuild(EditorUi* ui) {
     graphicsManager->loadSprite(NameId<SpriteNames>(blocks));
     graphicsManager->loadSprite(NameId<SpriteNames>(folders));
     for (int i = 0; i < 5; i++) {
-        const Unk_02060e30_Name& s24 = Unk_ov002_02101cd0_snd1(factory);
-        const Unk_02060e30_Name& s2c = Unk_ov002_02101cd0_snd2(factory);
+        const Unk_02060e30_Name& selectSound = Unk_ov002_02101cd0_snd1(factory);
+        const Unk_02060e30_Name& moveSound = Unk_ov002_02101cd0_snd2(factory);
         ui->pieceButtons[i] = makeSpriteNode(factory, NameId<SpriteNames>(blocks), 0,
                                       Unk_Vec2(Unk_ov002_02101cd0_FX(pieceButtonX[i]), FX32_CONST(160)));
         ui->pieceButtons[i].ptr->id = i;
-        ui->pieceButtons[i].ptr->selectSound = s24;
-        ui->pieceButtons[i].ptr->moveSound = s2c;
+        ui->pieceButtons[i].ptr->selectSound = selectSound;
+        ui->pieceButtons[i].ptr->moveSound = moveSound;
         ui->pieceButtons[i].ptr->unk_50 = 0;
         ui->pieceButtons[i].ptr->unk_51 = 0;
         ui->pieceButtons[i].ptr->setVisible(0);
@@ -906,8 +906,8 @@ extern "C" void editorUiBuild(EditorUi* ui) {
         ui->touchMenu.ptr->addNode(ui->pieceButtons[i]);
         ui->folderButtons[i] = makeSpriteNode(factory, NameId<SpriteNames>(folders), 0,
                                       Unk_Vec2(Unk_ov002_02101cd0_FX(pieceButtonX[i]), FX32_CONST(160)));
-        ui->folderButtons[i].ptr->selectSound = s24;
-        ui->folderButtons[i].ptr->moveSound = s2c;
+        ui->folderButtons[i].ptr->selectSound = selectSound;
+        ui->folderButtons[i].ptr->moveSound = moveSound;
         ui->folderButtons[i].ptr->id = i;
         ui->folderButtons[i].ptr->unk_50 = 0;
         ui->folderButtons[i].ptr->unk_51 = 0;
@@ -1005,10 +1005,10 @@ extern "C" void editorUiBuild(EditorUi* ui) {
     x += 48;
     ui->toolbarButtons[ui->toolbarCount++] = makeSilentButton(factory, 107, 35, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(x), 0));
     for (int i = 0; i < ui->toolbarCount; i++) {
-        const Unk_02060e30_Name& s24 = Unk_ov002_02101cd0_snd1(factory);
-        const Unk_02060e30_Name& s2c = Unk_ov002_02101cd0_snd2(factory);
-        ui->toolbarButtons[i].ptr->selectSound = s24;
-        ui->toolbarButtons[i].ptr->moveSound = s2c;
+        const Unk_02060e30_Name& selectSound = Unk_ov002_02101cd0_snd1(factory);
+        const Unk_02060e30_Name& moveSound = Unk_ov002_02101cd0_snd2(factory);
+        ui->toolbarButtons[i].ptr->selectSound = selectSound;
+        ui->toolbarButtons[i].ptr->moveSound = moveSound;
         ui->touchMenu.ptr->addNode(ui->toolbarButtons[i]);
     }
     ui->moveUpButton = makeSilentButton(factory, 121, 33, 0, Unk_Vec2(FX32_CONST(206), 0));
@@ -1236,8 +1236,8 @@ extern "C" void editorUiEnableRedo(EditorUi* self, u8 inputEnabled) {
 // EVIDENCE: writes EditorGrid::pieceCount to pieceCountText and sets meterLevel to the highest of the count (of 126)
 //   and the grid's two costs, 0..10; the grid calls it after each add and remove. Was func_ov002_021035dc.
 extern "C" void editorUiUpdateMeter(EditorUi* self) {
-    EditorGrid* g = editorGrid;
-    s32 cnt = g->pieceCount;
+    EditorGrid* editorGrid_ = editorGrid;
+    s32 cnt = editorGrid_->pieceCount;
     char buf[4];
     snprintf(buf, 4, "%d", cnt);
     self->pieceCountText->setText(buf);
@@ -1249,8 +1249,8 @@ extern "C" void editorUiUpdateMeter(EditorUi* self) {
         v = FX32_CONST(10);
     }
     s32 bar = v >> 12;
-    self->meterLevel = editorGridCostLevel(g);
-    s32 m1 = editorGridEnvCostLevel(g);
+    self->meterLevel = editorGridCostLevel(editorGrid_);
+    s32 m1 = editorGridEnvCostLevel(editorGrid_);
     if (m1 > self->meterLevel) {
         self->meterLevel = m1;
     }
@@ -1293,12 +1293,12 @@ extern "C" void editorUiOnPieceRemoved(EditorUi* self, TrackPiece* piece) {
     }
     bool found = false;
     for (int i = 0; i < self->folders.size(); i++) {
-        EditorFolder* f = self->folders[i];
+        EditorFolder* folder = self->folders[i];
         for (int j = 0; j < 10; j++) {
             // REVISIT: the id in a local gives the ROM's `cmp r2, r3` (written inline the operands swap).
-            s32 id = f->pieceIds[j];
+            s32 id = folder->pieceIds[j];
             if (id == piece->id) {
-                f->stock[j]++;
+                folder->stock[j]++;
                 found = true;
                 break;
             }
@@ -1317,11 +1317,11 @@ extern "C" void editorUiOnPieceRemoved(EditorUi* self, TrackPiece* piece) {
 //   func_ov002_021033a0.
 extern "C" void editorUiLoadLayout(EditorUi* self) {
     char buf[200];
-    RaceSetup* m = raceSetup;
-    if (m->mode != 7) {
-        snprintf(buf, 200, "screens/%s/TrackPieceLayout", raceSetupGetEnvironmentShortName(m));
+    RaceSetup* raceSetup_ = raceSetup;
+    if (raceSetup_->mode != 7) {
+        snprintf(buf, 200, "screens/%s/TrackPieceLayout", raceSetupGetEnvironmentShortName(raceSetup_));
     } else {
-        snprintf(buf, 200, "puz/%s/%d-Layout", raceSetupGetDifficultyName(m), m->trackNumber);
+        snprintf(buf, 200, "puz/%s/%d-Layout", raceSetupGetDifficultyName(raceSetup_), raceSetup_->trackNumber);
     }
     LuaScriptPtr doc = ScriptLoader::getInstance()->load(ScriptName(buf));
     self->currentFolder = editorUiReadFolder(self, doc.ptr, "TopFolder");
@@ -1339,12 +1339,12 @@ extern "C" EditorFolder* editorUiReadFolder(EditorUi* self, LuaScript* doc, cons
     s32 pieceId;
     u8 u8Val;
     u8 u9Val;
-    const char* s2;
-    char* n1;
-    char* n2;
+    const char* str2;
+    char* name1;
+    char* name2;
     s32 shapeId;
     TrackPieceCatalog* inst;
-    const char* s1;
+    const char* str1;
     const char* cell;
     LuaRef table = doc->getGlobal(name);
     if (table.isNil()) {
@@ -1399,29 +1399,29 @@ extern "C" EditorFolder* editorUiReadFolder(EditorUi* self, LuaScript* doc, cons
             if (sub.getType(idx) == 2) {
                 u9Val = (u8)(sub.getNumber(idx++) >> 12);
             }
-            s1 = sub.getString(idx);
-            s2 = NULL;
+            str1 = sub.getString(idx);
+            str2 = NULL;
             idx = (s32)(idx + 1);
             if (sub.inRange(idx)) {
-                s2 = sub.getString(idx);
+                str2 = sub.getString(idx);
                 // The original compares with the multi-character constant '/0' (0x2f30), not '\0'.
-                if (s2[0] == '/0') {
-                    s2 = NULL;
+                if (str2[0] == '/0') {
+                    str2 = NULL;
                 }
             }
-            u32 len1 = strlen(s1);
-            n1 = new char[len1 + 1];
-            strncpy(n1, s1, len1);
-            n1[len1] = 0;
-            n2 = NULL;
-            if (s2 != NULL) {
-                u32 len2 = strlen(s2);
-                n2 = new char[len2 + 1];
-                strncpy(n2, s2, len2);
-                n2[len2] = 0;
+            u32 len1 = strlen(str1);
+            name1 = new char[len1 + 1];
+            strncpy(name1, str1, len1);
+            name1[len1] = 0;
+            name2 = NULL;
+            if (str2 != NULL) {
+                u32 len2 = strlen(str2);
+                name2 = new char[len2 + 1];
+                strncpy(name2, str2, len2);
+                name2[len2] = 0;
             }
             inst = trackPieceCatalog;
-            inst->addPiece(new TrackPieceInfo((u8)pieceId, shapeId, u8Val, u9Val, n1, n2));
+            inst->addPiece(new TrackPieceInfo((u8)pieceId, shapeId, u8Val, u9Val, name1, name2));
         }
     }
     folder->count = count;
@@ -1530,9 +1530,9 @@ extern "C" void editorUiOpenFolder(EditorUi* self, const NameId<GeneralNames>& n
 //   entered name. Was func_ov002_02102bf8.
 extern "C" void editorUiSetTrackName(EditorUi* self, char* name) {
     (void)self;
-    TrackInfo* s = &raceTrack->trackInfo;
-    memset(s->trackName, 0, 12);
-    copyString(s->trackName, name);
+    TrackInfo* trackInfo = &raceTrack->trackInfo;
+    memset(trackInfo->trackName, 0, 12);
+    copyString(trackInfo->trackName, name);
 }
 
 // Shows the help for an item (by id) on the top screen: a title, up to three lines and the icons next to them.

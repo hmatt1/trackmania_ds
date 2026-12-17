@@ -64,8 +64,8 @@ ProfileMenuScreen::ProfileMenuScreen() : FrontEndMenuScreen(0x87) {}
 void ProfileMenuScreen::leave(int nextState) {
     FrontEndMenuScreen::leave(nextState);
     if (nextState == 8) {
-        SaveTables* q = saveTables;
-        nameEntryScreenSetName(((ProfileView*)q->tables[q->profile * 3].table)->name);
+        SaveTables* saveTables_ = saveTables;
+        nameEntryScreenSetName(((ProfileView*)saveTables_->tables[saveTables_->profile * 3].table)->name);
     }
 }
 

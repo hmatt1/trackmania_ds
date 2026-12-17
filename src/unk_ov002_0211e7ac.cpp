@@ -46,7 +46,7 @@ struct TrackObjectHandlers {
     TrackObjectHandlers();
     virtual ~TrackObjectHandlers();
     void remove(const char* name);
-    void add(const char* name, TrackObjectHandler* v);
+    void add(const char* name, TrackObjectHandler* handler);
 };
 
 // Main's camera trigger handler (src/unk_020a6b5c.cpp, 0x28 bytes).
@@ -86,12 +86,12 @@ struct TriggerBox {
     fx32 halfY;
     fx32 halfZ;
 
-    TriggerBox(const MtxFx43* m);
+    TriggerBox(const MtxFx43* matrix_);
     virtual void drawDebug(const MtxFx43* unused);
     void func_020a6278(const MtxFx43* m);
-    void scaleBy(fx32 s);
-    void moveBy(const VecFx32* v);
-    BOOL isInside(const VecFx32* v, int unused, u8* out);
+    void scaleBy(fx32 scale);
+    void moveBy(const VecFx32* delta);
+    BOOL isInside(const VecFx32* point, int unused, u8* out);
     void func_020a64d4();
 };
 
@@ -100,10 +100,10 @@ struct ChallengeFinishBoxPart {
     u8 unk_04[0xc];
 
     // REVISIT: main declares the last two parameters as int; the box trigger passes its name and matrix.
-    ChallengeFinishBoxPart(Trigger* boxTrigger_, int b, int c);
+    ChallengeFinishBoxPart(Trigger* boxTrigger_, int b, int placeMatrix);
     virtual ~ChallengeFinishBoxPart();
     void update();
-    void reset(const MtxFx43* m);
+    void reset(const MtxFx43* matrix_);
     void onLeave(int sideIndex);
     void onStay(int sideIndex);
     void onEnter(int sideIndex);
@@ -129,8 +129,8 @@ void func_020a732c(Unk_ov002_0211f014_F4* p, int i);
 void func_020a7330(Unk_ov002_0211f014_F4* p, int i);
 void func_020a7334(Unk_ov002_0211f014_F4* p, Trigger* base, const char* name, const MtxFx43* m);
 // REVISIT: members of the marker's base, TriggerMarker.
-void triggerMarkerSetMatrix(ChallengeFinishBoxPart* self, const MtxFx43* m);
-void triggerMarkerSetPosition(ChallengeFinishBoxPart* self, const VecFx32* v);
+void triggerMarkerSetMatrix(ChallengeFinishBoxPart* self, const MtxFx43* matrix_);
+void triggerMarkerSetPosition(ChallengeFinishBoxPart* self, const VecFx32* pos);
 void triggerListAdd(TriggerList* self, Trigger* trigger);
 }
 
@@ -170,11 +170,11 @@ struct ChallengeFinishLineTrigger_T : Trigger {
         plane.setCenter(position);
         func_020a731c(&part, position);
     }
-    virtual void setMatrix(const MtxFx43* m) {
-        Trigger::setMatrix(m);
-        func_020a7318(&part, m);
+    virtual void setMatrix(const MtxFx43* matrix_) {
+        Trigger::setMatrix(matrix_);
+        func_020a7318(&part, matrix_);
     }
-    virtual void vf4(fx32 s) { plane.func_020a68d0(); }
+    virtual void vf4(fx32 scale) { plane.func_020a68d0(); }
     virtual void resetPoint(int sideIndex, const VecFx32* point) {
         plane.recordSide(sideIndex, point);
         insideMask &= ~(1 << sideIndex);
@@ -205,7 +205,7 @@ struct ChallengeFinishLineTrigger_T : Trigger {
         insideMask = 0;
     }
     virtual void update() { func_020a7324(&part); }
-    virtual void drawDebug(const MtxFx43* m) { plane.drawDebug(m); }
+    virtual void drawDebug(const MtxFx43* matrix_) { plane.drawDebug(matrix_); }
     virtual u8 isDebugDrawn() { return s_unk; }
     virtual void setDebugDrawn(u8 drawn) { s_unk = drawn; }
 
@@ -244,11 +244,11 @@ struct ChallengeFinishBoxTrigger_T : Trigger {
         box.moveBy(position);
         triggerMarkerSetPosition(&part, position);
     }
-    virtual void setMatrix(const MtxFx43* m) {
-        Trigger::setMatrix(m);
-        triggerMarkerSetMatrix(&part, m);
+    virtual void setMatrix(const MtxFx43* matrix_) {
+        Trigger::setMatrix(matrix_);
+        triggerMarkerSetMatrix(&part, matrix_);
     }
-    virtual void vf4(fx32 s) { box.scaleBy(s); }
+    virtual void vf4(fx32 scale) { box.scaleBy(scale); }
     virtual void resetPoint(int sideIndex, const VecFx32* point) {
         box.func_020a64d4();
         insideMask &= ~(1 << sideIndex);
@@ -279,7 +279,7 @@ struct ChallengeFinishBoxTrigger_T : Trigger {
         insideMask = 0;
     }
     virtual void update() { part.update(); }
-    virtual void drawDebug(const MtxFx43* m) { box.drawDebug(m); }
+    virtual void drawDebug(const MtxFx43* matrix_) { box.drawDebug(matrix_); }
     virtual u8 isDebugDrawn() { return s_unk; }
     virtual void setDebugDrawn(u8 drawn) { s_unk = drawn; }
 
@@ -357,8 +357,8 @@ struct TrackObjectSetup {
 
     TrackObjectSetup();
     ~TrackObjectSetup();
-    void removeElement(MovableObjectList* e);
-    void addElement(MovableObjectList* e);
+    void removeElement(MovableObjectList* list);
+    void addElement(MovableObjectList* list);
 };
 
 // The one TrackObjectSetup (src/unk_02091efc.cpp makes and deletes it), in DTCM.
@@ -444,14 +444,14 @@ TrackObjectSetup::~TrackObjectSetup() {
 }
 
 // EVIDENCE: push_back to the list; TriggerList's constructor passes itself. Was func_ov002_0211e80c.
-void TrackObjectSetup::addElement(MovableObjectList* e) {
-    unk_00.push_back(e);
+void TrackObjectSetup::addElement(MovableObjectList* list) {
+    unk_00.push_back(list);
 }
 
 // EVIDENCE: erases e from the list; TriggerList's destructor passes itself. Was func_ov002_0211e7b0.
-void TrackObjectSetup::removeElement(MovableObjectList* e) {
+void TrackObjectSetup::removeElement(MovableObjectList* list) {
     for (std::list<MovableObjectList*>::iterator it = unk_00.begin(); it != unk_00.end(); ++it) {
-        if (*it == e) {
+        if (*it == list) {
             unk_00.erase(it);
             return;
         }

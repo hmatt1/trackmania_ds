@@ -58,9 +58,9 @@ void audioManagerUpdate(AudioManager* p);
 
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 void makeLinkIcon(FrontEndScreen* self);
 void frontEndCyclePalette(FrontEndScreen* self);
@@ -124,34 +124,34 @@ void FrontEndScreen::enter(int prevState) {
     prevScreen = prevState;
     paletteTimer = 0;
     paletteStep = 0;
-    AudioManager* g = audioManager;
+    AudioManager* audioManager_ = audioManager;
     // REVISIT: the music's track playing (0: none) through the header's bytes.
-    if (*(s32*)&g->unk_00[4] == 0) {
-        audioManagerPlayMusic(g, musicTrack(), FX32_CONST(0.75));
+    if (*(s32*)&audioManager_->unk_00[4] == 0) {
+        audioManagerPlayMusic(audioManager_, musicTrack(), FX32_CONST(0.75));
     }
-    BrightnessFade* s = brightnessFade;
-    brightnessFadeToNormal(s, 63, 63, 246);
+    BrightnessFade* brightnessFade_ = brightnessFade;
+    brightnessFadeToNormal(brightnessFade_, 63, 63, 246);
     RefPtr<Layer> layer = application->getLayer(0);
     const char* top = topScreenBackground();
     const char* bottom = bottomScreenBackground();
-    BackgroundFader* f = backgroundFader;
+    BackgroundFader* backgroundFader_ = backgroundFader;
     if (graphicsManager->isMainOnBottom()) {
-        const char* t = top;
+        const char* top_ = top;
         top = bottom;
-        bottom = t;
+        bottom = top_;
     }
     if (top != 0 && *top != 0) {
-        if (s->fading == 0 && s->mainBrightness == s->mainTarget) {
-            fadeToBackground(f, &f->screens[0], NameId<MapNames>(top), 9);
+        if (brightnessFade_->fading == 0 && brightnessFade_->mainBrightness == brightnessFade_->mainTarget) {
+            fadeToBackground(backgroundFader_, &backgroundFader_->screens[0], NameId<MapNames>(top), 9);
         } else {
-            showBackground(f, &f->screens[0], NameId<MapNames>(top), -1);
+            showBackground(backgroundFader_, &backgroundFader_->screens[0], NameId<MapNames>(top), -1);
         }
     }
     if (bottom != 0 && *bottom != 0) {
-        if (s->fading == 0 && s->subBrightness == s->subTarget) {
-            fadeToBackground(f, &f->screens[1], NameId<MapNames>(bottom), 9);
+        if (brightnessFade_->fading == 0 && brightnessFade_->subBrightness == brightnessFade_->subTarget) {
+            fadeToBackground(backgroundFader_, &backgroundFader_->screens[1], NameId<MapNames>(bottom), 9);
         } else {
-            showBackground(f, &f->screens[1], NameId<MapNames>(bottom), -1);
+            showBackground(backgroundFader_, &backgroundFader_->screens[1], NameId<MapNames>(bottom), -1);
         }
     }
     graphicsManager->setSpritePalette(NameId<SpriteNames>(frontEndCellName), 1);
@@ -253,14 +253,14 @@ void FrontEndScreen::leave(int nextState) {
         itemMenu = (Menu*)0;
     }
     if (nextState == 0x55) {
-        BackgroundFader* f = backgroundFader;
-        removeBackgrounds(f, &f->screens[0]);
-        removeBackgrounds(f, &f->screens[1]);
+        BackgroundFader* backgroundFader_ = backgroundFader;
+        removeBackgrounds(backgroundFader_, &backgroundFader_->screens[0]);
+        removeBackgrounds(backgroundFader_, &backgroundFader_->screens[1]);
     }
     if (nextState == 0x5b) {
-        BackgroundFader* f = backgroundFader;
-        removeBackgrounds(f, &f->screens[0]);
-        removeBackgrounds(f, &f->screens[1]);
+        BackgroundFader* backgroundFader_ = backgroundFader;
+        removeBackgrounds(backgroundFader_, &backgroundFader_->screens[0]);
+        removeBackgrounds(backgroundFader_, &backgroundFader_->screens[1]);
     }
     topBackgroundIndex = 0;
     topCycleTimer = 0;
@@ -287,7 +287,7 @@ void FrontEndScreen::goTo(s32 nextScreen_, int fade, int fadeOutSound, int how, 
 //   (FrontEndScreen::update sets its cell to base + networkLink->getLinkLevel()), called by load/enter right after
 //   makeMenus. Was makeBackButton (F5), func_ov003_02111ccc.
 void makeLinkIcon(FrontEndScreen* self) {
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     NetworkLink* n = networkLink;
     if (n->isConnected() || self->linkIconAlways) {
         u32 kind;
@@ -302,16 +302,16 @@ void makeLinkIcon(FrontEndScreen* self) {
         } else {
             kind = 3;
         }
-        self->linkIcon = makeEntryNode(m, kind, self->linkIconPos);
+        self->linkIcon = makeEntryNode(uiFactory_, kind, self->linkIconPos);
         if (self->linkIconInItemMenu != 0) {
             self->itemMenu.ptr->addNode(self->linkIcon);
         } else {
             self->titleMenu.ptr->addNode(self->linkIcon);
         }
-        self->linkIconCell = getSpriteEntry(m, kind)->selectedCell;
+        self->linkIconCell = getSpriteEntry(uiFactory_, kind)->selectedCell;
     }
     if (self->hasWaitIcon) {
-        self->waitIcon = makeEntryNode(m, 0xa1, Unk_Vec2(FX32_CONST(116), FX32_CONST(163)));
+        self->waitIcon = makeEntryNode(uiFactory_, 0xa1, Unk_Vec2(FX32_CONST(116), FX32_CONST(163)));
         self->itemMenu.ptr->addNode(self->waitIcon);
         self->waitIcon.ptr->setVisible(self->waitIconVisible);
     }
@@ -322,13 +322,13 @@ void FrontEndScreen::cycleTopBackground() {
         if (++topBackgroundIndex >= 3) {
             topBackgroundIndex = 0;
         }
-        BackgroundFader* f = backgroundFader;
+        BackgroundFader* backgroundFader_ = backgroundFader;
         const char* top = topBackgroundNames[topBackgroundIndex];
         if (top != 0 && *top != 0) {
             if (brightnessFade->mainBrightness == brightnessFade->mainTarget) {
-                fadeToBackground(f, &f->screens[0], NameId<MapNames>(top), 9);
+                fadeToBackground(backgroundFader_, &backgroundFader_->screens[0], NameId<MapNames>(top), 9);
             } else {
-                showBackground(f, &f->screens[0], NameId<MapNames>(top), -1);
+                showBackground(backgroundFader_, &backgroundFader_->screens[0], NameId<MapNames>(top), -1);
             }
         }
         topCycleTimer = 0;
@@ -344,22 +344,22 @@ void FrontEndScreen::cycleTopBackground() {
 //   sprites 0x85..0x87. Was func_ov003_02111978.
 void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos) {
     char buf[4];
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     fx32 px = pos->x;
     fx32 py = pos->y;
-    menu.ptr->addNode(makeEntryNode(m, 0x85, Unk_Vec2(px, py)));
+    menu.ptr->addNode(makeEntryNode(uiFactory_, 0x85, Unk_Vec2(px, py)));
     formatString(buf, 4, "%d", x);
-    Unk_Ptr<TextNode> t = makeText(m, buf, px, py - 0x4fff, 0, 0, 0, FX32_CONST(252));
+    Unk_Ptr<TextNode> t = makeText(uiFactory_, buf, px, py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos(px - t.ptr->size.x - FX32_CONST(2), py - 0x4fff);
     menu.ptr->addNode(toNodePtr(t.ptr));
-    menu.ptr->addNode(makeEntryNode(m, 0x86, Unk_Vec2(px + FX32_CONST(43), py)));
+    menu.ptr->addNode(makeEntryNode(uiFactory_, 0x86, Unk_Vec2(px + FX32_CONST(43), py)));
     formatString(buf, 4, "%d", y);
-    t = makeText(m, buf, px + FX32_CONST(43), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
+    t = makeText(uiFactory_, buf, px + FX32_CONST(43), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos((fx32)(px + FX32_CONST(43) - t.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
     menu.ptr->addNode(toNodePtr(t.ptr));
-    menu.ptr->addNode(makeEntryNode(m, 0x87, Unk_Vec2(px + FX32_CONST(86), py)));
+    menu.ptr->addNode(makeEntryNode(uiFactory_, 0x87, Unk_Vec2(px + FX32_CONST(86), py)));
     formatString(buf, 4, "%d", z);
-    t = makeText(m, buf, px + FX32_CONST(86), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
+    t = makeText(uiFactory_, buf, px + FX32_CONST(86), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos((fx32)(px + FX32_CONST(86) - t.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
     menu.ptr->addNode(toNodePtr(t.ptr));
 }
@@ -375,11 +375,11 @@ void frontEndCyclePalette(FrontEndScreen* self) {
         if (self->paletteStep >= 16) {
             self->paletteStep = 0;
         }
-        s32 a = self->paletteStep;
-        s32 b = a;
+        s32 paletteStep = self->paletteStep;
+        s32 b = paletteStep;
         for (int i = 0; i < 3; i++) {
-            if (--a < 0) {
-                a = 15;
+            if (--paletteStep < 0) {
+                paletteStep = 15;
             }
             if (++b >= 16) {
                 b = 0;
@@ -388,7 +388,7 @@ void frontEndCyclePalette(FrontEndScreen* self) {
         u16* pal = (u16*)0x5000600;
         pal[0xda / 2] = frontEndCycleColors[b];
         pal[0xdc / 2] = frontEndCycleColors[self->paletteStep];
-        pal[0xde / 2] = frontEndCycleColors[a];
+        pal[0xde / 2] = frontEndCycleColors[paletteStep];
         self->paletteTimer = 0;
     }
 }

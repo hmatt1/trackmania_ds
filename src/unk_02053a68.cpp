@@ -61,10 +61,10 @@ void LuaScript::close() {
 // EVIDENCE: runs a script's chunk: luaL_loadbuffer then lua_pcall(L, 0, 0, 0), pops the error message on failure,
 //   returns whether both succeeded. ScriptLoader::load (0x02060598) calls it on each script it loads.
 //   Was func_02053ab0.
-BOOL LuaScript::run(LuaChunkView* arg) {
-    u32 size = arg->size;
-    const char* buf = arg->data;
-    int status = luaL_loadbuffer(L, buf, size, arg->name.c_str());
+BOOL LuaScript::run(LuaChunkView* chunk) {
+    u32 size = chunk->size;
+    const char* buf = chunk->data;
+    int status = luaL_loadbuffer(L, buf, size, chunk->name.c_str());
     if (status == 0) {
         status = lua_pcall(L, 0, 0, 0);
     }

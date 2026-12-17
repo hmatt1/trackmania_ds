@@ -32,7 +32,7 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -40,7 +40,7 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 // menuState's functions (src/unk_ov003_0211bc88.cpp)
 void menuStateSetMainMenuItem(MenuState* self, s32 mainMenuItem);
 void menuStateSetRaceMode(MenuState* self, s32 raceMode);
-void menuStateSetListTrack(MenuState* self, int trackIndex, s32 v);
+void menuStateSetListTrack(MenuState* self, int trackIndex, s32 track);
 void menuStateSetTrackCount(MenuState* self, s32 trackCount);
 }
 
@@ -67,13 +67,13 @@ static const fx32 s_ys[2] = {FX32_CONST(50), FX32_CONST(86)};
 HostSettingsWaitScreen::HostSettingsWaitScreen() : FrontEndScreen(0x3b) {}
 
 void HostSettingsWaitScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     hasWaitIcon = 1;
     waitIconVisible = 1;
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "MultiCardTitle"));
-    itemMenu_.ptr->addNode(makeText(m, networkGame->getPlayerName(0)->unk_00, FX32_CONST(128), s_ys[1], 1, 1, 0,
+    itemMenu_.ptr->addNode(makeText(uiFactory_, networkGame->getPlayerName(0)->unk_00, FX32_CONST(128), s_ys[1], 1, 1, 0,
                                        FX32_CONST(252)));
-    itemMenu_.ptr->addNode(makeTextByName(m, "NetWaitFor", FX32_CONST(128), s_ys[0], 0, 1, 0, FX32_CONST(252)));
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory_, "NetWaitFor", FX32_CONST(128), s_ys[0], 0, 1, 0, FX32_CONST(252)));
 }
 
 void HostSettingsWaitScreen::updateScreen(int frames) {
@@ -98,16 +98,16 @@ void HostSettingsWaitScreen::receiveSettings() {
     s32* msg = (s32*)wirelessLayer->receive(&from);
     while (msg != 0) {
         if (*msg == 2) {
-            NetworkGameSettings* d = &networkGame->settings;
-            memcpy(d, msg, sizeof(*d));
+            NetworkGameSettings* settings = &networkGame->settings;
+            memcpy(settings, msg, sizeof(*settings));
             done = TRUE;
             MenuState* st = menuState;
             menuStateSetMainMenuItem(st, 3);
             menuStateSetRaceMode(st, 2);
             int n = 0;
             for (int i = 0; i < 5; i++) {
-                if (d->tracks[i] != -1) {
-                    menuStateSetListTrack(st, n, d->tracks[i]);
+                if (settings->tracks[i] != -1) {
+                    menuStateSetListTrack(st, n, settings->tracks[i]);
                     n++;
                 }
             }

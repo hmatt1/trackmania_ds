@@ -42,7 +42,7 @@ struct WirelessLayerBase : WirelessLayerHolder<WirelessLayerBase> {
     virtual BOOL isChild() = 0;  // EVIDENCE: running in mode 2 or 3 (startChild). Was vf16.
     virtual u32 getState() = 0;  // EVIDENCE: 0 starting, 1 connected, 2 ending, 3 idle (set around WM_End/WM_Reset). Was vf17.
     virtual void end() = 0;  // EVIDENCE: asks the per-frame update to end (WM_EndMP/WM_EndParent/WM_Disconnect, WM_End). Was vf18.
-    virtual int send(const void* data, u16 size, int a) = 0;  // EVIDENCE: copies the data into a buffer and WM_SetMPDataToPortEx to every aid. Was vf19.
+    virtual int send(const void* data, u16 size, int port4) = 0;  // EVIDENCE: copies the data into a buffer and WM_SetMPDataToPortEx to every aid. Was vf19.
     virtual void* receive(u32* aid) = 0;  // EVIDENCE: the oldest message the port callback queued and its sender's player number. Was vf20.
     virtual void releaseReceived() = 0;  // EVIDENCE: frees the oldest queued message's buffer and drops it from the queue. Was vf21.
     virtual s32 getPendingSendCount() = 0;  // EVIDENCE: WirelessLayer: send()s not yet confirmed by their WM_SetMPDataToPortEx callback; the lobby waits for 0. Was vf22.

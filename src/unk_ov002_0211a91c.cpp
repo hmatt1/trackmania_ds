@@ -39,7 +39,7 @@ struct HudTimer {
     ~HudTimer();
     void setTime(s32 seconds);
     void setDashes(int dashes_);
-    void update(s32 v);
+    void update(s32 frames);
     void setShown(u8 show);
     void removeSprites();
     void createSprites(const Unk_Vec2& pos, int screen, int b, u8 dashes_, int resetTime_, u8 smallFont);
@@ -103,7 +103,7 @@ struct TargetPanel {
 
     TargetPanel();
     ~TargetPanel();
-    void update(s32 v);
+    void update(s32 frames);
     void setShown(u8 show);
     void reset();
     void destroy();
@@ -124,7 +124,7 @@ struct CountdownDisplay {
     void create(BOOL b);
     void destroy();
     void reset();
-    void update(s32 t);
+    void update(s32 frames);
     void setShown(u8 shown_);
 };
 
@@ -191,7 +191,7 @@ struct HudBacking : ParticleSystem {
     virtual BOOL hasCustomDraw();
     virtual BOOL setupOwnMatrix();
     virtual void draw(VecFx32* right, VecFx32* up);
-    void setSingleDigitLaps(BOOL b);
+    void setSingleDigitLaps(BOOL single);
 };
 
 // Overlay 2's race object (raceTrack); only what this file uses.
@@ -220,17 +220,17 @@ extern Progression* progression;
 extern UiFactory* uiFactory;
 
 Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-u32 stringLength(const char* s);
-void getPuzzleMedalTargets(Progression* self, s32* a, s32* b, s32* c, int mode, u32 difficulty, u32 challenge);
-void getPlatformMedalTargets(Progression* self, s32* a, s32* b, s32* c, int mode, u32 difficulty, u32 challenge);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+u32 stringLength(const char* str);
+void getPuzzleMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, int mode, u32 difficulty, u32 challenge);
+void getPlatformMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, int mode, u32 difficulty, u32 challenge);
 Unk_Ptr<Menu> raceHudGetTopTree(struct RaceHud* race);
-Unk_Vec2 hudTimerGetSize(int a);
+Unk_Vec2 hudTimerGetSize(int small);
 void hudTimerStop(HudTimer* self);
 void hudTimerStart(HudTimer* self);
 void hudTimerSetCountDown(HudTimer* self);
@@ -372,7 +372,7 @@ extern "C" {
 void raceHudShowCountdownBacking(RaceHud* self, u8 showCountdown);
 void getTrackName(char* buf, u32 size);
 void getTrackNameAndAuthor(char* name, u32 nameSize, char* author, u32 authorSize);
-void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c);
+void raceHudSetMenuOpen(RaceHud* race, int open, int hideNow, int showTop);
 void getNextTargetTime(s32 bronze, s32 silver, s32 gold, s32 best, s32* out, s32* idx);
 void getGhostFinishTimes(s32* bronze, s32* silver, s32* gold);
 void raceHudSetupTargets(RaceHud* self);
@@ -409,9 +409,9 @@ RaceHud::~RaceHud() {}
 // EVIDENCE: loads "HUD/cell/HUD_UI_palette" (raceHudSpritePaletteName) on both screens (vf72); src/unk_02091efc.cpp
 //   calls it after RaceHud::load. Was func_ov002_0211d454.
 void raceHudLoadPalette(RaceHud* self) {
-    GraphicsManagerBase* g = graphicsManager;
-    g->setSpritePalette(Unk_0212e5c0_H(raceHudSpritePaletteName), 1);
-    g->setSpritePalette(Unk_0212e5c0_H(raceHudSpritePaletteName), 0);
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
+    graphicsManager_->setSpritePalette(Unk_0212e5c0_H(raceHudSpritePaletteName), 1);
+    graphicsManager_->setSpritePalette(Unk_0212e5c0_H(raceHudSpritePaletteName), 0);
 }
 
 // EVIDENCE: resets the race clock (to 3.0 counting down with the start countdown shown when `withCountdown`, else 0),
@@ -444,14 +444,14 @@ void raceHudRestart(RaceHud* self, u8 withCountdown) {
 // EVIDENCE: raceTrackOnCheckpoint calls it with the checkpoint's number; shows the split times by game mode
 //   (ghost in 1/3, hot seat in 4/5, the clock alone in 2). Was func_ov002_0211d328.
 void raceHudOnCheckpoint(RaceHud* self, u32 sel) {
-    RaceSetup* g = raceSetup;
-    if (g->mode == 1 || g->mode == 3) {
+    RaceSetup* raceSetup_ = raceSetup;
+    if (raceSetup_->mode == 1 || raceSetup_->mode == 3) {
         raceHudShowSplitGhost(self, sel);
     }
-    if (!(g->mode != 5 && g->mode != 4)) {
+    if (!(raceSetup_->mode != 5 && raceSetup_->mode != 4)) {
         raceHudShowSplitHotSeat(self, sel);
     }
-    if (g->mode == 2) {
+    if (raceSetup_->mode == 2) {
         self->splitTime.setTime(self->raceClock.time);
         self->splitTime.setShown(1);
         self->splitDiff.setShown(0);
@@ -506,9 +506,9 @@ void raceHudShowSplitHotSeat(RaceHud* self, u32 sel) {
     RaceTrack* race = raceTrack;
     u32 t = race->lapCount - race->state->lapsLeft;
     u32 best = 0;
-    GameState* o = stateMachine->getState(0x29);
-    if (o != 0) {
-        CarRecording* gh = ((HotSeatRace*)o)->bestOtherGhost();
+    GameState* state = stateMachine->getState(0x29);
+    if (state != 0) {
+        CarRecording* gh = ((HotSeatRace*)state)->bestOtherGhost();
         if (gh != 0) {
             if (sel == 255) {
                 best = gh->finishTime;
@@ -542,14 +542,14 @@ void raceHudShowSplitHotSeat(RaceHud* self, u32 sel) {
 //   lap (f14873, with raceHudShowSplitGhost(255): a ghost race), not on the two earlier crossings; the editor test
 //   runs' finish (20261217-135014 f12152, -135433 f5184); each time hudTimerStop, raceHudUpdateBest, hudTimerBlink.
 void raceHudOnFinish(RaceHud* self) {
-    RaceSetup* g = raceSetup;
-    if (g->mode == 1 || g->mode == 3) {
+    RaceSetup* raceSetup_ = raceSetup;
+    if (raceSetup_->mode == 1 || raceSetup_->mode == 3) {
         raceHudShowSplitGhost(self, 255);
     }
-    if (!(g->mode != 5 && g->mode != 4)) {
+    if (!(raceSetup_->mode != 5 && raceSetup_->mode != 4)) {
         raceHudShowSplitHotSeat(self, 255);
     }
-    if (g->mode == 2) {
+    if (raceSetup_->mode == 2) {
         self->splitTime.setTime(self->raceClock.time);
         self->splitTime.setShown(1);
         self->splitDiff.setShown(0);
@@ -572,50 +572,50 @@ void raceHudOnFinish(RaceHud* self) {
 //   (getRaceBestTime / getPuzzleBestTime / getPlatformBestRetries of the profile's record table) and blinks it.
 //   Was func_ov002_0211cf38.
 void raceHudUpdateBest(RaceHud* self) {
-    RaceSetup* g = raceSetup;
+    RaceSetup* raceSetup_ = raceSetup;
     SaveTables* sv = saveTables;
     ProfileProgress* rec = (ProfileProgress*)sv->tables[sv->profile * 3 + 2].table;
-    s32 mode = g->mode;
+    s32 mode = raceSetup_->mode;
     if (mode == 2 || mode == 4 || mode == 5) {
         return;
     }
     if (mode == 6) {
         RaceTrack* race = raceTrack;
         if (race->trackInfo.isPlatform == 0) {
-            s32 t = self->raceClock.time;
-            s32 lim = g->authorTime;
-            if (t < lim || lim == 0) {
+            s32 time = self->raceClock.time;
+            s32 lim = raceSetup_->authorTime;
+            if (time < lim || lim == 0) {
                 self->targetPanel.bestTime.setDashes(0);
-                self->targetPanel.bestTime.setTime(t);
+                self->targetPanel.bestTime.setTime(time);
                 hudTimerBlink(&self->targetPanel.bestTime, 1000);
             }
             return;
         }
-        s32 v = self->retriesPanel.getRetries();
-        if (v < race->trackInfo.authorRetries) {
-            self->retriesPanel.setBest(v);
+        s32 retries = self->retriesPanel.getRetries();
+        if (retries < race->trackInfo.authorRetries) {
+            self->retriesPanel.setBest(retries);
             self->retriesPanel.blinkBest(1000);
         }
         return;
     }
     if (mode == 8) {
-        s32 v = self->retriesPanel.getRetries();
-        if (v < rec->getPlatformBestRetries(mode, g->difficulty, (u8)g->trackNumber)) {
-            self->retriesPanel.setBest(v);
+        s32 retries = self->retriesPanel.getRetries();
+        if (retries < rec->getPlatformBestRetries(mode, raceSetup_->difficulty, (u8)raceSetup_->trackNumber)) {
+            self->retriesPanel.setBest(retries);
             self->retriesPanel.blinkBest(1000);
         }
         return;
     }
-    s32 t = self->raceClock.time;
+    s32 time = self->raceClock.time;
     s32 best;
     if (mode == 3 || mode == 1) {
-        best = rec->getRaceBestTime(g->environment, g->difficulty, (u8)g->trackNumber);
+        best = rec->getRaceBestTime(raceSetup_->environment, raceSetup_->difficulty, (u8)raceSetup_->trackNumber);
     } else if (mode == 7) {
-        best = rec->getPuzzleBestTime(g->difficulty, (u8)g->trackNumber);
+        best = rec->getPuzzleBestTime(raceSetup_->difficulty, (u8)raceSetup_->trackNumber);
     }
-    if (t < best || best == 0) {
+    if (time < best || best == 0) {
         self->targetPanel.bestTime.setDashes(0);
-        self->targetPanel.bestTime.setTime(t);
+        self->targetPanel.bestTime.setTime(time);
         hudTimerBlink(&self->targetPanel.bestTime, 1000);
     }
 }
@@ -686,8 +686,8 @@ void RaceHud::load() {
     case 6:
     case 7:
     case 8: {
-        Unk_Vec2 v = hudTimerGetSize(0);
-        pos = Unk_Vec2(FX32_CONST(128) - v.x / 2, FX32_CONST(95));
+        Unk_Vec2 timerSize = hudTimerGetSize(0);
+        pos = Unk_Vec2(FX32_CONST(128) - timerSize.x / 2, FX32_CONST(95));
         namePos = raceHudSoloTrackNamePos;
         break;
     }
@@ -815,8 +815,8 @@ void raceHudCreateTrackName(RaceHud* self, fx32 x, fx32 y) {
     char name[30];
     char car[11];
     getTrackNameAndAuthor(name, sizeof(name), car, sizeof(car));
-    UiFactory* m = uiFactory;
-    s32 w = getTextWidth(getFont(m, 1).ptr, name);
+    UiFactory* uiFactory_ = uiFactory;
+    s32 w = getTextWidth(getFont(uiFactory_, 1).ptr, name);
     BOOL small;
     if (w < 0x64000) {
         small = TRUE;
@@ -826,41 +826,41 @@ void raceHudCreateTrackName(RaceHud* self, fx32 x, fx32 y) {
     if (!small) {
         BOOL big = getTextWidth(getFont(uiFactory, 0).ptr, name) > 0x64000;
         if (big) {
-            char t[64];
-            copyString(t, name);
-            u32 n = stringLength(t);
-            char* e = t + n;
-            while (getTextWidth(getFont(uiFactory, 0).ptr, t) > 0x64000) {
+            char text[64];
+            copyString(text, name);
+            u32 n = stringLength(text);
+            char* end = text + n;
+            while (getTextWidth(getFont(uiFactory, 0).ptr, text) > 0x64000) {
                 if (n == 1) {
                     break;
                 }
-                e--;
+                end--;
                 n--;
-                *e = 0;
+                *end = 0;
             }
-            copyString(name, t);
+            copyString(name, text);
         }
     }
-    self->trackNameText = makeText(m, name, x, y, small, 1, 0, 0xfc000);
+    self->trackNameText = makeText(uiFactory_, name, x, y, small, 1, 0, 0xfc000);
     self->bottomTree->addNode(toNodePtr(self->trackNameText.ptr));
     self->trackNameText->setVisible(0);
     w = getTextWidth(getFont(uiFactory, 0).ptr, car);
     if (w > 0x64000) {
-        char t[64];
-        copyString(t, car);
-        u32 n = stringLength(t);
-        char* e = t + n;
-        while (getTextWidth(getFont(uiFactory, 0).ptr, t) > 0x64000) {
+        char text[64];
+        copyString(text, car);
+        u32 n = stringLength(text);
+        char* end = text + n;
+        while (getTextWidth(getFont(uiFactory, 0).ptr, text) > 0x64000) {
             if (n == 1) {
                 break;
             }
-            e--;
+            end--;
             n--;
-            *e = 0;
+            *end = 0;
         }
-        copyString(car, t);
+        copyString(car, text);
     }
-    self->authorText = makeText(m, car, x, y + FX32_CONST(15), 0, 1, 0, 0xfc000);
+    self->authorText = makeText(uiFactory_, car, x, y + FX32_CONST(15), 0, 1, 0, 0xfc000);
     self->bottomTree->addNode(toNodePtr(self->authorText.ptr));
     self->authorText->setVisible(0);
 }
@@ -975,15 +975,15 @@ void raceHudReset(RaceHud* self) {
 void raceHudUpdateNetIcon(RaceHud* self) {
     if (self->netIcon.ptr) {
         u8 v = self->netIconFrame + networkLink->getLinkLevel();
-        NodeSprite* c = &self->netIcon->sprites[0];
-        c->idleCell = v;
-        c->selectedCell = v;
-        c->pressedCell = v;
-        Visual2dSprite* sp = c->sprite.ptr;
+        NodeSprite* sprite = &self->netIcon->sprites[0];
+        sprite->idleCell = v;
+        sprite->selectedCell = v;
+        sprite->pressedCell = v;
+        Visual2dSprite* sp = sprite->sprite.ptr;
         if (sp != 0) {
             sp->animated = 0;
             sp->cell = v;
-            c->sprite.ptr->visible = networkLink->isConnected();
+            sprite->sprite.ptr->visible = networkLink->isConnected();
         }
     }
 }
@@ -1003,10 +1003,10 @@ void raceHudUpdateLetterbox(RaceHud* self) {
             self->viewHeight = self->viewHeightTarget;
         }
     }
-    fx32 s = self->viewHeight;
-    fx32 h = (FX32_CONST(192) - s) / 2;
+    fx32 viewHeight = self->viewHeight;
+    fx32 h = (FX32_CONST(192) - viewHeight) / 2;
     RefPtr<Layer> layer = application->getLayer(0);
-    fx32 bottom = s + h - FX32_ONE;
+    fx32 bottom = viewHeight + h - FX32_ONE;
     Layer* l = layer.ptr;
     l->viewportX1 = 0;
     l->viewportY1 = h >> 12;
@@ -1117,7 +1117,7 @@ void raceHudSetupTargets(RaceHud* self) {
     RaceSetup* setup = raceSetup;
     u8 track;
     u32 diff;
-    s32 a, b;
+    s32 bronze, silver;
     ProfileProgress* rec;
     s32 mode;
     Progression* tracks;
@@ -1131,9 +1131,9 @@ void raceHudSetupTargets(RaceHud* self) {
     if (mode == 8) {
         self->retriesPanel.reset();
         self->retriesPanel.setBest(rec->getPlatformBestRetries(mode, diff, track));
-        s32 a, b, c;
-        getPlatformMedalTargets(tracks, &a, &b, &c, mode, diff, track);
-        self->retriesPanel.setTarget(a);
+        s32 gold, silver, bronze;
+        getPlatformMedalTargets(tracks, &gold, &silver, &bronze, mode, diff, track);
+        self->retriesPanel.setTarget(gold);
         return;
     }
     if (mode == 7) {
@@ -1143,16 +1143,16 @@ void raceHudSetupTargets(RaceHud* self) {
         if (time == 0) {
             self->targetPanel.bestTime.setDashes(1);
         }
-        s32 a, b, c;
-        getPuzzleMedalTargets(tracks, &a, &b, &c, mode, diff, track);
-        s32 v = a;
+        s32 gold, silver, bronze;
+        getPuzzleMedalTargets(tracks, &gold, &silver, &bronze, mode, diff, track);
+        s32 target = gold;
         if (self->ghostChoice == 2) {
-            v = b;
+            target = silver;
         } else if (self->ghostChoice == 3) {
-            v = c;
+            target = bronze;
         }
         hudTimerReset(&self->targetPanel.targetTime);
-        self->targetPanel.targetTime.setTime(v);
+        self->targetPanel.targetTime.setTime(target);
         return;
     }
     if (mode == 6) {
@@ -1203,19 +1203,19 @@ void raceHudSetupTargets(RaceHud* self) {
         self->targetPanel.bestTime.setDashes(1);
     }
     s32 out = 0;
-    s32 c = 0;
-    getGhostFinishTimes(&a, &b, &c);
-    getNextTargetTime(a, b, c, time, &out, &self->targetGhost);
+    s32 gold = 0;
+    getGhostFinishTimes(&bronze, &silver, &gold);
+    getNextTargetTime(bronze, silver, gold, time, &out, &self->targetGhost);
     if (self->ghostChoice == 4) {
     } else if (self->ghostChoice <= 1) {
         self->targetGhost = 2;
-        out = c;
+        out = gold;
     } else if (self->ghostChoice == 2) {
         self->targetGhost = 1;
-        out = b;
+        out = silver;
     } else if (self->ghostChoice == 3) {
         self->targetGhost = 0;
-        out = a;
+        out = bronze;
     }
     self->targetPanel.targetTime.setTime(out);
 }
@@ -1264,14 +1264,14 @@ void getNextTargetTime(s32 bronze, s32 silver, s32 gold, s32 best, s32* out, s32
     *idx = 2;
 }
 
-// EVIDENCE: the pause, result and ghost select screens call it on entering (1, 0, 1) and leaving (0, b, c): with
-//   `open` it shows topStrip and hides the top HUD; else it hides the strip (now with b, after 2 frames without) and
-//   shows the top HUD again with c. Was func_ov002_0211ab18.
-void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c) {
+// EVIDENCE: the pause, result and ghost select screens call it on entering (1, 0, 1) and leaving (0, hideNow,
+//   showTop): with `open` it shows topStrip and hides the top HUD; else it hides the strip (now with hideNow, after 2
+//   frames without) and shows the top HUD again with showTop. Was func_ov002_0211ab18.
+void raceHudSetMenuOpen(RaceHud* race, int open, int hideNow, int showTop) {
     if (race->topStrip.ptr) {
         race->topStripHideFrames = 0;
         if (open == 0) {
-            if (b == 0) {
+            if (hideNow == 0) {
                 race->topStripHideFrames = 2;
             } else {
                 race->topStrip->visible = 0;
@@ -1282,11 +1282,11 @@ void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c) {
     }
     if (open) {
         raceHudHideTop(race);
-    } else if (c) {
+    } else if (showTop) {
         raceHudShowTop(race);
     }
     if (open == 0) {
-        if (race->countdownShown && c) {
+        if (race->countdownShown && showTop) {
             race->countdown.setShown(1);
         }
     } else {
@@ -1299,20 +1299,21 @@ void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c) {
 
 // REVISIT: see func_ov002_0211a91c_time; the replay's text.
 extern "C" const char* func_ov002_0211a9fc_replay() {
-    TextTable* t = textTable;
-    return textTableGetText(t, textTableFindId(t, "ReplayText"));
+    TextTable* textTable_ = textTable;
+    return textTableGetText(textTable_, textTableFindId(textTable_, "ReplayText"));
 }
 
-// EVIDENCE: name: the track's name (getTrackName, or the record's unk_14 for an editor track), author: the record's
-//   unk_20 or "Firebrand" (the developer, so the author). Was func_ov002_0211a9fc.
+// EVIDENCE: name: the track's name (getTrackName, or the saved track's TrackInfo trackName for an editor track),
+//   author: the track's authorName, or "Firebrand" (the developer, so the author) when a built-in track has none.
+//   Was func_ov002_0211a9fc.
 void getTrackNameAndAuthor(char* name, u32 nameSize, char* author, u32 authorSize) {
-    RaceSetup* g = raceSetup;
-    if (g->mode == 6) {
+    RaceSetup* raceSetup_ = raceSetup;
+    if (raceSetup_->mode == 6) {
         copyString(name, raceTrack->trackInfo.trackName);
         copyString(author, raceTrack->trackInfo.authorName);
         return;
     }
-    if (g->difficulty != 6) {
+    if (raceSetup_->difficulty != 6) {
         getTrackName(name, nameSize);
         if (*(u8*)raceTrack->trackInfo.authorName) {
             copyString(author, raceTrack->trackInfo.authorName);
@@ -1321,39 +1322,39 @@ void getTrackNameAndAuthor(char* name, u32 nameSize, char* author, u32 authorSiz
         }
         return;
     }
-    SavedTracks* m = savedTracks;
-    TrackInfo r;
+    SavedTracks* savedTracks_ = savedTracks;
+    TrackInfo info;
     if (networkGame->inNetworkGame) {
-        savedTracks->parseInfo(networkGame->trackData, &r);
+        savedTracks->parseInfo(networkGame->trackData, &info);
     } else {
-        m->getInfo(g->trackNumber, &r);
+        savedTracks_->getInfo(raceSetup_->trackNumber, &info);
     }
-    copyString(name, r.trackName);
-    copyString(author, r.authorName);
+    copyString(name, info.trackName);
+    copyString(author, info.authorName);
 }
 
 // EVIDENCE: "%s%c%d" of the environment's or mode's text ("StadiumEnvironment", "PuzzleMode", ...), the
 //   difficulty's letter and the track's number. Was func_ov002_0211a92c.
 void getTrackName(char* buf, u32 size) {
-    RaceSetup* g = raceSetup;
+    RaceSetup* raceSetup_ = raceSetup;
     const char* name;
-    if (g->mode == 7) {
+    if (raceSetup_->mode == 7) {
         name = "PuzzleMode";
-    } else if (g->mode == 8) {
+    } else if (raceSetup_->mode == 8) {
         name = "PlatformMode";
-    } else if (g->environment == 0) {
+    } else if (raceSetup_->environment == 0) {
         name = "StadiumEnvironment";
-    } else if (g->environment == 1) {
+    } else if (raceSetup_->environment == 1) {
         name = "DesertEnvironment";
-    } else if (g->environment == 2) {
+    } else if (raceSetup_->environment == 2) {
         name = "RallyEnvironment";
     }
     // REVISIT: declared in this order for the ROM's registers.
-    TextTable* t = textTable;
-    s32 n = g->trackNumber;
-    s32 track = g->difficulty;
-    const char* s = textTableGetText(t, textTableFindId(t, name));
-    formatString(buf, size, "%s%c%d", s, (s8)track + 'A', n + 1);
+    TextTable* textTable_ = textTable;
+    s32 n = raceSetup_->trackNumber;
+    s32 track = raceSetup_->difficulty;
+    const char* text = textTableGetText(textTable_, textTableFindId(textTable_, name));
+    formatString(buf, size, "%s%c%d", text, (s8)track + 'A', n + 1);
 }
 
 // EVIDENCE: sets backing's showCountdown; NetworkPanel (src/unk_020c6010.cpp) calls it with 1 when it shows its

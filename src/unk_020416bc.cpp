@@ -13,7 +13,7 @@ struct BarrierMessage {
     BarrierMessage() : unk_00(0x17) {}
 };
 
-NetworkBarrier::NetworkBarrier(s32 a) : type(a), resendFrames(0) {
+NetworkBarrier::NetworkBarrier(s32 type_) : type(type_), resendFrames(0) {
     reset();
 }
 

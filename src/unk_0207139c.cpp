@@ -77,12 +77,12 @@ BOOL MapScreen::load(const char* name) {
         strcat(path, name);
         strcat(path, ".nsc");
     }
-    FileStream* f = fileSystem->open(path, 1);
-    if (f->isOpen()) {
-        s32 size = f->getSize();
+    FileStream* stream = fileSystem->open(path, 1);
+    if (stream->isOpen()) {
+        s32 size = stream->getSize();
         fileData = new u8[size];
-        f->read(fileData, size);
-        delete f;
+        stream->read(fileData, size);
+        delete stream;
         NnsFileHeaderView* file = (NnsFileHeaderView*)fileData;
         ScreenBlock* block;
         u16 i = 0;
@@ -135,7 +135,7 @@ BOOL MapScreen::load(const char* name) {
             return FALSE;
         }
     } else {
-        delete f;
+        delete stream;
         return FALSE;
     }
     unk_11 = 1;

@@ -50,9 +50,9 @@ NameAlreadyUsedScreen::NameAlreadyUsedScreen() : MenuScreen(0x75) {
 
 void NameAlreadyUsedScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    s32 r = getItemMenu().ptr->update();
+    s32 menuResult = getItemMenu().ptr->update();
     // REVISIT: the ROM tests -1, 1000 and 1001 one after the other; an if with || gives a range test.
-    switch (r) {
+    switch (menuResult) {
     case -1:
         break;
     case 1000:
@@ -65,9 +65,9 @@ void NameAlreadyUsedScreen::updateScreen(int frames) {
 
 void NameAlreadyUsedScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "FileNameEntryTitle"));
-    itemMenu_.ptr->addNode(makeTextByName(m, "CustomDataNameEntryAlreadyUsed", 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
-    itemMenu_.ptr->addNode(makeTextByName(m, "CustomDataNameEntryPleaseReenter", 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory_, "CustomDataNameEntryAlreadyUsed", 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory_, "CustomDataNameEntryPleaseReenter", 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
     itemMenu_.ptr->addNode(makeBButton(uiSpriteTable, 25));
 }

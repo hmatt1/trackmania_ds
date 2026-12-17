@@ -151,10 +151,10 @@ extern "C" void* game_malloc(u32 size) {
     return dlmalloc(size);
 }
 
-extern "C" void* game_realloc(void* p, u32 size) {
-    return dlrealloc(p, size);
+extern "C" void* game_realloc(void* ptr, u32 size) {
+    return dlrealloc(ptr, size);
 }
 
-extern "C" void game_free(void* p) {
-    dlfree(p);
+extern "C" void game_free(void* ptr) {
+    dlfree(ptr);
 }

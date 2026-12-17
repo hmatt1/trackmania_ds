@@ -83,13 +83,13 @@ struct SoundSystemBase : SoundSystemHolder<SoundSystemBase> {
 // The index of the entry with the name, or the vector's size.
 // EVIDENCE: see the line above; load, play, playStream, ... look names up with it. Was Unk_02060e30_find.
 template <class T>
-static inline u32 findSoundName(std::vector<T>& v, const Unk_02060e30_Name& name) {
-    for (u32 i = 0; i < v.size(); i++) {
-        if (v[i].unk_00 == name) {
+static inline u32 findSoundName(std::vector<T>& names, const Unk_02060e30_Name& name) {
+    for (u32 i = 0; i < names.size(); i++) {
+        if (names[i].unk_00 == name) {
             return i;
         }
     }
-    return v.size();
+    return names.size();
 }
 
 // ---- SoundSystem (vtable 0x020ded30) ----
@@ -165,7 +165,7 @@ struct SoundSystem : SoundSystemBase {
     // EVIDENCE: NNS_SndArcLoadSeqArc and its banks, its sequences' names added to seqArcSeqs (load). Was func_02061e08.
     void loadSeqArc(u32 seqArcNo);
     // EVIDENCE: a slot's volume times sfxVolume/musicVolume through NNS_SndPlayerSetTrackVolume etc. Was func_02061178.
-    void applyVolume(SoundPlaySlot* e);
+    void applyVolume(SoundPlaySlot* slot);
     // EVIDENCE: takes a free play slot of soundPlaySlots, gives it a new id and inits its NNS handle. Was func_02060fa8.
     SoundPlaySlot* allocSlot(int type);
 
@@ -181,9 +181,9 @@ struct SoundSystem : SoundSystemBase {
         }
     }
     // Frees the slot of an id that is still the slot's.
-    void freeIfLive(u32 h) {
+    void freeIfLive(u32 handle) {
         SoundId id;
-        *(u32*)&id = h;
+        *(u32*)&id = handle;
         u32 i = id.slot;
         if (i != 0xfe && (int)i < 0x20) {
             // REVISIT: the entry's address as a byte offset only so the offset is computed before the pool's

@@ -16,14 +16,14 @@
 extern "C" {
 // EVIDENCE: the a-th used slot, or the first free one when fewer are used; SavedTracks indexes infos and the save
 //   with it. Was func_020b5214.
-u8 savedTrackSlotsFind(SavedTrackSlots* self, u8 a);
+u8 savedTrackSlotsFind(SavedTrackSlots* self, u8 slot);
 // EVIDENCE: the a-th used slot's size: SavedTracks::readCopy reads that many bytes. Was func_020b5258.
-u16 savedTrackSlotsGetSize(SavedTrackSlots* self, u8 a);
+u16 savedTrackSlotsGetSize(SavedTrackSlots* self, u8 slot);
 // EVIDENCE: frees the a-th used slot (size 0): SavedTracks::deleteTrack. Was func_020b5268.
-void savedTrackSlotsClear(SavedTrackSlots* self, u8 a);
+void savedTrackSlotsClear(SavedTrackSlots* self, u8 slot);
 // EVIDENCE: stores a track's size n in the a-th used slot (or the first free one): SavedTracks::storeTrack. Was
 //   func_020b5280.
-u8 savedTrackSlotsSet(SavedTrackSlots* self, u8 a, u16 n);
+u8 savedTrackSlotsSet(SavedTrackSlots* self, u8 slot, u16 size);
 // EVIDENCE: the used slots (size not 0): SavedTracks::savedCount. Was func_020b529c.
 u8 savedTrackSlotsCount(SavedTrackSlots* self);
 }
@@ -62,32 +62,32 @@ u8 savedTrackSlotsCount(SavedTrackSlots* self) {
     return n;
 }
 
-u8 savedTrackSlotsSet(SavedTrackSlots* self, u8 a, u16 n) {
-    u8 i = savedTrackSlotsFind(self, a);
-    self->sizes[i] = n;
+u8 savedTrackSlotsSet(SavedTrackSlots* self, u8 slot, u16 size) {
+    u8 i = savedTrackSlotsFind(self, slot);
+    self->sizes[i] = size;
     self->dirty = 1;
     return i;
 }
 
-void savedTrackSlotsClear(SavedTrackSlots* self, u8 a) {
-    self->sizes[savedTrackSlotsFind(self, a)] = 0;
+void savedTrackSlotsClear(SavedTrackSlots* self, u8 slot) {
+    self->sizes[savedTrackSlotsFind(self, slot)] = 0;
     self->dirty = 1;
 }
 
-u16 savedTrackSlotsGetSize(SavedTrackSlots* self, u8 a) {
-    return self->sizes[savedTrackSlotsFind(self, a)];
+u16 savedTrackSlotsGetSize(SavedTrackSlots* self, u8 slot) {
+    return self->sizes[savedTrackSlotsFind(self, slot)];
 }
 
 // The a-th used slot, or the first free one when fewer than a + 1 are used.
 // REVISIT: auto_inline off only so the three getters/setters call it, as the ROM does; what kept it out of line in the
 // original is not known.
 #pragma auto_inline off
-u8 savedTrackSlotsFind(SavedTrackSlots* self, u8 a) {
+u8 savedTrackSlotsFind(SavedTrackSlots* self, u8 slot) {
     u8 n = 0;
     u32 free = (u32)-1;
     for (u8 i = 0; i < 60; i++) {
         if (self->sizes[i] != 0) {
-            if (n == a) {
+            if (n == slot) {
                 return i;
             }
             n++;

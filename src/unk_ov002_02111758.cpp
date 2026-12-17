@@ -30,7 +30,7 @@ struct CarControls {
 
 void clearSpeedTrap(CarPhysics* self);
 void setCarActive(CarPhysics* self, u8 active);
-void setControls(CarPhysics* self, const CarControls* s);
+void setControls(CarPhysics* self, const CarControls* controls);
 
 // The sound effect names (src/unk_0203ddb0.cpp), made on first use; only the size and unk_48 matter here.
 struct SoundEffectNames {
@@ -154,14 +154,14 @@ struct LocalPlayer : Player {
     //   20261217-131449: 1 (the close chase camera) at f12382; the camera faded to 3 and back to 1 at f12671.
     s32 savedCameraKind;
 
-    LocalPlayer(s32 a);
+    LocalPlayer(s32 index_);
     virtual ~LocalPlayer();
     virtual void load();
     virtual void unload();
     virtual void setActive(u8 active_);
     virtual void start();
     virtual void reset();
-    virtual void update(int a);  // ITCM code (0x01fff43c)
+    virtual void update(int frames);  // ITCM code (0x01fff43c)
     virtual void setFinishTime(u32 finishTime_);
     virtual s32 isInAir();
     virtual void placeAtStart();
@@ -176,9 +176,9 @@ struct LocalPlayer : Player {
 //   with the checkpoint's number (v): it clears the speed trap, plays a sound and stores the race clock
 //   (raceHud->raceTime) as the time of checkpoint v in the lap being driven (laps - laps left) in the
 //   recording being made (CarRecording::setCheckpointTime). Was func_ov002_02111758.
-extern "C" void localPlayerPassCheckpoint(LocalPlayer* self, int idx, u32 v);
+extern "C" void localPlayerPassCheckpoint(LocalPlayer* self, int idx, u32 checkpoint);
 
-LocalPlayer::LocalPlayer(s32 a) : Player(a) {
+LocalPlayer::LocalPlayer(s32 index_) : Player(index_) {
     physics = 0;
     unk_B8 = 0;
     unk_BC = 0;
@@ -237,9 +237,9 @@ void LocalPlayer::placeAtStart() {
         }
     }
     if (loopCamera) {
-        void* p = cameraManager;
-        cameraManagerSetSwitchEnabled(p, 1);
-        cameraManagerSwitchTo(p, savedCameraKind, 0);
+        void* cameraManager_ = cameraManager;
+        cameraManagerSetSwitchEnabled(cameraManager_, 1);
+        cameraManagerSwitchTo(cameraManager_, savedCameraKind, 0);
         loopCamera = 0;
     }
     if (car) {
@@ -289,12 +289,12 @@ void LocalPlayer::applyControls() {
     in.unk_0C = 0;
     PadInput* src = padInput;
     if (unk_BC == 0) {
-        const PlayerInput& s = src->controls;
-        input.throttle = s.throttle;
-        input.brake = s.brake;
-        input.steer = s.steer;
-        input.gear = s.gear;
-        input.unk_08 = s.unk_08;
+        const PlayerInput& controls = src->controls;
+        input.throttle = controls.throttle;
+        input.brake = controls.brake;
+        input.steer = controls.steer;
+        input.gear = controls.gear;
+        input.unk_08 = controls.unk_08;
     }
     in.throttle = FX_Div((fx32)(0.5 + (input.throttle << FX32_SHIFT)), 0xff000);
     in.brake = FX_Div((fx32)(0.5 + (input.brake << FX32_SHIFT)), 0xff000);
@@ -306,9 +306,9 @@ void LocalPlayer::applyControls() {
     }
     if (physics) {
         setControls(physics, &in);
-        Gearbox* s = physics->gearbox;
-        if (!s->automatic) {
-            gearboxSetGear(s, input.gear);
+        Gearbox* gearbox_ = physics->gearbox;
+        if (!gearbox_->automatic) {
+            gearboxSetGear(gearbox_, input.gear);
         }
     }
 }
@@ -339,7 +339,7 @@ s32 LocalPlayer::isInAir() {
     return 0;
 }
 
-void localPlayerPassCheckpoint(LocalPlayer* self, int idx, u32 v) {
+void localPlayerPassCheckpoint(LocalPlayer* self, int idx, u32 checkpoint) {
     if (self->physics) {
         clearSpeedTrap(self->physics);
     }
@@ -347,7 +347,7 @@ void localPlayerPassCheckpoint(LocalPlayer* self, int idx, u32 v) {
     snd->playSound(soundEffectNamesGetInstance()->unk_48);
     if (recordingManager->currentRecording.ptr) {
         RaceTrack* race = raceTrack;
-        recordingManager->currentRecording.ptr->setCheckpointTime(v, race->lapCount - race->state->lapsLeft,
+        recordingManager->currentRecording.ptr->setCheckpointTime(checkpoint, race->lapCount - race->state->lapsLeft,
                                                  raceHud->raceTime);
     }
 }

@@ -77,7 +77,7 @@ void SoloMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout*
     // REVISIT: i and used declared first, for their registers and stack places.
     s32 i;
     BOOL used;
-    Progression* g = progression;
+    Progression* progression_ = progression;
     SavedTracks* save = savedTracks;
     used = FALSE;
     for (i = 0; i < save->savedCount(); i++) {
@@ -89,8 +89,8 @@ void SoloMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout*
         }
     }
     u32 custom = used ? 0x68 : 0x98;
-    u32 platform = isPlatformModeOpen(g) ? 0x5f : 0x95;
-    u32 puzzle = isPuzzleModeOpen(g) ? 0x5e : 0x95;
+    u32 platform = isPlatformModeOpen(progression_) ? 0x5f : 0x95;
+    u32 puzzle = isPuzzleModeOpen(progression_) ? 0x5e : 0x95;
     items->push_back(FrontEndMenuItem("RaceButton", 0x5d, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("PlatformButton", platform, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("PuzzleButton", puzzle, 0, 0, 0, 0));
@@ -143,26 +143,26 @@ void SoloMenuScreen::onConfirmNoItem() {
 }
 
 BOOL SoloMenuScreen::onItemChosen(int itemIndex) {
-    MenuState* o = menuState;
+    MenuState* menuState_ = menuState;
     switch (itemIndex) {
     case 0:
-        menuStateSetRaceMode(o, 1);
+        menuStateSetRaceMode(menuState_, 1);
         break;
     case 1:
-        menuStateSetRaceMode(o, 8);
+        menuStateSetRaceMode(menuState_, 8);
         break;
     case 2:
-        menuStateSetRaceMode(o, 7);
+        menuStateSetRaceMode(menuState_, 7);
         break;
     case 3:
-        menuStateSetRaceMode(o, 3);
+        menuStateSetRaceMode(menuState_, 3);
         break;
     case 4:
         if (menuItems[4].target == 0x98) {
             return FALSE;
         }
-        menuStateSetRaceMode(o, 1);
-        menuStateSetDifficulty(o, 6);
+        menuStateSetRaceMode(menuState_, 1);
+        menuStateSetDifficulty(menuState_, 6);
         break;
     default:
         return FALSE;

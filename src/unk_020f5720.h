@@ -167,7 +167,7 @@ typedef SlotListIter<FileLoadStatus, FileLoadStatusSlots> FileLoadStatusIter;
 // EVIDENCE: FileSystem::queuedLoads' type: a list of FileLoadRequest in fixed arrays linked by index (push_back,
 //   erase, pop_front). Was Unk_02075508_List50.
 struct FileLoadRequestList {
-    u32 capacity;  // EVIDENCE: the entries the arrays have room for (reset's n); push_back fails at count == capacity. Was unk_00.
+    u32 capacity;  // EVIDENCE: the entries the arrays have room for (reset's capacity_); push_back fails at count == capacity. Was unk_00.
     u32 count;  // EVIDENCE: counted up by push_back, down by erase / pop_front; clear pops until 0. Was unk_04.
     s16 head;  // EVIDENCE: the first entry (begin, front, pop_front). Was unk_08.
     s16 tail;  // EVIDENCE: the last entry (push_back links after it). Was unk_0A.
@@ -187,10 +187,10 @@ struct FileLoadRequestList {
         l->slots.prev = 0;
         l->slots.next = 0;
     }
-    // Room for count_ entries, all free.
-    // EVIDENCE: frees and makes the arrays for count_ entries, all free (FileSystem's constructor: 8). Was func_reset.
-    void reset(const u32& count_) {
-        u32 m = count_;
+    // Room for capacity_ entries, all free.
+    // EVIDENCE: frees and makes the arrays for capacity_ entries, all free (FileSystem's constructor: 8). Was func_reset.
+    void reset(const u32& capacity_) {
+        u32 m = capacity_;
         delete[] (u8*)slots.entries;
         delete[] slots.prev;
         delete[] slots.next;
@@ -307,7 +307,7 @@ struct FileLoadRequestList {
 };
 // EVIDENCE: FileSystem::loadStates' type: as FileLoadRequestList for FileLoadStatus. Was Unk_02075508_List8.
 struct FileLoadStatusList {
-    u32 capacity;  // EVIDENCE: the entries the arrays have room for (reset's n); push_back fails at count == capacity. Was unk_00.
+    u32 capacity;  // EVIDENCE: the entries the arrays have room for (reset's capacity_); push_back fails at count == capacity. Was unk_00.
     u32 count;  // EVIDENCE: counted up by push_back, down by erase / pop_front; clear pops until 0. Was unk_04.
     s16 head;  // EVIDENCE: the first entry (begin, front, pop_front). Was unk_08.
     s16 tail;  // EVIDENCE: the last entry (push_back links after it). Was unk_0A.
@@ -327,10 +327,10 @@ struct FileLoadStatusList {
         l->slots.prev = 0;
         l->slots.next = 0;
     }
-    // Room for count_ entries, all free.
-    // EVIDENCE: frees and makes the arrays for count_ entries, all free (FileSystem's constructor: 8). Was func_reset.
-    void reset(const u32& count_) {
-        u32 m = count_;
+    // Room for capacity_ entries, all free.
+    // EVIDENCE: frees and makes the arrays for capacity_ entries, all free (FileSystem's constructor: 8). Was func_reset.
+    void reset(const u32& capacity_) {
+        u32 m = capacity_;
         delete[] (u8*)slots.entries;
         delete[] slots.prev;
         delete[] slots.next;

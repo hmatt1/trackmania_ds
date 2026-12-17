@@ -64,18 +64,18 @@ s32 SmallRandom::next() {
 }
 
 void MersenneTwister::refill() {
-    u32* p = words;
+    u32* words_ = words;
     int j;
     if (seeded == 0) {
         setSeed(5489);
     }
     wordsLeft = UNK_MT_N;
     nextWord = words;
-    for (j = UNK_MT_N - UNK_MT_M + 1; --j; p++) {
-        *p = p[UNK_MT_M] ^ UNK_MT_TWIST(p[0], p[1]);
+    for (j = UNK_MT_N - UNK_MT_M + 1; --j; words_++) {
+        *words_ = words_[UNK_MT_M] ^ UNK_MT_TWIST(words_[0], words_[1]);
     }
-    for (j = UNK_MT_M; --j; p++) {
-        *p = p[UNK_MT_M - UNK_MT_N] ^ UNK_MT_TWIST(p[0], p[1]);
+    for (j = UNK_MT_M; --j; words_++) {
+        *words_ = words_[UNK_MT_M - UNK_MT_N] ^ UNK_MT_TWIST(words_[0], words_[1]);
     }
-    *p = p[UNK_MT_M - UNK_MT_N] ^ UNK_MT_TWIST(p[0], words[0]);
+    *words_ = words_[UNK_MT_M - UNK_MT_N] ^ UNK_MT_TWIST(words_[0], words[0]);
 }

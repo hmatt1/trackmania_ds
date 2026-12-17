@@ -39,7 +39,7 @@ struct BackgroundFader {
 struct Timer {
     fx32 seconds;  // EVIDENCE: fx32 seconds, moved by frames * frameTime (advanceFrames). Was unk_00.
     u8 countingDown;  // EVIDENCE: set: advanceFrames takes the time off (not below 0), else adds it. Was unk_04.
-    void advanceFrames(u32 a);
+    void advanceFrames(u32 frames);
 };
 
 // REVISIT: videoPlayer (src/unk_020fc1b4.h, the video player) as this unit calls its open: with two more arguments
@@ -131,11 +131,11 @@ void SplashScreen::enter(int prevState) {
 }
 
 void SplashScreen::update(int frames) {
-    BackgroundFader* f = backgroundFader;
-    updateBackgroundFades(f);
+    BackgroundFader* backgroundFader_ = backgroundFader;
+    updateBackgroundFades(backgroundFader_);
     switch (phase) {
     case 0:
-        if (!brightnessFade->fading && f->screens[0].fadeLeft <= 0 && f->screens[1].fadeLeft <= 0) {
+        if (!brightnessFade->fading && backgroundFader_->screens[0].fadeLeft <= 0 && backgroundFader_->screens[1].fadeLeft <= 0) {
             phase = 1;
         }
         break;
@@ -205,35 +205,35 @@ void SplashScreen::nextPage(BOOL last) {
 // EVIDENCE: shows a page: opens and plays its video, or shows (fade: fades to) its two backgrounds. Was
 //   func_0211bf74.
 void SplashScreen::showPage(const Rec* rec, BOOL fade) {
-    GraphicsManagerBase* g = graphicsManager;
-    BackgroundFader* f = backgroundFader;
-    g->releaseAllMaps();
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
+    BackgroundFader* backgroundFader_ = backgroundFader;
+    graphicsManager_->releaseAllMaps();
     if (rec->isVideo && !videoPlaying) {
-        g->setDisplayMode(7);
+        graphicsManager_->setDisplayMode(7);
     } else if (videoPlaying && !rec->isVideo) {
-        g->setDisplayMode(4);
+        graphicsManager_->setDisplayMode(4);
     }
     videoPlaying = rec->isVideo;
     if (rec->isVideo && rec->image != 0) {
-        VideoPlayerBase* v = videoPlayer;
-        ((VideoPlayerView*)v)->open(rec->image, 0, 0);
-        v->play();
+        VideoPlayerBase* videoPlayer_ = videoPlayer;
+        ((VideoPlayerView*)videoPlayer_)->open(rec->image, 0, 0);
+        videoPlayer_->play();
     } else if (rec->image != "") {
         if (fade) {
-            fadeToBackground(f, &f->screens[0], NameId<MapNames>(rec->image), 0x13);
+            fadeToBackground(backgroundFader_, &backgroundFader_->screens[0], NameId<MapNames>(rec->image), 0x13);
         } else {
-            showBackground(f, &f->screens[0], NameId<MapNames>(rec->image), -1);
+            showBackground(backgroundFader_, &backgroundFader_->screens[0], NameId<MapNames>(rec->image), -1);
         }
     } else {
-        removeBackgrounds(f, &f->screens[0]);
+        removeBackgrounds(backgroundFader_, &backgroundFader_->screens[0]);
     }
     if (rec->subImage != "") {
         if (fade) {
-            fadeToBackground(f, &f->screens[1], NameId<MapNames>(rec->subImage), 0x13);
+            fadeToBackground(backgroundFader_, &backgroundFader_->screens[1], NameId<MapNames>(rec->subImage), 0x13);
         } else {
-            showBackground(f, &f->screens[1], NameId<MapNames>(rec->subImage), -1);
+            showBackground(backgroundFader_, &backgroundFader_->screens[1], NameId<MapNames>(rec->subImage), -1);
         }
     } else {
-        removeBackgrounds(f, &f->screens[1]);
+        removeBackgrounds(backgroundFader_, &backgroundFader_->screens[1]);
     }
 }

@@ -28,7 +28,7 @@ extern UiSpriteTable* uiSpriteTable;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 void saveScreenStart(int a, int b, int c, int d);
@@ -65,16 +65,16 @@ struct DeleteDataScreen : FrontEndMenuScreen {
 
 // Clears the save tables' three objects of profile profile (the profile's name with them).
 static inline void Unk_ov003_02117794_clear(u8 profile) {
-    SaveTables* q = saveTables;
-    u8 cur = q->profile;
-    q->profile = profile;
-    q->tables[q->profile * 3].table->reset();
-    q->tables[q->profile * 3 + 1].table->reset();
-    q->tables[q->profile * 3 + 2].table->reset();
+    SaveTables* saveTables_ = saveTables;
+    u8 cur = saveTables_->profile;
+    saveTables_->profile = profile;
+    saveTables_->tables[saveTables_->profile * 3].table->reset();
+    saveTables_->tables[saveTables_->profile * 3 + 1].table->reset();
+    saveTables_->tables[saveTables_->profile * 3 + 2].table->reset();
     char name[11] = {0};
-    profileSetName((Profile*)q->tables[q->profile * 3].table, name);
-    func_020af8b4((Profile*)q->tables[q->profile * 3].table, 1);
-    q->profile = cur;
+    profileSetName((Profile*)saveTables_->tables[saveTables_->profile * 3].table, name);
+    func_020af8b4((Profile*)saveTables_->tables[saveTables_->profile * 3].table, 1);
+    saveTables_->profile = cur;
 }
 
 DeleteDataScreen::DeleteDataScreen() : FrontEndMenuScreen(0xd), backScreen(0x98), askedOnce(0), target(0), targetProfile(0xff) {}

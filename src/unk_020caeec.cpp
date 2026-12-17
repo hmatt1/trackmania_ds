@@ -41,7 +41,7 @@ struct OnScreenKeyboard : MenuNode {
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
@@ -51,7 +51,7 @@ void keyboardSetLocked(OnScreenKeyboard* self, BOOL lock);
 char keyboardGetChar(OnScreenKeyboard* self, s32 key);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 }
 
@@ -100,7 +100,7 @@ struct FileNameEntryScreen : MenuScreen {
 
 #include <nitro/codereset.h>
 
-Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* p);
+Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 
 inline FileNameEntryScreen* func_020cb834_get() {
     return (FileNameEntryScreen*)stateMachine->getState(0x74);
@@ -126,18 +126,18 @@ void FileNameEntryScreen::enter(int prevState) {
 #include <nitro/code32.h>
 // REVISIT: 0x020cb6e4, the counted pointer to a node from the keyboard's: the ARM copy of what 0x0208f868 is in
 // Thumb (Unk_ptrFrom in src/unk_0208a960.h). Its real form and owner are not known; src/unk_020d2f14.cpp calls it.
-// EVIDENCE: Unk_Ptr<MenuNode>(p) for the OnScreenKeyboard, as toNodePtr; the name entry screens add it with it.
+// EVIDENCE: Unk_Ptr<MenuNode>(keyboard) for the OnScreenKeyboard, as toNodePtr; the name entry screens add it with it.
 //   Was func_020cb6e4.
-Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* p) {
-    return Unk_Ptr<MenuNode>(p);
+Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard) {
+    return Unk_Ptr<MenuNode>(keyboard);
 }
 #include <nitro/codereset.h>
 
 void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     OnScreenKeyboard* keys;
     TextNode* text;
-    UiFactory* m = uiFactory;
-    UiSpriteTable* c = uiSpriteTable;
+    UiFactory* uiFactory_ = uiFactory;
+    UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     copyString((char*)oldName, (char*)nameBuf);
     u32 len = stringLength((char*)nameBuf);
     for (u32 i = len; i < maxChars; i++) {
@@ -156,7 +156,7 @@ void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
     keyboard = keys;
     keyboard->func_vf6(textTableLanguageArg());
     itemMenu_.ptr->addNode(keyboardNodePtr(keyboard.ptr));
-    text = makeText(m, (char*)nameBuf, fileNameEntryTextPos.x, fileNameEntryTextPos.y, 2, 1, 0, 0xfc000);
+    text = makeText(uiFactory_, (char*)nameBuf, fileNameEntryTextPos.x, fileNameEntryTextPos.y, 2, 1, 0, 0xfc000);
     nameNode = text;
     if (!single) {
         titleMenu_.ptr->addNode(toNodePtr(nameNode.ptr));
@@ -166,28 +166,28 @@ void FileNameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
         switch (raceSetup->mode) {
         case 6:
         case 7:
-            itemMenu_.ptr->addNode(makeAButton(c, 23));
+            itemMenu_.ptr->addNode(makeAButton(uiSpriteTable_, 23));
             break;
         default:
-            itemMenu_.ptr->addNode(makeAButton(c, 140));
+            itemMenu_.ptr->addNode(makeAButton(uiSpriteTable_, 140));
             break;
         }
     }
     switch (raceSetup->mode) {
     case 6:
     case 7:
-        itemMenu_.ptr->addNode(makeBButton(c, 25));
+        itemMenu_.ptr->addNode(makeBButton(uiSpriteTable_, 25));
         break;
     default:
-        itemMenu_.ptr->addNode(makeBButton(c, 141));
+        itemMenu_.ptr->addNode(makeBButton(uiSpriteTable_, 141));
         break;
     }
 }
 
 void FileNameEntryScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    s32 r = getItemMenu().ptr->update();
-    switch (r) {
+    s32 menuResult = getItemMenu().ptr->update();
+    switch (menuResult) {
     case -1:
         break;
     case 1000:
@@ -227,8 +227,8 @@ void FileNameEntryScreen::updateScreen(int frames) {
         }
         break;
     default:
-        if (keyboardGetChar(keyboard.ptr, r) != ' ' && typed < maxChars) {
-            nameBuf[typed] = keyboardGetChar(keyboard.ptr, r);
+        if (keyboardGetChar(keyboard.ptr, menuResult) != ' ' && typed < maxChars) {
+            nameBuf[typed] = keyboardGetChar(keyboard.ptr, menuResult);
             typed++;
             nameNode->setText((char*)nameBuf);
             if (typed == maxChars) {
@@ -294,9 +294,9 @@ BOOL FileNameEntryScreen::onItemChosen(u32 itemIndex) {
     }
     if (!allowOldName || compareStrings((char*)nameBuf, (char*)oldName) != 0) {
         TrackInfo r;
-        SavedTracks* d = savedTracks;
-        for (int k = 0; k < d->savedCount(); k++) {
-            d->getInfo(k, &r);
+        SavedTracks* savedTracks_ = savedTracks;
+        for (int k = 0; k < savedTracks_->savedCount(); k++) {
+            savedTracks_->getInfo(k, &r);
             if (compareStrings((char*)nameBuf, r.trackName) == 0) {
                 goTo(0x75, 2, 0, 0, 1);
                 return FALSE;

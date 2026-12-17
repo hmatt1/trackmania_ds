@@ -65,9 +65,9 @@ extern "C" {
 void yesNoQuerySetEditorBackground(u8 editorBackground);
 void yesNoQuerySetFadesWhite(u8 yesFadesWhite, u8 noFadesWhite);
 u8 yesNoQueryAnsweredYes();
-void yesNoQuerySetMessage(const char* s);
+void yesNoQuerySetMessage(const char* text);
 void yesNoQueryShowMessage(u8 showMessage);
-void yesNoQuerySetTitle(const char* s);
+void yesNoQuerySetTitle(const char* text);
 void yesNoQueryShowTitle(u8 showTitle);
 void yesNoQuerySetTargets(s32 yesState, s32 noState);
 }
@@ -97,12 +97,12 @@ void YesNoQueryScreen::enter(int prevState) {
 
 void YesNoQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     if (showTitle != 0) {
         titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, title));
     }
     if (showMessage != 0) {
-        itemMenu_.ptr->addNode(makeTextByName(m, message, 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
+        itemMenu_.ptr->addNode(makeTextByName(uiFactory_, message, 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
     }
 }
 
@@ -155,25 +155,25 @@ const char* YesNoQueryScreen::bottomScreenPalette() {
 // EVIDENCE: the setters of the instance 0x51 (YesNoQueryScreen's fields of the same names); each one's old name is
 //   on it.
 void yesNoQuerySetTargets(s32 yesState, s32 noState) {  // Was func_020bd768.
-    YesNoQueryScreen* p = getYesNoQueryScreen();
-    p->yesState = yesState;
-    p->noState = noState;
+    YesNoQueryScreen* yesNoQueryScreen = getYesNoQueryScreen();
+    yesNoQueryScreen->yesState = yesState;
+    yesNoQueryScreen->noState = noState;
 }
 
 void yesNoQueryShowTitle(u8 showTitle) {  // Was func_020bd744.
     getYesNoQueryScreen()->showTitle = showTitle;
 }
 
-void yesNoQuerySetTitle(const char* s) {  // Was func_020bd718.
-    copyString(getYesNoQueryScreen()->title, s);
+void yesNoQuerySetTitle(const char* text) {  // Was func_020bd718.
+    copyString(getYesNoQueryScreen()->title, text);
 }
 
 void yesNoQueryShowMessage(u8 showMessage) {  // Was func_020bd6f4.
     getYesNoQueryScreen()->showMessage = showMessage;
 }
 
-void yesNoQuerySetMessage(const char* s) {  // Was func_020bd6c0.
-    copyString(getYesNoQueryScreen()->message, s);
+void yesNoQuerySetMessage(const char* text) {  // Was func_020bd6c0.
+    copyString(getYesNoQueryScreen()->message, text);
 }
 
 u8 yesNoQueryAnsweredYes() {  // Was func_020bd698.
@@ -184,9 +184,9 @@ u8 yesNoQueryAnsweredYes() {  // Was func_020bd698.
 //   (quit query: yes fades unless restarting, no in mode 7) and OverwriteQueryScreen (1, 1) set it before 0x51. Was
 //   func_020bd664.
 void yesNoQuerySetFadesWhite(u8 yesFadesWhite, u8 noFadesWhite) {
-    YesNoQueryScreen* p = getYesNoQueryScreen();
-    p->yesFadesWhite = yesFadesWhite;
-    p->noFadesWhite = noFadesWhite;
+    YesNoQueryScreen* yesNoQueryScreen = getYesNoQueryScreen();
+    yesNoQueryScreen->yesFadesWhite = yesFadesWhite;
+    yesNoQueryScreen->noFadesWhite = noFadesWhite;
 }
 
 void yesNoQuerySetEditorBackground(u8 editorBackground) {  // Was func_020bd640.

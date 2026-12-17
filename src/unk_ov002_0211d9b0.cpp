@@ -102,12 +102,12 @@ struct FixedCameraEntry {
     fx32 fov;
 
     FixedCameraEntry() {}
-    FixedCameraEntry(const VecFx32& p, fx32 fov_) : pos(p), fov(fov_) {}
-    FixedCameraEntry(const FixedCameraEntry& o) {
-        pos.x = o.pos.x;
-        pos.y = o.pos.y;
-        pos.z = o.pos.z;
-        fov = o.fov;
+    FixedCameraEntry(const VecFx32& pos_, fx32 fov_) : pos(pos_), fov(fov_) {}
+    FixedCameraEntry(const FixedCameraEntry& other) {
+        pos.x = other.pos.x;
+        pos.y = other.pos.y;
+        pos.z = other.pos.z;
+        fov = other.fov;
     }
 };
 
@@ -203,19 +203,19 @@ CameraManager::CameraManager()
     cameras.resize(12);
     std::fill(cameras.begin(), cameras.end(), (CameraController*)0);
 
-    CameraController* c;
-    c = new Chase1Camera();
-    cameras[getCamKind(c)] = c;
-    c = new Chase2Camera();
-    cameras[getCamKind(c)] = c;
-    c = new CarMountedCamera(3);
-    cameras[getCamKind(c)] = c;
-    c = new PullBackCamera();
-    cameras[getCamKind(c)] = c;
-    c = new SpringCamera();
-    cameras[getCamKind(c)] = c;
-    c = new StaticCamera();
-    cameras[getCamKind(c)] = c;
+    CameraController* controller;
+    controller = new Chase1Camera();
+    cameras[getCamKind(controller)] = controller;
+    controller = new Chase2Camera();
+    cameras[getCamKind(controller)] = controller;
+    controller = new CarMountedCamera(3);
+    cameras[getCamKind(controller)] = controller;
+    controller = new PullBackCamera();
+    cameras[getCamKind(controller)] = controller;
+    controller = new SpringCamera();
+    cameras[getCamKind(controller)] = controller;
+    controller = new StaticCamera();
+    cameras[getCamKind(controller)] = controller;
 
     cameraManagerActivate(this, 1, TRUE, FX32_ONE);
     cameras[1]->reset();

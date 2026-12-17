@@ -38,14 +38,14 @@ MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
 
 // the progression tables' (src/unk_020bc444.cpp)
 BOOL isDifficultyLocked(Progression* self, s32 mode, s32 difficulty);
 
 // menuState's functions (overlay 3, ARM)
-void menuStateSetListTrack(MenuState* self, int trackIndex, s32 v);
+void menuStateSetListTrack(MenuState* self, int trackIndex, s32 track);
 s32 menuStateGetListTrack(MenuState* self, int trackIndex);
 void menuStateSetTrackCount(MenuState* self, int trackCount);
 s32 menuStateGetTries(MenuState* self);
@@ -65,7 +65,7 @@ void menuStateSetRaceMode(MenuState* self, s32 raceMode);
 void frontEndCyclePalette(FrontEndScreen* self);
 }
 // The counted pointer to the node from a choice node's (ARM, src/unk_020c2230.cpp).
-Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----
 
@@ -125,34 +125,34 @@ void HotSeatSetupScreen::enter(int prevState) {
         orderChoice->setChoice(1);
         // REVISIT: i declared before the profile for the ROM's registers (the profile r4, i r5).
         int i;
-        SaveTables* q = saveTables;
-        Profile* p = (Profile*)q->tables[q->profile * 3].table;
-        profileSetHotSeatName(p, 0, p->name);
+        SaveTables* saveTables_ = saveTables;
+        Profile* profile = (Profile*)saveTables_->tables[saveTables_->profile * 3].table;
+        profileSetHotSeatName(profile, 0, profile->name);
         for (i = 1; i < 8; i++) {
             char name[12];
-            if (*(u8*)Unk_ov003_0211a4b4_name(p, i) == 0) {
-                TextTable* t = textTable;
-                formatString(name, sizeof(name), textTableGetText(t, textTableFindId(t, "HotseatDefault")), i + 1);
-                profileSetHotSeatName(p, i, name);
+            if (*(u8*)Unk_ov003_0211a4b4_name(profile, i) == 0) {
+                TextTable* textTable_ = textTable;
+                formatString(name, sizeof(name), textTableGetText(textTable_, textTableFindId(textTable_, "HotseatDefault")), i + 1);
+                profileSetHotSeatName(profile, i, name);
             }
         }
         return;
     }
-    MenuState* o = menuState;
-    BOOL tries = menuStateGetRaceMode(o) != 5;
+    MenuState* menuState_ = menuState;
+    BOOL tries = menuStateGetRaceMode(menuState_) != 5;
     modeChoice->setChoice(tries);
-    fx32 limit = FX_Div(menuStateGetTimeLimit(o), FX32_CONST(60));
+    fx32 limit = FX_Div(menuStateGetTimeLimit(menuState_), FX32_CONST(60));
     timeLimitChoice->setChoice((limit >> FX32_SHIFT) - 1);
-    triesChoice->setChoice(menuStateGetTries(o) - 1);
-    environmentChoice->setChoice(menuStateGetEnvironment(o));
+    triesChoice->setChoice(menuStateGetTries(menuState_) - 1);
+    environmentChoice->setChoice(menuStateGetEnvironment(menuState_));
     difficultyChoice->setChoice(0);
     for (int i = 0; i < choiceDifficultyCount; i++) {
-        if (choiceDifficulties[i] == menuStateGetDifficulty(o)) {
+        if (choiceDifficulties[i] == menuStateGetDifficulty(menuState_)) {
             difficultyChoice->setChoice(i);
             break;
         }
     }
-    orderChoice->setChoice(menuStateGetTrack(o));
+    orderChoice->setChoice(menuStateGetTrack(menuState_));
 }
 
 void HotSeatSetupScreen::leave(int nextState) {
@@ -245,28 +245,28 @@ void HotSeatSetupScreen::leave(int nextState) {
     } else if (orderChoice->choice == 1) {
         menuStateSetTrackCount(state, 5);
         for (int i = 0; i < 5; i++) {
-            s32 r = application->random.next() & 0x7fff;
+            s32 randomValue = application->random.next() & 0x7fff;
             if (menuStateGetDifficulty(state) == 6) {
                 SavedTracks* tracks = savedTracks;
                 s32 n = tracks->savedCount();
                 TrackInfo rec;
-                r %= n;
-                tracks->getInfo(r, &rec);
+                randomValue %= n;
+                tracks->getInfo(randomValue, &rec);
                 if (rec.isValidated()) {
-                    menuStateSetListTrack(state, i, r);
+                    menuStateSetListTrack(state, i, randomValue);
                 } else {
                     i--;
                 }
             } else {
-                r %= 5;
+                randomValue %= 5;
                 BOOL found = FALSE;
                 for (int j = 0; j < i; j++) {
-                    if (r == menuStateGetListTrack(state, j)) {
+                    if (randomValue == menuStateGetListTrack(state, j)) {
                         found = TRUE;
                     }
                 }
                 if (!found) {
-                    menuStateSetListTrack(state, i, r);
+                    menuStateSetListTrack(state, i, randomValue);
                 } else {
                     i--;
                 }
@@ -378,41 +378,41 @@ void HotSeatSetupScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
 // EVIDENCE: makes difficultyChoice ("HotseatDifficultyPrefix"): each difficulty the progression does not lock
 //   (isDifficultyLocked), and the custom one when a saved track is validated. Was func_0211a4d4.
 void HotSeatSetupScreen::makeDifficultyChoice(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    Progression* g = progression;
+    Progression* progression_ = progression;
     choiceDifficultyCount = 0;
     difficultyChoice = new ChoiceNode(FX32_CONST(128), s_ys[3], FX32_CONST(240), 4, 6, 0, FX32_CONST(128));
     difficultyChoice->setLabelByName("HotseatDifficultyPrefix");
-    if (!isDifficultyLocked(g, 1, 0)) {
+    if (!isDifficultyLocked(progression_, 1, 0)) {
         difficultyChoice->addChoiceByName("HotseatDifficultyPractice");
         choiceDifficulties[choiceDifficultyCount++] = 0;
     }
-    if (!isDifficultyLocked(g, 1, 1)) {
+    if (!isDifficultyLocked(progression_, 1, 1)) {
         difficultyChoice->addChoiceByName("HotseatDifficultyEasy");
         choiceDifficulties[choiceDifficultyCount++] = 1;
     }
-    if (!isDifficultyLocked(g, 1, 2)) {
+    if (!isDifficultyLocked(progression_, 1, 2)) {
         difficultyChoice->addChoiceByName("HotseatDifficultyMedium");
         choiceDifficulties[choiceDifficultyCount++] = 2;
     }
-    if (!isDifficultyLocked(g, 1, 3)) {
+    if (!isDifficultyLocked(progression_, 1, 3)) {
         difficultyChoice->addChoiceByName("HotseatDifficultyHard");
         choiceDifficulties[choiceDifficultyCount++] = 3;
     }
-    if (!isDifficultyLocked(g, 1, 4)) {
+    if (!isDifficultyLocked(progression_, 1, 4)) {
         difficultyChoice->addChoiceByName("HotseatDifficultyExpert");
         choiceDifficulties[choiceDifficultyCount++] = 4;
     }
-    if (!isDifficultyLocked(g, 1, 5)) {
+    if (!isDifficultyLocked(progression_, 1, 5)) {
         difficultyChoice->addChoiceByName("HotseatDifficultyInsane");
         choiceDifficulties[choiceDifficultyCount++] = 5;
     }
     BOOL found;
-    SavedTracks* t = savedTracks;
-    s32 n = t->savedCount();
+    SavedTracks* savedTracks_ = savedTracks;
+    s32 n = savedTracks_->savedCount();
     found = FALSE;
     for (int i = 0; i < n; i++) {
         TrackInfo rec;
-        t->getInfo(i, &rec);
+        savedTracks_->getInfo(i, &rec);
         if (rec.isValidated()) {
             found = TRUE;
             break;

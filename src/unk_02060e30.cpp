@@ -82,12 +82,12 @@ u32 SoundSystem::seqArcLoadSize(u32 seqArcNo, u8 bankFlag, u8 waveArcFlag) {
         int n = NNS_SndArcGetSeqArcSeqCount(seqArcNo);
         for (int i = 0; i < n; i++) {
             u32 bank = arc->seqs[i].bankNo;
-            u8 f = loadFlags[bank];
-            if ((f & 5) == 0) {
-                loadFlags[bank] = f | bankFlag;
-                const NNSSndArcBankInfo* b = NNS_SndArcGetBankInfo(bank);
+            u8 loadFlag = loadFlags[bank];
+            if ((loadFlag & 5) == 0) {
+                loadFlags[bank] = loadFlag | bankFlag;
+                const NNSSndArcBankInfo* bankInfo = NNS_SndArcGetBankInfo(bank);
                 for (int j = 0; j < 4; j++) {
-                    u32 w = b->waveArcNo[j];
+                    u32 w = bankInfo->waveArcNo[j];
                     if (w != 0xffff) {
                         loadFlags[w] |= waveArcFlag;
                     }
@@ -143,24 +143,24 @@ u32 SoundSystem::archiveHeapSize(const char* path) {
             seqMax = 0;
             for (i = 0; i < NNS_SndArcGetSeqCount(); i++) {
                 info = NNS_SndArcGetSeqInfo(i);
-                u32 s;
+                u32 seqSize;
                 if (info == 0) {
-                    s = 0;
+                    seqSize = 0;
                 } else {
                     seq = NNS_SndArcGetFileSize(info->fileId);
-                    const NNSSndArcBankInfo* b = NNS_SndArcGetBankInfo(info->bankNo);
-                    u32 bank = NNS_SndArcGetFileSize(b->fileId);
+                    const NNSSndArcBankInfo* bankInfo = NNS_SndArcGetBankInfo(info->bankNo);
+                    u32 bank = NNS_SndArcGetFileSize(bankInfo->fileId);
                     for (int j = 0; j < 4; j++) {
-                        if (b->waveArcNo[j] != 0xffff) {
-                            bank += NNS_SndArcGetFileSize(NNS_SndArcGetWaveArcInfo(b->waveArcNo[j])->fileId);
+                        if (bankInfo->waveArcNo[j] != 0xffff) {
+                            bank += NNS_SndArcGetFileSize(NNS_SndArcGetWaveArcInfo(bankInfo->waveArcNo[j])->fileId);
                         }
                     }
                     seq += bank;
                     const NNSSndArcPlayerInfo* player = NNS_SndArcGetPlayerInfo(info->playerNo);
-                    s = seq + player->seqMax * player->heapSize;
+                    seqSize = seq + player->seqMax * player->heapSize;
                 }
-                if (seqMax <= s) {
-                    seqMax = s;
+                if (seqMax <= seqSize) {
+                    seqMax = seqSize;
                 }
             }
             if (NNS_SndArcGetSeqArcCount() < 1) {
@@ -170,9 +170,9 @@ u32 SoundSystem::archiveHeapSize(const char* path) {
                 if (NNS_SndArcGetSeqArcCount() >= 2) {
                     u32 max = 0;
                     for (u32 i = 1; i < NNS_SndArcGetSeqArcCount(); i++) {
-                        u32 s = seqArcLoadSize(i, 4, 8);
-                        if (max <= s) {
-                            max = s;
+                        u32 arcSize = seqArcLoadSize(i, 4, 8);
+                        if (max <= arcSize) {
+                            max = arcSize;
                         }
                         for (int k = 0; k < loadFlagCount; k++) {
                             loadFlags[k] &= ~0xc;
@@ -198,9 +198,9 @@ u32 SoundSystem::archiveHeapSize(const char* path) {
             const NNSSndArcSeqInfo* info = NNS_SndArcGetSeqInfo(i);
             if (info != 0) {
                 const NNSSndArcPlayerInfo* player = NNS_SndArcGetPlayerInfo(info->playerNo);
-                u32 s = player->seqMax * player->heapSize;
-                if (s > max) {
-                    max = s;
+                u32 playerHeap = player->seqMax * player->heapSize;
+                if (playerHeap > max) {
+                    max = playerHeap;
                 }
             }
         }
@@ -371,7 +371,7 @@ void SoundSystem::loadSeqArc(u32 seqArcNo) {
         int n = NNS_SndArcGetSeqArcSeqCount(seqArcNo);
         u32 last = 0xffffffff;
         for (int i = 0; i < n; i++) {
-            SeqArcFileSeq* s = &arc->seqs[i];
+            SeqArcFileSeq* seqEntry = &arc->seqs[i];
             const char* sym = NNS_SndArcGetSeqArcIdxSymbol(seqArcNo, i);
             if (*sym != 0) {
                 {
@@ -382,8 +382,8 @@ void SoundSystem::loadSeqArc(u32 seqArcNo) {
                     Unk_02060e30_Name name(sym);
                     seqArcSeqs.push_back(makeSeqArcSeqEntry(name, seq));
                 }
-                if (s->unk_00 != 0xffffffff) {
-                    u32 bank = s->bankNo;
+                if (seqEntry->unk_00 != 0xffffffff) {
+                    u32 bank = seqEntry->bankNo;
                     if (bank != last) {
                         if (NNS_SndArcGetFileAddress(NNS_SndArcGetBankInfo(bank)->fileId) == 0) {
                             NNS_SndArcLoadBank(bank, heap);
@@ -410,9 +410,9 @@ void SoundSystem::load(const Unk_02060e30_Name& name) {
         u32 seqNo = seqs[i].unk_04.unk_00;
         if (archiveInMemory == 0) {
             heapLevel = NNS_SndHeapSaveState(heap);
-            const NNSSndSeqParam* p = NNS_SndArcGetSeqParam(seqNo);
-            NNS_SndArcGetBankInfo(p->bankNo);
-            NNS_SndArcLoadBank(p->bankNo, heap);
+            const NNSSndSeqParam* seqParam = NNS_SndArcGetSeqParam(seqNo);
+            NNS_SndArcGetBankInfo(seqParam->bankNo);
+            NNS_SndArcLoadBank(seqParam->bankNo, heap);
             NNS_SndArcLoadSeq(seqNo, heap);
         }
         NNS_SndHeapGetFreeSize(heap);
@@ -481,8 +481,8 @@ u32 SoundSystem::play(const Unk_02060e30_Name& name) {
     if (e == 0) {
         return noHandle();
     }
-    SeqArcSeqEntry& s = seqArcSeqs[i];
-    if (!NNS_SndArcPlayerStartSeqArc(&e->unk_04.seq, s.unk_04.unk_00, s.unk_04.unk_02)) {
+    SeqArcSeqEntry& seqArcSeq = seqArcSeqs[i];
+    if (!NNS_SndArcPlayerStartSeqArc(&e->unk_04.seq, seqArcSeq.unk_04.unk_00, seqArcSeq.unk_04.unk_02)) {
         freeIfLive(*(u32*)&e->unk_00);
         return noHandle();
     }
@@ -647,32 +647,32 @@ void SoundSystem::setPan(u32 handle, int pan) {
     if (isValid(handle)) {
         SoundId id;
         *(u32*)&id = handle;
-        SoundPlaySlot& e = soundPlaySlots.nodes[id.slot];
-        e.pan = Unk_MIN(Unk_MAX(pan, -0x80), 0x7f);
-        s8 p = e.pan;
+        SoundPlaySlot& slot = soundPlaySlots.nodes[id.slot];
+        slot.pan = Unk_MIN(Unk_MAX(pan, -0x80), 0x7f);
+        s8 oldPan = slot.pan;
         switch (id.type) {
         case 1:
         case 2:
-            if (p != e.appliedPan) {
-                NNS_SndPlayerSetTrackPan(&e.unk_04.seq, 0xffff, p);
-                e.appliedPan = p;
+            if (oldPan != slot.appliedPan) {
+                NNS_SndPlayerSetTrackPan(&slot.unk_04.seq, 0xffff, oldPan);
+                slot.appliedPan = oldPan;
             }
             break;
         case 3:
-            if (p != e.appliedPan) {
+            if (oldPan != slot.appliedPan) {
                 if (streamChannels == 1) {
-                    NNS_SndArcStrmSetChannelPan(&e.unk_04.strm, 0, (p + 0x80) >> 1);
+                    NNS_SndArcStrmSetChannelPan(&slot.unk_04.strm, 0, (oldPan + 0x80) >> 1);
                 } else {
-                    NNS_SndArcStrmSetChannelPan(&e.unk_04.strm, 0, p < 0 ? 0 : p);
-                    NNS_SndArcStrmSetChannelPan(&e.unk_04.strm, 1, p < 0 ? p + 0x7f : 0x7f);
+                    NNS_SndArcStrmSetChannelPan(&slot.unk_04.strm, 0, oldPan < 0 ? 0 : oldPan);
+                    NNS_SndArcStrmSetChannelPan(&slot.unk_04.strm, 1, oldPan < 0 ? oldPan + 0x7f : 0x7f);
                 }
-                e.appliedPan = p;
+                slot.appliedPan = oldPan;
             }
             break;
         case 5:
-            if (p != e.appliedPan) {
-                NNS_SndWaveOutSetPan(e.unk_04.wave, (p + 0x80) >> 1);
-                e.appliedPan = p;
+            if (oldPan != slot.appliedPan) {
+                NNS_SndWaveOutSetPan(slot.unk_04.wave, (oldPan + 0x80) >> 1);
+                slot.appliedPan = oldPan;
             }
             break;
         }
@@ -720,38 +720,38 @@ void SoundSystem::setTempo(u32 handle, int tempo) {
     }
 }
 
-void SoundSystem::applyVolume(SoundPlaySlot* e) {
-    switch (e->unk_00.type) {
+void SoundSystem::applyVolume(SoundPlaySlot* slot) {
+    switch (slot->unk_00.type) {
     case 1: {
-        s8 v = (e->volume * sfxVolume + 0x40) >> 7;
-        if (v != e->appliedVolume) {
-            NNS_SndPlayerSetTrackVolume(&e->unk_04.seq, 0xffff, v);
-            e->appliedVolume = v;
+        s8 volume = (slot->volume * sfxVolume + 0x40) >> 7;
+        if (volume != slot->appliedVolume) {
+            NNS_SndPlayerSetTrackVolume(&slot->unk_04.seq, 0xffff, volume);
+            slot->appliedVolume = volume;
         }
         break;
     }
     case 2: {
-        s8 v = (e->volume * musicVolume + 0x40) >> 7;
-        if (v != e->appliedVolume) {
-            NNS_SndPlayerSetTrackVolume(&e->unk_04.seq, 0xffff, v);
-            e->appliedVolume = v;
+        s8 volume = (slot->volume * musicVolume + 0x40) >> 7;
+        if (volume != slot->appliedVolume) {
+            NNS_SndPlayerSetTrackVolume(&slot->unk_04.seq, 0xffff, volume);
+            slot->appliedVolume = volume;
         }
         break;
     }
     case 3: {
-        s8 v = (e->volume * (streamIsMusic ? musicVolume : sfxVolume) + 0x40) >> 7;
-        if (v != e->appliedVolume) {
-            NNS_SndArcStrmSetChannelVolume(&e->unk_04.strm, 0, v);
-            NNS_SndArcStrmSetChannelVolume(&e->unk_04.strm, 1, v);
-            e->appliedVolume = v;
+        s8 volume = (slot->volume * (streamIsMusic ? musicVolume : sfxVolume) + 0x40) >> 7;
+        if (volume != slot->appliedVolume) {
+            NNS_SndArcStrmSetChannelVolume(&slot->unk_04.strm, 0, volume);
+            NNS_SndArcStrmSetChannelVolume(&slot->unk_04.strm, 1, volume);
+            slot->appliedVolume = volume;
         }
         break;
     }
     case 5: {
-        s8 v = (e->volume * sfxVolume + 0x40) >> 7;
-        if (v != e->appliedVolume) {
-            NNS_SndWaveOutSetVolume(e->unk_04.wave, v);
-            e->appliedVolume = v;
+        s8 volume = (slot->volume * sfxVolume + 0x40) >> 7;
+        if (volume != slot->appliedVolume) {
+            NNS_SndWaveOutSetVolume(slot->unk_04.wave, volume);
+            slot->appliedVolume = volume;
         }
         break;
     }

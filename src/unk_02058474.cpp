@@ -105,21 +105,21 @@ void PvsData::buildPlanes(const MtxFx43* m, PvsViewVolume* volume) {
 }
 #undef ROW
 
-void PvsData::readVector(VecFx32* v, const std::vector<XmlAttribute>& attrs) {
+void PvsData::readVector(VecFx32* out, const std::vector<XmlAttribute>& attrs) {
     for (u32 i = 0; i < attrs.size(); i++) {
         if (attrs[i].name == NameId<XmlNames>("x")) {
             // REVISIT: the pair through a pointer only so that the string's fields are read off it (+5, +12) as
             // in the ROM; with attrs[i].unk_04.c_str() the string's address is kept in a register.
-            const XmlAttribute* a = &attrs[i];
-            v->x = (fx32)((f32)atof(a->value.c_str()) * 4096.0f);
+            const XmlAttribute* attr = &attrs[i];
+            out->x = (fx32)((f32)atof(attr->value.c_str()) * 4096.0f);
         }
         if (attrs[i].name == NameId<XmlNames>("y")) {
-            const XmlAttribute* a = &attrs[i];
-            v->y = (fx32)((f32)atof(a->value.c_str()) * 4096.0f);
+            const XmlAttribute* attr = &attrs[i];
+            out->y = (fx32)((f32)atof(attr->value.c_str()) * 4096.0f);
         }
         if (attrs[i].name == NameId<XmlNames>("z")) {
-            const XmlAttribute* a = &attrs[i];
-            v->z = (fx32)((f32)atof(a->value.c_str()) * 4096.0f);
+            const XmlAttribute* attr = &attrs[i];
+            out->z = (fx32)((f32)atof(attr->value.c_str()) * 4096.0f);
         }
     }
 }
@@ -254,17 +254,17 @@ void PvsData::updateVisibility() {
     }
     bool none = true;
     u32 cnt = viewVolumes.size();
-    const VecFx32& c = *(const VecFx32*)((Camera*)graphicsManagerObject->currentCamera)->matrix.m[3];
-    fx32 x = c.x;
-    fx32 y = c.y;
-    fx32 z = c.z;
+    const VecFx32& cameraPos = *(const VecFx32*)((Camera*)graphicsManagerObject->currentCamera)->matrix.m[3];
+    fx32 x = cameraPos.x;
+    fx32 y = cameraPos.y;
+    fx32 z = cameraPos.z;
     for (u32 i = 0; i < cnt; i++) {
         // REVISIT: the sign tested with & 0x80000000 only because the ROM does (ands); < 0 gives a bpl.
         if ((viewVolumes[i].planes[2].distanceTo(x, y, z) & 0x80000000) && !(viewVolumes[i].planes[3].distanceTo(x, y, z) & 0x80000000) &&
             (viewVolumes[i].planes[4].distanceTo(x, y, z) & 0x80000000) && !(viewVolumes[i].planes[5].distanceTo(x, y, z) & 0x80000000)) {
             none = false;
-            u32 m = viewVolumes[i].visible.size();
-            for (u32 j = 0; j < m; j++) {
+            u32 count = viewVolumes[i].visible.size();
+            for (u32 j = 0; j < count; j++) {
                 if (viewVolumes[i].visible[j]) {
                     visible[j] = true;
                 }

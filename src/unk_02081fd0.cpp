@@ -243,7 +243,7 @@ static void func_01ffe5a4(void* arg);
 
 // REVISIT: an inline only so that the frame count's stack slot comes after the declared locals' (a value an inline
 // returns is slotted after them), as in the ROM's 0x020824a4; what the original called here is not known.
-static inline u16 func_numFrames(const NNSG2dCellAnimation* a) { return a->animCtrl.pAnimSequence->numFrames; }
+static inline u16 func_numFrames(const NNSG2dCellAnimation* anim) { return anim->animCtrl.pAnimSequence->numFrames; }
 
 static inline void func_push(void* src, void* dst, u32 size) {
     VramTransfer e;
@@ -272,10 +272,10 @@ GXOamAttr oamBufferMain[128] ATTRIBUTE_ALIGN(32);
 // EVIDENCE: returns the first queued VRAM copy of vramTransfers (zeros when empty). Was func_02084470.
 extern "C" void getFirstVramTransfer(void** src, void** dst, u32* size) {
     if (!vramTransfers.empty()) {
-        VramTransfer& e = vramTransfers[0];
-        *src = e.src;
-        *dst = e.dst;
-        *size = e.size;
+        VramTransfer& vramTransfer = vramTransfers[0];
+        *src = vramTransfer.src;
+        *dst = vramTransfer.dst;
+        *size = vramTransfer.size;
     } else {
         *size = 0;
         *dst = (void*)*size;
@@ -314,27 +314,27 @@ Visual2dSpriteContextFast::~Visual2dSpriteContextFast() {
 // EVIDENCE: called with "animation", "cells", "char" or "palette" when that resource is off or not loaded; only reads
 //   the sprite's names (debug output stripped). Was func_02083d10.
 void Visual2dSpriteContextFast::reportMissing(const char* prefix) {
-    Visual2dSprite* o = sprite;
-    if (o == 0) {
+    Visual2dSprite* sprite_ = sprite;
+    if (sprite_ == 0) {
         return;
     }
-    if (o->hasCells) {
-        const char* name = o->cellsName.c_str();
+    if (sprite_->hasCells) {
+        const char* name = sprite_->cellsName.c_str();
         OS_Printf("%s %s\n", prefix, name);
         return;
     }
-    if (o->hasChars) {
-        const char* name = o->charsName.c_str();
+    if (sprite_->hasChars) {
+        const char* name = sprite_->charsName.c_str();
         OS_Printf("%s %s\n", prefix, name);
         return;
     }
-    if (o->hasAnimation) {
-        const char* name = o->animationName.c_str();
+    if (sprite_->hasAnimation) {
+        const char* name = sprite_->animationName.c_str();
         OS_Printf("%s %s\n", prefix, name);
         return;
     }
-    if (o->hasPalette) {
-        const char* name = o->paletteName.c_str();
+    if (sprite_->hasPalette) {
+        const char* name = sprite_->paletteName.c_str();
         OS_Printf("%s %s\n", prefix, name);
     }
 }
@@ -342,12 +342,12 @@ void Visual2dSpriteContextFast::reportMissing(const char* prefix) {
 // EVIDENCE: gets paletteName from ResourceTable<SpritePaletteTable> into palette, else reportMissing("palette"). Was
 //   func_02083b2c.
 void Visual2dSpriteContextFast::loadPalette() {
-    Visual2dSprite* o = sprite;
-    if (!o->hasPalette) {
+    Visual2dSprite* sprite_ = sprite;
+    if (!sprite_->hasPalette) {
         reportMissing("palette");
         return;
     }
-    paletteHandle = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(o->paletteName, 0);
+    paletteHandle = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(sprite_->paletteName, 0);
     if (paletteHandle.p != 0) {
         palette = paletteHandle.p;
         return;
@@ -358,12 +358,12 @@ void Visual2dSpriteContextFast::loadPalette() {
 // EVIDENCE: gets charsName from ResourceTable<SpriteCharTable> into chars, else reportMissing("char"). Was
 //   func_02083930.
 void Visual2dSpriteContextFast::loadChars() {
-    Visual2dSprite* o = sprite;
-    if (!o->hasChars) {
+    Visual2dSprite* sprite_ = sprite;
+    if (!sprite_->hasChars) {
         reportMissing("char");
         return;
     }
-    charsHandle = ResourceTable<SpriteCharTable>::Single::getInstance()->get(o->charsName, 0);
+    charsHandle = ResourceTable<SpriteCharTable>::Single::getInstance()->get(sprite_->charsName, 0);
     if (charsHandle.p == 0 || !(charsHandle.p.ptr != 0 && charsHandle.p.ptr->loaded)) {
         reportMissing("char");
         return;
@@ -374,12 +374,12 @@ void Visual2dSpriteContextFast::loadChars() {
 // EVIDENCE: gets cellsName from ResourceTable<SpriteCellTable> into cells, else reportMissing("cells"). Was
 //   func_02083734.
 void Visual2dSpriteContextFast::loadCells() {
-    Visual2dSprite* o = sprite;
-    if (!o->hasCells) {
+    Visual2dSprite* sprite_ = sprite;
+    if (!sprite_->hasCells) {
         reportMissing("cells");
         return;
     }
-    cellsHandle = ResourceTable<SpriteCellTable>::Single::getInstance()->get(o->cellsName, 0);
+    cellsHandle = ResourceTable<SpriteCellTable>::Single::getInstance()->get(sprite_->cellsName, 0);
     if (cellsHandle.p == 0 || !(cellsHandle.p.ptr != 0 && cellsHandle.p.ptr->loaded)) {
         reportMissing("cells");
         return;
@@ -390,12 +390,12 @@ void Visual2dSpriteContextFast::loadCells() {
 // EVIDENCE: gets animationName from ResourceTable<SpriteAnimTable> into animation, else reportMissing("animation").
 //   Was func_02083178.
 void Visual2dSpriteContextFast::loadAnimation() {
-    Visual2dSprite* o = sprite;
-    if (!o->hasAnimation) {
+    Visual2dSprite* sprite_ = sprite;
+    if (!sprite_->hasAnimation) {
         reportMissing("animation");
         return;
     }
-    animationHandle = ResourceTable<SpriteAnimTable>::Single::getInstance()->get(o->animationName, 0);
+    animationHandle = ResourceTable<SpriteAnimTable>::Single::getInstance()->get(sprite_->animationName, 0);
     if (animationHandle.p != 0) {
         animation = animationHandle.p;
         return;
@@ -546,7 +546,7 @@ void Visual2dSpriteContextFast::drawAnimation() {
     s16 bw;
     s16 yy;
     u32 k;
-    Visual2dSprite* o;
+    Visual2dSprite* sprite_;
     s16 bh;
     u16 prioBits;
     GXOamAttr* buf;
@@ -557,10 +557,10 @@ void Visual2dSpriteContextFast::drawAnimation() {
     u32 pal;
     u16 chr;
     const s32* pos;
-    const u16* q;
+    const u16* attrs;
     s32 j;
-    u16 a0;
-    u16 a1;
+    u16 attr0;
+    u16 attr1;
     s16 by;
     s32 idx;
     s32 bwd;
@@ -585,9 +585,9 @@ void Visual2dSpriteContextFast::drawAnimation() {
     }
     if (seq != shownSequence) {
         if (seq > anims->numSequences || seq < 0) {
-            Visual2dSprite* o = sprite;
-            o->animated = 1;
-            o->sequence = 0xffff;
+            Visual2dSprite* sprite_ = sprite;
+            sprite_->animated = 1;
+            sprite_->sequence = 0xffff;
             shownSequence = 0xffff;
             if (vramOffset != (u32)-1) {
                 freeVram();
@@ -652,11 +652,11 @@ void Visual2dSpriteContextFast::drawAnimation() {
             transferredCell = *el;
             if (shownSequence != -1) {
                 const NNSG2dCellDataWithBR* cb = (const NNSG2dCellDataWithBR*)cellAnimation->pCurrentCell;
-                Visual2dSprite* o2 = sprite;
-                const fx32* scale = &o2->scaleX;
+                Visual2dSprite* sprite_ = sprite;
+                const fx32* scale = &sprite_->scaleX;
                 s32 w = scale[0] * (cb->boundingRect.maxX - cb->boundingRect.minX);
                 s32 h = scale[1] * (cb->boundingRect.maxY - cb->boundingRect.minY);
-                o2->width = w;
+                sprite_->width = w;
                 sprite->height = h;
             }
         }
@@ -703,19 +703,19 @@ void Visual2dSpriteContextFast::drawAnimation() {
         minX = 255;
         maxY = -255;
         maxX = -255;
-        q = oam;
-        for (j = 0; j < n; j++, q += 3) {
-            a0 = q[0];
-            a1 = q[1];
-            by = a0 & 0xff;
-            bx = a1 & 0x1ff;
+        attrs = oam;
+        for (j = 0; j < n; j++, attrs += 3) {
+            attr0 = attrs[0];
+            attr1 = attrs[1];
+            by = attr0 & 0xff;
+            bx = attr1 & 0x1ff;
             if (by & 0x80) {
                 by |= 0xff00;
             }
             if (bx & 0x100) {
                 bx |= 0xfe00;
             }
-            idx = (a1 >> 14) | ((a0 & 0xc000) >> 12);
+            idx = (attr1 >> 14) | ((attr0 & 0xc000) >> 12);
             bwd = objWidths[idx];
             bht = objHeights[idx];
             if (bx < minX) {
@@ -790,9 +790,9 @@ void Visual2dSpriteContextFast::drawAnimation() {
     // read); it gives the ROM's registers in the tail, in drawAnimation too.
     MtxFx22 mtx;
     GXOamAffine* af;
-    Visual2dSprite* o3 = sprite;
-    const fx32* scale = &o3->scaleX;
-    u16 rot = o3->rotation;
+    Visual2dSprite* sprite_ = sprite;
+    const fx32* scale = &sprite_->scaleX;
+    u16 rot = sprite_->rotation;
     GXOamAttr* base = screen != 0 ? oamBufferSub : oamBufferMain;
     fx16 sinv = FX_SinIdx(rot);
     mtx._01 = sinv;
@@ -831,11 +831,11 @@ void Visual2dSpriteContextFast::stampCell(const fx32* position, u16* screen, u8*
     u8* src = (u8*)(transfer->srcDataOffset + (u32)chars->characterData->pRawData);
     MIi_CpuCopy16(((SpritePaletteDataView*)palette)->paletteData->pRawData + 2, (void*)0x05000402, 0x1fe);
     BOOL flag = TRUE;
-    Visual2dSprite* o = sprite;
-    if (!o->unk_4E_5 && !o->unk_4E_4) {
+    Visual2dSprite* sprite_ = sprite;
+    if (!sprite_->unk_4E_5 && !sprite_->unk_4E_4) {
         flag = FALSE;
     }
-    u8 flip = o->flip;
+    u8 flip = sprite_->flip;
     const NNSG2dCellData* cell = &cells->cellBank->pCellDataArrayHead[i].cellData;
     const u16* oam;
     u16 n;
@@ -1007,9 +1007,9 @@ void flushOam(int waitForVBlank) {
     GXS_LoadOAM(oamBufferSub, 0, sizeof(oamBufferSub));
     u32 n = vramTransfers.size();
     for (u32 i = 0; i < n; i++) {
-        VramTransfer& e = vramTransfers[i];
-        DC_FlushRange(e.src, e.size);
-        MI_DmaCopy16Async(3, e.src, e.dst, e.size, func_01ffe5a4, 0);
+        VramTransfer& vramTransfer = vramTransfers[i];
+        DC_FlushRange(vramTransfer.src, vramTransfer.size);
+        MI_DmaCopy16Async(3, vramTransfer.src, vramTransfer.dst, vramTransfer.size, func_01ffe5a4, 0);
     }
     line = GX_GetVCount();
     vramTransfers.clear();
@@ -1033,7 +1033,7 @@ void Visual2dSpriteContextFast::drawCell() {
     const NNSG2dCellData* cell;
     s32 prio;
     u16 n;
-    const u16* q;
+    const u16* attrs;
     s32 fh;
     s32 fv;
     const NNSG2dCellVramTransferData* transfer;
@@ -1045,8 +1045,8 @@ void Visual2dSpriteContextFast::drawCell() {
     s32 w;
     s32 h;
     s16 yy;
-    u16 a0;
-    u16 a1;
+    u16 attr0;
+    u16 attr1;
     s16 by;
     s32 idx;
     s32 bwd;
@@ -1084,9 +1084,9 @@ void Visual2dSpriteContextFast::drawCell() {
             if (vramOffset != (u32)-1) {
                 freeVram();
             }
-            Visual2dSprite* o1 = sprite;
-            o1->animated = 0;
-            o1->cell = 0xffff;
+            Visual2dSprite* sprite_ = sprite;
+            sprite_->animated = 0;
+            sprite_->cell = 0xffff;
             shownCell = 0xffff;
         } else {
             bank2 = cells->cellBank;
@@ -1173,19 +1173,19 @@ void Visual2dSpriteContextFast::drawCell() {
         minX = 255;
         maxY = -255;
         maxX = -255;
-        q = oam;
-        for (j = 0; j < n; j++, q += 3) {
-            a0 = q[0];
-            a1 = q[1];
-            by = a0 & 0xff;
-            bx = a1 & 0x1ff;
+        attrs = oam;
+        for (j = 0; j < n; j++, attrs += 3) {
+            attr0 = attrs[0];
+            attr1 = attrs[1];
+            by = attr0 & 0xff;
+            bx = attr1 & 0x1ff;
             if (by & 0x80) {
                 by |= 0xff00;
             }
             if (bx & 0x100) {
                 bx |= 0xfe00;
             }
-            idx = (a1 >> 14) | ((a0 & 0xc000) >> 12);
+            idx = (attr1 >> 14) | ((attr0 & 0xc000) >> 12);
             bwd = objWidths[idx];
             bht = objHeights[idx];
             if (bx < minX) {
@@ -1262,9 +1262,9 @@ void Visual2dSpriteContextFast::drawCell() {
     // read); it gives the ROM's registers in the tail, in drawAnimation too.
     MtxFx22 mtx;
     GXOamAffine* af;
-    Visual2dSprite* o3 = sprite;
-    const fx32* scale = &o3->scaleX;
-    u16 rot = o3->rotation;
+    Visual2dSprite* sprite_ = sprite;
+    const fx32* scale = &sprite_->scaleX;
+    u16 rot = sprite_->rotation;
     GXOamAttr* base = screen != 0 ? oamBufferSub : oamBufferMain;
     fx16 sinv = FX_SinIdx(rot);
     mtx._01 = sinv;
@@ -1288,10 +1288,10 @@ void Visual2dSpriteContextFast::drawCell() {
 //   drawAnimation if animated, else drawCell, or only counts the OAM entries again when nothing changed. Was
 //   func_01ffd97c.
 void Visual2dSpriteContextFast::drawSprite() {
-    Visual2dSprite* o = sprite;
-    if (!o->animated && !o->unk_4E_5 && !o->unk_4E_4 && shownCell == o->cell) {
-        const s32* pos = &o->x;
-        if (pos[0] == lastX && pos[1] == lastY && lastFlip == o->flip && lastPaletteOffset == o->paletteOffset) {
+    Visual2dSprite* sprite_ = sprite;
+    if (!sprite_->animated && !sprite_->unk_4E_5 && !sprite_->unk_4E_4 && shownCell == sprite_->cell) {
+        const s32* pos = &sprite_->x;
+        if (pos[0] == lastX && pos[1] == lastY && lastFlip == sprite_->flip && lastPaletteOffset == sprite_->paletteOffset) {
             u32 n = screen != 0 ? oamCountSub : oamCountMain;
             if (n == firstOam) {
                 if (screen != 0) {
@@ -1303,7 +1303,7 @@ void Visual2dSpriteContextFast::drawSprite() {
             }
         }
     }
-    if (o->animated) {
+    if (sprite_->animated) {
         drawAnimation();
         return;
     }

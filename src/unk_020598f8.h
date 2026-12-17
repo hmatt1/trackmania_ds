@@ -43,7 +43,7 @@ struct PvsMatrix {
     MtxFx43 mtx;  // Was unk_00.
 
     PvsMatrix() {}
-    PvsMatrix(const PvsMatrix& o) { MI_CpuCopyFast(&o.mtx, &mtx, sizeof(MtxFx43)); }
+    PvsMatrix(const PvsMatrix& other) { MI_CpuCopyFast(&other.mtx, &mtx, sizeof(MtxFx43)); }
 };
 
 // A set (0xa8 bytes): the models visible from inside it and those streamed, its volume's planes and its matrix
@@ -85,7 +85,7 @@ struct PvsData : FileResource<GraphicsNames> {
     //   camera (graphicsManagerObject's camera matrix row 3) is inside. Was func_02058484.
     void updateVisibility();
 
-    void readVector(VecFx32* v, const std::vector<XmlAttribute>& attrs);  // EVIDENCE: atof of the "x", "y", "z" attributes into fx32. Was func_020593fc.
+    void readVector(VecFx32* out, const std::vector<XmlAttribute>& attrs);  // EVIDENCE: atof of the "x", "y", "z" attributes into fx32. Was func_020593fc.
     void buildPlanes(const MtxFx43* m, PvsViewVolume* volume);  // EVIDENCE: the volume's six planes (planeFromPoints of three corners each). Was func_02059520.
 };
 

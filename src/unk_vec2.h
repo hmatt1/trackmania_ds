@@ -13,7 +13,7 @@ struct Unk_Vec2 {
     fx32 y;
     Unk_Vec2() {}
     Unk_Vec2(fx32 x_, fx32 y_) : x(x_), y(y_) {}
-    Unk_Vec2(const Unk_Vec2& o) : x(o.x), y(o.y) {}
+    Unk_Vec2(const Unk_Vec2& other) : x(other.x), y(other.y) {}
     Unk_Vec2& operator=(const Unk_Vec2& o) {
         x = o.x;
         y = o.y;

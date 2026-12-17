@@ -30,14 +30,14 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* e);
+void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 // REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 
 // Non-virtual functions of FrontEndMenuScreen (src/unk_ov003_0210f570.cpp, which declares them the same way). What
@@ -110,16 +110,16 @@ void FrontEndSavedTrackScreen::leave(int nextState) {
 
 void FrontEndSavedTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
-    UiFactory* m = uiFactory;
-    sortButton = makeSilentButton(m, 0x9c, 0x1f4, 0, frontEndSavedTrackSortButtonPos);
+    UiFactory* uiFactory_ = uiFactory;
+    sortButton = makeSilentButton(uiFactory_, 0x9c, 0x1f4, 0, frontEndSavedTrackSortButtonPos);
     itemMenu_.ptr->addNode(sortButton);
     itemMenu_.ptr->addNode(makeEntryNode(uiFactory, 0x9f, frontEndSavedTrackSprite9fPos));
-    filterButton = makeSilentButton(m, 0x95, 0x1f6, 0, frontEndSavedTrackFilterButtonPos);
+    filterButton = makeSilentButton(uiFactory_, 0x95, 0x1f6, 0, frontEndSavedTrackFilterButtonPos);
     itemMenu_.ptr->addNode(filterButton);
-    nameText = makeText(m, "", frontEndSavedTrackNameTextPos.x, frontEndSavedTrackNameTextPos.y, 0, 2, 0, 0xfc000);
-    dateText = makeText(m, "", frontEndSavedTrackDateTextPos.x, frontEndSavedTrackDateTextPos.y, 0, 2, 0, 0xfc000);
-    environmentText = makeText(m, "", frontEndSavedTrackEnvironmentTextPos.x, frontEndSavedTrackEnvironmentTextPos.y, 0, 2, 0, 0xfc000);
-    blocksText = makeText(m, "", frontEndSavedTrackBlocksTextPos.x, frontEndSavedTrackBlocksTextPos.y, 0, 2, 0, 0xfc000);
+    nameText = makeText(uiFactory_, "", frontEndSavedTrackNameTextPos.x, frontEndSavedTrackNameTextPos.y, 0, 2, 0, 0xfc000);
+    dateText = makeText(uiFactory_, "", frontEndSavedTrackDateTextPos.x, frontEndSavedTrackDateTextPos.y, 0, 2, 0, 0xfc000);
+    environmentText = makeText(uiFactory_, "", frontEndSavedTrackEnvironmentTextPos.x, frontEndSavedTrackEnvironmentTextPos.y, 0, 2, 0, 0xfc000);
+    blocksText = makeText(uiFactory_, "", frontEndSavedTrackBlocksTextPos.x, frontEndSavedTrackBlocksTextPos.y, 0, 2, 0, 0xfc000);
     titleMenu_.ptr->addNode(toNodePtr(nameText.ptr));
     titleMenu_.ptr->addNode(toNodePtr(dateText.ptr));
     titleMenu_.ptr->addNode(toNodePtr(environmentText.ptr));
@@ -129,8 +129,8 @@ void FrontEndSavedTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu>
 
 // The menu results FrontEndMenuScreen::updateScreen does not handle: the sort (0x1f4) and filter (0x1f6) buttons; the
 // rest (-1 among them) do nothing. Was onButton (see src/unk_ov003_0211fbb0.h).
-void FrontEndSavedTrackScreen::onOtherResult(s32 r) {
-    switch (r) {
+void FrontEndSavedTrackScreen::onOtherResult(s32 result) {
+    switch (result) {
     case 0x1f4:
         sortOrder++;
         if (sortOrder >= 3) {
@@ -197,27 +197,27 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 menuItemIndex) {
         blocksText->setText("");
         return;
     }
-    TextTable* t = textTable;
-    FrontEndMenuItem* e = &menuItems[menuItemIndex];
-    s32 kind = (e->unk_14 >> 2) & 7;
+    TextTable* textTable_ = textTable;
+    FrontEndMenuItem* menuItem = &menuItems[menuItemIndex];
+    s32 kind = (menuItem->unk_14 >> 2) & 7;
     u8 platform = 0;
     char blocks[0x100];
     char date[0x100];
-    if ((e->unk_14 & 3) == 1) {
-        TrackInfo r;
-        savedTracks->getInfo(e->entryIndex, &r);
-        s32 day = r.day;
-        s32 month = r.month;
+    if ((menuItem->unk_14 & 3) == 1) {
+        TrackInfo info;
+        savedTracks->getInfo(menuItem->entryIndex, &info);
+        s32 day = info.day;
+        s32 month = info.month;
         if (application->getRegion() == 1) {
-            day = r.month;
-            month = r.day;
+            day = info.month;
+            month = info.day;
         }
         formatString(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
-                      Unk_ov003_0211fbb0_text(t, "LoadChallengeLastUpdate"), day, month, r.year, r.hour,
-                      r.minute);
-        u32 n = savedTracks->getPieceCount(e->entryIndex);
-        formatString(blocks, 0x100, "%s %u", Unk_ov003_0211fbb0_text(t, "LoadChallengeBlocks"), n);
-        platform = r.isPlatform;
+                      Unk_ov003_0211fbb0_text(textTable_, "LoadChallengeLastUpdate"), day, month, info.year, info.hour,
+                      info.minute);
+        u32 n = savedTracks->getPieceCount(menuItem->entryIndex);
+        formatString(blocks, 0x100, "%s %u", Unk_ov003_0211fbb0_text(textTable_, "LoadChallengeBlocks"), n);
+        platform = info.isPlatform;
     }
     const char* envName;
     char envText[0x100];
@@ -238,24 +238,24 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 menuItemIndex) {
     } else {
         modeName = "PlatformMode";
     }
-    const char* mode = Unk_ov003_0211fbb0_text(t, modeName);
-    formatString(envText, 0x100, "%s >> %s", Unk_ov003_0211fbb0_text(t, envName), mode);
-    nameText->setText((const char*)e->text);
+    const char* mode = Unk_ov003_0211fbb0_text(textTable_, modeName);
+    formatString(envText, 0x100, "%s >> %s", Unk_ov003_0211fbb0_text(textTable_, envName), mode);
+    nameText->setText((const char*)menuItem->text);
     dateText->setText(date);
     environmentText->setText(envText);
     blocksText->setText(blocks);
 }
 
 void FrontEndSavedTrackScreen::addEntry(FrontEndMenuItems* items, int kind, int slotIndex) {
-    SavedTracks* d = savedTracks;
+    SavedTracks* savedTracks_ = savedTracks;
     s32 flags = 0;
     if (kind == 0) {
         TrackInfo r;
-        d->getInfo(slotIndex, &r);
+        savedTracks_->getInfo(slotIndex, &r);
         if (validatedOnly != 0 && !r.isValidated()) {
             return;
         }
-        flags = ((1 << d->getEnvironment(slotIndex)) << 2) | 1;
+        flags = ((1 << savedTracks_->getEnvironment(slotIndex)) << 2) | 1;
     } else if (kind == 1) {
         // REVISIT: the one-pass loop stands for whatever made the ROM load the constant 1 before the environment (as in
         // SavedTrackScreen::addEntry).
@@ -267,7 +267,7 @@ void FrontEndSavedTrackScreen::addEntry(FrontEndMenuItems* items, int kind, int 
     }
     if ((envFilter & flags) == 0 && kind == 0) {
         TrackInfo r;
-        d->getInfo(slotIndex, &r);
+        savedTracks_->getInfo(slotIndex, &r);
         memcpy(entryNames[slotIndex].unk_00, r.trackName, 12);
         FrontEndMenuItem item(nameOf(slotIndex), vf27(), 2, 0, 0, 0);
         item.entryIndex = slotIndex;
@@ -305,11 +305,11 @@ bool frontEndCompareSavedTracksByName(FrontEndMenuItem a, FrontEndMenuItem b) {
 }
 
 bool frontEndCompareSavedTracksByDate(FrontEndMenuItem a, FrontEndMenuItem b) {
-    SavedTracks* d = savedTracks;
+    SavedTracks* savedTracks_ = savedTracks;
     TrackInfo ra;
-    d->getInfo(a.entryIndex, &ra);
+    savedTracks_->getInfo(a.entryIndex, &ra);
     TrackInfo rb;
-    d->getInfo(b.entryIndex, &rb);
+    savedTracks_->getInfo(b.entryIndex, &rb);
     if (ra.year > rb.year) {
         return 1;
     }

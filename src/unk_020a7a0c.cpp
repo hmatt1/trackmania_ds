@@ -61,12 +61,12 @@ extern CarAudio* carAudio;
 extern void* cameraManager;
 extern fx32 frameTime;
 
-void updateRace(RaceTrack* self, int arg);
+void updateRace(RaceTrack* self, int frames);
 BOOL func_02095320(NetworkLink* p);
 void raceHudHideTop(RaceHud* race);
 void raceHudHideBottom(RaceHud* self);
 void raceHudOnFinish(RaceHud* self);
-void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c);
+void raceHudSetMenuOpen(RaceHud* race, int open, int hideNow, int showTop);
 void raceHudRestart(RaceHud* self, u8 withCountdown);
 void hudTimerStop(HudTimer* self);
 void hudTimerClearBlinkAndHold(HudTimer* self);
@@ -129,17 +129,17 @@ static inline HudTimer* Counter(RaceHud* self) {
 // EVIDENCE: hides NetworkPanel and RaceHud's top and bottom (raceHudHideTop/raceHudHideBottom). Was HudStop.
 static inline void hideHud() {
     Hud(raceHud)->hide();
-    RaceHud* p = raceHud;
-    raceHudHideTop(p);
-    raceHudHideBottom(p);
+    RaceHud* raceHud_ = raceHud;
+    raceHudHideTop(raceHud_);
+    raceHudHideBottom(raceHud_);
 }
 
 // EVIDENCE: turns camera switching off (cameraManagerSetSwitchEnabled 0) and switches to kind 4, PullBackCamera, the race-end
 //   camera (as inFinishView's finish). Was SoundStop.
 static inline void showFinishCamera() {
-    void* q = cameraManager;
-    cameraManagerSetSwitchEnabled(q, 0);
-    cameraManagerSwitchTo(q, 4, 0);
+    void* cameraManager_ = cameraManager;
+    cameraManagerSetSwitchEnabled(cameraManager_, 0);
+    cameraManagerSwitchTo(cameraManager_, 4, 0);
 }
 
 NetworkRace::NetworkRace() : RaceState(0x27) {
@@ -164,8 +164,8 @@ void NetworkRace::enter(int prevState) {
         finishHandled = 0;
         localPlayerDone = 0;
         inFinishView = 0;
-        NetworkGameSettings* c = &networkGame->settings;
-        switch (c->mode) {
+        NetworkGameSettings* settings = &networkGame->settings;
+        switch (settings->mode) {
         case 0:
             pointsMode = 1;
             roundsMode = 1;
@@ -179,27 +179,27 @@ void NetworkRace::enter(int prevState) {
             roundsMode = 0;
             break;
         }
-        pointsLimit = c->limit * 10;
+        pointsLimit = settings->limit * 10;
         if (pointsMode && !roundsMode) {
             pointsLimit = 0;
         }
-        timeLeft = c->limit * 0x3c000;
+        timeLeft = settings->limit * 0x3c000;
         endCountdown = 0;
-        SaveTables* t = saveTables;
-        ((ProfileProgress*)t->tables[t->profile * 3 + 2].table)->countNetworkMode(c->mode);
+        SaveTables* saveTables_ = saveTables;
+        ((ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table)->countNetworkMode(settings->mode);
     }
     RaceState::enter(prevState);
     if (prevState == 35) {
         countdownRunning = 0;
         timerRunning = 0;
-        NetworkGame* s = networkGame;
-        s->reset();
-        s->startSync();
+        NetworkGame* networkGame_ = networkGame;
+        networkGame_->reset();
+        networkGame_->startSync();
         playerManagerResetAll(playerManager);
         Hud(raceHud)->create(playerManager->players.size(), pointsMode, pointsMode ? pointsLimit : timeLeft);
         if (pointsMode) {
-            PlayerView* e = playerManagerGetLocalPlayer(playerManager);
-            Hud(raceHud)->setScore(s->points[e->index]);
+            PlayerView* localPlayer = playerManagerGetLocalPlayer(playerManager);
+            Hud(raceHud)->setScore(networkGame_->points[localPlayer->index]);
         }
     }
     application->unk_44 = 1;
@@ -235,9 +235,9 @@ void NetworkRace::restart(BOOL toStart) {
         Counter(race)->setShown(1);
         finishHandled = 0;
         if (inFinishView) {
-            void* q = cameraManager;
-            cameraManagerSetSwitchEnabled(q, 1);
-            cameraManagerSwitchTo(q, savedCameraKind, 1);
+            void* cameraManager_ = cameraManager;
+            cameraManagerSetSwitchEnabled(cameraManager_, 1);
+            cameraManagerSwitchTo(cameraManager_, savedCameraKind, 1);
             raceHudSetMenuOpen(race, 0, 0, 1);
             inFinishView = 0;
         } else if (pointsMode) {
@@ -372,10 +372,10 @@ void NetworkRace::retire() {
     hideHud();
     Hud(raceHud)->showRetired();
     showFinishCamera();
-    PlayerView* e = playerManagerGetLocalPlayer(playerManager);
-    e->vf6();
-    e->done = 1;
-    e->setFinishTime(0x7fffffff);
+    PlayerView* localPlayer = playerManagerGetLocalPlayer(playerManager);
+    localPlayer->vf6();
+    localPlayer->done = 1;
+    localPlayer->setFinishTime(0x7fffffff);
     raceTrack->pauseAllowed = 0;
     localPlayerDone = 1;
     networkRestartAllowed = 0;

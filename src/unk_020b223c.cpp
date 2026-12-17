@@ -33,11 +33,11 @@ extern RaceTrack* raceTrack;
 extern Unk_Vec2 hudMessageTextOffset;
 
 s32 raceTrackGetFollowedPlayer(RaceTrack* self);
-Unk_Vec2 hudTimerGetSize(int a);
+Unk_Vec2 hudTimerGetSize(int small);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----
@@ -84,7 +84,7 @@ void TargetPanel::setShown(u8 show) {
     }
 }
 
-void TargetPanel::update(s32 v) {
-    targetTime.update(v);
-    bestTime.update(v);
+void TargetPanel::update(s32 frames) {
+    targetTime.update(frames);
+    bestTime.update(frames);
 }

@@ -26,11 +26,11 @@ struct CarControls {
 // 0x020a0420 (called from overlay 2).
 // EVIDENCE: copies the controls into the car (throttle, brake, steerInput); overlay 2's driving player calls it each
 //   frame. Was func_020a0420.
-void setControls(CarPhysics* self, const CarControls* s) {
-    self->throttle = s->throttle;
-    self->brake = s->brake;
-    self->steerInput = s->steer;
-    self->unk_2F4 = s->unk_0C;
+void setControls(CarPhysics* self, const CarControls* controls) {
+    self->throttle = controls->throttle;
+    self->brake = controls->brake;
+    self->steerInput = controls->steer;
+    self->unk_2F4 = controls->unk_0C;
 }
 
 // 0x020a0410 (called from the ITCM code 0x01fff580).
@@ -122,13 +122,13 @@ void CarWheel::clampCompression() {
     }
 }
 
-// 0x01fff384: visualPos raised by getVisualCompression's value, through m.
+// 0x01fff384: visualPos raised by getVisualCompression's value, through carMatrix.
 // EVIDENCE: the wheel model's place: updateWheels hands overlay 2's car model a matrix at this point.
 //   Was func_01fff384.
-FxVec3 CarWheel::getVisualPosition(const RowMtx43& m) {
+FxVec3 CarWheel::getVisualPosition(const RowMtx43& carMatrix) {
     FxVec3 v(visualPos);
     v.y += Unk_020a58ac_244_clamp(compression, visualTravelMin, visualTravelMax);
-    MTX_MultVec43(&v, (const MtxFx43*)&m, &v);
+    MTX_MultVec43(&v, (const MtxFx43*)&carMatrix, &v);
     FxVec3 r(v);
     return r;
 }
@@ -140,13 +140,13 @@ s32 CarWheel::getVisualCompression() {
     return Unk_020a58ac_244_clamp(compression, visualTravelMin, visualTravelMax);
 }
 
-// 0x01fff308: physicsPos through m.
+// 0x01fff308: physicsPos through carMatrix.
 // EVIDENCE: see src/unk_020a58ac.h. Was func_01fff308.
 // REVISIT: the copy into r is only for the ROM's code (the product made in a local and copied out; returning v
 // itself writes the result in place).
-FxVec3 CarWheel::getPhysicsPosition(const RowMtx43& m) {
+FxVec3 CarWheel::getPhysicsPosition(const RowMtx43& carMatrix) {
     FxVec3 v(physicsPos);
-    MTX_MultVec43(&v, (const MtxFx43*)&m, &v);
+    MTX_MultVec43(&v, (const MtxFx43*)&carMatrix, &v);
     FxVec3 r(v);
     return r;
 }
@@ -157,8 +157,8 @@ FxVec3 CarWheel::getPhysicsPosition(const RowMtx43& m) {
 //   rear wheels with the gearbox's spin when that is faster). Was func_01fff25c.
 void CarWheel::spin(fx32 speed) {
     fx32 a = FX_Mul(speed, 0x44);
-    fx32 b = radius;
-    fx32 turn = b == 0 ? 0 : FX_Div(a, b);
+    fx32 radius_ = radius;
+    fx32 turn = radius_ == 0 ? 0 : FX_Div(a, radius_);
     fx32 v;
     if (turn < -maxWheelSpin) {
         v = -maxWheelSpin;

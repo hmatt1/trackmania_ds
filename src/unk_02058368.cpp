@@ -15,13 +15,13 @@ LayerList* layerList;
 
 LayerList::LayerList() { layers.reserve(4); }
 
-void LayerList::add(Layer* p) {
-    layers.push_back(p);
+void LayerList::add(Layer* layer) {
+    layers.push_back(layer);
 }
 
-void LayerList::remove(Layer* p) {
+void LayerList::remove(Layer* layer) {
     for (std::vector<Layer*>::iterator it = layers.begin(); it != layers.end();) {
-        if (*it == p) {
+        if (*it == layer) {
             it = layers.erase(it);
         } else {
             ++it;

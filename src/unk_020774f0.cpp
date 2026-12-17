@@ -164,14 +164,14 @@ extern "C" BOOL particleContextBindTexture(ParticleContext* self, BOOL trns) {
     if (!self->textureFound) {
         particleContextFindTexture(self);
     }
-    Texture* t = self->texture;
-    if (t == 0 || self->width == 0 || self->height == 0) {
+    Texture* texture = self->texture;
+    if (texture == 0 || self->width == 0 || self->height == 0) {
         G3_TexImageParam(GX_TEXFMT_NONE, GX_TEXGEN_NONE, GX_TEXSIZE_S8, GX_TEXSIZE_T8, GX_TEXREPEAT_ST, GX_TEXFLIP_NONE,
                          GX_TEXPLTTCOLOR0_USE, 0);
         return FALSE;
     }
-    u32 tex = (t->texVramKey & 0xffff) << 3;
-    u32 pltt = (t->plttVramKey & 0xffff) << 3;
+    u32 tex = (texture->texVramKey & 0xffff) << 3;
+    u32 pltt = (texture->plttVramKey & 0xffff) << 3;
     G3_TexImageParam((GXTexFmt)self->texFormat, GX_TEXGEN_TEXCOORD, (GXTexSizeS)self->texSizeS, (GXTexSizeT)self->texSizeT,
                      GX_TEXREPEAT_ST, GX_TEXFLIP_NONE, trns ? GX_TEXPLTTCOLOR0_TRNS : GX_TEXPLTTCOLOR0_USE, tex);
     G3_TexPlttBase(pltt, (GXTexFmt)self->texFormat);
@@ -189,7 +189,7 @@ static inline PVec operator*(const VecFx32& a, fx32 s) { return PVec(FX_MUL(a.x,
 
 // EVIDENCE: the frame code (src/unk_02046e5c.cpp) calls it with the VisualParticles (layer elements of type 4) to
 //   draw: for each, the system's particles as camera-facing quads, then its own draw. Was func_01ffb7c0.
-extern "C" void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v) {
+extern "C" void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* particles) {
     VecFx32 scale = {FX32_ONE, FX32_ONE, FX32_ONE};
     VecFx32 trans = {0, 0, 0};
     MtxFx43 rot;
@@ -226,7 +226,7 @@ extern "C" void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* v) 
     u32 alpha = 0xff;
     u8 polyid = 0xff;
     BOOL begun = FALSE;
-    std::vector<VisualParticle*>& pv = *(std::vector<VisualParticle*>*)v;
+    std::vector<VisualParticle*>& pv = *(std::vector<VisualParticle*>*)particles;
     u32 n = pv.size();
     for (u32 i = 0; i < n; i++) {
         VisualParticle* element;

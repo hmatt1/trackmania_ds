@@ -157,7 +157,7 @@ s32 cameraManagerGetMainKind(void* self);
 void trackPieceSetCollision(void* self, int collisionEnabled);
 void raceTrackRestart(RaceTrack* self, BOOL toStart);
 void carAudioPlayHorn(CarAudio* self);
-void playerManagerUpdateAll(PlayerManagerView* self, int arg);
+void playerManagerUpdateAll(PlayerManagerView* self, int frames);
 CameraTargetView* getPlayerCarMatrix(PlayerView* self);
 void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir);
 void triggerListUpdate(void* self);
@@ -202,7 +202,7 @@ static inline PlayerView* Unk_01fffa74_player(PlayerManagerView* players, s32 i)
 //   Workbench session 20261217-122327 (StadiumA1, recording R1): X -> raceTrackRestart from 0x01fffcb0 (respawnKey,
 //   f7552), Y -> from 0x01fffd3c (restartKey, f7563), R -> carAudioPlayHorn from 0x01fffde4 (hornKey, f7528); L did
 //   nothing here.
-extern "C" void updateRace(RaceTrack* self, int arg) {
+extern "C" void updateRace(RaceTrack* self, int frames) {
     if (self->loadError != 0) {
         brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
         saveScreenShowResult(self->loadError, 0, 5, 0);
@@ -221,8 +221,8 @@ extern "C" void updateRace(RaceTrack* self, int arg) {
     StateMachine* st = stateMachine;
     RaceHudView* hud = raceHud;
     if (cameraManagerGetMainKind(cameraManager)) {
-        u32 s = st->current->index;
-        if (s != 0x2b && s != 0x2f && s != 0x2e && s != 0x2c && s != 0x58 && self->replayMode != 2 && self->state != 0 &&
+        u32 stateIndex = st->current->index;
+        if (stateIndex != 0x2b && stateIndex != 0x2f && stateIndex != 0x2e && stateIndex != 0x2c && stateIndex != 0x58 && self->replayMode != 2 && self->state != 0 &&
             self->state->canRestart()) {
             if (keys->isPressed(self->respawnKey)) {
                 if (self->state->checkpointsPassed != 0) {
@@ -265,7 +265,7 @@ extern "C" void updateRace(RaceTrack* self, int arg) {
     padInputUpdate(padInput);
     recordingManager->stepRecording();
     vehicleConfig->updateCars();
-    playerManagerUpdateAll(players, arg);
+    playerManagerUpdateAll(players, frames);
     raceTrackUpdate(self, &getPlayerCarMatrix(pl)->position, &pl->velocity);
     triggerListUpdate(triggerList);
     // REVISIT: in a local so that it is read before the calls in the arguments, as in the ROM.
@@ -275,7 +275,7 @@ extern "C" void updateRace(RaceTrack* self, int arg) {
     particleManagerUpdate(particleManager);
     audioManagerUpdate(audioManager);
     playerCarList->update();
-    raceHudUpdate(hud, arg);
+    raceHudUpdate(hud, frames);
 }
 
 #include <nitro/itcm_end.h>

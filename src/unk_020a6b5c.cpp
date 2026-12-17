@@ -75,11 +75,11 @@ struct gaTrigger : Trigger {
         plane.setCenter(position);
         part.setPosition(position);
     }
-    virtual void setMatrix(const MtxFx43* m) {
-        Trigger::setMatrix(m);
-        part.setMatrix(m);
+    virtual void setMatrix(const MtxFx43* matrix_) {
+        Trigger::setMatrix(matrix_);
+        part.setMatrix(matrix_);
     }
-    virtual void vf4(fx32 s) { plane.func_020a68d0(); }
+    virtual void vf4(fx32 scale) { plane.func_020a68d0(); }
     virtual void resetPoint(int sideIndex, const VecFx32* point) {
         plane.recordSide(sideIndex, point);
         insideMask &= ~(1 << sideIndex);
@@ -110,7 +110,7 @@ struct gaTrigger : Trigger {
         insideMask = 0;
     }
     virtual void update() { part.update(); }
-    virtual void drawDebug(const MtxFx43* m) { plane.drawDebug(m); }
+    virtual void drawDebug(const MtxFx43* matrix_) { plane.drawDebug(matrix_); }
     virtual u8 isDebugDrawn() { return Unk_020a6b5c_Flag<gaTrigger>::s_unk; }
     virtual void setDebugDrawn(u8 drawn) { Unk_020a6b5c_Flag<gaTrigger>::s_unk = drawn; }
 

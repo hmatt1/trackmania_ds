@@ -684,8 +684,8 @@ void TrackPieceCatalog::loadFolder(LuaScript* script, const char* tableName) {
             s32 pieceId = (s32)strtod(sub.getString(0), NULL);
             u8 u8Val;
             u8 u9Val;
-            char* n1;
-            char* n2;
+            char* name1;
+            char* name2;
             s32 idx = 0;
             idx += 2;
             s32 shapeId = sub.getNumber(1) >> 12;
@@ -697,32 +697,32 @@ void TrackPieceCatalog::loadFolder(LuaScript* script, const char* tableName) {
             if (sub.getType(idx) == 2) {
                 u9Val = (u8)(sub.getNumber(idx++) >> 12);
             }
-            const char* s1 = sub.getString(idx);
-            const char* s2 = NULL;
+            const char* str1 = sub.getString(idx);
+            const char* str2 = NULL;
             idx = (s32)(idx + 1);
             if (sub.inRange(idx)) {
-                s2 = sub.getString(idx);
-                if (s2[0] == 0) {
-                    s2 = NULL;
+                str2 = sub.getString(idx);
+                if (str2[0] == 0) {
+                    str2 = NULL;
                 }
             }
-            n1 = NULL;
-            u32 len1 = strlen(s1);
+            name1 = NULL;
+            u32 len1 = strlen(str1);
             if (len1 != 0) {
-                n1 = new char[len1 + 1];
-                strncpy(n1, s1, len1);
-                n1[len1] = 0;
+                name1 = new char[len1 + 1];
+                strncpy(name1, str1, len1);
+                name1[len1] = 0;
             }
-            n2 = NULL;
-            if (s2 != NULL) {
-                u32 len2 = strlen(s2);
-                n2 = new char[len2 + 1];
-                strncpy(n2, s2, len2);
-                n2[len2] = 0;
+            name2 = NULL;
+            if (str2 != NULL) {
+                u32 len2 = strlen(str2);
+                name2 = new char[len2 + 1];
+                strncpy(name2, str2, len2);
+                name2[len2] = 0;
             }
             TrackPieceCatalog* inst = trackPieceCatalog;
             inst->addPiece(
-                new TrackPieceInfo((u8)pieceId, shapeId, u8Val, u9Val, n1, n2));
+                new TrackPieceInfo((u8)pieceId, shapeId, u8Val, u9Val, name1, name2));
         }
     }
 }

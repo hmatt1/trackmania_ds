@@ -44,8 +44,8 @@ extern s16 objHeights[16];
 void bitmapBgInit(Visual2dTileMapContextExtended* self, int bg);
 void bitmapBgFlush(Visual2dTileMapContextExtended* self);
 void bitmapBgClear(Visual2dTileMapContextExtended* self);
-void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Unk_020918c4_Sprite* q, const VecFx32* pos, int pal);
-void bitmapBgSetPixel(Visual2dTileMapContextExtended* self, int x, int y, u8 v);
+void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Unk_020918c4_Sprite* sprite, const VecFx32* pos, int pal);
+void bitmapBgSetPixel(Visual2dTileMapContextExtended* self, int x, int y, u8 pixel);
 void bitmapBgSetColor(Visual2dTileMapContextExtended* self, u32 paletteIndex, u16 color);
 u8 bitmapBgGetPixel(Visual2dTileMapContextExtended* self, int x, int y);
 }
@@ -172,16 +172,16 @@ void bitmapBgClear(Visual2dTileMapContextExtended* self) {
 // Draws the sprite's cell into the bitmap at pos (its pixels of colour 0 are left out), in palette pal for a 16-colour
 // cell (0..15), and takes the sprite's palette.
 // EVIDENCE: see the lines above (the cell's OAM entries' characters written into the bitmap). Was func_020913ac.
-void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Unk_020918c4_Sprite* q, const VecFx32* pos, int pal) {
+void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Unk_020918c4_Sprite* sprite, const VecFx32* pos, int pal) {
     u8* chr = 0;
     u32 size = 0;
-    q->getCellChars(&chr, &size);
-    NNSG2dCellData* cell = q->getCell();
+    sprite->getCellChars(&chr, &size);
+    NNSG2dCellData* cell = sprite->getCell();
     const u16* oam = (const u16*)cell->pOamAttrArray;
     for (u16 n = cell->numOAMAttrs; n != 0; n--, oam += 3) {
         int idx = (oam[1] >> 14) | ((oam[0] & 0xc000) >> 12);
         int w = objWidths[idx];
-        int h = objHeights[idx];
+        int objHeight = objHeights[idx];
         s16 y = oam[0] & 0xff;
         s16 x = oam[1] & 0x1ff;
         s16 name = oam[2] & 0x3ff;
@@ -191,7 +191,7 @@ void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Unk_020918c4_Sprit
         if (x & 0x100) {
             x |= 0xfe00;
         }
-        for (int row = 0; row < h; row++) {
+        for (int row = 0; row < objHeight; row++) {
             for (int col = 0; col < w; col++) {
                 int dx = x + ((pos->x >> FX32_SHIFT) + col);
                 int dy = y + ((pos->y >> FX32_SHIFT) + row);
@@ -227,8 +227,8 @@ void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Unk_020918c4_Sprit
             }
         }
     }
-    if (q->palette != 0) {
-        NNSG2dPaletteData* d = q->palette->unk_14;
+    if (sprite->palette != 0) {
+        NNSG2dPaletteData* d = sprite->palette->unk_14;
         void* raw = d->pRawData;
         DC_FlushRange(raw, d->szByte);
         MI_DmaCopy16(3, raw, self->palette, 0x200);
@@ -238,7 +238,7 @@ void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Unk_020918c4_Sprit
 }
 
 // EVIDENCE: writes v at pixel (x, y) of the bitmap (0..255, 0..191), marking it to be copied. Was func_02091354.
-void bitmapBgSetPixel(Visual2dTileMapContextExtended* self, int x, int y, u8 v) {
+void bitmapBgSetPixel(Visual2dTileMapContextExtended* self, int x, int y, u8 pixel) {
     if (x < 0 || x > 255 || y < 0 || y > 191) {
         return;
     }
@@ -246,7 +246,7 @@ void bitmapBgSetPixel(Visual2dTileMapContextExtended* self, int x, int y, u8 v) 
     int ty = y / 8;
     u8* s = self->bitmap + tx * 64 + ty * 0x800;
     s += (y & 7) * 8;
-    s[x & 7] = v;
+    s[x & 7] = pixel;
     self->bitmapDirty = 1;
     self->show = 1;
 }

@@ -35,7 +35,7 @@ extern MenuState* menuState;
 MenuNode* makeLButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -59,17 +59,17 @@ struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
 
 // The save tables' third record of the current profile (the coins).
 static inline ProfileProgress* Unk_ov003_02117fd0_coins() {
-    SaveTables* q = saveTables;
-    return (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
+    SaveTables* saveTables_ = saveTables;
+    return (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
 }
 
 ShopListScreen::ShopListScreen(u32 index) : FrontEndMenuScreen(index) {}
 
 void ShopListScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
-    UiSpriteTable* m = uiSpriteTable;
-    itemMenu_.ptr->addNode(makeLButton(m, 0));
-    itemMenu_.ptr->addNode(makeRButton(m, 0));
+    UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
+    itemMenu_.ptr->addNode(makeLButton(uiSpriteTable_, 0));
+    itemMenu_.ptr->addNode(makeRButton(uiSpriteTable_, 0));
     const char* title;
     switch (menuStateGetEnvironment(menuState)) {
     case 0:
@@ -83,8 +83,8 @@ void ShopListScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_
         break;
     }
     titleMenu_.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
-    m = uiSpriteTable;
-    titleMenu_.ptr->addNode(makeSubtitleByName(m, listTitle()));
+    uiSpriteTable_ = uiSpriteTable;
+    titleMenu_.ptr->addNode(makeSubtitleByName(uiSpriteTable_, listTitle()));
     char coins[12];
     formatString(coins, 10, "%uc", Unk_ov003_02117fd0_coins()->getCoppers(3));
     itemMenu_.ptr->addNode(makeText(uiFactory, coins, 0x80000, 0xb8000, 1, 1, 2, 0xfc000));
@@ -120,30 +120,30 @@ void ShopListScreen::leave(int nextState) {
 
 void ShopListScreen::addShopItem(FrontEndMenuItems* items, u32 kind, s32 entryIndex) {
     ProfileProgress* coins = Unk_ov003_02117fd0_coins();
-    Progression* s = progression;
+    Progression* progression_ = progression;
     u32 env = 0;
     u32 price = 0;
     u8 owned = 0;
     const char* name;
     if (kind == 0) {
-        env = getTrackShopEntry(s, entryIndex)->unk_00;
-        price = (u16)getTrackShopEntry(s, entryIndex)->price;
-        owned = getTrackShopEntry(s, entryIndex)->owned;
-        name = getTrackShopEntry(s, entryIndex)->name;
+        env = getTrackShopEntry(progression_, entryIndex)->unk_00;
+        price = (u16)getTrackShopEntry(progression_, entryIndex)->price;
+        owned = getTrackShopEntry(progression_, entryIndex)->owned;
+        name = getTrackShopEntry(progression_, entryIndex)->name;
     } else if (kind == 1) {
-        BlockShopEntry* b = getBlockShopEntry(s, menuStateGetEnvironment(menuState), entryIndex);
-        env = b->pieceId;
-        price = (u16)b->price;
-        owned = b->owned;
-        name = b->name;
+        BlockShopEntry* blockShopEntry = getBlockShopEntry(progression_, menuStateGetEnvironment(menuState), entryIndex);
+        env = blockShopEntry->pieceId;
+        price = (u16)blockShopEntry->price;
+        owned = blockShopEntry->owned;
+        name = blockShopEntry->name;
     } else if (kind == 2) {
-        if (getSkinShopEntry(s, entryIndex)->notInShop == 1) {
+        if (getSkinShopEntry(progression_, entryIndex)->notInShop == 1) {
             return;
         }
-        env = getSkinShopEntry(s, entryIndex)->unk_00;
-        price = (u16)getSkinShopEntry(s, entryIndex)->price;
-        owned = getSkinShopEntry(s, entryIndex)->owned;
-        name = getSkinShopEntry(s, entryIndex)->name;
+        env = getSkinShopEntry(progression_, entryIndex)->unk_00;
+        price = (u16)getSkinShopEntry(progression_, entryIndex)->price;
+        owned = getSkinShopEntry(progression_, entryIndex)->owned;
+        name = getSkinShopEntry(progression_, entryIndex)->name;
     }
     u32 id = (env << 3) | kind;
     s32 next = 0x79;

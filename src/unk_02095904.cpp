@@ -56,7 +56,7 @@ struct RaceSetup {
 struct GameModes {
     u8 unk_00[0x10];
     GameModes();
-    void leaveMode(int i);
+    void leaveMode(int mode);
 };
 
 // EVIDENCE: a view of HeapControl (heapControl, src/unk_020771d0.cpp). Was Unk_020e061c_I.
@@ -127,8 +127,8 @@ const char* raceSetupGetTimeOfDayName(RaceSetup* self);
 const char* raceSetupGetDifficultyName(RaceSetup* self);
 void trackSceneSetLights(TrackScene* p);
 void raceTrackLoad(RaceTrack* self);
-void trackLoaderListFiles(TrackLoader* p, s32 n, const char* env, const char* mode,
-                         std::vector<TrackFileName>* files, u8 a, void* b, void* c);
+void trackLoaderListFiles(TrackLoader* self, s32 trackNumber, const char* env, const char* mode,
+                         std::vector<TrackFileName>* files, u8 count, void* pieces, void* unused);
 }
 static inline void loadLayout(TrackPieceCatalog* self, const char* env) {
     self->loadLayout(env);
@@ -342,34 +342,34 @@ void NetworkFileTransfer::update(int frames) {
         readFileToSend();
         offset = 0;
         pieceAhead = 0;
-        FileTransferMsg m;
-        m.type = 17;
-        m.kindAndValue = fileIndex | 0x10000000;
-        m.fileSize = fileSize;
-        strcpy(m.fileName, fileList[fileIndex].c_str());
-        wirelessLayer->send(&m, sizeof(m), 0);
+        FileTransferMsg message;
+        message.type = 17;
+        message.kindAndValue = fileIndex | 0x10000000;
+        message.fileSize = fileSize;
+        strcpy(message.fileName, fileList[fileIndex].c_str());
+        wirelessLayer->send(&message, sizeof(message), 0);
     } else if (state == 3) {
-        FileTransferPiece m;
-        m.type = 19;
+        FileTransferPiece message;
+        message.type = 19;
         s32 off = offset + pieceAhead * 0x1f0;
-        m.kindAndValue = off | 0x20000000;
+        message.kindAndValue = off | 0x20000000;
         s32 n = 0x1f0;
         if (off + n > fileSize) {
             n = fileSize - off;
         }
         if (n > 0) {
-            memcpy(m.data, sendData + off, n);
+            memcpy(message.data, sendData + off, n);
         }
         pieceAhead++;
         if (pieceAhead == 3) {
             pieceAhead = 0;
         }
-        wirelessLayer->send(&m, sizeof(m), 1);
+        wirelessLayer->send(&message, sizeof(message), 1);
     } else if (state == 2) {
-        FileTransferAnswer m;
-        m.type = 18;
-        m.kindAndValue = offset | 0x30000000;
-        wirelessLayer->send(&m, sizeof(m), 1);
+        FileTransferAnswer message;
+        message.type = 18;
+        message.kindAndValue = offset | 0x30000000;
+        wirelessLayer->send(&message, sizeof(message), 1);
     } else if (state == 4) {
         doneFrames--;
         if (doneFrames == 0) {
@@ -487,11 +487,11 @@ void NetworkFileTransfer::onAnswer(FileTransferMsg* msg, u32 from) {
                 sendData = 0;
                 fileIndex++;
                 if (fileIndex == fileList.size()) {
-                    FileTransferMsg m;
-                    m.type = 17;
-                    m.kindAndValue = 0x30ffffff;
-                    m.fileSize = 0xffffff;
-                    wirelessLayer->send(&m, sizeof(m), 0);
+                    FileTransferMsg message;
+                    message.type = 17;
+                    message.kindAndValue = 0x30ffffff;
+                    message.fileSize = 0xffffff;
+                    wirelessLayer->send(&message, sizeof(message), 0);
                     state = 4;
                     doneFrames = 8;
                 } else {

@@ -47,7 +47,7 @@ u8 gameMode2NotifiesHeap = 1;
 struct GameMode {
     u32 index;  // See src/unk_02091efc.cpp. Was unk_04.
 
-    GameMode(u32 n) : index(n) {}
+    GameMode(u32 index_) : index(index_) {}
     virtual void enter() = 0;
     virtual void leave() = 0;
     virtual ~GameMode() {}
@@ -67,16 +67,16 @@ struct Unk_0209d574 : GameMode {
 Unk_0209d574::Unk_0209d574() : GameMode(2) {}
 
 void Unk_0209d574::enter() {
-    GraphicsManagerBase* g = graphicsManager;
-    g->setDisplayMode(1);
-    g->setMainOnBottom(1);
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
+    graphicsManager_->setDisplayMode(1);
+    graphicsManager_->setMainOnBottom(1);
     if (gameMode2NotifiesHeap) {
         heapControl->onModeEnter(3);
     }
     FxColor a(0xf6, 0xf6, 0xf6, 0x1000);
     FxColor b(0xa14, 0xa14, 0xa14, 0x1000);
     FxColor c;
-    g->setMaterialColors(0, 15, a, b, c);
+    graphicsManager_->setMaterialColors(0, 15, a, b, c);
     func_0203d934(audioManager);
     audioManagerLoadEditorSounds(audioManager);
 }

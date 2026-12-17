@@ -28,7 +28,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 void saveScreenStart(int a, int b, int c, int d);
 
@@ -103,9 +103,9 @@ ProfileSlotMenuScreen::ProfileSlotMenuScreen() : FrontEndMenuScreen(0x91), slot(
 void ProfileSlotMenuScreen::enter(int prevState) {
     FrontEndMenuScreen::enter(prevState);
     if (prevState == 8 && saveTables->isDirty() && !nameEntryScreenWasCancelled()) {
-        TextTable* t = textTable;
+        TextTable* textTable_ = textTable;
         profileSetInUse((Profile*)UNK_OV003_0211E1FC_REC(saveTables, 0), 1);
-        profileSetLanguage((Profile*)UNK_OV003_0211E1FC_REC(saveTables, 0), t->language);
+        profileSetLanguage((Profile*)UNK_OV003_0211E1FC_REC(saveTables, 0), textTable_->language);
         saveScreenStart(0x91, 1, 1, 3);
     }
 }
@@ -126,11 +126,11 @@ void ProfileSlotMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
 }
 
 BOOL ProfileSlotMenuScreen::onItemChosen(int itemIndex) {
-    SaveTables* q = saveTables;
+    SaveTables* saveTables_ = saveTables;
     switch (itemIndex) {
     case 0: {
-        q->profile = slot;
-        Profile* rec = (Profile*)UNK_OV003_0211E1FC_REC(q, 0);
+        saveTables_->profile = slot;
+        Profile* rec = (Profile*)UNK_OV003_0211E1FC_REC(saveTables_, 0);
         s32 lang = rec->language;
         if (lang == -1) {
             lang = textTable->language;
@@ -141,9 +141,9 @@ BOOL ProfileSlotMenuScreen::onItemChosen(int itemIndex) {
         return FALSE;
     }
     case 1: {
-        s32 free = Unk_ov003_0211e1fc_free(q);
+        s32 free = Unk_ov003_0211e1fc_free(saveTables_);
         if (free != -1) {
-            q->copyProfile((u8)free, slot);
+            saveTables_->copyProfile((u8)free, slot);
             saveScreenStart(0x90, 1, 1, 3);
             return FALSE;
         }
@@ -160,19 +160,19 @@ BOOL ProfileSlotMenuScreen::onItemChosen(int itemIndex) {
 
 void ProfileSlotMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
-    SaveTables* q = saveTables;
-    u8 cur = q->profile;
-    q->profile = slot;
+    SaveTables* saveTables_ = saveTables;
+    u8 cur = saveTables_->profile;
+    saveTables_->profile = slot;
     char name[12];
-    copyString(name, ((Profile*)UNK_OV003_0211E1FC_REC(q, 0))->name);
+    copyString(name, ((Profile*)UNK_OV003_0211E1FC_REC(saveTables_, 0))->name);
     titleMenu_.ptr->addNode(makeText(uiFactory, name, FX32_CONST(247), FX32_CONST(35), 1, 2, 0, FX32_CONST(252)));
     char coins[10];
-    formatString(coins, 10, "[%uc]", ((ProfileProgress*)UNK_OV003_0211E1FC_REC(q, 2))->getCoppers(3));
+    formatString(coins, 10, "[%uc]", ((ProfileProgress*)UNK_OV003_0211E1FC_REC(saveTables_, 2))->getCoppers(3));
     titleMenu_.ptr->addNode(makeText(uiFactory, coins, FX32_CONST(3), FX32_CONST(70), 1, 0, 0, FX32_CONST(252)));
     ProfileProgress* rec = (ProfileProgress*)UNK_OV003_0211E1FC_REC(saveTables, 2);
     drawMedalCounts(this, titleMenu_, rec->getMedalCount(2, 9), rec->getMedalCount(1, 9), rec->getMedalCount(0, 9),
                         &Unk_Vec2(profileMedalCountsPos));
-    q->profile = cur;
+    saveTables_->profile = cur;
 }
 
 // EVIDENCE: setSlot: gives screen 0x91 the profile to show (slot); ProfileSelectScreen::leave with its selected item.

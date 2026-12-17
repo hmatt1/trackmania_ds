@@ -112,16 +112,16 @@ static inline void Unk_setClear(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b,
     g->setClearColor(&c);
 }
 
-static inline void Unk_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z) {
-    v->x = x;
-    v->y = y;
-    v->z = z;
-    if (v->x == 0 && v->y == 0 && v->z == 0) {
-        v->x = 0;
-        v->y = 0;
-        v->z = FX32_ONE;
+static inline void Unk_setDir(VecFx32* dir, fx32 x, fx32 y, fx32 z) {
+    dir->x = x;
+    dir->y = y;
+    dir->z = z;
+    if (dir->x == 0 && dir->y == 0 && dir->z == 0) {
+        dir->x = 0;
+        dir->y = 0;
+        dir->z = FX32_ONE;
     } else {
-        VEC_Normalize(v, v);
+        VEC_Normalize(dir, dir);
     }
 }
 
@@ -201,20 +201,20 @@ void ShopBlockListScreen::enter(int prevState) {
     case 122:
         return;
     }
-    GraphicsManagerBase* g = graphicsManager;
-    savedDisplayMode = g->getDisplayMode();
-    g->setDisplayMode(1);
-    g->setWaitForVBlank(1);
-    Unk_setClear(g, 0x1000, 0x1000, 0x1000, 0);
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
+    savedDisplayMode = graphicsManager_->getDisplayMode();
+    graphicsManager_->setDisplayMode(1);
+    graphicsManager_->setWaitForVBlank(1);
+    Unk_setClear(graphicsManager_, 0x1000, 0x1000, 0x1000, 0);
     removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
     showBackground(backgroundFader, &backgroundFader->screens[0], NameId<MapNames>(shopBlockTopBackground), 3);
     FxColor a(0x47b, 0x47b, 0x47b, 0x1000);
     FxColor b(0x852, 0x852, 0x852, 0x1000);
     FxColor c;
-    g->setMaterialColors(1, 12, a, b, c);
+    graphicsManager_->setMaterialColors(1, 12, a, b, c);
     VecFx32 dir;
     Unk_setDir(&dir, 0, -0x17ff, -0xfff);
-    Unk_setLight(g, 2, &dir);
+    Unk_setLight(graphicsManager_, 2, &dir);
     layer = application->getLayer(0);
     model = 0;
     loadPending = 0;
@@ -238,8 +238,8 @@ void ShopBlockListScreen::enter(int prevState) {
     Unk_020cf7e8_layout(this, name);
     char batch[128];
     snprintf(batch, 128, "Tracks/%s/textureBatch", name);
-    g->loadModel(NameId<GraphicsNames>(batch), FALSE);
-    g->keepModel(NameId<GraphicsNames>(batch), 1);
+    graphicsManager_->loadModel(NameId<GraphicsNames>(batch), FALSE);
+    graphicsManager_->keepModel(NameId<GraphicsNames>(batch), 1);
     onSelectionChanged(selected);
 }
 
@@ -252,23 +252,23 @@ void ShopBlockListScreen::leave(int nextState) {
         blockModelNames.clear();
         if (layer != 0) {
             layer->removeVisual(model);
-            Layer* l = layer;
-            l->viewportX1 = 0;
-            l->viewportY1 = 0;
-            l->viewportX2 = 255;
-            l->viewportY2 = 191;
+            Layer* layer_ = layer;
+            layer_->viewportX1 = 0;
+            layer_->viewportY1 = 0;
+            layer_->viewportX2 = 255;
+            layer_->viewportY2 = 191;
             fx32 aspect = FX_Div(0x100000, 0xc0000);
             layer->camera->aspect = aspect;
         }
         layer = 0;
         model = 0;
-        GraphicsManagerBase* g = graphicsManager;
-        g->setCaptureBlend(15, 0);
-        g->releaseKeptModels();
-        g->releaseAllModels();
+        GraphicsManagerBase* graphicsManager_ = graphicsManager;
+        graphicsManager_->setCaptureBlend(15, 0);
+        graphicsManager_->releaseKeptModels();
+        graphicsManager_->releaseAllModels();
         FxColor clear(0, 0, 0, 0);
-        g->setClearColor(&clear);
-        g->setDisplayMode(savedDisplayMode);
+        graphicsManager_->setClearColor(&clear);
+        graphicsManager_->setDisplayMode(savedDisplayMode);
         break;
     }
     }
@@ -278,29 +278,29 @@ void ShopBlockListScreen::leave(int nextState) {
 // EVIDENCE: replaces the shown model by "Tracks/<env>/<blockModelNames[id]>" (scaled and placed by the shop entry's
 //   numbers) on the layer; onSelectionChanged and updateBlockModel call it for the block chosen. Was func_020cfce8.
 void ShopBlockListScreen::loadBlockModel(int id) {
-    GraphicsManagerBase* g = graphicsManager;
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
     if (model != 0) {
         layer->removeVisual(model);
     }
-    g->releaseAllModels();
+    graphicsManager_->releaseAllModels();
     const char* name = getEnvironmentShortNameOf(environment);
-    BlockShopEntryView* r = getBlockShopEntry(progression, environment, selected);
-    modelScale = (int)((double)(r->modelScale << 12) + 0.5) / 1000;
-    offsetZ = (int)((double)(r->offsetZ << 12) + 0.5) / 1000;
-    offsetX = (int)((double)(r->offsetX << 12) + 0.5) / 1000;
-    offsetY = (int)((double)(r->offsetY << 12) + 0.5) / 1000;
+    BlockShopEntryView* blockShopEntry = getBlockShopEntry(progression, environment, selected);
+    modelScale = (int)((double)(blockShopEntry->modelScale << 12) + 0.5) / 1000;
+    offsetZ = (int)((double)(blockShopEntry->offsetZ << 12) + 0.5) / 1000;
+    offsetX = (int)((double)(blockShopEntry->offsetX << 12) + 0.5) / 1000;
+    offsetY = (int)((double)(blockShopEntry->offsetY << 12) + 0.5) / 1000;
     char path[256];
     snprintf(path, 0x100, "Tracks/%s/%s", name, blockModelNames[id].c_str());
-    if (g->modelExists(NameId<GraphicsNames>(path))) {
+    if (graphicsManager_->modelExists(NameId<GraphicsNames>(path))) {
         model = new (visual3dPool) Visual3d();
         setModelName(model, NameId<GraphicsNames>(path));
         model->drawOrder = 14;
-        fx32 s = modelScale;
-        VEC_Set((VecFx32*)&model->scaleX, s, s, s);
+        fx32 modelScale_ = modelScale;
+        VEC_Set((VecFx32*)&model->scaleX, modelScale_, modelScale_, modelScale_);
         layer->addVisual(model);
         layer->sortVisuals();
-        g->loadModel(NameId<GraphicsNames>(path), FALSE);
-        g->getModelSize(NameId<GraphicsNames>(path), &modelSize);
+        graphicsManager_->loadModel(NameId<GraphicsNames>(path), FALSE);
+        graphicsManager_->getModelSize(NameId<GraphicsNames>(path), &modelSize);
     } else {
         model = 0;
     }
@@ -333,10 +333,10 @@ void ShopBlockListScreen::updateBlockModel() {
     v.y = 0;
     v.z = z;
     MTX_MultVec33(&v, (MtxFx33*)&m, &v);
-    Visual3d* p = model;
-    if (p != 0) {
+    Visual3d* model_ = model;
+    if (model_ != 0) {
         fx32 b = angle;
-        MtxFx43* pm = &p->matrix;
+        MtxFx43* pm = &model_->matrix;
         MTX_RotY43(pm, FX_SinIdx(Unk_radToIdx(b)), FX_CosIdx(Unk_radToIdx(b)));
         model->matrix._30 += v.x;
         model->matrix._32 += v.z;
@@ -366,20 +366,20 @@ void ShopBlockListScreen::readLayoutFolder(LuaScript* obj, const char* name) {
         return;
     }
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
-        LuaRef v = table.get(key);
-        if (v.isNil()) {
+        LuaRef entry = table.get(key);
+        if (entry.isNil()) {
             return;
         }
-        v.getNumber(0);
-        if (v.getType(1) == 3) {
-            readLayoutFolder(obj, v.getString(1));
-        } else if (v.getType(1) == 4) {
-            LuaRef t = v.get(1);
-            int id = (int)strtod(t.getString(0), NULL);
-            const char* def = t.getString(4);
+        entry.getNumber(0);
+        if (entry.getType(1) == 3) {
+            readLayoutFolder(obj, entry.getString(1));
+        } else if (entry.getType(1) == 4) {
+            LuaRef sub = entry.get(1);
+            int id = (int)strtod(sub.getString(0), NULL);
+            const char* def = sub.getString(4);
             const char* s = NULL;
-            if (t.inRange(5)) {
-                s = t.getString(5);
+            if (sub.inRange(5)) {
+                s = sub.getString(5);
                 if (s[0] == 0) {
                     s = NULL;
                 }

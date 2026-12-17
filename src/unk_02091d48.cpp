@@ -51,8 +51,8 @@ struct GameModes {
     GameModes();
     virtual ~GameModes();
     void createModes();
-    void enterMode(int i);
-    void leaveMode(int i);
+    void enterMode(int mode);
+    void leaveMode(int mode);
 };
 
 GameModes::GameModes() { createModes(); }
@@ -68,15 +68,15 @@ void GameModes::createModes() {
 }
 
 // EVIDENCE: calls mode i's enter (GameMode slot 0; 3: none); ModeSwitchState::update calls it for toMode. Was func_02091d64.
-void GameModes::enterMode(int i) {
-    if (i != 3) {
-        modes.at(i)->enter();
+void GameModes::enterMode(int mode) {
+    if (mode != 3) {
+        modes.at(mode)->enter();
     }
 }
 
 // EVIDENCE: calls mode i's leave (GameMode slot 1; 3: none); ModeSwitchState::update calls it for fromMode. Was func_02091d48.
-void GameModes::leaveMode(int i) {
-    if (i != 3) {
-        modes.at(i)->leave();
+void GameModes::leaveMode(int mode) {
+    if (mode != 3) {
+        modes.at(mode)->leave();
     }
 }

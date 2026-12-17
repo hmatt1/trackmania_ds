@@ -37,7 +37,7 @@ MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 void saveScreenShowResult(s32 error, int b, int c, int d);
 }
 
@@ -121,11 +121,11 @@ void SendTrackScreen::enter(int prevState) {
     unk_84 = -1;
     unk_88 = 0;
     wirelessLayer->setGgid(0x0080022b);
-    NetworkGame* s = networkGame;
+    NetworkGame* networkGame_ = networkGame;
     for (int i = 0; i < 4; i++) {
         char name[8];
         name[0] = 0;
-        s->setPlayerName(i, name);
+        networkGame_->setPlayerName(i, name);
     }
     if (has == 0) {
         aButton->setVisible(0);
@@ -145,7 +145,7 @@ void SendTrackScreen::leave(int nextState) {
 }
 
 void SendTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     linkIconAlways = 1;
     linkIconVisible = 1;
     linkIconVisible = 0;
@@ -154,14 +154,14 @@ void SendTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu
     itemMenu_.ptr->addNode(aButton);
     bButton = makeBButton(uiSpriteTable, 0x19);
     itemMenu_.ptr->addNode(bButton);
-    waitClientsText = makeTextByName(m, "NetShareWaitClients", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
+    waitClientsText = makeTextByName(uiFactory_, "NetShareWaitClients", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
     waitClientsText->setVisible(0);
     itemMenu_.ptr->addNode(toNodePtr(waitClientsText.ptr));
-    statusText = makeTextByName(m, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
+    statusText = makeTextByName(uiFactory_, "", FX32_CONST(128), FX32_CONST(84), 1, 1, 0, FX32_CONST(252));
     itemMenu_.ptr->addNode(toNodePtr(statusText.ptr));
 }
 
-static void Unk_ov003_0210844c_done(SendTrackScreen* s);
+static void Unk_ov003_0210844c_done(SendTrackScreen* self);
 
 void SendTrackScreen::updateScreen(int frames) {
     WirelessLayerBase* w = wirelessLayer;
@@ -283,11 +283,11 @@ void SendTrackScreen::updateScreen(int frames) {
 // EVIDENCE: as above: startParent with the player's name and the chosen saved track's name as user data. Was
 //   func_02108580.
 void SendTrackScreen::offerTrack() {
-    SaveTables* q = saveTables;
-    const char* name = ((Profile*)q->tables[q->profile * 3].table)->name;
-    NetworkGame* s = networkGame;
-    s->setLocalPlayer(0);
-    s->setPlayerName(0, name);
+    SaveTables* saveTables_ = saveTables;
+    const char* name = ((Profile*)saveTables_->tables[saveTables_->profile * 3].table)->name;
+    NetworkGame* networkGame_ = networkGame;
+    networkGame_->setLocalPlayer(0);
+    networkGame_->setPlayerName(0, name);
     WirelessLayerBase* w = wirelessLayer;
     s32 rec = trackToSendRecord;
     ParentUserData info;
@@ -357,15 +357,15 @@ BOOL SendTrackScreen::sendTrackPieces() {
 
 // The track is sent: shows "NetShareComplete" and the back button.
 // REVISIT: vf7's block, defined last so that its string is pooled first (as the ROM has it); inlined into vf7.
-static void Unk_ov003_0210844c_done(SendTrackScreen* s) {
-    s->linkIconVisible = 0;
-    s->waitIconVisible = 0;
+static void Unk_ov003_0210844c_done(SendTrackScreen* self) {
+    self->linkIconVisible = 0;
+    self->waitIconVisible = 0;
     wirelessLayer->end();
-    s->statusText->setTextByName("NetShareComplete");
-    s->chosenKey = -1;
-    s->screenState = 6;
-    s->aButton->setVisible(1);
-    s->bButton->setVisible(0);
+    self->statusText->setTextByName("NetShareComplete");
+    self->chosenKey = -1;
+    self->screenState = 6;
+    self->aButton->setVisible(1);
+    self->bButton->setVisible(0);
 }
 
 #include <nitro/code32.h>

@@ -61,22 +61,22 @@ void TextTable::loadTokens(int region) {
     u16 counts[0x100];
     char path[128];
     snprintf(path, sizeof(path), "%s/tokens.dat", stringsFolder[0]);
-    FileStream* f = fileSystem->open(path, 1);
+    FileStream* stream = fileSystem->open(path, 1);
     u32 total = 0;
     for (u32 i = 0; i < 3; i++) {
-        f->read(&n, 2);
+        stream->read(&n, 2);
         partCounts[i] = n;
         total += n;
-        f->read(&partSizes[i], 4);
+        stream->read(&partSizes[i], 4);
     }
-    f->read(counts, sizeof(counts));
-    s32 size = f->getSize() - 0x212;
+    stream->read(counts, sizeof(counts));
+    s32 size = stream->getSize() - 0x212;
     names = new char[size];
-    f->read(names, size);
+    stream->read(names, size);
     texts = new char*[total];
     memset(texts, 0, total * 4);
-    f->close();
-    delete f;
+    stream->close();
+    delete stream;
     u16 off = 0;
     u16 idx = 0;
     for (u32 i = 0; i < 0x100; i++) {
@@ -158,15 +158,15 @@ const char* textTableGetLanguageCode(TextTable* self) {
 // EVIDENCE: textTableReadPart: reads a ".str" file's texts of a part into buffer and texts. Was func_0208a5a4.
 void textTableReadPart(TextTable* self, const char* path, int part) {
     FileStream* f = fileSystem->open(path, 1);
-    const char* s = self->names;
+    const char* names = self->names;
     int idx = 0;
     for (u32 i = 0; i < self->partCounts[part]; i++) {
         u16 len = 0;
         if (f->read(&len, 2) != 2) {
             break;
         }
-        while (s[0] != part) {
-            s += strlen(s + 1) + 2;
+        while (names[0] != part) {
+            names += strlen(names + 1) + 2;
             idx++;
         }
         if (f->read(self->bufferNext, len) != len) {
@@ -175,7 +175,7 @@ void textTableReadPart(TextTable* self, const char* path, int part) {
         self->bufferNext[len] = 0;
         self->texts[idx] = self->bufferNext;
         self->bufferNext += len + 1;
-        s += strlen(s + 1) + 2;
+        names += strlen(names + 1) + 2;
         idx++;
     }
     f->close();
@@ -183,10 +183,10 @@ void textTableReadPart(TextTable* self, const char* path, int part) {
 }
 
 // The hash of a text's name (djb2 of its upper-cased letters, low 8 bits).
-static inline u32 textNameHash(const char* c) {
+static inline u32 textNameHash(const char* name) {
     u32 h = 0x1505;
-    while (*c != 0) {
-        h = (*c++ & 0xDF) + (h + (h << 5));
+    while (*name != 0) {
+        h = (*name++ & 0xDF) + (h + (h << 5));
     }
     return h & 0xFF;
 }
@@ -236,11 +236,11 @@ const char* textTableGetText(TextTable* self, int id) {
     if (id == -1) {
         return "";
     }
-    const char* s = self->texts[id];
-    if (s == 0) {
+    const char* text = self->texts[id];
+    if (text == 0) {
         return "";
     }
-    return s;
+    return text;
 }
 
 // Upper-cases a Latin-1 character (and the Windows-1252 oe).
@@ -314,7 +314,7 @@ char* toUpperLatin1(char* str) {
 }
 
 // EVIDENCE: stringLength: strlen. Was func_0208a390.
-u32 stringLength(const char* s) { return strlen(s); }
+u32 stringLength(const char* str) { return strlen(str); }
 
 // EVIDENCE: copyString: strcpy. Was func_0208a388.
 void copyString(char* dst, const char* src) { strcpy(dst, src); }

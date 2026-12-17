@@ -37,10 +37,10 @@ struct FxVec3 : VecFx32 {
         y = y_;
         z = z_;
     }
-    FxVec3(const FxVec3& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
+    FxVec3(const FxVec3& other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
     }
     FxVec3& operator+=(const FxVec3& o) {
         x += o.x;
@@ -48,8 +48,8 @@ struct FxVec3 : VecFx32 {
         z += o.z;
         return *this;
     }
-    fx32 dot(const FxVec3& o) const {
-        return FX32_CAST(((s64)x * o.x + (s64)y * o.y + (s64)z * o.z + 0x800LL) >> FX32_SHIFT);
+    fx32 dot(const FxVec3& other) const {
+        return FX32_CAST(((s64)x * other.x + (s64)y * other.y + (s64)z * other.z + 0x800LL) >> FX32_SHIFT);
     }
     FxVec3& operator=(const FxVec3& o);
     FxVec3& normalize();
@@ -170,9 +170,9 @@ struct CarWheel {
     //   Was func_01fff308.
     //   Workbench sessions 20261123-000950, 20261210-141258/141300: its only caller is castWheelRay, 4 calls per car
     //   step (15276 = 4 x 3819 CarPhysics::update).
-    FxVec3 getPhysicsPosition(const RowMtx43& m);
+    FxVec3 getPhysicsPosition(const RowMtx43& carMatrix);
     s32 getVisualCompression();  // compression kept between visualTravelMin and visualTravelMax
-    FxVec3 getVisualPosition(const RowMtx43& m);
+    FxVec3 getVisualPosition(const RowMtx43& carMatrix);
     void clampCompression();
 };
 
@@ -523,7 +523,7 @@ struct CarPhysics {
     void updateWheels();
     void loadCarParams(const Unk_020069b8& id);
     void init(const Unk_020069b8& id);
-    void setMatrix(const MtxFx43* m, BOOL withWheels);
+    void setMatrix(const MtxFx43* matrix_, BOOL withWheels);
     void createWheels();
     void updateSteeringAndThrottle();
     void applySuspension();

@@ -29,7 +29,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetSoundMode(Profile* self, s32 soundMode);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
@@ -37,7 +37,7 @@ void frontEndCyclePalette(FrontEndScreen* self);
 }
 
 // REVISIT: see src/unk_020c2230.cpp.
-Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----
 
@@ -63,8 +63,8 @@ static const fx32 s_ys[5] = {FX32_CONST(10), FX32_CONST(39), FX32_CONST(68), FX3
 
 // The player's profile.
 static inline Profile* Unk_ov003_0210a828_profile() {
-    SaveTables* q = saveTables;
-    return (Profile*)q->tables[q->profile * 3].table;
+    SaveTables* saveTables_ = saveTables;
+    return (Profile*)saveTables_->tables[saveTables_->profile * 3].table;
 }
 
 SoundOptionsScreen::SoundOptionsScreen() : FrontEndScreen(9), confirmed(0) {}

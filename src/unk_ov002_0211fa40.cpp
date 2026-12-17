@@ -24,24 +24,24 @@ struct PlayerView {
     virtual void vf6();
     virtual void vf7();
     virtual void reset();
-    virtual void update(int a);
+    virtual void update(int frames);
     u8 unk_04[0x4c];
     u32 index;  // Player::index; see src/unk_ov002_02110e00.h. Was unk_50.
 };
 
 struct GhostPlayer : PlayerView {
     u8 unk_54[0xdc - 0x54];
-    GhostPlayer(s32 a);
+    GhostPlayer(s32 index_);
 };
 
 struct LocalPlayer : PlayerView {
     u8 unk_54[0xf8 - 0x54];
-    LocalPlayer(s32 a);
+    LocalPlayer(s32 index_);
 };
 
 struct NetworkPlayer : PlayerView {
     u8 unk_54[0x3b4 - 0x54];
-    NetworkPlayer(s32 a);
+    NetworkPlayer(s32 index_);
 };
 
 // EVIDENCE: a view of RaceState (slot 12 onStart). Was Unk_ov002_0212e598_58.
@@ -93,13 +93,13 @@ extern RaceTrack* raceTrack;
 
 MtxFx43* getPlayerCarMatrix(PlayerView* self);
 
-void playerManagerUpdateDistances(PlayerManager* self, PlayerView* p);
+void playerManagerUpdateDistances(PlayerManager* self, PlayerView* player);
 PlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag);
 PlayerView* playerManagerAddNetworkPlayer(PlayerManager* self);
 PlayerView* playerManagerAddLocalPlayer(PlayerManager* self);
 PlayerView* playerManagerGetGhost(PlayerManager* self, u32 ghostIndex);
 PlayerView* playerManagerGetLocalPlayer(PlayerManager* self);
-void playerManagerUpdateAll(PlayerManager* self, int a);
+void playerManagerUpdateAll(PlayerManager* self, int frames);
 void playerManagerResetAll(PlayerManager* self);
 void playerManagerStartAll(PlayerManager* self);
 void playerManagerLoadAll(PlayerManager* self);
@@ -183,12 +183,12 @@ void playerManagerResetAll(PlayerManager* self) {
 
 // EVIDENCE: calls update on every player and playerManagerUpdateDistances; updateRace calls it every frame. Was
 //   func_ov002_02120084.
-void playerManagerUpdateAll(PlayerManager* self, int a) {
+void playerManagerUpdateAll(PlayerManager* self, int frames) {
     getPlayerCarMatrix(self->players[self->localPlayerIndex]);
     for (int i = 0; i < self->players.size(); i++) {
-        PlayerView* e = self->players[i];
-        e->update(a);
-        playerManagerUpdateDistances(self, e);
+        PlayerView* player = self->players[i];
+        player->update(frames);
+        playerManagerUpdateDistances(self, player);
     }
 }
 
@@ -250,14 +250,14 @@ struct FxVec3 : VecFx32 {
     }
 };
 
-// EVIDENCE: fills p's row and column of distances with the squared distances between the players' cars. Was
+// EVIDENCE: fills player's row and column of distances with the squared distances between the players' cars. Was
 //   func_ov002_0211fa40.
-void playerManagerUpdateDistances(PlayerManager* self, PlayerView* p) {
-    const VecFx32& a = *(const VecFx32*)getPlayerCarMatrix(p)->m[3];
+void playerManagerUpdateDistances(PlayerManager* self, PlayerView* player) {
+    const VecFx32& a = *(const VecFx32*)getPlayerCarMatrix(player)->m[3];
     fx32 ax = a.x;
     fx32 ay = a.y;
     fx32 az = a.z;
-    u32 idx = p->index;
+    u32 idx = player->index;
     for (int i = 0; i < self->players.size(); i++) {
         PlayerView* other = self->players[i];
         if ((u32)i > idx) {
@@ -268,7 +268,7 @@ void playerManagerUpdateDistances(PlayerManager* self, PlayerView* p) {
             sum += ((fx64)d.y * d.y + 0x800LL) >> FX32_SHIFT;
             sum += ((fx64)d.z * d.z + 0x800LL) >> FX32_SHIFT;
             self->distances[idx][i] = sum;
-        } else if ((u32)i == p->index) {
+        } else if ((u32)i == player->index) {
             self->distances[idx][i] = 0;
         } else {
             self->distances[idx][i] = self->distances[i][idx];

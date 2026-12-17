@@ -54,10 +54,10 @@ static const fx32 s_ys[1] = {FX32_CONST(82)};
 NetworkWarningScreen::NetworkWarningScreen() : FrontEndScreen(0x41), continueScreen(0x41), playerMask(0) {}
 
 void NetworkWarningScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    UiSpriteTable* t = uiSpriteTable;
-    titleMenu_.ptr->addNode(makeFittedTextByName(t, "NetworkWarningTitle"));
-    itemMenu_.ptr->addNode(makeBButton(t, 0x19));
-    itemMenu_.ptr->addNode(makeAButton(t, 0x17));
+    UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable_, "NetworkWarningTitle"));
+    itemMenu_.ptr->addNode(makeBButton(uiSpriteTable_, 0x19));
+    itemMenu_.ptr->addNode(makeAButton(uiSpriteTable_, 0x17));
     itemMenu_.ptr->addNode(makeTextByName(uiFactory, "NetWarning", FX32_CONST(128), s_ys[0], 1, 1, 0,
                                        FX32_CONST(252)));
 }
@@ -92,10 +92,10 @@ void NetworkWarningScreen::updateScreen(int frames) {
         return;
     }
     if (key == 1000) {
-        NetworkGame* s = networkGame;
-        s->unk_B3 = 0;
-        s->downloadPlay = 0;
-        s->inNetworkGame = 0;
+        NetworkGame* networkGame_ = networkGame;
+        networkGame_->unk_B3 = 0;
+        networkGame_->downloadPlay = 0;
+        networkGame_->inNetworkGame = 0;
         networkLink->end(0);
         goTo(0x34, 2, 0, 0, 1);
     }

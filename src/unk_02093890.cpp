@@ -102,8 +102,8 @@ void raceSetupAddPlayer(RaceSetup* self, s32 kind, s32 environment, s32 carModel
 }
 
 static inline ProfileView* rec() {
-    SaveTables* t = saveTables;
-    return (ProfileView*)t->tables[t->profile * 3].table;
+    SaveTables* saveTables_ = saveTables;
+    return (ProfileView*)saveTables_->tables[saveTables_->profile * 3].table;
 }
 
 // EVIDENCE: see the class. Was Unk_020ffc58::Unk_020ffc58.
@@ -200,7 +200,7 @@ extern "C" void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32
     s32 n;
     s32 j;
     BOOL ok;
-    u32 r;
+    u32 pick;
     s32 lap;
     s32 time;
     s32 picked[3];
@@ -233,10 +233,10 @@ extern "C" void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32
                 rp->nextTimeOfDay = 0;
             }
         } else if (trackNumber != -1) {
-            TrackInfo r;
-            savedTracks->getInfo(trackNumber, &r);
-            timeOfDay = r.timeOfDay;
-            environment = r.environment;
+            TrackInfo saved;
+            savedTracks->getInfo(trackNumber, &saved);
+            timeOfDay = saved.timeOfDay;
+            environment = saved.environment;
         }
     }
     self->environment = environment;
@@ -246,17 +246,17 @@ extern "C" void raceSetupSetRace(RaceSetup* self, s32 mode, s32 trackNumber, s32
     for (n = 0; n < 3; n++) {
         ok = FALSE;
         do {
-            r = (u32)application->random.next() % 13;
-            if (r != x) {
+            pick = (u32)application->random.next() % 13;
+            if (pick != x) {
                 ok = TRUE;
                 for (j = 0; j < n; j++) {
-                    if (r == picked[j]) {
+                    if (pick == picked[j]) {
                         ok = FALSE;
                     }
                 }
             }
         } while (!ok);
-        picked[n] = r;
+        picked[n] = pick;
     }
     raceSetupAddPlayer(self, 0, environment, x, -1);
     if (mode == 1) {
@@ -280,7 +280,7 @@ extern "C" void raceSetupNextShuffledTrack(RaceSetup* self) {
     s32 env;
     u8 num;
     s32 i;
-    Progression* s;
+    Progression* progression_;
     s32 x;
     s32 n;
     s32 j;
@@ -293,14 +293,14 @@ extern "C" void raceSetupNextShuffledTrack(RaceSetup* self) {
     s32 picked[3];
     char buf[200];
 
-    s = progression;
+    progression_ = progression;
     for (i = 0; i < 90; i++) {
-        u8 v = self->trackOrder[i];
-        if (v != 0xff) {
-            diff = v / 15;
-            env = (v - diff * 15) / 5;
-            num = v - (diff * 15 + env * 5);
-            if (isLocked(s, 1, diff, num, env) == 0) {
+        u8 order = self->trackOrder[i];
+        if (order != 0xff) {
+            diff = order / 15;
+            env = (order - diff * 15) / 5;
+            num = order - (diff * 15 + env * 5);
+            if (isLocked(progression_, 1, diff, num, env) == 0) {
                 self->trackOrder[i] = 0xff;
                 break;
             }
@@ -372,13 +372,13 @@ extern "C" void raceSetupShuffleTracks(RaceSetup* self) {
 //   func_02093b8c.
 extern "C" BOOL raceSetupHasShuffledTrackLeft(RaceSetup* self) {
     s32 i;
-    Progression* s = progression;
+    Progression* progression_ = progression;
     for (i = 0; i < 90; i++) {
         u8 v = self->trackOrder[i];
         if (v != 0xff) {
             s32 diff = v / 15;
             s32 env = (v - diff * 15) / 5;
-            if (isLocked(s, 1, diff, v - (diff * 15 + env * 5), env) == 0) {
+            if (isLocked(progression_, 1, diff, v - (diff * 15 + env * 5), env) == 0) {
                 return TRUE;
             }
         }

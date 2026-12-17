@@ -172,7 +172,7 @@ struct MenuScreen : GameState {
     virtual void onConfirmNoItem();
     virtual void vf12();
     virtual void vf13();
-    virtual void onOtherResult(s32 r);  // r: what the tree's update returned (not an item)
+    virtual void onOtherResult(s32 result);  // result: what the tree's update returned (not an item)
 #else
     // REVISIT: the base's small virtual functions are ARM copies at the start of its object (0x020b8b00..), the
     // copies of a vtable's inline functions; each of vf21..vf24 has a string pool of its own, as in-class functions
@@ -183,7 +183,7 @@ struct MenuScreen : GameState {
     virtual void onConfirmNoItem() {}
     virtual void vf12() {}
     virtual void vf13() {}
-    virtual void onOtherResult(s32 r) {}
+    virtual void onOtherResult(s32 result) {}
 #endif
     virtual void makeItems(MenuItems* items, MenuItemLayout* layout) = 0;
     virtual void makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);

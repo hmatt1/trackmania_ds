@@ -324,8 +324,8 @@ void Application::showLoadingScreen(BOOL show, int mode, u8 flag) {
         s1->animated = 0;
         s1->cell = 0;
         Visual2dSprite* s2 = 0;
-        NetworkLink* c = Unk_020ffc5c_get();
-        if (networkGame->inNetworkGame != 0 && c->getLinkLevel() != 0) {
+        NetworkLink* link = Unk_020ffc5c_get();
+        if (networkGame->inNetworkGame != 0 && link->getLinkLevel() != 0) {
             s2 = new (spritePool) Visual2dSprite();
             s2->setCellsName(Visual2dSprite::H("FrontEnd/cell/loading"));
             s2->setCharsName(Visual2dSprite::H("FrontEnd/cell/loading"));
@@ -335,9 +335,9 @@ void Application::showLoadingScreen(BOOL show, int mode, u8 flag) {
             s2->screen = 0;
             s2->depth = 0;
             s2->visible = 1;
-            s16 v = c->getLinkLevel() + 10;
+            s16 linkLevel = link->getLinkLevel() + 10;
             s2->animated = 0;
-            s2->cell = v;
+            s2->cell = linkLevel;
         }
         Visual2dSprite* s[2] = {s1, s2};
         loadingScreenShown = 1;

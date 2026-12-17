@@ -22,17 +22,17 @@ int SaveTables::save() {
         return 0;
     }
     for (u32 i = 0; i < 10; i++) {
-        SaveTable* p = tables[i].table;
-        if (p != NULL && p->unk_05 && p->dirty) {
+        SaveTable* table = tables[i].table;
+        if (table != NULL && table->unk_05 && table->dirty) {
             SaveWriter w(tables[i].offset, tables[i].size);
-            p->save(&w);
+            table->save(&w);
             w.writeBits(w.crc, 32);
             w.flush();
             if (w.failed) {
                 delete[] w.buffer;
                 return 1;
             }
-            p->dirty = 0;
+            table->dirty = 0;
             delete[] w.buffer;
         }
     }
@@ -77,9 +77,9 @@ BOOL SaveTables::needsSavingMessage() {
         return FALSE;
     }
     for (u32 i = 0; i < 10; i++) {
-        SaveTable* p = tables[i].table;
-        if (p != NULL && p->unk_05 && p->dirty) {
-            n += p->vf5();
+        SaveTable* table = tables[i].table;
+        if (table != NULL && table->unk_05 && table->dirty) {
+            n += table->vf5();
         }
     }
     if (n >= 400) {
@@ -96,8 +96,8 @@ BOOL SaveTables::isDirty() {
         return FALSE;
     }
     for (u32 i = 0; i < 10; i++) {
-        SaveTable* p = tables[i].table;
-        if (p != NULL && p->unk_05 && p->dirty) {
+        SaveTable* table = tables[i].table;
+        if (table != NULL && table->unk_05 && table->dirty) {
             return TRUE;
         }
     }

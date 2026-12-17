@@ -35,7 +35,7 @@ struct MapPoint {
     s32 y;  // EVIDENCE: posY's copy. Was unk_04.
 
     MapPoint() {}
-    MapPoint(const MapPoint& o) : x(o.x), y(o.y) {}
+    MapPoint(const MapPoint& other) : x(other.x), y(other.y) {}
 };
 
 // EVIDENCE: the class of the pool mapContextPool, named "dsVisual2dTileMapContext" (src/unk_0207eacc.cpp); the

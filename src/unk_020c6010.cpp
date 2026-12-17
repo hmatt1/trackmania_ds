@@ -28,13 +28,13 @@ extern UiFactory* uiFactory;
 extern NetworkGame* networkGame;
 
 Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 void raceHudShowCountdownBacking(RaceHud* self, int showCountdown);
 }
 
@@ -107,8 +107,8 @@ struct NetworkPanel {
 // in the body they get pools of their own. The calls inline it, and the link drops the unreferenced copy.
 void NetworkPanel::updatePoints() {
     const char* name = limitValue == 0 ? "PointsLimitText2" : "PointsLimitText";
-    TextTable* t = textTable;
-    const char* fmt = textTableGetText(t, textTableFindId(t, name));
+    TextTable* textTable_ = textTable;
+    const char* fmt = textTableGetText(textTable_, textTableFindId(textTable_, name));
     char buf[128];
     formatString(buf, sizeof(buf), fmt, score, limitValue);
     limitText->setText(buf);
@@ -117,8 +117,8 @@ void NetworkPanel::updatePoints() {
 
 // The font for a text: `font` if the text fits in it, else `smaller`.
 static inline const char* Unk_020c6010_text(const char* name) {
-    TextTable* t = textTable;
-    return textTableGetText(t, textTableFindId(t, name));
+    TextTable* textTable_ = textTable;
+    return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 // REVISIT: the font set read through an inline getter: its value then takes the last spill slot (sp+44), as in the

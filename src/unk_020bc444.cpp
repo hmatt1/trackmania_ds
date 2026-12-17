@@ -41,13 +41,13 @@ static const char* difficultyNames[] = {"practice", "easy", "medium", "hard", "e
 Progression* progression;
 
 static inline ShopLocks* Unk_020bc444_flags() {
-    SaveTables* t = saveTables;
-    return (ShopLocks*)t->tables[t->profile * 3 + 1].table;
+    SaveTables* saveTables_ = saveTables;
+    return (ShopLocks*)saveTables_->tables[saveTables_->profile * 3 + 1].table;
 }
 
 static inline ProfileProgress* Unk_020bc444_progress() {
-    SaveTables* t = saveTables;
-    return (ProfileProgress*)t->tables[t->profile * 3 + 2].table;
+    SaveTables* saveTables_ = saveTables;
+    return (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
 }
 
 // The index of a difficulty's name (its first four characters), 7 if none.
@@ -62,10 +62,10 @@ static inline int Unk_020bc444_difficulty(const char* name) {
 
 // REVISIT: an unused function (the link drops it) standing in for whatever used the last three strings of the
 // unit's pool ("%s/%s/%d", "pla/%s/%d", "puz/%s/%d"; nothing in the ROM refers to them).
-static void Unk_020bc444_unused(char* buf, const char* a, const char* b, int n) {
-    sprintf(buf, "%s/%s/%d", a, b, n);
-    sprintf(buf, "pla/%s/%d", b, n);
-    sprintf(buf, "puz/%s/%d", b, n);
+static void Unk_020bc444_unused(char* buf, const char* envName, const char* diffName, int track) {
+    sprintf(buf, "%s/%s/%d", envName, diffName, track);
+    sprintf(buf, "pla/%s/%d", diffName, track);
+    sprintf(buf, "puz/%s/%d", diffName, track);
 }
 
 extern "C" {
@@ -102,77 +102,77 @@ extern "C" {
 // EVIDENCE: getRequiredMedals: the gold, silver, bronze medals needed for a level (mode 8 platform, 1 race, 7 puzzle);
 //   the difficulty menu prints them in "LockedRequirementBronzeSilverGold" (src/unk_ov003_021037c0.cpp vf29).
 //   Was func_020bd4dc.
-void getRequiredMedals(Progression* self, u32* x, u32* y, u32* z, s32 mode, s32 difficulty, s32 challenge, s32 environment) {
+void getRequiredMedals(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge, s32 environment) {
     if (difficulty == 6) {
-        *x = 0;
-        *y = 0;
-        *z = 0;
+        *gold = 0;
+        *silver = 0;
+        *bronze = 0;
         return;
     }
     switch (mode) {
     case 8: {
-        PlatformProgressionEntry* r = self->platforms[challenge + difficulty * 3];
-        *x = r->medals[0];
-        *y = r->medals[1];
-        *z = r->medals[2];
+        PlatformProgressionEntry* entry = self->platforms[challenge + difficulty * 3];
+        *gold = entry->medals[0];
+        *silver = entry->medals[1];
+        *bronze = entry->medals[2];
         return;
     }
     case 1: {
-        RaceProgressionEntry* r = self->races[challenge + (difficulty * 15 + environment * 5)];
-        *x = r->requiredMedals[0];
-        *y = r->requiredMedals[1];
-        *z = r->requiredMedals[2];
+        RaceProgressionEntry* entry = self->races[challenge + (difficulty * 15 + environment * 5)];
+        *gold = entry->requiredMedals[0];
+        *silver = entry->requiredMedals[1];
+        *bronze = entry->requiredMedals[2];
         return;
     }
     case 7: {
-        PuzzleProgressionEntry* r = self->puzzles[challenge + difficulty * 3];
-        *x = r->requiredMedals[0];
-        *y = r->requiredMedals[1];
-        *z = r->requiredMedals[2];
+        PuzzleProgressionEntry* entry = self->puzzles[challenge + difficulty * 3];
+        *gold = entry->requiredMedals[0];
+        *silver = entry->requiredMedals[1];
+        *bronze = entry->requiredMedals[2];
         return;
     }
     }
-    *x = 0;
-    *y = 0;
-    *z = 0;
+    *gold = 0;
+    *silver = 0;
+    *bronze = 0;
 }
 
 // EVIDENCE: getPlatformMedalTargets: the result screen calls its outputs gold, silver, bronze and grades the run against
 //   them (src/unk_020bdbf0.cpp 0x020c0664). Was func_020bd480.
-void getPlatformMedalTargets(Progression* self, u32* x, u32* y, u32* z, s32 mode, s32 difficulty, s32 challenge) {
+void getPlatformMedalTargets(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge) {
     if (mode == 8) {
         if (difficulty != 6) {
-            PlatformProgressionEntry* r = self->platforms[challenge + difficulty * 3];
-            *x = r->medals[3];
-            *y = r->medals[4];
-            *z = r->medals[5];
+            PlatformProgressionEntry* platform = self->platforms[challenge + difficulty * 3];
+            *gold = platform->medals[3];
+            *silver = platform->medals[4];
+            *bronze = platform->medals[5];
         } else {
             TrackInfo rec;
             savedTracks->getInfo(challenge, &rec);
-            *x = rec.goldRetries;
-            *y = rec.silverRetries;
-            *z = rec.bronzeRetries;
+            *gold = rec.goldRetries;
+            *silver = rec.silverRetries;
+            *bronze = rec.bronzeRetries;
         }
     }
 }
 
 // EVIDENCE: getPuzzleMedalTargets: as getPlatformMedalTargets, for puzzles (0x020c0604). Was func_020bd440.
-void getPuzzleMedalTargets(Progression* self, s32* x, s32* y, s32* z, s32 mode, s32 difficulty, s32 challenge) {
+void getPuzzleMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, s32 mode, s32 difficulty, s32 challenge) {
     if (mode == 7) {
-        PuzzleProgressionEntry* r = self->puzzles[challenge + difficulty * 3];
-        *x = r->goldTarget;
-        *y = r->silverTarget;
-        *z = r->bronzeTarget;
+        PuzzleProgressionEntry* puzzle = self->puzzles[challenge + difficulty * 3];
+        *gold = puzzle->goldTarget;
+        *silver = puzzle->silverTarget;
+        *bronze = puzzle->bronzeTarget;
     } else {
-        *x = 0;
-        *y = 0;
-        *z = 0;
+        *gold = 0;
+        *silver = 0;
+        *bronze = 0;
     }
 }
 
 // EVIDENCE: getCopperReward: the result screen adds its value (cut for lesser medals) to the profile's coppers
 //   (ProfileProgress::addCoppers, the count the shop prices "%dc" are compared with). Was func_020bd368.
-u16 getCopperReward(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment, s32 d, s32 e) {
+u16 getCopperReward(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment, s32 medal, s32 players) {
     if (difficulty == 6 && mode != 2) {
         return 0;
     }
@@ -187,10 +187,10 @@ u16 getCopperReward(Progression* self, s32 mode, s32 difficulty, s32 challenge, 
     case 2: {
         u16 t[7][4] = {{5, 15, 20, 25},      {10, 25, 40, 50},     {20, 50, 80, 100}, {30, 75, 120, 150},
                        {40, 100, 160, 200}, {50, 125, 200, 250}, {10, 25, 50, 100}};
-        s32 i = d;
-        if (e == 3) {
+        s32 i = medal;
+        if (players == 3) {
             i -= 1;
-        } else if (e == 2) {
+        } else if (players == 2) {
             i -= 2;
         }
         if (i < 0) {
@@ -213,10 +213,10 @@ static inline BOOL Unk_020bc444_platform(Progression* self, s32 difficulty, s32 
     if (self->cheats & 2) {
         return FALSE;
     }
-    PlatformProgressionEntry* r = self->platforms[(u32)(challenge + difficulty * 3)];
+    PlatformProgressionEntry* platform = self->platforms[(u32)(challenge + difficulty * 3)];
     ProfileProgress* q = Unk_020bc444_progress();
-    if (r->medals[0] <= q->getMedalCount(0, 8) && r->medals[1] <= q->getMedalCount(1, 8) &&
-        r->medals[2] <= q->getMedalCount(2, 8)) {
+    if (platform->medals[0] <= q->getMedalCount(0, 8) && platform->medals[1] <= q->getMedalCount(1, 8) &&
+        platform->medals[2] <= q->getMedalCount(2, 8)) {
         return FALSE;
     }
     return TRUE;
@@ -229,10 +229,10 @@ static inline BOOL Unk_020bc444_puzzle(Progression* self, s32 difficulty, s32 ch
     if (self->cheats & 2) {
         return FALSE;
     }
-    PuzzleProgressionEntry* r = self->puzzles[(u32)(challenge + difficulty * 3)];
+    PuzzleProgressionEntry* puzzle = self->puzzles[(u32)(challenge + difficulty * 3)];
     ProfileProgress* q = Unk_020bc444_progress();
-    if (r->requiredMedals[0] <= q->getMedalCount(0, 7) && r->requiredMedals[1] <= q->getMedalCount(1, 7) &&
-        r->requiredMedals[2] <= q->getMedalCount(2, 7)) {
+    if (puzzle->requiredMedals[0] <= q->getMedalCount(0, 7) && puzzle->requiredMedals[1] <= q->getMedalCount(1, 7) &&
+        puzzle->requiredMedals[2] <= q->getMedalCount(2, 7)) {
         return FALSE;
     }
     return TRUE;
@@ -338,10 +338,10 @@ BOOL isRaceLocked(Progression* self, s32 difficulty, s32 challenge, s32 environm
     if (challenge == 4 && difficulty != 5) {
         return Unk_020bc444_flags()->getTrackLock(difficulty + environment * 5);
     }
-    RaceProgressionEntry* r = self->races[challenge + (difficulty * 15 + environment * 5)];
+    RaceProgressionEntry* race = self->races[challenge + (difficulty * 15 + environment * 5)];
     ProfileProgress* q = Unk_020bc444_progress();
-    if (r->requiredMedals[0] <= q->getMedalCount(0, 1) && r->requiredMedals[1] <= q->getMedalCount(1, 1) &&
-        r->requiredMedals[2] <= q->getMedalCount(2, 1)) {
+    if (race->requiredMedals[0] <= q->getMedalCount(0, 1) && race->requiredMedals[1] <= q->getMedalCount(1, 1) &&
+        race->requiredMedals[2] <= q->getMedalCount(2, 1)) {
         return FALSE;
     }
     return TRUE;
@@ -351,9 +351,9 @@ BOOL isRaceLocked(Progression* self, s32 difficulty, s32 challenge, s32 environm
 
 // EVIDENCE: getBlockShopEntry: the entry (environment a, index b) with owned refreshed from ShopLocks. Was func_020bce94.
 BlockShopEntry* getBlockShopEntry(Progression* self, s32 environment, s32 blockIndex) {
-    BlockShopEntry** r = &self->blocks[environment][blockIndex];
-    (*r)->owned = Unk_020bc444_flags()->getBlockLock(environment, blockIndex) == 0 ? 1 : 0;
-    return *r;
+    BlockShopEntry** block = &self->blocks[environment][blockIndex];
+    (*block)->owned = Unk_020bc444_flags()->getBlockLock(environment, blockIndex) == 0 ? 1 : 0;
+    return *block;
 }
 
 // EVIDENCE: isBlockLocked: the ShopLocks flag of the block with that pieceId; the editor's caller calls it locked
@@ -389,9 +389,9 @@ u8 isPuzzleModeOpen(Progression* self) {
 
 // EVIDENCE: getTrackShopEntry: TrackShop entry trackIndex with owned refreshed from ShopLocks. Was func_020bcd98.
 TrackShopEntry* getTrackShopEntry(Progression* self, s32 trackIndex) {
-    TrackShopEntry** r = &self->tracks[trackIndex];
-    (*r)->owned = Unk_020bc444_flags()->getTrackLock(trackIndex) == 0 ? 1 : 0;
-    return *r;
+    TrackShopEntry** track = &self->tracks[trackIndex];
+    (*track)->owned = Unk_020bc444_flags()->getTrackLock(trackIndex) == 0 ? 1 : 0;
+    return *track;
 }
 
 // EVIDENCE: getSkinShopEntry: SkinShop entry skinIndex with owned refreshed from ShopLocks. Was func_020bcd48.
@@ -404,13 +404,13 @@ SkinShopEntry* getSkinShopEntry(Progression* self, s32 skinIndex) {
     return self->skins[skinIndex];
 }
 
-// EVIDENCE: isSkinLocked: the ShopLocks flag of skin b + a * 16 (0 with the skins cheat or a notInShop skin); the colour
+// EVIDENCE: isSkinLocked: the ShopLocks flag of skin + car * 16 (0 with the skins cheat or a notInShop skin); the colour
 //   choice skips colours it calls locked (src/unk_ov003_0210e5d0.cpp). Was func_020bcd00.
-u8 isSkinLocked(Progression* self, s32 a, s32 b) {
+u8 isSkinLocked(Progression* self, s32 car, s32 skin) {
     if (self->cheats & 8) {
         return 0;
     }
-    u32 i = b + a * 16;
+    u32 i = skin + car * 16;
     if (self->skins[i]->notInShop != 0) {
         return 0;
     }

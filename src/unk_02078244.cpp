@@ -45,11 +45,11 @@ void paletteSlotsInit(PaletteSlots* self, void* pltt) {
 
 void paletteSlotsClose(PaletteSlots* self) { self->paletteMemory = 0; }
 
-s32 paletteSlotsAcquire(PaletteSlots* self, MapPalette* key, int id, u8 b) {
-    PaletteSlot* e = self->slots;
-    for (int k = 0; k < 16; e++, k++) {
-        if (e->key == key && e->paletteIndex == id) {
-            e->users++;
+s32 paletteSlotsAcquire(PaletteSlots* self, MapPalette* key, int id, u8 any) {
+    PaletteSlot* slots = self->slots;
+    for (int k = 0; k < 16; slots++, k++) {
+        if (slots->key == key && slots->paletteIndex == id) {
+            slots->users++;
             return k;
         }
     }
@@ -57,7 +57,7 @@ s32 paletteSlotsAcquire(PaletteSlots* self, MapPalette* key, int id, u8 b) {
     // (a local assigned once is folded into the call); the original may have had another shape.
     const u16* src = key->paletteData->unk_0C;
     src += id * 16;
-    return paletteSlotsAdd(self, key, id, src, b);
+    return paletteSlotsAdd(self, key, id, src, any);
 }
 
 // REVISIT: the ROM calls this from paletteSlotsAcquire, its only caller, and a function called once is always inlined;

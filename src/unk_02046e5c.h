@@ -137,7 +137,7 @@ struct SpriteSortEntry {
 struct ResourceListEntry {
     u32 index;  // EVIDENCE: the entry's index in ResourceTable::entries (addLoaded; releaseAll releases entries.at(index)). Was unk_00.
     u32 unk_04;  // NOTE: addLoaded always passes 0; nothing reads it.
-    ResourceListEntry(const u32& a, const u32& b) : index(a), unk_04(b) {}
+    ResourceListEntry(const u32& index_, const u32& b) : index(index_), unk_04(b) {}
 };
 
 // The tables' counted objects, one class per tag (the vtables 0x020dddf0 and 0x020dd9ec of classes derived from
@@ -519,12 +519,12 @@ struct Visual2dMapView {
     // EVIDENCE: makes (once) the element's Visual2dTileMapContextAffine (forSprites: 1), as
     //   Visual2dSprite::getContext. Was getUnk0C.
     Visual2dTileMapContextAffine* getContext() {
-        Visual2dTileMapContextAffine* p = context;
-        if (p == 0) {
-            p = new (affineMapContextPool) Visual2dTileMapContextAffine(screenName, this, 1);
-            context = p;
+        Visual2dTileMapContextAffine* context_ = context;
+        if (context_ == 0) {
+            context_ = new (affineMapContextPool) Visual2dTileMapContextAffine(screenName, this, 1);
+            context = context_;
         }
-        return p;
+        return context_;
     }
 };
 

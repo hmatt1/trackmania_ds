@@ -16,12 +16,12 @@ struct TriggerPlane {
     MtxFx43 inverse;  // EVIDENCE: the matrix inverted (mtxInvert43), to take points into the square's space. Was unk_24.
     fx32 sides[8];  // EVIDENCE: which side of the plane each point index was last on (-0xfff, 0, FX32_ONE). Was unk_54.
 
-    TriggerPlane(const MtxFx43* m);
+    TriggerPlane(const MtxFx43* matrix_);
     // EVIDENCE: hands a square through m and a sphere to debugDraw; the triggers' drawDebug calls it. Was vf0.
-    virtual void drawDebug(const MtxFx43* m);
+    virtual void drawDebug(const MtxFx43* matrix_);
     // EVIDENCE: computes center, normal, distance, radius and inverse from the matrix; the constructor and the
     //   triggers' reset (with the saved matrix) call it. Was func_020a674c.
-    void setFromMatrix(const MtxFx43* m);
+    void setFromMatrix(const MtxFx43* matrix_);
     // EVIDENCE: sets center; the triggers' setPosition calls it. Was func_020a68b4.
     void setCenter(const VecFx32* center_);
     void func_020a68d0();

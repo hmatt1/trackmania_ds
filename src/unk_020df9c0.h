@@ -53,10 +53,10 @@ struct CollisionTriangle {
 // time, as the ROM's; the original's vertex type is not known.
 struct CollisionVertex : VecFx32 {
     CollisionVertex() {}
-    CollisionVertex(const CollisionVertex& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
+    CollisionVertex(const CollisionVertex& other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
     }
     CollisionVertex operator-(const CollisionVertex& o) const {
         CollisionVertex r(*this);
@@ -155,7 +155,7 @@ struct CollisionMesh : FileResource<GraphicsNames> {
     // EVIDENCE: allocates x*y*z empty cells (when there are none) and buildGrid. Was func_0206b3dc.
     void createGrid(u32 x, u32 y, u32 z);
     // EVIDENCE: the grid's lines in the 7x7x7 cells around p as debugDraw lines. Was func_0206b42c.
-    void debugDrawGrid(const VecFx32* p);
+    void debugDrawGrid(const VecFx32* point);
     // EVIDENCE: the triangles of the cells the sphere's box touches (collisionMeshQueryBox). Was func_0206b73c.
     void queryTrianglesInSphere(const CollisionSphere* sphere, std::vector<u32>* out);
     // EVIDENCE: the triangles of the cells along the segment (walkGridSegment, collectCellTriangles). Was func_0206b83c.

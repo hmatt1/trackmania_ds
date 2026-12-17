@@ -43,7 +43,7 @@ struct RumblePulses {
 // EVIDENCE: RumblePak's interface (slots 2..4 pure); CarRumble and the options screen call it through rumblePak.
 //   Was Unk_02091cd0.
 struct RumblePakBase : RumblePakHolder<RumblePakBase> {
-    virtual void startRumble(const RumblePulses* p) = 0;  // EVIDENCE: VIB_StartPulse (RumblePak's). Was vf2.
+    virtual void startRumble(const RumblePulses* pulses) = 0;  // EVIDENCE: VIB_StartPulse (RumblePak's). Was vf2.
     virtual void stopRumble() = 0;  // EVIDENCE: VIB_StopPulse. Was vf3.
     virtual u8 isInserted() = 0;  // EVIDENCE: VIB_IsCartridgeEnabled at construction, cleared on pull-out. Was vf4.
 };
@@ -58,7 +58,7 @@ struct RumblePak : RumblePakBase {
 
     RumblePak();
     virtual ~RumblePak();
-    virtual void startRumble(const RumblePulses* p);
+    virtual void startRumble(const RumblePulses* pulses);
     virtual void stopRumble();
     virtual u8 isInserted();
     void init();  // EVIDENCE: VIB_Init and the pull-out callback; NitroMain calls it. Was func_02091c1c.
@@ -94,15 +94,15 @@ void RumblePak::init() {
     VIB_SetCartridgePulloutCallback(onPulledOut);
 }
 
-void RumblePak::startRumble(const RumblePulses* p) {
+void RumblePak::startRumble(const RumblePulses* pulses) {
     if (inserted) {
         VIBPulseState st;
-        st.pulse_num = p->pulseNum;
-        st.rest_time = p->restTime / 100;
-        st.repeat_num = p->repeatNum;
+        st.pulse_num = pulses->pulseNum;
+        st.rest_time = pulses->restTime / 100;
+        st.repeat_num = pulses->repeatNum;
         for (u32 i = 0; i < st.pulse_num; i++) {
-            st.on_time[i] = p->pulses[i].onTime / 100;
-            st.off_time[i] = p->pulses[i].offTime / 100;
+            st.on_time[i] = pulses->pulses[i].onTime / 100;
+            st.off_time[i] = pulses->pulses[i].offTime / 100;
         }
         VIB_StartPulse(&st);
     }

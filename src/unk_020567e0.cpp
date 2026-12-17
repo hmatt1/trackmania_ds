@@ -17,10 +17,10 @@ struct FxVec3 : VecFx32 {
         y = y_;
         z = z_;
     }
-    FxVec3(const FxVec3& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
+    FxVec3(const FxVec3& other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
     }
 
     FxVec3& operator-=(const FxVec3& o) {
@@ -37,8 +37,8 @@ struct FxVec3 : VecFx32 {
         return *this;
     }
 
-    fx32 dot(const FxVec3& o) const {
-        return FX32_CAST(((s64)x * o.x + (s64)y * o.y + (s64)z * o.z + 0x800LL) >> FX32_SHIFT);
+    fx32 dot(const FxVec3& other) const {
+        return FX32_CAST(((s64)x * other.x + (s64)y * other.y + (s64)z * other.z + 0x800LL) >> FX32_SHIFT);
     }
 
     fx32 lenSq() const {

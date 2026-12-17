@@ -19,7 +19,7 @@
 #include "unk_0208a344.h"
 
 extern "C" {
-u32 stringLength(const char* s);
+u32 stringLength(const char* str);
 }
 
 typedef NameId<SpriteNames> Unk_H;
@@ -81,16 +81,16 @@ enum { Unk_0208b3b8_vecSize = sizeof(std::vector<NodeSprite>) };
 // inlined into themselves (0x0208bdb0) call them out of line one level down (0x0208c000, 0x0208bfe0) and the pointer's
 // own constructor and destructor (0x0208bfc8, 0x0208bfa4) a level further. Its real name and home are not known.
 template <class T>
-inline void Unk_addRef(T* p) {
-    p->refCount++;
+inline void Unk_addRef(T* object) {
+    object->refCount++;
 }
 template <class T>
-inline void Unk_release(T* p) {
-    p->refCount--;
-    if (p->refCount == 0) {
+inline void Unk_release(T* object) {
+    object->refCount--;
+    if (object->refCount == 0) {
         // Through the base: deleting the derived class would make each unit emit its inline destructors (the
         // choice node's object, linked before the text node's, would keep its copies).
-        delete static_cast<RefCounted*>(p);
+        delete static_cast<RefCounted*>(object);
     }
 }
 template <class T>
@@ -102,7 +102,7 @@ struct Unk_Ptr {
             Unk_addRef(ptr);
         }
     }
-    Unk_Ptr(const Unk_Ptr& o) : ptr(o.ptr) {
+    Unk_Ptr(const Unk_Ptr& other) : ptr(other.ptr) {
         if (ptr != 0) {
             Unk_addRef(ptr);
         }
@@ -152,16 +152,16 @@ struct Unk_Ptr {
 // release loses the ROM's code where a temporary is released after a call (0x020b8c88), so it is a type of its own.
 // What the original had (a base class holding a RefCounted*, a helper taking the slot) is not known.
 template <class T>
-inline void Unk_release(T* p, RefCounted** slot) {
+inline void Unk_release(T* object, RefCounted** slot) {
     (*slot)->refCount--;
-    if (p->refCount == 0) {
-        delete static_cast<RefCounted*>(p);
+    if (object->refCount == 0) {
+        delete static_cast<RefCounted*>(object);
     }
 }
 template <class T>
 struct Unk_020ba574_Ptr {
     T* ptr;
-    Unk_020ba574_Ptr(const Unk_Ptr<T>& o) : ptr(o.ptr) {
+    Unk_020ba574_Ptr(const Unk_Ptr<T>& other) : ptr(other.ptr) {
         if (ptr != 0) {
             Unk_addRef(ptr);
         }
@@ -429,10 +429,10 @@ struct TextNode : MenuNode {
     s32 valign;  // EVIDENCE: its vertical alignment. Was unk_9C.
     fx32 wrapWidth;  // EVIDENCE: its wrap width. Was unk_A0.
 
-    TextNode(const char* s, fx32 x, fx32 y, const Unk_Ptr<Font>& font, s32 halign, s32 valign,
+    TextNode(const char* text, fx32 x, fx32 y, const Unk_Ptr<Font>& font, s32 halign, s32 valign,
                  fx32 width);
     virtual ~TextNode() {}
-    void setText(const char* s);
+    void setText(const char* text);
     void setTextByName(const char* name);
 };
 
@@ -467,16 +467,16 @@ struct ChoiceNode : MenuNode {
     virtual void navigate(u32 key);
     virtual void activate();
     const char* getText() const {
-        const ChoiceEntry& e = choices[choice];
-        const char* s = (const char*)e.text;
-        if (e.isTextId != 0) {
-            s = textTableGetText(textTable, e.text);
+        const ChoiceEntry& entry = choices[choice];
+        const char* s = (const char*)entry.text;
+        if (entry.isTextId != 0) {
+            s = textTableGetText(textTable, entry.text);
         }
         return s;
     }
     void show() {
-        const char* t = getText();
-        valueText->setText(t);
+        const char* text = getText();
+        valueText->setText(text);
         valueText->setPaletteOffset(inputEnabled != 0 ? 0 : disabledPalette);
     }
     // REVISIT: the editor (src/unk_020c2230.cpp) passes it a 0 it does not read.
@@ -484,9 +484,9 @@ struct ChoiceNode : MenuNode {
     // EVIDENCE: a set: input off (setInputEnabled(0), unk_50/unk_51 0) and the label and value texts in palette disabledPalette_
     //   (disabledPalette); a clear: input on, palette 0. The track settings screen calls it on the locked laps choice
     //   and the medal arrows of the mode not in use, the setup screens on their choices. Was func_0208e9fc.
-    void setDisabled(bool a, u8 disabledPalette_);
+    void setDisabled(bool disabled, u8 disabledPalette_);
     void setChoice(u32 choice_);
-    void addChoice(const char* s);
+    void addChoice(const char* text);
     void addChoiceByName(const char* name);
     void setLabelByName(const char* name);
 };

@@ -40,7 +40,7 @@ struct RecordingManager {
     void allocBuffer();
     // EVIDENCE: news a CarRecording, keeps it in recordings and returns it. Was func_0209d858.
     Unk_Ptr<CarRecording> newRecording();
-    void startRecordingIn(int a, int size);
+    void startRecordingIn(int buffer, int size);
     void stopRecording(BOOL keep, BOOL b);
     void startRecording();
     void stepRecording();
@@ -71,14 +71,14 @@ Unk_Ptr<CarRecording> RecordingManager::newRecording() {
     return recordings.back();
 }
 
-// REVISIT: `a` is declared int and passed on as the buffer through a cast; its real type (and so this function's
+// REVISIT: `buffer` is declared int and passed on as the buffer through a cast; its real type (and so this function's
 // mangled name) is probably a pointer.
-// EVIDENCE: makes the current recording currentRecording if there is none (CarRecording::begin mode 0, write, into buffer a
-//   of size b) and rewinds and resumes it; the race states call it (0, 0) at the start. Was func_0209d79c.
-void RecordingManager::startRecordingIn(int a, int size) {
+// EVIDENCE: makes the current recording currentRecording if there is none (CarRecording::begin mode 0, write, into buffer,
+//   size bytes) and rewinds and resumes it; the race states call it (0, 0) at the start. Was func_0209d79c.
+void RecordingManager::startRecordingIn(int buffer, int size) {
     if (currentRecording.ptr == 0) {
         currentRecording = new CarRecording();
-        currentRecording.ptr->begin(0, (u8*)a, size);
+        currentRecording.ptr->begin(0, (u8*)buffer, size);
     }
     currentRecording.ptr->rewind();
     currentRecording.ptr->resume();
@@ -115,8 +115,8 @@ void RecordingManager::startRecording() {
 // EVIDENCE: once a frame (src/unk_01fffa74.cpp): the current recording's stepFrame while the local player's started
 //   is set. Was func_0209d5a0.
 void RecordingManager::stepRecording() {
-    PlayerView* e = playerManagerGetLocalPlayer(playerManager);
-    if (currentRecording.ptr != 0 && e->started) {
+    PlayerView* localPlayer = playerManagerGetLocalPlayer(playerManager);
+    if (currentRecording.ptr != 0 && localPlayer->started) {
         currentRecording.ptr->stepFrame();
     }
 }

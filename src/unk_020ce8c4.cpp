@@ -23,7 +23,7 @@ extern UiSpriteTable* uiSpriteTable;
 extern EditorUi* editorUi;
 void editorUiBlinkMeter(EditorUi* self, int frames);
 
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
@@ -31,7 +31,7 @@ MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----
@@ -76,8 +76,8 @@ struct EditorMessageScreen : MenuScreen {
 
 // A text by its name (textTable's), as src/unk_02090c14.cpp's makeTextByName reads it.
 inline const char* func_020ced38_text(const char* name) {
-    TextTable* t = textTable;
-    return textTableGetText(t, textTableFindId(t, name));
+    TextTable* textTable_ = textTable;
+    return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 inline EditorMessageScreen* func_020ced38_get() {
@@ -116,8 +116,8 @@ void EditorMessageScreen::update(int frames) {
 
 void EditorMessageScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    Unk_Ptr<Menu> p = getItemMenu();
-    s32 r = p->update();
+    Unk_Ptr<Menu> itemMenu = getItemMenu();
+    s32 r = itemMenu->update();
     if (r == 1000) {
         s32 next = nextScreen;
         if (next == 0x98) {
@@ -132,10 +132,10 @@ void EditorMessageScreen::updateScreen(int frames) {
 }
 
 void EditorMessageScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    UiSpriteTable* c = uiSpriteTable;
-    UiFactory* m = uiFactory;
+    UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
+    UiFactory* uiFactory_ = uiFactory;
     if (hasTitle) {
-        Unk_Ptr<MenuNode> titleNode = makeFittedTextByName(c, title);
+        Unk_Ptr<MenuNode> titleNode = makeFittedTextByName(uiSpriteTable_, title);
         if (hasSubtitle) {
             titleNode->setPos(0xf7000, 0x38000);
             titleMenu_.ptr->addNode(makeSubtitleByName(uiSpriteTable, subtitle));
@@ -143,13 +143,13 @@ void EditorMessageScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
         titleMenu_.ptr->addNode(toNodePtr(titleNode.get()));
     }
     if (hasLine1) {
-        itemMenu_.ptr->addNode(makeText(m, line1, 0xf7000, 0x28000, 1, 2, 1, 0xf2000));
+        itemMenu_.ptr->addNode(makeText(uiFactory_, line1, 0xf7000, 0x28000, 1, 2, 1, 0xf2000));
     }
     if (hasLine2) {
-        itemMenu_.ptr->addNode(makeText(m, line2, 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
+        itemMenu_.ptr->addNode(makeText(uiFactory_, line2, 0xf7000, 0x64000, 1, 2, 1, 0xf2000));
     }
-    itemMenu_.ptr->addNode(makeAButton(c, 23));
-    itemMenu_.ptr->addNode(makeBButton(c, 25));
+    itemMenu_.ptr->addNode(makeAButton(uiSpriteTable_, 23));
+    itemMenu_.ptr->addNode(makeBButton(uiSpriteTable_, 25));
 }
 
 // EVIDENCE: sets the state A goes to and the fade (src/unk_ov002_02101cd0.cpp: 113, 86). Was func_020ce974.

@@ -76,25 +76,25 @@ void MainMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout*
 }
 
 BOOL MainMenuScreen::onItemChosen(int itemIndex) {
-    MenuState* o = menuState;
+    MenuState* menuState_ = menuState;
     switch (itemIndex) {
     case 0:
-        menuStateSetMainMenuItem(o, 1);
+        menuStateSetMainMenuItem(menuState_, 1);
         break;
     case 1:
-        menuStateSetMainMenuItem(o, 2);
+        menuStateSetMainMenuItem(menuState_, 2);
         break;
     case 2:
-        menuStateSetMainMenuItem(o, 3);
+        menuStateSetMainMenuItem(menuState_, 3);
         break;
     case 3:
-        menuStateSetMainMenuItem(o, 4);
+        menuStateSetMainMenuItem(menuState_, 4);
         break;
     case 4:
-        menuStateSetMainMenuItem(o, 5);
+        menuStateSetMainMenuItem(menuState_, 5);
         break;
     case 5:
-        menuStateSetMainMenuItem(o, 6);
+        menuStateSetMainMenuItem(menuState_, 6);
         break;
     default:
         return FALSE;

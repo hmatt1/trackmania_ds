@@ -14,10 +14,10 @@
 
 struct CardBackupBase;
 extern "C" {
-u32 savedTrackSlotsFind(SaveTable* self, u8 a);
-u16 savedTrackSlotsGetSize(SaveTable* self, u8 a);
-void savedTrackSlotsClear(SaveTable* self, u8 a);
-u32 savedTrackSlotsSet(SaveTable* self, u8 a, u16 n);
+u32 savedTrackSlotsFind(SaveTable* self, u8 slot);
+u16 savedTrackSlotsGetSize(SaveTable* self, u8 slot);
+void savedTrackSlotsClear(SaveTable* self, u8 slot);
+u32 savedTrackSlotsSet(SaveTable* self, u8 slot, u16 size);
 u32 savedTrackSlotsCount(SaveTable* self);
 }
 
@@ -47,9 +47,9 @@ int SavedTracks::loadHeaders() {
     for (i = 0; i < n; i++) {
         u32 idx = savedTrackSlotsFind(t, i);
         u16 size;
-        u8* p = readTrack(i, &size, &error);
+        u8* trackData = readTrack(i, &size, &error);
         if (error == 0) {
-            parseInfo(p, &infos[idx]);
+            parseInfo(trackData, &infos[idx]);
         } else if (error == 3) {
             error = 0;
             n--;

@@ -78,11 +78,11 @@ struct NetworkPlayer : Player {
     NetworkPlayerState states[16];  // EVIDENCE: the ring of received states. Was unk_E8.
     FxVec3 smoothing;  // EVIDENCE: how far the shown position is from the car's, eased by 0x8cd/0x1000 towards the states. Was unk_3A8.
 
-    NetworkPlayer(s32 a);
+    NetworkPlayer(s32 index_);
     virtual ~NetworkPlayer();
     virtual void load();
     virtual void reset();
-    virtual void update(int a);
+    virtual void update(int frames);
     virtual void vf13();
 };
 
@@ -95,7 +95,7 @@ struct NetworkPlayer : Player {
 //   calls it for a player whose bit is set in its racePlayerMask but not in lastPlayerMask. Was func_ov002_02111d04.
 extern "C" {
 void networkPlayerPark(NetworkPlayer* self);
-void networkPlayerReceiveState(NetworkPlayer* self, const PackedPlayerState* s);
+void networkPlayerReceiveState(NetworkPlayer* self, const PackedPlayerState* packed);
 void networkPlayerUpdate(NetworkPlayer* self, u32 n);
 }
 
@@ -105,8 +105,8 @@ void networkPlayerUpdate(NetworkPlayer* self, u32 n);
 // The functions are defined in the reverse of the ROM's order (mwcc emits them last first): the class's members,
 // then networkPlayerUpdate, networkPlayerReceiveState, vf13 and networkPlayerPark.
 
-NetworkPlayer::NetworkPlayer(s32 a)
-    : Player(a), wheelAngle(0), wheelStep(0), slot(0), lastCounter(0), waitFrames(2), emptyWaitFrames(2), waiting(1) {
+NetworkPlayer::NetworkPlayer(s32 index_)
+    : Player(index_), wheelAngle(0), wheelStep(0), slot(0), lastCounter(0), waitFrames(2), emptyWaitFrames(2), waiting(1) {
     smoothing.x = 0;
     smoothing.y = 0;
     smoothing.z = 0;
@@ -138,8 +138,8 @@ void NetworkPlayer::reset() {
     }
 }
 
-void NetworkPlayer::update(int a) {
-    Player::update(a);
+void NetworkPlayer::update(int frames) {
+    Player::update(frames);
     PlayerCar* car = this->car;
     if (car->shownLod != 0) {
         return;
@@ -169,54 +169,54 @@ void networkPlayerUpdate(NetworkPlayer* self, u32 n) {
     }
     NetworkPlayerState* state = &self->states[self->slot];
     if (state->received) {
-        MtxFx43 m;
+        MtxFx43 matrix;
         if (!state->newRows) {
-            MI_CpuCopyFast(getPlayerCarMatrix(self), &m, sizeof(MtxFx43));
+            MI_CpuCopyFast(getPlayerCarMatrix(self), &matrix, sizeof(MtxFx43));
         } else {
-            m.m[1][0] = state->row1X;
-            m.m[1][1] = state->row1Y;
-            m.m[1][2] = state->row1Z;
-            m.m[2][0] = state->row2X;
-            m.m[2][1] = state->row2Y;
-            m.m[2][2] = state->row2Z;
-            m.m[0][0] = (m.m[1][1] * m.m[2][2] - m.m[1][2] * m.m[2][1] + 0x800) >> FX32_SHIFT;
-            m.m[0][1] = (m.m[1][2] * m.m[2][0] - m.m[1][0] * m.m[2][2] + 0x800) >> FX32_SHIFT;
-            m.m[0][2] = (m.m[1][0] * m.m[2][1] - m.m[1][1] * m.m[2][0] + 0x800) >> FX32_SHIFT;
+            matrix.m[1][0] = state->row1X;
+            matrix.m[1][1] = state->row1Y;
+            matrix.m[1][2] = state->row1Z;
+            matrix.m[2][0] = state->row2X;
+            matrix.m[2][1] = state->row2Y;
+            matrix.m[2][2] = state->row2Z;
+            matrix.m[0][0] = (matrix.m[1][1] * matrix.m[2][2] - matrix.m[1][2] * matrix.m[2][1] + 0x800) >> FX32_SHIFT;
+            matrix.m[0][1] = (matrix.m[1][2] * matrix.m[2][0] - matrix.m[1][0] * matrix.m[2][2] + 0x800) >> FX32_SHIFT;
+            matrix.m[0][2] = (matrix.m[1][0] * matrix.m[2][1] - matrix.m[1][1] * matrix.m[2][0] + 0x800) >> FX32_SHIFT;
         }
-        m.m[3][0] = state->posX;
-        m.m[3][1] = state->posY;
-        m.m[3][2] = state->posZ;
+        matrix.m[3][0] = state->posX;
+        matrix.m[3][1] = state->posY;
+        matrix.m[3][2] = state->posZ;
         PlayerCar* car = self->car;
         const VecFx32& carPos = *(const VecFx32*)car->matrix.m[3];
         fx32 cx = carPos.x;
         fx32 cy = carPos.y;
         fx32 cz = carPos.z;
-        FxVec3 d;
-        d.x = m.m[3][0] - cx;
-        d.y = m.m[3][1] - cy;
-        d.z = m.m[3][2] - cz;
-        if (VEC_Mag(&d) > 0x8000) {
-            cx = m.m[3][0];
-            cy = m.m[3][1];
-            cz = m.m[3][2];
-            d.x = 0;
-            d.y = 0;
-            d.z = 0;
+        FxVec3 drift;
+        drift.x = matrix.m[3][0] - cx;
+        drift.y = matrix.m[3][1] - cy;
+        drift.z = matrix.m[3][2] - cz;
+        if (VEC_Mag(&drift) > 0x8000) {
+            cx = matrix.m[3][0];
+            cy = matrix.m[3][1];
+            cz = matrix.m[3][2];
+            drift.x = 0;
+            drift.y = 0;
+            drift.z = 0;
             self->smoothing = FxVec3(0, 0, 0);
         }
         fx32 ox = self->smoothing.x;
         fx32 oy = self->smoothing.y;
         fx32 oz = self->smoothing.z;
-        fx32 px = cx + (ox + (((d.x - ox) * 0x8cd) >> FX32_SHIFT));
-        fx32 py = cy + (oy + (((d.y - oy) * 0x8cd) >> FX32_SHIFT));
-        fx32 pz = cz + (oz + (((d.z - oz) * 0x8cd) >> FX32_SHIFT));
-        m.m[3][0] = px;
-        m.m[3][1] = py;
-        m.m[3][2] = pz;
+        fx32 px = cx + (ox + (((drift.x - ox) * 0x8cd) >> FX32_SHIFT));
+        fx32 py = cy + (oy + (((drift.y - oy) * 0x8cd) >> FX32_SHIFT));
+        fx32 pz = cz + (oz + (((drift.z - oz) * 0x8cd) >> FX32_SHIFT));
+        matrix.m[3][0] = px;
+        matrix.m[3][1] = py;
+        matrix.m[3][2] = pz;
         self->smoothing.x = px - cx;
         self->smoothing.y = py - cy;
         self->smoothing.z = pz - cz;
-        self->placeCar(&m);
+        self->placeCar(&matrix);
         if (state->newRows) {
             playerCarSetBrakeLights(car, ((state->flags >> 27) & 1) != 0);
             playerCarSetReverseLights(car, ((state->flags >> 28) & 1) != 0);
@@ -232,18 +232,18 @@ void networkPlayerUpdate(NetworkPlayer* self, u32 n) {
                      FX32_CONST(1.0 / 5), FX32_CONST(1.0 / 6), FX32_CONST(1.0 / 7)};
         BOOL done = FALSE;
         for (s32 j = 1; j < 7 && !done; j++) {
-            NetworkPlayerState* f = &self->states[(self->slot + j) % 16];
-            if (f->received) {
+            NetworkPlayerState* laterState = &self->states[(self->slot + j) % 16];
+            if (laterState->received) {
                 PlayerCar* car = self->car;
-                MtxFx43 m;
-                MI_CpuCopyFast(getPlayerCarMatrix(self), &m, sizeof(MtxFx43));
-                fx32 t = k[j - ((f->flags & 0x800000) != 0)];
-                fx32 y = m.m[3][1] + ((t * (f->posY - m.m[3][1])) >> FX32_SHIFT);
-                fx32 z = m.m[3][2] + ((t * (f->posZ - m.m[3][2])) >> FX32_SHIFT);
-                fx32 x = m.m[3][0] + ((t * (f->posX - m.m[3][0])) >> FX32_SHIFT);
-                m.m[3][0] = x;
-                m.m[3][1] = y;
-                m.m[3][2] = z;
+                MtxFx43 matrix;
+                MI_CpuCopyFast(getPlayerCarMatrix(self), &matrix, sizeof(MtxFx43));
+                fx32 t = k[j - ((laterState->flags & 0x800000) != 0)];
+                fx32 y = matrix.m[3][1] + ((t * (laterState->posY - matrix.m[3][1])) >> FX32_SHIFT);
+                fx32 z = matrix.m[3][2] + ((t * (laterState->posZ - matrix.m[3][2])) >> FX32_SHIFT);
+                fx32 x = matrix.m[3][0] + ((t * (laterState->posX - matrix.m[3][0])) >> FX32_SHIFT);
+                matrix.m[3][0] = x;
+                matrix.m[3][1] = y;
+                matrix.m[3][2] = z;
                 const VecFx32& carPos = *(const VecFx32*)car->matrix.m[3];
                 fx32 cx = carPos.x;
                 fx32 cy = carPos.y;
@@ -256,9 +256,9 @@ void networkPlayerUpdate(NetworkPlayer* self, u32 n) {
                 oz += (((z - cz) - oz) * 0x8cd) >> FX32_SHIFT;
                 // The offset is read back from the matrix: VEC_Set's arguments are all computed before its stores,
                 // which gives the ROM's order (y's line finished before x's); separate stores do not.
-                VEC_Set((VecFx32*)m.m[3], cx + ox, cy + oy, cz + oz);
-                VEC_Set(&self->smoothing, m.m[3][0] - cx, m.m[3][1] - cy, m.m[3][2] - cz);
-                self->placeCar(&m);
+                VEC_Set((VecFx32*)matrix.m[3], cx + ox, cy + oy, cz + oz);
+                VEC_Set(&self->smoothing, matrix.m[3][0] - cx, matrix.m[3][1] - cy, matrix.m[3][2] - cz);
+                self->placeCar(&matrix);
                 done = TRUE;
             }
         }
@@ -272,8 +272,8 @@ void networkPlayerUpdate(NetworkPlayer* self, u32 n) {
     }
 }
 
-void networkPlayerReceiveState(NetworkPlayer* self, const PackedPlayerState* s) {
-    u32 seq = s->flags & 0xff;
+void networkPlayerReceiveState(NetworkPlayer* self, const PackedPlayerState* packed) {
+    u32 seq = packed->flags & 0xff;
     if (self->waitFrames == self->emptyWaitFrames) {
         self->lastCounter = seq - 1;
     }
@@ -292,29 +292,29 @@ void networkPlayerReceiveState(NetworkPlayer* self, const PackedPlayerState* s) 
     if (self->waitFrames < 0) {
         self->waitFrames = 0;
     }
-    NetworkPlayerState* e = &self->states[(self->slot + d) % 16];
-    e->posX = s->posX;
-    e->posY = s->posY;
-    e->posZ = s->posZ;
-    e->row1X = s->directions.unk_00 & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->row1X);
-    e->row1Y = (s->directions.unk_00 >> 16) & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->row1Y);
-    e->row1Z = s->directions.unk_04 & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->row1Z);
-    e->row2X = (s->directions.unk_04 >> 16) & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->row2X);
-    e->row2Y = s->directions.unk_08 & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->row2Y);
-    e->row2Z = (s->directions.unk_08 >> 16) & 0xffff;
-    UNK_OV002_02112538_SEXT16(e->row2Z);
-    e->received = 1;
-    e->newRows = 1;
-    e->flags = s->flags;
-    u32 f = s->flags;
-    u16 h = s->finishTimeLow;
-    u32 a = h | ((f & 0x20000) >> 1);
-    self->done = (f & 0x10000) != 0;
+    NetworkPlayerState* state = &self->states[(self->slot + d) % 16];
+    state->posX = packed->posX;
+    state->posY = packed->posY;
+    state->posZ = packed->posZ;
+    state->row1X = packed->directions.unk_00 & 0xffff;
+    UNK_OV002_02112538_SEXT16(state->row1X);
+    state->row1Y = (packed->directions.unk_00 >> 16) & 0xffff;
+    UNK_OV002_02112538_SEXT16(state->row1Y);
+    state->row1Z = packed->directions.unk_04 & 0xffff;
+    UNK_OV002_02112538_SEXT16(state->row1Z);
+    state->row2X = (packed->directions.unk_04 >> 16) & 0xffff;
+    UNK_OV002_02112538_SEXT16(state->row2X);
+    state->row2Y = packed->directions.unk_08 & 0xffff;
+    UNK_OV002_02112538_SEXT16(state->row2Y);
+    state->row2Z = (packed->directions.unk_08 >> 16) & 0xffff;
+    UNK_OV002_02112538_SEXT16(state->row2Z);
+    state->received = 1;
+    state->newRows = 1;
+    state->flags = packed->flags;
+    u32 flags = packed->flags;
+    u16 finishTimeLow = packed->finishTimeLow;
+    u32 a = finishTimeLow | ((flags & 0x20000) >> 1);
+    self->done = (flags & 0x10000) != 0;
     self->setFinishTime(a << 5);
 }
 

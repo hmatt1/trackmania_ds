@@ -21,7 +21,7 @@ struct FxVec2 {
     fx32 y;  // EVIDENCE: the second: the matching y. Was unk_04.
 
     FxVec2() {}
-    FxVec2(fx32 a, fx32 b) : x(a), y(b) {}
+    FxVec2(fx32 x_, fx32 y_) : x(x_), y(y_) {}
 };
 
 // EVIDENCE: the class of the pool mapPool, which src/unk_02070a04.cpp makes with the name "elVisual2dMap" (pool

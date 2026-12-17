@@ -47,13 +47,13 @@ SaveGhostScreen::SaveGhostScreen() : SavedTrackScreen(0x72) {
 }
 
 void SaveGhostScreen::enter(int prevState) {
-    SavedTracks* d = savedTracks;
+    SavedTracks* savedTracks_ = savedTracks;
     SaveGhostQueryScreen::setEntry(-1);
     if (prevState == 0x51 && yesNoQueryAnsweredYes()) {
         switch (OverwriteQueryScreen::getChoice()) {
         case 0:
             if (chosenKind == 0) {
-                d->deleteTrack(chosenEntry);
+                savedTracks_->deleteTrack(chosenEntry);
             }
             break;
         case 1:

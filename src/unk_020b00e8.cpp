@@ -37,11 +37,11 @@ extern "C" {
 u8* toUpperLatin1(char* str);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208e9e0.cpp); its real form is
 // not known.
-Unk_Ptr<MenuNode> toNodePtr(TextNode* p);
+Unk_Ptr<MenuNode> toNodePtr(TextNode* text);
 }
 
 // ---- the unit ----
@@ -184,30 +184,30 @@ void OnScreenKeyboard::toggleAccents() {
 // EVIDENCE: layout[key]: the name entry screens type the character of the key the menu returns. Was func_020b07c0.
 extern "C" u8 keyboardGetChar(OnScreenKeyboard* self, s32 key) { return self->layout[key]; }
 
-// Every character of s (made upper case) that is on no layout becomes '?'.
+// Every character of text (made upper case) that is on no layout becomes '?'.
 // EVIDENCE: as above; the lobby and the track receiving screens pass received names through it before showing them.
 //   Was func_020b0750.
-extern "C" void keyboardFilterText(char* s) {
-    toUpperLatin1(s);
-    u32 n = stringLength(s);
+extern "C" void keyboardFilterText(char* text) {
+    toUpperLatin1(text);
+    u32 n = stringLength(text);
     for (u32 i = 0; i < n; i++) {
         BOOL found = FALSE;
         for (u32 j = 0; j < 41; j++) {
-            if (qwertyKeyLayout[j] == (u8)s[i]) {
+            if (qwertyKeyLayout[j] == (u8)text[i]) {
                 found = TRUE;
                 break;
             }
         }
         if (!found) {
             for (u32 j = 0; j < 41; j++) {
-                if (accentKeyLayout[j] == (u8)s[i]) {
+                if (accentKeyLayout[j] == (u8)text[i]) {
                     found = TRUE;
                     break;
                 }
             }
         }
         if (!found) {
-            s[i] = '?';
+            text[i] = '?';
         }
     }
 }
@@ -226,9 +226,9 @@ extern "C" void keyboardSetLocked(OnScreenKeyboard* self, int keyboardLocked_) {
 
 #include <nitro/code32.h>
 // REVISIT: the counted pointer to the node from a key's (ARM); its real form is not known (see toNodePtr).
-// EVIDENCE: Unk_Ptr<MenuNode>(p) for a KeyboardKey, as toNodePtr for a text node; makeKeys adds each key with it.
+// EVIDENCE: Unk_Ptr<MenuNode>(key) for a KeyboardKey, as toNodePtr for a text node; makeKeys adds each key with it.
 //   Was func_020b06d8.
-Unk_Ptr<MenuNode> keyNodePtr(KeyboardKey* p) { return Unk_Ptr<MenuNode>(p); }
+Unk_Ptr<MenuNode> keyNodePtr(KeyboardKey* key) { return Unk_Ptr<MenuNode>(key); }
 #include <nitro/codereset.h>
 
 // EVIDENCE: makes the pressMarker, the 41 KeyboardKeys in four rows with their texts, and the back (0x102), space
@@ -236,19 +236,19 @@ Unk_Ptr<MenuNode> keyNodePtr(KeyboardKey* p) { return Unk_Ptr<MenuNode>(p); }
 void OnScreenKeyboard::buildKeys(s32 language) {
     // REVISIT: declared first and set after the sound object only because that gives the ROM's stack slots.
     Unk_02060e30_Name* s34;
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     SoundEffectNames* sfx = soundEffectNamesGetInstance();
     s34 = &sfx->menuKeypress;
     setLanguage(language);
     Unk_Vec2 pos(0xc000, 0x1e000);
-    pressMarker = makeEntryNode(m, 126, pos);
+    pressMarker = makeEntryNode(uiFactory_, 126, pos);
     pressMarker->setVisible(0);
     addChild(pressMarker);
     for (u32 i = 0; i < 41; i++) {
-        char s[2];
-        s[1] = 0;
-        s[0] = layout[i];
-        keyTexts[i] = makeText(m, s, 0x8000, 0x9000, 0, 1, 1, 0xfc000);
+        char str[2];
+        str[1] = 0;
+        str[0] = layout[i];
+        keyTexts[i] = makeText(uiFactory_, str, 0x8000, 0x9000, 0, 1, 1, 0xfc000);
         Unk_Ptr<KeyboardKey> key(new KeyboardKey(pos.x, pos.y, i));
         key->addChild(toNodePtr(keyTexts[i].ptr));
         addChild(keyNodePtr(key.ptr));
@@ -264,15 +264,15 @@ void OnScreenKeyboard::buildKeys(s32 language) {
             pos.y += 0x14000;
         }
     }
-    Unk_Ptr<MenuNode> n(makeButton(m, 127, 0x102, 0, deleteKeyPos));
+    Unk_Ptr<MenuNode> n(makeButton(uiFactory_, 127, 0x102, 0, deleteKeyPos));
     n->selectSound = sfx->menuBack;
     addChild(n);
-    spaceKey = makeButton(m, 128, 0x100, 0, spaceKeyPos);
+    spaceKey = makeButton(uiFactory_, 128, 0x100, 0, spaceKeyPos);
     spaceKey->selectSound = *s34;
     addChild(spaceKey);
-    n = makeButton(m, 129, 0x101, 0, accentKeyPos);
+    n = makeButton(uiFactory_, 129, 0x101, 0, accentKeyPos);
     n->selectSound = *s34;
-    accentKeyText = makeText(m, "\xc4 \xca", 0x6000, 0xe000, 0, 0, 0, 0xfc000);
+    accentKeyText = makeText(uiFactory_, "\xc4 \xca", 0x6000, 0xe000, 0, 0, 0, 0xfc000);
     n->addChild(toNodePtr(accentKeyText.ptr));
     addChild(n);
     built = 1;
@@ -291,10 +291,10 @@ void KeyboardKey::activate() {
         }
     }
     setState(3);
-    MenuNode* p = parent;
-    if (p != 0) {
+    MenuNode* parent_ = parent;
+    if (parent_ != 0) {
         // REVISIT: the second test of the parent is in the ROM; a checked cast of the original's, not known.
-        OnScreenKeyboard* kb = (OnScreenKeyboard*)p;
+        OnScreenKeyboard* kb = (OnScreenKeyboard*)parent_;
         if (kb != 0) {
             kb->pressMarker->setPos(pos.x, pos.y);
             kb->pressMarker->setVisible(1);

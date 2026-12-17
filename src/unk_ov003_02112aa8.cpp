@@ -74,18 +74,18 @@ void StartRaceState::enter(int prevState) {
         case 1: {
             s32 next = 0x57;
             s32 mode = 1;
-            s32 d = 3;
+            s32 timeOfDay = 3;
             if (diff == 6) {
                 TrackInfo rec;
                 savedTracks->getInfo(track, &rec);
                 env = rec.environment;
-                d = rec.timeOfDay;
+                timeOfDay = rec.timeOfDay;
                 if (rec.isPlatform == 1) {
                     next = 0x5a;
                     mode = 8;
                 }
             }
-            raceSetupSetRace(setup, mode, track, diff, env, d);
+            raceSetupSetRace(setup, mode, track, diff, env, timeOfDay);
             switchMode(1, next, 1);
             return;
         }

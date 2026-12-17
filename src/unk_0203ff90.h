@@ -139,7 +139,7 @@ struct NetworkGame {
     // EVIDENCE: fills raceSetup (mode 2, settings' difficulty/environment, tracks[trackIndex], raceSetupAddPlayer
     //   per player) and goes to the race (state 0x27) or a transfer first (0x3d Download Play, 0x3e saved track);
     //   StartRaceState calls it with networkLink->isHost(). Was func_020404ac.
-    void setupRace(BOOL a);
+    void setupRace(BOOL isHost);
     u8 isSynced();  // EVIDENCE: barrier 6 passed (or 8 messages 0x10 on the second backend); NetworkRace starts the countdown then. Was func_020406c0.
     void startSync();  // EVIDENCE: barriers.start(6); NetworkRace::enter. Was func_02040708.
     // EVIDENCE: the handler of message 4: one player's PackedPlayerState, to networkPlayerReceiveState and

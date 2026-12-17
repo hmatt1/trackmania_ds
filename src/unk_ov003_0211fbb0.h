@@ -197,7 +197,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
     //   1000..1007, -1 (nothing) included. Session 20261217-121701 (front end tour): the base ran 9625 times from
     //   updateScreen (0x02110646, f3689..17330) and FrontEndSavedTrackScreen's 1270 times (f9329..18423), though its
     //   sort/filter work ran only at f18125 and f18190.
-    virtual void onOtherResult(s32 r) {}  // 0x020cf98c
+    virtual void onOtherResult(s32 result) {}  // 0x020cf98c
     virtual void onSelectionChanged(int itemIndex) {}                // 0x021004c4
     virtual BOOL onItemChosen(int itemIndex) { return TRUE; }  // 0x020cf990
     virtual BOOL onBack() { return TRUE; }       // 0x020c5d94
@@ -242,7 +242,7 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void onOtherResult(s32 r);
+    virtual void onOtherResult(s32 result);
     virtual void onSelectionChanged(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
     virtual int vf27() = 0;

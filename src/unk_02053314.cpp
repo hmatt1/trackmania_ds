@@ -28,10 +28,10 @@ struct PadTouchInput : Input {
 
     PadTouchInput();
     virtual ~PadTouchInput();
-    virtual BOOL isHeld(int arg);
-    virtual void ignoreUntilReleased(int arg);
-    virtual BOOL isPressed(int arg);
-    virtual BOOL isReleased(int arg);
+    virtual BOOL isHeld(int mask);
+    virtual void ignoreUntilReleased(int mask);
+    virtual BOOL isPressed(int mask);
+    virtual BOOL isReleased(int mask);
     virtual u16 getPreviousKeys();
     virtual u16 getKeys();
     virtual void setTouchMode(int touchMode_, int autoSampleCount_);
@@ -147,26 +147,26 @@ void PadTouchInput::update() {
     }
 }
 
-BOOL PadTouchInput::isHeld(int arg) {
-    if (keys & arg) {
+BOOL PadTouchInput::isHeld(int mask) {
+    if (keys & mask) {
         return TRUE;
     }
     return FALSE;
 }
 
-void PadTouchInput::ignoreUntilReleased(int arg) {
-    ignoredKeys |= arg;
+void PadTouchInput::ignoreUntilReleased(int mask) {
+    ignoredKeys |= mask;
 }
 
-BOOL PadTouchInput::isPressed(int arg) {
-    if (((keys & arg) != 0) & ((prevKeys & arg) == 0)) {
+BOOL PadTouchInput::isPressed(int mask) {
+    if (((keys & mask) != 0) & ((prevKeys & mask) == 0)) {
         return TRUE;
     }
     return FALSE;
 }
 
-BOOL PadTouchInput::isReleased(int arg) {
-    if (!(keys & arg) && (prevKeys & arg)) {
+BOOL PadTouchInput::isReleased(int mask) {
+    if (!(keys & mask) && (prevKeys & mask)) {
         return TRUE;
     }
     return FALSE;
@@ -221,9 +221,9 @@ void PadTouchInput::getTouchPoint(int touchPointIndex, s32* x, s32* y) {
         break;
     case 2:
         if (touchPointIndex < touchPointCount) {
-            const TPData& p = touchPoints[touchPointIndex];
-            *x = p.x;
-            *y = p.y;
+            const TPData& touchPoint = touchPoints[touchPointIndex];
+            *x = touchPoint.x;
+            *y = touchPoint.y;
         }
         break;
     }

@@ -74,18 +74,18 @@ extern "C" void layoutText(Unk_Size* size, Font* font, const char* text, std::ve
     size->x = count;
     size->y = count;
     for (u32 i = 0; i < len; i++) {
-        u8 c = text[i];
+        u8 code = text[i];
         place = TRUE;
         BOOL newline = FALSE;
-        if (font->cells[c] == 0xff) {
-            if (c == '\n') {
+        if (font->cells[code] == 0xff) {
+            if (code == '\n') {
                 newline = TRUE;
                 place = FALSE;
-            } else if (c == ' ') {
+            } else if (code == ' ') {
                 x += Unk_fx(font->widths[' ']);
                 place = FALSE;
             } else {
-                c = '1';
+                code = '1';
                 if (font->cells['1'] == 0xff) {
                     place = FALSE;
                 }
@@ -96,9 +96,9 @@ extern "C" void layoutText(Unk_Size* size, Font* font, const char* text, std::ve
             glyph.offset.x = x;
             glyph.offset.y = y;
             glyph.depth = 0;
-            glyph.idleCell = font->cells[c];
-            glyph.selectedCell = font->cells[c];
-            glyph.pressedCell = font->cells[c];
+            glyph.idleCell = font->cells[code];
+            glyph.selectedCell = font->cells[code];
+            glyph.pressedCell = font->cells[code];
             glyph.animated = 0;
             glyph.cellsName = font->cellsName;
             if (glyph.sprite != 0) {
@@ -108,7 +108,7 @@ extern "C" void layoutText(Unk_Size* size, Font* font, const char* text, std::ve
                 glyph.sprite->setPaletteName(font->paletteName);
                 glyph.sprite->setCell(glyph.idleCell);
             }
-            x += Unk_fx(font->widths[c]);
+            x += Unk_fx(font->widths[code]);
         }
         fx32 wordWidth = 0;
         int breakGlyph = count;
@@ -128,7 +128,7 @@ extern "C" void layoutText(Unk_Size* size, Font* font, const char* text, std::ve
             }
             if (j < lineStart) {
                 j = i;
-                wordWidth = Unk_fx(font->widths[c]);
+                wordWidth = Unk_fx(font->widths[code]);
                 breakGlyph = count;
             } else {
                 breakGlyph = count - (i - j) + 1;

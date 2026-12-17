@@ -27,7 +27,7 @@ struct OwnerInfoBase {
     virtual u8* getNicknameChars() = 0;
     virtual void getDate(u32* year, u32* month, u32* day) = 0;
     virtual void getTime(u32* hour, u32* minute, u32* second) = 0;
-    virtual void toUpperCase(u8* s) = 0;  // upper-cases s in place
+    virtual void toUpperCase(u8* str) = 0;  // upper-cases s in place
 };
 extern OwnerInfoBase* ownerInfo;
 
@@ -102,12 +102,12 @@ void PlayerNameBacking::draw(VecFx32* right, VecFx32* up) {
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, polygonId, alpha, 0);
     G3_Begin(GX_BEGIN_QUADS);
     G3_Color(0x7fff);
-    fx32 s = scale;
-    fx32 w = FX_MUL((fx32)(length / 2 * FX32_ONE + 0.5), FX_MUL(s, 0x1800));
+    fx32 scale_ = scale;
+    fx32 w = FX_MUL((fx32)(length / 2 * FX32_ONE + 0.5), FX_MUL(scale_, 0x1800));
     fx32 rx = Unk_020cf6a8_mul(Unk_020cf6a8_mul(right->x, 0x400), w);
     fx32 ry = Unk_020cf6a8_mul(Unk_020cf6a8_mul(right->y, 0x400), w);
     fx32 rz = Unk_020cf6a8_mul(Unk_020cf6a8_mul(right->z, 0x400), w);
-    fx32 h = FX_MUL(s, 0x119a);
+    fx32 h = FX_MUL(scale_, 0x119a);
     fx32 ux = Unk_020cf6a8_mul(Unk_020cf6a8_mul(up->x, 0x400), h);
     fx32 uy = Unk_020cf6a8_mul(Unk_020cf6a8_mul(up->y, 0x400), h);
     fx32 uz = Unk_020cf6a8_mul(Unk_020cf6a8_mul(up->z, 0x400), h);

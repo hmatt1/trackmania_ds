@@ -31,7 +31,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetShowOpponentNames(Profile* self, u8 showOpponentNames);
 void profileSetCamera(Profile* self, u32 cameraIndex, s32 kind);
 
@@ -40,7 +40,7 @@ void frontEndCyclePalette(FrontEndScreen* self);
 }
 
 // REVISIT: see src/unk_020c2230.cpp.
-Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p);
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice);
 
 // ---- the unit ----
 
@@ -70,8 +70,8 @@ static const fx32 s_ys[4] = {FX32_CONST(16), FX32_CONST(53), FX32_CONST(90), FX3
 
 // The player's profile.
 static inline Profile* Unk_ov003_0210a0f0_profile() {
-    SaveTables* q = saveTables;
-    return (Profile*)q->tables[q->profile * 3].table;
+    SaveTables* saveTables_ = saveTables;
+    return (Profile*)saveTables_->tables[saveTables_->profile * 3].table;
 }
 
 DisplayOptionsScreen::DisplayOptionsScreen() : FrontEndScreen(11), saveChoices(0) {}

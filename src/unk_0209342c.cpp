@@ -22,8 +22,8 @@ struct GameModes {
 
     GameModes();
     virtual ~GameModes();
-    void enterMode(int i);
-    void leaveMode(int i);
+    void enterMode(int mode);
+    void leaveMode(int mode);
 };
 
 // ---- the unit ----

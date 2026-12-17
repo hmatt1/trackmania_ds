@@ -107,20 +107,20 @@ u32 isPlatformModeOpen(Progression* self);
 void playerManagerStartAll(PlayerManager* self);
 CameraControllerView* cameraManagerGetCamera(CameraManager* self, int cameraIndex);
 
-void updateRace(RaceTrack* self, int arg);
+void updateRace(RaceTrack* self, int frames);
 
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 u32 getCopperReward(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment, u32 medal, u32 players);
-void getPuzzleMedalTargets(Progression* self, s32* a, s32* b, s32* c, s32 mode, s32 difficulty, s32 challenge);
-void getPlatformMedalTargets(Progression* self, u32* a, u32* b, u32* c, s32 mode, s32 difficulty, s32 challenge);
+void getPuzzleMedalTargets(Progression* self, s32* gold, s32* silver, s32* bronze, s32 mode, s32 difficulty, s32 challenge);
+void getPlatformMedalTargets(Progression* self, u32* gold, u32* silver, u32* bronze, s32 mode, s32 difficulty, s32 challenge);
 
 Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: as in src/unk_020c6010.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 extern RecordingManager* recordingManager;
 extern u8 recordingEnabled;
 extern CarAudio* carAudio;
@@ -128,7 +128,7 @@ extern CarRumble* carRumble;
 
 void carRumbleDisable(CarRumble* self);
 void carAudioReset(CarAudio* self);
-void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c);
+void raceHudSetMenuOpen(RaceHud* race, int open, int hideNow, int showTop);
 
 BOOL isLocked(Progression* self, s32 mode, s32 difficulty, s32 challenge, s32 environment);
 BOOL raceSetupHasShuffledTrackLeft(RaceSetup* self);
@@ -371,8 +371,8 @@ static inline BOOL Unk_020bdbf0_nextRace(Progression* progression, RaceSetup* se
 }
 
 static inline const char* Unk_020bdbf0_text(const char* name) {
-    TextTable* t = textTable;
-    return textTableGetText(t, textTableFindId(t, name));
+    TextTable* textTable_ = textTable;
+    return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 // The next player of a hot seat game (networkGame's tracks, trackIndex).
@@ -406,10 +406,10 @@ static inline void Unk_020bdbf0_wait(MenuScreen* self, NetworkGame* game) {
 static inline void Unk_020bdbf0_end(MenuScreen* self) {
     if (!networkLink->isConnected()) {
         audioManager->fullUnload = 1;
-        NetworkGame* g = networkGame;
-        g->unk_B3 = 0;
-        g->downloadPlay = 0;
-        g->inNetworkGame = 0;
+        NetworkGame* networkGame_ = networkGame;
+        networkGame_->unk_B3 = 0;
+        networkGame_->downloadPlay = 0;
+        networkGame_->inNetworkGame = 0;
         self->goTo(60, 2, 1, 2, 1);
     }
 }
@@ -478,10 +478,10 @@ void RaceResultScreen::addResult(Unk_Ptr<Menu> menu) {
         raceTime = raceHud->raceTime;
     }
     s32 medal = getMedal();
-    RaceSetup* s2 = raceSetup;
-    u32 points = getCopperReward(progression, s2->mode, s2->difficulty, s2->trackNumber, s2->environment, medal,
+    RaceSetup* raceSetup_ = raceSetup;
+    u32 points = getCopperReward(progression, raceSetup_->mode, raceSetup_->difficulty, raceSetup_->trackNumber, raceSetup_->environment, medal,
                                playerManager->players.size());
-    if (s2->mode != 2) {
+    if (raceSetup_->mode != 2) {
         if (medal == 1) {
             points >>= 2;
         } else if (medal == 2) {
@@ -535,42 +535,42 @@ void RaceResultScreen::addResult(Unk_Ptr<Menu> menu) {
 void RaceResultScreen::addTrackTargets(Unk_Ptr<Menu> menu) {
     Unk_Vec2 text = resultTargetsTextPos;
     Unk_Vec2 icon = resultTargetsIconPos;
-    TrackInfo* r = &raceTrack->trackInfo;
-    UiFactory* m = uiFactory;
-    if (r->isPlatform == 1) {
+    TrackInfo* trackInfo = &raceTrack->trackInfo;
+    UiFactory* uiFactory_ = uiFactory;
+    if (trackInfo->isPlatform == 1) {
         text.x += 0x28000;
         icon.x += 0x28000;
         char buf[10];
-        formatString(buf, sizeof(buf), "%u", r->goldRetries);
-        menu.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
-        menu.ptr->addNode(makeEntryNode(m, 135, icon));
+        formatString(buf, sizeof(buf), "%u", trackInfo->goldRetries);
+        menu.ptr->addNode(makeText(uiFactory_, buf, text.x, text.y, 1, 0, 0, 0xfc000));
+        menu.ptr->addNode(makeEntryNode(uiFactory_, 135, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
-        formatString(buf, sizeof(buf), "%u", r->silverRetries);
-        menu.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
-        menu.ptr->addNode(makeEntryNode(m, 134, icon));
+        formatString(buf, sizeof(buf), "%u", trackInfo->silverRetries);
+        menu.ptr->addNode(makeText(uiFactory_, buf, text.x, text.y, 1, 0, 0, 0xfc000));
+        menu.ptr->addNode(makeEntryNode(uiFactory_, 134, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
-        formatString(buf, sizeof(buf), "%u", r->bronzeRetries);
-        menu.ptr->addNode(makeText(m, buf, text.x, text.y, 1, 0, 0, 0xfc000));
-        menu.ptr->addNode(makeEntryNode(m, 133, icon));
+        formatString(buf, sizeof(buf), "%u", trackInfo->bronzeRetries);
+        menu.ptr->addNode(makeText(uiFactory_, buf, text.x, text.y, 1, 0, 0, 0xfc000));
+        menu.ptr->addNode(makeEntryNode(uiFactory_, 133, icon));
     } else {
         timeOrGoldTimer.createSprites(text, 0, 17, 0, 0, 1);
-        timeOrGoldTimer.setTime(r->goldTime);
+        timeOrGoldTimer.setTime(trackInfo->goldTime);
         timeOrGoldTimer.setShown(1);
-        menu.ptr->addNode(makeEntryNode(m, 135, icon));
+        menu.ptr->addNode(makeEntryNode(uiFactory_, 135, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
         silverTimer.createSprites(text, 0, 17, 0, 0, 1);
-        silverTimer.setTime(r->silverTime);
+        silverTimer.setTime(trackInfo->silverTime);
         silverTimer.setShown(1);
-        menu.ptr->addNode(makeEntryNode(m, 134, icon));
+        menu.ptr->addNode(makeEntryNode(uiFactory_, 134, icon));
         text.y += 0x14000;
         icon.y += 0x14000;
         bronzeTimer.createSprites(text, 0, 17, 0, 0, 1);
-        bronzeTimer.setTime(r->bronzeTime);
+        bronzeTimer.setTime(trackInfo->bronzeTime);
         bronzeTimer.setShown(1);
-        menu.ptr->addNode(makeEntryNode(m, 133, icon));
+        menu.ptr->addNode(makeEntryNode(uiFactory_, 133, icon));
     }
 }
 
@@ -608,34 +608,34 @@ void RaceResultScreen::saveMedal(u32 medal) {
         return;
     }
     ProfileProgress* rec = (ProfileProgress*)saveTables->tables[saveTables->profile * 3 + 2].table;
-    RaceSetup* s = raceSetup;
-    if (s->difficulty == 6) {
+    RaceSetup* raceSetup_ = raceSetup;
+    if (raceSetup_->difficulty == 6) {
         return;
     }
-    u8 bits = rec->getMedals(s->mode, s->environment, s->difficulty, s->trackNumber);
+    u8 bits = rec->getMedals(raceSetup_->mode, raceSetup_->environment, raceSetup_->difficulty, raceSetup_->trackNumber);
     if (bits & 1) {
         return;
     }
     if (medal == 4) {
-        rec->awardMedal(3, s->mode, s->environment, s->difficulty, s->trackNumber);
+        rec->awardMedal(3, raceSetup_->mode, raceSetup_->environment, raceSetup_->difficulty, raceSetup_->trackNumber);
     }
     if (bits & 2) {
         return;
     }
     if (medal >= 3) {
-        rec->awardMedal(0, s->mode, s->environment, s->difficulty, s->trackNumber);
+        rec->awardMedal(0, raceSetup_->mode, raceSetup_->environment, raceSetup_->difficulty, raceSetup_->trackNumber);
     }
     if (bits & 4) {
         return;
     }
     if (medal >= 2) {
-        rec->awardMedal(1, s->mode, s->environment, s->difficulty, s->trackNumber);
+        rec->awardMedal(1, raceSetup_->mode, raceSetup_->environment, raceSetup_->difficulty, raceSetup_->trackNumber);
     }
     if (bits & 8) {
         return;
     }
     if (medal >= 1) {
-        rec->awardMedal(2, s->mode, s->environment, s->difficulty, s->trackNumber);
+        rec->awardMedal(2, raceSetup_->mode, raceSetup_->environment, raceSetup_->difficulty, raceSetup_->trackNumber);
     }
 }
 
@@ -671,14 +671,14 @@ s32 RaceResultScreen::getRaceMedal() {
     PlayerManager* pl = playerManager;
     bronze = (s32)0xf423f001;
     if (raceSetup->difficulty == 6) {
-        TrackInfo r = raceTrack->trackInfo;
-        author = r.authorTime;
-        gold = r.goldTime;
-        silver = r.silverTime;
-        bronze = r.bronzeTime;
+        TrackInfo trackInfo = raceTrack->trackInfo;
+        author = trackInfo.authorTime;
+        gold = trackInfo.goldTime;
+        silver = trackInfo.silverTime;
+        bronze = trackInfo.bronzeTime;
     } else {
-        TrackInfo r = raceTrack->trackInfo;
-        author = r.authorTime;
+        TrackInfo trackInfo = raceTrack->trackInfo;
+        author = trackInfo.authorTime;
         if (pl->ghostCount > 2 && playerManagerGetGhost(pl, 2)->recording != 0) {
             gold = playerManagerGetGhost(pl, 2)->recording->finishTime;
         }
@@ -690,26 +690,26 @@ s32 RaceResultScreen::getRaceMedal() {
             bronze = playerManagerGetGhost(pl, k)->recording->finishTime;
         }
     }
-    s32 t = raceTime;
-    if (t < author) {
+    s32 raceTime_ = raceTime;
+    if (raceTime_ < author) {
         return 4;
     }
-    if (t < gold) {
+    if (raceTime_ < gold) {
         return 3;
     }
-    if (t < silver) {
+    if (raceTime_ < silver) {
         return 2;
     }
-    if (t < bronze) {
+    if (raceTime_ < bronze) {
         return 1;
     }
     return 0;
 }
 
 s32 RaceResultScreen::getPlatformMedal() {
-    RaceSetup* s = raceSetup;
+    RaceSetup* raceSetup_ = raceSetup;
     u32 gold, silver, bronze;
-    getPlatformMedalTargets(progression, &gold, &silver, &bronze, s->mode, s->difficulty, s->trackNumber);
+    getPlatformMedalTargets(progression, &gold, &silver, &bronze, raceSetup_->mode, raceSetup_->difficulty, raceSetup_->trackNumber);
     if (retries <= gold) {
         return 3;
     }
@@ -723,9 +723,9 @@ s32 RaceResultScreen::getPlatformMedal() {
 }
 
 s32 RaceResultScreen::getPuzzleMedal() {
-    RaceSetup* s = raceSetup;
+    RaceSetup* raceSetup_ = raceSetup;
     s32 gold, silver, bronze;
-    getPuzzleMedalTargets(progression, &gold, &silver, &bronze, s->mode, s->difficulty, s->trackNumber);
+    getPuzzleMedalTargets(progression, &gold, &silver, &bronze, raceSetup_->mode, raceSetup_->difficulty, raceSetup_->trackNumber);
     if (raceTime < gold) {
         return 3;
     }
@@ -740,31 +740,31 @@ s32 RaceResultScreen::getPuzzleMedal() {
 
 s32 RaceResultScreen::getNetworkMedal(s32 player) {
     s32 n = playerManager->players.size();
-    std::vector<NetworkRaceRank> v(n);
+    std::vector<NetworkRaceRank> ranks(n);
     for (s32 i = 0; i < n; i++) {
-        v[i].player = i;
-        v[i].time = Unk_020bdbf0_hud(raceHud)->getBestTime(i);
-        if (v[i].time == 0) {
-            v[i].time = 0x7fffffff;
+        ranks[i].player = i;
+        ranks[i].time = Unk_020bdbf0_hud(raceHud)->getBestTime(i);
+        if (ranks[i].time == 0) {
+            ranks[i].time = 0x7fffffff;
         }
     }
-    std::sort(v.begin(), v.end());
+    std::sort(ranks.begin(), ranks.end());
     for (s32 i = 0; i < n; i++) {
-        v[i].medal = 3 - i;
-        if (v[i].medal < 0 || v[i].time >= networkGame->maxRaceTime()) {
-            v[i].medal = 0;
+        ranks[i].medal = 3 - i;
+        if (ranks[i].medal < 0 || ranks[i].time >= networkGame->maxRaceTime()) {
+            ranks[i].medal = 0;
         }
     }
     for (s32 i = 0; i < n; i++) {
         for (s32 j = 1; j < n; j++) {
-            if (i != j && v[j].time == v[i].time) {
-                v[j].medal = v[i].medal;
+            if (i != j && ranks[j].time == ranks[i].time) {
+                ranks[j].medal = ranks[i].medal;
             }
         }
     }
     for (s32 i = 0; i < n; i++) {
-        if (v[i].player == player) {
-            return v[i].medal;
+        if (ranks[i].player == player) {
+            return ranks[i].medal;
         }
     }
     return 0;
@@ -847,24 +847,24 @@ void RaceResultScreen::addUnlockText(Unk_Ptr<Menu> menu, s32 before, s32 after) 
 }
 
 u32 RaceResultScreen::getUnlockedBits() {
-    RaceSetup* s = raceSetup;
+    RaceSetup* raceSetup_ = raceSetup;
     s32 n;
-    Progression* t = progression;
+    Progression* progression_ = progression;
     u32 bits = 0;
     s32 bit = 0;
-    s32 mode = s->mode;
+    s32 mode = raceSetup_->mode;
     if (mode == 4 || mode == 5 || mode == 2) {
         return 0;
     }
     n = 4;
     if (mode == 1 || mode == 3) {
         n = 5;
-        bits |= isPlatformModeOpen(t);
+        bits |= isPlatformModeOpen(progression_);
         bit++;
     }
     for (s32 i = 0; i <= n; i++) {
         for (s32 j = 0; j < 3; j++) {
-            bits |= (isLocked(t, s->mode, i, 0, j) ? 0 : 1) << bit;
+            bits |= (isLocked(progression_, raceSetup_->mode, i, 0, j) ? 0 : 1) << bit;
             bit++;
         }
     }
@@ -872,14 +872,14 @@ u32 RaceResultScreen::getUnlockedBits() {
 }
 
 void RaceResultScreen::saveRecord() {
-    RaceSetup* s = raceSetup;
+    RaceSetup* raceSetup_ = raceSetup;
     ProfileProgress* rec = (ProfileProgress*)saveTables->tables[saveTables->profile * 3 + 2].table;
-    s32 mode = s->mode;
+    s32 mode = raceSetup_->mode;
     if (mode == 8) {
-        s32 v = ((RetriesPanel*)raceHud->unk_264)->getRetries();
+        s32 retries = ((RetriesPanel*)raceHud->unk_264)->getRetries();
         rec->countFinish(mode);
         rec->addPlayTime(mode, raceHud->raceTime);
-        if (rec->recordPlatformRetries(mode, s->difficulty, (u8)s->trackNumber, v)) {
+        if (rec->recordPlatformRetries(mode, raceSetup_->difficulty, (u8)raceSetup_->trackNumber, retries)) {
             saveOnLeave = 1;
         }
     } else {
@@ -888,24 +888,24 @@ void RaceResultScreen::saveRecord() {
         if (mode == 3 || mode == 1) {
             rec->countFinish(mode);
             rec->addPlayTime(mode, time);
-            best = rec->recordRaceTime(s->environment, s->difficulty, (u8)s->trackNumber, time);
+            best = rec->recordRaceTime(raceSetup_->environment, raceSetup_->difficulty, (u8)raceSetup_->trackNumber, time);
         } else if (mode == 7) {
             rec->countFinish(mode);
             rec->addPlayTime(mode, time);
-            best = rec->recordPuzzleTime(s->difficulty, (u8)s->trackNumber, time);
+            best = rec->recordPuzzleTime(raceSetup_->difficulty, (u8)raceSetup_->trackNumber, time);
         } else if (mode == 6) {
-            RaceTrack* r = raceTrack;
-            TrackInfo* e = &r->trackInfo;
-            if (e->isPlatform == 0) {
-                if (s->authorTime == 0 || s->authorTime > time) {
-                    r->trackInfo.setAuthorTime(time);
+            RaceTrack* raceTrack_ = raceTrack;
+            TrackInfo* trackInfo = &raceTrack_->trackInfo;
+            if (trackInfo->isPlatform == 0) {
+                if (raceSetup_->authorTime == 0 || raceSetup_->authorTime > time) {
+                    raceTrack_->trackInfo.setAuthorTime(time);
                     raceSetup->authorTime = time;
                     best = TRUE;
                 }
             } else {
-                u8 v = ((RetriesPanel*)raceHud->unk_264)->getRetries();
-                if (e->authorRetries == 255 || e->authorRetries > v) {
-                    e->setAuthorRetries(v);
+                u8 retries = ((RetriesPanel*)raceHud->unk_264)->getRetries();
+                if (trackInfo->authorRetries == 255 || trackInfo->authorRetries > retries) {
+                    trackInfo->setAuthorRetries(retries);
                 }
             }
         }
@@ -918,9 +918,9 @@ void RaceResultScreen::saveRecord() {
 void RaceResultScreen::startReplay() {
     replayGhost = -1;
     if (recordingEnabled != 0) {
-        s32 m = raceSetup->mode;
-        if (m == 1 || m == 3 || m == 8) {
-            switch (m) {
+        s32 mode = raceSetup->mode;
+        if (mode == 1 || mode == 3 || mode == 8) {
+            switch (mode) {
             case 1:
             case 3:
                 replayGhost = 3;
@@ -931,14 +931,14 @@ void RaceResultScreen::startReplay() {
             }
             recordingManager->stopRecording(1, 0);
             PlayerManager* pl = playerManager;
-            RaceTrack* r = raceTrack;
+            RaceTrack* raceTrack_ = raceTrack;
             CameraManager* x = cameraManager;
             playerManagerGetLocalPlayer(pl)->setActive(0);
             playerManagerGetGhost(pl, replayGhost)->reset();
             playerManagerGetGhost(pl, replayGhost)->setActive(1);
-            raceTrackSetFollowedPlayer(r, replayGhost + 1);
-            r->replayMode = 1;
-            raceTrackResetWithHud(r);
+            raceTrackSetFollowedPlayer(raceTrack_, replayGhost + 1);
+            raceTrack_->replayMode = 1;
+            raceTrackResetWithHud(raceTrack_);
             playerManagerStartAll(pl);
             cameraManagerGetCamera(x, 1)->reset();
             cameraManagerGetCamera(x, 2)->reset();
@@ -949,13 +949,13 @@ void RaceResultScreen::startReplay() {
 }
 
 void RaceResultScreen::addWinnerText(Unk_Ptr<Menu> menu, BOOL draw, const char* name) {
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     if (draw) {
-        menu.ptr->addNode(makeTextByName(m, "HotSeatDraw", 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
+        menu.ptr->addNode(makeTextByName(uiFactory_, "HotSeatDraw", 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
     } else {
         char buf[100];
         formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), name);
-        menu.ptr->addNode(makeText(m, buf, 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
+        menu.ptr->addNode(makeText(uiFactory_, buf, 0xf7000, 0x50000, 0, 2, 0, 0xfc000));
     }
 }
 
@@ -965,10 +965,10 @@ void RaceResultScreen::addWinnerText(Unk_Ptr<Menu> menu, BOOL draw, const char* 
 RaceModeResultScreen::RaceModeResultScreen() : RaceResultScreen(0x2b) {}
 void RaceModeResultScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
     raceTrackReleaseNearPieces(raceTrack);
-    RaceSetup* s = raceSetup;
-    s32 kind = s->difficulty;
-    u32 i = s->trackNumber;
-    s32 next = Unk_020bdbf0_nextRace(progression, s, kind, i) ? 87 : 152;
+    RaceSetup* raceSetup_ = raceSetup;
+    s32 kind = raceSetup_->difficulty;
+    u32 i = raceSetup_->trackNumber;
+    s32 next = Unk_020bdbf0_nextRace(progression, raceSetup_, kind, i) ? 87 : 152;
     s32 change = kind == 6 ? 104 : 100;
     s32 retry = kind == 6 ? 87 : 88;
     items->push_back(MenuItem("RetryButton", retry, 2, 0));
@@ -983,33 +983,33 @@ void RaceModeResultScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
 
 void RaceModeResultScreen::leave(int nextState) {
     PlayerManager* pl = playerManager;
-    RaceTrack* r = raceTrack;
-    raceTrackReleaseNearPieces(r);
+    RaceTrack* raceTrack_ = raceTrack;
+    raceTrackReleaseNearPieces(raceTrack_);
     if (replayGhost < pl->ghostCount) {
         playerManagerGetGhost(pl, replayGhost)->setActive(0);
     }
     playerManagerGetLocalPlayer(pl)->setActive(1);
-    r->replayMode = 0;
-    raceTrackSetFollowedPlayer(r, 0);
+    raceTrack_->replayMode = 0;
+    raceTrackSetFollowedPlayer(raceTrack_, 0);
     switch (selected) {
     case 0:
         {
-            RecordingManager* m = recordingManager;
-            m->lastRecording = (CarRecording*)0;
+            RecordingManager* recordingManager_ = recordingManager;
+            recordingManager_->lastRecording = (CarRecording*)0;
         }
         recordingManager->startRecording();
-        raceTrackResetWithHud(r);
-        raceTrackRestart(r, 1);
+        raceTrackResetWithHud(raceTrack_);
+        raceTrackRestart(raceTrack_, 1);
         break;
     case 1: {
         // REVISIT: declared first for the ROM's registers.
         u32 i;
         s32 kind;
-        RaceSetup* s = raceSetup;
-        kind = s->difficulty;
-        i = s->trackNumber;
-        if (Unk_020bdbf0_nextRace(progression, s, kind, i)) {
-            raceSetupSetRace(s, 1, i, kind, s->environment, 3);
+        RaceSetup* raceSetup_ = raceSetup;
+        kind = raceSetup_->difficulty;
+        i = raceSetup_->trackNumber;
+        if (Unk_020bdbf0_nextRace(progression, raceSetup_, kind, i)) {
+            raceSetupSetRace(raceSetup_, 1, i, kind, raceSetup_->environment, 3);
             recordingManager->stopRecording(0, 0);
         }
         break;
@@ -1020,16 +1020,16 @@ void RaceModeResultScreen::leave(int nextState) {
         playerManagerGetGhost(pl, replayGhost)->reset();
         playerManagerGetGhost(pl, replayGhost)->setActive(1);
         playerManagerGetLocalPlayer(pl)->setActive(0);
-        r->replayMode = 2;
-        raceTrackSetFollowedPlayer(r, replayGhost + 1);
-        raceTrackResetWithHud(r);
+        raceTrack_->replayMode = 2;
+        raceTrackSetFollowedPlayer(raceTrack_, replayGhost + 1);
+        raceTrackResetWithHud(raceTrack_);
         replayChosen = 1;
         break;
     case 5:
         if (recordingEnabled != 0) {
-            Unk_Ptr<CarRecording> q = recordingManager->lastRecording;
-            if (q.ptr != 0) {
-                q.ptr->func_0209e46c();
+            Unk_Ptr<CarRecording> lastRecording = recordingManager->lastRecording;
+            if (lastRecording.ptr != 0) {
+                lastRecording.ptr->func_0209e46c();
             }
         }
         break;
@@ -1050,9 +1050,9 @@ PuzzleResultScreen::PuzzleResultScreen() : RaceResultScreen(0x2c) {
 void PuzzleResultScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
     raceTrackReleaseNearPieces(raceTrack);
     recordingManager->stopRecording(1, 0);
-    RaceSetup* s = raceSetup;
-    s32 kind = s->difficulty;
-    u32 i = s->trackNumber;
+    RaceSetup* raceSetup_ = raceSetup;
+    s32 kind = raceSetup_->difficulty;
+    u32 i = raceSetup_->trackNumber;
     s32 next = Unk_020bdbf0_nextIn(progression, 7, kind, i) ? 86 : 152;
     items->push_back(MenuItem("NextPuzzleButton", next, 2, 1));
     items->push_back(MenuItem("ModifyPuzzleButton", 86, 2, 0));
@@ -1067,50 +1067,50 @@ void PuzzleResultScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
 void PuzzleResultScreen::leave(int nextState) {
     raceTrack->replayMode = 0;
     PlayerManager* pl = playerManager;
-    RaceTrack* r = raceTrack;
+    RaceTrack* raceTrack_ = raceTrack;
     if (replayGhost < pl->ghostCount) {
         playerManagerGetGhost(pl, replayGhost)->setActive(0);
     }
     switch (selected) {
     case 0: {
         ((TrackEditorView*)stateMachine->getState(0x56))->endTestDrive = 1;
-        RaceSetup* s = raceSetup;
-        s32 kind = s->difficulty;
-        u32 i = s->trackNumber;
+        RaceSetup* raceSetup_ = raceSetup;
+        s32 kind = raceSetup_->difficulty;
+        u32 i = raceSetup_->trackNumber;
         if (Unk_020bdbf0_nextIn(progression, 7, kind, i)) {
-            raceSetupSetRace(s, 7, i, kind, 3, 3);
+            raceSetupSetRace(raceSetup_, 7, i, kind, 3, 3);
         }
         recordingManager->stopRecording(0, 0);
-        raceTrackSetFollowedPlayer(r, 0);
+        raceTrackSetFollowedPlayer(raceTrack_, 0);
         {
-            RecordingManager* m = recordingManager;
-            m->lastRecording = (CarRecording*)0;
+            RecordingManager* recordingManager_ = recordingManager;
+            recordingManager_->lastRecording = (CarRecording*)0;
         }
         recordingManager->startRecording();
         break;
     }
     case 1:
         {
-            RecordingManager* m = recordingManager;
-            m->lastRecording = (CarRecording*)0;
+            RecordingManager* recordingManager_ = recordingManager;
+            recordingManager_->lastRecording = (CarRecording*)0;
         }
         if (replayGhost < pl->ghostCount) {
             playerManagerGetGhost(pl, replayGhost)->setActive(0);
         }
         playerManagerGetLocalPlayer(pl)->setActive(1);
         playerManagerGetGhost(pl, 0)->reset();
-        raceTrackSetFollowedPlayer(r, 0);
+        raceTrackSetFollowedPlayer(raceTrack_, 0);
         break;
     case 3: {
-        RaceTrack* r2 = raceTrack;
+        RaceTrack* raceTrack_ = raceTrack;
         replayGhost = 0;
         pl->players[0]->setActive(0);
         playerManagerGetGhost(pl, replayGhost)->reset();
         playerManagerGetGhost(pl, replayGhost)->setActive(1);
         playerManagerGetLocalPlayer(pl)->setActive(0);
-        r2->replayMode = 2;
-        raceTrackSetFollowedPlayer(r2, replayGhost + 1);
-        raceTrackResetWithHud(r2);
+        raceTrack_->replayMode = 2;
+        raceTrackSetFollowedPlayer(raceTrack_, replayGhost + 1);
+        raceTrackResetWithHud(raceTrack_);
         replayChosen = 1;
         break;
     }
@@ -1137,9 +1137,9 @@ void EditorTestResultScreen::onConfirmNoItem() {
 PlatformResultScreen::PlatformResultScreen() : RaceResultScreen(0x2e) {}
 void PlatformResultScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
     raceTrackReleaseNearPieces(raceTrack);
-    RaceSetup* s = raceSetup;
-    s32 kind = s->difficulty;
-    u32 i = s->trackNumber;
+    RaceSetup* raceSetup_ = raceSetup;
+    s32 kind = raceSetup_->difficulty;
+    u32 i = raceSetup_->trackNumber;
     s32 next = Unk_020bdbf0_nextIn(progression, 8, kind, i) ? 90 : 152;
     s32 change = kind == 6 ? 104 : 102;
     items->push_back(MenuItem("RetryButton", 90, 2, 0));
@@ -1158,23 +1158,23 @@ void PlatformResultScreen::leave(int nextState) {
         playerManagerGetGhost(pl, replayGhost)->setActive(0);
     }
     playerManagerGetLocalPlayer(pl)->setActive(1);
-    RaceTrack* r = raceTrack;
-    r->replayMode = 0;
-    raceTrackSetFollowedPlayer(r, 0);
+    RaceTrack* raceTrack_ = raceTrack;
+    raceTrack_->replayMode = 0;
+    raceTrackSetFollowedPlayer(raceTrack_, 0);
     switch (selected) {
     case 0:
-        raceTrackResetWithHud(r);
-        raceTrackRestart(r, 1);
+        raceTrackResetWithHud(raceTrack_);
+        raceTrackRestart(raceTrack_, 1);
         break;
     case 1: {
-        RaceSetup* s = raceSetup;
-        s32 kind = s->difficulty;
-        u32 i = s->trackNumber;
+        RaceSetup* raceSetup_ = raceSetup;
+        s32 kind = raceSetup_->difficulty;
+        u32 i = raceSetup_->trackNumber;
         if (Unk_020bdbf0_nextIn(progression, 8, kind, i)) {
-            raceSetupSetRace(s, 8, i, kind, 3, 3);
+            raceSetupSetRace(raceSetup_, 8, i, kind, 3, 3);
         }
-        RecordingManager* m = recordingManager;
-        m->lastRecording = (CarRecording*)0;
+        RecordingManager* recordingManager_ = recordingManager;
+        recordingManager_->lastRecording = (CarRecording*)0;
         recordingManager->startRecording();
         break;
     }
@@ -1183,9 +1183,9 @@ void PlatformResultScreen::leave(int nextState) {
         playerManagerGetLocalPlayer(pl)->setActive(0);
         playerManagerGetGhost(pl, replayGhost)->reset();
         playerManagerGetGhost(pl, replayGhost)->setActive(1);
-        r->replayMode = 2;
-        raceTrackSetFollowedPlayer(r, replayGhost + 1);
-        raceTrackResetWithHud(r);
+        raceTrack_->replayMode = 2;
+        raceTrackSetFollowedPlayer(raceTrack_, replayGhost + 1);
+        raceTrackResetWithHud(raceTrack_);
         replayChosen = 1;
         break;
     }
@@ -1212,26 +1212,26 @@ void QuickRaceResultScreen::makeItems(MenuItems* items, MenuItemLayout* layout) 
 
 void QuickRaceResultScreen::leave(int nextState) {
     PlayerManager* pl = playerManager;
-    RaceTrack* r = raceTrack;
+    RaceTrack* raceTrack_ = raceTrack;
     if (nextState == 82) {
-        r->replayMode = 1;
+        raceTrack_->replayMode = 1;
     } else {
         if (replayGhost < pl->ghostCount) {
             playerManagerGetGhost(pl, replayGhost)->setActive(0);
         }
         playerManagerGetLocalPlayer(pl)->setActive(1);
-        r->replayMode = 0;
-        raceTrackSetFollowedPlayer(r, 0);
+        raceTrack_->replayMode = 0;
+        raceTrackSetFollowedPlayer(raceTrack_, 0);
     }
     switch (selected) {
     case 0:
         {
-            RecordingManager* m = recordingManager;
-            m->lastRecording = (CarRecording*)0;
+            RecordingManager* recordingManager_ = recordingManager;
+            recordingManager_->lastRecording = (CarRecording*)0;
         }
         recordingManager->startRecording();
-        raceTrackResetWithHud(r);
-        raceTrackRestart(r, 1);
+        raceTrackResetWithHud(raceTrack_);
+        raceTrackRestart(raceTrack_, 1);
         break;
     case 1:
         if (recordingEnabled != 0) {
@@ -1243,9 +1243,9 @@ void QuickRaceResultScreen::leave(int nextState) {
         pl->players[0]->setActive(0);
         playerManagerGetGhost(pl, replayGhost)->reset();
         playerManagerGetGhost(pl, replayGhost)->setActive(1);
-        r->replayMode = 2;
-        raceTrackSetFollowedPlayer(r, replayGhost + 1);
-        raceTrackResetWithHud(r);
+        raceTrack_->replayMode = 2;
+        raceTrackSetFollowedPlayer(raceTrack_, replayGhost + 1);
+        raceTrackResetWithHud(raceTrack_);
         replayChosen = 1;
         break;
     }
@@ -1262,9 +1262,9 @@ struct HotSeatRace {
 HotSeatResultScreen::HotSeatResultScreen() : RaceResultScreen(0x30) {}
 void HotSeatResultScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     RaceResultScreen::makeMenus(titleMenu_, itemMenu_);
-    GameState* o = stateMachine->getState(0x29);
-    if (o != 0) {
-        s32 w = ((HotSeatRace*)o)->getWinner();
+    GameState* state = stateMachine->getState(0x29);
+    if (state != 0) {
+        s32 w = ((HotSeatRace*)state)->getWinner();
         char buf[256];
         if (w == -1) {
             formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatDraw"));
@@ -1279,9 +1279,9 @@ void HotSeatResultScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
 }
 
 void HotSeatResultScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
-    NetworkGame* g = networkGame;
-    s32 n = g->trackIndex;
-    if (n == 4 || g->tracks[++n] == -1) {
+    NetworkGame* networkGame_ = networkGame;
+    s32 n = networkGame_->trackIndex;
+    if (n == 4 || networkGame_->tracks[++n] == -1) {
         items->push_back(MenuItem("HotSeatNext", 152, 2, 1));
     } else {
         items->push_back(MenuItem("HotSeatNext", 41, 2, 1));
@@ -1294,14 +1294,14 @@ void HotSeatResultScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
 }
 
 BOOL HotSeatResultScreen::onItemChosen(u32 itemIndex) {
-    NetworkGame* g = networkGame;
-    s32 n = g->trackIndex;
+    NetworkGame* networkGame_ = networkGame;
+    s32 n = networkGame_->trackIndex;
     if (itemIndex == 0) {
         n++;
     }
-    g->trackIndex = n;
-    raceSetup->trackNumber = g->tracks[n];
-    g->setupPlayerCars();
+    networkGame_->trackIndex = n;
+    raceSetup->trackNumber = networkGame_->tracks[n];
+    networkGame_->setupPlayerCars();
     return TRUE;
 }
 
@@ -1310,16 +1310,16 @@ BOOL HotSeatResultScreen::onItemChosen(u32 itemIndex) {
 NetworkNextRaceScreen::NetworkNextRaceScreen() : RaceResultScreen(0x32) {}
 void NetworkNextRaceScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
     if (networkLink->isHost()) {
-        NetworkGame* g = networkGame;
+        NetworkGame* networkGame_ = networkGame;
         s32 a = 39;
         if (raceSetup->difficulty == 6) {
             a = 62;
         }
-        s32 n = g->trackIndex;
+        s32 n = networkGame_->trackIndex;
         s32 out = 0;
-        if (n == 4 || g->tracks[++n] == -1 || g->getPointsWinner(&out)) {
+        if (n == 4 || networkGame_->tracks[++n] == -1 || networkGame_->getPointsWinner(&out)) {
             items->push_back(MenuItem("NextRaceButton", 152, 2, 1));
-        } else if (g->downloadPlay != 0) {
+        } else if (networkGame_->downloadPlay != 0) {
             items->push_back(MenuItem("NextRaceButton", 61, 2, 1));
         } else {
             items->push_back(MenuItem("NextRaceButton", a, 2, 1));
@@ -1340,8 +1340,8 @@ static inline int Unk_020bdbf0_players(PlayerManager* self) {
 
 static inline BOOL Unk_020bdbf0_isIdle(NetworkGame* self) {
     BOOL r = TRUE;
-    u8 s = self->settings.mode;
-    if (s != 0 && s != 2) {
+    u8 mode = self->settings.mode;
+    if (mode != 0 && mode != 2) {
         r = FALSE;
     }
     return r;
@@ -1359,11 +1359,11 @@ void NetworkNextRaceScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> it
     if (bButton != 0) {
         bButton->setVisible(0);
     }
-    NetworkGame* g = networkGame;
-    if (Unk_020bdbf0_isIdle(g)) {
+    NetworkGame* networkGame_ = networkGame;
+    if (Unk_020bdbf0_isIdle(networkGame_)) {
         s32 out = -2;
-        if (g->getPointsWinner(&out)) {
-            addWinnerText(titleMenu_, out < 0, out >= 0 ? g->getPlayerName(out)->unk_00 : "");
+        if (networkGame_->getPointsWinner(&out)) {
+            addWinnerText(titleMenu_, out < 0, out >= 0 ? networkGame_->getPlayerName(out)->unk_00 : "");
         }
     }
 }
@@ -1373,21 +1373,21 @@ void NetworkNextRaceScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> it
 }
 
 void NetworkNextRaceScreen::update(int frames) {
-    NetworkGame* g = networkGame;
-    g->receiveMessages(frames);
+    NetworkGame* networkGame_ = networkGame;
+    networkGame_->receiveMessages(frames);
     updateRace(raceTrack, frames);
-    g->sendUpdate(frames);
+    networkGame_->sendUpdate(frames);
     MenuScreen::update(frames);
 }
 
 void NetworkNextRaceScreen::updateScreen(int frames) {
     MenuScreen::updateScreen(frames);
     if (!networkLink->isHost()) {
-        NetworkGame* g = networkGame;
-        if (g->playerStates[0].flags & 0x80000000) {
-            Unk_020bdbf0_nextPlayer(g);
-            Unk_020bdbf0_wait(this, g);
-        } else if (g->playerStates[0].flags & 0x40000000) {
+        NetworkGame* networkGame_ = networkGame;
+        if (networkGame_->playerStates[0].flags & 0x80000000) {
+            Unk_020bdbf0_nextPlayer(networkGame_);
+            Unk_020bdbf0_wait(this, networkGame_);
+        } else if (networkGame_->playerStates[0].flags & 0x40000000) {
             if (wirelessLayer->isMultiBootChild()) {
                 goTo(63, 2, 1, 2, 1);
             } else {
@@ -1399,11 +1399,11 @@ void NetworkNextRaceScreen::updateScreen(int frames) {
 }
 
 BOOL NetworkNextRaceScreen::onItemChosen(u32 itemIndex) {
-    NetworkGame* g = networkGame;
+    NetworkGame* networkGame_ = networkGame;
     if (itemIndex == 1) {
-        g->chooseMainMenu();
+        networkGame_->chooseMainMenu();
     } else {
-        g->chooseNextRace();
+        networkGame_->chooseNextRace();
         Unk_020bdbf0_nextPlayer(networkGame);
     }
     return TRUE;
@@ -1466,14 +1466,14 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> 
             char buf[64];
             copyString(buf, game->getPlayerName(player)->unk_00);
             u32 len = stringLength(buf);
-            char* p = buf + len;
+            char* end = buf + len;
             while (getTextWidth(getFont(uiFactory, 0).ptr, buf) > 0x42000) {
                 if (len == 1) {
                     break;
                 }
-                p--;
+                end--;
                 len--;
-                *p = 0;
+                *end = 0;
             }
             nameTexts[k] = makeText(factory, buf, 0x1a000, ys.x, 0, 0, 0, 0xfc000);
             s32 points = game->points[player];
@@ -1522,10 +1522,10 @@ void NetworkRaceResultScreen::freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> 
 }
 
 void NetworkRaceResultScreen::update(int frames) {
-    NetworkGame* g = networkGame;
-    g->receiveMessages(frames);
+    NetworkGame* networkGame_ = networkGame;
+    networkGame_->receiveMessages(frames);
     updateRace(raceTrack, frames);
-    g->sendUpdate(frames);
+    networkGame_->sendUpdate(frames);
     MenuScreen::update(frames);
 }
 
@@ -1545,21 +1545,21 @@ void NetworkRaceResultScreen::onConfirmNoItem() {
 }
 
 void NetworkRaceResultScreen::checkMatchWon() {
-    NetworkGame* g = networkGame;
-    NetworkGameSettings* e = &g->settings;
-    if (e->mode == 0) {
-        s32 need = e->limit * 10;
+    NetworkGame* networkGame_ = networkGame;
+    NetworkGameSettings* settings = &networkGame_->settings;
+    if (settings->mode == 0) {
+        s32 need = settings->limit * 10;
         BOOL found = FALSE;
         for (int i = 0; i < Unk_020bdbf0_players(playerManager); i++) {
-            if (g->points[i] >= need) {
+            if (networkGame_->points[i] >= need) {
                 found = TRUE;
             }
         }
         if (found) {
-            g->clearPoints();
+            networkGame_->clearPoints();
             goTo(50, 0, 0, 0, 1);
         } else {
-            Unk_020bdbf0_wait(this, g);
+            Unk_020bdbf0_wait(this, networkGame_);
         }
     } else {
         goTo(50, 0, 0, 0, 1);

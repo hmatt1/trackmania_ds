@@ -38,15 +38,15 @@ extern UiSpriteTable* uiSpriteTable;
 extern EditorGrid* editorGrid;
 extern RaceTrackView* raceTrack;
 
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-void yesNoQuerySetTitle(const char* s);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+void yesNoQuerySetTitle(const char* text);
 void yesNoQueryShowTitle(int showTitle);
-void yesNoQuerySetMessage(const char* s);
+void yesNoQuerySetMessage(const char* text);
 void yesNoQueryShowMessage(int showMessage);
 void yesNoQuerySetTargets(s32 yesState, s32 noState);
 void yesNoQuerySetEditorBackground(int editorBackground);
@@ -119,8 +119,8 @@ struct OverwriteQueryScreen : MenuScreen {
 
 // A text by its name (textTable's), as src/unk_02090c14.cpp's makeTextByName reads it.
 inline const char* func_020cdb4c_text(const char* name) {
-    TextTable* t = textTable;
-    return textTableGetText(t, textTableFindId(t, name));
+    TextTable* textTable_ = textTable;
+    return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 OverwriteQueryScreen::OverwriteQueryScreen() : MenuScreen(0x77), choice(2), confirmOverwrite(1), hasEntry(0) {
@@ -176,25 +176,25 @@ void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
     makeBlockTexts(titleMenu_, itemMenu_);
     if (hasEntry != 0) {
         m = uiFactory;
-        TextTable* t = textTable;
+        TextTable* textTable_ = textTable;
         s32 env = 3;
         char blocks[0x100];
         char date[0x100];
         if (entryKind == 0) {
-            TrackInfo r;
-            savedTracks->getInfo(entry, &r);
-            formatString(blocks, 0x100, "%s (%u %s)", r.trackName, r.pieceCount, textTableGetText(t, textTableFindId(t, "CustomDataBlocks")));
+            TrackInfo info;
+            savedTracks->getInfo(entry, &info);
+            formatString(blocks, 0x100, "%s (%u %s)", info.trackName, info.pieceCount, textTableGetText(textTable_, textTableFindId(textTable_, "CustomDataBlocks")));
             blocksText = makeText(m, blocks, overwriteQueryBlocksTextPos.x, overwriteQueryBlocksTextPos.y, 0, 2, 0, 0xfc000);
-            env = r.environment;
-            day = r.day;
-            month = r.month;
+            env = info.environment;
+            day = info.day;
+            month = info.month;
             if (application->getRegion() == 1) {
-                day = r.month;
-                month = r.day;
+                day = info.month;
+                month = info.day;
             }
             formatString(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
-                          textTableGetText(t, textTableFindId(t, "CustomDataLastUpdate")), day, month, r.year, r.hour,
-                          r.minute);
+                          textTableGetText(textTable_, textTableFindId(textTable_, "CustomDataLastUpdate")), day, month, info.year, info.hour,
+                          info.minute);
         } else if (entryKind != 1) {
             return;
         }
@@ -206,11 +206,11 @@ void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
         } else {
             envName = "RallyEnvironment";
         }
-        // REVISIT: the name in a local gives the ROM's order (its address loaded before t is passed).
+        // REVISIT: the name in a local gives the ROM's order (its address loaded before textTable_ is passed).
         const char* modeName = "RaceMode";
         char envText[0x100];
-        mode = textTableGetText(t, textTableFindId(t, modeName));
-        formatString(envText, 0x100, "%s >> %s", textTableGetText(t, textTableFindId(t, envName)), mode);
+        mode = textTableGetText(textTable_, textTableFindId(textTable_, modeName));
+        formatString(envText, 0x100, "%s >> %s", textTableGetText(textTable_, textTableFindId(textTable_, envName)), mode);
         dateText = makeText(m, date, overwriteQueryDateTextPos.x, overwriteQueryDateTextPos.y, 0, 2, 0, 0xfc000);
         environmentText = makeText(m, envText, overwriteQueryEnvironmentTextPos.x, overwriteQueryEnvironmentTextPos.y, 0, 2, 0, 0xfc000);
         if (blocksText.ptr != 0) {

@@ -22,7 +22,7 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -37,8 +37,8 @@ void DataShareConfirmScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> i
     UiFactory* fonts = uiFactory;
     char msg[255];
     char name[100] = "PlayerNameHere";
-    TextTable* t = textTable;
-    formatString(msg, sizeof(msg), textTableGetText(t, textTableFindId(t, "NetConfirmTransferMsg")), unk_F0, name);
+    TextTable* textTable_ = textTable;
+    formatString(msg, sizeof(msg), textTableGetText(textTable_, textTableFindId(textTable_, "NetConfirmTransferMsg")), unk_F0, name);
     itemMenu_.ptr->addNode(makeText(fonts, msg, FX32_CONST(246), FX32_CONST(35), 1, 2, 1, FX32_CONST(252)));
 }
 

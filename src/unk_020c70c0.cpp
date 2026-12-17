@@ -22,15 +22,15 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 MenuNode* makeSilentButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* e);
+void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 u32 layerGetVisualCount(Layer* self);
 RefPtr<Visual>* layerGetVisuals(Layer* self);
@@ -38,8 +38,8 @@ RefPtr<Visual>* layerGetVisuals(Layer* self);
 
 // A text by its name (textTable's).
 inline const char* func_020c846c_text(const char* name) {
-    TextTable* t = textTable;
-    return textTableGetText(t, textTableFindId(t, name));
+    TextTable* textTable_ = textTable;
+    return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 // ---- the unit ----
@@ -77,9 +77,9 @@ void SavedTrackScreen::enter(int prevState) {
         unk_D0 = prevState;
     }
     if (prevState == 0x56 || prevState == 0x55 || prevState == 0x97) {
-        GraphicsManagerBase* m = graphicsManager;
+        GraphicsManagerBase* graphicsManager_ = graphicsManager;
         saveLayers();
-        m->setWaitForVBlank(1);
+        graphicsManager_->setWaitForVBlank(1);
     }
     sortOrder = 0;
     envFilter = 0;
@@ -95,9 +95,9 @@ void SavedTrackScreen::leave(int nextState) {
     environmentText = (TextNode*)0;
     MenuScreen::leave(nextState);
     if (nextState == 0x55 || nextState == 0x56) {
-        GraphicsManagerBase* m = graphicsManager;
+        GraphicsManagerBase* graphicsManager_ = graphicsManager;
         restoreLayers();
-        m->setWaitForVBlank(0);
+        graphicsManager_->setWaitForVBlank(0);
     }
 }
 
@@ -148,11 +148,11 @@ BOOL SavedTrackScreen::onItemChosen(u32 itemIndex) {
 
 void SavedTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
-    UiFactory* m = uiFactory;
-    sortButton = makeSilentButton(m, 0x9c, 0x1f4, 0, savedTrackSortButtonPos);
+    UiFactory* uiFactory_ = uiFactory;
+    sortButton = makeSilentButton(uiFactory_, 0x9c, 0x1f4, 0, savedTrackSortButtonPos);
     itemMenu_.ptr->addNode(sortButton);
     itemMenu_.ptr->addNode(makeEntryNode(uiFactory, 0x9f, savedTrackSprite9fPos));
-    filterButton = makeSilentButton(m, 0x95, 0x1f6, 0, savedTrackFilterButtonPos);
+    filterButton = makeSilentButton(uiFactory_, 0x95, 0x1f6, 0, savedTrackFilterButtonPos);
     itemMenu_.ptr->addNode(filterButton);
     u32 k = (envFilter >> 2) & 7;
     if (k == 0) {
@@ -164,9 +164,9 @@ void SavedTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMen
     } else if (k == 3) {
         setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x96));
     }
-    blocksText = makeText(m, "", savedTrackBlocksTextPos.x, savedTrackBlocksTextPos.y, 0, 2, 0, 0xfc000);
-    environmentText = makeText(m, "", savedTrackEnvironmentTextPos.x, savedTrackEnvironmentTextPos.y, 0, 2, 0, 0xfc000);
-    dateText = makeText(m, "", savedTrackDateTextPos.x, savedTrackDateTextPos.y, 0, 2, 0, 0xfc000);
+    blocksText = makeText(uiFactory_, "", savedTrackBlocksTextPos.x, savedTrackBlocksTextPos.y, 0, 2, 0, 0xfc000);
+    environmentText = makeText(uiFactory_, "", savedTrackEnvironmentTextPos.x, savedTrackEnvironmentTextPos.y, 0, 2, 0, 0xfc000);
+    dateText = makeText(uiFactory_, "", savedTrackDateTextPos.x, savedTrackDateTextPos.y, 0, 2, 0, 0xfc000);
     titleMenu_.ptr->addNode(toNodePtr(blocksText.ptr));
     titleMenu_.ptr->addNode(toNodePtr(dateText.ptr));
     titleMenu_.ptr->addNode(toNodePtr(environmentText.ptr));
@@ -175,8 +175,8 @@ void SavedTrackScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMen
 
 // The menu results MenuScreen::updateScreen does not handle: the sort (0x1f4) and filter (0x1f6) buttons; the rest
 // (-1 among them) do nothing. Was onButton (see src/unk_020bb914.h).
-void SavedTrackScreen::onOtherResult(s32 r) {
-    switch (r) {
+void SavedTrackScreen::onOtherResult(s32 result) {
+    switch (result) {
     case 0x1f4:
         sortOrder++;
         if (sortOrder >= 3) {
@@ -248,34 +248,34 @@ void SavedTrackScreen::onItemsMade() {
     }
 }
 
-void SavedTrackScreen::showItemDetails(u32 i) {
-    if (menuItems.size() == 0 || itemRows.size() == 0 || i >= menuItems.size() || (hasBlankSlot != 0 && i == 0)) {
+void SavedTrackScreen::showItemDetails(u32 menuItemIndex) {
+    if (menuItems.size() == 0 || itemRows.size() == 0 || menuItemIndex >= menuItems.size() || (hasBlankSlot != 0 && menuItemIndex == 0)) {
         blocksText->setText("");
         dateText->setText("");
         environmentText->setText("");
         return;
     }
-    // REVISIT: `&menuItems[i]` takes other registers for `this` and `i` (16 bytes in 5 runs); `&menuItems.front() + i`
+    // REVISIT: `&menuItems[menuItemIndex]` takes other registers for `this` and `menuItemIndex` (16 bytes in 5 runs); `&menuItems.front() + i`
     // matches too.
-    MenuItem* e = &menuItems[0] + i;
-    TextTable* t = textTable;
-    u32 kind = (e->entryFlags >> 2) & 7;
+    MenuItem* item = &menuItems[0] + menuItemIndex;
+    TextTable* textTable_ = textTable;
+    u32 kind = (item->entryFlags >> 2) & 7;
     u8 platform = 0;
     char blocks[0x100];
     char date[0x100];
-    if ((e->entryFlags & 3) == 1) {
-        TrackInfo r;
-        savedTracks->getInfo(e->entryIndex, &r);
-        s32 day = r.day;
-        s32 month = r.month;
+    if ((item->entryFlags & 3) == 1) {
+        TrackInfo info;
+        savedTracks->getInfo(item->entryIndex, &info);
+        s32 day = info.day;
+        s32 month = info.month;
         if (application->getRegion() == 1) {
-            day = r.month;
-            month = r.day;
+            day = info.month;
+            month = info.day;
         }
         formatString(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
-                      textTableGetText(t, textTableFindId(t, "CustomDataLastUpdate")), day, month, r.year, r.hour,
-                      r.minute);
-        platform = r.isPlatform;
+                      textTableGetText(textTable_, textTableFindId(textTable_, "CustomDataLastUpdate")), day, month, info.year, info.hour,
+                      info.minute);
+        platform = info.isPlatform;
     }
     const char* envName;
     char envText[0x100];
@@ -292,20 +292,20 @@ void SavedTrackScreen::showItemDetails(u32 i) {
     } else {
         modeName = "PlatformMode";
     }
-    const char* mode = textTableGetText(t, textTableFindId(t, modeName));
-    formatString(envText, 0x100, "%s >> %s", textTableGetText(t, textTableFindId(t, envName)), mode);
-    const char* label = textTableGetText(t, textTableFindId(t, "CustomDataBlocks"));
-    formatString(blocks, 0x100, "%s (%u %s)", e->text, savedTracks->getPieceCount(e->entryIndex), label);
+    const char* mode = textTableGetText(textTable_, textTableFindId(textTable_, modeName));
+    formatString(envText, 0x100, "%s >> %s", textTableGetText(textTable_, textTableFindId(textTable_, envName)), mode);
+    const char* label = textTableGetText(textTable_, textTableFindId(textTable_, "CustomDataBlocks"));
+    formatString(blocks, 0x100, "%s (%u %s)", item->text, savedTracks->getPieceCount(item->entryIndex), label);
     blocksText->setText(blocks);
     dateText->setText(date);
     environmentText->setText(envText);
 }
 
 void SavedTrackScreen::addEntry(MenuItems* items, int kind, int slotIndex) {
-    SavedTracks* d = savedTracks;
+    SavedTracks* savedTracks_ = savedTracks;
     u32 flags = 0;
     if (kind == 0) {
-        flags = ((1 << d->getEnvironment(slotIndex)) << 2) | 1;
+        flags = ((1 << savedTracks_->getEnvironment(slotIndex)) << 2) | 1;
     } else if (kind == 1) {
         // REVISIT: the one-pass loop stands for whatever made the ROM load the environment before the 1 (see "Argument
         // before the object" in docs/2026-11-30_mwcc_compiler_behaviour.md).
@@ -317,7 +317,7 @@ void SavedTrackScreen::addEntry(MenuItems* items, int kind, int slotIndex) {
     }
     if ((envFilter & flags) == 0 && kind == 0) {
         TrackInfo r;
-        d->getInfo(slotIndex, &r);
+        savedTracks_->getInfo(slotIndex, &r);
         memcpy(entryNames[slotIndex].unk_00, r.trackName, 12);
         MenuItem item(nameOf(slotIndex), itemState, 2, 0);
         item.entryIndex = slotIndex;
@@ -368,11 +368,11 @@ bool compareSavedTracksByName(MenuItem a, MenuItem b) {
 }
 
 bool compareSavedTracksByDate(MenuItem a, MenuItem b) {
-    SavedTracks* d = savedTracks;
+    SavedTracks* savedTracks_ = savedTracks;
     TrackInfo ra;
-    d->getInfo(a.entryIndex, &ra);
+    savedTracks_->getInfo(a.entryIndex, &ra);
     TrackInfo rb;
-    d->getInfo(b.entryIndex, &rb);
+    savedTracks_->getInfo(b.entryIndex, &rb);
     if (ra.year > rb.year) {
         return 1;
     }

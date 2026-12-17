@@ -56,11 +56,11 @@ struct Layer : virtual RefCounted {
     s32 unk_24;
     RefPtr<Camera> camera;  // EVIDENCE: given to GraphicsManager::setupCamera for the projection and view. Was unk_28.
     u8 unk_2C;
-    Layer(const NameId<LayerNames>& name, int a, u32 b);
+    Layer(const NameId<LayerNames>& name, int a, u32 capacity);
     virtual ~Layer();
     void sortVisuals();
-    void removeVisual(Visual* e);
-    void addVisual(Visual* e);
+    void removeVisual(Visual* visual);
+    void addVisual(Visual* visual);
     void sortVisualsStep();  // ITCM, src/unk_020578f0.cpp
     void setCamera(Camera* camera_) { camera = camera_; }  // EVIDENCE: sets camera. Was setUnk28.
 };

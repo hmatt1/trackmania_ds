@@ -109,18 +109,18 @@ void SavedTrackTransfer::update(int frames_) {
     u32 from;
     TrackDataAck have;
     TrackDataPiece piece;
-    TrackDataPiece* m;
-    for (m = (TrackDataPiece*)networkLink->receive(&from, &size); m != 0;
-         m = (TrackDataPiece*)networkLink->receive(&from, &size)) {
-        if (m->type == 20) {
-            memcpy(data + ((m->index & 15) << 8), m->data, 0x100);
-            piecesHave[0] |= 1 << (m->index & 15);
-            networkGame->trackDataSize = m->dataSize;
-            if (m->everyoneHas) {
+    TrackDataPiece* dataPiece;
+    for (dataPiece = (TrackDataPiece*)networkLink->receive(&from, &size); dataPiece != 0;
+         dataPiece = (TrackDataPiece*)networkLink->receive(&from, &size)) {
+        if (dataPiece->type == 20) {
+            memcpy(data + ((dataPiece->index & 15) << 8), dataPiece->data, 0x100);
+            piecesHave[0] |= 1 << (dataPiece->index & 15);
+            networkGame->trackDataSize = dataPiece->dataSize;
+            if (dataPiece->everyoneHas) {
                 startDelay = 16;
             }
-        } else if (m->type == 21) {
-            piecesHave[from & 7] |= ((TrackDataAck*)m)->pieces;
+        } else if (dataPiece->type == 21) {
+            piecesHave[from & 7] |= ((TrackDataAck*)dataPiece)->pieces;
         }
         networkLink->release();
     }

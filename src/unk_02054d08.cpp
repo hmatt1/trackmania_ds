@@ -450,8 +450,8 @@ BOOL Model::bindTextures() {
                 texture = tb->findTexture(this, NNS_G3dGetResNameByIdx(texDict, i));
             }
             if (texture != 0) {
-                TextureRef p(texture);
-                textures.push_back(reinterpret_cast<const RefPtr<Texture>&>(p));
+                TextureRef ref(texture);
+                textures.push_back(reinterpret_cast<const RefPtr<Texture>&>(ref));
             }
         }
         for (u32 j = 0; j < texDict->numEntry; j++) {
@@ -465,12 +465,12 @@ BOOL Model::bindTextures() {
                     u8* idx = (u8*)mat + data->offset;
                     u32 param = texture->texVramKey & 0xffff;
                     for (u32 n = 0; n < data->numIdx; n++) {
-                        NNSG3dResMatData* m = NNSi_G3dGetMatDataByIdx(mat, idx[n]);
-                        m->texImageParam = (m->texImageParam & 0xffff0000) | ((texture->texImageParam & 0xffff0000) + param);
+                        NNSG3dResMatData* matData = NNSi_G3dGetMatDataByIdx(mat, idx[n]);
+                        matData->texImageParam = (matData->texImageParam & 0xffff0000) | ((texture->texImageParam & 0xffff0000) + param);
                         u32 w = texture->extraParam & 0x7ff;
                         u32 h = (texture->extraParam >> 11) & 0x7ff;
-                        m->magW = (w != m->origWidth) ? FX_Div(w << FX32_SHIFT, m->origWidth << FX32_SHIFT) : FX32_ONE;
-                        m->magH = (h != m->origHeight) ? FX_Div(h << FX32_SHIFT, m->origHeight << FX32_SHIFT) : FX32_ONE;
+                        matData->magW = (w != matData->origWidth) ? FX_Div(w << FX32_SHIFT, matData->origWidth << FX32_SHIFT) : FX32_ONE;
+                        matData->magH = (h != matData->origHeight) ? FX_Div(h << FX32_SHIFT, matData->origHeight << FX32_SHIFT) : FX32_ONE;
                     }
                 }
             }
@@ -493,27 +493,27 @@ BOOL Model::bindTextures() {
                         vramOffset >>= 1;
                     }
                     for (u32 n = 0; n < data->numIdx; n++) {
-                        NNSG3dResMatData* m = NNSi_G3dGetMatDataByIdx(mat, *(base + n));
-                        m->texPlttBase = (u16)(plttBase + vramOffset);
+                        NNSG3dResMatData* matData = NNSi_G3dGetMatDataByIdx(mat, *(base + n));
+                        matData->texPlttBase = (u16)(plttBase + vramOffset);
                     }
                 }
             }
         }
         if (boundingRadius == 0) {
-            NNSG3dResMdl* m = NNS_G3dGetMdlByIdx(mdlSet, 0);
-            if (m != 0) {
-                fx32 s = m->info.boxPosScale;
+            NNSG3dResMdl* firstMdl = NNS_G3dGetMdlByIdx(mdlSet, 0);
+            if (firstMdl != 0) {
+                fx32 posScale = firstMdl->info.boxPosScale;
                 // REVISIT: height and depth first, in locals, only for the ROM's order (an initializer or VEC_Set with
                 // the three products computes them in another order); FX_MulInline as the ROM inlines the product.
-                fx32 h = FX_MulInline(s, m->info.boxH);
-                fx32 d = FX_MulInline(s, m->info.boxD);
-                VecFx32 v;
-                VEC_Set(&v, FX_MulInline(s, m->info.boxW), h, d);
-                boundingRadius = VEC_Mag(&v);
+                fx32 h = FX_MulInline(posScale, firstMdl->info.boxH);
+                fx32 d = FX_MulInline(posScale, firstMdl->info.boxD);
+                VecFx32 boxSize;
+                VEC_Set(&boxSize, FX_MulInline(posScale, firstMdl->info.boxW), h, d);
+                boundingRadius = VEC_Mag(&boxSize);
                 boundingRadius = FX_MulInline(boundingRadius, 0x10cd);
-                boundingX = FX_MulInline(s, m->info.boxX);
-                boundingY = FX_MulInline(s, m->info.boxY);
-                boundingZ = FX_MulInline(s, m->info.boxZ);
+                boundingX = FX_MulInline(posScale, firstMdl->info.boxX);
+                boundingY = FX_MulInline(posScale, firstMdl->info.boxY);
+                boundingZ = FX_MulInline(posScale, firstMdl->info.boxZ);
             }
         }
     }

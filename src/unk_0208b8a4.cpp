@@ -218,8 +218,8 @@ void MenuNode::addSprite(const NodeSprite& sprite) {
 //   the children's. Was func_0208d99c.
 void MenuNode::addToLayer(RefPtr<Layer> layer, s32 screen_, u8 spansScreens_) {
     s32 depth = this->depth;
-    for (MenuNode* p = parent; p != 0; p = p->parent) {
-        depth += p->depth;
+    for (MenuNode* parent_ = parent; parent_ != 0; parent_ = parent_->parent) {
+        depth += parent_->depth;
     }
     fx32 x = absX;
     fx32 y = absY;
@@ -228,13 +228,13 @@ void MenuNode::addToLayer(RefPtr<Layer> layer, s32 screen_, u8 spansScreens_) {
             createNodeSpriteVisual(&*g);
             g->sprite->paletteOffset = paletteOffset;
         }
-        RefPtr<Visual2dSprite> s = g->sprite;
-        s->depth = depth - g->depth;
-        Unk_setPos(s, x + g->offset.x, y + g->offset.y);
-        s->screen = screen_;
-        layer->addVisual(s);
-        if (s->cell != 0xff) {
-            s->visible = visible;
+        RefPtr<Visual2dSprite> sprite = g->sprite;
+        sprite->depth = depth - g->depth;
+        Unk_setPos(sprite, x + g->offset.x, y + g->offset.y);
+        sprite->screen = screen_;
+        layer->addVisual(sprite);
+        if (sprite->cell != 0xff) {
+            sprite->visible = visible;
         }
     }
     for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
@@ -261,9 +261,9 @@ void MenuNode::addToLayer(RefPtr<Layer> layer, s32 screen_, u8 spansScreens_) {
 // EVIDENCE: takes the sprites of the node and its children off the layer (removeVisual). Was func_0208d81c.
 void MenuNode::removeFromLayer(RefPtr<Layer> layer) {
     for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
-        RefPtr<Visual2dSprite> s = g->sprite;
-        if (s != 0) {
-            layer->removeVisual(s);
+        RefPtr<Visual2dSprite> sprite = g->sprite;
+        if (sprite != 0) {
+            layer->removeVisual(sprite);
             g->sprite = 0;
         }
     }
@@ -305,9 +305,9 @@ s32 MenuNode::update() {
     }
     s32 result = -1;
     for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
-        s32 r = (*it)->update();
-        if (r != -1) {
-            result = r;
+        s32 childResult = (*it)->update();
+        if (childResult != -1) {
+            result = childResult;
         }
     }
     if (visible == 0) {
@@ -523,9 +523,9 @@ void MenuNode::moveTo(fx32 x, fx32 y, int time) {
 // tree and a visitor, which are in another file (src/unk_0208fbfc.cpp).
 // EVIDENCE: puts the node at (x, y) less the parent's pos and stops its move. Was func_0208c7bc.
 void MenuNode::setPos(fx32 x, fx32 y) {
-    MenuNode* p = parent;
-    fx32 px = p != 0 ? p->pos.x : 0;
-    fx32 py = p != 0 ? p->pos.y : 0;
+    MenuNode* parent_ = parent;
+    fx32 px = parent_ != 0 ? parent_->pos.x : 0;
+    fx32 py = parent_ != 0 ? parent_->pos.y : 0;
     pos.x = x - px;
     pos.y = y - py;
     stepX = 0;
@@ -675,14 +675,14 @@ UNK_SET_CELLS(showPressedCells, pressedCell)
 
 // EVIDENCE: recomputes absX/absY and the sprites' positions (and screens) down the tree. Was func_0208b974.
 void MenuNode::updatePositions() {
-    MenuNode* p = parent;
-    fx32 px = p != 0 ? p->absX : 0;
-    fx32 py = p != 0 ? p->absY : 0;
+    MenuNode* parent_ = parent;
+    fx32 px = parent_ != 0 ? parent_->absX : 0;
+    fx32 py = parent_ != 0 ? parent_->absY : 0;
     absX = px + pos.x;
     absY = py + pos.y;
     for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
-        RefPtr<Visual2dSprite> s = g->sprite;
-        if (s == 0) {
+        RefPtr<Visual2dSprite> sprite = g->sprite;
+        if (sprite == 0) {
             continue;
         }
         s32 x;
@@ -690,23 +690,23 @@ void MenuNode::updatePositions() {
         y = absY + g->offset.y;
         x = absX + g->offset.x;
         if (spansScreens != 0) {
-            if (y >= 0xc0000 && s->screen == 0) {
-                s->screen = 1;
-                Unk_setPos(s, x, y - 0xc0000);
-                delete s->context;
-                s->context = 0;
-            } else if (y < 0xc0000 && s->screen == 1) {
-                s->screen = 0;
-                Unk_setPos(s, x, y);
-                delete s->context;
-                s->context = 0;
+            if (y >= 0xc0000 && sprite->screen == 0) {
+                sprite->screen = 1;
+                Unk_setPos(sprite, x, y - 0xc0000);
+                delete sprite->context;
+                sprite->context = 0;
+            } else if (y < 0xc0000 && sprite->screen == 1) {
+                sprite->screen = 0;
+                Unk_setPos(sprite, x, y);
+                delete sprite->context;
+                sprite->context = 0;
             } else if (y >= 0xc0000) {
-                Unk_setPos(s, x, y - 0xc0000);
+                Unk_setPos(sprite, x, y - 0xc0000);
             } else {
-                Unk_setPos(s, x, y);
+                Unk_setPos(sprite, x, y);
             }
         } else {
-            Unk_setPos(s, x, y);
+            Unk_setPos(sprite, x, y);
         }
     }
     for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
@@ -732,12 +732,12 @@ void MenuNode::setState(int state_) {
         showPressedCells();
         break;
     }
-    MenuNode* p = parent;
-    if (p == 0) {
+    MenuNode* parent_ = parent;
+    if (parent_ == 0) {
         return;
     }
     if (state_ == 1 || (state_ == 3 && unk_51 != 0)) {
-        for (std::vector<Unk_0208e034_Link>::iterator it = p->children.begin(); it != p->children.end(); it++) {
+        for (std::vector<Unk_0208e034_Link>::iterator it = parent_->children.begin(); it != parent_->children.end(); it++) {
             MenuNode* c = it->ptr;
             if (c != this && c->state == 1) {
                 c->setState(0);

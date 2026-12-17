@@ -15,7 +15,7 @@
 #include <new>
 #include <nitro/codereset.h>
 
-extern "C" u32 stringLength(const char* s);
+extern "C" u32 stringLength(const char* str);
 extern "C" void toUpperLatin1(char* s);
 extern "C" OSHeapHandle mainHeap;
 
@@ -336,7 +336,7 @@ struct WirelessLayer : WirelessLayerBase {
     virtual BOOL setDownloadRomPath(const char* path);
     virtual u32 getState();
     virtual void end();
-    virtual int send(const void* data, u16 size, int a);
+    virtual int send(const void* data, u16 size, int port4);
     virtual void* receive(u32* aid);
     virtual void releaseReceived();
     virtual BOOL canRequestStart();
@@ -591,8 +591,8 @@ void WirelessLayer::onPortSend(WMPortSendCallback* cb) {
     u32* d = (u32*)cb->data;
     if (cb->port == 0xe) {
         u32 i = 0;
-        for (u32* p = port14SendPool.buffers[0]; p < port14SendPool.buffers[8]; p += 0x80) {
-            if (p == d) {
+        for (u32* buffer = port14SendPool.buffers[0]; buffer < port14SendPool.buffers[8]; buffer += 0x80) {
+            if (buffer == d) {
                 port14SendPool.usedMask &= ~(1 << i);
                 port14SendPool.usedCount--;
                 break;
@@ -601,8 +601,8 @@ void WirelessLayer::onPortSend(WMPortSendCallback* cb) {
         }
     } else {
         u32 i = 0;
-        for (u32* p = port4SendPool.buffers[0]; p < port4SendPool.buffers[6]; p += 0x80) {
-            if (p == d) {
+        for (u32* buffer = port4SendPool.buffers[0]; buffer < port4SendPool.buffers[6]; buffer += 0x80) {
+            if (buffer == d) {
                 port4SendPool.usedMask &= ~(1 << i);
                 port4SendPool.usedCount--;
                 break;
@@ -619,7 +619,7 @@ static void portSendCallback(void* cb) {
     WirelessLayer::s_instance->onPortSend((WMPortSendCallback*)cb);
 }
 
-int WirelessLayer::send(const void* data, u16 size, int a) {
+int WirelessLayer::send(const void* data, u16 size, int port4) {
     if (data == 0) {
         return 0;
     }
@@ -630,10 +630,10 @@ int WirelessLayer::send(const void* data, u16 size, int a) {
         return 0;
     }
     int ret = 1;
-    OSIntrMode e = OS_DisableInterrupts();
+    OSIntrMode intrMode = OS_DisableInterrupts();
     pendingSends++;
     u32* buf;
-    if (a == 0) {
+    if (port4 == 0) {
         for (int i = 0; i < 8; i++) {
             u32 bit = 1 << i;
             if ((port14SendPool.usedMask & bit) == 0) {
@@ -657,17 +657,17 @@ int WirelessLayer::send(const void* data, u16 size, int a) {
         buf = 0;
     }
 found:
-    OS_RestoreInterrupts(e);
+    OS_RestoreInterrupts(intrMode);
     if (buf != 0) {
         MI_CpuCopy8(data, buf, size);
         // REVISIT: the ports as (u16) constants only so the argument is passed without a truncation.
-        if (WM_SetMPDataToPortEx(portSendCallback, 0, (u16*)buf, size, 0xffff, a == 0 ? (u16)0xe : (u16)4, 2) !=
+        if (WM_SetMPDataToPortEx(portSendCallback, 0, (u16*)buf, size, 0xffff, port4 == 0 ? (u16)0xe : (u16)4, 2) !=
             WM_ERRCODE_OPERATING) {
-            e = OS_DisableInterrupts();
-            if (a == 0) {
+            intrMode = OS_DisableInterrupts();
+            if (port4 == 0) {
                 u32 i = 0;
-                for (u32* p = port14SendPool.buffers[0]; p < port14SendPool.buffers[8]; p += 0x80) {
-                    if (p == buf) {
+                for (u32* buffer = port14SendPool.buffers[0]; buffer < port14SendPool.buffers[8]; buffer += 0x80) {
+                    if (buffer == buf) {
                         port14SendPool.usedMask &= ~(1 << i);
                         port14SendPool.usedCount--;
                         break;
@@ -676,8 +676,8 @@ found:
                 }
             } else {
                 u32 i = 0;
-                for (u32* p = port4SendPool.buffers[0]; p < port4SendPool.buffers[6]; p += 0x80) {
-                    if (p == buf) {
+                for (u32* buffer = port4SendPool.buffers[0]; buffer < port4SendPool.buffers[6]; buffer += 0x80) {
+                    if (buffer == buf) {
                         port4SendPool.usedMask &= ~(1 << i);
                         port4SendPool.usedCount--;
                         break;
@@ -685,16 +685,16 @@ found:
                     i++;
                 }
             }
-            OS_RestoreInterrupts(e);
+            OS_RestoreInterrupts(intrMode);
             ret = 0;
         }
     } else {
         ret = 0;
     }
     if (ret == 0) {
-        e = OS_DisableInterrupts();
+        intrMode = OS_DisableInterrupts();
         pendingSends--;
-        OS_RestoreInterrupts(e);
+        OS_RestoreInterrupts(intrMode);
     }
     return ret;
 }
@@ -706,8 +706,8 @@ static void systemSendCallback(void* arg) {
         OSIntrMode e = OS_DisableInterrupts();
         u32* d = (u32*)cb->data;
         u32 i = 0;
-        for (u32* p = systemSendPool.buffers[0]; p < systemSendPool.buffers[8]; p += 0x80) {
-            if (p == d) {
+        for (u32* buffer = systemSendPool.buffers[0]; buffer < systemSendPool.buffers[8]; buffer += 0x80) {
+            if (buffer == d) {
                 systemSendPool.usedMask &= ~(1 << i);
                 systemSendPool.usedCount--;
                 break;
@@ -723,7 +723,7 @@ BOOL WirelessLayer::sendSystemMessage(const void* data, u16 size, u16 dest) {
         return FALSE;
     }
     BOOL ret = TRUE;
-    OSIntrMode e = OS_DisableInterrupts();
+    OSIntrMode intrMode = OS_DisableInterrupts();
     u32* buf;
     for (int i = 0; i < 8; i++) {
         u32 bit = 1 << i;
@@ -736,21 +736,21 @@ BOOL WirelessLayer::sendSystemMessage(const void* data, u16 size, u16 dest) {
     }
     buf = 0;
 found:
-    OS_RestoreInterrupts(e);
+    OS_RestoreInterrupts(intrMode);
     if (buf != 0) {
         MI_CpuCopy8(data, buf, size);
         if (WM_SetMPDataToPortEx(systemSendCallback, 0, (u16*)buf, size, dest, 0xf, 1) != WM_ERRCODE_OPERATING) {
-            e = OS_DisableInterrupts();
+            intrMode = OS_DisableInterrupts();
             u32 i = 0;
-            for (u32* p = systemSendPool.buffers[0]; p < systemSendPool.buffers[8]; p += 0x80) {
-                if (p == buf) {
+            for (u32* buffer = systemSendPool.buffers[0]; buffer < systemSendPool.buffers[8]; buffer += 0x80) {
+                if (buffer == buf) {
                     systemSendPool.usedMask &= ~(1 << i);
                     systemSendPool.usedCount--;
                     break;
                 }
                 i++;
             }
-            OS_RestoreInterrupts(e);
+            OS_RestoreInterrupts(intrMode);
             ret = FALSE;
         }
     } else {
@@ -780,7 +780,7 @@ MessageQueueIter::MessageQueueIter(s16 index_, MessageQueueArrays* slots_) : ind
 
 void WirelessLayer::onDataReceived(WMPortRecvCallback* cb) {
     if (cb->errcode == WM_ERRCODE_SUCCESS && cb->state == WM_STATECODE_PORT_RECV) {
-        OSIntrMode e = OS_DisableInterrupts();
+        OSIntrMode intrMode = OS_DisableInterrupts();
         ReceivedMessage message;
         message.flags = 0;
         message.aid = cb->aid;
@@ -807,10 +807,10 @@ void WirelessLayer::onDataReceived(WMPortRecvCallback* cb) {
                 while (i != receivedQueue.freeSlot) {
                     ReceivedMessage* entry = &slots->entries[i];
                     if (entry->port == 4 && entry->flags == 0) {
-                        u32* b = entry->buffer;
+                        u32* entryBuffer = entry->buffer;
                         u32 k = 0;
-                        for (u32* q = receivePool.buffers[0]; q < receivePool.buffers[12]; q += 0x80) {
-                            if (q == b) {
+                        for (u32* poolBuffer = receivePool.buffers[0]; poolBuffer < receivePool.buffers[12]; poolBuffer += 0x80) {
+                            if (poolBuffer == entryBuffer) {
                                 receivePool.usedMask &= ~(1 << k);
                                 receivePool.usedCount--;
                                 break;
@@ -842,7 +842,7 @@ void WirelessLayer::onDataReceived(WMPortRecvCallback* cb) {
                     }
                 }
         }
-        OS_RestoreInterrupts(e);
+        OS_RestoreInterrupts(intrMode);
     }
 }
 
@@ -915,28 +915,28 @@ void* WirelessLayer::receive(u32* aid) {
     void* ret = 0;
     OSIntrMode e = OS_DisableInterrupts();
     if (receivedQueue.count != 0) {
-        ReceivedMessage* m = &receivedQueue.slots.entries[receivedQueue.head];
+        ReceivedMessage* entry = &receivedQueue.slots.entries[receivedQueue.head];
         u32 a;
-        if (m->aid == 0x7f) {
+        if (entry->aid == 0x7f) {
             a = 0x7f;
         } else {
-            a = playerOfAid[m->aid];
+            a = playerOfAid[entry->aid];
         }
         *aid = a;
-        m->flags |= 1;
-        ret = m->buffer;
+        entry->flags |= 1;
+        ret = entry->buffer;
     }
     OS_RestoreInterrupts(e);
     return ret;
 }
 
 void WirelessLayer::releaseReceived() {
-    OSIntrMode e = OS_DisableInterrupts();
-    ReceivedMessage m = receivedQueue.slots.entries[receivedQueue.head];
-    u32* d = m.buffer;
+    OSIntrMode intrMode = OS_DisableInterrupts();
+    ReceivedMessage entry = receivedQueue.slots.entries[receivedQueue.head];
+    u32* entryBuffer = entry.buffer;
     u32 i = 0;
-    for (u32* p = receivePool.buffers[0]; p < receivePool.buffers[12]; p += 0x80) {
-        if (p == d) {
+    for (u32* poolBuffer = receivePool.buffers[0]; poolBuffer < receivePool.buffers[12]; poolBuffer += 0x80) {
+        if (poolBuffer == entryBuffer) {
             receivePool.usedMask &= ~(1 << i);
             receivePool.usedCount--;
             break;
@@ -963,7 +963,7 @@ void WirelessLayer::releaseReceived() {
         receivedQueue.head = n;
         receivedQueue.count--;
     }
-    OS_RestoreInterrupts(e);
+    OS_RestoreInterrupts(intrMode);
 }
 
 static void preSleepCallback(void* arg);
@@ -1142,10 +1142,10 @@ void WirelessLayer::update() {
     case 2:
         updateChild();
         if (getState() == 0) {
-            WirelessPeer* p = peers;
-            for (u32 i = 0; i < 16; p++, i++) {
-                if (p->present != 0 && p->timeout != 0x7fffffff && --p->timeout == 0) {
-                    p->present = 0;
+            WirelessPeer* peers_ = peers;
+            for (u32 i = 0; i < 16; peers_++, i++) {
+                if (peers_->present != 0 && peers_->timeout != 0x7fffffff && --peers_->timeout == 0) {
+                    peers_->present = 0;
                 }
             }
         }
@@ -1279,14 +1279,14 @@ void WirelessLayer::onStartParent(WMStartParentCallback* cb) {
                 sendBuffer = recvBuffer;
                 mpBuffer = (void*)sendBuffer;
             }
-            u32 s = (send + 0x3f) & ~0x3f;
+            u32 sendSize = (send + 0x3f) & ~0x3f;
             // REVISIT: the receive size copied, then rounded in place: only so it is computed before the call's
             // other arguments, as in the ROM (a single expression or a one-use local is evaluated with them).
-            u32 r = recv;
-            r = (r + 0x3f) & ~0x3f;
-            mpBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, mainHeap, s + (r + 0x20));
+            u32 recvSize = recv;
+            recvSize = (recvSize + 0x3f) & ~0x3f;
+            mpBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, mainHeap, sendSize + (recvSize + 0x20));
             sendBuffer = ((u32)mpBuffer + 0x1f) & ~0x1f;
-            recvBuffer = sendBuffer + s;
+            recvBuffer = sendBuffer + sendSize;
             if (WM_StartMPEx(parentStartMPCallback, (u16*)recvBuffer, recv, (u16*)sendBuffer, send, 1, 0, FALSE, FALSE,
                              FALSE, FALSE) != WM_ERRCODE_OPERATING) {
                 err = TRUE;
@@ -1317,10 +1317,10 @@ void WirelessLayer::onStartParent(WMStartParentCallback* cb) {
                 struct {
                     u32 type;
                     u32 mask;
-                } r;
-                r.type = 1;
-                r.mask = playerMask;
-                sendSystemMessage(&r, 8, 0xffff);
+                } recvSize;
+                recvSize.type = 1;
+                recvSize.mask = playerMask;
+                sendSystemMessage(&recvSize, 8, 0xffff);
             }
             break;
         }
@@ -1465,9 +1465,9 @@ void WirelessLayer::endParent() {
 }
 
 void WirelessLayer::initializeParent() {
-    RTCTime t;
-    RTC_GetTime(&t);
-    wmTgid = (t.hour << 12) | (t.minute << 6) | t.second;
+    RTCTime now;
+    RTC_GetTime(&now);
+    wmTgid = (now.hour << 12) | (now.minute << 6) | now.second;
     parentPhase = 0;
     parentError = 0;
     bootedMask = 0;
@@ -1923,14 +1923,14 @@ void WirelessLayer::onStartConnect(WMStartConnectCallback* cb) {
                 sendBuffer = recvBuffer;
                 mpBuffer = (void*)sendBuffer;
             }
-            u32 s = (send + 0x3f) & ~0x3f;
+            u32 sendSize = (send + 0x3f) & ~0x3f;
             // REVISIT: the receive size copied, then rounded in place: only so it is computed before the call's
             // other arguments, as in the ROM (a single expression or a one-use local is evaluated with them).
-            u32 r = recv;
-            r = (r + 0x3f) & ~0x3f;
-            mpBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, mainHeap, s + (r + 0x20));
+            u32 recvSize = recv;
+            recvSize = (recvSize + 0x3f) & ~0x3f;
+            mpBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, mainHeap, sendSize + (recvSize + 0x20));
             sendBuffer = ((u32)mpBuffer + 0x1f) & ~0x1f;
-            recvBuffer = sendBuffer + s;
+            recvBuffer = sendBuffer + sendSize;
             if (WM_StartMPEx(childStartMPCallback, (u16*)recvBuffer, recv, (u16*)sendBuffer, send, 1, 0, FALSE, FALSE,
                              FALSE, FALSE) != WM_ERRCODE_OPERATING) {
                 err = TRUE;
@@ -2291,15 +2291,15 @@ static void nameToAscii(const u16* name, u16 len, char* out) {
 // EVIDENCE: acceptFn of the WM parent after Download Play: only children whose MAC is known (childMacs), their names to playerNames. Was func_02065f04.
 static BOOL acceptRejoiningChild(void* arg) {
     WMStartParentCallback* cb = (WMStartParentCallback*)arg;
-    WirelessLayer* p = WirelessLayer::s_instance;
-    if (p->joinFlags.refuseChildren) {
+    WirelessLayer* wireless = WirelessLayer::s_instance;
+    if (wireless->joinFlags.refuseChildren) {
         return FALSE;
     }
     u8 i;
     for (i = 1; i < 16; i++) {
-        u8* m = p->childMacs[i];
+        u8* childMac = wireless->childMacs[i];
         BOOL same;
-        if (cb->macAddress[0] == m[0] && cb->macAddress[1] == m[1] && cb->macAddress[2] == m[2] && cb->macAddress[3] == m[3] && cb->macAddress[4] == m[4] && cb->macAddress[5] == m[5]) {
+        if (cb->macAddress[0] == childMac[0] && cb->macAddress[1] == childMac[1] && cb->macAddress[2] == childMac[2] && cb->macAddress[3] == childMac[3] && cb->macAddress[4] == childMac[4] && cb->macAddress[5] == childMac[5]) {
             same = TRUE;
         } else {
             same = FALSE;
@@ -2313,12 +2313,12 @@ found:
     if (i == 0x7f) {
         return FALSE;
     }
-    if (p->peers[i].present == 0) {
+    if (wireless->peers[i].present == 0) {
         OS_Terminate();
     }
-    MI_CpuCopy8(p->peers[i].name, playerNames.names[i], 0xc);
+    MI_CpuCopy8(wireless->peers[i].name, playerNames.names[i], 0xc);
     playerNames.mask |= 1 << i;
-    p->namesChanged = 1;
+    wireless->namesChanged = 1;
     return TRUE;
 }
 
@@ -2335,9 +2335,9 @@ BOOL WirelessLayer::acceptChild(WMStartParentCallback* cb) {
     }
     u8 i;
     for (i = 1; i < 16; i++) {
-        u8* m = childMacs[i];
+        u8* childMac = childMacs[i];
         BOOL same;
-        if (cb->macAddress[0] == m[0] && cb->macAddress[1] == m[1] && cb->macAddress[2] == m[2] && cb->macAddress[3] == m[3] && cb->macAddress[4] == m[4] && cb->macAddress[5] == m[5]) {
+        if (cb->macAddress[0] == childMac[0] && cb->macAddress[1] == childMac[1] && cb->macAddress[2] == childMac[2] && cb->macAddress[3] == childMac[3] && cb->macAddress[4] == childMac[4] && cb->macAddress[5] == childMac[5]) {
             same = TRUE;
         } else {
             same = FALSE;
@@ -2380,29 +2380,29 @@ static BOOL acceptChildCallback(void* cb) {
 }
 
 void WirelessLayer::onParentFound(WMBssDesc* desc) {
-    WirelessPeer* p = peers;
+    WirelessPeer* peers_ = peers;
     WirelessPeer* empty = 0;
-    for (u32 i = 0; i < 16; p++, i++) {
-        if (p->present != 0) {
+    for (u32 i = 0; i < 16; peers_++, i++) {
+        if (peers_->present != 0) {
             BOOL same;
-            if (desc->bssid[0] == p->bssDesc.bssid[0] && desc->bssid[1] == p->bssDesc.bssid[1] &&
-                desc->bssid[2] == p->bssDesc.bssid[2] && desc->bssid[3] == p->bssDesc.bssid[3] &&
-                desc->bssid[4] == p->bssDesc.bssid[4] && desc->bssid[5] == p->bssDesc.bssid[5]) {
+            if (desc->bssid[0] == peers_->bssDesc.bssid[0] && desc->bssid[1] == peers_->bssDesc.bssid[1] &&
+                desc->bssid[2] == peers_->bssDesc.bssid[2] && desc->bssid[3] == peers_->bssDesc.bssid[3] &&
+                desc->bssid[4] == peers_->bssDesc.bssid[4] && desc->bssid[5] == peers_->bssDesc.bssid[5]) {
                 same = TRUE;
             } else {
                 same = FALSE;
             }
             if (same) {
                 u32* gi = (u32*)desc->gameInfo.userGameInfo;
-                if (p->gameState != *gi) {
+                if (peers_->gameState != *gi) {
                     sessionFlags.peersChanged = 1;
                 }
-                p->gameState = *gi;
-                p->timeout = 0xb4;
+                peers_->gameState = *gi;
+                peers_->timeout = 0xb4;
                 return;
             }
         } else if (empty == 0) {
-            empty = p;
+            empty = peers_;
         }
     }
     if (empty != 0) {
@@ -2532,9 +2532,9 @@ int WirelessLayer::getOtherPlayerCount() {
 }
 
 u32 WirelessLayer::takeDisconnectedMask() {
-    u32 v = disconnectedMask;
+    u32 disconnectedMask_ = disconnectedMask;
     disconnectedMask = 0;
-    return v;
+    return disconnectedMask_;
 }
 
 void WirelessLayer::end() {
@@ -2801,7 +2801,7 @@ static inline u32 Unk_count(MessageQueue& queue) {
 }
 
 void WirelessLayer::resetBuffers() {
-    OSIntrMode e = OS_DisableInterrupts();
+    OSIntrMode intrMode = OS_DisableInterrupts();
     systemSendPool.usedCount = 0;
     systemSendPool.usedMask = 0;
     port4SendPool.usedCount = 0;
@@ -2833,7 +2833,7 @@ void WirelessLayer::resetBuffers() {
         }
     }
     pendingSends = 0;
-    OS_RestoreInterrupts(e);
+    OS_RestoreInterrupts(intrMode);
 }
 
 static void downloadParentStateCallback(u16 aid, u32 state, void* arg);
@@ -2862,14 +2862,14 @@ BOOL WirelessLayer::initDownloadParent() {
 }
 
 BOOL WirelessLayer::registerDownloadFile(MBGameRegistry* reg) {
-    FSFile f;
+    FSFile fsFile;
     FSFile* file = 0;
     if (reg->romFilePathp != 0) {
-        FS_InitFile(&f);
-        if (!FS_OpenFile(&f, reg->romFilePathp)) {
+        FS_InitFile(&fsFile);
+        if (!FS_OpenFile(&fsFile, reg->romFilePathp)) {
             return FALSE;
         }
-        file = &f;
+        file = &fsFile;
     }
     BOOL ret = FALSE;
     u32 len = MB_GetSegmentLength(file);
@@ -2941,15 +2941,15 @@ inline u32 WirelessLayer::slotOf(u8 aid) {
 }
 
 void WirelessLayer::onDownloadParentState(u16 aid, u32 state, void* arg) {
-    u32 b = 1;
-    b <<= aid;
-    u16 bit = b;
+    u32 aidBits = 1;
+    aidBits <<= aid;
+    u16 bit = aidBits;
     switch (state) {
     case MB_COMM_PSTATE_CONNECTED:
         if (dlStep == 2) {
-            OSIntrMode e = OS_DisableInterrupts();
+            OSIntrMode intrMode = OS_DisableInterrupts();
             dlConnected |= bit;
-            OS_RestoreInterrupts(e);
+            OS_RestoreInterrupts(intrMode);
             u8 i;
             for (i = 1; i < 16; i++) {
                 if (aidOfPlayer[i] == 0x7f) {
@@ -2960,9 +2960,9 @@ void WirelessLayer::onDownloadParentState(u16 aid, u32 state, void* arg) {
         found:
             if (i != 0x7f) {
                 WMStartParentCallback* cb = (WMStartParentCallback*)arg;
-                u8 a = aid;
-                aidOfPlayer[i] = a;
-                playerOfAid[a] = i;
+                u8 aid_ = aid;
+                aidOfPlayer[i] = aid_;
+                playerOfAid[aid_] = i;
                 WM_CopyBssid(cb->macAddress, childMacs[i]);
                 return;
             }
@@ -2970,20 +2970,20 @@ void WirelessLayer::onDownloadParentState(u16 aid, u32 state, void* arg) {
         break;
     case MB_COMM_PSTATE_DISCONNECTED:
         if ((dlConnected & dlBootable & bit) == 0) {
-            u16 m = ~b;
-            OSIntrMode e = OS_DisableInterrupts();
-            dlConnected &= m;
-            dlRequested &= m;
-            dlWaiting &= m;
-            dlSending &= m;
-            dlSent &= m;
-            dlBootable &= m;
-            OS_RestoreInterrupts(e);
+            u16 clearMask = ~aidBits;
+            OSIntrMode intrMode = OS_DisableInterrupts();
+            dlConnected &= clearMask;
+            dlRequested &= clearMask;
+            dlWaiting &= clearMask;
+            dlSending &= clearMask;
+            dlSent &= clearMask;
+            dlBootable &= clearMask;
+            OS_RestoreInterrupts(intrMode);
             peers[aid].present = 0;
-            u8 a = aid;
-            u8 slot = playerOfAid[a];
+            u8 aid_ = aid;
+            u8 slot = playerOfAid[aid_];
             aidOfPlayer[slot] = 0x7f;
-            playerOfAid[a] = 0x7f;
+            playerOfAid[aid_] = 0x7f;
             MI_CpuFill8(childMacs[slot], 0, 6);
             return;
         }
@@ -2993,38 +2993,38 @@ void WirelessLayer::onDownloadParentState(u16 aid, u32 state, void* arg) {
             if (!MB_CommResponseRequest(aid, MB_COMM_RESPONSE_REQUEST_KICK)) {
                 MB_DisconnectChild(aid);
             }
-            u16 m = ~b;
-            OSIntrMode e = OS_DisableInterrupts();
-            dlConnected &= m;
-            dlRequested &= m;
-            dlWaiting &= m;
-            dlSending &= m;
-            dlSent &= m;
-            dlBootable &= m;
-            OS_RestoreInterrupts(e);
-            u8 a = aid;
-            u8 slot = playerOfAid[a];
+            u16 clearMask = ~aidBits;
+            OSIntrMode intrMode = OS_DisableInterrupts();
+            dlConnected &= clearMask;
+            dlRequested &= clearMask;
+            dlWaiting &= clearMask;
+            dlSending &= clearMask;
+            dlSent &= clearMask;
+            dlBootable &= clearMask;
+            OS_RestoreInterrupts(intrMode);
+            u8 aid_ = aid;
+            u8 slot = playerOfAid[aid_];
             aidOfPlayer[slot] = 0x7f;
-            playerOfAid[a] = 0x7f;
+            playerOfAid[aid_] = 0x7f;
             MI_CpuFill8(childMacs[slot], 0, 6);
             return;
         }
         dlRequested |= bit;
         if (!MB_CommResponseRequest(aid, MB_COMM_RESPONSE_REQUEST_ACCEPT)) {
-            u16 m = ~b;
-            OSIntrMode e = OS_DisableInterrupts();
-            dlConnected &= m;
-            dlRequested &= m;
-            dlWaiting &= m;
-            dlSending &= m;
-            dlSent &= m;
-            dlBootable &= m;
-            OS_RestoreInterrupts(e);
+            u16 clearMask = ~aidBits;
+            OSIntrMode intrMode = OS_DisableInterrupts();
+            dlConnected &= clearMask;
+            dlRequested &= clearMask;
+            dlWaiting &= clearMask;
+            dlSending &= clearMask;
+            dlSent &= clearMask;
+            dlBootable &= clearMask;
+            OS_RestoreInterrupts(intrMode);
             MB_DisconnectChild(aid);
-            u8 a = aid;
-            u8 slot = playerOfAid[a];
+            u8 aid_ = aid;
+            u8 slot = playerOfAid[aid_];
             aidOfPlayer[slot] = 0x7f;
-            playerOfAid[a] = 0x7f;
+            playerOfAid[aid_] = 0x7f;
             MI_CpuFill8(childMacs[slot], 0, 6);
             return;
         }
@@ -3044,27 +3044,27 @@ void WirelessLayer::onDownloadParentState(u16 aid, u32 state, void* arg) {
         dlRequested &= ~bit;
         dlWaiting |= bit;
         if (!MB_CommResponseRequest(aid, MB_COMM_RESPONSE_REQUEST_DOWNLOAD)) {
-            u16 m = ~b;
-            OSIntrMode e = OS_DisableInterrupts();
-            dlConnected &= m;
-            dlRequested &= m;
-            dlWaiting &= m;
-            dlSending &= m;
-            dlSent &= m;
-            dlBootable &= m;
-            OS_RestoreInterrupts(e);
+            u16 clearMask = ~aidBits;
+            OSIntrMode intrMode = OS_DisableInterrupts();
+            dlConnected &= clearMask;
+            dlRequested &= clearMask;
+            dlWaiting &= clearMask;
+            dlSending &= clearMask;
+            dlSent &= clearMask;
+            dlBootable &= clearMask;
+            OS_RestoreInterrupts(intrMode);
             MB_DisconnectChild(aid);
-            u8 a = aid;
-            u8 slot = playerOfAid[a];
+            u8 aid_ = aid;
+            u8 slot = playerOfAid[aid_];
             aidOfPlayer[slot] = 0x7f;
-            playerOfAid[a] = 0x7f;
+            playerOfAid[aid_] = 0x7f;
             MI_CpuFill8(childMacs[slot], 0, 6);
             return;
         }
-        OSIntrMode e = OS_DisableInterrupts();
+        OSIntrMode intrMode = OS_DisableInterrupts();
         dlWaiting &= ~bit;
         dlSending |= bit;
-        OS_RestoreInterrupts(e);
+        OS_RestoreInterrupts(intrMode);
         return;
     }
     case MB_COMM_PSTATE_SEND_COMPLETE:
@@ -3176,15 +3176,15 @@ struct FakeScanArg {
 };
 
 void WirelessLayer::onFakeScan(u32 state, void* arg) {
-    FakeScanArg* a = (FakeScanArg*)arg;
+    FakeScanArg* scanArg = (FakeScanArg*)arg;
     switch (state) {
     case 0: {
-        WMBssDesc* desc = a->unk_08;
-        u8* info = a->unk_04;
-        peers[a->unk_00].present = 1;
-        peers[a->unk_00].timeout = 0x7fffffff;
-        MI_CpuCopy8(desc, &peers[a->unk_00].bssDesc, sizeof(WMBssDesc));
-        char* dst = peers[a->unk_00].name;
+        WMBssDesc* desc = scanArg->unk_08;
+        u8* info = scanArg->unk_04;
+        peers[scanArg->unk_00].present = 1;
+        peers[scanArg->unk_00].timeout = 0x7fffffff;
+        MI_CpuCopy8(desc, &peers[scanArg->unk_00].bssDesc, sizeof(WMBssDesc));
+        char* dst = peers[scanArg->unk_00].name;
         u8 len = info[0x221];
         if (len > 11) {
             len = 11;
@@ -3194,7 +3194,7 @@ void WirelessLayer::onFakeScan(u32 state, void* arg) {
         break;
     }
     case 1:
-        peers[a->unk_00].present = 0;
+        peers[scanArg->unk_00].present = 0;
         sessionFlags.peersChanged = 1;
         break;
     case 2:

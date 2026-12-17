@@ -65,16 +65,16 @@ void TimeOfDayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLa
 }
 
 BOOL TimeOfDayMenuScreen::onItemChosen(int itemIndex) {
-    MenuState* o = menuState;
+    MenuState* menuState_ = menuState;
     switch (itemIndex) {
     case 0:
-        menuStateSetTimeOfDay(o, 0);
+        menuStateSetTimeOfDay(menuState_, 0);
         break;
     case 1:
-        menuStateSetTimeOfDay(o, 1);
+        menuStateSetTimeOfDay(menuState_, 1);
         break;
     case 2:
-        menuStateSetTimeOfDay(o, 2);
+        menuStateSetTimeOfDay(menuState_, 2);
         break;
     default:
         return FALSE;

@@ -92,9 +92,9 @@ void QuickRaceDoneScreen::updateScreen(int frames) {
 
 void QuickRaceDoneScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
-    UiFactory* m = uiFactory;
-    itemMenu_.ptr->addNode(makeTextByName(m, "QuickRaceDoneTitle", 0x80000, 0x1e000, 1, 1, 1, 0xdc000));
-    itemMenu_.ptr->addNode(makeTextByName(m, "QuickRaceDoneMsg", 0x80000, 0x3e000, 1, 1, 1, 0xdc000));
+    UiFactory* uiFactory_ = uiFactory;
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory_, "QuickRaceDoneTitle", 0x80000, 0x1e000, 1, 1, 1, 0xdc000));
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory_, "QuickRaceDoneMsg", 0x80000, 0x3e000, 1, 1, 1, 0xdc000));
 }
 
 void QuickRaceDoneScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {

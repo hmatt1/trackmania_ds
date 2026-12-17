@@ -20,12 +20,12 @@ void StateMachine::addState(GameState* obj) {
     stateMasks[obj->index] = obj->mask;
 }
 
-GameState* StateMachine::getState(int i) {
-    return states[i];
+GameState* StateMachine::getState(int index) {
+    return states[index];
 }
 
-void StateMachine::setNextState(int i) {
-    pending = states[i];
+void StateMachine::setNextState(int index) {
+    pending = states[index];
 }
 
 #include <nitro/code32.h>

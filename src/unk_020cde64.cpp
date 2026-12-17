@@ -17,9 +17,9 @@
 
 extern "C" {
 BOOL yesNoQueryAnsweredYes();
-void yesNoQuerySetTitle(const char* s);
+void yesNoQuerySetTitle(const char* text);
 void yesNoQueryShowTitle(int showTitle);
-void yesNoQuerySetMessage(const char* s);
+void yesNoQuerySetMessage(const char* text);
 void yesNoQueryShowMessage(int showMessage);
 void yesNoQuerySetEditorBackground(int editorBackground);
 }

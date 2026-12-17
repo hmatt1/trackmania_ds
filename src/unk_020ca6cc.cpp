@@ -33,12 +33,12 @@ extern UiSpriteTable* uiSpriteTable;
 extern EditorGridView* editorGrid;
 extern RaceTrackView* raceTrack;
 
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 BOOL yesNoQueryAnsweredYes();
 void editorUiSetTrackName(EditorUiView* self, char* name);
 }
@@ -93,21 +93,21 @@ struct SaveTrackScreen : SavedTrackScreen {
 
 // A text by its name (textTable's).
 inline const char* func_020cabfc_text(const char* name) {
-    TextTable* t = textTable;
-    return textTableGetText(t, textTableFindId(t, name));
+    TextTable* textTable_ = textTable;
+    return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 SaveTrackScreen::SaveTrackScreen() : SavedTrackScreen(0x71) {}
 
 void SaveTrackScreen::enter(int prevState) {
-    EditorUiView* o = editorUi;
-    SavedTracks* d = savedTracks;
-    o->saveSlot = -1;
+    EditorUiView* editorUi_ = editorUi;
+    SavedTracks* savedTracks_ = savedTracks;
+    editorUi_->saveSlot = -1;
     if (prevState == 0x74) {
         if (FileNameEntryScreen::wasNameCancelled() == 0) {
             if (chosenKind == 0) {
-                editorUiSetTrackName(o, FileNameEntryScreen::getName());
-                o->saveSlot = chosenEntry;
+                editorUiSetTrackName(editorUi_, FileNameEntryScreen::getName());
+                editorUi_->saveSlot = chosenEntry;
                 stateMachine->setNextState(0x56);
                 FileNameEntryScreen::setName("");
                 return;
@@ -115,8 +115,8 @@ void SaveTrackScreen::enter(int prevState) {
             if (chosenKind == 1) {
                 return;
             }
-            editorUiSetTrackName(o, FileNameEntryScreen::getName());
-            o->saveSlot = chosenEntry;
+            editorUiSetTrackName(editorUi_, FileNameEntryScreen::getName());
+            editorUi_->saveSlot = chosenEntry;
             stateMachine->setNextState(0x56);
             FileNameEntryScreen::setName("");
             return;
@@ -125,19 +125,19 @@ void SaveTrackScreen::enter(int prevState) {
         switch (OverwriteQueryScreen::getChoice()) {
         case 0:
             if (chosenKind == 0) {
-                d->deleteTrack(chosenEntry);
+                savedTracks_->deleteTrack(chosenEntry);
             }
             break;
         case 1:
             FileNameEntryScreen::setAllowOldName(1);
             TrackInfo rec;
-            d->getInfo(chosenEntry, &rec);
+            savedTracks_->getInfo(chosenEntry, &rec);
             FileNameEntryScreen::setName(rec.trackName);
             stateMachine->setNextState(0x74);
             return;
         }
     }
-    hasBlankSlot = d->hasFreeSlot();
+    hasBlankSlot = savedTracks_->hasFreeSlot();
     SavedTrackScreen::enter(prevState);
 }
 

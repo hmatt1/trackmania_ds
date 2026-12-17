@@ -17,7 +17,7 @@
 //   overrides that chain to it) when the front end or a race was set up (f70, f2695, f5116); unload ran from
 //   StateMachine::unloadAll / FrontEndScreen::unload only when the front end was torn down for a race (f2519, f5025).
 struct GameState {
-    GameState(u32 a, s32 b) : index(a), mask(b), loaded(0), unk_0D(0) {}
+    GameState(u32 index_, s32 mask_) : index(index_), mask(mask_), loaded(0), unk_0D(0) {}
     virtual ~GameState() {}
     virtual void load(u32 flags);     // EVIDENCE: load: see above (StateMachine::loadAll). Was vf2.
     virtual void enter(int prevState) {}    // EVIDENCE: enter: StateMachine::updateCurrent calls it with the old state. Was vf3.

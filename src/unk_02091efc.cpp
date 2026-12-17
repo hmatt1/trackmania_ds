@@ -257,7 +257,7 @@ struct GameMode {
     //   0x0209d574's 2; each constructor passes its own). Nothing reads it. Was unk_04.
     u32 index;
 
-    GameMode(u32 n) : index(n) {}
+    GameMode(u32 index_) : index(index_) {}
     virtual void enter() = 0;
     virtual void leave() = 0;
     virtual ~GameMode() {}
@@ -494,13 +494,13 @@ void InGameMode::leave() {
     carRumble = 0;
     application->releaseLayers();
     CollisionWorldHolder<CollisionWorldBase>::s_instance->removeAllShapes();
-    GraphicsManagerBase* g = graphicsManager;
-    g->setMainOnBottom(0);
-    g->releaseKeptModels();
-    g->releaseAllModels();
-    g->releaseAllAnims();
-    g->releaseAll2d();
-    g->releaseAllMaps();
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
+    graphicsManager_->setMainOnBottom(0);
+    graphicsManager_->releaseKeptModels();
+    graphicsManager_->releaseAllModels();
+    graphicsManager_->releaseAllAnims();
+    graphicsManager_->releaseAll2d();
+    graphicsManager_->releaseAllMaps();
     func_clearTable<LayerNames>();
     func_clearTable<GraphicsNames>();
     func_clearTable<AnimNames>();
@@ -509,6 +509,6 @@ void InGameMode::leave() {
         heapControl->onModeLeave();
     }
     application->setLayers(TRUE, 0, 0);
-    g->setMainOnBottom(0);
+    graphicsManager_->setMainOnBottom(0);
 }
 

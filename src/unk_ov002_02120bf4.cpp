@@ -39,7 +39,7 @@ static inline void setParticleSys(VisualParticle* self, ParticleSystem* system) 
     self->system = system;
 }
 struct ShopBlockListScreen {
-    static void setModelName(Visual3d* v, NameId<GraphicsNames> key);
+    static void setModelName(Visual3d* visual, NameId<GraphicsNames> key);
 };
 
 struct GroundParticles : ParticleSystem {
@@ -145,9 +145,9 @@ struct TrackSceneVec {
     fx32 y;
     fx32 z;
     TrackSceneVec() {}
-    TrackSceneVec(fx32 a, fx32 b, fx32 c) : x(a), y(b), z(c) {}
-    TrackSceneVec(const TrackSceneVec& o) : x(o.x), y(o.y), z(o.z) {}
-    TrackSceneVec(const VecFx32& o) : x(o.x), y(o.y), z(o.z) {}
+    TrackSceneVec(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
+    TrackSceneVec(const TrackSceneVec& other) : x(other.x), y(other.y), z(other.z) {}
+    TrackSceneVec(const VecFx32& other) : x(other.x), y(other.y), z(other.z) {}
     TrackSceneVec& operator=(const TrackSceneVec& o) {
         x = o.x;
         y = o.y;

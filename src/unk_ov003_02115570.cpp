@@ -136,13 +136,13 @@ void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Visu
 
 // EVIDENCE: takes a screen's two backgrounds off the layer. Was func_ov003_021159f8.
 void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg) {
-    RefPtr<Layer> l = application->getLayer(0);
+    RefPtr<Layer> layer = application->getLayer(0);
     if (bg->shown.ptr != 0) {
-        l->removeVisual(bg->shown);
+        layer->removeVisual(bg->shown);
     }
     bg->shown = (Visual2dMap*)0;
     if (bg->incoming.ptr != 0) {
-        l->removeVisual(bg->incoming);
+        layer->removeVisual(bg->incoming);
     }
     bg->incoming = (Visual2dMap*)0;
     bg->fadeLeft = 0;

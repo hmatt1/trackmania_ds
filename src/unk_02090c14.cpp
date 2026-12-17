@@ -93,21 +93,21 @@ UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex) {
     return &self->spriteEntries[spriteIndex];
 }
 
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 
 // EVIDENCE: makeText of the string table's text of that name. Was func_02091010.
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width) {
-    TextTable* t = textTable;
-    const char* s = textTableGetText(t, textTableFindId(t, name));
-    return makeText(self, s, x, y, font, halign, valign, width);
+    TextTable* textTable_ = textTable;
+    const char* text = textTableGetText(textTable_, textTableFindId(textTable_, name));
+    return makeText(self, text, x, y, font, halign, valign, width);
 }
 
 // EVIDENCE: a new TextNode of a string with font i. Was func_02090fa4.
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width) {
-    return new TextNode(s, x, y, getFont(self, font), halign, valign, width);
+    return new TextNode(text, x, y, getFont(self, font), halign, valign, width);
 }
 
 // EVIDENCE: a node of one sprite (resource, cell). Was func_02090f14.
@@ -131,9 +131,9 @@ MenuNode* makeSpriteNode(UiFactory* self, const Unk_H& res, int cell, const Unk_
 // EVIDENCE: a node of a UI sprite table entry (its size, cells, the select/move sounds), not selectable. Was
 //   func_02090e0c.
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos) {
-    UiSpriteEntry* e = getSpriteEntry(self, kind);
-    MenuNode* n = new MenuNode(pos.x, pos.y, (fx32)(0.5 + (double)(e->width << FX32_SHIFT)),
-                                       (fx32)(0.5 + (double)(e->height << FX32_SHIFT)), -1);
+    UiSpriteEntry* spriteEntry = getSpriteEntry(self, kind);
+    MenuNode* n = new MenuNode(pos.x, pos.y, (fx32)(0.5 + (double)(spriteEntry->width << FX32_SHIFT)),
+                                       (fx32)(0.5 + (double)(spriteEntry->height << FX32_SHIFT)), -1);
     n->selectSound = self->selectSound;
     n->moveSound = self->moveSound;
     n->unk_50 = 0;
@@ -141,13 +141,13 @@ MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos) {
     if (kind != 0) {
         NodeSprite g;
         g.offset = Unk_Vec2(0, 0);
-        g.depth = e->depth;
-        g.idleCell = e->idleCell;
-        g.selectedCell = e->selectedCell;
-        g.pressedCell = e->pressedCell;
-        g.disabledCell = e->disabledCell;
-        g.animated = e->animated;
-        g.cellsName = e->cellsName;
+        g.depth = spriteEntry->depth;
+        g.idleCell = spriteEntry->idleCell;
+        g.selectedCell = spriteEntry->selectedCell;
+        g.pressedCell = spriteEntry->pressedCell;
+        g.disabledCell = spriteEntry->disabledCell;
+        g.animated = spriteEntry->animated;
+        g.cellsName = spriteEntry->cellsName;
         n->addSprite(g);
     }
     return n;
@@ -191,9 +191,9 @@ extern "C" {
 void createNodeSpriteVisual(NodeSprite* self) {
     self->sprite = new (spritePool) Visual2dSprite(self->cellsName, uiFactory->paletteName, 0, 0, self->idleCell);
     if (self->animated != 0) {
-        Visual2dSprite* s = self->sprite;
-        s->animationName = self->cellsName;
-        s->hasAnimation = 1;
+        Visual2dSprite* sprite = self->sprite;
+        sprite->animationName = self->cellsName;
+        sprite->hasAnimation = 1;
         setOtherCell(self->sprite, self->idleCell);
     }
     self->sprite->visible = self->idleCell != 0xff;
@@ -205,26 +205,26 @@ extern "C" {
 
 // Takes the entry's cells and depth; the sprite keeps showing the cell of the same state.
 // EVIDENCE: takes a UI sprite table entry's cells, keeping the state shown. Was func_02090c38.
-void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* e) {
-    self->depth = e->depth;
-    Visual2dSprite* s = self->sprite;
-    if (s != 0) {
-        u16 cur = s->cell;
+void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry) {
+    self->depth = entry->depth;
+    Visual2dSprite* sprite = self->sprite;
+    if (sprite != 0) {
+        u16 cur = sprite->cell;
         if (self->selectedCell == cur) {
-            setCell(s, e->selectedCell);
+            setCell(sprite, entry->selectedCell);
         } else if (self->pressedCell == cur) {
-            setCell(s, e->pressedCell);
+            setCell(sprite, entry->pressedCell);
         } else if (self->disabledCell == cur) {
-            setCell(s, e->disabledCell);
+            setCell(sprite, entry->disabledCell);
         } else {
-            setCell(s, e->idleCell);
+            setCell(sprite, entry->idleCell);
         }
     }
-    self->idleCell = e->idleCell;
-    self->selectedCell = e->selectedCell;
-    self->pressedCell = e->pressedCell;
-    self->disabledCell = e->disabledCell;
-    self->animated = e->animated;
+    self->idleCell = entry->idleCell;
+    self->selectedCell = entry->selectedCell;
+    self->pressedCell = entry->pressedCell;
+    self->disabledCell = entry->disabledCell;
+    self->animated = entry->animated;
 }
 
 // EVIDENCE: sets all four cells and the sprite's to one cell. Was func_02090c14.
@@ -233,9 +233,9 @@ void setNodeSpriteCell(NodeSprite* self, u8 cell) {
     self->selectedCell = cell;
     self->pressedCell = cell;
     self->disabledCell = cell;
-    Visual2dSprite* s = self->sprite;
-    if (s != 0) {
-        setCell(s, cell);
+    Visual2dSprite* sprite = self->sprite;
+    if (sprite != 0) {
+        setCell(sprite, cell);
     }
 }
 

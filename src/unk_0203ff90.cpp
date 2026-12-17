@@ -85,10 +85,10 @@ struct AllStatesMessage {
     AllStatesMessage() : type(5) {}
 };
 
-// Sets bit i of *v to b (0 or 1).
-inline void setBit(u16* v, int i, u32 b) {
-    *v &= ~(1 << i);
-    *v |= b << i;
+// Sets bit `bit` of *mask to value (0 or 1).
+inline void setBit(u16* mask, int bit, u32 value) {
+    *mask &= ~(1 << bit);
+    *mask |= value << bit;
 }
 
 // ---- NetworkGame ----
@@ -380,18 +380,18 @@ void NetworkGame::storePlayerState(u32 playerIndex, PlayerView* player) {
     playerStates[playerIndex].flags |= (player->unk_58 & 7) << 24;
     playerStates[playerIndex].flags |= player->car->braking ? 0x8000000 : 0;
     playerStates[playerIndex].flags |= player->car->reversing ? 0x10000000 : 0;
-    u32 s = player->finishTime >> 5;
-    playerStates[playerIndex].flags |= (s & 0x10000) << 1;
-    playerStates[playerIndex].finishTimeLow = s;
-    s32 v = player->car->wheelStep;
-    if (v > 0x3ff) {
-        v = 0x3ff;
+    u32 packedFinish = player->finishTime >> 5;
+    playerStates[playerIndex].flags |= (packedFinish & 0x10000) << 1;
+    playerStates[playerIndex].finishTimeLow = packedFinish;
+    s32 wheelStep = player->car->wheelStep;
+    if (wheelStep > 0x3ff) {
+        wheelStep = 0x3ff;
     }
-    if (v < -0x3ff) {
-        v = -0x3ff;
+    if (wheelStep < -0x3ff) {
+        wheelStep = -0x3ff;
     }
-    v = (v >> 4) & 0x7f;
-    playerStates[playerIndex].flags |= v << 8;
+    wheelStep = (wheelStep >> 4) & 0x7f;
+    playerStates[playerIndex].flags |= wheelStep << 8;
     if (playerIndex == localPlayer && (paused || anyPaused)) {
         playerStates[playerIndex].flags |= 0x40000;
     }
@@ -462,50 +462,50 @@ struct EnvironmentByteShifts {
 // a local array in both functions.
 static const EnvironmentByteShifts s_shifts = {{0, 8, 16}};
 
-void NetworkGame::setupRace(BOOL a) {
+void NetworkGame::setupRace(BOOL isHost) {
     for (int i = 0; i < 4; i++) {
         points[i] = 0;
     }
     remotePlayerMask = 0;
     trackIndex = 0;
-    RaceSetup* s = raceSetup;
-    s->mode = 2;
-    s->difficulty = settings.difficulty;
-    s->trackNumber = tracks[trackIndex];
-    if (s->difficulty == 6) {
-        if (!a) {
-            s->environment = 0;
-            s->timeOfDay = 0;
+    RaceSetup* raceSetup_ = raceSetup;
+    raceSetup_->mode = 2;
+    raceSetup_->difficulty = settings.difficulty;
+    raceSetup_->trackNumber = tracks[trackIndex];
+    if (raceSetup_->difficulty == 6) {
+        if (!isHost) {
+            raceSetup_->environment = 0;
+            raceSetup_->timeOfDay = 0;
         } else {
-            SavedTracks* d = savedTracks;
-            TrackInfo r;
-            d->getInfo(tracks[trackIndex], &r);
-            s->environment = r.environment;
-            s->timeOfDay = r.timeOfDay;
+            SavedTracks* savedTracks_ = savedTracks;
+            TrackInfo info;
+            savedTracks_->getInfo(tracks[trackIndex], &info);
+            raceSetup_->environment = info.environment;
+            raceSetup_->timeOfDay = info.timeOfDay;
         }
     } else {
-        s->environment = settings.environment;
-        s->timeOfDay = 0;
+        raceSetup_->environment = settings.environment;
+        raceSetup_->timeOfDay = 0;
     }
     u32 shifts[3] = {0, 8, 16};
     for (int i = 0; i < 4; i++) {
         if (i == localPlayer) {
-            raceSetupAddPlayer(s, 0, settings.environment, (playerCars[i] >> shifts[settings.environment]) & 0xff, -1);
-        } else if (!a || (settings.playerMask & (1 << i))) {
+            raceSetupAddPlayer(raceSetup_, 0, settings.environment, (playerCars[i] >> shifts[settings.environment]) & 0xff, -1);
+        } else if (!isHost || (settings.playerMask & (1 << i))) {
             u32 bit = 1 << i;
             if (settings.playerMask & bit) {
-                raceSetupAddPlayer(s, 2, settings.environment, (playerCars[i] >> shifts[settings.environment]) & 0xff, -1);
+                raceSetupAddPlayer(raceSetup_, 2, settings.environment, (playerCars[i] >> shifts[settings.environment]) & 0xff, -1);
                 remotePlayerMask |= bit;
             }
         }
     }
-    u16 m = settings.playerMask;
-    racePlayerMask = m;
-    lastPlayerMask = m;
-    playerMask = m;
+    u16 mask = settings.playerMask;
+    racePlayerMask = mask;
+    lastPlayerMask = mask;
+    playerMask = mask;
     if (downloadPlay != 0) {
         stateMachine->setNextState(0x3d);
-    } else if (s->difficulty == 6) {
+    } else if (raceSetup_->difficulty == 6) {
         stateMachine->setNextState(0x3e);
     } else {
         switchMode(1, 0x27, 1);
@@ -513,31 +513,31 @@ void NetworkGame::setupRace(BOOL a) {
 }
 
 void NetworkGame::setupPlayerCars() {
-    RaceSetup* s = raceSetup;
-    if (s->difficulty == 6) {
+    RaceSetup* raceSetup_ = raceSetup;
+    if (raceSetup_->difficulty == 6) {
         TrackInfo r;
         if (localPlayer == 0 || inNetworkGame == 0) {
             savedTracks->getInfo(tracks[trackIndex], &r);
         } else {
             savedTracks->parseInfo(networkGame->trackData, &r);
         }
-        s->environment = r.environment;
-        s->timeOfDay = r.timeOfDay;
+        raceSetup_->environment = r.environment;
+        raceSetup_->timeOfDay = r.timeOfDay;
     } else {
-        s32 v = s->timeOfDay;
+        s32 v = raceSetup_->timeOfDay;
         if (v >= 3) {
             v = 0;
         }
-        s->timeOfDay = v;
+        raceSetup_->timeOfDay = v;
     }
-    for (u32 i = 0; i < s->playersSize; i++) {
+    for (u32 i = 0; i < raceSetup_->playersSize; i++) {
         u32 v = i;
         if (inNetworkGame) {
             EnvironmentByteShifts sh = s_shifts;
             u32* shifts = sh.v;
-            v = (playerCars[i] >> shifts[s->environment]) & 0xff;
+            v = (playerCars[i] >> shifts[raceSetup_->environment]) & 0xff;
         }
-        raceSetupSetPlayerCar(s, i, s->environment, v);
+        raceSetupSetPlayerCar(raceSetup_, i, raceSetup_->environment, v);
     }
 }
 
@@ -567,10 +567,10 @@ void NetworkGame::checkPlayersLeft() {
 
 BOOL NetworkGame::onSyncPlayerState(void* message, u32 from) {
     PlayerStateMessage* msg = (PlayerStateMessage*)message;
-    PlayerView* p = playerManager->players[from];
+    PlayerView* player = playerManager->players[from];
     u32 bit = 1 << from;
     if (bit & remotePlayerMask) {
-        networkPlayerReceiveState(p, &msg->state);
+        networkPlayerReceiveState(player, &msg->state);
         playerStates[from] = msg->state;
         updatedMask |= bit;
     }
@@ -631,9 +631,9 @@ BOOL NetworkGame::getPointsWinner(s32* out) {
     s32 max;
     s32 best;
     s32 limit;
-    NetworkGameSettings* s = &settings;
+    NetworkGameSettings* settings_ = &settings;
     BOOL ok = TRUE;
-    if (s->mode != 0 && s->mode != 2) {
+    if (settings_->mode != 0 && settings_->mode != 2) {
         ok = FALSE;
     }
     if (!ok) {
@@ -641,20 +641,20 @@ BOOL NetworkGame::getPointsWinner(s32* out) {
     }
     max = 0;
     best = -2;
-    limit = s->limit * 10;
+    limit = settings_->limit * 10;
     for (int i = 0; i < 4; i++) {
-        s32 v = points[i];
-        if (v >= limit) {
+        s32 point = points[i];
+        if (point >= limit) {
             if (best > -2) {
-                if (v > max) {
+                if (point > max) {
                     best = i;
-                    max = v;
-                } else if (max == v) {
+                    max = point;
+                } else if (max == point) {
                     best = -1;
                 }
             } else {
                 best = i;
-                max = v;
+                max = point;
             }
         }
     }

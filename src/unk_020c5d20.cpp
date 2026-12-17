@@ -76,28 +76,28 @@ void LoadChallengeScreen::enter(int prevState) {
     } else {
         validatedOnly = 0;
     }
-    MenuState* o = menuState;
-    RaceSetup* t = raceSetup;
-    if (!menuStateGetMainMenuItem(o)) {
-        menuStateSetMainMenuItem(o, 1);
-        menuStateSetRaceMode(o, t->mode);
-        menuStateSetEnvironment(o, t->environment);
-        menuStateSetDifficulty(o, 6);
+    MenuState* menuState_ = menuState;
+    RaceSetup* raceSetup_ = raceSetup;
+    if (!menuStateGetMainMenuItem(menuState_)) {
+        menuStateSetMainMenuItem(menuState_, 1);
+        menuStateSetRaceMode(menuState_, raceSetup_->mode);
+        menuStateSetEnvironment(menuState_, raceSetup_->environment);
+        menuStateSetDifficulty(menuState_, 6);
         validatedOnly = 1;
     }
     int i;
-    SavedTracks* s = savedTracks;
+    SavedTracks* savedTracks_ = savedTracks;
     BOOL found = FALSE;
     if (validatedOnly != 0) {
-        for (i = 0; i < s->savedCount(); i++) {
+        for (i = 0; i < savedTracks_->savedCount(); i++) {
             TrackInfo rec;
-            s->getInfo(i, &rec);
+            savedTracks_->getInfo(i, &rec);
             if (rec.isValidated()) {
                 found = TRUE;
                 break;
             }
         }
-    } else if (s->savedCount() != 0) {
+    } else if (savedTracks_->savedCount() != 0) {
         found = TRUE;
     } else {
         found = FALSE;
@@ -130,11 +130,11 @@ BOOL LoadChallengeScreen::onItemChosen(int itemIndex) {
     raceSetup->trackNumber = it->entryIndex;
     TrackInfo rec;
     savedTracks->getInfo(it->entryIndex, &rec);
-    MenuState* o = menuState;
-    menuStateSetDifficulty(o, 6);
-    menuStateSetEnvironment(o, rec.environment);
-    menuStateSetTimeOfDay(o, rec.timeOfDay);
-    menuStateSetTrack(o, it->entryIndex);
+    MenuState* menuState_ = menuState;
+    menuStateSetDifficulty(menuState_, 6);
+    menuStateSetEnvironment(menuState_, rec.environment);
+    menuStateSetTimeOfDay(menuState_, rec.timeOfDay);
+    menuStateSetTrack(menuState_, it->entryIndex);
     return TRUE;
 }
 

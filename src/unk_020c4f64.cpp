@@ -29,14 +29,14 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
                             fx32 width);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(TextNode* p);
-MenuNode* makeSubtitle(UiSpriteTable* self, const char* s);
+Unk_Ptr<MenuNode> toNodePtr(TextNode* text);
+MenuNode* makeSubtitle(UiSpriteTable* self, const char* text);
 void updateRace(RaceTrack* p);
 
 void getGhostFinishTimes(s32* bronze, s32* silver, s32* gold);
 void getTrackNameAndAuthor(char* name, u32 nameSize, char* author, u32 authorSize);
 void raceHudSetGhostChoice(RaceHud* self, u32 ghostChoice);
-void raceHudSetMenuOpen(RaceHud* race, int open, int b, int c);
+void raceHudSetMenuOpen(RaceHud* race, int open, int hideNow, int showTop);
 void raceHudShowTop(RaceHud* self);
 void raceHudShowBottom(RaceHud* self);
 void raceHudHideTop(RaceHud* race);
@@ -69,9 +69,9 @@ GhostSelectScreen::GhostSelectScreen() : MenuScreen(0x58), chosenGhost(0) {}
 
 void GhostSelectScreen::enter(int prevState) {
     MenuScreen::enter(prevState);
-    RaceHud* p = raceHud;
-    raceHudHideTop(p);
-    raceHudHideBottom(p);
+    RaceHud* raceHud_ = raceHud;
+    raceHudHideTop(raceHud_);
+    raceHudHideBottom(raceHud_);
     raceHudSetMenuOpen(raceHud, 1, 0, 1);
     PlayerManager* players;
     for (s32 i = 0; i < (s32)(players = playerManager)->players.size(); i++) {
@@ -99,15 +99,15 @@ void GhostSelectScreen::leave(int nextState) {
     }
     for (s32 i = 0; i < 4; i++) {
         if (i < playerManager->ghostCount) {
-            PlayerView* e = playerManagerGetGhost(playerManager, i);
-            e->setActive((mask & (1 << i)) ? 1 : 0);
+            PlayerView* ghost = playerManagerGetGhost(playerManager, i);
+            ghost->setActive((mask & (1 << i)) ? 1 : 0);
         }
     }
     raceHudSetGhostChoice(raceHud, selected);
     raceHudSetMenuOpen(raceHud, 0, 0, 1);
-    RaceHud* p = raceHud;
-    raceHudShowTop(p);
-    raceHudShowBottom(p);
+    RaceHud* raceHud_ = raceHud;
+    raceHudShowTop(raceHud_);
+    raceHudShowBottom(raceHud_);
     raceTrackResetWithHud(raceTrack);
     chosenGhost = selected;
     MenuScreen::leave(nextState);
@@ -131,13 +131,13 @@ void GhostSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMe
 
 // REVISIT: a stand-in for whatever zeroed the bronze time between reading the arguments and the call (the ROM stores
 // the 0 there); inlined, it gives that order. The real form is not known.
-inline void func_020c5174_inline(SaveTables* m, RaceSetup* s, s32* out) {
-    SaveTable* e = m->tables[m->profile * 3 + 2].table;
-    s32 a = s->environment;
-    s32 b = s->difficulty;
-    s32 c = s->trackNumber;
+inline void func_020c5174_inline(SaveTables* tables, RaceSetup* setup, s32* out) {
+    SaveTable* e = tables->tables[tables->profile * 3 + 2].table;
+    s32 environment = setup->environment;
+    s32 difficulty = setup->difficulty;
+    s32 trackNumber = setup->trackNumber;
     *out = 0;
-    ((ProfileProgress*)e)->getRaceBestTime(a, b, c);
+    ((ProfileProgress*)e)->getRaceBestTime(environment, difficulty, trackNumber);
 }
 
 void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {

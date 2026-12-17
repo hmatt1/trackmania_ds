@@ -132,9 +132,9 @@ struct TrackPieceVec {
     fx32 y;
     fx32 z;
     TrackPieceVec() {}
-    TrackPieceVec(fx32 a, fx32 b, fx32 c) : x(a), y(b), z(c) {}
-    TrackPieceVec(const VecFx32& v) : x(v.x), y(v.y), z(v.z) {}
-    TrackPieceVec(const TrackPieceVec& v) : x(v.x), y(v.y), z(v.z) {}
+    TrackPieceVec(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
+    TrackPieceVec(const VecFx32& other) : x(other.x), y(other.y), z(other.z) {}
+    TrackPieceVec(const TrackPieceVec& other) : x(other.x), y(other.y), z(other.z) {}
     TrackPieceVec operator+(const TrackPieceVec& o) const {
         return TrackPieceVec(x + o.x, y + o.y, z + o.z);
     }
@@ -310,7 +310,7 @@ struct TrackPiece {
     const TrackPieceVec& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
 
     TrackPiece(u32 id, VecFx32* pos, int rot);
-    TrackPiece(const TrackPiece& o);
+    TrackPiece(const TrackPiece& other);
     ~TrackPiece();
 };
 
@@ -355,17 +355,17 @@ TrackPiece::TrackPiece(u32 id, VecFx32* pos, int rot)
     trackPieceUpdateMarkers(this);
 }
 
-TrackPiece::TrackPiece(const TrackPiece& o)
-    : id(o.id),
-      shapeId(o.shapeId),
+TrackPiece::TrackPiece(const TrackPiece& other)
+    : id(other.id),
+      shapeId(other.shapeId),
       dupIndex(0),
       checkpointNumber(0xff),
-      position(o.getPosition()),
-      size(o.size),
-      cull(o.cull),
-      rotation(o.rotation),
+      position(other.getPosition()),
+      size(other.size),
+      cull(other.cull),
+      rotation(other.rotation),
       collisionEnabled(0),
-      raised(o.raised),
+      raised(other.raised),
       fixed(0),
       hasLowModel(0),
       fullEnvCost(0),
@@ -599,8 +599,8 @@ extern "C" void trackPieceUpdateCentre(TrackPiece* self) {
     self->size = (shape->sx > shape->sz)
         ? (fx32)((double)(shape->sx << 12) + 0.5)
         : (fx32)((double)(shape->sz << 12) + 0.5);
-    RaceSetup* s = raceSetup;
-    if ((self->id == 106 || self->id == 101) && s->environment == 1 && s->difficulty == 0 && s->trackNumber == 1) {
+    RaceSetup* raceSetup_ = raceSetup;
+    if ((self->id == 106 || self->id == 101) && raceSetup_->environment == 1 && raceSetup_->difficulty == 0 && raceSetup_->trackNumber == 1) {
         self->size = FX32_CONST(10);
     }
 }
@@ -840,8 +840,8 @@ extern "C" void trackPieceUpdatePillars(TrackPiece* self, VecFx32* oldPos, BOOL 
 extern "C" void trackPieceCreatePillars(TrackPiece* self) {
     TrackPieceInfoView* entry = trackPieceCatalog->getPiece(self->id);
     s32 base = 0;
-    u8 h = self->gridPos.y;
-    if (h > 15 || h == 0) {
+    u8 gridY = self->gridPos.y;
+    if (gridY > 15 || gridY == 0) {
         return;
     }
     if (self->id == 45 && raceSetup->environment == 2) {
@@ -849,7 +849,7 @@ extern "C" void trackPieceCreatePillars(TrackPiece* self) {
         pos.x = self->position.x;
         pos.y = self->position.y;
         pos.z = self->position.z;
-        for (int y = h; y >= 0; y--) {
+        for (int y = gridY; y >= 0; y--) {
             pos.y = (fx32)((double)(y * 0x8000) + 0.5);
             TrackPiece* found;
             s32 mode = raceSetup->mode;
@@ -867,15 +867,15 @@ extern "C" void trackPieceCreatePillars(TrackPiece* self) {
                 if (found->position.y + 0x8000 >= self->position.y) {
                     return;
                 }
-                s32 diff = h - y;
+                s32 diff = gridY - y;
                 if (diff == 1) {
                     return;
                 }
-                h = diff - 1;
+                gridY = diff - 1;
                 base = y + 1;
                 if (y == 1) {
                     base--;
-                    h++;
+                    gridY++;
                 }
                 break;
             }
@@ -883,7 +883,7 @@ extern "C" void trackPieceCreatePillars(TrackPiece* self) {
     }
     u8 idx = 0;
     for (u8 i = 0; i < 4; i++) {
-        if (h & 1) {
+        if (gridY & 1) {
             VecFx32 pos;
             pos.x = self->position.x;
             pos.y = self->position.y;
@@ -893,7 +893,7 @@ extern "C" void trackPieceCreatePillars(TrackPiece* self) {
             idx++;
             base += s_unk_0212b64c[i];
         }
-        h >>= 1;
+        gridY >>= 1;
     }
 }
 

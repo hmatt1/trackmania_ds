@@ -72,7 +72,7 @@ struct LanguageSelectScreen : FrontEndScreen {
     // REVISIT: a slot of this class's own (FrontEndScreen has 15); what it is is not known.
     virtual BOOL vf15() { return FALSE; }
 
-    BOOL applyLanguage(int i);
+    BOOL applyLanguage(int language);
     void showLanguage();
     s32 currentLanguageIndex();
 };
@@ -155,19 +155,19 @@ void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
 
 void LanguageSelectScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    Unk_Ptr<Menu> b = getItemMenu();
+    Unk_Ptr<Menu> itemMenu = getItemMenu();
     if (padDisabledFrames != 0 && --padDisabledFrames == 0) {
-        b->setPadEnabled(1);
+        itemMenu->setPadEnabled(1);
     }
     s32 old = language;
-    s32 id = Unk_ov003_0210435c_id(b.ptr);
+    s32 id = Unk_ov003_0210435c_id(itemMenu.ptr);
     if (id >= 0 && id < 5) {
         language = id;
     }
     if (language != old) {
         showLanguage();
     }
-    switch (b->update()) {
+    switch (itemMenu->update()) {
     case 1000:
         applyLanguage(language);
         goTo(prevScreen, 2, textTable->language != textTable->loadedLanguage, 0, 1);
@@ -212,12 +212,12 @@ const char* LanguageSelectScreen::bottomScreenBackground() {
     return "FrontEnd/Screen/LanguageSelectBottomBG";
 }
 
-// Sets the language for the screen's index i (the texts' and the current profile's).
+// Sets the language for the screen's index language (the texts' and the current profile's).
 // EVIDENCE: maps the screen's index to a language and sets it (textTableSetLanguage); key 1000 calls it. Was
 //   func_021043cc.
-BOOL LanguageSelectScreen::applyLanguage(int i) {
+BOOL LanguageSelectScreen::applyLanguage(int language) {
     s32 lang;
-    switch (i) {
+    switch (language) {
     case 0:
         if (application->getRegion() == 1) {
             lang = 1;
@@ -242,9 +242,9 @@ BOOL LanguageSelectScreen::applyLanguage(int i) {
         break;
     }
     textTableSetLanguage(textTable, lang);
-    SaveTables* q = saveTables;
-    if (q->unk_01 != 0) {
-        profileSetLanguage((Profile*)q->tables[q->profile * 3].table, lang);
+    SaveTables* saveTables_ = saveTables;
+    if (saveTables_->unk_01 != 0) {
+        profileSetLanguage((Profile*)saveTables_->tables[saveTables_->profile * 3].table, lang);
     }
     return TRUE;
 }
@@ -256,9 +256,9 @@ BOOL LanguageSelectScreen::applyLanguage(int i) {
 //   Was func_02104364.
 s32 LanguageSelectScreen::currentLanguageIndex() {
     s32 lang = -1;
-    SaveTables* q = saveTables;
-    if (q->unk_01 != 0) {
-        lang = ((Profile*)q->tables[q->profile * 3].table)->language;
+    SaveTables* saveTables_ = saveTables;
+    if (saveTables_->unk_01 != 0) {
+        lang = ((Profile*)saveTables_->tables[saveTables_->profile * 3].table)->language;
     }
     if (lang < 0) {
         lang = textTable->language;

@@ -92,7 +92,7 @@ s32 menuStateGetTries(MenuState* self) { return self->tries; }
 s32 menuStateGetTrackCount(MenuState* self) { return self->trackCount; }
 void menuStateSetTrackCount(MenuState* self, s32 trackCount) { self->trackCount = trackCount; }
 s32 menuStateGetListTrack(MenuState* self, int trackIndex) { return self->tracks[trackIndex]; }
-void menuStateSetListTrack(MenuState* self, int trackIndex, s32 v) { self->tracks[trackIndex] = v; }
+void menuStateSetListTrack(MenuState* self, int trackIndex, s32 track) { self->tracks[trackIndex] = track; }
 void menuStateSetPlayerCount(MenuState* self, s32 playerCount) { self->playerCount = playerCount; }
 s32 menuStateGetPlayerCount(MenuState* self) { return self->playerCount; }
 void menuStateSetTimeOfDay(MenuState* self, s32 timeOfDay) { self->timeOfDay = timeOfDay; }

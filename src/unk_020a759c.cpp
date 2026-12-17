@@ -180,8 +180,8 @@ void carRumbleDisable(CarRumble* self) {
 // EVIDENCE: clears disabled when the profile's rumble option is on; RaceState calls it at the start. Was
 //   func_020a759c.
 void carRumbleApplyOption(CarRumble* self) {
-    SaveTables* t = saveTables;
-    if (((ProfileView*)t->tables[t->profile * 3].table)->rumble != 0) {
+    SaveTables* saveTables_ = saveTables;
+    if (((ProfileView*)saveTables_->tables[saveTables_->profile * 3].table)->rumble != 0) {
         self->disabled = 0;
     }
 }

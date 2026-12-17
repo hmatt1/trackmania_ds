@@ -44,7 +44,7 @@ struct RaceTrack {
 
 // src/unk_0209d598.cpp.
 struct RecordingManager {
-    void startRecordingIn(int a, int size);
+    void startRecordingIn(int buffer, int size);
 };
 
 extern "C" {
@@ -52,7 +52,7 @@ extern RecordingManager* recordingManager;
 extern RaceTrack* raceTrack;
 extern void* cameraManager;
 
-void updateRace(RaceTrack* self, int arg);
+void updateRace(RaceTrack* self, int frames);
 void raceHudHideBottom(RaceHud* self);
 void raceHudShowBottom(RaceHud* self);
 void raceTrackResetWithHud(RaceTrack* self);
@@ -69,7 +69,7 @@ struct Unk_ov002_0210a260_Vec3 {
     s32 x;
     s32 y;
     s32 z;
-    Unk_ov002_0210a260_Vec3(s32 a, s32 b, s32 c) : x(a), y(b), z(c) {}
+    Unk_ov002_0210a260_Vec3(s32 x_, s32 y_, s32 z_) : x(x_), y(y_), z(z_) {}
 };
 
 static Unk_ov002_0210a260_Vec3 data_ov002_0212e4f4(-0x265, 0, -0x199);
@@ -137,9 +137,9 @@ void RaceModeRace::update(int frames) {
     RaceTrack* track = raceTrack;
     updateRace(track, frames);
     if (track->replayMode == 1) {
-        PlayerView* e = playerManagerGetGhost(playerManager, 3);
-        if (e->recording->atEnd) {
-            e->reset();
+        PlayerView* ghost = playerManagerGetGhost(playerManager, 3);
+        if (ghost->recording->atEnd) {
+            ghost->reset();
             raceTrackResetWithHud(track);
             playerManagerStartAll(playerManager);
         }
@@ -165,11 +165,11 @@ void RaceModeRace::update(int frames) {
         updateCountdown();
     }
     if (finished) {
-        PlayerView* e = playerManagerGetLocalPlayer(playerManager);
+        PlayerView* local = playerManagerGetLocalPlayer(playerManager);
         RaceHud* race = raceHud;
         if (!finishHandled) {
-            e->vf6();
-            e->setFinishTime(race->raceTime);
+            local->vf6();
+            local->setFinishTime(race->raceTime);
             finishHandled = 1;
             void* camera = cameraManager;
             cameraManagerSetSwitchEnabled(camera, 0);

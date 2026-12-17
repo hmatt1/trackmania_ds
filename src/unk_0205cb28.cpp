@@ -13,11 +13,11 @@ XmlNode::~XmlNode() {
     if (parent != 0) {
         parent->removeChild(this);
     }
-    XmlNode* c = firstChild;
-    while (c != 0) {
-        XmlNode* next = c->next;
-        delete c;
-        c = next;
+    XmlNode* firstChild_ = firstChild;
+    while (firstChild_ != 0) {
+        XmlNode* next = firstChild_->next;
+        delete firstChild_;
+        firstChild_ = next;
     }
 }
 
@@ -29,8 +29,8 @@ BOOL XmlNode::insertChild(XmlNode* child, XmlNode* after) {
         child->parent->removeChild(child);
     }
     child->parent = this;
-    XmlNode* p = firstChild;
-    if (p == 0) {
+    XmlNode* firstChild_ = firstChild;
+    if (firstChild_ == 0) {
         firstChild = child;
         lastChild = child;
         return TRUE;
@@ -39,11 +39,11 @@ BOOL XmlNode::insertChild(XmlNode* child, XmlNode* after) {
         lastChild->next = child;
         lastChild = child;
     } else {
-        for (; p != 0; p = p->next) {
-            if (p == after) {
-                child->next = p->next;
-                p->next = child;
-                if (p == lastChild) {
+        for (; firstChild_ != 0; firstChild_ = firstChild_->next) {
+            if (firstChild_ == after) {
+                child->next = firstChild_->next;
+                firstChild_->next = child;
+                if (firstChild_ == lastChild) {
                     lastChild = child;
                 }
                 return TRUE;
@@ -61,8 +61,8 @@ BOOL XmlNode::removeChild(XmlNode* child) {
     }
     XmlNode* prev = 0;
     BOOL found = FALSE;
-    for (XmlNode* p = firstChild; p != 0; p = p->next) {
-        if (p == child) {
+    for (XmlNode* firstChild_ = firstChild; firstChild_ != 0; firstChild_ = firstChild_->next) {
+        if (firstChild_ == child) {
             if (prev != 0) {
                 prev->next = child->next;
             } else {
@@ -76,7 +76,7 @@ BOOL XmlNode::removeChild(XmlNode* child) {
             found = TRUE;
             break;
         }
-        prev = p;
+        prev = firstChild_;
     }
     return found;
 }

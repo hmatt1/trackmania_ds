@@ -74,25 +74,25 @@ BOOL ScriptFile::load(const char* name) {
             }
         }
     }
-    FileStream* f = fileSystem->open(path, 1);
-    if (f != 0) {
-        if (f->isOpen()) {
-            fileSize = f->getSize();
+    FileStream* stream = fileSystem->open(path, 1);
+    if (stream != 0) {
+        if (stream->isOpen()) {
+            fileSize = stream->getSize();
             fileData = new char[fileSize + 1];
             if (fileData != 0) {
                 s32 size = fileSize;
-                if (size == f->read(fileData, size)) {
+                if (size == stream->read(fileData, size)) {
                     if (!(fileData[0] == LUA_SIGNATURE[0] && fileData[1] == LUA_SIGNATURE[1] &&
                           fileData[2] == LUA_SIGNATURE[2] && fileData[3] == LUA_SIGNATURE[3])) {
                         fileData[size] = 0;
                         fileSize++;
                     }
-                    delete f;
+                    delete stream;
                     return TRUE;
                 }
             }
         }
-        delete f;
+        delete stream;
     }
     fileSize = 0;
     return FALSE;

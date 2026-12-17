@@ -50,19 +50,19 @@ void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const Ve
 const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
 void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 skin);
 s32 profileGetCarSkin(Profile* self, u32 carSkinIndex);
-u8 isSkinLocked(Progression* self, s32 a, s32 b);
+u8 isSkinLocked(Progression* self, s32 car, s32 skin);
 TextNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeLButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 // backgroundFader's functions (overlay 3, ARM)
 void removeBackgrounds(BackgroundFader* self, BackgroundFaderScreen* bg);
@@ -127,8 +127,8 @@ const char* vehicleSelectCellName = "FE/Cell/FrontEnd";
 // The record of the current profile (as src/unk_020b536c.cpp reads it).
 // Read through a cast, as there; the entry holds Profile (src/unk_02042600.h: SaveTables::tables[profile * 3]).
 static inline Profile* Unk_ov003_0210f504_rec() {
-    SaveTables* t = saveTables;
-    return (Profile*)t->tables[t->profile * 3].table;
+    SaveTables* saveTables_ = saveTables;
+    return (Profile*)saveTables_->tables[saveTables_->profile * 3].table;
 }
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as in src/unk_020cf7e8.cpp.
@@ -145,16 +145,16 @@ static inline int Unk_ov003_0210f504_idx(fx32 rad) {
 }
 
 // REVISIT: as src/unk_020cf7e8.cpp's helpers (their locals come after the caller's on the stack).
-static inline void Unk_ov003_0210f504_setDir(VecFx32* v, fx32 x, fx32 y, fx32 z) {
-    v->x = x;
-    v->y = y;
-    v->z = z;
-    if (v->x == 0 && v->y == 0 && v->z == 0) {
-        v->x = 0;
-        v->y = 0;
-        v->z = FX32_ONE;
+static inline void Unk_ov003_0210f504_setDir(VecFx32* dir, fx32 x, fx32 y, fx32 z) {
+    dir->x = x;
+    dir->y = y;
+    dir->z = z;
+    if (dir->x == 0 && dir->y == 0 && dir->z == 0) {
+        dir->x = 0;
+        dir->y = 0;
+        dir->z = FX32_ONE;
     } else {
-        VEC_Normalize(v, v);
+        VEC_Normalize(dir, dir);
     }
 }
 
@@ -202,17 +202,17 @@ void VehicleSelectScreen::enter(int prevState) {
                         NameId<MapNames>("FrontEnd/screen/VehicleSelectBackGround"), 2);
     showBackground(backgroundFader, &backgroundFader->screens[1],
                         NameId<MapNames>("FrontEnd/screen/VehicleSelectTopBG"), 6);
-    UiSpriteTable* p = uiSpriteTable;
+    UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     RefPtr<Layer> layer = application->getLayer(0);
     buttonMenu = new Menu(layer, 0);
     titleMenu = new Menu(layer, 1);
     Unk_Ptr<TextNode> title = makeFittedTextByName(uiSpriteTable, "VehicleEditorMenuTitle");
     title->setPos(0xf7000, 0x34000);
     titleMenu->addNode(toNodePtr(title.ptr));
-    buttonMenu->addNode(makeAButton(p, 0x17));
-    buttonMenu->addNode(makeBButton(p, 0x19));
-    buttonMenu->addNode(makeLButton(p, 0x1a));
-    buttonMenu->addNode(makeRButton(p, 0x1b));
+    buttonMenu->addNode(makeAButton(uiSpriteTable_, 0x17));
+    buttonMenu->addNode(makeBButton(uiSpriteTable_, 0x19));
+    buttonMenu->addNode(makeLButton(uiSpriteTable_, 0x1a));
+    buttonMenu->addNode(makeRButton(uiSpriteTable_, 0x1b));
     Unk_Ptr<MenuNode> left = makeButton(uiFactory, 0x15, 0x3f0, 0x20, vehicleSelectLeftArrowPos);
     left->unk_50 = 0;
     buttonMenu->addNode(left);
@@ -258,7 +258,7 @@ void VehicleSelectScreen::leave(int nextState) {
 
 void VehicleSelectScreen::update(int frames) {
     CarViewerScreen::update(frames);
-    Progression* s = progression;
+    Progression* progression_ = progression;
     if (!leaving) {
         if (!brightnessFade->fading) {
             waitForFade = 0;
@@ -281,7 +281,7 @@ void VehicleSelectScreen::update(int frames) {
                         if (--skin < 0) {
                             skin = 15;
                         }
-                    } while (isSkinLocked(s, car, skin));
+                    } while (isSkinLocked(progression_, car, skin));
                     changed = skin != old;
                     profileSetCarSkin(Unk_ov003_0210f504_rec(), car, skin);
                 }
@@ -298,7 +298,7 @@ void VehicleSelectScreen::update(int frames) {
                         if (++skin >= 16) {
                             skin = 0;
                         }
-                    } while (isSkinLocked(s, car, skin));
+                    } while (isSkinLocked(progression_, car, skin));
                     changed = skin != old;
                     profileSetCarSkin(Unk_ov003_0210f504_rec(), car, skin);
                 }
@@ -372,8 +372,8 @@ void VehicleSelectScreen::updateCarView() {
     eye.y = 0;
     eye.z = 0;
     MtxFx43 m;
-    fx32 a = cameraAngle;
-    MTX_RotY43(&m, FX_SinIdx(Unk_ov003_0210f504_idx(a)), FX_CosIdx(Unk_ov003_0210f504_idx(a)));
+    fx32 cameraAngle_ = cameraAngle;
+    MTX_RotY43(&m, FX_SinIdx(Unk_ov003_0210f504_idx(cameraAngle_)), FX_CosIdx(Unk_ov003_0210f504_idx(cameraAngle_)));
     MTX_MultVec43(&eye, &m, &eye);
     // REVISIT: a copy of the vector onto itself is in the ROM here (an inline function returning it?).
     eye = eye;
@@ -391,17 +391,17 @@ void VehicleSelectScreen::updateCarView() {
     if (cameraAngle < 0) {
         cameraAngle += 0x6488;
     }
-    fx32 h = cameraHeight;
-    cameraHeight = h + FX_MulInline(targetHeight - h, 0xf33);
-    GraphicsManagerBase* g = graphicsManager;
+    fx32 cameraHeight_ = cameraHeight;
+    cameraHeight = cameraHeight_ + FX_MulInline(targetHeight - cameraHeight_, 0xf33);
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
     VecFx32 f;
     Unk_ov003_0210f504_setDir(&f, cam->matrix._20, 0, cam->matrix._22);
     VecFx32 d0;
     Unk_ov003_0210f504_setDir(&d0, f.x, -0x1665, f.z);
-    Unk_ov003_0210f504_setLight(g, 0, &d0, 0xfd7, 0xfae, 0xfae, 0x1000);
+    Unk_ov003_0210f504_setLight(graphicsManager_, 0, &d0, 0xfd7, 0xfae, 0xfae, 0x1000);
     VecFx32 s;
     Unk_ov003_0210f504_setDir(&s, cam->matrix._20, 0, cam->matrix._22);
     VecFx32 d1;
     Unk_ov003_0210f504_setDir(&d1, s.z, -0x2ccc, s.x);
-    Unk_ov003_0210f504_setLight(g, 1, &d1, 0x59a, 0x59a, 0x59a, 0x59a);
+    Unk_ov003_0210f504_setLight(graphicsManager_, 1, &d1, 0x59a, 0x59a, 0x59a, 0x59a);
 }

@@ -34,10 +34,10 @@ struct FxVec3 : VecFx32 {
         y = y_;
         z = z_;
     }
-    FxVec3(const VecFx32& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
+    FxVec3(const VecFx32& other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
     }
     FxVec3& operator+=(const FxVec3& o) {
         x += o.x;

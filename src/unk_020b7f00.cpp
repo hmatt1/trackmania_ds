@@ -17,12 +17,12 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 // The race object's two layers (unk_6F4, unk_6F8), out of line in 0x020b1070..0x020b5208.
 Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* race);
 Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* race);
@@ -144,14 +144,14 @@ void RetriesPanel::blinkBest(s32 bestBlinkFrames_) {
     bestBlinkFrames = bestBlinkFrames_;
 }
 
-void RetriesPanel::setTarget(s32 v) {
-    target = v;
+void RetriesPanel::setTarget(s32 target_) {
+    target = target_;
     if (targetText.ptr != 0) {
-        if (v == 0xff) {
+        if (target_ == 0xff) {
             targetText->setText("--");
         } else {
             char buf[5];
-            snprintf(buf, sizeof(buf), "%d", v);
+            snprintf(buf, sizeof(buf), "%d", target_);
             targetText->setText(buf);
         }
     }

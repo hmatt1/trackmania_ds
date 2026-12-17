@@ -24,7 +24,7 @@ struct ObjectPool {
     u32 heapBlocks;  // EVIDENCE: the blocks taken from operator new instead (another size, or the chunk used up). Was unk_24.
     u32 blockSize;  // EVIDENCE: poolAlloc's block size (b); poolFree's test whether a block is in the chunk. Was unk_28.
 
-    ObjectPool(u32 n, const char* name) : chunkBlocks(n), name(name), usedBlocks(0), heapBlocks(0), blockSize(0) {}
+    ObjectPool(u32 chunkBlocks_, const char* name) : chunkBlocks(chunkBlocks_), name(name), usedBlocks(0), heapBlocks(0), blockSize(0) {}
 };
 
 extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 blockSize);

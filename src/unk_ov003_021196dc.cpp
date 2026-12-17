@@ -62,7 +62,7 @@ extern MenuState* menuState;
 extern BackgroundFader* backgroundFader;
 
 TextNode* makeSubtitleByName(UiSpriteTable* self, const char* name);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -145,7 +145,7 @@ void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     const char* title;
     u16 price;
-    Progression* s = progression;
+    Progression* progression_ = progression;
     switch (menuStateGetEnvironment(menuState)) {
     case 0:
         title = "EnvironmentStadiumTitle";
@@ -158,21 +158,21 @@ void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu
         break;
     }
     titleMenu_.ptr->addNode(makeTextByName(uiFactory, title, 0xf7000, 0x38000, 4, 2, 2, 0xfc000));
-    UiSpriteTable* m = uiSpriteTable;
+    UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     titleMenu_.ptr->addNode(
-        makeSubtitleByName(m, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
+        makeSubtitleByName(uiSpriteTable_, ((ShopListScreen*)stateMachine->getState(prevScreen))->listTitle()));
     price = 0;
     u32 kind = itemKind & 7;
     if (kind == 0) {
-        price = getTrackShopEntry(s, itemNumber)->price;
+        price = getTrackShopEntry(progression_, itemNumber)->price;
     } else if (kind == 1) {
-        price = getBlockShopEntry(s, menuStateGetEnvironment(menuState), itemNumber)->price;
+        price = getBlockShopEntry(progression_, menuStateGetEnvironment(menuState), itemNumber)->price;
     } else if (kind == 2) {
-        price = getSkinShopEntry(s, itemNumber)->price;
+        price = getSkinShopEntry(progression_, itemNumber)->price;
     }
-    TextTable* t = textTable;
+    TextTable* textTable_ = textTable;
     char buf[100];
-    formatString(buf, 100, textTableGetText(t, textTableFindId(t, "ShopConfirmPurchase")), unk_F0, price);
+    formatString(buf, 100, textTableGetText(textTable_, textTableFindId(textTable_, "ShopConfirmPurchase")), unk_F0, price);
     itemMenu_.ptr->addNode(makeText(uiFactory, buf, 0xf7000, 0x1e000, 1, 2, 1, 0xf2000));
 }
 
@@ -189,21 +189,21 @@ void ShopPurchaseConfirmScreen::makeItems(FrontEndMenuItems* items, FrontEndMenu
 
 BOOL ShopPurchaseConfirmScreen::onItemChosen(int itemIndex) {
     if (itemIndex == 0) {
-        SaveTables* q = saveTables;
-        ProfileProgress* coins = (ProfileProgress*)UNK_OV003_021196DC_REC(q, 2);
-        ShopLocks* flags = (ShopLocks*)UNK_OV003_021196DC_REC(q, 1);
-        Progression* s = progression;
+        SaveTables* saveTables_ = saveTables;
+        ProfileProgress* coins = (ProfileProgress*)UNK_OV003_021196DC_REC(saveTables_, 2);
+        ShopLocks* flags = (ShopLocks*)UNK_OV003_021196DC_REC(saveTables_, 1);
+        Progression* progression_ = progression;
         u32 kind = itemKind & 7;
         if (kind == 0) {
             flags->setTrackLock(itemNumber, 0);
-            coins->spendCoppers((u16)getTrackShopEntry(s, itemNumber)->price);
+            coins->spendCoppers((u16)getTrackShopEntry(progression_, itemNumber)->price);
         } else if (kind == 1) {
-            BlockShopEntry* b = getBlockShopEntry(s, menuStateGetEnvironment(menuState), itemNumber);
+            BlockShopEntry* blockShopEntry = getBlockShopEntry(progression_, menuStateGetEnvironment(menuState), itemNumber);
             flags->setBlockLock(menuStateGetEnvironment(menuState), itemNumber, 0);
-            coins->spendCoppers((u16)b->price);
+            coins->spendCoppers((u16)blockShopEntry->price);
         } else if (kind == 2) {
             flags->setSkinLock(itemNumber, 0);
-            coins->spendCoppers((u16)getSkinShopEntry(s, itemNumber)->price);
+            coins->spendCoppers((u16)getSkinShopEntry(progression_, itemNumber)->price);
         }
     }
     return TRUE;

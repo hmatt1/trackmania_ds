@@ -70,7 +70,7 @@ struct TextNodeRef {
     MenuNode* operator->() const { return ptr; }
 };
 
-extern "C" TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign,
+extern "C" TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign,
                                        s32 valign, fx32 width);
 
 CreditsScreen::CreditsScreen() : ScrollingTextScreen(0x53), fadingOut(0) {}
@@ -80,8 +80,8 @@ CreditsScreen::~CreditsScreen() {}
 void CreditsScreen::update(int frames) {
     if (fadingOut != 0) {
         if (brightnessFade->fading == 0) {
-            StateMachine* m = stateMachine;
-            m->setNextState(backScreen());
+            StateMachine* stateMachine_ = stateMachine;
+            stateMachine_->setNextState(backScreen());
             fadingOut = 0;
         }
     } else {
@@ -90,8 +90,8 @@ void CreditsScreen::update(int frames) {
 }
 
 void CreditsScreen::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
-    UiFactory* m = uiFactory;
-    TextTable* t = textTable;
+    UiFactory* uiFactory_ = uiFactory;
+    TextTable* textTable_ = textTable;
     texts->reserve(320);
     fx32 y = FX32_CONST(352);
     LuaScriptPtr script = ScriptLoader::getInstance()->load(ScriptName("config/credits"));
@@ -106,11 +106,11 @@ void CreditsScreen::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
         s32 isId = line.getNumber(1);
         s32 font = line.getNumber(2) >> FX32_SHIFT;
         if ((isId >> FX32_SHIFT) != 0) {
-            s = textTableGetText(t, textTableFindId(t, s));
+            s = textTableGetText(textTable_, textTableFindId(textTable_, s));
         }
         // REVISIT: the ROM reads the byte unsigned here (ldrb), signed in the test above.
         if (*(const u8*)s != 0) {
-            TextNodeRef text = makeText(m, s, FX32_CONST(128), y, font, 1, 0, FX32_CONST(252));
+            TextNodeRef text = makeText(uiFactory_, s, FX32_CONST(128), y, font, 1, 0, FX32_CONST(252));
             texts->push_back(*(const Unk_0208e034_Link*)&text);
             y += text->size.y + FX32_ONE;
         }

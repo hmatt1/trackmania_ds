@@ -33,11 +33,11 @@ extern RaceTrack* raceTrack;
 extern Unk_Vec2 hudMessageTextOffset;
 
 s32 raceTrackGetFollowedPlayer(RaceTrack* self);
-Unk_Vec2 hudTimerGetSize(int a);
+Unk_Vec2 hudTimerGetSize(int small);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----
@@ -169,13 +169,13 @@ void LapCounter::setLapCount(u32 lapCount_) {
     if (created) {
         fx32 x = lapCount_ > 9 ? 0x32000 : 0x21000;
         if (lapCount_ >= 10) {
-            u32 d = lapCount_ % 10;
-            x -= Unk_020b1de4_width(d);
-            digits[4]->setCell(d);
+            u32 digit = lapCount_ % 10;
+            x -= Unk_020b1de4_width(digit);
+            digits[4]->setCell(digit);
             digits[4]->setPos(x, 0xb3000);
-            d = lapCount_ / 10;
-            x -= Unk_020b1de4_width(d);
-            digits[3]->setCell(d);
+            digit = lapCount_ / 10;
+            x -= Unk_020b1de4_width(digit);
+            digits[3]->setCell(digit);
             digits[3]->setPos(x, 0xb3000);
         } else {
             x -= Unk_020b1de4_width(lapCount_);
@@ -190,13 +190,13 @@ void LapCounter::setLapCount(u32 lapCount_) {
         digits[2]->setPos(x, 0xb3000);
         if (lap != -1) {
             if (lap >= 10) {
-                s32 d = lap % 10;
-                x -= Unk_020b1de4_width(d);
-                digits[1]->setCell(d);
+                s32 digit = lap % 10;
+                x -= Unk_020b1de4_width(digit);
+                digits[1]->setCell(digit);
                 digits[1]->setPos(x, 0xb3000);
-                d = lap / 10;
-                x -= Unk_020b1de4_width(d);
-                digits[0]->setCell(d);
+                digit = lap / 10;
+                x -= Unk_020b1de4_width(digit);
+                digits[0]->setCell(digit);
                 digits[0]->setPos(x, 0xb3000);
             } else {
                 x -= Unk_020b1de4_width(lap);

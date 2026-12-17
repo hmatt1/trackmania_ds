@@ -9,21 +9,21 @@
 // stays a call (getInstance), so none of its calls are inlined (p's constructor, addUser, p's operator=), as in
 // the ROM. Written as `Handle h; load; h = e.unk_0C;` they are all inlined.
 template <class T>
-inline typename ResourceTable<T>::Handle ResourceTable<T>::get(const Key& k, bool flag) {
-    if (!hasNamedEntry(k)) {
-        makeEntry(k);
+inline typename ResourceTable<T>::Handle ResourceTable<T>::get(const Key& key, bool flag) {
+    if (!hasNamedEntry(key)) {
+        makeEntry(key);
     }
-    Elem& e = entries.at(k.id + 1);
-    return Handle(k, flag, e.object);
+    Elem& e = entries.at(key.id + 1);
+    return Handle(key, flag, e.object);
 }
 
 template <class T>
-inline void ResourceTable<T>::addUser(const Key& k, bool flag) {
-    entryOf(k)->addUser(flag);
+inline void ResourceTable<T>::addUser(const Key& key, bool flag) {
+    entryOf(key)->addUser(flag);
 }
 
 template <class T>
-inline ResourceHandle<T>::ResourceHandle(const ResourceHandle& o) : p(o.p) {
+inline ResourceHandle<T>::ResourceHandle(const ResourceHandle& other) : p(other.p) {
     if (p) {
         Table::Single::getInstance()->addUser(p->getName(), 1);
     }
@@ -86,9 +86,9 @@ inline ResourceHandle<T>::ResourceHandle() {}
 
 // A new user of the entry k (addUser counts it and loads the object on the first), then its object.
 template <class T>
-inline ResourceHandle<T>::ResourceHandle(const typename Table::Key& k, bool flag, const RefPtr<Obj>& o) {
-    Table::Single::getInstance()->addUser(k, flag);
-    p = o;
+inline ResourceHandle<T>::ResourceHandle(const typename Table::Key& key, bool flag, const RefPtr<Obj>& object) {
+    Table::Single::getInstance()->addUser(key, flag);
+    p = object;
 }
 
 #endif

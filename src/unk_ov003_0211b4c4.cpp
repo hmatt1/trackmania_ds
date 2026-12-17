@@ -29,13 +29,13 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedText(UiSpriteTable* self, const char* s);
-MenuNode* makeSubtitle(UiSpriteTable* self, const char* s);
+MenuNode* makeFittedText(UiSpriteTable* self, const char* text);
+MenuNode* makeSubtitle(UiSpriteTable* self, const char* text);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 }
 
@@ -111,10 +111,10 @@ void MessageScreen::updateScreen(int frames) {
 }
 
 void MessageScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    UiSpriteTable* c = uiSpriteTable;
+    UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     UiFactory* fonts = uiFactory;
     if (showTitle) {
-        Unk_Ptr<MenuNode> title = makeFittedText(c, titleText);
+        Unk_Ptr<MenuNode> title = makeFittedText(uiSpriteTable_, titleText);
         if (textAlone && showText) {
             titleMenu_.ptr->addNode(makeText(uiFactory, text, s_pos.x, s_pos.y, 2, 1, 0, FX32_CONST(252)));
         } else if (showText) {
@@ -129,8 +129,8 @@ void MessageScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_)
     if (showLine2) {
         itemMenu_.ptr->addNode(makeText(fonts, line2, FX32_CONST(128), FX32_CONST(100), 1, 1, 1, FX32_CONST(256)));
     }
-    itemMenu_.ptr->addNode(makeAButton(c, 23));
-    itemMenu_.ptr->addNode(makeBButton(c, 25));
+    itemMenu_.ptr->addNode(makeAButton(uiSpriteTable_, 23));
+    itemMenu_.ptr->addNode(makeBButton(uiSpriteTable_, 25));
 }
 
 // REVISIT: probably the class's static member functions; C functions here because the units that call them declare
@@ -153,41 +153,41 @@ void messageScreenShowTitle(u8 showTitle) { Unk_ov003_0211b4c4_screen()->showTit
 
 void messageScreenSetTitleByName(const char* name) {
     MessageScreen* p = Unk_ov003_0211b4c4_screen();
-    TextTable* t = textTable;
-    copyString(p->titleText, textTableGetText(t, textTableFindId(t, name)));
+    TextTable* textTable_ = textTable;
+    copyString(p->titleText, textTableGetText(textTable_, textTableFindId(textTable_, name)));
 }
 
-void messageScreenSetTitle(const char* s) { copyString(Unk_ov003_0211b4c4_screen()->titleText, s); }
+void messageScreenSetTitle(const char* text) { copyString(Unk_ov003_0211b4c4_screen()->titleText, text); }
 
 void messageScreenShowText(u8 showText) { Unk_ov003_0211b4c4_screen()->showText = showText; }
 
 void messageScreenSetTextByName(const char* name) {
     MessageScreen* p = Unk_ov003_0211b4c4_screen();
-    TextTable* t = textTable;
-    copyString(p->text, textTableGetText(t, textTableFindId(t, name)));
+    TextTable* textTable_ = textTable;
+    copyString(p->text, textTableGetText(textTable_, textTableFindId(textTable_, name)));
 }
 
-void messageScreenSetText(const char* s) { copyString(Unk_ov003_0211b4c4_screen()->text, s); }
+void messageScreenSetText(const char* text) { copyString(Unk_ov003_0211b4c4_screen()->text, text); }
 
 void messageScreenShowLine1(u8 showLine1) { Unk_ov003_0211b4c4_screen()->showLine1 = showLine1; }
 
 void messageScreenSetLine1ByName(const char* name) {
     MessageScreen* p = Unk_ov003_0211b4c4_screen();
-    TextTable* t = textTable;
-    copyString(p->line1, textTableGetText(t, textTableFindId(t, name)));
+    TextTable* textTable_ = textTable;
+    copyString(p->line1, textTableGetText(textTable_, textTableFindId(textTable_, name)));
 }
 
-void messageScreenSetLine1(const char* s) { copyString(Unk_ov003_0211b4c4_screen()->line1, s); }
+void messageScreenSetLine1(const char* text) { copyString(Unk_ov003_0211b4c4_screen()->line1, text); }
 
 void messageScreenShowLine2(u8 showLine2) { Unk_ov003_0211b4c4_screen()->showLine2 = showLine2; }
 
 void messageScreenSetLine2ByName(const char* name) {
     MessageScreen* p = Unk_ov003_0211b4c4_screen();
-    TextTable* t = textTable;
-    copyString(p->line2, textTableGetText(t, textTableFindId(t, name)));
+    TextTable* textTable_ = textTable;
+    copyString(p->line2, textTableGetText(textTable_, textTableFindId(textTable_, name)));
 }
 
-void messageScreenSetLine2(const char* s) { copyString(Unk_ov003_0211b4c4_screen()->line2, s); }
+void messageScreenSetLine2(const char* text) { copyString(Unk_ov003_0211b4c4_screen()->line2, text); }
 
 void messageScreenSetTextAlone(u8 textAlone) { Unk_ov003_0211b4c4_screen()->textAlone = textAlone; }
 }

@@ -170,7 +170,7 @@ void hudTimerSetCountUp(void* self);
 void hudTimerReset(void* self);
 void playerManagerStartAll(PlayerManager* self);
 void playerManagerResetAll(PlayerManager* self);
-void localPlayerPassCheckpoint(PlayerView* self, int idx, int arg);
+void localPlayerPassCheckpoint(PlayerView* self, int idx, int checkpoint);
 TrackPiece* raceTrackGetStart(RaceTrack* self);
 void raceTrackMakeFinishLines(RaceTrack* self);
 void raceTrackMakeCheckpoints(RaceTrack* self);
@@ -222,7 +222,7 @@ static inline int RAD_TO_IDX(fx32 rad) {
 
 // ---- RaceState ----
 
-RaceState::RaceState(u32 a) : GameState(a, 2) {
+RaceState::RaceState(u32 index_) : GameState(index_, 2) {
     unk_10 = 100;
     countdownRunning = 1;
     countdownStep = -1;
@@ -255,14 +255,14 @@ void RaceState::enter(int prevState) {
         respawnDirection.z = 0;
         unk_22 = 1;
         restart(TRUE);
-        RaceHud* p = raceHud;
-        raceHudShowTop(p);
-        raceHudShowBottom(p);
+        RaceHud* raceHud_ = raceHud;
+        raceHudShowTop(raceHud_);
+        raceHudShowBottom(raceHud_);
         countdownRunning = 1;
         countdownStep = -1;
-        AudioManager* q = audioManager;
-        audioManagerFadeIn(q, q->sfxFade, 0xc00);
-        audioManagerFadeIn(q, q->musicFade, 0xc00);
+        AudioManager* audioManager_ = audioManager;
+        audioManagerFadeIn(audioManager_, audioManager_->sfxFade, 0xc00);
+        audioManagerFadeIn(audioManager_, audioManager_->musicFade, 0xc00);
         carAudioFadeIn(carAudioGetInstance(), 0xf);
     }
 }
@@ -330,12 +330,12 @@ void RaceState::restart(BOOL toStart) {
 }
 
 void RaceState::update(int frames) {
-    RaceTrack* p598 = raceTrack;
+    RaceTrack* raceTrack_ = raceTrack;
     Input* pe54c0 = inputDevice;
     if (finished) {
         return;
     }
-    if (!p598->pauseAllowed) {
+    if (!raceTrack_->pauseAllowed) {
         return;
     }
     if (pe54c0->isHeld(0x100)) {
@@ -344,7 +344,7 @@ void RaceState::update(int frames) {
     if (!pe54c0->isPressed(8)) {
         return;
     }
-    if (p598->replayMode == 0) {
+    if (raceTrack_->replayMode == 0) {
         stateMachine->setNextState(0x50);
     }
 }
@@ -374,8 +374,8 @@ void RaceState::onFinishLine(int arg) {
         return;
     }
     BOOL flag = TRUE;
-    RaceTrack* p598 = raceTrack;
-    for (u32 i = 0; i < p598->checkpointCount - 1; i++) {
+    RaceTrack* raceTrack_ = raceTrack;
+    for (u32 i = 0; i < raceTrack_->checkpointCount - 1; i++) {
         char buf[20];
         snprintf(buf, sizeof(buf), "cp%d", i);
         TriggerView* obj = triggerListFind(triggerList, buf);
@@ -398,7 +398,7 @@ void RaceState::onFinishLine(int arg) {
         RaceTrack* p598b = raceTrack;
         raceTrackOnCheckpoint(p598b, raceTrackIndexOf(p598b, elem));
     }
-    for (u32 i = 0; i < p598->checkpointCount - 1; i++) {
+    for (u32 i = 0; i < raceTrack_->checkpointCount - 1; i++) {
         char buf[20];
         snprintf(buf, sizeof(buf), "cp%d", i);
         TriggerView* obj = triggerListFind(triggerList, buf);
@@ -409,10 +409,10 @@ void RaceState::onFinishLine(int arg) {
     }
 }
 
-void RaceState::onCheckpoint(int index, int arg) {
-    RaceTrack* p598 = raceTrack;
+void RaceState::onCheckpoint(int index, int checkpoint) {
+    RaceTrack* raceTrack_ = raceTrack;
     u32 unk;
-    TrackPiece* elem = p598->pieces[index];
+    TrackPiece* elem = raceTrack_->pieces[index];
     unk = elem->id & 0xff;
     TrackPieceInfoView* entry = getPiece(trackPieceCatalog, unk);
     checkpointsPassed++;
@@ -423,11 +423,11 @@ void RaceState::onCheckpoint(int index, int arg) {
         respawnPosition.y = src->y;
         respawnPosition.z = src->z;
         respawnDirection = entry->direction;
-        const VecFx32* v = elem->raised ? &entry->raisedOffset : &entry->groundOffset;
+        const VecFx32* offset = elem->raised ? &entry->raisedOffset : &entry->groundOffset;
         VecFx32 vAdd;
-        vAdd.x = v->x;
-        vAdd.y = v->y;
-        vAdd.z = v->z;
+        vAdd.x = offset->x;
+        vAdd.y = offset->y;
+        vAdd.z = offset->z;
         MtxFx43 m;
         switch (elem->rotation) {
         case 0:
@@ -449,67 +449,67 @@ void RaceState::onCheckpoint(int index, int arg) {
         respawnPosition.y += vAdd.y;
         respawnPosition.z += vAdd.z;
     }
-    if (p598->replayMode == 0) {
-        localPlayerPassCheckpoint(playerManagerGetLocalPlayer(playerManager), index, arg);
+    if (raceTrack_->replayMode == 0) {
+        localPlayerPassCheckpoint(playerManagerGetLocalPlayer(playerManager), index, checkpoint);
     }
 }
 
 void RaceState::updateCountdown() {
-    RaceHud* p = raceHud;
-    if (!p->clockRunning) {
-        hudTimerStart(p->unk_128);
+    RaceHud* raceHud_ = raceHud;
+    if (!raceHud_->clockRunning) {
+        hudTimerStart(raceHud_->unk_128);
     }
-    s32 n150 = p->raceTime;
+    s32 raceTime = raceHud_->raceTime;
     Visual3dRef ref(trackScene->startModel);
-    if (n150 > 0x2000) {
+    if (raceTime > 0x2000) {
         if (ref.ptr != 0) {
             ref.ptr->shader->lampAlpha0 = 13;
             ref.ptr->shader->lampAlpha1 = 0;
             ref.ptr->shader->lampAlpha2 = 0;
         }
         if (countdownStep != 0) {
-            AudioManager* q = audioManager;
-            q->playSound(soundEffectNamesGetInstance());
+            AudioManager* audio = audioManager;
+            audio->playSound(soundEffectNamesGetInstance());
             countdownStep = 0;
         }
-    } else if (n150 > 0x1000) {
+    } else if (raceTime > 0x1000) {
         if (ref.ptr != 0) {
             ref.ptr->shader->lampAlpha0 = 13;
             ref.ptr->shader->lampAlpha1 = 0;
             ref.ptr->shader->lampAlpha2 = 0;
         }
         if (countdownStep != 1) {
-            AudioManager* q = audioManager;
-            q->playSound(soundEffectNamesGetInstance());
+            AudioManager* audio = audioManager;
+            audio->playSound(soundEffectNamesGetInstance());
             countdownStep = 1;
         }
-    } else if (n150 > 0) {
+    } else if (raceTime > 0) {
         if (ref.ptr != 0) {
             ref.ptr->shader->lampAlpha0 = 0;
             ref.ptr->shader->lampAlpha1 = 13;
             ref.ptr->shader->lampAlpha2 = 0;
         }
         if (countdownStep != 2) {
-            AudioManager* q = audioManager;
-            q->playSound(soundEffectNamesGetInstance());
+            AudioManager* audio = audioManager;
+            audio->playSound(soundEffectNamesGetInstance());
             countdownStep = 2;
         }
-    } else if (n150 == 0) {
+    } else if (raceTime == 0) {
         if (ref.ptr != 0) {
             ref.ptr->shader->lampAlpha0 = 0;
             ref.ptr->shader->lampAlpha1 = 0;
             ref.ptr->shader->lampAlpha2 = 13;
         }
         countdownRunning = 0;
-        hudTimerSetCountUp(p->unk_128);
-        hudTimerReset(p->unk_128);
-        hudTimerStart(p->unk_128);
+        hudTimerSetCountUp(raceHud_->unk_128);
+        hudTimerReset(raceHud_->unk_128);
+        hudTimerStart(raceHud_->unk_128);
         playerManagerStartAll(playerManager);
-        SaveTables* q = saveTables;
-        ((ProfileProgress*)q->tables[q->profile * 3 + 2].table)->countChallenge(raceSetup->mode);
+        SaveTables* saveTables_ = saveTables;
+        ((ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table)->countChallenge(raceSetup->mode);
         if (countdownStep != 3) {
-            AudioManager* q2 = audioManager;
-            q2->playSound(soundEffectNamesGetInstance()->unk_04);
+            AudioManager* audioManager_ = audioManager;
+            audioManager_->playSound(soundEffectNamesGetInstance()->unk_04);
             countdownStep = 3;
         }
     }

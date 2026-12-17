@@ -71,7 +71,7 @@ int LuaRef::count() {
     return n;
 }
 
-BOOL LuaRef::inRange(u32 i) {
+BOOL LuaRef::inRange(u32 index) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     u32 n = luaL_getn(L, -1);
     if (n == 0) {
@@ -82,16 +82,16 @@ BOOL LuaRef::inRange(u32 i) {
         }
     }
     lua_settop(L, -2);
-    return i < n;
+    return index < n;
 }
 
 BOOL LuaRef::has(const char* key) {
     return get(key).type != 0;
 }
 
-u32 LuaRef::getType(int i) {
+u32 LuaRef::getType(int index) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
-    lua_rawgeti(L, -1, i + 1);
+    lua_rawgeti(L, -1, index + 1);
     u32 t = topType();
     lua_settop(L, -3);
     return t;
@@ -106,9 +106,9 @@ LuaRef LuaRef::get(const LuaRef& key) {
     return result;
 }
 
-lua_Number LuaRef::getNumber(int i) {
+lua_Number LuaRef::getNumber(int index) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
-    lua_rawgeti(L, -1, i + 1);
+    lua_rawgeti(L, -1, index + 1);
     topType();
     lua_Number n = lua_tonumber(L, -1);
     lua_settop(L, -3);
@@ -125,9 +125,9 @@ lua_Number LuaRef::getNumber(const char* key) {
     return n;
 }
 
-const char* LuaRef::getString(int i) {
+const char* LuaRef::getString(int index) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
-    lua_rawgeti(L, -1, i + 1);
+    lua_rawgeti(L, -1, index + 1);
     topType();
     const char* s = lua_tostring(L, -1);
     lua_settop(L, -3);
@@ -154,9 +154,9 @@ bool LuaRef::getBool(const char* key) {
     return b;
 }
 
-LuaRef LuaRef::get(int i) {
+LuaRef LuaRef::get(int index) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
-    lua_rawgeti(L, -1, i + 1);
+    lua_rawgeti(L, -1, index + 1);
     LuaRef result(L, -1);
     lua_settop(L, -3);
     return result;

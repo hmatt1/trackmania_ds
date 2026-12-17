@@ -81,20 +81,20 @@ void PooledString::allocate(const char* str) {
     }
 }
 
-void PooledString::useBlock(u32* b, const char* str, u32 need) {
-    u32 w = *b;
+void PooledString::useBlock(u32* block, const char* str, u32 need) {
+    u32 w = *block;
     BOOL last = (w & UNK_BLOCK_LAST) ? TRUE : FALSE;
     int len = strlen(str);
     u32 sz = (w & UNK_BLOCK_SIZE) << 3;
     u32 units = need >> 3;
     w &= UNK_BLOCK_PREV;
-    *b = (units & UNK_BLOCK_SIZE) | UNK_BLOCK_USED | w;
-    strcpy((char*)(b + 1), str);
-    ((char*)(b + 1))[len] = 0;
-    offset = (char*)b - stringPool;
+    *block = (units & UNK_BLOCK_SIZE) | UNK_BLOCK_USED | w;
+    strcpy((char*)(block + 1), str);
+    ((char*)(block + 1))[len] = 0;
+    offset = (char*)block - stringPool;
     if (need != sz) {
         u32 rest = sz - need;
-        u32* n = (u32*)((char*)b + need);
+        u32* n = (u32*)((char*)block + need);
         *n = ((rest >> 3) & UNK_BLOCK_SIZE) | ((units << 14) & UNK_BLOCK_PREV);
         if (last) {
             *n |= UNK_BLOCK_LAST;
@@ -104,7 +104,7 @@ void PooledString::useBlock(u32* b, const char* str, u32 need) {
             *nn = (*nn & ~UNK_BLOCK_PREV) | (((rest >> 3) & UNK_BLOCK_SIZE) << 14);
         }
     } else if (last) {
-        *b |= UNK_BLOCK_LAST;
+        *block |= UNK_BLOCK_LAST;
     }
 }
 

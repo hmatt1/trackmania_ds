@@ -130,8 +130,8 @@ struct PlayerCarVec {
     fx32 y;
     fx32 z;
     PlayerCarVec() {}
-    PlayerCarVec(fx32 a, fx32 b, fx32 c) : x(a), y(b), z(c) {}
-    PlayerCarVec(const PlayerCarVec& o) : x(o.x), y(o.y), z(o.z) {}
+    PlayerCarVec(fx32 x_, fx32 y_, fx32 z_) : x(x_), y(y_), z(z_) {}
+    PlayerCarVec(const PlayerCarVec& other) : x(other.x), y(other.y), z(other.z) {}
     PlayerCarVec& operator=(const PlayerCarVec& o) {
         x = o.x;
         y = o.y;
@@ -417,11 +417,11 @@ void playerCarSetBrakeLights(PlayerCar* car, BOOL on);
 
 // Whether the player is the ghost (playerManager's lastRecordingGhost, -1 when none).
 static inline BOOL isGhost(PlayerManager* self, s32 who) {
-    s32 g = self->lastRecordingGhost;
-    if (g < 0 || g >= self->players.size()) {
+    s32 lastRecordingGhost = self->lastRecordingGhost;
+    if (lastRecordingGhost < 0 || lastRecordingGhost >= self->players.size()) {
         return FALSE;
     }
-    return who == (s32)self->players[g];
+    return who == (s32)self->players[lastRecordingGhost];
 }
 
 static inline int Unk_radToIdx(fx32 rad) {
@@ -468,8 +468,8 @@ static inline GraphicsManagerBase* gfx() {
 
 // The id (index) of a player passed as an int. REVISIT: read through this inline in the network name test, the id
 // is loaded again for the bit test after the call; written out there, the first load is reused.
-static inline u32 playerId(int p) {
-    return ((PlayerView*)p)->index;
+static inline u32 playerId(int player) {
+    return ((PlayerView*)player)->index;
 }
 
 // REVISIT: the body lods' index as an enum: the compiler does not fold the entry test of a loop over an enum-typed
@@ -774,20 +774,20 @@ void playerCarUpdate(PlayerCar* car) {
     PlayerManager* players = playerManager;
     u8 shadow = car->shadowShown;
     s32 local = raceTrackGetFollowedPlayer(race);
-    s32 d;  // REVISIT: declared before idx for the registers
+    s32 distance;  // REVISIT: declared before idx for the registers
     s32 idx = ((PlayerView*)car->player)->index;
     if (local != idx) {
-        d = (s32)players->distances[local][idx];
-        if (d < 0x5000) {
+        distance = (s32)players->distances[local][idx];
+        if (distance < 0x5000) {
             shadow = 0;
         }
         if (idx == 3 && (s32)players->distances[2][3] < 0x200) {
-            d = 0;
+            distance = 0;
         }
         if (idx == 2 && (s32)players->distances[1][2] < 0x200) {
-            d = 0;
+            distance = 0;
         }
-        car->body->visible = car->visible && d > 0x19a;
+        car->body->visible = car->visible && distance > 0x19a;
         if (!car->body->visible && car->shadow != 0) {
             car->shadow->visible = 0;
         }
@@ -795,11 +795,11 @@ void playerCarUpdate(PlayerCar* car) {
     if (car->body->visible) {
         MI_CpuCopyFast(&car->matrix, &car->body->matrix, sizeof(MtxFx43));
         if (car->bodyRoll != 0) {
-            fx32 a = car->bodyRoll;
+            fx32 roll = car->bodyRoll;
             MtxFx43 rot;
             const VecFx32* axis = (const VecFx32*)car->matrix.m[2];
-            fx16 s = FX_SinIdx(Unk_radToIdx(a));
-            fx16 c = FX_CosIdx(Unk_radToIdx(a));
+            fx16 s = FX_SinIdx(Unk_radToIdx(roll));
+            fx16 c = FX_CosIdx(Unk_radToIdx(roll));
             MTX_RotAxis43(&rot, axis, s, c);
             MTX_Concat33((const MtxFx33*)&car->body->matrix, (const MtxFx33*)&rot, (MtxFx33*)&car->body->matrix);
         }
@@ -975,9 +975,9 @@ void playerCarPlaceWheels(PlayerCar* car) {
     while (car->wheelAngle > 0x6488) {
         car->wheelAngle -= 0x6488;
     }
-    fx32 a = car->wheelAngle;
+    fx32 wheelAngle = car->wheelAngle;
     MtxFx43 rot;
-    MTX_RotX43(&rot, FX_SinIdx(Unk_radToIdx(a)), FX_CosIdx(Unk_radToIdx(a)));
+    MTX_RotX43(&rot, FX_SinIdx(Unk_radToIdx(wheelAngle)), FX_CosIdx(Unk_radToIdx(wheelAngle)));
     MtxFx43 m;
     MI_CpuCopyFast(&rot, &m, sizeof(MtxFx43));
     MTX_Concat43(&m, &car->matrix, &m);

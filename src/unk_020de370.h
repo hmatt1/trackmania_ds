@@ -82,7 +82,7 @@ struct XmlReader {
     ~XmlReader();
     XmlElement* parse(const char* str, int len);  // EVIDENCE: a new root element read from the text (after "<?...>"), 0 on error. Was func_0205ca20.
     void unescape(char* str);                     // EVIDENCE: turns &lt; &gt; &amp; &quot; back into < > & " in place. Was func_0205c964.
-    BOOL readElement(XmlCursor* p, XmlElement* e);  // EVIDENCE: one element: "<name", pairs, "/>" or '>' children "</name>". Was func_0205c5a4.
+    BOOL readElement(XmlCursor* cursor, XmlElement* element);  // EVIDENCE: one element: "<name", pairs, "/>" or '>' children "</name>". Was func_0205c5a4.
 };
 
 #endif

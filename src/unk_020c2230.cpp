@@ -41,12 +41,12 @@ extern UiSpriteTable* uiSpriteTable;
 
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
 Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(TextNode* p);
+Unk_Ptr<MenuNode> toNodePtr(TextNode* text);
 
 TrackPiece* editorGridFindStart(EditorGrid* p);
 BOOL trackPieceIsMultilap(TrackPiece* elem);
@@ -111,41 +111,41 @@ struct TrackSettingsScreen : MenuScreen {
 // REVISIT: the settings' mode and what follows from it, as vf5 and vf26 both write them.
 static inline void Unk_020c4580_setMode(u8* p) {
     u8 b = *p;
-    RaceTrack* g = raceTrack;
-    g->lapCount = b;
-    g->multilap = b != 1;
+    RaceTrack* raceTrack_ = raceTrack;
+    raceTrack_->lapCount = b;
+    raceTrack_->multilap = b != 1;
 }
 
 // The three values' texts; both are inlined into updateMedalTexts. They are defined at the end of the file, the counts'
 // last: the string pool has "--" and "%d" before "--:--:--", and it is filled in the order the functions are
 // compiled, the file's last first.
-static void Unk_020c4580_count(u8 n, char* buf);
+static void Unk_020c4580_count(u8 count, char* buf);
 static void Unk_020c4580_time(fx32 time, char* buf);
 
 TrackSettingsScreen::TrackSettingsScreen() : MenuScreen(0x6d), confirmed(0) {}
 
 void TrackSettingsScreen::leave(int nextState) {
     if (confirmed != 0) {
-        TrackInfo* s = &raceTrack->trackInfo;
-        s->difficulty = difficultyChoice->choice;
-        s->isPlatform = typeChoice->choice;
-        s->goldTime = medalTimes[0];
-        s->silverTime = medalTimes[1];
-        s->bronzeTime = medalTimes[2];
-        s->goldRetries = medalRetries[0];
-        s->silverRetries = medalRetries[1];
-        s->bronzeRetries = medalRetries[2];
+        TrackInfo* trackInfo = &raceTrack->trackInfo;
+        trackInfo->difficulty = difficultyChoice->choice;
+        trackInfo->isPlatform = typeChoice->choice;
+        trackInfo->goldTime = medalTimes[0];
+        trackInfo->silverTime = medalTimes[1];
+        trackInfo->bronzeTime = medalTimes[2];
+        trackInfo->goldRetries = medalRetries[0];
+        trackInfo->silverRetries = medalRetries[1];
+        trackInfo->bronzeRetries = medalRetries[2];
         if (multilapStart != 0) {
             u8 v = lapsChoice->choice + 2;
-            if (v != s->lapCount) {
-                s->setAuthorRetries(0xff);
-                s->setAuthorTime(0);
-                s->lapCount = v;
+            if (v != trackInfo->lapCount) {
+                trackInfo->setAuthorRetries(0xff);
+                trackInfo->setAuthorTime(0);
+                trackInfo->lapCount = v;
             }
         } else {
-            s->lapCount = 1;
+            trackInfo->lapCount = 1;
         }
-        Unk_020c4580_setMode(&s->lapCount);
+        Unk_020c4580_setMode(&trackInfo->lapCount);
     }
     MenuScreen::leave(nextState);
 }
@@ -271,9 +271,9 @@ void TrackSettingsScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
 // REVISIT: the counted pointer to the node from a choice node's (ARM, as 0x020b06d8 in src/unk_020b00e8.cpp); its
 // real form is not known (see toNodePtr).
 #include <nitro/code32.h>
-// EVIDENCE: Unk_Ptr<MenuNode>(p) for a ChoiceNode, as toNodePtr; the setup screens add their choices with it.
+// EVIDENCE: Unk_Ptr<MenuNode>(choice) for a ChoiceNode, as toNodePtr; the setup screens add their choices with it.
 //   Was func_020c4198.
-Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* p) { return Unk_Ptr<MenuNode>(p); }
+Unk_Ptr<MenuNode> choiceNodePtr(ChoiceNode* choice) { return Unk_Ptr<MenuNode>(choice); }
 #include <nitro/codereset.h>
 
 void TrackSettingsScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
@@ -567,10 +567,10 @@ static void Unk_020c4580_time(fx32 time, char* buf) {
     }
 }
 
-static void Unk_020c4580_count(u8 n, char* buf) {
-    if (n == 0xff) {
+static void Unk_020c4580_count(u8 count, char* buf) {
+    if (count == 0xff) {
         snprintf(buf, 4, "--");
     } else {
-        snprintf(buf, 4, "%d", n);
+        snprintf(buf, 4, "%d", count);
     }
 }

@@ -31,7 +31,7 @@ struct PolledTaskList {
 
     PolledTaskList();
     // EVIDENCE: erases every entry equal to p (Model's destructor passes itself). Was func_0207bdbc.
-    void remove(PolledTask* p);
+    void remove(PolledTask* task);
     // EVIDENCE: NitroMain calls it once per frame; poll on each entry, erasing those that return TRUE. Was
     //   func_0207beb0.
     void pollAll();

@@ -39,7 +39,7 @@ void initTileMap(Visual2dTileMapContext* self, int bg);
 }
 
 // A BG offset register's value.
-static inline u32 Unk_bgOfs(int h, int v) { return (h & 0x1ff) | (v & 0x1ff) << 16; }
+static inline u32 Unk_bgOfs(int hofs, int vofs) { return (hofs & 0x1ff) | (vofs & 0x1ff) << 16; }
 
 // EVIDENCE: the pool of Visual2dTileMapContext, named "dsVisual2dTileMapContext". Was data_020fc3b4.
 ObjectPool mapContextPool(4, "dsVisual2dTileMapContext");
@@ -151,51 +151,51 @@ void initTileMap(Visual2dTileMapContext* self, int bg) {
 // EVIDENCE: when the map becomes visible: takes BG palettes for its palette (or marks the palette for loading).
 //   Was func_0207ff9c.
 void showTileMap(Visual2dTileMapContext* self) {
-    Visual2dMap* e = self->map;
-    if (e->visible != 1) {
+    Visual2dMap* map = self->map;
+    if (map->visible != 1) {
         return;
     }
-    if (e->wasVisible) {
+    if (map->wasVisible) {
         return;
     }
     GraphicsManager* gm = graphicsManagerObject;
-    if (e->unk_6C == 0xff && !self->extendedPalette) {
-        PaletteSlots* s = gm->getBgPalette(self->subScreen);
-        MapPalette* q = self->palette;
-        for (int i = 0; i < q->usedPalettes; i++) {
-            if (q->paletteSlots[self->subScreen][i] == -1) {
-                self->palette->paletteSlots[self->subScreen][i] = paletteSlotsAcquire(s, q, i, 1);
+    if (map->unk_6C == 0xff && !self->extendedPalette) {
+        PaletteSlots* bgPalette = gm->getBgPalette(self->subScreen);
+        MapPalette* palette = self->palette;
+        for (int i = 0; i < palette->usedPalettes; i++) {
+            if (palette->paletteSlots[self->subScreen][i] == -1) {
+                self->palette->paletteSlots[self->subScreen][i] = paletteSlotsAcquire(bgPalette, palette, i, 1);
             }
-            q = self->palette;
+            palette = self->palette;
         }
-    } else if (e->unk_6D_0 || self->extendedPalette) {
+    } else if (map->unk_6D_0 || self->extendedPalette) {
         self->paletteDirty = 1;
     }
-    e->wasVisible = e->visible;
+    map->wasVisible = map->visible;
 }
 
 // EVIDENCE: when the map is hidden: clearTileMap and gives its BG palettes back. Was func_0207fec0.
 void hideTileMap(Visual2dTileMapContext* self) {
-    Visual2dMap* e = self->map;
-    if (e->visible != 0) {
+    Visual2dMap* map = self->map;
+    if (map->visible != 0) {
         return;
     }
-    if (e->wasVisible != 1) {
+    if (map->wasVisible != 1) {
         return;
     }
     clearTileMap(self);
-    if (e->unk_6C == 0xff && !self->extendedPalette) {
-        PaletteSlots* s = graphicsManagerObject->getBgPalette(self->subScreen);
-        MapPalette* q = self->palette;
-        for (int i = 0; i < q->usedPalettes; i++) {
-            if (q->paletteSlots[self->subScreen][i] != -1) {
-                paletteSlotsRelease(s, q->paletteSlots[self->subScreen][i]);
+    if (map->unk_6C == 0xff && !self->extendedPalette) {
+        PaletteSlots* bgPalette = graphicsManagerObject->getBgPalette(self->subScreen);
+        MapPalette* palette = self->palette;
+        for (int i = 0; i < palette->usedPalettes; i++) {
+            if (palette->paletteSlots[self->subScreen][i] != -1) {
+                paletteSlotsRelease(bgPalette, palette->paletteSlots[self->subScreen][i]);
                 self->palette->paletteSlots[self->subScreen][i] = -1;
             }
-            q = self->palette;
+            palette = self->palette;
         }
     }
-    e->wasVisible = e->visible;
+    map->wasVisible = map->visible;
 }
 
 // EVIDENCE: colour colorIndex of the map's palette set to color (a changed copy of the palette), loaded at the next flush.
@@ -217,11 +217,11 @@ void setTileMapColor(Visual2dTileMapContext* self, int colorIndex, u16 color) {
 //   were clamped. Was func_0207fd98.
 BOOL clampPosition(Visual2dTileMapContext* self) {
     int n = 0;
-    Visual2dMap* e = self->map;
-    MapPoint* q = (MapPoint*)&e->posX;
-    s32 x = q->x;
-    s32 y = q->y;
-    if (e->wrapX == 2) {
+    Visual2dMap* map = self->map;
+    MapPoint* mapPos = (MapPoint*)&map->posX;
+    s32 x = mapPos->x;
+    s32 y = mapPos->y;
+    if (map->wrapX == 2) {
         if (x <= 0) {
             n++;
             x = 0;
@@ -233,7 +233,7 @@ BOOL clampPosition(Visual2dTileMapContext* self) {
             }
         }
     }
-    if (e->wrapY == 2) {
+    if (map->wrapY == 2) {
         if (y <= 0) {
             n++;
             y = 0;
@@ -246,9 +246,9 @@ BOOL clampPosition(Visual2dTileMapContext* self) {
         }
     }
     if (n != 0) {
-        MapPoint* q2 = (MapPoint*)&e->posX;
-        q2->x = x;
-        q2->y = y;
+        MapPoint* mapPos = (MapPoint*)&map->posX;
+        mapPos->x = x;
+        mapPos->y = y;
         if (n == 2) {
             return FALSE;
         }
@@ -336,12 +336,12 @@ int splitRect(Visual2dTileMapContext* self, MapRect* rects) {
 // EVIDENCE: the map and the view's rectangles (rects[0], rects[1], split by splitRect) from the clamped and wrapped
 //   position. Was func_0207faa8.
 int getUpdateRects(Visual2dTileMapContext* self, MapRect* rects) {
-    Visual2dMap* e = self->map;
+    Visual2dMap* map = self->map;
     BOOL in = clampPosition(self);
     // REVISIT: the element's position read through a pointer to it (unk_14/unk_18 are probably one struct)
-    MapPoint* q = (MapPoint*)&e->posX;
+    MapPoint* q = (MapPoint*)&map->posX;
     MapPoint pt(*q);
-    MapRect* v = &rects[1];
+    MapRect* rect = &rects[1];
     if (in) {
         wrapPosition(self, &pt);
         rects[0].edges = 0;
@@ -349,31 +349,31 @@ int getUpdateRects(Visual2dTileMapContext* self, MapRect* rects) {
         rects[0].top = 0;
         rects[0].right = self->width << 12;
         rects[0].bottom = self->height << 12;
-        v->edges = 0;
-        v->left = pt.x & ~0x7fff;
-        v->top = pt.y & ~0x7fff;
-        v->right = v->left + 0x108000;
-        v->bottom = v->top + 0xc8000;
+        rect->edges = 0;
+        rect->left = pt.x & ~0x7fff;
+        rect->top = pt.y & ~0x7fff;
+        rect->right = rect->left + 0x108000;
+        rect->bottom = rect->top + 0xc8000;
         return splitRect(self, rects);
     }
-    v->edges = 0;
-    v->left = pt.x;
-    v->top = pt.y;
-    v->right = v->left + 0x108000;
-    v->bottom = v->top + 0xc8000;
+    rect->edges = 0;
+    rect->left = pt.x;
+    rect->top = pt.y;
+    rect->right = rect->left + 0x108000;
+    rect->bottom = rect->top + 0xc8000;
     return 2;
 }
 
 // EVIDENCE: for an axis in mode 1 wraps the position into the map (modulo its size); TRUE when it did.
 //   Was func_0207f99c.
 BOOL wrapPosition(Visual2dTileMapContext* self, MapPoint* pt) {
-    Visual2dMap* e = self->map;
+    Visual2dMap* map = self->map;
     s32 w = self->width;
-    s32 h = self->height;
+    s32 height = self->height;
     s32 W = w * 0x1000;
-    s32 H = h * 0x1000;
+    s32 H = height * 0x1000;
     BOOL r = FALSE;
-    if (e->wrapX == 1) {
+    if (map->wrapX == 1) {
         if (pt->x >= W) {
             r = TRUE;
             while (pt->x >= W) {
@@ -387,7 +387,7 @@ BOOL wrapPosition(Visual2dTileMapContext* self, MapPoint* pt) {
             }
         }
     }
-    if (e->wrapY == 1) {
+    if (map->wrapY == 1) {
         if (pt->y >= H) {
             r = TRUE;
             while (pt->y >= H) {
@@ -407,16 +407,16 @@ BOOL wrapPosition(Visual2dTileMapContext* self, MapPoint* pt) {
 // EVIDENCE: moves a rectangle past an edge to the map's other side (mode 1); TRUE when it is off a non-wrapping
 //   map (mode 0), which flushTileMap then clears. Was func_0207f8c4.
 BOOL wrapRect(Visual2dTileMapContext* self, MapRect* rect) {
-    Visual2dMap* e = self->map;
+    Visual2dMap* map = self->map;
     s32 dx = rect->right - rect->left;
     s32 dy = rect->bottom - rect->top;
     s32 w = self->width * 0x1000;
     s32 h = self->height * 0x1000;
-    if (e->wrapX == 0) {
+    if (map->wrapX == 0) {
         if (rect->edges & 3) {
             return TRUE;
         }
-    } else if (e->wrapX == 1) {
+    } else if (map->wrapX == 1) {
         if (rect->edges & 2) {
             rect->left = 0;
             rect->right = dx;
@@ -425,11 +425,11 @@ BOOL wrapRect(Visual2dTileMapContext* self, MapRect* rect) {
             rect->right = w;
         }
     }
-    if (e->wrapY == 0) {
+    if (map->wrapY == 0) {
         if (rect->edges & 0xc) {
             return TRUE;
         }
-    } else if (e->wrapY == 1) {
+    } else if (map->wrapY == 1) {
         if (rect->edges & 8) {
             rect->top = 0;
             rect->bottom = dy;
@@ -587,8 +587,8 @@ void updateTileMap(Visual2dTileMapContext* self) {
             showTileMap(self);
             dirty = TRUE;
         }
-        MapPoint* q = (MapPoint*)&self->map->posX;
-        MapPoint pos(*q);
+        MapPoint* mapPos = (MapPoint*)&self->map->posX;
+        MapPoint pos(*mapPos);
         BOOL moved;
         if (pos.x >> 12 != self->lastX >> 12) {
             moved = TRUE;
@@ -627,8 +627,8 @@ void updateTileMap(Visual2dTileMapContext* self) {
                                     ? 0
                                     : 1;
                 }
-                MapPoint* q2 = (MapPoint*)&map->posX;
-                MapPoint pt(*q2);
+                MapPoint* mapPos = (MapPoint*)&map->posX;
+                MapPoint pt(*mapPos);
                 wrapPosition(self, &pt);
                 s32 x = pt.x;
                 s32 y = pt.y;

@@ -124,22 +124,22 @@ TrimeshPrimitive::~TrimeshPrimitive() {}
 BOOL TrimeshPrimitive::intersectSegment(const CollisionSegment* seg, CollisionHit* hit) {
     CollisionHit* ph;
     u32 best_i;
-    CollisionMesh* m;
+    CollisionMesh* collisionMesh;
     u32 n;
     s16* nrm;
     CollisionTriangle* tris;
     if (mesh.p.ptr != 0 && mesh.p.ptr != 0 && mesh.p.ptr->loaded) {
-        m = trimeshMesh(this);
+        collisionMesh = trimeshMesh(this);
         candidateTriangles.clear();
-        m->queryTrianglesAlongSegment((const CollisionMeshSegment*)seg, &candidateTriangles);
+        collisionMesh->queryTrianglesAlongSegment((const CollisionMeshSegment*)seg, &candidateTriangles);
         n = candidateTriangles.size();
-        CollisionVertex* verts = &*m->vertices.begin();
-        nrm = &*m->normals.begin();
-        tris = &*m->triangles.begin();
+        CollisionVertex* verts = &*collisionMesh->vertices.begin();
+        nrm = &*collisionMesh->normals.begin();
+        tris = &*collisionMesh->triangles.begin();
         best_i = (u32)-1;
-        CollisionHit h;
+        CollisionHit candidateHit;
         CollisionHit best;
-        ph = hit != 0 ? &h : 0;
+        ph = hit != 0 ? &candidateHit : 0;
         for (u32 i = 0; i < n; i++) {
             u32 triangle = candidateTriangles[i];
             CollisionTriangle* tri = &tris[triangle];
@@ -160,8 +160,8 @@ BOOL TrimeshPrimitive::intersectSegment(const CollisionSegment* seg, CollisionHi
             e2.y = c.y - a.y;
             if (intersectSegmentTriangle(seg, e1, e2, d, ph)) {
                 if (ph != 0) {
-                    if ((s32)best_i < 0 || h.distance < best.distance) {
-                        best.distance = h.distance;
+                    if ((s32)best_i < 0 || candidateHit.distance < best.distance) {
+                        best.distance = candidateHit.distance;
                         best.normal.x = nrm[triangle * 3];
                         best.normal.y = nrm[triangle * 3 + 1];
                         best.normal.z = nrm[triangle * 3 + 2];
@@ -188,7 +188,7 @@ BOOL TrimeshPrimitive::intersectSegment(const CollisionSegment* seg, CollisionHi
             if (materials.size() == 0) {
                 hit->surface = -1;
             } else {
-                hit->surface = m->triangleSurfaces[candidateTriangles[best_i]];
+                hit->surface = collisionMesh->triangleSurfaces[candidateTriangles[best_i]];
             }
             return TRUE;
         }
@@ -222,11 +222,11 @@ void TrimeshPrimitive::rebuildGrid(u32 cellsX, u32 cellsY, u32 cellsZ) {
 
 void TrimeshPrimitive::drawDebug(u32 center, u32 withGrid) {
     const VecFx32* p = (const VecFx32*)center;
-    CollisionMesh* m = trimeshMesh(this);
-    u16 n = m->triangles.size();
-    CollisionTriangle* t = &*m->triangles.begin();
-    CollisionVertex* v = &*m->vertices.begin();
-    DebugDraw* d = getDebugDraw();
+    CollisionMesh* collisionMesh = trimeshMesh(this);
+    u16 n = collisionMesh->triangles.size();
+    CollisionTriangle* triangles = &*collisionMesh->triangles.begin();
+    CollisionVertex* verts = &*collisionMesh->vertices.begin();
+    DebugDraw* debugDraw = getDebugDraw();
     DebugColor cols[4] = {
         DebugColor(FX32_CONST(0.45), FX32_CONST(0.45), FX32_CONST(0.45), FX32_ONE),
         DebugColor(FX32_CONST(0.35), FX32_CONST(0.35), FX32_CONST(0.35), FX32_ONE),
@@ -234,7 +234,7 @@ void TrimeshPrimitive::drawDebug(u32 center, u32 withGrid) {
         DebugColor(FX32_CONST(0.4), FX32_CONST(0.4), FX32_CONST(0.4), FX32_ONE),
     };
     int k = 0;
-    d->color = cols[k++];
+    debugDraw->color = cols[k++];
     // REVISIT: the guard and the do-while only give the ROM's place for the limit's load (after the n == 0 test, kept
     // in a register through the loop); a for loop loads it before the test (11 differing rows). The original may have
     // had another loop shape.
@@ -242,23 +242,23 @@ void TrimeshPrimitive::drawDebug(u32 center, u32 withGrid) {
     if (i < n) {
     fx32 lim = debugDrawRange;
     do {
-        CollisionVertex& a0 = v[t->v0];
-        CollisionVertex& a1 = v[t->v1];
-        CollisionVertex& a2 = v[t->v2];
+        CollisionVertex& a0 = verts[triangles->v0];
+        CollisionVertex& a1 = verts[triangles->v1];
+        CollisionVertex& a2 = verts[triangles->v2];
         if (MATH_ABS(p->x - a0.x) <= lim && MATH_ABS(p->y - a0.y) <= lim && MATH_ABS(p->z - a0.z) <= lim) {
-            d->addTriangle(&a0, &a1, &a2);
-            d->color = cols[k];
+            debugDraw->addTriangle(&a0, &a1, &a2);
+            debugDraw->color = cols[k];
             k++;
             if (k > 3) {
                 k = 0;
             }
         }
         i++;
-        t++;
+        triangles++;
     } while (i < n);
     }
     if (withGrid) {
-        m->debugDrawGrid(p);
+        collisionMesh->debugDrawGrid(p);
     }
 }
 
@@ -327,11 +327,11 @@ BOOL intersectSegmentTriangle(const CollisionSegment* seg, CollisionVertex e1_, 
 
 BOOL TrimeshPrimitive::intersectQueuedSegments(std::vector<QueuedSegment>* segs, VecFx32* lo, VecFx32* hi) {
     BOOL ret = FALSE;
-    CollisionMesh* m = trimeshMesh(this);
+    CollisionMesh* collisionMesh = trimeshMesh(this);
     u32 n = segs->size();
     if (mesh.p.ptr != 0 && mesh.p.ptr != 0 && mesh.p.ptr->loaded && n != 0) {
         candidateTriangles.clear();
-        collisionMeshQueryBox(m, lo, hi, &candidateTriangles);
+        collisionMeshQueryBox(collisionMesh, lo, hi, &candidateTriangles);
         CollisionHit hit;
         for (u32 i = 0; i < n; i++) {
             QueuedSegment& segment = (*segs)[i];
@@ -340,9 +340,9 @@ BOOL TrimeshPrimitive::intersectQueuedSegments(std::vector<QueuedSegment>* segs,
             queued.hitOut = (u32)(segment.hits != 0 ? &hit : 0);
         }
         u32 nt = candidateTriangles.size();
-        CollisionVertex* verts = &*m->vertices.begin();
-        s16* nrm = &*m->normals.begin();
-        CollisionTriangle* tris = &*m->triangles.begin();
+        CollisionVertex* verts = &*collisionMesh->vertices.begin();
+        s16* nrm = &*collisionMesh->normals.begin();
+        CollisionTriangle* tris = &*collisionMesh->triangles.begin();
         for (u32 k = 0; k < nt; k++) {
             u32 triangle = candidateTriangles[k];
             CollisionTriangle* tri = &tris[triangle];
@@ -396,7 +396,7 @@ BOOL TrimeshPrimitive::intersectQueuedSegments(std::vector<QueuedSegment>* segs,
                     if (materials.size() == 0) {
                         out.surface = -1;
                     } else {
-                        out.surface = m->triangleSurfaces[candidateTriangles[queued.triangle]];
+                        out.surface = collisionMesh->triangleSurfaces[candidateTriangles[queued.triangle]];
                     }
                 }
             }

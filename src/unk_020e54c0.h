@@ -26,13 +26,13 @@ struct InputHolder {
 //   inputDevice. Was Unk_020e54c0.
 struct Input : InputHolder<Input> {
     // EVIDENCE: PadTouchInput: (keys & arg) != 0, this frame's PAD_Read. Was vf2.
-    virtual BOOL isHeld(int arg) = 0;
+    virtual BOOL isHeld(int mask) = 0;
     // EVIDENCE: PadTouchInput: adds arg to the keys masked out of keys until they are released. Was vf3.
-    virtual void ignoreUntilReleased(int arg) = 0;
+    virtual void ignoreUntilReleased(int mask) = 0;
     // EVIDENCE: PadTouchInput: down this frame and up the last. Was vf4.
-    virtual BOOL isPressed(int arg) = 0;
+    virtual BOOL isPressed(int mask) = 0;
     // EVIDENCE: PadTouchInput: up this frame and down the last. Was vf5.
-    virtual BOOL isReleased(int arg) = 0;
+    virtual BOOL isReleased(int mask) = 0;
     // EVIDENCE: PadTouchInput: the last frame's keys. Was vf6.
     virtual u16 getPreviousKeys() = 0;
     // EVIDENCE: PadTouchInput: this frame's keys. Was vf7.

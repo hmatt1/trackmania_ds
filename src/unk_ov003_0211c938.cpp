@@ -58,7 +58,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern SoundEffectNames* soundEffectNames;
 
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
@@ -67,7 +67,7 @@ OnScreenKeyboard* makeKeyboard(UiSpriteTable* self, int language);
 void keyboardSetLocked(OnScreenKeyboard* self, BOOL lock);
 char keyboardGetChar(OnScreenKeyboard* self, s32 key);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 int compareStrings(const char* a, const char* b);
 int findCheat(Progression* self, const char* code);
 void setCheat(Progression* self, int cheat);
@@ -78,20 +78,20 @@ void profileSetInUse(Profile* self, u8 inUse);
 void messageScreenSetNext(s32 next, u8 flag);
 void messageScreenShowTitle(u8 showTitle);
 void messageScreenSetTitleByName(const char* name);
-void messageScreenSetTitle(const char* s);
+void messageScreenSetTitle(const char* text);
 void messageScreenShowText(u8 showText);
-void messageScreenSetText(const char* s);
+void messageScreenSetText(const char* text);
 void messageScreenShowLine1(u8 showLine1);
 void messageScreenSetLine1ByName(const char* name);
-void messageScreenSetLine1(const char* s);
+void messageScreenSetLine1(const char* text);
 void messageScreenShowLine2(u8 showLine2);
 void messageScreenSetLine2ByName(const char* name);
-void messageScreenSetLine2(const char* s);
+void messageScreenSetLine2(const char* text);
 void messageScreenSetTextAlone(u8 textAlone);
 }
 
 // REVISIT: the ARM copy of the counted pointers' conversion in src/unk_020caeec.cpp.
-Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* p);
+Unk_Ptr<MenuNode> keyboardNodePtr(OnScreenKeyboard* keyboard);
 
 // ---- the unit ----
 
@@ -156,9 +156,9 @@ NameEntryScreen::~NameEntryScreen() {
 }
 
 void NameEntryScreen::enter(int prevState) {
-    GraphicsManagerBase* g = graphicsManager;
-    savedDisplayMode = g->getDisplayMode();
-    g->setDisplayMode(4);
+    GraphicsManagerBase* graphicsManager_ = graphicsManager;
+    savedDisplayMode = graphicsManager_->getDisplayMode();
+    graphicsManager_->setDisplayMode(4);
     s32 old = prevScreen;
     FrontEndScreen::enter(prevState);
     prevScreen = prevState;
@@ -175,7 +175,7 @@ void NameEntryScreen::enter(int prevState) {
 void NameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     OnScreenKeyboard* keys;
     TextNode* text;
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     copyString((char*)oldName, (char*)nameBuf);
     u32 len = stringLength((char*)nameBuf);
     for (u32 i = len; i < maxChars; i++) {
@@ -195,7 +195,7 @@ void NameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu
     keyboard = keys;
     keyboard->func_vf6(textTableLanguageArg());
     itemMenu_.ptr->addNode(keyboardNodePtr(keyboard.ptr));
-    text = makeText(m, (char*)nameBuf, s_pos.x, s_pos.y, 2, 1, 0, 0xfc000);
+    text = makeText(uiFactory_, (char*)nameBuf, s_pos.x, s_pos.y, 2, 1, 0, 0xfc000);
     nameNode = text;
     if (!single) {
         titleMenu_.ptr->addNode(toNodePtr(nameNode.ptr));
@@ -210,8 +210,8 @@ void NameEntryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu
 
 void NameEntryScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    s32 r = getItemMenu().ptr->update();
-    switch (r) {
+    s32 menuResult = getItemMenu().ptr->update();
+    switch (menuResult) {
     case -1:
         break;
     case 1000:
@@ -256,8 +256,8 @@ void NameEntryScreen::updateScreen(int frames) {
         }
         break;
     default:
-        if (keyboardGetChar(keyboard.ptr, r) != ' ' && typed < maxChars) {
-            nameBuf[typed] = keyboardGetChar(keyboard.ptr, r);
+        if (keyboardGetChar(keyboard.ptr, menuResult) != ' ' && typed < maxChars) {
+            nameBuf[typed] = keyboardGetChar(keyboard.ptr, menuResult);
             typed++;
             nameNode->setText((char*)nameBuf);
             if (typed == maxChars) {
@@ -312,9 +312,9 @@ void NameEntryScreen::leave(int nextState) {
         }
     }
     if (storeName) {
-        SaveTables* q = saveTables;
-        profileSetName((Profile*)q->tables[q->profile * 3].table, (char*)nameBuf);
-        profileSetInUse((Profile*)q->tables[q->profile * 3].table, 1);
+        SaveTables* saveTables_ = saveTables;
+        profileSetName((Profile*)saveTables_->tables[saveTables_->profile * 3].table, (char*)nameBuf);
+        profileSetInUse((Profile*)saveTables_->tables[saveTables_->profile * 3].table, 1);
     }
     graphicsManager->setDisplayMode(savedDisplayMode);
     savedDisplayMode = -1;
@@ -359,10 +359,10 @@ BOOL NameEntryScreen::checkName() {
     if (!found) {
         return FALSE;
     }
-    Progression* t = progression;
-    int cheat = findCheat(t, (char*)nameBuf);
+    Progression* progression_ = progression;
+    int cheat = findCheat(progression_, (char*)nameBuf);
     if (cheat != 0) {
-        setCheat(t, cheat);
+        setCheat(progression_, cheat);
         AudioManager* audio = audioManager;
         audio->playSound(Unk_ov003_0211c938_getInstance()->unk_30);
         switch (cheat) {

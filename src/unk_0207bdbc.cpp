@@ -50,9 +50,9 @@ void PolledTaskList::pollAll() {
     }
 }
 
-void PolledTaskList::remove(PolledTask* p) {
+void PolledTaskList::remove(PolledTask* task) {
     for (PolledTaskIter it(head, &slots); it.index != freeSlot;) {
-        if (*it.get() == p) {
+        if (*it.get() == task) {
             it = erase(it.index);
         } else {
             it.advance(0);

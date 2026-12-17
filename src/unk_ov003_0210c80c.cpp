@@ -31,7 +31,7 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
@@ -40,7 +40,7 @@ MenuNode* makeLButton(UiSpriteTable* self, u32 kind);
 MenuNode* makeRButton(UiSpriteTable* self, u32 kind);
 void func_0208a380(char* dst, const char* src);
 
-void getChallengeName(char* buf, int size, s32 a, s32 mode, int i, s32 c);
+void getChallengeName(char* buf, int size, s32 a, s32 mode, int challenge, s32 env);
 // REVISIT: as in src/unk_ov003_02100c3c.cpp.
 void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos);
 }
@@ -80,14 +80,14 @@ static Unk_Vec2 statisticsTitlePos(FX32_CONST(128), FX32_CONST(25));
 
 // The third save table (as in src/unk_ov003_02100c3c.cpp).
 static inline ProfileProgress* Unk_ov003_0210c80c_rec() {
-    SaveTables* q = saveTables;
-    return (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
+    SaveTables* saveTables_ = saveTables;
+    return (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
 }
 
 // A text by its name.
 static inline const char* Unk_ov003_0210c80c_text(const char* name) {
-    TextTable* t = textTable;
-    return textTableGetText(t, textTableFindId(t, name));
+    TextTable* textTable_ = textTable;
+    return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 // The names of the favourite environment and mode.
@@ -133,10 +133,10 @@ void StatisticsPageScreen::leave(int nextState) {
 
 void StatisticsPageScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    s32 r = getItemMenu().ptr->update();
+    s32 menuResult = getItemMenu().ptr->update();
     // The ROM tests -1 first and puts its block last: the switch is in the `if`.
-    if (r != -1) {
-        switch (r) {
+    if (menuResult != -1) {
+        switch (menuResult) {
         case 1001:
             goTo(0x88, 0, 0, 0, 1);
             break;
@@ -204,30 +204,30 @@ void StatisticsPageScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
 void StatisticsPageScreen::addPlayCounts(Unk_Ptr<Menu> titleMenu_, int mode) {
     char buf[30];
     char tbuf[15];
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     ProfileProgress* rec = Unk_ov003_0210c80c_rec();
     fx32 y = FX32_CONST(60);
     if (mode == 1) {
         Unk_ov003_0210c80c_time(buf, tbuf, rec->playTime[mode]);
-        titleMenu_.ptr->addNode(makeTextByName(m, "StatisticsRaceTime", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
-        titleMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
+        titleMenu_.ptr->addNode(makeTextByName(uiFactory_, "StatisticsRaceTime", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
+        titleMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
     } else {
         Unk_ov003_0210c80c_time(buf, tbuf, rec->playTime[mode]);
-        titleMenu_.ptr->addNode(makeTextByName(m, "StatisticsPlayTime", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
-        titleMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
+        titleMenu_.ptr->addNode(makeTextByName(uiFactory_, "StatisticsPlayTime", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
+        titleMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
         formatString(buf, 30, "%u", rec->resetCount[mode]);
         y += FX32_CONST(35);
-        titleMenu_.ptr->addNode(makeTextByName(m, "StatisticsResetCount", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
-        titleMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), y + FX32_CONST(15), 0, 1, 0, FX32_CONST(252)));
+        titleMenu_.ptr->addNode(makeTextByName(uiFactory_, "StatisticsResetCount", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
+        titleMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), y + FX32_CONST(15), 0, 1, 0, FX32_CONST(252)));
     }
     formatString(buf, 30, "%u", rec->challengeCount[mode]);
     titleMenu_.ptr->addNode(
-        makeTextByName(m, "StatisticsNumChallenges", FX32_CONST(128), y + FX32_CONST(35), 0, 1, 0, FX32_CONST(252)));
-    titleMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), y + FX32_CONST(50), 0, 1, 0, FX32_CONST(252)));
+        makeTextByName(uiFactory_, "StatisticsNumChallenges", FX32_CONST(128), y + FX32_CONST(35), 0, 1, 0, FX32_CONST(252)));
+    titleMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), y + FX32_CONST(50), 0, 1, 0, FX32_CONST(252)));
     formatString(buf, 30, "%u", rec->finishCount[mode]);
     titleMenu_.ptr->addNode(
-        makeTextByName(m, "StatisticsFinishCount", FX32_CONST(128), y + FX32_CONST(70), 0, 1, 0, FX32_CONST(252)));
-    titleMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), y + FX32_CONST(85), 0, 1, 0, FX32_CONST(252)));
+        makeTextByName(uiFactory_, "StatisticsFinishCount", FX32_CONST(128), y + FX32_CONST(70), 0, 1, 0, FX32_CONST(252)));
+    titleMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), y + FX32_CONST(85), 0, 1, 0, FX32_CONST(252)));
 }
 
 // The mode (for the save table's functions) of an index 0..4: the reverse of the save table's mapping of a mode to
@@ -268,23 +268,23 @@ static inline void Unk_ov003_0210c80c_challenge(char* buf, int mode) {
 //   (races), "StatisticsFavouriteChallenge" and the medal counts. Was func_0210ce54.
 void StatisticsPageScreen::addRecords(Unk_Ptr<Menu> itemMenu_, int mode) {
     char buf[30];
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     ProfileProgress* rec = Unk_ov003_0210c80c_rec();
     fx32 y = FX32_CONST(50);
-    itemMenu_.ptr->addNode(makeTextByName(m, "StatisticsCoppers", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory_, "StatisticsCoppers", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
     formatString(buf, 30, "%uc", rec->getCoppers(mode));
-    itemMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(65), 0, 1, 0, FX32_CONST(252)));
+    itemMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(65), 0, 1, 0, FX32_CONST(252)));
     if (mode == 0) {
         Unk_ov003_0210c80c_envName(buf);
         y += FX32_CONST(35);
         itemMenu_.ptr->addNode(
-            makeTextByName(m, "StatisticsFavouriteEnvironment", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
-        itemMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), y + FX32_CONST(15), 0, 1, 0, FX32_CONST(252)));
+            makeTextByName(uiFactory_, "StatisticsFavouriteEnvironment", FX32_CONST(128), y, 0, 1, 0, FX32_CONST(252)));
+        itemMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), y + FX32_CONST(15), 0, 1, 0, FX32_CONST(252)));
     }
     Unk_ov003_0210c80c_challenge(buf, mode);
-    itemMenu_.ptr->addNode(makeTextByName(m, "StatisticsFavouriteChallenge", FX32_CONST(128), y + FX32_CONST(35), 0, 1,
+    itemMenu_.ptr->addNode(makeTextByName(uiFactory_, "StatisticsFavouriteChallenge", FX32_CONST(128), y + FX32_CONST(35), 0, 1,
                                        0, FX32_CONST(252)));
-    itemMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), y + FX32_CONST(50), 0, 1, 0, FX32_CONST(252)));
+    itemMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), y + FX32_CONST(50), 0, 1, 0, FX32_CONST(252)));
     // The medal counts of the mode (as the environment menu draws them); only modes 0..2 come here.
     int k;
     if (mode == 0) {
@@ -310,33 +310,33 @@ enum Unk_ov003_0210c80c_Index { Unk_ov003_0210c80c_Index_0, Unk_ov003_0210c80c_I
 void StatisticsPageScreen::addPerformance(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     char buf[30];
     char tbuf[15];
-    UiFactory* m = uiFactory;
+    UiFactory* uiFactory_ = uiFactory;
     ProfileProgress* rec = Unk_ov003_0210c80c_rec();
     Unk_ov003_0210c80c_Index i = Unk_ov003_0210c80c_Index_4;
     Unk_ov003_0210c80c_time(buf, tbuf, rec->playTime[i]);
     titleMenu_.ptr->addNode(
-        makeTextByName(m, "StatisticsPlayTime", FX32_CONST(128), FX32_CONST(60), 0, 1, 0, FX32_CONST(252)));
-    titleMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
+        makeTextByName(uiFactory_, "StatisticsPlayTime", FX32_CONST(128), FX32_CONST(60), 0, 1, 0, FX32_CONST(252)));
+    titleMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(75), 0, 1, 0, FX32_CONST(252)));
     formatString(buf, 30, "%d", rec->challengeCount[i]);
     titleMenu_.ptr->addNode(
-        makeTextByName(m, "StatisticsNumRaces", FX32_CONST(128), FX32_CONST(95), 0, 1, 0, FX32_CONST(252)));
-    titleMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(110), 0, 1, 0, FX32_CONST(252)));
+        makeTextByName(uiFactory_, "StatisticsNumRaces", FX32_CONST(128), FX32_CONST(95), 0, 1, 0, FX32_CONST(252)));
+    titleMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(110), 0, 1, 0, FX32_CONST(252)));
     formatString(buf, 30, "%u", rec->racesWon);
     titleMenu_.ptr->addNode(
-        makeTextByName(m, "StatisticsRacesWon", FX32_CONST(128), FX32_CONST(130), 0, 1, 0, FX32_CONST(252)));
-    titleMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(145), 0, 1, 0, FX32_CONST(252)));
+        makeTextByName(uiFactory_, "StatisticsRacesWon", FX32_CONST(128), FX32_CONST(130), 0, 1, 0, FX32_CONST(252)));
+    titleMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(145), 0, 1, 0, FX32_CONST(252)));
     formatString(buf, 30, "%u", rec->racesLost);
     titleMenu_.ptr->addNode(
-        makeTextByName(m, "StatisticsRacesLost", FX32_CONST(128), FX32_CONST(165), 0, 1, 0, FX32_CONST(252)));
-    titleMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(180), 0, 1, 0, FX32_CONST(252)));
+        makeTextByName(uiFactory_, "StatisticsRacesLost", FX32_CONST(128), FX32_CONST(165), 0, 1, 0, FX32_CONST(252)));
+    titleMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(180), 0, 1, 0, FX32_CONST(252)));
     formatString(buf, 30, "%dc", rec->getCoppers(4));
     itemMenu_.ptr->addNode(
-        makeTextByName(m, "StatisticsCoppers", FX32_CONST(128), FX32_CONST(50), 0, 1, 0, FX32_CONST(252)));
-    itemMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(65), 0, 1, 0, FX32_CONST(252)));
+        makeTextByName(uiFactory_, "StatisticsCoppers", FX32_CONST(128), FX32_CONST(50), 0, 1, 0, FX32_CONST(252)));
+    itemMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(65), 0, 1, 0, FX32_CONST(252)));
     Unk_ov003_0210c80c_modeName(buf);
     itemMenu_.ptr->addNode(
-        makeTextByName(m, "StatisticsFavouriteMode", FX32_CONST(128), FX32_CONST(85), 0, 1, 0, FX32_CONST(252)));
-    itemMenu_.ptr->addNode(makeText(m, buf, FX32_CONST(128), FX32_CONST(100), 0, 1, 0, FX32_CONST(252)));
+        makeTextByName(uiFactory_, "StatisticsFavouriteMode", FX32_CONST(128), FX32_CONST(85), 0, 1, 0, FX32_CONST(252)));
+    itemMenu_.ptr->addNode(makeText(uiFactory_, buf, FX32_CONST(128), FX32_CONST(100), 0, 1, 0, FX32_CONST(252)));
 }
 
 // EVIDENCE: addRecentPlayers: makeMenus calls it for 0x8d after the title "StatisticsRecentPlayersTitle"; empty. Was

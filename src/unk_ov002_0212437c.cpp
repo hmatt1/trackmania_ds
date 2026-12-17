@@ -311,8 +311,8 @@ EditorGrid::~EditorGrid() {
     }
 }
 
-static inline void pushRedo(EditorGrid* self, EditorUndoEntry* e) {
-    self->redoStack.push_back(e);
+static inline void pushRedo(EditorGrid* self, EditorUndoEntry* entry) {
+    self->redoStack.push_back(entry);
     editorUiEnableRedo(editorUi, 1);
 }
 
@@ -549,12 +549,12 @@ extern "C" BOOL editorGridRemovePiece(
         return FALSE;
     }
 
-    u8* g = &self->grid[0][0][0];
+    u8* cells = &self->grid[0][0][0];
     for (s32 i = 0; i < 8000; i++) {
-        if (*g == slot) {
-            *g = 0;
+        if (*cells == slot) {
+            *cells = 0;
         }
-        g++;
+        cells++;
     }
 
     if (recordUndo) {
@@ -567,27 +567,27 @@ extern "C" BOOL editorGridRemovePiece(
         }
         EditorUndoEntry* undo = self->undoPool.back();
         self->undoPool.pop_back();
-        TrackPiece* p = self->pieces[slot];
+        TrackPiece* slotPiece = self->pieces[slot];
         undo->action = 1;
-        const VecFx32& ppos = p->getPos();
+        const VecFx32& ppos = slotPiece->getPos();
         undo->pos.x = ppos.x;
         undo->pos.y = ppos.y;
         undo->pos.z = ppos.z;
-        undo->pieceId = p->id;
-        undo->rot = p->rotation;
+        undo->pieceId = slotPiece->id;
+        undo->rot = slotPiece->rotation;
         undo->groupId = groupId;
         editorGridPushUndo(self, undo);
         clearRedo(self);
     }
 
-    TrackPiece* p = self->pieces[slot];
+    TrackPiece* slotPiece = self->pieces[slot];
     BOOL restorePillar = FALSE;
     TrackPiece* above = NULL;
-    u8 pid = (u8)p->id;
+    u8 pid = (u8)slotPiece->id;
     TrackPieceInfo* pinfo;
-    u8 fullCost = p->fullEnvCost;
-    if (p->id == 57 && raceSetup->environment == 2) {
-        const VecFx32& ppos = p->getPos();
+    u8 fullCost = slotPiece->fullEnvCost;
+    if (slotPiece->id == 57 && raceSetup->environment == 2) {
+        const VecFx32& ppos = slotPiece->getPos();
         VecFx32 abovePos;
         abovePos.x = ppos.x;
         abovePos.y = ppos.y;
@@ -690,8 +690,8 @@ extern "C" void editorGridClear(EditorGrid* self, BOOL forceAll) {
     }
 
     for (s32 i = 0; i < self->undoStack.size(); i++) {
-        EditorUndoEntry* e = self->undoStack[i];
-        self->undoPool.push_back(e);
+        EditorUndoEntry* undo = self->undoStack[i];
+        self->undoPool.push_back(undo);
     }
     self->undoStack.clear();
     editorUiEnableUndo(editorUi, 0);

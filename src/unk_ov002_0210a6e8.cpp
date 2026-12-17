@@ -181,11 +181,11 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
     }
     TrackPiece* n = roadPainterMakeJoiningPiece(self, old, dir);
     if (n != 0) {
-        TrackPiece* e = editorGridPieceAt(grid, old);
-        if (e != 0) {
-            if (!roadPainterIsSamePiece(self, e, n)) {
+        TrackPiece* oldPiece = editorGridPieceAt(grid, old);
+        if (oldPiece != 0) {
+            if (!roadPainterIsSamePiece(self, oldPiece, n)) {
                 u16 k = editorGridNewUndoGroup(grid);
-                editorGridRemovePiece(grid, e, 1, k);
+                editorGridRemovePiece(grid, oldPiece, 1, k);
                 editorGridAddPiece(grid, n, 1, k);
                 self->changed = 1;
             } else {
@@ -197,9 +197,9 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
         }
     }
     n = roadPainterMakeJoiningPiece(self, pos, 0);
-    TrackPiece* e = editorGridPieceAt(grid, pos);
+    TrackPiece* pieceHere = editorGridPieceAt(grid, pos);
     if (n != 0) {
-        Unk_0209d25c_58_put(self, grid, e, n);
+        Unk_0209d25c_58_put(self, grid, pieceHere, n);
     } else {
         if (self->family != 0) {
             n = new TrackPiece(self->family, pos, 0);
@@ -209,7 +209,7 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
         if (dir == 4 || dir == 1) {
             trackPieceRotate(n, 0);
         }
-        Unk_0209d25c_58_put(self, grid, e, n);
+        Unk_0209d25c_58_put(self, grid, pieceHere, n);
     }
 }
 

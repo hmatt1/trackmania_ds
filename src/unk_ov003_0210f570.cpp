@@ -26,19 +26,19 @@
 extern "C" {
 struct UiSpriteTable;
 extern UiSpriteTable* uiSpriteTable;
-MenuNode* makeFittedText(UiSpriteTable* self, const char* s);
+MenuNode* makeFittedText(UiSpriteTable* self, const char* text);
 MenuNode* makeDownButton(UiSpriteTable* self, int kind);
 MenuNode* makeUpButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
-void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* e);
+void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
 // REVISIT: see src/unk_020c70c0.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 // FrontEndScreen's palette cycle (src/unk_ov003_02111904.cpp).
 void frontEndCyclePalette(FrontEndScreen* self);
@@ -50,7 +50,7 @@ void frontEndMenuScreenClearItems(FrontEndMenuScreen* self);
 void frontEndMenuScreenUpdateScrollArrows(FrontEndMenuScreen* self);
 void frontEndMenuScreenUpdateABButtons(FrontEndMenuScreen* self);
 FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* self, u32 menuItemIndex, const Unk_Vec2* pos);
-void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* self, FrontEndMenuItemNodes* r, u32 menuItemIndex);
+void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* self, FrontEndMenuItemNodes* nodes, u32 menuItemIndex);
 }
 
 // ---- the unit ----
@@ -63,8 +63,8 @@ void Unk_freeVector(std::vector<T>& v) {
 
 // The text of a name.
 static inline const char* Unk_textOf(const char* name) {
-    TextTable* t = textTable;
-    return textTableGetText(t, textTableFindId(t, name));
+    TextTable* textTable_ = textTable;
+    return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 // The place of an item's second sprite (unk_18), and the default place of the sprite 0x82 every item has (makeMenus
@@ -118,8 +118,8 @@ void FrontEndMenuScreen::leave(int nextState) {
 // REVISIT: the number of a menu's selected node (-1: none); a helper for the temporary's place on the stack, as in
 // src/unk_020b8b00.cpp.
 static inline s32 Unk_selectedOf(Menu* self) {
-    Unk_020ba574_Ptr<MenuNode> p = self->getSelectedNode();
-    return p.ptr != 0 ? (s32)p.ptr->id : -1;
+    Unk_020ba574_Ptr<MenuNode> selectedNode = self->getSelectedNode();
+    return selectedNode.ptr != 0 ? (s32)selectedNode.ptr->id : -1;
 }
 
 void FrontEndMenuScreen::updateScreen(int frames) {
@@ -136,16 +136,16 @@ void FrontEndMenuScreen::updateScreen(int frames) {
         if (menuItems.size() == 0) {
             onConfirmNoItem();
         } else {
-            FrontEndMenuItem* e = &menuItems[selected];
-            if (e->target != 152 && e->target != 149) {
+            FrontEndMenuItem* item = &menuItems[selected];
+            if (item->target != 152 && item->target != 149) {
                 if (!onItemChosen(selected)) {
                     break;
                 }
                 s32 mode = 0;
-                if (e->changesMode) {
+                if (item->changesMode) {
                     mode = 1;
                 }
-                goTo(e->target, e->fade, 0, mode, 1);
+                goTo(item->target, item->fade, 0, mode, 1);
                 return;
             } else {
                 onConfirmNoItem();
@@ -218,11 +218,11 @@ void FrontEndMenuScreen::updateScreen(int frames) {
                 itemRows[j].node.ptr->moveTo(layout.itemRightX - w, layout.firstY + (j - 1) * step, 1);
                 itemRows[j - 1] = itemRows[j];
             }
-            FrontEndMenuItemNodes e =
+            FrontEndMenuItemNodes rowNodes =
                 frontEndMenuScreenMakeItemNode(this, itemRows[layout.shownCount - 2].node.ptr->id + 1,
                                     &Unk_Vec2(layout.itemRightX, layout.firstY + (layout.shownCount - 1) * step));
-            getItemMenu().ptr->addNode(e.node);
-            itemRows[layout.shownCount - 1] = e;
+            getItemMenu().ptr->addNode(rowNodes.node);
+            itemRows[layout.shownCount - 1] = rowNodes;
             moved = TRUE;
         }
         s32 first = itemRows[0].node.ptr->id;
@@ -237,10 +237,10 @@ void FrontEndMenuScreen::updateScreen(int frames) {
                 itemRows[j].node.ptr->moveTo(layout.itemRightX - w, layout.firstY + (j + 1) * step, 1);
                 itemRows[j + 1] = itemRows[j];
             }
-            FrontEndMenuItemNodes e = frontEndMenuScreenMakeItemNode(this, itemRows[1].node.ptr->id - 1,
+            FrontEndMenuItemNodes rowNodes = frontEndMenuScreenMakeItemNode(this, itemRows[1].node.ptr->id - 1,
                                                           &Unk_Vec2(layout.itemRightX, layout.firstY));
-            getItemMenu().ptr->addNode(e.node);
-            itemRows[0] = e;
+            getItemMenu().ptr->addNode(rowNodes.node);
+            itemRows[0] = rowNodes;
             moved = TRUE;
         }
         if (moved) {
@@ -422,9 +422,9 @@ void FrontEndMenuScreen::chooseItem(int menuItemIndex) {
 // EVIDENCE: the twin of MenuScreen::clearItems (takes the item rows out of the menu, empties both vectors).
 //   Was func_ov003_0210fb18.
 void frontEndMenuScreenClearItems(FrontEndMenuScreen* self) {
-    Unk_Ptr<Menu> t = self->getItemMenu();
+    Unk_Ptr<Menu> itemMenu = self->getItemMenu();
     for (u32 i = 0; i < self->itemRows.size(); i++) {
-        t->removeNode(self->itemRows[i].node);
+        itemMenu->removeNode(self->itemRows[i].node);
     }
     self->itemRows.clear();
     self->menuItems.clear();
@@ -468,11 +468,11 @@ void FrontEndMenuScreen::makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> i
 // EVIDENCE: the twin of MenuScreen::makeItemNode (item menuItemIndex's row node and text at pos). Was func_ov003_0210f76c.
 FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* self, u32 menuItemIndex, const Unk_Vec2* pos) {
     FrontEndMenuItemNodes r;
-    FrontEndMenuItem* e = &self->menuItems[menuItemIndex];
-    UiFactory* m = uiFactory;
-    s32 h = getFont(m, self->itemFont).ptr->lineHeight;
-    r.text = makeText(m, (const char*)e->text, 0, h / 2, self->itemFont, 0, 1, 0x100000);
-    if (e->target == 152 || e->target == 149) {
+    FrontEndMenuItem* menuItem = &self->menuItems[menuItemIndex];
+    UiFactory* uiFactory_ = uiFactory;
+    s32 h = getFont(uiFactory_, self->itemFont).ptr->lineHeight;
+    r.text = makeText(uiFactory_, (const char*)menuItem->text, 0, h / 2, self->itemFont, 0, 1, 0x100000);
+    if (menuItem->target == 152 || menuItem->target == 149) {
         r.text.ptr->setPaletteOffset(1);
     }
     s32 w = toNodePtr(r.text.ptr).ptr->size.x;
@@ -483,8 +483,8 @@ FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* self, u
     r.node.ptr->addChild(toNodePtr(r.text.ptr));
     r.node.ptr->navMode = 1;
     r.node.ptr->navAxes = 2;
-    r.node.ptr->moveSound = m->moveSound;
-    r.node.ptr->selectSound = m->selectSound;
+    r.node.ptr->moveSound = uiFactory_->moveSound;
+    r.node.ptr->selectSound = uiFactory_->selectSound;
     r.node.ptr->wraps = self->menuItems.size() <= self->layout.shownCount && self->layout.wraps == 1;
     frontEndMenuScreenAddItemSprites(self, &r, menuItemIndex);
     return r;
@@ -492,27 +492,27 @@ FrontEndMenuItemNodes frontEndMenuScreenMakeItemNode(FrontEndMenuScreen* self, u
 
 // EVIDENCE: the twin of MenuScreen::addItemSprites (the row's entry 0x82 sprite, the item's optional sprites and
 //   second text). Was func_ov003_0210f570.
-void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* self, FrontEndMenuItemNodes* r, u32 menuItemIndex) {
-    UiFactory* m = uiFactory;
-    FrontEndMenuItem* e = &self->menuItems[menuItemIndex];
-    s32 half = getFont(m, self->itemFont).ptr->lineHeight / 2;
-    fx32 x0 = r->node.ptr->pos.x;
-    r->unk_08 = makeEntryNode(m, 0x82, self->layout.rowSpritePos);
-    r->node.ptr->addChild(r->unk_08);
-    if (e->sprite != 0) {
-        r->node.ptr->addChild(makeEntryNode(m, e->sprite, Unk_Vec2(e->spritePos.x - x0, e->spritePos.y)));
+void frontEndMenuScreenAddItemSprites(FrontEndMenuScreen* self, FrontEndMenuItemNodes* nodes, u32 menuItemIndex) {
+    UiFactory* uiFactory_ = uiFactory;
+    FrontEndMenuItem* menuItem = &self->menuItems[menuItemIndex];
+    s32 half = getFont(uiFactory_, self->itemFont).ptr->lineHeight / 2;
+    fx32 x0 = nodes->node.ptr->pos.x;
+    nodes->unk_08 = makeEntryNode(uiFactory_, 0x82, self->layout.rowSpritePos);
+    nodes->node.ptr->addChild(nodes->unk_08);
+    if (menuItem->sprite != 0) {
+        nodes->node.ptr->addChild(makeEntryNode(uiFactory_, menuItem->sprite, Unk_Vec2(menuItem->spritePos.x - x0, menuItem->spritePos.y)));
     }
-    if (e->sprite2 != 0) {
-        r->node.ptr->addChild(
-            makeEntryNode(m, e->sprite2, Unk_Vec2(frontEndItemSprite2Pos.x - x0, frontEndItemSprite2Pos.y)));
+    if (menuItem->sprite2 != 0) {
+        nodes->node.ptr->addChild(
+            makeEntryNode(uiFactory_, menuItem->sprite2, Unk_Vec2(frontEndItemSprite2Pos.x - x0, frontEndItemSprite2Pos.y)));
     }
-    if (e->hasExtraText) {
+    if (menuItem->hasExtraText) {
         // REVISIT: released as RefPtr does (no reload), not as Unk_Ptr, as in the twin.
-        RefPtr<TextNode> t = makeText(uiFactory, (const char*)e->extraText, e->extraTextPos.x - x0,
-                                                       half + e->extraTextPos.y, 1, 0, 1, 0x100000);
-        if (e->target == 152 || e->target == 149) {
+        RefPtr<TextNode> t = makeText(uiFactory, (const char*)menuItem->extraText, menuItem->extraTextPos.x - x0,
+                                                       half + menuItem->extraTextPos.y, 1, 0, 1, 0x100000);
+        if (menuItem->target == 152 || menuItem->target == 149) {
             t.ptr->setPaletteOffset(1);
         }
-        r->node.ptr->addChild(toNodePtr(t.ptr));
+        nodes->node.ptr->addChild(toNodePtr(t.ptr));
     }
 }

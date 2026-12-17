@@ -50,7 +50,7 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
                             fx32 width);
 MenuNode* makeButton(UiFactory* self, u32 kind, u32 id, u32 keys, const Unk_Vec2& pos);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----
@@ -102,7 +102,7 @@ struct MultiplayerRecordsScreen : FrontEndScreen {
     virtual const char* bottomScreenBackground();
 
     void showOpponent(s32 shownOpponent_);
-    void func_push_standin(const OpponentRecord& r);
+    void func_push_standin(const OpponentRecord& record);
 };
 
 static inline SoundEffectNames* Unk_ov003_02105194_getInstance() {
@@ -114,8 +114,8 @@ static inline SoundEffectNames* Unk_ov003_02105194_getInstance() {
 
 // The player's name.
 static inline char* Unk_ov003_02105194_name() {
-    SaveTables* q = saveTables;
-    return ((ProfileView*)q->tables[q->profile * 3].table)->name;
+    SaveTables* saveTables_ = saveTables;
+    return ((ProfileView*)saveTables_->tables[saveTables_->profile * 3].table)->name;
 }
 
 MultiplayerRecordsScreen::MultiplayerRecordsScreen() : FrontEndScreen(0x4b), shownOpponent(-1), opponentCount(0) {}
@@ -207,8 +207,8 @@ void MultiplayerRecordsScreen::updateScreen(int frames) {
             if (shownOpponent < 0) {
                 shownOpponent = opponentCount - 1;
             }
-            AudioManager* o = audioManager;
-            o->playSound(Unk_ov003_02105194_getInstance()->unk_20);
+            AudioManager* audioManager_ = audioManager;
+            audioManager_->playSound(Unk_ov003_02105194_getInstance()->unk_20);
             showOpponent(shownOpponent);
         }
         break;
@@ -218,8 +218,8 @@ void MultiplayerRecordsScreen::updateScreen(int frames) {
             if (shownOpponent >= opponentCount) {
                 shownOpponent = 0;
             }
-            AudioManager* o = audioManager;
-            o->playSound(Unk_ov003_02105194_getInstance()->unk_20);
+            AudioManager* audioManager_ = audioManager;
+            audioManager_->playSound(Unk_ov003_02105194_getInstance()->unk_20);
             showOpponent(shownOpponent);
         }
         break;
@@ -285,8 +285,8 @@ void MultiplayerRecordsScreen::showOpponent(s32 shownOpponent_) {
 
 // REVISIT: no such function is in the ROM (nothing refers to it, so the link drops it): opponents was filled somewhere,
 // and the vector's growth code that needs ends the string pool with "vector length error", as in the ROM.
-void MultiplayerRecordsScreen::func_push_standin(const OpponentRecord& r) {
-    opponents.push_back(r);
+void MultiplayerRecordsScreen::func_push_standin(const OpponentRecord& record) {
+    opponents.push_back(record);
 }
 
 #include <nitro/code32.h>

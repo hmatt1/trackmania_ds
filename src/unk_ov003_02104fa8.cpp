@@ -54,8 +54,8 @@ void MultiCardPlayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIt
         v->y = 0x2000;
         (*items)[i].sprite = 1;
     }
-    TextTable* t = textTable;
-    layout->title = textTableFindId(t, "MultiCardTitle");
+    TextTable* textTable_ = textTable;
+    layout->title = textTableFindId(textTable_, "MultiCardTitle");
     layout->backScreen = 0x34;
     layout->hasBack = 1;
     layout->backFade = 0;

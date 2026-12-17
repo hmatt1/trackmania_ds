@@ -27,7 +27,7 @@ struct HudBacking : ParticleSystem {
     virtual BOOL hasCustomDraw();
     virtual BOOL setupOwnMatrix();
     virtual void draw(VecFx32* right, VecFx32* up);
-    void setSingleDigitLaps(BOOL b);
+    void setSingleDigitLaps(BOOL single);
 };
 
 HudBacking::HudBacking(const char* name) : showCountdown(0), showLaps(0), showSplit(0), splitTimeOnly(0), lapsX(-21) {
@@ -106,8 +106,8 @@ void HudBacking::draw(VecFx32* right, VecFx32* up) {
 
 // EVIDENCE: RaceHud's setLaps calls it with 1 for up to 9 laps and 0 for more; it moves the lap panel's quad
 //   (lapsX -21 or -6). Was func_01ffeddc.
-void HudBacking::setSingleDigitLaps(BOOL b) {
-    if (b) {
+void HudBacking::setSingleDigitLaps(BOOL single) {
+    if (single) {
         lapsX = -21;
     } else {
         lapsX = -6;

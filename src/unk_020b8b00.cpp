@@ -85,19 +85,19 @@ void saveScreenStart(s32 a, s32 b, s32 c, s32 d);
 
 struct UiSpriteTable;
 extern UiSpriteTable* uiSpriteTable;
-MenuNode* makeFittedText(UiSpriteTable* self, const char* s);
+MenuNode* makeFittedText(UiSpriteTable* self, const char* text);
 MenuNode* makeDownButton(UiSpriteTable* self, int kind);
 MenuNode* makeUpButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 Unk_Ptr<Font> getFont(UiFactory* self, int fontIndex);
 UiSpriteEntry* getSpriteEntry(UiFactory* self, u32 spriteIndex);
-TextNode* makeText(UiFactory* self, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
+TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
 MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos);
-void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* e);
-void cyclePalette(MenuScreen* p);
-Unk_Ptr<MenuNode> toNodePtr(MenuNode* p);
+void setNodeSpriteEntry(NodeSprite* self, const UiSpriteEntry* entry);
+void cyclePalette(MenuScreen* self);
+Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 }
 
 // ---- the unit ----
@@ -119,8 +119,8 @@ static Unk_Vec2 menuRowSpritePos(-0x1bfff, 0x1000);
 
 // The text of a name.
 static inline const char* Unk_textOf(const char* name) {
-    TextTable* t = textTable;
-    return textTableGetText(t, textTableFindId(t, name));
+    TextTable* textTable_ = textTable;
+    return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
 MenuItem::MenuItem(const char* name, s32 target_, s32 fade_, u8 changesMode_)
@@ -376,8 +376,8 @@ void MenuScreen::goTo(u32 nextScreen_, s32 fade, s32 fadeOutSound, s32 how, s32 
 
 // REVISIT: the number of a menu's selected node (-1: none); a helper for the temporary's place on the stack.
 static inline s32 Unk_selectedOf(Menu* self) {
-    Unk_020ba574_Ptr<MenuNode> p = self->getSelectedNode();
-    return p.ptr != 0 ? (s32)p.ptr->id : -1;
+    Unk_020ba574_Ptr<MenuNode> selectedNode = self->getSelectedNode();
+    return selectedNode.ptr != 0 ? (s32)selectedNode.ptr->id : -1;
 }
 
 void MenuScreen::updateScreen(int frames) {
@@ -394,14 +394,14 @@ void MenuScreen::updateScreen(int frames) {
         if (menuItems.size() == 0) {
             onConfirmNoItem();
         } else {
-            MenuItem* e = &menuItems[selected];
-            if (e->target != 152) {
+            MenuItem* item = &menuItems[selected];
+            if (item->target != 152) {
                 if (!onItemChosen(selected)) {
                     break;
                 }
                 s32 kind = 0;
-                if (e->changesMode) {
-                    switch (e->target) {
+                if (item->changesMode) {
+                    switch (item->target) {
                     case 5:
                     case 100:
                     case 101:
@@ -414,7 +414,7 @@ void MenuScreen::updateScreen(int frames) {
                         break;
                     }
                 }
-                goTo(e->target, e->fade, 0, kind, 1);
+                goTo(item->target, item->fade, 0, kind, 1);
                 return;
             } else {
                 onConfirmNoItem();
@@ -465,11 +465,11 @@ void MenuScreen::updateScreen(int frames) {
                 itemRows[j - 1] = itemRows[j];
                 itemRows[j - 1].unk_08.ptr->setVisible(1);
             }
-            MenuItemNodes e = makeItemNode(itemRows[layout.shownCount - 2].node.ptr->id + 1,
+            MenuItemNodes rowNodes = makeItemNode(itemRows[layout.shownCount - 2].node.ptr->id + 1,
                                               &Unk_Vec2(layout.itemRightX, layout.firstY + (layout.shownCount - 1) * step));
-            e.unk_08.ptr->setVisible(0);
-            getItemMenu().ptr->addNode(e.node);
-            itemRows[layout.shownCount - 1] = e;
+            rowNodes.unk_08.ptr->setVisible(0);
+            getItemMenu().ptr->addNode(rowNodes.node);
+            itemRows[layout.shownCount - 1] = rowNodes;
             moved = TRUE;
         }
         s32 first = itemRows[0].node.ptr->id;
@@ -483,9 +483,9 @@ void MenuScreen::updateScreen(int frames) {
                 itemRows[j + 1].unk_08.ptr->setVisible(1);
             }
             itemRows[itemRows.size() - 1].unk_08.ptr->setVisible(0);
-            MenuItemNodes e = makeItemNode(itemRows[1].node.ptr->id - 1, &Unk_Vec2(layout.itemRightX, layout.firstY));
-            getItemMenu().ptr->addNode(e.node);
-            itemRows[0] = e;
+            MenuItemNodes rowNodes = makeItemNode(itemRows[1].node.ptr->id - 1, &Unk_Vec2(layout.itemRightX, layout.firstY));
+            getItemMenu().ptr->addNode(rowNodes.node);
+            itemRows[0] = rowNodes;
             moved = TRUE;
         }
         if (moved) {
@@ -594,30 +594,30 @@ void MenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
 // EVIDENCE: makes the A button (aButton, makeAButton: sprite 140, or 23/24 in modes 6/7) and, when the screen has a
 //   back target (unk_2C.unk_08), the B button (bButton, makeBButton), adding them to itemMenu_. Was func_020b952c.
 void MenuScreen::makeABButtons(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    UiSpriteTable* c = uiSpriteTable;
-    RaceSetup* s = raceSetup;
-    switch (s->mode) {
+    UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
+    RaceSetup* raceSetup_ = raceSetup;
+    switch (raceSetup_->mode) {
     case 6:
     case 7:
         if (unk_1B) {
-            aButton = makeAButton(c, 24);
+            aButton = makeAButton(uiSpriteTable_, 24);
         } else {
-            aButton = makeAButton(c, 23);
+            aButton = makeAButton(uiSpriteTable_, 23);
         }
         break;
     default:
-        aButton = makeAButton(c, 140);
+        aButton = makeAButton(uiSpriteTable_, 140);
         break;
     }
     itemMenu_.ptr->addNode(aButton);
     if (layout.hasBack && layout.backScreen != 152) {
-        switch (s->mode) {
+        switch (raceSetup_->mode) {
         case 6:
         case 7:
-            bButton = makeBButton(c, 25);
+            bButton = makeBButton(uiSpriteTable_, 25);
             break;
         default:
-            bButton = makeBButton(c, 141);
+            bButton = makeBButton(uiSpriteTable_, 141);
             break;
         }
         itemMenu_.ptr->addNode(bButton);
@@ -635,9 +635,9 @@ void func_020b9448_standin(MenuItems* items, const MenuItem* item) {
 
 
 void MenuScreen::clearItems() {
-    Unk_Ptr<Menu> t = getItemMenu();
+    Unk_Ptr<Menu> itemMenu = getItemMenu();
     for (u32 i = 0; i < itemRows.size(); i++) {
-        t->removeNode(itemRows[i].node);
+        itemMenu->removeNode(itemRows[i].node);
         itemRows[i].node = 0;
         itemRows[i].text = 0;
         itemRows[i].unk_08 = 0;
@@ -680,11 +680,11 @@ void MenuScreen::makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_
 //   updateScreen). Was func_020b8f50.
 MenuItemNodes MenuScreen::makeItemNode(u32 menuItemIndex, const Unk_Vec2* pos) {
     MenuItemNodes r;
-    MenuItem* e = &menuItems[menuItemIndex];
-    UiFactory* m = uiFactory;
-    s32 h = getFont(m, itemFont).ptr->lineHeight;
-    r.text = makeText(m, e->text, 0, h / 2, itemFont, 0, 1, 0x100000);
-    if (e->target == 152 || e->target == 149) {
+    MenuItem* menuItem = &menuItems[menuItemIndex];
+    UiFactory* uiFactory_ = uiFactory;
+    s32 h = getFont(uiFactory_, itemFont).ptr->lineHeight;
+    r.text = makeText(uiFactory_, menuItem->text, 0, h / 2, itemFont, 0, 1, 0x100000);
+    if (menuItem->target == 152 || menuItem->target == 149) {
         r.text.ptr->setPaletteOffset(1);
     }
     s32 w = toNodePtr(r.text.ptr).ptr->size.x;
@@ -692,8 +692,8 @@ MenuItemNodes MenuScreen::makeItemNode(u32 menuItemIndex, const Unk_Vec2* pos) {
     r.node.ptr->addChild(toNodePtr(r.text.ptr));
     r.node.ptr->navMode = 1;
     r.node.ptr->navAxes = 2;
-    r.node.ptr->moveSound = m->moveSound;
-    r.node.ptr->selectSound = m->selectSound;
+    r.node.ptr->moveSound = uiFactory_->moveSound;
+    r.node.ptr->selectSound = uiFactory_->selectSound;
     r.node.ptr->wraps = menuItems.size() <= layout.shownCount && layout.wraps == 1;
     addItemSprites(&r, menuItemIndex);
     return r;
@@ -702,37 +702,37 @@ MenuItemNodes MenuScreen::makeItemNode(u32 menuItemIndex, const Unk_Vec2* pos) {
 // EVIDENCE: adds item menuItemIndex's extra nodes to its row: the entry 148 and 130 sprites, the item's two optional sprite
 //   entries (unk_30, unk_3C) and its optional second text (unk_18/unk_19); makeItemNode's last step. Was
 //   func_020b8c88.
-void MenuScreen::addItemSprites(MenuItemNodes* r, u32 menuItemIndex) {
+void MenuScreen::addItemSprites(MenuItemNodes* nodes, u32 menuItemIndex) {
     s32 half;
     fx32 y;
     fx32 x0;
-    UiFactory* m = uiFactory;
-    MenuItem* e = &menuItems[menuItemIndex];
-    half = getFont(m, itemFont).ptr->lineHeight / 2;
-    x0 = r->node.ptr->pos.x;
+    UiFactory* uiFactory_ = uiFactory;
+    MenuItem* menuItem = &menuItems[menuItemIndex];
+    half = getFont(uiFactory_, itemFont).ptr->lineHeight / 2;
+    x0 = nodes->node.ptr->pos.x;
     y = layout.itemStep - (layout.itemStep - getFont(uiFactory, itemFont).ptr->lineHeight) / 2 - 0x1000;
-    s32 w = r->node.ptr->size.x;
-    r->unk_08 = makeEntryNode(
+    s32 w = nodes->node.ptr->size.x;
+    nodes->unk_08 = makeEntryNode(
         uiFactory, 148,
         Unk_Vec2((0x100000 - layout.itemRightX) + (w - (fx32)((getSpriteEntry(uiFactory, 148)->width << 12) + 0.5)), y));
-    r->node.ptr->addChild(r->unk_08);
-    r->node.ptr->addChild(makeEntryNode(m, 130, menuRowSpritePos));
-    if (e->sprite != 0) {
-        r->node.ptr->addChild(
-            makeEntryNode(m, e->sprite, Unk_Vec2(e->spritePos.x - r->node.ptr->getPos().x, e->spritePos.y)));
+    nodes->node.ptr->addChild(nodes->unk_08);
+    nodes->node.ptr->addChild(makeEntryNode(uiFactory_, 130, menuRowSpritePos));
+    if (menuItem->sprite != 0) {
+        nodes->node.ptr->addChild(
+            makeEntryNode(uiFactory_, menuItem->sprite, Unk_Vec2(menuItem->spritePos.x - nodes->node.ptr->getPos().x, menuItem->spritePos.y)));
     }
-    if (e->sprite2 != 0) {
-        r->node.ptr->addChild(
-            makeEntryNode(m, e->sprite2, Unk_Vec2(e->sprite2Pos.x - r->node.ptr->getPos().x, e->sprite2Pos.y)));
+    if (menuItem->sprite2 != 0) {
+        nodes->node.ptr->addChild(
+            makeEntryNode(uiFactory_, menuItem->sprite2, Unk_Vec2(menuItem->sprite2Pos.x - nodes->node.ptr->getPos().x, menuItem->sprite2Pos.y)));
     }
-    if (e->hasExtraText) {
+    if (menuItem->hasExtraText) {
         // REVISIT: released as RefPtr does (no reload), not as Unk_Ptr.
         RefPtr<TextNode> t =
-            makeText(uiFactory, e->extraText, e->extraTextPos.x - x0, half + e->extraTextPos.y, 1, 0, 1, 0x100000);
-        if (e->target == 152 || e->target == 149) {
+            makeText(uiFactory, menuItem->extraText, menuItem->extraTextPos.x - x0, half + menuItem->extraTextPos.y, 1, 0, 1, 0x100000);
+        if (menuItem->target == 152 || menuItem->target == 149) {
             t.ptr->setPaletteOffset(1);
         }
-        r->node.ptr->addChild(toNodePtr(t.ptr));
+        nodes->node.ptr->addChild(toNodePtr(t.ptr));
     }
 }
 
@@ -740,28 +740,28 @@ void MenuScreen::addItemSprites(MenuItemNodes* r, u32 menuItemIndex) {
 //   calls it at its end. Was func_020b8be4.
 // 0x020b8be4: every fourth call steps the cycle (paletteStep, 0..15) and writes three of its colours to the BG
 // palette (sub screen when screensSwapped is set).
-void cyclePalette(MenuScreen* p) {
-    p->paletteTimer++;
-    if (p->paletteTimer >= 4) {
-        p->paletteStep++;
-        if (p->paletteStep >= 16) {
-            p->paletteStep = 0;
+void cyclePalette(MenuScreen* self) {
+    self->paletteTimer++;
+    if (self->paletteTimer >= 4) {
+        self->paletteStep++;
+        if (self->paletteStep >= 16) {
+            self->paletteStep = 0;
         }
-        s32 a = p->paletteStep;
-        s32 b = a;
+        s32 paletteStep = self->paletteStep;
+        s32 b = paletteStep;
         for (int i = 0; i < 3; i++) {
-            if (--a < 0) {
-                a = 15;
+            if (--paletteStep < 0) {
+                paletteStep = 15;
             }
             if (++b >= 16) {
                 b = 0;
             }
         }
-        u16* pal = p->screensSwapped != 0 ? (u16*)0x5000200 : (u16*)0x5000600;
+        u16* pal = self->screensSwapped != 0 ? (u16*)0x5000200 : (u16*)0x5000600;
         pal[0xda / 2] = menuCycleColors[b];
-        pal[0xdc / 2] = menuCycleColors[p->paletteStep];
-        pal[0xde / 2] = menuCycleColors[a];
-        p->paletteTimer = 0;
+        pal[0xdc / 2] = menuCycleColors[self->paletteStep];
+        pal[0xde / 2] = menuCycleColors[paletteStep];
+        self->paletteTimer = 0;
     }
 }
 

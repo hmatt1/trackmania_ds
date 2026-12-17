@@ -13,8 +13,8 @@ struct Layer;  // src/unk_0203df5c.h
 struct LayerList {
     std::vector<Layer*> layers;  // EVIDENCE: what add pushes and the frame code walks. Was unk_00.
     LayerList();  // 0x02058424
-    void remove(Layer* p);  // EVIDENCE: erases every entry equal to p (Layer's destructor). Was func_02058368.
-    void add(Layer* p);     // EVIDENCE: push_back (Layer's constructor). Was func_020583c8.
+    void remove(Layer* layer);  // EVIDENCE: erases every entry equal to p (Layer's destructor). Was func_02058368.
+    void add(Layer* layer);     // EVIDENCE: push_back (Layer's constructor). Was func_020583c8.
 };
 
 #endif

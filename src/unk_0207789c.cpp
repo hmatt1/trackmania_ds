@@ -60,7 +60,7 @@ void charAreaInit(CharArea* self, int engine, void* vram, u32 size, u32 slot, in
 }
 
 // EVIDENCE: takes a free slot and DMAs character n of q into it; returns the slot (0xffff: full). Was func_02077ae0.
-u16 charAreaAdd(CharArea* self, MapCharacters* q, u16 charIndex) {
+u16 charAreaAdd(CharArea* self, MapCharacters* owner, u16 charIndex) {
     if (self->slotCount == 0) {
         return 0xffff;
     }
@@ -70,10 +70,10 @@ u16 charAreaAdd(CharArea* self, MapCharacters* q, u16 charIndex) {
     }
     self->firstFree = self->nextFree[i];
     self->counts[i] = 1;
-    self->owners.at(i) = q;
-    q->setCharSlot(self->engine, charIndex, i);
+    self->owners.at(i) = owner;
+    owner->setCharSlot(self->engine, charIndex, i);
     u32 size = self->slotSize;
-    MI_DmaCopy16(3, q->characterData->unk_14 + charIndex * size, self->vram + i * size, size);
+    MI_DmaCopy16(3, owner->characterData->unk_14 + charIndex * size, self->vram + i * size, size);
     self->usedCount++;
     return i;
 }
@@ -116,10 +116,10 @@ static inline void Unk_02077d68_free(CharArea* self, u16 slot) {
 
 // EVIDENCE: applies the releases counted in pendingReleases. Was func_02077968.
 void charAreaFlushReleases(CharArea* self) {
-    u16* q = self->pendingReleases;
-    for (u32 i = 0; i < self->slotCount; q++, i++) {
-        if (*q != 0) {
-            self->counts[i] -= *q;
+    u16* pendingReleases = self->pendingReleases;
+    for (u32 i = 0; i < self->slotCount; pendingReleases++, i++) {
+        if (*pendingReleases != 0) {
+            self->counts[i] -= *pendingReleases;
             if (self->counts[i] == 0) {
                 self->owners.at(i)->freeSlot(self->engine, (u16)i);
                 self->owners.at(i) = 0;
@@ -130,7 +130,7 @@ void charAreaFlushReleases(CharArea* self) {
                     MI_CpuClear16(self->vram, self->slotSize);
                 }
             }
-            *q = 0;
+            *pendingReleases = 0;
         }
     }
 }

@@ -51,8 +51,8 @@ struct NetworkErrorScreen : FrontEndScreen {
 NetworkErrorScreen::NetworkErrorScreen() : FrontEndScreen(0x3c) {}
 
 void NetworkErrorScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
-    UiSpriteTable* c = uiSpriteTable;
-    titleMenu_.ptr->addNode(makeFittedTextByName(c, "NetworkErrorTitle"));
+    UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
+    titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable_, "NetworkErrorTitle"));
     if (wirelessLayer->isMultiBootChild()) {
         itemMenu_.ptr->addNode(
             makeTextByName(uiFactory, "NetError", FX32_CONST(128), FX32_CONST(78), 1, 1, 0, FX32_CONST(252)));
@@ -60,18 +60,18 @@ void NetworkErrorScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
         const char* ok = networkLink->useWifi != 0 ? "NetErrorOkWifi" : "NetErrorOk";
         itemMenu_.ptr->addNode(
             makeTextByName(uiFactory, ok, FX32_CONST(128), FX32_CONST(82), 1, 1, 0, FX32_CONST(252)));
-        itemMenu_.ptr->addNode(makeAButton(c, 0x17));
+        itemMenu_.ptr->addNode(makeAButton(uiSpriteTable_, 0x17));
     }
 }
 
 void NetworkErrorScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    s32 r = getItemMenu().ptr->update();
-    if (!wirelessLayer->isMultiBootChild() && r == 1000) {
-        NetworkGame* s = networkGame;
-        s->unk_B3 = 0;
-        s->downloadPlay = 0;
-        s->inNetworkGame = 0;
+    s32 menuResult = getItemMenu().ptr->update();
+    if (!wirelessLayer->isMultiBootChild() && menuResult == 1000) {
+        NetworkGame* networkGame_ = networkGame;
+        networkGame_->unk_B3 = 0;
+        networkGame_->downloadPlay = 0;
+        networkGame_->inNetworkGame = 0;
         goTo(0x34, 0, 0, 0, 1);
     }
 }

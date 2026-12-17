@@ -11,22 +11,22 @@
 
 PackedFileIndex::PackedFileIndex(int w, int h, int d) : entries(w), entryWords(h), names(d) {}
 
-static inline char* Unk_02088b08_name(char* names, const PackedFileEntry* e) {
-    return names + (e->nameOffset | ((e->wordIndex & 0x8000) << 1));
+static inline char* Unk_02088b08_name(char* names, const PackedFileEntry* entry) {
+    return names + (entry->nameOffset | ((entry->wordIndex & 0x8000) << 1));
 }
 
-// The entry named s below dir, or 0.
-static inline PackedFileEntry* Unk_02088b08_find(PackedFileIndex* self, PackedFileEntry* dir, const char* s) {
+// The entry called `name` below dir, or 0.
+static inline PackedFileEntry* Unk_02088b08_find(PackedFileIndex* self, PackedFileEntry* dir, const char* name) {
     u16 i = dir->firstChild;
     if (i != 0xffff) {
         PackedFileEntry* entries = self->entries.data;
         char* names = self->names.data;
         do {
-            PackedFileEntry* e = &entries[i];
-            if (strcmp(Unk_02088b08_name(names, e), s) == 0) {
-                return e;
+            PackedFileEntry* entry = &entries[i];
+            if (strcmp(Unk_02088b08_name(names, entry), name) == 0) {
+                return entry;
             }
-            i = e->nextSibling;
+            i = entry->nextSibling;
         } while (i != 0xffff);
     }
     return 0;
@@ -74,23 +74,23 @@ void PackedFileIndex::listDir(u32 dirName, void* out) {
             n++;
         }
     }
-    PackedFileEntry* e = &root;
-    char* s = buf;
+    PackedFileEntry* entry = &root;
+    char* cursor = buf;
     for (k = 0; k <= n; k++) {
-        e = Unk_02088b08_find(this, e, s);
-        if (e == 0) {
+        entry = Unk_02088b08_find(this, entry, cursor);
+        if (entry == 0) {
             return;
         }
-        s += strlen(s) + 1;
+        cursor += strlen(cursor) + 1;
     }
-    // REVISIT: as the ROM has it: with no entry below e, this lists the entries after e at its level.
-    if (e->firstChild != 0xffff) {
-        e = &entries.data[e->firstChild];
-        vec->push_back((u32)Unk_02088b08_name(names.data, e));
+    // REVISIT: as the ROM has it: with no entry below `entry`, this lists the entries after it at its level.
+    if (entry->firstChild != 0xffff) {
+        entry = &entries.data[entry->firstChild];
+        vec->push_back((u32)Unk_02088b08_name(names.data, entry));
     }
-    while (e != 0 && e->nextSibling != 0xffff) {
-        e = &entries.data[e->nextSibling];
-        vec->push_back((u32)Unk_02088b08_name(names.data, e));
+    while (entry != 0 && entry->nextSibling != 0xffff) {
+        entry = &entries.data[entry->nextSibling];
+        vec->push_back((u32)Unk_02088b08_name(names.data, entry));
     }
 }
 

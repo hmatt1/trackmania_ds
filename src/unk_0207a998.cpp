@@ -29,7 +29,7 @@ struct OwnerInfoBase : OwnerInfoHolder<OwnerInfoBase> {
     virtual u8* getNicknameChars() = 0;  // EVIDENCE: see OwnerInfo. Was vf5.
     virtual void getDate(u32* year, u32* month, u32* day) = 0;  // EVIDENCE: see OwnerInfo. Was vf6.
     virtual void getTime(u32* hour, u32* minute, u32* second) = 0;  // EVIDENCE: see OwnerInfo. Was vf7.
-    virtual void toUpperCase(u8* s) = 0;  // EVIDENCE: see OwnerInfo. Was vf8.
+    virtual void toUpperCase(u8* str) = 0;  // EVIDENCE: see OwnerInfo. Was vf8.
 };
 
 // EVIDENCE: the console's owner settings: the constructor reads OS_GetOwnerInfo's language and nickname; the
@@ -47,7 +47,7 @@ struct OwnerInfo : OwnerInfoBase {
     virtual u8* getNicknameChars();
     virtual void getDate(u32* year, u32* month, u32* day);
     virtual void getTime(u32* hour, u32* minute, u32* second);
-    virtual void toUpperCase(u8* s);
+    virtual void toUpperCase(u8* str);
 };
 
 // EVIDENCE: creates the OwnerInfo (NitroMain calls it). Was func_0207ac4c.
@@ -82,21 +82,21 @@ OwnerInfo::OwnerInfo() {
     u16 i = 0;
     if (info.nickNameLength != 0) {
         for (; i < info.nickNameLength; i++) {
-            u16 c = info.nickName[i];
-            if (c < 0x20 || c >= 0x100) {
-                if (c == 0x152) {
-                    c = 0x8c;
-                } else if (c == 0x153) {
-                    c = 0x9c;
-                } else if (c == 0x20ac) {
-                    c = 0x80;
-                } else if (c == 0x2122) {
-                    c = 0x99;
+            u16 ch = info.nickName[i];
+            if (ch < 0x20 || ch >= 0x100) {
+                if (ch == 0x152) {
+                    ch = 0x8c;
+                } else if (ch == 0x153) {
+                    ch = 0x9c;
+                } else if (ch == 0x20ac) {
+                    ch = 0x80;
+                } else if (ch == 0x2122) {
+                    ch = 0x99;
                 } else {
-                    c = '_';
+                    ch = '_';
                 }
             }
-            nicknameChars[i] = c;
+            nicknameChars[i] = ch;
             nickname[i] = info.nickName[i];
         }
     }
@@ -130,9 +130,9 @@ void OwnerInfo::getTime(u32* hour, u32* minute, u32* second) {
 }
 
 // EVIDENCE: upper-cases a nul-ended 8-bit string in place ('a'..'z' and the accented Latin-1 letters). Was vf8.
-void OwnerInfo::toUpperCase(u8* s) {
-    while (*s != 0) {
-        u8 ch = *s;
+void OwnerInfo::toUpperCase(u8* str) {
+    while (*str != 0) {
+        u8 ch = *str;
         if (ch >= 'a' && ch <= 'z') {
             ch -= 'a' - 'A';
         } else if (ch == 0xe4) {
@@ -188,8 +188,8 @@ void OwnerInfo::toUpperCase(u8* s) {
         } else if (ch == 0xf8) {
             ch = 0xd8;
         }
-        *s = ch;
-        s++;
+        *str = ch;
+        str++;
     }
 }
 

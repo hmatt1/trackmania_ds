@@ -80,8 +80,8 @@ void ProfileProgress::reset() {
 // REVISIT: auto_inline off only so vf3 and vf4 call them, as the ROM does; how the original kept them out is not known.
 #include <nitro/code32.h>
 #pragma auto_inline off
-void SaveReader::readBytes(u32 count, void* p) {
-    u8* q = (u8*)p;
+void SaveReader::readBytes(u32 count, void* dst) {
+    u8* q = (u8*)dst;
     for (u32 i = 0; i < count; i++) {
         q[i] = readBits(8);
     }
@@ -135,8 +135,8 @@ void ProfileProgress::load(SaveReader* reader) {
 
 #include <nitro/code32.h>
 #pragma auto_inline off
-void SaveWriter::writeBytes(const void* p, u32 count) {
-    const u8* q = (const u8*)p;
+void SaveWriter::writeBytes(const void* src, u32 count) {
+    const u8* q = (const u8*)src;
     for (u32 i = 0; i < count; i++) {
         writeByteBits(q[i], 8);
     }
@@ -271,10 +271,10 @@ u32 ProfileProgress::getMedalCount(u32 medal, int mode) {
         m = 3;
     }
     if (m == 3) {
-        u32 s = medalCounts[0][medal];
-        s += medalCounts[1][medal];
-        s += medalCounts[2][medal];
-        return s;
+        u32 medalCount = medalCounts[0][medal];
+        medalCount += medalCounts[1][medal];
+        medalCount += medalCounts[2][medal];
+        return medalCount;
     }
     return medalCounts[m][medal];
 }
@@ -285,11 +285,11 @@ u32 ProfileProgress::awardMedal(u32 medal, int mode, u32 environment, u32 diffic
     if (mode == 2) {
         return 0;
     }
-    u32 m = modeIndex(mode);
-    u32* p = &medalCounts[m][medal];
-    (*p)++;
-    if (*p > 0x7ff) {
-        *p = 0x7ff;
+    u32 modeSlot = modeIndex(mode);
+    u32* medalCount = &medalCounts[modeSlot][medal];
+    (*medalCount)++;
+    if (*medalCount > 0x7ff) {
+        *medalCount = 0x7ff;
     }
     u8 flag = 8;
     if (medal == 0) {
@@ -299,7 +299,7 @@ u32 ProfileProgress::awardMedal(u32 medal, int mode, u32 environment, u32 diffic
     } else if (medal == 3) {
         flag = 1;
     }
-    switch (m) {
+    switch (modeSlot) {
     case 0:
         raceMedals[index90(environment, difficulty, challenge)] |= flag;
         break;
@@ -315,7 +315,7 @@ u32 ProfileProgress::awardMedal(u32 medal, int mode, u32 environment, u32 diffic
     }
     }
     dirty = 1;
-    return *p;
+    return *medalCount;
 }
 
 // EVIDENCE: getMedals: a track's medal bits (RaceResultScreen::saveMedal, the track lists' icons). Was func_020cbfa8.
