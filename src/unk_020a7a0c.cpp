@@ -37,7 +37,7 @@ struct NetworkPanel {
     void resetBestTimes();
     s32 getBestTime(int player);
     void setBestTime(int player, s32 time);
-    void setTimeLeft(s32 limitValue);
+    void setTimeLeft(s32 limitValue_);
     void setScore(s32 score_);
     void hide();
     void showRetired();

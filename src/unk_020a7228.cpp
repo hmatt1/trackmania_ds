@@ -16,7 +16,7 @@ struct TriggerMarker {
 
     TriggerMarker(Trigger* trigger_, int b, int placeMatrix, NameId<GraphicsNames> id);
     virtual ~TriggerMarker();
-    void place(const MtxFx43* matrix_);
+    void place(const MtxFx43* matrix);
     void updateVisible();
 };
 
@@ -33,10 +33,10 @@ struct ChallengeFinishBoxPart : TriggerMarker {
     void update();
     // REVISIT: the parameters are read from overlay 2's box trigger, which passes its matrix and the index of the
     // point; these functions do not use them.
-    void reset(const MtxFx43* matrix_);
-    void onLeave(int sideIndex);
-    void onStay(int sideIndex);
-    void onEnter(int sideIndex);
+    void reset(const MtxFx43* matrix);
+    void onLeave(int playerIndex);
+    void onStay(int playerIndex);
+    void onEnter(int playerIndex);
 };
 
 #include <nitro/code32.h>
@@ -49,14 +49,14 @@ ChallengeFinishBoxPart::ChallengeFinishBoxPart(Trigger* boxTrigger_, int b, int 
 
 ChallengeFinishBoxPart::~ChallengeFinishBoxPart() {}
 
-void ChallengeFinishBoxPart::onEnter(int sideIndex) {}
+void ChallengeFinishBoxPart::onEnter(int playerIndex) {}
 
-void ChallengeFinishBoxPart::onStay(int sideIndex) {}
+void ChallengeFinishBoxPart::onStay(int playerIndex) {}
 
-void ChallengeFinishBoxPart::onLeave(int sideIndex) {}
+void ChallengeFinishBoxPart::onLeave(int playerIndex) {}
 
-void ChallengeFinishBoxPart::reset(const MtxFx43* matrix_) {
-    place(matrix_);
+void ChallengeFinishBoxPart::reset(const MtxFx43* matrix) {
+    place(matrix);
     boxTrigger->setMarkerVisible(1);
 }
 

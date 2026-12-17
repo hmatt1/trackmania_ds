@@ -31,7 +31,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
-void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 skin);
+void profileSetCarSkin(Profile* self, u32 environment, s32 skin);
 u32 profileGetCarSkins(Profile* self);
 void keyboardFilterText(char* text);
 MenuNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
@@ -288,9 +288,9 @@ static inline int send_cmd_u32(WirelessLayerBase* self, u32 value) {
     return self->send(&value, 4, 0);
 }
 
-static inline u32 get_8f0(NetworkGame* self, int playerCarIndex) {
-    if (playerCarIndex < 4) {
-        return self->playerCars[playerCarIndex];
+static inline u32 get_8f0(NetworkGame* self, int playerIndex) {
+    if (playerIndex < 4) {
+        return self->playerCars[playerIndex];
     }
     return 0;
 }

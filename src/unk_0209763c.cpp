@@ -45,7 +45,7 @@ struct SaveScreen : GameState {
     virtual ~SaveScreen();
     virtual void enter(int prevState);
     virtual void update(int frames_);
-    virtual void leave(int nextState);
+    virtual void leave(int nextState_);
 };
 
 SaveScreen::SaveScreen()
@@ -216,7 +216,7 @@ void SaveScreen::update(int frames_) {
     }
 }
 
-void SaveScreen::leave(int nextState) {
+void SaveScreen::leave(int nextState_) {
     cardBackup->setBusy(0);
     menu = 0;
     layer = 0;

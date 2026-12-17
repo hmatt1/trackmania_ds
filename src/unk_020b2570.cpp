@@ -195,8 +195,8 @@ struct HotSeatRace : RaceState {
 
     // A player's best ghost and best time. 0x020b273c reads the ghost twice and forms the record's address for
     // the time on its own; only the two reads through separate inline accessors give that.
-    CarRecording* ghostOf(int recordIndex) const { return records[recordIndex].bestGhost.ptr; }
-    s32 bestOf(int recordIndex) const { return records[recordIndex].bestTime; }
+    CarRecording* ghostOf(int playerIndex) const { return records[playerIndex].bestGhost.ptr; }
+    s32 bestOf(int playerIndex) const { return records[playerIndex].bestTime; }
 
     // EVIDENCE: endTurn: uses up the player's time or tries ("HotSeatNoTries" with the camera switched); the pause
     //   menu calls it from 0x29. Was func_020b28b8.

@@ -147,7 +147,7 @@ static inline void Unk_ov003_0211e1b0_lookAt(Camera* cam, const VecFx32* eye, co
     mtxLookAt(&cam->matrix, eye, &at, &up);
 }
 
-ShopSkinListScreen::ShopSkinListScreen(u32 index) : ShopListScreen(index) {}
+ShopSkinListScreen::ShopSkinListScreen(u32 index_) : ShopListScreen(index_) {}
 
 void ShopSkinListScreen::update(int frames) {
     audioManagerUpdate(audioManager);
@@ -271,7 +271,7 @@ void ShopSkinListScreen::leave(int nextState) {
 
 // EVIDENCE: loads "cars/<name>/<skin>/lod<lod>shop" into a Visual3d on the layer (keeping lod 1's and the wheel's
 //   textures). Was func_0211d940.
-void ShopSkinListScreen::loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin) {
+void ShopSkinListScreen::loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin_) {
     GraphicsManagerBase* graphicsManager_ = graphicsManager;
     if (model != 0) {
         layer->removeVisual(model);
@@ -281,8 +281,8 @@ void ShopSkinListScreen::loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin) {
     char path[128];
     char lod1[128];
     char wheel[128];
-    snprintf(path, 0x80, "cars/%s/%d/lod%dshop", name.c_str(), skin, lod);
-    snprintf(lod1, 0x80, "cars/%s/%d/lod%d", name.c_str(), skin, 1);
+    snprintf(path, 0x80, "cars/%s/%d/lod%dshop", name.c_str(), skin_, lod);
+    snprintf(lod1, 0x80, "cars/%s/%d/lod%d", name.c_str(), skin_, 1);
     snprintf(wheel, 0x80, "cars/%s/lwheel", name.c_str());
     modelPath = path;
     if (graphicsManager_->modelExists(NameId<GraphicsNames>(path))) {

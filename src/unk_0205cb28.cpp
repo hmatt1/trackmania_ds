@@ -15,9 +15,9 @@ XmlNode::~XmlNode() {
     }
     XmlNode* firstChild_ = firstChild;
     while (firstChild_ != 0) {
-        XmlNode* next = firstChild_->next;
+        XmlNode* next_ = firstChild_->next;
         delete firstChild_;
-        firstChild_ = next;
+        firstChild_ = next_;
     }
 }
 

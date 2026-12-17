@@ -23,7 +23,7 @@ struct TrackPiece {
     u8 fixed;  // See src/unk_ov002_02106a20.cpp. Was unk_9F.
     u8 unk_A0[0xc0 - 0xa0];
 
-    TrackPiece(u32 id, VecFx32* pos, int rot);
+    TrackPiece(u32 id_, VecFx32* pos, int rot);
     ~TrackPiece();
 };
 
@@ -133,8 +133,8 @@ void roadPainterSetFamily(RoadPainter* self, u8 family) {
     }
 }
 
-// Puts the piece n where e is (or nothing is): e stays when it is the same piece the same way round.
-// REVISIT: an inline function because the ROM has its code twice (after both branches that set n).
+// Puts piece where existing is (or nothing is): existing stays when it is the same piece the same way round.
+// REVISIT: an inline function because the ROM has its code twice (after both branches that set piece).
 static inline void Unk_0209d25c_58_put(RoadPainter* self, EditorGrid* grid, TrackPiece* existing,
                                        TrackPiece* piece) {
     if (existing != 0) {
@@ -179,37 +179,37 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
         self->unk_28 = 0;
         self->unk_24 = 0;
     }
-    TrackPiece* n = roadPainterMakeJoiningPiece(self, old, dir);
-    if (n != 0) {
+    TrackPiece* piece = roadPainterMakeJoiningPiece(self, old, dir);
+    if (piece != 0) {
         TrackPiece* oldPiece = editorGridPieceAt(grid, old);
         if (oldPiece != 0) {
-            if (!roadPainterIsSamePiece(self, oldPiece, n)) {
+            if (!roadPainterIsSamePiece(self, oldPiece, piece)) {
                 u16 k = editorGridNewUndoGroup(grid);
                 editorGridRemovePiece(grid, oldPiece, 1, k);
-                editorGridAddPiece(grid, n, 1, k);
+                editorGridAddPiece(grid, piece, 1, k);
                 self->changed = 1;
             } else {
-                delete n;
+                delete piece;
             }
         } else {
-            editorGridAddPiece(grid, n, 1, 0);
+            editorGridAddPiece(grid, piece, 1, 0);
             self->changed = 1;
         }
     }
-    n = roadPainterMakeJoiningPiece(self, pos, 0);
+    piece = roadPainterMakeJoiningPiece(self, pos, 0);
     TrackPiece* pieceHere = editorGridPieceAt(grid, pos);
-    if (n != 0) {
-        Unk_0209d25c_58_put(self, grid, pieceHere, n);
+    if (piece != 0) {
+        Unk_0209d25c_58_put(self, grid, pieceHere, piece);
     } else {
         if (self->family != 0) {
-            n = new TrackPiece(self->family, pos, 0);
+            piece = new TrackPiece(self->family, pos, 0);
         } else {
-            n = new TrackPiece(2, pos, 0);
+            piece = new TrackPiece(2, pos, 0);
         }
         if (dir == 4 || dir == 1) {
-            trackPieceRotate(n, 0);
+            trackPieceRotate(piece, 0);
         }
-        Unk_0209d25c_58_put(self, grid, pieceHere, n);
+        Unk_0209d25c_58_put(self, grid, pieceHere, piece);
     }
 }
 

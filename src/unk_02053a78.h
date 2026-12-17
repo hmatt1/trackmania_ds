@@ -28,7 +28,7 @@ struct LuaRef {
     lua_State* L;
     s32 ref;
 
-    LuaRef(lua_State* L, int index);
+    LuaRef(lua_State* L_, int index);
     ~LuaRef();
     LuaRef& operator=(const LuaRef& rhs);
     BOOL isNil();

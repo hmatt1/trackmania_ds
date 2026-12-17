@@ -46,7 +46,7 @@ struct TrackEditor {
     void syncRaceTrack();
     void quit();
     void openLoadScreen(int arg);
-    void fadeToState(s32 next, BOOL hideTop_, BOOL hideBottom_);
+    void fadeToState(s32 next_, BOOL hideTop_, BOOL hideBottom_);
     void setZoom(fx32 zoom_, int withZoomLimit);
     void setEditMode(int mode);
     void checkTrack();
@@ -65,8 +65,8 @@ struct RaceTrack {
 // The message box (src/unk_020ce8c4.cpp).
 struct EditorMessageScreen {
     static void setLine1ByName(const char* name);
-    static void setLine1Shown(u8 hasLine1);
-    static void setNextScreen(s32 nextScreen, u8 fadeToNext);
+    static void setLine1Shown(u8 hasLine1_);
+    static void setNextScreen(s32 nextScreen_, u8 fadeToNext_);
 };
 
 // The sound effect names (src/unk_0203ddb0.cpp), made on first use; only the size and the two played here matter.
@@ -129,8 +129,8 @@ struct TrackPieceInfo {
     fx32 triggerScaleX;  // See src/unk_ov002_021267d4.cpp. Was unk_44.
     fx32 triggerScaleY;  // See src/unk_ov002_021267d4.cpp. Was unk_48.
 
-    TrackPieceInfo(u8 id_, s32 shapeId_, u8 u8_, u8 u9_, char* name1_, char* name2_)
-        : id(id_), shapeId(shapeId_), cost(u8_), envCost(u9_),
+    TrackPieceInfo(u8 id_, s32 shapeId_, u8 cost_, u8 envCost_, char* name1_, char* name2_)
+        : id(id_), shapeId(shapeId_), cost(cost_), envCost(envCost_),
           groundOffsetX(0), groundOffsetY(0), groundOffsetZ(0),
           raisedOffsetX(0), raisedOffsetY(0), raisedOffsetZ(0),
           directionX(0), directionY(0), directionZ(-0xFFF),
@@ -158,7 +158,7 @@ void copyString(char* dst, const char* src);
 void setNodeSpriteCell(NodeSprite* self, u8 cell);
 const char* raceSetupGetDifficultyName(RaceSetup* self);
 const char* raceSetupGetEnvironmentShortName(RaceSetup* self);
-u8 isBlockLocked(Progression* self, s32 blockIndex, u32 id);
+u8 isBlockLocked(Progression* self, s32 environment, u32 pieceId);
 // REVISIT: Menu::findNode returns RefPtr<MenuNode> (whose release() caches ptr before refCount--),
 // whereas src/unk_0208a960.h declares it returning Unk_Ptr<MenuNode> (which reloads ptr from the stack in Thumb).
 RefPtr<MenuNode> _ZN4Menu8findNodeEm(Menu* self, u32 id);

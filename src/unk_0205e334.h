@@ -49,10 +49,10 @@ struct TrimeshPrimitive : TrimeshShape {
     ResourceHandle<CollisionMeshTable> mesh;  // EVIDENCE: the CollisionMesh got by name. Was unk_54.
     TrimeshQueuedHit queuedHits[12];  // EVIDENCE: one per queued segment (intersectQueuedSegments). Was unk_58.
 
-    TrimeshPrimitive(NameId<GraphicsNames> name_, u32 mask);
+    TrimeshPrimitive(NameId<GraphicsNames> name_, u32 mask_);
     virtual ~TrimeshPrimitive();
     virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit);
-    virtual void transform(u32 matrix, u32 keep);
+    virtual void transform(u32 matrix_, u32 keep);
     virtual void vf4(u32 a, u32 b);
     virtual void rebuildGrid(u32 cellsX, u32 cellsY, u32 cellsZ);
     virtual void drawDebug(u32 center, u32 withGrid);
@@ -60,7 +60,7 @@ struct TrimeshPrimitive : TrimeshShape {
     //   to its list (castQueuedSegments calls it for type 2). Was vf9 (ITCM 0x01ff9d5c).
     virtual BOOL intersectQueuedSegments(std::vector<QueuedSegment>* segs, VecFx32* lo, VecFx32* hi);
     // EVIDENCE: CollisionMesh::transformFromOriginal on the loaded mesh. Was func_0206dd68.
-    void transformMeshFromOriginal(u32 matrix, u32 keep);
+    void transformMeshFromOriginal(u32 matrix_, u32 keep);
     static void operator delete(void* p, size_t size) { poolFree(&trimeshPrimitivePool, p, size, size); }
 };
 

@@ -307,7 +307,7 @@ void carAudioFadeOut(Self* self, int frames);
 void carAudioFadeIn(Self* self, int frames);
 void carAudioPlayHorn(Self* self);
 void carAudioPlayBoundsHit(Self* self);
-void carAudioPlayCollision(Self* self, s32 collisionVoiceIndex, const VecFx32* position, fx32 speed, fx32 dot);
+void carAudioPlayCollision(Self* self, s32 collisionVoiceIndex, const VecFx32* offset, fx32 speed, fx32 dot);
 void carAudioPlay(Self* self, const VecFx32* pos, Voice* voice, u8 loop);
 void carAudioUpdateCar(Self* self, u32 carIndex);
 void carAudioUpdateEngine(Self* self, PlayerView* player, EngineSound* engine);
@@ -975,9 +975,9 @@ void carAudioPlay(Self* self, const VecFx32* pos, Voice* voice, u8 loop) {
 }
 
 // EVIDENCE: plays collision voice collisionVoiceIndex (LocalPlayer::update picks it at random when CarPhysics collided is set),
-//   louder with the speed and the angle; the voices are the "COLLISION_*" sounds. Was
-//   carAudioPlayCollision.
-void carAudioPlayCollision(Self* self, s32 collisionVoiceIndex, const VecFx32* position, fx32 speed, fx32 dot) {
+//   louder with the speed and the angle; the voices are the "COLLISION_*" sounds. offset (the voice's pos) is the
+//   collision point less the car's position, times 5 (LocalPlayer::update). Was carAudioPlayCollision.
+void carAudioPlayCollision(Self* self, s32 collisionVoiceIndex, const VecFx32* offset, fx32 speed, fx32 dot) {
     WorldSoundsBase* snd = worldSounds;
     fx32 d;
     fx32 k;
@@ -998,9 +998,9 @@ void carAudioPlayCollision(Self* self, s32 collisionVoiceIndex, const VecFx32* p
         collisionVoice.vol = self->volume;
     }
     carAudioPlay(self, &self->playerCar->position, &collisionVoice, FALSE);
-    collisionVoice.pos.x = position->x;
-    collisionVoice.pos.y = position->y;
-    collisionVoice.pos.z = position->z;
+    collisionVoice.pos.x = offset->x;
+    collisionVoice.pos.y = offset->y;
+    collisionVoice.pos.z = offset->z;
     s32 pitch = FX_Mul(k, 600 << FX32_SHIFT) >> FX32_SHIFT;
     if (pitch > 600 << FX32_SHIFT) {
         pitch = 600 << FX32_SHIFT;

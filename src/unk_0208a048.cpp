@@ -76,8 +76,8 @@ void wifiBackendEnd(WifiBackend* self) {}
 void func_0208a060(WifiBackend* self) {}
 void func_0208a05c(WifiBackend* self) {}
 u32 wifiBackendGetPlayerMask(WifiBackend* self) { return 0; }
-void func_0208a054(WifiBackend* self, void* buf, u32 size, int a) {}
-void wifiBackendSend(WifiBackend* self, void* buf, u32 size, int port4) {}
+void func_0208a054(WifiBackend* self, void* buf, u32 size, int usePort4) {}
+void wifiBackendSend(WifiBackend* self, void* buf, u32 size, int usePort4) {}
 void* wifiBackendReceive(WifiBackend* self, u32* size, u8* aid) { return 0; }
 int wifiBackendGetLinkLevel(WifiBackend* self) { return 0; }
 }

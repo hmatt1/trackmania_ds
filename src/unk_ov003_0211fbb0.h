@@ -63,7 +63,7 @@ struct FrontEndScreen : GameState {
     s32 paletteTimer;  // EVIDENCE: frontEndCyclePalette steps every fourth frame, as MenuScreen's. Was unk_50.
     s32 paletteStep;  // EVIDENCE: frontEndCyclePalette's colour (0..15). Was unk_54.
 
-    FrontEndScreen(u32 index);
+    FrontEndScreen(u32 index_);
     virtual ~FrontEndScreen();
     virtual void load(u32 flags);
     virtual void enter(int prevState);
@@ -179,13 +179,13 @@ struct FrontEndMenuScreen : FrontEndScreen {
     s32 unk_E0;
     s32 unk_E4;
 
-    FrontEndMenuScreen(u32 index);
+    FrontEndMenuScreen(u32 index_);
     ~FrontEndMenuScreen();
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
-    virtual void goTo(s32 nextScreen, int fade, int fadeOutSound, int how, u8 slideMenusOut);
+    virtual void goTo(s32 nextScreen_, int fade, int fadeOutSound, int how, u8 slideMenusOut);
     virtual void chooseItem(int menuItemIndex);  // 0x0210fbc8: makes item menuItemIndex the current one (selected)
     virtual void onConfirmNoItem() {}  // 0x020c5d80
     virtual void onLButton() {}  // 0x020c5d84. EVIDENCE: menu result 1004 (the L button). Was vf17.
@@ -201,7 +201,7 @@ struct FrontEndMenuScreen : FrontEndScreen {
     virtual void onSelectionChanged(int itemIndex) {}                // 0x021004c4
     virtual BOOL onItemChosen(int itemIndex) { return TRUE; }  // 0x020cf990
     virtual BOOL onBack() { return TRUE; }       // 0x020c5d94
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) = 0;
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) = 0;
     // 0x0210f948: makes the items' nodes (FrontEndSavedTrackScreen::onOtherResult calls it again after sorting).
     virtual void makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
@@ -237,14 +237,14 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     Unk_Ptr<MenuNode> sortButton;  // EVIDENCE: the order's button (key 0x1f4, sprites 0x9c..0x9e). Was unk_3D4.
     Unk_Ptr<MenuNode> filterButton;  // EVIDENCE: the environment filter's button (key 0x1f6, sprites 0x95..0x98). Was unk_3D8.
 
-    FrontEndSavedTrackScreen(u32 index);
+    FrontEndSavedTrackScreen(u32 index_);
     virtual ~FrontEndSavedTrackScreen();
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual void onOtherResult(s32 result);
     virtual void onSelectionChanged(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
     virtual int vf27() = 0;
     virtual void showItemDetails(u32 menuItemIndex);
 
@@ -264,7 +264,7 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
 //   the environment's title: "ShopMenuTitle", the lists' "ShopBlocksButton"/"ShopSkinsButton"/
 //   "ShopTracksButton"), addShopItem vf28 (adds item i of kind 0 a track, 1 a block, 2 a skin with its price).
 struct ShopListScreen : FrontEndMenuScreen {
-    ShopListScreen(u32 index);
+    ShopListScreen(u32 index_);
     ~ShopListScreen() {}
     virtual void leave(int nextState);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
@@ -278,7 +278,7 @@ struct ShopListScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 #endif
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
     virtual const char* listTitle() { return "ShopMenuTitle"; }
     // Adds the item entryIndex of kind 0 (progression's tracks), 1 (the blocks of the current environment) or 2 (the skins)
     // to the items, with its price; the derived classes' vf25 call it for each.

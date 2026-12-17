@@ -226,13 +226,13 @@ void Model::vf0() {}
 
 BOOL Model::poll() { return FALSE; }
 
-BOOL Model::load(const char* name) {
-    std::string path(name);
+BOOL Model::load(const char* name_) {
+    std::string path(name_);
     path.insert(0, "graphics/");
-    if (strstr(name, "cars") != 0) {
+    if (strstr(name_, "cars") != 0) {
         isCar = 1;
     }
-    if (strstr(name, "tracks") != 0 || strstr(name, "misc") != 0) {
+    if (strstr(name_, "tracks") != 0 || strstr(name_, "misc") != 0) {
         isTrackOrMisc = 1;
     }
     if (loadModelFile(path, ".nsbmd")) {
@@ -373,11 +373,11 @@ void Model::setupMaterials() {
     FxColor spec;
     u8 light = graphicsManagerObject->getMaterialColors(0, &amb, &diff, &spec);
     for (int i = 0; i < model->info.numMat; i++) {
-        const char* name = (const char*)NNS_G3dGetMatNameByIdx(NNS_G3dGetMat(model), i);
+        const char* name_ = (const char*)NNS_G3dGetMatNameByIdx(NNS_G3dGetMat(model), i);
         if (NNS_G3dMdlGetMdlLightEnableFlag(model, i)) {
             NNS_G3dMdlSetMdlLightEnableFlag(model, i, light);
         }
-        if (strncmp(name, "sky0", 4) != 0 && strncmp(name, "Sky0", 4) != 0 && strncmp(name, "SKY0", 4) != 0) {
+        if (strncmp(name_, "sky0", 4) != 0 && strncmp(name_, "Sky0", 4) != 0 && strncmp(name_, "SKY0", 4) != 0) {
             NNSG3dResMatData* material = NNSi_G3dGetMatDataByIdx(NNS_G3dGetMat(model), i);
             material->polyAttr |= 0x8000;
             material->polyAttr |= 0x1000;
@@ -390,9 +390,9 @@ void Model::setupMaterials() {
             NNS_G3dMdlSetMdlSpec(model, i, Unk_toRgb(spec));
             NNS_G3dMdlSetMdlDiff(model, i, Unk_toRgb(diff));
             NNSi_G3dGetMatDataByIdx(NNS_G3dGetMat(model), i)->specEmi |= 0x8000;
-            if (stricmp(name, "lights") == 0 || stricmp(name, "light") == 0) {
+            if (stricmp(name_, "lights") == 0 || stricmp(name_, "light") == 0) {
                 NNS_G3dMdlSetMdlAlpha(model, i, 4);
-            } else if (stricmp(name, "underside") == 0) {
+            } else if (stricmp(name_, "underside") == 0) {
                 NNS_G3dMdlSetMdlAmb(model, i, 0x842);
                 NNS_G3dMdlSetMdlSpec(model, i, 0);
                 NNS_G3dMdlSetMdlDiff(model, i, 0x842);
@@ -403,13 +403,13 @@ void Model::setupMaterials() {
                 FxColor diff2(0x51f, 0x51f, 0x51f, 0x1000);
                 FxColor spec2(0x5ec, 0x5ec, 0x68f, 0x1000);
                 graphicsManagerObject->getMaterialColors(1, &amb2, &diff2, &spec2);
-                if (stricmp(name, "Cliff") == 0 || stricmp(name, "DirtRoad_LOD") == 0 || stricmp(name, "DirtRoad") == 0 ||
-                    stricmp(name, "RallyGrass") == 0 || stricmp(name, "RallyTroncs") == 0 ||
-                    stricmp(name, "Trunk2") == 0 || stricmp(name, "Trunk") == 0 || stricmp(name, "WoodToDirt") == 0 ||
-                    stricmp(name, "Foliage") == 0 || stricmp(name, "GrassBorder1") == 0 ||
-                    stricmp(name, "GrassBorder1") == 0 || stricmp(name, "GrassBorder2") == 0) {
+                if (stricmp(name_, "Cliff") == 0 || stricmp(name_, "DirtRoad_LOD") == 0 || stricmp(name_, "DirtRoad") == 0 ||
+                    stricmp(name_, "RallyGrass") == 0 || stricmp(name_, "RallyTroncs") == 0 ||
+                    stricmp(name_, "Trunk2") == 0 || stricmp(name_, "Trunk") == 0 || stricmp(name_, "WoodToDirt") == 0 ||
+                    stricmp(name_, "Foliage") == 0 || stricmp(name_, "GrassBorder1") == 0 ||
+                    stricmp(name_, "GrassBorder1") == 0 || stricmp(name_, "GrassBorder2") == 0) {
                     spec2 = FxColor(0, 0, 0, 0x1000);
-                } else if (stricmp(name, "dunes") == 0) {
+                } else if (stricmp(name_, "dunes") == 0) {
                     spec2 = FxColor(spec2.r >> 1, spec2.g >> 1, spec2.b >> 1, 0x1000);
                 }
                 NNS_G3dMdlSetMdlAmb(model, i, Unk_toRgb(amb2));
@@ -418,13 +418,13 @@ void Model::setupMaterials() {
                 NNS_G3dMdlSetMdlLightEnableFlag(model, i, 0xc);
             }
         }
-        if (stricmp(name, "tracklight") == 0) {
+        if (stricmp(name_, "tracklight") == 0) {
             NNSi_G3dGetMatDataByIdx(NNS_G3dGetMat(model), i)->diffAmb = 0x7fff7fff;
-        } else if (stricmp(name, "shadowback") == 0) {
+        } else if (stricmp(name_, "shadowback") == 0) {
             NNSG3dResMatData* material = NNSi_G3dGetMatDataByIdx(NNS_G3dGetMat(model), i);
             material->polyAttr = (material->polyAttr & 0xc0e0ff00) | 0x000c0070;
             material->polyAttr = (material->polyAttr & 0xc0ffff30) | 0x030000c0;
-        } else if (stricmp(name, "shadowfront") == 0) {
+        } else if (stricmp(name_, "shadowfront") == 0) {
             NNSG3dResMatData* material = NNSi_G3dGetMatDataByIdx(NNS_G3dGetMat(model), i);
             material->polyAttr = (material->polyAttr & 0xc0e0ff00) | 0x000c0070;
         }
@@ -455,13 +455,13 @@ BOOL Model::bindTextures() {
             }
         }
         for (u32 j = 0; j < texDict->numEntry; j++) {
-            const NNSG3dResName* name = NNS_G3dGetResNameByIdx(texDict, j);
+            const NNSG3dResName* name_ = NNS_G3dGetResNameByIdx(texDict, j);
             NNSG3dResDictTexToMatIdxData* data = (NNSG3dResDictTexToMatIdxData*)NNS_G3dGetResDataByIdx(texDict, j);
             u32 count = textures.size();
             for (u32 k = 0; k < count; k++) {
                 Texture* texture = textures[k];
-                if (texture->name[0] == name->val[0] && texture->name[1] == name->val[1] && texture->name[2] == name->val[2] &&
-                    texture->name[3] == name->val[3]) {
+                if (texture->name[0] == name_->val[0] && texture->name[1] == name_->val[1] && texture->name[2] == name_->val[2] &&
+                    texture->name[3] == name_->val[3]) {
                     u8* idx = (u8*)mat + data->offset;
                     u32 param = texture->texVramKey & 0xffff;
                     for (u32 n = 0; n < data->numIdx; n++) {
@@ -477,13 +477,13 @@ BOOL Model::bindTextures() {
         }
         NNSG3dResDict* plttDict = (NNSG3dResDict*)((u8*)mat + mat->ofsDictPlttToMatList);
         for (u32 j = 0; j < plttDict->numEntry; j++) {
-            const NNSG3dResName* name = NNS_G3dGetResNameByIdx(plttDict, j);
+            const NNSG3dResName* name_ = NNS_G3dGetResNameByIdx(plttDict, j);
             NNSG3dResDictPlttToMatIdxData* data = (NNSG3dResDictPlttToMatIdxData*)NNS_G3dGetResDataByIdx(plttDict, j);
             u32 count = textures.size();
             for (u32 k = 0; k < count; k++) {
                 Texture* texture = textures[k];
-                if (texture->paletteName[0] == name->val[0] && texture->paletteName[1] == name->val[1] && texture->paletteName[2] == name->val[2] &&
-                    texture->paletteName[3] == name->val[3]) {
+                if (texture->paletteName[0] == name_->val[0] && texture->paletteName[1] == name_->val[1] && texture->paletteName[2] == name_->val[2] &&
+                    texture->paletteName[3] == name_->val[3]) {
                     // As NitroSystem's bindMdlPltt_Internal_ (kernel.c), with the palette at offset 0.
                     u8* base = (u8*)mat + data->offset;
                     u16 plttBase = 0;
@@ -531,13 +531,13 @@ void* Model::getTextureData() { return textureData; }
 
 u32 Model::getCustomPaletteSize() {
     if (textureData != 0) {
-        char name[16];
-        MI_CpuClearFast(name, sizeof(name));
+        char name_[16];
+        MI_CpuClearFast(name_, sizeof(name_));
         // REVISIT: through a pointer only so that strcpy stays a call (with the literal it is expanded inline), as in
         // unk_02046e5c.cpp's vf31; what the original wrote is not known (a name defined elsewhere?).
         const char* const s = "custom_pl";
-        strcpy(name, s);
-        return getTextureManager()->getPaletteSize(textureData, name, 0);
+        strcpy(name_, s);
+        return getTextureManager()->getPaletteSize(textureData, name_, 0);
     }
     return 0;
 }

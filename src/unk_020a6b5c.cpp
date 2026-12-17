@@ -68,7 +68,7 @@ struct gaTrigger : Trigger {
     // callee-saved registers (a value from an inline function counts as given later).
     CameraTriggerPart* getPart() { return &part; }
 
-    gaTrigger(const char* name, const MtxFx43* matrix) : Trigger(name, matrix), plane(matrix), part(this, name, matrix) {}
+    gaTrigger(const char* name_, const MtxFx43* matrix_) : Trigger(name_, matrix_), plane(matrix_), part(this, name_, matrix_) {}
     virtual ~gaTrigger() {}
     virtual void setPosition(const VecFx32* position) {
         Trigger::setPosition(position);
@@ -80,24 +80,24 @@ struct gaTrigger : Trigger {
         part.setMatrix(matrix_);
     }
     virtual void vf4(fx32 scale) { plane.func_020a68d0(); }
-    virtual void resetPoint(int sideIndex, const VecFx32* point) {
-        plane.recordSide(sideIndex, point);
-        insideMask &= ~(1 << sideIndex);
+    virtual void resetPoint(int playerIndex, const VecFx32* point) {
+        plane.recordSide(playerIndex, point);
+        insideMask &= ~(1 << playerIndex);
     }
-    virtual void testPoint(int sideIndex, const VecFx32* point) {
+    virtual void testPoint(int playerIndex, const VecFx32* point) {
         if (enabled) {
-            s32 bit = 1 << sideIndex;
+            s32 bit = 1 << playerIndex;
             u8 b = 0;
-            if (plane.crossedInside(point, sideIndex, &b)) {
+            if (plane.crossedInside(point, playerIndex, &b)) {
                 if (!(insideMask & bit)) {
-                    part.onEnter(sideIndex);
+                    part.onEnter(playerIndex);
                     insideMask |= bit;
                 } else {
-                    part.onStay(sideIndex);
+                    part.onStay(playerIndex);
                 }
             } else if (insideMask & bit) {
                 insideMask &= ~bit;
-                part.onLeave(sideIndex);
+                part.onLeave(playerIndex);
             }
         } else {
             insideMask = 0;

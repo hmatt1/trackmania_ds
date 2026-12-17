@@ -42,7 +42,7 @@ struct WirelessLayerBase : WirelessLayerHolder<WirelessLayerBase> {
     virtual BOOL isChild() = 0;  // EVIDENCE: running in mode 2 or 3 (startChild). Was vf16.
     virtual u32 getState() = 0;  // EVIDENCE: 0 starting, 1 connected, 2 ending, 3 idle (set around WM_End/WM_Reset). Was vf17.
     virtual void end() = 0;  // EVIDENCE: asks the per-frame update to end (WM_EndMP/WM_EndParent/WM_Disconnect, WM_End). Was vf18.
-    virtual int send(const void* data, u16 size, int port4) = 0;  // EVIDENCE: copies the data into a buffer and WM_SetMPDataToPortEx to every aid. Was vf19.
+    virtual int send(const void* data, u16 size, int usePort4) = 0;  // EVIDENCE: copies the data into a buffer and WM_SetMPDataToPortEx to every aid. Was vf19.
     virtual void* receive(u32* aid) = 0;  // EVIDENCE: the oldest message the port callback queued and its sender's player number. Was vf20.
     virtual void releaseReceived() = 0;  // EVIDENCE: frees the oldest queued message's buffer and drops it from the queue. Was vf21.
     virtual s32 getPendingSendCount() = 0;  // EVIDENCE: WirelessLayer: send()s not yet confirmed by their WM_SetMPDataToPortEx callback; the lobby waits for 0. Was vf22.
@@ -51,7 +51,7 @@ struct WirelessLayerBase : WirelessLayerHolder<WirelessLayerBase> {
     virtual BOOL isReadyToStart() = 0;  // EVIDENCE: the flag the parent update sets once every player is in after requestStart; the lobby then updateGameInfo(1)s and refuseChildren. Was vf25.
     virtual void refuseChildren() = 0;  // EVIDENCE: sets the flag that makes the connection test (acceptChild, acceptRejoiningChild) refuse every new child. Was vf26.
     virtual void acceptChildren() = 0;  // EVIDENCE: clears it. Was vf27.
-    virtual BOOL isPlayerDownloading(u32 player) = 0;  // EVIDENCE: parent in Download Play: player i's aid is being sent the program (between MB_COMM_RESPONSE_REQUEST_DOWNLOAD and MB_COMM_PSTATE_SEND_COMPLETE). Was vf28.
+    virtual BOOL isPlayerDownloading(u32 player) = 0;  // EVIDENCE: parent in Download Play: player's aid is being sent the program (between MB_COMM_RESPONSE_REQUEST_DOWNLOAD and MB_COMM_PSTATE_SEND_COMPLETE). Was vf28.
     virtual BOOL hasLinkLevel() { return 0; }  // EVIDENCE: WirelessLayer: the last WM_GetLinkLevel() is >= 0 (-1 while idle). Was vf29.
     virtual s32 getLinkLevel() { return 0; }  // EVIDENCE: WirelessLayer: the last WM_GetLinkLevel(), 0 without one; the HUD and menus add it to their network icon frame. Was vf30.
     virtual u32 vf31() = 0;

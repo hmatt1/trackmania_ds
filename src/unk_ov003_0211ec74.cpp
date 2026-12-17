@@ -88,7 +88,7 @@ inline const char* Unk_ov003_0211fbb0_text(TextTable* self, const char* name) {
 
 // ---- the unit ----
 
-FrontEndSavedTrackScreen::FrontEndSavedTrackScreen(u32 index) : FrontEndMenuScreen(index), validatedOnly(0), sortOrder(0), envFilter(0) {}
+FrontEndSavedTrackScreen::FrontEndSavedTrackScreen(u32 index_) : FrontEndMenuScreen(index_), validatedOnly(0), sortOrder(0), envFilter(0) {}
 
 FrontEndSavedTrackScreen::~FrontEndSavedTrackScreen() {}
 
@@ -276,14 +276,14 @@ void FrontEndSavedTrackScreen::addEntry(FrontEndMenuItems* items, int kind, int 
     }
 }
 
-void FrontEndSavedTrackScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
-    layout->backScreen = prevScreen;
-    layout->hasBack = 1;
-    layout->backFade = 0;
-    layout->shownCount = 4;
-    layout->firstY = 0x21000;
-    layout->itemStep = 0x1a000;
-    layout->wraps = 0;
+void FrontEndSavedTrackScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
+    layout_->backScreen = prevScreen;
+    layout_->hasBack = 1;
+    layout_->backFade = 0;
+    layout_->shownCount = 4;
+    layout_->firstY = 0x21000;
+    layout_->itemStep = 0x1a000;
+    layout_->wraps = 0;
     s32 n = savedTracks->savedCount();
     for (s32 i = 0; i < n; i++) {
         addEntry(items, 0, i);

@@ -21,7 +21,7 @@ struct HudTimer {
     void update(s32 frames);
     void setShown(u8 show);
     void removeSprites();
-    void createSprites(const Unk_Vec2& pos, int screen, int b, u8 dashes_, int resetTime_, u8 smallFont);
+    void createSprites(const Unk_Vec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 // The HUD parts' common methods (EVIDENCE for each class below): create(mode) is called by RaceHud::load, destroy

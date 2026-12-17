@@ -186,6 +186,8 @@ python windows/stale_names.py [--write]                        comments in src/ 
                                                                 docs/names_index.md), with file:line and the new name;
                                                                 --write fixes only the unambiguous ones; after
                                                                 names_index.py, then review the diff
+python windows/shadow_check.py [--missing|--superfluous]       parameters and locals that hide a class member or file-scope
+                                                                name without a trailing _, and _ names that hide nothing
 python windows/unit_bounds.py 02041e00 02042c00                 where objects can begin and end (==== lines): code and
                                                                 data are in the same order, so a cut needs everything
                                                                 the code before it uses (privately, vtables included)

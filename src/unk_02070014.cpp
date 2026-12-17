@@ -13,9 +13,9 @@ extern "C" {
 
 #include "unk_02053a78.h"
 
-LuaRef::LuaRef(lua_State* L, int index) {
+LuaRef::LuaRef(lua_State* L_, int index) {
     type = 6;
-    this->L = L;
+    this->L = L_;
     ref = -1;
     if (index >= 0) {
         index++;

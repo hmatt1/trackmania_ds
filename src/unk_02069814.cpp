@@ -310,14 +310,14 @@ void CollisionMesh::rebuildGrid(u32 x, u32 y, u32 z) {
 // REVISIT: the name's copy is a C99 variable-length array (the ROM's sp adjustment with an 8-byte header is mwcc's
 // VLA); whether the original turned c99 on for this function or for the whole file is not known.
 #pragma c99 on
-BOOL CollisionMesh::load(const char* name) {
-    u32 len = strlen(name);
+BOOL CollisionMesh::load(const char* name_) {
+    u32 len = strlen(name_);
     char buf[len + 1];
     memset(buf, 0, len + 1);
-    if (strcmp(name + len - 4, "_dup") == 0) {
+    if (strcmp(name_ + len - 4, "_dup") == 0) {
         len -= 5;
     }
-    strncpy(buf, name, len);
+    strncpy(buf, name_, len);
     std::string path("graphics/");
     path.append(buf);
     path.append(".hzc");
@@ -416,7 +416,7 @@ BOOL CollisionMesh::loadMaterials(const u16* hdr, FileStream* file) {
     if (hdr[3] != 0) {
         triangleSurfaces.resize(hdr[2]);
         if (file->read(&triangleSurfaces[0], hdr[2] * 2)) {
-            std::string name;
+            std::string name_;
             std::string values;
             materials.resize(hdr[3]);
             for (u32 i = 0; i < hdr[3]; i++) {
@@ -425,9 +425,9 @@ BOOL CollisionMesh::loadMaterials(const u16* hdr, FileStream* file) {
                 MaterialProperties* t = material.properties.ptr;
                 u16 nlen;
                 file->read(&nlen, 2);
-                name.resize(nlen);
+                name_.resize(nlen);
                 if (nlen != 0) {
-                    file->read(&name.at(0), nlen);
+                    file->read(&name_.at(0), nlen);
                 }
                 u16 vlen;
                 file->read(&vlen, 2);
@@ -435,7 +435,7 @@ BOOL CollisionMesh::loadMaterials(const u16* hdr, FileStream* file) {
                 if (vlen != 0) {
                     file->read(&values.at(0), vlen);
                 }
-                material.name.assign(name.c_str());
+                material.name.assign(name_.c_str());
                 parseMaterialValues(t, values.c_str());
             }
             return TRUE;
@@ -501,14 +501,14 @@ static inline void copyChars(std::string& dst, const char* src, u32 count) {  //
 void CollisionMesh::parseMaterialValues(MaterialProperties* properties, const char* str) {
     const char* s = str;
     std::string type;
-    std::string name;
+    std::string name_;
     std::string value;
     while (*s != 0) {
         const char* p = strchr(s, '(');
         copyChars(type, s, p - s);
         s = p + 1;
         const char* q = strchr(s, ')');
-        copyChars(name, s, q - s);
+        copyChars(name_, s, q - s);
         const char* v = q + 2;
         s = strchr(v, ',');
         if (s == 0) {
@@ -519,7 +519,7 @@ void CollisionMesh::parseMaterialValues(MaterialProperties* properties, const ch
             s++;
         }
         if (type.compare("float") == 0) {
-            Unk_02069814_Id k(name.c_str());
+            Unk_02069814_Id k(name_.c_str());
             fx32 v = (fx32)(atof(value.c_str()) * 4096.0 + 0.5);
             int i = properties->findFloat(k, properties->floats);
             if (i < 0) {
@@ -529,7 +529,7 @@ void CollisionMesh::parseMaterialValues(MaterialProperties* properties, const ch
             }
             propertyAt(properties->floats, i)->value = v;
         } else if (type.compare("bool") == 0) {
-            Unk_02069814_Id k(name.c_str());
+            Unk_02069814_Id k(name_.c_str());
             bool b = value.compare("true") == 0;
             int i = properties->findBool(k, properties->bools);
             if (i < 0) {
@@ -539,7 +539,7 @@ void CollisionMesh::parseMaterialValues(MaterialProperties* properties, const ch
             }
             propertyAt(properties->bools, i)->value = b;
         } else if (type.compare("string") == 0) {
-            Unk_02069814_Id k(name.c_str());
+            Unk_02069814_Id k(name_.c_str());
             const char* v = value.c_str();
             int i = properties->findString(k, properties->strings);
             if (i < 0) {

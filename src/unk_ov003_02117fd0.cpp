@@ -63,7 +63,7 @@ static inline ProfileProgress* Unk_ov003_02117fd0_coins() {
     return (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
 }
 
-ShopListScreen::ShopListScreen(u32 index) : FrontEndMenuScreen(index) {}
+ShopListScreen::ShopListScreen(u32 index_) : FrontEndMenuScreen(index_) {}
 
 void ShopListScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
@@ -90,17 +90,17 @@ void ShopListScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_
     itemMenu_.ptr->addNode(makeText(uiFactory, coins, 0x80000, 0xb8000, 1, 1, 2, 0xfc000));
 }
 
-void ShopListScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
-    layout->backScreen = 0x78;
-    layout->hasBack = 1;
-    layout->backFade = 0;
-    layout->shownCount = 4;
-    layout->itemRightX = 0xf8000;
-    layout->firstY = 0x21000;
-    layout->itemStep = 0x1a000;
-    layout->wraps = 0;
-    layout->rowSpritePos.x = -0x19fff;
-    layout->rowSpritePos.y = 0x1000;
+void ShopListScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
+    layout_->backScreen = 0x78;
+    layout_->hasBack = 1;
+    layout_->backFade = 0;
+    layout_->shownCount = 4;
+    layout_->itemRightX = 0xf8000;
+    layout_->firstY = 0x21000;
+    layout_->itemStep = 0x1a000;
+    layout_->wraps = 0;
+    layout_->rowSpritePos.x = -0x19fff;
+    layout_->rowSpritePos.y = 0x1000;
 }
 
 void ShopListScreen::leave(int nextState) {

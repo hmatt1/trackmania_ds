@@ -69,7 +69,7 @@ static inline int func_020a25a8_radToIdx(fx32 rad) {
 
 // The vehicles' settings (src/unk_020a863c.cpp); only getCarParams is called here.
 struct VehicleConfig {
-    BOOL getSurfaceParams(int surfaceParamIndex, SurfaceParams* out);
+    BOOL getSurfaceParams(int surface, SurfaceParams* out);
     const CarParams* getCarParams(const Unk_020069b8& name);
 };
 extern VehicleConfig* vehicleConfig;
@@ -1105,7 +1105,7 @@ FxVec3 subVec(const FxVec3& a, const FxVec3& b) {
 }
 
 // 0x020a17c0 (step 7 of update): the wheels' rays and contacts. Each wheel's ray down (0x020a15f0) and the
-// four chassis corners' segments up to the roof height (0x020a13e8) are cast; while upside down a ray along row 1
+// four chassis corners' segments down from the roof height (0x020a13e8) are cast; while upside down a ray along row 1
 // (bodyHits[4]: the ground under the roof, upsideDownFloorY), on surfaces 9 and 10 one along -row 1 (bodyHits[5]: pulls velocityX
 // toward the surface by the depth). The wheels are set from their rays (0x020a1550), each corner's contact pushes the
 // body (0x020a0a74); the averaged contact normal takes its part out of velocityX, the impulses (collisionImpulseX, collisionSpinX) are
@@ -1141,15 +1141,15 @@ void CarPhysics::updateContacts() {
         castWheelRay(wheels[i], &wheelHits[i]);
     }
     fx32 h = FX_Mul(FX_Mul(playerCar->modelSizeY, FX32_HALF), 0xae1);
-    FxVec3 up(0, h + frontWheel.y, 0);
+    FxVec3 roofPoint(0, h + frontWheel.y, 0);
     FxVec3 leftFront(chassisLeftFront);
     FxVec3 rightFront(chassisRightFront);
     FxVec3 leftRear(chassisLeftRear);
     FxVec3 rightRear(chassisRightRear);
-    castCornerSegment(0, up, leftFront);
-    castCornerSegment(1, up, rightFront);
-    castCornerSegment(2, up, leftRear);
-    castCornerSegment(3, up, rightRear);
+    castCornerSegment(0, roofPoint, leftFront);
+    castCornerSegment(1, roofPoint, rightFront);
+    castCornerSegment(2, roofPoint, leftRear);
+    castCornerSegment(3, roofPoint, rightRear);
     if (matrix.row1.y >= 0) {
         upsideDown = 0;
     } else {
@@ -1320,13 +1320,14 @@ u8 CarPhysics::setWheelContact(CarWheel* wheel, const std::vector<CollisionHit>&
     return wheel->touching;
 }
 
-// 0x020a13e8, OK (called from 0x020a17c0): the segment from..to (both in the object's space, moved by the matrix), its
-// hits into bodyHits[corner]. What matching needed: the copy c (a held in registers over the second call), the difference
-// taken in place in c (z, y, x) before its fields are stored, len stored after FX_InvFx64c, fy and fz read first (the
-// ROM loads y, z, x) and the unk_00 stores in y, x, z order.
-// EVIDENCE: the segment from a chassis corner (chassisLeftFront..chassisRightRear, updateContacts) to the roof point,
-//   through the collision world into bodyHits[corner]. Was func_020a13e8.
-void CarPhysics::castCornerSegment(int corner, const FxVec3& to, const FxVec3& from) {
+// 0x020a13e8, OK (called from 0x020a17c0): the segment from roofPoint to cornerPoint (both in the object's space, moved
+// by the matrix), its hits into bodyHits[corner]. What matching needed: the copy c (a held in registers over the second
+// call), the difference taken in place in c (z, y, x) before its fields are stored, len stored after FX_InvFx64c, fy and
+// fz read first (the ROM loads y, z, x) and the unk_00 stores in y, x, z order.
+// EVIDENCE: the segment from the roof point (updateContacts) down to a chassis corner (chassisLeftFront..
+//   chassisRightRear): it starts at matrix * roofPoint, its direction is cornerPoint - roofPoint; through the collision
+//   world into bodyHits[corner]. Was func_020a13e8.
+void CarPhysics::castCornerSegment(int corner, const FxVec3& roofPoint, const FxVec3& cornerPoint) {
     if (onLoopDeLoop) {
         return;
     }
@@ -1334,12 +1335,12 @@ void CarPhysics::castCornerSegment(int corner, const FxVec3& to, const FxVec3& f
         return;
     }
     CollisionSegment seg;
-    fx32 fy = from.y;
-    fx32 fz = from.z;
-    FxVec3 a(from.x, fy, fz);
+    fx32 fy = cornerPoint.y;
+    fx32 fz = cornerPoint.z;
+    FxVec3 a(cornerPoint.x, fy, fz);
     MTX_MultVec43(&a, (const MtxFx43*)&matrix, &a);
     FxVec3 c(a);
-    FxVec3 b(to);
+    FxVec3 b(roofPoint);
     MTX_MultVec43(&b, (const MtxFx43*)&matrix, &b);
     seg.start.y = b.y;
     seg.start.x = b.x;
@@ -1369,8 +1370,8 @@ struct Vec64 {
     s64 x, y, z;
 };
 
-// 0x020a0a74 (called from 0x020a17c0 for each chassis corner): the corner's first hit in bodyHits[i] pushes the body
-// back. The corner's point p moved by this frame's and last frame's matrices gives its velocity; the impulse along
+// 0x020a0a74 (called from 0x020a17c0 for each chassis corner): the corner's first hit in bodyHits[corner] pushes the body
+// back. The corner's point cornerPos moved by this frame's and last frame's matrices gives its velocity; the impulse along
 // the hit's normal (with the collision elasticity collisionElasticity, a mass of 10 and an inertia of 2) goes to
 // collisionImpulseX and collisionMagnitude; after 8 frames in the air a spin (collisionSpinX); the normal less 3/4 of the lever arm, flattened and
 // scaled by the depth, to collisionPushX; the hit's point and normal to collisionPointX and collisionNormalX; a rumble; the list is cleared.

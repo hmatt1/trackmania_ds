@@ -54,7 +54,7 @@ struct ProfileMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onBack();
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
 };
 
 #include <nitro/codereset.h>
@@ -69,18 +69,18 @@ void ProfileMenuScreen::leave(int nextState) {
     }
 }
 
-void ProfileMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+void ProfileMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     items->push_back(FrontEndMenuItem("ProfileNameButton", 8, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileVehicleButton", 0x8f, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileStatisticsButton", 0x88, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileSwitchButton", 0x90, 0, 0, 0, 0));
-    layout->backScreen = 5;
-    layout->hasBack = 1;
-    layout->backFade = 0;
-    layout->shownCount = 5;
-    layout->firstY = FX32_CONST(7);
-    layout->itemStep = FX32_CONST(26);
-    layout->wraps = 1;
+    layout_->backScreen = 5;
+    layout_->hasBack = 1;
+    layout_->backFade = 0;
+    layout_->shownCount = 5;
+    layout_->firstY = FX32_CONST(7);
+    layout_->itemStep = FX32_CONST(26);
+    layout_->wraps = 1;
 }
 
 void ProfileMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {

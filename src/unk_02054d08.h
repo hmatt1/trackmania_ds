@@ -73,7 +73,7 @@ struct FileResource : Resource<Tag>, PolledTask {
     FileResource() : loading(1) {}
     // EVIDENCE: reads the object's file by name ("graphics/<name>.nsbmd", ".nsbca", ...); FALSE when it is
     //   missing. Was vf7.
-    virtual BOOL load(const char* name) = 0;
+    virtual BOOL load(const char* name_) = 0;
     // NOTE: PolledTask's first slot; nothing calls it (the vtables' readers and the code have no call), every
     //   override is empty. Kept as vf0.
     virtual void vf0();
@@ -122,7 +122,7 @@ struct Model : FileResource<GraphicsNames> {
     virtual void onFirstUser();
     virtual void onLastUser();
     virtual void onLoaded();
-    virtual BOOL load(const char* name);
+    virtual BOOL load(const char* name_);
     virtual void vf0();
     virtual BOOL poll();
     // EVIDENCE: the slot each file resource's destructor calls; MapPalette's, MapScreen's, MapCharacters' and the

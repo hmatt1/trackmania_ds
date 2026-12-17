@@ -98,7 +98,7 @@ struct Player {
     virtual void vf14();
 
     // EVIDENCE: puts the car at m (copies m into the car's matrix, keeping how far it moved). Was func_ov002_02110bd8.
-    void placeCar(const MtxFx43* matrix);
+    void placeCar(const MtxFx43* matrix_);
     void func_ov002_02110d34(const char* name);
     // EVIDENCE: sets vehicleName and carModel; src/unk_02091efc.cpp passes the race entry's vehicle name
     //   (raceSetupGetEnvironmentName). Was func_ov002_02110d44.

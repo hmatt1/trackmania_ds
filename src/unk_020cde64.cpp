@@ -42,13 +42,13 @@ struct SaveGhostQueryScreen : GameState {
 
     // EVIDENCE: setEntry: the instance's entry (SaveGhostScreen: its chosen or blank slot entry, -1). Was
     //   func_020cdf80.
-    static void setEntry(s32 entry);
+    static void setEntry(s32 entry_);
 };
 
 SaveGhostQueryScreen::SaveGhostQueryScreen() : GameState(0x73, 2), returnState(0x98), entry(-1) {}
 
-void SaveGhostQueryScreen::setEntry(s32 entry) {
-    ((SaveGhostQueryScreen*)stateMachine->getState(0x73))->entry = entry;
+void SaveGhostQueryScreen::setEntry(s32 entry_) {
+    ((SaveGhostQueryScreen*)stateMachine->getState(0x73))->entry = entry_;
 }
 
 void SaveGhostQueryScreen::enter(int prevState) {

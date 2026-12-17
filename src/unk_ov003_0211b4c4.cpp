@@ -29,8 +29,8 @@ struct UiSpriteTable;
 extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
-MenuNode* makeFittedText(UiSpriteTable* self, const char* text);
-MenuNode* makeSubtitle(UiSpriteTable* self, const char* text);
+MenuNode* makeFittedText(UiSpriteTable* self, const char* text_);
+MenuNode* makeSubtitle(UiSpriteTable* self, const char* text_);
 MenuNode* makeAButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.

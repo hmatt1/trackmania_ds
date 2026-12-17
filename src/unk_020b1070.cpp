@@ -84,8 +84,8 @@ struct PuzzleTestDrive : EditorTestDrive {
     virtual void update(int frames);
     virtual void leave(int nextState);
     virtual void restart(BOOL toStart);
-    virtual void onFinishLine(int arg);
-    virtual void onCheckpoint(int index, int checkpoint);
+    virtual void onFinishLine(int unused);
+    virtual void onCheckpoint(int pieceIndex, int checkpointNumber);
     virtual void startTestDrive();
 };
 
@@ -172,10 +172,10 @@ void PuzzleTestDrive::update(int frames) {
     updateRace(raceTrack, frames);
 }
 
-void PuzzleTestDrive::onCheckpoint(int index, int checkpoint) {
-    RaceState::onCheckpoint(index, checkpoint);
+void PuzzleTestDrive::onCheckpoint(int pieceIndex, int checkpointNumber) {
+    RaceState::onCheckpoint(pieceIndex, checkpointNumber);
 }
 
-void PuzzleTestDrive::onFinishLine(int arg) {
-    RaceState::onFinishLine(arg);
+void PuzzleTestDrive::onFinishLine(int unused) {
+    RaceState::onFinishLine(unused);
 }

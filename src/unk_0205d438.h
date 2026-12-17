@@ -95,9 +95,9 @@ struct CollisionShape : virtual RefCounted {
         }
     }
     // EVIDENCE: TrimeshPrimitive's override transforms its mesh's vertices (CollisionMesh::transform). Was vf3.
-    virtual void transform(u32 matrix, u32 keep) {
+    virtual void transform(u32 matrix_, u32 keep) {
         if (unk_40) {
-            unk_40->transform(matrix, keep);
+            unk_40->transform(matrix_, keep);
         }
     }
     virtual void vf4(u32 a, u32 b) {
@@ -128,14 +128,14 @@ inline CollisionHit::CollisionHit() : distance(-1), surface(-1), shape(0) {}
 // .data. A model of the sort (MSL's heapsort, sizes only) with three header items before them gives the ROM's order
 // from this one and from no other class order.
 struct NonMeshShape : CollisionShape {
-    NonMeshShape(u32 type, u32 mask) : CollisionShape(type, mask) {}
+    NonMeshShape(u32 type_, u32 mask_) : CollisionShape(type_, mask_) {}
     virtual ~NonMeshShape() {}
 };
 
 // EVIDENCE: a sphere (vtable 0x020de8f8, type 0): the segment test solves the quadratic for |p - centre| = radius;
 //   the pool of its pooled form is "dsSpherePrimitive". Was Unk_020de8f8.
 struct SphereShape : NonMeshShape {
-    SphereShape(fx32 radius_, u32 mask) : NonMeshShape(0, mask) {
+    SphereShape(fx32 radius_, u32 mask_) : NonMeshShape(0, mask_) {
         center.x = 0;
         center.y = 0;
         center.z = 0;
@@ -153,7 +153,7 @@ struct SphereShape : NonMeshShape {
 // EVIDENCE: a box (vtable 0x020de978, type 1): containsPoint compares p's projections on three axes with three
 //   half sizes; the pool of its pooled form is "dsBox3dPrimitive". Was Unk_020de978.
 struct BoxShape : NonMeshShape {
-    BoxShape(const VecFx32* half, u32 mask) : NonMeshShape(1, mask) {
+    BoxShape(const VecFx32* half, u32 mask_) : NonMeshShape(1, mask_) {
         halfSize = *half;
         center.x = 0;
         center.y = 0;
@@ -180,7 +180,7 @@ struct BoxShape : NonMeshShape {
 // EVIDENCE: a plane through the origin (vtable 0x020de8b8, type 3): the segment test finds where n . p changes sign;
 //   the pool of its pooled form is "dsPlane3dPrimitive". Was Unk_020de8b8.
 struct PlaneShape : NonMeshShape {
-    PlaneShape(const VecFx32* normal_, fx32 offset_, u32 mask, s32 surface_) : NonMeshShape(3, mask), surface(surface_) {
+    PlaneShape(const VecFx32* normal_, fx32 offset_, u32 mask_, s32 surface_) : NonMeshShape(3, mask_), surface(surface_) {
         normal = *normal_;
         offset = offset_;
     }
@@ -200,11 +200,11 @@ struct PlaneShape : NonMeshShape {
 // the class overrides them; written out again here. A macro or a template the original shared would explain it.
 struct TrimeshShape : CollisionShape {
     // src/unk_0206daa8.cpp's shape of type 2 (inlined there).
-    TrimeshShape(u32 type, u32 mask) : CollisionShape(type, mask) {}
+    TrimeshShape(u32 type_, u32 mask_) : CollisionShape(type_, mask_) {}
     virtual ~TrimeshShape() {}
     virtual BOOL containsPoint(const VecFx32* point);
     virtual void setMatrix(MtxFx43* matrix_);
-    virtual void transform(u32 matrix, u32 keep);
+    virtual void transform(u32 matrix_, u32 keep);
     virtual void vf4(u32 a, u32 b);
     virtual void rebuildGrid(u32 cellsX, u32 cellsY, u32 cellsZ);
     // EVIDENCE: the collision world's drawDebug calls it for type 2; TrimeshPrimitive's adds the triangles near point a

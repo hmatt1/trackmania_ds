@@ -68,7 +68,7 @@ inline BOOL MapPalette::func_init() {
     return FALSE;
 }
 
-BOOL MapPalette::load(const char* name) {
+BOOL MapPalette::load(const char* name_) {
     char path[300];
     // REVISIT: through pointers only so that strcpy stays a call (with the literal it is expanded inline), as in
     // src/unk_02055e14.cpp; the original may have had the directories elsewhere.
@@ -76,12 +76,12 @@ BOOL MapPalette::load(const char* name) {
     strcpy(path, dir);
     strcat(path, textTableGetLanguageCode(textTable));
     strcat(path, "/");
-    strcat(path, name);
+    strcat(path, name_);
     strcat(path, ".nclr");
     if (!fileSystem->exists(path)) {
         const char* const common = "graphics/2dmaps/common/";
         strcpy(path, common);
-        strcat(path, name);
+        strcat(path, name_);
         strcat(path, ".nclr");
     }
     FileStream* f = fileSystem->open(path, 1);

@@ -176,7 +176,7 @@ struct LocalPlayer : Player {
 //   with the checkpoint's number (v): it clears the speed trap, plays a sound and stores the race clock
 //   (raceHud->raceTime) as the time of checkpoint v in the lap being driven (laps - laps left) in the
 //   recording being made (CarRecording::setCheckpointTime). Was func_ov002_02111758.
-extern "C" void localPlayerPassCheckpoint(LocalPlayer* self, int idx, u32 checkpoint);
+extern "C" void localPlayerPassCheckpoint(LocalPlayer* self, int pieceIndex, u32 checkpointNumber);
 
 LocalPlayer::LocalPlayer(s32 index_) : Player(index_) {
     physics = 0;
@@ -206,12 +206,12 @@ LocalPlayer::~LocalPlayer() {}
 
 void LocalPlayer::load() {
     Player::load();
-    PlayerCar* car = this->car;
+    PlayerCar* car_ = this->car;
     physics = vehicleConfig->createCar(vehicleName);
     // REVISIT: the car (car, at 0x4C) is the physics' PlayerCarView (two views of one class).
-    physics->playerCar = (PlayerCarView*)car;
+    physics->playerCar = (PlayerCarView*)car_;
     physics->setMatrix(getPlayerCarMatrix(this), TRUE);
-    func_ov002_0210c26c(car, 12);
+    func_ov002_0210c26c(car_, 12);
     for (s32 i = 0; i < 30; i++) {
         physics->update();
     }
@@ -306,9 +306,9 @@ void LocalPlayer::applyControls() {
     }
     if (physics) {
         setControls(physics, &in);
-        Gearbox* gearbox_ = physics->gearbox;
-        if (!gearbox_->automatic) {
-            gearboxSetGear(gearbox_, input.gear);
+        Gearbox* gearbox = physics->gearbox;
+        if (!gearbox->automatic) {
+            gearboxSetGear(gearbox, input.gear);
         }
     }
 }
@@ -339,7 +339,7 @@ s32 LocalPlayer::isInAir() {
     return 0;
 }
 
-void localPlayerPassCheckpoint(LocalPlayer* self, int idx, u32 checkpoint) {
+void localPlayerPassCheckpoint(LocalPlayer* self, int pieceIndex, u32 checkpointNumber) {
     if (self->physics) {
         clearSpeedTrap(self->physics);
     }
@@ -347,7 +347,7 @@ void localPlayerPassCheckpoint(LocalPlayer* self, int idx, u32 checkpoint) {
     snd->playSound(soundEffectNamesGetInstance()->unk_48);
     if (recordingManager->currentRecording.ptr) {
         RaceTrack* race = raceTrack;
-        recordingManager->currentRecording.ptr->setCheckpointTime(checkpoint, race->lapCount - race->state->lapsLeft,
+        recordingManager->currentRecording.ptr->setCheckpointTime(checkpointNumber, race->lapCount - race->state->lapsLeft,
                                                  raceHud->raceTime);
     }
 }

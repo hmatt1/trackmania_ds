@@ -97,7 +97,7 @@ struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* bottomScreenBackground();
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
     void setItem(s32 itemNumber_, s32 itemKind_, const char* name);
 };
 
@@ -176,15 +176,15 @@ void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu
     itemMenu_.ptr->addNode(makeText(uiFactory, buf, 0xf7000, 0x1e000, 1, 2, 1, 0xf2000));
 }
 
-void ShopPurchaseConfirmScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+void ShopPurchaseConfirmScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     items->push_back(FrontEndMenuItem("YesButtonText", prevScreen, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("NoButtonText", prevScreen, 0, 0, 0, 0));
-    layout->backScreen = prevScreen;
-    layout->hasBack = 1;
-    layout->backFade = 0;
-    layout->shownCount = 2;
-    layout->firstY = 0x6a000;
-    layout->itemStep = 0x1a000;
+    layout_->backScreen = prevScreen;
+    layout_->hasBack = 1;
+    layout_->backFade = 0;
+    layout_->shownCount = 2;
+    layout_->firstY = 0x6a000;
+    layout_->itemStep = 0x1a000;
 }
 
 BOOL ShopPurchaseConfirmScreen::onItemChosen(int itemIndex) {

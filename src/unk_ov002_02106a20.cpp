@@ -309,7 +309,7 @@ struct TrackPiece {
 
     const TrackPieceVec& getPosition() const { return position; }  // EVIDENCE: returns position. Was getUnk28.
 
-    TrackPiece(u32 id, VecFx32* pos, int rot);
+    TrackPiece(u32 id_, VecFx32* pos, int rot);
     TrackPiece(const TrackPiece& other);
     ~TrackPiece();
 };
@@ -330,9 +330,9 @@ void trackPieceSetPosition(TrackPiece* piece, VecFx32* pos);
 // ---- functions in reverse ROM order ----
 
 // EVIDENCE: see the class. Was Unk_0210a098::Unk_0210a098.
-TrackPiece::TrackPiece(u32 id, VecFx32* pos, int rot)
-    : id(id),
-      shapeId(trackPieceCatalog->getShapeId(id)),
+TrackPiece::TrackPiece(u32 id_, VecFx32* pos, int rot)
+    : id(id_),
+      shapeId(trackPieceCatalog->getShapeId(id_)),
       dupIndex(0),
       checkpointNumber(0xff),
       position(*pos),
@@ -712,7 +712,7 @@ extern "C" void trackPieceSetDupCollision(TrackPiece* self, int dupIndex) {
     }
 }
 
-// EVIDENCE: sets the detail level a: the models' draw order (s_unk_0212b650[a]) and their unk_10 flags (model or
+// EVIDENCE: sets detailLevel: the models' draw order (s_unk_0212b650[detailLevel]) and their unk_10 flags (model or
 //   lowModel by level); RaceTrack sets 0 for the near pieces and 1.. by distance (raceTrackSetDetailLevels). Was
 //   trackPieceSetDetailLevel.
 extern "C" void trackPieceSetDetailLevel(TrackPiece* self, int detailLevel, u8 lowOrderOffset) {

@@ -94,7 +94,7 @@ struct OverwriteQueryScreen : MenuScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual BOOL onItemChosen(u32 itemIndex);
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
@@ -106,10 +106,10 @@ struct OverwriteQueryScreen : MenuScreen {
     void makeBlockTexts(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     // EVIDENCE: setEntry: the instance's entryKind and entry, hasEntry set (SaveTrackScreen::onItemChosen). Was
     //   func_020cd4c8.
-    static void setEntry(s32 entryKind, s32 entry);
+    static void setEntry(s32 entryKind_, s32 entry_);
     // EVIDENCE: setConfirmOverwrite: confirmOverwrite (SaveGhostScreen 1; SaveTrackScreen for a saved track). Was
     //   func_020cd4f4.
-    static void setConfirmOverwrite(u8 confirmOverwrite);
+    static void setConfirmOverwrite(u8 confirmOverwrite_);
     // EVIDENCE: getChoice: the instance's choice (0 delete, 1 overwrite), read by the save screens back from 0x51. Was
     //   func_020cd50c.
     static s32 getChoice();
@@ -221,13 +221,13 @@ void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
     }
 }
 
-void OverwriteQueryScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
-    layout->shownCount = 2;
-    layout->firstY = 0x3b000;
-    layout->itemStep = 0x1a000;
-    layout->backScreen = prevScreen;
-    layout->hasBack = 1;
-    layout->backFade = 2;
+void OverwriteQueryScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
+    layout_->shownCount = 2;
+    layout_->firstY = 0x3b000;
+    layout_->itemStep = 0x1a000;
+    layout_->backScreen = prevScreen;
+    layout_->hasBack = 1;
+    layout_->backFade = 2;
     items->push_back(MenuItem("CustomDataDeleteButton", 0x51, 2, 0));
     items->push_back(MenuItem("CustomDataOverwriteButton", confirmOverwrite ? 0x51 : 0x98, 2, 0));
 }
@@ -236,14 +236,14 @@ s32 OverwriteQueryScreen::getChoice() {
     return ((OverwriteQueryScreen*)stateMachine->getState(0x77))->choice;
 }
 
-void OverwriteQueryScreen::setConfirmOverwrite(u8 confirmOverwrite) {
-    ((OverwriteQueryScreen*)stateMachine->getState(0x77))->confirmOverwrite = confirmOverwrite;
+void OverwriteQueryScreen::setConfirmOverwrite(u8 confirmOverwrite_) {
+    ((OverwriteQueryScreen*)stateMachine->getState(0x77))->confirmOverwrite = confirmOverwrite_;
 }
 
-void OverwriteQueryScreen::setEntry(s32 entryKind, s32 entry) {
+void OverwriteQueryScreen::setEntry(s32 entryKind_, s32 entry_) {
     OverwriteQueryScreen* p = (OverwriteQueryScreen*)stateMachine->getState(0x77);
-    p->entryKind = entryKind;
-    p->entry = entry;
+    p->entryKind = entryKind_;
+    p->entry = entry_;
     p->hasEntry = 1;
 }
 

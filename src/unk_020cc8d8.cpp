@@ -35,7 +35,7 @@ struct InsufficientSpaceScreen : MenuScreen {
     InsufficientSpaceScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~InsufficientSpaceScreen() {}
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout) {}
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_) {}
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }

@@ -17,15 +17,15 @@ extern "C" BOOL mtxInvert43(MtxFx43* m);
 
 #include <nitro/code32.h>
 
-TriggerPlane::TriggerPlane(const MtxFx43* matrix_) {
+TriggerPlane::TriggerPlane(const MtxFx43* matrix) {
     radius = 0;
-    setFromMatrix(matrix_);
+    setFromMatrix(matrix);
     for (int i = 0; i < 8; i++) {
         sides[i] = 0;
     }
 }
 
-void TriggerPlane::recordSide(int sideIndex, const VecFx32* point) {
+void TriggerPlane::recordSide(int playerIndex, const VecFx32* point) {
     fx32 d = distance + (fx32)(((fx64)normal.x * point->x + (fx64)normal.y * point->y + (fx64)normal.z * point->z + 0x800) >>
                              FX32_SHIFT);
     fx32 s = 0;
@@ -34,10 +34,10 @@ void TriggerPlane::recordSide(int sideIndex, const VecFx32* point) {
     } else if (d > 0) {
         s = FX32_ONE;
     }
-    sides[sideIndex] = s;
+    sides[playerIndex] = s;
 }
 
-BOOL TriggerPlane::crossedInside(const VecFx32* point, int sideIndex, u8* unused) {
+BOOL TriggerPlane::crossedInside(const VecFx32* point, int playerIndex, u8* unused) {
     fx32 d = distance + (fx32)(((fx64)normal.x * point->x + (fx64)normal.y * point->y + (fx64)normal.z * point->z + 0x800) >>
                              FX32_SHIFT);
     fx32 s = 0;
@@ -46,7 +46,7 @@ BOOL TriggerPlane::crossedInside(const VecFx32* point, int sideIndex, u8* unused
     } else if (d > 0) {
         s = FX32_ONE;
     }
-    fx32* side = &sides[sideIndex];
+    fx32* side = &sides[playerIndex];
     if (s != *side) {
         *side = s;
         if (VEC_Distance(&center, point) <= radius) {
@@ -71,14 +71,14 @@ void TriggerPlane::setCenter(const VecFx32* center_) {
     center.z = center_->z;
 }
 
-void TriggerPlane::setFromMatrix(const MtxFx43* matrix_) {
-    center.x = matrix_->m[3][0];
-    center.y = matrix_->m[3][1];
-    center.z = matrix_->m[3][2];
+void TriggerPlane::setFromMatrix(const MtxFx43* matrix) {
+    center.x = matrix->m[3][0];
+    center.y = matrix->m[3][1];
+    center.z = matrix->m[3][2];
     VecFx32 n;
-    n.x = matrix_->m[2][0];
-    n.y = matrix_->m[2][1];
-    n.z = matrix_->m[2][2];
+    n.x = matrix->m[2][0];
+    n.y = matrix->m[2][1];
+    n.z = matrix->m[2][2];
     if (n.x == 0 && n.y == 0 && n.z == 0) {
         n.x = 0;
         n.y = 0;
@@ -91,14 +91,14 @@ void TriggerPlane::setFromMatrix(const MtxFx43* matrix_) {
     normal.z = n.z;
     distance = -(fx32)(((fx64)normal.x * center.x + (fx64)normal.y * center.y + (fx64)normal.z * center.z + 0x800) >>
                      FX32_SHIFT);
-    fx32 a = VEC_Mag((const VecFx32*)matrix_->m[0]);
-    fx32 b = VEC_Mag((const VecFx32*)matrix_->m[1]);
+    fx32 a = VEC_Mag((const VecFx32*)matrix->m[0]);
+    fx32 b = VEC_Mag((const VecFx32*)matrix->m[1]);
     VecFx32 h;
     h.x = (fx32)(((fx64)a * FX32_HALF + 0x800) >> FX32_SHIFT);
     h.y = (fx32)(((fx64)b * FX32_HALF + 0x800) >> FX32_SHIFT);
     h.z = 0;
     radius = VEC_Mag(&h);
-    MI_CpuCopyFast(matrix_, &inverse, sizeof(MtxFx43));
+    MI_CpuCopyFast(matrix, &inverse, sizeof(MtxFx43));
     mtxInvert43(&inverse);
 }
 
@@ -109,7 +109,7 @@ static inline DebugDraw* Unk_020a65c8_get() {
     return debugDraw;
 }
 
-void TriggerPlane::drawDebug(const MtxFx43* matrix_) {
+void TriggerPlane::drawDebug(const MtxFx43* matrix) {
     VecFx32 c[4];
     c[0].x = FX32_HALF;
     c[0].y = -FX32_HALF;
@@ -123,12 +123,12 @@ void TriggerPlane::drawDebug(const MtxFx43* matrix_) {
     c[3].x = -FX32_HALF;
     c[3].y = -FX32_HALF;
     c[3].z = 0;
-    MTX_MultVec43(&c[0], matrix_, &c[0]);
-    MTX_MultVec43(&c[1], matrix_, &c[1]);
-    MTX_MultVec43(&c[2], matrix_, &c[2]);
-    MTX_MultVec43(&c[3], matrix_, &c[3]);
+    MTX_MultVec43(&c[0], matrix, &c[0]);
+    MTX_MultVec43(&c[1], matrix, &c[1]);
+    MTX_MultVec43(&c[2], matrix, &c[2]);
+    MTX_MultVec43(&c[3], matrix, &c[3]);
     Unk_020a65c8_get()->addTriangle(&c[0], &c[1], &c[2]);
     Unk_020a65c8_get()->addTriangle(&c[0], &c[2], &c[3]);
-    fx32 r = (fx32)(((fx64)VEC_Mag((const VecFx32*)matrix_->m[0]) * FX32_HALF + 0x800) >> FX32_SHIFT);
-    Unk_020a65c8_get()->addSphere((const VecFx32*)matrix_->m[3], r);
+    fx32 r = (fx32)(((fx64)VEC_Mag((const VecFx32*)matrix->m[0]) * FX32_HALF + 0x800) >> FX32_SHIFT);
+    Unk_020a65c8_get()->addSphere((const VecFx32*)matrix->m[3], r);
 }

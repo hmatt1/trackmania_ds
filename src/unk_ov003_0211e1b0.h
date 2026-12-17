@@ -41,7 +41,7 @@ struct ShopSkinListScreen : ShopListScreen {
     fx32 cameraHeight;  // EVIDENCE: the eye's height (+ 0x1333), eased towards targetHeight. Was unk_12C.
     fx32 targetHeight;  // EVIDENCE: the height cameraHeight eases to (at least 0x800). Was unk_130.
 
-    ShopSkinListScreen(u32 index);
+    ShopSkinListScreen(u32 index_);
     // REVISIT: inline for its ARM copies (D1, D0 at the start of the object).
     virtual ~ShopSkinListScreen() {}
     virtual void enter(int prevState);
@@ -55,7 +55,7 @@ struct ShopSkinListScreen : ShopListScreen {
     virtual void onSelectionChanged(int itemIndex);
 
     void updateSkinView();
-    void loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin);
+    void loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin_);
 };
 
 #endif

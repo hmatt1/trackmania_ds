@@ -79,9 +79,9 @@ struct HudTimer {
     void setShown(u8 show);
     void moveToLayer(const RefPtr<Layer>& layer);
     void removeSprites();
-    // c and e are read as bytes from the stack (ldrb); b is not used. The callers (src/unk_020b1454.h,
+    // dashes_ and resetTime_ are read as bytes from the stack (ldrb); unused is not read. The callers (src/unk_020b1454.h,
     // src/unk_020b536c.cpp, src/unk_020bdbf0.cpp, src/unk_020c6010.cpp) still declare them int.
-    void createSprites(const Unk_Vec2& pos, int screen, int b, u8 dashes_, int resetTime_, u8 smallFont);
+    void createSprites(const Unk_Vec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 extern "C" {
@@ -97,7 +97,7 @@ Unk_Vec2 hudTimerGetSize(int small);
 void hudTimerReset(HudTimer* self);
 }
 
-// EVIDENCE: "Fonts/Cell/Font28": HudTimer's small digit font (createSprites with e set). Was data_ov002_0212d214.
+// EVIDENCE: "Fonts/Cell/Font28": HudTimer's small digit font (createSprites with smallFont set). Was data_ov002_0212d214.
 static const char* hudTimerFont28 = "Fonts/Cell/Font28";
 // EVIDENCE: "Fonts/Cell/Font40": HudTimer's large digit font (createSprites). Was data_ov002_0212d210.
 static const char* hudTimerFont40 = "Fonts/Cell/Font40";
@@ -127,7 +127,7 @@ HudTimer::~HudTimer() {
 
 // EVIDENCE: makes the eight digit sprites (font "Fonts/Cell/Font40" or "Font28") at pos in layer 0.
 //   Was func_0210ed60.
-void HudTimer::createSprites(const Unk_Vec2& pos, int screen, int b, u8 dashes_, int resetTime_, u8 smallFont) {
+void HudTimer::createSprites(const Unk_Vec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont) {
     int flag;
     if (screen) {
         flag = 1;
@@ -401,17 +401,17 @@ void HudTimer::updateDigits() {
         digits[6]->setCell(12);
         digits[7]->setCell(12);
     } else {
-        fx32 time = this->time.seconds;
-        if (time < 0) {
-            time = 0;
-        } else if (time >= 0x176ffd7) {
-            time = 0x176ffd7;
+        fx32 time_ = this->time.seconds;
+        if (time_ < 0) {
+            time_ = 0;
+        } else if (time_ >= 0x176ffd7) {
+            time_ = 0x176ffd7;
         }
-        s32 seconds = time >> FX32_SHIFT;
-        time -= seconds << FX32_SHIFT;
+        s32 seconds = time_ >> FX32_SHIFT;
+        time_ -= seconds << FX32_SHIFT;
         s32 minutes = seconds / 60;
         seconds -= minutes * 60;
-        s32 hundredths = FX_Mul(time, FX32_CONST(100)) >> FX32_SHIFT;
+        s32 hundredths = FX_Mul(time_, FX32_CONST(100)) >> FX32_SHIFT;
         digits[0]->setCell(digitCell + (minutes / 10 >= 10 ? 9 : minutes / 10));
         digits[1]->setCell(digitCell + minutes % 10);
         digits[2]->setCell(separatorCell);

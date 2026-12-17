@@ -66,7 +66,7 @@ struct TrackPiece {
 
     const VecFx32& getPos() const { return position; }
 
-    TrackPiece(u32 id, VecFx32* pos, int rot); // int: symbols.txt / src/unk_020986dc.cpp mangle it `i`
+    TrackPiece(u32 id_, VecFx32* pos, int rot); // int: symbols.txt / src/unk_020986dc.cpp mangle it `i`
     ~TrackPiece();
 };
 
@@ -165,7 +165,7 @@ BOOL trackPieceIsStart(TrackPiece* piece);
 void trackPieceGetGridPos(TrackPiece* piece, s32* x, s32* y, s32* z);
 void trackPieceUpdateMarkers(TrackPiece* piece);
 void trackPieceUpdatePillars(TrackPiece* piece, VecFx32* pos, s32 flag);
-void raceTrackOnFinishLine(void* self, s32 arg);
+void raceTrackOnFinishLine(void* self, s32 unused);
 const u8* rotateShapeGrid(u8 rot, TrackPieceShape* shape);
 }
 

@@ -30,16 +30,16 @@ struct Unk_020af860 {
 };
 
 extern "C" {
-void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 skin);
+void profileSetCarSkin(Profile* self, u32 environment, s32 skin);
 u32 profileGetCarSkins(Profile* self);
-s32 profileGetCarSkin(Profile* self, u32 carSkinIndex);
+s32 profileGetCarSkin(Profile* self, u32 environment);
 void func_020af8b4(Profile* self, u8 v);
 void profileSetHotSeatName(Profile* self, u32 playerIndex, const char* name);
 void profileSetName(Profile* self, const char* name);
 void profileSetInUse(Profile* self, u8 inUse);
 void profileSetSoundMode(Profile* self, s32 soundMode);
 void profileSetShowOpponentNames(Profile* self, u8 showOpponentNames);
-void profileSetCamera(Profile* self, u32 cameraIndex, s32 kind);
+void profileSetCamera(Profile* self, u32 environment, s32 cameraChoice);
 void profileSetRumble(Profile* self, u8 rumble);
 void profileSetRightHanded(Profile* self, u8 rightHanded);
 void profileSetLanguage(Profile* self, s32 language);
@@ -224,10 +224,10 @@ void profileSetRumble(Profile* self, u8 rumble) {
 
 // EVIDENCE: profileSetCamera: DisplayOptionsScreen's camera choice per environment; the race's camera switch. Was
 //   func_020af9ec.
-void profileSetCamera(Profile* self, u32 cameraIndex, s32 kind) {
-    if (self->cameras[cameraIndex] != kind) {
+void profileSetCamera(Profile* self, u32 environment, s32 cameraChoice) {
+    if (self->cameras[environment] != cameraChoice) {
         self->dirty = 1;
-        self->cameras[cameraIndex] = kind;
+        self->cameras[environment] = cameraChoice;
     }
 }
 
@@ -293,8 +293,8 @@ void func_020af8b4(Profile* self, u8 v) {
 }
 
 // EVIDENCE: profileGetCarSkin: an environment's car skin (VehicleSelectScreen, raceSetupSetRace). Was func_020af8a8.
-s32 profileGetCarSkin(Profile* self, u32 carSkinIndex) {
-    return self->carSkins[carSkinIndex];
+s32 profileGetCarSkin(Profile* self, u32 environment) {
+    return self->carSkins[environment];
 }
 
 // EVIDENCE: profileGetCarSkins: the three car skins packed a byte each; the network game's playerCars. Was
@@ -304,10 +304,10 @@ u32 profileGetCarSkins(Profile* self) {
 }
 
 // EVIDENCE: profileSetCarSkin: VehicleSelectScreen's choice. Was func_020af874.
-void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 skin) {
-    if (self->carSkins[carSkinIndex] != skin) {
+void profileSetCarSkin(Profile* self, u32 environment, s32 skin) {
+    if (self->carSkins[environment] != skin) {
         self->dirty = 1;
-        self->carSkins[carSkinIndex] = skin;
+        self->carSkins[environment] = skin;
     }
 }
 

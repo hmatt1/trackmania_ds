@@ -29,7 +29,7 @@ struct TextTable {
     u16 bucketFirstIds[0x100];  // the number of each hash list's first text. EVIDENCE. Was unk_238.
 
     TextTable();
-    void loadTokens(int region);
+    void loadTokens(int region_);
 };
 
 extern "C" {

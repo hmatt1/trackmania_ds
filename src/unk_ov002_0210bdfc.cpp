@@ -389,7 +389,7 @@ struct PlayerCar : RefCounted {
     //   Was unk_2E0.
     fx32 rearSmokeSideSpeed;
 
-    PlayerCar(int player, int name, int variant);
+    PlayerCar(int player_, int name, int variant);
     virtual ~PlayerCar();
 };
 
@@ -476,8 +476,8 @@ static inline u32 playerId(int player) {
 // index (`cmp i, #4; bge` before the loop, kept in the ROM here and in the constructor); an `int` index loses it.
 enum CarLod { CAR_LOD_0, CAR_LOD_1, CAR_LOD_2, CAR_LOD_3, CAR_LOD_COUNT };
 
-PlayerCar::PlayerCar(int player, int name, int variant)
-    : player(player),
+PlayerCar::PlayerCar(int player_, int name, int variant)
+    : player(player_),
       shownLod(1),
       wheelsPlaced(0),
       forwardSpeed(0),
@@ -661,16 +661,16 @@ PlayerCar::PlayerCar(int player, int name, int variant)
     NetworkGame* net = networkGame;
     SaveTablesView* save = saveTables;
     ProfileView* entry = save->unk_04[save->unk_02 * 3].unk_00;
-    if (net->inNetworkGame && entry->unk_22 && net->getLocalPlayer() != playerId(player) &&
-        (net->racePlayerMask & (1 << playerId(player)))) {
-        nameText = new PlayerNameText((const u8*)net->getPlayerName(((PlayerView*)player)->index), 0x3e - ((PlayerView*)player)->index);
+    if (net->inNetworkGame && entry->unk_22 && net->getLocalPlayer() != playerId(player_) &&
+        (net->racePlayerMask & (1 << playerId(player_)))) {
+        nameText = new PlayerNameText((const u8*)net->getPlayerName(((PlayerView*)player_)->index), 0x3e - ((PlayerView*)player_)->index);
         nameTextVisual = new VisualParticle();
         setSys(nameTextVisual, nameText);
         visualParticleSetTexture(nameTextVisual, NameId<GraphicsNames>("network/font"));
         *(Vec*)&nameTextVisual->scaleX = Vec(0x3b85, 0x3b85, 0x3b85);
         nameTextVisual->visible = 0;
         layer->addVisual(nameTextVisual);
-        nameBacking = new PlayerNameBacking((const u8*)net->getPlayerName(((PlayerView*)player)->index), 0x34 - ((PlayerView*)player)->index);
+        nameBacking = new PlayerNameBacking((const u8*)net->getPlayerName(((PlayerView*)player_)->index), 0x34 - ((PlayerView*)player_)->index);
         nameBackingVisual = new VisualParticle();
         setSys(nameBackingVisual, nameBacking);
         visualParticleSetTexture(nameBackingVisual, NameId<GraphicsNames>("hud/backing"));

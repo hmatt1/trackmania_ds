@@ -42,7 +42,7 @@ struct OwnerInfo : OwnerInfoBase {
     OwnerInfo();
     virtual ~OwnerInfo() {}
     virtual u32 getLanguage();
-    virtual void setLanguage(u32 language);
+    virtual void setLanguage(u32 language_);
     virtual u16* getNickname();
     virtual u8* getNicknameChars();
     virtual void getDate(u32* year, u32* month, u32* day);
@@ -109,7 +109,7 @@ OwnerInfo::OwnerInfo() {
 u32 OwnerInfo::getLanguage() { return language; }
 
 // EVIDENCE: sets language. Was vf3.
-void OwnerInfo::setLanguage(u32 language) { this->language = language; }
+void OwnerInfo::setLanguage(u32 language_) { this->language = language_; }
 
 // EVIDENCE: RTC_GetDate's year, month, day. Was vf6.
 void OwnerInfo::getDate(u32* year, u32* month, u32* day) {

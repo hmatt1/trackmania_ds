@@ -251,7 +251,7 @@ void bitmapBgSetPixel(Visual2dTileMapContextExtended* self, int x, int y, u8 pix
     self->show = 1;
 }
 
-// EVIDENCE: palette colour paletteIndex = v, marking the palette to be copied. Was func_02091344.
+// EVIDENCE: palette colour paletteIndex = color, marking the palette to be copied. Was func_02091344.
 void bitmapBgSetColor(Visual2dTileMapContextExtended* self, u32 paletteIndex, u16 color) {
     self->palette[paletteIndex] = color;
     self->paletteDirty = 1;

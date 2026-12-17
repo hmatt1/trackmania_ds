@@ -124,8 +124,8 @@ void PvsData::readVector(VecFx32* out, const std::vector<XmlAttribute>& attrs) {
     }
 }
 
-BOOL PvsData::load(const char* name) {
-    std::string path(name);
+BOOL PvsData::load(const char* name_) {
+    std::string path(name_);
     std::string dir;
     dir = path;
     path.insert(0, "graphics/");

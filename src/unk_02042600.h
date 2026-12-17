@@ -138,7 +138,7 @@ struct SaveWriter {
     u32 crc;  // EVIDENCE: the CRC-like register each written bit goes into (init: 1). Was unk_24.
     u32 bitsWritten;  // EVIDENCE: writeByteBits counts every bit (and the markers' 16). Was unk_28.
 
-    SaveWriter(u32 cardOffset, u32 bytesLeft) : buffer(NULL), crcPolynomial(0x04c11db7) { init(0x200, 0x3a44, 0x100, cardOffset, bytesLeft); }
+    SaveWriter(u32 cardOffset_, u32 bytesLeft_) : buffer(NULL), crcPolynomial(0x04c11db7) { init(0x200, 0x3a44, 0x100, cardOffset_, bytesLeft_); }
     void init(u32 size, u16 blockMarker_, u32 blockSize_, u32 cardOffset_, u32 bytesLeft_) {
         delete[] buffer;
         bitPos = 0;
@@ -444,7 +444,7 @@ struct ProfileProgress : SaveTable {
     u32 awardMedal(u32 medal, int mode, u32 environment, u32 difficulty, u8 challenge);
     u32 getMedalCount(u32 medal, int mode);
     u32 spendCoppers(u32 amount);
-    u32 addCoppers(u32 amount, u32 kind);
+    u32 addCoppers(u32 amount, u32 mode);
     u32 getCoppers(u32 kind);
 
     // The statistics pages' counts (StatisticsPageScreen), by mode index (0 race, 1 puzzle, 2 platform, 4 network).

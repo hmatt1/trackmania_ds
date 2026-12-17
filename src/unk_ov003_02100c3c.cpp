@@ -56,7 +56,7 @@ void messageScreenShowTitle(int showTitle);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -74,7 +74,7 @@ void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32
 struct EnvironmentSelectScreen : FrontEndMenuScreen {
     u8 unk_E8;
 
-    EnvironmentSelectScreen(u32 index) : FrontEndMenuScreen(index), unk_E8(0) {}
+    EnvironmentSelectScreen(u32 index_) : FrontEndMenuScreen(index_), unk_E8(0) {}
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~EnvironmentSelectScreen() {}
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
@@ -83,7 +83,7 @@ struct EnvironmentSelectScreen : FrontEndMenuScreen {
     virtual void chooseItem(int menuItemIndex);
     virtual void onConfirmNoItem();
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
     virtual u32 itemScreen() = 0;
     virtual u32 backScreen() = 0;
     virtual void showLockedMessage(u32 text, int env);
@@ -102,17 +102,17 @@ static inline const char* Unk_ov003_02100c3c_text(const char* name) {
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
-void EnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+void EnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     addEnvironmentItem(items, 0, "EnvironmentStadiumButton");
     addEnvironmentItem(items, 1, "EnvironmentDesertButton");
     addEnvironmentItem(items, 2, "EnvironmentRallyButton");
-    layout->backScreen = backScreen();
-    layout->hasBack = 1;
-    layout->backFade = 0;
-    layout->shownCount = 3;
-    layout->firstY = FX32_CONST(7);
-    layout->itemStep = FX32_CONST(26);
-    layout->wraps = 1;
+    layout_->backScreen = backScreen();
+    layout_->hasBack = 1;
+    layout_->backFade = 0;
+    layout_->shownCount = 3;
+    layout_->firstY = FX32_CONST(7);
+    layout_->itemStep = FX32_CONST(26);
+    layout_->wraps = 1;
 }
 
 // REVISIT: the menu state read through an inline function in func_021010f8: its local then takes r4 and `this` r5,

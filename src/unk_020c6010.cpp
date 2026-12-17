@@ -49,7 +49,7 @@ struct HudTimer {
     void setDashes(int dashes_);
     void setShown(u8 show);
     void removeSprites();
-    void createSprites(const Unk_Vec2& pos, int screen, int b, u8 dashes_, int resetTime_, u8 smallFont);
+    void createSprites(const Unk_Vec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 // ---- the unit ----
@@ -86,7 +86,7 @@ struct NetworkPanel {
     void update();              // EVIDENCE: raceHudUpdate; bestTimes into bestTimers. Was func_020c63b4.
     s32 getBestTime(int player);     // EVIDENCE: returns bestTimes[i]. Was func_020c63a8.
     void setBestTime(int player, s32 time);  // EVIDENCE: NetworkRace::update, a player's better finish time. Was func_020c639c.
-    void setTimeLeft(s32 limitValue);    // EVIDENCE: NetworkRace::update passes its time left (timeLeft). Was func_020c6374.
+    void setTimeLeft(s32 limitValue_);    // EVIDENCE: NetworkRace::update passes its time left (timeLeft). Was func_020c6374.
     void setScore(s32 score_);       // EVIDENCE: the local player's points (networkGame->points[...]). Was func_020c62fc.
     void show();                // EVIDENCE: raceHudShowBottom. Was func_020c6260.
     void hide();                // EVIDENCE: raceHudHideBottom. Was func_020c6168.
@@ -264,8 +264,8 @@ void NetworkPanel::setBestTime(int player, s32 time) {
     bestTimes[player] = time;
 }
 
-void NetworkPanel::setTimeLeft(s32 limitValue) {
-    setLimit(limitValue);
+void NetworkPanel::setTimeLeft(s32 limitValue_) {
+    setLimit(limitValue_);
 }
 
 void NetworkPanel::setScore(s32 score_) {

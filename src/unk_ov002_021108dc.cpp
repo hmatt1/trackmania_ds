@@ -77,7 +77,7 @@ extern fx32 frameTime;
 
 void copyString(char* dst, const char* src);
 void playerCarSetVisible(PlayerCar* car, int visible);
-void triggerListResetPoint(TriggerList* self, s32 sideIndex, VecFx32* pos);
+void triggerListResetPoint(TriggerList* self, s32 playerIndex, VecFx32* pos);
 }
 
 // ---- the unit ----
@@ -121,10 +121,10 @@ void Player::load() {
     s32 top = carParams->numGears - 1;
     topGearSpeed = carParams->gearSpeed[top];
     MI_CpuCopyFast(&trackScene->startMatrix, &matrix, sizeof(MtxFx43));
-    PlayerCar* car = this->car;
-    if (car) {
-        car->lastMove = POS(matrix) - POS(car->matrix);
-        MI_CpuCopyFast(&matrix, &car->matrix, sizeof(MtxFx43));
+    PlayerCar* car_ = this->car;
+    if (car_) {
+        car_->lastMove = POS(matrix) - POS(car_->matrix);
+        MI_CpuCopyFast(&matrix, &car_->matrix, sizeof(MtxFx43));
     }
     triggerListResetPoint(triggerList, index, (VecFx32*)matrix.m[3]);
 }
@@ -139,20 +139,20 @@ void Player::setActive(u8 active_) {
 }
 
 // Puts the car at matrix.
-void Player::placeCar(const MtxFx43* matrix) {
-    PlayerCar* car = this->car;
-    if (car) {
-        car->lastMove = POS(*matrix) - POS(car->matrix);
-        MI_CpuCopyFast(matrix, &car->matrix, sizeof(MtxFx43));
+void Player::placeCar(const MtxFx43* matrix_) {
+    PlayerCar* car_ = this->car;
+    if (car_) {
+        car_->lastMove = POS(*matrix_) - POS(car_->matrix);
+        MI_CpuCopyFast(matrix_, &car_->matrix, sizeof(MtxFx43));
     }
 }
 
 void Player::placeAtStart() {
     MI_CpuCopyFast(&trackScene->startMatrix, &matrix, sizeof(MtxFx43));
-    PlayerCar* car = this->car;
-    if (car) {
-        car->lastMove = POS(matrix) - POS(car->matrix);
-        MI_CpuCopyFast(&matrix, &car->matrix, sizeof(MtxFx43));
+    PlayerCar* car_ = this->car;
+    if (car_) {
+        car_->lastMove = POS(matrix) - POS(car_->matrix);
+        MI_CpuCopyFast(&matrix, &car_->matrix, sizeof(MtxFx43));
     }
     velocity.x = 0;
     velocity.y = 0;
@@ -173,23 +173,23 @@ void Player::reset() {
     active = 1;
     MTX_Identity43(&matrix);
     MI_CpuCopyFast(&trackScene->startMatrix, &matrix, sizeof(MtxFx43));
-    PlayerCar* car = this->car;
-    if (car) {
-        car->lastMove = POS(matrix) - POS(car->matrix);
-        MI_CpuCopyFast(&matrix, &car->matrix, sizeof(MtxFx43));
+    PlayerCar* car_ = this->car;
+    if (car_) {
+        car_->lastMove = POS(matrix) - POS(car_->matrix);
+        MI_CpuCopyFast(&matrix, &car_->matrix, sizeof(MtxFx43));
     }
     triggerListResetPoint(triggerList, index, (VecFx32*)matrix.m[3]);
 }
 
 void Player::update(int frames) {
-    PlayerCar* car = this->car;
-    if (!car) {
+    PlayerCar* car_ = this->car;
+    if (!car_) {
         return;
     }
     if (!active) {
         return;
     }
-    MtxFx43* m = &car->matrix;
+    MtxFx43* m = &car_->matrix;
     velocity = (POS(*m) - POS(matrix)) * refreshRate;
     speed = VEC_Mag(&velocity);
     MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));

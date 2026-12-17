@@ -54,8 +54,8 @@ static inline int Unk_radToIdx(fx32 rad) {
 // EVIDENCE: when any of debugDraw's lists has entries, sets the camera and the geometry engine's state and draws the
 //   four lists (drawDebugLines .. drawDebugTriangles). Was func_020696e8.
 extern "C" void drawDebugShapes(void) {
-    DebugDraw* debugDraw = getDebugDraw();
-    if (debugDraw->ellipses.size() != 0 || debugDraw->lines.size() != 0 || debugDraw->boxes.size() != 0 || debugDraw->triangles.size() != 0) {
+    DebugDraw* debugDraw_ = getDebugDraw();
+    if (debugDraw_->ellipses.size() != 0 || debugDraw_->lines.size() != 0 || debugDraw_->boxes.size() != 0 || debugDraw_->triangles.size() != 0) {
         if (graphicsManagerObject->currentCamera != 0) {
             graphicsManagerObject->setupCamera((Camera*)graphicsManagerObject->currentCamera, 0);
         }
@@ -73,8 +73,8 @@ extern "C" void drawDebugShapes(void) {
         NNS_G3dGlbFlushP();
         NNS_G3dGeFlushBuffer();
         drawDebugLines();
-        debugDraw = getDebugDraw();
-        std::vector<DebugEllipse>& ellipses = debugDraw->ellipses;
+        debugDraw_ = getDebugDraw();
+        std::vector<DebugEllipse>& ellipses = debugDraw_->ellipses;
         u32 n = ellipses.size();
         for (u32 i = 0; i < n; i++) {
             DebugEllipse& ellipse = ellipses[i];
@@ -88,8 +88,8 @@ extern "C" void drawDebugShapes(void) {
 // EVIDENCE: debugDraw's lines, each a degenerate triangle from `from` to `to`. Was func_02069528.
 void drawDebugLines(void) {
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 31, 0);
-    DebugDraw* debugDraw = getDebugDraw();
-    std::vector<DebugLine>& lines = debugDraw->lines;
+    DebugDraw* debugDraw_ = getDebugDraw();
+    std::vector<DebugLine>& lines = debugDraw_->lines;
     u32 n = lines.size();
     for (u32 i = 0; i < n; i++) {
         DebugLine* line = &lines[i];
@@ -179,8 +179,8 @@ void drawDebugEllipse(const VecFx32* center, const VecFx32* axisA, const VecFx32
 // EVIDENCE: the unit box's edges (16 lines) through each box's matrix. Was func_02068e0c.
 void drawDebugBoxes(void) {
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 31, 0);
-    DebugDraw* debugDraw = getDebugDraw();
-    std::vector<DebugBox>& boxes = debugDraw->boxes;
+    DebugDraw* debugDraw_ = getDebugDraw();
+    std::vector<DebugBox>& boxes = debugDraw_->boxes;
     u32 n = boxes.size();
     // REVISIT: the ROM tests i < n twice before the first round (cmp, bhi; cmp, bhi); only this outer test with i
     // already 0 gives it. The original may have had another loop shape or a macro here.
@@ -220,8 +220,8 @@ void drawDebugBoxes(void) {
 
 // EVIDENCE: debugDraw's triangles, filled, with the colour's alpha. Was func_02068b48.
 void drawDebugTriangles(void) {
-    DebugDraw* debugDraw = getDebugDraw();
-    std::vector<DebugTriangle>& triangles = debugDraw->triangles;
+    DebugDraw* debugDraw_ = getDebugDraw();
+    std::vector<DebugTriangle>& triangles = debugDraw_->triangles;
     u32 n = triangles.size();
     for (u32 i = 0; i < n; i++) {
         DebugTriangle& triangle = triangles[i];

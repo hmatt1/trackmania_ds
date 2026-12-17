@@ -36,7 +36,7 @@ struct ClearAllQueryScreen : MenuScreen {
     virtual void update(int frames);
     virtual BOOL onItemChosen(u32 itemIndex);
     virtual BOOL onBack();
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
     virtual const char* topScreenCells();
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 };
@@ -59,15 +59,15 @@ void ClearAllQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
     itemMenu_.ptr->addNode(makeTextByName(uiFactory, "QueryClearAll", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
 }
 
-void ClearAllQueryScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
+void ClearAllQueryScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
     items->push_back(MenuItem("YesButtonText", prevScreen, 2, 0));
     items->push_back(MenuItem("NoButtonText", prevScreen, 2, 0));
-    layout->backScreen = prevScreen;
-    layout->hasBack = 1;
-    layout->backFade = 2;
-    layout->shownCount = 2;
-    layout->firstY = FX32_CONST(100);
-    layout->itemStep = FX32_CONST(30);
+    layout_->backScreen = prevScreen;
+    layout_->hasBack = 1;
+    layout_->backFade = 2;
+    layout_->shownCount = 2;
+    layout_->firstY = FX32_CONST(100);
+    layout_->itemStep = FX32_CONST(30);
 }
 
 BOOL ClearAllQueryScreen::onItemChosen(u32 itemIndex) {

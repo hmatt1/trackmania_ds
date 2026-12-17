@@ -76,7 +76,7 @@ struct TrackCheckScreen : MenuScreen {
     virtual ~TrackCheckScreen() {}
     virtual void enter(int prevState);
     virtual void onConfirmNoItem();
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout) {}
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_) {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
     virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);

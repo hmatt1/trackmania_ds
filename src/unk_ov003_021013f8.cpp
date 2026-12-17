@@ -87,7 +87,7 @@ void messageScreenShowTitle(int showTitle);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 
 // this file's, with C names (the hot seat challenge screen, src/unk_ov003_020ffe00.cpp, and the statistics pages,
 // src/unk_ov003_0210c80c.cpp, call them)
@@ -137,7 +137,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     Unk_Ptr<TextNode> bestText;  // EVIDENCE: bestRetries or bestTime. Was unk_250.
     Unk_Ptr<TextNode> unk_254;
 
-    ChallengeSelectScreen(u32 index);
+    ChallengeSelectScreen(u32 index_);
     // REVISIT: inline for its ARM copies (D1, D0 near the start of the object).
     virtual ~ChallengeSelectScreen() {}
     virtual void enter(int prevState);
@@ -149,7 +149,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     virtual void onRButton();
     virtual void onSelectionChanged(int itemIndex);
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
     virtual u32 backScreen() = 0;
     virtual u32 itemScreen() { return 0x5b; }
     // REVISIT: declared after vf28 for the order of the ARM copies (vf28's first, as in the ROM).
@@ -163,7 +163,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     void readChallengeTimes();
     const char* difficultyTextName();
     const char* titleTextName();
-    void addChallengeItem(FrontEndMenuItems* items, u32 challengeNameIndex);
+    void addChallengeItem(FrontEndMenuItems* items, u32 challenge);
 };
 
 #include <nitro/codereset.h>
@@ -187,7 +187,7 @@ static inline const char* Unk_ov003_021013f8_text(const char* name) {
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
-ChallengeSelectScreen::ChallengeSelectScreen(u32 index) : FrontEndMenuScreen(index) {
+ChallengeSelectScreen::ChallengeSelectScreen(u32 index_) : FrontEndMenuScreen(index_) {
     useWidestText = 1;
     bronzeText = 0;
     silverText = 0;
@@ -226,38 +226,38 @@ void ChallengeSelectScreen::leave(int nextState) {
     FrontEndMenuScreen::leave(nextState);
 }
 
-void ChallengeSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+void ChallengeSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     MenuState* menuState_ = menuState;
     s32 n = getChallengeCount(menuStateGetRaceMode(menuState_), menuStateGetDifficulty(menuState_));
     for (int i = 0; i < n; i++) {
         addChallengeItem(items, i);
     }
-    layout->backScreen = backScreen();
-    layout->hasBack = 1;
-    layout->backFade = 0;
-    layout->shownCount = 7;
-    layout->firstY = FX32_CONST(7);
-    layout->itemStep = FX32_CONST(26);
-    layout->wraps = 1;
+    layout_->backScreen = backScreen();
+    layout_->hasBack = 1;
+    layout_->backFade = 0;
+    layout_->shownCount = 7;
+    layout_->firstY = FX32_CONST(7);
+    layout_->itemStep = FX32_CONST(26);
+    layout_->wraps = 1;
 }
 
-// EVIDENCE: adds challenge challengeNameIndex's item: its name (getChallengeName), leading to 0x95 when locked, else to itemScreen
+// EVIDENCE: adds the item of challenge (a challenge number, as isLocked takes it): its name (getChallengeName), leading to 0x95 when locked, else to itemScreen
 //   with the medal mark of the best medal won (getMedals). Was func_02102eb0.
-void ChallengeSelectScreen::addChallengeItem(FrontEndMenuItems* items, u32 challengeNameIndex) {
+void ChallengeSelectScreen::addChallengeItem(FrontEndMenuItems* items, u32 challenge) {
     u32 next = itemScreen();
     MenuState* menuState_ = menuState;
     Progression* progression_ = progression;
     // REVISIT: the first name written as the row's offset and the others as rows: the ROM forms the address at each
     // use and shares only the multiply; written alike, the three were one value. What the original had is not known.
-    getChallengeName((char*)challengeNames + challengeNameIndex * 30, 30, menuStateGetRaceMode(menuState_), menuStateGetDifficulty(menuState_), challengeNameIndex, menuStateGetEnvironment(menuState_));
-    if (isLocked(progression_, menuStateGetRaceMode(menuState_), menuStateGetDifficulty(menuState_), challengeNameIndex, menuStateGetEnvironment(menuState_))) {
-        items->push_back(FrontEndMenuItem(challengeNames[challengeNameIndex], 0x95, 2, 0, 0, 0));
+    getChallengeName((char*)challengeNames + challenge * 30, 30, menuStateGetRaceMode(menuState_), menuStateGetDifficulty(menuState_), challenge, menuStateGetEnvironment(menuState_));
+    if (isLocked(progression_, menuStateGetRaceMode(menuState_), menuStateGetDifficulty(menuState_), challenge, menuStateGetEnvironment(menuState_))) {
+        items->push_back(FrontEndMenuItem(challengeNames[challenge], 0x95, 2, 0, 0, 0));
         return;
     }
-    FrontEndMenuItem item(challengeNames[challengeNameIndex], next, 2, 0, 0, 0);
+    FrontEndMenuItem item(challengeNames[challenge], next, 2, 0, 0, 0);
     SaveTables* saveTables_ = saveTables;
     ProfileProgress* rec = (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
-    u8 medals = rec->getMedals(menuStateGetRaceMode(menuState_), menuStateGetEnvironment(menuState_), menuStateGetDifficulty(menuState_), challengeNameIndex);
+    u8 medals = rec->getMedals(menuStateGetRaceMode(menuState_), menuStateGetEnvironment(menuState_), menuStateGetDifficulty(menuState_), challenge);
     int m = 0;
     if (medals & 1) {
         m = 4;

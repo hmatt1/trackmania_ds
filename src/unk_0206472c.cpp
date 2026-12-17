@@ -336,7 +336,7 @@ struct WirelessLayer : WirelessLayerBase {
     virtual BOOL setDownloadRomPath(const char* path);
     virtual u32 getState();
     virtual void end();
-    virtual int send(const void* data, u16 size, int port4);
+    virtual int send(const void* data, u16 size, int usePort4);
     virtual void* receive(u32* aid);
     virtual void releaseReceived();
     virtual BOOL canRequestStart();
@@ -619,7 +619,7 @@ static void portSendCallback(void* cb) {
     WirelessLayer::s_instance->onPortSend((WMPortSendCallback*)cb);
 }
 
-int WirelessLayer::send(const void* data, u16 size, int port4) {
+int WirelessLayer::send(const void* data, u16 size, int usePort4) {
     if (data == 0) {
         return 0;
     }
@@ -633,7 +633,7 @@ int WirelessLayer::send(const void* data, u16 size, int port4) {
     OSIntrMode intrMode = OS_DisableInterrupts();
     pendingSends++;
     u32* buf;
-    if (port4 == 0) {
+    if (usePort4 == 0) {
         for (int i = 0; i < 8; i++) {
             u32 bit = 1 << i;
             if ((port14SendPool.usedMask & bit) == 0) {
@@ -661,10 +661,10 @@ found:
     if (buf != 0) {
         MI_CpuCopy8(data, buf, size);
         // REVISIT: the ports as (u16) constants only so the argument is passed without a truncation.
-        if (WM_SetMPDataToPortEx(portSendCallback, 0, (u16*)buf, size, 0xffff, port4 == 0 ? (u16)0xe : (u16)4, 2) !=
+        if (WM_SetMPDataToPortEx(portSendCallback, 0, (u16*)buf, size, 0xffff, usePort4 == 0 ? (u16)0xe : (u16)4, 2) !=
             WM_ERRCODE_OPERATING) {
             intrMode = OS_DisableInterrupts();
-            if (port4 == 0) {
+            if (usePort4 == 0) {
                 u32 i = 0;
                 for (u32* buffer = port14SendPool.buffers[0]; buffer < port14SendPool.buffers[8]; buffer += 0x80) {
                     if (buffer == buf) {
@@ -1271,7 +1271,7 @@ void WirelessLayer::onStartParent(WMStartParentCallback* cb) {
             readyMask = 1;
             playerMask = 1;
             ownAid = 0;
-            u16 send = WM_GetMPSendBufferSize();
+            u16 send_ = WM_GetMPSendBufferSize();
             u16 recv = WM_GetMPReceiveBufferSize();
             if (mpBuffer != 0) {
                 OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, mpBuffer);
@@ -1279,7 +1279,7 @@ void WirelessLayer::onStartParent(WMStartParentCallback* cb) {
                 sendBuffer = recvBuffer;
                 mpBuffer = (void*)sendBuffer;
             }
-            u32 sendSize = (send + 0x3f) & ~0x3f;
+            u32 sendSize = (send_ + 0x3f) & ~0x3f;
             // REVISIT: the receive size copied, then rounded in place: only so it is computed before the call's
             // other arguments, as in the ROM (a single expression or a one-use local is evaluated with them).
             u32 recvSize = recv;
@@ -1287,7 +1287,7 @@ void WirelessLayer::onStartParent(WMStartParentCallback* cb) {
             mpBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, mainHeap, sendSize + (recvSize + 0x20));
             sendBuffer = ((u32)mpBuffer + 0x1f) & ~0x1f;
             recvBuffer = sendBuffer + sendSize;
-            if (WM_StartMPEx(parentStartMPCallback, (u16*)recvBuffer, recv, (u16*)sendBuffer, send, 1, 0, FALSE, FALSE,
+            if (WM_StartMPEx(parentStartMPCallback, (u16*)recvBuffer, recv, (u16*)sendBuffer, send_, 1, 0, FALSE, FALSE,
                              FALSE, FALSE) != WM_ERRCODE_OPERATING) {
                 err = TRUE;
             }
@@ -1915,7 +1915,7 @@ void WirelessLayer::onStartConnect(WMStartConnectCallback* cb) {
             ownAid = cb->aid;
             connectedMask = 1;
             playerMask = 1;
-            u16 send = WM_GetMPSendBufferSize();
+            u16 send_ = WM_GetMPSendBufferSize();
             u16 recv = WM_GetMPReceiveBufferSize();
             if (mpBuffer != 0) {
                 OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, mpBuffer);
@@ -1923,7 +1923,7 @@ void WirelessLayer::onStartConnect(WMStartConnectCallback* cb) {
                 sendBuffer = recvBuffer;
                 mpBuffer = (void*)sendBuffer;
             }
-            u32 sendSize = (send + 0x3f) & ~0x3f;
+            u32 sendSize = (send_ + 0x3f) & ~0x3f;
             // REVISIT: the receive size copied, then rounded in place: only so it is computed before the call's
             // other arguments, as in the ROM (a single expression or a one-use local is evaluated with them).
             u32 recvSize = recv;
@@ -1931,7 +1931,7 @@ void WirelessLayer::onStartConnect(WMStartConnectCallback* cb) {
             mpBuffer = OS_AllocFromHeap(OS_ARENA_MAIN, mainHeap, sendSize + (recvSize + 0x20));
             sendBuffer = ((u32)mpBuffer + 0x1f) & ~0x1f;
             recvBuffer = sendBuffer + sendSize;
-            if (WM_StartMPEx(childStartMPCallback, (u16*)recvBuffer, recv, (u16*)sendBuffer, send, 1, 0, FALSE, FALSE,
+            if (WM_StartMPEx(childStartMPCallback, (u16*)recvBuffer, recv, (u16*)sendBuffer, send_, 1, 0, FALSE, FALSE,
                              FALSE, FALSE) != WM_ERRCODE_OPERATING) {
                 err = TRUE;
             }

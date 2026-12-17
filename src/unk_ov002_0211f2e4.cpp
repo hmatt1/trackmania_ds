@@ -74,7 +74,7 @@ struct CarMountedCamera : CameraController {
     //   1 -> 0 at f12671, with the fade to kind 3 and back.
     u8 loopMode;
 
-    CarMountedCamera(s32 kind);
+    CarMountedCamera(s32 kind_);
     virtual ~CarMountedCamera() {}
     virtual void update(const CameraTarget* target, const VecFx32* vel, int flag);
     virtual int vf11();
@@ -83,7 +83,7 @@ struct CarMountedCamera : CameraController {
     void loadConfig();
 };
 
-CarMountedCamera::CarMountedCamera(s32 kind) : CameraController(kind) {
+CarMountedCamera::CarMountedCamera(s32 kind_) : CameraController(kind_) {
     camPos.x = 0;
     camPos.y = 0;
     camPos.z = -0xefff;
@@ -92,7 +92,7 @@ CarMountedCamera::CarMountedCamera(s32 kind) : CameraController(kind) {
     camTarget.z = 0;
     upDamp = 0;
     loopMode = 0;
-    switch (kind) {
+    switch (kind_) {
     case 0:
     case 1:
     case 2:

@@ -19,11 +19,11 @@ BOOL yesNoQueryAnsweredYes();
 
 // The overwrite screen (src/unk_020cd1b0.cpp) and SaveGhostQueryScreen (src/unk_020cde64.cpp): only their static functions.
 struct OverwriteQueryScreen {
-    static void setConfirmOverwrite(u8 confirmOverwrite);
+    static void setConfirmOverwrite(u8 confirmOverwrite_);
     static s32 getChoice();
 };
 struct SaveGhostQueryScreen {
-    static void setEntry(s32 entry);
+    static void setEntry(s32 entry_);
 };
 
 // ---- the unit ----

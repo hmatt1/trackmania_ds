@@ -29,15 +29,15 @@ void charAreaFree(CharArea* self) {
     self->owners.resize(0);
 }
 
-// EVIDENCE: cuts size bytes of VRAM into slots of slot bytes and makes the free list (GraphicsManager::setDisplayMode).
+// EVIDENCE: cuts size bytes of VRAM into slots of slotSize bytes and makes the free list (GraphicsManager::setDisplayMode).
 //   Was func_02077b94.
-void charAreaInit(CharArea* self, int engine, void* vram, u32 size, u32 slot, int first) {
+void charAreaInit(CharArea* self, int engine, void* vram, u32 size, u32 slotSize, int firstFree) {
     if (size == 0) {
         self->slotCount = 0;
         return;
     }
-    self->slotSize = slot;
-    MI_CpuClear16(vram, slot);
+    self->slotSize = slotSize;
+    MI_CpuClear16(vram, slotSize);
     self->vram = (u8*)vram;
     self->slotCount = size / self->slotSize;
     if (self->slotCount > 0x400) {
@@ -54,12 +54,12 @@ void charAreaInit(CharArea* self, int engine, void* vram, u32 size, u32 slot, in
         self->pendingReleases[i] = 0;
     }
     self->nextFree[self->slotCount - 1] = 0xffff;
-    self->firstFree = first;
+    self->firstFree = firstFree;
     self->engine = engine;
     self->usedCount = 0;
 }
 
-// EVIDENCE: takes a free slot and DMAs character n of q into it; returns the slot (0xffff: full). Was func_02077ae0.
+// EVIDENCE: takes a free slot and DMAs character charIndex of owner into it; returns the slot (0xffff: full). Was func_02077ae0.
 u16 charAreaAdd(CharArea* self, MapCharacters* owner, u16 charIndex) {
     if (self->slotCount == 0) {
         return 0xffff;

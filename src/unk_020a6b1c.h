@@ -30,9 +30,9 @@ struct CameraTriggerPart {
     // EVIDENCE: gaTrigger::testPoint calls onEnter when point i comes inside the trigger's plane square, onStay while it
     //   stays inside, onLeave when it leaves (its bit in insideMask). All three are empty. Were func_020a6adc,
     //   func_020a6ae0, func_020a6ae4.
-    void onLeave(int sideIndex);
-    void onStay(int sideIndex);
-    void onEnter(int sideIndex);
+    void onLeave(int playerIndex);
+    void onStay(int playerIndex);
+    void onEnter(int playerIndex);
     // EVIDENCE: sets mode; CameraTriggerHandler passes the "CamMode" value's number. Was func_020a6ae8.
     void setMode(s32 kind);
     // EVIDENCE: mode 8 and the two numbers; CameraTriggerHandler passes "NewFOV" and "LERPDuration". Was func_020a6af0.

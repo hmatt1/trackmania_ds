@@ -125,7 +125,7 @@ struct PauseScreen : MenuScreen {
     virtual void leave(int nextState);
     virtual BOOL onItemChosen(u32 itemIndex);
     virtual BOOL onBack();
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
     virtual const char* topScreenBackground();
     virtual const char* topScreenPalette();
     virtual void updateScreen(int frames);
@@ -301,7 +301,7 @@ void PauseScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     }
 }
 
-void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
+void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
     s32 resume;
     s32 next;
     NetworkGame* game = networkGame;
@@ -322,26 +322,26 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
         items->push_back(MenuItem("ResumeMsg", resume, 0, 0));
         items->push_back(MenuItem("RetireMsg", 0x51, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        layout->shownCount = 3;
-        layout->firstY = FX32_CONST(26);
-        layout->itemStep = FX32_CONST(36);
+        layout_->shownCount = 3;
+        layout_->firstY = FX32_CONST(26);
+        layout_->itemStep = FX32_CONST(36);
         break;
     case 4:
     case 5:
         items->push_back(MenuItem("ResumeMsg", prevScreen, 0, 0));
         items->push_back(MenuItem("DropOutMsg", 0x51, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        layout->shownCount = 3;
-        layout->firstY = FX32_CONST(26);
-        layout->itemStep = FX32_CONST(36);
+        layout_->shownCount = 3;
+        layout_->firstY = FX32_CONST(26);
+        layout_->itemStep = FX32_CONST(36);
         break;
     case 6:
         items->push_back(MenuItem("ResumeMsg", prevScreen, 0, 0));
         items->push_back(MenuItem("RestartRaceMsg", prevScreen, 0, 0));
         items->push_back(MenuItem("EditorMsg", prevScreen, 0, 0));
-        layout->shownCount = 3;
-        layout->firstY = FX32_CONST(26);
-        layout->itemStep = FX32_CONST(36);
+        layout_->shownCount = 3;
+        layout_->firstY = FX32_CONST(26);
+        layout_->itemStep = FX32_CONST(36);
         break;
     case 7:
         if (editorItems) {
@@ -355,9 +355,9 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
             items->push_back(MenuItem("ChangeTrackMsg", 0x51, 2, 0));
             items->push_back(MenuItem("QuitMsg", 0x51, 2, 0));
         }
-        layout->shownCount = 5;
-        layout->firstY = FX32_CONST(18);
-        layout->itemStep = FX32_CONST(30);
+        layout_->shownCount = 5;
+        layout_->firstY = FX32_CONST(18);
+        layout_->itemStep = FX32_CONST(30);
         break;
     case 1:
         next = raceSetup->difficulty == 6 ? 0x57 : 0x58;
@@ -365,9 +365,9 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
         items->push_back(MenuItem("RestartRaceMsg", next, 0, 0));
         items->push_back(MenuItem("ChangeTrackMsg", 0x51, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        layout->shownCount = 4;
-        layout->firstY = FX32_CONST(24);
-        layout->itemStep = FX32_CONST(37);
+        layout_->shownCount = 4;
+        layout_->firstY = FX32_CONST(24);
+        layout_->itemStep = FX32_CONST(37);
         break;
     case 3:
         next = 0x98;
@@ -378,9 +378,9 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
         items->push_back(MenuItem("RestartRaceMsg", 0x58, 0, 0));
         items->push_back(MenuItem("SkipTrackMsg", next, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        layout->shownCount = 4;
-        layout->firstY = FX32_CONST(24);
-        layout->itemStep = FX32_CONST(37);
+        layout_->shownCount = 4;
+        layout_->firstY = FX32_CONST(24);
+        layout_->itemStep = FX32_CONST(37);
         break;
     case 8:
     default:
@@ -388,9 +388,9 @@ void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
         items->push_back(MenuItem("RestartRaceMsg", prevScreen, 0, 0));
         items->push_back(MenuItem("ChangeTrackMsg", 0x51, 0, 0));
         items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
-        layout->shownCount = 4;
-        layout->firstY = FX32_CONST(24);
-        layout->itemStep = FX32_CONST(37);
+        layout_->shownCount = 4;
+        layout_->firstY = FX32_CONST(24);
+        layout_->itemStep = FX32_CONST(37);
         break;
     }
 }

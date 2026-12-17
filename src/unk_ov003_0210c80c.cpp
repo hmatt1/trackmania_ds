@@ -42,7 +42,7 @@ void func_0208a380(char* dst, const char* src);
 
 void getChallengeName(char* buf, int size, s32 a, s32 mode, int challenge, s32 env);
 // REVISIT: as in src/unk_ov003_02100c3c.cpp.
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -54,7 +54,7 @@ void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32
 struct StatisticsPageScreen : FrontEndScreen {
     s32 unk_58;  // the id of the node the pad is on (-1: none), kept by vf7; nothing reads it
 
-    StatisticsPageScreen(u32 index) : FrontEndScreen(index) {}
+    StatisticsPageScreen(u32 index_) : FrontEndScreen(index_) {}
     virtual ~StatisticsPageScreen();
     virtual void enter(int prevState);
     virtual void leave(int nextState);

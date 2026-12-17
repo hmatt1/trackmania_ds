@@ -37,8 +37,8 @@ int wifiBackendGetLinkLevel(WifiBackend* self);
 //   func_0208a04c.
 void* wifiBackendReceive(WifiBackend* self, u32* size, u8* aid);
 // EVIDENCE: NetworkLink::send with a == 0 (every caller's) where wirelessLayer->send is used. Was func_0208a050.
-void wifiBackendSend(WifiBackend* self, void* buf, u32 size, int port4);
-void func_0208a054(WifiBackend* self, void* buf, u32 size, int a);
+void wifiBackendSend(WifiBackend* self, void* buf, u32 size, int usePort4);
+void func_0208a054(WifiBackend* self, void* buf, u32 size, int usePort4);
 // EVIDENCE: NetworkLink::getPlayerMask ands it with wifiPlayerMask where wirelessLayer->getPlayerMask() is used.
 //   Was func_0208a058.
 u32 wifiBackendGetPlayerMask(WifiBackend* self);

@@ -30,7 +30,7 @@ struct SpriteAnimBank : FileResource<SpriteNames> {
     virtual void onFirstUser();
     virtual void onLastUser();
     virtual void onLoaded();
-    virtual BOOL load(const char* name);
+    virtual BOOL load(const char* name_);
     virtual void freeFileData();
 };
 
@@ -49,7 +49,7 @@ BOOL FileResource<Tag>::isLoading() { return loading; }
 
 SpriteAnimBank::~SpriteAnimBank() { freeFileData(); }
 
-BOOL SpriteAnimBank::load(const char* name) {
+BOOL SpriteAnimBank::load(const char* name_) {
     char path[304];
     // REVISIT: through a pointer only so that strcpy stays a call (with the literal it is expanded inline), as in
     // src/unk_02055e14.cpp; the original may have had the directories elsewhere.
@@ -57,12 +57,12 @@ BOOL SpriteAnimBank::load(const char* name) {
     strcpy(path, dir);
     strcat(path, textTableGetLanguageCode(textTable));
     strcat(path, "/");
-    strcat(path, name);
+    strcat(path, name_);
     strcat(path, ".nanr");
     if (!fileSystem->exists(path)) {
         const char* const common = "graphics/2dsprites/common/";
         strcpy(path, common);
-        strcat(path, name);
+        strcat(path, name_);
         strcat(path, ".nanr");
     }
     FileStream* f = fileSystem->open(path, 1);

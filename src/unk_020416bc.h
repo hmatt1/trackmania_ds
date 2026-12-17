@@ -40,7 +40,7 @@ struct NetworkLink {
     // EVIDENCE: wirelessLayer->end(); called on leaving the network game. Was func_020953c0.
     void end(int a);
     // EVIDENCE: wirelessLayer->send(buf, size, a) (WM_SetMPDataToPortEx). Was func_020955d8.
-    void send(void* buf, u32 size, int port4);
+    void send(void* buf, u32 size, int usePort4);
     // EVIDENCE: wirelessLayer->receive(&aid): the oldest received message and its sender. Was func_02095678.
     void* receive(u32* from, u32* size);
     // EVIDENCE: wirelessLayer->releaseReceived(): drops the message receive gave. Was func_02095640.

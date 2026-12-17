@@ -75,7 +75,7 @@ void messageScreenSetLine2ByName(const char* name);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -97,7 +97,7 @@ struct ProfileSelectScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericThreeButtonBottomBG"; }
     virtual BOOL onBack();
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
 
     void addProfileItem(u8 profile, FrontEndMenuItems* items, Unk_Ptr<Menu> itemMenu_);
 };
@@ -139,17 +139,17 @@ void ProfileSelectScreen::leave(int nextState) {
     FrontEndMenuScreen::leave(nextState);
 }
 
-void ProfileSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+void ProfileSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     for (u8 i = 0; i < 3; i++) {
         addProfileItem(i, items, getItemMenu());
     }
-    layout->hasBack = 0;
-    layout->backFade = 0;
-    layout->itemRightX = FX32_CONST(247);
-    layout->shownCount = 3;
-    layout->firstY = FX32_CONST(7);
-    layout->itemStep = FX32_CONST(52);
-    layout->wraps = 1;
+    layout_->hasBack = 0;
+    layout_->backFade = 0;
+    layout_->itemRightX = FX32_CONST(247);
+    layout_->shownCount = 3;
+    layout_->firstY = FX32_CONST(7);
+    layout_->itemStep = FX32_CONST(52);
+    layout_->wraps = 1;
 }
 
 void ProfileSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {

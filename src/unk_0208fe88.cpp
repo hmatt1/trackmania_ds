@@ -19,11 +19,11 @@ Menu::Menu() : mode(0), padEnabled(1), unk_19(1), repeatKey(0), repeatTimer(0), 
     root->depth = 100;
 }
 
-Menu::Menu(RefPtr<Layer> layer, s32 mode)
-    : mode(mode), padEnabled(1), repeatKey(0), repeatTimer(0), lastResult(-1) {
+Menu::Menu(RefPtr<Layer> layer_, s32 mode_)
+    : mode(mode_), padEnabled(1), repeatKey(0), repeatTimer(0), lastResult(-1) {
     root = new MenuNode(0, 0, 0, 0, -1);
     root->depth = 100;
-    attachToLayer(layer, mode);
+    attachToLayer(layer_, mode_);
 }
 
 Menu::~Menu() { detachFromLayer(); }
@@ -38,8 +38,8 @@ void Menu::addNode(Unk_Ptr<MenuNode> node) {
         putNodeOnLayer(node);
     }
     if (node->unk_51 != 0) {
-        MenuNode* selected = root->getSelected().ptr;
-        if (selected == 0) {
+        MenuNode* selected_ = root->getSelected().ptr;
+        if (selected_ == 0) {
             root->selectDescendant(node);
         }
     }
@@ -72,10 +72,10 @@ void Menu::removeNode(Unk_Ptr<MenuNode> node) {
 void Menu::removeAllNodes() { root->removeAllChildren(); }
 
 // EVIDENCE: detaches, then puts the tree on a layer in a mode. Was func_02090508.
-void Menu::attachToLayer(RefPtr<Layer> layer, s32 mode) {
+void Menu::attachToLayer(RefPtr<Layer> layer_, s32 mode_) {
     detachFromLayer();
-    this->layer = layer;
-    this->mode = mode;
+    this->layer = layer_;
+    this->mode = mode_;
     putNodeOnLayer(root);
     repeatKey = 0;
     repeatTimer = 0;

@@ -33,7 +33,7 @@ struct ProfileView {
 
 extern "C" {
 int isLocked(Progression* self, int mode, s32 difficulty, u8 challenge, s32 environment);
-s32 profileGetCarSkin(ProfileView* self, s32 carSkinIndex);
+s32 profileGetCarSkin(ProfileView* self, s32 environment);
 }
 
 // ---- RaceSetup ----

@@ -212,13 +212,13 @@ u32 ProfileProgress::getCoppers(u32 kind) {
 
 // EVIDENCE: addCoppers: adds a result's coppers to the total and the mode's share (RaceResultScreen, "%uc"). Was
 //   func_020cc200.
-u32 ProfileProgress::addCoppers(u32 amount, u32 kind) {
+u32 ProfileProgress::addCoppers(u32 amount, u32 mode) {
     coppers += amount;
     if (coppers > 0xfffff) {
         coppers = 0xfffff;
     }
     dirty = 1;
-    switch (kind) {
+    switch (mode) {
     case 1:
     case 3:
         raceCoppers += amount;

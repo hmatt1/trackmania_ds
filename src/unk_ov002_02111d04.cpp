@@ -140,8 +140,8 @@ void NetworkPlayer::reset() {
 
 void NetworkPlayer::update(int frames) {
     Player::update(frames);
-    PlayerCar* car = this->car;
-    if (car->shownLod != 0) {
+    PlayerCar* car_ = this->car;
+    if (car_->shownLod != 0) {
         return;
     }
     getPlayerCarMatrix(this);
@@ -149,7 +149,7 @@ void NetworkPlayer::update(int frames) {
     while (wheelAngle > 0x6488) {
         wheelAngle -= 0x6488;
     }
-    car->wheelAngle = wheelAngle;
+    car_->wheelAngle = wheelAngle;
 }
 
 void networkPlayerUpdate(NetworkPlayer* self, u32 n) {

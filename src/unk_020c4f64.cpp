@@ -30,7 +30,7 @@ TextNode* makeTextByName(UiFactory* self, const char* name, fx32 x, fx32 y, int 
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(TextNode* text);
-MenuNode* makeSubtitle(UiSpriteTable* self, const char* text);
+MenuNode* makeSubtitle(UiSpriteTable* self, const char* text_);
 void updateRace(RaceTrack* p);
 
 void getGhostFinishTimes(s32* bronze, s32* silver, s32* gold);
@@ -58,7 +58,7 @@ struct GhostSelectScreen : MenuScreen {
     virtual void enter(int prevState);
     virtual void update(int frames);
     virtual void leave(int nextState);
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual void addGhostItem(const char* name, s32 sprite, fx32 time, MenuItems* items);
 
@@ -80,19 +80,19 @@ void GhostSelectScreen::enter(int prevState) {
 }
 
 void GhostSelectScreen::leave(int nextState) {
-    u32 mask = 0;
+    u32 mask_ = 0;
     switch (selected) {
     case 0:
-        mask = 7;
+        mask_ = 7;
         break;
     case 1:
-        mask = 4;
+        mask_ = 4;
         break;
     case 2:
-        mask = 2;
+        mask_ = 2;
         break;
     case 3:
-        mask = 1;
+        mask_ = 1;
         break;
     case 4:
         break;
@@ -100,7 +100,7 @@ void GhostSelectScreen::leave(int nextState) {
     for (s32 i = 0; i < 4; i++) {
         if (i < playerManager->ghostCount) {
             PlayerView* ghost = playerManagerGetGhost(playerManager, i);
-            ghost->setActive((mask & (1 << i)) ? 1 : 0);
+            ghost->setActive((mask_ & (1 << i)) ? 1 : 0);
         }
     }
     raceHudSetGhostChoice(raceHud, selected);
@@ -140,7 +140,7 @@ inline void func_020c5174_inline(SaveTables* tables, RaceSetup* setup, s32* out)
     ((ProfileProgress*)e)->getRaceBestTime(environment, difficulty, trackNumber);
 }
 
-void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
+void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
     s32 gold;
     s32 silver;
     s32 bronze;
@@ -151,9 +151,9 @@ void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
     addGhostItem("GhostSilver", 143, silver, items);
     addGhostItem("GhostBronze", 142, bronze, items);
     addGhostItem("GhostNone", 0, 0, items);
-    layout->shownCount = 5;
-    layout->firstY = FX32_CONST(19);
-    layout->itemStep = FX32_CONST(30);
+    layout_->shownCount = 5;
+    layout_->firstY = FX32_CONST(19);
+    layout_->itemStep = FX32_CONST(30);
 }
 
 // EVIDENCE: adds one ghost's item (its name, e.g. "GhostGold", and its time through formatGhostTime) to the list;

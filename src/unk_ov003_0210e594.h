@@ -32,7 +32,7 @@ struct CarViewerScreen : GameState {
     u8 firstLoad;  // EVIDENCE: set by enter; requestCar loads at once (no fade) while set, then clears it. Was unk_3E.
     u8 skipModelRelease;  // EVIDENCE: set by enter (and the constructor clears it); loadCarModel skips releaseAllModels while set, then clears it. Was unk_3F.
 
-    CarViewerScreen(u32 index);
+    CarViewerScreen(u32 index_);
     virtual ~CarViewerScreen();
     virtual void enter(int prevState);
     virtual void update(int frames);

@@ -41,7 +41,7 @@ struct ScrollingTextScreen : FrontEndScreen {
     std::vector<Unk_0208e034_Link> textNodes;
     Unk_Ptr<Menu> textTree;  // EVIDENCE: the tree of the texts in view (makeTextTree; scrollTo). Was unk_84.
 
-    ScrollingTextScreen(u32 index);
+    ScrollingTextScreen(u32 index_);
     ~ScrollingTextScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);

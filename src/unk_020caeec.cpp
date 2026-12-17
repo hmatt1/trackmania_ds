@@ -84,7 +84,7 @@ struct FileNameEntryScreen : MenuScreen {
     virtual void enter(int prevState);
     virtual void leave(int nextState);
     virtual BOOL onItemChosen(u32 itemIndex);
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout) {}
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_) {}
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual const char* bottomScreenBackground() { return "Editor/screen/NameEntryBottomBG"; }
@@ -94,7 +94,7 @@ struct FileNameEntryScreen : MenuScreen {
 
     static u8 wasNameCancelled();
     static char* getName();
-    static void setAllowOldName(u8 allowOldName);
+    static void setAllowOldName(u8 allowOldName_);
     static void setName(const char* name);
 };
 
@@ -313,8 +313,8 @@ void FileNameEntryScreen::setName(const char* name) {
 
 // EVIDENCE: sets allowOldName of the state 0x74 object; SaveTrackScreen sets it (with that entry's name as the old
 //   one) when the query 0x51 answers 1 for a saved entry. Was func_020caf54.
-void FileNameEntryScreen::setAllowOldName(u8 allowOldName) {
-    func_020cb834_get()->allowOldName = allowOldName;
+void FileNameEntryScreen::setAllowOldName(u8 allowOldName_) {
+    func_020cb834_get()->allowOldName = allowOldName_;
 }
 
 // EVIDENCE: nameBuf of the state 0x74 object, the name typed; the save screen gives it to editorUiSetTrackName. Was

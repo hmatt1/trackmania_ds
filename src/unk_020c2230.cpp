@@ -93,7 +93,7 @@ struct TrackSettingsScreen : MenuScreen {
     virtual void leave(int nextState);
     virtual BOOL onBack();
     virtual void onConfirmNoItem();
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual void freeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 
@@ -263,9 +263,9 @@ void TrackSettingsScreen::update(int frames) {
     }
 }
 
-void TrackSettingsScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
-    layout->backScreen = 0x56;
-    layout->backFade = 2;
+void TrackSettingsScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
+    layout_->backScreen = 0x56;
+    layout_->backFade = 2;
 }
 
 // REVISIT: the counted pointer to the node from a choice node's (ARM, as 0x020b06d8 in src/unk_020b00e8.cpp); its

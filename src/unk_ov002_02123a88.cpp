@@ -241,7 +241,7 @@ void editorTestDriveSetStart(EditorTestDrive* self, int hasStart, VecFx32* pos, 
 
 // EVIDENCE: raceTrackSetPieces(raceTrack, editorGrid, 0): raceTrack takes the editor grid's pieces without
 //   raceTrackFillGrid (fill 0), the counterpart of startTestDrive's (..., 1); TrackEditor calls it after loading a
-//   track and in syncRaceTrack (src/unk_020986dc.cpp). p is not used. Was func_ov002_02123d88.
+//   track and in syncRaceTrack (src/unk_020986dc.cpp). self is not used. Was func_ov002_02123d88.
 //   R2's sessions (20261217-134849, -135014, -135433): 21 calls, all from TrackEditor::syncRaceTrack (called by
 //   editorUiUpdateMeter, f6527..12816), none at a test drive's start or end; what the flag 0 selects is still not shown.
 void editorTestDriveSetPieces(EditorTestDrive* self) {
@@ -297,15 +297,15 @@ void EditorTestDrive::update(int frames) {
     RaceState::update(frames);
 }
 
-void EditorTestDrive::onCheckpoint(int index, int checkpoint) {
+void EditorTestDrive::onCheckpoint(int pieceIndex, int checkpointNumber) {
     if (fullRun) {
-        RaceState::onCheckpoint(index, checkpoint);
+        RaceState::onCheckpoint(pieceIndex, checkpointNumber);
     }
 }
 
-void EditorTestDrive::onFinishLine(int arg) {
+void EditorTestDrive::onFinishLine(int unused) {
     if (fullRun) {
-        RaceState::onFinishLine(arg);
+        RaceState::onFinishLine(unused);
     }
 }
 

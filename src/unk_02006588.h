@@ -15,10 +15,10 @@ struct TrackPiece;
 //   onFinishLine when the finish line is crossed (0x02115b14) and onCheckpoint when a checkpoint is passed
 //   (0x02115b54); it counts the laps and checkpoints, keeps the respawn point and runs the start countdown. Was
 //   Unk_02006588.
-// EVIDENCE (slots): restart(fromStart) (8): overlay 2's race restart 0x021144d8 calls it (the restart keys in
+// EVIDENCE (slots): restart(toStart) (8): overlay 2's race restart 0x021144d8 calls it (the restart keys in
 //   updateRace); from the start it resets the players and laps, else it respawns at the last checkpoint.
 //   onFinishLine (9): once every "cp%d" checkpoint was passed, a lap is done; the last lap ends the race.
-//   onCheckpoint(piece, checkpoint) (10): counts it, keeps the respawn point, gives the local player the time
+//   onCheckpoint(pieceIndex, checkpointNumber) (10): counts it, keeps the respawn point, gives the local player the time
 //   (localPlayerPassCheckpoint). canRestart (11): 0x021144d8 and updateRace do not restart unless it returns TRUE.
 //   onStart (12): the players manager's 0x021201e0 (the players' start) calls it. Were vf8, vf9, vf10, vf11, vf12.
 struct RaceState : GameState {
@@ -28,8 +28,8 @@ struct RaceState : GameState {
     virtual void update(int frames);
     virtual void vf7() {}
     virtual void restart(BOOL toStart);
-    virtual void onFinishLine(int arg);
-    virtual void onCheckpoint(int index, int checkpoint);
+    virtual void onFinishLine(int unused);
+    virtual void onCheckpoint(int pieceIndex, int checkpointNumber);
     virtual BOOL canRestart() { return TRUE; }
     virtual void onStart() {}
 

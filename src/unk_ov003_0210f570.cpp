@@ -26,7 +26,7 @@
 extern "C" {
 struct UiSpriteTable;
 extern UiSpriteTable* uiSpriteTable;
-MenuNode* makeFittedText(UiSpriteTable* self, const char* text);
+MenuNode* makeFittedText(UiSpriteTable* self, const char* text_);
 MenuNode* makeDownButton(UiSpriteTable* self, int kind);
 MenuNode* makeUpButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
@@ -88,8 +88,8 @@ FrontEndMenuItem::FrontEndMenuItem(char* name, u32 target_, u32 fade_, u32 sprit
     : text((u32)name), target((FrontEndMenuItemTarget)target_), fade(fade_), changesMode(changesMode_), entryIndex(entryIndex_), unk_14(0), sprite2(sprite2_),
       hasExtraText(0), extraTextPos(0, 0), sprite(0), spritePos(0, 0) {}
 
-FrontEndMenuScreen::FrontEndMenuScreen(u32 index)
-    : FrontEndScreen(index), useWidestText(0), selected(0), startItem(0), itemFont(1), widestText(0), unk_D4(0), unk_D8(0),
+FrontEndMenuScreen::FrontEndMenuScreen(u32 index_)
+    : FrontEndScreen(index_), useWidestText(0), selected(0), startItem(0), itemFont(1), widestText(0), unk_D4(0), unk_D8(0),
       unk_DC(0), unk_E0(0), unk_E4(0) {}
 
 FrontEndMenuScreen::~FrontEndMenuScreen() {}
@@ -390,7 +390,7 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemM
     frontEndMenuScreenUpdateABButtons(this);
 }
 
-void FrontEndMenuScreen::goTo(s32 nextScreen, int fade, int fadeOutSound, int how, u8 slideMenusOut) {
+void FrontEndMenuScreen::goTo(s32 nextScreen_, int fade, int fadeOutSound, int how, u8 slideMenusOut) {
     if (itemFont == 3) {
         FrontEndMenuItemNodes* found = 0;
         for (u32 j = 0; j < itemRows.size(); j++) {
@@ -402,7 +402,7 @@ void FrontEndMenuScreen::goTo(s32 nextScreen, int fade, int fadeOutSound, int ho
             found->text.ptr->setPaletteOffset(0);
         }
     }
-    FrontEndScreen::goTo(nextScreen, fade, fadeOutSound, how, slideMenusOut);
+    FrontEndScreen::goTo(nextScreen_, fade, fadeOutSound, how, slideMenusOut);
 }
 
 void FrontEndMenuScreen::chooseItem(int menuItemIndex) {
@@ -410,11 +410,11 @@ void FrontEndMenuScreen::chooseItem(int menuItemIndex) {
         selected = menuItemIndex;
         FrontEndMenuItem* e = &menuItems.begin()[menuItemIndex];
         if (e->target != 0x98 && e->target != 0x95 && onItemChosen(menuItemIndex)) {
-            s32 mode = 0;
+            s32 how = 0;
             if (e->changesMode != 0) {
-                mode = 1;
+                how = 1;
             }
-            goTo(e->target, e->fade, 0, mode, 1);
+            goTo(e->target, e->fade, 0, how, 1);
         }
     }
 }

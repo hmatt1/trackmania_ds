@@ -144,7 +144,7 @@ static inline void Unk_lookAt(Camera* cam, const VecFx32* eye) {
 // The copy the compiler also makes of it is not called, and the link drops it.
 static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name);
 
-ShopBlockListScreen::ShopBlockListScreen(u32 index) : ShopListScreen(index) {}
+ShopBlockListScreen::ShopBlockListScreen(u32 index_) : ShopListScreen(index_) {}
 
 void ShopBlockListScreen::update(int frames) {
     audioManagerUpdate(audioManager);

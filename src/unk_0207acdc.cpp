@@ -30,7 +30,7 @@ struct ClipPlane {
 };
 
 struct Box3dPrimitive : BoxShape {
-    Box3dPrimitive(const VecFx32* half, u32 mask) : BoxShape(half, mask) {}
+    Box3dPrimitive(const VecFx32* half, u32 mask_) : BoxShape(half, mask_) {}
     virtual ~Box3dPrimitive();
     virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit);
     static void operator delete(void* p, size_t size) { poolFree(&box3dPrimitivePool, p, size, size); }

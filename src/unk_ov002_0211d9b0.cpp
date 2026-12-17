@@ -53,7 +53,7 @@ struct Chase2Camera : CameraController {
 
 struct CarMountedCamera : CameraController {
     u8 unk_68[0x88 - 0x68];
-    CarMountedCamera(s32 kind);
+    CarMountedCamera(s32 kind_);
     virtual ~CarMountedCamera();
     virtual int vf11();
 };
@@ -155,7 +155,7 @@ extern fx32 frameTime;
 extern RaceSetup* raceSetup;
 
 void mtxInterpolate43(MtxFx43* dst, const MtxFx43* a, const MtxFx43* b, fx32 t);
-void profileSetCamera(void* self, u32 cameraIndex, s32 kind);
+void profileSetCamera(void* self, u32 environment, s32 cameraChoice);
 
 void cameraManagerSetSwitchEnabled(CameraManager* self, u8 allow);
 s32 cameraManagerGetChosenKind(CameraManager* self);
@@ -164,7 +164,7 @@ void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov);
 void cameraManagerHandleSwitchButton(CameraManager* self);
 void cameraManagerAddFixedCamera(CameraManager* self, const NameId<Unk_020f35fc>& name, const VecFx32* pos, fx32 fov);
 s32 cameraManagerGetMainKind(CameraManager* self);
-CameraController* cameraManagerGetCamera(CameraManager* self, int cameraIndex);
+CameraController* cameraManagerGetCamera(CameraManager* self, int kind);
 void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed);
 void cameraManagerSwitchTo(CameraManager* self, s32 kind, BOOL reset);
 void cameraManagerActivate(CameraManager* self, s32 kind, BOOL instant, fx32 speed);
@@ -323,9 +323,9 @@ void cameraManagerFadeTo(CameraManager* self, s32 kind, fx32 speed) {
     cameraManagerActivate(self, kind, FALSE, speed);
 }
 
-// EVIDENCE: returns cameras[cameraIndex]. Was func_ov002_0211dc34.
-CameraController* cameraManagerGetCamera(CameraManager* self, int cameraIndex) {
-    return self->cameras[cameraIndex];
+// EVIDENCE: returns cameras[kind] (the camera of that kind, as cameraManagerSwitchTo indexes it). Was func_ov002_0211dc34.
+CameraController* cameraManagerGetCamera(CameraManager* self, int kind) {
+    return self->cameras[kind];
 }
 
 // EVIDENCE: returns mainKind. Was func_ov002_0211dc30.

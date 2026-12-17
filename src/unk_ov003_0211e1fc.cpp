@@ -44,7 +44,7 @@ u8 nameEntryScreenWasCancelled();
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -66,7 +66,7 @@ struct ProfileSlotMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
 
     static void setSlot(u8 profile);
 };
@@ -110,19 +110,19 @@ void ProfileSlotMenuScreen::enter(int prevState) {
     }
 }
 
-void ProfileSlotMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+void ProfileSlotMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     s32 free = Unk_ov003_0211e1fc_free(saveTables);
     items->push_back(FrontEndMenuItem("ProfilePlayButton", 5, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileBackupButton", free != -1 ? 0x90 : 0x98, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileEraseButton", 0xd, 0, 0, 0, 0));
-    layout->backScreen = 0x90;
-    layout->hasBack = 1;
-    layout->backFade = 0;
-    layout->itemRightX = FX32_CONST(247);
-    layout->shownCount = 3;
-    layout->firstY = FX32_CONST(7);
-    layout->itemStep = FX32_CONST(26);
-    layout->wraps = 1;
+    layout_->backScreen = 0x90;
+    layout_->hasBack = 1;
+    layout_->backFade = 0;
+    layout_->itemRightX = FX32_CONST(247);
+    layout_->shownCount = 3;
+    layout_->firstY = FX32_CONST(7);
+    layout_->itemStep = FX32_CONST(26);
+    layout_->wraps = 1;
 }
 
 BOOL ProfileSlotMenuScreen::onItemChosen(int itemIndex) {

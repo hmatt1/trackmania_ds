@@ -58,7 +58,7 @@ struct CarRecording : RefCounted {
     void rewind();  // Was func_0209f2e4.
     void resume();  // Was func_0209f2c8.
     void pause();  // Was func_0209f2bc.
-    void begin(s32 mode, u8* buf, u32 size);  // Was func_0209f148.
+    void begin(s32 mode_, u8* buf, u32 size);  // Was func_0209f148.
     void stepFrame();  // Was func_0209f10c.
     void writeFrame();  // Was func_0209e9b8.
     void readFrame();  // Was func_0209e470.

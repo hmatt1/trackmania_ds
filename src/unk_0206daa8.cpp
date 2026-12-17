@@ -109,7 +109,7 @@ static inline DebugDraw* getDebugDraw() {
 
 static inline CollisionMesh* trimeshMesh(TrimeshPrimitive* self) { return (CollisionMesh*)self->mesh.p.ptr; }
 
-TrimeshPrimitive::TrimeshPrimitive(NameId<GraphicsNames> name_, u32 mask) : TrimeshShape(2, mask), name(name_) {
+TrimeshPrimitive::TrimeshPrimitive(NameId<GraphicsNames> name_, u32 mask_) : TrimeshShape(2, mask_), name(name_) {
     mesh = CollisionMeshResourceTable::Single::getInstance()->get(name, 0);
     std::vector<CollisionMeshMaterial>& mats = trimeshMesh(this)->materials;
     u32 n = mats.size();
@@ -196,15 +196,15 @@ BOOL TrimeshPrimitive::intersectSegment(const CollisionSegment* seg, CollisionHi
     return FALSE;
 }
 
-void TrimeshPrimitive::transformMeshFromOriginal(u32 matrix, u32 keep) {
+void TrimeshPrimitive::transformMeshFromOriginal(u32 matrix_, u32 keep) {
     if (mesh.p.ptr != 0 && mesh.p.ptr != 0 && mesh.p.ptr->loaded) {
-        trimeshMesh(this)->transformFromOriginal((const MtxFx43*)matrix, (const MtxFx43*)keep);
+        trimeshMesh(this)->transformFromOriginal((const MtxFx43*)matrix_, (const MtxFx43*)keep);
     }
 }
 
-void TrimeshPrimitive::transform(u32 matrix, u32 keep) {
+void TrimeshPrimitive::transform(u32 matrix_, u32 keep) {
     if (mesh.p.ptr != 0 && mesh.p.ptr != 0 && mesh.p.ptr->loaded) {
-        trimeshMesh(this)->transform((const MtxFx43*)matrix, (const MtxFx43*)keep);
+        trimeshMesh(this)->transform((const MtxFx43*)matrix_, (const MtxFx43*)keep);
     }
 }
 
@@ -226,7 +226,7 @@ void TrimeshPrimitive::drawDebug(u32 center, u32 withGrid) {
     u16 n = collisionMesh->triangles.size();
     CollisionTriangle* triangles = &*collisionMesh->triangles.begin();
     CollisionVertex* verts = &*collisionMesh->vertices.begin();
-    DebugDraw* debugDraw = getDebugDraw();
+    DebugDraw* debugDraw_ = getDebugDraw();
     DebugColor cols[4] = {
         DebugColor(FX32_CONST(0.45), FX32_CONST(0.45), FX32_CONST(0.45), FX32_ONE),
         DebugColor(FX32_CONST(0.35), FX32_CONST(0.35), FX32_CONST(0.35), FX32_ONE),
@@ -234,7 +234,7 @@ void TrimeshPrimitive::drawDebug(u32 center, u32 withGrid) {
         DebugColor(FX32_CONST(0.4), FX32_CONST(0.4), FX32_CONST(0.4), FX32_ONE),
     };
     int k = 0;
-    debugDraw->color = cols[k++];
+    debugDraw_->color = cols[k++];
     // REVISIT: the guard and the do-while only give the ROM's place for the limit's load (after the n == 0 test, kept
     // in a register through the loop); a for loop loads it before the test (11 differing rows). The original may have
     // had another loop shape.
@@ -246,8 +246,8 @@ void TrimeshPrimitive::drawDebug(u32 center, u32 withGrid) {
         CollisionVertex& a1 = verts[triangles->v1];
         CollisionVertex& a2 = verts[triangles->v2];
         if (MATH_ABS(p->x - a0.x) <= lim && MATH_ABS(p->y - a0.y) <= lim && MATH_ABS(p->z - a0.z) <= lim) {
-            debugDraw->addTriangle(&a0, &a1, &a2);
-            debugDraw->color = cols[k];
+            debugDraw_->addTriangle(&a0, &a1, &a2);
+            debugDraw_->color = cols[k];
             k++;
             if (k > 3) {
                 k = 0;

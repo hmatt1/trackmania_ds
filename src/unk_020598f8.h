@@ -78,7 +78,7 @@ struct PvsData : FileResource<GraphicsNames> {
     virtual void onFirstUser();
     virtual void onLastUser();
     virtual void onLoaded();
-    virtual BOOL load(const char* name);
+    virtual BOOL load(const char* name_);
     virtual void freeFileData();
 
     // EVIDENCE: (ARM, from the ITCM model drawing) sets visible to the union of the visible sets of the volumes the

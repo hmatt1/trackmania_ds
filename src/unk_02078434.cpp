@@ -278,17 +278,17 @@ Texture* TextureManager::findTexture(Model* model, const NNSG3dResName* name) {
     return 0;
 }
 
-void TextureManager::registerModel(Model* model, std::vector<RefPtr<Texture> >* textures) {
+void TextureManager::registerModel(Model* model, std::vector<RefPtr<Texture> >* textures_) {
     // REVISIT: models is a vector<u32> holding model pointers; the pun gives the ROM's push (its real element type
     // is probably a pointer).
     models.push_back(*(u32*)&model);
     if (graphicsManagerObject->func_020485b0()) {
         NNSG3dResTex* tex = (NNSG3dResTex*)model->getTextureData();
         if (tex != 0) {
-            textures->reserve(tex->dict.numEntry);
+            textures_->reserve(tex->dict.numEntry);
             for (u32 i = 0; i < tex->dict.numEntry; i++) {
                 TextureRef r(createTexture(model, tex, i));
-                textures->push_back(reinterpret_cast<const RefPtr<Texture>&>(r));
+                textures_->push_back(reinterpret_cast<const RefPtr<Texture>&>(r));
             }
         }
     }

@@ -85,7 +85,7 @@ void saveScreenStart(s32 a, s32 b, s32 c, s32 d);
 
 struct UiSpriteTable;
 extern UiSpriteTable* uiSpriteTable;
-MenuNode* makeFittedText(UiSpriteTable* self, const char* text);
+MenuNode* makeFittedText(UiSpriteTable* self, const char* text_);
 MenuNode* makeDownButton(UiSpriteTable* self, int kind);
 MenuNode* makeUpButton(UiSpriteTable* self, int kind);
 MenuNode* makeBButton(UiSpriteTable* self, int kind);
@@ -127,12 +127,12 @@ MenuItem::MenuItem(const char* name, s32 target_, s32 fade_, u8 changesMode_)
     : text(Unk_textOf(name)), target((MenuItemTarget)target_), fade(fade_), changesMode(changesMode_),
       entryIndex(-1), entryFlags(0), hasExtraText(0), extraTextPos(0, 0), sprite(0), spritePos(0, 0), sprite2(0), sprite2Pos(0, 0) {}
 
-MenuItem::MenuItem(char* text, s32 target_, s32 fade_, u8 changesMode_)
-    : text(text), target((MenuItemTarget)target_), fade(fade_), changesMode(changesMode_), entryIndex(-1), entryFlags(0), hasExtraText(0), extraTextPos(0, 0),
+MenuItem::MenuItem(char* text_, s32 target_, s32 fade_, u8 changesMode_)
+    : text(text_), target((MenuItemTarget)target_), fade(fade_), changesMode(changesMode_), entryIndex(-1), entryFlags(0), hasExtraText(0), extraTextPos(0, 0),
       sprite(0), spritePos(0, 0), sprite2(0), sprite2Pos(0, 0) {}
 
-MenuScreen::MenuScreen(u32 index)
-    : GameState(index, 2), selected(0), prevScreen(0x98), setCellPalettes(0), screensSwapped(0), saveOnLeave(0), unk_1B(0), fadeInAllPlanes(0),
+MenuScreen::MenuScreen(u32 index_)
+    : GameState(index_, 2), selected(0), prevScreen(0x98), setCellPalettes(0), screensSwapped(0), saveOnLeave(0), unk_1B(0), fadeInAllPlanes(0),
       leaving(0), menusAtLoad(0), nextScreen(0x98), nextHow(0), unk_A4(0) {}
 
 MenuScreen::~MenuScreen() {}
@@ -399,7 +399,7 @@ void MenuScreen::updateScreen(int frames) {
                 if (!onItemChosen(selected)) {
                     break;
                 }
-                s32 kind = 0;
+                s32 how = 0;
                 if (item->changesMode) {
                     switch (item->target) {
                     case 5:
@@ -407,14 +407,14 @@ void MenuScreen::updateScreen(int frames) {
                     case 101:
                     case 102:
                     case 104:
-                        kind = 2;
+                        how = 2;
                         break;
                     default:
-                        kind = 1;
+                        how = 1;
                         break;
                     }
                 }
-                goTo(item->target, item->fade, 0, kind, 1);
+                goTo(item->target, item->fade, 0, how, 1);
                 return;
             } else {
                 onConfirmNoItem();
@@ -592,7 +592,7 @@ void MenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
 }
 
 // EVIDENCE: makes the A button (aButton, makeAButton: sprite 140, or 23/24 in modes 6/7) and, when the screen has a
-//   back target (unk_2C.unk_08), the B button (bButton, makeBButton), adding them to itemMenu_. Was func_020b952c.
+//   back target (layout.hasBack, backScreen not 152), the B button (bButton, makeBButton), adding them to itemMenu_. Was func_020b952c.
 void MenuScreen::makeABButtons(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
     RaceSetup* raceSetup_ = raceSetup;
@@ -635,9 +635,9 @@ void func_020b9448_standin(MenuItems* items, const MenuItem* item) {
 
 
 void MenuScreen::clearItems() {
-    Unk_Ptr<Menu> itemMenu = getItemMenu();
+    Unk_Ptr<Menu> itemMenu_ = getItemMenu();
     for (u32 i = 0; i < itemRows.size(); i++) {
-        itemMenu->removeNode(itemRows[i].node);
+        itemMenu_->removeNode(itemRows[i].node);
         itemRows[i].node = 0;
         itemRows[i].text = 0;
         itemRows[i].unk_08 = 0;
@@ -747,20 +747,20 @@ void cyclePalette(MenuScreen* self) {
         if (self->paletteStep >= 16) {
             self->paletteStep = 0;
         }
-        s32 paletteStep = self->paletteStep;
-        s32 b = paletteStep;
+        s32 behind = self->paletteStep;
+        s32 ahead = behind;
         for (int i = 0; i < 3; i++) {
-            if (--paletteStep < 0) {
-                paletteStep = 15;
+            if (--behind < 0) {
+                behind = 15;
             }
-            if (++b >= 16) {
-                b = 0;
+            if (++ahead >= 16) {
+                ahead = 0;
             }
         }
         u16* pal = self->screensSwapped != 0 ? (u16*)0x5000200 : (u16*)0x5000600;
-        pal[0xda / 2] = menuCycleColors[b];
+        pal[0xda / 2] = menuCycleColors[ahead];
         pal[0xdc / 2] = menuCycleColors[self->paletteStep];
-        pal[0xde / 2] = menuCycleColors[paletteStep];
+        pal[0xde / 2] = menuCycleColors[behind];
         self->paletteTimer = 0;
     }
 }
@@ -770,7 +770,7 @@ void MenuScreen::chooseItem(u32 menuItemIndex) {
         selected = menuItemIndex;
         MenuItem* e = &menuItems.begin()[menuItemIndex];
         if (e->target != 0x98 && onItemChosen(menuItemIndex)) {
-            s32 mode = 0;
+            s32 how = 0;
             if (e->changesMode != 0) {
                 switch (e->target) {
                 case 5:
@@ -778,14 +778,14 @@ void MenuScreen::chooseItem(u32 menuItemIndex) {
                 case 101:
                 case 102:
                 case 104:
-                    mode = 2;
+                    how = 2;
                     break;
                 default:
-                    mode = 1;
+                    how = 1;
                     break;
                 }
             }
-            goTo(e->target, e->fade, 0, mode, 1);
+            goTo(e->target, e->fade, 0, how, 1);
         }
     }
 }

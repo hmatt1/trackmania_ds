@@ -48,12 +48,12 @@ void editorUiSetTrackName(EditorUiView* self, char* name);
 struct FileNameEntryScreen {
     static u8 wasNameCancelled();
     static char* getName();
-    static void setAllowOldName(u8 allowOldName);
+    static void setAllowOldName(u8 allowOldName_);
     static void setName(const char* name);
 };
 struct OverwriteQueryScreen {
-    static void setEntry(s32 entryKind, s32 entry);
-    static void setConfirmOverwrite(u8 confirmOverwrite);
+    static void setEntry(s32 entryKind_, s32 entry_);
+    static void setConfirmOverwrite(u8 confirmOverwrite_);
     static s32 getChoice();
 };
 

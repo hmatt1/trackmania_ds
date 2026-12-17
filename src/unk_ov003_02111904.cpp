@@ -64,7 +64,7 @@ Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 
 void makeLinkIcon(FrontEndScreen* self);
 void frontEndCyclePalette(FrontEndScreen* self);
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -90,8 +90,8 @@ static Unk_Vec2 data_ov003_02126e70(FX32_CONST(256), 0);
 // EVIDENCE: FrontEndScreen's constructor sets linkIconPos to it. Was data_ov003_02126e78.
 static Unk_Vec2 defaultLinkIconPos(FX32_CONST(120), FX32_CONST(172));
 
-FrontEndScreen::FrontEndScreen(u32 index)
-    : GameState(index, 1), prevScreen(0x98), leaving(0), nextHow(0), nextScreen(0x98), cyclesTopBackground(0), menusAtLoad(0),
+FrontEndScreen::FrontEndScreen(u32 index_)
+    : GameState(index_, 1), prevScreen(0x98), leaving(0), nextHow(0), nextScreen(0x98), cyclesTopBackground(0), menusAtLoad(0),
       linkIconPos(defaultLinkIconPos), linkIconCell(0), linkIconInItemMenu(0), unk_2E(1), linkIconAlways(0), linkIconVisible(1), hasWaitIcon(0), waitIconVisible(0),
       waitIconTimer(0), topCycleTimer(0), topBackgroundIndex(0), paletteTimer(0), paletteStep(0) {}
 
@@ -335,30 +335,30 @@ void FrontEndScreen::cycleTopBackground() {
     }
 }
 
-// The three counts (x, y, z) after the sprites 0x85, 0x86 and 0x87 at pos.
-// REVISIT: a non-virtual function of FrontEndScreen (p is not read); its real form is not known. The casts
+// The three counts (bronze, silver, gold) after the sprites 0x85, 0x86 and 0x87 at pos.
+// REVISIT: a non-virtual function of FrontEndScreen (self is not read); its real form is not known. The casts
 // stand for whatever kept the second and third counts' x + 43 - width apart from the - 2 (written out, mwcc folds the
 // two constants; the ROM loads 0x2b000 and 0x2000 apart).
 // EVIDENCE: drawMedalCounts: the callers (challenge, difficulty, environment, statistics and profile screens) pass
 //   the profile record's getMedalCount(2..0, mode) (its medal counts, unk_5C), each drawn as "%d" after one of the
 //   sprites 0x85..0x87. Was func_ov003_02111978.
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos) {
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos) {
     char buf[4];
     UiFactory* uiFactory_ = uiFactory;
     fx32 px = pos->x;
     fx32 py = pos->y;
     menu.ptr->addNode(makeEntryNode(uiFactory_, 0x85, Unk_Vec2(px, py)));
-    formatString(buf, 4, "%d", x);
+    formatString(buf, 4, "%d", bronze);
     Unk_Ptr<TextNode> t = makeText(uiFactory_, buf, px, py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos(px - t.ptr->size.x - FX32_CONST(2), py - 0x4fff);
     menu.ptr->addNode(toNodePtr(t.ptr));
     menu.ptr->addNode(makeEntryNode(uiFactory_, 0x86, Unk_Vec2(px + FX32_CONST(43), py)));
-    formatString(buf, 4, "%d", y);
+    formatString(buf, 4, "%d", silver);
     t = makeText(uiFactory_, buf, px + FX32_CONST(43), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos((fx32)(px + FX32_CONST(43) - t.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
     menu.ptr->addNode(toNodePtr(t.ptr));
     menu.ptr->addNode(makeEntryNode(uiFactory_, 0x87, Unk_Vec2(px + FX32_CONST(86), py)));
-    formatString(buf, 4, "%d", z);
+    formatString(buf, 4, "%d", gold);
     t = makeText(uiFactory_, buf, px + FX32_CONST(86), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
     t.ptr->setPos((fx32)(px + FX32_CONST(86) - t.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
     menu.ptr->addNode(toNodePtr(t.ptr));
@@ -375,20 +375,20 @@ void frontEndCyclePalette(FrontEndScreen* self) {
         if (self->paletteStep >= 16) {
             self->paletteStep = 0;
         }
-        s32 paletteStep = self->paletteStep;
-        s32 b = paletteStep;
+        s32 behind = self->paletteStep;
+        s32 ahead = behind;
         for (int i = 0; i < 3; i++) {
-            if (--paletteStep < 0) {
-                paletteStep = 15;
+            if (--behind < 0) {
+                behind = 15;
             }
-            if (++b >= 16) {
-                b = 0;
+            if (++ahead >= 16) {
+                ahead = 0;
             }
         }
         u16* pal = (u16*)0x5000600;
-        pal[0xda / 2] = frontEndCycleColors[b];
+        pal[0xda / 2] = frontEndCycleColors[ahead];
         pal[0xdc / 2] = frontEndCycleColors[self->paletteStep];
-        pal[0xde / 2] = frontEndCycleColors[paletteStep];
+        pal[0xde / 2] = frontEndCycleColors[behind];
         self->paletteTimer = 0;
     }
 }

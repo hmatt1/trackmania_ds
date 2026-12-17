@@ -37,9 +37,9 @@ struct CheckpointTriggerPart {
     // EVIDENCE: the checkpoint trigger's testPoint calls onEnter when point i comes inside its plane square, onStay while
     //   it stays inside, onLeave when it leaves, as gaTrigger's CameraTriggerPart. Were func_020aac68, func_020aac64,
     //   func_020aac60.
-    void onLeave(int sideIndex);
-    void onStay(int sideIndex);
-    void onEnter(int sideIndex);
+    void onLeave(int playerIndex);
+    void onStay(int playerIndex);
+    void onEnter(int playerIndex);
 };
 
 #include <nitro/code32.h>
@@ -49,16 +49,16 @@ CheckpointTriggerPart::CheckpointTriggerPart(Trigger* base, const char* name, co
     armed = 1;
 }
 
-void CheckpointTriggerPart::onEnter(int sideIndex) {
+void CheckpointTriggerPart::onEnter(int playerIndex) {
     if (armed) {
         raceTrackOnCheckpoint(raceTrack, pieceIndex);
     }
     armed = 0;
 }
 
-void CheckpointTriggerPart::onStay(int sideIndex) {}
+void CheckpointTriggerPart::onStay(int playerIndex) {}
 
-void CheckpointTriggerPart::onLeave(int sideIndex) {}
+void CheckpointTriggerPart::onLeave(int playerIndex) {}
 
 void CheckpointTriggerPart::update() {}
 

@@ -45,12 +45,12 @@ struct TriggerMarker {
     // src/unk_020a7228.cpp calls.
     TriggerMarker(Trigger* trigger_, int b, int placeMatrix, NameId<GraphicsNames> id);
     virtual ~TriggerMarker();
-    void place(const MtxFx43* matrix_);
+    void place(const MtxFx43* matrix);
     u8 updateVisible();
 };
 
 extern "C" {
-void triggerMarkerSetMatrix(TriggerMarker* self, const MtxFx43* matrix_);
+void triggerMarkerSetMatrix(TriggerMarker* self, const MtxFx43* matrix);
 void triggerMarkerSetPosition(TriggerMarker* self, const VecFx32* pos);
 }
 
@@ -87,8 +87,8 @@ u8 TriggerMarker::updateVisible() {
 // REVISIT: the constructor is its one caller here and the ROM keeps the call; the pragma stands for whatever kept it
 // from being inlined (as in src/unk_0203ff90.cpp).
 #pragma auto_inline off
-void TriggerMarker::place(const MtxFx43* matrix_) {
-    MI_CpuCopyFast(matrix_, &model->matrix, sizeof(MtxFx43));
+void TriggerMarker::place(const MtxFx43* matrix) {
+    MI_CpuCopyFast(matrix, &model->matrix, sizeof(MtxFx43));
     VecFx32* rows = (VecFx32*)&model->matrix;
     Unk_ov002_0210f624_normalize(&rows[0]);
     Unk_ov002_0210f624_normalize(&rows[1]);
@@ -103,6 +103,6 @@ void triggerMarkerSetPosition(TriggerMarker* self, const VecFx32* pos) {
     t->z = pos->z;
 }
 
-void triggerMarkerSetMatrix(TriggerMarker* self, const MtxFx43* matrix_) {
-    MI_CpuCopyFast(matrix_, &self->model->matrix, sizeof(MtxFx43));
+void triggerMarkerSetMatrix(TriggerMarker* self, const MtxFx43* matrix) {
+    MI_CpuCopyFast(matrix, &self->model->matrix, sizeof(MtxFx43));
 }

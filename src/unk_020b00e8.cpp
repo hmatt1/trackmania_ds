@@ -52,7 +52,7 @@ Unk_Ptr<MenuNode> toNodePtr(TextNode* text);
 // EVIDENCE: a key of the OnScreenKeyboard: a 0x18 by 0x18 MenuNode with the key's number as its id and the text of
 //   its character. Was Unk_020b0130.
 struct KeyboardKey : MenuNode {
-    KeyboardKey(fx32 x, fx32 y, u32 id) : MenuNode(x, y, 0x18000, 0x18000, id) {
+    KeyboardKey(fx32 x, fx32 y, u32 id_) : MenuNode(x, y, 0x18000, 0x18000, id_) {
         selectSound = uiFactory->selectSound;
         moveSound = uiFactory->moveSound;
         keys = 0;
@@ -240,8 +240,8 @@ void OnScreenKeyboard::buildKeys(s32 language) {
     SoundEffectNames* sfx = soundEffectNamesGetInstance();
     s34 = &sfx->menuKeypress;
     setLanguage(language);
-    Unk_Vec2 pos(0xc000, 0x1e000);
-    pressMarker = makeEntryNode(uiFactory_, 126, pos);
+    Unk_Vec2 pos_(0xc000, 0x1e000);
+    pressMarker = makeEntryNode(uiFactory_, 126, pos_);
     pressMarker->setVisible(0);
     addChild(pressMarker);
     for (u32 i = 0; i < 41; i++) {
@@ -249,19 +249,19 @@ void OnScreenKeyboard::buildKeys(s32 language) {
         str[1] = 0;
         str[0] = layout[i];
         keyTexts[i] = makeText(uiFactory_, str, 0x8000, 0x9000, 0, 1, 1, 0xfc000);
-        Unk_Ptr<KeyboardKey> key(new KeyboardKey(pos.x, pos.y, i));
+        Unk_Ptr<KeyboardKey> key(new KeyboardKey(pos_.x, pos_.y, i));
         key->addChild(toNodePtr(keyTexts[i].ptr));
         addChild(keyNodePtr(key.ptr));
-        pos.x += 0x13000;
+        pos_.x += 0x13000;
         if (i == 9) {
-            pos.x = 0x15000;
-            pos.y += 0x14000;
+            pos_.x = 0x15000;
+            pos_.y += 0x14000;
         } else if (i == 19) {
-            pos.x = 0x1f000;
-            pos.y += 0x14000;
+            pos_.x = 0x1f000;
+            pos_.y += 0x14000;
         } else if (i == 29) {
-            pos.x = 0x15000;
-            pos.y += 0x14000;
+            pos_.x = 0x15000;
+            pos_.y += 0x14000;
         }
     }
     Unk_Ptr<MenuNode> n(makeButton(uiFactory_, 127, 0x102, 0, deleteKeyPos));

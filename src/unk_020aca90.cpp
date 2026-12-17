@@ -402,8 +402,8 @@ TextNode* makeFittedTextByName(UiSpriteTable* self, const char* name) {
 }
 
 // EVIDENCE: a TextNode in the biggest font (4, 3 or 2) whose getTextWidth fits. Was func_020acb1c.
-TextNode* makeFittedText(UiSpriteTable* self, const char* text) {
-    int w = getTextWidth(getFont(uiFactory, 4).ptr, text);
+TextNode* makeFittedText(UiSpriteTable* self, const char* text_) {
+    int w = getTextWidth(getFont(uiFactory, 4).ptr, text_);
     int font;
     if (w < 0xf8000) {
         font = 4;
@@ -411,12 +411,12 @@ TextNode* makeFittedText(UiSpriteTable* self, const char* text) {
         font = 3;
     }
     if (font == 3) {
-        int w3 = getTextWidth(getFont(uiFactory, 3).ptr, text);
+        int w3 = getTextWidth(getFont(uiFactory, 3).ptr, text_);
         if (w3 > 0xf7000) {
             font = 2;
         }
     }
-    return makeText(uiFactory, text, fittedTextPos.x, fittedTextPos.y, font, 2, 2, 0xfc000);
+    return makeText(uiFactory, text_, fittedTextPos.x, fittedTextPos.y, font, 2, 2, 0xfc000);
 }
 
 // EVIDENCE: the string table's text of that name at subtitlePos (247, 78) under a title; EditorMessageScreen passes
@@ -427,8 +427,8 @@ TextNode* makeSubtitleByName(UiSpriteTable* self, const char* name) {
 
 // EVIDENCE: as makeSubtitleByName for a string (MessageScreen's text under its title moved up to y 56,
 //   GhostSelectScreen's track name and author). Was func_020acabc.
-TextNode* makeSubtitle(UiSpriteTable* self, const char* text) {
-    return makeText(uiFactory, text, subtitlePos.x, subtitlePos.y, 1, 2, 2, 0xfc000);
+TextNode* makeSubtitle(UiSpriteTable* self, const char* text_) {
+    return makeText(uiFactory, text_, subtitlePos.x, subtitlePos.y, 1, 2, 2, 0xfc000);
 }
 
 // EVIDENCE: a new OnScreenKeyboard set to a language (setLanguage). Was func_020aca90.

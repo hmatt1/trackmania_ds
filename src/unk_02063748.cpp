@@ -236,8 +236,8 @@ void WorldSounds::update() {
 void WorldSounds::updateVolumes() {
     SoundSystemBase* snd = soundSystem;
     u32 i;
-    BOOL stop;
-    BOOL update;
+    BOOL stop_;
+    BOOL update_;
     BOOL restart;
     s32 vol;
     fx32 slope;
@@ -269,32 +269,32 @@ void WorldSounds::updateVolumes() {
                     vol -= (s32)(t * slope >> 30);
                 }
             }
-            stop = FALSE;
-            update = FALSE;
+            stop_ = FALSE;
+            update_ = FALSE;
             restart = FALSE;
             if (!sound->loop) {
                 if (distance >= max) {
-                    stop = TRUE;
+                    stop_ = TRUE;
                 } else {
-                    update = TRUE;
+                    update_ = TRUE;
                 }
             } else if (snd->isValid(sound->handle)) {
                 if (!snd->isPlaying(sound->handle) || distance >= max) {
                     restart = TRUE;
                 } else {
-                    update = TRUE;
+                    update_ = TRUE;
                 }
             } else if (distance < max) {
-                update = TRUE;
+                update_ = TRUE;
             }
-            if (stop) {
+            if (stop_) {
                 this->stop(Unk_02063748_handle(id), 0);
             } else if (restart) {
                 sound->handle = snd->stop(sound->handle, 0);
                 sound->heardVolume = 0;
                 sound->unk_2C_1 = 0;
                 playingCount--;
-            } else if (update) {
+            } else if (update_) {
                 fx32 z = pos.z;
                 fx32 x = pos.x;
                 if (z < 0) {

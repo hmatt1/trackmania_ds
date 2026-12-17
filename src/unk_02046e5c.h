@@ -58,7 +58,7 @@ struct Visual2dSpriteContextFast {
     void* getCell();  // the cell (NNSG2dCellData) of the element's cell index
     void getCellChars(u8** chr, u32* size);
     void freeVram();
-    void stampCell(const fx32* position, u16* screen, u8* chars_);
+    void stampCell(const fx32* position, u16* screen_, u8* chars_);
     void drawSprite();  // ITCM
     u8 unk_00[0x38];
     s32 vramOffset;  // See src/unk_02081fd0.cpp (-1: the ITCM frame code does not call freeVram for it). Was unk_38.

@@ -36,7 +36,7 @@ struct ShopBlockListScreen : ShopListScreen {
     fx32 unk_130;
     fx32 unk_134;  // NOTE: cleared by enter (src/unk_020cf7e8.cpp), nothing reads it (session 20261217-143041 f13311)
 
-    ShopBlockListScreen(u32 index);
+    ShopBlockListScreen(u32 index_);
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~ShopBlockListScreen() {}
     virtual void enter(int prevState);

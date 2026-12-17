@@ -21,8 +21,8 @@ extern "C" Unk_Ptr<MenuNode> toNodePtr(TextNode* text) {
 // as in the ROM; read directly it is slotted with the declared locals.
 static inline fx32 Unk_0208f1e8_height(const Unk_Ptr<Font>& font) { return font->lineHeight; }
 
-ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compact, fx32 unused)
-    : MenuNode(x, y, width, 0x20000, id), choice(0), leftPressed(0), arrowHeld(0), wasSelected(0), disabledPalette(1) {
+ChoiceNode::ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id_, u32 count, bool compact, fx32 unused)
+    : MenuNode(x, y, width, 0x20000, id_), choice(0), leftPressed(0), arrowHeld(0), wasSelected(0), disabledPalette(1) {
     choices.reserve(count);
     int leftKind;
     int rightKind;

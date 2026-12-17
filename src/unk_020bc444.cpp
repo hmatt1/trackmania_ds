@@ -349,7 +349,7 @@ BOOL isRaceLocked(Progression* self, s32 difficulty, s32 challenge, s32 environm
 
 #pragma auto_inline reset
 
-// EVIDENCE: getBlockShopEntry: the entry (environment a, index b) with owned refreshed from ShopLocks. Was func_020bce94.
+// EVIDENCE: getBlockShopEntry: the entry (environment, blockIndex) with owned refreshed from ShopLocks. Was func_020bce94.
 BlockShopEntry* getBlockShopEntry(Progression* self, s32 environment, s32 blockIndex) {
     BlockShopEntry** block = &self->blocks[environment][blockIndex];
     (*block)->owned = Unk_020bc444_flags()->getBlockLock(environment, blockIndex) == 0 ? 1 : 0;
@@ -358,13 +358,13 @@ BlockShopEntry* getBlockShopEntry(Progression* self, s32 environment, s32 blockI
 
 // EVIDENCE: isBlockLocked: the ShopLocks flag of the block with that pieceId; the editor's caller calls it locked
 //   (src/unk_ov002_02101cd0.cpp); 0 with the blocks cheat. Was func_020bce30.
-u8 isBlockLocked(Progression* self, s32 blockIndex, u32 id) {
+u8 isBlockLocked(Progression* self, s32 environment, u32 pieceId) {
     if (self->cheats & 4) {
         return 0;
     }
-    for (u32 i = 0; i < self->blockCounts[blockIndex]; i++) {
-        if (id == self->blocks[blockIndex][i]->pieceId) {
-            return Unk_020bc444_flags()->getBlockLock(blockIndex, i);
+    for (u32 i = 0; i < self->blockCounts[environment]; i++) {
+        if (pieceId == self->blocks[environment][i]->pieceId) {
+            return Unk_020bc444_flags()->getBlockLock(environment, i);
         }
     }
     return 0;

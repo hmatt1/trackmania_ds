@@ -33,7 +33,7 @@ struct Animation : FileResource<AnimNames> {
     virtual void onFirstUser();
     virtual void onLastUser();
     virtual void onLoaded();
-    virtual BOOL load(const char* name);
+    virtual BOOL load(const char* name_);
     virtual void freeFileData();
 };
 
@@ -67,13 +67,13 @@ RefPtr<Resource<AnimNames> > AnimTable::create(const NameId<AnimNames>& name, BO
     return p.ptr;
 }
 
-BOOL Animation::load(const char* name) {
+BOOL Animation::load(const char* name_) {
     char path[304];
     // REVISIT: through a pointer only so that strcpy stays a call (with the literal it is expanded inline), as in
     // src/unk_02046e5c.cpp's vf31 and src/unk_02054d08.cpp; the original may have had the directory elsewhere.
     const char* const dir = "graphics/";
     strcpy(path, dir);
-    strcat(path, name);
+    strcat(path, name_);
     strcat(path, ".nsbca");
     FileStream* f = fileSystem->open(path, 1);
     if (f->isOpen()) {

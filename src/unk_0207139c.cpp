@@ -61,7 +61,7 @@ MapScreen::~MapScreen() {
     freeFileData();
 }
 
-BOOL MapScreen::load(const char* name) {
+BOOL MapScreen::load(const char* name_) {
     char path[304];
     // REVISIT: through pointers only so that strcpy stays a call (with the literal it is expanded inline), as in
     // src/unk_02070d3c.cpp; the original may have had the directories elsewhere.
@@ -69,12 +69,12 @@ BOOL MapScreen::load(const char* name) {
     strcpy(path, dir);
     strcat(path, textTableGetLanguageCode(textTable));
     strcat(path, "/");
-    strcat(path, name);
+    strcat(path, name_);
     strcat(path, ".nsc");
     if (!fileSystem->exists(path)) {
         const char* const common = "graphics/2dmaps/common/";
         strcpy(path, common);
-        strcat(path, name);
+        strcat(path, name_);
         strcat(path, ".nsc");
     }
     FileStream* stream = fileSystem->open(path, 1);

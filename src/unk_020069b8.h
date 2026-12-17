@@ -74,7 +74,7 @@ struct NameTableStorage {
 
     NameTableStorage() : count(0), maxCount(0), nextId(0) {}
     NameTableEntry* getElem(int index) { return &entries[slotOfId[index]]; }
-    void reserve(u32 count);
+    void reserve(u32 count_);
 
     // NameTable<T>::remove's and add's work (inlined into them).
     void remove(int id) {
@@ -123,11 +123,11 @@ struct NameTableStorage {
 
 // ARM code in the ROM (0x0203f460, in src/unk_0203df5c.cpp's object).
 #include <nitro/code32.h>
-inline void NameTableStorage::reserve(u32 count) {
-    slotOfId.reserve(count);
-    freeIds.reserve(count);
-    idOfSlot.reserve(count);
-    entries.reserve(count);
+inline void NameTableStorage::reserve(u32 count_) {
+    slotOfId.reserve(count_);
+    freeIds.reserve(count_);
+    idOfSlot.reserve(count_);
+    entries.reserve(count_);
 }
 #include <nitro/codereset.h>
 

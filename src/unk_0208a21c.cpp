@@ -56,7 +56,7 @@ TextTable::TextTable() {
 
 // EVIDENCE: loadTokens: reads "%s/tokens.dat" ("strings/Main"): the parts' counts and sizes, the names and their
 //   hash lists; sets the region. Was func_0208a7c0.
-void TextTable::loadTokens(int region) {
+void TextTable::loadTokens(int region_) {
     u16 n;
     u16 counts[0x100];
     char path[128];
@@ -90,7 +90,7 @@ void TextTable::loadTokens(int region) {
             idx++;
         }
     }
-    this->region = region;
+    this->region = region_;
 }
 
 extern "C" {

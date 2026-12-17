@@ -48,8 +48,8 @@ extern BackgroundFader* backgroundFader;
 
 void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
 const char* raceSetupGetEnvironmentName(RaceSetup* self, s32 environment);
-void profileSetCarSkin(Profile* self, u32 carSkinIndex, s32 skin);
-s32 profileGetCarSkin(Profile* self, u32 carSkinIndex);
+void profileSetCarSkin(Profile* self, u32 environment, s32 skin);
+s32 profileGetCarSkin(Profile* self, u32 environment);
 u8 isSkinLocked(Progression* self, s32 car, s32 skin);
 TextNode* makeFittedTextByName(UiSpriteTable* self, const char* name);
 MenuNode* makeAButton(UiSpriteTable* self, u32 kind);
@@ -203,9 +203,9 @@ void VehicleSelectScreen::enter(int prevState) {
     showBackground(backgroundFader, &backgroundFader->screens[1],
                         NameId<MapNames>("FrontEnd/screen/VehicleSelectTopBG"), 6);
     UiSpriteTable* uiSpriteTable_ = uiSpriteTable;
-    RefPtr<Layer> layer = application->getLayer(0);
-    buttonMenu = new Menu(layer, 0);
-    titleMenu = new Menu(layer, 1);
+    RefPtr<Layer> layer_ = application->getLayer(0);
+    buttonMenu = new Menu(layer_, 0);
+    titleMenu = new Menu(layer_, 1);
     Unk_Ptr<TextNode> title = makeFittedTextByName(uiSpriteTable, "VehicleEditorMenuTitle");
     title->setPos(0xf7000, 0x34000);
     titleMenu->addNode(toNodePtr(title.ptr));

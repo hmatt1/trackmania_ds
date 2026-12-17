@@ -8,13 +8,13 @@
 // in a register and its frame is smaller than the ROM's.
 #define Unk_fx(w) ((s32)(0.5 + (double)((w) << 12)))
 
-Font::Font(const Unk_H& cellsName_, const Unk_H& paletteName_, u32 lineHeight_, fx32 space, bool upper, const u8* widths,
-                           const u8* cells)
+Font::Font(const Unk_H& cellsName_, const Unk_H& paletteName_, u32 lineHeight_, fx32 space, bool upper, const u8* widths_,
+                           const u8* cells_)
     : cellsName(cellsName_), paletteName(paletteName_), lineHeight(lineHeight_) {
     for (u32 i = 0; i < 0x100; i++) {
-        this->widths[i] = widths[i] + 1;
+        this->widths[i] = widths_[i] + 1;
     }
-    memcpy(this->cells, cells, 0x100);
+    memcpy(this->cells, cells_, 0x100);
     this->widths[' '] = space >> 12;
     if (upper) {
         for (int i = 'a'; i <= 'z'; i++) {

@@ -55,7 +55,7 @@ void messageScreenShowTitle(int showTitle);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known. It draws
 // the three counts at the place given.
-void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 x, u32 y, u32 z, Unk_Vec2* pos);
+void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 silver, u32 gold, Unk_Vec2* pos);
 }
 
 // ---- the unit ----
@@ -74,7 +74,7 @@ static const char* Unk_ov003_021037c0_title(MenuState* self);
 struct DifficultySelectScreen : FrontEndMenuScreen {
     u8 insaneOffered;  // EVIDENCE: makeItems adds "DifficultyInsaneButton" while it is set; RaceDifficultySelectScreen's constructor sets it. Was unk_E8.
 
-    DifficultySelectScreen(u32 index) : FrontEndMenuScreen(index), insaneOffered(0) {}
+    DifficultySelectScreen(u32 index_) : FrontEndMenuScreen(index_), insaneOffered(0) {}
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~DifficultySelectScreen() {}
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
@@ -82,7 +82,7 @@ struct DifficultySelectScreen : FrontEndMenuScreen {
     virtual void chooseItem(int menuItemIndex);
     virtual void onConfirmNoItem();
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
     virtual u32 itemScreen() = 0;
     virtual u32 backScreen() = 0;
     virtual void showLockedMessage(u32 text, int level);
@@ -101,7 +101,7 @@ static inline const char* Unk_ov003_021037c0_text(const char* name) {
     return textTableGetText(textTable_, textTableFindId(textTable_, name));
 }
 
-void DifficultySelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+void DifficultySelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     addDifficultyItem(items, 0, "DifficultyPracticeButton");
     addDifficultyItem(items, 1, "DifficultyEasyButton");
     addDifficultyItem(items, 2, "DifficultyMediumButton");
@@ -110,13 +110,13 @@ void DifficultySelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIte
     if (insaneOffered != 0) {
         addDifficultyItem(items, 5, "DifficultyInsaneButton");
     }
-    layout->shownCount = 6;
-    layout->backScreen = backScreen();
-    layout->hasBack = 1;
-    layout->backFade = 0;
-    layout->firstY = FX32_CONST(7);
-    layout->itemStep = FX32_CONST(26);
-    layout->wraps = 1;
+    layout_->shownCount = 6;
+    layout_->backScreen = backScreen();
+    layout_->hasBack = 1;
+    layout_->backFade = 0;
+    layout_->firstY = FX32_CONST(7);
+    layout_->itemStep = FX32_CONST(26);
+    layout_->wraps = 1;
 }
 
 // EVIDENCE: adds the button of one difficulty ("DifficultyPracticeButton" ...): to 0x95 when the progression locks

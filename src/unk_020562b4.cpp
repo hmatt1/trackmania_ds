@@ -28,7 +28,7 @@ struct ScriptFile : FileResource<ScriptNames> {
     virtual void onFirstUser();
     virtual void onLastUser();
     virtual void onLoaded();
-    virtual BOOL load(const char* name);
+    virtual BOOL load(const char* name_);
     virtual void freeFileData();
 };
 
@@ -57,14 +57,14 @@ RefPtr<Resource<ScriptNames> > ScriptTable::create(const NameId<ScriptNames>& na
     return p.ptr;
 }
 
-BOOL ScriptFile::load(const char* name) {
+BOOL ScriptFile::load(const char* name_) {
     char path[256];
-    int n = snprintf(path, sizeof(path), "scripts/%s.lua", name);
+    int n = snprintf(path, sizeof(path), "scripts/%s.lua", name_);
     if (!fileSystem->exists(path)) {
         path[n] = 'c';
         path[n + 1] = 0;
         if (!fileSystem->exists(path)) {
-            n = snprintf(path, sizeof(path), "scenes/%s.dcs", name);
+            n = snprintf(path, sizeof(path), "scenes/%s.dcs", name_);
             if (!fileSystem->exists(path)) {
                 path[n] = 'c';
                 path[n + 1] = 0;

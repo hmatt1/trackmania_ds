@@ -42,7 +42,7 @@ struct HudTimer {
     void update(s32 frames);
     void setShown(u8 show);
     void removeSprites();
-    void createSprites(const Unk_Vec2& pos, int screen, int b, u8 dashes_, int resetTime_, u8 smallFont);
+    void createSprites(const Unk_Vec2& pos, int screen, int unused, u8 dashes_, int resetTime_, u8 smallFont);
 };
 
 // The HUD's parts (src/unk_020b1454.h, with the counter above).
@@ -394,7 +394,7 @@ void raceHudUpdateBest(RaceHud* self);
 void raceHudOnFinish(RaceHud* self);
 void raceHudShowSplitHotSeat(RaceHud* self, u32 sel);
 void raceHudShowSplitGhost(RaceHud* self, u32 sel);
-void raceHudOnCheckpoint(RaceHud* self, u32 sel);
+void raceHudOnCheckpoint(RaceHud* self, u32 checkpointNumber);
 void raceHudRestart(RaceHud* self, u8 withCountdown);
 void raceHudLoadPalette(RaceHud* self);
 }
@@ -439,17 +439,17 @@ void raceHudRestart(RaceHud* self, u8 withCountdown) {
     hudTimerStart(&self->raceClock);
 }
 
-// REVISIT (both mode tests here and in 0x0211d078): `!(m != 5 && m != 4)` gives the ROM's two compares; `m == 5 || m == 4`
+// REVISIT (both mode tests here and in 0x0211d078): `!(mode != 5 && mode != 4)` gives the ROM's two compares; `mode == 5 || mode == 4`
 // gives a range test.
 // EVIDENCE: raceTrackOnCheckpoint calls it with the checkpoint's number; shows the split times by game mode
 //   (ghost in 1/3, hot seat in 4/5, the clock alone in 2). Was func_ov002_0211d328.
-void raceHudOnCheckpoint(RaceHud* self, u32 sel) {
+void raceHudOnCheckpoint(RaceHud* self, u32 checkpointNumber) {
     RaceSetup* raceSetup_ = raceSetup;
     if (raceSetup_->mode == 1 || raceSetup_->mode == 3) {
-        raceHudShowSplitGhost(self, sel);
+        raceHudShowSplitGhost(self, checkpointNumber);
     }
     if (!(raceSetup_->mode != 5 && raceSetup_->mode != 4)) {
-        raceHudShowSplitHotSeat(self, sel);
+        raceHudShowSplitHotSeat(self, checkpointNumber);
     }
     if (raceSetup_->mode == 2) {
         self->splitTime.setTime(self->raceClock.time);
@@ -1120,9 +1120,9 @@ void raceHudSetupTargets(RaceHud* self) {
     s32 bronze, silver;
     ProfileProgress* rec;
     s32 mode;
-    Progression* tracks;
+    Progression* progression_;
     s32 env;
-    tracks = progression;
+    progression_ = progression;
     rec = (ProfileProgress*)sv->tables[sv->profile * 3 + 2].table;
     track = setup->trackNumber;
     mode = setup->mode;
@@ -1132,7 +1132,7 @@ void raceHudSetupTargets(RaceHud* self) {
         self->retriesPanel.reset();
         self->retriesPanel.setBest(rec->getPlatformBestRetries(mode, diff, track));
         s32 gold, silver, bronze;
-        getPlatformMedalTargets(tracks, &gold, &silver, &bronze, mode, diff, track);
+        getPlatformMedalTargets(progression_, &gold, &silver, &bronze, mode, diff, track);
         self->retriesPanel.setTarget(gold);
         return;
     }
@@ -1144,7 +1144,7 @@ void raceHudSetupTargets(RaceHud* self) {
             self->targetPanel.bestTime.setDashes(1);
         }
         s32 gold, silver, bronze;
-        getPuzzleMedalTargets(tracks, &gold, &silver, &bronze, mode, diff, track);
+        getPuzzleMedalTargets(progression_, &gold, &silver, &bronze, mode, diff, track);
         s32 target = gold;
         if (self->ghostChoice == 2) {
             target = silver;
@@ -1351,10 +1351,10 @@ void getTrackName(char* buf, u32 size) {
     }
     // REVISIT: declared in this order for the ROM's registers.
     TextTable* textTable_ = textTable;
-    s32 n = raceSetup_->trackNumber;
-    s32 track = raceSetup_->difficulty;
+    s32 trackNumber = raceSetup_->trackNumber;
+    s32 difficulty = raceSetup_->difficulty;
     const char* text = textTableGetText(textTable_, textTableFindId(textTable_, name));
-    formatString(buf, size, "%s%c%d", text, (s8)track + 'A', n + 1);
+    formatString(buf, size, "%s%c%d", text, (s8)difficulty + 'A', trackNumber + 1);
 }
 
 // EVIDENCE: sets backing's showCountdown; NetworkPanel (src/unk_020c6010.cpp) calls it with 1 when it shows its

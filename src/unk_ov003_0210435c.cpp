@@ -72,7 +72,7 @@ struct LanguageSelectScreen : FrontEndScreen {
     // REVISIT: a slot of this class's own (FrontEndScreen has 15); what it is is not known.
     virtual BOOL vf15() { return FALSE; }
 
-    BOOL applyLanguage(int language);
+    BOOL applyLanguage(int language_);
     void showLanguage();
     s32 currentLanguageIndex();
 };
@@ -155,19 +155,19 @@ void LanguageSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
 
 void LanguageSelectScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    Unk_Ptr<Menu> itemMenu = getItemMenu();
+    Unk_Ptr<Menu> itemMenu_ = getItemMenu();
     if (padDisabledFrames != 0 && --padDisabledFrames == 0) {
-        itemMenu->setPadEnabled(1);
+        itemMenu_->setPadEnabled(1);
     }
     s32 old = language;
-    s32 id = Unk_ov003_0210435c_id(itemMenu.ptr);
+    s32 id = Unk_ov003_0210435c_id(itemMenu_.ptr);
     if (id >= 0 && id < 5) {
         language = id;
     }
     if (language != old) {
         showLanguage();
     }
-    switch (itemMenu->update()) {
+    switch (itemMenu_->update()) {
     case 1000:
         applyLanguage(language);
         goTo(prevScreen, 2, textTable->language != textTable->loadedLanguage, 0, 1);
@@ -215,9 +215,9 @@ const char* LanguageSelectScreen::bottomScreenBackground() {
 // Sets the language for the screen's index language (the texts' and the current profile's).
 // EVIDENCE: maps the screen's index to a language and sets it (textTableSetLanguage); key 1000 calls it. Was
 //   func_021043cc.
-BOOL LanguageSelectScreen::applyLanguage(int language) {
+BOOL LanguageSelectScreen::applyLanguage(int language_) {
     s32 lang;
-    switch (language) {
+    switch (language_) {
     case 0:
         if (application->getRegion() == 1) {
             lang = 1;

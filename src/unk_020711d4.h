@@ -32,7 +32,7 @@ struct MapPalette : FileResource<MapNames> {
     virtual void onFirstUser();
     virtual void onLastUser();
     virtual void onLoaded();
-    virtual BOOL load(const char* name);
+    virtual BOOL load(const char* name_);
     virtual void freeFileData();
     BOOL loadFromMemory(u32 data);
     inline BOOL func_init();

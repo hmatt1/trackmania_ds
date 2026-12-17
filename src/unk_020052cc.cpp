@@ -170,7 +170,7 @@ void hudTimerSetCountUp(void* self);
 void hudTimerReset(void* self);
 void playerManagerStartAll(PlayerManager* self);
 void playerManagerResetAll(PlayerManager* self);
-void localPlayerPassCheckpoint(PlayerView* self, int idx, int checkpoint);
+void localPlayerPassCheckpoint(PlayerView* self, int pieceIndex, int checkpointNumber);
 TrackPiece* raceTrackGetStart(RaceTrack* self);
 void raceTrackMakeFinishLines(RaceTrack* self);
 void raceTrackMakeCheckpoints(RaceTrack* self);
@@ -269,27 +269,27 @@ void RaceState::enter(int prevState) {
 
 void RaceState::restart(BOOL toStart) {
     RaceTrack* track = raceTrack;
-    PlayerManager* p0bb4 = playerManager;
+    PlayerManager* playerManager_ = playerManager;
     track->state = this;
-    RaceSetup* pffc58 = raceSetup;
+    RaceSetup* raceSetup_ = raceSetup;
     if (finished) {
         toStart = TRUE;
     }
     if (!toStart && checkpointsPassed == 0) {
         toStart = TRUE;
     }
-    if (pffc58->mode != 2 && pffc58->mode != 4 && pffc58->mode != 5) {
+    if (raceSetup_->mode != 2 && raceSetup_->mode != 4 && raceSetup_->mode != 5) {
         RaceHud* hud = raceHud;
         if (toStart) {
-            playerManagerResetAll(p0bb4);
+            playerManagerResetAll(playerManager_);
             countdownRunning = track->replayMode == 0;
             countdownStep = -1;
             raceHudRestart(hud, countdownRunning);
         } else {
-            playerManagerStartAll(p0bb4);
+            playerManagerStartAll(playerManager_);
         }
     }
-    if (pffc58->mode != 6 && pffc58->mode != 7) {
+    if (raceSetup_->mode != 6 && raceSetup_->mode != 7) {
         cameraManagerSetSwitchEnabled(cameraManager, 1);
         void* camera = cameraManager;
         cameraManagerSwitchTo(camera, cameraManagerGetChosenKind(camera), 1);
@@ -312,16 +312,16 @@ void RaceState::restart(BOOL toStart) {
         }
         if (track->replayMode == 2) {
             countdownRunning = 0;
-            playerManagerGetLocalPlayer(p0bb4)->reset();
-            playerManagerStartAll(p0bb4);
+            playerManagerGetLocalPlayer(playerManager_)->reset();
+            playerManagerStartAll(playerManager_);
         } else {
-            playerManagerGetLocalPlayer(p0bb4)->reset();
+            playerManagerGetLocalPlayer(playerManager_)->reset();
         }
     } else {
         raceTrackSetCurrentPiece(track, respawnCheckpoint, 0, 0);
         trackSceneSetStartPoint(trackScene, &respawnPosition, &respawnDirection);
-        playerManagerGetLocalPlayer(p0bb4)->reset();
-        playerManagerStartAll(p0bb4);
+        playerManagerGetLocalPlayer(playerManager_)->reset();
+        playerManagerStartAll(playerManager_);
     }
     if (track->replayMode == 0) {
         carRumbleApplyOption(Unk_020a79ac_getInstance());
@@ -331,17 +331,17 @@ void RaceState::restart(BOOL toStart) {
 
 void RaceState::update(int frames) {
     RaceTrack* raceTrack_ = raceTrack;
-    Input* pe54c0 = inputDevice;
+    Input* inputDevice_ = inputDevice;
     if (finished) {
         return;
     }
     if (!raceTrack_->pauseAllowed) {
         return;
     }
-    if (pe54c0->isHeld(0x100)) {
+    if (inputDevice_->isHeld(0x100)) {
         return;
     }
-    if (!pe54c0->isPressed(8)) {
+    if (!inputDevice_->isPressed(8)) {
         return;
     }
     if (raceTrack_->replayMode == 0) {
@@ -355,7 +355,8 @@ void RaceState::update(int frames) {
 // (f15157), the next (f15230) stops at "cp0", armed again by the restart. 20261217-132307
 // (DesertF2, a checkpoint missed): at f13321 it looked up "cp0" and "cp1" (two triggerListFind calls), stopped at cp1
 // (still armed: the missed one) and returned with no lap counted (no raceTrackOnCheckpoint, no raceHudOnFinish).
-void RaceState::onFinishLine(int arg) {
+// The argument is not read (the only caller, finishLinePartOnEnter through raceTrackOnFinishLine, passes 1).
+void RaceState::onFinishLine(int unused) {
     TrackPiece* elem = raceTrackGetStart(raceTrack);
     if (elem != 0 && !trackPieceIsMultilap(elem)) {
         if (checkpointsPassed == raceTrack->checkpointCount) {
@@ -395,8 +396,8 @@ void RaceState::onFinishLine(int arg) {
         finished = 1;
         raceHudOnFinish(raceHud);
     } else {
-        RaceTrack* p598b = raceTrack;
-        raceTrackOnCheckpoint(p598b, raceTrackIndexOf(p598b, elem));
+        RaceTrack* track = raceTrack;
+        raceTrackOnCheckpoint(track, raceTrackIndexOf(track, elem));
     }
     for (u32 i = 0; i < raceTrack_->checkpointCount - 1; i++) {
         char buf[20];
@@ -409,15 +410,15 @@ void RaceState::onFinishLine(int arg) {
     }
 }
 
-void RaceState::onCheckpoint(int index, int checkpoint) {
+void RaceState::onCheckpoint(int pieceIndex, int checkpointNumber) {
     RaceTrack* raceTrack_ = raceTrack;
     u32 unk;
-    TrackPiece* elem = raceTrack_->pieces[index];
+    TrackPiece* elem = raceTrack_->pieces[pieceIndex];
     unk = elem->id & 0xff;
     TrackPieceInfoView* entry = getPiece(trackPieceCatalog, unk);
     checkpointsPassed++;
     if (raceSetup->environment != 0 || (unk != 0x81 && unk != 0x80)) {
-        respawnCheckpoint = index;
+        respawnCheckpoint = pieceIndex;
         const VecFx32* src = &elem->position;
         respawnPosition.x = src->x;
         respawnPosition.y = src->y;
@@ -450,7 +451,7 @@ void RaceState::onCheckpoint(int index, int checkpoint) {
         respawnPosition.z += vAdd.z;
     }
     if (raceTrack_->replayMode == 0) {
-        localPlayerPassCheckpoint(playerManagerGetLocalPlayer(playerManager), index, checkpoint);
+        localPlayerPassCheckpoint(playerManagerGetLocalPlayer(playerManager), pieceIndex, checkpointNumber);
     }
 }
 

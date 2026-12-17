@@ -129,9 +129,9 @@ struct RaceStateView {
     virtual void vf5();
     virtual void vf6();
     virtual void vf7();
-    virtual void restart(BOOL a);
-    virtual void onFinishLine(s32 a);
-    virtual void onCheckpoint(s32 a, u8 b);
+    virtual void restart(BOOL toStart);
+    virtual void onFinishLine(s32 unused);
+    virtual void onCheckpoint(s32 pieceIndex, u8 checkpointNumber);
     virtual BOOL canRestart();
     u8 unk_04[0x40 - 0x04];
     u32 checkpointsPassed;  // See src/unk_02006588.h (RaceState). Was unk_40.
@@ -258,9 +258,9 @@ struct CheckpointTriggerPart {
     void setPosition(const VecFx32* position);
     void reset(const MtxFx43* m);
     void update();
-    void onLeave(int sideIndex);
-    void onStay(int sideIndex);
-    void onEnter(int sideIndex);
+    void onLeave(int playerIndex);
+    void onStay(int playerIndex);
+    void onEnter(int playerIndex);
 };
 
 // The part of a finish line; its functions are overlay 2's 0x0212679c..0x021267d0 (src/unk_ov002_0212437c.cpp,
@@ -321,7 +321,7 @@ void trackLoaderUnpack(void* p, TrackInfo* rec, void* data, u16 size, std::vecto
 void trackSceneSetStartModel(TrackSceneView* self, Visual3dView* startModel);
 void trackSceneUpdate(TrackSceneView* p);
 void playerManagerResetAll(PlayerManagerView* self);
-CameraControllerView* cameraManagerGetCamera(CameraManagerView* self, s32 cameraIndex);
+CameraControllerView* cameraManagerGetCamera(CameraManagerView* self, s32 kind);
 s32 cameraManagerGetChosenKind(CameraManagerView* self);
 void cameraManagerSetChosenKind(CameraManagerView* self, s32 kind);
 void cameraManagerSwitchTo(CameraManagerView* self, s32 kind, s32 reset);
@@ -329,7 +329,7 @@ void cameraManagerUpdate(CameraManagerView* self, void* target, VecFx32* vel, s3
 MtxFx43* getPlayerCarMatrix(PlayerView* self);
 void carAudioReset(CarAudio* self);
 void raceHudReset(RaceHudView* self);
-void raceHudOnCheckpoint(RaceHudView* self, u8 sel);
+void raceHudOnCheckpoint(RaceHudView* self, u8 checkpointNumber);
 void raceHudRestart(RaceHudView* self, BOOL withCountdown);
 }
 
@@ -370,7 +370,7 @@ struct CheckpointTrigger_T : Trigger {
     TriggerPlane plane;  // EVIDENCE: the plane testPoint checks the players' points against (crossedInside), reset from the trigger's matrix. Was unk_80.
     CheckpointTriggerPart part;  // EVIDENCE: the CheckpointTriggerPart testPoint reports enter/stay/leave to (raceTrackMakeCheckpoints sets its pieceIndex). Was unk_F4.
 
-    CheckpointTrigger_T(const char* name, const MtxFx43* matrix) : Trigger(name, matrix), plane(matrix), part(this, name, matrix) {}
+    CheckpointTrigger_T(const char* name_, const MtxFx43* matrix_) : Trigger(name_, matrix_), plane(matrix_), part(this, name_, matrix_) {}
     virtual ~CheckpointTrigger_T() {}
     virtual void setPosition(const VecFx32* position) {
         Trigger::setPosition(position);
@@ -382,24 +382,24 @@ struct CheckpointTrigger_T : Trigger {
         part.setMatrix(matrix_);
     }
     virtual void vf4(fx32 scale) { plane.func_020a68d0(); }
-    virtual void resetPoint(int sideIndex, const VecFx32* point) {
-        plane.recordSide(sideIndex, point);
-        insideMask &= ~(1 << sideIndex);
+    virtual void resetPoint(int playerIndex, const VecFx32* point) {
+        plane.recordSide(playerIndex, point);
+        insideMask &= ~(1 << playerIndex);
     }
-    virtual void testPoint(int sideIndex, const VecFx32* point) {
+    virtual void testPoint(int playerIndex, const VecFx32* point) {
         if (enabled) {
-            s32 bit = 1 << sideIndex;
+            s32 bit = 1 << playerIndex;
             u8 b = 0;
-            if (plane.crossedInside(point, sideIndex, &b)) {
+            if (plane.crossedInside(point, playerIndex, &b)) {
                 if (!(insideMask & bit)) {
-                    part.onEnter(sideIndex);
+                    part.onEnter(playerIndex);
                     insideMask |= bit;
                 } else {
-                    part.onStay(sideIndex);
+                    part.onStay(playerIndex);
                 }
             } else if (insideMask & bit) {
                 insideMask &= ~bit;
-                part.onLeave(sideIndex);
+                part.onLeave(playerIndex);
             }
         } else {
             insideMask = 0;
@@ -439,8 +439,8 @@ struct FinishLineTrigger_T : Trigger {
     TriggerPlane plane;  // EVIDENCE: as CheckpointTrigger's. Was unk_80.
     FinishLineTriggerPart part;  // EVIDENCE: the finish line's part (finishLinePartInit/OnEnter/...). Was unk_F4.
 
-    FinishLineTrigger_T(const char* name, const MtxFx43* plane_) : Trigger(name, plane_), plane(plane_) {
-        finishLinePartInit(&part, this, name, plane_);
+    FinishLineTrigger_T(const char* name_, const MtxFx43* plane_) : Trigger(name_, plane_), plane(plane_) {
+        finishLinePartInit(&part, this, name_, plane_);
     }
     virtual ~FinishLineTrigger_T() {}
     virtual void setPosition(const VecFx32* position) {
@@ -453,24 +453,24 @@ struct FinishLineTrigger_T : Trigger {
         finishLinePartSetMatrix(&part, matrix_);
     }
     virtual void vf4(fx32 scale) { plane.func_020a68d0(); }
-    virtual void resetPoint(int sideIndex, const VecFx32* point) {
-        plane.recordSide(sideIndex, point);
-        insideMask &= ~(1 << sideIndex);
+    virtual void resetPoint(int playerIndex, const VecFx32* point) {
+        plane.recordSide(playerIndex, point);
+        insideMask &= ~(1 << playerIndex);
     }
-    virtual void testPoint(int sideIndex, const VecFx32* point) {
+    virtual void testPoint(int playerIndex, const VecFx32* point) {
         if (enabled) {
-            s32 bit = 1 << sideIndex;
+            s32 bit = 1 << playerIndex;
             u8 b = 0;
-            if (plane.crossedInside(point, sideIndex, &b)) {
+            if (plane.crossedInside(point, playerIndex, &b)) {
                 if (!(insideMask & bit)) {
-                    finishLinePartOnEnter(&part, sideIndex);
+                    finishLinePartOnEnter(&part, playerIndex);
                     insideMask |= bit;
                 } else {
-                    finishLinePartOnStay(&part, sideIndex);
+                    finishLinePartOnStay(&part, playerIndex);
                 }
             } else if (insideMask & bit) {
                 insideMask &= ~bit;
-                finishLinePartOnLeave(&part, sideIndex);
+                finishLinePartOnLeave(&part, playerIndex);
             }
         } else {
             insideMask = 0;
@@ -590,7 +590,7 @@ void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir);
 TrackPiece* raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, s32* c0, s32* cell);
 BOOL raceTrackSetCurrentPieceAt(RaceTrack* self, VecFx32* pos);
 BOOL raceTrackIsPieceNear(RaceTrack* self, s32* cell, TrackPiece* piece);
-void raceTrackOnFinishLine(RaceTrack* self, s32 a);
+void raceTrackOnFinishLine(RaceTrack* self, s32 unused);
 void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex);
 void raceTrackResetWithHud(RaceTrack* self);
 void raceTrackSetFollowedPlayer(RaceTrack* self, s32 followedPlayer);
@@ -927,24 +927,24 @@ void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex) {
         return;
     }
     self->lastCheckpointPiece = pieceIndex;
-    u8 n = self->pieces[pieceIndex]->checkpointNumber;
+    u8 checkpointNumber = self->pieces[pieceIndex]->checkpointNumber;
     if (self->state != 0) {
-        self->state->onCheckpoint(pieceIndex, n);
+        self->state->onCheckpoint(pieceIndex, checkpointNumber);
     }
-    raceHudOnCheckpoint(raceHud, n);
+    raceHudOnCheckpoint(raceHud, checkpointNumber);
 }
 
 // The finish line was crossed (src/unk_ov002_0212437c.cpp).
 // EVIDENCE: the finish line's part (finishLinePartOnEnter) calls it; it calls the race state's onFinishLine. Was
-//   func_ov002_02115b14.
-void raceTrackOnFinishLine(RaceTrack* self, s32 a) {
+//   func_ov002_02115b14. Its argument (always 1) is passed on; no onFinishLine reads it.
+void raceTrackOnFinishLine(RaceTrack* self, s32 unused) {
     if (self->replayMode == 1) {
         return;
     }
     if (self->state == 0) {
         return;
     }
-    self->state->onFinishLine(a);
+    self->state->onFinishLine(unused);
 }
 
 // Whether a piece with piece's index is within one cell of cell.

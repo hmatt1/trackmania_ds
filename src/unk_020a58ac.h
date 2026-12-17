@@ -515,7 +515,7 @@ struct CarPhysics {
     // updateContacts, applySuspension, updateWheels.
     void updateSurface();
     void applyAirControl();
-    void castCornerSegment(int corner, const FxVec3& to, const FxVec3& from);
+    void castCornerSegment(int corner, const FxVec3& roofPoint, const FxVec3& cornerPoint);
     u8 setWheelContact(CarWheel* wheel, const std::vector<CollisionHit>& hits);
     void castWheelRay(CarWheel* wheel, std::vector<CollisionHit>* hits);
     void updateContacts();

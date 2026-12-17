@@ -100,7 +100,7 @@ struct VehicleConfig {
     void getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* rear, fx32* frontRadius,
                    fx32* rearRadius);
     void updateCars();
-    BOOL getSurfaceParams(int surfaceParamIndex, SurfaceParams* out);
+    BOOL getSurfaceParams(int surface, SurfaceParams* out);
 };
 
 // EVIDENCE: the one VehicleConfig (src/unk_02091efc.cpp news it once and deletes it); every caller of
@@ -319,12 +319,12 @@ CarPhysics* VehicleConfig::createCar(const Unk_020069b8& id) {
 //   name); callers: overlay 2's ghost and network players. Was func_020a8700.
 void VehicleConfig::getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* rear,
                               fx32* frontRadius, fx32* rearRadius) {
-    const CarParams* carParams = getCarParams(name);
-    if (carParams != &defaultCarParams) {
-        *front = carParams->frontWheel;
-        *rear = carParams->rearWheel;
-        *frontRadius = carParams->frontRadius;
-        *rearRadius = carParams->rearRadius;
+    const CarParams* carParams_ = getCarParams(name);
+    if (carParams_ != &defaultCarParams) {
+        *front = carParams_->frontWheel;
+        *rear = carParams_->rearWheel;
+        *frontRadius = carParams_->frontRadius;
+        *rearRadius = carParams_->rearRadius;
     }
 }
 
@@ -342,12 +342,12 @@ void VehicleConfig::updateCars() {
 }
 #include <nitro/codereset.h>
 
-// EVIDENCE: copies surfaceParams[surfaceParamIndex] out, returns whether the script had that surface; used by the car code
+// EVIDENCE: copies surfaceParams[surface] out, returns whether the script had that surface; used by the car code
 //   (src/unk_020a58ac.cpp) to scale its friction/steer numbers. Was func_020a863c.
-BOOL VehicleConfig::getSurfaceParams(int surfaceParamIndex, SurfaceParams* out) {
-    if (surfaceParamIndex == -1) {
+BOOL VehicleConfig::getSurfaceParams(int surface, SurfaceParams* out) {
+    if (surface == -1) {
         return FALSE;
     }
-    *out = surfaceParams[surfaceParamIndex];
+    *out = surfaceParams[surface];
     return out->loaded;
 }

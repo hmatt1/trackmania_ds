@@ -29,7 +29,7 @@ struct Trigger {
     u8 cameraTrigger : 1;
     u8 unk_7E_4 : 1;
 
-    Trigger(const char* name, const MtxFx43* matrix_);
+    Trigger(const char* name_, const MtxFx43* matrix_);
     virtual ~Trigger();
     // EVIDENCE: writes v into the matrix's position row (matrix.m[3]); the derived classes pass it on to their plane
     //   and part. Was vf2.
@@ -41,10 +41,10 @@ struct Trigger {
     // EVIDENCE: triggerListResetPoint calls it for every trigger with a player's index and position when the player
     //   is loaded, placed at the start or reset (Player::load/placeAtStart/reset); the derived classes give the point
     //   to their plane and clear the player's bit in insideMask. Was vf5.
-    virtual void resetPoint(int sideIndex, const VecFx32* point) = 0;
+    virtual void resetPoint(int playerIndex, const VecFx32* point) = 0;
     // EVIDENCE: triggerListUpdate calls it every frame with the local player's index and car position; the derived
     //   classes test the point against their plane and call their part's onEnter/onStay/onLeave. Was vf6.
-    virtual void testPoint(int sideIndex, const VecFx32* point) = 0;
+    virtual void testPoint(int playerIndex, const VecFx32* point) = 0;
     // EVIDENCE: triggerListUpdate calls it every frame for every trigger, after testPoint. Was vf7.
     virtual void update() = 0;
     // EVIDENCE: puts back the saved matrix (savedMatrix) and the flags (enabled = 1); triggerListReset (race restart) calls

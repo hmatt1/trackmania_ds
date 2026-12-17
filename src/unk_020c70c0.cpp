@@ -65,8 +65,8 @@ static u8 s_pad_020c70c0_2[16];
 // EVIDENCE: SavedTrackScreen::makeMenus's dateText. Was data_020ffd58.
 static Unk_Vec2 savedTrackDateTextPos(0xf7000, 0xaf000);
 
-SavedTrackScreen::SavedTrackScreen(u32 index)
-    : MenuScreen(index), hasBlankSlot(0), sortOrder(0), envFilter(0), chosenEntry(-1), chosenKind(2), blankSlotState(0x74), itemState(0x77),
+SavedTrackScreen::SavedTrackScreen(u32 index_)
+    : MenuScreen(index_), hasBlankSlot(0), sortOrder(0), envFilter(0), chosenEntry(-1), chosenKind(2), blankSlotState(0x74), itemState(0x77),
       unk_D0(0x98), cancelled(0), filterEnabled(1) {
     setCellPalettes = 0;
     fadeInAllPlanes = 1;
@@ -328,14 +328,14 @@ void SavedTrackScreen::addEntry(MenuItems* items, int kind, int slotIndex) {
     }
 }
 
-void SavedTrackScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
-    layout->shownCount = 3;
-    layout->firstY = 0x2b000;
-    layout->itemStep = 0x23000;
-    layout->wraps = 0;
-    layout->backScreen = 0x56;
-    layout->backFade = 2;
-    layout->hasBack = 1;
+void SavedTrackScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
+    layout_->shownCount = 3;
+    layout_->firstY = 0x2b000;
+    layout_->itemStep = 0x23000;
+    layout_->wraps = 0;
+    layout_->backScreen = 0x56;
+    layout_->backFade = 2;
+    layout_->hasBack = 1;
     if (hasBlankSlot != 0) {
         items->push_back(MenuItem("CustomDataBlankSlot", blankSlotState, 2, 0));
     }

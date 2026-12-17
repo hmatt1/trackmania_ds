@@ -101,7 +101,7 @@ void SavedTracks::getInfo(int slot, TrackInfo* out) {
     out->copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, slot)]);
 }
 
-// EVIDENCE: reads track a's data (readCopy); when the first copy fails its check (3) the second is read and kept for
+// EVIDENCE: reads the track of slot repairSlot_ (readCopy); when the first copy fails its check (3) the second is read and kept for
 //   repairCopy, and when both fail the slot is freed. Was func_020d18e8.
 u8* SavedTracks::readTrack(int repairSlot_, u16* size, s32* error) {
     needsRepair = 0;

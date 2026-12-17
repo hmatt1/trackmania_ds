@@ -41,7 +41,7 @@ struct MainMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ConceptTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
 };
 
 #include <nitro/codereset.h>
@@ -63,16 +63,16 @@ void MainMenuScreen::updateScreen(int frames) {
     FrontEndMenuScreen::updateScreen(frames);
 }
 
-void MainMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+void MainMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     items->push_back(FrontEndMenuItem("SoloButton", 0x5c, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("EditorButton", 0x67, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("NetworkButton", 0x34, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ShopButton", 0x78, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("ProfileButton", 0x87, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("OptionsButton", 6, 0, 0, 0, 0));
-    layout->shownCount = 6;
-    layout->firstY = FX32_CONST(7);
-    layout->itemStep = FX32_CONST(26);
+    layout_->shownCount = 6;
+    layout_->firstY = FX32_CONST(7);
+    layout_->itemStep = FX32_CONST(26);
 }
 
 BOOL MainMenuScreen::onItemChosen(int itemIndex) {

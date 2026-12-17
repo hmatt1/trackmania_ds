@@ -33,7 +33,7 @@ MenuNode* makeBButton(UiSpriteTable* self, u32 kind);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> toNodePtr(MenuNode* text);
 void profileSetShowOpponentNames(Profile* self, u8 showOpponentNames);
-void profileSetCamera(Profile* self, u32 cameraIndex, s32 kind);
+void profileSetCamera(Profile* self, u32 environment, s32 cameraChoice);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
 void frontEndCyclePalette(FrontEndScreen* self);

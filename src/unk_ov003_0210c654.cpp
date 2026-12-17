@@ -39,7 +39,7 @@ struct StatisticsMenuScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
 };
 
 StatisticsMenuScreen::StatisticsMenuScreen() : FrontEndMenuScreen(0x88) {}
@@ -49,18 +49,18 @@ void StatisticsMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "StatisticsMenuTitle"));
 }
 
-void StatisticsMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+void StatisticsMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     items->push_back(FrontEndMenuItem("StatisticsRaceButton", 0x89, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("StatisticsPlatformButton", 0x8a, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("StatisticsPuzzleButton", 0x8b, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("StatisticsMultiplayerButton", 0x8c, 0, 0, 0, 0));
-    layout->backScreen = 0x87;
-    layout->hasBack = 1;
-    layout->backFade = 0;
-    layout->shownCount = 4;
-    layout->firstY = FX32_CONST(7);
-    layout->itemStep = FX32_CONST(26);
-    layout->wraps = 1;
+    layout_->backScreen = 0x87;
+    layout_->hasBack = 1;
+    layout_->backFade = 0;
+    layout_->shownCount = 4;
+    layout_->firstY = FX32_CONST(7);
+    layout_->itemStep = FX32_CONST(26);
+    layout_->wraps = 1;
 }
 
 #include <nitro/code32.h>

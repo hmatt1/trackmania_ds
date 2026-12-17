@@ -177,9 +177,9 @@ void TrimeshShape::setMatrix(MtxFx43* matrix_) {
     }
 }
 
-void TrimeshShape::transform(u32 matrix, u32 keep) {
+void TrimeshShape::transform(u32 matrix_, u32 keep) {
     if (unk_40) {
-        unk_40->transform(matrix, keep);
+        unk_40->transform(matrix_, keep);
     }
 }
 

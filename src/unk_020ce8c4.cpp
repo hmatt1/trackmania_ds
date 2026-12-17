@@ -62,14 +62,14 @@ struct EditorMessageScreen : MenuScreen {
     virtual void update(int frames);
     virtual void leave(int nextState);
     virtual BOOL onBack();
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout) {}
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_) {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
     virtual void updateScreen(int frames);
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
 
     static void setLine1ByName(const char* name);
-    static void setLine1Shown(u8 hasLine1);
-    static void setNextScreen(s32 nextScreen, u8 fadeToNext);
+    static void setLine1Shown(u8 hasLine1_);
+    static void setNextScreen(s32 nextScreen_, u8 fadeToNext_);
 };
 
 #include <nitro/codereset.h>
@@ -116,8 +116,8 @@ void EditorMessageScreen::update(int frames) {
 
 void EditorMessageScreen::updateScreen(int frames) {
     getTitleMenu().ptr->update();
-    Unk_Ptr<Menu> itemMenu = getItemMenu();
-    s32 r = itemMenu->update();
+    Unk_Ptr<Menu> itemMenu_ = getItemMenu();
+    s32 r = itemMenu_->update();
     if (r == 1000) {
         s32 next = nextScreen;
         if (next == 0x98) {
@@ -153,15 +153,15 @@ void EditorMessageScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
 }
 
 // EVIDENCE: sets the state A goes to and the fade (src/unk_ov002_02101cd0.cpp: 113, 86). Was func_020ce974.
-void EditorMessageScreen::setNextScreen(s32 nextScreen, u8 fadeToNext) {
+void EditorMessageScreen::setNextScreen(s32 nextScreen_, u8 fadeToNext_) {
     EditorMessageScreen* p = func_020ced38_get();
-    p->nextScreen = nextScreen;
-    p->fadeToNext = fadeToNext;
+    p->nextScreen = nextScreen_;
+    p->fadeToNext = fadeToNext_;
 }
 
 // EVIDENCE: shows or hides line1. Was func_020ce958.
-void EditorMessageScreen::setLine1Shown(u8 hasLine1) {
-    func_020ced38_get()->hasLine1 = hasLine1;
+void EditorMessageScreen::setLine1Shown(u8 hasLine1_) {
+    func_020ced38_get()->hasLine1 = hasLine1_;
 }
 
 // EVIDENCE: copies the text of a text name ("CustomDataNoTracksMsg") into line1. Was func_020ce91c.

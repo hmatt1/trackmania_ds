@@ -28,11 +28,11 @@ void CameraTriggerPart::setMode(s32 kind) {
     mode = kind;
 }
 
-void CameraTriggerPart::onEnter(int sideIndex) {}
+void CameraTriggerPart::onEnter(int playerIndex) {}
 
-void CameraTriggerPart::onStay(int sideIndex) {}
+void CameraTriggerPart::onStay(int playerIndex) {}
 
-void CameraTriggerPart::onLeave(int sideIndex) {}
+void CameraTriggerPart::onLeave(int playerIndex) {}
 
 void CameraTriggerPart::update() {}
 

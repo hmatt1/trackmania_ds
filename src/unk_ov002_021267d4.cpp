@@ -403,8 +403,8 @@ struct TrackPieceInfo {
     fx32 triggerScaleX;  // EVIDENCE: number 12 (2.0 by default): scales the trigger matrix's row 0. Was unk_44.
     fx32 triggerScaleY;  // EVIDENCE: number 13 (1.5 by default): scales the trigger matrix's row 1. Was unk_48.
 
-    TrackPieceInfo(u8 id_, s32 shapeId_, u8 u8_, u8 u9_, char* name1_, char* name2_)
-        : id(id_), shapeId(shapeId_), cost(u8_), envCost(u9_),
+    TrackPieceInfo(u8 id_, s32 shapeId_, u8 cost_, u8 envCost_, char* name1_, char* name2_)
+        : id(id_), shapeId(shapeId_), cost(cost_), envCost(envCost_),
           groundOffsetX(0), groundOffsetY(0), groundOffsetZ(0),
           raisedOffsetX(0), raisedOffsetY(0), raisedOffsetZ(0),
           directionX(0), directionY(0), directionZ(-0xFFF),

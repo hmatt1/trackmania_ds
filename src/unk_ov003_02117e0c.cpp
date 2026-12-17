@@ -41,24 +41,24 @@ struct DeleteDataMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/DeleteGameDataTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
 };
 
 #include <nitro/codereset.h>
 
 DeleteDataMenuScreen::DeleteDataMenuScreen() : FrontEndMenuScreen(0xc) {}
 
-void DeleteDataMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+void DeleteDataMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     items->push_back(FrontEndMenuItem("DeleteCustomButton", 0xd, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("DeleteAllButton", 0xd, 0, 0, 0, 0));
-    layout->backScreen = 6;
-    layout->hasBack = 1;
-    layout->backFade = 0;
-    layout->itemRightX = FX32_CONST(247);
-    layout->shownCount = 3;
-    layout->firstY = FX32_CONST(7);
-    layout->itemStep = FX32_CONST(26);
-    layout->wraps = 1;
+    layout_->backScreen = 6;
+    layout_->hasBack = 1;
+    layout_->backFade = 0;
+    layout_->itemRightX = FX32_CONST(247);
+    layout_->shownCount = 3;
+    layout_->firstY = FX32_CONST(7);
+    layout_->itemStep = FX32_CONST(26);
+    layout_->wraps = 1;
 }
 
 void DeleteDataMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {

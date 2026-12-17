@@ -88,7 +88,7 @@ struct SavedTrackScreen : MenuScreen {
     RefPtr<Layer> savedLayer1;  // EVIDENCE: application->getLayer(1), as savedLayer0. Was unk_F8.
     SavedTrackName entryNames[60];  // EVIDENCE: the saved tracks' names the items show (SavedTrackScreen::addEntry copies them). Was unk_FC.
 
-    SavedTrackScreen(u32 index);
+    SavedTrackScreen(u32 index_);
     virtual ~SavedTrackScreen() {}
     virtual void enter(int prevState);
     virtual void leave(int nextState);
@@ -99,7 +99,7 @@ struct SavedTrackScreen : MenuScreen {
         return 1;
     }
     virtual void onOtherResult(s32 result);
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
     virtual void onItemsMade();
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }

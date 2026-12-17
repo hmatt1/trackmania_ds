@@ -48,19 +48,19 @@ ShapePairTest shapePairTests[4][4];
 // the ROM's order: their destructor copies (0x0205f4ac..) come sphere then plane, after the interface's, and the
 // thunks (0x020604a8..) likewise. With out-of-class destructors they came after the interface's in the other order.
 struct SpherePrimitive : SphereShape {
-    SpherePrimitive(fx32 radius, u32 mask) : SphereShape(radius, mask) {}
+    SpherePrimitive(fx32 radius_, u32 mask_) : SphereShape(radius_, mask_) {}
     virtual ~SpherePrimitive() {}
     static void operator delete(void* p, size_t size) { poolFree(&spherePrimitivePool, p, size, size); }
 };
 
 struct Plane3dPrimitive : PlaneShape {
-    Plane3dPrimitive(const VecFx32* normal, fx32 offset, u32 mask, s32 surface) : PlaneShape(normal, offset, mask, surface) {}
+    Plane3dPrimitive(const VecFx32* normal_, fx32 offset_, u32 mask_, s32 surface_) : PlaneShape(normal_, offset_, mask_, surface_) {}
     virtual ~Plane3dPrimitive() {}
     static void operator delete(void* p, size_t size) { poolFree(&plane3dPrimitivePool, p, size, size); }
 };
 
 struct Box3dPrimitive : BoxShape {
-    Box3dPrimitive(const VecFx32* half, u32 mask) : BoxShape(half, mask) {}
+    Box3dPrimitive(const VecFx32* half, u32 mask_) : BoxShape(half, mask_) {}
     virtual ~Box3dPrimitive();
     virtual BOOL intersectSegment(const CollisionSegment* seg, CollisionHit* hit);
 };

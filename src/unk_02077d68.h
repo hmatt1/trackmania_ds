@@ -38,7 +38,7 @@ void charAreaClear(CharArea* self);
 void charAreaFlushReleases(CharArea* self);
 void charAreaRelease(CharArea* self, u16 slot, BOOL later);
 u16 charAreaAdd(CharArea* self, MapCharacters* owner, u16 charIndex);
-void charAreaInit(CharArea* self, int engine, void* vram, u32 size, u32 slot, int first);
+void charAreaInit(CharArea* self, int engine, void* vram, u32 size, u32 slotSize, int firstFree);
 void charAreaFree(CharArea* self);
 }
 

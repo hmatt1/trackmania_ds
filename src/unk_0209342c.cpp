@@ -51,7 +51,7 @@ struct ModeSwitchState : GameState {
     ModeSwitchState();
     virtual void enter(int prevState);
     virtual void update(int frames);
-    virtual void leave(int nextState);
+    virtual void leave(int nextState_);
     // REVISIT: inline only for the order of its copies (D1, D0 at the start of the object, as in the ROM).
     virtual ~ModeSwitchState() {}
 };
@@ -80,4 +80,4 @@ void ModeSwitchState::update(int frames) {
     fromMode = toMode;
 }
 
-void ModeSwitchState::leave(int nextState) {}
+void ModeSwitchState::leave(int nextState_) {}

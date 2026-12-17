@@ -185,7 +185,7 @@ struct TrackPiece {
     u8 fixed;  // See src/unk_ov002_02106a20.cpp. Was unk_9F.
     u8 unk_A0[0xc0 - 0xa0];
 
-    TrackPiece(u32 id, VecFx32* pos, int rot);
+    TrackPiece(u32 id_, VecFx32* pos, int rot);
     TrackPiece(const TrackPiece& other);
     ~TrackPiece();
 };
@@ -678,11 +678,11 @@ struct TrackEditor : RaceState {
     virtual ~TrackEditor();
     virtual void enter(int prevState);
     virtual void update(int frames);
-    virtual void leave(int nextState);
+    virtual void leave(int nextState_);
     virtual void unload(u32 flags);
     virtual void restart(BOOL toStart);
-    virtual void onFinishLine(int arg);
-    virtual void onCheckpoint(int index, int checkpoint);
+    virtual void onFinishLine(int unused);
+    virtual void onCheckpoint(int pieceIndex, int checkpointNumber);
     virtual BOOL canRestart();
 
     void handleInput(u32 frames);
@@ -706,7 +706,7 @@ struct TrackEditor : RaceState {
     void syncRaceTrack();
     void quit();
     void openLoadScreen(int arg);
-    void fadeToState(s32 next, BOOL hideTop_, BOOL hideBottom_);
+    void fadeToState(s32 next_, BOOL hideTop_, BOOL hideBottom_);
     void saveTrack(s32 slot, BOOL showSaveScreen);
     void loadTrack(s32 slot);
     void setZoom(fx32 zoom_, int withZoomLimit);
@@ -1051,11 +1051,11 @@ void TrackEditor::enter(int prevState) {
     for (int i = 0; i < 1; i++) {
         idx = setup->environment;
     }
-    s32 savedCamera = Unk_0209d25c_recValue(idx);
+    s32 savedCamera_ = Unk_0209d25c_recValue(idx);
     testDriveCamera = 2;
-    if (savedCamera == 0) {
+    if (savedCamera_ == 0) {
         testDriveCamera = 1;
-    } else if (savedCamera == 1) {
+    } else if (savedCamera_ == 1) {
         testDriveCamera = 3;
     }
     gridOverlay = new EditorGridOverlay(this);
@@ -1141,7 +1141,7 @@ void TrackEditor::enter(int prevState) {
     Unk_0209d25c_toCamera(0);
 }
 
-void TrackEditor::leave(int nextState) {
+void TrackEditor::leave(int nextState_) {
 }
 
 void TrackEditor::unload(u32 flags) {
@@ -1186,15 +1186,15 @@ void TrackEditor::restart(BOOL toStart) {
     testDrive->restart(toStart);
 }
 
-void TrackEditor::onCheckpoint(int index, int checkpoint) {
+void TrackEditor::onCheckpoint(int pieceIndex, int checkpointNumber) {
     if (isPuzzle || testDrive->fullRun) {
-        testDrive->onCheckpoint(index, checkpoint);
+        testDrive->onCheckpoint(pieceIndex, checkpointNumber);
     }
 }
 
-void TrackEditor::onFinishLine(int arg) {
+void TrackEditor::onFinishLine(int unused) {
     if (isPuzzle || testDrive->fullRun) {
-        testDrive->onFinishLine(arg);
+        testDrive->onFinishLine(unused);
     }
 }
 
@@ -2394,12 +2394,12 @@ void TrackEditor::openLoadScreen(int arg) {
 
 // EVIDENCE: fades the screens (hideTop_ top, hideBottom_ bottom) and switches to next once faded (fading, nextState; update). Was
 //   func_02098e98.
-void TrackEditor::fadeToState(s32 next, BOOL hideTop_, BOOL hideBottom_) {
+void TrackEditor::fadeToState(s32 next_, BOOL hideTop_, BOOL hideBottom_) {
     hideTop = hideTop_;
     hideBottom = hideBottom_;
     brightnessFadeToWhite(brightnessFade, hideBottom_ ? 0x3f : 0, hideTop_ ? 0x3f : 0, 246);
     fading = 1;
-    nextState = next;
+    nextState = next_;
 }
 
 // EVIDENCE: saves the grid into slot: TrackInfo dated, author from the profile, trackLoaderPack, SavedTracks::storeTrack;

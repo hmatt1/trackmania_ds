@@ -216,10 +216,10 @@ void MenuNode::addSprite(const NodeSprite& sprite) {
 // Puts the sprites of this node and the nodes below on the layer.
 // EVIDENCE: makes the sprites (createNodeSpriteVisual), places them and adds them to the layer (addVisual), then
 //   the children's. Was func_0208d99c.
-void MenuNode::addToLayer(RefPtr<Layer> layer, s32 screen_, u8 spansScreens_) {
-    s32 depth = this->depth;
+void MenuNode::addToLayer(RefPtr<Layer> layer_, s32 screen_, u8 spansScreens_) {
+    s32 depth_ = this->depth;
     for (MenuNode* parent_ = parent; parent_ != 0; parent_ = parent_->parent) {
-        depth += parent_->depth;
+        depth_ += parent_->depth;
     }
     fx32 x = absX;
     fx32 y = absY;
@@ -229,16 +229,16 @@ void MenuNode::addToLayer(RefPtr<Layer> layer, s32 screen_, u8 spansScreens_) {
             g->sprite->paletteOffset = paletteOffset;
         }
         RefPtr<Visual2dSprite> sprite = g->sprite;
-        sprite->depth = depth - g->depth;
+        sprite->depth = depth_ - g->depth;
         Unk_setPos(sprite, x + g->offset.x, y + g->offset.y);
         sprite->screen = screen_;
-        layer->addVisual(sprite);
+        layer_->addVisual(sprite);
         if (sprite->cell != 0xff) {
             sprite->visible = visible;
         }
     }
     for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
-        (*it)->addToLayer(layer, screen_, spansScreens_);
+        (*it)->addToLayer(layer_, screen_, spansScreens_);
     }
     switch (state) {
     case 0:
@@ -252,23 +252,23 @@ void MenuNode::addToLayer(RefPtr<Layer> layer, s32 screen_, u8 spansScreens_) {
         break;
     }
     spansScreens = spansScreens_;
-    this->layer = layer;
+    this->layer = layer_;
     screen = screen_;
     pressState = 0;
 }
 
 // Takes the sprites of this node and the nodes below off the layer.
 // EVIDENCE: takes the sprites of the node and its children off the layer (removeVisual). Was func_0208d81c.
-void MenuNode::removeFromLayer(RefPtr<Layer> layer) {
+void MenuNode::removeFromLayer(RefPtr<Layer> layer_) {
     for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
         RefPtr<Visual2dSprite> sprite = g->sprite;
         if (sprite != 0) {
-            layer->removeVisual(sprite);
+            layer_->removeVisual(sprite);
             g->sprite = 0;
         }
     }
     for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
-        (*it)->removeFromLayer(layer);
+        (*it)->removeFromLayer(layer_);
     }
     state = 0;
     spansScreens = 0;
@@ -333,9 +333,9 @@ s32 MenuNode::update() {
                     pressState = 2;
                 }
             }
-            u32 keys = this->keys;
-            for (u32 bit = 1; keys != 0; bit <<= 1) {
-                if ((keys & bit) != 0) {
+            u32 keys_ = this->keys;
+            for (u32 bit = 1; keys_ != 0; bit <<= 1) {
+                if ((keys_ & bit) != 0) {
                     if (in->isPressed(bit)) {
                         activate();
                         result = id;
@@ -343,7 +343,7 @@ s32 MenuNode::update() {
                         pressedKey = bit;
                         break;
                     }
-                    keys &= ~bit;
+                    keys_ &= ~bit;
                 }
             }
             break;
@@ -585,13 +585,13 @@ void MenuNode::setPaletteOffset(u8 paletteOffset_) {
 }
 
 // EVIDENCE: sets state 1 on the node of the id below (true when found). Was func_0208c328.
-bool MenuNode::selectById(u32 id) {
-    if (this->id == id) {
+bool MenuNode::selectById(u32 id_) {
+    if (this->id == id_) {
         setState(1);
         return true;
     }
     for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); ++it) {
-        if ((*it)->selectById(id)) {
+        if ((*it)->selectById(id_)) {
             return true;
         }
     }
@@ -628,13 +628,13 @@ Unk_Ptr<MenuNode> MenuNode::getSelected() {
 }
 
 // EVIDENCE: returns the node of the id below, or none. Was func_0208c0fc.
-Unk_Ptr<MenuNode> MenuNode::findById(u32 id) {
-    if (this->id == id) {
+Unk_Ptr<MenuNode> MenuNode::findById(u32 id_) {
+    if (this->id == id_) {
         return this;
     }
     Unk_Ptr<MenuNode> found;
     for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
-        found = (*it)->findById(id);
+        found = (*it)->findById(id_);
         if (found.ptr != 0) {
             break;
         }

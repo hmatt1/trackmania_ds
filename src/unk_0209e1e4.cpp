@@ -101,8 +101,8 @@ void CarRecording::pause() {
     running = 0;
 }
 
-void CarRecording::begin(s32 mode, u8* buf, u32 size) {
-    this->mode = mode;
+void CarRecording::begin(s32 mode_, u8* buf, u32 size) {
+    this->mode = mode_;
     unk_0C = 0;
     frame = unk_0C;
     steering = 0;

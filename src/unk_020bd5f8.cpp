@@ -48,7 +48,7 @@ struct YesNoQueryScreen : MenuScreen {
     virtual ~YesNoQueryScreen() {}
     virtual void enter(int prevState);
     virtual BOOL onItemChosen(u32 itemIndex);
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_);
     virtual const char* topScreenBackground();
     virtual const char* topScreenPalette();
     virtual const char* bottomScreenBackground();
@@ -106,7 +106,7 @@ void YesNoQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMen
     }
 }
 
-void YesNoQueryScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
+void YesNoQueryScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
     s32 yes = yesState;
     if (yes == 152) {
         yes = prevScreen;
@@ -117,12 +117,12 @@ void YesNoQueryScreen::makeItems(MenuItems* items, MenuItemLayout* layout) {
     }
     items->push_back(MenuItem("YesButtonText", yes, yesFadesWhite != 0 ? 2 : 0, 0));
     items->push_back(MenuItem("NoButtonText", no, noFadesWhite != 0 ? 2 : 0, 0));
-    layout->backScreen = no;
-    layout->backFade = noFadesWhite != 0 ? 2 : 0;
-    layout->hasBack = 1;
-    layout->shownCount = 2;
-    layout->firstY = FX32_CONST(85);
-    layout->itemStep = FX32_CONST(26);
+    layout_->backScreen = no;
+    layout_->backFade = noFadesWhite != 0 ? 2 : 0;
+    layout_->hasBack = 1;
+    layout_->shownCount = 2;
+    layout_->firstY = FX32_CONST(85);
+    layout_->itemStep = FX32_CONST(26);
 }
 
 BOOL YesNoQueryScreen::onItemChosen(u32 itemIndex) {

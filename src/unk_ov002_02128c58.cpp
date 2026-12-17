@@ -44,7 +44,7 @@ struct TrackPiece {
     u8 rotation;  // See src/unk_ov002_02106a20.cpp. Was unk_9C.
     u8 unk_9D[0xc0 - 0x9d];
 
-    TrackPiece(u32 id, VecFx32* pos, int rot);
+    TrackPiece(u32 id_, VecFx32* pos, int rot);
 };
 
 // EVIDENCE: a view of TrackPiece (src/unk_ov002_02106a20.cpp): id at 0, the collision model's name at 0x20 and

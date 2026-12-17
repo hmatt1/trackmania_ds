@@ -102,14 +102,14 @@ void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8
     RefPtr<Layer> layer = application->getLayer(0);
     fx32 x = pos.x;
     fx32 y = pos.y;
-    H palette(splitTimePaletteName);
+    H palette_(splitTimePaletteName);
     H cell(splitTimeCellName);
     for (int i = 0; i < 9; i++) {
         RefPtr<Visual2dSprite> sprite = new (spritePool) Visual2dSprite();
         sprites[i] = sprite;
         sprite->setCellsName(cell);
         sprite->setCharsName(cell);
-        sprite->setPaletteName(palette);
+        sprite->setPaletteName(palette_);
         sprite->setPos(x, y);
         sprite->screen = flag;
         if (i == 3 || i == 6) {

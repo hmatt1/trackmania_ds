@@ -46,7 +46,7 @@ void menuStateSetEnvironment(MenuState* self, s32 environment);
 //   rallyScreen vf29: the screens "EnvironmentStadiumButton", "EnvironmentDesertButton" and
 //   "EnvironmentRallyButton" lead to (0x84/0x7e/0x81, 0x85/0x7f/0x82, 0x86/0x80/0x83).
 struct ShopEnvironmentSelectScreen : FrontEndMenuScreen {
-    ShopEnvironmentSelectScreen(u32 index) : FrontEndMenuScreen(index) {}
+    ShopEnvironmentSelectScreen(u32 index_) : FrontEndMenuScreen(index_) {}
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~ShopEnvironmentSelectScreen() {}
     virtual void enter(int prevState);
@@ -54,7 +54,7 @@ struct ShopEnvironmentSelectScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EnvironmentTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
     // the screens the three environments lead to
     virtual u32 stadiumScreen() = 0;
     virtual u32 desertScreen() = 0;
@@ -82,17 +82,17 @@ void ShopEnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Me
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "RaceEnviromentSelectMenuTitle"));
 }
 
-void ShopEnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+void ShopEnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     items->push_back(FrontEndMenuItem("EnvironmentStadiumButton", stadiumScreen(), 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("EnvironmentDesertButton", desertScreen(), 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("EnvironmentRallyButton", rallyScreen(), 2, 0, 0, 0));
-    layout->backScreen = 0x78;
-    layout->hasBack = 1;
-    layout->backFade = 0;
-    layout->shownCount = 3;
-    layout->firstY = FX32_CONST(7);
-    layout->itemStep = FX32_CONST(26);
-    layout->wraps = 1;
+    layout_->backScreen = 0x78;
+    layout_->hasBack = 1;
+    layout_->backFade = 0;
+    layout_->shownCount = 3;
+    layout_->firstY = FX32_CONST(7);
+    layout_->itemStep = FX32_CONST(26);
+    layout_->wraps = 1;
 }
 
 // EVIDENCE: ShopTracksEnvironmentScreen: screen 0x7d (the shop menu's "ShopTracksButton"): its items lead to the

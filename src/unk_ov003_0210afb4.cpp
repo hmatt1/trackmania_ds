@@ -62,7 +62,7 @@ void Unk_freeVector(std::vector<T>& v) {
     std::vector<T>().swap(v);
 }
 
-ScrollingTextScreen::ScrollingTextScreen(u32 index) : FrontEndScreen(index), unk_58(0), scrollY(0), prevDisplayMode(-1) {}
+ScrollingTextScreen::ScrollingTextScreen(u32 index_) : FrontEndScreen(index_), unk_58(0), scrollY(0), prevDisplayMode(-1) {}
 
 void ScrollingTextScreen::enter(int prevState) {
     BackgroundFader* backgroundFader_ = backgroundFader;

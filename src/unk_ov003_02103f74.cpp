@@ -61,7 +61,7 @@ struct SoloMenuScreen : FrontEndMenuScreen {
     virtual void chooseItem(int menuItemIndex);
     virtual void onConfirmNoItem();
     virtual BOOL onItemChosen(int itemIndex);
-    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
 };
 
 #include <nitro/codereset.h>
@@ -73,7 +73,7 @@ void SoloMenuScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "SoloMenuTitle"));
 }
 
-void SoloMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout) {
+void SoloMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_) {
     // REVISIT: i and used declared first, for their registers and stack places.
     s32 i;
     BOOL used;
@@ -96,13 +96,13 @@ void SoloMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout*
     items->push_back(FrontEndMenuItem("PuzzleButton", puzzle, 0, 0, 0, 0));
     items->push_back(FrontEndMenuItem("QuickRaceButton", 0x5b, 2, 0, 0, 0));
     items->push_back(FrontEndMenuItem("CustomRaceButton", custom, 0, 0, 0, 0));
-    layout->backScreen = 5;
-    layout->hasBack = 1;
-    layout->backFade = 0;
-    layout->shownCount = 5;
-    layout->firstY = FX32_CONST(7);
-    layout->itemStep = FX32_CONST(26);
-    layout->wraps = 1;
+    layout_->backScreen = 5;
+    layout_->hasBack = 1;
+    layout_->backFade = 0;
+    layout_->shownCount = 5;
+    layout_->firstY = FX32_CONST(7);
+    layout_->itemStep = FX32_CONST(26);
+    layout_->wraps = 1;
 }
 
 void SoloMenuScreen::chooseItem(int menuItemIndex) {

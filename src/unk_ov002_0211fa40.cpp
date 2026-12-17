@@ -198,7 +198,7 @@ PlayerView* playerManagerGetLocalPlayer(PlayerManager* self) {
     return self->players[self->localPlayerIndex];
 }
 
-// EVIDENCE: ghosts[ghostIndex]; the result screens read ghosts 0..2's recordings as the gold, silver and bronze times. Was
+// EVIDENCE: ghosts[ghostIndex]; the result screens read ghosts 0..2's recordings as the bronze, silver and gold times (RaceResultScreen::getRaceMedal, getGhostFinishTimes). Was
 //   func_ov002_02120068.
 PlayerView* playerManagerGetGhost(PlayerManager* self, u32 ghostIndex) {
     return self->ghosts[ghostIndex];

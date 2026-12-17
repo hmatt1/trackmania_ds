@@ -51,7 +51,7 @@ static inline void Unk_ov003_0210e594_setLight(GraphicsManagerBase* self, int li
     self->setLight(lightID, dir, &color);
 }
 
-CarViewerScreen::CarViewerScreen(u32 index) : GameState(index, 1) {
+CarViewerScreen::CarViewerScreen(u32 index_) : GameState(index_, 1) {
     skipModelRelease = 0;
 }
 

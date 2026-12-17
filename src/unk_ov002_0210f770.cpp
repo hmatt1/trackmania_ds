@@ -46,8 +46,8 @@ struct TriggerView {
     virtual void setPosition(const VecFx32* v);
     virtual void setMatrix(const MtxFx43* m);
     virtual void vf4(fx32 scale);
-    virtual void resetPoint(int sideIndex, const VecFx32* v);
-    virtual void testPoint(int sideIndex, const VecFx32* v);
+    virtual void resetPoint(int playerIndex, const VecFx32* v);
+    virtual void testPoint(int playerIndex, const VecFx32* v);
     virtual void update(const VecFx32* v);
     virtual void reset();
     virtual void drawDebug(const MtxFx43* m);
@@ -94,7 +94,7 @@ struct CollisionVertex {
 struct MovableObjectList {
     virtual void startGroup() = 0;
     virtual void sort() = 0;
-    virtual void moveGroup(const MtxFx43* transform, BOOL sort) = 0;
+    virtual void moveGroup(const MtxFx43* transform, BOOL sort_) = 0;
 };
 
 struct TrackObjectSetup {
@@ -187,7 +187,7 @@ struct TriggerSlotList {
         l->slots.prev = 0;
         l->slots.next = 0;
     }
-    // Room for n entries, all free.
+    // Room for capacity_ entries, all free.
     void func_reset(u32 capacity_) {
         delete[] slots.entries;
         delete[] slots.prev;
@@ -348,7 +348,7 @@ struct TriggerList : MovableObjectList {
     TriggerList();
     virtual void startGroup();
     virtual void sort();
-    virtual void moveGroup(const MtxFx43* transform, BOOL sort);
+    virtual void moveGroup(const MtxFx43* transform, BOOL sort_);
     virtual ~TriggerList();
 };
 
@@ -359,7 +359,7 @@ TriggerList* triggerList;
 void triggerListClear(TriggerList* self);
 void triggerListReset(TriggerList* self);
 void triggerListUpdate(TriggerList* self);
-void triggerListResetPoint(TriggerList* self, s32 sideIndex, VecFx32* pos);
+void triggerListResetPoint(TriggerList* self, s32 playerIndex, VecFx32* pos);
 TriggerView* triggerListFind(TriggerList* self, const char* name);
 void triggerListAdd(TriggerList* self, TriggerView* trigger);
 }
@@ -423,9 +423,9 @@ extern "C" TriggerView* triggerListFind(TriggerList* self, const char* name) {
 
 // EVIDENCE: calls every trigger's resetPoint with a player index and position; Player::load, placeAtStart and
 //   reset call it with the player's index and start position. Was func_ov002_021100e0.
-extern "C" void triggerListResetPoint(TriggerList* self, s32 sideIndex, VecFx32* pos) {
+extern "C" void triggerListResetPoint(TriggerList* self, s32 playerIndex, VecFx32* pos) {
     for (TriggerListIter it = self->triggers.begin(); it.index != self->triggers.end().index; it.advance(0)) {
-        (*it.get())->resetPoint(sideIndex, pos);
+        (*it.get())->resetPoint(playerIndex, pos);
     }
 }
 
@@ -557,7 +557,7 @@ void TriggerList::sort() {
 
 // Moves the triggers added since startGroup by transform (and sorts them all when asked).
 // EVIDENCE: as above: concatenates m to each new trigger's saved matrix and resets it. Was vf2.
-void TriggerList::moveGroup(const MtxFx43* transform, BOOL sort) {
+void TriggerList::moveGroup(const MtxFx43* transform, BOOL sort_) {
     s32 n = 0;
     for (TriggerListIter it = triggers.begin(); it.index != triggers.end().index; it.next(0), n++) {
         if (n >= groupStart) {
@@ -568,7 +568,7 @@ void TriggerList::moveGroup(const MtxFx43* transform, BOOL sort) {
             (*it.get())->reset();
         }
     }
-    if (sort) {
+    if (sort_) {
         Unk_ov002_0212e518_sort(&triggers);
     }
 }

@@ -38,7 +38,7 @@ struct Font : RefCounted {
 
     // upper: a bool (the constructor reads a byte, 0x0208b03a); src/unk_02090c14.cpp passes getBool's bool on as it
     // is.
-    Font(const Unk_H& cellsName_, const Unk_H& paletteName_, u32 lineHeight_, fx32 space, bool upper, const u8* widths, const u8* cells);
+    Font(const Unk_H& cellsName_, const Unk_H& paletteName_, u32 lineHeight_, fx32 space, bool upper, const u8* widths_, const u8* cells_);
     virtual ~Font() {}
     void copy(int to, int from) {
         cells[to] = cells[from];
@@ -290,10 +290,10 @@ struct MenuNode : RefCounted {
     void showDisabledCells();
     bool visit(u32 mask, struct NodeVisitor* visitor);
     void setInputEnabled(u8 inputEnabled_);
-    Unk_Ptr<MenuNode> findById(u32 id);
+    Unk_Ptr<MenuNode> findById(u32 id_);
     Unk_Ptr<MenuNode> getSelected();
     bool selectDescendant(Unk_Ptr<MenuNode> target);
-    bool selectById(u32 id);
+    bool selectById(u32 id_);
     // paletteOffset_: a byte. 0x0208c494 stores it twice with no truncation of its own, so the callers truncate (a u8 parameter).
     // REVISIT: the HUD's callers pass `x ? 4 : 0` with no truncation, which a u8 parameter gives only for
     // `x ? (u8)4 : (u8)0`; a one-byte enum (#pragma enumsalwaysint off) with enumerators for 4 and 0 gives the same
@@ -312,8 +312,8 @@ struct MenuNode : RefCounted {
     void navigateAlongAxes(u32 key);
     void navigateByDirection(u32 key);
     Unk_Vec2 getPos() const { return Unk_Vec2(pos.x, pos.y); }
-    void removeFromLayer(RefPtr<Layer> layer);
-    void addToLayer(RefPtr<Layer> layer, s32 screen_, u8 spansScreens_);
+    void removeFromLayer(RefPtr<Layer> layer_);
+    void addToLayer(RefPtr<Layer> layer_, s32 screen_, u8 spansScreens_);
     void addSprite(const NodeSprite& sprite);
     void removeAllChildren();
     void removeChild(Unk_Ptr<MenuNode> child);
@@ -337,7 +337,7 @@ struct MoveByVisitor : NodeVisitor {
     fx32 dx;  // EVIDENCE: the constructor's x, added to each node's x (moveTo). Was unk_04.
     fx32 dy;  // EVIDENCE: as dx. Was unk_08.
     int time;  // EVIDENCE: the constructor's time, moveTo's frames. Was unk_0C.
-    MoveByVisitor(fx32 x, fx32 y, int time) : dx(x), dy(y), time(time) {}
+    MoveByVisitor(fx32 x, fx32 y, int time_) : dx(x), dy(y), time(time_) {}
     virtual bool visit(Unk_Ptr<MenuNode> node) {  // NodeVisitor::visit. Was vf2.
         node->moveTo(node->pos.x + dx, node->pos.y + dy, this->time);
         return true;
@@ -352,7 +352,7 @@ struct MoveBackVisitor : NodeVisitor {
     fx32 dx;  // EVIDENCE: the constructor's x, the offset each node starts at (setPos). Was unk_04.
     fx32 dy;  // EVIDENCE: as dx. Was unk_08.
     int time;  // EVIDENCE: the constructor's time, moveTo's frames back. Was unk_0C.
-    MoveBackVisitor(fx32 x, fx32 y, int time) : dx(x), dy(y), time(time) {}
+    MoveBackVisitor(fx32 x, fx32 y, int time_) : dx(x), dy(y), time(time_) {}
     virtual bool visit(Unk_Ptr<MenuNode> node) {  // NodeVisitor::visit. Was vf2.
         fx32 y = node->pos.y;
         fx32 x = node->pos.x;
@@ -381,7 +381,7 @@ struct Menu : RefCounted {
     Unk_Ptr<MenuNode> upNode;  // EVIDENCE: up (0x40; setUpNode, id -4). Was unk_30.
     Unk_Ptr<MenuNode> downNode;  // EVIDENCE: down (0x80; setDownNode, id -5). Was unk_34.
 
-    Menu(RefPtr<Layer> layer, s32 mode);
+    Menu(RefPtr<Layer> layer_, s32 mode_);
     Menu();
     virtual ~Menu();
     void putNodeOnLayer(Unk_Ptr<MenuNode> node);
@@ -397,7 +397,7 @@ struct Menu : RefCounted {
     s32 update();
     void setNodesVisible(u8 visible);
     void detachFromLayer();
-    void attachToLayer(RefPtr<Layer> layer, s32 mode);
+    void attachToLayer(RefPtr<Layer> layer_, s32 mode_);
     void removeAllNodes();
     void removeNode(Unk_Ptr<MenuNode> node);
     void addNode(Unk_Ptr<MenuNode> node);
@@ -429,7 +429,7 @@ struct TextNode : MenuNode {
     s32 valign;  // EVIDENCE: its vertical alignment. Was unk_9C.
     fx32 wrapWidth;  // EVIDENCE: its wrap width. Was unk_A0.
 
-    TextNode(const char* text, fx32 x, fx32 y, const Unk_Ptr<Font>& font, s32 halign, s32 valign,
+    TextNode(const char* text, fx32 x, fx32 y, const Unk_Ptr<Font>& font_, s32 halign_, s32 valign_,
                  fx32 width);
     virtual ~TextNode() {}
     void setText(const char* text);
@@ -461,7 +461,7 @@ struct ChoiceNode : MenuNode {
 
     // REVISIT: the editor (src/unk_020c2230.cpp) passes a seventh value (its x again) that the constructor does not
     // read.
-    ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id, u32 count, bool compact, fx32 unused);
+    ChoiceNode(fx32 x, fx32 y, fx32 width, u32 id_, u32 count, bool compact, fx32 unused);
     virtual ~ChoiceNode();
     virtual s32 update();
     virtual void navigate(u32 key);

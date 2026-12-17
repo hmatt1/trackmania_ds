@@ -57,7 +57,7 @@ struct MenuItem {
 
     MenuItem(const char* name, s32 target_, s32 fade_, u8 changesMode_);
     // 0x020bb9a0: the same with the text itself. REVISIT: the parameter's type only has to differ from the name's.
-    MenuItem(char* text, s32 target_, s32 fade_, u8 changesMode_);
+    MenuItem(char* text_, s32 target_, s32 fade_, u8 changesMode_);
 };
 
 // The items (unk_64). The derived classes' files call push_back on it (their vf15): each object gets its own copies
@@ -157,7 +157,7 @@ struct MenuScreen : GameState {
     UNK_020BB914_OWN_FIELDS
 #endif
 
-    MenuScreen(u32 index);
+    MenuScreen(u32 index_);
     virtual ~MenuScreen();
     virtual void load(u32 flags);
     virtual void enter(int prevState);
@@ -185,7 +185,7 @@ struct MenuScreen : GameState {
     virtual void vf13() {}
     virtual void onOtherResult(s32 result) {}
 #endif
-    virtual void makeItems(MenuItems* items, MenuItemLayout* layout) = 0;
+    virtual void makeItems(MenuItems* items, MenuItemLayout* layout_) = 0;
     virtual void makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
     virtual void chooseItem(u32 menuItemIndex);
 #ifndef UNK_020BB914_OWN

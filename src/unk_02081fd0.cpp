@@ -176,7 +176,7 @@ struct Visual2dSpriteContextFast : VisualContext {
     void drawAnimation();
     NNSG2dCellDataWithBR* getCell();
     void getCellChars(u8** chr, u32* size_);
-    void stampCell(const fx32* position, u16* screen, u8* chars_);
+    void stampCell(const fx32* position, u16* screen_, u8* chars_);
     BOOL isOffScreen(const NNSG2dCellData* cell);
     void freeVram();
     void allocVram(u32 vramTiles_);
@@ -817,7 +817,7 @@ void Visual2dSpriteContextFast::drawAnimation() {
 
 // EVIDENCE: copies the sprite's cell, tile by tile (MI_DmaCopy16Async), into a 64x64-tile screen and characters
 //   (GraphicsManager::stampSpriteOnCanvas's canvas). Was func_02082070.
-void Visual2dSpriteContextFast::stampCell(const fx32* position, u16* screen, u8* chars_) {
+void Visual2dSpriteContextFast::stampCell(const fx32* position, u16* screen_, u8* chars_) {
     s32 i = sprite->cell;
     if (i == -1) {
         return;
@@ -898,7 +898,7 @@ void Visual2dSpriteContextFast::stampCell(const fx32* position, u16* screen, u8*
                     tile += col * 32;
                     DC_FlushRange(tile, 32);
                     MI_DmaCopy16Async(3, tile, chars_ + m * 32, 32, func_01ffe5a4, 0);
-                    screen[m] = pal << 12;
+                    screen_[m] = pal << 12;
                 }
             }
         }

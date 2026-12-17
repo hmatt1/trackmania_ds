@@ -315,7 +315,7 @@ BOOL SlotPool<T, N>::linkSlot(u32 list, u32 nodeIndex) {
     return TRUE;
 }
 
-// The previous slot in i's list (src/unk_02063748.cpp's pool).
+// The slot before nodeIndex in its list (src/unk_02063748.cpp's pool).
 template <class T, int N>
 u32 SlotPool<T, N>::prevOf(u32 nodeIndex) {
     return nodes[nodeIndex].prev;
