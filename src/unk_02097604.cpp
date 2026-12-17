@@ -1,7 +1,7 @@
 // 0x02097604..0x0209763c (.text): one translation unit, Thumb.
 //
-// func_02097604 sets the save screen (Unk_02097e6c, src/unk_0209763c.cpp, the object at index 0x55) to its job 5
-// with a result, like func_0209763c there, and switches to it when asked.
+// saveScreenShowResult sets the save screen (SaveScreen, src/unk_0209763c.cpp, the object at index 0x55) to its job 5
+// with a result, like saveScreenStart there, and switches to it when asked.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 
@@ -11,24 +11,26 @@
 // ---- what the unit uses from elsewhere ----
 
 // The save screen (src/unk_0209763c.cpp); only what this file sets.
-struct Unk_02097e6c : GameState {
-    s32 unk_10;  // the object to switch to when done
-    s32 unk_14;  // the job: 0..5
-    s32 unk_18;  // 3: switch with setNextState, else switchMode(unk_18, unk_10, 1)
+struct SaveScreen : GameState {
+    s32 nextState;  // the object to switch to when done
+    s32 job;  // the job: 0..5
+    s32 nextMode;  // 3: switch with setNextState, else switchMode(nextMode, nextState, 1)
     s32 unk_1C;
-    s32 unk_20;
-    s32 unk_24;
-    s32 unk_28;  // the job's result
+    s32 step;
+    s32 frames;
+    s32 result;  // the job's result
 };
 
 // ---- the unit ----
 
-extern "C" void func_02097604(s32 result, BOOL now, s32 next, s32 how) {
-    Unk_02097e6c* p = (Unk_02097e6c*)stateMachine->getState(0x55);
-    p->unk_28 = result;
-    p->unk_10 = next;
-    p->unk_14 = 5;
-    p->unk_18 = how;
+// EVIDENCE: saveScreenShowResult: SaveScreen's job 5 with the result to show (the error texts), then nextState. Was
+//   func_02097604.
+extern "C" void saveScreenShowResult(s32 result, BOOL now, s32 next, s32 how) {
+    SaveScreen* p = (SaveScreen*)stateMachine->getState(0x55);
+    p->result = result;
+    p->nextState = next;
+    p->job = 5;
+    p->nextMode = how;
     if (now) {
         stateMachine->setNextState(0x55);
     }

@@ -72,7 +72,7 @@ void SavedTrackScreen::enter(int arg) {
     }
     if (arg == 0x56 || arg == 0x55 || arg == 0x97) {
         GraphicsManagerBase* m = graphicsManager;
-        func_020c8120();
+        saveLayers();
         m->setWaitForVBlank(1);
     }
     sortOrder = 0;
@@ -90,20 +90,20 @@ void SavedTrackScreen::leave(int arg) {
     MenuScreen::leave(arg);
     if (arg == 0x55 || arg == 0x56) {
         GraphicsManagerBase* m = graphicsManager;
-        func_020c8048();
+        restoreLayers();
         m->setWaitForVBlank(0);
     }
 }
 
-void SavedTrackScreen::func_020c8120() {
-    unk_F4 = application->getLayer(0);
-    unk_F4.ptr->unk_2C = 0;
-    unk_F8 = application->getLayer(1);
-    unk_F8.ptr->unk_2C = 0;
+void SavedTrackScreen::saveLayers() {
+    savedLayer0 = application->getLayer(0);
+    savedLayer0.ptr->unk_2C = 0;
+    savedLayer1 = application->getLayer(1);
+    savedLayer1.ptr->unk_2C = 0;
     application->setLayers(0, 0, 0);
-    s32 n = func_02057a08(unk_F4.ptr);
+    s32 n = func_02057a08(savedLayer0.ptr);
     for (s32 i = 0; i < n; i++) {
-        Visual* e = func_02057a0c(unk_F4.ptr)[i].ptr;
+        Visual* e = func_02057a0c(savedLayer0.ptr)[i].ptr;
         if (e->unk_04 == 2 || e->unk_04 == 3) {
             delete e->unk_0C;
             e->unk_0C = 0;
@@ -114,19 +114,19 @@ void SavedTrackScreen::func_020c8120() {
 // REVISIT: called only from vf5, which the ROM does not inline it into (as with the sprite setters in
 // src/unk_0203df5c.cpp: more source than code, or another caller the link dropped).
 #pragma auto_inline off
-void SavedTrackScreen::func_020c8048() {
+void SavedTrackScreen::restoreLayers() {
     application->releaseLayers();
-    application->setLayers(0, unk_F4.ptr, unk_F8.ptr);
-    unk_F4.ptr->unk_2C = 1;
-    unk_F4 = (Layer*)0;
-    unk_F8.ptr->unk_2C = 1;
-    unk_F8 = (Layer*)0;
+    application->setLayers(0, savedLayer0.ptr, savedLayer1.ptr);
+    savedLayer0.ptr->unk_2C = 1;
+    savedLayer0 = (Layer*)0;
+    savedLayer1.ptr->unk_2C = 1;
+    savedLayer1 = (Layer*)0;
 }
 #pragma auto_inline reset
 
 BOOL SavedTrackScreen::onItemChosen(u32 i) {
     if (hasBlankSlot != 0 && i == 0) {
-        chosenEntry = vf29();
+        chosenEntry = blankSlotEntry();
     } else {
         chosenEntry = unk_64[i].unk_10;
     }
@@ -182,7 +182,7 @@ void SavedTrackScreen::onButton(s32 r) {
             setNodeSpriteEntry(&sortButton->sprites[0], getSpriteEntry(uiFactory, 0x9e));
         }
         clearItems();
-        makeItems(&unk_64, (Unk_020bb914_15*)unk_2C);
+        makeItems(&unk_64, (MenuItemLayout*)unk_2C);
         makeItemNodes(func_020ba594(), func_020b9428());
         updateScrollArrows();
         onItemsMade();
@@ -214,7 +214,7 @@ void SavedTrackScreen::onButton(s32 r) {
                 setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x96));
             }
             clearItems();
-            makeItems(&unk_64, (Unk_020bb914_15*)unk_2C);
+            makeItems(&unk_64, (MenuItemLayout*)unk_2C);
             makeItemNodes(func_020ba594(), func_020b9428());
             updateScrollArrows();
             onItemsMade();
@@ -249,7 +249,7 @@ void SavedTrackScreen::showItemDetails(u32 i) {
     }
     // REVISIT: `&unk_64[i]` takes other registers for `this` and `i` (16 bytes in 5 runs); `&unk_64.front() + i`
     // matches too.
-    Unk_020bb9d0* e = &unk_64[0] + i;
+    MenuItem* e = &unk_64[0] + i;
     TextTable* t = textTable;
     u32 kind = (e->unk_14 >> 2) & 7;
     u8 platform = 0;
@@ -293,7 +293,7 @@ void SavedTrackScreen::showItemDetails(u32 i) {
     environmentText->setText(envText);
 }
 
-void SavedTrackScreen::func_020c767c(Unk_020bb914_Items* items, int kind, int i) {
+void SavedTrackScreen::addEntry(MenuItems* items, int kind, int i) {
     SavedTracks* d = savedTracks;
     u32 flags = 0;
     if (kind == 0) {
@@ -311,7 +311,7 @@ void SavedTrackScreen::func_020c767c(Unk_020bb914_Items* items, int kind, int i)
         TrackInfo r;
         d->getInfo(i, &r);
         memcpy(entryNames[i].unk_00, r.trackName, 12);
-        Unk_020bb9d0 item(nameOf(i), itemState, 2, 0);
+        MenuItem item(nameOf(i), itemState, 2, 0);
         item.unk_10 = i;
         item.unk_14 = flags;
         item.unk_34.x = 0x14000;
@@ -320,7 +320,7 @@ void SavedTrackScreen::func_020c767c(Unk_020bb914_Items* items, int kind, int i)
     }
 }
 
-void SavedTrackScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void SavedTrackScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->unk_10 = 3;
     p->unk_18 = 0x2b000;
     p->unk_1C = 0x23000;
@@ -329,11 +329,11 @@ void SavedTrackScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) 
     p->unk_0C = 2;
     p->unk_08 = 1;
     if (hasBlankSlot != 0) {
-        items->push_back(Unk_020bb9d0("CustomDataBlankSlot", blankSlotState, 2, 0));
+        items->push_back(MenuItem("CustomDataBlankSlot", blankSlotState, 2, 0));
     }
     s32 n = savedTracks->savedCount();
     for (s32 i = 0; i < n; i++) {
-        func_020c767c(items, 0, i);
+        addEntry(items, 0, i);
     }
     // REVISIT: the items as the std::vector they are (src/unk_020bb914.h declares them as a struct).
     Unk_020c846c_Vec& v = *(Unk_020c846c_Vec*)items;
@@ -344,22 +344,22 @@ void SavedTrackScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) 
         last = v.rend() - 1;
     }
     if (sortOrder == 0) {
-        std::sort(first, v.end(), func_020c7548);
+        std::sort(first, v.end(), compareSavedTracksByName);
     } else if (sortOrder == 1) {
-        std::sort(v.rbegin(), last, func_020c7548);
+        std::sort(v.rbegin(), last, compareSavedTracksByName);
     } else if (sortOrder == 2) {
-        std::sort(first, v.end(), func_020c7480);
+        std::sort(first, v.end(), compareSavedTracksByDate);
     }
 }
 
-bool func_020c7548(Unk_020bb9d0 a, Unk_020bb9d0 b) {
+bool compareSavedTracksByName(MenuItem a, MenuItem b) {
     if (compareStrings(a.unk_00, b.unk_00) < 0) {
         return 1;
     }
     return 0;
 }
 
-bool func_020c7480(Unk_020bb9d0 a, Unk_020bb9d0 b) {
+bool compareSavedTracksByDate(MenuItem a, MenuItem b) {
     SavedTracks* d = savedTracks;
     TrackInfo ra;
     d->getInfo(a.unk_10, &ra);

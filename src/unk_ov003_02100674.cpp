@@ -37,7 +37,7 @@ struct ShopMenuScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ShopTopScreenBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 #include <nitro/codereset.h>
@@ -49,10 +49,10 @@ void ShopMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ShopMenuTitle"));
 }
 
-void ShopMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("ShopSkinsButton", 0x7c, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ShopBlocksButton", 0x7b, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ShopTracksButton", 0x7d, 0, 0, 0, 0));
+void ShopMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("ShopSkinsButton", 0x7c, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ShopBlocksButton", 0x7b, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ShopTracksButton", 0x7d, 0, 0, 0, 0));
     p->unk_04 = 5;
     p->unk_08 = 1;
     p->unk_0C = 0;

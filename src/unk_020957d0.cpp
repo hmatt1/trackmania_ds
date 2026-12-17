@@ -16,7 +16,7 @@
 // ---- what the unit uses from elsewhere ----
 
 extern "C" void audioManagerSetMusicOn(AudioManager* self, u8 enable, fx32 fadeSeconds, s32 track);
-extern "C" void func_0209763c(int a, int b, int c, int d);
+extern "C" void saveScreenStart(int a, int b, int c, int d);
 
 // What the save tables' entry 3 * unk_02 points to (src/unk_02091efc.cpp reads the same record).
 struct Unk_020957d4_Rec {
@@ -41,7 +41,7 @@ Unk_02095884::~Unk_02095884() {
 
 void Unk_02095884::enter(int arg) {
     if (arg == 0x23) {
-        func_0209763c(3, 0, 1, 3);
+        saveScreenStart(3, 0, 1, 3);
     } else if (arg == 0x55) {
         SaveTables* tables = saveTables;
         if (tables->unk_01 != 0) {

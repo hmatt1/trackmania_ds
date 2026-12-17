@@ -35,7 +35,7 @@ struct MenuState;
 extern "C" {
 extern MenuState* menuState;
 
-void func_0209763c(int a, int b, int c, int d);
+void saveScreenStart(int a, int b, int c, int d);
 
 // menuState's functions (overlay 3, ARM)
 void menuStateSetEnvironment(MenuState* o, s32 v);
@@ -53,7 +53,7 @@ struct ShopBlocksStadiumScreen : ShopBlockListScreen {
     virtual ~ShopBlocksStadiumScreen();
     virtual void onLButton();
     virtual void onRButton();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual const char* listTitle() { return "ShopBlocksButton"; }
 };
 
@@ -64,7 +64,7 @@ struct ShopBlocksDesertScreen : ShopBlockListScreen {
     virtual ~ShopBlocksDesertScreen();
     virtual void onLButton();
     virtual void onRButton();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual const char* listTitle() { return "ShopBlocksButton"; }
 };
 
@@ -75,7 +75,7 @@ struct ShopBlocksRallyScreen : ShopBlockListScreen {
     virtual ~ShopBlocksRallyScreen();
     virtual void onLButton();
     virtual void onRButton();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual const char* listTitle() { return "ShopBlocksButton"; }
 };
 
@@ -87,7 +87,7 @@ ShopBlocksStadiumScreen::ShopBlocksStadiumScreen() : ShopBlockListScreen(0x7e) {
 
 ShopBlocksStadiumScreen::~ShopBlocksStadiumScreen() {}
 
-void ShopBlocksStadiumScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ShopBlocksStadiumScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7b;
     s32 n = progression->blockCounts[0];
@@ -97,13 +97,13 @@ void ShopBlocksStadiumScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov0
 }
 
 void ShopBlocksStadiumScreen::onRButton() {
-    func_0209763c(0x84, 1, 0, 3);
+    saveScreenStart(0x84, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
 void ShopBlocksStadiumScreen::onLButton() {
     menuStateSetEnvironment(menuState, 1);
-    func_0209763c(0x7f, 1, 0, 3);
+    saveScreenStart(0x7f, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
@@ -113,7 +113,7 @@ ShopBlocksDesertScreen::ShopBlocksDesertScreen() : ShopBlockListScreen(0x7f) {
 
 ShopBlocksDesertScreen::~ShopBlocksDesertScreen() {}
 
-void ShopBlocksDesertScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ShopBlocksDesertScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7b;
     s32 n = progression->blockCounts[1];
@@ -123,13 +123,13 @@ void ShopBlocksDesertScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov00
 }
 
 void ShopBlocksDesertScreen::onRButton() {
-    func_0209763c(0x85, 1, 0, 3);
+    saveScreenStart(0x85, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
 void ShopBlocksDesertScreen::onLButton() {
     menuStateSetEnvironment(menuState, 2);
-    func_0209763c(0x80, 1, 0, 3);
+    saveScreenStart(0x80, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
@@ -139,7 +139,7 @@ ShopBlocksRallyScreen::ShopBlocksRallyScreen() : ShopBlockListScreen(0x80) {
 
 ShopBlocksRallyScreen::~ShopBlocksRallyScreen() {}
 
-void ShopBlocksRallyScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ShopBlocksRallyScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7b;
     s32 n = progression->blockCounts[2];
@@ -149,12 +149,12 @@ void ShopBlocksRallyScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003
 }
 
 void ShopBlocksRallyScreen::onRButton() {
-    func_0209763c(0x86, 1, 0, 3);
+    saveScreenStart(0x86, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
 void ShopBlocksRallyScreen::onLButton() {
     menuStateSetEnvironment(menuState, 0);
-    func_0209763c(0x7e, 1, 0, 3);
+    saveScreenStart(0x7e, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }

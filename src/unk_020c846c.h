@@ -20,7 +20,8 @@
 // The object at editorUi (overlay 2); the screens set unk_14C and unk_150 to the entry chosen
 // (src/unk_020b1070.cpp has the rest of what is known of it).
 // A saved entry's name. REVISIT: its real type is not known; a struct, as the ROM copies it with a byte loop.
-struct Unk_020c846c_Name {
+// EVIDENCE: SavedTrackName: a saved track's name (TrackInfo::trackName) kept for its item. Was Unk_020c846c_Name.
+struct SavedTrackName {
     char unk_00[12];
 };
 
@@ -35,12 +36,14 @@ extern "C" Unk_020c846c_ov002* editorUi;
 // They take the items by value: the ROM's std::sort copies make a copy of both items for every call (the item is
 // passed as the address of a temporary: it has a generated, non-trivial copy constructor, see src/unk_020bb914.h). REVISIT: C names, as their real names are not known.
 extern "C" {
-bool func_020c7480(Unk_020bb9d0 a, Unk_020bb9d0 b);
-bool func_020c7548(Unk_020bb9d0 a, Unk_020bb9d0 b);
+// EVIDENCE: compareSavedTracksByDate / compareSavedTracksByName: the sort orders of makeItems (TrackInfo's year..second,
+//   newest first; compareStrings of the item texts). Were func_020c7480 / func_020c7548.
+bool compareSavedTracksByDate(MenuItem a, MenuItem b);
+bool compareSavedTracksByName(MenuItem a, MenuItem b);
 }
 
-typedef bool (*Unk_020c846c_Cmp)(Unk_020bb9d0 a, Unk_020bb9d0 b);
-typedef std::vector<Unk_020bb9d0> Unk_020c846c_Vec;
+typedef bool (*Unk_020c846c_Cmp)(MenuItem a, MenuItem b);
+typedef std::vector<MenuItem> Unk_020c846c_Vec;
 
 // REVISIT: std::sort's copies are made in the base's object (0x020c84fc, 0x020c9018); the derived classes' files only
 // call them. Declaring the two specialisations keeps them from making copies of their own.
@@ -70,7 +73,7 @@ struct SavedTrackScreen : MenuScreen {
     s32 chosenKind;  // EVIDENCE: onItemChosen: 2 the blank slot, 0 a saved track, 1 another item. Was unk_C4.
     s32 blankSlotState;  // EVIDENCE: the state the blank slot item goes to (0x74, the name entry; SaveGhostScreen 0x73). Was unk_C8.
     s32 itemState;  // EVIDENCE: the state the entries go to (0x77 by default; LoadTrackScreen 0x56). Was unk_CC.
-    s32 unk_D0;
+    s32 unk_D0;  // NOTE: enter keeps its argument here (unless one of its own targets or 0x51/0x55/0x97); nothing reads it.
     u8 cancelled;  // EVIDENCE: onBack sets it, enter clears it; SaveTrackScreen::wasCancelled reads it. Was unk_D4.
     Unk_Ptr<TextNode> blocksText;  // EVIDENCE: showItemDetails: "%s (%u %s)" with "CustomDataBlocks". Was unk_D8.
     Unk_Ptr<TextNode> environmentText;  // EVIDENCE: showItemDetails: "%s >> %s", environment and race/platform mode. Was unk_DC.
@@ -79,9 +82,9 @@ struct SavedTrackScreen : MenuScreen {
     Unk_Ptr<MenuNode> filterButton;  // EVIDENCE: the button 0x1f6 (sprites 0x95..0x98 by envFilter). Was unk_E8.
     u8 filterEnabled;  // EVIDENCE: the button 0x1f6 changes envFilter only while set (1 from the constructor). Was unk_EC.
     u32 unk_F0;
-    Unk_0203fb84_T<Layer> unk_F4;
-    Unk_0203fb84_T<Layer> unk_F8;
-    Unk_020c846c_Name entryNames[60];  // EVIDENCE: the saved tracks' names the items show (func_020c767c copies them). Was unk_FC.
+    Unk_0203fb84_T<Layer> savedLayer0;  // EVIDENCE: application->getLayer(0) kept by saveLayers, given back by restoreLayers. Was unk_F4.
+    Unk_0203fb84_T<Layer> savedLayer1;  // EVIDENCE: application->getLayer(1), as savedLayer0. Was unk_F8.
+    SavedTrackName entryNames[60];  // EVIDENCE: the saved tracks' names the items show (func_020c767c copies them). Was unk_FC.
 
     SavedTrackScreen(u32 index);
     virtual ~SavedTrackScreen() {}
@@ -94,20 +97,27 @@ struct SavedTrackScreen : MenuScreen {
         return 1;
     }
     virtual void onButton(s32 r);
-    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual void onItemsMade();
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void showItemDetails(u32 i);
-    virtual s32 vf29() { return 0; }
+    // EVIDENCE: blankSlotEntry: the entry the blank slot item stands for (onItemChosen's chosenEntry; SaveTrackScreen:
+    //   savedCount(), the next free one). Was vf29.
+    virtual s32 blankSlotEntry() { return 0; }
 
-    void func_020c767c(Unk_020bb914_Items* items, int kind, int i);
+    // EVIDENCE: addEntry: pushes saved track i as an item (its name into entryNames[i], environment bits for envFilter).
+    //   Was func_020c767c.
+    void addEntry(MenuItems* items, int kind, int i);
     // REVISIT: a guess. func_020c767c forms the name's address twice (once to fill it, once for the item); read
     // through a const accessor the second is not merged with the first.
     char* nameOf(int i) const { return (char*)entryNames[i].unk_00; }
-    void func_020c8048();
-    void func_020c8120();
+    // EVIDENCE: restoreLayers / saveLayers: leave/enter around the race and editor (0x55, 0x56, 0x97): take the
+    //   application's two layers away (application->setLayers(0, 0, 0)) and give them back. Were func_020c8048 /
+    //   func_020c8120.
+    void restoreLayers();
+    void saveLayers();
 };
 
 #include <nitro/codereset.h>

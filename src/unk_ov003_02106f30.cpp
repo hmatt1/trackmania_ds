@@ -49,7 +49,7 @@ MenuNode* makeEntryNode(UiFactory* m, u32 kind, const Unk_Vec2& pos);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 void func_020b0750(char* s);
-void func_0209763c(int a, int b, int c, int d);
+void saveScreenStart(int a, int b, int c, int d);
 
 // REVISIT: a non-virtual function of FrontEndScreen (its object, Thumb); its real form is not known.
 void func_ov003_02111908(FrontEndScreen* p);
@@ -150,7 +150,7 @@ void ReceiveTrackScreen::enter(int arg) {
             s->setPackedTrackName(unk_E8, (const u8*)ShareNameEntryScreen::getEnteredName());
             s = savedTracks;
             s->storeTrack(s->savedCount(), unk_F4, unk_E8);
-            func_0209763c(0x38, 2, 1, 3);
+            saveScreenStart(0x38, 2, 1, 3);
             return;
         }
     } else {
@@ -249,7 +249,7 @@ void ReceiveTrackScreen::updateScreen(int arg) {
     if (unk_109 != 0 && brightnessFade->fading == 0) {
         SavedTracks* s = savedTracks;
         s->storeTrack(s->savedCount(), unk_F4, unk_E8);
-        func_0209763c(0x38, 2, 1, 3);
+        saveScreenStart(0x38, 2, 1, 3);
         return;
     }
     u32 st = w->getState();

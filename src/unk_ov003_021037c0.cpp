@@ -82,12 +82,12 @@ struct DifficultySelectScreen : FrontEndMenuScreen {
     virtual void chooseItem(int i);
     virtual void onConfirmNoItem();
     virtual BOOL onItemChosen(int i);
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual u32 itemScreen() = 0;
     virtual u32 backScreen() = 0;
     virtual void showLockedMessage(u32 text, int level);
 
-    void func_02103c70(Unk_ov003_0211113c_Items* items, int level, const char* name);
+    void func_02103c70(FrontEndMenuItems* items, int level, const char* name);
 };
 
 #include <nitro/codereset.h>
@@ -100,7 +100,7 @@ static inline const char* Unk_ov003_021037c0_text(const char* name) {
     return textTableGetText(t, textTableFindId(t, name));
 }
 
-void DifficultySelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void DifficultySelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     func_02103c70(items, 0, "DifficultyPracticeButton");
     func_02103c70(items, 1, "DifficultyEasyButton");
     func_02103c70(items, 2, "DifficultyMediumButton");
@@ -118,7 +118,7 @@ void DifficultySelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov00
     p->unk_14 = 1;
 }
 
-void DifficultySelectScreen::func_02103c70(Unk_ov003_0211113c_Items* items, int level, const char* name) {
+void DifficultySelectScreen::func_02103c70(FrontEndMenuItems* items, int level, const char* name) {
     u32 next = itemScreen();
     if (level == 6) {
         next = 0x5b;
@@ -129,11 +129,11 @@ void DifficultySelectScreen::func_02103c70(Unk_ov003_0211113c_Items* items, int 
     ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
     if (isDifficultyLocked(g, menuStateGetRaceMode(o), level)) {
         if (level != 5) {
-            items->push_back(Unk_020d1c4c(name, 0x95, 0, 0, 0, 0));
+            items->push_back(FrontEndMenuItem(name, 0x95, 0, 0, 0, 0));
         }
         return;
     }
-    Unk_020d1c4c item(name, next, 0, 0, 0, 0);
+    FrontEndMenuItem item(name, next, 0, 0, 0, 0);
     u8 best = 7;
     for (int k = 0; k < 3; k++) {
         int n = 3;
@@ -187,14 +187,14 @@ void DifficultySelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
 void DifficultySelectScreen::chooseItem(int i) {
     FrontEndMenuScreen::chooseItem(i);
-    Unk_020d1c4c* it = &unk_64[i];
+    FrontEndMenuItem* it = &unk_64[i];
     if (it->unk_04 == 0x95) {
         showLockedMessage(it->unk_00, i);
     }
 }
 
 void DifficultySelectScreen::onConfirmNoItem() {
-    Unk_020d1c4c* it = &unk_64[selected];
+    FrontEndMenuItem* it = &unk_64[selected];
     if (it->unk_04 == 0x95) {
         showLockedMessage(it->unk_00, selected);
     }

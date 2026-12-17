@@ -63,7 +63,7 @@ struct QuickRaceDoneScreen : MenuScreen {
     virtual ~QuickRaceDoneScreen() {}
     virtual void enter(int arg);
     virtual void leave(int arg);
-    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenBackground();
     virtual const char* topScreenPalette();
     virtual const char* bottomScreenBackground();
@@ -96,9 +96,9 @@ void QuickRaceDoneScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(makeTextByName(m, "QuickRaceDoneMsg", 0x80000, 0x3e000, 1, 1, 1, 0xdc000));
 }
 
-void QuickRaceDoneScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
-    items->push_back(Unk_020bb9d0("YesButtonText", 0x59, 2, 1));
-    items->push_back(Unk_020bb9d0("NoButtonText", 5, 2, 1));
+void QuickRaceDoneScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
+    items->push_back(MenuItem("YesButtonText", 0x59, 2, 1));
+    items->push_back(MenuItem("NoButtonText", 5, 2, 1));
     p->unk_10 = 2;
     p->unk_18 = FX32_CONST(85);
     p->unk_1C = FX32_CONST(26);

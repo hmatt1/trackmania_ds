@@ -33,7 +33,7 @@ struct Unk_020cd184 : MenuScreen {
     Unk_020cd184();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
     virtual ~Unk_020cd184() {}
-    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {}
+    virtual void makeItems(MenuItems* items, MenuItemLayout* p) {}
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }

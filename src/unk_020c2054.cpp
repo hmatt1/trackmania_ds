@@ -3,7 +3,7 @@
 // ClearAllQueryScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6a), derived from
 // MenuScreen (src/unk_020bb914.h). Its vf15 adds two items ("YesButtonText", "NoButtonText"), its vf26 adds the
 // text "QueryClearAll" to the tree; vf9 and vf10 set a byte of overlay 2's editorUi (1 for the first
-// item, else 0). A near twin of Unk_020cf070 (src/unk_020ced8c.cpp). The functions come in the reverse of their order
+// item, else 0). A near twin of LoadConfirmScreen (src/unk_020ced8c.cpp). The functions come in the reverse of their order
 // here, after the destructor's copies.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -36,7 +36,7 @@ struct ClearAllQueryScreen : MenuScreen {
     virtual void update(int arg);
     virtual BOOL onItemChosen(u32 i);
     virtual BOOL onBack();
-    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenCells();
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
@@ -59,9 +59,9 @@ void ClearAllQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(makeTextByName(uiFactory, "QueryClearAll", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
 }
 
-void ClearAllQueryScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
-    items->push_back(Unk_020bb9d0("YesButtonText", prevScreen, 2, 0));
-    items->push_back(Unk_020bb9d0("NoButtonText", prevScreen, 2, 0));
+void ClearAllQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
+    items->push_back(MenuItem("YesButtonText", prevScreen, 2, 0));
+    items->push_back(MenuItem("NoButtonText", prevScreen, 2, 0));
     p->unk_04 = prevScreen;
     p->unk_08 = 1;
     p->unk_0C = 2;

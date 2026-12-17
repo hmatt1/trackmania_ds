@@ -363,8 +363,8 @@ struct Unk_0209d25c_e598Elem {
 struct RaceHud;
 
 // Static functions of two menu classes (src/unk_020ced8c.cpp, src/unk_020ca6cc.cpp); only what this file calls.
-struct Unk_020cf070 {
-    static s32 func_020cede0();
+struct LoadConfirmScreen {
+    static s32 getChoice();
 };
 
 struct SaveTrackScreen {
@@ -402,8 +402,8 @@ int compareStrings(const char* a, const char* b);
 char* toUpperLatin1(char* str);
 void editorGridClear(void* p, int a);
 void audioManagerFadeOutAll(AudioManager* p, fx32 seconds);
-void func_02097604(s32 error, BOOL now, s32 next, s32 how);
-void func_0209763c(s32 next, s32 job, BOOL now, s32 how);
+void saveScreenShowResult(s32 error, BOOL now, s32 next, s32 how);
+void saveScreenStart(s32 next, s32 job, BOOL now, s32 how);
 
 }
 struct TrackPieceCatalog {
@@ -826,13 +826,13 @@ void TrackEditor::enter(int arg) {
     }
     brightnessFadeToNormal(brightnessFade, 0x3f, 0x3f, 0xf6);
     if (arg == 0x6f) {
-        if (Unk_020cf070::func_020cede0() == 0) {
+        if (LoadConfirmScreen::getChoice() == 0) {
             loadAfterSave = 1;
             next(0x71, 1, 1);
-        } else if (Unk_020cf070::func_020cede0() == 1) {
+        } else if (LoadConfirmScreen::getChoice() == 1) {
             loadAfterSave = 0;
             next(0x70, 1, 1);
-        } else if (Unk_020cf070::func_020cede0() == 2) {
+        } else if (LoadConfirmScreen::getChoice() == 2) {
             EditorUi* ui = editorUi;
             loadAfterSave = 0;
             editorUiShowHelp(ui, 0x15, 0);
@@ -2371,7 +2371,7 @@ void TrackEditor::fadeToState(s32 next, BOOL a, BOOL b) {
 }
 
 // EVIDENCE: saves the grid into slot: TrackInfo dated, author from the profile, trackLoaderPack, SavedTracks::storeTrack;
-//   clears modified; with b starts the write (func_0209763c). Was func_02098dd0.
+//   clears modified; with b starts the write (saveScreenStart). Was func_02098dd0.
 void TrackEditor::saveTrack(s32 slot, BOOL b) {
     u8 buf[0x250];
     SavedTracks* save = savedTracks;
@@ -2394,11 +2394,11 @@ void TrackEditor::saveTrack(s32 slot, BOOL b) {
     modified = 0;
     save->storeTrack(slot, (u32)r, buf);
     if (b) {
-        func_0209763c(0x56, 2, 1, 3);
+        saveScreenStart(0x56, 2, 1, 3);
     }
 }
 
-// EVIDENCE: loads saved track slot: SavedTracks::readTrack (on error func_02097604 and back to 0x55), trackLoaderUnpack,
+// EVIDENCE: loads saved track slot: SavedTracks::readTrack (on error saveScreenShowResult and back to 0x55), trackLoaderUnpack,
 //   editorGridAddPieces; clears modified. Was func_02098cf0.
 void TrackEditor::loadTrack(s32 slot) {
     restart(TRUE);
@@ -2409,7 +2409,7 @@ void TrackEditor::loadTrack(s32 slot) {
     if (error) {
         editorUiHide(editorUi);
         audioManagerFadeOutAll(audioManager, 0);
-        func_02097604(error, 0, 5, 0);
+        saveScreenShowResult(error, 0, 5, 0);
         fadeToState(0x55, 1, 1);
         return;
     }

@@ -35,7 +35,7 @@ struct MenuState;
 extern "C" {
 extern MenuState* menuState;
 
-void func_0209763c(int a, int b, int c, int d);
+void saveScreenStart(int a, int b, int c, int d);
 SkinShopEntry* getSkinShopEntry(Progression* s, s32 i);
 
 // menuState's functions (overlay 3, ARM)
@@ -53,7 +53,7 @@ struct ShopSkinsStadiumScreen : ShopSkinListScreen {
     virtual ~ShopSkinsStadiumScreen();
     virtual void onLButton();
     virtual void onRButton();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual const char* listTitle() { return "ShopSkinsButton"; }
 };
 
@@ -64,7 +64,7 @@ struct ShopSkinsDesertScreen : ShopSkinListScreen {
     virtual ~ShopSkinsDesertScreen();
     virtual void onLButton();
     virtual void onRButton();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual const char* listTitle() { return "ShopSkinsButton"; }
 };
 
@@ -75,7 +75,7 @@ struct ShopSkinsRallyScreen : ShopSkinListScreen {
     virtual ~ShopSkinsRallyScreen();
     virtual void onLButton();
     virtual void onRButton();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual const char* listTitle() { return "ShopSkinsButton"; }
 };
 
@@ -87,7 +87,7 @@ ShopSkinsStadiumScreen::ShopSkinsStadiumScreen() : ShopSkinListScreen(0x81) {
 
 ShopSkinsStadiumScreen::~ShopSkinsStadiumScreen() {}
 
-void ShopSkinsStadiumScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ShopSkinsStadiumScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7c;
     s32 n = progression->skinCount;
@@ -99,13 +99,13 @@ void ShopSkinsStadiumScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov00
 }
 
 void ShopSkinsStadiumScreen::onRButton() {
-    func_0209763c(0x7e, 1, 0, 3);
+    saveScreenStart(0x7e, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
 void ShopSkinsStadiumScreen::onLButton() {
     menuStateSetEnvironment(menuState, 1);
-    func_0209763c(0x82, 1, 0, 3);
+    saveScreenStart(0x82, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
@@ -115,7 +115,7 @@ ShopSkinsDesertScreen::ShopSkinsDesertScreen() : ShopSkinListScreen(0x82) {
 
 ShopSkinsDesertScreen::~ShopSkinsDesertScreen() {}
 
-void ShopSkinsDesertScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ShopSkinsDesertScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7c;
     s32 n = progression->skinCount;
@@ -127,13 +127,13 @@ void ShopSkinsDesertScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003
 }
 
 void ShopSkinsDesertScreen::onRButton() {
-    func_0209763c(0x7f, 1, 0, 3);
+    saveScreenStart(0x7f, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
 void ShopSkinsDesertScreen::onLButton() {
     menuStateSetEnvironment(menuState, 2);
-    func_0209763c(0x83, 1, 0, 3);
+    saveScreenStart(0x83, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
@@ -143,7 +143,7 @@ ShopSkinsRallyScreen::ShopSkinsRallyScreen() : ShopSkinListScreen(0x83) {
 
 ShopSkinsRallyScreen::~ShopSkinsRallyScreen() {}
 
-void ShopSkinsRallyScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ShopSkinsRallyScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7c;
     s32 n = progression->skinCount;
@@ -155,12 +155,12 @@ void ShopSkinsRallyScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_
 }
 
 void ShopSkinsRallyScreen::onRButton() {
-    func_0209763c(0x80, 1, 0, 3);
+    saveScreenStart(0x80, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
 void ShopSkinsRallyScreen::onLButton() {
     menuStateSetEnvironment(menuState, 0);
-    func_0209763c(0x81, 1, 0, 3);
+    saveScreenStart(0x81, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }

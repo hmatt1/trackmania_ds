@@ -62,7 +62,7 @@ struct SoloMenuScreen : FrontEndMenuScreen {
     virtual void chooseItem(int i);
     virtual void onConfirmNoItem();
     virtual BOOL onItemChosen(int i);
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 #include <nitro/codereset.h>
@@ -74,7 +74,7 @@ void SoloMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "SoloMenuTitle"));
 }
 
-void SoloMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void SoloMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     // REVISIT: i and used declared first, for their registers and stack places.
     s32 i;
     BOOL used;
@@ -92,11 +92,11 @@ void SoloMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_021111
     u32 custom = used ? 0x68 : 0x98;
     u32 platform = isPlatformModeOpen(g) ? 0x5f : 0x95;
     u32 puzzle = isPuzzleModeOpen(g) ? 0x5e : 0x95;
-    items->push_back(Unk_020d1c4c("RaceButton", 0x5d, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("PlatformButton", platform, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("PuzzleButton", puzzle, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("QuickRaceButton", 0x5b, 2, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("CustomRaceButton", custom, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("RaceButton", 0x5d, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("PlatformButton", platform, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("PuzzleButton", puzzle, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("QuickRaceButton", 0x5b, 2, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("CustomRaceButton", custom, 0, 0, 0, 0));
     p->unk_04 = 5;
     p->unk_08 = 1;
     p->unk_0C = 0;

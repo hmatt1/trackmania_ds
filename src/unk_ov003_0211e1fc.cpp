@@ -30,7 +30,7 @@
 extern "C" {
 TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-void func_0209763c(int a, int b, int c, int d);
+void saveScreenStart(int a, int b, int c, int d);
 
 // the profile record's (the save tables' first object of a profile, src/unk_020af860.cpp)
 void profileSetInUse(Profile* p, u8 v);
@@ -63,7 +63,7 @@ struct ProfileSlotMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int i);
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 
     static void setSlot(u8 profile);
 };
@@ -102,15 +102,15 @@ void ProfileSlotMenuScreen::enter(int arg) {
         TextTable* t = textTable;
         profileSetInUse((Profile*)UNK_OV003_0211E1FC_REC(saveTables, 0), 1);
         profileSetLanguage((Profile*)UNK_OV003_0211E1FC_REC(saveTables, 0), t->language);
-        func_0209763c(0x91, 1, 1, 3);
+        saveScreenStart(0x91, 1, 1, 3);
     }
 }
 
-void ProfileSlotMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ProfileSlotMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     s32 free = Unk_ov003_0211e1fc_free(saveTables);
-    items->push_back(Unk_020d1c4c("ProfilePlayButton", 5, 2, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ProfileBackupButton", free != -1 ? 0x90 : 0x98, 2, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ProfileEraseButton", 0xd, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ProfilePlayButton", 5, 2, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ProfileBackupButton", free != -1 ? 0x90 : 0x98, 2, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ProfileEraseButton", 0xd, 0, 0, 0, 0));
     p->unk_04 = 0x90;
     p->unk_08 = 1;
     p->unk_0C = 0;
@@ -140,7 +140,7 @@ BOOL ProfileSlotMenuScreen::onItemChosen(int i) {
         s32 free = Unk_ov003_0211e1fc_free(q);
         if (free != -1) {
             q->copyProfile((u8)free, slot);
-            func_0209763c(0x90, 1, 1, 3);
+            saveScreenStart(0x90, 1, 1, 3);
             return FALSE;
         }
         break;

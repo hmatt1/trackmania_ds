@@ -2,7 +2,7 @@
 // one translation unit, Thumb code except for the
 // class's inline functions (ARM: the class is defined between nitro/code32.h and nitro/codereset.h).
 //
-// Unk_020cdb4c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x77), derived from
+// OverwriteQueryScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x77), derived from
 // MenuScreen (src/unk_020bb914.h). Its vf15 adds two items ("CustomDataDeleteButton", "CustomDataOverwriteButton");
 // its vf26 adds the title "CustomDataOverwriteTitle", the texts func_020cd380 makes ("CustomDataBlocks" with the count
 // overlay 2 keeps, "CustomDataAvailableBlocks" with freeSlotCount's count) and, once func_020cd4c8 has set it up, the
@@ -43,12 +43,12 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-void func_020bd718(const char* s);
-void func_020bd744(int a);
-void func_020bd6c0(const char* s);
-void func_020bd6f4(int a);
-void func_020bd768(s32 a, s32 b);
-void func_020bd640(int a);
+void yesNoQuerySetTitle(const char* s);
+void yesNoQueryShowTitle(int a);
+void yesNoQuerySetMessage(const char* s);
+void yesNoQueryShowMessage(int a);
+void yesNoQuerySetTargets(s32 a, s32 b);
+void yesNoQuerySetEditorBackground(int a);
 void func_020bd664(int a, int b);
 }
 
@@ -68,33 +68,45 @@ static Unk_Vec2 data_020ffdb8(0xf7000, 0x50000);
 
 #include <nitro/code32.h>
 
-struct Unk_020cdb4c : MenuScreen {
-    s32 unk_B4;
-    u8 unk_B8;
-    s32 unk_BC;
-    s32 unk_C0;
-    u8 unk_C4;
-    Unk_Ptr<TextNode> unk_C8;
-    Unk_Ptr<TextNode> unk_CC;
-    Unk_Ptr<TextNode> unk_D0;
+// EVIDENCE: OverwriteQueryScreen: state 0x77, title "CustomDataOverwriteTitle", items "CustomDataDeleteButton" and
+//   "CustomDataOverwriteButton" (each asks the yes/no query 0x51: "CustomDataDeleteConfirm",
+//   "CustomDataOverwriteConfirm"); the save screens 0x71/0x72 go here with a chosen entry and read getChoice when the
+//   query answers yes. Was Unk_020cdb4c.
+struct OverwriteQueryScreen : MenuScreen {
+    s32 choice;  // EVIDENCE: the item chosen: 0 delete, 1 overwrite (2 from the constructor); getChoice. Was unk_B4.
+    u8 confirmOverwrite;  // EVIDENCE: the overwrite item leads to the query 0x51 when set, else to 0x98; setConfirmOverwrite. Was unk_B8.
+    s32 entryKind;  // EVIDENCE: setEntry's kind (SavedTrackScreen::chosenKind): 0 a saved track (blocks, date, environment), 1 the environment text only, else none. Was unk_BC.
+    s32 entry;  // EVIDENCE: setEntry's saved track (savedTracks->getInfo). Was unk_C0.
+    u8 hasEntry;  // EVIDENCE: set by setEntry, cleared by leave; makeMenus shows the entry's texts while set. Was unk_C4.
+    Unk_Ptr<TextNode> blocksText;  // EVIDENCE: the entry's "%s (%u %s)" with "CustomDataBlocks". Was unk_C8.
+    Unk_Ptr<TextNode> environmentText;  // EVIDENCE: the entry's "%s >> %s" (environment, "RaceMode"). Was unk_CC.
+    Unk_Ptr<TextNode> dateText;  // EVIDENCE: the entry's "CustomDataLastUpdate" date. Was unk_D0.
 
-    Unk_020cdb4c();
+    OverwriteQueryScreen();
     // REVISIT: inline for the order of its copies (D1, the inline virtual functions, D0 at the start of the object).
-    virtual ~Unk_020cdb4c() {}
+    virtual ~OverwriteQueryScreen() {}
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual BOOL onItemChosen(u32 i);
-    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual const char* bottomScreenBackground() { return "hud/screen/pausebottomscreen"; }
     virtual const char* bottomScreenPalette() { return "hud/screen/hud_palette8bit"; }
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
-    void func_020cd380(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    static void func_020cd4c8(s32 a, s32 b);
-    static void func_020cd4f4(u8 v);
-    static s32 func_020cd50c();
+    // EVIDENCE: makeBlockTexts: the editor's track with its piece count ("CustomDataBlocks") and the free slots
+    //   ("CustomDataAvailableBlocks"), as SaveTrackScreen::makeBlockTexts. Was func_020cd380.
+    void makeBlockTexts(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
+    // EVIDENCE: setEntry: the instance's entryKind and entry, hasEntry set (SaveTrackScreen::onItemChosen). Was
+    //   func_020cd4c8.
+    static void setEntry(s32 a, s32 b);
+    // EVIDENCE: setConfirmOverwrite: confirmOverwrite (SaveGhostScreen 1; SaveTrackScreen for a saved track). Was
+    //   func_020cd4f4.
+    static void setConfirmOverwrite(u8 v);
+    // EVIDENCE: getChoice: the instance's choice (0 delete, 1 overwrite), read by the save screens back from 0x51. Was
+    //   func_020cd50c.
+    static s32 getChoice();
 };
 
 #include <nitro/codereset.h>
@@ -105,48 +117,48 @@ inline const char* func_020cdb4c_text(const char* name) {
     return textTableGetText(t, textTableFindId(t, name));
 }
 
-Unk_020cdb4c::Unk_020cdb4c() : MenuScreen(0x77), unk_B4(2), unk_B8(1), unk_C4(0) {
+OverwriteQueryScreen::OverwriteQueryScreen() : MenuScreen(0x77), choice(2), confirmOverwrite(1), hasEntry(0) {
     unk_7C = 1;
 }
 
-void Unk_020cdb4c::enter(int arg) {
+void OverwriteQueryScreen::enter(int arg) {
     MenuScreen::enter(arg);
 }
 
-void Unk_020cdb4c::leave(int arg) {
-    unk_C8 = 0;
-    unk_D0 = 0;
-    unk_CC = 0;
-    unk_C4 = 0;
+void OverwriteQueryScreen::leave(int arg) {
+    blocksText = 0;
+    dateText = 0;
+    environmentText = 0;
+    hasEntry = 0;
     MenuScreen::leave(arg);
 }
 
-BOOL Unk_020cdb4c::onItemChosen(u32 i) {
-    unk_B4 = i;
-    switch (unk_B4) {
+BOOL OverwriteQueryScreen::onItemChosen(u32 i) {
+    choice = i;
+    switch (choice) {
     case 0:
-        func_020bd718("CustomDataOverwriteTitle");
-        func_020bd744(1);
-        func_020bd6c0("CustomDataDeleteConfirm");
-        func_020bd6f4(1);
-        func_020bd768(prevScreen, prevScreen);
-        func_020bd640(1);
+        yesNoQuerySetTitle("CustomDataOverwriteTitle");
+        yesNoQueryShowTitle(1);
+        yesNoQuerySetMessage("CustomDataDeleteConfirm");
+        yesNoQueryShowMessage(1);
+        yesNoQuerySetTargets(prevScreen, prevScreen);
+        yesNoQuerySetEditorBackground(1);
         func_020bd664(1, 1);
         break;
     case 1:
-        func_020bd718("CustomDataOverwriteTitle");
-        func_020bd744(1);
-        func_020bd6c0("CustomDataOverwriteConfirm");
-        func_020bd6f4(1);
-        func_020bd768(prevScreen, prevScreen);
-        func_020bd640(1);
+        yesNoQuerySetTitle("CustomDataOverwriteTitle");
+        yesNoQueryShowTitle(1);
+        yesNoQuerySetMessage("CustomDataOverwriteConfirm");
+        yesNoQueryShowMessage(1);
+        yesNoQuerySetTargets(prevScreen, prevScreen);
+        yesNoQuerySetEditorBackground(1);
         func_020bd664(1, 1);
         break;
     }
     return TRUE;
 }
 
-void Unk_020cdb4c::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     s32 day;
     s32 month;
     UiFactory* m;
@@ -155,18 +167,18 @@ void Unk_020cdb4c::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "CustomDataOverwriteTitle");
     title->setPos(0xf7000, 0x28000);
     a.ptr->addNode(func_0208f868(title.get()));
-    func_020cd380(a, b);
-    if (unk_C4 != 0) {
+    makeBlockTexts(a, b);
+    if (hasEntry != 0) {
         m = uiFactory;
         TextTable* t = textTable;
         s32 env = 3;
         char blocks[0x100];
         char date[0x100];
-        if (unk_BC == 0) {
+        if (entryKind == 0) {
             TrackInfo r;
-            savedTracks->getInfo(unk_C0, &r);
+            savedTracks->getInfo(entry, &r);
             formatString(blocks, 0x100, "%s (%u %s)", r.trackName, r.pieceCount, textTableGetText(t, textTableFindId(t, "CustomDataBlocks")));
-            unk_C8 = makeText(m, blocks, data_020ffda0.x, data_020ffda0.y, 0, 2, 0, 0xfc000);
+            blocksText = makeText(m, blocks, data_020ffda0.x, data_020ffda0.y, 0, 2, 0, 0xfc000);
             env = r.environment;
             day = r.day;
             month = r.month;
@@ -177,7 +189,7 @@ void Unk_020cdb4c::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
             formatString(date, 0x100, "%s %02u/%02u/%02u - %02u:%02u",
                           textTableGetText(t, textTableFindId(t, "CustomDataLastUpdate")), day, month, r.year, r.hour,
                           r.minute);
-        } else if (unk_BC != 1) {
+        } else if (entryKind != 1) {
             return;
         }
         const char* envName;
@@ -193,43 +205,43 @@ void Unk_020cdb4c::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         char envText[0x100];
         mode = textTableGetText(t, textTableFindId(t, modeName));
         formatString(envText, 0x100, "%s >> %s", textTableGetText(t, textTableFindId(t, envName)), mode);
-        unk_D0 = makeText(m, date, data_020ffda8.x, data_020ffda8.y, 0, 2, 0, 0xfc000);
-        unk_CC = makeText(m, envText, data_020ffdb0.x, data_020ffdb0.y, 0, 2, 0, 0xfc000);
-        if (unk_C8.ptr != 0) {
-            a.ptr->addNode(func_0208f868(unk_C8.ptr));
+        dateText = makeText(m, date, data_020ffda8.x, data_020ffda8.y, 0, 2, 0, 0xfc000);
+        environmentText = makeText(m, envText, data_020ffdb0.x, data_020ffdb0.y, 0, 2, 0, 0xfc000);
+        if (blocksText.ptr != 0) {
+            a.ptr->addNode(func_0208f868(blocksText.ptr));
         }
-        a.ptr->addNode(func_0208f868(unk_D0.ptr));
-        a.ptr->addNode(func_0208f868(unk_CC.ptr));
+        a.ptr->addNode(func_0208f868(dateText.ptr));
+        a.ptr->addNode(func_0208f868(environmentText.ptr));
     }
 }
 
-void Unk_020cdb4c::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void OverwriteQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->unk_10 = 2;
     p->unk_18 = 0x3b000;
     p->unk_1C = 0x1a000;
     p->unk_04 = prevScreen;
     p->unk_08 = 1;
     p->unk_0C = 2;
-    items->push_back(Unk_020bb9d0("CustomDataDeleteButton", 0x51, 2, 0));
-    items->push_back(Unk_020bb9d0("CustomDataOverwriteButton", unk_B8 ? 0x51 : 0x98, 2, 0));
+    items->push_back(MenuItem("CustomDataDeleteButton", 0x51, 2, 0));
+    items->push_back(MenuItem("CustomDataOverwriteButton", confirmOverwrite ? 0x51 : 0x98, 2, 0));
 }
 
-s32 Unk_020cdb4c::func_020cd50c() {
-    return ((Unk_020cdb4c*)stateMachine->getState(0x77))->unk_B4;
+s32 OverwriteQueryScreen::getChoice() {
+    return ((OverwriteQueryScreen*)stateMachine->getState(0x77))->choice;
 }
 
-void Unk_020cdb4c::func_020cd4f4(u8 v) {
-    ((Unk_020cdb4c*)stateMachine->getState(0x77))->unk_B8 = v;
+void OverwriteQueryScreen::setConfirmOverwrite(u8 v) {
+    ((OverwriteQueryScreen*)stateMachine->getState(0x77))->confirmOverwrite = v;
 }
 
-void Unk_020cdb4c::func_020cd4c8(s32 a, s32 b) {
-    Unk_020cdb4c* p = (Unk_020cdb4c*)stateMachine->getState(0x77);
-    p->unk_BC = a;
-    p->unk_C0 = b;
-    p->unk_C4 = 1;
+void OverwriteQueryScreen::setEntry(s32 a, s32 b) {
+    OverwriteQueryScreen* p = (OverwriteQueryScreen*)stateMachine->getState(0x77);
+    p->entryKind = a;
+    p->entry = b;
+    p->hasEntry = 1;
 }
 
-void Unk_020cdb4c::func_020cd380(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void OverwriteQueryScreen::makeBlockTexts(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     u16 n = editorGrid->pieceCount;
     char blocks[0x100];
     char avail[0x100];

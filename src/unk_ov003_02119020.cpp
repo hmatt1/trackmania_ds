@@ -27,7 +27,7 @@ struct MenuState;
 extern "C" {
 extern MenuState* menuState;
 
-void func_0209763c(int a, int b, int c, int d);
+void saveScreenStart(int a, int b, int c, int d);
 TrackShopEntry* getTrackShopEntry(Progression* s, s32 i);
 
 // menuState's functions (overlay 3, ARM)
@@ -45,7 +45,7 @@ struct ShopTracksStadiumScreen : ShopListScreen {
     virtual ~ShopTracksStadiumScreen();
     virtual void onLButton();
     virtual void onRButton();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual const char* listTitle() { return "ShopTracksButton"; }
 };
 
@@ -56,7 +56,7 @@ struct ShopTracksDesertScreen : ShopListScreen {
     virtual ~ShopTracksDesertScreen();
     virtual void onLButton();
     virtual void onRButton();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual const char* listTitle() { return "ShopTracksButton"; }
 };
 
@@ -67,7 +67,7 @@ struct ShopTracksRallyScreen : ShopListScreen {
     virtual ~ShopTracksRallyScreen();
     virtual void onLButton();
     virtual void onRButton();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual const char* listTitle() { return "ShopTracksButton"; }
 };
 
@@ -77,7 +77,7 @@ ShopTracksStadiumScreen::ShopTracksStadiumScreen() : ShopListScreen(0x84) {}
 
 ShopTracksStadiumScreen::~ShopTracksStadiumScreen() {}
 
-void ShopTracksStadiumScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ShopTracksStadiumScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7d;
     s32 n = progression->trackCount;
@@ -89,13 +89,13 @@ void ShopTracksStadiumScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov0
 }
 
 void ShopTracksStadiumScreen::onRButton() {
-    func_0209763c(0x81, 1, 0, 3);
+    saveScreenStart(0x81, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
 void ShopTracksStadiumScreen::onLButton() {
     menuStateSetEnvironment(menuState, 1);
-    func_0209763c(0x85, 1, 0, 3);
+    saveScreenStart(0x85, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
@@ -103,7 +103,7 @@ ShopTracksDesertScreen::ShopTracksDesertScreen() : ShopListScreen(0x85) {}
 
 ShopTracksDesertScreen::~ShopTracksDesertScreen() {}
 
-void ShopTracksDesertScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ShopTracksDesertScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7d;
     s32 n = progression->trackCount;
@@ -115,13 +115,13 @@ void ShopTracksDesertScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov00
 }
 
 void ShopTracksDesertScreen::onRButton() {
-    func_0209763c(0x82, 1, 0, 3);
+    saveScreenStart(0x82, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
 void ShopTracksDesertScreen::onLButton() {
     menuStateSetEnvironment(menuState, 2);
-    func_0209763c(0x86, 1, 0, 3);
+    saveScreenStart(0x86, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
@@ -129,7 +129,7 @@ ShopTracksRallyScreen::ShopTracksRallyScreen() : ShopListScreen(0x86) {}
 
 ShopTracksRallyScreen::~ShopTracksRallyScreen() {}
 
-void ShopTracksRallyScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ShopTracksRallyScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     ShopListScreen::makeItems(items, p);
     p->unk_04 = 0x7d;
     s32 n = progression->trackCount;
@@ -141,12 +141,12 @@ void ShopTracksRallyScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003
 }
 
 void ShopTracksRallyScreen::onRButton() {
-    func_0209763c(0x83, 1, 0, 3);
+    saveScreenStart(0x83, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }
 
 void ShopTracksRallyScreen::onLButton() {
     menuStateSetEnvironment(menuState, 0);
-    func_0209763c(0x84, 1, 0, 3);
+    saveScreenStart(0x84, 1, 0, 3);
     goTo(0x55, 2, 0, 0, 1);
 }

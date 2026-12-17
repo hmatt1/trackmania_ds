@@ -2,7 +2,7 @@
 // SaveTrackScreen, one of the classes 0x02042b70
 // creates (src/unk_02042a10.cpp, its index 0x71), derived from SavedTrackScreen (src/unk_020c846c.h). Its vf26 adds the
 // title "CustomDataSaveTrackTitle" and the texts makeBlockTexts makes ("CustomDataBlocks" with the count overlay 2
-// keeps, "CustomDataAvailableBlocks" with freeSlotCount's count), as Unk_020cdb4c (src/unk_020cd1b0.cpp) does; vf3
+// keeps, "CustomDataAvailableBlocks" with freeSlotCount's count), as OverwriteQueryScreen (src/unk_020cd1b0.cpp) does; vf3
 // goes on from the screens 0x74 (FileNameEntryScreen, src/unk_020caeec.cpp) and 0x51. The class's inline functions are ARM
 // copies first (the class is defined between nitro/code32.h and nitro/codereset.h), then its Thumb functions in the
 // reverse of their order here.
@@ -37,7 +37,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 // REVISIT: 0x0208f868 makes the counted pointer to the node from the text's (src/unk_0208a960.h, Unk_ptrFrom); its
 // real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-BOOL func_020bd698();
+BOOL yesNoQueryAnsweredYes();
 void editorUiSetTrackName(Unk_020c846c_ov002* p, char* name);
 }
 
@@ -49,10 +49,10 @@ struct FileNameEntryScreen {
     static void setAllowOldName(u8 v);
     static void setName(const char* name);
 };
-struct Unk_020cdb4c {
-    static void func_020cd4c8(s32 a, s32 b);
-    static void func_020cd4f4(u8 v);
-    static s32 func_020cd50c();
+struct OverwriteQueryScreen {
+    static void setEntry(s32 a, s32 b);
+    static void setConfirmOverwrite(u8 v);
+    static s32 getChoice();
 };
 
 // ---- the unit ----
@@ -75,7 +75,7 @@ struct SaveTrackScreen : SavedTrackScreen {
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual s32 vf29();
+    virtual s32 blankSlotEntry();
 
     void makeBlockTexts(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     static u8 wasCancelled();
@@ -113,8 +113,8 @@ void SaveTrackScreen::enter(int arg) {
             FileNameEntryScreen::setName("");
             return;
         }
-    } else if (arg == 0x51 && func_020bd698()) {
-        switch (Unk_020cdb4c::func_020cd50c()) {
+    } else if (arg == 0x51 && yesNoQueryAnsweredYes()) {
+        switch (OverwriteQueryScreen::getChoice()) {
         case 0:
             if (chosenKind == 0) {
                 d->deleteTrack(chosenEntry);
@@ -148,8 +148,8 @@ BOOL SaveTrackScreen::onItemChosen(u32 i) {
         none = TRUE;
     }
     // REVISIT: the ROM reads chosenKind again for the call; a volatile read stands for whatever kept it from being reused.
-    Unk_020cdb4c::func_020cd4c8(*(volatile s32*)&chosenKind, chosenEntry);
-    Unk_020cdb4c::func_020cd4f4(none);
+    OverwriteQueryScreen::setEntry(*(volatile s32*)&chosenKind, chosenEntry);
+    OverwriteQueryScreen::setConfirmOverwrite(none);
     goTo(0x77, 2, 0, 0, 1);
     return 0;
 }
@@ -175,7 +175,7 @@ void SaveTrackScreen::makeBlockTexts(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeText(uiFactory, avail, data_020ffd90.x, data_020ffd90.y, 0, 2, 0, 0xfc000));
 }
 
-s32 SaveTrackScreen::vf29() {
+s32 SaveTrackScreen::blankSlotEntry() {
     return savedTracks->savedCount();
 }
 

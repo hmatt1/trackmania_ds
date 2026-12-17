@@ -7,7 +7,7 @@
 // (0x7c). They differ only in vf27..vf29, the screens its three items ("EnvironmentStadiumButton",
 // "EnvironmentDesertButton", "EnvironmentRallyButton") lead to; back to 0x78 (the shop). vf5 stores the chosen
 // environment in the menu state (menuStateSetEnvironment); vf3, entered from one of the nine screens 0x7e..0x86, goes
-// straight back to its own screen (func_0209763c).
+// straight back to its own screen (saveScreenStart).
 // The object starts with the copies of the base's inline functions (D1, vf10, vf11, D0), then the derived classes'
 // constructors and the base's Thumb functions in the reverse of their order here, then the derived classes' copies
 // (each class's D1/D0, then their vf27..vf29).
@@ -30,7 +30,7 @@ extern UiSpriteTable* uiSpriteTable;
 extern MenuState* menuState;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
-void func_0209763c(int a, int b, int c, int d);
+void saveScreenStart(int a, int b, int c, int d);
 
 // menuState's functions (overlay 3, ARM)
 void menuStateSetEnvironment(MenuState* o, s32 v);
@@ -55,7 +55,7 @@ struct ShopEnvironmentSelectScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EnvironmentTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     // the screens the three environments lead to
     virtual u32 stadiumScreen() = 0;
     virtual u32 desertScreen() = 0;
@@ -67,7 +67,7 @@ struct ShopEnvironmentSelectScreen : FrontEndMenuScreen {
 void ShopEnvironmentSelectScreen::enter(int arg) {
     // the nine screens 0x7e..0x86 (vf27..vf29 of the three classes)
     if ((u32)(arg - 0x7e) <= 0x86 - 0x7e) {
-        func_0209763c(index, 1, 1, 3);
+        saveScreenStart(index, 1, 1, 3);
         return;
     }
     FrontEndMenuScreen::enter(arg);
@@ -83,10 +83,10 @@ void ShopEnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "RaceEnviromentSelectMenuTitle"));
 }
 
-void ShopEnvironmentSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("EnvironmentStadiumButton", stadiumScreen(), 2, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("EnvironmentDesertButton", desertScreen(), 2, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("EnvironmentRallyButton", rallyScreen(), 2, 0, 0, 0));
+void ShopEnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("EnvironmentStadiumButton", stadiumScreen(), 2, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("EnvironmentDesertButton", desertScreen(), 2, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("EnvironmentRallyButton", rallyScreen(), 2, 0, 0, 0));
     p->unk_04 = 0x78;
     p->unk_08 = 1;
     p->unk_0C = 0;

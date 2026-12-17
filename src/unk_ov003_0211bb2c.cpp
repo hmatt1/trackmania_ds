@@ -5,7 +5,7 @@
 // while the language shown differs from the language read (textTable's language and loadedLanguage), it calls
 // switchMode(0, 1, 1), else it goes on to 0x90 (or back to 7 when textTableHasConsoleLanguage says no); from 7 the same test;
 // from 0x23 (and from 0x91, which sets unk_0E) it takes both of the cross-fader's backgrounds off and calls
-// func_0209763c(5, 1, 1, 3). The functions come in the reverse of their order here.
+// saveScreenStart(5, 1, 1, 3). The functions come in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0211bb2c_notes.md. Names are placeholders except where the code shows what a thing
 // is.
 #include <nitro/types.h>
@@ -32,7 +32,7 @@ extern BackgroundFader* backgroundFader;
 
 // the cross-fader's: takes a part's backgrounds off the layer
 void removeBackgrounds(BackgroundFader* o, BackgroundFaderScreen* bg);
-void func_0209763c(int a, int b, int c, int d);
+void saveScreenStart(int a, int b, int c, int d);
 }
 
 // ---- the unit ----
@@ -85,7 +85,7 @@ void FrontEndEntryState::enter(int arg) {
     } else if (arg == 0x23) {
         if (unk_0E) {
             Unk_ov003_0211bb2c_clear();
-            func_0209763c(5, 1, 1, 3);
+            saveScreenStart(5, 1, 1, 3);
             return;
         }
         stateMachine->setNextState(0x90);
@@ -97,7 +97,7 @@ void FrontEndEntryState::enter(int arg) {
             return;
         }
         Unk_ov003_0211bb2c_clear();
-        func_0209763c(5, 1, 1, 3);
+        saveScreenStart(5, 1, 1, 3);
     }
 }
 

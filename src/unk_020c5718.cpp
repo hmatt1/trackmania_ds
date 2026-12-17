@@ -34,7 +34,7 @@ struct Unk_020c59d4 : MenuScreen {
     virtual void update(int arg);
     virtual BOOL onItemChosen(u32 i);
     virtual BOOL onBack();
-    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenCells();
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
@@ -63,15 +63,15 @@ void Unk_020c59d4::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(makeTextByName(uiFactory, "ExitConfirm", 0xf7000, 0x32000, 1, 2, 1, 0xf2000));
 }
 
-void Unk_020c59d4::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void Unk_020c59d4::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->unk_04 = prevScreen;
     p->unk_0C = 2;
     p->unk_08 = 1;
     p->unk_10 = 2;
     p->unk_18 = FX32_CONST(100);
     p->unk_1C = FX32_CONST(30);
-    items->push_back(Unk_020bb9d0("YesButtonText", prevScreen, 2, 0));
-    items->push_back(Unk_020bb9d0("NoButtonText", prevScreen, 2, 0));
+    items->push_back(MenuItem("YesButtonText", prevScreen, 2, 0));
+    items->push_back(MenuItem("NoButtonText", prevScreen, 2, 0));
 }
 
 BOOL Unk_020c59d4::onItemChosen(u32 i) {

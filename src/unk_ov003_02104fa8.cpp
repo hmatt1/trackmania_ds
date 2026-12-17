@@ -3,7 +3,7 @@
 // The single card play menu ("MultiCardTitle"): MultiCardPlayMenuScreen (index 0x36), derived from FrontEndMenuScreen
 // (src/unk_ov003_0211fbb0.h). Its vf25 makes two items, "ButtonCreateGame" and "ButtonJoinGame" (both to screen
 // 0x35, each with its unk_30..unk_38 set as the multiplayer menu's third item), back to the multiplayer menu (0x34);
-// vf23 tells screen 0x35 which (unk_5C: 2 create, 1 join) and clears the network layer's unk_00. Like the
+// vf23 tells screen 0x35 which (lobbyMode: 2 create, 1 join) and clears the network layer's unk_00. Like the
 // multiplayer menu (src/unk_ov003_02104afc.cpp) it declares no destructor: the implicit one's copies (D1, D0) come
 // first, then the copies of vf10 and vf11, then its functions in the reverse of their order here (ARM code too).
 // See docs/2026-12-10_object_ov003_02104fa8_notes.md. Names are placeholders except where the code shows what a thing
@@ -21,10 +21,10 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: screen 0x35 (the single card play screen); only its unk_5C is known (as in src/unk_ov003_02104afc.cpp).
+// REVISIT: screen 0x35 (the single card play screen); only its lobbyMode is known (as in src/unk_ov003_02104afc.cpp).
 struct Unk_ov003_02105170_35 {
     u8 unk_00[0x5c];
-    s32 unk_5C;
+    s32 lobbyMode;
 };
 
 // ---- the unit ----
@@ -38,14 +38,14 @@ struct MultiCardPlayMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
     virtual BOOL onItemChosen(int i);
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 MultiCardPlayMenuScreen::MultiCardPlayMenuScreen() : FrontEndMenuScreen(0x36) {}
 
-void MultiCardPlayMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("ButtonCreateGame", 0x35, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ButtonJoinGame", 0x35, 0, 0, 0, 0));
+void MultiCardPlayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("ButtonCreateGame", 0x35, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ButtonJoinGame", 0x35, 0, 0, 0, 0));
     for (int i = 0; i < items->size(); i++) {
         // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the Unk_Vec2 unk_34).
         Unk_Vec2* v = &(*items)[i].unk_34;
@@ -66,9 +66,9 @@ void MultiCardPlayMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov0
 BOOL MultiCardPlayMenuScreen::onItemChosen(int i) {
     Unk_ov003_02105170_35* s = (Unk_ov003_02105170_35*)stateMachine->getState(0x35);
     if (i == 1) {
-        s->unk_5C = 1;
+        s->lobbyMode = 1;
     } else if (i == 0) {
-        s->unk_5C = 2;
+        s->lobbyMode = 2;
     }
     networkLink->unk_00 = 0;
     return TRUE;

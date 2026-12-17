@@ -38,7 +38,7 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
                             fx32 width);
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
-void func_02097604(s32 error, int b, int c, int d);
+void saveScreenShowResult(s32 error, int b, int c, int d);
 }
 
 // ---- the unit ----
@@ -309,7 +309,7 @@ BOOL SendTrackScreen::func_02108464() {
     u8* data = savedTracks->readTrack(data_ov003_02126e0c, &size, &error);
     if (error != 0) {
         networkLink->end(0);
-        func_02097604(error, 1, 5, 3);
+        saveScreenShowResult(error, 1, 5, 3);
         return FALSE;
     }
     int n = size - (unk_74 >> 1) * 0x100;

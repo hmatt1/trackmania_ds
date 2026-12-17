@@ -45,17 +45,17 @@ struct TimeOfDayMenuScreen : FrontEndMenuScreen {
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/SunsetTopBG"; }
     virtual BOOL onItemChosen(int i);
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 #include <nitro/codereset.h>
 
 TimeOfDayMenuScreen::TimeOfDayMenuScreen() : FrontEndMenuScreen(0x69) {}
 
-void TimeOfDayMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("DaytimeSunriseButton", 0x5b, 2, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("DaytimeDaytimButton", 0x5b, 2, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("DaytimeSunsetButton", 0x5b, 2, 0, 0, 0));
+void TimeOfDayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("DaytimeSunriseButton", 0x5b, 2, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("DaytimeDaytimButton", 0x5b, 2, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("DaytimeSunsetButton", 0x5b, 2, 0, 0, 0));
     p->unk_04 = 99;
     p->unk_08 = 1;
     p->unk_0C = 0;

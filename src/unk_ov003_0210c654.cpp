@@ -40,7 +40,7 @@ struct StatisticsMenuScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 StatisticsMenuScreen::StatisticsMenuScreen() : FrontEndMenuScreen(0x88) {}
@@ -50,11 +50,11 @@ void StatisticsMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "StatisticsMenuTitle"));
 }
 
-void StatisticsMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("StatisticsRaceButton", 0x89, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("StatisticsPlatformButton", 0x8a, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("StatisticsPuzzleButton", 0x8b, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("StatisticsMultiplayerButton", 0x8c, 0, 0, 0, 0));
+void StatisticsMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("StatisticsRaceButton", 0x89, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("StatisticsPlatformButton", 0x8a, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("StatisticsPuzzleButton", 0x8b, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("StatisticsMultiplayerButton", 0x8c, 0, 0, 0, 0));
     p->unk_04 = 0x87;
     p->unk_08 = 1;
     p->unk_0C = 0;

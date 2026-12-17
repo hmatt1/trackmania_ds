@@ -1,10 +1,10 @@
 // 0x020cde64..0x020cdfec (.text), 0x020e4c9c..0x020e4cf4 (.data): one translation unit, all ARM code.
 //
-// Unk_020cdfa4, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x73), derived from
-// GameState (src/unk_02042750.h). Its vf3 with 0x51 or 0x72 goes back to the object at unk_10 (0x98 at first);
-// with another index it keeps that index in unk_10, sets the texts "CustomDataSaveGhostTitle" and
+// SaveGhostQueryScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x73), derived from
+// GameState (src/unk_02042750.h). Its vf3 with 0x51 or 0x72 goes back to the object at returnState (0x98 at first);
+// with another index it keeps that index in returnState, sets the texts "CustomDataSaveGhostTitle" and
 // "CustomDataSaveNewGhostMsg" through the base MenuScreen's object's functions at 0x020bd640..0x020bd744, and
-// goes to object 0x51. func_020cdf80 sets unk_14 of the instance 0x02042aa4 holds (0x020ca5a0 calls it). The
+// goes to object 0x51. func_020cdf80 sets entry of the instance 0x02042aa4 holds (0x020ca5a0 calls it). The
 // destructor's copies come first, then the functions in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -17,63 +17,68 @@
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
 extern "C" {
-BOOL func_020bd698();
-void func_020bd718(const char* s);
-void func_020bd744(int a);
-void func_020bd6c0(const char* s);
-void func_020bd6f4(int a);
-void func_020bd640(int a);
+BOOL yesNoQueryAnsweredYes();
+void yesNoQuerySetTitle(const char* s);
+void yesNoQueryShowTitle(int a);
+void yesNoQuerySetMessage(const char* s);
+void yesNoQueryShowMessage(int a);
+void yesNoQuerySetEditorBackground(int a);
 }
 
 // ---- the unit ----
 
-struct Unk_020cdfa4 : GameState {
-    s32 unk_10;
-    s32 unk_14;
+// EVIDENCE: SaveGhostQueryScreen: state 0x73, sets the yes/no query (0x51) to "CustomDataSaveGhostTitle" /
+//   "CustomDataSaveNewGhostMsg" and goes there, then back to the state it came from (SaveGhostScreen's blank slot
+//   and overwrite lead here). Was Unk_020cdfa4.
+struct SaveGhostQueryScreen : GameState {
+    s32 returnState;  // EVIDENCE: the state enter came from (0x98 at first); it goes back there after the query. Was unk_10.
+    s32 entry;  // EVIDENCE: the entry SaveGhostScreen chose (setEntry), -1 for none. Was unk_14.
 
-    Unk_020cdfa4();
+    SaveGhostQueryScreen();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_02091efc.cpp.
-    virtual ~Unk_020cdfa4() {}
+    virtual ~SaveGhostQueryScreen() {}
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
 
-    static void func_020cdf80(s32 v);
+    // EVIDENCE: setEntry: the instance's entry (SaveGhostScreen: its chosen or blank slot entry, -1). Was
+    //   func_020cdf80.
+    static void setEntry(s32 v);
 };
 
-Unk_020cdfa4::Unk_020cdfa4() : GameState(0x73, 2), unk_10(0x98), unk_14(-1) {}
+SaveGhostQueryScreen::SaveGhostQueryScreen() : GameState(0x73, 2), returnState(0x98), entry(-1) {}
 
-void Unk_020cdfa4::func_020cdf80(s32 v) {
-    ((Unk_020cdfa4*)stateMachine->getState(0x73))->unk_14 = v;
+void SaveGhostQueryScreen::setEntry(s32 v) {
+    ((SaveGhostQueryScreen*)stateMachine->getState(0x73))->entry = v;
 }
 
-void Unk_020cdfa4::enter(int arg) {
+void SaveGhostQueryScreen::enter(int arg) {
     if (arg == 0x51) {
-        if (func_020bd698()) {
-            unk_14 = -1;
+        if (yesNoQueryAnsweredYes()) {
+            entry = -1;
         }
-        stateMachine->setNextState(unk_10);
+        stateMachine->setNextState(returnState);
         return;
     }
     if (arg == 0x72) {
-        if (unk_14 != -1) {
-            unk_14 = -1;
+        if (entry != -1) {
+            entry = -1;
         }
-        stateMachine->setNextState(unk_10);
+        stateMachine->setNextState(returnState);
         return;
     }
-    unk_10 = arg;
-    unk_14 = -1;
-    func_020bd718("CustomDataSaveGhostTitle");
-    func_020bd744(1);
-    func_020bd6c0("CustomDataSaveNewGhostMsg");
-    func_020bd6f4(1);
-    func_020bd640(1);
+    returnState = arg;
+    entry = -1;
+    yesNoQuerySetTitle("CustomDataSaveGhostTitle");
+    yesNoQueryShowTitle(1);
+    yesNoQuerySetMessage("CustomDataSaveNewGhostMsg");
+    yesNoQueryShowMessage(1);
+    yesNoQuerySetEditorBackground(1);
     stateMachine->setNextState(0x51);
 }
 
-void Unk_020cdfa4::leave(int arg) {}
+void SaveGhostQueryScreen::leave(int arg) {}
 
-void Unk_020cdfa4::update(int arg) {
+void SaveGhostQueryScreen::update(int arg) {
     stateMachine->setNextState(0x72);
 }

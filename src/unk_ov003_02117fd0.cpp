@@ -90,7 +90,7 @@ void ShopListScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(makeText(uiFactory, coins, 0x80000, 0xb8000, 1, 1, 2, 0xfc000));
 }
 
-void ShopListScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ShopListScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     p->unk_04 = 0x78;
     p->unk_08 = 1;
     p->unk_0C = 0;
@@ -106,7 +106,7 @@ void ShopListScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_021111
 void ShopListScreen::leave(int arg) {
     if (arg == 0x79) {
         unk_60 = selected;
-        Unk_020d1c4c* it = &unk_64[selected];
+        FrontEndMenuItem* it = &unk_64[selected];
         // REVISIT: the item's text word read as the name.
         ((ShopPurchaseConfirmScreen*)stateMachine->getState(0x79))
             ->func_ov003_021196f4(it->unk_10, it->unk_14, (const char*)it->unk_00);
@@ -118,7 +118,7 @@ void ShopListScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
 }
 
-void ShopListScreen::addShopItem(Unk_ov003_0211113c_Items* items, u32 kind, s32 i) {
+void ShopListScreen::addShopItem(FrontEndMenuItems* items, u32 kind, s32 i) {
     ProfileProgress* coins = Unk_ov003_02117fd0_coins();
     Progression* s = progression;
     u32 env = 0;
@@ -152,7 +152,7 @@ void ShopListScreen::addShopItem(Unk_ov003_0211113c_Items* items, u32 kind, s32 
     } else if (price > coins->getCoppers(3)) {
         next = 0x7a;
     }
-    Unk_020d1c4c item(name, next, 0, 0, 0, 0);
+    FrontEndMenuItem item(name, next, 0, 0, 0, 0);
     item.unk_10 = i;
     item.unk_14 = id;
     char text[12];

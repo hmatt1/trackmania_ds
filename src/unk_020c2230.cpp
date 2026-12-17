@@ -90,7 +90,7 @@ struct TrackSettingsScreen : MenuScreen {
     virtual void leave(int arg);
     virtual BOOL onBack();
     virtual void onConfirmNoItem();
-    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 
@@ -260,7 +260,7 @@ void TrackSettingsScreen::update(int arg) {
     }
 }
 
-void TrackSettingsScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void TrackSettingsScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->unk_04 = 0x56;
     p->unk_0C = 2;
 }

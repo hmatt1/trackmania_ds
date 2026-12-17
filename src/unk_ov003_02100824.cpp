@@ -45,7 +45,7 @@ struct EditorMenuScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/EditorTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 #include <nitro/codereset.h>
@@ -57,10 +57,10 @@ void EditorMenuScreen::enter(int arg) {
     raceSetup->trackNumber = -1;
 }
 
-void EditorMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("CreateChallengeButton", 99, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("LoadChallengeButton", 0x68, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ShareChallengeButton", 0x38, 0, 0, 0, 0));
+void EditorMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("CreateChallengeButton", 99, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("LoadChallengeButton", 0x68, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ShareChallengeButton", 0x38, 0, 0, 0, 0));
     p->unk_04 = 5;
     p->unk_08 = 1;
     p->unk_0C = 0;

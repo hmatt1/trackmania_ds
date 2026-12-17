@@ -16,7 +16,8 @@
 // A 0x48-byte item (0x020bb9d0 is its constructor): unk_00 the text of the name (textTable's), then the three
 // values given. GhostSelectScreen (src/unk_020c4f64.cpp) sets the fields from unk_18 on.
 // REVISIT: the item's own text as a struct, as the ROM copies it with a byte loop in member order.
-struct Unk_020bb9d0_Text {
+// EVIDENCE: MenuItemText: the item's own 12-character text (unk_19). Was Unk_020bb9d0_Text.
+struct MenuItemText {
     char unk_00[12];
     operator char*() { return unk_00; }
 };
@@ -26,17 +27,21 @@ struct Unk_020bb9d0_Text {
 // src/unk_020c70c0.cpp) keeps only word 0 of its temporary in a register, which an enum at 0x04 gives and s32, u32,
 // int, a pointer or fx32 there do not (docs/2026-12-07_object_020c70c0_notes.md, "The item's member types").
 // REVISIT: no enumerator's name is known, so the values stay numbers and the constructor casts.
-enum Unk_020bb9d0_04 { Unk_020bb9d0_04_0 };
+// EVIDENCE: MenuItemTarget: the state an item leads to (goTo's first argument). Was Unk_020bb9d0_04.
+enum MenuItemTarget { Unk_020bb9d0_04_0 };
 
-struct Unk_020bb9d0 {
+// EVIDENCE: MenuItem: an item of MenuScreen's list (the derived screens' makeItems push_back it with a text name
+//   such as "YesButtonText", "CustomDataDeleteButton", and the state it leads to; updateScreen goes there on
+//   confirm). Was Unk_020bb9d0.
+struct MenuItem {
     const char* unk_00;
-    Unk_020bb9d0_04 unk_04;
+    MenuItemTarget unk_04;
     s32 unk_08;  // 1 or 2: which sound vf7 plays
     u8 unk_0C;
     s32 unk_10;
     s32 unk_14;
     u8 unk_18;
-    Unk_020bb9d0_Text unk_19;
+    MenuItemText unk_19;
     // The ROM copies an item member by member with a generated copy constructor (0x020ca1d8 out of line; inlined in
     // the base's push_back copies 0x020b94b8 and 0x020bbedc) and passes items by value as the address of a temporary:
     // some member has a user copy constructor. The positions are the game's vector class, which has one.
@@ -47,28 +52,32 @@ struct Unk_020bb9d0 {
     s32 unk_3C;       // a second sprite
     Unk_Vec2 unk_40;
 
-    Unk_020bb9d0(const char* name, s32 a, s32 b, u8 c);
+    MenuItem(const char* name, s32 a, s32 b, u8 c);
     // 0x020bb9a0: the same with the text itself. REVISIT: the parameter's type only has to differ from the name's.
-    Unk_020bb9d0(char* text, s32 a, s32 b, u8 c);
+    MenuItem(char* text, s32 a, s32 b, u8 c);
 };
 
 // The items (unk_64). The derived classes' files call push_back on it (their vf15): each object gets its own copies
 // of the vector's functions, which the link drops for the base's (0x020b9448 and what it calls), and with them the
 // "vector length error" that ends each of those files' strings.
-typedef std::vector<Unk_020bb9d0> Unk_020bb914_Items;
+// EVIDENCE: MenuItems: MenuScreen's item vector (unk_64), makeItems' first argument. Was Unk_020bb914_Items.
+typedef std::vector<MenuItem> MenuItems;
 
 // A 12-byte element of the second vector (unk_70; one per item shown, 0x020b8f50 makes it): three nodes of the
 // texts' tree.
 struct MenuNode;
 struct TextNode;
-struct Unk_020bb914_70 {
+// EVIDENCE: MenuItemNodes: the nodes made for one shown item (unk_70's element). Was Unk_020bb914_70.
+struct MenuItemNodes {
     Unk_Ptr<MenuNode> unk_00;  // the item's node
     Unk_Ptr<TextNode> unk_04;  // its text
     Unk_Ptr<MenuNode> unk_08;
 };
 
 // What vf15 fills in (the base keeps it at 0x2C; vf26 sets the defaults before calling vf15).
-struct Unk_020bb914_15 {
+// EVIDENCE: MenuItemLayout: how the items are laid out (shown count, first y, step; title, back state), makeItems'
+//   second argument. Was Unk_020bb914_15.
+struct MenuItemLayout {
     s32 unk_00;  // a text's number (-1: none), shown as the title
     s32 unk_04;
     u8 unk_08;
@@ -112,8 +121,8 @@ struct MenuScreen : GameState {
     MenuNode* unk_24;  // the race result screens (src/unk_020bdbf0.cpp) hide them (0x0208c4d8)
     MenuNode* unk_28;
     u8 unk_2C[0x64 - 0x2c];
-    Unk_020bb914_Items unk_64;
-    std::vector<Unk_020bb914_70> unk_70;  // the nodes of the items shown; SavedTrackScreen reads its size
+    MenuItems unk_64;
+    std::vector<MenuItemNodes> unk_70;  // the nodes of the items shown; SavedTrackScreen reads its size
     u8 unk_7C;
     u8 unk_7D[0xb4 - 0x7d];
 #else
@@ -149,7 +158,7 @@ struct MenuScreen : GameState {
     virtual void vf13() {}
     virtual void onButton(s32 r) {}
 #endif
-    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) = 0;
+    virtual void makeItems(MenuItems* items, MenuItemLayout* p) = 0;
     virtual void makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void chooseItem(u32 i);
 #ifndef UNK_020BB914_OWN

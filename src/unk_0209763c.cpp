@@ -1,9 +1,9 @@
 // 0x0209763c..0x02097eb0 (.text), 0x020e1a90..0x020e1afc (.data): one translation unit, Thumb.
 //
-// Unk_02097e6c, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x55): the screen shown while
+// SaveScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x55): the screen shown while
 // the save tables are written, read or deleted ("savescreen", "Saving", "Deleting", "ErrorSaveFailed",
-// "ErrorLoadFailed", "SaveCorrupt"). func_0209763c sets which job it does (unk_14) and where it goes afterwards
-// (unk_10, unk_18). The functions come in the reverse of their order here.
+// "ErrorLoadFailed", "SaveCorrupt"). saveScreenStart sets which job it does (job) and where it goes afterwards
+// (nextState, nextMode). The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -25,72 +25,75 @@ extern SoundSystemBase* soundSystem;
 
 // ---- the unit ----
 
-struct Unk_02097e6c : GameState {
-    s32 unk_10;  // the object to switch to when done
-    s32 unk_14;  // the job: 0..5
-    s32 unk_18;  // 3: switch with setNextState, else switchMode(unk_18, unk_10, 1)
+// EVIDENCE: SaveScreen: state 0x55 on the "savescreen" layer, shown while saveTables are loaded, saved or erased or a
+//   track written ("Saving", "Deleting", "ErrorSaveFailed", "ErrorLoadFailed", "SaveCorrupt"); saveScreenStart
+//   and saveScreenShowResult set it up. Was Unk_02097e6c.
+struct SaveScreen : GameState {
+    s32 nextState;  // the object to switch to when done. EVIDENCE. Was unk_10.
+    s32 job;  // the job: 0 load, 1 save, 2 write the track and save, 3 erase, 4 check storage, 5 show a result. EVIDENCE. Was unk_14.
+    s32 nextMode;  // 3: switch with setNextState, else switchMode(nextMode, nextState, 1). EVIDENCE. Was unk_18.
     s32 unk_1C;
-    s32 unk_20;  // the state
-    s32 unk_24;  // frames in the state
-    s32 unk_28;  // the job's result
-    Unk_0203fb84_T<Menu> unk_2C;
-    Unk_0203fb84_T<Layer> unk_30;
-    u8 unk_34;
-    u8 unk_35;
+    s32 step;  // update's state (0 show, 1 work, 2 wait, 3 result, 4/5 error, 6 fade out). EVIDENCE. Was unk_20.
+    s32 frames;  // frames in the state. EVIDENCE. Was unk_24.
+    s32 result;  // the job's result (0 OK, 1 save failed, 2 load failed, 3 corrupt). EVIDENCE. Was unk_28.
+    Unk_0203fb84_T<Menu> menu;  // EVIDENCE: the Menu with the job's or error's text. Was unk_2C.
+    Unk_0203fb84_T<Layer> layer;  // EVIDENCE: the "savescreen" layer. Was unk_30.
+    u8 savedLayerFlag;  // EVIDENCE: layer 0's unk_2C, cleared by enter and given back by leave. Was unk_34.
+    u8 savedMainOnBottom;  // EVIDENCE: graphicsManager->isMainOnBottom() at enter, set again by leave. Was unk_35.
 
-    Unk_02097e6c();
-    virtual ~Unk_02097e6c();
+    SaveScreen();
+    virtual ~SaveScreen();
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
 };
 
-Unk_02097e6c::Unk_02097e6c()
-    : GameState(0x55, -1), unk_10(0x98), unk_14(0), unk_18(3), unk_20(1), unk_24(0), unk_28(0), unk_34(0),
-      unk_35(0) {
+SaveScreen::SaveScreen()
+    : GameState(0x55, -1), nextState(0x98), job(0), nextMode(3), step(1), frames(0), result(0), savedLayerFlag(0),
+      savedMainOnBottom(0) {
 }
 
-Unk_02097e6c::~Unk_02097e6c() {
+SaveScreen::~SaveScreen() {
 }
 
-void Unk_02097e6c::enter(int arg) {
-    unk_35 = graphicsManager->isMainOnBottom();
+void SaveScreen::enter(int arg) {
+    savedMainOnBottom = graphicsManager->isMainOnBottom();
     cardBackup->setBusy(1);
     SaveTables* tables = saveTables;
     Unk_0203fb84_T<Layer> a = application->getLayer(0);
     Unk_0203fb84_T<Layer> b = application->getLayer(1);
-    unk_34 = a->unk_2C;
+    savedLayerFlag = a->unk_2C;
     a->unk_2C = 0;
     if (b) {
         b->unk_2C = 0;
     }
-    unk_30 = new Layer(NameId<Unk_020f35f8>("savescreen"), 0, 0x80);
-    if (unk_14 == 1 && !tables->func_02041c78()) {
-        unk_28 = tables->save();
-        unk_20 = 3;
+    layer = new Layer(NameId<Unk_020f35f8>("savescreen"), 0, 0x80);
+    if (job == 1 && !tables->func_02041c78()) {
+        result = tables->save();
+        step = 3;
         return;
     }
-    if (unk_14 == 5) {
-        unk_20 = 3;
+    if (job == 5) {
+        step = 3;
     } else {
-        unk_20 = 0;
+        step = 0;
     }
     graphicsManager->setMainOnBottom(0);
 }
 
-void Unk_02097e6c::update(int arg) {
+void SaveScreen::update(int arg) {
     s32 choice;
-    if (unk_2C) {
-        choice = unk_2C->update();
+    if (menu) {
+        choice = menu->update();
     } else {
         choice = -1;
     }
-    unk_24++;
-    switch (unk_20) {
+    frames++;
+    switch (step) {
     case 0: {
-        unk_2C = new Menu(unk_30, 1);
+        menu = new Menu(layer, 1);
         const char* s = 0;
-        switch (unk_14) {
+        switch (job) {
         case 0:
             break;
         case 1:
@@ -106,69 +109,69 @@ void Unk_02097e6c::update(int arg) {
             break;
         }
         if (s) {
-            unk_2C->addNode(makeTextByName(uiFactory, s, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
+            menu->addNode(makeTextByName(uiFactory, s, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
         }
-        if (unk_14 != 4) {
+        if (job != 4) {
             application->showLoadingScreen(TRUE, 6, 1);
         }
         brightnessFadeTo(brightnessFade, 0, 0x3f, 0x3f, 0xf6);
-        unk_24 = 0;
-        unk_20 = 1;
-        unk_28 = 0;
+        frames = 0;
+        step = 1;
+        result = 0;
         return;
     }
     case 1: {
-        if (unk_24 < 30) {
+        if (frames < 30) {
             return;
         }
         SaveTables* tables = saveTables;
-        switch (unk_14) {
+        switch (job) {
         case 0:
-            unk_28 = tables->load();
-            unk_20 = 3;
+            result = tables->load();
+            step = 3;
             return;
         case 1:
-            unk_28 = tables->save();
-            unk_20 = 2;
+            result = tables->save();
+            step = 2;
             return;
         case 2:
-            unk_28 = savedTracks->writeTrack();
-            if (unk_28 == 0) {
-                unk_28 = tables->save();
+            result = savedTracks->writeTrack();
+            if (result == 0) {
+                result = tables->save();
             }
-            unk_20 = 2;
+            step = 2;
             return;
         case 3:
-            unk_28 = tables->erase();
-            unk_20 = 2;
+            result = tables->erase();
+            step = 2;
             return;
         case 4:
             if (!tables->canReadStorage()) {
-                unk_28 = 2;
+                result = 2;
             } else {
-                unk_28 = 0;
+                result = 0;
             }
-            unk_20 = 3;
+            step = 3;
             return;
         }
         return;
     }
     case 2:
-        if (unk_24 >= 60) {
-            unk_20 = 3;
+        if (frames >= 60) {
+            step = 3;
         }
         return;
     case 3: {
-        if (unk_14 != 4 && unk_14 != 5) {
+        if (job != 4 && job != 5) {
             application->showLoadingScreen(FALSE, 0, 1);
         }
-        if (unk_28 == 0) {
+        if (result == 0) {
             brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
-            unk_20 = 6;
+            step = 6;
             return;
         }
         const char* s = 0;
-        switch (unk_28) {
+        switch (result) {
         case 1:
             s = "ErrorSaveFailed";
             break;
@@ -182,55 +185,57 @@ void Unk_02097e6c::update(int arg) {
         cardBackup->setBusy(0);
         brightnessFadeToNormal(brightnessFade, 0x10, 0x10, 0xf6);
         UiFactory* fonts = uiFactory;
-        unk_2C = new Menu(unk_30, 1);
-        unk_2C->addNode(makeTextByName(fonts, s, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
-        if (unk_28 == 3) {
+        menu = new Menu(layer, 1);
+        menu->addNode(makeTextByName(fonts, s, 0x80000, 0x60000, 0, 1, 1, 0xf2000));
+        if (result == 3) {
             Unk_Ptr<MenuNode> n = new MenuNode(0, 0, 0x100000, 0xc0000, 0);
-            unk_2C->addNode(n);
-            unk_20 = 5;
+            menu->addNode(n);
+            step = 5;
         } else {
             soundSystem->stopAll(0);
-            unk_20 = 4;
+            step = 4;
         }
         return;
     }
     case 5:
         if (choice == 0) {
-            unk_14 = 1;
-            unk_20 = 0;
+            job = 1;
+            step = 0;
         }
         return;
     case 6:
         if (brightnessFade->fading) {
             return;
         }
-        if (unk_18 == 3) {
-            stateMachine->setNextState(unk_10);
+        if (nextMode == 3) {
+            stateMachine->setNextState(nextState);
         } else {
-            switchMode(unk_18, unk_10, 1);
+            switchMode(nextMode, nextState, 1);
         }
         return;
     }
 }
 
-void Unk_02097e6c::leave(int arg) {
+void SaveScreen::leave(int arg) {
     cardBackup->setBusy(0);
-    unk_2C = 0;
-    unk_30 = 0;
-    graphicsManager->setMainOnBottom(unk_35);
+    menu = 0;
+    layer = 0;
+    graphicsManager->setMainOnBottom(savedMainOnBottom);
     Unk_0203fb84_T<Layer> a = application->getLayer(0);
     Unk_0203fb84_T<Layer> b = application->getLayer(1);
-    a->unk_2C = unk_34;
+    a->unk_2C = savedLayerFlag;
     if (b) {
-        b->unk_2C = unk_34;
+        b->unk_2C = savedLayerFlag;
     }
 }
 
-extern "C" void func_0209763c(s32 next, s32 job, BOOL now, s32 how) {
-    Unk_02097e6c* p = (Unk_02097e6c*)stateMachine->getState(0x55);
-    p->unk_10 = next;
-    p->unk_14 = job;
-    p->unk_18 = how;
+// EVIDENCE: saveScreenStart: sets SaveScreen's nextState, job and nextMode, and goes to 0x55 when now. Was
+//   func_0209763c.
+extern "C" void saveScreenStart(s32 next, s32 job, BOOL now, s32 how) {
+    SaveScreen* p = (SaveScreen*)stateMachine->getState(0x55);
+    p->nextState = next;
+    p->job = job;
+    p->nextMode = how;
     if (now) {
         stateMachine->setNextState(0x55);
     }

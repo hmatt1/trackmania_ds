@@ -25,7 +25,7 @@ struct LoadTrackScreen : SavedTrackScreen {
     virtual void enter(int arg);
     virtual void leave(int arg);
     virtual BOOL onItemChosen(u32 i);
-    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenBackground() { return "Editor/Screen/PauseTopBG"; }
     virtual const char* topScreenPalette() { return "Editor/Screen/help_all"; }
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
@@ -57,7 +57,7 @@ void LoadTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "CustomDataLoadTrackTitle"));
 }
 
-void LoadTrackScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void LoadTrackScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     p->unk_10 = 3;
     p->unk_18 = 0x2b000;
     p->unk_1C = 0x23000;
@@ -66,15 +66,15 @@ void LoadTrackScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_08 = 1;
     s32 n = savedTracks->savedCount();
     for (s32 i = 0; i < n; i++) {
-        func_020c767c(items, 0, i);
+        addEntry(items, 0, i);
     }
     // REVISIT: the items as the std::vector they are (src/unk_020bb914.h declares them as a struct).
     Unk_020c846c_Vec& v = *(Unk_020c846c_Vec*)items;
     if (sortOrder == 0) {
-        std::sort(v.begin(), v.end(), func_020c7548);
+        std::sort(v.begin(), v.end(), compareSavedTracksByName);
     } else if (sortOrder == 1) {
-        std::sort(v.rbegin(), v.rend(), func_020c7548);
+        std::sort(v.rbegin(), v.rend(), compareSavedTracksByName);
     } else if (sortOrder == 2) {
-        std::sort(v.begin(), v.end(), func_020c7480);
+        std::sort(v.begin(), v.end(), compareSavedTracksByDate);
     }
 }

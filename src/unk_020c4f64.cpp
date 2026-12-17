@@ -59,9 +59,9 @@ struct GhostSelectScreen : MenuScreen {
     virtual void enter(int arg);
     virtual void update(int arg);
     virtual void leave(int arg);
-    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
-    virtual void vf28(const char* name, s32 a, fx32 time, Unk_020bb914_Items* items);
+    virtual void vf28(const char* name, s32 a, fx32 time, MenuItems* items);
 
     void func_020c4fac(fx32 time, char* buf);
 };
@@ -141,7 +141,7 @@ inline void func_020c5174_inline(SaveTables* m, RaceSetup* s, s32* out) {
     ((ProfileProgress*)e)->getRaceBestTime(a, b, c);
 }
 
-void GhostSelectScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     s32 gold;
     s32 silver;
     s32 bronze;
@@ -157,13 +157,13 @@ void GhostSelectScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p)
     p->unk_1C = FX32_CONST(30);
 }
 
-void GhostSelectScreen::vf28(const char* name, s32 a, fx32 time, Unk_020bb914_Items* items) {
+void GhostSelectScreen::vf28(const char* name, s32 a, fx32 time, MenuItems* items) {
     s32 b = 87;
     if (raceSetup->mode == 3) {
         b = 89;
     }
     char buf[12];
-    Unk_020bb9d0 item(name, b, 0, 0);
+    MenuItem item(name, b, 0, 0);
     item.unk_30 = a;
     item.unk_34.x = FX32_CONST(20);
     item.unk_34.y = FX32_CONST(19);

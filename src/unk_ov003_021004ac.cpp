@@ -42,7 +42,7 @@ struct MainMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ConceptTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int i);
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 #include <nitro/codereset.h>
@@ -64,13 +64,13 @@ void MainMenuScreen::updateScreen(int arg) {
     FrontEndMenuScreen::updateScreen(arg);
 }
 
-void MainMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("SoloButton", 0x5c, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("EditorButton", 0x67, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("NetworkButton", 0x34, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ShopButton", 0x78, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ProfileButton", 0x87, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("OptionsButton", 6, 0, 0, 0, 0));
+void MainMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("SoloButton", 0x5c, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("EditorButton", 0x67, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("NetworkButton", 0x34, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ShopButton", 0x78, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ProfileButton", 0x87, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("OptionsButton", 6, 0, 0, 0, 0));
     p->unk_10 = 6;
     p->unk_18 = FX32_CONST(7);
     p->unk_1C = FX32_CONST(26);

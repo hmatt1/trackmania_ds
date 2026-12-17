@@ -4,9 +4,9 @@
 //
 // FrontEndSavedTrackScreen (src/unk_ov003_0211fbb0.h), the list of the saved tracks that the load challenge screen
 // (src/unk_020c5d20.cpp) and the share host menu (src/unk_ov003_0210c0b0.cpp) derive from: the twin of the main
-// module's SavedTrackScreen (src/unk_020c70c0.cpp). vf25 adds an item per record of savedTracks (func_0211ee2c; with
-// unk_E8 only those whose func_020936dc is true; not the environments unk_F0 leaves out) and sorts them by name, by
-// name backwards or by date (unk_EC). vf21 takes the bottom screen's two buttons: 0x1f4 changes the order, 0x1f6 the
+// module's SavedTrackScreen (src/unk_020c70c0.cpp). vf25 adds an item per record of savedTracks (addEntry; with
+// unk_E8 only those whose func_020936dc is true; not the environments envFilter leaves out) and sorts them by name, by
+// name backwards or by date (sortOrder). vf21 takes the bottom screen's two buttons: 0x1f4 changes the order, 0x1f6 the
 // environment filter, and both fill the items again. vf28 shows the chosen track's name, date, environment and mode,
 // and blocks. The object has its Thumb functions in the reverse of their order here, then the copies of std::sort for
 // its items (with plain and with reverse iterators) and their helpers.
@@ -49,8 +49,10 @@ void func_ov003_02110324(FrontEndMenuScreen* p);
 
 // The two orders (0x0211ed3c: the names; 0x0211ec74: the saved dates, newest first). They take the items by value,
 // as SavedTrackScreen's. REVISIT: C names, as their real names are not known.
-bool func_ov003_0211ec74(Unk_020d1c4c a, Unk_020d1c4c b);
-bool func_ov003_0211ed3c(Unk_020d1c4c a, Unk_020d1c4c b);
+// EVIDENCE: the two orders of makeItems: TrackInfo's year..second, newest first, and compareStrings of the names,
+//   as the main module's compareSavedTracksByDate/ByName. Were func_ov003_0211ec74 / func_ov003_0211ed3c.
+bool frontEndCompareSavedTracksByDate(FrontEndMenuItem a, FrontEndMenuItem b);
+bool frontEndCompareSavedTracksByName(FrontEndMenuItem a, FrontEndMenuItem b);
 }
 
 // The places of the nodes (built by the file's __sinit in this order; 0x02126ed0 and 0x02126ea0 are not used).
@@ -79,58 +81,58 @@ inline const char* Unk_ov003_0211fbb0_text(TextTable* t, const char* name) {
 
 // ---- the unit ----
 
-FrontEndSavedTrackScreen::FrontEndSavedTrackScreen(u32 index) : FrontEndMenuScreen(index), unk_E8(0), unk_EC(0), unk_F0(0) {}
+FrontEndSavedTrackScreen::FrontEndSavedTrackScreen(u32 index) : FrontEndMenuScreen(index), unk_E8(0), sortOrder(0), envFilter(0) {}
 
 FrontEndSavedTrackScreen::~FrontEndSavedTrackScreen() {}
 
 void FrontEndSavedTrackScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
-    unk_EC = 0;
-    unk_F0 = 0;
+    sortOrder = 0;
+    envFilter = 0;
 }
 
 void FrontEndSavedTrackScreen::leave(int arg) {
-    unk_3D4 = (MenuNode*)0;
-    unk_3D8 = (MenuNode*)0;
-    unk_3C4 = (TextNode*)0;
-    unk_3CC = (TextNode*)0;
-    unk_3C8 = (TextNode*)0;
-    unk_3D0 = (TextNode*)0;
+    sortButton = (MenuNode*)0;
+    filterButton = (MenuNode*)0;
+    nameText = (TextNode*)0;
+    dateText = (TextNode*)0;
+    environmentText = (TextNode*)0;
+    blocksText = (TextNode*)0;
     FrontEndMenuScreen::leave(arg);
 }
 
 void FrontEndSavedTrackScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     FrontEndMenuScreen::makeMenus(a, b);
     UiFactory* m = uiFactory;
-    unk_3D4 = makeSilentButton(m, 0x9c, 0x1f4, 0, data_ov003_02126ed8);
-    b.ptr->addNode(unk_3D4);
+    sortButton = makeSilentButton(m, 0x9c, 0x1f4, 0, data_ov003_02126ed8);
+    b.ptr->addNode(sortButton);
     b.ptr->addNode(makeEntryNode(uiFactory, 0x9f, data_ov003_02126ec0));
-    unk_3D8 = makeSilentButton(m, 0x95, 0x1f6, 0, data_ov003_02126ea8);
-    b.ptr->addNode(unk_3D8);
-    unk_3C4 = makeText(m, "", data_ov003_02126ee0.x, data_ov003_02126ee0.y, 0, 2, 0, 0xfc000);
-    unk_3CC = makeText(m, "", data_ov003_02126eb0.x, data_ov003_02126eb0.y, 0, 2, 0, 0xfc000);
-    unk_3C8 = makeText(m, "", data_ov003_02126eb8.x, data_ov003_02126eb8.y, 0, 2, 0, 0xfc000);
-    unk_3D0 = makeText(m, "", data_ov003_02126ec8.x, data_ov003_02126ec8.y, 0, 2, 0, 0xfc000);
-    a.ptr->addNode(func_0208f868(unk_3C4.ptr));
-    a.ptr->addNode(func_0208f868(unk_3CC.ptr));
-    a.ptr->addNode(func_0208f868(unk_3C8.ptr));
-    a.ptr->addNode(func_0208f868(unk_3D0.ptr));
+    filterButton = makeSilentButton(m, 0x95, 0x1f6, 0, data_ov003_02126ea8);
+    b.ptr->addNode(filterButton);
+    nameText = makeText(m, "", data_ov003_02126ee0.x, data_ov003_02126ee0.y, 0, 2, 0, 0xfc000);
+    dateText = makeText(m, "", data_ov003_02126eb0.x, data_ov003_02126eb0.y, 0, 2, 0, 0xfc000);
+    environmentText = makeText(m, "", data_ov003_02126eb8.x, data_ov003_02126eb8.y, 0, 2, 0, 0xfc000);
+    blocksText = makeText(m, "", data_ov003_02126ec8.x, data_ov003_02126ec8.y, 0, 2, 0, 0xfc000);
+    a.ptr->addNode(func_0208f868(nameText.ptr));
+    a.ptr->addNode(func_0208f868(dateText.ptr));
+    a.ptr->addNode(func_0208f868(environmentText.ptr));
+    a.ptr->addNode(func_0208f868(blocksText.ptr));
     showItemDetails(selected);
 }
 
 void FrontEndSavedTrackScreen::onButton(s32 r) {
     switch (r) {
     case 0x1f4:
-        unk_EC++;
-        if (unk_EC >= 3) {
-            unk_EC = 0;
+        sortOrder++;
+        if (sortOrder >= 3) {
+            sortOrder = 0;
         }
-        if (unk_EC == 0) {
-            setNodeSpriteEntry(&unk_3D4->sprites[0], getSpriteEntry(uiFactory, 0x9c));
-        } else if (unk_EC == 1) {
-            setNodeSpriteEntry(&unk_3D4->sprites[0], getSpriteEntry(uiFactory, 0x9d));
-        } else if (unk_EC == 2) {
-            setNodeSpriteEntry(&unk_3D4->sprites[0], getSpriteEntry(uiFactory, 0x9e));
+        if (sortOrder == 0) {
+            setNodeSpriteEntry(&sortButton->sprites[0], getSpriteEntry(uiFactory, 0x9c));
+        } else if (sortOrder == 1) {
+            setNodeSpriteEntry(&sortButton->sprites[0], getSpriteEntry(uiFactory, 0x9d));
+        } else if (sortOrder == 2) {
+            setNodeSpriteEntry(&sortButton->sprites[0], getSpriteEntry(uiFactory, 0x9e));
         }
         func_ov003_0210fb18(this);
         makeItems(&unk_64, &unk_7C);
@@ -142,7 +144,7 @@ void FrontEndSavedTrackScreen::onButton(s32 r) {
     case 0x1f5:
         break;
     case 0x1f6: {
-        s32 k = (unk_F0 >> 2) & 7;
+        s32 k = (envFilter >> 2) & 7;
         // REVISIT: <= 0 for the ROM's bgt (as in SavedTrackScreen::onButton); 0 is the lowest k can be.
         if (k <= 0) {
             k = 6;
@@ -153,15 +155,15 @@ void FrontEndSavedTrackScreen::onButton(s32 r) {
         } else if (k == 3) {
             k = 0;
         }
-        unk_F0 = (unk_F0 | 0x1c) & (k << 2);
+        envFilter = (envFilter | 0x1c) & (k << 2);
         if (k == 0) {
-            setNodeSpriteEntry(&unk_3D8->sprites[0], getSpriteEntry(uiFactory, 0x95));
+            setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x95));
         } else if (k == 6) {
-            setNodeSpriteEntry(&unk_3D8->sprites[0], getSpriteEntry(uiFactory, 0x98));
+            setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x98));
         } else if (k == 5) {
-            setNodeSpriteEntry(&unk_3D8->sprites[0], getSpriteEntry(uiFactory, 0x97));
+            setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x97));
         } else if (k == 3) {
-            setNodeSpriteEntry(&unk_3D8->sprites[0], getSpriteEntry(uiFactory, 0x96));
+            setNodeSpriteEntry(&filterButton->sprites[0], getSpriteEntry(uiFactory, 0x96));
         }
         func_ov003_0210fb18(this);
         makeItems(&unk_64, &unk_7C);
@@ -180,14 +182,14 @@ void FrontEndSavedTrackScreen::onSelectionChanged(int i) {
 
 void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
     if (unk_64.size() == 0 || unk_70.size() == 0 || i >= unk_64.size()) {
-        unk_3C4->setText("");
-        unk_3CC->setText("");
-        unk_3C8->setText("");
-        unk_3D0->setText("");
+        nameText->setText("");
+        dateText->setText("");
+        environmentText->setText("");
+        blocksText->setText("");
         return;
     }
     TextTable* t = textTable;
-    Unk_020d1c4c* e = &unk_64[i];
+    FrontEndMenuItem* e = &unk_64[i];
     s32 kind = (e->unk_14 >> 2) & 7;
     u8 platform = 0;
     char blocks[0x100];
@@ -229,13 +231,13 @@ void FrontEndSavedTrackScreen::showItemDetails(u32 i) {
     }
     const char* mode = Unk_ov003_0211fbb0_text(t, modeName);
     formatString(envText, 0x100, "%s >> %s", Unk_ov003_0211fbb0_text(t, envName), mode);
-    unk_3C4->setText((const char*)e->unk_00);
-    unk_3CC->setText(date);
-    unk_3C8->setText(envText);
-    unk_3D0->setText(blocks);
+    nameText->setText((const char*)e->unk_00);
+    dateText->setText(date);
+    environmentText->setText(envText);
+    blocksText->setText(blocks);
 }
 
-void FrontEndSavedTrackScreen::func_0211ee2c(Unk_ov003_0211113c_Items* items, int kind, int i) {
+void FrontEndSavedTrackScreen::addEntry(FrontEndMenuItems* items, int kind, int i) {
     SavedTracks* d = savedTracks;
     s32 flags = 0;
     if (kind == 0) {
@@ -247,25 +249,25 @@ void FrontEndSavedTrackScreen::func_0211ee2c(Unk_ov003_0211113c_Items* items, in
         flags = ((1 << d->getEnvironment(i)) << 2) | 1;
     } else if (kind == 1) {
         // REVISIT: the one-pass loop stands for whatever made the ROM load the constant 1 before the environment (as in
-        // SavedTrackScreen::func_020c767c).
+        // SavedTrackScreen::addEntry).
         s32 env;
         for (int k = 0; k < 1; k++) {
             env = raceSetup->environment;
         }
         flags = ((1 << env) << 2) | 2;
     }
-    if ((unk_F0 & flags) == 0 && kind == 0) {
+    if ((envFilter & flags) == 0 && kind == 0) {
         TrackInfo r;
         d->getInfo(i, &r);
-        memcpy(unk_F4[i].unk_00, r.trackName, 12);
-        Unk_020d1c4c item(nameOf(i), vf27(), 2, 0, 0, 0);
+        memcpy(entryNames[i].unk_00, r.trackName, 12);
+        FrontEndMenuItem item(nameOf(i), vf27(), 2, 0, 0, 0);
         item.unk_10 = i;
         item.unk_14 = flags;
         items->push_back(item);
     }
 }
 
-void FrontEndSavedTrackScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void FrontEndSavedTrackScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     p->unk_04 = prevScreen;
     p->unk_08 = 1;
     p->unk_0C = 0;
@@ -275,25 +277,25 @@ void FrontEndSavedTrackScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov
     p->unk_14 = 0;
     s32 n = savedTracks->savedCount();
     for (s32 i = 0; i < n; i++) {
-        func_0211ee2c(items, 0, i);
+        addEntry(items, 0, i);
     }
-    if (unk_EC == 0) {
-        std::sort(items->begin(), items->end(), func_ov003_0211ed3c);
-    } else if (unk_EC == 1) {
-        std::sort(items->rbegin(), items->rend(), func_ov003_0211ed3c);
-    } else if (unk_EC == 2) {
-        std::sort(items->begin(), items->end(), func_ov003_0211ec74);
+    if (sortOrder == 0) {
+        std::sort(items->begin(), items->end(), frontEndCompareSavedTracksByName);
+    } else if (sortOrder == 1) {
+        std::sort(items->rbegin(), items->rend(), frontEndCompareSavedTracksByName);
+    } else if (sortOrder == 2) {
+        std::sort(items->begin(), items->end(), frontEndCompareSavedTracksByDate);
     }
 }
 
-bool func_ov003_0211ed3c(Unk_020d1c4c a, Unk_020d1c4c b) {
+bool frontEndCompareSavedTracksByName(FrontEndMenuItem a, FrontEndMenuItem b) {
     if (compareStrings((const char*)a.unk_00, (const char*)b.unk_00) < 0) {
         return 1;
     }
     return 0;
 }
 
-bool func_ov003_0211ec74(Unk_020d1c4c a, Unk_020d1c4c b) {
+bool frontEndCompareSavedTracksByDate(FrontEndMenuItem a, FrontEndMenuItem b) {
     SavedTracks* d = savedTracks;
     TrackInfo ra;
     d->getInfo(a.unk_10, &ra);

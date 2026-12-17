@@ -142,7 +142,7 @@ extern void* trackScene;
 extern void* particleManager;
 extern PlayerCarList* playerCarList;
 
-void func_02097604(s32 error, int b, int c, int d);
+void saveScreenShowResult(s32 error, int b, int c, int d);
 void audioManagerUpdate(AudioManager* p);
 void func_020a743c(Unk_027e0ba4* p);
 s32 cameraManagerGetMainKind(void* p);
@@ -194,7 +194,7 @@ static inline Unk_01fffa74_Player* Unk_01fffa74_player(Unk_01fffa74_Players* pla
 extern "C" void updateRace(RaceTrack* p, int arg) {
     if (p->loadError != 0) {
         brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
-        func_02097604(p->loadError, 0, 5, 0);
+        saveScreenShowResult(p->loadError, 0, 5, 0);
         stateMachine->setNextState(0x55);
         audioManager->unk_2C[1] = 1;
         return;

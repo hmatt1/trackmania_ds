@@ -49,7 +49,7 @@ struct NetworkRace {
     void retire();
 };
 struct HotSeatRace {
-    void func_020b28b8();
+    void endTurn();
 };
 
 // The object of index 0x56 (one of the classes 0x02042b70 creates); only the two bytes used here are known.
@@ -77,13 +77,13 @@ MenuNode* makeBButton(UiSpriteTable* p, int i);
 // REVISIT: as in src/unk_020bdbf0.cpp (src/unk_0208a960.h, Unk_ptrFrom); its real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
-void func_020bd640(u8 a);
+void yesNoQuerySetEditorBackground(u8 a);
 void func_020bd664(u8 a, u8 b);
-u8 func_020bd698();
-void func_020bd6c0(const char* s);
-void func_020bd6f4(u8 a);
-void func_020bd718(const char* s);
-void func_020bd744(u8 a);
+u8 yesNoQueryAnsweredYes();
+void yesNoQuerySetMessage(const char* s);
+void yesNoQueryShowMessage(u8 a);
+void yesNoQuerySetTitle(const char* s);
+void yesNoQueryShowTitle(u8 a);
 
 void func_ov002_02115c18(RaceTrack* p);
 void func_ov002_02115bac(RaceTrack* p);
@@ -121,7 +121,7 @@ struct PauseScreen : MenuScreen {
     virtual void leave(int arg);
     virtual BOOL onItemChosen(u32 i);
     virtual BOOL onBack();
-    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenBackground();
     virtual const char* topScreenPalette();
     virtual void updateScreen(int arg);
@@ -175,7 +175,7 @@ void PauseScreen::enter(int arg) {
     graphicsManager->setWaitForVBlank(1);
     unk_18 = 0;
     if (arg == 0x51) {
-        if (func_020bd698()) {
+        if (yesNoQueryAnsweredYes()) {
             runConfirmedItem(chosenItem);
             return;
         }
@@ -209,11 +209,11 @@ void PauseScreen::enter(int arg) {
 
 void PauseScreen::leave(int arg) {
     if (arg == 0x51) {
-        func_020bd718("PauseMsg");
-        func_020bd744(1);
-        func_020bd6c0("QuitConfirmMsg");
-        func_020bd6f4(1);
-        func_020bd640(0);
+        yesNoQuerySetTitle("PauseMsg");
+        yesNoQueryShowTitle(1);
+        yesNoQuerySetMessage("QuitConfirmMsg");
+        yesNoQueryShowMessage(1);
+        yesNoQuerySetEditorBackground(0);
         BOOL restart = (prevScreen == 0x29 && chosenItem == 1) || (prevScreen == 0x27 && chosenItem == 1);
         func_020bd664(!restart, raceSetup->mode == 7);
     } else {
@@ -293,7 +293,7 @@ void PauseScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
 }
 
-void PauseScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void PauseScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
     s32 resume;
     s32 next;
     NetworkGame* g = networkGame;
@@ -311,41 +311,41 @@ void PauseScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     }
     switch (raceSetup->mode) {
     case 2:
-        items->push_back(Unk_020bb9d0("ResumeMsg", resume, 0, 0));
-        items->push_back(Unk_020bb9d0("RetireMsg", 0x51, 0, 0));
-        items->push_back(Unk_020bb9d0("QuitMsg", 0x51, 0, 0));
+        items->push_back(MenuItem("ResumeMsg", resume, 0, 0));
+        items->push_back(MenuItem("RetireMsg", 0x51, 0, 0));
+        items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
         p->unk_10 = 3;
         p->unk_18 = FX32_CONST(26);
         p->unk_1C = FX32_CONST(36);
         break;
     case 4:
     case 5:
-        items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
-        items->push_back(Unk_020bb9d0("DropOutMsg", 0x51, 0, 0));
-        items->push_back(Unk_020bb9d0("QuitMsg", 0x51, 0, 0));
+        items->push_back(MenuItem("ResumeMsg", prevScreen, 0, 0));
+        items->push_back(MenuItem("DropOutMsg", 0x51, 0, 0));
+        items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
         p->unk_10 = 3;
         p->unk_18 = FX32_CONST(26);
         p->unk_1C = FX32_CONST(36);
         break;
     case 6:
-        items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
-        items->push_back(Unk_020bb9d0("RestartRaceMsg", prevScreen, 0, 0));
-        items->push_back(Unk_020bb9d0("EditorMsg", prevScreen, 0, 0));
+        items->push_back(MenuItem("ResumeMsg", prevScreen, 0, 0));
+        items->push_back(MenuItem("RestartRaceMsg", prevScreen, 0, 0));
+        items->push_back(MenuItem("EditorMsg", prevScreen, 0, 0));
         p->unk_10 = 3;
         p->unk_18 = FX32_CONST(26);
         p->unk_1C = FX32_CONST(36);
         break;
     case 7:
         if (editorItems) {
-            items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
-            items->push_back(Unk_020bb9d0("RestartRaceMsg", prevScreen, 0, 0));
-            items->push_back(Unk_020bb9d0("EditorMsg", prevScreen, 2, 0));
-            items->push_back(Unk_020bb9d0("ChangeTrackMsg", 0x51, 2, 0));
-            items->push_back(Unk_020bb9d0("QuitMsg", 0x51, 2, 0));
+            items->push_back(MenuItem("ResumeMsg", prevScreen, 0, 0));
+            items->push_back(MenuItem("RestartRaceMsg", prevScreen, 0, 0));
+            items->push_back(MenuItem("EditorMsg", prevScreen, 2, 0));
+            items->push_back(MenuItem("ChangeTrackMsg", 0x51, 2, 0));
+            items->push_back(MenuItem("QuitMsg", 0x51, 2, 0));
         } else {
-            items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
-            items->push_back(Unk_020bb9d0("ChangeTrackMsg", 0x51, 2, 0));
-            items->push_back(Unk_020bb9d0("QuitMsg", 0x51, 2, 0));
+            items->push_back(MenuItem("ResumeMsg", prevScreen, 0, 0));
+            items->push_back(MenuItem("ChangeTrackMsg", 0x51, 2, 0));
+            items->push_back(MenuItem("QuitMsg", 0x51, 2, 0));
         }
         p->unk_10 = 5;
         p->unk_18 = FX32_CONST(18);
@@ -353,10 +353,10 @@ void PauseScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
         break;
     case 1:
         next = raceSetup->difficulty == 6 ? 0x57 : 0x58;
-        items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
-        items->push_back(Unk_020bb9d0("RestartRaceMsg", next, 0, 0));
-        items->push_back(Unk_020bb9d0("ChangeTrackMsg", 0x51, 0, 0));
-        items->push_back(Unk_020bb9d0("QuitMsg", 0x51, 0, 0));
+        items->push_back(MenuItem("ResumeMsg", prevScreen, 0, 0));
+        items->push_back(MenuItem("RestartRaceMsg", next, 0, 0));
+        items->push_back(MenuItem("ChangeTrackMsg", 0x51, 0, 0));
+        items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
         p->unk_10 = 4;
         p->unk_18 = FX32_CONST(24);
         p->unk_1C = FX32_CONST(37);
@@ -366,20 +366,20 @@ void PauseScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
         if (raceSetupHasShuffledTrackLeft(raceSetup)) {
             next = 0x51;
         }
-        items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
-        items->push_back(Unk_020bb9d0("RestartRaceMsg", 0x58, 0, 0));
-        items->push_back(Unk_020bb9d0("SkipTrackMsg", next, 0, 0));
-        items->push_back(Unk_020bb9d0("QuitMsg", 0x51, 0, 0));
+        items->push_back(MenuItem("ResumeMsg", prevScreen, 0, 0));
+        items->push_back(MenuItem("RestartRaceMsg", 0x58, 0, 0));
+        items->push_back(MenuItem("SkipTrackMsg", next, 0, 0));
+        items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
         p->unk_10 = 4;
         p->unk_18 = FX32_CONST(24);
         p->unk_1C = FX32_CONST(37);
         break;
     case 8:
     default:
-        items->push_back(Unk_020bb9d0("ResumeMsg", prevScreen, 0, 0));
-        items->push_back(Unk_020bb9d0("RestartRaceMsg", prevScreen, 0, 0));
-        items->push_back(Unk_020bb9d0("ChangeTrackMsg", 0x51, 0, 0));
-        items->push_back(Unk_020bb9d0("QuitMsg", 0x51, 0, 0));
+        items->push_back(MenuItem("ResumeMsg", prevScreen, 0, 0));
+        items->push_back(MenuItem("RestartRaceMsg", prevScreen, 0, 0));
+        items->push_back(MenuItem("ChangeTrackMsg", 0x51, 0, 0));
+        items->push_back(MenuItem("QuitMsg", 0x51, 0, 0));
         p->unk_10 = 4;
         p->unk_18 = FX32_CONST(24);
         p->unk_1C = FX32_CONST(37);
@@ -465,7 +465,7 @@ void PauseScreen::runConfirmedItem(u32 i) {
         if (i == 1) {
             HotSeatRace* s = (HotSeatRace*)stateMachine->getState(0x29);
             if (s) {
-                s->func_020b28b8();
+                s->endTurn();
             }
             resumeRace();
             stateMachine->setNextState(prevScreen);

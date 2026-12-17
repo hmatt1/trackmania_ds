@@ -1,6 +1,6 @@
 // 0x020bd5f8..0x020bdbf0 (.text), 0x020e33f0..0x020e3500 (.data): one translation unit, all ARM code.
 //
-// Unk_020bdba4, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x51), derived from
+// YesNoQueryScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x51), derived from
 // MenuScreen (src/unk_020bb914.h): two texts and two items ("YesButtonText", "NoButtonText") that other code sets
 // through the instance 0x02042aa4 holds (the plain functions here). The functions come in the reverse of their order
 // here, after the destructor's copies.
@@ -26,24 +26,27 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 
 // ---- the unit ----
 
-struct Unk_020bdba4 : MenuScreen {
-    u8 unk_B4;
-    char unk_B5[0x100];
-    u8 unk_1B5;
-    char unk_1B6[0x100];
-    u8 unk_2B6;
+// EVIDENCE: YesNoQueryScreen: state 0x51, a title and a message other code sets ("CustomDataOverwriteTitle" /
+//   "CustomDataDeleteConfirm", "PauseMsg" / "QuitConfirmMsg", ...) over "YesButtonText" and "NoButtonText"; the caller
+//   reads the answer back (yesNoQueryAnsweredYes) when entered from 0x51. Was Unk_020bdba4.
+struct YesNoQueryScreen : MenuScreen {
+    u8 showTitle;  // EVIDENCE: makeMenus adds the title while set (yesNoQueryShowTitle). Was unk_B4.
+    char title[0x100];  // EVIDENCE: the title's text name (yesNoQuerySetTitle; makeFittedTextByName). Was unk_B5.
+    u8 showMessage;  // EVIDENCE: makeMenus adds the message while set (yesNoQueryShowMessage). Was unk_1B5.
+    char message[0x100];  // EVIDENCE: the message's text name (yesNoQuerySetMessage; makeTextByName). Was unk_1B6.
+    u8 answeredYes;  // EVIDENCE: onItemChosen: 1 for item 0 ("YesButtonText"); yesNoQueryAnsweredYes. Was unk_2B6.
     u8 unk_2B7;
     u8 unk_2B8;
-    s32 unk_2BC;
-    s32 unk_2C0;
-    u8 unk_2C4;
+    s32 yesState;  // EVIDENCE: the state "YesButtonText" leads to (152: back where it came from); yesNoQuerySetTargets. Was unk_2BC.
+    s32 noState;  // EVIDENCE: the state "NoButtonText" and back lead to (152: back); yesNoQuerySetTargets. Was unk_2C0.
+    u8 editorBackground;  // EVIDENCE: the top screen is the editor's ("Editor/Screen/PauseTopBG", "Editor/Screen/help_all") while set. Was unk_2C4.
 
-    Unk_020bdba4();
+    YesNoQueryScreen();
     // REVISIT: inline for the order of its copies (D1, D0 at the start of the object), as in src/unk_020ced8c.cpp.
-    virtual ~Unk_020bdba4() {}
+    virtual ~YesNoQueryScreen() {}
     virtual void enter(int arg);
     virtual BOOL onItemChosen(u32 i);
-    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
+    virtual void makeItems(MenuItems* items, MenuItemLayout* p);
     virtual const char* topScreenBackground();
     virtual const char* topScreenPalette();
     virtual const char* bottomScreenBackground();
@@ -51,66 +54,67 @@ struct Unk_020bdba4 : MenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
-static inline Unk_020bdba4* Unk_020bdba4_get() {
-    return (Unk_020bdba4*)stateMachine->getState(0x51);
+// EVIDENCE: getYesNoQueryScreen: stateMachine->getState(0x51). Was Unk_020bdba4_get.
+static inline YesNoQueryScreen* getYesNoQueryScreen() {
+    return (YesNoQueryScreen*)stateMachine->getState(0x51);
 }
 
 extern "C" {
-void func_020bd640(u8 a);
+void yesNoQuerySetEditorBackground(u8 a);
 void func_020bd664(u8 a, u8 b);
-u8 func_020bd698();
-void func_020bd6c0(const char* s);
-void func_020bd6f4(u8 a);
-void func_020bd718(const char* s);
-void func_020bd744(u8 a);
-void func_020bd768(s32 a, s32 b);
+u8 yesNoQueryAnsweredYes();
+void yesNoQuerySetMessage(const char* s);
+void yesNoQueryShowMessage(u8 a);
+void yesNoQuerySetTitle(const char* s);
+void yesNoQueryShowTitle(u8 a);
+void yesNoQuerySetTargets(s32 a, s32 b);
 }
 
-Unk_020bdba4::Unk_020bdba4() : MenuScreen(0x51) {
-    unk_B4 = 0;
-    unk_1B5 = 0;
-    unk_2B6 = 0;
+YesNoQueryScreen::YesNoQueryScreen() : MenuScreen(0x51) {
+    showTitle = 0;
+    showMessage = 0;
+    answeredYes = 0;
     unk_2B7 = 0;
     unk_2B8 = 0;
-    unk_2BC = 152;
-    unk_2C0 = 152;
-    unk_2C4 = 0;
+    yesState = 152;
+    noState = 152;
+    editorBackground = 0;
 }
 
-void Unk_020bdba4::enter(int arg) {
+void YesNoQueryScreen::enter(int arg) {
     if (topScreenBackground() != 0) {
         unk_7C = 1;
     } else {
         unk_7C = 0;
     }
     MenuScreen::enter(arg);
-    unk_2B6 = 0;
+    answeredYes = 0;
     selected = 1;
     func_020b9428().ptr->selectNodeById(selected);
 }
 
-void Unk_020bdba4::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
+void YesNoQueryScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     MenuScreen::makeMenus(a, b);
     UiFactory* m = uiFactory;
-    if (unk_B4 != 0) {
-        a.ptr->addNode(makeFittedTextByName(uiSpriteTable, unk_B5));
+    if (showTitle != 0) {
+        a.ptr->addNode(makeFittedTextByName(uiSpriteTable, title));
     }
-    if (unk_1B5 != 0) {
-        b.ptr->addNode(makeTextByName(m, unk_1B6, 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
+    if (showMessage != 0) {
+        b.ptr->addNode(makeTextByName(m, message, 0xf7000, 0x23000, 1, 2, 1, 0xf2000));
     }
 }
 
-void Unk_020bdba4::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
-    s32 yes = unk_2BC;
+void YesNoQueryScreen::makeItems(MenuItems* items, MenuItemLayout* p) {
+    s32 yes = yesState;
     if (yes == 152) {
         yes = prevScreen;
     }
-    s32 no = unk_2C0;
+    s32 no = noState;
     if (no == 152) {
         no = prevScreen;
     }
-    items->push_back(Unk_020bb9d0("YesButtonText", yes, unk_2B7 != 0 ? 2 : 0, 0));
-    items->push_back(Unk_020bb9d0("NoButtonText", no, unk_2B8 != 0 ? 2 : 0, 0));
+    items->push_back(MenuItem("YesButtonText", yes, unk_2B7 != 0 ? 2 : 0, 0));
+    items->push_back(MenuItem("NoButtonText", no, unk_2B8 != 0 ? 2 : 0, 0));
     p->unk_04 = no;
     p->unk_0C = unk_2B8 != 0 ? 2 : 0;
     p->unk_08 = 1;
@@ -119,65 +123,69 @@ void Unk_020bdba4::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     p->unk_1C = FX32_CONST(26);
 }
 
-BOOL Unk_020bdba4::onItemChosen(u32 i) {
+BOOL YesNoQueryScreen::onItemChosen(u32 i) {
     if (i == 0) {
-        unk_2B6 = 1;
+        answeredYes = 1;
     } else {
-        unk_2B6 = 0;
+        answeredYes = 0;
     }
-    unk_2BC = 152;
-    unk_2C0 = 152;
+    yesState = 152;
+    noState = 152;
     return TRUE;
 }
 
-const char* Unk_020bdba4::topScreenBackground() {
-    return unk_2C4 != 0 ? "Editor/Screen/PauseTopBG" : 0;
+const char* YesNoQueryScreen::topScreenBackground() {
+    return editorBackground != 0 ? "Editor/Screen/PauseTopBG" : 0;
 }
 
-const char* Unk_020bdba4::topScreenPalette() {
-    return unk_2C4 != 0 ? "Editor/Screen/help_all" : 0;
+const char* YesNoQueryScreen::topScreenPalette() {
+    return editorBackground != 0 ? "Editor/Screen/help_all" : 0;
 }
 
-const char* Unk_020bdba4::bottomScreenBackground() {
+const char* YesNoQueryScreen::bottomScreenBackground() {
     return "hud/screen/pausebottomscreen";
 }
 
-const char* Unk_020bdba4::bottomScreenPalette() {
+const char* YesNoQueryScreen::bottomScreenPalette() {
     return "hud/screen/hud_palette8bit";
 }
 
-void func_020bd768(s32 a, s32 b) {
-    Unk_020bdba4* p = Unk_020bdba4_get();
-    p->unk_2BC = a;
-    p->unk_2C0 = b;
+// EVIDENCE: the setters of the instance 0x51 (YesNoQueryScreen's fields of the same names). Were func_020bd768
+//   (SetTargets), func_020bd744 (ShowTitle), func_020bd718 (SetTitle), func_020bd6f4 (ShowMessage), func_020bd6c0
+//   (SetMessage), func_020bd698 (AnsweredYes), func_020bd640 (SetEditorBackground).
+// NOTE: func_020bd664 sets unk_2B7/unk_2B8 (the yes/no items' second value 2 or 0 and the layout's unk_0C).
+void yesNoQuerySetTargets(s32 a, s32 b) {
+    YesNoQueryScreen* p = getYesNoQueryScreen();
+    p->yesState = a;
+    p->noState = b;
 }
 
-void func_020bd744(u8 a) {
-    Unk_020bdba4_get()->unk_B4 = a;
+void yesNoQueryShowTitle(u8 a) {
+    getYesNoQueryScreen()->showTitle = a;
 }
 
-void func_020bd718(const char* s) {
-    copyString(Unk_020bdba4_get()->unk_B5, s);
+void yesNoQuerySetTitle(const char* s) {
+    copyString(getYesNoQueryScreen()->title, s);
 }
 
-void func_020bd6f4(u8 a) {
-    Unk_020bdba4_get()->unk_1B5 = a;
+void yesNoQueryShowMessage(u8 a) {
+    getYesNoQueryScreen()->showMessage = a;
 }
 
-void func_020bd6c0(const char* s) {
-    copyString(Unk_020bdba4_get()->unk_1B6, s);
+void yesNoQuerySetMessage(const char* s) {
+    copyString(getYesNoQueryScreen()->message, s);
 }
 
-u8 func_020bd698() {
-    return Unk_020bdba4_get()->unk_2B6;
+u8 yesNoQueryAnsweredYes() {
+    return getYesNoQueryScreen()->answeredYes;
 }
 
 void func_020bd664(u8 a, u8 b) {
-    Unk_020bdba4* p = Unk_020bdba4_get();
+    YesNoQueryScreen* p = getYesNoQueryScreen();
     p->unk_2B7 = a;
     p->unk_2B8 = b;
 }
 
-void func_020bd640(u8 a) {
-    Unk_020bdba4_get()->unk_2C4 = a;
+void yesNoQuerySetEditorBackground(u8 a) {
+    getYesNoQueryScreen()->editorBackground = a;
 }

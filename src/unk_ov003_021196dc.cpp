@@ -98,7 +98,7 @@ struct ShopPurchaseConfirmScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual const char* bottomScreenBackground();
     virtual BOOL onItemChosen(int i);
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     void func_ov003_021196f4(s32 a, s32 b, const char* name);
 };
 
@@ -177,9 +177,9 @@ void ShopPurchaseConfirmScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->addNode(makeText(uiFactory, buf, 0xf7000, 0x1e000, 1, 2, 1, 0xf2000));
 }
 
-void ShopPurchaseConfirmScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("YesButtonText", prevScreen, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("NoButtonText", prevScreen, 0, 0, 0, 0));
+void ShopPurchaseConfirmScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("YesButtonText", prevScreen, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("NoButtonText", prevScreen, 0, 0, 0, 0));
     p->unk_04 = prevScreen;
     p->unk_08 = 1;
     p->unk_0C = 0;

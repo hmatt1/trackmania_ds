@@ -18,7 +18,7 @@
 
 // ---- what the unit uses from elsewhere ----
 
-extern "C" void func_02097604(s32 error, int b, int c, int d);
+extern "C" void saveScreenShowResult(s32 error, int b, int c, int d);
 extern "C" void audioManagerUnloadSounds(AudioManager* self);
 
 // ---- the unit ----
@@ -84,7 +84,7 @@ void SavedTrackTransfer::enter(int arg) {
             audioManager->unk_2C[1] = 1;
             audioManagerUnloadSounds(audioManager);
             networkLink->end(0);
-            func_02097604(error, 1, 5, 0);
+            saveScreenShowResult(error, 1, 5, 0);
             return;
         }
         dataSize = size;

@@ -59,7 +59,7 @@ struct Unk_020ced38 : MenuScreen {
     virtual void update(int arg);
     virtual void leave(int arg);
     virtual BOOL onBack();
-    virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {}
+    virtual void makeItems(MenuItems* items, MenuItemLayout* p) {}
     virtual const char* topScreenCells() { return "Editor/cell/EditorTop"; }
     virtual void updateScreen(int arg);
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);

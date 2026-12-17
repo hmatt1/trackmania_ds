@@ -83,12 +83,12 @@ struct EnvironmentSelectScreen : FrontEndMenuScreen {
     virtual void chooseItem(int i);
     virtual void onConfirmNoItem();
     virtual BOOL onItemChosen(int i);
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual u32 itemScreen() = 0;
     virtual u32 backScreen() = 0;
     virtual void showLockedMessage(u32 text, int env);
 
-    void addEnvironmentItem(Unk_ov003_0211113c_Items* items, int env, const char* name);
+    void addEnvironmentItem(FrontEndMenuItems* items, int env, const char* name);
 };
 
 #include <nitro/codereset.h>
@@ -101,7 +101,7 @@ static inline const char* Unk_ov003_02100c3c_text(const char* name) {
     return textTableGetText(t, textTableFindId(t, name));
 }
 
-void EnvironmentSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void EnvironmentSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     addEnvironmentItem(items, 0, "EnvironmentStadiumButton");
     addEnvironmentItem(items, 1, "EnvironmentDesertButton");
     addEnvironmentItem(items, 2, "EnvironmentRallyButton");
@@ -118,15 +118,15 @@ void EnvironmentSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov0
 // as in the ROM (read from the global, the two are swapped); what the original had is not known.
 static inline MenuState* Unk_ov003_02100c3c_state() { return menuState; }
 
-void EnvironmentSelectScreen::addEnvironmentItem(Unk_ov003_0211113c_Items* items, int env, const char* name) {
+void EnvironmentSelectScreen::addEnvironmentItem(FrontEndMenuItems* items, int env, const char* name) {
     u32 next = itemScreen();
     MenuState* o = Unk_ov003_02100c3c_state();
     Progression* g = progression;
     if (index == 0x60 && isEnvironmentLocked(g, 1, menuStateGetDifficulty(o), env)) {
-        items->push_back(Unk_020d1c4c(name, 0x95, unk_E8 ? 2 : 0, 0, 0, 0));
+        items->push_back(FrontEndMenuItem(name, 0x95, unk_E8 ? 2 : 0, 0, 0, 0));
         return;
     }
-    Unk_020d1c4c item(name, next, unk_E8 ? 2 : 0, 0, 0, 0);
+    FrontEndMenuItem item(name, next, unk_E8 ? 2 : 0, 0, 0, 0);
     if (index == 0x60) {
         SaveTables* q = saveTables;
         ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
@@ -177,14 +177,14 @@ void EnvironmentSelectScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
 void EnvironmentSelectScreen::chooseItem(int i) {
     FrontEndMenuScreen::chooseItem(i);
-    Unk_020d1c4c* it = &unk_64[i];
+    FrontEndMenuItem* it = &unk_64[i];
     if (it->unk_04 == 0x95) {
         showLockedMessage(it->unk_00, i);
     }
 }
 
 void EnvironmentSelectScreen::onConfirmNoItem() {
-    Unk_020d1c4c* it = &unk_64[selected];
+    FrontEndMenuItem* it = &unk_64[selected];
     if (it->unk_04 == 0x95) {
         showLockedMessage(it->unk_00, selected);
     }

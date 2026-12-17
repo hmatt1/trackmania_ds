@@ -1,6 +1,6 @@
 // 0x020d1bdc..0x020d1ff8 (.text), 0x020e5180..0x020e52cc (.data): one translation unit, Thumb.
 //
-// What the ROM has of this object is std::vector<Unk_020d1c4c>::push_back and the 12 copies it needs (13 functions;
+// What the ROM has of this object is std::vector<FrontEndMenuItem>::push_back and the 12 copies it needs (13 functions;
 // overlay 3 calls push_back from 67 places), the allocator's "Memory allocation failure" and the object's string
 // pool. The pool's strings ("screens/%s/TrackPieceLayout" ... "FrontEnd/Screen/BlankTopBG_1Bit", then MSL's
 // basic_string and tree messages) are used by no code in the ROM: the object's own functions were dropped by the
@@ -46,7 +46,7 @@ struct Unk_020d1bdc_O {
     ~Unk_020d1bdc_O() { Unk_020d1bdc_S<char>::reserve(); }
 };
 
-void func_020d1bdc_standin(std::vector<Unk_020d1c4c>* v, const Unk_020d1c4c* item, std::vector<Unk_020d1bdc_O>* w,
+void func_020d1bdc_standin(std::vector<FrontEndMenuItem>* v, const FrontEndMenuItem* item, std::vector<Unk_020d1bdc_O>* w,
                            const Unk_020d1bdc_O* o) {
     func_020d1bdc_use("screens/%s/TrackPieceLayout");
     func_020d1bdc_use("TopFolder");

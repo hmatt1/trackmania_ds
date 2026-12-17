@@ -47,11 +47,13 @@ void func_ov002_0210e974(HudTimer* p, int v);
 // ---- the unit ----
 
 // A player and the value the rows are sorted by (showRanking).
-struct Unk_020b536c_Entry {
-    s32 unk_00;
-    s32 unk_04;  // the player
+// EVIDENCE: HotSeatPanelEntry: showRanking's (best time, player) pairs, sorted by the time into the rows. Was
+//   Unk_020b536c_Entry.
+struct HotSeatPanelEntry {
+    s32 time;    // EVIDENCE: bestTimes[player], the sort key. Was unk_00.
+    s32 player;  // EVIDENCE: the player (rowPlayer, playerRow). Was unk_04.
 
-    bool operator<(const Unk_020b536c_Entry& o) const { return unk_00 < o.unk_00; }
+    bool operator<(const HotSeatPanelEntry& o) const { return time < o.time; }
 };
 
 // EVIDENCE: the hot seat race's panel: HotSeatRace (state 0x29, src/unk_020b2570.cpp) creates it with the players,
@@ -122,17 +124,20 @@ struct HotSeatPanel {
     void setName(int i);
 };
 
-static inline const char* Unk_020b536c_text(const char* name) {
+// EVIDENCE: hotSeatPanelText: textTable's text by name ("HotSeatPlayer", "HotSeatStart", ...). Was Unk_020b536c_text.
+static inline const char* hotSeatPanelText(const char* name) {
     TextTable* t = textTable;
     return textTableGetText(t, textTableFindId(t, name));
 }
 
-static inline const char* Unk_020b536c_name(int i) {
+// EVIDENCE: hotSeatPlayerName: the profile's hotSeatNames[i]. Was Unk_020b536c_name.
+static inline const char* hotSeatPlayerName(int i) {
     SaveTables* t = saveTables;
     return ((Profile*)t->tables[t->profile * 3].table)->hotSeatNames[i];
 }
 
-static inline fx32 Unk_020b536c_div(fx32 a, fx32 b) {
+// EVIDENCE: divOrZero: FX_Div, 0 when b is 0. Was Unk_020b536c_div.
+static inline fx32 divOrZero(fx32 a, fx32 b) {
     if (b == 0) {
         return 0;
     }
@@ -227,13 +232,13 @@ void HotSeatPanel::create(s32 count) {
     playerTextSmall = makeTextByName(fonts, "", 0xf7000, 0x2a000, 2, 2, 0, 0xfc000);
     topTree->addNode(func_0208f868(playerTextSmall.ptr));
     s32 w;
-    w = getTextWidth(getFont(uiFactory, 1).ptr, Unk_020b536c_text("HotSeatStart"));
+    w = getTextWidth(getFont(uiFactory, 1).ptr, hotSeatPanelText("HotSeatStart"));
     startText = makeTextByName(fonts, "HotSeatStart", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
     topTree->addNode(func_0208f868(startText.ptr));
-    w = getTextWidth(getFont(uiFactory, 1).ptr, Unk_020b536c_text("HotSeatTime"));
+    w = getTextWidth(getFont(uiFactory, 1).ptr, hotSeatPanelText("HotSeatTime"));
     timeText = makeTextByName(fonts, "HotSeatTime", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
     topTree->addNode(func_0208f868(timeText.ptr));
-    w = getTextWidth(getFont(uiFactory, 1).ptr, Unk_020b536c_text("HotSeatNoTries"));
+    w = getTextWidth(getFont(uiFactory, 1).ptr, hotSeatPanelText("HotSeatNoTries"));
     noTriesText = makeTextByName(fonts, "HotSeatNoTries", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
     topTree->addNode(func_0208f868(noTriesText.ptr));
     shown = 1;
@@ -304,16 +309,16 @@ void HotSeatPanel::showRanking(int sel) {
         func_ov002_0210e938(&bestTimers[i]);
     }
     selected = sel;
-    std::vector<Unk_020b536c_Entry> v(playerCount);
+    std::vector<HotSeatPanelEntry> v(playerCount);
     for (int i = 0; i < playerCount; i++) {
-        v[i].unk_04 = i;
-        v[i].unk_00 = bestTimes[i];
+        v[i].player = i;
+        v[i].time = bestTimes[i];
     }
     std::sort(v.begin(), v.end());
     s32 pos = 0;
     for (int i = 0; i < playerCount; i++) {
         playerRow[i] = -1;
-        if (sel == v[i].unk_04) {
+        if (sel == v[i].player) {
             pos = i;
         }
     }
@@ -334,12 +339,12 @@ void HotSeatPanel::showRanking(int sel) {
     SaveTables* t = saveTables;
     Profile* rec = (Profile*)t->tables[t->profile * 3].table;
     for (; first < last; first++) {
-        rowPlayer[row] = v[first].unk_04;
-        playerRow[v[first].unk_04] = row;
-        nameTexts[row]->setPaletteOffset(sel == v[first].unk_04 ? (u8)4 : (u8)0);
+        rowPlayer[row] = v[first].player;
+        playerRow[v[first].player] = row;
+        nameTexts[row]->setPaletteOffset(sel == v[first].player ? (u8)4 : (u8)0);
         nameTexts[row]->setVisible(1);
         char buf[64];
-        copyString(buf, rec->hotSeatNames[v[first].unk_04]);
+        copyString(buf, rec->hotSeatNames[v[first].player]);
         u32 len = stringLength(buf);
         char* end = buf + len;
         while (getTextWidth(getFont(uiFactory, 0).ptr, buf) > 0x42000) {
@@ -350,12 +355,12 @@ void HotSeatPanel::showRanking(int sel) {
             len--;
         }
         nameTexts[row]->setText(buf);
-        if (sel == v[first].unk_04) {
+        if (sel == v[first].player) {
             func_ov002_0210e974(&bestTimers[row], 0);
         }
         bestTimers[row].setShown(1);
-        bestTimers[row].setTime(bestTimes[v[first].unk_04]);
-        updateBar(v[first].unk_04);
+        bestTimers[row].setTime(bestTimes[v[first].player]);
+        updateBar(v[first].player);
         row++;
     }
     if (downArrow.ptr != 0) {
@@ -414,8 +419,8 @@ void HotSeatPanel::hide() {
 
 void HotSeatPanel::setName(int i) {
     char buf[256];
-    const char* name = Unk_020b536c_name(i);
-    formatString(buf, sizeof(buf), Unk_020b536c_text("HotSeatPlayer"), name);
+    const char* name = hotSeatPlayerName(i);
+    formatString(buf, sizeof(buf), hotSeatPanelText("HotSeatPlayer"), name);
     playerText->setText(buf);
     playerTextSmall->setText(buf);
     bool wide = getTextWidth(getFont(uiFactory, 3).ptr, buf) > 0xf2000;
@@ -427,7 +432,7 @@ void HotSeatPanel::showStart(int i) {
     char buf[256];
     SaveTables* t = saveTables;
     Profile* rec = (Profile*)t->tables[t->profile * 3].table;
-    formatString(buf, sizeof(buf), Unk_020b536c_text("HotSeatPlayer"), rec->hotSeatNames[i]);
+    formatString(buf, sizeof(buf), hotSeatPanelText("HotSeatPlayer"), rec->hotSeatNames[i]);
     playerText->setText(buf);
     playerTextSmall->setText(buf);
     bool wide = getTextWidth(getFont(uiFactory, 3).ptr, buf) > 0xf2000;
@@ -484,7 +489,7 @@ void HotSeatPanel::updateBar(int i) {
         fx32 b = (fx32)((tries[i] << FX32_SHIFT) + 0.5);
         w = FX_Mul(barScale, a - b) >> FX32_SHIFT;
     } else {
-        w = (0x48000 - Unk_020b536c_div(timeUsed[i], barScale)) >> FX32_SHIFT;
+        w = (0x48000 - divOrZero(timeUsed[i], barScale)) >> FX32_SHIFT;
     }
     s32 hi = w / 8;
     s32 lo = w % 8;

@@ -39,7 +39,7 @@ struct OptionsMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/OptionsTopScreenBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onBack();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 #include <nitro/codereset.h>
@@ -52,7 +52,7 @@ extern UiSpriteTable* uiSpriteTable;
 
 void audioManagerPlayMusic(AudioManager* self, s32 track, fx32 fadeSeconds);
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
-void func_0209763c(int a, int b, int c, int d);
+void saveScreenStart(int a, int b, int c, int d);
 
 // REVISIT: overlay 3 (Thumb, the delete data screen's object 0x02117794): stores a and b in screen 0xd (its 0xf0,
 // 0xf4) and clears its 0xec.
@@ -74,7 +74,7 @@ void OptionsMenuScreen::enter(int arg) {
         // REVISIT: volatile load forces MWCC to load textTable->language into r1 before unk_E8 into r0 (`cmp r0, r1`).
         s32 lang = *(volatile s32*)&textTable->language;
         if (unk_E8 != lang) {
-            func_0209763c(6, 1, 1, 3);
+            saveScreenStart(6, 1, 1, 3);
         }
     }
 }
@@ -93,13 +93,13 @@ void OptionsMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(makeFittedTextByName(uiSpriteTable, "OptionsMenuTitle"));
 }
 
-void OptionsMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("OptionsLangSelectButton", 7, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("OptionsControlOptionsButton", 10, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("OptionsDisplayOptionsButton", 0xb, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("OptionsSoundButton", 9, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("OptionsCreditsButton", 0x53, 2, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("DeleteCustomButton", 0xd, 0, 0, 0, 0));
+void OptionsMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("OptionsLangSelectButton", 7, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("OptionsControlOptionsButton", 10, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("OptionsDisplayOptionsButton", 0xb, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("OptionsSoundButton", 9, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("OptionsCreditsButton", 0x53, 2, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("DeleteCustomButton", 0xd, 0, 0, 0, 0));
     p->unk_04 = 5;
     p->unk_08 = 1;
     p->unk_0C = 0;
@@ -111,7 +111,7 @@ void OptionsMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_021
 
 BOOL OptionsMenuScreen::onBack() {
     if (saveTables->isDirty()) {
-        func_0209763c(5, 1, 0, 3);
+        saveScreenStart(5, 1, 0, 3);
         goTo(0x55, 2, 0, 0, 1);
         return FALSE;
     }

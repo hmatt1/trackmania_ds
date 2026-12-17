@@ -79,7 +79,7 @@ void ShareHostScreen::enter(int arg) {
 
 void ShareHostScreen::leave(int arg) {
     if (arg == 0x49 || arg == 0x46) {
-        Unk_020d1c4c* it = &unk_64[selected];
+        FrontEndMenuItem* it = &unk_64[selected];
         // REVISIT: the item's text word read as the name.
         ((DataShareConfirmScreen*)stateMachine->getState(0x49))
             ->func_ov003_0210c270(it->unk_10, it->unk_14, (const char*)it->unk_00);

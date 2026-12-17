@@ -210,7 +210,7 @@ struct RaceTrack {
 
 // The hot seat race (src/unk_020b2570.cpp); only the member called here.
 struct HotSeatRace {
-    CarRecording* func_020b273c();
+    CarRecording* bestOtherGhost();
 };
 
 extern "C" {
@@ -497,7 +497,7 @@ void raceHudShowSplitHotSeat(RaceHud* p, u32 sel) {
     u32 best = 0;
     GameState* o = stateMachine->getState(0x29);
     if (o != 0) {
-        CarRecording* gh = ((HotSeatRace*)o)->func_020b273c();
+        CarRecording* gh = ((HotSeatRace*)o)->bestOtherGhost();
         if (gh != 0) {
             if (sel == 255) {
                 best = gh->finishTime;

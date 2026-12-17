@@ -126,7 +126,7 @@ void LoadChallengeScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 BOOL LoadChallengeScreen::onItemChosen(int i) {
-    Unk_020d1c4c* it = &unk_64[i];
+    FrontEndMenuItem* it = &unk_64[i];
     raceSetup->trackNumber = it->unk_10;
     TrackInfo rec;
     savedTracks->getInfo(it->unk_10, &rec);

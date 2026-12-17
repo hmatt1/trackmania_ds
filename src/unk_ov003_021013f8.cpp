@@ -147,7 +147,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     virtual void onRButton();
     virtual void onSelectionChanged(int i);
     virtual BOOL onItemChosen(int i);
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual u32 backScreen() = 0;
     virtual u32 itemScreen() { return 0x5b; }
     // REVISIT: declared after vf28 for the order of the ARM copies (vf28's first, as in the ROM).
@@ -161,7 +161,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     void func_02102000();
     const char* func_021022a4();
     const char* func_02102320();
-    void func_02102eb0(Unk_ov003_0211113c_Items* items, u32 i);
+    void func_02102eb0(FrontEndMenuItems* items, u32 i);
 };
 
 #include <nitro/codereset.h>
@@ -221,7 +221,7 @@ void ChallengeSelectScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
 }
 
-void ChallengeSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ChallengeSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     MenuState* o = menuState;
     s32 n = func_ov003_02102278(menuStateGetRaceMode(o), menuStateGetDifficulty(o));
     for (int i = 0; i < n; i++) {
@@ -236,7 +236,7 @@ void ChallengeSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003
     p->unk_14 = 1;
 }
 
-void ChallengeSelectScreen::func_02102eb0(Unk_ov003_0211113c_Items* items, u32 i) {
+void ChallengeSelectScreen::func_02102eb0(FrontEndMenuItems* items, u32 i) {
     u32 next = itemScreen();
     MenuState* o = menuState;
     Progression* g = progression;
@@ -244,10 +244,10 @@ void ChallengeSelectScreen::func_02102eb0(Unk_ov003_0211113c_Items* items, u32 i
     // use and shares only the multiply; written alike, the three were one value. What the original had is not known.
     func_ov003_021021c4((char*)unk_E8 + i * 30, 30, menuStateGetRaceMode(o), menuStateGetDifficulty(o), i, menuStateGetEnvironment(o));
     if (isLocked(g, menuStateGetRaceMode(o), menuStateGetDifficulty(o), i, menuStateGetEnvironment(o))) {
-        items->push_back(Unk_020d1c4c(unk_E8[i], 0x95, 2, 0, 0, 0));
+        items->push_back(FrontEndMenuItem(unk_E8[i], 0x95, 2, 0, 0, 0));
         return;
     }
-    Unk_020d1c4c item(unk_E8[i], next, 2, 0, 0, 0);
+    FrontEndMenuItem item(unk_E8[i], next, 2, 0, 0, 0);
     SaveTables* q = saveTables;
     ProfileProgress* rec = (ProfileProgress*)q->tables[q->profile * 3 + 2].table;
     u8 r = rec->getMedals(menuStateGetRaceMode(o), menuStateGetEnvironment(o), menuStateGetDifficulty(o), i);
@@ -457,7 +457,7 @@ void ChallengeSelectScreen::onSelectionChanged(int i) {
 
 void ChallengeSelectScreen::chooseItem(int i) {
     FrontEndMenuScreen::chooseItem(i);
-    Unk_020d1c4c* it = &unk_64[i];
+    FrontEndMenuItem* it = &unk_64[i];
     if (it->unk_04 == 0x95) {
         if (i == 4) {
             showPurchaseRequiredMessage(it->unk_00, i);
@@ -468,7 +468,7 @@ void ChallengeSelectScreen::chooseItem(int i) {
 }
 
 void ChallengeSelectScreen::onConfirmNoItem() {
-    Unk_020d1c4c* it = &unk_64[selected];
+    FrontEndMenuItem* it = &unk_64[selected];
     if (it->unk_04 == 0x95) {
         if (selected == 4) {
             showPurchaseRequiredMessage(it->unk_00, selected);

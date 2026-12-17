@@ -5,7 +5,7 @@
 // FrontEndMenuScreen (src/unk_ov003_0211fbb0.h): the multiplayer menu. Its vf25 makes four items ("ButtonHotseat"
 // leading to 0x39, "ButtonMultiCardPlay" 0x36, "ButtonSingleCardPlay" 0x35, "ButtonShare" 0x38; the third with its
 // unk_30..unk_38 set), four shown, the first at y 7, step 26, back to screen 5 (the main menu); its vf23 writes 3 to
-// the menu state, and for the third item 3 to screen 0x35's unk_5C; its vf8 adds the title "MultiplayerTitle". Like
+// the menu state, and for the third item 3 to screen 0x35's lobbyMode; its vf8 adds the title "MultiplayerTitle". Like
 // the statistics menu (src/unk_ov003_0210c654.cpp) it declares no destructor: the implicit one's copies (D1, D0,
 // Thumb) come first, then the copies of vf10 and vf11 (ARM, inline functions defined out of the class in an ARM block
 // at the end, vf11 first for the order of their strings), then its Thumb functions in the reverse of their order
@@ -24,10 +24,10 @@
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 
-// REVISIT: screen 0x35 (the single card play screen); only its unk_5C is known.
+// REVISIT: screen 0x35 (the single card play screen); only its lobbyMode is known.
 struct Unk_ov003_02104b44_35 {
     u8 unk_00[0x5c];
-    s32 unk_5C;
+    s32 lobbyMode;
 };
 
 struct UiSpriteTable;
@@ -56,7 +56,7 @@ struct MultiplayerMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
     virtual BOOL onItemChosen(int i);
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 MultiplayerMenuScreen::MultiplayerMenuScreen() : FrontEndMenuScreen(0x34) {}
@@ -72,11 +72,11 @@ void MultiplayerMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     a.ptr->addNode(func_0208f868(title.ptr));
 }
 
-void MultiplayerMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("ButtonHotseat", 0x39, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ButtonMultiCardPlay", 0x36, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ButtonSingleCardPlay", 0x35, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ButtonShare", 0x38, 0, 0, 0, 0));
+void MultiplayerMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("ButtonHotseat", 0x39, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ButtonMultiCardPlay", 0x36, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ButtonSingleCardPlay", 0x35, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ButtonShare", 0x38, 0, 0, 0, 0));
     // REVISIT: both stored through one pointer to unk_34 (an Unk_Vec2, src/unk_020d1c4c.h); perhaps set by an inline
     // function.
     Unk_Vec2* v = &(*items)[2].unk_34;
@@ -94,7 +94,7 @@ void MultiplayerMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003
 
 BOOL MultiplayerMenuScreen::onItemChosen(int i) {
     if (i == 2) {
-        ((Unk_ov003_02104b44_35*)stateMachine->getState(0x35))->unk_5C = 3;
+        ((Unk_ov003_02104b44_35*)stateMachine->getState(0x35))->lobbyMode = 3;
     }
     menuStateSetMainMenuItem(menuState, 3);
     return TRUE;

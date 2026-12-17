@@ -5,7 +5,7 @@
 // which asks twice ("DataDelete...Msg1", then "...Msg2") before deleting what deleteDataScreenSetTarget told it: a profile
 // (1, 2: the profile targetProfile), the custom tracks (3) or all (4: the three profiles and the custom tracks). Its two
 // items are "DeleteDataNo" (back to the screen it came from, backScreen) and "DeleteDataYes" (0xd again for the second
-// question). After deleting it shows a message (func_0209763c) and goes to 0x55.
+// question). After deleting it shows a message (saveScreenStart) and goes to 0x55.
 // The object starts with the copies of the inline functions (D1, vf10, vf11, D0), then its Thumb functions in the
 // reverse of their order here.
 // See docs/2026-12-10_object_ov003_02117794_notes.md. Names are placeholders except where the code shows what a thing
@@ -31,7 +31,7 @@ MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-void func_0209763c(int a, int b, int c, int d);
+void saveScreenStart(int a, int b, int c, int d);
 void func_020af8b4(Profile* p, u8 v);
 void profileSetName(Profile* p, const char* s);
 }
@@ -58,7 +58,7 @@ struct DeleteDataScreen : FrontEndMenuScreen {
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericBlankBottom_1bit"; }
     virtual BOOL onItemChosen(int i);
     virtual BOOL onBack();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 #include <nitro/codereset.h>
@@ -86,12 +86,12 @@ void DeleteDataScreen::enter(int arg) {
     FrontEndMenuScreen::enter(arg);
 }
 
-void DeleteDataScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("DeleteDataNo", backScreen, 0, 0, 0, 0));
+void DeleteDataScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("DeleteDataNo", backScreen, 0, 0, 0, 0));
     if (askedOnce != 0) {
-        items->push_back(Unk_020d1c4c("DeleteDataYes", backScreen, 0, 0, 0, 0));
+        items->push_back(FrontEndMenuItem("DeleteDataYes", backScreen, 0, 0, 0, 0));
     } else {
-        items->push_back(Unk_020d1c4c("DeleteDataYes", 0xd, 0, 0, 0, 0));
+        items->push_back(FrontEndMenuItem("DeleteDataYes", 0xd, 0, 0, 0, 0));
     }
     p->unk_30 = FX32_CONST(150);
     p->unk_34 = FX32_CONST(11);
@@ -153,7 +153,7 @@ BOOL DeleteDataScreen::onItemChosen(int i) {
             askedOnce = 0;
             target = 0;
             targetProfile = 0xff;
-            func_0209763c(0x90, 1, 0, 3);
+            saveScreenStart(0x90, 1, 0, 3);
             goTo(0x55, 2, 0, 0, 1);
             return FALSE;
         case 2:
@@ -163,7 +163,7 @@ BOOL DeleteDataScreen::onItemChosen(int i) {
             askedOnce = 0;
             target = 0;
             targetProfile = 0xff;
-            func_0209763c(backScreen, 1, 0, 3);
+            saveScreenStart(backScreen, 1, 0, 3);
             goTo(0x55, 2, 0, 0, 1);
             return FALSE;
         case 3:
@@ -173,7 +173,7 @@ BOOL DeleteDataScreen::onItemChosen(int i) {
             askedOnce = 0;
             target = 0;
             targetProfile = 0xff;
-            func_0209763c(backScreen, 1, 0, 3);
+            saveScreenStart(backScreen, 1, 0, 3);
             goTo(0x55, 2, 0, 0, 1);
             return FALSE;
         case 4:
@@ -186,7 +186,7 @@ BOOL DeleteDataScreen::onItemChosen(int i) {
             askedOnce = 0;
             target = 0;
             targetProfile = 0xff;
-            func_0209763c(backScreen, 1, 0, 3);
+            saveScreenStart(backScreen, 1, 0, 3);
             goTo(0x55, 2, 0, 0, 1);
             return FALSE;
         }

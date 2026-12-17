@@ -53,7 +53,7 @@ TextNode* makeText(UiFactory* m, const char* s, fx32 x, fx32 y, int font, s32 ha
                             fx32 width);
 TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int font, s32 halign, s32 valign,
                             fx32 width);
-void func_0209763c(int a, int b, int c, int d);
+void saveScreenStart(int a, int b, int c, int d);
 void func_020b0750(char* s);
 
 // the profile record's (the save tables' first object of a profile, src/unk_020af860.cpp)
@@ -97,9 +97,9 @@ struct ProfileSelectScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericThreeButtonBottomBG"; }
     virtual BOOL onBack();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 
-    void addProfileItem(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Menu> b);
+    void addProfileItem(u8 profile, FrontEndMenuItems* items, Unk_Ptr<Menu> b);
 };
 
 #include <nitro/codereset.h>
@@ -118,7 +118,7 @@ void ProfileSelectScreen::enter(int arg) {
         TextTable* t = textTable;
         profileSetInUse((Profile*)UNK_OV003_0211E68C_REC(saveTables, 0), 1);
         profileSetLanguage((Profile*)UNK_OV003_0211E68C_REC(saveTables, 0), t->language);
-        func_0209763c(0x90, 1, 1, 3);
+        saveScreenStart(0x90, 1, 1, 3);
         return;
     }
     if (arg != 8 && arg != 0x91 && arg != 0x90) {
@@ -139,7 +139,7 @@ void ProfileSelectScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
 }
 
-void ProfileSelectScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
+void ProfileSelectScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
     for (u8 i = 0; i < 3; i++) {
         addProfileItem(i, items, func_020d06f4());
     }
@@ -184,18 +184,18 @@ BOOL ProfileSelectScreen::onBack() {
 
 // EVIDENCE: addProfileItem: one profile's item: "ProfileSelectNewSlot"/"ProfileSelectBlankSlot" when not inUse, else its
 //   name (to 0x91), medal counts and coppers. Was func_0211e6ec.
-void ProfileSelectScreen::addProfileItem(u8 profile, Unk_ov003_0211113c_Items* items, Unk_Ptr<Menu> b) {
+void ProfileSelectScreen::addProfileItem(u8 profile, FrontEndMenuItems* items, Unk_Ptr<Menu> b) {
     SaveTables* q = saveTables;
     UiFactory* m = uiFactory;
     u8 cur = q->profile;
     q->profile = profile;
     Profile* rec = (Profile*)UNK_OV003_0211E68C_REC(q, 0);
     if (!rec->inUse) {
-        items->push_back(Unk_020d1c4c("ProfileSelectNewSlot", 8, 0, 0, 0, 0));
+        items->push_back(FrontEndMenuItem("ProfileSelectNewSlot", 8, 0, 0, 0, 0));
         b.ptr->addNode(makeTextByName(uiFactory, "ProfileSelectBlankSlot", FX32_CONST(247),
                                            UNK_OV003_0211E68C_FX((profile + 1) * 52 - 5), 1, 2, 0, FX32_CONST(252)));
     } else {
-        items->push_back(Unk_020d1c4c(rec->name, 0x91, 0, 0, 0, 0));
+        items->push_back(FrontEndMenuItem(rec->name, 0x91, 0, 0, 0, 0));
         ProfileProgress* r = (ProfileProgress*)UNK_OV003_0211E68C_REC(saveTables, 2);
         drawMedalCounts(this, b, r->getMedalCount(2, 9), r->getMedalCount(1, 9), r->getMedalCount(0, 9),
                             &Unk_Vec2(FX32_CONST(141), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 2)));

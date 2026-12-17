@@ -6,4 +6,4 @@
 # derived classes' VTTs in src/unk_0205e334.cpp and the box's VTT at 0x020e0cf4.)
 
 # 0x020b273c (src/unk_020b2570.cpp): the best ghost of a player other than the current one; nothing in the ROM calls it.
-_ZN11HotSeatRace13func_020b273cEv
+_ZN11HotSeatRace14bestOtherGhostEv

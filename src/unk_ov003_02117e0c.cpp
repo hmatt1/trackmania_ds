@@ -42,16 +42,16 @@ struct DeleteDataMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/DeleteGameDataTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int i);
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 #include <nitro/codereset.h>
 
 DeleteDataMenuScreen::DeleteDataMenuScreen() : FrontEndMenuScreen(0xc) {}
 
-void DeleteDataMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("DeleteCustomButton", 0xd, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("DeleteAllButton", 0xd, 0, 0, 0, 0));
+void DeleteDataMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("DeleteCustomButton", 0xd, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("DeleteAllButton", 0xd, 0, 0, 0, 0));
     p->unk_04 = 6;
     p->unk_08 = 1;
     p->unk_0C = 0;

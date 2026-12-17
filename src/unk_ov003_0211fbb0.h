@@ -93,12 +93,14 @@ struct FrontEndScreen : GameState {
 
 // The items (FrontEndMenuScreen's unk_64) that vf25 fills; the derived classes' files call push_back on it, whose
 // copies the link takes from the main module (src/unk_020d1bdc.cpp).
-typedef std::vector<Unk_020d1c4c> Unk_ov003_0211113c_Items;
+// EVIDENCE: FrontEndMenuItems: FrontEndMenuScreen's item vector, as MenuItems. Was Unk_ov003_0211113c_Items.
+typedef std::vector<FrontEndMenuItem> FrontEndMenuItems;
 
 // What vf25 fills in (the base keeps it at 0x7C; its vf8, 0x0210fc7c, sets the defaults before calling vf25), as
-// Unk_020bb914_15 in overlay 2.
+// MenuItemLayout in overlay 2.
 // REVISIT: the fields after unk_1C are named from vf8's stores only.
-struct Unk_ov003_0211113c_25 {
+// EVIDENCE: FrontEndMenuItemLayout: as MenuItemLayout. Was Unk_ov003_0211113c_25.
+struct FrontEndMenuItemLayout {
     s32 unk_00;  // a text's number (-1: none)
     s32 unk_04;
     u8 unk_08;
@@ -118,10 +120,11 @@ struct Unk_ov003_0211113c_25 {
 };
 
 // A 12-byte element of the base's second vector (unk_70; one per item shown, 0x0210f76c makes it): three nodes of the
-// texts' tree, as the main module's Unk_020bb914_70.
+// texts' tree, as the main module's MenuItemNodes.
 struct MenuNode;
 struct TextNode;
-struct Unk_ov003_0211113c_70 {
+// EVIDENCE: FrontEndMenuItemNodes: as MenuItemNodes. Was Unk_ov003_0211113c_70.
+struct FrontEndMenuItemNodes {
     Unk_Ptr<MenuNode> unk_00;  // the item's node
     Unk_Ptr<TextNode> unk_04;  // its text
     Unk_Ptr<MenuNode> unk_08;
@@ -144,9 +147,9 @@ struct FrontEndMenuScreen : FrontEndScreen {
     u8 unk_58;   // makeMenus measures the widest item's text (unk_D0)
     s32 selected;  // the current item (chooseItem, updateScreen). EVIDENCE: selected. Was unk_5C.
     s32 unk_60;  // the item vf8 starts on (ShopListScreen's vf5 keeps the chosen one there)
-    Unk_ov003_0211113c_Items unk_64;
-    std::vector<Unk_ov003_0211113c_70> unk_70;  // the nodes of the items shown
-    Unk_ov003_0211113c_25 unk_7C;               // what vf25 fills in
+    FrontEndMenuItems unk_64;
+    std::vector<FrontEndMenuItemNodes> unk_70;  // the nodes of the items shown
+    FrontEndMenuItemLayout unk_7C;               // what vf25 fills in
     s32 unk_BC;  // the items' font (vf8: 1); vf13 compares it with 3
     Unk_Ptr<MenuNode> unk_C0;  // vf8's sprites 0x17 and 0x19 (the twin's unk_24, unk_28)
     Unk_Ptr<MenuNode> unk_C4;
@@ -177,36 +180,38 @@ struct FrontEndMenuScreen : FrontEndScreen {
     virtual void onSelectionChanged(int i) {}                // 0x021004c4
     virtual BOOL onItemChosen(int i) { return TRUE; }  // 0x020cf990
     virtual BOOL onBack() { return TRUE; }       // 0x020c5d94
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) = 0;
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) = 0;
     // 0x0210f948: makes the items' nodes (FrontEndSavedTrackScreen::onButton calls it again after sorting).
     virtual void makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 };
 
 // A saved track's name (12 bytes, copied with a byte loop). REVISIT: its real type is not known (as
-// src/unk_020c846c.h's Unk_020c846c_Name).
-struct Unk_ov003_0211fbb0_Name {
+// src/unk_020c846c.h's SavedTrackName).
+// EVIDENCE: FrontEndSavedTrackName: a saved track's name (TrackInfo::trackName) kept for its item. Was
+//   Unk_ov003_0211fbb0_Name.
+struct FrontEndSavedTrackName {
     char unk_00[12];
 };
 
 // The list of the saved tracks (savedTracks's records), the twin of the main module's SavedTrackScreen
 // (src/unk_020c846c.h); its own object is src/unk_ov003_0211ec74.cpp. Constructor 0x0211fbb0 (its argument is the
 // index, as GameState's), destructor 0x0211f900. The items are sorted by name, by name backwards or by date
-// (unk_EC, onButton's key 0x1f4) and filtered by environment (unk_F0, key 0x1f6); showItemDetails shows the chosen
+// (sortOrder, onButton's key 0x1f4) and filtered by environment (envFilter, key 0x1f6); showItemDetails shows the chosen
 // one's details.
 // EVIDENCE: FrontEndSavedTrackScreen: the list of the saved tracks (name, environment and mode, date, blocks of the
 //   chosen one), twin of SavedTrackScreen. showItemDetails (was vf28) fills the four detail texts for item i
 //   (called from onSelectionChanged). Was Unk_ov003_0211fbb0.
 struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     u8 unk_E8;  // only the tracks whose record's func_020936dc is true
-    s32 unk_EC;  // the order: 0 by name, 1 by name backwards, 2 by date
-    s32 unk_F0;  // the environments left out (bits 2..4)
-    Unk_ov003_0211fbb0_Name unk_F4[60];  // the tracks' names
-    Unk_Ptr<TextNode> unk_3C4;  // the chosen track's name
-    Unk_Ptr<TextNode> unk_3C8;  // its environment and mode
-    Unk_Ptr<TextNode> unk_3CC;  // its date
-    Unk_Ptr<TextNode> unk_3D0;  // its blocks
-    Unk_Ptr<MenuNode> unk_3D4;  // the order's button (key 0x1f4)
-    Unk_Ptr<MenuNode> unk_3D8;  // the environment filter's button (key 0x1f6)
+    s32 sortOrder;  // EVIDENCE: the order: 0 by name, 1 by name backwards, 2 by date (as SavedTrackScreen::sortOrder). Was unk_EC.
+    s32 envFilter;  // EVIDENCE: the environments left out (bits 2..4; key 0x1f6), as SavedTrackScreen::envFilter. Was unk_F0.
+    FrontEndSavedTrackName entryNames[60];  // EVIDENCE: the tracks' names the items show (addEntry copies them). Was unk_F4.
+    Unk_Ptr<TextNode> nameText;  // EVIDENCE: the chosen track's name (showItemDetails). Was unk_3C4.
+    Unk_Ptr<TextNode> environmentText;  // EVIDENCE: its environment and mode ("%s >> %s"). Was unk_3C8.
+    Unk_Ptr<TextNode> dateText;  // EVIDENCE: its date ("LoadChallengeLastUpdate"). Was unk_3CC.
+    Unk_Ptr<TextNode> blocksText;  // EVIDENCE: its blocks ("LoadChallengeBlocks"). Was unk_3D0.
+    Unk_Ptr<MenuNode> sortButton;  // EVIDENCE: the order's button (key 0x1f4, sprites 0x9c..0x9e). Was unk_3D4.
+    Unk_Ptr<MenuNode> filterButton;  // EVIDENCE: the environment filter's button (key 0x1f6, sprites 0x95..0x98). Was unk_3D8.
 
     FrontEndSavedTrackScreen(u32 index);
     virtual ~FrontEndSavedTrackScreen();
@@ -215,13 +220,14 @@ struct FrontEndSavedTrackScreen : FrontEndMenuScreen {
     virtual void makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
     virtual void onButton(s32 r);
     virtual void onSelectionChanged(int i);
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual int vf27() = 0;
     virtual void showItemDetails(u32 i);
 
-    void func_0211ee2c(Unk_ov003_0211113c_Items* items, int kind, int i);
+    // EVIDENCE: addEntry: pushes saved track i as an item, as SavedTrackScreen::addEntry. Was func_0211ee2c.
+    void addEntry(FrontEndMenuItems* items, int kind, int i);
     // REVISIT: a guess, as SavedTrackScreen::nameOf.
-    char* nameOf(int i) const { return (char*)unk_F4[i].unk_00; }
+    char* nameOf(int i) const { return (char*)entryNames[i].unk_00; }
 };
 
 // constructor 0x02118444 (its argument is the index, as GameState's); its destructor is inline (the overlay's
@@ -248,11 +254,11 @@ struct ShopListScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground();
     virtual const char* bottomScreenBackground();
 #endif
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
     virtual const char* listTitle() { return "ShopMenuTitle"; }
     // Adds the item i of kind 0 (progression's tracks), 1 (the blocks of the current environment) or 2 (the skins)
     // to the items, with its price; the derived classes' vf25 call it for each.
-    virtual void addShopItem(Unk_ov003_0211113c_Items* items, u32 kind, s32 i);
+    virtual void addShopItem(FrontEndMenuItems* items, u32 kind, s32 i);
 };
 
 #endif

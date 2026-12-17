@@ -49,8 +49,8 @@ void func_ov003_02111908(FrontEndScreen* p);
 void func_ov003_0210fb18(FrontEndMenuScreen* p);
 void func_ov003_021103a0(FrontEndMenuScreen* p);
 void func_ov003_02110324(FrontEndMenuScreen* p);
-Unk_ov003_0211113c_70 func_ov003_0210f76c(FrontEndMenuScreen* p, u32 i, const Unk_Vec2* pos);
-void func_ov003_0210f570(FrontEndMenuScreen* p, Unk_ov003_0211113c_70* r, u32 i);
+FrontEndMenuItemNodes func_ov003_0210f76c(FrontEndMenuScreen* p, u32 i, const Unk_Vec2* pos);
+void func_ov003_0210f570(FrontEndMenuScreen* p, FrontEndMenuItemNodes* r, u32 i);
 }
 
 // ---- the unit ----
@@ -76,12 +76,12 @@ static Unk_Vec2 data_ov003_02126e60(FX32_CONST(231), (fx32)(-3 * 4096.0 + 0.5));
 // .bss order is the size sort's heapsort"). Any one item here does it.
 static int Unk_ov003_0210f570_unused;
 
-Unk_020d1c4c::Unk_020d1c4c(const char* name, u32 a, u32 b, u32 c, u8 d, s32 e)
-    : unk_00((u32)Unk_textOf(name)), unk_04((Unk_020d1c4c_04)a), unk_08(b), unk_0C(d), unk_10(e), unk_14(0),
+FrontEndMenuItem::FrontEndMenuItem(const char* name, u32 a, u32 b, u32 c, u8 d, s32 e)
+    : unk_00((u32)Unk_textOf(name)), unk_04((FrontEndMenuItemTarget)a), unk_08(b), unk_0C(d), unk_10(e), unk_14(0),
       unk_18(c), unk_1C(0), unk_28(0, 0), unk_30(0), unk_34(0, 0) {}
 
-Unk_020d1c4c::Unk_020d1c4c(char* name, u32 a, u32 b, u32 c, u8 d, s32 e)
-    : unk_00((u32)name), unk_04((Unk_020d1c4c_04)a), unk_08(b), unk_0C(d), unk_10(e), unk_14(0), unk_18(c),
+FrontEndMenuItem::FrontEndMenuItem(char* name, u32 a, u32 b, u32 c, u8 d, s32 e)
+    : unk_00((u32)name), unk_04((FrontEndMenuItemTarget)a), unk_08(b), unk_0C(d), unk_10(e), unk_14(0), unk_18(c),
       unk_1C(0), unk_28(0, 0), unk_30(0), unk_34(0, 0) {}
 
 FrontEndMenuScreen::FrontEndMenuScreen(u32 index)
@@ -132,7 +132,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
         if (unk_64.size() == 0) {
             onConfirmNoItem();
         } else {
-            Unk_020d1c4c* e = &unk_64[selected];
+            FrontEndMenuItem* e = &unk_64[selected];
             if (e->unk_04 != 152 && e->unk_04 != 149) {
                 if (!onItemChosen(selected)) {
                     break;
@@ -214,7 +214,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
                 unk_70[j].unk_00.ptr->moveTo(unk_7C.unk_20 - w, unk_7C.unk_18 + (j - 1) * step, 1);
                 unk_70[j - 1] = unk_70[j];
             }
-            Unk_ov003_0211113c_70 e =
+            FrontEndMenuItemNodes e =
                 func_ov003_0210f76c(this, unk_70[unk_7C.unk_10 - 2].unk_00.ptr->id + 1,
                                     &Unk_Vec2(unk_7C.unk_20, unk_7C.unk_18 + (unk_7C.unk_10 - 1) * step));
             func_020d06f4().ptr->addNode(e.unk_00);
@@ -233,7 +233,7 @@ void FrontEndMenuScreen::updateScreen(int arg) {
                 unk_70[j].unk_00.ptr->moveTo(unk_7C.unk_20 - w, unk_7C.unk_18 + (j + 1) * step, 1);
                 unk_70[j + 1] = unk_70[j];
             }
-            Unk_ov003_0211113c_70 e = func_ov003_0210f76c(this, unk_70[1].unk_00.ptr->id - 1,
+            FrontEndMenuItemNodes e = func_ov003_0210f76c(this, unk_70[1].unk_00.ptr->id - 1,
                                                           &Unk_Vec2(unk_7C.unk_20, unk_7C.unk_18));
             func_020d06f4().ptr->addNode(e.unk_00);
             unk_70[0] = e;
@@ -383,7 +383,7 @@ void FrontEndMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
 void FrontEndMenuScreen::goTo(s32 a, int b, int c, int d, u8 e) {
     if (unk_BC == 3) {
-        Unk_ov003_0211113c_70* found = 0;
+        FrontEndMenuItemNodes* found = 0;
         for (u32 j = 0; j < unk_70.size(); j++) {
             if (selected == unk_70[j].unk_00.ptr->id) {
                 found = &unk_70[j];
@@ -399,7 +399,7 @@ void FrontEndMenuScreen::goTo(s32 a, int b, int c, int d, u8 e) {
 void FrontEndMenuScreen::chooseItem(int i) {
     if ((u32)i < unk_64.size()) {
         selected = i;
-        Unk_020d1c4c* e = &unk_64.begin()[i];
+        FrontEndMenuItem* e = &unk_64.begin()[i];
         if (e->unk_04 != 0x98 && e->unk_04 != 0x95 && onItemChosen(i)) {
             s32 mode = 0;
             if (e->unk_0C != 0) {
@@ -444,7 +444,7 @@ void FrontEndMenuScreen::makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         Unk_Vec2 pos;
         pos.x = unk_7C.unk_20;
         pos.y = y;
-        Unk_ov003_0211113c_70 r = func_ov003_0210f76c(this, i, &pos);
+        FrontEndMenuItemNodes r = func_ov003_0210f76c(this, i, &pos);
         r.unk_00.ptr->moveDelay = k;
         b.ptr->addNode(r.unk_00);
         unk_70.push_back(r);
@@ -454,9 +454,9 @@ void FrontEndMenuScreen::makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     b.ptr->selectNodeById(selected);
 }
 
-Unk_ov003_0211113c_70 func_ov003_0210f76c(FrontEndMenuScreen* p, u32 i, const Unk_Vec2* pos) {
-    Unk_ov003_0211113c_70 r;
-    Unk_020d1c4c* e = &p->unk_64[i];
+FrontEndMenuItemNodes func_ov003_0210f76c(FrontEndMenuScreen* p, u32 i, const Unk_Vec2* pos) {
+    FrontEndMenuItemNodes r;
+    FrontEndMenuItem* e = &p->unk_64[i];
     UiFactory* m = uiFactory;
     s32 h = getFont(m, p->unk_BC).ptr->lineHeight;
     r.unk_04 = makeText(m, (const char*)e->unk_00, 0, h / 2, p->unk_BC, 0, 1, 0x100000);
@@ -478,9 +478,9 @@ Unk_ov003_0211113c_70 func_ov003_0210f76c(FrontEndMenuScreen* p, u32 i, const Un
     return r;
 }
 
-void func_ov003_0210f570(FrontEndMenuScreen* p, Unk_ov003_0211113c_70* r, u32 i) {
+void func_ov003_0210f570(FrontEndMenuScreen* p, FrontEndMenuItemNodes* r, u32 i) {
     UiFactory* m = uiFactory;
-    Unk_020d1c4c* e = &p->unk_64[i];
+    FrontEndMenuItem* e = &p->unk_64[i];
     s32 half = getFont(m, p->unk_BC).ptr->lineHeight / 2;
     fx32 x0 = r->unk_00.ptr->pos.x;
     r->unk_08 = makeEntryNode(m, 0x82, p->unk_7C.unk_38);

@@ -51,7 +51,7 @@ struct GameMode {
 };
 
 // NOTE: mode 2 of GameModes; enter loads the editor's sounds (audioManagerLoadEditorSounds) and sets the graphics
-//   manager up, loading no overlay; but no switchMode / func_0209763c call found passes mode 2 (the track editor,
+//   manager up, loading no overlay; but no switchMode / saveScreenStart call found passes mode 2 (the track editor,
 //   state 0x56, is entered with mode 1), so what it is for is not shown. Placeholder kept.
 struct Unk_0209d574 : GameMode {
     Unk_0209d574();

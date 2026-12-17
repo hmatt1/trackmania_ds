@@ -53,7 +53,7 @@ struct ShareMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "Frontend/Screen/MultiPlayerTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onItemChosen(int i);
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 #include <nitro/codereset.h>
@@ -70,9 +70,9 @@ void ShareMenuScreen::leave(int arg) {
     FrontEndMenuScreen::leave(arg);
 }
 
-void ShareMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("ButtonSend", 0x46, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ButtonReceive", 0x47, 0, 0, 0, 0));
+void ShareMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("ButtonSend", 0x46, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ButtonReceive", 0x47, 0, 0, 0, 0));
     // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the Unk_Vec2 unk_34).
     Unk_Vec2* v = &(*items)[0].unk_34;
     v->x = 0x5000;

@@ -33,7 +33,7 @@ extern "C" {
 extern UiSpriteTable* uiSpriteTable;
 
 MenuNode* makeFittedTextByName(UiSpriteTable* p, const char* s);
-void func_0209763c(int a, int b, int c, int d);
+void saveScreenStart(int a, int b, int c, int d);
 
 // overlay 3 (Thumb)
 void nameEntryScreenSetName(char* name);
@@ -53,7 +53,7 @@ struct ProfileMenuScreen : FrontEndMenuScreen {
     virtual const char* topScreenBackground() { return "FrontEnd/Screen/ProfileTopBG"; }
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
     virtual BOOL onBack();
-    virtual void makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p);
+    virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p);
 };
 
 #include <nitro/codereset.h>
@@ -68,11 +68,11 @@ void ProfileMenuScreen::leave(int arg) {
     }
 }
 
-void ProfileMenuScreen::makeItems(Unk_ov003_0211113c_Items* items, Unk_ov003_0211113c_25* p) {
-    items->push_back(Unk_020d1c4c("ProfileNameButton", 8, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ProfileVehicleButton", 0x8f, 2, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ProfileStatisticsButton", 0x88, 0, 0, 0, 0));
-    items->push_back(Unk_020d1c4c("ProfileSwitchButton", 0x90, 0, 0, 0, 0));
+void ProfileMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* p) {
+    items->push_back(FrontEndMenuItem("ProfileNameButton", 8, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ProfileVehicleButton", 0x8f, 2, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ProfileStatisticsButton", 0x88, 0, 0, 0, 0));
+    items->push_back(FrontEndMenuItem("ProfileSwitchButton", 0x90, 0, 0, 0, 0));
     p->unk_04 = 5;
     p->unk_08 = 1;
     p->unk_0C = 0;
@@ -89,7 +89,7 @@ void ProfileMenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
 BOOL ProfileMenuScreen::onBack() {
     if (saveTables->isDirty()) {
-        func_0209763c(5, 1, 0, 3);
+        saveScreenStart(5, 1, 0, 3);
         goTo(0x55, 2, 0, 0, 1);
         return FALSE;
     }

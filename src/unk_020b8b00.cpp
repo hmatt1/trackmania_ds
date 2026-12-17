@@ -25,9 +25,9 @@
 #include "unk_020ffbe0.h"
 #include "unk_02046e5c.h"
 
-struct Unk_020bb9d0;
+struct MenuItem;
 
-struct Unk_020bb914_70;  // the second vector's element (src/unk_020bb914.h)
+struct MenuItemNodes;  // the second vector's element (src/unk_020bb914.h)
 
 // REVISIT: the full layout, only for this object (src/unk_020bb914.h keeps byte arrays for the derived files).
 #define UNK_020BB914_OWN_FIELDS                                                                                      \
@@ -35,9 +35,9 @@ struct Unk_020bb914_70;  // the second vector's element (src/unk_020bb914.h)
     Unk_Ptr<MenuNode> unk_20;                                                                                    \
     Unk_Ptr<MenuNode> unk_24; /* the race result screens hide them (0x0208c4d8) */                               \
     Unk_Ptr<MenuNode> unk_28;                                                                                    \
-    Unk_020bb914_15 unk_2C;                                                                                          \
-    std::vector<Unk_020bb9d0> unk_64;                                                                                \
-    std::vector<Unk_020bb914_70> unk_70;                                                                             \
+    MenuItemLayout unk_2C;                                                                                          \
+    std::vector<MenuItem> unk_64;                                                                                \
+    std::vector<MenuItemNodes> unk_70;                                                                             \
     u8 unk_7C;                                                                                                       \
     Unk_Ptr<Menu> unk_80;                                                                                    \
     Unk_Ptr<Menu> unk_84;                                                                                    \
@@ -56,8 +56,8 @@ struct Unk_020bb914_70;  // the second vector's element (src/unk_020bb914.h)
     void freeBackgrounds();                                                                                            \
     void makeBackgrounds(int side);                                                                                    \
     void func_020b952c(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);                                            \
-    Unk_020bb914_70 makeItemNode(u32 i, const Unk_Vec2* pos);                                                       \
-    void func_020b8c88(Unk_020bb914_70* r, u32 i);
+    MenuItemNodes makeItemNode(u32 i, const Unk_Vec2* pos);                                                       \
+    void func_020b8c88(MenuItemNodes* r, u32 i);
 
 #include "unk_020bb914.h"
 
@@ -81,7 +81,7 @@ extern Application* application;
 void carAudioFadeOut(CarAudio* p, s32 id);
 void audioManagerFadeOutAll(AudioManager* p, s32 id);
 void audioManagerUpdate(AudioManager* p);
-void func_0209763c(s32 a, s32 b, s32 c, s32 d);
+void saveScreenStart(s32 a, s32 b, s32 c, s32 d);
 
 struct UiSpriteTable;
 extern UiSpriteTable* uiSpriteTable;
@@ -121,12 +121,12 @@ static inline const char* Unk_textOf(const char* name) {
     return textTableGetText(t, textTableFindId(t, name));
 }
 
-Unk_020bb9d0::Unk_020bb9d0(const char* name, s32 a, s32 b, u8 c)
-    : unk_00(Unk_textOf(name)), unk_04((Unk_020bb9d0_04)a), unk_08(b), unk_0C(c),
+MenuItem::MenuItem(const char* name, s32 a, s32 b, u8 c)
+    : unk_00(Unk_textOf(name)), unk_04((MenuItemTarget)a), unk_08(b), unk_0C(c),
       unk_10(-1), unk_14(0), unk_18(0), unk_28(0, 0), unk_30(0), unk_34(0, 0), unk_3C(0), unk_40(0, 0) {}
 
-Unk_020bb9d0::Unk_020bb9d0(char* text, s32 a, s32 b, u8 c)
-    : unk_00(text), unk_04((Unk_020bb9d0_04)a), unk_08(b), unk_0C(c), unk_10(-1), unk_14(0), unk_18(0), unk_28(0, 0),
+MenuItem::MenuItem(char* text, s32 a, s32 b, u8 c)
+    : unk_00(text), unk_04((MenuItemTarget)a), unk_08(b), unk_0C(c), unk_10(-1), unk_14(0), unk_18(0), unk_28(0, 0),
       unk_30(0), unk_34(0, 0), unk_3C(0), unk_40(0, 0) {}
 
 MenuScreen::MenuScreen(u32 index)
@@ -334,7 +334,7 @@ void MenuScreen::update(int arg) {
         }
         if (unk_1A) {
             unk_1A = 0;
-            func_0209763c(unk_9C, 1, 1, mode);
+            saveScreenStart(unk_9C, 1, 1, mode);
         } else {
             switchMode(mode, unk_9C, 1);
         }
@@ -344,7 +344,7 @@ void MenuScreen::update(int arg) {
         audioManager->unk_2C[1] = 1;
         if (unk_1A) {
             unk_1A = 0;
-            func_0209763c(unk_9C, 1, 1, 0);
+            saveScreenStart(unk_9C, 1, 1, 0);
         } else {
             switchMode(0, unk_9C, 1);
         }
@@ -390,7 +390,7 @@ void MenuScreen::updateScreen(int arg) {
         if (unk_64.size() == 0) {
             onConfirmNoItem();
         } else {
-            Unk_020bb9d0* e = &unk_64[selected];
+            MenuItem* e = &unk_64[selected];
             if (e->unk_04 != 152) {
                 if (!onItemChosen(selected)) {
                     break;
@@ -461,7 +461,7 @@ void MenuScreen::updateScreen(int arg) {
                 unk_70[j - 1] = unk_70[j];
                 unk_70[j - 1].unk_08.ptr->setVisible(1);
             }
-            Unk_020bb914_70 e = makeItemNode(unk_70[unk_2C.unk_10 - 2].unk_00.ptr->id + 1,
+            MenuItemNodes e = makeItemNode(unk_70[unk_2C.unk_10 - 2].unk_00.ptr->id + 1,
                                               &Unk_Vec2(unk_2C.unk_20, unk_2C.unk_18 + (unk_2C.unk_10 - 1) * step));
             e.unk_08.ptr->setVisible(0);
             func_020b9428().ptr->addNode(e.unk_00);
@@ -479,7 +479,7 @@ void MenuScreen::updateScreen(int arg) {
                 unk_70[j + 1].unk_08.ptr->setVisible(1);
             }
             unk_70[unk_70.size() - 1].unk_08.ptr->setVisible(0);
-            Unk_020bb914_70 e = makeItemNode(unk_70[1].unk_00.ptr->id - 1, &Unk_Vec2(unk_2C.unk_20, unk_2C.unk_18));
+            MenuItemNodes e = makeItemNode(unk_70[1].unk_00.ptr->id - 1, &Unk_Vec2(unk_2C.unk_20, unk_2C.unk_18));
             func_020b9428().ptr->addNode(e.unk_00);
             unk_70[0] = e;
             moved = TRUE;
@@ -618,12 +618,12 @@ void MenuScreen::func_020b952c(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     }
 }
 
-// 0x020b9448 is std::vector<Unk_020bb9d0>::push_back: the derived classes' vf15 call it, and the link keeps this
+// 0x020b9448 is std::vector<MenuItem>::push_back: the derived classes' vf15 call it, and the link keeps this
 // object's copy for all of them.
 // REVISIT: nothing in this object's code in the ROM calls push_back, so this unused function stands in for whatever
 // made the copy here (it places the copy and its helpers, 0x020b9448..0x020b9528, between the neighbours). The link
 // drops it, as the ROM's link would have dropped an unused function of the original, so it is not in the ROM.
-void func_020b9448_standin(Unk_020bb914_Items* items, const Unk_020bb9d0* item) {
+void func_020b9448_standin(MenuItems* items, const MenuItem* item) {
     items->push_back(*item);
 }
 
@@ -658,7 +658,7 @@ void MenuScreen::makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         Unk_Vec2 pos;
         pos.x = unk_2C.unk_20;
         pos.y = y;
-        Unk_020bb914_70 r = makeItemNode(i, &pos);
+        MenuItemNodes r = makeItemNode(i, &pos);
         r.unk_00.ptr->moveDelay = k;
         b.ptr->addNode(r.unk_00);
         unk_70.push_back(r);
@@ -672,9 +672,9 @@ void MenuScreen::makeItemNodes(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 
 // EVIDENCE: makeItemNode: makes item i's node, text and sprites at pos (makeItemNodes and the scrolling in
 //   updateScreen). Was func_020b8f50.
-Unk_020bb914_70 MenuScreen::makeItemNode(u32 i, const Unk_Vec2* pos) {
-    Unk_020bb914_70 r;
-    Unk_020bb9d0* e = &unk_64[i];
+MenuItemNodes MenuScreen::makeItemNode(u32 i, const Unk_Vec2* pos) {
+    MenuItemNodes r;
+    MenuItem* e = &unk_64[i];
     UiFactory* m = uiFactory;
     s32 h = getFont(m, unk_90).ptr->lineHeight;
     r.unk_04 = makeText(m, e->unk_00, 0, h / 2, unk_90, 0, 1, 0x100000);
@@ -693,12 +693,12 @@ Unk_020bb914_70 MenuScreen::makeItemNode(u32 i, const Unk_Vec2* pos) {
     return r;
 }
 
-void MenuScreen::func_020b8c88(Unk_020bb914_70* r, u32 i) {
+void MenuScreen::func_020b8c88(MenuItemNodes* r, u32 i) {
     s32 half;
     fx32 y;
     fx32 x0;
     UiFactory* m = uiFactory;
-    Unk_020bb9d0* e = &unk_64[i];
+    MenuItem* e = &unk_64[i];
     half = getFont(m, unk_90).ptr->lineHeight / 2;
     x0 = r->unk_00.ptr->pos.x;
     y = unk_2C.unk_1C - (unk_2C.unk_1C - getFont(uiFactory, unk_90).ptr->lineHeight) / 2 - 0x1000;
@@ -757,7 +757,7 @@ void func_020b8be4(MenuScreen* p) {
 void MenuScreen::chooseItem(u32 i) {
     if (i < unk_64.size()) {
         selected = i;
-        Unk_020bb9d0* e = &unk_64.begin()[i];
+        MenuItem* e = &unk_64.begin()[i];
         if (e->unk_04 != 0x98 && onItemChosen(i)) {
             s32 mode = 0;
             if (e->unk_0C != 0) {
