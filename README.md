@@ -3,6 +3,10 @@
 Set up on 2026-11-20 from `nds_bootstrapper` (see its `USAGE.md` for every step). The same day the work of the
 old project `C:\Users\Matt\Projects\trackmania-nds\trackmania-decomp` was brought over (see "Brought over").
 
+![The ARM9 code as a treemap: one tile per function, its area its size in bytes, grouped by main code, overlay and library; coloured matched and named, matched with a placeholder name, or differing in objdiff](docs/progress.svg)
+
+`docs/progress.svg` is drawn from objdiff's report by `python windows/progress_treemap.py` (see "objdiff").
+
 | | |
 |---|---|
 | ROM | `rom/TrackMania DS (U).nds`, game code CTRE, SHA-1 `cb3d7bc711edd63b3a079375bbab719d8f6f1ade` |
@@ -102,6 +106,9 @@ ninja objdiff.json                  objdiff's project file (not tracked), made a
 objdiff                             the GUI: open this folder as the project
 objdiff-cli report generate -o build\report.json
                                     the progress report
+python windows/progress_treemap.py  docs/progress.svg from build/report.json: one tile per function, area =
+                                    bytes, coloured matched and named / matched, placeholder name / objdiff
+                                    difference
 ```
 
 `windows/objdiff_json.py` writes `objdiff.json` from `dsd objdiff` (objdiff rebuilds a unit with
