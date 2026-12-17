@@ -128,6 +128,13 @@ python windows/match.py variants src/unk_020052cc.cpp tries.py  try source chang
 python windows/cw_try.py docs/tests/lookat_target_reload.cpp test
                                                                 a test file with the game's flags: the code of its
                                                                 functions (what a source shape compiles to)
+python windows/multivariant.py src/unk_ov002_02116a2c.cpp spec.py
+                                                                every combination of a draft's transforms, hundreds
+                                                                of renamed copies per compile of the unit, each scored
+                                                                against the ROM (sweeps of use sites and forms)
+python windows/probe.py src/unk_ov002_02116a2c.cpp spec.py      delete a draft's statements one at a time (or apply
+                                                                rewrites) and print the registers / stack offsets
+                                                                regexes capture: which statement decides
 python windows/add_unit.py src/unk_02070014.cpp 02070014 02070678 [.data lo hi] [.bss lo hi]
                                                                 dry run: the unit for delinks.txt and the names it
                                                                 gives symbols.txt (each ROM function takes the name of
@@ -147,8 +154,8 @@ python windows/unit_bounds.py 02041e00 02042c00                 where objects ca
                                                                 to lie below what the code after it uses
 ```
 
-In overlay 2 or 3, give `--ov 2` (or `--ov 3`) to `match.py`, `add_unit.py`, `place_names.py`, `unit_bounds.py` and
-`data_refs.py`: they then read the overlay's bytes (`extract/arm9_overlays/ov00N.bin`, from `0x020ffe00`) and its
+In overlay 2 or 3, give `--ov 2` (or `--ov 3`) to `match.py`, `multivariant.py`, `probe.py`, `add_unit.py`,
+`place_names.py`, `unit_bounds.py` and `data_refs.py`: they then read the overlay's bytes (`extract/arm9_overlays/ov00N.bin`, from `0x020ffe00`) and its
 `symbols.txt`/`relocs.txt` next to the main module's, and write the overlay's files. The two overlays load at the same
 address, so a tool works on one of them at a time ("Overlay units" below).
 
