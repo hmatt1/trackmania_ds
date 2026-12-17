@@ -364,7 +364,7 @@ void VehicleSelectScreen::onFadedOut() {
     stateMachine->setNextState(nextScreen);
 }
 
-// EVIDENCE: once a frame (vf4): turns the camera around the car and sets the lights from it. Was func_0210e5d0.
+// EVIDENCE: once a frame (update): turns the camera around the car and sets the lights from it. Was func_0210e5d0.
 void VehicleSelectScreen::updateCarView() {
     Camera* cam = application->getLayer(0)->camera;
     VecFx32 eye;

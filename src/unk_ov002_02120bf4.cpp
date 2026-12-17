@@ -241,7 +241,7 @@ struct TrackScene {
     RefPtr<VisualParticle> groundParticles;  // EVIDENCE: the particle visual of "misc/<ground>/<ground>" (raceSetupGetGroundName). Was unk_A0.
     TrackSceneVec unk_A4;
     Visual3dRef backdrop[4];  // EVIDENCE: the four models trackSceneCreate*Backdrop place around the track. Was unk_B0.
-    RefPtr<CollisionShape> groundCollision;  // EVIDENCE: the collision world's plane of normal (0, 1, 0) (vf4), added (vf13) and removed (vf14). Was unk_C0.
+    RefPtr<CollisionShape> groundCollision;  // EVIDENCE: the collision world's plane of normal (0, 1, 0) (createPlane), added (addShape) and removed (removeShape). Was unk_C0.
     // EVIDENCE: where the players' cars are put (Player::load, reset, placeAtStart copy it); set by
     //   trackSceneSetStartPoint. Was unk_C4.
     MtxFx43 startMatrix;

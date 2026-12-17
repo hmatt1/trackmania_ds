@@ -382,7 +382,7 @@ static inline void Unk_020bdbf0_nextPlayer(NetworkGame* g) {
         n = 0;
     }
     if (raceSetup->difficulty == 6) {
-        audioManager->unk_2C[1] = 1;
+        audioManager->fullUnload = 1;
     }
     g->trackIndex = n;
     raceSetup->trackNumber = g->tracks[n];
@@ -391,13 +391,13 @@ static inline void Unk_020bdbf0_nextPlayer(NetworkGame* g) {
 
 static inline void Unk_020bdbf0_wait(MenuScreen* self, NetworkGame* g) {
     if (g->downloadPlay != 0) {
-        audioManager->unk_2C[1] = 1;
+        audioManager->fullUnload = 1;
         self->goTo(61, 2, 1, 0, 1);
     } else {
         s32 a = 39;
         if (raceSetup->difficulty == 6) {
             a = 62;
-            audioManager->unk_2C[1] = 1;
+            audioManager->fullUnload = 1;
         }
         self->goTo(a, 2, 1, 1, 1);
     }
@@ -405,7 +405,7 @@ static inline void Unk_020bdbf0_wait(MenuScreen* self, NetworkGame* g) {
 
 static inline void Unk_020bdbf0_end(MenuScreen* self) {
     if (!networkLink->isConnected()) {
-        audioManager->unk_2C[1] = 1;
+        audioManager->fullUnload = 1;
         NetworkGame* g = networkGame;
         g->unk_B3 = 0;
         g->downloadPlay = 0;

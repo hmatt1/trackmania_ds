@@ -4,7 +4,7 @@
 // TrimeshPrimitive, the shape of type 2 (src/unk_0205d438.h's TrimeshShape over a collision mesh of the 12th table,
 // src/unk_020df9c0.h): made in its pool by src/unk_0205e334.cpp's createTrimesh/createTrimeshWithGrid, it tests a
 // segment against the mesh's triangles near it (intersectSegment), passes the matrix calls on to the mesh and draws the
-// triangles near a point (debugDraw). Its intersectQueuedSegments is ITCM code (0x01ff9d5c, another part of this
+// triangles near a point (drawDebug). Its intersectQueuedSegments is ITCM code (0x01ff9d5c, another part of this
 // object). The object also defines the four shapes' pools and the triangle list the queries fill (candidateTriangles).
 // Names are placeholders except where an EVIDENCE comment gives the reason for one (see also src/unk_0205e334.h).
 #include <nitro.h>
@@ -69,10 +69,10 @@ static inline CollisionVertex Unk_0206daa8_sub(const CollisionVec& p, const Coll
     return r;
 }
 
-// EVIDENCE: debugDraw adds only the triangles whose first vertex is within this of the point on each axis
+// EVIDENCE: drawDebug adds only the triangles whose first vertex is within this of the point on each axis
 //   (FX32_CONST(100), set by the static initializer). Was data_020fbdec.
 // REVISIT: the initializer through an inline function is a guess: the ROM sets it in the static initializer (0x64000),
-// which a constant does not give (it goes to .data), and debugDraw loads it once before its loop, which a class object
+// which a constant does not give (it goes to .data), and drawDebug loads it once before its loop, which a class object
 // (whose address the initializer takes) does not give.
 static inline fx32 Unk_0206daa8_lim() { return FX32_CONST(100); }
 static fx32 debugDrawRange = Unk_0206daa8_lim();
@@ -220,7 +220,7 @@ void TrimeshPrimitive::rebuildGrid(u32 a, u32 b, u32 c) {
     }
 }
 
-void TrimeshPrimitive::debugDraw(u32 a, u32 b) {
+void TrimeshPrimitive::drawDebug(u32 a, u32 b) {
     const VecFx32* p = (const VecFx32*)a;
     CollisionMesh* m = trimeshMesh(this);
     u16 n = m->triangles.size();

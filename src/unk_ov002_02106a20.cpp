@@ -302,7 +302,7 @@ struct TrackPiece {
     u8 hasLowModel;  // EVIDENCE: graphicsManager->modelExists("<modelPath>_low") (trackPieceSetPosition); lowModel is made only while set. Was unk_A0.
     u8 unk_A1;
     u8 fullEnvCost;  // EVIDENCE: editorGridAddPiece sets it when the piece paid its kind's full envCost (the first of its id, or next to one); editorGridRemovePiece takes the full cost back only then. Was unk_A2.
-    TrimeshPrimitive* collision;  // EVIDENCE: the collision world's (vf5) mesh of dupCollisionName, added (vf13) and removed (vf14) by trackPieceSetCollision. Was unk_A4.
+    TrimeshPrimitive* collision;  // EVIDENCE: the collision world's createTrimesh mesh of dupCollisionName, added (addShape) and removed (removeShape) by trackPieceSetCollision. Was unk_A4.
     RefPtr<Visual3d> arrow;  // EVIDENCE: the "/ArrowStart|Finish|Multilap|Checkpoint" model. Was unk_A8.
     RefPtr<Visual3d> arch;  // EVIDENCE: the "/ArchStart|Finish|Multilap|Checkpoint" model. Was unk_AC.
     TrackPiece* pillars[4];  // EVIDENCE: the pieces stacked under a raised piece (its combo parts, by height bits); RaceTrack's and the editor's views call it "stands on pillars". Was unk_B0.
@@ -605,7 +605,7 @@ extern "C" void trackPieceUpdateCentre(TrackPiece* e) {
     }
 }
 
-// EVIDENCE: adds (a != 0) or removes the piece's collision mesh in the collision world (vf5/vf13/vf14), and its
+// EVIDENCE: adds (a != 0) or removes the piece's collision mesh in the collision world (createTrimesh/addShape/removeShape), and its
 //   pillars'. Was func_ov002_02108b6c.
 extern "C" void trackPieceSetCollision(TrackPiece* e, int a) {
     if (a == e->collisionEnabled) {

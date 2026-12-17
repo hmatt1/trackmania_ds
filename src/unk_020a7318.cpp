@@ -1,7 +1,7 @@
 // 0x020a7318..0x020a759c (.text), 0x020e2064..0x020e2074 (.data): one translation unit, ARM.
 //
 // PadInput (padInput, made and deleted in src/unk_02091efc.cpp): seven words it fills from a table of two
-// modes (padInputSetKeys) and three bytes it sets from them each frame through inputDevice's vf2 (padInputUpdate,
+// modes (padInputSetKeys) and three bytes it sets from them each frame through inputDevice's isHeld (padInputUpdate,
 // called from ITCM). The eight empty functions before it are called only from overlay 2; their parameters are not
 // known. The functions come in the reverse of their order here. Names still in placeholder form (an address, a vtable
 // slot or an offset) say nothing about what a thing is for.

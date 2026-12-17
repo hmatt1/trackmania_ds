@@ -8,14 +8,17 @@
 //   editor's and race's "SEQARC_*" sets, plays the "SEQARC_*Music" tracks, fades the music and effect volumes and
 //   keeps the options' music/sounds switches (src/unk_0203d16c.cpp, its fields in AudioManagerImpl there).
 //   Was Unk_020f35d0.
-// NOTE: unk_2C[1] is AudioManagerImpl::fullUnload (src/unk_0203d16c.cpp): 1 for the menu, editor and editor test
-//   drive sets, 0 for a race's; audioManagerUnloadSounds does a full unload only when it is set (callers set it
-//   first), and audioManagerFadeOutAll fades the music only when it is clear.
+// The fields below are AudioManagerImpl's (src/unk_0203d16c.cpp), as bytes where only their address is passed.
 struct AudioManager {
     u8 unk_00[0x14];
-    u8 unk_14[0xc];
-    u8 unk_20[0xc];
-    u8 unk_2C[4];
+    u8 sfxFade[0xc];  // EVIDENCE: AudioManagerImpl::sfxFade (a VolumeFade; RaceState::enter fades it in). Was unk_14.
+    u8 musicFade[0xc];  // EVIDENCE: AudioManagerImpl::musicFade (a VolumeFade). Was unk_20.
+    u8 stopMusicAfterFade;  // EVIDENCE: AudioManagerImpl::stopMusicAfterFade. Was unk_2C[0].
+    // EVIDENCE: AudioManagerImpl::fullUnload: 1 for the menu, editor and editor test drive sets, 0 for a race's;
+    //   audioManagerUnloadSounds does a full unload only while it is set (the screens leaving a race set it first),
+    //   and audioManagerFadeOutAll fades and stops the music only while it is clear. Was unk_2C[1].
+    u8 fullUnload;
+    u8 unk_2E[2];
 
     AudioManager();
     // EVIDENCE: soundSystem->play of the name; the screens pass SoundEffectNames' "MENU_SELECT", "MENU_ERROR", ...

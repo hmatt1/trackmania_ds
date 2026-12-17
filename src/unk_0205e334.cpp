@@ -341,7 +341,7 @@ static inline void Unk_0205e334_row(fx32* r, fx32 x, fx32 y, fx32 z) {
     r[2] = z;
 }
 
-void CollisionWorld::debugDraw(u32 a, u32 b) {
+void CollisionWorld::drawDebug(u32 a, u32 b) {
     u32 i;
     DebugDraw* d;
     // REVISIT: the rows' values as scalars declared up here (not in their case) only for the ROM's stack slots.
@@ -398,7 +398,7 @@ void CollisionWorld::debugDraw(u32 a, u32 b) {
             break;
         }
         case 2:
-            ((TrimeshShape*)s)->debugDraw(a, b);
+            ((TrimeshShape*)s)->drawDebug(a, b);
             break;
         }
     }

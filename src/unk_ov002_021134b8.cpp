@@ -326,7 +326,7 @@ s32 cameraManagerGetChosenKind(CameraManagerView* self);
 void cameraManagerSetChosenKind(CameraManagerView* self, s32 kind);
 void cameraManagerSwitchTo(CameraManagerView* self, s32 kind, s32 reset);
 void cameraManagerUpdate(CameraManagerView* self, void* target, VecFx32* vel, s32 flag);
-void* getPlayerCarMatrix(PlayerView* p);
+MtxFx43* getPlayerCarMatrix(PlayerView* p);
 void carAudioReset(CarAudio* self);
 void raceHudReset(RaceHudView* p);
 void raceHudOnCheckpoint(RaceHudView* p, u8 sel);
@@ -527,7 +527,7 @@ struct RaceTrack {
     u32 detailDistances[9];  // EVIDENCE: detailPieces' distances; 0x021147f8 replaces the farthest. Was unk_2468.
     u8 unk_248C;
     // EVIDENCE: while set raceTrackUpdate (modes 6/7) updates the detailed pieces around the camera, not the car,
-    //   until the chosen camera's vf9 reaches 0xf33, then from the car once and clears it; the track's start and
+    //   until the chosen camera's getWeight reaches 0xf33, then from the car once and clears it; the track's start and
     //   restart skip their detail update while it is set. TrackEditor::toggleTestDrive sets it when a test drive
     //   starts. Was unk_248D.
     u8 detailFollowsCamera;
@@ -535,7 +535,7 @@ struct RaceTrack {
     u32 nextDetailPiece;  // EVIDENCE: the next piece raceTrackUpdateDetail looks at (8 a call, back to 0 at pieceCount). Was unk_2494.
     u8 checkpointCount;  // EVIDENCE: raceTrackMakeCheckpoints counts the "cp%d" triggers it makes (and the start when it is one). Was unk_2498.
     s32 lastCheckpointPiece;  // EVIDENCE: raceTrackOnCheckpoint stores the passed checkpoint's piece index; updateRace tests that piece's kind before a restart. Was unk_249C.
-    u8 pauseAllowed;  // EVIDENCE: RaceState::update opens PauseScreen (state 0x50) on START only while it is set; NetworkRace::retire clears it, HotSeatRace sets it to !unk_5F; 1 by default. Was unk_24A0.
+    u8 pauseAllowed;  // EVIDENCE: RaceState::update opens PauseScreen (state 0x50) on START only while it is set; NetworkRace::retire clears it, HotSeatRace sets it to !waitingForKey; 1 by default. Was unk_24A0.
     // EVIDENCE: 0 racing; 1 the replay behind the result screen (RaceResultScreen::startReplay, looped by QuickRace etc.),
     //   2 the replay chosen with "ViewReplayButton" (the result screens' leave); the result screens set 0 again. While 1
     //   raceTrackOnCheckpoint/OnFinishLine ignore the triggers, while not 0 no pause, countdown or rumble. Was unk_24A4.

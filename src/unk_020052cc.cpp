@@ -261,8 +261,8 @@ void RaceState::enter(int arg) {
         countdownRunning = 1;
         countdownStep = -1;
         AudioManager* q = audioManager;
-        audioManagerFadeIn(q, q->unk_14, 0xc00);
-        audioManagerFadeIn(q, q->unk_20, 0xc00);
+        audioManagerFadeIn(q, q->sfxFade, 0xc00);
+        audioManagerFadeIn(q, q->musicFade, 0xc00);
         carAudioFadeIn(carAudioGetInstance(), 0xf);
     }
 }

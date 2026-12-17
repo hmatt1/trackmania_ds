@@ -4,7 +4,7 @@
 // race needs from one player's card to the others over the network layer, a file at a time in pieces of 0x1f0 bytes.
 // vf3 makes the list of files (fileList: the track's texture batch, its sky, its scene, the cars' models, the HUD's
 // graphics, ...), vf4 runs the transfer and handles the messages (types 17..19), vf5 frees what is left. The
-// receiving side keeps each file in memory (fileSystem's vf10) and hands it to the loader its name's ending asks
+// receiving side keeps each file in memory (fileSystem's createMemoryFile) and hands it to the loader its name's ending asks
 // for (".hzc", ".dcsc", ".ncgr"). The functions come in the reverse of their order here, then the copies of the
 // vector's templates.
 // Names are placeholders except where the code shows what a thing is.
@@ -47,7 +47,7 @@ struct RaceSetup {
     u8 unk_24[8];
     s32 trackNumber;  // See src/unk_02093890.cpp. Was unk_2C.
 
-    // REVISIT: an inline getter stand-in. Written as unk_04.at(i) in the call, at() comes after raceSetupGetEnvironmentName; the
+    // REVISIT: an inline getter stand-in. Written as players.at(i) in the call, at() comes after raceSetupGetEnvironmentName; the
     // ROM calls at() first, as an inline function's call comes out.
     RaceSetupPlayer& func_at(u32 i) { return players.at(i); }
 };
@@ -176,7 +176,7 @@ struct NetworkFileTransfer : GameState {
     std::vector<std::string> fileList;  // EVIDENCE: the files to send, made by enter. Was unk_2C.
     s32 fileIndex;  // EVIDENCE: the index in fileList of the file being sent. Was unk_38.
     u8* sendData;  // EVIDENCE: the file being sent, read in by readFileToSend. Was unk_3C.
-    void* receiveData;  // EVIDENCE: the file being received (fileSystem's vf10). Was unk_40.
+    void* receiveData;  // EVIDENCE: the file being received (fileSystem's createMemoryFile). Was unk_40.
     s32 doneFrames;  // EVIDENCE: frames left in state 4 before the switch to the race. Was unk_44.
     s32 playerMask;  // EVIDENCE: a bit per player (wirelessLayer->getPlayerMask()). Was unk_48.
     s32 otherPlayerCount;  // EVIDENCE: the number of other players (vf39), the answers to wait for. Was unk_4C.
@@ -380,7 +380,7 @@ void NetworkFileTransfer::update(int arg) {
     }
     if (!networkLink->isConnected() ||
         (networkLink->isHost() && wirelessLayer->getPlayerMask() != playerMask)) {
-        audioManager->unk_2C[1] = 1;
+        audioManager->fullUnload = 1;
         audioManagerUnloadSounds(audioManager);
         application->showLoadingScreen(FALSE, 0, 1);
         networkLink->end(0);

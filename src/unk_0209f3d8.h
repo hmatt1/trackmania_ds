@@ -19,7 +19,7 @@
 //   set / clear running, which stepFrame needs. begin(mode, buf, size): sets the mode (0 write, 1 read), the buffer and
 //   (to write) the checkpoint table's size from the race. stepFrame: one frame: writeFrame in mode 0, readFrame
 //   otherwise. loadFile: reads the file (a word 4, finishTime, the data's size, the table, the data).
-//   setCheckpointTime(checkpoint, lap, time) / getCheckpointTime(checkpoint, lap): word lap * numCheckpoints +
+//   setCheckpointTime(checkpoint, lap, time) / getCheckpointTime(checkpoint, lap): word lap * checkpointCount +
 //   checkpoint of checkpointTimes (the finish line counts in the lap before); localPlayerPassCheckpoint stores the race
 //   clock there. (Each method's old name is on its declaration below.)
 struct CarRecording : RefCounted {
@@ -33,23 +33,23 @@ struct CarRecording : RefCounted {
     u32 unk_18;
     MtxFx43 packedMatrix;  // EVIDENCE: the matrix as packed so far (the differences are added to it). Was unk_1C.
     MtxFx43 matrix;  // EVIDENCE: packedMatrix with its rows made orthonormal; the ghost puts its car there. Was unk_4C.
-    s32 steerAngle;  // EVIDENCE: the car's unk_290 >> 6 (flag 0x40); the ghost turns its front wheels by half of it (MTX_RotY43). Was unk_7C.
+    s32 steering;  // EVIDENCE: the car's steering (PlayerCar::steering) >> 6 (flag 0x40); the ghost turns its front wheels by half of it (MTX_RotY43). Was unk_7C, then steerAngle.
     // EVIDENCE: the car's bodyRoll >> 3, clamped to +-0x7f (writeFrame, flag 4); readFrame makes it back << 3 and the
     //   ghost writes it to its car's bodyRoll. Workbench sessions 20261217-141502/-142025: readFrame on the three ghosts'
     //   recordings, writeFrame on the player's, every frame; rewind clears it (restart f12896). Was unk_80.
     s32 bodyRoll;
-    fx32 wheelRoll;  // EVIDENCE: goes down 0x800 (wrapping at 2 pi) each frame the car moved; the ghost turns its wheels by it (MTX_RotX43). Was unk_84.
-    u32 wheelHeights;  // EVIDENCE: a byte per wheel (the car's unk_244[i] >> 1, flag 0x80); the ghost raises each wheel by twice its byte. Was unk_88.
+    fx32 wheelAngle;  // EVIDENCE: goes down 0x800 (wrapping at 2 pi) each frame the car moved; the ghost turns its wheels by it (MTX_RotX43), as PlayerCar::wheelAngle. Was unk_84, then wheelRoll.
+    u32 wheelCompression;  // EVIDENCE: a byte per wheel (the car's wheelCompression[i] >> 1, flag 0x80); the ghost raises each wheel by twice its byte. Was unk_88, then wheelHeights.
     u8 bufferNotOwned;   // EVIDENCE: the buffer is not this object's (the destructor does not delete it). Was unk_8C.
     u8* buffer;  // EVIDENCE: the frames (writeFrame / readFrame). Was unk_90.
     u32 position;  // EVIDENCE: the position in buffer. Was unk_94.
     u32 dataSize;  // EVIDENCE: the size of what was written or read from the file; readFrame stops there. Was unk_98.
-    u32 numCheckpoints;  // EVIDENCE: begin: the race's unk_2498 (the checkpoints "cp%d" RaceState counts, finish line included). Was unk_9C.
-    u32 numLaps;  // EVIDENCE: begin: the race's unk_24AC (RaceState's laps to drive). Was unk_A0.
-    std::vector<u32> checkpointTimes;  // EVIDENCE: numCheckpoints * numLaps race clock values (setCheckpointTime). Was unk_A4.
+    u32 checkpointCount;  // EVIDENCE: begin: raceTrack->checkpointCount (the checkpoints "cp%d" RaceState counts, finish line included). Was unk_9C, then numCheckpoints.
+    u32 lapCount;  // EVIDENCE: begin: raceTrack->lapCount (RaceState's laps to drive). Was unk_A0, then numLaps.
+    std::vector<u32> checkpointTimes;  // EVIDENCE: checkpointCount * lapCount race clock values (setCheckpointTime). Was unk_A4.
     u32 finishTime;  // EVIDENCE: LocalPlayer::setFinishTime stores the player's time here; the file's second word. Was unk_B0.
     u32 bufferSize;  // EVIDENCE: writeFrame stops 0x30 bytes before it. Was unk_B4.
-    // EVIDENCE: set (constructor): writeFrame also records steerAngle, bodyRoll and wheelHeights; the hot seat race
+    // EVIDENCE: set (constructor): writeFrame also records steering, bodyRoll and wheelCompression; the hot seat race
     //   clears it on its recordings. Session 20261217-142025 f10804: the constructor's 1. Was unk_B8.
     u8 recordDetail;
 

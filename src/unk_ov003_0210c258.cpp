@@ -3,7 +3,7 @@
 //
 // The data share confirmation: DataShareConfirmScreen (index 0x49, src/unk_ov003_0210c434.h), derived from
 // FrontEndMenuScreen. The share host menu (src/unk_ov003_0210c0b0.cpp) gives it the track (setTrack: the
-// record number, its item's unk_14 and the name). Its vf8 shows "NetConfirmTransferMsg" formatted with the track's
+// record number, its item's entryFlags and the name). Its vf8 shows "NetConfirmTransferMsg" formatted with the track's
 // name and "PlayerNameHere" (a char[100] built from .rodata) on the bottom screen; its vf25 makes "YesButtonText" and
 // "NoButtonText", both leading back to unk_10, two rows, y 80, step 36.
 // The object starts with the copies of the inline functions (vf10, vf11), then its Thumb functions in the reverse of

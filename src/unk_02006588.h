@@ -11,7 +11,7 @@
 struct TrackPiece;
 
 // EVIDENCE: the base of the game states that run a race (NetworkRace 0x27, HotSeatRace 0x29, TrackEditor 0x56, the
-//   states 0x57, 0x59, 0x5a, 0x98): the race object raceTrack keeps it (unk_58, set by restart) and calls
+//   states 0x57, 0x59, 0x5a, 0x98): the race object raceTrack keeps it (RaceTrack::state, set by restart) and calls
 //   onFinishLine when the finish line is crossed (0x02115b14) and onCheckpoint when a checkpoint is passed
 //   (0x02115b54); it counts the laps and checkpoints, keeps the respawn point and runs the start countdown. Was
 //   Unk_02006588.
@@ -38,7 +38,7 @@ struct RaceState : GameState {
     //   calls it with the race's start piece. Was func_020052e0.
     void setRespawnPoint(const VecFx32* src, int rot, TrackPiece* elem);
     // EVIDENCE: the start countdown: by the race clock (raceHud->raceTime) above 2.0, above 1.0, above 0
-    //   and at 0 it sets byte 4, 4, 5, then 6 of trackScene->startModel's unk_18 to 13 (the others 0) with a sound
+    //   and at 0 it sets byte 4, 4, 5, then 6 of trackScene->startModel's shader to 13 (the others 0) with a sound
     //   each step, and at 0 starts the players (0x021201e0) and the race counter. update calls it while
     //   countdownRunning. Was func_020056b0.
     void updateCountdown();
@@ -46,7 +46,7 @@ struct RaceState : GameState {
     s32 unk_10;
     u8 countdownRunning;  // EVIDENCE: update runs updateCountdown while it is set; the countdown clears it at 0. Was unk_14.
     s32 countdownStep;  // EVIDENCE: the countdown's last light (-1 none, 0..3), so each sound plays once. Was unk_18.
-    // EVIDENCE: restart sets it to the race's lap count (unk_24AC); onFinishLine counts it down, 0 ends the race. Was
+    // EVIDENCE: restart sets it to the race's lap count (RaceTrack::lapCount); onFinishLine counts it down, 0 ends the race. Was
     //   unk_1C. Session 20261217-133725 (StadiumB1, 3 laps; the driver's watch of RaceState+0x1c): 3, then 2 at f12373,
     //   1 at f13591, 0 at f14875 (raceHudOnFinish f14873); 3 again after the restart (f15153).
     s32 lapsLeft;
@@ -60,8 +60,10 @@ struct RaceState : GameState {
     //   replays (src/unk_020b0cb0.cpp, src/unk_ov002_0210a260.cpp) restart on key 0x400 (X) while it is set, else 0x40
     //   (Up). Workbench session 20261217-143041 f10959: QuickRace's enter writes 1.
     u8 unk_22;
-    // EVIDENCE: the subclasses' canRestart returns it (QuickRace, PlatformRace, RaceModeRace, EditorTestDrive; as
-    //   HotSeatRace's restartAllowed): set on enter, cleared from the finish until the next state. Was unk_23.
+    // EVIDENCE: the subclasses' canRestart returns it (QuickRace, PlatformRace, RaceModeRace, EditorTestDrive): they
+    //   set it on enter and clear it from the finish until the next state; RaceState's own code never writes it.
+    //   NetworkRace and HotSeatRace keep their own bytes (networkRestartAllowed 0x59, turnRestartAllowed 0x61).
+    //   Was unk_23.
     u8 restartAllowed;
     VecFx32 respawnPosition;  // EVIDENCE: onCheckpoint: the checkpoint piece's place; restart(FALSE) puts the car there. Was unk_24.
     VecFx32 respawnDirection;  // EVIDENCE: onCheckpoint: the piece's direction turned by its rotation; passed with respawnPosition. Was unk_30.

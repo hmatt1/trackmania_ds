@@ -477,7 +477,7 @@ void TrackSettingsScreen::freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
 }
 
 // EVIDENCE: for the challenge type chosen (typeChoice: "RaceMode" 0, "PlatformMode" 1) shows the row of arrows of the
-//   three medal times (0) or of the three counts (1) and hides the other; vf4 calls it when the type changes. Was
+//   three medal times (0) or of the three counts (1) and hides the other; update calls it when the type changes. Was
 //   func_020c2b8c.
 void TrackSettingsScreen::showMedalRows() {
     isPlatform = typeChoice->choice;

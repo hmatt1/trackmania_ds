@@ -337,7 +337,7 @@ struct PlayerCar : RefCounted {
     // EVIDENCE: the wheels' turn this frame (speed / 60 over the radius, capped; CarPhysics::updateWheels); the
     //   network game sends it, NetworkPlayer::wheelStep. Was unk_28C.
     s32 wheelStep;
-    // EVIDENCE: CarPhysics::steering (updateWheels); CarRecording::writeFrame records it (steerAngle). Was unk_290.
+    // EVIDENCE: CarPhysics::steering (updateWheels); CarRecording::writeFrame records it (steering). Was unk_290.
     s32 steering;
     // EVIDENCE: playerCarSetBrakeLights' flag; the network game sends it (flag 27), the front fine smoke needs it.
     //   Was unk_294.

@@ -816,7 +816,7 @@ void Visual2dSpriteContextFast::drawAnimation() {
 }
 
 // EVIDENCE: copies the sprite's cell, tile by tile (MI_DmaCopy16Async), into a 64x64-tile screen and characters
-//   (GraphicsManager::vf55's canvas). Was func_02082070.
+//   (GraphicsManager::stampSpriteOnCanvas's canvas). Was func_02082070.
 void Visual2dSpriteContextFast::stampCell(const fx32* b, u16* c, u8* d) {
     s32 i = sprite->cell;
     if (i == -1) {

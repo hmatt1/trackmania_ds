@@ -1271,7 +1271,7 @@ void CarPhysics::updateContacts() {
 
 // 0x020a15f0, OK (called from 0x020a17c0): the ray down from w (along -row1), its hits into *hits. s is a copy of
 // a with the fields added in place (a Vec made from the sums computes a and s field by field).
-// EVIDENCE: the ray down (-row 1) from the wheel through the collision world (vf10) into hits. Was func_020a15f0.
+// EVIDENCE: the ray down (-row 1) from the wheel through the collision world (queueSegment) into hits. Was func_020a15f0.
 void CarPhysics::castWheelRay(CarWheel* w, std::vector<CollisionHit>* hits) {
     FxVec3 p = w->getPhysicsPosition(matrix);
     FxVec3 a(p.x - FX_Mul(matrix.row1.x, w->radius), p.y - FX_Mul(matrix.row1.y, w->radius),

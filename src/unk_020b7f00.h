@@ -1,5 +1,5 @@
 // RetriesPanel (src/unk_020b7f00.cpp): the "Retries", "TargetText" and "BestTriesText" texts and their numbers,
-// raceHud's unk_264. No instruction-mode pragmas: the including file chooses.
+// raceHud's retriesPanel. No instruction-mode pragmas: the including file chooses.
 #ifndef UNK_020B7F00_H
 #define UNK_020B7F00_H
 
@@ -8,7 +8,7 @@
 #include "unk_0208a960.h"
 
 // EVIDENCE: the "Retries" texts of the platform tracks (raceHudShowRetries shows it instead of the clock and
-//   TargetPanel): "Retries" over the respawn count (raceTrack's unk_24B0, which updateRace counts up on each respawn
+//   TargetPanel): "Retries" over the respawn count (raceTrack's respawnCount, which updateRace counts up on each respawn
 //   and passes to setRetries), "TargetText" over the medal's retries (getPlatformMedalTargets), "BestTriesText" over
 //   the profile's record (getPlatformBestRetries); raceHudUpdateBest blinks a new best. The result screens read the count
 //   (getRetries). RaceHud::retriesPanel. Was Unk_020b86ec.

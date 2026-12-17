@@ -285,8 +285,8 @@ struct RaceHud {
     RefPtr<Visual2dMap> topStrip;  // EVIDENCE: "HUD/Screen/BlankTextStrip" (or 2, or
                                             //   "Editor/Screen/PauseTopBG"); raceHudSetMenuOpen shows it. Was unk_18C.
     RefPtr<Visual2dMap> bottomBackground;  // EVIDENCE: "HUD/Screen/*HUDBottomScreen". Was unk_190.
-    fx32 bottomScrollX;       // EVIDENCE: moved by 0x800 a frame into bottomBackground's unk_2C. Was unk_194.
-    fx32 bottomScrollY;       // EVIDENCE: the same into its unk_30. Was unk_198.
+    fx32 bottomScrollX;       // EVIDENCE: moved by 0x800 a frame into bottomBackground's scrollX. Was unk_194.
+    fx32 bottomScrollY;       // EVIDENCE: the same into its scrollY. Was unk_198.
     u8 bottomScrolls;         // EVIDENCE: the scroll runs only when set. Was unk_19C.
     s32 topStripHideFrames;   // EVIDENCE: counts down, hides topStrip at 0 (raceHudUpdate). Was unk_1A0.
     u32 ghostChoice;  // compared unsigned (0x0211ae08). EVIDENCE: GhostSelectScreen's chosen item ("GhostAll",

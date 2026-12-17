@@ -2,7 +2,7 @@
 // copies of the class's inline destructor and vf25 (ARM).
 //
 // ScrollingTextScreen (src/unk_ov003_0210c048.h), the base of the credits (src/unk_ov003_0210abf0.cpp): a screen of
-// texts that scroll up. vf3 sets the graphics manager's mode 4 (the old one kept in prevDisplayMode, put back by vf5) and puts
+// texts that scroll up. enter sets the graphics manager's mode 4 (the old one kept in prevDisplayMode, put back by leave) and puts
 // three sprites of the cells vf21 names on the screens; vf8 makes the texts (ScrollingTextScreen::makeTextTree, through vf15), the
 // up and down arrows (nodes 1008 and 1009, when vf16 says so), a third node and the backgrounds vf18..vf20 name;
 // vf7 scrolls the texts (faster up or down with the keys 0x40/0x80), puts those that come into view into the tree
@@ -143,7 +143,7 @@ void ScrollingTextScreen::updateScreen(int arg) {
             scrollY = 0;
         }
         for (u32 i = 0; i < textNodes.size(); i++) {
-            // REVISIT: both read through the element before the node is named: the ROM loads unk_5C first, then the
+            // REVISIT: both read through the element before the node is named: the ROM loads scrollY first, then the
             // node (named first, the registers come out the other way round).
             fx32 now = textNodes[i]->pos.y - scrollY;
             fx32 before = textNodes[i]->pos.y - old;

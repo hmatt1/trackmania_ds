@@ -1,7 +1,7 @@
 // The object of src/unk_0205e334.cpp (0x0205e334..0x02060598): CollisionWorld, the one object behind 0x020f57b4
 // (NitroMain makes it), which holds the collision shapes of src/unk_0205d438.h, tests segments and shapes against
 // them through a table of pair tests by type (shapePairTests), makes the shapes in their pools and draws them through
-// debugDraw. Other code reaches it through that pointer (0x020f57b4) and the interface CollisionWorldBase.
+// debugDraw (drawDebug). Other code reaches it through that pointer (0x020f57b4) and the interface CollisionWorldBase.
 #ifndef UNK_0205E334_H
 #define UNK_0205E334_H
 
@@ -55,7 +55,7 @@ struct TrimeshPrimitive : TrimeshShape {
     virtual void transform(u32 a, u32 b);
     virtual void vf4(u32 a, u32 b);
     virtual void rebuildGrid(u32 a, u32 b, u32 c);
-    virtual void debugDraw(u32 a, u32 b);
+    virtual void drawDebug(u32 a, u32 b);
     // EVIDENCE: all queued segments at once against the mesh's triangles in the box lo..hi; the nearest hit of each
     //   to its list (castQueuedSegments calls it for type 2). Was vf9 (ITCM 0x01ff9d5c).
     virtual BOOL intersectQueuedSegments(std::vector<QueuedSegment>* segs, VecFx32* lo, VecFx32* hi);
@@ -101,7 +101,7 @@ public:
     virtual void removeShape(CollisionShape* s) = 0;
     virtual void removeAllShapes() = 0;
     virtual void releaseMeshes() = 0;
-    virtual void debugDraw(u32 a, u32 b) = 0;
+    virtual void drawDebug(u32 a, u32 b) = 0;
     virtual void vf18(u8 v) = 0;
     virtual u8 vf19() = 0;
     virtual u32 vf20() = 0;
@@ -126,12 +126,13 @@ public:
     virtual ~CollisionWorld();
     // EVIDENCE: slots 2..6 make a SpherePrimitive, Box3dPrimitive, Plane3dPrimitive or TrimeshPrimitive in its pool
     //   (createTrimeshWithGrid also builds the mesh's grid, trimeshCreateGrid). Were vf2..vf6.
-    // EVIDENCE: collideShapes: the pair test of shapePairTests for two shapes (vf7); castSegment: the segment against
-    //   every shape of the masks now, hits pushed (vf8); setQueryMasks: the masks of the queued casts (vf9);
-    //   queueSegment / castQueuedSegments: queue a segment for this frame / test them all, a trimesh all at once (vf10,
-    //   vf11); collideShape: one shape against every other one of the masks (vf12); addShape / removeShape /
-    //   removeAllShapes (also releases the meshes) / releaseMeshes (CollisionMeshTable::releaseAll) (vf13..vf16);
-    //   debugDraw: every shape to debugDraw (vf17).
+    // EVIDENCE: collideShapes (vf7): the pair test of shapePairTests for two shapes; castSegment (vf8): the segment
+    //   against every shape of the masks now, hits pushed; setQueryMasks (vf9): the masks of the queued casts;
+    //   queueSegment (vf10) / castQueuedSegments (vf11): queue a segment for this frame / test them all, a trimesh all
+    //   at once; collideShape (vf12): one shape against every other one of the masks; addShape (vf13) /
+    //   removeShape (vf14) / removeAllShapes (vf15) also releasing the meshes / releaseMeshes (vf16) through
+    //   CollisionMeshTable::releaseAll; drawDebug (vf17) every shape to debugDraw, the DebugDraw object (it was named
+    //   debugDraw before F18). Were vf7..vf17.
     virtual CollisionShape* createSphere(fx32 r, u32 mask);
     virtual CollisionShape* createBox(const VecFx32* half, u32 mask);
     virtual CollisionShape* createPlane(const VecFx32* n, fx32 d, u32 mask, s32 v);
@@ -147,7 +148,7 @@ public:
     virtual void removeShape(CollisionShape* s);
     virtual void removeAllShapes();
     virtual void releaseMeshes();
-    virtual void debugDraw(u32 a, u32 b);
+    virtual void drawDebug(u32 a, u32 b);
     virtual void vf18(u8 v) { unk_3C = v; }
     virtual u8 vf19() { return unk_3C; }
     virtual u32 vf20() { return unk_40; }

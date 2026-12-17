@@ -3,7 +3,7 @@
 // unit, Thumb code but the copy of the inline vf7 (ARM).
 //
 // FrontEndScreen, the base of overlay 3's screens (src/unk_ov003_0211fbb0.h), the twin of the first half of the
-// main module's MenuScreen (src/unk_020b8b00.cpp): the two menus (titleMenu, itemMenu) made in vf3 (or in vf2
+// main module's MenuScreen (src/unk_020b8b00.cpp): the two menus (titleMenu, itemMenu) made in enter (or in load
 // when they are kept, menusAtLoad) and filled by vf8, the link icon (makeLinkIcon), the top and bottom backgrounds through
 // the cross-fader (backgroundFader), the fades and the choice of the next screen (vf13, then vf4 once the fades are
 // done), the top backgrounds' cycle (vf14), the palette cycle (frontEndCyclePalette) and the three counts
@@ -215,7 +215,7 @@ void FrontEndScreen::update(int arg) {
         titleMenu.ptr->update();
         itemMenu.ptr->update();
         // REVISIT: the two fades' "running" words (0x1C, 0x28) through the header's byte arrays, as the twin.
-        if (brightnessFade->fading == 0 && *(s32*)&g->unk_14[8] == 0 && *(s32*)&g->unk_20[8] == 0 &&
+        if (brightnessFade->fading == 0 && *(s32*)&g->sfxFade[8] == 0 && *(s32*)&g->musicFade[8] == 0 &&
             !titleMenu.ptr->root.ptr->isAnyMoving() && !itemMenu.ptr->root.ptr->isAnyMoving() &&
             backgroundFader->screens[0].fadeLeft <= 0 && backgroundFader->screens[1].fadeLeft <= 0) {
             switch (nextHow) {

@@ -95,8 +95,8 @@ struct HotSeatPanel {
     HotSeatPanel();
     ~HotSeatPanel();
     void updateBar(int i);        // EVIDENCE: sets player i's bar from the time used or the tries. Was func_020b536c.
-    void setTriesLimit(s32 v);    // EVIDENCE: HotSeatRace::enter by tries (unk_58). Was func_020b554c.
-    void setTimeLimit(s32 v);     // EVIDENCE: HotSeatRace::enter by time (unk_50). Was func_020b55a4.
+    void setTriesLimit(s32 v);    // EVIDENCE: HotSeatRace::enter by tries (triesLimit). Was func_020b554c.
+    void setTimeLimit(s32 v);     // EVIDENCE: HotSeatRace::enter by time (timeLimit). Was func_020b55a4.
     void hideMessage();           // EVIDENCE: hides the "HotSeat*" texts (HotSeatRace on a key). Was func_020b55cc.
     void showNoTries(int i);      // EVIDENCE: "HotSeatNoTries" (HotSeatRace when the tries run out). Was func_020b561c.
     void showOutOfTime(int i);    // EVIDENCE: "HotSeatTime" (HotSeatRace when the time used reaches the limit).

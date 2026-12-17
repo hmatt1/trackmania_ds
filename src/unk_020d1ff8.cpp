@@ -1,5 +1,5 @@
 // 0x020d1ff8..0x020d2f14 (.text), 0x020e52cc..0x020e5354 (.data): one translation unit, all ARM code.
-// EditorGridOverlay, the particle system that TrackEditor (src/unk_020986dc.cpp) keeps in its unk_128: it draws a
+// EditorGridOverlay, the particle system that TrackEditor (src/unk_020986dc.cpp) keeps in its gridOverlay: it draws a
 // box at a piece's place (drawPieceBox, drawSelectionBox, drawBoxFaces) and a grid of lines (drawGrid,
 // drawGridLines) with immediate G3 commands. See docs/2026-12-09_object_020d1ff8_notes.md.
 #include <nitro.h>

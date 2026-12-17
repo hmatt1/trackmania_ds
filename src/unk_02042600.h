@@ -75,7 +75,7 @@ struct TrackShopEntry {
     u8 unk_00;   // NOTE: the shop list puts it in the item's id ((unk_00 << 3) | kind); what it is is not shown.
     s16 price;  // EVIDENCE: price: as BlockShopEntry's. Was unk_02.
     s32 environment;  // EVIDENCE: environment: the shop's per-environment track lists (src/unk_ov003_02119020.cpp) show the
-                 //   entries whose unk_04 is their environment 0..2. Was unk_04.
+                 //   entries whose environment is 0..2. Was unk_04.
     s32 unk_08;
     u8 unk_0C;
     u8 owned;     // EVIDENCE: owned: set from ShopLocks' track flag (0) by getTrackShopEntry. Was unk_0D.
@@ -85,7 +85,7 @@ struct SkinShopEntry {
     u8 unk_00;   // NOTE: as TrackShopEntry's unk_00.
     s16 price;  // EVIDENCE: price: as BlockShopEntry's. Was unk_02.
     s32 car;  // EVIDENCE: car: the shop's per-car skin lists (src/unk_ov003_021189d4.cpp) show the entries whose
-                 //   unk_04 is their car 0..2. Was unk_04.
+                 //   car is 0..2. Was unk_04.
     u8 notInShop;   // EVIDENCE: notInShop: 1 leaves it out of the shop list, and isSkinLocked never calls it locked. Was unk_08.
     u8 owned;   // EVIDENCE: owned: set by getSkinShopEntry (not notInShop and ShopLocks' flag 0). Was unk_09.
     char* name;  // EVIDENCE: name: the shop item's name. Was unk_0C.
@@ -354,7 +354,7 @@ struct Profile : SaveTable {
     //   texts' language from it (-1: none yet, the texts' one is stored). 3 bits; 7 is kept as -1. Was unk_08.
     s32 language;
     // EVIDENCE: ControlOptionsScreen's "ControlRight" (choice 0) when 1, "ControlLeft" when 0; the race's
-    //   controlScheme is unk_0C == 0 (src/unk_ov002_02101cd0.cpp). Was unk_0C.
+    //   controlScheme is rightHanded == 0 (src/unk_ov002_02101cd0.cpp). Was unk_0C.
     u8 rightHanded;
     u8 unk_0D;  // NOTE: 1 bit, 1 by default; no reader found
     u8 unk_0E;  // NOTE: 1 bit, 0 by default; no reader found

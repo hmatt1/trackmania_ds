@@ -299,7 +299,7 @@ void ShopSkinListScreen::loadSkinModel(Unk_020069b8& name, s32 lod, s32 skin) {
     }
 }
 
-// EVIDENCE: once a frame (vf4): loads the skin asked for when the fade is over, turns the camera around the car and
+// EVIDENCE: once a frame (update): loads the skin asked for when the fade is over, turns the camera around the car and
 //   sets the two lights from it. Was func_0211d634.
 void ShopSkinListScreen::updateSkinView() {
     if (loadPending && !brightnessFade->fading) {

@@ -152,7 +152,7 @@ struct PauseScreen : MenuScreen {
         if (prevScreen == 0x56) {
             stateMachine->getState(prevScreen)->leave(5);
         }
-        audioManager->unk_2C[1] = 1;
+        audioManager->fullUnload = 1;
         switchMode(0, next, 1);
     }
 
@@ -267,7 +267,7 @@ void PauseScreen::updateScreen(int arg) {
             g->downloadPlay = 0;
             g->inNetworkGame = 0;
             networkLink->end(0);
-            audioManager->unk_2C[1] = 1;
+            audioManager->fullUnload = 1;
             switchMode(0, 60, 1);
         }
         return;
@@ -503,7 +503,7 @@ void PauseScreen::runConfirmedItem(u32 i) {
         break;
     case 3:
         if (i == 2) {
-            audioManager->unk_2C[1] = 1;
+            audioManager->fullUnload = 1;
             switchMode(1, 0x59, 1);
         }
         if (i == 3) {

@@ -1,5 +1,5 @@
 // EditorGridOverlay: a particle system (ParticleSystem) that draws a box at a piece's place and a grid of lines
-// (src/unk_020d1ff8.cpp). TrackEditor (src/unk_020986dc.cpp) creates it and keeps it in its unk_128.
+// (src/unk_020d1ff8.cpp). TrackEditor (src/unk_020986dc.cpp) creates it and keeps it in its gridOverlay.
 // Names are placeholders except where the code shows what a thing is.
 #ifndef UNK_020D1FF8_H
 #define UNK_020D1FF8_H

@@ -1,4 +1,4 @@
-// ParticleContext: what the ITCM particle drawing (drawVisualParticles) makes for a VisualParticle (its unk_0C), from
+// ParticleContext: what the ITCM particle drawing (drawVisualParticles) makes for a VisualParticle (its context), from
 // the pool particleContextPool, which its file names "dsParticleContext" and makes room for 0x1c of. It holds the element's
 // model (modelHandle, the 9th table's handle for the element's key modelName) and, from it, the texture the particles
 // are drawn with: the model's widest bound texture (texture), its format and its size as GX_TEXSIZE values and in fx32.

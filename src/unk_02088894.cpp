@@ -57,7 +57,7 @@ u32* PackedFileIndex::find(const char* name) {
     return &entryWords.data[e->wordIndex & 0x7fff];
 }
 
-// EVIDENCE: see the file's head: the names of the entries below path a (split at '\'); FileSystem's vf12 passes
+// EVIDENCE: see the file's head: the names of the entries below path a (split at '\'); FileSystem's listDir passes
 //   its vector. Was func_020888b4.
 void PackedFileIndex::listDir(u32 dirName, void* out) {
     u32 k;

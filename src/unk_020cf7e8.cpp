@@ -315,7 +315,7 @@ static void Unk_020cf7e8_layout(ShopBlockListScreen* self, const char* name) {
     }
 }
 
-// EVIDENCE: once a frame (vf4): loads the block asked for when the fade is over, then turns the model about Y. Was
+// EVIDENCE: once a frame (update): loads the block asked for when the fade is over, then turns the model about Y. Was
 //   func_020cfb40.
 void ShopBlockListScreen::updateBlockModel() {
     if (loadPending != 0 && brightnessFade->fading == 0) {

@@ -2,7 +2,7 @@
 // the copies of the inline onCarLoaded and onFadedOut (ARM).
 //
 // CarViewerScreen, a screen (derived from GameState) that shows a car's model on the top screen: the base of
-// the vehicle select (VehicleSelectScreen, the next object). vf3 sets up the graphics and the lights and takes the
+// the vehicle select (VehicleSelectScreen, the next object). enter sets up the graphics and the lights and takes the
 // first layer (application's unk_04), vf5 puts them back; requestCar asks for a car ("cars/<name>/<b>/lod<a>"),
 // loaded at once the first time and else after a fade out (vf4 loads it when the fade is over, then fades in);
 // loadCarModel loads it into a Visual3d on the layer. The object starts with the copies of onCarLoaded and onFadedOut, then the
@@ -143,7 +143,7 @@ void CarViewerScreen::loadCarModel(Unk_020069b8& name, s32 a, s32 b) {
     }
 }
 
-// EVIDENCE: asks for a car: loaded at once the first time, else after a fade out (vf4 loads it). Was
+// EVIDENCE: asks for a car: loaded at once the first time, else after a fade out (update loads it). Was
 //   func_0210df58.
 void CarViewerScreen::requestCar(const Unk_020069b8& name, s32 a, s32 b) {
     requestedCar = name;
@@ -180,8 +180,8 @@ void CarViewerScreen::fadeOut(BOOL fade) {
     brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
     if (fade) {
         AudioManager* p = audioManager;
-        audioManagerFadeOut(p, p->unk_20, 0x1ec);
-        p->unk_2C[0] = 1;
+        audioManagerFadeOut(p, p->musicFade, 0x1ec);
+        p->stopMusicAfterFade = 1;
     }
 }
 

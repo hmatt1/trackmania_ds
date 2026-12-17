@@ -167,18 +167,18 @@ struct HotSeatRace : RaceState {
     u8 unk_46;
     s32 waitFrames;  // EVIDENCE: frames since the turn finished; past 0x78 update goes on to the next player (0x29). Was unk_48.
     s32 currentPlayer;  // EVIDENCE: the player whose turn it is (panel showRanking/showStart, the records' index). Was unk_4C.
-    s32 timeLimit;  // EVIDENCE: the time each player has: raceSetup's unk_30, HotSeatPanel::setTimeLimit; a turn ends when the time used reaches it. Was unk_50.
+    s32 timeLimit;  // EVIDENCE: the time each player has: raceSetup's timeLimit, HotSeatPanel::setTimeLimit; a turn ends when the time used reaches it. Was unk_50.
     // EVIDENCE: the lowest bestTime among the players still in (time or tries left) after a turn (enter 0x29); enter's
     //   new match sets it to 0 and it only takes a lower best time, so with best times >= 0 it stays 0; nothing
     //   reads it. Was unk_54.
     s32 lowestActiveBestTime;
-    s32 triesLimit;  // EVIDENCE: the tries each player has: raceSetup's unk_34, HotSeatPanel::setTriesLimit; a turn ends past it. Was unk_58.
+    s32 triesLimit;  // EVIDENCE: the tries each player has: raceSetup's tries, HotSeatPanel::setTriesLimit; a turn ends past it. Was unk_58.
     u8 byTime;   // EVIDENCE: by time (raceSetup->mode 4), else by tries; chooses timeLimit or triesLimit. Was unk_5C.
     u8 reopenMenuAfterPause;  // EVIDENCE: endTurn sets it (tries mode, the "HotSeatNoTries" message up, also when the pause menu ends the turn); enter(0x50), back from PauseScreen, then calls raceHudSetMenuOpen(1, 0, 1) again (leaving the pause screen closed it) and clears it. Was unk_5D.
     u8 turnOver;  // EVIDENCE: set once update handled the finish (time, records, camera); restart does nothing while set. Was unk_5E.
     u8 waitingForKey;  // EVIDENCE: a panel message is up (start, out of time, no tries); a key press (isPressed(1)) goes on. Was unk_5F.
     u8 turnFinished;  // EVIDENCE: set on the finish line; then waitFrames counts to the next player. Was unk_60.
-    u8 restartAllowed;  // EVIDENCE: canRestart returns it (cleared during the countdown and at the end of a turn). Was unk_61.
+    u8 turnRestartAllowed;  // EVIDENCE: canRestart returns it (cleared during the countdown and at the end of a turn; HotSeatRace's own byte, not RaceState::restartAllowed at 0x23). Was unk_61, then restartAllowed.
     u8 roundOver;  // EVIDENCE: no player has time or tries left: the HUD is hidden and the race goes to 0x30. Was unk_62.
     u8 newBest;  // EVIDENCE: the finish beat the player's bestTime; its recording becomes bestGhost. Was unk_63.
     std::vector<HotSeatPlayerRecord> records;  // EVIDENCE: one per player (resize(playerCount)). Was unk_64.
@@ -191,7 +191,7 @@ struct HotSeatRace : RaceState {
     virtual void update(int arg);
     virtual void unload(u32 flags);
     virtual void restart(BOOL arg);
-    virtual BOOL canRestart() { return restartAllowed; }
+    virtual BOOL canRestart() { return turnRestartAllowed; }
 
     // A player's best ghost and best time. 0x020b273c reads the ghost twice and forms the record's address for
     // the time on its own; only the two reads through separate inline accessors give that.
@@ -211,7 +211,7 @@ struct HotSeatRace : RaceState {
 
 HotSeatRace::HotSeatRace()
     : RaceState(0x29), waitFrames(0), currentPlayer(0), timeLimit(0), triesLimit(0), byTime(1), reopenMenuAfterPause(0), turnOver(0), waitingForKey(0),
-      restartAllowed(1), roundOver(0), ghostBufferSize(0) {
+      turnRestartAllowed(1), roundOver(0), ghostBufferSize(0) {
     for (int i = 0; i < 8; i++) {
         ghostBuffers[i] = 0;
     }
@@ -254,7 +254,7 @@ void HotSeatRace::enter(int arg) {
         unk_46 = 1;
         currentPlayer = 0;
         waitingForKey = 1;
-        restartAllowed = 1;
+        turnRestartAllowed = 1;
         turnOver = 0;
         turnFinished = 0;
         newBest = 0;
@@ -321,7 +321,7 @@ void HotSeatRace::enter(int arg) {
         raceHudHideTop(race);
         raceHudHideBottom(race);
         hotSeatPanelOf(raceHud)->hide();
-        restartAllowed = 0;
+        turnRestartAllowed = 0;
         roundOver = 1;
         stateMachine->setNextState(0x30);
     } else {
@@ -393,7 +393,7 @@ void HotSeatRace::restart(BOOL arg) {
     turnOver = 0;
     unk_46 = 0;
     countdownRunning = 1;
-    restartAllowed = 0;
+    turnRestartAllowed = 0;
     countdownStep = -1;
     hudTimerReset(raceClockOf(race));
     raceClockOf(race)->setShown(1);
@@ -440,7 +440,7 @@ void HotSeatRace::update(int arg) {
     if (countdownRunning && !waitingForKey) {
         updateCountdown();
         if (!countdownRunning) {
-            restartAllowed = 1;
+            turnRestartAllowed = 1;
             for (int i = 0; i < 3; i++) {
                 PlayerView* e = playerManagerGetGhost(playerManager, i);
                 if (e->active && e->recording != 0) {
@@ -489,7 +489,7 @@ void HotSeatRace::update(int arg) {
         me->vf6();
         me->setFinishTime(timeLimit);
         records[currentPlayer].timeUsed = timeLimit;
-        restartAllowed = 0;
+        turnRestartAllowed = 0;
         recordingManager->stopRecording(FALSE, FALSE);
         void* q = cameraManager;
         cameraManagerSetSwitchEnabled(q, 0);
@@ -540,7 +540,7 @@ void HotSeatRace::endTurn() {
     } else {
         records[currentPlayer].tries = triesLimit;
         finished = 0;
-        restartAllowed = 0;
+        turnRestartAllowed = 0;
         turnOver = 0;
         countdownRunning = 0;
         reopenMenuAfterPause = 1;
@@ -557,7 +557,7 @@ void HotSeatRace::endTurn() {
         waitingForKey = 1;
         waitFrames = 0;
     }
-    restartAllowed = 0;
+    turnRestartAllowed = 0;
     countdownRunning = 0;
 }
 

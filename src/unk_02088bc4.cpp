@@ -4,8 +4,8 @@
 //
 // Visual2dTileMapContextAffine, the affine 2D map context of a layer element of type 3 (0x80 bytes from the pool affineMapContextPool,
 // named "dsVisual2dTileMapContextAffine"): the element's 32x32 affine screen (placed, one byte a tile) whose
-// characters it places in a character area (unk_58), drawn in the sub engine's BG2 through window 0. Made with
-// forSprites set (the graphics manager's vf59), it starts empty and addSpriteToAffineMap copies a 2D sprite's characters into
+// characters it places in a character area (charArea), drawn in the sub engine's BG2 through window 0. Made with
+// forSprites set (GraphicsManager::addSpriteToAffineLayer), it starts empty and addSpriteToAffineMap copies a 2D sprite's characters into
 // it. The functions come in the reverse of their order here.
 // REVISIT: unk_02046e5c.h has a view of Visual2dTileMapContextAffine (what the graphics manager uses); this file renames it with a
 // #define while including the header.
@@ -31,13 +31,14 @@ struct Visual2dSpriteContextFast;
 // EVIDENCE: the class of the pool affineMapContextPool, named "dsVisual2dTileMapContextAffine" here; its BG is an
 //   affine one (G2S_SetBG2Affine in drawAffineMap). Was Unk_02089b20.
 struct Visual2dTileMapContextAffine : VisualContext {
-    NameId<MapNames> mapName;  // EVIDENCE: the map's name (the constructor's first argument). Was unk_04.
+    NameId<MapNames> mapName;  // EVIDENCE: a map name (its type, NameId<MapNames>; default-constructed, not written in this file), as Visual2dTileMapContext::mapName. Was unk_04.
     ResourceHandle<MapScreenTable> screenHandle;  // EVIDENCE: ResourceTable<MapScreenTable>::get. Was unk_08.
-    ResourceHandle<MapCharTable> charsHandle;  // EVIDENCE: ResourceTable<MapCharTable>::get. Was unk_0C.
+    ResourceHandle<MapCharTable> charHandle;  // EVIDENCE: ResourceTable<MapCharTable>::get. Was unk_0C, then charsHandle.
     ResourceHandle<MapPaletteTable> paletteHandle;  // EVIDENCE: ResourceTable<MapPaletteTable>::get. Was unk_10.
     MapScreen* screen;  // the screen  // EVIDENCE: the loaded screen. Was unk_14.
     MapCharacters* chars;  // the characters  // EVIDENCE: the loaded characters. Was unk_18.
     MapPalette* palette;  // the palette  // EVIDENCE: the loaded palette. Was unk_1C.
+    // NOTE: set to 0xfffff / 0xffffe, as Visual2dTileMapContext::lastX/lastY are; not read in this file.
     s32 unk_20;
     s32 unk_24;
     s32 width;  // the screen's size in pixels  // EVIDENCE: 0x100, or the screen's width (attachAffineMapToBg). Was unk_28.
@@ -47,19 +48,19 @@ struct Visual2dTileMapContextAffine : VisualContext {
     s32 subScreen;    // 0 main screen, 1 sub screen  // EVIDENCE: 0 for BG 0..3, 1 for 4..7. Was unk_38.
     u32 screenBase;    // the BG's screen base  // EVIDENCE: the BG control's screenBase. Was unk_3C.
     u32 charBase;    // and character base  // EVIDENCE: the BG control's charBase. Was unk_40.
-    u8* screenVram;    // the BG screen in VRAM  // EVIDENCE: BG VRAM + screenBase * 0x800. Was unk_44.
-    void* charVram;  // the BG characters in VRAM  // EVIDENCE: BG VRAM + charBase * 0x4000. Was unk_48.
+    u8* vramScreen;    // the BG screen in VRAM  // EVIDENCE: BG VRAM + screenBase * 0x800. Was unk_44, then screenVram.
+    void* vramChars;  // the BG characters in VRAM  // EVIDENCE: BG VRAM + charBase * 0x4000. Was unk_48, then charVram.
     u32* offsetReg;   // the BG offset register  // EVIDENCE: the BG's offset register. Was unk_4C.
-    u8* placed;    // the screen as placed (0xff: empty)  // EVIDENCE: copied to screenVram by drawAffineMap. Was unk_50.
+    u8* placed;    // the screen as placed (0xff: empty)  // EVIDENCE: copied to vramScreen by drawAffineMap. Was unk_50.
     u32 placedSize;    // its size  // EVIDENCE: 0x400. Was unk_54.
-    CharArea* unk_58;
+    CharArea* charArea;  // EVIDENCE: the BG's character area (GraphicsManager::getCharArea in attachAffineMapToBg); charAreaAdd places characters in it. Was unk_58.
     u8 unk_5C[0x15];
     u8 dirty;    // the screen is to be copied  // EVIDENCE: drawAffineMap copies the screen and palette while set, then clears it. Was unk_71.
     u8 flipped;    // flipped  // EVIDENCE: the element's flipped. Was unk_72.
-    u8 forSprites;    // made for a sprite  // EVIDENCE: the constructor's third argument (GraphicsManager::vf59 passes 1): no screen resource, an empty screen addSpriteToAffineMap fills. Was unk_73.
+    u8 forSprites;    // made for a sprite  // EVIDENCE: the constructor's third argument (GraphicsManager::addSpriteToAffineLayer passes 1): no screen resource, an empty screen addSpriteToAffineMap fills. Was unk_73.
     s32 nextFreeChar;   // the next free character of the area  // EVIDENCE: starts at 1; the next character addSpriteToAffineMap uses. Was unk_74.
     u8* spriteChars;   // which character each sprite got (0xff: none)  // EVIDENCE: 0x100 bytes of 0xff when forSprites. Was unk_78.
-    Visual2dMap* element;  // EVIDENCE: the layer element (Visual2dMap) it draws, the constructor's second argument. Was unk_7C.
+    Visual2dMap* map;  // EVIDENCE: the layer element (Visual2dMap) it draws, the constructor's second argument. Was unk_7C, then element.
 
     Visual2dTileMapContextAffine(void* a, void* b, int c);
     virtual ~Visual2dTileMapContextAffine();
@@ -111,9 +112,9 @@ static inline bool Unk_02089b20_loaded(const ResourceHandle<MapScreenTable>& t) 
 }
 
 Visual2dTileMapContextAffine::Visual2dTileMapContextAffine(void* a, void* b, int c)
-    : screen(0), chars(0), palette(0), unk_20(0xfffff), unk_24(0xffffe), screenVram(0), charVram(0), offsetReg(0), placed(0),
-      unk_58(0), flipped(0), forSprites(c), nextFreeChar(1), spriteChars(0), element((Visual2dMap*)b) {
-    Visual2dMap* e = element;
+    : screen(0), chars(0), palette(0), unk_20(0xfffff), unk_24(0xffffe), vramScreen(0), vramChars(0), offsetReg(0), placed(0),
+      charArea(0), flipped(0), forSprites(c), nextFreeChar(1), spriteChars(0), map((Visual2dMap*)b) {
+    Visual2dMap* e = map;
     u32 bg = e->bgLayer;
     screen = 0;
     chars = 0;
@@ -128,9 +129,9 @@ Visual2dTileMapContextAffine::Visual2dTileMapContextAffine(void* a, void* b, int
             }
         }
         if (e->hasChars) {
-            charsHandle = ResourceTable<MapCharTable>::Single::getInstance()->get(e->charsName, 0);
-            if (charsHandle.p.ptr != 0) {
-                chars = (MapCharacters*)charsHandle.p.ptr;
+            charHandle = ResourceTable<MapCharTable>::Single::getInstance()->get(e->charsName, 0);
+            if (charHandle.p.ptr != 0) {
+                chars = (MapCharacters*)charHandle.p.ptr;
             } else {
                 chars = 0;
             }
@@ -155,13 +156,13 @@ Visual2dTileMapContextAffine::Visual2dTileMapContextAffine(void* a, void* b, int
 }
 
 Visual2dTileMapContextAffine::~Visual2dTileMapContextAffine() {
-    if (screenVram != 0) {
-        MI_CpuClear16(screenVram, 0x400);
+    if (vramScreen != 0) {
+        MI_CpuClear16(vramScreen, 0x400);
     }
     if (!forSprites && placed != 0) {
         for (u32 i = 0; i < placedSize; i++) {
             if (placed[i] != 0xff) {
-                charAreaRelease(unk_58, placed[i], 0);
+                charAreaRelease(charArea, placed[i], 0);
             }
             placed[i] = 0xff;
         }
@@ -181,7 +182,7 @@ Visual2dTileMapContextAffine::~Visual2dTileMapContextAffine() {
 void hideAffineMap(Visual2dTileMapContextAffine* p) {
     p->dirty = 1;
     GXS_SetVisibleWnd(GX_WNDMASK_NONE);
-    u32 bg = p->element->bgLayer;
+    u32 bg = p->map->bgLayer;
     if (bg <= 3) {
         GX_SetVisiblePlane(GX_GetVisiblePlane() & ~(1 << bg));
     } else {
@@ -208,24 +209,24 @@ void attachAffineMapToBg(Visual2dTileMapContextAffine* p, int bg) {
     p->heightTiles = h >> 3;
     GraphicsManager* gm = graphicsManagerObject;
     if (bg <= 3) {
-        p->screenVram = (u8*)(HW_BG_VRAM + p->screenBase * 0x800);
+        p->vramScreen = (u8*)(HW_BG_VRAM + p->screenBase * 0x800);
         p->offsetReg = (u32*)&reg_G2_BG0OFS + bg;
-        p->charVram = (void*)(HW_BG_VRAM + p->charBase * 0x4000);
-        p->unk_58 = gm->getCharArea(0, bg);
+        p->vramChars = (void*)(HW_BG_VRAM + p->charBase * 0x4000);
+        p->charArea = gm->getCharArea(0, bg);
         p->subScreen = 0;
     } else {
-        p->screenVram = (u8*)(HW_DB_BG_VRAM + p->screenBase * 0x800);
+        p->vramScreen = (u8*)(HW_DB_BG_VRAM + p->screenBase * 0x800);
         p->offsetReg = (u32*)&reg_G2S_DB_BG0OFS + (bg - 4);
-        p->charVram = (void*)(HW_DB_BG_VRAM + p->charBase * 0x4000);
-        p->unk_58 = gm->getCharArea(1, bg - 4);
+        p->vramChars = (void*)(HW_DB_BG_VRAM + p->charBase * 0x4000);
+        p->charArea = gm->getCharArea(1, bg - 4);
         p->subScreen = 1;
     }
-    MI_CpuClear16(p->charVram, 0x20);
-    MI_CpuClear16(p->screenVram, 0x400);
+    MI_CpuClear16(p->vramChars, 0x20);
+    MI_CpuClear16(p->vramScreen, 0x400);
     if (!p->forSprites) {
         p->screen->unk_11 = 1;
     }
-    p->flipped = p->element->flipped;
+    p->flipped = p->map->flipped;
     p->placedSize = 0x400;
     u32 n = p->placedSize;
     if (n & 1) {
@@ -245,15 +246,15 @@ void attachAffineMapToBg(Visual2dTileMapContextAffine* p, int bg) {
                 int i = x + y * 32;
                 u16 c = p->chars->charSlots[p->subScreen][src[i]];
                 if (c == 0xffff) {
-                    c = charAreaAdd(p->unk_58, p->chars, src[i]);
+                    c = charAreaAdd(p->charArea, p->chars, src[i]);
                 } else {
-                    p->unk_58->counts[c]++;
+                    p->charArea->counts[c]++;
                 }
                 dst[i] = c;
             }
         }
     } else {
-        MI_CpuClear16(p->unk_58->vram, 0x40);
+        MI_CpuClear16(p->charArea->vram, 0x40);
     }
     p->dirty = 1;
 }
@@ -267,7 +268,7 @@ void queueAffineMap(Visual2dTileMapContextAffine* p) {
     if (p->placed == 0) {
         return;
     }
-    Visual2dMap* e = p->element;
+    Visual2dMap* e = p->map;
     graphicsManagerObject->queueAffineMapDraw((u32)p);
     e->wasVisible = e->visible;
 }
@@ -275,7 +276,7 @@ void queueAffineMap(Visual2dTileMapContextAffine* p) {
 // EVIDENCE: outside the display lines: shows the BG, copies palette and screen (dirty), sets window 0 and
 //   G2S_SetBG2Affine. Was func_02089010.
 void drawAffineMap(Visual2dTileMapContextAffine* p) {
-    Visual2dMap* e = p->element;
+    Visual2dMap* e = p->map;
     int v = GX_GetVCount();
     if (v >= 0 && v < 192) {
         return;
@@ -301,7 +302,7 @@ void drawAffineMap(Visual2dTileMapContextAffine* p) {
         G2S_SetWnd0Position(a.x >> 12, a.y >> 12, b.x >> 12, b.y >> 12);
         GXS_SetVisibleWnd(GX_WNDMASK_W0);
         DC_FlushRange(p->placed, 0x400);
-        MI_DmaCopy16(3, p->placed, p->screenVram, 0x400);
+        MI_DmaCopy16(3, p->placed, p->vramScreen, 0x400);
         p->dirty = 0;
     }
     s32 y = 0;
@@ -343,7 +344,7 @@ static inline bool Unk_isEmpty(const u8* c_, u32 off) {
 }
 
 // EVIDENCE: copies a Visual2dSpriteContextFast's cell characters into the context's screen
-//   (GraphicsManager::addSpriteToMap calls it with an element's sprite). Was func_02088bc4.
+//   (GraphicsManager::addSpriteToAffineLayer calls it with an element's sprite). Was func_02088bc4.
 void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContextFast* s, const FxVec2* pos, u8 id) {
     int tx = (u8)((pos->x >> 12) / 8);
     u8 ty = (pos->y >> 12) / 8;
@@ -361,7 +362,7 @@ void addSpriteToAffineMap(Visual2dTileMapContextAffine* p, Visual2dSpriteContext
     u8* sp = &p->spriteChars[id];
     u8 slot = *sp;
     if (slot == 0xff) {
-        u8* vram = p->unk_58->vram;
+        u8* vram = p->charArea->vram;
         vram += p->nextFreeChar * 64;
         slot = p->nextFreeChar;
         *sp = slot;

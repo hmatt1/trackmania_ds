@@ -211,6 +211,9 @@ void Player::vf13() {
 // src/unk_01fffa74.cpp, src/unk_0209e1e4.cpp); it is probably a member function.
 // EVIDENCE: returns &car->matrix, the car's matrix (placeCar and load write it); updateRace passes it to the camera.
 //   Was func_ov002_021108fc.
+// NOTE: declared with other result types where a file reads it through a view: CameraTargetView* (src/unk_01fffa74.cpp,
+//   src/unk_01fff43c.cpp, src/unk_0203ff90.cpp: rows 1/2 and the position) and RowMtx43* (src/unk_0209e1e4.cpp); all
+//   are this MtxFx43.
 extern "C" MtxFx43* getPlayerCarMatrix(Player* p) {
     return &p->car->matrix;
 }

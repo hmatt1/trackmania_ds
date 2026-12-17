@@ -67,7 +67,7 @@ struct Layer : virtual RefCounted {
 
 
 // NOTE: what Application::getArchive gives when hrzArchiveSource's first word is set; NitroMain mounts it as the
-//   archive "HRZ" (the file system's vf5, NNS_FndMountArchive). Nothing in the source sets it.
+//   archive "HRZ" (the file system's mountArchive, NNS_FndMountArchive). Nothing in the source sets it.
 struct Unk_020f35e4 {
     s32 unk_00;
 };

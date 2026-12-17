@@ -259,7 +259,7 @@ struct EditorUi {
     u8 unk_031[3];
     s32 sliderGrab;      // EVIDENCE: the slider's y minus the touch's y when grabbed. Was unk_034.
     fx32 sliderLimit;    // EVIDENCE: the slider's lowest y is 61 + sliderLimit * 41 (editorUiSetSliderLimit sets it). Was unk_038.
-    u8 controlScheme;    // EVIDENCE: the row of Unk_0209d25c_keys and of the help icons; from the profile's unk_0C. Was unk_03C.
+    u8 controlScheme;    // EVIDENCE: the row of Unk_0209d25c_keys and of the help icons; from the profile's rightHanded. Was unk_03C.
     u8 pieceMoveButtonsShown;  // EVIDENCE: editorUiShowPieceMoveButtons. Was unk_03D, then cameraButtonsShown.
     u8 unk_03E[2];
     RefPtr<Visual2dMap> topBg;  // EVIDENCE: "editor/screen/ContextSensitiveTopBG". Was unk_040.
@@ -1868,7 +1868,7 @@ extern "C" void editorUiShowToolbar(EditorUi* p, u8 show) {
 }
 
 // EVIDENCE: shows or hides moveUpButton/moveDownButton and keeps it in moveButtonsShown (not shown while
-//   pieceMoveButtonsShown); TrackEditor shows them while the lKeyMode key is held (no new piece, not placing the
+//   pieceMoveButtonsShown); TrackEditor shows them while the shoulder key (shoulderKeyMode, Unk_0209d25c_keys[10]) is held (no new piece, not placing the
 //   test start) and hides them otherwise.
 //   Was func_ov002_02101cd0.
 extern "C" void editorUiShowMoveButtons(EditorUi* p, u8 a) {

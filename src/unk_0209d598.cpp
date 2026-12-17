@@ -112,7 +112,7 @@ void RecordingManager::startRecording() {
     currentRecording.ptr->resume();
 }
 
-// EVIDENCE: once a frame (src/unk_01fffa74.cpp): the current recording's stepFrame while the local player's unk_E6
+// EVIDENCE: once a frame (src/unk_01fffa74.cpp): the current recording's stepFrame while the local player's started
 //   is set. Was func_0209d5a0.
 void RecordingManager::stepRecording() {
     PlayerView* e = playerManagerGetLocalPlayer(playerManager);

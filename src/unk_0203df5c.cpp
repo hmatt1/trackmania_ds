@@ -235,7 +235,7 @@ void Application::runFrames(u32 frames) {
     }
 }
 
-// EVIDENCE: NitroMain mounts what it gives (when not 0) through the file system's vf5 (NNS_FndMountArchive "HRZ").
+// EVIDENCE: NitroMain mounts what it gives (when not 0) through the file system's mountArchive (NNS_FndMountArchive "HRZ").
 //   Was vf2.
 Unk_020f35e4* Application::getArchive() {
     return hrzArchiveSource.unk_00 != 0 ? &hrzArchiveSource : 0;

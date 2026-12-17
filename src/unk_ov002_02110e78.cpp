@@ -55,9 +55,9 @@ void playerCarSetVisible(PlayerCar* car, int a);
 }
 
 static inline const MtxFx43* Unk_0209f3d8_getMtx(CarRecording* r) { return &r->matrix; }
-static inline fx32 Unk_0209f3d8_getRx(CarRecording* r) { return r->wheelRoll; }
-static inline fx32 Unk_0209f3d8_getRy(CarRecording* r) { return r->steerAngle; }
-static inline u32 Unk_0209f3d8_getW(CarRecording* r) { return r->wheelHeights; }
+static inline fx32 Unk_0209f3d8_getRx(CarRecording* r) { return r->wheelAngle; }
+static inline fx32 Unk_0209f3d8_getRy(CarRecording* r) { return r->steering; }
+static inline u32 Unk_0209f3d8_getW(CarRecording* r) { return r->wheelCompression; }
 
 // An angle in fx32 radians as an FX_SinIdx/FX_CosIdx index (0x6488: 2 pi), as src/unk_020a58ac.cpp has it.
 static inline int radToIdx(fx32 rad) {

@@ -122,7 +122,7 @@ static inline void Unk_ov003_0210c80c_time(char* buf, char* tbuf, fx32 t) {
 
 StatisticsPageScreen::~StatisticsPageScreen() {}
 
-// REVISIT: vf3 and vf5 only call the base's (tail calls); why they exist is not known.
+// REVISIT: enter and leave only call the base's (tail calls); why they exist is not known.
 void StatisticsPageScreen::enter(int arg) {
     FrontEndScreen::enter(arg);
 }

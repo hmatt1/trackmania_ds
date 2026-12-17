@@ -81,7 +81,7 @@ void SavedTrackTransfer::enter(int arg) {
         s32 error;
         void* src = savedTracks->readTrack(raceSetup->trackNumber, &size, &error);
         if (error) {
-            audioManager->unk_2C[1] = 1;
+            audioManager->fullUnload = 1;
             audioManagerUnloadSounds(audioManager);
             networkLink->end(0);
             saveScreenShowResult(error, 1, 5, 0);
@@ -177,7 +177,7 @@ void SavedTrackTransfer::update(int arg) {
         if (!networkLink->useWifi) {
             networkLink->end(0);
         }
-        audioManager->unk_2C[1] = 1;
+        audioManager->fullUnload = 1;
         audioManagerUnloadSounds(audioManager);
         switchMode(0, 0x3c, 1);
     }

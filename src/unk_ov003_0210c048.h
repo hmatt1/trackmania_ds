@@ -54,7 +54,7 @@ struct ScrollingTextScreen : FrontEndScreen {
     virtual const char* overlayBackground() = 0;                               // the backgrounds' names
     virtual const char* topBackground() = 0;
     virtual const char* bottomBackground() = 0;
-    virtual const char* spriteCells() = 0;                               // the cells' name (vf3's and vf7's sprites)
+    virtual const char* spriteCells() = 0;                               // the cells' name (enter's and vf7's sprites)
     virtual const char* vf22() = 0;
     virtual void onArrowUp() {}  // the up arrow (node 1008) was chosen
     virtual void onArrowDown() {}  // the down arrow (node 1009)

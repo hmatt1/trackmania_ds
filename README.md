@@ -182,6 +182,10 @@ python windows/names_index.py [--check]                        docs/names_index.
                                                                 docs/*_notes.md still use (Unk_<addr>, func_<addr>,
                                                                 data_<addr>, Class::vfN, Class::unk_XX) to the current ones,
                                                                 from the "Was ..." comments in src/; run after renames
+python windows/stale_names.py [--write]                        comments in src/ that still use a renamed name (from
+                                                                docs/names_index.md), with file:line and the new name;
+                                                                --write fixes only the unambiguous ones; after
+                                                                names_index.py, then review the diff
 python windows/unit_bounds.py 02041e00 02042c00                 where objects can begin and end (==== lines): code and
                                                                 data are in the same order, so a cut needs everything
                                                                 the code before it uses (privately, vtables included)

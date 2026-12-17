@@ -42,7 +42,7 @@ struct MapPoint {
 //   frame code makes it for a Visual2dMap that is not affine (as Visual2dTileMapContextAffine for one that is).
 //   Was Unk_02080778.
 struct Visual2dTileMapContext : VisualContext {
-    NameId<MapNames> unk_04;
+    NameId<MapNames> mapName;  // EVIDENCE: a map name (its type, NameId<MapNames>; default-constructed, not written by the class's code), as Visual2dTileMapContextAffine::mapName. Was unk_04.
     ResourceHandle<MapScreenTable> screenHandle;  // EVIDENCE: MapScreenTable get of the map's screen name (the constructor). Was unk_08.
     ResourceHandle<MapCharTable> charHandle;  // EVIDENCE: MapCharTable get of its character name. Was unk_0C.
     ResourceHandle<MapPaletteTable> paletteHandle;  // EVIDENCE: MapPaletteTable get of its palette name. Was unk_10.

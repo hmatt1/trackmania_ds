@@ -7,7 +7,7 @@
 // (nameNode) that shows it; vf7 types the keys into it (0x100 a space, 0x102 deletes, 0x101 the keyboard's toggleAccents, 1000
 // accepts it if checkName does, 1001 puts the old name back); checkName refuses a name of spaces, unlocks
 // the cheat a name is (findCheat: tracks, blocks, skins, coppers, two messages) and refuses a name another
-// profile has, through the message screen (0x96); vf5 trims the spaces and stores the name in the current profile.
+// profile has, through the message screen (0x96); leave trims the spaces and stores the name in the current profile.
 // The functions come in the reverse of their order here.
 // See docs/2026-12-10_object_ov003_0211c938_notes.md. Names are placeholders except where the code shows what a thing
 // is.

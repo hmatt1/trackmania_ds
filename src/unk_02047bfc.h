@@ -1,6 +1,6 @@
 // Visual2dMap: the layer elements of type 3 (0x78 bytes, from the pool mapPool, which src/unk_02070a04.cpp
 // names "elVisual2dMap" and makes room for 0x10 of). The ITCM frame code draws it through context, an Visual2dTileMapContextAffine
-// when affine, else an Visual2dTileMapContext (the graphics manager's vf74 makes one too); bgLayer is its BG layer (4.. the
+// when affine, else an Visual2dTileMapContext (the graphics manager's setMapColor makes one too); bgLayer is its BG layer (4.. the
 // sub screen's). src/unk_02070a04.cpp has its constructors, destructors and three accessors.
 #ifndef UNK_02047BFC_H
 #define UNK_02047BFC_H

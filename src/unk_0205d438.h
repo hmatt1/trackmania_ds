@@ -195,7 +195,7 @@ struct PlaneShape : NonMeshShape {
 };
 
 // EVIDENCE: the base of TrimeshPrimitive (type 2, "dsTrimeshPrimitive"): CollisionShape with containsPoint (FALSE), its
-//   own copies of slots 2..5, and a new pure slot debugDraw (vtable 0x020dea38, VTT 0x020de760). Was Unk_020dea38.
+//   own copies of slots 2..5, and a new pure slot drawDebug (vtable 0x020dea38, VTT 0x020de760). Was Unk_020dea38.
 // REVISIT: slots 2..5 have the same code as CollisionShape's but are functions of their own (0x0205d984..0x0205d9bc), so
 // the class overrides them; written out again here. A macro or a template the original shared would explain it.
 struct TrimeshShape : CollisionShape {
@@ -207,9 +207,9 @@ struct TrimeshShape : CollisionShape {
     virtual void transform(u32 a, u32 b);
     virtual void vf4(u32 a, u32 b);
     virtual void rebuildGrid(u32 a, u32 b, u32 c);
-    // EVIDENCE: the collision world's debugDraw calls it for type 2; TrimeshPrimitive's adds the triangles near point a
-    //   (and the grid when b) to debugDraw. Was vf8.
-    virtual void debugDraw(u32 a, u32 b) = 0;
+    // EVIDENCE: the collision world's drawDebug calls it for type 2; TrimeshPrimitive's adds the triangles near point a
+    //   (and the grid when b) to debugDraw (the DebugDraw object). Was vf8, then debugDraw.
+    virtual void drawDebug(u32 a, u32 b) = 0;
 };
 
 #endif

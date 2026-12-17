@@ -16,7 +16,7 @@ struct lua_State;
 // EVIDENCE: what LuaScript::run (0x02053ab0) passes to luaL_loadbuffer: `data`/`size` the chunk and its size, `name`
 //   the chunk name (luaL_loadbuffer's 4th argument). It is a view of the script resource ScriptFile
 //   (src/unk_020562b4.cpp), whose load reads "scripts/%s.lua", "scripts/%s.luac", "scenes/%s.dcs" or
-//   "scenes/%s.dcsc" into unk_14/unk_18. Was Unk_02053ab0_Arg.
+//   "scenes/%s.dcsc" into data/size. Was Unk_02053ab0_Arg.
 struct LuaChunkView {
     u32 unk_00;
     ScriptName name;     // EVIDENCE: luaL_loadbuffer's chunk name (via c_str). Was unk_04.

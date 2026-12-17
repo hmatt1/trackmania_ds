@@ -2,7 +2,7 @@
 // SaveTrackScreen, one of the classes 0x02042b70
 // creates (src/unk_02042a10.cpp, its index 0x71), derived from SavedTrackScreen (src/unk_020c846c.h). Its vf26 adds the
 // title "CustomDataSaveTrackTitle" and the texts makeBlockTexts makes ("CustomDataBlocks" with the count overlay 2
-// keeps, "CustomDataAvailableBlocks" with freeSlotCount's count), as OverwriteQueryScreen (src/unk_020cd1b0.cpp) does; vf3
+// keeps, "CustomDataAvailableBlocks" with freeSlotCount's count), as OverwriteQueryScreen (src/unk_020cd1b0.cpp) does; enter
 // goes on from the screens 0x74 (FileNameEntryScreen, src/unk_020caeec.cpp) and 0x51. The class's inline functions are ARM
 // copies first (the class is defined between nitro/code32.h and nitro/codereset.h), then its Thumb functions in the
 // reverse of their order here.

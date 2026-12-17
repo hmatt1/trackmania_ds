@@ -18,8 +18,8 @@
 //   the track's name, "YesButtonText"/"NoButtonText"; ShareHostScreen hands it the track to send. Was
 //   Unk_ov003_0210c434.
 struct DataShareConfirmScreen : FrontEndMenuScreen {
-    s32 unk_E8;        // the record number of the track (its item's unk_10)
-    s32 unk_EC;        // its item's unk_14
+    s32 unk_E8;        // the record number of the track (its item's entryIndex)
+    s32 unk_EC;        // its item's entryFlags
     char unk_F0[0x100];  // the track's name
 
     DataShareConfirmScreen();

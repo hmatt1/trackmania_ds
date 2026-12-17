@@ -43,9 +43,9 @@ void MTX_Identity43_(MtxFx43* pDst);
 // EVIDENCE: a view of CameraTarget (src/unk_02097eb0.h): what getPlayerCarMatrix (0x021108fc) returns. Was Unk_ov002_021108fc.
 struct CameraTargetView {
     u8 unk_00[0xc];
-    VecFx32 unk_0C;
-    VecFx32 unk_18;
-    VecFx32 unk_24;
+    VecFx32 row1;  // EVIDENCE: the matrix's row 1 (offset 0xC of a MtxFx43; RowMtx43::row1). Was unk_0C.
+    VecFx32 row2;  // EVIDENCE: the matrix's row 2 (offset 0x18; RowMtx43::row2). Was unk_18.
+    VecFx32 position;  // EVIDENCE: the matrix's row 3 (offset 0x24), the car's position. Was unk_24.
 };
 
 #include "unk_027e0bb4.h"
@@ -296,12 +296,12 @@ void NetworkGame::sendStates(u32 n) {
     } else {
         PlayerStateMessage msg;
         PlayerView* p = playerManagerGetLocalPlayer(players);
-        const VecFx32& v1 = getPlayerCarMatrix(p)->unk_18;
-        const VecFx32& v0 = getPlayerCarMatrix(p)->unk_0C;
+        const VecFx32& v1 = getPlayerCarMatrix(p)->row2;
+        const VecFx32& v0 = getPlayerCarMatrix(p)->row1;
         msg.state.directions.unk_00 = (v0.x & 0xffff) | ((v0.y & 0xffff) << 16);
         msg.state.directions.unk_04 = (v0.z & 0xffff) | ((v1.x & 0xffff) << 16);
         msg.state.directions.unk_08 = (v1.y & 0xffff) | ((v1.z & 0xffff) << 16);
-        const VecFx32& pos = getPlayerCarMatrix(p)->unk_24;
+        const VecFx32& pos = getPlayerCarMatrix(p)->position;
         msg.state.posX = pos.x;
         msg.state.posY = pos.y;
         msg.state.posZ = pos.z;
@@ -365,12 +365,12 @@ void NetworkGame::storePlayerState(u32 i, PlayerView* p) {
     if (!first && !clear) {
         return;
     }
-    v1 = &getPlayerCarMatrix(p)->unk_18;
-    v0 = &getPlayerCarMatrix(p)->unk_0C;
+    v1 = &getPlayerCarMatrix(p)->row2;
+    v0 = &getPlayerCarMatrix(p)->row1;
     playerStates[i].directions.unk_00 = (v0->x & 0xffff) | ((v0->y & 0xffff) << 16);
     playerStates[i].directions.unk_04 = (v0->z & 0xffff) | ((v1->x & 0xffff) << 16);
     playerStates[i].directions.unk_08 = (v1->y & 0xffff) | ((v1->z & 0xffff) << 16);
-    const VecFx32& pos = getPlayerCarMatrix(p)->unk_24;
+    const VecFx32& pos = getPlayerCarMatrix(p)->position;
     playerStates[i].posX = pos.x;
     playerStates[i].posY = pos.y;
     playerStates[i].posZ = pos.z;

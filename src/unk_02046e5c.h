@@ -502,7 +502,7 @@ struct VisualParticleView {
     u8 drawImmediately;
 };
 
-// addSpriteToMap's first argument: +0x0c made on first use, from +0x38.
+// addSpriteToAffineLayer's first argument: +0x0c made on first use, from +0x38.
 // EVIDENCE: a view of Visual2dMap (src/unk_02047bfc.h): the frame code makes a type 3 element's affine context the
 //   same way, from &screenName (+0x38) into context. Was Unk_020486a8_A.
 struct Visual2dTileMapContextAffine {
@@ -702,8 +702,9 @@ struct GraphicsManagerBase : GraphicsManagerHolder<GraphicsManagerBase> {
     virtual void setCanvasScroll(const VecFx32* a, const VecFx32* b) = 0;
     // EVIDENCE: shows sub BG3 and zeroes canvasChars and canvasScreen; setDisplayMode(6) calls it. Was vf58.
     virtual void clearCanvas() = 0;
-    // EVIDENCE: addSpriteToAffineMap(a's Visual2dTileMapContextAffine, b's sprite context, c, d). Was vf59.
-    virtual void addSpriteToMap(Visual2dMapView* a, Visual2dSprite* b, u32 c, u8 d) = 0;
+    // EVIDENCE: addSpriteToAffineMap(a's Visual2dTileMapContextAffine, made on first use, b's sprite context, c, d):
+    //   only for an affine map layer (the free function is the one that copies the sprite). Was vf59, then addSpriteToMap.
+    virtual void addSpriteToAffineLayer(Visual2dMapView* a, Visual2dSprite* b, u32 c, u8 d) = 0;
     // EVIDENCE: bitmapBgDrawSprite on the sprite's screen's bitmap BG (bitmapBgs): draws the sprite's cell into the
     //   bitmap at the position a with palette b (ScrollingTextScreen's frame). Was vf60.
     virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 a, u32 b) = 0;
@@ -928,7 +929,7 @@ struct GraphicsManager : GraphicsManagerBase {
     virtual void clearCanvasTile(const VecFx32* pos);
     virtual void setCanvasScroll(const VecFx32* a, const VecFx32* b);
     virtual void clearCanvas();
-    virtual void addSpriteToMap(Visual2dMapView* a, Visual2dSprite* b, u32 c, u8 d);
+    virtual void addSpriteToAffineLayer(Visual2dMapView* a, Visual2dSprite* b, u32 c, u8 d);
     virtual void drawSpriteToBitmap(Visual2dSprite* obj, u32 a, u32 b);
     virtual void clearBitmap(int i);
     virtual void setBitmapPixel(const VecFx32* pos, u32 a, int i);

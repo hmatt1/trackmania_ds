@@ -2,7 +2,7 @@
 // unit, all ARM code.
 //
 // TrackCheckScreen, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x6e), derived from
-// MenuScreen (src/unk_020bb914.h): its vf3 checks the track (the overlay-2 object at 0x0212e598) and, when
+// MenuScreen (src/unk_020bb914.h): its enter checks the track (the overlay-2 object at 0x0212e598) and, when
 // something is missing, its vf26 shows one of the texts "Validate1StartPiece", ...; otherwise it goes on to index
 // 0x56. The class's inline functions come first (D1, vf15, vf23, D0), then the others in the reverse of their order
 // here.

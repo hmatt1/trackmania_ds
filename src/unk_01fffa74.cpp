@@ -91,7 +91,7 @@ struct PlayerManagerView {
     s32 localPlayerIndex;  // See src/unk_ov002_0211fa40.cpp (PlayerManager). Was unk_34.
 };
 
-// The buttons (src/unk_020e54c0.h's Input); vf4 says whether a button was pressed.
+// The buttons (src/unk_020e54c0.h's Input); isPressed (vf4) says whether a button was pressed.
 // EVIDENCE: a view of Input (inputDevice; isHeld/isPressed slots). Was Unk_01fffa74_Keys.
 struct InputView {
     virtual void vf0();
@@ -101,11 +101,11 @@ struct InputView {
     virtual BOOL isPressed(int arg);
 };
 
-// What overlay 2's 0x021108fc returns; only its position (unk_24) is used.
+// What overlay 2's 0x021108fc returns; only its position is used.
 // EVIDENCE: a view of CameraTarget (src/unk_02097eb0.h): getPlayerCarMatrix's result, position at 0x24. Was Unk_01fffa74_Target.
 struct CameraTargetView {
     u8 unk_00[0x24];
-    VecFx32 unk_24;
+    VecFx32 position;  // EVIDENCE: the matrix's row 3 (offset 0x24 of a MtxFx43), raceTrackUpdate's car position. Was unk_24.
 };
 
 struct RetriesPanel {
@@ -207,7 +207,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
         brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
         saveScreenShowResult(p->loadError, 0, 5, 0);
         stateMachine->setNextState(0x55);
-        audioManager->unk_2C[1] = 1;
+        audioManager->fullUnload = 1;
         return;
     }
     s32 idx = p->followedPlayer;
@@ -266,7 +266,7 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
     recordingManager->stepRecording();
     vehicleConfig->updateCars();
     playerManagerUpdateAll(players, arg);
-    raceTrackUpdate(p, &getPlayerCarMatrix(pl)->unk_24, &pl->velocity);
+    raceTrackUpdate(p, &getPlayerCarMatrix(pl)->position, &pl->velocity);
     triggerListUpdate(triggerList);
     // REVISIT: in a local so that it is read before the calls in the arguments, as in the ROM.
     void* items = cameraManager;

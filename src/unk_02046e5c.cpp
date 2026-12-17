@@ -2330,7 +2330,7 @@ void GraphicsManager::flushCanvas() {
     }
 }
 
-void GraphicsManager::addSpriteToMap(Visual2dMapView* a, Visual2dSprite* b, u32 c, u8 d) {
+void GraphicsManager::addSpriteToAffineLayer(Visual2dMapView* a, Visual2dSprite* b, u32 c, u8 d) {
     addSpriteToAffineMap(a->getContext(), b->getContext(), c, d);
 }
 

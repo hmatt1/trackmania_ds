@@ -62,8 +62,8 @@ static inline V operator-(const V& a, const V& b) {
 // ---- the unit ----
 
 CarRecording::CarRecording()
-    : frame(0), unk_0C(0), mode(0), running(0), unk_15(0), atEnd(0), fromFile(0), unk_18(0), steerAngle(0), bodyRoll(0),
-      wheelRoll(0), wheelHeights(0), bufferNotOwned(0), buffer(0), position(0), dataSize(0), numCheckpoints(0), numLaps(0), finishTime(0),
+    : frame(0), unk_0C(0), mode(0), running(0), unk_15(0), atEnd(0), fromFile(0), unk_18(0), steering(0), bodyRoll(0),
+      wheelAngle(0), wheelCompression(0), bufferNotOwned(0), buffer(0), position(0), dataSize(0), checkpointCount(0), lapCount(0), finishTime(0),
       bufferSize(recordingBufferSize), recordDetail(1) {}
 
 CarRecording::~CarRecording() {
@@ -84,10 +84,10 @@ void CarRecording::rewind() {
     position = 0;
     MTX_Identity43(&packedMatrix);
     MTX_Identity43(&matrix);
-    steerAngle = 0;
+    steering = 0;
     bodyRoll = 0;
-    wheelRoll = 0;
-    wheelHeights = 0;
+    wheelAngle = 0;
+    wheelCompression = 0;
 }
 
 void CarRecording::resume() {
@@ -105,7 +105,7 @@ void CarRecording::begin(s32 mode, u8* buf, u32 size) {
     this->mode = mode;
     unk_0C = 0;
     frame = unk_0C;
-    steerAngle = 0;
+    steering = 0;
     bodyRoll = 0;
     position = 0;
     MTX_Identity43(&packedMatrix);
@@ -123,10 +123,10 @@ void CarRecording::begin(s32 mode, u8* buf, u32 size) {
         bufferSize = size;
     }
     bufferNotOwned = 1;
-    numLaps = raceTrack->lapCount;
-    numCheckpoints = raceTrack->checkpointCount;
+    lapCount = raceTrack->lapCount;
+    checkpointCount = raceTrack->checkpointCount;
     checkpointTimes.clear();
-    checkpointTimes.resize(numCheckpoints * numLaps);
+    checkpointTimes.resize(checkpointCount * lapCount);
 }
 
 void CarRecording::stepFrame() {
@@ -178,7 +178,7 @@ void CarRecording::writeFrame() {
     s32 b = 0;
     if (recordDetail) {
         a = CAR->steering >> 6;
-        if (steerAngle != a) {
+        if (steering != a) {
             flags |= 0x40;
         }
         b = CAR->bodyRoll >> 3;
@@ -199,8 +199,8 @@ void CarRecording::writeFrame() {
             }
             w |= v << (i * 8);
         }
-        if (w != wheelHeights) {
-            wheelHeights = w;
+        if (w != wheelCompression) {
+            wheelCompression = w;
             flags |= 0x80;
         }
     }
@@ -275,7 +275,7 @@ void CarRecording::writeFrame() {
     if (flags & 0x40) {
         buffer[position] = a;
         position++;
-        steerAngle = a;
+        steering = a;
     }
     if (flags & 4) {
         buffer[position] = b;
@@ -283,10 +283,10 @@ void CarRecording::writeFrame() {
         bodyRoll = b;
     }
     if (flags & 0x80) {
-        buffer[position] = wheelHeights;
-        buffer[position + 1] = wheelHeights >> 8;
-        buffer[position + 2] = wheelHeights >> 16;
-        buffer[position + 3] = wheelHeights >> 24;
+        buffer[position] = wheelCompression;
+        buffer[position + 1] = wheelCompression >> 8;
+        buffer[position + 2] = wheelCompression >> 16;
+        buffer[position + 3] = wheelCompression >> 24;
         position += 4;
     }
     *head = flags;
@@ -391,17 +391,17 @@ void CarRecording::readFrame() {
         packedMatrix.m[3][2] = z;
     }
     if (flags & 0x38) {
-        wheelRoll -= 0x800;
-        if (wheelRoll < 0) {
-            wheelRoll += 0x6488;
+        wheelAngle -= 0x800;
+        if (wheelAngle < 0) {
+            wheelAngle += 0x6488;
         }
     }
     if (flags & 0x40) {
         u8 v = buffer[position];
         position++;
-        steerAngle = v << 6;
+        steering = v << 6;
         if (v & 0x80) {
-            steerAngle |= 0xffffc000;
+            steering |= 0xffffc000;
         }
     }
     if (flags & 4) {
@@ -414,7 +414,7 @@ void CarRecording::readFrame() {
     }
     if (flags & 0x80) {
         const u8* p = buffer + position;
-        wheelHeights = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
+        wheelCompression = p[0] | (p[1] << 8) | (p[2] << 16) | (p[3] << 24);
         position += 4;
     }
     MI_CpuCopyFast(&packedMatrix, &matrix, sizeof(MtxFx43));
@@ -436,11 +436,11 @@ void CarRecording::loadFile(const char* path) {
         if (version == 4) {
             f->read(&finishTime, 4);
             f->read(&size, 4);
-            f->read(&numLaps, 4);
-            f->read(&numCheckpoints, 4);
-            if (numLaps != 0 && numCheckpoints != 0) {
+            f->read(&lapCount, 4);
+            f->read(&checkpointCount, 4);
+            if (lapCount != 0 && checkpointCount != 0) {
                 checkpointTimes.clear();
-                checkpointTimes.resize(numLaps * numCheckpoints);
+                checkpointTimes.resize(lapCount * checkpointCount);
                 f->read(&checkpointTimes[0], checkpointTimes.size() * 4);
             }
             delete[] buffer;
@@ -456,10 +456,10 @@ void CarRecording::loadFile(const char* path) {
 }
 
 u32 CarRecording::getCheckpointTime(u32 a, u32 b) {
-    if (a == numCheckpoints - 1 && b != 0) {
+    if (a == checkpointCount - 1 && b != 0) {
         b--;
     }
-    u32 i = b * numCheckpoints + a;
+    u32 i = b * checkpointCount + a;
     if (i < checkpointTimes.size()) {
         return checkpointTimes[i];
     }
@@ -467,10 +467,10 @@ u32 CarRecording::getCheckpointTime(u32 a, u32 b) {
 }
 
 void CarRecording::setCheckpointTime(u32 a, u32 b, u32 v) {
-    if (a == numCheckpoints - 1 && b != 0) {
+    if (a == checkpointCount - 1 && b != 0) {
         b--;
     }
-    u32 i = b * numCheckpoints + a;
+    u32 i = b * checkpointCount + a;
     if (i < checkpointTimes.size()) {
         checkpointTimes[i] = v;
     }

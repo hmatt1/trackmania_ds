@@ -88,7 +88,7 @@ struct DebugTriangle {
 };
 
 // EVIDENCE: the debug shapes drawn once a frame by drawDebugShapes (src/unk_02068b48.cpp): the collision world's
-//   debugDraw adds its spheres and boxes, TrimeshPrimitive its triangles, CollisionMesh its grid lines. Was
+//   drawDebug adds its spheres and boxes, TrimeshPrimitive its triangles, CollisionMesh its grid lines. Was
 //   Unk_020f5728.
 struct DebugDraw {
     DebugColor color;  // EVIDENCE: copied into each entry added. Was unk_00.
@@ -106,7 +106,7 @@ struct DebugDraw {
     void addSphere(const VecFx32* p, fx32 s);
     // EVIDENCE: adds a DebugBox (the collision world's boxes, scaled by the half sizes * 2). Was func_0205af28.
     void addBox(const MtxFx43* m);
-    // EVIDENCE: adds a DebugTriangle (TrimeshPrimitive::debugDraw's triangles). Was func_0205ae14.
+    // EVIDENCE: adds a DebugTriangle (TrimeshPrimitive::drawDebug's triangles). Was func_0205ae14.
     void addTriangle(const VecFx32* a, const VecFx32* b, const VecFx32* c);
     // EVIDENCE: adds a DebugEllipse (centre a, axes b and c). Was func_0205b018.
     void addEllipse(const VecFx32* a, const VecFx32* b, const VecFx32* c);

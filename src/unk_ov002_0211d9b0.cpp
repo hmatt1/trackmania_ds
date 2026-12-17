@@ -345,7 +345,7 @@ void cameraManagerAddFixedCamera(CameraManager* self, const NameId<Unk_020f35fc>
     fc.fov = fov;
 }
 
-// EVIDENCE: while switchEnabled and one camera is active, an input test (inputDevice's vf4(4) and not vf2(0x100):
+// EVIDENCE: while switchEnabled and one camera is active, an input test (inputDevice's isPressed(4) and not isHeld(0x100):
 //   by the pad bits, SELECT and not R) moves cycleIndex on, saves the choice (profileSetCamera 0/1/2) and switches to
 //   the next kind of cameraSwitchCycle. Was func_ov002_0211dae0.
 //   Workbench session 20261123-000950: called by cameraManagerUpdate every race frame (3447); it tested the pad

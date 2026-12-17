@@ -19,7 +19,7 @@
 // The segment against the sphere: b and c of the quadratic (in units of half the length), the root with the square-
 // root unit, the point, and the normal as the difference times 2^56 / radius (the divider's result).
 // REVISIT: shapes only there for the ROM's code: the start point read into x, y, z before the centre is taken off
-// (as in vf1), the 64-bit copies declared y, x, z, the normal's difference in the same x, y, z again (new locals give
+// (as in containsPoint), the 64-bit copies declared y, x, z, the normal's difference in the same x, y, z again (new locals give
 // other registers), and a second wait for the square-root unit with nothing read after it.
 BOOL SphereShape::intersectSegment(const CollisionSegment* seg, CollisionHit* hit) {
     CP_SetDiv64_64((u64)FX32_ONE << 44, radius);

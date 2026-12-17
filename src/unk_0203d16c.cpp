@@ -25,7 +25,7 @@ struct AudioManagerImpl {
     s32 loadedSounds;  // EVIDENCE: which sound set is loaded: 1 the menus' (audioManagerLoadMenuSounds), 3 the editor's (audioManagerLoadEditorSounds), 4 a race's (audioManagerLoadRaceSounds), 0 none (audioManagerUnloadSounds). Was unk_00.
     s32 musicTrack;  // EVIDENCE: the track audioManagerPlayMusic plays (1 "SEQARC_FrontEndMusic", 2 Desert, 3 Rally, 4 Stadium music), 0 none. Was unk_04.
     s32 musicHandle;  // EVIDENCE: the handle of the music (or ambient) the sound system plays; stopped through its stop slot. Was unk_08.
-    s32 archiveSize;  // EVIDENCE: the heap size the archive "audio/sound_data.sdat" is loaded with (the constructor). Was unk_0C.
+    s32 loadedHeapSize;  // EVIDENCE: the heap size (the global soundHeapSize) the archive "audio/sound_data.sdat" was loaded with; the constructor reloads only when they differ. Was unk_0C, then archiveSize.
     u8 musicOn;  // EVIDENCE: no music track starts while 0 (audioManagerPlayMusic, audioManagerLoadRaceSounds); audioManagerSetMusicOn sets it. Was unk_10.
     u8 ambientOn;  // EVIDENCE: the editor test drive plays "AMBIENT" only while set (audioManagerLoadRaceSounds); audioManagerSetAmbientOn sets it. Was unk_11.
     u8 soundsOn;  // EVIDENCE: copied to UiFactory::soundsOn; 0 fades the sound effects' volume out (audioManagerSetSoundsOn). Was unk_12.
@@ -33,12 +33,14 @@ struct AudioManagerImpl {
     VolumeFade sfxFade;  // EVIDENCE: drives the sound system's setSfxVolume (audioManagerUpdate). Was unk_14.
     VolumeFade musicFade;  // EVIDENCE: drives the sound system's setMusicVolume (audioManagerUpdate). Was unk_20.
     u8 stopMusicAfterFade;  // EVIDENCE: when set, the music is stopped once musicFade reaches 0 (audioManagerUpdate); audioManagerFadeOutAll sets it. Was unk_2C.
-    // EVIDENCE: audioManagerUnloadSounds unloads everything only while set (else just CarAudio), and
-    //   audioManagerFadeOutAll leaves the music playing while clear; the menu/editor sets and the test drive's set it,
+    // EVIDENCE: two readers: while set, audioManagerUnloadSounds unloads everything (while clear only CarAudio, the
+    //   race's sets stay loaded), and audioManagerFadeOutAll fades only the effects and leaves the music playing (while
+    //   clear it fades the music too and stops it, stopMusicAfterFade). The menu/editor sets and the test drive's set it,
     //   a race's load clears it, and the screens leaving a race set it (PauseScreen Quit, the result screens; cleared
     //   only for the same track again, src/unk_020b8b00.cpp). Workbench session 20261217-143041 f10819 Quick Race:
-    //   audioManagerLoadRaceSounds 0; f11371 pause Quit: PauseScreen::runConfirmedItem 1. src/unk_020f35d0.h has it as
-    //   unk_2C[1]. Was unk_2D.
+    //   audioManagerLoadRaceSounds 0; f11371 pause Quit: PauseScreen::runConfirmedItem 1. Named for the first reader;
+    //   NOTE: no name found that fits both (set = "leaving the race's sounds": full unload, menu music kept).
+    //   src/unk_020f35d0.h has it as AudioManager::fullUnload. Was unk_2D.
     u8 fullUnload;
     u8 unk_2E[2];
 };
@@ -201,7 +203,7 @@ AudioManager::AudioManager() {
     self->loadedSounds = 0;
     self->musicTrack = 0;
     self->musicHandle = soundSystem->noHandle();
-    self->archiveSize = 0;
+    self->loadedHeapSize = 0;
     self->musicOn = 1;
     self->ambientOn = 1;
     self->soundsOn = 1;
@@ -222,13 +224,13 @@ AudioManager::AudioManager() {
     p->moveSound = sfx->menuMove;
 
     s32 heapSize = soundHeapSize;
-    if (self->archiveSize != heapSize) {
+    if (self->loadedHeapSize != heapSize) {
         SoundSystemBase* drv = soundSystem;
         drv->unloadArchive();
         if (heapSize != 0) {
             drv->loadArchive(soundArchivePath, heapSize);
         }
-        self->archiveSize = heapSize;
+        self->loadedHeapSize = heapSize;
     }
 }
 
@@ -280,7 +282,8 @@ extern "C" void audioManagerUpdate(AudioManagerImpl* self) {
     }
 }
 
-// EVIDENCE: fades the effects (and the music, then stops it) out over the seconds. Was func_0203da28.
+// EVIDENCE: fades the effects out over the seconds, and, while fullUnload is clear (a race's sounds loaded), the
+//   music too, then stops it. Was func_0203da28.
 extern "C" void audioManagerFadeOutAll(AudioManagerImpl* self, fx32 seconds) {
     audioManagerFadeOut(self, &self->sfxFade, seconds);
     if (self->fullUnload == 0) {

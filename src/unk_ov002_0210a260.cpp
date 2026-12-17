@@ -86,7 +86,7 @@ struct RaceModeRace : RaceState {
     virtual ~RaceModeRace() {}
     virtual void enter(int arg);
     virtual void update(int arg);
-    // REVISIT: vf11 is defined in the class only because that puts its copy between the destructor copies (D1, vf11, D0) as in the ROM.
+    // REVISIT: canRestart (vf11) is defined in the class only because that puts its copy between the destructor copies (D1, canRestart, D0) as in the ROM.
     virtual BOOL canRestart() { return restartAllowed; }
 };
 

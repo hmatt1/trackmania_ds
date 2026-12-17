@@ -86,13 +86,13 @@ struct NetworkPanel {
     void update();              // EVIDENCE: raceHudUpdate; bestTimes into bestTimers. Was func_020c63b4.
     s32 getBestTime(int i);     // EVIDENCE: returns bestTimes[i]. Was func_020c63a8.
     void setBestTime(int i, s32 v);  // EVIDENCE: NetworkRace::update, a player's better finish time. Was func_020c639c.
-    void setTimeLeft(s32 v);    // EVIDENCE: NetworkRace::update passes its time left (unk_4C). Was func_020c6374.
+    void setTimeLeft(s32 v);    // EVIDENCE: NetworkRace::update passes its time left (timeLeft). Was func_020c6374.
     void setScore(s32 v);       // EVIDENCE: the local player's points (networkGame->points[...]). Was func_020c62fc.
     void show();                // EVIDENCE: raceHudShowBottom. Was func_020c6260.
     void hide();                // EVIDENCE: raceHudHideBottom. Was func_020c6168.
     void showRetired();         // EVIDENCE: shows retiredText (NetworkRace::retire). Was func_020c6140.
     void setFinished(u8 v);     // EVIDENCE: shows completeText and waitText; NetworkRace passes 1 at the finish. Was func_020c60c8.
-    void setEndCountdown(fx32 v);  // EVIDENCE: the two digits of NetworkRace's 15-second countdown (unk_50) after a
+    void setEndCountdown(fx32 v);  // EVIDENCE: the two digits of NetworkRace's 15-second countdown (endCountdown) after a
                                    //   player's finish. Was func_020c6010.
 
     void setLimit(s32 v) {

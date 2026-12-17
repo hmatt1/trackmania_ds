@@ -3,7 +3,7 @@
 // PlayerCarList (playerCarList, created and deleted by src/unk_02091efc.cpp): a std::vector of pairs, each an object
 // of overlay 2's class PlayerCar (0x2e4 bytes, made with new by PlayerCarList::createCar) and a word. The constructor
 // reserves room for 8. PlayerCarList::updateLods and PlayerCarList::update call 0x0210c2f4 on the entries whose index is
-// playerManager's unk_34 or lastRecordingGhost; PlayerCarList::update then calls 0x0210c45c on every entry. The functions come in the
+// playerManager's localPlayerIndex or lastRecordingGhost; PlayerCarList::update then calls 0x0210c45c on every entry. The functions come in the
 // reverse of their order here, then the copies of std::vector's templates and the unit's string pool ("Memory
 // allocation failure", "vector length error"). Names are placeholders except where the code shows what a thing is.
 // DTCM .bss 0x027e0ba8: playerCarList itself (2026-12-10, docs/2026-12-10_dtcm_notes.md).

@@ -49,7 +49,7 @@ struct CountdownDisplay {
     void update(s32 t);     // EVIDENCE: raceHudUpdate while countdownShown. Was func_020cdbac.
     void setShown(u8 v);    // EVIDENCE: raceHudShowTop / raceHudHideTop / raceHudRestart. Was func_020cdb94.
 
-    // REVISIT: a helper for the two places that set visible and the sprite's unk_10 together; its real form is not
+    // REVISIT: a helper for the two places that set visible and the sprite's visible together; its real form is not
     // known.
     void func_set(u8 v) {
         if (created != 0) {

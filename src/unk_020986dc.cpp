@@ -648,7 +648,7 @@ struct TrackEditor : RaceState {
     u8 savedCamera[0xdc - 0xac];  // EVIDENCE: the camera matrix kept by toggleTestDrive and put back after the drive. Was unk_AC.
     u8 gridShown;  // EVIDENCE: toggleGrid / key [7] flip it into gridOverlay->showGrid. Was unk_DC.
     u8 unk_DD;  // NOTE: cleared by the constructor and enter; nothing reads it
-    s32 lKeyMode;  // EVIDENCE: handleInput: 3 (newPiece or selectedPiece) or 4 (none) while key [10] (L) is held, else 0; then [0]/[1] call moveDown/moveUp, 3 also lets [2]/[3] rotatePiece, 0 moves the camera; Workbench session 20261217-142304 f10718-f10999: 4 on L+up/down, 3 on L+left/right with a piece. Was unk_E0.
+    s32 shoulderKeyMode;  // EVIDENCE: handleInput: 3 (newPiece or selectedPiece) or 4 (none) while key [10] (L in control scheme 0, R in scheme 1, Unk_0209d25c_keys) is held, else 0; then [0]/[1] call moveDown/moveUp, 3 also lets [2]/[3] rotatePiece, 0 moves the camera; Workbench session 20261217-142304 f10718-f10999: 4 on L+up/down, 3 on L+left/right with a piece. Was unk_E0, then lKeyMode.
     u8 isPuzzle;  // EVIDENCE: raceSetup->mode == 7 (enter); loads "puz/%s/%d", forbids covering fixed pieces. Was unk_E4.
     u8 testDriving;  // EVIDENCE: toggled by toggleTestDrive; update runs testDrive while set; PauseScreen reads it. Was unk_E5.
     u8 endTestDrive;  // EVIDENCE: set by PauseScreen's and PuzzleResultScreen's "back to the editor"; update ends the drive. Was unk_E6.
@@ -729,7 +729,7 @@ struct TrackEditor : RaceState {
 TrackEditor::TrackEditor()
     : RaceState(0x56), unk_48(0), unk_4C(0x1000), unk_50(0), testDrive(0), roadPainter(0), zoom(0x5f000), cursorHeight(0xc000),
       cameraYaw(0), cameraPitch(0), cameraTarget(0x140000, 0, 0x140000), unk_7C(cameraTarget), lastTouchX(0x7fffffff), lastTouchY(0x7fffffff),
-      forward(0, 0, 0x1000), cursor(0x140000, 0x59a, 0x140000), editMode(4), gridShown(0), unk_DD(0), lKeyMode(0), isPuzzle(0),
+      forward(0, 0, 0x1000), cursor(0x140000, 0x59a, 0x140000), editMode(4), gridShown(0), unk_DD(0), shoulderKeyMode(0), isPuzzle(0),
       testDriving(0), placingTestStart(0), loadAfterSave(0), hideTop(0), hideBottom(0), nextState(0x98), newPiece(0), selectedPiece(0), unk_11D(0),
       controlScheme(0) {
 }
@@ -746,7 +746,12 @@ RefPtr<Visual3dView> TrackPieceView::getModel() {
 #include <nitro/codereset.h>
 
 // .rodata 0x020db3fc: the key masks read by 0x0209a834, two layouts chosen by controlScheme (values from arm9.bin).
-// REVISIT: the name is ours and the slot meanings are unknown.
+// REVISIT: the name is ours. NOTE: the slots, from handleInput (pad bits: A 1, B 2, SELECT 4, START 8, RIGHT 0x10,
+//   LEFT 0x20, UP 0x40, DOWN 0x80, R 0x100, L 0x200, X 0x400, Y 0x800): [0] DOWN / B moveDown or camera forward,
+//   [1] UP / X moveUp or camera back, [2] LEFT / Y rotatePiece(0) or camera sideways, [3] RIGHT / A rotatePiece(1) or the
+//   other way, [4] START track check (not with [11] held), [7] SELECT grid on/off, [10] L / R the shoulder modifier
+//   (shoulderKeyMode), [11] R / L; [5] toggleTestDrive and [6] lookAtPiece are 0 in both rows (never pressed); [8],
+//   [9] unused. Scheme 1 is the mirrored (left-handed) layout.
 // Not static: overlay 2 reads it too (0x02105af8, 0x02105fc4, 0x02106364 load 0x020db424, its [0][10]).
 extern const u32 Unk_0209d25c_keys[2][12];
 const u32 Unk_0209d25c_keys[2][12] = {
@@ -834,7 +839,7 @@ void TrackEditor::enter(int arg) {
         editorUiShow(ui, 1);
         if (ui->loadSlot >= 0) {
             raceSetupSetRace(g, 6, ui->loadSlot, 6, 3, 3);
-            audioManager->unk_2C[1] = 1;
+            audioManager->fullUnload = 1;
             switchMode(1, 0x56, 1);
             return;
         }
@@ -1019,7 +1024,7 @@ void TrackEditor::enter(int arg) {
     editMode = 4;
     gridShown = 0;
     unk_DD = 0;
-    lKeyMode = 0;
+    shoulderKeyMode = 0;
     testDriving = 0;
     endTestDrive = 0;
     placingTestStart = 0;
@@ -1206,7 +1211,7 @@ void TrackEditor::update(int arg) {
             editorUiHideBottom(editorUi);
         }
         if (nextState == 5) {
-            audioManager->unk_2C[1] = 1;
+            audioManager->fullUnload = 1;
             switchMode(0, 5, 1);
             return;
         }
@@ -1600,12 +1605,12 @@ done:
     wasTouching = in->isTouching();
     speed = (fx32)(((fx64)FX_Div(zoom - 0x28000, 0x6e000) * 0xd2000 + 0x800) >> 12) + 0x41000;
     speed = (fx32)(((fx64)speed * dt + 0x800) >> 12);
-    lKeyMode = 0;
+    shoulderKeyMode = 0;
     if (in->isHeld(Unk_0209d25c_keys[controlScheme][10])) {
         if (newPiece != 0 || selectedPiece != 0) {
-            lKeyMode = 3;
+            shoulderKeyMode = 3;
         } else {
-            lKeyMode = 4;
+            shoulderKeyMode = 4;
         }
         if (newPiece == 0 && !placingTestStart) {
             editorUiShowMoveButtons(ui, 1);
@@ -1614,7 +1619,7 @@ done:
         editorUiShowMoveButtons(ui, 0);
     }
     if (in->isPressed(Unk_0209d25c_keys[controlScheme][0])) {
-        switch (lKeyMode) {
+        switch (shoulderKeyMode) {
         case 3:
         case 4:
             place = moveDown();
@@ -1622,14 +1627,14 @@ done:
             break;
         }
     } else if (in->isHeld(Unk_0209d25c_keys[controlScheme][0])) {
-        if (lKeyMode == 0) {
+        if (shoulderKeyMode == 0) {
             cameraTarget += TrackEditorVec((fx32)(((fx64)forward.x * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.y * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.z * speed + 0x800) >> 12));
             Unk_0209d25c_clamp(&cameraTarget);
         }
     } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][1])) {
-        switch (lKeyMode) {
+        switch (shoulderKeyMode) {
         case 3:
         case 4:
             place = moveUp();
@@ -1637,18 +1642,18 @@ done:
             break;
         }
     } else if (in->isHeld(Unk_0209d25c_keys[controlScheme][1])) {
-        if (lKeyMode == 0) {
+        if (shoulderKeyMode == 0) {
             cameraTarget -= TrackEditorVec((fx32)(((fx64)forward.x * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.y * speed + 0x800) >> 12),
                                        (fx32)(((fx64)forward.z * speed + 0x800) >> 12));
             Unk_0209d25c_clamp(&cameraTarget);
         }
     } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][2])) {
-        if (lKeyMode == 3 && (newPiece != 0 || selectedPiece != 0)) {
+        if (shoulderKeyMode == 3 && (newPiece != 0 || selectedPiece != 0)) {
             rotatePiece(0);
         }
     } else if (in->isHeld(Unk_0209d25c_keys[controlScheme][2])) {
-        if (lKeyMode == 0) {
+        if (shoulderKeyMode == 0) {
             TrackEditorVec side((fx32)((0x800 - (fx64)forward.z * FX32_ONE) >> 12), 0,
                                   (fx32)(((fx64)forward.x * FX32_ONE + 0x800) >> 12));
             cameraTarget += TrackEditorVec((fx32)(((fx64)side.x * speed + 0x800) >> 12),
@@ -1657,11 +1662,11 @@ done:
             Unk_0209d25c_clamp(&cameraTarget);
         }
     } else if (in->isPressed(Unk_0209d25c_keys[controlScheme][3])) {
-        if (lKeyMode == 3 && (newPiece != 0 || selectedPiece != 0)) {
+        if (shoulderKeyMode == 3 && (newPiece != 0 || selectedPiece != 0)) {
             rotatePiece(1);
         }
     } else if (in->isHeld(Unk_0209d25c_keys[controlScheme][3])) {
-        if (lKeyMode == 0) {
+        if (shoulderKeyMode == 0) {
             TrackEditorVec side((fx32)((0x800 - (fx64)forward.z * FX32_ONE) >> 12), 0,
                                   (fx32)(((fx64)forward.x * FX32_ONE + 0x800) >> 12));
             cameraTarget -= TrackEditorVec((fx32)(((fx64)side.x * speed + 0x800) >> 12),
@@ -2676,7 +2681,7 @@ void TrackEditor::makeDefaultName() {
 }
 
 #include <nitro/code32.h>
-// Overlay 2's vtable (0x0212dcd8) and PuzzleTestDrive's (0x020e2ec8, src/unk_020b1070.cpp) have this in their vf11 slots.
+// Overlay 2's vtable (0x0212dcd8) and PuzzleTestDrive's (0x020e2ec8, src/unk_020b1070.cpp) have this in their canRestart (vf11) slots.
 BOOL EditorTestDrive::canRestart() {
     return restartAllowed;
 }

@@ -288,8 +288,10 @@ struct CarPhysics {
     s32 collisionPushZ;  // EVIDENCE: see collisionPushX. Was unk_114.
     u8 unk_118;  // NOTE: cleared by updateContacts, never set here; while set applySuspension keeps timeSincePlaced at 0
     // EVIDENCE: the time since the car was placed: setMatrix and reset clear it, applySuspension adds 0x44 (1/60 s) a
-    //   frame (unless unk_118); the settleMove sum runs while it is < 0x19a. Workbench sessions 20261217-141502..
-    //   -143328: reset's 0 at every respawn/restart (A f12696, f12896), then 0xd04.. growing every frame. Was unk_11C.
+    //   call (unless unk_118); the settleMove sum runs while it is < 0x19a. Workbench session 20261217-141502 (the car at
+    //   0x0222f0d0, this field 0x0222f1ec): 0x1fad0 before the respawn, reset's 0 at f12696 (also at f12895 and f12896), then
+    //   applySuspension's steps: 0x44..0x154 within f12696, ..0x484 at the end of f12697 (several physics steps a frame
+    //   while the car is placed), then +0x44 a frame (0x4c8 f12698, 0x6a4 f12705; 0xd04 is f12729's). Was unk_11C.
     s32 timeSincePlaced;
     // EVIDENCE: collisionImpulseX..Z: collideCorner adds each corner's impulse along the hit's normal (over the mass);
     //   updateContacts adds their average to velocity. Was unk_120.
@@ -359,9 +361,10 @@ struct CarPhysics {
     //   Sessions 20261217-141502..-143328: follows time nearly every frame; reset clears it.
     s32 unk_284;
     // EVIDENCE: settleTime, settleMoveX..Z: applySuspension sums the position's change (matrix row 3 - prevMatrix's)
-    //   into settleMoveX..Z, settleTime counting the time, while timeSincePlaced < 0x19a (the first 6 frames after
-    //   setMatrix/reset), else clears them; nothing here reads them. Workbench session 20261217-141502 f12696 (respawn
-    //   X): settleTime 0x44, 0x88, .., 0x198 then 0; settleMoveY small negatives (the drop onto the track).
+    //   into settleMoveX..Z, settleTime counting the time, while timeSincePlaced < 0x19a (the first 6 applySuspension
+    //   steps after setMatrix/reset), else clears them; nothing here reads them. Workbench session 20261217-141502
+    //   (respawn X): settleTime 0x44..0x154 within f12696, 0x198 then 0 in f12697, the same steps that take
+    //   timeSincePlaced from 0 to 0x1dc; settleMoveY small negatives (the drop onto the track).
     //   Was unk_288 (unk_28C, unk_290, unk_294).
     s32 settleTime;
     s32 settleMoveX;  // EVIDENCE: see settleTime. Was unk_28C.

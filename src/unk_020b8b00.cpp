@@ -303,7 +303,7 @@ void MenuScreen::update(int arg) {
     titleMenu.ptr->update();
     itemMenu.ptr->update();
     // REVISIT: the two fades' "running" words (0x1C, 0x28) through the header's byte arrays.
-    if (brightnessFade->fading != 0 || *(s32*)&g->unk_14[8] != 0 || *(s32*)&g->unk_20[8] != 0 ||
+    if (brightnessFade->fading != 0 || *(s32*)&g->sfxFade[8] != 0 || *(s32*)&g->musicFade[8] != 0 ||
         titleMenu.ptr->root.ptr->isAnyMoving() || itemMenu.ptr->root.ptr->isAnyMoving()) {
         return;
     }
@@ -330,11 +330,11 @@ void MenuScreen::update(int arg) {
         if (!c && nextScreen != 90) {
             d = FALSE;
         }
-        audioManager->unk_2C[1] = d;
+        audioManager->fullUnload = d;
         mode = 1;
         if (nextScreen == 62) {
             mode = 3;
-            audioManager->unk_2C[1] = 1;
+            audioManager->fullUnload = 1;
         }
         if (saveOnLeave) {
             saveOnLeave = 0;
@@ -345,7 +345,7 @@ void MenuScreen::update(int arg) {
         break;
     }
     case 2:
-        audioManager->unk_2C[1] = 1;
+        audioManager->fullUnload = 1;
         if (saveOnLeave) {
             saveOnLeave = 0;
             saveScreenStart(nextScreen, 1, 1, 0);
@@ -591,8 +591,8 @@ void MenuScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     selected = 0;
 }
 
-// EVIDENCE: makes the A button (unk_24, makeAButton: sprite 140, or 23/24 in modes 6/7) and, when the screen has a
-//   back target (unk_2C.unk_08), the B button (unk_28, makeBButton), adding them to menu b. Was func_020b952c.
+// EVIDENCE: makes the A button (aButton, makeAButton: sprite 140, or 23/24 in modes 6/7) and, when the screen has a
+//   back target (unk_2C.unk_08), the B button (bButton, makeBButton), adding them to menu b. Was func_020b952c.
 void MenuScreen::makeABButtons(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     UiSpriteTable* c = uiSpriteTable;
     RaceSetup* s = raceSetup;

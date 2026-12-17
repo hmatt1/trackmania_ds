@@ -255,7 +255,7 @@ void SavedTrackScreen::showItemDetails(u32 i) {
         environmentText->setText("");
         return;
     }
-    // REVISIT: `&unk_64[i]` takes other registers for `this` and `i` (16 bytes in 5 runs); `&unk_64.front() + i`
+    // REVISIT: `&menuItems[i]` takes other registers for `this` and `i` (16 bytes in 5 runs); `&menuItems.front() + i`
     // matches too.
     MenuItem* e = &menuItems[0] + i;
     TextTable* t = textTable;

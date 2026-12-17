@@ -5,7 +5,7 @@
 // which 0x02042b70 creates (src/unk_02042a10.cpp). Its vf25 makes an item per profile (addProfileItem): a profile in
 // use leads to the profile menu (0x91) with its name, its medal counts and its coins on the bottom screen; a free one
 // leads to the name entry (8) with "ProfileSelectNewSlot" / "ProfileSelectBlankSlot". vf8 adds the title and places
-// each item's three nodes. vf24 refuses to leave on a free profile (a message, screen 0x96). vf5 gives the profile
+// each item's three nodes. vf24 refuses to leave on a free profile (a message, screen 0x96). leave gives the profile
 // menu the profile chosen and, for the name entry, makes it current and gives the name entry the console owner's
 // nickname. vf3 keeps the screen it was entered from (enteredFrom, but for 8, 0x90 and 0x91) and, back from the name
 // entry with a new name, marks the profile as named and gives it the texts' language.

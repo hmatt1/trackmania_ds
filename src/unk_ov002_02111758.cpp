@@ -208,7 +208,7 @@ void LocalPlayer::load() {
     Player::load();
     PlayerCar* car = this->car;
     physics = vehicleConfig->createCar(vehicleName);
-    // REVISIT: the car at unk_4C is the physics' PlayerCarView (two views of one class).
+    // REVISIT: the car (car, at 0x4C) is the physics' PlayerCarView (two views of one class).
     physics->playerCar = (PlayerCarView*)car;
     physics->setMatrix(getPlayerCarMatrix(this), TRUE);
     func_ov002_0210c26c(car, 12);

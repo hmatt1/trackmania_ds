@@ -1,7 +1,7 @@
 // 0x020b870c..0x020b8b00 (.text), 0x020e30e8..0x020e3124 (.data): one translation unit, ARM.
 //
 // PlatformRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x5a), on RaceState
-// (src/unk_020052cc.cpp). Close to QuickRace (src/unk_020b0cb0.cpp): vf3 takes states 46 and 35, vf4 watches
+// (src/unk_020052cc.cpp). Close to QuickRace (src/unk_020b0cb0.cpp): enter takes states 46 and 35, update watches
 // raceTrack's replayMode and counts unk_10 down from 100, then starts a fade (brightnessFade) and goes to
 // state 46 when the fade is over. vf8 counts its calls in restartCount except the first after state 35. The functions come
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.

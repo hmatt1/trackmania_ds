@@ -63,7 +63,7 @@ struct MenuItem {
 // The items (unk_64). The derived classes' files call push_back on it (their vf15): each object gets its own copies
 // of the vector's functions, which the link drops for the base's (0x020b9448 and what it calls), and with them the
 // "vector length error" that ends each of those files' strings.
-// EVIDENCE: MenuItems: MenuScreen's item vector (unk_64), makeItems' first argument. Was Unk_020bb914_Items.
+// EVIDENCE: MenuItems: MenuScreen's item vector (menuItems), makeItems' first argument. Was Unk_020bb914_Items.
 typedef std::vector<MenuItem> MenuItems;
 
 // A 12-byte element of the second vector (unk_70; one per item shown, 0x020b8f50 makes it): three nodes of the
@@ -228,7 +228,7 @@ struct MenuScreen : GameState {
     Unk_Ptr<Menu> getTitleMenu() { return titleMenu; }
     Unk_Ptr<Menu> getItemMenu() { return itemMenu; }
 #endif
-    // vf6 calls it with the two counted pointers (0x80, 0x84) as vf2 calls vf26.
+    // unload calls it with the two counted pointers (0x80, 0x84) as load calls vf26.
 #ifndef UNK_020BB914_OWN
     virtual void freeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b);
 #else

@@ -2,8 +2,8 @@
 // translation unit, Thumb code but the copies of vf10 and vf11 (ARM).
 //
 // The sound menu: SoundOptionsScreen (index 9), derived from FrontEndScreen (src/unk_ov003_0211fbb0.h). One
-// choice node (soundModeChoice): the sound mode ("SoundModeStereo"/"SoundModeSurround"/"SoundModeHeadphones"). vf3 shows the
-// player's profile (unk_28); vf7 goes back to the options (6) on 1000 (keeping the choice: confirmed) or 1001; vf5 then
+// choice node (soundModeChoice): the sound mode ("SoundModeStereo"/"SoundModeSurround"/"SoundModeHeadphones"). enter shows the
+// player's profile (unk_28); vf7 goes back to the options (6) on 1000 (keeping the choice: confirmed) or 1001; leave then
 // writes it to the profile (profileSetSoundMode) and gives the sound object (soundSystem) its output mode (setSoundMode).
 // The object starts with the copies of vf10 and vf11 (ARM), then its Thumb functions in the reverse of their order
 // here.
