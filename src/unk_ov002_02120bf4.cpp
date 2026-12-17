@@ -1,5 +1,5 @@
-// Overlay 2, 0x02120bf4..0x021231bc (.text), 0x0212b76c..0x0212b784 (.rodata), 0x0212db24..0x0212dc8c (.data):
-// one translation unit, mixed ARM & Thumb. The Thumb __sinit at 0x0212c6f8 (.ctor 0x0212c734, .bss
+// Overlay 2, 0x02120bf4..0x021231bc (.text), 0x0212b76c..0x0212b784 (.rodata), 0x0212db24..0x0212dc8c (.data),
+// DTCM .bss 0x027e0bb8 (data_027e0bb8): one translation unit, mixed ARM & Thumb. The Thumb __sinit at 0x0212c6f8 (.ctor 0x0212c734, .bss
 // 0x0212e668..0x0212e670: two u16, 0x1922 and 0x4b66, that nothing in .text reads) is not this file's: its
 // template copies are ARM, so the file ends in ARM and its __sinit would be ARM too (every template copy and
 // the __sinit take the mode at the end of the file). It is left to a gap object.
@@ -231,16 +231,22 @@ struct Unk_027e0bb8 {
 };
 
 // Unused surface names in .data (0x0212db40..0x0212db98).
-// REVISIT: a stand-in that puts the names in the string pool; the link drops the arrays. Two arrays of six rather
-// than one of twelve only because that gives the ROM's order of the three 8-byte name tables in .rodata
-// (0x0212b76c stadium, 0x0212b774 desert, 0x0212b77c rally): the size sort's order of equal-size items depends on
-// every item of the batch (docs/2026-11-30_mwcc_compiler_behaviour.md, "Order of data").
-static const char* const s_surfaceNamesA[] = {
-    "Tarmac", "Grass", "Gravel", "Sand", "Rumble", "Dirt"
-};
-static const char* const s_surfaceNamesB[] = {
+// REVISIT: a stand-in that puts the names in the string pool; the link drops the array. With data_027e0bb8 defined
+// after it, one array of twelve gives the ROM's order of the three 8-byte name tables in .rodata (0x0212b76c
+// stadium, 0x0212b774 desert, 0x0212b77c rally): the size sort's order of equal-size items depends on every item of
+// the batch (docs/2026-11-30_mwcc_compiler_behaviour.md, "Order of data"). Before data_027e0bb8 was defined here,
+// two arrays of six did it.
+static const char* const s_surfaceNames[] = {
+    "Tarmac", "Grass", "Gravel", "Sand", "Rumble", "Dirt",
     "Wood", "SpeedBoost", "SpeedTrap", "LoopDeLoop", "HalfLoop", "Stone"
 };
+
+// The one Unk_027e0bb8 (src/unk_02091efc.cpp makes and deletes it), in DTCM.
+// REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
+// 2026-12-10_dtcm_notes.md), not shown.
+#include <nitro/dtcm_begin.h>
+Unk_027e0bb8* data_027e0bb8;
+#include <nitro/dtcm_end.h>
 
 
 extern "C" void func_ov002_02120fa8(Unk_027e0bb8* self);

@@ -1,5 +1,5 @@
-// 0x0205c348..0x0205cb28 (.text), 0x020db3bc..0x020db3e4 (.rodata), 0x020de600..0x020de6b8 (.data): one translation
-// unit, Thumb.
+// 0x0205c348..0x0205cb28 (.text), 0x020db3bc..0x020db3e4 (.rodata), 0x020de600..0x020de6b8 (.data), 0x020f572c (.bss,
+// data_020f572c): one translation unit, Thumb.
 //
 // Unk_0205ca80 reads text into a tree of Unk_020de370 (src/unk_020de370.h): func_0205ca20 makes the root and
 // func_0205c5a4 reads one element (its name, its name="value" pairs, then its children up to the closing tag, or a
@@ -27,6 +27,11 @@ extern "C" int strnicmp(const char*, const char*, size_t);
 // (and the library's) are inlined. The pragma stands for whatever the original had (a project setting for the
 // file, or functions too big to inline).
 #pragma auto_inline off
+
+// The reader of the .pvs files, made for each file and deleted after it (src/unk_02058474.cpp).
+extern "C" {
+Unk_0205ca80* data_020f572c;
+}
 
 Unk_0205ca80::Unk_0205ca80() {}
 

@@ -1112,6 +1112,7 @@ src/unk_0203ff90.o:
     .text       start:0x0203ff90 end:0x020416bc
     .data       start:0x020dd228 end:0x020dd29c
     .rodata     start:0x020da114 end:0x020da12c
+    .bss        start:0x020f3618 end:0x020f361c
 
 src/unk_020416bc.o:
     complete
@@ -1131,6 +1132,7 @@ src/unk_02041e40.o:
     complete
     .text       start:0x02041e40 end:0x02042750
     .data       start:0x020dd2e0 end:0x020dd310
+    .bss        start:0x020f361c end:0x020f3620
 
 src/unk_02042750.o:
     complete
@@ -1150,17 +1152,21 @@ src/unk_02042a10.o:
     complete
     .text       start:0x02042a10 end:0x020437a0
     .data       start:0x020dd35c end:0x020dd388
+    .bss        start:0x020f3634 end:0x020f3638
 
 src/unk_020437a0.o:
     complete
     .text       start:0x020437a0 end:0x02043858
+    .init       start:0x020d37b0 end:0x020d37dc
+    .ctor       start:0x020db5ec end:0x020db5f0
     .data       start:0x020dd388 end:0x020dd390
+    .bss        start:0x020f3638 end:0x020f363c
 
 src/unk_02043858.o:
     complete
     .text       start:0x02043858 end:0x02046e5c
     .data       start:0x020dd390 end:0x020dd440
-    .bss        start:0x020f3618 end:0x020f3618
+    .bss        start:0x020f363c end:0x020f363c
 
 src/unk_02046e5c.o:
     complete
@@ -1231,6 +1237,7 @@ src/unk_020578f0.o:
 src/unk_02058368.o:
     complete
     .text       start:0x02058368 end:0x02058474
+    .bss        start:0x020f5724 end:0x020f5728
 
 src/unk_02058474.o:
     complete
@@ -1241,6 +1248,7 @@ src/unk_0205ae14.o:
     complete
     .text       start:0x0205ae14 end:0x0205be40
     .data       start:0x020de4f0 end:0x020de574
+    .bss        start:0x020f5728 end:0x020f572c
 
 src/unk_0205be40.o:
     complete
@@ -1252,6 +1260,7 @@ src/unk_0205c348.o:
     .text       start:0x0205c348 end:0x0205cb28
     .rodata     start:0x020db3bc end:0x020db3e4
     .data       start:0x020de600 end:0x020de6b8
+    .bss        start:0x020f572c end:0x020f5730
 
 src/unk_0205cb28.o:
     complete
@@ -1262,6 +1271,7 @@ src/unk_0205cc9c.o:
     complete
     .text       start:0x0205cc9c end:0x0205d1ac
     .data       start:0x020de6c8 end:0x020de760
+    .bss        start:0x020f5730 end:0x020f5734
 
 src/unk_0205d1ac.o:
     complete
@@ -1376,6 +1386,7 @@ src/unk_02074d0c.o:
     complete
     .text       start:0x02074d0c end:0x02075508
     .data       start:0x020e03b8 end:0x020e04bc
+    .bss        start:0x020fbf90 end:0x020fbf94
 
 src/unk_02075508.o:
     complete
@@ -1557,6 +1568,7 @@ src/unk_02088700.o:
     complete
     .text       start:0x02088700 end:0x02088894
     .data       start:0x020e0f20 end:0x020e0f80
+    .bss        start:0x020ff964 end:0x020ff968
 
 src/unk_02088894.o:
     complete

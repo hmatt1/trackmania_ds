@@ -1,4 +1,5 @@
-// 0x020437a0..0x02043858 (.text), 0x020dd388..0x020dd390 (.data): one translation unit, Thumb with an ARM region.
+// 0x020437a0..0x02043858 (.text), 0x020dd388..0x020dd390 (.data), 0x020f3638 (.bss, data_020f3638), __sinit
+// 0x020d37b0 (.ctor 0x020db5ec): one translation unit, Thumb with an ARM region (at the end, so the __sinit is ARM).
 //
 // Four small functions and two globals other objects read (func_020a5024 and the static initializer read
 // data_020dd388; overlay 3 and the static initializer data_020dd38c). 0x0204382c and 0x02043830 are in vtables of
@@ -8,11 +9,11 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 #include <nitro/fx/fx_const.h>
+#include <nitro/fx/fx_cp.h>
 
 extern s32 data_027e0484;
 extern s32 data_027e0494;
 extern s32 data_027e0498;
-extern fx32 data_020f3638;
 
 struct Unk_0204382c {
     u8 unk_00[8];
@@ -34,6 +35,11 @@ struct Unk_020437a0 {
     void func_020437a0(u32 a);
 };
 
+extern s32 data_020dd38c;
+// The frame time (1 / data_020dd38c, the refresh rate in fx32), set by the file's __sinit (0x020d37b0).
+// REVISIT: defined before the two .data globals only because that keeps them in the ROM's order (the size sort:
+// defined after them, data_020dd38c comes first).
+fx32 data_020f3638 = FX_Inv(data_020dd38c);
 s32 data_020dd388 = 0x3c;
 s32 data_020dd38c = 0x3bd38;
 
@@ -65,4 +71,4 @@ void Unk_020437a0::func_020437a0(u32 a) {
     }
 }
 
-#include <nitro/codereset.h>
+// No nitro/codereset.h: the file ends in ARM, as its __sinit (ARM) shows.

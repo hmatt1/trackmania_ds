@@ -1,4 +1,5 @@
-// Overlay 2, 0x0211fa40..0x02120bf4 (.text, ARM), 0x0212db20..0x0212db24 (.data: std::sort constant -4).
+// Overlay 2, 0x0211fa40..0x02120bf4 (.text, ARM), 0x0212db20..0x0212db24 (.data: std::sort constant -4), DTCM .bss
+// 0x027e0bb4 (data_027e0bb4).
 //
 // Unk_027e0bb4 (data_027e0bb4, 0x244 bytes): the players manager. Holds four player pointer vectors (all players,
 // two auxiliary/sorted lists, ghosts), the human player index (unk_34), the ghost index (unk_23C), and an 8x8
@@ -98,6 +99,13 @@ bool func_ov002_021204c8(Unk_027e0bb4_Elem* a, Unk_027e0bb4_Elem* b);
 }
 
 // ---- the unit ----
+
+// The one Unk_027e0bb4 (src/unk_02091efc.cpp makes and deletes it), in DTCM.
+// REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
+// 2026-12-10_dtcm_notes.md), not shown.
+#include <nitro/dtcm_begin.h>
+Unk_027e0bb4* data_027e0bb4;
+#include <nitro/dtcm_end.h>
 
 bool func_ov002_021204c8(Unk_027e0bb4_Elem* a, Unk_027e0bb4_Elem* b) {
     return a->unk_50 < b->unk_50;

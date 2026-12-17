@@ -1,4 +1,5 @@
-// 0x0205cc9c..0x0205d1ac (.text), 0x020de6c8..0x020de760 (.data): one translation unit, Thumb.
+// 0x0205cc9c..0x0205d1ac (.text), 0x020de6c8..0x020de760 (.data), 0x020f5730 (.bss, data_020f5730): one
+// translation unit, Thumb.
 //
 // The object behind data_020f362c, which the save tables (src/unk_02042600.h) read and write through: the backup
 // memory of the card. Unk_0204382c owns a device object made by func_0205cdd0 for one of five backup types
@@ -116,6 +117,9 @@ struct Unk_0204382c : Unk_020f362c {
     virtual u8 func_0204382c();  // src/unk_020437a0.cpp
     void func_0205cdd0(u32 type);
 };
+
+// Made on first use by NitroMain (src/unk_02003000.cpp).
+Unk_0204382c* data_020f5730;
 
 Unk_0204382c::Unk_0204382c() : unk_04(0), unk_08(0) {
     CARD_Init();

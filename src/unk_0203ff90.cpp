@@ -1,5 +1,5 @@
-// 0x0203ff90..0x020416bc (.text), 0x020dd228..0x020dd29c (.data), 0x020da114..0x020da12c (.rodata): one translation
-// unit. All of it is ARM code. Unk_020418d0 and its table Unk_02041ab0, which come next in the ROM, are two more
+// 0x0203ff90..0x020416bc (.text), 0x020dd228..0x020dd29c (.data), 0x020da114..0x020da12c (.rodata), 0x020f3618 (.bss,
+// data_020f3618): one translation unit. All of it is ARM code. Unk_020418d0 and its table Unk_02041ab0, which come next in the ROM, are two more
 // files (unk_020416bc.cpp, unk_02041998.cpp).
 //
 // Unk_020f3618 (data_020f3618, created by Unk_020f35e0::vf0) is the network game's state: the four players' last
@@ -25,6 +25,12 @@
 #include "unk_ov002_0212e5c0.h"
 
 #include <nitro/code32.h>
+
+// The network game's state, made by Unk_020f35e0::vf0 (src/unk_0203df5c.cpp).
+Unk_020f3618* data_020f3618;
+// REVISIT: an unused static (the link drops it) that keeps the file's .data/.rodata in the ROM's order with
+// data_020f3618 in the size sort's batch: any item of 1..6 bytes right after it does (a simulator of the sort).
+static int s_unused_order;
 
 // ---- what the unit uses from elsewhere (dsd's names) ----
 

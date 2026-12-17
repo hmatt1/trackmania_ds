@@ -64,15 +64,16 @@ pointer in its class's file (`// REVISIT:` there: read from the order, not shown
 | `.bss` `0x027e0b40..0x027e0ba4` | not decided: an object after `libnnsg3d`'s `sbc.o` and before `unk_020a7318.o` in the link (`unk_02088700` .. `unk_020a7228`, or an overlay object placed there) | `0b40` (4: the model source the 3D context's ITCM draw code sets; the light objects' ITCM code, `unk_02088b78.o`, reads its bytes), `0b44` and `0b74` (two `MtxFx43`, 0x30 each, the 3D context's ITCM draw code's): sizes 4, 0x30, 0x30, one object's size-sorted `.bss`. Not `unk_02071d9c.o`'s (before `libnnsg3d`). `unk_02088b78.o` is the only object in range that refers to any of them | no |
 | `.bss` `0x027e0ba4` | `unk_020a7318.o` | table above | yes |
 | `.bss` `0x027e0ba8` | `unk_020aa35c.o` | table above | yes |
-| `.bss` `0x027e0bac..0x027e0bbc` | four overlay 2 objects | table above | no: overlay 2 is not built from source |
+| `.bss` `0x027e0bac..0x027e0bbc` | `unk_ov002_0211d9b0.o` (`0bac`), `unk_ov002_0211e7ac.o` (`0bb0`), `unk_ov002_0211fa40.o` (`0bb4`, the players manager), `unk_ov002_02120bf4.o` (`0bb8`, the track scene manager) | table above | yes (`0bb4`, `0bb8`: 2026-12-16; in `0x02120bf4` the pointer defined after the surface-name stand-in, now one array of twelve, keeps the three 8-byte `.rodata` tables in order) |
 | `.bss` `0x027e0bbc..0x027e0bfc` | `unk_ov003_0210435c.o` (the language select) | `__sinit_ov003_02121970` (overlay 3's `.init`) constructs all eight; `func_ov003_0210469c` (its vf8) passes them as positions to `func_02090de8` | yes (2026-12-10): two arrays, the US region's three and the others' five (`docs/2026-12-10_object_ov003_0210435c_notes.md`) |
-| `.bss` `0x027e0bfc..0x027e0c04` | overlay 3 objects | table above | no |
-| `.bss` `0x027e0c04..0x027e0c20` | none: padding | `0x027e0c00` is a pointer; the template aligns the block's end to 32 (`0xc20` = 97 * 32), and `SDK_SECTION_ARENA_DTCM_START` is `0x027e0c20` | no |
+| `.bss` `0x027e0bfc..0x027e0c04` | `unk_ov003_02115570.o` (`0bfc`, the backgrounds' cross-fader), `unk_ov003_0211bc88.o` (`0c00`, the menu state) | table above | yes (2026-12-16) |
+| `.bss` `0x027e0c04..0x027e0c20` | none: padding | `0x027e0c00` is a pointer; the template aligns the block's end to 32 (`0xc20` = 97 * 32), and `SDK_SECTION_ARENA_DTCM_START` is `0x027e0c20` | yes: inside the range of `unk_ov003_0211bc88`'s placeholder (`0x027e0c00..0x027e0c20`); the template's `ALIGN(32)` makes it |
 
 ## For the next worker
 
-- Overlay 2 and 3 objects own `0x027e0bac..0x027e0c04`. When those overlays are built from source, their objects
-  need `.dtcm.bss` placeholders in `dsd-config/arm9/dtcm/delinks.txt` and `replace` lines, as the static module's.
+- `0x027e0bac..0x027e0c20` is linked from source (2026-12-16): each overlay object has a `.dtcm.bss` placeholder in
+  `dsd-config/arm9/dtcm/delinks.txt` and a `replace` line in `dsd-config/arm9/lcf_symbols.txt`, as the static
+  module's.
 - `0x027e089c..0x027e08a4` and `0x027e0b40..0x027e0ba4` stay gap objects until something shows their objects: a
   string, a recording of who writes them first, or the original layout of the light objects' and palette code.
 - Adding a data item to a unit reshuffles its equal-sized items (the size sort): in `unk_02046e5c.cpp`

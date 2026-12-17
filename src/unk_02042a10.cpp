@@ -1,4 +1,5 @@
-// 0x02042a10..0x020437a0 (.text), 0x020dd35c..0x020dd388 (.data): one translation unit, Thumb.
+// 0x02042a10..0x020437a0 (.text), 0x020dd35c..0x020dd388 (.data), 0x020f3634 (.bss, data_020f3634): one
+// translation unit, Thumb.
 //
 // Unk_02042aa4's constructor, destructor (and vtable) and 0x02042b70, which creates the 108 classes declared here
 // (src/unk_02042aa4.h; its other functions are in src/unk_0204288c.cpp, a file of its own: the compiler would inline
@@ -324,6 +325,9 @@ void Unk_02042aa4::func_02042b70() {
     func_020429fc(new Unk_ov003_02117dd8);
     func_020429fc(new Unk_ov003_0210af94);
 }
+
+// The one Unk_02042aa4, made by Unk_020f35e0::vf0 (src/unk_0203df5c.cpp).
+Unk_02042aa4* data_020f3634;
 
 Unk_02042aa4::Unk_02042aa4() : unk_1C(NULL), unk_20(NULL), unk_24(0), unk_28(0) {
     unk_04.resize(0x99);

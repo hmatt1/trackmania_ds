@@ -1,4 +1,5 @@
-// 0x02041e40..0x02042750 (.text), 0x020dd2e0..0x020dd310 (.data): one translation unit, Thumb with ARM regions.
+// 0x02041e40..0x02042750 (.text), 0x020dd2e0..0x020dd310 (.data), 0x020f361c (.bss, data_020f361c): one
+// translation unit, Thumb with ARM regions.
 //
 // The save tables' constructor and load (src/unk_02042600.h), with the writer's and the reader's functions. The
 // object's functions come in the reverse of their order here; the destructors of Unk_02042710 and Unk_02042720 are
@@ -9,6 +10,9 @@
 #include <string.h>
 
 #include "unk_02042600.h"
+
+// The save tables, made by Unk_020f35e0::vf0 (src/unk_0203df5c.cpp).
+Unk_02042600* data_020f361c;
 
 Unk_02042600::Unk_02042600() : unk_01(0), unk_02(0) {
     for (int i = 0; i < 3; i++) {

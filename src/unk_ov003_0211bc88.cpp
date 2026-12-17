@@ -1,4 +1,5 @@
-// Overlay 3, 0x0211bc88..0x0211bd7c (.text): one translation unit, ARM code. No data of its own.
+// Overlay 3, 0x0211bc88..0x0211bd7c (.text), DTCM .bss 0x027e0c00 (data_027e0c00; the block's ALIGN(32) pads it
+// to 0x027e0c20): one translation unit, ARM code.
 //
 // The menu state Unk_027e0c00 (0x44 bytes, in DTCM: data_027e0c00, which the main module's 0x02092e38 creates): what
 // the front end's screens remember between them (the challenge mode at 0x00, the environment at 0x0c, the difficulty
@@ -30,6 +31,13 @@ struct Unk_027e0c00 {
 
     Unk_027e0c00();
 };
+
+// The one Unk_027e0c00 (the main module's src/unk_02092e38.cpp makes it), in DTCM.
+// REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
+// 2026-12-10_dtcm_notes.md), not shown.
+#include <nitro/dtcm_begin.h>
+Unk_027e0c00* data_027e0c00;
+#include <nitro/dtcm_end.h>
 
 Unk_027e0c00::Unk_027e0c00() {
     unk_00 = 0;

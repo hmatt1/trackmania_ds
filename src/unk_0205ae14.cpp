@@ -1,4 +1,5 @@
-// 0x0205ae14..0x0205be40 (.text), 0x020de4f0..0x020de574 (.data): one translation unit, Thumb.
+// 0x0205ae14..0x0205be40 (.text), 0x020de4f0..0x020de574 (.data), 0x020f5728 (.bss, data_020f5728): one
+// translation unit, Thumb.
 //
 // Unk_020f5728 (data_020f5728, src/unk_020f5728.h): its constructor, emptying it, and adding entries to its four
 // lists. The object's functions come in the reverse of their order here; the copies of the inline functions come
@@ -9,6 +10,9 @@
 #include <vector>
 
 #include "unk_020f5728.h"
+
+// Made on first use by Unk_020f35e0 and the graphics manager.
+Unk_020f5728* data_020f5728;
 
 Unk_020f5728::Unk_020f5728() { func_0205b1e0(); }
 

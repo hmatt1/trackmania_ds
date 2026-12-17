@@ -1,4 +1,5 @@
-// 0x02088700..0x02088894 (.text), 0x020e0f20..0x020e0f80 (.data): one translation unit, Thumb.
+// 0x02088700..0x02088894 (.text), 0x020e0f20..0x020e0f80 (.data), 0x020ff964 (.bss, data_020ff964): one
+// translation unit, Thumb.
 //
 // Unk_020f35e8 (data_020f35e8, which NitroMain creates with new): it reads the file "raw:buildname.bin" into a
 // string of its own (vf2 gives it), or keeps "BUILDNAME INVALID" when the file cannot be opened. Its two bases:
@@ -39,6 +40,9 @@ struct Unk_020f35e8 : Unk_020e0f38 {
     virtual ~Unk_020f35e8();
     virtual char* vf2();
 };
+
+// The one Unk_020f35e8, made by NitroMain (src/unk_02003000.cpp).
+Unk_020f35e8* data_020ff964;
 
 char* data_020e0f20 = "BUILDNAME INVALID";
 

@@ -1,4 +1,5 @@
-// 0x02074d0c..0x02075508 (.text), 0x020e03b8..0x020e04bc (.data): one translation unit, Thumb.
+// 0x02074d0c..0x02075508 (.text), 0x020e03b8..0x020e04bc (.data), 0x020fbf90 (.bss, data_020fbf90): one
+// translation unit, Thumb.
 //
 // Unk_020e03b8: objects kept by name (a std::map from names to objects it owns, deleted when replaced, removed or
 // when it goes); only overlay 2 uses it. The object's functions come in the reverse of their order here, then the
@@ -44,6 +45,9 @@ void func_02074d0c_standin() {
     v.at(0);
     v.reserve(1);
 }
+
+// The one Unk_020e03b8, made on first use and deleted by overlay 2 (src/unk_ov002_0211e7ac.cpp).
+Unk_020e03b8* data_020fbf90;
 
 Unk_020e03b8::Unk_020e03b8() : unk_10(0), unk_14(unk_04.end()) {}
 

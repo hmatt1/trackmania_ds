@@ -1,4 +1,5 @@
-// Overlay 3, 0x02115570..0x02115fec (.text, ARM), 0x02124dd8..0x02124de8 (.data: the vtable).
+// Overlay 3, 0x02115570..0x02115fec (.text, ARM), 0x02124dd8..0x02124de8 (.data: the vtable), DTCM .bss 0x027e0bfc
+// (data_027e0bfc).
 //
 // The backgrounds' cross-fader: Unk_027e0bfc (data_027e0bfc, made by src/unk_02092e38.cpp), two parts (the main and
 // the sub screen's backgrounds), each with the shown background (an Unk_02047bfc on layer 0), the one fading in, the
@@ -54,6 +55,13 @@ void func_ov003_021159f8(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg);
 void func_ov003_02115b94(Unk_027e0bfc* o, Unk_027e0bfc_Bg* bg, const Unk_02047bfc::H& key, int layer);
 #pragma auto_inline reset
 }
+
+// The one Unk_027e0bfc (src/unk_02092e38.cpp makes and deletes it), in DTCM.
+// REVISIT: that this object defines it is read from the DTCM order and the constructor's place (docs/
+// 2026-12-10_dtcm_notes.md), not shown.
+#include <nitro/dtcm_begin.h>
+Unk_027e0bfc* data_027e0bfc;
+#include <nitro/dtcm_end.h>
 
 // The functions come out in the reverse of their order here (the constructor's and destructor's copies last).
 
