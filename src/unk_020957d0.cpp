@@ -29,6 +29,8 @@ struct Unk_020957d4_Rec {
 // EVIDENCE: state 3, which BootState (state 0) switches to: entered from the mode switch (0x23) it starts the
 //   save screen with job 0, load (saveScreenStart(3, 0, 1, 3)); back from it (0x55) it turns the menu music on
 //   and goes to the splash screens (state 2), or switches mode when the language changed. Was Unk_02095884.
+//   Workbench sessions recorded from boot (20261121-080229, 083029, 091809, 205434): entered twice each run, first
+//   after BootState (saveScreenStart, f73), then back from the save screen (setNextState, f124).
 struct LoadSaveState : GameState {
     LoadSaveState();
     virtual ~LoadSaveState();

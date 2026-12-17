@@ -112,6 +112,10 @@ struct MenuItemLayout {
 //   "hud/screen/pausebottomscreen", "hud/screen/hud_palette8bit"), topScreenCells/bottomScreenCells vf23/vf24 (the
 //   cell files enter loads for screens 1/0: "FE/Cell/FrontEnd", "Editor/cell/EditorTop"), updateScreen vf25,
 //   makeMenus vf26 (load/enter: fills the two new menus), freeMenus vf27 (unload/leave). Was Unk_020bb914.
+//   Workbench session 20261123-000950 (race, pause/result screens): updateScreen ran 164 frames and called
+//   getTitleMenu and getItemMenu on each, and the base onButton on 163 of them: onButton gets every result that is
+//   not an item or 1000/1001/1006/1007, the "nothing happened" one included, so it runs most frames. onItemsMade ran
+//   from makeMenus (twice). onConfirmNoItem, topScreenCells and bottomScreenCells never ran in the sessions.
 // NOTE: vf12, vf13: nothing in the base or the derived classes calls or overrides them.
 struct MenuScreen : GameState {
     u32 selected;  // the item the pad is on (0x020b8b6c). EVIDENCE: selected (updateScreen). Was unk_10.

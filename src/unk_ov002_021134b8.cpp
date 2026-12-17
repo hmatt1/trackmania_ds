@@ -879,6 +879,8 @@ void raceTrackSetFollowedPlayer(RaceTrack* p, s32 a) {
 // NOTE: what unk_24A8 is, and so why this differs from raceTrackRestart, is not known.
 // EVIDENCE: what it does: unk_24A8 set, raceTrackResetToStart, raceHudRestart; the result, pause and replay code
 //   calls it. Was func_ov002_02115bac.
+//   Workbench session 20261123-000950: called by GhostSelectScreen::leave (f2815, before the race) and
+//   RaceResultScreen::startReplay (f6128); each time it ran raceTrackResetToStart and raceHudRestart.
 void raceTrackResetWithHud(RaceTrack* p) {
     p->unk_24A8 = 1;
     raceTrackResetToStart(p);

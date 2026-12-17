@@ -52,6 +52,9 @@ struct Speedometer {
 //   RaceHud::setLaps gives it raceTrack->lapCount (setLapCount), update computes the lap as lapCount + 1 minus
 //   raceTrack's state->lapsLeft, at most lapCount.
 //   Was Unk_020b1de4.
+//   Workbench session 20261123-000950: update ran from raceHudUpdate every race frame (3279) but redrew the lap
+//   digits only at f2718 and f2821 (after raceHudReset's reset); the first finish-line pass (RaceState::onFinishLine,
+//   f6010) ended the race (raceHudOnFinish), so lapsLeft went 1 -> 0 and the lap shown never changed: a one-lap race.
 struct LapCounter {
     typedef Visual2dSprite::H H;
 

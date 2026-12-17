@@ -32,6 +32,9 @@ struct ParticleEntry {
 //   of pairs of a particle simulation (a ParticleSystem-shaped object: particles at 4, their physics at 0x14) and
 //   the layer element drawing it; particleManagerUpdate runs each one every frame. NOTE: nothing in the linked code
 //   adds a pair (0x02123238.., not decompiled, may). Was Unk_ov002_0212e670.
+//   Workbench sessions 20261123-000950, 20261210-141258/141300: made by InGameMode::enter (f2533, f5039);
+//   particleManagerUpdate ran from updateRace every race frame (3444) and never called a simulation's update: the
+//   list stayed empty in the recordings.
 struct ParticleManager {
     std::vector<ParticleEntry> entries;  // EVIDENCE: the pairs (reserve(2)); each frame particleManagerUpdate walks them. Was unk_04.
 

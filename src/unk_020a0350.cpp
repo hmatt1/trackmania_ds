@@ -42,12 +42,17 @@ s32 getWheelSurface(CarPhysics* p, int i) {
 // 0x020a0408 (called from overlay 2).
 // EVIDENCE: sets CarPhysics::active (VehicleConfig::updateCars steps the car only while it is set);
 //   LocalPlayer::setActive passes its flag on to it. Was func_020a0408.
+//   Workbench session 20261123-000950: called only by LocalPlayer::setActive (GhostSelectScreen::enter f2719,
+//   RaceResultScreen::startReplay f6128); at f6128 its write turned CarPhysics::active 1 -> 0, and the 67 later
+//   updateCars calls (f6131..6197, the replay) did not step the car (3444 updateCars, 3377 CarPhysics::update).
 void setCarActive(CarPhysics* p, u8 v) {
     p->active = v;
 }
 
 // 0x020a03fc (called from overlay 2).
 // EVIDENCE: clears onSpeedTrap (surface 8, SURFACE_SpeedTrap). Was func_020a03fc.
+//   Workbench session 20261123-000950: called only by localPlayerPassCheckpoint, at each checkpoint passed (f5560,
+//   f5781).
 void clearSpeedTrap(CarPhysics* p) {
     p->onSpeedTrap = 0;
 }

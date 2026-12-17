@@ -12,6 +12,9 @@
 
 // EVIDENCE: state 0, the first of the table: enter fades to white; then it sets textTable's default language and
 //   does switchMode(0, 3, 1) (LoadSaveState). Was Unk_02042858.
+//   Workbench sessions recorded from boot (20261121-080229 and four more): enter and update ran once each, the first
+//   states to run (f65); update called textTableDefaultLanguage, textTableSetLanguage and switchMode, and
+//   LoadSaveState::enter followed (f73).
 struct BootState : GameState {
     BootState();
     virtual ~BootState();

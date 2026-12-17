@@ -79,6 +79,9 @@ struct Player {
     // EVIDENCE: stores active (update follows the car only while set; the local player's start needs it) and shows
     //   or hides the car (playerCarSetVisible); GhostSelectScreen activates the local player and the chosen ghosts,
     //   RaceResultScreen's replays the replayed ghost and not the local player. Was vf4.
+    //   Workbench session 20261123-000950: reached through LocalPlayer::setActive (GhostSelectScreen::enter f2719,
+    //   RaceResultScreen::startReplay f6128, where its write turned the local player's active 1 -> 0) and
+    //   GhostPlayer::setActive (9 calls, f2719..6128); sessions 20261210-141258/141300: TrackEditor::enter (f5135).
     // a byte: the overlay passes it on without masking it
     virtual void setActive(u8 a);
     virtual void start();

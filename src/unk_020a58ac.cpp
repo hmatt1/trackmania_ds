@@ -314,6 +314,8 @@ void CarPhysics::update() {
 // velocityX; then frontWheelAngle, rearWheelAngle, powerSlide and speedFraction.
 // EVIDENCE: the gearbox's driveForce times torqueScale pushes velocity along the forward row projected on the ground
 //   (wheels' contact normals); also the wheels' turn and powerSlide (powerSlideIncrement/Decrement). Was func_020a5024.
+//   Workbench sessions 20261123-000950, 20261210-141258/141300: called only by CarPhysics::update (3819 times); the
+//   projection (VEC_Normalize, dot, subVec, scaleVec) ran on 3374 of them (the steps with a wheel touching).
 void CarPhysics::applyDriveForce() {
     FxVec3 n(0, 0, 0);
     int count = 0;
@@ -746,6 +748,8 @@ void CarPhysics::applySuspension() {
 // EVIDENCE: steering follows steerInput at steerRate or as a spring (useSpringSteering, steerSpring, steerFriction);
 //   forwardSpeed and sideSpeed from velocity; throttle, brake and the surface flags give the drive passed to
 //   Gearbox::update. Was func_020a32a4.
+//   Workbench sessions 20261123-000950, 20261210-141258/141300: called only by CarPhysics::update (3819 times, every
+//   car step of the races), and calls Gearbox::update exactly once each time.
 void CarPhysics::updateSteeringAndThrottle() {
     if (!useSpringSteering) {
         if (steerInput > steering) {
@@ -1501,6 +1505,9 @@ void CarPhysics::collideCorner(int i, const FxVec3& p) {
 // EVIDENCE: the SurfaceType most wheels are on picks the surface's SurfaceParams (VehicleConfig::getSurfaceParams) that
 //   scale carSurfaceParams into surfaceParams; Rumble, SpeedBoost, SpeedTrap and loop surfaces under any wheel set the
 //   rumble and the flags. Was func_020a074c.
+//   Workbench session 20261123-000950: the SURFACE_SPEED_BOOST branch ran 4 times (f4259..5229; its playSound is the
+//   function's only AudioManager::playSound call); carRumbleOnBrake 23 times. The speed trap and loop flags leave no
+//   call to see; clearSpeedTrap ran at both checkpoints (localPlayerPassCheckpoint, f5560, f5781).
 void CarPhysics::updateSurface() {
     s32 best = -1;
     u8 f4 = 0;
@@ -1591,6 +1598,8 @@ void CarPhysics::updateSurface() {
 // velocityX while it still points the way it did at the start (airStartVelocity).
 // EVIDENCE: after 8 frames in the air the pad's Left/Right spin the car (airTurnFactor, airTurnDecay), B/Down brake
 //   (airBrakeFactor) and no A drags (airDragFactor). Was func_020a0444.
+//   Workbench session 20261123-000950: called every car step (3695), it read the pad (PadTouchInput::isHeld, held
+//   not pressed) on only 1410 calls, from f3614 on (only steps with framesInAir > 8 read it).
 void CarPhysics::applyAirControl() {
     if (framesInAir > 8) {
         Input* pad = inputDevice;

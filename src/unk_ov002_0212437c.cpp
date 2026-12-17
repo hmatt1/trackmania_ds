@@ -736,6 +736,8 @@ extern "C" BOOL editorGridIsOccupied(EditorGrid* self, VecFx32* pos) {
 
 // EVIDENCE: cost as 0..10 of its limit 260 (rounded); editorUiUpdateMeter takes the highest of this, the env
 //   cost level and the piece count's. Was func_ov002_021252d8.
+//   Workbench sessions 20261210-141258/141300: with editorGridEnvCostLevel, called only by editorUiUpdateMeter, once
+//   for each of the 11 pieces editorGridAddPiece put in the grid when the editor opened a track (f5175..5176).
 extern "C" s32 editorGridCostLevel(EditorGrid* self) {
     fx32 cur = (fx32)(self->cost * FX32_ONE + 0.5);
     fx32 ratio = FX_Div(cur, 260 * FX32_ONE);
@@ -750,6 +752,7 @@ extern "C" s32 editorGridCostLevel(EditorGrid* self) {
 
 // EVIDENCE: envCost as 0..10 of envCostLimits[environment] (rounded); editorUiUpdateMeter. Was
 //   func_ov002_02125208.
+//   Workbench sessions 20261210-141258/141300: see editorGridCostLevel (same caller, same 11 calls).
 extern "C" s32 editorGridEnvCostLevel(EditorGrid* self) {
     fx32 maxCost = (fx32)(envCostLimits[raceSetup->environment] * FX32_ONE + 0.5);
     fx32 cur = (fx32)(self->envCost * FX32_ONE + 0.5);

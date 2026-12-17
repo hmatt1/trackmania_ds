@@ -40,6 +40,8 @@ extern Unk_0209f470_027e0bb8* trackScene;
 // EVIDENCE: TrackScene's load (trackSceneLoad, src/unk_ov002_02120bf4.cpp) makes it with "misc/<ground>/<ground>"
 //   (raceSetupGetGroundName) as the system of its groundParticles element. NOTE: it has no particles of its own (it
 //   draws 5 by 5 quads, see above); what the quads look like in game was not checked. Was Unk_0209f5b8.
+//   Workbench sessions 20261123-000950, 20261210-141258/141300: made once by trackSceneLoad (f2563, f5065); its
+//   hasCustomDraw, update and draw ran from drawVisualParticles every drawn frame of the race and the editor.
 struct GroundParticles : ParticleSystem {
     Unk_0209f5b8_Col unk_14;
 

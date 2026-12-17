@@ -45,6 +45,9 @@ s32 menuStateGetMainMenuItem(MenuState* o);
 // EVIDENCE: StartRaceState: state 0x5b, where the menus' "QuickRaceButton", the challenge lists, the time of day
 //   menu and the multiplayer setups lead: enter starts the race the menu state describes (single player, network or
 //   mode 6) and goes on. Was Unk_ov003_02112d48.
+//   Workbench sessions 20261123-000950, 20261210-141258/141300: entered once just before each race or editor load
+//   (f2516, f5024); it read the menu state (menuStateGetMainMenuItem/Track/Difficulty/Environment, RaceMode or
+//   TimeOfDay), called raceSetupSetRace and switchMode, and the front end was torn down and overlay 2 loaded next.
 struct StartRaceState : GameState {
     StartRaceState();
     // REVISIT: inline for the copies' place and mode (ARM, at the start of the object).

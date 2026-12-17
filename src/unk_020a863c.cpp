@@ -308,6 +308,8 @@ const CarParams* VehicleConfig::getCarParams(const Unk_020069b8& name) {
 
 // EVIDENCE: news the per-vehicle object (src/unk_020a58ac.h) for an id, keeps it in cars; called by overlay 2's
 //   driving player (src/unk_ov002_02111758.cpp). Was func_020a876c.
+//   Workbench sessions 20261123-000950, 20261210-141258/141300: called once per race load, from LocalPlayer::load
+//   (f2610, f5112), and calls CarPhysics's constructor.
 CarPhysics* VehicleConfig::createCar(const Unk_020069b8& id) {
     cars.push_back(new CarPhysics(id));
     return cars.back();
@@ -329,6 +331,8 @@ void VehicleConfig::getWheels(const Unk_020069b8& name, FxVec3* front, FxVec3* r
 #include <nitro/code32.h>
 // EVIDENCE: calls each car's func_020a5320 (its once-a-frame step, src/unk_020a58ac.h); called once per race frame
 //   from updateRace (src/unk_01fffa74.cpp). Was func_020a869c.
+//   Workbench session 20261123-000950: called only from updateRace, 3444 times over frames 2717..6197 of a race
+//   (once a frame), calling CarPhysics::update.
 void VehicleConfig::updateCars() {
     for (std::vector<CarPhysics*>::iterator it = cars.begin(); it != cars.end(); ++it) {
         if ((*it)->active != 0 && unk_2A8 == 0) {

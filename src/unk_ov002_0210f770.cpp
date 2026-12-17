@@ -86,6 +86,9 @@ struct CollisionVertex {
 // EVIDENCE: an interface of lists of placed objects that move together: startGroup marks the objects added from
 //   then on, moveGroup moves those by a matrix, sort orders them (TriggerList, its one implementation, does that
 //   for its triggers). TrackObjectSetup's list holds them. Was Unk_027e0bb0_Elem.
+//   Workbench sessions 20261123-000950, 20261210-141258/141300: TriggerList's constructor added itself to
+//   TrackObjectSetup's list (addElement, once per race or editor load); none of the three slots (TriggerList's
+//   startGroup, sort, moveGroup) ran in any session, the editor ones included.
 struct MovableObjectList {
     virtual void startGroup() = 0;
     virtual void sort() = 0;

@@ -40,6 +40,9 @@ void saveScreenStart(int a, int b, int c, int d);
 // EVIDENCE: FrontEndEntryState: state 1 (GameState(1, 1)), where the splashes go after the last: applies the
 //   language chosen and goes on to the profile select (0x90) or the language select (7); entered from 0x23 or 0x91
 //   it goes to the main menu (5). Was Unk_ov003_0211bc68.
+//   Workbench sessions: entered after the splashes (20261121-083029 f68928, 20261121-091809 f73782: the language
+//   calls, then setNextState) and after ProfileSlotMenuScreen::onItemChosen's setNextState (20261123-000950 f2212:
+//   the 0x91 branch, removeBackgrounds twice, then saveScreenStart).
 struct FrontEndEntryState : GameState {
     u8 unk_0E;  // entered from 0x91
 

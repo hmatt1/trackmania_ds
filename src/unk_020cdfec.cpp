@@ -63,6 +63,9 @@ struct SplitTimeDisplay {
     void setAhead();            // EVIDENCE: frames 0.., 10, 12; raceHudShowSplit* use it when the time is not
                                 //   behind the ghost's (difference <= 0). Was func_020ce2ac.
     void setBehind();           // EVIDENCE: frames 13.., 23, 24; used when the difference is > 0. Was func_020ce270.
+                                //   Workbench session 20261123-000950: ran from raceHudShowSplitGhost at both
+                                //   checkpoints and the finish (f5560, f5781, f6010) of a race against a ghost;
+                                //   setAhead never ran in the sessions.
     void setTime(fx32 t);       // EVIDENCE: sets timeValue and redraws. Was func_020ce248.
     void redraw();              // EVIDENCE: sets the nine sprites' frames from timeValue. Was func_020cdfec.
 };

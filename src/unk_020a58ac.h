@@ -175,7 +175,10 @@ struct CarWheel {
     void reset();
     void spin(fx32 speed);
     // EVIDENCE: physicsPos (the wheel's place for the ray and the force) through the car's matrix m: castWheelRay's start
-    //   point, applySuspension's lever arm; the counterpart of getVisualPosition. Was func_01fff308.
+    //   point; the counterpart of getVisualPosition. (applySuspension reads physicsPos itself, not through this.)
+    //   Was func_01fff308.
+    //   Workbench sessions 20261123-000950, 20261210-141258/141300: its only caller is castWheelRay, 4 calls per car
+    //   step (15276 = 4 x 3819 CarPhysics::update).
     FxVec3 getPhysicsPosition(const RowMtx43& m);
     s32 getVisualCompression();  // compression kept between visualTravelMin and visualTravelMax
     FxVec3 getVisualPosition(const RowMtx43& m);

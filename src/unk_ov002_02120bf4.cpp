@@ -308,9 +308,11 @@ TrackScene::TrackScene()
 TrackScene::~TrackScene() {
 }
 
-// EVIDENCE: surfaces[idx] (the last for an index past the end, then the first if negative, else 0); PlayerCarView's
-//   load (src/unk_ov002_0210bdfc.cpp) starts its wheels' surface with trackSceneGetSurface(trackScene, -1), the
+// EVIDENCE: surfaces[idx] (the last for an index past the end, then the first if negative, else 0); PlayerCar's
+//   constructor (src/unk_ov002_0210bdfc.cpp) starts its wheels' surface with trackSceneGetSurface(trackScene, -1), the
 //   slot setWheel fills with CarPhysics's wheel surface. Was func_ov002_02122b50.
+//   Workbench sessions 20261123-000950, 20261210-141258/141300: its only caller was PlayerCar::PlayerCar, once per
+//   car made (7 calls, f2605..5107).
 extern "C" s32 trackSceneGetSurface(TrackScene* self, u32 idx) {
     u32 sz = self->surfaces.size();
     if (sz == 0) {

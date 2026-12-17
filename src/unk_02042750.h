@@ -13,6 +13,9 @@
 //   whose mask matches when the front end (flag 1, 0x02093408) or a race (flag 2, 0x02092da0) is set up / torn down;
 //   enter (vf3) gets the state left, leave (vf5) the state entered, update (vf4) the frames elapsed.
 //   Was Unk_02042750.
+//   Workbench sessions (all with a mode switch): load ran from StateMachine::loadAll (and the MenuScreen/FrontEndScreen
+//   overrides that chain to it) when the front end or a race was set up (f70, f2695, f5116); unload ran from
+//   StateMachine::unloadAll / FrontEndScreen::unload only when the front end was torn down for a race (f2519, f5025).
 struct GameState {
     GameState(u32 a, s32 b) : index(a), mask(b), loaded(0), unk_0D(0) {}
     virtual ~GameState() {}

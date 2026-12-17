@@ -52,6 +52,9 @@ void drawMedalCounts(FrontEndScreen* p, Unk_Ptr<Menu> b, u32 x, u32 y, u32 z, Un
 // EVIDENCE: ProfileSlotMenuScreen: screen 0x91, the profile select's item for a profile in use: top
 //   "FrontEnd/Screen/ProfileTopBG", the profile's name, coins ("[%uc]") and medals, items "ProfilePlayButton" (5),
 //   "ProfileBackupButton" (0x90), "ProfileEraseButton" (0xd). Was Unk_ov003_0211e66c.
+//   Workbench session 20261123-000950: ProfileSelectScreen::leave called setSlot (f1915); entered twice (f2001, f2126)
+//   its makeMenus read ProfileProgress::getMedalCount and getCoppers and drew drawMedalCounts; onItemChosen (f2211)
+//   called setNextState, and FrontEndEntryState (state 1) was entered from 0x91 the next frame.
 struct ProfileSlotMenuScreen : FrontEndMenuScreen {
     u8 slot;  // EVIDENCE: the profile shown: setSlot from the profile select's choice; play makes it current, backup copies it, erase deletes it. Was unk_E8.
 
