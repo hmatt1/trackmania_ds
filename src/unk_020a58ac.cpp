@@ -64,12 +64,12 @@ static inline int func_020a25a8_radToIdx(fx32 rad) {
     return rad * 0xffff / 0x6488;
 }
 
-// The vehicles' settings (src/unk_020a863c.cpp); only func_020a87f4 is called here.
-struct Unk_020ffca8 {
-    BOOL func_020a863c(int i, Unk_020ffca8_Surface* out);
-    const Unk_020ffca8_Car* func_020a87f4(const Unk_020069b8& name);
+// The vehicles' settings (src/unk_020a863c.cpp); only getCarParams is called here.
+struct VehicleConfig {
+    BOOL getSurfaceParams(int i, SurfaceParams* out);
+    const CarParams* getCarParams(const Unk_020069b8& name);
 };
-extern Unk_020ffca8* data_020ffca8;
+extern VehicleConfig* vehicleConfig;
 
 // The Rumble Pak's requests (src/unk_020a759c.cpp), made on first use.
 struct Unk_020a79ac {
@@ -951,7 +951,7 @@ void Unk_020a58ac::func_020a25a8() {
     unk_304->unk_290 = unk_250;
 }
 
-// 0x020a2238, OK (the constructor's step, 0x020a2e18): the vehicle's numbers (Unk_020ffca8_Car) copied in; overlay 2's
+// 0x020a2238, OK (the constructor's step, 0x020a2e18): the vehicle's numbers (CarParams) copied in; overlay 2's
 // object made or given them; the left wheels' and corners' x negated for the right side.
 void Unk_020a58ac::func_020a2238(const Unk_020069b8& id) {
     if (unk_3FA) {
@@ -964,7 +964,7 @@ void Unk_020a58ac::func_020a2238(const Unk_020069b8& id) {
     unk_0CC = -0x199;
     unk_0D0 = 0x19a;
     unk_058 = FX32_HALF;
-    const Unk_020ffca8_Car* c = data_020ffca8->func_020a87f4(id);
+    const CarParams* c = vehicleConfig->getCarParams(id);
     unk_030 = c->frontRadius;
     unk_034 = c->rearRadius;
     unk_040 = c->steerEffectSpeedFraction1;
@@ -1479,8 +1479,8 @@ void Unk_020a58ac::func_020a074c() {
     } else {
         func_020a76c8(r);
     }
-    Unk_020ffca8_Surface surf;
-    if (data_020ffca8->func_020a863c(best, &surf)) {
+    SurfaceParams surf;
+    if (vehicleConfig->getSurfaceParams(best, &surf)) {
         unk_018.unk_00 = FX_Mul(unk_000.unk_00, surf.sideFriction);
         unk_018.unk_04 = FX_Mul(unk_000.unk_04, surf.steerWhenFast);
         unk_018.unk_08 = FX_Mul(unk_000.unk_08, surf.steerWhenSlow);

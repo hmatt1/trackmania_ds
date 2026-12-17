@@ -63,9 +63,9 @@ struct Unk_020a58ac_308 {
     fx32 unk_70;  // fallingRpmFriction
     fx32 unk_74;  // gearUpShiftDelay
 
-    Unk_020a58ac_308(const Unk_020ffca8_Car* car);
+    Unk_020a58ac_308(const CarParams* car);
     ~Unk_020a58ac_308();
-    void func_02112eac(const Unk_020ffca8_Car* car);
+    void func_02112eac(const CarParams* car);
     s32 func_0211265c();
     void func_021127e0(fx32 a, fx32 b, fx32 c);
     void func_02112b08();
@@ -77,7 +77,7 @@ u8 data_ov002_0212e594;
 s32 func_ov002_021125a8(Unk_020a58ac_308* p, s32 v);
 fx32 func_ov002_02112690(Unk_020a58ac_308* p, fx32 rpm);
 void func_ov002_021127c0(Unk_020a58ac_308* p, s32 gear);
-void func_ov002_02112b40(Unk_020a58ac_308* p, const Unk_020ffca8_Car* car);
+void func_ov002_02112b40(Unk_020a58ac_308* p, const CarParams* car);
 }
 
 static inline fx32 Unk_020a58ac_308_div(fx32 a, fx32 b) {
@@ -87,7 +87,7 @@ static inline fx32 Unk_020a58ac_308_div(fx32 a, fx32 b) {
     return FX_Div(a, b);
 }
 
-Unk_020a58ac_308::Unk_020a58ac_308(const Unk_020ffca8_Car* car)
+Unk_020a58ac_308::Unk_020a58ac_308(const CarParams* car)
     : unk_00(car->torqueEngineBraking), unk_04(car->rpmMin), unk_08(car->rpmMax), unk_0C(car->rpmFullEngineBraking),
       unk_10(1), unk_14(car->rpmAutoUpshift), unk_34(1), unk_38(0), unk_3C(0), unk_40(0), unk_44(0), unk_48(0),
       unk_4C(0), unk_50(0), unk_54(0), unk_58(car->rearRadius), unk_5C(0), unk_6C(0),
@@ -97,7 +97,7 @@ Unk_020a58ac_308::Unk_020a58ac_308(const Unk_020ffca8_Car* car)
 
 Unk_020a58ac_308::~Unk_020a58ac_308() {}
 
-void Unk_020a58ac_308::func_02112eac(const Unk_020ffca8_Car* car) {
+void Unk_020a58ac_308::func_02112eac(const CarParams* car) {
     unk_00 = car->torqueEngineBraking;
     unk_04 = car->rpmMin;
     unk_08 = car->rpmMax;
@@ -125,7 +125,7 @@ static inline void Unk_020a58ac_308_setGear(Unk_020a58ac_308_Gear* g, int i, fx3
     }
 }
 
-void func_ov002_02112b40(Unk_020a58ac_308* p, const Unk_020ffca8_Car* car) {
+void func_ov002_02112b40(Unk_020a58ac_308* p, const CarParams* car) {
     p->unk_18.resize(car->numGears);
     fx32 prev = 0;
     int i;

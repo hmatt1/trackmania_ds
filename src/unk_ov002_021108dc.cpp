@@ -41,9 +41,9 @@ static inline Unk_020738a0_Vec operator*(const Unk_020738a0_Vec& a, fx32 k) {
 
 #include "unk_020ffca8_car.h"
 
-// The vehicles' settings (src/unk_020a863c.cpp); only func_020a87f4 is called here.
-struct Unk_020ffca8 {
-    const Unk_020ffca8_Car* func_020a87f4(const Unk_020069b8& name);
+// The vehicles' settings (src/unk_020a863c.cpp); only getCarParams is called here.
+struct VehicleConfig {
+    const CarParams* getCarParams(const Unk_020069b8& name);
 };
 
 // The cars (src/unk_020aa35c.cpp).
@@ -69,7 +69,7 @@ struct Unk_ov002_0212e518;
 extern "C" {
 extern Unk_027e0ba8* data_027e0ba8;
 extern Unk_027e0bb8* data_027e0bb8;
-extern Unk_020ffca8* data_020ffca8;
+extern VehicleConfig* vehicleConfig;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern Unk_ov002_0212e518* data_ov002_0212e518;
 extern s32 data_020dd38c;
@@ -117,7 +117,7 @@ void Unk_ov002_02110e00::func_ov002_02110d34(const char* name) {
 
 void Unk_ov002_02110e00::vf2() {
     unk_4C = data_027e0ba8->func_020aa4fc((int)this, (int)&unk_04, unk_08);
-    const Unk_020ffca8_Car* c = data_020ffca8->func_020a87f4(unk_04);
+    const CarParams* c = vehicleConfig->getCarParams(unk_04);
     s32 top = c->numGears - 1;
     unk_B0 = c->gearSpeed[top];
     MI_CpuCopyFast(&data_027e0bb8->unk_C4, &unk_64, sizeof(MtxFx43));

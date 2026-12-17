@@ -53,13 +53,13 @@ struct Unk_020cf6a8 : Unk_02077374_Sys {
     void func_020cf49c(VecFx32* pos);
 };
 
-struct Unk_020ffca8_Car;
-struct Unk_020ffca8 {
-    const Unk_020ffca8_Car* func_020a87f4(const Unk_020069b8& name);
+struct CarParams;
+struct VehicleConfig {
+    const CarParams* getCarParams(const Unk_020069b8& name);
 };
 
 // The vehicle's numbers (src/unk_020ffca8_car.h); only what this unit reads.
-struct Unk_020ffca8_Car {
+struct CarParams {
     fx32 frontRadius;
     fx32 rearRadius;
     u8 unk_08[0x5c - 0x08];
@@ -105,7 +105,7 @@ struct Unk_ov002_0210bddc_Save {
 };
 
 extern "C" {
-extern Unk_020ffca8* data_020ffca8;
+extern VehicleConfig* vehicleConfig;
 extern Unk_027e0bb4* data_027e0bb4;
 extern Unk_027e0bb8* data_027e0bb8;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
@@ -499,7 +499,7 @@ Unk_0210d6a4::Unk_0210d6a4(int player, int name, int variant)
     matOf(unk_0C)->unk_1C.func_020443bc(buf);
     layer->func_02057ba4(unk_0C);
 
-    const Unk_020ffca8_Car* c = data_020ffca8->func_020a87f4(carName);
+    const CarParams* c = vehicleConfig->getCarParams(carName);
     fx32 ratio = safeDiv(c->rearRadius, c->frontRadius);  // REVISIT: unused
     unk_29C = c->frontWheel[0];
     unk_2A0 = c->frontWheel[1];

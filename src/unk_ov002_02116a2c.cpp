@@ -96,14 +96,14 @@ struct Unk_ov002_02119484_VehicleData {
     fx32 gearTime[6];
 };
 
-struct Unk_020ffca8 {
-    const Unk_ov002_02119484_VehicleData* func_020a87f4(const Unk_020069b8& name);
+struct VehicleConfig {
+    const Unk_ov002_02119484_VehicleData* getCarParams(const Unk_020069b8& name);
 };
 
 extern "C" {
 extern Unk_020f35d4* data_020f35d4;
 extern Unk_0203ddb0* data_020f35dc;
-extern Unk_020ffca8* data_020ffca8;
+extern VehicleConfig* vehicleConfig;
 extern Unk_ov002_02119484_Players* data_027e0bb4;
 
 Unk_ov002_02119484_Player* func_ov002_02120074(Unk_ov002_02119484_Players* p);
@@ -344,7 +344,7 @@ void func_ov002_02118e4c(Self* self, Unk_ov002_02119484_Engine* s, Unk_020069b8*
             s->g[g].r[i].releaseRpm = 10000;
         }
     }
-    const Unk_ov002_02119484_VehicleData* car = data_020ffca8->func_020a87f4(*name);
+    const Unk_ov002_02119484_VehicleData* car = vehicleConfig->getCarParams(*name);
     for (int i = 0; i < 6; i++) {
         self->unk_2DC[i] = car->gearSpeed[i];
         self->unk_2F4[i] = car->gearTime[i];

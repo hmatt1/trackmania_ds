@@ -136,7 +136,8 @@ extern Unk_020a79ac* data_020ffca4;
 // every name the file declares (not only on this order); with the headers included above, this order gives it.
 // REVISIT: why these three come out in this order is not understood (with <algorithm> included first they had to
 // be reversed). If a header change moves them in .bss, reorder these three definitions first.
-u32 data_020e54c8;
+// EVIDENCE: holds the VehicleAndTrackNames src/unk_02092e38.cpp news (and deletes); a word here. Was data_020e54c8.
+u32 vehicleAndTrackNames;
 Unk_020dd5c8* data_020e54c4;  // the graphics manager (src/unk_02046e5c.cpp)
 Unk_020e54c0* data_020e54c0;
 }

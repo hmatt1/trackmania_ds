@@ -3,7 +3,7 @@
 //
 // Unk_02093408, the first of the three objects behind Unk_02091eb0's interface (src/unk_02091d48.cpp, its vtable in
 // src/unk_02091efc.cpp). Its vf0 sets the screens and the sound up from the save tables' record and creates two of
-// overlay 2's singletons and Unk_02006914 (data_020e54c8); its vf1 deletes them, releases the 11th resource table's
+// overlay 2's singletons and VehicleAndTrackNames (vehicleAndTrackNames); its vf1 deletes them, releases the 11th resource table's
 // entries and empties three tag tables. The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #define UNK_020069B8_NO_FUNC_02044DB4
@@ -50,10 +50,10 @@ struct Unk_020e061c_I {
 extern "C" Unk_020e061c_I* data_020ffc48;
 
 // src/unk_02006600.cpp has its functions.
-struct Unk_02006914 {
+struct VehicleAndTrackNames {
     u8 unk_00[0x18];
-    Unk_02006914();
-    ~Unk_02006914();
+    VehicleAndTrackNames();
+    ~VehicleAndTrackNames();
 };
 
 struct Unk_027e0bfc {
@@ -70,7 +70,7 @@ struct Unk_027e0c00 {
 };
 
 extern "C" {
-extern Unk_02006914* data_020e54c8;
+extern VehicleAndTrackNames* vehicleAndTrackNames;
 extern Unk_027e0bfc* data_027e0bfc;
 extern Unk_027e0c00* data_027e0c00;
 
@@ -152,8 +152,8 @@ void Unk_02093408::vf0() {
         data_020f35d8->vf23(mode);
     }
     func_02094c14(data_020ffc58);
-    if (data_020e54c8 == 0) {
-        data_020e54c8 = new Unk_02006914();
+    if (vehicleAndTrackNames == 0) {
+        vehicleAndTrackNames = new VehicleAndTrackNames();
     }
     data_020ffc5c->func_020953c0(0);
     data_020f3618->unk_B7 = 0;
@@ -162,8 +162,8 @@ void Unk_02093408::vf0() {
 void Unk_02093408::vf1() {
     delete data_027e0bfc;
     data_027e0bfc = 0;
-    delete data_020e54c8;
-    data_020e54c8 = 0;
+    delete vehicleAndTrackNames;
+    vehicleAndTrackNames = 0;
     data_020f3634->func_0204288c(1);
     delete data_027e0c00;
     data_027e0c00 = 0;

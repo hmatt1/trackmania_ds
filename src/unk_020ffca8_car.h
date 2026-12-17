@@ -1,4 +1,4 @@
-// Unk_020ffca8_Car and Unk_020ffca8_Surface: one vehicle's and one surface's numbers from the script
+// CarParams and SurfaceParams: one vehicle's and one surface's numbers from the script
 // "config/vehicles" (src/unk_020a863c.cpp reads them; Unk_020a58ac::func_020a2238 and func_020a074c use them).
 // Include after the file's own Unk_020738a0_Vec (the files that use it each have their own copy of that class).
 #ifndef UNK_020FFCA8_CAR_H
@@ -7,8 +7,10 @@
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
 
-// One vehicle's numbers (0x14c bytes).
-struct Unk_020ffca8_Car {
+// One vehicle's numbers (0x14c bytes). Fields are named after the keys VehicleConfig::loadParams reads them from.
+// EVIDENCE: one entry of the script's global table "carParams" ("config/vehicles", string at src/unk_020a863c.cpp's
+//   loadParams). Was Unk_020ffca8_Car.
+struct CarParams {
     fx32 frontRadius;
     fx32 rearRadius;
     fx32 sideFriction;
@@ -37,7 +39,7 @@ struct Unk_020ffca8_Car {
     fx32 wheelTravelPhys;
     fx32 wheelTravelVisualMin;
     fx32 wheelTravelVisualMax;
-    s32 unk_80;
+    s32 unk_80;  // NOTE: no key is read into it; nothing in loadParams writes it.
     u8 useSpringSteering;
     fx32 steerRate;
     fx32 steerSpring;
@@ -76,16 +78,18 @@ struct Unk_020ffca8_Car {
     fx32 powerSlideDecrement;
 };
 
-// One surface's numbers (24 bytes); unk_14 is set once the script has them.
-struct Unk_020ffca8_Surface {
+// One surface's numbers (24 bytes).
+// EVIDENCE: one entry of the script's global table "surfaceParams" ("config/vehicles", keys Tarmac, Grass, ...).
+//   Was Unk_020ffca8_Surface.
+struct SurfaceParams {
     fx32 sideFriction;
     fx32 steerWhenFast;
     fx32 steerWhenSlow;
     fx32 angularFrictionYGround;
     fx32 normalDrivingFriction;
-    u8 unk_14;
-    Unk_020ffca8_Surface() : sideFriction(0), steerWhenFast(0), steerWhenSlow(0), angularFrictionYGround(0),
-                             normalDrivingFriction(0), unk_14(0) {}
+    u8 loaded;  // EVIDENCE: set to 1 once the script has the surface; getSurfaceParams returns it. Was unk_14.
+    SurfaceParams() : sideFriction(0), steerWhenFast(0), steerWhenSlow(0), angularFrictionYGround(0),
+                      normalDrivingFriction(0), loaded(0) {}
 };
 
 #endif

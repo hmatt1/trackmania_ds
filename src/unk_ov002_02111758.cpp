@@ -38,9 +38,9 @@ struct Unk_0203ddb0 {
     Unk_0203ddb0();
 };
 
-// The vehicles' settings (src/unk_020a863c.cpp); func_020a876c makes a car's physics.
-struct Unk_020ffca8 {
-    Unk_020a58ac* func_020a876c(const Unk_020069b8& id);
+// The vehicles' settings (src/unk_020a863c.cpp); createCar makes a car's physics.
+struct VehicleConfig {
+    Unk_020a58ac* createCar(const Unk_020069b8& id);
 };
 
 // The recordings (src/unk_0209d598.cpp); unk_10 is the one being written.
@@ -83,7 +83,7 @@ struct Unk_027e0ba4 {
 
 extern "C" {
 extern Unk_0203ddb0* data_020f35dc;
-extern Unk_020ffca8* data_020ffca8;
+extern VehicleConfig* vehicleConfig;
 extern Unk_020ffc60* data_020ffc60;
 extern Unk_ov002_0212e598* data_ov002_0212e598;
 extern Unk_ov002_02119484* data_ov002_0212e5bc;
@@ -183,7 +183,7 @@ Unk_ov002_02111c84::~Unk_ov002_02111c84() {}
 void Unk_ov002_02111c84::vf2() {
     Unk_ov002_02110e00::vf2();
     Unk_ov002_02110e00_Car* car = unk_4C;
-    unk_B4 = data_020ffca8->func_020a876c(unk_04);
+    unk_B4 = vehicleConfig->createCar(unk_04);
     // REVISIT: the car at unk_4C is the physics' Unk_020a58ac_304 (two views of one class).
     unk_B4->unk_304 = (Unk_020a58ac_304*)car;
     unk_B4->func_020a2e48(func_ov002_021108fc(this), TRUE);

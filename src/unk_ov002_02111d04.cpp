@@ -27,13 +27,13 @@ struct Unk_020738a0_Vec : VecFx32 {
     }
 };
 
-// The vehicles' settings (src/unk_020a863c.cpp); only func_020a8700 is called here.
-struct Unk_020ffca8 {
-    void func_020a8700(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear, s32* a, s32* b);
+// The vehicles' settings (src/unk_020a863c.cpp); only getWheels is called here.
+struct VehicleConfig {
+    void getWheels(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear, s32* a, s32* b);
 };
 
 extern "C" {
-extern Unk_020ffca8* data_020ffca8;
+extern VehicleConfig* vehicleConfig;
 
 MtxFx43* func_ov002_021108fc(Unk_ov002_02110e00* p);
 void func_ov002_0210cbcc(Unk_ov002_02110e00_Car* car, BOOL on);
@@ -107,7 +107,7 @@ void Unk_ov002_02112538::vf2() {
     Unk_ov002_02110e00::vf2();
     s32 a = 0;
     s32 b = 0;
-    data_020ffca8->func_020a8700(unk_04, &unk_B4, &unk_C0, &a, &b);
+    vehicleConfig->getWheels(unk_04, &unk_B4, &unk_C0, &a, &b);
 }
 
 void Unk_ov002_02112538::vf8() {

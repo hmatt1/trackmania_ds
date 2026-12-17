@@ -1,5 +1,5 @@
 // Unk_020a58ac (0x3fc bytes): the object the vehicle settings make per vehicle (src/unk_020a863c.cpp,
-// Unk_020ffca8::func_020a876c, from an id). Its own functions are src/unk_020a58ac.cpp (0x020a5320..0x020a6050);
+// VehicleConfig::createCar, from an id). Its own functions are src/unk_020a58ac.cpp (0x020a5320..0x020a6050);
 // the functions 0x020a0350..0x020a5320 (not decompiled yet) work on it too, and func_020a5320 calls them in turn
 // once a frame.
 //
@@ -182,9 +182,9 @@ struct Unk_020a58ac_308 {
     fx32 unk_6C;
     u8 unk_70[0x78 - 0x70];
 
-    Unk_020a58ac_308(const struct Unk_020ffca8_Car* car);
+    Unk_020a58ac_308(const struct CarParams* car);
     ~Unk_020a58ac_308();
-    void func_02112eac(const struct Unk_020ffca8_Car* car);
+    void func_02112eac(const struct CarParams* car);
     s32 func_0211265c();
     void func_021127e0(fx32 a, fx32 b, fx32 c);
     void func_02112b08();

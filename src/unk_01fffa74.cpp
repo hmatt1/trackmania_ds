@@ -120,8 +120,8 @@ struct Unk_ov002_02119484 {
 struct Unk_020ffc60 {
     void func_0209d5a0();
 };
-struct Unk_020ffca8 {
-    void func_020a869c();
+struct VehicleConfig {
+    void updateCars();
 };
 struct Unk_027e0ba8 {
     void func_020aa418();
@@ -136,7 +136,7 @@ extern Unk_01fffa74_Hud* data_ov002_0212e5c0;
 extern Unk_ov002_02119484* data_ov002_0212e5bc;
 extern Unk_027e0ba4* data_027e0ba4;
 extern Unk_020ffc60* data_020ffc60;
-extern Unk_020ffca8* data_020ffca8;
+extern VehicleConfig* vehicleConfig;
 extern void* data_ov002_0212e518;
 extern void* data_027e0bb8;
 extern void* data_ov002_0212e670;
@@ -248,7 +248,7 @@ extern "C" void func_01fffa74(Unk_ov002_0212e598* p, int arg) {
     }
     func_020a743c(data_027e0ba4);
     data_020ffc60->func_0209d5a0();
-    data_020ffca8->func_020a869c();
+    vehicleConfig->updateCars();
     func_ov002_02120084(players, arg);
     func_ov002_021150e4(p, &func_ov002_021108fc(pl)->unk_24, &pl->unk_94);
     func_ov002_0210fdb4(data_ov002_0212e518);

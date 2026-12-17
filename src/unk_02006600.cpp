@@ -23,27 +23,30 @@
 
 #include "unk_02060a0c.h"
 
-struct Unk_02006914 {
+// EVIDENCE: loadVehicles keeps the keys of "carParams" ("config/vehicles"), loadTracks those of "tracks"
+//   ("config/tracks"); the constructor runs both. One instance, vehicleAndTrackNames (src/unk_02092e38.cpp).
+//   Was Unk_02006914.
+struct VehicleAndTrackNames {
     std::vector<Unk_020069b8> vehicles;
     std::vector<Unk_020069b8> tracks;
 
-    Unk_02006914();
-    ~Unk_02006914();
+    VehicleAndTrackNames();
+    ~VehicleAndTrackNames();
     void loadVehicles();
     void loadTracks();
 };
 
 // The object has the functions in the reverse of this order: loadTracks (0x02006600), loadVehicles (0x02006834),
-// ~Unk_02006914 (0x02006900), Unk_02006914 (0x02006914), each followed by the copies it first needs.
-Unk_02006914::Unk_02006914() {
+// ~VehicleAndTrackNames (0x02006900), VehicleAndTrackNames (0x02006914), each followed by the copies it first needs.
+VehicleAndTrackNames::VehicleAndTrackNames() {
     loadVehicles();
     loadTracks();
 }
 
-Unk_02006914::~Unk_02006914() {
+VehicleAndTrackNames::~VehicleAndTrackNames() {
 }
 
-void Unk_02006914::loadVehicles() {
+void VehicleAndTrackNames::loadVehicles() {
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310("config/vehicles"));
     LuaRef table = obj.ptr->getGlobal("carParams");
     LuaRef key = table.first();
@@ -53,7 +56,7 @@ void Unk_02006914::loadVehicles() {
     }
 }
 
-void Unk_02006914::loadTracks() {
+void VehicleAndTrackNames::loadTracks() {
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(Unk_02044310("config/tracks"));
     LuaRef table = obj.ptr->getGlobal("tracks");
     LuaRef key = table.first();

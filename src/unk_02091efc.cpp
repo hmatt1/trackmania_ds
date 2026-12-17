@@ -128,10 +128,10 @@ struct Unk_ov002_0212e778 {
     ~Unk_ov002_0212e778() {}
 };
 
-struct Unk_020ffca8 {
-    virtual ~Unk_020ffca8();
+struct VehicleConfig {
+    virtual ~VehicleConfig();
     u8 unk_004[0x2e8];
-    Unk_020ffca8();
+    VehicleConfig();
 };
 
 // src/unk_0209d598.cpp.
@@ -198,7 +198,7 @@ extern Unk_ov002_0212e518* data_ov002_0212e518;
 extern Unk_ov002_0212e670* data_ov002_0212e670;
 extern Unk_ov002_0212e678* data_ov002_0212e678;
 extern Unk_ov002_0212e778* data_ov002_0212e778;
-extern Unk_020ffca8* data_020ffca8;
+extern VehicleConfig* vehicleConfig;
 extern Unk_020ffc60* data_020ffc60;
 extern Unk_020a79ac* data_020ffca4;
 extern Unk_027e0ba4* data_027e0ba4;
@@ -327,8 +327,8 @@ void Unk_02092da0::vf0() {
     if (data_ov002_0212e5c0 == 0) {
         data_ov002_0212e5c0 = new Unk_0212e5c0();
     }
-    if (data_020ffca8 == 0) {
-        data_020ffca8 = new Unk_020ffca8();
+    if (vehicleConfig == 0) {
+        vehicleConfig = new VehicleConfig();
     }
     if (data_ov002_0212e518 == 0) {
         data_ov002_0212e518 = new Unk_ov002_0212e518();
@@ -451,8 +451,8 @@ void Unk_02092da0::vf1() {
     data_ov002_0212e518 = 0;
     delete data_ov002_0212e670;
     data_ov002_0212e670 = 0;
-    delete data_020ffca8;
-    data_020ffca8 = 0;
+    delete vehicleConfig;
+    vehicleConfig = 0;
     delete data_027e0bb4;
     data_027e0bb4 = 0;
     delete data_027e0ba8;

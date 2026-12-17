@@ -20,9 +20,9 @@
 // The game's vector (each file that uses it has its own copy).
 struct Unk_020738a0_Vec : VecFx32 {};
 
-// The vehicles' settings (src/unk_020a863c.cpp); only func_020a8700 is called here.
-struct Unk_020ffca8 {
-    void func_020a8700(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear, s32* a, s32* b);
+// The vehicles' settings (src/unk_020a863c.cpp); only getWheels is called here.
+struct VehicleConfig {
+    void getWheels(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear, s32* a, s32* b);
 };
 
 // The recordings (src/unk_0209d598.cpp); only what this file uses.
@@ -45,7 +45,7 @@ struct Unk_020a58ac_304 {
 };
 
 extern "C" {
-extern Unk_020ffca8* data_020ffca8;
+extern VehicleConfig* vehicleConfig;
 extern Unk_020ffc60* data_020ffc60;
 
 const char* func_02094c00(Unk_020ffc58* p);
@@ -120,7 +120,7 @@ void Unk_ov002_0211171c::vf2() {
     }
     s32 a = 0;
     s32 b = 0;
-    data_020ffca8->func_020a8700(unk_04, &unk_B8, &unk_C4, &a, &b);
+    vehicleConfig->getWheels(unk_04, &unk_B8, &unk_C4, &a, &b);
 }
 
 void Unk_ov002_0211171c::vf4(u8 a) {

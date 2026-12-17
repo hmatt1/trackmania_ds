@@ -1,7 +1,7 @@
 // 0x020a863c..0x020aa35c (.text), 0x020e20c0..0x020e2990 (.data), 0x020ffca8 (.bss): one translation unit, Thumb
-// except func_020a869c.
+// except updateCars.
 //
-// Unk_020ffca8 (data_020ffca8, created by src/unk_02091efc.cpp): the vehicles' settings. func_020a8828 reads the
+// VehicleConfig (vehicleConfig, created by src/unk_02091efc.cpp): the vehicles' settings. loadParams reads the
 // script "config/vehicles": its "carParams" table holds one table of numbers per vehicle (keyed by the vehicle's
 // name, kept only for the names data_020ffc58 lists), its "surfaceParams" table one table per surface ("Tarmac",
 // "Grass", "Gravel", "Sand", "Rumble", "Dirt", "Wood"). The fields are named after the keys they are read from.
@@ -54,7 +54,7 @@ struct Unk_020a58ac {
     void func_020a5320();
 };
 
-// ---- Unk_020ffca8 ----
+// ---- VehicleConfig ----
 
 struct Unk_020738a0_Vec : VecFx32 {
     Unk_020738a0_Vec() {}
@@ -72,10 +72,11 @@ struct Unk_020ffca8_2AC {
     u32 unk_00;
 };
 
-// The indices of unk_180 the surface names map to. An enum: the ROM's copies of std::map<std::string, ...>'s
+// The indices of surfaceParams the surface names map to. An enum: the ROM's copies of std::map<std::string, ...>'s
 // templates are this file's own (with an int they would be std::map<std::string, unsigned long>'s, which
 // src/unk_02074d0c.cpp also has, and the link would keep one copy).
-enum Unk_020ffca8_SurfaceType {
+// EVIDENCE: loadParams maps the "surfaceParams" keys "Tarmac".."Wood" to these. Was Unk_020ffca8_SurfaceType.
+enum SurfaceType {
     SURFACE_TARMAC,
     SURFACE_GRASS,
     SURFACE_GRAVEL,
@@ -85,34 +86,39 @@ enum Unk_020ffca8_SurfaceType {
     SURFACE_WOOD
 };
 
-struct Unk_020ffca8 {
-    std::map<Unk_020069b8, int> unk_04;          // vehicle name -> index in unk_10
-    std::vector<Unk_020ffca8_Car> unk_10;
-    std::vector<Unk_020069b8> unk_1C;            // the vehicles' names
-    Unk_020ffca8_Car unk_28;                     // what a vehicle not in the script gets
-    std::vector<Unk_020a58ac*> unk_174;
-    Unk_020ffca8_Surface unk_180[12];
-    u8 unk_2A0;
-    s32 unk_2A4;  // the collision elasticity while unk_2A0 is set
-    u8 unk_2A8;
+// EVIDENCE: holds what the script "config/vehicles" gives (its "carParams" and "surfaceParams" tables, read by
+//   loadParams) and makes the per-vehicle objects (createCar). Singleton vehicleConfig, created by
+//   src/unk_02091efc.cpp. Was Unk_020ffca8.
+struct VehicleConfig {
+    std::map<Unk_020069b8, int> carIndices;  // EVIDENCE: name -> index in carParams (loadParams). Was unk_04.
+    std::vector<CarParams> carParams;        // EVIDENCE: one per "carParams" entry kept. Was unk_10.
+    std::vector<Unk_020069b8> carNames;      // EVIDENCE: the "carParams" keys kept, in order. Was unk_1C.
+    CarParams defaultCarParams;              // EVIDENCE: getCarParams' answer for an unknown name. Was unk_28.
+    std::vector<Unk_020a58ac*> cars;         // EVIDENCE: createCar's objects; updateCars walks it. Was unk_174.
+    SurfaceParams surfaceParams[12];         // EVIDENCE: "surfaceParams" by SurfaceType. Was unk_180.
+    u8 overrideElasticity;   // EVIDENCE: set in a network race (data_020f3618->unk_B7). Was unk_2A0.
+    s32 elasticityOverride;  // EVIDENCE: every car's CollisionElasticity then (205). Was unk_2A4.
+    u8 unk_2A8;  // NOTE: while set, updateCars updates no car; nothing in this unit sets it.
     std::vector<Unk_020ffca8_2AC> unk_2AC;
     std::vector<Unk_020069b8> unk_2B8;
     std::vector<Unk_020ffca8_2AC> unk_2C4;
     u8 unk_2D0[0x2ec - 0x2d0];
 
-    Unk_020ffca8();
-    virtual ~Unk_020ffca8();
-    void func_020a8828();
-    const Unk_020ffca8_Car* func_020a87f4(const Unk_020069b8& name);
-    Unk_020a58ac* func_020a876c(const Unk_020069b8& id);
-    void func_020a8700(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear, fx32* frontRadius,
-                       fx32* rearRadius);
-    void func_020a869c();
-    BOOL func_020a863c(int i, Unk_020ffca8_Surface* out);
+    VehicleConfig();
+    virtual ~VehicleConfig();
+    void loadParams();
+    const CarParams* getCarParams(const Unk_020069b8& name);
+    Unk_020a58ac* createCar(const Unk_020069b8& id);
+    void getWheels(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear, fx32* frontRadius,
+                   fx32* rearRadius);
+    void updateCars();
+    BOOL getSurfaceParams(int i, SurfaceParams* out);
 };
 
+// EVIDENCE: the one VehicleConfig (src/unk_02091efc.cpp news it once and deletes it); every caller of
+//   getCarParams/getWheels/createCar/updateCars goes through it. Was data_020ffca8.
 extern "C" {
-Unk_020ffca8* data_020ffca8;
+VehicleConfig* vehicleConfig;
 }
 
 // REVISIT: a stand-in nothing uses (the link leaves it out): the strings of a debug page the ROM no longer has
@@ -143,37 +149,38 @@ static int Unk_020a863c_standin(const std::string& s) {
     return s.end() - s.begin();
 }
 
-Unk_020ffca8::Unk_020ffca8() : unk_2A0(0), unk_2A4(0), unk_2A8(0) {
-    unk_28.frontWheel.x = -1;
-    unk_28.frontWheel.y = -1;
-    unk_28.frontWheel.z = -1;
-    unk_28.rearWheel.x = -1;
-    unk_28.rearWheel.y = -1;
-    unk_28.rearWheel.z = -1;
-    unk_28.frontRadius = 1;
-    unk_28.rearRadius = 1;
-    unk_174.reserve(8);
+VehicleConfig::VehicleConfig() : overrideElasticity(0), elasticityOverride(0), unk_2A8(0) {
+    defaultCarParams.frontWheel.x = -1;
+    defaultCarParams.frontWheel.y = -1;
+    defaultCarParams.frontWheel.z = -1;
+    defaultCarParams.rearWheel.x = -1;
+    defaultCarParams.rearWheel.y = -1;
+    defaultCarParams.rearWheel.z = -1;
+    defaultCarParams.frontRadius = 1;
+    defaultCarParams.rearRadius = 1;
+    cars.reserve(8);
     if (data_020f3618->unk_B7 != 0) {
-        unk_2A0 = 1;
-        unk_2A4 = 205;
+        overrideElasticity = 1;
+        elasticityOverride = 205;
     }
-    func_020a8828();
+    loadParams();
 }
 
-Unk_020ffca8::~Unk_020ffca8() {
-    for (std::vector<Unk_020a58ac*>::iterator it = unk_174.begin(); it != unk_174.end(); ++it) {
+VehicleConfig::~VehicleConfig() {
+    for (std::vector<Unk_020a58ac*>::iterator it = cars.begin(); it != cars.end(); ++it) {
         delete *it;
     }
-    unk_174.clear();
+    cars.clear();
 }
 
-void Unk_020ffca8::func_020a8828() {
+// EVIDENCE: reads "config/vehicles": globals "carParams" and "surfaceParams". Was func_020a8828.
+void VehicleConfig::loadParams() {
     Unk_020ffc58* list = data_020ffc58;
     LuaScriptPtr script = ScriptLoader::getInstance()->load(Unk_02044310("config/vehicles"));
-    LuaRef cars = script->getGlobal("carParams");
-    unk_10.reserve(cars.count());
-    for (LuaRef key = cars.first(); key.type != 0; key = cars.next(key)) {
-        LuaRef car = cars.get(key);
+    LuaRef carTable = script->getGlobal("carParams");
+    carParams.reserve(carTable.count());
+    for (LuaRef key = carTable.first(); key.type != 0; key = carTable.next(key)) {
+        LuaRef car = carTable.get(key);
         BOOL found = FALSE;
         Unk_020069b8 name(key.toString());
         for (u32 i = 0; i < list->unk_04.size(); i++) {
@@ -183,7 +190,7 @@ void Unk_020ffca8::func_020a8828() {
             }
         }
         if (found) {
-            Unk_020ffca8_Car c;
+            CarParams c;
             LuaRef front = car.get("FrontWheel");
             c.frontWheel.x = front.getNumber(0);
             c.frontWheel.y = front.getNumber(1);
@@ -210,8 +217,8 @@ void Unk_020ffca8::func_020a8828() {
             c.angularFrictionYHandbrake = car.getNumber("AngularFrictionYHandbrake");
             c.angularFrictionXZAir = car.getNumber("AngularFrictionXZAir");
             c.angularFrictionXZGround = car.getNumber("AngularFrictionXZGround");
-            if (unk_2A0 != 0) {
-                c.collisionElasticity = unk_2A4;
+            if (overrideElasticity != 0) {
+                c.collisionElasticity = elasticityOverride;
             } else {
                 c.collisionElasticity = car.getNumber("CollisionElasticity");
             }
@@ -270,14 +277,14 @@ void Unk_020ffca8::func_020a8828() {
             c.airDragFactor = car.getNumber("AirDragFactor");
             c.airTurnFactor = car.getNumber("AirTurnFactor");
             c.airTurnDecay = car.getNumber("AirTurnDecay");
-            unk_10.push_back(c);
-            unk_1C.push_back(name);
-            unk_04[name] = unk_10.size() - 1;
+            carParams.push_back(c);
+            carNames.push_back(name);
+            carIndices[name] = carParams.size() - 1;
         }
     }
 
     LuaRef surfaceTable = script->getGlobal("surfaceParams");
-    std::map<std::string, Unk_020ffca8_SurfaceType> surfaces;
+    std::map<std::string, SurfaceType> surfaces;
     surfaces["Tarmac"] = SURFACE_TARMAC;
     surfaces["Grass"] = SURFACE_GRASS;
     surfaces["Gravel"] = SURFACE_GRAVEL;
@@ -287,37 +294,43 @@ void Unk_020ffca8::func_020a8828() {
     surfaces["Wood"] = SURFACE_WOOD;
     for (LuaRef key = surfaceTable.first(); !key.isNilType(); key = surfaceTable.next(key)) {
         LuaRef v = surfaceTable.get(key);
-        std::map<std::string, Unk_020ffca8_SurfaceType>::iterator it = surfaces.find(std::string(key.toString()));
+        std::map<std::string, SurfaceType>::iterator it = surfaces.find(std::string(key.toString()));
         if (it != surfaces.end()) {
             int i = it->second;
-            unk_180[i].sideFriction = v.getNumber("SideFriction");
-            unk_180[i].steerWhenFast = v.getNumber("SteerWhenFast");
-            unk_180[i].steerWhenSlow = v.getNumber("SteerWhenSlow");
-            unk_180[i].angularFrictionYGround = v.getNumber("AngularFrictionYGround");
-            unk_180[i].normalDrivingFriction = v.getNumber("NormalDrivingFriction");
-            unk_180[i].sideFriction = v.getNumber("SideFriction");
-            unk_180[i].unk_14 = 1;
+            surfaceParams[i].sideFriction = v.getNumber("SideFriction");
+            surfaceParams[i].steerWhenFast = v.getNumber("SteerWhenFast");
+            surfaceParams[i].steerWhenSlow = v.getNumber("SteerWhenSlow");
+            surfaceParams[i].angularFrictionYGround = v.getNumber("AngularFrictionYGround");
+            surfaceParams[i].normalDrivingFriction = v.getNumber("NormalDrivingFriction");
+            surfaceParams[i].sideFriction = v.getNumber("SideFriction");
+            surfaceParams[i].loaded = 1;
         }
     }
 }
 
-const Unk_020ffca8_Car* Unk_020ffca8::func_020a87f4(const Unk_020069b8& name) {
-    std::map<Unk_020069b8, int>::iterator it = unk_04.find(name);
-    if (it != unk_04.end()) {
-        return &unk_10[it->second];
+// EVIDENCE: returns the CarParams loaded for a vehicle name (defaultCarParams if none); callers 0x020a2238 copy
+//   it into the car, car audio (ov002 0x02116a2c) its gears. Was func_020a87f4.
+const CarParams* VehicleConfig::getCarParams(const Unk_020069b8& name) {
+    std::map<Unk_020069b8, int>::iterator it = carIndices.find(name);
+    if (it != carIndices.end()) {
+        return &carParams[it->second];
     }
-    return &unk_28;
+    return &defaultCarParams;
 }
 
-Unk_020a58ac* Unk_020ffca8::func_020a876c(const Unk_020069b8& id) {
-    unk_174.push_back(new Unk_020a58ac(id));
-    return unk_174.back();
+// EVIDENCE: news the per-vehicle object (src/unk_020a58ac.h) for an id, keeps it in cars; called by overlay 2's
+//   driving player (src/unk_ov002_02111758.cpp). Was func_020a876c.
+Unk_020a58ac* VehicleConfig::createCar(const Unk_020069b8& id) {
+    cars.push_back(new Unk_020a58ac(id));
+    return cars.back();
 }
 
-void Unk_020ffca8::func_020a8700(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear,
-                                 fx32* frontRadius, fx32* rearRadius) {
-    const Unk_020ffca8_Car* c = func_020a87f4(name);
-    if (c != &unk_28) {
+// EVIDENCE: copies out the vehicle's FrontWheel, RearWheel, FrontRadius, RearRadius (left alone for an unknown
+//   name); callers: overlay 2's ghost and network players. Was func_020a8700.
+void VehicleConfig::getWheels(const Unk_020069b8& name, Unk_020738a0_Vec* front, Unk_020738a0_Vec* rear,
+                              fx32* frontRadius, fx32* rearRadius) {
+    const CarParams* c = getCarParams(name);
+    if (c != &defaultCarParams) {
         *front = c->frontWheel;
         *rear = c->rearWheel;
         *frontRadius = c->frontRadius;
@@ -326,8 +339,10 @@ void Unk_020ffca8::func_020a8700(const Unk_020069b8& name, Unk_020738a0_Vec* fro
 }
 
 #include <nitro/code32.h>
-void Unk_020ffca8::func_020a869c() {
-    for (std::vector<Unk_020a58ac*>::iterator it = unk_174.begin(); it != unk_174.end(); ++it) {
+// EVIDENCE: calls each car's func_020a5320 (its once-a-frame step, src/unk_020a58ac.h); called once per race frame
+//   from func_01fffa74 (src/unk_01fffa74.cpp). Was func_020a869c.
+void VehicleConfig::updateCars() {
+    for (std::vector<Unk_020a58ac*>::iterator it = cars.begin(); it != cars.end(); ++it) {
         if ((*it)->unk_315 != 0 && unk_2A8 == 0) {
             (*it)->func_020a5320();
         }
@@ -335,10 +350,12 @@ void Unk_020ffca8::func_020a869c() {
 }
 #include <nitro/codereset.h>
 
-BOOL Unk_020ffca8::func_020a863c(int i, Unk_020ffca8_Surface* out) {
+// EVIDENCE: copies surfaceParams[i] out, returns whether the script had that surface; used by the car code
+//   (src/unk_020a58ac.cpp) to scale its friction/steer numbers. Was func_020a863c.
+BOOL VehicleConfig::getSurfaceParams(int i, SurfaceParams* out) {
     if (i == -1) {
         return FALSE;
     }
-    *out = unk_180[i];
-    return out->unk_14;
+    *out = surfaceParams[i];
+    return out->loaded;
 }
