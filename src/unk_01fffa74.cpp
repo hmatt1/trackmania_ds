@@ -101,15 +101,15 @@ struct Unk_01fffa74_Target {
     VecFx32 unk_24;
 };
 
-struct Unk_020b86ec {
+struct RetriesPanel {
     u8 unk_00[0x30];
-    void func_020b7f84(s32 v);
+    void setRetries(s32 v);
 };
 
-// The HUD (src/unk_ov002_0212e5c0.h's RaceHud); retriesPanel is an Unk_020b86ec.
+// The HUD (src/unk_ov002_0212e5c0.h's RaceHud); retriesPanel is an RetriesPanel.
 struct Unk_01fffa74_Hud {
     u8 unk_000[0x264];
-    Unk_020b86ec retriesPanel;  // See src/unk_ov002_0211a91c.cpp. Was unk_264.
+    RetriesPanel retriesPanel;  // See src/unk_ov002_0211a91c.cpp. Was unk_264.
 };
 
 struct CarAudio {
@@ -231,13 +231,13 @@ extern "C" void updateRace(RaceTrack* p, int arg) {
                         p->unk_24B0 = 0;
                     }
                 }
-                hud->retriesPanel.func_020b7f84(p->unk_24B0);
+                hud->retriesPanel.setRetries(p->unk_24B0);
                 Unk_01fffa74_clear(p);
                 raceTrackRestart(p, b);
             }
             if (keys->isPressed(p->restartKey)) {
                 p->unk_24B0 = 0;
-                hud->retriesPanel.func_020b7f84(p->unk_24B0);
+                hud->retriesPanel.setRetries(p->unk_24B0);
                 Unk_01fffa74_clear(p);
                 raceTrackRestart(p, TRUE);
                 s32 mode = raceSetup->mode;

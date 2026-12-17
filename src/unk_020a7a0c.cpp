@@ -2,7 +2,7 @@
 //
 // NetworkRace, one of the classes 0x02042b70 creates (src/unk_02042a10.cpp, its index 0x27), on RaceState
 // (src/unk_020052cc.cpp): a race state with a time limit (unk_4C, counted down by data_020f3638 a frame) and a
-// second countdown (unk_50) shown by the HUD (raceHud's Unk_020c6ffc at +0x4ec, src/unk_020c6010.cpp).
+// second countdown (unk_50) shown by the HUD (raceHud's NetworkPanel at +0x4ec, src/unk_020c6010.cpp).
 // data_020f3618->unk_8DC.unk_0F (0..2) chooses the mode in vf3. Overlay 2 calls func_020a7a5c. The functions come
 // in the reverse of their order here. Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -32,17 +32,17 @@ struct HudTimer {
 };
 
 // The HUD (src/unk_020c6010.cpp); only the functions this file calls.
-struct Unk_020c6ffc {
-    void func_020c6694(s32 count, u8 points, s32 limit);
-    void func_020c6438();
-    s32 func_020c63a8(int i);
-    void func_020c639c(int i, s32 v);
-    void func_020c6374(s32 v);
-    void func_020c62fc(s32 v);
-    void func_020c6168();
-    void func_020c6140();
-    void func_020c60c8(u8 v);
-    void func_020c6010(fx32 v);
+struct NetworkPanel {
+    void create(s32 count, u8 points, s32 limit);
+    void resetBestTimes();
+    s32 getBestTime(int i);
+    void setBestTime(int i, s32 v);
+    void setTimeLeft(s32 v);
+    void setScore(s32 v);
+    void hide();
+    void showRetired();
+    void setFinished(u8 v);
+    void setEndCountdown(fx32 v);
 };
 
 struct RaceTrack {
@@ -113,8 +113,8 @@ struct NetworkRace : RaceState {
 };
 
 // REVISIT: RaceHud (src/unk_ov002_0212e5c0.h) has bytes where the HUD and the counter are; these give them.
-static inline Unk_020c6ffc* Hud(RaceHud* p) {
-    return (Unk_020c6ffc*)((u8*)p + 0x4ec);
+static inline NetworkPanel* Hud(RaceHud* p) {
+    return (NetworkPanel*)((u8*)p + 0x4ec);
 }
 
 static inline HudTimer* Counter(RaceHud* p) {
@@ -122,7 +122,7 @@ static inline HudTimer* Counter(RaceHud* p) {
 }
 
 static inline void HudStop() {
-    Hud(raceHud)->func_020c6168();
+    Hud(raceHud)->hide();
     RaceHud* p = raceHud;
     raceHudHideTop(p);
     raceHudHideBottom(p);
@@ -188,10 +188,10 @@ void NetworkRace::enter(int arg) {
         s->func_02041170();
         s->func_02040708();
         playerManagerResetAll(playerManager);
-        Hud(raceHud)->func_020c6694(playerManager->players.size(), unk_5C, unk_5C ? unk_48 : unk_4C);
+        Hud(raceHud)->create(playerManager->players.size(), unk_5C, unk_5C ? unk_48 : unk_4C);
         if (unk_5C) {
             Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
-            Hud(raceHud)->func_020c62fc(s->unk_92C[e->unk_50]);
+            Hud(raceHud)->setScore(s->unk_92C[e->unk_50]);
         }
     }
     data_020f35e0->unk_44 = 1;
@@ -221,7 +221,7 @@ void NetworkRace::restart(BOOL arg) {
         if (unk_5A) {
             hudTimerStop(Counter(race));
         } else {
-            Hud(race)->func_020c60c8(0);
+            Hud(race)->setFinished(0);
         }
         func_ov002_0210e908(Counter(race));
         Counter(race)->setShown(1);
@@ -233,7 +233,7 @@ void NetworkRace::restart(BOOL arg) {
             raceHudSetMenuOpen(race, 0, 0, 1);
             unk_5B = 0;
         } else if (unk_5C) {
-            Hud(race)->func_020c6438();
+            Hud(race)->resetBestTimes();
         }
     } else {
         playerManagerStartAll(playerManager);
@@ -295,7 +295,7 @@ void NetworkRace::update(int arg) {
             unk_59 = 0;
             func_reset();
         }
-        Hud(race)->func_020c6374(unk_4C);
+        Hud(race)->setTimeLeft(unk_4C);
     }
     if (finished) {
         void* q = cameraManager;
@@ -305,7 +305,7 @@ void NetworkRace::update(int arg) {
             Counter(race)->setTime(e->unk_A8);
             raceHudOnFinish(race);
             raceHudSetMenuOpen(race, 1, 0, 1);
-            Hud(race)->func_020c60c8(1);
+            Hud(race)->setFinished(1);
             unk_54 = cameraManagerGetMainKind(q);
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
@@ -322,9 +322,9 @@ void NetworkRace::update(int arg) {
     for (int i = 0; i < (int)playerManager->players.size(); i++) {
         s32 t = playerManager->players[i]->unk_A8;
         if (t != 0 && t < s->func_02040064()) {
-            if (t < Hud(race)->func_020c63a8(i) || Hud(race)->func_020c63a8(i) == 0) {
+            if (t < Hud(race)->getBestTime(i) || Hud(race)->getBestTime(i) == 0) {
                 changed = TRUE;
-                Hud(race)->func_020c639c(i, t);
+                Hud(race)->setBestTime(i, t);
             }
         }
     }
@@ -337,7 +337,7 @@ void NetworkRace::update(int arg) {
     }
     if (unk_61 && unk_50 != 0) {
         unk_50 -= arg * data_020f3638;
-        Hud(race)->func_020c6010(unk_50);
+        Hud(race)->setEndCountdown(unk_50);
         if (unk_50 < 0x1000) {
             unk_50 = 0;
             if (!playerManagerGetLocalPlayer(playerManager)->unk_AD) {
@@ -362,7 +362,7 @@ void Player::vf6() {
 
 void NetworkRace::func_020a7a5c() {
     HudStop();
-    Hud(raceHud)->func_020c6140();
+    Hud(raceHud)->showRetired();
     SoundStop();
     Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
     e->vf6();

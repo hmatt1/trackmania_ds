@@ -140,7 +140,7 @@ struct RaceModeResultScreen : MenuScreen { RaceModeResultScreen(); VF3; VF5; u8 
 struct PuzzleResultScreen : MenuScreen { PuzzleResultScreen(); VF3; VF5; u8 unk_10[0x1c4 - 0x10]; };
 struct PlatformResultScreen : MenuScreen { PlatformResultScreen(); VF3; VF5; u8 unk_10[0x1c4 - 0x10]; };
 struct QuickRaceResultScreen : MenuScreen { QuickRaceResultScreen(); VF3; VF5; u8 unk_10[0x1c4 - 0x10]; };
-struct PuzzleTestResultScreen : MenuScreen { PuzzleTestResultScreen(); VF3; VF5; u8 unk_10[0x1c4 - 0x10]; };
+struct EditorTestResultScreen : MenuScreen { EditorTestResultScreen(); VF3; VF5; u8 unk_10[0x1c4 - 0x10]; };
 struct QuickRaceDoneScreen : MenuScreen { QuickRaceDoneScreen(); VF3; VF5; u8 unk_10[0x1b8 - 0x10]; };
 struct NetworkLobbyScreen : FrontEndScreen { NetworkLobbyScreen(); VF3; VF5; u8 unk_10[0x18c - 0x10]; };
 struct NetworkErrorScreen : FrontEndScreen { NetworkErrorScreen(); u8 unk_10[0x58 - 0x10]; };
@@ -252,7 +252,7 @@ void StateMachine::createStates() {
     addState(new PuzzleResultScreen);
     addState(new PlatformResultScreen);
     addState(new QuickRaceResultScreen);
-    addState(new PuzzleTestResultScreen);
+    addState(new EditorTestResultScreen);
     addState(new QuickRaceDoneScreen);
     data_020f35e0->func_0203e0a8();
     addState(new NetworkLobbyScreen);

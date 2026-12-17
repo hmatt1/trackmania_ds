@@ -1,12 +1,12 @@
 // 0x020cdfec..0x020ce8c4 (.text), 0x020e4cf4..0x020e4d30 (.data): one translation unit, Thumb code except for the
 // four ARM functions at its start (defined last here, between nitro/code32.h and nitro/codereset.h).
 //
-// Unk_020ce7e4: a time shown with nine sprites (Visual2dSprite) of the cell "HUD/Cell/SplitTimeSprites", only used by
-// overlay 2's code. unk_00[1], [2] are the minutes' digits, [4], [5] the seconds', [7], [8] the hundredths', [3] and
-// [6] the separators and [0] a sign (frames: digit d is unk_34 + d, the separators unk_38, the sign unk_3C, which
-// hides it when 37). func_020cdfec shows unk_2C (fx32 seconds, from 0 to 0x176ffd7) so. func_020ce538 makes the
-// sprites at a position and adds them to the first layer (data_020f35e0's), func_020ce38c moves them to another
-// layer, func_020ce434 takes them out and lets go of them.
+// SplitTimeDisplay: a time shown with nine sprites (Visual2dSprite) of the cell "HUD/Cell/SplitTimeSprites", only used by
+// overlay 2's code. sprites[1], [2] are the minutes' digits, [4], [5] the seconds', [7], [8] the hundredths', [3] and
+// [6] the separators and [0] a sign (frames: digit d is digitFrame + d, the separators separatorFrame, the sign
+// signFrame, which hides it when 37). redraw shows timeValue (fx32 seconds, from 0 to 0x176ffd7) so. createSprites
+// makes the sprites at a position and adds them to the first layer (data_020f35e0's), setLayer moves them to another
+// layer, removeSprites takes them out and lets go of them.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -29,58 +29,63 @@ const char* data_020e4cf8 = data_020e4cfc.unk_00;
 Unk_020e4cfc data_020e4cfc = {"HUD/Cell/SplitTimeSprites", "HUD/Cell/HUD_UI_palette"};
 }
 
-struct Unk_020ce7e4 {
+// EVIDENCE: the split times: RaceHud's splitTime and splitDiff (raceHudShowSplitGhost / raceHudShowSplitHotSeat set
+//   the race clock at a checkpoint in one and the difference to the ghost's time in the other), "mm'ss"hh" from the
+//   "HUD/Cell/SplitTimeSprites" cells. Was Unk_020ce7e4.
+struct SplitTimeDisplay {
     typedef NameId<SpriteNames> H;
 
-    Unk_0203fb84_T<Visual2dSprite> unk_00[9];
+    Unk_0203fb84_T<Visual2dSprite> sprites[9];  // EVIDENCE: the sign, digits and separators (see above). Was unk_00.
     Unk_0203fb84_T<Unk_020578d4> unk_24;
-    Unk_0203fb84_T<Layer> unk_28;  // the layer the sprites are in
-    fx32 unk_2C;                          // the time shown
+    Unk_0203fb84_T<Layer> currentLayer;  // the layer the sprites are in. EVIDENCE: set by createSprites / setLayer. Was unk_28.
+    fx32 timeValue;      // the time shown. EVIDENCE: setTime; redraw draws it. Was unk_2C.
     u8 unk_30;
-    s32 unk_34;  // the digits' first frame
-    s32 unk_38;  // the separators' frame
-    s32 unk_3C;  // the sign's frame (37: hidden)
-    u8 unk_40;   // shown
+    s32 digitFrame;      // the digits' first frame. EVIDENCE: redraw adds the digit to it. Was unk_34.
+    s32 separatorFrame;  // the separators' frame. EVIDENCE: sprites [3] and [6] (redraw). Was unk_38.
+    s32 signFrame;       // the sign's frame (37: hidden). EVIDENCE: sprite [0] (redraw). Was unk_3C.
+    u8 shown;            // EVIDENCE: setShown's value. Was unk_40.
     u8 unk_41;
     s32 unk_44;  // when not 0, setting the time or the frames does not redraw
     s32 unk_48;
-    s32 unk_4C;
+    s32 palette;         // EVIDENCE: redraw gives it to every sprite's paletteOffset. Was unk_4C.
     u8 unk_50;
-    s32 unk_54;
+    s32 resetTime;       // EVIDENCE: the time reset puts back (createSprites' last argument). Was unk_54.
 
-    Unk_020ce7e4();
-    ~Unk_020ce7e4();
-    void func_020ce538(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 f);
-    void func_020ce434();
-    void func_020ce38c(const Unk_0203fb84_T<Layer>& layer);
-    void func_020ce338();
-    void func_020ce2fc(u8 v);
-    static void func_020ce2e8(Unk_Vec2* pos);
-    void func_020ce2ac();
-    void func_020ce270();
-    void func_020ce248(fx32 t);
-    void func_020cdfec();
+    SplitTimeDisplay();
+    ~SplitTimeDisplay();
+    void createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 f);  // EVIDENCE: makes the nine sprites at
+                                                                               //   pos (RaceHud::load). Was func_020ce538.
+    void removeSprites();       // EVIDENCE: takes them out of currentLayer (RaceHud::unload). Was func_020ce434.
+    void setLayer(const Unk_0203fb84_T<Layer>& layer);  // EVIDENCE: moves the sprites to layer. Was func_020ce38c.
+    void reset();               // EVIDENCE: the first frames back, timeValue = resetTime (raceHudReset). Was func_020ce338.
+    void setShown(u8 v);        // EVIDENCE: shows or hides the sprites. Was func_020ce2fc.
+    static void getSize(Unk_Vec2* pos);  // EVIDENCE: (80, 11); RaceHud::load centres the two with its x. Was func_020ce2e8.
+    void setAhead();            // EVIDENCE: frames 0.., 10, 12; raceHudShowSplit* use it when the time is not
+                                //   behind the ghost's (difference <= 0). Was func_020ce2ac.
+    void setBehind();           // EVIDENCE: frames 13.., 23, 24; used when the difference is > 0. Was func_020ce270.
+    void setTime(fx32 t);       // EVIDENCE: sets timeValue and redraws. Was func_020ce248.
+    void redraw();              // EVIDENCE: sets the nine sprites' frames from timeValue. Was func_020cdfec.
 };
 
-Unk_020ce7e4::Unk_020ce7e4()
-    : unk_24((Unk_020578d4*)0), unk_2C(0), unk_30(0), unk_34(26), unk_38(36), unk_3C(37), unk_40(0), unk_41(0), unk_44(0),
-      unk_48(0), unk_4C(0), unk_50(0), unk_54(0) {
+SplitTimeDisplay::SplitTimeDisplay()
+    : unk_24((Unk_020578d4*)0), timeValue(0), unk_30(0), digitFrame(26), separatorFrame(36), signFrame(37), shown(0), unk_41(0), unk_44(0),
+      unk_48(0), palette(0), unk_50(0), resetTime(0) {
     {
         H h(data_020e4cf8);
         graphicsManager->loadSprite(h);
     }
     for (int i = 0; i < 9; i++) {
-        unk_00[i] = (Visual2dSprite*)0;
+        sprites[i] = (Visual2dSprite*)0;
     }
 }
 
-Unk_020ce7e4::~Unk_020ce7e4() {
-    if (unk_28.ptr != 0) {
-        func_020ce38c(Unk_0203fb84_T<Layer>((Layer*)0));
+SplitTimeDisplay::~SplitTimeDisplay() {
+    if (currentLayer.ptr != 0) {
+        setLayer(Unk_0203fb84_T<Layer>((Layer*)0));
     }
 }
 
-void Unk_020ce7e4::func_020ce538(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 f) {
+void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 f) {
     int flag = b ? 1 : 0;
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     fx32 x = pos.x;
@@ -89,17 +94,17 @@ void Unk_020ce7e4::func_020ce538(const Unk_Vec2& pos, BOOL b, int unused, u8 e, 
     H cell(data_020e4cf8);
     for (int i = 0; i < 9; i++) {
         Unk_0203fb84_T<Visual2dSprite> s = new (spritePool) Visual2dSprite();
-        unk_00[i] = s;
+        sprites[i] = s;
         s->setCellsName(cell);
         s->setCharsName(cell);
         s->setPaletteName(palette);
         s->setPos(x, y);
         s->screen = flag;
         if (i == 3 || i == 6) {
-            s->setCell(unk_38);
+            s->setCell(separatorFrame);
             x += 0x5000;
         } else {
-            s->setCell(unk_34);
+            s->setCell(digitFrame);
             x += 0xa000;
         }
         s->unk_10 = 1;
@@ -107,127 +112,127 @@ void Unk_020ce7e4::func_020ce538(const Unk_Vec2& pos, BOOL b, int unused, u8 e, 
             layer->func_02057ba4(s.ptr);
         }
     }
-    unk_28 = layer;
-    unk_40 = 1;
+    currentLayer = layer;
+    shown = 1;
     unk_41 = 0;
     unk_50 = e;
-    unk_54 = f;
+    resetTime = f;
 }
 
-void Unk_020ce7e4::func_020ce434() {
+void SplitTimeDisplay::removeSprites() {
     for (int i = 0; i < 9; i++) {
-        if (unk_00[i].ptr != 0) {
-            if (unk_28.ptr != 0) {
-                unk_28->func_02057a10(unk_00[i].ptr);
+        if (sprites[i].ptr != 0) {
+            if (currentLayer.ptr != 0) {
+                currentLayer->func_02057a10(sprites[i].ptr);
             }
-            unk_00[i] = (Visual2dSprite*)0;
+            sprites[i] = (Visual2dSprite*)0;
         }
     }
-    if (unk_24.ptr != 0 && unk_28.ptr != 0) {
-        unk_28->func_02057a10(unk_24.ptr);
+    if (unk_24.ptr != 0 && currentLayer.ptr != 0) {
+        currentLayer->func_02057a10(unk_24.ptr);
     }
     unk_24 = (Unk_020578d4*)0;
-    unk_28 = (Layer*)0;
-    unk_40 = 0;
+    currentLayer = (Layer*)0;
+    shown = 0;
     unk_41 = 0;
 }
 
-void Unk_020ce7e4::func_020ce38c(const Unk_0203fb84_T<Layer>& layer) {
-    if (unk_28.ptr == layer.ptr) {
+void SplitTimeDisplay::setLayer(const Unk_0203fb84_T<Layer>& layer) {
+    if (currentLayer.ptr == layer.ptr) {
         return;
     }
-    if (unk_28.ptr != 0) {
+    if (currentLayer.ptr != 0) {
         for (int i = 0; i < 9; i++) {
-            if (unk_00[i].ptr != 0) {
-                unk_28->func_02057a10(unk_00[i].ptr);
+            if (sprites[i].ptr != 0) {
+                currentLayer->func_02057a10(sprites[i].ptr);
             }
         }
         if (unk_24.ptr != 0) {
-            unk_28->func_02057a10(unk_24.ptr);
+            currentLayer->func_02057a10(unk_24.ptr);
         }
     }
-    unk_28 = layer;
-    if (unk_28.ptr != 0) {
+    currentLayer = layer;
+    if (currentLayer.ptr != 0) {
         for (int i = 0; i < 9; i++) {
-            if (unk_00[i].ptr != 0) {
-                unk_28->func_02057ba4(unk_00[i].ptr);
+            if (sprites[i].ptr != 0) {
+                currentLayer->func_02057ba4(sprites[i].ptr);
             }
         }
         if (unk_24.ptr != 0) {
-            unk_28->func_02057ba4(unk_24.ptr);
+            currentLayer->func_02057ba4(unk_24.ptr);
         }
     }
 }
 
-void Unk_020ce7e4::func_020ce338() {
-    unk_34 = 26;
-    unk_38 = 36;
-    unk_3C = 37;
-    unk_40 = 1;
+void SplitTimeDisplay::reset() {
+    digitFrame = 26;
+    separatorFrame = 36;
+    signFrame = 37;
+    shown = 1;
     unk_41 = 0;
     unk_44 = 0;
     unk_48 = 0;
     if (unk_50) {
-        unk_2C = unk_54;
+        timeValue = resetTime;
         unk_30 = 1;
     } else {
-        unk_2C = 0;
+        timeValue = 0;
         unk_30 = 0;
-        unk_2C = unk_54;
+        timeValue = resetTime;
     }
-    if (unk_00[0].ptr != 0) {
-        func_020cdfec();
+    if (sprites[0].ptr != 0) {
+        redraw();
     }
 }
 
-void Unk_020ce7e4::func_020ce2fc(u8 v) {
+void SplitTimeDisplay::setShown(u8 v) {
     if (v == 0 || unk_48 == 0) {
         for (int i = 0; i < 9; i++) {
-            if (unk_00[i].ptr != 0 && (i != 0 || unk_3C != 37)) {
-                unk_00[i]->unk_10 = v;
+            if (sprites[i].ptr != 0 && (i != 0 || signFrame != 37)) {
+                sprites[i]->unk_10 = v;
             }
         }
     }
     if (unk_24.ptr != 0) {
         unk_24->unk_10 = v;
     }
-    unk_40 = v;
+    shown = v;
 }
 
-void Unk_020ce7e4::func_020ce2e8(Unk_Vec2* pos) {
+void SplitTimeDisplay::getSize(Unk_Vec2* pos) {
     pos->x = 0x50000;
     pos->y = 0xb000;
 }
 
 #include <nitro/code32.h>
 
-void Unk_020ce7e4::func_020ce2ac() {
-    unk_34 = 0;
-    unk_38 = 10;
-    unk_3C = 12;
+void SplitTimeDisplay::setAhead() {
+    digitFrame = 0;
+    separatorFrame = 10;
+    signFrame = 12;
     if (unk_44 == 0) {
-        func_020cdfec();
+        redraw();
     }
 }
 
-void Unk_020ce7e4::func_020ce270() {
-    unk_34 = 13;
-    unk_38 = 23;
-    unk_3C = 24;
+void SplitTimeDisplay::setBehind() {
+    digitFrame = 13;
+    separatorFrame = 23;
+    signFrame = 24;
     if (unk_44 == 0) {
-        func_020cdfec();
+        redraw();
     }
 }
 
-void Unk_020ce7e4::func_020ce248(fx32 t) {
-    unk_2C = t;
+void SplitTimeDisplay::setTime(fx32 t) {
+    timeValue = t;
     if (unk_44 == 0) {
-        func_020cdfec();
+        redraw();
     }
 }
 
-void Unk_020ce7e4::func_020cdfec() {
-    fx32 time = unk_2C;
+void SplitTimeDisplay::redraw() {
+    fx32 time = timeValue;
     if (time < 0) {
         time = 0;
     } else if (time >= 0x176ffd7) {
@@ -238,20 +243,20 @@ void Unk_020ce7e4::func_020cdfec() {
     s32 minutes = seconds / 60;
     seconds -= minutes * 60;
     s32 hundredths = FX_Mul(time, FX32_CONST(100)) >> FX32_SHIFT;
-    unk_00[0]->setCell(unk_3C);
-    unk_00[1]->setCell(unk_34 + (minutes / 10 >= 10 ? 9 : minutes / 10));
-    unk_00[2]->setCell(unk_34 + minutes % 10);
-    unk_00[3]->setCell(unk_38);
-    unk_00[4]->setCell(unk_34 + seconds / 10);
-    unk_00[5]->setCell(unk_34 + seconds % 10);
-    unk_00[6]->setCell(unk_38);
-    unk_00[7]->setCell(unk_34 + hundredths / 10);
-    unk_00[8]->setCell(unk_34 + hundredths % 10);
+    sprites[0]->setCell(signFrame);
+    sprites[1]->setCell(digitFrame + (minutes / 10 >= 10 ? 9 : minutes / 10));
+    sprites[2]->setCell(digitFrame + minutes % 10);
+    sprites[3]->setCell(separatorFrame);
+    sprites[4]->setCell(digitFrame + seconds / 10);
+    sprites[5]->setCell(digitFrame + seconds % 10);
+    sprites[6]->setCell(separatorFrame);
+    sprites[7]->setCell(digitFrame + hundredths / 10);
+    sprites[8]->setCell(digitFrame + hundredths % 10);
     for (int i = 0; i < 9; i++) {
-        unk_00[i]->paletteOffset = unk_4C;
+        sprites[i]->paletteOffset = palette;
     }
-    if (unk_00[0].ptr != 0) {
-        unk_00[0]->unk_10 = (unk_40 && unk_3C != 37) ? 1 : 0;
+    if (sprites[0].ptr != 0) {
+        sprites[0]->unk_10 = (shown && signFrame != 37) ? 1 : 0;
     }
 }
 

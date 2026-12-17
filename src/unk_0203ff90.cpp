@@ -49,8 +49,8 @@ struct Unk_ov002_021108fc {
 #include "unk_027e0bb4.h"
 
 // REVISIT: src/unk_020b1454.h has the class; only its member is declared here (that header's includes are big).
-struct Unk_020b2228 {
-    void func_020b1e1c(const char* text, u8 flag, s32 frames);
+struct HudMessages {
+    void showMessage(const char* text, u8 flag, s32 frames);
 };
 
 extern "C" {
@@ -544,7 +544,7 @@ void Unk_020f3618::func_02040250() {
                     Unk_020ffbe0* loc = data_020ffbe0;
                     const char* fmt = func_0208a4a4(loc, func_0208a4c8(loc, "NetErrorLeft"));
                     func_0208a344(buf, sizeof(buf), fmt, name);
-                    ((Unk_020b2228*)raceHud->unk_03C)->func_020b1e1c(buf, 0, 0xb4);
+                    ((HudMessages*)raceHud->unk_03C)->showMessage(buf, 0, 0xb4);
                 }
                 if (!data_020ffc5c->func_02095484()) {
                     data_020ffc5c->func_020953c0(0);

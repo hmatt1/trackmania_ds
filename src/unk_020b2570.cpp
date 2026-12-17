@@ -48,21 +48,21 @@ struct HudTimer {
 };
 
 // The hot seat panel (src/unk_020b536c.cpp); only what this file calls.
-struct Unk_020b7068 {
-    void func_020b554c(s32 v);
-    void func_020b55a4(s32 v);
-    void func_020b55cc();
-    void func_020b561c(int i);
-    void func_020b5774(int i);
-    void func_020b58cc(int i);
-    void func_020b5a10();
-    void func_020b5b00();
-    void func_020b5b30(int i, s32 v);
-    void func_020b5b3c(int i, s32 v);
-    void func_020b5b48(int i, s32 v);
-    void func_020b5b8c(int sel);
-    void func_020b5ffc();
-    void func_020b6408(s32 count);
+struct HotSeatPanel {
+    void setTriesLimit(s32 v);
+    void setTimeLimit(s32 v);
+    void hideMessage();
+    void showNoTries(int i);
+    void showOutOfTime(int i);
+    void showStart(int i);
+    void hide();
+    void show();
+    void setTries(int i, s32 v);
+    void setTimeUsed(int i, s32 v);
+    void setBestTime(int i, s32 v);
+    void showRanking(int sel);
+    void resetPlayers();
+    void create(s32 count);
 };
 
 // Overlay 2's object at raceTrack; only what this file uses.
@@ -107,8 +107,8 @@ static inline HudTimer* Unk_020b39f4_counter(RaceHud* race) {
     return (HudTimer*)race->unk_128;
 }
 
-static inline Unk_020b7068* Unk_020b39f4_panel(RaceHud* race) {
-    return (Unk_020b7068*)((u8*)race + 0x298);
+static inline HotSeatPanel* Unk_020b39f4_panel(RaceHud* race) {
+    return (HotSeatPanel*)((u8*)race + 0x298);
 }
 
 // REVISIT: a player's ghost (unk_D4) is a counted pointer; src/unk_027e0bb4.h has it as a plain pointer. This view
@@ -247,20 +247,20 @@ void HotSeatRace::enter(int arg) {
         unk_5C = s->mode == 4;
         unk_54 = 0;
         restart(TRUE);
-        Unk_020b7068* panel = Unk_020b39f4_panel(raceHud);
+        HotSeatPanel* panel = Unk_020b39f4_panel(raceHud);
         if (arg == 0x23) {
-            panel->func_020b6408(unk_64.size());
+            panel->create(unk_64.size());
             if (unk_5C) {
-                panel->func_020b55a4(unk_50);
+                panel->setTimeLimit(unk_50);
             } else {
-                panel->func_020b554c(unk_58);
+                panel->setTriesLimit(unk_58);
             }
         } else {
-            panel->func_020b5ffc();
-            panel->func_020b5b00();
+            panel->resetPlayers();
+            panel->show();
         }
-        panel->func_020b5b8c(unk_4C);
-        panel->func_020b58cc(unk_4C);
+        panel->showRanking(unk_4C);
+        panel->showStart(unk_4C);
         raceHudSetMenuOpen(raceHud, 1, 0, 1);
         return;
     }
@@ -299,7 +299,7 @@ void HotSeatRace::enter(int arg) {
         RaceHud* race = raceHud;
         raceHudHideTop(race);
         raceHudHideBottom(race);
-        Unk_020b39f4_panel(raceHud)->func_020b5a10();
+        Unk_020b39f4_panel(raceHud)->hide();
         unk_61 = 0;
         unk_62 = 1;
         stateMachine->setNextState(0x30);
@@ -341,9 +341,9 @@ void HotSeatRace::enter(int arg) {
             playerManagerGetGhost(playerManager, i)->reset();
         }
         restart(TRUE);
-        Unk_020b7068* panel = Unk_020b39f4_panel(raceHud);
-        panel->func_020b5b8c(unk_4C);
-        panel->func_020b58cc(unk_4C);
+        HotSeatPanel* panel = Unk_020b39f4_panel(raceHud);
+        panel->showRanking(unk_4C);
+        panel->showStart(unk_4C);
         raceHudSetMenuOpen(raceHud, 1, 0, 1);
     }
 }
@@ -401,7 +401,7 @@ void HotSeatRace::restart(BOOL arg) {
         if (unk_64[unk_4C].unk_10 > unk_58) {
             func_020b28b8();
         }
-        Unk_020b39f4_panel(race)->func_020b5b30(unk_4C, unk_64[unk_4C].unk_10);
+        Unk_020b39f4_panel(race)->setTries(unk_4C, unk_64[unk_4C].unk_10);
     }
     raceTrackUpdateDetail(raceTrack, trackScene->unk_E8, 1);
     } else {
@@ -433,7 +433,7 @@ void HotSeatRace::update(int arg) {
         fx32 step = (u32)(arg << 12) + 0.5;
         r.unk_08 += FX_MUL(step, data_020f3638);
     }
-    Unk_020b39f4_panel(race)->func_020b5b3c(unk_4C, unk_64[unk_4C].unk_08);
+    Unk_020b39f4_panel(race)->setTimeUsed(unk_4C, unk_64[unk_4C].unk_08);
     if (finished) {
         void* q = cameraManager;
         if (!unk_5E) {
@@ -451,8 +451,8 @@ void HotSeatRace::update(int arg) {
             unk_64[unk_4C].unk_10++;
             hudTimerStop(Unk_020b39f4_counter(race));
             hudTimerBlink(Unk_020b39f4_counter(race), 1000);
-            Unk_020b39f4_panel(race)->func_020b5b48(unk_4C, unk_64[unk_4C].unk_04);
-            Unk_020b39f4_panel(race)->func_020b5b30(unk_4C, unk_64[unk_4C].unk_10);
+            Unk_020b39f4_panel(race)->setBestTime(unk_4C, unk_64[unk_4C].unk_04);
+            Unk_020b39f4_panel(race)->setTries(unk_4C, unk_64[unk_4C].unk_10);
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
             unk_5E = 1;
@@ -464,7 +464,7 @@ void HotSeatRace::update(int arg) {
         raceHudSetMenuOpen(race, 1, 0, 1);
         hudTimerStop(Unk_020b39f4_counter(race));
         hudTimerBlink(Unk_020b39f4_counter(race), 1000);
-        Unk_020b39f4_panel(race)->func_020b5774(unk_4C);
+        Unk_020b39f4_panel(race)->showOutOfTime(unk_4C);
         me->vf6();
         me->setFinishTime(unk_50);
         unk_64[unk_4C].unk_08 = unk_50;
@@ -480,7 +480,7 @@ void HotSeatRace::update(int arg) {
     if (unk_5F && in->isPressed(1)) {
         if (countdownRunning) {
             raceHudSetMenuOpen(race, 0, 0, 1);
-            Unk_020b39f4_panel(race)->func_020b55cc();
+            Unk_020b39f4_panel(race)->hideMessage();
             unk_5F = 0;
         } else {
             recordingManager->func_0209d690(FALSE, FALSE);
@@ -528,8 +528,8 @@ void HotSeatRace::func_020b28b8() {
         raceHudSetMenuOpen(race, 1, 0, 1);
         hudTimerStop(Unk_020b39f4_counter(race));
         hudTimerBlink(Unk_020b39f4_counter(race), 1000);
-        Unk_020b39f4_panel(race)->func_020b561c(unk_4C);
-        Unk_020b39f4_panel(race)->func_020b5b30(unk_4C, unk_64[unk_4C].unk_10);
+        Unk_020b39f4_panel(race)->showNoTries(unk_4C);
+        Unk_020b39f4_panel(race)->setTries(unk_4C, unk_64[unk_4C].unk_10);
         void* q = cameraManager;
         cameraManagerSetSwitchEnabled(q, 0);
         cameraManagerSwitchTo(q, 4, 0);

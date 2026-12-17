@@ -1,7 +1,7 @@
 // 0x020b179c..0x020b1e1c (.text), 0x020e2f34..0x020e2f60 (.data), 0x020db52c..0x020db554 (.rodata): one translation unit, Thumb. The race object's HUD parts are four
 // units in a row (src/unk_020b1454.cpp, src/unk_020b179c.cpp, src/unk_020b1e1c.cpp, src/unk_020b223c.cpp), each
 // with its own string pool; see src/unk_020b1454.h. The functions come in the reverse of their order here.
-// Unk_020b1de4 (race + 0x04): five digit sprites, unk_04 of unk_08 ("n/m", sprite 0xe between).
+// LapCounter (race + 0x04): five digit sprites, lap of lapCount ("n/m", sprite 0xe between).
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -43,19 +43,19 @@ Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
 static const s32 data_020db52c[10] = {10, 8, 11, 11, 12, 11, 11, 9, 10, 10};
 
-// ---- Unk_020b1de4 ----
+// ---- LapCounter ----
 
 static inline fx32 Unk_020b1de4_width(int d) {
     return (fx32)((data_020db52c[d] << 12) + 0.5);
 }
 
-Unk_020b1de4::Unk_020b1de4() : unk_00(1), unk_01(0), unk_04(-1), unk_08(1), unk_0C(0) {
+LapCounter::LapCounter() : shown(1), created(0), lap(-1), lapCount(1), separatorX(0) {
 }
 
-Unk_020b1de4::~Unk_020b1de4() {
+LapCounter::~LapCounter() {
 }
 
-void Unk_020b1de4::func_020b1bcc(int mode) {
+void LapCounter::create(int mode) {
     H palette("HUD/cell/HUD_UI_palette");
     H cell("HUD/cell/HUD_Small");
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
@@ -69,138 +69,138 @@ void Unk_020b1de4::func_020b1bcc(int mode) {
         flag = TRUE;
         break;
     }
-    unk_04 = -1;
+    lap = -1;
     for (u32 i = 0; i < 5; i++) {
-        unk_10[i] = new (spritePool) Visual2dSprite(cell, palette, flag, 0x32, 0);
-        unk_10[i]->unk_10 = 0;
-        layer->func_02057ba4(unk_10[i].ptr);
+        digits[i] = new (spritePool) Visual2dSprite(cell, palette, flag, 0x32, 0);
+        digits[i]->unk_10 = 0;
+        layer->func_02057ba4(digits[i].ptr);
     }
     fx32 x = 0x21000;
     x -= Unk_020b1de4_width(0);
-    unk_10[4]->setCell(0);
-    unk_10[4]->setPos(x, 0xb3000);
-    unk_10[4]->unk_10 = 0;
+    digits[4]->setCell(0);
+    digits[4]->setPos(x, 0xb3000);
+    digits[4]->unk_10 = 0;
     x -= Unk_020b1de4_width(0);
-    unk_10[3]->setCell(0);
-    unk_10[3]->setPos(x, 0xb3000);
+    digits[3]->setCell(0);
+    digits[3]->setPos(x, 0xb3000);
     x -= 0x6000;
-    unk_0C = x;
-    unk_10[2]->setCell(0xe);
-    unk_10[2]->setPos(x, 0xb3000);
+    separatorX = x;
+    digits[2]->setCell(0xe);
+    digits[2]->setPos(x, 0xb3000);
     x -= Unk_020b1de4_width(0);
-    unk_10[1]->setCell(0);
-    unk_10[1]->setPos(x, 0xb3000);
+    digits[1]->setCell(0);
+    digits[1]->setPos(x, 0xb3000);
     x -= Unk_020b1de4_width(0);
-    unk_10[0]->setCell(0);
-    unk_10[0]->setPos(x, 0xb3000);
-    unk_10[0]->unk_10 = 0;
-    unk_01 = 1;
+    digits[0]->setCell(0);
+    digits[0]->setPos(x, 0xb3000);
+    digits[0]->unk_10 = 0;
+    created = 1;
 }
 
-void Unk_020b1de4::func_020b1b38() {
+void LapCounter::destroy() {
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     for (u32 i = 0; i < 5; i++) {
-        if (unk_10[i].ptr != 0) {
-            layer->func_02057a10(unk_10[i].ptr);
+        if (digits[i].ptr != 0) {
+            layer->func_02057a10(digits[i].ptr);
         }
-        unk_10[i] = 0;
+        digits[i] = 0;
     }
 }
 
-void Unk_020b1de4::func_020b1aec(u8 show) {
-    if (unk_01) {
-        unk_00 = show;
+void LapCounter::setShown(u8 show) {
+    if (created) {
+        shown = show;
         for (u32 i = 0; i < 5; i++) {
-            if (unk_10[i].ptr != 0) {
-                unk_10[i]->unk_10 = show;
+            if (digits[i].ptr != 0) {
+                digits[i]->unk_10 = show;
             }
         }
         if (show) {
-            if (unk_08 < 10 && unk_10[4].ptr != 0) {
-                unk_10[4]->unk_10 = 0;
+            if (lapCount < 10 && digits[4].ptr != 0) {
+                digits[4]->unk_10 = 0;
             }
-            if (unk_04 < 10 && unk_10[0].ptr != 0) {
-                unk_10[0]->unk_10 = 0;
+            if (lap < 10 && digits[0].ptr != 0) {
+                digits[0]->unk_10 = 0;
             }
         }
     }
 }
 
-void Unk_020b1de4::func_020b1adc() {
-    unk_04 = -1;
-    func_020b179c(unk_08);
+void LapCounter::reset() {
+    lap = -1;
+    setLapCount(lapCount);
 }
 
-void Unk_020b1de4::func_020b19b8() {
-    if (unk_01) {
-        s32 n = unk_08;
+void LapCounter::update() {
+    if (created) {
+        s32 n = lapCount;
         s32 v = n - raceTrack->state->unk_1C + 1;
         if (v > n) {
             v = n;
         }
-        if (v != unk_04) {
-            if (unk_04 < 10 && v >= 10) {
-                unk_10[0]->unk_10 = 1;
+        if (v != lap) {
+            if (lap < 10 && v >= 10) {
+                digits[0]->unk_10 = 1;
             }
-            fx32 x = unk_0C;
+            fx32 x = separatorX;
             if (v >= 10) {
                 s32 d = v % 10;
                 x -= Unk_020b1de4_width(d);
-                unk_10[1]->setCell(d);
-                unk_10[1]->setPos(x, 0xb3000);
+                digits[1]->setCell(d);
+                digits[1]->setPos(x, 0xb3000);
                 d = v / 10;
                 x -= Unk_020b1de4_width(d);
-                unk_10[0]->setCell(d);
-                unk_10[0]->setPos(x, 0xb3000);
+                digits[0]->setCell(d);
+                digits[0]->setPos(x, 0xb3000);
             } else {
                 x -= Unk_020b1de4_width(v);
-                unk_10[1]->setCell(v % 10);
-                unk_10[1]->setPos(x, 0xb3000);
+                digits[1]->setCell(v % 10);
+                digits[1]->setPos(x, 0xb3000);
             }
-            unk_04 = v;
+            lap = v;
         }
     }
 }
 
-void Unk_020b1de4::func_020b179c(u32 n) {
-    if (unk_01) {
+void LapCounter::setLapCount(u32 n) {
+    if (created) {
         fx32 x = n > 9 ? 0x32000 : 0x21000;
         if (n >= 10) {
             u32 d = n % 10;
             x -= Unk_020b1de4_width(d);
-            unk_10[4]->setCell(d);
-            unk_10[4]->setPos(x, 0xb3000);
+            digits[4]->setCell(d);
+            digits[4]->setPos(x, 0xb3000);
             d = n / 10;
             x -= Unk_020b1de4_width(d);
-            unk_10[3]->setCell(d);
-            unk_10[3]->setPos(x, 0xb3000);
+            digits[3]->setCell(d);
+            digits[3]->setPos(x, 0xb3000);
         } else {
             x -= Unk_020b1de4_width(n);
-            unk_10[4]->setPos(x, 0xb3000);
-            unk_10[4]->unk_10 = 0;
-            unk_10[3]->setCell(n);
-            unk_10[3]->setPos(x, 0xb3000);
+            digits[4]->setPos(x, 0xb3000);
+            digits[4]->unk_10 = 0;
+            digits[3]->setCell(n);
+            digits[3]->setPos(x, 0xb3000);
         }
         x -= 0x6000;
-        unk_0C = x;
-        unk_10[2]->setCell(0xe);
-        unk_10[2]->setPos(x, 0xb3000);
-        if (unk_04 != -1) {
-            if (unk_04 >= 10) {
-                s32 d = unk_04 % 10;
+        separatorX = x;
+        digits[2]->setCell(0xe);
+        digits[2]->setPos(x, 0xb3000);
+        if (lap != -1) {
+            if (lap >= 10) {
+                s32 d = lap % 10;
                 x -= Unk_020b1de4_width(d);
-                unk_10[1]->setCell(d);
-                unk_10[1]->setPos(x, 0xb3000);
-                d = unk_04 / 10;
+                digits[1]->setCell(d);
+                digits[1]->setPos(x, 0xb3000);
+                d = lap / 10;
                 x -= Unk_020b1de4_width(d);
-                unk_10[0]->setCell(d);
-                unk_10[0]->setPos(x, 0xb3000);
+                digits[0]->setCell(d);
+                digits[0]->setPos(x, 0xb3000);
             } else {
-                x -= Unk_020b1de4_width(unk_04);
-                unk_10[1]->setCell(unk_04 % 10);
-                unk_10[1]->setPos(x, 0xb3000);
+                x -= Unk_020b1de4_width(lap);
+                digits[1]->setCell(lap % 10);
+                digits[1]->setPos(x, 0xb3000);
             }
         }
-        unk_08 = n;
+        lapCount = n;
     }
 }

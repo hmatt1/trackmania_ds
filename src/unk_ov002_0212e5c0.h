@@ -1,5 +1,5 @@
 // raceHud: overlay 2's race HUD (src/unk_ov002_0211a91c.cpp has the whole class). Only the members the main program
-// uses are known: unk_03C (passed to func_020b1e1c with a text) and unk_128 (the race clock, a HudTimer, passed to
+// uses are known: unk_03C (the HudMessages, passed to showMessage with a text) and unk_128 (the race clock, a HudTimer, passed to
 // overlay 2's hudTimerStart, hudTimerSetCountUp and hudTimerReset).
 #ifndef UNK_OV002_0212E5C0_H
 #define UNK_OV002_0212E5C0_H
@@ -20,7 +20,7 @@ struct RaceHud {
     u8 unk_154[0xd];
     u8 clockRunning;  // EVIDENCE: the race clock's running flag (HudTimer::running; hudTimerStart sets it). Was unk_161.
     u8 unk_162[0x264 - 0x162];
-    // An Unk_020b86ec (src/unk_020b7f00.h), 0x30 bytes. REVISIT: kept as bytes: including that header here (it
+    // An RetriesPanel (src/unk_020b7f00.h), 0x30 bytes. REVISIT: kept as bytes: including that header here (it
     // needs src/unk_0208a960.h) changed the code of src/unk_020052cc.cpp, which includes this one in ARM mode.
     u8 unk_264[0x6f0 - 0x264];
     u8 topShown;     // read by overlay 2's pause screen (src/unk_ov002_020ffe00.cpp). See src/unk_ov002_0211a91c.cpp.

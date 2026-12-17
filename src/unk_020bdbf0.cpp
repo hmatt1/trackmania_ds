@@ -135,12 +135,12 @@ void raceTrackRestart(RaceTrack* p, int a);
 }
 
 // The HUD (src/unk_020c6010.cpp); only what this file calls.
-struct Unk_020c6ffc {
-    s32 func_020c63a8(int i);
+struct NetworkPanel {
+    s32 getBestTime(int i);
 };
 
-static inline Unk_020c6ffc* Unk_020bdbf0_hud(RaceHud* p) {
-    return (Unk_020c6ffc*)((u8*)p + 0x4ec);
+static inline NetworkPanel* Unk_020bdbf0_hud(RaceHud* p) {
+    return (NetworkPanel*)((u8*)p + 0x4ec);
 }
 
 // 20 bytes: a player's place in a network race (0x020c04d0 sorts them by time).
@@ -272,10 +272,11 @@ struct QuickRaceResultScreen : RaceResultScreen {
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
 };
 
-// EVIDENCE: the end of PuzzleTestDrive's run: its update goes here (0x2d) when finished in TrackEditor (0x56); no
-//   items, confirming goes back to 0x56. Was Unk_020bf804.
-struct PuzzleTestResultScreen : RaceResultScreen {
-    PuzzleTestResultScreen();
+// EVIDENCE: the end of EditorTestDrive's run: its update goes here (0x2d) when finished in TrackEditor (0x56); no
+//   items, confirming goes back to 0x56. EditorTestDrive is the free editor's test drive (a puzzle's,
+//   PuzzleTestDrive, goes to PuzzleResultScreen 0x2c). Was Unk_020bf804, then PuzzleTestResultScreen.
+struct EditorTestResultScreen : RaceResultScreen {
+    EditorTestResultScreen();
     virtual void onConfirmNoItem();
     virtual void makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p);
     virtual const char* bottomScreenBackground() { return 0; }
@@ -459,7 +460,7 @@ void RaceResultScreen::addResult(Unk_Ptr<Menu> a) {
     UiFactory* m = uiFactory;
     if (freshResult) {
         unlockedBefore = getUnlockedBits();
-        retries = ((Unk_020b86ec*)raceHud->unk_264)->func_020b7f80();
+        retries = ((RetriesPanel*)raceHud->unk_264)->getRetries();
         raceTime = raceHud->raceTime;
     }
     s32 medal = getMedal();
@@ -728,7 +729,7 @@ s32 RaceResultScreen::getNetworkMedal(s32 player) {
     std::vector<Unk_020bdbf0_Rank> v(n);
     for (s32 i = 0; i < n; i++) {
         v[i].unk_08 = i;
-        v[i].unk_0C = Unk_020bdbf0_hud(raceHud)->func_020c63a8(i);
+        v[i].unk_0C = Unk_020bdbf0_hud(raceHud)->getBestTime(i);
         if (v[i].unk_0C == 0) {
             v[i].unk_0C = 0x7fffffff;
         }
@@ -861,7 +862,7 @@ void RaceResultScreen::saveRecord() {
     Unk_020cc8b0* rec = (Unk_020cc8b0*)saveTables->tables[saveTables->profile * 3 + 2].table;
     s32 mode = s->mode;
     if (mode == 8) {
-        s32 v = ((Unk_020b86ec*)raceHud->unk_264)->func_020b7f80();
+        s32 v = ((RetriesPanel*)raceHud->unk_264)->getRetries();
         rec->func_020cbc9c(mode);
         rec->func_020cbd98(mode, raceHud->raceTime);
         if (rec->func_020cbe6c(mode, s->difficulty, (u8)s->trackNumber, v)) {
@@ -888,7 +889,7 @@ void RaceResultScreen::saveRecord() {
                     best = TRUE;
                 }
             } else {
-                u8 v = ((Unk_020b86ec*)raceHud->unk_264)->func_020b7f80();
+                u8 v = ((RetriesPanel*)raceHud->unk_264)->getRetries();
                 if (e->unk_02 == 255 || e->unk_02 > v) {
                     e->func_020935fc(v);
                 }
@@ -1103,17 +1104,17 @@ void PuzzleResultScreen::leave(int arg) {
     RaceResultScreen::leave(arg);
 }
 
-// ---- PuzzleTestResultScreen ----
+// ---- EditorTestResultScreen ----
 
-PuzzleTestResultScreen::PuzzleTestResultScreen() : RaceResultScreen(0x2d) {
+EditorTestResultScreen::EditorTestResultScreen() : RaceResultScreen(0x2d) {
     unk_1B = 1;
 }
-void PuzzleTestResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
+void EditorTestResultScreen::makeItems(Unk_020bb914_Items* items, Unk_020bb914_15* p) {
     func_ov002_02115c18(raceTrack);
     p->unk_08 = 0;
 }
 
-void PuzzleTestResultScreen::onConfirmNoItem() {
+void EditorTestResultScreen::onConfirmNoItem() {
     goTo(0x56, 2, 0, 0, 1);
 }
 
@@ -1433,7 +1434,7 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
         v[i].unk_10 = !idle;
         v[i].unk_00 = g->unk_92C[i];
         v[i].unk_08 = i;
-        v[i].unk_0C = Unk_020bdbf0_hud(raceHud)->func_020c63a8(i);
+        v[i].unk_0C = Unk_020bdbf0_hud(raceHud)->getBestTime(i);
         if (v[i].unk_0C == 0) {
             v[i].unk_0C = 0x7fffffff;
         }
@@ -1441,7 +1442,7 @@ void NetworkRaceResultScreen::makeMenus(Unk_Ptr<Menu> a, Unk_Ptr<Menu> b) {
     std::sort(v.begin(), v.end());
     for (s32 k = 0; k < n; k++) {
         s32 player = v[k].unk_08;
-        s32 time = Unk_020bdbf0_hud(raceHud)->func_020c63a8(player);
+        s32 time = Unk_020bdbf0_hud(raceHud)->getBestTime(player);
         times[k].createSprites(pos, 1, 0, 0, 0, 1);
         times[k].setTime(time);
         if (time == 0 || time >= g->func_02040064()) {

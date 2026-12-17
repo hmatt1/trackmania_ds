@@ -24,86 +24,104 @@ struct HudTimer {
     void createSprites(const Unk_Vec2& pos, int a, int b, u8 c, int d, u8 e);
 };
 
+// The HUD parts' common methods (EVIDENCE for each class below): create(mode) is called by RaceHud::load, destroy
+// by RaceHud::unload, reset by raceHudReset, update by raceHudUpdate each frame, setShown by raceHudShowTop /
+// raceHudHideTop (or the Bottom pair).
+
 // Three digit sprites (race + 0x2c).
-struct Unk_020b1770 {
+// EVIDENCE: update shows the followed player's speed (Player::speed, VEC_Mag of the velocity) times 3.6, i.e. km/h,
+//   in up to three digits ("HUD/cell/HUD_Small"), leading zeros hidden. Was Unk_020b1770.
+struct Speedometer {
     typedef Visual2dSprite::H H;
 
-    u8 unk_00;
-    u8 unk_01;
-    Unk_0203fb84_T<Visual2dSprite> unk_04[3];
+    u8 shown;     // EVIDENCE: set by setShown; update draws only while set. Was unk_00.
+    u8 created;   // EVIDENCE: set at the end of create; setShown/update test it. Was unk_01.
+    Unk_0203fb84_T<Visual2dSprite> digits[3];  // EVIDENCE: hundreds, tens, units (setCell(digit)). Was unk_04.
 
-    Unk_020b1770();
-    ~Unk_020b1770();
-    void func_020b1454();
-    void func_020b1574(u8 show);
-    void func_020b1594();
-    void func_020b1598();
-    void func_020b1628(int mode);
+    Speedometer();
+    ~Speedometer();
+    void update();              // EVIDENCE: see above. Was func_020b1454.
+    void setShown(u8 show);     // Was func_020b1574.
+    void reset();               // empty. Was func_020b1594.
+    void destroy();             // EVIDENCE: takes the sprites out of the layer. Was func_020b1598.
+    void create(int mode);      // EVIDENCE: makes the three sprites. Was func_020b1628.
 };
 
-// Five digit sprites (race + 0x04): unk_04 (-1 for none) of unk_08.
-struct Unk_020b1de4 {
+// Five digit sprites (race + 0x04): lap (-1 for none) of lapCount.
+// EVIDENCE: "lap/laps": sprites [0],[1] the current lap, [2] cell 0xe (the separator), [3],[4] the lap count;
+//   RaceHud::setLaps gives it raceTrack->lapCount (setLapCount), update computes the lap as lapCount + 1 minus
+//   raceTrack's state->unk_1C (the laps left?), at most lapCount.
+//   Was Unk_020b1de4.
+struct LapCounter {
     typedef Visual2dSprite::H H;
 
-    u8 unk_00;
-    u8 unk_01;
-    s32 unk_04;
-    s32 unk_08;
-    fx32 unk_0C;
-    Unk_0203fb84_T<Visual2dSprite> unk_10[5];
+    u8 shown;           // EVIDENCE: set by setShown. Was unk_00.
+    u8 created;         // EVIDENCE: set at the end of create. Was unk_01.
+    s32 lap;            // EVIDENCE: the lap shown (update); -1 for none (reset). Was unk_04.
+    s32 lapCount;       // EVIDENCE: setLapCount's n. Was unk_08.
+    fx32 separatorX;    // EVIDENCE: the x of the separator sprite; the lap's digits go left of it. Was unk_0C.
+    Unk_0203fb84_T<Visual2dSprite> digits[5];  // EVIDENCE: see the class. Was unk_10.
 
-    Unk_020b1de4();
-    ~Unk_020b1de4();
-    void func_020b179c(u32 n);
-    void func_020b19b8();
-    void func_020b1adc();
-    void func_020b1aec(u8 show);
-    void func_020b1b38();
-    void func_020b1bcc(int mode);
+    LapCounter();
+    ~LapCounter();
+    void setLapCount(u32 n);    // EVIDENCE: RaceHud::setLaps passes raceTrack->lapCount. Was func_020b179c.
+    void update();              // Was func_020b19b8.
+    void reset();               // EVIDENCE: lap = -1, redraws. Was func_020b1adc.
+    void setShown(u8 show);     // Was func_020b1aec.
+    void destroy();             // Was func_020b1b38.
+    void create(int mode);      // Was func_020b1bcc.
 };
 
-// Three texts (race + 0x3c); func_020b1e1c shows a text for unk_04 frames.
-struct Unk_020b2228 {
-    u8 unk_00;
-    u8 unk_01;
-    s32 unk_04;
-    u8 unk_08;
-    Unk_Ptr<TextNode> unk_0C;
+// Three texts (race + 0x3c); showMessage shows a text for framesLeft frames.
+// EVIDENCE: showMessage(text, flag, frames) sets the first text and clears the others; update counts the frames down
+//   and clears all three at 0; src/unk_0203ff90.cpp shows "NetErrorLeft" with it for 0xb4 frames. Was Unk_020b2228.
+struct HudMessages {
+    u8 shown;           // EVIDENCE: set by setShown. Was unk_00.
+    u8 created;         // EVIDENCE: set at the end of create. Was unk_01.
+    s32 framesLeft;     // EVIDENCE: showMessage's frames; update clears the texts when it reaches 0. Was unk_04.
+    u8 unk_08;          // NOTE: showMessage's flag; nothing here reads it.
+    Unk_Ptr<TextNode> mainText;  // EVIDENCE: the text showMessage sets. Was unk_0C.
+    // NOTE: two more texts in font 3, the second 2 pixels right and down at depth 1 (a shadow?); only cleared here.
     Unk_Ptr<TextNode> unk_10;
     Unk_Ptr<TextNode> unk_14;
 
-    Unk_020b2228();
-    ~Unk_020b2228();
-    void func_020b1e1c(const char* text, u8 flag, s32 frames);
-    void func_020b1e8c(u8 show);
-    void func_020b1eb0();
-    void func_020b1efc();
-    void func_020b1f00();
-    void func_020b1f04(int mode);
+    HudMessages();
+    ~HudMessages();
+    void showMessage(const char* text, u8 flag, s32 frames);  // EVIDENCE: see the class. Was func_020b1e1c.
+    void setShown(u8 show);     // Was func_020b1e8c.
+    void update();              // Was func_020b1eb0.
+    void reset();               // empty. Was func_020b1efc.
+    void destroy();             // empty. Was func_020b1f00.
+    void create(int mode);      // Was func_020b1f04.
 };
 
 // The texts "TargetText" and "BestText" and two counters (race + 0x1ac).
-struct Unk_020b2548 {
-    u8 unk_00;
-    u8 unk_01;
-    Unk_Ptr<TextNode> unk_04;
-    HudTimer unk_08;
-    Unk_Ptr<TextNode> unk_5C;
-    HudTimer unk_60;
+// EVIDENCE: "TargetText" over the target time and "BestText" over the best time; raceHudSetupTargets sets the best
+//   from the profile's record and the target from the medal / ghost times, raceHudUpdateBest blinks a new best.
+//   Was Unk_020b2548.
+struct TargetPanel {
+    u8 shown;           // EVIDENCE: set by setShown. Was unk_00.
+    u8 created;         // EVIDENCE: set at the end of create. Was unk_01.
+    Unk_Ptr<TextNode> targetLabel;  // EVIDENCE: "TargetText". Was unk_04.
+    HudTimer targetTime;            // EVIDENCE: under targetLabel; the medal / ghost time to beat. Was unk_08.
+    Unk_Ptr<TextNode> bestLabel;    // EVIDENCE: "BestText". Was unk_5C.
+    HudTimer bestTime;              // EVIDENCE: under bestLabel; the saved record (func_020cbf78 ...). Was unk_60.
 
-    Unk_020b2548();
-    ~Unk_020b2548();
-    void func_020b223c(s32 v);
-    void func_020b2258(u8 show);
-    void func_020b2290();
-    void func_020b2294();
-    void func_020b22a8(int mode);
+    TargetPanel();
+    ~TargetPanel();
+    void update(s32 v);         // Was func_020b223c.
+    void setShown(u8 show);     // Was func_020b2258.
+    void reset();               // empty. Was func_020b2290.
+    void destroy();             // Was func_020b2294.
+    void create(int mode);      // Was func_020b22a8.
 };
 
 // The race object's two layers (unk_6F4, unk_6F8).
+// EVIDENCE: they return RaceHud's topTree (0x6f4) and bottomTree (0x6f8); the parts' create(mode) adds their texts
+//   to the bottom one for mode 1. Were func_020b218c, func_020b21ac.
 extern "C" {
-Unk_Ptr<Menu> func_020b218c(RaceHud* p);
-Unk_Ptr<Menu> func_020b21ac(RaceHud* p);
+Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* p);
+Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* p);
 }
 
 #endif

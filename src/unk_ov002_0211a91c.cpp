@@ -3,7 +3,7 @@
 // (0x0211a91c..0x0211bb78, after nitro/code32.h at the end of the file, so the __sinit is ARM too).
 //
 // RaceHud (raceHud, 0x710 bytes, made by src/unk_02091efc.cpp): the race's HUD. Its parts are the
-// main program's (the lap and position sprites lapCounter/unk_02C, the texts messages, the counters splitTime/splitDiff, the
+// main program's (the lap and speed sprites lapCounter/speedometer, the texts messages, the counters splitTime/splitDiff, the
 // "Retries" texts retriesPanel, the hot seat panel hotSeatPanel, the network texts networkPanel); load (vf0) sets them up for the game
 // mode (raceSetup->mode) with the bottom screen's background, the track name texts (0x0211bd68) and the
 // two text layers topTree/bottomTree; unload (vf1) takes them down. The functions come in the reverse of their order here.
@@ -46,135 +46,135 @@ struct HudTimer {
 };
 
 // The HUD's parts (src/unk_020b1454.h, with the counter above).
-struct Unk_020b1770 {
-    u8 unk_00;
-    u8 unk_01;
-    Unk_0203fb84_T<Visual2dSprite> unk_04[3];
+struct Speedometer {
+    u8 shown;
+    u8 created;
+    Unk_0203fb84_T<Visual2dSprite> digits[3];
 
-    Unk_020b1770();
-    ~Unk_020b1770();
-    void func_020b1574(u8 show);
-    void func_020b1594();
-    void func_020b1598();
-    void func_020b1628(int mode);
+    Speedometer();
+    ~Speedometer();
+    void setShown(u8 show);
+    void reset();
+    void destroy();
+    void create(int mode);
 };
 
-struct Unk_020b1de4 {
-    u8 unk_00;
-    u8 unk_01;
-    s32 unk_04;
-    s32 unk_08;
-    fx32 unk_0C;
-    Unk_0203fb84_T<Visual2dSprite> unk_10[5];
+struct LapCounter {
+    u8 shown;
+    u8 created;
+    s32 lap;
+    s32 lapCount;
+    fx32 separatorX;
+    Unk_0203fb84_T<Visual2dSprite> digits[5];
 
-    Unk_020b1de4();
-    ~Unk_020b1de4();
-    void func_020b179c(u32 n);
-    void func_020b1adc();
-    void func_020b1aec(u8 show);
-    void func_020b1b38();
-    void func_020b1bcc(int mode);
+    LapCounter();
+    ~LapCounter();
+    void setLapCount(u32 n);
+    void reset();
+    void setShown(u8 show);
+    void destroy();
+    void create(int mode);
 };
 
-struct Unk_020b2228 {
-    u8 unk_00;
-    u8 unk_01;
-    s32 unk_04;
+struct HudMessages {
+    u8 shown;
+    u8 created;
+    s32 framesLeft;
     u8 unk_08;
-    Unk_Ptr<TextNode> unk_0C;
+    Unk_Ptr<TextNode> mainText;
     Unk_Ptr<TextNode> unk_10;
     Unk_Ptr<TextNode> unk_14;
 
-    Unk_020b2228();
-    ~Unk_020b2228();
-    void func_020b1e8c(u8 show);
-    void func_020b1efc();
-    void func_020b1f00();
-    void func_020b1f04(int mode);
+    HudMessages();
+    ~HudMessages();
+    void setShown(u8 show);
+    void reset();
+    void destroy();
+    void create(int mode);
 };
 
-struct Unk_020b2548 {
-    u8 unk_00;
-    u8 unk_01;
-    Unk_Ptr<TextNode> unk_04;
-    HudTimer unk_08;
-    Unk_Ptr<TextNode> unk_5C;
-    HudTimer unk_60;
+struct TargetPanel {
+    u8 shown;
+    u8 created;
+    Unk_Ptr<TextNode> targetLabel;
+    HudTimer targetTime;
+    Unk_Ptr<TextNode> bestLabel;
+    HudTimer bestTime;
 
-    Unk_020b2548();
-    ~Unk_020b2548();
-    void func_020b223c(s32 v);
-    void func_020b2258(u8 show);
-    void func_020b2290();
-    void func_020b2294();
-    void func_020b22a8(int mode);
+    TargetPanel();
+    ~TargetPanel();
+    void update(s32 v);
+    void setShown(u8 show);
+    void reset();
+    void destroy();
+    void create(int mode);
 };
 
 // src/unk_020cdb94.cpp.
-struct Unk_020cde4c {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    Unk_0203fb84_T<Visual2dSprite> unk_04;
-    s32 unk_08;
-    s32 unk_0C;
+struct CountdownDisplay {
+    u8 visible;
+    u8 created;
+    u8 shown;
+    Unk_0203fb84_T<Visual2dSprite> sprite;
+    s32 step;
+    s32 goFrames;
 
-    Unk_020cde4c();
-    ~Unk_020cde4c();
-    void func_020cdd24(BOOL b);
-    void func_020cdc9c();
-    void func_020cdc98();
-    void func_020cdbac(s32 t);
-    void func_020cdb94(u8 v);
+    CountdownDisplay();
+    ~CountdownDisplay();
+    void create(BOOL b);
+    void destroy();
+    void reset();
+    void update(s32 t);
+    void setShown(u8 v);
 };
 
 // src/unk_020cdfec.cpp.
-struct Unk_020ce7e4 {
-    Unk_0203fb84_T<Visual2dSprite> unk_00[9];
+struct SplitTimeDisplay {
+    Unk_0203fb84_T<Visual2dSprite> sprites[9];
     Unk_0203fb84_T<Unk_020578d4> unk_24;
-    Unk_0203fb84_T<Layer> unk_28;
-    fx32 unk_2C;
+    Unk_0203fb84_T<Layer> currentLayer;
+    fx32 timeValue;
     u8 unk_30;
-    s32 unk_34;
-    s32 unk_38;
-    s32 unk_3C;
-    u8 unk_40;
+    s32 digitFrame;
+    s32 separatorFrame;
+    s32 signFrame;
+    u8 shown;
     u8 unk_41;
     s32 unk_44;
     s32 unk_48;
-    s32 unk_4C;
+    s32 palette;
     u8 unk_50;
-    s32 unk_54;
+    s32 resetTime;
 
-    Unk_020ce7e4();
-    ~Unk_020ce7e4();
-    void func_020ce434();
-    void func_020ce338();
-    void func_020ce2fc(u8 v);
-    static void func_020ce2e8(Unk_Vec2* pos);
-    void func_020ce2ac();
-    void func_020ce270();
-    void func_020ce248(fx32 t);
+    SplitTimeDisplay();
+    ~SplitTimeDisplay();
+    void removeSprites();
+    void reset();
+    void setShown(u8 v);
+    static void getSize(Unk_Vec2* pos);
+    void setAhead();
+    void setBehind();
+    void setTime(fx32 t);
 };
 
 // The hot seat panel (src/unk_020b536c.cpp), 0x254 bytes.
-struct Unk_020b7068 {
+struct HotSeatPanel {
     u32 unk_000[0x254 / 4];
 
-    Unk_020b7068();
-    ~Unk_020b7068();
-    void func_020b5a10();
-    void func_020b5b00();
+    HotSeatPanel();
+    ~HotSeatPanel();
+    void hide();
+    void show();
 };
 
 // The network race's texts (src/unk_020c6010.cpp), 0x204 bytes.
-struct Unk_020c6ffc {
+struct NetworkPanel {
     u32 unk_000[0x204 / 4];
 
-    Unk_020c6ffc();
-    ~Unk_020c6ffc();
-    void func_020c6168();
-    void func_020c6260();
+    NetworkPanel();
+    ~NetworkPanel();
+    void hide();
+    void show();
 };
 
 // The HUD's backing quads (src/unk_0209f724.cpp).
@@ -228,7 +228,7 @@ Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 u32 func_0208a390(const char* s);
 void getPuzzleMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
 void getPlatformMedalTargets(Progression* p, s32* a, s32* b, s32* c, int mode, u32 d, u32 e);
-Unk_Ptr<Menu> func_020b218c(struct RaceHud* p);
+Unk_Ptr<Menu> raceHudGetTopTree(struct RaceHud* p);
 Unk_Vec2 func_ov002_0210eb0c(int a);
 void hudTimerStop(HudTimer* p);
 void hudTimerStart(HudTimer* p);
@@ -240,13 +240,13 @@ void func_ov002_0210af48(elVisualParticle* p, NameId<GraphicsNames> key);
 
 // REVISIT: these members take an argument in the ROM (the callers pass it in r1) though dsd's names (and the units
 // that define them) have none: called by their symbol names with the argument.
-void _ZN12Unk_020b177013func_020b1454Ev(Unk_020b1770* p, int a);
-void _ZN12Unk_020b1de413func_020b19b8Ev(Unk_020b1de4* p, int a);
-void _ZN12Unk_020b222813func_020b1eb0Ev(Unk_020b2228* p, int a);
-void _ZN12Unk_020b86ec13func_020b7ff8Ev(Unk_020b86ec* p, int a);
-void _ZN12Unk_020b706813func_020b5fc4Ev(Unk_020b7068* p, int a);
-void _ZN12Unk_020c6ffc13func_020c63b4Ev(Unk_020c6ffc* p, int a);
-void _ZN12Unk_020ce7e413func_020ce538ERK8Unk_Vec2iihl(Unk_020ce7e4* p, const Unk_Vec2& pos, int a, int b, u8 c, s32 d,
+void _ZN11Speedometer6updateEv(Speedometer* p, int a);
+void _ZN10LapCounter6updateEv(LapCounter* p, int a);
+void _ZN11HudMessages6updateEv(HudMessages* p, int a);
+void _ZN12RetriesPanel6updateEv(RetriesPanel* p, int a);
+void _ZN12HotSeatPanel6updateEv(HotSeatPanel* p, int a);
+void _ZN12NetworkPanel6updateEv(NetworkPanel* p, int a);
+void _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihl(SplitTimeDisplay* p, const Unk_Vec2& pos, int a, int b, u8 c, s32 d,
                                                       int e);
 }
 
@@ -261,17 +261,16 @@ typedef NameId<SpriteNames> Unk_0212e5c0_H;
 //   parts (laps, race clock, split times, "Retries" texts, hot seat and network panels); updateRace's caller
 //   (src/unk_01fffa74.cpp) runs raceHudUpdate each frame. Was Unk_0212e5c0.
 struct RaceHud {
-    Unk_020b1de4 lapCounter;  // EVIDENCE: setLaps gives it raceTrack->lapCount (func_020b179c). Was unk_004.
+    LapCounter lapCounter;  // EVIDENCE: setLaps gives it raceTrack->lapCount (setLapCount). Was unk_004.
     u8 lapsShown;             // EVIDENCE: setLaps sets it when there is more than one lap. Was unk_028.
-    // NOTE: three digit sprites (src/unk_020b1454.h); the position by this file's header comment, not shown here.
-    Unk_020b1770 unk_02C;
-    Unk_020b2228 messages;    // EVIDENCE: func_020b1e1c shows a text for a number of frames (src/unk_0203ff90.cpp
+    Speedometer speedometer;  // EVIDENCE: the speed in km/h (src/unk_020b1454.h). Was unk_02C.
+    HudMessages messages;    // EVIDENCE: showMessage shows a text for a number of frames (src/unk_0203ff90.cpp
                               //   passes one). Was unk_03C.
     u8 countdownShown;        // EVIDENCE: set with countdown shown (raceHudRestart). Was unk_054.
-    Unk_020cde4c countdown;   // EVIDENCE: its func_020cdbac picks frames 10..13 from the race clock
+    CountdownDisplay countdown;   // EVIDENCE: its update picks frames 10..13 from the race clock
                               //   (src/unk_020cdb94.cpp), raceHudRestart shows it when counting down. Was unk_058.
-    Unk_020ce7e4 splitTime;   // EVIDENCE: shows the race clock at a checkpoint (raceHudShowSplitGhost). Was unk_068.
-    Unk_020ce7e4 splitDiff;   // EVIDENCE: shows the difference to the ghost's / hot seat time there. Was unk_0C0.
+    SplitTimeDisplay splitTime;   // EVIDENCE: shows the race clock at a checkpoint (raceHudShowSplitGhost). Was unk_068.
+    SplitTimeDisplay splitDiff;   // EVIDENCE: shows the difference to the ghost's / hot seat time there. Was unk_0C0.
     s32 splitFrames;          // EVIDENCE: 120 frames the split times stay (raceHudUpdate). Was unk_118.
     u8 splitShown;            // EVIDENCE: set with the split times shown. Was unk_11C.
     Unk_0203fb84_T<Unk_0209f7ec> backing;  // EVIDENCE: made with "HUD/Backing" (raceHudCreateBacking). Was unk_120.
@@ -292,14 +291,14 @@ struct RaceHud {
     u32 ghostChoice;  // compared unsigned (0x0211ae08). EVIDENCE: GhostSelectScreen's chosen item ("GhostAll",
                       //   "GhostGold", ...) through raceHudSetGhostChoice. Was unk_1A4.
     s32 targetGhost;          // EVIDENCE: the ghost whose time is the target (getNextTargetTime's index). Was unk_1A8.
-    Unk_020b2548 targetPanel; // EVIDENCE: the "TargetText" and "BestText" texts and counters (src/unk_020b1454.h).
+    TargetPanel targetPanel; // EVIDENCE: the "TargetText" and "BestText" texts and counters (src/unk_020b1454.h).
                               //   Was unk_1AC.
     u8 targetPanelShown;      // EVIDENCE: set with targetPanel shown. Was unk_260.
-    Unk_020b86ec retriesPanel;  // EVIDENCE: the "Retries", "TargetText" and "BestTriesText" texts
+    RetriesPanel retriesPanel;  // EVIDENCE: the "Retries", "TargetText" and "BestTriesText" texts
                                 //   (src/unk_020b7f00.h). Was unk_264.
     u8 retriesShown;          // EVIDENCE: raceHudShowRetries sets it. Was unk_294.
-    Unk_020b7068 hotSeatPanel;  // EVIDENCE: the hot seat panel (src/unk_020b536c.cpp). Was unk_298.
-    Unk_020c6ffc networkPanel;  // EVIDENCE: the network race's texts (src/unk_020c6010.cpp). Was unk_4EC.
+    HotSeatPanel hotSeatPanel;  // EVIDENCE: the hot seat panel (src/unk_020b536c.cpp). Was unk_298.
+    NetworkPanel networkPanel;  // EVIDENCE: the network race's texts (src/unk_020c6010.cpp). Was unk_4EC.
     u8 topShown;              // EVIDENCE: raceHudShowTop sets it, raceHudHideTop clears it. Was unk_6F0.
     u8 bottomShown;           // EVIDENCE: raceHudShowBottom sets it (bottomBackground follows). Was unk_6F1.
     Unk_Ptr<Menu> topTree;     // EVIDENCE: the tree of layer 0, shown with topShown. Was unk_6F4.
@@ -324,7 +323,7 @@ struct RaceHud {
         s32 n = raceTrack->lapCount;
         if (n > 1) {
             lapsShown = 1;
-            lapCounter.func_020b179c(n);
+            lapCounter.setLapCount(n);
             if (n > 9) {
                 backing->func_01ffeddc(0);
             } else {
@@ -335,7 +334,7 @@ struct RaceHud {
         }
         backing->unk_15 = lapsShown;
         if (lapsShown) {
-            lapCounter.func_020b1aec(1);
+            lapCounter.setShown(1);
         }
     }
 };
@@ -416,19 +415,19 @@ void raceHudRestart(RaceHud* p, u8 a) {
         p->raceClock.setTime(0x3000);
         hudTimerSetCountDown(&p->raceClock);
         p->countdownShown = 1;
-        p->countdown.func_020cdb94(1);
+        p->countdown.setShown(1);
     } else {
         p->raceClock.setTime(0);
         hudTimerSetCountUp(&p->raceClock);
         p->countdownShown = 0;
-        p->countdown.func_020cdb94(0);
+        p->countdown.setShown(0);
     }
     raceHudSetupTargets(p);
     p->splitFrames = 0;
     p->splitShown = 0;
     p->backing->unk_16 = p->splitShown;
-    p->splitTime.func_020ce2fc(0);
-    p->splitDiff.func_020ce2fc(0);
+    p->splitTime.setShown(0);
+    p->splitDiff.setShown(0);
     hudTimerStart(&p->raceClock);
 }
 
@@ -445,9 +444,9 @@ void raceHudOnCheckpoint(RaceHud* p, u32 sel) {
         raceHudShowSplitHotSeat(p, sel);
     }
     if (g->mode == 2) {
-        p->splitTime.func_020ce248(p->raceClock.time);
-        p->splitTime.func_020ce2fc(1);
-        p->splitDiff.func_020ce2fc(0);
+        p->splitTime.setTime(p->raceClock.time);
+        p->splitTime.setShown(1);
+        p->splitDiff.setShown(0);
         p->splitFrames = 120;
         p->splitShown = 1;
         p->backing->unk_16 = 1;
@@ -472,17 +471,17 @@ void raceHudShowSplitGhost(RaceHud* p, u32 sel) {
     s32 cur = p->raceClock.time;
     s32 d = cur - best;
     if (d > 0) {
-        p->splitDiff.func_020ce270();
+        p->splitDiff.setBehind();
     } else {
         d *= -1;
-        p->splitDiff.func_020ce2ac();
+        p->splitDiff.setAhead();
     }
-    p->splitTime.func_020ce248(cur);
-    p->splitDiff.func_020ce248(d);
-    p->splitTime.func_020ce2fc(1);
+    p->splitTime.setTime(cur);
+    p->splitDiff.setTime(d);
+    p->splitTime.setShown(1);
     if (raceSetup->difficulty != 6) {
         p->backing->unk_17 = 0;
-        p->splitDiff.func_020ce2fc(1);
+        p->splitDiff.setShown(1);
     } else {
         p->backing->unk_17 = 1;
     }
@@ -510,16 +509,16 @@ void raceHudShowSplitHotSeat(RaceHud* p, u32 sel) {
     s32 cur = p->raceClock.time;
     s32 d = cur - best;
     if (d > 0) {
-        p->splitDiff.func_020ce270();
+        p->splitDiff.setBehind();
     } else {
         d *= -1;
-        p->splitDiff.func_020ce2ac();
+        p->splitDiff.setAhead();
     }
-    p->splitTime.func_020ce248(cur);
-    p->splitDiff.func_020ce248(d);
-    p->splitTime.func_020ce2fc(1);
+    p->splitTime.setTime(cur);
+    p->splitDiff.setTime(d);
+    p->splitTime.setShown(1);
     // REVISIT: u8 constants, so the result is not truncated again (as in src/unk_0208a960.h's setPaletteOffset).
-    p->splitDiff.func_020ce2fc(best != 0 ? (u8)1 : (u8)0);
+    p->splitDiff.setShown(best != 0 ? (u8)1 : (u8)0);
     p->splitFrames = 120;
     p->splitShown = 1;
     p->backing->unk_16 = p->splitShown;
@@ -537,9 +536,9 @@ void raceHudOnFinish(RaceHud* p) {
         raceHudShowSplitHotSeat(p, 255);
     }
     if (g->mode == 2) {
-        p->splitTime.func_020ce248(p->raceClock.time);
-        p->splitTime.func_020ce2fc(1);
-        p->splitDiff.func_020ce2fc(0);
+        p->splitTime.setTime(p->raceClock.time);
+        p->splitTime.setShown(1);
+        p->splitDiff.setShown(0);
         p->splitFrames = 120;
         p->splitShown = 1;
         p->backing->unk_16 = 1;
@@ -551,7 +550,7 @@ void raceHudOnFinish(RaceHud* p) {
         hudTimerBlink(&p->raceClock, 1000);
     }
     if (p->retriesShown) {
-        p->retriesPanel.func_020b7f7c(1000);
+        p->retriesPanel.blinkRetries(1000);
     }
 }
 
@@ -572,24 +571,24 @@ void raceHudUpdateBest(RaceHud* p) {
             s32 t = p->raceClock.time;
             s32 lim = g->unk_18;
             if (t < lim || lim == 0) {
-                p->targetPanel.unk_60.setDashes(0);
-                p->targetPanel.unk_60.setTime(t);
-                hudTimerBlink(&p->targetPanel.unk_60, 1000);
+                p->targetPanel.bestTime.setDashes(0);
+                p->targetPanel.bestTime.setTime(t);
+                hudTimerBlink(&p->targetPanel.bestTime, 1000);
             }
             return;
         }
-        s32 v = p->retriesPanel.func_020b7f80();
+        s32 v = p->retriesPanel.getRetries();
         if (v < race->unk_04.unk_02) {
-            p->retriesPanel.func_020b7f40(v);
-            p->retriesPanel.func_020b7f3c(1000);
+            p->retriesPanel.setBest(v);
+            p->retriesPanel.blinkBest(1000);
         }
         return;
     }
     if (mode == 8) {
-        s32 v = p->retriesPanel.func_020b7f80();
+        s32 v = p->retriesPanel.getRetries();
         if (v < rec->func_020cbed0(mode, g->difficulty, (u8)g->trackNumber)) {
-            p->retriesPanel.func_020b7f40(v);
-            p->retriesPanel.func_020b7f3c(1000);
+            p->retriesPanel.setBest(v);
+            p->retriesPanel.blinkBest(1000);
         }
         return;
     }
@@ -601,9 +600,9 @@ void raceHudUpdateBest(RaceHud* p) {
         best = rec->func_020cbe50(g->difficulty, (u8)g->trackNumber);
     }
     if (t < best || best == 0) {
-        p->targetPanel.unk_60.setDashes(0);
-        p->targetPanel.unk_60.setTime(t);
-        hudTimerBlink(&p->targetPanel.unk_60, 1000);
+        p->targetPanel.bestTime.setDashes(0);
+        p->targetPanel.bestTime.setTime(t);
+        hudTimerBlink(&p->targetPanel.bestTime, 1000);
     }
 }
 
@@ -612,32 +611,32 @@ void raceHudShowClock(RaceHud* p) {
     p->clockShown = 1;
     p->raceClock.setShown(1);
     p->targetPanelShown = 1;
-    p->targetPanel.func_020b2258(1);
+    p->targetPanel.setShown(1);
     p->retriesShown = 0;
-    p->retriesPanel.func_020b7fb0(0);
+    p->retriesPanel.setShown(0);
 }
 
 // EVIDENCE: hides the race clock and targetPanel, shows retriesPanel ("Retries"; platform mode 8 and
-//   PuzzleTestDrive's platform tracks). Was func_ov002_0211cea8.
+//   EditorTestDrive's platform tracks). Was func_ov002_0211cea8.
 void raceHudShowRetries(RaceHud* p) {
     p->clockShown = 0;
     p->raceClock.setShown(0);
     p->targetPanelShown = 0;
-    p->targetPanel.func_020b2258(0);
+    p->targetPanel.setShown(0);
     p->retriesShown = 1;
-    p->retriesPanel.func_020b7fb0(1);
+    p->retriesPanel.setShown(1);
 }
 
 // The two counters' places (splitTime above splitDiff, centred). REVISIT: this and the next helper are inline
 // functions for load's stack slots: their locals and temporaries come after load's own (the ROM's order).
 static inline void Unk_0212e5c0_placeTimes(RaceHud* p) {
     Unk_Vec2 size;
-    Unk_020ce7e4::func_020ce2e8(&size);
+    SplitTimeDisplay::getSize(&size);
     fx32 x = FX32_CONST(128) - size.x / 2;
-    _ZN12Unk_020ce7e413func_020ce538ERK8Unk_Vec2iihl(&p->splitTime, Unk_Vec2(x, FX32_CONST(12)), 0, 18, 0, 0, 1);
-    _ZN12Unk_020ce7e413func_020ce538ERK8Unk_Vec2iihl(&p->splitDiff, Unk_Vec2(x, FX32_CONST(31)), 0, 18, 0, 0, 1);
-    p->splitTime.func_020ce2fc(0);
-    p->splitDiff.func_020ce2fc(0);
+    _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihl(&p->splitTime, Unk_Vec2(x, FX32_CONST(12)), 0, 18, 0, 0, 1);
+    _ZN16SplitTimeDisplay13createSpritesERK8Unk_Vec2iihl(&p->splitDiff, Unk_Vec2(x, FX32_CONST(31)), 0, 18, 0, 0, 1);
+    p->splitTime.setShown(0);
+    p->splitDiff.setShown(0);
 }
 
 // The network icon (mode 2).
@@ -657,10 +656,10 @@ void RaceHud::load() {
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     topTree = new Menu(layer, 0);
     bottomTree = new Menu(layer, 1);
-    messages.func_020b1f04(0);
-    countdown.func_020cdd24(0);
-    lapCounter.func_020b1bcc(0);
-    unk_02C.func_020b1628(0);
+    messages.create(0);
+    countdown.create(0);
+    lapCounter.create(0);
+    speedometer.create(0);
     Unk_0212e5c0_placeTimes(this);
     raceHudCreateBacking(this);
     setLaps();
@@ -688,8 +687,8 @@ void RaceHud::load() {
     default:
         return;
     }
-    targetPanel.func_020b22a8(1);
-    retriesPanel.func_020b81cc(1);
+    targetPanel.create(1);
+    retriesPanel.create(1);
     raceClock.createSprites(pos, 1, 17, 0, 0, 0);
     if (showTrackName) {
         raceHudCreateTrackName(this, namePos.x, namePos.y);
@@ -780,15 +779,15 @@ void RaceHud::unload() {
     topStrip = 0;
     layer->func_02057a10(backingVisual);
     backingVisual = 0;
-    lapCounter.func_020b1b38();
-    unk_02C.func_020b1598();
-    countdown.func_020cdc9c();
-    splitTime.func_020ce434();
-    splitDiff.func_020ce434();
+    lapCounter.destroy();
+    speedometer.destroy();
+    countdown.destroy();
+    splitTime.removeSprites();
+    splitDiff.removeSprites();
     raceClock.removeSprites();
-    targetPanel.func_020b2294();
-    retriesPanel.func_020b80a4();
-    messages.func_020b1f00();
+    targetPanel.destroy();
+    retriesPanel.destroy();
+    messages.destroy();
     backing = 0;
     topTree = 0;
     bottomTree = 0;
@@ -901,31 +900,31 @@ void raceHudUpdate(RaceHud* p, int arg) {
         arg = 1;
     }
     if (p->topShown) {
-        _ZN12Unk_020b177013func_020b1454Ev(&p->unk_02C, arg);
-        _ZN12Unk_020b1de413func_020b19b8Ev(&p->lapCounter, arg);
-        _ZN12Unk_020b222813func_020b1eb0Ev(&p->messages, arg);
+        _ZN11Speedometer6updateEv(&p->speedometer, arg);
+        _ZN10LapCounter6updateEv(&p->lapCounter, arg);
+        _ZN11HudMessages6updateEv(&p->messages, arg);
     }
     p->raceClock.update(arg);
     if (p->targetPanelShown) {
-        p->targetPanel.func_020b223c(arg);
+        p->targetPanel.update(arg);
     }
     if (p->retriesShown) {
-        _ZN12Unk_020b86ec13func_020b7ff8Ev(&p->retriesPanel, arg);
+        _ZN12RetriesPanel6updateEv(&p->retriesPanel, arg);
     }
     if (p->countdownShown) {
-        p->countdown.func_020cdbac(arg);
+        p->countdown.update(arg);
     }
     if (p->splitShown) {
         p->splitFrames--;
         if (p->splitFrames <= 0) {
-            p->splitTime.func_020ce2fc(0);
-            p->splitDiff.func_020ce2fc(0);
+            p->splitTime.setShown(0);
+            p->splitDiff.setShown(0);
             p->splitShown = 0;
             p->backing->unk_16 = p->splitShown;
         }
     }
-    _ZN12Unk_020b706813func_020b5fc4Ev(&p->hotSeatPanel, arg);
-    _ZN12Unk_020c6ffc13func_020c63b4Ev(&p->networkPanel, arg);
+    _ZN12HotSeatPanel6updateEv(&p->hotSeatPanel, arg);
+    _ZN12NetworkPanel6updateEv(&p->networkPanel, arg);
     raceHudUpdateNetIcon(p);
     if (p->unk_704) {
         func_ov002_0211b748(p);
@@ -945,16 +944,16 @@ void raceHudUpdate(RaceHud* p, int arg) {
 }
 
 // EVIDENCE: resets every part (their reset functions); raceTrack's restart (src/unk_ov002_021134b8.cpp) and
-//   PuzzleTestDrive's start call it. Was func_ov002_0211b8d8.
+//   EditorTestDrive's start call it. Was func_ov002_0211b8d8.
 void raceHudReset(RaceHud* p) {
-    p->lapCounter.func_020b1adc();
-    p->unk_02C.func_020b1594();
-    p->splitTime.func_020ce338();
-    p->splitDiff.func_020ce338();
-    p->countdown.func_020cdc98();
-    p->targetPanel.func_020b2290();
-    p->retriesPanel.func_020b809c();
-    p->messages.func_020b1efc();
+    p->lapCounter.reset();
+    p->speedometer.reset();
+    p->splitTime.reset();
+    p->splitDiff.reset();
+    p->countdown.reset();
+    p->targetPanel.reset();
+    p->retriesPanel.reset();
+    p->messages.reset();
 }
 
 // EVIDENCE: sets netIcon's frame to netIconFrame plus data_020ffc5c->func_02095370() and shows it while
@@ -1008,10 +1007,10 @@ void func_ov002_0211b748(RaceHud* p) {
 void raceHudShowTop(RaceHud* p) {
     p->topShown = 1;
     p->topTree->setNodesVisible(p->topShown);
-    p->messages.func_020b1e8c(1);
-    p->countdown.func_020cdb94(1);
+    p->messages.setShown(1);
+    p->countdown.setShown(1);
     p->setLaps();
-    p->unk_02C.func_020b1574(1);
+    p->speedometer.setShown(1);
     p->backingVisual->unk_10 = 1;
 }
 
@@ -1019,24 +1018,24 @@ void raceHudShowTop(RaceHud* p) {
 void raceHudHideTop(RaceHud* p) {
     p->topShown = 0;
     p->topTree->setNodesVisible(p->topShown);
-    Unk_Ptr<MenuNode> n = func_020b218c(p)->findNode(31337);
+    Unk_Ptr<MenuNode> n = raceHudGetTopTree(p)->findNode(31337);
     if (n.ptr) {
         n->setVisible(1);
     }
     // The ROM hides the two counters twice (the first time only when they are shown).
     if (p->splitShown) {
-        p->splitTime.func_020ce2fc(0);
-        p->splitDiff.func_020ce2fc(0);
+        p->splitTime.setShown(0);
+        p->splitDiff.setShown(0);
     }
-    p->splitTime.func_020ce2fc(0);
-    p->splitDiff.func_020ce2fc(0);
+    p->splitTime.setShown(0);
+    p->splitDiff.setShown(0);
     p->splitShown = 0;
     p->backing->unk_16 = p->splitShown;
     p->backingVisual->unk_10 = 0;
-    p->messages.func_020b1e8c(0);
-    p->countdown.func_020cdb94(0);
-    p->lapCounter.func_020b1aec(0);
-    p->unk_02C.func_020b1574(0);
+    p->messages.setShown(0);
+    p->countdown.setShown(0);
+    p->lapCounter.setShown(0);
+    p->speedometer.setShown(0);
 }
 
 // EVIDENCE: bottomShown = 1 and shows bottomTree, bottomBackground, the clock or targets/retries, the track
@@ -1054,21 +1053,21 @@ void raceHudShowBottom(RaceHud* p) {
         p->raceClock.setShown(0);
     }
     if (p->targetPanelShown) {
-        p->targetPanel.func_020b2258(1);
+        p->targetPanel.setShown(1);
     } else {
-        p->targetPanel.func_020b2258(0);
+        p->targetPanel.setShown(0);
     }
     if (p->retriesShown) {
-        p->retriesPanel.func_020b7fb0(1);
+        p->retriesPanel.setShown(1);
     } else {
-        p->retriesPanel.func_020b7fb0(0);
+        p->retriesPanel.setShown(0);
     }
     if (p->showTrackName) {
         p->trackNameText->setVisible(1);
         p->authorText->setVisible(1);
     }
-    p->hotSeatPanel.func_020b5b00();
-    p->networkPanel.func_020c6260();
+    p->hotSeatPanel.show();
+    p->networkPanel.show();
 }
 
 // EVIDENCE: bottomShown = 0 and hides the same. Was func_ov002_0211b320.
@@ -1079,14 +1078,14 @@ void raceHudHideBottom(RaceHud* p) {
         p->bottomBackground->unk_10 = p->bottomShown;
     }
     p->raceClock.setShown(0);
-    p->targetPanel.func_020b2258(0);
-    p->retriesPanel.func_020b7fb0(0);
+    p->targetPanel.setShown(0);
+    p->retriesPanel.setShown(0);
     if (p->showTrackName) {
         p->trackNameText->setVisible(0);
         p->authorText->setVisible(0);
     }
-    p->hotSeatPanel.func_020b5a10();
-    p->networkPanel.func_020c6168();
+    p->hotSeatPanel.hide();
+    p->networkPanel.hide();
 }
 
 // EVIDENCE: GhostSelectScreen::leave passes its chosen item ("GhostAll" .. "GhostNone"); raceHudSetupTargets
@@ -1114,19 +1113,19 @@ void raceHudSetupTargets(RaceHud* p) {
     env = g->environment;
     diff = g->difficulty;
     if (mode == 8) {
-        p->retriesPanel.func_020b809c();
-        p->retriesPanel.func_020b7f40(rec->func_020cbed0(mode, diff, track));
+        p->retriesPanel.reset();
+        p->retriesPanel.setBest(rec->func_020cbed0(mode, diff, track));
         s32 a, b, c;
         getPlatformMedalTargets(tracks, &a, &b, &c, mode, diff, track);
-        p->retriesPanel.func_020b7f00(a);
+        p->retriesPanel.setTarget(a);
         return;
     }
     if (mode == 7) {
         s32 t = rec->func_020cbe50(diff, track);
-        hudTimerReset(&p->targetPanel.unk_60);
-        p->targetPanel.unk_60.setTime(t);
+        hudTimerReset(&p->targetPanel.bestTime);
+        p->targetPanel.bestTime.setTime(t);
         if (t == 0) {
-            p->targetPanel.unk_60.setDashes(1);
+            p->targetPanel.bestTime.setDashes(1);
         }
         s32 a, b, c;
         getPuzzleMedalTargets(tracks, &a, &b, &c, mode, diff, track);
@@ -1136,26 +1135,26 @@ void raceHudSetupTargets(RaceHud* p) {
         } else if (p->ghostChoice == 3) {
             v = c;
         }
-        hudTimerReset(&p->targetPanel.unk_08);
-        p->targetPanel.unk_08.setTime(v);
+        hudTimerReset(&p->targetPanel.targetTime);
+        p->targetPanel.targetTime.setTime(v);
         return;
     }
     if (mode == 6) {
         TrackInfo* r = &raceTrack->unk_04;
         if (r->unk_01 == 0) {
             s32 t = g->unk_18;
-            hudTimerReset(&p->targetPanel.unk_60);
-            p->targetPanel.unk_60.setTime(t);
+            hudTimerReset(&p->targetPanel.bestTime);
+            p->targetPanel.bestTime.setTime(t);
             if (t == 0) {
-                p->targetPanel.unk_60.setDashes(1);
+                p->targetPanel.bestTime.setDashes(1);
             }
-            hudTimerReset(&p->targetPanel.unk_08);
-            p->targetPanel.unk_08.setTime(t + 0x2000);
+            hudTimerReset(&p->targetPanel.targetTime);
+            p->targetPanel.targetTime.setTime(t + 0x2000);
             return;
         }
-        p->retriesPanel.func_020b809c();
-        p->retriesPanel.func_020b7f40(r->unk_02);
-        p->retriesPanel.func_020b7f00(r->unk_50);
+        p->retriesPanel.reset();
+        p->retriesPanel.setBest(r->unk_02);
+        p->retriesPanel.setTarget(r->unk_50);
         return;
     }
     if (mode != 1 && mode != 3) {
@@ -1163,29 +1162,29 @@ void raceHudSetupTargets(RaceHud* p) {
     }
     if (diff == 6) {
         TrackInfo r = raceTrack->unk_04;
-        hudTimerReset(&p->targetPanel.unk_60);
+        hudTimerReset(&p->targetPanel.bestTime);
         s32 t = r.authorTime;
-        p->targetPanel.unk_60.setTime(t);
-        hudTimerReset(&p->targetPanel.unk_08);
+        p->targetPanel.bestTime.setTime(t);
+        hudTimerReset(&p->targetPanel.targetTime);
         s32 out = 0;
         if (p->ghostChoice == 4) {
             getNextTargetTime(r.bronzeTime, r.silverTime, r.goldTime, t, &out, &p->targetGhost);
-            p->targetPanel.unk_08.setTime(out);
+            p->targetPanel.targetTime.setTime(out);
         } else if (p->ghostChoice <= 1) {
-            p->targetPanel.unk_08.setTime(r.goldTime);
+            p->targetPanel.targetTime.setTime(r.goldTime);
         } else if (p->ghostChoice == 2) {
-            p->targetPanel.unk_08.setTime(r.silverTime);
+            p->targetPanel.targetTime.setTime(r.silverTime);
         } else if (p->ghostChoice == 3) {
-            p->targetPanel.unk_08.setTime(r.bronzeTime);
+            p->targetPanel.targetTime.setTime(r.bronzeTime);
         }
         p->targetGhost = 3;
         return;
     }
     s32 t = rec->func_020cbf78(env, diff, track);
-    hudTimerReset(&p->targetPanel.unk_60);
-    p->targetPanel.unk_60.setTime(t);
+    hudTimerReset(&p->targetPanel.bestTime);
+    p->targetPanel.bestTime.setTime(t);
     if (t == 0) {
-        p->targetPanel.unk_60.setDashes(1);
+        p->targetPanel.bestTime.setDashes(1);
     }
     s32 out = 0;
     s32 c = 0;
@@ -1202,7 +1201,7 @@ void raceHudSetupTargets(RaceHud* p) {
         p->targetGhost = 0;
         out = a;
     }
-    p->targetPanel.unk_08.setTime(out);
+    p->targetPanel.targetTime.setTime(out);
 }
 
 // REVISIT: a helper for the three players' times: `i < unk_28` with a constant i keeps the ROM's unsigned compare
@@ -1272,13 +1271,13 @@ void raceHudSetMenuOpen(RaceHud* p, int a, int b, int c) {
     }
     if (a == 0) {
         if (p->countdownShown && c) {
-            p->countdown.func_020cdb94(1);
+            p->countdown.setShown(1);
         }
     } else {
-        p->countdown.func_020cdb94(0);
+        p->countdown.setShown(0);
     }
     if (a) {
-        p->messages.func_020b1e8c(0);
+        p->messages.setShown(0);
     }
 }
 

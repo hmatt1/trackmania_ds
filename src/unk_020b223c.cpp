@@ -1,7 +1,7 @@
 // 0x020b223c..0x020b2570 (.text), 0x020e2f64..0x020e2f78 (.data): one translation unit, Thumb. The race object's HUD parts are four
 // units in a row (src/unk_020b1454.cpp, src/unk_020b179c.cpp, src/unk_020b1e1c.cpp, src/unk_020b223c.cpp), each
 // with its own string pool; see src/unk_020b1454.h. The functions come in the reverse of their order here.
-// Unk_020b2548 (race + 0x1ac): the texts "TargetText" and "BestText" and two overlay 2 counters.
+// TargetPanel (race + 0x1ac): the texts "TargetText" and "BestText" and two overlay 2 counters.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -41,49 +41,49 @@ Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 
 // ---- the unit ----
 
-// ---- Unk_020b2548 ----
+// ---- TargetPanel ----
 
-Unk_020b2548::Unk_020b2548() : unk_00(1), unk_01(0) {
+TargetPanel::TargetPanel() : shown(1), created(0) {
 }
 
-Unk_020b2548::~Unk_020b2548() {
+TargetPanel::~TargetPanel() {
 }
 
-void Unk_020b2548::func_020b22a8(int mode) {
+void TargetPanel::create(int mode) {
     UiFactory* fonts = uiFactory;
     Unk_0203fb84_T<Layer> unused = data_020f35e0->func_0203dc64(0);
     bool second = mode == 1;
-    Unk_Ptr<Menu> layer = second ? func_020b21ac(raceHud) : func_020b218c(raceHud);
+    Unk_Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
     Unk_Vec2 size = func_ov002_0210eb0c(1);
     fx32 x = 0x80000 - size.x / 2;
-    unk_04 = makeTextByName(fonts, "TargetText", 0x80000, 0x78000, 0, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(unk_04.ptr));
-    unk_08.createSprites(Unk_Vec2(x, 0x8b000), second, 0x12, 0, 0, 1);
-    unk_5C = makeTextByName(fonts, "BestText", 0x80000, 0xa5000, 0, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(unk_5C.ptr));
-    unk_60.createSprites(Unk_Vec2(x, 0xb8000), second, 0x12, 0, 0, 1);
-    unk_01 = 1;
+    targetLabel = makeTextByName(fonts, "TargetText", 0x80000, 0x78000, 0, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(targetLabel.ptr));
+    targetTime.createSprites(Unk_Vec2(x, 0x8b000), second, 0x12, 0, 0, 1);
+    bestLabel = makeTextByName(fonts, "BestText", 0x80000, 0xa5000, 0, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(bestLabel.ptr));
+    bestTime.createSprites(Unk_Vec2(x, 0xb8000), second, 0x12, 0, 0, 1);
+    created = 1;
 }
 
-void Unk_020b2548::func_020b2294() {
-    unk_08.removeSprites();
-    unk_60.removeSprites();
+void TargetPanel::destroy() {
+    targetTime.removeSprites();
+    bestTime.removeSprites();
 }
 
-void Unk_020b2548::func_020b2290() {
+void TargetPanel::reset() {
 }
 
-void Unk_020b2548::func_020b2258(u8 show) {
-    if (unk_01) {
-        unk_00 = show;
-        unk_04->setVisible(show);
-        unk_08.setShown(show);
-        unk_5C->setVisible(show);
-        unk_60.setShown(show);
+void TargetPanel::setShown(u8 show) {
+    if (created) {
+        shown = show;
+        targetLabel->setVisible(show);
+        targetTime.setShown(show);
+        bestLabel->setVisible(show);
+        bestTime.setShown(show);
     }
 }
 
-void Unk_020b2548::func_020b223c(s32 v) {
-    unk_08.update(v);
-    unk_60.update(v);
+void TargetPanel::update(s32 v) {
+    targetTime.update(v);
+    bestTime.update(v);
 }

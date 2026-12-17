@@ -1,8 +1,8 @@
 // 0x020b1070..0x020b1454 (.text), 0x020e2ec0..0x020e2f00 (.data): one translation unit, ARM.
 //
-// Unk_020b1410, on overlay 2's PuzzleTestDrive (src/unk_ov002_0212426c.h): one of the two kinds of the puzzle
-// editor's unk_54 (0x0209c474 creates it). vf4 counts unk_10 down like Unk_020b104c's (src/unk_020b0cb0.cpp) and
-// fades the screens out (unk_5B) before going to state 0x2c; vf5 deletes two of overlay 2's singletons. The first
+// PuzzleTestDrive, on overlay 2's EditorTestDrive (src/unk_ov002_0212426c.h): one of the two kinds of the track
+// editor's testDrive (0x0209c474 creates it). vf4 counts unk_10 down like Unk_020b104c's (src/unk_020b0cb0.cpp) and
+// fades the screens out (fadingOut) before going to state 0x2c; vf5 deletes two of overlay 2's singletons. The first
 // two functions are the base's empty inline vf3 and vf7. Names are placeholders except where the code shows what a
 // thing is.
 #include <nitro/types.h>
@@ -72,12 +72,15 @@ static inline CarAudio* carAudioGetInstance() {
 
 // ---- the unit ----
 
-struct Unk_020b1410 : PuzzleTestDrive {
-    u8 unk_5A;
-    u8 unk_5B;
+// EVIDENCE: the test drive of a puzzle: TrackEditor::enter makes it when isPuzzle (raceSetup->mode 7, "puz/%s/%d")
+//   and EditorTestDrive otherwise; at the finish (or key 8 while raceTrack->unk_24A4 is 2) it fades out and goes to
+//   PuzzleResultScreen (0x2c), where EditorTestDrive goes to EditorTestResultScreen (0x2d). Was Unk_020b1410.
+struct PuzzleTestDrive : EditorTestDrive {
+    u8 finishHandled;  // EVIDENCE: update stops the player and the camera once at the finish. Was unk_5A.
+    u8 fadingOut;      // EVIDENCE: set with the fade (func_02091a18); update goes to 0x2c when it is done. Was unk_5B.
 
-    Unk_020b1410();
-    virtual ~Unk_020b1410();
+    PuzzleTestDrive();
+    virtual ~PuzzleTestDrive();
     virtual void update(int arg);
     virtual void leave(int arg);
     virtual void restart(BOOL arg);
@@ -86,44 +89,44 @@ struct Unk_020b1410 : PuzzleTestDrive {
     virtual void vf13();
 };
 
-Unk_020b1410::Unk_020b1410() {
+PuzzleTestDrive::PuzzleTestDrive() {
     RaceHud* race = raceHud;
     raceHudHideTop(race);
     raceHudHideBottom(race);
 }
 
-Unk_020b1410::~Unk_020b1410() {
+PuzzleTestDrive::~PuzzleTestDrive() {
 }
 
-void Unk_020b1410::restart(BOOL arg) {
+void PuzzleTestDrive::restart(BOOL arg) {
     RaceState::restart(arg);
 }
 
-void Unk_020b1410::vf13() {
+void PuzzleTestDrive::vf13() {
     unk_10 = 100;
     restarted = 0;
-    unk_5A = 0;
-    unk_5B = 0;
+    finishHandled = 0;
+    fadingOut = 0;
     countdownRunning = 1;
     finished = 0;
     fullRun = 0;
-    PuzzleTestDrive::vf13();
+    EditorTestDrive::vf13();
     if (raceTrack->unk_24A4 == 0) {
         recordingManager->func_0209d79c(0, 0);
     }
 }
 
-void Unk_020b1410::leave(int arg) {
+void PuzzleTestDrive::leave(int arg) {
     delete editorGrid;
     editorGrid = 0;
     delete editorUi;
     editorUi = 0;
 }
 
-void Unk_020b1410::update(int arg) {
-    if (unk_5B) {
+void PuzzleTestDrive::update(int arg) {
+    if (fadingOut) {
         if (!data_020ffc44->unk_1D) {
-            unk_5B = 0;
+            fadingOut = 0;
             RaceHud* race = raceHud;
             raceHudHideTop(race);
             raceHudHideBottom(race);
@@ -135,7 +138,7 @@ void Unk_020b1410::update(int arg) {
         return;
     }
     if (raceTrack->unk_24A4 == 2 && inputDevice->isPressed(8)) {
-        unk_5B = 1;
+        fadingOut = 1;
         func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
         finished = 0;
         return;
@@ -145,11 +148,11 @@ void Unk_020b1410::update(int arg) {
     }
     if (finished) {
         RaceHud* race = raceHud;
-        if (!unk_5A) {
+        if (!finishHandled) {
             Unk_027e0bb4_Elem* e = playerManagerGetLocalPlayer(playerManager);
             e->vf6();
             e->setFinishTime(race->raceTime);
-            unk_5A = 1;
+            finishHandled = 1;
             void* q = cameraManager;
             cameraManagerSetSwitchEnabled(q, 0);
             cameraManagerSwitchTo(q, 4, 0);
@@ -158,7 +161,7 @@ void Unk_020b1410::update(int arg) {
         unk_23 = 0;
         unk_10 -= arg;
         if (unk_10 <= 0 && stateMachine->current->index == 0x56) {
-            unk_5B = 1;
+            fadingOut = 1;
             func_02091a18(data_020ffc44, 0x3f, 0x3f, 0xf6);
             finished = 0;
         }
@@ -167,10 +170,10 @@ void Unk_020b1410::update(int arg) {
     updateRace(raceTrack, arg);
 }
 
-void Unk_020b1410::onCheckpoint(int index, int arg) {
+void PuzzleTestDrive::onCheckpoint(int index, int arg) {
     RaceState::onCheckpoint(index, arg);
 }
 
-void Unk_020b1410::onFinishLine(int arg) {
+void PuzzleTestDrive::onFinishLine(int arg) {
     RaceState::onFinishLine(arg);
 }

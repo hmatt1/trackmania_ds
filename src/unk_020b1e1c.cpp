@@ -2,7 +2,7 @@
 // 0x020d41d4: one translation unit, Thumb (0x020b218c and 0x020b21ac ARM, between nitro/code32.h and nitro/codereset.h). The race object's HUD parts are four
 // units in a row (src/unk_020b1454.cpp, src/unk_020b179c.cpp, src/unk_020b1e1c.cpp, src/unk_020b223c.cpp), each
 // with its own string pool; see src/unk_020b1454.h. The functions come in the reverse of their order here.
-// Unk_020b2228 (race + 0x3c): three texts; func_020b1e1c shows a text for unk_04 frames.
+// HudMessages (race + 0x3c): three texts; showMessage shows a text for framesLeft frames.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -49,55 +49,56 @@ static inline Unk_Ptr<Menu>& Unk_020b1454_layer(RaceHud* race, int off) {
     return *(Unk_Ptr<Menu>*)((u8*)race + off);
 }
 
-// ---- Unk_020b2228 ----
+// ---- HudMessages ----
 
-Unk_020b2228::Unk_020b2228() : unk_00(1), unk_01(0), unk_04(0), unk_08(0) {
+HudMessages::HudMessages() : shown(1), created(0), framesLeft(0), unk_08(0) {
 }
 
-Unk_020b2228::~Unk_020b2228() {
+HudMessages::~HudMessages() {
 }
 
 #include <nitro/code32.h>
 
-extern "C" Unk_Ptr<Menu> func_020b21ac(RaceHud* p) {
+// EVIDENCE: RaceHud's bottomTree (0x6f8) and topTree (0x6f4). Were func_020b21ac, func_020b218c.
+extern "C" Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* p) {
     return Unk_020b1454_layer(p, 0x6f8);
 }
 
-extern "C" Unk_Ptr<Menu> func_020b218c(RaceHud* p) {
+extern "C" Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* p) {
     return Unk_020b1454_layer(p, 0x6f4);
 }
 
 #include <nitro/codereset.h>
 
-void Unk_020b2228::func_020b1f04(int mode) {
+void HudMessages::create(int mode) {
     UiFactory* fonts = uiFactory;
     Unk_0203fb84_T<Layer> unused = data_020f35e0->func_0203dc64(0);
     bool second = mode == 1;
-    Unk_Ptr<Menu> layer = second ? func_020b21ac(raceHud) : func_020b218c(raceHud);
-    unk_0C = makeTextByName(fonts, "", 0x80000, 0x70000, 0, 1, 0, 0xfc000);
-    unk_0C->setPaletteOffset(7);
-    layer->addNode(func_0208f868(unk_0C.ptr));
+    Unk_Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
+    mainText = makeTextByName(fonts, "", 0x80000, 0x70000, 0, 1, 0, 0xfc000);
+    mainText->setPaletteOffset(7);
+    layer->addNode(func_0208f868(mainText.ptr));
     unk_10 = makeTextByName(fonts, "", 0x80000, 0x70000, 3, 1, 0, 0xfc000);
     unk_10->setPaletteOffset(7);
     layer->addNode(func_0208f868(unk_10.ptr));
     unk_14 = makeTextByName(fonts, "", data_020ffd1c.x + 0x80000, data_020ffd1c.y + 0x70000, 3, 1, 0, 0xfc000);
     unk_14->depth = 1;
     layer->addNode(func_0208f868(unk_14.ptr));
-    unk_01 = 1;
+    created = 1;
 }
 
-void Unk_020b2228::func_020b1f00() {
+void HudMessages::destroy() {
 }
 
-void Unk_020b2228::func_020b1efc() {
+void HudMessages::reset() {
 }
 
-void Unk_020b2228::func_020b1eb0() {
-    if (unk_04 > 0) {
-        unk_04--;
-        if (unk_04 == 0) {
-            unk_0C->setText("");
-            unk_0C->setVisible(0);
+void HudMessages::update() {
+    if (framesLeft > 0) {
+        framesLeft--;
+        if (framesLeft == 0) {
+            mainText->setText("");
+            mainText->setVisible(0);
             unk_10->setText("");
             unk_10->setVisible(0);
             unk_14->setText("");
@@ -106,23 +107,23 @@ void Unk_020b2228::func_020b1eb0() {
     }
 }
 
-void Unk_020b2228::func_020b1e8c(u8 show) {
-    unk_00 = show;
-    unk_0C->setVisible(show);
+void HudMessages::setShown(u8 show) {
+    shown = show;
+    mainText->setVisible(show);
     unk_10->setVisible(show);
     unk_14->setVisible(show);
 }
 
-void Unk_020b2228::func_020b1e1c(const char* text, u8 flag, s32 frames) {
+void HudMessages::showMessage(const char* text, u8 flag, s32 frames) {
     if (stateMachine->current != 0 && stateMachine->current->index == 0x2a) {
-        unk_0C->setPos(0x80000, 0x2b000);
+        mainText->setPos(0x80000, 0x2b000);
     }
-    unk_0C->setText(text);
-    unk_0C->setVisible(1);
+    mainText->setText(text);
+    mainText->setVisible(1);
     unk_10->setText("");
     unk_10->setVisible(0);
     unk_14->setText("");
     unk_14->setVisible(0);
-    unk_04 = frames;
+    framesLeft = frames;
     unk_08 = flag;
 }

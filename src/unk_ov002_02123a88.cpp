@@ -1,10 +1,10 @@
 // Overlay 2, 0x02123a88..0x02124314 (.text), 0x0212dcd0..0x0212dd28 (.data): one translation unit, all ARM code.
 //
-// PuzzleTestDrive (src/unk_ov002_0212426c.h), one of the classes 0x02042b70 creates (index 0x98): the puzzle
-// editor's unk_54 in its test drive (src/unk_020986dc.cpp; src/unk_020b1070.cpp derives the other kind from it).
+// EditorTestDrive (src/unk_ov002_0212426c.h), one of the classes 0x02042b70 creates (index 0x98): the track
+// editor's testDrive outside puzzles (src/unk_020986dc.cpp; src/unk_020b1070.cpp derives PuzzleTestDrive from it).
 // vf13 opens it (the "HUD/cell/HUD_UI_palette" palette, the race reset); vf4 runs it: a key ends the test drive
 // (state 0x50) or restarts it, and at the race's end it waits unk_10 frames before state 0x2d. vf8 drops the car
-// onto the track below the place puzzleTestDriveSetStart set. The functions come in the reverse of their order here,
+// onto the track below the place editorTestDriveSetStart set. The functions come in the reverse of their order here,
 // after the destructor's and constructor's copies. See docs/2026-12-10_object_ov002_02123a88_notes.md. Names are
 // placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
@@ -70,9 +70,9 @@ struct Unk_0209d25c_e598Elem {
     Unk_0203fb84_T<Unk_0209d25c_94> func_0209d150();
 };
 
-// The race's Unk_020b86ec at 0x264 (src/unk_020b7f00.h); only the function called here.
-struct Unk_020b86ec {
-    void func_020b7f84(long a);
+// The race's RetriesPanel at 0x264 (src/unk_020b7f00.h); only the function called here.
+struct RetriesPanel {
+    void setRetries(long a);
 };
 
 struct EditorGrid;
@@ -118,11 +118,11 @@ static inline CarAudio* carAudioGetInstance() {
 
 // REVISIT: main calls these two by address (src/unk_020986dc.cpp) with its view of the class; C linkage kept.
 extern "C" {
-void func_ov002_02123d88(PuzzleTestDrive* p);
-void puzzleTestDriveSetStart(PuzzleTestDrive* p, int a, VecFx32* pos, u8 rot);
+void func_ov002_02123d88(EditorTestDrive* p);
+void editorTestDriveSetStart(EditorTestDrive* p, int a, VecFx32* pos, u8 rot);
 }
 
-PuzzleTestDrive::PuzzleTestDrive() : RaceState(0x98) {
+EditorTestDrive::EditorTestDrive() : RaceState(0x98) {
     restarted = 0;
     fullRun = 0;
     RaceHud* race = raceHud;
@@ -130,9 +130,9 @@ PuzzleTestDrive::PuzzleTestDrive() : RaceState(0x98) {
     raceHudHideBottom(race);
 }
 
-PuzzleTestDrive::~PuzzleTestDrive() {}
+EditorTestDrive::~EditorTestDrive() {}
 
-void PuzzleTestDrive::restart(BOOL arg) {
+void EditorTestDrive::restart(BOOL arg) {
     RaceState::restart(arg);
     if (hasStart) {
         VecFx32 pos;
@@ -185,7 +185,7 @@ void PuzzleTestDrive::restart(BOOL arg) {
     raceHudUpdateTrackName(raceHud);
 }
 
-void PuzzleTestDrive::vf13() {
+void EditorTestDrive::vf13() {
     raceTrackSetPieces(raceTrack, editorGrid, 1);
     Unk_0209d25c_e598Elem* e = raceTrackGetStart(raceTrack);
     if (e != 0) {
@@ -206,7 +206,7 @@ void PuzzleTestDrive::vf13() {
     }
     if (s->unk_01) {
         raceHudShowRetries(race);
-        ((Unk_020b86ec*)race->unk_264)->func_020b7f84(0);
+        ((RetriesPanel*)race->unk_264)->setRetries(0);
     } else {
         raceHudShowClock(race);
     }
@@ -222,8 +222,8 @@ void PuzzleTestDrive::vf13() {
 }
 
 // EVIDENCE: stores hasStart and, when set, startPos and startDir; TrackEditor (src/unk_020986dc.cpp) passes the
-//   placed piece's position or none. Was func_ov002_02123db0.
-void puzzleTestDriveSetStart(PuzzleTestDrive* p, int a, VecFx32* pos, u8 rot) {
+//   placed piece's position or none. Was func_ov002_02123db0, then puzzleTestDriveSetStart.
+void editorTestDriveSetStart(EditorTestDrive* p, int a, VecFx32* pos, u8 rot) {
     p->hasStart = a;
     if (p->hasStart) {
         p->startPos.x = pos->x;
@@ -235,11 +235,11 @@ void puzzleTestDriveSetStart(PuzzleTestDrive* p, int a, VecFx32* pos, u8 rot) {
 
 // NOTE: raceTrackSetPieces(raceTrack, editorGrid, 0), the counterpart of vf13's (..., 1); TrackEditor
 //   calls it (src/unk_020986dc.cpp).
-void func_ov002_02123d88(PuzzleTestDrive* p) {
+void func_ov002_02123d88(EditorTestDrive* p) {
     raceTrackSetPieces(raceTrack, editorGrid, 0);
 }
 
-void PuzzleTestDrive::update(int arg) {
+void EditorTestDrive::update(int arg) {
     updateRace(raceTrack, arg);
     if (fullRun && countdownRunning) {
         updateCountdown();
@@ -288,16 +288,16 @@ void PuzzleTestDrive::update(int arg) {
     RaceState::update(arg);
 }
 
-void PuzzleTestDrive::onCheckpoint(int index, int arg) {
+void EditorTestDrive::onCheckpoint(int index, int arg) {
     if (fullRun) {
         RaceState::onCheckpoint(index, arg);
     }
 }
 
-void PuzzleTestDrive::onFinishLine(int arg) {
+void EditorTestDrive::onFinishLine(int arg) {
     if (fullRun) {
         RaceState::onFinishLine(arg);
     }
 }
 
-void PuzzleTestDrive::leave(int arg) {}
+void EditorTestDrive::leave(int arg) {}

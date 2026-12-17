@@ -213,15 +213,15 @@ struct Unk_027e0ba8 {
     void func_020aa35c();
 };
 
-struct Unk_020b86ec {
+struct RetriesPanel {
     u8 unk_00[0x30];
-    void func_020b7f84(s32 v);
+    void setRetries(s32 v);
 };
 
-// The HUD (src/unk_ov002_0212e5c0.h's RaceHud); retriesPanel is an Unk_020b86ec.
+// The HUD (src/unk_ov002_0212e5c0.h's RaceHud); retriesPanel is an RetriesPanel.
 struct Unk_ov002_0212e598_Hud {
     u8 unk_000[0x264];
-    Unk_020b86ec retriesPanel;  // See src/unk_ov002_0211a91c.cpp. Was unk_264.
+    RetriesPanel retriesPanel;  // See src/unk_ov002_0211a91c.cpp. Was unk_264.
 };
 
 struct CarAudio {
@@ -817,7 +817,7 @@ void raceTrackResetToStart(RaceTrack* p) {
     playerManagerResetAll(players);
     raceHudReset(raceHud);
     p->unk_24B0 = 0;
-    raceHud->retriesPanel.func_020b7f84(p->unk_24B0);
+    raceHud->retriesPanel.setRetries(p->unk_24B0);
     Unk_ov002_0212e598_Bac* bac = Unk_ov002_0212e598_bac();
     Unk_ov002_0212e598_PlayerBox pl;
     pl.p = players->players[Unk_ov002_0212e598_player(p)];

@@ -1,7 +1,7 @@
-// PuzzleTestDrive: one of overlay 2's classes on RaceState (index 0x98; constructors 0x0212426c C1 and
+// EditorTestDrive: one of overlay 2's classes on RaceState (index 0x98; constructors 0x0212426c C1 and
 // 0x021242c0 C2, destructors 0x02124204 D2, 0x02124224 D0, 0x0212424c D1, vtable 0x0212dcd0; its code is
-// src/unk_ov002_02123a88.cpp). The puzzle editor (0x020986dc) creates it or the derived Unk_020b1410
-// (src/unk_020b1070.cpp) as its unk_54 for a test drive. Its fields start in
+// src/unk_ov002_02123a88.cpp). The track editor (TrackEditor, 0x020986dc) creates it or, in a puzzle, the derived
+// PuzzleTestDrive (src/unk_020b1070.cpp) as its testDrive. Its fields start in
 // RaceState's tail padding (0x46). vf3 and vf7 are empty inlines whose copies the ROM has at 0x020b1070 and
 // 0x020b1074; vf11 (return unk_23) is 0x020986fc. No instruction-mode pragmas: the including file chooses.
 #ifndef UNK_OV002_0212426C_H
@@ -13,11 +13,13 @@
 #include "unk_02006588.h"
 
 // EVIDENCE: TrackEditor's (src/unk_020986dc.cpp) test drive of the track being built: it starts the car at the
-//   placed piece or the track's start (puzzleTestDriveSetStart), START either opens the pause screen (0x50) or goes
-//   back to the editor, and at the finish it goes to PuzzleTestResultScreen (0x2d). Was Unk_ov002_0212426c.
-struct PuzzleTestDrive : RaceState {
-    PuzzleTestDrive();
-    virtual ~PuzzleTestDrive();
+//   placed piece or the track's start (editorTestDriveSetStart), START either opens the pause screen (0x50) or goes
+//   back to the editor, and at the finish it goes to EditorTestResultScreen (0x2d). TrackEditor::enter makes this
+//   class when !isPuzzle (the free editor) and the derived PuzzleTestDrive (src/unk_020b1070.cpp) in a puzzle.
+//   Was Unk_ov002_0212426c, then PuzzleTestDrive.
+struct EditorTestDrive : RaceState {
+    EditorTestDrive();
+    virtual ~EditorTestDrive();
     virtual void enter(int arg) {}
     virtual void update(int arg);
     virtual void leave(int arg);
@@ -31,9 +33,9 @@ struct PuzzleTestDrive : RaceState {
     u8 restarted;   // set: restarted. EVIDENCE: update sets it when START ends a test from a piece; TrackEditor reads
                     //   it. Was unk_46.
     u8 endHandled;  // set: the end of the race was handled. EVIDENCE: update stops the player once. Was unk_47.
-    u8 hasStart;    // set: startPos holds a place to start from (puzzleTestDriveSetStart). EVIDENCE: restart drops
+    u8 hasStart;    // set: startPos holds a place to start from (editorTestDriveSetStart). EVIDENCE: restart drops
                     //   the car there. Was unk_48.
-    VecFx32 startPos;  // EVIDENCE: the start place given by puzzleTestDriveSetStart, set onto the track. Was unk_4C.
+    VecFx32 startPos;  // EVIDENCE: the start place given by editorTestDriveSetStart, set onto the track. Was unk_4C.
     u8 startDir;    // the direction to start in. EVIDENCE: passed to setRespawnPoint with startPos. Was unk_58.
     u8 fullRun;     // EVIDENCE: set by TrackEditor for a run from the track's start (no start place): then the laps
                     //   come from the track, checkpoints and the finish count, START opens the pause screen and the

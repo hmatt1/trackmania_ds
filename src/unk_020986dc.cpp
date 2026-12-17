@@ -321,14 +321,14 @@ struct Unk_0209d25c_54 : RaceState {
 // The two kinds of testDrive (0x5c bytes each); the names are their constructors' addresses.
 // Its vf11 (0x020986fc) is this file's code in the ROM, the rest of it overlay 2's (src/unk_ov002_0212426c.h; the
 // destructor declared here keeps its vtable out of this object).
-struct PuzzleTestDrive : Unk_0209d25c_54 {
-    PuzzleTestDrive();
-    virtual ~PuzzleTestDrive();
+struct EditorTestDrive : Unk_0209d25c_54 {
+    EditorTestDrive();
+    virtual ~EditorTestDrive();
     virtual BOOL canRestart();
 };
 
-struct Unk_020b1410 : Unk_0209d25c_54 {
-    Unk_020b1410();
+struct PuzzleTestDrive : Unk_0209d25c_54 {
+    PuzzleTestDrive();
 };
 
 // What StateMachine::getState returns for states 0x6b and 0x6c; only what this file reads.
@@ -425,7 +425,7 @@ static inline u32 getShapeId(void* table, s32 index) {
     return (u32)((TrackPieceCatalog*)table)->getShapeId(index);
 }
 extern "C" {
-void editorUiShowCameraButtons(EditorUi* p, int a);
+void editorUiShowPieceMoveButtons(EditorUi* p, int a);
 void editorUiShowMode(EditorUi* p, s32 mode);
 void editorUiHide(EditorUi* p);
 void editorUiHideBottom(EditorUi* p);
@@ -537,7 +537,7 @@ void editorGridRemovePieceAt(void* grid, VecFx32* pos, int a, int b);
 void func_ov002_0212a4fc(void* p, void* grid, TrackInfo* rec);
 void editorUiOnPiecePlaced(EditorUi* ui, TrackPiece* p);
 void trackPieceRotate(TrackPiece* p, int dir);
-void puzzleTestDriveSetStart(Unk_0209d25c_54* p, int a, VecFx32* pos, u8 rot);
+void editorTestDriveSetStart(Unk_0209d25c_54* p, int a, VecFx32* pos, u8 rot);
 void editorGridUpdateMarkers(EditorGrid* grid, int a);
 void editorUiHideTop(EditorUi* ui);
 void cameraManagerSwitchTo(CameraManager* p, int index, int a);
@@ -610,13 +610,13 @@ extern "C" void editorUiSetSliderLimit(EditorUi* p, fx32 t);
 //   SavedTracks::readTrack), creates EditorUi/EditorGrid and sets editorUi->editor = this; EditorUi's button ids drive
 //   its methods (7 draw, 8 delete, 9 select, 10 grid, 11/12 undo/redo, 16 save, 17 load, 18/19 test, 27..34 the piece
 //   buttons); it saves (saveTrack, SavedTracks::storeTrack) and goes to the save/load screens 0x71/0x70. The test
-//   drive runs in testDrive (overlay 2's PuzzleTestDrive, or Unk_020b1410 in a puzzle). Was Unk_0209d25c, then
+//   drive runs in testDrive (overlay 2's EditorTestDrive, or PuzzleTestDrive in a puzzle). Was Unk_0209d25c, then
 //   PuzzleMode.
 struct TrackEditor : RaceState {
     s32 unk_48;
     fx32 unk_4C;
     s32 unk_50;
-    Unk_0209d25c_54* testDrive;  // EVIDENCE: PuzzleTestDrive / Unk_020b1410 made in enter; update runs it while testDriving. Was unk_54.
+    Unk_0209d25c_54* testDrive;  // EVIDENCE: EditorTestDrive / PuzzleTestDrive made in enter; update runs it while testDriving. Was unk_54.
     RoadPainter* roadPainter;  // EVIDENCE: the RoadPainter the draw mode (0) paints with (roadPainterPaint). Was unk_58.
     fx32 zoom;  // EVIDENCE: the camera's distance (updateCamera); setZoom from the EditorUi zoom slider. Was unk_5C.
     fx32 unk_60;  // NOTE: 0xc000 at the start; moved with the cursor's height (moveUp/moveDown/liftSelectedPiece), read by nothing here
@@ -1054,9 +1054,9 @@ void TrackEditor::enter(int arg) {
     rec->unk_01 = 0;
     raceHudHideBottom(raceHud);
     if (!isPuzzle) {
-        testDrive = new PuzzleTestDrive();
+        testDrive = new EditorTestDrive();
     } else {
-        testDrive = new Unk_020b1410();
+        testDrive = new PuzzleTestDrive();
     }
     for (s32 i = 0; i < (s32)playerManager->players.size(); i++) {
         playerManager->players[i]->vf4(0);
@@ -1355,7 +1355,7 @@ void TrackEditor::handleInput(u32 arg) {
                         selectedPiece = 0;
                         hoverPiece = p;
                         dragging = 1;
-                        editorUiShowCameraButtons(ui, 0);
+                        editorUiShowPieceMoveButtons(ui, 0);
                         wasTouching = in->isTouching();
                         return;
                     }
@@ -1373,7 +1373,7 @@ void TrackEditor::handleInput(u32 arg) {
                     grabOffset.z = 0;
                     selectedPiece = 0;
                     hoverPiece = 0;
-                    editorUiShowCameraButtons(ui, 0);
+                    editorUiShowPieceMoveButtons(ui, 0);
                     wasTouching = in->isTouching();
                     return;
                 }
@@ -1389,7 +1389,7 @@ void TrackEditor::handleInput(u32 arg) {
                 s32 nz = (grabOffset.z + Unk_toFx(gz)) >> 12;
                 gz = nz;
                 if (px != Unk_toFx(nx) || pz != Unk_toFx(nz)) {
-                    editorUiShowCameraButtons(ui, 0);
+                    editorUiShowPieceMoveButtons(ui, 0);
                     if (ui->helpId != 26) {
                         editorUiShowHelp(ui, 26, 0);
                     }
@@ -1551,7 +1551,7 @@ released:
         selectedFromRot = selectedPiece->rotation;
         hoverPiece = 0;
         dragging = 0;
-        editorUiShowCameraButtons(ui, 1);
+        editorUiShowPieceMoveButtons(ui, 1);
         editorUiShowToolbar(ui, 0);
         editorUiShowHelp(ui, 25, 0);
         cursor = selectedPiece->getUnk28();
@@ -1573,7 +1573,7 @@ released:
         lookAtPiece();
         updateCamera(1);
     }
-    editorUiShowCameraButtons(ui, 1);
+    editorUiShowPieceMoveButtons(ui, 1);
     editorUiShowHelp(ui, 25, 0);
     dragging = 0;
     wasTouching = in->isTouching();
@@ -1741,7 +1741,7 @@ BOOL TrackEditor::placeNewPiece(TrackPiece* p) {
         editorGridAddPiece(grid, p, 1, k);
         snd->func_0203d16c(Unk_0203ddb0_getInstance()->unk_38);
         editorUiOnPiecePlaced(ui, p);
-        editorUiShowCameraButtons(ui, 1);
+        editorUiShowPieceMoveButtons(ui, 1);
         setEditMode(3);
     } else {
         return FALSE;
@@ -2206,7 +2206,7 @@ void TrackEditor::onUndo() {
     if (editMode == 3) {
         selectedPiece = 0;
         hoverPiece = 0;
-        editorUiShowCameraButtons(editorUi, 0);
+        editorUiShowPieceMoveButtons(editorUi, 0);
     }
     modified = 1;
     raceTrack->unk_0004.setAuthorTime(0);
@@ -2220,7 +2220,7 @@ void TrackEditor::onRedo() {
     if (editMode == 3) {
         selectedPiece = 0;
         hoverPiece = 0;
-        editorUiShowCameraButtons(editorUi, 0);
+        editorUiShowPieceMoveButtons(editorUi, 0);
     }
     modified = 1;
     raceTrack->unk_0004.setAuthorTime(0);
@@ -2266,7 +2266,7 @@ void TrackEditor::pickTestStart() {
     data_020ffc48->vf3();
 }
 
-// EVIDENCE: starts the test drive (EditorUi buttons 18/19 in puzzles, key [5], the start placed): puzzleTestDriveSetStart,
+// EVIDENCE: starts the test drive (EditorUi buttons 18/19 in puzzles, key [5], the start placed): editorTestDriveSetStart,
 //   hides the editor, keeps the camera (savedCamera) and fades to testDriveCamera; flips testDriving. Was
 //   func_02099054.
 void TrackEditor::toggleTestDrive() {
@@ -2277,7 +2277,7 @@ void TrackEditor::toggleTestDrive() {
         if (newPiece != 0) {
             Unk_0209d25c_Vec pos(cursor);
             ((fx32*)&pos)[1] += 0x2000;  // REVISIT: indexed so the ROM's reload of pos.y comes out
-            puzzleTestDriveSetStart(testDrive, 1, &pos, newPiece->rotation);
+            editorTestDriveSetStart(testDrive, 1, &pos, newPiece->rotation);
             delete newPiece;
             newPiece = 0;
         } else {
@@ -2287,7 +2287,7 @@ void TrackEditor::toggleTestDrive() {
     } else {
         testDrive->fullRun = 1;
         raceSetup->unk_18 = p598->unk_0004.authorTime;
-        puzzleTestDriveSetStart(testDrive, 0, &cursor, 0);
+        editorTestDriveSetStart(testDrive, 0, &cursor, 0);
         if (editorGrid->pieceCount == 0) {
             return;
         }
@@ -2444,7 +2444,7 @@ void TrackEditor::setEditMode(int mode) {
             }
             roadPainterSetFamily(roadPainter, (u8)v);
         }
-        editorUiShowCameraButtons(ui, 0);
+        editorUiShowPieceMoveButtons(ui, 0);
         if (editMode != 1) {
             selectedPiece = 0;
             hoverPiece = 0;
@@ -2456,7 +2456,7 @@ void TrackEditor::setEditMode(int mode) {
         }
         break;
     case 0:
-        editorUiShowCameraButtons(ui, 0);
+        editorUiShowPieceMoveButtons(ui, 0);
         if (editMode != 0) {
             editMode = 0;
             roadPainterReset(roadPainter);
@@ -2470,7 +2470,7 @@ void TrackEditor::setEditMode(int mode) {
         }
         break;
     case 2:
-        editorUiShowCameraButtons(ui, 0);
+        editorUiShowPieceMoveButtons(ui, 0);
         if (editMode != 2) {
             selectedPiece = 0;
             hoverPiece = 0;
@@ -2485,7 +2485,7 @@ void TrackEditor::setEditMode(int mode) {
         if (editMode == 3) {
             selectedPiece = 0;
             hoverPiece = 0;
-            editorUiShowCameraButtons(ui, 0);
+            editorUiShowPieceMoveButtons(ui, 0);
         } else {
             editMode = 3;
             editorUiShowMode(ui, editMode);
@@ -2639,8 +2639,8 @@ void TrackEditor::makeDefaultName() {
 }
 
 #include <nitro/code32.h>
-// Overlay 2's vtable (0x0212dcd8) and Unk_020b1410's (0x020e2ec8, src/unk_020b1070.cpp) have this in their vf11 slots.
-BOOL PuzzleTestDrive::canRestart() {
+// Overlay 2's vtable (0x0212dcd8) and PuzzleTestDrive's (0x020e2ec8, src/unk_020b1070.cpp) have this in their vf11 slots.
+BOOL EditorTestDrive::canRestart() {
     return unk_23;
 }
 

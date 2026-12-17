@@ -1,12 +1,12 @@
 // 0x020c6010..0x020c70c0 (.text), 0x020e4218..0x020e42b0 (.data): one translation unit, ARM code (the class's
 // small functions, between nitro/code32.h and nitro/codereset.h) then Thumb code.
 //
-// Unk_020c6ffc: the texts and sprites shown over a network race (not a class 0x02042b70 creates; overlay 2 and the
-// ARM code at 0x020a7a78.. use it). func_020c6694 sets it up for unk_1D4 players: their names (data_020f3618's,
-// 0x02041104) in unk_1AC with an overlay 2 counter each (unk_08), a points limit ("PointsLimitText") or a time
-// ("TimeRemainingText", with overlay 2's counter unk_158), "NetRaceComplete", "NetRaceWait"/"NetRaceWaitRetry",
-// "NetRetired" and two digit sprites ("HUD/cell/HUD_Small", unk_1CC) that func_020c6010 sets. The functions come in
-// the reverse of their order here.
+// NetworkPanel: the texts and sprites shown over a network race (not a class 0x02042b70 creates; overlay 2 and the
+// ARM code at 0x020a7a78.. use it). create sets it up for playerCount players: their names (data_020f3618's,
+// 0x02041104) in nameTexts with an overlay 2 counter each (bestTimers), a points limit ("PointsLimitText") or a time
+// ("TimeRemainingText", with overlay 2's counter limitTimer), "NetRaceComplete", "NetRaceWait"/"NetRaceWaitRetry",
+// "NetRetired" and two digit sprites ("HUD/cell/HUD_Small", countdownDigits) that setEndCountdown sets. The
+// functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -54,59 +54,64 @@ struct HudTimer {
 
 // ---- the unit ----
 
-struct Unk_020c6ffc {
-    Unk_Ptr<Menu> unk_00;
-    Unk_Ptr<Menu> unk_04;
-    HudTimer unk_08[4];
-    HudTimer unk_158;
-    Unk_Ptr<TextNode> unk_1AC[4];
-    Unk_Ptr<TextNode> unk_1BC;
-    Unk_Ptr<TextNode> unk_1C0;
-    Unk_Ptr<TextNode> unk_1C4;
-    Unk_Ptr<TextNode> unk_1C8;
-    Unk_0203fb84_T<Visual2dSprite> unk_1CC[2];
-    s32 unk_1D4;
-    s32 unk_1D8[4];
+// EVIDENCE: the network race's HUD panel: NetworkRace (state 0x27, src/unk_020a7a0c.cpp) creates it with the
+//   players, the points mode and the limit, keeps each player's best time in it (setBestTime from the players'
+//   finish times; the result screens read getBestTime), and the strings above are its texts; RaceHud::networkPanel.
+//   Was Unk_020c6ffc.
+struct NetworkPanel {
+    Unk_Ptr<Menu> topTree;      // EVIDENCE: a Menu on layer 0 (the top screen); the "NetRace*" texts. Was unk_00.
+    Unk_Ptr<Menu> bottomTree;   // EVIDENCE: a Menu on layer 1; the names and the limit. Was unk_04.
+    HudTimer bestTimers[4];     // EVIDENCE: each player's best time (update sets bestTimes into them). Was unk_08.
+    HudTimer limitTimer;        // EVIDENCE: the time left under "TimeRemainingText" (setLimit). Was unk_158.
+    Unk_Ptr<TextNode> nameTexts[4];   // EVIDENCE: the players' names. Was unk_1AC.
+    Unk_Ptr<TextNode> limitText;      // EVIDENCE: "PointsLimitText" or "TimeRemainingText". Was unk_1BC.
+    Unk_Ptr<TextNode> retiredText;    // EVIDENCE: "NetRetired". Was unk_1C0.
+    Unk_Ptr<TextNode> waitText;       // EVIDENCE: "NetRaceWait" / "NetRaceWaitRetry". Was unk_1C4.
+    Unk_Ptr<TextNode> completeText;   // EVIDENCE: "NetRaceComplete". Was unk_1C8.
+    Unk_0203fb84_T<Visual2dSprite> countdownDigits[2];  // EVIDENCE: the tens and units setEndCountdown sets. Was unk_1CC.
+    s32 playerCount;            // EVIDENCE: create's count; every loop's bound. Was unk_1D4.
+    s32 bestTimes[4];           // EVIDENCE: getBestTime / setBestTime. Was unk_1D8.
     u8 unk_1E8[0x10];
-    u8 unk_1F8;
-    u8 unk_1F9;
-    u8 unk_1FA;
-    s32 unk_1FC;
-    s32 unk_200;
+    u8 finished;                // EVIDENCE: setFinished's value. Was unk_1F8.
+    u8 shown;                   // EVIDENCE: set by show, cleared by hide. Was unk_1F9.
+    u8 pointsMode;              // EVIDENCE: create's points: "PointsLimitText" instead of the time. Was unk_1FA.
+    s32 limitValue;             // EVIDENCE: create's limit (points or time), the second "PointsLimitText" number. Was unk_1FC.
+    s32 score;                  // EVIDENCE: setScore's value, the first "PointsLimitText" number. Was unk_200.
 
-    Unk_020c6ffc();
-    ~Unk_020c6ffc();
-    void func_020c6694(s32 count, u8 points, s32 limit);
-    void func_020c6468();
-    void func_020c6438();
-    void func_020c63b4();
-    s32 func_020c63a8(int i);
-    void func_020c639c(int i, s32 v);
-    void func_020c6374(s32 v);
-    void func_020c62fc(s32 v);
-    void func_020c6260();
-    void func_020c6168();
-    void func_020c6140();
-    void func_020c60c8(u8 v);
-    void func_020c6010(fx32 v);
+    NetworkPanel();
+    ~NetworkPanel();
+    void create(s32 count, u8 points, s32 limit);  // EVIDENCE: NetworkRace::enter; makes the texts. Was func_020c6694.
+    void destroy();             // EVIDENCE: lets go of everything (the destructor). Was func_020c6468.
+    void resetBestTimes();      // EVIDENCE: bestTimes = 0 (NetworkRace::restart). Was func_020c6438.
+    void update();              // EVIDENCE: raceHudUpdate; bestTimes into bestTimers. Was func_020c63b4.
+    s32 getBestTime(int i);     // EVIDENCE: returns bestTimes[i]. Was func_020c63a8.
+    void setBestTime(int i, s32 v);  // EVIDENCE: NetworkRace::update, a player's better finish time. Was func_020c639c.
+    void setTimeLeft(s32 v);    // EVIDENCE: NetworkRace::update passes its time left (unk_4C). Was func_020c6374.
+    void setScore(s32 v);       // EVIDENCE: the local player's points (data_020f3618->unk_92C[...]). Was func_020c62fc.
+    void show();                // EVIDENCE: raceHudShowBottom. Was func_020c6260.
+    void hide();                // EVIDENCE: raceHudHideBottom. Was func_020c6168.
+    void showRetired();         // EVIDENCE: shows retiredText (NetworkRace::func_020a7a5c). Was func_020c6140.
+    void setFinished(u8 v);     // EVIDENCE: shows completeText and waitText; NetworkRace passes 1 at the finish. Was func_020c60c8.
+    void setEndCountdown(fx32 v);  // EVIDENCE: the two digits of NetworkRace's 15-second countdown (unk_50) after a
+                                   //   player's finish. Was func_020c6010.
 
     void setLimit(s32 v) {
-        unk_1FC = v;
-        unk_158.setTime(unk_1FC);
-        unk_158.setShown(unk_1F9);
+        limitValue = v;
+        limitTimer.setTime(limitValue);
+        limitTimer.setShown(shown);
     }
     void updatePoints();
 };
 
 // Defined out of the class body: its strings then open the unit's one string pool (0x020e4218), as in the ROM;
 // in the body they get pools of their own. The calls inline it, and the link drops the unreferenced copy.
-void Unk_020c6ffc::updatePoints() {
-    const char* name = unk_1FC == 0 ? "PointsLimitText2" : "PointsLimitText";
+void NetworkPanel::updatePoints() {
+    const char* name = limitValue == 0 ? "PointsLimitText2" : "PointsLimitText";
     Unk_020ffbe0* t = data_020ffbe0;
     const char* fmt = func_0208a4a4(t, func_0208a4c8(t, name));
     char buf[128];
-    func_0208a344(buf, sizeof(buf), fmt, unk_200, unk_1FC);
-    unk_1BC->setText(buf);
+    func_0208a344(buf, sizeof(buf), fmt, score, limitValue);
+    limitText->setText(buf);
 }
 
 
@@ -117,33 +122,33 @@ static inline const char* Unk_020c6010_text(const char* name) {
 }
 
 // REVISIT: the font set read through an inline getter: its value then takes the last spill slot (sp+44), as in the
-// ROM's func_020c6694; read directly it is slotted with the declared locals.
+// ROM's create (0x020c6694); read directly it is slotted with the declared locals.
 static inline UiFactory* Unk_020c6010_fonts() { return uiFactory; }
 static inline s32 Unk_020c6010_width(const Unk_Ptr<Font>& f, const char* s) {
     return getTextWidth(f.ptr, s);
 }
 
-Unk_020c6ffc::Unk_020c6ffc() {
-    unk_1D4 = 0;
-    unk_1F9 = 1;
-    unk_1FA = 0;
-    unk_1FC = 0;
-    unk_200 = 0;
+NetworkPanel::NetworkPanel() {
+    playerCount = 0;
+    shown = 1;
+    pointsMode = 0;
+    limitValue = 0;
+    score = 0;
 }
 
-Unk_020c6ffc::~Unk_020c6ffc() {
-    func_020c6468();
+NetworkPanel::~NetworkPanel() {
+    destroy();
 }
 
-void Unk_020c6ffc::func_020c6694(s32 count, u8 points, s32 limit) {
+void NetworkPanel::create(s32 count, u8 points, s32 limit) {
     fx32 step;
     UiFactory* fonts;
     fonts = Unk_020c6010_fonts();
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
-    unk_00 = new Menu(layer, 0);
-    unk_04 = new Menu(layer, 1);
-    unk_1F9 = 1;
-    unk_1D4 = count;
+    topTree = new Menu(layer, 0);
+    bottomTree = new Menu(layer, 1);
+    shown = 1;
+    playerCount = count;
     Unk_Vec2 pos;
     pos.x = 0xaa000;
     pos.y = 0x64000;
@@ -153,193 +158,193 @@ void Unk_020c6ffc::func_020c6694(s32 count, u8 points, s32 limit) {
     namePos.x = 0x1a000;
     namePos.y = 0x60000;
     step = 0x14000;
-    if (unk_1D4 == 2) {
+    if (playerCount == 2) {
         pos.y += 0xe000;
         namePos.y += 0xe000;
         step = 0x20000;
-    } else if (unk_1D4 == 3) {
+    } else if (playerCount == 3) {
         pos.y += 0x8000;
         namePos.y += 0x8000;
         step = 0x16000;
     }
-    for (int i = 0; i < unk_1D4; i++) {
-        unk_08[i].createSprites(pos, 1, 0, 0, 0, 1);
-        unk_08[i].setDashes(1);
-        unk_1AC[i] = makeText(fonts, data_020f3618->func_02041104(i)->unk_00, namePos.x, namePos.y, 0, 0, 0, 0xfc000);
-        unk_1AC[i]->setPaletteOffset(i == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
-        unk_04->addNode(func_0208f868(unk_1AC[i].ptr));
+    for (int i = 0; i < playerCount; i++) {
+        bestTimers[i].createSprites(pos, 1, 0, 0, 0, 1);
+        bestTimers[i].setDashes(1);
+        nameTexts[i] = makeText(fonts, data_020f3618->func_02041104(i)->unk_00, namePos.x, namePos.y, 0, 0, 0, 0xfc000);
+        nameTexts[i]->setPaletteOffset(i == playerManagerGetLocalPlayer(playerManager)->unk_50 ? (u8)4 : (u8)0);
+        bottomTree->addNode(func_0208f868(nameTexts[i].ptr));
         pos.y += step;
         namePos.y += step;
     }
-    for (int i = 0; i < unk_1D4; i++) {
-        unk_1D8[i] = 0;
+    for (int i = 0; i < playerCount; i++) {
+        bestTimes[i] = 0;
     }
-    unk_1FA = points;
-    unk_1FC = limit;
-    if (unk_1FA) {
-        unk_1BC = makeText(fonts, "", 0xf4000, 0x42000, 0, 2, 0, 0xfc000);
-        unk_04->addNode(func_0208f868(unk_1BC.ptr));
+    pointsMode = points;
+    limitValue = limit;
+    if (pointsMode) {
+        limitText = makeText(fonts, "", 0xf4000, 0x42000, 0, 2, 0, 0xfc000);
+        bottomTree->addNode(func_0208f868(limitText.ptr));
         updatePoints();
     } else {
-        unk_1BC = makeTextByName(fonts, "TimeRemainingText", 0xaa000, 0x44000, 0, 2, 0, 0xfc000);
-        unk_04->addNode(func_0208f868(unk_1BC.ptr));
-        unk_158.createSprites(Unk_Vec2(0xae000, 0x46000), 1, 0, 0, 0, 1);
-        setLimit(unk_1FC);
+        limitText = makeTextByName(fonts, "TimeRemainingText", 0xaa000, 0x44000, 0, 2, 0, 0xfc000);
+        bottomTree->addNode(func_0208f868(limitText.ptr));
+        limitTimer.createSprites(Unk_Vec2(0xae000, 0x46000), 1, 0, 0, 0, 1);
+        setLimit(limitValue);
     }
     s32 w;
     w = Unk_020c6010_width(getFont(uiFactory, 3), Unk_020c6010_text("NetRaceComplete"));
-    unk_1C8 = makeTextByName(fonts, "NetRaceComplete", 0xf7000, 0x28000, w < 0xf8000 ? 3 : 2, 2, 0, 0xfc000);
-    unk_00->addNode(func_0208f868(unk_1C8.ptr));
-    unk_1C8->setVisible(0);
+    completeText = makeTextByName(fonts, "NetRaceComplete", 0xf7000, 0x28000, w < 0xf8000 ? 3 : 2, 2, 0, 0xfc000);
+    topTree->addNode(func_0208f868(completeText.ptr));
+    completeText->setVisible(0);
     const char* wait = points ? "NetRaceWait" : "NetRaceWaitRetry";
     w = Unk_020c6010_width(getFont(uiFactory, 1), Unk_020c6010_text(wait));
-    unk_1C4 = makeTextByName(fonts, wait, 0xf7000, 0x4e000, w < 0xf8000 ? 1 : 0, 2, 0, 0xfc000);
-    unk_00->addNode(func_0208f868(unk_1C4.ptr));
-    unk_1C4->setVisible(0);
-    unk_1C0 = makeTextByName(fonts, "NetRetired", 0x80000, 0x60000, 1, 1, 0, 0xfc000);
-    unk_04->addNode(func_0208f868(unk_1C0.ptr));
-    unk_1C0->setVisible(0);
+    waitText = makeTextByName(fonts, wait, 0xf7000, 0x4e000, w < 0xf8000 ? 1 : 0, 2, 0, 0xfc000);
+    topTree->addNode(func_0208f868(waitText.ptr));
+    waitText->setVisible(0);
+    retiredText = makeTextByName(fonts, "NetRetired", 0x80000, 0x60000, 1, 1, 0, 0xfc000);
+    bottomTree->addNode(func_0208f868(retiredText.ptr));
+    retiredText->setVisible(0);
     for (int i = 0; i < 2; i++) {
-        unk_1CC[i] = new (spritePool)
+        countdownDigits[i] = new (spritePool)
             Visual2dSprite(Visual2dSprite::H("HUD/cell/HUD_Small"), Visual2dSprite::H("HUD/cell/HUD_UI_palette"), 0, 50, 0);
         fx32 x = i == 0 ? 0x79000 : 0x84000;
-        unk_1CC[i]->setPos(x, 0xbe000);
-        unk_1CC[i]->unk_10 = 0;
-        layer->func_02057ba4(unk_1CC[i].ptr);
+        countdownDigits[i]->setPos(x, 0xbe000);
+        countdownDigits[i]->unk_10 = 0;
+        layer->func_02057ba4(countdownDigits[i].ptr);
     }
 }
 
-void Unk_020c6ffc::func_020c6468() {
+void NetworkPanel::destroy() {
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
-    unk_00 = 0;
-    unk_04 = 0;
+    topTree = 0;
+    bottomTree = 0;
     for (int i = 0; i < 4; i++) {
-        unk_08[i].removeSprites();
+        bestTimers[i].removeSprites();
     }
-    unk_158.removeSprites();
+    limitTimer.removeSprites();
     for (int i = 0; i < 4; i++) {
-        unk_1AC[i] = 0;
+        nameTexts[i] = 0;
     }
-    unk_1BC = 0;
+    limitText = 0;
     for (int i = 0; i < 2; i++) {
-        if (unk_1CC[i].ptr != 0) {
-            layer->func_02057a10(unk_1CC[i].ptr);
+        if (countdownDigits[i].ptr != 0) {
+            layer->func_02057a10(countdownDigits[i].ptr);
         }
-        unk_1CC[i] = 0;
+        countdownDigits[i] = 0;
     }
-    unk_1D4 = 0;
-    unk_1FA = 0;
-    unk_1FC = 0;
-    unk_1C4 = 0;
-    unk_1C8 = 0;
+    playerCount = 0;
+    pointsMode = 0;
+    limitValue = 0;
+    waitText = 0;
+    completeText = 0;
 }
 
 #include <nitro/code32.h>
 
-void Unk_020c6ffc::func_020c6438() {
-    for (int i = 0; i < unk_1D4; i++) {
-        unk_1D8[i] = 0;
+void NetworkPanel::resetBestTimes() {
+    for (int i = 0; i < playerCount; i++) {
+        bestTimes[i] = 0;
     }
 }
 
-void Unk_020c6ffc::func_020c63b4() {
-    for (int i = 0; i < unk_1D4; i++) {
-        unk_08[i].setTime(unk_1D8[i]);
-        if (unk_1D8[i] != 0 && unk_1D8[i] < data_020f3618->func_02040064()) {
-            unk_08[i].setDashes(0);
+void NetworkPanel::update() {
+    for (int i = 0; i < playerCount; i++) {
+        bestTimers[i].setTime(bestTimes[i]);
+        if (bestTimes[i] != 0 && bestTimes[i] < data_020f3618->func_02040064()) {
+            bestTimers[i].setDashes(0);
         }
     }
 }
 
-s32 Unk_020c6ffc::func_020c63a8(int i) {
-    return unk_1D8[i];
+s32 NetworkPanel::getBestTime(int i) {
+    return bestTimes[i];
 }
 
-void Unk_020c6ffc::func_020c639c(int i, s32 v) {
-    unk_1D8[i] = v;
+void NetworkPanel::setBestTime(int i, s32 v) {
+    bestTimes[i] = v;
 }
 
-void Unk_020c6ffc::func_020c6374(s32 v) {
+void NetworkPanel::setTimeLeft(s32 v) {
     setLimit(v);
 }
 
-void Unk_020c6ffc::func_020c62fc(s32 v) {
-    unk_200 = v;
+void NetworkPanel::setScore(s32 v) {
+    score = v;
     updatePoints();
 }
 
-void Unk_020c6ffc::func_020c6260() {
-    if (unk_1C0.ptr != 0 && unk_1C0->visible != 0) {
+void NetworkPanel::show() {
+    if (retiredText.ptr != 0 && retiredText->visible != 0) {
         return;
     }
-    for (int i = 0; i < unk_1D4; i++) {
-        unk_08[i].setShown(1);
-        if (unk_1AC[i].ptr != 0) {
-            unk_1AC[i]->setVisible(1);
+    for (int i = 0; i < playerCount; i++) {
+        bestTimers[i].setShown(1);
+        if (nameTexts[i].ptr != 0) {
+            nameTexts[i]->setVisible(1);
         }
     }
-    if (unk_1BC.ptr != 0) {
-        unk_1BC->setVisible(1);
+    if (limitText.ptr != 0) {
+        limitText->setVisible(1);
     }
-    unk_1F9 = 1;
+    shown = 1;
 }
 
-void Unk_020c6ffc::func_020c6168() {
-    for (int i = 0; i < unk_1D4; i++) {
-        unk_08[i].setShown(0);
-        if (unk_1AC[i].ptr != 0) {
-            unk_1AC[i]->setVisible(0);
+void NetworkPanel::hide() {
+    for (int i = 0; i < playerCount; i++) {
+        bestTimers[i].setShown(0);
+        if (nameTexts[i].ptr != 0) {
+            nameTexts[i]->setVisible(0);
         }
     }
-    if (unk_1BC.ptr != 0) {
-        unk_1BC->setVisible(0);
+    if (limitText.ptr != 0) {
+        limitText->setVisible(0);
     }
-    if (unk_1C0.ptr != 0) {
-        unk_1C0->setVisible(0);
+    if (retiredText.ptr != 0) {
+        retiredText->setVisible(0);
     }
-    if (unk_1C4.ptr != 0) {
-        unk_1C4->setVisible(0);
+    if (waitText.ptr != 0) {
+        waitText->setVisible(0);
     }
-    if (unk_1C8.ptr != 0) {
-        unk_1C8->setVisible(0);
+    if (completeText.ptr != 0) {
+        completeText->setVisible(0);
     }
-    if (unk_1CC[0].ptr != 0) {
-        unk_1CC[0]->unk_10 = 0;
+    if (countdownDigits[0].ptr != 0) {
+        countdownDigits[0]->unk_10 = 0;
     }
-    if (unk_1CC[1].ptr != 0) {
-        unk_1CC[1]->unk_10 = 0;
+    if (countdownDigits[1].ptr != 0) {
+        countdownDigits[1]->unk_10 = 0;
     }
     func_ov002_0211a91c(raceHud, 0);
-    unk_158.setShown(0);
-    unk_1F9 = 0;
+    limitTimer.setShown(0);
+    shown = 0;
 }
 
-void Unk_020c6ffc::func_020c6140() {
-    if (unk_1C0.ptr != 0) {
-        unk_1C0->setVisible(1);
+void NetworkPanel::showRetired() {
+    if (retiredText.ptr != 0) {
+        retiredText->setVisible(1);
     }
 }
 
-void Unk_020c6ffc::func_020c60c8(u8 v) {
-    unk_1F8 = v;
-    if (unk_1C4.ptr != 0) {
-        unk_1C4->setVisible(v && unk_1F9);
+void NetworkPanel::setFinished(u8 v) {
+    finished = v;
+    if (waitText.ptr != 0) {
+        waitText->setVisible(v && shown);
     }
-    if (unk_1C8.ptr != 0) {
-        unk_1C8->setVisible(v && unk_1F9);
+    if (completeText.ptr != 0) {
+        completeText->setVisible(v && shown);
     }
 }
 
-void Unk_020c6ffc::func_020c6010(fx32 v) {
+void NetworkPanel::setEndCountdown(fx32 v) {
     s32 n = v >> FX32_SHIFT;
-    if (unk_1CC[0].ptr != 0) {
+    if (countdownDigits[0].ptr != 0) {
         s32 tens = n / 10;
-        unk_1CC[0]->setCell(tens);
-        unk_1CC[0]->unk_10 = tens != 0;
+        countdownDigits[0]->setCell(tens);
+        countdownDigits[0]->unk_10 = tens != 0;
     }
-    if (unk_1CC[1].ptr != 0) {
-        unk_1CC[1]->setCell(n % 10);
-        unk_1CC[1]->unk_10 = 1;
+    if (countdownDigits[1].ptr != 0) {
+        countdownDigits[1]->setCell(n % 10);
+        countdownDigits[1]->unk_10 = 1;
     }
     func_ov002_0211a91c(raceHud, 1);
 }

@@ -254,7 +254,7 @@ struct EditorUi {
     s32 sliderGrab;      // EVIDENCE: the slider's y minus the touch's y when grabbed. Was unk_034.
     fx32 sliderLimit;    // EVIDENCE: the slider's lowest y is 61 + sliderLimit * 41 (editorUiSetSliderLimit sets it). Was unk_038.
     u8 controlScheme;    // EVIDENCE: the row of Unk_0209d25c_keys and of the help icons; from the profile's unk_0C. Was unk_03C.
-    u8 cameraButtonsShown;  // EVIDENCE: editorUiShowCameraButtons. Was unk_03D.
+    u8 pieceMoveButtonsShown;  // EVIDENCE: editorUiShowPieceMoveButtons. Was unk_03D, then cameraButtonsShown.
     u8 unk_03E[2];
     Unk_0203fb84_T<Unk_02047bfc> topBg;  // EVIDENCE: "editor/screen/ContextSensitiveTopBG". Was unk_040.
     Unk_Ptr<MenuNode> helpIcons[7];      // EVIDENCE: editorUiSetHelpIcon(idx >= 0). Was unk_044.
@@ -268,7 +268,8 @@ struct EditorUi {
     s32 meterBlinkTimer;      // EVIDENCE: editorUiBlinkMeter (30 frames off, 30 on). Was unk_084.
     Unk_Ptr<MenuNode> lockIcons[5];  // EVIDENCE: shown over a piece button when isBlockLocked. Was unk_088.
     TextNode* pieceCountText;  // EVIDENCE: "%d" of EditorGrid::pieceCount (editorUiUpdateMeter). Was unk_09C.
-    Unk_Ptr<MenuNode> cameraButtons[4];  // EVIDENCE: ids 27..30 (TrackEditor::liftSelectedPiece / rotatePiece). Was unk_0A0.
+    Unk_Ptr<MenuNode> pieceMoveButtons[4];  // EVIDENCE: ids 27/28 lift (TrackEditor::liftSelectedPiece), 29/30 turn
+                                            //   (rotatePiece) the selected piece. Was unk_0A0, then cameraButtons.
     Unk_Ptr<MenuNode> pieceButtons[5];   // EVIDENCE: "Editor/cell/StadiumBlocks".. cells, ids 0..4. Was unk_0B0.
     Unk_Ptr<MenuNode> folderButtons[5];  // EVIDENCE: "Editor/cell/StadiumFolders".. cells. Was unk_0C4.
     Unk_Ptr<MenuNode> pieceCursor;       // EVIDENCE: moved to the chosen piece button's x. Was unk_0D8.
@@ -280,8 +281,8 @@ struct EditorUi {
     u8 toolbarMoving;    // EVIDENCE: set by editorUiShowToolbar until the buttons stop moving. Was unk_104.
     u8 toolbarShown;     // EVIDENCE: editorUiShowToolbar's argument. Was unk_105.
     u8 unk_106[2];
-    Unk_Ptr<MenuNode> unk_108;  // NOTE: id 33 (TrackEditor::moveUp), at camera button 27's place.
-    Unk_Ptr<MenuNode> unk_10C;  // NOTE: id 34 (TrackEditor::moveDown), at camera button 28's place.
+    Unk_Ptr<MenuNode> unk_108;  // NOTE: id 33 (TrackEditor::moveUp), at piece move button 27's place.
+    Unk_Ptr<MenuNode> unk_10C;  // NOTE: id 34 (TrackEditor::moveDown), at piece move button 28's place.
     u8 unk_110;                 // NOTE: unk_108/unk_10C shown (func_ov002_02101cd0).
     u8 unk_111[3];
     s32 meterLevel;      // EVIDENCE: max of the piece count (of 126) and the two costs, 0..10. Was unk_114.
@@ -403,7 +404,7 @@ static inline BOOL Unk_ov002_02101cd0_busy2(EditorUi* p) {
 }
 
 // The editor's frame: the blinking counter, the slide-in of the pieces bar, the zoom slider, then the touch screen's
-// buttons (by id: 0..4 the folder's pieces, 31/32 the folder's scrolling, 33/34, 27..30 the camera).
+// buttons (by id: 0..4 the folder's pieces, 31/32 the folder's scrolling, 33/34, 27..30 the piece move buttons).
 // EVIDENCE: the editor UI's frame: blinks the meter, slides the toolbar, drags the zoom slider and runs the touch
 //   screen's buttons (undo 11 -> editorGridUndo, redo 12 -> editorGridRedo, the pieces bar 0..4, ...); TrackEditor's
 //   update calls it every frame and handles the touch itself when it returns 0. Was func_ov002_02105c3c.
@@ -806,7 +807,7 @@ static inline GraphicsManagerBase* Unk_ov002_02101cd0_res() {
 }
 
 // Builds the editor's screens: the top and bottom backgrounds, the help texts, the pieces bar and its folders, the
-// buttons of the touch screen and the camera buttons.
+// buttons of the touch screen and the piece move buttons.
 // EVIDENCE: makes the editor's screens: "editor/screen/ContextSensitiveTopBG", "editor/screen/EditorBottomBG", the
 //   help texts, the pieces bar ("Editor/cell/StadiumBlocks", ...) and the buttons; TrackEditor::enter calls it right
 //   after creating editorUi. Was func_ov002_02104000.
@@ -850,13 +851,13 @@ extern "C" void editorUiBuild(EditorUi* p) {
     p->topMenu.ptr->addNode(Unk_Ptr<MenuNode>(p->pieceCountText));
     g->setSpritePalette(NameId<SpriteNames>(data_ov002_0212c9cc[Unk_ov002_02101cd0_env()]), 0);
     p->touchMenu = new Menu(_ZN12Unk_020f35e013func_0203dc64El(data_020f35e0, 0), 0);
-    p->cameraButtons[0] = makeSilentButton(m, 121, 27, 0, Unk_Vec2(FX32_CONST(206), 0));
-    p->cameraButtons[1] = makeSilentButton(m, 122, 28, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
-    p->cameraButtons[2] = makeSilentButton(m, 124, 30, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(72)));
-    p->cameraButtons[3] = makeSilentButton(m, 123, 29, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(104)));
+    p->pieceMoveButtons[0] = makeSilentButton(m, 121, 27, 0, Unk_Vec2(FX32_CONST(206), 0));
+    p->pieceMoveButtons[1] = makeSilentButton(m, 122, 28, 0, Unk_Vec2(FX32_CONST(206), FX32_CONST(33)));
+    p->pieceMoveButtons[2] = makeSilentButton(m, 124, 30, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(72)));
+    p->pieceMoveButtons[3] = makeSilentButton(m, 123, 29, 0, Unk_Vec2(FX32_CONST(202), FX32_CONST(104)));
     for (int i = 0; i < 4; i++) {
-        p->cameraButtons[i].ptr->depth = 2;
-        p->touchMenu.ptr->addNode(p->cameraButtons[i]);
+        p->pieceMoveButtons[i].ptr->depth = 2;
+        p->touchMenu.ptr->addNode(p->pieceMoveButtons[i]);
     }
     p->scrollLeftButton = makeSilentButton(m, 118, 31, 0, Unk_Vec2(Unk_ov002_02101cd0_FX(data_ov002_0212b618[0]), FX32_CONST(160)));
     p->scrollLeftButton.ptr->unk_50 = 0;
@@ -1017,9 +1018,9 @@ extern "C" void editorUiBuild(EditorUi* p) {
     p->unk_108.ptr->setVisible(0);
     p->unk_10C.ptr->setVisible(0);
     p->unk_110 = 0;
-    p->cameraButtonsShown = 0;
+    p->pieceMoveButtonsShown = 0;
     for (int i = 0; i < 4; i++) {
-        p->cameraButtons[i].ptr->setVisible(0);
+        p->pieceMoveButtons[i].ptr->setVisible(0);
     }
     editorUiOpenFolder(p, NameId<Unk_020e54cc>("TopFolder"));
     if (puzzle) {
@@ -1088,9 +1089,9 @@ extern "C" void editorUiShow(EditorUi* p, BOOL reload) {
         p->topMenu.ptr->setNodesVisible(1);
     }
     p->touchMenu.ptr->setNodesVisible(1);
-    p->cameraButtonsShown = 0;
+    p->pieceMoveButtonsShown = 0;
     for (int i = 0; i < 4; i++) {
-        p->cameraButtons[i].ptr->setVisible(0);
+        p->pieceMoveButtons[i].ptr->setVisible(0);
     }
     p->unk_108.ptr->setVisible(0);
     p->unk_10C.ptr->setVisible(0);
@@ -1148,11 +1149,12 @@ extern "C" void editorUiDestroy(EditorUi* p) {
     p->layer = 0;
 }
 
-// EVIDENCE: shows or hides cameraButtons (ids 27..30) and hides the piece cursor when shown. Was func_ov002_021039a0.
-extern "C" void editorUiShowCameraButtons(EditorUi* p, u8 a) {
-    p->cameraButtonsShown = a;
+// EVIDENCE: shows or hides pieceMoveButtons (ids 27..30) and hides the piece cursor when shown; TrackEditor shows
+//   them when a piece is selected. Was func_ov002_021039a0, then editorUiShowCameraButtons.
+extern "C" void editorUiShowPieceMoveButtons(EditorUi* p, u8 a) {
+    p->pieceMoveButtonsShown = a;
     for (int i = 0; i < 4; i++) {
-        p->cameraButtons[i].ptr->setVisible(a);
+        p->pieceMoveButtons[i].ptr->setVisible(a);
     }
     if (a != 0) {
         p->pieceCursor.ptr->setVisible(0);
@@ -1850,7 +1852,7 @@ extern "C" void editorUiShowToolbar(EditorUi* p, u8 show) {
 }
 
 extern "C" void func_ov002_02101cd0(EditorUi* p, u8 a) {
-    if (a != 0 && p->cameraButtonsShown != 0) {
+    if (a != 0 && p->pieceMoveButtonsShown != 0) {
         return;
     }
     p->unk_108.ptr->setVisible(a);

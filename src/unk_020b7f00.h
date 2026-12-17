@@ -1,4 +1,4 @@
-// Unk_020b86ec (src/unk_020b7f00.cpp): the "Retries", "TargetText" and "BestTriesText" texts and their numbers,
+// RetriesPanel (src/unk_020b7f00.cpp): the "Retries", "TargetText" and "BestTriesText" texts and their numbers,
 // raceHud's unk_264. No instruction-mode pragmas: the including file chooses.
 #ifndef UNK_020B7F00_H
 #define UNK_020B7F00_H
@@ -7,34 +7,39 @@
 
 #include "unk_0208a960.h"
 
-struct Unk_020b86ec {
-    u8 unk_00;
-    u8 unk_01;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-    Unk_Ptr<TextNode> unk_18;
-    Unk_Ptr<TextNode> unk_1C;
-    Unk_Ptr<TextNode> unk_20;
-    Unk_Ptr<TextNode> unk_24;
-    Unk_Ptr<TextNode> unk_28;
-    Unk_Ptr<TextNode> unk_2C;
+// EVIDENCE: the "Retries" texts of the platform tracks (raceHudShowRetries shows it instead of the clock and
+//   TargetPanel): "Retries" over the respawn count (raceTrack's unk_24B0, which updateRace counts up on each respawn
+//   and passes to setRetries), "TargetText" over the medal's retries (getPlatformMedalTargets), "BestTriesText" over
+//   the profile's record (func_020cbed0); raceHudUpdateBest blinks a new best. The result screens read the count
+//   (getRetries). RaceHud::retriesPanel. Was Unk_020b86ec.
+struct RetriesPanel {
+    u8 shown;                // EVIDENCE: set by setShown. Was unk_00.
+    u8 created;              // EVIDENCE: set at the end of create. Was unk_01.
+    s32 retries;             // EVIDENCE: setRetries's count, shown "%d" in retriesText. Was unk_04.
+    s32 target;              // EVIDENCE: setTarget's value, shown in targetText ("--" for 0xff). Was unk_08.
+    s32 best;                // EVIDENCE: setBest's value, shown in bestText ("--" for 0xff). Was unk_0C.
+    s32 bestBlinkFrames;     // EVIDENCE: blinkBest; update blinks bestLabel/bestText every 10 frames. Was unk_10.
+    s32 retriesBlinkFrames;  // EVIDENCE: blinkRetries; update blinks retriesText. Was unk_14.
+    Unk_Ptr<TextNode> retriesLabel;  // EVIDENCE: "Retries". Was unk_18.
+    Unk_Ptr<TextNode> retriesText;   // EVIDENCE: the count under it. Was unk_1C.
+    Unk_Ptr<TextNode> targetText;    // EVIDENCE: the number under targetLabel. Was unk_20.
+    Unk_Ptr<TextNode> targetLabel;   // EVIDENCE: "TargetText". Was unk_24.
+    Unk_Ptr<TextNode> bestText;      // EVIDENCE: the number under bestLabel. Was unk_28.
+    Unk_Ptr<TextNode> bestLabel;     // EVIDENCE: "BestTriesText". Was unk_2C.
 
-    Unk_020b86ec();
-    ~Unk_020b86ec();
-    void func_020b7f00(s32 v);
-    void func_020b7f3c(s32 v);
-    void func_020b7f40(s32 v);
-    void func_020b7f7c(s32 v);
-    s32 func_020b7f80();
-    void func_020b7f84(s32 v);
-    void func_020b7fb0(u8 v);
-    void func_020b7ff8();
-    void func_020b809c();
-    void func_020b80a4();
-    void func_020b81cc(int mode);
+    RetriesPanel();
+    ~RetriesPanel();
+    void setTarget(s32 v);      // EVIDENCE: sets target and its text. Was func_020b7f00.
+    void blinkBest(s32 v);      // EVIDENCE: sets bestBlinkFrames (1000 from raceHudUpdateBest). Was func_020b7f3c.
+    void setBest(s32 v);        // EVIDENCE: sets best and its text. Was func_020b7f40.
+    void blinkRetries(s32 v);   // EVIDENCE: sets retriesBlinkFrames (1000 from raceHudOnFinish). Was func_020b7f7c.
+    s32 getRetries();           // EVIDENCE: returns retries. Was func_020b7f80.
+    void setRetries(s32 v);     // EVIDENCE: sets retries and its text; updateRace passes the respawn count. Was func_020b7f84.
+    void setShown(u8 v);        // EVIDENCE: raceHudShowRetries / raceHudShowClock. Was func_020b7fb0.
+    void update();              // EVIDENCE: raceHudUpdate; the blinking. Was func_020b7ff8.
+    void reset();               // EVIDENCE: raceHudReset; stops the blinking. Was func_020b809c.
+    void destroy();             // EVIDENCE: RaceHud::unload; lets go of the texts. Was func_020b80a4.
+    void create(int mode);      // EVIDENCE: RaceHud::load; makes the six texts. Was func_020b81cc.
 };
 
 #endif

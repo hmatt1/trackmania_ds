@@ -1,9 +1,9 @@
 // 0x020b7f00..0x020b870c (.text), 0x020e30c0..0x020e30e8 (.data): one translation unit, Thumb.
 //
-// Unk_020b86ec: the object at raceHud's unk_264 (overlay 2 calls these functions; the race result
-// screens read unk_04 through func_020b7f80). func_020b81cc makes six texts: "Retries" and a number (unk_04, "%d"),
-// "TargetText" and a number (unk_08, "--" for 0xff), "BestTriesText" and a number (unk_0C, "--" for 0xff), on the
-// layer race->unk_6F4 or, for 1, unk_6F8. unk_10 and unk_14 count down and blink the texts while they do.
+// RetriesPanel (src/unk_020b7f00.h): raceHud's retriesPanel (overlay 2 calls these functions; the race result
+// screens read retries through getRetries). create makes six texts: "Retries" and a number (retries, "%d"),
+// "TargetText" and a number (target, "--" for 0xff), "BestTriesText" and a number (best, "--" for 0xff), on the
+// layer race->topTree or, for 1, bottomTree. bestBlinkFrames and retriesBlinkFrames count down and blink the texts.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -25,135 +25,135 @@ TextNode* makeTextByName(UiFactory* m, const char* name, fx32 x, fx32 y, int fon
 // REVISIT: see src/unk_020c6010.cpp; 0x0208f868's real form is not known.
 Unk_Ptr<MenuNode> func_0208f868(MenuNode* p);
 // The race object's two layers (unk_6F4, unk_6F8), out of line in 0x020b1070..0x020b5208.
-Unk_Ptr<Menu> func_020b218c(RaceHud* p);
-Unk_Ptr<Menu> func_020b21ac(RaceHud* p);
+Unk_Ptr<Menu> raceHudGetTopTree(RaceHud* p);
+Unk_Ptr<Menu> raceHudGetBottomTree(RaceHud* p);
 }
 
 // ---- the unit (src/unk_020b7f00.h) ----
 
-Unk_020b86ec::Unk_020b86ec() : unk_00(1), unk_01(0), unk_04(0), unk_08(0), unk_0C(0), unk_10(0), unk_14(0) {
+RetriesPanel::RetriesPanel() : shown(1), created(0), retries(0), target(0), best(0), bestBlinkFrames(0), retriesBlinkFrames(0) {
 }
 
-Unk_020b86ec::~Unk_020b86ec() {
+RetriesPanel::~RetriesPanel() {
 }
 
-void Unk_020b86ec::func_020b81cc(int mode) {
+void RetriesPanel::create(int mode) {
     UiFactory* fonts = uiFactory;
     Unk_0203fb84_T<Layer> unused = data_020f35e0->func_0203dc64(0);
     // REVISIT: the condition as a select into a bool: the ROM computes it (0/1 in r0) before the ternary's
     // temporaries' flags are cleared; `mode == 1` written in the ternary or in a plain bool is tested after them.
     bool second = mode == 1 ? true : false;
-    Unk_Ptr<Menu> layer = second ? func_020b21ac(raceHud) : func_020b218c(raceHud);
-    unk_18 = makeTextByName(fonts, "Retries", 0x80000, 0x4b000, 0, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(unk_18.ptr));
-    unk_1C = makeText(fonts, "", 0x80000, 0x63000, 2, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(unk_1C.ptr));
-    unk_24 = makeTextByName(fonts, "TargetText", 0x80000, 0x78000, 0, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(unk_24.ptr));
-    unk_20 = makeText(fonts, "", 0x80000, 0x8c000, 1, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(unk_20.ptr));
-    unk_2C = makeTextByName(fonts, "BestTriesText", 0x80000, 0xa5000, 0, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(unk_2C.ptr));
-    unk_28 = makeText(fonts, "", 0x80000, 0xb9000, 1, 1, 0, 0xfc000);
-    layer->addNode(func_0208f868(unk_28.ptr));
-    func_020b7f84(unk_04);
-    func_020b7f40(unk_0C);
-    func_020b7f00(unk_08);
-    unk_01 = 1;
+    Unk_Ptr<Menu> layer = second ? raceHudGetBottomTree(raceHud) : raceHudGetTopTree(raceHud);
+    retriesLabel = makeTextByName(fonts, "Retries", 0x80000, 0x4b000, 0, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(retriesLabel.ptr));
+    retriesText = makeText(fonts, "", 0x80000, 0x63000, 2, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(retriesText.ptr));
+    targetLabel = makeTextByName(fonts, "TargetText", 0x80000, 0x78000, 0, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(targetLabel.ptr));
+    targetText = makeText(fonts, "", 0x80000, 0x8c000, 1, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(targetText.ptr));
+    bestLabel = makeTextByName(fonts, "BestTriesText", 0x80000, 0xa5000, 0, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(bestLabel.ptr));
+    bestText = makeText(fonts, "", 0x80000, 0xb9000, 1, 1, 0, 0xfc000);
+    layer->addNode(func_0208f868(bestText.ptr));
+    setRetries(retries);
+    setBest(best);
+    setTarget(target);
+    created = 1;
 }
 
-void Unk_020b86ec::func_020b80a4() {
-    unk_18 = 0;
-    unk_1C = 0;
-    unk_20 = 0;
-    unk_24 = 0;
-    unk_28 = 0;
-    unk_2C = 0;
+void RetriesPanel::destroy() {
+    retriesLabel = 0;
+    retriesText = 0;
+    targetText = 0;
+    targetLabel = 0;
+    bestText = 0;
+    bestLabel = 0;
 }
 
-void Unk_020b86ec::func_020b809c() {
-    unk_10 = 0;
-    unk_14 = 0;
+void RetriesPanel::reset() {
+    bestBlinkFrames = 0;
+    retriesBlinkFrames = 0;
 }
 
-void Unk_020b86ec::func_020b7ff8() {
-    if (unk_10 != 0) {
-        unk_10--;
-        if (unk_10 == 0) {
-            unk_2C->setVisible(unk_00);
-            unk_28->setVisible(unk_00);
-        } else if (unk_00 && unk_10 % 10 == 0) {
-            unk_2C->setVisible(!unk_2C->visible);
-            unk_28->setVisible(!unk_28->visible);
+void RetriesPanel::update() {
+    if (bestBlinkFrames != 0) {
+        bestBlinkFrames--;
+        if (bestBlinkFrames == 0) {
+            bestLabel->setVisible(shown);
+            bestText->setVisible(shown);
+        } else if (shown && bestBlinkFrames % 10 == 0) {
+            bestLabel->setVisible(!bestLabel->visible);
+            bestText->setVisible(!bestText->visible);
         }
     }
-    if (unk_14 != 0) {
-        unk_14--;
-        if (unk_14 == 0) {
-            unk_1C->setVisible(unk_00);
-        } else if (unk_00 && unk_14 % 10 == 0) {
-            unk_1C->setVisible(!unk_1C->visible);
-        }
-    }
-}
-
-void Unk_020b86ec::func_020b7fb0(u8 v) {
-    if (unk_01) {
-        unk_00 = v;
-        unk_18->setVisible(v);
-        unk_1C->setVisible(v);
-        unk_24->setVisible(v);
-        unk_20->setVisible(v);
-        if (unk_10 == 0) {
-            unk_2C->setVisible(v);
-            unk_28->setVisible(v);
+    if (retriesBlinkFrames != 0) {
+        retriesBlinkFrames--;
+        if (retriesBlinkFrames == 0) {
+            retriesText->setVisible(shown);
+        } else if (shown && retriesBlinkFrames % 10 == 0) {
+            retriesText->setVisible(!retriesText->visible);
         }
     }
 }
 
-void Unk_020b86ec::func_020b7f84(s32 v) {
-    unk_04 = v;
-    if (unk_1C.ptr != 0) {
+void RetriesPanel::setShown(u8 v) {
+    if (created) {
+        shown = v;
+        retriesLabel->setVisible(v);
+        retriesText->setVisible(v);
+        targetLabel->setVisible(v);
+        targetText->setVisible(v);
+        if (bestBlinkFrames == 0) {
+            bestLabel->setVisible(v);
+            bestText->setVisible(v);
+        }
+    }
+}
+
+void RetriesPanel::setRetries(s32 v) {
+    retries = v;
+    if (retriesText.ptr != 0) {
         char buf[5];
         snprintf(buf, sizeof(buf), "%d", v);
-        unk_1C->setText(buf);
+        retriesText->setText(buf);
     }
 }
 
-s32 Unk_020b86ec::func_020b7f80() {
-    return unk_04;
+s32 RetriesPanel::getRetries() {
+    return retries;
 }
 
-void Unk_020b86ec::func_020b7f7c(s32 v) {
-    unk_14 = v;
+void RetriesPanel::blinkRetries(s32 v) {
+    retriesBlinkFrames = v;
 }
 
-void Unk_020b86ec::func_020b7f40(s32 v) {
-    unk_0C = v;
-    if (unk_28.ptr != 0) {
+void RetriesPanel::setBest(s32 v) {
+    best = v;
+    if (bestText.ptr != 0) {
         if (v == 0xff) {
-            unk_28->setText("--");
+            bestText->setText("--");
         } else {
             char buf[5];
             snprintf(buf, sizeof(buf), "%d", v);
-            unk_28->setText(buf);
+            bestText->setText(buf);
         }
     }
 }
 
-void Unk_020b86ec::func_020b7f3c(s32 v) {
-    unk_10 = v;
+void RetriesPanel::blinkBest(s32 v) {
+    bestBlinkFrames = v;
 }
 
-void Unk_020b86ec::func_020b7f00(s32 v) {
-    unk_08 = v;
-    if (unk_20.ptr != 0) {
+void RetriesPanel::setTarget(s32 v) {
+    target = v;
+    if (targetText.ptr != 0) {
         if (v == 0xff) {
-            unk_20->setText("--");
+            targetText->setText("--");
         } else {
             char buf[5];
             snprintf(buf, sizeof(buf), "%d", v);
-            unk_20->setText(buf);
+            targetText->setText(buf);
         }
     }
 }

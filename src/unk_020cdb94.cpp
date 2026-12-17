@@ -1,9 +1,9 @@
 // 0x020cdb94..0x020cde64 (.text), 0x020e4c68..0x020e4c9c (.data): one translation unit, Thumb code.
 //
-// Unk_020cde4c: one sprite (Visual2dSprite) of the cell "HUD/cell/HUD_Small", only used by overlay 2's code.
-// func_020cdd24 makes it and adds it to the first layer (data_020f35e0's), func_020cdc9c takes it out and lets go
-// of it. func_020cdbac sets its frame (10 to 13) from the s32 at 0x150 of overlay 2's raceHud when the
-// byte at 0x174 is set. The functions come out in the reverse of their order here.
+// CountdownDisplay: one sprite (Visual2dSprite) of the cell "HUD/cell/HUD_Small", only used by overlay 2's code.
+// create makes it and adds it to the first layer (data_020f35e0's), destroy takes it out and lets go
+// of it. update sets its frame (10 to 13) from the race clock's time (raceHud->raceTime, 0x150) when the
+// clock's byte at 0x174 is set. The functions come out in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -26,39 +26,42 @@ struct Unk_0212e5c0_128 {
     u8 unk_4C;
 };
 
-struct Unk_020cde4c {
+// EVIDENCE: the start countdown: update shows frame 12, 11, 10 while the race clock (raceHud->raceClock, counting
+//   down from 3.0 after raceHudRestart(.., 1)) is above 2.0, 1.0, 0, then frame 13 at 0 for 60 frames;
+//   RaceHud::countdown (raceHudRestart shows it when counting down). Was Unk_020cde4c.
+struct CountdownDisplay {
     typedef NameId<SpriteNames> H;
 
-    u8 unk_00;
-    u8 unk_01;  // the sprite is made
-    u8 unk_02;
-    Unk_0203fb84_T<Visual2dSprite> unk_04;
-    s32 unk_08;
-    s32 unk_0C;
+    u8 visible;     // EVIDENCE: what func_set gives the sprite's visibility. Was unk_00.
+    u8 created;     // the sprite is made. EVIDENCE: set at the end of create. Was unk_01.
+    u8 shown;       // EVIDENCE: setShown's value; update does nothing while clear. Was unk_02.
+    Unk_0203fb84_T<Visual2dSprite> sprite;  // EVIDENCE: the one sprite create makes. Was unk_04.
+    s32 step;       // EVIDENCE: 3, 2, 1, 0 as the clock passes 2.0, 1.0, 0 (update); -1 for none. Was unk_08.
+    s32 goFrames;   // EVIDENCE: 60 frames the last frame (13) stays after step 0. Was unk_0C.
 
-    Unk_020cde4c();
-    ~Unk_020cde4c();
-    void func_020cdd24(BOOL b);
-    void func_020cdc9c();
-    void func_020cdc98();
-    void func_020cdbac(s32 t);
-    void func_020cdb94(u8 v);
+    CountdownDisplay();
+    ~CountdownDisplay();
+    void create(BOOL b);    // EVIDENCE: RaceHud::load. Was func_020cdd24.
+    void destroy();         // EVIDENCE: RaceHud::unload. Was func_020cdc9c.
+    void reset();           // empty; raceHudReset. Was func_020cdc98.
+    void update(s32 t);     // EVIDENCE: raceHudUpdate while countdownShown. Was func_020cdbac.
+    void setShown(u8 v);    // EVIDENCE: raceHudShowTop / raceHudHideTop / raceHudRestart. Was func_020cdb94.
 
-    // REVISIT: a helper for the two places that set unk_00 and the sprite's unk_10 together; its real form is not
+    // REVISIT: a helper for the two places that set visible and the sprite's unk_10 together; its real form is not
     // known.
     void func_set(u8 v) {
-        if (unk_01 != 0) {
-            unk_00 = v;
-            unk_04->unk_10 = v;
+        if (created != 0) {
+            visible = v;
+            sprite->unk_10 = v;
         }
     }
 };
 
-Unk_020cde4c::Unk_020cde4c() : unk_00(0), unk_01(0), unk_02(1), unk_08(-1), unk_0C(60) {}
+CountdownDisplay::CountdownDisplay() : visible(0), created(0), shown(1), step(-1), goFrames(60) {}
 
-Unk_020cde4c::~Unk_020cde4c() {}
+CountdownDisplay::~CountdownDisplay() {}
 
-void Unk_020cde4c::func_020cdd24(BOOL b) {
+void CountdownDisplay::create(BOOL b) {
     H cell(data_020e4c68);
     H palette(data_020e4c6c);
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
@@ -72,29 +75,29 @@ void Unk_020cde4c::func_020cdd24(BOOL b) {
         flag = 1;
         break;
     }
-    unk_04 = new (spritePool) Visual2dSprite(cell, palette, flag, 50, 10);
-    unk_04->setPos(0x80000, 0x4b000);
-    unk_04->unk_10 = 0;
-    layer->func_02057ba4(unk_04.ptr);
-    unk_01 = 1;
+    sprite = new (spritePool) Visual2dSprite(cell, palette, flag, 50, 10);
+    sprite->setPos(0x80000, 0x4b000);
+    sprite->unk_10 = 0;
+    layer->func_02057ba4(sprite.ptr);
+    created = 1;
 }
 
-void Unk_020cde4c::func_020cdc9c() {
+void CountdownDisplay::destroy() {
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
-    layer->func_02057a10(unk_04.ptr);
-    unk_04 = (Visual2dSprite*)0;
+    layer->func_02057a10(sprite.ptr);
+    sprite = (Visual2dSprite*)0;
 }
 
-void Unk_020cde4c::func_020cdc98() {}
+void CountdownDisplay::reset() {}
 
-void Unk_020cde4c::func_020cdbac(s32 t) {
-    if (unk_02 == 0) {
+void CountdownDisplay::update(s32 t) {
+    if (shown == 0) {
         return;
     }
-    if (unk_08 == 0) {
-        unk_0C -= t;
-        if (unk_0C <= 0) {
-            unk_08 = -1;
+    if (step == 0) {
+        goFrames -= t;
+        if (goFrames <= 0) {
+            step = -1;
             func_set(0);
         }
     }
@@ -105,29 +108,29 @@ void Unk_020cde4c::func_020cdbac(s32 t) {
     func_set(1);
     s32 v = q->unk_28;
     if (v > 0x2000) {
-        unk_08 = 3;
-        unk_04->setCell(12);
+        step = 3;
+        sprite->setCell(12);
         return;
     }
     if (v > 0x1000) {
-        unk_08 = 2;
-        unk_04->setCell(11);
+        step = 2;
+        sprite->setCell(11);
         return;
     }
     if (v > 0) {
-        unk_08 = 1;
-        unk_04->setCell(10);
+        step = 1;
+        sprite->setCell(10);
         return;
     }
     if (v == 0) {
-        unk_08 = 0;
-        unk_0C = 60;
-        unk_04->setCell(13);
+        step = 0;
+        goFrames = 60;
+        sprite->setCell(13);
     }
 }
 
-void Unk_020cde4c::func_020cdb94(u8 v) {
-    unk_02 = v;
+void CountdownDisplay::setShown(u8 v) {
+    shown = v;
     if (v == 0) {
         func_set(0);
     }

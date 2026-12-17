@@ -1,11 +1,11 @@
 // 0x020b536c..0x020b7f00 (.text), 0x020e3024..0x020e30c0 (.data): one translation unit, Thumb code then ARM code
 // (between nitro/code32.h and the end of the file, where the std::sort and std::vector copies are made).
 //
-// Unk_020b7068: the hot seat panel at raceHud + 0x298 (overlay 2 constructs and destroys it; the in-race
-// HUD, 0x020b31e4, calls the rest). func_020b6408 sets it up for unk_1B0 players ("HotSeatPlayer"), up to four rows
-// (unk_24C) of a name text, an overlay 2 counter and two sprites ("HUD/Cell/updownsprites"), two arrows (unk_1A0,
-// unk_1A4) and the texts "HotSeatStart", "HotSeatTime" and "HotSeatNoTries". func_020b5b8c sorts the players by
-// unk_1D8 and fills the rows. The functions come in the reverse of their order here.
+// HotSeatPanel: the hot seat panel at raceHud + 0x298 (overlay 2 constructs and destroys it; the in-race
+// HUD, 0x020b31e4, calls the rest). create sets it up for playerCount players ("HotSeatPlayer"), up to four rows
+// (rowCount) of a name text, an overlay 2 counter and two sprites ("HUD/Cell/updownsprites"), two arrows (upArrow,
+// downArrow) and the texts "HotSeatStart", "HotSeatTime" and "HotSeatNoTries". showRanking sorts the players by
+// bestTimes and fills the rows. The functions come in the reverse of their order here.
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -46,7 +46,7 @@ void func_ov002_0210e974(HudTimer* p, int v);
 
 // ---- the unit ----
 
-// A player and the value the rows are sorted by (func_020b5b8c).
+// A player and the value the rows are sorted by (showRanking).
 struct Unk_020b536c_Entry {
     s32 unk_00;
     s32 unk_04;  // the player
@@ -54,63 +54,69 @@ struct Unk_020b536c_Entry {
     bool operator<(const Unk_020b536c_Entry& o) const { return unk_00 < o.unk_00; }
 };
 
-struct Unk_020b7068 {
+// EVIDENCE: the hot seat race's panel: HotSeatRace (state 0x29, src/unk_020b2570.cpp) creates it with the players,
+//   gives it the time or tries each player has (setTimeLimit / setTriesLimit), their time used, tries and best
+//   times, and shows "HotSeatPlayer" with "HotSeatStart", "HotSeatTime" (time used up) or "HotSeatNoTries" (tries
+//   used up); RaceHud::hotSeatPanel. Was Unk_020b7068.
+struct HotSeatPanel {
     typedef NameId<SpriteNames> H;
 
+    // NOTE: 1 from the constructor, 0 from destroy; update does nothing while clear.
     u8 unk_000;
-    Unk_Ptr<Menu> unk_004;
-    Unk_Ptr<Menu> unk_008;
-    HudTimer unk_00C[4];
-    Unk_Ptr<TextNode> unk_15C[4];
-    Unk_Ptr<TextNode> unk_16C;
-    Unk_Ptr<TextNode> unk_170;
-    Unk_Ptr<TextNode> unk_174;
-    Unk_Ptr<TextNode> unk_178;
-    Unk_Ptr<TextNode> unk_17C;
-    Unk_0203fb84_T<Visual2dSprite> unk_180[4];
-    Unk_0203fb84_T<Visual2dSprite> unk_190[4];
-    Unk_0203fb84_T<Visual2dSprite> unk_1A0;
-    Unk_0203fb84_T<Visual2dSprite> unk_1A4;
-    s32 unk_1A8;
-    s32 unk_1AC;
-    s32 unk_1B0;  // the players
-    s32 unk_1B4;  // the player shown selected
-    s32 unk_1B8[8];
-    s32 unk_1D8[8];
-    fx32 unk_1F8;
-    s32 unk_1FC[8];
-    s32 unk_21C[8];  // each player's row, -1 for none
-    s32 unk_23C[4];  // each row's player
-    s32 unk_24C;     // the rows
-    u8 unk_250;
+    Unk_Ptr<Menu> topTree;      // EVIDENCE: a Menu on layer 0; the "HotSeat*" texts. Was unk_004.
+    Unk_Ptr<Menu> bottomTree;   // EVIDENCE: a Menu on layer 1; the names. Was unk_008.
+    HudTimer bestTimers[4];     // EVIDENCE: each row's best time (showRanking, setBestTime). Was unk_00C.
+    Unk_Ptr<TextNode> nameTexts[4];  // EVIDENCE: each row's player name from the profile (showRanking). Was unk_15C.
+    Unk_Ptr<TextNode> playerText;    // EVIDENCE: the "HotSeatPlayer" line in font 3. Was unk_16C.
+    Unk_Ptr<TextNode> playerTextSmall;  // EVIDENCE: the same in font 2, shown when font 3 is too wide. Was unk_170.
+    Unk_Ptr<TextNode> startText;     // EVIDENCE: "HotSeatStart". Was unk_174.
+    Unk_Ptr<TextNode> timeText;      // EVIDENCE: "HotSeatTime". Was unk_178.
+    Unk_Ptr<TextNode> noTriesText;   // EVIDENCE: "HotSeatNoTries". Was unk_17C.
+    Unk_0203fb84_T<Visual2dSprite> barSprites[4];     // EVIDENCE: each row's bar of 8-pixel cells (updateBar). Was unk_180.
+    Unk_0203fb84_T<Visual2dSprite> barEndSprites[4];  // EVIDENCE: the bar's last partial cell, placed after it. Was unk_190.
+    Unk_0203fb84_T<Visual2dSprite> upArrow;    // EVIDENCE: frame 3 at the top; shown when rows are above. Was unk_1A0.
+    Unk_0203fb84_T<Visual2dSprite> downArrow;  // EVIDENCE: frame 2 at the bottom; shown when rows are below. Was unk_1A4.
+    s32 timeLimit;    // EVIDENCE: setTimeLimit (HotSeatRace's time each player has). Was unk_1A8.
+    s32 triesLimit;   // EVIDENCE: setTriesLimit (the tries each player has). Was unk_1AC.
+    s32 playerCount;  // the players. EVIDENCE: create's count. Was unk_1B0.
+    s32 selected;     // the player shown selected. EVIDENCE: showRanking's sel. Was unk_1B4.
+    s32 timeUsed[8];  // EVIDENCE: setTimeUsed (the record's time used); the bar in time mode. Was unk_1B8.
+    s32 bestTimes[8]; // EVIDENCE: setBestTime; showRanking sorts by it. Was unk_1D8.
+    fx32 barScale;    // EVIDENCE: the bar's scale: the time limit / 72, or 72 / the tries limit (the bar is 72 pixels). Was unk_1F8.
+    s32 tries[8];     // EVIDENCE: setTries (the record's tries); the bar in tries mode. Was unk_1FC.
+    s32 playerRow[8];  // each player's row, -1 for none. EVIDENCE: showRanking. Was unk_21C.
+    s32 rowPlayer[4];  // each row's player. EVIDENCE: showRanking. Was unk_23C.
+    s32 rowCount;      // the rows. EVIDENCE: min(playerCount, 4) (create). Was unk_24C.
+    u8 shown;          // EVIDENCE: set by show, cleared by hide; the bars' visibility. Was unk_250.
 
-    Unk_020b7068();
-    ~Unk_020b7068();
-    void func_020b536c(int i);
-    void func_020b554c(s32 v);
-    void func_020b55a4(s32 v);
-    void func_020b55cc();
-    void func_020b561c(int i);
-    void func_020b5774(int i);
-    void func_020b58cc(int i);
-    void func_020b5a10();
-    void func_020b5b00();
-    void func_020b5b30(int i, s32 v);
-    void func_020b5b3c(int i, s32 v);
-    void func_020b5b48(int i, s32 v);
-    void func_020b5b8c(int sel);
-    void func_020b5fc4();
-    void func_020b5ffc();
-    void func_020b6048();
-    void func_020b6408(s32 count);
+    HotSeatPanel();
+    ~HotSeatPanel();
+    void updateBar(int i);        // EVIDENCE: sets player i's bar from the time used or the tries. Was func_020b536c.
+    void setTriesLimit(s32 v);    // EVIDENCE: HotSeatRace::enter by tries (unk_58). Was func_020b554c.
+    void setTimeLimit(s32 v);     // EVIDENCE: HotSeatRace::enter by time (unk_50). Was func_020b55a4.
+    void hideMessage();           // EVIDENCE: hides the "HotSeat*" texts (HotSeatRace on a key). Was func_020b55cc.
+    void showNoTries(int i);      // EVIDENCE: "HotSeatNoTries" (HotSeatRace when the tries run out). Was func_020b561c.
+    void showOutOfTime(int i);    // EVIDENCE: "HotSeatTime" (HotSeatRace when the time used reaches the limit).
+                                  //   Was func_020b5774.
+    void showStart(int i);        // EVIDENCE: "HotSeatStart" with the player's name (each player's turn). Was func_020b58cc.
+    void hide();                  // EVIDENCE: raceHudHideBottom. Was func_020b5a10.
+    void show();                  // EVIDENCE: raceHudShowBottom. Was func_020b5b00.
+    void setTries(int i, s32 v);      // EVIDENCE: sets tries[i]. Was func_020b5b30.
+    void setTimeUsed(int i, s32 v);   // EVIDENCE: sets timeUsed[i]. Was func_020b5b3c.
+    void setBestTime(int i, s32 v);   // EVIDENCE: sets bestTimes[i] and the row's counter. Was func_020b5b48.
+    void showRanking(int sel);    // EVIDENCE: sorts the players by bestTimes into the rows around sel. Was func_020b5b8c.
+    void update();                // EVIDENCE: raceHudUpdate; updateBar(selected). Was func_020b5fc4.
+    void resetPlayers();          // EVIDENCE: clears timeUsed, bestTimes and tries (a new round, state 0x30). Was func_020b5ffc.
+    void destroy();               // EVIDENCE: lets go of everything (the destructor). Was func_020b6048.
+    void create(s32 count);       // EVIDENCE: HotSeatRace::enter (0x23) with the players. Was func_020b6408.
 
     void hideTexts() {
-        if (unk_16C.ptr != 0) {
-            unk_16C->setVisible(0);
-            unk_170->setVisible(0);
-            unk_174->setVisible(0);
-            unk_178->setVisible(0);
-            unk_17C->setVisible(0);
+        if (playerText.ptr != 0) {
+            playerText->setVisible(0);
+            playerTextSmall->setVisible(0);
+            startText->setVisible(0);
+            timeText->setVisible(0);
+            noTriesText->setVisible(0);
         }
     }
     void setName(int i);
@@ -133,20 +139,20 @@ static inline fx32 Unk_020b536c_div(fx32 a, fx32 b) {
     return FX_Div(a, b);
 }
 
-Unk_020b7068::Unk_020b7068()
-    : unk_000(1), unk_1A8(0), unk_1AC(0), unk_1B0(0), unk_1B4(-1), unk_1F8(0), unk_24C(0), unk_250(1) {
+HotSeatPanel::HotSeatPanel()
+    : unk_000(1), timeLimit(0), triesLimit(0), playerCount(0), selected(-1), barScale(0), rowCount(0), shown(1) {
 }
 
-Unk_020b7068::~Unk_020b7068() {
-    func_020b6048();
+HotSeatPanel::~HotSeatPanel() {
+    destroy();
 }
 
-void Unk_020b7068::func_020b6408(s32 count) {
+void HotSeatPanel::create(s32 count) {
     UiFactory* fonts = uiFactory;
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
-    unk_004 = new Menu(layer, 0);
-    unk_008 = new Menu(layer, 1);
-    unk_1B0 = count;
+    topTree = new Menu(layer, 0);
+    bottomTree = new Menu(layer, 1);
+    playerCount = count;
     fx32 step;
     Unk_Vec2 pos;
     pos.x = 0x60000;
@@ -156,170 +162,170 @@ void Unk_020b7068::func_020b6408(s32 count) {
     Unk_Vec2 spritePos;
     spritePos.y = 0x5a000;
     step = 0x14000;
-    unk_24C = unk_1B0 >= 4 ? 4 : unk_1B0;
-    if (unk_24C == 2) {
+    rowCount = playerCount >= 4 ? 4 : playerCount;
+    if (rowCount == 2) {
         pos.y += 0xe000;
         textPos.y += 0xe000;
         spritePos.y += 0xe000;
         step = 0x20000;
-    } else if (unk_24C == 3) {
+    } else if (rowCount == 3) {
         pos.y += 0x8000;
         textPos.y += 0x8000;
         spritePos.y += 0x8000;
         step = 0x16000;
     }
-    for (int i = 0; i < unk_24C; i++) {
-        unk_00C[i].createSprites(pos, 1, 0, 0, 0, 1);
-        unk_15C[i] = makeTextByName(fonts, "", 0x1b000, textPos.y, 0, 0, 0, 0xfc000);
-        unk_008->addNode(func_0208f868(unk_15C[i].ptr));
-        unk_180[i] = new (spritePool) Visual2dSprite();
-        unk_180[i]->setCellsName(H("HUD/Cell/updownsprites"));
-        unk_180[i]->setCharsName(H("HUD/Cell/updownsprites"));
-        unk_180[i]->setPaletteName(H("HUD/Cell/hud_ui_palette"));
-        unk_180[i]->setPos(0xa8000, spritePos.y);
-        unk_180[i]->screen = 1;
-        unk_180[i]->setCell(4);
-        unk_180[i]->depth = 8;
-        layer->func_02057ba4(unk_180[i].ptr);
-        unk_190[i] = new (spritePool) Visual2dSprite();
-        unk_190[i]->setCellsName(H("HUD/Cell/updownsprites"));
-        unk_190[i]->setCharsName(H("HUD/Cell/updownsprites"));
-        unk_190[i]->setPaletteName(H("HUD/Cell/hud_ui_palette"));
-        unk_190[i]->setPos(0xa8000, spritePos.y);
-        unk_190[i]->screen = 1;
-        unk_190[i]->setCell(4);
-        unk_190[i]->unk_10 = 0;
-        unk_190[i]->depth = 4;
-        layer->func_02057ba4(unk_190[i].ptr);
+    for (int i = 0; i < rowCount; i++) {
+        bestTimers[i].createSprites(pos, 1, 0, 0, 0, 1);
+        nameTexts[i] = makeTextByName(fonts, "", 0x1b000, textPos.y, 0, 0, 0, 0xfc000);
+        bottomTree->addNode(func_0208f868(nameTexts[i].ptr));
+        barSprites[i] = new (spritePool) Visual2dSprite();
+        barSprites[i]->setCellsName(H("HUD/Cell/updownsprites"));
+        barSprites[i]->setCharsName(H("HUD/Cell/updownsprites"));
+        barSprites[i]->setPaletteName(H("HUD/Cell/hud_ui_palette"));
+        barSprites[i]->setPos(0xa8000, spritePos.y);
+        barSprites[i]->screen = 1;
+        barSprites[i]->setCell(4);
+        barSprites[i]->depth = 8;
+        layer->func_02057ba4(barSprites[i].ptr);
+        barEndSprites[i] = new (spritePool) Visual2dSprite();
+        barEndSprites[i]->setCellsName(H("HUD/Cell/updownsprites"));
+        barEndSprites[i]->setCharsName(H("HUD/Cell/updownsprites"));
+        barEndSprites[i]->setPaletteName(H("HUD/Cell/hud_ui_palette"));
+        barEndSprites[i]->setPos(0xa8000, spritePos.y);
+        barEndSprites[i]->screen = 1;
+        barEndSprites[i]->setCell(4);
+        barEndSprites[i]->unk_10 = 0;
+        barEndSprites[i]->depth = 4;
+        layer->func_02057ba4(barEndSprites[i].ptr);
         pos.y += step;
         textPos.y += step;
         spritePos.y += step;
     }
-    for (int i = 0; i < unk_1B0; i++) {
-        unk_1B8[i] = 0;
-        unk_1D8[i] = 0;
-        unk_1FC[i] = 0;
+    for (int i = 0; i < playerCount; i++) {
+        timeUsed[i] = 0;
+        bestTimes[i] = 0;
+        tries[i] = 0;
     }
-    unk_1A0 = new (spritePool) Visual2dSprite();
-    unk_1A0->setCellsName(H("HUD/Cell/updownsprites"));
-    unk_1A0->setCharsName(H("HUD/Cell/updownsprites"));
-    unk_1A0->setPaletteName(H("HUD/Cell/hud_ui_palette"));
-    unk_1A0->setPos(0x80000, 0x4a000);
-    unk_1A0->screen = 1;
-    unk_1A0->setCell(3);
-    layer->func_02057ba4(unk_1A0.ptr);
-    unk_1A4 = new (spritePool) Visual2dSprite();
-    unk_1A4->setCellsName(H("HUD/Cell/updownsprites"));
-    unk_1A4->setCharsName(H("HUD/Cell/updownsprites"));
-    unk_1A4->setPaletteName(H("HUD/Cell/hud_ui_palette"));
-    unk_1A4->setPos(0x80000, 0xaf000);
-    unk_1A4->screen = 1;
-    unk_1A4->setCell(2);
-    layer->func_02057ba4(unk_1A4.ptr);
-    unk_16C = makeTextByName(fonts, "", 0xf7000, 0x2a000, 3, 2, 0, 0xfc000);
-    unk_004->addNode(func_0208f868(unk_16C.ptr));
-    unk_170 = makeTextByName(fonts, "", 0xf7000, 0x2a000, 2, 2, 0, 0xfc000);
-    unk_004->addNode(func_0208f868(unk_170.ptr));
+    upArrow = new (spritePool) Visual2dSprite();
+    upArrow->setCellsName(H("HUD/Cell/updownsprites"));
+    upArrow->setCharsName(H("HUD/Cell/updownsprites"));
+    upArrow->setPaletteName(H("HUD/Cell/hud_ui_palette"));
+    upArrow->setPos(0x80000, 0x4a000);
+    upArrow->screen = 1;
+    upArrow->setCell(3);
+    layer->func_02057ba4(upArrow.ptr);
+    downArrow = new (spritePool) Visual2dSprite();
+    downArrow->setCellsName(H("HUD/Cell/updownsprites"));
+    downArrow->setCharsName(H("HUD/Cell/updownsprites"));
+    downArrow->setPaletteName(H("HUD/Cell/hud_ui_palette"));
+    downArrow->setPos(0x80000, 0xaf000);
+    downArrow->screen = 1;
+    downArrow->setCell(2);
+    layer->func_02057ba4(downArrow.ptr);
+    playerText = makeTextByName(fonts, "", 0xf7000, 0x2a000, 3, 2, 0, 0xfc000);
+    topTree->addNode(func_0208f868(playerText.ptr));
+    playerTextSmall = makeTextByName(fonts, "", 0xf7000, 0x2a000, 2, 2, 0, 0xfc000);
+    topTree->addNode(func_0208f868(playerTextSmall.ptr));
     s32 w;
     w = getTextWidth(getFont(uiFactory, 1).ptr, Unk_020b536c_text("HotSeatStart"));
-    unk_174 = makeTextByName(fonts, "HotSeatStart", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
-    unk_004->addNode(func_0208f868(unk_174.ptr));
+    startText = makeTextByName(fonts, "HotSeatStart", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
+    topTree->addNode(func_0208f868(startText.ptr));
     w = getTextWidth(getFont(uiFactory, 1).ptr, Unk_020b536c_text("HotSeatTime"));
-    unk_178 = makeTextByName(fonts, "HotSeatTime", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
-    unk_004->addNode(func_0208f868(unk_178.ptr));
+    timeText = makeTextByName(fonts, "HotSeatTime", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
+    topTree->addNode(func_0208f868(timeText.ptr));
     w = getTextWidth(getFont(uiFactory, 1).ptr, Unk_020b536c_text("HotSeatNoTries"));
-    unk_17C = makeTextByName(fonts, "HotSeatNoTries", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
-    unk_004->addNode(func_0208f868(unk_17C.ptr));
-    unk_250 = 1;
+    noTriesText = makeTextByName(fonts, "HotSeatNoTries", 0xf7000, 0x4e000, w < 0xf8000, 2, 0, 0xfc000);
+    topTree->addNode(func_0208f868(noTriesText.ptr));
+    shown = 1;
     hideTexts();
 }
 
-void Unk_020b7068::func_020b6048() {
+void HotSeatPanel::destroy() {
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
-    unk_004 = 0;
-    unk_008 = 0;
+    topTree = 0;
+    bottomTree = 0;
     for (int i = 0; i < 4; i++) {
-        unk_00C[i].removeSprites();
+        bestTimers[i].removeSprites();
     }
     for (int i = 0; i < 4; i++) {
-        unk_15C[i] = 0;
+        nameTexts[i] = 0;
     }
-    unk_16C = 0;
-    unk_170 = 0;
-    unk_174 = 0;
-    unk_178 = 0;
-    unk_17C = 0;
+    playerText = 0;
+    playerTextSmall = 0;
+    startText = 0;
+    timeText = 0;
+    noTriesText = 0;
     for (int i = 0; i < 4; i++) {
-        if (unk_180[i].ptr != 0) {
-            layer->func_02057a10(unk_180[i].ptr);
+        if (barSprites[i].ptr != 0) {
+            layer->func_02057a10(barSprites[i].ptr);
         }
-        unk_180[i] = 0;
-        if (unk_190[i].ptr != 0) {
-            layer->func_02057a10(unk_190[i].ptr);
+        barSprites[i] = 0;
+        if (barEndSprites[i].ptr != 0) {
+            layer->func_02057a10(barEndSprites[i].ptr);
         }
-        unk_190[i] = 0;
+        barEndSprites[i] = 0;
     }
-    if (unk_1A0.ptr != 0) {
-        layer->func_02057a10(unk_1A0.ptr);
+    if (upArrow.ptr != 0) {
+        layer->func_02057a10(upArrow.ptr);
     }
-    unk_1A0 = 0;
-    if (unk_1A4.ptr != 0) {
-        layer->func_02057a10(unk_1A4.ptr);
+    upArrow = 0;
+    if (downArrow.ptr != 0) {
+        layer->func_02057a10(downArrow.ptr);
     }
-    unk_1A4 = 0;
+    downArrow = 0;
     unk_000 = 0;
-    unk_1B0 = 0;
-    unk_1A8 = 0;
-    unk_1AC = 0;
-    unk_1B4 = -1;
-    unk_1F8 = 0;
-    unk_24C = 0;
+    playerCount = 0;
+    timeLimit = 0;
+    triesLimit = 0;
+    selected = -1;
+    barScale = 0;
+    rowCount = 0;
 }
 
 #include <nitro/code32.h>
 
-void Unk_020b7068::func_020b5ffc() {
-    for (int i = 0; i < unk_1B0; i++) {
-        unk_1B8[i] = 0;
-        unk_1D8[i] = 0;
-        unk_1FC[i] = 0;
-        func_020b536c(i);
+void HotSeatPanel::resetPlayers() {
+    for (int i = 0; i < playerCount; i++) {
+        timeUsed[i] = 0;
+        bestTimes[i] = 0;
+        tries[i] = 0;
+        updateBar(i);
     }
 }
 
-void Unk_020b7068::func_020b5fc4() {
-    if (unk_1B0 != 0 && unk_000) {
-        func_020b536c(unk_1B4);
+void HotSeatPanel::update() {
+    if (playerCount != 0 && unk_000) {
+        updateBar(selected);
     }
 }
 
-void Unk_020b7068::func_020b5b8c(int sel) {
-    for (int i = 0; i < unk_24C; i++) {
-        func_ov002_0210e938(&unk_00C[i]);
+void HotSeatPanel::showRanking(int sel) {
+    for (int i = 0; i < rowCount; i++) {
+        func_ov002_0210e938(&bestTimers[i]);
     }
-    unk_1B4 = sel;
-    std::vector<Unk_020b536c_Entry> v(unk_1B0);
-    for (int i = 0; i < unk_1B0; i++) {
+    selected = sel;
+    std::vector<Unk_020b536c_Entry> v(playerCount);
+    for (int i = 0; i < playerCount; i++) {
         v[i].unk_04 = i;
-        v[i].unk_00 = unk_1D8[i];
+        v[i].unk_00 = bestTimes[i];
     }
     std::sort(v.begin(), v.end());
     s32 pos = 0;
-    for (int i = 0; i < unk_1B0; i++) {
-        unk_21C[i] = -1;
+    for (int i = 0; i < playerCount; i++) {
+        playerRow[i] = -1;
         if (sel == v[i].unk_04) {
             pos = i;
         }
     }
-    s32 n = unk_1B0;
+    s32 n = playerCount;
     s32 below = n - pos - 1;
     s32 first = 0;
-    if (pos >= unk_24C) {
-        first = pos - unk_24C + 1;
+    if (pos >= rowCount) {
+        first = pos - rowCount + 1;
     }
     s32 last = first + n;
-    if (last > first + unk_24C) {
-        last = first + unk_24C;
+    if (last > first + rowCount) {
+        last = first + rowCount;
     }
     if (last > n) {
         last = n;
@@ -328,10 +334,10 @@ void Unk_020b7068::func_020b5b8c(int sel) {
     SaveTables* t = saveTables;
     Unk_020b00a4* rec = (Unk_020b00a4*)t->tables[t->profile * 3].table;
     for (; first < last; first++) {
-        unk_23C[row] = v[first].unk_04;
-        unk_21C[v[first].unk_04] = row;
-        unk_15C[row]->setPaletteOffset(sel == v[first].unk_04 ? (u8)4 : (u8)0);
-        unk_15C[row]->setVisible(1);
+        rowPlayer[row] = v[first].unk_04;
+        playerRow[v[first].unk_04] = row;
+        nameTexts[row]->setPaletteOffset(sel == v[first].unk_04 ? (u8)4 : (u8)0);
+        nameTexts[row]->setVisible(1);
         char buf[64];
         func_0208a388(buf, rec->unk_38[v[first].unk_04]);
         u32 len = func_0208a390(buf);
@@ -343,149 +349,149 @@ void Unk_020b7068::func_020b5b8c(int sel) {
             *--end = 0;
             len--;
         }
-        unk_15C[row]->setText(buf);
+        nameTexts[row]->setText(buf);
         if (sel == v[first].unk_04) {
-            func_ov002_0210e974(&unk_00C[row], 0);
+            func_ov002_0210e974(&bestTimers[row], 0);
         }
-        unk_00C[row].setShown(1);
-        unk_00C[row].setTime(unk_1D8[v[first].unk_04]);
-        func_020b536c(v[first].unk_04);
+        bestTimers[row].setShown(1);
+        bestTimers[row].setTime(bestTimes[v[first].unk_04]);
+        updateBar(v[first].unk_04);
         row++;
     }
-    if (unk_1A4.ptr != 0) {
-        unk_1A4->unk_10 = below != 0 && unk_1B0 > 4;
+    if (downArrow.ptr != 0) {
+        downArrow->unk_10 = below != 0 && playerCount > 4;
     }
-    if (unk_1A0.ptr != 0) {
-        unk_1A0->unk_10 = pos != 0 && unk_1B0 > 4;
+    if (upArrow.ptr != 0) {
+        upArrow->unk_10 = pos != 0 && playerCount > 4;
     }
 }
 
-void Unk_020b7068::func_020b5b48(int i, s32 v) {
-    s32 row = unk_21C[i];
+void HotSeatPanel::setBestTime(int i, s32 v) {
+    s32 row = playerRow[i];
     if (row != -1) {
-        unk_00C[row].setTime(v);
+        bestTimers[row].setTime(v);
     }
-    unk_1D8[i] = v;
+    bestTimes[i] = v;
 }
 
-void Unk_020b7068::func_020b5b3c(int i, s32 v) {
-    unk_1B8[i] = v;
+void HotSeatPanel::setTimeUsed(int i, s32 v) {
+    timeUsed[i] = v;
 }
 
-void Unk_020b7068::func_020b5b30(int i, s32 v) {
-    unk_1FC[i] = v;
+void HotSeatPanel::setTries(int i, s32 v) {
+    tries[i] = v;
 }
 
-void Unk_020b7068::func_020b5b00() {
-    unk_250 = 1;
-    if (unk_1B4 != -1) {
-        func_020b5b8c(unk_1B4);
+void HotSeatPanel::show() {
+    shown = 1;
+    if (selected != -1) {
+        showRanking(selected);
     }
 }
 
-void Unk_020b7068::func_020b5a10() {
-    for (int i = 0; i < unk_24C; i++) {
-        unk_00C[i].setShown(0);
-        if (unk_15C[i].ptr != 0) {
-            unk_15C[i]->setVisible(0);
+void HotSeatPanel::hide() {
+    for (int i = 0; i < rowCount; i++) {
+        bestTimers[i].setShown(0);
+        if (nameTexts[i].ptr != 0) {
+            nameTexts[i]->setVisible(0);
         }
-        if (unk_180[i].ptr != 0) {
-            unk_180[i]->unk_10 = 0;
+        if (barSprites[i].ptr != 0) {
+            barSprites[i]->unk_10 = 0;
         }
-        if (unk_190[i].ptr != 0) {
-            unk_190[i]->unk_10 = 0;
+        if (barEndSprites[i].ptr != 0) {
+            barEndSprites[i]->unk_10 = 0;
         }
     }
-    if (unk_1A4.ptr != 0) {
-        unk_1A4->unk_10 = 0;
+    if (downArrow.ptr != 0) {
+        downArrow->unk_10 = 0;
     }
-    if (unk_1A0.ptr != 0) {
-        unk_1A0->unk_10 = 0;
+    if (upArrow.ptr != 0) {
+        upArrow->unk_10 = 0;
     }
-    unk_250 = 0;
+    shown = 0;
     hideTexts();
 }
 
-void Unk_020b7068::setName(int i) {
+void HotSeatPanel::setName(int i) {
     char buf[256];
     const char* name = Unk_020b536c_name(i);
     func_0208a344(buf, sizeof(buf), Unk_020b536c_text("HotSeatPlayer"), name);
-    unk_16C->setText(buf);
-    unk_170->setText(buf);
+    playerText->setText(buf);
+    playerTextSmall->setText(buf);
     bool wide = getTextWidth(getFont(uiFactory, 3).ptr, buf) > 0xf2000;
-    unk_16C->setVisible(!wide);
-    unk_170->setVisible(wide);
+    playerText->setVisible(!wide);
+    playerTextSmall->setVisible(wide);
 }
 
-void Unk_020b7068::func_020b58cc(int i) {
+void HotSeatPanel::showStart(int i) {
     char buf[256];
     SaveTables* t = saveTables;
     Unk_020b00a4* rec = (Unk_020b00a4*)t->tables[t->profile * 3].table;
     func_0208a344(buf, sizeof(buf), Unk_020b536c_text("HotSeatPlayer"), rec->unk_38[i]);
-    unk_16C->setText(buf);
-    unk_170->setText(buf);
+    playerText->setText(buf);
+    playerTextSmall->setText(buf);
     bool wide = getTextWidth(getFont(uiFactory, 3).ptr, buf) > 0xf2000;
-    unk_16C->setVisible(!wide);
-    unk_170->setVisible(wide);
-    unk_174->setVisible(1);
-    unk_178->setVisible(0);
-    unk_17C->setVisible(0);
+    playerText->setVisible(!wide);
+    playerTextSmall->setVisible(wide);
+    startText->setVisible(1);
+    timeText->setVisible(0);
+    noTriesText->setVisible(0);
 }
 
-void Unk_020b7068::func_020b5774(int i) {
+void HotSeatPanel::showOutOfTime(int i) {
     setName(i);
-    unk_174->setVisible(1);
-    unk_178->setVisible(0);
-    unk_17C->setVisible(0);
-    unk_174->setVisible(0);
-    unk_178->setVisible(1);
+    startText->setVisible(1);
+    timeText->setVisible(0);
+    noTriesText->setVisible(0);
+    startText->setVisible(0);
+    timeText->setVisible(1);
 }
 
-void Unk_020b7068::func_020b561c(int i) {
+void HotSeatPanel::showNoTries(int i) {
     setName(i);
-    unk_174->setVisible(1);
-    unk_178->setVisible(0);
-    unk_17C->setVisible(0);
-    unk_174->setVisible(0);
-    unk_17C->setVisible(1);
+    startText->setVisible(1);
+    timeText->setVisible(0);
+    noTriesText->setVisible(0);
+    startText->setVisible(0);
+    noTriesText->setVisible(1);
 }
 
-void Unk_020b7068::func_020b55cc() {
+void HotSeatPanel::hideMessage() {
     hideTexts();
 }
 
-void Unk_020b7068::func_020b55a4(s32 v) {
-    unk_1A8 = v;
-    unk_1AC = 0;
-    unk_1F8 = FX_Div(unk_1A8, 0x48000);
+void HotSeatPanel::setTimeLimit(s32 v) {
+    timeLimit = v;
+    triesLimit = 0;
+    barScale = FX_Div(timeLimit, 0x48000);
 }
 
-void Unk_020b7068::func_020b554c(s32 v) {
-    unk_1AC = v;
-    unk_1A8 = 0;
-    fx32 d = (fx32)((unk_1AC << FX32_SHIFT) + 0.5);
-    unk_1F8 = d == 0 ? 0 : FX_Div(0x48000, d);
+void HotSeatPanel::setTriesLimit(s32 v) {
+    triesLimit = v;
+    timeLimit = 0;
+    fx32 d = (fx32)((triesLimit << FX32_SHIFT) + 0.5);
+    barScale = d == 0 ? 0 : FX_Div(0x48000, d);
 }
 
-void Unk_020b7068::func_020b536c(int i) {
+void HotSeatPanel::updateBar(int i) {
     // REVISIT: y and q declared first, C style: a long-lived local declared at the top takes a higher callee-saved
     // register than one declared where it is assigned (row r7, q r8, y r9 as in the ROM).
     fx32 y;
     Unk_Vec2* q;
     s32 w;
-    if (unk_1AC != 0) {
-        fx32 a = (fx32)((unk_1AC << FX32_SHIFT) + 0.5);
-        fx32 b = (fx32)((unk_1FC[i] << FX32_SHIFT) + 0.5);
-        w = FX_Mul(unk_1F8, a - b) >> FX32_SHIFT;
+    if (triesLimit != 0) {
+        fx32 a = (fx32)((triesLimit << FX32_SHIFT) + 0.5);
+        fx32 b = (fx32)((tries[i] << FX32_SHIFT) + 0.5);
+        w = FX_Mul(barScale, a - b) >> FX32_SHIFT;
     } else {
-        w = (0x48000 - Unk_020b536c_div(unk_1B8[i], unk_1F8)) >> FX32_SHIFT;
+        w = (0x48000 - Unk_020b536c_div(timeUsed[i], barScale)) >> FX32_SHIFT;
     }
     s32 hi = w / 8;
     s32 lo = w % 8;
     if (hi > 9) {
         hi = 9;
     }
-    s32 row = unk_21C[i];
+    s32 row = playerRow[i];
     if (hi < 0) {
         hi = 0;
     }
@@ -497,18 +503,18 @@ void Unk_020b7068::func_020b536c(int i) {
     if (row == -1) {
         return;
     }
-    unk_180[row]->setCell(f1);
-    unk_180[row]->unk_10 = unk_250;
-    unk_180[row]->paletteOffset = i == unk_1B4 ? 2 : 0;
-    unk_190[row]->setCell(f2);
-    unk_190[row]->unk_10 = lo != 0 && unk_250 ? 1 : 0;
-    Visual2dSprite* a = unk_180[row].ptr;
-    Visual2dSprite* b = unk_190[row].ptr;
+    barSprites[row]->setCell(f1);
+    barSprites[row]->unk_10 = shown;
+    barSprites[row]->paletteOffset = i == selected ? 2 : 0;
+    barEndSprites[row]->setCell(f2);
+    barEndSprites[row]->unk_10 = lo != 0 && shown ? 1 : 0;
+    Visual2dSprite* a = barSprites[row].ptr;
+    Visual2dSprite* b = barEndSprites[row].ptr;
     // REVISIT: the position read and written through pointers to the two words (the ROM's add #44 / ldr [rX, #4]).
     Unk_Vec2* p = (Unk_Vec2*)&a->x;
     q = (Unk_Vec2*)&b->x;
     y = p->y;
     q->x = p->x + (fx32)((hi << 15) + 0.5);
     q->y = y;
-    unk_190[row]->paletteOffset = i == unk_1B4 ? 2 : 0;
+    barEndSprites[row]->paletteOffset = i == selected ? 2 : 0;
 }

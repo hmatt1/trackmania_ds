@@ -1,7 +1,7 @@
 // 0x020b1454..0x020b179c (.text), 0x020e2f00..0x020e2f34 (.data), 0x020db504..0x020db52c (.rodata): one translation unit, Thumb. The race object's HUD parts are four
 // units in a row (src/unk_020b1454.cpp, src/unk_020b179c.cpp, src/unk_020b1e1c.cpp, src/unk_020b223c.cpp), each
 // with its own string pool; see src/unk_020b1454.h. The functions come in the reverse of their order here.
-// Unk_020b1770 (race + 0x2c): three digit sprites showing a player's unk_A0 times 3.6.
+// Speedometer (race + 0x2c): three digit sprites showing a player's speed times 3.6 (km/h).
 // Names are placeholders except where the code shows what a thing is.
 #include <nitro/types.h>
 #include <nitro/fx/fx.h>
@@ -48,15 +48,15 @@ const char* data_020e2f04 = "HUD/cell/HUD_UI_palette";
 
 static const s32 data_020db504[10] = {11, 11, 11, 11, 11, 11, 11, 11, 11, 11};
 
-// ---- Unk_020b1770 ----
+// ---- Speedometer ----
 
-Unk_020b1770::Unk_020b1770() : unk_00(0), unk_01(0) {
+Speedometer::Speedometer() : shown(0), created(0) {
 }
 
-Unk_020b1770::~Unk_020b1770() {
+Speedometer::~Speedometer() {
 }
 
-void Unk_020b1770::func_020b1628(int mode) {
+void Speedometer::create(int mode) {
     H cell(data_020e2f00);
     H palette(data_020e2f04);
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
@@ -71,39 +71,39 @@ void Unk_020b1770::func_020b1628(int mode) {
         break;
     }
     for (u32 i = 0; i < 3; i++) {
-        unk_04[i] = new (spritePool) Visual2dSprite(cell, palette, flag, 0x32, 0);
-        unk_04[i]->setPos(0xfc000, 0xb3000);
-        unk_04[i]->unk_10 = 0;
-        layer->func_02057ba4(unk_04[i].ptr);
+        digits[i] = new (spritePool) Visual2dSprite(cell, palette, flag, 0x32, 0);
+        digits[i]->setPos(0xfc000, 0xb3000);
+        digits[i]->unk_10 = 0;
+        layer->func_02057ba4(digits[i].ptr);
     }
     graphicsManager->loadSprite(H(data_020e2f00));
-    unk_01 = 1;
+    created = 1;
 }
 
-void Unk_020b1770::func_020b1598() {
+void Speedometer::destroy() {
     Unk_0203fb84_T<Layer> layer = data_020f35e0->func_0203dc64(0);
     for (u32 i = 0; i < 3; i++) {
-        layer->func_02057a10(unk_04[i].ptr);
-        unk_04[i] = 0;
+        layer->func_02057a10(digits[i].ptr);
+        digits[i] = 0;
     }
 }
 
-void Unk_020b1770::func_020b1594() {
+void Speedometer::reset() {
 }
 
-void Unk_020b1770::func_020b1574(u8 show) {
-    if (unk_01) {
-        unk_00 = show;
+void Speedometer::setShown(u8 show) {
+    if (created) {
+        shown = show;
         if (!show) {
             for (u32 i = 0; i < 3; i++) {
-                unk_04[i]->unk_10 = 0;
+                digits[i]->unk_10 = 0;
             }
         }
     }
 }
 
-void Unk_020b1770::func_020b1454() {
-    if (unk_01 && unk_00) {
+void Speedometer::update() {
+    if (created && shown) {
         s32 i = raceTrackGetFollowedPlayer(raceTrack);
         s32 v = (fx32)(((fx64)playerManager->players[i]->unk_A0 * FX32_CONST(3.6) + 0x800) >> FX32_SHIFT) >> FX32_SHIFT;
         s32 d[3];
@@ -114,19 +114,19 @@ void Unk_020b1770::func_020b1454() {
         fx32 x = 0xfc000;
         for (int j = 2; j >= 0; j--) {
             if (j == 0 && d[0] == 0) {
-                unk_04[j]->unk_10 = 0;
+                digits[j]->unk_10 = 0;
             } else if (j == 1 && d[1] == 0 && d[0] == 0) {
-                unk_04[j]->unk_10 = 0;
+                digits[j]->unk_10 = 0;
             } else {
                 if (d[j] > 9) {
                     d[j] = 9;
                 } else if (d[j] < 0) {
                     d[j] = 0;
                 }
-                unk_04[j]->unk_10 = 1;
-                unk_04[j]->setCell(d[j]);
+                digits[j]->unk_10 = 1;
+                digits[j]->setCell(d[j]);
                 x -= (fx32)((data_020db504[d[j]] << 12) + 0.5);
-                unk_04[j]->setPos(x, 0xb3000);
+                digits[j]->setPos(x, 0xb3000);
             }
         }
     }
