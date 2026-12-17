@@ -24,8 +24,8 @@ dsRawFile::~dsRawFile() {
 }
 
 BOOL dsRawFile::fileExists(const char* path) {
-    dsRawFile f(path);
-    return f.isOpen();
+    dsRawFile file(path);
+    return file.isOpen();
 }
 
 inline s32 dsRawFile::getLength() {
@@ -36,9 +36,9 @@ inline s32 dsRawFile::getLength() {
 }
 
 s32 dsRawFile::getFileSize(const char* path) {
-    dsRawFile f(path);
-    if (f.opened) {
-        return f.getLength();
+    dsRawFile file(path);
+    if (file.opened) {
+        return file.getLength();
     }
     return -1;
 }

@@ -144,22 +144,22 @@ struct WorldSounds : WorldSoundsBase {
 
     // A free slot moved to the playing list with a new id, or 0.
     WorldSound* alloc() {
-        WorldSound* e;
+        WorldSound* sound;
         if (!sounds.isFull()) {
-            e = 0;
+            sound = 0;
         } else {
             u32 i = sounds.nextOf(0);
             sounds.moveToList(1, i);
-            e = &sounds.nodes[i];
-            e->id.type = 3;
-            e->id.slot = i;
-            e->id.serial = nextSerial;
+            sound = &sounds.nodes[i];
+            sound->id.type = 3;
+            sound->id.slot = i;
+            sound->id.serial = nextSerial;
             nextSerial = (nextSerial + 1) & 0xfffff;
             if (nextSerial == 0) {
                 nextSerial = (nextSerial + 1) & 0xfffff;
             }
         }
-        return e;
+        return sound;
     }
 };
 
@@ -265,8 +265,8 @@ void WorldSounds::updateVolumes() {
                 if (distance >= max) {
                     vol = 0;
                 } else {
-                    fx64 t = (fx64)vol * (distance - min);
-                    vol -= (s32)(t * slope >> 30);
+                    fx64 drop = (fx64)vol * (distance - min);
+                    vol -= (s32)(drop * slope >> 30);
                 }
             }
             stop_ = FALSE;
@@ -404,8 +404,8 @@ u32 WorldSounds::playAtXyz(const Unk_02060e30_Name& name, fx32 x, fx32 y, fx32 z
     v.z = zz;
     zz = v.z;
     MTX_MultVec43(&v, &listener, &v);
-    s32 d = VEC_Mag(&v) >> FX32_SHIFT;
-    if (!loop && d >= maxDistance) {
+    s32 distance = VEC_Mag(&v) >> FX32_SHIFT;
+    if (!loop && distance >= maxDistance) {
         return soundSystem->noHandle();
     }
     WorldSound* sound = alloc();
@@ -444,11 +444,11 @@ u32 WorldSounds::playWaveAt(const Unk_02060e30_Name& name, u32 index, const VecF
     if (!sounds.isFull()) {
         return soundSystem->noHandle();
     }
-    VecFx32 t;
-    t.x = position->x;
-    t.y = position->y;
-    t.z = position->z;
-    MTX_MultVec43(&t, &listener, &t);
+    VecFx32 relPos;
+    relPos.x = position->x;
+    relPos.y = position->y;
+    relPos.z = position->z;
+    MTX_MultVec43(&relPos, &listener, &relPos);
     WorldSound* sound = alloc();
     if (sound == 0) {
         return soundSystem->noHandle();
@@ -478,10 +478,10 @@ void WorldSounds::setPositionXyz(u32 handle, fx32 x, fx32 y, fx32 z) {
     *(u32*)&id = handle;
     s32 slot = id.slot;
     if (slot < 64) {
-        WorldSound& e = sounds.nodes[slot];
-        e.position.x = x;
-        e.position.y = y;
-        e.position.z = z;
+        WorldSound& sound = sounds.nodes[slot];
+        sound.position.x = x;
+        sound.position.y = y;
+        sound.position.z = z;
     }
 }
 
@@ -524,13 +524,13 @@ u32 WorldSounds::stop(u32 handle, int fade) {
         // multiplication comes before the pool's address as in the ROM (sounds.nodes[slot] computes the address first).
         WorldSound* p = (WorldSound*)(slot * sizeof(WorldSound));
         p = (WorldSound*)((u32)&sounds + (u32)p);
-        WorldSound& e = *p;
-        if (soundSystem->isValid(e.handle)) {
-            e.handle = soundSystem->stop(e.handle, fade);
+        WorldSound& sound = *p;
+        if (soundSystem->isValid(sound.handle)) {
+            sound.handle = soundSystem->stop(sound.handle, fade);
             playingCount--;
         }
-        e.id.slot = 0xfe;
-        e.id.serial = 0;
+        sound.id.slot = 0xfe;
+        sound.id.serial = 0;
         sounds.moveToList(0, slot);
         return soundSystem->noHandle();
     }
@@ -546,8 +546,8 @@ void WorldSounds::setVolume(u32 handle, int volume) {
     }
     s32 slot = id.slot;
     if (slot < 64) {
-        WorldSound& e = sounds.nodes[slot];
-        e.volume = Unk_MIN(Unk_MAX(volume, 0), 127);
+        WorldSound& sound = sounds.nodes[slot];
+        sound.volume = Unk_MIN(Unk_MAX(volume, 0), 127);
     }
 }
 
@@ -565,9 +565,9 @@ void WorldSounds::setPitch(u32 handle, int pitch) {
 void WorldSounds::stopAll(int fade) {
     if (sounds.nextOf(1) != 1) {
         do {
-            WorldSound& e = sounds.nodes[sounds.nextOf(1)];
-            if (soundSystem->isValid(e.handle)) {
-                e.handle = soundSystem->stop(e.handle, fade);
+            WorldSound& sound = sounds.nodes[sounds.nextOf(1)];
+            if (soundSystem->isValid(sound.handle)) {
+                sound.handle = soundSystem->stop(sound.handle, fade);
             }
             u32 i = sounds.nextOf(1);
             WorldSound& n = sounds.nodes[i];

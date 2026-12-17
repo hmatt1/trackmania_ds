@@ -38,14 +38,14 @@ SavedTracks* savedTracks;
 int SavedTracks::loadHeaders() {
     int n;
     int i;
-    SaveTable* t;
+    SaveTable* slotTable;
     s32 error;
     needsRepair = 0;
-    t = saveTables->tables[9].table;
+    slotTable = saveTables->tables[9].table;
     error = 0;
     n = savedTrackSlotsCount(saveTables->tables[9].table);
     for (i = 0; i < n; i++) {
-        u32 idx = savedTrackSlotsFind(t, i);
+        u32 idx = savedTrackSlotsFind(slotTable, i);
         u16 size;
         u8* trackData = readTrack(i, &size, &error);
         if (error == 0) {
@@ -84,16 +84,16 @@ BOOL SavedTracks::hasFreeSlot() {
 
 // EVIDENCE: track slot's TrackInfo::environment (the screens' environment filter). Was func_020d1a30.
 s32 SavedTracks::getEnvironment(int slot) {
-    TrackInfo r;
-    r.copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, slot)]);
-    return r.environment;
+    TrackInfo info;
+    info.copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, slot)]);
+    return info.environment;
 }
 
 // EVIDENCE: track slot's TrackInfo::pieceCount (the screens' "%u CustomDataBlocks"). Was func_020d19e0.
 u8 SavedTracks::getPieceCount(int slot) {
-    TrackInfo r;
-    r.copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, slot)]);
-    return r.pieceCount;
+    TrackInfo info;
+    info.copyFrom(infos[savedTrackSlotsFind(saveTables->tables[9].table, slot)]);
+    return info.pieceCount;
 }
 
 // EVIDENCE: copies track slot's TrackInfo (infos, through its slot). Was func_020d199c.
@@ -105,51 +105,51 @@ void SavedTracks::getInfo(int slot, TrackInfo* out) {
 //   repairCopy, and when both fail the slot is freed. Was func_020d18e8.
 u8* SavedTracks::readTrack(int repairSlot_, u16* size, s32* error) {
     needsRepair = 0;
-    u8* p = readCopy(repairSlot_, size, error, FALSE);
+    u8* data = readCopy(repairSlot_, size, error, FALSE);
     if (*error == 3) {
-        p = readCopy(repairSlot_, size, error, TRUE);
+        data = readCopy(repairSlot_, size, error, TRUE);
         if (*error == 0) {
             needsRepair = 1;
             repairSlot = repairSlot_;
             repairSize = *size;
-            memcpy(backupBuffer, p, *size);
+            memcpy(backupBuffer, data, *size);
         } else {
             savedTrackSlotsClear(saveTables->tables[9].table, repairSlot_);
         }
     }
-    return p;
+    return data;
 }
 
 // EVIDENCE: reads slot's place in the save (0xd00 + slot * 0x1fc, or the second copy at 0x8500) into trackBuffer, checking
 //   its sum: error 2 unreadable, 3 a bad sum. Was func_020d17bc.
 u8* SavedTracks::readCopy(int slot, u16* size, s32* error, u8 second) {
-    BOOL c = FALSE;
-    BOOL d = FALSE;
+    BOOL readFailed = FALSE;
+    BOOL crcMismatch = FALSE;
     u32 off = savedTrackSlotsFind(saveTables->tables[9].table, slot) * 0x1fc;
     u32 pos = off + 0xd00;
     if (second) {
         pos = off + 0x8500;
     }
     u32 total = cardBackup->getSize();
-    SaveReader r;
-    r.init(0x200, 0x3a44, 0x100, pos, total - pos);
+    SaveReader reader;
+    reader.init(0x200, 0x3a44, 0x100, pos, total - pos);
     u16 n = savedTrackSlotsGetSize(saveTables->tables[9].table, slot);
-    r.readBytes(n, trackBuffer);
-    u32 x = r.crc;
-    u32 y = r.readBits(32);
-    if (r.failed) {
-        c = TRUE;
+    reader.readBytes(n, trackBuffer);
+    u32 x = reader.crc;
+    u32 y = reader.readBits(32);
+    if (reader.failed) {
+        readFailed = TRUE;
     } else if (x != y) {
-        d = TRUE;
+        crcMismatch = TRUE;
     }
     *size = n;
     *error = 0;
-    if (c) {
+    if (readFailed) {
         *error = 2;
-    } else if (d) {
+    } else if (crcMismatch) {
         *error = 3;
     }
-    delete[] r.buffer;
+    delete[] reader.buffer;
     return trackBuffer;
 }
 
@@ -165,9 +165,9 @@ void SavedTracks::storeTrack(int slot, u32 pendingSize_, const u8* src) {
 
 // EVIDENCE: writes storeTrack's data to both copies of its slot (SaveWriter); 1 on a failure. Was func_020d1584.
 int SavedTracks::writeTrack() {
-    int r = repairCopy();
-    if (r) {
-        return r;
+    int error = repairCopy();
+    if (error) {
+        return error;
     }
     SaveWriter w(pendingIndex * 0x1fc + 0xd00, pendingSize);
     w.writeBytes(trackBuffer, pendingSize);
@@ -177,16 +177,16 @@ int SavedTracks::writeTrack() {
         delete[] w.buffer;
         return 1;
     }
-    SaveWriter w2(pendingIndex * 0x1fc + 0x8500, pendingSize);
-    w2.writeBytes(trackBuffer, pendingSize);
-    w2.writeBits(w2.crc, 32);
-    w2.flush();
-    if (w2.failed) {
-        delete[] w2.buffer;
+    SaveWriter writer(pendingIndex * 0x1fc + 0x8500, pendingSize);
+    writer.writeBytes(trackBuffer, pendingSize);
+    writer.writeBits(writer.crc, 32);
+    writer.flush();
+    if (writer.failed) {
+        delete[] writer.buffer;
         delete[] w.buffer;
         return 1;
     }
-    delete[] w2.buffer;
+    delete[] writer.buffer;
     delete[] w.buffer;
     return 0;
 }
@@ -257,10 +257,10 @@ void SavedTracks::parseInfo(const u8* buf, TrackInfo* out) {
 
 // EVIDENCE: four bytes, high first (parseInfo's times). Was func_020d0da0.
 u32 SavedTracks::readU32(const u8* buf) {
-    u32 v = readBits(buf, 8) << 24;
-    v |= readBits(buf, 8) << 16;
-    v |= readBits(buf, 8) << 8;
-    return v | readBits(buf, 8);
+    u32 value = readBits(buf, 8) << 24;
+    value |= readBits(buf, 8) << 16;
+    value |= readBits(buf, 8) << 8;
+    return value | readBits(buf, 8);
 }
 
 #pragma auto_inline reset

@@ -291,9 +291,9 @@ void SendTrackScreen::offerTrack() {
     WirelessLayerBase* w = wirelessLayer;
     s32 rec = trackToSendRecord;
     ParentUserData info;
-    TrackInfo d;
-    savedTracks->getInfo(rec, &d);
-    memcpy(info.unk_00, d.trackName, sizeof(info.unk_00));
+    TrackInfo trackInfo;
+    savedTracks->getInfo(rec, &trackInfo);
+    memcpy(info.unk_00, trackInfo.trackName, sizeof(info.unk_00));
     info.unk_0B = 1;
     w->startParent(0, 0, name, &info, 0xe);
     waitClientsText->setVisible(1);

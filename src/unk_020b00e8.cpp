@@ -145,11 +145,11 @@ void OnScreenKeyboard::setLanguage(s32 language) {
     if (language >= 0 && language <= 6) {
         layout = keyLayoutsByLanguage[language];
         if (built != 0) {
-            char s[2];
-            s[1] = 0;
+            char str[2];
+            str[1] = 0;
             for (u32 i = 0; i < 41; i++) {
-                s[0] = layout[i];
-                keyTexts[i]->setText(s);
+                str[0] = layout[i];
+                keyTexts[i]->setText(str);
             }
             if (layout == accentKeyLayout) {
                 accentKeyText->setText("A 1");
@@ -168,11 +168,11 @@ void OnScreenKeyboard::toggleAccents() {
     } else {
         layout = accentKeyLayout;
     }
-    char s[2];
-    s[1] = 0;
+    char str[2];
+    str[1] = 0;
     for (u32 i = 0; i < 41; i++) {
-        s[0] = layout[i];
-        keyTexts[i]->setText(s);
+        str[0] = layout[i];
+        keyTexts[i]->setText(str);
     }
     if (layout == accentKeyLayout) {
         accentKeyText->setText("A 1");
@@ -235,10 +235,10 @@ Unk_Ptr<MenuNode> keyNodePtr(KeyboardKey* key) { return Unk_Ptr<MenuNode>(key); 
 //   (0x100) and accent (0x101) buttons; the constructor calls it. Was func_020b020c.
 void OnScreenKeyboard::buildKeys(s32 language) {
     // REVISIT: declared first and set after the sound object only because that gives the ROM's stack slots.
-    Unk_02060e30_Name* s34;
+    Unk_02060e30_Name* keypressName;
     UiFactory* uiFactory_ = uiFactory;
     SoundEffectNames* sfx = soundEffectNamesGetInstance();
-    s34 = &sfx->menuKeypress;
+    keypressName = &sfx->menuKeypress;
     setLanguage(language);
     Unk_Vec2 pos_(0xc000, 0x1e000);
     pressMarker = makeEntryNode(uiFactory_, 126, pos_);
@@ -268,10 +268,10 @@ void OnScreenKeyboard::buildKeys(s32 language) {
     n->selectSound = sfx->menuBack;
     addChild(n);
     spaceKey = makeButton(uiFactory_, 128, 0x100, 0, spaceKeyPos);
-    spaceKey->selectSound = *s34;
+    spaceKey->selectSound = *keypressName;
     addChild(spaceKey);
     n = makeButton(uiFactory_, 129, 0x101, 0, accentKeyPos);
-    n->selectSound = *s34;
+    n->selectSound = *keypressName;
     accentKeyText = makeText(uiFactory_, "\xc4 \xca", 0x6000, 0xe000, 0, 0, 0, 0xfc000);
     n->addChild(toNodePtr(accentKeyText.ptr));
     addChild(n);

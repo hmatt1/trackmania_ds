@@ -276,9 +276,9 @@ void EditorTestDrive::update(int frames) {
     if (fullRun && finished) {
         RaceHud* race = raceHud;
         if (!endHandled) {
-            PlayerView* e2 = playerManagerGetLocalPlayer(playerManager);
-            e2->vf6();
-            e2->setFinishTime(race->raceTime);
+            PlayerView* localPlayer = playerManagerGetLocalPlayer(playerManager);
+            localPlayer->vf6();
+            localPlayer->setFinishTime(race->raceTime);
             endHandled = 1;
             void* cameraManager_ = cameraManager;
             cameraManagerSetSwitchEnabled(cameraManager_, 0);

@@ -14,18 +14,18 @@ extern "C" {
 //   Was func_0207a784.
 void* poolAlloc(ObjectPool* pool, u32 size, u32 blockSize) {
     if (size != blockSize) {
-        void* r = operator new(size);
+        void* block = operator new(size);
         pool->heapBlocks++;
-        return r;
+        return block;
     }
     pool->blockSize = blockSize;
     pool->usedBlocks++;
     if (pool->freeBlocks.size() == 0) {
         if (pool->usedBlocks != 1) {
-            void* r = operator new(size);
+            void* block = operator new(size);
             pool->heapBlocks++;
             pool->usedBlocks--;
-            return r;
+            return block;
         }
         u8* chunk = new u8[pool->chunkBlocks * blockSize];
         pool->chunks.push_back(chunk);
@@ -35,26 +35,26 @@ void* poolAlloc(ObjectPool* pool, u32 size, u32 blockSize) {
             pool->freeBlocks.push_back(chunk + off);
         }
     }
-    void* r = pool->freeBlocks[pool->freeBlocks.size() - 1];
+    void* block = pool->freeBlocks[pool->freeBlocks.size() - 1];
     pool->freeBlocks.pop_back();
-    return r;
+    return block;
 }
 
 // EVIDENCE: gives a block back (the classes' operator delete). Was func_0207a6e4.
-void poolFree(ObjectPool* pool, void* p, u32 size, u32 b) {
-    if (p != 0) {
+void poolFree(ObjectPool* pool, void* block, u32 size, u32 blockSize) {
+    if (block != 0) {
         BOOL out = FALSE;
         u8* base = (u8*)pool->chunks[0];
         u8* end = base + pool->blockSize * pool->freeBlocks.capacity();
-        if ((u8*)p < base || (u8*)p >= end) {
+        if ((u8*)block < base || (u8*)block >= end) {
             out = TRUE;
         }
-        if (size != b || out) {
-            operator delete(p);
+        if (size != blockSize || out) {
+            operator delete(block);
             pool->heapBlocks--;
             return;
         }
-        pool->freeBlocks.push_back(p);
+        pool->freeBlocks.push_back(block);
         pool->usedBlocks--;
     }
 }
@@ -66,10 +66,10 @@ void poolRelease(ObjectPool* pool) {
         for (std::vector<void*>::iterator p = pool->chunks.begin(); p != pool->chunks.end(); p++) {
             delete[] (u8*)*p;
         }
-        std::vector<void*> a;
-        std::swap(a, pool->freeBlocks);
-        std::vector<void*> b;
-        std::swap(b, pool->chunks);
+        std::vector<void*> emptyFree;
+        std::swap(emptyFree, pool->freeBlocks);
+        std::vector<void*> emptyChunks;
+        std::swap(emptyChunks, pool->chunks);
     }
 }
 }

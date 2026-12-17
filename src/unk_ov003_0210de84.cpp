@@ -42,8 +42,8 @@ struct ShopBlockListScreen {
 
 // As in src/unk_020cf7e8.cpp (the locals of inline functions go after the caller's on the stack).
 static inline void Unk_ov003_0210e594_setClear(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
-    FxColor c(r, gg, b, a);
-    g->setClearColor(&c);
+    FxColor color(r, gg, b, a);
+    g->setClearColor(&color);
 }
 
 static inline void Unk_ov003_0210e594_setLight(GraphicsManagerBase* self, int lightID, const VecFx32* dir) {
@@ -64,10 +64,10 @@ void CarViewerScreen::enter(int prevState) {
     graphicsManager_->setDisplayMode(1);
     graphicsManager_->setWaitForVBlank(1);
     Unk_ov003_0210e594_setClear(graphicsManager_, 0x1000, 0x1000, 0x1000, 0x1000);
-    FxColor a(0x148, 0x148, 0x148, 0x1000);
-    FxColor b(0x852, 0x852, 0x852, 0x1000);
-    FxColor c;
-    graphicsManager_->setMaterialColors(0, 3, a, b, c);
+    FxColor ambient(0x148, 0x148, 0x148, 0x1000);
+    FxColor diffuse(0x852, 0x852, 0x852, 0x1000);
+    FxColor specular;
+    graphicsManager_->setMaterialColors(0, 3, ambient, diffuse, specular);
     layer = application->getLayer(0);
     requestedLod = 0;
     requestedCar.assign("");

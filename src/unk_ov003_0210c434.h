@@ -30,7 +30,7 @@ struct DataShareConfirmScreen : FrontEndMenuScreen {
     virtual BOOL onItemChosen(int itemIndex);
     virtual void makeItems(FrontEndMenuItems* items, FrontEndMenuItemLayout* layout_);
 
-    void setTrack(s32 a, s32 b, const char* name);
+    void setTrack(s32 entryIndex, s32 b, const char* name);
 };
 
 #include <nitro/codereset.h>

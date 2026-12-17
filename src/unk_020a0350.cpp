@@ -99,15 +99,15 @@ static inline s32 Unk_020a58ac_244_clamp(s32 v_, s32 lo_, s32 hi_) {
     s32 lo = lo_;
     s32 v = v_;
     s32 hi = hi_;
-    s32 r;
+    s32 result;
     if (v < lo) {
-        r = lo;
+        result = lo;
     } else if (v < hi) {
-        r = v;
+        result = v;
     } else {
-        r = hi;
+        result = hi;
     }
-    return r;
+    return result;
 }
 
 // 0x01fff404 (called twice a frame for each wheel by update, and by setWheelContact): compression kept within
@@ -126,10 +126,10 @@ void CarWheel::clampCompression() {
 // EVIDENCE: the wheel model's place: updateWheels hands overlay 2's car model a matrix at this point.
 //   Was func_01fff384.
 FxVec3 CarWheel::getVisualPosition(const RowMtx43& carMatrix) {
-    FxVec3 v(visualPos);
-    v.y += Unk_020a58ac_244_clamp(compression, visualTravelMin, visualTravelMax);
-    MTX_MultVec43(&v, (const MtxFx43*)&carMatrix, &v);
-    FxVec3 r(v);
+    FxVec3 pos(visualPos);
+    pos.y += Unk_020a58ac_244_clamp(compression, visualTravelMin, visualTravelMax);
+    MTX_MultVec43(&pos, (const MtxFx43*)&carMatrix, &pos);
+    FxVec3 r(pos);
     return r;
 }
 
@@ -156,27 +156,27 @@ FxVec3 CarWheel::getPhysicsPosition(const RowMtx43& carMatrix) {
 // EVIDENCE: turns the wheel by the distance moved over its radius; updateWheels calls it with the car's speed (the
 //   rear wheels with the gearbox's spin when that is faster). Was func_01fff25c.
 void CarWheel::spin(fx32 speed) {
-    fx32 a = FX_Mul(speed, 0x44);
+    fx32 distance = FX_Mul(speed, 0x44);
     fx32 radius_ = radius;
-    fx32 turn = radius_ == 0 ? 0 : FX_Div(a, radius_);
-    fx32 v;
+    fx32 turn = radius_ == 0 ? 0 : FX_Div(distance, radius_);
+    fx32 step;
     if (turn < -maxWheelSpin) {
-        v = -maxWheelSpin;
+        step = -maxWheelSpin;
     } else if (turn < maxWheelSpin) {
-        v = turn;
+        step = turn;
     } else {
-        v = maxWheelSpin;
+        step = maxWheelSpin;
     }
-    fx32 r = rotation + v;
-    BOOL neg = r < 0 ? TRUE : FALSE;
+    fx32 angle = rotation + step;
+    BOOL neg = angle < 0 ? TRUE : FALSE;
     if (neg) {
-        r = -r;
+        angle = -angle;
     }
-    r = FX_ModS32(r, 0x6488);
+    angle = FX_ModS32(angle, 0x6488);
     if (neg) {
-        r = 0x6488 - r;
+        angle = 0x6488 - angle;
     }
-    rotation = r;
+    rotation = angle;
 }
 
 #include <nitro/itcm_end.h>

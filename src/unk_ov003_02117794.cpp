@@ -205,8 +205,8 @@ BOOL DeleteDataScreen::onBack() {
 // EVIDENCE: deleteDataScreenSetTarget: sets getState(0xd)'s target and targetProfile (DeleteDataMenuScreen: 3 the custom
 //   tracks, 4 all; OptionsMenuScreen: 3; ProfileSlotMenuScreen: 1 and its profile). Was func_ov003_021177f4.
 extern "C" void deleteDataScreenSetTarget(s32 what, u8 profile) {
-    DeleteDataScreen* s = (DeleteDataScreen*)stateMachine->getState(0xd);
-    s->target = what;
-    s->targetProfile = profile;
-    s->askedOnce = 0;
+    DeleteDataScreen* screen = (DeleteDataScreen*)stateMachine->getState(0xd);
+    screen->target = what;
+    screen->targetProfile = profile;
+    screen->askedOnce = 0;
 }

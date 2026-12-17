@@ -303,10 +303,10 @@ EditorGrid::EditorGrid() {
 EditorGrid::~EditorGrid() {
     editorGridClear(this, TRUE);
     while (!undoPool.empty()) {
-        EditorUndoEntry* e = undoPool.back();
+        EditorUndoEntry* entry = undoPool.back();
         undoPool.pop_back();
-        if (e != NULL) {
-            delete e;
+        if (entry != NULL) {
+            delete entry;
         }
     }
 }
@@ -319,8 +319,8 @@ static inline void pushRedo(EditorGrid* self, EditorUndoEntry* entry) {
 static inline void clearRedo(EditorGrid* self) {
     if (!self->redoStack.empty()) {
         for (s32 i = 0; i < self->redoStack.size(); i++) {
-            EditorUndoEntry* e = self->redoStack[i];
-            self->undoPool.push_back(e);
+            EditorUndoEntry* entry = self->redoStack[i];
+            self->undoPool.push_back(entry);
         }
         self->redoStack.clear();
     }
@@ -368,15 +368,15 @@ extern "C" void editorGridAddPieces(EditorGrid* self, std::vector<TrackPiece*>* 
     s32 n = list->size();
     if (raceSetup->environment == 2) {
         for (s32 i = 0; i < n; i++) {
-            TrackPiece* p = (*list)[i];
-            if (p->id == 57) {
-                editorGridAddPiece(self, p, FALSE, 0);
+            TrackPiece* piece = (*list)[i];
+            if (piece->id == 57) {
+                editorGridAddPiece(self, piece, FALSE, 0);
             }
         }
         for (s32 i = 0; i < n; i++) {
-            TrackPiece* p = (*list)[i];
-            if (p->id != 57) {
-                editorGridAddPiece(self, p, FALSE, 0);
+            TrackPiece* piece = (*list)[i];
+            if (piece->id != 57) {
+                editorGridAddPiece(self, piece, FALSE, 0);
             }
         }
     } else {

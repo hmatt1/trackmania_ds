@@ -88,7 +88,7 @@ struct TriggerBox {
 
     TriggerBox(const MtxFx43* matrix_);
     virtual void drawDebug(const MtxFx43* unused);
-    void func_020a6278(const MtxFx43* m);
+    void func_020a6278(const MtxFx43* matrix_);
     void scaleBy(fx32 scale);
     void moveBy(const VecFx32* delta);
     BOOL isInside(const VecFx32* point, int unused, u8* out);
@@ -100,7 +100,7 @@ struct ChallengeFinishBoxPart {
     u8 unk_04[0xc];
 
     // REVISIT: main declares the last two parameters as int; the box trigger passes its name and matrix.
-    ChallengeFinishBoxPart(Trigger* boxTrigger_, int b, int placeMatrix);
+    ChallengeFinishBoxPart(Trigger* boxTrigger_, int unused, int placeMatrix);
     virtual ~ChallengeFinishBoxPart();
     void update();
     void reset(const MtxFx43* matrix);
@@ -374,43 +374,43 @@ extern "C" void func_ov002_0211e7ac(TrackObjectSetup* self);
 
 BOOL ChallengeFinishBoxHandler::create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
                                 LuaRef* table) {
-    MtxFx43 m;
-    m.m[3][0] = pos->x;
-    m.m[3][1] = pos->y;
-    m.m[3][2] = pos->z;
-    m.m[0][0] = axisX->x;
-    m.m[0][1] = axisX->y;
-    m.m[0][2] = axisX->z;
-    m.m[2][0] = axisZ->x;
-    m.m[2][1] = axisZ->y;
-    m.m[2][2] = axisZ->z;
-    m.m[1][0] = axisY->x;
-    m.m[1][1] = axisY->y;
-    m.m[1][2] = axisY->z;
-    ChallengeFinishBoxTrigger* g = new ChallengeFinishBoxTrigger(name, &m);
-    Unk_ov002_0211e7ac_setCull(g, table);
-    triggerListAdd(triggerList, g);
+    MtxFx43 matrix;
+    matrix.m[3][0] = pos->x;
+    matrix.m[3][1] = pos->y;
+    matrix.m[3][2] = pos->z;
+    matrix.m[0][0] = axisX->x;
+    matrix.m[0][1] = axisX->y;
+    matrix.m[0][2] = axisX->z;
+    matrix.m[2][0] = axisZ->x;
+    matrix.m[2][1] = axisZ->y;
+    matrix.m[2][2] = axisZ->z;
+    matrix.m[1][0] = axisY->x;
+    matrix.m[1][1] = axisY->y;
+    matrix.m[1][2] = axisY->z;
+    ChallengeFinishBoxTrigger* trigger = new ChallengeFinishBoxTrigger(name, &matrix);
+    Unk_ov002_0211e7ac_setCull(trigger, table);
+    triggerListAdd(triggerList, trigger);
     return FALSE;
 }
 
 BOOL ChallengeFinishLineHandler::create(const char* name, const VecFx32* pos, const VecFx32* axisX, const VecFx32* axisY, const VecFx32* axisZ,
                                 LuaRef* table) {
-    MtxFx43 m;
-    m.m[3][0] = pos->x;
-    m.m[3][1] = pos->y;
-    m.m[3][2] = pos->z;
-    m.m[0][0] = axisX->x;
-    m.m[0][1] = axisX->y;
-    m.m[0][2] = axisX->z;
-    m.m[2][0] = axisZ->x;
-    m.m[2][1] = axisZ->y;
-    m.m[2][2] = axisZ->z;
-    m.m[1][0] = axisY->x;
-    m.m[1][1] = axisY->y;
-    m.m[1][2] = axisY->z;
-    ChallengeFinishLineTrigger* g = new ChallengeFinishLineTrigger(name, &m);
-    Unk_ov002_0211e7ac_setCull(g, table);
-    triggerListAdd(triggerList, g);
+    MtxFx43 matrix;
+    matrix.m[3][0] = pos->x;
+    matrix.m[3][1] = pos->y;
+    matrix.m[3][2] = pos->z;
+    matrix.m[0][0] = axisX->x;
+    matrix.m[0][1] = axisX->y;
+    matrix.m[0][2] = axisX->z;
+    matrix.m[2][0] = axisZ->x;
+    matrix.m[2][1] = axisZ->y;
+    matrix.m[2][2] = axisZ->z;
+    matrix.m[1][0] = axisY->x;
+    matrix.m[1][1] = axisY->y;
+    matrix.m[1][2] = axisY->z;
+    ChallengeFinishLineTrigger* trigger = new ChallengeFinishLineTrigger(name, &matrix);
+    Unk_ov002_0211e7ac_setCull(trigger, table);
+    triggerListAdd(triggerList, trigger);
     return FALSE;
 }
 
@@ -419,25 +419,25 @@ ChallengeFinishBoxHandler::~ChallengeFinishBoxHandler() {}
 ChallengeFinishLineHandler::~ChallengeFinishLineHandler() {}
 
 TrackObjectSetup::TrackObjectSetup() {
-    TrackObjectHandlers* r = trackObjectHandlersGetInstance();
-    r->add("FixedCamera", new FixedCameraHandler());
-    r->add("CameraTrigger", new CameraTriggerHandler(0));
-    r->add("CarCamTrigger", new CameraTriggerHandler(1));
-    r->add("CameraFovTrigger", new CameraTriggerHandler(2));
-    r->add("SoundSource", new SoundSourceHandler());
-    r->add("ChallengeFinishLine", new ChallengeFinishLineHandler());
-    r->add("ChallengeFinishBox", new ChallengeFinishBoxHandler());
+    TrackObjectHandlers* handlers = trackObjectHandlersGetInstance();
+    handlers->add("FixedCamera", new FixedCameraHandler());
+    handlers->add("CameraTrigger", new CameraTriggerHandler(0));
+    handlers->add("CarCamTrigger", new CameraTriggerHandler(1));
+    handlers->add("CameraFovTrigger", new CameraTriggerHandler(2));
+    handlers->add("SoundSource", new SoundSourceHandler());
+    handlers->add("ChallengeFinishLine", new ChallengeFinishLineHandler());
+    handlers->add("ChallengeFinishBox", new ChallengeFinishBoxHandler());
 }
 
 TrackObjectSetup::~TrackObjectSetup() {
-    TrackObjectHandlers* r = trackObjectHandlersGetInstance();
-    r->remove("ChallengeFinishBox");
-    r->remove("ChallengeFinishLine");
-    r->remove("SoundSource");
-    r->remove("CameraFovTrigger");
-    r->remove("CarCamTrigger");
-    r->remove("CameraTrigger");
-    r->remove("FixedCamera");
+    TrackObjectHandlers* handlers = trackObjectHandlersGetInstance();
+    handlers->remove("ChallengeFinishBox");
+    handlers->remove("ChallengeFinishLine");
+    handlers->remove("SoundSource");
+    handlers->remove("CameraFovTrigger");
+    handlers->remove("CarCamTrigger");
+    handlers->remove("CameraTrigger");
+    handlers->remove("FixedCamera");
     delete trackObjectHandlers;
     trackObjectHandlers = 0;
     poolRelease(&Unk_020a6b5c_Pool<gaTrigger>::s_pool);

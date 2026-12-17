@@ -43,7 +43,7 @@ struct CountdownDisplay {
 
     CountdownDisplay();
     ~CountdownDisplay();
-    void create(BOOL b);    // EVIDENCE: RaceHud::load. Was func_020cdd24.
+    void create(BOOL screen);    // EVIDENCE: RaceHud::load. Was func_020cdd24.
     void destroy();         // EVIDENCE: RaceHud::unload. Was func_020cdc9c.
     void reset();           // empty; raceHudReset. Was func_020cdc98.
     void update(s32 frames);     // EVIDENCE: raceHudUpdate while countdownShown. Was func_020cdbac.
@@ -63,13 +63,13 @@ CountdownDisplay::CountdownDisplay() : visible(0), created(0), shown(1), step(-1
 
 CountdownDisplay::~CountdownDisplay() {}
 
-void CountdownDisplay::create(BOOL b) {
+void CountdownDisplay::create(BOOL screen) {
     H cell(countdownCellName);
     H palette(countdownPaletteName);
     RefPtr<Layer> layer = application->getLayer(0);
-    // REVISIT: a switch gives the ROM's order of the two values (0 first); b ? 1 : 0 and every if/else put 1 first.
+    // REVISIT: a switch gives the ROM's order of the two values (0 first); screen ? 1 : 0 and every if/else put 1 first.
     int flag;
-    switch (b) {
+    switch (screen) {
     case 0:
         flag = 0;
         break;

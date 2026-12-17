@@ -20,12 +20,12 @@ struct CameraTriggerPart {
     fx32 newFov;  // EVIDENCE: "NewFOV" (65.0 by default). Was unk_0C.
     fx32 lerpDuration;  // EVIDENCE: "LERPDuration" (1.0 by default). Was unk_10.
 
-    CameraTriggerPart(Trigger* base, const char* name, const MtxFx43* m);
+    CameraTriggerPart(Trigger* base, const char* name, const MtxFx43* matrix);
     // EVIDENCE: called from the trigger's slot of the same name with what it was given (setMatrix, setPosition, reset
     //   with the saved matrix, update). Were func_020a6acc, func_020a6ad0, func_020a6ad4, func_020a6ad8 (all empty).
-    void setMatrix(const MtxFx43* m);
+    void setMatrix(const MtxFx43* matrix);
     void setPosition(const VecFx32* position);
-    void reset(const MtxFx43* m);
+    void reset(const MtxFx43* matrix);
     void update();
     // EVIDENCE: gaTrigger::testPoint calls onEnter when point i comes inside the trigger's plane square, onStay while it
     //   stays inside, onLeave when it leaves (its bit in insideMask). All three are empty. Were func_020a6adc,

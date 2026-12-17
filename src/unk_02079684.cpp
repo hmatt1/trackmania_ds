@@ -65,15 +65,15 @@ BOOL SpriteAnimBank::load(const char* name_) {
         strcat(path, name_);
         strcat(path, ".nanr");
     }
-    FileStream* f = fileSystem->open(path, 1);
-    if (f->isOpen()) {
-        s32 size = f->getSize();
+    FileStream* file = fileSystem->open(path, 1);
+    if (file->isOpen()) {
+        s32 size = file->getSize();
         fileData = new u8[size];
-        f->read(fileData, size);
-        delete f;
+        file->read(fileData, size);
+        delete file;
         NNS_G2dGetUnpackedAnimBank(fileData, &animBank);
     } else {
-        delete f;
+        delete file;
         return FALSE;
     }
     return TRUE;

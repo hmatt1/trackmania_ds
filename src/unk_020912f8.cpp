@@ -197,28 +197,28 @@ void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Unk_020918c4_Sprit
                 int dy = y + ((pos->y >> FX32_SHIFT) + row);
                 if (dx >= 0 && dx < 256 && dy >= 0 && dy < 192) {
                     u8* dst = self->bitmap + (dx / 8 + (dy / 8) * 32) * 64 + ((dx & 7) + (dy & 7) * 8);
-                    int c = col / 8 + (row / 8) * (w / 8);  // the character in the cell's characters
+                    int charIndex = col / 8 + (row / 8) * (w / 8);  // the character in the cell's characters
                     if (pal >= 0 && pal < 16) {
-                        c += name;
-                        u8* s = chr;
-                        s += c * 32;
-                        s += (col & 7) / 2 + (row & 7) * 4;
-                        u8 v;
+                        charIndex += name;
+                        u8* src = chr;
+                        src += charIndex * 32;
+                        src += (col & 7) / 2 + (row & 7) * 4;
+                        u8 pixel;
                         if (col & 1) {
-                            v = *s >> 4;
+                            pixel = *src >> 4;
                         } else {
-                            v = *s & 0xf;
+                            pixel = *src & 0xf;
                         }
-                        if (v != 0) {
-                            *dst = v | (pal << 4);
+                        if (pixel != 0) {
+                            *dst = pixel | (pal << 4);
                         }
                     } else {
-                        c += name >> 1;
-                        u8* s = chr;
-                        s += c * 64;
-                        u8 v = s[(col & 7) + (row & 7) * 8];
-                        if (v != 0) {
-                            *dst = v;
+                        charIndex += name >> 1;
+                        u8* src = chr;
+                        src += charIndex * 64;
+                        u8 pixel = src[(col & 7) + (row & 7) * 8];
+                        if (pixel != 0) {
+                            *dst = pixel;
                         }
                     }
                     self->bitmapDirty = 1;
@@ -228,25 +228,25 @@ void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Unk_020918c4_Sprit
         }
     }
     if (sprite->palette != 0) {
-        NNSG2dPaletteData* d = sprite->palette->unk_14;
-        void* raw = d->pRawData;
-        DC_FlushRange(raw, d->szByte);
+        NNSG2dPaletteData* paletteData = sprite->palette->unk_14;
+        void* raw = paletteData->pRawData;
+        DC_FlushRange(raw, paletteData->szByte);
         MI_DmaCopy16(3, raw, self->palette, 0x200);
         self->paletteDirty = 1;
         self->show = 1;
     }
 }
 
-// EVIDENCE: writes v at pixel (x, y) of the bitmap (0..255, 0..191), marking it to be copied. Was func_02091354.
+// EVIDENCE: writes `pixel` at pixel (x, y) of the bitmap (0..255, 0..191), marking it to be copied. Was func_02091354.
 void bitmapBgSetPixel(Visual2dTileMapContextExtended* self, int x, int y, u8 pixel) {
     if (x < 0 || x > 255 || y < 0 || y > 191) {
         return;
     }
     int tx = x / 8;
     int ty = y / 8;
-    u8* s = self->bitmap + tx * 64 + ty * 0x800;
-    s += (y & 7) * 8;
-    s[x & 7] = pixel;
+    u8* row = self->bitmap + tx * 64 + ty * 0x800;
+    row += (y & 7) * 8;
+    row[x & 7] = pixel;
     self->bitmapDirty = 1;
     self->show = 1;
 }
@@ -264,9 +264,9 @@ u8 bitmapBgGetPixel(Visual2dTileMapContextExtended* self, int x, int y) {
     }
     int tx = x / 8;
     int ty = y / 8;
-    u8* s = self->bitmap + tx * 64 + ty * 0x800;
-    s += (y & 7) * 8;
-    return s[x & 7];
+    u8* row = self->bitmap + tx * 64 + ty * 0x800;
+    row += (y & 7) * 8;
+    return row[x & 7];
 }
 
 }  // extern "C"

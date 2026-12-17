@@ -622,24 +622,24 @@ void TrackPieceCatalog::loadPieceData(const char* envName) {
 void TrackPieceCatalog::readMarkerData(s32, LuaRef* entry) {
     s32 pieceId = (s32)strtod(entry->getString(0), NULL);
     TrackPieceInfo* piece = pieces[pieceId];
-    fx32 a0 = entry->getNumber(1);
-    fx32 a1 = entry->getNumber(2);
-    fx32 a2 = entry->getNumber(3);
-    piece->groundOffsetX = a0;
-    piece->groundOffsetY = a1;
-    piece->groundOffsetZ = a2;
-    fx32 b0 = entry->getNumber(4);
-    fx32 b1 = entry->getNumber(5);
-    fx32 b2 = entry->getNumber(6);
-    piece->raisedOffsetX = b0;
-    piece->raisedOffsetY = b1;
-    piece->raisedOffsetZ = b2;
-    fx32 c0 = entry->getNumber(7);
-    fx32 c1 = entry->getNumber(8);
-    fx32 c2 = entry->getNumber(9);
-    piece->directionX = c0;
-    piece->directionY = c1;
-    piece->directionZ = c2;
+    fx32 groundX = entry->getNumber(1);
+    fx32 groundY = entry->getNumber(2);
+    fx32 groundZ = entry->getNumber(3);
+    piece->groundOffsetX = groundX;
+    piece->groundOffsetY = groundY;
+    piece->groundOffsetZ = groundZ;
+    fx32 raisedX = entry->getNumber(4);
+    fx32 raisedY = entry->getNumber(5);
+    fx32 raisedZ = entry->getNumber(6);
+    piece->raisedOffsetX = raisedX;
+    piece->raisedOffsetY = raisedY;
+    piece->raisedOffsetZ = raisedZ;
+    fx32 dirX = entry->getNumber(7);
+    fx32 dirY = entry->getNumber(8);
+    fx32 dirZ = entry->getNumber(9);
+    piece->directionX = dirX;
+    piece->directionY = dirY;
+    piece->directionZ = dirZ;
     if (entry->inRange(10)) {
         piece->triggerOffsetZ = entry->getNumber(10);
         if (entry->inRange(11)) {

@@ -110,10 +110,10 @@ struct TrackSettingsScreen : MenuScreen {
 
 // REVISIT: the settings' mode and what follows from it, as vf5 and vf26 both write them.
 static inline void Unk_020c4580_setMode(u8* p) {
-    u8 b = *p;
+    u8 laps = *p;
     RaceTrack* raceTrack_ = raceTrack;
-    raceTrack_->lapCount = b;
-    raceTrack_->multilap = b != 1;
+    raceTrack_->lapCount = laps;
+    raceTrack_->multilap = laps != 1;
 }
 
 // The three values' texts; both are inlined into updateMedalTexts. They are defined at the end of the file, the counts'
@@ -136,11 +136,11 @@ void TrackSettingsScreen::leave(int nextState) {
         trackInfo->silverRetries = medalRetries[1];
         trackInfo->bronzeRetries = medalRetries[2];
         if (multilapStart != 0) {
-            u8 v = lapsChoice->choice + 2;
-            if (v != trackInfo->lapCount) {
+            u8 lapCount = lapsChoice->choice + 2;
+            if (lapCount != trackInfo->lapCount) {
                 trackInfo->setAuthorRetries(0xff);
                 trackInfo->setAuthorTime(0);
-                trackInfo->lapCount = v;
+                trackInfo->lapCount = lapCount;
             }
         } else {
             trackInfo->lapCount = 1;

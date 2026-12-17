@@ -80,9 +80,9 @@ void MultiplayerMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuItem
     items->push_back(FrontEndMenuItem("ButtonShare", 0x38, 0, 0, 0, 0));
     // REVISIT: both stored through one pointer to spritePos (an Unk_Vec2, src/unk_020d1c4c.h); perhaps set by an inline
     // function.
-    Unk_Vec2* v = &(*items)[2].spritePos;
-    v->x = 0x5000;
-    v->y = 0x2000;
+    Unk_Vec2* spritePos = &(*items)[2].spritePos;
+    spritePos->x = 0x5000;
+    spritePos->y = 0x2000;
     (*items)[2].sprite = 1;
     layout_->backScreen = 5;
     layout_->hasBack = 1;

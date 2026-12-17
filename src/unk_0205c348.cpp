@@ -38,15 +38,15 @@ XmlReader::XmlReader() {}
 XmlReader::~XmlReader() {}
 
 XmlElement* XmlReader::parse(const char* str, int len) {
-    XmlCursor p;
-    p.init(str, len);
-    XmlElement* e = new XmlElement;
-    p.skipDeclaration();
-    if (!readElement(&p, e)) {
-        delete e;
-        e = 0;
+    XmlCursor cursor;
+    cursor.init(str, len);
+    XmlElement* root = new XmlElement;
+    cursor.skipDeclaration();
+    if (!readElement(&cursor, root)) {
+        delete root;
+        root = 0;
     }
-    return e;
+    return root;
 }
 
 struct XmlEntity {
@@ -59,26 +59,26 @@ struct XmlEntity {
 static inline bool func_0205c964_a(const char* s) { return *s != 0; }
 
 void XmlReader::unescape(char* str) {
-    char* d = str;
+    char* dst = str;
     while (func_0205c964_a(str)) {
         if (*str == '&') {
-            XmlEntity t[] = {{"&lt;", '<'}, {"&gt;", '>'}, {"&amp;", '&'}, {"&quot;", '"'}, {0, 0}};
+            XmlEntity entities[] = {{"&lt;", '<'}, {"&gt;", '>'}, {"&amp;", '&'}, {"&quot;", '"'}, {0, 0}};
             int i;
-            for (i = 0; t[i].text != 0; i++) {
-                if (strncmp(str, t[i].text, strlen(t[i].text)) == 0) {
-                    *d++ = t[i].character;
-                    str += strlen(t[i].text);
+            for (i = 0; entities[i].text != 0; i++) {
+                if (strncmp(str, entities[i].text, strlen(entities[i].text)) == 0) {
+                    *dst++ = entities[i].character;
+                    str += strlen(entities[i].text);
                     break;
                 }
             }
-            if (t[i].text == 0) {
-                *d++ = *str++;
+            if (entities[i].text == 0) {
+                *dst++ = *str++;
             }
         } else {
-            *d++ = *str++;
+            *dst++ = *str++;
         }
     }
-    *d = 0;
+    *dst = 0;
 }
 
 // Stand-in (nothing calls it; the link drops it) for the writer whose strings the object's pool has after the

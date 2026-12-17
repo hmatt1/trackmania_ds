@@ -468,11 +468,11 @@ void MenuNode::navigateByDirection(u32 key) {
         UNK_NAV2(pos.x, >, navRight, -0xfff, pos.y, navLeft)
     }
     if (best != this) {
-        MenuNode* b = best;
-        if (b->moveSound.id >= 0 && uiFactory->soundsOn != 0) {
-            soundSystem->play(b->moveSound);
+        MenuNode* next = best;
+        if (next->moveSound.id >= 0 && uiFactory->soundsOn != 0) {
+            soundSystem->play(next->moveSound);
         }
-        b->setState(1);
+        next->setState(1);
     }
 }
 
@@ -494,11 +494,11 @@ void MenuNode::navigateAlongAxes(u32 key) {
         UNK_NAV(pos.x, 0x7fffffff, >, <, <)
     }
     if (best != this) {
-        MenuNode* b = best;
-        if (b->moveSound.id >= 0 && uiFactory->soundsOn != 0) {
-            soundSystem->play(b->moveSound);
+        MenuNode* next = best;
+        if (next->moveSound.id >= 0 && uiFactory->soundsOn != 0) {
+            soundSystem->play(next->moveSound);
         }
-        b->setState(1);
+        next->setState(1);
     }
 }
 
@@ -512,10 +512,10 @@ void MenuNode::moveTo(fx32 x, fx32 y, int time) {
     targetX = x;
     targetY = y;
     fx32 dx = x - pos.x;
-    double t = 0.5 + (double)(time << 12);
-    stepX = (fx32)t == 0 ? 0 : FX_Div(dx, (fx32)t);
+    double frames = 0.5 + (double)(time << 12);
+    stepX = (fx32)frames == 0 ? 0 : FX_Div(dx, (fx32)frames);
     fx32 dy = y - pos.y;
-    stepY = (fx32)t == 0 ? 0 : FX_Div(dy, (fx32)t);
+    stepY = (fx32)frames == 0 ? 0 : FX_Div(dy, (fx32)frames);
     delayLeft = moveDelay;
 }
 
@@ -564,9 +564,9 @@ void MenuNode::setVisible(u8 visible_) {
     }
     visible = visible_;
     for (std::vector<NodeSprite>::iterator g = sprites.begin(); g != sprites.end(); g++) {
-        Visual2dSprite* s = g->sprite.ptr;
-        if (s != 0 && s->cell != 0xff) {
-            s->visible = visible_;
+        Visual2dSprite* sprite = g->sprite.ptr;
+        if (sprite != 0 && sprite->cell != 0xff) {
+            sprite->visible = visible_;
         }
     }
     for (std::vector<Unk_0208e034_Link>::iterator it = children.begin(); it != children.end(); it++) {
@@ -738,9 +738,9 @@ void MenuNode::setState(int state_) {
     }
     if (state_ == 1 || (state_ == 3 && unk_51 != 0)) {
         for (std::vector<Unk_0208e034_Link>::iterator it = parent_->children.begin(); it != parent_->children.end(); it++) {
-            MenuNode* c = it->ptr;
-            if (c != this && c->state == 1) {
-                c->setState(0);
+            MenuNode* child = it->ptr;
+            if (child != this && child->state == 1) {
+                child->setState(0);
             }
         }
     }

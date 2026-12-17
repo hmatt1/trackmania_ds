@@ -132,12 +132,12 @@ void GhostSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMe
 // REVISIT: a stand-in for whatever zeroed the bronze time between reading the arguments and the call (the ROM stores
 // the 0 there); inlined, it gives that order. The real form is not known.
 inline void func_020c5174_inline(SaveTables* tables, RaceSetup* setup, s32* out) {
-    SaveTable* e = tables->tables[tables->profile * 3 + 2].table;
+    SaveTable* table = tables->tables[tables->profile * 3 + 2].table;
     s32 environment = setup->environment;
     s32 difficulty = setup->difficulty;
     s32 trackNumber = setup->trackNumber;
     *out = 0;
-    ((ProfileProgress*)e)->getRaceBestTime(environment, difficulty, trackNumber);
+    ((ProfileProgress*)table)->getRaceBestTime(environment, difficulty, trackNumber);
 }
 
 void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
@@ -159,12 +159,12 @@ void GhostSelectScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
 // EVIDENCE: adds one ghost's item (its name, e.g. "GhostGold", and its time through formatGhostTime) to the list;
 //   vf15 calls it five times. Was vf28.
 void GhostSelectScreen::addGhostItem(const char* name, s32 sprite, fx32 time, MenuItems* items) {
-    s32 b = 87;
+    s32 nextScreen_ = 87;
     if (raceSetup->mode == 3) {
-        b = 89;
+        nextScreen_ = 89;
     }
     char buf[12];
-    MenuItem item(name, b, 0, 0);
+    MenuItem item(name, nextScreen_, 0, 0);
     item.sprite = sprite;
     item.spritePos.x = FX32_CONST(20);
     item.spritePos.y = FX32_CONST(19);

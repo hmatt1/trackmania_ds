@@ -108,8 +108,8 @@ static inline int Unk_radToIdx(fx32 rad) {
 // the clear colour, a light (its direction normalized, (0, 0, 1) when zero, as src/unk_020567e0.cpp's vector does)
 // and the camera's matrix.
 static inline void Unk_setClear(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
-    FxColor c(r, gg, b, a);
-    g->setClearColor(&c);
+    FxColor color(r, gg, b, a);
+    g->setClearColor(&color);
 }
 
 static inline void Unk_setDir(VecFx32* dir, fx32 x, fx32 y, fx32 z) {
@@ -208,10 +208,10 @@ void ShopBlockListScreen::enter(int prevState) {
     Unk_setClear(graphicsManager_, 0x1000, 0x1000, 0x1000, 0);
     removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
     showBackground(backgroundFader, &backgroundFader->screens[0], NameId<MapNames>(shopBlockTopBackground), 3);
-    FxColor a(0x47b, 0x47b, 0x47b, 0x1000);
-    FxColor b(0x852, 0x852, 0x852, 0x1000);
-    FxColor c;
-    graphicsManager_->setMaterialColors(1, 12, a, b, c);
+    FxColor ambient(0x47b, 0x47b, 0x47b, 0x1000);
+    FxColor diffuse(0x852, 0x852, 0x852, 0x1000);
+    FxColor specular;
+    graphicsManager_->setMaterialColors(1, 12, ambient, diffuse, specular);
     VecFx32 dir;
     Unk_setDir(&dir, 0, -0x17ff, -0xfff);
     Unk_setLight(graphicsManager_, 2, &dir);
@@ -323,23 +323,23 @@ void ShopBlockListScreen::updateBlockModel() {
         loadPending = 0;
         brightnessFadeToNormal(brightnessFade, 1, 1, 246);
     }
-    MtxFx43 m;
+    MtxFx43 rotation;
     fx32 a = angle;
-    MTX_RotY43(&m, FX_SinIdx(Unk_radToIdx(a)), FX_CosIdx(Unk_radToIdx(a)));
+    MTX_RotY43(&rotation, FX_SinIdx(Unk_radToIdx(a)), FX_CosIdx(Unk_radToIdx(a)));
     fx32 z = offsetZ;
     fx32 x = offsetX;
-    VecFx32 v;
-    v.x = x;
-    v.y = 0;
-    v.z = z;
-    MTX_MultVec33(&v, (MtxFx33*)&m, &v);
+    VecFx32 offset;
+    offset.x = x;
+    offset.y = 0;
+    offset.z = z;
+    MTX_MultVec33(&offset, (MtxFx33*)&rotation, &offset);
     Visual3d* model_ = model;
     if (model_ != 0) {
         fx32 b = angle;
         MtxFx43* pm = &model_->matrix;
         MTX_RotY43(pm, FX_SinIdx(Unk_radToIdx(b)), FX_CosIdx(Unk_radToIdx(b)));
-        model->matrix._30 += v.x;
-        model->matrix._32 += v.z;
+        model->matrix._30 += offset.x;
+        model->matrix._32 += offset.z;
         model->matrix._31 += offsetY;
     }
     angle += 41;
@@ -377,15 +377,15 @@ void ShopBlockListScreen::readLayoutFolder(LuaScript* obj, const char* name) {
             LuaRef sub = entry.get(1);
             int id = (int)strtod(sub.getString(0), NULL);
             const char* def = sub.getString(4);
-            const char* s = NULL;
+            const char* modelName = NULL;
             if (sub.inRange(5)) {
-                s = sub.getString(5);
-                if (s[0] == 0) {
-                    s = NULL;
+                modelName = sub.getString(5);
+                if (modelName[0] == 0) {
+                    modelName = NULL;
                 }
             }
-            if (s != NULL) {
-                blockModelNames[id] = s;
+            if (modelName != NULL) {
+                blockModelNames[id] = modelName;
             } else {
                 blockModelNames[id] = def;
             }

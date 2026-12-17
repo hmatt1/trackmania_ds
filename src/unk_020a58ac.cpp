@@ -357,31 +357,31 @@ void CarPhysics::applyDriveForce() {
     speedFraction = func_020a0350_div(forwardSpeed, topSpeed);
 }
 
-// 0x020a4f4c, OK (called from 0x020a49a0): the forward friction's cap. d (the range of speedMagnitude) computed before
+// 0x020a4f4c, OK (called from 0x020a49a0): the forward friction's cap. range (the range of speedMagnitude) computed before
 // the product is what puts |rampedSteering| in lr.
 // EVIDENCE: the forward friction: brakeFriction times the gearbox's brake, its engineBrakeFriction, and
 //   steerBrakeFriction ramped between steerBrakeFrictionLow and steerBrakeFrictionHigh (applyFrictionAndGravity caps
 //   the forward speed's loss by it). Was func_020a4f4c.
 fx32 CarPhysics::getForwardFriction() {
     Gearbox* gearbox_ = gearbox;
-    fx32 r = 0;
+    fx32 friction = 0;
     if (gearbox_->brake > 0) {
-        r = FX_MulInline(gearbox_->brake, brakeFriction);
+        friction = FX_MulInline(gearbox_->brake, brakeFriction);
     }
     if (gearbox_->shiftDelay == 0 || throttle == 0) {
-        r += gearbox_->engineBrakeFriction;
+        friction += gearbox_->engineBrakeFriction;
     }
-    s32 d = steerBrakeFrictionHigh - steerBrakeFrictionLow;
-    fx32 a = FX_MulInline(MATH_ABS(rampedSteering), steerBrakeFriction);
+    s32 range = steerBrakeFrictionHigh - steerBrakeFrictionLow;
+    fx32 steerBrake = FX_MulInline(MATH_ABS(rampedSteering), steerBrakeFriction);
     s32 n = speedMagnitude - steerBrakeFrictionLow;
     if (n < 0) {
         n = 0;
     }
-    if (n > d) {
-        n = d;
+    if (n > range) {
+        n = range;
     }
-    fx32 t = d == 0 ? 0 : FX_Div(n, d);
-    return r + FX_MulInline(a, t);
+    fx32 fraction = range == 0 ? 0 : FX_Div(n, range);
+    return friction + FX_MulInline(steerBrake, fraction);
 }
 
 // 0x020a49a0, OK (step 4 of update): on the ground, side and forward friction (row 0 against sideSpeed, row 2 against

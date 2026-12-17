@@ -422,7 +422,7 @@ BOOL CollisionMesh::loadMaterials(const u16* hdr, FileStream* file) {
             for (u32 i = 0; i < hdr[3]; i++) {
                 CollisionMeshMaterial& material = materials[i];
                 material.properties = new MaterialProperties();
-                MaterialProperties* t = material.properties.ptr;
+                MaterialProperties* properties = material.properties.ptr;
                 u16 nlen;
                 file->read(&nlen, 2);
                 name_.resize(nlen);
@@ -436,7 +436,7 @@ BOOL CollisionMesh::loadMaterials(const u16* hdr, FileStream* file) {
                     file->read(&values.at(0), vlen);
                 }
                 material.name.assign(name_.c_str());
-                parseMaterialValues(t, values.c_str());
+                parseMaterialValues(properties, values.c_str());
             }
             return TRUE;
         }
@@ -499,55 +499,55 @@ static inline void copyChars(std::string& dst, const char* src, u32 count) {  //
 }
 
 void CollisionMesh::parseMaterialValues(MaterialProperties* properties, const char* str) {
-    const char* s = str;
+    const char* cursor = str;
     std::string type;
     std::string name_;
     std::string value;
-    while (*s != 0) {
-        const char* p = strchr(s, '(');
-        copyChars(type, s, p - s);
-        s = p + 1;
-        const char* q = strchr(s, ')');
-        copyChars(name_, s, q - s);
-        const char* v = q + 2;
-        s = strchr(v, ',');
-        if (s == 0) {
-            s = v + strlen(v);
+    while (*cursor != 0) {
+        const char* open = strchr(cursor, '(');
+        copyChars(type, cursor, open - cursor);
+        cursor = open + 1;
+        const char* close = strchr(cursor, ')');
+        copyChars(name_, cursor, close - cursor);
+        const char* valueStart = close + 2;
+        cursor = strchr(valueStart, ',');
+        if (cursor == 0) {
+            cursor = valueStart + strlen(valueStart);
         }
-        copyChars(value, v, s - v);
-        if (*s != 0) {
-            s++;
+        copyChars(value, valueStart, cursor - valueStart);
+        if (*cursor != 0) {
+            cursor++;
         }
         if (type.compare("float") == 0) {
             Unk_02069814_Id k(name_.c_str());
-            fx32 v = (fx32)(atof(value.c_str()) * 4096.0 + 0.5);
+            fx32 number = (fx32)(atof(value.c_str()) * 4096.0 + 0.5);
             int i = properties->findFloat(k, properties->floats);
             if (i < 0) {
                 i = propertyCount(properties->floats);
                 resizeProperties(properties->floats, i + 1);
                 propertyAt(properties->floats, i)->name = k;
             }
-            propertyAt(properties->floats, i)->value = v;
+            propertyAt(properties->floats, i)->value = number;
         } else if (type.compare("bool") == 0) {
             Unk_02069814_Id k(name_.c_str());
-            bool b = value.compare("true") == 0;
+            bool flag = value.compare("true") == 0;
             int i = properties->findBool(k, properties->bools);
             if (i < 0) {
                 i = propertyCount(properties->bools);
                 resizeProperties(properties->bools, i + 1);
                 propertyAt(properties->bools, i)->name = k;
             }
-            propertyAt(properties->bools, i)->value = b;
+            propertyAt(properties->bools, i)->value = flag;
         } else if (type.compare("string") == 0) {
             Unk_02069814_Id k(name_.c_str());
-            const char* v = value.c_str();
+            const char* text = value.c_str();
             int i = properties->findString(k, properties->strings);
             if (i < 0) {
                 i = propertyCount(properties->strings);
                 resizeProperties(properties->strings, i + 1);
                 propertyAt(properties->strings, i)->name = k;
             }
-            assignString(propertyAt(properties->strings, i)->value, v);
+            assignString(propertyAt(properties->strings, i)->value, text);
         }
     }
 }

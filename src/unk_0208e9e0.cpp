@@ -96,10 +96,10 @@ void ChoiceNode::setLabelByName(const char* name) { label->setTextByName(name); 
 
 // EVIDENCE: adds a string table text by its name (textTableFindId). Was func_0208ef8c.
 void ChoiceNode::addChoiceByName(const char* name) {
-    ChoiceEntry e;
-    e.isTextId = 1;
-    e.text = textTableFindId(textTable, name);
-    choices.push_back(e);
+    ChoiceEntry entry;
+    entry.isTextId = 1;
+    entry.text = textTableFindId(textTable, name);
+    choices.push_back(entry);
     if (choices.size() == 1) {
         valueText->setTextByName(name);
     }
@@ -108,12 +108,12 @@ void ChoiceNode::addChoiceByName(const char* name) {
 // EVIDENCE: adds a copy of the string. Was func_0208eeec.
 void ChoiceNode::addChoice(const char* text) {
     u32 len = stringLength(text);
-    ChoiceEntry e;
-    e.isTextId = 0;
-    char* c = new char[len + 1];
-    e.text = (u32)c;
-    copyString(c, text);
-    choices.push_back(e);
+    ChoiceEntry entry;
+    entry.isTextId = 0;
+    char* textCopy = new char[len + 1];
+    entry.text = (u32)textCopy;
+    copyString(textCopy, text);
+    choices.push_back(entry);
     if (choices.size() == 1) {
         valueText->setText(text);
     }
@@ -243,10 +243,10 @@ void ChoiceNode::setChoice(u32 choice_) {
 }
 
 void ChoiceNode::setDisabled(bool disabled, u8 disabledPalette_) {
-    u8 v = disabled == 0;
-    setInputEnabled(v);
-    unk_50 = v;
-    unk_51 = v;
+    u8 enabled = disabled == 0;
+    setInputEnabled(enabled);
+    unk_50 = enabled;
+    unk_51 = enabled;
     if (!disabled) {
         disabledPalette_ = 0;
     }

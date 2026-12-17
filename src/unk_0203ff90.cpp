@@ -59,7 +59,7 @@ extern "C" {
 
 void networkPlayerReceiveState(PlayerView* self, void* pos);
 CameraTargetView* getPlayerCarMatrix(PlayerView* self);
-void networkPlayerUpdate(PlayerView* self, u32 n);
+void networkPlayerUpdate(PlayerView* self, u32 unused);
 void networkPlayerPark(PlayerView* self);
 void raceSetupSetPlayerCar(RaceSetup* self, u32 playerIndex, s32 environment, u32 carModel);
 void raceSetupAddPlayer(RaceSetup* self, int kind, u32 environment, u32 carModel, int ghostIndex);
@@ -139,11 +139,11 @@ void NetworkGame::reset() {
         networkLink->release();
     }
     for (u32 i = 0; i < 4; i++) {
-        MtxFx43 m;
-        MTX_Identity43_(&m);
-        playerStates[i].posX = m._30;
-        playerStates[i].posY = m._31;
-        playerStates[i].posZ = m._32;
+        MtxFx43 identity;
+        MTX_Identity43_(&identity);
+        playerStates[i].posX = identity._30;
+        playerStates[i].posY = identity._31;
+        playerStates[i].posZ = identity._32;
         playerStates[i].directions.unk_00 = 0x10000000;
         playerStates[i].directions.unk_04 = 0;
         playerStates[i].directions.unk_08 = 0x10000000;
@@ -218,7 +218,7 @@ void NetworkGame::receiveMessages(u32 count) {
     PlayerManager* players;
     u32 j0;
     int i;
-    PlayerView* p;
+    PlayerView* player;
     u32 j;
     u32 bit;
     msg = networkLink->receive(&from, &size);
@@ -239,12 +239,12 @@ void NetworkGame::receiveMessages(u32 count) {
     for (i = 0; i < 4; i++) {
         bit = 1 << i;
         if (remotePlayerMask & bit) {
-            p = players->players[i];
+            player = players->players[i];
             for (j = j0; j < count; j++) {
-                networkPlayerUpdate(p, count - j);
+                networkPlayerUpdate(player, count - j);
             }
             if ((racePlayerMask & bit) && !(lastPlayerMask & bit)) {
-                networkPlayerPark(p);
+                networkPlayerPark(player);
             }
         }
     }
@@ -296,11 +296,11 @@ void NetworkGame::sendStates(u32 frames) {
     } else {
         PlayerStateMessage msg;
         PlayerView* local = playerManagerGetLocalPlayer(players);
-        const VecFx32& v1 = getPlayerCarMatrix(local)->row2;
-        const VecFx32& v0 = getPlayerCarMatrix(local)->row1;
-        msg.state.directions.unk_00 = (v0.x & 0xffff) | ((v0.y & 0xffff) << 16);
-        msg.state.directions.unk_04 = (v0.z & 0xffff) | ((v1.x & 0xffff) << 16);
-        msg.state.directions.unk_08 = (v1.y & 0xffff) | ((v1.z & 0xffff) << 16);
+        const VecFx32& forward = getPlayerCarMatrix(local)->row2;
+        const VecFx32& up = getPlayerCarMatrix(local)->row1;
+        msg.state.directions.unk_00 = (up.x & 0xffff) | ((up.y & 0xffff) << 16);
+        msg.state.directions.unk_04 = (up.z & 0xffff) | ((forward.x & 0xffff) << 16);
+        msg.state.directions.unk_08 = (forward.y & 0xffff) | ((forward.z & 0xffff) << 16);
         const VecFx32& pos = getPlayerCarMatrix(local)->position;
         msg.state.posX = pos.x;
         msg.state.posY = pos.y;
@@ -313,9 +313,9 @@ void NetworkGame::sendStates(u32 frames) {
         if (paused) {
             msg.state.flags |= 0x40000;
         }
-        u32 s = local->finishTime >> 5;
-        msg.state.flags |= (s & 0x10000) << 1;
-        msg.state.finishTimeLow = s;
+        u32 packedTime = local->finishTime >> 5;
+        msg.state.flags |= (packedTime & 0x10000) << 1;
+        msg.state.finishTimeLow = packedTime;
         s32 wheelStep = local->car->wheelStep;
         if (wheelStep > 0x3ff) {
             wheelStep = 0x3ff;
@@ -356,8 +356,8 @@ void NetworkGame::sendStates(u32 frames) {
 void NetworkGame::storePlayerState(u32 playerIndex, PlayerView* player) {
     BOOL clear;
     BOOL first;
-    const VecFx32* v1;
-    const VecFx32* v0;
+    const VecFx32* forward;
+    const VecFx32* up;
     u32 bit;
     bit = 1 << playerIndex;
     clear = !(racePlayerMask & bit);
@@ -365,11 +365,11 @@ void NetworkGame::storePlayerState(u32 playerIndex, PlayerView* player) {
     if (!first && !clear) {
         return;
     }
-    v1 = &getPlayerCarMatrix(player)->row2;
-    v0 = &getPlayerCarMatrix(player)->row1;
-    playerStates[playerIndex].directions.unk_00 = (v0->x & 0xffff) | ((v0->y & 0xffff) << 16);
-    playerStates[playerIndex].directions.unk_04 = (v0->z & 0xffff) | ((v1->x & 0xffff) << 16);
-    playerStates[playerIndex].directions.unk_08 = (v1->y & 0xffff) | ((v1->z & 0xffff) << 16);
+    forward = &getPlayerCarMatrix(player)->row2;
+    up = &getPlayerCarMatrix(player)->row1;
+    playerStates[playerIndex].directions.unk_00 = (up->x & 0xffff) | ((up->y & 0xffff) << 16);
+    playerStates[playerIndex].directions.unk_04 = (up->z & 0xffff) | ((forward->x & 0xffff) << 16);
+    playerStates[playerIndex].directions.unk_08 = (forward->y & 0xffff) | ((forward->z & 0xffff) << 16);
     const VecFx32& pos = getPlayerCarMatrix(player)->position;
     playerStates[playerIndex].posX = pos.x;
     playerStates[playerIndex].posY = pos.y;
@@ -515,29 +515,29 @@ void NetworkGame::setupRace(BOOL isHost) {
 void NetworkGame::setupPlayerCars() {
     RaceSetup* raceSetup_ = raceSetup;
     if (raceSetup_->difficulty == 6) {
-        TrackInfo r;
+        TrackInfo info;
         if (localPlayer == 0 || inNetworkGame == 0) {
-            savedTracks->getInfo(tracks[trackIndex], &r);
+            savedTracks->getInfo(tracks[trackIndex], &info);
         } else {
-            savedTracks->parseInfo(networkGame->trackData, &r);
+            savedTracks->parseInfo(networkGame->trackData, &info);
         }
-        raceSetup_->environment = r.environment;
-        raceSetup_->timeOfDay = r.timeOfDay;
+        raceSetup_->environment = info.environment;
+        raceSetup_->timeOfDay = info.timeOfDay;
     } else {
-        s32 v = raceSetup_->timeOfDay;
-        if (v >= 3) {
-            v = 0;
+        s32 timeOfDay = raceSetup_->timeOfDay;
+        if (timeOfDay >= 3) {
+            timeOfDay = 0;
         }
-        raceSetup_->timeOfDay = v;
+        raceSetup_->timeOfDay = timeOfDay;
     }
     for (u32 i = 0; i < raceSetup_->playersSize; i++) {
-        u32 v = i;
+        u32 carModel = i;
         if (inNetworkGame) {
             EnvironmentByteShifts sh = s_shifts;
             u32* shifts = sh.v;
-            v = (playerCars[i] >> shifts[raceSetup_->environment]) & 0xff;
+            carModel = (playerCars[i] >> shifts[raceSetup_->environment]) & 0xff;
         }
-        raceSetupSetPlayerCar(raceSetup_, i, raceSetup_->environment, v);
+        raceSetupSetPlayerCar(raceSetup_, i, raceSetup_->environment, carModel);
     }
 }
 

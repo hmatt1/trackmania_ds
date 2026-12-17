@@ -68,10 +68,10 @@ void loadFonts(UiFactory* self, const ScriptName& path, const Unk_H& paletteName
         LuaRef glyphs = font.get(glyphsKey);
         u8 n = 0;
         for (LuaRef key = glyphs.first(); key.type != 0; key = glyphs.next(key)) {
-            LuaRef g = glyphs.get(key);
-            u8 c = *g.getString(0);
-            widths[c] = g.getNumber(1) >> FX32_SHIFT;
-            cells[c] = n++;
+            LuaRef glyph = glyphs.get(key);
+            u8 ch = *glyph.getString(0);
+            widths[ch] = glyph.getNumber(1) >> FX32_SHIFT;
+            cells[ch] = n++;
         }
         self->fonts[i] = new Font(res, paletteName, height, space, upper, widths, cells);
     }
@@ -112,17 +112,17 @@ TextNode* makeText(UiFactory* self, const char* text, fx32 x, fx32 y, int font, 
 
 // EVIDENCE: a node of one sprite (resource, cell). Was func_02090f14.
 MenuNode* makeSpriteNode(UiFactory* self, const Unk_H& res, int cell, const Unk_Vec2& pos) {
-    NodeSprite g;
-    g.offset = Unk_Vec2(0, 0);
-    g.depth = 0;
-    g.idleCell = cell;
-    g.selectedCell = cell;
-    g.pressedCell = cell;
-    g.disabledCell = cell;
-    g.animated = 0;
-    g.cellsName = res;
+    NodeSprite sprite;
+    sprite.offset = Unk_Vec2(0, 0);
+    sprite.depth = 0;
+    sprite.idleCell = cell;
+    sprite.selectedCell = cell;
+    sprite.pressedCell = cell;
+    sprite.disabledCell = cell;
+    sprite.animated = 0;
+    sprite.cellsName = res;
     MenuNode* n = new MenuNode(pos.x, pos.y, 0, 0, -1);
-    n->addSprite(g);
+    n->addSprite(sprite);
     n->unk_50 = 0;
     n->unk_51 = 0;
     return n;
@@ -139,16 +139,16 @@ MenuNode* makeEntryNode(UiFactory* self, u32 kind, const Unk_Vec2& pos) {
     n->unk_50 = 0;
     n->unk_51 = 0;
     if (kind != 0) {
-        NodeSprite g;
-        g.offset = Unk_Vec2(0, 0);
-        g.depth = spriteEntry->depth;
-        g.idleCell = spriteEntry->idleCell;
-        g.selectedCell = spriteEntry->selectedCell;
-        g.pressedCell = spriteEntry->pressedCell;
-        g.disabledCell = spriteEntry->disabledCell;
-        g.animated = spriteEntry->animated;
-        g.cellsName = spriteEntry->cellsName;
-        n->addSprite(g);
+        NodeSprite sprite;
+        sprite.offset = Unk_Vec2(0, 0);
+        sprite.depth = spriteEntry->depth;
+        sprite.idleCell = spriteEntry->idleCell;
+        sprite.selectedCell = spriteEntry->selectedCell;
+        sprite.pressedCell = spriteEntry->pressedCell;
+        sprite.disabledCell = spriteEntry->disabledCell;
+        sprite.animated = spriteEntry->animated;
+        sprite.cellsName = spriteEntry->cellsName;
+        n->addSprite(sprite);
     }
     return n;
 }

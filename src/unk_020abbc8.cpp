@@ -166,12 +166,12 @@ void Chase2Camera::update(const CameraTarget* target, const VecFx32* vel, int fl
         forwardDir = ROW(target->unk_00).dot(forwardDir) < 0 ? -ROW(target->unk_00) : ROW(target->unk_00);
     }
     fx32 mag = VEC_Mag(vel);
-    fx32 d = distance + FX_MUL(mag, 0x19au);
+    fx32 wantedDistance = distance + FX_MUL(mag, 0x19au);
     fx32 max = FX_MulInline(distance, distanceMultiplier);
-    if (d > max) {
-        d = max;
+    if (wantedDistance > max) {
+        wantedDistance = max;
     }
-    currentDistance += FX_MulInline(d - currentDistance, 0x100);
+    currentDistance += FX_MulInline(wantedDistance - currentDistance, 0x100);
     fx32 fwd = ((const V*)vel)->dot(ROW(target->forward));
     if (reversing && fwd > 0x266) {
         reversing = 0;
@@ -198,14 +198,14 @@ void Chase2Camera::update(const CameraTarget* target, const VecFx32* vel, int fl
         MtxFx43 rot;
         fx32 ang = reverseSwing;
         MTX_RotAxis43(&rot, &V(0, FX32_ONE, 0), FX_SinIdx(Unk_radToIdx(ang)), FX_CosIdx(Unk_radToIdx(ang)));
-        V a = forwardDir * -currentDistance;
-        MTX_MultVec33(&a, (MtxFx33*)&rot, &a);
-        fx32 ay = a.y;
+        V behind = forwardDir * -currentDistance;
+        MTX_MultVec33(&behind, (MtxFx33*)&rot, &behind);
+        fx32 ay = behind.y;
         ay += height;
-        V pos = ROW(target->position) + V(a.x, ay, a.z);
-        V b = forwardDir * lookAtOffset;
-        MTX_MultVec33(&b, (MtxFx33*)&rot, &b);
-        V look = pos + b;
+        V pos = ROW(target->position) + V(behind.x, ay, behind.z);
+        V ahead = forwardDir * lookAtOffset;
+        MTX_MultVec33(&ahead, (MtxFx33*)&rot, &ahead);
+        V look = pos + ahead;
         if (look.y < 0x59a) {
             look.y = 0x59a;
         }

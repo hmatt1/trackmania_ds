@@ -59,8 +59,8 @@ PaletteMaterial::~PaletteMaterial() {}
 void PaletteMaterial::applyMaterial(NNSG3dRS_* rs) { rs->pMatAnmResult->prmTexPltt = paletteVram >> 1; }
 
 void PaletteMaterial::drawShape(u32 idx, const void* shp, NNSG3dRS_* rs) {
-    const ResShpView* s = (const ResShpView*)shp;
-    NNS_G3dGeSendDL((const u8*)s + s->ofsDL, s->sizeDL);
+    const ResShpView* shape = (const ResShpView*)shp;
+    NNS_G3dGeSendDL((const u8*)shape + shape->ofsDL, shape->sizeDL);
     rs->flag |= 0x40;
 }
 

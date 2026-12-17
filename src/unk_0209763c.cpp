@@ -60,12 +60,12 @@ void SaveScreen::enter(int prevState) {
     savedMainOnBottom = graphicsManager->isMainOnBottom();
     cardBackup->setBusy(1);
     SaveTables* tables = saveTables;
-    RefPtr<Layer> a = application->getLayer(0);
-    RefPtr<Layer> b = application->getLayer(1);
-    savedLayerFlag = a->unk_2C;
-    a->unk_2C = 0;
-    if (b) {
-        b->unk_2C = 0;
+    RefPtr<Layer> layer0 = application->getLayer(0);
+    RefPtr<Layer> layer1 = application->getLayer(1);
+    savedLayerFlag = layer0->unk_2C;
+    layer0->unk_2C = 0;
+    if (layer1) {
+        layer1->unk_2C = 0;
     }
     layer = new Layer(NameId<LayerNames>("savescreen"), 0, 0x80);
     if (job == 1 && !tables->needsSavingMessage()) {
@@ -221,21 +221,21 @@ void SaveScreen::leave(int nextState_) {
     menu = 0;
     layer = 0;
     graphicsManager->setMainOnBottom(savedMainOnBottom);
-    RefPtr<Layer> a = application->getLayer(0);
-    RefPtr<Layer> b = application->getLayer(1);
-    a->unk_2C = savedLayerFlag;
-    if (b) {
-        b->unk_2C = savedLayerFlag;
+    RefPtr<Layer> layer0 = application->getLayer(0);
+    RefPtr<Layer> layer1 = application->getLayer(1);
+    layer0->unk_2C = savedLayerFlag;
+    if (layer1) {
+        layer1->unk_2C = savedLayerFlag;
     }
 }
 
 // EVIDENCE: saveScreenStart: sets SaveScreen's nextState, job and nextMode, and goes to 0x55 when now. Was
 //   func_0209763c.
 extern "C" void saveScreenStart(s32 next, s32 job, BOOL now, s32 how) {
-    SaveScreen* p = (SaveScreen*)stateMachine->getState(0x55);
-    p->nextState = next;
-    p->job = job;
-    p->nextMode = how;
+    SaveScreen* screen = (SaveScreen*)stateMachine->getState(0x55);
+    screen->nextState = next;
+    screen->job = job;
+    screen->nextMode = how;
     if (now) {
         stateMachine->setNextState(0x55);
     }

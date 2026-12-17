@@ -94,19 +94,19 @@ LampMaterial::~LampMaterial() {}
 #include <nitro/code32.h>
 
 void LampMaterial::applyMaterial(NNSG3dRS_* rs) {
-    MatAnmResultView* m = rs->pMatAnmResult;
-    s8 a = drawingShader->lampAlpha[lampKind];
-    m->prmPolygonAttr &= 0xc0e0ffff;
-    m->prmPolygonAttr |= ((49 - lampKind) << 24) & 0x3f000000;
-    m->prmPolygonAttr |= (a << 16) & 0x1f0000;
-    m->prmMatColor0 = matColor;
-    m->prmMatColor1 = matColor;
+    MatAnmResultView* matResult = rs->pMatAnmResult;
+    s8 alpha = drawingShader->lampAlpha[lampKind];
+    matResult->prmPolygonAttr &= 0xc0e0ffff;
+    matResult->prmPolygonAttr |= ((49 - lampKind) << 24) & 0x3f000000;
+    matResult->prmPolygonAttr |= (alpha << 16) & 0x1f0000;
+    matResult->prmMatColor0 = matColor;
+    matResult->prmMatColor1 = matColor;
 }
 
 void LampMaterial::drawShape(u32 idx, const void* shp, NNSG3dRS_* rs) {
     if (drawingShader->lampAlpha[lampKind] != 0) {
-        const ResShpView* s = (const ResShpView*)shp;
-        NNS_G3dGeSendDL((const u8*)s + s->ofsDL, s->sizeDL);
+        const ResShpView* shape = (const ResShpView*)shp;
+        NNS_G3dGeSendDL((const u8*)shape + shape->ofsDL, shape->sizeDL);
     }
 }
 

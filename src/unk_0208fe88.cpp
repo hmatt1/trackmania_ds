@@ -167,12 +167,12 @@ s32 Menu::update() {
 //   (MoveBackVisitor). Was func_02090190.
 void Menu::slideIn(int time) {
     {
-        MoveBackVisitor v(-0xfffff, 0, time);
-        root->visit(0x10000000, &v);
+        MoveBackVisitor visitor(-0xfffff, 0, time);
+        root->visit(0x10000000, &visitor);
     }
     {
-        MoveBackVisitor v(0x100000, 0, time);
-        root->visit(0x20000000, &v);
+        MoveBackVisitor visitor(0x100000, 0, time);
+        root->visit(0x20000000, &visitor);
     }
 }
 
@@ -180,12 +180,12 @@ void Menu::slideIn(int time) {
 void Menu::slideOut(int time) {
     root->finishMoves();
     {
-        MoveByVisitor v(-0xfffff, 0, time);
-        root->visit(0x10000000, &v);
+        MoveByVisitor visitor(-0xfffff, 0, time);
+        root->visit(0x10000000, &visitor);
     }
     {
-        MoveByVisitor v(0x100000, 0, time);
-        root->visit(0x20000000, &v);
+        MoveByVisitor visitor(0x100000, 0, time);
+        root->visit(0x20000000, &visitor);
     }
 }
 
@@ -193,12 +193,12 @@ void Menu::slideOut(int time) {
 void Menu::moveOut() {
     root->finishMoves();
     {
-        MoveByVisitor v(0x100000, 0, 0);
-        root->visit(0x10000000, &v);
+        MoveByVisitor visitor(0x100000, 0, 0);
+        root->visit(0x10000000, &visitor);
     }
     {
-        MoveByVisitor v(-0xfffff, 0, 0);
-        root->visit(0x20000000, &v);
+        MoveByVisitor visitor(-0xfffff, 0, 0);
+        root->visit(0x20000000, &visitor);
     }
 }
 

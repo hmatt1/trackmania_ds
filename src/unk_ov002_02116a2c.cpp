@@ -773,15 +773,15 @@ void carAudioUpdateRpm(Self* self, PlayerView* player, BOOL own, Car* car) {
         car->gear = player->car->gear;
         return;
     }
-    fx32 s = car->sounds.smoothedSpeed + FX_Mul(player->speed - car->sounds.smoothedSpeed, 41);
-    car->sounds.smoothedSpeed = s;
-    if (s < 0x19a) {
+    fx32 smoothed = car->sounds.smoothedSpeed + FX_Mul(player->speed - car->sounds.smoothedSpeed, 41);
+    car->sounds.smoothedSpeed = smoothed;
+    if (smoothed < 0x19a) {
         car->gear = 0;
         car->rpm = 7000;
     } else {
         car->gear = 6;
         for (int i = 0; i < 6; i++) {
-            if (s < self->gearSpeed[i]) {
+            if (smoothed < self->gearSpeed[i]) {
                 car->gear = i + 1;
                 break;
             }
@@ -790,8 +790,8 @@ void carAudioUpdateRpm(Self* self, PlayerView* player, BOOL own, Car* car) {
         // REVISIT: unsigned indexes (the ROM does not fold the -1 and -2 into the offset).
         fx32 hi = self->gearSpeed[(u32)(gear - 1)];
         fx32 lo = gear == 1 ? 0 : self->gearSpeed[(u32)(gear - 2)];
-        fx32 t = hi - lo == 0 ? 0 : FX_Div(s - lo, hi - lo);
-        s32 target = (FX_Mul(t, 2000 << FX32_SHIFT) + (7000 << FX32_SHIFT)) >> FX32_SHIFT;
+        fx32 fraction = hi - lo == 0 ? 0 : FX_Div(smoothed - lo, hi - lo);
+        s32 target = (FX_Mul(fraction, 2000 << FX32_SHIFT) + (7000 << FX32_SHIFT)) >> FX32_SHIFT;
         fx32 k = 0x800;
         if (car->gear > 1 && target <= car->rpm) {
             k = 0x333;
@@ -928,9 +928,9 @@ void carAudioUpdateCar(Self* self, u32 carIndex) {
                 if (car->sounds.v[k].vol >= self->volume) {
                     sounds->setVolume(car->sounds.v[k].h[j], self->volume);
                 }
-                FxVec3 q(car->position.x + car->sounds.v[k].pos.x, car->position.y + car->sounds.v[k].pos.y,
+                FxVec3 position(car->position.x + car->sounds.v[k].pos.x, car->position.y + car->sounds.v[k].pos.y,
                                    car->position.z + car->sounds.v[k].pos.z);
-                sounds->setPosition(car->sounds.v[k].h[j], &q);
+                sounds->setPosition(car->sounds.v[k].h[j], &position);
             }
         }
     }
@@ -979,14 +979,14 @@ void carAudioPlay(Self* self, const VecFx32* pos, Voice* voice, u8 loop) {
 //   collision point less the car's position, times 5 (LocalPlayer::update). Was carAudioPlayCollision.
 void carAudioPlayCollision(Self* self, s32 collisionVoiceIndex, const VecFx32* offset, fx32 speed, fx32 dot) {
     WorldSoundsBase* snd = worldSounds;
-    fx32 d;
+    fx32 absDot;
     fx32 k;
     if (snd->isValid(self->collisionVoices[collisionVoiceIndex].h[0])) {
         return;
     }
-    d = dot < 0 ? -dot : dot;
+    absDot = dot < 0 ? -dot : dot;
     k = FX_Mul(speed, 51);
-    s32 vol = (FX_Mul(d, 0x3f8000) >> FX32_SHIFT) * (FX_Mul(k, 0x3f8000) >> FX32_SHIFT) / 127;
+    s32 vol = (FX_Mul(absDot, 0x3f8000) >> FX32_SHIFT) * (FX_Mul(k, 0x3f8000) >> FX32_SHIFT) / 127;
     if (vol < 32) {
         vol = 32;
     } else if (vol > 254) {
@@ -1099,12 +1099,12 @@ void carAudioUpdateDoppler(Self* self, Car* car) {
     PlayerView* player = players->players[car->playerIndex];
     fx32 rel = player->speed - base;
     const VecFx32& pos = POS(*getPlayerCarMatrix(player));
-    FxVec3 d(self->listener.x - pos.x, self->listener.y - pos.y, self->listener.z - pos.z);
-    d.normalize();
-    FxVec3 dir(d);
+    FxVec3 toListener(self->listener.x - pos.x, self->listener.y - pos.y, self->listener.z - pos.z);
+    toListener.normalize();
+    FxVec3 dir(toListener);
     const FxVec3& fwd = *(const FxVec3*)getPlayerCarMatrix(player)->m[2];
-    fx32 v = FX_Mul(rel, fwd.dot(dir));
-    fx32 den = 0x157000 - v;
-    fx32 q = den == 0 ? 0 : FX_Div(0x157000, den);
-    car->dopplerPitch = (q - FX32_ONE) >> 2;
+    fx32 approach = FX_Mul(rel, fwd.dot(dir));
+    fx32 den = 0x157000 - approach;
+    fx32 ratio = den == 0 ? 0 : FX_Div(0x157000, den);
+    car->dopplerPitch = (ratio - FX32_ONE) >> 2;
 }

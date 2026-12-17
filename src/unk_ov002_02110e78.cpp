@@ -121,9 +121,9 @@ void GhostPlayer::load() {
         recording.ptr->loadFile(path);
         recording.ptr->begin(1, 0, 0);
     }
-    s32 a = 0;
-    s32 b = 0;
-    vehicleConfig->getWheels(vehicleName, &frontWheelPos, &rearWheelPos, &a, &b);
+    s32 frontRadius = 0;
+    s32 rearRadius = 0;
+    vehicleConfig->getWheels(vehicleName, &frontWheelPos, &rearWheelPos, &frontRadius, &rearRadius);
 }
 
 void GhostPlayer::setActive(u8 active_) {

@@ -167,7 +167,7 @@ BOOL OverwriteQueryScreen::onItemChosen(u32 itemIndex) {
 void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     s32 day;
     s32 month;
-    UiFactory* m;
+    UiFactory* uiFactory_;
     const char* mode;
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
     Unk_Ptr<MenuNode> title = makeFittedTextByName(uiSpriteTable, "CustomDataOverwriteTitle");
@@ -175,7 +175,7 @@ void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
     titleMenu_.ptr->addNode(toNodePtr(title.get()));
     makeBlockTexts(titleMenu_, itemMenu_);
     if (hasEntry != 0) {
-        m = uiFactory;
+        uiFactory_ = uiFactory;
         TextTable* textTable_ = textTable;
         s32 env = 3;
         char blocks[0x100];
@@ -184,7 +184,7 @@ void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
             TrackInfo info;
             savedTracks->getInfo(entry, &info);
             formatString(blocks, 0x100, "%s (%u %s)", info.trackName, info.pieceCount, textTableGetText(textTable_, textTableFindId(textTable_, "CustomDataBlocks")));
-            blocksText = makeText(m, blocks, overwriteQueryBlocksTextPos.x, overwriteQueryBlocksTextPos.y, 0, 2, 0, 0xfc000);
+            blocksText = makeText(uiFactory_, blocks, overwriteQueryBlocksTextPos.x, overwriteQueryBlocksTextPos.y, 0, 2, 0, 0xfc000);
             env = info.environment;
             day = info.day;
             month = info.month;
@@ -211,8 +211,8 @@ void OverwriteQueryScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> ite
         char envText[0x100];
         mode = textTableGetText(textTable_, textTableFindId(textTable_, modeName));
         formatString(envText, 0x100, "%s >> %s", textTableGetText(textTable_, textTableFindId(textTable_, envName)), mode);
-        dateText = makeText(m, date, overwriteQueryDateTextPos.x, overwriteQueryDateTextPos.y, 0, 2, 0, 0xfc000);
-        environmentText = makeText(m, envText, overwriteQueryEnvironmentTextPos.x, overwriteQueryEnvironmentTextPos.y, 0, 2, 0, 0xfc000);
+        dateText = makeText(uiFactory_, date, overwriteQueryDateTextPos.x, overwriteQueryDateTextPos.y, 0, 2, 0, 0xfc000);
+        environmentText = makeText(uiFactory_, envText, overwriteQueryEnvironmentTextPos.x, overwriteQueryEnvironmentTextPos.y, 0, 2, 0, 0xfc000);
         if (blocksText.ptr != 0) {
             titleMenu_.ptr->addNode(toNodePtr(blocksText.ptr));
         }
@@ -241,10 +241,10 @@ void OverwriteQueryScreen::setConfirmOverwrite(u8 confirmOverwrite_) {
 }
 
 void OverwriteQueryScreen::setEntry(s32 entryKind_, s32 entry_) {
-    OverwriteQueryScreen* p = (OverwriteQueryScreen*)stateMachine->getState(0x77);
-    p->entryKind = entryKind_;
-    p->entry = entry_;
-    p->hasEntry = 1;
+    OverwriteQueryScreen* screen = (OverwriteQueryScreen*)stateMachine->getState(0x77);
+    screen->entryKind = entryKind_;
+    screen->entry = entry_;
+    screen->hasEntry = 1;
 }
 
 void OverwriteQueryScreen::makeBlockTexts(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {

@@ -177,15 +177,15 @@ struct TriggerSlotList {
 
     // REVISIT: through a local pointer, as the file system's lists.
     TriggerSlotList() {
-        TriggerSlotList* l = this;
-        l->capacity = 0;
-        l->count = 0;
-        l->head = 0;
-        l->tail = 0;
-        l->freeSlot = 0;
-        l->slots.entries = 0;
-        l->slots.prev = 0;
-        l->slots.next = 0;
+        TriggerSlotList* list = this;
+        list->capacity = 0;
+        list->count = 0;
+        list->head = 0;
+        list->tail = 0;
+        list->freeSlot = 0;
+        list->slots.entries = 0;
+        list->slots.prev = 0;
+        list->slots.next = 0;
     }
     // Room for capacity_ entries, all free.
     void func_reset(u32 capacity_) {
@@ -413,9 +413,9 @@ template Unk_ov002_0212e518_P* TriggerListIter::get();
 //   Was func_ov002_0211015c.
 extern "C" TriggerView* triggerListFind(TriggerList* self, const char* name) {
     for (TriggerListIter it = self->triggers.begin(); it.index != self->triggers.end().index; it.advance(0)) {
-        TriggerView* e = *it.get();
-        if (strcmp(e->name.c_str(), name) == 0) {
-            return e;
+        TriggerView* trigger = *it.get();
+        if (strcmp(trigger->name.c_str(), name) == 0) {
+            return trigger;
         }
     }
     return 0;
@@ -497,10 +497,10 @@ extern "C" void triggerListReset(TriggerList* self) {
     }
     TriggerListIter it = self->triggers.begin();
     while (it.index != self->triggers.end().index) {
-        TriggerView* e = *it.get();
-        if (e->unk_7E_1) {
+        TriggerView* trigger = *it.get();
+        if (trigger->unk_7E_1) {
             it = self->triggers.erase(it.index);
-            delete e;
+            delete trigger;
         } else {
             it.next(0);
         }
@@ -514,9 +514,9 @@ template TriggerListIter::TriggerListIterT(s16 i, TriggerListSlots* a);
 extern "C" void triggerListClear(TriggerList* self) {
     TriggerListIter it = self->triggers.begin();
     while (it.index != self->triggers.end().index) {
-        TriggerView* e = *it.get();
+        TriggerView* trigger = *it.get();
         it = self->triggers.erase(it.index);
-        delete e;
+        delete trigger;
     }
 }
 
@@ -561,10 +561,10 @@ void TriggerList::moveGroup(const MtxFx43* transform, BOOL sort_) {
     s32 n = 0;
     for (TriggerListIter it = triggers.begin(); it.index != triggers.end().index; it.next(0), n++) {
         if (n >= groupStart) {
-            MtxFx43 t;
-            MI_CpuCopyFast(&(*it.get())->savedMatrix, &t, sizeof(MtxFx43));
-            MTX_Concat43(&t, transform, &t);
-            MI_CpuCopyFast(&t, &(*it.get())->savedMatrix, sizeof(MtxFx43));
+            MtxFx43 matrix;
+            MI_CpuCopyFast(&(*it.get())->savedMatrix, &matrix, sizeof(MtxFx43));
+            MTX_Concat43(&matrix, transform, &matrix);
+            MI_CpuCopyFast(&matrix, &(*it.get())->savedMatrix, sizeof(MtxFx43));
             (*it.get())->reset();
         }
     }

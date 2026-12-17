@@ -45,7 +45,7 @@ struct TrackEditor {
     void toggleTestDrive();
     void syncRaceTrack();
     void quit();
-    void openLoadScreen(int arg);
+    void openLoadScreen(int unused);
     void fadeToState(s32 next_, BOOL hideTop_, BOOL hideBottom_);
     void setZoom(fx32 zoom_, int withZoomLimit);
     void setEditMode(int mode);
@@ -1242,17 +1242,17 @@ extern "C" void editorUiUpdateMeter(EditorUi* self) {
     snprintf(buf, 4, "%d", cnt);
     self->pieceCountText->setText(buf);
     fx32 ratio = FX_Div((fx32)((double)(cnt << 12) + 0.5), FX32_CONST(126));
-    fx32 v = FX_MulInline(ratio, FX32_CONST(10));
-    if (v < 0) {
-        v = 0;
-    } else if (v >= FX32_CONST(10)) {
-        v = FX32_CONST(10);
+    fx32 level = FX_MulInline(ratio, FX32_CONST(10));
+    if (level < 0) {
+        level = 0;
+    } else if (level >= FX32_CONST(10)) {
+        level = FX32_CONST(10);
     }
-    s32 bar = v >> 12;
+    s32 bar = level >> 12;
     self->meterLevel = editorGridCostLevel(editorGrid_);
-    s32 m1 = editorGridEnvCostLevel(editorGrid_);
-    if (m1 > self->meterLevel) {
-        self->meterLevel = m1;
+    s32 envLevel = editorGridEnvCostLevel(editorGrid_);
+    if (envLevel > self->meterLevel) {
+        self->meterLevel = envLevel;
     }
     if (bar > self->meterLevel) {
         self->meterLevel = bar;
@@ -1268,12 +1268,12 @@ extern "C" void editorUiOnPiecePlaced(EditorUi* self, TrackPiece* piece) {
     }
     bool found = false;
     for (int i = 0; i < self->folders.size(); i++) {
-        EditorFolder* f = (EditorFolder*)self->folders[i];
+        EditorFolder* folder = (EditorFolder*)self->folders[i];
         for (int j = 0; j < 10; j++) {
             // REVISIT: see editorUiOnPieceRemoved.
-            s32 id = f->pieceIds[j];
+            s32 id = folder->pieceIds[j];
             if (id == piece->id) {
-                f->stock[j]--;
+                folder->stock[j]--;
                 found = true;
                 break;
             }
@@ -1503,9 +1503,9 @@ extern "C" void editorUiOpenFolder(EditorUi* self, const NameId<GeneralNames>& n
     editorUiShowFolder(self, self->currentFolder, 0);
     EditorFolder* found = 0;
     for (int i = 0; i < self->folders.size(); i++) {
-        EditorFolder* f = (EditorFolder*)self->folders[i];
-        if (f->name == name) {
-            found = f;
+        EditorFolder* folder = (EditorFolder*)self->folders[i];
+        if (folder->name == name) {
+            found = folder;
             break;
         }
     }
@@ -1555,28 +1555,28 @@ extern "C" void editorUiShowHelp(EditorUi* self, int help, int force) {
     case 21: {
         self->helpTitle->setTextByName("HelpCameraTitle");
         editorUiSetHelpIcon(self, -1, 18, &title);
-        Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        editorUiSetHelpIcon(self, 0, (u8)helpIconCells[self->controlScheme][0], &a);
+        Unk_Vec2 icon0Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
+        editorUiSetHelpIcon(self, 0, (u8)helpIconCells[self->controlScheme][0], &icon0Pos);
         self->helpLines[0]->wrapWidth = FX32_CONST(160);
         self->helpLines[0]->setTextByName("HelpCamera1");
         self->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
         self->helpLines[0]->setVisible(1);
-        Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(self, 1, (u8)helpIconCells[self->controlScheme][1], &b);
-        Unk_Vec2 c(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(93));
-        editorUiSetHelpIcon(self, 2, 9, &c);
-        Unk_Vec2 d(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(self, 3, 2, &d);
+        Unk_Vec2 icon1Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
+        editorUiSetHelpIcon(self, 1, (u8)helpIconCells[self->controlScheme][1], &icon1Pos);
+        Unk_Vec2 icon2Pos(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(93));
+        editorUiSetHelpIcon(self, 2, 9, &icon2Pos);
+        Unk_Vec2 icon3Pos(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(86));
+        editorUiSetHelpIcon(self, 3, 2, &icon3Pos);
         self->helpLines[1]->wrapWidth = FX32_CONST(130);
         self->helpLines[1]->setTextByName("HelpCamera2");
         self->helpLines[1]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(100));
         self->helpLines[1]->setVisible(1);
-        Unk_Vec2 e(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(self, 4, (u8)helpIconCells[self->controlScheme][1], &e);
-        Unk_Vec2 f(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
-        editorUiSetHelpIcon(self, 5, 9, &f);
-        Unk_Vec2 g(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(self, 6, (u8)helpIconCells[self->controlScheme][3], &g);
+        Unk_Vec2 icon4Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
+        editorUiSetHelpIcon(self, 4, (u8)helpIconCells[self->controlScheme][1], &icon4Pos);
+        Unk_Vec2 icon5Pos(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
+        editorUiSetHelpIcon(self, 5, 9, &icon5Pos);
+        Unk_Vec2 icon6Pos(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
+        editorUiSetHelpIcon(self, 6, (u8)helpIconCells[self->controlScheme][3], &icon6Pos);
         self->helpLines[2]->wrapWidth = FX32_CONST(130);
         self->helpLines[2]->setTextByName("HelpCamera3");
         self->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
@@ -1594,24 +1594,24 @@ extern "C" void editorUiShowHelp(EditorUi* self, int help, int force) {
     case 22: {
         self->helpTitle->setTextByName("HelpBlockPlacingTitle");
         editorUiSetHelpIcon(self, -1, 23, &title);
-        Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        editorUiSetHelpIcon(self, 0, (u8)helpIconCells[self->controlScheme][0], &a);
+        Unk_Vec2 icon0Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
+        editorUiSetHelpIcon(self, 0, (u8)helpIconCells[self->controlScheme][0], &icon0Pos);
         self->helpLines[0]->wrapWidth = FX32_CONST(130);
         self->helpLines[0]->setTextByName("HelpBlockPlacing1");
         self->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
         self->helpLines[0]->setVisible(1);
-        Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(self, 1, 2, &b);
+        Unk_Vec2 icon1Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
+        editorUiSetHelpIcon(self, 1, 2, &icon1Pos);
         self->helpLines[1]->wrapWidth = FX32_CONST(130);
         self->helpLines[1]->setTextByName("HelpBlockPlacing2");
         self->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
         self->helpLines[1]->setVisible(1);
-        Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(self, 4, (u8)helpIconCells[self->controlScheme][1], &c);
-        Unk_Vec2 d(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
-        editorUiSetHelpIcon(self, 5, 9, &d);
-        Unk_Vec2 e(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(self, 6, (u8)helpIconCells[self->controlScheme][0], &e);
+        Unk_Vec2 icon4Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
+        editorUiSetHelpIcon(self, 4, (u8)helpIconCells[self->controlScheme][1], &icon4Pos);
+        Unk_Vec2 icon5Pos(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
+        editorUiSetHelpIcon(self, 5, 9, &icon5Pos);
+        Unk_Vec2 icon6Pos(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
+        editorUiSetHelpIcon(self, 6, (u8)helpIconCells[self->controlScheme][0], &icon6Pos);
         self->helpLines[2]->wrapWidth = FX32_CONST(130);
         self->helpLines[2]->setTextByName("HelpBlockPlacing3");
         self->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
@@ -1621,24 +1621,24 @@ extern "C" void editorUiShowHelp(EditorUi* self, int help, int force) {
     case 23: {
         self->helpTitle->setTextByName("HelpPlacingVehicleTitle");
         editorUiSetHelpIcon(self, -1, 19, &title);
-        Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        editorUiSetHelpIcon(self, 0, (u8)helpIconCells[self->controlScheme][0], &a);
+        Unk_Vec2 icon0Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
+        editorUiSetHelpIcon(self, 0, (u8)helpIconCells[self->controlScheme][0], &icon0Pos);
         self->helpLines[0]->wrapWidth = FX32_CONST(130);
         self->helpLines[0]->setTextByName("HelpPlacingVehicle1");
         self->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
         self->helpLines[0]->setVisible(1);
-        Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(self, 1, 2, &b);
+        Unk_Vec2 icon1Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
+        editorUiSetHelpIcon(self, 1, 2, &icon1Pos);
         self->helpLines[1]->wrapWidth = FX32_CONST(130);
         self->helpLines[1]->setTextByName("HelpPlacingVehicle2");
         self->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
         self->helpLines[1]->setVisible(1);
-        Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(self, 4, (u8)helpIconCells[self->controlScheme][1], &c);
-        Unk_Vec2 d(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
-        editorUiSetHelpIcon(self, 5, 9, &d);
-        Unk_Vec2 e(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(self, 6, (u8)helpIconCells[self->controlScheme][0], &e);
+        Unk_Vec2 icon4Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
+        editorUiSetHelpIcon(self, 4, (u8)helpIconCells[self->controlScheme][1], &icon4Pos);
+        Unk_Vec2 icon5Pos(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
+        editorUiSetHelpIcon(self, 5, 9, &icon5Pos);
+        Unk_Vec2 icon6Pos(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
+        editorUiSetHelpIcon(self, 6, (u8)helpIconCells[self->controlScheme][0], &icon6Pos);
         self->helpLines[2]->wrapWidth = FX32_CONST(130);
         self->helpLines[2]->setTextByName("HelpPlacingVehicle3");
         self->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
@@ -1668,20 +1668,20 @@ extern "C" void editorUiShowHelp(EditorUi* self, int help, int force) {
     case 6: {
         self->helpTitle->setTextByName("HelpBlockTitle");
         editorUiSetHelpIcon(self, -1, 22, &title);
-        Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        editorUiSetHelpIcon(self, 0, 5, &a);
+        Unk_Vec2 icon0Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
+        editorUiSetHelpIcon(self, 0, 5, &icon0Pos);
         self->helpLines[0]->wrapWidth = FX32_CONST(160);
         self->helpLines[0]->setTextByName("HelpBlock1");
         self->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
         self->helpLines[0]->setVisible(1);
-        Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(self, 1, 6, &b);
+        Unk_Vec2 icon1Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
+        editorUiSetHelpIcon(self, 1, 6, &icon1Pos);
         self->helpLines[1]->wrapWidth = FX32_CONST(130);
         self->helpLines[1]->setTextByName("HelpBlock2");
         self->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
         self->helpLines[1]->setVisible(1);
-        Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(self, 4, 7, &c);
+        Unk_Vec2 icon4Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
+        editorUiSetHelpIcon(self, 4, 7, &icon4Pos);
         self->helpLines[2]->wrapWidth = FX32_CONST(130);
         self->helpLines[2]->setTextByName("HelpBlock3");
         self->helpLines[2]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(140));
@@ -1711,24 +1711,24 @@ extern "C" void editorUiShowHelp(EditorUi* self, int help, int force) {
     case 25: {
         self->helpTitle->setTextByName("HelpSelect2Title");
         editorUiSetHelpIcon(self, -1, 26, &title);
-        Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        editorUiSetHelpIcon(self, 0, 17, &a);
+        Unk_Vec2 icon0Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
+        editorUiSetHelpIcon(self, 0, 17, &icon0Pos);
         self->helpLines[0]->wrapWidth = FX32_CONST(130);
         self->helpLines[0]->setTextByName("HelpSelect2_1");
         self->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
         self->helpLines[0]->setVisible(1);
-        Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(self, 1, 14, &b);
-        Unk_Vec2 c(Unk_ov002_02101cd0_FX(52), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(self, 2, 32, &c);
+        Unk_Vec2 icon1Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
+        editorUiSetHelpIcon(self, 1, 14, &icon1Pos);
+        Unk_Vec2 icon2Pos(Unk_ov002_02101cd0_FX(52), Unk_ov002_02101cd0_FX(86));
+        editorUiSetHelpIcon(self, 2, 32, &icon2Pos);
         self->helpLines[1]->wrapWidth = FX32_CONST(130);
         self->helpLines[1]->setTextByName("HelpSelect2_2");
         self->helpLines[1]->setPos(FX32_CONST(95), Unk_ov002_02101cd0_FX(100));
         self->helpLines[1]->setVisible(1);
-        Unk_Vec2 d(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(self, 4, 16, &d);
-        Unk_Vec2 e(Unk_ov002_02101cd0_FX(52), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(self, 5, 15, &e);
+        Unk_Vec2 icon4Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
+        editorUiSetHelpIcon(self, 4, 16, &icon4Pos);
+        Unk_Vec2 icon5Pos(Unk_ov002_02101cd0_FX(52), Unk_ov002_02101cd0_FX(126));
+        editorUiSetHelpIcon(self, 5, 15, &icon5Pos);
         self->helpLines[2]->wrapWidth = FX32_CONST(130);
         self->helpLines[2]->setTextByName("HelpSelect2_3");
         self->helpLines[2]->setPos(FX32_CONST(95), Unk_ov002_02101cd0_FX(140));
@@ -1738,24 +1738,24 @@ extern "C" void editorUiShowHelp(EditorUi* self, int help, int force) {
     case 26: {
         self->helpTitle->setTextByName("HelpSelect3Title");
         editorUiSetHelpIcon(self, -1, 26, &title);
-        Unk_Vec2 a(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
-        editorUiSetHelpIcon(self, 0, (u8)helpIconCells[self->controlScheme][0], &a);
+        Unk_Vec2 icon0Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(46));
+        editorUiSetHelpIcon(self, 0, (u8)helpIconCells[self->controlScheme][0], &icon0Pos);
         self->helpLines[0]->wrapWidth = FX32_CONST(130);
         self->helpLines[0]->setTextByName("HelpSelect3_1");
         self->helpLines[0]->setPos(FX32_CONST(51), FX32_CONST(60));
         self->helpLines[0]->setVisible(1);
-        Unk_Vec2 b(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
-        editorUiSetHelpIcon(self, 1, 2, &b);
+        Unk_Vec2 icon1Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(86));
+        editorUiSetHelpIcon(self, 1, 2, &icon1Pos);
         self->helpLines[1]->wrapWidth = FX32_CONST(130);
         self->helpLines[1]->setTextByName("HelpSelect3_2");
         self->helpLines[1]->setPos(FX32_CONST(51), Unk_ov002_02101cd0_FX(100));
         self->helpLines[1]->setVisible(1);
-        Unk_Vec2 c(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(self, 4, (u8)helpIconCells[self->controlScheme][1], &c);
-        Unk_Vec2 d(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
-        editorUiSetHelpIcon(self, 5, 9, &d);
-        Unk_Vec2 e(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
-        editorUiSetHelpIcon(self, 6, (u8)helpIconCells[self->controlScheme][0], &e);
+        Unk_Vec2 icon4Pos(Unk_ov002_02101cd0_FX(10), Unk_ov002_02101cd0_FX(126));
+        editorUiSetHelpIcon(self, 4, (u8)helpIconCells[self->controlScheme][1], &icon4Pos);
+        Unk_Vec2 icon5Pos(Unk_ov002_02101cd0_FX(42), Unk_ov002_02101cd0_FX(133));
+        editorUiSetHelpIcon(self, 5, 9, &icon5Pos);
+        Unk_Vec2 icon6Pos(Unk_ov002_02101cd0_FX(59), Unk_ov002_02101cd0_FX(126));
+        editorUiSetHelpIcon(self, 6, (u8)helpIconCells[self->controlScheme][0], &icon6Pos);
         self->helpLines[2]->wrapWidth = FX32_CONST(130);
         self->helpLines[2]->setTextByName("HelpSelect3_3");
         self->helpLines[2]->setPos(FX32_CONST(100), Unk_ov002_02101cd0_FX(140));
@@ -1832,15 +1832,15 @@ extern "C" void editorUiShowHelp(EditorUi* self, int help, int force) {
 // EVIDENCE: places one help icon (idx -1: the title's) at a position with a cell. Was func_ov002_02101dfc.
 extern "C" void editorUiSetHelpIcon(EditorUi* self, s32 idx, u16 cell, const Unk_Vec2* pos) {
     if (idx < 0) {
-        NodeSprite& g = self->helpTitleIcon.ptr->sprites[0];
-        g.sprite.ptr->visible = 1;
-        g.sprite.ptr->setPos(pos->x, pos->y);
-        g.sprite.ptr->setCell(cell);
+        NodeSprite& sprite = self->helpTitleIcon.ptr->sprites[0];
+        sprite.sprite.ptr->visible = 1;
+        sprite.sprite.ptr->setPos(pos->x, pos->y);
+        sprite.sprite.ptr->setCell(cell);
     } else {
-        NodeSprite& g = self->helpIcons[idx].ptr->sprites[0];
+        NodeSprite& sprite = self->helpIcons[idx].ptr->sprites[0];
         self->helpIcons[idx].ptr->setVisible(1);
-        g.sprite.ptr->setPos(pos->x, pos->y);
-        g.sprite.ptr->setCell(cell);
+        sprite.sprite.ptr->setPos(pos->x, pos->y);
+        sprite.sprite.ptr->setCell(cell);
     }
 }
 

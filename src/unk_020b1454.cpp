@@ -110,27 +110,27 @@ void Speedometer::setShown(u8 show) {
 void Speedometer::update() {
     if (created && shown) {
         s32 i = raceTrackGetFollowedPlayer(raceTrack);
-        s32 v = (fx32)(((fx64)playerManager->players[i]->speed * FX32_CONST(3.6) + 0x800) >> FX32_SHIFT) >> FX32_SHIFT;
-        s32 d[3];
-        d[0] = v / 100;
-        v -= d[0] * 100;
-        d[1] = v / 10;
-        d[2] = v - d[1] * 10;
+        s32 kmh = (fx32)(((fx64)playerManager->players[i]->speed * FX32_CONST(3.6) + 0x800) >> FX32_SHIFT) >> FX32_SHIFT;
+        s32 digitValues[3];
+        digitValues[0] = kmh / 100;
+        kmh -= digitValues[0] * 100;
+        digitValues[1] = kmh / 10;
+        digitValues[2] = kmh - digitValues[1] * 10;
         fx32 x = 0xfc000;
         for (int j = 2; j >= 0; j--) {
-            if (j == 0 && d[0] == 0) {
+            if (j == 0 && digitValues[0] == 0) {
                 digits[j]->visible = 0;
-            } else if (j == 1 && d[1] == 0 && d[0] == 0) {
+            } else if (j == 1 && digitValues[1] == 0 && digitValues[0] == 0) {
                 digits[j]->visible = 0;
             } else {
-                if (d[j] > 9) {
-                    d[j] = 9;
-                } else if (d[j] < 0) {
-                    d[j] = 0;
+                if (digitValues[j] > 9) {
+                    digitValues[j] = 9;
+                } else if (digitValues[j] < 0) {
+                    digitValues[j] = 0;
                 }
                 digits[j]->visible = 1;
-                digits[j]->setCell(d[j]);
-                x -= (fx32)((speedDigitWidths[d[j]] << 12) + 0.5);
+                digits[j]->setCell(digitValues[j]);
+                x -= (fx32)((speedDigitWidths[digitValues[j]] << 12) + 0.5);
                 digits[j]->setPos(x, 0xb3000);
             }
         }

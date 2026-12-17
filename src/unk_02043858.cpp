@@ -11,9 +11,9 @@
 template <class T>
 void NameId<T>::release() {
     if (id >= 0) {
-        NameTableEntry* e = M::lookup(id);
-        e->refCount--;
-        if (e->refCount == 0) {
+        NameTableEntry* entry = M::lookup(id);
+        entry->refCount--;
+        if (entry->refCount == 0) {
             M::remove(id);
         }
         id = -1;
@@ -39,11 +39,11 @@ NameId<T>::NameId(const char* str) {
 
 template <class T>
 const char* NameId<T>::c_str() {
-    const char* r = NULL;
+    const char* result = NULL;
     if (id >= 0) {
-        r = M::lookup(id)->name.c_str();
+        result = M::lookup(id)->name.c_str();
     }
-    return r;
+    return result;
 }
 
 template <class T>
@@ -74,9 +74,9 @@ NameId<T>& NameId<T>::assign(const char* str) {
         if (i >= 0) {
             if (id != i) {
                 if (id >= 0) {
-                    NameTableEntry* e = M::lookup(id);
-                    e->refCount--;
-                    if (e->refCount == 0) {
+                    NameTableEntry* entry = M::lookup(id);
+                    entry->refCount--;
+                    if (entry->refCount == 0) {
                         M::remove(id);
                     }
                 }
@@ -85,9 +85,9 @@ NameId<T>& NameId<T>::assign(const char* str) {
             }
         } else {
             if (id >= 0) {
-                NameTableEntry* e = M::lookup(id);
-                e->refCount--;
-                if (e->refCount == 0) {
+                NameTableEntry* entry = M::lookup(id);
+                entry->refCount--;
+                if (entry->refCount == 0) {
                     M::remove(id);
                 }
             }
@@ -100,15 +100,15 @@ NameId<T>& NameId<T>::assign(const char* str) {
 
 template <class T>
 int NameTable<T>::find(const char* name) {
-    int r = -1;
+    int id = -1;
     u32 n = getInstance()->storage.count;
     for (u32 i = 0; i < n; i++) {
         if (strcmp(getInstance()->storage.entries.at(i).name.c_str(), name) == 0) {
-            r = getInstance()->storage.idOfSlot[i];
+            id = getInstance()->storage.idOfSlot[i];
             break;
         }
     }
-    return r;
+    return id;
 }
 
 template <class T>
@@ -128,14 +128,14 @@ std::string NameTable<T>::normalize(const char* name) {
     std::string s(name);
     u32 n = s.size();
     for (u32 i = 0; i < n; i++) {
-        u32 c = s[i];
-        if (!getInstance()->options.keepCase && c >= 'A' && c <= 'Z') {
-            c += 0x20;
+        u32 ch = s[i];
+        if (!getInstance()->options.keepCase && ch >= 'A' && ch <= 'Z') {
+            ch += 0x20;
         }
-        if (getInstance()->options.mapSlashes && (c == '/' || c == '\\')) {
-            c = getInstance()->options.slash;
+        if (getInstance()->options.mapSlashes && (ch == '/' || ch == '\\')) {
+            ch = getInstance()->options.slash;
         }
-        s[i] = c;
+        s[i] = ch;
     }
     return s;
 }

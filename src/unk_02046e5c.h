@@ -71,12 +71,12 @@ extern "C" ObjectPool spriteContextPool;
 #include "unk_02070894.h"
 #ifndef UNK_02084368_FULL
 inline Visual2dSpriteContextFast* Visual2dSprite::getContext() {
-    Visual2dSpriteContextFast* p = (Visual2dSpriteContextFast*)context;  // the base's context holds what the graphics manager made
-    if (p == 0) {
-        p = new (spriteContextPool) Visual2dSpriteContextFast(&cellsName, this);
-        context = (VisualContext*)p;
+    Visual2dSpriteContextFast* context_ = (Visual2dSpriteContextFast*)context;  // the base's context holds what the graphics manager made
+    if (context_ == 0) {
+        context_ = new (spriteContextPool) Visual2dSpriteContextFast(&cellsName, this);
+        context = (VisualContext*)context_;
     }
-    return p;
+    return context_;
 }
 #endif
 
@@ -215,8 +215,8 @@ struct ResourceEntry {
     void release() {
         if (object != 0 && users == 0) {
             std::list<ResourceListEntry>::iterator it = listPos;
-            Table* t = Table::Single::getInstance();
-            t->loadedList.erase(it);
+            Table* table = Table::Single::getInstance();
+            table->loadedList.erase(it);
             object = 0;
         }
         if (object == 0) {
@@ -228,8 +228,8 @@ struct ResourceEntry {
     BOOL dropUnusedObject() {
         if (object != 0 && users == 0) {
             std::list<ResourceListEntry>::iterator it = listPos;
-            Table* t = Table::Single::getInstance();
-            t->loadedList.erase(it);
+            Table* table = Table::Single::getInstance();
+            table->loadedList.erase(it);
             object = 0;
         }
         return object == 0;
@@ -280,42 +280,42 @@ struct ResourceTable {
     // 0x02048584 (MapPaletteTable): an entry's user is gone.
     // EVIDENCE: counts the entry's users down, onLastUser at 0. Was func_02048584.
     void removeUser(const Key& name) {
-        Elem& e = entries.at(name.id + 1);
-        e.users--;
-        if (e.users == 0 && e.object.ptr != 0) {
-            e.object.ptr->onLastUser();
+        Elem& entry = entries.at(name.id + 1);
+        entry.users--;
+        if (entry.users == 0 && entry.object.ptr != 0) {
+            entry.object.ptr->onLastUser();
         }
     }
     // Release every entry, last first (releaseAllModels, releaseAllAnims, releaseAll2d, releaseAllMaps).
     static void releaseAll() {  // EVIDENCE: release on every loaded entry. Was func_releaseAll.
-        ResourceTable* t = Single::getInstance();
-        std::list<ResourceListEntry>::iterator it = --t->loadedList.end();
-        while (it != t->loadedList.end()) {
+        ResourceTable* table = Single::getInstance();
+        std::list<ResourceListEntry>::iterator it = --table->loadedList.end();
+        while (it != table->loadedList.end()) {
             std::list<ResourceListEntry>::iterator prev = it;
             --prev;
-            t->entries.at(it->index).release();
+            table->entries.at(it->index).release();
             it = prev;
         }
     }
     // The same through dropUnusedObject (src/unk_02092e38.cpp).
     // REVISIT: a twin of releaseAll; whether the original had one function with the other's body is not known.
     static void func_releaseAll_b() {
-        ResourceTable* t = Single::getInstance();
-        std::list<ResourceListEntry>::iterator it = --t->loadedList.end();
-        while (it != t->loadedList.end()) {
+        ResourceTable* table = Single::getInstance();
+        std::list<ResourceListEntry>::iterator it = --table->loadedList.end();
+        while (it != table->loadedList.end()) {
             std::list<ResourceListEntry>::iterator prev = it;
             --prev;
-            t->entries.at(it->index).dropUnusedObject();
+            table->entries.at(it->index).dropUnusedObject();
             it = prev;
         }
     }
     // Release the entry of a name (modelExists, animExists, releaseModel, releaseAnim).
     static void release(const Key& name) {  // EVIDENCE: ResourceEntry::release on the name's entry. Was func_0204d050_b.
-        ResourceTable* t = Single::getInstance();
+        ResourceTable* table = Single::getInstance();
         if (name.hasName()) {
             u32 i = name.tableIndex();
-            if (i < t->entries.size()) {
-                t->entries.at(i).release();
+            if (i < table->entries.size()) {
+                table->entries.at(i).release();
             }
         }
     }
@@ -357,9 +357,9 @@ struct ResourceTable {
             }
             entries.resize(i + 1);
         }
-        Elem& e = entries.at(i);
-        e.name = name;
-        return e;
+        Elem& entry = entries.at(i);
+        entry.name = name;
+        return entry;
     }
     // 0x0204d12c, 0x0204d3b4
     // EVIDENCE: the name's entry. Was func_0204d12c.
@@ -367,13 +367,13 @@ struct ResourceTable {
 
     Handle get(const Key& k, bool flag);  // EVIDENCE: the name's entry (made if new) as a handle. Was func_0204c114.
     static BOOL func_0204d050_a(const Key& name) {
-        ResourceTable* t = Single::getInstance();
-        if (!t->hasNamedEntry(name)) {
-            t->makeEntry(name);
+        ResourceTable* table = Single::getInstance();
+        if (!table->hasNamedEntry(name)) {
+            table->makeEntry(name);
         }
-        Elem* e = t->entryOf(name);
-        e->finishLoadingIfPending();
-        return e->isObjectLoaded();
+        Elem* entry = table->entryOf(name);
+        entry->finishLoadingIfPending();
+        return entry->isObjectLoaded();
     }
     void addUser(const Key& k, bool flag);  // EVIDENCE: ResourceEntry::addUser on the name's entry. Was func_0204c1d4.
     // EVIDENCE: puts the name's index at the front of loadedList (ResourceEntry::addUser keeps the place in
@@ -490,7 +490,7 @@ struct Visual3dContext {
 struct Visual2dMap;
 struct Visual2dTileMapContext {
     u8 unk_00[0xe0];
-    Visual2dTileMapContext(void* a, Visual2dMap* map_);
+    Visual2dTileMapContext(void* unused, Visual2dMap* map_);
 };
 // The draw list's elements of type 3 (src/unk_02047bfc.h).
 #include "unk_02047bfc.h"

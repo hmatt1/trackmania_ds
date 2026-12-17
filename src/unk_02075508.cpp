@@ -118,15 +118,15 @@ FileStream* FileSystem::open(const char* path, int mode) {
     }
     *dst = 0;
     normalizePath(buf);
-    FileStream* f = 0;
+    FileStream* stream = 0;
     if (memoryFile != 0 && strcmp(buf, memoryFileName) == 0) {
-        f = new MemoryFile(memoryFile, memoryFileSize, 0);
+        stream = new MemoryFile(memoryFile, memoryFileSize, 0);
     } else if (!packed) {
-        f = new (rawFilePool) dsRawFile(buf);
+        stream = new (rawFilePool) dsRawFile(buf);
     } else if (zipOpen) {
-        f = new (packedFilePool) dsPackedFile(buf, OS_GetCurrentThread() == (OSThread*)unk_1C08);
+        stream = new (packedFilePool) dsPackedFile(buf, OS_GetCurrentThread() == (OSThread*)unk_1C08);
     }
-    return f;
+    return stream;
 }
 
 BOOL FileSystem::exists(const char* path) {
@@ -227,9 +227,9 @@ void FileSystem::openZip(const char* zip, const char* dat, const char* bin) {
         dsRawFile z(zip);
         ok = z.opened;
     }
-    int w = 0;
-    int h = 0;
-    int d = 0;
+    int entryCount = 0;
+    int wordCount = 0;
+    int namesSize = 0;
     if (ok) {
         dsRawFile datFile(dat);
         ok = datFile.opened;
@@ -237,20 +237,20 @@ void FileSystem::openZip(const char* zip, const char* dat, const char* bin) {
             char buf[0x80];
             buf[0] = 0;
             datFile.read(buf, 0x80);
-            sscanf(buf, "%d, %d, %d\n", &w, &h, &d);
-            zipIndex = new PackedFileIndex(w, h, d + 2);
+            sscanf(buf, "%d, %d, %d\n", &entryCount, &wordCount, &namesSize);
+            zipIndex = new PackedFileIndex(entryCount, wordCount, namesSize + 2);
             datFile.close();
             dsRawFile binFile(bin);
             if (binFile.opened) {
                 PackedFileIndex* x = zipIndex;
                 binFile.read(&x->root, x->entryByteSize());
-                binFile.read(zipIndex->getEntries(), w * zipIndex->entryByteSize());
-                binFile.read(zipIndex->getEntryWords(), h * zipIndex->wordByteSize());
-                binFile.read(zipIndex->getNames(), d);
+                binFile.read(zipIndex->getEntries(), entryCount * zipIndex->entryByteSize());
+                binFile.read(zipIndex->getEntryWords(), wordCount * zipIndex->wordByteSize());
+                binFile.read(zipIndex->getNames(), namesSize);
                 binFile.close();
-                zipIndex->func_0208889c(w);
-                zipIndex->func_02088898(h);
-                zipIndex->func_02088894(d);
+                zipIndex->func_0208889c(entryCount);
+                zipIndex->func_02088898(wordCount);
+                zipIndex->func_02088894(namesSize);
             }
         }
     }
@@ -285,28 +285,28 @@ u32* FileSystem::getPackedEntryWords() {
 // REVISIT: the vector's type is a guess (its clear() is all the code shows); the header takes it as void* so as not
 // to include <vector> in the files that use the file system.
 void FileSystem::listDir(u32 dirName, void* out) {
-    std::vector<u32>* v = (std::vector<u32>*)out;
-    v->clear();
+    std::vector<u32>* names = (std::vector<u32>*)out;
+    names->clear();
     if (zipIndex != 0) {
-        zipIndex->listDir(dirName, v);
+        zipIndex->listDir(dirName, names);
     }
 }
 
 s32 FileSystem::queueLoad(const char* path, void* buf, s32 size) {
     FileSystemLock lock(&queueMutex);
-    FileLoadRequest r;
-    strcpy(r.path, path);
-    r.buffer = buf;
-    r.size = size;
-    r.id = nextLoadId++;
-    r.state = 1;
+    FileLoadRequest request;
+    strcpy(request.path, path);
+    request.buffer = buf;
+    request.size = size;
+    request.id = nextLoadId++;
+    request.state = 1;
     if (nextLoadId > 0x800) {
         nextLoadId = 0;
     }
-    if (!queuedLoads.push_back(r)) {
+    if (!queuedLoads.push_back(request)) {
         return -1;
     }
-    return r.id;
+    return request.id;
 }
 
 s32 FileSystem::getLoadState(s32 id) {
@@ -314,16 +314,16 @@ s32 FileSystem::getLoadState(s32 id) {
     // REVISIT: begin()/end() here and the iterators' constructors in cancelLoad give each function's registers; one way of
     // walking the lists in both would be more likely in the original.
     for (FileLoadRequestIter it = queuedLoads.begin(); it.index != queuedLoads.end().index; it.advance(0)) {
-        FileLoadRequest* e = it.get();
-        if (e->id == id) {
-            s32 state = e->state;
+        FileLoadRequest* request = it.get();
+        if (request->id == id) {
+            s32 state = request->state;
             return state;
         }
     }
     for (FileLoadStatusIter it = loadStates.begin(); it.index != loadStates.end().index; it.advance(0)) {
-        FileLoadStatus* e = it.get();
-        if (e->id == id) {
-            s32 state = e->state;
+        FileLoadStatus* status = it.get();
+        if (status->id == id) {
+            s32 state = status->state;
             switch (state) {
             case 3:
             case 4:
@@ -343,16 +343,16 @@ void FileSystem::cancelLoad(s32 id) {
         }
         FileSystemLock lock(&queueMutex);
         for (FileLoadRequestIter it(queuedLoads.head, &queuedLoads.slots); it.index != queuedLoads.freeSlot;) {
-            FileLoadRequest* e = it.get();
-            if (e->id == id) {
+            FileLoadRequest* request = it.get();
+            if (request->id == id) {
                 it = queuedLoads.erase(it.index);
             } else {
                 it.advance(0);
             }
         }
         for (FileLoadStatusIter it(loadStates.head, &loadStates.slots); it.index != loadStates.freeSlot;) {
-            FileLoadStatus* e = it.get();
-            if (e->id == id) {
+            FileLoadStatus* status = it.get();
+            if (status->id == id) {
                 it = loadStates.erase(it.index);
             } else {
                 it.advance(0);
@@ -402,8 +402,8 @@ int FileSystem::run() {
                     delete stream;
                 }
                 for (FileLoadStatusIter it = loadStates.begin(); it.index != loadStates.end().index; it.advance(0)) {
-                    FileLoadStatus* e = it.get();
-                    e->state = failed ? 4 : 3;
+                    FileLoadStatus* loadStatus = it.get();
+                    loadStatus->state = failed ? 4 : 3;
                 }
                 currentLoad = -1;
             } else {

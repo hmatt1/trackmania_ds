@@ -475,8 +475,8 @@ void HotSeatPanel::setTimeLimit(s32 timeLimit_) {
 void HotSeatPanel::setTriesLimit(s32 triesLimit_) {
     triesLimit = triesLimit_;
     timeLimit = 0;
-    fx32 d = (fx32)((triesLimit << FX32_SHIFT) + 0.5);
-    barScale = d == 0 ? 0 : FX_Div(0x48000, d);
+    fx32 limit = (fx32)((triesLimit << FX32_SHIFT) + 0.5);
+    barScale = limit == 0 ? 0 : FX_Div(0x48000, limit);
 }
 
 void HotSeatPanel::updateBar(int playerIndex) {
@@ -486,9 +486,9 @@ void HotSeatPanel::updateBar(int playerIndex) {
     Unk_Vec2* q;
     s32 w;
     if (triesLimit != 0) {
-        fx32 a = (fx32)((triesLimit << FX32_SHIFT) + 0.5);
-        fx32 b = (fx32)((tries[playerIndex] << FX32_SHIFT) + 0.5);
-        w = FX_Mul(barScale, a - b) >> FX32_SHIFT;
+        fx32 limit = (fx32)((triesLimit << FX32_SHIFT) + 0.5);
+        fx32 triesUsed = (fx32)((tries[playerIndex] << FX32_SHIFT) + 0.5);
+        w = FX_Mul(barScale, limit - triesUsed) >> FX32_SHIFT;
     } else {
         w = (0x48000 - divOrZero(timeUsed[playerIndex], barScale)) >> FX32_SHIFT;
     }
@@ -504,15 +504,15 @@ void HotSeatPanel::updateBar(int playerIndex) {
     if (lo < 0) {
         lo = 0;
     }
-    s32 f1 = 13 - hi;
-    s32 f2 = 22 - lo;
+    s32 barCell = 13 - hi;
+    s32 endCell = 22 - lo;
     if (row == -1) {
         return;
     }
-    barSprites[row]->setCell(f1);
+    barSprites[row]->setCell(barCell);
     barSprites[row]->visible = shown;
     barSprites[row]->paletteOffset = playerIndex == selected ? 2 : 0;
-    barEndSprites[row]->setCell(f2);
+    barEndSprites[row]->setCell(endCell);
     barEndSprites[row]->visible = lo != 0 && shown ? 1 : 0;
     Visual2dSprite* bar = barSprites[row].ptr;
     Visual2dSprite* barEnd = barEndSprites[row].ptr;

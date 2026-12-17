@@ -207,35 +207,35 @@ PlayerView* playerManagerGetGhost(PlayerManager* self, u32 ghostIndex) {
 // EVIDENCE: news a LocalPlayer with the next index, adds it and makes it the local one (localPlayerIndex). Was
 //   func_ov002_0211feec.
 PlayerView* playerManagerAddLocalPlayer(PlayerManager* self) {
-    PlayerView* e = new LocalPlayer(self->players.size());
-    self->players.push_back(e);
-    self->unk_0C.push_back(e);
-    self->unk_18.push_back(e);
+    PlayerView* player = new LocalPlayer(self->players.size());
+    self->players.push_back(player);
+    self->unk_0C.push_back(player);
+    self->unk_18.push_back(player);
     self->localPlayerIndex = self->players.size() - 1;
-    return e;
+    return player;
 }
 
 // EVIDENCE: news a NetworkPlayer with the next index and adds it. Was func_ov002_0211fd7c.
 PlayerView* playerManagerAddNetworkPlayer(PlayerManager* self) {
-    PlayerView* e = new NetworkPlayer(self->players.size());
-    self->players.push_back(e);
-    self->unk_0C.push_back(e);
-    self->unk_18.push_back(e);
-    return e;
+    PlayerView* player = new NetworkPlayer(self->players.size());
+    self->players.push_back(player);
+    self->unk_0C.push_back(player);
+    self->unk_18.push_back(player);
+    return player;
 }
 
 // EVIDENCE: news a GhostPlayer with the next index and adds it to the players and ghosts; flag makes it lastRecordingGhost.
 //   Was func_ov002_0211fb90.
 PlayerView* playerManagerAddGhost(PlayerManager* self, BOOL flag) {
-    PlayerView* e = new GhostPlayer(self->players.size());
-    self->ghosts.push_back(e);
-    self->players.push_back(e);
-    self->unk_0C.push_back(e);
-    self->unk_18.push_back(e);
+    PlayerView* player = new GhostPlayer(self->players.size());
+    self->ghosts.push_back(player);
+    self->players.push_back(player);
+    self->unk_0C.push_back(player);
+    self->unk_18.push_back(player);
     if (flag) {
         self->lastRecordingGhost = self->players.size() - 1;
     }
-    return e;
+    return player;
 }
 
 struct FxVec3 : VecFx32 {
@@ -253,20 +253,20 @@ struct FxVec3 : VecFx32 {
 // EVIDENCE: fills player's row and column of distances with the squared distances between the players' cars. Was
 //   func_ov002_0211fa40.
 void playerManagerUpdateDistances(PlayerManager* self, PlayerView* player) {
-    const VecFx32& a = *(const VecFx32*)getPlayerCarMatrix(player)->m[3];
-    fx32 ax = a.x;
-    fx32 ay = a.y;
-    fx32 az = a.z;
+    const VecFx32& pos = *(const VecFx32*)getPlayerCarMatrix(player)->m[3];
+    fx32 ax = pos.x;
+    fx32 ay = pos.y;
+    fx32 az = pos.z;
     u32 idx = player->index;
     for (int i = 0; i < self->players.size(); i++) {
         PlayerView* other = self->players[i];
         if ((u32)i > idx) {
-            const VecFx32& b = *(const VecFx32*)getPlayerCarMatrix(other)->m[3];
-            FxVec3 d = FxVec3(ax, ay, az) - b;
+            const VecFx32& otherPos = *(const VecFx32*)getPlayerCarMatrix(other)->m[3];
+            FxVec3 diff = FxVec3(ax, ay, az) - otherPos;
             fx64 sum = 0;
-            sum += ((fx64)d.x * d.x + 0x800LL) >> FX32_SHIFT;
-            sum += ((fx64)d.y * d.y + 0x800LL) >> FX32_SHIFT;
-            sum += ((fx64)d.z * d.z + 0x800LL) >> FX32_SHIFT;
+            sum += ((fx64)diff.x * diff.x + 0x800LL) >> FX32_SHIFT;
+            sum += ((fx64)diff.y * diff.y + 0x800LL) >> FX32_SHIFT;
+            sum += ((fx64)diff.z * diff.z + 0x800LL) >> FX32_SHIFT;
             self->distances[idx][i] = sum;
         } else if ((u32)i == player->index) {
             self->distances[idx][i] = 0;

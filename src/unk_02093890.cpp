@@ -126,8 +126,8 @@ RaceSetup::RaceSetup() {
 
 // EVIDENCE: pushes a RaceSetupPlayer {kind, environment, carModel, ghostIndex} onto players. Was func_02094c78.
 extern "C" void raceSetupAddPlayer(RaceSetup* self, s32 kind, s32 environment, s32 carModel, s32 ghostIndex) {
-    RaceSetupPlayer e = {kind, environment, carModel, ghostIndex};
-    self->players.push_back(e);
+    RaceSetupPlayer player = {kind, environment, carModel, ghostIndex};
+    self->players.push_back(player);
 }
 
 // EVIDENCE: sets player playerIndex's environment and carModel (src/unk_0203ff90.cpp: the network players' cars). Was
@@ -281,12 +281,12 @@ extern "C" void raceSetupNextShuffledTrack(RaceSetup* self) {
     u8 num;
     s32 i;
     Progression* progression_;
-    s32 x;
+    s32 playerSkin;
     s32 n;
     s32 j;
     BOOL ok;
-    u32 r;
-    s32 e;
+    u32 skin;
+    s32 trackEnvironment;
     s32 tod;
     s32 lap;
     s32 time;
@@ -310,61 +310,61 @@ extern "C" void raceSetupNextShuffledTrack(RaceSetup* self) {
     self->environment = env;
     self->trackNumber = num;
     snprintf(buf, 200, "%s/%s/%d", s_tbl_020e14a8[self->environment], s_tbl_020e14d4[self->difficulty], self->trackNumber);
-    e = env;
+    trackEnvironment = env;
     tod = 1;
     time = 0;
-    raceSetupReadTrackInfo(self, buf, &e, &tod, &lap, &time);
+    raceSetupReadTrackInfo(self, buf, &trackEnvironment, &tod, &lap, &time);
     self->timeOfDay = tod;
-    x = profileGetCarSkin(rec(), env);
+    playerSkin = profileGetCarSkin(rec(), env);
     memset(picked, 0, sizeof(picked));
     for (n = 0; n < 3; n++) {
         ok = FALSE;
         do {
-            r = (u32)application->random.next() % 13;
-            if (r != x) {
+            skin = (u32)application->random.next() % 13;
+            if (skin != playerSkin) {
                 ok = TRUE;
                 for (j = 0; j < n; j++) {
-                    if (r == picked[j]) {
+                    if (skin == picked[j]) {
                         ok = FALSE;
                     }
                 }
             }
         } while (!ok);
-        picked[n] = r;
+        picked[n] = skin;
     }
-    raceSetupAddPlayer(self, 0, env, x, -1);
+    raceSetupAddPlayer(self, 0, env, playerSkin, -1);
     raceSetupAddPlayer(self, 1, env, picked[0], 0);
     raceSetupAddPlayer(self, 1, env, picked[1], 1);
     raceSetupAddPlayer(self, 1, env, picked[2], 2);
-    raceSetupAddPlayer(self, 1, env, x, -1);
+    raceSetupAddPlayer(self, 1, env, playerSkin, -1);
 }
 
 // EVIDENCE: fills trackOrder with 0..89 in a random order. Was func_02093c44.
 extern "C" void raceSetupShuffleTracks(RaceSetup* self) {
-    u8 tmp[90];
+    u8 remaining[90];
     u8 i;
     u8 k;
-    u8 r;
+    u8 pick;
     u8 j;
     u8 n;
 
     for (n = 0; n < 90; n++) {
-        tmp[n] = n;
+        remaining[n] = n;
     }
     MersenneTwister rng(application->updateCount);
     for (i = 0; i < 90; i++) {
-        r = rng.nextInRange(0, 89 - i);
+        pick = rng.nextInRange(0, 89 - i);
         j = 0;
         for (k = 0; k < 90; k++) {
-            if (tmp[k] != 0xff) {
-                if (j == r) {
+            if (remaining[k] != 0xff) {
+                if (j == pick) {
                     break;
                 }
                 j++;
             }
         }
-        self->trackOrder[i] = tmp[k];
-        tmp[k] = 0xff;
+        self->trackOrder[i] = remaining[k];
+        remaining[k] = 0xff;
     }
 }
 
@@ -374,11 +374,11 @@ extern "C" BOOL raceSetupHasShuffledTrackLeft(RaceSetup* self) {
     s32 i;
     Progression* progression_ = progression;
     for (i = 0; i < 90; i++) {
-        u8 v = self->trackOrder[i];
-        if (v != 0xff) {
-            s32 diff = v / 15;
-            s32 env = (v - diff * 15) / 5;
-            if (isLocked(progression_, 1, diff, v - (diff * 15 + env * 5), env) == 0) {
+        u8 order = self->trackOrder[i];
+        if (order != 0xff) {
+            s32 diff = order / 15;
+            s32 env = (order - diff * 15) / 5;
+            if (isLocked(progression_, 1, diff, order - (diff * 15 + env * 5), env) == 0) {
                 return TRUE;
             }
         }
@@ -392,17 +392,17 @@ extern "C" void raceSetupReadTrackInfo(RaceSetup* self, const char* path, s32* e
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj.ptr->getGlobal("Track");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
-        LuaRef v = table.get(key);
-        const char* name = v.getString(0);
+        LuaRef row = table.get(key);
+        const char* name = row.getString(0);
         if (strncmp(name, "TrackPiece", 10) == 0) {
         } else if (strncmp(name, "Environment", 10) == 0) {
-            *env = v.getNumber(1) >> 12;
+            *env = row.getNumber(1) >> 12;
         } else if (strncmp(name, "TimeOfDay", 8) == 0) {
-            *tod = v.getNumber(1) >> 12;
+            *tod = row.getNumber(1) >> 12;
         } else if (strncmp(name, "LapCount", 8) == 0) {
-            *lap = (u8)(v.getNumber(1) >> 12);
+            *lap = (u8)(row.getNumber(1) >> 12);
         } else if (strncmp(name, "AuthorTime", 8) == 0) {
-            *time = v.getNumber(1);
+            *time = row.getNumber(1);
         } else if (strncmp(name, "AuthorName", 8) == 0) {
         } else if (strncmp(name, "TrackPiece", 10) == 0) {
             return;

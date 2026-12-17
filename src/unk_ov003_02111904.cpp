@@ -349,19 +349,19 @@ void drawMedalCounts(FrontEndScreen* self, Unk_Ptr<Menu> menu, u32 bronze, u32 s
     fx32 py = pos->y;
     menu.ptr->addNode(makeEntryNode(uiFactory_, 0x85, Unk_Vec2(px, py)));
     formatString(buf, 4, "%d", bronze);
-    Unk_Ptr<TextNode> t = makeText(uiFactory_, buf, px, py - 0x4fff, 0, 0, 0, FX32_CONST(252));
-    t.ptr->setPos(px - t.ptr->size.x - FX32_CONST(2), py - 0x4fff);
-    menu.ptr->addNode(toNodePtr(t.ptr));
+    Unk_Ptr<TextNode> text = makeText(uiFactory_, buf, px, py - 0x4fff, 0, 0, 0, FX32_CONST(252));
+    text.ptr->setPos(px - text.ptr->size.x - FX32_CONST(2), py - 0x4fff);
+    menu.ptr->addNode(toNodePtr(text.ptr));
     menu.ptr->addNode(makeEntryNode(uiFactory_, 0x86, Unk_Vec2(px + FX32_CONST(43), py)));
     formatString(buf, 4, "%d", silver);
-    t = makeText(uiFactory_, buf, px + FX32_CONST(43), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
-    t.ptr->setPos((fx32)(px + FX32_CONST(43) - t.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
-    menu.ptr->addNode(toNodePtr(t.ptr));
+    text = makeText(uiFactory_, buf, px + FX32_CONST(43), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
+    text.ptr->setPos((fx32)(px + FX32_CONST(43) - text.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
+    menu.ptr->addNode(toNodePtr(text.ptr));
     menu.ptr->addNode(makeEntryNode(uiFactory_, 0x87, Unk_Vec2(px + FX32_CONST(86), py)));
     formatString(buf, 4, "%d", gold);
-    t = makeText(uiFactory_, buf, px + FX32_CONST(86), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
-    t.ptr->setPos((fx32)(px + FX32_CONST(86) - t.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
-    menu.ptr->addNode(toNodePtr(t.ptr));
+    text = makeText(uiFactory_, buf, px + FX32_CONST(86), py - 0x4fff, 0, 0, 0, FX32_CONST(252));
+    text.ptr->setPos((fx32)(px + FX32_CONST(86) - text.ptr->size.x) - FX32_CONST(2), py - 0x4fff);
+    menu.ptr->addNode(toNodePtr(text.ptr));
 }
 
 // Every fourth call steps the cycle (paletteStep, 0..15) and writes three of its colours to the sub screen's OBJ palette

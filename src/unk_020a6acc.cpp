@@ -6,7 +6,7 @@
 
 #include <nitro/code32.h>
 
-CameraTriggerPart::CameraTriggerPart(Trigger* base, const char* name, const MtxFx43* m) : trigger(base) {
+CameraTriggerPart::CameraTriggerPart(Trigger* base, const char* name, const MtxFx43* matrix) : trigger(base) {
     mode = 0;
     newFov = 0x41000;
     lerpDuration = FX32_ONE;
@@ -36,8 +36,8 @@ void CameraTriggerPart::onLeave(int playerIndex) {}
 
 void CameraTriggerPart::update() {}
 
-void CameraTriggerPart::reset(const MtxFx43* m) {}
+void CameraTriggerPart::reset(const MtxFx43* matrix) {}
 
 void CameraTriggerPart::setPosition(const VecFx32* position) {}
 
-void CameraTriggerPart::setMatrix(const MtxFx43* m) {}
+void CameraTriggerPart::setMatrix(const MtxFx43* matrix) {}

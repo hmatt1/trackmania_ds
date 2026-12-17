@@ -149,31 +149,31 @@ CardBackup::~CardBackup() {
 }
 
 void CardBackup::identify(u32 type) {
-    CARDBackupType t = CARD_BACKUP_TYPE_EEPROM_4KBITS;
+    CARDBackupType backupType = CARD_BACKUP_TYPE_EEPROM_4KBITS;
     switch (type) {
     case 0:
         device = new EepromDevice();
         break;
     case 1:
-        t = CARD_BACKUP_TYPE_EEPROM_64KBITS;
+        backupType = CARD_BACKUP_TYPE_EEPROM_64KBITS;
         device = new EepromDevice();
         break;
     case 2:
-        t = CARD_BACKUP_TYPE_EEPROM_512KBITS;
+        backupType = CARD_BACKUP_TYPE_EEPROM_512KBITS;
         device = new EepromDevice();
         break;
     case 3:
-        t = CARD_BACKUP_TYPE_FLASH_2MBITS;
+        backupType = CARD_BACKUP_TYPE_FLASH_2MBITS;
         device = new FlashDevice();
         break;
     case 4:
-        t = CARD_BACKUP_TYPE_FRAM_256KBITS;
+        backupType = CARD_BACKUP_TYPE_FRAM_256KBITS;
         device = new FramDevice();
         break;
     }
     BackupLock lock;
     if (lock.unk_00 != OS_LOCK_ID_ERROR) {
-        CARD_IdentifyBackup(t);
+        CARD_IdentifyBackup(backupType);
     }
 }
 

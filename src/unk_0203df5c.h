@@ -133,7 +133,7 @@ struct Application : ApplicationBase {
     void seedRandom();
     void newRandomSeeds();
     void showLoadingScreen(BOOL show, int mode, u8 flag);
-    void setLayers(BOOL a, Layer* layer0_, Layer* layer1_);
+    void setLayers(BOOL releaseOld, Layer* layer0_, Layer* layer1_);
     void releaseLayers();
 
     RefPtr<Layer> getLayer(s32 idx);

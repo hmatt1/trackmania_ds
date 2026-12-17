@@ -103,12 +103,12 @@ void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Visu
         return;
     }
     self->displayMode = mode;
-    RefPtr<Layer> l = application->getLayer(0);
+    RefPtr<Layer> mainLayer = application->getLayer(0);
     if (bg->shown.ptr != 0) {
-        l->removeVisual(bg->shown);
+        mainLayer->removeVisual(bg->shown);
     }
     if (bg->incoming.ptr != 0) {
-        l->removeVisual(bg->incoming);
+        mainLayer->removeVisual(bg->incoming);
         bg->incoming = (Visual2dMap*)0;
         bg->fadeLeft = 0;
         bg->fadeStep = 0;
@@ -130,7 +130,7 @@ void showBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Visu
     setMapScreen(bg->shown, key);
     setMapChars(bg->shown, key);
     setMapPalette(bg->shown, key);
-    l->addVisual(bg->shown);
+    mainLayer->addVisual(bg->shown);
     bg->fadeLeft = 0;
 }
 
@@ -193,18 +193,18 @@ void fadeToBackground(BackgroundFader* self, BackgroundFaderScreen* bg, const Vi
     bg->fadeLeft = FX32_CONST(100);
     bg->fadeStep = FX32_CONST(100) / frames;
     // The new layer at 100, the old at 0 (the graphics manager's blend).
-    s32 a;
-    s32 b;
+    s32 ev1Percent;
+    s32 ev2Percent;
     // REVISIT: volatile load forces MWCC to load bg->shown->bgLayer before bg->bgLayerA while emitting `cmp l, cur`.
     u32 cur = *(volatile u32*)&bg->shown->bgLayer;
     if (bg->bgLayerA == cur) {
-        b = 0;
-        a = 100;
+        ev2Percent = 0;
+        ev1Percent = 100;
     } else {
-        b = 100;
-        a = 0;
+        ev2Percent = 100;
+        ev1Percent = 0;
     }
-    graphicsManager->setBlendAlpha(12, 12, a, b, bg == &self->screens[1]);
+    graphicsManager->setBlendAlpha(12, 12, ev1Percent, ev2Percent, bg == &self->screens[1]);
 }
 
 // Runs the fades: when one ends, the background faded in is the one shown.
@@ -219,18 +219,18 @@ void updateBackgroundFades(BackgroundFader* self) {
                 bg->fadeLeft = 0;
             }
             // The layer shown gets what is left of the fade, the other the rest.
-            s32 a;
-            s32 b;
+            s32 ev1Percent;
+            s32 ev2Percent;
             // REVISIT: volatile load forces MWCC to load bg->shown->bgLayer before bg->bgLayerA while emitting `cmp l, cur`.
             u32 cur = *(volatile u32*)&bg->shown->bgLayer;
             if (bg->bgLayerA == cur) {
-                a = bg->fadeLeft >> FX32_SHIFT;
-                b = 100 - a;
+                ev1Percent = bg->fadeLeft >> FX32_SHIFT;
+                ev2Percent = 100 - ev1Percent;
             } else {
-                b = bg->fadeLeft >> FX32_SHIFT;
-                a = 100 - b;
+                ev2Percent = bg->fadeLeft >> FX32_SHIFT;
+                ev1Percent = 100 - ev2Percent;
             }
-            graphicsManager->setBlendAlpha(12, 12, a, b, i == 1);
+            graphicsManager->setBlendAlpha(12, 12, ev1Percent, ev2Percent, i == 1);
             if (bg->fadeLeft == 0) {
                 application->getLayer(0)->removeVisual(bg->shown);
                 bg->shown = bg->incoming;

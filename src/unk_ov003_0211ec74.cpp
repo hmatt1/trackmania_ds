@@ -250,9 +250,9 @@ void FrontEndSavedTrackScreen::addEntry(FrontEndMenuItems* items, int kind, int 
     SavedTracks* savedTracks_ = savedTracks;
     s32 flags = 0;
     if (kind == 0) {
-        TrackInfo r;
-        savedTracks_->getInfo(slotIndex, &r);
-        if (validatedOnly != 0 && !r.isValidated()) {
+        TrackInfo info;
+        savedTracks_->getInfo(slotIndex, &info);
+        if (validatedOnly != 0 && !info.isValidated()) {
             return;
         }
         flags = ((1 << savedTracks_->getEnvironment(slotIndex)) << 2) | 1;
@@ -266,9 +266,9 @@ void FrontEndSavedTrackScreen::addEntry(FrontEndMenuItems* items, int kind, int 
         flags = ((1 << env) << 2) | 2;
     }
     if ((envFilter & flags) == 0 && kind == 0) {
-        TrackInfo r;
-        savedTracks_->getInfo(slotIndex, &r);
-        memcpy(entryNames[slotIndex].unk_00, r.trackName, 12);
+        TrackInfo info;
+        savedTracks_->getInfo(slotIndex, &info);
+        memcpy(entryNames[slotIndex].unk_00, info.trackName, 12);
         FrontEndMenuItem item(nameOf(slotIndex), vf27(), 2, 0, 0, 0);
         item.entryIndex = slotIndex;
         item.unk_14 = flags;

@@ -246,11 +246,11 @@ static void func_01ffe5a4(void* arg);
 static inline u16 func_numFrames(const NNSG2dCellAnimation* anim) { return anim->animCtrl.pAnimSequence->numFrames; }
 
 static inline void func_push(void* src, void* dst, u32 size) {
-    VramTransfer e;
-    e.dst = dst;
-    e.src = src;
-    e.size = size;
-    vramTransfers.push_back(e);
+    VramTransfer transfer;
+    transfer.dst = dst;
+    transfer.src = src;
+    transfer.size = size;
+    vramTransfers.push_back(transfer);
 }
 
 // The OBJ VRAM address of a tile offset, main or sub screen (drawAnimation's DMA destination).
@@ -467,7 +467,7 @@ BOOL Visual2dSpriteContextFast::isOffScreen(const NNSG2dCellData* cell) {
     if (!NNS_G2dCellHasBR(cell)) {
         return FALSE;
     }
-    Visual2dSprite* o;
+    Visual2dSprite* sprite_;
     const NNSG2dCellBoundingRectS16* br;
     s32 x;
     const fx32* scale;
@@ -481,21 +481,21 @@ BOOL Visual2dSpriteContextFast::isOffScreen(const NNSG2dCellData* cell) {
     s16 x1;
     s16 y0;
     s16 y1;
-    o = sprite;
+    sprite_ = sprite;
     br = &((const NNSG2dCellDataWithBR*)cell)->boundingRect;
-    x = o->x >> FX32_SHIFT;
-    y = o->y >> FX32_SHIFT;
-    scale = &o->scaleX;
+    x = sprite_->x >> FX32_SHIFT;
+    y = sprite_->y >> FX32_SHIFT;
+    scale = &sprite_->scaleX;
     sx = scale[0];
     sy = scale[1];
-    if (!(o->flip & 1)) {
+    if (!(sprite_->flip & 1)) {
         x1 = br->maxX;
         x0 = br->minX;
     } else {
         x0 = -br->maxX;
         x1 = -br->minX;
     }
-    if (!(o->flip & 2)) {
+    if (!(sprite_->flip & 2)) {
         y1 = br->maxY;
         y0 = br->minY;
     } else {
@@ -920,7 +920,7 @@ void drawSprite(Visual2dSpriteContextFast* p);
 // REVISIT: a searched shape (2026-12-16); what matters is how it is compiled, not what the original wrote. The ROM's
 // registers need the offset's load to stay a statement of its own: the optimizer moves a local that is read once into
 // its use, unless the types differ, hence the local enum type (a `volatile` read of the offset does the same). They
-// also need the entry's address made twice, once per field, so `r[k]` is written out and not kept in a pointer
+// also need the entry's address made twice, once per field, so `transfers[k]` is written out and not kept in a pointer
 // (docs/2026-11-30_mwcc_compiler_behaviour.md, "Reading the allocator's state").
 // EVIDENCE: returns the cell's characters (pRawData + its VRAM transfer offset) and their size. Was func_02081ff4.
 void Visual2dSpriteContextFast::getCellChars(u8** chr, u32* size_) {
@@ -934,10 +934,10 @@ void Visual2dSpriteContextFast::getCellChars(u8** chr, u32* size_) {
     }
     NNSG2dCellDataBank* bank = cells->cellBank;
     NNS_G2dGetCellDataByIdx(bank, i);
-    const NNSG2dCellVramTransferData* r = bank->pVramTransferData->pCellTransferDataArray;
+    const NNSG2dCellVramTransferData* transfers = bank->pVramTransferData->pCellTransferDataArray;
     u16 k = i;
-    Offset offset = (Offset)r[k].srcDataOffset;
-    u32 size = r[k].szByte;
+    Offset offset = (Offset)transfers[k].srcDataOffset;
+    u32 size = transfers[k].szByte;
     *chr = (u8*)((u32)offset + (u32)chars->characterData->pRawData);
     *size_ = size;
 }
@@ -981,9 +981,9 @@ void flushOam(int waitForVBlank) {
     }
     if (affineCountMain != 0) {
         u32 n = oamCountMain;
-        u32 m = (affineCountMain & 31) << 2;
-        if (n <= m) {
-            n = m;
+        u32 affineSlots = (affineCountMain & 31) << 2;
+        if (n <= affineSlots) {
+            n = affineSlots;
         }
         MI_DmaFill32(3, &oamBufferMain[n], 192, (128 - n) * sizeof(GXOamAttr));
     } else {
@@ -991,9 +991,9 @@ void flushOam(int waitForVBlank) {
     }
     if (affineCountSub != 0) {
         u32 n = oamCountSub;
-        u32 m = (affineCountSub & 31) << 2;
-        if (n <= m) {
-            n = m;
+        u32 affineSlots = (affineCountSub & 31) << 2;
+        if (n <= affineSlots) {
+            n = affineSlots;
         }
         MI_DmaFill32(3, &oamBufferSub[n], 192, (128 - n) * sizeof(GXOamAttr));
     } else {

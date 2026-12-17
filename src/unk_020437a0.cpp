@@ -82,14 +82,14 @@ u8 CardBackup::isBusy() {
 // EVIDENCE: adds (or, counting down, takes off, stopping at 0) frames * frameTime; HudTimer and SplashScreen call
 //   it once a frame for their shown time. Was func_020437a0.
 void Timer::advanceFrames(u32 frames) {
-    fx32 v = FX_Mul((fx32)((double)(frames * FX32_ONE) + 0.5), frameTime);
+    fx32 step = FX_Mul((fx32)((double)(frames * FX32_ONE) + 0.5), frameTime);
     if (countingDown) {
-        seconds -= v;
+        seconds -= step;
         if (seconds < 0) {
             seconds = 0;
         }
     } else {
-        seconds += v;
+        seconds += step;
     }
 }
 

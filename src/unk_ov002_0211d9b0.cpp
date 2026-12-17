@@ -276,8 +276,8 @@ void cameraManagerUpdate(CameraManager* self, const CameraTarget* target, const 
         MI_CpuCopyFast(&mtxs[0], dst, sizeof(MtxFx43));
     } else if (count == 2) {
         fx32 sum = weights[0] + weights[1];
-        fx32 t = (sum == 0) ? 0 : FX_Div(weights[1], sum);
-        mtxInterpolate43(dst, &mtxs[0], &mtxs[1], t);
+        fx32 blend = (sum == 0) ? 0 : FX_Div(weights[1], sum);
+        mtxInterpolate43(dst, &mtxs[0], &mtxs[1], blend);
     } else {
         MTX_Identity43(dst);
     }
@@ -409,9 +409,9 @@ void cameraManagerHandleSwitchButton(CameraManager* self) {
 //   no override. Was func_ov002_0211d9f4.
 void cameraManagerUpdateFov(CameraManager* self, fx32 defaultFov) {
     if (self->fovLerpTime >= 0 && self->fovLerpTime < self->fovLerpDuration) {
-        fx32 t = (self->fovLerpDuration == 0) ? 0 : FX_Div(self->fovLerpTime, self->fovLerpDuration);
+        fx32 progress = (self->fovLerpDuration == 0) ? 0 : FX_Div(self->fovLerpTime, self->fovLerpDuration);
         self->fovLerpTime += frameTime;
-        self->fovOverride = self->fovLerpFrom + FX_MulInline(self->fovLerpTo - self->fovLerpFrom, t);
+        self->fovOverride = self->fovLerpFrom + FX_MulInline(self->fovLerpTo - self->fovLerpFrom, progress);
     }
 
     if (self->fovKickRising != 0) {

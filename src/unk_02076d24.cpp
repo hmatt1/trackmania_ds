@@ -14,15 +14,15 @@ ObjectPool packedFilePool(8, "dsPackedFile");
 
 dsPackedFile::dsPackedFile(const char* name, u8 wait) : opened(0), bytesRead(0), waitForLoader(wait) {
     FileSystem* fs = fileSystem;
-    u32* e = fs->findPackedEntry(name);
+    u32* entry = fs->findPackedEntry(name);
     if (waitForLoader) {
         fs->waitForWork();
     }
-    opened = e != 0;
+    opened = entry != 0;
     if (opened) {
-        centralDirOffset = *e;
+        centralDirOffset = *entry;
         uLong pos = centralDirOffset + unzGetOffsetCentralDir(fs->zipFile);
-        uLong num = e - fs->getPackedEntryWords();
+        uLong num = entry - fs->getPackedEntryWords();
         zipCopy = unzOpenCopy();
         if (unzLocateFileMy(zipCopy, pos, num) != 0) {
             opened = 0;
@@ -69,9 +69,9 @@ inline s32 dsPackedFile::getUncompressedSize() {
 }
 
 s32 dsPackedFile::getFileSize(const char* name) {
-    dsPackedFile f(name, 0);
-    if (f.opened) {
-        return f.getUncompressedSize();
+    dsPackedFile file(name, 0);
+    if (file.opened) {
+        return file.getUncompressedSize();
     }
     return -1;
 }
@@ -80,19 +80,19 @@ s32 dsPackedFile::read(void* buf, s32 size) {
     if (opened) {
         FileSystem* fs = fileSystem;
         s32 total = 0;
-        u8* p = (u8*)buf;
+        u8* dst = (u8*)buf;
         u32 n = size;
         while (n != 0 && total != -1) {
             u32 len = n;
             if (waitForLoader && len > 0x400) {
                 len = 0x400;
             }
-            s32 r = unzReadCurrentFile(zipCopy, p, len);
-            if (r != -1) {
-                bytesRead += r;
-                p += len;
+            s32 got = unzReadCurrentFile(zipCopy, dst, len);
+            if (got != -1) {
+                bytesRead += got;
+                dst += len;
                 n -= len;
-                total += r;
+                total += got;
             } else {
                 total = -1;
             }

@@ -26,11 +26,11 @@ void DebugDraw::clear() {
 
 void DebugDraw::addLine(const VecFx32* from, const VecFx32* to) {
     if (color.a != 0) {
-        DebugLine e;
-        e.color = color;
-        e.from = *from;
-        e.to = *to;
-        lines.push_back(e);
+        DebugLine line;
+        line.color = color;
+        line.from = *from;
+        line.to = *to;
+        lines.push_back(line);
     }
 }
 
@@ -38,13 +38,13 @@ void DebugDraw::addLine(const VecFx32* from, const VecFx32* to) {
 // being inlined in the original (as in src/unk_0203df5c.cpp).
 #pragma auto_inline off
 void DebugDraw::addEllipse(const VecFx32* center, const VecFx32* axisA, const VecFx32* axisB) {
-    DebugEllipse e;
-    e.color = color;
+    DebugEllipse ellipse;
+    ellipse.color = color;
     // REVISIT: axisA, axisB, then center only for the ROM's order of the copies.
-    e.axisA = *axisA;
-    e.axisB = *axisB;
-    e.center = *center;
-    ellipses.push_back(e);
+    ellipse.axisA = *axisA;
+    ellipse.axisB = *axisB;
+    ellipse.center = *center;
+    ellipses.push_back(ellipse);
 }
 #pragma auto_inline reset
 
@@ -79,17 +79,17 @@ void DebugDraw::addSphere(const VecFx32* center, fx32 radius) {
 }
 
 void DebugDraw::addBox(const MtxFx43* matrix) {
-    DebugBox e;
-    e.color = color;
-    e.matrix = *matrix;
-    boxes.push_back(e);
+    DebugBox box;
+    box.color = color;
+    box.matrix = *matrix;
+    boxes.push_back(box);
 }
 
 void DebugDraw::addTriangle(const VecFx32* a, const VecFx32* b, const VecFx32* c) {
-    DebugTriangle e;
-    e.color = color;
-    e.a = *a;
-    e.b = *b;
-    e.c = *c;
-    triangles.push_back(e);
+    DebugTriangle triangle;
+    triangle.color = color;
+    triangle.a = *a;
+    triangle.b = *b;
+    triangle.c = *c;
+    triangles.push_back(triangle);
 }

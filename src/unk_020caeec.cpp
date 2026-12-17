@@ -293,11 +293,11 @@ BOOL FileNameEntryScreen::onItemChosen(u32 itemIndex) {
         return FALSE;
     }
     if (!allowOldName || compareStrings((char*)nameBuf, (char*)oldName) != 0) {
-        TrackInfo r;
+        TrackInfo info;
         SavedTracks* savedTracks_ = savedTracks;
         for (int k = 0; k < savedTracks_->savedCount(); k++) {
-            savedTracks_->getInfo(k, &r);
-            if (compareStrings((char*)nameBuf, r.trackName) == 0) {
+            savedTracks_->getInfo(k, &info);
+            if (compareStrings((char*)nameBuf, info.trackName) == 0) {
                 goTo(0x75, 2, 0, 0, 1);
                 return FALSE;
             }

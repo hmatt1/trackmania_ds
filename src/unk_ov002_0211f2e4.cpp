@@ -136,27 +136,27 @@ CarMountedCamera::CarMountedCamera(s32 kind_) : CameraController(kind_) {
     loadConfig();
 }
 
-// REVISIT: the locals are declared at the top in this order for their stack slots (up lowest, p highest), and the
+// REVISIT: the locals are declared at the top in this order for their stack slots (up lowest, eye highest), and the
 // copy to position goes through the vector's constructor (all three fields loaded, then stored); what the original
 // wrote is not known.
 void CarMountedCamera::update(const CameraTarget* target, const VecFx32* vel, int flag) {
     FxVec3 up;
     FxVec3 pos;
     FxVec3 up2;
-    VecFx32 t;
-    VecFx32 p;
+    VecFx32 lookAt;
+    VecFx32 eye;
     CameraController::update(target, vel, flag);
-    p.x = camPos.x;
-    p.y = camPos.y;
-    p.z = camPos.z;
-    MTX_MultVec43(&p, (const MtxFx43*)target, &p);
-    position = FxVec3(p);
-    t.x = camTarget.x;
-    t.y = camTarget.y;
-    t.z = camTarget.z;
-    MTX_MultVec43(&t, (const MtxFx43*)target, &t);
+    eye.x = camPos.x;
+    eye.y = camPos.y;
+    eye.z = camPos.z;
+    MTX_MultVec43(&eye, (const MtxFx43*)target, &eye);
+    position = FxVec3(eye);
+    lookAt.x = camTarget.x;
+    lookAt.y = camTarget.y;
+    lookAt.z = camTarget.z;
+    MTX_MultVec43(&lookAt, (const MtxFx43*)target, &lookAt);
     // unk_20..unk_28 (the base's) hold the direction to the target.
-    *(VecFx32*)&unk_20 = t - position;
+    *(VecFx32*)&unk_20 = lookAt - position;
     if (kind == 3) {
         up.x = target->up.x;
         up.y = target->up.y;

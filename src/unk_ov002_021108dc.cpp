@@ -189,10 +189,10 @@ void Player::update(int frames) {
     if (!active) {
         return;
     }
-    MtxFx43* m = &car_->matrix;
-    velocity = (POS(*m) - POS(matrix)) * refreshRate;
+    MtxFx43* carMatrix = &car_->matrix;
+    velocity = (POS(*carMatrix) - POS(matrix)) * refreshRate;
     speed = VEC_Mag(&velocity);
-    MI_CpuCopyFast(m, &matrix, sizeof(MtxFx43));
+    MI_CpuCopyFast(carMatrix, &matrix, sizeof(MtxFx43));
     distance += FX_Mul(speed, frameTime);
 }
 

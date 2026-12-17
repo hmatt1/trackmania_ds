@@ -44,11 +44,11 @@ MapPalette::~MapPalette() {
 inline BOOL MapPalette::func_init() {
     usedPalettes = 16;
     int i = 0xff;
-    const u16* c = paletteData->unk_0C;
+    const u16* colors = paletteData->unk_0C;
     while (usedPalettes != 0) {
         int n = 0;
         for (int j = 0; j < 15; j++) {
-            if (c[i] == 0) {
+            if (colors[i] == 0) {
                 n++;
             }
             i--;
@@ -84,15 +84,15 @@ BOOL MapPalette::load(const char* name_) {
         strcat(path, name_);
         strcat(path, ".nclr");
     }
-    FileStream* f = fileSystem->open(path, 1);
-    if (f->isOpen()) {
-        s32 size = f->getSize();
+    FileStream* file = fileSystem->open(path, 1);
+    if (file->isOpen()) {
+        s32 size = file->getSize();
         fileData = new u8[size];
-        f->read(fileData, size);
-        delete f;
+        file->read(fileData, size);
+        delete file;
         NNS_G2dGetUnpackedPaletteData(fileData, &paletteData);
     } else {
-        delete f;
+        delete file;
         return FALSE;
     }
     return func_init();

@@ -56,8 +56,8 @@ BOOL DataShareConfirmScreen::onItemChosen(int itemIndex) {
 
 // EVIDENCE: the track to send (unk_E8, unk_EC, name), given by the share host menu (src/unk_ov003_0210c0b0.cpp).
 //   Was func_ov003_0210c270.
-void DataShareConfirmScreen::setTrack(s32 a, s32 b, const char* name) {
-    unk_E8 = a;
+void DataShareConfirmScreen::setTrack(s32 entryIndex, s32 b, const char* name) {
+    unk_E8 = entryIndex;
     unk_EC = b;
     copyString(unk_F0, name);
 }

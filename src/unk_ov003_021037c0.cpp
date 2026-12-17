@@ -145,13 +145,13 @@ void DifficultySelectScreen::addDifficultyItem(FrontEndMenuItems* items, int lev
         }
         for (int i = 0; i < n; i++) {
             u8 medals = rec->getMedals(menuStateGetRaceMode(menuState_), k, level, i);
-            u8 m = ((u8)(medals & 1) << 3) | (medals >> 1);
-            if (m == 0) {
+            u8 medalRank = ((u8)(medals & 1) << 3) | (medals >> 1);
+            if (medalRank == 0) {
                 best = 0;
                 break;
             }
-            if (m < best) {
-                best = m;
+            if (medalRank < best) {
+                best = medalRank;
             }
         }
     }

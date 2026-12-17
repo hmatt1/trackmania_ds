@@ -250,9 +250,9 @@ void ScrollingTextScreen::makeTextTree() {
     textTree = new Menu(application->getLayer(0), 2);
     for (u32 i = 0; i < textNodes.size(); i++) {
         textNodes[i]->depth = 100;
-        MenuNode* t = textNodes[i].ptr;
-        if (t->pos.y > -FX32_CONST(30) && t->pos.y < FX32_CONST(414)) {
-            textTree->addNode(t);
+        MenuNode* textNode = textNodes[i].ptr;
+        if (textNode->pos.y > -FX32_CONST(30) && textNode->pos.y < FX32_CONST(414)) {
+            textTree->addNode(textNode);
         }
     }
 }

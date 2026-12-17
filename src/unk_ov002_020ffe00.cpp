@@ -283,8 +283,8 @@ void PauseScreen::updateScreen(int frames) {
 
 void PauseScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     MenuScreen::makeMenus(titleMenu_, itemMenu_);
-    RefPtr<MenuNode> t = makeFittedTextByName(uiSpriteTable, "PauseMsg");
-    titleMenu_.ptr->addNode(toNodePtr(t.ptr));
+    RefPtr<MenuNode> message = makeFittedTextByName(uiSpriteTable, "PauseMsg");
+    titleMenu_.ptr->addNode(toNodePtr(message.ptr));
     BOOL show = TRUE;
     RaceSetup* raceSetup_ = raceSetup;
     if (networkGame->inNetworkGame && !ownsPause) {
@@ -595,9 +595,9 @@ void PauseScreen::changeTrack() {
     case 2: {
         resumeRace();
         stateMachine->setNextState(prevScreen);
-        NetworkRace* r = (NetworkRace*)stateMachine->getState(0x27);
-        if (r) {
-            r->retire();
+        NetworkRace* race = (NetworkRace*)stateMachine->getState(0x27);
+        if (race) {
+            race->retire();
         }
         return;
     }

@@ -664,12 +664,12 @@ void MenuScreen::makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_
         Unk_Vec2 pos;
         pos.x = layout.itemRightX;
         pos.y = y;
-        MenuItemNodes r = makeItemNode(i, &pos);
-        r.node.ptr->moveDelay = k;
-        itemMenu_.ptr->addNode(r.node);
-        itemRows.push_back(r);
+        MenuItemNodes nodes = makeItemNode(i, &pos);
+        nodes.node.ptr->moveDelay = k;
+        itemMenu_.ptr->addNode(nodes.node);
+        itemRows.push_back(nodes);
         if (i == n - 1) {
-            r.unk_08.ptr->setVisible(0);
+            nodes.unk_08.ptr->setVisible(0);
         }
         y += step;
         k += 4;
@@ -679,24 +679,24 @@ void MenuScreen::makeItemNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_
 // EVIDENCE: makeItemNode: makes item menuItemIndex's node, text and sprites at pos (makeItemNodes and the scrolling in
 //   updateScreen). Was func_020b8f50.
 MenuItemNodes MenuScreen::makeItemNode(u32 menuItemIndex, const Unk_Vec2* pos) {
-    MenuItemNodes r;
+    MenuItemNodes nodes;
     MenuItem* menuItem = &menuItems[menuItemIndex];
     UiFactory* uiFactory_ = uiFactory;
-    s32 h = getFont(uiFactory_, itemFont).ptr->lineHeight;
-    r.text = makeText(uiFactory_, menuItem->text, 0, h / 2, itemFont, 0, 1, 0x100000);
+    s32 lineHeight = getFont(uiFactory_, itemFont).ptr->lineHeight;
+    nodes.text = makeText(uiFactory_, menuItem->text, 0, lineHeight / 2, itemFont, 0, 1, 0x100000);
     if (menuItem->target == 152 || menuItem->target == 149) {
-        r.text.ptr->setPaletteOffset(1);
+        nodes.text.ptr->setPaletteOffset(1);
     }
-    s32 w = toNodePtr(r.text.ptr).ptr->size.x;
-    r.node = new MenuNode(pos->x - w, pos->y, w, h + 0x2000, menuItemIndex);
-    r.node.ptr->addChild(toNodePtr(r.text.ptr));
-    r.node.ptr->navMode = 1;
-    r.node.ptr->navAxes = 2;
-    r.node.ptr->moveSound = uiFactory_->moveSound;
-    r.node.ptr->selectSound = uiFactory_->selectSound;
-    r.node.ptr->wraps = menuItems.size() <= layout.shownCount && layout.wraps == 1;
-    addItemSprites(&r, menuItemIndex);
-    return r;
+    s32 w = toNodePtr(nodes.text.ptr).ptr->size.x;
+    nodes.node = new MenuNode(pos->x - w, pos->y, w, lineHeight + 0x2000, menuItemIndex);
+    nodes.node.ptr->addChild(toNodePtr(nodes.text.ptr));
+    nodes.node.ptr->navMode = 1;
+    nodes.node.ptr->navAxes = 2;
+    nodes.node.ptr->moveSound = uiFactory_->moveSound;
+    nodes.node.ptr->selectSound = uiFactory_->selectSound;
+    nodes.node.ptr->wraps = menuItems.size() <= layout.shownCount && layout.wraps == 1;
+    addItemSprites(&nodes, menuItemIndex);
+    return nodes;
 }
 
 // EVIDENCE: adds item menuItemIndex's extra nodes to its row: the entry 148 and 130 sprites, the item's two optional sprite
@@ -705,11 +705,11 @@ MenuItemNodes MenuScreen::makeItemNode(u32 menuItemIndex, const Unk_Vec2* pos) {
 void MenuScreen::addItemSprites(MenuItemNodes* nodes, u32 menuItemIndex) {
     s32 half;
     fx32 y;
-    fx32 x0;
+    fx32 nodeX;
     UiFactory* uiFactory_ = uiFactory;
     MenuItem* menuItem = &menuItems[menuItemIndex];
     half = getFont(uiFactory_, itemFont).ptr->lineHeight / 2;
-    x0 = nodes->node.ptr->pos.x;
+    nodeX = nodes->node.ptr->pos.x;
     y = layout.itemStep - (layout.itemStep - getFont(uiFactory, itemFont).ptr->lineHeight) / 2 - 0x1000;
     s32 w = nodes->node.ptr->size.x;
     nodes->unk_08 = makeEntryNode(
@@ -727,12 +727,12 @@ void MenuScreen::addItemSprites(MenuItemNodes* nodes, u32 menuItemIndex) {
     }
     if (menuItem->hasExtraText) {
         // REVISIT: released as RefPtr does (no reload), not as Unk_Ptr.
-        RefPtr<TextNode> t =
-            makeText(uiFactory, menuItem->extraText, menuItem->extraTextPos.x - x0, half + menuItem->extraTextPos.y, 1, 0, 1, 0x100000);
+        RefPtr<TextNode> text =
+            makeText(uiFactory, menuItem->extraText, menuItem->extraTextPos.x - nodeX, half + menuItem->extraTextPos.y, 1, 0, 1, 0x100000);
         if (menuItem->target == 152 || menuItem->target == 149) {
-            t.ptr->setPaletteOffset(1);
+            text.ptr->setPaletteOffset(1);
         }
-        nodes->node.ptr->addChild(toNodePtr(t.ptr));
+        nodes->node.ptr->addChild(toNodePtr(text.ptr));
     }
 }
 
@@ -768,11 +768,11 @@ void cyclePalette(MenuScreen* self) {
 void MenuScreen::chooseItem(u32 menuItemIndex) {
     if (menuItemIndex < menuItems.size()) {
         selected = menuItemIndex;
-        MenuItem* e = &menuItems.begin()[menuItemIndex];
-        if (e->target != 0x98 && onItemChosen(menuItemIndex)) {
+        MenuItem* item = &menuItems.begin()[menuItemIndex];
+        if (item->target != 0x98 && onItemChosen(menuItemIndex)) {
             s32 how = 0;
-            if (e->changesMode != 0) {
-                switch (e->target) {
+            if (item->changesMode != 0) {
+                switch (item->target) {
                 case 5:
                 case 100:
                 case 101:
@@ -785,7 +785,7 @@ void MenuScreen::chooseItem(u32 menuItemIndex) {
                     break;
                 }
             }
-            goTo(e->target, e->fade, 0, how, 1);
+            goTo(item->target, item->fade, 0, how, 1);
         }
     }
 }

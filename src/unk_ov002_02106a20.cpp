@@ -572,10 +572,10 @@ extern "C" void trackPieceUpdateCentre(TrackPiece* self) {
     if (sz & 1) {
         sz--;
     }
-    const VecFx32& t = *(const VecFx32*)&self->model.ptr->matrix._30;
-    self->centre.x = t.x;
-    self->centre.y = t.y;
-    self->centre.z = t.z;
+    const VecFx32& position = *(const VecFx32*)&self->model.ptr->matrix._30;
+    self->centre.x = position.x;
+    self->centre.y = position.y;
+    self->centre.z = position.z;
     self->centreOffset.y = 0;
     if (self->rotation == 0) {
         self->centreOffset.x = -FX_Mul(FX_Div((fx32)((double)(sx << 12) + 0.5), FX32_CONST(2)), FX32_CONST(32));
@@ -716,10 +716,10 @@ extern "C" void trackPieceSetDupCollision(TrackPiece* self, int dupIndex) {
 //   lowModel by level); RaceTrack sets 0 for the near pieces and 1.. by distance (raceTrackSetDetailLevels). Was
 //   trackPieceSetDetailLevel.
 extern "C" void trackPieceSetDetailLevel(TrackPiece* self, int detailLevel, u8 lowOrderOffset) {
-    u8 v = s_unk_0212b650[detailLevel];
-    self->model.ptr->drawOrder = v;
+    u8 drawOrder = s_unk_0212b650[detailLevel];
+    self->model.ptr->drawOrder = drawOrder;
     if (self->lowModel.ptr != 0) {
-        self->lowModel.ptr->drawOrder = v + lowOrderOffset;
+        self->lowModel.ptr->drawOrder = drawOrder + lowOrderOffset;
     }
     self->detailLevel = detailLevel;
     if (!self->hasLowModel && detailLevel == 1) {
@@ -749,13 +749,13 @@ extern "C" void trackPieceSetDetailLevel(TrackPiece* self, int detailLevel, u8 l
 //   (up to 3) farthest pieces of detailPieces and 0 to the others. Why those pieces are drawn translucent is not
 //   known. Was func_ov002_02108330.
 extern "C" void trackPieceSetLowModelTranslucent(TrackPiece* self, bool useAlpha) {
-    Visual3d* p = self->lowModel.ptr;
-    if (p == 0) {
+    Visual3d* lowModel = self->lowModel.ptr;
+    if (lowModel == 0) {
         return;
     }
-    p->useAmbient = 0;
-    p->useDiffuse = 0;
-    p->useAlpha = useAlpha;
+    lowModel->useAmbient = 0;
+    lowModel->useDiffuse = 0;
+    lowModel->useAlpha = useAlpha;
     self->lowModel.ptr->alpha = useAlpha ? 30 : 31;
 }
 

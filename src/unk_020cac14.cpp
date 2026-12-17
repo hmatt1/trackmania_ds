@@ -72,12 +72,12 @@ void LoadTrackScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
         addEntry(items, 0, i);
     }
     // REVISIT: the items as the std::vector they are (src/unk_020bb914.h declares them as a struct).
-    Unk_020c846c_Vec& v = *(Unk_020c846c_Vec*)items;
+    Unk_020c846c_Vec& itemList = *(Unk_020c846c_Vec*)items;
     if (sortOrder == 0) {
-        std::sort(v.begin(), v.end(), compareSavedTracksByName);
+        std::sort(itemList.begin(), itemList.end(), compareSavedTracksByName);
     } else if (sortOrder == 1) {
-        std::sort(v.rbegin(), v.rend(), compareSavedTracksByName);
+        std::sort(itemList.rbegin(), itemList.rend(), compareSavedTracksByName);
     } else if (sortOrder == 2) {
-        std::sort(v.begin(), v.end(), compareSavedTracksByDate);
+        std::sort(itemList.begin(), itemList.end(), compareSavedTracksByDate);
     }
 }

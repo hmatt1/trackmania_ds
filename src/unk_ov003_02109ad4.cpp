@@ -93,12 +93,12 @@ ControlOptionsScreen::~ControlOptionsScreen() {}
 
 void ControlOptionsScreen::enter(int prevState) {
     FrontEndScreen::enter(prevState);
-    Profile* p = Unk_ov003_02109ad4_profile();
-    handChoice->setChoice(p->rightHanded == 0);
+    Profile* profile = Unk_ov003_02109ad4_profile();
+    handChoice->setChoice(profile->rightHanded == 0);
     if (getRumblePak()->isInserted()) {
-        rumbleChoice->setChoice(p->rumble == 0);
+        rumbleChoice->setChoice(profile->rumble == 0);
     }
-    lastRumbleChoice = p->rumble == 0;
+    lastRumbleChoice = profile->rumble == 0;
     for (int i = 0; i < 2; i++) {
         unk_6C[i] = -1;
     }
@@ -106,10 +106,10 @@ void ControlOptionsScreen::enter(int prevState) {
 
 void ControlOptionsScreen::leave(int nextState) {
     if (confirmed != 0) {
-        Profile* p = Unk_ov003_02109ad4_profile();
-        profileSetRightHanded(p, handChoice->choice == 0);
+        Profile* profile = Unk_ov003_02109ad4_profile();
+        profileSetRightHanded(profile, handChoice->choice == 0);
         if (getRumblePak()->isInserted()) {
-            profileSetRumble(p, rumbleChoice->choice == 0);
+            profileSetRumble(profile, rumbleChoice->choice == 0);
         }
     }
     getRumblePak()->stopRumble();

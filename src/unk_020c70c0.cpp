@@ -109,10 +109,10 @@ void SavedTrackScreen::saveLayers() {
     application->setLayers(0, 0, 0);
     s32 n = layerGetVisualCount(savedLayer0.ptr);
     for (s32 i = 0; i < n; i++) {
-        Visual* e = layerGetVisuals(savedLayer0.ptr)[i].ptr;
-        if (e->visualType == 2 || e->visualType == 3) {
-            delete e->context;
-            e->context = 0;
+        Visual* visual = layerGetVisuals(savedLayer0.ptr)[i].ptr;
+        if (visual->visualType == 2 || visual->visualType == 3) {
+            delete visual->context;
+            visual->context = 0;
         }
     }
 }
@@ -316,9 +316,9 @@ void SavedTrackScreen::addEntry(MenuItems* items, int kind, int slotIndex) {
         flags = ((1 << env) << 2) | 2;
     }
     if ((envFilter & flags) == 0 && kind == 0) {
-        TrackInfo r;
-        savedTracks_->getInfo(slotIndex, &r);
-        memcpy(entryNames[slotIndex].unk_00, r.trackName, 12);
+        TrackInfo info;
+        savedTracks_->getInfo(slotIndex, &info);
+        memcpy(entryNames[slotIndex].unk_00, info.trackName, 12);
         MenuItem item(nameOf(slotIndex), itemState, 2, 0);
         item.entryIndex = slotIndex;
         item.entryFlags = flags;
@@ -344,19 +344,19 @@ void SavedTrackScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
         addEntry(items, 0, i);
     }
     // REVISIT: the items as the std::vector they are (src/unk_020bb914.h declares them as a struct).
-    Unk_020c846c_Vec& v = *(Unk_020c846c_Vec*)items;
-    Unk_020c846c_Vec::iterator first = v.begin();
-    Unk_020c846c_Vec::reverse_iterator last = v.rend();
+    Unk_020c846c_Vec& itemList = *(Unk_020c846c_Vec*)items;
+    Unk_020c846c_Vec::iterator first = itemList.begin();
+    Unk_020c846c_Vec::reverse_iterator last = itemList.rend();
     if (hasBlankSlot != 0) {
-        first = v.begin() + 1;
-        last = v.rend() - 1;
+        first = itemList.begin() + 1;
+        last = itemList.rend() - 1;
     }
     if (sortOrder == 0) {
-        std::sort(first, v.end(), compareSavedTracksByName);
+        std::sort(first, itemList.end(), compareSavedTracksByName);
     } else if (sortOrder == 1) {
-        std::sort(v.rbegin(), last, compareSavedTracksByName);
+        std::sort(itemList.rbegin(), last, compareSavedTracksByName);
     } else if (sortOrder == 2) {
-        std::sort(first, v.end(), compareSavedTracksByDate);
+        std::sort(first, itemList.end(), compareSavedTracksByDate);
     }
 }
 

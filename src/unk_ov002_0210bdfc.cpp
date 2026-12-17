@@ -406,7 +406,7 @@ fx32 smokeDriftSpeed = 0x400;
 
 void playerCarSetSkin(PlayerCar* car, s32 variant);
 void playerCarPlaceWheels(PlayerCar* car);
-void func_ov002_0210c26c(PlayerCar* car, int a);
+void func_ov002_0210c26c(PlayerCar* car, int unused);
 void playerCarSetVisible(PlayerCar* car, int visible);
 void playerCarResetParticles(PlayerCar* car);
 void playerCarSetLod(PlayerCar* car, u32 lod, int force);
@@ -734,36 +734,36 @@ PlayerCar::~PlayerCar() {
 //   (input.brake) and a forward gear) or (the throttle key held (input.throttle) and reverse): the car is braking;
 //   the network player passes the received braking flag. Was func_ov002_0210cbcc.
 void playerCarSetBrakeLights(PlayerCar* car, BOOL on) {
-    VisualShader* m = matOf(car->body);
+    VisualShader* shader = matOf(car->body);
     car->braking = on;
     if (on) {
-        m->lampAlpha0 += 3;
+        shader->lampAlpha0 += 3;
     } else {
-        m->lampAlpha0 -= 3;
+        shader->lampAlpha0 -= 3;
     }
-    if (m->lampAlpha0 > car->brakeLightMax) {
-        m->lampAlpha0 = car->brakeLightMax;
+    if (shader->lampAlpha0 > car->brakeLightMax) {
+        shader->lampAlpha0 = car->brakeLightMax;
     }
-    if (m->lampAlpha0 < car->brakeLightMin) {
-        m->lampAlpha0 = car->brakeLightMin;
+    if (shader->lampAlpha0 < car->brakeLightMin) {
+        shader->lampAlpha0 = car->brakeLightMin;
     }
 }
 
 // EVIDENCE: LocalPlayer's update calls it with (gear < 0) every frame (the network player with a flag of its
 //   state): steps the body material's unk_05 up by 3 to 24 when on, down to 0 when off. Was func_ov002_0210cb80.
 void playerCarSetReverseLights(PlayerCar* car, BOOL on) {
-    VisualShader* m = matOf(car->body);
+    VisualShader* shader = matOf(car->body);
     car->reversing = on;
     if (on) {
-        m->lampAlpha1 += 3;
+        shader->lampAlpha1 += 3;
     } else {
-        m->lampAlpha1 -= 3;
+        shader->lampAlpha1 -= 3;
     }
-    if (m->lampAlpha1 > 24) {
-        m->lampAlpha1 = 24;
+    if (shader->lampAlpha1 > 24) {
+        shader->lampAlpha1 = 24;
     }
-    if (m->lampAlpha1 < 0) {
-        m->lampAlpha1 = 0;
+    if (shader->lampAlpha1 < 0) {
+        shader->lampAlpha1 = 0;
     }
 }
 
@@ -967,7 +967,7 @@ void playerCarSetVisible(PlayerCar* car, int visible) {
     playerCarSetLod(car, car->shownLod, 1);
 }
 
-void func_ov002_0210c26c(PlayerCar* car, int a) {}
+void func_ov002_0210c26c(PlayerCar* car, int unused) {}
 
 // EVIDENCE: the four wheels' matrices (wheelMatrices) from matrix, CarParams frontWheel/rearWheel (frontWheelX.., rearWheelX..,
 //   x mirrored for the right side) and the spin angle wheelAngle (MTX_RotX43). Was func_ov002_0210c040.
@@ -978,31 +978,31 @@ void playerCarPlaceWheels(PlayerCar* car) {
     fx32 wheelAngle = car->wheelAngle;
     MtxFx43 rot;
     MTX_RotX43(&rot, FX_SinIdx(Unk_radToIdx(wheelAngle)), FX_CosIdx(Unk_radToIdx(wheelAngle)));
-    MtxFx43 m;
-    MI_CpuCopyFast(&rot, &m, sizeof(MtxFx43));
-    MTX_Concat43(&m, &car->matrix, &m);
-    m._30 = car->frontWheelX;
-    m._31 = car->frontWheelY;
-    m._32 = car->frontWheelZ;
-    MTX_MultVec43((VecFx32*)m.m[3], &car->matrix, (VecFx32*)m.m[3]);
-    MI_CpuCopyFast(&m, &car->wheelMatrices[0], sizeof(MtxFx43));
-    m._30 = car->frontWheelX;
-    m._31 = car->frontWheelY;
-    m._32 = car->frontWheelZ;
-    m._30 = -m._30;
-    MTX_MultVec43((VecFx32*)m.m[3], &car->matrix, (VecFx32*)m.m[3]);
-    MI_CpuCopyFast(&m, &car->wheelMatrices[1], sizeof(MtxFx43));
-    m._30 = car->rearWheelX;
-    m._31 = car->rearWheelY;
-    m._32 = car->rearWheelZ;
-    MTX_MultVec43((VecFx32*)m.m[3], &car->matrix, (VecFx32*)m.m[3]);
-    MI_CpuCopyFast(&m, &car->wheelMatrices[2], sizeof(MtxFx43));
-    m._30 = car->rearWheelX;
-    m._31 = car->rearWheelY;
-    m._32 = car->rearWheelZ;
-    m._30 = -m._30;
-    MTX_MultVec43((VecFx32*)m.m[3], &car->matrix, (VecFx32*)m.m[3]);
-    MI_CpuCopyFast(&m, &car->wheelMatrices[3], sizeof(MtxFx43));
+    MtxFx43 wheelMatrix;
+    MI_CpuCopyFast(&rot, &wheelMatrix, sizeof(MtxFx43));
+    MTX_Concat43(&wheelMatrix, &car->matrix, &wheelMatrix);
+    wheelMatrix._30 = car->frontWheelX;
+    wheelMatrix._31 = car->frontWheelY;
+    wheelMatrix._32 = car->frontWheelZ;
+    MTX_MultVec43((VecFx32*)wheelMatrix.m[3], &car->matrix, (VecFx32*)wheelMatrix.m[3]);
+    MI_CpuCopyFast(&wheelMatrix, &car->wheelMatrices[0], sizeof(MtxFx43));
+    wheelMatrix._30 = car->frontWheelX;
+    wheelMatrix._31 = car->frontWheelY;
+    wheelMatrix._32 = car->frontWheelZ;
+    wheelMatrix._30 = -wheelMatrix._30;
+    MTX_MultVec43((VecFx32*)wheelMatrix.m[3], &car->matrix, (VecFx32*)wheelMatrix.m[3]);
+    MI_CpuCopyFast(&wheelMatrix, &car->wheelMatrices[1], sizeof(MtxFx43));
+    wheelMatrix._30 = car->rearWheelX;
+    wheelMatrix._31 = car->rearWheelY;
+    wheelMatrix._32 = car->rearWheelZ;
+    MTX_MultVec43((VecFx32*)wheelMatrix.m[3], &car->matrix, (VecFx32*)wheelMatrix.m[3]);
+    MI_CpuCopyFast(&wheelMatrix, &car->wheelMatrices[2], sizeof(MtxFx43));
+    wheelMatrix._30 = car->rearWheelX;
+    wheelMatrix._31 = car->rearWheelY;
+    wheelMatrix._32 = car->rearWheelZ;
+    wheelMatrix._30 = -wheelMatrix._30;
+    MTX_MultVec43((VecFx32*)wheelMatrix.m[3], &car->matrix, (VecFx32*)wheelMatrix.m[3]);
+    MI_CpuCopyFast(&wheelMatrix, &car->wheelMatrices[3], sizeof(MtxFx43));
 }
 
 void PlayerCarView::setHubMatrix(int wheelIndex, const MtxFx43* hubMatrix) {

@@ -187,11 +187,11 @@ extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 frames) {
     if (players->localPlayerIndex == self->index) {
         s32 surface2 = _Z15getWheelSurfaceP10CarPhysicsi(self->physics, 2);
         s32 surface3 = _Z15getWheelSurfaceP10CarPhysicsi(self->physics, 3);
-        BOOL b = surface2 == 0 || surface3 == 0;
-        BOOL c = surface2 != 0 || surface3 != 0;
+        BOOL onTarmac = surface2 == 0 || surface3 == 0;
+        BOOL offTarmac = surface2 != 0 || surface3 != 0;
         s32 sideSpeed = self->physics->sideSpeed;
         BOOL fast = sideSpeed > 0x1666 || sideSpeed < -0x1665;
-        carAudioUpdateSkids(audio, fast && self->physics->onGround, b, c);
+        carAudioUpdateSkids(audio, fast && self->physics->onGround, onTarmac, offTarmac);
         if (fast && self->physics->onGround) {
             carRumbleOnSkid(Unk_020a79ac_getInstance(), sideSpeed);
         }
@@ -210,8 +210,8 @@ extern "C" void _ZN11LocalPlayer6updateEi(LocalPlayerView* self, s32 frames) {
             FxVec3 n(V3(self->physics->velocityX));
             n.normalize();
             LocalPlayerVec dv = (*(LocalPlayerVec*)&self->physics->collisionPointX - self->physics->matrix.row3) * 0x5000;
-            s32 r = application->random.next() & 3;
-            carAudioPlayCollision(audio, r, &dv, self->speed, normal.dot(n));
+            s32 collisionVoiceIndex = application->random.next() & 3;
+            carAudioPlayCollision(audio, collisionVoiceIndex, &dv, self->speed, normal.dot(n));
             self->collisionSoundDelay = 0x800;
         }
     }

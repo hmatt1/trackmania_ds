@@ -105,9 +105,9 @@ CollisionShape* CollisionWorld::createTrimesh(const NameId<GraphicsNames>& name,
 }
 
 CollisionShape* CollisionWorld::createTrimeshWithGrid(const NameId<GraphicsNames>& name, u32 cellsX, u32 cellsY, u32 cellsZ, u32 mask) {
-    TrimeshPrimitive* p = new (trimeshPrimitivePool) TrimeshPrimitive(name, mask);
-    trimeshCreateGrid(p, cellsX, cellsY, cellsZ);
-    return p;
+    TrimeshPrimitive* trimesh = new (trimeshPrimitivePool) TrimeshPrimitive(name, mask);
+    trimeshCreateGrid(trimesh, cellsX, cellsY, cellsZ);
+    return trimesh;
 }
 
 // REVISIT: the shapes' type (CollisionShape::type) is declared volatile only for this function: read volatile, the
@@ -140,13 +140,13 @@ BOOL CollisionWorld::castSegment(const CollisionSegment* seg, std::vector<Collis
     if (n != 0) {
         RefPtr<CollisionShape>* shape = &shapes[0];
         BOOL ret = FALSE;
-        CollisionHit h;
-        CollisionHit* ph = hits != 0 ? &h : 0;
+        CollisionHit hit;
+        CollisionHit* ph = hits != 0 ? &hit : 0;
         for (int i = n - 1; i >= 0; i--) {
-            CollisionShape* s = shape[i].ptr;
-            if ((s->mask & mask) != 0 && (s->mask & exclude) == 0 && s->intersectSegment(seg, ph)) {
+            CollisionShape* other = shape[i].ptr;
+            if ((other->mask & mask) != 0 && (other->mask & exclude) == 0 && other->intersectSegment(seg, ph)) {
                 if (ph != 0) {
-                    hits->push_back(h);
+                    hits->push_back(hit);
                     ret = TRUE;
                 } else {
                     return TRUE;
@@ -231,17 +231,17 @@ BOOL CollisionWorld::castQueuedSegments() {
         RefPtr<CollisionShape>* shape = &shapes[0];
         CollisionHit hit;
         for (int i = count - 1; i >= 0; i--) {
-            CollisionShape* s = shape[i].ptr;
-            if ((s->mask & queryMask) != 0 && (s->mask & queryExclude) == 0) {
-                if (s->type == 2) {
-                    if (((TrimeshPrimitive*)s)->intersectQueuedSegments(&queuedSegments, &queuedMin, &queuedMax)) {
+            CollisionShape* other = shape[i].ptr;
+            if ((other->mask & queryMask) != 0 && (other->mask & queryExclude) == 0) {
+                if (other->type == 2) {
+                    if (((TrimeshPrimitive*)other)->intersectQueuedSegments(&queuedSegments, &queuedMin, &queuedMax)) {
                         ret = TRUE;
                     }
                 } else {
                     for (u32 j = 0; j < n; j++) {
                         QueuedSegment& queuedSegment = queuedSegments[j];
                         CollisionHit* ph = queuedSegment.hits != 0 ? &hit : 0;
-                        if (s->intersectSegment(&queuedSegment.segment, ph)) {
+                        if (other->intersectSegment(&queuedSegment.segment, ph)) {
                             if (ph != 0) {
                                 queuedSegment.hits->push_back(hit);
                             }
@@ -259,18 +259,18 @@ BOOL CollisionWorld::castQueuedSegments() {
 BOOL CollisionWorld::collideShape(CollisionShape* shape, CollisionHit* hit, u32 mask, u32 exclude) {
     u32 n = shapes.size();
     if (n != 0) {
-    RefPtr<CollisionShape>* p = &shapes[0];
+    RefPtr<CollisionShape>* slot = &shapes[0];
     BOOL ret = FALSE;
-    u32 t = shape->type;
+    u32 shapeType = shape->type;
     u32 i;
     for (i = 0; i < n; i++) {
-        CollisionShape* o = p->ptr;
-        if ((o->mask & mask) != 0 && (o->mask & exclude) == 0 && shape != o) {
-            ShapePairTest& shapePairTest = shapePairTests[t][o->type];
+        CollisionShape* other = slot->ptr;
+        if ((other->mask & mask) != 0 && (other->mask & exclude) == 0 && shape != other) {
+            ShapePairTest& shapePairTest = shapePairTests[shapeType][other->type];
             if (shapePairTest.test != 0) {
-                bool b = shapePairTest.swap == 0;
-                CollisionShape* x = b ? shape : o;
-                CollisionShape* y = b ? o : shape;
+                bool inOrder = shapePairTest.swap == 0;
+                CollisionShape* x = inOrder ? shape : other;
+                CollisionShape* y = inOrder ? other : shape;
                 if (shapePairTest.test(x, y, hit, shapePairTest.swap)) {
                     if (hit != 0) {
                         ret = TRUE;
@@ -280,7 +280,7 @@ BOOL CollisionWorld::collideShape(CollisionShape* shape, CollisionHit* hit, u32 
                 }
             }
         }
-        p++;
+        slot++;
     }
     return ret;
     }
@@ -296,12 +296,12 @@ void CollisionWorld::removeShape(CollisionShape* shape) {
     if (n == 0) {
         return;
     }
-    RefPtr<CollisionShape>* p = &shapes[0];
+    RefPtr<CollisionShape>* slots = &shapes[0];
     for (u32 i = 0; i < n; i++) {
-        if (p[i].ptr == shape) {
+        if (slots[i].ptr == shape) {
             u32 last = n - 1;
             if (i < last) {
-                p[i] = p[last];
+                slots[i] = slots[last];
             }
             shapes.resize(n - 1);
             return;
@@ -312,9 +312,9 @@ void CollisionWorld::removeShape(CollisionShape* shape) {
 void CollisionWorld::removeAllShapes() {
     shapes.clear();
     CollisionMeshResourceTable::releaseAll();
-    CollisionMeshResourceTable* t = CollisionMeshResourceTable::Single::getInstance();
+    CollisionMeshResourceTable* table = CollisionMeshResourceTable::Single::getInstance();
     // REVISIT: an empty walk of the table's list: the ROM's loop has no body left (a debug print compiled out?).
-    for (std::list<ResourceListEntry>::iterator it = t->loadedList.begin(); it != t->loadedList.end(); ++it) {
+    for (std::list<ResourceListEntry>::iterator it = table->loadedList.begin(); it != table->loadedList.end(); ++it) {
     }
 }
 

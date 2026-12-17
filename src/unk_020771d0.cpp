@@ -113,11 +113,11 @@ extern "C" MallInfo dlmallinfo(void);
 // EVIDENCE: moreCoreBlockSize (the block MORECORE took) less dlmallinfo's in-use bytes; GraphicsManager::getFreeMemory
 //   returns it. Was func_02077294.
 extern "C" int heapFreeBytes(void) {
-    MallInfo a = dlmallinfo();
-    return moreCoreBlockSize - a.unk_1C;
+    MallInfo info = dlmallinfo();
+    return moreCoreBlockSize - info.unk_1C;
 }
 
-extern "C" void func_02077290(int a) {}
+extern "C" void func_02077290(int unused) {}
 
 void* operator new(size_t size) {
     return dlmalloc(size);

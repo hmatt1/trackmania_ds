@@ -400,8 +400,8 @@ void NetworkFileTransfer::leave(int nextState) {
     receiveData = 0;
     std::string s;
     fileName.swap(s);  // std::string::swap: the copy kept is src/unk_020958a4.cpp's (0x020958d0)
-    std::vector<std::string> v;
-    v.swap(fileList);
+    std::vector<std::string> emptyList;
+    emptyList.swap(fileList);
     brightnessFadeSet(brightnessFade, 0x1000, 0x1000, 0x3f, 0x3f);
 }
 
@@ -423,10 +423,10 @@ void NetworkFileTransfer::onFileStart(FileTransferMsg* msg, u32 from) {
             fileName = msg->fileName;
             receiveData = fileSystem->createMemoryFile(s.c_str(), fileSize);
         }
-        FileTransferAnswer m;
-        m.type = 18;
-        m.kindAndValue = (msg->kindAndValue & 0xffffff) | 0x10000000;
-        wirelessLayer->send(&m, sizeof(m), 0);
+        FileTransferAnswer answer;
+        answer.type = 18;
+        answer.kindAndValue = (msg->kindAndValue & 0xffffff) | 0x10000000;
+        wirelessLayer->send(&answer, sizeof(answer), 0);
     } else if (kind == 3) {
         state = 4;
         doneFrames = 8;
@@ -547,7 +547,7 @@ void NetworkFileTransfer::onFilePiece(FileTransferMsg* msg, u32 from) {
         fileName.erase(dot, strlen(fileName.c_str()));
     }
     if (hzc) {
-        RefPtr<CollisionShape> s(
+        RefPtr<CollisionShape> shape(
             CollisionWorldHolder<CollisionWorldBase>::s_instance->createTrimesh(NameId<GraphicsNames>(fileName.c_str()), 1));
     } else if (dcsc) {
         ResourceTable<ScriptTable>::Single::getInstance()->get(
@@ -573,12 +573,12 @@ void NetworkFileTransfer::readFileToSend() {
         s.erase(len - 9, len);
         s.append(".hzc");
     }
-    FileStream* f = fileSystem->open(s.c_str(), 1);
-    if (f != 0) {
-        fileSize = f->getSize();
+    FileStream* file = fileSystem->open(s.c_str(), 1);
+    if (file != 0) {
+        fileSize = file->getSize();
         sendData = new u8[fileSize];
-        f->read(sendData, fileSize);
-        f->close();
-        delete f;
+        file->read(sendData, fileSize);
+        file->close();
+        delete file;
     }
 }

@@ -99,22 +99,22 @@ void PlatformRace::update(int frames) {
         }
         return;
     }
-    RaceTrack* p;
+    RaceTrack* raceTrack_;
     PlayerManager* players;
     players = playerManager;
-    p = raceTrack;
-    updateRace(p, frames);
-    if (p->replayMode == 1) {
+    raceTrack_ = raceTrack;
+    updateRace(raceTrack_, frames);
+    if (raceTrack_->replayMode == 1) {
         PlayerView* ghost = playerManagerGetGhost(players, 0);
         if (ghost->recording->atEnd) {
             ghost->reset();
-            raceTrackResetWithHud(p);
+            raceTrackResetWithHud(raceTrack_);
             playerManagerStartAll(playerManager);
         }
         RaceState::update(frames);
         return;
     }
-    if (p->replayMode == 2 && inputDevice->isPressed(8)) {
+    if (raceTrack_->replayMode == 2 && inputDevice->isPressed(8)) {
         fadingOut = 1;
         brightnessFadeToWhite(brightnessFade, 0x3f, 0x3f, 0xf6);
         finished = 0;

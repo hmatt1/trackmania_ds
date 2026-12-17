@@ -486,13 +486,13 @@ extern "C" void trackSceneUpdate(TrackScene* self) {
     TrackSceneVec dir(cam->matrix._20, 0, cam->matrix._22);
     dir.normalize();
 
-    TrackSceneVec l1(dir.x, -0x2665, dir.z);
-    l1.normalize();
-    gfx->setLight(1, (const VecFx32*)&l1, &FxColor(0x385, 0x385, 0x385, 0x385));
+    TrackSceneVec light1Dir(dir.x, -0x2665, dir.z);
+    light1Dir.normalize();
+    gfx->setLight(1, (const VecFx32*)&light1Dir, &FxColor(0x385, 0x385, 0x385, 0x385));
 
-    TrackSceneVec l2(dir.x, -0x665, dir.z);
-    l2.normalize();
-    gfx->setLight(2, (const VecFx32*)&l2, &FxColor(0x68f, 0x68f, 0x68f, 0x68f));
+    TrackSceneVec light2Dir(dir.x, -0x665, dir.z);
+    light2Dir.normalize();
+    gfx->setLight(2, (const VecFx32*)&light2Dir, &FxColor(0x68f, 0x68f, 0x68f, 0x68f));
 }
 
 // EVIDENCE: turns the sky by skySpinSpeed and puts it at pos (at height 0). Was func_ov002_02121d94.
@@ -634,8 +634,8 @@ extern "C" void trackSceneSetStartModel(TrackScene* self, Visual3dView* startMod
         if (self->startModel->shader == 0) {
             delete self->startModel->context;
             self->startModel->context = 0;
-            VisualShader* p = new VisualShader();
-            self->startModel->setShader(p);
+            VisualShader* shader = new VisualShader();
+            self->startModel->setShader(shader);
         }
         if (raceTrack->replayMode == 0) {
             self->startModel->shader->lampAlpha0 = 13;

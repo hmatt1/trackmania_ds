@@ -281,9 +281,9 @@ struct SavedTracks {
     // One bit from buf at bitPos. readBits goes through it: with the bit's expression written in readBits' loop the
     // 1-bit read of 0x020d0ec8 takes other scratch registers.
     u32 readBit(const u8* buf) {
-        u32 b = (buf[bitPos >> 3] & (1u << (bitPos & 7))) >> (bitPos & 7);
+        u32 bit = (buf[bitPos >> 3] & (1u << (bitPos & 7))) >> (bitPos & 7);
         bitPos++;
-        return b;
+        return bit;
     }
 
     // count bits from buf at bitPos, the first one lowest.

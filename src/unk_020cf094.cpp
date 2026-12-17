@@ -69,8 +69,8 @@ PlayerNameBacking::~PlayerNameBacking() {}
 // EVIDENCE: as PlayerNameText::updateFromPosition (playerCarUpdate calls both with the car's position). Was
 //   func_020cf49c.
 void PlayerNameBacking::updateFromPosition(VecFx32* pos) {
-    fx32 d = VEC_Distance((VecFx32*)&application->getLayer(0)->camera->matrix.m[3], pos);
-    if (alpha != 0 && (d > 0x37000 || d < 0x4b33)) {
+    fx32 distance = VEC_Distance((VecFx32*)&application->getLayer(0)->camera->matrix.m[3], pos);
+    if (alpha != 0 && (distance > 0x37000 || distance < 0x4b33)) {
         alpha--;
     } else {
         alpha++;
@@ -78,10 +78,10 @@ void PlayerNameBacking::updateFromPosition(VecFx32* pos) {
     if (alpha > 0x1f) {
         alpha = 0x1f;
     }
-    if (d > 0x37000) {
-        d = 0x37000;
+    if (distance > 0x37000) {
+        distance = 0x37000;
     }
-    scale = d - 0x4b33;
+    scale = distance - 0x4b33;
     scale = FX_MUL(scale, 0x28f);
     scale += 0xff8;
     scale >>= 1;

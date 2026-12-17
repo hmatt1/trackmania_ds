@@ -80,15 +80,15 @@ struct MessageQueue {
     // REVISIT: through a local pointer only so that the class's constructor fills the list through a pointer to
     // it, as the ROM does (0x02067db4); with the members written directly it stores at this + a literal each.
     MessageQueue() {
-        MessageQueue* l = this;
-        l->capacity = 0;
-        l->count = 0;
-        l->head = 0;
-        l->tail = 0;
-        l->freeSlot = 0;
-        l->slots.entries = 0;
-        l->slots.prev = 0;
-        l->slots.next = 0;
+        MessageQueue* queue = this;
+        queue->capacity = 0;
+        queue->count = 0;
+        queue->head = 0;
+        queue->tail = 0;
+        queue->freeSlot = 0;
+        queue->slots.entries = 0;
+        queue->slots.prev = 0;
+        queue->slots.next = 0;
     }
     s16 findFree(int skip);  // EVIDENCE: the first entry with no previous and no next, other than skip. Was func_020685f8.
     MessageQueueIter erase(s16 slot) {
@@ -587,7 +587,7 @@ void WirelessLayer::onPortSend(WMPortSendCallback* cb) {
     if (cb->state != WM_STATECODE_PORT_SEND) {
         OS_Terminate();
     }
-    OSIntrMode e = OS_DisableInterrupts();
+    OSIntrMode enabled = OS_DisableInterrupts();
     u32* d = (u32*)cb->data;
     if (cb->port == 0xe) {
         u32 i = 0;
@@ -611,7 +611,7 @@ void WirelessLayer::onPortSend(WMPortSendCallback* cb) {
         }
     }
     pendingSends--;
-    OS_RestoreInterrupts(e);
+    OS_RestoreInterrupts(enabled);
 }
 
 // EVIDENCE: WM_SetMPDataToPortEx's callback for send(): onPortSend. Was func_02068930.
@@ -703,7 +703,7 @@ found:
 static void systemSendCallback(void* arg) {
     WMPortSendCallback* cb = (WMPortSendCallback*)arg;
     if (cb->errcode == WM_ERRCODE_SUCCESS) {
-        OSIntrMode e = OS_DisableInterrupts();
+        OSIntrMode enabled = OS_DisableInterrupts();
         u32* d = (u32*)cb->data;
         u32 i = 0;
         for (u32* buffer = systemSendPool.buffers[0]; buffer < systemSendPool.buffers[8]; buffer += 0x80) {
@@ -714,7 +714,7 @@ static void systemSendCallback(void* arg) {
             }
             i++;
         }
-        OS_RestoreInterrupts(e);
+        OS_RestoreInterrupts(enabled);
     }
 }
 
@@ -913,20 +913,20 @@ static void systemReceiveCallback(void* cb) {
 
 void* WirelessLayer::receive(u32* aid) {
     void* ret = 0;
-    OSIntrMode e = OS_DisableInterrupts();
+    OSIntrMode enabled = OS_DisableInterrupts();
     if (receivedQueue.count != 0) {
         ReceivedMessage* entry = &receivedQueue.slots.entries[receivedQueue.head];
-        u32 a;
+        u32 player;
         if (entry->aid == 0x7f) {
-            a = 0x7f;
+            player = 0x7f;
         } else {
-            a = playerOfAid[entry->aid];
+            player = playerOfAid[entry->aid];
         }
-        *aid = a;
+        *aid = player;
         entry->flags |= 1;
         ret = entry->buffer;
     }
-    OS_RestoreInterrupts(e);
+    OS_RestoreInterrupts(enabled);
     return ret;
 }
 
@@ -967,7 +967,7 @@ void WirelessLayer::releaseReceived() {
 }
 
 static void preSleepCallback(void* arg);
-static void* allocateOrFree(u32 size, void* p);
+static void* allocateOrFree(u32 size, void* block);
 static void nameToAscii(const u16* name, u16 len, char* out);
 
 WirelessLayer::WirelessLayer() {
@@ -1039,10 +1039,10 @@ void WirelessLayer::setGgid(u32 ggid) {
     gameRegistry.ggid = currentGgid;
 }
 
-// EVIDENCE: the allocate function: delete[] p, or new u8[size] (MB work areas, the download segment). Was func_02067d68.
-static void* allocateOrFree(u32 size, void* p) {
-    if (p != 0) {
-        delete[] (u8*)p;
+// EVIDENCE: the allocate function: delete[] block, or new u8[size] (MB work areas, the download segment). Was func_02067d68.
+static void* allocateOrFree(u32 size, void* block) {
+    if (block != 0) {
+        delete[] (u8*)block;
     } else if (size != 0) {
         return new u8[size];
     }
@@ -1051,13 +1051,13 @@ static void* allocateOrFree(u32 size, void* p) {
 
 u32 WirelessLayer::setCustomCommSize(u32 max, u32 parentSize, u32 childSize) {
     u32 ret = 0x58;
-    u32 p = parentSize + (parentSize & 1);
-    u32 c = childSize + (childSize & 1);
-    if (max != 0 && max < 0x10 && p != 0 && c != 0 && p * 4 + 0x1e2 + (c * 4 + 0xf0) * max <= 0x15e0) {
+    u32 parentMpSize_ = parentSize + (parentSize & 1);
+    u32 childMpSize_ = childSize + (childSize & 1);
+    if (max != 0 && max < 0x10 && parentMpSize_ != 0 && childMpSize_ != 0 && parentMpSize_ * 4 + 0x1e2 + (childMpSize_ * 4 + 0xf0) * max <= 0x15e0) {
         ret = 0x57;
         commSize = 0x57;
-        parentMpSize = p;
-        childMpSize = c;
+        parentMpSize = parentMpSize_;
+        childMpSize = childMpSize_;
         maxChildrenForSize = max;
     }
     return ret;
@@ -1166,30 +1166,30 @@ void WirelessLayer::update() {
 
 // EVIDENCE: PM_AppendPreSleepCallback's callback: ends the session and runs update until idle. Was func_02067a44.
 static void preSleepCallback(void* arg) {
-    WirelessLayer* p = WirelessLayer::s_instance;
-    if (p->getState() != 3) {
-        p->end();
+    WirelessLayer* layer = WirelessLayer::s_instance;
+    if (layer->getState() != 3) {
+        layer->end();
         do {
             OS_WaitVBlankIntr();
-            p->update();
-        } while (p->getState() != 3);
+            layer->update();
+        } while (layer->getState() != 3);
     }
 }
 
 // EVIDENCE: WM_End's callback (parent): idle (linkState 3), frees the MP buffer. Was func_020679d8.
 static void parentEndCallback(void* arg) {
-    WirelessLayer* p = WirelessLayer::s_instance;
-    p->linkState = 3;
-    p->step = 2;
-    p->rejoinParent = 0;
-    p->unk_DC4 = 0;
-    if (p->mpBuffer != 0) {
-        OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, p->mpBuffer);
-        p->recvBuffer = 0;
-        p->sendBuffer = p->recvBuffer;
-        p->mpBuffer = (void*)p->sendBuffer;
+    WirelessLayer* layer = WirelessLayer::s_instance;
+    layer->linkState = 3;
+    layer->step = 2;
+    layer->rejoinParent = 0;
+    layer->unk_DC4 = 0;
+    if (layer->mpBuffer != 0) {
+        OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, layer->mpBuffer);
+        layer->recvBuffer = 0;
+        layer->sendBuffer = layer->recvBuffer;
+        layer->mpBuffer = (void*)layer->sendBuffer;
     }
-    p->romPath[0] = 0;
+    layer->romPath[0] = 0;
 }
 
 // EVIDENCE: WM_Reset's callback (parent): WM_End. Was func_020679c8.
@@ -1654,21 +1654,21 @@ void WirelessLayer::updateDownloadParent() {
 void WirelessLayer::updateParentConnected() {
     if (parentPhase == 3) {
         if (sessionFlags.downloadPlay) {
-            int a = 0;
-            int b = 0;
+            int bootedCount = 0;
+            int readyCount = 0;
             for (int i = 1; i < 16; i++) {
                 if (bootedMask & (1 << i)) {
-                    a++;
+                    bootedCount++;
                 }
                 if (readyMask & (1 << i)) {
-                    b++;
+                    readyCount++;
                 }
             }
             waitFrames++;
-            if (a == b || waitFrames > 0x2d0) {
+            if (bootedCount == readyCount || waitFrames > 0x2d0) {
                 if (sessionFlags.startRequested && !sessionFlags.readyToStart) {
                     sessionFlags.readyToStart = 1;
-                    if (a != b) {
+                    if (bootedCount != readyCount) {
                         timedOut = 1;
                     }
                 }
@@ -1795,30 +1795,30 @@ void WirelessLayer::updateChild() {
 
 // EVIDENCE: WM_End's callback (child): idle (linkState 3), frees the MP buffer. Was func_02066af8.
 static void childEndCallback(void* arg) {
-    WirelessLayer* p = WirelessLayer::s_instance;
-    p->linkState = 3;
-    p->step = 2;
-    p->rejoinParent = 0;
-    p->unk_DC4 = 0;
-    if (p->mpBuffer != 0) {
-        OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, p->mpBuffer);
-        p->recvBuffer = 0;
-        p->sendBuffer = p->recvBuffer;
-        p->mpBuffer = (void*)p->sendBuffer;
+    WirelessLayer* layer = WirelessLayer::s_instance;
+    layer->linkState = 3;
+    layer->step = 2;
+    layer->rejoinParent = 0;
+    layer->unk_DC4 = 0;
+    if (layer->mpBuffer != 0) {
+        OS_FreeToHeap(OS_ARENA_MAIN, mainHeap, layer->mpBuffer);
+        layer->recvBuffer = 0;
+        layer->sendBuffer = layer->recvBuffer;
+        layer->mpBuffer = (void*)layer->sendBuffer;
     }
-    p->romPath[0] = 0;
+    layer->romPath[0] = 0;
 }
 
 // EVIDENCE: WM_EndScan's callback: WM_End when ending or failed, else scan done (childPhase 1). Was func_02066aa4.
 static void endScanCallback(void* arg) {
     WMCallback* cb = (WMCallback*)arg;
-    WirelessLayer* p;
-    if (cb->errcode != WM_ERRCODE_SUCCESS || (p = WirelessLayer::s_instance)->childError != 0 || p->childEnding != 0) {
+    WirelessLayer* layer;
+    if (cb->errcode != WM_ERRCODE_SUCCESS || (layer = WirelessLayer::s_instance)->childError != 0 || layer->childEnding != 0) {
         if (WM_End(childEndCallback) != WM_ERRCODE_OPERATING) {
             WM_Reset(childResetCallback);
         }
     } else {
-        p->childPhase = 1;
+        layer->childPhase = 1;
     }
 }
 
@@ -2246,45 +2246,45 @@ done:
 
 BOOL WirelessLayer::getParentName(int peerIndex, char* buf, u32 size) {
     BOOL ret = FALSE;
-    OSIntrMode e = OS_DisableInterrupts();
+    OSIntrMode enabled = OS_DisableInterrupts();
     if (peers[peerIndex].present != 0 && peers[peerIndex].gameState == 0) {
-        const u8* s = (const u8*)peers[peerIndex].name;
+        const u8* name = (const u8*)peers[peerIndex].name;
         while (size > 1) {
-            *buf++ = *s++;
+            *buf++ = *name++;
             size--;
         }
         *buf = 0;
         ret = TRUE;
     }
-    OS_RestoreInterrupts(e);
+    OS_RestoreInterrupts(enabled);
     return ret;
 }
 
 u32 WirelessLayer::getParentUserData(int peerIndex, void* buf, u32 size) {
-    OSIntrMode e = OS_DisableInterrupts();
+    OSIntrMode enabled = OS_DisableInterrupts();
     u32 ret = 0;
     if (peers[peerIndex].present != 0 && peers[peerIndex].gameState == 0) {
         MI_CpuCopy8(((UserGameInfo*)peers[peerIndex].bssDesc.gameInfo.userGameInfo)->userData, buf, size);
         ret = size;
     }
-    OS_RestoreInterrupts(e);
+    OS_RestoreInterrupts(enabled);
     return ret;
 }
 
 // EVIDENCE: the convertName function: UTF-16 to 8-bit ('_' outside 0x20..0xff), then toUpperLatin1. Was func_02065fd4.
 static void nameToAscii(const u16* name, u16 len, char* out) {
-    char* p = out;
+    char* dst = out;
     if (len != 0) {
         do {
-            u32 c = *name++;
-            if (c < 0x20 || c >= 0x100) {
-                c = '_';
+            u32 ch = *name++;
+            if (ch < 0x20 || ch >= 0x100) {
+                ch = '_';
             }
-            *p++ = c;
+            *dst++ = ch;
             len--;
         } while (len != 0);
     }
-    *p = 0;
+    *dst = 0;
     toUpperLatin1(out);
 }
 
@@ -2661,41 +2661,41 @@ void WirelessLayer::updateRejoin() {
 }
 
 void WirelessLayer::setDownloadGameInfo(const char* name, const char* intro) {
-    u32 n = stringLength(name) + 1;
-    u32 m = stringLength(intro) + 1;
-    u32 total = (n + m) * 2;
-    u16* p = (u16*)downloadTextBuffer;
-    gameRegistry.gameNamep = p;
-    u16* q = p;
-    u32 c;
+    u32 nameLen = stringLength(name) + 1;
+    u32 introLen = stringLength(intro) + 1;
+    u32 total = (nameLen + introLen) * 2;
+    u16* text = (u16*)downloadTextBuffer;
+    gameRegistry.gameNamep = text;
+    u16* dst = text;
+    u32 ch;
     do {
-        c = *(const u8*)name++;
-        if (c == 0x8c) {
-            c = 0x152;
-        } else if (c == 0x9c) {
-            c = 0x153;
-        } else if (c == 0x80) {
-            c = 0x20ac;
-        } else if (c == 0x99) {
-            c = 0x2122;
+        ch = *(const u8*)name++;
+        if (ch == 0x8c) {
+            ch = 0x152;
+        } else if (ch == 0x9c) {
+            ch = 0x153;
+        } else if (ch == 0x80) {
+            ch = 0x20ac;
+        } else if (ch == 0x99) {
+            ch = 0x2122;
         }
-        *q++ = c;
-    } while (c != 0);
-    p = (u16*)((u8*)p + n * 2);
-    gameRegistry.gameIntroductionp = p;
+        *dst++ = ch;
+    } while (ch != 0);
+    text = (u16*)((u8*)text + nameLen * 2);
+    gameRegistry.gameIntroductionp = text;
     do {
-        c = *(const u8*)intro++;
-        if (c == 0x8c) {
-            c = 0x152;
-        } else if (c == 0x9c) {
-            c = 0x153;
-        } else if (c == 0x80) {
-            c = 0x20ac;
-        } else if (c == 0x99) {
-            c = 0x2122;
+        ch = *(const u8*)intro++;
+        if (ch == 0x8c) {
+            ch = 0x152;
+        } else if (ch == 0x9c) {
+            ch = 0x153;
+        } else if (ch == 0x80) {
+            ch = 0x20ac;
+        } else if (ch == 0x99) {
+            ch = 0x2122;
         }
-        *p++ = c;
-    } while (c != 0);
+        *text++ = ch;
+    } while (ch != 0);
     u16 len = localGameInfo.nameLength;
     if (len > 11) {
         len = 11;
@@ -2709,32 +2709,32 @@ void WirelessLayer::setDownloadGameInfo(const char* name, const char* intro) {
 }
 
 void WirelessLayer::setDownloadGameInfoW(const u16* name, const u16* intro) {
-    int n = 0;
-    const u16* p = name;
+    int nameLen = 0;
+    const u16* src = name;
     for (;;) {
-        if (*p == 0) {
+        if (*src == 0) {
             break;
         }
-        p++;
-        n++;
+        src++;
+        nameLen++;
     }
-    int m = 0;
-    p = intro;
+    int introLen = 0;
+    src = intro;
     for (;;) {
-        if (*p == 0) {
+        if (*src == 0) {
             break;
         }
-        p++;
-        m++;
+        src++;
+        introLen++;
     }
-    u32 total = (m + 2 + n) * 2;
-    u16* d = (u16*)downloadTextBuffer;
-    gameRegistry.gameNamep = d;
-    u32 size = (n + 1) * 2;
-    MIi_CpuCopy16(name, d, size);
-    d = (u16*)((u8*)d + size);
-    gameRegistry.gameIntroductionp = d;
-    MIi_CpuCopy16(intro, d, (m + 1) * 2);
+    u32 total = (introLen + 2 + nameLen) * 2;
+    u16* dst = (u16*)downloadTextBuffer;
+    gameRegistry.gameNamep = dst;
+    u32 size = (nameLen + 1) * 2;
+    MIi_CpuCopy16(name, dst, size);
+    dst = (u16*)((u8*)dst + size);
+    gameRegistry.gameIntroductionp = dst;
+    MIi_CpuCopy16(intro, dst, (introLen + 1) * 2);
     u16 len = localGameInfo.nameLength;
     if (len > 11) {
         len = 11;
@@ -2753,10 +2753,10 @@ BOOL WirelessLayer::setDownloadRomPath(const char* path) {
         return TRUE;
     }
     strcpy(romPath, path);
-    FSFile f;
-    FS_InitFile(&f);
-    if (FS_OpenFile(&f, path)) {
-        FS_CloseFile(&f);
+    FSFile file;
+    FS_InitFile(&file);
+    if (FS_OpenFile(&file, path)) {
+        FS_CloseFile(&file);
         return TRUE;
     }
     return FALSE;
@@ -2765,8 +2765,8 @@ BOOL WirelessLayer::setDownloadRomPath(const char* path) {
 void WirelessLayer::stepDataSharing() {
     sharedMask = 0;
     if (sessionFlags.sharingStarted && (sessionMode != 1 || (readyMask & 0xfffe) != 0)) {
-        WMErrCode r = WM_StepDataSharing(&sharingInfo, sharedSendData, &sharingDataSet);
-        if (r != WM_ERRCODE_NO_CHILD && r != WM_ERRCODE_NO_DATASET && r == WM_ERRCODE_SUCCESS) {
+        WMErrCode result = WM_StepDataSharing(&sharingInfo, sharedSendData, &sharingDataSet);
+        if (result != WM_ERRCODE_NO_CHILD && result != WM_ERRCODE_NO_DATASET && result == WM_ERRCODE_SUCCESS) {
             u32 bit = 1;
             for (u16 i = 0; i <= maxChildren; i++) {
                 u16* src = WM_GetSharedDataAddress(&sharingInfo, &sharingDataSet, i);
@@ -2908,14 +2908,14 @@ void WirelessLayer::bootDownloadChildren() {
                 booted |= bit;
             } else {
                 u16 m = ~bit;
-                OSIntrMode e = OS_DisableInterrupts();
+                OSIntrMode enabled = OS_DisableInterrupts();
                 dlConnected &= m;
                 dlRequested &= m;
                 dlWaiting &= m;
                 dlSending &= m;
                 dlSent &= m;
                 dlBootable &= m;
-                OS_RestoreInterrupts(e);
+                OS_RestoreInterrupts(enabled);
                 MB_DisconnectChild(i);
             }
         }
@@ -3236,11 +3236,11 @@ inline s32 WirelessLayer::getPendingSendCount() { return pendingSends; }
 inline BOOL WirelessLayer::isChild() {
     BOOL ret = FALSE;
     if (linkState != 3) {
-        BOOL b = TRUE;
+        BOOL childMode = TRUE;
         if (sessionMode != 2 && sessionMode != 3) {
-            b = FALSE;
+            childMode = FALSE;
         }
-        if (b) {
+        if (childMode) {
             ret = TRUE;
         }
     }

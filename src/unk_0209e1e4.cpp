@@ -22,7 +22,7 @@
 // REVISIT: src/unk_0209d598.cpp has the class; only what this file uses is declared.
 struct CarRecording;
 struct RecordingManager {
-    u8* getSharedBuffer(CarRecording* p);
+    u8* getSharedBuffer(CarRecording* recording);
 };
 extern RecordingManager* recordingManager;
 extern u32 recordingBufferSize;
@@ -161,43 +161,43 @@ void CarRecording::writeFrame() {
     RowMtx43* carMatrix = getPlayerCarMatrix(player);
     RowMtx43* packed = (RowMtx43*)&packedMatrix;
     u32 flags = 0;
-    V d0 = carMatrix->row1 - packed->row1;
-    if (VEC_Mag(&d0) > 0xf) {
+    V upDelta = carMatrix->row1 - packed->row1;
+    if (VEC_Mag(&upDelta) > 0xf) {
         flags |= 1;
     }
-    V d1 = carMatrix->row2 - packed->row2;
-    if (VEC_Mag(&d1) > 0xf) {
+    V forwardDelta = carMatrix->row2 - packed->row2;
+    if (VEC_Mag(&forwardDelta) > 0xf) {
         flags |= 2;
     }
-    V d2 = carMatrix->row3 - packed->row3;
+    V moveDelta = carMatrix->row3 - packed->row3;
     BOOL moved = FALSE;
-    if (VEC_Mag(&d2) > 0xf) {
+    if (VEC_Mag(&moveDelta) > 0xf) {
         moved = TRUE;
     }
-    s32 a = 0;
-    s32 b = 0;
+    s32 curSteering = 0;
+    s32 curBodyRoll = 0;
     if (recordDetail) {
-        a = CAR->steering >> 6;
-        if (steering != a) {
+        curSteering = CAR->steering >> 6;
+        if (steering != curSteering) {
             flags |= 0x40;
         }
-        b = CAR->bodyRoll >> 3;
-        if (b < -0x7f) {
-            b = -0x7f;
+        curBodyRoll = CAR->bodyRoll >> 3;
+        if (curBodyRoll < -0x7f) {
+            curBodyRoll = -0x7f;
         }
-        if (b > 0x7f) {
-            b = 0x7f;
+        if (curBodyRoll > 0x7f) {
+            curBodyRoll = 0x7f;
         }
-        if (bodyRoll != b) {
+        if (bodyRoll != curBodyRoll) {
             flags |= 4;
         }
         u32 w = 0;
         for (int i = 0; i < 4; i++) {
-            s32 v = CAR->wheelCompression[i] >> 1;
-            if (v > 0xff) {
-                v = 0xff;
+            s32 compression = CAR->wheelCompression[i] >> 1;
+            if (compression > 0xff) {
+                compression = 0xff;
             }
-            w |= v << (i * 8);
+            w |= compression << (i * 8);
         }
         if (w != wheelCompression) {
             wheelCompression = w;
@@ -207,51 +207,51 @@ void CarRecording::writeFrame() {
     u8* head = &buffer[position];
     position++;
     if (flags & 1) {
-        buffer[position] = d0.x;
-        buffer[position + 1] = (d0.x & 0xffff) >> 8;
-        buffer[position + 2] = d0.y;
-        buffer[position + 3] = (d0.y & 0xffff) >> 8;
-        buffer[position + 4] = d0.z;
-        buffer[position + 5] = (d0.z & 0xffff) >> 8;
+        buffer[position] = upDelta.x;
+        buffer[position + 1] = (upDelta.x & 0xffff) >> 8;
+        buffer[position + 2] = upDelta.y;
+        buffer[position + 3] = (upDelta.y & 0xffff) >> 8;
+        buffer[position + 4] = upDelta.z;
+        buffer[position + 5] = (upDelta.z & 0xffff) >> 8;
         position += 6;
-        packedMatrix.m[1][0] += d0.x;
-        packedMatrix.m[1][1] += d0.y;
-        packedMatrix.m[1][2] += d0.z;
+        packedMatrix.m[1][0] += upDelta.x;
+        packedMatrix.m[1][1] += upDelta.y;
+        packedMatrix.m[1][2] += upDelta.z;
     }
     if (flags & 2) {
-        buffer[position] = d1.x;
-        buffer[position + 1] = (d1.x & 0xffff) >> 8;
-        buffer[position + 2] = d1.y;
-        buffer[position + 3] = (d1.y & 0xffff) >> 8;
-        buffer[position + 4] = d1.z;
-        buffer[position + 5] = (d1.z & 0xffff) >> 8;
+        buffer[position] = forwardDelta.x;
+        buffer[position + 1] = (forwardDelta.x & 0xffff) >> 8;
+        buffer[position + 2] = forwardDelta.y;
+        buffer[position + 3] = (forwardDelta.y & 0xffff) >> 8;
+        buffer[position + 4] = forwardDelta.z;
+        buffer[position + 5] = (forwardDelta.z & 0xffff) >> 8;
         position += 6;
-        packedMatrix.m[2][0] += d1.x;
-        packedMatrix.m[2][1] += d1.y;
-        packedMatrix.m[2][2] += d1.z;
+        packedMatrix.m[2][0] += forwardDelta.x;
+        packedMatrix.m[2][1] += forwardDelta.y;
+        packedMatrix.m[2][2] += forwardDelta.z;
     }
     if (moved) {
-        if (Unk_abs(d2.x) < 0x7fff && Unk_abs(d2.y) == 0 && Unk_abs(d2.z) < 0x7fff) {
+        if (Unk_abs(moveDelta.x) < 0x7fff && Unk_abs(moveDelta.y) == 0 && Unk_abs(moveDelta.z) < 0x7fff) {
             flags |= 8;
-            buffer[position] = d2.x;
-            buffer[position + 1] = d2.x >> 8;
-            buffer[position + 2] = d2.z;
-            buffer[position + 3] = d2.z >> 8;
+            buffer[position] = moveDelta.x;
+            buffer[position + 1] = moveDelta.x >> 8;
+            buffer[position + 2] = moveDelta.z;
+            buffer[position + 3] = moveDelta.z >> 8;
             position += 4;
-            packedMatrix.m[3][0] += d2.x;
-            packedMatrix.m[3][2] += d2.z;
-        } else if (Unk_abs(d2.x) < 0x7fff && Unk_abs(d2.y) < 0x7fff && Unk_abs(d2.z) < 0x7fff) {
+            packedMatrix.m[3][0] += moveDelta.x;
+            packedMatrix.m[3][2] += moveDelta.z;
+        } else if (Unk_abs(moveDelta.x) < 0x7fff && Unk_abs(moveDelta.y) < 0x7fff && Unk_abs(moveDelta.z) < 0x7fff) {
             flags |= 0x10;
-            buffer[position] = d2.x;
-            buffer[position + 1] = d2.x >> 8;
-            buffer[position + 2] = d2.y;
-            buffer[position + 3] = d2.y >> 8;
-            buffer[position + 4] = d2.z;
-            buffer[position + 5] = d2.z >> 8;
+            buffer[position] = moveDelta.x;
+            buffer[position + 1] = moveDelta.x >> 8;
+            buffer[position + 2] = moveDelta.y;
+            buffer[position + 3] = moveDelta.y >> 8;
+            buffer[position + 4] = moveDelta.z;
+            buffer[position + 5] = moveDelta.z >> 8;
             position += 6;
-            packedMatrix.m[3][0] += d2.x;
-            packedMatrix.m[3][1] += d2.y;
-            packedMatrix.m[3][2] += d2.z;
+            packedMatrix.m[3][0] += moveDelta.x;
+            packedMatrix.m[3][1] += moveDelta.y;
+            packedMatrix.m[3][2] += moveDelta.z;
         } else {
             flags |= 0x20;
             buffer[position] = carMatrix->row3.x;
@@ -273,14 +273,14 @@ void CarRecording::writeFrame() {
         }
     }
     if (flags & 0x40) {
-        buffer[position] = a;
+        buffer[position] = curSteering;
         position++;
-        steering = a;
+        steering = curSteering;
     }
     if (flags & 4) {
-        buffer[position] = b;
+        buffer[position] = curBodyRoll;
         position++;
-        bodyRoll = b;
+        bodyRoll = curBodyRoll;
     }
     if (flags & 0x80) {
         buffer[position] = wheelCompression;
@@ -397,18 +397,18 @@ void CarRecording::readFrame() {
         }
     }
     if (flags & 0x40) {
-        u8 v = buffer[position];
+        u8 steeringByte = buffer[position];
         position++;
-        steering = v << 6;
-        if (v & 0x80) {
+        steering = steeringByte << 6;
+        if (steeringByte & 0x80) {
             steering |= 0xffffc000;
         }
     }
     if (flags & 4) {
-        u8 v = buffer[position];
+        u8 rollByte = buffer[position];
         position++;
-        bodyRoll = v << 3;
-        if (v & 0x80) {
+        bodyRoll = rollByte << 3;
+        if (rollByte & 0x80) {
             bodyRoll |= 0xfffff800;
         }
     }
@@ -427,32 +427,32 @@ void CarRecording::readFrame() {
 void CarRecording::func_0209e46c() {}
 
 void CarRecording::loadFile(const char* path) {
-    FileStream* f = fileSystem->open(path, 1);
-    if (f != 0 && f->isOpen()) {
-        f->unk_08 = 0;
+    FileStream* file = fileSystem->open(path, 1);
+    if (file != 0 && file->isOpen()) {
+        file->unk_08 = 0;
         s32 version = 0;
         u32 size = 0;
-        f->read(&version, 4);
+        file->read(&version, 4);
         if (version == 4) {
-            f->read(&finishTime, 4);
-            f->read(&size, 4);
-            f->read(&lapCount, 4);
-            f->read(&checkpointCount, 4);
+            file->read(&finishTime, 4);
+            file->read(&size, 4);
+            file->read(&lapCount, 4);
+            file->read(&checkpointCount, 4);
             if (lapCount != 0 && checkpointCount != 0) {
                 checkpointTimes.clear();
                 checkpointTimes.resize(lapCount * checkpointCount);
-                f->read(&checkpointTimes[0], checkpointTimes.size() * 4);
+                file->read(&checkpointTimes[0], checkpointTimes.size() * 4);
             }
             delete[] buffer;
             buffer = new u8[size];
-            f->read(buffer, size);
+            file->read(buffer, size);
             position = 0;
             dataSize = size;
             fromFile = 1;
         }
-        f->close();
+        file->close();
     }
-    delete f;
+    delete file;
 }
 
 u32 CarRecording::getCheckpointTime(u32 checkpoint, u32 lap) {

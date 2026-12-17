@@ -156,9 +156,9 @@ void ProfileSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
     titleMenu_.ptr->addNode(makeFittedTextByName(uiSpriteTable, "ProfileSelectMenuTitle"));
     for (int i = 0; i < itemRows.size(); i++) {
-        MenuNode* n0 = itemRows[(u32)i].node.ptr;
-        n0->size.x = FX32_CONST(256);
-        n0->size.y = FX32_CONST(50);
+        MenuNode* rowNode = itemRows[(u32)i].node.ptr;
+        rowNode->size.x = FX32_CONST(256);
+        rowNode->size.y = FX32_CONST(50);
         itemRows[(u32)i].node->setPos(0, UNK_OV003_0211E68C_FX(i * 52 + 4));
         fx32 w = itemRows[(u32)i].text->size.x;
         fx32 y = itemRows[(u32)i].text->size.y;
@@ -196,8 +196,8 @@ void ProfileSelectScreen::addProfileItem(u8 profile, FrontEndMenuItems* items, U
                                            UNK_OV003_0211E68C_FX((profile + 1) * 52 - 5), 1, 2, 0, FX32_CONST(252)));
     } else {
         items->push_back(FrontEndMenuItem(rec->name, 0x91, 0, 0, 0, 0));
-        ProfileProgress* r = (ProfileProgress*)UNK_OV003_0211E68C_REC(saveTables, 2);
-        drawMedalCounts(this, itemMenu_, r->getMedalCount(2, 9), r->getMedalCount(1, 9), r->getMedalCount(0, 9),
+        ProfileProgress* progress = (ProfileProgress*)UNK_OV003_0211E68C_REC(saveTables, 2);
+        drawMedalCounts(this, itemMenu_, progress->getMedalCount(2, 9), progress->getMedalCount(1, 9), progress->getMedalCount(0, 9),
                             &Unk_Vec2(FX32_CONST(141), UNK_OV003_0211E68C_FX((profile + 1) * 52 - 2)));
         char coins[12];
         formatString(coins, 10, "[%uc]", ((ProfileProgress*)UNK_OV003_0211E68C_REC(saveTables_, 2))->getCoppers(3));

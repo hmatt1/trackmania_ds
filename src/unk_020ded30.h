@@ -172,11 +172,11 @@ struct SoundSystem : SoundSystemBase {
     // Frees slot nodeIndex: its handle released, its id cleared, back on the free list.
     void freeSlot(u32 nodeIndex) {
         if (nodeIndex != 0xfe && nodeIndex < 0x20) {
-            SoundPlaySlot& e = soundPlaySlots.nodes[nodeIndex];
-            NNS_SndHandleReleaseSeq(&e.unk_04.seq);
-            e.unk_00.slot = 0xfe;
-            e.unk_00.serial = 0;
-            e.stopPending = 0;
+            SoundPlaySlot& slot = soundPlaySlots.nodes[nodeIndex];
+            NNS_SndHandleReleaseSeq(&slot.unk_04.seq);
+            slot.unk_00.slot = 0xfe;
+            slot.unk_00.serial = 0;
+            slot.stopPending = 0;
             soundPlaySlots.moveToList(0, nodeIndex);
         }
     }

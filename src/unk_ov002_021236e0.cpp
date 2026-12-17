@@ -108,13 +108,13 @@ extern "C" void particleSimUpdate(ParticleSystemView* sim, const VecFx32* camPos
         phys.acc.y = 0;
         phys.acc.z = 0;
 
-        ParticleVec d = phys.pos - origin;
-        vis.active = (vis.alpha > 1 && d.x <= 0x7800 && d.x >= -0x77ff && d.y <= 0x7800 && d.y >= -0x77ff &&
-                      d.z <= 0x7800 && d.z >= -0x77ff);
+        ParticleVec rel = phys.pos - origin;
+        vis.active = (vis.alpha > 1 && rel.x <= 0x7800 && rel.x >= -0x77ff && rel.y <= 0x7800 && rel.y >= -0x77ff &&
+                      rel.z <= 0x7800 && rel.z >= -0x77ff);
         if (vis.active != 0) {
-            vis.x = (s16)d.x;
-            vis.y = (s16)d.y;
-            vis.z = (s16)d.z;
+            vis.x = (s16)rel.x;
+            vis.y = (s16)rel.y;
+            vis.z = (s16)rel.z;
             if ((phys.flags & 2) && vis.alpha >= 2) {
                 if (phys.age % 4 == 0) {
                     vis.alpha--;

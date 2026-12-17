@@ -64,16 +64,16 @@ BOOL SpritePalette::load(const char* name_) {
         strcat(path, name_);
         strcat(path, ".nclr");
     }
-    FileStream* f = fileSystem->open(path, 1);
-    if (f->isOpen()) {
-        u32 size = f->getSize();
+    FileStream* file = fileSystem->open(path, 1);
+    if (file->isOpen()) {
+        u32 size = file->getSize();
         fileData = new u8[size];
-        f->read(fileData, size);
-        delete f;
+        file->read(fileData, size);
+        delete file;
         DC_FlushRange(fileData, size);
         NNS_G2dGetUnpackedPaletteData(fileData, &paletteData);
     } else {
-        delete f;
+        delete file;
         return FALSE;
     }
     return TRUE;

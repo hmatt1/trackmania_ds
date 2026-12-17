@@ -83,7 +83,7 @@ void GroundParticles::draw(VecFx32* right, VecFx32* up) {
         cameraY = 0x2000;
     }
     fx32 y = 0xf9a - cameraY;
-    GXRgb c = GX_RGB(color.r / 132, color.g / 132, color.b / 132);
+    GXRgb rgb = GX_RGB(color.r / 132, color.g / 132, color.b / 132);
     G3_PopMtx(1);
     for (int i = 0; i < 5; i++) {
         for (int j = 0; j < 5; j++) {
@@ -91,7 +91,7 @@ void GroundParticles::draw(VecFx32* right, VecFx32* up) {
             G3_Scale(0x10002, FX32_ONE, 0x10002);
             G3_Translate(i * 0xfffc - 0xc000, y, j * 0xfffc - 0xc000);
             G3_Begin(GX_BEGIN_QUADS);
-            G3_Color(c);
+            G3_Color(rgb);
             G3_TexCoord(0x900000, 0);
             G3_Vtx(-0x7ffe, -0xf32, 0x7ffe);
             G3_TexCoord(0x900000, 0x900000);

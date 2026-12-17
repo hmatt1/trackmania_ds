@@ -93,14 +93,14 @@ BOOL NetworkLink::isHost() {
 BOOL NetworkLink::isConnected() {
     if (useWifi != 0) {
         WifiBackend* wifiBackend_ = wifiBackend;
-        BOOL r = FALSE;
+        BOOL connected = FALSE;
         if (wifiBackend_->unk_2B53 == 0) {
-            return r;
+            return connected;
         }
         if (wifiBackend_->unk_2B55 == 0) {
-            r = TRUE;
+            connected = TRUE;
         }
-        return r;
+        return connected;
     }
     if (getLinkLevel() == 0) {
         zeroLinkLevelCalls++;

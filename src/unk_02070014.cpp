@@ -46,9 +46,9 @@ BOOL LuaRef::isNil() {
 
 const char* LuaRef::toString() {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
-    const char* s = lua_tostring(L, -1);
+    const char* str = lua_tostring(L, -1);
     lua_settop(L, -2);
-    return s;
+    return str;
 }
 
 // EVIDENCE: elements 1..3 of the table as numbers; overlay 2 reads "BumperCamPos"/"BonnetCamTarget"/... of
@@ -92,9 +92,9 @@ BOOL LuaRef::has(const char* key) {
 u32 LuaRef::getType(int index) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_rawgeti(L, -1, index + 1);
-    u32 t = topType();
+    u32 type = topType();
     lua_settop(L, -3);
-    return t;
+    return type;
 }
 
 LuaRef LuaRef::get(const LuaRef& key) {
@@ -129,9 +129,9 @@ const char* LuaRef::getString(int index) {
     lua_rawgeti(L, LUA_REGISTRYINDEX, ref);
     lua_rawgeti(L, -1, index + 1);
     topType();
-    const char* s = lua_tostring(L, -1);
+    const char* str = lua_tostring(L, -1);
     lua_settop(L, -3);
-    return s;
+    return str;
 }
 
 const char* LuaRef::getString(const char* key) {
@@ -139,9 +139,9 @@ const char* LuaRef::getString(const char* key) {
     lua_pushstring(L, key);
     lua_gettable(L, -2);
     topType();
-    const char* s = lua_tostring(L, -1);
+    const char* str = lua_tostring(L, -1);
     lua_settop(L, -3);
-    return s;
+    return str;
 }
 
 bool LuaRef::getBool(const char* key) {
@@ -149,9 +149,9 @@ bool LuaRef::getBool(const char* key) {
     lua_pushstring(L, key);
     lua_gettable(L, -2);
     topType();
-    bool b = lua_toboolean(L, -1) != 0;
+    bool value = lua_toboolean(L, -1) != 0;
     lua_settop(L, -3);
-    return b;
+    return value;
 }
 
 LuaRef LuaRef::get(int index) {
@@ -190,31 +190,31 @@ LuaRef LuaRef::next(const LuaRef& key) {
 }
 
 u32 LuaRef::topType() {
-    u32 t = 6;
+    u32 type = 6;
     switch (lua_type(L, -1)) {
     case LUA_TNIL:
-        t = 0;
+        type = 0;
         break;
     case LUA_TBOOLEAN:
-        t = 1;
+        type = 1;
         break;
     case LUA_TNUMBER:
-        t = 2;
+        type = 2;
         break;
     case LUA_TSTRING:
-        t = 3;
+        type = 3;
         break;
     case LUA_TTABLE:
-        t = 4;
+        type = 4;
         break;
     case LUA_TFUNCTION:
-        t = 5;
+        type = 5;
         break;
     case LUA_TLIGHTUSERDATA:
     case LUA_TUSERDATA:
     case LUA_TTHREAD:
-        t = 6;
+        type = 6;
         break;
     }
-    return t;
+    return type;
 }

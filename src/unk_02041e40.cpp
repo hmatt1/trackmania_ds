@@ -64,14 +64,14 @@ void SaveTables::copyProfile(int to, int from) {
     if (progression->cheats != 0) {
         return;
     }
-    int s = from * 3;
-    int d = to * 3;
-    memcpy(tables[d].table, tables[s].table, tables[s].objectSize);
-    tables[d].table->dirty = 1;
-    memcpy(tables[d + 1].table, tables[s + 1].table, tables[s + 1].objectSize);
-    tables[d + 1].table->dirty = 1;
-    memcpy(tables[d + 2].table, tables[s + 2].table, tables[s + 2].objectSize);
-    tables[d + 2].table->dirty = 1;
+    int fromTable = from * 3;
+    int toTable = to * 3;
+    memcpy(tables[toTable].table, tables[fromTable].table, tables[fromTable].objectSize);
+    tables[toTable].table->dirty = 1;
+    memcpy(tables[toTable + 1].table, tables[fromTable + 1].table, tables[fromTable + 1].objectSize);
+    tables[toTable + 1].table->dirty = 1;
+    memcpy(tables[toTable + 2].table, tables[fromTable + 2].table, tables[fromTable + 2].objectSize);
+    tables[toTable + 2].table->dirty = 1;
 }
 
 #include <nitro/code32.h>
@@ -93,9 +93,9 @@ void SaveReader::init(u32 size, u16 blockMarker_, u32 blockSize_, u32 cardOffset
     bytesLeft = bytesLeft_;
     buffer = new u8[size];
     memset(buffer, 0, size);
-    u32 r = cardOffset % blockSize;
-    if (r != 0) {
-        u32 n = blockSize - r;
+    u32 partial = cardOffset % blockSize;
+    if (partial != 0) {
+        u32 n = blockSize - partial;
         u32 got = cardBackup->read(cardOffset, buffer, n);
         if (got != n) {
             failed = 1;
@@ -127,18 +127,18 @@ void SaveReader::readBlockHeader() {
         bytesLeft -= n;
         bitPos = 0;
     }
-    u16 v = (buffer[(bitPos >> 3) + 1] << 8) | buffer[bitPos >> 3];
+    u16 marker = (buffer[(bitPos >> 3) + 1] << 8) | buffer[bitPos >> 3];
     blockBitsLeft = blockSize * 8 - 16;
     bitPos += 16;
     bitsRead += 16;
     blockCount++;
-    if (v == blockMarker) {
+    if (marker == blockMarker) {
         goodBlocks++;
     }
 }
 
 u32 SaveReader::readBits(u32 count) {
-    u32 v = 0;
+    u32 value = 0;
     bitsRead += count;
     for (u32 i = 0; i < count; i++) {
         if (blockBitsLeft == 0) {
@@ -152,10 +152,10 @@ u32 SaveReader::readBits(u32 count) {
         if (crc & 0x80000000) {
             crc ^= crcPolynomial;
         }
-        v |= (bit >> s) << i;
+        value |= (bit >> s) << i;
         bitPos++;
     }
-    return v;
+    return value;
 }
 
 #include <nitro/codereset.h>

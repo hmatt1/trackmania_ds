@@ -86,7 +86,7 @@ struct PvsData : FileResource<GraphicsNames> {
     void updateVisibility();
 
     void readVector(VecFx32* out, const std::vector<XmlAttribute>& attrs);  // EVIDENCE: atof of the "x", "y", "z" attributes into fx32. Was func_020593fc.
-    void buildPlanes(const MtxFx43* m, PvsViewVolume* volume);  // EVIDENCE: the volume's six planes (planeFromPoints of three corners each). Was func_02059520.
+    void buildPlanes(const MtxFx43* matrix, PvsViewVolume* volume);  // EVIDENCE: the volume's six planes (planeFromPoints of three corners each). Was func_02059520.
 };
 
 #endif

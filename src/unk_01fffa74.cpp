@@ -186,8 +186,8 @@ static inline void Unk_01fffa74_clear(RaceTrack* self) {
 
 // REVISIT: only for the ROM's registers (the player read straight from the vector takes r9, the ROM has it in r8);
 // what the original called is not known (overlay 2's 0x02120068 is the out-of-line getter).
-static inline PlayerView* Unk_01fffa74_player(PlayerManagerView* players, s32 i) {
-    return players->unk_00[i];
+static inline PlayerView* Unk_01fffa74_player(PlayerManagerView* players, s32 playerIndex) {
+    return players->unk_00[playerIndex];
 }
 
 #include <nitro/itcm_begin.h>
@@ -230,21 +230,21 @@ extern "C" void updateRace(RaceTrack* self, int frames) {
                 } else {
                     self->respawnCount = 0;
                 }
-                BOOL b = FALSE;
+                BOOL toStart = FALSE;
                 if (raceSetup->environment == 0 && self->state->checkpointsPassed == 1) {
                     // REVISIT: the entry read twice (the compiler loads it once): with a u8 local the two
                     // compares become one range check. What the original wrote is not known.
                     if ((u8)self->pieces[self->lastCheckpointPiece]->unk_00 == 0x81 ||
                         (u8)self->pieces[self->lastCheckpointPiece]->unk_00 == 0x80) {
-                        b = TRUE;
+                        toStart = TRUE;
                     }
-                    if (b) {
+                    if (toStart) {
                         self->respawnCount = 0;
                     }
                 }
                 hud->retriesPanel.setRetries(self->respawnCount);
                 Unk_01fffa74_clear(self);
-                raceTrackRestart(self, b);
+                raceTrackRestart(self, toStart);
             }
             if (keys->isPressed(self->restartKey)) {
                 self->respawnCount = 0;

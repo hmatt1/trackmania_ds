@@ -54,7 +54,7 @@ struct Visual2dSprite : Visual {
     u8 restartAnimation : 1;  // EVIDENCE: drawAnimation sets frame 0 and clears it. Was unk_4E_7.
 
     Visual2dSprite();
-    Visual2dSprite(const H& a, const H& b, int screen_, u8 depth_, int cell_);
+    Visual2dSprite(const H& spriteName, const H& paletteName_, int screen_, u8 depth_, int cell_);
     virtual ~Visual2dSprite();
     void setPaletteName(const H& paletteName_);
     void setCharsName(const H& charsName_);

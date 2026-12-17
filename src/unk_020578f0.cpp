@@ -78,9 +78,9 @@ void Layer::sortVisuals() {
         swapped = FALSE;
         for (u32 i = 0; i < elements.size() - 1; i++) {
             if (elements[i]->drawOrder > elements[i + 1]->drawOrder) {
-                RefPtr<Visual> t = elements[i];
+                RefPtr<Visual> visual = elements[i];
                 elements[i] = elements[i + 1];
-                elements[i + 1] = t;
+                elements[i + 1] = visual;
                 swapped = TRUE;
             }
         }
@@ -117,9 +117,9 @@ void Layer::sortVisualsStep() {
         u8 key = elements[i]->drawOrder;
         u32 j = i + 1;
         if (key > elements[j]->drawOrder) {
-            Visual* t = elements[i].ptr;
+            Visual* visual = elements[i].ptr;
             elements[i].ptr = elements[j].ptr;
-            elements[j].ptr = t;
+            elements[j].ptr = visual;
         }
     }
     unk_24 ^= 1;

@@ -49,9 +49,9 @@ void MultiCardPlayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIt
     items->push_back(FrontEndMenuItem("ButtonJoinGame", 0x35, 0, 0, 0, 0));
     for (int i = 0; i < items->size(); i++) {
         // REVISIT: as in src/unk_ov003_02104afc.cpp (both stored through one pointer to the Unk_Vec2 spritePos).
-        Unk_Vec2* v = &(*items)[i].spritePos;
-        v->x = 0x5000;
-        v->y = 0x2000;
+        Unk_Vec2* spritePos = &(*items)[i].spritePos;
+        spritePos->x = 0x5000;
+        spritePos->y = 0x2000;
         (*items)[i].sprite = 1;
     }
     TextTable* textTable_ = textTable;
@@ -65,11 +65,11 @@ void MultiCardPlayMenuScreen::makeItems(FrontEndMenuItems* items, FrontEndMenuIt
 }
 
 BOOL MultiCardPlayMenuScreen::onItemChosen(int itemIndex) {
-    NetworkLobbyScreenView* s = (NetworkLobbyScreenView*)stateMachine->getState(0x35);
+    NetworkLobbyScreenView* lobby = (NetworkLobbyScreenView*)stateMachine->getState(0x35);
     if (itemIndex == 1) {
-        s->lobbyMode = 1;
+        lobby->lobbyMode = 1;
     } else if (itemIndex == 0) {
-        s->lobbyMode = 2;
+        lobby->lobbyMode = 2;
     }
     networkLink->useWifi = 0;
     return TRUE;

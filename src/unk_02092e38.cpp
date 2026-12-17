@@ -117,17 +117,17 @@ struct FrontEndMode : GameMode {
 FrontEndMode::FrontEndMode() : GameMode(0) {}
 
 void FrontEndMode::enter() {
-    GraphicsManagerBase* g;
+    GraphicsManagerBase* graphicsManager_;
     SaveTables* tables;
     ProfileView* rec;
     application->switchToOverlay3();
     application->unk_44 = 0;
-    g = graphicsManager;
-    g->setDisplayMode(4);
-    g->setAutoClearMainText(0);
-    g->setAutoClearSubText(0);
-    g->clearMainText(0);
-    g->clearSubText(0);
+    graphicsManager_ = graphicsManager;
+    graphicsManager_->setDisplayMode(4);
+    graphicsManager_->setAutoClearMainText(0);
+    graphicsManager_->setAutoClearSubText(0);
+    graphicsManager_->clearMainText(0);
+    graphicsManager_->clearSubText(0);
     if (frontEndModeNotifiesHeap) {
         heapControl->onModeEnter(1);
     }

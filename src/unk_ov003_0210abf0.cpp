@@ -98,19 +98,19 @@ void CreditsScreen::makeTexts(std::vector<Unk_0208e034_Link>* texts) {
     LuaRef credits = script->getGlobal("credits");
     for (LuaRef key = credits.first(); key.type != 0; key = credits.next(key)) {
         LuaRef line = credits.get(key);
-        const char* s = line.getString(0);
-        if (s == NULL || *s == '\0') {
+        const char* str = line.getString(0);
+        if (str == NULL || *str == '\0') {
             y += FX32_CONST(32);
             continue;
         }
         s32 isId = line.getNumber(1);
         s32 font = line.getNumber(2) >> FX32_SHIFT;
         if ((isId >> FX32_SHIFT) != 0) {
-            s = textTableGetText(textTable_, textTableFindId(textTable_, s));
+            str = textTableGetText(textTable_, textTableFindId(textTable_, str));
         }
         // REVISIT: the ROM reads the byte unsigned here (ldrb), signed in the test above.
-        if (*(const u8*)s != 0) {
-            TextNodeRef text = makeText(uiFactory_, s, FX32_CONST(128), y, font, 1, 0, FX32_CONST(252));
+        if (*(const u8*)str != 0) {
+            TextNodeRef text = makeText(uiFactory_, str, FX32_CONST(128), y, font, 1, 0, FX32_CONST(252));
             texts->push_back(*(const Unk_0208e034_Link*)&text);
             y += text->size.y + FX32_ONE;
         }

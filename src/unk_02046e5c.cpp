@@ -68,7 +68,7 @@ extern ObjectPool mapContextPool;
 extern ObjectPool visual3dContextPool;
 extern ObjectPool texturePool;
 extern ObjectPool extendedMapContextPool;
-void poolFree(ObjectPool* pool, void* p, u32 size, u32 b);
+void poolFree(ObjectPool* pool, void* block, u32 size, u32 blockSize);
 
 extern u8 shininessTable[128];
 extern u16 subTextMap[64][32];
@@ -83,8 +83,8 @@ extern s32 loadingPaletteLevel;
 void beginOamFrame(void);
 void flushOam(int waitForVBlank);
 void hblankHandler(void);
-int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, u32 camera, BOOL a);
-void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* particles);
+int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, u32 camera, BOOL noCull);
+void drawVisualParticles(u32 frame, MtxFx43* cameraMatrix, std::vector<u32>* particles);
 void loadQueuedTextures(TextureManager* self);
 void bitmapBgFlush(Visual2dTileMapContextExtended* self);
 void flushTileMap(u32 self);
@@ -105,7 +105,7 @@ void bitmapBgDrawSprite(Visual2dTileMapContextExtended* self, Visual2dSpriteCont
 void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteContextFast* sprite, u32 pos, u8 id);
 void getFirstVramTransfer(s32* src, s32* dst, s32* size);
 
-void func_02077290(int a);
+void func_02077290(int unused);
 void objVramRelease(ObjVramAllocator* self);
 void objVramInit(ObjVramAllocator* self, void* vram, u32 size, int engine);
 u32 NNS_GfdGetLnkTexVramManagerWorkSize(u32 numMemBlk);
@@ -420,11 +420,11 @@ BOOL GraphicsManager::initialize() {
     for (u8 i = 0; i < 127; i++) {
         u8 n = 9;
         u8 x = 2 * i + 1;
-        u32 v = x;
+        u32 power = x;
         for (; n - 1 > 0; n--) {
-            v = (u16)((v * x) >> 8);
+            power = (u16)((power * x) >> 8);
         }
-        table[i] = v;
+        table[i] = power;
     }
     table[127] = 0xff;
     G3_Shininess((u32*)table);
@@ -665,23 +665,23 @@ void GraphicsManager::loadAnim(const NameId<AnimNames>& name) {
 }
 
 void GraphicsManager::loadPvsModels(const NameId<GraphicsNames>& name) {
-    ResourceTable<PvsTable>::Handle h = ResourceTable<PvsTable>::Single::getInstance()->get(name, 0);
+    ResourceTable<PvsTable>::Handle handle = ResourceTable<PvsTable>::Single::getInstance()->get(name, 0);
     BOOL ok = FALSE;
-    if (h.p.ptr != 0 && h.p.ptr->loaded != 0) {
+    if (handle.p.ptr != 0 && handle.p.ptr->loaded != 0) {
         ok = TRUE;
     }
     if (ok) {
-        PvsData* o = static_cast<PvsData*>(h.p.ptr);
-        if (o->hasTextureBatch != 0) {
-            NameId<GraphicsNames> n(o->textureBatch.c_str());
+        PvsData* pvs = static_cast<PvsData*>(handle.p.ptr);
+        if (pvs->hasTextureBatch != 0) {
+            NameId<GraphicsNames> n(pvs->textureBatch.c_str());
             ResourceTable<ModelTable>::Single::getInstance()->get(n, 0);
         }
-        std::vector<NameId<GraphicsNames> >& modelNames = o->modelNames;
+        std::vector<NameId<GraphicsNames> >& modelNames = pvs->modelNames;
         u32 cnt = modelNames.size();
         for (u32 i = 0; i < cnt; i++) {
             ResourceTable<ModelTable>::Single::getInstance()->get(modelNames[i], 0);
         }
-        h.reset();
+        handle.reset();
     }
 }
 
@@ -705,23 +705,23 @@ void GraphicsManager::loadSprite(const NameId<SpriteNames>& name) {
 }
 
 void GraphicsManager::releaseModel(const NameId<GraphicsNames>& name) {
-    ResourceTable<PvsTable>::Handle h = ResourceTable<PvsTable>::Single::getInstance()->get(name, 0);
+    ResourceTable<PvsTable>::Handle handle = ResourceTable<PvsTable>::Single::getInstance()->get(name, 0);
     BOOL ok = FALSE;
-    PvsData* o = static_cast<PvsData*>(h.p.ptr);
-    if (o != 0 && o->loaded != 0) {
+    PvsData* pvs = static_cast<PvsData*>(handle.p.ptr);
+    if (pvs != 0 && pvs->loaded != 0) {
         ok = TRUE;
     }
     if (ok) {
-        if (o->hasTextureBatch != 0) {
-            NameId<GraphicsNames> n(o->textureBatch.c_str());
+        if (pvs->hasTextureBatch != 0) {
+            NameId<GraphicsNames> n(pvs->textureBatch.c_str());
             ResourceTable<ModelTable>::release(n);
         }
-        std::vector<NameId<GraphicsNames> >& modelNames = o->modelNames;
+        std::vector<NameId<GraphicsNames> >& modelNames = pvs->modelNames;
         u32 cnt = modelNames.size();
         for (u32 i = 0; i < cnt; i++) {
             ResourceTable<ModelTable>::release(modelNames[i]);
         }
-        h.reset();
+        handle.reset();
     }
     ResourceTable<ModelTable>::release(name);
     ResourceTable<PvsTable>::release(name);
@@ -760,8 +760,8 @@ void GraphicsManager::setClearColor(const FxColor* color) {
 }
 
 void GraphicsManager::queueTileMapCopy(u32 context) {
-    for (u32* p = &*tileMapCopies.begin(); p != &*tileMapCopies.end(); p++) {
-        if (*p == context) {
+    for (u32* queued = &*tileMapCopies.begin(); queued != &*tileMapCopies.end(); queued++) {
+        if (*queued == context) {
             return;
         }
     }
@@ -769,8 +769,8 @@ void GraphicsManager::queueTileMapCopy(u32 context) {
 }
 
 void GraphicsManager::queueAffineMapDraw(u32 context) {
-    for (u32* p = &*affineMapDraws.begin(); p != &*affineMapDraws.end(); p++) {
-        if (*p == context) {
+    for (u32* queued = &*affineMapDraws.begin(); queued != &*affineMapDraws.end(); queued++) {
+        if (*queued == context) {
             return;
         }
     }
@@ -778,13 +778,13 @@ void GraphicsManager::queueAffineMapDraw(u32 context) {
 }
 
 void GraphicsManager::keepModel(const NameId<GraphicsNames>& name, int keepTextureData) {
-    ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(name, 0);
-    Resource<GraphicsNames>* o = h.p.ptr;
-    if (o != 0 && o != 0 && o->loaded != 0) {
-        keptModels.push_back(h);
-        modelAcquireTextures(o);
+    ModelHandle handle = ResourceTable<ModelTable>::Single::getInstance()->get(name, 0);
+    Resource<GraphicsNames>* model = handle.p.ptr;
+    if (model != 0 && model != 0 && model->loaded != 0) {
+        keptModels.push_back(handle);
+        modelAcquireTextures(model);
         if (keepTextureData == 0) {
-            modelFreeTextureData(o);
+            modelFreeTextureData(model);
         }
     }
 }
@@ -851,16 +851,16 @@ extern "C" void hblankHandler(void) {
 // shared helper of the vector type here.
 static inline void flushTileMapCopies(GraphicsManager* self) {
     if (self->tileMapCopies.size() != 0) {
-        for (u32* q = &*self->tileMapCopies.begin(); q != &*self->tileMapCopies.end(); q++) {
-            flushTileMap(*q);
+        for (u32* queued = &*self->tileMapCopies.begin(); queued != &*self->tileMapCopies.end(); queued++) {
+            flushTileMap(*queued);
         }
         self->tileMapCopies.clear();
     }
 }
 static inline void drawAffineMaps(GraphicsManager* self) {
     if (self->affineMapDraws.size() != 0) {
-        for (u32* q = &*self->affineMapDraws.begin(); q != &*self->affineMapDraws.end(); q++) {
-            drawAffineMap(*q);
+        for (u32* queued = &*self->affineMapDraws.begin(); queued != &*self->affineMapDraws.end(); queued++) {
+            drawAffineMap(*queued);
         }
         self->affineMapDraws.clear();
     }
@@ -1122,8 +1122,8 @@ struct MirrorMatrix {
 
 void GraphicsManager::setupCamera(Camera* camera, Layer* layer) {
     NNS_G3dGlbPerspectiveW(camera->fovSin, camera->fovCos, camera->aspect, camera->nearClip, camera->farClip, FX32_ONE);
-    MtxFx43 m;
-    MI_CpuCopyFast(&camera->matrix, &m, sizeof(MtxFx43));
+    MtxFx43 view;
+    MI_CpuCopyFast(&camera->matrix, &view, sizeof(MtxFx43));
     if (mirrored) {
         static bool s_init;
         static MirrorMatrix s_mirror;
@@ -1134,11 +1134,11 @@ void GraphicsManager::setupCamera(Camera* camera, Layer* layer) {
             s_mirror.m._02 = FX_Mul(s_mirror.m._02, -0xfff);
             s_init = true;
         }
-        MTX_Concat43(&m, &s_mirror.m, &m);
+        MTX_Concat43(&view, &s_mirror.m, &view);
     }
-    const VecFx32* pos = (const VecFx32*)&m._30;
-    const VecFx32* up = (const VecFx32*)&m._10;
-    VecFx32 target = {m._30 + m._20, m._31 + m._21, m._32 + m._22};
+    const VecFx32* pos = (const VecFx32*)&view._30;
+    const VecFx32* up = (const VecFx32*)&view._10;
+    VecFx32 target = {view._30 + view._20, view._31 + view._21, view._32 + view._22};
     // REVISIT: the cast through u32 only makes the compiler reload target, as the ROM does; what the original wrote
     // is not known (a macro or function taking the address as an integer?). docs/tests/lookat_target_reload.cpp
     // has the shapes tried.
@@ -1149,28 +1149,28 @@ void GraphicsManager::setupCamera(Camera* camera, Layer* layer) {
     s32 half = camera->fov / 2;
     fx32 dy = layer->viewportY2 - layer->viewportY1;
     fx32 dx = layer->viewportX2 - layer->viewportX1;
-    fx32 t = FX_Mul(dy == 0 ? 0 : FX_Div(dx, dy), half);
-    MtxFx43 r;
+    fx32 halfAngle = FX_Mul(dy == 0 ? 0 : FX_Div(dx, dy), half);
+    MtxFx43 rotation;
     VecFx32 w[2];
     w[0].x = FX32_ONE;
     w[0].y = 0;
     w[0].z = 0;
-    MTX_RotY43(&r, FX_SinIdx(Unk_degToIdx(t)), FX_CosIdx(Unk_degToIdx(t)));
-    MTX_MultVec43(&w[0], &r, &w[0]);
+    MTX_RotY43(&rotation, FX_SinIdx(Unk_degToIdx(halfAngle)), FX_CosIdx(Unk_degToIdx(halfAngle)));
+    MTX_MultVec43(&w[0], &rotation, &w[0]);
     w[1].x = -0xfff;
     w[1].y = 0;
     w[1].z = 0;
-    MTX_RotY43(&r, FX_SinIdx(Unk_degToIdx(-t)), FX_CosIdx(Unk_degToIdx(-t)));
-    MTX_MultVec43(&w[1], &r, &w[1]);
-    MI_CpuCopyFast(&camera->matrix, &r, sizeof(MtxFx43));
-    r._30 = 0;
-    r._31 = 0;
-    r._32 = 0;
+    MTX_RotY43(&rotation, FX_SinIdx(Unk_degToIdx(-halfAngle)), FX_CosIdx(Unk_degToIdx(-halfAngle)));
+    MTX_MultVec43(&w[1], &rotation, &w[1]);
+    MI_CpuCopyFast(&camera->matrix, &rotation, sizeof(MtxFx43));
+    rotation._30 = 0;
+    rotation._31 = 0;
+    rotation._32 = 0;
     int i;
-    VecFx32* p;
-    for (i = 0, p = w; i < 2; i++, p++) {
-        MTX_MultVec43(p, &r, p);
-        camera->sidePlaneNormals[i] = *p;
+    VecFx32* normal;
+    for (i = 0, normal = w; i < 2; i++, normal++) {
+        MTX_MultVec43(normal, &rotation, normal);
+        camera->sidePlaneNormals[i] = *normal;
     }
 }
 
@@ -1189,14 +1189,14 @@ void GraphicsManager::deleteContexts() {
     }
     LayerList* layerList_ = layerList;
     for (std::vector<Layer*>::iterator it = layerList_->layers.begin(); it != layerList_->layers.end(); it++) {
-        Layer* q = *it;
-        Visual3dChainView** arr = layerGetVisuals(q);
-        u32 n = layerGetVisualCount(q);
+        Layer* layer = *it;
+        Visual3dChainView** arr = layerGetVisuals(layer);
+        u32 n = layerGetVisualCount(layer);
         for (u32 i = 0; i < n; i++) {
-            Visual3dChainView* e = arr[i];
-            if (e != 0) {
-                delete e->context;
-                e->context = 0;
+            Visual3dChainView* visual = arr[i];
+            if (visual != 0) {
+                delete visual->context;
+                visual->context = 0;
             }
         }
     }
@@ -1726,9 +1726,9 @@ void GraphicsManager::setupTextLayer() {
         }
     }
     for (int k = 0; k < 2; k++) {
-        CharArea* p = k != 0 ? subCharAreas[1] : mainCharAreas[1];
+        CharArea* charArea = k != 0 ? subCharAreas[1] : mainCharAreas[1];
         for (u32 n = 0; n < LoadedGlyphCount<int>::n; n++) {
-            charAreaAdd(p, font, n);
+            charAreaAdd(charArea, font, n);
         }
     }
     G2_SetBG1Offset(0, 0);
@@ -1739,15 +1739,15 @@ void GraphicsManager::setupTextLayer() {
 void GraphicsManager::clearMainText(int a) {
     int row;
     int col;
-    u16* p;
+    u16* cell;
     for (row = 0; row < 24; row++) {
         if (a != 0) {
-            p = mainTextMap[row + 32];
+            cell = mainTextMap[row + 32];
         } else {
-            p = mainTextMap[row];
+            cell = mainTextMap[row];
         }
         for (col = 0; col < 32; col++) {
-            *p++ = 0;
+            *cell++ = 0;
         }
     }
 }
@@ -1755,15 +1755,15 @@ void GraphicsManager::clearMainText(int a) {
 void GraphicsManager::clearSubText(int a) {
     int row;
     int col;
-    u16* p;
+    u16* cell;
     for (row = 0; row < 24; row++) {
         if (a != 0) {
-            p = subTextMap[row + 32];
+            cell = subTextMap[row + 32];
         } else {
-            p = subTextMap[row];
+            cell = subTextMap[row];
         }
         for (col = 0; col < 32; col++) {
-            *p++ = 0;
+            *cell++ = 0;
         }
     }
 }
@@ -1806,9 +1806,9 @@ void GraphicsManager::printMain(int x, int y, int color, const char* fmt, ...) {
         color %= mainTextColorCount;
         pal = textColorPalettes[0][color] & 15;
     }
-    for (const char* p = buf; *p != 0; p++) {
-        u32 g = charToGlyph(p[0]);
-        mainTextMap[y][x] = (u16)(pal << 12) | font->charSlots[0][g];
+    for (const char* ch = buf; *ch != 0; ch++) {
+        u32 glyph = charToGlyph(ch[0]);
+        mainTextMap[y][x] = (u16)(pal << 12) | font->charSlots[0][glyph];
         if (++x >= 0x100) {
             break;
         }
@@ -1831,9 +1831,9 @@ void GraphicsManager::printMainRight(int x, int y, int color, const char* fmt, .
         pal = textColorPalettes[0][color] & 15;
     }
     y += 32;
-    for (const char* p = buf; *p != 0; p++) {
-        u32 g = charToGlyph(p[0]);
-        mainTextMap[y][x] = (u16)(pal << 12) | font->charSlots[0][g];
+    for (const char* ch = buf; *ch != 0; ch++) {
+        u32 glyph = charToGlyph(ch[0]);
+        mainTextMap[y][x] = (u16)(pal << 12) | font->charSlots[0][glyph];
         if (++x >= 0x100) {
             break;
         }
@@ -1852,9 +1852,9 @@ void GraphicsManager::printSub(int x, int y, int color, const char* fmt, ...) {
         color %= subTextColorCount;
         pal = textColorPalettes[1][color] & 15;
     }
-    for (const char* p = buf; *p != 0; p++) {
-        u32 g = charToGlyph(p[0]);
-        subTextMap[y][x] = (u16)(pal << 12) | font->charSlots[1][g];
+    for (const char* ch = buf; *ch != 0; ch++) {
+        u32 glyph = charToGlyph(ch[0]);
+        subTextMap[y][x] = (u16)(pal << 12) | font->charSlots[1][glyph];
         if (++x >= 0x100) {
             break;
         }
@@ -1874,9 +1874,9 @@ void GraphicsManager::printSubRight(int x, int y, int color, const char* fmt, ..
         pal = textColorPalettes[1][color] & 15;
     }
     y += 32;
-    for (const char* p = buf; *p != 0; p++) {
-        u32 g = charToGlyph(p[0]);
-        subTextMap[y][x] = (u16)(pal << 12) | font->charSlots[1][g];
+    for (const char* ch = buf; *ch != 0; ch++) {
+        u32 glyph = charToGlyph(ch[0]);
+        subTextMap[y][x] = (u16)(pal << 12) | font->charSlots[1][glyph];
         if (++x >= 0x100) {
             break;
         }
@@ -1884,14 +1884,14 @@ void GraphicsManager::printSubRight(int x, int y, int color, const char* fmt, ..
 }
 
 void GraphicsManager::setTextColor(u32 color, int sel) {
-    CharArea* t;
+    CharArea* charArea;
     if (sel) {
-        t = subCharAreas[1];
+        charArea = subCharAreas[1];
     } else {
-        t = mainCharAreas[1];
+        charArea = mainCharAreas[1];
     }
     u8* buf = font->characterData->unk_14;
-    u8* dst = t->vram;
+    u8* dst = charArea->vram;
     u8 lo = color & 15;
     u8 hi = lo << 4;
     u8 both = hi | lo;
@@ -2198,22 +2198,22 @@ void GraphicsManager::setLoadingSpriteCell(int loadingSpriteIndex, s32 cell) {
     if (loadingSpriteIndex >= 0 && loadingSpriteIndex < sizeof(loadingSprites) / sizeof(loadingSprites[0])) {
         Visual2dSprite* loadingSprite = loadingSprites[loadingSpriteIndex];
         if (loadingSprite != 0) {
-            Visual2dSpriteContextFast* q = (Visual2dSpriteContextFast*)loadingSprite->context;
-            if (q != 0) {
+            Visual2dSpriteContextFast* context = (Visual2dSpriteContextFast*)loadingSprite->context;
+            if (context != 0) {
                 loadingSprite->animated = 0;
                 loadingSprite->cell = cell;
-                q->drawSprite();
+                context->drawSprite();
             }
         }
     }
 }
 
 BOOL GraphicsManager::getModelSize(const NameId<GraphicsNames>& name, VecFx32* out) {
-    ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(name, 0);
-    bool ok = h.p.ptr != 0 && h.p.ptr->loaded != 0;
-    Model* o = static_cast<Model*>(h.p.ptr);
-    if (ok && o->modelSet != 0) {
-        NNSG3dResMdl* mdl = NNS_G3dGetMdlByIdx(o->modelSet, 0);
+    ModelHandle handle = ResourceTable<ModelTable>::Single::getInstance()->get(name, 0);
+    bool ok = handle.p.ptr != 0 && handle.p.ptr->loaded != 0;
+    Model* model = static_cast<Model*>(handle.p.ptr);
+    if (ok && model->modelSet != 0) {
+        NNSG3dResMdl* mdl = NNS_G3dGetMdlByIdx(model->modelSet, 0);
         if (mdl != 0) {
             NNSG3dResMdlInfo* info = NNS_G3dGetMdlInfo(mdl);
             fx32 scale = info->posScale;
@@ -2304,10 +2304,10 @@ void GraphicsManager::flushCanvas() {
                 } else if (y > 31) {
                     base = 0x800;
                 }
-                int t = base + x % 32 + (y % 32) * 32;
-                DC_FlushRange(canvasChars + t * 32, 32);
-                MI_CpuCopy16(canvasChars + t * 32, (u8*)0x6210000 + n * 32, 32);
-                ((u16*)0x620b000)[n] = (n & 0x3ff) | (canvasScreen[t] & 0xf000);
+                int cell = base + x % 32 + (y % 32) * 32;
+                DC_FlushRange(canvasChars + cell * 32, 32);
+                MI_CpuCopy16(canvasChars + cell * 32, (u8*)0x6210000 + n * 32, 32);
+                ((u16*)0x620b000)[n] = (n & 0x3ff) | (canvasScreen[cell] & 0xf000);
                 n++;
             }
         }
@@ -2321,10 +2321,10 @@ void GraphicsManager::flushCanvas() {
             } else if (y > 31) {
                 base = 0x800;
             }
-            int t = base + x % 32 + (y % 32) * 32;
-            DC_FlushRange(canvasChars + t * 32, 32);
-            MI_CpuCopy16(canvasChars + t * 32, (void*)(0x6210000 + (0x32f + row) * 32), 32);
-            ((u16*)0x620b000)[0x400 + row * 32] = ((0x32f + row) & 0x3ff) | (canvasScreen[t] & 0xf000);
+            int cell = base + x % 32 + (y % 32) * 32;
+            DC_FlushRange(canvasChars + cell * 32, 32);
+            MI_CpuCopy16(canvasChars + cell * 32, (void*)(0x6210000 + (0x32f + row) * 32), 32);
+            ((u16*)0x620b000)[0x400 + row * 32] = ((0x32f + row) & 0x3ff) | (canvasScreen[cell] & 0xf000);
         }
         OS_WaitVBlankIntr();
     }
@@ -2542,11 +2542,11 @@ void GraphicsManager::startScrollingText(const u8* str, s32 scrollTextColor_, s3
     setMainTextScroll(scrollTextPos, 0);
     u8 buf[40];
     s8 i = 0;
-    u8* p = buf;
+    u8* dst = buf;
     for (; i < 32 && *str; i++) {
-        *p = *str++;
+        *dst = *str++;
         scrollTextNext++;
-        p++;
+        dst++;
     }
     buf[i] = 0;
     printMain(0, scrollTextY, scrollTextColor, (char*)buf);
@@ -2556,9 +2556,9 @@ void GraphicsManager::setScrollingTextSpeed(s32 scrollTextSpeed_) { scrollTextSp
 
 void GraphicsManager::updateScrollingText() {
     scrollTextPos += scrollTextSpeed;
-    s32 r = scrollTextPos % scrollTextSpeed;
-    if (r != 0) {
-        scrollTextPos -= r;
+    s32 excess = scrollTextPos % scrollTextSpeed;
+    if (excess != 0) {
+        scrollTextPos -= excess;
     }
     if (scrollTextPos >= 0x3ff) {
         scrollTextPos = 0x1ff;
@@ -2605,11 +2605,11 @@ u8 GraphicsManager::isExtendedBg(int bg) { return extendedBg[bg]; }
 
 void GraphicsManager::setSpritePalette(const NameId<SpriteNames>& id, int which) {
     PaletteSlots& objPalette = objPalettes[which];
-    ResourceTable<SpritePaletteTable>::Handle h = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(id, 0);
-    SpritePaletteView* o = static_cast<SpritePaletteView*>(h.p.ptr);
-    if (h.p.ptr != 0) {
-        if (h.p.ptr != 0 && o->paletteData != 0 && o->paletteData->unk_0C != 0) {
-            MIi_CpuCopy16(o->paletteData->unk_0C, objPalette.paletteMemory, 0x200);
+    ResourceTable<SpritePaletteTable>::Handle handle = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(id, 0);
+    SpritePaletteView* palette = static_cast<SpritePaletteView*>(handle.p.ptr);
+    if (handle.p.ptr != 0) {
+        if (handle.p.ptr != 0 && palette->paletteData != 0 && palette->paletteData->unk_0C != 0) {
+            MIi_CpuCopy16(palette->paletteData->unk_0C, objPalette.paletteMemory, 0x200);
         }
         if (which) {
             subObjPaletteState = 2;
@@ -2633,43 +2633,43 @@ void GraphicsManager::setMapColor(Visual2dMap* map, u32 colorIndex, u16 color) {
         bgPalettes[0].paletteMemory[colorIndex] = color;
         return;
     }
-    Visual2dTileMapContext* q = (Visual2dTileMapContext*)map->context;
-    if (q == 0) {
-        q = new (mapContextPool) Visual2dTileMapContext(&map->screenName, map);
-        map->context = (VisualContext*)q;
+    Visual2dTileMapContext* context = (Visual2dTileMapContext*)map->context;
+    if (context == 0) {
+        context = new (mapContextPool) Visual2dTileMapContext(&map->screenName, map);
+        map->context = (VisualContext*)context;
     }
-    setTileMapColor(q, colorIndex, color);
+    setTileMapColor(context, colorIndex, color);
 }
 
 BOOL GraphicsManager::copySpritePalette(const NameId<SpriteNames>& id, void* dst, int start, int count) {
-    ResourceTable<SpritePaletteTable>::Handle h = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(id, 0);
-    if (h.p.ptr != 0) {
-        MIi_CpuCopy16(static_cast<SpritePaletteView*>(h.p.ptr)->paletteData->unk_0C + start, dst, count * 2);
+    ResourceTable<SpritePaletteTable>::Handle handle = ResourceTable<SpritePaletteTable>::Single::getInstance()->get(id, 0);
+    if (handle.p.ptr != 0) {
+        MIi_CpuCopy16(static_cast<SpritePaletteView*>(handle.p.ptr)->paletteData->unk_0C + start, dst, count * 2);
         return TRUE;
     }
     return FALSE;
 }
 
 BOOL GraphicsManager::copyMapPalette(const NameId<MapNames>& id, void* dst, int start, int count) {
-    ResourceTable<MapPaletteTable>::Handle h = ResourceTable<MapPaletteTable>::Single::getInstance()->get(id, 0);
-    if (h.p.ptr != 0) {
-        MIi_CpuCopy16(static_cast<MapPalette*>(h.p.ptr)->paletteData->unk_0C + start, dst, count * 2);
+    ResourceTable<MapPaletteTable>::Handle handle = ResourceTable<MapPaletteTable>::Single::getInstance()->get(id, 0);
+    if (handle.p.ptr != 0) {
+        MIi_CpuCopy16(static_cast<MapPalette*>(handle.p.ptr)->paletteData->unk_0C + start, dst, count * 2);
         return TRUE;
     }
     return FALSE;
 }
 
 void GraphicsManager::freeModelTextureData(const NameId<GraphicsNames>& id) {
-    ModelHandle h = ResourceTable<ModelTable>::Single::getInstance()->get(id, 0);
-    if (h.isLoaded()) {
-        modelFreeTextureData(h.p.ptr);
+    ModelHandle handle = ResourceTable<ModelTable>::Single::getInstance()->get(id, 0);
+    if (handle.isLoaded()) {
+        modelFreeTextureData(handle.p.ptr);
     }
 }
 
 void GraphicsManager::makeVisual3dContext(Visual3d* visual) {
     if (visual != 0 && visual->context == 0) {
-        Visual3dContext* q = new (visual3dContextPool) Visual3dContext(visual->modelName, visual);
-        visual->context = (VisualContext*)q;
+        Visual3dContext* context = new (visual3dContextPool) Visual3dContext(visual->modelName, visual);
+        visual->context = (VisualContext*)context;
     }
 }
 

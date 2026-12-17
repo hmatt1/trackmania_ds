@@ -716,9 +716,9 @@ void NetworkLobbyScreen::handleMessages() {
                 playerInfoMask |= 1 << msg->id;
                 NetworkGame* networkGame_ = networkGame;
                 networkGame_->setPlayerName(msg->id, msg->name);
-                u32 v = msg->unk_14;
+                u32 cars = msg->unk_14;
                 if (msg->id < 4) {
-                    networkGame_->playerCars[msg->id] = v;
+                    networkGame_->playerCars[msg->id] = cars;
                 }
                 break;
             }

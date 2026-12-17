@@ -144,17 +144,17 @@ void MessageScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_)
 //   b534 (SetLine2), b518 (SetTextAlone).
 extern "C" {
 void messageScreenSetNext(s32 next, u8 flag) {
-    MessageScreen* p = Unk_ov003_0211b4c4_screen();
-    p->exitScreen = next;
-    p->unk_45C = flag;
+    MessageScreen* screen = Unk_ov003_0211b4c4_screen();
+    screen->exitScreen = next;
+    screen->unk_45C = flag;
 }
 
 void messageScreenShowTitle(u8 showTitle) { Unk_ov003_0211b4c4_screen()->showTitle = showTitle; }
 
 void messageScreenSetTitleByName(const char* name) {
-    MessageScreen* p = Unk_ov003_0211b4c4_screen();
+    MessageScreen* screen = Unk_ov003_0211b4c4_screen();
     TextTable* textTable_ = textTable;
-    copyString(p->titleText, textTableGetText(textTable_, textTableFindId(textTable_, name)));
+    copyString(screen->titleText, textTableGetText(textTable_, textTableFindId(textTable_, name)));
 }
 
 void messageScreenSetTitle(const char* text) { copyString(Unk_ov003_0211b4c4_screen()->titleText, text); }
@@ -162,9 +162,9 @@ void messageScreenSetTitle(const char* text) { copyString(Unk_ov003_0211b4c4_scr
 void messageScreenShowText(u8 showText) { Unk_ov003_0211b4c4_screen()->showText = showText; }
 
 void messageScreenSetTextByName(const char* name) {
-    MessageScreen* p = Unk_ov003_0211b4c4_screen();
+    MessageScreen* screen = Unk_ov003_0211b4c4_screen();
     TextTable* textTable_ = textTable;
-    copyString(p->text, textTableGetText(textTable_, textTableFindId(textTable_, name)));
+    copyString(screen->text, textTableGetText(textTable_, textTableFindId(textTable_, name)));
 }
 
 void messageScreenSetText(const char* text) { copyString(Unk_ov003_0211b4c4_screen()->text, text); }
@@ -172,9 +172,9 @@ void messageScreenSetText(const char* text) { copyString(Unk_ov003_0211b4c4_scre
 void messageScreenShowLine1(u8 showLine1) { Unk_ov003_0211b4c4_screen()->showLine1 = showLine1; }
 
 void messageScreenSetLine1ByName(const char* name) {
-    MessageScreen* p = Unk_ov003_0211b4c4_screen();
+    MessageScreen* screen = Unk_ov003_0211b4c4_screen();
     TextTable* textTable_ = textTable;
-    copyString(p->line1, textTableGetText(textTable_, textTableFindId(textTable_, name)));
+    copyString(screen->line1, textTableGetText(textTable_, textTableFindId(textTable_, name)));
 }
 
 void messageScreenSetLine1(const char* text) { copyString(Unk_ov003_0211b4c4_screen()->line1, text); }
@@ -182,9 +182,9 @@ void messageScreenSetLine1(const char* text) { copyString(Unk_ov003_0211b4c4_scr
 void messageScreenShowLine2(u8 showLine2) { Unk_ov003_0211b4c4_screen()->showLine2 = showLine2; }
 
 void messageScreenSetLine2ByName(const char* name) {
-    MessageScreen* p = Unk_ov003_0211b4c4_screen();
+    MessageScreen* screen = Unk_ov003_0211b4c4_screen();
     TextTable* textTable_ = textTable;
-    copyString(p->line2, textTableGetText(textTable_, textTableFindId(textTable_, name)));
+    copyString(screen->line2, textTableGetText(textTable_, textTableFindId(textTable_, name)));
 }
 
 void messageScreenSetLine2(const char* text) { copyString(Unk_ov003_0211b4c4_screen()->line2, text); }

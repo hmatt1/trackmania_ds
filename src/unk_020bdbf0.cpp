@@ -394,12 +394,12 @@ static inline void Unk_020bdbf0_wait(MenuScreen* self, NetworkGame* game) {
         audioManager->fullUnload = 1;
         self->goTo(61, 2, 1, 0, 1);
     } else {
-        s32 a = 39;
+        s32 nextScreen = 39;
         if (raceSetup->difficulty == 6) {
-            a = 62;
+            nextScreen = 62;
             audioManager->fullUnload = 1;
         }
-        self->goTo(a, 2, 1, 1, 1);
+        self->goTo(nextScreen, 2, 1, 1, 1);
     }
 }
 
@@ -1264,17 +1264,17 @@ void HotSeatResultScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> item
     RaceResultScreen::makeMenus(titleMenu_, itemMenu_);
     GameState* state = stateMachine->getState(0x29);
     if (state != 0) {
-        s32 w = ((HotSeatRace*)state)->getWinner();
+        s32 winner = ((HotSeatRace*)state)->getWinner();
         char buf[256];
-        if (w == -1) {
+        if (winner == -1) {
             formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatDraw"));
         } else {
             ProfileView* n = (ProfileView*)saveTables->tables[saveTables->profile * 3].table;
-            formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), n->hotSeatNames[w]);
+            formatString(buf, sizeof(buf), Unk_020bdbf0_text("HotSeatWinner"), n->hotSeatNames[winner]);
         }
         BOOL big = getTextWidth(getFont(uiFactory, 2).ptr, buf) > 0xf2000;
-        Unk_Ptr<TextNode> t(makeText(uiFactory, buf, 0xf7000, 0x40000, big ? 2 : 1, 2, 0, 0xfc000));
-        titleMenu_.ptr->addNode(toNodePtr(t.ptr));
+        Unk_Ptr<TextNode> text(makeText(uiFactory, buf, 0xf7000, 0x40000, big ? 2 : 1, 2, 0, 0xfc000));
+        titleMenu_.ptr->addNode(toNodePtr(text.ptr));
     }
 }
 
@@ -1311,9 +1311,9 @@ NetworkNextRaceScreen::NetworkNextRaceScreen() : RaceResultScreen(0x32) {}
 void NetworkNextRaceScreen::makeItems(MenuItems* items, MenuItemLayout* layout_) {
     if (networkLink->isHost()) {
         NetworkGame* networkGame_ = networkGame;
-        s32 a = 39;
+        s32 nextRaceScreen = 39;
         if (raceSetup->difficulty == 6) {
-            a = 62;
+            nextRaceScreen = 62;
         }
         s32 n = networkGame_->trackIndex;
         s32 out = 0;
@@ -1322,7 +1322,7 @@ void NetworkNextRaceScreen::makeItems(MenuItems* items, MenuItemLayout* layout_)
         } else if (networkGame_->downloadPlay != 0) {
             items->push_back(MenuItem("NextRaceButton", 61, 2, 1));
         } else {
-            items->push_back(MenuItem("NextRaceButton", a, 2, 1));
+            items->push_back(MenuItem("NextRaceButton", nextRaceScreen, 2, 1));
         }
         items->push_back(MenuItem("MainMenuButton", 5, 2, 1));
         layout_->shownCount = 2;
@@ -1339,12 +1339,12 @@ static inline int Unk_020bdbf0_players(PlayerManager* self) {
 }
 
 static inline BOOL Unk_020bdbf0_isIdle(NetworkGame* self) {
-    BOOL r = TRUE;
+    BOOL idle = TRUE;
     u8 mode = self->settings.mode;
     if (mode != 0 && mode != 2) {
-        r = FALSE;
+        idle = FALSE;
     }
-    return r;
+    return idle;
 }
 
 void NetworkNextRaceScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {

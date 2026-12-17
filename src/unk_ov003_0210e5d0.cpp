@@ -160,8 +160,8 @@ static inline void Unk_ov003_0210f504_setDir(VecFx32* dir, fx32 x, fx32 y, fx32 
 
 static inline void Unk_ov003_0210f504_setLight(GraphicsManagerBase* g, int lightID, const VecFx32* dir, fx32 r, fx32 gg, fx32 b,
                                                fx32 a) {
-    FxColor c(r, gg, b, a);
-    g->setLight(lightID, dir, &c);
+    FxColor color(r, gg, b, a);
+    g->setLight(lightID, dir, &color);
 }
 
 static inline void Unk_ov003_0210f504_lookAt(Camera* cam, const VecFx32* eye) {
@@ -226,9 +226,9 @@ void VehicleSelectScreen::enter(int prevState) {
     fx32 x = 0x32000;
     for (int i = 0; i < 3; i++) {
         savedSkins[i] = profileGetCarSkin(Unk_ov003_0210f504_rec(), i);
-        char s[8];
-        formatString(s, 7, "%d/%d", savedSkins[i] + 1, 16);
-        skinTexts[i] = makeText(uiFactory, s, x, 0x4b000, 1, 0, 0, 0xfc000);
+        char skinStr[8];
+        formatString(skinStr, 7, "%d/%d", savedSkins[i] + 1, 16);
+        skinTexts[i] = makeText(uiFactory, skinStr, x, 0x4b000, 1, 0, 0, 0xfc000);
         titleMenu->addNode(toNodePtr(skinTexts[i].ptr));
         x += 0x50000;
     }
@@ -371,10 +371,10 @@ void VehicleSelectScreen::updateCarView() {
     eye.x = 0x519a;
     eye.y = 0;
     eye.z = 0;
-    MtxFx43 m;
+    MtxFx43 rotation;
     fx32 cameraAngle_ = cameraAngle;
-    MTX_RotY43(&m, FX_SinIdx(Unk_ov003_0210f504_idx(cameraAngle_)), FX_CosIdx(Unk_ov003_0210f504_idx(cameraAngle_)));
-    MTX_MultVec43(&eye, &m, &eye);
+    MTX_RotY43(&rotation, FX_SinIdx(Unk_ov003_0210f504_idx(cameraAngle_)), FX_CosIdx(Unk_ov003_0210f504_idx(cameraAngle_)));
+    MTX_MultVec43(&eye, &rotation, &eye);
     // REVISIT: a copy of the vector onto itself is in the ROM here (an inline function returning it?).
     eye = eye;
     eye.y = cameraHeight + 0x1333;
@@ -396,12 +396,12 @@ void VehicleSelectScreen::updateCarView() {
     GraphicsManagerBase* graphicsManager_ = graphicsManager;
     VecFx32 f;
     Unk_ov003_0210f504_setDir(&f, cam->matrix._20, 0, cam->matrix._22);
-    VecFx32 d0;
-    Unk_ov003_0210f504_setDir(&d0, f.x, -0x1665, f.z);
-    Unk_ov003_0210f504_setLight(graphicsManager_, 0, &d0, 0xfd7, 0xfae, 0xfae, 0x1000);
+    VecFx32 light0Dir;
+    Unk_ov003_0210f504_setDir(&light0Dir, f.x, -0x1665, f.z);
+    Unk_ov003_0210f504_setLight(graphicsManager_, 0, &light0Dir, 0xfd7, 0xfae, 0xfae, 0x1000);
     VecFx32 s;
     Unk_ov003_0210f504_setDir(&s, cam->matrix._20, 0, cam->matrix._22);
-    VecFx32 d1;
-    Unk_ov003_0210f504_setDir(&d1, s.z, -0x2ccc, s.x);
-    Unk_ov003_0210f504_setLight(graphicsManager_, 1, &d1, 0x59a, 0x59a, 0x59a, 0x59a);
+    VecFx32 light1Dir;
+    Unk_ov003_0210f504_setDir(&light1Dir, s.z, -0x2ccc, s.x);
+    Unk_ov003_0210f504_setLight(graphicsManager_, 1, &light1Dir, 0x59a, 0x59a, 0x59a, 0x59a);
 }

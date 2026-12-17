@@ -20,15 +20,15 @@ ScriptLoader::ScriptLoader() {}
 //   "config/cameras", "config/caraudio", "config/credits", ... and read globals from the result. Was func_02060598.
 LuaScriptPtr ScriptLoader::load(const ScriptName& path) {
     LuaScriptPtr ret;
-    ScriptResourceTable* t = ScriptResourceTable::Single::getInstance();
+    ScriptResourceTable* table = ScriptResourceTable::Single::getInstance();
     {
-        ScriptResourceTable::Handle h = t->get(path, false);
+        ScriptResourceTable::Handle handle = table->get(path, false);
         ret = new LuaScript();
         // REVISIT: the script object (ScriptFile, src/unk_020562b4.cpp) seen as run's (0x02053ab0) argument view;
         // the two types should be one.
-        ret->run((LuaChunkView*)h.p.ptr);
+        ret->run((LuaChunkView*)handle.p.ptr);
     }
-    t->func_0204d050_c(path);
+    table->func_0204d050_c(path);
     ret->collectGarbage();
     return ret;
 }

@@ -73,10 +73,10 @@ void Unk_0209d574::enter() {
     if (gameMode2NotifiesHeap) {
         heapControl->onModeEnter(3);
     }
-    FxColor a(0xf6, 0xf6, 0xf6, 0x1000);
-    FxColor b(0xa14, 0xa14, 0xa14, 0x1000);
-    FxColor c;
-    graphicsManager_->setMaterialColors(0, 15, a, b, c);
+    FxColor ambient(0xf6, 0xf6, 0xf6, 0x1000);
+    FxColor diffuse(0xa14, 0xa14, 0xa14, 0x1000);
+    FxColor specular;
+    graphicsManager_->setMaterialColors(0, 15, ambient, diffuse, specular);
     func_0203d934(audioManager);
     audioManagerLoadEditorSounds(audioManager);
 }

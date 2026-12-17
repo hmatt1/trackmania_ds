@@ -57,7 +57,7 @@ struct SplitTimeDisplay {
 
     SplitTimeDisplay();
     ~SplitTimeDisplay();
-    void createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 resetTime_);  // EVIDENCE: makes the nine sprites at
+    void createSprites(const Unk_Vec2& pos, BOOL screen, int unused, u8 e, s32 resetTime_);  // EVIDENCE: makes the nine sprites at
                                                                                //   pos (RaceHud::load). Was func_020ce538.
     void removeSprites();       // EVIDENCE: takes them out of currentLayer (RaceHud::unload). Was func_020ce434.
     void setLayer(const RefPtr<Layer>& layer);  // EVIDENCE: moves the sprites to layer. Was func_020ce38c.
@@ -97,8 +97,8 @@ SplitTimeDisplay::~SplitTimeDisplay() {
     }
 }
 
-void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL b, int unused, u8 e, s32 resetTime_) {
-    int flag = b ? 1 : 0;
+void SplitTimeDisplay::createSprites(const Unk_Vec2& pos, BOOL screen, int unused, u8 e, s32 resetTime_) {
+    int flag = screen ? 1 : 0;
     RefPtr<Layer> layer = application->getLayer(0);
     fx32 x = pos.x;
     fx32 y = pos.y;

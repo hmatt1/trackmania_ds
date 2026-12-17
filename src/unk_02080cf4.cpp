@@ -66,18 +66,18 @@ void PooledString::allocate(const char* str) {
     if (need & 7) {
         need += 8 - (need & 7);
     }
-    u32* b = (u32*)stringPool;
+    u32* block = (u32*)stringPool;
     for (;;) {
-        u32 w = *b;
+        u32 w = *block;
         u32 sz = (w & UNK_BLOCK_SIZE) << 3;
         if (!(w & UNK_BLOCK_USED) && sz >= need) {
-            useBlock(b, str, need);
+            useBlock(block, str, need);
             return;
         }
         if (w & UNK_BLOCK_LAST) {
             return;
         }
-        b = (u32*)((char*)b + sz);
+        block = (u32*)((char*)block + sz);
     }
 }
 
@@ -110,33 +110,33 @@ void PooledString::useBlock(u32* block, const char* str, u32 need) {
 
 void PooledString::free() {
     if (offset != 0) {
-        u32* b = (u32*)(stringPool + offset);
-        *b &= ~UNK_BLOCK_USED;
-        u32 sz = (*b & UNK_BLOCK_SIZE) << 3;
-        u32 nw = *(u32*)((char*)b + sz);
+        u32* block = (u32*)(stringPool + offset);
+        *block &= ~UNK_BLOCK_USED;
+        u32 sz = (*block & UNK_BLOCK_SIZE) << 3;
+        u32 nw = *(u32*)((char*)block + sz);
         if (!(nw & UNK_BLOCK_USED)) {
             sz += (nw & UNK_BLOCK_SIZE) << 3;
-            *b = (*b & ~UNK_BLOCK_SIZE) | ((sz >> 3) & UNK_BLOCK_SIZE);
+            *block = (*block & ~UNK_BLOCK_SIZE) | ((sz >> 3) & UNK_BLOCK_SIZE);
             if (nw & UNK_BLOCK_LAST) {
-                *b |= UNK_BLOCK_LAST;
+                *block |= UNK_BLOCK_LAST;
             }
         }
-        u32 bw = *b;
+        u32 bw = *block;
         BOOL last = (bw & UNK_BLOCK_LAST) ? TRUE : FALSE;
-        u32* p = (u32*)((char*)b - (((bw & UNK_BLOCK_PREV) >> 14) << 3));
-        if ((char*)p != stringPool) {
-            u32 pw = *p;
+        u32* prevBlock = (u32*)((char*)block - (((bw & UNK_BLOCK_PREV) >> 14) << 3));
+        if ((char*)prevBlock != stringPool) {
+            u32 pw = *prevBlock;
             if (!(pw & UNK_BLOCK_USED)) {
                 sz += (pw & UNK_BLOCK_SIZE) << 3;
-                *p = (pw & ~UNK_BLOCK_SIZE) | ((sz >> 3) & UNK_BLOCK_SIZE);
+                *prevBlock = (pw & ~UNK_BLOCK_SIZE) | ((sz >> 3) & UNK_BLOCK_SIZE);
                 if (last) {
-                    *p |= UNK_BLOCK_LAST;
+                    *prevBlock |= UNK_BLOCK_LAST;
                 }
-                b = p;
+                block = prevBlock;
             }
         }
         if (!last) {
-            u32* n = (u32*)((char*)b + sz);
+            u32* n = (u32*)((char*)block + sz);
             *n = (*n & ~UNK_BLOCK_PREV) | (((sz >> 3) & UNK_BLOCK_SIZE) << 14);
         }
         offset = 0;

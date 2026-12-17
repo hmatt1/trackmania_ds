@@ -244,13 +244,13 @@ void attachAffineMapToBg(Visual2dTileMapContextAffine* self, int bg) {
         for (int y = 0; y < 32; y++) {
             for (int x = 0; x < 32; x++) {
                 int i = x + y * 32;
-                u16 c = self->chars->charSlots[self->subScreen][src[i]];
-                if (c == 0xffff) {
-                    c = charAreaAdd(self->charArea, self->chars, src[i]);
+                u16 charIndex = self->chars->charSlots[self->subScreen][src[i]];
+                if (charIndex == 0xffff) {
+                    charIndex = charAreaAdd(self->charArea, self->chars, src[i]);
                 } else {
-                    self->charArea->counts[c]++;
+                    self->charArea->counts[charIndex]++;
                 }
-                dst[i] = c;
+                dst[i] = charIndex;
             }
         }
     } else {
@@ -374,9 +374,9 @@ void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteCont
                 // The source index is m / 2, not a counter of its own.
                 u8* src = chr;
                 for (int m = 0; m < 64; m += 2) {
-                    u8 v = src[m / 2];
-                    int lo = v & 0xf;
-                    int hi = (v >> 4) & 0xf;
+                    u8 pixels = src[m / 2];
+                    int lo = pixels & 0xf;
+                    int hi = (pixels >> 4) & 0xf;
                     buf[m] = lo | (lo ? 0x90 : 0);
                     buf[m + 1] = hi | (hi ? 0x90 : 0);
                 }
@@ -396,7 +396,7 @@ void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteCont
     }
     CellDataView* cell = (CellDataView*)sprite->getCell();
     const u16* oam = (const u16*)cell->pOamAttrArrayHead;
-    int c = 0;
+    int charNo = 0;
     for (u16 n = cell->numOAMAttrs; n != 0; n--, oam += 3) {
         int k = (oam[1] >> 14) | ((oam[0] & 0xc000) >> 12);
         int w = objWidths[k];
@@ -411,13 +411,13 @@ void addSpriteToAffineMap(Visual2dTileMapContextAffine* self, Visual2dSpriteCont
         }
         for (int ry = 0; ry < objHeight / 8; ry++) {
             for (int rx = 0; rx < w / 8; rx++) {
-                u8 v = 0;
-                if (used[c]) {
-                    v = slot;
+                u8 tile = 0;
+                if (used[charNo]) {
+                    tile = slot;
                     slot++;
                 }
-                Unk_setTile(self, (ox >> 3) + (tx + rx), (oy >> 3) + (ty + ry), v);
-                c++;
+                Unk_setTile(self, (ox >> 3) + (tx + rx), (oy >> 3) + (ty + ry), tile);
+                charNo++;
             }
         }
     }

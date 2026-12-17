@@ -213,13 +213,13 @@ RefPtr<Resource<GraphicsNames> > ModelTable::create(const NameId<GraphicsNames>&
         strstr(const_cast<NameId<GraphicsNames>&>(name).c_str(), "textureBatch") != 0) {
         flag = 1;
     }
-    RefPtr<Model> p = new Model(flag);
-    BOOL ok = p->load(const_cast<NameId<GraphicsNames>&>(name).c_str());
-    p->loading = 0;
+    RefPtr<Model> model = new Model(flag);
+    BOOL ok = model->load(const_cast<NameId<GraphicsNames>&>(name).c_str());
+    model->loading = 0;
     if (ok) {
-        p->func_02054d08_a();
+        model->func_02054d08_a();
     }
-    return p.ptr;
+    return model.ptr;
 }
 
 void Model::vf0() {}
@@ -263,20 +263,20 @@ BOOL Model::load(const char* name_) {
 
 BOOL Model::readWholeFile(std::string path, const char* ext, void** out) {
     path += ext;
-    FileStream* f = fileSystem->open(path.c_str(), 1);
-    if (f->isOpen()) {
-        s32 size = f->getSize();
+    FileStream* file = fileSystem->open(path.c_str(), 1);
+    if (file->isOpen()) {
+        s32 size = file->getSize();
         if (size != 0) {
             delete[] (u8*)*out;
             *out = new u8[size];
-            if (*out != 0 && f->read(*out, size)) {
-                f->close();
-                delete f;
+            if (*out != 0 && file->read(*out, size)) {
+                file->close();
+                delete file;
                 return TRUE;
             }
         }
     }
-    delete f;
+    delete file;
     return FALSE;
 }
 
@@ -348,18 +348,18 @@ BOOL Model::loadModelFile(std::string path, const char* ext) {
 // EVIDENCE: the last user (textureUsers to 0) drops the bound textures; the graphics manager's releaseKeptModels, the 3D
 //   element and the model holder (src/unk_020774f0.cpp) call it when they let a model go. Was func_020548cc.
 extern "C" void modelReleaseTextures(Resource<GraphicsNames>* self) {
-    Model* o = static_cast<Model*>(self);
-    if (o->textureUsers != 0 && --o->textureUsers == 0) {
-        o->textures.clear();
+    Model* model = static_cast<Model*>(self);
+    if (model->textureUsers != 0 && --model->textureUsers == 0) {
+        model->textures.clear();
     }
 }
 
 // EVIDENCE: the first user (textureUsers to 1) binds the textures (bindTextures); the same callers as
 //   modelReleaseTextures when they take a model. Was func_020548b4.
 extern "C" void modelAcquireTextures(Resource<GraphicsNames>* self) {
-    Model* o = static_cast<Model*>(self);
-    if (++o->textureUsers == 1) {
-        o->bindTextures();
+    Model* model = static_cast<Model*>(self);
+    if (++model->textureUsers == 1) {
+        model->bindTextures();
     }
 }
 
@@ -535,8 +535,8 @@ u32 Model::getCustomPaletteSize() {
         MI_CpuClearFast(name_, sizeof(name_));
         // REVISIT: through a pointer only so that strcpy stays a call (with the literal it is expanded inline), as in
         // unk_02046e5c.cpp's vf31; what the original wrote is not known (a name defined elsewhere?).
-        const char* const s = "custom_pl";
-        strcpy(name_, s);
+        const char* const prefix = "custom_pl";
+        strcpy(name_, prefix);
         return getTextureManager()->getPaletteSize(textureData, name_, 0);
     }
     return 0;
@@ -571,13 +571,13 @@ void Model::setupModel() {
 // EVIDENCE: flushes the texture data (textureData), waits for the texture manager's queued loads (waitForLoads), then
 //   frees it; the graphics manager's keepModel does it for kept models. Was func_02053e08.
 extern "C" void modelFreeTextureData(Resource<GraphicsNames>* self) {
-    Model* o = static_cast<Model*>(self);
-    if (o->textureData != 0) {
-        DC_FlushRange(o->textureData, o->textureDataSize);
+    Model* model = static_cast<Model*>(self);
+    if (model->textureData != 0) {
+        DC_FlushRange(model->textureData, model->textureDataSize);
     }
     getTextureManager()->waitForLoads();
-    delete[] (u8*)o->textureData;
-    o->textureData = 0;
+    delete[] (u8*)model->textureData;
+    model->textureData = 0;
 }
 
 void Model::freeFileData() {}

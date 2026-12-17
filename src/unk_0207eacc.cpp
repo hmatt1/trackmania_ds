@@ -44,7 +44,7 @@ static inline u32 Unk_bgOfs(int hofs, int vofs) { return (hofs & 0x1ff) | (vofs 
 // EVIDENCE: the pool of Visual2dTileMapContext, named "dsVisual2dTileMapContext". Was data_020fc3b4.
 ObjectPool mapContextPool(4, "dsVisual2dTileMapContext");
 
-Visual2dTileMapContext::Visual2dTileMapContext(void* a, Visual2dMap* map_)
+Visual2dTileMapContext::Visual2dTileMapContext(void* unused, Visual2dMap* map_)
     : screen(0), chars(0), palette(0), lastX(0xfffff), lastY(0xffffe), vramScreen(0), vramChars(0), offsetReg(0), placed(0),
       changedPalette(0), charArea(0), paletteDirty(0), flipped(0), extendedPalette(0), map(map_) {
     Visual2dMap* e = map;
@@ -372,16 +372,16 @@ BOOL wrapPosition(Visual2dTileMapContext* self, MapPoint* pt) {
     s32 height = self->height;
     s32 W = w * 0x1000;
     s32 H = height * 0x1000;
-    BOOL r = FALSE;
+    BOOL wrapped = FALSE;
     if (map->wrapX == 1) {
         if (pt->x >= W) {
-            r = TRUE;
+            wrapped = TRUE;
             while (pt->x >= W) {
                 pt->x -= W;
             }
         }
         if (pt->x < 0) {
-            r = TRUE;
+            wrapped = TRUE;
             while (pt->x < 0) {
                 pt->x += W;
             }
@@ -389,19 +389,19 @@ BOOL wrapPosition(Visual2dTileMapContext* self, MapPoint* pt) {
     }
     if (map->wrapY == 1) {
         if (pt->y >= H) {
-            r = TRUE;
+            wrapped = TRUE;
             while (pt->y >= H) {
                 pt->y -= H;
             }
         }
         if (pt->y < 0) {
-            r = TRUE;
+            wrapped = TRUE;
             while (pt->y < 0) {
                 pt->y += H;
             }
         }
     }
-    return r;
+    return wrapped;
 }
 
 // EVIDENCE: moves a rectangle past an edge to the map's other side (mode 1); TRUE when it is off a non-wrapping
@@ -449,9 +449,9 @@ void releaseTiles(Visual2dTileMapContext* self, int x, int y, int w, int h) {
             for (int i = x; i < x + w; i++) {
                 int k = i < 32 ? i + (j << 5) : j + 0x340;
                 k = k * 2 + 1;
-                u16 v = self->placed[k];
-                if (v != 0xffff) {
-                    charAreaRelease(self->charArea, self->chars->charSlots[self->subScreen][v], 0);
+                u16 entry = self->placed[k];
+                if (entry != 0xffff) {
+                    charAreaRelease(self->charArea, self->chars->charSlots[self->subScreen][entry], 0);
                     self->placed[k] = 0xffff;
                 }
             }
@@ -460,10 +460,10 @@ void releaseTiles(Visual2dTileMapContext* self, int x, int y, int w, int h) {
         for (int j = y; j < y + h; j++) {
             for (int i = x; i < x + w; i++) {
                 int k = i < 32 ? i + (j << 5) : j + 0x340;
-                u16 v = self->placed[k];
-                u16 c = v & 0x3ff;
-                if (v != 0xffff) {
-                    charAreaRelease(self->charArea, c, 0);
+                u16 entry = self->placed[k];
+                u16 charIndex = entry & 0x3ff;
+                if (entry != 0xffff) {
+                    charAreaRelease(self->charArea, charIndex, 0);
                 }
                 self->placed[k] = 0xffff;
             }
@@ -770,17 +770,17 @@ void clearTileMap(Visual2dTileMapContext* self) {
     }
     if (self->screen->screenData.wordEntries != 0) {
         for (u32 i = 1; i < self->placedSize; i += 2) {
-            u16 v = self->placed[i];
-            if (v != 0xffff) {
-                charAreaRelease(self->charArea, self->chars->charSlots[self->subScreen][v], 0);
+            u16 entry = self->placed[i];
+            if (entry != 0xffff) {
+                charAreaRelease(self->charArea, self->chars->charSlots[self->subScreen][entry], 0);
                 self->placed[i] = 0xffff;
             }
         }
     } else {
         for (u32 i = 0; i < self->placedSize; i++) {
-            u16 v = self->placed[i];
-            if (v != 0xffff) {
-                charAreaRelease(self->charArea, v & 0x3ff, 0);
+            u16 entry = self->placed[i];
+            if (entry != 0xffff) {
+                charAreaRelease(self->charArea, entry & 0x3ff, 0);
             }
             self->placed[i] = 0xffff;
         }

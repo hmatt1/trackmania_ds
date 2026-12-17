@@ -113,20 +113,20 @@ void OwnerInfo::setLanguage(u32 language_) { this->language = language_; }
 
 // EVIDENCE: RTC_GetDate's year, month, day. Was vf6.
 void OwnerInfo::getDate(u32* year, u32* month, u32* day) {
-    RTCDate d;
-    RTC_GetDate(&d);
-    *year = d.year;
-    *month = d.month;
-    *day = d.day;
+    RTCDate date;
+    RTC_GetDate(&date);
+    *year = date.year;
+    *month = date.month;
+    *day = date.day;
 }
 
 // EVIDENCE: RTC_GetTime's hour, minute, second. Was vf7.
 void OwnerInfo::getTime(u32* hour, u32* minute, u32* second) {
-    RTCTime t;
-    RTC_GetTime(&t);
-    *hour = t.hour;
-    *minute = t.minute;
-    *second = t.second;
+    RTCTime time;
+    RTC_GetTime(&time);
+    *hour = time.hour;
+    *minute = time.minute;
+    *second = time.second;
 }
 
 // EVIDENCE: upper-cases a nul-ended 8-bit string in place ('a'..'z' and the accented Latin-1 letters). Was vf8.

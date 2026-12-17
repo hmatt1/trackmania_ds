@@ -121,7 +121,7 @@ struct CountdownDisplay {
 
     CountdownDisplay();
     ~CountdownDisplay();
-    void create(BOOL b);
+    void create(BOOL screen);
     void destroy();
     void reset();
     void update(s32 frames);
@@ -470,25 +470,25 @@ void raceHudOnCheckpoint(RaceHud* self, u32 checkpointNumber) {
 void raceHudShowSplitGhost(RaceHud* self, u32 sel) {
     PlayerManager* pl = playerManager;
     RaceTrack* race = raceTrack;
-    u32 t = race->lapCount - race->state->lapsLeft;
+    u32 lap = race->lapCount - race->state->lapsLeft;
     u32 best = 0;
     if (self->targetGhost < pl->ghostCount && playerManagerGetGhost(pl, self->targetGhost)->recording) {
         if (sel == 255) {
             best = playerManagerGetGhost(pl, self->targetGhost)->recording->finishTime;
         } else {
-            best = ((CarRecording*)playerManagerGetGhost(pl, self->targetGhost)->recording)->getCheckpointTime(sel, t);
+            best = ((CarRecording*)playerManagerGetGhost(pl, self->targetGhost)->recording)->getCheckpointTime(sel, lap);
         }
     }
     s32 cur = self->raceClock.time;
-    s32 d = cur - best;
-    if (d > 0) {
+    s32 diff = cur - best;
+    if (diff > 0) {
         self->splitDiff.setBehind();
     } else {
-        d *= -1;
+        diff *= -1;
         self->splitDiff.setAhead();
     }
     self->splitTime.setTime(cur);
-    self->splitDiff.setTime(d);
+    self->splitDiff.setTime(diff);
     self->splitTime.setShown(1);
     if (raceSetup->difficulty != 6) {
         self->backing->splitTimeOnly = 0;
@@ -504,7 +504,7 @@ void raceHudShowSplitGhost(RaceHud* self, u32 sel) {
 // EVIDENCE: the same against the hot seat race's (state 0x29) recording. Was func_ov002_0211d144.
 void raceHudShowSplitHotSeat(RaceHud* self, u32 sel) {
     RaceTrack* race = raceTrack;
-    u32 t = race->lapCount - race->state->lapsLeft;
+    u32 lap = race->lapCount - race->state->lapsLeft;
     u32 best = 0;
     GameState* state = stateMachine->getState(0x29);
     if (state != 0) {
@@ -513,20 +513,20 @@ void raceHudShowSplitHotSeat(RaceHud* self, u32 sel) {
             if (sel == 255) {
                 best = gh->finishTime;
             } else {
-                best = gh->getCheckpointTime(sel, t);
+                best = gh->getCheckpointTime(sel, lap);
             }
         }
     }
     s32 cur = self->raceClock.time;
-    s32 d = cur - best;
-    if (d > 0) {
+    s32 diff = cur - best;
+    if (diff > 0) {
         self->splitDiff.setBehind();
     } else {
-        d *= -1;
+        diff *= -1;
         self->splitDiff.setAhead();
     }
     self->splitTime.setTime(cur);
-    self->splitDiff.setTime(d);
+    self->splitDiff.setTime(diff);
     self->splitTime.setShown(1);
     // REVISIT: u8 constants, so the result is not truncated again (as in src/unk_0208a960.h's setPaletteOffset).
     self->splitDiff.setShown(best != 0 ? (u8)1 : (u8)0);
@@ -885,8 +885,8 @@ void raceHudCreateBacking(RaceHud* self) {
     self->backingVisual = new VisualParticle();
     // REVISIT: both pointers read into locals first (the ROM's order of the loads).
     HudBacking* sys = self->backing.ptr;
-    VisualParticle* e = self->backingVisual.ptr;
-    e->system = sys;
+    VisualParticle* visual = self->backingVisual.ptr;
+    visual->system = sys;
     visualParticleSetTexture(self->backingVisual, NameId<GraphicsNames>(raceHudBackingName));
     VEC_Set((VecFx32*)&self->backingVisual->scaleX, FX32_ONE, FX32_ONE, FX32_ONE);
     self->backingVisual->visible = 0;
@@ -974,15 +974,15 @@ void raceHudReset(RaceHud* self) {
 //   NetworkLink::isConnected (connected); the pause screen calls it each frame in a network race. Was func_ov002_0211b860.
 void raceHudUpdateNetIcon(RaceHud* self) {
     if (self->netIcon.ptr) {
-        u8 v = self->netIconFrame + networkLink->getLinkLevel();
+        u8 cell = self->netIconFrame + networkLink->getLinkLevel();
         NodeSprite* sprite = &self->netIcon->sprites[0];
-        sprite->idleCell = v;
-        sprite->selectedCell = v;
-        sprite->pressedCell = v;
+        sprite->idleCell = cell;
+        sprite->selectedCell = cell;
+        sprite->pressedCell = cell;
         Visual2dSprite* sp = sprite->sprite.ptr;
         if (sp != 0) {
             sp->animated = 0;
-            sp->cell = v;
+            sp->cell = cell;
             sprite->sprite.ptr->visible = networkLink->isConnected();
         }
     }
@@ -1004,19 +1004,19 @@ void raceHudUpdateLetterbox(RaceHud* self) {
         }
     }
     fx32 viewHeight = self->viewHeight;
-    fx32 h = (FX32_CONST(192) - viewHeight) / 2;
+    fx32 barHeight = (FX32_CONST(192) - viewHeight) / 2;
     RefPtr<Layer> layer = application->getLayer(0);
-    fx32 bottom = viewHeight + h - FX32_ONE;
+    fx32 bottom = viewHeight + barHeight - FX32_ONE;
     Layer* l = layer.ptr;
     l->viewportX1 = 0;
-    l->viewportY1 = h >> 12;
+    l->viewportY1 = barHeight >> 12;
     l->viewportX2 = 255;
     l->viewportY2 = bottom >> 12;
-    fx32 r = 0;
+    fx32 aspect = 0;
     if (self->viewHeight != 0) {
-        r = FX_Div(FX32_CONST(256), self->viewHeight);
+        aspect = FX_Div(FX32_CONST(256), self->viewHeight);
     }
-    layer->camera->aspect = r;
+    layer->camera->aspect = aspect;
 }
 
 // EVIDENCE: topShown = 1 and shows topTree, messages, countdown, laps and backing. Was func_ov002_0211b66c.

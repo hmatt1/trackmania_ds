@@ -134,13 +134,13 @@ void EnvironmentSelectScreen::addEnvironmentItem(FrontEndMenuItems* items, int e
         u8 best = 7;
         for (int i = 0; i < 5; i++) {
             u8 medals = rec->getMedals(menuStateGetRaceMode(state), env, menuStateGetDifficulty(state), i);
-            u8 m = ((u8)(medals & 1) << 3) | (medals >> 1);
-            if (m == 0) {
+            u8 medalRank = ((u8)(medals & 1) << 3) | (medals >> 1);
+            if (medalRank == 0) {
                 best = 0;
                 break;
             }
-            if (m < best) {
-                best = m;
+            if (medalRank < best) {
+                best = medalRank;
             }
         }
         u8 w = ((u8)(best & 8) >> 1) | (best << 1);

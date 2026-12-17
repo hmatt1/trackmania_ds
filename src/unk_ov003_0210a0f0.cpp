@@ -80,20 +80,20 @@ DisplayOptionsScreen::~DisplayOptionsScreen() {}
 
 void DisplayOptionsScreen::enter(int prevState) {
     FrontEndScreen::enter(prevState);
-    Profile* p = Unk_ov003_0210a0f0_profile();
-    stadiumCameraChoice->setChoice(p->cameras[0]);
-    desertCameraChoice->setChoice(p->cameras[1]);
-    rallyCameraChoice->setChoice(p->cameras[2]);
-    opponentNamesChoice->setChoice(p->showOpponentNames == 0);
+    Profile* profile = Unk_ov003_0210a0f0_profile();
+    stadiumCameraChoice->setChoice(profile->cameras[0]);
+    desertCameraChoice->setChoice(profile->cameras[1]);
+    rallyCameraChoice->setChoice(profile->cameras[2]);
+    opponentNamesChoice->setChoice(profile->showOpponentNames == 0);
 }
 
 void DisplayOptionsScreen::leave(int nextState) {
     if (saveChoices != 0) {
-        Profile* p = Unk_ov003_0210a0f0_profile();
-        profileSetCamera(p, 0, stadiumCameraChoice->choice);
-        profileSetCamera(p, 1, desertCameraChoice->choice);
-        profileSetCamera(p, 2, rallyCameraChoice->choice);
-        profileSetShowOpponentNames(p, opponentNamesChoice->choice == 0);
+        Profile* profile = Unk_ov003_0210a0f0_profile();
+        profileSetCamera(profile, 0, stadiumCameraChoice->choice);
+        profileSetCamera(profile, 1, desertCameraChoice->choice);
+        profileSetCamera(profile, 2, rallyCameraChoice->choice);
+        profileSetShowOpponentNames(profile, opponentNamesChoice->choice == 0);
     }
     FrontEndScreen::leave(nextState);
 }

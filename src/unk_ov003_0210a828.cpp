@@ -78,10 +78,10 @@ void SoundOptionsScreen::enter(int prevState) {
 
 void SoundOptionsScreen::leave(int nextState) {
     if (confirmed != 0) {
-        Profile* p = Unk_ov003_0210a828_profile();
-        profileSetSoundMode(p, soundModeChoice->choice);
+        Profile* profile = Unk_ov003_0210a828_profile();
+        profileSetSoundMode(profile, soundModeChoice->choice);
         int mode = 1;
-        switch (p->soundMode) {
+        switch (profile->soundMode) {
         case 1:
             mode = 2;
             break;

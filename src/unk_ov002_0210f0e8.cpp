@@ -43,7 +43,7 @@ struct TriggerMarker {
 
     // REVISIT: c is the matrix place() puts the model at; int keeps the name the main module's
     // src/unk_020a7228.cpp calls.
-    TriggerMarker(Trigger* trigger_, int b, int placeMatrix, NameId<GraphicsNames> id);
+    TriggerMarker(Trigger* trigger_, int unused, int placeMatrix, NameId<GraphicsNames> id);
     virtual ~TriggerMarker();
     void place(const MtxFx43* matrix);
     u8 updateVisible();
@@ -64,7 +64,7 @@ static inline void Unk_ov002_0210f624_normalize(VecFx32* v) {
     }
 }
 
-TriggerMarker::TriggerMarker(Trigger* trigger_, int b, int placeMatrix, NameId<GraphicsNames> id) {
+TriggerMarker::TriggerMarker(Trigger* trigger_, int unused, int placeMatrix, NameId<GraphicsNames> id) {
     trigger = trigger_;
     model = new (visual3dPool) Visual3d();
     _ZN19ShopBlockListScreen12setModelNameEP8Visual3d6NameIdI13GraphicsNamesE(model, id);
@@ -97,10 +97,10 @@ void TriggerMarker::place(const MtxFx43* matrix) {
 #pragma auto_inline reset
 
 void triggerMarkerSetPosition(TriggerMarker* self, const VecFx32* pos) {
-    VecFx32* t = (VecFx32*)self->model->matrix.m[3];
-    t->x = pos->x;
-    t->y = pos->y;
-    t->z = pos->z;
+    VecFx32* position = (VecFx32*)self->model->matrix.m[3];
+    position->x = pos->x;
+    position->y = pos->y;
+    position->z = pos->z;
 }
 
 void triggerMarkerSetMatrix(TriggerMarker* self, const MtxFx43* matrix) {

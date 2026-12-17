@@ -138,10 +138,10 @@ void TrackInfo::setAuthorRetries(u8 authorRetries_) {
 //   1 the mode that loads overlay 2 and the race; 3 none), the state to go to after (nextState) and whether to leave the
 //   current mode (leaveFromMode), and switches to it. Was func_020935ac.
 extern "C" void switchMode(int toMode, int nextState, int leaveFromMode) {
-    ModeSwitchState* s = (ModeSwitchState*)stateMachine->getState(0x23);
-    s->fromMode = s->toMode;
-    s->toMode = toMode;
-    s->nextState = nextState;
-    s->leaveFromMode = leaveFromMode;
-    stateMachine->setNextState(s->index);
+    ModeSwitchState* state = (ModeSwitchState*)stateMachine->getState(0x23);
+    state->fromMode = state->toMode;
+    state->toMode = toMode;
+    state->nextState = nextState;
+    state->leaveFromMode = leaveFromMode;
+    stateMachine->setNextState(state->index);
 }

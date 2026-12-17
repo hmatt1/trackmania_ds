@@ -64,8 +64,8 @@ RefPtr<Resource<GraphicsNames> > PvsTable::create(const NameId<GraphicsNames>& n
 // The volume's six faces: each through three corners, Translate plus or minus Dir, Up and Lateral, one of them halved.
 // REVISIT: the rows read through a cast in a macro: an inline accessor (or references to the rows) gives other code
 // (the rows' addresses kept in registers, other stack slots). What the original read the rows with is not known.
-#define ROW(i) (*(const VecFx32*)m->m[i])
-void PvsData::buildPlanes(const MtxFx43* m, PvsViewVolume* volume) {
+#define ROW(i) (*(const VecFx32*)matrix->m[i])
+void PvsData::buildPlanes(const MtxFx43* matrix, PvsViewVolume* volume) {
     PvsVector hu(ROW(1).x >> 1, ROW(1).y >> 1, ROW(1).z >> 1);
     PvsVector hd(ROW(2).x >> 1, ROW(2).y >> 1, ROW(2).z >> 1);
     PvsVector hl(ROW(0).x >> 1, ROW(0).y >> 1, ROW(0).z >> 1);

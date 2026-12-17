@@ -53,18 +53,18 @@ BuildName* buildNameObject;
 char* invalidBuildName = "BUILDNAME INVALID";
 
 BuildName::BuildName() : name(0) {
-    FileStream* f = fileSystem->open("raw:buildname.bin", 1);
-    if (f->isOpen()) {
-        s32 n = f->getSize();
+    FileStream* file = fileSystem->open("raw:buildname.bin", 1);
+    if (file->isOpen()) {
+        s32 n = file->getSize();
         name = new char[n + 1];
-        f->read(name, n);
+        file->read(name, n);
         name[n] = 0;
-        f->close();
+        file->close();
     } else {
         name = new char[(strlen(invalidBuildName) + 1) * sizeof(char)];
         strcpy(name, invalidBuildName);
     }
-    delete f;
+    delete file;
 }
 
 BuildName::~BuildName() {

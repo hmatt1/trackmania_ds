@@ -106,18 +106,18 @@ static inline s32 Unk_ov003_0210c80c_id(Menu* tree) {
 // A time (fx32 seconds, 0..5999.99) as "h:mm:ss".
 // REVISIT: an inline helper (the same code in addPlayCounts's two branches and addPerformance); its real form, and
 // how the original wrote the limit 0x0176ffd7, are not known.
-static inline void Unk_ov003_0210c80c_time(char* buf, char* tbuf, fx32 t) {
-    if (t < 0) {
-        t = 0;
-    } else if (t >= FX32_CONST(5999.99)) {
-        t = FX32_CONST(5999.99);
+static inline void Unk_ov003_0210c80c_time(char* buf, char* tbuf, fx32 time) {
+    if (time < 0) {
+        time = 0;
+    } else if (time >= FX32_CONST(5999.99)) {
+        time = FX32_CONST(5999.99);
     }
-    s32 s = t >> FX32_SHIFT;
-    s32 h = s / 3600;
-    s -= h * 3600;
-    s32 m = s / 60;
-    s -= m * 60;
-    formatString(buf, 30, "%s", formatString(tbuf, 15, "%d:%02d:%02d", h, m, s));
+    s32 seconds = time >> FX32_SHIFT;
+    s32 hours = seconds / 3600;
+    seconds -= hours * 3600;
+    s32 minutes = seconds / 60;
+    seconds -= minutes * 60;
+    formatString(buf, 30, "%s", formatString(tbuf, 15, "%d:%02d:%02d", hours, minutes, seconds));
 }
 
 StatisticsPageScreen::~StatisticsPageScreen() {}
@@ -254,11 +254,11 @@ static inline int Unk_ov003_0210c80c_kind(int mode) {
 // REVISIT: an inline helper, for its locals' stack places (after the caller's temporaries); its real form is not
 // known.
 static inline void Unk_ov003_0210c80c_challenge(char* buf, int mode) {
-    u32 c;
-    u32 d;
-    u8 i;
-    if (Unk_ov003_0210c80c_rec()->getFavouriteChallenge(mode, &c, &d, &i)) {
-        getChallengeName(buf, 30, Unk_ov003_0210c80c_kind(mode), d, i, c);
+    u32 environment;
+    u32 difficulty;
+    u8 challenge;
+    if (Unk_ov003_0210c80c_rec()->getFavouriteChallenge(mode, &environment, &difficulty, &challenge)) {
+        getChallengeName(buf, 30, Unk_ov003_0210c80c_kind(mode), difficulty, challenge, environment);
     } else {
         func_0208a380(buf, "--");
     }

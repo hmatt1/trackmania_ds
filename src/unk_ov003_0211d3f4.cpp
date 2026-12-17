@@ -111,8 +111,8 @@ static inline int Unk_ov003_0211e1b0_idx(fx32 rad) {
 
 // REVISIT: as src/unk_020cf7e8.cpp's helpers (their locals come after the caller's on the stack).
 static inline void Unk_ov003_0211e1b0_setClear(GraphicsManagerBase* g, fx32 r, fx32 gg, fx32 b, fx32 a) {
-    FxColor c(r, gg, b, a);
-    g->setClearColor(&c);
+    FxColor color(r, gg, b, a);
+    g->setClearColor(&color);
 }
 
 static inline void Unk_ov003_0211e1b0_setDir(VecFx32* dir, fx32 x, fx32 y, fx32 z) {
@@ -135,8 +135,8 @@ static inline void Unk_ov003_0211e1b0_setLight(GraphicsManagerBase* self, int li
 
 static inline void Unk_ov003_0211e1b0_setLightC(GraphicsManagerBase* g, int lightID, const VecFx32* dir, fx32 r, fx32 gg, fx32 b,
                                                 fx32 a) {
-    FxColor c(r, gg, b, a);
-    g->setLight(lightID, dir, &c);
+    FxColor color(r, gg, b, a);
+    g->setLight(lightID, dir, &color);
 }
 
 static inline void Unk_ov003_0211e1b0_lookAt(Camera* cam, const VecFx32* eye, const ShopSkinListScreen* self) {
@@ -211,10 +211,10 @@ void ShopSkinListScreen::enter(int prevState) {
     Unk_ov003_0211e1b0_setClear(graphicsManager_, 0x1000, 0x1000, 0x1000, 0);
     removeBackgrounds(backgroundFader, &backgroundFader->screens[0]);
     showBackground(backgroundFader, &backgroundFader->screens[0], NameId<MapNames>(shopSkinTopBackground), 3);
-    FxColor a(0x148, 0x148, 0x148, 0x1000);
-    FxColor b(0x852, 0x852, 0x852, 0x1000);
-    FxColor c;
-    graphicsManager_->setMaterialColors(0, 3, a, b, c);
+    FxColor ambient(0x148, 0x148, 0x148, 0x1000);
+    FxColor diffuse(0x852, 0x852, 0x852, 0x1000);
+    FxColor specular;
+    graphicsManager_->setMaterialColors(0, 3, ambient, diffuse, specular);
     VecFx32 dir;
     Unk_ov003_0211e1b0_setDir(&dir, 0, -0x17ff, -0xfff);
     Unk_ov003_0211e1b0_setLight(graphicsManager_, 0, &dir);
@@ -314,10 +314,10 @@ void ShopSkinListScreen::updateSkinView() {
     eye.x = skinViewCameras[car].dist;
     eye.y = 0;
     eye.z = 0;
-    MtxFx43 m;
+    MtxFx43 rotation;
     fx32 cameraAngle_ = cameraAngle;
-    MTX_RotY43(&m, FX_SinIdx(Unk_ov003_0211e1b0_idx(cameraAngle_)), FX_CosIdx(Unk_ov003_0211e1b0_idx(cameraAngle_)));
-    MTX_MultVec43(&eye, &m, &eye);
+    MTX_RotY43(&rotation, FX_SinIdx(Unk_ov003_0211e1b0_idx(cameraAngle_)), FX_CosIdx(Unk_ov003_0211e1b0_idx(cameraAngle_)));
+    MTX_MultVec43(&eye, &rotation, &eye);
     // REVISIT: a copy of the vector onto itself is in the ROM here, as in the vehicle select.
     eye = eye;
     eye.y = cameraHeight + 0x1333;
@@ -339,14 +339,14 @@ void ShopSkinListScreen::updateSkinView() {
     GraphicsManagerBase* graphicsManager_ = graphicsManager;
     VecFx32 f;
     Unk_ov003_0211e1b0_setDir(&f, cam->matrix._20, 0, cam->matrix._22);
-    VecFx32 d0;
-    Unk_ov003_0211e1b0_setDir(&d0, f.x, -0x1665, f.z);
-    Unk_ov003_0211e1b0_setLightC(graphicsManager_, 0, &d0, 0xfd7, 0xfae, 0xfae, 0x1000);
+    VecFx32 light0Dir;
+    Unk_ov003_0211e1b0_setDir(&light0Dir, f.x, -0x1665, f.z);
+    Unk_ov003_0211e1b0_setLightC(graphicsManager_, 0, &light0Dir, 0xfd7, 0xfae, 0xfae, 0x1000);
     VecFx32 s;
     Unk_ov003_0211e1b0_setDir(&s, cam->matrix._20, 0, cam->matrix._22);
-    VecFx32 d1;
-    Unk_ov003_0211e1b0_setDir(&d1, s.z, -0x2ccc, s.x);
-    Unk_ov003_0211e1b0_setLightC(graphicsManager_, 1, &d1, 0x59a, 0x59a, 0x59a, 0x59a);
+    VecFx32 light1Dir;
+    Unk_ov003_0211e1b0_setDir(&light1Dir, s.z, -0x2ccc, s.x);
+    Unk_ov003_0211e1b0_setLightC(graphicsManager_, 1, &light1Dir, 0x59a, 0x59a, 0x59a, 0x59a);
 }
 
 // Asks for the skin of item i of the car (car) (as the car viewer's requestCar).

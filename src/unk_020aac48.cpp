@@ -27,12 +27,12 @@ struct CheckpointTriggerPart {
     u8 armed;  // EVIDENCE: onEnter reports only while it is set and clears it; the trigger's reset (CheckpointTriggerPart::reset, was func_020aac50) sets it. Was unk_04.
 
     // REVISIT: the parameters are what the caller passes (as for CameraTriggerPart); none is used.
-    CheckpointTriggerPart(Trigger* base, const char* name, const MtxFx43* m);
+    CheckpointTriggerPart(Trigger* base, const char* name, const MtxFx43* matrix);
     // EVIDENCE: called from the trigger's slot of the same name with what it was given (setMatrix, setPosition, reset
     //   with the saved matrix, update). Were func_020aac48, func_020aac4c, func_020aac50, func_020aac5c.
-    void setMatrix(const MtxFx43* m);
+    void setMatrix(const MtxFx43* matrix);
     void setPosition(const VecFx32* position);
-    void reset(const MtxFx43* m);
+    void reset(const MtxFx43* matrix);
     void update();
     // EVIDENCE: the checkpoint trigger's testPoint calls onEnter when point i comes inside its plane square, onStay while
     //   it stays inside, onLeave when it leaves, as gaTrigger's CameraTriggerPart. Were func_020aac68, func_020aac64,
@@ -44,7 +44,7 @@ struct CheckpointTriggerPart {
 
 #include <nitro/code32.h>
 
-CheckpointTriggerPart::CheckpointTriggerPart(Trigger* base, const char* name, const MtxFx43* m) {
+CheckpointTriggerPart::CheckpointTriggerPart(Trigger* base, const char* name, const MtxFx43* matrix) {
     pieceIndex = -1;
     armed = 1;
 }
@@ -62,12 +62,12 @@ void CheckpointTriggerPart::onLeave(int playerIndex) {}
 
 void CheckpointTriggerPart::update() {}
 
-void CheckpointTriggerPart::reset(const MtxFx43* m) {
+void CheckpointTriggerPart::reset(const MtxFx43* matrix) {
     armed = 1;
 }
 
 void CheckpointTriggerPart::setPosition(const VecFx32* position) {}
 
-void CheckpointTriggerPart::setMatrix(const MtxFx43* m) {}
+void CheckpointTriggerPart::setMatrix(const MtxFx43* matrix) {}
 
 #include <nitro/codereset.h>

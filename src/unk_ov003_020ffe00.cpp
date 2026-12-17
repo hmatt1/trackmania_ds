@@ -98,20 +98,20 @@ void MultiplayerChallengeSelectScreen::enter(int prevState) {
 
 void MultiplayerChallengeSelectScreen::leave(int nextState) {
     if (confirmed != 0) {
-        NetworkGameSettings* s;
+        NetworkGameSettings* settings;
         MenuState* menuState_ = menuState;
         NetworkGame* networkGame_ = networkGame;
-        s = &networkGame_->settings;
+        settings = &networkGame_->settings;
         int n = 0;
         for (int i = 0; i < 5; i++) {
             if (isNetworkGame != 0) {
-                s->tracks[i] = -1;
+                settings->tracks[i] = -1;
             }
             if (challengeCount != unk_64[i]->choice) {
-                s32 v = trackIndexOfChoice(unk_64[i]->choice);
-                menuStateSetListTrack(menuState_, n, v);
+                s32 trackIndex = trackIndexOfChoice(unk_64[i]->choice);
+                menuStateSetListTrack(menuState_, n, trackIndex);
                 if (isNetworkGame != 0) {
-                    s->tracks[n] = v;
+                    settings->tracks[n] = trackIndex;
                 }
                 n++;
             }

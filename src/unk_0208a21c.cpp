@@ -83,10 +83,10 @@ void TextTable::loadTokens(int region_) {
         bucketOffsets[i] = off;
         off += counts[i];
         bucketFirstIds[i] = idx;
-        const char* s = names + bucketOffsets[i] + 1;
+        const char* name = names + bucketOffsets[i] + 1;
         const char* end = names + off + 1;
-        while (s != end) {
-            s += strlen(s) + 2;
+        while (name != end) {
+            name += strlen(name) + 2;
             idx++;
         }
     }
@@ -157,19 +157,19 @@ const char* textTableGetLanguageCode(TextTable* self) {
 
 // EVIDENCE: textTableReadPart: reads a ".str" file's texts of a part into buffer and texts. Was func_0208a5a4.
 void textTableReadPart(TextTable* self, const char* path, int part) {
-    FileStream* f = fileSystem->open(path, 1);
+    FileStream* file = fileSystem->open(path, 1);
     const char* names = self->names;
     int idx = 0;
     for (u32 i = 0; i < self->partCounts[part]; i++) {
         u16 len = 0;
-        if (f->read(&len, 2) != 2) {
+        if (file->read(&len, 2) != 2) {
             break;
         }
         while (names[0] != part) {
             names += strlen(names + 1) + 2;
             idx++;
         }
-        if (f->read(self->bufferNext, len) != len) {
+        if (file->read(self->bufferNext, len) != len) {
             break;
         }
         self->bufferNext[len] = 0;
@@ -178,33 +178,33 @@ void textTableReadPart(TextTable* self, const char* path, int part) {
         names += strlen(names + 1) + 2;
         idx++;
     }
-    f->close();
-    delete f;
+    file->close();
+    delete file;
 }
 
 // The hash of a text's name (djb2 of its upper-cased letters, low 8 bits).
 static inline u32 textNameHash(const char* name) {
-    u32 h = 0x1505;
+    u32 hash = 0x1505;
     while (*name != 0) {
-        h = (*name++ & 0xDF) + (h + (h << 5));
+        hash = (*name++ & 0xDF) + (hash + (hash << 5));
     }
-    return h & 0xFF;
+    return hash & 0xFF;
 }
 
-// Whether name is s (case ignored); *len is s's length.
-static inline BOOL textNameEquals(const char* s, const char* name, int* len) {
+// Whether name is candidate (case ignored); *len is candidate's length.
+static inline BOOL textNameEquals(const char* candidate, const char* name, int* len) {
     const char* b;
     const char* a = name;
-    b = s;
+    b = candidate;
     for (;;) {
         if ((*b & 0xDF) != (*a & 0xDF)) {
             while (*b++ != 0) {
             }
-            *len = b - s - 1;
+            *len = b - candidate - 1;
             return FALSE;
         }
         if (*b == 0) {
-            *len = b - s;
+            *len = b - candidate;
             return TRUE;
         }
         b++;
@@ -217,15 +217,15 @@ int textTableFindId(TextTable* self, const char* name) {
     if (name[0] == 0) {
         return -1;
     }
-    u32 h = textNameHash(name);
-    const char* s = self->names + self->bucketOffsets[h] + 1;
-    u16 idx = self->bucketFirstIds[h];
+    u32 bucket = textNameHash(name);
+    const char* candidate = self->names + self->bucketOffsets[bucket] + 1;
+    u16 idx = self->bucketFirstIds[bucket];
     int len;
-    while (!textNameEquals(s, name, &len)) {
-        if (h != textNameHash(s)) {
+    while (!textNameEquals(candidate, name, &len)) {
+        if (bucket != textNameHash(candidate)) {
             return -1;
         }
-        s += len + 2;
+        candidate += len + 2;
         idx++;
     }
     return idx;
@@ -305,10 +305,10 @@ static inline u8 toUpperLatin1Char(u8 c) {
 
 // EVIDENCE: toUpperLatin1: upper-cases str in place (a-z and Latin-1's accented letters). Was func_0208a398.
 char* toUpperLatin1(char* str) {
-    char* s = str;
-    while ((u8)*s != 0) {
-        *s = toUpperLatin1Char((u8)*s);
-        s++;
+    char* cursor = str;
+    while ((u8)*cursor != 0) {
+        *cursor = toUpperLatin1Char((u8)*cursor);
+        cursor++;
     }
     return str;
 }

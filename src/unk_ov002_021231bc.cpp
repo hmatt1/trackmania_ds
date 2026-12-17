@@ -56,10 +56,10 @@ ParticleManager::ParticleManager() {
 ParticleManager::~ParticleManager() {
     RefPtr<Layer> layer = application->getLayer(0);
     for (std::vector<ParticleEntry>::iterator it = entries.begin(); it != entries.end(); ++it) {
-        ParticleEntry& e = *it;
-        layer->removeVisual(e.visual);
-        e.sim = 0;
-        e.visual = 0;
+        ParticleEntry& entry = *it;
+        layer->removeVisual(entry.visual);
+        entry.sim = 0;
+        entry.visual = 0;
     }
     entries.clear();
 }

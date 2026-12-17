@@ -26,11 +26,11 @@ struct SaveScreen : GameState {
 // EVIDENCE: saveScreenShowResult: SaveScreen's job 5 with the result to show (the error texts), then nextState. Was
 //   func_02097604.
 extern "C" void saveScreenShowResult(s32 result, BOOL now, s32 next, s32 how) {
-    SaveScreen* p = (SaveScreen*)stateMachine->getState(0x55);
-    p->result = result;
-    p->nextState = next;
-    p->job = 5;
-    p->nextMode = how;
+    SaveScreen* screen = (SaveScreen*)stateMachine->getState(0x55);
+    screen->result = result;
+    screen->nextState = next;
+    screen->job = 5;
+    screen->nextMode = how;
     if (now) {
         stateMachine->setNextState(0x55);
     }

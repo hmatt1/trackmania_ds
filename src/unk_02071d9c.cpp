@@ -450,7 +450,7 @@ JointHandler* jointHandler;
 Visual3dContext* drawingContext;
 #include <nitro/dtcm_end.h>
 
-int drawShadowVolume(Visual3dContext* context, Visual3d* visual, u32 camera, VecFx32* center, fx32 radius, BOOL a);
+int drawShadowVolume(Visual3dContext* context, Visual3d* visual, u32 camera, VecFx32* center, fx32 radius, BOOL noCull);
 
 static inline void Unk_geScale(fx32 x, fx32 y, fx32 z) {
     u32 a[3];
@@ -464,22 +464,22 @@ static inline void Unk_geScale(fx32 x, fx32 y, fx32 z) {
 
 // An animation object made in a buffer of its size and added to a model's render object.
 static inline NNSG3dAnmObj* Unk_newAnmObj(void* anm, NNSG3dResMdl* mdl, NNSG3dRenderObj* ro) {
-    NNSG3dAnmObj* o = (NNSG3dAnmObj*)operator new[](NNS_G3dAnmObjCalcSizeRequired(anm, mdl));
-    if (o == 0) {
+    NNSG3dAnmObj* anmObj = (NNSG3dAnmObj*)operator new[](NNS_G3dAnmObjCalcSizeRequired(anm, mdl));
+    if (anmObj == 0) {
         return 0;
     }
-    NNS_G3dAnmObjInit(o, anm, mdl, 0);
-    NNS_G3dRenderObjAddAnmObj(ro, o);
-    return o;
+    NNS_G3dAnmObjInit(anmObj, anm, mdl, 0);
+    NNS_G3dRenderObjAddAnmObj(ro, anmObj);
+    return anmObj;
 }
 
 extern "C" int shapeCallback(NNSG3dRS_* rs);
 Visual3dContext::Visual3dContext(NameId<GraphicsNames> id, Visual3d* visual_)
     : modelId(id), visual(visual_), animSet(0), activeJointHandler(0), paintModel(0), lastFrame(-1), paletteVram(0), paletteBuffer(0), paletteSize(0),
       paletteVariant(0xffff), nodeCount(0), hasMaterialHandlers(0), unk_75(0), usesPvs(0) {
-    Unk_020738a0_PvsH h = ResourceTable<PvsTable>::Single::getInstance()->get(id, 0);
-    if (h.isLoaded()) {
-        pvsHandle = h;
+    Unk_020738a0_PvsH handle = ResourceTable<PvsTable>::Single::getInstance()->get(id, 0);
+    if (handle.isLoaded()) {
+        pvsHandle = handle;
         usesPvs = 1;
         PvsData* pvs = (PvsData*)pvsHandle.p.ptr;
         if (pvs->hasTextureBatch) {
@@ -666,10 +666,10 @@ void Visual3dContext::removeAnimations() {
 
 extern "C" {
 RefPtr<Visual3dAnimSet> visual3dGetAnimSet(Visual3d* self);
-// EVIDENCE: the game's NNS_G3dDraw (src/vendor/nns_g3d/src/sbc_tm.c): unless a, culls a sphere (center, radius)
+// EVIDENCE: the game's NNS_G3dDraw (src/vendor/nns_g3d/src/sbc_tm.c, its a): unless noCull, culls a sphere (center, radius)
 //   against the camera (returns 1 without drawing), then sets NNS_G3dGlb's base matrix and scale from the visual and
 //   runs ro's SBC. Was func_01ffd518.
-int drawRenderObj(NNSG3dRenderObj* ro, u32 camera, Visual3d* v, VecFx32* center, fx32 radius, BOOL a);
+int drawRenderObj(NNSG3dRenderObj* ro, u32 camera, Visual3d* v, VecFx32* center, fx32 radius, BOOL noCull);
 void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
 void NNS_G3dAnmObjEnableID(NNSG3dAnmObj* pAnmObj, int id);
 void NNS_G3dAnmObjDisableID(NNSG3dAnmObj* pAnmObj, int id);
@@ -769,17 +769,17 @@ void Visual3dContext::addAnimations() {
     u32 n = animSet->anims.size();
     for (u32 i = animObjs.size(); i < n;) {
         Visual3dAnim* anim = Unk_AtT<std::vector<Visual3dAnim*> >::ref(animSet->anims, i);
-        Unk_020738a0_AnmH h = ResourceTable<AnimTable>::Single::getInstance()->get(anim->name, 0);
-        if (!(h.p.ptr != 0 && model != 0 && h.isLoaded())) {
+        Unk_020738a0_AnmH handle = ResourceTable<AnimTable>::Single::getInstance()->get(anim->name, 0);
+        if (!(handle.p.ptr != 0 && model != 0 && handle.isLoaded())) {
             animObjs.push_back(0);
             i++;
             continue;
         }
         NNSG3dRenderObj* ro = &slots[0].renderObj;
-        void* anm = ((void**)h.p.ptr)[5];
+        void* anm = ((void**)handle.p.ptr)[5];
         NNSG3dResMdl* mdl = model->model;
         NNSG3dAnmObj* anmObj = Unk_newAnmObj(anm, mdl, ro);
-        animHandles.push_back(h);
+        animHandles.push_back(handle);
         animObjs.push_back(anmObj);
         animNodeMasks.push_back(-1);
         i++;
@@ -799,7 +799,7 @@ void Visual3dContext::addAnimations() {
 // EVIDENCE: what drawFrame calls for each element of type 1: steps the animations (once per frame), loads,
 //   unloads and draws the PvsData's visible models or the one model (drawRenderObj), with the Visual3d's colours
 //   and alpha, or drawShadowVolume. Was func_01ffa9b4.
-extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, u32 camera, BOOL a) {
+extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, u32 camera, BOOL noCull) {
     int ret = 0;
     Visual3dAnimSet* set = visual3dGetAnimSet(drawingContext_->visual);
     if (drawingContext_->animSet != set || (set != 0 && set->changed)) {
@@ -942,7 +942,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
         if (slot.loaded) {
             Visual3d* visual = drawingContext_->visual;
             if (visual->shadowVolume) {
-                ret = drawShadowVolume(drawingContext_, visual, camera, &slot.center, slot.radius, a);
+                ret = drawShadowVolume(drawingContext_, visual, camera, &slot.center, slot.radius, noCull);
             } else {
                 BOOL useAlpha = visual->useAlpha;
                 BOOL useDiffuse = visual->useDiffuse;
@@ -972,7 +972,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
                         }
                     }
                 }
-                ret = drawRenderObj(&drawingContext_->slots[0].renderObj, camera, drawingContext_->visual, &drawingContext_->slots[0].center, drawingContext_->slots[0].radius, a);
+                ret = drawRenderObj(&drawingContext_->slots[0].renderObj, camera, drawingContext_->visual, &drawingContext_->slots[0].center, drawingContext_->slots[0].radius, noCull);
                 if (useAlpha || useDiffuse || useAmbient) {
                     for (k = 0; k < drawingContext_->slots[0].resMdl->info.numMat && k < 16; k++) {
                         NNSG3dResMatData* md = NNS_G3dGetMatDataByIdx(NNS_G3dGetMat(drawingContext_->slots[0].resMdl), k);
@@ -998,7 +998,7 @@ extern "C" int drawVisual3dContext(Visual3dContext* drawingContext_, u32 frame, 
 //   polygon ID 0 (the mask), then with ID 2 (the shadow), the DS's shadow volume sequence; drawVisual3dContext calls
 //   it for a Visual3d with shadowVolume.
 //   Was func_01ffa7c0.
-int drawShadowVolume(Visual3dContext* context, Visual3d* visual, u32 camera, VecFx32* center, fx32 radius, BOOL a) {
+int drawShadowVolume(Visual3dContext* context, Visual3d* visual, u32 camera, VecFx32* center, fx32 radius, BOOL noCull) {
     if (context->slots[0].resMdl == 0) {
         return 0;
     }

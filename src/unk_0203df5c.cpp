@@ -200,8 +200,8 @@ void Application::runFrames(u32 frames) {
         if (frames > 3) {
             n = 3;
         }
-        BOOL b = lastFrames == 1 && n >= 2;
-        if (b) {
+        BOOL afterSingle = lastFrames == 1 && n >= 2;
+        if (afterSingle) {
             n = 1;
         }
         lastFrames = frames;
@@ -253,13 +253,13 @@ void Application::releaseLayers() {
     layer1 = 0;
 }
 
-// EVIDENCE: replaces layer0/layer1 (releasing the old ones when a) with layer0_ and layer1_, or with two new Layers sharing a new
+// EVIDENCE: replaces layer0/layer1 (releasing the old ones when releaseOld) with layer0_ and layer1_, or with two new Layers sharing a new
 //   Camera when layer0_ is 0. Was func_0203e490.
-void Application::setLayers(BOOL a, Layer* layer0_, Layer* layer1_) {
-    if (layer0 != 0 && a) {
+void Application::setLayers(BOOL releaseOld, Layer* layer0_, Layer* layer1_) {
+    if (layer0 != 0 && releaseOld) {
         layerGetVisualCount(layer0);
     }
-    if (layer1 != 0 && a) {
+    if (layer1 != 0 && releaseOld) {
         layerGetVisualCount(layer1);
     }
     layer0 = 0;
@@ -271,10 +271,10 @@ void Application::setLayers(BOOL a, Layer* layer0_, Layer* layer1_) {
     }
     layer0 = new Layer(NameId<LayerNames>(""), 0, 0x200);
     layer1 = new Layer(NameId<LayerNames>(""), 1, 0x200);
-    Camera* p = new Camera();
-    p->farClip = 0x226000;
-    layer0->setCamera(p);
-    layer1->setCamera(p);
+    Camera* camera = new Camera();
+    camera->farClip = 0x226000;
+    layer0->setCamera(camera);
+    layer1->setCamera(camera);
 }
 
 // 0x0203e19c calls these, twice each, where the compiler would inline them: it inlines a function that more than one
@@ -312,36 +312,36 @@ void Application::showLoadingScreen(BOOL show, int mode, u8 flag) {
             return;
         }
         graphicsManager->setSpritePalette(Visual2dSprite::H("FrontEnd/cell/loading"), 0);
-        Visual2dSprite* s1 = new (spritePool) Visual2dSprite();
-        s1->setCellsName(Visual2dSprite::H("FrontEnd/cell/loading"));
-        s1->setCharsName(Visual2dSprite::H("FrontEnd/cell/loading"));
-        s1->setPaletteName(Visual2dSprite::H("FrontEnd/cell/loading"));
-        s1->x = 0x60000;
-        s1->y = 0x80000;
-        s1->screen = 0;
-        s1->depth = 0;
-        s1->visible = 1;
-        s1->animated = 0;
-        s1->cell = 0;
-        Visual2dSprite* s2 = 0;
+        Visual2dSprite* loadingSprite = new (spritePool) Visual2dSprite();
+        loadingSprite->setCellsName(Visual2dSprite::H("FrontEnd/cell/loading"));
+        loadingSprite->setCharsName(Visual2dSprite::H("FrontEnd/cell/loading"));
+        loadingSprite->setPaletteName(Visual2dSprite::H("FrontEnd/cell/loading"));
+        loadingSprite->x = 0x60000;
+        loadingSprite->y = 0x80000;
+        loadingSprite->screen = 0;
+        loadingSprite->depth = 0;
+        loadingSprite->visible = 1;
+        loadingSprite->animated = 0;
+        loadingSprite->cell = 0;
+        Visual2dSprite* linkSprite = 0;
         NetworkLink* link = Unk_020ffc5c_get();
         if (networkGame->inNetworkGame != 0 && link->getLinkLevel() != 0) {
-            s2 = new (spritePool) Visual2dSprite();
-            s2->setCellsName(Visual2dSprite::H("FrontEnd/cell/loading"));
-            s2->setCharsName(Visual2dSprite::H("FrontEnd/cell/loading"));
-            s2->setPaletteName(Visual2dSprite::H("FrontEnd/cell/loading"));
-            s2->x = 0x78000;
-            s2->y = 0xa4000;
-            s2->screen = 0;
-            s2->depth = 0;
-            s2->visible = 1;
+            linkSprite = new (spritePool) Visual2dSprite();
+            linkSprite->setCellsName(Visual2dSprite::H("FrontEnd/cell/loading"));
+            linkSprite->setCharsName(Visual2dSprite::H("FrontEnd/cell/loading"));
+            linkSprite->setPaletteName(Visual2dSprite::H("FrontEnd/cell/loading"));
+            linkSprite->x = 0x78000;
+            linkSprite->y = 0xa4000;
+            linkSprite->screen = 0;
+            linkSprite->depth = 0;
+            linkSprite->visible = 1;
             s16 linkLevel = link->getLinkLevel() + 10;
-            s2->animated = 0;
-            s2->cell = linkLevel;
+            linkSprite->animated = 0;
+            linkSprite->cell = linkLevel;
         }
-        Visual2dSprite* s[2] = {s1, s2};
+        Visual2dSprite* sprites[2] = {loadingSprite, linkSprite};
         loadingScreenShown = 1;
-        graphicsManager->setLoadingSprites(s, 2, mode, flag);
+        graphicsManager->setLoadingSprites(sprites, 2, mode, flag);
     } else {
         loadingScreenShown = 0;
         graphicsManager->setLoadingSprites(0, 0, 0, 1);
@@ -351,9 +351,9 @@ void Application::showLoadingScreen(BOOL show, int mode, u8 flag) {
 
 // EVIDENCE: sets randomSeed and twisterSeed from OS_GetTick, then seedRandom. Was func_0203e164.
 void Application::newRandomSeeds() {
-    u32 t = (u32)(OS_GetTick() & 0xffffffff);
-    twisterSeed = t;
-    randomSeed = t;
+    u32 tick = (u32)(OS_GetTick() & 0xffffffff);
+    twisterSeed = tick;
+    randomSeed = tick;
     seedRandom();
 }
 
@@ -392,16 +392,16 @@ s32 Application::getRegion() {
 
 // EVIDENCE: reads "raw:sku.bin": "eu" sets region 0, "us" 1, anything else 0. Was func_0203df64.
 void Application::readRegion() {
-    FileStream* f = fileSystem->open("raw:sku.bin", 1);
-    if (f->isOpen()) {
-        u32 n = f->getSize();
+    FileStream* file = fileSystem->open("raw:sku.bin", 1);
+    if (file->isOpen()) {
+        u32 n = file->getSize();
         if (n > 8) {
             n = 8;
         }
         char* buf = new char[n + 1];
-        f->read(buf, n);
+        file->read(buf, n);
         buf[n] = 0;
-        f->close();
+        file->close();
         BOOL found = TRUE;
         if (strcmp(buf, "eu") == 0) {
             region = 0;
@@ -415,5 +415,5 @@ void Application::readRegion() {
         }
         delete[] buf;
     }
-    delete f;
+    delete file;
 }

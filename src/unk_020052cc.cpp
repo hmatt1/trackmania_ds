@@ -178,7 +178,7 @@ BOOL trackPieceIsMultilap(TrackPiece* elem);
 void raceHudOnFinish(RaceHud* self);
 TriggerView* triggerListFind(void* self, const char* str);
 void raceTrackOnCheckpoint(RaceTrack* self, s32 pieceIndex);
-void raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, int c0, int cell);
+void raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, int unused, int cell);
 void raceHudRestart(RaceHud* self, u8 withCountdown);
 void cameraManagerSetSwitchEnabled(void* self, int allow);
 int cameraManagerGetChosenKind(void* self);
@@ -429,23 +429,23 @@ void RaceState::onCheckpoint(int pieceIndex, int checkpointNumber) {
         vAdd.x = offset->x;
         vAdd.y = offset->y;
         vAdd.z = offset->z;
-        MtxFx43 m;
+        MtxFx43 rotation;
         switch (elem->rotation) {
         case 0:
-            RotY(&m, 0);
+            RotY(&rotation, 0);
             break;
         case 1:
-            RotY(&m, 0x1922);
+            RotY(&rotation, 0x1922);
             break;
         case 2:
-            RotY(&m, 0x3244);
+            RotY(&rotation, 0x3244);
             break;
         case 3:
-            RotY(&m, 0x4b66);
+            RotY(&rotation, 0x4b66);
             break;
         }
-        MTX_MultVec33(&respawnDirection, (MtxFx33*)&m, &respawnDirection);
-        MTX_MultVec33(&vAdd, (MtxFx33*)&m, &vAdd);
+        MTX_MultVec33(&respawnDirection, (MtxFx33*)&rotation, &respawnDirection);
+        MTX_MultVec33(&vAdd, (MtxFx33*)&rotation, &vAdd);
         respawnPosition.x += vAdd.x;
         respawnPosition.y += vAdd.y;
         respawnPosition.z += vAdd.z;
@@ -517,46 +517,46 @@ void RaceState::updateCountdown() {
 }
 
 void RaceState::setRespawnPoint(const VecFx32* src, int rot, TrackPiece* elem) {
-    VecFx32 v30;
+    VecFx32 direction;
     VecFx32 vAdd;
-    VecFx32 v24;
-    v30.x = 0;
-    v30.y = 0;
-    v30.z = -0xfff;
+    VecFx32 position;
+    direction.x = 0;
+    direction.y = 0;
+    direction.z = -0xfff;
     vAdd.x = 0;
     vAdd.y = 0;
     vAdd.z = 0;
-    v24.x = src->x;
-    v24.y = src->y;
-    v24.z = src->z;
+    position.x = src->x;
+    position.y = src->y;
+    position.z = src->z;
     if (elem != 0) {
         TrackPieceInfoView* entry = getPiece(trackPieceCatalog, elem->id);
-        v30 = entry->direction;
+        direction = entry->direction;
         vAdd = elem->raised ? entry->raisedOffset : entry->groundOffset;
     }
-    MtxFx43 m;
+    MtxFx43 rotation;
     switch (rot) {
     case 0:
-        RotY(&m, 0);
+        RotY(&rotation, 0);
         break;
     case 1:
-        RotY(&m, 0x1922);
+        RotY(&rotation, 0x1922);
         break;
     case 2:
-        RotY(&m, 0x3244);
+        RotY(&rotation, 0x3244);
         break;
     case 3:
-        RotY(&m, 0x4b66);
+        RotY(&rotation, 0x4b66);
         break;
     }
-    MTX_MultVec33(&v30, (MtxFx33*)&m, &v30);
-    MTX_MultVec33(&vAdd, (MtxFx33*)&m, &vAdd);
-    v24.x += vAdd.x;
-    v24.y += vAdd.y;
-    v24.z += vAdd.z;
-    respawnPosition = v24;
-    respawnDirection = v30;
+    MTX_MultVec33(&direction, (MtxFx33*)&rotation, &direction);
+    MTX_MultVec33(&vAdd, (MtxFx33*)&rotation, &vAdd);
+    position.x += vAdd.x;
+    position.y += vAdd.y;
+    position.z += vAdd.z;
+    respawnPosition = position;
+    respawnDirection = direction;
     respawnCheckpoint = raceTrackIndexOf(raceTrack, elem);
-    trackSceneSetStartPoint(trackScene, &v24, &v30);
+    trackSceneSetStartPoint(trackScene, &position, &direction);
 }
 

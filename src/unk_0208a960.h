@@ -468,11 +468,11 @@ struct ChoiceNode : MenuNode {
     virtual void activate();
     const char* getText() const {
         const ChoiceEntry& entry = choices[choice];
-        const char* s = (const char*)entry.text;
+        const char* text = (const char*)entry.text;
         if (entry.isTextId != 0) {
-            s = textTableGetText(textTable, entry.text);
+            text = textTableGetText(textTable, entry.text);
         }
-        return s;
+        return text;
     }
     void show() {
         const char* text = getText();

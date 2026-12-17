@@ -81,20 +81,20 @@ PlayerCarList::~PlayerCarList() {
 }
 
 PlayerCar* PlayerCarList::createCar(int player, int name, int variant) {
-    PlayerCar* p = new PlayerCar(player, name, variant);
-    PlayerCarListEntry e;
-    e.car = p;
-    e.unk_04 = -0xfff;
-    cars.push_back(e);
+    PlayerCar* car = new PlayerCar(player, name, variant);
+    PlayerCarListEntry entry;
+    entry.car = car;
+    entry.unk_04 = -0xfff;
+    cars.push_back(entry);
     return cars.back().car;
 }
 
 void PlayerCarList::update() {
-    void* q;
-    PlayerManager* g;
-    BOOL m;
-    u32 a;
-    u32 b;
+    void* cameras;
+    PlayerManager* players;
+    BOOL carMounted;
+    u32 localIndex;
+    u32 ghostIndex;
     u32 n;
     u32 i;
     int z0;
@@ -102,18 +102,18 @@ void PlayerCarList::update() {
     int z2;
     u32 n2;
     u32 j;
-    q = cameraManager;
-    g = playerManager;
-    m = cameraManagerGetMainKind(q) == 3;
+    cameras = cameraManager;
+    players = playerManager;
+    carMounted = cameraManagerGetMainKind(cameras) == 3;
     n = cars.size();
-    a = g->localPlayerIndex;
-    b = g->lastRecordingGhost;
+    localIndex = players->localPlayerIndex;
+    ghostIndex = players->lastRecordingGhost;
     z0 = 0;
     z1 = 0;
     z2 = 0;
     for (i = 0; i < n; i++) {
-        if (i == a || i == b) {
-            playerCarSetLod(cars[i].car, m ? 4 : z0, z1);
+        if (i == localIndex || i == ghostIndex) {
+            playerCarSetLod(cars[i].car, carMounted ? 4 : z0, z1);
         } else {
             playerCarSetLod(cars[i].car, 2, z2);
         }
@@ -125,28 +125,28 @@ void PlayerCarList::update() {
 }
 
 void PlayerCarList::updateLods() {
-    void* q;
-    PlayerManager* g;
-    BOOL m;
-    u32 a;
-    u32 b;
+    void* cameras;
+    PlayerManager* players;
+    BOOL carMounted;
+    u32 localIndex;
+    u32 ghostIndex;
     u32 n;
     u32 i;
     int z0;
     int z1;
     int z2;
-    q = cameraManager;
-    g = playerManager;
-    m = cameraManagerGetMainKind(q) == 3;
+    cameras = cameraManager;
+    players = playerManager;
+    carMounted = cameraManagerGetMainKind(cameras) == 3;
     n = cars.size();
-    a = g->localPlayerIndex;
-    b = g->lastRecordingGhost;
+    localIndex = players->localPlayerIndex;
+    ghostIndex = players->lastRecordingGhost;
     z0 = 0;
     z1 = 0;
     z2 = 0;
     for (i = 0; i < n; i++) {
-        if (i == a || i == b) {
-            playerCarSetLod(cars[i].car, m ? 4 : z0, z1);
+        if (i == localIndex || i == ghostIndex) {
+            playerCarSetLod(cars[i].car, carMounted ? 4 : z0, z1);
         } else {
             playerCarSetLod(cars[i].car, 2, z2);
         }

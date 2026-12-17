@@ -96,7 +96,7 @@ struct NetworkPlayer : Player {
 extern "C" {
 void networkPlayerPark(NetworkPlayer* self);
 void networkPlayerReceiveState(NetworkPlayer* self, const PackedPlayerState* packed);
-void networkPlayerUpdate(NetworkPlayer* self, u32 n);
+void networkPlayerUpdate(NetworkPlayer* self, u32 unused);
 }
 
 // Sign-extends the 16-bit value in v.
@@ -116,9 +116,9 @@ NetworkPlayer::~NetworkPlayer() {}
 
 void NetworkPlayer::load() {
     Player::load();
-    s32 a = 0;
-    s32 b = 0;
-    vehicleConfig->getWheels(vehicleName, &frontWheelPos, &rearWheelPos, &a, &b);
+    s32 frontRadius = 0;
+    s32 rearRadius = 0;
+    vehicleConfig->getWheels(vehicleName, &frontWheelPos, &rearWheelPos, &frontRadius, &rearRadius);
 }
 
 void NetworkPlayer::reset() {
@@ -152,7 +152,7 @@ void NetworkPlayer::update(int frames) {
     car_->wheelAngle = wheelAngle;
 }
 
-void networkPlayerUpdate(NetworkPlayer* self, u32 n) {
+void networkPlayerUpdate(NetworkPlayer* self, u32 unused) {
     s32 i;
     for (i = 15; i >= 0; i--) {
         if (self->states[(self->slot + i) % 16].received) {
@@ -237,10 +237,10 @@ void networkPlayerUpdate(NetworkPlayer* self, u32 n) {
                 PlayerCar* car = self->car;
                 MtxFx43 matrix;
                 MI_CpuCopyFast(getPlayerCarMatrix(self), &matrix, sizeof(MtxFx43));
-                fx32 t = k[j - ((laterState->flags & 0x800000) != 0)];
-                fx32 y = matrix.m[3][1] + ((t * (laterState->posY - matrix.m[3][1])) >> FX32_SHIFT);
-                fx32 z = matrix.m[3][2] + ((t * (laterState->posZ - matrix.m[3][2])) >> FX32_SHIFT);
-                fx32 x = matrix.m[3][0] + ((t * (laterState->posX - matrix.m[3][0])) >> FX32_SHIFT);
+                fx32 fraction = k[j - ((laterState->flags & 0x800000) != 0)];
+                fx32 y = matrix.m[3][1] + ((fraction * (laterState->posY - matrix.m[3][1])) >> FX32_SHIFT);
+                fx32 z = matrix.m[3][2] + ((fraction * (laterState->posZ - matrix.m[3][2])) >> FX32_SHIFT);
+                fx32 x = matrix.m[3][0] + ((fraction * (laterState->posX - matrix.m[3][0])) >> FX32_SHIFT);
                 matrix.m[3][0] = x;
                 matrix.m[3][1] = y;
                 matrix.m[3][2] = z;
@@ -277,22 +277,22 @@ void networkPlayerReceiveState(NetworkPlayer* self, const PackedPlayerState* pac
     if (self->waitFrames == self->emptyWaitFrames) {
         self->lastCounter = seq - 1;
     }
-    s32 d;
+    s32 steps;
     if ((self->lastCounter & 0x80) && !(seq & 0x80)) {
-        d = (seq | 0x100) - (self->lastCounter & 0xff);
+        steps = (seq | 0x100) - (self->lastCounter & 0xff);
     } else {
-        d = seq - (self->lastCounter & 0xff);
+        steps = seq - (self->lastCounter & 0xff);
     }
-    if (d < 0) {
+    if (steps < 0) {
         return;
     }
     if (self->waitFrames != 0) {
-        self->waitFrames -= d;
+        self->waitFrames -= steps;
     }
     if (self->waitFrames < 0) {
         self->waitFrames = 0;
     }
-    NetworkPlayerState* state = &self->states[(self->slot + d) % 16];
+    NetworkPlayerState* state = &self->states[(self->slot + steps) % 16];
     state->posX = packed->posX;
     state->posY = packed->posY;
     state->posZ = packed->posZ;
@@ -313,18 +313,18 @@ void networkPlayerReceiveState(NetworkPlayer* self, const PackedPlayerState* pac
     state->flags = packed->flags;
     u32 flags = packed->flags;
     u16 finishTimeLow = packed->finishTimeLow;
-    u32 a = finishTimeLow | ((flags & 0x20000) >> 1);
+    u32 finishTime = finishTimeLow | ((flags & 0x20000) >> 1);
     self->done = (flags & 0x10000) != 0;
-    self->setFinishTime(a << 5);
+    self->setFinishTime(finishTime << 5);
 }
 
 void NetworkPlayer::vf13() {}
 
 void networkPlayerPark(NetworkPlayer* self) {
-    MtxFx43 m;
-    MTX_Identity43(&m);
-    m.m[3][0] = -0x7cffff + self->index * 0x4000;
-    m.m[3][1] = -0x27fff;
-    m.m[3][2] = -0x7cffff;
-    self->placeCar(&m);
+    MtxFx43 matrix;
+    MTX_Identity43(&matrix);
+    matrix.m[3][0] = -0x7cffff + self->index * 0x4000;
+    matrix.m[3][1] = -0x27fff;
+    matrix.m[3][2] = -0x7cffff;
+    self->placeCar(&matrix);
 }

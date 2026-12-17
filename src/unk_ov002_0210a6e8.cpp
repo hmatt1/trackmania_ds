@@ -213,12 +213,12 @@ void roadPainterPaint(RoadPainter* self, VecFx32* pos, VecFx32* old) {
     }
 }
 
-static inline u8 Unk_0209d25c_58_kind(RoadPainter* self, TrackPiece* p) {
+static inline u8 Unk_0209d25c_58_kind(RoadPainter* self, TrackPiece* piece) {
     u8 base = self->family;
     if (base != 0) {
-        return p->id - base;
+        return piece->id - base;
     }
-    return defaultRoadPieceKinds[p->id];
+    return defaultRoadPieceKinds[piece->id];
 }
 
 // EVIDENCE: collects the directions the four neighbours of pos (and dir) join towards pos and makes the piece of
@@ -226,45 +226,45 @@ static inline u8 Unk_0209d25c_58_kind(RoadPainter* self, TrackPiece* p) {
 //   Was func_ov002_0210a86c.
 TrackPiece* roadPainterMakeJoiningPiece(RoadPainter* self, VecFx32* pos, int dir) {
     u8 dirs = dir;
-    VecFx32 v;
+    VecFx32 neighbourPos;
     EditorGrid* grid;
-    TrackPiece* p;
+    TrackPiece* neighbour;
 
-    v = *pos;
+    neighbourPos = *pos;
     grid = editorGrid;
-    v.z -= 0x20000;
-    p = editorGridPieceAt(grid, &v);
-    if (p != 0) {
-        dirs |= roadPieceJoins[p->rotation][Unk_0209d25c_58_kind(self, p)] & 4;
+    neighbourPos.z -= 0x20000;
+    neighbour = editorGridPieceAt(grid, &neighbourPos);
+    if (neighbour != 0) {
+        dirs |= roadPieceJoins[neighbour->rotation][Unk_0209d25c_58_kind(self, neighbour)] & 4;
     }
-    v = *pos;
-    v.x += 0x20000;
-    p = editorGridPieceAt(grid, &v);
-    if (p != 0) {
-        dirs |= roadPieceJoins[p->rotation][Unk_0209d25c_58_kind(self, p)] & 8;
+    neighbourPos = *pos;
+    neighbourPos.x += 0x20000;
+    neighbour = editorGridPieceAt(grid, &neighbourPos);
+    if (neighbour != 0) {
+        dirs |= roadPieceJoins[neighbour->rotation][Unk_0209d25c_58_kind(self, neighbour)] & 8;
     }
-    v = *pos;
-    v.z += 0x20000;
-    p = editorGridPieceAt(grid, &v);
-    if (p != 0) {
-        dirs |= roadPieceJoins[p->rotation][Unk_0209d25c_58_kind(self, p)] & 1;
+    neighbourPos = *pos;
+    neighbourPos.z += 0x20000;
+    neighbour = editorGridPieceAt(grid, &neighbourPos);
+    if (neighbour != 0) {
+        dirs |= roadPieceJoins[neighbour->rotation][Unk_0209d25c_58_kind(self, neighbour)] & 1;
     }
-    v = *pos;
-    v.x -= 0x20000;
-    p = editorGridPieceAt(grid, &v);
-    if (p != 0) {
-        dirs |= roadPieceJoins[p->rotation][Unk_0209d25c_58_kind(self, p)] & 2;
+    neighbourPos = *pos;
+    neighbourPos.x -= 0x20000;
+    neighbour = editorGridPieceAt(grid, &neighbourPos);
+    if (neighbour != 0) {
+        dirs |= roadPieceJoins[neighbour->rotation][Unk_0209d25c_58_kind(self, neighbour)] & 2;
     }
     if (dirs != 0) {
-        for (u8 r = 0; r < 4; r++) {
+        for (u8 rotation = 0; rotation < 4; rotation++) {
             for (u8 k = 0; k < 4; k++) {
-                if (dirs == roadPieceJoins[r][k]) {
+                if (dirs == roadPieceJoins[rotation][k]) {
                     TrackPiece* n;
                     if (self->family != 0) {
                         u8 id = k + self->family;
-                        n = new TrackPiece(id, pos, r);
+                        n = new TrackPiece(id, pos, rotation);
                     } else {
-                        n = new TrackPiece(defaultRoadPieceIds[k], pos, r);
+                        n = new TrackPiece(defaultRoadPieceIds[k], pos, rotation);
                     }
                     trackPieceRotate(n, 1);
                     trackPieceRotate(n, 1);
@@ -321,15 +321,15 @@ void roadPainterReset(RoadPainter* self) {
 //   Was func_ov002_0210a6e8.
 void roadPainterClearOverlaps(RoadPainter* self, TrackPiece* piece) {
     EditorGrid* grid = editorGrid;
-    u16 k = editorGridNewUndoGroup(grid);
+    u16 undoGroup = editorGridNewUndoGroup(grid);
     BOOL ok = TRUE;
     if (editorGridFindOverlap(grid, piece)) {
-        for (TrackPiece* q = editorGridFindOverlap(grid, piece); q != 0; q = editorGridFindOverlap(grid, piece)) {
-            if (q->fixed) {
+        for (TrackPiece* overlap = editorGridFindOverlap(grid, piece); overlap != 0; overlap = editorGridFindOverlap(grid, piece)) {
+            if (overlap->fixed) {
                 ok = FALSE;
                 break;
             }
-            editorGridRemovePiece(grid, q, 1, k);
+            editorGridRemovePiece(grid, overlap, 1, undoGroup);
         }
     }
     // REVISIT: the ROM tests ok after the loop and returns nothing (r0 is not set): an early return with nothing

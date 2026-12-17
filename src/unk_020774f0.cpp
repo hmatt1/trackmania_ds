@@ -189,7 +189,7 @@ static inline PVec operator*(const VecFx32& a, fx32 s) { return PVec(FX_MUL(a.x,
 
 // EVIDENCE: the frame code (src/unk_02046e5c.cpp) calls it with the VisualParticles (layer elements of type 4) to
 //   draw: for each, the system's particles as camera-facing quads, then its own draw. Was func_01ffb7c0.
-extern "C" void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* particles) {
+extern "C" void drawVisualParticles(u32 frame, MtxFx43* cameraMatrix, std::vector<u32>* particles) {
     VecFx32 scale = {FX32_ONE, FX32_ONE, FX32_ONE};
     VecFx32 trans = {0, 0, 0};
     MtxFx43 rot;
@@ -210,10 +210,10 @@ extern "C" void drawVisualParticles(u32 frame, MtxFx43* m, std::vector<u32>* par
     up.y = FX32_ONE;
     up.x = 0;
     up.z = 0;
-    fx32 ax = m->_20;
-    fx32 ay = m->_21;
-    fx32 az = m->_22;
-    MTX_MultVec33(&up, (const MtxFx33*)m, &up);
+    fx32 ax = cameraMatrix->_20;
+    fx32 ay = cameraMatrix->_21;
+    fx32 az = cameraMatrix->_22;
+    MTX_MultVec33(&up, (const MtxFx33*)cameraMatrix, &up);
     VecFx32 right;
     VecFx32 u;
     u.x = up.x;

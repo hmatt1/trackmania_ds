@@ -75,21 +75,21 @@ BOOL Animation::load(const char* name_) {
     strcpy(path, dir);
     strcat(path, name_);
     strcat(path, ".nsbca");
-    FileStream* f = fileSystem->open(path, 1);
-    if (f->isOpen()) {
-        s32 size = f->getSize();
+    FileStream* file = fileSystem->open(path, 1);
+    if (file->isOpen()) {
+        s32 size = file->getSize();
         if (size != 0) {
             delete[] fileData;
             fileData = new u8[size];
-            if (fileData != 0 && f->read(fileData, size)) {
-                f->close();
-                delete f;
+            if (fileData != 0 && file->read(fileData, size)) {
+                file->close();
+                delete file;
                 animation = NNS_G3dGetAnmByIdx(fileData, 0);
                 return TRUE;
             }
         }
     }
-    delete f;
+    delete file;
     delete[] fileData;
     fileData = 0;
     return FALSE;

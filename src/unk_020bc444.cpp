@@ -185,7 +185,7 @@ u16 getCopperReward(Progression* self, s32 mode, s32 difficulty, s32 challenge, 
     case 7:
         return self->puzzles[challenge + difficulty * 3]->coppers;
     case 2: {
-        u16 t[7][4] = {{5, 15, 20, 25},      {10, 25, 40, 50},     {20, 50, 80, 100}, {30, 75, 120, 150},
+        u16 rewards[7][4] = {{5, 15, 20, 25},      {10, 25, 40, 50},     {20, 50, 80, 100}, {30, 75, 120, 150},
                        {40, 100, 160, 200}, {50, 125, 200, 250}, {10, 25, 50, 100}};
         s32 i = medal;
         if (players == 3) {
@@ -196,7 +196,7 @@ u16 getCopperReward(Progression* self, s32 mode, s32 difficulty, s32 challenge, 
         if (i < 0) {
             return 0;
         }
-        return t[difficulty][i];
+        return rewards[difficulty][i];
     }
     case 4:
     case 5:
@@ -214,9 +214,9 @@ static inline BOOL Unk_020bc444_platform(Progression* self, s32 difficulty, s32 
         return FALSE;
     }
     PlatformProgressionEntry* platform = self->platforms[(u32)(challenge + difficulty * 3)];
-    ProfileProgress* q = Unk_020bc444_progress();
-    if (platform->medals[0] <= q->getMedalCount(0, 8) && platform->medals[1] <= q->getMedalCount(1, 8) &&
-        platform->medals[2] <= q->getMedalCount(2, 8)) {
+    ProfileProgress* progress = Unk_020bc444_progress();
+    if (platform->medals[0] <= progress->getMedalCount(0, 8) && platform->medals[1] <= progress->getMedalCount(1, 8) &&
+        platform->medals[2] <= progress->getMedalCount(2, 8)) {
         return FALSE;
     }
     return TRUE;
@@ -230,9 +230,9 @@ static inline BOOL Unk_020bc444_puzzle(Progression* self, s32 difficulty, s32 ch
         return FALSE;
     }
     PuzzleProgressionEntry* puzzle = self->puzzles[(u32)(challenge + difficulty * 3)];
-    ProfileProgress* q = Unk_020bc444_progress();
-    if (puzzle->requiredMedals[0] <= q->getMedalCount(0, 7) && puzzle->requiredMedals[1] <= q->getMedalCount(1, 7) &&
-        puzzle->requiredMedals[2] <= q->getMedalCount(2, 7)) {
+    ProfileProgress* progress = Unk_020bc444_progress();
+    if (puzzle->requiredMedals[0] <= progress->getMedalCount(0, 7) && puzzle->requiredMedals[1] <= progress->getMedalCount(1, 7) &&
+        puzzle->requiredMedals[2] <= progress->getMedalCount(2, 7)) {
         return FALSE;
     }
     return TRUE;
@@ -339,9 +339,9 @@ BOOL isRaceLocked(Progression* self, s32 difficulty, s32 challenge, s32 environm
         return Unk_020bc444_flags()->getTrackLock(difficulty + environment * 5);
     }
     RaceProgressionEntry* race = self->races[challenge + (difficulty * 15 + environment * 5)];
-    ProfileProgress* q = Unk_020bc444_progress();
-    if (race->requiredMedals[0] <= q->getMedalCount(0, 1) && race->requiredMedals[1] <= q->getMedalCount(1, 1) &&
-        race->requiredMedals[2] <= q->getMedalCount(2, 1)) {
+    ProfileProgress* progress = Unk_020bc444_progress();
+    if (race->requiredMedals[0] <= progress->getMedalCount(0, 1) && race->requiredMedals[1] <= progress->getMedalCount(1, 1) &&
+        race->requiredMedals[2] <= progress->getMedalCount(2, 1)) {
         return FALSE;
     }
     return TRUE;
@@ -426,19 +426,19 @@ void loadPlatformProgression(Progression* self) {  // Was func_020bcb94.
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj->getGlobal("PlatformProgression");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
-        LuaRef v = table.get(key);
-        PlatformProgressionEntry* r = new PlatformProgressionEntry;
-        r->difficulty = Unk_020bc444_difficulty(v.getString(0));
-        r->index = v.getNumber(1) >> 12;
-        r->index--;
-        r->medals[0] = v.getNumber(2) >> 12;
-        r->medals[1] = v.getNumber(3) >> 12;
-        r->medals[2] = v.getNumber(4) >> 12;
-        r->medals[3] = v.getNumber(5) >> 12;
-        r->medals[4] = v.getNumber(6) >> 12;
-        r->medals[5] = v.getNumber(7) >> 12;
-        r->coppers = v.getNumber(8) >> 12;
-        self->platforms[r->index] = r;
+        LuaRef row = table.get(key);
+        PlatformProgressionEntry* entry = new PlatformProgressionEntry;
+        entry->difficulty = Unk_020bc444_difficulty(row.getString(0));
+        entry->index = row.getNumber(1) >> 12;
+        entry->index--;
+        entry->medals[0] = row.getNumber(2) >> 12;
+        entry->medals[1] = row.getNumber(3) >> 12;
+        entry->medals[2] = row.getNumber(4) >> 12;
+        entry->medals[3] = row.getNumber(5) >> 12;
+        entry->medals[4] = row.getNumber(6) >> 12;
+        entry->medals[5] = row.getNumber(7) >> 12;
+        entry->coppers = row.getNumber(8) >> 12;
+        self->platforms[entry->index] = entry;
     }
 }
 
@@ -448,17 +448,17 @@ void loadRaceProgression(Progression* self) {  // Was func_020bca40.
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj->getGlobal("RaceProgression");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
-        LuaRef v = table.get(key);
-        RaceProgressionEntry* r = new RaceProgressionEntry;
-        r->difficulty = Unk_020bc444_difficulty(v.getString(0));
-        r->unk_02 = v.getNumber(1) >> 12;
-        r->index = v.getNumber(2) >> 12;
-        r->index--;
-        r->requiredMedals[0] = v.getNumber(3) >> 12;
-        r->requiredMedals[1] = v.getNumber(4) >> 12;
-        r->requiredMedals[2] = v.getNumber(5) >> 12;
-        r->coppers = v.getNumber(6) >> 12;
-        self->races[r->index] = r;
+        LuaRef row = table.get(key);
+        RaceProgressionEntry* entry = new RaceProgressionEntry;
+        entry->difficulty = Unk_020bc444_difficulty(row.getString(0));
+        entry->unk_02 = row.getNumber(1) >> 12;
+        entry->index = row.getNumber(2) >> 12;
+        entry->index--;
+        entry->requiredMedals[0] = row.getNumber(3) >> 12;
+        entry->requiredMedals[1] = row.getNumber(4) >> 12;
+        entry->requiredMedals[2] = row.getNumber(5) >> 12;
+        entry->coppers = row.getNumber(6) >> 12;
+        self->races[entry->index] = entry;
     }
 }
 
@@ -468,19 +468,19 @@ void loadPuzzleProgression(Progression* self) {  // Was func_020bc8d4.
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj->getGlobal("PuzzleProgression");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
-        LuaRef v = table.get(key);
-        PuzzleProgressionEntry* r = new PuzzleProgressionEntry;
-        r->difficulty = Unk_020bc444_difficulty(v.getString(0));
-        r->index = v.getNumber(1) >> 12;
-        r->index--;
-        r->requiredMedals[0] = v.getNumber(2) >> 12;
-        r->requiredMedals[1] = v.getNumber(3) >> 12;
-        r->requiredMedals[2] = v.getNumber(4) >> 12;
-        r->goldTarget = v.getNumber(5);
-        r->silverTarget = v.getNumber(6);
-        r->bronzeTarget = v.getNumber(7);
-        r->coppers = v.getNumber(8) >> 12;
-        self->puzzles[r->index] = r;
+        LuaRef row = table.get(key);
+        PuzzleProgressionEntry* entry = new PuzzleProgressionEntry;
+        entry->difficulty = Unk_020bc444_difficulty(row.getString(0));
+        entry->index = row.getNumber(1) >> 12;
+        entry->index--;
+        entry->requiredMedals[0] = row.getNumber(2) >> 12;
+        entry->requiredMedals[1] = row.getNumber(3) >> 12;
+        entry->requiredMedals[2] = row.getNumber(4) >> 12;
+        entry->goldTarget = row.getNumber(5);
+        entry->silverTarget = row.getNumber(6);
+        entry->bronzeTarget = row.getNumber(7);
+        entry->coppers = row.getNumber(8) >> 12;
+        self->puzzles[entry->index] = entry;
     }
 }
 
@@ -490,25 +490,25 @@ void loadBlockShop(Progression* self) {  // Was func_020bc744.
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj->getGlobal("BlockShop");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
-        LuaRef v = table.get(key);
-        BlockShopEntry* r = new BlockShopEntry;
-        r->pieceId = (int)strtod(v.getString(0), NULL);
-        r->price = v.getNumber(1) >> 12;
-        s32 list = v.getNumber(2);
-        r->unk_02 = v.getNumber(3) >> 12;
-        const char* s = v.getString(4);
-        u32 n = strlen(s);
-        char* d = new char[n + 1];
-        strncpy(d, s, n);
-        d[n] = 0;
-        r->name = d;
-        r->owned = 1;
-        r->modelScale = v.getNumber(5) >> 12;
-        r->offsetZ = v.getNumber(6) >> 12;
-        r->offsetY = v.getNumber(7) >> 12;
-        r->offsetX = v.getNumber(8) >> 12;
+        LuaRef row = table.get(key);
+        BlockShopEntry* entry = new BlockShopEntry;
+        entry->pieceId = (int)strtod(row.getString(0), NULL);
+        entry->price = row.getNumber(1) >> 12;
+        s32 list = row.getNumber(2);
+        entry->unk_02 = row.getNumber(3) >> 12;
+        const char* text = row.getString(4);
+        u32 n = strlen(text);
+        char* name = new char[n + 1];
+        strncpy(name, text, n);
+        name[n] = 0;
+        entry->name = name;
+        entry->owned = 1;
+        entry->modelScale = row.getNumber(5) >> 12;
+        entry->offsetZ = row.getNumber(6) >> 12;
+        entry->offsetY = row.getNumber(7) >> 12;
+        entry->offsetX = row.getNumber(8) >> 12;
         list >>= 12;
-        self->blocks[list][self->blockCounts[list]] = r;
+        self->blocks[list][self->blockCounts[list]] = entry;
         self->blockCounts[list]++;
     }
 }
@@ -519,21 +519,21 @@ void loadTrackShop(Progression* self) {  // Was func_020bc5ec.
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj->getGlobal("TrackShop");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
-        LuaRef v = table.get(key);
-        TrackShopEntry* r = new TrackShopEntry;
-        r->unk_00 = v.getNumber(0) >> 12;
-        r->price = v.getNumber(1) >> 12;
-        r->environment = v.getNumber(2) >> 12;
-        r->unk_0C = v.getNumber(3) >> 12;
-        r->unk_08 = v.getNumber(4) >> 12;
-        const char* s = v.getString(5);
-        u32 n = strlen(s);
-        char* d = new char[n + 1];
-        strncpy(d, s, n);
-        d[n] = 0;
-        r->name = d;
-        r->owned = 1;
-        self->tracks[self->trackCount] = r;
+        LuaRef row = table.get(key);
+        TrackShopEntry* entry = new TrackShopEntry;
+        entry->unk_00 = row.getNumber(0) >> 12;
+        entry->price = row.getNumber(1) >> 12;
+        entry->environment = row.getNumber(2) >> 12;
+        entry->unk_0C = row.getNumber(3) >> 12;
+        entry->unk_08 = row.getNumber(4) >> 12;
+        const char* text = row.getString(5);
+        u32 n = strlen(text);
+        char* name = new char[n + 1];
+        strncpy(name, text, n);
+        name[n] = 0;
+        entry->name = name;
+        entry->owned = 1;
+        self->tracks[self->trackCount] = entry;
         self->trackCount++;
     }
 }
@@ -544,20 +544,20 @@ void loadSkinShop(Progression* self) {  // Was func_020bc498.
     LuaScriptPtr obj = ScriptLoader::getInstance()->load(ScriptName(path));
     LuaRef table = obj->getGlobal("SkinShop");
     for (LuaRef key = table.first(); key.type != 0; key = table.next(key)) {
-        LuaRef v = table.get(key);
-        SkinShopEntry* r = new SkinShopEntry;
-        r->unk_00 = v.getNumber(0) >> 12;
-        r->price = v.getNumber(1) >> 12;
-        r->car = v.getNumber(2) >> 12;
-        r->notInShop = v.getNumber(3) >> 12;
-        const char* s = v.getString(4);
-        u32 n = strlen(s);
-        char* d = new char[n + 1];
-        strncpy(d, s, n);
-        d[n] = 0;
-        r->name = d;
-        r->owned = r->notInShop == 0 ? 1 : 0;
-        self->skins[self->skinCount] = r;
+        LuaRef row = table.get(key);
+        SkinShopEntry* entry = new SkinShopEntry;
+        entry->unk_00 = row.getNumber(0) >> 12;
+        entry->price = row.getNumber(1) >> 12;
+        entry->car = row.getNumber(2) >> 12;
+        entry->notInShop = row.getNumber(3) >> 12;
+        const char* text = row.getString(4);
+        u32 n = strlen(text);
+        char* name = new char[n + 1];
+        strncpy(name, text, n);
+        name[n] = 0;
+        entry->name = name;
+        entry->owned = entry->notInShop == 0 ? 1 : 0;
+        self->skins[self->skinCount] = entry;
         self->skinCount++;
     }
 }

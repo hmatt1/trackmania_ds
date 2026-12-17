@@ -9,7 +9,8 @@
 
 #include "unk_020f5720.h"
 
-PackedFileIndex::PackedFileIndex(int w, int h, int d) : entries(w), entryWords(h), names(d) {}
+PackedFileIndex::PackedFileIndex(int entryCount, int wordCount, int namesSize)
+    : entries(entryCount), entryWords(wordCount), names(namesSize) {}
 
 static inline char* Unk_02088b08_name(char* names, const PackedFileEntry* entry) {
     return names + (entry->nameOffset | ((entry->wordIndex & 0x8000) << 1));
@@ -45,16 +46,16 @@ u32* PackedFileIndex::find(const char* name) {
             n++;
         }
     }
-    PackedFileEntry* e = &root;
-    char* s = buf;
+    PackedFileEntry* entry = &root;
+    char* part = buf;
     for (k = 0; k <= n; k++) {
-        e = Unk_02088b08_find(this, e, s);
-        if (e == 0) {
+        entry = Unk_02088b08_find(this, entry, part);
+        if (entry == 0) {
             return 0;
         }
-        s += strlen(s) + 1;
+        part += strlen(part) + 1;
     }
-    return &entryWords.data[e->wordIndex & 0x7fff];
+    return &entryWords.data[entry->wordIndex & 0x7fff];
 }
 
 // EVIDENCE: see the file's head: the names of the entries below path a (split at '\'); FileSystem's listDir passes
@@ -119,8 +120,8 @@ s32 PackedFileIndex::wordByteSize() {
     return sizeof(u32);
 }
 
-void PackedFileIndex::func_0208889c(int w) {
-    entries.size = w;
+void PackedFileIndex::func_0208889c(int size) {
+    entries.size = size;
 }
 
 void PackedFileIndex::func_02088898(int size) {

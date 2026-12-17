@@ -13,27 +13,27 @@ PolledTaskList* polledTaskList;
 
 // REVISIT: the fields set through a local pointer, as the file system's lists' constructors.
 PolledTaskList::PolledTaskList() {
-    PolledTaskList* l = this;
-    l->capacity = 0;
-    l->count = 0;
-    l->head = 0;
-    l->tail = 0;
-    l->freeSlot = 0;
-    l->slots.entries = 0;
-    l->slots.prev = 0;
-    l->slots.next = 0;
-    u32 m = 16;
+    PolledTaskList* list = this;
+    list->capacity = 0;
+    list->count = 0;
+    list->head = 0;
+    list->tail = 0;
+    list->freeSlot = 0;
+    list->slots.entries = 0;
+    list->slots.prev = 0;
+    list->slots.next = 0;
+    u32 newCapacity = 16;
     delete[] (u8*)slots.entries;
     delete[] slots.prev;
     delete[] slots.next;
-    slots.entries = (PolledTask**)new u8[m * sizeof(PolledTask*)];
-    slots.prev = new s16[m];
-    slots.next = new s16[m];
-    for (u32 i = 0; i < m; i++) {
+    slots.entries = (PolledTask**)new u8[newCapacity * sizeof(PolledTask*)];
+    slots.prev = new s16[newCapacity];
+    slots.next = new s16[newCapacity];
+    for (u32 i = 0; i < newCapacity; i++) {
         slots.next[i] = -1;
         slots.prev[i] = slots.next[i];
     }
-    capacity = m;
+    capacity = newCapacity;
     count = 0;
     head = 0;
     freeSlot = head;

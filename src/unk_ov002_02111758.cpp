@@ -96,7 +96,7 @@ extern PadInput* padInput;
 extern void* cameraManager;
 
 MtxFx43* getPlayerCarMatrix(Player* self);
-void func_ov002_0210c26c(PlayerCar* car, int a);
+void func_ov002_0210c26c(PlayerCar* car, int unused);
 void playerCarResetParticles(PlayerCar* car);
 void carAudioSetRpmFromSpeed(CarAudio* self, int rpmFromSpeed);
 void gearboxSetGear(Gearbox* self, s32 gear);
@@ -317,9 +317,9 @@ void LocalPlayer::vf14() {
     s32 now = raceHud->raceTime;
     s32 last = unk_D0;
     unk_D0 = now;
-    s32 d = now - last;
-    if (d < unk_D4 || unk_D4 == 0) {
-        unk_D4 = d;
+    s32 interval = now - last;
+    if (interval < unk_D4 || unk_D4 == 0) {
+        unk_D4 = interval;
     }
 }
 

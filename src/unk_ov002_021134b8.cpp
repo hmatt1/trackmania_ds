@@ -253,10 +253,10 @@ struct CheckpointTriggerPart {
     s32 pieceIndex;
     u8 armed;
 
-    CheckpointTriggerPart(Trigger* base, const char* name, const MtxFx43* m);
-    void setMatrix(const MtxFx43* m);
+    CheckpointTriggerPart(Trigger* base, const char* name, const MtxFx43* matrix);
+    void setMatrix(const MtxFx43* matrix);
     void setPosition(const VecFx32* position);
-    void reset(const MtxFx43* m);
+    void reset(const MtxFx43* matrix);
     void update();
     void onLeave(int playerIndex);
     void onStay(int playerIndex);
@@ -587,7 +587,7 @@ void raceTrackUpdateDetail(RaceTrack* self, VecFx32* pos, BOOL reset);
 TrackPiece* raceTrackGetPieceAt(RaceTrack* self, VecFx32* pos);
 s32 raceTrackIndexOf(RaceTrack* self, TrackPiece* piece);
 void raceTrackUpdate(RaceTrack* self, VecFx32* pos, VecFx32* dir);
-TrackPiece* raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, s32* c0, s32* cell);
+TrackPiece* raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, s32* unused, s32* cell);
 BOOL raceTrackSetCurrentPieceAt(RaceTrack* self, VecFx32* pos);
 BOOL raceTrackIsPieceNear(RaceTrack* self, s32* cell, TrackPiece* piece);
 void raceTrackOnFinishLine(RaceTrack* self, s32 unused);
@@ -1009,7 +1009,7 @@ BOOL raceTrackSetCurrentPieceAt(RaceTrack* self, VecFx32* pos) {
 // Piece pieceIndex becomes the current one: the near pieces not within a cell of cell (the piece's place when 0) let go.
 // EVIDENCE: piece pieceIndex becomes one of nearPieces (switched on), those not near it are let go; raceTrackUpdate stores the
 //   result in currentPiece. Was func_ov002_02115730.
-TrackPiece* raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, s32* c0, s32* cell) {
+TrackPiece* raceTrackSetCurrentPiece(RaceTrack* self, s32 pieceIndex, s32* unused, s32* cell) {
     TrackPiece* piece = self->pieces[pieceIndex];
     for (u8 j = 0; j < 5; j++) {
         if (piece == self->nearPieces[j]) {
@@ -1451,18 +1451,18 @@ void raceTrackFillGrid(RaceTrack* self) {
         u8* shape = rotateShapeGrid(piece->rotation, info);
         u8 turn = piece->rotation;
         s32 w = info->sx;
-        s32 d = info->sz;
+        s32 depth = info->sz;
         // REVISIT: the swap reads the width again (the ROM keeps the loaded width in a register for it).
         if (turn == 1 || turn == 3) {
-            w = d;
-            d = info->sx;
+            w = depth;
+            depth = info->sx;
         }
         if (piece->pillars != 0) {
             BOOL mode2 = raceSetup->environment == 2 ? TRUE : FALSE;
             s32 kind = piece->id;
             for (s32 y = 0; y < gy; y++) {
                 s32 k = 0;
-                for (s32 z = 0; z < d; z++) {
+                for (s32 z = 0; z < depth; z++) {
                     for (s32 x = 1 - w; x <= 0; x++) {
                         u8 idx;
                         if (mode2 && kind == 0x2d && (idx = Unk_ov002_0212e598_cell(self, gx + x, y, gz + z)) != 0xff &&
@@ -1478,7 +1478,7 @@ void raceTrackFillGrid(RaceTrack* self) {
         }
         s32 k = 0;
         for (s32 h = 0; h < info->sy; h++) {
-            for (s32 z = 0; z < d; z++) {
+            for (s32 z = 0; z < depth; z++) {
                 for (s32 x = 1 - w; x <= 0; x++) {
                     if (shape[k++] != 0) {
                         Unk_ov002_0212e598_cell(self, gx + x, gy + h, gz + z) = i;
@@ -1662,33 +1662,33 @@ void raceTrackMakeFinishLine(RaceTrack* self, TrackPiece* piece) {
         return;
     }
     TrackPieceInfoView* ent = trackPieceCatalog->getPiece(piece->id);
-    MtxFx43 m;
-    MI_CpuCopyFast(&piece->model->matrix, &m, sizeof(MtxFx43));
-    const VecFx32& t = *(VecFx32*)piece->model->matrix.m[3];
-    m.m[3][0] = t.x;
-    m.m[3][1] = t.y;
-    m.m[3][2] = t.z;
+    MtxFx43 matrix;
+    MI_CpuCopyFast(&piece->model->matrix, &matrix, sizeof(MtxFx43));
+    const VecFx32& position = *(VecFx32*)piece->model->matrix.m[3];
+    matrix.m[3][0] = position.x;
+    matrix.m[3][1] = position.y;
+    matrix.m[3][2] = position.z;
     fx32 triggerScaleX = ent->triggerScaleX;
-    m.m[0][0] = Unk_ov002_0212e598_mul(m.m[0][0], triggerScaleX);
-    m.m[0][1] = Unk_ov002_0212e598_mul(m.m[0][1], triggerScaleX);
-    m.m[0][2] = Unk_ov002_0212e598_mul(m.m[0][2], triggerScaleX);
+    matrix.m[0][0] = Unk_ov002_0212e598_mul(matrix.m[0][0], triggerScaleX);
+    matrix.m[0][1] = Unk_ov002_0212e598_mul(matrix.m[0][1], triggerScaleX);
+    matrix.m[0][2] = Unk_ov002_0212e598_mul(matrix.m[0][2], triggerScaleX);
     triggerScaleX = ent->triggerScaleY;
-    m.m[1][0] = Unk_ov002_0212e598_mul(m.m[1][0], triggerScaleX);
-    m.m[1][1] = Unk_ov002_0212e598_mul(m.m[1][1], triggerScaleX);
-    m.m[1][2] = Unk_ov002_0212e598_mul(m.m[1][2], triggerScaleX);
-    VecFx32 v;
-    v.z = ent->triggerOffsetZ;
-    v.x = 0;
-    v.y = 0;
-    MTX_MultVec33(&v, (MtxFx33*)&m, &v);
-    m.m[3][0] += v.x;
-    m.m[3][1] += ent->triggerOffsetY;
-    m.m[3][2] += v.z;
+    matrix.m[1][0] = Unk_ov002_0212e598_mul(matrix.m[1][0], triggerScaleX);
+    matrix.m[1][1] = Unk_ov002_0212e598_mul(matrix.m[1][1], triggerScaleX);
+    matrix.m[1][2] = Unk_ov002_0212e598_mul(matrix.m[1][2], triggerScaleX);
+    VecFx32 offset;
+    offset.z = ent->triggerOffsetZ;
+    offset.x = 0;
+    offset.y = 0;
+    MTX_MultVec33(&offset, (MtxFx33*)&matrix, &offset);
+    matrix.m[3][0] += offset.x;
+    matrix.m[3][1] += ent->triggerOffsetY;
+    matrix.m[3][2] += offset.z;
     // REVISIT: held as the base class: through the finish line's own type its setDebugDrawn copy comes right after this
     // function instead of with the class's other copies at the end.
-    Trigger* f = new FinishLineTrigger("finish", &m);
-    f->setDebugDrawn(1);
-    triggerListAdd(triggerList, f);
+    Trigger* trigger = new FinishLineTrigger("finish", &matrix);
+    trigger->setDebugDrawn(1);
+    triggerListAdd(triggerList, trigger);
 }
 
 // Whether another piece of piece's kind is within a cell of piece (on piece's row); out[that piece's dupIndex] = 1 for each.

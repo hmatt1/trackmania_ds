@@ -90,9 +90,9 @@ void charAreaRelease(CharArea* self, u16 slot, BOOL later) {
     }
     if (self->counts[slot] != 0) {
         if (--self->counts[slot] == 0) {
-            RefPtr<MapCharacters>& r = self->owners.at(slot);
-            r->freeSlot(self->engine, slot);
-            r = 0;
+            RefPtr<MapCharacters>& owner = self->owners.at(slot);
+            owner->freeSlot(self->engine, slot);
+            owner = 0;
             self->nextFree[slot] = self->firstFree;
             self->firstFree = slot;
             self->usedCount--;

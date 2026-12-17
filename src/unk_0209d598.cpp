@@ -44,7 +44,7 @@ struct RecordingManager {
     void stopRecording(BOOL keep, BOOL b);
     void startRecording();
     void stepRecording();
-    u8* getSharedBuffer(CarRecording* p);
+    u8* getSharedBuffer(CarRecording* recording);
 };
 
 extern "C" {
@@ -122,6 +122,6 @@ void RecordingManager::stepRecording() {
 }
 
 // EVIDENCE: sharedBuffer; CarRecording takes it as its buffer when begun without one. Was func_0209d598.
-u8* RecordingManager::getSharedBuffer(CarRecording* p) {
+u8* RecordingManager::getSharedBuffer(CarRecording* recording) {
     return sharedBuffer;
 }

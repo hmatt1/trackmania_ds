@@ -28,7 +28,7 @@ struct ObjectPool {
 };
 
 extern "C" void* poolAlloc(ObjectPool* pool, u32 size, u32 blockSize);
-extern "C" void poolFree(ObjectPool* pool, void* p, u32 size, u32 b);
+extern "C" void poolFree(ObjectPool* pool, void* block, u32 size, u32 blockSize);
 
 // The elements' base (vtable 0x020de1f4; the counted virtual base at +0x14).
 // EVIDENCE: the common base of the classes whose pools are named "elVisual3d", "elVisual2dSprite", "elVisual2dMap"

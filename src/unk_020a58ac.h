@@ -103,8 +103,8 @@ struct RowMtx43 {
     FxVec3 row3;
 
     // One of the first three rows made again from the other two (update, a different one each frame).
-    void fixRow(s32 i) {
-        switch (i) {
+    void fixRow(s32 step) {
+        switch (step) {
         case 0:
             row2.normalize();
             break;

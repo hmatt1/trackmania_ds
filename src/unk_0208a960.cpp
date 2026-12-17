@@ -210,15 +210,15 @@ extern "C" void layoutText(Unk_Size* size, Font* font, const char* text, std::ve
 extern "C" s32 getTextWidth(Font* self, const char* text) {
     s32 w = 0;
     while ((u8)*text != 0) {
-        u8 c = *text++;
-        if (self->cells[c] == 0xff) {
-            if (c == ' ') {
+        u8 ch = *text++;
+        if (self->cells[ch] == 0xff) {
+            if (ch == ' ') {
                 w += Unk_fx(self->widths[' ']);
-            } else if (c != '\n') {
+            } else if (ch != '\n') {
                 w += Unk_fx(self->widths['1']);
             }
         } else {
-            w += Unk_fx(self->widths[c]);
+            w += Unk_fx(self->widths[ch]);
         }
     }
     return w;

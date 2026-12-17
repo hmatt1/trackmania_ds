@@ -137,30 +137,30 @@ void LapCounter::reset() {
 void LapCounter::update() {
     if (created) {
         s32 n = lapCount;
-        s32 v = n - raceTrack->state->lapsLeft + 1;
-        if (v > n) {
-            v = n;
+        s32 shownLap = n - raceTrack->state->lapsLeft + 1;
+        if (shownLap > n) {
+            shownLap = n;
         }
-        if (v != lap) {
-            if (lap < 10 && v >= 10) {
+        if (shownLap != lap) {
+            if (lap < 10 && shownLap >= 10) {
                 digits[0]->visible = 1;
             }
             fx32 x = separatorX;
-            if (v >= 10) {
-                s32 d = v % 10;
-                x -= Unk_020b1de4_width(d);
-                digits[1]->setCell(d);
+            if (shownLap >= 10) {
+                s32 digit = shownLap % 10;
+                x -= Unk_020b1de4_width(digit);
+                digits[1]->setCell(digit);
                 digits[1]->setPos(x, 0xb3000);
-                d = v / 10;
-                x -= Unk_020b1de4_width(d);
-                digits[0]->setCell(d);
+                digit = shownLap / 10;
+                x -= Unk_020b1de4_width(digit);
+                digits[0]->setCell(digit);
                 digits[0]->setPos(x, 0xb3000);
             } else {
-                x -= Unk_020b1de4_width(v);
-                digits[1]->setCell(v % 10);
+                x -= Unk_020b1de4_width(shownLap);
+                digits[1]->setCell(shownLap % 10);
                 digits[1]->setPos(x, 0xb3000);
             }
-            lap = v;
+            lap = shownLap;
         }
     }
 }

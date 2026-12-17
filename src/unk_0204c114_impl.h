@@ -7,14 +7,14 @@
 
 // The handle is made by its (key, flag, pointer) constructor: inlined here, that constructor holds a call that
 // stays a call (getInstance), so none of its calls are inlined (p's constructor, addUser, p's operator=), as in
-// the ROM. Written as `Handle h; load; h = e.unk_0C;` they are all inlined.
+// the ROM. Written as `Handle h; load; h = entry.object;` they are all inlined.
 template <class T>
 inline typename ResourceTable<T>::Handle ResourceTable<T>::get(const Key& key, bool flag) {
     if (!hasNamedEntry(key)) {
         makeEntry(key);
     }
-    Elem& e = entries.at(key.id + 1);
-    return Handle(key, flag, e.object);
+    Elem& entry = entries.at(key.id + 1);
+    return Handle(key, flag, entry.object);
 }
 
 template <class T>

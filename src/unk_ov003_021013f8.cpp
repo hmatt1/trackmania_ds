@@ -154,7 +154,7 @@ struct ChallengeSelectScreen : FrontEndMenuScreen {
     virtual u32 itemScreen() { return 0x5b; }
     // REVISIT: declared after vf28 for the order of the ARM copies (vf28's first, as in the ROM).
     virtual const char* bottomScreenBackground() { return "FrontEnd/Screen/GenericSixButtonBottomBG"; }
-    virtual void showPurchaseRequiredMessage(u32 text, int i);
+    virtual void showPurchaseRequiredMessage(u32 text, int menuItemIndex);
     virtual void showLockedMessage();
 
     void makeMedalNodes(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_);
@@ -258,23 +258,23 @@ void ChallengeSelectScreen::addChallengeItem(FrontEndMenuItems* items, u32 chall
     SaveTables* saveTables_ = saveTables;
     ProfileProgress* rec = (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
     u8 medals = rec->getMedals(menuStateGetRaceMode(menuState_), menuStateGetEnvironment(menuState_), menuStateGetDifficulty(menuState_), challenge);
-    int m = 0;
+    int medal = 0;
     if (medals & 1) {
-        m = 4;
+        medal = 4;
     } else if (medals & 2) {
-        m = 3;
+        medal = 3;
     } else if (medals & 4) {
-        m = 2;
+        medal = 2;
     } else if (medals & 8) {
-        m = 1;
+        medal = 1;
     }
-    if (m == 1) {
+    if (medal == 1) {
         item.sprite = 0x85;
-    } else if (m == 2) {
+    } else if (medal == 2) {
         item.sprite = 0x88;
-    } else if (m == 3) {
+    } else if (medal == 3) {
         item.sprite = 0x89;
-    } else if (m == 4) {
+    } else if (medal == 4) {
         item.sprite = 0x8a;
     }
     item.spritePos.x = challengeMedalMarkPos.x;
@@ -289,17 +289,17 @@ BOOL ChallengeSelectScreen::onItemChosen(int itemIndex) {
 
 void ChallengeSelectScreen::makeMenus(Unk_Ptr<Menu> titleMenu_, Unk_Ptr<Menu> itemMenu_) {
     FrontEndMenuScreen::makeMenus(titleMenu_, itemMenu_);
-    UiSpriteTable* c = uiSpriteTable;
-    itemMenu_.ptr->addNode(makeLButton(c, 0));
-    itemMenu_.ptr->addNode(makeRButton(c, 0));
+    UiSpriteTable* spriteTable = uiSpriteTable;
+    itemMenu_.ptr->addNode(makeLButton(spriteTable, 0));
+    itemMenu_.ptr->addNode(makeRButton(spriteTable, 0));
     MenuState* menuState_ = menuState;
     // the table read into a local before each call, as the ROM loads it (passed as is it was loaded after the call)
-    UiSpriteTable* c2 = uiSpriteTable;
-    Unk_Ptr<MenuNode> title = makeFittedTextByName(c2, titleTextName());
+    UiSpriteTable* spriteTable2 = uiSpriteTable;
+    Unk_Ptr<MenuNode> title = makeFittedTextByName(spriteTable2, titleTextName());
     title->setPos(FX32_CONST(247), FX32_CONST(56));
     titleMenu_.ptr->addNode(toNodePtr(title.ptr));
-    UiSpriteTable* c3 = uiSpriteTable;
-    titleMenu_.ptr->addNode(makeSubtitleByName(c3, difficultyTextName()));
+    UiSpriteTable* spriteTable3 = uiSpriteTable;
+    titleMenu_.ptr->addNode(makeSubtitleByName(spriteTable3, difficultyTextName()));
     SaveTables* saveTables_ = saveTables;
     ProfileProgress* rec = (ProfileProgress*)saveTables_->tables[saveTables_->profile * 3 + 2].table;
     drawMedalCounts(this, itemMenu_, rec->getMedalCount(2, menuStateGetRaceMode(menuState_)),
@@ -527,7 +527,7 @@ void ChallengeSelectScreen::onLButton() {
     }
 }
 
-void ChallengeSelectScreen::showPurchaseRequiredMessage(u32 text, int i) {
+void ChallengeSelectScreen::showPurchaseRequiredMessage(u32 text, int menuItemIndex) {
     char msg[100];
     formatString(msg, sizeof(msg), "%s %s", text, Unk_ov003_021013f8_text("LockedGenericMessage"));
     messageScreenSetTitleByName(titleTextName());
@@ -738,17 +738,17 @@ s32 ChallengeSelectScreen::readGhostTime(s32 env, s32 diff, int challenge, s32 k
     snprintf(path, sizeof(path), "ghosts/%s/%s/%d/%s.bin", getEnvironmentShortNameOf(env), raceSetupGetDifficultyNameOf(raceSetup_, diff), challenge,
              raceSetupGetMedalName(raceSetup_, kind));
     s32 time = 0;
-    FileStream* f = fileSystem->open(path, 1);
-    if (f != 0 && f->isOpen()) {
-        f->unk_08 = 0;
+    FileStream* file = fileSystem->open(path, 1);
+    if (file != 0 && file->isOpen()) {
+        file->unk_08 = 0;
         s32 v = 0;
-        f->read(&v, 4);
+        file->read(&v, 4);
         if (v == 4) {
-            f->read(&time, 4);
+            file->read(&time, 4);
         }
-        f->close();
+        file->close();
     }
-    delete f;
+    delete file;
     return time;
 }
 #pragma dont_inline reset

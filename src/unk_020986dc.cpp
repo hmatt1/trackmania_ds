@@ -604,14 +604,14 @@ static inline fx32 Unk_0210a098_maxHeight(TrackPiece* self) {
     void* table = trackPieceCatalog;
     TrackPieceShapeView* info = getShape(table, self->shapeId);
     TrackPieceInfoView* piece = getPiece(table, self->id);
-    fx32 h = (fx32)(((fx64)Unk_toFx(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
+    fx32 height = (fx32)(((fx64)Unk_toFx(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
     if (hasCombo(table, self->id)) {
-        h = (fx32)((double)((16 - info->sy) << 15) + 0.5);
+        height = (fx32)((double)((16 - info->sy) << 15) + 0.5);
     }
     if (piece->name2 == 0) {
-        h = 0;
+        height = 0;
     }
-    return h;
+    return height;
 }
 
 extern "C" void mtxLookAt(MtxFx43* dst, const VecFx32* pos, const VecFx32* target, const VecFx32* up);
@@ -696,7 +696,7 @@ struct TrackEditor : RaceState {
     BOOL moveDown();
     BOOL commitMove();
     void updateCamera(int withZoomLimit);
-    void updateZoomLimit(MtxFx43* m);
+    void updateZoomLimit(MtxFx43* cameraMatrix);
     void onUndo();
     void onRedo();
     void toggleGrid();
@@ -705,7 +705,7 @@ struct TrackEditor : RaceState {
     void toggleTestDrive();
     void syncRaceTrack();
     void quit();
-    void openLoadScreen(int arg);
+    void openLoadScreen(int unused);
     void fadeToState(s32 next_, BOOL hideTop_, BOOL hideBottom_);
     void saveTrack(s32 slot, BOOL showSaveScreen);
     void loadTrack(s32 slot);
@@ -783,31 +783,31 @@ static inline void Unk_0209d25c_clamp(TrackEditorVec* pos) {
 // Places overlay 2's 0x021149b8 at the camera.
 // REVISIT: an inline; the name is a placeholder.
 static inline void Unk_0209d25c_toCamera(int reset) {
-    MtxFx43* m = &application->getLayer(0)->camera->matrix;
-    raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, reset);
+    MtxFx43* cameraMatrix = &application->getLayer(0)->camera->matrix;
+    raceTrackUpdateDetail(raceTrack, (VecFx32*)&cameraMatrix->_30, reset);
 }
 
 // The piece under the touch point (searched from 0xa0000 down in 0x8000 steps).
 // REVISIT: an inline (its four copies in 0x0209a834 have their own stack slots); the name is a placeholder.
 inline TrackPiece* TrackEditor::pickPiece() {
-    fx32 h = 0xa0000;
+    fx32 height = 0xa0000;
     BOOL done = FALSE;
-    TrackPiece* p = 0;
-    while (!done && p == 0) {
+    TrackPiece* piece = 0;
+    while (!done && piece == 0) {
         s32 gx;
         s32 gz;
-        touchToGrid(h, &gx, &gz);
-        VecFx32 v;
-        v.x = Unk_toFx(gx);
-        v.y = h;
-        v.z = Unk_toFx(gz);
-        p = editorGridPieceAt(editorGrid, &v);
-        h -= 0x8000;
-        if (h < 0) {
+        touchToGrid(height, &gx, &gz);
+        VecFx32 point;
+        point.x = Unk_toFx(gx);
+        point.y = height;
+        point.z = Unk_toFx(gz);
+        piece = editorGridPieceAt(editorGrid, &point);
+        height -= 0x8000;
+        if (height < 0) {
             done = TRUE;
         }
     }
-    return p;
+    return piece;
 }
 
 // Points cameraTarget at the held piece's grid cell, or at cursor.
@@ -2135,28 +2135,28 @@ BOOL TrackEditor::commitMove() {
 //   forward from cameraYaw; with withZoomLimit, updateZoomLimit. Was func_020996a8.
 void TrackEditor::updateCamera(int withZoomLimit) {
     MtxFx43* cameraMatrix = &application->getLayer(0)->camera->matrix;
-    VecFx32 v;
+    VecFx32 offset;
     fx32 dist = zoom;
-    v.x = 0;
-    v.y = dist;
-    v.z = dist;
+    offset.x = 0;
+    offset.y = dist;
+    offset.z = dist;
     MtxFx43 ry;
     fx32 yaw = cameraYaw;
     MTX_RotY43(&ry, FX_SinIdx(Unk_radToIdx(yaw)), FX_CosIdx(Unk_radToIdx(yaw)));
     MtxFx43 rx;
     fx32 pitch = cameraPitch;
     MTX_RotX43(&rx, FX_SinIdx(Unk_radToIdx(pitch)), FX_CosIdx(Unk_radToIdx(pitch)));
-    MTX_MultVec33(&v, (MtxFx33*)&rx, &v);
-    MTX_MultVec33(&v, (MtxFx33*)&ry, &v);
+    MTX_MultVec33(&offset, (MtxFx33*)&rx, &offset);
+    MTX_MultVec33(&offset, (MtxFx33*)&ry, &offset);
     VecFx32 eye;
     VecFx32 up;
     up.x = 0;
     up.y = 0x1000;
     up.z = 0;
     // REVISIT: the sums are made z first (as an inline's arguments would be); the original's form is not known.
-    fx32 ez = v.z + cameraTarget.z;
-    fx32 ey = v.y + cameraTarget.y;
-    fx32 ex = v.x + cameraTarget.x;
+    fx32 ez = offset.z + cameraTarget.z;
+    fx32 ey = offset.y + cameraTarget.y;
+    fx32 ex = offset.x + cameraTarget.x;
     eye.x = ex;
     eye.y = ey;
     eye.z = ez;
@@ -2170,11 +2170,11 @@ void TrackEditor::updateCamera(int withZoomLimit) {
 
 // EVIDENCE: where the camera's eye leaves the grid's box (y 168, x and z -128..704), as editorUiSetSliderLimit's limit for
 //   the zoom slider. Was func_020994c8.
-void TrackEditor::updateZoomLimit(MtxFx43* m) {
+void TrackEditor::updateZoomLimit(MtxFx43* cameraMatrix) {
     TrackEditorVec p;
-    p.x = m->_30;
-    p.y = m->_31;
-    p.z = m->_32;
+    p.x = cameraMatrix->_30;
+    p.y = cameraMatrix->_31;
+    p.z = cameraMatrix->_32;
     fx32 t = 0;
     fx32 r;
 
@@ -2345,11 +2345,11 @@ void TrackEditor::toggleTestDrive() {
     for (int i = 0; i < 1; i++) {
         idx = raceSetup->environment;
     }
-    s32 v = Unk_0209d25c_recValue(idx);
+    s32 cameraChoice = Unk_0209d25c_recValue(idx);
     testDriveCamera = 2;
-    if (v == 0) {
+    if (cameraChoice == 0) {
         testDriveCamera = 1;
-    } else if (v == 1) {
+    } else if (cameraChoice == 1) {
         testDriveCamera = 3;
     }
     MIi_CpuCopyFast(savedCamera, cameraManagerGetCamera(items, 5)->getMatrix(), 0x30);
@@ -2365,8 +2365,8 @@ void TrackEditor::toggleTestDrive() {
 //   EditorUi calls it after counting the pieces. Was func_02098ff8.
 void TrackEditor::syncRaceTrack() {
     editorTestDriveSetPieces(testDrive);
-    MtxFx43* m = &application->getLayer(0)->camera->matrix;
-    raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 1);
+    MtxFx43* cameraMatrix = &application->getLayer(0)->camera->matrix;
+    raceTrackUpdateDetail(raceTrack, (VecFx32*)&cameraMatrix->_30, 1);
 }
 
 // EVIDENCE: EditorUi button 5: to state 0x6c, or to the save query 0x6b when the track is modified (not in puzzles or with
@@ -2382,7 +2382,7 @@ void TrackEditor::quit() {
 
 // EVIDENCE: EditorUi button 17: to the load screen 0x70, or to the query 0x6f first when the track is modified. Was
 //   func_02098ee8.
-void TrackEditor::openLoadScreen(int arg) {
+void TrackEditor::openLoadScreen(int unused) {
     quitAfterSave = 0;
     if (modified == 0) {
         fadeToState(0x70, 1, 1);
@@ -2425,10 +2425,10 @@ void TrackEditor::saveTrack(s32 slot, BOOL showSaveScreen) {
         dst = (AuthorName*)rec->authorName;
     }
     *dst = *(AuthorName*)((ProfileView*)saveTables_->tables[saveTables_->profile * 3].table)->name;
-    void* r = trackLoaderPack(trackLoader, rec, editorGrid, buf, 0x250);
+    void* packedSize = trackLoaderPack(trackLoader, rec, editorGrid, buf, 0x250);
     ((ProfileProgress*)saveTables->tables[saveTables->profile * 3 + 2].table)->setTrackSaved();
     modified = 0;
-    save->storeTrack(slot, (u32)r, buf);
+    save->storeTrack(slot, (u32)packedSize, buf);
     if (showSaveScreen) {
         saveScreenStart(0x56, 2, 1, 3);
     }
@@ -2452,11 +2452,11 @@ void TrackEditor::loadTrack(s32 slot) {
         fadeToState(0x55, 1, 1);
         return;
     }
-    std::vector<u32> v;
+    std::vector<u32> pieces;
     TrackInfo* rec = &raceTrack->trackInfo;
-    trackLoaderUnpack(trackLoader, rec, data, size, &v);
+    trackLoaderUnpack(trackLoader, rec, data, size, &pieces);
     save->getInfo(slot, rec);
-    editorGridAddPieces(editorGrid, &v, 0);
+    editorGridAddPieces(editorGrid, &pieces, 0);
     modified = 0;
 }
 
@@ -2464,8 +2464,8 @@ void TrackEditor::loadTrack(s32 slot) {
 void TrackEditor::setZoom(fx32 zoom_, int withZoomLimit) {
     zoom = zoom_;
     updateCamera(withZoomLimit);
-    MtxFx43* m = &application->getLayer(0)->camera->matrix;
-    raceTrackUpdateDetail(raceTrack, (VecFx32*)&m->_30, 0);
+    MtxFx43* cameraMatrix = &application->getLayer(0)->camera->matrix;
+    raceTrackUpdateDetail(raceTrack, (VecFx32*)&cameraMatrix->_30, 0);
 }
 
 // EVIDENCE: the editing mode: 0 draw (road painter; EditorUi button 7), 1 place (a piece chosen), 2 delete (button 8), 3 select
@@ -2571,21 +2571,21 @@ void TrackEditor::takePiece(u32 id, BOOL keep) {
     void* table = trackPieceCatalog;
     TrackPieceInfoView* piece = getPiece(table, id);
     TrackPieceShapeView* info = getShape(table, piece->shapeId);
-    fx32 h = (fx32)(((fx64)Unk_toFx(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
+    fx32 height = (fx32)(((fx64)Unk_toFx(20 - info->sy) * FX32_CONST(8) + 0x800) >> 12);
     if (hasCombo(table, id)) {
-        h = (fx32)((double)((16 - info->sy) << 15) + 0.5);
+        height = (fx32)((double)((16 - info->sy) << 15) + 0.5);
     }
     if (piece->name2 == 0) {
-        h = 0;
+        height = 0;
         cursorHeight = 0xc000;
-        cameraTarget.y = h;
+        cameraTarget.y = height;
     }
     fx32 lo = 0x59a;
     if (piece->name1 == 0) {
         lo = 0x859a;
     }
-    if (cursor.y > h + 0x59a) {
-        cursor.y = h + 0x59a;
+    if (cursor.y > height + 0x59a) {
+        cursor.y = height + 0x59a;
     }
     if (cursor.y < lo) {
         cursor.y = lo;

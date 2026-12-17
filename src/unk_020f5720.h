@@ -84,10 +84,10 @@ struct PackedFileIndex {
     PackedFileArray<char> names;  // EVIDENCE: the entries' names (getNames; find compares them). Was unk_18.
     PackedFileEntry root;  // EVIDENCE: the root entry (read first from vfs.bin); find and listDir start from it. Was unk_24.
 
-    PackedFileIndex(int w, int h, int d);
+    PackedFileIndex(int entryCount, int wordCount, int namesSize);
     void func_02088894(int size);
     void func_02088898(int size);
-    void func_0208889c(int w);
+    void func_0208889c(int size);
     s32 wordByteSize();
     s32 entryByteSize();
     void* getNames();
@@ -177,31 +177,31 @@ struct FileLoadRequestList {
     // REVISIT: through a local pointer, as the wireless layer's list (src/unk_0206472c.cpp): the ROM fills it
     // through a pointer to it.
     FileLoadRequestList() {
-        FileLoadRequestList* l = this;
-        l->capacity = 0;
-        l->count = 0;
-        l->head = 0;
-        l->tail = 0;
-        l->freeSlot = 0;
-        l->slots.entries = 0;
-        l->slots.prev = 0;
-        l->slots.next = 0;
+        FileLoadRequestList* list = this;
+        list->capacity = 0;
+        list->count = 0;
+        list->head = 0;
+        list->tail = 0;
+        list->freeSlot = 0;
+        list->slots.entries = 0;
+        list->slots.prev = 0;
+        list->slots.next = 0;
     }
     // Room for capacity_ entries, all free.
     // EVIDENCE: frees and makes the arrays for capacity_ entries, all free (FileSystem's constructor: 8). Was func_reset.
     void reset(const u32& capacity_) {
-        u32 m = capacity_;
+        u32 newCapacity = capacity_;
         delete[] (u8*)slots.entries;
         delete[] slots.prev;
         delete[] slots.next;
-        slots.entries = (FileLoadRequest*)new u8[m * sizeof(FileLoadRequest)];
-        slots.prev = new s16[m];
-        slots.next = new s16[m];
-        for (u32 i = 0; i < m; i++) {
+        slots.entries = (FileLoadRequest*)new u8[newCapacity * sizeof(FileLoadRequest)];
+        slots.prev = new s16[newCapacity];
+        slots.next = new s16[newCapacity];
+        for (u32 i = 0; i < newCapacity; i++) {
             slots.next[i] = -1;
             slots.prev[i] = slots.next[i];
         }
-        capacity = m;
+        capacity = newCapacity;
         count = 0;
         head = 0;
         freeSlot = head;
@@ -317,31 +317,31 @@ struct FileLoadStatusList {
     // REVISIT: through a local pointer, as the wireless layer's list (src/unk_0206472c.cpp): the ROM fills it
     // through a pointer to it.
     FileLoadStatusList() {
-        FileLoadStatusList* l = this;
-        l->capacity = 0;
-        l->count = 0;
-        l->head = 0;
-        l->tail = 0;
-        l->freeSlot = 0;
-        l->slots.entries = 0;
-        l->slots.prev = 0;
-        l->slots.next = 0;
+        FileLoadStatusList* list = this;
+        list->capacity = 0;
+        list->count = 0;
+        list->head = 0;
+        list->tail = 0;
+        list->freeSlot = 0;
+        list->slots.entries = 0;
+        list->slots.prev = 0;
+        list->slots.next = 0;
     }
     // Room for capacity_ entries, all free.
     // EVIDENCE: frees and makes the arrays for capacity_ entries, all free (FileSystem's constructor: 8). Was func_reset.
     void reset(const u32& capacity_) {
-        u32 m = capacity_;
+        u32 newCapacity = capacity_;
         delete[] (u8*)slots.entries;
         delete[] slots.prev;
         delete[] slots.next;
-        slots.entries = (FileLoadStatus*)new u8[m * sizeof(FileLoadStatus)];
-        slots.prev = new s16[m];
-        slots.next = new s16[m];
-        for (u32 i = 0; i < m; i++) {
+        slots.entries = (FileLoadStatus*)new u8[newCapacity * sizeof(FileLoadStatus)];
+        slots.prev = new s16[newCapacity];
+        slots.next = new s16[newCapacity];
+        for (u32 i = 0; i < newCapacity; i++) {
             slots.next[i] = -1;
             slots.prev[i] = slots.next[i];
         }
-        capacity = m;
+        capacity = newCapacity;
         count = 0;
         head = 0;
         freeSlot = head;

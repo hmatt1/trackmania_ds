@@ -254,15 +254,15 @@ void fineSmokeEmitterSpawn(FineSmokeEmitter* self) {
 // EVIDENCE: a new VisualParticle with this emitter as its system and "particles/finesmoke" as its texture
 //   (PlayerCar's fineSmokeVisuals). Was func_ov002_0210b58c.
 VisualParticle* fineSmokeEmitterCreateVisual(FineSmokeEmitter* self) {
-    VisualParticle* v = new VisualParticle();
-    v->system = self;
-    visualParticleSetTexture(v, NameId<GraphicsNames>(fineSmokeName));
-    Vec* s = (Vec*)&v->scaleX;
+    VisualParticle* visual = new VisualParticle();
+    visual->system = self;
+    visualParticleSetTexture(visual, NameId<GraphicsNames>(fineSmokeName));
+    Vec* s = (Vec*)&visual->scaleX;
     s->x = FX32_ONE;
     s->y = FX32_ONE;
     s->z = FX32_ONE;
-    v->visible = 1;
-    return v;
+    visual->visible = 1;
+    return visual;
 }
 
 BOOL FineSmokeEmitter::isHidden() {

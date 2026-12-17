@@ -266,17 +266,17 @@ u32 ProfileProgress::spendCoppers(u32 amount) {
 // EVIDENCE: getMedalCount: medalCounts of one medal for a mode (the three summed for modes 2, 9); the menus'
 //   drawMedalCounts and the unlock conditions' requiredMedals. Was func_020cc164.
 u32 ProfileProgress::getMedalCount(u32 medal, int mode) {
-    int m = modeIndex(mode);
-    if (m == 4 || m == 5) {
-        m = 3;
+    int modeSlot = modeIndex(mode);
+    if (modeSlot == 4 || modeSlot == 5) {
+        modeSlot = 3;
     }
-    if (m == 3) {
+    if (modeSlot == 3) {
         u32 medalCount = medalCounts[0][medal];
         medalCount += medalCounts[1][medal];
         medalCount += medalCounts[2][medal];
         return medalCount;
     }
-    return medalCounts[m][medal];
+    return medalCounts[modeSlot][medal];
 }
 
 // EVIDENCE: awardMedal: counts a medal (0 gold, 1 silver, 2 bronze, 3 author) and sets its bit in the track's medals
@@ -323,11 +323,11 @@ u8 ProfileProgress::getMedals(int mode, u32 environment, u32 difficulty, u8 chal
     if (mode == 2) {
         return 0;
     }
-    int m = modeIndex(mode);
-    if (m == 5 || m == 3) {
-        m = 0;
+    int modeSlot = modeIndex(mode);
+    if (modeSlot == 5 || modeSlot == 3) {
+        modeSlot = 0;
     }
-    switch (m) {
+    switch (modeSlot) {
     case 0:
         return raceMedals[index90(environment, difficulty, challenge)];
     case 1:
@@ -378,9 +378,9 @@ u8 ProfileProgress::getPlatformBestRetries(int mode, u32 difficulty, u32 challen
         }
         return 99;
     }
-    TrackInfo r;
-    savedTracks->getInfo(challenge, &r);
-    return r.authorRetries;
+    TrackInfo info;
+    savedTracks->getInfo(challenge, &info);
+    return info.authorRetries;
 }
 
 // EVIDENCE: recordPlatformRetries: counts a finish of a platform track and keeps the fewest retries
@@ -433,10 +433,10 @@ BOOL ProfileProgress::recordPuzzleTime(u32 difficulty, u32 challenge, s32 time) 
 
 // EVIDENCE: addPlayTime: adds a race's raceTime to the mode's playTime ("StatisticsPlayTime"). Was func_020cbd98.
 void ProfileProgress::addPlayTime(int mode, s32 time) {
-    int m = modeIndex(mode);
-    if (m < 5) {
-        if (playTime[m] < 0x0fffffff) {
-            playTime[m] += time;
+    int modeSlot = modeIndex(mode);
+    if (modeSlot < 5) {
+        if (playTime[modeSlot] < 0x0fffffff) {
+            playTime[modeSlot] += time;
             dirty = 1;
         }
     }
@@ -445,10 +445,10 @@ void ProfileProgress::addPlayTime(int mode, s32 time) {
 // EVIDENCE: countReset: the restart key during a race (src/unk_01fffa74.cpp); "StatisticsResetCount". Was
 //   func_020cbd44.
 void ProfileProgress::countReset(int mode) {
-    u32 m = modeIndex(mode);
-    if (m < 3) {
-        if (resetCount[m] < 0x7fe) {
-            resetCount[m]++;
+    u32 modeSlot = modeIndex(mode);
+    if (modeSlot < 3) {
+        if (resetCount[modeSlot] < 0x7fe) {
+            resetCount[modeSlot]++;
             dirty = 1;
         }
     }
@@ -456,10 +456,10 @@ void ProfileProgress::countReset(int mode) {
 
 // EVIDENCE: countChallenge: at a race's start (src/unk_020052cc.cpp); "StatisticsNumChallenges". Was func_020cbcf0.
 void ProfileProgress::countChallenge(int mode) {
-    u32 m = modeIndex(mode);
-    if (m < 5) {
-        if (challengeCount[m] < 0x7fe) {
-            challengeCount[m]++;
+    u32 modeSlot = modeIndex(mode);
+    if (modeSlot < 5) {
+        if (challengeCount[modeSlot] < 0x7fe) {
+            challengeCount[modeSlot]++;
             dirty = 1;
         }
     }
@@ -467,10 +467,10 @@ void ProfileProgress::countChallenge(int mode) {
 
 // EVIDENCE: countFinish: RaceResultScreen::saveRecord; "StatisticsFinishCount". Was func_020cbc9c.
 void ProfileProgress::countFinish(int mode) {
-    u32 m = modeIndex(mode);
-    if (m < 3) {
-        if (finishCount[m] < 0x7fe) {
-            finishCount[m]++;
+    u32 modeSlot = modeIndex(mode);
+    if (modeSlot < 3) {
+        if (finishCount[modeSlot] < 0x7fe) {
+            finishCount[modeSlot]++;
             dirty = 1;
         }
     }

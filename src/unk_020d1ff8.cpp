@@ -203,19 +203,19 @@ void EditorGridOverlay::drawSelectionBox() {
 }
 
 void EditorGridOverlay::drawPieceBox(TrackPiece* piece) {
-    TrackPieceView* p = (TrackPieceView*)piece;
-    MtxFx43 m;
-    UNK_020D1FF8_MTX(m, p)
+    TrackPieceView* view = (TrackPieceView*)piece;
+    MtxFx43 matrix;
+    UNK_020D1FF8_MTX(matrix, view)
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, alpha >> FX32_SHIFT, 0);
     G3_MaterialColorDiffAmb(0x3e0, 0x3e0, TRUE);
     G3_PushMtx();
-    G3_MultMtx43(&m);
+    G3_MultMtx43(&matrix);
     drawBoxFaces(TRUE);
     G3_PopMtx(1);
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 0, 0);
     G3_MaterialColorDiffAmb(0x6f7b, 0x6f7b, TRUE);
     G3_PushMtx();
-    G3_MultMtx43(&m);
+    G3_MultMtx43(&matrix);
     G3_Color(0x6f7b);
     drawBoxFaces(FALSE);
     G3_PopMtx(1);
@@ -256,17 +256,17 @@ void EditorGridOverlay::drawBoxFaces(BOOL top) {
 }
 
 void EditorGridOverlay::drawGrid() {
-    MtxFx43 m;
-    MTX_Identity43(&m);
-    m._00 = 32 * FX32_ONE;
-    m._22 = 32 * FX32_ONE;
+    MtxFx43 matrix;
+    MTX_Identity43(&matrix);
+    matrix._00 = 32 * FX32_ONE;
+    matrix._22 = 32 * FX32_ONE;
     G3_PolygonAttr(GX_LIGHTMASK_NONE, GX_POLYGONMODE_MODULATE, GX_CULL_NONE, 0, 16, 0);
     G3_MaterialColorDiffAmb(0x3def, 0x3def, TRUE);
-    m._30 = -0xffff;
-    m._32 = -0xffff;
-    m._31 = boxPos.y;
+    matrix._30 = -0xffff;
+    matrix._32 = -0xffff;
+    matrix._31 = boxPos.y;
     G3_PushMtx();
-    G3_MultMtx43(&m);
+    G3_MultMtx43(&matrix);
     G3_Begin(GX_BEGIN_QUADS);
     G3_Scale(4 * FX32_ONE, FX32_ONE, 4 * FX32_ONE);
     G3_Vtx(0, 0x1ccd, 0);
@@ -282,28 +282,28 @@ void EditorGridOverlay::drawGrid() {
     // 1900544.5), which a literal or a const does not do.
     double A = 176.0;
     double B = 464.0;
-    m._30 = FX32_CONST(A);
-    m._32 = FX32_CONST(A);
+    matrix._30 = FX32_CONST(A);
+    matrix._32 = FX32_CONST(A);
     G3_PushMtx();
-    G3_MultMtx43(&m);
+    G3_MultMtx43(&matrix);
     drawGridLines();
     G3_PopMtx(1);
-    m._30 = FX32_CONST(A);
-    m._32 = FX32_CONST(B);
+    matrix._30 = FX32_CONST(A);
+    matrix._32 = FX32_CONST(B);
     G3_PushMtx();
-    G3_MultMtx43(&m);
+    G3_MultMtx43(&matrix);
     drawGridLines();
     G3_PopMtx(1);
-    m._30 = FX32_CONST(B);
-    m._32 = FX32_CONST(A);
+    matrix._30 = FX32_CONST(B);
+    matrix._32 = FX32_CONST(A);
     G3_PushMtx();
-    G3_MultMtx43(&m);
+    G3_MultMtx43(&matrix);
     drawGridLines();
     G3_PopMtx(1);
-    m._30 = FX32_CONST(B);
-    m._32 = FX32_CONST(B);
+    matrix._30 = FX32_CONST(B);
+    matrix._32 = FX32_CONST(B);
     G3_PushMtx();
-    G3_MultMtx43(&m);
+    G3_MultMtx43(&matrix);
     drawGridLines();
     G3_PopMtx(1);
 }

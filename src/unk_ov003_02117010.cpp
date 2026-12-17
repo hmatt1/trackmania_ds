@@ -99,9 +99,9 @@ HotSeatPlayersScreen::~HotSeatPlayersScreen() {}
 
 void HotSeatPlayersScreen::enter(int prevState) {
     if (prevState == 8) {
-        Profile* p = Unk_ov003_02117010_profile();
+        Profile* profile = Unk_ov003_02117010_profile();
         stateMachine->getState(8);
-        profileSetHotSeatName(p, editedPlayer, nameEntryScreenGetName());
+        profileSetHotSeatName(profile, editedPlayer, nameEntryScreenGetName());
     }
     FrontEndScreen::enter(prevState);
     playerCountChoice->setChoice(lastPlayerCountChoice);

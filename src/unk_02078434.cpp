@@ -222,9 +222,9 @@ void TextureManager::freeTexture(Texture* texture) {
     }
     u32 n = loadQueue.size();
     for (u32 i = 0; i < n; i++) {
-        TextureLoad& e = loadQueue[i];
-        if (e.pending != 0 && texture == e.texture) {
-            e.pending = 0;
+        TextureLoad& load = loadQueue[i];
+        if (load.pending != 0 && texture == load.texture) {
+            load.pending = 0;
         }
     }
 }
@@ -232,18 +232,18 @@ void TextureManager::freeTexture(Texture* texture) {
 void TextureManager::unregisterModel(Model* model) {
     u32 n = loadQueue.size();
     for (u32 i = 0; i < n; i++) {
-        TextureLoad& e = loadQueue[i];
-        if (e.pending != 0 && model == e.model) {
-            e.pending = 0;
+        TextureLoad& load = loadQueue[i];
+        if (load.pending != 0 && model == load.model) {
+            load.pending = 0;
         }
     }
-    u32 m = models.size();
-    for (u32 i = 0; i < m; i++) {
+    u32 count = models.size();
+    for (u32 i = 0; i < count; i++) {
         if ((Model*)models[i] == model) {
-            if (i != m - 1) {
-                models[i] = models.begin()[m - 1];
+            if (i != count - 1) {
+                models[i] = models.begin()[count - 1];
             }
-            models.resize(m - 1);
+            models.resize(count - 1);
         }
     }
 }
@@ -269,9 +269,9 @@ Texture* TextureManager::findTexture(Model* model, const NNSG3dResName* name) {
     }
     for (u32 k = 0; k < 0x60; k++) {
         if (textures[k] != 0) {
-            Texture* t = (Texture*)textures[k];
-            if (UNK_NAME_EQ(t->name, name->val)) {
-                return t;
+            Texture* texture = (Texture*)textures[k];
+            if (UNK_NAME_EQ(texture->name, name->val)) {
+                return texture;
             }
         }
     }
@@ -287,8 +287,8 @@ void TextureManager::registerModel(Model* model, std::vector<RefPtr<Texture> >* 
         if (tex != 0) {
             textures_->reserve(tex->dict.numEntry);
             for (u32 i = 0; i < tex->dict.numEntry; i++) {
-                TextureRef r(createTexture(model, tex, i));
-                textures_->push_back(reinterpret_cast<const RefPtr<Texture>&>(r));
+                TextureRef texture(createTexture(model, tex, i));
+                textures_->push_back(reinterpret_cast<const RefPtr<Texture>&>(texture));
             }
         }
     }
@@ -296,8 +296,8 @@ void TextureManager::registerModel(Model* model, std::vector<RefPtr<Texture> >* 
 
 u32 TextureManager::getPaletteSize(void* texData, const char* name, int fmt) {
     NNSG3dResTex* tex = (NNSG3dResTex*)texData;
-    u16* d = (u16*)NNS_G3dGetResDataByName(Unk_plttDict(tex), (const NNSG3dResName*)name);
-    if (d == 0) {
+    u16* entry = (u16*)NNS_G3dGetResDataByName(Unk_plttDict(tex), (const NNSG3dResName*)name);
+    if (entry == 0) {
         return 0;
     }
     if (fmt == 4) {
@@ -323,14 +323,14 @@ u32 TextureManager::getPaletteSize(void* texData, const char* name, int fmt) {
     idx++;
     if (idx < dict->numEntry) {
         NNSG3dResDictEntryHeader* hdr = (NNSG3dResDictEntryHeader*)((u8*)dict + dict->ofsEntry);
-        u16 a = d[0];
-        u16 b = *(u16*)(&hdr->data[0] + hdr->sizeUnit * idx);
-        if (b > a) {
-            return (u16)((b - a) * 8);
+        u16 offset = entry[0];
+        u16 nextOffset = *(u16*)(&hdr->data[0] + hdr->sizeUnit * idx);
+        if (nextOffset > offset) {
+            return (u16)((nextOffset - offset) * 8);
         }
-        return (u16)(size - a * 8);
+        return (u16)(size - offset * 8);
     }
-    return (u16)(size - d[0] * 8);
+    return (u16)(size - entry[0] * 8);
 }
 
 u32 TextureManager::allocPaletteVram(u32 size) { return (*NNS_GfdDefaultFuncAllocPlttVram)(size, 0, 1); }
